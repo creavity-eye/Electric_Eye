@@ -65,6 +65,7 @@ if (!(await puenteActivo())) {
 // El editor viaja ya compilado en dist/ (dentro del repositorio): aquí solo se sirven archivos, sin compilar
 // nada ni depender de Vite. Así arranca en un segundo y no hay cachés que se queden viejas.
 const DIST = join(RAIZ, 'dist');
+const RELIEVE = join(RAIZ, 'relieve');
 if (!existsSync(join(DIST, 'index.html'))) {
   console.log('  Falta la carpeta dist/ del editor. Compilando (solo esta vez)...');
   const {build} = await import('vite');
@@ -139,6 +140,14 @@ const web = createServer((req, res) => {
     if (!existsSync(propio)) return res.writeHead(404).end();
     res.writeHead(200, {'Content-Type': 'image/png', 'Cache-Control': 'no-cache'});
     return req.method === 'HEAD' ? res.end() : createReadStream(propio).pipe(res);
+  }
+  // Relieve fijo: vive en relieve/ (fuera de dist/ para no duplicar ~100 MB en el repositorio).
+  if (ruta.startsWith('/relieve/')) {
+    const tesela = normalize(join(RELIEVE, ruta.slice('/relieve/'.length)));
+    if (tesela.startsWith(RELIEVE + sep) && existsSync(tesela) && statSync(tesela).isFile()) {
+      res.writeHead(200, {'Content-Type': 'image/webp', 'Cache-Control': 'max-age=86400'});
+      return createReadStream(tesela).pipe(res);
+    }
   }
   let archivo = normalize(join(DIST, ruta.endsWith('/') ? `${ruta}index.html` : ruta));
   if (!archivo.startsWith(DIST + sep) && archivo !== DIST) archivo = join(DIST, 'index.html');

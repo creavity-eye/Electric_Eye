@@ -159,7 +159,7 @@ const fuentesBase = (): Record<string, SourceSpecification> => ({
   'ne-fronteras': {type: 'geojson', data: abs('data/fronteras-tierra.geojson'), tolerance: 0.3},
   // Relieve fijo (scripts/generar-relieve.py): una imagen de atlas que solo se escala. El sombreado en vivo cambiaba
   // de nivel de detalle al acercar la cámara y la tierra "hervía".
-  'relieve-fijo': {type: 'raster', tiles: [abs('relieve/') + '{z}/{x}/{y}.webp'], tileSize: 256, minzoom: 0, maxzoom: 6,
+  'relieve-fijo': {type: 'raster', tiles: [abs('relieve/') + '{z}/{x}/{y}.webp'], tileSize: 256, minzoom: 0, maxzoom: 7,
     attribution: ATRIBUCION.terreno},
   'ne-etiquetas': {type: 'geojson', data: abs('data/paises-etiquetas.geojson')},
   'ne-ciudades': {type: 'geojson', data: abs('data/ciudades.geojson')},
@@ -533,4 +533,14 @@ export const construirEstilo = async (id: EstiloId, o: OpcionesEstilo, preset?: 
   if (o.terreno3d) estilo.terrain = {source: 'dem-3d', exaggeration: o.exageracion};
   if (id === 'calles' && !glyphs.includes('{fontstack}')) estilo.glyphs = abs('fonts/') + '{fontstack}/{range}.pbf';
   return estilo;
+};
+
+/**
+ * Relieve sin "movimiento": con la cámara inclinada, MapLibre mezcla en pantalla teselas de varios niveles de
+ * detalle (nítidas cerca, borrosas lejos) y, al mover la cámara, esas franjas se desplazan sobre las montañas.
+ * Con un solo nivel de detalle para el relieve, todo el relieve del encuadre es la misma imagen y solo se mueve con
+ * el mapa.
+ */
+export const fijarDetalleRelieve = (map: import('maplibre-gl').Map) => {
+  if (map.getSource('relieve-fijo')) map.setSourceTileLodParams(1, 50, 'relieve-fijo');
 };

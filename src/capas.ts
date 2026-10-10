@@ -421,7 +421,8 @@ const rotulosDeLaHistoria = (map: MapLibre, p: Proyecto, t: number) => {
   if (capa) {
     let reg = filtroOriginal.get(capa);
     if (!reg) {
-      reg = {orig: map.getFilter('paises-etiquetas'), clave: ''};
+      // Clave inicial imposible: así el filtro se aplica también cuando aún no hay ningún país en la historia.
+      reg = {orig: map.getFilter('paises-etiquetas'), clave: '\u0000'};
       filtroOriginal.set(capa, reg);
     }
     const clave = activo ? isos.join(',') : '*';

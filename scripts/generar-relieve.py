@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
-"""Genera el relieve fijo de Electric Eye: public/relieve/{z}/{x}/{y}.webp (niveles 0–6).
+"""Genera el relieve fijo de Electric Eye: public/relieve/{z}/{x}/{y}.webp (niveles 0–7).
 
 Por qué: el sombreado calculado en vivo (hillshade de MapLibre) cambia de nivel de detalle al acercar la cámara
 y la tierra parece que "hierve". Aquí se calcula UNA vez, como una imagen de atlas (lo que hacen los mapas de
 documental: un relieve fijo que solo se escala). Solo se marcan las montañas (grabado gris); las llanuras y el
 mar quedan limpios, y la imagen es transparente para colorear debajo cada país.
 
-Uso: python3 scripts/generar-relieve.py <carpeta con teselas Terrarium z6 'x_y.png'>
-Las teselas se descargan de https://s3.amazonaws.com/elevation-tiles-prod/terrarium/6/{x}/{y}.png
+Uso: python3 scripts/generar-relieve.py <carpeta con teselas Terrarium 'x_y.png'> [nivel, por defecto 7]
+Las teselas se descargan de https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png
+(solo hace falta bajar las de tierra: las que faltan se toman como mar).
 (Mapzen/Joerd, AWS Open Data; atribución en el mapa).
 """
+import functools
 import math
 import os
 import sys
@@ -18,15 +20,16 @@ import numpy as np
 from PIL import Image
 from scipy.ndimage import gaussian_filter
 
-Z = 6
+Z = int(sys.argv[2]) if len(sys.argv) > 2 else 7
 N = 2 ** Z
-ORIGEN = sys.argv[1] if len(sys.argv) > 1 else 'dem6'
-DESTINO = os.path.join(os.path.dirname(__file__), '..', 'public', 'relieve')
+ORIGEN = sys.argv[1] if len(sys.argv) > 1 else f'dem{Z}'
+DESTINO = os.environ.get('EE_RELIEVE_DESTINO') or os.path.join(os.path.dirname(__file__), '..', 'relieve')
 
 SOMBRA = np.array([52, 40, 30], np.float32)  # tinta cálida, como el grabado de un atlas
 LUZ = np.array([255, 251, 242], np.float32)
 
 
+@functools.lru_cache(maxsize=4096)
 def elevacion(x, y):
     x %= N
     if y < 0 or y >= N:
@@ -51,7 +54,7 @@ def sombrear(x, y):
     e = bloque[256 - m:512 + m, 256 - m:512 + m]
     if e.max() <= 0:
         return None
-    e = gaussian_filter(e, 0.9)  # quita el ruido del modelo de elevación
+    e = gaussian_filter(e, 1.1)  # quita el ruido del modelo de elevación
     # Tamaño del píxel en metros en cada fila (Mercator: igual en x y en y).
     filas = (y * 256 - m + np.arange(256 + 2 * m) + 0.5) / (256 * N)
     lat = np.arctan(np.sinh(np.pi * (1 - 2 * filas)))
@@ -96,7 +99,7 @@ def reducir(hijos):
     lienzo = np.zeros((512, 512, 4), np.float32)
     for (dx, dy), t in hijos.items():
         if t is not None:
-            lienzo[dy * 256:(dy + 1) * 256, dx * 256:(dx + 1) * 256] = t
+            lienzo[dy * 256:(dy + 1) * 256, dx * 256:(dx + 1) * 256] = t.astype(np.float32)
     a = lienzo[..., 3:4] / 255
     pre = np.concatenate([lienzo[..., :3] * a, a], axis=2)
     pre = pre.reshape(256, 2, 256, 2, 4).mean(axis=(1, 3))
@@ -113,7 +116,7 @@ def main():
             t = sombrear(x, y)
             if t is not None:
                 guardar(Z, x, y, t)
-                nivel[(x, y)] = t.astype(np.float32)
+                nivel[(x, y)] = t  # uint8: con miles de teselas, float32 no cabe en memoria
         print(f'z{Z} columna {x + 1}/{N}', end='\r', flush=True)
     print()
     for z in range(Z - 1, -1, -1):
@@ -126,7 +129,7 @@ def main():
                 t = reducir(hijos)
                 if t is not None:
                     guardar(z, x, y, t)
-                    siguiente[(x, y)] = t.astype(np.float32)
+                    siguiente[(x, y)] = t
         nivel = siguiente
         print(f'z{z}: {len(nivel)} teselas')
 

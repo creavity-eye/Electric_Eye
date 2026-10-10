@@ -5,7 +5,7 @@ import {buscar, ciudadCercana} from './buscador';
 import {desfaseZoom, ordenar, vistaEn} from './camara';
 import {precargarModelos} from './modelos3d';
 import {aplicarElementos, borrador, olvidarEstado, precargarGeometrias, precargarImagenes, registrarImagenes} from './capas';
-import {ATRIBUCION, BANDOS, construirEstilo, NOMBRES_ESTILO, paletaDe, PALETAS} from './estilos';
+import {ATRIBUCION, BANDOS, construirEstilo, fijarDetalleRelieve, NOMBRES_ESTILO, paletaDe, PALETAS} from './estilos';
 import {capturarHoja, capturarPNG, diagnosticar, exportarVideo} from './exportar';
 import {aplicarOpticaPrevia, cargarFuentes, pintarOverlay} from './overlay';
 import {iniciarChat} from './chat';
@@ -115,6 +115,7 @@ const recargarEstilo = () => {
       olvidarEstado(map);
       map.setStyle(estilo, {diff: false});
       await new Promise<void>((ok) => map.once('style.load', () => ok()));
+      fijarDetalleRelieve(map);
       aplicar(false);
     } catch (e) {
       avisar((e as Error).message);

@@ -11,7 +11,7 @@ import {
 import {desfaseZoom, type Vista, vistaEn} from './camara';
 import {precargarModelos} from './modelos3d';
 import {aplicarElementos, precargarGeometrias, precargarImagenes, registrarImagenes} from './capas';
-import {construirEstilo, paletaDe} from './estilos';
+import {construirEstilo, fijarDetalleRelieve, paletaDe} from './estilos';
 import {cargarFuentes, componerMapa, pintarOverlay} from './overlay';
 import type {Proyecto} from './proyecto';
 
@@ -64,6 +64,7 @@ class Renderizador {
       const t = setTimeout(() => mal(new Error('El mapa no terminó de cargar en 60 s. Revisa la conexión.')), 60000);
       this.map.once('load', () => {
         clearTimeout(t);
+        fijarDetalleRelieve(this.map);
         ok();
       });
     });
