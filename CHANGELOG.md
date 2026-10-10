@@ -3,7 +3,13 @@
 Electric Eye se actualiza solo (el icono hace `git pull` al abrirse). Aquí está lo que ha ido cambiando, de lo más
 reciente a lo más antiguo.
 
-## 2026-10-10 · Piezas 3D y cámara de documental
+## 2026-10-10 · Piezas 3D, cámara de documental y equipo de agentes
+
+- **Modelos con proporciones reales** (Nimitz, Arleigh Burke, Virginia, VLCC, portacontenedores, granelero, carro tipo
+  Abrams, caza tipo F-35, Apache, MQ-9, Shahed-136, misil), con sus colores reales y uso sobrio (máx. 6 a la vez).
+- **Equipo de agentes** en el chat: guionista, verificador, camarógrafo y control de calidad con rúbrica de 5
+  criterios; informe de calidad al terminar. Hoja de contactos para revisar la pieza entera.
+- **Mapa de situación** (globo en una esquina), **cifras animadas**, estelas de barcos, piezas 3D en una sola pasada.
 
 - **Modelos 3D de verdad** (Three.js) sobre el mapa, con luz y sombra: tanque, destructor, portaaviones, submarino,
   petrolero, portacontenedores, caza, helicóptero, drones (cuadricóptero, ala fija, Shahed, enjambre) y misil. Las

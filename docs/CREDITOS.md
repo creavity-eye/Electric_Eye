@@ -24,3 +24,18 @@ el tema de la pieza, avísalo en pantalla.
 
 > Comprueba las licencias en las páginas oficiales antes de un uso comercial: pueden haber cambiado desde que se
 > escribió este documento.
+
+## Modelos 3D más detallados (opcionales)
+
+Las piezas de serie están hechas para el proyecto con las proporciones de las clases reales. Para más detalle se
+pueden añadir modelos `.glb` en `public/modelos/` (ver el README). Se buscaron modelos libres en octubre de 2026
+y casi no existen con licencia abierta. Lo encontrado, por si sirve:
+
+| Modelo | Fuente | Licencia |
+|---|---|---|
+| Conjunto de aviones, helicópteros, buques y carros (baja poligonización) | [captainys/YSFLIGHT](https://github.com/captainys/YSFLIGHT) (formato propio, requiere conversión) | BSD-3-Clause |
+| Submarino clase Ohio (GLB) | Repositorio Submarine-Simulation-System; autor original "yakudami" en Sketchfab | CC BY 4.0 (con atribución) |
+| Global Hawk y cohetes (GLB) | [NASA 3D Resources](https://github.com/nasa/NASA-3D-Resources) | Uso libre de la NASA |
+
+Para un acabado fotorrealista lo habitual son los bancos de pago (TurboSquid, CGTrader, Fab). Comprueba que la licencia
+permita usarlos en vídeo publicado.
