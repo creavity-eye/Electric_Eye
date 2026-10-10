@@ -1,6 +1,6 @@
 # Electric Eye · hoja de ruta hacia el nivel Caspian Report
 
-Estado a 10/10/2026. Lo que se compara con Caspian Report sale de medir fotogramas de un vídeo suyo
+Estado a 10/10/2026 (tras la tanda de piezas 3D y planos de cámara). Lo que se compara con Caspian Report sale de medir fotogramas de un vídeo suyo
 (`referencias/caspian-report-ficha.md`). No sabemos con qué programa hacen sus mapas.
 
 ## 1. Qué tenemos
@@ -10,8 +10,10 @@ Estado a 10/10/2026. Lo que se compara con Caspian Report sale de medir fotogram
 | Mapa base | Estilo Atlas con la paleta medida, relieve fijo tipo grabado (solo montañas), mar en terrazas por profundidad, costas sin trazo, fronteras finas | Vista previa y vídeo |
 | Estabilidad | Sin "hervor" de tierra ni mar; cámara continua sin paradas; control de saltos en cada render | Medido: 0 saltos, textura −70 % |
 | Rótulos | Solo los países de la historia, en serifa tumbada sobre el mapa; aparecen cuando el país entra | Vídeo |
-| Fichas | Hexágonos de pie con canto, peanas (soldados de pie sobre base hexagonal), unidades blancas con banderita, retratos | Vista previa |
+| Piezas 3D | Modelos 3D reales (Three.js) con luz y sombra: tanque, destructor, portaaviones, submarino, petrolero, portacontenedores, caza, helicóptero, drones, Shahed, misil; fichas hexagonales y peanas en 3D | Vista previa y vídeo |
 | Iconos | 19 siluetas propias: soldado, infante, tanque, barco, submarino, avión, helicóptero, dron, dron de ala fija, Shahed, enjambre, misil, explosión, ancla, nuclear, petróleo, fábrica, mando, satélite | Hoja de iconos |
+| Cámara | Planos de documental (establecer, acercar, alejar, órbita, deriva, seguir ruta) con límites de velocidad; deriva continua | Vídeo (chat → render) |
+| Conflicto y comercio | Foco que oscurece el resto, tramas de zonas en disputa o guerrilla, tráfico marítimo con decenas de barcos 3D | Vista previa y vídeo |
 | Movimiento | Flechas de ataque en 3D que avanzan, rutas que se dibujan, unidades que viajan por la ruta (drones, misiles, aviones), frentes que barren un país, objetivos que laten, radares, columnas 3D | Vista previa |
 | Texto | Títulos en Oswald con barra de acento, rótulos de papel, fuente en pantalla | Vídeo |
 | Óptica | Desenfoque de profundidad, viñeta, etalonaje cálido, desenfoque de movimiento opcional | Vídeo |
@@ -28,8 +30,8 @@ Por orden de impacto en pantalla:
 2. **Más tipos de gráfico** (líneas, cifra grande, comparativa) además de las barras.
 3. **Retratos en fichas** (líderes): ya se puede subir una imagen, pero falta una biblioteca y recorte automático.
 4. **Banderas reales** en fichas y unidades (ahora es un paño del color del bando).
-5. **Modelos 3D reales** (tanques, barcos en glTF) con Three.js sobre el mapa. Hoy son siluetas con volumen ilustrado,
-   que mantienen el tamaño en pantalla como en la referencia; modelos reales serían el salto siguiente.
+5. ~~Modelos 3D reales~~ **hecho** (modelos propios en Three.js; se pueden cargar `.glb` de Kenney o Quaternius en
+   `public/modelos/`). Siguiente: más modelos (lanzamisiles, defensa antiaérea, tropas en formación).
 6. **Guion → escenas**: pegar el guion de un vídeo y que Claude proponga y monte una pieza por párrafo, con duración
    ajustada a la locución.
 7. **Fronteras en disputa** marcadas (Crimea, Cachemira, Sáhara Occidental) con trama.
@@ -57,3 +59,15 @@ Guion ──► Escenas (Claude) ──► Electric Eye (chat) ──► Render 
 5. **Mandar cada vídeo final** para análisis cuando algo no convenza: cada problema encontrado se corrige en el motor
    y en la guía, para que no vuelva a pasar.
 6. **Edición final** en Premiere o CapCut: locución, música y archivo entre mapas.
+
+## 5. Siguientes mejoras investigadas
+
+Técnicas de documental recogidas de referencias públicas (MapLibre, deck.gl, shipmap.org, mapas de control de ISW,
+GEOlayers), por orden de impacto:
+
+1. **Mapa de situación** en una esquina (globo pequeño con el encuadre marcado).
+2. **Contadores animados** (cifras que suben, con tipografía de ancho fijo).
+3. **Líneas de frente con dientes** hacia el atacante y morfing entre fechas.
+4. **Estelas** detrás de barcos y aviones (estilo TripsLayer).
+5. **Sombras proyectadas reales** de las piezas 3D (mapa de sombras) en vez de mancha difusa.
+6. **Escala y leyenda** que aparecen con cada color.

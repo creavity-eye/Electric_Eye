@@ -1,0 +1,26 @@
+# Créditos y licencias de terceros
+
+El código de Electric Eye es MIT (ver `LICENSE`). Lo que viene de fuera conserva su licencia:
+
+| Qué | Fuente | Licencia | Dónde |
+|---|---|---|---|
+| Países, fronteras, ciudades, ríos, lagos, mares, batimetría | [Natural Earth](https://www.naturalearthdata.com) | Dominio público | `public/data/` |
+| Relieve fijo y terreno 3D | Terrarium (Mapzen / Joerd) en [AWS Open Data](https://registry.opendata.aws/terrain-tiles/) | Abierta, con atribución | `public/relieve/` (generado con `scripts/generar-relieve.py`) |
+| Satélite (opcional, en línea) | Sentinel-2 cloudless 2016 de [EOX](https://s2maps.eu) | CC BY 4.0 | servido desde EOX |
+| Calles (opcional, en línea) | [OpenFreeMap](https://openfreemap.org) con datos de OpenStreetMap | ODbL | servido desde OpenFreeMap |
+| Tipografías Oswald e Inter | Google Fonts | SIL Open Font License | `public/fuentes/` |
+| Tipografías de rótulos (Noto Sans, Cinzel, EB Garamond) | Google Fonts | SIL Open Font License | `public/fonts/` |
+| Motor de mapas | [MapLibre GL JS](https://maplibre.org) | BSD-3-Clause | dependencia npm |
+| Motor 3D | [Three.js](https://threejs.org) | MIT | dependencia npm |
+| Codificación de vídeo | [Mediabunny](https://mediabunny.dev) | MPL-2.0 | dependencia npm |
+| Conector con Claude | [Model Context Protocol SDK](https://github.com/modelcontextprotocol/typescript-sdk) | MIT | dependencia npm |
+| Render en segundo plano | [Playwright](https://playwright.dev) (playwright-core) | Apache-2.0 | dependencia npm |
+
+Los modelos 3D (tanque, buques, aviones, drones, misil, fichas y peanas) y las siluetas de `src/iconos.ts` están
+hechos para este proyecto con geometría propia; no vienen de bancos de modelos.
+
+Natural Earth dibuja una versión de las fronteras en disputa (Crimea, Cachemira, Sáhara Occidental…). Si la frontera es
+el tema de la pieza, avísalo en pantalla.
+
+> Comprueba las licencias en las páginas oficiales antes de un uso comercial: pueden haber cambiado desde que se
+> escribió este documento.

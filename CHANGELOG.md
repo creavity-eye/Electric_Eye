@@ -1,0 +1,37 @@
+# Historial de cambios
+
+Electric Eye se actualiza solo (el icono hace `git pull` al abrirse). Aquí está lo que ha ido cambiando, de lo más
+reciente a lo más antiguo.
+
+## 2026-10-10 · Piezas 3D y cámara de documental
+
+- **Modelos 3D de verdad** (Three.js) sobre el mapa, con luz y sombra: tanque, destructor, portaaviones, submarino,
+  petrolero, portacontenedores, caza, helicóptero, drones (cuadricóptero, ala fija, Shahed, enjambre) y misil. Las
+  fichas hexagonales y las peanas también son piezas 3D.
+- **Render con la tarjeta gráfica**: comprueba que el navegador dibuja con la GPU y, si cae a software, prueba otra
+  configuración. Pide la tarjeta potente y el codificador de vídeo por hardware. El chat dice qué tarjeta se usó.
+- **Planos de cámara** (`planos_de_camara`): establecer, acercar, alejar, órbita, deriva y seguir ruta, con límites de
+  velocidad. La cámara nunca se queda muerta tras la última toma.
+- **Foco** (oscurece todo menos la historia), **tramas** (zonas en disputa o con guerrilla) y **tráfico marítimo**
+  (decenas de barcos 3D por un corredor, en ambos sentidos). Resplandor en las rutas.
+- Drones, unidades que viajan por rutas, flechas de ataque en 3D.
+- Recortes de archivo en marco de televisor antiguo y gráficos de barras.
+- Relieve fijo y mar en terrazas, como los mapas de Caspian Report (se acabó el "hervor" al acercar la cámara).
+- Peanas con soldados de pie y unidades blancas con banderita.
+
+## 2026-10-09 · Chat dentro del editor y render en segundo plano
+
+- **Chat con Claude dentro de Electric Eye**, con tiempo, modificaciones y tiempo de render.
+- **Render en segundo plano** ("encargar y olvidar"): no hace falta tener la pestaña abierta.
+- **Control de calidad** de cada vídeo (saltos y parpadeos) y `scripts/analizar-video.py`.
+- Cámara continua (grúa de cine), desenfoque de movimiento opcional, fotograma de calentamiento.
+- Siluetas propias, flechas de ataque, tipografía Oswald e Inter.
+- Reel (9:16) y horizontal (16:9) con zona segura.
+- Instalador para Windows, icono que se actualiza solo, arranque robusto (puertos ocupados, discos D:).
+- El editor se recarga solo cuando hay una versión nueva.
+
+## 2026-10-08 · Primera versión
+
+- Editor de mapas animados con cámara por keyframes y exportación MP4.
+- Estilos Atlas 3D (a partir de la ingeniería inversa de Caspian Report), Realista, Documental y otros.
+- Conector MCP para dirigir el editor desde Claude.
