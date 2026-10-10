@@ -38,13 +38,13 @@ try {
     const cambios = git(`diff --name-only ${antes} ${despues}`).split('\n');
     if (cambios.some((f) => f === 'package.json' || f === 'package-lock.json')) {
       console.log('  Instalando dependencias nuevas...');
-      spawnSync('npm', ['install'], {cwd: RAIZ, stdio: 'inherit', shell: true});
+      spawnSync('npm install', {cwd: RAIZ, stdio: 'inherit', shell: true});
     }
   }
 } catch (e) {
   console.log(`  No se pudo buscar actualizaciones (${e.message.split('\n')[0]}). Sigo con la versión instalada.`);
 }
-if (!existsSync(join(RAIZ, 'node_modules'))) spawnSync('npm', ['install'], {cwd: RAIZ, stdio: 'inherit', shell: true});
+if (!existsSync(join(RAIZ, 'node_modules'))) spawnSync('npm install', {cwd: RAIZ, stdio: 'inherit', shell: true});
 
 // Icono del acceso directo del escritorio: el logo de Electric Eye (o marca-propia.ico si el usuario puso el suyo).
 if (process.platform === 'win32') {

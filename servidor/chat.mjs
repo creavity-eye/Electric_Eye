@@ -92,8 +92,10 @@ export const manejarChat = (mensaje, res) => {
   // Un .exe se lanza directo; un .cmd necesita la consola de Windows (y comillas en los argumentos).
   const exe = ejecutableClaude();
   const conShell = process.platform === 'win32' && !/\.exe$/i.test(exe);
-  const hijo = spawn(conShell ? comillas(exe) : exe, conShell ? args.map(comillas) : args,
-    {cwd: RAIZ, shell: conShell, windowsHide: true});
+  // Con consola, la orden va entera en un texto (con comillas): pasar argumentos sueltos con shell está desaconsejado.
+  const hijo = conShell
+    ? spawn([exe, ...args].map(comillas).join(' '), {cwd: RAIZ, shell: true, windowsHide: true})
+    : spawn(exe, args, {cwd: RAIZ, windowsHide: true});
   enCurso = hijo;
   let resto = '';
   let error = '';
