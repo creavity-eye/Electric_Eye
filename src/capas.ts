@@ -401,7 +401,7 @@ const dibujarTrama = (c1: string, c2?: string) => lienzo(32, 32, (c) => {
 });
 
 /** Modelos de mercante para el tráfico mixto, repartidos de forma fija (siempre los mismos en cada fotograma). */
-const MERCANTES = ['portacontenedores', 'petrolero', 'portacontenedores', 'barco', 'petrolero'];
+const MERCANTES = ['portacontenedores', 'petrolero', 'granelero', 'portacontenedores', 'petrolero'];
 const azar = (n: number) => {
   const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
   return x - Math.floor(x);

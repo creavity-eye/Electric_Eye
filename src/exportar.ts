@@ -157,6 +157,44 @@ export const capturarPNG = async (p: Proyecto, t: number, anchoCss: number, vist
   }
 };
 
+/**
+ * Hoja de contactos: varios fotogramas de la pieza en una sola imagen (con el segundo de cada uno), para que el
+ * control de calidad vea la pieza entera de un vistazo. Usa un solo mapa para todos los fotogramas.
+ */
+export const capturarHoja = async (p: Proyecto, tiempos: number[], anchoCss: number, vista: Vista | null = null,
+  anchoCelda = 640): Promise<string> => {
+  const r = new Renderizador(p, anchoCss, vista);
+  try {
+    await r.iniciar();
+    await r.fotograma(tiempos[0] ?? 0); // calentamiento
+    const cols = tiempos.length <= 4 ? 2 : 3;
+    const filas = Math.ceil(tiempos.length / cols);
+    const altoCelda = Math.round((anchoCelda * p.alto) / p.ancho);
+    const hoja = document.createElement('canvas');
+    hoja.width = cols * anchoCelda;
+    hoja.height = filas * altoCelda;
+    const c = hoja.getContext('2d')!;
+    c.fillStyle = '#111';
+    c.fillRect(0, 0, hoja.width, hoja.height);
+    for (const [i, t] of tiempos.entries()) {
+      await r.fotograma(t);
+      const x = (i % cols) * anchoCelda;
+      const y = Math.floor(i / cols) * altoCelda;
+      c.drawImage(r.lienzo, x, y, anchoCelda, altoCelda);
+      c.fillStyle = 'rgba(0,0,0,0.65)';
+      c.fillRect(x, y, 86, 30);
+      c.fillStyle = '#fff';
+      c.font = 'bold 18px Inter, Arial, sans-serif';
+      c.fillText(`${t.toFixed(1)} s`, x + 10, y + 21);
+      c.strokeStyle = '#000';
+      c.strokeRect(x + 0.5, y + 0.5, anchoCelda - 1, altoCelda - 1);
+    }
+    return hoja.toDataURL('image/jpeg', 0.82);
+  } finally {
+    r.destruir();
+  }
+};
+
 export const exportarVideo = async (
   p: Proyecto, anchoCss: number, progreso: Progreso, cancelado: () => boolean, vista: Vista | null = null,
 ): Promise<{blob: Blob; extension: string; codec: string; calidad: ReturnType<typeof analizarCambios>; tarjeta: string; codificador: string}> => {

@@ -530,6 +530,18 @@ servidor.registerTool('vista_previa', {
   ]};
 });
 
+servidor.registerTool('hoja_de_contactos', {
+  title: 'Hoja de contactos', description: 'Renderiza varios fotogramas repartidos por la pieza (o los segundos que pidas) en una ' +
+    'sola imagen, con el segundo de cada uno. Es la herramienta del control de calidad: ver la pieza entera de un vistazo.',
+  inputSchema: {n: z.number().int().min(2).max(9).default(6), tiempos: z.array(z.number()).optional()},
+}, async ({n, tiempos}) => {
+  const r = await orden('hoja', {n, tiempos, anchoCelda: 560}, 600000);
+  return {content: [
+    {type: 'image', data: r.imagen.split(',')[1], mimeType: 'image/jpeg'},
+    {type: 'text', text: `Hoja de contactos: ${r.tiempos.map((x) => `${x} s`).join(', ')}`},
+  ]};
+});
+
 servidor.registerTool('exportar_png', {
   title: 'Exportar PNG', description: 'Guarda en disco el fotograma del segundo t a resolución final.',
   inputSchema: {t: z.number().optional()},

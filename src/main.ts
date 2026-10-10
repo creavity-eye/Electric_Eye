@@ -6,7 +6,7 @@ import {desfaseZoom, ordenar, vistaEn} from './camara';
 import {precargarModelos} from './modelos3d';
 import {aplicarElementos, borrador, olvidarEstado, precargarGeometrias, precargarImagenes, registrarImagenes} from './capas';
 import {ATRIBUCION, BANDOS, construirEstilo, NOMBRES_ESTILO, paletaDe, PALETAS} from './estilos';
-import {capturarPNG, diagnosticar, exportarVideo} from './exportar';
+import {capturarHoja, capturarPNG, diagnosticar, exportarVideo} from './exportar';
 import {aplicarOpticaPrevia, cargarFuentes, pintarOverlay} from './overlay';
 import {iniciarChat} from './chat';
 import {encargarVideo, estadoVideo, faseSimple, seguirVideo} from './encargos';
@@ -1257,6 +1257,14 @@ iniciarPuente(async (accion, d) => {
       const vista = await reducirPNG(b, Number(d.maxAncho ?? 1280));
       const ruta = d.guardar ? await subirArchivo(b, `${slug(p.nombre)}-${tt.toFixed(2)}s.png`) : null;
       return {imagen: vista, ruta, t: tt};
+    }
+    case 'hoja': {
+      await estiloCargando;
+      const n = Math.max(2, Math.min(9, Number(d.n ?? 6)));
+      const tiempos = Array.isArray(d.tiempos) ? (d.tiempos as number[]).map(Number)
+        : Array.from({length: n}, (_, i) => +((p.duracion * (i + 0.5)) / n).toFixed(2));
+      const imagen = await capturarHoja(structuredClone(p), tiempos, anchoMarco(), vistaActualCamara(), Number(d.anchoCelda ?? 560));
+      return {imagen, tiempos};
     }
     case 'exportar_video': {
       // Render en segundo plano (navegador oculto): no depende de que esta pestaña esté visible.

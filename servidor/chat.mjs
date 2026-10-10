@@ -16,16 +16,27 @@ writeFileSync(CONFIG_MCP, JSON.stringify({
 
 const INSTRUCCIONES = [
   'Hablas con el usuario desde el chat integrado de Electric Eye, su editor de mapas animados.',
-  'Todo lo haces con las herramientas de electric-eye: lee guia_de_direccion antes de dirigir, usa buscar_lugar,',
-  'revisa con vista_previa antes de exportar y, al exportar, consulta estado_exportacion hasta "listo" y da la ruta.',
+  'Eres el DIRECTOR de un equipo de agentes. Todo lo haces con las herramientas de electric-eye y con tu equipo:',
+  'guionista (escaleta), verificador (precisión), camarografo (planos de cámara) y control-calidad (rúbrica).',
+  'Flujo para cada pieza nueva: 1) guionista → escaleta. 2) verificador revisa la escaleta. 3) tú montas el proyecto y',
+  'los elementos según la escaleta (lee guia_de_direccion). 4) camarografo monta y comprueba la cámara. 5) verificador',
+  'revisa lo montado. 6) control-calidad puntúa; si dice CORREGIR, aplica sus cambios y vuelve a pedirle nota (máximo',
+  '3 rondas). 7) Solo con APROBADO (o tras 3 rondas, diciendo qué queda), exporta, consulta estado_exportacion hasta',
+  '"listo" y revisa calidad.saltos. 8) Termina con un "Informe de calidad": tabla con las cinco notas del control de',
+  'calidad, la ruta del vídeo y lo que queda a confirmar por el usuario. Lanza cada agente en primer plano',
+  '(run_in_background: false) y espera su respuesta antes de seguir: el orden importa. Para cambios pequeños en una pieza ya hecha',
+  'no hace falta todo el equipo: corrige y pide nota al control-calidad.',
   'El usuario ve el editor a la vez que el chat: responde en español, breve y claro, sin jerga técnica.',
-  'Al terminar una pieza dile que pulse ▶ (o la barra espaciadora) para verla animada, y pregunta si la exportas.',
-  'Mapas siempre atractivos: estilo atlas salvo que pida otro, un protagonista por plano, cámara inclinada que se mueve.',
-  'Solo lo que cuenta la historia: nada de rótulos o detalles que no se pidan. Para ofensivas usa rutas estilo "ataque".',
-  'El render va en segundo plano: el usuario puede cerrar la pestaña. Al terminar revisa calidad.saltos y corrige si hay.',
+  'Mapas siempre en el registro de CaspianReport: atlas, un protagonista por plano, piezas 3D solo cuando explican algo',
+  'y fieles a la realidad (un portaaviones solo si ese país lo tiene). Nada de cifras ni hechos inventados.',
+  'El render va en segundo plano: el usuario puede cerrar la pestaña.',
 ].join(' ');
 
 const INSTRUCCIONES_ARCHIVO = join(dirname(CONFIG_MCP), 'instrucciones.txt');
+// Equipo de agentes (servidor/agentes.json): cada uno con su papel y solo las herramientas que necesita.
+const AGENTES = join(RAIZ, 'servidor', 'agentes.json');
+const ROLES = {guionista: '🎬 Guionista: escribiendo la escaleta', verificador: '🔍 Verificador: comprobando precisión',
+  camarografo: '🎥 Camarógrafo: montando la cámara', 'control-calidad': '✅ Control de calidad: puntuando la pieza'};
 writeFileSync(INSTRUCCIONES_ARCHIVO, INSTRUCCIONES);
 
 /** Ruta del ejecutable de Claude Code. En Windows puede ser claude.exe (instalador) o claude.cmd (npm). */
@@ -51,7 +62,7 @@ const NOMBRES = {
   anadir_elementos: 'Añadiendo elementos', editar_elemento: 'Editando', borrar_elementos: 'Borrando',
   vista_previa: 'Revisando un fotograma', exportar_png: 'Guardando PNG', exportar_video: 'Exportando el vídeo',
   estado_exportacion: 'Comprobando la exportación', guardar_proyecto: 'Guardando el proyecto',
-  abrir_proyecto: 'Abriendo proyecto', ver_estado: 'Mirando el editor', carpeta_de_salida: 'Carpeta de salida',
+  abrir_proyecto: 'Abriendo proyecto', hoja_de_contactos: 'Mirando la pieza entera', ver_estado: 'Mirando el editor', carpeta_de_salida: 'Carpeta de salida',
 };
 
 const MODIFICAN = new Set(['nuevo_proyecto', 'configurar_estilo', 'cambiar_formato', 'poner_camara', 'planos_de_camara', 'anadir_elementos',
@@ -70,7 +81,8 @@ export const manejarChat = (mensaje, res) => {
   }
   const args = ['-p', '--output-format', 'stream-json', '--verbose',
     '--mcp-config', CONFIG_MCP, '--strict-mcp-config',
-    '--allowedTools', 'mcp__electric-eye',
+    '--agents', AGENTES,
+    '--allowedTools', 'mcp__electric-eye', 'Task', 'Agent',
     '--disallowedTools', 'Bash', 'Edit', 'Write', 'NotebookEdit', 'WebFetch',
     '--append-system-prompt-file', INSTRUCCIONES_ARCHIVO];
   if (sesion) args.push('--resume', sesion);
@@ -100,7 +112,13 @@ export const manejarChat = (mensaje, res) => {
       if (ev.session_id) sesion = ev.session_id;
       if (ev.type === 'assistant') {
         for (const b of ev.message?.content ?? []) {
-          if (b.type === 'text' && b.text.trim()) linea(res, {tipo: 'texto', texto: b.text});
+          // Lo que escriben los agentes del equipo es para el director, no para el usuario: solo se ven sus acciones.
+          if (b.type === 'text' && b.text.trim() && !ev.parent_tool_use_id) linea(res, {tipo: 'texto', texto: b.text});
+          if (b.type === 'tool_use' && (b.name === 'Task' || b.name === 'Agent')) {
+            const rol = b.input?.subagent_type;
+            linea(res, {tipo: 'accion', texto: ROLES[rol] ?? `Agente: ${rol ?? 'ayudante'}`, modifica: false, agente: true});
+            continue;
+          }
           if (b.type === 'tool_use') {
             const corto = String(b.name).replace(/^mcp__electric-eye__/, '');
             // Las internas (ToolSearch…) no se muestran. "modifica" cuenta los cambios hechos al mapa.

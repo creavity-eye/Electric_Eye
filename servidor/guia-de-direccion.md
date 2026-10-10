@@ -37,6 +37,13 @@ Taiwán), su nombre puede quedar fuera. Si debe leerse, añade un `texto` con el
 - Un protagonista por plano. El segundo color entra después, cuando el primero ya está asentado.
 - Los países se resaltan enteros (`pais`). Si un bando gana terreno, usa `territorio` (frente): `direccion` es hacia
   dónde avanza (0 = norte, 90 = este, 180 = sur, 270 = oeste) y `hasta_fraccion` cuánto cubre.
+- **Piezas 3D con criterio** (lo más importante): una pieza está porque explica algo (quién, dónde, cuánto), nunca
+  de adorno. Máximo **6 piezas militares** en pantalla a la vez; más unidades = una pieza que representa al grupo y
+  un rótulo ("GRUPO DE COMBATE"). **Fieles a la realidad**: `portaaviones` solo para países que los tienen y donde
+  están (EE. UU., Francia, Reino Unido, China, India…; Irán y Venezuela no); `destructor` para buques de guerra de
+  escolta; `petrolero` y `portacontenedores` solo para comercio; tanques en tierra, nunca en el mar; aviones de
+  combate desde bases o portaaviones reales. Tamaño `tamano` 0,8–1,2: que se lean sin tapar el mapa. Si dudas de si
+  una unidad corresponde a la realidad, no la pongas y pregúntalo.
 - **Piezas en 3D**: fichas, peanas y unidades son modelos 3D de verdad (con luz, sombra y grosor) que se ven con
   volumen al inclinar o girar la cámara. Las fichas y peanas miran siempre a cámara; las unidades (`forma: "unidad"`)
   apuntan a su `rumbo` (grados, 0 = norte): pon el barco o el tanque mirando hacia donde va.

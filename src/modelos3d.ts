@@ -6,6 +6,7 @@ import type {CustomLayerInterface, Map as MapLibre} from 'maplibre-gl';
 import {MercatorCoordinate} from 'maplibre-gl';
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {REALES, TAMANO_RELATIVO} from './modelos-reales';
 
 export type Modelo3d = {
   /** Nombre del modelo (tanque, barco, avion, dron, dron-ala, shahed, enjambre, misil, helicoptero, submarino). */
@@ -25,10 +26,10 @@ export type Modelo3d = {
 
 const SINONIMOS: Record<string, string> = {
   soldado: '', infante: '', tanques: 'tanque', blindado: 'tanque', flota: 'barco', buque: 'barco', armada: 'barco',
-  portaaviones: 'portaaviones', destructor: 'barco', fragata: 'barco', avion: 'avion', caza: 'avion', aviacion: 'avion',
+  portaaviones: 'portaaviones', destructor: 'destructor', granelero: 'granelero', mercante: 'granelero', fragata: 'barco', avion: 'avion', caza: 'avion', aviacion: 'avion',
   misiles: 'misil', drones: 'dron', cuadricoptero: 'dron', bayraktar: 'dron-ala', reaper: 'dron-ala',
   kamikaze: 'shahed', geran: 'shahed', 'shahed-136': 'shahed', submarinos: 'submarino', helicoptero: 'helicoptero',
-  tanquero: 'petrolero', petroleros: 'petrolero', carguero: 'portacontenedores', mercante: 'portacontenedores',
+  tanquero: 'petrolero', petroleros: 'petrolero', carguero: 'granelero', graneleros: 'granelero',
   contenedores: 'portacontenedores', portacontenedores: 'portacontenedores',
   '🚢': 'barco', '⛴️': 'barco', '🛳️': 'barco', '✈️': 'avion', '✈': 'avion', '🛩️': 'avion', '🚀': 'misil', '🚁': 'helicoptero',
 };
@@ -303,6 +304,19 @@ const CONSTRUCTORES: Record<string, (m: Mats, d?: Modelo3d) => THREE.Group> = {
   },
 };
 
+// Las unidades usan los modelos con proporciones reales (src/modelos-reales.ts); las fichas y peanas, los de arriba.
+for (const [nombre, f] of Object.entries(REALES)) CONSTRUCTORES[nombre] = (m, d) => f({bando: d?.color ?? '#C74227'});
+CONSTRUCTORES.enjambre = (_m, d) => {
+  const g = new THREE.Group();
+  for (const [x, y] of [[0, 0.3], [-0.3, 0.05], [0.3, 0.05], [-0.15, -0.25], [0.15, -0.25]]) {
+    const s = REALES.shahed({bando: d?.color ?? '#C74227'});
+    s.scale.setScalar(0.42);
+    s.position.set(x, y, (x * 7 + y * 3) % 0.08);
+    g.add(s);
+  }
+  return g;
+};
+
 /** A qué altura vuela cada modelo (en largos del modelo); los que van por tierra o mar, en 0. */
 const ALTURA: Record<string, number> = {ficha: 0, peana: 0, avion: 0.75, 'dron-ala': 0.6, shahed: 0.5, enjambre: 0.5, dron: 0.45, misil: 0.55, helicoptero: 0.4};
 
@@ -445,7 +459,7 @@ class Capa3d implements CustomLayerInterface {
       const n = usados.get(clave) ?? 0;
       usados.set(clave, n + 1);
       const i = this.instancia(d, n);
-      const largo = (70 * d.tam) / mundo; // unos 70 px de largo, como las figuras planas
+      const largo = (70 * d.tam * (TAMANO_RELATIVO[d.modelo] ?? 1)) / mundo; // ~70 px de largo, según el tipo
       const c = MercatorCoordinate.fromLngLat({lng: d.en[0], lat: d.en[1]}, 0);
       const altura = ALTURA[d.modelo] ?? 0;
       i.raiz.position.set(c.x - o.x, -(c.y - o.y), 0);
