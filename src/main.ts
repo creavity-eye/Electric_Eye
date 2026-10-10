@@ -19,7 +19,7 @@ import {
 
 // ── Estado ──────────────────────────────────────────────────────────────────────────
 const CLAVE = 'electric-eye:proyecto';
-let p: Proyecto = cargarGuardado() ?? proyectoDemo();
+let p: Proyecto = cargarGuardado() ?? proyectoNuevo();
 let t = 0;
 let reproduciendo = false;
 let sel: {tipo: 'kf' | 'el'; id: string} | null = null;
@@ -29,14 +29,27 @@ let puntosRuta: LonLat[] = [];
 const historia: string[] = [];
 const futuro: string[] = [];
 
+// Al abrir Electric Eye se empieza limpio. Solo si la pestaña se recarga (por una versión nueva, F5) se recupera
+// el trabajo en curso; los trabajos anteriores están en el panel "Trabajos" (guardados en disco con su fecha).
 function cargarGuardado(): Proyecto | null {
   try {
-    const s = localStorage.getItem(CLAVE) ?? localStorage.getItem('mapas-multimedia:proyecto');
+    const s = sessionStorage.getItem(CLAVE);
     return s ? normalizar(JSON.parse(s)) : null;
   } catch {
     return null;
   }
 }
+
+/** Guarda el trabajo en disco (salidas/proyectos/trabajos) unos segundos después del último cambio. */
+let temporizadorTrabajo = 0;
+const guardarTrabajo = () => {
+  window.clearTimeout(temporizadorTrabajo);
+  temporizadorTrabajo = window.setTimeout(() => {
+    if (!p.elementos.length && !p.camara.length) return; // un proyecto vacío no es un trabajo
+    void fetch('http://127.0.0.1:5175/trabajos', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(p)})
+      .catch(() => undefined);
+  }, 2500);
+};
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, props: Partial<HTMLElementTagNameMap[K]> & Record<string, unknown> = {}, ...hijos: (Node | string)[]) => {
@@ -57,10 +70,11 @@ const confirmar = () => {
   futuro.length = 0;
   ultimo = s;
   try {
-    localStorage.setItem(CLAVE, s);
+    sessionStorage.setItem(CLAVE, s);
   } catch {
     /* almacenamiento lleno o bloqueado: el proyecto sigue en memoria */
   }
+  guardarTrabajo();
 };
 const deshacer = () => {
   const prev = historia.pop();
@@ -1053,9 +1067,47 @@ $('formato').addEventListener('change', () => {
 $('b-horizontal').addEventListener('click', () => aplicarFormato(1920, 1080));
 $('b-reel').addEventListener('click', () => aplicarFormato(1080, 1920));
 $('b-nuevo').addEventListener('click', () => {
-  if (confirm('¿Empezar un proyecto nuevo? El actual se puede recuperar con Ctrl+Z.')) cargarProyecto(proyectoNuevo());
+  if (confirm('¿Empezar un proyecto nuevo? El actual queda guardado en "Trabajos".')) cargarProyecto(proyectoNuevo());
 });
 $('b-demo').addEventListener('click', () => cargarProyecto(proyectoDemo()));
+$('b-trabajos').addEventListener('click', () => void abrirTrabajos());
+
+// ── Trabajos anteriores (guardados en disco, con fecha y hora) ───────────────────────
+type Trabajo = {id: string; nombre: string; ancho: number; alto: number; duracion: number; elementos: number;
+  creado?: string; actualizado: string; carpeta: string};
+const fechaHora = (iso?: string) => (iso ? new Date(iso).toLocaleString('es-ES', {day: '2-digit', month: '2-digit',
+  year: 'numeric', hour: '2-digit', minute: '2-digit'}) : '');
+async function abrirTrabajos() {
+  const panel = $('trabajos');
+  const lista = $('trabajos-lista');
+  lista.textContent = 'Cargando…';
+  panel.hidden = false;
+  try {
+    const r = await fetch('http://127.0.0.1:5175/trabajos', {cache: 'no-store'});
+    const ts = (await r.json()) as Trabajo[];
+    lista.textContent = '';
+    if (!ts.length) lista.append(el('p', {className: 'vacio', textContent: 'Aún no hay trabajos guardados.'}));
+    for (const tr of ts) {
+      const fila = el('button', {className: 'trabajo' + (tr.id === p.id ? ' actual' : '')});
+      fila.append(
+        el('strong', {textContent: tr.nombre || 'Sin título'}),
+        el('span', {textContent: `${tr.alto > tr.ancho ? 'Reel 9:16' : '16:9'} · ${tr.duracion} s · ${tr.elementos} elementos`}),
+        el('time', {textContent: fechaHora(tr.actualizado), title: `Creado: ${fechaHora(tr.creado)}\nCarpeta: ${tr.carpeta}`}),
+      );
+      fila.addEventListener('click', async () => {
+        const rr = await fetch(`http://127.0.0.1:5175/trabajos/${encodeURIComponent(tr.id)}`, {cache: 'no-store'});
+        if (!rr.ok) return avisar('No pude abrir ese trabajo.');
+        cargarProyecto(normalizar(await rr.json()));
+        panel.hidden = true;
+        avisar(`Abierto: ${tr.nombre} (${fechaHora(tr.actualizado)})`);
+      });
+      lista.append(fila);
+    }
+  } catch {
+    lista.textContent = 'No pude leer los trabajos (¿está el servidor de Electric Eye en marcha?).';
+  }
+}
+$('trabajos-cerrar').addEventListener('click', () => ($('trabajos').hidden = true));
 $('b-guardar').addEventListener('click', () => descargar(new Blob([JSON.stringify(p, null, 2)], {type: 'application/json'}), `${slug(p.nombre)}.mapa.json`));
 $('b-abrir').addEventListener('click', () => $('f-abrir').click());
 $<HTMLInputElement>('f-abrir').addEventListener('change', async (e) => {
@@ -1223,6 +1275,13 @@ const trabajo: {fase: string; hecho: number; total: number; ruta: string | null;
   codec?: string; mb?: number; segundos?: number} = {fase: 'sin trabajo', hecho: 0, total: 0, ruta: null, error: null, inicio: 0};
 
 iniciarChat();
+// Imagen propia como icono y logo (marca-propia.png en la carpeta de Electric Eye; no se sube a GitHub).
+void fetch('/marca-propia.png', {method: 'HEAD', cache: 'no-store'}).then((r) => {
+  if (!r.ok || !(r.headers.get('content-type') ?? '').startsWith('image/')) return;
+  $<HTMLImageElement>('logo-marca').src = '/marca-propia.png';
+  ($('favicon') as HTMLLinkElement).href = '/marca-propia.png';
+  ($('favicon') as HTMLLinkElement).type = 'image/png';
+}).catch(() => undefined);
 void cargarFuentes().then(() => pintarPrevia());
 // Si al abrir (o recargar) el editor hay un render en marcha, se sigue mostrando su avance.
 void estadoVideo().then((t) => {
@@ -1255,7 +1314,7 @@ iniciarPuente(async (accion, d) => {
       const tt = d.t == null ? t : Number(d.t);
       const b = await capturarPNG(structuredClone(p), tt, anchoMarco(), vistaActualCamara());
       const vista = await reducirPNG(b, Number(d.maxAncho ?? 1280));
-      const ruta = d.guardar ? await subirArchivo(b, `${slug(p.nombre)}-${tt.toFixed(2)}s.png`) : null;
+      const ruta = d.guardar ? await subirArchivo(b, `${slug(p.nombre)}-${tt.toFixed(2)}s.png`, p) : null;
       return {imagen: vista, ruta, t: tt};
     }
     case 'hoja': {
@@ -1296,7 +1355,7 @@ iniciarPuente(async (accion, d) => {
             trabajo.total = tot;
             progreso(h, tot, fase);
           }, () => cancelar, vistaActualCamara());
-          trabajo.ruta = await subirArchivo(r.blob, `${slug(p.nombre)}.${r.extension.replace(/^\./, '')}`);
+          trabajo.ruta = await subirArchivo(r.blob, `${slug(p.nombre)}.${r.extension.replace(/^\./, '')}`, p);
           trabajo.codec = r.codec;
           trabajo.mb = +(r.blob.size / 1e6).toFixed(1);
           trabajo.fase = 'listo';

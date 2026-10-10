@@ -123,14 +123,22 @@ const web = createServer((req, res) => {
     return;
   }
   if (ruta === '/api/abrir-salidas' && req.method === 'POST') {
-    // Abre la carpeta de los vídeos en el explorador de archivos.
-    void fetch(`http://127.0.0.1:${PUERTO}/salud`).then((r) => r.json()).then(({salidas}) => {
+    // Abre la carpeta del último vídeo (la carpeta de su trabajo) o, si no hay, la de salidas.
+    void leer().then(({ruta: rutaVideo}) => fetch(`http://127.0.0.1:${PUERTO}/salud`).then((r) => r.json()).then(({salidas: base}) => {
+      const salidas = rutaVideo && existsSync(rutaVideo) ? dirname(rutaVideo) : base;
       const [cmd, args] = process.platform === 'win32' ? ['explorer', [salidas]]
         : process.platform === 'darwin' ? ['open', [salidas]] : ['xdg-open', [salidas]];
       spawn(cmd, args, {stdio: 'ignore', detached: true}).on('error', () => undefined).unref();
       json(200, {salidas});
-    }, () => json(500, {error: 'No encuentro la carpeta de salidas'}));
+    })).catch(() => json(500, {error: 'No encuentro la carpeta de salidas'}));
     return;
+  }
+  // Logo propio del usuario (solo en su ordenador): marca-propia.png en la carpeta de Electric Eye.
+  if (ruta === '/marca-propia.png') {
+    const propio = join(RAIZ, 'marca-propia.png');
+    if (!existsSync(propio)) return res.writeHead(404).end();
+    res.writeHead(200, {'Content-Type': 'image/png', 'Cache-Control': 'no-cache'});
+    return req.method === 'HEAD' ? res.end() : createReadStream(propio).pipe(res);
   }
   let archivo = normalize(join(DIST, ruta.endsWith('/') ? `${ruta}index.html` : ruta));
   if (!archivo.startsWith(DIST + sep) && archivo !== DIST) archivo = join(DIST, 'index.html');

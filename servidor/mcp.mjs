@@ -6,6 +6,7 @@ import {readFileSync, writeFileSync, mkdirSync} from 'node:fs';
 import {dirname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {randomUUID} from 'node:crypto';
+import {tmpdir} from 'node:os';
 import {McpServer} from '@modelcontextprotocol/sdk/server/mcp.js';
 import {StdioServerTransport} from '@modelcontextprotocol/sdk/server/stdio.js';
 import {z} from 'zod';
@@ -528,6 +529,17 @@ servidor.registerTool('vista_previa', {
     {type: 'image', data: datos, mimeType: cabecera.includes('png') ? 'image/png' : 'image/jpeg'},
     {type: 'text', text: `Fotograma t=${r.t}s`},
   ]};
+});
+
+servidor.registerTool('ver_encargo', {
+  title: 'Ver encargo', description: 'Devuelve, palabra por palabra, lo que pidió el usuario en el chat (todos sus mensajes de esta ' +
+    'conversación, con fecha). El verificador y el control de calidad lo usan para comprobar que la pieza resuelve el encargo.',
+}, async () => {
+  try {
+    return texto(JSON.parse(readFileSync(join(tmpdir(), 'electric-eye', 'encargo.json'), 'utf8')));
+  } catch {
+    return texto('No hay encargo guardado: el usuario no ha escrito en el chat de Electric Eye en esta sesión.');
+  }
 });
 
 servidor.registerTool('hoja_de_contactos', {

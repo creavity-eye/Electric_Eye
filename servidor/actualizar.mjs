@@ -45,3 +45,13 @@ try {
   console.log(`  No se pudo buscar actualizaciones (${e.message.split('\n')[0]}). Sigo con la versión instalada.`);
 }
 if (!existsSync(join(RAIZ, 'node_modules'))) spawnSync('npm', ['install'], {cwd: RAIZ, stdio: 'inherit', shell: true});
+
+// Icono del acceso directo del escritorio: el logo de Electric Eye (o marca-propia.ico si el usuario puso el suyo).
+if (process.platform === 'win32') {
+  const propio = join(RAIZ, 'marca-propia.ico');
+  const icono = existsSync(propio) ? propio : join(RAIZ, 'public', 'marca', 'electric-eye.ico');
+  const ps = `$l = Join-Path ([Environment]::GetFolderPath('Desktop')) 'Electric Eye.lnk'; if (Test-Path $l) { ` +
+    `$s = (New-Object -ComObject WScript.Shell).CreateShortcut($l); if ($s.IconLocation -ne '${icono},0') { ` +
+    `$s.IconLocation = '${icono},0'; $s.Save() } }`;
+  spawnSync('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', ps], {stdio: 'ignore', timeout: 15000});
+}

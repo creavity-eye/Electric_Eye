@@ -50,8 +50,15 @@ export const iniciarPuente = (manejar: Manejador, alCambiar: (conectado: boolean
 };
 
 /** Sube un archivo grande (vídeo, PNG) al servidor local, que lo guarda en disco. */
-export const subirArchivo = async (blob: Blob, nombre: string): Promise<string> => {
-  const r = await fetch(`http://127.0.0.1:5175/guardar?nombre=${encodeURIComponent(nombre)}`, {method: 'POST', body: blob});
+export const subirArchivo = async (blob: Blob, nombre: string, trabajo?: {id?: string; nombre?: string; creado?: string}): Promise<string> => {
+  const q = new URLSearchParams({nombre});
+  // Cada pieza guarda sus archivos en su propia carpeta (salidas/trabajos/<fecha>_<nombre>/).
+  if (trabajo?.id) {
+    q.set('trabajo', trabajo.id);
+    q.set('titulo', trabajo.nombre ?? '');
+    if (trabajo.creado) q.set('creado', trabajo.creado);
+  }
+  const r = await fetch(`http://127.0.0.1:5175/guardar?${q}`, {method: 'POST', body: blob});
   if (!r.ok) throw new Error(`El servidor local no pudo guardar ${nombre}`);
   const j = (await r.json()) as {ruta: string};
   return j.ruta;

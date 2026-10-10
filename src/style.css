@@ -220,3 +220,18 @@ body.con-chat .lateral.der { visibility: hidden; }
 .chat-sugerencias { display: flex; flex-wrap: wrap; gap: 6px; align-self: flex-start; }
 .chat-sugerencias button { font-size: 12px; padding: 5px 10px; border-radius: 99px; background: var(--campo); }
 .chat-sugerencias button:hover { border-color: var(--acento); color: var(--acento); }
+
+/* Trabajos anteriores */
+.caja-trabajos { width: min(560px, 92vw); }
+.caja-trabajos .nota { margin: -6px 0 12px; font-size: 12px; opacity: .75; }
+.trabajos-lista { max-height: 60vh; overflow: auto; display: grid; gap: 6px; }
+.trabajos-lista .vacio { opacity: .7; font-size: 13px; }
+.trabajo { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; text-align: left; padding: 10px 12px;
+  border: 1px solid var(--borde); border-radius: 8px; background: transparent; cursor: pointer; }
+.trabajo:hover { border-color: var(--acento, #C74227); }
+.trabajo.actual { border-color: var(--acento, #C74227); box-shadow: inset 3px 0 0 var(--acento, #C74227); }
+.trabajo strong { font-size: 14px; }
+.trabajo span { grid-column: 1; font-size: 12px; opacity: .7; }
+.trabajo time { grid-column: 2; grid-row: 1 / span 2; align-self: center; font-size: 12px; font-variant-numeric: tabular-nums; opacity: .85; }
+
+.logo-img { width: 26px; height: 26px; border-radius: 6px; margin-right: 8px; vertical-align: middle; object-fit: cover; }

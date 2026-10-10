@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="cromo" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="0.35" stop-color="#C9CED4"/>
+      <stop offset="0.5" stop-color="#3B3F45"/>
+      <stop offset="0.62" stop-color="#9EA5AD"/>
+      <stop offset="1" stop-color="#1D2024"/>
+    </linearGradient>
+    <linearGradient id="estela" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset="1" stop-color="#FFFFFF"/>
+    </linearGradient>
+    <radialGradient id="iris" cx="0.5" cy="0.45" r="0.55">
+      <stop offset="0" stop-color="#FFE45C"/>
+      <stop offset="0.45" stop-color="#F23A1D"/>
+      <stop offset="1" stop-color="#7A0E08"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="96" fill="#F4C21B"/>
+  <circle cx="300" cy="270" r="170" fill="#D9261C"/>
+  <!-- Líneas de velocidad que cruzan en diagonal -->
+  <g stroke-linecap="round">
+    <path d="M-20 120 L330 300" stroke="url(#estela)" stroke-width="10"/>
+    <path d="M-20 170 L300 330" stroke="url(#estela)" stroke-width="6"/>
+    <path d="M-20 380 L250 300" stroke="url(#estela)" stroke-width="8"/>
+    <path d="M-20 430 L230 340" stroke="url(#estela)" stroke-width="5"/>
+  </g>
+  <!-- Ojo eléctrico de cromo -->
+  <path d="M96 268 C170 160 360 150 452 262 C360 372 170 378 96 268 Z" fill="url(#cromo)" stroke="#111" stroke-width="10" stroke-linejoin="round"/>
+  <circle cx="282" cy="264" r="74" fill="url(#iris)" stroke="#111" stroke-width="9"/>
+  <circle cx="282" cy="264" r="30" fill="#111"/>
+  <circle cx="300" cy="244" r="12" fill="#FFFFFF"/>
+  <!-- Rayo -->
+  <path d="M332 70 L296 150 L332 150 L300 222 L380 128 L344 128 L372 70 Z" fill="#111" stroke="#F4C21B" stroke-width="6" stroke-linejoin="round"/>
+</svg>

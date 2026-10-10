@@ -71,6 +71,9 @@ $escritorio = [Environment]::GetFolderPath('Desktop')
 $atajo = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path $escritorio 'Electric Eye.lnk'))
 $atajo.TargetPath = Join-Path $raiz 'Iniciar Electric Eye.bat'
 $atajo.WorkingDirectory = $raiz
+$icono = Join-Path $raiz 'marca-propia.ico'
+if (-not (Test-Path $icono)) { $icono = Join-Path $raiz 'public\marca\electric-eye.ico' }
+$atajo.IconLocation = "$icono,0"
 $atajo.Save()
 
 Paso 'Arrancando Electric Eye'

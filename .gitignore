@@ -5,3 +5,7 @@ data-raw/
 salidas/
 prueba-e2e.mjs
 electric-eye.config.json
+
+# Logo propio del usuario (no se publica)
+marca-propia.png
+marca-propia.ico

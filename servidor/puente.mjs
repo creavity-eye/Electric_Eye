@@ -53,6 +53,46 @@ const cors = {
   'Access-Control-Allow-Headers': 'Content-Type',
 };
 
+// ── Trabajos: cada pieza en su propia carpeta ──────────────────────────────────────────
+// <salidas>/trabajos/2026-10-10_11-55_iran-en-guerra/ con proyecto.mapa.json, los vídeos y los PNG de esa pieza.
+// trabajos/indice.json relaciona el id del proyecto con su carpeta y guarda fecha, formato y duración.
+const carpetaTrabajos = () => join(rutaSalidas(), 'trabajos');
+const rutaIndice = () => join(carpetaTrabajos(), 'indice.json');
+const leerIndice = () => {
+  try {
+    return JSON.parse(readFileSync(rutaIndice(), 'utf8'));
+  } catch {
+    return {};
+  }
+};
+const slugTrabajo = (s) => String(s || 'mapa').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+  .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 50) || 'mapa';
+const dos = (n) => String(n).padStart(2, '0');
+/** Carpeta del trabajo (la crea la primera vez, con la fecha y hora locales y el nombre de la pieza). */
+export const carpetaTrabajo = (id, nombre, creado) => {
+  if (!/^[a-z0-9-]{4,40}$/.test(String(id ?? ''))) return rutaSalidas();
+  const indice = leerIndice();
+  if (indice[id]?.carpeta && existsSync(join(carpetaTrabajos(), indice[id].carpeta))) return join(carpetaTrabajos(), indice[id].carpeta);
+  const f = creado ? new Date(creado) : new Date();
+  const base = `${f.getFullYear()}-${dos(f.getMonth() + 1)}-${dos(f.getDate())}_${dos(f.getHours())}-${dos(f.getMinutes())}_${slugTrabajo(nombre)}`;
+  let carpeta = base;
+  for (let n = 2; existsSync(join(carpetaTrabajos(), carpeta)); n++) carpeta = `${base}-${n}`;
+  mkdirSync(join(carpetaTrabajos(), carpeta), {recursive: true});
+  indice[id] = {...(indice[id] ?? {}), carpeta, nombre, creado: creado ?? f.toISOString()};
+  writeFileSync(rutaIndice(), JSON.stringify(indice, null, 2));
+  return join(carpetaTrabajos(), carpeta);
+};
+
+const guardarTrabajo = (p) => {
+  const dir = carpetaTrabajo(p.id, p.nombre, p.creado);
+  writeFileSync(join(dir, 'proyecto.mapa.json'), JSON.stringify(p, null, 2));
+  const indice = leerIndice();
+  indice[p.id] = {...indice[p.id], nombre: p.nombre, ancho: p.ancho, alto: p.alto, duracion: p.duracion,
+    elementos: p.elementos?.length ?? 0, creado: p.creado ?? indice[p.id]?.creado, actualizado: new Date().toISOString()};
+  writeFileSync(rutaIndice(), JSON.stringify(indice, null, 2));
+  return dir;
+};
+
 const leerCuerpo = (req) => new Promise((ok, mal) => {
   const partes = [];
   req.on('data', (c) => partes.push(c));
@@ -87,10 +127,33 @@ export const iniciarPuente = () => new Promise((ok, mal) => {
       }
     }
 
+    if (url.pathname === '/trabajos' && req.method === 'GET') {
+      const lista = Object.entries(leerIndice()).filter(([, t]) => t.actualizado)
+        .map(([id, t]) => ({id, ...t, carpeta: join(carpetaTrabajos(), t.carpeta)}))
+        .sort((a, b) => String(b.actualizado).localeCompare(String(a.actualizado)));
+      return responder(res, 200, lista);
+    }
+    if (url.pathname === '/trabajos' && req.method === 'POST') {
+      const p = JSON.parse((await leerCuerpo(req)).toString('utf8'));
+      if (!/^[a-z0-9-]{4,40}$/.test(String(p?.id ?? ''))) return responder(res, 400, {error: 'Proyecto sin id'});
+      return responder(res, 200, {carpeta: guardarTrabajo(p)});
+    }
+    if (url.pathname.startsWith('/trabajos/') && req.method === 'GET') {
+      const id = decodeURIComponent(url.pathname.slice('/trabajos/'.length));
+      const t = leerIndice()[id];
+      const archivo = t?.carpeta && join(carpetaTrabajos(), t.carpeta, 'proyecto.mapa.json');
+      if (!archivo || !existsSync(archivo)) return responder(res, 404, {error: 'No existe ese trabajo'});
+      res.writeHead(200, {'Content-Type': 'application/json; charset=utf-8', ...cors});
+      return res.end(readFileSync(archivo));
+    }
+
     if (url.pathname === '/guardar' && req.method === 'POST') {
       const nombre = (url.searchParams.get('nombre') ?? 'archivo').replace(/[^\w.\- ]+/g, '_');
-      mkdirSync(rutaSalidas(), {recursive: true});
-      const ruta = join(rutaSalidas(), nombre);
+      // Con trabajo, el archivo va a la carpeta de esa pieza; sin él, a la carpeta de salidas.
+      const trabajo = url.searchParams.get('trabajo');
+      const dir = trabajo ? carpetaTrabajo(trabajo, url.searchParams.get('titulo'), url.searchParams.get('creado')) : rutaSalidas();
+      mkdirSync(dir, {recursive: true});
+      const ruta = join(dir, nombre);
       writeFileSync(ruta, await leerCuerpo(req));
       return responder(res, 200, {ruta});
     }

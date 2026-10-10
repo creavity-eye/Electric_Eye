@@ -2,7 +2,7 @@
 // solo las herramientas de Electric Eye. Usa la cuenta con la que hayas entrado en Claude Code (tu suscripción)
 // o, si existe, la variable ANTHROPIC_API_KEY. La conversación continúa con --resume.
 import {execSync, spawn} from 'node:child_process';
-import {mkdirSync, writeFileSync} from 'node:fs';
+import {mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {dirname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -23,8 +23,9 @@ const INSTRUCCIONES = [
   'revisa lo montado. 6) control-calidad puntúa; si dice CORREGIR, aplica sus cambios y vuelve a pedirle nota (máximo',
   '3 rondas). 7) Solo con APROBADO (o tras 3 rondas, diciendo qué queda), exporta, consulta estado_exportacion hasta',
   '"listo" y revisa calidad.saltos. 8) Termina con un "Informe de calidad": tabla con las cinco notas del control de',
-  'calidad, la ruta del vídeo y lo que queda a confirmar por el usuario. Lanza cada agente en primer plano',
-  '(run_in_background: false) y espera su respuesta antes de seguir: el orden importa. Para cambios pequeños en una pieza ya hecha',
+  'calidad, la ruta del vídeo y lo que queda a confirmar por el usuario. NUNCA lances un agente en segundo plano:',
+  'usa siempre run_in_background: false y espera su respuesta antes de seguir (el orden importa). Tras exportar,',
+  'sigue consultando estado_exportacion hasta "listo" antes de dar el informe. Para cambios pequeños en una pieza ya hecha',
   'no hace falta todo el equipo: corrige y pide nota al control-calidad.',
   'El usuario ve el editor a la vez que el chat: responde en español, breve y claro, sin jerga técnica.',
   'Mapas siempre en el registro de CaspianReport: atlas, un protagonista por plano, piezas 3D solo cuando explican algo',
@@ -33,6 +34,7 @@ const INSTRUCCIONES = [
 ].join(' ');
 
 const INSTRUCCIONES_ARCHIVO = join(dirname(CONFIG_MCP), 'instrucciones.txt');
+export const ENCARGO = join(dirname(CONFIG_MCP), 'encargo.json');
 // Equipo de agentes (servidor/agentes.json): cada uno con su papel y solo las herramientas que necesita.
 const AGENTES = join(RAIZ, 'servidor', 'agentes.json');
 const ROLES = {guionista: '🎬 Guionista: escribiendo la escaleta', verificador: '🔍 Verificador: comprobando precisión',
@@ -62,7 +64,7 @@ const NOMBRES = {
   anadir_elementos: 'Añadiendo elementos', editar_elemento: 'Editando', borrar_elementos: 'Borrando',
   vista_previa: 'Revisando un fotograma', exportar_png: 'Guardando PNG', exportar_video: 'Exportando el vídeo',
   estado_exportacion: 'Comprobando la exportación', guardar_proyecto: 'Guardando el proyecto',
-  abrir_proyecto: 'Abriendo proyecto', hoja_de_contactos: 'Mirando la pieza entera', ver_estado: 'Mirando el editor', carpeta_de_salida: 'Carpeta de salida',
+  abrir_proyecto: 'Abriendo proyecto', hoja_de_contactos: 'Mirando la pieza entera', ver_encargo: 'Releyendo el encargo', ver_estado: 'Mirando el editor', carpeta_de_salida: 'Carpeta de salida',
 };
 
 const MODIFICAN = new Set(['nuevo_proyecto', 'configurar_estilo', 'cambiar_formato', 'poner_camara', 'planos_de_camara', 'anadir_elementos',
@@ -150,5 +152,12 @@ export const manejarChat = (mensaje, res) => {
     linea(res, {tipo: 'fin'});
     res.end();
   });
+  // El encargo queda en disco para que el equipo (verificador, control de calidad) lo lea tal cual con ver_encargo.
+  try {
+    const previo = sesion ? JSON.parse(readFileSync(ENCARGO, 'utf8')) : {mensajes: []};
+    writeFileSync(ENCARGO, JSON.stringify({mensajes: [...(previo.mensajes ?? []), {fecha: new Date().toISOString(), texto: mensaje}]}));
+  } catch {
+    writeFileSync(ENCARGO, JSON.stringify({mensajes: [{fecha: new Date().toISOString(), texto: mensaje}]}));
+  }
   hijo.stdin.end(mensaje);
 };

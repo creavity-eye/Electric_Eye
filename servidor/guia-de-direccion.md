@@ -86,7 +86,7 @@ Taiwán), su nombre puede quedar fuera. Si debe leerse, añade un `texto` con el
   público no ubica (Malaca, Apure, Natanz). Esquina libre de acción (`posicion`: abajo-derecha por defecto).
 - **Cifra** (`cifra`): número grande que cuenta hasta su `valor`, con `prefijo`/`sufijo` ("$", " %", " M") y
   `etiqueta` corta. 3–4 s. Solo con cifras que dé el usuario, y con la fuente en pantalla.
-- **Tráfico** (`trafico`): muchos barcos 3D que circulan sin parar por un corredor (`lugares` o `puntos` por el mar,
+- **Tráfico** (`trafico`): `color` pinta el carril, no los barcos (los barcos llevan sus colores reales). Muchos barcos 3D que circulan sin parar por un corredor (`lugares` o `puntos` por el mar,
   nunca cruzando tierra), en `sentido` `ambos` (cada sentido por su lado, como en un estrecho real) o `ida`.
   `barcos` 12–40, `vuelta` 15–30 s (lo que tarda uno en recorrerlo), `anchoKm` 15–40, `modelo` `mixto` (petroleros,
   portacontenedores y cargueros) o uno concreto. Para estrechos (Malaca, Ormuz, Bab el-Mandeb, Suez): 2–3 corredores

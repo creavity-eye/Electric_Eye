@@ -40,6 +40,9 @@ export const estadoVideo = async (id?: string): Promise<Trabajo | null> => {
   return t.fase === 'ninguno' ? null : t;
 };
 
+/** Ruta del último vídeo terminado: "Abrir carpeta" abre la carpeta de su trabajo. */
+let ultimaRuta: string | null = null;
+
 const reloj = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
 /** Sigue un trabajo hasta que termina: pinta la barra superior y avisa al chat (evento ee-exportacion). */
@@ -72,6 +75,7 @@ export const seguirVideo = (id: string, avisar: (texto: string) => void) => {
       pastilla.title = textoCalidad(t.calidad);
       pastilla.innerHTML = `${t.calidad?.saltos.length ? '⚠️' : '✅'} Vídeo listo en ${reloj(t.segundos)} · ${t.mb ?? '?'} MB <button data-accion="carpeta">Abrir carpeta</button>` +
         ` <button data-accion="cerrar" title="Ocultar">✕</button>`;
+      ultimaRuta = t.ruta;
       avisar(`Vídeo guardado: ${t.ruta}`);
     } else {
       pastilla.className = 'render-estado error';
@@ -81,7 +85,7 @@ export const seguirVideo = (id: string, avisar: (texto: string) => void) => {
   pastilla.onclick = (e) => {
     const accion = (e.target as HTMLElement).dataset.accion;
     if (accion === 'cancelar') void fetch('/api/render/cancelar', {method: 'POST', body: JSON.stringify({id})});
-    if (accion === 'carpeta') void fetch('/api/abrir-salidas', {method: 'POST'});
+    if (accion === 'carpeta') void fetch('/api/abrir-salidas', {method: 'POST', body: JSON.stringify({ruta: ultimaRuta})});
     if (accion === 'cerrar') pastilla.hidden = true;
   };
   void tic();

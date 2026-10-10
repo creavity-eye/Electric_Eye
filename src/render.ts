@@ -17,7 +17,7 @@ declare global {
 
 window.eeRender = async (p, anchoCss, vista, nombre) => {
   const r = await exportarVideo(p, anchoCss, (h, t, f) => window.eeProgreso?.(h, t, f), () => Boolean(window.eeCancelar), vista);
-  const ruta = await subirArchivo(r.blob, `${nombre}.${r.extension.replace(/^\./, '')}`);
+  const ruta = await subirArchivo(r.blob, `${nombre}.${r.extension.replace(/^\./, '')}`, p);
   return {ruta, codec: r.codec, mb: +(r.blob.size / 1e6).toFixed(1), calidad: r.calidad, tarjeta: r.tarjeta, codificador: r.codificador};
 };
 

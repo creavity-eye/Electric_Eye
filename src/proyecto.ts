@@ -261,6 +261,10 @@ export type PresetEstilo = {
 
 export type Proyecto = {
   version: 1;
+  /** Identificador del trabajo (cada pieza se guarda en salidas/proyectos/trabajos/<id>.mapa.json). */
+  id?: string;
+  /** Fecha de creación (ISO). */
+  creado?: string;
   nombre: string;
   ancho: number;
   alto: number;
@@ -277,6 +281,8 @@ export type Proyecto = {
 };
 
 export const uid = () => Math.random().toString(36).slice(2, 10);
+/** Id de trabajo legible y ordenable: fecha y hora + sufijo aleatorio. */
+export const nuevoId = () => `${new Date().toISOString().slice(0, 19).replace(/[-:T]/g, '')}-${uid().slice(0, 4)}`;
 
 export const OPCIONES_POR_DEFECTO: OpcionesEstilo = {
   relieve: true,
@@ -308,6 +314,8 @@ export const OPCIONES_DE_ESTILO: Partial<Record<EstiloId, Partial<OpcionesEstilo
 
 export const proyectoNuevo = (): Proyecto => ({
   version: 1,
+  id: nuevoId(),
+  creado: new Date().toISOString(),
   nombre: 'Sin título',
   ancho: 1920,
   alto: 1080,
@@ -381,5 +389,7 @@ export const normalizar = (p: Partial<Proyecto>): Proyecto => {
     opciones: {...base.opciones, ...(p.opciones ?? {})},
     camara: p.camara ?? [],
     elementos: p.elementos ?? [],
+    id: p.id && /^[a-z0-9-]{4,40}$/.test(p.id) ? p.id : base.id,
+    creado: p.creado ?? base.creado,
   } as Proyecto;
 };
