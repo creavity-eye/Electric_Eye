@@ -306,11 +306,16 @@ const capasAnotacion = (c: Paleta): LayerSpecification[] => [
   // Rayado de zonas en disputa o con guerrilla.
   {id: 'mm-tramas', type: 'fill', source: 'mm-tramas', paint: {'fill-pattern': ['get', 'img'], 'fill-opacity': ['get', 'op']}},
   // Corredores de tráfico: franja ancha y difusa con un filo fino en el centro (como la densidad de AIS).
-  {id: 'mm-carriles-halo', type: 'line', source: 'mm-carriles', layout: {'line-cap': 'round', 'line-join': 'round'}, paint: {
+  {id: 'mm-carriles-halo', type: 'line', source: 'mm-carriles', filter: ['==', ['get', 'estela'], 0], layout: {'line-cap': 'round', 'line-join': 'round'}, paint: {
     'line-color': ['get', 'color'], 'line-opacity': ['*', 0.22, ['get', 'op']], 'line-blur': 14,
     'line-width': ['interpolate', ['exponential', 2], ['zoom'], 3, 10, 6, 34, 9, 120]}},
-  {id: 'mm-carriles', type: 'line', source: 'mm-carriles', layout: {'line-cap': 'round', 'line-join': 'round'}, paint: {
+  {id: 'mm-carriles', type: 'line', source: 'mm-carriles', filter: ['==', ['get', 'estela'], 0],
+    layout: {'line-cap': 'round', 'line-join': 'round'}, paint: {
     'line-color': ['get', 'color'], 'line-opacity': ['*', 0.55, ['get', 'op']], 'line-width': 1.5, 'line-dasharray': [3, 3]}},
+  // Estelas de los barcos: espuma blanca detrás de cada uno.
+  {id: 'mm-estelas', type: 'line', source: 'mm-carriles', filter: ['==', ['get', 'estela'], 1],
+    layout: {'line-cap': 'round'}, paint: {'line-color': '#FFFFFF', 'line-opacity': ['*', 0.55, ['get', 'op']],
+    'line-width': ['interpolate', ['exponential', 2], ['zoom'], 4, 1.5, 7, 4, 9, 9], 'line-blur': 2}},
   {id: 'mm-pais-borde', type: 'line', source: 'ne-paises', paint: {
     'line-color': ['coalesce', ['feature-state', 'borde'], c.frontera],
     'line-opacity': ['coalesce', ['feature-state', 'opBorde'], 0],
@@ -445,13 +450,18 @@ const capasTextoProyecto = (): LayerSpecification[] => [
   paint: {'icon-opacity': ['get', 'op']}},
   {id: 'mm-pins-papel', type: 'symbol', source: 'mm-pins', filter: ['==', ['get', 'etiqueta'], 'papel'], layout: {
     'text-field': ['get', 'texto'], 'text-font': FUENTE_MEDIA, 'text-size': 20, 'text-letter-spacing': 0.06,
-    'text-anchor': 'bottom', 'text-offset': ['case', ['==', ['get', 'estilo'], 'ficha'], ['literal', [0, -5.4]], ['literal', [0, -1.6]]], 'text-max-width': 30, 'text-allow-overlap': true, 'text-ignore-placement': true,
+    // Con piezas 3D la etiqueta va debajo de la pieza (encima la taparía, porque la pieza tiene altura).
+    'text-anchor': ['case', ['==', ['get', 'estilo'], 'modelo'], 'top', 'bottom'],
+    'text-offset': ['case', ['==', ['get', 'estilo'], 'ficha'], ['literal', [0, -5.4]], ['==', ['get', 'estilo'], 'modelo'], ['literal', [0, 1.5]],
+      ['literal', [0, -1.6]]], 'text-max-width': 30, 'text-allow-overlap': true, 'text-ignore-placement': true,
     'icon-image': 'mm-papel', 'icon-text-fit': 'both', 'icon-text-fit-padding': [8, 14, 6, 14],
     'icon-allow-overlap': true, 'icon-ignore-placement': true},
   paint: {'text-color': '#1A1A17', 'text-opacity': ['get', 'op'], 'icon-opacity': ['get', 'op']}},
   {id: 'mm-pins-halo', type: 'symbol', source: 'mm-pins', filter: ['==', ['get', 'etiqueta'], 'halo'], layout: {
     'text-field': ['get', 'texto'], 'text-font': FUENTE_MEDIA, 'text-size': 20, 'text-letter-spacing': 0.06,
-    'text-anchor': 'bottom', 'text-offset': ['case', ['==', ['get', 'estilo'], 'ficha'], ['literal', [0, -5]], ['literal', [0, -1.1]]], 'text-max-width': 30, 'text-allow-overlap': true, 'text-ignore-placement': true},
+    'text-anchor': ['case', ['==', ['get', 'estilo'], 'modelo'], 'top', 'bottom'],
+    'text-offset': ['case', ['==', ['get', 'estilo'], 'ficha'], ['literal', [0, -5]], ['==', ['get', 'estilo'], 'modelo'], ['literal', [0, 1.3]],
+      ['literal', [0, -1.1]]], 'text-max-width': 30, 'text-allow-overlap': true, 'text-ignore-placement': true},
   paint: {'text-color': '#FFFFFF', 'text-halo-color': 'rgba(0,0,0,0.8)', 'text-halo-width': 2, 'text-opacity': ['get', 'op']}},
   {id: 'mm-textos', type: 'symbol', source: 'mm-textos', layout: {
     'text-field': ['get', 'texto'],

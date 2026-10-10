@@ -1,7 +1,8 @@
 import {visibilidad} from './geo';
-import {imagenCargada} from './capas';
+import {vistaEn} from './camara';
+import {contornosPaises, imagenCargada} from './capas';
 import {paletaDe} from './estilos';
-import type {ElemGrafico, ElemRecorte, ElemTitulo, OpcionesEstilo, Proyecto} from './proyecto';
+import type {ElemCifra, ElemGrafico, ElemRecorte, ElemSituacion, ElemTitulo, OpcionesEstilo, Proyecto} from './proyecto';
 
 // Capa 2D encima del mapa: títulos, fuente, grano de película y viñeta.
 // La misma función pinta la vista previa y cada fotograma exportado.
@@ -139,6 +140,15 @@ export const pintarOverlay = (ctx: CanvasRenderingContext2D, w: number, h: numbe
     if (op <= 0) continue;
     if (e.tipo === 'recorte') pintarRecorte(ctx, w, h, u, e, op);
     else pintarGrafico(ctx, w, h, u, e, op, t);
+  }
+
+  // Mapa de situación y cifras
+  for (const e of p.elementos) {
+    if (e.oculto || (e.tipo !== 'situacion' && e.tipo !== 'cifra')) continue;
+    const op = visibilidad(t, e.desde, e.hasta, e.fundido);
+    if (op <= 0) continue;
+    if (e.tipo === 'situacion') pintarSituacion(ctx, w, h, u, e, op, p, t);
+    else pintarCifra(ctx, w, h, u, e, op, t);
   }
 
   // Títulos
@@ -397,5 +407,155 @@ const pintarGrafico = (ctx: CanvasRenderingContext2D, w: number, h: number, u: n
   // Línea base
   ctx.fillStyle = '#3A322A';
   ctx.fillRect(x + pad, zonaY + zonaH, W - 2 * pad, 2 * u);
+  ctx.restore();
+};
+
+/**
+ * Mapa de situación: globo pequeño (proyección ortográfica) centrado donde mira la cámara, con los países de la
+ * historia resaltados y el encuadre marcado en rojo. Le dice al espectador "dónde estamos" en el mundo.
+ */
+const pintarSituacion = (ctx: CanvasRenderingContext2D, w: number, h: number, u: number, e: ElemSituacion, op: number,
+  p: Proyecto, t: number) => {
+  const v = vistaEn(p.camara, t, 960);
+  if (!v) return;
+  const vertical = h > w;
+  const R = (vertical ? 120 : 105) * u;
+  const margen = 48 * u + R;
+  const derecha = e.posicion.endsWith('derecha');
+  const arriba = e.posicion.startsWith('arriba');
+  const cx = derecha ? w - margen : margen;
+  // En vertical se respeta la zona segura de las apps (arriba 14 %, abajo 22 %).
+  const cy = arriba ? (vertical ? h * 0.16 + R : margen) : (vertical ? h * 0.76 - R : h - margen - 40 * u);
+  const rad = Math.PI / 180;
+  const l0 = v.centro[0] * rad;
+  const f0 = Math.max(-60, Math.min(60, v.centro[1])) * rad;
+  const proy = (lon: number, lat: number): [number, number, boolean] => {
+    const l = lon * rad - l0;
+    const f = lat * rad;
+    const cosc = Math.sin(f0) * Math.sin(f) + Math.cos(f0) * Math.cos(f) * Math.cos(l);
+    return [cx + R * Math.cos(f) * Math.sin(l), cy - R * (Math.cos(f0) * Math.sin(f) - Math.sin(f0) * Math.cos(f) * Math.cos(l)), cosc >= 0];
+  };
+  const k = suaveSalida(op);
+  ctx.save();
+  ctx.globalAlpha = Math.min(1, op * 1.3);
+  ctx.translate(cx, cy);
+  ctx.scale(0.85 + 0.15 * k, 0.85 + 0.15 * k);
+  ctx.translate(-cx, -cy);
+  // Disco: sombra, mar y borde blanco, como una pieza impresa sobre el mapa.
+  ctx.shadowColor = 'rgba(0,0,0,0.35)';
+  ctx.shadowBlur = 22 * u;
+  ctx.shadowOffsetY = 8 * u;
+  ctx.beginPath();
+  ctx.arc(cx, cy, R + 6 * u, 0, Math.PI * 2);
+  ctx.fillStyle = '#FBF7EE';
+  ctx.fill();
+  ctx.shadowColor = 'transparent';
+  ctx.beginPath();
+  ctx.arc(cx, cy, R, 0, Math.PI * 2);
+  const mar = ctx.createRadialGradient(cx - R * 0.35, cy - R * 0.35, R * 0.1, cx, cy, R);
+  mar.addColorStop(0, '#BFD6D6');
+  mar.addColorStop(1, '#86AEB4');
+  ctx.fillStyle = mar;
+  ctx.fill();
+  ctx.save();
+  ctx.clip();
+  const resaltados = new Set(e.paises);
+  for (const [iso, mp] of contornosPaises()) {
+    ctx.beginPath();
+    let alguno = false;
+    for (const pol of mp) {
+      const anillo = pol[0];
+      if (anillo.length < 4) continue;
+      let primero = true;
+      for (let i = 0; i < anillo.length; i += anillo.length > 400 ? 3 : 1) {
+        const [x, y, visible] = proy(anillo[i][0], anillo[i][1]);
+        if (!visible) {
+          primero = true;
+          continue;
+        }
+        alguno = true;
+        if (primero) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+        primero = false;
+      }
+      ctx.closePath();
+    }
+    if (!alguno) continue;
+    ctx.fillStyle = resaltados.has(iso) ? e.color : '#F2DFCF';
+    ctx.fill();
+    ctx.lineWidth = 0.6 * u;
+    ctx.strokeStyle = 'rgba(110,95,80,0.5)';
+    ctx.stroke();
+  }
+  // Sombreado de esfera: luz del noroeste.
+  const luz = ctx.createRadialGradient(cx - R * 0.4, cy - R * 0.45, R * 0.2, cx, cy, R * 1.05);
+  luz.addColorStop(0, 'rgba(255,255,255,0.18)');
+  luz.addColorStop(0.7, 'rgba(0,0,0,0)');
+  luz.addColorStop(1, 'rgba(0,0,0,0.28)');
+  ctx.fillStyle = luz;
+  ctx.fillRect(cx - R, cy - R, 2 * R, 2 * R);
+  ctx.restore();
+  // Encuadre de la cámara: rectángulo rojo del tamaño de lo que se ve.
+  const anchoRef = 540 * (w / h);
+  const grados = (360 * (anchoRef / 512)) / Math.pow(2, v.zoom);
+  const lado = Math.max(7 * u, Math.min(R * 0.9, R * Math.sin(Math.min(Math.PI / 2, (grados / 2) * rad))));
+  const alto = lado * (h / w);
+  ctx.lineWidth = 3 * u;
+  ctx.strokeStyle = '#C74227';
+  ctx.strokeRect(cx - lado, cy - alto, lado * 2, alto * 2);
+  ctx.beginPath();
+  ctx.arc(cx, cy, R, 0, Math.PI * 2);
+  ctx.lineWidth = 1.5 * u;
+  ctx.strokeStyle = 'rgba(60,50,40,0.6)';
+  ctx.stroke();
+  ctx.restore();
+};
+
+/** Cifra grande que cuenta hasta su valor, sobre una tarjeta de papel. */
+const pintarCifra = (ctx: CanvasRenderingContext2D, w: number, h: number, u: number, e: ElemCifra, op: number, t: number) => {
+  const vertical = h > w;
+  const k = suaveSalida(op);
+  // Cuenta con frenada fuerte al final (exponencial): rápido al principio y se asienta en el valor.
+  const x0 = e.crece > 0 ? Math.min(1, Math.max(0, (t - e.desde) / e.crece)) : 1;
+  const avance = x0 >= 1 ? 1 : 1 - Math.pow(2, -10 * x0);
+  const fmt = new Intl.NumberFormat('es-ES', {minimumFractionDigits: e.decimales, maximumFractionDigits: e.decimales});
+  const textoFinal = `${e.prefijo}${fmt.format(e.valor)}${e.sufijo}`;
+  const texto = `${e.prefijo}${fmt.format(e.valor * avance)}${e.sufijo}`;
+  const tam = (vertical ? 120 : 104) * u;
+  ctx.save();
+  ctx.font = `600 ${Math.round(tam)}px ${TITULAR}`;
+  // El ancho se fija con el valor final: así la tarjeta no "baila" mientras cuenta.
+  const anchoNum = ctx.measureText(textoFinal).width;
+  ctx.font = `500 ${Math.round(26 * u)}px ${SANS}`;
+  const anchoEtq = e.etiqueta ? ctx.measureText(e.etiqueta.toUpperCase()).width + 3 * u * e.etiqueta.length : 0;
+  const pad = 30 * u;
+  const W = Math.max(anchoNum, anchoEtq) + pad * 2;
+  const H = tam * 1.05 + (e.etiqueta ? 46 * u : 0) + pad * 1.4;
+  const margen = w * 0.06;
+  const x = vertical ? (w - W) / 2 : e.posicion === 'izquierda' ? margen : e.posicion === 'derecha' ? w - W - margen : (w - W) / 2;
+  const y = vertical ? h * 0.2 : h * 0.3;
+  ctx.globalAlpha = Math.min(1, op * 1.4);
+  ctx.translate(0, (1 - k) * 30 * u);
+  ctx.shadowColor = 'rgba(0,0,0,0.35)';
+  ctx.shadowBlur = 26 * u;
+  ctx.shadowOffsetY = 10 * u;
+  ctx.fillStyle = 'rgba(251,247,238,0.96)';
+  ctx.fillRect(x, y, W, H);
+  ctx.shadowColor = 'transparent';
+  ctx.fillStyle = e.color;
+  ctx.fillRect(x, y, 8 * u, H);
+  ctx.textAlign = 'right';
+  ctx.textBaseline = 'top';
+  ctx.font = `600 ${Math.round(tam)}px ${TITULAR}`;
+  ctx.fillStyle = '#1F1A15';
+  ctx.fillText(texto, x + pad + anchoNum, y + pad * 0.7);
+  if (e.etiqueta) {
+    ctx.textAlign = 'left';
+    ctx.font = `500 ${Math.round(26 * u)}px ${SANS}`;
+    ctx.letterSpacing = `${3 * u}px`;
+    ctx.fillStyle = '#4A4337';
+    ctx.fillText(e.etiqueta.toUpperCase(), x + pad, y + pad * 0.7 + tam * 1.08);
+    ctx.letterSpacing = '0px';
+  }
   ctx.restore();
 };

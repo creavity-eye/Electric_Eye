@@ -216,11 +216,11 @@ const ajustarFps = (s: number) => Math.round(s * p.fps) / p.fps;
 
 const COLOR_TIPO: Record<TipoElemento, string> = {
   pais: '#8A5CF6', ruta: '#E0402B', pin: '#F59E0B', texto: '#10B981', zona: '#3B82F6', titulo: '#EC4899', territorio: '#5C844E', columna: '#7A5C3A',
-  recorte: '#64748B', grafico: '#B45309', foco: '#1F2937', trafico: '#0E7490',
+  recorte: '#64748B', grafico: '#B45309', foco: '#1F2937', trafico: '#0E7490', situacion: '#475569', cifra: '#A16207',
 };
 const NOMBRE_TIPO: Record<TipoElemento, string> = {
   pais: 'País', ruta: 'Ruta', pin: 'Pin', texto: 'Texto', zona: 'Zona', titulo: 'Título', territorio: 'Territorio', columna: 'Columna 3D',
-  recorte: 'Recorte', grafico: 'Gráfico', foco: 'Foco', trafico: 'Tráfico',
+  recorte: 'Recorte', grafico: 'Gráfico', foco: 'Foco', trafico: 'Tráfico', situacion: 'Situación', cifra: 'Cifra',
 };
 
 function actualizarCabezal() {

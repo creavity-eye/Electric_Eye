@@ -187,8 +187,31 @@ export type ElemColumna = Base & {
   crece: number;
 };
 
+/** Mapa de situación: globo pequeño en una esquina, centrado donde mira la cámara, con el encuadre marcado. */
+export type ElemSituacion = Base & {
+  tipo: 'situacion';
+  posicion: 'abajo-derecha' | 'abajo-izquierda' | 'arriba-derecha' | 'arriba-izquierda';
+  /** Países resaltados en el globo (ISO). */
+  paises: string[];
+  color: string;
+};
+
+/** Cifra grande que cuenta hasta su valor (dato del usuario, con fuente en pantalla). */
+export type ElemCifra = Base & {
+  tipo: 'cifra';
+  valor: number;
+  prefijo: string;
+  sufijo: string;
+  etiqueta: string;
+  decimales: number;
+  posicion: 'izquierda' | 'derecha' | 'centro';
+  /** Segundos que tarda en contar. */
+  crece: number;
+  color: string;
+};
+
 export type Elemento = ElemPais | ElemRuta | ElemPin | ElemTexto | ElemZona | ElemTitulo | ElemTerritorio | ElemColumna | ElemRecorte | ElemGrafico
-  | ElemFoco | ElemTrafico;
+  | ElemFoco | ElemTrafico | ElemSituacion | ElemCifra;
 export type TipoElemento = Elemento['tipo'];
 
 export type EstiloId = 'atlas' | 'documental' | 'geopolitico' | 'realista' | 'noche' | 'satelite' | 'calles' | 'minimal';

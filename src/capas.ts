@@ -54,6 +54,9 @@ export const precargarGeometrias = () => {
   return cargaGeometrias;
 };
 
+/** Contornos de los países (1:50m) para el mapa de situación. Vacío hasta que se cargan. */
+export const contornosPaises = () => geometrias;
+
 /** Parte del país ya "conquistada": todo lo que queda detrás de un frente recto que avanza. */
 const barrido = (iso: string, direccion: number, f: number): MultiPolygon | null => {
   const geo = geometrias.get(iso);
@@ -579,7 +582,7 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
         if (e.puntos.length < 2) break;
         const linea = densificar(e.puntos, 'recta');
         if (e.carril) {
-          carriles.push({type: 'Feature', properties: {color: e.color, op}, geometry: {type: 'LineString', coordinates: linea}});
+          carriles.push({type: 'Feature', properties: {color: e.color, op, estela: 0}, geometry: {type: 'LineString', coordinates: linea}});
         }
         const n = Math.max(1, Math.min(80, Math.round(e.barcos)));
         const edad = t - e.desde;
@@ -598,6 +601,10 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
           const modelo = e.modelo === 'mixto' ? MERCANTES[k % MERCANTES.length] : (modeloPara(e.modelo) ?? 'barco');
           modelos.push({modelo, en: pos.en, rumbo: (pos.rumbo + (vuelta ? 180 : 0)) % 360, color: e.color,
             op: op * borde, tam: e.tamano * (0.85 + azar(k + 3) * 0.3)});
+          // Estela: franja blanca corta detrás del barco, que se abre y se desvanece.
+          const atras = puntoEnLinea(linea, vuelta ? Math.min(1, f + 0.018) : Math.max(0, f - 0.018), lado * e.anchoKm);
+          carriles.push({type: 'Feature', properties: {color: '#FFFFFF', op: op * borde, estela: 1},
+            geometry: {type: 'LineString', coordinates: [atras.en, pos.en]}});
         }
         break;
       }

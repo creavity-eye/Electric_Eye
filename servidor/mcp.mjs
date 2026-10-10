@@ -167,6 +167,16 @@ const completar = async (e) => {
     case 'foco':
       return {...base, tipo: 'foco', nombre: e.nombre ?? 'Foco', paises: (e.paises ?? [e.pais ?? e.iso]).filter(Boolean).map((q) => resolverIso(q).iso),
         opacidad: e.opacidad ?? 0.45, fundido: e.fundido ?? 0.8};
+    case 'situacion':
+      return {...base, tipo: 'situacion', nombre: e.nombre ?? 'Situación',
+        posicion: ['abajo-derecha', 'abajo-izquierda', 'arriba-derecha', 'arriba-izquierda'].includes(e.posicion) ? e.posicion : 'abajo-derecha',
+        paises: (e.paises ?? []).map((q) => resolverIso(q).iso), color: color(e.color, BANDOS.adversario), fundido: e.fundido ?? 0.5};
+    case 'cifra':
+      if (e.valor == null || Number.isNaN(Number(e.valor))) throw new Error('Una cifra necesita "valor" (número que dé el usuario).');
+      return {...base, tipo: 'cifra', nombre: e.nombre ?? e.etiqueta ?? 'Cifra', valor: Number(e.valor), prefijo: e.prefijo ?? '',
+        sufijo: e.sufijo ?? '', etiqueta: e.etiqueta ?? '', decimales: e.decimales ?? 0,
+        posicion: ['izquierda', 'derecha', 'centro'].includes(e.posicion) ? e.posicion : 'derecha', crece: e.crece ?? 1.5,
+        color: color(e.color, BANDOS.bloque), hasta: e.hasta ?? (base.desde + 4), fundido: e.fundido ?? 0.4};
     case 'trafico': {
       const puntos = (e.puntos ?? e.lugares ?? []).map((q) => (Array.isArray(q) ? q : resolverLugar(q).centro));
       if (puntos.length < 2) throw new Error('El tráfico necesita al menos dos puntos o lugares (el corredor).');
@@ -222,7 +232,7 @@ const servidor = new McpServer({name: 'electric-eye', version: '1.0.0'}, {
 });
 
 const elemento = z.object({
-  tipo: z.enum(['pais', 'territorio', 'frente', 'ficha', 'pin', 'ruta', 'texto', 'zona', 'titulo', 'columna', 'recorte', 'grafico', 'foco', 'trafico']),
+  tipo: z.enum(['pais', 'territorio', 'frente', 'ficha', 'pin', 'ruta', 'texto', 'zona', 'titulo', 'columna', 'recorte', 'grafico', 'foco', 'trafico', 'situacion', 'cifra']),
 }).passthrough().describe('Elemento. Campos según tipo (ver guia_de_direccion). Lugares por nombre ("lugar") o [lon, lat] ("en").');
 
 servidor.registerTool('guia_de_direccion', {
@@ -475,7 +485,7 @@ servidor.registerTool('planos_de_camara', {
 });
 
 servidor.registerTool('anadir_elementos', {
-  title: 'Añadir elementos', description: 'Añade países, frentes (territorio, con trama para control disputado), fichas 3D (hexagono|peana|unidad), pines, rutas (con movil 3D), textos, zonas (area|objetivo|radar, trama para guerrilla o disputa), títulos, columnas 3D, foco (oscurece todo menos los países de la historia), trafico (muchos barcos 3D circulando por un corredor), recortes de archivo (foto en marco: ruta o url) y gráficos de barras. Colores: hex o bando (adversario, aliado, bloque, neutro). Devuelve los id.',
+  title: 'Añadir elementos', description: 'Añade países, frentes (territorio, con trama para control disputado), fichas 3D (hexagono|peana|unidad), pines, rutas (con movil 3D), textos, zonas (area|objetivo|radar, trama para guerrilla o disputa), títulos, columnas 3D, foco (oscurece todo menos los países de la historia), trafico (muchos barcos 3D circulando por un corredor), situacion (globo pequeño en una esquina que marca dónde estamos), cifra (número grande que cuenta, solo con cifras del usuario), recortes de archivo (foto en marco: ruta o url) y gráficos de barras. Colores: hex o bando (adversario, aliado, bloque, neutro). Devuelve los id.',
   inputSchema: {elementos: z.array(elemento).min(1)},
 }, async ({elementos}) => {
   const p = await proyectoActual();

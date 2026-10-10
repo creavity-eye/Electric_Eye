@@ -74,6 +74,11 @@ Taiwán), su nombre puede quedar fuera. Si debe leerse, añade un `texto` con el
 - **Trama** (`trama: true` en `zona` o `territorio`): rayado diagonal para control disputado, presencia de guerrilla
   o zonas reclamadas. Con `color2`, rayas de los dos bandos (zona disputada entre dos facciones). Regla: color liso =
   control; rayado = disputa o presencia; borde discontinuo = zona de operaciones.
+- **Situación** (`situacion`): globo pequeño en una esquina, centrado donde mira la cámara, con los `paises` de la
+  historia resaltados y el encuadre en rojo. Ponlo en los primeros 2–6 s de cualquier pieza sobre un lugar que el
+  público no ubica (Malaca, Apure, Natanz). Esquina libre de acción (`posicion`: abajo-derecha por defecto).
+- **Cifra** (`cifra`): número grande que cuenta hasta su `valor`, con `prefijo`/`sufijo` ("$", " %", " M") y
+  `etiqueta` corta. 3–4 s. Solo con cifras que dé el usuario, y con la fuente en pantalla.
 - **Tráfico** (`trafico`): muchos barcos 3D que circulan sin parar por un corredor (`lugares` o `puntos` por el mar,
   nunca cruzando tierra), en `sentido` `ambos` (cada sentido por su lado, como en un estrecho real) o `ida`.
   `barcos` 12–40, `vuelta` 15–30 s (lo que tarda uno en recorrerlo), `anchoKm` 15–40, `modelo` `mixto` (petroleros,
@@ -138,6 +143,8 @@ Taiwán), su nombre puede quedar fuera. Si debe leerse, añade un `texto` con el
 {"tipo": "foco", "paises": ["Irán"], "opacidad": 0.45, "desde": 1}
 {"tipo": "zona", "en": [-72.3, 7.9], "radioKm": 60, "trama": true, "color": "#7A3B2E", "color2": "#3F6E4A", "desde": 4}
 {"tipo": "territorio", "pais": "Venezuela", "color": "#7A3B2E", "trama": true, "direccion": 90, "hasta_fraccion": 0.3, "desde": 3}
+{"tipo": "situacion", "paises": ["Malasia", "Singapur", "Indonesia"], "posicion": "abajo-derecha", "desde": 1, "hasta": 7}
+{"tipo": "cifra", "valor": 0, "sufijo": " %", "etiqueta": "(dato y fuente del usuario)", "posicion": "derecha", "desde": 9}
 {"tipo": "trafico", "lugares": ["Océano Índico", "Estrecho de Malaca", "Singapur"], "barcos": 24, "vuelta": 22, "modelo": "mixto", "desde": 2}
 ```
 

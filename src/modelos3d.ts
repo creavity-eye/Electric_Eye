@@ -256,8 +256,9 @@ const CONSTRUCTORES: Record<string, (m: Mats, d?: Modelo3d) => THREE.Group> = {
     caja(g, m.casco, 0.2, 0.26, 0.08, 0, 0, 0);
     caja(g, m.bando, 0.12, 0.08, 0.03, 0, 0.06, 0.05);
     for (const [x, y] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) {
-      const brazo = caja(g, m.oscuro, 0.04, 0.36, 0.025, x * 0.14, y * 0.14, 0.02);
-      brazo.rotation.z = (x * y * Math.PI) / 4;
+      // Brazo del centro al rotor: largo a lo largo de su eje y girado hacia la diagonal (x, y).
+      const brazo = caja(g, m.oscuro, 0.04, 0.38, 0.025, x * 0.135, y * 0.135, 0.02);
+      brazo.rotation.z = Math.atan2(-x, y);
       torre(g, m.oscuro, 0.03, 0.03, 0.05, x * 0.27, y * 0.27, 0.04, 8);
       torre(g, m.cristal, 0.15, 0.15, 0.006, x * 0.27, y * 0.27, 0.07, 16);
     }
@@ -376,7 +377,7 @@ class Capa3d implements CustomLayerInterface {
   private renderer!: THREE.WebGLRenderer;
   private camara = new THREE.Camera();
   private escena = new THREE.Scene();
-  private cache = new Map<string, Instancia>();
+  private cache = new Map<string, Instancia[]>(); // varias piezas iguales (un convoy) = varias instancias
   datos: Modelo3d[] = [];
 
   onAdd(map: MapLibre, gl: WebGLRenderingContext | WebGL2RenderingContext) {
@@ -391,14 +392,16 @@ class Capa3d implements CustomLayerInterface {
   }
 
   onRemove() {
-    for (const i of this.cache.values()) this.escena.remove(i.raiz);
+    for (const lista of this.cache.values()) for (const i of lista) this.escena.remove(i.raiz);
     this.cache.clear();
   }
 
-  private instancia(d: Modelo3d): Instancia {
-    const clave = `${d.modelo}|${d.color}|${d.clave ?? ''}`;
-    let i = this.cache.get(clave);
-    if (i) return i;
+  private instancia(d: Modelo3d, n: number): Instancia {
+    const clave = claveDe(d);
+    const lista = this.cache.get(clave) ?? [];
+    this.cache.set(clave, lista);
+    if (lista[n]) return lista[n];
+    let i: Instancia;
     const m: Mats = {
       casco: mat('#EEF0F1'), gris: mat('#A7AEB5'), oscuro: mat('#3B3F44'), bando: mat(d.color),
       cristal: mat('#2A3440', {roughness: 0.25, metalness: 0.3, transparent: true, opacity: 0.55}),
@@ -421,21 +424,32 @@ class Capa3d implements CustomLayerInterface {
     });
     i = {raiz, mats, sombra};
     this.escena.add(raiz);
-    this.cache.set(clave, i);
+    lista[n] = i;
     return i;
   }
 
   render(_gl: WebGLRenderingContext | WebGL2RenderingContext, opciones: {defaultProjectionData: {mainMatrix: ArrayLike<number>}}) {
-    if (!this.datos.length) return;
+    for (const lista of this.cache.values()) for (const i of lista) i.raiz.visible = false;
+    const visibles = this.datos.filter((d) => d.op > 0.01);
+    if (!visibles.length) return;
     const mundo = 512 * Math.pow(2, this.map.getZoom()); // píxeles CSS de todo el mapa Mercator
-    const vpm = new THREE.Matrix4().fromArray(Array.from(opciones.defaultProjectionData.mainMatrix));
-    for (const i of this.cache.values()) i.raiz.visible = false;
-    for (const d of this.datos) {
-      if (d.op <= 0.01) continue;
-      const i = this.instancia(d);
+    // Todas las piezas en una sola pasada. Las posiciones van relativas a un origen cercano (la primera pieza) para
+    // no perder precisión, y la y se invierte en la proyección: el modelo tiene el norte hacia +y y Mercator hacia −y;
+    // como la matriz de MapLibre ya invierte otra vez, las caras quedan bien orientadas sin que Three.js las gire.
+    const o = MercatorCoordinate.fromLngLat({lng: visibles[0].en[0], lat: visibles[0].en[1]}, 0);
+    this.camara.projectionMatrix = new THREE.Matrix4().fromArray(Array.from(opciones.defaultProjectionData.mainMatrix))
+      .multiply(new THREE.Matrix4().makeTranslation(o.x, o.y, 0).scale(new THREE.Vector3(1, -1, 1)));
+    const usados = new Map<string, number>();
+    for (const d of visibles) {
+      const clave = claveDe(d);
+      const n = usados.get(clave) ?? 0;
+      usados.set(clave, n + 1);
+      const i = this.instancia(d, n);
       const largo = (70 * d.tam) / mundo; // unos 70 px de largo, como las figuras planas
       const c = MercatorCoordinate.fromLngLat({lng: d.en[0], lat: d.en[1]}, 0);
       const altura = ALTURA[d.modelo] ?? 0;
+      i.raiz.position.set(c.x - o.x, -(c.y - o.y), 0);
+      i.raiz.scale.setScalar(largo);
       const giro = i.raiz.children[0];
       giro.rotation.z = (-d.rumbo * Math.PI) / 180;
       giro.position.z = altura;
@@ -449,16 +463,13 @@ class Capa3d implements CustomLayerInterface {
         x.opacity = base * d.op;
       }
       i.raiz.visible = true;
-      this.camara.projectionMatrix = vpm.clone().multiply(
-        new THREE.Matrix4().makeTranslation(c.x, c.y, c.z).scale(new THREE.Vector3(largo, -largo, largo)));
-      // (y negativa: el modelo tiene el norte hacia +y y Mercator hacia −y; la matriz de MapLibre ya invierte
-      // otra vez, así que las caras quedan bien orientadas y Three.js no tiene que darles la vuelta).
-      this.renderer.resetState();
-      this.renderer.render(this.escena, this.camara);
-      i.raiz.visible = false;
     }
+    this.renderer.resetState();
+    this.renderer.render(this.escena, this.camara);
   }
 }
+
+const claveDe = (d: Modelo3d) => `${d.modelo}|${d.color}|${d.clave ?? ''}`;
 
 const capas = new WeakMap<MapLibre, Capa3d>();
 
