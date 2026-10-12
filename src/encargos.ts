@@ -6,7 +6,7 @@ import type {Proyecto} from './proyecto';
 
 export type Trabajo = {
   id: string; fase: string; hecho: number; total: number; ruta: string | null; error: string | null;
-  inicio: number; segundos: number; mb?: number; codec?: string; formato?: string;
+  inicio: number; segundos: number; restante?: number | null; mb?: number; codec?: string; formato?: string;
   calidad?: {movimientoMedio: number; saltos: {t: number; intensidad: number}[]};
   /** Tarjeta gráfica con la que se renderizó y si iba por GPU (false = software, lento). */
   tarjeta?: string; gpu?: boolean; codificador?: string;
@@ -43,7 +43,11 @@ export const estadoVideo = async (id?: string): Promise<Trabajo | null> => {
 /** Ruta del último vídeo terminado: "Abrir carpeta" abre la carpeta de su trabajo. */
 let ultimaRuta: string | null = null;
 
-const reloj = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+export const reloj = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+
+/** "⏱ 1:05 · quedan ~2:50" (lo que falta solo cuando ya hay ritmo para estimarlo). */
+export const textoTiempo = (segundos: number, restante?: number | null) =>
+  `⏱ ${reloj(segundos)}${restante != null ? ` · quedan ~${reloj(restante)}` : ''}`;
 
 /** Sigue un trabajo hasta que termina: pinta la barra superior y avisa al chat (evento ee-exportacion). */
 export const seguirVideo = (id: string, avisar: (texto: string) => void) => {
@@ -65,8 +69,9 @@ export const seguirVideo = (id: string, avisar: (texto: string) => void) => {
       const pct = t.total ? Math.round((t.hecho / t.total) * 100) : 0;
       pastilla.className = 'render-estado';
       pastilla.innerHTML = `<span class="render-barra" style="--p:${pct}%"></span>` +
-        `🎬 ${t.fase === 'en cola' ? 'En cola' : t.fase === 'preparando' ? 'Preparando' : `Renderizando ${t.hecho}/${t.total}`}` +
-        ` · ${reloj(t.segundos)} <button data-accion="cancelar" title="Cancelar el render">✕</button>`;
+        `🎬 ${t.fase === 'en cola' ? 'En cola' : t.fase === 'preparando' ? 'Preparando' : `Renderizando ${t.hecho}/${t.total} (${pct} %)`}` +
+        ` · ${textoTiempo(t.segundos, t.restante)} <button data-accion="cancelar" title="Cancelar el render">✕</button>`;
+      window.dispatchEvent(new CustomEvent('ee-render-progreso', {detail: {hecho: t.hecho, total: t.total, restante: t.restante}}));
       return void window.setTimeout(tic, 1000);
     }
     evento(t);

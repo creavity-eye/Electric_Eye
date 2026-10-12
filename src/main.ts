@@ -10,7 +10,7 @@ import {ATRIBUCION, BANDOS, construirEstilo, fijarDetalleRelieve, NOMBRES_ESTILO
 import {capturarHoja, capturarPNG, diagnosticar, exportarVideo} from './exportar';
 import {aplicarOpticaPrevia, cargarFuentes, pintarOverlay} from './overlay';
 import {iniciarChat} from './chat';
-import {encargarVideo, estadoVideo, faseSimple, seguirVideo} from './encargos';
+import {encargarVideo, estadoVideo, faseSimple, seguirVideo, textoTiempo} from './encargos';
 import {vigilarVersion} from './version';
 import {iniciarPuente, subirArchivo} from './puente';
 import {
@@ -1139,9 +1139,16 @@ function descargar(blob: Blob, nombre: string) {
 // ── Exportación ───────────────────────────────────────────────────────────────────
 let cancelar = false;
 const modal = $('modal');
+// Exportación en esta pestaña: cronómetro y lo que falta, con el ritmo desde el primer fotograma.
+let inicioExport = 0;
+let inicioFotogramas = 0;
 const progreso = (hecho: number, total: number, fase: string) => {
+  const ahora = performance.now();
+  if (fase === 'Renderizando' && !inicioFotogramas) inicioFotogramas = ahora;
+  const ritmo = inicioFotogramas && hecho >= 3 ? (ahora - inicioFotogramas) / 1000 / hecho : null;
   $('modal-prog').style.width = `${(hecho / total) * 100}%`;
-  $('modal-texto').textContent = `${fase} · ${hecho}/${total} fotogramas`;
+  $('modal-texto').textContent = `${fase} · ${hecho}/${total} fotogramas · ` +
+    textoTiempo((ahora - inicioExport) / 1000, ritmo && fase === 'Renderizando' ? ritmo * (total - hecho) : null);
 };
 $('modal-cancelar').addEventListener('click', () => (cancelar = true));
 
@@ -1158,6 +1165,8 @@ $('b-exportar').addEventListener('click', async () => {
     /* servidor antiguo o sin navegador: se exporta aquí, como antes */
   }
   cancelar = false;
+  inicioExport = performance.now();
+  inicioFotogramas = 0;
   modal.hidden = false;
   $('modal-titulo').textContent = `Exportando ${p.ancho}×${p.alto} · ${p.fps} fps`;
   const inicio = performance.now();
@@ -1345,6 +1354,8 @@ iniciarPuente(async (accion, d) => {
       if (reproduciendo) alternarPlay();
       await estiloCargando;
       cancelar = false;
+      inicioExport = performance.now();
+      inicioFotogramas = 0;
       Object.assign(trabajo, {fase: 'renderizando', hecho: 0, total: Math.round(p.duracion * p.fps), ruta: null, error: null, inicio: Date.now()});
       modal.hidden = false;
       $('modal-titulo').textContent = `Claude está exportando ${p.ancho}×${p.alto} · ${p.fps} fps`;

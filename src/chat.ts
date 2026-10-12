@@ -9,7 +9,7 @@ const markdown = (t: string) => escapar(t)
   .replace(/^- /gm, '• ');
 
 /** 75 → "1:15". */
-const reloj = (seg: number) => `${Math.floor(seg / 60)}:${String(Math.floor(seg % 60)).padStart(2, '0')}`;
+import {reloj, textoTiempo} from './encargos';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -124,11 +124,18 @@ export const iniciarChat = () => {
 
   // Tiempo de render: el editor avisa al empezar y al terminar cada exportación.
   let render: {nodo: HTMLDivElement; tic: number; inicio: number} | null = null;
+  let avance: {hecho: number; total: number; restante?: number | null; cuando: number} | null = null;
+  window.addEventListener('ee-render-progreso', (e) => (avance = {...(e as CustomEvent).detail, cuando: Date.now()}));
   window.addEventListener('ee-exportacion', (e) => {
     const d = (e as CustomEvent).detail as {fase: string; inicio: number; segundos?: number; ruta?: string; mb?: number; error?: string; calidad?: string; tarjeta?: string};
     if (d.fase === 'renderizando' && !render) {
       const nodo = añadir('estado render', '');
-      const pintar = () => (nodo.textContent = `🎬 Renderizando… ${reloj((Date.now() - d.inicio) / 1000)}`);
+      avance = null;
+      const pintar = () => {
+        const pct = avance?.total ? ` ${Math.round((avance.hecho / avance.total) * 100)} %` : '';
+        const falta = avance?.restante != null ? Math.max(0, avance.restante - (Date.now() - avance.cuando) / 1000) : null;
+        nodo.textContent = `🎬 Renderizando…${pct} · ${textoTiempo((Date.now() - d.inicio) / 1000, falta)}`;
+      };
       pintar();
       render = {nodo, tic: window.setInterval(pintar, 1000), inicio: d.inicio};
       return;

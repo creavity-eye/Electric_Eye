@@ -84,7 +84,10 @@ const abrirNavegador = async () => {
 
 const publico = (t) => {
   const {cancelar: _c, proyecto: _p, ...resto} = t; // sin el proyecto entero: la respuesta debe ser ligera
-  return {...resto, segundos: Math.round(((t.fin ?? Date.now()) - t.inicio) / 1000)};
+  // Lo que falta se estima con el ritmo real de fotogramas (sin contar la carga del mapa).
+  const ritmo = t.inicioFotogramas && t.hecho >= 3 ? (Date.now() - t.inicioFotogramas) / 1000 / t.hecho : null;
+  const restante = !t.fin && ritmo ? Math.round(ritmo * Math.max(0, t.total - t.hecho)) : null;
+  return {...resto, segundos: Math.round(((t.fin ?? Date.now()) - t.inicio) / 1000), restante};
 };
 
 const ejecutar = async (t) => {
@@ -103,8 +106,16 @@ const ejecutar = async (t) => {
       if (m.type() === 'error') console.log(`  [render] ${m.text().slice(0, 200)}`);
     });
     await pag.exposeFunction('eeProgreso', (hecho, total, fase) => {
+      if (fase === 'Renderizando' && !t.inicioFotogramas) t.inicioFotogramas = Date.now();
       t.hecho = hecho;
       t.total = total;
+      // En la ventana negra: avance cada 10 %.
+      const decena = total ? Math.floor((hecho / total) * 10) : 0;
+      if (fase === 'Renderizando' && decena > (t.ultimaDecena ?? 0)) {
+        t.ultimaDecena = decena;
+        const p = publico(t);
+        console.log(`  Render ${decena * 10} % · ${p.segundos} s${p.restante != null ? ` · quedan ~${p.restante} s` : ''}`);
+      }
       t.fase = fase === 'Renderizando' ? 'renderizando' : t.fase === 'renderizando' ? 'cerrando' : 'preparando';
     });
     await pag.goto(URL_RENDER, {waitUntil: 'load'});
