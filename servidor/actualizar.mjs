@@ -28,7 +28,15 @@ try {
   const antes = git('rev-parse HEAD');
   console.log('  Buscando actualizaciones...');
   // Sin límite de tiempo corto: cortar un pull a medias puede dejar el programa roto. La salida se ve en pantalla.
-  const r = spawnSync(`git ${SEGURO} pull --ff-only`, {cwd: RAIZ, stdio: 'inherit', shell: true, env: ENTORNO, timeout: 15 * 60 * 1000});
+  const correr = (args) => spawnSync(`git ${SEGURO} ${args}`, {cwd: RAIZ, stdio: 'inherit', shell: true, env: ENTORNO, timeout: 15 * 60 * 1000});
+  let r = correr('pull --ff-only');
+  if (r.status !== 0) {
+    // Si la copia local tiene objetos rotos (p. ej. un pull cortado), GitHub cree que ya los tenemos y no los manda
+    // ("did not send all necessary objects"). --refetch baja todo de nuevo sin dar nada por sabido.
+    console.log('  Reintento descargando el repositorio completo (puede tardar unos minutos)...');
+    r = correr('fetch --refetch origin');
+    if (r.status === 0) r = correr('merge --ff-only @{u}');
+  }
   if (r.status !== 0) throw new Error('git pull no terminó bien');
   const despues = git('rev-parse HEAD');
   if (antes === despues) {
