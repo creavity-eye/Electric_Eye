@@ -167,7 +167,7 @@ const completar = async (e) => {
         ...(e.trama ? {trama: true, ...(e.color2 ? {color2: color(e.color2, BANDOS.adversario)} : {})} : {})};
     case 'foco':
       return {...base, tipo: 'foco', nombre: e.nombre ?? 'Foco', paises: (e.paises ?? [e.pais ?? e.iso]).filter(Boolean).map((q) => resolverIso(q).iso),
-        opacidad: e.opacidad ?? 0.45, fundido: e.fundido ?? 0.8};
+        opacidad: e.opacidad ?? 0.35, fundido: e.fundido ?? 0.8};
     case 'apagon': {
       const r = resolverIso(e.pais ?? e.iso);
       return {...base, tipo: 'apagon', nombre: e.nombre ?? `Apagón en ${r.nombre}`, iso: r.iso,
@@ -186,7 +186,7 @@ const completar = async (e) => {
     case 'trafico': {
       const puntos = (e.puntos ?? e.lugares ?? []).map((q) => (Array.isArray(q) ? q : resolverLugar(q).centro));
       if (puntos.length < 2) throw new Error('El tráfico necesita al menos dos puntos o lugares (el corredor).');
-      return {...base, tipo: 'trafico', nombre: e.nombre ?? 'Tráfico', puntos, barcos: e.barcos ?? 18, vuelta: e.vuelta ?? 20,
+      return {...base, tipo: 'trafico', nombre: e.nombre ?? 'Tráfico', puntos, barcos: e.barcos ?? 12, vuelta: e.vuelta ?? 24,
         sentido: e.sentido === 'ida' ? 'ida' : 'ambos', color: color(e.color, '#2E6F8E'), anchoKm: e.anchoKm ?? 25,
         modelo: e.modelo ?? 'mixto', tamano: e.tamano ?? 0.6, carril: e.carril ?? true, fundido: e.fundido ?? 0.8};
     }
@@ -552,7 +552,7 @@ servidor.registerTool('hoja_de_contactos', {
     'sola imagen, con el segundo de cada uno. Es la herramienta del control de calidad: ver la pieza entera de un vistazo.',
   inputSchema: {n: z.number().int().min(2).max(9).default(6), tiempos: z.array(z.number()).optional()},
 }, async ({n, tiempos}) => {
-  const r = await orden('hoja', {n, tiempos, anchoCelda: 560}, 600000);
+  const r = await orden('hoja', {n, tiempos, anchoCelda: 560}, 1200000);
   return {content: [
     {type: 'image', data: r.imagen.split(',')[1], mimeType: 'image/jpeg'},
     {type: 'text', text: `Hoja de contactos: ${r.tiempos.map((x) => `${x} s`).join(', ')}`},

@@ -420,5 +420,5 @@ export const REALES: Record<string, (p: Pinturas) => THREE.Group> = Object.fromE
 /** Tamaño relativo con que se ve cada pieza en el mapa (los buques grandes, algo mayores que un caza). */
 export const TAMANO_RELATIVO: Record<string, number> = {
   portaaviones: 1.45, petrolero: 1.3, portacontenedores: 1.35, granelero: 1.15, barco: 1.1, destructor: 1.1, submarino: 0.95,
-  tanque: 0.8, avion: 0.85, helicoptero: 0.8, 'dron-ala': 0.55, shahed: 0.6, misil: 0.6, dron: 0.5,
+  tanque: 0.8, avion: 0.62, helicoptero: 0.7, 'dron-ala': 0.5, shahed: 0.5, misil: 0.5, dron: 0.45,
 };

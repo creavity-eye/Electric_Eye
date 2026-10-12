@@ -362,7 +362,8 @@ const capasBase = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rampa: [number, s
 /** Anotaciones del proyecto: países resaltados (borde), zonas, rutas, pines y textos. */
 const capasAnotacion = (c: Paleta): LayerSpecification[] => [
   // Foco: todo lo que no es la historia, oscurecido (los países protagonistas quedan iluminados).
-  {id: 'mm-foco', type: 'fill', source: 'mm-foco', paint: {'fill-color': '#1C1611', 'fill-opacity': ['get', 'op']}},
+  // Velo gris cálido y claro (no negro): apaga lo que no es la historia sin ensuciar el atlas.
+  {id: 'mm-foco', type: 'fill', source: 'mm-foco', paint: {'fill-color': '#8C8379', 'fill-opacity': ['get', 'op']}},
   // Rayado de zonas en disputa o con guerrilla.
   {id: 'mm-tramas', type: 'fill', source: 'mm-tramas', paint: {'fill-pattern': ['get', 'img'], 'fill-opacity': ['get', 'op']}},
   // Corredores de tráfico: franja ancha y difusa con un filo fino en el centro (como la densidad de AIS).
@@ -494,7 +495,7 @@ const capasEtiquetas = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rot: NonNull
 };
 
 /** Etiquetas de pines y textos libres: siempre arriba del todo. */
-const capasTextoProyecto = (): LayerSpecification[] => [
+const capasTextoProyecto = (serifa = false): LayerSpecification[] => [
   // Figuras 3D extruidas.
   {id: 'mm-columnas', type: 'fill-extrusion', source: 'mm-columnas', paint: {
     'fill-extrusion-color': ['get', 'color'], 'fill-extrusion-height': ['get', 'altura'],
@@ -525,7 +526,9 @@ const capasTextoProyecto = (): LayerSpecification[] => [
   paint: {'text-color': '#FFFFFF', 'text-halo-color': 'rgba(0,0,0,0.8)', 'text-halo-width': 2, 'text-opacity': ['get', 'op']}},
   {id: 'mm-textos', type: 'symbol', source: 'mm-textos', layout: {
     'text-field': ['get', 'texto'],
-    'text-font': ['case', ['==', ['get', 'cursiva'], 1], ['literal', FUENTE_CURSIVA], ['literal', FUENTE_MEDIA]],
+    // En el atlas, los rótulos de la pieza van en serifa (como los de la referencia), no en letra de palo.
+    'text-font': ['case', ['==', ['get', 'cursiva'], 1], ['literal', serifa ? FUENTE_SERIFA_CURSIVA : FUENTE_CURSIVA],
+      ['literal', serifa ? FUENTE_SERIFA : FUENTE_MEDIA]],
     'text-size': ['get', 'tamano'], 'text-letter-spacing': ['get', 'espaciado'], 'text-max-width': 14,
     'text-allow-overlap': true, 'text-ignore-placement': true, 'text-pitch-alignment': 'viewport'},
   paint: {'text-color': ['get', 'color'], 'text-opacity': ['get', 'op'], 'text-halo-color': ['get', 'halo'],
@@ -572,7 +575,7 @@ export const construirEstilo = async (id: EstiloId, o: OpcionesEstilo, preset?: 
     ...capasAnotacion(c),
     ...capasCalles.filter((l) => l.type === 'symbol'),
     ...capasEtiquetas(id, c, o, propio?.rotulos),
-    ...capasTextoProyecto(),
+    ...capasTextoProyecto(id === 'atlas' || id === 'documental'),
   ];
 
   const estilo: StyleSpecification = {

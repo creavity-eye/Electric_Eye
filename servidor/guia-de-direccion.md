@@ -37,6 +37,9 @@ Taiwán), su nombre puede quedar fuera. Si debe leerse, añade un `texto` con el
 - Un protagonista por plano. El segundo color entra después, cuando el primero ya está asentado.
 - Los países se resaltan enteros (`pais`). Si un bando gana terreno, usa `territorio` (frente): `direccion` es hacia
   dónde avanza (0 = norte, 90 = este, 180 = sur, 270 = oeste) y `hasta_fraccion` cuánto cubre.
+- **Rótulos de la pieza**: nombra cada objetivo junto a su zona (un `texto` por sitio, 18–22 px), nunca encima de
+  otro rótulo ni del nombre del país; las leyendas ("ILUSTRATIVO") van una sola vez y en zona libre (mar), no en la
+  parte alta del encuadre (allí la profundidad de campo desenfoca).
 - **Piezas 3D con criterio** (lo más importante): una pieza está porque explica algo (quién, dónde, cuánto), nunca
   de adorno. Máximo **6 piezas militares** en pantalla a la vez; más unidades = una pieza que representa al grupo y
   un rótulo ("GRUPO DE COMBATE"). **Fieles a la realidad**: `portaaviones` solo para países que los tienen y donde
@@ -76,8 +79,9 @@ Taiwán), su nombre puede quedar fuera. Si debe leerse, añade un `texto` con el
   Escala real: a zoom 5–6 usa 40–200 km de altura y 15–40 km de radio; a zoom 3–4, hasta 600 km. Requiere
   inclinación ≥ 45°. No pongas columnas delante de fichas o rótulos: muévelas o baja la altura.
 - `titulo` para el gancho (0,3–3,5 s). Pocas palabras, en mayúsculas.
-- **Foco** (`foco`): oscurece todo menos los países de la historia (`paises`: lista). Es el gesto más "documental":
-  úsalo al presentar al protagonista (desde 1–2 s, `opacidad` 0,35–0,55). Uno por pieza.
+- **Foco** (`foco`): apaga con un velo gris claro todo menos los países de la historia (`paises`: lista). Es el gesto
+  más "documental": úsalo al presentar al protagonista (desde 1–2 s, `opacidad` 0,25–0,4; más es mapa sucio). Uno por
+  pieza, y quítalo (`hasta`) cuando el plano pase al mar o a otro país.
 - **Trama** (`trama: true` en `zona` o `territorio`): rayado diagonal para control disputado, presencia de guerrilla
   o zonas reclamadas. Con `color2`, rayas de los dos bandos (zona disputada entre dos facciones). Regla: color liso =
   control; rayado = disputa o presencia; borde discontinuo = zona de operaciones.
@@ -88,7 +92,7 @@ Taiwán), su nombre puede quedar fuera. Si debe leerse, añade un `texto` con el
   `etiqueta` corta. 3–4 s. Solo con cifras que dé el usuario, y con la fuente en pantalla.
 - **Tráfico** (`trafico`): `color` pinta el carril, no los barcos (los barcos llevan sus colores reales). Muchos barcos 3D que circulan sin parar por un corredor (`lugares` o `puntos` por el mar,
   nunca cruzando tierra), en `sentido` `ambos` (cada sentido por su lado, como en un estrecho real) o `ida`.
-  `barcos` 12–40, `vuelta` 15–30 s (lo que tarda uno en recorrerlo), `anchoKm` 15–40, `modelo` `mixto` (petroleros,
+  `barcos` 8–14 por corredor (más forma una cadena continua que no se lee como barcos), `vuelta` 20–30 s (lo que tarda uno en recorrerlo), `anchoKm` 15–40, `modelo` `mixto` (petroleros,
   portacontenedores y cargueros) o uno concreto. Para estrechos (Malaca, Ormuz, Bab el-Mandeb, Suez): 2–3 corredores
   que confluyen en el estrecho.
 - Archivo sobre el mapa (`recorte`): una foto que el usuario te da (`ruta` a un archivo o `url`) en un marco `crt`
@@ -167,7 +171,7 @@ ciudades de Natural Earth brillando según su población. Sin conexión quedan s
 {"tipo": "territorio", "pais": "Venezuela", "color": "#7A3B2E", "trama": true, "direccion": 90, "hasta_fraccion": 0.3, "desde": 3}
 {"tipo": "situacion", "paises": ["Malasia", "Singapur", "Indonesia"], "posicion": "abajo-derecha", "desde": 1, "hasta": 7}
 {"tipo": "cifra", "valor": 0, "sufijo": " %", "etiqueta": "(dato y fuente del usuario)", "posicion": "derecha", "desde": 9}
-{"tipo": "trafico", "lugares": ["Océano Índico", "Estrecho de Malaca", "Singapur"], "barcos": 24, "vuelta": 22, "modelo": "mixto", "desde": 2}
+{"tipo": "trafico", "lugares": ["Océano Índico", "Estrecho de Malaca", "Singapur"], "barcos": 12, "vuelta": 24, "modelo": "mixto", "desde": 2}
 ```
 
 ```jsonc

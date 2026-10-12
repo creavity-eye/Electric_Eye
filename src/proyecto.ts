@@ -314,7 +314,7 @@ export const OPCIONES_POR_DEFECTO: OpcionesEstilo = {
 
 /** Ajustes que trae cada estilo al elegirlo (se pueden cambiar después). */
 export const OPCIONES_DE_ESTILO: Partial<Record<EstiloId, Partial<OpcionesEstilo>>> = {
-  atlas: {globo: false, relieve: true, rios: false, colorearPaises: false, grano: 0, vineta: 0.45, desenfoque: 0.6, etalonaje: 0.5},
+  atlas: {globo: false, relieve: true, rios: false, colorearPaises: false, grano: 0, vineta: 0.4, desenfoque: 0.4, etalonaje: 0.35},
   documental: {grano: 0.35, vineta: 0.4, desenfoque: 0, etalonaje: 0},
   geopolitico: {grano: 0.15, vineta: 0.45, desenfoque: 0.3, etalonaje: 0},
   realista: {grano: 0.1, vineta: 0.4, desenfoque: 0.3, etalonaje: 0},
