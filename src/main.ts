@@ -1,6 +1,7 @@
+import './maplibre-worker';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import './style.css';
-import maplibregl from 'maplibre-gl';
+import * as maplibregl from 'maplibre-gl';
 import {buscar, ciudadCercana} from './buscador';
 import {desfaseZoom, ordenar, vistaEn} from './camara';
 import {precargarModelos} from './modelos3d';
@@ -128,6 +129,7 @@ const atribucionDe = (id: EstiloId, o: OpcionesEstilo) => {
   const a = [ATRIBUCION.ne];
   if (o.relieve || o.terreno3d || id === 'realista') a.push(ATRIBUCION.terreno);
   if (id === 'satelite') a.push(ATRIBUCION.satelite);
+  if (id === 'luces') a.push(ATRIBUCION.luces);
   if (id === 'calles') a.push(ATRIBUCION.calles);
   return 'Datos: ' + a.join(' · ');
 };
@@ -231,11 +233,11 @@ const ajustarFps = (s: number) => Math.round(s * p.fps) / p.fps;
 
 const COLOR_TIPO: Record<TipoElemento, string> = {
   pais: '#8A5CF6', ruta: '#E0402B', pin: '#F59E0B', texto: '#10B981', zona: '#3B82F6', titulo: '#EC4899', territorio: '#5C844E', columna: '#7A5C3A',
-  recorte: '#64748B', grafico: '#B45309', foco: '#1F2937', trafico: '#0E7490', situacion: '#475569', cifra: '#A16207',
+  recorte: '#64748B', grafico: '#B45309', foco: '#1F2937', trafico: '#0E7490', situacion: '#475569', cifra: '#A16207', apagon: '#111827',
 };
 const NOMBRE_TIPO: Record<TipoElemento, string> = {
   pais: 'País', ruta: 'Ruta', pin: 'Pin', texto: 'Texto', zona: 'Zona', titulo: 'Título', territorio: 'Territorio', columna: 'Columna 3D',
-  recorte: 'Recorte', grafico: 'Gráfico', foco: 'Foco', trafico: 'Tráfico', situacion: 'Situación', cifra: 'Cifra',
+  recorte: 'Recorte', grafico: 'Gráfico', foco: 'Foco', trafico: 'Tráfico', situacion: 'Situación', cifra: 'Cifra', apagon: 'Apagón',
 };
 
 function actualizarCabezal() {

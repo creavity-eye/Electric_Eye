@@ -210,11 +210,19 @@ export type ElemCifra = Base & {
   color: string;
 };
 
+/** Apagón: las luces de un país (estilo Tierra de noche) se apagan con su fundido; con 'hasta', vuelven. */
+export type ElemApagon = Base & {
+  tipo: 'apagon';
+  iso: string;
+  /** 1 = apagón total; 0,5 = la mitad de las luces. */
+  intensidad: number;
+};
+
 export type Elemento = ElemPais | ElemRuta | ElemPin | ElemTexto | ElemZona | ElemTitulo | ElemTerritorio | ElemColumna | ElemRecorte | ElemGrafico
-  | ElemFoco | ElemTrafico | ElemSituacion | ElemCifra;
+  | ElemFoco | ElemTrafico | ElemSituacion | ElemCifra | ElemApagon;
 export type TipoElemento = Elemento['tipo'];
 
-export type EstiloId = 'atlas' | 'documental' | 'geopolitico' | 'realista' | 'noche' | 'satelite' | 'calles' | 'minimal';
+export type EstiloId = 'atlas' | 'documental' | 'geopolitico' | 'realista' | 'noche' | 'luces' | 'satelite' | 'calles' | 'minimal';
 
 export type OpcionesEstilo = {
   relieve: boolean;
@@ -310,6 +318,8 @@ export const OPCIONES_DE_ESTILO: Partial<Record<EstiloId, Partial<OpcionesEstilo
   documental: {grano: 0.35, vineta: 0.4, desenfoque: 0, etalonaje: 0},
   geopolitico: {grano: 0.15, vineta: 0.45, desenfoque: 0.3, etalonaje: 0},
   realista: {grano: 0.1, vineta: 0.4, desenfoque: 0.3, etalonaje: 0},
+  luces: {globo: false, relieve: false, rios: false, ciudades: false, mares: false, colorearPaises: false, grano: 0.12,
+    vineta: 0.55, desenfoque: 0.3, etalonaje: 0},
 };
 
 export const proyectoNuevo = (): Proyecto => ({

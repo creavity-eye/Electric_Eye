@@ -8,6 +8,8 @@ const COMPILACION = new Date().toISOString().slice(0, 16).replace('T', ' ');
 
 export default defineConfig({
   base: './',
+  // El worker de MapLibre 6 es un módulo ES.
+  worker: {format: 'es'},
   define: {__COMPILACION__: JSON.stringify(COMPILACION)},
   build: {
     target: 'es2022', chunkSizeWarningLimit: 2000,

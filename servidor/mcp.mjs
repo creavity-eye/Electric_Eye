@@ -168,6 +168,11 @@ const completar = async (e) => {
     case 'foco':
       return {...base, tipo: 'foco', nombre: e.nombre ?? 'Foco', paises: (e.paises ?? [e.pais ?? e.iso]).filter(Boolean).map((q) => resolverIso(q).iso),
         opacidad: e.opacidad ?? 0.45, fundido: e.fundido ?? 0.8};
+    case 'apagon': {
+      const r = resolverIso(e.pais ?? e.iso);
+      return {...base, tipo: 'apagon', nombre: e.nombre ?? `Apagón en ${r.nombre}`, iso: r.iso,
+        intensidad: Math.max(0, Math.min(1, e.intensidad ?? 0.9)), fundido: e.fundido ?? 2};
+    }
     case 'situacion':
       return {...base, tipo: 'situacion', nombre: e.nombre ?? 'Situación',
         posicion: ['abajo-derecha', 'abajo-izquierda', 'arriba-derecha', 'arriba-izquierda'].includes(e.posicion) ? e.posicion : 'abajo-derecha',
@@ -233,7 +238,7 @@ const servidor = new McpServer({name: 'electric-eye', version: '1.0.0'}, {
 });
 
 const elemento = z.object({
-  tipo: z.enum(['pais', 'territorio', 'frente', 'ficha', 'pin', 'ruta', 'texto', 'zona', 'titulo', 'columna', 'recorte', 'grafico', 'foco', 'trafico', 'situacion', 'cifra']),
+  tipo: z.enum(['pais', 'territorio', 'frente', 'ficha', 'pin', 'ruta', 'texto', 'zona', 'titulo', 'columna', 'recorte', 'grafico', 'foco', 'trafico', 'situacion', 'cifra', 'apagon']),
 }).passthrough().describe('Elemento. Campos según tipo (ver guia_de_direccion). Lugares por nombre ("lugar") o [lon, lat] ("en").');
 
 servidor.registerTool('guia_de_direccion', {
@@ -254,7 +259,7 @@ servidor.registerTool('nuevo_proyecto', {
   inputSchema: {
     nombre: z.string(), formato: z.enum(['16:9', '4K', '9:16', '4:5', '1:1', '4:3']).default('16:9'),
     duracion: z.number().min(1).max(600).default(15), fps: z.number().int().min(12).max(60).default(30),
-    estilo: z.enum(['atlas', 'documental', 'geopolitico', 'realista', 'noche', 'minimal', 'satelite', 'calles']).default('atlas'),
+    estilo: z.enum(['atlas', 'documental', 'geopolitico', 'realista', 'noche', 'luces', 'minimal', 'satelite', 'calles']).default('atlas'),
     fuente: z.string().optional(),
   },
 }, async ({nombre, formato, duracion, fps, estilo, fuente}) => {
@@ -269,7 +274,7 @@ servidor.registerTool('nuevo_proyecto', {
 servidor.registerTool('configurar_estilo', {
   title: 'Configurar estilo', description: 'Cambia estilo y opciones (globo, relieve, terreno3d, exageracion, rios, mares, ciudades, provincias, etiquetasPaises, grano, vineta, desenfoque, etalonaje, idioma), duración, fps o fuente.',
   inputSchema: {
-    estilo: z.enum(['atlas', 'documental', 'geopolitico', 'realista', 'noche', 'minimal', 'satelite', 'calles']).optional(),
+    estilo: z.enum(['atlas', 'documental', 'geopolitico', 'realista', 'noche', 'luces', 'minimal', 'satelite', 'calles']).optional(),
     opciones: z.record(z.any()).optional(), duracion: z.number().optional(), fps: z.number().optional(), fuente: z.string().optional(),
   },
 }, async (a) => {
@@ -486,7 +491,7 @@ servidor.registerTool('planos_de_camara', {
 });
 
 servidor.registerTool('anadir_elementos', {
-  title: 'Añadir elementos', description: 'Añade países, frentes (territorio, con trama para control disputado), fichas 3D (hexagono|peana|unidad), pines, rutas (con movil 3D), textos, zonas (area|objetivo|radar, trama para guerrilla o disputa), títulos, columnas 3D, foco (oscurece todo menos los países de la historia), trafico (muchos barcos 3D circulando por un corredor), situacion (globo pequeño en una esquina que marca dónde estamos), cifra (número grande que cuenta, solo con cifras del usuario), recortes de archivo (foto en marco: ruta o url) y gráficos de barras. Colores: hex o bando (adversario, aliado, bloque, neutro). Devuelve los id.',
+  title: 'Añadir elementos', description: 'Añade países, frentes (territorio, con trama para control disputado), fichas 3D (hexagono|peana|unidad), pines, rutas (con movil 3D), textos, zonas (area|objetivo|radar, trama para guerrilla o disputa), títulos, columnas 3D, foco (oscurece todo menos los países de la historia), trafico (muchos barcos 3D circulando por un corredor), situacion (globo pequeño en una esquina que marca dónde estamos), apagon (estilo luces: las luces de un país se apagan con su fundido), cifra (número grande que cuenta, solo con cifras del usuario), recortes de archivo (foto en marco: ruta o url) y gráficos de barras. Colores: hex o bando (adversario, aliado, bloque, neutro). Devuelve los id.',
   inputSchema: {elementos: z.array(elemento).min(1)},
 }, async ({elementos}) => {
   const p = await proyectoActual();

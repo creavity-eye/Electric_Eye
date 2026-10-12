@@ -12,6 +12,14 @@ export const FUENTES = {
   terreno: 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png',
   // Sentinel-2 cloudless 2016 de EOX: CC BY 4.0 (uso comercial permitido con atribución).
   satelite: 'https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg',
+  // Tierra de noche: mosaico Black Marble (VIIRS) de la NASA servido por GIBS, sin clave. Se prueban varias
+  // direcciones (el servicio ha cambiado de nombres) y se usa la primera que responde.
+  luces: [
+    'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_Black_Marble/default/2016-01-01/GoogleMapsCompatible_Level8/{z}/{y}/{x}.png',
+    'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/BlackMarble_2016/default/2016-01-01/GoogleMapsCompatible_Level8/{z}/{y}/{x}.jpg',
+    'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_Black_Marble/default/default/GoogleMapsCompatible_Level8/{z}/{y}/{x}.png',
+    'https://gitc.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_Black_Marble/default/2016-01-01/GoogleMapsCompatible_Level8/{z}/{y}/{x}.png',
+  ],
   // OpenFreeMap: teselas vectoriales de OpenStreetMap, gratis y sin clave.
   calles: 'https://tiles.openfreemap.org/styles/liberty',
 };
@@ -21,6 +29,27 @@ export const ATRIBUCION = {
   terreno: 'Relieve: Mapzen/Joerd, AWS Terrain Tiles',
   satelite: 'Sentinel-2 cloudless 2016 by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 & 2017)',
   calles: '© OpenMapTiles © OpenStreetMap contributors · OpenFreeMap',
+  luces: 'Luces nocturnas: NASA Black Marble 2016 (VIIRS), NASA GIBS · ciudades: Natural Earth',
+};
+
+/** Primera dirección del Black Marble que responde en este ordenador (o null sin conexión). */
+let urlLuces: Promise<string | null> | null = null;
+const buscarLuces = () => {
+  urlLuces ??= (async () => {
+    for (const u of FUENTES.luces) {
+      try {
+        const c = new AbortController();
+        const t = setTimeout(() => c.abort(), 5000);
+        const r = await fetch(u.replace('{z}', '2').replace('{y}', '1').replace('{x}', '2'), {signal: c.signal});
+        clearTimeout(t);
+        if (r.ok && (r.headers.get('content-type') ?? '').startsWith('image/')) return u;
+      } catch {
+        /* siguiente dirección */
+      }
+    }
+    return null;
+  })();
+  return urlLuces;
 };
 
 export type Paleta = {
@@ -91,6 +120,15 @@ export const PALETAS: Record<EstiloId, Paleta> = {
     politico: ['#34332C', '#2F2E28', '#3A382F', '#2C2B26', '#36342D', '#31302A', '#3B3931'],
     acento: '#C9A84C',
   },
+  // Tierra de noche: negro azulado y las luces de las ciudades en ámbar.
+  luces: {
+    espacio: '#020308', oceano: '#03060C', tierra: '#090C13', frontera: 'rgba(125,145,175,0.35)', costa: 'rgba(0,0,0,0)',
+    provincia: 'rgba(125,145,175,0.12)', rio: 'rgba(0,0,0,0)', lago: '#03060C',
+    etiquetaPais: '#C9D2E3', haloPais: 'rgba(2,3,8,0.85)', ciudad: '#FFD27A', ciudadTexto: '#E9EDF5',
+    haloCiudad: 'rgba(2,3,8,0.85)', mar: '#5C6B86', sombra: '#000000', luz: '#3A4256', intensidadRelieve: 0.15,
+    politico: ['rgba(0,0,0,0)'],
+    acento: '#FFB347',
+  },
   // Minimal: limpio, tipo explicador.
   minimal: {
     espacio: '#F4F2EE', oceano: '#DDE3E8', tierra: '#FFFFFF', frontera: '#B8BCC2', costa: '#C9CED4',
@@ -124,6 +162,7 @@ export const NOMBRES_ESTILO: Record<EstiloId, string> = {
   geopolitico: 'Geopolítico (relieve)',
   realista: 'Realista (montañas)',
   noche: 'Noche',
+  luces: 'Tierra de noche (luces)',
   minimal: 'Minimal',
   satelite: 'Satélite',
   calles: 'Calles (OSM)',
@@ -180,6 +219,7 @@ const fuentesBase = (): Record<string, SourceSpecification> => ({
   'mm-borrador': {type: 'geojson', data: {type: 'FeatureCollection', features: []}},
   'mm-territorios': {type: 'geojson', data: {type: 'FeatureCollection', features: []}},
   'mm-columnas': {type: 'geojson', data: {type: 'FeatureCollection', features: []}},
+  'mm-apagones': {type: 'geojson', data: {type: 'FeatureCollection', features: []}},
 });
 
 const fuentesRelieve = (): Record<string, SourceSpecification> => ({
@@ -208,7 +248,7 @@ const RAMPA_BATIMETRIA: [number, string][] = [
 ];
 
 /** Capas cartográficas del mapa base (debajo de las anotaciones). */
-const capasBase = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rampa: [number, string][]): LayerSpecification[] => {
+const capasBase = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rampa: [number, string][], hayLucesNasa = false): LayerSpecification[] => {
   const capas: LayerSpecification[] = [];
   const esVectorPropio = id !== 'calles';
 
@@ -216,6 +256,26 @@ const capasBase = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rampa: [number, s
     capas.push({id: 'oceano', type: 'background', paint: {'background-color': c.oceano}});
     if (id === 'satelite') {
       capas.push({id: 'satelite', type: 'raster', source: 'sat', paint: {'raster-saturation': -0.1, 'raster-contrast': 0.08}});
+    } else if (id === 'luces') {
+      capas.push({id: 'tierra', type: 'fill', source: 'ne-paises', paint: {'fill-color': c.tierra}});
+      if (hayLucesNasa) {
+        // Luces reales (Black Marble): algo de contraste para que las ciudades brillen y el resto quede negro.
+        capas.push({id: 'luces-nasa', type: 'raster', source: 'luces', paint: {'raster-contrast': 0.2, 'raster-saturation': 0.15,
+          'raster-brightness-min': 0, 'raster-fade-duration': 0, 'raster-resampling': 'linear'}});
+      }
+      // Luces de las ciudades (Natural Earth), con brillo según la población: el halo y el núcleo. Sin conexión
+      // son las únicas luces; con el Black Marble, solo un toque que da vida a las grandes ciudades.
+      const radio = (k: number) => ['interpolate', ['linear'], ['zoom'],
+        2, ['*', k, ['interpolate', ['linear'], ['get', 'pob'], 0, 0.6, 1000000, 3, 10000000, 7, 30000000, 11]],
+        7, ['*', k, ['interpolate', ['linear'], ['get', 'pob'], 0, 3, 1000000, 14, 10000000, 34, 30000000, 55]]];
+      capas.push({id: 'luces-halo', type: 'circle', source: 'ne-ciudades', paint: {
+        'circle-color': '#FF9E3D', 'circle-radius': radio(2.2) as unknown as ExpressionSpecification, 'circle-blur': 1,
+        'circle-opacity': hayLucesNasa ? 0.12 : 0.28, 'circle-pitch-alignment': 'map'}});
+      capas.push({id: 'luces-nucleo', type: 'circle', source: 'ne-ciudades', paint: {
+        'circle-color': '#FFE3A3', 'circle-radius': radio(0.55) as unknown as ExpressionSpecification, 'circle-blur': 0.7,
+        'circle-opacity': hayLucesNasa ? 0.25 : 0.85, 'circle-pitch-alignment': 'map'}});
+      // Apagones: el país se oscurece por encima de sus luces.
+      capas.push({id: 'mm-apagones', type: 'fill', source: 'mm-apagones', paint: {'fill-color': c.tierra, 'fill-opacity': ['get', 'op']}});
     } else if (id === 'atlas') {
       // Mar en terrazas escalonadas por profundidad, con los colores medidos en la referencia.
       capas.push({id: 'batimetria', type: 'fill', source: 'ne-batimetria', paint: {
@@ -489,6 +549,8 @@ export const construirEstilo = async (id: EstiloId, o: OpcionesEstilo, preset?: 
   if (id === 'satelite') {
     sources.sat = {type: 'raster', tiles: [FUENTES.satelite], tileSize: 256, maxzoom: 15, attribution: ATRIBUCION.satelite};
   }
+  const urlNasa = id === 'luces' ? await buscarLuces() : null;
+  if (urlNasa) sources.luces = {type: 'raster', tiles: [urlNasa], tileSize: 256, maxzoom: 8, attribution: ATRIBUCION.luces};
 
   let capasCalles: LayerSpecification[] = [];
   let glyphs = abs('fonts/') + '{fontstack}/{range}.pbf';
@@ -506,7 +568,7 @@ export const construirEstilo = async (id: EstiloId, o: OpcionesEstilo, preset?: 
 
   const capas = [
     ...capasCalles.filter((l) => l.type !== 'symbol'),
-    ...capasBase(id, c, o, rampa),
+    ...capasBase(id, c, o, rampa, Boolean(urlNasa)),
     ...capasAnotacion(c),
     ...capasCalles.filter((l) => l.type === 'symbol'),
     ...capasEtiquetas(id, c, o, propio?.rotulos),

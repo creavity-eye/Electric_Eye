@@ -98,6 +98,21 @@ Taiwán), su nombre puede quedar fuera. Si debe leerse, añade un `texto` con el
 - Cifras (`grafico`): barras marrones sobre papel con `titulo`, `barras` [{etiqueta, valor}], `unidad`. Solo con
   cifras que dé el usuario y con la fuente en pantalla (`configurar_estilo({fuente})`).
 
+## Tierra de noche (estilo `luces`)
+
+Estilo para contar energía, población, guerra o apagones: la Tierra de noche con las luces de las ciudades.
+Usa el mosaico Black Marble de la NASA (VIIRS, **2016**: el último global sin nubes que se sirve en abierto) y, encima, las
+ciudades de Natural Earth brillando según su población. Sin conexión quedan solo esas luces. Dilo así si el usuario pide
+"luces de hoy": no hay un mosaico limpio de 2026.
+- **Apagón** (`apagon`): `pais`, `intensidad` 0–1 (1 = todo a oscuras), `desde` y `fundido` (2–3 s: las luces se
+  apagan poco a poco). Con `hasta`, las luces vuelven con el mismo fundido. Ideal para Venezuela, Ucrania, Gaza, Cuba.
+- Cámara baja y lenta (inclinación 40–55°, deriva u órbita): las luces lucen con movimiento suave.
+- Colores de bando sobre negro: países con `opacidad` 0,25–0,4 para no tapar las luces.
+
+```jsonc
+{"tipo": "apagon", "pais": "Venezuela", "intensidad": 0.85, "desde": 4, "fundido": 2.5}
+```
+
 ## Cámara
 
 - **Usa `planos_de_camara`**: planos de documental encadenados que la cámara recorre sin pararse.

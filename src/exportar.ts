@@ -1,4 +1,5 @@
-import maplibregl from 'maplibre-gl';
+import './maplibre-worker';
+import * as maplibregl from 'maplibre-gl';
 import {
   BufferTarget,
   CanvasSource,

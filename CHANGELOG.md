@@ -3,6 +3,16 @@
 Electric Eye se actualiza solo (el icono hace `git pull` al abrirse). Aquí está lo que ha ido cambiando, de lo más
 reciente a lo más antiguo.
 
+## 2026-10-12 · Tierra de noche, relieve nítido y MapLibre 6
+
+- **Estilo "Tierra de noche (luces)"**: mosaico Black Marble de la NASA (VIIRS 2016, el último global sin nubes
+  servido en abierto) y luces propias de las ciudades según su población (funcionan sin conexión).
+- **Apagón** (`apagon`): las luces de un país se apagan con fundido y pueden volver.
+- **Relieve nítido** al acercar (nivel 7) y un solo nivel de detalle en pantalla: las montañas no "se mueven".
+- **MapLibre 6.13**: elimina la vulnerabilidad crítica que avisaba `npm audit`.
+- Arranque limpio, trabajos guardados en su propia carpeta con fecha (`salidas/trabajos/`), panel **Trabajos**,
+  logo propio, sin avisos DEP0190.
+
 ## 2026-10-10 · Piezas 3D, cámara de documental y equipo de agentes
 
 - **Modelos con proporciones reales** (Nimitz, Arleigh Burke, Virginia, VLCC, portacontenedores, granelero, carro tipo

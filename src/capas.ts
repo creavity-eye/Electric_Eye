@@ -453,6 +453,7 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
   const moviles: GeoJSON.Feature[] = [];
   const modelos: Modelo3d[] = [];
   const focos: GeoJSON.Feature[] = [];
+  const apagones: GeoJSON.Feature[] = [];
   const tramas: GeoJSON.Feature[] = [];
   const carriles: GeoJSON.Feature[] = [];
   // Piezas en 3D de verdad (Three.js): unidades, fichas y peanas. Se puede apagar en Opciones.
@@ -574,6 +575,11 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
         }
         break;
       }
+      case 'apagon': {
+        const geo = geometrias.get(e.iso);
+        if (geo) apagones.push({type: 'Feature', properties: {op: op * e.intensidad}, geometry: {type: 'MultiPolygon', coordinates: geo}});
+        break;
+      }
       case 'foco': {
         const m = mascaraFoco(e.paises);
         if (m) focos.push({type: 'Feature', properties: {op: op * e.opacidad}, geometry: {type: 'MultiPolygon', coordinates: m}});
@@ -648,6 +654,7 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
   if (map.getSource('mm-moviles')) fijar(map, 'mm-moviles', fc(moviles));
   if (map.getSource('mm-pins')) fijarModelos(map, modelos);
   if (map.getSource('mm-foco')) fijar(map, 'mm-foco', fc(focos));
+  if (map.getSource('mm-apagones')) fijar(map, 'mm-apagones', fc(apagones));
   if (map.getSource('mm-tramas')) fijar(map, 'mm-tramas', fc(tramas));
   if (map.getSource('mm-carriles')) fijar(map, 'mm-carriles', fc(carriles));
   rotulosDeLaHistoria(map, p, t);

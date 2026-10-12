@@ -6,11 +6,12 @@ El código de Electric Eye es MIT (ver `LICENSE`). Lo que viene de fuera conserv
 |---|---|---|---|
 | Países, fronteras, ciudades, ríos, lagos, mares, batimetría | [Natural Earth](https://www.naturalearthdata.com) | Dominio público | `public/data/` |
 | Relieve fijo y terreno 3D | Terrarium (Mapzen / Joerd) en [AWS Open Data](https://registry.opendata.aws/terrain-tiles/) | Abierta, con atribución | `public/relieve/` (generado con `scripts/generar-relieve.py`) |
+| Luces nocturnas (estilo Tierra de noche, en línea) | NASA Black Marble 2016 (VIIRS) vía [NASA GIBS](https://nasa-gibs.github.io/gibs-api-docs/) | Datos de la NASA, uso libre con atribución |
 | Satélite (opcional, en línea) | Sentinel-2 cloudless 2016 de [EOX](https://s2maps.eu) | CC BY 4.0 | servido desde EOX |
 | Calles (opcional, en línea) | [OpenFreeMap](https://openfreemap.org) con datos de OpenStreetMap | ODbL | servido desde OpenFreeMap |
 | Tipografías Oswald e Inter | Google Fonts | SIL Open Font License | `public/fuentes/` |
 | Tipografías de rótulos (Noto Sans, Cinzel, EB Garamond) | Google Fonts | SIL Open Font License | `public/fonts/` |
-| Motor de mapas | [MapLibre GL JS](https://maplibre.org) | BSD-3-Clause | dependencia npm |
+| Motor de mapas | [MapLibre GL JS](https://maplibre.org) 6 | BSD-3-Clause | dependencia npm |
 | Motor 3D | [Three.js](https://threejs.org) | MIT | dependencia npm |
 | Codificación de vídeo | [Mediabunny](https://mediabunny.dev) | MPL-2.0 | dependencia npm |
 | Conector con Claude | [Model Context Protocol SDK](https://github.com/modelcontextprotocol/typescript-sdk) | MIT | dependencia npm |
