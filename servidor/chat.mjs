@@ -6,6 +6,7 @@ import {mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {dirname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {PUERTO} from './puente.mjs';
 
 const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const CONFIG_MCP = join(tmpdir(), 'electric-eye', 'mcp.json');
@@ -53,6 +54,9 @@ const ejecutableClaude = () => {
 };
 const comillas = (a) => (/[\s"&|<>^]/.test(a) ? `"${a.replace(/"/g, '""')}"` : a);
 
+// Márgenes amplios para el conector: en Windows, con antivirus, arrancar node y leer los datos puede tardar.
+const ENTORNO = {...process.env, MCP_TIMEOUT: process.env.MCP_TIMEOUT ?? '90000', MCP_TOOL_TIMEOUT: process.env.MCP_TOOL_TIMEOUT ?? '1800000'};
+
 let sesion = null; // id de la conversación de Claude Code, para seguir el hilo
 let enCurso = null;
 
@@ -75,10 +79,34 @@ export const reiniciarChat = () => {
   sesion = null;
 };
 
-export const manejarChat = (mensaje, res) => {
+/** ¿Está la pestaña del editor conectada al puente? Espera hasta `ms` (la pestaña puede estar recargándose). */
+const editorConectado = async (ms) => {
+  const fin = Date.now() + ms;
+  for (;;) {
+    try {
+      // De punta a punta: el puente pide el estado a la pestaña y la pestaña contesta.
+      const r = await fetch(`http://127.0.0.1:${PUERTO}/rpc`, {method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({accion: 'estado', datos: {}, limiteMs: 8000}), signal: AbortSignal.timeout(10000)});
+      if ((await r.json()).ok) return true;
+    } catch {
+      /* puente arrancando */
+    }
+    if (Date.now() > fin) return false;
+    await new Promise((ok) => setTimeout(ok, 1000));
+  }
+};
+
+export const manejarChat = async (mensaje, res) => {
   res.writeHead(200, {'Content-Type': 'application/x-ndjson; charset=utf-8', 'Cache-Control': 'no-cache'});
   if (enCurso) {
     linea(res, {tipo: 'error', texto: 'Claude sigue con el encargo anterior. Espera a que termine.'});
+    return res.end();
+  }
+  // Antes de despertar a Claude, la pestaña del editor tiene que estar conectada: si no, no podría tocar el mapa.
+  if (!(await editorConectado(20000))) {
+    linea(res, {tipo: 'error', texto: 'El editor no está conectado con el chat. Recarga esta pestaña (F5) y vuelve a enviar el ' +
+      'mensaje. Si sigue igual, cierra la ventana negra de Electric Eye y ábrelo otra vez desde el icono.'});
+    linea(res, {tipo: 'fin'});
     return res.end();
   }
   const args = ['-p', '--output-format', 'stream-json', '--verbose',
@@ -94,8 +122,8 @@ export const manejarChat = (mensaje, res) => {
   const conShell = process.platform === 'win32' && !/\.exe$/i.test(exe);
   // Con consola, la orden va entera en un texto (con comillas): pasar argumentos sueltos con shell está desaconsejado.
   const hijo = conShell
-    ? spawn([exe, ...args].map(comillas).join(' '), {cwd: RAIZ, shell: true, windowsHide: true})
-    : spawn(exe, args, {cwd: RAIZ, windowsHide: true});
+    ? spawn([exe, ...args].map(comillas).join(' '), {cwd: RAIZ, shell: true, windowsHide: true, env: ENTORNO})
+    : spawn(exe, args, {cwd: RAIZ, windowsHide: true, env: ENTORNO});
   enCurso = hijo;
   let resto = '';
   let error = '';
