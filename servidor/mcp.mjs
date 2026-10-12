@@ -393,6 +393,16 @@ const avisosCamara = (camara) => {
       avisos.push(`Entre ${a.t}s y ${b.t}s la cámara va demasiado rápida (zoom ${dz.toFixed(1)} en ${dt.toFixed(1)} s): ` +
         `separa más las tomas (≥ ${Math.ceil(dz / 0.6)} s) o reduce el cambio de zoom.`);
     }
+    // Desplazamiento lateral: más de ~0,25 anchos (de media; el pico de una curva suave es casi el doble) de pantalla por segundo se ve como un barrido brusco (saltos en el
+    // control de calidad). Se mide en píxeles del encuadre de referencia (960 px de ancho) al zoom medio.
+    const merc = ([lon, lat]) => [(lon + 180) / 360, (1 - Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360)) / Math.PI) / 2];
+    const [ax, ay] = merc(a.centro);
+    const [bx, by] = merc(b.centro);
+    const anchos = (Math.hypot(bx - ax, by - ay) * 512 * Math.pow(2, Math.max(a.zoom, b.zoom))) / 960;
+    if (!b.vuelo && anchos / dt > 0.25) {
+      avisos.push(`Entre ${a.t}s y ${b.t}s la cámara se desplaza demasiado rápido (${anchos.toFixed(1)} anchos de pantalla en ` +
+        `${dt.toFixed(1)} s): dale ≥ ${Math.ceil(anchos / 0.25)} s, aléjala antes (zoom más bajo) o usa vuelo: true.`);
+    }
   }
   return avisos;
 };
