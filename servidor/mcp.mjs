@@ -677,7 +677,7 @@ servidor.registerTool('estado_exportacion', {
 }, async () => texto(await orden('estado_exportacion')));
 
 servidor.registerTool('carpeta_de_salida', {
-  title: 'Carpeta de salida', description: 'Sin ruta: dice dónde se guardan vídeos, PNG y proyectos. Con ruta (por ejemplo "D:\\Electric Eye\\Salidas"): la cambia y la recuerda.',
+  title: 'Carpeta de salida', description: 'Sin ruta: dice dónde se guardan vídeos, PNG y proyectos. Con ruta (por ejemplo "D:\\Electric Eye (Carpeta Madre)\\Salidas"): la cambia y la recuerda.',
   inputSchema: {ruta: z.string().optional()},
 }, async ({ruta}) => {
   if (!ruta) return texto({salidas: await salidasActuales()});
