@@ -112,6 +112,11 @@ const ejecutar = async (t) => {
     t.cancelar = async () => pag.evaluate(() => (window.eeCancelar = true)).catch(() => undefined);
     // EE_RENDER_FPS: solo para pruebas en máquinas sin tarjeta gráfica (renderiza a menos fotogramas por segundo).
     if (process.env.EE_RENDER_FPS) t.proyecto = {...t.proyecto, fps: Number(process.env.EE_RENDER_FPS)};
+    // EE_RENDER_ANCHO: igual, a menos resolución (misma composición; solo cambia la nitidez).
+    if (process.env.EE_RENDER_ANCHO) {
+      const k = Number(process.env.EE_RENDER_ANCHO) / t.proyecto.ancho;
+      if (k < 1) t.proyecto = {...t.proyecto, ancho: Math.round(t.proyecto.ancho * k / 2) * 2, alto: Math.round(t.proyecto.alto * k / 2) * 2};
+    }
     const r = await pag.evaluate(([p, ancho, vista, nombre]) => window.eeRender(p, ancho, vista, nombre),
       [t.proyecto, t.anchoCss, t.vista, t.nombre]);
     Object.assign(t, {fase: 'listo', ruta: r.ruta, codec: r.codec, mb: r.mb, calidad: r.calidad, codificador: r.codificador});
