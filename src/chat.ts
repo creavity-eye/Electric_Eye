@@ -41,13 +41,7 @@ export const iniciarChat = () => {
     window.dispatchEvent(new Event('resize')); // el mapa recalcula su tamaño
     if (si) texto.focus();
   };
-  let guardado: string | null = null;
-  try {
-    guardado = localStorage.getItem('ee-chat');
-  } catch {
-    /* sin almacenamiento */
-  }
-  abrir(guardado !== '0'); // el chat se abre de entrada: es la forma principal de trabajar
+  abrir(true); // el chat se abre siempre al arrancar: es la forma principal de trabajar
   $('b-chat').addEventListener('click', () => abrir(panel.hidden));
   $('chat-cerrar').addEventListener('click', () => abrir(false));
   $('chat-nuevo').addEventListener('click', async () => {
