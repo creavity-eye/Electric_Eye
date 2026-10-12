@@ -20,7 +20,7 @@ Estado a 10/10/2026 (tras la tanda de piezas 3D y planos de cámara). Lo que se 
 | Archivo y datos | Recortes de archivo en marco de televisor antiguo, papel o limpio; gráficos de barras marrones que crecen | Vista previa |
 | Drones | Cuadricóptero, ala fija (tipo Bayraktar), Shahed y enjambre; vuelan por su ruta orientados al rumbo | Vídeo (chat → render) |
 | Formatos | 16:9, 9:16 (Reel, con zona segura), 4:5, 1:1, 4K | Vídeo |
-| Flujo | Chat dentro del editor → Claude monta, revisa y exporta → render en segundo plano → control de calidad → archivo en `D:\ElectricEye\salidas` | Prueba de punta a punta |
+| Flujo | Chat dentro del editor → Claude monta, revisa y exporta → render en segundo plano → control de calidad → archivo en `D:\Electric Eye\Salidas` | Prueba de punta a punta |
 
 ## 2. Qué falta para ser más Caspian
 

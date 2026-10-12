@@ -25,7 +25,7 @@ Claude puede montar la pieza de otra forma cada vez.
 
 ## Para obtener exactamente el mismo vídeo
 
-1. En el chat: *"guarda el proyecto"* (queda en `salidas/proyectos/*.mapa.json`).
+1. En el chat: *"guarda el proyecto"* (queda en su carpeta de `Salidas` como `Proyecto (abrir en Electric Eye).mapa.json`).
 2. Pasa ese archivo a la otra persona.
 3. Ella lo abre (*"abre el proyecto …"* o **Abrir** en el editor) y exporta.
 

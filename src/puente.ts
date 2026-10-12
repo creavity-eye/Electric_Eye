@@ -52,7 +52,7 @@ export const iniciarPuente = (manejar: Manejador, alCambiar: (conectado: boolean
 /** Sube un archivo grande (vídeo, PNG) al servidor local, que lo guarda en disco. */
 export const subirArchivo = async (blob: Blob, nombre: string, trabajo?: {id?: string; nombre?: string; creado?: string}): Promise<string> => {
   const q = new URLSearchParams({nombre});
-  // Cada pieza guarda sus archivos en su propia carpeta (salidas/trabajos/<fecha>_<nombre>/).
+  // Cada pieza guarda sus archivos en su propia carpeta (D:\Electric Eye\Salidas\<fecha · título>/).
   if (trabajo?.id) {
     q.set('trabajo', trabajo.id);
     q.set('titulo', trabajo.nombre ?? '');

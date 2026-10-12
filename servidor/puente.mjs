@@ -4,8 +4,9 @@
 // - /guardar  : el editor sube vídeos y PNG; se guardan en salidas/.
 // - /salud    : comprobación rápida.
 import {createServer} from 'node:http';
-import {existsSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs';
-import {dirname, join, resolve} from 'node:path';
+import {existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmdirSync, statSync, writeFileSync} from 'node:fs';
+import {dirname, extname, join, resolve} from 'node:path';
+import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {randomUUID} from 'node:crypto';
 import {WebSocketServer} from 'ws';
@@ -24,13 +25,17 @@ const leerConfig = () => {
 
 /**
  * Carpeta donde se guardan vídeos, PNG y proyectos. Orden de prioridad:
- * variable EE_SALIDAS → electric-eye.config.json → D:\ElectricEye\salidas si existe el disco D (Windows) → ./salidas.
+ * variable EE_SALIDAS → electric-eye.config.json → D:\Electric Eye\Salidas si existe el disco D (Windows) → ./salidas.
  */
+const ANTIGUA_D = 'D:\\ElectricEye\\salidas';
+const NUEVA_D = 'D:\\Electric Eye\\Salidas';
+const ANTIGUO_D = 'D:\\Electric Eye\\Antiguo';
 const salidasPorDefecto = () => {
   if (process.env.EE_SALIDAS) return resolve(process.env.EE_SALIDAS);
   const c = leerConfig();
-  if (c.salidas) return resolve(c.salidas);
-  if (process.platform === 'win32' && existsSync('D:\\')) return 'D:\\ElectricEye\\salidas';
+  // La carpeta antigua por defecto pasa a ser "D:\Electric Eye\Salidas" (se ordena sola al arrancar).
+  if (c.salidas && resolve(c.salidas).toLowerCase() !== ANTIGUA_D.toLowerCase()) return resolve(c.salidas);
+  if (process.platform === 'win32' && existsSync('D:\\')) return NUEVA_D;
   return join(RAIZ, 'salidas');
 };
 let salidas = salidasPorDefecto();
@@ -53,11 +58,16 @@ const cors = {
   'Access-Control-Allow-Headers': 'Content-Type',
 };
 
-// ── Trabajos: cada pieza en su propia carpeta ──────────────────────────────────────────
-// <salidas>/trabajos/2026-10-10_11-55_iran-en-guerra/ con proyecto.mapa.json, los vídeos y los PNG de esa pieza.
-// trabajos/indice.json relaciona el id del proyecto con su carpeta y guarda fecha, formato y duración.
-const carpetaTrabajos = () => join(rutaSalidas(), 'trabajos');
-const rutaIndice = () => join(carpetaTrabajos(), 'indice.json');
+// ── Salidas: una carpeta por pieza, con nombres que se entienden ──────────────────────
+// D:\Electric Eye\Salidas\
+//   2026-10-12 · El bloqueo de Taiwán\
+//     El bloqueo de Taiwán · versión 1.mp4      (cada render nuevo suma una versión)
+//     El bloqueo de Taiwán · captura 1.png
+//     Proyecto (abrir en Electric Eye).mapa.json
+// .indice.json (oculto) relaciona el id de cada pieza con su carpeta.
+export const ARCHIVO_PROYECTO = 'Proyecto (abrir en Electric Eye).mapa.json';
+const carpetaTrabajos = () => rutaSalidas();
+const rutaIndice = () => join(carpetaTrabajos(), '.indice.json');
 const leerIndice = () => {
   try {
     return JSON.parse(readFileSync(rutaIndice(), 'utf8'));
@@ -65,32 +75,136 @@ const leerIndice = () => {
     return {};
   }
 };
-const slugTrabajo = (s) => String(s || 'mapa').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
-  .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 50) || 'mapa';
+const escribirIndice = (indice) => {
+  mkdirSync(carpetaTrabajos(), {recursive: true});
+  const ruta = rutaIndice();
+  if (process.platform === 'win32' && existsSync(ruta)) spawnSync('attrib', ['-h', ruta], {stdio: 'ignore'});
+  writeFileSync(ruta, JSON.stringify(indice, null, 2));
+  if (process.platform === 'win32') spawnSync('attrib', ['+h', ruta], {stdio: 'ignore'});
+};
+/** Título apto para nombre de archivo en Windows, conservando tildes y mayúsculas. */
+const titulo = (s) => String(s || 'Mapa sin título').replace(/[<>:"/\\|?*\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ')
+  .trim().replace(/[. ]+$/, '').slice(0, 60) || 'Mapa sin título';
 const dos = (n) => String(n).padStart(2, '0');
-/** Carpeta del trabajo (la crea la primera vez, con la fecha y hora locales y el nombre de la pieza). */
+const fecha = (f) => `${f.getFullYear()}-${dos(f.getMonth() + 1)}-${dos(f.getDate())}`;
+/** Carpeta de la pieza (la crea la primera vez: "2026-10-12 · Título"). */
 export const carpetaTrabajo = (id, nombre, creado) => {
   if (!/^[a-z0-9-]{4,40}$/.test(String(id ?? ''))) return rutaSalidas();
   const indice = leerIndice();
   if (indice[id]?.carpeta && existsSync(join(carpetaTrabajos(), indice[id].carpeta))) return join(carpetaTrabajos(), indice[id].carpeta);
   const f = creado ? new Date(creado) : new Date();
-  const base = `${f.getFullYear()}-${dos(f.getMonth() + 1)}-${dos(f.getDate())}_${dos(f.getHours())}-${dos(f.getMinutes())}_${slugTrabajo(nombre)}`;
+  const base = `${fecha(f)} · ${titulo(nombre)}`;
   let carpeta = base;
-  for (let n = 2; existsSync(join(carpetaTrabajos(), carpeta)); n++) carpeta = `${base}-${n}`;
+  for (let n = 2; existsSync(join(carpetaTrabajos(), carpeta)); n++) carpeta = `${base} (${n})`;
   mkdirSync(join(carpetaTrabajos(), carpeta), {recursive: true});
   indice[id] = {...(indice[id] ?? {}), carpeta, nombre, creado: creado ?? f.toISOString()};
-  writeFileSync(rutaIndice(), JSON.stringify(indice, null, 2));
+  escribirIndice(indice);
   return join(carpetaTrabajos(), carpeta);
+};
+/** Nombre claro para un vídeo o PNG dentro de la carpeta de su pieza: "Título · versión 3.mp4". */
+const nombreEnTrabajo = (dir, original, nombre) => {
+  const ext = extname(original).toLowerCase() || '.bin';
+  const tipo = ext === '.png' || ext === '.jpg' ? 'captura' : 'versión';
+  const base = `${titulo(nombre ?? dir.split(/[\\/]/).pop().replace(/^\d{4}-\d\d-\d\d · /, ''))} · ${tipo}`;
+  let n = 1;
+  while (existsSync(join(dir, `${base} ${n}${ext}`))) n++;
+  return `${base} ${n}${ext}`;
 };
 
 const guardarTrabajo = (p) => {
   const dir = carpetaTrabajo(p.id, p.nombre, p.creado);
-  writeFileSync(join(dir, 'proyecto.mapa.json'), JSON.stringify(p, null, 2));
+  writeFileSync(join(dir, ARCHIVO_PROYECTO), JSON.stringify(p, null, 2));
   const indice = leerIndice();
   indice[p.id] = {...indice[p.id], nombre: p.nombre, ancho: p.ancho, alto: p.alto, duracion: p.duracion,
     elementos: p.elementos?.length ?? 0, creado: p.creado ?? indice[p.id]?.creado, actualizado: new Date().toISOString()};
-  writeFileSync(rutaIndice(), JSON.stringify(indice, null, 2));
+  escribirIndice(indice);
   return dir;
+};
+
+/**
+ * Ordena lo que quedó con el esquema antiguo (salidas\trabajos\2026-10-12_17-41_slug con slug-1746.mp4):
+ * cada pieza pasa a "Salidas\2026-10-12 · Título" con "Título · versión N.mp4". Lo demás (vídeos sueltos,
+ * proyectos/) se mueve a "Antiguo". Solo mueve y renombra dentro del mismo disco: no borra nada.
+ */
+const ordenarAntiguo = () => {
+  const destino = carpetaTrabajos();
+  const candidatas = [join(destino, 'trabajos')];
+  if (destino === NUEVA_D) candidatas.push(join(ANTIGUA_D, 'trabajos'));
+  for (const viejo of candidatas) {
+    const rutaViejo = join(viejo, 'indice.json');
+    if (!existsSync(rutaViejo)) continue;
+    let viejoIndice;
+    try {
+      viejoIndice = JSON.parse(readFileSync(rutaViejo, 'utf8'));
+    } catch {
+      continue;
+    }
+    mkdirSync(destino, {recursive: true});
+    for (const [id, t] of Object.entries(viejoIndice)) {
+      const origen = t?.carpeta && join(viejo, t.carpeta);
+      if (!origen || !existsSync(origen)) continue;
+      try {
+        const dir = carpetaTrabajo(id, t.nombre, t.creado);
+        const archivos = readdirSync(origen).map((f) => ({f, m: statSync(join(origen, f)).mtimeMs})).sort((a, b) => a.m - b.m);
+        for (const {f} of archivos) {
+          const nuevo = f === 'proyecto.mapa.json' ? ARCHIVO_PROYECTO
+            : /\.(mp4|webm|png|jpg)$/i.test(f) ? nombreEnTrabajo(dir, f, t.nombre) : f;
+          renameSync(join(origen, f), join(dir, nuevo));
+        }
+        const actual = leerIndice();
+        actual[id] = {...t, ...actual[id], carpeta: actual[id].carpeta};
+        escribirIndice(actual);
+        if (readdirSync(origen).length === 0) rmdirSync(origen);
+      } catch (e) {
+        console.log(`  No pude ordenar ${t.carpeta}: ${e.message}`);
+      }
+    }
+    renameSync(rutaViejo, `${rutaViejo}.ordenado`);
+    console.log(`  Ordené tus trabajos anteriores en ${destino}`);
+  }
+  // Restos del esquema antiguo dentro de la misma carpeta (trabajos/, proyectos/, vídeos sueltos) → "Antiguo".
+  if (existsSync(join(destino, 'trabajos'))) {
+    const antiguo = destino === NUEVA_D ? ANTIGUO_D : join(destino, 'Antiguo');
+    for (const f of readdirSync(destino)) {
+      if (f === 'trabajos' || f === 'proyectos' || /\.(mp4|webm|png|jpg|json)$/i.test(f) && !f.startsWith('.')) {
+        try {
+          mkdirSync(antiguo, {recursive: true});
+          renameSync(join(destino, f), join(antiguo, f));
+        } catch (e) {
+          console.log(`  No pude mover ${f}: ${e.message}`);
+        }
+      }
+    }
+  }
+  // Lo que quede en la carpeta antigua por defecto (D:\ElectricEye) va a "D:\Electric Eye\Antiguo": un solo sitio.
+  if (destino === NUEVA_D && existsSync(ANTIGUA_D)) {
+    try {
+      mkdirSync(ANTIGUO_D, {recursive: true});
+      renameSync(ANTIGUA_D, join(ANTIGUO_D, 'salidas de antes'));
+      const raizVieja = dirname(ANTIGUA_D);
+      if (readdirSync(raizVieja).length === 0) rmdirSync(raizVieja);
+      else renameSync(raizVieja, join(ANTIGUO_D, 'ElectricEye'));
+    } catch (e) {
+      console.log(`  No pude mover ${ANTIGUA_D}: ${e.message}`);
+    }
+  }
+  if (destino === NUEVA_D) {
+    const leeme = join(dirname(NUEVA_D), 'LÉEME.txt');
+    if (!existsSync(leeme)) {
+      writeFileSync(leeme, [
+        'ELECTRIC EYE · Carpeta de salidas',
+        '',
+        'Salidas\\   Un mapa = una carpeta: "2026-10-12 · El bloqueo de Taiwán".',
+        '            Dentro: "Título · versión 1.mp4", "versión 2"... (cada render suma una versión),',
+        '            "Título · captura 1.png" y "Proyecto (abrir en Electric Eye).mapa.json".',
+        '            La versión con el número más alto es la última.',
+        'Antiguo\\   Lo que había antes de ordenar. Se puede borrar cuando quieras.',
+        '',
+        'El programa no vive aquí: se abre con el icono "Electric Eye" del escritorio.',
+        '',
+      ].join('\r\n'));
+    }
+  }
 };
 
 const leerCuerpo = (req) => new Promise((ok, mal) => {
@@ -106,6 +220,11 @@ const responder = (res, codigo, datos) => {
 };
 
 export const iniciarPuente = () => new Promise((ok, mal) => {
+  try {
+    ordenarAntiguo();
+  } catch (e) {
+    console.log(`  No pude ordenar las salidas antiguas: ${e.message}`);
+  }
   let editor = null; // última pestaña conectada
   const pendientes = new Map();
 
@@ -141,18 +260,20 @@ export const iniciarPuente = () => new Promise((ok, mal) => {
     if (url.pathname.startsWith('/trabajos/') && req.method === 'GET') {
       const id = decodeURIComponent(url.pathname.slice('/trabajos/'.length));
       const t = leerIndice()[id];
-      const archivo = t?.carpeta && join(carpetaTrabajos(), t.carpeta, 'proyecto.mapa.json');
+      const carpeta = t?.carpeta && join(carpetaTrabajos(), t.carpeta);
+      const archivo = carpeta && [ARCHIVO_PROYECTO, 'proyecto.mapa.json'].map((f) => join(carpeta, f)).find((f) => existsSync(f));
       if (!archivo || !existsSync(archivo)) return responder(res, 404, {error: 'No existe ese trabajo'});
       res.writeHead(200, {'Content-Type': 'application/json; charset=utf-8', ...cors});
       return res.end(readFileSync(archivo));
     }
 
     if (url.pathname === '/guardar' && req.method === 'POST') {
-      const nombre = (url.searchParams.get('nombre') ?? 'archivo').replace(/[^\w.\- ]+/g, '_');
-      // Con trabajo, el archivo va a la carpeta de esa pieza; sin él, a la carpeta de salidas.
+      let nombre = (url.searchParams.get('nombre') ?? 'archivo').replace(/[^\w.\- ]+/g, '_');
+      // Con trabajo, el archivo va a la carpeta de esa pieza con un nombre claro; sin él, a la carpeta de salidas.
       const trabajo = url.searchParams.get('trabajo');
       const dir = trabajo ? carpetaTrabajo(trabajo, url.searchParams.get('titulo'), url.searchParams.get('creado')) : rutaSalidas();
       mkdirSync(dir, {recursive: true});
+      if (trabajo && dir !== rutaSalidas()) nombre = nombreEnTrabajo(dir, nombre, url.searchParams.get('titulo'));
       const ruta = join(dir, nombre);
       writeFileSync(ruta, await leerCuerpo(req));
       return responder(res, 200, {ruta});

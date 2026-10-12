@@ -677,7 +677,7 @@ servidor.registerTool('estado_exportacion', {
 }, async () => texto(await orden('estado_exportacion')));
 
 servidor.registerTool('carpeta_de_salida', {
-  title: 'Carpeta de salida', description: 'Sin ruta: dice dónde se guardan vídeos, PNG y proyectos. Con ruta (por ejemplo "D:\\ElectricEye\\salidas"): la cambia y la recuerda.',
+  title: 'Carpeta de salida', description: 'Sin ruta: dice dónde se guardan vídeos, PNG y proyectos. Con ruta (por ejemplo "D:\\Electric Eye\\Salidas"): la cambia y la recuerda.',
   inputSchema: {ruta: z.string().optional()},
 }, async ({ruta}) => {
   if (!ruta) return texto({salidas: await salidasActuales()});
@@ -690,10 +690,14 @@ servidor.registerTool('carpeta_de_salida', {
 });
 
 servidor.registerTool('guardar_proyecto', {
-  title: 'Guardar proyecto', description: 'Guarda el proyecto como .mapa.json en salidas/proyectos.',
+  title: 'Guardar proyecto', description: 'Guarda el proyecto en su carpeta de Salidas ("Proyecto (abrir en Electric Eye).mapa.json"), junto a sus vídeos.',
 }, async () => {
   const p = await proyectoActual();
-  const dir = join(await salidasActuales(), 'proyectos');
+  if (p.id) {
+    const r = await fetch(`http://127.0.0.1:${PUERTO}/trabajos`, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(p)});
+    if (r.ok) return texto({carpeta: (await r.json()).carpeta});
+  }
+  const dir = await salidasActuales();
   mkdirSync(dir, {recursive: true});
   const ruta = join(dir, `${limpiar(p.nombre).replace(/[^a-z0-9]+/g, '-') || 'mapa'}.mapa.json`);
   writeFileSync(ruta, JSON.stringify(p, null, 2));

@@ -269,7 +269,7 @@ export type PresetEstilo = {
 
 export type Proyecto = {
   version: 1;
-  /** Identificador del trabajo (cada pieza se guarda en salidas/proyectos/trabajos/<id>.mapa.json). */
+  /** Identificador del trabajo (cada pieza se guarda en D:\Electric Eye\Salidas\<fecha · título>/). */
   id?: string;
   /** Fecha de creación (ISO). */
   creado?: string;

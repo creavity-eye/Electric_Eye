@@ -71,7 +71,7 @@ vistas previas antes de exportar.
 
 ### Dónde se guardan los archivos
 
-Por defecto, en Windows con disco D: **`D:\ElectricEye\salidas`** (vídeos, PNG y `proyectos/`); si no hay disco D,
+Por defecto, en Windows con disco D: **`D:\Electric Eye\Salidas`** (una carpeta por mapa con sus vídeos, PNG y proyecto; lo del esquema antiguo se mueve solo a `D:\Electric Eye\Antiguo`); si no hay disco D,
 en `salidas/` dentro de la carpeta de Electric Eye. Para cambiarla, pídeselo al chat ("guarda las salidas en
 E:\Videos\Mapas") o edita `electric-eye.config.json` (`{"salidas": "..."}`). La variable `EE_SALIDAS` tiene prioridad.
 

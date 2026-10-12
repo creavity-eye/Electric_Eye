@@ -118,7 +118,7 @@ Más en [docs/AGENTES.md](docs/AGENTES.md).
    el icono **Electric Eye** en el escritorio.
 3. Abre **Electric Eye** desde el icono. A la derecha está el **💬 Chat**: escribe tu pieza.
 
-El icono busca actualizaciones cada vez que se abre. Los vídeos quedan en **`D:\ElectricEye\salidas`**.
+El icono busca actualizaciones cada vez que se abre. Los vídeos quedan en **`D:\Electric Eye\Salidas`**, una carpeta por mapa (`2026-10-12 · El bloqueo de Taiwán`) con `Título · versión 1.mp4`, `versión 2`… y `Proyecto (abrir en Electric Eye).mapa.json`.
 
 > **Necesitas** Edge o Chrome, y **Claude Code** iniciado con tu cuenta de Claude (el instalador te guía) o una
 > `ANTHROPIC_API_KEY`. Una tarjeta gráfica acelera mucho el render.
