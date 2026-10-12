@@ -310,6 +310,71 @@ servidor.registerTool('cambiar_formato', {
 });
 
 
+// ── Comprobación de rutas marítimas: ¿cruzan tierra? ────────────────────────────────
+// Un barco o un tráfico que pasa por encima de la costa delata un mapa hecho deprisa. Se muestrea la línea cada ~5 km
+// contra los países (1:50m) y se avisa del primer punto en tierra, para que Claude lo corrija antes de exportar.
+let poligonosTierra = null;
+const tierra = () => {
+  if (poligonosTierra) return poligonosTierra;
+  poligonosTierra = [];
+  for (const f of leer('paises-50m.geojson').features) {
+    const g = f.geometry;
+    if (!g) continue;
+    const polis = g.type === 'Polygon' ? [g.coordinates] : g.type === 'MultiPolygon' ? g.coordinates : [];
+    for (const pol of polis) {
+      const anillo = pol[0];
+      let [x0, y0, x1, y1] = [180, 90, -180, -90];
+      for (const [x, y] of anillo) {
+        x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y);
+      }
+      poligonosTierra.push({anillo, caja: [x0, y0, x1, y1], pais: f.properties?.nombre ?? f.properties?.iso});
+    }
+  }
+  return poligonosTierra;
+};
+const dentro = (x, y, anillo) => {
+  let d = false;
+  for (let i = 0, j = anillo.length - 1; i < anillo.length; j = i++) {
+    const [xi, yi] = anillo[i];
+    const [xj, yj] = anillo[j];
+    if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) d = !d;
+  }
+  return d;
+};
+const enTierra = (x, y) => tierra().find((t) => x >= t.caja[0] && x <= t.caja[2] && y >= t.caja[1] && y <= t.caja[3] && dentro(x, y, t.anillo));
+const BUQUES = /barco|buque|destructor|portaaviones|petrolero|portacontenedores|granelero|submarino|carguero|mercante|🚢|⛴|🛳/i;
+/** Primer tramo en tierra de una línea marítima (sin contar el 4 % de cada extremo: los puertos están en la costa). */
+const cruceTierra = (puntos, lateralKm = 0) => {
+  const muestras = [];
+  for (let i = 0; i < puntos.length - 1; i++) {
+    const [a, b] = [puntos[i], puntos[i + 1]];
+    const n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.05));
+    // Bordes del carril: los barcos del tráfico se reparten a lo ancho y los de fuera no deben pisar la costa.
+    const largo = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+    const lados = lateralKm ? [-1, 0, 1] : [0];
+    for (const lado of lados) {
+      const kmLat = 111;
+      const kmLon = 111 * Math.cos(((a[1] + b[1]) / 2) * Math.PI / 180);
+      const dx = ((b[1] - a[1]) / largo) * lado * lateralKm / kmLon;
+      const dy = (-(b[0] - a[0]) / largo) * lado * lateralKm / kmLat;
+      for (let k = 0; k < n; k++) muestras.push([a[0] + ((b[0] - a[0]) * k) / n + dx, a[1] + ((b[1] - a[1]) * k) / n + dy]);
+    }
+  }
+  const m = Math.floor(muestras.length * 0.04);
+  for (const [x, y] of muestras.slice(m, muestras.length - m)) {
+    const t = enTierra(x, y);
+    if (t) return {en: [+x.toFixed(2), +y.toFixed(2)], pais: t.pais};
+  }
+  return null;
+};
+const avisosMar = (elementos) => elementos.flatMap((e) => {
+  const maritimo = e.tipo === 'trafico' || (e.tipo === 'ruta' && e.movil && BUQUES.test(e.movil));
+  if (!maritimo) return [];
+  const c = cruceTierra(e.puntos, e.tipo === 'trafico' ? (e.anchoKm ?? 25) * 0.5 : 0);
+  return c ? [`"${e.nombre}" (${e.id}) cruza tierra en [${c.en.join(', ')}] (${c.pais}). Añade puntos intermedios por el mar ` +
+    'para rodear la costa (mira la carta con vista_previa) y vuelve a comprobarlo.'] : [];
+});
+
 // ── Planos de cámara ──────────────────────────────────────────────────────────────
 // Velocidades de cámara que se leen bien en vídeo: acercamiento 0,3–0,6 niveles de zoom/s, giro 2–6°/s,
 // inclinación 5–10°/s. Por encima de eso el ojo lo ve como un salto.
@@ -498,7 +563,8 @@ servidor.registerTool('anadir_elementos', {
   const nuevos = await Promise.all(elementos.map(completar));
   p.elementos.push(...nuevos);
   await cargar(p);
-  return texto(nuevos.map((e) => ({id: e.id, tipo: e.tipo, nombre: e.nombre})));
+  const avisos = avisosMar(nuevos);
+  return texto({elementos: nuevos.map((e) => ({id: e.id, tipo: e.tipo, nombre: e.nombre})), ...(avisos.length ? {avisos} : {})});
 });
 
 servidor.registerTool('editar_elemento', {
@@ -509,9 +575,15 @@ servidor.registerTool('editar_elemento', {
   const e = p.elementos.find((x) => x.id === id);
   if (!e) throw new Error(`No hay elemento con id ${id}`);
   if (cambios.color) cambios.color = color(cambios.color, e.color);
+  // Lugares por nombre también al editar (puntos o lugares de una ruta o tráfico).
+  if (Array.isArray(cambios.lugares)) {
+    cambios.puntos = cambios.lugares.map((q) => (Array.isArray(q) ? q : resolverLugar(q).centro));
+    delete cambios.lugares;
+  }
   Object.assign(e, cambios);
   await cargar(p);
-  return texto(e);
+  const avisos = avisosMar([e]);
+  return texto(avisos.length ? {...e, avisos} : e);
 });
 
 servidor.registerTool('borrar_elementos', {

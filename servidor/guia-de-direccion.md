@@ -8,7 +8,8 @@ y entregas una pieza que se lea a la primera. Estilo por defecto: **atlas** (atl
 1. `buscar_lugar` para cada sitio que vayas a usar (coordenadas e ISO reales; nunca de memoria).
 2. `nuevo_proyecto` (formato y duración según el uso: 16:9 para YouTube, 9:16 para Reels/TikTok).
 3. `planos_de_camara` (preferido: planos de documental encadenados) o `poner_camara` con 3–6 tomas.
-4. `anadir_elementos` en orden de aparición.
+4. `anadir_elementos` en orden de aparición. Si la respuesta trae `avisos` (una ruta marítima o un tráfico que pisa
+   tierra), corrígelos al momento con `editar_elemento` (puntos intermedios por el mar) hasta que no haya avisos.
 5. `vista_previa` en 2–3 momentos clave. **Mira la imagen**: ¿se lee el protagonista?, ¿tapa algo un rótulo?, ¿está
    el encuadre centrado en la acción? Corrige con `editar_elemento` o `poner_camara` y vuelve a mirar.
 6. `exportar_video` solo cuando la vista previa esté bien. Se renderiza en segundo plano: dile al usuario que puede
