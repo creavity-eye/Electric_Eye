@@ -41,7 +41,7 @@ function cargarGuardado(): Proyecto | null {
   }
 }
 
-/** Guarda el trabajo en disco (D:\Electric Eye\Salidas\<fecha · título>) unos segundos después del último cambio. */
+/** Guarda el trabajo en disco (D:\Electric Eye (Carpeta Madre)\Salidas\<fecha · título>) unos segundos después del último cambio. */
 let temporizadorTrabajo = 0;
 const guardarTrabajo = () => {
   window.clearTimeout(temporizadorTrabajo);

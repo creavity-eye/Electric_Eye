@@ -25,15 +25,15 @@ const leerConfig = () => {
 
 /**
  * Carpeta donde se guardan vídeos, PNG y proyectos. Orden de prioridad:
- * variable EE_SALIDAS → electric-eye.config.json → D:\Electric Eye\Salidas si existe el disco D (Windows) → ./salidas.
+ * variable EE_SALIDAS → electric-eye.config.json → D:\Electric Eye (Carpeta Madre)\Salidas si existe el disco D (Windows) → ./salidas.
  */
 const ANTIGUA_D = 'D:\\ElectricEye\\salidas';
-const NUEVA_D = 'D:\\Electric Eye\\Salidas';
-const ANTIGUO_D = 'D:\\Electric Eye\\Antiguo';
+const NUEVA_D = 'D:\\Electric Eye (Carpeta Madre)\\Salidas';
+const ANTIGUO_D = 'D:\\Electric Eye (Carpeta Madre)\\Antiguo';
 const salidasPorDefecto = () => {
   if (process.env.EE_SALIDAS) return resolve(process.env.EE_SALIDAS);
   const c = leerConfig();
-  // La carpeta antigua por defecto pasa a ser "D:\Electric Eye\Salidas" (se ordena sola al arrancar).
+  // La carpeta antigua por defecto pasa a ser "D:\Electric Eye (Carpeta Madre)\Salidas" (se ordena sola al arrancar).
   if (c.salidas && resolve(c.salidas).toLowerCase() !== ANTIGUA_D.toLowerCase()) return resolve(c.salidas);
   if (process.platform === 'win32' && existsSync('D:\\')) return NUEVA_D;
   return join(RAIZ, 'salidas');
@@ -59,7 +59,7 @@ const cors = {
 };
 
 // ── Salidas: una carpeta por pieza, con nombres que se entienden ──────────────────────
-// D:\Electric Eye\Salidas\
+// D:\Electric Eye (Carpeta Madre)\Salidas\
 //   2026-10-12 · El bloqueo de Taiwán\
 //     El bloqueo de Taiwán · versión 1.mp4      (cada render nuevo suma una versión)
 //     El bloqueo de Taiwán · captura 1.png
@@ -128,6 +128,15 @@ const guardarTrabajo = (p) => {
  */
 const ordenarAntiguo = () => {
   const destino = carpetaTrabajos();
+  // Nombre anterior de la carpeta madre (sin "(Carpeta Madre)"): se renombra.
+  const madre = dirname(NUEVA_D);
+  if (destino === NUEVA_D && existsSync('D:\\Electric Eye') && !existsSync(madre)) {
+    try {
+      renameSync('D:\\Electric Eye', madre);
+    } catch (e) {
+      console.log(`  No pude renombrar D:\\Electric Eye: ${e.message}`);
+    }
+  }
   const candidatas = [join(destino, 'trabajos')];
   if (destino === NUEVA_D) candidatas.push(join(ANTIGUA_D, 'trabajos'));
   for (const viejo of candidatas) {
@@ -176,7 +185,7 @@ const ordenarAntiguo = () => {
       }
     }
   }
-  // Lo que quede en la carpeta antigua por defecto (D:\ElectricEye) va a "D:\Electric Eye\Antiguo": un solo sitio.
+  // Lo que quede en la carpeta antigua por defecto (D:\ElectricEye) va a "D:\Electric Eye (Carpeta Madre)\Antiguo": un solo sitio.
   if (destino === NUEVA_D && existsSync(ANTIGUA_D)) {
     try {
       mkdirSync(ANTIGUO_D, {recursive: true});
