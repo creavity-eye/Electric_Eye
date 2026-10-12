@@ -77,6 +77,17 @@ for (const f of leer('lugares-extra.geojson').features) {
     LUGARES.push({clave: limpiar(n), nombre: p.nombre, tipo: 'region', centro: f.geometry.coordinates, zoom: p.zoom ?? 6, peso: 0.5});
   }
 }
+// Regiones de primer nivel (estados, provincias, departamentos) de Natural Earth: Zulia, Apure, Donetsk, Sinaloa…
+// También como "Amazonas, Venezuela" para distinguir las que se llaman igual en varios países.
+for (const f of leer('regiones.geojson').features) {
+  const p = f.properties;
+  for (const n of new Set([p.nombre, p.nombre_en, p.nombre_local].filter(Boolean))) {
+    for (const clave of [n, `${n} ${p.pais ?? ''}`, `${n}, ${p.pais ?? ''}`]) {
+      LUGARES.push({clave: limpiar(clave), nombre: `${p.nombre} (${p.pais})`, tipo: 'region', pais: p.pais, iso: p.iso,
+        centro: f.geometry.coordinates, zoom: p.zoom ?? 6, peso: 0.8});
+    }
+  }
+}
 // Sin artículo ni "estrecho de": "Ormuz" encuentra "Estrecho de Ormuz".
 const buscar = (q, max = 6) => {
   const c = limpiar(q);

@@ -119,7 +119,11 @@ const ejecutar = async (t) => {
     }
     const r = await pag.evaluate(([p, ancho, vista, nombre]) => window.eeRender(p, ancho, vista, nombre),
       [t.proyecto, t.anchoCss, t.vista, t.nombre]);
-    Object.assign(t, {fase: 'listo', ruta: r.ruta, codec: r.codec, mb: r.mb, calidad: r.calidad, codificador: r.codificador});
+    Object.assign(t, {fase: 'listo', ruta: r.ruta, codec: r.codec, mb: r.mb, calidad: r.calidad, codificador: r.codificador,
+      // Si este ordenador renderiza a menos fps o resolución (EE_RENDER_FPS / EE_RENDER_ANCHO), se dice: así nadie se
+      // extraña de que el vídeo tenga menos fotogramas de los que pide el proyecto.
+      ...(process.env.EE_RENDER_FPS || process.env.EE_RENDER_ANCHO
+        ? {nota: `Render de prueba en este ordenador: ${t.proyecto.ancho}×${t.proyecto.alto} a ${t.proyecto.fps} fps (el proyecto pide más).`} : {})});
     console.log(`  Vídeo listo en ${Math.round((Date.now() - t.inicio) / 1000)} s: ${r.ruta}`);
   } catch (e) {
     t.fase = t.cancelado ? 'cancelado' : 'error';

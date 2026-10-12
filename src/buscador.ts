@@ -9,8 +9,8 @@ let indice: (Lugar & {clave: string; peso: number})[] | null = null;
 // Búsqueda sin conexión sobre Natural Earth: países (nombre en español e inglés), ciudades y mares.
 export const cargarIndice = async () => {
   if (indice) return indice;
-  const [paises, ciudades, mares, extra] = await Promise.all(
-    ['data/paises-etiquetas.geojson', 'data/ciudades.geojson', 'data/mares.geojson', 'data/lugares-extra.geojson']
+  const [paises, ciudades, mares, extra, regiones] = await Promise.all(
+    ['data/paises-etiquetas.geojson', 'data/ciudades.geojson', 'data/mares.geojson', 'data/lugares-extra.geojson', 'data/regiones.geojson']
       .map((u) => fetch(u).then((r) => r.json())),
   );
   const out: (Lugar & {clave: string; peso: number})[] = [];
@@ -47,6 +47,14 @@ export const cargarIndice = async () => {
     for (const n of new Set([pr.nombre, pr.nombre_en].filter(Boolean))) {
       out.push({nombre: pr.nombre, detalle: 'Región / estrecho', en: f.geometry.coordinates, zoom: pr.zoom ?? 6, tipo: 'mar',
         clave: limpiar(n as string), peso: 0.5});
+    }
+  }
+  // Estados, provincias y departamentos (Natural Earth admin-1).
+  for (const f of regiones.features) {
+    const pr = f.properties;
+    for (const n of new Set([pr.nombre, pr.nombre_en, pr.nombre_local].filter(Boolean))) {
+      out.push({nombre: pr.nombre, detalle: `${pr.tipo ?? 'Región'} · ${pr.pais ?? ''}`, en: f.geometry.coordinates, zoom: pr.zoom ?? 6,
+        tipo: 'mar', clave: limpiar(n as string), peso: 0.8});
     }
   }
   indice = out;
