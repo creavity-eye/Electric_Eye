@@ -1,165 +1,235 @@
-# Electric Eye
+<div align="center">
 
-Editor local de mapas animados en el registro de los documentales de geopolítica: atlas en 3D inclinado, países que
-se iluminan, frentes que avanzan, fichas de pie, objetivos que laten, radares, rutas, columnas 3D, profundidad de
-campo y etalonaje. Exporta MP4 y PNG.
+# ⚡ Electric Eye
 
-**Se dirige desde el chat que lleva dentro.** Abres Electric Eye (icono del escritorio) y a la derecha está el
-**💬 Chat**: escribes lo que quieres ver en el mapa y Claude lo monta delante de ti, lo revisa y lo exporta. El chat
-usa Claude Code instalado en el ordenador con tu cuenta de Claude (o `ANTHROPIC_API_KEY` si la defines); no hace falta
-nada más. También puede dirigirse desde la app de escritorio de Claude o desde Claude Code (sección 2).
+**Mapas animados de geopolítica, dirigidos hablando.**
+Escribes lo que quieres contar; Claude monta el mapa en 3D, lo revisa y exporta el vídeo.
 
-Le dices qué quieres contar; Claude monta la pieza, la mira y la corrige, y exporta el vídeo. También puedes editar a
-mano cuando quieras.
+[![Compilar](https://github.com/TimothyArcher90/Electric_Eye/actions/workflows/compilar.yml/badge.svg)](https://github.com/TimothyArcher90/Electric_Eye/actions/workflows/compilar.yml)
+![Licencia MIT](https://img.shields.io/badge/licencia-MIT-6b5b4b)
+![Windows · macOS · Linux](https://img.shields.io/badge/Windows%20·%20macOS%20·%20Linux-Edge%20o%20Chrome-8c5a3c)
+![MapLibre + Three.js](https://img.shields.io/badge/MapLibre%20%2B%20Three.js-3D-5c844e)
+![Claude](https://img.shields.io/badge/dirigido%20por-Claude-cb8c5b)
 
-**El render va en segundo plano** ("encargar y olvidar"): Electric Eye abre un navegador oculto (Edge o Chrome del
-ordenador) y hace el vídeo ahí, así que puedes seguir trabajando, cambiar de pestaña o cerrarla. La barra superior
-muestra el avance y, al terminar, **Abrir carpeta**. Cada render pasa un **control de calidad**: se mide el cambio entre
-fotogramas y se avisa si hay saltos o parpadeos. El editor se recarga solo cuando hay una versión nueva (la versión se
-ve arriba, junto a ● Claude).
+<img src="public/marca/logo.svg" alt="" width="96"><br><br>
+<img src="docs/img/portada.jpg" alt="Electric Eye: mapa de atlas en 3D con piezas militares" width="100%">
 
-```
-Tú (chat de Claude) ──► conector MCP "electric-eye" ──► puente local :5175 ──► editor en el navegador :5174
-                                                                              └─► salidas/  (MP4, PNG, proyectos)
-```
+</div>
 
-## 0. Instalación automática (recomendada)
+Electric Eye es un editor local de mapas animados en el registro de los documentales de geopolítica, con
+**[CaspianReport](https://www.youtube.com/@CaspianReport)** como referencia principal: atlas inclinado en 3D, relieve
+grabado, mar en terrazas, países que se iluminan, frentes que avanzan, **fichas, peanas, buques, tanques, aviones y
+drones en 3D de verdad**, tráfico marítimo, tramas de zonas en disputa, títulos y archivo en marco de televisor
+antiguo. Exporta MP4 (16:9 o Reel 9:16) y PNG.
 
-Doble clic en **`Instalar Electric Eye.bat`**. Instala Node.js si falta, las dependencias, conecta Electric Eye con la
-app de escritorio de Claude y con Claude Code, crea el acceso directo **Electric Eye** en el escritorio y lo arranca.
-Al terminar, cierra y vuelve a abrir la app de Claude.
+**Se dirige desde su chat.** Abres Electric Eye, escribes la pieza y Claude la construye delante de ti, la revisa con
+vistas previas, la exporta en segundo plano y pasa un control de calidad al vídeo.
 
-Desde entonces, el icono **Electric Eye** del escritorio hace todo cada vez: busca actualizaciones, reinicia el editor
-si ya estaba abierto y abre la pestaña en el navegador.
+## Galería
 
-O pídeselo a Claude Code en tu PC: *"Clona https://github.com/TimothyArcher90/Electric_Eye en D:\electric-eye y
-ejecuta `Instalar Electric Eye.bat`"*.
+Todo lo que aparece aquí salió de la propia plataforma: un prompt en el chat → el equipo de agentes dirige → render
+en segundo plano → control de calidad. Los prompts exactos están en [Prompts de ejemplo](#prompts-de-ejemplo).
+Estos vídeos se renderizaron en una máquina **sin tarjeta gráfica**, a 1280×720 y 15 fps; en un PC con tarjeta
+gráfica salen a 1920×1080 y 30 fps.
 
-## 1. Instalar y arrancar a mano
+| | |
+|:---:|:---:|
+| <img src="docs/img/iran.gif" width="100%"><br>**Irán en guerra** · [vídeo](docs/video/iran.mp4) | <img src="docs/img/venezuela.gif" width="100%"><br>**Venezuela: el asedio** · [vídeo](docs/video/venezuela.mp4) |
+| <img src="docs/img/guerrillas.gif" width="100%"><br>**La guerra de las guerrillas** · [vídeo](docs/video/guerrillas.mp4) | <img src="docs/img/malaca.gif" width="100%"><br>**El estrecho de Malaca** · [vídeo](docs/video/malaca.mp4) |
 
-Necesitas Node.js 20 o superior y Chrome o Edge.
+<details>
+<summary><b>Fotogramas a resolución completa</b></summary>
 
-- **Windows:** doble clic en `Iniciar Electric Eye.bat` (se actualiza con `git pull` y la primera vez instala dependencias).
-- **Cualquier sistema:** `npm install` y luego `npm run iniciar`.
+<img src="docs/img/iran.jpg" width="100%">
+<img src="docs/img/venezuela.jpg" width="100%">
+<img src="docs/img/guerrillas.jpg" width="100%">
+<img src="docs/img/malaca.jpg" width="100%">
 
-Se abre `http://127.0.0.1:5174`. Deja esa pestaña abierta: es donde se renderiza. El indicador **● Claude** de la
-barra superior se pone verde cuando el chat está conectado.
+</details>
 
-## 2. Conectar el chat de Claude
+### Así se trabaja
 
-### App de escritorio de Claude (recomendado)
+<img src="docs/img/editor.jpg" alt="Editor de Electric Eye con el chat" width="100%">
 
-Edita el archivo de configuración de la app:
+El editor con una pieza abierta: estilos a la izquierda, el mapa en el centro, la línea de tiempo abajo y el **chat
+con Claude** a la derecha. Cada pieza se guarda sola en su carpeta con fecha; el botón **Trabajos** las lista:
 
-- Windows: `%APPDATA%\Claude\claude_desktop_config.json`
-- macOS: `~/Library/Application Support/Claude/claude_desktop_config.json`
+<img src="docs/img/editor-trabajos.jpg" alt="Panel de trabajos anteriores" width="100%">
 
-```json
-{
-  "mcpServers": {
-    "electric-eye": {
-      "command": "node",
-      "args": ["D:\\electric-eye\\servidor\\mcp.mjs"]
-    }
-  }
-}
-```
+### Piezas 3D
 
-Cambia la ruta por la de tu carpeta y reinicia la app. En un chat nuevo verás las herramientas de Electric Eye.
+<img src="docs/img/catalogo-3d.jpg" alt="Catálogo de piezas 3D" width="100%">
 
-### Claude Code
+Portaaviones clase Nimitz (cubierta en ángulo, isla a estribor) · destructor Arleigh Burke · submarino Virginia ·
+petrolero VLCC · portacontenedores · granelero · carro de combate tipo Abrams · caza tipo F-35 · helicóptero tipo
+Apache · MQ-9 Reaper · Shahed-136 · misil. Construidos en metros a partir de las medidas públicas de cada clase, con
+sus colores reales (el bando solo en la bandera). Se usan con criterio: máximo 6 piezas militares a la vez y solo si
+explican algo. Para más detalle se puede añadir cualquier `.glb` (ver [Modelos propios](#modelos-3d-propios)).
 
-```bash
-claude mcp add electric-eye -- node "D:\electric-eye\servidor\mcp.mjs"
-```
+### Tierra de noche
 
-> El chat de claude.ai en el navegador no puede llegar a tu ordenador: para dirigir el editor usa la app de escritorio
-> o Claude Code. El modelo sigue siendo Claude en la nube; lo único local es el conector y el editor.
+<img src="docs/img/tierra-de-noche.jpg" alt="Venezuela de noche, antes y después de un apagón" width="100%">
 
-## 3. Pedir una pieza
+Estilo **Tierra de noche (luces)**: el mosaico Black Marble de la NASA (VIIRS, 2016, el último global sin nubes que
+se sirve en abierto) y las luces de las ciudades según su población. El **apagón** apaga las luces de un país con
+fundido. Arriba, Venezuela iluminada; abajo, el mismo plano tras el apagón (luces propias de Electric Eye; con
+conexión se suma el Black Marble).
 
-Ejemplos de órdenes:
+### Relieve que no se mueve
 
-- "Mapa de 20 s en 16:9: Irán en naranja, frente verde que entra en Irak desde el sur, flota en el golfo de Omán,
-  objetivo que late sobre Bandar Abbas y título 'El estrecho de Ormuz'. Cámara baja hacia Ormuz."
-- "Ahora sácame la versión Reel" (pasa a 9:16, adapta la cámara, revisa y exporta).
-- "Pon columnas 3D con la producción de petróleo de Arabia Saudí, Irak e Irán (te paso las cifras)."
-- "Exporta el vídeo."
+<img src="docs/img/relieve-antes-despues.jpg" alt="Relieve antes y después" width="100%">
 
-Claude sigue `servidor/guia-de-direccion.md` (colores por bando, ritmo, cámara, formatos) y revisa cada pieza con
-vistas previas antes de exportar.
+Antes (izquierda), al acercar la cámara el relieve se estiraba en manchas que parecían moverse. Ahora (derecha) se
+usa un relieve fijo del doble de resolución con un solo nivel de detalle en pantalla, verificado fotograma a
+fotograma.
 
-### Dónde se guardan los archivos
+## Un equipo de agentes detrás de cada pieza
 
-Por defecto, en Windows con disco D: **`D:\ElectricEye\salidas`** (vídeos, PNG y `proyectos/`); si no hay disco D,
-en `salidas/` dentro de la carpeta de Electric Eye. Para cambiarla, pídeselo al chat ("guarda las salidas en
-E:\Videos\Mapas") o edita `electric-eye.config.json` (`{"salidas": "..."}`). La variable `EE_SALIDAS` tiene prioridad.
+El chat es el **director** y coordina a cuatro agentes: 🎬 **guionista** (escaleta: qué se ve, cuándo y por qué),
+🔍 **verificador** (lugares reales, unidades fieles a la realidad, ninguna cifra inventada), 🎥 **camarógrafo**
+(planos de documental y encuadre) y ✅ **control de calidad**, que puntúa cada pieza antes de exportarla:
 
-Para no ocupar el disco C, pon también la carpeta de Electric Eye en D: (por ejemplo `D:\electric-eye`): ahí quedan
-`node_modules` y la caché.
+| Coloración | Parecido con CaspianReport | Profesionalismo | ¿Resuelve el encargo? | Economía (¿cada elemento es clave?) |
+|:---:|:---:|:---:|:---:|:---:|
+| 1–10 | 1–10 | 1–10 | 1–10 | 1–10 |
 
-### Herramientas del conector
+Solo se exporta con todo ≥ 8 (o tras 3 rondas de corrección), y el chat termina con un **informe de calidad**.
+Más en [docs/AGENTES.md](docs/AGENTES.md).
 
-| Herramienta | Qué hace |
+## Qué hace
+
+| | |
 |---|---|
-| `guia_de_direccion` | Reglas de estilo y formato de cada elemento |
-| `buscar_lugar` | Países, ciudades y mares con coordenadas reales (sin conexión) |
-| `nuevo_proyecto` / `configurar_estilo` | Formato, duración, fps, estilo y ajustes |
-| `cambiar_formato` | Pasa la pieza a Reel (9:16) u horizontal (16:9) adaptando la cámara |
-| `poner_camara` | Keyframes de cámara por lugar o coordenadas |
-| `anadir_elementos` / `editar_elemento` / `borrar_elementos` | País, frente, ficha, pin, ruta, texto, zona, título, columna 3D |
-| `ver_estado` | Lo que hay ahora en el editor |
-| `vista_previa` | Renderiza un fotograma y se lo enseña a Claude |
-| `exportar_png` / `exportar_video` / `estado_exportacion` | Archivos finales en `salidas/` |
-| `guardar_proyecto` / `abrir_proyecto` | Proyectos `.mapa.json` |
-| `carpeta_de_salida` | Consulta o cambia dónde se guardan los archivos |
+| 🌃 **Tierra de noche** | Luces de las ciudades (NASA Black Marble + población) y apagones animados. |
+| 🗺️ **Atlas de documental** | Paleta medida en la referencia, relieve fijo (sin "hervor" al acercar), mar en 8 terrazas de profundidad, costas sin trazo, rótulos con serifa tumbados sobre el mapa y solo de los países de la historia. |
+| 🧊 **Piezas en 3D** | Fichas, peanas y 14 unidades con las proporciones de las clases reales, con luz y sombra. Los aviones, drones y misiles vuelan por su ruta orientados al rumbo. |
+| 🎥 **Cámara de documental** | Planos encadenados (establecer, acercar, órbita, deriva, seguir ruta, alejar) con límites de velocidad y trayectoria continua; nunca se queda muerta. |
+| ⚔️ **Conflicto** | Países por bando, frentes que barren un país, flechas de ataque en 3D, objetivos que laten, radares, tramas de zonas en disputa o con guerrilla, foco que oscurece el resto. |
+| 🚢 **Comercio** | Tráfico marítimo: decenas de petroleros, portacontenedores y cargueros 3D circulando por un corredor, cada sentido por su lado. |
+| 📼 **Archivo y datos** | Recortes de foto en marco de televisor antiguo, papel o limpio; gráficos de barras; columnas 3D. |
+| 🎬 **Acabado** | Desenfoque de profundidad, viñeta, etalonaje cálido, resplandor en rutas, desenfoque de movimiento opcional, títulos en Oswald. |
+| ⚡ **Render** | En segundo plano ("encargar y olvidar"), con la tarjeta gráfica y codificador por hardware; control de calidad de cada vídeo. |
+| 📱 **Formatos** | 16:9, Reel 9:16 (zona segura), 4:5, 1:1, 4K. |
 
-## 4. Editar a mano
+## Inicio rápido (Windows)
 
-| Paso | Qué haces |
-|---|---|
-| Encuadre | Botones **▭ Horizontal** (16:9) y **▯ Reel** (9:16) arriba, o el selector de formato (4K, 4:5, 1:1, 4:3). Al cambiar de orientación la cámara se adapta sola, y en Reel aparece la guía de zona segura (tecla `G`). |
-| Estilo | **Atlas 3D** por defecto; también Documental, Geopolítico, Realista (montañas), Noche, Minimal, Satélite y Calles. **Ajustes del estilo**: globo, relieve, terreno 3D, ríos, mares, provincias, grano, viñeta, profundidad y etalonaje. |
-| Cámara | Navega (arrastrar mueve; clic derecho o Ctrl + arrastrar gira e inclina) y pulsa **K** para fijar un keyframe. |
-| Elementos | País, Frente, Ficha, 3D, Ruta, Pin, Texto, Zona y Título. Cada uno tiene su barra en la línea de tiempo. |
-| Exportar | **Exportar vídeo** (MP4 con H.264 si el navegador lo soporta, si no VP9/AV1) y **Capturar PNG**. |
+1. Descarga el proyecto: botón verde **Code → Download ZIP**, y descomprímelo en `D:\electric-eye` (o clónalo).
+2. Doble clic en **`Instalar Electric Eye.bat`**. Instala lo que falte (Node.js, dependencias), conecta Claude y crea
+   el icono **Electric Eye** en el escritorio.
+3. Abre **Electric Eye** desde el icono. A la derecha está el **💬 Chat**: escribe tu pieza.
 
-Atajos: `Espacio` reproducir · `K` keyframe · `←/→` fotograma (con `Shift`, 1 s) · `Supr` borrar · `Ctrl+Z / Ctrl+Y`
-deshacer y rehacer · `Esc` cancelar · `G` guías de zona segura. El botón ◐ cambia entre tema claro y oscuro.
+El icono busca actualizaciones cada vez que se abre. Los vídeos quedan en **`D:\ElectricEye\salidas`**.
 
-**Copiar el estilo de una referencia:** `referencias/README.md` (proceso) y `referencias/caspian-report-ficha.md`
-(ingeniería inversa de la referencia de la que sale el estilo Atlas 3D). **Estilo → Importar estilo…** carga un JSON
-con paleta, rampa de altitud, rótulos y opciones.
+> **Necesitas** Edge o Chrome, y **Claude Code** iniciado con tu cuenta de Claude (el instalador te guía) o una
+> `ANTHROPIC_API_KEY`. Una tarjeta gráfica acelera mucho el render.
 
-## Datos y licencias
+## Prompts de ejemplo
 
-| Capa | Fuente | Licencia |
-|---|---|---|
-| Países, ciudades, ríos, lagos, mares, provincias | [Natural Earth](https://www.naturalearthdata.com) (incluido en `public/data/`) | Dominio público |
-| Relieve fijo (`public/relieve/`, generado con `scripts/generar-relieve.py`) y terreno 3D | Terrarium (Mapzen / Joerd) en AWS Open Data | Abierta, con atribución |
-| Mar en terrazas (`batimetria.geojson`) y fronteras terrestres | Natural Earth 10m bathymetry y admin-0 boundary lines (`scripts/preparar-batimetria.py`) | Dominio público |
-| Satélite | Sentinel-2 cloudless **2016** de EOX | CC BY 4.0 |
-| Calles | OpenFreeMap (datos de OpenStreetMap) | ODbL, "© OpenStreetMap contributors" |
-| Tipografía | Noto Sans, Cinzel y EB Garamond (glifos en `public/fonts/`, generados con `scripts/generar-glifos.py`) | SIL Open Font License |
+Los cuatro de la galería, tal cual se escribieron en el chat:
 
-Los años 2018+ de Sentinel-2 cloudless son no comerciales; por eso se usa 2016. Natural Earth dibuja una versión de las
-fronteras en disputa: si la frontera es el tema, avísalo en pantalla.
+<details open>
+<summary><b>Irán en guerra</b></summary>
 
-## Arquitectura
+```text
+Con Electric Eye, haz una pieza de 20 segundos en 16:9 sobre la guerra en Irán. Título: 'IRÁN EN GUERRA', subtítulo 'Misiles, drones y el estrecho de Ormuz'. Foco en Irán, con Irán en naranja e Israel en verde. Cámara con planos: establecer sobre Oriente Medio, acercar a Irán, órbita lenta sobre el Golfo Pérsico y alejar al final. Muestra: misiles y drones Shahed saliendo de Irán hacia Israel (rutas con las unidades 3D volando); aviones de Israel hacia Natanz e Isfahán y bombarderos de EE. UU. hacia Fordo, marcados como objetivos; un portaaviones y dos destructores de EE. UU. en 3D en el mar Arábigo, cerca del golfo de Omán; tráfico de petroleros 3D por el estrecho de Ormuz. Añade el mapa de situación. Sin cifras. Si dudas de algún hecho, elige lo más prudente, márcalo como ilustrativo en el pie y sigue sin preguntarme. Revisa con vista previa y expórtalo.
+```
+</details>
+
+<details>
+<summary><b>Venezuela: el asedio</b></summary>
+
+```text
+Con Electric Eye, haz una pieza de 20 segundos en 16:9 sobre una guerra en Venezuela. Título: 'VENEZUELA: EL ASEDIO', subtítulo 'Despliegue naval en el Caribe'. Foco en Venezuela, con Venezuela en naranja y Estados Unidos en verde. Cámara con planos: establecer sobre el Caribe, acercar a la costa venezolana, seguir la ruta de los aviones y alejar al final. Muestra: un portaaviones, destructores y un submarino de EE. UU. en 3D frente a la costa; aviones que salen de Puerto Rico hacia la costa venezolana; flechas de ataque hacia Caracas y Puerto Cabello, marcados como objetivos; tanques venezolanos en 3D defendiendo la costa. Añade el mapa de situación. Sin cifras. Si dudas de algún hecho, elige lo más prudente, márcalo como ilustrativo en el pie y sigue sin preguntarme. Revisa con vista previa y expórtalo.
+```
+</details>
+
+<details>
+<summary><b>La guerra de las guerrillas</b></summary>
+
+```text
+Con Electric Eye, haz una pieza de 20 segundos en 16:9 sobre las facciones guerrilleras en Venezuela. Título: 'LA GUERRA DE LAS GUERRILLAS', subtítulo 'ELN y disidencias de las FARC'. Foco en Venezuela y Colombia. Cámara con planos: establecer sobre la frontera colombo-venezolana, acercar a Apure, órbita lenta y alejar al final. Muestra con trama (rayado): zona del ELN en Zulia y Táchira en rojo; zona de disidencias de las FARC en Apure y Amazonas en verde oscuro; una zona en disputa entre ambas en Apure, con rayas de los dos colores; peanas 3D de cada facción en su zona; ataques cortos entre facciones en la zona en disputa; el arco minero de Bolívar marcado como zona de financiación. Rotula ELN y DISIDENCIAS FARC. Añade el mapa de situación. Sin cifras. Si dudas de algún hecho, elige lo más prudente, márcalo como ilustrativo en el pie y sigue sin preguntarme. Revisa con vista previa y expórtalo.
+```
+</details>
+
+<details>
+<summary><b>El estrecho de Malaca</b></summary>
+
+```text
+Con Electric Eye, haz una pieza de 20 segundos en 16:9 sobre el flujo comercial por el estrecho de Malaca. Título: 'EL ESTRECHO DE MALACA', subtítulo 'La arteria del comercio de Asia'. Cámara con planos: establecer sobre el sudeste asiático, acercar al estrecho, órbita lenta sobre Singapur y alejar al final para ver el conjunto. Muestra tráfico de barcos 3D (petroleros, portacontenedores y cargueros) en ambos sentidos: un corredor desde el océano Índico por el estrecho de Malaca hasta Singapur, otro desde Singapur por el mar de China Meridional rumbo a China y otro hacia el estrecho de la Sonda. Resalta Malasia, Singapur e Indonesia. Rotula el estrecho de Malaca y Singapur. Añade el mapa de situación. Sin cifras. Si dudas de algún hecho, elige lo más prudente, márcalo como ilustrativo en el pie y sigue sin preguntarme. Revisa con vista previa y expórtalo.
+```
+</details>
+
+**Fórmula**: formato y duración · tema · título y subtítulo · bandos y colores · planos de cámara · qué se ve, en
+orden · "Revisa con vista previa y expórtalo". Después puedes pedir *"ahora la versión Reel"*.
+
+> Los mapas muestran lo que el prompt pide. Las cifras, zonas de control y hechos son responsabilidad de quien escribe
+> el prompt: Electric Eye no pone cifras sin fuente.
+
+## ¿Quien lo descargue tendrá el mismo resultado?
+
+Con el mismo **proyecto** (`.mapa.json`) y la misma versión, **sí**: los datos, el relieve, las tipografías y los
+modelos van dentro del repositorio y el render es determinista. Con el mismo **prompt**, la pieza puede variar,
+porque Claude no responde siempre igual. Detalles y cómo compartir un proyecto exacto:
+[docs/REPRODUCIBILIDAD.md](docs/REPRODUCIBILIDAD.md).
+
+## Cómo funciona
+
+```mermaid
+flowchart LR
+  U([Tú]) -- prompt --> C[💬 Chat del editor]
+  C -- Claude Code + MCP --> M[Conector electric-eye]
+  M -- órdenes --> P[Puente local :5175]
+  P --> E[Editor :5174<br/>MapLibre + Three.js]
+  E -- vista previa --> M
+  E -- encargo --> R[Render en segundo plano<br/>Edge/Chrome con GPU]
+  R --> Q{Control de calidad}
+  Q -- sin saltos --> S[(salidas/*.mp4)]
+  Q -- saltos --> C
+```
 
 | Archivo | Qué hace |
 |---|---|
-| `servidor/mcp.mjs` | Conector MCP: las herramientas que usa Claude |
-| `servidor/puente.mjs` | Servidor local: pasa órdenes al editor y guarda archivos en `salidas/` |
-| `servidor/iniciar.mjs` | Arranca puente y editor y abre el navegador |
-| `servidor/guia-de-direccion.md` | Reglas de dirección que lee Claude |
-| `src/puente.ts` | Lado del editor: recibe y ejecuta órdenes |
-| `src/proyecto.ts` | Modelo del proyecto (JSON) |
-| `src/camara.ts` | Interpolación de cámara, curvas y vuelo |
-| `src/estilos.ts` | Estilos de mapa (MapLibre) y paletas medidas |
-| `src/capas.ts` | Proyecto → capas del mapa: fichas, frentes, zonas, columnas 3D |
-| `src/overlay.ts` | Títulos, logo, grano, viñeta, profundidad de campo y etalonaje |
-| `src/exportar.ts` | Render determinista y codificación MP4 (Mediabunny + WebCodecs) |
-| `src/main.ts` | Interfaz del editor |
+| `servidor/mcp.mjs` | Conector MCP: las herramientas con las que Claude dirige (planos de cámara, elementos, vista previa, exportar) |
+| `servidor/guia-de-direccion.md` | Reglas de dirección que lee Claude (colores, ritmo, cámara, formatos) |
+| `servidor/chat.mjs` | Chat del editor (Claude Code en modo no interactivo) |
+| `servidor/render.mjs` | Render en segundo plano con la tarjeta gráfica |
+| `src/modelos3d.ts` | Piezas 3D (Three.js en una capa de MapLibre) |
+| `src/capas.ts` | Proyecto → capas del mapa (países, frentes, rutas, tráfico, tramas, foco) |
+| `src/camara.ts` | Trayectoria de cámara continua (Hermite monótona) |
+| `src/estilos.ts` | Estilos de mapa y paletas medidas |
+| `src/exportar.ts` | Render determinista, codificación MP4 y control de calidad |
+| `scripts/analizar-video.py` | Análisis fotograma a fotograma de cualquier vídeo |
 
-Regenerar datos: ver `scripts/preparar-datos.py`. Regenerar glifos: `scripts/generar-glifos.py <carpeta con TTF>`.
+## Documentación
+
+- [Electric Eye y Caspian Report](docs/CASPIAN-REPORT.md): qué se tomó de la referencia y qué añade Electric Eye.
+- [Hoja de ruta](docs/HOJA-DE-RUTA.md): qué falta y cómo trabajar de forma profesional.
+- [Equipo de agentes](docs/AGENTES.md): quién hace qué y cómo se evalúa cada pieza.
+- [Reproducibilidad](docs/REPRODUCIBILIDAD.md): mismo resultado en otro ordenador.
+- [Guía de dirección](servidor/guia-de-direccion.md): todos los elementos y sus campos.
+- [Ficha técnica de la referencia](referencias/caspian-report-ficha.md): la ingeniería inversa del estilo Atlas.
+- [Uso avanzado](docs/USO-AVANZADO.md): instalación a mano, conectar la app de Claude, edición a mano, atajos.
+- [Créditos y licencias](docs/CREDITOS.md) · [Cómo contribuir](CONTRIBUTING.md) · [Historial de cambios](CHANGELOG.md)
+
+### Modelos 3D propios
+
+Pon archivos `.glb` en `public/modelos/` y una lista `public/modelos/lista.json`:
+
+```json
+{"tanque": {"archivo": "mi-tanque.glb", "giro": 0}}
+```
+
+Sustituyen al modelo del mismo nombre. `giro` (grados) corrige hacia dónde mira el morro. Bancos con licencia CC0:
+Kenney y Quaternius.
+
+## Licencia
+
+Código bajo [MIT](LICENSE). Datos, tipografías y librerías con sus licencias: [docs/CREDITOS.md](docs/CREDITOS.md).
+Electric Eye no está afiliado a CaspianReport.
+
+---
+
+> **Nota sobre la galería.** Las cuatro piezas se generaron con el chat tal cual y muestran lo que hace la plataforma,
+> incluidas sus imperfecciones (el control de calidad no dio un 8 en todo a ninguna en tres rondas; sus correcciones
+> ya están aplicadas al motor). Las zonas de guerrilla, objetivos y despliegues son **ilustrativos**: confírmalos con
+> fuentes antes de publicar.

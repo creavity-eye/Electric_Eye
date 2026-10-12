@@ -93,7 +93,8 @@ Taiwán), su nombre puede quedar fuera. Si debe leerse, añade un `texto` con el
   `etiqueta` corta. 3–4 s. Solo con cifras que dé el usuario, y con la fuente en pantalla.
 - **Tráfico** (`trafico`): `color` pinta el carril, no los barcos (los barcos llevan sus colores reales). Muchos barcos 3D que circulan sin parar por un corredor (`lugares` o `puntos` por el mar,
   nunca cruzando tierra), en `sentido` `ambos` (cada sentido por su lado, como en un estrecho real) o `ida`.
-  `barcos` 8–14 por corredor (más forma una cadena continua que no se lee como barcos), `vuelta` 20–30 s (lo que tarda uno en recorrerlo), `anchoKm` 15–40, `modelo` `mixto` (petroleros,
+  `barcos`: si no lo das, se calcula por la longitud del corredor (~1 cada 45 km: Ormuz ~8, Malaca ~20); más forma
+  una cadena continua. `vuelta` 20–30 s (lo que tarda uno en recorrerlo), `anchoKm` 15–40, `modelo` `mixto` (petroleros,
   portacontenedores y cargueros) o uno concreto. Para estrechos (Malaca, Ormuz, Bab el-Mandeb, Suez): 2–3 corredores
   que confluyen en el estrecho.
 - Archivo sobre el mapa (`recorte`): una foto que el usuario te da (`ruta` a un archivo o `url`) en un marco `crt`
@@ -189,6 +190,8 @@ Campos comunes: `desde` (s), `hasta` (s o null = hasta el final), `fundido` (s).
 
 ## Reglas de honestidad
 
+- **Lo ilustrativo se dice en el pie** (`configurar_estilo({fuente: "Mapa: Natural Earth · Escena ilustrativa"})`),
+  nunca con rótulos "ILUSTRATIVO" sueltos por el mapa: ensucian la pieza y no explican nada.
 - Ninguna cifra en pantalla sin fuente: si el usuario no la da, pregúntala o déjala fuera. La fuente va en
   `configurar_estilo({fuente})`.
 - Natural Earth dibuja una versión de las fronteras en disputa: si la frontera es el tema, avísalo en pantalla.

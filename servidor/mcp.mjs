@@ -197,9 +197,17 @@ const completar = async (e) => {
     case 'trafico': {
       const puntos = (e.puntos ?? e.lugares ?? []).map((q) => (Array.isArray(q) ? q : resolverLugar(q).centro));
       if (puntos.length < 2) throw new Error('El tráfico necesita al menos dos puntos o lugares (el corredor).');
-      return {...base, tipo: 'trafico', nombre: e.nombre ?? 'Tráfico', puntos, barcos: e.barcos ?? 12, vuelta: e.vuelta ?? 24,
+      // Barcos por longitud del corredor: ~1 cada 45 km (un estrecho corto no se vuelve una cadena; un corredor largo
+      // como Malaca se ve concurrido).
+      let km = 0;
+      for (let i = 1; i < puntos.length; i++) {
+        const [a, b] = [puntos[i - 1], puntos[i]];
+        const r = Math.PI / 180;
+        km += 6371 * Math.acos(Math.min(1, Math.sin(a[1] * r) * Math.sin(b[1] * r) + Math.cos(a[1] * r) * Math.cos(b[1] * r) * Math.cos((b[0] - a[0]) * r)));
+      }
+      return {...base, tipo: 'trafico', nombre: e.nombre ?? 'Tráfico', puntos, barcos: e.barcos ?? Math.max(8, Math.min(30, Math.round(km / 45))), vuelta: e.vuelta ?? 24,
         sentido: e.sentido === 'ida' ? 'ida' : 'ambos', color: color(e.color, '#2E6F8E'), anchoKm: e.anchoKm ?? 25,
-        modelo: e.modelo ?? 'mixto', tamano: e.tamano ?? 0.6, carril: e.carril ?? true, fundido: e.fundido ?? 0.8};
+        modelo: e.modelo ?? 'mixto', tamano: e.tamano ?? 0.85, carril: e.carril ?? true, fundido: e.fundido ?? 0.8};
     }
     case 'titulo':
       return {...base, tipo: 'titulo', nombre: e.nombre ?? 'Título', texto: e.texto ?? '', subtitulo: e.subtitulo ?? '',
