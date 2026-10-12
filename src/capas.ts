@@ -483,9 +483,9 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
         if (e.estilo === 'ataque') {
           const anillo = flechaGruesa(linea, e.anchoKm ?? 60);
           // Algo más oscura que el color del bando: la flecha debe leerse encima de su propio país.
-          // Grosor de la placa: un cuarto del ancho (crece al aparecer y baja al desvanecerse).
+          // Grosor de la placa: ~7 % del ancho: una placa con canto, no un muro (crece al aparecer y baja al desvanecerse).
           if (anillo.length > 3) ataques.push({type: 'Feature', properties: {color: oscurecer(e.color, 0.22), op,
-            altura: (e.anchoKm ?? 60) * 250 * Math.min(1, op)},
+            altura: (e.anchoKm ?? 60) * 70 * Math.min(1, op)},
             geometry: {type: 'Polygon', coordinates: [anillo]}});
           break;
         }
