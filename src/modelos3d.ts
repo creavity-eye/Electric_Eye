@@ -6,6 +6,7 @@ import type {CustomLayerInterface, Map as MapLibre} from 'maplibre-gl';
 import {MercatorCoordinate} from 'maplibre-gl';
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {desfaseZoom} from './camara';
 import {REALES, TAMANO_RELATIVO} from './modelos-reales';
 
 export type Modelo3d = {
@@ -24,6 +25,10 @@ export type Modelo3d = {
   clave?: string;
   /** Fichas: 'blanco' para las de emblema sobre blanco. */
   fondo?: string;
+  /** Fichas: radio del hexágono / lado del lienzo de la cara (la cara puede sobresalir: la bandera va por fuera). */
+  radioCara?: number;
+  /** Fichas: color del canto (la cara oscurecida un 18 %). */
+  canto?: string;
 };
 
 const SINONIMOS: Record<string, string> = {
@@ -95,18 +100,26 @@ const banderita = (g: THREE.Group, m: Mats, x: number, y: number, z: number, alt
   caja(g, m.bando, 0.006, 0.09, 0.055, x, y - 0.045, z + alto - 0.03);
 };
 
+// Una textura por lienzo, compartida por todas las fichas iguales (una hilera de 30 fichas = una sola subida de 512 px).
+const texturas = new WeakMap<HTMLCanvasElement, THREE.CanvasTexture>();
 const texturaDe = (cv: HTMLCanvasElement) => {
-  const t = new THREE.CanvasTexture(cv);
-  t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = 4;
+  let t = texturas.get(cv);
+  if (!t) {
+    t = new THREE.CanvasTexture(cv);
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = 4;
+    texturas.set(cv, t);
+  }
   return t;
 };
 
 /** Plano de pie que mira hacia -y (hacia la cámara cuando el rumbo de la pieza es el de la cámara). */
 const cartel = (g: THREE.Group, cv: HTMLCanvasElement, ancho: number, alto: number, z: number, y = 0) => {
   const o = new THREE.Mesh(new THREE.PlaneGeometry(ancho, alto),
-    // Sin brillo: la cara es una impresión, como en una ficha de juego de mesa.
-    new THREE.MeshBasicMaterial({map: texturaDe(cv), color: '#FFFFFF', transparent: true, alphaTest: 0.35, side: THREE.DoubleSide}));
+    // Sin brillo: la cara es una impresión, como en una ficha de juego de mesa. El borde recortado usa la cobertura del
+    // multimuestreo (alphaToCoverage) para no chispear cuando la ficha mide 12–15 px; sin multimuestreo, el umbral.
+    // Material propio por pieza (el bucle de render ajusta su opacidad); la textura sí se comparte.
+    new THREE.MeshBasicMaterial({map: texturaDe(cv), color: '#FFFFFF', alphaTest: 0.5, alphaToCoverage: true, side: THREE.DoubleSide}));
   o.rotation.x = Math.PI / 2;
   o.position.set(0, y, z);
   g.add(o);
@@ -121,15 +134,17 @@ const oscurecerHex = (hex: string, k: number) => {
 };
 
 const CONSTRUCTORES: Record<string, (m: Mats, d?: Modelo3d) => THREE.Group> = {
-  // Ficha hexagonal de pie, de verdad en 3D: disco de seis lados con grosor, canto claro y la cara impresa.
+  // Ficha hexagonal de pie, de verdad en 3D: disco de seis lados con grosor mínimo de cartón (cara lateral de 2–3 px en
+  // fichas de 40–46 px, f_0156), canto de la cara oscurecida un 18 % y la cara impresa pegada a él (sin hueco).
   ficha: (m, d) => {
     const g = new THREE.Group();
-    // Canto de cartón del color del bando (como las fichas de CaspianReport), sin patita: la ficha se apoya en su arista.
-    const canto = mat(d?.fondo === 'blanco' ? '#CFCBC4' : oscurecerHex(d?.color ?? '#B08A5B', 0.35));
-    const cuerpo = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.09, 6), [canto, canto, canto]);
+    // Sin patita: la ficha se apoya en su vértice de abajo. Color plano, sin luces: el canto mide la cara ×0,82.
+    const canto = new THREE.MeshBasicMaterial({color: d?.canto ?? oscurecerHex(d?.color ?? '#B08A5B', 0.18)});
+    const cuerpo = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.06, 6), [canto, canto, canto]);
     cuerpo.position.z = 0.5;
     g.add(cuerpo);
-    if (d?.cara) cartel(g, d.cara, 1.105, 1.105, 0.5, -0.047);
+    const lado = 0.5 / (d?.radioCara ?? 0.4525);
+    if (d?.cara) cartel(g, d.cara, lado, lado, 0.5, -0.032);
     return g;
   },
   // Peana: base hexagonal del color del bando con la figura de pie encima.
@@ -326,6 +341,15 @@ CONSTRUCTORES.enjambre = (_m, d) => {
   return g;
 };
 
+/**
+ * Azimut del sol, fijo en el mundo (135°: sureste). La sombra de las fichas cae al lado contrario (noroeste): con la
+ * cámara mirando al norte queda a la izquierda y algo por detrás de la ficha, medio tapada por ella, como en f_0118,
+ * f_0133 y f_0143. Si cayera hacia la cámara se leería como una segunda ficha oscura delante de cada una.
+ */
+const SOL_AZIMUT = 135;
+/** Centro de la sombra respecto al pie de la ficha, en altos de ficha (≈0,6 anchos: f_0156, f_0050). */
+const SOMBRA_DESPLAZAMIENTO = 0.55;
+
 /** A qué altura vuela cada modelo (en largos del modelo); los que van por tierra o mar, en 0. */
 const ALTURA: Record<string, number> = {ficha: 0, peana: 0, avion: 0.75, 'dron-ala': 0.6, shahed: 0.5, enjambre: 0.5, dron: 0.45, misil: 0.55, helicoptero: 0.4};
 
@@ -431,10 +455,16 @@ class Capa3d implements CustomLayerInterface {
     };
     const externo = externos.get(d.modelo);
     const modelo = externo ? externo.clone(true) : CONSTRUCTORES[d.modelo](m, d);
-    // Sombra de contacto: mancha oscura en el suelo, bajo la unidad (aunque vuele).
-    const sombra = new THREE.Mesh(new THREE.PlaneGeometry(1, 1),
-      new THREE.MeshBasicMaterial({map: texturaSombra(), color: '#000000', transparent: true, opacity: 0.3, depthWrite: false}));
-    sombra.scale.set(d.modelo === 'ficha' ? 0.9 : 0.7, d.modelo === 'ficha' ? 0.5 : 1.1, 1);
+    const pieza = d.modelo === 'ficha' || d.modelo === 'peana';
+    // Sombra de las fichas: hexágono duro y entero (aunque la ficha se vea de canto, f_0161), negro al 0,36 (oscurece
+    // ×0,64; medido ×0,62–0,65), escribiendo profundidad para que dos solapadas no se sumen (ver render). Las unidades
+    // llevan una mancha de contacto difusa.
+    const sombra = pieza
+      ? new THREE.Mesh(new THREE.CircleGeometry(0.5, 6),
+        new THREE.MeshBasicMaterial({color: '#000000', transparent: true, opacity: 0.36, depthWrite: true, depthFunc: THREE.LessDepth}))
+      : new THREE.Mesh(new THREE.PlaneGeometry(1, 1),
+        new THREE.MeshBasicMaterial({map: texturaSombra(), color: '#000000', transparent: true, opacity: 0.3, depthWrite: false}));
+    if (!pieza) sombra.scale.set(0.7, 1.1, 1);
     const giro = new THREE.Group();
     giro.add(modelo);
     const raiz = new THREE.Group();
@@ -456,6 +486,7 @@ class Capa3d implements CustomLayerInterface {
     const visibles = this.datos.filter((d) => d.op > 0.01);
     if (!visibles.length) return;
     const mundo = 512 * Math.pow(2, this.map.getZoom()); // píxeles CSS de todo el mapa Mercator
+    const zRef = this.map.getZoom() - desfaseZoom(this.map.getContainer().clientHeight);
     // Todas las piezas en una sola pasada. Las posiciones van relativas a un origen cercano (la primera pieza) para
     // no perder precisión, y la y se invierte en la proyección: el modelo tiene el norte hacia +y y Mercator hacia −y;
     // como la matriz de MapLibre ya invierte otra vez, las caras quedan bien orientadas sin que Three.js las gire.
@@ -463,12 +494,26 @@ class Capa3d implements CustomLayerInterface {
     this.camara.projectionMatrix = new THREE.Matrix4().fromArray(Array.from(opciones.defaultProjectionData.mainMatrix))
       .multiply(new THREE.Matrix4().makeTranslation(o.x, o.y, 0).scale(new THREE.Vector3(1, -1, 1)));
     const usados = new Map<string, number>();
+    // Sombras de fichas: cada una un pelo más baja que la anterior (en orden de dibujo) y escribiendo profundidad con
+    // LessDepth: donde se solapan, la segunda queda detrás de la primera y el suelo se oscurece una sola vez. Con todas a
+    // la misma altura la igualdad de profundidad decidiría píxel a píxel (motas). El paso (1/2000 del alto de una ficha
+    // de tam 1) es muy inferior a un píxel y muy superior a la precisión del búfer de profundidad.
+    const piezas = visibles.filter((d) => d.modelo === 'ficha' || d.modelo === 'peana').length;
+    const pasoSombra = (51 * Math.pow(1.86, zRef - 7.6)) / (512 * Math.pow(2, zRef)) / 2000;
+    let nSombra = 0;
     for (const d of visibles) {
       const clave = claveDe(d);
       const n = usados.get(clave) ?? 0;
       usados.set(clave, n + 1);
       const i = this.instancia(d, n);
-      const largo = (70 * d.tam * (TAMANO_RELATIVO[d.modelo] ?? 1)) / mundo; // ~70 px de largo, según el tipo
+      const pieza = d.modelo === 'ficha' || d.modelo === 'peana';
+      // Fichas y peanas a escala de mundo: crecen ×1,86 por nivel de zoom (medido en la referencia) y miden 51 px de
+      // alto (44 de ancho) a 960 con tam 1 a z 7,6; 12–15 px en planos generales. zRef es el zoom del encuadre de
+      // referencia (540 px de alto): así no dependen del tamaño de la ventana ni del formato (9:16). Las unidades
+      // siguen con su tamaño en pantalla (~70 px de largo, según el tipo).
+      const largo = pieza
+        ? (51 * d.tam * Math.pow(1.86, zRef - 7.6)) / (512 * Math.pow(2, zRef))
+        : (70 * d.tam * (TAMANO_RELATIVO[d.modelo] ?? 1)) / mundo;
       const c = MercatorCoordinate.fromLngLat({lng: d.en[0], lat: d.en[1]}, 0);
       const altura = ALTURA[d.modelo] ?? 0;
       i.raiz.position.set(c.x - o.x, -(c.y - o.y), 0);
@@ -476,9 +521,19 @@ class Capa3d implements CustomLayerInterface {
       const giro = i.raiz.children[0];
       giro.rotation.z = (-d.rumbo * Math.PI) / 180;
       giro.position.z = altura;
-      i.sombra.position.set(altura * 0.35, -altura * 0.45, 0.002); // la luz viene del noroeste: sombra al sureste
-      i.sombra.rotation.z = giro.rotation.z;
-      (i.sombra.material as THREE.MeshBasicMaterial).opacity = 0.55 * d.op / (1 + altura * 1.5);
+      if (pieza) {
+        // Luz fija en el mundo: la sombra cae siempre hacia el mismo lado del mapa, gire como gire la cámara.
+        const az = ((SOL_AZIMUT + 180) * Math.PI) / 180;
+        i.sombra.position.set(SOMBRA_DESPLAZAMIENTO * Math.sin(az), SOMBRA_DESPLAZAMIENTO * Math.cos(az),
+          ((piezas - nSombra) * pasoSombra) / largo);
+        i.sombra.renderOrder = -100000 + nSombra++;
+        i.sombra.rotation.z = Math.PI / 2 - az;
+        (i.sombra.material as THREE.MeshBasicMaterial).opacity = 0.36 * d.op;
+      } else {
+        i.sombra.position.set(altura * 0.35, -altura * 0.45, 0.002); // la luz viene del noroeste: sombra al sureste
+        i.sombra.rotation.z = giro.rotation.z;
+        (i.sombra.material as THREE.MeshBasicMaterial).opacity = 0.55 * d.op / (1 + altura * 1.5);
+      }
       for (const x of i.mats) {
         if (x === i.sombra.material) continue;
         const base = (x.userData.op ??= x.opacity) as number;
@@ -505,7 +560,10 @@ export const fijarModelos = (map: MapLibre, datos: Modelo3d[]) => {
   }
   if (!map.getLayer(capa.id)) {
     if (!datos.length) return;
-    map.addLayer(capa, map.getLayer('mm-flechas') ? 'mm-flechas' : undefined);
+    // Encima de los rótulos del mapa (países, ciudades): en la referencia las fichas siempre los tapan («KUWAIT» en
+    // f_0156). Debajo de las etiquetas de la propia pieza y de los textos libres, que deben leerse.
+    const antes = ['mm-columnas', 'mm-fichas-sombra', 'mm-fichas', 'mm-pins-papel', 'mm-textos'].find((id) => map.getLayer(id));
+    map.addLayer(capa, antes);
   }
   capa.datos = datos;
   map.triggerRepaint();

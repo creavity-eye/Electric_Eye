@@ -1,6 +1,6 @@
-// Banderitas redondas para las fichas (como las de CaspianReport): dibujadas a mano, sin imágenes ni emojis
-// (Windows no dibuja los emojis de bandera). Solo diseños simples y seguros; un país que no está aquí no lleva
-// bandera en vez de llevar una inventada.
+// Banderitas de las fichas: dibujadas a mano, sin imágenes ni emojis (Windows no dibuja los emojis de bandera). En
+// CaspianReport son mini-hexágonos de vértice arriba, la misma forma que la ficha, sin aro ni disco (f_0077, f_0087,
+// f_0156, f_0208). Solo diseños simples y seguros; un país que no está aquí no lleva bandera en vez de una inventada.
 
 type Dibujo = (c: CanvasRenderingContext2D, x: number, y: number, s: number) => void;
 
@@ -279,27 +279,25 @@ const BANDERAS: Record<string, Dibujo> = {
 /** ¿Hay banderita para este país (ISO-3)? */
 export const hayBandera = (iso?: string) => Boolean(iso && BANDERAS[iso.toUpperCase()]);
 
-/** Banderita redonda con filo blanco y sombra suave, centrada en (cx, cy). */
+/**
+ * Banderita en mini-hexágono de vértice arriba centrada en (cx, cy), de radio r (vértice a centro): la bandera
+ * llena el hexágono entero (ancho √3·r, alto 2·r), plana y mate, sin aro, sin brillo y sin sombra.
+ */
 export const dibujarBandera = (c: CanvasRenderingContext2D, iso: string, cx: number, cy: number, r: number) => {
   const dib = BANDERAS[iso.toUpperCase()];
   if (!dib) return;
-  c.save();
-  c.shadowColor = 'rgba(0,0,0,0.35)';
-  c.shadowBlur = r * 0.35;
-  c.shadowOffsetY = r * 0.12;
-  disco(c, cx, cy, r * 1.14, '#FFFFFF');
-  c.restore();
+  const w = Math.sqrt(3) * r;
   c.save();
   c.beginPath();
-  c.arc(cx, cy, r, 0, Math.PI * 2);
+  for (let i = 0; i < 6; i++) {
+    const a = (Math.PI / 3) * i - Math.PI / 2;
+    c[i ? 'lineTo' : 'moveTo'](cx + r * Math.cos(a), cy + r * Math.sin(a));
+  }
+  c.closePath();
   c.clip();
-  dib(c, cx - r, cy - r, 2 * r);
-  // Brillo suave arriba: botón de chapa, no pegatina plana.
-  const brillo = c.createLinearGradient(cx, cy - r, cx, cy + r);
-  brillo.addColorStop(0, 'rgba(255,255,255,0.25)');
-  brillo.addColorStop(0.5, 'rgba(255,255,255,0)');
-  brillo.addColorStop(1, 'rgba(0,0,0,0.12)');
-  c.fillStyle = brillo;
-  c.fillRect(cx - r, cy - r, 2 * r, 2 * r);
+  // Los dibujos son cuadrados (s × s): se estiran a la caja del hexágono.
+  c.translate(cx - w / 2, cy - r);
+  c.scale(w / 100, (2 * r) / 100);
+  dib(c, 0, 0, 100);
   c.restore();
 };

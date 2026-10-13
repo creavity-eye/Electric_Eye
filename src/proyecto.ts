@@ -74,8 +74,13 @@ export type ElemPin = Base & {
   forma?: 'hexagono' | 'peana' | 'unidad';
   /** Rumbo de una unidad 3D (grados, 0 = norte): hacia dónde apunta el barco o el tanque. */
   rumbo?: number;
-  /** Banderita redonda en la esquina de la ficha (ISO-3 del país, p. ej. "IRQ"), como en CaspianReport. */
+  /** Banderita en mini-hexágono sobre la esquina de la ficha (ISO-3 del país, p. ej. "IRQ"), como en CaspianReport. */
   bandera?: string;
+  /** Ficha de emblema (blanca, con pictograma azul marino): rótulo de abajo ("U.S. ARMY", "NAVY", "DEFENSE BUDGET"). */
+  rotulo?: string;
+  /** Ficha de líder: la cara es `imagen` (hecha con src/lider.ts) o, si `imagen` es la foto sin preparar, se estarce al
+   * cargar. `rotulo` es el cargo o el apellido; `credito`, la atribución de la foto (va a la línea de fuente). */
+  lider?: {nombre: string; qid?: string; credito?: string; rotulo?: string};
 };
 
 export type ElemTexto = Base & {

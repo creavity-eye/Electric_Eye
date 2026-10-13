@@ -489,7 +489,8 @@ function controlesFicha(e: Extract<Elemento, {tipo: 'pin'}>): HTMLElement[] {
   archivo.addEventListener('change', async () => {
     const f = archivo.files?.[0];
     if (!f) return;
-    const url = await reducirImagen(f, 192);
+    // La foto de un líder se estarce al cargar (src/lider.ts): necesita más resolución que un logo.
+    const url = await reducirImagen(f, e.lider ? 768 : 192);
     cambio(() => (e.imagen = url));
     await asegurarRecursos();
     renderInspector();
@@ -504,6 +505,8 @@ function controlesFicha(e: Extract<Elemento, {tipo: 'pin'}>): HTMLElement[] {
     campo('…o imagen (retrato, logo)', archivo),
     ...(e.imagen ? [quitar] : []),
     cTexto('Bandera (país, ISO-3: IRQ, USA…)', e.bandera ?? '', (s) => (e.bandera = s.trim().toUpperCase().slice(0, 3) || undefined)),
+    cTexto('Rótulo de emblema (fondo blanco: U.S. ARMY…)', e.rotulo ?? '', (s) => (e.rotulo = s.trim() || undefined)),
+    cTexto('Líder: nombre (la imagen es su foto)', e.lider?.nombre ?? '', (s) => (e.lider = s.trim() ? {...e.lider, nombre: s.trim()} : undefined)),
     fila(
       cSelect('Fondo', e.fondo ?? 'color', [['color', 'Del color'], ['blanco', 'Blanco']], (v) => (e.fondo = v)),
       cNum('Tamaño', e.tamano ?? 1, (n) => (e.tamano = Math.max(0.3, Math.min(3, n))), {min: 0.3, max: 3, paso: 0.1}),
