@@ -222,6 +222,10 @@ const fuentesBase = (): Record<string, SourceSpecification> => ({
   'mm-apagones': {type: 'geojson', data: {type: 'FeatureCollection', features: []}},
 });
 
+/** Uniones redondas en los bordes (la costa dentada no forma picos). ?antes=1 vuelve a las de antes (solo pruebas). */
+const UNIONES = (typeof location !== 'undefined' && new URLSearchParams(location.search).get('antes') === '1'
+  ? {} : {'line-join': 'round', 'line-cap': 'round'}) as {'line-join'?: 'round'; 'line-cap'?: 'round'};
+
 const fuentesRelieve = (): Record<string, SourceSpecification> => ({
   // Relieve suave y estable: con más detalle, al acercar la cámara el sombreado cambia de nivel cada pocos
   // fotogramas y la tierra parece que "hierve". Con nivel 6 el dibujo es el mismo de principio a fin.
@@ -307,7 +311,9 @@ const capasBase = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rampa: [number, s
   }
 
   // Sombra desplazada bajo el país resaltado: parece que sobresale del mapa.
-  capas.push({id: 'mm-pais-sombra', type: 'line', source: 'ne-paises', paint: {
+  // Uniones redondas: con las esquinas en punta (por defecto), la costa dentada dibujaba picos largos que
+  // cambiaban de forma de un fotograma a otro y la costa parecía hervir.
+  capas.push({id: 'mm-pais-sombra', type: 'line', source: 'ne-paises', layout: UNIONES, paint: {
     'line-color': '#2A1C10',
     'line-opacity': ['*', 0.45, ['coalesce', ['feature-state', 'opBorde'], 0]],
     'line-width': ['interpolate', ['linear'], ['zoom'], 2, 3, 6, 9, 9, 16],
@@ -339,7 +345,7 @@ const capasBase = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rampa: [number, s
 
   if (esVectorPropio) {
     if (o.rios && id !== 'satelite') {
-      capas.push({id: 'rios', type: 'line', source: 'ne-rios', minzoom: 2.5, paint: {
+      capas.push({id: 'rios', type: 'line', source: 'ne-rios', minzoom: 2.5, layout: UNIONES, paint: {
         'line-color': c.rio,
         'line-width': ['interpolate', ['linear'], ['zoom'], 3, 0.4, 6, 1.2, 9, 2.2],
       }});
@@ -351,7 +357,7 @@ const capasBase = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rampa: [number, s
       }});
     }
     // Solo fronteras en tierra: la costa no lleva trazo, el contraste lo da el mar (como en la referencia).
-    capas.push({id: 'fronteras', type: 'line', source: 'ne-fronteras', paint: {
+    capas.push({id: 'fronteras', type: 'line', source: 'ne-fronteras', layout: UNIONES, paint: {
       'line-color': c.frontera,
       'line-width': ['interpolate', ['linear'], ['zoom'], 1, 0.5, 4, 1, 7, 1.8, 10, 2.6],
     }});
@@ -380,12 +386,12 @@ const capasAnotacion = (c: Paleta): LayerSpecification[] => [
   {id: 'mm-estelas', type: 'line', source: 'mm-carriles', filter: ['==', ['get', 'estela'], 1],
     layout: {'line-cap': 'round'}, paint: {'line-color': '#FFFFFF', 'line-opacity': ['*', 0.55, ['get', 'op']],
     'line-width': ['interpolate', ['exponential', 2], ['zoom'], 4, 1.5, 7, 4, 9, 9], 'line-blur': 2}},
-  {id: 'mm-pais-borde', type: 'line', source: 'ne-paises', paint: {
+  {id: 'mm-pais-borde', type: 'line', source: 'ne-paises', layout: UNIONES, paint: {
     'line-color': ['coalesce', ['feature-state', 'borde'], c.frontera],
     'line-opacity': ['coalesce', ['feature-state', 'opBorde'], 0],
     'line-width': ['interpolate', ['linear'], ['zoom'], 1, 1.2, 5, 2.4, 9, 4],
   }},
-  {id: 'mm-territorio-borde', type: 'line', source: 'mm-territorios', paint: {
+  {id: 'mm-territorio-borde', type: 'line', source: 'mm-territorios', layout: UNIONES, paint: {
     'line-color': ['get', 'borde'], 'line-opacity': ['get', 'op'],
     'line-width': ['interpolate', ['linear'], ['zoom'], 2, 1, 6, 2.2, 9, 3.5]}},
   {id: 'mm-zonas-relleno', type: 'fill', source: 'mm-zonas', paint: {

@@ -7,7 +7,7 @@ import type {Proyecto} from './proyecto';
 export type Trabajo = {
   id: string; fase: string; hecho: number; total: number; ruta: string | null; error: string | null;
   inicio: number; segundos: number; restante?: number | null; mb?: number; codec?: string; formato?: string;
-  calidad?: {movimientoMedio: number; saltos: {t: number; intensidad: number}[]};
+  calidad?: {movimientoMedio: number; saltos: {t: number; intensidad: number}[]; hervor?: {mediana: number; p90: number}};
   /** Tarjeta gráfica con la que se renderizó y si iba por GPU (false = software, lento). */
   tarjeta?: string; gpu?: boolean; codificador?: string;
 };
@@ -19,9 +19,10 @@ export const textoTarjeta = (t: Trabajo) => !t.tarjeta ? ''
 
 /** Resumen del control de calidad en una línea. */
 export const textoCalidad = (c?: Trabajo['calidad']) => !c ? ''
-  : c.saltos.length === 0 ? 'Control de calidad: sin saltos ni parpadeos ✓'
-  : `Control de calidad: ${c.saltos.length} posible${c.saltos.length > 1 ? 's' : ''} salto${c.saltos.length > 1 ? 's' : ''} en ` +
-    c.saltos.map((x) => `${x.t.toFixed(1).replace('.', ',')} s`).join(', ');
+  : (c.saltos.length === 0 ? 'Control de calidad: sin saltos ✓'
+    : `Control de calidad: ${c.saltos.length} posible${c.saltos.length > 1 ? 's' : ''} salto${c.saltos.length > 1 ? 's' : ''} en ` +
+      c.saltos.map((x) => `${x.t.toFixed(1).replace('.', ',')} s`).join(', ')) +
+    (c.hervor ? ` · hervor ${String(c.hervor.mediana).replace('.', ',')} (p90 ${String(c.hervor.p90).replace('.', ',')})` : '');
 
 /** Para el chat y el conector: renderizando | listo | error (como la exportación de antes). */
 export const faseSimple = (f: string) => (f === 'listo' ? 'listo' : f === 'error' || f === 'cancelado' ? 'error' : 'renderizando');

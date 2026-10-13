@@ -5,9 +5,13 @@
 import {existsSync} from 'node:fs';
 import {randomUUID} from 'node:crypto';
 import {chromium} from 'playwright-core';
-
-// EE_RENDER_SS=1|2 fuerza el supermuestreo (pruebas); sin ella, 2 con tarjeta gráfica y 1 sin ella.
-const URL_RENDER = `http://127.0.0.1:5174/render.html${process.env.EE_RENDER_SS ? `?ss=${process.env.EE_RENDER_SS}` : ''}`;
+// Solo para pruebas: EE_RENDER_SS=1|2 fuerza el supermuestreo (sin ella: 2 con tarjeta gráfica, 1 sin ella) y
+// EE_RENDER_TRILINEAL=0 desactiva el filtrado trilineal del relieve.
+const ajustes = new URLSearchParams();
+if (process.env.EE_RENDER_SS) ajustes.set('ss', process.env.EE_RENDER_SS);
+if (process.env.EE_RENDER_TRILINEAL) ajustes.set('trilineal', process.env.EE_RENDER_TRILINEAL);
+if (process.env.EE_RENDER_ANTES) ajustes.set('antes', process.env.EE_RENDER_ANTES); // todo como antes de los arreglos
+const URL_RENDER = `http://127.0.0.1:5174/render.html${ajustes.size ? `?${ajustes}` : ''}`;
 const trabajos = new Map(); // id → estado del trabajo
 const cola = [];
 let enMarcha = null;

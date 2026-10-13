@@ -1,3 +1,4 @@
+import './filtrado';
 import './maplibre-worker';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import './style.css';

@@ -11,7 +11,8 @@
     "mcp": "node servidor/mcp.mjs",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "datos": "python3 scripts/preparar-datos.py"
+    "datos": "python3 scripts/preparar-datos.py",
+    "prueba-hervor": "node scripts/prueba-hervor.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.1",

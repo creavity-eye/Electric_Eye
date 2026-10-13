@@ -1,3 +1,4 @@
+import './filtrado';
 import './maplibre-worker';
 import * as maplibregl from 'maplibre-gl';
 import {
@@ -64,7 +65,8 @@ class Renderizador {
     const estilo = await construirEstilo(this.p.estilo, this.p.opciones, this.p.preset);
     // Supermuestreo: con tarjeta gráfica el mapa se dibuja al doble de resolución y se reduce al componer.
     // Así el detalle fino (relieve, costas) no centellea al moverse la cámara. Sin GPU costaría 4 veces más.
-    const forzado = Number(new URLSearchParams(location.search).get('ss'));
+    const q = new URLSearchParams(location.search);
+    const forzado = q.get('antes') === '1' ? 1 : Number(q.get('ss'));
     this.ss = forzado === 1 || forzado === 2 ? forzado : conGpu() ? 2 : 1;
     this.map = new maplibregl.Map({
       container: this.cont,
@@ -166,6 +168,13 @@ export const analizarCambios = (cambios: number[], fps: number) => {
   return {movimientoMedio: +mediana.toFixed(2), saltos};
 };
 
+/** Hervor de la pieza: mediana y percentil 90 de la segunda diferencia por fotograma (0 = nada parpadea). */
+export const medirHervor = (v: number[]) => {
+  const o = [...v].sort((a, b) => a - b);
+  const q = (f: number) => +(o[Math.min(o.length - 1, Math.floor(o.length * f))] ?? 0).toFixed(3);
+  return {mediana: q(0.5), p90: q(0.9)};
+};
+
 export const capturarPNG = async (p: Proyecto, t: number, anchoCss: number, vista: Vista | null = null): Promise<Blob> => {
   const r = new Renderizador(p, anchoCss, vista);
   try {
@@ -218,7 +227,7 @@ export const capturarHoja = async (p: Proyecto, tiempos: number[], anchoCss: num
 
 export const exportarVideo = async (
   p: Proyecto, anchoCss: number, progreso: Progreso, cancelado: () => boolean, vista: Vista | null = null,
-): Promise<{blob: Blob; extension: string; codec: string; calidad: ReturnType<typeof analizarCambios>; tarjeta: string; codificador: string}> => {
+): Promise<{blob: Blob; extension: string; codec: string; calidad: ReturnType<typeof analizarCambios> & {hervor: ReturnType<typeof medirHervor>}; tarjeta: string; codificador: string}> => {
   const r = new Renderizador(p, anchoCss, vista);
   try {
     progreso(0, 1, 'Cargando mapa');
@@ -261,6 +270,16 @@ export const exportarVideo = async (
     const acum = sub > 1 ? Object.assign(document.createElement('canvas'), {width: p.ancho, height: p.alto}) : null;
     const actx = acum?.getContext('2d');
     const cambios: number[] = [];
+    // Hervor: lo que parpadea de un fotograma a otro sin ser movimiento de cámara. Un movimiento suave cambia
+    // cada píxel de forma casi lineal en el tiempo (segunda diferencia ≈ 0); el grano que centellea no.
+    // Se mide a 540 px de ancho, en gris: |f(t+1) − 2·f(t) + f(t−1)| de media.
+    const med = document.createElement('canvas');
+    med.width = 540;
+    med.height = Math.max(1, Math.round((540 * p.alto) / p.ancho));
+    const medCtx = med.getContext('2d', {willReadFrequently: true})!;
+    let g1: Float32Array | null = null;
+    let g2: Float32Array | null = null;
+    const hervores: number[] = [];
     for (let i = 0; i < total; i++) {
       if (cancelado()) {
         await output.cancel();
@@ -290,6 +309,17 @@ export const exportarVideo = async (
         cambios.push(suma / (px.length / 4) / 3);
       }
       previo = px.slice();
+      medCtx.drawImage(r.lienzo, 0, 0, med.width, med.height);
+      const dm = medCtx.getImageData(0, 0, med.width, med.height).data;
+      const g = new Float32Array(med.width * med.height);
+      for (let k = 0, j = 0; k < dm.length; k += 4, j++) g[j] = 0.299 * dm[k] + 0.587 * dm[k + 1] + 0.114 * dm[k + 2];
+      if (g1 && g2) {
+        let suma = 0;
+        for (let j = 0; j < g.length; j++) suma += Math.abs(g[j] - 2 * g1[j] + g2[j]);
+        hervores.push(suma / g.length);
+      }
+      g2 = g1;
+      g1 = g;
       const b = performance.now();
       await fuente.add(t, 1 / p.fps);
       console.debug(`[exportar] f${i} render ${(b - a).toFixed(0)} ms · codificar ${(performance.now() - b).toFixed(0)} ms`);
@@ -299,7 +329,7 @@ export const exportarVideo = async (
     await output.finalize();
     const buf = (output.target as BufferTarget).buffer!;
     return {blob: new Blob([buf], {type: formato.mimeType}), extension: formato.fileExtension, codec,
-      calidad: analizarCambios(cambios, p.fps), tarjeta, codificador: aceleracion === 'prefer-hardware' ? 'hardware' : 'automático'};
+      calidad: {...analizarCambios(cambios, p.fps), hervor: medirHervor(hervores)}, tarjeta, codificador: aceleracion === 'prefer-hardware' ? 'hardware' : 'automático'};
   } finally {
     r.destruir();
   }
