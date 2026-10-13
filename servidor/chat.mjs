@@ -69,10 +69,11 @@ const NOMBRES = {
   vista_previa: 'Revisando un fotograma', exportar_png: 'Guardando PNG', exportar_video: 'Exportando el vídeo',
   estado_exportacion: 'Comprobando la exportación', guardar_proyecto: 'Guardando el proyecto',
   abrir_proyecto: 'Abriendo proyecto', hoja_de_contactos: 'Mirando la pieza entera', ver_encargo: 'Releyendo el encargo', ver_estado: 'Mirando el editor', carpeta_de_salida: 'Carpeta de salida',
+  ficha_lider: 'Poniendo la ficha de un líder', ficha_emblema: 'Poniendo una ficha de emblema', hoja_lideres: 'Comprobando quién gobierna',
 };
 
 const MODIFICAN = new Set(['nuevo_proyecto', 'configurar_estilo', 'cambiar_formato', 'poner_camara', 'planos_de_camara', 'anadir_elementos',
-  'editar_elemento', 'borrar_elementos', 'abrir_proyecto']);
+  'editar_elemento', 'borrar_elementos', 'abrir_proyecto', 'ficha_lider', 'ficha_emblema']);
 
 export const reiniciarChat = () => {
   enCurso?.kill();

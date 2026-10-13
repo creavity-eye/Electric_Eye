@@ -12,8 +12,11 @@
 // Política de Wikimedia: User-Agent con nombre, versión y contacto (https://meta.wikimedia.org/wiki/User-Agent_policy);
 // peticiones de una en una, y si el servidor pide esperar (429/503 con Retry-After), se espera.
 //
+// Licencias: por defecto solo dominio público, CC0 y CC BY (clasificarLicencia); CC BY-SA solo si se acepta a
+// propósito (licencias: 'by-sa'), con aviso; GFDL, no libres y fotos de agencia, nunca.
+//
 // Línea de órdenes:  node servidor/retratos.mjs "Donald Trump"
-//                    node servidor/retratos.mjs --pais USA --cargo jefe-estado
+//                    node servidor/retratos.mjs --pais USA --cargo jefe-estado [--licencias abiertas|by-sa|todas]
 import {existsSync, mkdirSync, readFileSync, statSync, writeFileSync} from 'node:fs';
 import {dirname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -89,7 +92,9 @@ const pedir = (url, tipo = 'json') => {
   cola = p.then(() => esperar(120), () => esperar(120));
   return p;
 };
-const api = (base, params) => pedir(`${base}?${new URLSearchParams({format: 'json', formatversion: '2', ...params})}`);
+// maxlag: si las réplicas de Wikimedia van con retraso, la API responde con error 'maxlag' en vez de cargar más el
+// servidor, y pedirYa espera y reintenta (recomendado para herramientas automáticas).
+const api = (base, params) => pedir(`${base}?${new URLSearchParams({format: 'json', formatversion: '2', maxlag: '5', ...params})}`);
 
 // ── Caché en disco ─────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -248,8 +253,53 @@ export const textoPlano = (html) => String(html ?? '')
   .replace(/&lt;/g, '<').replace(/&gt;/g, '>')
   .replace(/\s+/g, ' ').trim();
 
-/** Licencias que permiten usar la foto en un vídeo (con atribución cuando la piden). */
-const LIBRE = /^(cc0|public domain|pd\b|pd-|dominio p[uú]blico|cc[ -]by(-sa)?([ -]\d(\.\d)?)?\b|attribution|gfdl|no restrictions|copyrighted free use|free art license|fal\b)/i;
+/** Licencias libres de Commons (para el campo `libre`; si se pueden usar en una ficha lo decide clasificarLicencia). */
+const LIBRE = /^(cc0|public domain|pd\b|pd-|dominio p[uú]blico|cc[ -]by(-sa)?([ -]\d(\.\d)?)?\b|attribution|no restrictions|copyrighted free use|free art license|fal\b)/i;
+
+// Fotos de agencia: aunque estén en Commons, no se usan (suelen ser subidas sin permiso o con acuerdos que no cubren
+// un vídeo). Se miran el autor y el crédito.
+const AGENCIA = /\b(AP Photo|Associated Press|Reuters|AFP|Agence France|Getty|EPA\b|European Pressphoto|Xinhua|TASS|Sputnik|RIA Novosti|Anadolu|Shutterstock|Alamy)/i;
+
+/**
+ * Qué se puede hacer con la licencia de un retrato. La cara de la ficha es una obra derivada (el retrato estarcido):
+ *  · dominio público, CC0 y CC BY: se usan (CC BY con atribución en la línea de fuente);
+ *  · CC BY-SA y Free Art License (copyleft): la ficha hereda la licencia; solo si se acepta a propósito, con aviso;
+ *  · GFDL: obliga a acompañar el texto entero de la licencia; no se usa;
+ *  · no libre, desconocida o de agencia: no se usa.
+ * Devuelve {clase, permitida, aviso}. `aceptarBySa` permite las copyleft.
+ */
+export const clasificarLicencia = (licencia, {autor = '', credito = '', aceptarBySa = false} = {}) => {
+  const l = String(licencia ?? '').trim();
+  if (AGENCIA.test(`${autor ?? ''} ${credito ?? ''}`)) {
+    return {clase: 'agencia', permitida: false, aviso: `Foto de agencia (${textoPlano(credito || autor)}): no se usa en un vídeo.`};
+  }
+  let clase = 'desconocida';
+  if (/^cc0\b|^cc-zero/i.test(l)) clase = 'cc0';
+  else if (/^(public domain|pd\b|pd-|dominio p[uú]blico|no restrictions|copyrighted free use)/i.test(l)) clase = 'dominio-publico';
+  else if (/\b(nc|nd)\b|non-?commercial|no ?deriv/i.test(l)) clase = 'no-libre';
+  else if (/^cc[ -]?by[ -]sa\b/i.test(l) || /^(free art license|fal\b|licence art libre)/i.test(l)) clase = 'cc-by-sa';
+  else if (/^cc[ -]?by\b/i.test(l) || /^attribution$/i.test(l)) clase = 'cc-by';
+  else if (/^(gfdl|gnu free documentation)/i.test(l)) clase = 'gfdl';
+  switch (clase) {
+    case 'cc0': case 'dominio-publico':
+      return {clase, permitida: true, aviso: null};
+    case 'cc-by':
+      return {clase, permitida: true, aviso: null};
+    case 'cc-by-sa':
+      return aceptarBySa
+        ? {clase, permitida: true, aviso: `Licencia ${l} (copyleft): la ficha estarcida es obra derivada y hereda esa licencia; acredita al autor y la licencia.`}
+        : {clase, permitida: false, aviso: `Licencia ${l} (copyleft): la ficha estarcida heredaría esa licencia. Por defecto solo se usan dominio público, CC0 y CC BY. Acéptala a propósito (aceptar_by_sa) o pasa otra foto (un retrato oficial de dominio público).`};
+    case 'gfdl':
+      return {clase, permitida: false, aviso: `Licencia ${l}: obliga a acompañar el texto entero de la GFDL; no se usa. Pasa otra foto.`};
+    default:
+      return {clase, permitida: false, aviso: `Licencia "${l || 'desconocida'}": no consta como dominio público, CC0 ni CC BY; no se usa.`};
+  }
+};
+
+// Anchos de miniatura estándar de Wikimedia (los demás se generan aparte y pueden limitarse): se pide el primero que
+// alcance el ancho deseado.
+const ANCHOS_ESTANDAR = [120, 250, 330, 500, 960, 1280, 1920];
+export const anchoEstandar = (w) => ANCHOS_ESTANDAR.find((a) => a >= w) ?? ANCHOS_ESTANDAR[ANCHOS_ESTANDAR.length - 1];
 
 /** Datos de la foto en Commons: miniatura del ancho pedido, licencia, autor, crédito y página del archivo. */
 export async function infoImagen(archivo, ancho = 960, idioma = 'es') {
@@ -324,18 +374,27 @@ async function retratoDeQid(qid, {ancho = 960, idioma = 'es', refrescar = false}
  *   {pais, cargo}       titular vigente: cargo = 'jefe-estado' (P35) o 'jefe-gobierno' (P6)
  * Opciones: ancho (px de la miniatura, 960 por defecto), idioma ('es'), refrescar (ignora la caché).
  */
-export async function obtenerRetrato({nombre, qid, pais, cargo = 'jefe-estado', ancho = 960, idioma = 'es', refrescar = false} = {}) {
+export async function obtenerRetrato({nombre, qid, pais, cargo = 'jefe-estado', ancho = 960, idioma = 'es', refrescar = false,
+  licencias = 'abiertas'} = {}) {
   let extra = {};
   if (!qid && pais) {
     const l = await liderVigente(pais, cargo, idioma);
     qid = l.qid;
-    extra = {cargo: l.cargo, pais: l.pais, desde: l.desde};
+    extra = {cargo: l.cargo, pais: l.pais, qPais: l.qPais, desde: l.desde, otros: l.otros};
   } else if (!qid && nombre) {
     qid = await buscarPersona(nombre, idioma);
   }
   if (!qid) throw new Error('Falta el nombre, el Q-id o el país del líder.');
-  const r = await retratoDeQid(qid, {ancho: Math.max(120, Math.min(1920, Number(ancho) || 960)), idioma, refrescar});
-  return {...r, ...extra};
+  const r = await retratoDeQid(qid, {ancho: anchoEstandar(Math.max(120, Math.min(1920, Number(ancho) || 960))), idioma, refrescar});
+  // Licencia: 'abiertas' (por defecto: dominio público, CC0, CC BY), 'by-sa' (también copyleft, con aviso) o 'todas'
+  // (no rechaza nada: para la hoja de revisión, que enseña la clase de cada una).
+  const lic = clasificarLicencia(r.licencia, {autor: r.autor, credito: r.credito, aceptarBySa: licencias === 'by-sa'});
+  if (!lic.permitida && licencias !== 'todas') {
+    const e = new Error(`${r.nombre}: ${lic.aviso}`);
+    e.datos = {nombre: r.nombre, qid: r.qid, licencia: r.licencia, autor: r.autor, fuente: r.fuente, ...lic, ...extra};
+    throw e;
+  }
+  return {...r, ...extra, ...lic};
 }
 
 // ── Ruta HTTP para el puente (GET /retrato?nombre=… | ?pais=USA&cargo=jefe-estado | ?qid=Q22686) ──────────────────
@@ -344,13 +403,14 @@ export async function rutaRetrato(url, res, cabeceras = {}) {
   const q = Object.fromEntries(url.searchParams);
   try {
     const r = await obtenerRetrato({nombre: q.nombre, qid: q.qid, pais: q.pais, cargo: q.cargo, ancho: q.ancho,
-      idioma: q.idioma, refrescar: q.refrescar === '1'});
+      idioma: q.idioma, refrescar: q.refrescar === '1', licencias: q.licencias});
     delete r.rutaLocal;
     res.writeHead(200, {'Content-Type': 'application/json; charset=utf-8', ...cabeceras});
     res.end(JSON.stringify({ok: true, ...r}));
   } catch (e) {
-    res.writeHead(404, {'Content-Type': 'application/json; charset=utf-8', ...cabeceras});
-    res.end(JSON.stringify({ok: false, error: e.message}));
+    // 422 si la foto existe pero su licencia no vale (con la clase y el autor, para explicarlo); 404 si no hay foto.
+    res.writeHead(e.datos ? 422 : 404, {'Content-Type': 'application/json; charset=utf-8', ...cabeceras});
+    res.end(JSON.stringify({ok: false, error: e.message, ...(e.datos ?? {})}));
   }
 }
 
@@ -362,10 +422,10 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     const i = a.indexOf(`--${k}`);
     return i >= 0 ? a[i + 1] : undefined;
   };
-  const conValor = new Set(['--qid', '--pais', '--cargo', '--ancho', '--idioma']);
+  const conValor = new Set(['--qid', '--pais', '--cargo', '--ancho', '--idioma', '--licencias']);
   const libres = a.filter((x, i) => !x.startsWith('--') && !(i > 0 && conValor.has(a[i - 1])));
   obtenerRetrato({nombre: libres.join(' ') || undefined, qid: opt('qid'), pais: opt('pais'), cargo: opt('cargo'),
-    ancho: opt('ancho'), idioma: opt('idioma'), refrescar: a.includes('--refrescar')})
+    ancho: opt('ancho'), idioma: opt('idioma'), refrescar: a.includes('--refrescar'), licencias: opt('licencias')})
     .then((r) => {
       const {dataUrl, ...resto} = r;
       console.log(JSON.stringify({...resto, dataUrl: `${dataUrl.slice(0, 40)}… (${dataUrl.length} caracteres)`}, null, 2));
