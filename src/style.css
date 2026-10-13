@@ -110,7 +110,7 @@ h3 { margin: 0 0 9px; font-size: 11px; text-transform: uppercase; letter-spacing
 #mapa canvas { filter: var(--mm-filtro, none); }
 .optica { position: absolute; inset: 0; pointer-events: none; }
 .optica.dof { backdrop-filter: blur(var(--mm-blur, 0px)); opacity: var(--mm-dof, 0);
-  mask-image: linear-gradient(to bottom, #000 0%, rgba(0,0,0,.85) 18%, transparent 36%, transparent 82%, rgba(0,0,0,.55) 100%); }
+  mask-image: linear-gradient(to bottom, #000 0%, rgba(0,0,0,.7) 12%, transparent 26%, transparent 86%, rgba(0,0,0,.45) 100%); }
 .optica.lift { background: rgb(46,34,22); mix-blend-mode: screen; opacity: var(--mm-lift, 0); }
 .optica.calido { background: rgb(255,231,196); mix-blend-mode: soft-light; opacity: var(--mm-calido, 0); }
 #overlay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }

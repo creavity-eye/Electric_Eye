@@ -1,6 +1,7 @@
 import type {FilterSpecification, GeoJSONSource, Map as MapLibre} from 'maplibre-gl';
 import polygonClipping, {type MultiPolygon, type Polygon as PolyClip} from 'polygon-clipping';
 import {circulo, densificar, flechaGruesa, puntoEnLinea, recortar, rumboFinal, visibilidad} from './geo';
+import {dibujarBandera, hayBandera} from './banderas';
 import {silueta} from './iconos';
 import {fijarModelos, modeloPara, type Modelo3d} from './modelos3d';
 import type {ElemPin, Elemento, Proyecto} from './proyecto';
@@ -95,7 +96,7 @@ const suave = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2,
 // ── Fichas hexagonales de pie ──────────────────────────────────────────────────────
 
 const idFicha = (e: ElemPin) =>
-  ['ficha', e.color, e.fondo ?? 'color', e.icono ?? '', e.imagen ? claveImagen(e.imagen) : '', e.forma ?? 'hexagono']
+  ['ficha', e.color, e.fondo ?? 'color', e.icono ?? '', e.imagen ? claveImagen(e.imagen) : '', e.forma ?? 'hexagono', e.bandera ?? '']
     .map(encodeURIComponent).join('|');
 
 /** Hexágono aplastado (visto en perspectiva) para las peanas. */
@@ -212,7 +213,7 @@ const hexagono = (c: CanvasRenderingContext2D, cx: number, cy: number, r: number
 };
 
 const dibujarFicha = (id: string, soloCara = false) => {
-  const [, color, fondo, icono, clave, forma] = id.split('|').map(decodeURIComponent);
+  const [, color, fondo, icono, clave, forma, bandera] = id.split('|').map(decodeURIComponent);
   if (forma === 'peana' && !soloCara) return dibujarPeana(color, icono);
   if (forma === 'unidad') return dibujarUnidad(color, icono);
   const W = 168;
@@ -226,15 +227,20 @@ const dibujarFicha = (id: string, soloCara = false) => {
       c.shadowOffsetY = 4;
       // Canto de la ficha (grosor): da volumen, como una pieza de juego de mesa.
       hexagono(c, cx, cy + 9, 76);
-      c.fillStyle = '#B9B2A6';
+      c.fillStyle = fondo === 'blanco' ? '#B9B5AE' : oscurecer(color, 0.4);
       c.fill();
       c.shadowColor = 'transparent';
     }
+    // Como las fichas de CaspianReport: cartón del color del bando de punta a punta (sin marco blanco), con un
+    // filo apenas más oscuro y una luz suave de arriba.
     hexagono(c, cx, cy, 76);
-    c.fillStyle = '#FFFFFF';
+    c.fillStyle = fondo === 'blanco' ? '#D9D5CE' : oscurecer(color, 0.22);
     c.fill();
-    hexagono(c, cx, cy, 66);
-    c.fillStyle = fondo === 'blanco' ? '#FFFFFF' : color;
+    hexagono(c, cx, cy, 71);
+    const carton = c.createLinearGradient(cx - 50, cy - 70, cx + 50, cy + 70);
+    carton.addColorStop(0, fondo === 'blanco' ? '#FFFFFF' : aclarar(color, 0.12));
+    carton.addColorStop(1, fondo === 'blanco' ? '#ECEAE6' : oscurecer(color, 0.06));
+    c.fillStyle = carton;
     c.fill();
     const img = clave ? imagenes.get(clave) : undefined;
     if (img) {
@@ -249,7 +255,7 @@ const dibujarFicha = (id: string, soloCara = false) => {
       c.save();
       c.translate(cx - 50, cy - 50 + 2);
       c.translate(50, 50);
-      c.scale(1.02, 1.02);
+      c.scale(1.18, 1.18);
       c.translate(-50, -50);
       const tinta = c.createLinearGradient(0, 0, 100, 100);
       tinta.addColorStop(0, fondo === 'blanco' ? '#3A5280' : '#3A332B');
@@ -274,6 +280,7 @@ const dibujarFicha = (id: string, soloCara = false) => {
       g.fillRect(0, 0, W, H);
       c.drawImage(t, 0, 0);
     }
+    if (bandera && hayBandera(bandera)) dibujarBandera(c, bandera, cx + 44, cy - 46, 15);
   });
 };
 
@@ -304,7 +311,7 @@ const caraDe = (e: ElemPin) => {
     })) : aCanvas(dibujarFicha(id, true));
     caras.set(id, cv);
   }
-  return {cara: cv, clave: id};
+  return {cara: cv, clave: id, fondo: e.fondo};
 };
 
 // ── Imágenes generadas en tiempo de ejecución ──────────────────────────────────────
@@ -434,9 +441,25 @@ const rotulosDeLaHistoria = (map: MapLibre, p: Proyecto, t: number) => {
     }
   }
   for (const l of map.getStyle().layers) {
-    if (!/^(ciudades-|mares$)/.test(l.id)) continue;
-    const vis = activo ? 'none' : 'visible';
-    if (map.getLayoutProperty(l.id, 'visibility') !== vis) map.setLayoutProperty(l.id, 'visibility', vis);
+    if (l.id === 'mares') {
+      const vis = activo ? 'none' : 'visible';
+      if (map.getLayoutProperty(l.id, 'visibility') !== vis) map.setLayoutProperty(l.id, 'visibility', vis);
+      continue;
+    }
+    if (!l.id.startsWith('ciudades-')) continue;
+    // Como en CaspianReport: aunque el mapa se centre en la historia, las capitales siguen ahí (punto amarillo y
+    // nombre en cursiva) para situar al espectador. Las demás ciudades solo si el mapa no se limita a la historia.
+    const capaCiudad = map.getLayer(l.id)!;
+    let reg = filtroOriginal.get(capaCiudad);
+    if (!reg) {
+      reg = {orig: map.getFilter(l.id), clave: '\u0000'};
+      filtroOriginal.set(capaCiudad, reg);
+    }
+    const clave = activo ? 'capitales' : '*';
+    if (reg.clave !== clave) {
+      reg.clave = clave;
+      map.setFilter(l.id, (activo ? ['all', reg.orig ?? true, ['==', ['get', 'capital'], 1]] : reg.orig) as FilterSpecification);
+    }
   }
 };
 
@@ -633,7 +656,7 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
         const mp = barrido(e.iso, e.direccion, f * e.hasta_fraccion);
         if (mp && mp.length) {
           territorios.push({type: 'Feature', properties: {color: e.color, op: op * e.opacidad * (e.trama ? 0.25 : 1),
-            borde: oscurecer(e.color, 0.55)}, geometry: {type: 'MultiPolygon', coordinates: mp}});
+            borde: oscurecer(e.color, 0.8)}, geometry: {type: 'MultiPolygon', coordinates: mp}});
           if (e.trama) {
             const img = idTrama(e.color, e.color2);
             if (!map.hasImage(img)) map.addImage(img, dibujarTrama(e.color, e.color2), {pixelRatio: 2});
@@ -667,7 +690,7 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
     if (!estadoPaises.has(iso)) map.setFeatureState({source: 'ne-paises', id: iso}, {op: 0, opBorde: 0});
   }
   for (const [iso, s] of estadoPaises) {
-    map.setFeatureState({source: 'ne-paises', id: iso}, {color: s.color, op: s.op, borde: oscurecer(s.color, 0.55), opBorde: s.opBorde});
+    map.setFeatureState({source: 'ne-paises', id: iso}, {color: s.color, op: s.op, borde: oscurecer(s.color, 0.8), opBorde: s.opBorde});
   }
   paisesActivos.set(map, new Set(estadoPaises.keys()));
 };
@@ -675,6 +698,15 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
 export const olvidarEstado = (map: MapLibre) => paisesActivos.delete(map);
 
 /** Mezcla el color con negro: borde del país resaltado, como la tinta del canto. */
+/** Mezcla un color con blanco (k = 0 igual, 1 blanco). */
+export const aclarar = (hex: string, k: number) => {
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex);
+  if (!m) return hex;
+  const n = parseInt(m[1], 16);
+  const c = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => Math.round(v + (255 - v) * k));
+  return `#${c.map((v) => v.toString(16).padStart(2, '0')).join('')}`;
+};
+
 export const oscurecer = (hex: string, k: number) => {
   const m = /^#?([0-9a-f]{6})$/i.exec(hex);
   if (!m) return hex;

@@ -116,7 +116,7 @@ const coords = (e, campo = 'en') => {
 };
 
 // ── Elementos: valores por defecto del estilo Atlas ────────────────────────────────
-const BANDOS = {adversario: '#CB8C5B', aliado: '#5C844E', bloque: '#C74227', neutro: '#9C8F84'};
+const BANDOS = {adversario: '#D08A4E', aliado: '#6E9A55', bloque: '#C74227', neutro: '#8C8780'};
 const color = (c, porDefecto) => BANDOS[c] ?? c ?? porDefecto;
 
 /** Imagen para un recorte: ruta local, URL o data URL → data URL (el lienzo del vídeo no admite imágenes de otro origen). */
@@ -153,7 +153,8 @@ const completar = async (e) => {
       return {...base, tipo: 'pin', nombre: e.nombre ?? 'Ficha', en: coords(e), texto: e.texto ?? '', color: color(e.color, BANDOS.aliado),
         estilo: 'ficha', etiqueta: e.etiqueta ?? (e.texto ? 'papel' : 'ninguna'), icono: e.icono ?? '🪖', fondo: e.fondo ?? 'color',
         tamano: e.tamano ?? 1, fundido: e.fundido ?? 0.2,
-        forma: ['peana', 'unidad'].includes(e.forma) ? e.forma : 'hexagono', ...(e.rumbo != null ? {rumbo: Number(e.rumbo)} : {})};
+        forma: ['peana', 'unidad'].includes(e.forma) ? e.forma : 'hexagono', ...(e.rumbo != null ? {rumbo: Number(e.rumbo)} : {}),
+        ...(e.bandera ? {bandera: resolverIso(e.bandera).iso} : {})};
     case 'pin':
       return {...base, tipo: 'pin', nombre: e.nombre ?? e.texto ?? e.lugar ?? 'Pin', en: coords(e), texto: e.texto ?? String(e.lugar ?? '').toUpperCase(),
         color: color(e.color, BANDOS.bloque), estilo: e.estilo ?? 'pulso', etiqueta: e.etiqueta ?? 'papel', fundido: e.fundido ?? 0.3,

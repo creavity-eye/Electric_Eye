@@ -74,6 +74,8 @@ export type ElemPin = Base & {
   forma?: 'hexagono' | 'peana' | 'unidad';
   /** Rumbo de una unidad 3D (grados, 0 = norte): hacia dónde apunta el barco o el tanque. */
   rumbo?: number;
+  /** Banderita redonda en la esquina de la ficha (ISO-3 del país, p. ej. "IRQ"), como en CaspianReport. */
+  bandera?: string;
 };
 
 export type ElemTexto = Base & {

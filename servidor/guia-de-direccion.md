@@ -30,8 +30,8 @@ Taiwán), su nombre puede quedar fuera. Si debe leerse, añade un `texto` con el
 
 | Rol | Color | Uso |
 |---|---|---|
-| adversario | `#CB8C5B` naranja | País o bando foco del conflicto |
-| aliado | `#5C844E` verde | EE. UU., aliados, el que avanza |
+| adversario | `#D08A4E` naranja | País o bando foco del conflicto |
+| aliado | `#6E9A55` verde | EE. UU., aliados, el que avanza |
 | bloque | `#C74227` rojo | Amenaza, objetivos, rutas de ataque, bloque ideológico |
 | neutro | `#9C8F84` | Contexto |
 
@@ -58,6 +58,14 @@ Taiwán), su nombre puede quedar fuera. Si debe leerse, añade un `texto` con el
   `submarino`, `avion`, `helicoptero`, `dron`, `misil`, `explosion`, `ancla` (base naval), `nuclear`, `petroleo`,
   `fabrica`, `mando`, `satelite`, `infante`, y drones: `dron`, `dron-ala`, `shahed`, `enjambre`. (Los emojis de antes también valen: 🪖 ✈️ 🚢 🚀 💥 ⚓ ☢️ 🛢️ 🏭 ⭐.) Línea de frente = 4–10 fichas
   alineadas, separadas ~0,6–1° y con `desde` escalonado 0,15 s.
+  **Como CaspianReport**: la ficha es de cartón del color del bando, con la silueta negra (`soldado` es un soldado
+  de cuerpo entero con fusil) y una **banderita redonda** del país en la esquina: pon `"bandera": "IRQ"` (ISO-3 o
+  nombre del país) en cada ficha de un ejército. Hay banderas para los países de Oriente Medio, Europa, América y
+  Asia más habituales; si un país no tiene, la ficha sale sin bandera (no se inventa). Para las ramas de un ejército
+  (tierra, mar, aire), fichas con `"fondo": "blanco"` y el icono de cada una, en fila.
+  Colores de bando de la referencia: atacante/adversario naranja (`adversario`), defensor/aliado verde (`aliado`),
+  países que no intervienen gris (`#8C8780`). El mismo color pinta el país y sus fichas. Con más de 5 fichas en
+  pantalla usa `tamano` 0,55–0,7: en la referencia las fichas son pequeñas frente al país.
   Formas (`forma`), como en la referencia: `hexagono` (ficha de pie, por defecto), `peana` (soldado o tanque de
   pie sobre una base hexagonal del color del bando: para dibujar un frente, 4–8 en línea) y `unidad` (barco o
   avión pequeño y blanco con sombra y banderita del color del bando: para flotas y aviación).

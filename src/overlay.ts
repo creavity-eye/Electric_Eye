@@ -51,11 +51,13 @@ export const componerMapa = (
     t.filter = 'none';
     t.globalCompositeOperation = 'destination-in';
     const g = t.createLinearGradient(0, 0, 0, h);
+    // Como la lente de CaspianReport: el fondo (arriba) se desenfoca, pero la franja de foco es ancha y la acción,
+    // que suele estar en el tercio central, queda nítida.
     g.addColorStop(0, 'rgba(0,0,0,1)');
-    g.addColorStop(0.18, 'rgba(0,0,0,0.85)');
-    g.addColorStop(0.36, 'rgba(0,0,0,0)');
-    g.addColorStop(0.82, 'rgba(0,0,0,0)');
-    g.addColorStop(1, 'rgba(0,0,0,0.55)');
+    g.addColorStop(0.12, 'rgba(0,0,0,0.7)');
+    g.addColorStop(0.26, 'rgba(0,0,0,0)');
+    g.addColorStop(0.86, 'rgba(0,0,0,0)');
+    g.addColorStop(1, 'rgba(0,0,0,0.45)');
     t.fillStyle = g;
     t.fillRect(0, 0, w, h);
     ctx.drawImage(tmp, 0, 0);

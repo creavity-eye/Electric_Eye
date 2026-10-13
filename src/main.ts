@@ -424,7 +424,7 @@ const cRango = (etq: string, v: number, set: (n: number) => void, min: number, m
   i.addEventListener('change', () => cambio(() => set(Number(i.value))));
   return campo(etq, i);
 };
-const MUESTRAS = ['#CB8C5B', '#5C844E', '#C74227', '#C44A33', '#B3261E', '#E0402B', '#C9A84C', '#F2C230', '#50B5A2', '#3B82F6', '#73247D', '#1A1A17', '#FFFFFF'];
+const MUESTRAS = ['#D08A4E', '#6E9A55', '#8C8780', '#C74227', '#C44A33', '#B3261E', '#E0402B', '#C9A84C', '#F2C230', '#50B5A2', '#3B82F6', '#73247D', '#1A1A17', '#FFFFFF'];
 const cColor = (etq: string, v: string, set: (s: string) => void) => {
   const cont = el('div', {className: 'colores'});
   const i = el('input', {type: 'color', value: v});
@@ -503,6 +503,7 @@ function controlesFicha(e: Extract<Elemento, {tipo: 'pin'}>): HTMLElement[] {
     cTexto('…o texto corto', e.icono ?? '', (s) => (e.icono = s.slice(0, 4))),
     campo('…o imagen (retrato, logo)', archivo),
     ...(e.imagen ? [quitar] : []),
+    cTexto('Bandera (país, ISO-3: IRQ, USA…)', e.bandera ?? '', (s) => (e.bandera = s.trim().toUpperCase().slice(0, 3) || undefined)),
     fila(
       cSelect('Fondo', e.fondo ?? 'color', [['color', 'Del color'], ['blanco', 'Blanco']], (v) => (e.fondo = v)),
       cNum('Tamaño', e.tamano ?? 1, (n) => (e.tamano = Math.max(0.3, Math.min(3, n))), {min: 0.3, max: 3, paso: 0.1}),

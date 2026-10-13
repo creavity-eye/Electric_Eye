@@ -22,6 +22,8 @@ export type Modelo3d = {
   /** Para fichas y peanas: imagen de la cara (icono, retrato) y su clave para reutilizarla. */
   cara?: HTMLCanvasElement;
   clave?: string;
+  /** Fichas: 'blanco' para las de emblema sobre blanco. */
+  fondo?: string;
 };
 
 const SINONIMOS: Record<string, string> = {
@@ -104,23 +106,30 @@ const texturaDe = (cv: HTMLCanvasElement) => {
 const cartel = (g: THREE.Group, cv: HTMLCanvasElement, ancho: number, alto: number, z: number, y = 0) => {
   const o = new THREE.Mesh(new THREE.PlaneGeometry(ancho, alto),
     // Sin brillo: la cara es una impresión, como en una ficha de juego de mesa.
-    new THREE.MeshBasicMaterial({map: texturaDe(cv), color: '#F2EFEA', transparent: true, alphaTest: 0.35, side: THREE.DoubleSide}));
+    new THREE.MeshBasicMaterial({map: texturaDe(cv), color: '#FFFFFF', transparent: true, alphaTest: 0.35, side: THREE.DoubleSide}));
   o.rotation.x = Math.PI / 2;
   o.position.set(0, y, z);
   g.add(o);
   return o;
 };
 
+const oscurecerHex = (hex: string, k: number) => {
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex);
+  if (!m) return hex;
+  const n = parseInt(m[1], 16);
+  return `#${[(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => Math.round(v * (1 - k)).toString(16).padStart(2, '0')).join('')}`;
+};
+
 const CONSTRUCTORES: Record<string, (m: Mats, d?: Modelo3d) => THREE.Group> = {
   // Ficha hexagonal de pie, de verdad en 3D: disco de seis lados con grosor, canto claro y la cara impresa.
   ficha: (m, d) => {
     const g = new THREE.Group();
-    const cuerpo = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.09, 6), [mat('#C9C1B4'), m.casco, m.casco]);
-    cuerpo.position.z = 0.53;
+    // Canto de cartón del color del bando (como las fichas de CaspianReport), sin patita: la ficha se apoya en su arista.
+    const canto = mat(d?.fondo === 'blanco' ? '#CFCBC4' : oscurecerHex(d?.color ?? '#B08A5B', 0.35));
+    const cuerpo = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.09, 6), [canto, canto, canto]);
+    cuerpo.position.z = 0.5;
     g.add(cuerpo);
-    if (d?.cara) cartel(g, d.cara, 1.105, 1.105, 0.53, -0.047);
-    // Patita que la sostiene, como una pieza de juego de mesa.
-    caja(g, m.gris, 0.36, 0.22, 0.03, 0, 0.0, 0.015);
+    if (d?.cara) cartel(g, d.cara, 1.105, 1.105, 0.5, -0.047);
     return g;
   },
   // Peana: base hexagonal del color del bando con la figura de pie encima.

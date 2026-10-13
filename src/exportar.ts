@@ -13,7 +13,7 @@ import {
 import {desfaseZoom, type Vista, vistaEn} from './camara';
 import {precargarModelos} from './modelos3d';
 import {aplicarElementos, precargarGeometrias, precargarImagenes, registrarImagenes} from './capas';
-import {construirEstilo, fijarDetalleRelieve, paletaDe} from './estilos';
+import {construirEstilo, fijarDetalleRelieve, paletaDe, tamanoTeselaDetalle} from './estilos';
 import {cargarFuentes, componerMapa, pintarOverlay} from './overlay';
 import type {Proyecto} from './proyecto';
 
@@ -46,7 +46,7 @@ const conGpu = () => {
  * largos, a 2–3 niveles por debajo del más alto): desde ahí solo se escalan y no cambian de dibujo.
  * Medido con la RTX 4050 del usuario: esas tres capas eran el 50 % del hervor.
  */
-const fijarNivelDeDetalle = (estilo: maplibregl.StyleSpecification, p: Proyecto, anchoCss: number) => {
+const fijarNivelDeDetalle = (estilo: maplibregl.StyleSpecification, p: Proyecto, anchoCss: number, ss: number) => {
   const desfase = desfaseZoom((anchoCss * p.alto) / p.ancho);
   const zooms = p.camara.map((k) => k.zoom + desfase);
   if (!zooms.length) return; // cámara quieta: no hay cambios de nivel
@@ -55,6 +55,14 @@ const fijarNivelDeDetalle = (estilo: maplibregl.StyleSpecification, p: Proyecto,
   const limite = (atras: number, tope: number) => Math.max(0, Math.min(tope, Math.max(Math.floor(zMin), Math.floor(zMax) - atras)));
   const fuentes = estilo.sources as Record<string, {type: string; maxzoom?: number}>;
   if (fuentes['relieve-fijo']) fuentes['relieve-fijo'].maxzoom = limite(2, 7);
+  // Relieve nítido: teselas más pequeñas según la densidad del vídeo (= más niveles de detalle) y nivel fijo.
+  const det = fuentes['dem-detalle'] as {maxzoom?: number; tileSize?: number} | undefined;
+  if (det) {
+    det.tileSize = tamanoTeselaDetalle((p.ancho / anchoCss) * ss);
+    // MapLibre pide teselas de zoom ≈ zoom + log2(512 / tamaño): con 64 px, tres niveles más que el mapa.
+    const extra = Math.log2(512 / det.tileSize);
+    det.maxzoom = Math.max(0, Math.min(12, Math.max(Math.floor(zMin), Math.floor(zMax) - 2) + extra));
+  }
   for (const id of ['ne-paises', 'ne-batimetria', 'ne-fronteras']) {
     if (fuentes[id]) fuentes[id].maxzoom = limite(3, 14);
   }
@@ -84,12 +92,12 @@ class Renderizador {
   async iniciar() {
     await Promise.all([precargarImagenes(this.p), precargarGeometrias(), cargarFuentes(), precargarModelos()]);
     const estilo = await construirEstilo(this.p.estilo, this.p.opciones, this.p.preset);
-    if (new URLSearchParams(location.search).get('antes') !== '1') fijarNivelDeDetalle(estilo, this.p, this.anchoCss);
     // Supermuestreo: con tarjeta gráfica el mapa se dibuja al doble de resolución y se reduce al componer.
     // Así el detalle fino (relieve, costas) no centellea al moverse la cámara. Sin GPU costaría 4 veces más.
     const q = new URLSearchParams(location.search);
     const forzado = q.get('antes') === '1' ? 1 : Number(q.get('ss'));
     this.ss = forzado === 1 || forzado === 2 ? forzado : conGpu() ? 2 : 1;
+    if (q.get('antes') !== '1') fijarNivelDeDetalle(estilo, this.p, this.anchoCss, this.ss);
     this.map = new maplibregl.Map({
       container: this.cont,
       style: estilo,

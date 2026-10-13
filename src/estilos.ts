@@ -232,7 +232,16 @@ const fuentesRelieve = (): Record<string, SourceSpecification> => ({
   'dem-sombra': {type: 'raster-dem', tiles: [FUENTES.terreno], encoding: 'terrarium', tileSize: 256, maxzoom: 5,
     attribution: ATRIBUCION.terreno},
   'dem-3d': {type: 'raster-dem', tiles: [FUENTES.terreno], encoding: 'terrarium', tileSize: 256, maxzoom: 13},
+  // Relieve nítido estilo atlas grabado (como CaspianReport): sombreado calculado de la elevación real. Las teselas
+  // se piden más pequeñas cuanto más densa es la pantalla, para que cada píxel tenga su dato de altura (si no,
+  // en vídeo 1080 el relieve sale borroso). Al exportar se fija un solo nivel de detalle: no hierve.
+  'dem-detalle': {type: 'raster-dem', tiles: [FUENTES.terreno], encoding: 'terrarium', tileSize: tamanoTeselaDetalle(),
+    maxzoom: 12, attribution: ATRIBUCION.terreno},
 });
+
+/** Tamaño de tesela del relieve nítido según la densidad de pantalla (128 a 1x, 64 a 2x o más): un nivel extra de detalle. */
+export const tamanoTeselaDetalle = (densidad = typeof devicePixelRatio === 'number' ? devicePixelRatio : 1) =>
+  256 / 2 ** Math.max(1, Math.min(2, Math.round(Math.log2(Math.max(1, densidad))) + 1));
 
 // Rampa hipsométrica (m): fondo marino, costa, llanura, meseta, montaña, nieve.
 const RAMPA_ALTITUD: [number, string][] = [
@@ -315,9 +324,9 @@ const capasBase = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rampa: [number, s
   // cambiaban de forma de un fotograma a otro y la costa parecía hervir.
   capas.push({id: 'mm-pais-sombra', type: 'line', source: 'ne-paises', layout: UNIONES, paint: {
     'line-color': '#2A1C10',
-    'line-opacity': ['*', 0.45, ['coalesce', ['feature-state', 'opBorde'], 0]],
-    'line-width': ['interpolate', ['linear'], ['zoom'], 2, 3, 6, 9, 9, 16],
-    'line-blur': ['interpolate', ['linear'], ['zoom'], 2, 3, 6, 8, 9, 14],
+    'line-opacity': ['*', 0.18, ['coalesce', ['feature-state', 'opBorde'], 0]],
+    'line-width': ['interpolate', ['linear'], ['zoom'], 2, 2, 6, 4, 9, 7],
+    'line-blur': ['interpolate', ['linear'], ['zoom'], 2, 2, 6, 4, 9, 6],
     'line-translate': [2, 5], 'line-translate-anchor': 'viewport',
   }});
   // Resaltado de países por feature-state: color y opacidad cambian por fotograma.
@@ -341,6 +350,23 @@ const capasBase = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rampa: [number, s
       'raster-opacity': ['interpolate', ['linear'], ['zoom'], 5.5, Math.min(1, 0.35 + c.intensidadRelieve),
         7, Math.min(1, 0.35 + c.intensidadRelieve) * 0.55, 8.5, Math.min(1, 0.35 + c.intensidadRelieve) * 0.3] as unknown as ExpressionSpecification,
       'raster-fade-duration': 0, 'raster-resampling': 'linear'}});
+    // Encima, el relieve nítido: sombras pardas y luces cálidas que tiñen el color del país sin taparlo.
+    if (id === 'atlas' || id === 'documental' || id === 'geopolitico') {
+      capas.push({id: 'relieve-detalle', type: 'hillshade', source: 'dem-detalle', paint: {
+        'hillshade-method': 'combined',
+        'hillshade-exaggeration': ['interpolate', ['linear'], ['zoom'], 3, 0.7, 6, 0.9, 9, 1],
+        'hillshade-shadow-color': 'rgba(48,28,12,0.95)',
+        'hillshade-highlight-color': 'rgba(255,250,240,0.5)',
+        'hillshade-accent-color': 'rgba(48,28,12,0.35)',
+        'hillshade-illumination-direction': 315,
+      }} as LayerSpecification);
+    }
+    // El relieve es solo de tierra: el mar se vuelve a pintar encima (terrazas lisas, como en la referencia).
+    if (id === 'atlas') {
+      capas.push({id: 'mar-encima', type: 'fill', source: 'ne-batimetria', paint: {
+        'fill-color': ['step', ['get', 'prof'], ...TERRAZAS_ATLAS] as unknown as ExpressionSpecification,
+        'fill-antialias': false}});
+    }
   }
 
   if (esVectorPropio) {
@@ -389,7 +415,7 @@ const capasAnotacion = (c: Paleta): LayerSpecification[] => [
   {id: 'mm-pais-borde', type: 'line', source: 'ne-paises', layout: UNIONES, paint: {
     'line-color': ['coalesce', ['feature-state', 'borde'], c.frontera],
     'line-opacity': ['coalesce', ['feature-state', 'opBorde'], 0],
-    'line-width': ['interpolate', ['linear'], ['zoom'], 1, 1.2, 5, 2.4, 9, 4],
+    'line-width': ['interpolate', ['linear'], ['zoom'], 1, 0.8, 5, 1.3, 9, 2.2],
   }},
   {id: 'mm-territorio-borde', type: 'line', source: 'mm-territorios', layout: UNIONES, paint: {
     'line-color': ['get', 'borde'], 'line-opacity': ['get', 'op'],
@@ -463,8 +489,8 @@ const capasEtiquetas = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rot: NonNull
       {id: `ciudades-punto-${sufijo}`, type: 'circle', source: 'ne-ciudades', minzoom,
         filter: ['all', ['>=', ['get', 'rank'], minRank], ['<=', ['get', 'rank'], maxRank]],
         paint: atlas
-          ? {'circle-color': c.ciudad, 'circle-radius': ['case', ['==', ['get', 'capital'], 1], 5.5, 4.2],
-            'circle-stroke-color': '#5A4A1E', 'circle-stroke-width': 0.8, 'circle-pitch-alignment': 'map'}
+          ? {'circle-color': c.ciudad, 'circle-radius': ['case', ['==', ['get', 'capital'], 1], 9, 7],
+            'circle-stroke-color': '#3A3018', 'circle-stroke-width': 1.1, 'circle-pitch-alignment': 'map'}
           : {'circle-color': c.ciudad, 'circle-radius': ['case', ['==', ['get', 'capital'], 1], 4.2, 3],
             'circle-stroke-color': c.haloCiudad, 'circle-stroke-width': 1.2}},
       {id: `ciudades-texto-${sufijo}`, type: 'symbol', source: 'ne-ciudades', minzoom,
@@ -490,14 +516,14 @@ const capasEtiquetas = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rot: NonNull
       'text-field': rot.mayusculas === false ? nombre(o) : ['upcase', nombre(o)], 'text-font': fPais,
       // La escala va dentro de cada parada: "zoom" solo puede ir en el interpolate de primer nivel.
       'text-size': ['interpolate', ['linear'], ['zoom'],
-        1, ['*', (rot.escala ?? 1) * (atlas ? 1.25 : 1), ['-', 12, ['/', ['get', 'rank'], 2]]],
-        4, ['*', (rot.escala ?? 1) * (atlas ? 1.5 : 1), ['-', 18, ['/', ['get', 'rank'], 2]]],
+        1, ['*', (rot.escala ?? 1) * (atlas ? 1.5 : 1), ['-', 12, ['/', ['get', 'rank'], 2]]],
+        4, ['*', (rot.escala ?? 1) * (atlas ? 3.4 : 1), ['-', 18, ['/', ['get', 'rank'], 2]]],
         // A zoom alto, los países pequeños (Taiwán, Hong Kong) no deben tapar la isla con un rótulo enorme.
-        7, ['*', (rot.escala ?? 1) * (atlas ? 1.5 : 1), ['-', 26, ['*', 2, ['get', 'rank']]]]],
-      'text-letter-spacing': rot.espaciado ?? (atlas ? 0.38 : 0.14), 'text-max-width': atlas ? 16 : 7,
+        7, ['*', (rot.escala ?? 1) * (atlas ? 3 : 1), ['-', 26, ['*', 2, ['get', 'rank']]]]],
+      'text-letter-spacing': rot.espaciado ?? (atlas ? 0.5 : 0.14), 'text-max-width': atlas ? 30 : 7,
       'symbol-sort-key': ['coalesce', ['get', 'min_label'], 5], 'text-padding': 6},
     paint: atlas
-      ? {'text-color': c.etiquetaPais, 'text-halo-color': c.haloPais, 'text-halo-width': 0.8, 'text-halo-blur': 1}
+      ? {'text-color': c.etiquetaPais, 'text-opacity': 0.9, 'text-halo-color': 'rgba(255,248,236,0.35)', 'text-halo-width': 1, 'text-halo-blur': 1.5}
       : {'text-color': c.etiquetaPais, 'text-halo-color': c.haloPais, 'text-halo-width': 1.4, 'text-halo-blur': 0.5}});
   }
   return capas;
