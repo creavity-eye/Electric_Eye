@@ -1,0 +1,15 @@
+Diagnóstico de hervor · El bloqueo - Taiwán · 13/10/2026, 8:54:21 a. m.
+Tarjeta: ANGLE (NVIDIA, NVIDIA GeForce RTX 4050 Laptop GPU (0x000028E1) Direct3D11 vs_5_0 ps_5_0, D3D11) (GPU)
+
+completo                                   hervor  0.708  p90  2.024  (referencia)
+sin relieve                                hervor  0.533  p90  1.598    25 % menos
+sin bordes/costa                           hervor  0.615  p90  1.571    13 % menos
+sin terrazas del mar                       hervor  0.623  p90  1.855    12 % menos
+sin foco (velo)                            hervor  0.721  p90  2.219    -2 % menos
+sin relleno de países                      hervor  0.724  p90  2.219    -2 % menos
+sin rutas                                  hervor  0.692  p90   2.01     2 % menos
+sin efectos (desenfoque, viñeta, color)    hervor  1.343  p90  2.723   -90 % menos
+sin piezas 3D                              hervor  0.751  p90  2.024    -6 % menos
+sin supermuestreo                          hervor  0.701  p90  1.967     1 % menos
+
+Lo que más hierve: relieve
