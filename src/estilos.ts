@@ -75,14 +75,16 @@ export type Paleta = {
 };
 
 export const PALETAS: Record<EstiloId, Paleta> = {
-  // Atlas 3D: colores medidos en la referencia (referencias/caspian-report-ficha.md).
+  // Atlas 3D: colores medidos en los fotogramas de CaspianReport (parches de 9×9 en llano, sin viñeta).
+  // Crema #F5E2D1; plataforma marina, lagos y ríos #C6D1CB (es la crema multiplicada por 0,81/0,92/0,97);
+  // fronteras negras al 10 % (oscurecen ×0,90); rótulos negros sin halo; punto de ciudad amarillo limón.
   atlas: {
-    espacio: '#E8DCCB', oceano: '#C4CEC8', tierra: '#F2DFCF', frontera: 'rgba(120,104,90,0.75)', costa: 'rgba(0,0,0,0)',
-    provincia: 'rgba(120,104,90,0.35)', rio: '#A9C3C4', lago: '#BACCC9',
-    etiquetaPais: '#3E362F', haloPais: 'rgba(242,223,207,0.55)', ciudad: '#F2E21E', ciudadTexto: '#1E1A16',
-    haloCiudad: 'rgba(242,223,207,0.75)', mar: '#4F7F88', sombra: '#6A5A4C', luz: '#FFFDF8', intensidadRelieve: 0.55,
-    politico: ['#F2DFCF'],
-    acento: '#CB8C5B',
+    espacio: '#E8DCCB', oceano: '#C6D1CB', tierra: '#F5E2D1', frontera: 'rgba(0,0,0,0.10)', costa: 'rgba(0,0,0,0)',
+    provincia: 'rgba(120,104,90,0.35)', rio: '#C6D1CB', lago: '#C6D1CB',
+    etiquetaPais: '#000000', haloPais: 'rgba(0,0,0,0)', ciudad: '#FAFF0A', ciudadTexto: '#0D0D0D',
+    haloCiudad: 'rgba(0,0,0,0)', mar: '#4F7F88', sombra: '#6A5A4C', luz: '#FFFDF8', intensidadRelieve: 0.55,
+    politico: ['#F5E2D1'],
+    acento: '#E29D64',
   },
   // Papel de escritorio: crema, azul grisáceo, tinta marrón. El registro documental.
   documental: {
@@ -177,13 +179,21 @@ const abs = (ruta: string) => new URL(ruta, document.baseURI).href;
 export const FUENTE_MEDIA = ['Noto Sans Medium'];
 export const FUENTE_REGULAR = ['Noto Sans Regular'];
 export const FUENTE_CURSIVA = ['Noto Sans Italic'];
-// Serifas generadas con scripts/generar-glifos.py (Cinzel y EB Garamond, OFL).
+// Serifas generadas con scripts/generar-glifos.py (Cinzel, EB Garamond y Tinos, OFL).
 export const FUENTE_ROMANA = ['Cinzel Bold'];
 export const FUENTE_SERIFA = ['EB Garamond Medium'];
 export const FUENTE_SERIFA_CURSIVA = ['EB Garamond Italic'];
+// Atlas: Times en negrita (países) y negrita cursiva (ciudades), como en CaspianReport. Tinos es la Times abierta
+// (misma métrica que Times New Roman). Una sola fuente por pila: el servidor de glifos no combina pilas.
+export const FUENTE_TIMES = ['Tinos Bold'];
+export const FUENTE_TIMES_CURSIVA = ['Tinos Bold Italic'];
 
-/** Colores que da la elección de estilo a los elementos nuevos (bandos). */
-export const BANDOS: Record<string, string> = {adversario: '#CB8C5B', aliado: '#5C844E', bloque: '#C74227'};
+/**
+ * Colores que da la elección de estilo a los elementos nuevos (bandos), medidos en la referencia. `neutro` y
+ * `tercero` son el gris de Laos; `neutral` (alias `neutral_claro` en el MCP), la crema grisácea de Camboya.
+ */
+export const BANDOS: Record<string, string> = {adversario: '#E29D64', aliado: '#679759', bloque: '#DD2736',
+  neutro: '#9A9084', tercero: '#9A9084', neutral: '#D2C3B4'};
 
 const nombre = (o: OpcionesEstilo): ExpressionSpecification =>
   o.idioma === 'es'
@@ -203,7 +213,8 @@ const fuentesBase = (): Record<string, SourceSpecification> => ({
   'ne-etiquetas': {type: 'geojson', data: abs('data/paises-etiquetas.geojson')},
   'ne-ciudades': {type: 'geojson', data: abs('data/ciudades.geojson')},
   'ne-rios': {type: 'geojson', data: abs('data/rios.geojson'), tolerance: 0.5},
-  'ne-lagos': {type: 'geojson', data: abs('data/lagos.geojson')},
+  // Cada lago lleva el iso del país en el que cae (scripts/lagos-por-pais.py): el resaltado del país le pone estado.
+  'ne-lagos': {type: 'geojson', data: abs('data/lagos.geojson'), promoteId: 'iso'},
   'ne-mares': {type: 'geojson', data: abs('data/mares-etiquetas.geojson')},
   'ne-provincias': {type: 'geojson', data: abs('data/provincias-lineas.geojson'), tolerance: 0.5},
   'mm-zonas': {type: 'geojson', data: {type: 'FeatureCollection', features: []}},
@@ -232,16 +243,18 @@ const fuentesRelieve = (): Record<string, SourceSpecification> => ({
   'dem-sombra': {type: 'raster-dem', tiles: [FUENTES.terreno], encoding: 'terrarium', tileSize: 256, maxzoom: 5,
     attribution: ATRIBUCION.terreno},
   'dem-3d': {type: 'raster-dem', tiles: [FUENTES.terreno], encoding: 'terrarium', tileSize: 256, maxzoom: 13},
-  // Relieve nítido estilo atlas grabado (como CaspianReport): sombreado calculado de la elevación real. Las teselas
-  // se piden más pequeñas cuanto más densa es la pantalla, para que cada píxel tenga su dato de altura (si no,
-  // en vídeo 1080 el relieve sale borroso). Al exportar se fija un solo nivel de detalle: no hierve.
+  // Relieve nítido estilo atlas grabado (como CaspianReport): sombreado calculado de la elevación real, con teselas
+  // de 128 px CSS (un nivel de detalle más que el mapa). Al exportar se fija un solo nivel de detalle: no hierve.
   'dem-detalle': {type: 'raster-dem', tiles: [FUENTES.terreno], encoding: 'terrarium', tileSize: tamanoTeselaDetalle(),
     maxzoom: 12, attribution: ATRIBUCION.terreno},
 });
 
-/** Tamaño de tesela del relieve nítido según la densidad de pantalla (128 a 1x, 64 a 2x o más): un nivel extra de detalle. */
-export const tamanoTeselaDetalle = (densidad = typeof devicePixelRatio === 'number' ? devicePixelRatio : 1) =>
-  256 / 2 ** Math.max(1, Math.min(2, Math.round(Math.log2(Math.max(1, densidad))) + 1));
+/**
+ * Tamaño de tesela del relieve nítido: 128 px CSS a cualquier densidad, en el editor y en el vídeo (así coinciden).
+ * Da 1–2 datos de altura por píxel CSS (a 960 de ancho): las crestas salen de 1–3 px, como en la referencia. Con 64
+ * (antes, a densidad 2) había 4 datos por píxel CSS y el relieve se volvía ruido de grano fino.
+ */
+export const tamanoTeselaDetalle = (_densidad?: number) => 128;
 
 // Rampa hipsométrica (m): fondo marino, costa, llanura, meseta, montaña, nieve.
 const RAMPA_ALTITUD: [number, string][] = [
@@ -250,15 +263,58 @@ const RAMPA_ALTITUD: [number, string][] = [
   [2600, '#8B7460'], [3500, '#9C8F84'], [4600, '#ADA398'], [5300, '#D6D1CA'], [6200, '#FFFFFF'],
 ];
 
-// Terrazas del atlas (colores medidos en la referencia): plataforma gris verdosa, talud verde agua, fondo petróleo.
-const TERRAZAS_ATLAS = ['#C4CEC8', 200, '#B6CAC7', 1000, '#A0C3C6', 2000, '#8DBBC0', 3000, '#79AEB8', 4000, '#6AA2AF',
-  5000, '#5B95A3', 6000, '#4E8796'];
+// Terrazas del atlas, medidas en la referencia (golfo Pérsico, Atlántico de f_0143, mar de China de f_0098): la
+// plataforma es el mismo gris verdoso de los lagos y cada escalón más hondo vira a verde agua y luego a petróleo.
+const TERRAZAS_ATLAS = ['#C6D1CB', 200, '#AACDCD', 1000, '#9EC5C9', 2000, '#7FB3BB', 3000, '#6FABB6', 4000, '#58A0AF',
+  5000, '#4697A9', 6000, '#4194A7'];
 
 // Batimetría del atlas (medida): plataforma gris verdosa, talud verde agua, fondo azul petróleo.
 const RAMPA_BATIMETRIA: [number, string][] = [
   [-7000, '#4E8E9C'], [-4500, '#5E9FAD'], [-3000, '#72AAB5'], [-1800, '#8AB7BF'],
   [-800, '#A0C3C6'], [-150, '#B4CBC8'], [-1, '#C4CEC8'], [0, '#F2DFCF'], [9000, '#F2DFCF'],
 ];
+
+/**
+ * Relieve del atlas como el de CaspianReport: un grabado que solo oscurece. En la referencia las luces no pasan de
+ * +1–3 % sobre el llano y las sombras más hondas bajan a ×0,62 en rojo y ×0,47 en azul (pardas sobre el naranja).
+ * 'igor' de MapLibre da sombra = pendiente × orientación y luz = pendiente × (1 − orientación): con la luz casi
+ * transparente queda un sombreado que solo oscurece, sin las "ampollas" de luz y sombra de 'combined'.
+ * La exageración crece ×1,231 por nivel de zoom porque el sombreador de preparación escala la pendiente por
+ * 2^(−0,3·z de la tesela): sin compensarlo, el mismo Zagros sale ×0,66 más plano en Kuwait (teselas z9) que en
+ * Irán (teselas z7). La luz va fija en el mapa (noroeste): al girar la cámara las sombras no cambian.
+ * Calibrado en el vídeo de 1920 reducido a 960, en el Zagros (z5,35 y z5,7) frente a f_0059/f_0058: p5/llano 0,62–0,63
+ * (ref. 0,62–0,64), p98/llano 1,00 y desviación de luminancia 20–21 (ref. 20–23). Renderizado a 960 directamente sale
+ * algo más marcado (el sombreado no se promedia). Sombra parda oscura y poco cálida: MapLibre usa un solo color de sombra
+ * para cualquier fondo, y uno más rojo (60,22,0) clava el naranja pero vuelve oliva el relieve del verde (que en la
+ * referencia es neutro); este reparte el error (ΔE ≤ 5,7 en naranja, verde, crema y gris, frente a 11,4).
+ */
+const relieveAtlas = (): LayerSpecification => {
+  const exag = (z: number) => +(1.5 * 1.231 ** (z - 5.7)).toFixed(3);
+  return {id: 'relieve-detalle', type: 'hillshade', source: 'dem-detalle', paint: {
+    'hillshade-method': 'igor',
+    'hillshade-exaggeration': ['interpolate', ['exponential', 1.231], ['zoom'], 3, exag(3), 10, exag(10)],
+    'hillshade-shadow-color': 'rgba(35,16,0,0.93)',
+    'hillshade-highlight-color': 'rgba(255,255,255,0.04)',
+    'hillshade-illumination-direction': 315,
+    'hillshade-illumination-anchor': 'map',
+  }} as LayerSpecification;
+};
+
+/**
+ * Lagos del atlas: el agua multiplica el color de debajo por (0,81; 0,92; 0,97). Sobre la crema da #C6D1CB (el color
+ * de lagos y plataforma) y dentro de un país resaltado, su color teñido: #B79061 en el naranja (medido #B69061) y
+ * #538C57 en el verde (medido #548A58). MapLibre no mezcla por multiplicación, así que se calcula con el color y la
+ * opacidad que el resaltado deja como estado en los lagos de ese país (capas.ts).
+ */
+const TINTE_LAGO = [0.81, 0.92, 0.97];
+const colorLagoAtlas = (lago: string): ExpressionSpecification => {
+  const op: ExpressionSpecification = ['coalesce', ['feature-state', 'op'], 0];
+  const pais: ExpressionSpecification = ['to-rgba', ['to-color', ['coalesce', ['feature-state', 'color'], lago]]];
+  const base = [1, 3, 5].map((i) => parseInt(lago.slice(i, i + 2), 16));
+  const canal = (i: number): ExpressionSpecification =>
+    ['+', ['*', base[i], ['-', 1, op]], ['*', TINTE_LAGO[i], ['at', i, pais], op]];
+  return ['rgb', canal(0), canal(1), canal(2)];
+};
 
 /** Capas cartográficas del mapa base (debajo de las anotaciones). */
 const capasBase = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rampa: [number, string][], hayLucesNasa = false): LayerSpecification[] => {
@@ -291,9 +347,10 @@ const capasBase = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rampa: [number, s
       capas.push({id: 'mm-apagones', type: 'fill', source: 'mm-apagones', paint: {'fill-color': c.tierra, 'fill-opacity': ['get', 'op']}});
     } else if (id === 'atlas') {
       // Mar en terrazas escalonadas por profundidad, con los colores medidos en la referencia.
+      // Con antialias: los escalones tienen borde suave de 1–2 px en la referencia; sin él salían dientes de sierra.
       capas.push({id: 'batimetria', type: 'fill', source: 'ne-batimetria', paint: {
         'fill-color': ['step', ['get', 'prof'], ...TERRAZAS_ATLAS] as unknown as ExpressionSpecification,
-        'fill-antialias': false}});
+        'fill-antialias': true}});
       capas.push({id: 'tierra', type: 'fill', source: 'ne-paises', paint: {'fill-color': c.tierra}});
     } else if (id === 'realista') {
       // Sin red, al menos se ve la tierra; con red, la altitud colorea mar y montaña.
@@ -319,16 +376,19 @@ const capasBase = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rampa: [number, s
     }
   }
 
-  // Sombra desplazada bajo el país resaltado: parece que sobresale del mapa.
+  // Sombra desplazada bajo el país resaltado: parece que sobresale del mapa. El atlas no la lleva: en la referencia,
+  // al otro lado del filo la crema está limpia desde el primer píxel.
   // Uniones redondas: con las esquinas en punta (por defecto), la costa dentada dibujaba picos largos que
   // cambiaban de forma de un fotograma a otro y la costa parecía hervir.
-  capas.push({id: 'mm-pais-sombra', type: 'line', source: 'ne-paises', layout: UNIONES, paint: {
-    'line-color': '#2A1C10',
-    'line-opacity': ['*', 0.18, ['coalesce', ['feature-state', 'opBorde'], 0]],
-    'line-width': ['interpolate', ['linear'], ['zoom'], 2, 2, 6, 4, 9, 7],
-    'line-blur': ['interpolate', ['linear'], ['zoom'], 2, 2, 6, 4, 9, 6],
-    'line-translate': [2, 5], 'line-translate-anchor': 'viewport',
-  }});
+  if (id !== 'atlas') {
+    capas.push({id: 'mm-pais-sombra', type: 'line', source: 'ne-paises', layout: UNIONES, paint: {
+      'line-color': '#2A1C10',
+      'line-opacity': ['*', 0.18, ['coalesce', ['feature-state', 'opBorde'], 0]],
+      'line-width': ['interpolate', ['linear'], ['zoom'], 2, 2, 6, 4, 9, 7],
+      'line-blur': ['interpolate', ['linear'], ['zoom'], 2, 2, 6, 4, 9, 6],
+      'line-translate': [2, 5], 'line-translate-anchor': 'viewport',
+    }});
+  }
   // Resaltado de países por feature-state: color y opacidad cambian por fotograma.
   capas.push({id: 'mm-pais-relleno', type: 'fill', source: 'ne-paises', paint: {
     'fill-color': ['coalesce', ['feature-state', 'color'], '#000000'],
@@ -340,18 +400,23 @@ const capasBase = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rampa: [number, s
     'fill-color': ['get', 'color'], 'fill-opacity': ['get', 'op']}});
 
   if (esVectorPropio && id !== 'satelite') {
-    capas.push({id: 'lagos', type: 'fill', source: 'ne-lagos', paint: {'fill-color': c.lago}});
+    capas.push({id: 'lagos', type: 'fill', source: 'ne-lagos', paint: {
+      'fill-color': id === 'atlas' ? colorLagoAtlas(c.lago) : c.lago}});
   }
 
   if (o.relieve || id === 'realista' || id === 'atlas') {
     // Relieve fijo (imagen de atlas pre-calculada): solo marca las montañas y es idéntico en cada fotograma.
-    capas.push({id: 'relieve', type: 'raster', source: 'relieve-fijo', paint: {
-      // De cerca (zoom 7+) el relieve se suaviza: su grano fino de colinas, en movimiento, parecía hervir.
-      'raster-opacity': ['interpolate', ['linear'], ['zoom'], 5.5, Math.min(1, 0.35 + c.intensidadRelieve),
-        7, Math.min(1, 0.35 + c.intensidadRelieve) * 0.55, 8.5, Math.min(1, 0.35 + c.intensidadRelieve) * 0.3] as unknown as ExpressionSpecification,
-      'raster-fade-duration': 0, 'raster-resampling': 'linear'}});
+    // El atlas no lo usa: llega solo a z7 (borroso de cerca), tiñe de pardo y mete grano en las llanuras.
+    if (id !== 'atlas') {
+      capas.push({id: 'relieve', type: 'raster', source: 'relieve-fijo', paint: {
+        // De cerca (zoom 7+) el relieve se suaviza: su grano fino de colinas, en movimiento, parecía hervir.
+        'raster-opacity': ['interpolate', ['linear'], ['zoom'], 5.5, Math.min(1, 0.35 + c.intensidadRelieve),
+          7, Math.min(1, 0.35 + c.intensidadRelieve) * 0.55, 8.5, Math.min(1, 0.35 + c.intensidadRelieve) * 0.3] as unknown as ExpressionSpecification,
+        'raster-fade-duration': 0, 'raster-resampling': 'linear'}});
+    }
+    if (id === 'atlas') capas.push(relieveAtlas());
     // Encima, el relieve nítido: sombras pardas y luces cálidas que tiñen el color del país sin taparlo.
-    if (id === 'atlas' || id === 'documental' || id === 'geopolitico') {
+    else if (id === 'documental' || id === 'geopolitico') {
       capas.push({id: 'relieve-detalle', type: 'hillshade', source: 'dem-detalle', paint: {
         'hillshade-method': 'combined',
         'hillshade-exaggeration': ['interpolate', ['linear'], ['zoom'], 3, 0.7, 6, 0.9, 9, 1],
@@ -365,7 +430,7 @@ const capasBase = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rampa: [number, s
     if (id === 'atlas') {
       capas.push({id: 'mar-encima', type: 'fill', source: 'ne-batimetria', paint: {
         'fill-color': ['step', ['get', 'prof'], ...TERRAZAS_ATLAS] as unknown as ExpressionSpecification,
-        'fill-antialias': false}});
+        'fill-antialias': true}});
     }
   }
 
@@ -383,9 +448,11 @@ const capasBase = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rampa: [number, s
       }});
     }
     // Solo fronteras en tierra: la costa no lleva trazo, el contraste lo da el mar (como en la referencia).
+    // Atlas: 1–2 px a 960 que oscurecen ×0,90, casi igual de finas cerca y lejos.
     capas.push({id: 'fronteras', type: 'line', source: 'ne-fronteras', layout: UNIONES, paint: {
       'line-color': c.frontera,
-      'line-width': ['interpolate', ['linear'], ['zoom'], 1, 0.5, 4, 1, 7, 1.8, 10, 2.6],
+      'line-width': id === 'atlas' ? ['interpolate', ['linear'], ['zoom'], 1, 0.8, 5, 1.5, 9, 2]
+        : ['interpolate', ['linear'], ['zoom'], 1, 0.5, 4, 1, 7, 1.8, 10, 2.6],
     }});
   } else if (o.provincias) {
     capas.push({id: 'provincias', type: 'line', source: 'ne-provincias', minzoom: 3, paint: {
@@ -395,7 +462,7 @@ const capasBase = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rampa: [number, s
 };
 
 /** Anotaciones del proyecto: países resaltados (borde), zonas, rutas, pines y textos. */
-const capasAnotacion = (c: Paleta): LayerSpecification[] => [
+const capasAnotacion = (id: EstiloId, c: Paleta): LayerSpecification[] => [
   // Foco: todo lo que no es la historia, oscurecido (los países protagonistas quedan iluminados).
   // Velo gris cálido y claro (no negro): apaga lo que no es la historia sin ensuciar el atlas.
   {id: 'mm-foco', type: 'fill', source: 'mm-foco', paint: {'fill-color': '#8C8379', 'fill-opacity': ['get', 'op']}},
@@ -412,14 +479,17 @@ const capasAnotacion = (c: Paleta): LayerSpecification[] => [
   {id: 'mm-estelas', type: 'line', source: 'mm-carriles', filter: ['==', ['get', 'estela'], 1],
     layout: {'line-cap': 'round'}, paint: {'line-color': '#FFFFFF', 'line-opacity': ['*', 0.55, ['get', 'op']],
     'line-width': ['interpolate', ['exponential', 2], ['zoom'], 4, 1.5, 7, 4, 9, 9], 'line-blur': 2}},
+  // Atlas: filo casi negro (el color del país ×0,2) de 2–3 px a 960, igual de visible cerca y lejos.
   {id: 'mm-pais-borde', type: 'line', source: 'ne-paises', layout: UNIONES, paint: {
     'line-color': ['coalesce', ['feature-state', 'borde'], c.frontera],
     'line-opacity': ['coalesce', ['feature-state', 'opBorde'], 0],
-    'line-width': ['interpolate', ['linear'], ['zoom'], 1, 0.8, 5, 1.3, 9, 2.2],
+    'line-width': id === 'atlas' ? ['interpolate', ['linear'], ['zoom'], 1, 1.2, 5, 2, 9, 3]
+      : ['interpolate', ['linear'], ['zoom'], 1, 0.8, 5, 1.3, 9, 2.2],
   }},
-  {id: 'mm-territorio-borde', type: 'line', source: 'mm-territorios', layout: UNIONES, paint: {
+  // Entre zonas de control el atlas no traza línea: el frente se lee solo por el cambio de color.
+  ...(id === 'atlas' ? [] : [{id: 'mm-territorio-borde', type: 'line', source: 'mm-territorios', layout: UNIONES, paint: {
     'line-color': ['get', 'borde'], 'line-opacity': ['get', 'op'],
-    'line-width': ['interpolate', ['linear'], ['zoom'], 2, 1, 6, 2.2, 9, 3.5]}},
+    'line-width': ['interpolate', ['linear'], ['zoom'], 2, 1, 6, 2.2, 9, 3.5]}} as LayerSpecification]),
   {id: 'mm-zonas-relleno', type: 'fill', source: 'mm-zonas', paint: {
     'fill-color': ['get', 'color'], 'fill-opacity': ['*', ['coalesce', ['get', 'relleno'], 0.18], ['get', 'op']]}},
   {id: 'mm-zonas-borde', type: 'line', source: 'mm-zonas', filter: ['==', ['get', 'disc'], 1], paint: {
@@ -465,14 +535,20 @@ const capasAnotacion = (c: Paleta): LayerSpecification[] => [
     'circle-stroke-opacity': ['get', 'op']}},
 ];
 
+/**
+ * Espaciado de los rótulos de país del atlas, en em. Medido en el render: con 0,12 el paso entre letras es ≈2,1 veces
+ * la altura de mayúscula en pantalla (KUWAIT de f_0156: 2,2–2,3; IRAN de f_0059: ≈2,0). Con 0,3 salía 2,5.
+ */
+const ESPACIADO_PAIS = 0.12;
+
 const capasEtiquetas = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rot: NonNullable<PresetEstilo['rotulos']> = {}): LayerSpecification[] => {
   const capas: LayerSpecification[] = [];
   if (id === 'calles') return capas;
   // Atlas: serifas y rótulos tumbados sobre el plano del mapa (se ven en perspectiva).
   const atlas = id === 'atlas';
-  const fPais = atlas ? FUENTE_ROMANA : FUENTE_MEDIA;
-  const fCiudad = atlas ? FUENTE_SERIFA_CURSIVA : FUENTE_REGULAR;
-  const fCapital = atlas ? FUENTE_SERIFA_CURSIVA : FUENTE_MEDIA;
+  const fPais = atlas ? FUENTE_TIMES : FUENTE_MEDIA;
+  const fCiudad = atlas ? FUENTE_TIMES_CURSIVA : FUENTE_REGULAR;
+  const fCapital = atlas ? FUENTE_TIMES_CURSIVA : FUENTE_MEDIA;
   const fMar = atlas ? FUENTE_SERIFA_CURSIVA : FUENTE_CURSIVA;
   const plano = atlas ? {'text-pitch-alignment': 'map', 'text-rotation-alignment': 'map'} as const : {};
   if (o.mares) {
@@ -484,23 +560,49 @@ const capasEtiquetas = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rot: NonNull
       paint: {'text-color': c.mar, 'text-halo-color': 'rgba(0,0,0,0)'}});
   }
   if (o.ciudades) {
+    const esCapital: ExpressionSpecification = ['==', ['get', 'capital'], 1];
+    // Anclas del nombre en orden de preferencia (la primera es la habitual en la referencia: debajo a la izquierda),
+    // cada una con su desfase en em (positivo = derecha y abajo) para no pisar el punto de radio r em.
+    const anclasCiudad = (r: number) => ['top-right', [0.1, r], 'top', [0, r], 'bottom-right', [0.1, -r], 'bottom', [0, -r],
+      'left', [r * 1.4, 0], 'right', [-r * 1.4, 0]];
     // Cada tramo de importancia entra a su zoom; los rangos no se solapan (si no, se duplican).
     const capa = (sufijo: string, minzoom: number, minRank: number, maxRank: number): LayerSpecification[] => [
       {id: `ciudades-punto-${sufijo}`, type: 'circle', source: 'ne-ciudades', minzoom,
         filter: ['all', ['>=', ['get', 'rank'], minRank], ['<=', ['get', 'rank'], maxRank]],
+        // Atlas: punto amarillo limón con filo negro que crece con el mapa (×1,42 por nivel): 11–13 px de ancho en
+        // planos generales y 37–44 de cerca, a 960. La capital es 1,5 veces una ciudad. Tumbado sobre el mapa.
         paint: atlas
-          ? {'circle-color': c.ciudad, 'circle-radius': ['case', ['==', ['get', 'capital'], 1], 9, 7],
-            'circle-stroke-color': '#3A3018', 'circle-stroke-width': 1.1, 'circle-pitch-alignment': 'map'}
-          : {'circle-color': c.ciudad, 'circle-radius': ['case', ['==', ['get', 'capital'], 1], 4.2, 3],
+          ? {'circle-color': c.ciudad, 'circle-pitch-alignment': 'map',
+            'circle-radius': ['interpolate', ['exponential', 1.42], ['zoom'],
+              4, ['case', esCapital, 6.5, 4.3], 8, ['case', esCapital, 26.5, 17.5]],
+            'circle-stroke-color': '#000000', 'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 4, 1, 8, 2]}
+          : {'circle-color': c.ciudad, 'circle-radius': ['case', esCapital, 4.2, 3],
             'circle-stroke-color': c.haloCiudad, 'circle-stroke-width': 1.2}},
-      {id: `ciudades-texto-${sufijo}`, type: 'symbol', source: 'ne-ciudades', minzoom,
-        filter: ['all', ['>=', ['get', 'rank'], minRank], ['<=', ['get', 'rank'], maxRank]],
-        layout: {'text-field': ['coalesce', nombre(o), ['get', 'nombre_local']], 'text-font': ['case', ['==', ['get', 'capital'], 1], ['literal', fCapital], ['literal', fCiudad]],
-          'text-size': atlas ? ['interpolate', ['linear'], ['zoom'], 3, 14, 8, 21] : ['interpolate', ['linear'], ['zoom'], 3, 11, 8, 16],
-          'text-anchor': atlas ? 'top' : 'left',
-          'text-offset': atlas ? [0, 0.55] : [0.6, 0], 'symbol-sort-key': ['get', 'rank'], 'text-padding': 4,
-          'text-variable-anchor': atlas ? ['top', 'bottom', 'right', 'left'] : ['left', 'right', 'top', 'bottom']},
-        paint: {'text-color': c.ciudadTexto, 'text-halo-color': c.haloCiudad, 'text-halo-width': 1.4}},
+      atlas
+        // Atlas: Times negrita cursiva casi negra, sin halo, tumbada y pegada al punto. Lo más frecuente en la
+        // referencia es debajo a la izquierda ('top-right' del texto en el punto). Las capitales no compiten por el
+        // sitio (siempre salen, en la misma posición): en vídeo, un nombre que salta de ancla o se apaga se ve.
+        // Tamaño medido como el de los países: «Kuwait City» tiene 21–22 px de mayúscula a z≈7,25 en f_0156, ya en
+        // escorzo; de ahí 1,5 veces lo que daría esa altura de pie. El texto cuelga justo bajo el punto, con su borde
+        // derecho en el centro del punto (como Kuwait City, Tehran o Hanoi): el desfase vertical cubre el radio del
+        // punto (0,36–0,48 em en la capital, 0,24–0,32 en las demás).
+        ? {id: `ciudades-texto-${sufijo}`, type: 'symbol', source: 'ne-ciudades', minzoom,
+          filter: ['all', ['>=', ['get', 'rank'], minRank], ['<=', ['get', 'rank'], maxRank]],
+          layout: {...plano, 'text-field': ['coalesce', nombre(o), ['get', 'nombre_local']], 'text-font': fCapital,
+            'text-size': ['interpolate', ['exponential', 1.33], ['zoom'], 4, 18, 8, 55.5],
+            'text-variable-anchor-offset': ['case', esCapital, ['literal', anclasCiudad(0.45)], ['literal', anclasCiudad(0.32)]],
+            'text-max-width': 6, 'text-justify': 'auto',
+            'symbol-sort-key': ['get', 'rank'], 'text-padding': 2,
+            'text-allow-overlap': maxRank <= 1, 'text-ignore-placement': maxRank <= 1},
+          paint: {'text-color': c.ciudadTexto, 'text-halo-width': 0}}
+        : {id: `ciudades-texto-${sufijo}`, type: 'symbol', source: 'ne-ciudades', minzoom,
+          filter: ['all', ['>=', ['get', 'rank'], minRank], ['<=', ['get', 'rank'], maxRank]],
+          layout: {'text-field': ['coalesce', nombre(o), ['get', 'nombre_local']], 'text-font': ['case', esCapital, ['literal', fCapital], ['literal', fCiudad]],
+            'text-size': ['interpolate', ['linear'], ['zoom'], 3, 11, 8, 16],
+            'text-anchor': 'left',
+            'text-offset': [0.6, 0], 'symbol-sort-key': ['get', 'rank'], 'text-padding': 4,
+            'text-variable-anchor': ['left', 'right', 'top', 'bottom']},
+          paint: {'text-color': c.ciudadTexto, 'text-halo-color': c.haloCiudad, 'text-halo-width': 1.4}},
     ];
     // El atlas es sobrio: solo capitales y grandes ciudades, como en la referencia.
     if (atlas) capas.push(...capa('a', 2.5, 0, 1), ...capa('b', 5, 2, 3));
@@ -509,28 +611,38 @@ const capasEtiquetas = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rot: NonNull
   }
   // Los países van después: las capas de arriba se colocan primero y ganan las colisiones.
   if (o.etiquetasPaises) {
+    const esc = rot.escala ?? 1;
     // Fuera bases militares, glaciares y territorios diminutos (min_label ≥ 6 en Natural Earth).
     capas.push({id: 'paises-etiquetas', type: 'symbol', source: 'ne-etiquetas',
       filter: ['<', ['coalesce', ['get', 'min_label'], 5], 6], layout: {
       ...plano,
       'text-field': rot.mayusculas === false ? nombre(o) : ['upcase', nombre(o)], 'text-font': fPais,
+      // Atlas: el rótulo crece con el mapa (×1,37 por nivel, sin depender del rango del país), como en la referencia:
+      // altura de mayúscula en pantalla ≈ 13,5·1,37^(z−4,84) px a 960. Tumbado, el escorzo de la cámara (55–60°) lo
+      // deja en ~0,6 de su alto, así que el tamaño es 1,7 veces el que daría esa altura de pie (medido: KUWAIT de
+      // f_0156 tiene 31 px de mayúscula a z≈7,25; con 54 a z8 salía de 20 px a z7,6).
       // La escala va dentro de cada parada: "zoom" solo puede ir en el interpolate de primer nivel.
-      'text-size': ['interpolate', ['linear'], ['zoom'],
-        1, ['*', (rot.escala ?? 1) * (atlas ? 1.5 : 1), ['-', 12, ['/', ['get', 'rank'], 2]]],
-        4, ['*', (rot.escala ?? 1) * (atlas ? 3.4 : 1), ['-', 18, ['/', ['get', 'rank'], 2]]],
-        // A zoom alto, los países pequeños (Taiwán, Hong Kong) no deben tapar la isla con un rótulo enorme.
-        7, ['*', (rot.escala ?? 1) * (atlas ? 3 : 1), ['-', 26, ['*', 2, ['get', 'rank']]]]],
-      'text-letter-spacing': rot.espaciado ?? (atlas ? 0.5 : 0.14), 'text-max-width': atlas ? 30 : 7,
-      'symbol-sort-key': ['coalesce', ['get', 'min_label'], 5], 'text-padding': 6},
+      'text-size': atlas ? ['interpolate', ['exponential', 1.37], ['zoom'], 4, 25.5 * esc, 8, 92 * esc]
+        : ['interpolate', ['linear'], ['zoom'],
+          1, ['*', esc, ['-', 12, ['/', ['get', 'rank'], 2]]],
+          4, ['*', esc, ['-', 18, ['/', ['get', 'rank'], 2]]],
+          // A zoom alto, los países pequeños (Taiwán, Hong Kong) no deben tapar la isla con un rótulo enorme.
+          7, ['*', esc, ['-', 26, ['*', 2, ['get', 'rank']]]]],
+      'text-letter-spacing': rot.espaciado ?? (atlas ? ESPACIADO_PAIS : 0.14), 'text-max-width': atlas ? 30 : 7,
+      'symbol-sort-key': ['coalesce', ['get', 'min_label'], 5], 'text-padding': 6,
+      // Atlas: siempre se pintan y no apartan a nadie. Un rótulo que se apaga y enciende al moverse la cámara se ve
+      // mucho en vídeo; el filtro min_label ya quita lo diminuto.
+      ...(atlas ? {'text-allow-overlap': true, 'text-ignore-placement': true} : {})},
+    // Atlas: negro al 56 %, que oscurece los tres canales por igual (×0,44, como en la referencia), sin halo.
     paint: atlas
-      ? {'text-color': c.etiquetaPais, 'text-opacity': 0.9, 'text-halo-color': 'rgba(255,248,236,0.35)', 'text-halo-width': 1, 'text-halo-blur': 1.5}
+      ? {'text-color': c.etiquetaPais, 'text-opacity': 0.56, 'text-halo-width': 0}
       : {'text-color': c.etiquetaPais, 'text-halo-color': c.haloPais, 'text-halo-width': 1.4, 'text-halo-blur': 0.5}});
   }
   return capas;
 };
 
 /** Etiquetas de pines y textos libres: siempre arriba del todo. */
-const capasTextoProyecto = (serifa = false): LayerSpecification[] => [
+const capasTextoProyecto = (serifa = false, atlas = false): LayerSpecification[] => [
   // Figuras 3D extruidas.
   {id: 'mm-columnas', type: 'fill-extrusion', source: 'mm-columnas', paint: {
     'fill-extrusion-color': ['get', 'color'], 'fill-extrusion-height': ['get', 'altura'],
@@ -561,13 +673,17 @@ const capasTextoProyecto = (serifa = false): LayerSpecification[] => [
   paint: {'text-color': '#FFFFFF', 'text-halo-color': 'rgba(0,0,0,0.8)', 'text-halo-width': 2, 'text-opacity': ['get', 'op']}},
   {id: 'mm-textos', type: 'symbol', source: 'mm-textos', layout: {
     'text-field': ['get', 'texto'],
-    // En el atlas, los rótulos de la pieza van en serifa (como los de la referencia), no en letra de palo.
-    'text-font': ['case', ['==', ['get', 'cursiva'], 1], ['literal', serifa ? FUENTE_SERIFA_CURSIVA : FUENTE_CURSIVA],
-      ['literal', serifa ? FUENTE_SERIFA : FUENTE_MEDIA]],
+    // En el atlas, los rótulos de la pieza van en serifa (como los de la referencia), no en letra de palo: la misma
+    // Times que los países y las ciudades, tumbada sobre el mapa como ellos.
+    'text-font': ['case', ['==', ['get', 'cursiva'], 1],
+      ['literal', atlas ? FUENTE_TIMES_CURSIVA : serifa ? FUENTE_SERIFA_CURSIVA : FUENTE_CURSIVA],
+      ['literal', atlas ? FUENTE_TIMES : serifa ? FUENTE_SERIFA : FUENTE_MEDIA]],
     'text-size': ['get', 'tamano'], 'text-letter-spacing': ['get', 'espaciado'], 'text-max-width': 14,
-    'text-allow-overlap': true, 'text-ignore-placement': true, 'text-pitch-alignment': 'viewport'},
+    'text-allow-overlap': true, 'text-ignore-placement': true,
+    ...(atlas ? {'text-pitch-alignment': 'map', 'text-rotation-alignment': 'map'} as const : {'text-pitch-alignment': 'viewport'} as const)},
+  // El atlas no lleva halo en ningún rótulo (el texto nuevo nace negro y el halo automático sería blanco).
   paint: {'text-color': ['get', 'color'], 'text-opacity': ['get', 'op'], 'text-halo-color': ['get', 'halo'],
-    'text-halo-width': 1.6}},
+    'text-halo-width': atlas ? 0 : 1.6}},
   // Borrador mientras se dibuja una ruta.
   {id: 'mm-borrador-linea', type: 'line', source: 'mm-borrador', paint: {
     'line-color': '#FF5A36', 'line-width': 3, 'line-dasharray': [1, 1]}},
@@ -607,10 +723,10 @@ export const construirEstilo = async (id: EstiloId, o: OpcionesEstilo, preset?: 
   const capas = [
     ...capasCalles.filter((l) => l.type !== 'symbol'),
     ...capasBase(id, c, o, rampa, Boolean(urlNasa)),
-    ...capasAnotacion(c),
+    ...capasAnotacion(id, c),
     ...capasCalles.filter((l) => l.type === 'symbol'),
     ...capasEtiquetas(id, c, o, propio?.rotulos),
-    ...capasTextoProyecto(id === 'atlas' || id === 'documental'),
+    ...capasTextoProyecto(id === 'atlas' || id === 'documental', id === 'atlas'),
   ];
 
   const estilo: StyleSpecification = {

@@ -686,11 +686,17 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
 
   // Países: feature-state, sin reescribir la geometría (que pesa varios MB).
   const previos = paisesActivos.get(map) ?? new Set<string>();
+  // Los lagos del país (promoteId iso) reciben el mismo color: en el atlas se tiñen con él (estilos.ts).
+  const lagos = Boolean(map.getSource('ne-lagos'));
   for (const iso of previos) {
-    if (!estadoPaises.has(iso)) map.setFeatureState({source: 'ne-paises', id: iso}, {op: 0, opBorde: 0});
+    if (!estadoPaises.has(iso)) {
+      map.setFeatureState({source: 'ne-paises', id: iso}, {op: 0, opBorde: 0});
+      if (lagos) map.setFeatureState({source: 'ne-lagos', id: iso}, {op: 0});
+    }
   }
   for (const [iso, s] of estadoPaises) {
     map.setFeatureState({source: 'ne-paises', id: iso}, {color: s.color, op: s.op, borde: oscurecer(s.color, 0.8), opBorde: s.opBorde});
+    if (lagos) map.setFeatureState({source: 'ne-lagos', id: iso}, {color: s.color, op: s.op});
   }
   paisesActivos.set(map, new Set(estadoPaises.keys()));
 };

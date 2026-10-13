@@ -1,8 +1,13 @@
-"""Genera glifos SDF (.pbf) para MapLibre a partir de tipografías TTF (OFL).
+"""Genera glifos SDF (.pbf) para MapLibre a partir de tipografías TTF o WOFF (OFL).
 
 Mismo formato que node-fontnik: 24 px, margen 3 px, radio 8, corte 0.25.
-Uso: python3 scripts/generar-glifos.py <carpeta con los .ttf>
+Uso: python3 scripts/generar-glifos.py <carpeta con los .ttf/.woff> [carpeta de salida]
+Solo se generan las pilas cuyos archivos estén en la carpeta (se puede pasar una familia cada vez).
 Requiere: pip install freetype-py scipy numpy
+
+Tinos (la serifa tipo Times de los rótulos del atlas, OFL) viene de npm partida por alfabetos en WOFF:
+  npm pack @fontsource/tinos@5.3.0 && tar xzf fontsource-tinos-5.3.0.tgz
+  python3 scripts/generar-glifos.py package/files
 """
 import os
 import sys
@@ -14,11 +19,16 @@ from scipy.ndimage import distance_transform_edt
 TAM, MARGEN, RADIO, CORTE = 24, 3, 8, 0.25
 RANGOS = [(0, 255), (256, 511), (512, 767), (768, 1023), (7680, 7935), (8192, 8447)]
 
-# (nombre de la pila, archivo, peso del eje wght)
+# (nombre de la pila, archivos en orden de preferencia, peso del eje wght o None si no es variable).
+# Con varios archivos, cada carácter sale del primero que lo tenga (Fontsource reparte la fuente por alfabetos).
+TINOS = ['latin', 'latin-ext', 'vietnamese', 'greek', 'cyrillic']
 FUENTES = [
-    ('Cinzel Bold', 'Cinzel.ttf', 700),
-    ('EB Garamond Medium', 'Garamond.ttf', 500),
-    ('EB Garamond Italic', 'GaramondItalic.ttf', 500),
+    ('Cinzel Bold', ['Cinzel.ttf'], 700),
+    ('EB Garamond Medium', ['Garamond.ttf'], 500),
+    ('EB Garamond Italic', ['GaramondItalic.ttf'], 500),
+    # Times abierta de los mapas tipo CaspianReport: negrita para países y negrita cursiva para ciudades.
+    ('Tinos Bold', [f'tinos-{a}-700-normal.woff' for a in TINOS], None),
+    ('Tinos Bold Italic', [f'tinos-{a}-700-italic.woff' for a in TINOS], None),
 ]
 
 
@@ -86,16 +96,23 @@ def glifo(cara, cp):
 
 
 def main(origen, destino):
-    for nombre, archivo, peso in FUENTES:
-        cara = freetype.Face(os.path.join(origen, archivo))
-        try:
-            cara.set_var_design_coords((peso,))
-        except Exception:
-            pass
+    for nombre, archivos, peso in FUENTES:
+        rutas = [os.path.join(origen, a) for a in archivos if os.path.exists(os.path.join(origen, a))]
+        if not rutas:
+            print(nombre, 'sin archivos en', origen, '(se deja como está)')
+            continue
+        caras = [freetype.Face(r) for r in rutas]
+        if peso is not None:
+            for cara in caras:
+                try:
+                    cara.set_var_design_coords((peso,))
+                except Exception:
+                    pass
         carpeta = os.path.join(destino, nombre)
         os.makedirs(carpeta, exist_ok=True)
         for a, b in RANGOS:
-            gl = b''.join(campo(3, 2, x) for cp in range(a, b + 1) if (x := glifo(cara, cp)))
+            gl = b''.join(campo(3, 2, x) for cp in range(a, b + 1)
+                          if (x := next((g for c in caras if (g := glifo(c, cp))), None)))
             pila = campo(1, 2, nombre.encode()) + campo(2, 2, f'{a}-{b}'.encode()) + gl
             with open(os.path.join(carpeta, f'{a}-{b}.pbf'), 'wb') as f:
                 f.write(campo(1, 2, pila))
