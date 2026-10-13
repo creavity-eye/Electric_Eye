@@ -39,6 +39,27 @@ const conGpu = () => {
   }
 };
 
+/**
+ * Un solo nivel de detalle para todo el vídeo. Relieve, costas y terrazas del mar son teselas: al cruzar la cámara
+ * un zoom entero cambian de nivel (otra imagen, otra simplificación de la costa) y esos cambios a mitad de plano
+ * se ven como un hervor. Se limita el nivel máximo de esas fuentes al zoom más bajo del vídeo (o, en acercamientos
+ * largos, a 2–3 niveles por debajo del más alto): desde ahí solo se escalan y no cambian de dibujo.
+ * Medido con la RTX 4050 del usuario: esas tres capas eran el 50 % del hervor.
+ */
+const fijarNivelDeDetalle = (estilo: maplibregl.StyleSpecification, p: Proyecto, anchoCss: number) => {
+  const desfase = desfaseZoom((anchoCss * p.alto) / p.ancho);
+  const zooms = p.camara.map((k) => k.zoom + desfase);
+  if (!zooms.length) return; // cámara quieta: no hay cambios de nivel
+  const zMin = Math.min(...zooms);
+  const zMax = Math.max(...zooms);
+  const limite = (atras: number, tope: number) => Math.max(0, Math.min(tope, Math.max(Math.floor(zMin), Math.floor(zMax) - atras)));
+  const fuentes = estilo.sources as Record<string, {type: string; maxzoom?: number}>;
+  if (fuentes['relieve-fijo']) fuentes['relieve-fijo'].maxzoom = limite(2, 7);
+  for (const id of ['ne-paises', 'ne-batimetria', 'ne-fronteras']) {
+    if (fuentes[id]) fuentes[id].maxzoom = limite(3, 14);
+  }
+};
+
 class Renderizador {
   private map!: maplibregl.Map;
   private cont: HTMLDivElement;
@@ -63,6 +84,7 @@ class Renderizador {
   async iniciar() {
     await Promise.all([precargarImagenes(this.p), precargarGeometrias(), cargarFuentes(), precargarModelos()]);
     const estilo = await construirEstilo(this.p.estilo, this.p.opciones, this.p.preset);
+    if (new URLSearchParams(location.search).get('antes') !== '1') fijarNivelDeDetalle(estilo, this.p, this.anchoCss);
     // Supermuestreo: con tarjeta gráfica el mapa se dibuja al doble de resolución y se reduce al componer.
     // Así el detalle fino (relieve, costas) no centellea al moverse la cámara. Sin GPU costaría 4 veces más.
     const q = new URLSearchParams(location.search);
