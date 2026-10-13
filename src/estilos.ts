@@ -427,8 +427,13 @@ const capasBase = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rampa: [number, s
       }} as LayerSpecification);
     }
     // El relieve es solo de tierra: el mar se vuelve a pintar encima (terrazas lisas, como en la referencia).
+    // El mar de encima tiene EXACTAMENTE la costa de los países (scripts/preparar-oceano.mjs: mundo menos la unión de
+    // paises.geojson, y las terrazas de ≥200 m recortadas a ese mar). Con la costa de la batimetría (más tosca), el mar
+    // mordía la tierra y la línea del borde quedaba separada del color del país, con huecos.
     if (id === 'atlas') {
-      capas.push({id: 'mar-encima', type: 'fill', source: 'ne-batimetria', paint: {
+      capas.push({id: 'mar-encima', type: 'fill', source: 'ne-oceano', paint: {
+        'fill-color': TERRAZAS_ATLAS[0] as string, 'fill-antialias': true}});
+      capas.push({id: 'mar-terrazas', type: 'fill', source: 'ne-terrazas', paint: {
         'fill-color': ['step', ['get', 'prof'], ...TERRAZAS_ATLAS] as unknown as ExpressionSpecification,
         'fill-antialias': true}});
     }
@@ -589,7 +594,7 @@ const capasEtiquetas = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rot: NonNull
         ? {id: `ciudades-texto-${sufijo}`, type: 'symbol', source: 'ne-ciudades', minzoom,
           filter: ['all', ['>=', ['get', 'rank'], minRank], ['<=', ['get', 'rank'], maxRank]],
           layout: {...plano, 'text-field': ['coalesce', nombre(o), ['get', 'nombre_local']], 'text-font': fCapital,
-            'text-size': ['interpolate', ['exponential', 1.33], ['zoom'], 4, 18, 8, 55.5],
+            'text-size': ['interpolate', ['exponential', 1.33], ['zoom'], 4, 13, 8, 40],
             'text-variable-anchor-offset': ['case', esCapital, ['literal', anclasCiudad(0.45)], ['literal', anclasCiudad(0.32)]],
             'text-max-width': 6, 'text-justify': 'auto',
             'symbol-sort-key': ['get', 'rank'], 'text-padding': 2,
@@ -700,6 +705,11 @@ export const construirEstilo = async (id: EstiloId, o: OpcionesEstilo, preset?: 
   const rampa = propio?.rampaAltitud?.length ? propio.rampaAltitud : RAMPA_ALTITUD;
   const sources: Record<string, SourceSpecification> = {...fuentesBase()};
   if (o.relieve || o.terreno3d || id === 'realista' || id === 'atlas') Object.assign(sources, fuentesRelieve());
+  if (id === 'atlas') {
+    // Misma tolerancia de simplificación que 'ne-paises': así la costa del mar y la del país se simplifican igual.
+    sources['ne-oceano'] = {type: 'geojson', data: abs('data/oceano.geojson'), tolerance: 0.3};
+    sources['ne-terrazas'] = {type: 'geojson', data: abs('data/terrazas.geojson'), tolerance: 0.3};
+  }
   if (id === 'satelite') {
     sources.sat = {type: 'raster', tiles: [FUENTES.satelite], tileSize: 256, maxzoom: 15, attribution: ATRIBUCION.satelite};
   }
