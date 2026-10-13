@@ -2,7 +2,9 @@ import type {FilterSpecification, GeoJSONSource, Map as MapLibre} from 'maplibre
 import polygonClipping, {type MultiPolygon, type Polygon as PolyClip} from 'polygon-clipping';
 import {circulo, densificar, flechaGruesa, puntoEnLinea, recortar, rumboFinal, visibilidad} from './geo';
 import {dibujarBandera, hayBandera} from './banderas';
-import {silueta} from './iconos';
+import {cajaTinta, esSoldado, nombreIcono, silueta, soldadoPara} from './iconos';
+import {cargarFuentesLider, crearFichaLider, dibujarFichaEmblema, dibujarFichaLider, FICHA_LIDER, rotuloDe} from './lider';
+import {vistaEn} from './camara';
 import {fijarModelos, modeloPara, type Modelo3d} from './modelos3d';
 import type {ElemPin, Elemento, Proyecto} from './proyecto';
 
@@ -16,7 +18,18 @@ export const claveImagen = (dataUrl: string) => {
   return `${dataUrl.length.toString(36)}${(h >>> 0).toString(36)}`;
 };
 export const imagenCargada = (dataUrl: string) => imagenes.get(claveImagen(dataUrl));
+/** ¿La imagen ya es una cara de ficha (hexágono con las esquinas transparentes) o es la foto sin preparar? */
+const esCaraHecha = (img: HTMLImageElement) => {
+  const c = document.createElement('canvas');
+  c.width = c.height = 8;
+  const g = c.getContext('2d', {willReadFrequently: true})!;
+  g.drawImage(img, 0, 0, 8, 8);
+  return g.getImageData(0, 0, 1, 1).data[3] < 16 && g.getImageData(7, 7, 1, 1).data[3] < 16;
+};
+
 export const precargarImagenes = async (p: Proyecto) => {
+  // Las fichas de líder y de emblema llevan rótulo en Oswald: la letra tiene que estar antes de pintar la cara.
+  if (p.elementos.some((e) => e.tipo === 'pin' && (e.lider || e.rotulo))) await cargarFuentesLider();
   const urls = [
     ...p.elementos.flatMap((e) => (e.tipo === 'pin' && e.imagen ? [e.imagen] : e.tipo === 'recorte' && e.imagen ? [e.imagen] : [])),
     ...(p.marca?.imagen ? [p.marca.imagen] : []),
@@ -28,7 +41,14 @@ export const precargarImagenes = async (p: Proyecto) => {
     img.src = u;
     try {
       await img.decode();
-      imagenes.set(k, img);
+      // Ficha de líder con la foto tal cual: se estarce aquí una vez (retrato azul marino, rótulo y estrella).
+      const lider = p.elementos.find((e): e is ElemPin => e.tipo === 'pin' && Boolean(e.lider) && e.imagen === u)?.lider;
+      if (lider && !esCaraHecha(img)) {
+        const cara = new Image();
+        cara.src = (await crearFichaLider(u, lider.nombre, {rotulo: lider.rotulo ?? rotuloDe(lider.nombre)})).dataUrl;
+        await cara.decode();
+        imagenes.set(k, cara);
+      } else imagenes.set(k, img);
     } catch {
       /* imagen rota: la ficha sale sin ella */
     }
@@ -95,8 +115,59 @@ const suave = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2,
 
 // ── Fichas hexagonales de pie ──────────────────────────────────────────────────────
 
+// Cara de la ficha según el color del bando, medida en f_0077 y f_0156: el cartón es algo más claro y cálido que el
+// país del mismo bando (L* +6, tono +5°, el croma igual). Los colores de la paleta, con su valor medido exacto.
+const CARAS: Record<string, string> = {'#E29D64': '#E9B079', '#679759': '#6CAA6B', '#FFFFFF': '#FAFDF4'};
+const aLab = (hex: string) => {
+  const n = parseInt(hex.slice(1), 16);
+  const lin = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => {
+    const c = v / 255;
+    return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+  });
+  const xyz = [
+    (0.4124 * lin[0] + 0.3576 * lin[1] + 0.1805 * lin[2]) / 0.95047,
+    0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2],
+    (0.0193 * lin[0] + 0.1192 * lin[1] + 0.9505 * lin[2]) / 1.08883,
+  ].map((t) => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116));
+  return [116 * xyz[1] - 16, 500 * (xyz[0] - xyz[1]), 200 * (xyz[1] - xyz[2])];
+};
+const deLab = ([L, a, b]: number[]) => {
+  const fy = (L + 16) / 116;
+  const [x, y, z] = [fy + a / 500, fy, fy - b / 200].map((f) => (f ** 3 > 0.008856 ? f ** 3 : (f - 16 / 116) / 7.787));
+  const X = x * 0.95047;
+  const Z = z * 1.08883;
+  const rgb = [3.2406 * X - 1.5372 * y - 0.4986 * Z, -0.9689 * X + 1.8758 * y + 0.0415 * Z, 0.0557 * X - 0.204 * y + 1.057 * Z]
+    .map((c) => Math.round(255 * Math.min(1, Math.max(0, c <= 0.0031308 ? 12.92 * c : 1.055 * Math.pow(c, 1 / 2.4) - 0.055))));
+  return `#${rgb.map((v) => v.toString(16).padStart(2, '0')).join('').toUpperCase()}`;
+};
+export const caraFicha = (color: string) => {
+  const c = color.toUpperCase();
+  if (CARAS[c]) return CARAS[c];
+  if (!/^#[0-9A-F]{6}$/.test(c)) return color;
+  const [L, a, b] = aLab(c);
+  const croma = Math.hypot(a, b);
+  const tono = Math.atan2(b, a) + (5 * Math.PI) / 180;
+  return deLab([Math.min(100, L + 6), croma * Math.cos(tono), croma * Math.sin(tono)]);
+};
+/** Multiplica los tres canales (filo de la ficha: ×0,55–0,66 de la cara, medido en f_0077). */
+const multiplicar = (hex: string, k: number) => oscurecer(hex, 1 - k);
+
+const TINTA_SOLDADO = '#121410'; // tinta plana medida en f_0077 (#13110e, #0e120d)
+const LADO_CARA = 512; // de cerca la ficha mide 80–135 px a 960 (f_0077): a 168 px se emborronaba
+const RADIO_CARA = 0.41; // radio del hexágono / lado del lienzo: deja sitio a la bandera, que sobresale arriba
+// Fichas de líder y de emblema: 12–15 veces el alto de una de soldado en el mismo plano (f_0161: SADDAM ~165 px frente a
+// fichas de 10–12 px; f_0049: U.S. ARMY ~110 px).
+export const ESCALA_EMBLEMA = 13;
+
+const esGrande = (e: ElemPin) => Boolean(e.lider || (e.fondo === 'blanco' && e.rotulo));
+
+/** Icono de la cara: los soldados de una ficha de color se resuelven ya con su fusil y su pose (cambian la textura). */
+const iconoFicha = (e: ElemPin) =>
+  e.icono && e.fondo !== 'blanco' && !e.lider && esSoldado(e.icono) ? soldadoPara(e.icono, e.color, e.id) : e.icono ?? '';
+
 const idFicha = (e: ElemPin) =>
-  ['ficha', e.color, e.fondo ?? 'color', e.icono ?? '', e.imagen ? claveImagen(e.imagen) : '', e.forma ?? 'hexagono', e.bandera ?? '']
+  ['ficha', e.color, e.fondo ?? 'color', iconoFicha(e), e.imagen ? claveImagen(e.imagen) : '', e.forma ?? 'hexagono', e.bandera ?? '',
+    e.rotulo ?? '', e.lider ? e.lider.rotulo ?? rotuloDe(e.lider.nombre) : '']
     .map(encodeURIComponent).join('|');
 
 /** Hexágono aplastado (visto en perspectiva) para las peanas. */
@@ -212,118 +283,191 @@ const hexagono = (c: CanvasRenderingContext2D, cx: number, cy: number, r: number
   c.closePath();
 };
 
-const dibujarFicha = (id: string, soloCara = false) => {
-  const [, color, fondo, icono, clave, forma, bandera] = id.split('|').map(decodeURIComponent);
-  if (forma === 'peana' && !soloCara) return dibujarPeana(color, icono);
-  if (forma === 'unidad') return dibujarUnidad(color, icono);
-  const W = 168;
-  const H = soloCara ? 168 : 176;
-  return lienzo(W, H, (c) => {
-    const cx = W / 2;
-    const cy = 84;
-    if (!soloCara) {
-      c.shadowColor = 'rgba(0,0,0,0.35)';
-      c.shadowBlur = 8;
-      c.shadowOffsetY = 4;
-      // Canto de la ficha (grosor): da volumen, como una pieza de juego de mesa.
-      hexagono(c, cx, cy + 9, 76);
-      c.fillStyle = fondo === 'blanco' ? '#B9B5AE' : oscurecer(color, 0.4);
+/** Medio ancho de un hexágono de vértice arriba (radio R) a la altura dy desde su centro. */
+const medioAncho = (R: number, dy: number) => (Math.abs(dy) <= R / 2 ? (Math.sqrt(3) / 2) * R : Math.sqrt(3) * (R - Math.abs(dy)));
+
+/**
+ * Silueta de soldado colocada con las medidas de 15 fichas de f_0077: alto de tinta 0,82 del alto del hexágono,
+ * centrada en vertical, y la boca del cañón a 0,16 del ancho del borde derecho (a la altura del cañón). Si así algo se
+ * saliera del hexágono (la bota delantera, la mochila), se corre o se encoge lo justo para que quepa.
+ */
+const ponerSoldado = (c: CanvasRenderingContext2D, nombre: string, cx: number, cy: number, R: number) => {
+  const p = silueta(nombre);
+  const caja = cajaTinta(nombre);
+  if (!p || !caja) return;
+  const W = Math.sqrt(3) * R;
+  const margen = 0.03 * W;
+  // 0,80 en el lienzo da 0,82–0,84 de alto de tinta medido en el render a 960 (f_0077: 0,81–0,83): el filo y el filtrado
+  // de la textura comen un poco del hexágono.
+  const k0 = (0.8 * 2 * R) / (caja.y1 - caja.y0);
+  // Busca el mayor tamaño (hasta k0) y la altura (centrada o algo más arriba: abajo el hexágono se estrecha y las botas
+  // no caben) en que la boca del cañón queda a 0,16 W del borde y nada se sale del hexágono.
+  const colocar = (k: number, dy: number) => {
+    const ty = cy + dy - ((caja.y0 + caja.y1) / 2) * k;
+    let tx = cx + medioAncho(R, ty + caja.bocaY * k - cy) - 0.16 * W - caja.bocaX * k;
+    let sobraDer = Infinity;
+    let sobraIzq = Infinity;
+    for (const f of caja.perfil) {
+      const y = ty + f.y * k;
+      if (Math.abs(y - cy) > R) return null;
+      const borde = medioAncho(R, y - cy) - margen;
+      sobraDer = Math.min(sobraDer, cx + borde - (tx + f.der * k));
+      sobraIzq = Math.min(sobraIzq, tx + f.izq * k - (cx - borde));
+    }
+    if (sobraDer + sobraIzq < 0) return null;
+    if (sobraDer < 0) tx += sobraDer;
+    else if (sobraIzq < 0) tx -= sobraIzq;
+    return {tx, ty};
+  };
+  let pos: {tx: number; ty: number} | null = null;
+  let k = k0;
+  for (; k > k0 * 0.6 && !pos; k *= 0.98) {
+    for (const dy of [0, -0.02, -0.04]) {
+      pos = colocar(k, dy * R);
+      if (pos) break;
+    }
+    if (pos) break;
+  }
+  if (!pos) return;
+  c.save();
+  c.translate(pos.tx, pos.ty);
+  c.scale(k, k);
+  c.fillStyle = TINTA_SOLDADO;
+  c.fill(p);
+  c.restore();
+};
+
+/**
+ * Cara de una ficha en un lienzo cuadrado de LADO_CARA: hexágono de vértice arriba de cartón plano y mate (sin
+ * degradado ni aro), filo fino algo más oscuro, la silueta en tinta plana y la banderita en mini-hexágono montada por
+ * fuera del lado superior derecho. Las de fondo blanco son fichas de emblema (pictograma azul marino y rótulo).
+ */
+const dibujarCara = (id: string) => {
+  const [, color, fondo, icono, clave, , bandera, rotulo, rotuloLider] = id.split('|').map(decodeURIComponent);
+  const S = LADO_CARA;
+  const R = S * RADIO_CARA;
+  const cx = S / 2;
+  const cy = S / 2;
+  const img = clave ? imagenes.get(clave) : undefined;
+  let cv: HTMLCanvasElement;
+  if (rotuloLider) {
+    // Ficha de líder: la imagen ya es la cara entera (hecha con src/lider.ts); sin imagen, el rótulo solo.
+    cv = img ? lienzoCv(S, S, (c) => {
+      const k = RADIO_CARA / FICHA_LIDER.radioLienzo;
+      c.drawImage(img, cx - (S * k) / 2, cy - (S * k) / 2, S * k, S * k);
+    }) : dibujarFichaLider(null, rotuloLider, {S, radio: RADIO_CARA});
+  } else if (fondo === 'blanco' && !img && icono && silueta(icono)) {
+    // En el emblema del ejército el soldado va avanzando (U.S. ARMY, f_0049), no apuntando.
+    const pictograma = nombreIcono(icono) === 'soldado' ? 'soldado-avanzando' : icono;
+    cv = dibujarFichaEmblema(silueta(pictograma), cajaTinta(pictograma), rotulo, {S, radio: RADIO_CARA});
+  } else {
+    cv = lienzoCv(S, S, (c) => {
+      const cara = fondo === 'blanco' ? FICHA_LIDER.papel : caraFicha(color);
+      hexagono(c, cx, cy, R);
+      c.fillStyle = cara;
       c.fill();
-      c.shadowColor = 'transparent';
-    }
-    // Como las fichas de CaspianReport: cartón del color del bando de punta a punta (sin marco blanco), con un
-    // filo apenas más oscuro y una luz suave de arriba.
-    hexagono(c, cx, cy, 76);
-    c.fillStyle = fondo === 'blanco' ? '#D9D5CE' : oscurecer(color, 0.22);
+      if (img) {
+        c.save();
+        hexagono(c, cx, cy, R * 0.94);
+        c.clip();
+        const k = Math.max((2 * R) / img.width, (2 * R) / img.height);
+        c.drawImage(img, cx - (img.width * k) / 2, cy - (img.height * k) / 2, img.width * k, img.height * k);
+        c.restore();
+      } else if (icono && esSoldado(icono)) {
+        ponerSoldado(c, soldadoPara(icono, color), cx, cy, R); // ya viene resuelto (iconoFicha) salvo en fichas antiguas
+      } else if (icono && silueta(icono)) {
+        // Otras siluetas propias (src/iconos.ts), centradas y en la misma tinta.
+        const caja = cajaTinta(icono)!;
+        const k = Math.min((1.3 * R) / (caja.x1 - caja.x0), (1.5 * R) / (caja.y1 - caja.y0));
+        c.save();
+        c.translate(cx - ((caja.x0 + caja.x1) / 2) * k, cy - ((caja.y0 + caja.y1) / 2) * k);
+        c.scale(k, k);
+        c.fillStyle = fondo === 'blanco' ? FICHA_LIDER.tinta : TINTA_SOLDADO;
+        c.fill(silueta(icono)!);
+        c.restore();
+      } else if (icono) {
+        // Emoji o texto sin silueta propia: se pinta como silueta (tinta oscura).
+        const t = lienzoCv(S, S, (g) => {
+          const corto = [...icono].length <= 2;
+          g.font = corto ? `${R * 0.95}px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif` : `bold ${R * 0.58}px Georgia, serif`;
+          g.textAlign = 'center';
+          g.textBaseline = 'middle';
+          g.fillStyle = '#000';
+          g.fillText(icono, cx, cy + R * 0.05, R * 1.5);
+          g.globalCompositeOperation = 'source-in';
+          g.fillStyle = fondo === 'blanco' ? FICHA_LIDER.tinta : TINTA_SOLDADO;
+          g.fillRect(0, 0, S, S);
+        });
+        c.drawImage(t, 0, 0);
+      }
+      // Filo: ~1,2 % del ancho (1 px a 960 en una ficha de 85 px), ×0,6 de la cara.
+      const grosor = 0.012 * Math.sqrt(3) * R;
+      hexagono(c, cx, cy, R - grosor / 2);
+      c.strokeStyle = multiplicar(cara, 0.6);
+      c.lineWidth = grosor;
+      c.lineJoin = 'miter';
+      c.stroke();
+    });
+  }
+  // Banderita: mini-hexágono de 0,235 del ancho de la ficha, sobre la esquina superior derecha (f_0077, f_0156).
+  if (bandera && hayBandera(bandera)) dibujarBandera(cv.getContext('2d')!, bandera, cx + 0.7 * R, cy - 0.95 * R, 0.235 * R);
+  return cv;
+};
+
+/** Ficha para la ruta 2D (sin piezas 3D): la cara y un canto pintado debajo, del mismo tamaño en pantalla que antes. */
+const dibujarFicha = (id: string) => {
+  const [, color, fondo, icono, , forma, , , rotuloLider] = id.split('|').map(decodeURIComponent);
+  if (forma === 'peana') return dibujarPeana(color, icono);
+  if (forma === 'unidad') return dibujarUnidad(color, icono);
+  const cara = dibujarCara(id);
+  const S = LADO_CARA;
+  const R = S * RADIO_CARA;
+  return lienzo(S, S, (c) => {
+    const canto = rotuloLider || fondo === 'blanco' ? oscurecer(FICHA_LIDER.papel, 0.18) : oscurecer(caraFicha(color), 0.18);
+    hexagono(c, S / 2, S / 2 + 0.06 * R, R);
+    c.fillStyle = canto;
     c.fill();
-    hexagono(c, cx, cy, 71);
-    const carton = c.createLinearGradient(cx - 50, cy - 70, cx + 50, cy + 70);
-    carton.addColorStop(0, fondo === 'blanco' ? '#FFFFFF' : aclarar(color, 0.12));
-    carton.addColorStop(1, fondo === 'blanco' ? '#ECEAE6' : oscurecer(color, 0.06));
-    c.fillStyle = carton;
-    c.fill();
-    const img = clave ? imagenes.get(clave) : undefined;
-    if (img) {
-      c.save();
-      hexagono(c, cx, cy, 66);
-      c.clip();
-      const k = Math.max(132 / img.width, 132 / img.height);
-      c.drawImage(img, cx - (img.width * k) / 2, cy - (img.height * k) / 2, img.width * k, img.height * k);
-      c.restore();
-    } else if (icono && silueta(icono)) {
-      // Silueta propia (src/iconos.ts), en tinta oscura como las fichas de la referencia.
-      c.save();
-      c.translate(cx - 50, cy - 50 + 2);
-      c.translate(50, 50);
-      c.scale(1.18, 1.18);
-      c.translate(-50, -50);
-      const tinta = c.createLinearGradient(0, 0, 100, 100);
-      tinta.addColorStop(0, fondo === 'blanco' ? '#3A5280' : '#3A332B');
-      tinta.addColorStop(1, fondo === 'blanco' ? '#121D33' : '#0B0A08');
-      c.fillStyle = tinta;
-      c.fill(silueta(icono)!);
-      c.restore();
-    } else if (icono) {
-      // Emoji o texto sin silueta propia: se pinta como silueta (tinta oscura).
-      const t = document.createElement('canvas');
-      t.width = W;
-      t.height = H;
-      const g = t.getContext('2d')!;
-      const corto = [...icono].length <= 2;
-      g.font = corto ? '76px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif' : 'bold 46px Georgia, serif';
-      g.textAlign = 'center';
-      g.textBaseline = 'middle';
-      g.fillStyle = '#000';
-      g.fillText(icono, cx, cy + 4, 120);
-      g.globalCompositeOperation = 'source-in';
-      g.fillStyle = fondo === 'blanco' ? '#1C2B45' : '#121212';
-      g.fillRect(0, 0, W, H);
-      c.drawImage(t, 0, 0);
-    }
-    if (bandera && hayBandera(bandera)) dibujarBandera(c, bandera, cx + 44, cy - 46, 15);
+    c.drawImage(cara, 0, 0);
   });
 };
+/** pixelRatio de la ruta 2D: la ficha mide en pantalla lo mismo que con el lienzo antiguo (radio 76 a ×2). */
+const RATIO_2D = (2 * LADO_CARA * RADIO_CARA) / 76;
 
 // ── Caras de las piezas 3D (fichas y peanas) ─────────────────────────────────────────
 
 const caras = new Map<string, HTMLCanvasElement>();
-const aCanvas = (img: ImageData) => {
-  const cv = document.createElement('canvas');
-  cv.width = img.width;
-  cv.height = img.height;
-  cv.getContext('2d')!.putImageData(img, 0, 0);
-  return cv;
-};
 /** Cara impresa de una ficha 3D (hexágono con icono o retrato) o figura de pie de una peana 3D. */
 const caraDe = (e: ElemPin) => {
   const id = idFicha(e);
   let cv = caras.get(id);
   if (!cv) {
-    cv = e.forma === 'peana' ? aCanvas(lienzo(128, 128, (c) => {
+    cv = e.forma === 'peana' ? lienzoCv(128, 128, (c) => {
       const forma = silueta(!e.icono || e.icono === '🪖' || e.icono === 'soldado' ? 'infante' : e.icono) ?? silueta('infante')!;
       c.translate(14, 14);
-      const luz = c.createLinearGradient(20, 0, 80, 100);
-      luz.addColorStop(0, '#4A4036');
-      luz.addColorStop(0.55, '#1B1712');
-      luz.addColorStop(1, '#0C0A08');
-      c.fillStyle = luz;
+      c.fillStyle = TINTA_SOLDADO;
       c.fill(forma);
-    })) : aCanvas(dibujarFicha(id, true));
+    }) : dibujarCara(id);
     caras.set(id, cv);
   }
-  return {cara: cv, clave: id, fondo: e.fondo};
+  const blanca = e.fondo === 'blanco' || Boolean(e.lider);
+  return {cara: cv, clave: id, fondo: blanca ? 'blanco' : e.fondo, radioCara: e.forma === 'peana' ? undefined : RADIO_CARA,
+    canto: blanca ? oscurecer(FICHA_LIDER.papel, 0.18) : oscurecer(caraFicha(e.color), 0.18)};
 };
+
+/** Cara de una ficha tal como la lleva la pieza 3D (lienzo de 512 px): para hojas de revisión y pruebas. */
+export const lienzoDeCara = (e: ElemPin) => caraDe(e).cara;
 
 // ── Imágenes generadas en tiempo de ejecución ──────────────────────────────────────
 
-const lienzo = (w: number, h: number, dibujar: (c: CanvasRenderingContext2D) => void) => {
+const lienzoCv = (w: number, h: number, dibujar: (c: CanvasRenderingContext2D) => void) => {
   const cv = document.createElement('canvas');
   cv.width = w;
   cv.height = h;
-  const ctx = cv.getContext('2d')!;
-  dibujar(ctx);
-  return ctx.getImageData(0, 0, w, h);
+  dibujar(cv.getContext('2d')!);
+  return cv;
 };
+const lienzo = (w: number, h: number, dibujar: (c: CanvasRenderingContext2D) => void) =>
+  lienzoCv(w, h, dibujar).getContext('2d')!.getImageData(0, 0, w, h);
 
 export const registrarImagenes = (map: MapLibre) => {
   const añadir = (id: string) => {
@@ -351,7 +495,7 @@ export const registrarImagenes = (map: MapLibre) => {
         c.fillRect(8, 6, 32, 32);
       }), {pixelRatio: 2, stretchX: [[16, 32]], stretchY: [[14, 30]], content: [12, 10, 36, 34]});
     }
-    if (id.startsWith('ficha|')) map.addImage(id, dibujarFicha(id), {pixelRatio: 2});
+    if (id.startsWith('ficha|')) map.addImage(id, dibujarFicha(id), {pixelRatio: id.includes('|peana|') || id.includes('|unidad|') ? 2 : RATIO_2D});
   };
   ['mm-flecha', 'mm-papel'].forEach(añadir);
   map.on('styleimagemissing', (e) => añadir(e.id));
@@ -420,6 +564,9 @@ const azar = (n: number) => {
 const filtroOriginal = new WeakMap<object, {orig: unknown; clave: string}>();
 const rotulosDeLaHistoria = (map: MapLibre, p: Proyecto, t: number) => {
   const activo = p.opciones.soloHistoria !== false;
+  // En el atlas se rotulan también los vecinos (IRAQ, SYRIA, SAUDI ARABIA alrededor de la historia: f_0158, f_0160):
+  // el filtro por países de la historia solo vale para los demás estilos.
+  const vecinos = p.estilo === 'atlas';
   // El nombre entra cuando el país entra en la historia (su 'desde'), no desde el primer fotograma.
   const isos = [...new Set(p.elementos
     .filter((e) => !e.oculto && (e.tipo === 'pais' || e.tipo === 'territorio') && t >= e.desde && (e.hasta == null || t < e.hasta))
@@ -432,10 +579,10 @@ const rotulosDeLaHistoria = (map: MapLibre, p: Proyecto, t: number) => {
       reg = {orig: map.getFilter('paises-etiquetas'), clave: '\u0000'};
       filtroOriginal.set(capa, reg);
     }
-    const clave = activo ? isos.join(',') : '*';
+    const clave = activo && !vecinos ? isos.join(',') : '*';
     if (reg.clave !== clave) {
       reg.clave = clave;
-      map.setFilter('paises-etiquetas', (activo
+      map.setFilter('paises-etiquetas', (clave !== '*'
         ? ['all', reg.orig ?? true, ['in', ['get', 'iso'], ['literal', isos]]]
         : reg.orig) as FilterSpecification);
     }
@@ -536,29 +683,36 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
         // La imagen de la ficha se crea aquí y no al pedirla el mapa: el render de exportación
         // pinta un solo fotograma y no espera a 'styleimagemissing', así que la ficha no salía.
         const edad = t - e.desde;
-        // Rebote al aparecer.
-        const escala = edad < 0 ? 1 : Math.min(1.15, 1 - Math.exp(-edad * 9) * Math.cos(edad * 16));
+        // Las fichas entran solo con fundido (la referencia no rebota: f_0071, f_0133); el resto de pines, con rebote.
+        const escala = e.estilo === 'ficha' || edad < 0 ? 1 : Math.min(1.15, 1 - Math.exp(-edad * 9) * Math.cos(edad * 16));
+        const tamFicha = (e.tamano ?? 1) * (esGrande(e) ? ESCALA_EMBLEMA : 1);
         if (e.estilo === 'ficha' && usa3d) {
-          // Pieza 3D: unidad (modelo del icono), peana o ficha hexagonal, siempre de cara a la cámara salvo las unidades.
+          // Pieza 3D: unidad (modelo del icono), peana o ficha hexagonal. Las fichas quedan fijas en el mundo, con el
+          // rumbo que tenía la cámara al entrar (de lado o de canto si la cámara gira, como en f_0067, f_0080, f_0207).
           const forma = e.forma ?? 'hexagono';
           const modeloUnidad = forma === 'unidad' ? modeloPara(e.icono || 'barco') : null;
           if (forma !== 'unidad' || modeloUnidad) {
-            const base = {en: e.en as [number, number], color: e.color, op, tam: (e.tamano ?? 1) * Math.max(0, escala)};
-            if (modeloUnidad) modelos.push({...base, modelo: modeloUnidad, rumbo: e.rumbo ?? 0});
-            else modelos.push({...base, modelo: forma === 'peana' ? 'peana' : 'ficha', rumbo: map.getBearing(),
-              tam: base.tam * (forma === 'peana' ? 1.05 : 1.1), ...caraDe(e)});
+            const base = {en: e.en as [number, number], color: e.color, op, tam: tamFicha};
+            if (modeloUnidad) modelos.push({...base, modelo: modeloUnidad, rumbo: e.rumbo ?? 0, tam: e.tamano ?? 1});
+            else {
+              const rumbo = e.rumbo ?? vistaEn(p.camara, e.desde, 960)?.rumbo ?? map.getBearing();
+              modelos.push({...base, modelo: forma === 'peana' ? 'peana' : 'ficha', rumbo, ...caraDe(e)});
+            }
             pins.push({type: 'Feature', geometry: {type: 'Point', coordinates: e.en}, properties: {
               texto: e.texto, color: e.color, estilo: 'modelo', etiqueta: e.etiqueta, op, escala: 1, radioPulso: 0, opPulso: 0,
-              ficha: '', tam: e.tamano ?? 1}});
+              ficha: '', tam: tamFicha}});
             break;
           }
         }
-        if (e.estilo === 'ficha' && !map.hasImage(idFicha(e))) map.addImage(idFicha(e), dibujarFicha(idFicha(e)), {pixelRatio: 2});
+        if (e.estilo === 'ficha' && !map.hasImage(idFicha(e))) {
+          map.addImage(idFicha(e), dibujarFicha(idFicha(e)), {pixelRatio: e.forma === 'peana' || e.forma === 'unidad' ? 2 : RATIO_2D});
+        }
         const ciclo = ((edad % 1.6) + 1.6) % 1.6 / 1.6;
         pins.push({type: 'Feature', geometry: {type: 'Point', coordinates: e.en}, properties: {
           texto: e.texto, color: e.color, estilo: e.estilo, etiqueta: e.etiqueta, op,
           escala: Math.max(0, escala), radioPulso: 8 + ciclo * 28, opPulso: op * 0.55 * (1 - ciclo),
-          ficha: e.estilo === 'ficha' ? idFicha(e) : '', tam: e.tamano ?? 1,
+          // Sin piezas 3D las fichas tienen tamaño fijo en pantalla: las de líder y emblema, unas 2,4 veces mayores.
+          ficha: e.estilo === 'ficha' ? idFicha(e) : '', tam: (e.tamano ?? 1) * (e.estilo === 'ficha' && esGrande(e) ? 2.4 : 1),
         }});
         break;
       }
@@ -577,11 +731,30 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
         const anillo = (radio: number, props: Record<string, number | string>) =>
           zonas.push({type: 'Feature', properties: {color: e.color, op, disc, relleno: 0.18, ...props},
             geometry: {type: 'Polygon', coordinates: [circulo(e.en, radio)]}});
-        if (estilo === 'objetivo') {
+        const atlas = p.estilo === 'atlas';
+        // disc 2: sin trazo de borde (ninguna de las dos capas de borde lo dibuja); el relleno da el canto nítido.
+        const corona = (r0: number, r1: number, props: Record<string, number | string>) =>
+          zonas.push({type: 'Feature', properties: {color: e.color, op, disc: 2, relleno: 1, ...props},
+            geometry: {type: 'Polygon', coordinates: [circulo(e.en, r0), circulo(e.en, r1).reverse()]}});
+        if (estilo === 'objetivo' && atlas) {
+          // Diana de CaspianReport (f_0077, f_0087, f_0133, f_0208): anillo exterior fino (6 % del radio) y, en el
+          // centro, una rosquilla maciza de 0,40 del radio con un agujero de 0,38 de la rosquilla. Quieta, sin latido.
+          corona(r, r * 0.94, {});
+          corona(r * 0.4, r * 0.4 * 0.38, {});
+        } else if (estilo === 'objetivo') {
           // Doble anillo que late, sin relleno.
           const lat = 1 + 0.08 * Math.sin((t - e.desde) * Math.PI * 2.2);
           anillo(r * lat, {relleno: 0, disc: 0});
           anillo(r * 0.55 * lat, {relleno: 0, disc: 0});
+        } else if (estilo === 'radar' && atlas) {
+          // Radar de f_0004: disco translúcido sin borde y un sector de 50° de bordes nítidos que gira (90°/s).
+          zonas.push({type: 'Feature', properties: {color: e.color, op, disc: 2, relleno: 0.38},
+            geometry: {type: 'Polygon', coordinates: [circulo(e.en, r)]}});
+          const borde = circulo(e.en, r, 360);
+          const a0 = Math.floor((((t - e.desde) * 90) % 360 + 360) % 360);
+          const arco = Array.from({length: 51}, (_, i) => borde[(a0 + i) % 360]);
+          zonas.push({type: 'Feature', properties: {color: e.color, op, disc: 2, relleno: 0.42},
+            geometry: {type: 'Polygon', coordinates: [[e.en, ...arco, e.en]]}});
         } else if (estilo === 'radar') {
           // Alcance translúcido y una onda que sale del centro cada 1,8 s.
           anillo(r, {relleno: 0.32, disc: 0});

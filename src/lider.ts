@@ -3,7 +3,10 @@
 //
 //  · FICHA: hexágono de vértice arriba, blanco marfil, de pie sobre el mapa. Dentro, el retrato en una sola tinta azul
 //    marino (estarcido: sombras macizas, medios tonos en trama de líneas, contornos), cortado en recto por abajo, una
-//    raya de base, el apellido en letra de plantilla y una estrella con dos alas.
+//    raya de base, el rótulo (cargo o apellido) en palo seco condensado extranegrita y macizo, sin cortes de
+//    plantilla («US PRESIDENT» f_0143, «SADDAM» f_0158), y una estrella con dos alas.
+//  · EMBLEMA: la misma ficha blanca con un pictograma azul marino y un rótulo pequeño, sin retrato («U.S. ARMY»
+//    f_0049, «NAVY» f_0050, «DEFENSE BUDGET» f_0145).
 //  · MEDALLÓN: retrato recortado y virado a marrón anaranjado, delante de un doble anillo naranja con marcas, sobre
 //    negro con trama de puntos.
 //
@@ -21,7 +24,7 @@ export const FICHA_LIDER = {
   radioLienzo: 0.4525,
   arte: {x0: -0.55, x1: 0.55, y0: -0.8, y1: 0.345}, // bloque del retrato (cabeza medida de −0,63 a −0,74 R)
   raya: {y0: 0.357, y1: 0.39}, // raya de base bajo el retrato, separada por un hilo blanco
-  nombre: {base: 0.62, alto: 0.215, ancho: 1.18, ensanche: 1.25}, // altura de mayúscula 0,21–0,23 R
+  nombre: {base: 0.62, alto: 0.215, ancho: 1.18, ensanche: 1.05}, // altura de mayúscula 0,21–0,23 R
   estrella: {y: 0.745, r: 0.086},
   alas: {y0: 0.68, y1: 0.722, dentro: 0.117, fuera: 0.36, bisel: 0.054},
   cara: {y: -0.26, ancho: 0.4}, // centro y ancho de la caja de la cara (detector) dentro del bloque
@@ -41,14 +44,14 @@ export const MEDALLON = {
 
 // ── Fuentes (OFL, en public/fuentes) ────────────────────────────────────────────────────────────────────────
 
+/** Rótulo de las fichas de líder y de emblema: Oswald (OFL), maciza, sin cortes de plantilla. */
+const letra = (px: number, peso = 700) => `${peso} ${px}px Oswald, "Arial Narrow", sans-serif`;
+
 let fuentes: Promise<void> | null = null;
 export const cargarFuentesLider = () => {
   if (fuentes || typeof FontFace === 'undefined') return fuentes ?? Promise.resolve();
   const base = new URL('fuentes/', document.baseURI).href;
-  const caras = [
-    new FontFace('Big Shoulders Stencil', `url(${base}BigShouldersStencil-900.woff2)`, {weight: '900'}),
-    new FontFace('Oswald', `url(${base}Oswald.ttf)`, {weight: '200 700'}),
-  ];
+  const caras = [new FontFace('Oswald', `url(${base}Oswald.ttf)`, {weight: '200 700'})];
   fuentes = Promise.all(caras.map(async (f) => {
     try {
       document.fonts.add(await f.load());
@@ -549,21 +552,21 @@ export const dibujarFichaLider = (arte: CanvasImageSource | null, rotulo: string
   c.fillStyle = tinta;
   // Raya de base (bajo un hilo blanco).
   c.fillRect(cx + F.arte.x0 * R, cy + F.raya.y0 * R, (F.arte.x1 - F.arte.x0) * R, (F.raya.y1 - F.raya.y0) * R);
-  // Apellido en letra de plantilla, ajustado al ancho.
+  // Rótulo (cargo o apellido) en Oswald 700, ajustado al ancho.
   const texto = rotulo.toLocaleUpperCase('es');
-  c.font = `900 100px "Big Shoulders Stencil", Oswald, "Arial Narrow", sans-serif`;
+  c.font = letra(100);
   const asc = c.measureText('H').actualBoundingBoxAscent || 70;
   let tam = (F.nombre.alto * R * 100) / asc;
-  c.font = `900 ${tam}px "Big Shoulders Stencil", Oswald, "Arial Narrow", sans-serif`;
+  c.font = letra(tam);
   let ancho = c.measureText(texto).width;
-  // La letra de la referencia es más ancha que Big Shoulders: se ensancha un 25 % (y se estrecha si no cabe).
+  // La letra de la referencia es un poco más ancha que Oswald: se ensancha un 5 % (y se estrecha si no cabe).
   let sx = F.nombre.ensanche;
   const max = F.nombre.ancho * R;
   if (ancho * sx > max) {
     sx = Math.max(0.78, max / ancho);
     if (ancho * sx > max) {
       tam *= max / (ancho * sx);
-      c.font = `900 ${tam}px "Big Shoulders Stencil", Oswald, "Arial Narrow", sans-serif`;
+      c.font = letra(tam);
       ancho = c.measureText(texto).width;
     }
   }
@@ -573,9 +576,9 @@ export const dibujarFichaLider = (arte: CanvasImageSource | null, rotulo: string
   c.textAlign = 'center';
   c.textBaseline = 'alphabetic';
   c.fillText(texto, 0, 0);
-  // Un poco más de cuerpo (la letra de la referencia es más gruesa) sin cerrar los cortes de plantilla.
+  // Un poco más de cuerpo: la letra de la referencia es más gruesa que Oswald 700.
   c.strokeStyle = tinta;
-  c.lineWidth = R * 0.006;
+  c.lineWidth = R * 0.008;
   c.lineJoin = 'round';
   c.strokeText(texto, 0, 0);
   c.restore();
@@ -593,6 +596,72 @@ export const dibujarFichaLider = (arte: CanvasImageSource | null, rotulo: string
     c.fill();
   }
   // Filo oscuro del cartón.
+  hexagono(c, cx, cy, R - (F.grosorFilo * R) / 2);
+  c.strokeStyle = F.filo;
+  c.lineWidth = Math.max(1.5, F.grosorFilo * R);
+  c.lineJoin = 'miter';
+  c.stroke();
+  return cv;
+};
+
+/**
+ * Cara de una ficha de emblema: hexágono blanco de vértice arriba en un lienzo de S×S, una estrella arriba, el
+ * pictograma (Path2D en una caja de 100×100, con su caja de tinta) en el centro y el rótulo pequeño abajo, todo en la
+ * tinta azul marino de las fichas de líder (f_0049, f_0050). Medidas en unidades del radio R del hexágono.
+ */
+export const dibujarFichaEmblema = (pictograma: Path2D | null, caja: {x0: number; y0: number; x1: number; y1: number} | null,
+  rotulo: string, op: {S?: number; radio?: number; tinta?: string; papel?: string} = {}) => {
+  const F = FICHA_LIDER;
+  const S = op.S ?? 512;
+  const R = S * (op.radio ?? F.radioLienzo);
+  const cx = S / 2;
+  const cy = S / 2;
+  const tinta = op.tinta ?? F.tinta;
+  const cv = lienzo(S, S);
+  const c = cv.getContext('2d')!;
+  hexagono(c, cx, cy, R);
+  c.fillStyle = op.papel ?? F.papel;
+  c.fill();
+  c.fillStyle = tinta;
+  // Estrella pequeña arriba (U.S. ARMY lleva una sola; el resto, con alas cortas).
+  estrella(c, cx, cy - 0.72 * R, 0.075 * R);
+  c.fill();
+  const texto = rotulo.trim().toLocaleUpperCase('es');
+  // Pictograma grande, como en f_0050 (≈60 % del alto): cabe en x ±0,62 R e y −0,62…+0,44 R (más abajo sin rótulo).
+  if (pictograma && caja) {
+    const y0 = -0.62 * R;
+    const y1 = (texto ? 0.44 : 0.62) * R;
+    const w = caja.x1 - caja.x0;
+    const h = caja.y1 - caja.y0;
+    const k = Math.min((1.24 * R) / w, (y1 - y0) / h);
+    c.save();
+    c.translate(cx - ((caja.x0 + caja.x1) / 2) * k, cy + (y0 + y1) / 2 - ((caja.y0 + caja.y1) / 2) * k);
+    c.scale(k, k);
+    c.fill(pictograma);
+    c.restore();
+  }
+  if (texto) {
+    // Rótulo pequeño: palo seco condensado, espaciado, altura de mayúscula ≈0,09 R, ajustado al ancho del hexágono.
+    c.font = letra(100, 600);
+    const asc = c.measureText('H').actualBoundingBoxAscent || 70;
+    let tam = (0.09 * R * 100) / asc;
+    const espacio = 0.14;
+    c.font = letra(tam, 600);
+    const anchoDe = () => c.measureText(texto).width + texto.length * espacio * tam;
+    const max = 1.2 * R;
+    if (anchoDe() > max) {
+      tam *= max / anchoDe();
+      c.font = letra(tam, 600);
+    }
+    c.textAlign = 'left';
+    c.textBaseline = 'alphabetic';
+    let x = cx - anchoDe() / 2 + (espacio * tam) / 2;
+    for (const ch of texto) {
+      c.fillText(ch, x, cy + 0.64 * R);
+      x += c.measureText(ch).width + espacio * tam;
+    }
+  }
+  // Filo oscuro del cartón, como el de la ficha de líder.
   hexagono(c, cx, cy, R - (F.grosorFilo * R) / 2);
   c.strokeStyle = F.filo;
   c.lineWidth = Math.max(1.5, F.grosorFilo * R);
