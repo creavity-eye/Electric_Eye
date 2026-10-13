@@ -3,7 +3,7 @@
 
 export type LonLat = [number, number];
 
-export type Curva = 'suave' | 'lineal' | 'entrada' | 'salida';
+export type Curva = 'suave' | 'lineal' | 'entrada' | 'salida' | 'crucero';
 
 export type Keyframe = {
   id: string;
@@ -15,6 +15,8 @@ export type Keyframe = {
   curva: Curva;
   /** Se aleja a mitad de trayecto y vuelve a acercarse, como un avión. */
   vuelo: boolean;
+  /** Corte de montaje: esta toma empieza un plano nuevo y la cámara salta a ella sin interpolar desde la anterior. */
+  corte?: boolean;
 };
 
 type Base = {
@@ -274,8 +276,16 @@ export type PresetEstilo = {
   opciones?: Partial<OpcionesEstilo>;
 };
 
+/**
+ * Revisión de los ajustes por defecto. Sube cuando un ajuste cambia de significado y hay que migrar los proyectos
+ * guardados (ver normalizar). 2: el atlas pasa a etalonaje 0.
+ */
+export const ESQUEMA = 2;
+
 export type Proyecto = {
   version: 1;
+  /** Revisión de ajustes con la que se guardó (sin ella, 1). */
+  esquema?: number;
   /** Identificador del trabajo (cada pieza se guarda en D:\Electric Eye (Carpeta Madre)\Salidas\<fecha · título>/). */
   id?: string;
   /** Fecha de creación (ISO). */
@@ -321,7 +331,9 @@ export const OPCIONES_POR_DEFECTO: OpcionesEstilo = {
 
 /** Ajustes que trae cada estilo al elegirlo (se pueden cambiar después). */
 export const OPCIONES_DE_ESTILO: Partial<Record<EstiloId, Partial<OpcionesEstilo>>> = {
-  atlas: {globo: false, relieve: true, rios: false, colorearPaises: false, grano: 0, vineta: 0.4, desenfoque: 0.4, etalonaje: 0.35},
+  // Atlas (CaspianReport): sin etalonaje ni grano (blancos a #fdfffc y negros a #090000 en la referencia); viñeta y
+  // lente calibradas con vineta 0,45 y desenfoque 0,6 (σ ≈ 1,6 px arriba y abajo a 960, lo medido; overlay.ts).
+  atlas: {globo: false, relieve: true, rios: false, colorearPaises: false, grano: 0, vineta: 0.45, desenfoque: 0.6, etalonaje: 0},
   documental: {grano: 0.35, vineta: 0.4, desenfoque: 0, etalonaje: 0},
   geopolitico: {grano: 0.15, vineta: 0.45, desenfoque: 0.3, etalonaje: 0},
   realista: {grano: 0.1, vineta: 0.4, desenfoque: 0.3, etalonaje: 0},
@@ -340,7 +352,10 @@ export const proyectoNuevo = (): Proyecto => ({
   duracion: 10,
   estilo: 'atlas',
   opciones: {...OPCIONES_POR_DEFECTO, ...OPCIONES_DE_ESTILO.atlas},
-  fuente: 'Mapa: Natural Earth',
+  // Línea de fuente corta (la de la referencia ocupa el 23 % del ancho). La lista completa de fuentes del relieve
+  // (USGS, NOAA, EU-DEM… vía Mapzen/Joerd) va en la descripción del vídeo.
+  fuente: 'Natural Earth · AWS Terrain Tiles',
+  esquema: ESQUEMA,
   camara: [],
   elementos: [],
 });
@@ -350,11 +365,11 @@ export const proyectoDemo = (): Proyecto => {
   const p = proyectoNuevo();
   p.nombre = 'Demo — El Golfo';
   p.duracion = 14;
-  p.fuente = 'Mapa: Natural Earth · AWS Terrain Tiles';
+  // Inclinación fija dentro de cada plano, como CaspianReport (no hay grúa: < 0,5° de cambio en 21 planos medidos).
   p.camara = [
-    {id: uid(), t: 0, centro: [50.5, 27.5], zoom: 3.9, rumbo: 0, inclinacion: 35, curva: 'suave', vuelo: false},
-    {id: uid(), t: 5, centro: [53.8, 27.2], zoom: 4.8, rumbo: -4, inclinacion: 55, curva: 'suave', vuelo: false},
-    {id: uid(), t: 14, centro: [55.6, 26.4], zoom: 5.7, rumbo: -10, inclinacion: 60, curva: 'suave', vuelo: false},
+    {id: uid(), t: 0, centro: [50.5, 27.5], zoom: 3.9, rumbo: 0, inclinacion: 58, curva: 'suave', vuelo: false},
+    {id: uid(), t: 5, centro: [53.8, 27.2], zoom: 4.8, rumbo: -4, inclinacion: 58, curva: 'suave', vuelo: false},
+    {id: uid(), t: 14, centro: [55.6, 26.4], zoom: 5.7, rumbo: -10, inclinacion: 58, curva: 'suave', vuelo: false},
   ];
   p.elementos = [
     {id: uid(), tipo: 'titulo', nombre: 'Título', texto: 'El estrecho de Ormuz', subtitulo: 'Por donde sale el petróleo del Golfo',
@@ -400,7 +415,7 @@ export const cambiarFormato = (p: Proyecto, ancho: number, alto: number, adaptar
 
 export const normalizar = (p: Partial<Proyecto>): Proyecto => {
   const base = proyectoNuevo();
-  return {
+  const n = {
     ...base,
     ...p,
     opciones: {...base.opciones, ...(p.opciones ?? {})},
@@ -408,5 +423,10 @@ export const normalizar = (p: Partial<Proyecto>): Proyecto => {
     elementos: p.elementos ?? [],
     id: p.id && /^[a-z0-9-]{4,40}$/.test(p.id) ? p.id : base.id,
     creado: p.creado ?? base.creado,
+    esquema: ESQUEMA,
   } as Proyecto;
+  // Migración (esquema 1 → 2): el atlas venía con etalonaje 0,35–0,5, que le quitaba un 24–34 % de saturación y
+  // levantaba los negros. Solo una vez: si después alguien lo sube a mano, se respeta.
+  if ((p.esquema ?? 1) < 2 && n.estilo === 'atlas' && n.opciones.etalonaje > 0) n.opciones.etalonaje = 0;
+  return n;
 };

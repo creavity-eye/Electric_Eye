@@ -106,11 +106,21 @@ h3 { margin: 0 0 9px; font-size: 11px; text-transform: uppercase; letter-spacing
 .escenario { grid-area: escenario; position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden;
   background: repeating-conic-gradient(var(--cuadro1) 0% 25%, var(--cuadro2) 0% 50%) 50% / 24px 24px; }
 .marco { position: relative; box-shadow: 0 12px 40px rgba(60,40,20,.25), 0 0 0 1px rgba(0,0,0,.15); overflow: hidden; border-radius: 2px; }
-#mapa { position: absolute; inset: 0; }
+/* El mapa se pinta siempre a 540 px CSS de alto (el encuadre de referencia, igual que el render) y se escala al
+   marco con transform (main.ts, ajustarMarco): rótulos, líneas y fichas guardan la misma proporción que en el vídeo. */
+#mapa { position: absolute; left: 0; top: 0; width: 960px; height: 540px; transform-origin: 0 0; }
 #mapa canvas { filter: var(--mm-filtro, none); }
 .optica { position: absolute; inset: 0; pointer-events: none; }
 .optica.dof { backdrop-filter: blur(var(--mm-blur, 0px)); opacity: var(--mm-dof, 0);
   mask-image: linear-gradient(to bottom, #000 0%, rgba(0,0,0,.7) 12%, transparent 26%, transparent 86%, rgba(0,0,0,.45) 100%); }
+/* Lente del atlas (overlay.ts, LENTE_ATLAS): lejos y primer plano σ = s, transiciones 0,45·s; nítido del 40 al 56 %.
+   En la vista previa los niveles se encadenan un poco donde se solapan: es una aproximación. */
+.optica.dof.medio, .optica.dof.cerca { display: none; }
+.marco.lente-atlas .optica.dof.lejos { mask-image: linear-gradient(to bottom, #000 0%, #000 8%, transparent 30%); }
+.marco.lente-atlas .optica.dof.medio { display: block; backdrop-filter: blur(var(--mm-blur-medio, 0px));
+  mask-image: linear-gradient(to bottom, transparent 12%, #000 22%, #000 30%, transparent 40%, transparent 56%, #000 64%, #000 70%, transparent 80%); }
+.marco.lente-atlas .optica.dof.cerca { display: block; backdrop-filter: blur(var(--mm-blur-cerca, 0px));
+  mask-image: linear-gradient(to bottom, transparent 62%, #000 92%); }
 .optica.lift { background: rgb(46,34,22); mix-blend-mode: screen; opacity: var(--mm-lift, 0); }
 .optica.calido { background: rgb(255,231,196); mix-blend-mode: soft-light; opacity: var(--mm-calido, 0); }
 #overlay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
@@ -153,6 +163,8 @@ h3 { margin: 0 0 9px; font-size: 11px; text-transform: uppercase; letter-spacing
 .bloque .tirador { position: absolute; right: 0; top: 0; width: 8px; height: 100%; cursor: ew-resize; background: #0003; }
 .rombo { position: absolute; top: 6px; width: 13px; height: 13px; margin-left: -6.5px; background: var(--kf); transform: rotate(45deg); border-radius: 2px; cursor: grab; box-shadow: 0 0 0 1px #0008; }
 .rombo.sel { background: var(--panel); box-shadow: 0 0 0 2px var(--acento); }
+/* Toma con corte: empieza un plano nuevo (la cámara salta). Rombo de esquinas vivas en el color de acento. */
+.rombo.corte { background: var(--acento); border-radius: 0; }
 .cabezal { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--acento); pointer-events: none; z-index: 4; }
 .cabezal::before { content: ''; position: absolute; top: 0; left: -5px; border: 6px solid transparent; border-top-color: var(--acento); }
 

@@ -10,10 +10,10 @@ import {
   QUALITY_VERY_HIGH,
   WebMOutputFormat,
 } from 'mediabunny';
-import {desfaseZoom, type Vista, vistaEn} from './camara';
+import {anchoReferencia, CAMPO_VERTICAL, cortesDe, desfaseZoom, limitarInclinacion, planoEn, planosDe, type Vista, vistaEn} from './camara';
 import {precargarModelos} from './modelos3d';
 import {aplicarElementos, precargarGeometrias, precargarImagenes, registrarImagenes} from './capas';
-import {construirEstilo, fijarDetalleRelieve, paletaDe, tamanoTeselaDetalle} from './estilos';
+import {construirEstilo, fijarDetalleRelieve, paletaDe} from './estilos';
 import {cargarFuentes, componerMapa, pintarOverlay} from './overlay';
 import type {Proyecto} from './proyecto';
 
@@ -39,33 +39,93 @@ const conGpu = () => {
   }
 };
 
-/**
- * Un solo nivel de detalle para todo el vídeo. Relieve, costas y terrazas del mar son teselas: al cruzar la cámara
- * un zoom entero cambian de nivel (otra imagen, otra simplificación de la costa) y esos cambios a mitad de plano
- * se ven como un hervor. Se limita el nivel máximo de esas fuentes al zoom más bajo del vídeo (o, en acercamientos
- * largos, a 2–3 niveles por debajo del más alto): desde ahí solo se escalan y no cambian de dibujo.
- * Medido con la RTX 4050 del usuario: esas tres capas eran el 50 % del hervor.
- */
-const fijarNivelDeDetalle = (estilo: maplibregl.StyleSpecification, p: Proyecto, anchoCss: number, ss: number) => {
-  const desfase = desfaseZoom((anchoCss * p.alto) / p.ancho);
-  const zooms = p.camara.map((k) => k.zoom + desfase);
-  if (!zooms.length) return; // cámara quieta: no hay cambios de nivel
-  const zMin = Math.min(...zooms);
-  const zMax = Math.max(...zooms);
-  const limite = (atras: number, tope: number) => Math.max(0, Math.min(tope, Math.max(Math.floor(zMin), Math.floor(zMax) - atras)));
-  const fuentes = estilo.sources as Record<string, {type: string; maxzoom?: number}>;
-  if (fuentes['relieve-fijo']) fuentes['relieve-fijo'].maxzoom = limite(2, 7);
-  // Relieve nítido: teselas más pequeñas según la densidad del vídeo (= más niveles de detalle) y nivel fijo.
-  const det = fuentes['dem-detalle'] as {maxzoom?: number; tileSize?: number} | undefined;
-  if (det) {
-    det.tileSize = tamanoTeselaDetalle((p.ancho / anchoCss) * ss);
-    // MapLibre pide teselas de zoom ≈ zoom + log2(512 / tamaño): con 64 px, tres niveles más que el mapa.
-    const extra = Math.log2(512 / det.tileSize);
-    det.maxzoom = Math.max(0, Math.min(12, Math.max(Math.floor(zMin), Math.floor(zMax) - 2) + extra));
+/** Relieve nítido: teselas de 128 px (dos datos de elevación por px CSS en su nivel), igual en el editor y en el vídeo. */
+const TESELA_RELIEVE = 128;
+
+/** Zoom mínimo y máximo de la cámara entre dos segundos, muestreado (los vuelos y la deriva salen de las tomas). */
+const rangoZoom = (p: Proyecto, desde: number, hasta: number, anchoCss: number): [number, number] => {
+  let zMin = Infinity;
+  let zMax = -Infinity;
+  const pasos = Math.max(1, Math.ceil((hasta - desde) / 0.1));
+  for (let i = 0; i <= pasos; i++) {
+    const v = vistaEn(p.camara, desde + (i * (hasta - desde)) / pasos, anchoCss);
+    if (!v) continue;
+    zMin = Math.min(zMin, v.zoom);
+    zMax = Math.max(zMax, v.zoom);
   }
+  return [zMin, zMax];
+};
+
+/**
+ * Nivel de detalle fijo. Relieve, costas y terrazas del mar son teselas: al cruzar la cámara un zoom entero cambian
+ * de nivel (otra imagen, otra simplificación de la costa) y esos cambios a mitad de plano se ven como un hervor.
+ * Se limita el nivel máximo de esas fuentes: desde ahí solo se escalan y no cambian de dibujo. Medido con la
+ * RTX 4050 del usuario: esas tres capas eran el 50 % del hervor.
+ *
+ * El relieve nítido se fija POR PLANO (tramo entre cortes): con tres escalas de plano en la misma pieza, un nivel
+ * único para todo el vídeo daba 1–2 datos por px CSS en el plano más abierto y 0,33 (borroso) en el más cerrado.
+ * Cada nivel distinto lleva su propia copia de la fuente `dem-detalle` y de sus capas, y en cada fotograma solo se
+ * ve la del plano en curso: el cambio cae en el corte, que lo oculta, y esperarListo espera a sus teselas.
+ * Devuelve, para cada plano, la fuente de relieve que le toca y las capas de cada fuente.
+ */
+const fijarNivelDeDetalle = (estilo: maplibregl.StyleSpecification, p: Proyecto, anchoCss: number, vistaFija: Vista | null) => {
+  const fuentes = estilo.sources as Record<string, {type: string; maxzoom?: number; tileSize?: number}>;
+  const det = fuentes['dem-detalle'];
+  if (det) det.tileSize = TESELA_RELIEVE; // no 64 ni ×supermuestreo: más niveles = más grano que la referencia
+  const desfase = desfaseZoom((anchoCss * p.alto) / p.ancho);
+  const planos = planosDe(p.camara);
+  const cortes = planos.slice(1).map((pl) => pl[0].t);
+  // Tramos de tiempo de cada plano: del corte (0 en el primero) hasta justo antes del siguiente corte o el final.
+  const tramos: [number, number][] = planos.map((pl, i) => {
+    const desde = i === 0 ? Math.min(0, pl[0].t) : pl[0].t;
+    return [desde, Math.max(desde, i < cortes.length ? cortes[i] - 1e-3 : p.duracion)];
+  });
+  // Sin tomas, la vista fija del editor (una foto): sin esto no había tope y salían teselas z9 a zoom 5,7.
+  const rangos: [number, number][] = tramos.length
+    ? tramos.map(([a, b]) => rangoZoom(p, a, b, anchoCss))
+    : vistaFija ? [[vistaFija.zoom, vistaFija.zoom]] : [];
+  if (!rangos.length) return null; // sin cámara ni vista: el mapa decide
+  const zMin = Math.min(...rangos.map((r) => r[0])) + desfase;
+  const zMax = Math.max(...rangos.map((r) => r[1])) + desfase;
+  const limite = (atras: number, tope: number) => Math.max(0, Math.min(tope, Math.max(Math.floor(zMin), Math.floor(zMax) - atras)));
+  if (fuentes['relieve-fijo']) fuentes['relieve-fijo'].maxzoom = limite(2, 7);
   for (const id of ['ne-paises', 'ne-batimetria', 'ne-fronteras']) {
     if (fuentes[id]) fuentes[id].maxzoom = limite(3, 14);
   }
+  if (!det) return null;
+  // MapLibre pide teselas de zoom ≈ zoom + log2(512 / tamaño): con 128 px, dos niveles más que el mapa. El tope
+  // floor(zMin) + 2 da 1–2 datos por px CSS en el zoom más abierto del plano (y si el plano abarca más de dos niveles,
+  // se queda a dos por debajo del más cerrado).
+  const extra = Math.log2(512 / TESELA_RELIEVE);
+  const nivel = ([a, b]: [number, number]) =>
+    Math.max(0, Math.min(12, Math.max(Math.floor(a + desfase), Math.floor(b + desfase) - 2) + extra));
+  const niveles = rangos.map(nivel);
+  det.maxzoom = niveles[0];
+  const capasDe: Record<string, string[]> = {'dem-detalle': []};
+  const fuenteDe = new Map<number, string>([[niveles[0], 'dem-detalle']]);
+  for (const z of niveles) {
+    if (!fuenteDe.has(z)) {
+      const id = `dem-detalle-z${z}`;
+      fuentes[id] = {...det, maxzoom: z};
+      fuenteDe.set(z, id);
+      capasDe[id] = [];
+    }
+  }
+  const capas: maplibregl.LayerSpecification[] = [];
+  for (const capa of estilo.layers) {
+    capas.push(capa);
+    // Una capa que el estilo ya trae oculta se queda así (no se copia ni se enciende al cambiar de plano).
+    if (!('source' in capa) || capa.source !== 'dem-detalle' || capa.layout?.visibility === 'none') continue;
+    capasDe['dem-detalle'].push(capa.id);
+    for (const [z, id] of fuenteDe) {
+      if (id === 'dem-detalle') continue;
+      const copia = {...capa, id: `${capa.id}~z${z}`, source: id, layout: {...(capa.layout ?? {}), visibility: 'none'}} as maplibregl.LayerSpecification;
+      capas.push(copia);
+      capasDe[id].push(copia.id);
+    }
+  }
+  estilo.layers = capas;
+  return {fuentePorPlano: niveles.map((z) => fuenteDe.get(z)!), capasDe, cortes};
 };
 
 class Renderizador {
@@ -74,8 +134,22 @@ class Renderizador {
   readonly lienzo: HTMLCanvasElement;
   private ctx: CanvasRenderingContext2D;
   private ss = 1;
+  /** Encuadre CSS del mapa: siempre el de referencia (540 px de alto), como el editor. */
+  private anchoCss: number;
+  private relieve: ReturnType<typeof fijarNivelDeDetalle> = null;
+  private fuenteRelieve = 'dem-detalle';
+  /** Segundos de cada corte (para no mezclar planos en el desenfoque de movimiento). */
+  readonly cortes: number[];
 
-  constructor(private p: Proyecto, private anchoCss: number, private vistaFija: Vista | null = null) {
+  /**
+   * `_anchoPedido` se ignora: antes era el ancho del marco del editor, que depende de la ventana, y con un marco de
+   * 1400 px rótulos, puntos, líneas, fichas y teselas salían a ×0,69 respecto al cuadro. Ahora el render siempre
+   * pinta el encuadre de referencia (960×540 en 16:9) y sube la densidad de píxeles hasta la resolución de salida.
+   */
+  constructor(private p: Proyecto, _anchoPedido: number, private vistaFija: Vista | null = null) {
+    this.anchoCss = anchoReferencia(p.ancho, p.alto);
+    const anchoCss = this.anchoCss;
+    this.cortes = cortesDe(p.camara);
     this.cont = document.createElement('div');
     const altoCss = (anchoCss * p.alto) / p.ancho;
     Object.assign(this.cont.style, {
@@ -97,7 +171,7 @@ class Renderizador {
     const q = new URLSearchParams(location.search);
     const forzado = q.get('antes') === '1' ? 1 : Number(q.get('ss'));
     this.ss = forzado === 1 || forzado === 2 ? forzado : conGpu() ? 2 : 1;
-    if (q.get('antes') !== '1') fijarNivelDeDetalle(estilo, this.p, this.anchoCss, this.ss);
+    if (q.get('antes') !== '1') this.relieve = fijarNivelDeDetalle(estilo, this.p, this.anchoCss, this.vistaFija);
     this.map = new maplibregl.Map({
       container: this.cont,
       style: estilo,
@@ -108,7 +182,10 @@ class Renderizador {
       // Pide la tarjeta gráfica potente (en portátiles con dos, la dedicada).
       canvasContextAttributes: {preserveDrawingBuffer: true, antialias: true, powerPreference: 'high-performance'},
       maxCanvasSize: [8192, 8192],
+      // Sin esto MapLibre recorta en silencio a 60° (un render a 62° salía idéntico al de 60° en el 99,6 % de los px).
+      maxPitch: 80,
     });
+    this.map.setVerticalFieldOfView(CAMPO_VERTICAL);
     registrarImagenes(this.map);
     // Una tesela que falla (red, CORS) dispara 'error' pero no impide renderizar: solo se registra.
     this.map.on('error', (e) => console.warn('[exportar]', e.error?.message ?? e));
@@ -117,6 +194,11 @@ class Renderizador {
       this.map.once('load', () => {
         clearTimeout(t);
         fijarDetalleRelieve(this.map);
+        // Un solo nivel de teselas de relieve en todo el cuadro (sin LOD por distancia), solo en el render: con el tope
+        // de maxzoom de fijarNivelDeDetalle no dispara el número de teselas. En el editor no hay tope y no se aplica.
+        for (const id of Object.keys(this.relieve?.capasDe ?? {})) {
+          if (this.map.getSource(id)) this.map.setSourceTileLodParams(1, 50, id);
+        }
         // Diagnóstico (solo pruebas): ?ocultar=capa1,capa2 apaga esas capas para ver cuál hierve.
         for (const id of (new URLSearchParams(location.search).get('ocultar') ?? '').split(',').filter(Boolean)) {
           if (this.map.getLayer(id)) this.map.setLayoutProperty(id, 'visibility', 'none');
@@ -126,16 +208,47 @@ class Renderizador {
     });
   }
 
+  /** Copia del relieve (fuente) que corresponde al plano del segundo t. */
+  private fuenteDelPlano(t: number) {
+    const r = this.relieve;
+    if (!r) return null;
+    return r.fuentePorPlano[Math.min(r.fuentePorPlano.length - 1, planoEn(r.cortes, t))] ?? 'dem-detalle';
+  }
+
+  /** Enseña solo las capas de relieve de `fuente` (con null, ninguna). */
+  private verRelieve(fuente: string | null) {
+    for (const [id, capas] of Object.entries(this.relieve?.capasDe ?? {})) {
+      for (const capa of capas) {
+        if (this.map.getLayer(capa)) this.map.setLayoutProperty(capa, 'visibility', id === fuente ? 'visible' : 'none');
+      }
+    }
+  }
+
   async fotograma(t: number) {
     // Sin keyframes, la cámara se queda en la vista del editor.
-    const v = vistaEn(this.p.camara, t, this.anchoCss) ?? this.vistaFija;
+    const fija = this.vistaFija ? limitarInclinacion(this.vistaFija) : null;
+    const v = vistaEn(this.p.camara, t, this.anchoCss) ?? fija;
+    // Cambio de plano: cambiar la visibilidad de una capa raster-dem pausa su fuente y, al reanudarla en el siguiente
+    // pintado, MapLibre la actualiza con su estado de uso anterior. Si la cámara ya ha saltado, la copia saliente pedía
+    // sus teselas (de otro nivel) en la posición nueva: ~180 teselas tiradas por corte. Por eso: se ocultan todas y se
+    // asienta con la cámara vieja, se salta y solo entonces se enseña la copia del plano nuevo.
+    const fuente = this.fuenteDelPlano(t);
+    const cambia = fuente !== null && fuente !== this.fuenteRelieve;
+    if (cambia) {
+      this.verRelieve(null);
+      this.map.redraw();
+    }
     if (v) this.map.jumpTo({center: v.centro, zoom: v.zoom + desfaseZoom((this.anchoCss * this.p.alto) / this.p.ancho), bearing: v.rumbo, pitch: v.inclinacion});
+    if (cambia) {
+      this.verRelieve(fuente);
+      this.fuenteRelieve = fuente;
+    }
     aplicarElementos(this.map, this.p, t);
     await this.esperarListo();
     const {ctx, lienzo} = this;
     ctx.fillStyle = paletaDe(this.p.estilo, this.p.preset).espacio;
     ctx.fillRect(0, 0, lienzo.width, lienzo.height);
-    componerMapa(ctx, this.map.getCanvas(), lienzo.width, lienzo.height, this.p.opciones);
+    componerMapa(ctx, this.map.getCanvas(), lienzo.width, lienzo.height, this.p.opciones, this.p.estilo);
     pintarOverlay(ctx, lienzo.width, lienzo.height, this.p, t);
   }
 
@@ -186,14 +299,17 @@ class Renderizador {
   }
 }
 
-/** Saltos: fotogramas cuyo cambio supera 3 veces la mediana y un mínimo absoluto. Se agrupan los seguidos. */
-export const analizarCambios = (cambios: number[], fps: number) => {
-  const orden = [...cambios].sort((a, b) => a - b);
+/**
+ * Saltos: fotogramas cuyo cambio supera 3 veces la mediana y un mínimo absoluto. Se agrupan los seguidos.
+ * `ignorar`: índices de `cambios` que son un corte de montaje (el salto es intencionado y no cuenta).
+ */
+export const analizarCambios = (cambios: number[], fps: number, ignorar: ReadonlySet<number> = new Set()) => {
+  const orden = cambios.filter((_, i) => !ignorar.has(i)).sort((a, b) => a - b);
   const mediana = orden[Math.floor(orden.length / 2)] ?? 0;
   const umbral = Math.max(mediana * 3, 6);
   const saltos: {t: number; intensidad: number}[] = [];
   cambios.forEach((v, i) => {
-    if (v <= umbral) return;
+    if (v <= umbral || ignorar.has(i)) return;
     const t = +((i + 1) / fps).toFixed(2);
     const ultimo = saltos.at(-1);
     if (ultimo && t - ultimo.t < 0.5) ultimo.intensidad = Math.max(ultimo.intensidad, +(v / Math.max(mediana, 0.5)).toFixed(1));
@@ -314,6 +430,11 @@ export const exportarVideo = async (
     let g1: Float32Array | null = null;
     let g2: Float32Array | null = null;
     const hervores: number[] = [];
+    // Cortes de montaje: el fotograma del corte cambia por completo a propósito. No cuenta como salto ni como hervor,
+    // y el desenfoque de movimiento no mezcla vistas de los dos planos.
+    const planoDe = (tt: number) => planoEn(r.cortes, tt);
+    const esCorte = (i: number) => i > 0 && planoDe(i / p.fps) !== planoDe((i - 1) / p.fps);
+    const cortesEnCambios = new Set<number>();
     for (let i = 0; i < total; i++) {
       if (cancelado()) {
         await output.cancel();
@@ -323,9 +444,12 @@ export const exportarVideo = async (
       const a = performance.now();
       if (sub > 1) {
         // Desenfoque de movimiento: varias vistas dentro del tiempo de obturación (medio fotograma) promediadas,
-        // como la cámara de cine a 180°.
+        // como la cámara de cine a 180°. Las vistas se quedan dentro del plano del fotograma.
+        const plano = planoDe(t);
+        const desde = plano > 0 ? r.cortes[plano - 1] : 0;
+        const hasta = plano < r.cortes.length ? r.cortes[plano] - 1e-4 : Infinity;
         for (let k = 0; k < sub; k++) {
-          await r.fotograma(Math.max(0, t + ((k + 0.5) / sub - 0.5) * (0.5 / p.fps)));
+          await r.fotograma(Math.min(hasta, Math.max(desde, t + ((k + 0.5) / sub - 0.5) * (0.5 / p.fps))));
           actx!.globalAlpha = 1 / (k + 1);
           actx!.drawImage(r.lienzo, 0, 0);
         }
@@ -340,6 +464,7 @@ export const exportarVideo = async (
       if (previo) {
         let suma = 0;
         for (let k = 0; k < px.length; k += 4) suma += Math.abs(px[k] - previo[k]) + Math.abs(px[k + 1] - previo[k + 1]) + Math.abs(px[k + 2] - previo[k + 2]);
+        if (esCorte(i)) cortesEnCambios.add(cambios.length);
         cambios.push(suma / (px.length / 4) / 3);
       }
       previo = px.slice();
@@ -347,7 +472,8 @@ export const exportarVideo = async (
       const dm = medCtx.getImageData(0, 0, med.width, med.height).data;
       const g = new Float32Array(med.width * med.height);
       for (let k = 0, j = 0; k < dm.length; k += 4, j++) g[j] = 0.299 * dm[k] + 0.587 * dm[k + 1] + 0.114 * dm[k + 2];
-      if (g1 && g2) {
+      // La segunda diferencia usa los fotogramas i−2, i−1 e i: si hay un corte entre ellos, no es hervor.
+      if (g1 && g2 && !esCorte(i) && !esCorte(i - 1)) {
         let suma = 0;
         for (let j = 0; j < g.length; j++) suma += Math.abs(g[j] - 2 * g1[j] + g2[j]);
         hervores.push(suma / g.length);
@@ -363,7 +489,7 @@ export const exportarVideo = async (
     await output.finalize();
     const buf = (output.target as BufferTarget).buffer!;
     return {blob: new Blob([buf], {type: formato.mimeType}), extension: formato.fileExtension, codec,
-      calidad: {...analizarCambios(cambios, p.fps), hervor: medirHervor(hervores)}, tarjeta, codificador: aceleracion === 'prefer-hardware' ? 'hardware' : 'automático'};
+      calidad: {...analizarCambios(cambios, p.fps, cortesEnCambios), hervor: medirHervor(hervores)}, tarjeta, codificador: aceleracion === 'prefer-hardware' ? 'hardware' : 'automático'};
   } finally {
     r.destruir();
   }

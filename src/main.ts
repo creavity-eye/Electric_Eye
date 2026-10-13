@@ -4,7 +4,7 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import './style.css';
 import * as maplibregl from 'maplibre-gl';
 import {buscar, ciudadCercana} from './buscador';
-import {desfaseZoom, ordenar, vistaEn} from './camara';
+import {ALTO_REFERENCIA, anchoReferencia, CAMPO_VERTICAL, desfaseZoom, INCLINACION_MAXIMA, INCLINACION_POR_DEFECTO, ordenar, vistaEn} from './camara';
 import {precargarModelos} from './modelos3d';
 import {aplicarElementos, borrador, olvidarEstado, precargarGeometrias, precargarImagenes, registrarImagenes} from './capas';
 import {ATRIBUCION, BANDOS, construirEstilo, fijarDetalleRelieve, NOMBRES_ESTILO, paletaDe, PALETAS} from './estilos';
@@ -101,13 +101,24 @@ const map = new maplibregl.Map({
   style: {version: 8, sources: {}, layers: [{id: 'f', type: 'background', paint: {'background-color': '#111'}}]},
   center: [20, 25],
   zoom: 1.6,
-  attributionControl: {compact: true},
+  // Atribución y escala arriba a la izquierda: abajo a la derecha va la línea de fuente del vídeo (atlas) y abajo a la
+  // izquierda el logo; ahí se tapaban.
+  attributionControl: false,
   canvasContextAttributes: {antialias: true, powerPreference: 'high-performance'},
   maxPitch: 80,
 });
+// Objetivo un poco más cerrado que el de MapLibre (36,87°), como el de CaspianReport: misma perspectiva que el render.
+map.setVerticalFieldOfView(CAMPO_VERTICAL);
 registrarImagenes(map);
 map.addControl(new maplibregl.NavigationControl({visualizePitch: true}), 'top-right');
-map.addControl(new maplibregl.ScaleControl({unit: 'metric'}), 'bottom-right');
+map.addControl(new maplibregl.AttributionControl({compact: true}), 'top-left');
+map.addControl(new maplibregl.ScaleControl({unit: 'metric'}), 'top-left');
+// La óptica de la vista previa (desenfoque de lente, etalonaje) va dentro del mapa, entre el lienzo y los controles:
+// así desenfoca el mapa pero no los botones ni la atribución.
+{
+  const controles = map.getContainer().querySelector('.maplibregl-control-container');
+  for (const o of marco.querySelectorAll<HTMLElement>('.optica')) map.getContainer().insertBefore(o, controles);
+}
 
 let estiloCargando = Promise.resolve();
 const recargarEstilo = () => {
@@ -163,13 +174,26 @@ const ajustarMarco = () => {
   const dpr = window.devicePixelRatio || 1;
   overlay.width = Math.round(w * dpr);
   overlay.height = Math.round(h * dpr);
+  // El mapa se dibuja en el encuadre de referencia (540 px CSS de alto, como el render) y se escala al marco. Así
+  // rótulos, puntos, líneas y fichas ocupan la misma proporción del cuadro que en el vídeo, sea cual sea la ventana.
+  // La densidad de píxeles sube en la misma proporción para que no se vea borroso; MapLibre corrige el ratón
+  // (DOM.mousePos) con la escala del contenedor.
+  const anchoRef = anchoReferencia(p.ancho, p.alto);
+  const kx = w / anchoRef;
+  const ky = h / ALTO_REFERENCIA;
+  const mapa = $('mapa');
+  mapa.style.width = `${anchoRef}px`;
+  mapa.style.height = `${ALTO_REFERENCIA}px`;
+  mapa.style.transform = `scale(${kx}, ${ky})`;
+  map.setPixelRatio(dpr * Math.max(kx, ky));
   map.resize();
   pintarPrevia();
 };
 new ResizeObserver(ajustarMarco).observe($('escenario'));
 
-const anchoMarco = () => marco.getBoundingClientRect().width;
-const desfase = () => desfaseZoom(marco.getBoundingClientRect().height);
+// Ancho CSS del mapa (sin la escala al marco): el del encuadre de referencia. Es lo que recibe el render.
+const anchoMarco = () => anchoReferencia(p.ancho, p.alto);
+const desfase = () => desfaseZoom($('mapa').offsetHeight);
 
 // ── Aplicar el proyecto al tiempo t ────────────────────────────────────────────────
 function aplicar(moverCamara = true) {
@@ -183,7 +207,7 @@ function aplicar(moverCamara = true) {
 }
 
 function pintarPrevia() {
-  aplicarOpticaPrevia(marco, p.opciones);
+  aplicarOpticaPrevia(marco, p.opciones, p.estilo, ALTO_REFERENCIA);
   const ctx = overlay.getContext('2d')!;
   ctx.clearRect(0, 0, overlay.width, overlay.height);
   pintarOverlay(ctx, overlay.width, overlay.height, p, t);
@@ -277,7 +301,8 @@ function renderLinea() {
   const fCam = el('div', {className: 'pista'});
   fCam.append(el('div', {className: 'etq', textContent: '🎥 Cámara'}));
   for (const k of ordenar(p.camara)) {
-    const r = el('div', {className: 'rombo' + (sel?.tipo === 'kf' && sel.id === k.id ? ' sel' : ''), title: `Keyframe ${fmt(k.t)}`});
+    const r = el('div', {className: 'rombo' + (k.corte ? ' corte' : '') + (sel?.tipo === 'kf' && sel.id === k.id ? ' sel' : ''),
+      title: `${k.corte ? 'Corte' : 'Keyframe'} ${fmt(k.t)}`});
     r.style.left = `${xDe(k.t)}px`;
     r.addEventListener('pointerdown', (e) => {
       seleccionar({tipo: 'kf', id: k.id});
@@ -565,9 +590,10 @@ function renderInspector() {
     $('insp-titulo').textContent = 'Keyframe de cámara';
     ins.append(
       cNum('Tiempo (s)', k.t, (n) => (k.t = Math.max(0, Math.min(p.duracion, n))), {paso: 1 / p.fps}),
-      fila(cNum('Zoom', k.zoom, (n) => (k.zoom = n), {paso: 0.1}), cNum('Inclinación', k.inclinacion, (n) => (k.inclinacion = n), {min: 0, max: 80, paso: 1})),
-      fila(cNum('Rumbo', k.rumbo, (n) => (k.rumbo = n), {paso: 1}), cSelect('Curva hacia aquí', k.curva, [['suave', 'Suave'], ['lineal', 'Lineal'], ['entrada', 'Acelera'], ['salida', 'Frena']], (v) => (k.curva = v))),
+      fila(cNum('Zoom', k.zoom, (n) => (k.zoom = n), {paso: 0.1}), cNum('Inclinación', k.inclinacion, (n) => (k.inclinacion = n), {min: 0, max: Math.floor(INCLINACION_MAXIMA), paso: 1})),
+      fila(cNum('Rumbo', k.rumbo, (n) => (k.rumbo = n), {paso: 1}), cSelect('Curva hacia aquí', k.curva, [['suave', 'Suave'], ['crucero', 'Crucero (ritmo fijo)'], ['lineal', 'Lineal'], ['entrada', 'Acelera'], ['salida', 'Frena']], (v) => (k.curva = v))),
       cCheck('Vuelo: alejar a mitad de trayecto', k.vuelo, (b) => (k.vuelo = b)),
+      cCheck('Corte: empieza un plano nuevo (salta aquí sin viajar)', Boolean(k.corte), (b) => (k.corte = b || undefined)),
       el('p', {className: 'ayuda', textContent: `Centro: ${k.centro[0].toFixed(4)}, ${k.centro[1].toFixed(4)}`}),
     );
     const bs = el('div', {className: 'botones'});
@@ -960,7 +986,8 @@ const vistaActualCamara = () => {
 };
 const vistaActual = () => {
   const c = map.getCenter();
-  return {centro: [+c.lng.toFixed(5), +c.lat.toFixed(5)] as LonLat, zoom: +(map.getZoom() - desfase()).toFixed(3), rumbo: +map.getBearing().toFixed(2), inclinacion: +map.getPitch().toFixed(2)};
+  return {centro: [+c.lng.toFixed(5), +c.lat.toFixed(5)] as LonLat, zoom: +(map.getZoom() - desfase()).toFixed(3), rumbo: +map.getBearing().toFixed(2),
+    inclinacion: +Math.min(INCLINACION_MAXIMA, map.getPitch()).toFixed(2)};
 };
 function añadirKeyframe() {
   const tk = ajustarFps(t);
@@ -988,7 +1015,7 @@ inpBuscar.addEventListener('input', async () => {
     const li = el('li');
     li.append(el('span', {textContent: r.nombre}), el('small', {textContent: r.detalle}));
     li.addEventListener('click', () => {
-      map.flyTo({center: r.en, zoom: r.zoom + desfase(), speed: 1.6, essential: true});
+      map.flyTo({center: r.en, zoom: r.zoom + desfase(), speed: 1.6, essential: true, ...inclinacionInicial(r.zoom)});
       ul.innerHTML = '';
       inpBuscar.value = r.nombre;
     });
@@ -1014,7 +1041,16 @@ function cargarProyecto(np: Proyecto, registrar = true) {
   renderLinea();
   if (estiloCambia || !map.getSource('mm-rutas')) recargarEstilo();
   else aplicar(true);
+  if (!p.camara.length) map.jumpTo(inclinacionInicial());
   if (registrar) confirmar();
+}
+
+/**
+ * En el atlas la cámara parte inclinada a 58° (la de CaspianReport) si aún está mirando en planta. El mundo entero
+ * (zoom < 3) se queda en planta: inclinado asoma el vacío más allá de los polos.
+ */
+function inclinacionInicial(zoom = map.getZoom() - desfase()): {pitch?: number} {
+  return p.estilo === 'atlas' && map.getPitch() < 1 && zoom >= 3 ? {pitch: INCLINACION_POR_DEFECTO} : {};
 }
 
 function sincronizarCabecera() {
@@ -1272,6 +1308,7 @@ renderLista();
 renderInspector();
 ajustarMarco();
 renderLinea();
+if (!p.camara.length) map.jumpTo(inclinacionInicial());
 recargarEstilo();
 estiloCargando.then(() => irA(0));
 void asegurarRecursos();
