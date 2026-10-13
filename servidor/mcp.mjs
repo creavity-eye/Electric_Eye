@@ -11,6 +11,8 @@ import {McpServer} from '@modelcontextprotocol/sdk/server/mcp.js';
 import {StdioServerTransport} from '@modelcontextprotocol/sdk/server/stdio.js';
 import {z} from 'zod';
 import {iniciarPuente, puenteActivo, PUERTO} from './puente.mjs';
+import {anchoFichaPx, avisosCamara, BANDOS, CAMARA, colorDe, ESCALA_FICHA_GRANDE, hileraDeFichas, ICONOS_EMBLEMA, montarPlanos,
+  planosDe, repartir, rotuloDe, sitioLider, vistaAprox} from './direccion.mjs';
 
 const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const GUIA = readFileSync(join(RAIZ, 'servidor', 'guia-de-direccion.md'), 'utf8');
@@ -116,8 +118,11 @@ const coords = (e, campo = 'en') => {
 };
 
 // ── Elementos: valores por defecto del estilo Atlas ────────────────────────────────
-const BANDOS = {adversario: '#D08A4E', aliado: '#6E9A55', bloque: '#C74227', neutro: '#8C8780'};
-const color = (c, porDefecto) => BANDOS[c] ?? c ?? porDefecto;
+// Bandos medidos en la referencia (servidor/direccion.mjs): adversario, aliado, bloque, neutro (alias tercero) y
+// neutral (alias neutral_claro), sin distinguir mayúsculas.
+const color = colorDe;
+// Papel de las fichas de líder y de emblema (#FCFEF5, medido en f_0143 y f_0158).
+const PAPEL_FICHA = '#FCFEF5';
 
 /** Imagen para un recorte: ruta local, URL o data URL → data URL (el lienzo del vídeo no admite imágenes de otro origen). */
 const TIPOS_IMG = {png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif'};
@@ -135,26 +140,165 @@ const imagenComoDataUrl = async (e) => {
   return `data:${TIPOS_IMG[ext] ?? 'image/jpeg'};base64,${readFileSync(fuente).toString('base64')}`;
 };
 
-const completar = async (e) => {
+// ── Líderes: retrato del puente (servidor/retratos.mjs: Wikidata + Commons con licencia) ─────────────────────
+// Se pide al puente y no aquí: así todas las peticiones a Wikimedia salen de un solo proceso, de una en una.
+const pedirRetrato = async (q) => {
+  await asegurarPuente();
+  const params = new URLSearchParams(Object.entries(q).filter(([, v]) => v != null && v !== '').map(([k, v]) => [k, String(v)]));
+  const r = await fetch(`http://127.0.0.1:${PUERTO}/retrato?${params}`);
+  return r.json().catch(() => ({ok: false, error: `respuesta no válida del puente (${r.status})`}));
+};
+const CARGO = {'jefe-estado': 'jefe de Estado', 'jefe-gobierno': 'jefe de Gobierno'};
+/** Crédito corto para la línea de fuente: solo cuando la licencia pide atribución (CC BY, CC BY-SA). */
+const creditoRetrato = (r) => (['cc-by', 'cc-by-sa'].includes(r.clase) || r.atribucionObligatoria
+  ? `Retrato de ${r.nombre}: ${r.autor || 'autor en Wikimedia Commons'} (${r.licencia})` : '');
+/**
+ * Las fichas de líder y de emblema miden 12–15 fichas de soldado del plano en que entran: en el plano siguiente (otra
+ * escala) saldrían gigantes o diminutas. Por defecto duran hasta el corte siguiente; con hasta: null, toda la pieza.
+ */
+const finDelPlano = (camara, t) => planosDe(camara ?? []).slice(1).map((pl) => pl[0].t).find((c) => c > t + 1e-6) ?? null;
+const hastaFichaGrande = (e, ctx, desde) => {
+  if (e.hasta !== undefined) return e.hasta;
+  const fin = finDelPlano(ctx.p.camara, desde);
+  if (fin != null) ctx.notas.push(`"${e.rotulo ?? e.nombre ?? e.tipo}" sale hasta el corte de ${fin} s (su tamaño es el de ese plano); con hasta: null se queda.`);
+  return fin;
+};
+/** Añade créditos a la línea de fuente sin repetirlos. */
+const anadirCreditos = (p, creditos) => {
+  for (const c of creditos) if (c && !String(p.fuente ?? '').includes(c)) p.fuente = p.fuente ? `${p.fuente} · ${c}` : c;
+};
+
+/**
+ * Elemento completo a partir de lo que pide el director. `ctx` = {p (proyecto actual), avisos[], creditos[]}: la
+ * cámara del proyecto sirve para colocar fichas a la escala del plano; avisos y créditos vuelven a la herramienta.
+ * Devuelve un elemento o una lista (hilera).
+ */
+const completar = async (e, ctx = {p: {camara: [], estilo: 'atlas'}, avisos: [], creditos: [], notas: []}) => {
   const base = {id: randomUUID().slice(0, 8), desde: e.desde ?? 0, hasta: e.hasta ?? null, oculto: false};
+  const atlas = (ctx.p.estilo ?? 'atlas') === 'atlas';
+  const extrasFicha = (x) => ({...(x.rumbo != null ? {rumbo: Number(x.rumbo)} : {}),
+    ...(x.bandera ? {bandera: resolverIso(x.bandera).iso} : {})});
   switch (e.tipo) {
     case 'pais': {
       const r = resolverIso(e.pais ?? e.iso ?? e.nombre);
+      // Relleno opaco: en la referencia la crema no se transparenta (desviación 0 en llano).
       return {...base, tipo: 'pais', nombre: e.nombre ?? r.nombre, iso: r.iso, color: color(e.color, BANDOS.adversario),
-        opacidad: e.opacidad ?? 0.94, borde: e.borde ?? true, pulso: e.pulso ?? false, fundido: e.fundido ?? 0.6};
+        opacidad: e.opacidad ?? 1, borde: e.borde ?? true, pulso: e.pulso ?? false, fundido: e.fundido ?? 0.6};
     }
     case 'territorio': case 'frente': {
       const r = resolverIso(e.pais ?? e.iso);
       return {...base, tipo: 'territorio', nombre: e.nombre ?? `Avance en ${r.nombre}`, iso: r.iso, color: color(e.color, BANDOS.aliado),
-        opacidad: e.opacidad ?? 0.94, direccion: e.direccion ?? 0, avance: e.avance ?? 3, hasta_fraccion: e.hasta_fraccion ?? 1,
+        opacidad: e.opacidad ?? 1, direccion: e.direccion ?? 0, avance: e.avance ?? 3, hasta_fraccion: e.hasta_fraccion ?? 1,
         fundido: e.fundido ?? 0.3, ...(e.trama ? {trama: true, ...(e.color2 ? {color2: color(e.color2, BANDOS.adversario)} : {})} : {})};
     }
-    case 'ficha':
+    case 'ficha': {
+      const forma = ['peana', 'unidad'].includes(e.forma) ? e.forma : 'hexagono';
+      if (atlas && forma === 'peana') ctx.avisos.push('Peana en el atlas: CaspianReport usa fichas hexagonales de pie, sin peana.');
       return {...base, tipo: 'pin', nombre: e.nombre ?? 'Ficha', en: coords(e), texto: e.texto ?? '', color: color(e.color, BANDOS.aliado),
         estilo: 'ficha', etiqueta: e.etiqueta ?? (e.texto ? 'papel' : 'ninguna'), icono: e.icono ?? '🪖', fondo: e.fondo ?? 'color',
-        tamano: e.tamano ?? 1, fundido: e.fundido ?? 0.2,
-        forma: ['peana', 'unidad'].includes(e.forma) ? e.forma : 'hexagono', ...(e.rumbo != null ? {rumbo: Number(e.rumbo)} : {}),
-        ...(e.bandera ? {bandera: resolverIso(e.bandera).iso} : {})};
+        tamano: e.tamano ?? 1, fundido: e.fundido ?? 0.2, forma, ...extrasFicha(e),
+        ...(e.rotulo ? {rotulo: String(e.rotulo).trim()} : {}), ...(e.lider?.nombre ? {lider: e.lider} : {}),
+        ...(e.imagen ? {imagen: await imagenComoDataUrl({imagen: e.imagen})} : {})};
+    }
+    case 'emblema': {
+      // Fila de emblemas (f_0050: las ramas del ejército en diagonal sobre el país, separadas 1,5–2 anchos): una ficha
+      // por emblema, repartidas por igual a lo largo de la línea y entrando escalonadas.
+      if (Array.isArray(e.emblemas) && e.emblemas.length) {
+        const linea = (e.puntos ?? e.lugares ?? []).map((q) => (Array.isArray(q) ? q : resolverLugar(q).centro));
+        if (linea.length < 2) throw new Error('Una fila de emblemas necesita una línea ("puntos" o "lugares", al menos dos).');
+        const z = vistaAprox(ctx.p.camara, base.desde)?.zoom ?? 5;
+        const f = repartir(linea, e.emblemas.length, z, anchoFichaPx(z, e.tamano ?? 1) * ESCALA_FICHA_GRANDE);
+        if (e.emblemas.length > 1 && (f.paso < 1.3 || f.paso > 2.2)) {
+          ctx.avisos.push(`Fila de ${e.emblemas.length} emblemas con paso de ${f.paso} anchos de ficha a zoom ${z.toFixed(2)}: en ` +
+            'f_0050 van separados 1,5–2 anchos. Alarga o acorta la línea.');
+        }
+        const {emblemas, puntos: _p, lugares: _l, escalonado, ...resto} = e;
+        const fichas = [];
+        for (const [i, m] of emblemas.entries()) {
+          fichas.push(await completar({...resto, ...m, tipo: 'emblema', en: f.puntos[i], desde: base.desde + i * (escalonado ?? 0.3)}, ctx));
+        }
+        return fichas;
+      }
+      // Ficha de emblema (f_0049 U.S. ARMY, f_0050 NAVY, f_0145 DEFENSE BUDGET): la ficha blanca de los líderes con un
+      // pictograma azul marino y un rótulo, para conceptos. Mismo tamaño que la de líder (el editor la escala).
+      if (!e.icono) throw new Error(`Una ficha de emblema necesita "icono" (pictograma: ${ICONOS_EMBLEMA.slice(0, 12).join(', ')}…).`);
+      return {...base, hasta: hastaFichaGrande(e, ctx, base.desde), tipo: 'pin', nombre: e.nombre ?? `Emblema ${e.rotulo ?? e.icono}`,
+        en: coords(e), texto: '', color: PAPEL_FICHA,
+        estilo: 'ficha', etiqueta: 'ninguna', icono: String(e.icono), fondo: 'blanco', forma: 'hexagono', tamano: e.tamano ?? 1,
+        fundido: e.fundido ?? 0.3, ...(e.rotulo ? {rotulo: String(e.rotulo).trim()} : {}), ...extrasFicha(e)};
+    }
+    case 'lider': {
+      const cargo = e.cargo === 'jefe-gobierno' ? 'jefe-gobierno' : 'jefe-estado';
+      const iso = e.pais ? resolverIso(e.pais).iso : null;
+      let foto;
+      let info;
+      if (e.foto || e.ruta || e.url || e.imagen) {
+        // Foto que da el usuario (p. ej. un retrato oficial de dominio público): su crédito lo pone él.
+        if (!e.nombre) throw new Error('Con una foto propia, di el nombre del líder ("nombre").');
+        foto = await imagenComoDataUrl({imagen: e.foto ?? e.imagen, ruta: e.ruta, url: e.url});
+        info = {nombre: e.nombre, qid: e.qid, clase: 'propia'};
+        if (e.credito) ctx.creditos.push(String(e.credito));
+        else ctx.avisos.push(`Foto propia de ${e.nombre} sin "credito": úsala solo si es de dominio público (p. ej. un retrato oficial del Gobierno de EE. UU.) y nunca de agencia.`);
+      } else {
+        if (!e.nombre && !e.qid && !iso) throw new Error('Di de quién es la ficha: pais (ISO-3) y cargo, nombre o qid.');
+        const r = await pedirRetrato({nombre: e.nombre, qid: e.qid, pais: e.nombre || e.qid ? undefined : iso, cargo, ancho: 960,
+          licencias: e.aceptar_by_sa ? 'by-sa' : 'abiertas'});
+        if (!r.ok) {
+          throw new Error(`Sin retrato utilizable: ${r.error}. Si Wikidata/Commons no responden o la licencia no vale, pasa ` +
+            '"foto" (ruta o url de un retrato oficial de dominio público) con "nombre" y "credito".');
+        }
+        foto = r.dataUrl;
+        info = r;
+        if (r.aviso) ctx.avisos.push(r.aviso);
+        const creditoR = creditoRetrato(r);
+        if (creditoR) ctx.creditos.push(creditoR);
+        if (!e.nombre && !e.qid) {
+          ctx.avisos.push(`${r.nombre} figura en Wikidata como ${CARGO[cargo]} de ${r.pais ?? iso}` +
+            `${r.desde ? ` desde ${String(r.desde).slice(1, 11)}` : ''}${r.otros?.length ? ` (hay otros vigentes: ${r.otros.join(', ')})` : ''}. ` +
+            'Wikidata puede ir atrasado: confírmalo (hoja_lideres) antes de exportar.');
+        }
+      }
+      // Sitio: en [lon, lat] exacto; si no, junto a "lugar" o a la capital del país, arriba a la izquierda del punto.
+      let en = Array.isArray(e.en) ? e.en : null;
+      if (!en) {
+        const sitio = e.lugar ? resolverLugar(e.lugar) : iso ? capitalDe(iso) : null;
+        if (!sitio) throw new Error('Di dónde va la ficha: "lugar", "en" [lon, lat] o "pais" (va junto a su capital).');
+        en = sitioLider(sitio.centro, vistaAprox(ctx.p.camara, base.desde));
+      }
+      const rotulo = String(e.rotulo ?? rotuloDe(info.nombre)).trim();
+      // La cara se estarce una vez en el editor (src/lider.ts) y se guarda hecha: el render no repite el análisis del
+      // retrato y sale igual que la vista previa. Un editor sin esa orden la estarce al cargar.
+      let imagen = foto;
+      try {
+        imagen = (await orden('cara_lider', {foto, nombre: info.nombre, rotulo, S: 768}, 120000)).dataUrl ?? foto;
+      } catch {
+        /* editor antiguo: la foto se estarce al cargar el proyecto */
+      }
+      const credito = info.clase === 'propia' ? (e.credito ?? '') : (info.atribucion ?? '');
+      return {...base, hasta: hastaFichaGrande({...e, rotulo}, ctx, base.desde), tipo: 'pin', nombre: e.nombre_elemento ?? `Líder ${info.nombre}`,
+        en, texto: '', color: PAPEL_FICHA,
+        estilo: 'ficha', etiqueta: 'ninguna', fondo: 'blanco', forma: 'hexagono', imagen, tamano: e.tamano ?? 1,
+        fundido: e.fundido ?? 0.3, lider: {nombre: info.nombre, ...(info.qid ? {qid: info.qid} : {}), ...(credito ? {credito} : {}), rotulo},
+        ...extrasFicha(e)};
+    }
+    case 'hilera': {
+      // Hilera de fichas a lo largo del frente, como la referencia: 8–30 fichas solapadas (paso 0,7–1,5 anchos de
+      // ficha al zoom del plano en que entran), que entran escalonadas y miran todas al mismo sitio.
+      const linea = (e.puntos ?? e.lugares ?? []).map((q) => (Array.isArray(q) ? q : resolverLugar(q).centro));
+      if (linea.length < 2) throw new Error('Una hilera necesita una línea a lo largo del frente ("puntos" o "lugares", al menos dos).');
+      const vista = vistaAprox(ctx.p.camara, base.desde);
+      const h = hileraDeFichas(linea, {n: e.n, paso: e.paso, zoom: e.zoom ?? vista?.zoom ?? 6, tamano: e.tamano ?? 1});
+      ctx.avisos.push(...h.avisos);
+      const escalon = e.escalonado ?? 0.12;
+      const rumbo = e.rumbo ?? vista?.rumbo;
+      const fichas = [];
+      for (const [i, en] of h.puntos.entries()) {
+        const {puntos: _p, lugares: _l, n: _n, paso: _s, escalonado: _e, ...resto} = e;
+        fichas.push(await completar({...resto, tipo: 'ficha', en, nombre: `${e.nombre ?? 'Hilera'} ${i + 1}`,
+          desde: base.desde + i * escalon, ...(rumbo != null ? {rumbo} : {})}, ctx));
+      }
+      return fichas;
+    }
     case 'pin':
       return {...base, tipo: 'pin', nombre: e.nombre ?? e.texto ?? e.lugar ?? 'Pin', en: coords(e), texto: e.texto ?? String(e.lugar ?? '').toUpperCase(),
         color: color(e.color, BANDOS.bloque), estilo: e.estilo ?? 'pulso', etiqueta: e.etiqueta ?? 'papel', fundido: e.fundido ?? 0.3,
@@ -162,6 +306,10 @@ const completar = async (e) => {
     case 'ruta': {
       const puntos = (e.puntos ?? e.lugares ?? []).map((q) => (Array.isArray(q) ? q : resolverLugar(q).centro));
       if (puntos.length < 2) throw new Error('Una ruta necesita al menos dos puntos o lugares.');
+      if (atlas && e.estilo === 'ataque') {
+        ctx.avisos.push('Flecha de ataque en el atlas: CaspianReport casi no usa flechas; el avance se cuenta con color que ' +
+          'crece (territorio), hileras de fichas y dianas. Úsala solo si no hay otra forma.');
+      }
       return {...base, tipo: 'ruta', nombre: e.nombre ?? 'Ruta', puntos, color: color(e.color, BANDOS.bloque), grosor: e.grosor ?? 4,
         discontinua: e.discontinua ?? true, flecha: e.flecha ?? true, forma: e.forma ?? (puntos.length === 2 ? 'arco' : 'recta'),
         trazo: e.trazo ?? 2, fundido: e.fundido ?? 0.2, estilo: e.estilo === 'ataque' ? 'ataque' : 'linea',
@@ -178,6 +326,7 @@ const completar = async (e) => {
         estilo: e.estilo ?? 'area', fundido: e.fundido ?? 0.5,
         ...(e.trama ? {trama: true, ...(e.color2 ? {color2: color(e.color2, BANDOS.adversario)} : {})} : {})};
     case 'foco':
+      if (atlas) ctx.avisos.push('Foco en el atlas: CaspianReport no apaga el resto del mapa (Irán y Catar con la misma crema en f_0004). Resalta con color de bando.');
       return {...base, tipo: 'foco', nombre: e.nombre ?? 'Foco', paises: (e.paises ?? [e.pais ?? e.iso]).filter(Boolean).map((q) => resolverIso(q).iso),
         opacidad: e.opacidad ?? 0.35, fundido: e.fundido ?? 0.8};
     case 'apagon': {
@@ -242,9 +391,11 @@ const texto = (t) => ({content: [{type: 'text', text: typeof t === 'string' ? t 
 const resumen = (p) => ({
   nombre: p.nombre, formato: `${p.ancho}x${p.alto}`, fps: p.fps, duracion: p.duracion, estilo: p.estilo,
   opciones: p.opciones, fuente: p.fuente,
-  camara: p.camara.map((k) => ({t: k.t, centro: k.centro, zoom: k.zoom, rumbo: k.rumbo, inclinacion: k.inclinacion, curva: k.curva, vuelo: k.vuelo})),
+  camara: p.camara.map((k) => ({t: k.t, centro: k.centro, zoom: k.zoom, rumbo: k.rumbo, inclinacion: k.inclinacion, curva: k.curva, vuelo: k.vuelo,
+    ...(k.corte ? {corte: true} : {})})),
   elementos: p.elementos.map((e) => ({id: e.id, tipo: e.tipo === 'pin' && e.estilo === 'ficha' ? 'ficha' : e.tipo, nombre: e.nombre,
-    desde: e.desde, hasta: e.hasta, ...(e.iso ? {iso: e.iso} : {}), ...(e.en ? {en: e.en} : {}), ...(e.color ? {color: e.color} : {})})),
+    desde: e.desde, hasta: e.hasta, ...(e.iso ? {iso: e.iso} : {}), ...(e.en ? {en: e.en} : {}), ...(e.color ? {color: e.color} : {}),
+    ...(e.lider ? {lider: e.lider.nombre} : {}), ...(e.rotulo ? {rotulo: e.rotulo} : {}), ...(e.bandera ? {bandera: e.bandera} : {})})),
 });
 
 // ── Servidor MCP ─────────────────────────────────────────────────────────────────
@@ -253,12 +404,14 @@ const servidor = new McpServer({name: 'electric-eye', version: '1.0.0'}, {
     'un mapa animado o un vídeo/reel con mapas, hazlo SIEMPRE con estas herramientas: no lo construyas con Remotion, HTML, ' +
     'Python, After Effects ni otro programa, aunque estén disponibles. Si una herramienta falla, dilo y no cambies de programa. ' +
     'Antes de dirigir una pieza, ' +
-    'lee guia_de_direccion. Flujo: buscar_lugar → nuevo_proyecto → poner_camara → anadir_elementos → vista_previa (mira la ' +
-    'imagen y corrige) → exportar_video. El editor debe estar abierto en el navegador (npm run iniciar).',
+    'lee guia_de_direccion. Flujo: buscar_lugar → nuevo_proyecto → planos_de_camara (planos de ~5 s separados por cortes) → ' +
+    'anadir_elementos (o ficha_lider / ficha_emblema) → vista_previa (mira la imagen y corrige) → exportar_video. Corrige ' +
+    'los "avisos" que devuelvan las herramientas. El editor debe estar abierto en el navegador (npm run iniciar).',
 });
 
 const elemento = z.object({
-  tipo: z.enum(['pais', 'territorio', 'frente', 'ficha', 'pin', 'ruta', 'texto', 'zona', 'titulo', 'columna', 'recorte', 'grafico', 'foco', 'trafico', 'situacion', 'cifra', 'apagon']),
+  tipo: z.enum(['pais', 'territorio', 'frente', 'ficha', 'hilera', 'lider', 'emblema', 'pin', 'ruta', 'texto', 'zona', 'titulo', 'columna',
+    'recorte', 'grafico', 'foco', 'trafico', 'situacion', 'cifra', 'apagon']),
 }).passthrough().describe('Elemento. Campos según tipo (ver guia_de_direccion). Lugares por nombre ("lugar") o [lon, lat] ("en").');
 
 servidor.registerTool('guia_de_direccion', {
@@ -284,7 +437,8 @@ servidor.registerTool('nuevo_proyecto', {
   },
 }, async ({nombre, formato, duracion, fps, estilo, fuente}) => {
   const [ancho, alto] = FORMATOS[formato];
-  const p = {version: 1, nombre, ancho, alto, fps, duracion, estilo, fuente: fuente ?? 'Mapa: Natural Earth · AWS Terrain Tiles',
+  // Línea de fuente corta, como la de la referencia; la lista completa de fuentes del relieve va en la descripción.
+  const p = {version: 1, nombre, ancho, alto, fps, duracion, estilo, fuente: fuente ?? 'Natural Earth · AWS Terrain Tiles',
     camara: [], elementos: []};
   const r = await cargar(p);
   // Las opciones del estilo las pone el editor al cargarlo (OPCIONES_DE_ESTILO); se piden de vuelta.
@@ -311,7 +465,7 @@ servidor.registerTool('configurar_estilo', {
 });
 
 servidor.registerTool('cambiar_formato', {
-  title: 'Cambiar formato', description: 'Pasa la pieza a otro formato: 16:9 (horizontal, YouTube), 9:16 (Reel/TikTok/Shorts), 4:5, 1:1, 4:3 o 4K. Al cambiar de orientación adapta la cámara (−0,8 de zoom al pasar a vertical, +0,8 al volver). Después revisa con vista_previa: títulos y fichas deben quedar dentro de la zona segura.',
+  title: 'Cambiar formato', description: 'Pasa la pieza a otro formato: 16:9 (horizontal, YouTube), 9:16 (Reel/TikTok/Shorts), 4:5, 1:1, 4:3 o 4K. Al cambiar de orientación adapta la cámara (−0,8 de zoom al pasar a vertical, +0,8 al volver; en el atlas, inclinación +4° en vertical, entre 60 y 65°, y −4° al volver). Después revisa con vista_previa: títulos y fichas deben quedar dentro de la zona segura.',
   inputSchema: {formato: z.enum(['16:9', '4K', '9:16', '4:5', '1:1', '4:3']), adaptarCamara: z.boolean().default(true)},
 }, async ({formato, adaptarCamara}) => {
   const p = await proyectoActual();
@@ -319,14 +473,20 @@ servidor.registerTool('cambiar_formato', {
   const antesVertical = p.alto > p.ancho;
   const ahoraVertical = alto > ancho;
   let delta = 0;
+  let inclinacion = 0;
   if (adaptarCamara && antesVertical !== ahoraVertical) {
     delta = ahoraVertical ? -0.8 : 0.8;
-    for (const k of p.camara) k.zoom = Math.max(0, +(k.zoom + delta).toFixed(3));
+    // En vertical el encuadre estrecho pide más inclinación (60–65°): el horizonte del mapa arriba da profundidad.
+    inclinacion = p.estilo === 'atlas' ? (ahoraVertical ? 4 : -4) : 0;
+    for (const k of p.camara) {
+      k.zoom = Math.max(0, +(k.zoom + delta).toFixed(3));
+      if (inclinacion) k.inclinacion = ahoraVertical ? Math.min(65, Math.max(60, k.inclinacion + 4)) : Math.min(60, Math.max(52, k.inclinacion - 4));
+    }
   }
   p.ancho = ancho;
   p.alto = alto;
   await cargar(p);
-  return texto({formato: `${ancho}x${alto}`, zoomAdaptado: delta});
+  return texto({formato: `${ancho}x${alto}`, zoomAdaptado: delta, ...(inclinacion ? {inclinacionAdaptada: inclinacion} : {})});
 });
 
 
@@ -347,7 +507,7 @@ const tierra = () => {
       for (const [x, y] of anillo) {
         x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y);
       }
-      poligonosTierra.push({anillo, caja: [x0, y0, x1, y1], pais: f.properties?.nombre ?? f.properties?.iso});
+      poligonosTierra.push({anillo, caja: [x0, y0, x1, y1], pais: f.properties?.nombre ?? f.properties?.iso, iso: f.properties?.iso});
     }
   }
   return poligonosTierra;
@@ -362,6 +522,30 @@ const dentro = (x, y, anillo) => {
   return d;
 };
 const enTierra = (x, y) => tierra().find((t) => x >= t.caja[0] && x <= t.caja[2] && y >= t.caja[1] && y <= t.caja[3] && dentro(x, y, t.anillo));
+
+// Capitales de Natural Earth por ISO-3 (para colocar la ficha de un líder). Las ciudades traen el país por su nombre
+// en inglés; si no casa, se busca en qué país cae el punto. Con varias capitales (Sudáfrica, Bolivia), la más poblada:
+// para otra, pasa "lugar".
+let capitales = null;
+const capitalDe = (iso) => {
+  if (!capitales) {
+    capitales = new Map();
+    const porNombre = new Map();
+    for (const f of leer('paises-etiquetas.geojson').features) {
+      for (const n of [f.properties.nombre, f.properties.nombre_en]) if (n) porNombre.set(limpiar(n), f.properties.iso);
+    }
+    for (const f of leer('ciudades.geojson').features) {
+      const c = f.properties;
+      if (!c.capital) continue;
+      const [x, y] = f.geometry.coordinates;
+      const clave = porNombre.get(limpiar(c.pais)) ?? enTierra(x, y)?.iso;
+      if (!clave) continue;
+      const antes = capitales.get(clave);
+      if (!antes || (c.pob ?? 0) > antes.pob) capitales.set(clave, {nombre: c.nombre, centro: [x, y], pob: c.pob ?? 0});
+    }
+  }
+  return capitales.get(iso) ?? null;
+};
 const BUQUES = /barco|buque|destructor|portaaviones|petrolero|portacontenedores|granelero|submarino|carguero|mercante|🚢|⛴|🛳/i;
 /** Primer tramo en tierra de una línea marítima (sin contar el 4 % de cada extremo: los puertos están en la costa). */
 const cruceTierra = (puntos, lateralKm = 0) => {
@@ -396,205 +580,197 @@ const avisosMar = (elementos) => elementos.flatMap((e) => {
 });
 
 // ── Planos de cámara ──────────────────────────────────────────────────────────────
-// Velocidades de cámara que se leen bien en vídeo: acercamiento 0,3–0,6 niveles de zoom/s, giro 2–6°/s,
-// inclinación 5–10°/s. Por encima de eso el ojo lo ve como un salto.
-const MAX_ZOOM_S = 0.55;
-
-const avisosCamara = (camara) => {
-  const orden = [...camara].sort((a, b) => a.t - b.t);
-  const avisos = [];
-  for (let i = 1; i < orden.length; i++) {
-    const a = orden[i - 1];
-    const b = orden[i];
-    const dt = Math.max(0.01, b.t - a.t);
-    const dz = Math.abs(b.zoom - a.zoom);
-    const dr = Math.abs(((b.rumbo - a.rumbo + 540) % 360) - 180);
-    if (!b.vuelo && (dz / dt > 0.6 || dr / dt > 15)) {
-      avisos.push(`Entre ${a.t}s y ${b.t}s la cámara va demasiado rápida (zoom ${dz.toFixed(1)} en ${dt.toFixed(1)} s): ` +
-        `separa más las tomas (≥ ${Math.ceil(dz / 0.6)} s) o reduce el cambio de zoom.`);
-    }
-    // Desplazamiento lateral: más de ~0,25 anchos (de media; el pico de una curva suave es casi el doble) de pantalla por segundo se ve como un barrido brusco (saltos en el
-    // control de calidad). Se mide en píxeles del encuadre de referencia (960 px de ancho) al zoom medio.
-    const merc = ([lon, lat]) => [(lon + 180) / 360, (1 - Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360)) / Math.PI) / 2];
-    const [ax, ay] = merc(a.centro);
-    const [bx, by] = merc(b.centro);
-    const anchos = (Math.hypot(bx - ax, by - ay) * 512 * Math.pow(2, Math.max(a.zoom, b.zoom))) / 960;
-    if (!b.vuelo && anchos / dt > 0.25) {
-      avisos.push(`Entre ${a.t}s y ${b.t}s la cámara se desplaza demasiado rápido (${anchos.toFixed(1)} anchos de pantalla en ` +
-        `${dt.toFixed(1)} s): dale ≥ ${Math.ceil(anchos / 0.25)} s, aléjala antes (zoom más bajo) o usa vuelo: true.`);
-    }
-  }
-  return avisos;
-};
-
-// Mercator simple (para seguir una ruta).
-const rad = (g) => (g * Math.PI) / 180;
-const aM = ([lon, lat]) => [rad(lon), Math.log(Math.tan(Math.PI / 4 + rad(Math.max(-85, Math.min(85, lat))) / 2))];
-const deM = ([x, y]) => [(x * 180) / Math.PI, (2 * Math.atan(Math.exp(y)) - Math.PI / 2) * 180 / Math.PI];
-const enLinea = (pts, f) => {
-  const m = pts.map(aM);
-  const d = m.slice(1).map((q, i) => Math.hypot(q[0] - m[i][0], q[1] - m[i][1]));
-  let r = Math.min(1, Math.max(0, f)) * d.reduce((a, b) => a + b, 0);
-  let i = 0;
-  while (i < d.length - 1 && r > d[i]) r -= d[i++];
-  const k = d[i] ? r / d[i] : 0;
-  const a = m[i];
-  const b = m[i + 1];
-  return {en: deM([a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]),
-    rumbo: ((Math.atan2(b[0] - a[0], b[1] - a[1]) * 180) / Math.PI + 360) % 360};
-};
-
-/** Convierte un plano (tipo de toma) en keyframes. Devuelve también la duración real y notas. */
-const generarPlano = (pl) => {
-  const t0 = pl.desde ?? 0;
-  let d = pl.duracion ?? 4;
-  const notas = [];
-  const centroDe = (lugar, centro) => centro ?? (lugar ? resolverLugar(lugar).centro : null);
-  const zoomDe = (lugar, zoom) => zoom ?? (lugar ? resolverLugar(lugar).zoom : 4);
-  const c = centroDe(pl.lugar, pl.centro);
-  const z = zoomDe(pl.lugar, pl.zoom);
-  const r = pl.rumbo ?? 0;
-  const inc = pl.inclinacion;
-  const kf = (t, centro, zoom, rumbo, inclinacion) => ({t: +t.toFixed(2), centro, zoom: +zoom.toFixed(2), rumbo: +rumbo.toFixed(1),
-    inclinacion: Math.max(0, Math.min(75, inclinacion)), curva: 'suave', vuelo: false});
-  switch (pl.tipo) {
-    case 'establecer': {
-      // Plano general que respira: casi quieto, un acercamiento mínimo para que no parezca una foto.
-      const dz = Math.min(0.06 * d, 0.45);
-      return {d, notas, kfs: [kf(t0, c, z, r, inc ?? 25), kf(t0 + d, c, z + dz, r - Math.min(3, d * 0.5), (inc ?? 25) + 8)]};
-    }
-    case 'acercar': case 'alejar': {
-      const c2 = centroDe(pl.hasta_lugar, pl.hasta_centro) ?? c;
-      const z2 = pl.zoom_final ?? (pl.hasta_lugar ? resolverLugar(pl.hasta_lugar).zoom : z + (pl.tipo === 'acercar' ? 1.5 : -1.8));
-      const minimo = Math.abs(z2 - z) / MAX_ZOOM_S;
-      if (d < minimo) {
-        notas.push(`El ${pl.tipo === 'acercar' ? 'acercamiento' : 'alejamiento'} necesitaba ${minimo.toFixed(1)} s para no dar un salto; lo alargué.`);
-        d = +minimo.toFixed(1);
-      }
-      const i1 = inc ?? (pl.tipo === 'acercar' ? 28 : 55);
-      const i2 = pl.inclinacion_final ?? (pl.tipo === 'acercar' ? 55 : 25);
-      const r2 = pl.rumbo_final ?? r - 6;
-      // Toma intermedia: la cámara empieza a moverse antes de bajar (como una grúa), sin pararse.
-      const mid = enLinea([c, c2], 0.55).en;
-      return {d, notas, kfs: [kf(t0, c, z, r, i1), kf(t0 + d * 0.55, mid, z + (z2 - z) * 0.5, r + (r2 - r) * 0.5, i1 + (i2 - i1) * 0.6),
-        kf(t0 + d, c2, z2, r2, i2)]};
-    }
-    case 'orbita': {
-      const vel = Math.max(-6, Math.min(6, pl.velocidad ?? 4)); // grados por segundo
-      const kfs = [];
-      const pasos = Math.max(2, Math.round(d / 2));
-      for (let k = 0; k <= pasos; k++) {
-        const t = (d * k) / pasos;
-        kfs.push(kf(t0 + t, c, z + 0.02 * t, r + vel * t, inc ?? 55));
-      }
-      return {d, notas, kfs};
-    }
-    case 'deriva': {
-      // Desplazamiento lateral lento con un pelín de zoom: el plano de "respiro" mientras se narra.
-      const dir = rad(pl.direccion ?? 90);
-      const anchoGrados = 360 / Math.pow(2, z) * 1.6; // ~ ancho del encuadre en grados de longitud
-      const paso = anchoGrados * 0.12;
-      const c2 = [c[0] + Math.sin(dir) * paso, c[1] + Math.cos(dir) * paso * 0.7];
-      return {d, notas, kfs: [kf(t0, c, z, r, inc ?? 45), kf(t0 + d, c2, z + Math.min(0.05 * d, 0.3), r - 2, (inc ?? 45) + 3)]};
-    }
-    case 'seguir_ruta': {
-      // La cámara acompaña la punta de una ruta que se dibuja en 'duracion' s (pon esa ruta con desde = este desde y
-      // trazo = esta duración). Mira un poco por delante para que la unidad entre en cuadro y no salga.
-      const pts = (pl.puntos ?? pl.lugares ?? []).map((q) => (Array.isArray(q) ? q : resolverLugar(q).centro));
-      if (pts.length < 2) throw new Error('seguir_ruta necesita puntos o lugares (al menos dos).');
-      const kfs = [];
-      const pasos = Math.max(3, Math.round(d / 1.2));
-      for (let k = 0; k <= pasos; k++) {
-        const p = k / pasos;
-        const f = 1 - Math.pow(1 - p, 2.2); // misma curva con la que se dibuja la ruta
-        const q = enLinea(pts, Math.min(1, f + 0.06));
-        kfs.push(kf(t0 + d * p, q.en, z, pl.girar ? q.rumbo : r, inc ?? 50));
-      }
-      return {d, notas, kfs};
-    }
-    default:
-      throw new Error(`Plano desconocido: ${pl.tipo}`);
-  }
-};
+// La lógica (velocidades, cortes y avisos medidos en CaspianReport) está en direccion.mjs; aquí solo el contexto del
+// proyecto: estilo, orientación y ancho del encuadre de referencia (540 px de alto).
+const contextoCamara = (p) => ({resolverLugar, atlas: p.estilo === 'atlas', vertical: p.alto > p.ancho,
+  anchoRef: (540 * p.ancho) / p.alto});
+const inclinacionPorDefecto = (p) => (p.alto > p.ancho ? CAMARA.inclinacionVertical : CAMARA.inclinacion);
+/** Planos de la cámara en una línea por plano: lo que el director necesita para revisar el montaje. */
+const resumenPlanos = (camara) => planosDe(camara).map((pl) => {
+  const [a, b] = [pl[0], pl[pl.length - 1]];
+  return {desde: a.t, hasta: b.t, tomas: pl.length, zoom: a.zoom === b.zoom ? a.zoom : [a.zoom, b.zoom],
+    rumbo: a.rumbo === b.rumbo ? a.rumbo : [a.rumbo, b.rumbo], inclinacion: a.inclinacion === b.inclinacion ? a.inclinacion : [a.inclinacion, b.inclinacion]};
+});
 
 servidor.registerTool('poner_camara', {
-  title: 'Poner cámara', description: 'Sustituye los keyframes de cámara. Cada toma: t (s), lugar (nombre) o centro [lon, lat], zoom, rumbo (°), inclinacion (0–75°), curva (suave|lineal|entrada|salida), vuelo (bool).',
+  title: 'Poner cámara', description: 'Sustituye los keyframes de cámara (mejor planos_de_camara). Cada toma: t (s), lugar (nombre) o ' +
+    'centro [lon, lat], zoom, rumbo (°, ±60 en el atlas), inclinacion (58° por defecto, 62° en 9:16; 50–68°), curva ' +
+    '(suave|lineal|crucero|entrada|salida), vuelo (bool) y corte (bool: la toma empieza un plano nuevo y la cámara salta a ' +
+    'ella sin moverse desde la anterior, como un corte de montaje).',
   inputSchema: {tomas: z.array(z.object({
     t: z.number(), lugar: z.string().optional(), centro: z.array(z.number()).length(2).optional(), zoom: z.number().optional(),
-    rumbo: z.number().default(0), inclinacion: z.number().min(0).max(80).default(50),
-    curva: z.enum(['suave', 'lineal', 'entrada', 'salida']).default('suave'), vuelo: z.boolean().default(false),
+    rumbo: z.number().default(0), inclinacion: z.number().min(0).max(80).optional(),
+    curva: z.enum(['suave', 'lineal', 'crucero', 'entrada', 'salida']).default('suave'), vuelo: z.boolean().default(false),
+    corte: z.boolean().default(false),
   })).min(1)},
 }, async ({tomas}) => {
   const p = await proyectoActual();
   p.camara = tomas.map((k) => {
     const l = k.centro ? null : resolverLugar(k.lugar ?? '');
     return {id: randomUUID().slice(0, 8), t: k.t, centro: k.centro ?? l.centro, zoom: k.zoom ?? l.zoom, rumbo: k.rumbo,
-      inclinacion: k.inclinacion, curva: k.curva, vuelo: k.vuelo};
+      inclinacion: k.inclinacion ?? inclinacionPorDefecto(p), curva: k.curva, vuelo: k.vuelo, ...(k.corte ? {corte: true} : {})};
   });
   p.duracion = Math.max(p.duracion, ...p.camara.map((k) => k.t));
   await cargar(p);
-  const avisos = avisosCamara(p.camara);
-  return texto({keyframes: p.camara.length, duracion: p.duracion, ...(avisos.length ? {avisos} : {})});
+  const ctx = contextoCamara(p);
+  const avisos = avisosCamara(p.camara, ctx);
+  return texto({keyframes: p.camara.length, duracion: p.duracion, planos: resumenPlanos(p.camara), ...(avisos.length ? {avisos} : {})});
 });
 
 servidor.registerTool('planos_de_camara', {
-  title: 'Planos de cámara', description: 'Monta la cámara con planos de documental en vez de keyframes sueltos. Tipos: ' +
-    'establecer (plano general que respira), acercar / alejar (de un lugar a otro, con límite de velocidad), orbita (giro lento ' +
-    'alrededor de un punto, 3–6°/s), deriva (desplazamiento lento mientras se narra), seguir_ruta (acompaña la punta de una ruta; ' +
-    'usa la misma duración que su trazo). Cada plano: tipo, desde (s), duracion (s), lugar o centro, zoom; y según el tipo hasta_lugar/' +
-    'hasta_centro, zoom_final, rumbo, rumbo_final, inclinacion, inclinacion_final, velocidad (orbita), direccion (deriva, grados), ' +
-    'puntos/lugares y girar (seguir_ruta). Encadena los planos uno detrás de otro: la cámara pasa de uno a otro sin pararse. ' +
+  title: 'Planos de cámara', description: 'Monta la cámara con planos de documental, como CaspianReport: cada plano a velocidad ' +
+    'constante (giro ~0,75°/s, zoom 0,03–0,06 niveles/s, deriva ~0,04 anchos de pantalla/s), inclinación fija (58°, 62° en ' +
+    '9:16) y un CORTE al empezar cada plano (la cámara salta al encuadre nuevo), salvo encadenar: true. Planos de ~5 s. Si ' +
+    'tras un corte no das rumbo o zoom, cambian solos (±25°, ±0,8) para que el corte se lea. Tipos: establecer (plano que ' +
+    'respira: acerca y gira despacio), acercar / alejar (espiral lenta hacia hasta_lugar; un cambio grande de zoom se ' +
+    'convierte en corte al detalle), orbita (giro de 0,5–1,5°/s, velocidad con signo), deriva (desplazamiento lateral; ' +
+    'direccion en grados del mapa), seguir_ruta (acompaña la punta de una ruta: misma desde y duración que su trazo). ' +
+    'Campos: tipo, desde (s), duracion (s, 5 por defecto), lugar o centro, zoom, rumbo (±60°), inclinacion, encadenar; ' +
+    'según el tipo hasta_lugar/hasta_centro, zoom_final, rumbo_final, velocidad (orbita °/s; deriva anchos/s), giro ' +
+    '(establecer °/s), direccion (deriva), puntos/lugares y girar (seguir_ruta), vuelo (salto largo sin corte). ' +
     'modo: reemplazar (por defecto) o anadir (sustituye solo el tramo de tiempo de los planos).',
   inputSchema: {planos: z.array(z.object({tipo: z.enum(['establecer', 'acercar', 'alejar', 'orbita', 'deriva', 'seguir_ruta'])}).passthrough()).min(1),
     modo: z.enum(['reemplazar', 'anadir']).default('reemplazar')},
 }, async ({planos, modo}) => {
   const p = await proyectoActual();
-  let cursor = 0;
-  const nuevos = [];
-  const notas = [];
-  let ultimo = null;
-  for (const pl of planos) {
-    const plano = {...pl, desde: pl.desde ?? cursor};
-    // Encadenado: lo que no se diga empieza donde acabó el plano anterior (sin saltos de encuadre).
-    if (ultimo && !plano.lugar && !plano.centro) {
-      plano.centro = ultimo.centro;
-      plano.zoom ??= ultimo.zoom;
-    }
-    if (ultimo) {
-      plano.rumbo ??= ultimo.rumbo;
-      plano.inclinacion ??= ultimo.inclinacion;
-    }
-    const g = generarPlano(plano);
-    cursor = plano.desde + g.d;
-    notas.push(...g.notas);
-    // Si este plano empieza justo donde acabó el anterior, la toma compartida se queda una sola vez.
-    for (const k of g.kfs) {
-      const i = nuevos.findIndex((x) => Math.abs(x.t - k.t) < 0.05);
-      if (i >= 0) nuevos.splice(i, 1);
-      nuevos.push({id: randomUUID().slice(0, 8), ...k});
-    }
-    ultimo = g.kfs[g.kfs.length - 1];
-  }
+  const ctx = contextoCamara(p);
+  const inicio = planos[0].desde ?? 0;
+  const existentes = [...p.camara].sort((a, b) => a.t - b.t);
+  // En modo anadir, el plano nuevo corta desde la toma anterior que ya había (o se encadena con ella).
+  const previo = modo === 'anadir' ? existentes.filter((k) => k.t < inicio - 0.05).at(-1) ?? null : null;
+  const m = montarPlanos(planos, ctx, {previo, inicio});
+  const nuevos = m.kfs.map((k) => ({id: randomUUID().slice(0, 8), ...k}));
   const ini = Math.min(...nuevos.map((k) => k.t));
-  const fin = Math.max(...nuevos.map((k) => k.t));
-  p.camara = modo === 'anadir' ? [...p.camara.filter((k) => k.t < ini - 0.05 || k.t > fin + 0.05), ...nuevos] : nuevos;
+  const fin = m.fin;
+  if (modo === 'anadir') {
+    const despues = existentes.filter((k) => k.t > fin + 0.05);
+    // Lo que venía después es otro plano: empieza con corte.
+    if (despues.length) despues[0].corte = true;
+    p.camara = [...existentes.filter((k) => k.t < ini - 0.05), ...nuevos, ...despues];
+  } else {
+    p.camara = nuevos;
+  }
   p.camara.sort((a, b) => a.t - b.t);
   p.duracion = Math.max(p.duracion, fin);
   await cargar(p);
-  const avisos = avisosCamara(p.camara);
-  return texto({keyframes: p.camara.length, hasta: fin, duracion: p.duracion, ...(notas.length ? {notas} : {}), ...(avisos.length ? {avisos} : {})});
+  const avisos = avisosCamara(p.camara, {...ctx, exentos: m.exentos});
+  return texto({keyframes: p.camara.length, planos: resumenPlanos(p.camara), cortes: p.camara.filter((k) => k.corte).length,
+    hasta: fin, duracion: p.duracion, ...(m.notas.length ? {notas: m.notas} : {}), ...(avisos.length ? {avisos} : {})});
+});
+
+/** Completa y añade elementos al proyecto: fichas de hilera desplegadas, créditos de retratos a la línea de fuente. */
+const anadir = async (p, elementos) => {
+  const ctx = {p, avisos: [], creditos: [], notas: []};
+  const nuevos = [];
+  // De uno en uno: los retratos se piden en serie y los créditos quedan en el orden en que se pidieron.
+  for (const e of elementos) nuevos.push(...[await completar(e, ctx)].flat());
+  p.elementos.push(...nuevos);
+  anadirCreditos(p, ctx.creditos);
+  await cargar(p);
+  return {nuevos, avisos: [...new Set([...ctx.avisos, ...avisosMar(nuevos)])], creditos: ctx.creditos, notas: ctx.notas};
+};
+const respuestaElementos = ({nuevos, avisos, creditos, notas}, p) => texto({
+  elementos: nuevos.map((e) => ({id: e.id, tipo: e.tipo === 'pin' && e.estilo === 'ficha' ? 'ficha' : e.tipo, nombre: e.nombre,
+    ...(e.en ? {en: e.en} : {}), ...(e.lider ? {lider: e.lider.nombre, rotulo: e.lider.rotulo} : {})})),
+  ...(creditos.length ? {fuente: p.fuente} : {}), ...(notas.length ? {notas} : {}), ...(avisos.length ? {avisos} : {}),
 });
 
 servidor.registerTool('anadir_elementos', {
-  title: 'Añadir elementos', description: 'Añade países, frentes (territorio, con trama para control disputado), fichas 3D (hexagono|peana|unidad), pines, rutas (con movil 3D), textos, zonas (area|objetivo|radar, trama para guerrilla o disputa), títulos, columnas 3D, foco (oscurece todo menos los países de la historia), trafico (muchos barcos 3D circulando por un corredor), situacion (globo pequeño en una esquina que marca dónde estamos), apagon (estilo luces: las luces de un país se apagan con su fundido), cifra (número grande que cuenta, solo con cifras del usuario), recortes de archivo (foto en marco: ruta o url) y gráficos de barras. Colores: hex o bando (adversario, aliado, bloque, neutro). Devuelve los id.',
+  title: 'Añadir elementos', description: 'Añade países, frentes (territorio, con trama para control disputado), fichas 3D ' +
+    '(hexagono|unidad; con bandera ISO-3), hileras de fichas a lo largo de un frente (hilera: 8–30 fichas solapadas), fichas ' +
+    'de líder (lider: pais + cargo, o nombre) y de emblema (emblema: icono + rotulo), pines, rutas (con movil 3D), textos, ' +
+    'zonas (area|objetivo = diana|radar, trama para guerrilla o disputa), títulos, columnas 3D, foco (no en el atlas), ' +
+    'trafico (muchos barcos 3D por un corredor), situacion (globo pequeño en una esquina), apagon (estilo luces), cifra ' +
+    '(solo con cifras del usuario), recortes de archivo (foto en marco: ruta o url) y gráficos de barras. Colores: hex o ' +
+    'bando (adversario, aliado, bloque, neutro, neutral). Devuelve los id.',
   inputSchema: {elementos: z.array(elemento).min(1)},
 }, async ({elementos}) => {
   const p = await proyectoActual();
-  const nuevos = await Promise.all(elementos.map(completar));
-  p.elementos.push(...nuevos);
-  await cargar(p);
-  const avisos = avisosMar(nuevos);
-  return texto({elementos: nuevos.map((e) => ({id: e.id, tipo: e.tipo, nombre: e.nombre})), ...(avisos.length ? {avisos} : {})});
+  return respuestaElementos(await anadir(p, elementos), p);
+});
+
+servidor.registerTool('ficha_lider', {
+  title: 'Ficha de líder', description: 'Ficha blanca de un líder como CaspianReport: retrato estarcido en azul marino y rótulo ' +
+    '(cargo, "US PRESIDENT", o apellido, "SADDAM"), de pie junto a la capital sin tapar su punto ni su nombre. El retrato sale ' +
+    'de Wikidata/Wikimedia Commons con su licencia: por defecto solo dominio público, CC0 o CC BY (el crédito se añade a la ' +
+    'línea de fuente); CC BY-SA solo con aceptar_by_sa; nunca GFDL ni fotos de agencia. Con "foto" (ruta o url de un retrato ' +
+    'oficial de dominio público) + "nombre" + "credito" no se consulta Wikimedia. Mide 12–15 fichas de soldado: para planos ' +
+    'de país o región (zoom 4–6); dura hasta el corte siguiente (hasta: null, toda la pieza). Revisa antes con hoja_lideres ' +
+    'que el titular sea el actual.',
+  inputSchema: {
+    pais: z.string().optional().describe('ISO-3 o nombre del país: busca el titular vigente y coloca la ficha junto a su capital'),
+    cargo: z.enum(['jefe-estado', 'jefe-gobierno']).default('jefe-estado'),
+    nombre: z.string().optional(), qid: z.string().optional(), rotulo: z.string().optional(),
+    lugar: z.string().optional(), en: z.array(z.number()).length(2).optional(),
+    desde: z.number().default(0), hasta: z.number().nullable().optional(), fundido: z.number().optional(),
+    tamano: z.number().min(0.2).max(3).default(1), bandera: z.string().optional(),
+    foto: z.string().optional(), credito: z.string().optional(), aceptar_by_sa: z.boolean().default(false),
+  },
+}, async (a) => {
+  const p = await proyectoActual();
+  return respuestaElementos(await anadir(p, [{...a, tipo: 'lider'}]), p);
+});
+
+servidor.registerTool('ficha_emblema', {
+  title: 'Ficha de emblema', description: 'Ficha blanca con un pictograma azul marino y un rótulo, para conceptos ("U.S. ARMY", ' +
+    '"NAVY", "AIR FORCE", "DEFENSE BUDGET", "ELECTIONS"), como en CaspianReport. Pictogramas abiertos (nunca sellos oficiales): ' +
+    `${ICONOS_EMBLEMA.join(', ')}. Del tamaño de una ficha de líder (dura hasta el corte siguiente). Una: icono + rotulo + ` +
+    'lugar o en. Una fila (las ramas de un ejército, f_0050): emblemas [{icono, rotulo}…] + puntos o lugares (la línea en ' +
+    'diagonal por la que se reparten, separadas 1,5–2 anchos; avisa si no).',
+  inputSchema: {icono: z.string().optional(), rotulo: z.string().optional(), lugar: z.string().optional(),
+    en: z.array(z.number()).length(2).optional(),
+    emblemas: z.array(z.object({icono: z.string(), rotulo: z.string()})).optional(),
+    puntos: z.array(z.array(z.number()).length(2)).optional(), lugares: z.array(z.string()).optional(),
+    desde: z.number().default(0), hasta: z.number().nullable().optional(), tamano: z.number().min(0.2).max(3).default(1),
+    bandera: z.string().optional(), rumbo: z.number().optional()},
+}, async (a) => {
+  const p = await proyectoActual();
+  return respuestaElementos(await anadir(p, [{...a, tipo: 'emblema'}]), p);
+});
+
+servidor.registerTool('hoja_lideres', {
+  title: 'Hoja de líderes', description: 'Revisa a mano quién manda hoy en varios países antes de poner fichas de líder: para cada ' +
+    'país y cargo, el titular vigente según Wikidata (con fecha de inicio y otros vigentes), su retrato, la licencia y si se ' +
+    'puede usar. Wikidata puede ir atrasado: lo que no cuadre con la actualidad, confírmalo con el usuario.',
+  inputSchema: {paises: z.array(z.string()).min(1).max(12), cargo: z.enum(['jefe-estado', 'jefe-gobierno', 'ambos']).default('ambos')},
+}, async ({paises, cargo}) => {
+  const cargos = cargo === 'ambos' ? ['jefe-estado', 'jefe-gobierno'] : [cargo];
+  const filas = [];
+  const imagenes = [];
+  for (const q of paises) {
+    let iso;
+    try {
+      iso = resolverIso(q).iso;
+    } catch (e) {
+      filas.push(`| ${q} | — | ${e.message} | | | |`);
+      continue;
+    }
+    let anterior = null;
+    for (const c of cargos) {
+      const r = await pedirRetrato({pais: iso, cargo: c, ancho: 250, licencias: 'todas'});
+      if (!r.ok) {
+        filas.push(`| ${iso} | ${CARGO[c]} | ${r.error} | | | |`);
+        continue;
+      }
+      // Donde el jefe de Estado es también el de Gobierno (EE. UU.), una sola fila.
+      if (anterior === r.qid) {
+        filas[filas.length - 1] = filas[filas.length - 1].replace(/^\| (\w+) \| ([^|]+) \|/, `| $1 | $2 y ${CARGO[c]} |`);
+        continue;
+      }
+      anterior = r.qid;
+      const uso = r.permitida ? 'sí' : `no (${r.clase})`;
+      filas.push(`| ${iso} | ${CARGO[c]} | ${r.nombre} (${r.qid})${r.desde ? ` desde ${String(r.desde).slice(1, 11)}` : ''}` +
+        `${r.otros?.length ? `; otros vigentes: ${r.otros.join(', ')}` : ''} | ${r.licencia} | ${uso} | ${r.fuente ?? ''} |`);
+      const [cab, datos] = String(r.dataUrl ?? '').split(',');
+      if (datos) {
+        imagenes.push({type: 'image', data: datos, mimeType: cab.slice(5, cab.indexOf(';')) || 'image/jpeg'},
+          {type: 'text', text: `↑ ${iso} · ${CARGO[c]}: ${r.nombre} · ${r.licencia}${r.autor ? ` · ${r.autor}` : ''}`});
+      }
+    }
+  }
+  const tabla = ['| País | Cargo | Titular (Wikidata) | Licencia del retrato | ¿Se puede usar? | Archivo |', '|---|---|---|---|---|---|', ...filas]
+    .join('\n');
+  return {content: [{type: 'text', text: `${tabla}\n\nRevisa cada titular contra la actualidad: Wikidata puede ir atrasado.`}, ...imagenes]};
 });
 
 servidor.registerTool('editar_elemento', {

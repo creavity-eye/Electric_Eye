@@ -1379,6 +1379,13 @@ iniciarPuente(async (accion, d) => {
       const imagen = await capturarHoja(structuredClone(p), tiempos, anchoMarco(), vistaActualCamara(), Number(d.anchoCelda ?? 560));
       return {imagen, tiempos};
     }
+    case 'cara_lider': {
+      // Cara de una ficha de líder estarcida aquí una sola vez (src/lider.ts) para guardarla hecha en el proyecto: el
+      // render no repite el análisis del retrato y sale igual que la vista previa.
+      const {crearFichaLider} = await import('./lider');
+      return crearFichaLider(String(d.foto), String(d.nombre ?? ''), {
+        ...(d.rotulo ? {rotulo: String(d.rotulo)} : {}), ...(d.S ? {S: Number(d.S)} : {})});
+    }
     case 'exportar_video': {
       // Render en segundo plano (navegador oculto): no depende de que esta pestaña esté visible.
       await estiloCargando;
