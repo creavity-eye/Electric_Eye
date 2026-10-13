@@ -1,0 +1,242 @@
+[
+  {
+    "id": "rios",
+    "nombre": "Ríos (jerarquía)",
+    "grupo": "agua",
+    "tipo": "lineas",
+    "archivo": "data/tematicas/rios.geojson",
+    "campos": {
+      "valor": "importancia",
+      "nombre": "nombre",
+      "categoria": "tipo"
+    },
+    "fuente": "Natural Earth 10m (ríos y ejes de lagos + suplementos de Europa y Norteamérica)",
+    "licencia": "Dominio público",
+    "url": "https://github.com/nvkelso/natural-earth-vector",
+    "notas": "importancia = 13 − scalerank (12 = Amazonas, Nilo…; 1 = arroyos regionales). tipo: rio, intermitente, canal, eje-lago."
+  },
+  {
+    "id": "ciudades",
+    "nombre": "Ciudades por población",
+    "grupo": "poblacion",
+    "tipo": "puntos",
+    "archivo": "data/tematicas/ciudades.geojson",
+    "campos": {
+      "valor": "pob",
+      "nombre": "nombre",
+      "categoria": "categoria"
+    },
+    "fuente": "Natural Earth 10m populated places",
+    "licencia": "Dominio público",
+    "url": "https://github.com/nvkelso/natural-earth-vector",
+    "notas": "pob = POP_MAX (aglomeración). Ordenadas de mayor a menor. categoria: capital, capital-regional, ciudad."
+  },
+  {
+    "id": "areas-urbanas",
+    "nombre": "Áreas urbanas",
+    "grupo": "poblacion",
+    "tipo": "areas",
+    "archivo": "data/tematicas/areas-urbanas.geojson",
+    "campos": {
+      "valor": "km2"
+    },
+    "fuente": "Natural Earth 10m urban areas (MODIS 2002-2003)",
+    "licencia": "Dominio público",
+    "url": "https://github.com/nvkelso/natural-earth-vector",
+    "notas": "Huella urbana derivada de MODIS; km2 = superficie de la mancha."
+  },
+  {
+    "id": "densidad",
+    "nombre": "Densidad de población (rejilla)",
+    "grupo": "poblacion",
+    "tipo": "calor",
+    "archivo": "data/tematicas/densidad.geojson",
+    "campos": {
+      "valor": "dens"
+    },
+    "fuente": "GHS-POP R2023A, estimación 2025 (JRC, Comisión Europea)",
+    "licencia": "CC BY 4.0",
+    "url": "https://jrc-ghsl.s3.eu-central-1.amazonaws.com/ghs-pop/r2023a/4326/30asec/2025/GHS_POP_E2025_GLOBE_R2023A_4326_30ss_V1_0.tif",
+    "notas": "Celdas de 0,4° con ≥1000 hab. pob = habitantes de la celda; dens = hab/km². Atribución: «GHS-POP R2023A, European Commission JRC»."
+  },
+  {
+    "id": "densidad-zonas",
+    "nombre": "Zonas por densidad de población",
+    "grupo": "poblacion",
+    "tipo": "areas",
+    "archivo": "data/tematicas/densidad-zonas.geojson",
+    "campos": {
+      "valor": "nivel",
+      "categoria": "categoria"
+    },
+    "fuente": "GHS-POP R2023A, estimación 2025 (JRC, Comisión Europea)",
+    "licencia": "CC BY 4.0",
+    "url": "https://jrc-ghsl.s3.eu-central-1.amazonaws.com/ghs-pop/r2023a/4326/30asec/2025/GHS_POP_E2025_GLOBE_R2023A_4326_30ss_V1_0.tif",
+    "notas": "Polígonos anidados: ≥25, ≥100 y ≥300 hab/km² (nivel). Pintar de menor a mayor. Rejilla de 0,2° suavizada (≈ gaussiano de 0,4°) para contornos limpios."
+  },
+  {
+    "id": "rutas-maritimas",
+    "nombre": "Rutas marítimas",
+    "grupo": "economia",
+    "tipo": "flujos",
+    "archivo": "data/tematicas/rutas-maritimas.geojson",
+    "campos": {
+      "valor": "importancia",
+      "categoria": "categoria"
+    },
+    "fuente": "Global Shipping Lanes v1 (Paul Benden), georreferenciado del mapa «World Oceans» de la CIA (2012)",
+    "licencia": "CC BY 4.0 (excluye a Statista)",
+    "url": "https://github.com/newzealandpaul/Shipping-Lanes",
+    "notas": "categoria: principal, media, secundaria (corresponde aproximadamente al tráfico). Crédito: «Shipping lanes: Paul Benden, CC BY 4.0»."
+  },
+  {
+    "id": "puertos",
+    "nombre": "Puertos",
+    "grupo": "economia",
+    "tipo": "puntos",
+    "archivo": "data/tematicas/puertos.geojson",
+    "campos": {
+      "valor": "importancia",
+      "nombre": "nombre"
+    },
+    "fuente": "Natural Earth 10m ports",
+    "licencia": "Dominio público",
+    "url": "https://github.com/nvkelso/natural-earth-vector",
+    "notas": "importancia = 9 − scalerank (6 = grandes puertos mundiales). No trae tonelaje."
+  },
+  {
+    "id": "cultivos",
+    "nombre": "Tierras de cultivo",
+    "grupo": "economia",
+    "tipo": "areas",
+    "archivo": "data/tematicas/cultivos.geojson",
+    "campos": {
+      "valor": "nivel",
+      "categoria": "categoria"
+    },
+    "fuente": "ESA WorldCover 10 m 2021 v200 (Agencia Espacial Europea)",
+    "licencia": "CC BY 4.0",
+    "url": "https://esa-worldcover.org/",
+    "notas": "Zonas donde el cultivo supera el 35 % (agricola) y el 65 % (intensivo) de la tierra. Polígonos anidados. Crédito: «© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium»."
+  },
+  {
+    "id": "bosques",
+    "nombre": "Bosques y selvas",
+    "grupo": "naturaleza",
+    "tipo": "areas",
+    "archivo": "data/tematicas/bosques.geojson",
+    "campos": {
+      "valor": "nivel",
+      "categoria": "categoria"
+    },
+    "fuente": "ESA WorldCover 10 m 2021 v200 (Agencia Espacial Europea)",
+    "licencia": "CC BY 4.0",
+    "url": "https://esa-worldcover.org/",
+    "notas": "Zonas donde la cubierta arbórea (incl. manglar) supera el 40 % (bosque) y el 70 % (bosque-denso) de la tierra. Polígonos anidados. Crédito: «© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium»."
+  },
+  {
+    "id": "manglares",
+    "nombre": "Manglares",
+    "grupo": "naturaleza",
+    "tipo": "areas",
+    "archivo": "data/tematicas/manglares.geojson",
+    "campos": {
+      "categoria": "categoria"
+    },
+    "fuente": "ESA WorldCover 10 m 2021 v200 (Agencia Espacial Europea)",
+    "licencia": "CC BY 4.0",
+    "url": "https://esa-worldcover.org/",
+    "notas": "Costas donde el manglar cubre más del 10 % de la tierra de la celda (0,1°). Crédito: «© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium»."
+  },
+  {
+    "id": "regiones-fisicas",
+    "nombre": "Regiones físicas",
+    "grupo": "naturaleza",
+    "tipo": "areas",
+    "archivo": "data/tematicas/regiones-fisicas.geojson",
+    "campos": {
+      "nombre": "nombre",
+      "categoria": "categoria"
+    },
+    "fuente": "Natural Earth 10m geography regions",
+    "licencia": "Dominio público",
+    "url": "https://github.com/nvkelso/natural-earth-vector",
+    "notas": "Contornos aproximados de rotulación (no límites científicos). Incluye la cuenca del Amazonas y del Congo, Sahara, Gobi, Tíbet…"
+  },
+  {
+    "id": "temperatura",
+    "nombre": "Temperatura media anual",
+    "grupo": "clima",
+    "tipo": "areas",
+    "archivo": "data/tematicas/temperatura.geojson",
+    "campos": {
+      "valor": "minimo",
+      "categoria": "categoria"
+    },
+    "fuente": "NASA POWER (NASA Langley), climatología 2001-2020 sobre el reanálisis MERRA-2",
+    "licencia": "CC BY 4.0",
+    "url": "https://power.larc.nasa.gov/",
+    "notas": "Polígonos anidados: temperatura media anual a 2 m ≥ minimo (°C): −99 (todo), −20, −10, 0, 5, 10, 15, 20, 25. Pintar de menor a mayor. Incluye el océano. Crédito: «NASA POWER Project»."
+  },
+  {
+    "id": "precipitacion",
+    "nombre": "Precipitación anual",
+    "grupo": "clima",
+    "tipo": "areas",
+    "archivo": "data/tematicas/precipitacion.geojson",
+    "campos": {
+      "valor": "minimo",
+      "categoria": "categoria"
+    },
+    "fuente": "NASA POWER (NASA Langley), climatología 2001-2020 sobre MERRA-2 (precipitación corregida)",
+    "licencia": "CC BY 4.0",
+    "url": "https://power.larc.nasa.gov/",
+    "notas": "Polígonos anidados: lluvia anual ≥ minimo (mm): 0 (todo), 250, 500, 1000, 2000, 3000. <250 mm = desértico. Incluye el océano. Crédito: «NASA POWER Project»."
+  },
+  {
+    "id": "carreteras",
+    "nombre": "Carreteras principales",
+    "grupo": "infraestructura",
+    "tipo": "lineas",
+    "archivo": "data/tematicas/carreteras.geojson",
+    "campos": {
+      "valor": "importancia",
+      "categoria": "categoria"
+    },
+    "fuente": "Natural Earth 10m roads",
+    "licencia": "Dominio público",
+    "url": "https://github.com/nvkelso/natural-earth-vector",
+    "notas": "Autopistas y vías rápidas (principal) y carreteras secundarias de rango ≤7 (secundaria). ruta = nº de la vía si existe."
+  },
+  {
+    "id": "ferrocarriles",
+    "nombre": "Ferrocarriles",
+    "grupo": "infraestructura",
+    "tipo": "lineas",
+    "archivo": "data/tematicas/ferrocarriles.geojson",
+    "campos": {
+      "valor": "importancia",
+      "categoria": "categoria"
+    },
+    "fuente": "Natural Earth 10m railroads",
+    "licencia": "Dominio público",
+    "url": "https://github.com/nvkelso/natural-earth-vector",
+    "notas": "Líneas de categoría 1 (principal) y 2 (secundaria); se omiten ramales menores."
+  },
+  {
+    "id": "aeropuertos",
+    "nombre": "Aeropuertos",
+    "grupo": "infraestructura",
+    "tipo": "puntos",
+    "archivo": "data/tematicas/aeropuertos.geojson",
+    "campos": {
+      "valor": "importancia",
+      "nombre": "nombre",
+      "categoria": "categoria"
+    },
+    "fuente": "Natural Earth 10m airports",
+    "licencia": "Dominio público",
+    "url": "https://github.com/nvkelso/natural-earth-vector",
+    "notas": "categoria: mayor, mayor-militar, mediano, mediano-militar, militar, puerto-espacial."
+  }
+]
