@@ -2,7 +2,7 @@ import {visibilidad} from './geo';
 import {vistaEn} from './camara';
 import {contornosPaises, imagenCargada} from './capas';
 import {paletaDe} from './estilos';
-import type {ElemCifra, ElemGrafico, ElemRecorte, ElemSituacion, ElemTitulo, OpcionesEstilo, Proyecto} from './proyecto';
+import type {ElemCifra, ElemGrafico, ElemRecorte, ElemSituacion, ElemTitulo, EstiloId, OpcionesEstilo, Proyecto} from './proyecto';
 
 // Capa 2D encima del mapa: títulos, fuente, grano de película y viñeta.
 // La misma función pinta la vista previa y cada fotograma exportado.
@@ -27,12 +27,89 @@ const texturaRuido = () => {
 };
 
 /**
+ * Lienzos de trabajo de la lente, reutilizados entre fotogramas (en 4K cada uno pesa ~35 MB: crearlos en cada
+ * fotograma disparaba la memoria). Se rehacen solo si cambia el tamaño.
+ */
+const lienzosLente = new Map<string, HTMLCanvasElement>();
+const lienzo = (clave: string, w: number, h: number) => {
+  let c = lienzosLente.get(clave);
+  if (!c || c.width !== w || c.height !== h) {
+    c = document.createElement('canvas');
+    c.width = w;
+    c.height = h;
+    lienzosLente.set(clave, c);
+  }
+  return c;
+};
+
+type Paradas = [number, number][];
+/**
+ * Lente del atlas (CaspianReport). Medida en 8 fotogramas (f_0058, 59, 77, 87, 155, 156, 161, 219): para cada franja
+ * de 45 px, el σ que hay que aplicar a las franjas nítidas del mismo fotograma para igualar su nitidez. Sale una V casi
+ * recta centrada en el 46–48 % del alto: σ ≈ 1,6 px (a 960) arriba del todo, 1,0 al 20 %, 0,4 al 38 %, ~0 en
+ * 42–58 %, 0,6 al 63 %, 1,1 al 80 % y 1,4–1,7 abajo del todo (abajo desenfoca tanto como arriba).
+ * Se aproxima con tres niveles: lejos σ = s, primer plano σ = s y uno medio de 0,45·s que solo cubre las transiciones
+ * para que la nitidez caiga de forma gradual. Ajustado simulando la composición sobre renders sin óptica (error medio
+ * 0,12 px por franja; con las rampas cortas 0,18–0,30 y 0,60–0,75 salía 0,26 y una meseta en vez de la V).
+ */
+const LENTE_ATLAS: {sigma: number; paradas: Paradas}[] = [
+  {sigma: 0.45, paradas: [[0, 0], [0.12, 0], [0.22, 1], [0.3, 1], [0.4, 0], [0.56, 0], [0.64, 1], [0.7, 1], [0.8, 0], [1, 0]]},
+  {sigma: 1, paradas: [[0, 1], [0.08, 1], [0.3, 0], [1, 0]]},
+  {sigma: 1, paradas: [[0, 0], [0.62, 0], [0.92, 1], [1, 1]]},
+];
+/**
+ * σ de la lente del atlas en px de salida: con desenfoque 0,6 (el del estilo) da 1,62 px a 960 de ancho, lo medido
+ * arriba en la referencia. La fórmula general d·h/110 daba el doble (2,9 px): arriba quedaba hecho papilla.
+ */
+const sigmaAtlas = (d: number, h: number) => (d * h) / 200;
+
+/**
+ * Profundidad de campo en tres niveles (LENTE_ATLAS). Todos se desenfocan desde la misma copia nítida (si se desenfocara el
+ * lienzo que ya lleva el nivel anterior, el σ se encadenaría: 1,10·s arriba en vez de s). La copia se amplía por
+ * los bordes repitiendo la última fila y columna, para que el desenfoque no mezcle con transparente y deje un
+ * filo nítido arriba del todo.
+ */
+const lenteAtlas = (ctx: CanvasRenderingContext2D, w: number, h: number, s: number) => {
+  const m = Math.ceil(3 * s);
+  const W = w + 2 * m;
+  const H = h + 2 * m;
+  const nitida = lienzo('nitida', W, H);
+  const n = nitida.getContext('2d')!;
+  const src = ctx.canvas;
+  n.drawImage(src, 0, 0, w, h, m, m, w, h);
+  // Bordes estirados sin suavizado: el bilineal mezclaría la fila de al lado (vacía o del fotograma anterior).
+  n.imageSmoothingEnabled = false;
+  n.drawImage(src, 0, 0, w, 1, m, 0, w, m); // arriba
+  n.drawImage(src, 0, h - 1, w, 1, m, m + h, w, m); // abajo
+  n.drawImage(nitida, m, 0, 1, H, 0, 0, m, H); // izquierda (ya con las esquinas)
+  n.drawImage(nitida, m + w - 1, 0, 1, H, m + w, 0, m, H); // derecha
+  n.imageSmoothingEnabled = true;
+  const tmp = lienzo('capa', W, H);
+  const t = tmp.getContext('2d')!;
+  for (const nivel of LENTE_ATLAS) {
+    t.save();
+    t.globalCompositeOperation = 'copy';
+    t.filter = `blur(${nivel.sigma * s}px)`;
+    t.drawImage(nitida, 0, 0);
+    t.restore();
+    t.save();
+    t.globalCompositeOperation = 'destination-in';
+    const g = t.createLinearGradient(0, m, 0, m + h);
+    for (const [y, a] of nivel.paradas) g.addColorStop(y, `rgba(0,0,0,${a})`);
+    t.fillStyle = g;
+    t.fillRect(0, 0, W, H);
+    t.restore();
+    ctx.drawImage(tmp, m, m, w, h, 0, 0, w, h);
+  }
+};
+
+/**
  * Dibuja el mapa con la óptica del proyecto: etalonaje (saturación y contraste más bajos,
  * negros levantados en tono cálido) y desenfoque de profundidad arriba y, más suave, abajo.
  * La vista previa imita lo mismo con CSS (ver aplicarOpticaPrevia).
  */
 export const componerMapa = (
-  ctx: CanvasRenderingContext2D, fuente: CanvasImageSource, w: number, h: number, o: OpcionesEstilo,
+  ctx: CanvasRenderingContext2D, fuente: CanvasImageSource, w: number, h: number, o: OpcionesEstilo, estilo?: EstiloId,
 ) => {
   const e = o.etalonaje ?? 0;
   ctx.save();
@@ -41,18 +118,19 @@ export const componerMapa = (
   ctx.drawImage(fuente, 0, 0, w, h);
   ctx.restore();
   const d = o.desenfoque ?? 0;
-  if (d > 0) {
-    const tmp = document.createElement('canvas');
-    tmp.width = w;
-    tmp.height = h;
+  if (d > 0 && estilo === 'atlas') lenteAtlas(ctx, w, h, sigmaAtlas(d, h));
+  else if (d > 0) {
+    const tmp = lienzo('capa-simple', w, h);
     const t = tmp.getContext('2d')!;
+    t.save();
+    t.globalCompositeOperation = 'copy';
     t.filter = `blur(${(d * h) / 110}px)`;
     t.drawImage(ctx.canvas, 0, 0);
-    t.filter = 'none';
+    t.restore();
+    t.save();
     t.globalCompositeOperation = 'destination-in';
     const g = t.createLinearGradient(0, 0, 0, h);
-    // Como la lente de CaspianReport: el fondo (arriba) se desenfoca, pero la franja de foco es ancha y la acción,
-    // que suele estar en el tercio central, queda nítida.
+    // El fondo (arriba) se desenfoca, pero la franja de foco es ancha y la acción, en el tercio central, queda nítida.
     g.addColorStop(0, 'rgba(0,0,0,1)');
     g.addColorStop(0.12, 'rgba(0,0,0,0.7)');
     g.addColorStop(0.26, 'rgba(0,0,0,0)');
@@ -60,6 +138,7 @@ export const componerMapa = (
     g.addColorStop(1, 'rgba(0,0,0,0.45)');
     t.fillStyle = g;
     t.fillRect(0, 0, w, h);
+    t.restore();
     ctx.drawImage(tmp, 0, 0);
   }
   if (e > 0) {
@@ -74,15 +153,54 @@ export const componerMapa = (
   }
 };
 
-/** Equivalente aproximado en CSS para la vista previa del editor. */
-export const aplicarOpticaPrevia = (marco: HTMLElement, o: OpcionesEstilo) => {
+/**
+ * Equivalente aproximado en CSS para la vista previa del editor. `altoCss`: alto, en px CSS, del elemento donde viven
+ * las capas .optica (si están dentro del mapa escalado, el de referencia; si no, el del marco).
+ */
+export const aplicarOpticaPrevia = (marco: HTMLElement, o: OpcionesEstilo, estilo?: EstiloId, altoCss = marco.clientHeight) => {
   const e = o.etalonaje ?? 0;
   const d = o.desenfoque ?? 0;
+  const atlas = estilo === 'atlas';
+  const s = atlas ? sigmaAtlas(d, altoCss) : (d * altoCss) / 110;
+  marco.classList.toggle('lente-atlas', atlas);
   marco.style.setProperty('--mm-filtro', e > 0 ? `saturate(${1 - 0.18 * e}) contrast(${1 - 0.14 * e})` : 'none');
-  marco.style.setProperty('--mm-blur', `${(d * marco.clientHeight) / 110}px`);
+  marco.style.setProperty('--mm-blur', `${s}px`);
+  marco.style.setProperty('--mm-blur-medio', `${LENTE_ATLAS[0].sigma * s}px`);
+  marco.style.setProperty('--mm-blur-cerca', `${LENTE_ATLAS[2].sigma * s}px`);
   marco.style.setProperty('--mm-dof', d > 0 ? '1' : '0');
   marco.style.setProperty('--mm-lift', String(0.8 * e));
   marco.style.setProperty('--mm-calido', String(0.35 * e));
+};
+
+/**
+ * Viñeta del atlas: solo oscurece las esquinas, en tono pardo. Ajustada al perfil medido en la diagonal de
+ * f_0156 y f_0219 (×0,50–0,59 a 2 px de la esquina, ×0,74–0,79 a 40 px, ×0,94 a 80 px y nada a 120 px de 960;
+ * el centro de los bordes, ×0,95–0,98). Se calcula una vez por tamaño a ¼ de resolución y se amplía al pintar.
+ */
+let vinetaCache: {w: number; h: number; c: HTMLCanvasElement} | null = null;
+const mascaraVineta = (w: number, h: number) => {
+  if (vinetaCache && vinetaCache.w === w && vinetaCache.h === h) return vinetaCache.c;
+  const c = document.createElement('canvas');
+  c.width = Math.max(2, Math.ceil(w / 4));
+  c.height = Math.max(2, Math.ceil(h / 4));
+  const g = c.getContext('2d')!;
+  const img = g.createImageData(c.width, c.height);
+  for (let y = 0; y < c.height; y++) {
+    const ny = Math.abs((2 * (y + 0.5)) / c.height - 1);
+    for (let x = 0; x < c.width; x++) {
+      const nx = Math.abs((2 * (x + 0.5)) / c.width - 1);
+      const rho = Math.hypot(nx, ny);
+      const a = 0.45 * Math.pow(Math.min(1, Math.max(0, (rho - 0.95) / 0.46)), 1.6);
+      const k = 4 * (y * c.width + x);
+      img.data[k] = 24;
+      img.data[k + 1] = 12;
+      img.data[k + 2] = 0;
+      img.data[k + 3] = Math.round(255 * a);
+    }
+  }
+  g.putImageData(img, 0, 0);
+  vinetaCache = {w, h, c};
+  return c;
 };
 
 const SANS = '"Inter", "Helvetica Neue", Arial, sans-serif';
@@ -110,13 +228,23 @@ export const pintarOverlay = (ctx: CanvasRenderingContext2D, w: number, h: numbe
   // La fuente es letra pequeña: en vertical va abajo del todo para no tapar la acción del centro.
   const baseFuente = vertical ? h - 40 * u : base;
 
+  const atlas = p.estilo === 'atlas';
   // Viñeta
-  if (p.opciones.vineta > 0) {
+  if (p.opciones.vineta > 0 && atlas) {
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, p.opciones.vineta / 0.45); // la máscara está calibrada para vineta 0,45
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(mascaraVineta(w, h), 0, 0, w, h);
+    ctx.restore();
+  } else if (p.opciones.vineta > 0) {
+    ctx.save();
     const g = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.35, w / 2, h / 2, Math.hypot(w, h) * 0.62);
     g.addColorStop(0, 'rgba(0,0,0,0)');
     g.addColorStop(1, `rgba(0,0,0,${0.55 * p.opciones.vineta})`);
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, w, h);
+    ctx.restore();
   }
 
   // Grano: textura desplazada por fotograma para que "viva".
@@ -163,6 +291,10 @@ export const pintarOverlay = (ctx: CanvasRenderingContext2D, w: number, h: numbe
 
   // Marca de agua (logo) abajo a la izquierda; con logo, la fuente pasa a la derecha.
   const logo = p.marca?.imagen ? imagenCargada(p.marca.imagen) : undefined;
+  if (atlas) {
+    pintarCreditosAtlas(ctx, w, h, u, p, logo, vertical ? base : h - 40 * u, vertical ? h - 40 * u : h - 54 * u);
+    return;
+  }
   if (logo && p.marca) {
     const alto = h * 0.11 * (p.marca.tamano || 1);
     const ancho = (logo.width / logo.height) * alto;
@@ -193,6 +325,33 @@ export const pintarOverlay = (ctx: CanvasRenderingContext2D, w: number, h: numbe
     ctx.shadowBlur = 4 * u;
     ctx.textBaseline = 'bottom';
     ctx.fillText(p.fuente.toUpperCase(), 36 * u, baseFuente);
+    ctx.restore();
+  }
+};
+
+/**
+ * Créditos del atlas, medidos en f_0156: logo propio abajo a la izquierda (caja 22–97 × 438–520 a 960: alto 0,154
+ * del lado corto) y la línea de fuente SIEMPRE abajo a la derecha, cursiva blanca, sin sombra (caja 724–944 ×
+ * 501–516: «P» de 11 px de alto a 540, margen derecho 16 px). Abajo a la izquierda nunca va texto.
+ */
+const pintarCreditosAtlas = (ctx: CanvasRenderingContext2D, w: number, h: number, u: number, p: Proyecto,
+  logo: HTMLImageElement | undefined, baseLogo: number, baseFuente: number) => {
+  if (logo && p.marca) {
+    const alto = Math.min(w, h) * 0.154 * (p.marca.tamano || 1);
+    const ancho = (logo.width / logo.height) * alto;
+    ctx.save();
+    ctx.globalAlpha = p.marca.opacidad;
+    ctx.drawImage(logo, 44 * u, baseLogo - alto, ancho, alto);
+    ctx.restore();
+  }
+  if (p.fuente) {
+    ctx.save();
+    ctx.font = `italic 500 ${Math.round(30 * u)}px ${SANS}`;
+    ctx.fillStyle = '#FFFFFF';
+    ctx.globalAlpha = 0.92;
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillText(p.fuente, w - 32 * u, baseFuente);
     ctx.restore();
   }
 };

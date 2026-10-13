@@ -10,12 +10,30 @@ export type Vista = {centro: LonLat; zoom: number; rumbo: number; inclinacion: n
  */
 export const ALTO_REFERENCIA = 540;
 export const desfaseZoom = (altoCss: number) => Math.log2(Math.max(1, altoCss) / ALTO_REFERENCIA);
+/** Ancho CSS del encuadre de referencia para un formato (960 en 16:9). El render y el editor pintan a este tamaño. */
+export const anchoReferencia = (ancho: number, alto: number) => (ALTO_REFERENCIA * ancho) / alto;
+
+/**
+ * Campo de visión vertical de la cámara (grados). El de MapLibre (36,87°) exagera la perspectiva: lo de abajo sale
+ * 3,3–3,7 veces más grande que lo de arriba; CaspianReport mide 32,2° (focal de 935 px a 540 de alto) y 2,4–3,0.
+ */
+export const CAMPO_VERTICAL = 32.4;
+/** Inclinación de los planos de CaspianReport (elipse de los puntos de ciudad: 56–61°). */
+export const INCLINACION_POR_DEFECTO = 58;
+/**
+ * Por encima de esta inclinación asoma el horizonte (inclinación + campo/2 ≥ 85°) y el atlas no tiene cielo.
+ * Medio grado de margen.
+ */
+export const INCLINACION_MAXIMA = 85 - CAMPO_VERTICAL / 2 - 0.5;
 
 const CURVAS: Record<Curva, (x: number) => number> = {
   lineal: (x) => x,
   suave: (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2),
   entrada: (x) => x * x * x,
   salida: (x) => 1 - Math.pow(1 - x, 3),
+  // Velocidad constante con rampas de entrada y salida del 20 % (pico 1,25 veces la media, frente a 1,5 de 'suave'):
+  // CaspianReport mueve la cámara a ritmo fijo dentro del plano (pasos iguales ±2 % en 7 de 7 secuencias).
+  crucero: (x) => (x < 0.2 ? (1.25 * x * x) / 0.4 : x > 0.8 ? 1 - (1.25 * (1 - x) ** 2) / 0.4 : 1.25 * (x - 0.1)),
 };
 
 const lerp = (a: number, b: number, p: number) => a + (b - a) * p;
@@ -28,32 +46,71 @@ const lerpAngulo = (a: number, b: number, p: number) => {
 export const ordenar = (kfs: Keyframe[]) => [...kfs].sort((a, b) => a.t - b.t);
 
 /**
+ * Planos de la pieza: las tomas agrupadas entre cortes. Una toma con `corte` empieza un plano nuevo: la cámara salta
+ * a ella sin interpolar desde la anterior (como el montaje de CaspianReport, que corta cada ~5 s).
+ */
+export const planosDe = (kfs: Keyframe[]): Keyframe[][] => {
+  const planos: Keyframe[][] = [];
+  for (const k of ordenar(kfs)) {
+    if (!planos.length || k.corte) planos.push([k]);
+    else planos[planos.length - 1].push(k);
+  }
+  return planos;
+};
+
+/** Segundos de cada corte, de menor a mayor. */
+export const cortesDe = (kfs: Keyframe[]) => planosDe(kfs).slice(1).map((pl) => pl[0].t);
+
+/** Índice del plano que se ve en el segundo `t` (0 antes del primer corte). */
+export const planoEn = (cortes: number[], t: number) => {
+  let i = 0;
+  while (i < cortes.length && t >= cortes[i]) i++;
+  return i;
+};
+
+/**
+ * Deriva tras la última toma de un plano: la cámara no se queda muerta, sigue acercándose 0,03 niveles/s y girando
+ * 0,6°/s, como un operador que mantiene el plano vivo. Entra con una rampa de 1,5 s para no pasar de golpe de la
+ * velocidad cero de la toma a la de la deriva (s = dt²/3 empalma en valor y en velocidad con dt − 0,75).
+ */
+export const derivaTras = (dt: number) => (dt < 1.5 ? (dt * dt) / 3 : dt - 0.75);
+
+/**
  * Vista de la cámara en el segundo `t`. El centro se interpola en Mercator (lo que
  * el ojo percibe como línea recta en el mapa) y el zoom de forma lineal, que ya es
  * logarítmico respecto a la escala. Con `vuelo`, el zoom baja a mitad de trayecto
- * lo justo para que origen y destino quepan en pantalla.
+ * lo justo para que origen y destino quepan en pantalla. Los cortes separan planos:
+ * nunca se interpola a través de un corte.
  */
 export const vistaEn = (kfsDesordenados: Keyframe[], t: number, anchoPx: number): Vista | null => {
-  const kfs = ordenar(kfsDesordenados);
-  if (kfs.length === 0) return null;
+  const planos = planosDe(kfsDesordenados);
+  if (planos.length === 0) return null;
+  let i = 0;
+  while (i + 1 < planos.length && t >= planos[i + 1][0].t) i++;
+  return limitarInclinacion(vistaEnPlano(planos[i], t, anchoPx));
+};
+
+/** La inclinación nunca deja ver el horizonte. */
+export const limitarInclinacion = (v: Vista): Vista =>
+  v.inclinacion > INCLINACION_MAXIMA ? {...v, inclinacion: INCLINACION_MAXIMA} : v;
+
+const vistaEnPlano = (kfs: Keyframe[], t: number, anchoPx: number): Vista => {
   const a0 = kfs[0];
   if (t <= a0.t) return vistaDe(a0);
-  // Después de la última toma la cámara no se queda muerta: sigue con una deriva mínima (acercamiento de 0,03
-  // niveles de zoom/s y medio grado por segundo de giro), como un operador que mantiene el plano vivo.
   const ultima = kfs[kfs.length - 1];
   if (t > ultima.t) {
-    const dt = t - ultima.t;
+    const s = derivaTras(t - ultima.t);
     const v = vistaDe(ultima);
-    return {...v, zoom: v.zoom + 0.03 * dt, rumbo: v.rumbo - 0.5 * dt};
+    return {...v, zoom: v.zoom + 0.03 * s, rumbo: v.rumbo - 0.6 * s};
   }
   for (let i = 0; i < kfs.length - 1; i++) {
     const a = kfs[i];
     const b = kfs[i + 1];
     if (t > b.t) continue;
-    // Tramos 'suave': trayectoria continua por todas las tomas (como una grúa de cine). La cámara no se para en
-    // cada keyframe; solo arranca y frena al principio y al final de la pieza.
+    // Tramos 'suave': trayectoria continua por todas las tomas del plano (como una grúa de cine). La cámara no se
+    // para en cada keyframe; solo arranca y frena al principio y al final del plano.
     if (b.curva === 'suave' && !b.vuelo) return vistaContinua(kfs, i, t);
-    const p = CURVAS[b.curva]((t - a.t) / Math.max(1e-6, b.t - a.t));
+    const p = (CURVAS[b.curva] ?? CURVAS.suave)((t - a.t) / Math.max(1e-6, b.t - a.t));
 
     // Longitud por el camino corto (cruzando el antimeridiano si hace falta).
     let lonB = b.centro[0];
@@ -83,12 +140,12 @@ export const vistaEn = (kfsDesordenados: Keyframe[], t: number, anchoPx: number)
       inclinacion: lerp(a.inclinacion, b.inclinacion, p),
     };
   }
-  return vistaDe(kfs[kfs.length - 1]);
+  return vistaDe(ultima);
 };
 
 /**
- * Interpolación de Hermite monótona (sin pasarse de las tomas) por todos los keyframes. La velocidad en cada
- * toma intermedia es la media de los tramos vecinos; en la primera, en la última y junto a un vuelo, cero.
+ * Interpolación de Hermite monótona (sin pasarse de las tomas) por todos los keyframes del plano. La velocidad en
+ * cada toma intermedia es la media de los tramos vecinos; en la primera, en la última y junto a un vuelo, cero.
  */
 const vistaContinua = (kfs: Keyframe[], i: number, t: number): Vista => {
   // Canales: x e y en Mercator, zoom, rumbo (desenrollado) e inclinación.
