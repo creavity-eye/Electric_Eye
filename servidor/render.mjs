@@ -6,7 +6,8 @@ import {existsSync} from 'node:fs';
 import {randomUUID} from 'node:crypto';
 import {chromium} from 'playwright-core';
 
-const URL_RENDER = 'http://127.0.0.1:5174/render.html';
+// EE_RENDER_SS=1|2 fuerza el supermuestreo (pruebas); sin ella, 2 con tarjeta gráfica y 1 sin ella.
+const URL_RENDER = `http://127.0.0.1:5174/render.html${process.env.EE_RENDER_SS ? `?ss=${process.env.EE_RENDER_SS}` : ''}`;
 const trabajos = new Map(); // id → estado del trabajo
 const cola = [];
 let enMarcha = null;

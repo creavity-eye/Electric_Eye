@@ -37,6 +37,7 @@ export const componerMapa = (
   const e = o.etalonaje ?? 0;
   ctx.save();
   ctx.filter = e > 0 ? `saturate(${1 - 0.18 * e}) contrast(${1 - 0.14 * e})` : 'none';
+  ctx.imageSmoothingQuality = 'high'; // el mapa puede venir al doble de resolución (supermuestreo)
   ctx.drawImage(fuente, 0, 0, w, h);
   ctx.restore();
   const d = o.desenfoque ?? 0;

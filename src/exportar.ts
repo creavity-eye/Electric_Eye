@@ -24,11 +24,26 @@ export type Progreso = (hecho: number, total: number, fase: string) => void;
  * escalado hasta la resolución de salida. Para cada fotograma: coloca la cámara,
  * actualiza capas, espera a que no falte ninguna tesela y compone el overlay.
  */
+/** ¿Dibuja una tarjeta gráfica de verdad (no SwiftShader ni llvmpipe, que son la CPU)? */
+const conGpu = () => {
+  try {
+    const gl = document.createElement('canvas').getContext('webgl2');
+    if (!gl) return false;
+    const ext = gl.getExtension('WEBGL_debug_renderer_info');
+    const r = String(ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER));
+    gl.getExtension('WEBGL_lose_context')?.loseContext();
+    return !/swiftshader|llvmpipe|software|basic render/i.test(r);
+  } catch {
+    return false;
+  }
+};
+
 class Renderizador {
   private map!: maplibregl.Map;
   private cont: HTMLDivElement;
   readonly lienzo: HTMLCanvasElement;
   private ctx: CanvasRenderingContext2D;
+  private ss = 1;
 
   constructor(private p: Proyecto, private anchoCss: number, private vistaFija: Vista | null = null) {
     this.cont = document.createElement('div');
@@ -47,10 +62,14 @@ class Renderizador {
   async iniciar() {
     await Promise.all([precargarImagenes(this.p), precargarGeometrias(), cargarFuentes(), precargarModelos()]);
     const estilo = await construirEstilo(this.p.estilo, this.p.opciones, this.p.preset);
+    // Supermuestreo: con tarjeta gráfica el mapa se dibuja al doble de resolución y se reduce al componer.
+    // Así el detalle fino (relieve, costas) no centellea al moverse la cámara. Sin GPU costaría 4 veces más.
+    const forzado = Number(new URLSearchParams(location.search).get('ss'));
+    this.ss = forzado === 1 || forzado === 2 ? forzado : conGpu() ? 2 : 1;
     this.map = new maplibregl.Map({
       container: this.cont,
       style: estilo,
-      pixelRatio: this.p.ancho / this.anchoCss,
+      pixelRatio: (this.p.ancho / this.anchoCss) * this.ss,
       interactive: false,
       attributionControl: false,
       fadeDuration: 0, // sin fundidos de etiquetas: cada fotograma es exacto

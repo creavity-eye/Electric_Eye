@@ -331,7 +331,10 @@ const capasBase = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rampa: [number, s
   if (o.relieve || id === 'realista' || id === 'atlas') {
     // Relieve fijo (imagen de atlas pre-calculada): solo marca las montañas y es idéntico en cada fotograma.
     capas.push({id: 'relieve', type: 'raster', source: 'relieve-fijo', paint: {
-      'raster-opacity': Math.min(1, 0.35 + c.intensidadRelieve), 'raster-fade-duration': 0, 'raster-resampling': 'linear'}});
+      // De cerca (zoom 7+) el relieve se suaviza: su grano fino de colinas, en movimiento, parecía hervir.
+      'raster-opacity': ['interpolate', ['linear'], ['zoom'], 5.5, Math.min(1, 0.35 + c.intensidadRelieve),
+        7, Math.min(1, 0.35 + c.intensidadRelieve) * 0.55, 8.5, Math.min(1, 0.35 + c.intensidadRelieve) * 0.3] as unknown as ExpressionSpecification,
+      'raster-fade-duration': 0, 'raster-resampling': 'linear'}});
   }
 
   if (esVectorPropio) {
