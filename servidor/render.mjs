@@ -10,6 +10,7 @@ import {chromium} from 'playwright-core';
 const ajustes = new URLSearchParams();
 if (process.env.EE_RENDER_SS) ajustes.set('ss', process.env.EE_RENDER_SS);
 if (process.env.EE_RENDER_TRILINEAL) ajustes.set('trilineal', process.env.EE_RENDER_TRILINEAL);
+if (process.env.EE_RENDER_OCULTAR) ajustes.set('ocultar', process.env.EE_RENDER_OCULTAR); // diagnóstico de hervor
 if (process.env.EE_RENDER_ANTES) ajustes.set('antes', process.env.EE_RENDER_ANTES); // todo como antes de los arreglos
 const URL_RENDER = `http://127.0.0.1:5174/render.html${ajustes.size ? `?${ajustes}` : ''}`;
 const trabajos = new Map(); // id → estado del trabajo

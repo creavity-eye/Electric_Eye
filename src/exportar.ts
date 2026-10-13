@@ -87,6 +87,10 @@ class Renderizador {
       this.map.once('load', () => {
         clearTimeout(t);
         fijarDetalleRelieve(this.map);
+        // Diagnóstico (solo pruebas): ?ocultar=capa1,capa2 apaga esas capas para ver cuál hierve.
+        for (const id of (new URLSearchParams(location.search).get('ocultar') ?? '').split(',').filter(Boolean)) {
+          if (this.map.getLayer(id)) this.map.setLayoutProperty(id, 'visibility', 'none');
+        }
         ok();
       });
     });
