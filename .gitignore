@@ -14,3 +14,4 @@ diagnostico-hervor.txt
 
 # Retratos descargados de Wikimedia (con su licencia en el .json de al lado): no se publican
 cache/
+.rendimiento.json

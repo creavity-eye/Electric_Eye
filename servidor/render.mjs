@@ -2,7 +2,9 @@
 // El servidor abre un navegador oculto (Edge o Chrome del ordenador, sin ventana), carga render.html y
 // renderiza ahí el vídeo con el mismo motor que el editor. No hace falta tener la pestaña del editor
 // delante ni abierta: el vídeo termina solo en la carpeta de salidas.
-import {existsSync} from 'node:fs';
+import {existsSync, readFileSync, writeFileSync} from 'node:fs';
+import {dirname, join} from 'node:path';
+import {fileURLToPath} from 'node:url';
 import {randomUUID} from 'node:crypto';
 import {chromium} from 'playwright-core';
 // Solo para pruebas: EE_RENDER_SS=1|2 fuerza el supermuestreo (sin ella: 2 con tarjeta gráfica, 1 sin ella) y
@@ -13,6 +15,65 @@ if (process.env.EE_RENDER_TRILINEAL) ajustes.set('trilineal', process.env.EE_REN
 if (process.env.EE_RENDER_OCULTAR) ajustes.set('ocultar', process.env.EE_RENDER_OCULTAR); // diagnóstico de hervor
 if (process.env.EE_RENDER_ANTES) ajustes.set('antes', process.env.EE_RENDER_ANTES); // todo como antes de los arreglos
 const URL_RENDER = `http://127.0.0.1:5174/render.html${ajustes.size ? `?${ajustes}` : ''}`;
+// ── Tiempo de render: medir y estimar ───────────────────────────────────────────────────────────────────
+// Tras cada render se guarda cuánto tardó este ordenador por megapíxel dibujado (ancho×alto×supermuestreo²) y
+// cuánto tardó en arrancar. Antes del siguiente se estima con la mediana de los últimos: así nadie lanza a
+// ciegas un render de 7 horas. Sin medidas todavía, se usa una cifra prudente (se dice que es aproximada).
+const RENDIMIENTO = join(dirname(fileURLToPath(import.meta.url)), '..', '.rendimiento.json');
+const LIMITE_AVISO = 15 * 60; // segundos: por encima, se avisa y se proponen ajustes más baratos
+const leerRendimiento = () => {
+  try {
+    return JSON.parse(readFileSync(RENDIMIENTO, 'utf8'));
+  } catch {
+    return [];
+  }
+};
+const ssPrevisto = (gpu) => Number(process.env.EE_RENDER_SS) || (gpu === false ? 1 : 2);
+const mediana = (xs) => {
+  const o = [...xs].sort((a, b) => a - b);
+  return o.length ? o[Math.floor(o.length / 2)] : null;
+};
+const guardarRendimiento = (t) => {
+  if (!t.inicioFotogramas || !t.hecho || !t.medida) return;
+  const {ancho, alto, fps} = t.medida;
+  const ss = ssPrevisto(t.gpu);
+  const msFotograma = (t.fin - t.inicioFotogramas) / t.hecho;
+  const r = {fecha: new Date().toISOString(), tarjeta: t.tarjeta, gpu: !!t.gpu, ancho, alto, fps, ss, fotogramas: t.hecho,
+    msPorMpx: +(msFotograma / ((ancho * alto * ss * ss) / 1e6)).toFixed(2), arranqueS: Math.round((t.inicioFotogramas - t.inicio) / 1000)};
+  try {
+    writeFileSync(RENDIMIENTO, JSON.stringify([...leerRendimiento(), r].slice(-30), null, 1));
+  } catch {
+    /* sin permiso de escritura: solo se pierde la medida */
+  }
+};
+const fmt = (s) => (s < 90 ? `${Math.round(s)} s` : s < 5400 ? `${Math.round(s / 60)} min` : `${(s / 3600).toFixed(1)} h`);
+
+/** Cuánto tardará un proyecto en este ordenador, con qué base y, si es largo, qué abaratarlo. */
+export const estimarRender = (p) => {
+  const medidas = leerRendimiento();
+  const ultima = medidas.at(-1);
+  const mismas = medidas.filter((m) => m.tarjeta === ultima?.tarjeta).slice(-5);
+  const gpu = ultima ? ultima.gpu : null;
+  // Sin medidas: ≈18 ms por megapíxel con tarjeta gráfica (cifra prudente, no medida en este ordenador).
+  const msPorMpx = mediana(mismas.map((m) => m.msPorMpx)) ?? 18;
+  const arranque = mediana(mismas.map((m) => m.arranqueS)) ?? 40;
+  const ancho = p?.ancho ?? 1920, alto = p?.alto ?? 1080, fps = p?.fps ?? 30, dur = p?.duracion ?? 0;
+  const calc = (a, h, f, ss) => arranque + dur * f * (msPorMpx * (a * h * ss * ss) / 1e6) / 1000;
+  const ss = ssPrevisto(gpu);
+  const segundos = Math.round(calc(ancho, alto, fps, ss));
+  const sugerencias = [];
+  if (segundos > LIMITE_AVISO) {
+    if (fps > 30) sugerencias.push({cambio: `${fps} → 30 fps`, segundos: Math.round(calc(ancho, alto, 30, ss))});
+    if (alto > 1080) {
+      const k = 1080 / alto;
+      sugerencias.push({cambio: `${ancho}×${alto} → ${Math.round(ancho * k)}×1080`, segundos: Math.round(calc(ancho * k, 1080, fps, ss))});
+    }
+    if (ss > 1) sugerencias.push({cambio: 'supermuestreo ×2 → ×1 (bordes algo menos finos)', segundos: Math.round(calc(ancho, alto, fps, 1))});
+  }
+  return {segundos, texto: `≈ ${fmt(segundos)}`, base: mismas.length ? `medido en este ordenador (${mismas.length} render${mismas.length > 1 ? 's' : ''}, ${ultima.tarjeta})` : 'aproximado: aún no hay renders medidos en este ordenador',
+    largo: segundos > LIMITE_AVISO, sugerencias: sugerencias.map((x) => ({...x, texto: `${x.cambio}: ≈ ${fmt(x.segundos)}`}))};
+};
+
 const trabajos = new Map(); // id → estado del trabajo
 const cola = [];
 let enMarcha = null;
@@ -89,10 +150,11 @@ const abrirNavegador = async () => {
 };
 
 const publico = (t) => {
-  const {cancelar: _c, proyecto: _p, ...resto} = t; // sin el proyecto entero: la respuesta debe ser ligera
+  const {cancelar: _c, proyecto: _p, medida: _m, ...resto} = t; // sin el proyecto entero: la respuesta debe ser ligera
   // Lo que falta se estima con el ritmo real de fotogramas (sin contar la carga del mapa).
   const ritmo = t.inicioFotogramas && t.hecho >= 3 ? (Date.now() - t.inicioFotogramas) / 1000 / t.hecho : null;
-  const restante = !t.fin && ritmo ? Math.round(ritmo * Math.max(0, t.total - t.hecho)) : null;
+  const restante = t.fin ? null : ritmo ? Math.round(ritmo * Math.max(0, t.total - t.hecho))
+    : t.estimado ? Math.max(0, t.estimado.segundos - Math.round((Date.now() - t.inicio) / 1000)) : null;
   return {...resto, segundos: Math.round(((t.fin ?? Date.now()) - t.inicio) / 1000), restante};
 };
 
@@ -134,6 +196,7 @@ const ejecutar = async (t) => {
       const k = Number(process.env.EE_RENDER_ANCHO) / t.proyecto.ancho;
       if (k < 1) t.proyecto = {...t.proyecto, ancho: Math.round(t.proyecto.ancho * k / 2) * 2, alto: Math.round(t.proyecto.alto * k / 2) * 2};
     }
+    t.medida = {ancho: t.proyecto.ancho, alto: t.proyecto.alto, fps: t.proyecto.fps};
     const r = await pag.evaluate(([p, ancho, vista, nombre]) => window.eeRender(p, ancho, vista, nombre),
       [t.proyecto, t.anchoCss, t.vista, t.nombre]);
     Object.assign(t, {fase: 'listo', ruta: r.ruta, codec: r.codec, mb: r.mb, calidad: r.calidad, codificador: r.codificador,
@@ -141,7 +204,9 @@ const ejecutar = async (t) => {
       // extraña de que el vídeo tenga menos fotogramas de los que pide el proyecto.
       ...(process.env.EE_RENDER_FPS || process.env.EE_RENDER_ANCHO
         ? {nota: `Render de prueba en este ordenador: ${t.proyecto.ancho}×${t.proyecto.alto} a ${t.proyecto.fps} fps (el proyecto pide más).`} : {})});
-    console.log(`  Vídeo listo en ${Math.round((Date.now() - t.inicio) / 1000)} s: ${r.ruta}`);
+    t.fin = Date.now();
+    guardarRendimiento(t);
+    console.log(`  Vídeo listo en ${Math.round((Date.now() - t.inicio) / 1000)} s (estimado: ${t.estimado?.texto ?? '?'}): ${r.ruta}`);
   } catch (e) {
     t.fase = t.cancelado ? 'cancelado' : 'error';
     t.error = String(e?.message ?? e).split('\n')[0];
@@ -165,7 +230,8 @@ export const encargarRender = ({proyecto, anchoCss, vista}) => {
   const t = {id: randomUUID().slice(0, 8), nombre: `${slug(proyecto?.nombre)}-${hora}`, fase: 'en cola', hecho: 0,
     total: Math.round((proyecto?.duracion ?? 0) * (proyecto?.fps ?? 30)), ruta: null, error: null,
     inicio: Date.now(), proyecto, anchoCss: anchoCss || 960, vista: vista ?? null,
-    formato: `${proyecto?.ancho}×${proyecto?.alto} · ${proyecto?.fps} fps`};
+    formato: `${proyecto?.ancho}×${proyecto?.alto} · ${proyecto?.fps} fps`, estimado: estimarRender(proyecto)};
+  console.log(`  Render encargado: ${t.formato} · ${t.estimado.texto} (${t.estimado.base})`);
   trabajos.set(t.id, t);
   if (enMarcha) cola.push(t);
   else void ejecutar(t);

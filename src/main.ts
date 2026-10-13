@@ -11,7 +11,7 @@ import {ATRIBUCION, BANDOS, construirEstilo, fijarDetalleRelieve, NOMBRES_ESTILO
 import {capturarHoja, capturarPNG, diagnosticar, exportarVideo} from './exportar';
 import {aplicarOpticaPrevia, cargarFuentes, pintarOverlay} from './overlay';
 import {iniciarChat} from './chat';
-import {encargarVideo, estadoVideo, faseSimple, seguirVideo, textoTiempo} from './encargos';
+import {confirmarDuracion, encargarVideo, estadoVideo, estimarVideo, faseSimple, seguirVideo, textoTiempo} from './encargos';
 import {vigilarVersion} from './version';
 import {iniciarPuente, subirArchivo} from './puente';
 import {
@@ -1197,10 +1197,12 @@ $('b-exportar').addEventListener('click', async () => {
   if (reproduciendo) alternarPlay();
   await estiloCargando;
   // Lo normal: render en segundo plano (navegador oculto). Se puede seguir trabajando o cerrar la pestaña.
+  const estimado = await estimarVideo(p);
+  if (!confirmarDuracion(estimado)) return;
   try {
     const job = await encargarVideo(structuredClone(p), anchoMarco(), vistaActualCamara());
     seguirVideo(job.id, avisar);
-    avisar('Render encargado: se hace en segundo plano y se guarda solo en la carpeta de salidas.');
+    avisar(`Render encargado (tardará ${job.estimado?.texto ?? estimado?.texto ?? '?'}): se hace en segundo plano y se guarda solo en la carpeta de salidas.`);
     return;
   } catch {
     /* servidor antiguo o sin navegador: se exporta aquí, como antes */
@@ -1394,7 +1396,8 @@ iniciarPuente(async (accion, d) => {
         if (actual && faseSimple(actual.fase) === 'renderizando') return {...actual, fase: 'renderizando'};
         const job = await encargarVideo(structuredClone(p), anchoMarco(), vistaActualCamara());
         seguirVideo(job.id, avisar);
-        return {...job, fase: 'renderizando', nota: 'Render en segundo plano: el usuario puede cerrar o cambiar de pestaña.'};
+        return {...job, fase: 'renderizando', nota: `Render en segundo plano (tardará ${job.estimado?.texto ?? '?'}, ${job.estimado?.base ?? ''}): el usuario puede cerrar o cambiar de pestaña.` +
+          (job.estimado?.largo ? ` AVISO: es largo. Para la próxima: ${job.estimado.sugerencias.map((x) => x.texto).join('; ')}. Si el usuario quiere, cancela con cancelar y relanza más barato.` : '')};
       } catch {
         /* sin render en segundo plano: se exporta en esta pestaña */
       }

@@ -6,7 +6,7 @@ import type {Proyecto} from './proyecto';
 
 export type Trabajo = {
   id: string; fase: string; hecho: number; total: number; ruta: string | null; error: string | null;
-  inicio: number; segundos: number; restante?: number | null; mb?: number; codec?: string; formato?: string;
+  inicio: number; segundos: number; restante?: number | null; estimado?: Estimacion; mb?: number; codec?: string; formato?: string;
   calidad?: {movimientoMedio: number; saltos: {t: number; intensidad: number}[]; hervor?: {mediana: number; p90: number}};
   /** Tarjeta gráfica con la que se renderizó y si iba por GPU (false = software, lento). */
   tarjeta?: string; gpu?: boolean; codificador?: string;
@@ -33,6 +33,20 @@ export const encargarVideo = async (p: Proyecto, anchoCss: number, vista: Vista 
   if (!r.ok) throw new Error(`No se pudo encargar el render (${r.status})`);
   return (await r.json()) as Trabajo;
 };
+
+export interface Estimacion {segundos: number; texto: string; base: string; largo: boolean; sugerencias: {texto: string; segundos: number}[]}
+
+/** Cuánto tardará el render en este ordenador (medido en renders anteriores). null si el servidor no lo sabe. */
+export const estimarVideo = async (p: Proyecto): Promise<Estimacion | null> => {
+  const r = await fetch('/api/render/estimar', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({proyecto: p})}).catch(() => null);
+  return r?.ok ? ((await r.json()) as Estimacion) : null;
+};
+
+/** Pregunta antes de lanzar un render largo (más de 15 min). true = adelante. */
+export const confirmarDuracion = (e: Estimacion | null) =>
+  !e?.largo || window.confirm(`Este vídeo tardará ${e.texto} en renderizar (${e.base}).\n\n` +
+    (e.sugerencias.length ? `Para que tarde menos:\n${e.sugerencias.map((x) => `• ${x.texto}`).join('\n')}\n\n` : '') +
+    '¿Lanzarlo igualmente?');
 
 export const estadoVideo = async (id?: string): Promise<Trabajo | null> => {
   const r = await fetch(`/api/render/estado${id ? `?id=${id}` : ''}`, {cache: 'no-store'});

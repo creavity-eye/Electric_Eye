@@ -6,7 +6,7 @@ import {createReadStream, existsSync, statSync} from 'node:fs';
 import {createServer} from 'node:http';
 import {extname, join, normalize, sep} from 'node:path';
 import {manejarChat, reiniciarChat} from './chat.mjs';
-import {cancelarRender, encargarRender, estadoRender} from './render.mjs';
+import {cancelarRender, encargarRender, estadoRender, estimarRender} from './render.mjs';
 import {iniciarPuente, puenteActivo, PUERTO} from './puente.mjs';
 
 const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -116,6 +116,10 @@ const web = createServer((req, res) => {
   });
   if (ruta === '/api/render' && req.method === 'POST') {
     void leer().then((d) => (d.proyecto ? json(200, encargarRender(d)) : json(400, {error: 'Falta el proyecto'})));
+    return;
+  }
+  if (ruta === '/api/render/estimar' && req.method === 'POST') {
+    void leer().then((d) => json(200, estimarRender(d.proyecto ?? d)));
     return;
   }
   if (ruta === '/api/render/estado') return json(200, estadoRender(new URL(req.url, url).searchParams.get('id')) ?? {fase: 'ninguno'});

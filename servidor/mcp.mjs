@@ -846,8 +846,16 @@ servidor.registerTool('exportar_png', {
 });
 
 servidor.registerTool('exportar_video', {
-  title: 'Exportar vídeo', description: 'Lanza el render del vídeo completo en segundo plano (navegador oculto: el usuario puede cerrar la pestaña) y responde al momento. Consulta el avance con estado_exportacion hasta que la fase sea "listo"; entonces da al usuario la ruta del archivo.',
+  title: 'Exportar vídeo', description: 'Lanza el render del vídeo completo en segundo plano (navegador oculto: el usuario puede cerrar la pestaña) y responde al momento, con el tiempo estimado (estimado.texto). Llama antes a estimar_render. Consulta el avance con estado_exportacion hasta que la fase sea "listo"; entonces da al usuario la ruta del archivo.',
 }, async () => texto(await orden('exportar_video')));
+
+servidor.registerTool('estimar_render', {
+  title: 'Estimar tiempo de render', description: 'ANTES de exportar_video: cuánto tardará el vídeo en este ordenador (medido en renders anteriores) y, si pasa de 15 min, qué cambiar para abaratarlo (fps, resolución, supermuestreo). Si es largo, díselo al usuario antes de lanzar.',
+}, async () => {
+  const p = await proyectoActual();
+  const r = await fetch('http://127.0.0.1:5174/api/render/estimar', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({proyecto: p})});
+  return texto(await r.json());
+});
 
 servidor.registerTool('estado_exportacion', {
   title: 'Estado de la exportación', description: 'Fase (renderizando, listo, error), fotogramas hechos/total y, al terminar, la ruta del vídeo en disco.',
