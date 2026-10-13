@@ -568,7 +568,7 @@ const capasEtiquetas = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rot: NonNull
     const esCapital: ExpressionSpecification = ['==', ['get', 'capital'], 1];
     // Anclas del nombre en orden de preferencia (la primera es la habitual en la referencia: debajo a la izquierda),
     // cada una con su desfase en em (positivo = derecha y abajo) para no pisar el punto de radio r em.
-    const anclasCiudad = (r: number) => ['top-right', [0.1, r], 'top', [0, r], 'bottom-right', [0.1, -r], 'bottom', [0, -r],
+    const anclasCiudad = (r: number) => ['top-right', [-0.15, r], 'top', [0, r], 'bottom-right', [0.1, -r], 'bottom', [0, -r],
       'left', [r * 1.4, 0], 'right', [-r * 1.4, 0]];
     // Cada tramo de importancia entra a su zoom; los rangos no se solapan (si no, se duplican).
     const capa = (sufijo: string, minzoom: number, minRank: number, maxRank: number): LayerSpecification[] => [
@@ -595,7 +595,7 @@ const capasEtiquetas = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rot: NonNull
           filter: ['all', ['>=', ['get', 'rank'], minRank], ['<=', ['get', 'rank'], maxRank]],
           layout: {...plano, 'text-field': ['coalesce', nombre(o), ['get', 'nombre_local']], 'text-font': fCapital,
             'text-size': ['interpolate', ['exponential', 1.33], ['zoom'], 4, 13, 8, 40],
-            'text-variable-anchor-offset': ['case', esCapital, ['literal', anclasCiudad(0.45)], ['literal', anclasCiudad(0.32)]],
+            'text-variable-anchor-offset': ['case', esCapital, ['literal', anclasCiudad(0.66)], ['literal', anclasCiudad(0.46)]],
             'text-max-width': 6, 'text-justify': 'auto',
             'symbol-sort-key': ['get', 'rank'], 'text-padding': 2,
             'text-allow-overlap': maxRank <= 1, 'text-ignore-placement': maxRank <= 1},

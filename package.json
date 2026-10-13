@@ -30,6 +30,7 @@
     "@types/geojson": "^7946.0.16",
     "@types/node": "^22.19.1",
     "@types/ws": "^8.18.1",
+    "polylabel": "^2.1.0",
     "typescript": "5.9.3",
     "vite": "6.4.4"
   }
