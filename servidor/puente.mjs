@@ -10,6 +10,7 @@ import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {randomUUID} from 'node:crypto';
 import {WebSocketServer} from 'ws';
+import {rutaRetrato} from './retratos.mjs';
 
 const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 export const PUERTO = Number(process.env.EE_PUERTO ?? 5175);
@@ -245,6 +246,8 @@ export const iniciarPuente = () => new Promise((ok, mal) => {
       return;
     }
     if (url.pathname === '/salud') return responder(res, 200, {ok: true, editor: Boolean(editor), salidas: rutaSalidas()});
+    // Retrato de un líder (Wikidata + Commons, con licencia y autor): ?nombre=… | ?pais=USA&cargo=jefe-estado | ?qid=…
+    if (url.pathname === '/retrato' && req.method === 'GET') return rutaRetrato(url, res, cors);
 
     if (url.pathname === '/config' && req.method === 'POST') {
       try {
