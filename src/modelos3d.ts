@@ -457,8 +457,8 @@ class Capa3d implements CustomLayerInterface {
     const modelo = externo ? externo.clone(true) : CONSTRUCTORES[d.modelo](m, d);
     const pieza = d.modelo === 'ficha' || d.modelo === 'peana';
     // Sombra de las fichas: hexágono duro y entero (aunque la ficha se vea de canto, f_0161), negro al 0,36 (oscurece
-    // ×0,64; medido ×0,62–0,65). Todas a la misma altura (z = 0) y escribiendo profundidad con LessDepth: donde dos se
-    // solapan, el píxel se oscurece una sola vez. Las unidades llevan una mancha de contacto difusa.
+    // ×0,64; medido ×0,62–0,65), escribiendo profundidad para que dos solapadas no se sumen (ver render). Las unidades
+    // llevan una mancha de contacto difusa.
     const sombra = pieza
       ? new THREE.Mesh(new THREE.CircleGeometry(0.5, 6),
         new THREE.MeshBasicMaterial({color: '#000000', transparent: true, opacity: 0.36, depthWrite: true, depthFunc: THREE.LessDepth}))
@@ -494,6 +494,13 @@ class Capa3d implements CustomLayerInterface {
     this.camara.projectionMatrix = new THREE.Matrix4().fromArray(Array.from(opciones.defaultProjectionData.mainMatrix))
       .multiply(new THREE.Matrix4().makeTranslation(o.x, o.y, 0).scale(new THREE.Vector3(1, -1, 1)));
     const usados = new Map<string, number>();
+    // Sombras de fichas: cada una un pelo más baja que la anterior (en orden de dibujo) y escribiendo profundidad con
+    // LessDepth: donde se solapan, la segunda queda detrás de la primera y el suelo se oscurece una sola vez. Con todas a
+    // la misma altura la igualdad de profundidad decidiría píxel a píxel (motas). El paso (1/2000 del alto de una ficha
+    // de tam 1) es muy inferior a un píxel y muy superior a la precisión del búfer de profundidad.
+    const piezas = visibles.filter((d) => d.modelo === 'ficha' || d.modelo === 'peana').length;
+    const pasoSombra = (51 * Math.pow(1.86, zRef - 7.6)) / (512 * Math.pow(2, zRef)) / 2000;
+    let nSombra = 0;
     for (const d of visibles) {
       const clave = claveDe(d);
       const n = usados.get(clave) ?? 0;
@@ -517,7 +524,9 @@ class Capa3d implements CustomLayerInterface {
       if (pieza) {
         // Luz fija en el mundo: la sombra cae siempre hacia el mismo lado del mapa, gire como gire la cámara.
         const az = ((SOL_AZIMUT + 180) * Math.PI) / 180;
-        i.sombra.position.set(SOMBRA_DESPLAZAMIENTO * Math.sin(az), SOMBRA_DESPLAZAMIENTO * Math.cos(az), 0);
+        i.sombra.position.set(SOMBRA_DESPLAZAMIENTO * Math.sin(az), SOMBRA_DESPLAZAMIENTO * Math.cos(az),
+          ((piezas - nSombra) * pasoSombra) / largo);
+        i.sombra.renderOrder = -100000 + nSombra++;
         i.sombra.rotation.z = Math.PI / 2 - az;
         (i.sombra.material as THREE.MeshBasicMaterial).opacity = 0.36 * d.op;
       } else {
