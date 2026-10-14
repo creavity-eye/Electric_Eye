@@ -8,6 +8,7 @@ import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {desfaseZoom} from './camara';
 import {REALES, TAMANO_RELATIVO} from './modelos-reales';
+import {animarEstela, crearEstela, crearSombra, POS_SOL, ponerSombra, siluetaSombra, SOL_AZIMUT} from './estelas';
 
 export type Modelo3d = {
   /** Nombre del modelo (tanque, barco, avion, dron, dron-ala, shahed, enjambre, misil, helicoptero, submarino). */
@@ -29,6 +30,8 @@ export type Modelo3d = {
   radioCara?: number;
   /** Fichas: color del canto (la cara oscurecida un 18 %). */
   canto?: string;
+  /** Buques: marcha de 0 (parado, solo una estela leve si tiene rumbo) a 1 (a toda máquina). Pinta la estela. */
+  velocidad?: number;
 };
 
 const SINONIMOS: Record<string, string> = {
@@ -341,12 +344,10 @@ CONSTRUCTORES.enjambre = (_m, d) => {
   return g;
 };
 
-/**
- * Azimut del sol, fijo en el mundo (135°: sureste). La sombra de las fichas cae al lado contrario (noroeste): con la
- * cámara mirando al norte queda a la izquierda y algo por detrás de la ficha, medio tapada por ella, como en f_0118,
- * f_0133 y f_0143. Si cayera hacia la cámara se leería como una segunda ficha oscura delante de cada una.
- */
-const SOL_AZIMUT = 135;
+// Azimut del sol, fijo en el mundo (135°: sureste; src/estelas.ts). La sombra de las fichas cae al lado contrario
+// (noroeste): con la cámara mirando al norte queda a la izquierda y algo por detrás de la ficha, medio tapada por ella,
+// como en f_0118, f_0133 y f_0143. Si cayera hacia la cámara se leería como una segunda ficha oscura delante de cada una.
+// Las unidades 3D usan el mismo sol: su sombra es la silueta proyectada (estelas.ts) y su luz viene del mismo lado.
 /** Centro de la sombra respecto al pie de la ficha, en altos de ficha (≈0,6 anchos: f_0156, f_0050). */
 const SOMBRA_DESPLAZAMIENTO = 0.55;
 
@@ -395,26 +396,10 @@ export const precargarModelos = () => {
   return cargaExternos;
 };
 
-// Mancha de sombra difusa (degradado radial), compartida por todas las piezas.
-let sombraTex: THREE.Texture | null = null;
-const texturaSombra = () => {
-  if (sombraTex) return sombraTex;
-  const cv = document.createElement('canvas');
-  cv.width = cv.height = 64;
-  const c = cv.getContext('2d')!;
-  const g = c.createRadialGradient(32, 32, 0, 32, 32, 32);
-  g.addColorStop(0, 'rgba(255,255,255,1)');
-  g.addColorStop(0.5, 'rgba(255,255,255,0.6)');
-  g.addColorStop(1, 'rgba(255,255,255,0)');
-  c.fillStyle = g;
-  c.fillRect(0, 0, 64, 64);
-  sombraTex = new THREE.CanvasTexture(cv);
-  return sombraTex;
-};
-
 // ── Capa de MapLibre ────────────────────────────────────────────────────────────────
 
-type Instancia = {raiz: THREE.Object3D; mats: THREE.Material[]; sombra: THREE.Mesh};
+type Instancia = {raiz: THREE.Object3D; giro: THREE.Object3D; modelo: THREE.Object3D; mats: THREE.Material[]; sombra: THREE.Mesh;
+  estela: THREE.Mesh | null};
 
 class Capa3d implements CustomLayerInterface {
   id = 'mm-3d';
@@ -426,15 +411,18 @@ class Capa3d implements CustomLayerInterface {
   private escena = new THREE.Scene();
   private cache = new Map<string, Instancia[]>(); // varias piezas iguales (un convoy) = varias instancias
   datos: Modelo3d[] = [];
+  /** Tiempo del proyecto (s): anima las estelas de forma reproducible. */
+  tiempo = 0;
 
   onAdd(map: MapLibre, gl: WebGLRenderingContext | WebGL2RenderingContext) {
     this.map = map;
     this.renderer = new THREE.WebGLRenderer({canvas: map.getCanvas(), context: gl as WebGL2RenderingContext, antialias: true});
     this.renderer.autoClear = false;
-    // Luz de atlas: principal desde el noroeste y alta, relleno suave del cielo.
-    this.escena.add(new THREE.HemisphereLight('#FFFFFF', '#6B6258', 1.6));
-    const sol = new THREE.DirectionalLight('#FFF6E8', 2.4);
-    sol.position.set(-1, 1.2, 2.2); // ejes del modelo (x este, y norte, z arriba): luz del noroeste y alta
+    // Luz de atlas: el mismo sol fijo que proyecta las sombras (sureste, alto) y un relleno suave del cielo, para que
+    // las caras en sombra sigan leyéndose (maqueta bajo luz de estudio, no contraluz).
+    this.escena.add(new THREE.HemisphereLight('#FFFFFF', '#A39C93', 1.7));
+    const sol = new THREE.DirectionalLight('#FFF8EE', 2.1);
+    sol.position.copy(POS_SOL); // ejes del mundo: x este, y norte, z arriba
     this.escena.add(sol, sol.target);
   }
 
@@ -458,24 +446,27 @@ class Capa3d implements CustomLayerInterface {
     const pieza = d.modelo === 'ficha' || d.modelo === 'peana';
     // Sombra de las fichas: hexágono duro y entero (aunque la ficha se vea de canto, f_0161), negro al 0,36 (oscurece
     // ×0,64; medido ×0,62–0,65), escribiendo profundidad para que dos solapadas no se sumen (ver render). Las unidades
-    // llevan una mancha de contacto difusa.
-    const sombra = pieza
-      ? new THREE.Mesh(new THREE.CircleGeometry(0.5, 6),
-        new THREE.MeshBasicMaterial({color: '#000000', transparent: true, opacity: 0.36, depthWrite: true, depthFunc: THREE.LessDepth}))
-      : new THREE.Mesh(new THREE.PlaneGeometry(1, 1),
-        new THREE.MeshBasicMaterial({map: texturaSombra(), color: '#000000', transparent: true, opacity: 0.3, depthWrite: false}));
-    if (!pieza) sombra.scale.set(0.7, 1.1, 1);
+    // llevan su silueta proyectada por el mismo sol: nítida y sutil, como una maqueta sobre el mapa.
+    let sombra: THREE.Mesh;
+    if (pieza) {
+      sombra = new THREE.Mesh(new THREE.CircleGeometry(0.5, 6),
+        new THREE.MeshBasicMaterial({color: '#000000', transparent: true, opacity: 0.36, depthWrite: true, depthFunc: THREE.LessDepth}));
+      (sombra.material as THREE.Material).userData.propio = true;
+    } else sombra = crearSombra();
     const giro = new THREE.Group();
     giro.add(modelo);
+    // Buques: estela de espuma en el marco del casco (gira con él).
+    const estela = !pieza && modelo.userData.naval && !externo ? crearEstela(modelo.userData) : null;
+    if (estela) giro.add(estela);
     const raiz = new THREE.Group();
     raiz.add(giro, sombra);
     raiz.visible = false;
     const mats: THREE.Material[] = [];
     raiz.traverse((o) => {
       const mm = (o as THREE.Mesh).material;
-      if (mm) for (const x of Array.isArray(mm) ? mm : [mm]) if (!mats.includes(x)) mats.push(x);
+      if (mm) for (const x of Array.isArray(mm) ? mm : [mm]) if (!mats.includes(x) && !x.userData.propio) mats.push(x);
     });
-    i = {raiz, mats, sombra};
+    i = {raiz, giro, modelo, mats, sombra, estela};
     this.escena.add(raiz);
     lista[n] = i;
     return i;
@@ -518,7 +509,7 @@ class Capa3d implements CustomLayerInterface {
       const altura = ALTURA[d.modelo] ?? 0;
       i.raiz.position.set(c.x - o.x, -(c.y - o.y), 0);
       i.raiz.scale.setScalar(largo);
-      const giro = i.raiz.children[0];
+      const giro = i.giro;
       giro.rotation.z = (-d.rumbo * Math.PI) / 180;
       giro.position.z = altura;
       if (pieza) {
@@ -530,12 +521,14 @@ class Capa3d implements CustomLayerInterface {
         i.sombra.rotation.z = Math.PI / 2 - az;
         (i.sombra.material as THREE.MeshBasicMaterial).opacity = 0.36 * d.op;
       } else {
-        i.sombra.position.set(altura * 0.35, -altura * 0.45, 0.002); // la luz viene del noroeste: sombra al sureste
-        i.sombra.rotation.z = giro.rotation.z;
-        (i.sombra.material as THREE.MeshBasicMaterial).opacity = 0.55 * d.op / (1 + altura * 1.5);
+        // Silueta proyectada por el sol fijo (cae al noroeste): pegada al casco en los buques, desplazada y más
+        // tenue en lo que vuela.
+        ponerSombra(i.sombra, siluetaSombra(d.modelo, i.modelo, d.rumbo, altura));
+        (i.sombra.material as THREE.MeshBasicMaterial).opacity = (altura > 0 ? 0.2 / (1 + altura) : 0.3) * d.op;
+        if (i.estela) animarEstela(i.estela, this.tiempo, d.velocidad ?? 0, d.op);
+        if (i.estela) i.estela.visible = (d.velocidad ?? 0) > 0;
       }
       for (const x of i.mats) {
-        if (x === i.sombra.material) continue;
         const base = (x.userData.op ??= x.opacity) as number;
         x.transparent = d.op < 0.99 || base < 1;
         x.opacity = base * d.op;
@@ -555,7 +548,7 @@ const claveDe = (d: Modelo3d) => `${d.modelo}|${d.color}|${d.clave ?? ''}`;
 const capas = new WeakMap<MapLibre, Capa3d>();
 
 /** Pone los modelos 3D del fotograma. La capa se crea (o se vuelve a crear tras un cambio de estilo) aquí. */
-export const fijarModelos = (map: MapLibre, datos: Modelo3d[]) => {
+export const fijarModelos = (map: MapLibre, datos: Modelo3d[], t = 0) => {
   let capa = capas.get(map);
   if (!capa) {
     capa = new Capa3d();
@@ -569,5 +562,6 @@ export const fijarModelos = (map: MapLibre, datos: Modelo3d[]) => {
     map.addLayer(capa, antes);
   }
   capa.datos = datos;
+  capa.tiempo = t;
   map.triggerRepaint();
 };
