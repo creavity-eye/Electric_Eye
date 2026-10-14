@@ -1,0 +1,507 @@
+{
+ "id": "mundo-2026",
+ "numero": 1,
+ "titulo": "El mundo en 2026",
+ "subtitulo": "Cinco estrechos sostienen el comercio mundial",
+ "tesis": "En 2026 la rivalidad entre bloques se juega en cinco estrechos por donde pasa el comercio mundial.",
+ "paleta": {
+  "aliado": "OTAN (32) y aliados de EE. UU. en Asia",
+  "adversario": "Rusia, China e Irán; territorio ocupado de Ucrania",
+  "bloque": "Estrechos (dianas)"
+ },
+ "colores": {
+  "aliado": "#679759",
+  "adversario": "#E29D64",
+  "bloque": "#DD2736"
+ },
+ "fuente": "Natural Earth · OTAN: nato.int",
+ "horizontal": {
+  "formato": "1920x1080",
+  "duracion": 37,
+  "inclinacion": 45,
+  "fuente": "Natural Earth · OTAN: nato.int · Rutas: P. Benden (CC BY 4.0) · Población: GHS-POP 2025 (JRC, CC BY 4.0) · Frente: DeepStateMap",
+  "planos": [
+   {
+    "n": 1,
+    "desde": 0,
+    "hasta": 6,
+    "tipo": "establecer",
+    "cuenta": "Planeta: entran las rutas marítimas principales.",
+    "locucion": "Más del ochenta por ciento del comercio mundial, en volumen, viaja por mar…",
+    "camara": {
+     "centro": [
+      30,
+      36
+     ],
+     "zoom": [
+      2.2,
+      2.47
+     ],
+     "rumbo": [
+      0,
+      -4.49
+     ],
+     "inclinacion": 50,
+     "corte": false
+    },
+    "elementos": [
+     "0.4 s · titulo: El mundo en 2026",
+     "4.2 s · fecha: OCT 2026",
+     "0.9 s · capa: rutas-maritimas"
+    ]
+   },
+   {
+    "n": 2,
+    "desde": 6,
+    "hasta": 12,
+    "tipo": "orbita",
+    "cuenta": "Europa: la OTAN (32) frente a Rusia; la guerra de Ucrania.",
+    "locucion": "En Europa, una alianza de treinta y dos países frente a una Rusia en guerra.",
+    "camara": {
+     "centro": [
+      28,
+      52
+     ],
+     "zoom": [
+      3.2,
+      3.38
+     ],
+     "rumbo": [
+      -15,
+      -11.41
+     ],
+     "inclinacion": 50,
+     "corte": true
+    },
+    "elementos": [
+     "6.3 s · leyenda: ",
+     "6.3 s · pais (aliado): Estados Unidos — OTAN (32 países)",
+     "6.3 s · pais (aliado): Canadá — OTAN (32 países)",
+     "6.4 s · pais (aliado): Reino Unido — OTAN (32 países)",
+     "6.4 s · pais (aliado): Francia — OTAN (32 países)",
+     "6.5 s · pais (aliado): Alemania — OTAN (32 países)",
+     "6.5 s · pais (aliado): Italia — OTAN (32 países)",
+     "6.5 s · pais (aliado): España — OTAN (32 países)",
+     "6.6 s · pais (aliado): Portugal — OTAN (32 países)",
+     "6.6 s · pais (aliado): Bélgica — OTAN (32 países)",
+     "6.7 s · pais (aliado): Países Bajos — OTAN (32 países)",
+     "6.7 s · pais (aliado): Luxemburgo — OTAN (32 países)",
+     "6.7 s · pais (aliado): Dinamarca — OTAN (32 países)",
+     "6.8 s · pais (aliado): Noruega — OTAN (32 países)",
+     "6.8 s · pais (aliado): Islandia — OTAN (32 países)",
+     "6.9 s · pais (aliado): Turquía — OTAN (32 países)",
+     "6.9 s · pais (aliado): Grecia — OTAN (32 países)",
+     "6.9 s · pais (aliado): Polonia — OTAN (32 países)",
+     "7.0 s · pais (aliado): República Checa — OTAN (32 países)",
+     "7.0 s · pais (aliado): Hungría — OTAN (32 países)",
+     "7.1 s · pais (aliado): Eslovaquia — OTAN (32 países)",
+     "7.1 s · pais (aliado): Eslovenia — OTAN (32 países)",
+     "7.1 s · pais (aliado): Croacia — OTAN (32 países)",
+     "7.2 s · pais (aliado): Rumania — OTAN (32 países)",
+     "7.2 s · pais (aliado): Bulgaria — OTAN (32 países)",
+     "7.3 s · pais (aliado): Estonia — OTAN (32 países)",
+     "7.3 s · pais (aliado): Letonia — OTAN (32 países)",
+     "7.3 s · pais (aliado): Lituania — OTAN (32 países)",
+     "7.4 s · pais (aliado): Albania — OTAN (32 países)",
+     "7.4 s · pais (aliado): Montenegro — OTAN (32 países)",
+     "7.5 s · pais (aliado): Macedonia del Norte — OTAN (32 países)",
+     "7.5 s · pais (aliado): Finlandia — OTAN (32 países)",
+     "7.5 s · pais (aliado): Suecia — OTAN (32 países)",
+     "7.8 s · pais (adversario): Rusia — Rusia, China e Irán",
+     "8.2 s · frente (adversario): ocupado-serie — Rusia, China e Irán",
+     "9.0 s · texto: Guerra en Ucrania"
+    ]
+   },
+   {
+    "n": 3,
+    "desde": 12,
+    "hasta": 18,
+    "tipo": "deriva",
+    "cuenta": "Oriente Medio: Suez, Bab el-Mandeb y Ormuz.",
+    "locucion": "Tres estrechos en una sola región: Suez, Bab el-Mandeb y Ormuz.",
+    "camara": {
+     "centro": [
+      46,
+      24
+     ],
+     "zoom": [
+      3.9,
+      3.96
+     ],
+     "rumbo": [
+      10,
+      8.2
+     ],
+     "inclinacion": 50,
+     "corte": true
+    },
+    "elementos": [
+     "12.4 s · pais (adversario): Irán — Rusia, China e Irán",
+     "12.8 s · zona: ",
+     "13.4 s · zona: ",
+     "14.0 s · zona: ",
+     "13.0 s · texto: Suez",
+     "13.6 s · texto: Bab el-Mandeb",
+     "14.2 s · texto: Ormuz"
+    ]
+   },
+   {
+    "n": 4,
+    "desde": 18,
+    "hasta": 24,
+    "tipo": "establecer",
+    "cuenta": "Asia-Pacífico: China, Taiwán y Malaca.",
+    "locucion": "En Asia, el estrecho de Taiwán y el de Malaca concentran la rivalidad entre Pekín y Washington.",
+    "camara": {
+     "centro": [
+      114,
+      14
+     ],
+     "zoom": [
+      3.5,
+      3.77
+     ],
+     "rumbo": [
+      -10,
+      -14.49
+     ],
+     "inclinacion": 50,
+     "corte": true
+    },
+    "elementos": [
+     "18.4 s · pais (adversario): China — Rusia, China e Irán",
+     "19.0 s · pais (aliado): Taiwán — Aliados de EE. UU. en Asia",
+     "19.1 s · pais (aliado): Japón — Aliados de EE. UU. en Asia",
+     "19.3 s · pais (aliado): Corea del Sur — Aliados de EE. UU. en Asia",
+     "19.4 s · pais (aliado): Filipinas — Aliados de EE. UU. en Asia",
+     "19.6 s · pais (aliado): Australia — Aliados de EE. UU. en Asia",
+     "20.2 s · zona: ",
+     "20.8 s · zona: ",
+     "20.4 s · texto: Estrecho de Taiwán",
+     "21.0 s · texto: Malaca"
+    ]
+   },
+   {
+    "n": 5,
+    "desde": 24,
+    "hasta": 29,
+    "tipo": "establecer",
+    "cuenta": "Américas: el canal de Panamá.",
+    "locucion": "Y en América, un canal por el que pasan los barcos entre dos océanos.",
+    "camara": {
+     "centro": [
+      -82,
+      18
+     ],
+     "zoom": [
+      3.4,
+      3.625
+     ],
+     "rumbo": [
+      12,
+      8.26
+     ],
+     "inclinacion": 50,
+     "corte": true
+    },
+    "elementos": [
+     "24.4 s · zona: ",
+     "24.7 s · texto: Canal de Panamá"
+    ]
+   },
+   {
+    "n": 6,
+    "desde": 29,
+    "hasta": 37,
+    "tipo": "alejar",
+    "cuenta": "Dónde vive la gente: densidad de población y las dianas.",
+    "locucion": "Cinco pasos estrechos entre los lugares donde vive casi toda la humanidad.",
+    "camara": {
+     "centro": [
+      62,
+      18
+     ],
+     "zoom": [
+      2.15,
+      1.9
+     ],
+     "rumbo": [
+      -5,
+      0.25
+     ],
+     "inclinacion": 50,
+     "corte": true
+    },
+    "elementos": [
+     "29.6 s · capa: densidad",
+     "31.0 s · titulo: Cinco estrechos"
+    ]
+   }
+  ],
+  "notas_camara": [
+   "establecer en 0 s: inclinación 45° → 50° (el atlas va entre 50° y 68°).",
+   "orbita en 6 s: inclinación 45° → 50° (el atlas va entre 50° y 68°).",
+   "deriva en 12 s: inclinación 45° → 50° (el atlas va entre 50° y 68°).",
+   "establecer en 18 s: inclinación 45° → 50° (el atlas va entre 50° y 68°).",
+   "establecer en 24 s: inclinación 45° → 50° (el atlas va entre 50° y 68°).",
+   "alejar en 29 s: inclinación 45° → 50° (el atlas va entre 50° y 68°)."
+  ],
+  "avisos": []
+ },
+ "vertical": {
+  "formato": "1080x1920",
+  "duracion": 37,
+  "inclinacion": 50,
+  "fuente": "Natural Earth · Rutas: P. Benden (CC BY 4.0) · Población: GHS-POP 2025 (JRC, CC BY 4.0) · Frente: DeepStateMap",
+  "planos": [
+   {
+    "n": 1,
+    "desde": 0,
+    "hasta": 6,
+    "tipo": "establecer",
+    "cuenta": "Planeta: entran las rutas marítimas principales.",
+    "locucion": "Más del ochenta por ciento del comercio mundial, en volumen, viaja por mar…",
+    "camara": {
+     "centro": [
+      40,
+      30
+     ],
+     "zoom": [
+      1.8,
+      2.07
+     ],
+     "rumbo": [
+      0,
+      -4.49
+     ],
+     "inclinacion": 50,
+     "corte": false
+    },
+    "elementos": [
+     "0.4 s · titulo: El mundo en 2026",
+     "4.2 s · fecha: OCT 2026",
+     "4.2 s · capa: rutas-maritimas"
+    ]
+   },
+   {
+    "n": 2,
+    "desde": 6,
+    "hasta": 12,
+    "tipo": "orbita",
+    "cuenta": "Europa: la OTAN (32) frente a Rusia; la guerra de Ucrania.",
+    "locucion": "En Europa, una alianza de treinta y dos países frente a una Rusia en guerra.",
+    "camara": {
+     "centro": [
+      30,
+      50
+     ],
+     "zoom": [
+      2.9,
+      3.08
+     ],
+     "rumbo": [
+      -15,
+      -11.41
+     ],
+     "inclinacion": 50,
+     "corte": true
+    },
+    "elementos": [
+     "6.3 s · leyenda: ",
+     "6.3 s · pais (aliado): Estados Unidos — OTAN (32 países)",
+     "6.3 s · pais (aliado): Canadá — OTAN (32 países)",
+     "6.4 s · pais (aliado): Reino Unido — OTAN (32 países)",
+     "6.4 s · pais (aliado): Francia — OTAN (32 países)",
+     "6.5 s · pais (aliado): Alemania — OTAN (32 países)",
+     "6.5 s · pais (aliado): Italia — OTAN (32 países)",
+     "6.5 s · pais (aliado): España — OTAN (32 países)",
+     "6.6 s · pais (aliado): Portugal — OTAN (32 países)",
+     "6.6 s · pais (aliado): Bélgica — OTAN (32 países)",
+     "6.7 s · pais (aliado): Países Bajos — OTAN (32 países)",
+     "6.7 s · pais (aliado): Luxemburgo — OTAN (32 países)",
+     "6.7 s · pais (aliado): Dinamarca — OTAN (32 países)",
+     "6.8 s · pais (aliado): Noruega — OTAN (32 países)",
+     "6.8 s · pais (aliado): Islandia — OTAN (32 países)",
+     "6.9 s · pais (aliado): Turquía — OTAN (32 países)",
+     "6.9 s · pais (aliado): Grecia — OTAN (32 países)",
+     "6.9 s · pais (aliado): Polonia — OTAN (32 países)",
+     "7.0 s · pais (aliado): República Checa — OTAN (32 países)",
+     "7.0 s · pais (aliado): Hungría — OTAN (32 países)",
+     "7.1 s · pais (aliado): Eslovaquia — OTAN (32 países)",
+     "7.1 s · pais (aliado): Eslovenia — OTAN (32 países)",
+     "7.1 s · pais (aliado): Croacia — OTAN (32 países)",
+     "7.2 s · pais (aliado): Rumania — OTAN (32 países)",
+     "7.2 s · pais (aliado): Bulgaria — OTAN (32 países)",
+     "7.3 s · pais (aliado): Estonia — OTAN (32 países)",
+     "7.3 s · pais (aliado): Letonia — OTAN (32 países)",
+     "7.3 s · pais (aliado): Lituania — OTAN (32 países)",
+     "7.4 s · pais (aliado): Albania — OTAN (32 países)",
+     "7.4 s · pais (aliado): Montenegro — OTAN (32 países)",
+     "7.5 s · pais (aliado): Macedonia del Norte — OTAN (32 países)",
+     "7.5 s · pais (aliado): Finlandia — OTAN (32 países)",
+     "7.5 s · pais (aliado): Suecia — OTAN (32 países)",
+     "7.8 s · pais (adversario): Rusia — Rusia, China e Irán",
+     "8.2 s · frente (adversario): ocupado-serie — Rusia, China e Irán",
+     "9.0 s · texto: Guerra en Ucrania"
+    ]
+   },
+   {
+    "n": 3,
+    "desde": 12,
+    "hasta": 18,
+    "tipo": "deriva",
+    "cuenta": "Oriente Medio: Suez, Bab el-Mandeb y Ormuz.",
+    "locucion": "Tres estrechos en una sola región: Suez, Bab el-Mandeb y Ormuz.",
+    "camara": {
+     "centro": [
+      48,
+      22
+     ],
+     "zoom": [
+      3.6,
+      3.66
+     ],
+     "rumbo": [
+      10,
+      8.2
+     ],
+     "inclinacion": 50,
+     "corte": true
+    },
+    "elementos": [
+     "12.4 s · pais (adversario): Irán — Rusia, China e Irán",
+     "12.8 s · zona: ",
+     "13.4 s · zona: ",
+     "14.0 s · zona: ",
+     "13.0 s · texto: Suez",
+     "13.6 s · texto: Bab el-Mandeb",
+     "14.2 s · texto: Ormuz"
+    ]
+   },
+   {
+    "n": 4,
+    "desde": 18,
+    "hasta": 24,
+    "tipo": "establecer",
+    "cuenta": "Asia-Pacífico: China, Taiwán y Malaca.",
+    "locucion": "En Asia, el estrecho de Taiwán y el de Malaca concentran la rivalidad entre Pekín y Washington.",
+    "camara": {
+     "centro": [
+      112,
+      14
+     ],
+     "zoom": [
+      3.2,
+      3.47
+     ],
+     "rumbo": [
+      -10,
+      -14.49
+     ],
+     "inclinacion": 50,
+     "corte": true
+    },
+    "elementos": [
+     "18.4 s · pais (adversario): China — Rusia, China e Irán",
+     "19.0 s · pais (aliado): Taiwán — Aliados de EE. UU. en Asia",
+     "19.1 s · pais (aliado): Japón — Aliados de EE. UU. en Asia",
+     "19.3 s · pais (aliado): Corea del Sur — Aliados de EE. UU. en Asia",
+     "19.4 s · pais (aliado): Filipinas — Aliados de EE. UU. en Asia",
+     "19.6 s · pais (aliado): Australia — Aliados de EE. UU. en Asia",
+     "20.2 s · zona: ",
+     "20.8 s · zona: ",
+     "20.4 s · texto: Estrecho de Taiwán",
+     "21.0 s · texto: Malaca"
+    ]
+   },
+   {
+    "n": 5,
+    "desde": 24,
+    "hasta": 29,
+    "tipo": "establecer",
+    "cuenta": "Américas: el canal de Panamá.",
+    "locucion": "Y en América, un canal por el que pasan los barcos entre dos océanos.",
+    "camara": {
+     "centro": [
+      -80,
+      14
+     ],
+     "zoom": [
+      3.1,
+      3.325
+     ],
+     "rumbo": [
+      12,
+      8.26
+     ],
+     "inclinacion": 50,
+     "corte": true
+    },
+    "elementos": [
+     "24.4 s · zona: ",
+     "24.7 s · texto: Canal de Panamá"
+    ]
+   },
+   {
+    "n": 6,
+    "desde": 29,
+    "hasta": 37,
+    "tipo": "alejar",
+    "cuenta": "Dónde vive la gente: densidad de población y las dianas.",
+    "locucion": "Cinco pasos estrechos entre los lugares donde vive casi toda la humanidad.",
+    "camara": {
+     "centro": [
+      58,
+      22
+     ],
+     "zoom": [
+      1.35,
+      1.15
+     ],
+     "rumbo": [
+      -5,
+      0.25
+     ],
+     "inclinacion": 50,
+     "corte": true
+    },
+    "elementos": [
+     "29.6 s · capa: densidad",
+     "31.0 s · titulo: Cinco estrechos"
+    ]
+   }
+  ],
+  "notas_camara": [
+   "Línea de fuente de 110 caracteres: va en dos líneas."
+  ],
+  "avisos": []
+ },
+ "diferencias_9x16": [
+  "Globo a zoom 1,8–2,0: en 9:16 entra medio planeta; el plano de cierre se centra en el Índico (Suez, Ormuz y Malaca).",
+  "Rótulos de estrecho a 12 px y solo mientras su plano está en pantalla.",
+  "Título sin subtítulo; el título final sin la lista (no cabe)."
+ ],
+ "hechos_inciertos": [
+  "La guerra de Ucrania sigue activa según los datos: DeepStateMap publicó la línea de frente del 13-10-2026. Si hubiera alto el fuego, cambiar el rótulo «Guerra en Ucrania».",
+  "Ataques hutíes en Bab el-Mandeb: activos en 2024–2025; el rótulo solo nombra el estrecho.",
+  "«Más del 80 % del comercio por mar, en volumen» (locución): cifra de la UNCTAD (Review of Maritime Transport); citar la edición del año.",
+  "BRICS ampliados: pertenencia de Arabia Saudí no confirmada, por eso NO se colorean los BRICS."
+ ],
+ "datos_que_faltan": [
+  "La capa rutas-maritimas es un trazado de 2012 (CIA World Oceans georreferenciado): vale como contexto, no como tráfico de 2026."
+ ],
+ "verificacion": [
+  {
+   "dato": "OTAN: 32 miembros (Suecia, 7-3-2024)",
+   "fuente": "nato.int · Member countries"
+  },
+  {
+   "dato": "Población: GHS-POP R2023A, estimación 2025",
+   "fuente": "JRC, Comisión Europea (CC BY 4.0)"
+  },
+  {
+   "dato": "Territorio ocupado de Ucrania al 13-10-2026",
+   "fuente": "DeepStateMap vía cyterat/deepstate-map-data"
+  }
+ ]
+}

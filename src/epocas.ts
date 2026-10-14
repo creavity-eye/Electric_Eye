@@ -740,8 +740,8 @@ export const pintarEpocas = (ctx: CanvasRenderingContext2D, w: number, h: number
   const ancho = Math.max(...[...filas.keys()].map((k) => ctx.measureText(k).width)) + muestra + 12 * u + pad * 2;
   const alto = filas.size * fila + pad * 2 - (fila - muestra);
   const logo = Boolean(p.marca?.imagen);
-  // En vertical, por encima de la línea de fuente (que va en el borde de la zona segura de abajo).
-  const base = vertical ? h - (margen.abajo + 60) * u : h - (logo ? 54 + 0.154 * 1080 + 24 : 44) * u;
+  // En vertical, por encima de la línea de fuente (que va en el borde de la zona segura de abajo y puede ir en dos líneas).
+  const base = vertical ? h - (margen.abajo + 96) * u : h - (logo ? 54 + 0.154 * 1080 + 24 : 44) * u;
   const x0 = 44 * u;
   const y0 = base - alto;
   ctx.globalAlpha = opLey * 0.94;

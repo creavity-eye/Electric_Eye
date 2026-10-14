@@ -459,6 +459,13 @@ const pintarLeyendas = (ctx: CanvasRenderingContext2D, w: number, h: number, u: 
   // Fuera las esquinas con un mapa de situación.
   const ocupadas = new Set(p.elementos.filter((e) => !e.oculto && e.tipo === 'situacion' && visibilidad(t, e.desde, e.hasta, e.fundido) > 0)
     .map((e) => String((e as {posicion?: string}).posicion ?? '').replace('derecha', 'der').replace('izquierda', 'izq')));
+  // Y las del rótulo de fecha y la leyenda de bandos (src/epocas.ts), en toda la pieza: la esquina no salta de un plano a otro.
+  for (const e of p.elementos) {
+    if (e.oculto) continue;
+    if (e.tipo === 'fecha') ocupadas.add(String(e.posicion ?? 'arriba-izquierda').replace('derecha', 'der').replace('izquierda', 'izq'));
+    if (e.tipo === 'frente' && e.rotuloFecha) ocupadas.add('arriba-izq');
+    if (e.tipo === 'leyenda') ocupadas.add('abajo-izq');
+  }
   const libres = candidatas.filter(([n]) => !ocupadas.has(n));
   const lista = libres.length ? libres : candidatas;
   let elegida = opts.memoria?.get('leyenda');
@@ -661,13 +668,34 @@ const pintarCreditosAtlas = (ctx: CanvasRenderingContext2D, w: number, h: number
   if (p.fuente) {
     ctx.save();
     // Tinos cursiva, la Times del atlas (antes Inter: otra familia junto a la de los rótulos y la leyenda).
-    ctx.font = `italic 400 ${Math.round(32 * u)}px ${SERIFA}`;
+    // Una fuente larga (créditos de capas, épocas y frentes) se encoge hasta el 78 % y, si aún no cabe, se parte en dos
+    // líneas por los « · » (la de arriba sube): antes se salía del cuadro por la izquierda, sobre todo en 9:16.
+    // En horizontal la leyenda de bandos va abajo a la izquierda, a la altura de la fuente: se le deja su hueco.
+    const conLeyenda = w > h && p.elementos.some((e) => e.tipo === 'leyenda' && !e.oculto);
+    const disponible = w - derecha - (conLeyenda ? 470 : 44) * u;
+    let tam = 32 * u;
+    const letra = () => (ctx.font = `italic 400 ${Math.round(tam)}px ${SERIFA}`);
+    letra();
+    let lineas = [p.fuente];
+    const ancho0 = ctx.measureText(p.fuente).width;
+    if (ancho0 > disponible) {
+      tam *= Math.max(0.78, disponible / ancho0);
+      letra();
+      if (ctx.measureText(p.fuente).width > disponible) lineas = partirFuente(ctx, p.fuente);
+      const mayor = Math.max(...lineas.map((l) => ctx.measureText(l).width));
+      if (mayor > disponible) {
+        tam *= disponible / mayor;
+        letra();
+      }
+    }
+    const interlinea = tam * 1.18;
     // Sobre un fondo claro (tierra crema de Sudamérica o del Nilo, luminancia media > 0,7) la cursiva blanca no se lee:
     // pasa a tinta oscura. Se mide una vez por render (memoria), para que no cambie de un fotograma a otro.
     let oscuro = opts.memoria?.get('credito');
     if (oscuro == null) {
-      const ancho = Math.min(w, ctx.measureText(p.fuente).width);
-      oscuro = luminanciaMedia(ctx, w - derecha - ancho, baseFuente - 30 * u, ancho, 34 * u) > 0.7 ? '1' : '0';
+      const ancho = Math.min(w, Math.max(...lineas.map((l) => ctx.measureText(l).width)));
+      const alto = (lineas.length - 1) * interlinea + 34 * u;
+      oscuro = luminanciaMedia(ctx, w - derecha - ancho, baseFuente - alto + 4 * u, ancho, alto) > 0.7 ? '1' : '0';
       opts.memoria?.set('credito', oscuro);
     }
     const tinta = oscuro === '1';
@@ -679,9 +707,26 @@ const pintarCreditosAtlas = (ctx: CanvasRenderingContext2D, w: number, h: number
     ctx.shadowOffsetY = 1 * u;
     ctx.textAlign = 'right';
     ctx.textBaseline = 'alphabetic';
-    ctx.fillText(p.fuente, w - derecha, baseFuente);
+    lineas.forEach((l, i) => ctx.fillText(l, w - derecha, baseFuente - (lineas.length - 1 - i) * interlinea));
     ctx.restore();
   }
+};
+
+/** Parte la línea de fuente en dos por el « · » que deja las dos mitades más parejas. */
+const partirFuente = (ctx: CanvasRenderingContext2D, fuente: string) => {
+  const trozos = fuente.split(' · ');
+  if (trozos.length < 2) return [fuente];
+  let mejor = [fuente];
+  let peor = Infinity;
+  for (let k = 1; k < trozos.length; k++) {
+    const par = [trozos.slice(0, k).join(' · '), trozos.slice(k).join(' · ')];
+    const m = Math.max(...par.map((l) => ctx.measureText(l).width));
+    if (m < peor) {
+      peor = m;
+      mejor = par;
+    }
+  }
+  return mejor;
 };
 
 /** Luminancia media (0–1) de una caja del lienzo, muestreada en una rejilla gruesa. */

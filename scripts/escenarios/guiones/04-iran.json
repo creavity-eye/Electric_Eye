@@ -1,0 +1,507 @@
+{
+ "id": "iran",
+ "numero": 4,
+ "titulo": "Irán",
+ "subtitulo": "El escudo roto y la llave de Ormuz",
+ "tesis": "Irán se protegía con aliados armados y con la amenaza sobre Ormuz; entre 2024 y 2025 ese escudo se resquebrajó.",
+ "paleta": {
+  "adversario": "Irán y su red de aliados",
+  "aliado": "Israel, EE. UU. y bases del Golfo",
+  "bloque": "Instalaciones atacadas"
+ },
+ "colores": {
+  "adversario": "#E29D64",
+  "aliado": "#679759",
+  "bloque": "#DD2736"
+ },
+ "fuente": "Natural Earth · Petróleo: EIA (2025) · Ataques y buques: esquema",
+ "horizontal": {
+  "formato": "1920x1080",
+  "duracion": 44,
+  "inclinacion": 58,
+  "fuente": "Natural Earth · Petróleo: EIA (2025) · Ataques y buques: esquema",
+  "planos": [
+   {
+    "n": 1,
+    "desde": 0,
+    "hasta": 6,
+    "tipo": "establecer",
+    "cuenta": "Irán, el país.",
+    "locucion": "Irán: unos noventa millones de habitantes entre dos mares.",
+    "camara": {
+     "centro": [
+      53.5,
+      31.5
+     ],
+     "zoom": [
+      4.6,
+      4.87
+     ],
+     "rumbo": [
+      -10,
+      -14.49
+     ],
+     "inclinacion": 58,
+     "corte": false
+    },
+    "elementos": [
+     "0.4 s · titulo: Irán",
+     "4.2 s · fecha: 2026",
+     "1.2 s · leyenda: ",
+     "0.8 s · pais (adversario): Irán"
+    ]
+   },
+   {
+    "n": 2,
+    "desde": 6,
+    "hasta": 13,
+    "tipo": "deriva",
+    "cuenta": "El «eje»: Hezbolá, Siria (hasta 2024), milicias de Irak, hutíes.",
+    "locucion": "Durante dos décadas tejió una red: Hezbolá, el régimen sirio, milicias en Irak, los hutíes. En diciembre de 2024 cayó Asad.",
+    "camara": {
+     "centro": [
+      40.5,
+      29.5
+     ],
+     "zoom": [
+      4.3,
+      4.36
+     ],
+     "rumbo": [
+      15,
+      12.9
+     ],
+     "inclinacion": 58,
+     "corte": true
+    },
+    "elementos": [
+     "6.0 s · fecha: 2024",
+     "6.6 s · pais (adversario): Siria",
+     "10.2 s · texto: Siria: cae Asad (dic. 2024)",
+     "7.0 s · zona (adversario): ",
+     "7.2 s · texto: Hezbolá",
+     "7.6 s · zona (adversario): ",
+     "7.8 s · texto: Milicias en Irak",
+     "8.4 s · zona (adversario): ",
+     "8.6 s · texto: Hutíes"
+    ]
+   },
+   {
+    "n": 3,
+    "desde": 13,
+    "hasta": 19,
+    "tipo": "orbita",
+    "cuenta": "Ormuz: la llave del petróleo.",
+    "locucion": "Y tiene una llave: Ormuz, por donde pasa una quinta parte del petróleo que consume el mundo.",
+    "camara": {
+     "centro": [
+      56,
+      26.3
+     ],
+     "zoom": [
+      6.6,
+      6.78
+     ],
+     "rumbo": [
+      -20,
+      -16.41
+     ],
+     "inclinacion": 58,
+     "corte": true
+    },
+    "elementos": [
+     "13.0 s · fecha: 2024",
+     "13.2 s · trafico: ",
+     "13.6 s · texto: Estrecho de Ormuz",
+     "14.6 s · cifra: "
+    ]
+   },
+   {
+    "n": 4,
+    "desde": 19,
+    "hasta": 25,
+    "tipo": "acercar",
+    "cuenta": "El programa nuclear: Natanz, Fordo, Isfahán.",
+    "locucion": "Su programa nuclear se esconde bajo montañas: Natanz, Fordo, Isfahán.",
+    "camara": {
+     "centro": [
+      51.4,
+      33.8
+     ],
+     "zoom": [
+      5.9,
+      6.2
+     ],
+     "rumbo": [
+      10,
+      5.51
+     ],
+     "inclinacion": 58,
+     "corte": true
+    },
+    "elementos": [
+     "19.0 s · fecha: 2025",
+     "19.6 s · zona: ",
+     "20.0 s · zona: ",
+     "20.4 s · zona: ",
+     "19.8 s · texto: Natanz",
+     "20.2 s · texto: Fordo",
+     "20.6 s · texto: Isfahán"
+    ]
+   },
+   {
+    "n": 5,
+    "desde": 25,
+    "hasta": 31,
+    "tipo": "establecer",
+    "cuenta": "Junio de 2025: la guerra de los doce días.",
+    "locucion": "En junio de 2025, Israel y después Estados Unidos los atacaron.",
+    "camara": {
+     "centro": [
+      43.5,
+      32.5
+     ],
+     "zoom": [
+      4.5,
+      4.77
+     ],
+     "rumbo": [
+      -15,
+      -19.49
+     ],
+     "inclinacion": 58,
+     "corte": true
+    },
+    "elementos": [
+     "25.0 s · fecha: JUN 2025",
+     "25.4 s · pais (aliado): Israel",
+     "26.0 s · ruta (aliado): ",
+     "26.4 s · ruta (aliado): ",
+     "26.6 s · texto: Junio de 2025 · guerra de los doce días"
+    ]
+   },
+   {
+    "n": 6,
+    "desde": 31,
+    "hasta": 37,
+    "tipo": "deriva",
+    "cuenta": "Bases de EE. UU. en el Golfo y su flota, al alcance de Irán.",
+    "locucion": "Irán respondió contra la base estadounidense de Al Udeid, en Catar.",
+    "camara": {
+     "centro": [
+      54,
+      24.6
+     ],
+     "zoom": [
+      5.2,
+      5.26
+     ],
+     "rumbo": [
+      20,
+      18.2
+     ],
+     "inclinacion": 58,
+     "corte": true
+    },
+    "elementos": [
+     "31.0 s · fecha: 23 JUN 2025",
+     "31.4 s · ficha (aliado): avion [USA]",
+     "31.8 s · ficha (aliado): ancla [USA]",
+     "32.2 s · unidad (aliado): portaaviones [USA]",
+     "32.5 s · unidad (aliado): destructor [USA]",
+     "32.6 s · ruta (adversario): ",
+     "34.0 s · zona: ",
+     "31.6 s · texto: Al Udeid",
+     "32.0 s · texto: V Flota (Baréin)"
+    ]
+   },
+   {
+    "n": 7,
+    "desde": 37,
+    "hasta": 44,
+    "tipo": "alejar",
+    "cuenta": "Cierre.",
+    "locucion": "Hoy el escudo está roto, pero la llave de Ormuz sigue en sus manos.",
+    "camara": {
+     "centro": [
+      52,
+      29
+     ],
+     "zoom": [
+      4.4,
+      4.1
+     ],
+     "rumbo": [
+      -5,
+      -0.5
+     ],
+     "inclinacion": 58,
+     "corte": true
+    },
+    "elementos": [
+     "37.0 s · fecha: 2026"
+    ]
+   }
+  ],
+  "avisos": []
+ },
+ "vertical": {
+  "formato": "1080x1920",
+  "duracion": 44,
+  "inclinacion": 62,
+  "fuente": "Natural Earth · Petróleo: EIA (2025)",
+  "planos": [
+   {
+    "n": 1,
+    "desde": 0,
+    "hasta": 6,
+    "tipo": "establecer",
+    "cuenta": "Irán, el país.",
+    "locucion": "Irán: unos noventa millones de habitantes entre dos mares.",
+    "camara": {
+     "centro": [
+      53,
+      31
+     ],
+     "zoom": [
+      3.8,
+      4.07
+     ],
+     "rumbo": [
+      -10,
+      -14.49
+     ],
+     "inclinacion": 62,
+     "corte": false
+    },
+    "elementos": [
+     "0.4 s · titulo: Irán",
+     "4.2 s · fecha: 2026",
+     "1.2 s · leyenda: ",
+     "0.8 s · pais (adversario): Irán"
+    ]
+   },
+   {
+    "n": 2,
+    "desde": 6,
+    "hasta": 13,
+    "tipo": "deriva",
+    "cuenta": "El «eje»: Hezbolá, Siria (hasta 2024), milicias de Irak, hutíes.",
+    "locucion": "Durante dos décadas tejió una red: Hezbolá, el régimen sirio, milicias en Irak, los hutíes. En diciembre de 2024 cayó Asad.",
+    "camara": {
+     "centro": [
+      41,
+      27.5
+     ],
+     "zoom": [
+      3.8,
+      3.86
+     ],
+     "rumbo": [
+      15,
+      12.9
+     ],
+     "inclinacion": 62,
+     "corte": true
+    },
+    "elementos": [
+     "6.0 s · fecha: 2024",
+     "6.6 s · pais (adversario): Siria",
+     "10.2 s · texto: Cae Asad · 2024",
+     "7.0 s · zona (adversario): ",
+     "7.2 s · texto: Hezbolá",
+     "7.6 s · zona (adversario): ",
+     "7.8 s · texto: Milicias en Irak",
+     "8.4 s · zona (adversario): ",
+     "8.6 s · texto: Hutíes"
+    ]
+   },
+   {
+    "n": 3,
+    "desde": 13,
+    "hasta": 19,
+    "tipo": "orbita",
+    "cuenta": "Ormuz: la llave del petróleo.",
+    "locucion": "Y tiene una llave: Ormuz, por donde pasa una quinta parte del petróleo que consume el mundo.",
+    "camara": {
+     "centro": [
+      56,
+      26.3
+     ],
+     "zoom": [
+      5.8,
+      5.98
+     ],
+     "rumbo": [
+      -20,
+      -16.41
+     ],
+     "inclinacion": 62,
+     "corte": true
+    },
+    "elementos": [
+     "13.0 s · fecha: 2024",
+     "13.2 s · trafico: ",
+     "13.6 s · texto: Estrecho de Ormuz",
+     "14.6 s · cifra: "
+    ]
+   },
+   {
+    "n": 4,
+    "desde": 19,
+    "hasta": 25,
+    "tipo": "acercar",
+    "cuenta": "El programa nuclear: Natanz, Fordo, Isfahán.",
+    "locucion": "Su programa nuclear se esconde bajo montañas: Natanz, Fordo, Isfahán.",
+    "camara": {
+     "centro": [
+      51.4,
+      33.8
+     ],
+     "zoom": [
+      5.1,
+      5.4
+     ],
+     "rumbo": [
+      10,
+      5.51
+     ],
+     "inclinacion": 62,
+     "corte": true
+    },
+    "elementos": [
+     "19.0 s · fecha: 2025",
+     "19.6 s · zona: ",
+     "20.0 s · zona: ",
+     "20.4 s · zona: ",
+     "19.8 s · texto: Natanz",
+     "20.2 s · texto: Fordo",
+     "20.6 s · texto: Isfahán"
+    ]
+   },
+   {
+    "n": 5,
+    "desde": 25,
+    "hasta": 31,
+    "tipo": "establecer",
+    "cuenta": "Junio de 2025: la guerra de los doce días.",
+    "locucion": "En junio de 2025, Israel y después Estados Unidos los atacaron.",
+    "camara": {
+     "centro": [
+      44,
+      32
+     ],
+     "zoom": [
+      3.7,
+      3.97
+     ],
+     "rumbo": [
+      -15,
+      -19.49
+     ],
+     "inclinacion": 62,
+     "corte": true
+    },
+    "elementos": [
+     "25.0 s · fecha: JUN 2025",
+     "25.4 s · pais (aliado): Israel",
+     "26.0 s · ruta (aliado): ",
+     "26.4 s · ruta (aliado): ",
+     "26.6 s · texto: Junio de 2025"
+    ]
+   },
+   {
+    "n": 6,
+    "desde": 31,
+    "hasta": 37,
+    "tipo": "deriva",
+    "cuenta": "Bases de EE. UU. en el Golfo y su flota, al alcance de Irán.",
+    "locucion": "Irán respondió contra la base estadounidense de Al Udeid, en Catar.",
+    "camara": {
+     "centro": [
+      53,
+      24.8
+     ],
+     "zoom": [
+      4.4,
+      4.46
+     ],
+     "rumbo": [
+      20,
+      18.2
+     ],
+     "inclinacion": 62,
+     "corte": true
+    },
+    "elementos": [
+     "31.0 s · fecha: 23 JUN 2025",
+     "31.4 s · ficha (aliado): avion [USA]",
+     "31.8 s · ficha (aliado): ancla [USA]",
+     "32.2 s · unidad (aliado): portaaviones [USA]",
+     "32.5 s · unidad (aliado): destructor [USA]",
+     "32.6 s · ruta (adversario): ",
+     "34.0 s · zona: ",
+     "31.6 s · texto: Al Udeid",
+     "32.0 s · texto: V Flota (Baréin)"
+    ]
+   },
+   {
+    "n": 7,
+    "desde": 37,
+    "hasta": 44,
+    "tipo": "alejar",
+    "cuenta": "Cierre.",
+    "locucion": "Hoy el escudo está roto, pero la llave de Ormuz sigue en sus manos.",
+    "camara": {
+     "centro": [
+      52,
+      29
+     ],
+     "zoom": [
+      3.6,
+      3.3
+     ],
+     "rumbo": [
+      -5,
+      -0.5
+     ],
+     "inclinacion": 62,
+     "corte": true
+    },
+    "elementos": [
+     "37.0 s · fecha: 2026"
+    ]
+   }
+  ],
+  "avisos": []
+ },
+ "diferencias_9x16": [
+  "El «eje» (plano 2) en columna: Líbano arriba, Yemen abajo; la deriva hacia el sur (160°) recorre la columna.",
+  "Cifra de Ormuz al centro, con etiqueta corta.",
+  "Instalaciones nucleares en vertical, una sobre otra."
+ ],
+ "hechos_inciertos": [
+  "Coordenadas de Isfahán (Centro de Tecnología Nuclear): aproximadas (±10 km). Natanz y Fordo, ±3 km.",
+  "EIA: unos 20 millones de barriles diarios por Ormuz en 2024, en torno a una quinta parte del consumo mundial de líquidos petrolíferos («Amid regional conflict, the Strait of Hormuz remains critical», EIA, junio de 2025).",
+  "Junio de 2025: Israel ataca desde el 13; EE. UU., el 22 (Fordo, Natanz, Isfahán); Irán contra Al Udeid el 23; alto el fuego el 24.",
+  "Población de Irán «unos noventa millones» (locución): estimación de 2024–2025, confirmar con la del año.",
+  "Rutas de ataque y posición de los buques: esquemáticas."
+ ],
+ "datos_que_faltan": [
+  "Retratos de líderes (Jamenei) solo con licencia válida; no se incluyen."
+ ],
+ "verificacion": [
+  {
+   "dato": "Caída de Bashar al Asad: 8-12-2024",
+   "fuente": "prensa internacional"
+  },
+  {
+   "dato": "Ataques de EE. UU. a Fordo, Natanz e Isfahán: 22-6-2025; respuesta iraní contra Al Udeid: 23-6-2025",
+   "fuente": "Departamento de Defensa de EE. UU. / prensa"
+  },
+  {
+   "dato": "Ormuz ≈ 20 % del consumo mundial de petróleo (2024)",
+   "fuente": "U.S. Energy Information Administration"
+  }
+ ]
+}

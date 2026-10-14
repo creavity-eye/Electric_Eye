@@ -1,0 +1,501 @@
+{
+ "id": "ucrania-2026",
+ "numero": 11,
+ "titulo": "Ucrania, 2026",
+ "subtitulo": "Una guerra por kilómetros",
+ "tesis": "Más de cuatro años y medio después de la invasión a gran escala, la guerra se libra por kilómetros en el Donbás y por la energía en todo el país.",
+ "paleta": {
+  "aliado": "Ucrania y vecinos de la OTAN",
+  "adversario": "Rusia y territorio ocupado",
+  "neutro": "Bielorrusia",
+  "bloque": "Ataques e infraestructura"
+ },
+ "colores": {
+  "aliado": "#679759",
+  "adversario": "#E29D64",
+  "neutro": "#9A9084",
+  "bloque": "#DD2736"
+ },
+ "fuente": "Natural Earth · Drones: trayectorias esquemáticas",
+ "horizontal": {
+  "formato": "1920x1080",
+  "duracion": 43,
+  "inclinacion": 58,
+  "fuente": "Natural Earth · Drones: trayectorias esquemáticas · Frente: DeepStateMap",
+  "planos": [
+   {
+    "n": 1,
+    "desde": 0,
+    "hasta": 6,
+    "tipo": "establecer",
+    "cuenta": "Ucrania frente a Rusia.",
+    "locucion": "Febrero de 2022: Rusia lanza la invasión a gran escala.",
+    "camara": {
+     "centro": [
+      33,
+      48.6
+     ],
+     "zoom": [
+      4.9,
+      5.17
+     ],
+     "rumbo": [
+      -8,
+      -12.49
+     ],
+     "inclinacion": 58,
+     "corte": false
+    },
+    "elementos": [
+     "0.4 s · titulo: Ucrania, 2026",
+     "4.2 s · fecha: FEB 2022",
+     "1.2 s · leyenda: ",
+     "0.8 s · pais (aliado): Ucrania — Ucrania",
+     "1.6 s · pais (adversario): Rusia — Rusia",
+     "2.2 s · pais (neutro): Bielorrusia — Bielorrusia"
+    ]
+   },
+   {
+    "n": 2,
+    "desde": 6,
+    "hasta": 12,
+    "tipo": "deriva",
+    "cuenta": "Lo que controla Rusia, de julio de 2024 al 13 de octubre de 2026.",
+    "locucion": "Hoy controla casi una quinta parte del país, Crimea incluida.",
+    "camara": {
+     "centro": [
+      36.3,
+      47.7
+     ],
+     "zoom": [
+      5.6,
+      5.66
+     ],
+     "rumbo": [
+      15,
+      13.2
+     ],
+     "inclinacion": 58,
+     "corte": true
+    },
+    "elementos": [
+     "6.3 s · fecha: ",
+     "6.4 s · pais (aliado): Ucrania — Ucrania",
+     "6.4 s · frente (#C8703E): ocupado-serie — Ocupado por Rusia",
+     "9.4 s · cifra: ",
+     "8.6 s · texto: Crimea · ocupada desde 2014"
+    ]
+   },
+   {
+    "n": 3,
+    "desde": 12,
+    "hasta": 18,
+    "tipo": "orbita",
+    "cuenta": "El frente del Donbás.",
+    "locucion": "En el Donbás, el frente avanza kilómetro a kilómetro.",
+    "camara": {
+     "centro": [
+      37.6,
+      48.6
+     ],
+     "zoom": [
+      7,
+      7.18
+     ],
+     "rumbo": [
+      -20,
+      -16.41
+     ],
+     "inclinacion": 58,
+     "corte": true
+    },
+    "elementos": [
+     "12.4 s · hilera (adversario): soldado [RUS]",
+     "12.8 s · hilera (aliado): soldado [UKR]",
+     "13.6 s · pin (aliado): Kramatorsk"
+    ]
+   },
+   {
+    "n": 4,
+    "desde": 18,
+    "hasta": 24,
+    "tipo": "establecer",
+    "cuenta": "La guerra de drones.",
+    "locucion": "Y por encima, drones: cada noche, en las dos direcciones.",
+    "camara": {
+     "centro": [
+      36,
+      50.4
+     ],
+     "zoom": [
+      6,
+      6.27
+     ],
+     "rumbo": [
+      10,
+      5.51
+     ],
+     "inclinacion": 58,
+     "corte": true
+    },
+    "elementos": [
+     "18.4 s · ruta (adversario): ",
+     "18.8 s · ruta (adversario): ",
+     "19.1 s · ruta (adversario): ",
+     "19.6 s · ruta (aliado): ",
+     "19.9 s · ruta (aliado): "
+    ]
+   },
+   {
+    "n": 5,
+    "desde": 24,
+    "hasta": 30,
+    "tipo": "acercar",
+    "cuenta": "Energía: la central de Zaporiyia (ocupada) y la presa de Kajovka (destruida).",
+    "locucion": "La energía es otro frente: la mayor central nuclear de Europa, ocupada; la presa de Kajovka, destruida.",
+    "camara": {
+     "centro": [
+      34.2,
+      47.3
+     ],
+     "zoom": [
+      6.6,
+      6.9
+     ],
+     "rumbo": [
+      -15,
+      -19.49
+     ],
+     "inclinacion": 58,
+     "corte": true
+    },
+    "elementos": [
+     "24.6 s · ficha (adversario): nuclear [RUS]",
+     "25.0 s · texto: Central de Zaporiyia · ocupada",
+     "25.8 s · zona: ",
+     "26.2 s · texto: Presa de Kajovka · 2023"
+    ]
+   },
+   {
+    "n": 6,
+    "desde": 30,
+    "hasta": 36,
+    "tipo": "deriva",
+    "cuenta": "Mar Negro: el corredor del grano y la flota rusa replegada.",
+    "locucion": "En el mar Negro, Ucrania reabrió su corredor de exportación y la flota rusa se replegó al este.",
+    "camara": {
+     "centro": [
+      32.3,
+      45
+     ],
+     "zoom": [
+      5.5,
+      5.56
+     ],
+     "rumbo": [
+      20,
+      18.2
+     ],
+     "inclinacion": 58,
+     "corte": true
+    },
+    "elementos": [
+     "30.4 s · trafico: ",
+     "31.0 s · texto: Corredor del grano",
+     "31.6 s · unidad (adversario): destructor [RUS]",
+     "31.8 s · texto: Novorosíisk"
+    ]
+   },
+   {
+    "n": 7,
+    "desde": 36,
+    "hasta": 43,
+    "tipo": "alejar",
+    "cuenta": "El apoyo occidental entra por Polonia.",
+    "locucion": "Y desde Polonia, la ayuda occidental que sostiene el frente.",
+    "camara": {
+     "centro": [
+      27,
+      49.5
+     ],
+     "zoom": [
+      4.6,
+      4.3
+     ],
+     "rumbo": [
+      -10,
+      -5.5
+     ],
+     "inclinacion": 58,
+     "corte": true
+    },
+    "elementos": [
+     "36.4 s · pais (aliado): Polonia — Vecinos de la OTAN",
+     "36.5 s · pais (aliado): Eslovaquia — Vecinos de la OTAN",
+     "36.7 s · pais (aliado): Hungría — Vecinos de la OTAN",
+     "36.9 s · pais (aliado): Rumania — Vecinos de la OTAN",
+     "37.2 s · ficha (aliado): avion [POL]",
+     "37.4 s · texto: Rzeszów · nodo logístico"
+    ]
+   }
+  ],
+  "avisos": []
+ },
+ "vertical": {
+  "formato": "1080x1920",
+  "duracion": 43,
+  "inclinacion": 62,
+  "fuente": "Natural Earth · Drones: esquema · Frente: DeepStateMap",
+  "planos": [
+   {
+    "n": 1,
+    "desde": 0,
+    "hasta": 6,
+    "tipo": "establecer",
+    "cuenta": "Ucrania frente a Rusia.",
+    "locucion": "Febrero de 2022: Rusia lanza la invasión a gran escala.",
+    "camara": {
+     "centro": [
+      33,
+      48.6
+     ],
+     "zoom": [
+      4.1,
+      4.37
+     ],
+     "rumbo": [
+      -8,
+      -12.49
+     ],
+     "inclinacion": 62,
+     "corte": false
+    },
+    "elementos": [
+     "0.4 s · titulo: Ucrania, 2026",
+     "4.2 s · fecha: FEB 2022",
+     "1.2 s · leyenda: ",
+     "0.8 s · pais (aliado): Ucrania — Ucrania",
+     "1.6 s · pais (adversario): Rusia — Rusia",
+     "2.2 s · pais (neutro): Bielorrusia — Bielorrusia"
+    ]
+   },
+   {
+    "n": 2,
+    "desde": 6,
+    "hasta": 12,
+    "tipo": "deriva",
+    "cuenta": "Lo que controla Rusia, de julio de 2024 al 13 de octubre de 2026.",
+    "locucion": "Hoy controla casi una quinta parte del país, Crimea incluida.",
+    "camara": {
+     "centro": [
+      36.3,
+      47.7
+     ],
+     "zoom": [
+      4.8,
+      4.86
+     ],
+     "rumbo": [
+      15,
+      13.2
+     ],
+     "inclinacion": 62,
+     "corte": true
+    },
+    "elementos": [
+     "6.3 s · fecha: ",
+     "6.4 s · pais (aliado): Ucrania — Ucrania",
+     "6.4 s · frente (#C8703E): ocupado-serie — Ocupado por Rusia",
+     "9.4 s · cifra: ",
+     "8.6 s · texto: Crimea · 2014"
+    ]
+   },
+   {
+    "n": 3,
+    "desde": 12,
+    "hasta": 18,
+    "tipo": "orbita",
+    "cuenta": "El frente del Donbás.",
+    "locucion": "En el Donbás, el frente avanza kilómetro a kilómetro.",
+    "camara": {
+     "centro": [
+      37.6,
+      48.6
+     ],
+     "zoom": [
+      6.2,
+      6.38
+     ],
+     "rumbo": [
+      -20,
+      -16.41
+     ],
+     "inclinacion": 62,
+     "corte": true
+    },
+    "elementos": [
+     "12.4 s · hilera (adversario): soldado [RUS]",
+     "12.8 s · hilera (aliado): soldado [UKR]",
+     "13.6 s · pin (aliado): Kramatorsk"
+    ]
+   },
+   {
+    "n": 4,
+    "desde": 18,
+    "hasta": 24,
+    "tipo": "establecer",
+    "cuenta": "La guerra de drones.",
+    "locucion": "Y por encima, drones: cada noche, en las dos direcciones.",
+    "camara": {
+     "centro": [
+      36,
+      50.4
+     ],
+     "zoom": [
+      5.2,
+      5.47
+     ],
+     "rumbo": [
+      10,
+      5.51
+     ],
+     "inclinacion": 62,
+     "corte": true
+    },
+    "elementos": [
+     "18.4 s · ruta (adversario): ",
+     "18.8 s · ruta (adversario): ",
+     "19.1 s · ruta (adversario): ",
+     "19.6 s · ruta (aliado): ",
+     "19.9 s · ruta (aliado): "
+    ]
+   },
+   {
+    "n": 5,
+    "desde": 24,
+    "hasta": 30,
+    "tipo": "acercar",
+    "cuenta": "Energía: la central de Zaporiyia (ocupada) y la presa de Kajovka (destruida).",
+    "locucion": "La energía es otro frente: la mayor central nuclear de Europa, ocupada; la presa de Kajovka, destruida.",
+    "camara": {
+     "centro": [
+      34.2,
+      47.3
+     ],
+     "zoom": [
+      5.8,
+      6.1
+     ],
+     "rumbo": [
+      -15,
+      -19.49
+     ],
+     "inclinacion": 62,
+     "corte": true
+    },
+    "elementos": [
+     "24.6 s · ficha (adversario): nuclear [RUS]",
+     "25.0 s · texto: Central nuclear (ocupada)",
+     "25.8 s · zona: ",
+     "26.2 s · texto: Presa de Kajovka · 2023"
+    ]
+   },
+   {
+    "n": 6,
+    "desde": 30,
+    "hasta": 36,
+    "tipo": "deriva",
+    "cuenta": "Mar Negro: el corredor del grano y la flota rusa replegada.",
+    "locucion": "En el mar Negro, Ucrania reabrió su corredor de exportación y la flota rusa se replegó al este.",
+    "camara": {
+     "centro": [
+      32.3,
+      45
+     ],
+     "zoom": [
+      4.7,
+      4.76
+     ],
+     "rumbo": [
+      20,
+      18.2
+     ],
+     "inclinacion": 62,
+     "corte": true
+    },
+    "elementos": [
+     "30.4 s · trafico: ",
+     "31.0 s · texto: Corredor del grano",
+     "31.6 s · unidad (adversario): destructor [RUS]",
+     "31.8 s · texto: Novorosíisk"
+    ]
+   },
+   {
+    "n": 7,
+    "desde": 36,
+    "hasta": 43,
+    "tipo": "alejar",
+    "cuenta": "El apoyo occidental entra por Polonia.",
+    "locucion": "Y desde Polonia, la ayuda occidental que sostiene el frente.",
+    "camara": {
+     "centro": [
+      27,
+      49.5
+     ],
+     "zoom": [
+      3.8,
+      3.5
+     ],
+     "rumbo": [
+      -10,
+      -5.5
+     ],
+     "inclinacion": 62,
+     "corte": true
+    },
+    "elementos": [
+     "36.4 s · pais (aliado): Polonia — Vecinos de la OTAN",
+     "36.5 s · pais (aliado): Eslovaquia — Vecinos de la OTAN",
+     "36.7 s · pais (aliado): Hungría — Vecinos de la OTAN",
+     "36.9 s · pais (aliado): Rumania — Vecinos de la OTAN",
+     "37.2 s · ficha (aliado): avion [POL]",
+     "37.4 s · texto: Rzeszów"
+    ]
+   }
+  ],
+  "avisos": []
+ },
+ "diferencias_9x16": [
+  "Ucrania es horizontal: plano 1 centrado en Dnipró (el frente), Leópolis fuera de cuadro.",
+  "El Donbás (plano 3) encaja en vertical: las dos hileras siguen el frente real por el tercio central.",
+  "Corredor del grano: la deriva hacia el sur (200°) sigue a los barcos hasta el Bósforo."
+ ],
+ "hechos_inciertos": [
+  "Territorio ocupado y línea de frente: DeepStateMap (13-10-2026). Uso informativo: DeepStateMap no publica licencia abierta.",
+  "«≈ 19,6 %» sale de dividir el área ocupada el 13-10-2026 (unos 117 000 km²) entre la de Ucrania con Crimea, medidas sobre los polígonos simplificados: aproximado (otras fuentes dan 18–20 %).",
+  "Estado de la guerra: la línea de frente del 13-10-2026 indica combates activos; revisar la locución en presente antes de publicar.",
+  "Plano 1 (febrero de 2022): Crimea sale con Rusia (ocupada desde 2014); la parte del Donbás ocupada desde 2014 no se distingue.",
+  "Rutas de drones y posición del buque ruso: esquemáticas."
+ ],
+ "datos_que_faltan": [
+  "Base de lugares con Pokrovsk, Bajmut, Avdiivka, Chasiv Yar (el buscador devuelve Pokrovsk de Yakutia)."
+ ],
+ "verificacion": [
+  {
+   "dato": "Territorio ocupado: 8-7-2024, 2-1-2025, 1-1-2026 y 13-10-2026",
+   "fuente": "DeepStateMap vía cyterat/deepstate-map-data (GPL-3.0)"
+  },
+  {
+   "dato": "Kramatorsk, bajo control ucraniano el 13-10-2026",
+   "fuente": "DeepStateMap"
+  },
+  {
+   "dato": "Destrucción de la presa de Kajovka: 6-6-2023",
+   "fuente": "ONU / OIEA"
+  },
+  {
+   "dato": "Central de Zaporiyia ocupada desde marzo de 2022",
+   "fuente": "OIEA"
+  }
+ ]
+}

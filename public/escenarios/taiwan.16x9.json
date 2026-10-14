@@ -28,7 +28,7 @@
   "etalonaje": 0,
   "idioma": "es"
  },
- "fuente": "Natural Earth · Zonas de maniobras esquemáticas · Shipping lanes: Paul Benden, CC BY 4.0",
+ "fuente": "Natural Earth · Maniobras y buques: esquema · Rutas: P. Benden (CC BY 4.0)",
  "preset": null,
  "marca": null,
  "camara": [
@@ -223,7 +223,7 @@
  ],
  "elementos": [
   {
-   "id": "e00ap",
+   "id": "e00b7",
    "desde": 0.4,
    "hasta": 4,
    "oculto": false,
@@ -235,7 +235,26 @@
    "fundido": 0.4
   },
   {
-   "id": "e00aq",
+   "id": "e00b8",
+   "desde": 4.2,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "fecha",
+   "nombre": "Fecha 2026",
+   "texto": "2026",
+   "fundido": 0.4
+  },
+  {
+   "id": "e00b9",
+   "desde": 1.2,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "leyenda",
+   "nombre": "Leyenda",
+   "fundido": 0.5
+  },
+  {
+   "id": "e00ba",
    "desde": 0.8,
    "hasta": null,
    "oculto": false,
@@ -246,10 +265,11 @@
    "opacidad": 1,
    "borde": true,
    "pulso": false,
-   "fundido": 0.6
+   "fundido": 0.6,
+   "bando": "Taiwán y vecinos"
   },
   {
-   "id": "e00ar",
+   "id": "e00bb",
    "desde": 1.7,
    "hasta": null,
    "oculto": false,
@@ -260,23 +280,24 @@
    "opacidad": 1,
    "borde": true,
    "pulso": false,
-   "fundido": 0.6
+   "fundido": 0.6,
+   "bando": "China"
   },
   {
-   "id": "e00as",
+   "id": "e00bc",
    "desde": 6.4,
-   "hasta": null,
+   "hasta": 11,
    "oculto": false,
    "tipo": "ruta",
    "nombre": "Ruta",
    "puntos": [
     [
-     119.86,
-     25.45
+     119.8,
+     25.43
     ],
     [
-     120.93,
-     24.86
+     120.92,
+     24.8
     ]
    ],
    "color": "#DD2736",
@@ -289,12 +310,12 @@
    "estilo": "linea"
   },
   {
-   "id": "e00at",
+   "id": "e00bd",
    "desde": 7.4,
    "hasta": 11,
    "oculto": false,
    "tipo": "texto",
-   "nombre": "Texto",
+   "nombre": "≈ 130 km",
    "en": [
     120.55,
     25.35
@@ -308,7 +329,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00au",
+   "id": "e00be",
    "desde": 7.8,
    "hasta": 11,
    "oculto": false,
@@ -325,7 +346,7 @@
    "fundido": 0.3
   },
   {
-   "id": "e00av",
+   "id": "e00bf",
    "desde": 8.2,
    "hasta": 11,
    "oculto": false,
@@ -342,12 +363,12 @@
    "fundido": 0.3
   },
   {
-   "id": "e00aw",
+   "id": "e00bg",
    "desde": 11.6,
    "hasta": 16,
    "oculto": false,
    "tipo": "pin",
-   "nombre": "Emblema SEMICONDUCTORES",
+   "nombre": "Emblema TSMC",
    "en": [
     121.02,
     24.78
@@ -361,10 +382,10 @@
    "tamano": 1,
    "fundido": 0.2,
    "forma": "hexagono",
-   "rotulo": "SEMICONDUCTORES"
+   "rotulo": "TSMC"
   },
   {
-   "id": "e00ax",
+   "id": "e00bh",
    "desde": 16.6,
    "hasta": 23,
    "oculto": false,
@@ -381,7 +402,7 @@
    "fundido": 0.5
   },
   {
-   "id": "e00ay",
+   "id": "e00bi",
    "desde": 16.85,
    "hasta": 23,
    "oculto": false,
@@ -398,7 +419,7 @@
    "fundido": 0.5
   },
   {
-   "id": "e00az",
+   "id": "e00bj",
    "desde": 17.1,
    "hasta": 23,
    "oculto": false,
@@ -415,7 +436,7 @@
    "fundido": 0.5
   },
   {
-   "id": "e00b0",
+   "id": "e00bk",
    "desde": 17.35,
    "hasta": 23,
    "oculto": false,
@@ -432,7 +453,7 @@
    "fundido": 0.5
   },
   {
-   "id": "e00b1",
+   "id": "e00bl",
    "desde": 17.6,
    "hasta": 23,
    "oculto": false,
@@ -449,12 +470,12 @@
    "fundido": 0.5
   },
   {
-   "id": "e00b2",
+   "id": "e00bm",
    "desde": 17.4,
    "hasta": 23,
    "oculto": false,
    "tipo": "pin",
-   "nombre": "Ficha",
+   "nombre": "destructor (CHN)",
    "en": [
     122.9,
     24
@@ -463,21 +484,21 @@
    "color": "#E29D64",
    "estilo": "ficha",
    "etiqueta": "ninguna",
-   "icono": "barco",
+   "icono": "destructor",
    "fondo": "color",
-   "tamano": 1,
+   "tamano": 0.65,
    "fundido": 0.2,
    "forma": "unidad",
    "rumbo": 200,
    "bandera": "CHN"
   },
   {
-   "id": "e00b3",
+   "id": "e00bn",
    "desde": 17.7,
    "hasta": 23,
    "oculto": false,
    "tipo": "pin",
-   "nombre": "Ficha",
+   "nombre": "destructor (CHN)",
    "en": [
     121.9,
     26.3
@@ -486,21 +507,21 @@
    "color": "#E29D64",
    "estilo": "ficha",
    "etiqueta": "ninguna",
-   "icono": "barco",
+   "icono": "destructor",
    "fondo": "color",
-   "tamano": 1,
+   "tamano": 0.65,
    "fundido": 0.2,
    "forma": "unidad",
    "rumbo": 250,
    "bandera": "CHN"
   },
   {
-   "id": "e00b4",
+   "id": "e00bo",
    "desde": 18,
    "hasta": 23,
    "oculto": false,
    "tipo": "pin",
-   "nombre": "Ficha",
+   "nombre": "destructor (CHN)",
    "en": [
     119.3,
     23.7
@@ -509,21 +530,21 @@
    "color": "#E29D64",
    "estilo": "ficha",
    "etiqueta": "ninguna",
-   "icono": "barco",
+   "icono": "destructor",
    "fondo": "color",
-   "tamano": 1,
+   "tamano": 0.65,
    "fundido": 0.2,
    "forma": "unidad",
    "rumbo": 70,
    "bandera": "CHN"
   },
   {
-   "id": "e00b5",
+   "id": "e00bp",
    "desde": 18.3,
    "hasta": 23,
    "oculto": false,
    "tipo": "pin",
-   "nombre": "Ficha",
+   "nombre": "destructor (CHN)",
    "en": [
     120.3,
     21.3
@@ -532,16 +553,58 @@
    "color": "#E29D64",
    "estilo": "ficha",
    "etiqueta": "ninguna",
-   "icono": "barco",
+   "icono": "destructor",
    "fondo": "color",
-   "tamano": 1,
+   "tamano": 0.65,
    "fundido": 0.2,
    "forma": "unidad",
    "rumbo": 20,
    "bandera": "CHN"
   },
   {
-   "id": "e00b6",
+   "id": "e00bq",
+   "desde": 18.6,
+   "hasta": 23,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "portaaviones (CHN)",
+   "en": [
+    123.4,
+    22.3
+   ],
+   "texto": "",
+   "color": "#E29D64",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "portaaviones",
+   "fondo": "color",
+   "tamano": 0.8,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 330,
+   "bandera": "CHN"
+  },
+  {
+   "id": "e00br",
+   "desde": 18.4,
+   "hasta": 23,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Maniobras del EPL (esquema)",
+   "en": [
+    123.9,
+    21.5
+   ],
+   "texto": "Maniobras del EPL (esquema)",
+   "tamano": 16,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": true,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e00bs",
    "desde": 23.2,
    "hasta": null,
    "oculto": false,
@@ -567,16 +630,16 @@
    },
    "revela": 2,
    "direccion": 90,
-   "credito": "Shipping lanes: Paul Benden, CC BY 4.0",
+   "credito": "Rutas: P. Benden (CC BY 4.0)",
    "fundido": 0.6
   },
   {
-   "id": "e00b7",
+   "id": "e00bt",
    "desde": 24,
    "hasta": 29,
    "oculto": false,
    "tipo": "texto",
-   "nombre": "Texto",
+   "nombre": "Canal de Bashi",
    "en": [
     121.1,
     20.6
@@ -590,7 +653,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00b8",
+   "id": "e00bu",
    "desde": 29.2,
    "hasta": null,
    "oculto": false,
@@ -601,10 +664,11 @@
    "opacidad": 1,
    "borde": true,
    "pulso": false,
-   "fundido": 0.6
+   "fundido": 0.6,
+   "bando": "Taiwán y vecinos"
   },
   {
-   "id": "e00b9",
+   "id": "e00bv",
    "desde": 29.5,
    "hasta": null,
    "oculto": false,
@@ -615,27 +679,54 @@
    "opacidad": 1,
    "borde": true,
    "pulso": false,
-   "fundido": 0.6
+   "fundido": 0.6,
+   "bando": "Taiwán y vecinos"
   },
   {
-   "id": "e00ba",
+   "id": "e00bw",
+   "desde": 29.6,
+   "hasta": 35,
+   "oculto": false,
+   "tipo": "ruta",
+   "nombre": "Ruta",
+   "puntos": [
+    [
+     122.93,
+     24.45
+    ],
+    [
+     121.87,
+     24.55
+    ]
+   ],
+   "color": "#DD2736",
+   "grosor": 4,
+   "discontinua": true,
+   "flecha": false,
+   "forma": "recta",
+   "trazo": 1.2,
+   "fundido": 0.2,
+   "estilo": "linea"
+  },
+  {
+   "id": "e00bx",
    "desde": 29.8,
    "hasta": 35,
    "oculto": false,
    "tipo": "pin",
-   "nombre": "Yonaguni · 110 km",
+   "nombre": "Yonaguni · ≈ 110 km",
    "en": [
     123,
     24.47
    ],
-   "texto": "Yonaguni · 110 km",
+   "texto": "Yonaguni · ≈ 110 km",
    "color": "#679759",
    "estilo": "punto",
    "etiqueta": "papel",
    "fundido": 0.3
   },
   {
-   "id": "e00bb",
+   "id": "e00by",
    "desde": 30.4,
    "hasta": null,
    "oculto": false,
@@ -643,7 +734,7 @@
    "nombre": "Ficha",
    "en": [
     127.77,
-    26.36
+    26.35
    ],
    "texto": "",
    "color": "#679759",
@@ -657,7 +748,7 @@
    "bandera": "USA"
   },
   {
-   "id": "e00bc",
+   "id": "e00bz",
    "desde": 35.6,
    "hasta": null,
    "oculto": false,

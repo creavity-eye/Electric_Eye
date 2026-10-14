@@ -26,9 +26,10 @@
   "vineta": 0.45,
   "desenfoque": 0.6,
   "etalonaje": 0,
-  "idioma": "es"
+  "idioma": "es",
+  "archivo": 0.35
  },
- "fuente": "Natural Earth · Línea de demarcación aproximada al paralelo 17",
+ "fuente": "Natural Earth · Línea de demarcación: trazado aprox. (±3 km)",
  "preset": null,
  "marca": null,
  "camara": [
@@ -223,7 +224,7 @@
  ],
  "elementos": [
   {
-   "id": "e00kf",
+   "id": "e00l9",
    "desde": 0.4,
    "hasta": 4,
    "oculto": false,
@@ -235,51 +236,188 @@
    "fundido": 0.4
   },
   {
-   "id": "e00kg",
+   "id": "e00la",
+   "desde": 0,
+   "hasta": 12.4,
+   "oculto": false,
+   "tipo": "epoca",
+   "nombre": "Época 1945",
+   "anio": 1945,
+   "fundido": 1.2
+  },
+  {
+   "id": "e00lb",
+   "desde": 12.4,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "epoca",
+   "nombre": "Época 1956",
+   "anio": 1956,
+   "fundido": 1.2
+  },
+  {
+   "id": "e00lc",
+   "desde": 4.2,
+   "hasta": 6,
+   "oculto": false,
+   "tipo": "fecha",
+   "nombre": "Fecha 1954",
+   "texto": "1954",
+   "fundido": 0.25
+  },
+  {
+   "id": "e00ld",
+   "desde": 6,
+   "hasta": 12,
+   "oculto": false,
+   "tipo": "fecha",
+   "nombre": "Fecha MAY 1954",
+   "texto": "MAY 1954",
+   "fundido": 0.25
+  },
+  {
+   "id": "e00le",
+   "desde": 12,
+   "hasta": 18,
+   "oculto": false,
+   "tipo": "fecha",
+   "nombre": "Fecha JUL 1954",
+   "texto": "JUL 1954",
+   "fundido": 0.25
+  },
+  {
+   "id": "e00lf",
+   "desde": 18,
+   "hasta": 25,
+   "oculto": false,
+   "tipo": "fecha",
+   "nombre": "Fecha 1954–1955",
+   "texto": "1954–1955",
+   "fundido": 0.25
+  },
+  {
+   "id": "e00lg",
+   "desde": 25,
+   "hasta": 31,
+   "oculto": false,
+   "tipo": "fecha",
+   "nombre": "Fecha OCT 1955",
+   "texto": "OCT 1955",
+   "fundido": 0.25
+  },
+  {
+   "id": "e00lh",
+   "desde": 31,
+   "hasta": 37,
+   "oculto": false,
+   "tipo": "fecha",
+   "nombre": "Fecha 1956",
+   "texto": "1956",
+   "fundido": 0.25
+  },
+  {
+   "id": "e00li",
+   "desde": 37,
+   "hasta": 44,
+   "oculto": false,
+   "tipo": "fecha",
+   "nombre": "Fecha JUL 1956",
+   "texto": "JUL 1956",
+   "fundido": 0.25
+  },
+  {
+   "id": "e00lj",
+   "desde": 1.2,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "leyenda",
+   "nombre": "Leyenda",
+   "fundido": 0.5
+  },
+  {
+   "id": "e00lk",
    "desde": 0.8,
-   "hasta": 13.5,
+   "hasta": 12.4,
    "oculto": false,
    "tipo": "pais",
-   "nombre": "Vietnam",
-   "iso": "VNM",
+   "nombre": "Tonkín",
+   "iso": "Tonkín",
    "color": "#D2C3B4",
    "opacidad": 1,
    "borde": true,
    "pulso": false,
-   "fundido": 0.6
+   "fundido": 0.6,
+   "epoca": 1945,
+   "bando": "Indochina francesa"
   },
   {
-   "id": "e00kh",
+   "id": "e00ll",
+   "desde": 0.9,
+   "hasta": 12.4,
+   "oculto": false,
+   "tipo": "pais",
+   "nombre": "Annam",
+   "iso": "Annam",
+   "color": "#D2C3B4",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6,
+   "epoca": 1945,
+   "bando": "Indochina francesa"
+  },
+  {
+   "id": "e00lm",
+   "desde": 1,
+   "hasta": 12.4,
+   "oculto": false,
+   "tipo": "pais",
+   "nombre": "Cochinchina",
+   "iso": "Cochinchina",
+   "color": "#D2C3B4",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6,
+   "epoca": 1945,
+   "bando": "Indochina francesa"
+  },
+  {
+   "id": "e00ln",
    "desde": 1.6,
-   "hasta": null,
+   "hasta": 12.4,
    "oculto": false,
    "tipo": "pais",
    "nombre": "Laos",
-   "iso": "LAO",
+   "iso": "Laos",
    "color": "#9A9084",
    "opacidad": 1,
    "borde": true,
    "pulso": false,
-   "fundido": 0.6
+   "fundido": 0.6,
+   "epoca": 1945,
+   "bando": "Laos"
   },
   {
-   "id": "e00ki",
+   "id": "e00lo",
    "desde": 2,
-   "hasta": null,
+   "hasta": 12.4,
    "oculto": false,
    "tipo": "pais",
    "nombre": "Camboya",
-   "iso": "KHM",
+   "iso": "Camboya",
    "color": "#D2C3B4",
    "opacidad": 1,
    "borde": true,
    "pulso": false,
-   "fundido": 0.6
+   "fundido": 0.6,
+   "epoca": 1945,
+   "bando": "Indochina francesa"
   },
   {
-   "id": "e00kj",
+   "id": "e00lp",
    "desde": 6.4,
-   "hasta": null,
+   "hasta": 12,
    "oculto": false,
    "tipo": "zona",
    "nombre": "Zona",
@@ -294,17 +432,17 @@
    "fundido": 0.5
   },
   {
-   "id": "e00kk",
+   "id": "e00lq",
    "desde": 6.9,
    "hasta": 12,
    "oculto": false,
    "tipo": "texto",
-   "nombre": "Texto",
+   "nombre": "Dien Bien Phu · 7 de mayo de 1954",
    "en": [
     103.02,
     21.22
    ],
-   "texto": "Dien Bien Phu · 7 mayo 1954",
+   "texto": "Dien Bien Phu · 7 de mayo de 1954",
    "tamano": 20,
    "color": "#3E362F",
    "mayusculas": true,
@@ -313,55 +451,109 @@
    "fundido": 0.4
   },
   {
-   "id": "e00kl",
+   "id": "e00lr",
    "desde": 12.4,
    "hasta": null,
    "oculto": false,
-   "tipo": "territorio",
+   "tipo": "pais",
    "nombre": "Vietnam del Norte",
-   "iso": "VNM",
+   "iso": "Vietnam del Norte",
    "color": "#E29D64",
    "opacidad": 1,
-   "direccion": 180,
-   "avance": 2.2,
-   "hasta_fraccion": 0.43,
-   "fundido": 0.3
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6,
+   "epoca": 1956,
+   "bando": "Vietnam del Norte (RDV)"
   },
   {
-   "id": "e00km",
-   "desde": 13.2,
+   "id": "e00ls",
+   "desde": 13,
    "hasta": null,
    "oculto": false,
-   "tipo": "territorio",
+   "tipo": "pais",
    "nombre": "Vietnam del Sur",
-   "iso": "VNM",
+   "iso": "Vietnam del Sur",
    "color": "#679759",
    "opacidad": 1,
-   "direccion": 0,
-   "avance": 2.2,
-   "hasta_fraccion": 0.57,
-   "fundido": 0.3
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6,
+   "epoca": 1956,
+   "bando": "Vietnam del Sur"
   },
   {
-   "id": "e00kn",
+   "id": "e00lt",
+   "desde": 12.4,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "pais",
+   "nombre": "Laos",
+   "iso": "Laos",
+   "color": "#9A9084",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6,
+   "epoca": 1956,
+   "bando": "Laos"
+  },
+  {
+   "id": "e00lu",
+   "desde": 12.4,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "pais",
+   "nombre": "Camboya",
+   "iso": "Camboya",
+   "color": "#D2C3B4",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6,
+   "epoca": 1956,
+   "bando": "Camboya"
+  },
+  {
+   "id": "e00lv",
    "desde": 14.2,
    "hasta": null,
    "oculto": false,
    "tipo": "ruta",
-   "nombre": "Paralelo 17",
+   "nombre": "Línea de demarcación",
    "puntos": [
     [
-     106.432,
+     107.1378,
+     17.005
+    ],
+    [
+     107.05,
      17
     ],
     [
-     107.141,
+     106.95,
+     16.99
+    ],
+    [
+     106.85,
+     16.98
+    ],
+    [
+     106.75,
+     16.99
+    ],
+    [
+     106.62,
+     17
+    ],
+    [
+     106.4091,
      17
     ]
    ],
-   "color": "#3E362F",
-   "grosor": 3,
-   "discontinua": true,
+   "color": "#DD2736",
+   "grosor": 5,
+   "discontinua": false,
    "flecha": false,
    "forma": "recta",
    "trazo": 1.4,
@@ -369,15 +561,15 @@
    "estilo": "linea"
   },
   {
-   "id": "e00ko",
+   "id": "e00lw",
    "desde": 14.8,
    "hasta": 25,
    "oculto": false,
    "tipo": "texto",
-   "nombre": "Texto",
+   "nombre": "Paralelo 17 · línea provisional",
    "en": [
-    108.6,
-    17.25
+    108.9,
+    17.35
    ],
    "texto": "Paralelo 17 · línea provisional",
    "tamano": 18,
@@ -388,9 +580,9 @@
    "fundido": 0.4
   },
   {
-   "id": "e00kp",
+   "id": "e00lx",
    "desde": 19.2,
-   "hasta": null,
+   "hasta": 25.5,
    "oculto": false,
    "tipo": "ruta",
    "nombre": "Éxodo por mar",
@@ -440,12 +632,12 @@
    "tamanoMovil": 1
   },
   {
-   "id": "e00kq",
+   "id": "e00ly",
    "desde": 20.2,
    "hasta": 25.5,
    "oculto": false,
    "tipo": "texto",
-   "nombre": "Texto",
+   "nombre": "Éxodo al sur · 1954–55",
    "en": [
     111,
     13.4
@@ -459,7 +651,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00kr",
+   "id": "e00lz",
    "desde": 25.6,
    "hasta": null,
    "oculto": false,
@@ -476,12 +668,12 @@
    "fundido": 0.3
   },
   {
-   "id": "e00ks",
+   "id": "e00m0",
    "desde": 26.2,
    "hasta": 31,
    "oculto": false,
    "tipo": "texto",
-   "nombre": "Texto",
+   "nombre": "Oct. 1955 · República de Vietnam",
    "en": [
     106.7,
     10.25
@@ -495,7 +687,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00kt",
+   "id": "e00m1",
    "desde": 27,
    "hasta": 31,
    "oculto": false,
@@ -517,12 +709,12 @@
    "bandera": "USA"
   },
   {
-   "id": "e00ku",
+   "id": "e00m2",
    "desde": 27.2,
    "hasta": 31,
    "oculto": false,
    "tipo": "texto",
-   "nombre": "Texto",
+   "nombre": "Asesores de EE. UU.",
    "en": [
     107.35,
     11.55
@@ -536,23 +728,25 @@
    "fundido": 0.4
   },
   {
-   "id": "e00kv",
+   "id": "e00m3",
    "desde": 31.4,
    "hasta": null,
    "oculto": false,
    "tipo": "pais",
    "nombre": "China",
-   "iso": "CHN",
+   "iso": "China",
    "color": "#E29D64",
    "opacidad": 1,
    "borde": true,
    "pulso": false,
-   "fundido": 0.6
+   "fundido": 0.6,
+   "epoca": 1956,
+   "bando": "China y la URSS (apoyo al Norte)"
   },
   {
-   "id": "e00kw",
+   "id": "e00m4",
    "desde": 32.2,
-   "hasta": null,
+   "hasta": 37,
    "oculto": false,
    "tipo": "ruta",
    "nombre": "Ruta",
@@ -576,12 +770,12 @@
    "estilo": "linea"
   },
   {
-   "id": "e00kx",
+   "id": "e00m5",
    "desde": 32.6,
    "hasta": 37,
    "oculto": false,
    "tipo": "texto",
-   "nombre": "Texto",
+   "nombre": "China y la URSS → Norte",
    "en": [
     111.2,
     19.2
@@ -595,12 +789,12 @@
    "fundido": 0.4
   },
   {
-   "id": "e00ky",
+   "id": "e00m6",
    "desde": 33.2,
    "hasta": 37,
    "oculto": false,
    "tipo": "texto",
-   "nombre": "Texto",
+   "nombre": "EE. UU. → Sur",
    "en": [
     111.2,
     18.6
@@ -614,7 +808,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00kz",
+   "id": "e00m7",
    "desde": 38.6,
    "hasta": 42.5,
    "oculto": false,

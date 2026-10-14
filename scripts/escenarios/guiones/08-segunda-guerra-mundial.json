@@ -1,0 +1,559 @@
+{
+ "id": "segunda-guerra-mundial",
+ "numero": 8,
+ "titulo": "1939–1945",
+ "subtitulo": "La guerra que se decidió en el Este",
+ "tesis": "La Segunda Guerra Mundial en Europa se decidió en el frente oriental y terminó con dos ejércitos encontrándose en el corazón de Alemania.",
+ "paleta": {
+  "adversario": "Eje",
+  "aliado": "Aliados (occidentales y, desde 1941, la URSS)",
+  "neutro": "URSS (1939–1941, pacto con Alemania)",
+  "bloque": "Dianas"
+ },
+ "colores": {
+  "adversario": "#E29D64",
+  "aliado": "#679759",
+  "neutro": "#9A9084",
+  "bloque": "#DD2736"
+ },
+ "fuente": "Natural Earth · Avances: esquema",
+ "horizontal": {
+  "formato": "1920x1080",
+  "duracion": 42,
+  "inclinacion": 58,
+  "fuente": "Natural Earth · Avances: esquema · Fronteras: historical-basemaps (GPL-3.0)",
+  "planos": [
+   {
+    "n": 1,
+    "desde": 0,
+    "hasta": 5,
+    "tipo": "establecer",
+    "cuenta": "El Eje en 1939.",
+    "locucion": "Septiembre de 1939.",
+    "camara": {
+     "centro": [
+      15,
+      50
+     ],
+     "zoom": [
+      3.9,
+      4.125
+     ],
+     "rumbo": [
+      -10,
+      -13.74
+     ],
+     "inclinacion": 58,
+     "corte": false
+    },
+    "elementos": [
+     "0.4 s · titulo: 1939–1945",
+     "0.0 s · epoca: 1938",
+     "4.2 s · fecha: SEP 1939",
+     "1.0 s · leyenda: ",
+     "0.8 s · pais (adversario): Alemania — Eje y territorio que controla",
+     "1.4 s · pais (adversario): Italia — Eje y territorio que controla",
+     "1.6 s · pais (adversario): Checoslovaquia — Eje y territorio que controla",
+     "1.9 s · pais (adversario): Albania — Eje y territorio que controla",
+     "3.0 s · pais (neutro): URSS — URSS (pacto con Alemania)",
+     "3.4 s · pais (aliado): Reino Unido — Aliados",
+     "3.6 s · pais (aliado): Francia — Aliados"
+    ]
+   },
+   {
+    "n": 2,
+    "desde": 5,
+    "hasta": 10,
+    "tipo": "acercar",
+    "cuenta": "Polonia, repartida.",
+    "locucion": "Alemania invade Polonia. Dos semanas y media después entra la URSS por el este.",
+    "camara": {
+     "centro": [
+      19.5,
+      52
+     ],
+     "zoom": [
+      5.2,
+      5.499
+     ],
+     "rumbo": [
+      15,
+      11.26
+     ],
+     "inclinacion": 58,
+     "corte": true
+    },
+    "elementos": [
+     "5.4 s · territorio (adversario): Polonia ocupada por Alemania (aprox.) — Eje y territorio que controla",
+     "7.6 s · territorio (neutro): Polonia ocupada por la URSS (aprox.) — URSS (pacto con Alemania)",
+     "6.0 s · texto: Septiembre de 1939"
+    ]
+   },
+   {
+    "n": 3,
+    "desde": 10,
+    "hasta": 16,
+    "tipo": "deriva",
+    "cuenta": "Francia cae en seis semanas (1940).",
+    "locucion": "En 1940, Francia cae en seis semanas.",
+    "camara": {
+     "centro": [
+      2.5,
+      48.5
+     ],
+     "zoom": [
+      5,
+      5.06
+     ],
+     "rumbo": [
+      -15,
+      -16.8
+     ],
+     "inclinacion": 58,
+     "corte": true
+    },
+    "elementos": [
+     "10.0 s · fecha: MAY–JUN 1940",
+     "12.4 s · pais (aliado): Reino Unido — Aliados",
+     "10.4 s · ruta (adversario): ",
+     "12.0 s · territorio (adversario): Francia ocupada (aprox.) — Eje y territorio que controla",
+     "12.4 s · pais (neutral): Francia — Francia de Vichy",
+     "13.8 s · texto: Francia de Vichy"
+    ]
+   },
+   {
+    "n": 4,
+    "desde": 16,
+    "hasta": 22,
+    "tipo": "establecer",
+    "cuenta": "Barbarroja: 22 de junio de 1941.",
+    "locucion": "En junio de 1941, Hitler ataca a la Unión Soviética con tres grupos de ejércitos.",
+    "camara": {
+     "centro": [
+      30,
+      53
+     ],
+     "zoom": [
+      4.3,
+      4.57
+     ],
+     "rumbo": [
+      10,
+      5.51
+     ],
+     "inclinacion": 58,
+     "corte": true
+    },
+    "elementos": [
+     "16.0 s · fecha: 22 JUN 1941",
+     "16.4 s · pais (aliado): URSS — Aliados",
+     "16.4 s · pais (aliado): Estonia — Aliados",
+     "16.5 s · pais (aliado): Letonia — Aliados",
+     "16.6 s · pais (aliado): Lituania — Aliados",
+     "16.4 s · territorio (aliado): Este de Polonia, soviético desde 1939 (aprox.) — Aliados",
+     "16.6 s · pais (adversario): Rumania — Eje y territorio que controla",
+     "16.7 s · pais (adversario): Hungría — Eje y territorio que controla",
+     "16.8 s · pais (adversario): Bulgaria — Eje y territorio que controla",
+     "17.2 s · ruta (adversario): ",
+     "17.5 s · ruta (adversario): ",
+     "17.8 s · ruta (adversario): ",
+     "18.2 s · texto: 22 de junio de 1941"
+    ]
+   },
+   {
+    "n": 5,
+    "desde": 22,
+    "hasta": 28,
+    "tipo": "orbita",
+    "cuenta": "Stalingrado: el cerco (noviembre de 1942).",
+    "locucion": "En Stalingrado, el Ejército Rojo cierra la tenaza sobre el Sexto Ejército.",
+    "camara": {
+     "centro": [
+      43.6,
+      48.7
+     ],
+     "zoom": [
+      6.6,
+      6.78
+     ],
+     "rumbo": [
+      -20,
+      -15.81
+     ],
+     "inclinacion": 58,
+     "corte": true
+    },
+    "elementos": [
+     "22.0 s · fecha: NOV 1942",
+     "22.4 s · zona (adversario): ",
+     "23.0 s · ruta (aliado): ",
+     "23.3 s · ruta (aliado): ",
+     "23.8 s · texto: Stalingrado · nov. 1942"
+    ]
+   },
+   {
+    "n": 6,
+    "desde": 28,
+    "hasta": 34,
+    "tipo": "acercar",
+    "cuenta": "Normandía, 6 de junio de 1944.",
+    "locucion": "El 6 de junio de 1944, los aliados desembarcan en Normandía.",
+    "camara": {
+     "centro": [
+      -0.7,
+      49.6
+     ],
+     "zoom": [
+      7,
+      7.3
+     ],
+     "rumbo": [
+      15,
+      10.51
+     ],
+     "inclinacion": 58,
+     "corte": true
+    },
+    "elementos": [
+     "28.0 s · fecha: 6 JUN 1944",
+     "28.6 s · ruta (aliado): ",
+     "28.8 s · ruta (aliado): ",
+     "29.0 s · ruta (aliado): ",
+     "29.2 s · ruta (aliado): ",
+     "29.4 s · ruta (aliado): ",
+     "30.6 s · ficha (aliado): soldado [USA]",
+     "30.8 s · ficha (aliado): soldado [USA]",
+     "30.9 s · ficha (aliado): soldado [GBR]",
+     "31.1 s · ficha (aliado): soldado [CAN]",
+     "31.2 s · ficha (aliado): soldado [GBR]",
+     "29.2 s · texto: 6 de junio de 1944"
+    ]
+   },
+   {
+    "n": 7,
+    "desde": 34,
+    "hasta": 42,
+    "tipo": "alejar",
+    "cuenta": "Primavera de 1945: dos ejércitos hacia Berlín.",
+    "locucion": "En la primavera de 1945, dos ejércitos avanzan hacia Berlín. El 8 de mayo, Alemania se rinde.",
+    "camara": {
+     "centro": [
+      12.5,
+      51.8
+     ],
+     "zoom": [
+      5.5,
+      5.2
+     ],
+     "rumbo": [
+      -10,
+      -4.75
+     ],
+     "inclinacion": 58,
+     "corte": true
+    },
+    "elementos": [
+     "34.6 s · epoca: 1945",
+     "34.0 s · fecha: MAY 1945",
+     "34.6 s · pais (aliado): URSS — Aliados",
+     "34.6 s · pais (aliado): Reino Unido — Aliados",
+     "34.6 s · pais (aliado): Francia — Aliados",
+     "36.2 s · pais (neutral): Alemania (zonas de ocupación) — Alemania vencida (1945)",
+     "34.8 s · ruta (aliado): ",
+     "35.2 s · ruta (aliado): ",
+     "38.0 s · titulo: 8 de mayo de 1945"
+    ]
+   }
+  ],
+  "avisos": []
+ },
+ "vertical": {
+  "formato": "1080x1920",
+  "duracion": 42,
+  "inclinacion": 62,
+  "fuente": "Natural Earth · Avances: esquema · Fronteras: historical-basemaps (GPL-3.0)",
+  "planos": [
+   {
+    "n": 1,
+    "desde": 0,
+    "hasta": 5,
+    "tipo": "establecer",
+    "cuenta": "El Eje en 1939.",
+    "locucion": "Septiembre de 1939.",
+    "camara": {
+     "centro": [
+      15,
+      50
+     ],
+     "zoom": [
+      3.1,
+      3.325
+     ],
+     "rumbo": [
+      -10,
+      -13.74
+     ],
+     "inclinacion": 62,
+     "corte": false
+    },
+    "elementos": [
+     "0.4 s · titulo: 1939–1945",
+     "0.0 s · epoca: 1938",
+     "4.2 s · fecha: SEP 1939",
+     "1.0 s · leyenda: ",
+     "0.8 s · pais (adversario): Alemania — Eje y territorio que controla",
+     "1.4 s · pais (adversario): Italia — Eje y territorio que controla",
+     "1.6 s · pais (adversario): Checoslovaquia — Eje y territorio que controla",
+     "1.9 s · pais (adversario): Albania — Eje y territorio que controla",
+     "3.0 s · pais (neutro): URSS — URSS (pacto con Alemania)",
+     "3.4 s · pais (aliado): Reino Unido — Aliados",
+     "3.6 s · pais (aliado): Francia — Aliados"
+    ]
+   },
+   {
+    "n": 2,
+    "desde": 5,
+    "hasta": 10,
+    "tipo": "acercar",
+    "cuenta": "Polonia, repartida.",
+    "locucion": "Alemania invade Polonia. Dos semanas y media después entra la URSS por el este.",
+    "camara": {
+     "centro": [
+      19.5,
+      52
+     ],
+     "zoom": [
+      4.4,
+      4.699
+     ],
+     "rumbo": [
+      15,
+      11.26
+     ],
+     "inclinacion": 62,
+     "corte": true
+    },
+    "elementos": [
+     "5.4 s · territorio (adversario): Polonia ocupada por Alemania (aprox.) — Eje y territorio que controla",
+     "7.6 s · territorio (neutro): Polonia ocupada por la URSS (aprox.) — URSS (pacto con Alemania)",
+     "6.0 s · texto: Septiembre de 1939"
+    ]
+   },
+   {
+    "n": 3,
+    "desde": 10,
+    "hasta": 16,
+    "tipo": "deriva",
+    "cuenta": "Francia cae en seis semanas (1940).",
+    "locucion": "En 1940, Francia cae en seis semanas.",
+    "camara": {
+     "centro": [
+      2.5,
+      48.5
+     ],
+     "zoom": [
+      4.2,
+      4.26
+     ],
+     "rumbo": [
+      -15,
+      -16.8
+     ],
+     "inclinacion": 62,
+     "corte": true
+    },
+    "elementos": [
+     "10.0 s · fecha: MAY–JUN 1940",
+     "12.4 s · pais (aliado): Reino Unido — Aliados",
+     "10.4 s · ruta (adversario): ",
+     "12.0 s · territorio (adversario): Francia ocupada (aprox.) — Eje y territorio que controla",
+     "12.4 s · pais (neutral): Francia — Francia de Vichy",
+     "13.8 s · texto: Francia de Vichy"
+    ]
+   },
+   {
+    "n": 4,
+    "desde": 16,
+    "hasta": 22,
+    "tipo": "establecer",
+    "cuenta": "Barbarroja: 22 de junio de 1941.",
+    "locucion": "En junio de 1941, Hitler ataca a la Unión Soviética con tres grupos de ejércitos.",
+    "camara": {
+     "centro": [
+      30,
+      52
+     ],
+     "zoom": [
+      3.5,
+      3.77
+     ],
+     "rumbo": [
+      10,
+      5.51
+     ],
+     "inclinacion": 62,
+     "corte": true
+    },
+    "elementos": [
+     "16.0 s · fecha: 22 JUN 1941",
+     "16.4 s · pais (aliado): URSS — Aliados",
+     "16.4 s · pais (aliado): Estonia — Aliados",
+     "16.5 s · pais (aliado): Letonia — Aliados",
+     "16.6 s · pais (aliado): Lituania — Aliados",
+     "16.4 s · territorio (aliado): Este de Polonia, soviético desde 1939 (aprox.) — Aliados",
+     "16.6 s · pais (adversario): Rumania — Eje y territorio que controla",
+     "16.7 s · pais (adversario): Hungría — Eje y territorio que controla",
+     "16.8 s · pais (adversario): Bulgaria — Eje y territorio que controla",
+     "17.2 s · ruta (adversario): ",
+     "17.5 s · ruta (adversario): ",
+     "17.8 s · ruta (adversario): ",
+     "18.2 s · texto: 22 de junio de 1941"
+    ]
+   },
+   {
+    "n": 5,
+    "desde": 22,
+    "hasta": 28,
+    "tipo": "orbita",
+    "cuenta": "Stalingrado: el cerco (noviembre de 1942).",
+    "locucion": "En Stalingrado, el Ejército Rojo cierra la tenaza sobre el Sexto Ejército.",
+    "camara": {
+     "centro": [
+      43.6,
+      48.7
+     ],
+     "zoom": [
+      5.8,
+      5.98
+     ],
+     "rumbo": [
+      -20,
+      -15.81
+     ],
+     "inclinacion": 62,
+     "corte": true
+    },
+    "elementos": [
+     "22.0 s · fecha: NOV 1942",
+     "22.4 s · zona (adversario): ",
+     "23.0 s · ruta (aliado): ",
+     "23.3 s · ruta (aliado): ",
+     "23.8 s · texto: Stalingrado · nov. 1942"
+    ]
+   },
+   {
+    "n": 6,
+    "desde": 28,
+    "hasta": 34,
+    "tipo": "acercar",
+    "cuenta": "Normandía, 6 de junio de 1944.",
+    "locucion": "El 6 de junio de 1944, los aliados desembarcan en Normandía.",
+    "camara": {
+     "centro": [
+      -0.7,
+      49.6
+     ],
+     "zoom": [
+      6.2,
+      6.5
+     ],
+     "rumbo": [
+      15,
+      10.51
+     ],
+     "inclinacion": 62,
+     "corte": true
+    },
+    "elementos": [
+     "28.0 s · fecha: 6 JUN 1944",
+     "28.6 s · ruta (aliado): ",
+     "28.8 s · ruta (aliado): ",
+     "29.0 s · ruta (aliado): ",
+     "29.2 s · ruta (aliado): ",
+     "29.4 s · ruta (aliado): ",
+     "30.6 s · ficha (aliado): soldado [USA]",
+     "30.8 s · ficha (aliado): soldado [USA]",
+     "30.9 s · ficha (aliado): soldado [GBR]",
+     "31.1 s · ficha (aliado): soldado [CAN]",
+     "31.2 s · ficha (aliado): soldado [GBR]",
+     "29.2 s · texto: 6 de junio de 1944"
+    ]
+   },
+   {
+    "n": 7,
+    "desde": 34,
+    "hasta": 42,
+    "tipo": "alejar",
+    "cuenta": "Primavera de 1945: dos ejércitos hacia Berlín.",
+    "locucion": "En la primavera de 1945, dos ejércitos avanzan hacia Berlín. El 8 de mayo, Alemania se rinde.",
+    "camara": {
+     "centro": [
+      12.5,
+      51.8
+     ],
+     "zoom": [
+      4.7,
+      4.4
+     ],
+     "rumbo": [
+      -10,
+      -4.75
+     ],
+     "inclinacion": 62,
+     "corte": true
+    },
+    "elementos": [
+     "34.6 s · epoca: 1945",
+     "34.0 s · fecha: MAY 1945",
+     "34.6 s · pais (aliado): URSS — Aliados",
+     "34.6 s · pais (aliado): Reino Unido — Aliados",
+     "34.6 s · pais (aliado): Francia — Aliados",
+     "36.2 s · pais (neutral): Alemania (zonas de ocupación) — Alemania vencida (1945)",
+     "34.8 s · ruta (aliado): ",
+     "35.2 s · ruta (aliado): ",
+     "38.0 s · titulo: 8 de mayo de 1945"
+    ]
+   }
+  ],
+  "avisos": []
+ },
+ "diferencias_9x16": [
+  "Barbarroja (plano 4) en 9:16: las tres flechas apiladas de norte a sur.",
+  "Normandía: cinco playas en horizontal no caben en 1080 de ancho → Utah y Sword rozan los bordes.",
+  "Rótulos de fecha a 13 px."
+ ],
+ "hechos_inciertos": [
+  "Fronteras de 1938: Bohemia y Moravia fueron protectorado alemán desde marzo de 1939 y Eslovaquia, estado cliente; Albania, ocupada por Italia en abril de 1939. Se pintan como territorio del Eje.",
+  "Reparto de Polonia como dos barridos rectos a 22,9° E: la línea germano-soviética real seguía el Narew, el Bug y el San (aprox.).",
+  "Francia ocupada: barrido recto hasta 46,9° N; la línea de demarcación real bajaba por la costa atlántica hasta España.",
+  "Bálticos: independientes en 1939, anexionados por la URSS en 1940; aquí van con la URSS desde 1941.",
+  "Color de la URSS: gris en 1939–41 (pacto Mólotov-Ribbentrop) y verde (aliada) desde 1941.",
+  "Rumanía, Hungría y Bulgaria: se unen al Pacto Tripartito entre noviembre de 1940 y marzo de 1941; Finlandia, cobeligerante, no se colorea."
+ ],
+ "datos_que_faltan": [
+  "Fronteras de 1941/1942 (máxima extensión del Eje): historical-basemaps no las trae.",
+  "Banderas históricas (Reich, URSS, Italia monárquica)."
+ ],
+ "verificacion": [
+  {
+   "dato": "Invasión de Polonia 1-9-1939; URSS 17-9-1939",
+   "fuente": "Imperial War Museums"
+  },
+  {
+   "dato": "Barbarroja 22-6-1941",
+   "fuente": "Imperial War Museums"
+  },
+  {
+   "dato": "Operación Urano 19-11-1942",
+   "fuente": "Imperial War Museums"
+  },
+  {
+   "dato": "Día D 6-6-1944 (Utah, Omaha, Gold, Juno, Sword)",
+   "fuente": "The National WWII Museum"
+  },
+  {
+   "dato": "Rendición de Alemania: 8-5-1945",
+   "fuente": "Imperial War Museums"
+  }
+ ]
+}

@@ -28,7 +28,7 @@
   "etalonaje": 0,
   "idioma": "es"
  },
- "fuente": "Natural Earth · Gasto: SIPRI 2025 · Shipping lanes: Paul Benden, CC BY 4.0",
+ "fuente": "Natural Earth · Gasto militar: SIPRI (2025) · Bases: posición aprox. · Rutas: P. Benden (CC BY 4.0)",
  "preset": null,
  "marca": null,
  "camara": [
@@ -223,7 +223,7 @@
  ],
  "elementos": [
   {
-   "id": "e007m",
+   "id": "e0076",
    "desde": 0.4,
    "hasta": 4,
    "oculto": false,
@@ -235,7 +235,26 @@
    "fundido": 0.4
   },
   {
-   "id": "e007n",
+   "id": "e0077",
+   "desde": 4.2,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "fecha",
+   "nombre": "Fecha 2026",
+   "texto": "2026",
+   "fundido": 0.4
+  },
+  {
+   "id": "e0078",
+   "desde": 1.2,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "leyenda",
+   "nombre": "Leyenda",
+   "fundido": 0.5
+  },
+  {
+   "id": "e0079",
    "desde": 0.9,
    "hasta": null,
    "oculto": false,
@@ -246,10 +265,11 @@
    "opacidad": 1,
    "borde": true,
    "pulso": false,
-   "fundido": 0.6
+   "fundido": 0.6,
+   "bando": "China"
   },
   {
-   "id": "e007o",
+   "id": "e007a",
    "desde": 6.5,
    "hasta": null,
    "oculto": false,
@@ -260,10 +280,11 @@
    "opacidad": 1,
    "borde": true,
    "pulso": false,
-   "fundido": 0.6
+   "fundido": 0.6,
+   "bando": "EE. UU. y aliados"
   },
   {
-   "id": "e007p",
+   "id": "e007b",
    "desde": 6.8,
    "hasta": null,
    "oculto": false,
@@ -274,10 +295,11 @@
    "opacidad": 1,
    "borde": true,
    "pulso": false,
-   "fundido": 0.6
+   "fundido": 0.6,
+   "bando": "EE. UU. y aliados"
   },
   {
-   "id": "e007q",
+   "id": "e007c",
    "desde": 7.1,
    "hasta": null,
    "oculto": false,
@@ -288,15 +310,16 @@
    "opacidad": 1,
    "borde": true,
    "pulso": false,
-   "fundido": 0.6
+   "fundido": 0.6,
+   "bando": "EE. UU. y aliados"
   },
   {
-   "id": "e007r",
+   "id": "e007d",
    "desde": 7.4,
    "hasta": null,
    "oculto": false,
    "tipo": "ruta",
-   "nombre": "Ruta",
+   "nombre": "Primera cadena de islas",
    "puntos": [
     [
      131,
@@ -341,12 +364,12 @@
    "estilo": "linea"
   },
   {
-   "id": "e007s",
+   "id": "e007e",
    "desde": 8.6,
    "hasta": 12,
    "oculto": false,
    "tipo": "texto",
-   "nombre": "Texto",
+   "nombre": "Primera cadena de islas",
    "en": [
     127.4,
     20.6
@@ -360,7 +383,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e007t",
+   "id": "e007f",
    "desde": 12.3,
    "hasta": null,
    "oculto": false,
@@ -371,18 +394,19 @@
    "opacidad": 1,
    "borde": true,
    "pulso": false,
-   "fundido": 0.6
+   "fundido": 0.6,
+   "bando": "EE. UU. y aliados"
   },
   {
-   "id": "e007u",
+   "id": "e007g",
    "desde": 12.6,
-   "hasta": null,
+   "hasta": 18,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Ficha",
    "en": [
     139.67,
-    35.29
+    35.28
    ],
    "texto": "",
    "color": "#679759",
@@ -396,15 +420,15 @@
    "bandera": "USA"
   },
   {
-   "id": "e007v",
+   "id": "e007h",
    "desde": 12.9,
-   "hasta": null,
+   "hasta": 18,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Ficha",
    "en": [
     127.77,
-    26.36
+    26.35
    ],
    "texto": "",
    "color": "#679759",
@@ -418,9 +442,9 @@
    "bandera": "USA"
   },
   {
-   "id": "e007w",
+   "id": "e007i",
    "desde": 13.2,
-   "hasta": null,
+   "hasta": 18,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Ficha",
@@ -440,9 +464,9 @@
    "bandera": "USA"
   },
   {
-   "id": "e007x",
+   "id": "e007j",
    "desde": 13.5,
-   "hasta": null,
+   "hasta": 18,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Ficha",
@@ -462,12 +486,35 @@
    "bandera": "USA"
   },
   {
-   "id": "e007y",
+   "id": "e007k",
+   "desde": 13.9,
+   "hasta": 18,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "portaaviones (USA)",
+   "en": [
+    138.6,
+    31.6
+   ],
+   "texto": "",
+   "color": "#679759",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "portaaviones",
+   "fondo": "color",
+   "tamano": 0.8,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 230,
+   "bandera": "USA"
+  },
+  {
+   "id": "e007l",
    "desde": 13.7,
    "hasta": 18,
    "oculto": false,
    "tipo": "texto",
-   "nombre": "Texto",
+   "nombre": "Guam",
    "en": [
     144.9,
     15.2
@@ -481,12 +528,12 @@
    "fundido": 0.4
   },
   {
-   "id": "e007z",
+   "id": "e007m",
    "desde": 13.2,
    "hasta": 18,
    "oculto": false,
    "tipo": "texto",
-   "nombre": "Texto",
+   "nombre": "Okinawa",
    "en": [
     127.8,
     24.9
@@ -500,9 +547,28 @@
    "fundido": 0.4
   },
   {
-   "id": "e0080",
+   "id": "e007n",
+   "desde": 14.3,
+   "hasta": 18,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "VII Flota",
+   "en": [
+    138.6,
+    30.2
+   ],
+   "texto": "VII Flota",
+   "tamano": 18,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e007o",
    "desde": 18.4,
-   "hasta": null,
+   "hasta": 24,
    "oculto": false,
    "tipo": "zona",
    "nombre": "Zona",
@@ -519,9 +585,9 @@
    "color2": "#679759"
   },
   {
-   "id": "e0081",
+   "id": "e007p",
    "desde": 19,
-   "hasta": null,
+   "hasta": 24,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Ficha",
@@ -541,9 +607,9 @@
    "bandera": "CHN"
   },
   {
-   "id": "e0082",
+   "id": "e007q",
    "desde": 19.3,
-   "hasta": null,
+   "hasta": 24,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Ficha",
@@ -563,9 +629,9 @@
    "bandera": "CHN"
   },
   {
-   "id": "e0083",
+   "id": "e007r",
    "desde": 19.6,
-   "hasta": null,
+   "hasta": 24,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Ficha",
@@ -585,15 +651,61 @@
    "bandera": "CHN"
   },
   {
-   "id": "e0084",
+   "id": "e007s",
+   "desde": 19.9,
+   "hasta": 24,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "destructor (CHN)",
+   "en": [
+    112.6,
+    12.2
+   ],
+   "texto": "",
+   "color": "#E29D64",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "destructor",
+   "fondo": "color",
+   "tamano": 0.7,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 200,
+   "bandera": "CHN"
+  },
+  {
+   "id": "e007t",
+   "desde": 20.2,
+   "hasta": 24,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "destructor (CHN)",
+   "en": [
+    116.4,
+    11.6
+   ],
+   "texto": "",
+   "color": "#E29D64",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "destructor",
+   "fondo": "color",
+   "tamano": 0.7,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 150,
+   "bandera": "CHN"
+  },
+  {
+   "id": "e007u",
    "desde": 19,
    "hasta": 24,
    "oculto": false,
    "tipo": "texto",
-   "nombre": "Texto",
+   "nombre": "Islas Spratly",
    "en": [
     116.6,
-    12.4
+    13.2
    ],
    "texto": "Islas Spratly",
    "tamano": 20,
@@ -604,9 +716,9 @@
    "fundido": 0.4
   },
   {
-   "id": "e0085",
+   "id": "e007v",
    "desde": 24.2,
-   "hasta": null,
+   "hasta": 30,
    "oculto": false,
    "tipo": "capa",
    "nombre": "Rutas marítimas",
@@ -629,13 +741,13 @@
    },
    "revela": 2,
    "direccion": 90,
-   "credito": "Shipping lanes: Paul Benden, CC BY 4.0",
+   "credito": "Rutas: P. Benden (CC BY 4.0)",
    "fundido": 0.6
   },
   {
-   "id": "e0086",
+   "id": "e007w",
    "desde": 24.4,
-   "hasta": null,
+   "hasta": 30,
    "oculto": false,
    "tipo": "trafico",
    "nombre": "Tráfico",
@@ -679,17 +791,17 @@
    "color": "#2E6F8E",
    "anchoKm": 20,
    "modelo": "mixto",
-   "tamano": 0.85,
+   "tamano": 0.55,
    "carril": true,
    "fundido": 0.8
   },
   {
-   "id": "e0087",
+   "id": "e007x",
    "desde": 25,
    "hasta": 30,
    "oculto": false,
    "tipo": "texto",
-   "nombre": "Texto",
+   "nombre": "Estrecho de Malaca",
    "en": [
     99.2,
     2
@@ -703,13 +815,13 @@
    "fundido": 0.4
   },
   {
-   "id": "e0088",
+   "id": "e007y",
    "desde": 24.6,
    "hasta": 29.6,
    "oculto": false,
    "tipo": "situacion",
    "nombre": "Situación",
-   "posicion": "abajo-derecha",
+   "posicion": "arriba-derecha",
    "paises": [
     "MYS",
     "SGP",
@@ -719,9 +831,9 @@
    "fundido": 0.5
   },
   {
-   "id": "e0089",
+   "id": "e007z",
    "desde": 30.4,
-   "hasta": null,
+   "hasta": 35,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Ficha",
@@ -741,15 +853,15 @@
    "bandera": "CHN"
   },
   {
-   "id": "e008a",
+   "id": "e0080",
    "desde": 30.9,
-   "hasta": null,
+   "hasta": 35,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Ficha",
    "en": [
-    43.15,
-    11.55
+    43.159,
+    11.547
    ],
    "texto": "",
    "color": "#679759",
@@ -763,12 +875,12 @@
    "bandera": "USA"
   },
   {
-   "id": "e008b",
+   "id": "e0081",
    "desde": 31,
    "hasta": 35,
    "oculto": false,
    "tipo": "texto",
-   "nombre": "Texto",
+   "nombre": "Base china (2017)",
    "en": [
     43,
     11.66
@@ -782,14 +894,14 @@
    "fundido": 0.4
   },
   {
-   "id": "e008c",
+   "id": "e0082",
    "desde": 31.4,
    "hasta": 35,
    "oculto": false,
    "tipo": "texto",
-   "nombre": "Texto",
+   "nombre": "Camp Lemonnier (EE. UU.)",
    "en": [
-    43.17,
+    43.18,
     11.49
    ],
    "texto": "Camp Lemonnier (EE. UU.)",
@@ -801,13 +913,13 @@
    "fundido": 0.4
   },
   {
-   "id": "e008d",
-   "desde": 36.4,
+   "id": "e0083",
+   "desde": 36,
    "hasta": null,
    "oculto": false,
    "tipo": "grafico",
-   "nombre": "Gasto militar 2024 (miles de millones de $)",
-   "titulo": "Gasto militar 2024 (miles de millones de $)",
+   "nombre": "Gasto militar en 2024 (miles de millones de $)",
+   "titulo": "Gasto militar en 2024 (miles de millones de $)",
    "unidad": "",
    "barras": [
     {
@@ -816,7 +928,7 @@
      "color": "#679759"
     },
     {
-     "etiqueta": "China (estim.)",
+     "etiqueta": "China (estimación)",
      "valor": 314,
      "color": "#E29D64"
     }

@@ -28,7 +28,7 @@
   "etalonaje": 0,
   "idioma": "es"
  },
- "fuente": "Natural Earth · Petróleo: EIA (2024) · Trayectorias esquemáticas",
+ "fuente": "Natural Earth · Petróleo: EIA (2025) · Ataques y buques: esquema",
  "preset": null,
  "marca": null,
  "camara": [
@@ -170,10 +170,10 @@
    "id": "k10",
    "t": 31,
    "centro": [
-    51,
-    26
+    54,
+    24.6
    ],
-   "zoom": 5.7,
+   "zoom": 5.2,
    "rumbo": 20,
    "inclinacion": 58,
    "curva": "lineal",
@@ -184,10 +184,10 @@
    "id": "k11",
    "t": 36.99,
    "centro": [
-    53.77734,
-    25.08795
+    57.92775,
+    23.29351
    ],
-   "zoom": 5.76,
+   "zoom": 5.26,
    "rumbo": 18.2,
    "inclinacion": 58,
    "curva": "lineal",
@@ -223,7 +223,7 @@
  ],
  "elementos": [
   {
-   "id": "e0095",
+   "id": "e0091",
    "desde": 0.4,
    "hasta": 4,
    "oculto": false,
@@ -235,7 +235,100 @@
    "fundido": 0.4
   },
   {
+   "id": "e0092",
+   "desde": 4.2,
+   "hasta": 6,
+   "oculto": false,
+   "tipo": "fecha",
+   "nombre": "Fecha 2026",
+   "texto": "2026",
+   "fundido": 0.25
+  },
+  {
+   "id": "e0093",
+   "desde": 6,
+   "hasta": 13,
+   "oculto": false,
+   "tipo": "fecha",
+   "nombre": "Fecha 2024",
+   "texto": "2024",
+   "fundido": 0.25
+  },
+  {
+   "id": "e0094",
+   "desde": 13,
+   "hasta": 19,
+   "oculto": false,
+   "tipo": "fecha",
+   "nombre": "Fecha 2024",
+   "texto": "2024",
+   "fundido": 0.25
+  },
+  {
+   "id": "e0095",
+   "desde": 19,
+   "hasta": 25,
+   "oculto": false,
+   "tipo": "fecha",
+   "nombre": "Fecha 2025",
+   "texto": "2025",
+   "fundido": 0.25
+  },
+  {
    "id": "e0096",
+   "desde": 25,
+   "hasta": 31,
+   "oculto": false,
+   "tipo": "fecha",
+   "nombre": "Fecha JUN 2025",
+   "texto": "JUN 2025",
+   "fundido": 0.25
+  },
+  {
+   "id": "e0097",
+   "desde": 31,
+   "hasta": 37,
+   "oculto": false,
+   "tipo": "fecha",
+   "nombre": "Fecha 23 JUN 2025",
+   "texto": "23 JUN 2025",
+   "fundido": 0.25
+  },
+  {
+   "id": "e0098",
+   "desde": 37,
+   "hasta": 43,
+   "oculto": false,
+   "tipo": "fecha",
+   "nombre": "Fecha 2026",
+   "texto": "2026",
+   "fundido": 0.25
+  },
+  {
+   "id": "e0099",
+   "desde": 1.2,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "leyenda",
+   "nombre": "Leyenda",
+   "fundido": 0.5,
+   "entradas": [
+    {
+     "color": "#E29D64",
+     "texto": "Irán y su red de aliados"
+    },
+    {
+     "color": "#679759",
+     "texto": "Israel, EE. UU. y sus bases"
+    },
+    {
+     "color": "#DD2736",
+     "texto": "Instalaciones atacadas (jun. 2025)"
+    }
+   ]
+  },
+  {
+   "id": "e009a",
    "desde": 0.8,
    "hasta": null,
    "oculto": false,
@@ -249,7 +342,7 @@
    "fundido": 0.6
   },
   {
-   "id": "e0097",
+   "id": "e009b",
    "desde": 6.6,
    "hasta": 11.2,
    "oculto": false,
@@ -263,15 +356,15 @@
    "fundido": 0.9
   },
   {
-   "id": "e0098",
+   "id": "e009c",
    "desde": 10.2,
    "hasta": 13,
    "oculto": false,
    "tipo": "texto",
-   "nombre": "Texto",
+   "nombre": "Siria: cae Asad (dic. 2024)",
    "en": [
-    38.6,
-    37.6
+    38.8,
+    36.9
    ],
    "texto": "Siria: cae Asad (dic. 2024)",
    "tamano": 18,
@@ -282,15 +375,15 @@
    "fundido": 0.4
   },
   {
-   "id": "e0099",
+   "id": "e009d",
    "desde": 7,
    "hasta": 13,
    "oculto": false,
    "tipo": "zona",
    "nombre": "Zona",
    "en": [
-    35.55,
-    33.35
+    35.7,
+    33.6
    ],
    "radioKm": 45,
    "color": "#E29D64",
@@ -300,15 +393,15 @@
    "trama": true
   },
   {
-   "id": "e009a",
+   "id": "e009e",
    "desde": 7.2,
    "hasta": 13,
    "oculto": false,
    "tipo": "texto",
-   "nombre": "Texto",
+   "nombre": "Hezbolá",
    "en": [
-    32.9,
-    34.6
+    33.4,
+    33.5
    ],
    "texto": "Hezbolá",
    "tamano": 18,
@@ -319,7 +412,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e009b",
+   "id": "e009f",
    "desde": 7.6,
    "hasta": 13,
    "oculto": false,
@@ -337,15 +430,15 @@
    "trama": true
   },
   {
-   "id": "e009c",
+   "id": "e009g",
    "desde": 7.8,
    "hasta": 13,
    "oculto": false,
    "tipo": "texto",
-   "nombre": "Texto",
+   "nombre": "Milicias en Irak",
    "en": [
-    41.6,
-    32
+    46.2,
+    31.2
    ],
    "texto": "Milicias en Irak",
    "tamano": 18,
@@ -356,9 +449,9 @@
    "fundido": 0.4
   },
   {
-   "id": "e009d",
+   "id": "e009h",
    "desde": 8.4,
-   "hasta": null,
+   "hasta": 13,
    "oculto": false,
    "tipo": "zona",
    "nombre": "Zona",
@@ -374,15 +467,15 @@
    "trama": true
   },
   {
-   "id": "e009e",
+   "id": "e009i",
    "desde": 8.6,
    "hasta": 13,
    "oculto": false,
    "tipo": "texto",
-   "nombre": "Texto",
+   "nombre": "Hutíes",
    "en": [
-    46.6,
-    17.4
+    47,
+    17.6
    ],
    "texto": "Hutíes",
    "tamano": 18,
@@ -393,9 +486,9 @@
    "fundido": 0.4
   },
   {
-   "id": "e009f",
+   "id": "e009j",
    "desde": 13.2,
-   "hasta": null,
+   "hasta": 25,
    "oculto": false,
    "tipo": "trafico",
    "nombre": "Tráfico",
@@ -429,26 +522,26 @@
      24.8
     ]
    ],
-   "barcos": 17,
+   "barcos": 12,
    "vuelta": 24,
    "sentido": "ambos",
    "color": "#2E6F8E",
-   "anchoKm": 18,
+   "anchoKm": 14,
    "modelo": "petrolero",
-   "tamano": 0.85,
+   "tamano": 0.45,
    "carril": true,
    "fundido": 0.8
   },
   {
-   "id": "e009g",
+   "id": "e009k",
    "desde": 13.6,
    "hasta": 19,
    "oculto": false,
    "tipo": "texto",
-   "nombre": "Texto",
+   "nombre": "Estrecho de Ormuz",
    "en": [
-    56,
-    27.6
+    57.3,
+    25.2
    ],
    "texto": "Estrecho de Ormuz",
    "tamano": 20,
@@ -459,16 +552,16 @@
    "fundido": 0.4
   },
   {
-   "id": "e009h",
+   "id": "e009l",
    "desde": 14.6,
    "hasta": 18.6,
    "oculto": false,
    "tipo": "cifra",
-   "nombre": "del petróleo que consume el mundo",
+   "nombre": "del petróleo que consume el mundo (EIA, 2024)",
    "valor": 20,
-   "prefijo": "",
+   "prefijo": "≈ ",
    "sufijo": " %",
-   "etiqueta": "del petróleo que consume el mundo",
+   "etiqueta": "del petróleo que consume el mundo (EIA, 2024)",
    "decimales": 0,
    "posicion": "derecha",
    "crece": 1.5,
@@ -476,9 +569,9 @@
    "fundido": 0.4
   },
   {
-   "id": "e009i",
+   "id": "e009m",
    "desde": 19.6,
-   "hasta": null,
+   "hasta": 31,
    "oculto": false,
    "tipo": "zona",
    "nombre": "Zona",
@@ -493,9 +586,9 @@
    "fundido": 0.5
   },
   {
-   "id": "e009j",
+   "id": "e009n",
    "desde": 20,
-   "hasta": null,
+   "hasta": 31,
    "oculto": false,
    "tipo": "zona",
    "nombre": "Zona",
@@ -510,9 +603,9 @@
    "fundido": 0.5
   },
   {
-   "id": "e009k",
+   "id": "e009o",
    "desde": 20.4,
-   "hasta": null,
+   "hasta": 31,
    "oculto": false,
    "tipo": "zona",
    "nombre": "Zona",
@@ -527,12 +620,12 @@
    "fundido": 0.5
   },
   {
-   "id": "e009l",
+   "id": "e009p",
    "desde": 19.8,
    "hasta": 31,
    "oculto": false,
    "tipo": "texto",
-   "nombre": "Texto",
+   "nombre": "Natanz",
    "en": [
     52.6,
     33.95
@@ -546,12 +639,12 @@
    "fundido": 0.4
   },
   {
-   "id": "e009m",
+   "id": "e009q",
    "desde": 20.2,
    "hasta": 31,
    "oculto": false,
    "tipo": "texto",
-   "nombre": "Texto",
+   "nombre": "Fordo",
    "en": [
     50.2,
     35.25
@@ -565,12 +658,12 @@
    "fundido": 0.4
   },
   {
-   "id": "e009n",
+   "id": "e009r",
    "desde": 20.6,
    "hasta": 31,
    "oculto": false,
    "tipo": "texto",
-   "nombre": "Texto",
+   "nombre": "Isfahán",
    "en": [
     52.7,
     32.4
@@ -584,7 +677,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e009o",
+   "id": "e009s",
    "desde": 25.4,
    "hasta": null,
    "oculto": false,
@@ -598,9 +691,9 @@
    "fundido": 0.6
   },
   {
-   "id": "e009p",
+   "id": "e009t",
    "desde": 26,
-   "hasta": null,
+   "hasta": 31,
    "oculto": false,
    "tipo": "ruta",
    "nombre": "Ruta",
@@ -626,9 +719,9 @@
    "tamanoMovil": 1
   },
   {
-   "id": "e009q",
+   "id": "e009u",
    "desde": 26.4,
-   "hasta": null,
+   "hasta": 31,
    "oculto": false,
    "tipo": "ruta",
    "nombre": "Ruta",
@@ -654,17 +747,17 @@
    "tamanoMovil": 1
   },
   {
-   "id": "e009r",
+   "id": "e009v",
    "desde": 26.6,
    "hasta": 31,
    "oculto": false,
    "tipo": "texto",
-   "nombre": "Texto",
+   "nombre": "Junio de 2025 · guerra de los doce días",
    "en": [
     41.8,
     29.9
    ],
-   "texto": "Junio 2025 · guerra de 12 días",
+   "texto": "Junio de 2025 · guerra de los doce días",
    "tamano": 20,
    "color": "#3E362F",
    "mayusculas": true,
@@ -673,15 +766,15 @@
    "fundido": 0.4
   },
   {
-   "id": "e009s",
+   "id": "e009w",
    "desde": 31.4,
    "hasta": null,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Ficha",
    "en": [
-    51.31,
-    25.12
+    51.315,
+    25.117
    ],
    "texto": "",
    "color": "#679759",
@@ -695,7 +788,7 @@
    "bandera": "USA"
   },
   {
-   "id": "e009t",
+   "id": "e009x",
    "desde": 31.8,
    "hasta": null,
    "oculto": false,
@@ -717,15 +810,89 @@
    "bandera": "USA"
   },
   {
-   "id": "e009u",
-   "desde": 33,
-   "hasta": null,
+   "id": "e009y",
+   "desde": 32.2,
+   "hasta": 37,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "portaaviones (USA)",
+   "en": [
+    59.6,
+    22.9
+   ],
+   "texto": "",
+   "color": "#679759",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "portaaviones",
+   "fondo": "color",
+   "tamano": 0.75,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 320,
+   "bandera": "USA"
+  },
+  {
+   "id": "e009z",
+   "desde": 32.5,
+   "hasta": 37,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "destructor (USA)",
+   "en": [
+    57.9,
+    25
+   ],
+   "texto": "",
+   "color": "#679759",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "destructor",
+   "fondo": "color",
+   "tamano": 0.65,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 300,
+   "bandera": "USA"
+  },
+  {
+   "id": "e00a0",
+   "desde": 32.6,
+   "hasta": 37,
+   "oculto": false,
+   "tipo": "ruta",
+   "nombre": "Ruta",
+   "puntos": [
+    [
+     52,
+     29.6
+    ],
+    [
+     51.315,
+     25.117
+    ]
+   ],
+   "color": "#E29D64",
+   "grosor": 4,
+   "discontinua": true,
+   "flecha": true,
+   "forma": "arco",
+   "trazo": 1.6,
+   "fundido": 0.2,
+   "estilo": "linea",
+   "movil": "misil",
+   "tamanoMovil": 1
+  },
+  {
+   "id": "e00a1",
+   "desde": 34,
+   "hasta": 37,
    "oculto": false,
    "tipo": "zona",
    "nombre": "Zona",
    "en": [
-    51.31,
-    25.12
+    51.315,
+    25.117
    ],
    "radioKm": 25,
    "color": "#DD2736",
@@ -734,15 +901,15 @@
    "fundido": 0.5
   },
   {
-   "id": "e009v",
+   "id": "e00a2",
    "desde": 31.6,
    "hasta": 37,
    "oculto": false,
    "tipo": "texto",
-   "nombre": "Texto",
+   "nombre": "Al Udeid",
    "en": [
     52.3,
-    24.6
+    24.5
    ],
    "texto": "Al Udeid",
    "tamano": 18,
@@ -753,14 +920,14 @@
    "fundido": 0.4
   },
   {
-   "id": "e009w",
+   "id": "e00a3",
    "desde": 32,
    "hasta": 37,
    "oculto": false,
    "tipo": "texto",
-   "nombre": "Texto",
+   "nombre": "V Flota (Baréin)",
    "en": [
-    49.8,
+    49.7,
     26.9
    ],
    "texto": "V Flota (Baréin)",

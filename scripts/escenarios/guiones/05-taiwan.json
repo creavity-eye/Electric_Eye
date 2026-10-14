@@ -1,0 +1,482 @@
+{
+ "id": "taiwan",
+ "numero": 5,
+ "titulo": "Taiwán",
+ "subtitulo": "130 kilómetros de agua",
+ "tesis": "Un estrecho de unos 130 km separa a Taiwán de China, y de esa franja de agua depende el equilibrio del Pacífico.",
+ "paleta": {
+  "adversario": "China",
+  "aliado": "Taiwán, Japón, Filipinas",
+  "bloque": "Estrecho"
+ },
+ "colores": {
+  "adversario": "#E29D64",
+  "aliado": "#679759",
+  "bloque": "#DD2736"
+ },
+ "fuente": "Natural Earth · Maniobras y buques: esquema",
+ "horizontal": {
+  "formato": "1920x1080",
+  "duracion": 42,
+  "inclinacion": 58,
+  "fuente": "Natural Earth · Maniobras y buques: esquema · Rutas: P. Benden (CC BY 4.0)",
+  "planos": [
+   {
+    "n": 1,
+    "desde": 0,
+    "hasta": 6,
+    "tipo": "establecer",
+    "cuenta": "Taiwán frente a la costa de Fujian.",
+    "locucion": "Veintitrés millones de personas en una isla a la vista del continente.",
+    "camara": {
+     "centro": [
+      120.6,
+      24.2
+     ],
+     "zoom": [
+      5.5,
+      5.77
+     ],
+     "rumbo": [
+      -10,
+      -14.49
+     ],
+     "inclinacion": 58,
+     "corte": false
+    },
+    "elementos": [
+     "0.4 s · titulo: Taiwán",
+     "4.2 s · fecha: 2026",
+     "1.2 s · leyenda: ",
+     "0.8 s · pais (aliado): Taiwán — Taiwán y vecinos",
+     "1.7 s · pais (adversario): China — China"
+    ]
+   },
+   {
+    "n": 2,
+    "desde": 6,
+    "hasta": 11,
+    "tipo": "acercar",
+    "cuenta": "El estrecho y las islas de Kinmen y Matsu.",
+    "locucion": "El estrecho mide unos ciento treinta kilómetros en su punto más angosto. Y Kinmen y Matsu, de Taiwán, están pegadas a China.",
+    "camara": {
+     "centro": [
+      120.1,
+      24.9
+     ],
+     "zoom": [
+      6.7,
+      6.9
+     ],
+     "rumbo": [
+      20,
+      16.26
+     ],
+     "inclinacion": 58,
+     "corte": true
+    },
+    "elementos": [
+     "6.4 s · ruta (bloque): ",
+     "7.4 s · texto: ≈ 130 km",
+     "7.8 s · pin (aliado): Kinmen (Taiwán)",
+     "8.2 s · pin (aliado): Matsu (Taiwán)"
+    ]
+   },
+   {
+    "n": 3,
+    "desde": 11,
+    "hasta": 16,
+    "tipo": "orbita",
+    "cuenta": "Hsinchu: la sede de TSMC.",
+    "locucion": "En Hsinchu tiene su sede TSMC, el mayor fabricante de chips por encargo del mundo.",
+    "camara": {
+     "centro": [
+      121,
+      24.8
+     ],
+     "zoom": [
+      7.6,
+      7.75
+     ],
+     "rumbo": [
+      -15,
+      -11.01
+     ],
+     "inclinacion": 58,
+     "corte": true
+    },
+    "elementos": [
+     "11.6 s · emblema: TSMC"
+    ]
+   },
+   {
+    "n": 4,
+    "desde": 16,
+    "hasta": 23,
+    "tipo": "establecer",
+    "cuenta": "Maniobras del EPL alrededor de la isla.",
+    "locucion": "Desde 2022, el Ejército Popular de Liberación ensaya el cerco de la isla.",
+    "camara": {
+     "centro": [
+      121,
+      23.7
+     ],
+     "zoom": [
+      5.6,
+      5.915
+     ],
+     "rumbo": [
+      15,
+      9.76
+     ],
+     "inclinacion": 58,
+     "corte": true
+    },
+    "elementos": [
+     "16.6 s · zona (adversario): ",
+     "16.9 s · zona (adversario): ",
+     "17.1 s · zona (adversario): ",
+     "17.4 s · zona (adversario): ",
+     "17.6 s · zona (adversario): ",
+     "17.4 s · unidad (adversario): destructor [CHN]",
+     "17.7 s · unidad (adversario): destructor [CHN]",
+     "18.0 s · unidad (adversario): destructor [CHN]",
+     "18.3 s · unidad (adversario): destructor [CHN]",
+     "18.6 s · unidad (adversario): portaaviones [CHN]",
+     "18.4 s · texto: Maniobras del EPL (esquema)"
+    ]
+   },
+   {
+    "n": 5,
+    "desde": 23,
+    "hasta": 29,
+    "tipo": "deriva",
+    "cuenta": "Rutas marítimas: un bloqueo cortaría el Pacífico occidental.",
+    "locucion": "Un bloqueo cortaría una de las rutas marítimas más transitadas del mundo.",
+    "camara": {
+     "centro": [
+      121.3,
+      21.5
+     ],
+     "zoom": [
+      5,
+      5.06
+     ],
+     "rumbo": [
+      -20,
+      -21.8
+     ],
+     "inclinacion": 58,
+     "corte": true
+    },
+    "elementos": [
+     "23.2 s · capa: rutas-maritimas",
+     "24.0 s · texto: Canal de Bashi"
+    ]
+   },
+   {
+    "n": 6,
+    "desde": 29,
+    "hasta": 35,
+    "tipo": "establecer",
+    "cuenta": "Vecinos: Yonaguni (Japón) a unos 110 km, Luzón al sur.",
+    "locucion": "Japón está a unos ciento diez kilómetros. Filipinas, al otro lado del canal de Bashi.",
+    "camara": {
+     "centro": [
+      124.5,
+      24
+     ],
+     "zoom": [
+      4.7,
+      4.97
+     ],
+     "rumbo": [
+      10,
+      5.51
+     ],
+     "inclinacion": 58,
+     "corte": true
+    },
+    "elementos": [
+     "29.2 s · pais (aliado): Japón — Taiwán y vecinos",
+     "29.5 s · pais (aliado): Filipinas — Taiwán y vecinos",
+     "29.6 s · ruta (bloque): ",
+     "29.8 s · pin (aliado): Yonaguni · ≈ 110 km",
+     "30.4 s · ficha (aliado): avion [USA]"
+    ]
+   },
+   {
+    "n": 7,
+    "desde": 35,
+    "hasta": 42,
+    "tipo": "alejar",
+    "cuenta": "Cierre: el estrecho como diana.",
+    "locucion": "Por eso este estrecho es el punto más vigilado del Pacífico.",
+    "camara": {
+     "centro": [
+      121.5,
+      25
+     ],
+     "zoom": [
+      4.2,
+      3.9
+     ],
+     "rumbo": [
+      -5,
+      -0.5
+     ],
+     "inclinacion": 58,
+     "corte": true
+    },
+    "elementos": [
+     "35.6 s · zona: "
+    ]
+   }
+  ],
+  "avisos": []
+ },
+ "vertical": {
+  "formato": "1080x1920",
+  "duracion": 42,
+  "inclinacion": 62,
+  "fuente": "Natural Earth · Maniobras y buques: esquema · Rutas: P. Benden (CC BY 4.0)",
+  "planos": [
+   {
+    "n": 1,
+    "desde": 0,
+    "hasta": 6,
+    "tipo": "establecer",
+    "cuenta": "Taiwán frente a la costa de Fujian.",
+    "locucion": "Veintitrés millones de personas en una isla a la vista del continente.",
+    "camara": {
+     "centro": [
+      120.4,
+      24.4
+     ],
+     "zoom": [
+      4.7,
+      4.97
+     ],
+     "rumbo": [
+      -10,
+      -14.49
+     ],
+     "inclinacion": 62,
+     "corte": false
+    },
+    "elementos": [
+     "0.4 s · titulo: Taiwán",
+     "4.2 s · fecha: 2026",
+     "1.2 s · leyenda: ",
+     "0.8 s · pais (aliado): Taiwán — Taiwán y vecinos",
+     "1.7 s · pais (adversario): China — China"
+    ]
+   },
+   {
+    "n": 2,
+    "desde": 6,
+    "hasta": 11,
+    "tipo": "acercar",
+    "cuenta": "El estrecho y las islas de Kinmen y Matsu.",
+    "locucion": "El estrecho mide unos ciento treinta kilómetros en su punto más angosto. Y Kinmen y Matsu, de Taiwán, están pegadas a China.",
+    "camara": {
+     "centro": [
+      120.1,
+      24.9
+     ],
+     "zoom": [
+      5.9,
+      6.1
+     ],
+     "rumbo": [
+      20,
+      16.26
+     ],
+     "inclinacion": 62,
+     "corte": true
+    },
+    "elementos": [
+     "6.4 s · ruta (bloque): ",
+     "7.4 s · texto: ≈ 130 km",
+     "7.8 s · pin (aliado): Kinmen (Taiwán)",
+     "8.2 s · pin (aliado): Matsu (Taiwán)"
+    ]
+   },
+   {
+    "n": 3,
+    "desde": 11,
+    "hasta": 16,
+    "tipo": "orbita",
+    "cuenta": "Hsinchu: la sede de TSMC.",
+    "locucion": "En Hsinchu tiene su sede TSMC, el mayor fabricante de chips por encargo del mundo.",
+    "camara": {
+     "centro": [
+      121,
+      24.8
+     ],
+     "zoom": [
+      6.8,
+      6.95
+     ],
+     "rumbo": [
+      -15,
+      -11.01
+     ],
+     "inclinacion": 62,
+     "corte": true
+    },
+    "elementos": [
+     "11.6 s · emblema: TSMC"
+    ]
+   },
+   {
+    "n": 4,
+    "desde": 16,
+    "hasta": 23,
+    "tipo": "establecer",
+    "cuenta": "Maniobras del EPL alrededor de la isla.",
+    "locucion": "Desde 2022, el Ejército Popular de Liberación ensaya el cerco de la isla.",
+    "camara": {
+     "centro": [
+      121,
+      23.6
+     ],
+     "zoom": [
+      4.8,
+      5.115
+     ],
+     "rumbo": [
+      15,
+      9.76
+     ],
+     "inclinacion": 62,
+     "corte": true
+    },
+    "elementos": [
+     "16.6 s · zona (adversario): ",
+     "16.9 s · zona (adversario): ",
+     "17.1 s · zona (adversario): ",
+     "17.4 s · zona (adversario): ",
+     "17.6 s · zona (adversario): ",
+     "17.4 s · unidad (adversario): destructor [CHN]",
+     "17.7 s · unidad (adversario): destructor [CHN]",
+     "18.0 s · unidad (adversario): destructor [CHN]",
+     "18.3 s · unidad (adversario): destructor [CHN]",
+     "18.6 s · unidad (adversario): portaaviones [CHN]",
+     "18.4 s · texto: Maniobras (esquema)"
+    ]
+   },
+   {
+    "n": 5,
+    "desde": 23,
+    "hasta": 29,
+    "tipo": "deriva",
+    "cuenta": "Rutas marítimas: un bloqueo cortaría el Pacífico occidental.",
+    "locucion": "Un bloqueo cortaría una de las rutas marítimas más transitadas del mundo.",
+    "camara": {
+     "centro": [
+      121.3,
+      21.5
+     ],
+     "zoom": [
+      4.2,
+      4.26
+     ],
+     "rumbo": [
+      -20,
+      -21.8
+     ],
+     "inclinacion": 62,
+     "corte": true
+    },
+    "elementos": [
+     "23.2 s · capa: rutas-maritimas",
+     "24.0 s · texto: Canal de Bashi"
+    ]
+   },
+   {
+    "n": 6,
+    "desde": 29,
+    "hasta": 35,
+    "tipo": "establecer",
+    "cuenta": "Vecinos: Yonaguni (Japón) a unos 110 km, Luzón al sur.",
+    "locucion": "Japón está a unos ciento diez kilómetros. Filipinas, al otro lado del canal de Bashi.",
+    "camara": {
+     "centro": [
+      123,
+      23
+     ],
+     "zoom": [
+      3.9,
+      4.17
+     ],
+     "rumbo": [
+      10,
+      5.51
+     ],
+     "inclinacion": 62,
+     "corte": true
+    },
+    "elementos": [
+     "29.2 s · pais (aliado): Japón — Taiwán y vecinos",
+     "29.5 s · pais (aliado): Filipinas — Taiwán y vecinos",
+     "29.6 s · ruta (bloque): ",
+     "29.8 s · pin (aliado): Yonaguni · ≈ 110 km",
+     "30.4 s · ficha (aliado): avion [USA]"
+    ]
+   },
+   {
+    "n": 7,
+    "desde": 35,
+    "hasta": 42,
+    "tipo": "alejar",
+    "cuenta": "Cierre: el estrecho como diana.",
+    "locucion": "Por eso este estrecho es el punto más vigilado del Pacífico.",
+    "camara": {
+     "centro": [
+      121.5,
+      25
+     ],
+     "zoom": [
+      3.4,
+      3.1
+     ],
+     "rumbo": [
+      -5,
+      -0.5
+     ],
+     "inclinacion": 62,
+     "corte": true
+    },
+    "elementos": [
+     "35.6 s · zona: "
+    ]
+   }
+  ],
+  "avisos": []
+ },
+ "diferencias_9x16": [
+  "La isla es vertical: encaja de forma natural en 9:16 (Taiwán en el tercio central y Fujian asomando a la izquierda).",
+  "Distancia del estrecho: la línea discontinua queda casi horizontal; el rótulo «≈ 130 km» encima, a 14 px.",
+  "Las cinco zonas de maniobras en anillo caben a zoom 4,8 en vertical."
+ ],
+ "hechos_inciertos": [
+  "Anchura mínima del estrecho: «unos 130 km» (la línea dibujada de Pingtan a la costa de Hsinchu mide 133 km).",
+  "Zonas de maniobras y buques: esquemáticos (no son los polígonos oficiales de Joint Sword-2024A/B ni Strait Thunder-2025A). La fuente lo dice.",
+  "Yonaguni–Taiwán: unos 110 km (la línea dibujada mide 108 km).",
+  "23 millones de habitantes (locución): confirmar con el dato oficial del año."
+ ],
+ "datos_que_faltan": [
+  "Polígonos oficiales de las zonas de maniobras del EPL (Mando del Teatro Oriental) como capa."
+ ],
+ "verificacion": [
+  {
+   "dato": "Kinmen y Matsu, bajo administración de Taiwán",
+   "fuente": "Gobierno de Taiwán"
+  },
+  {
+   "dato": "Sede de TSMC en el Parque Científico de Hsinchu",
+   "fuente": "tsmc.com"
+  }
+ ]
+}

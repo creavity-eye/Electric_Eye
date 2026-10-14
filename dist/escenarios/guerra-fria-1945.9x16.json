@@ -26,9 +26,10 @@
   "vineta": 0.45,
   "desenfoque": 0.6,
   "etalonaje": 0,
-  "idioma": "es"
+  "idioma": "es",
+  "archivo": 0.5
  },
- "fuente": "Natural Earth · Fronteras actuales; zonas de ocupación aproximadas",
+ "fuente": "Natural Earth",
  "preset": null,
  "marca": null,
  "camara": [
@@ -223,7 +224,7 @@
  ],
  "elementos": [
   {
-   "id": "e00db",
+   "id": "e00e3",
    "desde": 0.4,
    "hasta": 4,
    "oculto": false,
@@ -235,119 +236,168 @@
    "fundido": 0.4
   },
   {
-   "id": "e00dc",
-   "desde": 0.9,
+   "id": "e00e4",
+   "desde": 0,
+   "hasta": 18.4,
+   "oculto": false,
+   "tipo": "epoca",
+   "nombre": "Época 1945",
+   "anio": 1945,
+   "fundido": 0.9
+  },
+  {
+   "id": "e00e5",
+   "desde": 18.4,
+   "hasta": 20.8,
+   "oculto": false,
+   "tipo": "epoca",
+   "nombre": "Época 1938",
+   "anio": 1938,
+   "fundido": 0.9
+  },
+  {
+   "id": "e00e6",
+   "desde": 20.8,
    "hasta": null,
    "oculto": false,
+   "tipo": "epoca",
+   "nombre": "Época 1945",
+   "anio": 1945,
+   "fundido": 1.6
+  },
+  {
+   "id": "e00e7",
+   "desde": 4.2,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "fecha",
+   "nombre": "Fecha",
+   "texto": "",
+   "fundido": 0.4
+  },
+  {
+   "id": "e00e8",
+   "desde": 1.2,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "leyenda",
+   "nombre": "Leyenda",
+   "fundido": 0.5
+  },
+  {
+   "id": "e00e9",
+   "desde": 0.9,
+   "hasta": 12.6,
+   "oculto": false,
    "tipo": "pais",
-   "nombre": "Alemania",
-   "iso": "DEU",
+   "nombre": "Alemania (zonas de ocupación)",
+   "iso": "Alemania (zonas de ocupación)",
    "color": "#D2C3B4",
    "opacidad": 1,
    "borde": true,
    "pulso": false,
-   "fundido": 0.6
+   "fundido": 0.6,
+   "epoca": 1945,
+   "bando": "Alemania vencida"
   },
   {
-   "id": "e00dd",
+   "id": "e00ea",
    "desde": 1.6,
    "hasta": null,
    "oculto": false,
    "tipo": "pais",
-   "nombre": "Rusia",
-   "iso": "RUS",
+   "nombre": "URSS",
+   "iso": "URSS",
    "color": "#E29D64",
    "opacidad": 1,
    "borde": true,
    "pulso": false,
-   "fundido": 0.6
+   "fundido": 0.6,
+   "epoca": 1945,
+   "bando": "URSS y su zona"
   },
   {
-   "id": "e00de",
-   "desde": 1.65,
+   "id": "e00eb",
+   "desde": 2.2,
    "hasta": null,
    "oculto": false,
    "tipo": "pais",
-   "nombre": "Ucrania",
-   "iso": "UKR",
-   "color": "#E29D64",
+   "nombre": "Reino Unido",
+   "iso": "Reino Unido",
+   "color": "#679759",
    "opacidad": 1,
    "borde": true,
    "pulso": false,
-   "fundido": 0.6
+   "fundido": 0.6,
+   "epoca": 1945,
+   "bando": "Aliados occidentales y sus zonas"
   },
   {
-   "id": "e00df",
-   "desde": 1.7,
+   "id": "e00ec",
+   "desde": 2.28,
    "hasta": null,
    "oculto": false,
    "tipo": "pais",
-   "nombre": "Bielorrusia",
-   "iso": "BLR",
-   "color": "#E29D64",
+   "nombre": "Francia",
+   "iso": "Francia",
+   "color": "#679759",
    "opacidad": 1,
    "borde": true,
    "pulso": false,
-   "fundido": 0.6
+   "fundido": 0.6,
+   "epoca": 1945,
+   "bando": "Aliados occidentales y sus zonas"
   },
   {
-   "id": "e00dg",
-   "desde": 1.75,
+   "id": "e00ed",
+   "desde": 2.36,
    "hasta": null,
    "oculto": false,
    "tipo": "pais",
-   "nombre": "Estonia",
-   "iso": "EST",
-   "color": "#E29D64",
+   "nombre": "Bélgica",
+   "iso": "Bélgica",
+   "color": "#679759",
    "opacidad": 1,
    "borde": true,
    "pulso": false,
-   "fundido": 0.6
+   "fundido": 0.6,
+   "epoca": 1945,
+   "bando": "Aliados occidentales y sus zonas"
   },
   {
-   "id": "e00dh",
-   "desde": 1.8,
+   "id": "e00ee",
+   "desde": 2.44,
    "hasta": null,
    "oculto": false,
    "tipo": "pais",
-   "nombre": "Letonia",
-   "iso": "LVA",
-   "color": "#E29D64",
+   "nombre": "Países Bajos",
+   "iso": "Países Bajos",
+   "color": "#679759",
    "opacidad": 1,
    "borde": true,
    "pulso": false,
-   "fundido": 0.6
+   "fundido": 0.6,
+   "epoca": 1945,
+   "bando": "Aliados occidentales y sus zonas"
   },
   {
-   "id": "e00di",
-   "desde": 1.85,
+   "id": "e00ef",
+   "desde": 2.52,
    "hasta": null,
    "oculto": false,
    "tipo": "pais",
-   "nombre": "Lituania",
-   "iso": "LTU",
-   "color": "#E29D64",
+   "nombre": "Luxemburgo",
+   "iso": "Luxemburgo",
+   "color": "#679759",
    "opacidad": 1,
    "borde": true,
    "pulso": false,
-   "fundido": 0.6
+   "fundido": 0.6,
+   "epoca": 1945,
+   "bando": "Aliados occidentales y sus zonas"
   },
   {
-   "id": "e00dj",
-   "desde": 1.9,
-   "hasta": null,
-   "oculto": false,
-   "tipo": "pais",
-   "nombre": "Moldavia",
-   "iso": "MDA",
-   "color": "#E29D64",
-   "opacidad": 1,
-   "borde": true,
-   "pulso": false,
-   "fundido": 0.6
-  },
-  {
-   "id": "e00dk",
+   "id": "e00eg",
    "desde": 6.6,
    "hasta": 12,
    "oculto": false,
@@ -370,7 +420,7 @@
    "bandera": "USA"
   },
   {
-   "id": "e00dk",
+   "id": "e00eg",
    "desde": 6.72,
    "hasta": 12,
    "oculto": false,
@@ -393,7 +443,7 @@
    "bandera": "USA"
   },
   {
-   "id": "e00dk",
+   "id": "e00eg",
    "desde": 6.84,
    "hasta": 12,
    "oculto": false,
@@ -416,7 +466,7 @@
    "bandera": "USA"
   },
   {
-   "id": "e00dk",
+   "id": "e00eg",
    "desde": 6.96,
    "hasta": 12,
    "oculto": false,
@@ -439,7 +489,7 @@
    "bandera": "USA"
   },
   {
-   "id": "e00dk",
+   "id": "e00eg",
    "desde": 7.08,
    "hasta": 12,
    "oculto": false,
@@ -462,7 +512,7 @@
    "bandera": "USA"
   },
   {
-   "id": "e00dk",
+   "id": "e00eg",
    "desde": 7.2,
    "hasta": 12,
    "oculto": false,
@@ -485,7 +535,7 @@
    "bandera": "USA"
   },
   {
-   "id": "e00dk",
+   "id": "e00eg",
    "desde": 7.32,
    "hasta": 12,
    "oculto": false,
@@ -508,7 +558,7 @@
    "bandera": "USA"
   },
   {
-   "id": "e00dk",
+   "id": "e00eg",
    "desde": 7.44,
    "hasta": 12,
    "oculto": false,
@@ -531,7 +581,7 @@
    "bandera": "USA"
   },
   {
-   "id": "e00dk",
+   "id": "e00eg",
    "desde": 7.56,
    "hasta": 12,
    "oculto": false,
@@ -554,7 +604,7 @@
    "bandera": "USA"
   },
   {
-   "id": "e00dk",
+   "id": "e00eg",
    "desde": 7.68,
    "hasta": 12,
    "oculto": false,
@@ -577,7 +627,7 @@
    "bandera": "USA"
   },
   {
-   "id": "e00dk",
+   "id": "e00eg",
    "desde": 7.8,
    "hasta": 12,
    "oculto": false,
@@ -600,7 +650,7 @@
    "bandera": "USA"
   },
   {
-   "id": "e00dk",
+   "id": "e00eg",
    "desde": 7.92,
    "hasta": 12,
    "oculto": false,
@@ -623,7 +673,7 @@
    "bandera": "USA"
   },
   {
-   "id": "e00dk",
+   "id": "e00eg",
    "desde": 8.04,
    "hasta": 12,
    "oculto": false,
@@ -646,7 +696,7 @@
    "bandera": "USA"
   },
   {
-   "id": "e00dk",
+   "id": "e00eg",
    "desde": 8.16,
    "hasta": 12,
    "oculto": false,
@@ -669,7 +719,7 @@
    "bandera": "USA"
   },
   {
-   "id": "e00dl",
+   "id": "e00eh",
    "desde": 7.2,
    "hasta": 12,
    "oculto": false,
@@ -691,7 +741,7 @@
    "rumbo": 14.1
   },
   {
-   "id": "e00dl",
+   "id": "e00eh",
    "desde": 7.32,
    "hasta": 12,
    "oculto": false,
@@ -713,7 +763,7 @@
    "rumbo": 14.1
   },
   {
-   "id": "e00dl",
+   "id": "e00eh",
    "desde": 7.44,
    "hasta": 12,
    "oculto": false,
@@ -735,7 +785,7 @@
    "rumbo": 14.1
   },
   {
-   "id": "e00dl",
+   "id": "e00eh",
    "desde": 7.56,
    "hasta": 12,
    "oculto": false,
@@ -757,7 +807,7 @@
    "rumbo": 14.1
   },
   {
-   "id": "e00dl",
+   "id": "e00eh",
    "desde": 7.68,
    "hasta": 12,
    "oculto": false,
@@ -779,7 +829,7 @@
    "rumbo": 14.1
   },
   {
-   "id": "e00dl",
+   "id": "e00eh",
    "desde": 7.8,
    "hasta": 12,
    "oculto": false,
@@ -801,7 +851,7 @@
    "rumbo": 14.1
   },
   {
-   "id": "e00dl",
+   "id": "e00eh",
    "desde": 7.92,
    "hasta": 12,
    "oculto": false,
@@ -823,7 +873,7 @@
    "rumbo": 14.1
   },
   {
-   "id": "e00dl",
+   "id": "e00eh",
    "desde": 8.04,
    "hasta": 12,
    "oculto": false,
@@ -845,7 +895,7 @@
    "rumbo": 14.1
   },
   {
-   "id": "e00dl",
+   "id": "e00eh",
    "desde": 8.16,
    "hasta": 12,
    "oculto": false,
@@ -867,7 +917,7 @@
    "rumbo": 14.1
   },
   {
-   "id": "e00dl",
+   "id": "e00eh",
    "desde": 8.28,
    "hasta": 12,
    "oculto": false,
@@ -889,7 +939,7 @@
    "rumbo": 14.1
   },
   {
-   "id": "e00dl",
+   "id": "e00eh",
    "desde": 8.4,
    "hasta": 12,
    "oculto": false,
@@ -911,7 +961,7 @@
    "rumbo": 14.1
   },
   {
-   "id": "e00dl",
+   "id": "e00eh",
    "desde": 8.52,
    "hasta": 12,
    "oculto": false,
@@ -933,7 +983,7 @@
    "rumbo": 14.1
   },
   {
-   "id": "e00dl",
+   "id": "e00eh",
    "desde": 8.64,
    "hasta": 12,
    "oculto": false,
@@ -955,7 +1005,7 @@
    "rumbo": 14.1
   },
   {
-   "id": "e00dl",
+   "id": "e00eh",
    "desde": 8.76,
    "hasta": 12,
    "oculto": false,
@@ -977,7 +1027,7 @@
    "rumbo": 14.1
   },
   {
-   "id": "e00dm",
+   "id": "e00ei",
    "desde": 8.4,
    "hasta": 12,
    "oculto": false,
@@ -994,12 +1044,12 @@
    "fundido": 0.5
   },
   {
-   "id": "e00dn",
+   "id": "e00ej",
    "desde": 8.6,
    "hasta": 12,
    "oculto": false,
    "tipo": "texto",
-   "nombre": "Texto",
+   "nombre": "Torgau · 25 abr. 1945",
    "en": [
     12.2,
     52.75
@@ -1013,117 +1063,95 @@
    "fundido": 0.4
   },
   {
-   "id": "e00do",
+   "id": "e00ek",
    "desde": 12.3,
    "hasta": null,
    "oculto": false,
-   "tipo": "territorio",
-   "nombre": "Zona soviética (aprox.)",
-   "iso": "DEU",
+   "tipo": "pais",
+   "nombre": "Zona soviética",
+   "iso": "Zona soviética",
    "color": "#E29D64",
    "opacidad": 1,
-   "direccion": 270,
-   "avance": 1.6,
-   "hasta_fraccion": 1,
-   "fundido": 0.3
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6,
+   "epoca": 1945,
+   "bando": "URSS y su zona"
   },
   {
-   "id": "e00dp",
+   "id": "e00el",
    "desde": 12.7,
    "hasta": null,
    "oculto": false,
-   "tipo": "territorio",
-   "nombre": "Zonas occidentales: oeste (aprox.)",
-   "iso": "DEU",
+   "tipo": "pais",
+   "nombre": "Zona británica",
+   "iso": "Zona británica",
    "color": "#679759",
    "opacidad": 1,
-   "direccion": 90,
-   "avance": 1.6,
-   "hasta_fraccion": 0.518,
-   "fundido": 0.3
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6,
+   "epoca": 1945,
+   "bando": "Aliados occidentales y sus zonas"
   },
   {
-   "id": "e00dq",
-   "desde": 13,
+   "id": "e00em",
+   "desde": 12.9,
    "hasta": null,
    "oculto": false,
-   "tipo": "territorio",
-   "nombre": "Zonas occidentales: Baviera (aprox.)",
-   "iso": "DEU",
+   "tipo": "pais",
+   "nombre": "Zona estadounidense",
+   "iso": "Zona estadounidense",
    "color": "#679759",
    "opacidad": 1,
-   "direccion": 0,
-   "avance": 1.4,
-   "hasta_fraccion": 0.395,
-   "fundido": 0.3
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6,
+   "epoca": 1945,
+   "bando": "Aliados occidentales y sus zonas"
   },
   {
-   "id": "e00dr",
-   "desde": 13.6,
+   "id": "e00en",
+   "desde": 13.1,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "pais",
+   "nombre": "Zona francesa",
+   "iso": "Zona francesa",
+   "color": "#679759",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6,
+   "epoca": 1945,
+   "bando": "Aliados occidentales y sus zonas"
+  },
+  {
+   "id": "e00eo",
+   "desde": 13.3,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "pais",
+   "nombre": "Protectorado del Sarre",
+   "iso": "Protectorado del Sarre",
+   "color": "#679759",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6,
+   "epoca": 1945,
+   "bando": "Aliados occidentales y sus zonas"
+  },
+  {
+   "id": "e00ep",
+   "desde": 13,
    "hasta": 18,
    "oculto": false,
    "tipo": "texto",
-   "nombre": "Texto",
+   "nombre": "Zona soviética",
    "en": [
-    8.4,
-    52.7
-   ],
-   "texto": "Zona británica",
-   "tamano": 11,
-   "color": "#3E362F",
-   "mayusculas": true,
-   "cursiva": false,
-   "espaciado": 0.2,
-   "fundido": 0.4
-  },
-  {
-   "id": "e00ds",
-   "desde": 13.9,
-   "hasta": 18,
-   "oculto": false,
-   "tipo": "texto",
-   "nombre": "Texto",
-   "en": [
-    10.6,
-    48.9
-   ],
-   "texto": "Zona estadounidense",
-   "tamano": 11,
-   "color": "#3E362F",
-   "mayusculas": true,
-   "cursiva": false,
-   "espaciado": 0.2,
-   "fundido": 0.4
-  },
-  {
-   "id": "e00dt",
-   "desde": 14.2,
-   "hasta": 18,
-   "oculto": false,
-   "tipo": "texto",
-   "nombre": "Texto",
-   "en": [
-    7.6,
-    48.3
-   ],
-   "texto": "Zona francesa",
-   "tamano": 11,
-   "color": "#3E362F",
-   "mayusculas": true,
-   "cursiva": false,
-   "espaciado": 0.2,
-   "fundido": 0.4
-  },
-  {
-   "id": "e00du",
-   "desde": 14.5,
-   "hasta": 18,
-   "oculto": false,
-   "tipo": "texto",
-   "nombre": "Texto",
-   "en": [
-    12.6,
-    51.1
+    12.9,
+    51.2
    ],
    "texto": "Zona soviética",
    "tamano": 11,
@@ -1134,8 +1162,46 @@
    "fundido": 0.4
   },
   {
-   "id": "e00dv",
-   "desde": 14.8,
+   "id": "e00eq",
+   "desde": 13.3,
+   "hasta": 18,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Zona estadounidense",
+   "en": [
+    10.9,
+    49
+   ],
+   "texto": "Zona estadounidense",
+   "tamano": 11,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e00er",
+   "desde": 13.6,
+   "hasta": 18,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Zona francesa",
+   "en": [
+    7.9,
+    48.2
+   ],
+   "texto": "Zona francesa",
+   "tamano": 11,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e00es",
+   "desde": 14.2,
    "hasta": null,
    "oculto": false,
    "tipo": "zona",
@@ -1153,23 +1219,60 @@
    "color2": "#E29D64"
   },
   {
-   "id": "e00dw",
-   "desde": 18.3,
+   "id": "e00et",
+   "desde": 14.6,
+   "hasta": 18,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Berlín",
+   "en": [
+    13.4,
+    53.05
+   ],
+   "texto": "Berlín",
+   "tamano": 11,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e00eu",
+   "desde": 18.4,
+   "hasta": 20.8,
+   "oculto": false,
+   "tipo": "pais",
+   "nombre": "Polonia",
+   "iso": "Polonia",
+   "color": "#9A9084",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6,
+   "epoca": 1938,
+   "bando": "Polonia en 1938"
+  },
+  {
+   "id": "e00ev",
+   "desde": 20.8,
    "hasta": null,
    "oculto": false,
    "tipo": "pais",
    "nombre": "Polonia",
-   "iso": "POL",
-   "color": "#E29D64",
+   "iso": "Polonia",
+   "color": "#EEC9A2",
    "opacidad": 1,
    "borde": true,
    "pulso": false,
-   "fundido": 0.6
+   "fundido": 0.6,
+   "epoca": 1945,
+   "bando": "Esfera soviética"
   },
   {
-   "id": "e00dx",
-   "desde": 18.8,
-   "hasta": null,
+   "id": "e00ew",
+   "desde": 21.4,
+   "hasta": 24,
    "oculto": false,
    "tipo": "ruta",
    "nombre": "Ruta",
@@ -1196,20 +1299,20 @@
    "discontinua": true,
    "flecha": false,
    "forma": "recta",
-   "trazo": 1.8,
+   "trazo": 1.6,
    "fundido": 0.2,
    "estilo": "linea"
   },
   {
-   "id": "e00dy",
-   "desde": 19.6,
+   "id": "e00ex",
+   "desde": 21.8,
    "hasta": 24,
    "oculto": false,
    "tipo": "texto",
-   "nombre": "Texto",
+   "nombre": "Oder-Neisse",
    "en": [
-    13.2,
-    52.9
+    12.9,
+    53.3
    ],
    "texto": "Oder-Neisse",
    "tamano": 12,
@@ -1220,48 +1323,14 @@
    "fundido": 0.4
   },
   {
-   "id": "e00dz",
-   "desde": 20.6,
-   "hasta": null,
-   "oculto": false,
-   "tipo": "ruta",
-   "nombre": "Ruta",
-   "puntos": [
-    [
-     23.5,
-     53.9
-    ],
-    [
-     23.9,
-     52.1
-    ],
-    [
-     24.1,
-     50.8
-    ],
-    [
-     22.7,
-     49.1
-    ]
-   ],
-   "color": "#DD2736",
-   "grosor": 4,
-   "discontinua": true,
-   "flecha": false,
-   "forma": "recta",
-   "trazo": 1.8,
-   "fundido": 0.2,
-   "estilo": "linea"
-  },
-  {
-   "id": "e00e0",
-   "desde": 21.4,
+   "id": "e00ey",
+   "desde": 22.2,
    "hasta": 24,
    "oculto": false,
    "tipo": "texto",
-   "nombre": "Texto",
+   "nombre": "Línea Curzon",
    "en": [
-    25.2,
+    25.6,
     52.6
    ],
    "texto": "Línea Curzon",
@@ -1273,7 +1342,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00e1",
+   "id": "e00ez",
    "desde": 24.4,
    "hasta": 29,
    "oculto": false,
@@ -1290,12 +1359,12 @@
    "fundido": 0.3
   },
   {
-   "id": "e00e2",
+   "id": "e00f0",
    "desde": 24.4,
    "hasta": 29,
    "oculto": false,
    "tipo": "texto",
-   "nombre": "Texto",
+   "nombre": "Yalta · feb. 1945",
    "en": [
     34.16,
     44.41
@@ -1309,213 +1378,158 @@
    "fundido": 0.4
   },
   {
-   "id": "e00e3",
+   "id": "e00f1",
+   "desde": 25,
+   "hasta": 29,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Winston Churchill",
+   "en": [
+    33.75,
+    44.86
+   ],
+   "texto": "",
+   "color": "#FCFEF5",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "mando",
+   "fondo": "blanco",
+   "tamano": 1,
+   "fundido": 0.2,
+   "forma": "hexagono",
+   "rotulo": "CHURCHILL"
+  },
+  {
+   "id": "e00f2",
+   "desde": 25.3,
+   "hasta": 29,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Franklin D. Roosevelt",
+   "en": [
+    34.2,
+    44.92
+   ],
+   "texto": "",
+   "color": "#FCFEF5",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "mando",
+   "fondo": "blanco",
+   "tamano": 1,
+   "fundido": 0.2,
+   "forma": "hexagono",
+   "rotulo": "ROOSEVELT"
+  },
+  {
+   "id": "e00f3",
+   "desde": 25.6,
+   "hasta": 29,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Iósif Stalin",
+   "en": [
+    34.65,
+    44.86
+   ],
+   "texto": "",
+   "color": "#FCFEF5",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "mando",
+   "fondo": "blanco",
+   "tamano": 1,
+   "fundido": 0.2,
+   "forma": "hexagono",
+   "rotulo": "STALIN"
+  },
+  {
+   "id": "e00f4",
    "desde": 29.4,
    "hasta": null,
    "oculto": false,
    "tipo": "pais",
-   "nombre": "República Checa",
-   "iso": "CZE",
-   "color": "#E29D64",
+   "nombre": "Checoslovaquia",
+   "iso": "Checoslovaquia",
+   "color": "#EEC9A2",
    "opacidad": 1,
    "borde": true,
    "pulso": false,
-   "fundido": 0.6
+   "fundido": 0.6,
+   "epoca": 1945,
+   "bando": "Esfera soviética"
   },
   {
-   "id": "e00e4",
+   "id": "e00f5",
    "desde": 29.52,
    "hasta": null,
    "oculto": false,
    "tipo": "pais",
-   "nombre": "Eslovaquia",
-   "iso": "SVK",
-   "color": "#E29D64",
+   "nombre": "Hungría",
+   "iso": "Hungría",
+   "color": "#EEC9A2",
    "opacidad": 1,
    "borde": true,
    "pulso": false,
-   "fundido": 0.6
+   "fundido": 0.6,
+   "epoca": 1945,
+   "bando": "Esfera soviética"
   },
   {
-   "id": "e00e5",
+   "id": "e00f6",
    "desde": 29.64,
    "hasta": null,
    "oculto": false,
    "tipo": "pais",
-   "nombre": "Hungría",
-   "iso": "HUN",
-   "color": "#E29D64",
+   "nombre": "Rumania",
+   "iso": "Rumania",
+   "color": "#EEC9A2",
    "opacidad": 1,
    "borde": true,
    "pulso": false,
-   "fundido": 0.6
+   "fundido": 0.6,
+   "epoca": 1945,
+   "bando": "Esfera soviética"
   },
   {
-   "id": "e00e6",
+   "id": "e00f7",
    "desde": 29.76,
    "hasta": null,
    "oculto": false,
    "tipo": "pais",
-   "nombre": "Rumania",
-   "iso": "ROU",
-   "color": "#E29D64",
-   "opacidad": 1,
-   "borde": true,
-   "pulso": false,
-   "fundido": 0.6
-  },
-  {
-   "id": "e00e7",
-   "desde": 29.88,
-   "hasta": null,
-   "oculto": false,
-   "tipo": "pais",
    "nombre": "Bulgaria",
-   "iso": "BGR",
-   "color": "#E29D64",
+   "iso": "Bulgaria",
+   "color": "#EEC9A2",
    "opacidad": 1,
    "borde": true,
    "pulso": false,
-   "fundido": 0.6
+   "fundido": 0.6,
+   "epoca": 1945,
+   "bando": "Esfera soviética"
   },
   {
-   "id": "e00e8",
-   "desde": 30,
-   "hasta": null,
-   "oculto": false,
-   "tipo": "pais",
-   "nombre": "Albania",
-   "iso": "ALB",
-   "color": "#E29D64",
-   "opacidad": 1,
-   "borde": true,
-   "pulso": false,
-   "fundido": 0.6
-  },
-  {
-   "id": "e00e9",
+   "id": "e00f8",
    "desde": 30.4,
    "hasta": null,
    "oculto": false,
    "tipo": "pais",
-   "nombre": "Eslovenia",
-   "iso": "SVN",
+   "nombre": "Yugoslavia",
+   "iso": "Yugoslavia",
    "color": "#9A9084",
    "opacidad": 1,
    "borde": true,
    "pulso": false,
-   "fundido": 0.6
+   "fundido": 0.6,
+   "epoca": 1945,
+   "bando": "Yugoslavia (Tito)"
   },
   {
-   "id": "e00ea",
-   "desde": 30.44,
-   "hasta": null,
-   "oculto": false,
-   "tipo": "pais",
-   "nombre": "Croacia",
-   "iso": "HRV",
-   "color": "#9A9084",
-   "opacidad": 1,
-   "borde": true,
-   "pulso": false,
-   "fundido": 0.6
-  },
-  {
-   "id": "e00eb",
-   "desde": 30.48,
-   "hasta": null,
-   "oculto": false,
-   "tipo": "pais",
-   "nombre": "Bosnia y Herzegovina",
-   "iso": "BIH",
-   "color": "#9A9084",
-   "opacidad": 1,
-   "borde": true,
-   "pulso": false,
-   "fundido": 0.6
-  },
-  {
-   "id": "e00ec",
-   "desde": 30.52,
-   "hasta": null,
-   "oculto": false,
-   "tipo": "pais",
-   "nombre": "Serbia",
-   "iso": "SRB",
-   "color": "#9A9084",
-   "opacidad": 1,
-   "borde": true,
-   "pulso": false,
-   "fundido": 0.6
-  },
-  {
-   "id": "e00ed",
-   "desde": 30.56,
-   "hasta": null,
-   "oculto": false,
-   "tipo": "pais",
-   "nombre": "Montenegro",
-   "iso": "MNE",
-   "color": "#9A9084",
-   "opacidad": 1,
-   "borde": true,
-   "pulso": false,
-   "fundido": 0.6
-  },
-  {
-   "id": "e00ee",
-   "desde": 30.6,
-   "hasta": null,
-   "oculto": false,
-   "tipo": "pais",
-   "nombre": "Macedonia del Norte",
-   "iso": "MKD",
-   "color": "#9A9084",
-   "opacidad": 1,
-   "borde": true,
-   "pulso": false,
-   "fundido": 0.6
-  },
-  {
-   "id": "e00ef",
-   "desde": 30.64,
-   "hasta": null,
-   "oculto": false,
-   "tipo": "pais",
-   "nombre": "Kosovo",
-   "iso": "KOS",
-   "color": "#9A9084",
-   "opacidad": 1,
-   "borde": true,
-   "pulso": false,
-   "fundido": 0.6
-  },
-  {
-   "id": "e00eg",
-   "desde": 30.8,
-   "hasta": 35,
-   "oculto": false,
-   "tipo": "texto",
-   "nombre": "Texto",
-   "en": [
-    18,
-    44
-   ],
-   "texto": "Yugoslavia (Tito)",
-   "tamano": 12,
-   "color": "#3E362F",
-   "mayusculas": true,
-   "cursiva": false,
-   "espaciado": 0.2,
-   "fundido": 0.4
-  },
-  {
-   "id": "e00eh",
+   "id": "e00f9",
    "desde": 35.6,
    "hasta": null,
    "oculto": false,
    "tipo": "ruta",
-   "nombre": "Ruta",
+   "nombre": "Telón de acero",
    "puntos": [
     [
      14.55,
@@ -1536,15 +1550,15 @@
    "estilo": "linea"
   },
   {
-   "id": "e00ei",
+   "id": "e00fa",
    "desde": 37,
    "hasta": 41.5,
    "oculto": false,
    "tipo": "texto",
-   "nombre": "Texto",
+   "nombre": "«De Stettin a Trieste»",
    "en": [
-    10.8,
-    46.4
+    17,
+    56.2
    ],
    "texto": "«De Stettin a Trieste»",
    "tamano": 12,

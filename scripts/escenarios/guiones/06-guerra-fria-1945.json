@@ -1,0 +1,515 @@
+{
+ "id": "guerra-fria-1945",
+ "numero": 6,
+ "titulo": "Europa, 1945",
+ "subtitulo": "Donde se paró la guerra empezó otra",
+ "tesis": "En 1945 la línea donde se encontraron los ejércitos aliados se convirtió en la frontera de Europa durante 45 años.",
+ "paleta": {
+  "adversario": "URSS y zona soviética",
+  "aliado": "Aliados occidentales y sus zonas",
+  "neutro": "Yugoslavia de Tito",
+  "bloque": "Telón de acero"
+ },
+ "colores": {
+  "adversario": "#E29D64",
+  "aliado": "#679759",
+  "neutro": "#9A9084",
+  "bloque": "#DD2736"
+ },
+ "fuente": "Natural Earth · Encuentro en el Elba: esquema",
+ "horizontal": {
+  "formato": "1920x1080",
+  "duracion": 43,
+  "inclinacion": 58,
+  "fuente": "Natural Earth · Encuentro en el Elba: esquema · Fronteras: historical-basemaps (GPL-3.0)",
+  "planos": [
+   {
+    "n": 1,
+    "desde": 0,
+    "hasta": 6,
+    "tipo": "establecer",
+    "cuenta": "Europa en mayo de 1945.",
+    "locucion": "Mayo de 1945. Alemania se rinde.",
+    "camara": {
+     "centro": [
+      18,
+      50
+     ],
+     "zoom": [
+      4.2,
+      4.47
+     ],
+     "rumbo": [
+      -10,
+      -14.49
+     ],
+     "inclinacion": 58,
+     "corte": false
+    },
+    "elementos": [
+     "0.4 s · titulo: Europa, 1945",
+     "0.0 s · epoca: 1945",
+     "4.2 s · fecha: ",
+     "1.2 s · leyenda: ",
+     "0.9 s · pais (neutral): Alemania (zonas de ocupación) — Alemania vencida",
+     "1.6 s · pais (adversario): URSS — URSS y su zona",
+     "2.2 s · pais (aliado): Reino Unido — Aliados occidentales y sus zonas",
+     "2.3 s · pais (aliado): Francia — Aliados occidentales y sus zonas",
+     "2.4 s · pais (aliado): Bélgica — Aliados occidentales y sus zonas",
+     "2.4 s · pais (aliado): Países Bajos — Aliados occidentales y sus zonas",
+     "2.5 s · pais (aliado): Luxemburgo — Aliados occidentales y sus zonas"
+    ]
+   },
+   {
+    "n": 2,
+    "desde": 6,
+    "hasta": 12,
+    "tipo": "acercar",
+    "cuenta": "El Elba: soviéticos y estadounidenses se encuentran en Torgau.",
+    "locucion": "El 25 de abril, soldados soviéticos y estadounidenses se dan la mano en el Elba.",
+    "camara": {
+     "centro": [
+      12.7,
+      51.7
+     ],
+     "zoom": [
+      6.3,
+      6.6
+     ],
+     "rumbo": [
+      15,
+      10.51
+     ],
+     "inclinacion": 58,
+     "corte": true
+    },
+    "elementos": [
+     "6.6 s · hilera (aliado): soldado [USA]",
+     "7.2 s · hilera (adversario): soldado",
+     "8.4 s · zona: ",
+     "8.6 s · texto: Torgau · 25 abr. 1945"
+    ]
+   },
+   {
+    "n": 3,
+    "desde": 12,
+    "hasta": 18,
+    "tipo": "establecer",
+    "cuenta": "Alemania ocupada en cuatro zonas; Berlín, en cuatro sectores.",
+    "locucion": "Alemania queda dividida en cuatro zonas de ocupación. Berlín, también.",
+    "camara": {
+     "centro": [
+      10.5,
+      51.2
+     ],
+     "zoom": [
+      5.3,
+      5.57
+     ],
+     "rumbo": [
+      -20,
+      -24.49
+     ],
+     "inclinacion": 58,
+     "corte": true
+    },
+    "elementos": [
+     "12.3 s · pais (adversario): Zona soviética — URSS y su zona",
+     "12.7 s · pais (aliado): Zona británica — Aliados occidentales y sus zonas",
+     "12.9 s · pais (aliado): Zona estadounidense — Aliados occidentales y sus zonas",
+     "13.1 s · pais (aliado): Zona francesa — Aliados occidentales y sus zonas",
+     "13.3 s · pais (aliado): Protectorado del Sarre — Aliados occidentales y sus zonas",
+     "13.0 s · texto: Zona soviética",
+     "13.3 s · texto: Zona estadounidense",
+     "13.6 s · texto: Zona francesa",
+     "14.2 s · zona (aliado): ",
+     "14.6 s · texto: Berlín · cuatro sectores"
+    ]
+   },
+   {
+    "n": 4,
+    "desde": 18,
+    "hasta": 24,
+    "tipo": "deriva",
+    "cuenta": "Polonia se desplaza al oeste: de las fronteras de 1938 a las de 1945.",
+    "locucion": "Polonia se desplaza hacia el oeste: pierde el este y gana el antiguo este de Alemania.",
+    "camara": {
+     "centro": [
+      18.5,
+      52
+     ],
+     "zoom": [
+      5.1,
+      5.16
+     ],
+     "rumbo": [
+      10,
+      8.2
+     ],
+     "inclinacion": 58,
+     "corte": true
+    },
+    "elementos": [
+     "18.4 s · epoca: 1938",
+     "20.8 s · epoca: 1945",
+     "18.4 s · pais (neutro): Polonia — Polonia en 1938",
+     "20.8 s · pais (#EEC9A2): Polonia — Esfera soviética",
+     "21.4 s · ruta (bloque): ",
+     "21.8 s · texto: Oder-Neisse",
+     "22.2 s · texto: Línea Curzon"
+    ]
+   },
+   {
+    "n": 5,
+    "desde": 24,
+    "hasta": 29,
+    "tipo": "acercar",
+    "cuenta": "Yalta (febrero) y Potsdam (julio): las conferencias que trazaron el reparto.",
+    "locucion": "El reparto se había pactado en Yalta, en Crimea, en febrero.",
+    "camara": {
+     "centro": [
+      34.2,
+      44.6
+     ],
+     "zoom": [
+      7,
+      7.299
+     ],
+     "rumbo": [
+      -15,
+      -18.74
+     ],
+     "inclinacion": 58,
+     "corte": true
+    },
+    "elementos": [
+     "24.4 s · pin (bloque): Yalta · feb. 1945",
+     "25.0 s · lider: CHURCHILL",
+     "25.3 s · lider: ROOSEVELT",
+     "25.6 s · lider: STALIN"
+    ]
+   },
+   {
+    "n": 6,
+    "desde": 29,
+    "hasta": 35,
+    "tipo": "establecer",
+    "cuenta": "La esfera soviética en Europa del Este.",
+    "locucion": "El Ejército Rojo se queda en media Europa.",
+    "camara": {
+     "centro": [
+      22,
+      48
+     ],
+     "zoom": [
+      4.4,
+      4.67
+     ],
+     "rumbo": [
+      20,
+      15.51
+     ],
+     "inclinacion": 58,
+     "corte": true
+    },
+    "elementos": [
+     "29.4 s · pais (#EEC9A2): Checoslovaquia — Esfera soviética",
+     "29.5 s · pais (#EEC9A2): Hungría — Esfera soviética",
+     "29.6 s · pais (#EEC9A2): Rumania — Esfera soviética",
+     "29.8 s · pais (#EEC9A2): Bulgaria — Esfera soviética",
+     "30.4 s · pais (neutro): Yugoslavia — Yugoslavia (Tito)"
+    ]
+   },
+   {
+    "n": 7,
+    "desde": 35,
+    "hasta": 43,
+    "tipo": "alejar",
+    "cuenta": "El telón de acero (Churchill, 1946).",
+    "locucion": "Un año después, Churchill le pone nombre: un telón de acero, de Stettin a Trieste.",
+    "camara": {
+     "centro": [
+      14,
+      50
+     ],
+     "zoom": [
+      4.6,
+      4.3
+     ],
+     "rumbo": [
+      -10,
+      -4.75
+     ],
+     "inclinacion": 58,
+     "corte": true
+    },
+    "elementos": [
+     "35.6 s · ruta (bloque): Telón de acero",
+     "37.0 s · texto: «De Stettin a Trieste…» · Churchill, 1946"
+    ]
+   }
+  ],
+  "avisos": []
+ },
+ "vertical": {
+  "formato": "1080x1920",
+  "duracion": 43,
+  "inclinacion": 62,
+  "fuente": "Natural Earth · Fronteras: historical-basemaps (GPL-3.0)",
+  "planos": [
+   {
+    "n": 1,
+    "desde": 0,
+    "hasta": 6,
+    "tipo": "establecer",
+    "cuenta": "Europa en mayo de 1945.",
+    "locucion": "Mayo de 1945. Alemania se rinde.",
+    "camara": {
+     "centro": [
+      18,
+      50
+     ],
+     "zoom": [
+      3.4,
+      3.67
+     ],
+     "rumbo": [
+      -10,
+      -14.49
+     ],
+     "inclinacion": 62,
+     "corte": false
+    },
+    "elementos": [
+     "0.4 s · titulo: Europa, 1945",
+     "0.0 s · epoca: 1945",
+     "4.2 s · fecha: ",
+     "1.2 s · leyenda: ",
+     "0.9 s · pais (neutral): Alemania (zonas de ocupación) — Alemania vencida",
+     "1.6 s · pais (adversario): URSS — URSS y su zona",
+     "2.2 s · pais (aliado): Reino Unido — Aliados occidentales y sus zonas",
+     "2.3 s · pais (aliado): Francia — Aliados occidentales y sus zonas",
+     "2.4 s · pais (aliado): Bélgica — Aliados occidentales y sus zonas",
+     "2.4 s · pais (aliado): Países Bajos — Aliados occidentales y sus zonas",
+     "2.5 s · pais (aliado): Luxemburgo — Aliados occidentales y sus zonas"
+    ]
+   },
+   {
+    "n": 2,
+    "desde": 6,
+    "hasta": 12,
+    "tipo": "acercar",
+    "cuenta": "El Elba: soviéticos y estadounidenses se encuentran en Torgau.",
+    "locucion": "El 25 de abril, soldados soviéticos y estadounidenses se dan la mano en el Elba.",
+    "camara": {
+     "centro": [
+      12.7,
+      51.7
+     ],
+     "zoom": [
+      5.5,
+      5.8
+     ],
+     "rumbo": [
+      15,
+      10.51
+     ],
+     "inclinacion": 62,
+     "corte": true
+    },
+    "elementos": [
+     "6.6 s · hilera (aliado): soldado [USA]",
+     "7.2 s · hilera (adversario): soldado",
+     "8.4 s · zona: ",
+     "8.6 s · texto: Torgau · 25 abr. 1945"
+    ]
+   },
+   {
+    "n": 3,
+    "desde": 12,
+    "hasta": 18,
+    "tipo": "establecer",
+    "cuenta": "Alemania ocupada en cuatro zonas; Berlín, en cuatro sectores.",
+    "locucion": "Alemania queda dividida en cuatro zonas de ocupación. Berlín, también.",
+    "camara": {
+     "centro": [
+      10.5,
+      51.2
+     ],
+     "zoom": [
+      4.5,
+      4.77
+     ],
+     "rumbo": [
+      -20,
+      -24.49
+     ],
+     "inclinacion": 62,
+     "corte": true
+    },
+    "elementos": [
+     "12.3 s · pais (adversario): Zona soviética — URSS y su zona",
+     "12.7 s · pais (aliado): Zona británica — Aliados occidentales y sus zonas",
+     "12.9 s · pais (aliado): Zona estadounidense — Aliados occidentales y sus zonas",
+     "13.1 s · pais (aliado): Zona francesa — Aliados occidentales y sus zonas",
+     "13.3 s · pais (aliado): Protectorado del Sarre — Aliados occidentales y sus zonas",
+     "13.0 s · texto: Zona soviética",
+     "13.3 s · texto: Zona estadounidense",
+     "13.6 s · texto: Zona francesa",
+     "14.2 s · zona (aliado): ",
+     "14.6 s · texto: Berlín"
+    ]
+   },
+   {
+    "n": 4,
+    "desde": 18,
+    "hasta": 24,
+    "tipo": "deriva",
+    "cuenta": "Polonia se desplaza al oeste: de las fronteras de 1938 a las de 1945.",
+    "locucion": "Polonia se desplaza hacia el oeste: pierde el este y gana el antiguo este de Alemania.",
+    "camara": {
+     "centro": [
+      18.5,
+      52
+     ],
+     "zoom": [
+      4.3,
+      4.36
+     ],
+     "rumbo": [
+      10,
+      8.2
+     ],
+     "inclinacion": 62,
+     "corte": true
+    },
+    "elementos": [
+     "18.4 s · epoca: 1938",
+     "20.8 s · epoca: 1945",
+     "18.4 s · pais (neutro): Polonia — Polonia en 1938",
+     "20.8 s · pais (#EEC9A2): Polonia — Esfera soviética",
+     "21.4 s · ruta (bloque): ",
+     "21.8 s · texto: Oder-Neisse",
+     "22.2 s · texto: Línea Curzon"
+    ]
+   },
+   {
+    "n": 5,
+    "desde": 24,
+    "hasta": 29,
+    "tipo": "acercar",
+    "cuenta": "Yalta (febrero) y Potsdam (julio): las conferencias que trazaron el reparto.",
+    "locucion": "El reparto se había pactado en Yalta, en Crimea, en febrero.",
+    "camara": {
+     "centro": [
+      34.2,
+      44.6
+     ],
+     "zoom": [
+      6.2,
+      6.499
+     ],
+     "rumbo": [
+      -15,
+      -18.74
+     ],
+     "inclinacion": 62,
+     "corte": true
+    },
+    "elementos": [
+     "24.4 s · pin (bloque): Yalta · feb. 1945",
+     "25.0 s · lider: CHURCHILL",
+     "25.3 s · lider: ROOSEVELT",
+     "25.6 s · lider: STALIN"
+    ]
+   },
+   {
+    "n": 6,
+    "desde": 29,
+    "hasta": 35,
+    "tipo": "establecer",
+    "cuenta": "La esfera soviética en Europa del Este.",
+    "locucion": "El Ejército Rojo se queda en media Europa.",
+    "camara": {
+     "centro": [
+      22,
+      48
+     ],
+     "zoom": [
+      3.6,
+      3.87
+     ],
+     "rumbo": [
+      20,
+      15.51
+     ],
+     "inclinacion": 62,
+     "corte": true
+    },
+    "elementos": [
+     "29.4 s · pais (#EEC9A2): Checoslovaquia — Esfera soviética",
+     "29.5 s · pais (#EEC9A2): Hungría — Esfera soviética",
+     "29.6 s · pais (#EEC9A2): Rumania — Esfera soviética",
+     "29.8 s · pais (#EEC9A2): Bulgaria — Esfera soviética",
+     "30.4 s · pais (neutro): Yugoslavia — Yugoslavia (Tito)"
+    ]
+   },
+   {
+    "n": 7,
+    "desde": 35,
+    "hasta": 43,
+    "tipo": "alejar",
+    "cuenta": "El telón de acero (Churchill, 1946).",
+    "locucion": "Un año después, Churchill le pone nombre: un telón de acero, de Stettin a Trieste.",
+    "camara": {
+     "centro": [
+      14,
+      50
+     ],
+     "zoom": [
+      3.8,
+      3.5
+     ],
+     "rumbo": [
+      -10,
+      -4.75
+     ],
+     "inclinacion": 62,
+     "corte": true
+    },
+    "elementos": [
+     "35.6 s · ruta (bloque): Telón de acero",
+     "37.0 s · texto: «De Stettin a Trieste»"
+    ]
+   }
+  ],
+  "avisos": []
+ },
+ "diferencias_9x16": [
+  "El Elba (plano 2) corre en diagonal NO-SE: en 9:16 queda bien con rumbo 15 y las dos hileras en el tercio central.",
+  "Cita de Churchill acortada a «De Stettin a Trieste»."
+ ],
+ "hechos_inciertos": [
+  "Fronteras de 1938 y 1945 de historical-basemaps (escala mundial): bordes aproximados. Austria también tuvo cuatro zonas de ocupación (los datos no las separan).",
+  "Esfera soviética en 1945: Checoslovaquia no fue comunista hasta 1948; Hungría, Rumanía y Bulgaria, con ocupación o control soviético. Se cuenta como «esfera», no como regímenes.",
+  "Líneas Oder-Neisse y Curzon: trazos de realce aproximados sobre las fronteras de 1945.",
+  "Fichas de Churchill, Roosevelt y Stalin: de emblema (sin retrato). Para retratos, fotos de Yalta del U.S. Army Signal Corps (dominio público) con el conector (ficha_lider)."
+ ],
+ "datos_que_faltan": [
+  "Bandera soviética para las fichas del Ejército Rojo (hoy van sin bandera)."
+ ],
+ "verificacion": [
+  {
+   "dato": "Encuentro en Torgau: 25-4-1945",
+   "fuente": "U.S. Army Center of Military History"
+  },
+  {
+   "dato": "Yalta: 4–11 feb. 1945; Potsdam: 17 jul.–2 ago. 1945",
+   "fuente": "Office of the Historian (history.state.gov)"
+  },
+  {
+   "dato": "Discurso del telón de acero: Fulton, 5-3-1946",
+   "fuente": "International Churchill Society"
+  }
+ ]
+}

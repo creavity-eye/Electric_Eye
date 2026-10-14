@@ -1,0 +1,494 @@
+{
+ "id": "china-vs-eeuu",
+ "numero": 3,
+ "titulo": "China contra EE. UU.",
+ "subtitulo": "La batalla por el Pacífico occidental",
+ "tesis": "China necesita salir de la primera cadena de islas; EE. UU. y sus aliados necesitan mantenerla cerrada.",
+ "paleta": {
+  "adversario": "China",
+  "aliado": "EE. UU. y aliados de tratado",
+  "bloque": "Primera cadena de islas"
+ },
+ "colores": {
+  "adversario": "#E29D64",
+  "aliado": "#679759",
+  "bloque": "#DD2736"
+ },
+ "fuente": "Natural Earth · Gasto militar: SIPRI (2025) · Bases: posición aprox.",
+ "horizontal": {
+  "formato": "1920x1080",
+  "duracion": 43,
+  "inclinacion": 58,
+  "fuente": "Natural Earth · Gasto militar: SIPRI (2025) · Bases: posición aprox. · Rutas: P. Benden (CC BY 4.0)",
+  "planos": [
+   {
+    "n": 1,
+    "desde": 0,
+    "hasta": 6,
+    "tipo": "establecer",
+    "cuenta": "China y su fachada marítima.",
+    "locucion": "Toda la costa china mira a un mar cerrado por islas.",
+    "camara": {
+     "centro": [
+      122,
+      24
+     ],
+     "zoom": [
+      3.6,
+      3.87
+     ],
+     "rumbo": [
+      -10,
+      -14.49
+     ],
+     "inclinacion": 58,
+     "corte": false
+    },
+    "elementos": [
+     "0.4 s · titulo: China contra EE. UU.",
+     "4.2 s · fecha: 2026",
+     "1.2 s · leyenda: ",
+     "0.9 s · pais (adversario): China — China"
+    ]
+   },
+   {
+    "n": 2,
+    "desde": 6,
+    "hasta": 12,
+    "tipo": "deriva",
+    "cuenta": "La primera cadena de islas: Japón, Taiwán, Filipinas.",
+    "locucion": "Japón, Taiwán y Filipinas forman la primera cadena de islas.",
+    "camara": {
+     "centro": [
+      124,
+      22
+     ],
+     "zoom": [
+      4.3,
+      4.36
+     ],
+     "rumbo": [
+      15,
+      13.2
+     ],
+     "inclinacion": 58,
+     "corte": true
+    },
+    "elementos": [
+     "6.5 s · pais (aliado): Japón — EE. UU. y aliados",
+     "6.8 s · pais (aliado): Taiwán — EE. UU. y aliados",
+     "7.1 s · pais (aliado): Filipinas — EE. UU. y aliados",
+     "7.4 s · ruta (bloque): Primera cadena de islas",
+     "8.6 s · texto: Primera cadena de islas"
+    ]
+   },
+   {
+    "n": 3,
+    "desde": 12,
+    "hasta": 18,
+    "tipo": "establecer",
+    "cuenta": "Las bases de EE. UU. que la sostienen y la VII Flota.",
+    "locucion": "Y detrás, las bases de Estados Unidos: Japón, Corea, Okinawa, Guam. Y la Séptima Flota.",
+    "camara": {
+     "centro": [
+      134,
+      27
+     ],
+     "zoom": [
+      4,
+      4.27
+     ],
+     "rumbo": [
+      -20,
+      -24.49
+     ],
+     "inclinacion": 58,
+     "corte": true
+    },
+    "elementos": [
+     "12.3 s · pais (aliado): Corea del Sur — EE. UU. y aliados",
+     "12.6 s · ficha (aliado): ancla [USA]",
+     "12.9 s · ficha (aliado): avion [USA]",
+     "13.2 s · ficha (aliado): soldado [USA]",
+     "13.5 s · ficha (aliado): avion [USA]",
+     "13.9 s · unidad (aliado): portaaviones [USA]",
+     "13.7 s · texto: Guam",
+     "13.2 s · texto: Okinawa",
+     "14.3 s · texto: VII Flota"
+    ]
+   },
+   {
+    "n": 4,
+    "desde": 18,
+    "hasta": 24,
+    "tipo": "orbita",
+    "cuenta": "Mar de China Meridional: las islas artificiales de las Spratly.",
+    "locucion": "En el mar de China Meridional, Pekín construyó islas con pistas y puertos.",
+    "camara": {
+     "centro": [
+      114,
+      11
+     ],
+     "zoom": [
+      5,
+      5.18
+     ],
+     "rumbo": [
+      10,
+      5.81
+     ],
+     "inclinacion": 58,
+     "corte": true
+    },
+    "elementos": [
+     "18.4 s · zona (adversario): ",
+     "19.0 s · ficha (adversario): avion [CHN]",
+     "19.3 s · ficha (adversario): avion [CHN]",
+     "19.6 s · ficha (adversario): ancla [CHN]",
+     "19.9 s · unidad (adversario): destructor [CHN]",
+     "20.2 s · unidad (adversario): destructor [CHN]",
+     "19.0 s · texto: Islas Spratly"
+    ]
+   },
+   {
+    "n": 5,
+    "desde": 24,
+    "hasta": 30,
+    "tipo": "acercar",
+    "cuenta": "Malaca: el «dilema de Malaca».",
+    "locucion": "Y gran parte de su petróleo importado entra por un solo estrecho: Malaca.",
+    "camara": {
+     "centro": [
+      100.8,
+      3
+     ],
+     "zoom": [
+      5.8,
+      6.1
+     ],
+     "rumbo": [
+      -15,
+      -19.49
+     ],
+     "inclinacion": 58,
+     "corte": true
+    },
+    "elementos": [
+     "24.2 s · capa: rutas-maritimas",
+     "24.4 s · trafico: ",
+     "25.0 s · texto: Estrecho de Malaca",
+     "24.6 s · situacion (adversario): "
+    ]
+   },
+   {
+    "n": 6,
+    "desde": 30,
+    "hasta": 35,
+    "tipo": "acercar",
+    "cuenta": "Yibuti: la primera base exterior de China, junto a la de EE. UU.",
+    "locucion": "En Yibuti, la primera base militar de China en el extranjero, a pocos kilómetros de la estadounidense.",
+    "camara": {
+     "centro": [
+      43.1,
+      11.57
+     ],
+     "zoom": [
+      8.6,
+      8.899
+     ],
+     "rumbo": [
+      20,
+      16.26
+     ],
+     "inclinacion": 58,
+     "corte": true
+    },
+    "elementos": [
+     "30.4 s · ficha (adversario): ancla [CHN]",
+     "30.9 s · ficha (aliado): avion [USA]",
+     "31.0 s · texto: Base china (2017)",
+     "31.4 s · texto: Camp Lemonnier (EE. UU.)"
+    ]
+   },
+   {
+    "n": 7,
+    "desde": 35,
+    "hasta": 43,
+    "tipo": "alejar",
+    "cuenta": "Cierre: gasto militar comparado (SIPRI).",
+    "locucion": "Estados Unidos aún gasta tres veces más. Pero China lo concentra en una sola región.",
+    "camara": {
+     "centro": [
+      122,
+      18
+     ],
+     "zoom": [
+      3.4,
+      3.1
+     ],
+     "rumbo": [
+      -5,
+      0.25
+     ],
+     "inclinacion": 58,
+     "corte": true
+    },
+    "elementos": [
+     "36.0 s · grafico: "
+    ]
+   }
+  ],
+  "avisos": []
+ },
+ "vertical": {
+  "formato": "1080x1920",
+  "duracion": 43,
+  "inclinacion": 62,
+  "fuente": "Natural Earth · Gasto: SIPRI (2025) · Rutas: P. Benden (CC BY 4.0)",
+  "planos": [
+   {
+    "n": 1,
+    "desde": 0,
+    "hasta": 6,
+    "tipo": "establecer",
+    "cuenta": "China y su fachada marítima.",
+    "locucion": "Toda la costa china mira a un mar cerrado por islas.",
+    "camara": {
+     "centro": [
+      120,
+      24
+     ],
+     "zoom": [
+      2.8,
+      3.07
+     ],
+     "rumbo": [
+      -10,
+      -14.49
+     ],
+     "inclinacion": 62,
+     "corte": false
+    },
+    "elementos": [
+     "0.4 s · titulo: China contra EE. UU.",
+     "4.2 s · fecha: 2026",
+     "1.2 s · leyenda: ",
+     "0.9 s · pais (adversario): China — China"
+    ]
+   },
+   {
+    "n": 2,
+    "desde": 6,
+    "hasta": 12,
+    "tipo": "deriva",
+    "cuenta": "La primera cadena de islas: Japón, Taiwán, Filipinas.",
+    "locucion": "Japón, Taiwán y Filipinas forman la primera cadena de islas.",
+    "camara": {
+     "centro": [
+      123,
+      21
+     ],
+     "zoom": [
+      3.5,
+      3.56
+     ],
+     "rumbo": [
+      15,
+      13.2
+     ],
+     "inclinacion": 62,
+     "corte": true
+    },
+    "elementos": [
+     "6.5 s · pais (aliado): Japón — EE. UU. y aliados",
+     "6.8 s · pais (aliado): Taiwán — EE. UU. y aliados",
+     "7.1 s · pais (aliado): Filipinas — EE. UU. y aliados",
+     "7.4 s · ruta (bloque): Primera cadena de islas",
+     "8.6 s · texto: Primera cadena de islas"
+    ]
+   },
+   {
+    "n": 3,
+    "desde": 12,
+    "hasta": 18,
+    "tipo": "establecer",
+    "cuenta": "Las bases de EE. UU. que la sostienen y la VII Flota.",
+    "locucion": "Y detrás, las bases de Estados Unidos: Japón, Corea, Okinawa, Guam. Y la Séptima Flota.",
+    "camara": {
+     "centro": [
+      133,
+      25
+     ],
+     "zoom": [
+      3.1,
+      3.37
+     ],
+     "rumbo": [
+      -20,
+      -24.49
+     ],
+     "inclinacion": 62,
+     "corte": true
+    },
+    "elementos": [
+     "12.3 s · pais (aliado): Corea del Sur — EE. UU. y aliados",
+     "12.6 s · ficha (aliado): ancla [USA]",
+     "12.9 s · ficha (aliado): avion [USA]",
+     "13.2 s · ficha (aliado): soldado [USA]",
+     "13.5 s · ficha (aliado): avion [USA]",
+     "13.9 s · unidad (aliado): portaaviones [USA]",
+     "13.7 s · texto: Guam",
+     "13.2 s · texto: Okinawa",
+     "14.3 s · texto: VII Flota"
+    ]
+   },
+   {
+    "n": 4,
+    "desde": 18,
+    "hasta": 24,
+    "tipo": "orbita",
+    "cuenta": "Mar de China Meridional: las islas artificiales de las Spratly.",
+    "locucion": "En el mar de China Meridional, Pekín construyó islas con pistas y puertos.",
+    "camara": {
+     "centro": [
+      114,
+      11
+     ],
+     "zoom": [
+      4.2,
+      4.38
+     ],
+     "rumbo": [
+      10,
+      5.81
+     ],
+     "inclinacion": 62,
+     "corte": true
+    },
+    "elementos": [
+     "18.4 s · zona (adversario): ",
+     "19.0 s · ficha (adversario): avion [CHN]",
+     "19.3 s · ficha (adversario): avion [CHN]",
+     "19.6 s · ficha (adversario): ancla [CHN]",
+     "19.9 s · unidad (adversario): destructor [CHN]",
+     "20.2 s · unidad (adversario): destructor [CHN]",
+     "19.0 s · texto: Islas Spratly"
+    ]
+   },
+   {
+    "n": 5,
+    "desde": 24,
+    "hasta": 30,
+    "tipo": "acercar",
+    "cuenta": "Malaca: el «dilema de Malaca».",
+    "locucion": "Y gran parte de su petróleo importado entra por un solo estrecho: Malaca.",
+    "camara": {
+     "centro": [
+      100.8,
+      3
+     ],
+     "zoom": [
+      5,
+      5.3
+     ],
+     "rumbo": [
+      -15,
+      -19.49
+     ],
+     "inclinacion": 62,
+     "corte": true
+    },
+    "elementos": [
+     "24.2 s · capa: rutas-maritimas",
+     "24.4 s · trafico: ",
+     "25.0 s · texto: Estrecho de Malaca"
+    ]
+   },
+   {
+    "n": 6,
+    "desde": 30,
+    "hasta": 35,
+    "tipo": "acercar",
+    "cuenta": "Yibuti: la primera base exterior de China, junto a la de EE. UU.",
+    "locucion": "En Yibuti, la primera base militar de China en el extranjero, a pocos kilómetros de la estadounidense.",
+    "camara": {
+     "centro": [
+      43.1,
+      11.57
+     ],
+     "zoom": [
+      7.8,
+      8.099
+     ],
+     "rumbo": [
+      20,
+      16.26
+     ],
+     "inclinacion": 62,
+     "corte": true
+    },
+    "elementos": [
+     "30.4 s · ficha (adversario): ancla [CHN]",
+     "30.9 s · ficha (aliado): avion [USA]",
+     "31.0 s · texto: Base china (2017)",
+     "31.4 s · texto: Camp Lemonnier (EE. UU.)"
+    ]
+   },
+   {
+    "n": 7,
+    "desde": 35,
+    "hasta": 43,
+    "tipo": "alejar",
+    "cuenta": "Cierre: gasto militar comparado (SIPRI).",
+    "locucion": "Estados Unidos aún gasta tres veces más. Pero China lo concentra en una sola región.",
+    "camara": {
+     "centro": [
+      122,
+      18
+     ],
+     "zoom": [
+      2.6,
+      2.4
+     ],
+     "rumbo": [
+      -5,
+      0.25
+     ],
+     "inclinacion": 62,
+     "corte": true
+    },
+    "elementos": [
+     "36.0 s · grafico: "
+    ]
+   }
+  ],
+  "avisos": []
+ },
+ "diferencias_9x16": [
+  "Bases de EE. UU. (plano 3) a zoom 3,1: Japón arriba, Guam abajo en el tercio central.",
+  "Sin mapa de situación en Malaca (la esquina la tapa la interfaz de las redes).",
+  "Gráfico de barras centrado."
+ ],
+ "hechos_inciertos": [
+  "Cifras SIPRI de 2024 (publicadas en abril de 2025): EE. UU. 997 000 M$, China 314 000 M$ (estimación de SIPRI). En 2026 ya hay datos de 2025: actualizar si se publica como actual.",
+  "Posiciones de las bases: aproximadas a la instalación (±3 km). Posición de la VII Flota y de los destructores: esquemática.",
+  "«Gran parte de su petróleo importado» por Malaca: la proporción varía según la fuente; la locución no da cifra."
+ ],
+ "datos_que_faltan": [
+  "Cadenas de islas como capa (hoy es una ruta dibujada a mano, trazado indicativo)."
+ ],
+ "verificacion": [
+  {
+   "dato": "Gasto militar 2024: EE. UU. 997, China 314 (est.) miles de millones de $",
+   "fuente": "SIPRI Fact Sheet, abril de 2025"
+  },
+  {
+   "dato": "Base de Yibuti del Ejército Popular de Liberación, abierta el 1-8-2017",
+   "fuente": "Ministerio de Defensa de China / prensa"
+  },
+  {
+   "dato": "Yokosuka, sede de la VII Flota",
+   "fuente": "U.S. 7th Fleet (c7f.navy.mil)"
+  }
+ ]
+}

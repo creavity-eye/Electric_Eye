@@ -84,11 +84,14 @@ for (const {e, f, salida} of pendientes) {
     console.log(`  ${e.id} (${f}): falta el proyecto ${e.proyectos?.[f]}`);
     continue;
   }
-  const p = JSON.parse(readFileSync(ruta, 'utf8'));
+  const p0 = JSON.parse(readFileSync(ruta, 'utf8'));
+  // A media resolución (960×540 o 540×960): la miniatura mide 480 px y así tarda la mitad (misma composición: los
+  // rótulos y la cámara se miden con el lado corto y el encuadre de 540 px).
+  const p = {...p0, ancho: Math.round(p0.ancho / 2), alto: Math.round(p0.alto / 2)};
   const t = Math.min(Number(e.momento ?? p.duracion * 0.4) || 0, p.duracion);
   const t0 = Date.now();
   try {
-    // La foto sale al tamaño del proyecto (1920×1080 o 1080×1920); se reduce aquí mismo a JPG de 480 px de ancho.
+    // La foto sale a media resolución (960×540 o 540×960); se reduce aquí mismo a JPG de 480 px de ancho.
     // Encuadre de referencia del editor: 540 px CSS de alto (960 de ancho en 16:9, 303,75 en 9:16), como en src/camara.ts.
     const anchoCss = (540 * p.ancho) / p.alto;
     const datos = await pag.evaluate(async ([p, t, ancho, anchoCss]) => {

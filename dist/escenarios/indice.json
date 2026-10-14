@@ -3,7 +3,7 @@
   "id": "mundo-2026",
   "numero": 1,
   "titulo": "El mundo en 2026",
-  "subtitulo": "Bloques, guerras y estrechos",
+  "subtitulo": "Cinco estrechos sostienen el comercio mundial",
   "tesis": "En 2026 la rivalidad entre bloques se juega en cinco estrechos por donde pasa el comercio mundial.",
   "duracion": 37,
   "miniatura": {
@@ -15,8 +15,8 @@
    "v": "escenarios/mundo-2026.9x16.json"
   },
   "momento": 10,
-  "fuentes": "Natural Earth · Escena esquemática · OTAN: 32 miembros (Suecia, 7-3-2024): nato.int · Member countries",
-  "avisos": "Estado de la guerra de Ucrania en octubre de 2026 (¿alto el fuego?): confirmar antes de publicar el rótulo «Guerra en Ucrania». · Ataques hutíes en Bab el-Mandeb: activos en 2024–2025; confirmar si siguen en 2026. · «80 % del comercio por mar» (locución): cifra habitual de la UNCTAD por volumen; citar el Review of Maritime Transport del año. · Pertenencia a los BRICS ampliados (Arabia Saudí no confirmada): por eso NO se colorean los BRICS."
+  "fuentes": "Natural Earth · OTAN: nato.int · Rutas: P. Benden (CC BY 4.0) · Población: GHS-POP 2025 (JRC, CC BY 4.0) · Frente: DeepStateMap · OTAN: 32 miembros (Suecia, 7-3-2024): nato.int · Member countries · Población: GHS-POP R2023A, estimación 2025: JRC, Comisión Europea (CC BY 4.0) · Territorio ocupado de Ucrania al 13-10-2026: DeepStateMap vía cyterat/deepstate-map-data",
+  "avisos": "La guerra de Ucrania sigue activa según los datos: DeepStateMap publicó la línea de frente del 13-10-2026. Si hubiera alto el fuego, cambiar el rótulo «Guerra en Ucrania». · Ataques hutíes en Bab el-Mandeb: activos en 2024–2025; el rótulo solo nombra el estrecho. · «Más del 80 % del comercio por mar, en volumen» (locución): cifra de la UNCTAD (Review of Maritime Transport); citar la edición del año. · BRICS ampliados: pertenencia de Arabia Saudí no confirmada, por eso NO se colorean los BRICS."
  },
  {
   "id": "urss-vs-eeuu",
@@ -33,9 +33,9 @@
    "h": "escenarios/urss-vs-eeuu.16x9.json",
    "v": "escenarios/urss-vs-eeuu.9x16.json"
   },
-  "momento": 10,
-  "fuentes": "Natural Earth · Fronteras actuales; Alemania dividida, aproximada · OTAN 1949 (12) + Grecia y Turquía 1952 + RFA 1955: nato.int · Muro de Berlín: 13-8-1961 a 9-11-1989: Bundesregierung / Stiftung Berliner Mauer · Disolución de la URSS: 26-12-1991: Declaración 142-N del Soviet de las Repúblicas",
-  "avisos": "«Sin guerra abierta entre ellas»: hubo choques encubiertos (pilotos soviéticos en Corea); la locución habla de guerra abierta, no de ningún disparo. · Alcance del misil R-12 (SS-4) de la crisis de 1962: las fuentes dan ~1 800–2 000 km. La zona se deja a 1 800 km; confirmar fuente o quitar. · Frontera RFA/RDA: aproximada con dos barridos rectos (oeste de 10,6° E y sur de 50,35° N, Baviera); el motor no tiene la frontera interior alemana real. · Afganistán sale en gris (tercero) y la flecha de 1979 es esquemática (Termez → Kabul)."
+  "momento": 9,
+  "fuentes": "Natural Earth · OTAN: nato.int · Afganistán: avance esquemático · Fronteras: historical-basemaps (GPL-3.0) · OTAN 1949 (12) + Grecia y Turquía 1952 + RFA 1955: nato.int · Pacto de Varsovia: 14-5-1955: Office of the Historian (history.state.gov) · Muro de Berlín: 13-8-1961 a 9-11-1989: Stiftung Berliner Mauer · Cayo Hueso–Cuba ≈ 150 km (90 millas): medido sobre Natural Earth (154 km) · Disolución de la URSS: 26-12-1991: Declaración 142-N del Sóviet de las Repúblicas",
+  "avisos": "«Sin guerra abierta entre ellas»: hubo choques encubiertos (pilotos soviéticos en Corea); la locución habla de guerra abierta. · Fronteras de 1956 de historical-basemaps (escala mundial): bordes aproximados. · China no se colorea: aliada de la URSS en los cincuenta y enfrentada a ella desde la ruptura de los sesenta. · La flecha de 1979 (Termez → Kabul) es esquemática."
  },
  {
   "id": "china-vs-eeuu",
@@ -53,8 +53,8 @@
    "v": "escenarios/china-vs-eeuu.9x16.json"
   },
   "momento": 9.5,
-  "fuentes": "Natural Earth · Gasto: SIPRI 2025 · Base de Yibuti (Ejército Popular de Liberación), abierta en 2017: Ministerio de Defensa de China / prensa 1-8-2017",
-  "avisos": "Cifras SIPRI 2024 (publicadas abr. 2025): EE. UU. 997 000 M$, China 314 000 M$ (estimación). Comprobar en la base de datos de SIPRI antes de publicar. · Posiciones de las bases: aproximadas a la instalación (±3 km). · «Casi todo su petróleo importado por Malaca»: proporción variable según la fuente (EIA da ~3/4 en años recientes); citarla o suavizar la locución."
+  "fuentes": "Natural Earth · Gasto militar: SIPRI (2025) · Bases: posición aprox. · Rutas: P. Benden (CC BY 4.0) · Gasto militar 2024: EE. UU. 997, China 314 (est.) miles de millones de $: SIPRI Fact Sheet, abril de 2025 · Base de Yibuti del Ejército Popular de Liberación, abierta el 1-8-2017: Ministerio de Defensa de China / prensa · Yokosuka, sede de la VII Flota: U.S. 7th Fleet (c7f.navy.mil)",
+  "avisos": "Cifras SIPRI de 2024 (publicadas en abril de 2025): EE. UU. 997 000 M$, China 314 000 M$ (estimación de SIPRI). En 2026 ya hay datos de 2025: actualizar si se publica como actual. · Posiciones de las bases: aproximadas a la instalación (±3 km). Posición de la VII Flota y de los destructores: esquemática. · «Gran parte de su petróleo importado» por Malaca: la proporción varía según la fuente; la locución no da cifra."
  },
  {
   "id": "iran",
@@ -71,9 +71,9 @@
    "h": "escenarios/iran.16x9.json",
    "v": "escenarios/iran.9x16.json"
   },
-  "momento": 17,
-  "fuentes": "Natural Earth · Petróleo: EIA (2024) · Trayectorias esquemáticas · Caída de Bashar al Asad: 8-12-2024: prensa internacional",
-  "avisos": "Coordenadas de Isfahán (Centro de Tecnología Nuclear): aproximadas (±10 km). Natanz y Fordo, ±3 km. · EIA: ~20 millones de barriles/día en 2024 ≈ 20 % del consumo mundial de líquidos petrolíferos. Confirmar en «World Oil Transit Chokepoints» (EIA, 2025). · Ataques de 13–24 de junio de 2025 (Israel desde el 13; EE. UU. el 22 contra Fordo, Natanz e Isfahán; Irán contra Al Udeid el 23; alto el fuego el 24). Fechas de prensa; confirmar. · Estado del programa nuclear y de las sanciones de la ONU en 2026 (mecanismo de restablecimiento activado en 2025): confirmar. · Las rutas de ataque son esquemáticas (no las trayectorias reales)."
+  "momento": 16,
+  "fuentes": "Natural Earth · Petróleo: EIA (2025) · Ataques y buques: esquema · Caída de Bashar al Asad: 8-12-2024: prensa internacional · Ataques de EE. UU. a Fordo, Natanz e Isfahán: 22-6-2025; respuesta iraní contra Al Udeid: 23-6-2025: Departamento de Defensa de EE. UU. / prensa · Ormuz ≈ 20 % del consumo mundial de petróleo (2024): U.S. Energy Information Administration",
+  "avisos": "Coordenadas de Isfahán (Centro de Tecnología Nuclear): aproximadas (±10 km). Natanz y Fordo, ±3 km. · EIA: unos 20 millones de barriles diarios por Ormuz en 2024, en torno a una quinta parte del consumo mundial de líquidos petrolíferos («Amid regional conflict, the Strait of Hormuz remains critical», EIA, junio de 2025). · Junio de 2025: Israel ataca desde el 13; EE. UU., el 22 (Fordo, Natanz, Isfahán); Irán contra Al Udeid el 23; alto el fuego el 24. · Población de Irán «unos noventa millones» (locución): estimación de 2024–2025, confirmar con la del año. · Rutas de ataque y posición de los buques: esquemáticas."
  },
  {
   "id": "taiwan",
@@ -90,9 +90,9 @@
    "h": "escenarios/taiwan.16x9.json",
    "v": "escenarios/taiwan.9x16.json"
   },
-  "momento": 9.5,
-  "fuentes": "Natural Earth · Zonas de maniobras esquemáticas · Kinmen y Matsu, bajo administración de Taiwán: Gobierno de Taiwán",
-  "avisos": "Anchura mínima del estrecho: se cita «~130 km» (la línea dibujada de Pingtan a Hsinchu mide lo que dé el generador). Confirmar fuente. · Zonas de maniobras: esquemáticas (no son los polígonos oficiales de Joint Sword-2024A/B ni Strait Thunder-2025A). La fuente lo dice. · Yonaguni–Taiwán ~110 km: cifra habitual (Ministerio de Defensa de Japón). Confirmar. · 23 millones de habitantes (locución): confirmar con el dato oficial del año."
+  "momento": 19,
+  "fuentes": "Natural Earth · Maniobras y buques: esquema · Rutas: P. Benden (CC BY 4.0) · Kinmen y Matsu, bajo administración de Taiwán: Gobierno de Taiwán · Sede de TSMC en el Parque Científico de Hsinchu: tsmc.com",
+  "avisos": "Anchura mínima del estrecho: «unos 130 km» (la línea dibujada de Pingtan a la costa de Hsinchu mide 133 km). · Zonas de maniobras y buques: esquemáticos (no son los polígonos oficiales de Joint Sword-2024A/B ni Strait Thunder-2025A). La fuente lo dice. · Yonaguni–Taiwán: unos 110 km (la línea dibujada mide 108 km). · 23 millones de habitantes (locución): confirmar con el dato oficial del año."
  },
  {
   "id": "guerra-fria-1945",
@@ -109,17 +109,17 @@
    "h": "escenarios/guerra-fria-1945.16x9.json",
    "v": "escenarios/guerra-fria-1945.9x16.json"
   },
-  "momento": 16.5,
-  "fuentes": "Natural Earth · Fronteras actuales; zonas de ocupación aproximadas · Encuentro en Torgau: 25-4-1945: U.S. Army Center of Military History · Yalta: 4–11 feb. 1945; Potsdam: 17 jul.–2 ago. 1945: Office of the Historian (history.state.gov) · Discurso del telón de acero: Fulton, 5-3-1946: International Churchill Society",
-  "avisos": "Zonas de ocupación: la soviética es lo que queda al este de 10,6° E y al norte de 50,35° N (dos barridos rectos); las tres occidentales no se separan entre sí (solo rótulos). · Línea Curzon: trazado aproximado (cuatro puntos). La frontera polaco-soviética de agosto de 1945 coincide casi con la actual. · Esfera soviética en 1945: Checoslovaquia no fue comunista hasta 1948; Hungría, Rumanía y Bulgaria tenían ocupación o control parcial. Se cuenta como «esfera», no como regímenes. · Alemania aparece con su frontera actual (≈ las cuatro zonas de 1945; sin Prusia Oriental ni los territorios al este del Oder-Neisse, que es lo correcto tras Potsdam)."
+  "momento": 14.5,
+  "fuentes": "Natural Earth · Encuentro en el Elba: esquema · Fronteras: historical-basemaps (GPL-3.0) · Encuentro en Torgau: 25-4-1945: U.S. Army Center of Military History · Yalta: 4–11 feb. 1945; Potsdam: 17 jul.–2 ago. 1945: Office of the Historian (history.state.gov) · Discurso del telón de acero: Fulton, 5-3-1946: International Churchill Society",
+  "avisos": "Fronteras de 1938 y 1945 de historical-basemaps (escala mundial): bordes aproximados. Austria también tuvo cuatro zonas de ocupación (los datos no las separan). · Esfera soviética en 1945: Checoslovaquia no fue comunista hasta 1948; Hungría, Rumanía y Bulgaria, con ocupación o control soviético. Se cuenta como «esfera», no como regímenes. · Líneas Oder-Neisse y Curzon: trazos de realce aproximados sobre las fronteras de 1945. · Fichas de Churchill, Roosevelt y Stalin: de emblema (sin retrato). Para retratos, fotos de Yalta del U.S. Army Signal Corps (dominio público) con el conector (ficha_lider)."
  },
  {
   "id": "primera-guerra-mundial",
   "numero": 7,
   "titulo": "1914",
   "subtitulo": "La guerra que nadie supo parar",
-  "tesis": "Un asesinato en Sarajevo activó dos bloques de alianzas y en cuatro meses Europa quedó partida por una trinchera de unos 700 km.",
-  "duracion": 42,
+  "tesis": "Un asesinato en Sarajevo activó dos bloques de alianzas y en cuatro meses Europa quedó partida por una línea de trincheras de unos 700 km.",
+  "duracion": 41,
   "miniatura": {
    "h": "escenarios/mini/primera-guerra-mundial-h.jpg",
    "v": "escenarios/mini/primera-guerra-mundial-v.jpg"
@@ -128,9 +128,9 @@
    "h": "escenarios/primera-guerra-mundial.16x9.json",
    "v": "escenarios/primera-guerra-mundial.9x16.json"
   },
-  "momento": 21.5,
-  "fuentes": "Natural Earth · Fronteras actuales (aproximación de 1914) · Atentado de Sarajevo: 28-6-1914: Imperial War Museums · EE. UU. declara la guerra: 6-4-1917: National Archives (EE. UU.) · Armisticio: 11-11-1918: Imperial War Museums · Verdún: 21-2 a 18-12-1916: Mémorial de Verdun",
-  "avisos": "Bloques con FRONTERAS ACTUALES y barridos: Austria-Hungría ≈ AUT+HUN+CZE+SVK+SVN+HRV+BIH + Galitzia (barridos en Polonia y Ucrania); falta Transilvania. Imperio ruso ≈ Rusia, Finlandia, Bálticos, Bielorrusia, Ucrania central y oriental, Moldavia y la Polonia del Congreso; Prusia (oeste de Polonia) en naranja. Imperio otomano = Turquía. Aproximado: con datos de 1914 sería exacto. · Longitud del frente occidental «~700 km»: cifra habitual (≈ 440 millas); confirmar fuente. · Trazado del frente de finales de 1914: 12 puntos aproximados. · Fichas alemanas sin bandera (la bandera actual de Alemania sería anacrónica)."
+  "momento": 9,
+  "fuentes": "Natural Earth · Frente de 1914: trazado aproximado · Fronteras: historical-basemaps (GPL-3.0) · Atentado de Sarajevo: 28-6-1914: Imperial War Museums · Imperio otomano en guerra: nov. 1914; Italia: 23-5-1915; Bulgaria: oct. 1915: Imperial War Museums · EE. UU. declara la guerra: 6-4-1917: National Archives (EE. UU.) · Armisticio: 11-11-1918: Imperial War Museums · Verdún: 21-2 a 18-12-1916: Mémorial de Verdun",
+  "avisos": "Fronteras de 1914 de historical-basemaps (escala mundial): bordes aproximados. · Longitud del frente occidental «unos 700 km» (tesis): cifra habitual (≈ 440 millas); confirmar fuente si se locuta. · Trazado del frente de finales de 1914: 12 puntos aproximados. · EE. UU. entró como «potencia asociada», no como miembro de la Entente; la leyenda lo simplifica. · Fichas alemanas sin bandera (la actual sería anacrónica)."
  },
  {
   "id": "segunda-guerra-mundial",
@@ -147,9 +147,9 @@
    "h": "escenarios/segunda-guerra-mundial.16x9.json",
    "v": "escenarios/segunda-guerra-mundial.9x16.json"
   },
-  "momento": 20.5,
-  "fuentes": "Natural Earth · Fronteras actuales; avances esquemáticos · Invasión de Polonia 1-9-1939; URSS 17-9-1939: Imperial War Museums · Barbarroja 22-6-1941: Imperial War Museums · Operación Urano 19-11-1942: Imperial War Museums · Día D 6-6-1944 (Utah, Omaha, Gold, Juno, Sword): The National WWII Museum",
-  "avisos": "Fronteras actuales: Polonia 1939 se extendía hasta Leópolis y Vilna; la URSS de 1941 incluía los Bálticos y Besarabia (anexionados en 1940). Usar datos de 1938/1941. · Reparto de Polonia como dos barridos rectos a 21,6° E: la línea germano-soviética real seguía el Bug. · Francia ocupada: barrido recto hasta 46,9° N; la línea de demarcación real bajaba por la costa atlántica hasta España. · Color de la URSS: neutro (gris) en 1939–41 (pacto Mólotov-Ribbentrop) y verde (aliada) desde 1941. Se probó en rojo (bloque): un país entero en rojo saturado tapaba las flechas y no se leía. · Kaliningrado (Königsberg) era alemán: se pinta naranja con un barrido de Rusia al oeste de 22,95° E (ese barrido también pinta Chukotka, fuera de cuadro). · Bálticos: independientes en 1939, anexionados por la URSS en 1940; aquí van con la URSS desde el principio."
+  "momento": 18,
+  "fuentes": "Natural Earth · Avances: esquema · Fronteras: historical-basemaps (GPL-3.0) · Invasión de Polonia 1-9-1939; URSS 17-9-1939: Imperial War Museums · Barbarroja 22-6-1941: Imperial War Museums · Operación Urano 19-11-1942: Imperial War Museums · Día D 6-6-1944 (Utah, Omaha, Gold, Juno, Sword): The National WWII Museum · Rendición de Alemania: 8-5-1945: Imperial War Museums",
+  "avisos": "Fronteras de 1938: Bohemia y Moravia fueron protectorado alemán desde marzo de 1939 y Eslovaquia, estado cliente; Albania, ocupada por Italia en abril de 1939. Se pintan como territorio del Eje. · Reparto de Polonia como dos barridos rectos a 22,9° E: la línea germano-soviética real seguía el Narew, el Bug y el San (aprox.). · Francia ocupada: barrido recto hasta 46,9° N; la línea de demarcación real bajaba por la costa atlántica hasta España. · Bálticos: independientes en 1939, anexionados por la URSS en 1940; aquí van con la URSS desde 1941. · Color de la URSS: gris en 1939–41 (pacto Mólotov-Ribbentrop) y verde (aliada) desde 1941. · Rumanía, Hungría y Bulgaria: se unen al Pacto Tripartito entre noviembre de 1940 y marzo de 1941; Finlandia, cobeligerante, no se colorea."
  },
  {
   "id": "vietnam-1956",
@@ -166,9 +166,9 @@
    "h": "escenarios/vietnam-1956.16x9.json",
    "v": "escenarios/vietnam-1956.9x16.json"
   },
-  "momento": 22,
-  "fuentes": "Natural Earth · Línea de demarcación aproximada al paralelo 17 · Dien Bien Phu cae el 7-5-1954: Office of the Historian (history.state.gov) · Acuerdos de Ginebra: 21-7-1954: Office of the Historian",
-  "avisos": "Número de desplazados al sur (1954–55): las cifras van de ~800 000 a ~1 000 000 según la fuente → la pieza no da cifra. · La línea de demarcación seguía el río Ben Hai y luego una recta hasta Laos (≈ 17° N); aquí es una recta en 17,0° N. · Proclamación de la República de Vietnam: 26-10-1955 (tras el referéndum del 23-10-1955). Confirmar. · Elecciones de Ginebra previstas para julio de 1956: Declaración final de la Conferencia de Ginebra (21-7-1954), punto 7. · La ruta de apoyo chino (Nanning → Hanói) es esquemática."
+  "momento": 16.5,
+  "fuentes": "Natural Earth · Línea de demarcación: trazado aprox. (±3 km) · Fronteras: historical-basemaps (GPL-3.0) · Dien Bien Phu cae el 7-5-1954: Office of the Historian (history.state.gov) · Acuerdos de Ginebra: 21-7-1954 (elecciones en julio de 1956, Declaración final, punto 7): Office of the Historian · Proclamación de la República de Vietnam: 26-10-1955: Office of the Historian",
+  "avisos": "Número de desplazados al sur (1954–55): las cifras van de unos 800 000 a cerca de 1 000 000 según la fuente → la pieza no da cifra. · La línea de demarcación seguía el río Ben Hai y luego una recta hasta Laos (≈ 17° N): trazado aproximado (±3 km). · Fronteras de 1945 y 1956 de historical-basemaps; Vietnam del Norte y del Sur, construidos aparte (Natural Earth cortado en la línea). · La ruta de apoyo chino (Nanning → Hanói) es esquemática."
  },
  {
   "id": "ucrania-1945",
@@ -185,16 +185,16 @@
    "h": "escenarios/ucrania-1945.16x9.json",
    "v": "escenarios/ucrania-1945.9x16.json"
   },
-  "momento": 20.5,
-  "fuentes": "Natural Earth · Fronteras actuales; anexiones aproximadas · Ucrania y Bielorrusia, miembros fundadores de la ONU (Carta en vigor 24-10-1945): un.org · Member States · Crimea pasa a la RSS de Ucrania: 19-2-1954: Decreto del Presídium del Sóviet Supremo · Yalta: 4–11 feb. 1945: history.state.gov",
-  "avisos": "El motor dibuja Crimea dentro de Rusia (Natural Earth de facto): en 1945 era de la RSFS de Rusia (hasta 1954), así que el mapa es correcto PARA 1945 por casualidad. · Franja anexionada al oeste: un barrido recto (línea ~26,2° E en el Zbruch hasta ~27,4° E al norte). La frontera polaco-soviética de 1921–1939 no era recta. · Budjak (sur de Besarabia): una zona rayada circular, no el contorno real. · Transcarpatia: tratado soviético-checoslovaco del 29-6-1945. Confirmar. · Frontera polaco-soviética: acuerdo del 16-8-1945; hubo un canje de territorios en 1951 (no se muestra). · Víctimas de la guerra en Ucrania: estimaciones muy dispares → la pieza no da cifra."
+  "momento": 5,
+  "fuentes": "Natural Earth · Frontera polaco-soviética: trazado aprox. · Fronteras: historical-basemaps (GPL-3.0) · Ucrania y Bielorrusia, miembros fundadores de la ONU (Carta en vigor 24-10-1945): un.org · Member States · Crimea pasa a la RSS de Ucrania: 19-2-1954: Decreto del Presídium del Sóviet Supremo · Yalta: 4–11 feb. 1945: history.state.gov",
+  "avisos": "Fronteras de 1938 de historical-basemaps y RSS de Ucrania de 1945 (Natural Earth sin Crimea): no recogen el canje de 1951 con Polonia ni la isla de las Serpientes (1948). · Transcarpatia: tratado soviético-checoslovaco del 29-6-1945. · Frontera polaco-soviética: acuerdo del 16-8-1945 (la línea roja es un realce aproximado). · Víctimas de la guerra en Ucrania: estimaciones muy dispares → la pieza no da cifra."
  },
  {
   "id": "ucrania-2026",
   "numero": 11,
   "titulo": "Ucrania, 2026",
   "subtitulo": "Una guerra por kilómetros",
-  "tesis": "Más de cuatro años después de la invasión a gran escala, la guerra se libra por kilómetros en el Donbás y por la energía en todo el país.",
+  "tesis": "Más de cuatro años y medio después de la invasión a gran escala, la guerra se libra por kilómetros en el Donbás y por la energía en todo el país.",
   "duracion": 43,
   "miniatura": {
    "h": "escenarios/mini/ucrania-2026-h.jpg",
@@ -204,8 +204,8 @@
    "h": "escenarios/ucrania-2026.16x9.json",
    "v": "escenarios/ucrania-2026.9x16.json"
   },
-  "momento": 15.5,
-  "fuentes": "Natural Earth · Frente aproximado (sustituir por el de la fecha) · Trayectorias esquemáticas · Destrucción de la presa de Kajovka: 6-6-2023: ONU / OIEA · Central de Zaporiyia ocupada desde marzo de 2022: OIEA",
-  "avisos": "EL FRENTE ES UNA APROXIMACIÓN de 2025 hecha con dos barridos rectos: hay que sustituirlo por el contorno a la fecha (DeepStateMap, ISW/CTP) antes de publicar. · Estado de la guerra en octubre de 2026 (¿alto el fuego, negociaciones?): confirmar antes de usar la locución en presente. · «Una quinta parte del país»: ~18–20 % según la fuente y la fecha (incluye Crimea). Citarla o quitarla. · Pokrovsk, Kramatorsk y Sloviansk: control a fecha incierto; el buscador de lugares no tiene Pokrovsk (Ucrania) y devolvería Pokrovsk de Yakutia. · Natural Earth dibuja Crimea dentro de Rusia: el rótulo «ocupada desde 2014» lo aclara. · Con frentes rectos, la orilla izquierda del embalse de Kajovka (central de Zaporiyia) queda en verde: la ficha nuclear naranja y su rótulo dicen que está ocupada, pero el color no. Kramatorsk y Sloviansk quedan en verde; Svatove, en naranja; Orijiv y Pokrovsk, en el límite. · Rutas de drones: esquemáticas."
+  "momento": 11,
+  "fuentes": "Natural Earth · Drones: trayectorias esquemáticas · Frente: DeepStateMap · Territorio ocupado: 8-7-2024, 2-1-2025, 1-1-2026 y 13-10-2026: DeepStateMap vía cyterat/deepstate-map-data (GPL-3.0) · Kramatorsk, bajo control ucraniano el 13-10-2026: DeepStateMap · Destrucción de la presa de Kajovka: 6-6-2023: ONU / OIEA · Central de Zaporiyia ocupada desde marzo de 2022: OIEA",
+  "avisos": "Territorio ocupado y línea de frente: DeepStateMap (13-10-2026). Uso informativo: DeepStateMap no publica licencia abierta. · «≈ 19,6 %» sale de dividir el área ocupada el 13-10-2026 (unos 117 000 km²) entre la de Ucrania con Crimea, medidas sobre los polígonos simplificados: aproximado (otras fuentes dan 18–20 %). · Estado de la guerra: la línea de frente del 13-10-2026 indica combates activos; revisar la locución en presente antes de publicar. · Plano 1 (febrero de 2022): Crimea sale con Rusia (ocupada desde 2014); la parte del Donbás ocupada desde 2014 no se distingue. · Rutas de drones y posición del buque ruso: esquemáticas."
  }
 ]

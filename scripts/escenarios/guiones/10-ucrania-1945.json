@@ -1,0 +1,498 @@
+{
+ "id": "ucrania-1945",
+ "numero": 10,
+ "titulo": "Ucrania, 1945",
+ "subtitulo": "Las fronteras que dibujó la guerra",
+ "tesis": "Ucrania salió de 1945 devastada pero con casi todas sus fronteras actuales, trazadas entre 1939 y 1945; Crimea llegaría en 1954.",
+ "paleta": {
+  "adversario": "RSS de Ucrania",
+  "neutro": "Resto de la URSS",
+  "neutral": "Vecinos",
+  "bloque": "Fronteras y ciudades destruidas"
+ },
+ "colores": {
+  "adversario": "#E29D64",
+  "neutro": "#9A9084",
+  "neutral": "#D2C3B4",
+  "bloque": "#DD2736"
+ },
+ "fuente": "Natural Earth · Frontera polaco-soviética: trazado aprox.",
+ "horizontal": {
+  "formato": "1920x1080",
+  "duracion": 43,
+  "inclinacion": 58,
+  "fuente": "Natural Earth · Frontera polaco-soviética: trazado aprox. · Fronteras: historical-basemaps (GPL-3.0)",
+  "planos": [
+   {
+    "n": 1,
+    "desde": 0,
+    "hasta": 6,
+    "tipo": "establecer",
+    "cuenta": "La RSS de Ucrania en 1945.",
+    "locucion": "Ucrania, 1945. Una república soviética arrasada por la guerra.",
+    "camara": {
+     "centro": [
+      31,
+      48.6
+     ],
+     "zoom": [
+      4.9,
+      5.17
+     ],
+     "rumbo": [
+      -8,
+      -12.49
+     ],
+     "inclinacion": 58,
+     "corte": false
+    },
+    "elementos": [
+     "0.4 s · titulo: Ucrania, 1945",
+     "0.0 s · epoca: 1945",
+     "4.2 s · fecha: ",
+     "1.2 s · leyenda: ",
+     "1.6 s · pais (neutro): URSS — Resto de la URSS",
+     "0.8 s · pais (adversario): RSS de Ucrania — RSS de Ucrania",
+     "2.2 s · pais (neutral): Polonia — Vecinos",
+     "2.3 s · pais (neutral): Rumania — Vecinos",
+     "2.4 s · pais (neutral): Hungría — Vecinos",
+     "2.5 s · pais (neutral): Checoslovaquia — Vecinos"
+    ]
+   },
+   {
+    "n": 2,
+    "desde": 6,
+    "hasta": 12,
+    "tipo": "deriva",
+    "cuenta": "Antes de la guerra (1938) y lo que ganó al oeste entre 1939 y 1945.",
+    "locucion": "Pero más grande que nunca: Galitzia y Volinia, polacas hasta 1939; Bucovina, rumana hasta 1940…",
+    "camara": {
+     "centro": [
+      25,
+      49.6
+     ],
+     "zoom": [
+      6,
+      6.06
+     ],
+     "rumbo": [
+      15,
+      13.2
+     ],
+     "inclinacion": 58,
+     "corte": true
+    },
+    "elementos": [
+     "6.4 s · epoca: 1938",
+     "11.2 s · epoca: 1945",
+     "6.4 s · pais (neutro): URSS — Resto de la URSS",
+     "6.4 s · pais (#C7B299): Polonia — Polonia, Rumanía y Checoslovaquia (1938)",
+     "6.4 s · pais (#C7B299): Rumania — Polonia, Rumanía y Checoslovaquia (1938)",
+     "6.4 s · pais (#C7B299): Checoslovaquia — Polonia, Rumanía y Checoslovaquia (1938)",
+     "7.6 s · texto: Polonia hasta 1939",
+     "8.2 s · texto: Rumanía hasta 1940"
+    ]
+   },
+   {
+    "n": 3,
+    "desde": 12,
+    "hasta": 17,
+    "tipo": "acercar",
+    "cuenta": "Transcarpatia: de Checoslovaquia, junio de 1945.",
+    "locucion": "…y Transcarpatia, cedida por Checoslovaquia en junio de 1945.",
+    "camara": {
+     "centro": [
+      23,
+      48.5
+     ],
+     "zoom": [
+      7,
+      7.299
+     ],
+     "rumbo": [
+      -15,
+      -18.74
+     ],
+     "inclinacion": 58,
+     "corte": true
+    },
+    "elementos": [
+     "12.6 s · texto: De Checoslovaquia · jun. 1945",
+     "13.0 s · pin (bloque): Úzhgorod"
+    ]
+   },
+   {
+    "n": 4,
+    "desde": 17,
+    "hasta": 23,
+    "tipo": "establecer",
+    "cuenta": "La frontera con Polonia (agosto de 1945) y Leópolis.",
+    "locucion": "En agosto se fija la frontera con Polonia. Leópolis, polaca hasta 1939, queda del lado soviético.",
+    "camara": {
+     "centro": [
+      23.6,
+      50.5
+     ],
+     "zoom": [
+      6.3,
+      6.57
+     ],
+     "rumbo": [
+      20,
+      15.51
+     ],
+     "inclinacion": 58,
+     "corte": true
+    },
+    "elementos": [
+     "17.4 s · ruta (bloque): Frontera polaco-soviética 1945",
+     "18.6 s · pin (bloque): Leópolis (polaca hasta 1939)",
+     "18.2 s · texto: Frontera de agosto de 1945"
+    ]
+   },
+   {
+    "n": 5,
+    "desde": 23,
+    "hasta": 29,
+    "tipo": "acercar",
+    "cuenta": "Crimea: Yalta, febrero de 1945; aún rusa (hasta 1954).",
+    "locucion": "Crimea, donde se reúnen Stalin, Roosevelt y Churchill, todavía no es ucraniana.",
+    "camara": {
+     "centro": [
+      34.3,
+      44.9
+     ],
+     "zoom": [
+      6.6,
+      6.9
+     ],
+     "rumbo": [
+      -12,
+      -16.49
+     ],
+     "inclinacion": 58,
+     "corte": true
+    },
+    "elementos": [
+     "23.4 s · pin (bloque): Yalta · feb. 1945",
+     "24.2 s · texto: Crimea: rusa hasta 1954"
+    ]
+   },
+   {
+    "n": 6,
+    "desde": 29,
+    "hasta": 35,
+    "tipo": "establecer",
+    "cuenta": "Las ciudades liberadas y destruidas.",
+    "locucion": "Kiev, Járkov, Odesa, Sebastopol: liberadas, pero en ruinas.",
+    "camara": {
+     "centro": [
+      32,
+      48.8
+     ],
+     "zoom": [
+      5.2,
+      5.47
+     ],
+     "rumbo": [
+      10,
+      5.51
+     ],
+     "inclinacion": 58,
+     "corte": true
+    },
+    "elementos": [
+     "29.6 s · zona: ",
+     "30.0 s · zona: ",
+     "30.4 s · zona: ",
+     "30.8 s · zona: ",
+     "29.8 s · texto: Kiev",
+     "30.2 s · texto: Járkov",
+     "30.6 s · texto: Odesa",
+     "31.0 s · texto: Sebastopol"
+    ]
+   },
+   {
+    "n": 7,
+    "desde": 35,
+    "hasta": 43,
+    "tipo": "alejar",
+    "cuenta": "Octubre de 1945: miembro fundador de la ONU.",
+    "locucion": "Y en octubre, la RSS de Ucrania es miembro fundador de las Naciones Unidas.",
+    "camara": {
+     "centro": [
+      31,
+      49
+     ],
+     "zoom": [
+      4.5,
+      4.2
+     ],
+     "rumbo": [
+      -10,
+      -4.75
+     ],
+     "inclinacion": 58,
+     "corte": true
+    },
+    "elementos": [
+     "36.8 s · titulo: 24 de octubre de 1945"
+    ]
+   }
+  ],
+  "avisos": []
+ },
+ "vertical": {
+  "formato": "1080x1920",
+  "duracion": 43,
+  "inclinacion": 62,
+  "fuente": "Natural Earth · Fronteras: historical-basemaps (GPL-3.0)",
+  "planos": [
+   {
+    "n": 1,
+    "desde": 0,
+    "hasta": 6,
+    "tipo": "establecer",
+    "cuenta": "La RSS de Ucrania en 1945.",
+    "locucion": "Ucrania, 1945. Una república soviética arrasada por la guerra.",
+    "camara": {
+     "centro": [
+      31,
+      48.6
+     ],
+     "zoom": [
+      4.1,
+      4.37
+     ],
+     "rumbo": [
+      -8,
+      -12.49
+     ],
+     "inclinacion": 62,
+     "corte": false
+    },
+    "elementos": [
+     "0.4 s · titulo: Ucrania, 1945",
+     "0.0 s · epoca: 1945",
+     "4.2 s · fecha: ",
+     "1.2 s · leyenda: ",
+     "1.6 s · pais (neutro): URSS — Resto de la URSS",
+     "0.8 s · pais (adversario): RSS de Ucrania — RSS de Ucrania",
+     "2.2 s · pais (neutral): Polonia — Vecinos",
+     "2.3 s · pais (neutral): Rumania — Vecinos",
+     "2.4 s · pais (neutral): Hungría — Vecinos",
+     "2.5 s · pais (neutral): Checoslovaquia — Vecinos"
+    ]
+   },
+   {
+    "n": 2,
+    "desde": 6,
+    "hasta": 12,
+    "tipo": "deriva",
+    "cuenta": "Antes de la guerra (1938) y lo que ganó al oeste entre 1939 y 1945.",
+    "locucion": "Pero más grande que nunca: Galitzia y Volinia, polacas hasta 1939; Bucovina, rumana hasta 1940…",
+    "camara": {
+     "centro": [
+      25,
+      49.6
+     ],
+     "zoom": [
+      5.2,
+      5.26
+     ],
+     "rumbo": [
+      15,
+      13.2
+     ],
+     "inclinacion": 62,
+     "corte": true
+    },
+    "elementos": [
+     "6.4 s · epoca: 1938",
+     "11.2 s · epoca: 1945",
+     "6.4 s · pais (neutro): URSS — Resto de la URSS",
+     "6.4 s · pais (#C7B299): Polonia — Polonia, Rumanía y Checoslovaquia (1938)",
+     "6.4 s · pais (#C7B299): Rumania — Polonia, Rumanía y Checoslovaquia (1938)",
+     "6.4 s · pais (#C7B299): Checoslovaquia — Polonia, Rumanía y Checoslovaquia (1938)",
+     "7.6 s · texto: Polonia hasta 1939",
+     "8.2 s · texto: Rumanía hasta 1940"
+    ]
+   },
+   {
+    "n": 3,
+    "desde": 12,
+    "hasta": 17,
+    "tipo": "acercar",
+    "cuenta": "Transcarpatia: de Checoslovaquia, junio de 1945.",
+    "locucion": "…y Transcarpatia, cedida por Checoslovaquia en junio de 1945.",
+    "camara": {
+     "centro": [
+      23,
+      48.5
+     ],
+     "zoom": [
+      6.2,
+      6.499
+     ],
+     "rumbo": [
+      -15,
+      -18.74
+     ],
+     "inclinacion": 62,
+     "corte": true
+    },
+    "elementos": [
+     "12.6 s · texto: Checoslovaquia · 1945",
+     "13.0 s · pin (bloque): Úzhgorod"
+    ]
+   },
+   {
+    "n": 4,
+    "desde": 17,
+    "hasta": 23,
+    "tipo": "establecer",
+    "cuenta": "La frontera con Polonia (agosto de 1945) y Leópolis.",
+    "locucion": "En agosto se fija la frontera con Polonia. Leópolis, polaca hasta 1939, queda del lado soviético.",
+    "camara": {
+     "centro": [
+      23.6,
+      50.5
+     ],
+     "zoom": [
+      5.5,
+      5.77
+     ],
+     "rumbo": [
+      20,
+      15.51
+     ],
+     "inclinacion": 62,
+     "corte": true
+    },
+    "elementos": [
+     "17.4 s · ruta (bloque): Frontera polaco-soviética 1945",
+     "18.6 s · pin (bloque): Leópolis",
+     "18.2 s · texto: Agosto de 1945"
+    ]
+   },
+   {
+    "n": 5,
+    "desde": 23,
+    "hasta": 29,
+    "tipo": "acercar",
+    "cuenta": "Crimea: Yalta, febrero de 1945; aún rusa (hasta 1954).",
+    "locucion": "Crimea, donde se reúnen Stalin, Roosevelt y Churchill, todavía no es ucraniana.",
+    "camara": {
+     "centro": [
+      34.3,
+      44.9
+     ],
+     "zoom": [
+      5.8,
+      6.1
+     ],
+     "rumbo": [
+      -12,
+      -16.49
+     ],
+     "inclinacion": 62,
+     "corte": true
+    },
+    "elementos": [
+     "23.4 s · pin (bloque): Yalta · feb. 1945",
+     "24.2 s · texto: Crimea: rusa hasta 1954"
+    ]
+   },
+   {
+    "n": 6,
+    "desde": 29,
+    "hasta": 35,
+    "tipo": "establecer",
+    "cuenta": "Las ciudades liberadas y destruidas.",
+    "locucion": "Kiev, Járkov, Odesa, Sebastopol: liberadas, pero en ruinas.",
+    "camara": {
+     "centro": [
+      32,
+      48.8
+     ],
+     "zoom": [
+      4.4,
+      4.67
+     ],
+     "rumbo": [
+      10,
+      5.51
+     ],
+     "inclinacion": 62,
+     "corte": true
+    },
+    "elementos": [
+     "29.6 s · zona: ",
+     "30.0 s · zona: ",
+     "30.4 s · zona: ",
+     "30.8 s · zona: ",
+     "29.8 s · texto: Kiev",
+     "30.2 s · texto: Járkov",
+     "30.6 s · texto: Odesa",
+     "31.0 s · texto: Sebastopol"
+    ]
+   },
+   {
+    "n": 7,
+    "desde": 35,
+    "hasta": 43,
+    "tipo": "alejar",
+    "cuenta": "Octubre de 1945: miembro fundador de la ONU.",
+    "locucion": "Y en octubre, la RSS de Ucrania es miembro fundador de las Naciones Unidas.",
+    "camara": {
+     "centro": [
+      31,
+      49
+     ],
+     "zoom": [
+      3.7,
+      3.4
+     ],
+     "rumbo": [
+      -10,
+      -4.75
+     ],
+     "inclinacion": 62,
+     "corte": true
+    },
+    "elementos": [
+     "36.8 s · titulo: 24 de octubre de 1945"
+    ]
+   }
+  ],
+  "avisos": []
+ },
+ "diferencias_9x16": [
+  "Ucrania es horizontal: en 9:16 el plano 1 la corta por los dos lados; centrado en Kiev–Dnipró.",
+  "Planos 2–4 (anexiones del oeste) encajan bien en vertical (Volinia arriba, Transcarpatia y Bucovina abajo).",
+  "Rótulos de anexión a 12 px."
+ ],
+ "hechos_inciertos": [
+  "Fronteras de 1938 de historical-basemaps y RSS de Ucrania de 1945 (Natural Earth sin Crimea): no recogen el canje de 1951 con Polonia ni la isla de las Serpientes (1948).",
+  "Transcarpatia: tratado soviético-checoslovaco del 29-6-1945.",
+  "Frontera polaco-soviética: acuerdo del 16-8-1945 (la línea roja es un realce aproximado).",
+  "Víctimas de la guerra en Ucrania: estimaciones muy dispares → la pieza no da cifra."
+ ],
+ "datos_que_faltan": [
+  "Bandera de la RSS de Ucrania (1937–1949) y de la URSS."
+ ],
+ "verificacion": [
+  {
+   "dato": "Ucrania y Bielorrusia, miembros fundadores de la ONU (Carta en vigor 24-10-1945)",
+   "fuente": "un.org · Member States"
+  },
+  {
+   "dato": "Crimea pasa a la RSS de Ucrania: 19-2-1954",
+   "fuente": "Decreto del Presídium del Sóviet Supremo"
+  },
+  {
+   "dato": "Yalta: 4–11 feb. 1945",
+   "fuente": "history.state.gov"
+  }
+ ]
+}

@@ -17,7 +17,7 @@
   "etiquetasPaises": true,
   "soloHistoria": true,
   "modelos3d": true,
-  "ciudades": true,
+  "ciudades": false,
   "rios": false,
   "provincias": false,
   "mares": true,
@@ -28,7 +28,7 @@
   "etalonaje": 0,
   "idioma": "es"
  },
- "fuente": "Natural Earth · Escena esquemática · Rutas: P. Benden (CC BY 4.0)",
+ "fuente": "Natural Earth · Rutas: P. Benden (CC BY 4.0) · Población: GHS-POP 2025 (JRC, CC BY 4.0)",
  "preset": null,
  "marca": null,
  "camara": [
@@ -39,7 +39,7 @@
     40,
     30
    ],
-   "zoom": 1.3,
+   "zoom": 1.8,
    "rumbo": 0,
    "inclinacion": 50,
    "curva": "lineal",
@@ -52,7 +52,7 @@
     40,
     30
    ],
-   "zoom": 1.57,
+   "zoom": 2.07,
    "rumbo": -4.49,
    "inclinacion": 50,
    "curva": "lineal",
@@ -170,10 +170,10 @@
    "id": "k10",
    "t": 29,
    "centro": [
-    50,
+    58,
     22
    ],
-   "zoom": 1.3,
+   "zoom": 1.35,
    "rumbo": -5,
    "inclinacion": 50,
    "curva": "lineal",
@@ -184,10 +184,10 @@
    "id": "k11",
    "t": 36,
    "centro": [
-    50,
+    58,
     22
    ],
-   "zoom": 1.1,
+   "zoom": 1.15,
    "rumbo": 0.25,
    "inclinacion": 50,
    "curva": "lineal",
@@ -196,7 +196,7 @@
  ],
  "elementos": [
   {
-   "id": "e001l",
+   "id": "e001o",
    "desde": 0.4,
    "hasta": 4,
    "oculto": false,
@@ -208,9 +208,28 @@
    "fundido": 0.4
   },
   {
-   "id": "e001m",
-   "desde": 0.9,
+   "id": "e001p",
+   "desde": 4.2,
    "hasta": null,
+   "oculto": false,
+   "tipo": "fecha",
+   "nombre": "Fecha OCT 2026",
+   "texto": "OCT 2026",
+   "fundido": 0.4
+  },
+  {
+   "id": "e001q",
+   "desde": 6.3,
+   "hasta": 31,
+   "oculto": false,
+   "tipo": "leyenda",
+   "nombre": "Leyenda",
+   "fundido": 0.5
+  },
+  {
+   "id": "e001r",
+   "desde": 4.2,
+   "hasta": 30.4,
    "oculto": false,
    "tipo": "capa",
    "nombre": "Rutas marítimas",
@@ -228,11 +247,11 @@
    },
    "revela": 2.5,
    "direccion": 90,
-   "credito": "Shipping lanes: Paul Benden, CC BY 4.0",
+   "credito": "Rutas: P. Benden (CC BY 4.0)",
    "fundido": 0.6
   },
   {
-   "id": "e001n",
+   "id": "e001s",
    "desde": 6.3,
    "hasta": null,
    "oculto": false,
@@ -243,10 +262,11 @@
    "opacidad": 1,
    "borde": true,
    "pulso": false,
-   "fundido": 0.6
+   "fundido": 0.6,
+   "bando": "OTAN (32 países)"
   },
   {
-   "id": "e001o",
+   "id": "e001t",
    "desde": 6.34,
    "hasta": null,
    "oculto": false,
@@ -257,10 +277,11 @@
    "opacidad": 1,
    "borde": true,
    "pulso": false,
-   "fundido": 0.6
+   "fundido": 0.6,
+   "bando": "OTAN (32 países)"
   },
   {
-   "id": "e001p",
+   "id": "e001u",
    "desde": 6.38,
    "hasta": null,
    "oculto": false,
@@ -271,10 +292,11 @@
    "opacidad": 1,
    "borde": true,
    "pulso": false,
-   "fundido": 0.6
+   "fundido": 0.6,
+   "bando": "OTAN (32 países)"
   },
   {
-   "id": "e001q",
+   "id": "e001v",
    "desde": 6.42,
    "hasta": null,
    "oculto": false,
@@ -285,10 +307,11 @@
    "opacidad": 1,
    "borde": true,
    "pulso": false,
-   "fundido": 0.6
+   "fundido": 0.6,
+   "bando": "OTAN (32 países)"
   },
   {
-   "id": "e001r",
+   "id": "e001w",
    "desde": 6.46,
    "hasta": null,
    "oculto": false,
@@ -299,10 +322,11 @@
    "opacidad": 1,
    "borde": true,
    "pulso": false,
-   "fundido": 0.6
+   "fundido": 0.6,
+   "bando": "OTAN (32 países)"
   },
   {
-   "id": "e001s",
+   "id": "e001x",
    "desde": 6.5,
    "hasta": null,
    "oculto": false,
@@ -313,10 +337,11 @@
    "opacidad": 1,
    "borde": true,
    "pulso": false,
-   "fundido": 0.6
+   "fundido": 0.6,
+   "bando": "OTAN (32 países)"
   },
   {
-   "id": "e001t",
+   "id": "e001y",
    "desde": 6.54,
    "hasta": null,
    "oculto": false,
@@ -327,10 +352,11 @@
    "opacidad": 1,
    "borde": true,
    "pulso": false,
-   "fundido": 0.6
+   "fundido": 0.6,
+   "bando": "OTAN (32 países)"
   },
   {
-   "id": "e001u",
+   "id": "e001z",
    "desde": 6.58,
    "hasta": null,
    "oculto": false,
@@ -341,10 +367,11 @@
    "opacidad": 1,
    "borde": true,
    "pulso": false,
-   "fundido": 0.6
+   "fundido": 0.6,
+   "bando": "OTAN (32 países)"
   },
   {
-   "id": "e001v",
+   "id": "e0020",
    "desde": 6.62,
    "hasta": null,
    "oculto": false,
@@ -355,10 +382,11 @@
    "opacidad": 1,
    "borde": true,
    "pulso": false,
-   "fundido": 0.6
+   "fundido": 0.6,
+   "bando": "OTAN (32 países)"
   },
   {
-   "id": "e001w",
+   "id": "e0021",
    "desde": 6.66,
    "hasta": null,
    "oculto": false,
@@ -369,10 +397,11 @@
    "opacidad": 1,
    "borde": true,
    "pulso": false,
-   "fundido": 0.6
+   "fundido": 0.6,
+   "bando": "OTAN (32 países)"
   },
   {
-   "id": "e001x",
+   "id": "e0022",
    "desde": 6.7,
    "hasta": null,
    "oculto": false,
@@ -383,10 +412,11 @@
    "opacidad": 1,
    "borde": true,
    "pulso": false,
-   "fundido": 0.6
+   "fundido": 0.6,
+   "bando": "OTAN (32 países)"
   },
   {
-   "id": "e001y",
+   "id": "e0023",
    "desde": 6.74,
    "hasta": null,
    "oculto": false,
@@ -397,10 +427,11 @@
    "opacidad": 1,
    "borde": true,
    "pulso": false,
-   "fundido": 0.6
+   "fundido": 0.6,
+   "bando": "OTAN (32 países)"
   },
   {
-   "id": "e001z",
+   "id": "e0024",
    "desde": 6.78,
    "hasta": null,
    "oculto": false,
@@ -411,10 +442,11 @@
    "opacidad": 1,
    "borde": true,
    "pulso": false,
-   "fundido": 0.6
+   "fundido": 0.6,
+   "bando": "OTAN (32 países)"
   },
   {
-   "id": "e0020",
+   "id": "e0025",
    "desde": 6.82,
    "hasta": null,
    "oculto": false,
@@ -425,10 +457,11 @@
    "opacidad": 1,
    "borde": true,
    "pulso": false,
-   "fundido": 0.6
+   "fundido": 0.6,
+   "bando": "OTAN (32 países)"
   },
   {
-   "id": "e0021",
+   "id": "e0026",
    "desde": 6.86,
    "hasta": null,
    "oculto": false,
@@ -439,10 +472,11 @@
    "opacidad": 1,
    "borde": true,
    "pulso": false,
-   "fundido": 0.6
+   "fundido": 0.6,
+   "bando": "OTAN (32 países)"
   },
   {
-   "id": "e0022",
+   "id": "e0027",
    "desde": 6.9,
    "hasta": null,
    "oculto": false,
@@ -453,10 +487,11 @@
    "opacidad": 1,
    "borde": true,
    "pulso": false,
-   "fundido": 0.6
+   "fundido": 0.6,
+   "bando": "OTAN (32 países)"
   },
   {
-   "id": "e0023",
+   "id": "e0028",
    "desde": 6.94,
    "hasta": null,
    "oculto": false,
@@ -467,10 +502,11 @@
    "opacidad": 1,
    "borde": true,
    "pulso": false,
-   "fundido": 0.6
+   "fundido": 0.6,
+   "bando": "OTAN (32 países)"
   },
   {
-   "id": "e0024",
+   "id": "e0029",
    "desde": 6.98,
    "hasta": null,
    "oculto": false,
@@ -481,10 +517,11 @@
    "opacidad": 1,
    "borde": true,
    "pulso": false,
-   "fundido": 0.6
+   "fundido": 0.6,
+   "bando": "OTAN (32 países)"
   },
   {
-   "id": "e0025",
+   "id": "e002a",
    "desde": 7.02,
    "hasta": null,
    "oculto": false,
@@ -495,10 +532,11 @@
    "opacidad": 1,
    "borde": true,
    "pulso": false,
-   "fundido": 0.6
+   "fundido": 0.6,
+   "bando": "OTAN (32 países)"
   },
   {
-   "id": "e0026",
+   "id": "e002b",
    "desde": 7.06,
    "hasta": null,
    "oculto": false,
@@ -509,10 +547,11 @@
    "opacidad": 1,
    "borde": true,
    "pulso": false,
-   "fundido": 0.6
+   "fundido": 0.6,
+   "bando": "OTAN (32 países)"
   },
   {
-   "id": "e0027",
+   "id": "e002c",
    "desde": 7.1,
    "hasta": null,
    "oculto": false,
@@ -523,10 +562,11 @@
    "opacidad": 1,
    "borde": true,
    "pulso": false,
-   "fundido": 0.6
+   "fundido": 0.6,
+   "bando": "OTAN (32 países)"
   },
   {
-   "id": "e0028",
+   "id": "e002d",
    "desde": 7.14,
    "hasta": null,
    "oculto": false,
@@ -537,10 +577,11 @@
    "opacidad": 1,
    "borde": true,
    "pulso": false,
-   "fundido": 0.6
+   "fundido": 0.6,
+   "bando": "OTAN (32 países)"
   },
   {
-   "id": "e0029",
+   "id": "e002e",
    "desde": 7.18,
    "hasta": null,
    "oculto": false,
@@ -551,10 +592,11 @@
    "opacidad": 1,
    "borde": true,
    "pulso": false,
-   "fundido": 0.6
+   "fundido": 0.6,
+   "bando": "OTAN (32 países)"
   },
   {
-   "id": "e002a",
+   "id": "e002f",
    "desde": 7.22,
    "hasta": null,
    "oculto": false,
@@ -565,10 +607,11 @@
    "opacidad": 1,
    "borde": true,
    "pulso": false,
-   "fundido": 0.6
+   "fundido": 0.6,
+   "bando": "OTAN (32 países)"
   },
   {
-   "id": "e002b",
+   "id": "e002g",
    "desde": 7.26,
    "hasta": null,
    "oculto": false,
@@ -579,10 +622,11 @@
    "opacidad": 1,
    "borde": true,
    "pulso": false,
-   "fundido": 0.6
+   "fundido": 0.6,
+   "bando": "OTAN (32 países)"
   },
   {
-   "id": "e002c",
+   "id": "e002h",
    "desde": 7.3,
    "hasta": null,
    "oculto": false,
@@ -593,10 +637,11 @@
    "opacidad": 1,
    "borde": true,
    "pulso": false,
-   "fundido": 0.6
+   "fundido": 0.6,
+   "bando": "OTAN (32 países)"
   },
   {
-   "id": "e002d",
+   "id": "e002i",
    "desde": 7.34,
    "hasta": null,
    "oculto": false,
@@ -607,10 +652,11 @@
    "opacidad": 1,
    "borde": true,
    "pulso": false,
-   "fundido": 0.6
+   "fundido": 0.6,
+   "bando": "OTAN (32 países)"
   },
   {
-   "id": "e002e",
+   "id": "e002j",
    "desde": 7.38,
    "hasta": null,
    "oculto": false,
@@ -621,10 +667,11 @@
    "opacidad": 1,
    "borde": true,
    "pulso": false,
-   "fundido": 0.6
+   "fundido": 0.6,
+   "bando": "OTAN (32 países)"
   },
   {
-   "id": "e002f",
+   "id": "e002k",
    "desde": 7.42,
    "hasta": null,
    "oculto": false,
@@ -635,10 +682,11 @@
    "opacidad": 1,
    "borde": true,
    "pulso": false,
-   "fundido": 0.6
+   "fundido": 0.6,
+   "bando": "OTAN (32 países)"
   },
   {
-   "id": "e002g",
+   "id": "e002l",
    "desde": 7.46,
    "hasta": null,
    "oculto": false,
@@ -649,10 +697,11 @@
    "opacidad": 1,
    "borde": true,
    "pulso": false,
-   "fundido": 0.6
+   "fundido": 0.6,
+   "bando": "OTAN (32 países)"
   },
   {
-   "id": "e002h",
+   "id": "e002m",
    "desde": 7.5,
    "hasta": null,
    "oculto": false,
@@ -663,10 +712,11 @@
    "opacidad": 1,
    "borde": true,
    "pulso": false,
-   "fundido": 0.6
+   "fundido": 0.6,
+   "bando": "OTAN (32 países)"
   },
   {
-   "id": "e002i",
+   "id": "e002n",
    "desde": 7.54,
    "hasta": null,
    "oculto": false,
@@ -677,10 +727,11 @@
    "opacidad": 1,
    "borde": true,
    "pulso": false,
-   "fundido": 0.6
+   "fundido": 0.6,
+   "bando": "OTAN (32 países)"
   },
   {
-   "id": "e002j",
+   "id": "e002o",
    "desde": 7.8,
    "hasta": null,
    "oculto": false,
@@ -691,35 +742,40 @@
    "opacidad": 1,
    "borde": true,
    "pulso": false,
+   "fundido": 0.6,
+   "bando": "Rusia, China e Irán"
+  },
+  {
+   "id": "e002p",
+   "desde": 8.2,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "frente",
+   "nombre": "Frente (ocupado-serie)",
+   "datos": "ocupado-serie",
+   "fechas": [
+    "2026-10-13"
+   ],
+   "avance": 0,
+   "color": "#E29D64",
+   "opacidad": 1,
+   "linea": true,
+   "dentado": true,
+   "pais": "UKR",
+   "bando": "Rusia, China e Irán",
+   "rotuloFecha": false,
    "fundido": 0.6
   },
   {
-   "id": "e002k",
+   "id": "e002q",
    "desde": 9,
-   "hasta": null,
-   "oculto": false,
-   "tipo": "zona",
-   "nombre": "Zona",
-   "en": [
-    37.6,
-    48
-   ],
-   "radioKm": 160,
-   "color": "#DD2736",
-   "discontinua": false,
-   "estilo": "objetivo",
-   "fundido": 0.5
-  },
-  {
-   "id": "e002l",
-   "desde": 9.3,
    "hasta": 12,
    "oculto": false,
    "tipo": "texto",
-   "nombre": "Texto",
+   "nombre": "Guerra en Ucrania",
    "en": [
     33.4,
-    43.5
+    43.6
    ],
    "texto": "Guerra en Ucrania",
    "tamano": 12,
@@ -730,7 +786,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e002m",
+   "id": "e002r",
    "desde": 12.4,
    "hasta": null,
    "oculto": false,
@@ -741,10 +797,11 @@
    "opacidad": 1,
    "borde": true,
    "pulso": false,
-   "fundido": 0.6
+   "fundido": 0.6,
+   "bando": "Rusia, China e Irán"
   },
   {
-   "id": "e002n",
+   "id": "e002s",
    "desde": 12.8,
    "hasta": null,
    "oculto": false,
@@ -761,7 +818,7 @@
    "fundido": 0.5
   },
   {
-   "id": "e002o",
+   "id": "e002t",
    "desde": 13.4,
    "hasta": null,
    "oculto": false,
@@ -778,7 +835,7 @@
    "fundido": 0.5
   },
   {
-   "id": "e002p",
+   "id": "e002u",
    "desde": 14,
    "hasta": null,
    "oculto": false,
@@ -795,12 +852,12 @@
    "fundido": 0.5
   },
   {
-   "id": "e002q",
+   "id": "e002v",
    "desde": 13,
    "hasta": 18,
    "oculto": false,
    "tipo": "texto",
-   "nombre": "Texto",
+   "nombre": "Suez",
    "en": [
     32.3,
     28.6
@@ -814,12 +871,12 @@
    "fundido": 0.4
   },
   {
-   "id": "e002r",
+   "id": "e002w",
    "desde": 13.6,
    "hasta": 18,
    "oculto": false,
    "tipo": "texto",
-   "nombre": "Texto",
+   "nombre": "Bab el-Mandeb",
    "en": [
     45.6,
     11.3
@@ -833,12 +890,12 @@
    "fundido": 0.4
   },
   {
-   "id": "e002s",
+   "id": "e002x",
    "desde": 14.2,
    "hasta": 18,
    "oculto": false,
    "tipo": "texto",
-   "nombre": "Texto",
+   "nombre": "Ormuz",
    "en": [
     58.6,
     24.4
@@ -852,7 +909,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e002t",
+   "id": "e002y",
    "desde": 18.4,
    "hasta": null,
    "oculto": false,
@@ -863,10 +920,11 @@
    "opacidad": 1,
    "borde": true,
    "pulso": false,
-   "fundido": 0.6
+   "fundido": 0.6,
+   "bando": "Rusia, China e Irán"
   },
   {
-   "id": "e002u",
+   "id": "e002z",
    "desde": 19,
    "hasta": null,
    "oculto": false,
@@ -877,10 +935,11 @@
    "opacidad": 1,
    "borde": true,
    "pulso": false,
-   "fundido": 0.6
+   "fundido": 0.6,
+   "bando": "Aliados de EE. UU. en Asia"
   },
   {
-   "id": "e002v",
+   "id": "e0030",
    "desde": 19.15,
    "hasta": null,
    "oculto": false,
@@ -891,10 +950,11 @@
    "opacidad": 1,
    "borde": true,
    "pulso": false,
-   "fundido": 0.6
+   "fundido": 0.6,
+   "bando": "Aliados de EE. UU. en Asia"
   },
   {
-   "id": "e002w",
+   "id": "e0031",
    "desde": 19.3,
    "hasta": null,
    "oculto": false,
@@ -905,10 +965,11 @@
    "opacidad": 1,
    "borde": true,
    "pulso": false,
-   "fundido": 0.6
+   "fundido": 0.6,
+   "bando": "Aliados de EE. UU. en Asia"
   },
   {
-   "id": "e002x",
+   "id": "e0032",
    "desde": 19.45,
    "hasta": null,
    "oculto": false,
@@ -919,10 +980,11 @@
    "opacidad": 1,
    "borde": true,
    "pulso": false,
-   "fundido": 0.6
+   "fundido": 0.6,
+   "bando": "Aliados de EE. UU. en Asia"
   },
   {
-   "id": "e002y",
+   "id": "e0033",
    "desde": 19.6,
    "hasta": null,
    "oculto": false,
@@ -933,10 +995,11 @@
    "opacidad": 1,
    "borde": true,
    "pulso": false,
-   "fundido": 0.6
+   "fundido": 0.6,
+   "bando": "Aliados de EE. UU. en Asia"
   },
   {
-   "id": "e002z",
+   "id": "e0034",
    "desde": 20.2,
    "hasta": null,
    "oculto": false,
@@ -953,7 +1016,7 @@
    "fundido": 0.5
   },
   {
-   "id": "e0030",
+   "id": "e0035",
    "desde": 20.8,
    "hasta": null,
    "oculto": false,
@@ -970,12 +1033,12 @@
    "fundido": 0.5
   },
   {
-   "id": "e0031",
+   "id": "e0036",
    "desde": 20.4,
    "hasta": 24,
    "oculto": false,
    "tipo": "texto",
-   "nombre": "Texto",
+   "nombre": "Estrecho de Taiwán",
    "en": [
     123.6,
     22
@@ -989,12 +1052,12 @@
    "fundido": 0.4
   },
   {
-   "id": "e0032",
+   "id": "e0037",
    "desde": 21,
    "hasta": 24,
    "oculto": false,
    "tipo": "texto",
-   "nombre": "Texto",
+   "nombre": "Malaca",
    "en": [
     96.5,
     1
@@ -1008,7 +1071,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e0033",
+   "id": "e0038",
    "desde": 24.4,
    "hasta": null,
    "oculto": false,
@@ -1025,12 +1088,12 @@
    "fundido": 0.5
   },
   {
-   "id": "e0034",
+   "id": "e0039",
    "desde": 24.7,
    "hasta": 29,
    "oculto": false,
    "tipo": "texto",
-   "nombre": "Texto",
+   "nombre": "Canal de Panamá",
    "en": [
     -79.7,
     6.6
@@ -1044,9 +1107,28 @@
    "fundido": 0.4
   },
   {
-   "id": "e0035",
-   "desde": 30.6,
-   "hasta": 35.5,
+   "id": "e003a",
+   "desde": 29.6,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "capa",
+   "nombre": "Densidad de población (rejilla)",
+   "capa": "densidad",
+   "color": "",
+   "opacidad": 0.75,
+   "estilo": {
+    "rampa": "ambar",
+    "alcance": 1.2
+   },
+   "revela": 1.6,
+   "direccion": 90,
+   "credito": "Población: GHS-POP 2025 (JRC, CC BY 4.0)",
+   "fundido": 0.6
+  },
+  {
+   "id": "e003b",
+   "desde": 31,
+   "hasta": 35.6,
    "oculto": false,
    "tipo": "titulo",
    "nombre": "Título",

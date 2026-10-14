@@ -16,6 +16,7 @@
     "prueba-hervor": "node scripts/prueba-hervor.mjs",
     "prueba-servidor": "node scripts/prueba-servidor.mjs",
     "diagnostico-hervor": "node scripts/diagnostico-hervor.mjs",
+    "escenarios": "node scripts/escenarios/generar.mjs",
     "miniaturas": "node scripts/miniaturas-escenarios.mjs"
   },
   "dependencies": {

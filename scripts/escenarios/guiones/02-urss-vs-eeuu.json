@@ -1,0 +1,585 @@
+{
+ "id": "urss-vs-eeuu",
+ "numero": 2,
+ "titulo": "URSS contra EE. UU.",
+ "subtitulo": "Cuarenta años de pulso, 1947–1991",
+ "tesis": "Durante cuarenta años dos superpotencias se enfrentaron en todos los continentes sin llegar nunca a una guerra abierta entre ellas.",
+ "paleta": {
+  "adversario": "URSS y Pacto de Varsovia",
+  "aliado": "EE. UU. y OTAN",
+  "neutro": "Yugoslavia (no alineada)",
+  "bloque": "Crisis"
+ },
+ "colores": {
+  "adversario": "#E29D64",
+  "aliado": "#679759",
+  "neutro": "#9A9084",
+  "bloque": "#DD2736"
+ },
+ "fuente": "Natural Earth · OTAN: nato.int · Afganistán: avance esquemático",
+ "horizontal": {
+  "formato": "1920x1080",
+  "duracion": 42,
+  "inclinacion": 58,
+  "fuente": "Natural Earth · OTAN: nato.int · Afganistán: avance esquemático · Fronteras: historical-basemaps (GPL-3.0)",
+  "planos": [
+   {
+    "n": 1,
+    "desde": 0,
+    "hasta": 6,
+    "tipo": "establecer",
+    "cuenta": "Las dos superpotencias, a ambos lados del Atlántico.",
+    "locucion": "Mil novecientos cuarenta y siete. Dos vencedores de la guerra se miran a través del Atlántico.",
+    "camara": {
+     "centro": [
+      -25,
+      62
+     ],
+     "zoom": [
+      1.7,
+      1.97
+     ],
+     "rumbo": [
+      0,
+      -4.49
+     ],
+     "inclinacion": 50,
+     "corte": false
+    },
+    "elementos": [
+     "0.4 s · titulo: URSS contra EE. UU.",
+     "0.0 s · epoca: 1956",
+     "4.2 s · fecha: 1947",
+     "1.0 s · leyenda: ",
+     "0.8 s · pais (aliado): Estados Unidos — EE. UU. y OTAN",
+     "1.6 s · pais (adversario): URSS — URSS y Pacto de Varsovia"
+    ]
+   },
+   {
+    "n": 2,
+    "desde": 6,
+    "hasta": 12,
+    "tipo": "establecer",
+    "cuenta": "Europa partida: OTAN (1949) y Pacto de Varsovia (1955).",
+    "locucion": "Europa se parte en dos alianzas: la OTAN en 1949 y el Pacto de Varsovia en 1955.",
+    "camara": {
+     "centro": [
+      16,
+      50
+     ],
+     "zoom": [
+      4,
+      4.27
+     ],
+     "rumbo": [
+      -10,
+      -14.49
+     ],
+     "inclinacion": 58,
+     "corte": true
+    },
+    "elementos": [
+     "6.0 s · fecha: 1955",
+     "6.4 s · pais (aliado): Canadá — EE. UU. y OTAN",
+     "6.5 s · pais (aliado): Reino Unido — EE. UU. y OTAN",
+     "6.5 s · pais (aliado): Francia — EE. UU. y OTAN",
+     "6.5 s · pais (aliado): Italia — EE. UU. y OTAN",
+     "6.6 s · pais (aliado): Portugal — EE. UU. y OTAN",
+     "6.7 s · pais (aliado): Bélgica — EE. UU. y OTAN",
+     "6.7 s · pais (aliado): Países Bajos — EE. UU. y OTAN",
+     "6.8 s · pais (aliado): Luxemburgo — EE. UU. y OTAN",
+     "6.8 s · pais (aliado): Dinamarca — EE. UU. y OTAN",
+     "6.8 s · pais (aliado): Noruega — EE. UU. y OTAN",
+     "6.9 s · pais (aliado): Islandia — EE. UU. y OTAN",
+     "7.0 s · pais (aliado): Grecia — EE. UU. y OTAN",
+     "7.0 s · pais (aliado): Turquía — EE. UU. y OTAN",
+     "7.0 s · pais (aliado): RFA — EE. UU. y OTAN",
+     "7.4 s · pais (adversario): Polonia — URSS y Pacto de Varsovia",
+     "7.5 s · pais (adversario): Checoslovaquia — URSS y Pacto de Varsovia",
+     "7.6 s · pais (adversario): Hungría — URSS y Pacto de Varsovia",
+     "7.6 s · pais (adversario): Rumania — URSS y Pacto de Varsovia",
+     "7.7 s · pais (adversario): Bulgaria — URSS y Pacto de Varsovia",
+     "7.8 s · pais (adversario): Albania — URSS y Pacto de Varsovia",
+     "7.9 s · pais (adversario): RDA — URSS y Pacto de Varsovia",
+     "8.6 s · pais (neutro): Yugoslavia — Yugoslavia (no alineada)"
+    ]
+   },
+   {
+    "n": 3,
+    "desde": 12,
+    "hasta": 17,
+    "tipo": "acercar",
+    "cuenta": "Berlín, isla occidental dentro de la RDA; el Muro (1961–1989).",
+    "locucion": "En Berlín, la frontera se vuelve un muro en 1961.",
+    "camara": {
+     "centro": [
+      13.4,
+      52.5
+     ],
+     "zoom": [
+      6.6,
+      6.899
+     ],
+     "rumbo": [
+      20,
+      16.26
+     ],
+     "inclinacion": 58,
+     "corte": true
+    },
+    "elementos": [
+     "12.0 s · fecha: 1961",
+     "12.4 s · zona (aliado): ",
+     "12.8 s · texto: Muro de Berlín · 1961–1989"
+    ]
+   },
+   {
+    "n": 4,
+    "desde": 17,
+    "hasta": 23,
+    "tipo": "establecer",
+    "cuenta": "Cuba, octubre de 1962: misiles soviéticos a unos 150 km de Florida.",
+    "locucion": "Octubre de 1962: misiles soviéticos en Cuba, a un paso de Florida.",
+    "camara": {
+     "centro": [
+      -80,
+      25
+     ],
+     "zoom": [
+      4.6,
+      4.87
+     ],
+     "rumbo": [
+      -15,
+      -19.49
+     ],
+     "inclinacion": 58,
+     "corte": true
+    },
+    "elementos": [
+     "17.0 s · fecha: 1962",
+     "17.3 s · pais (adversario): Cuba — URSS y Pacto de Varsovia",
+     "17.8 s · ficha (adversario): misil",
+     "18.4 s · ruta (bloque): ",
+     "19.0 s · texto: ≈ 150 km",
+     "18.6 s · texto: Crisis de los misiles · oct. 1962"
+    ]
+   },
+   {
+    "n": 5,
+    "desde": 23,
+    "hasta": 29,
+    "tipo": "deriva",
+    "cuenta": "Guerras por delegación en Asia: Corea y Vietnam.",
+    "locucion": "Las guerras calientes se libran lejos: Corea, Vietnam…",
+    "camara": {
+     "centro": [
+      118,
+      26
+     ],
+     "zoom": [
+      3.8,
+      3.86
+     ],
+     "rumbo": [
+      10,
+      8.2
+     ],
+     "inclinacion": 58,
+     "corte": true
+    },
+    "elementos": [
+     "23.0 s · fecha: 1950–1975",
+     "23.4 s · pais (adversario): Corea del Norte — URSS y Pacto de Varsovia",
+     "23.6 s · pais (aliado): Corea del Sur — EE. UU. y OTAN",
+     "24.0 s · pais (adversario): Vietnam del Norte — URSS y Pacto de Varsovia",
+     "24.2 s · pais (aliado): Vietnam del Sur — EE. UU. y OTAN",
+     "24.4 s · zona: ",
+     "24.6 s · texto: Corea · 1950–1953",
+     "25.4 s · zona: ",
+     "25.6 s · texto: Vietnam · 1955–1975"
+    ]
+   },
+   {
+    "n": 6,
+    "desde": 29,
+    "hasta": 34,
+    "tipo": "acercar",
+    "cuenta": "Afganistán, 1979–1989: la intervención soviética.",
+    "locucion": "…y Afganistán, donde la URSS se desangra una década.",
+    "camara": {
+     "centro": [
+      67.5,
+      35
+     ],
+     "zoom": [
+      5.4,
+      5.699
+     ],
+     "rumbo": [
+      -20,
+      -23.74
+     ],
+     "inclinacion": 58,
+     "corte": true
+    },
+    "elementos": [
+     "29.0 s · fecha: 1979",
+     "29.2 s · pais (neutral): Afganistán",
+     "29.6 s · ruta (adversario): ",
+     "30.2 s · texto: Afganistán · 1979–1989"
+    ]
+   },
+   {
+    "n": 7,
+    "desde": 34,
+    "hasta": 42,
+    "tipo": "alejar",
+    "cuenta": "1991: la URSS se disuelve en quince repúblicas.",
+    "locucion": "En diciembre de 1991, la Unión Soviética deja de existir.",
+    "camara": {
+     "centro": [
+      45,
+      52
+     ],
+     "zoom": [
+      3,
+      2.7
+     ],
+     "rumbo": [
+      -5,
+      0.25
+     ],
+     "inclinacion": 50,
+     "corte": true
+    },
+    "elementos": [
+     "35.2 s · epoca: 1994",
+     "34.0 s · fecha: 1991",
+     "35.2 s · pais (adversario): Rusia — Rusia",
+     "35.4 s · pais (neutro): Ucrania — Las otras 14 repúblicas",
+     "35.5 s · pais (neutro): Bielorrusia — Las otras 14 repúblicas",
+     "35.5 s · pais (neutro): Estonia — Las otras 14 repúblicas",
+     "35.5 s · pais (neutro): Letonia — Las otras 14 repúblicas",
+     "35.6 s · pais (neutro): Lituania — Las otras 14 repúblicas",
+     "35.6 s · pais (neutro): Moldavia — Las otras 14 repúblicas",
+     "35.7 s · pais (neutro): Georgia — Las otras 14 repúblicas",
+     "35.8 s · pais (neutro): Armenia — Las otras 14 repúblicas",
+     "35.8 s · pais (neutro): Azerbaiyán — Las otras 14 repúblicas",
+     "35.9 s · pais (neutro): Kazajistán — Las otras 14 repúblicas",
+     "35.9 s · pais (neutro): Uzbekistán — Las otras 14 repúblicas",
+     "36.0 s · pais (neutro): Turkmenistán — Las otras 14 repúblicas",
+     "36.0 s · pais (neutro): Kirguistán — Las otras 14 repúblicas",
+     "36.0 s · pais (neutro): Tayikistán — Las otras 14 repúblicas",
+     "37.4 s · titulo: 26 de diciembre de 1991"
+    ]
+   }
+  ],
+  "notas_camara": [
+   "establecer en 0 s: inclinación 45° → 50° (el atlas va entre 50° y 68°).",
+   "alejar en 34 s: inclinación 45° → 50° (el atlas va entre 50° y 68°)."
+  ],
+  "avisos": []
+ },
+ "vertical": {
+  "formato": "1080x1920",
+  "duracion": 42,
+  "inclinacion": 50,
+  "fuente": "Natural Earth · OTAN: nato.int · Fronteras: historical-basemaps (GPL-3.0)",
+  "planos": [
+   {
+    "n": 1,
+    "desde": 0,
+    "hasta": 6,
+    "tipo": "establecer",
+    "cuenta": "Las dos superpotencias, a ambos lados del Atlántico.",
+    "locucion": "Mil novecientos cuarenta y siete. Dos vencedores de la guerra se miran a través del Atlántico.",
+    "camara": {
+     "centro": [
+      -62,
+      44
+     ],
+     "zoom": [
+      1.3,
+      1.57
+     ],
+     "rumbo": [
+      0,
+      -4.49
+     ],
+     "inclinacion": 50,
+     "corte": false
+    },
+    "elementos": [
+     "0.4 s · titulo: URSS contra EE. UU.",
+     "0.0 s · epoca: 1956",
+     "4.2 s · fecha: 1947",
+     "1.0 s · leyenda: ",
+     "0.8 s · pais (aliado): Estados Unidos — EE. UU. y OTAN",
+     "1.6 s · pais (adversario): URSS — URSS y Pacto de Varsovia"
+    ]
+   },
+   {
+    "n": 2,
+    "desde": 6,
+    "hasta": 12,
+    "tipo": "establecer",
+    "cuenta": "Europa partida: OTAN (1949) y Pacto de Varsovia (1955).",
+    "locucion": "Europa se parte en dos alianzas: la OTAN en 1949 y el Pacto de Varsovia en 1955.",
+    "camara": {
+     "centro": [
+      18,
+      50
+     ],
+     "zoom": [
+      4,
+      4.27
+     ],
+     "rumbo": [
+      -10,
+      -14.49
+     ],
+     "inclinacion": 50,
+     "corte": true
+    },
+    "elementos": [
+     "6.0 s · fecha: 1955",
+     "6.4 s · pais (aliado): Canadá — EE. UU. y OTAN",
+     "6.5 s · pais (aliado): Reino Unido — EE. UU. y OTAN",
+     "6.5 s · pais (aliado): Francia — EE. UU. y OTAN",
+     "6.5 s · pais (aliado): Italia — EE. UU. y OTAN",
+     "6.6 s · pais (aliado): Portugal — EE. UU. y OTAN",
+     "6.7 s · pais (aliado): Bélgica — EE. UU. y OTAN",
+     "6.7 s · pais (aliado): Países Bajos — EE. UU. y OTAN",
+     "6.8 s · pais (aliado): Luxemburgo — EE. UU. y OTAN",
+     "6.8 s · pais (aliado): Dinamarca — EE. UU. y OTAN",
+     "6.8 s · pais (aliado): Noruega — EE. UU. y OTAN",
+     "6.9 s · pais (aliado): Islandia — EE. UU. y OTAN",
+     "7.0 s · pais (aliado): Grecia — EE. UU. y OTAN",
+     "7.0 s · pais (aliado): Turquía — EE. UU. y OTAN",
+     "7.0 s · pais (aliado): RFA — EE. UU. y OTAN",
+     "7.4 s · pais (adversario): Polonia — URSS y Pacto de Varsovia",
+     "7.5 s · pais (adversario): Checoslovaquia — URSS y Pacto de Varsovia",
+     "7.6 s · pais (adversario): Hungría — URSS y Pacto de Varsovia",
+     "7.6 s · pais (adversario): Rumania — URSS y Pacto de Varsovia",
+     "7.7 s · pais (adversario): Bulgaria — URSS y Pacto de Varsovia",
+     "7.8 s · pais (adversario): Albania — URSS y Pacto de Varsovia",
+     "7.9 s · pais (adversario): RDA — URSS y Pacto de Varsovia",
+     "8.6 s · pais (neutro): Yugoslavia — Yugoslavia (no alineada)"
+    ]
+   },
+   {
+    "n": 3,
+    "desde": 12,
+    "hasta": 17,
+    "tipo": "acercar",
+    "cuenta": "Berlín, isla occidental dentro de la RDA; el Muro (1961–1989).",
+    "locucion": "En Berlín, la frontera se vuelve un muro en 1961.",
+    "camara": {
+     "centro": [
+      13.4,
+      52.5
+     ],
+     "zoom": [
+      6.6,
+      6.899
+     ],
+     "rumbo": [
+      20,
+      16.26
+     ],
+     "inclinacion": 50,
+     "corte": true
+    },
+    "elementos": [
+     "12.0 s · fecha: 1961",
+     "12.4 s · zona (aliado): ",
+     "12.8 s · texto: Muro · 1961–89"
+    ]
+   },
+   {
+    "n": 4,
+    "desde": 17,
+    "hasta": 23,
+    "tipo": "establecer",
+    "cuenta": "Cuba, octubre de 1962: misiles soviéticos a unos 150 km de Florida.",
+    "locucion": "Octubre de 1962: misiles soviéticos en Cuba, a un paso de Florida.",
+    "camara": {
+     "centro": [
+      -81,
+      24
+     ],
+     "zoom": [
+      4.6,
+      4.87
+     ],
+     "rumbo": [
+      -15,
+      -19.49
+     ],
+     "inclinacion": 50,
+     "corte": true
+    },
+    "elementos": [
+     "17.0 s · fecha: 1962",
+     "17.3 s · pais (adversario): Cuba — URSS y Pacto de Varsovia",
+     "17.8 s · ficha (adversario): misil",
+     "18.4 s · ruta (bloque): ",
+     "19.0 s · texto: ≈ 150 km",
+     "18.6 s · texto: Octubre de 1962"
+    ]
+   },
+   {
+    "n": 5,
+    "desde": 23,
+    "hasta": 29,
+    "tipo": "deriva",
+    "cuenta": "Guerras por delegación en Asia: Corea y Vietnam.",
+    "locucion": "Las guerras calientes se libran lejos: Corea, Vietnam…",
+    "camara": {
+     "centro": [
+      116,
+      24
+     ],
+     "zoom": [
+      3.8,
+      3.86
+     ],
+     "rumbo": [
+      10,
+      8.2
+     ],
+     "inclinacion": 50,
+     "corte": true
+    },
+    "elementos": [
+     "23.0 s · fecha: 1950–1975",
+     "23.4 s · pais (adversario): Corea del Norte — URSS y Pacto de Varsovia",
+     "23.6 s · pais (aliado): Corea del Sur — EE. UU. y OTAN",
+     "24.0 s · pais (adversario): Vietnam del Norte — URSS y Pacto de Varsovia",
+     "24.2 s · pais (aliado): Vietnam del Sur — EE. UU. y OTAN",
+     "24.4 s · zona: ",
+     "24.6 s · texto: Corea · 1950–1953",
+     "25.4 s · zona: ",
+     "25.6 s · texto: Vietnam · 1955–1975"
+    ]
+   },
+   {
+    "n": 6,
+    "desde": 29,
+    "hasta": 34,
+    "tipo": "acercar",
+    "cuenta": "Afganistán, 1979–1989: la intervención soviética.",
+    "locucion": "…y Afganistán, donde la URSS se desangra una década.",
+    "camara": {
+     "centro": [
+      67.73,
+      34.89
+     ],
+     "zoom": [
+      5.4,
+      5.699
+     ],
+     "rumbo": [
+      -20,
+      -23.74
+     ],
+     "inclinacion": 50,
+     "corte": true
+    },
+    "elementos": [
+     "29.0 s · fecha: 1979",
+     "29.2 s · pais (neutral): Afganistán",
+     "29.6 s · ruta (adversario): ",
+     "30.2 s · texto: Afganistán · 1979–1989"
+    ]
+   },
+   {
+    "n": 7,
+    "desde": 34,
+    "hasta": 42,
+    "tipo": "alejar",
+    "cuenta": "1991: la URSS se disuelve en quince repúblicas.",
+    "locucion": "En diciembre de 1991, la Unión Soviética deja de existir.",
+    "camara": {
+     "centro": [
+      45,
+      52
+     ],
+     "zoom": [
+      2.3,
+      2.1
+     ],
+     "rumbo": [
+      -5,
+      0.25
+     ],
+     "inclinacion": 50,
+     "corte": true
+    },
+    "elementos": [
+     "35.2 s · epoca: 1994",
+     "34.0 s · fecha: 1991",
+     "35.2 s · pais (adversario): Rusia — Rusia",
+     "35.4 s · pais (neutro): Ucrania — Las otras 14 repúblicas",
+     "35.5 s · pais (neutro): Bielorrusia — Las otras 14 repúblicas",
+     "35.5 s · pais (neutro): Estonia — Las otras 14 repúblicas",
+     "35.5 s · pais (neutro): Letonia — Las otras 14 repúblicas",
+     "35.6 s · pais (neutro): Lituania — Las otras 14 repúblicas",
+     "35.6 s · pais (neutro): Moldavia — Las otras 14 repúblicas",
+     "35.7 s · pais (neutro): Georgia — Las otras 14 repúblicas",
+     "35.8 s · pais (neutro): Armenia — Las otras 14 repúblicas",
+     "35.8 s · pais (neutro): Azerbaiyán — Las otras 14 repúblicas",
+     "35.9 s · pais (neutro): Kazajistán — Las otras 14 repúblicas",
+     "35.9 s · pais (neutro): Uzbekistán — Las otras 14 repúblicas",
+     "36.0 s · pais (neutro): Turkmenistán — Las otras 14 repúblicas",
+     "36.0 s · pais (neutro): Kirguistán — Las otras 14 repúblicas",
+     "36.0 s · pais (neutro): Tayikistán — Las otras 14 repúblicas",
+     "37.4 s · titulo: 26 de diciembre de 1991"
+    ]
+   }
+  ],
+  "notas_camara": [
+   "establecer en 0 s: inclinación 49° → 50° (el atlas va entre 50° y 68°).",
+   "acercar en 29 s: ir de zoom 5.4 a 5.7 y cruzar hasta el destino en 5 s iba a 0.06 niveles/s y 0.06 anchos/s (CaspianReport: 0,03–0,06 y ≤ 0,044). Lo monté como corte al detalle con un acercamiento lento (5.4 → 5.7). Si hay que ver antes el contexto, pon delante un plano \"establecer\" a zoom 5.4.",
+   "alejar en 34 s: inclinación 49° → 50° (el atlas va entre 50° y 68°)."
+  ],
+  "avisos": []
+ },
+ "diferencias_9x16": [
+  "Plano 1 a zoom 1,9: EE. UU. y Europa no caben a la vez → centrado en el Atlántico norte; los dos colosos asoman por los bordes.",
+  "Rótulos acortados («Muro · 1961–89», «Octubre de 1962»); Corea y Vietnam a 12 px.",
+  "Europa (plano 2) en columna: la frontera RFA/RDA vertical en el tercio central."
+ ],
+ "hechos_inciertos": [
+  "«Sin guerra abierta entre ellas»: hubo choques encubiertos (pilotos soviéticos en Corea); la locución habla de guerra abierta.",
+  "Fronteras de 1956 de historical-basemaps (escala mundial): bordes aproximados.",
+  "China no se colorea: aliada de la URSS en los cincuenta y enfrentada a ella desde la ruptura de los sesenta.",
+  "La flecha de 1979 (Termez → Kabul) es esquemática."
+ ],
+ "datos_que_faltan": [
+  "Bandera soviética: no hay; la ficha del misil va sin bandera."
+ ],
+ "verificacion": [
+  {
+   "dato": "OTAN 1949 (12) + Grecia y Turquía 1952 + RFA 1955",
+   "fuente": "nato.int"
+  },
+  {
+   "dato": "Pacto de Varsovia: 14-5-1955",
+   "fuente": "Office of the Historian (history.state.gov)"
+  },
+  {
+   "dato": "Muro de Berlín: 13-8-1961 a 9-11-1989",
+   "fuente": "Stiftung Berliner Mauer"
+  },
+  {
+   "dato": "Cayo Hueso–Cuba ≈ 150 km (90 millas)",
+   "fuente": "medido sobre Natural Earth (154 km)"
+  },
+  {
+   "dato": "Disolución de la URSS: 26-12-1991",
+   "fuente": "Declaración 142-N del Sóviet de las Repúblicas"
+  }
+ ]
+}

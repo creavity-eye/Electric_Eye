@@ -7,7 +7,7 @@
  "ancho": 1920,
  "alto": 1080,
  "fps": 30,
- "duracion": 42,
+ "duracion": 41,
  "estilo": "atlas",
  "opciones": {
   "relieve": true,
@@ -26,9 +26,10 @@
   "vineta": 0.45,
   "desenfoque": 0.6,
   "etalonaje": 0,
-  "idioma": "es"
+  "idioma": "es",
+  "archivo": 0.55
  },
- "fuente": "Natural Earth · Fronteras actuales (aproximación de 1914)",
+ "fuente": "Natural Earth · Frente de 1914: trazado aproximado",
  "preset": null,
  "marca": null,
  "camara": [
@@ -62,7 +63,7 @@
    "id": "k2",
    "t": 5,
    "centro": [
-    18,
+    22,
     49
    ],
    "zoom": 3.9,
@@ -76,7 +77,7 @@
    "id": "k3",
    "t": 10.99,
    "centro": [
-    18,
+    22,
     49
    ],
    "zoom": 4.17,
@@ -223,7 +224,7 @@
  ],
  "elementos": [
   {
-   "id": "e00ej",
+   "id": "e00fb",
    "desde": 0.4,
    "hasta": 4,
    "oculto": false,
@@ -235,9 +236,98 @@
    "fundido": 0.4
   },
   {
-   "id": "e00ek",
-   "desde": 0.9,
+   "id": "e00fc",
+   "desde": 0,
    "hasta": null,
+   "oculto": false,
+   "tipo": "epoca",
+   "nombre": "Época 1914",
+   "anio": 1914,
+   "fundido": 1.5
+  },
+  {
+   "id": "e00fd",
+   "desde": 4.2,
+   "hasta": 5,
+   "oculto": false,
+   "tipo": "fecha",
+   "nombre": "Fecha 28 JUN 1914",
+   "texto": "28 JUN 1914",
+   "fundido": 0.25
+  },
+  {
+   "id": "e00fe",
+   "desde": 5,
+   "hasta": 11,
+   "oculto": false,
+   "tipo": "fecha",
+   "nombre": "Fecha AGO 1914",
+   "texto": "AGO 1914",
+   "fundido": 0.25
+  },
+  {
+   "id": "e00ff",
+   "desde": 11,
+   "hasta": 17,
+   "oculto": false,
+   "tipo": "fecha",
+   "nombre": "Fecha AGO–SEP 1914",
+   "texto": "AGO–SEP 1914",
+   "fundido": 0.25
+  },
+  {
+   "id": "e00fg",
+   "desde": 17,
+   "hasta": 23,
+   "oculto": false,
+   "tipo": "fecha",
+   "nombre": "Fecha DIC 1914",
+   "texto": "DIC 1914",
+   "fundido": 0.25
+  },
+  {
+   "id": "e00fh",
+   "desde": 23,
+   "hasta": 28,
+   "oculto": false,
+   "tipo": "fecha",
+   "nombre": "Fecha 1916",
+   "texto": "1916",
+   "fundido": 0.25
+  },
+  {
+   "id": "e00fi",
+   "desde": 28,
+   "hasta": 33,
+   "oculto": false,
+   "tipo": "fecha",
+   "nombre": "Fecha 1915",
+   "texto": "1915",
+   "fundido": 0.25
+  },
+  {
+   "id": "e00fj",
+   "desde": 33,
+   "hasta": 40,
+   "oculto": false,
+   "tipo": "fecha",
+   "nombre": "Fecha 1917–1918",
+   "texto": "1917–1918",
+   "fundido": 0.25
+  },
+  {
+   "id": "e00fk",
+   "desde": 5.4,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "leyenda",
+   "nombre": "Leyenda",
+   "fundido": 0.5
+  },
+  {
+   "id": "e00fl",
+   "desde": 0.9,
+   "hasta": 5,
    "oculto": false,
    "tipo": "zona",
    "nombre": "Zona",
@@ -252,15 +342,15 @@
    "fundido": 0.5
   },
   {
-   "id": "e00el",
+   "id": "e00fm",
    "desde": 1.4,
    "hasta": 5,
    "oculto": false,
    "tipo": "texto",
-   "nombre": "Texto",
+   "nombre": "28 de junio de 1914",
    "en": [
     18.41,
-    43.7
+    44.3
    ],
    "texto": "28 de junio de 1914",
    "tamano": 20,
@@ -271,510 +361,257 @@
    "fundido": 0.4
   },
   {
-   "id": "e00em",
+   "id": "e00fn",
    "desde": 5.4,
    "hasta": null,
    "oculto": false,
    "tipo": "pais",
-   "nombre": "Alemania",
-   "iso": "DEU",
+   "nombre": "Imperio alemán",
+   "iso": "Imperio alemán",
    "color": "#E29D64",
    "opacidad": 1,
    "borde": true,
    "pulso": false,
-   "fundido": 0.6
+   "fundido": 0.6,
+   "epoca": 1914,
+   "bando": "Potencias Centrales"
   },
   {
-   "id": "e00en",
-   "desde": 5.46,
+   "id": "e00fo",
+   "desde": 5.55,
    "hasta": null,
    "oculto": false,
    "tipo": "pais",
-   "nombre": "Austria",
-   "iso": "AUT",
+   "nombre": "Austria-Hungría",
+   "iso": "Austria-Hungría",
    "color": "#E29D64",
    "opacidad": 1,
    "borde": true,
    "pulso": false,
-   "fundido": 0.6
+   "fundido": 0.6,
+   "epoca": 1914,
+   "bando": "Potencias Centrales"
   },
   {
-   "id": "e00eo",
-   "desde": 5.52,
-   "hasta": null,
-   "oculto": false,
-   "tipo": "pais",
-   "nombre": "Hungría",
-   "iso": "HUN",
-   "color": "#E29D64",
-   "opacidad": 1,
-   "borde": true,
-   "pulso": false,
-   "fundido": 0.6
-  },
-  {
-   "id": "e00ep",
-   "desde": 5.58,
-   "hasta": null,
-   "oculto": false,
-   "tipo": "pais",
-   "nombre": "República Checa",
-   "iso": "CZE",
-   "color": "#E29D64",
-   "opacidad": 1,
-   "borde": true,
-   "pulso": false,
-   "fundido": 0.6
-  },
-  {
-   "id": "e00eq",
-   "desde": 5.64,
-   "hasta": null,
-   "oculto": false,
-   "tipo": "pais",
-   "nombre": "Eslovaquia",
-   "iso": "SVK",
-   "color": "#E29D64",
-   "opacidad": 1,
-   "borde": true,
-   "pulso": false,
-   "fundido": 0.6
-  },
-  {
-   "id": "e00er",
-   "desde": 5.7,
-   "hasta": null,
-   "oculto": false,
-   "tipo": "pais",
-   "nombre": "Eslovenia",
-   "iso": "SVN",
-   "color": "#E29D64",
-   "opacidad": 1,
-   "borde": true,
-   "pulso": false,
-   "fundido": 0.6
-  },
-  {
-   "id": "e00es",
-   "desde": 5.76,
-   "hasta": null,
-   "oculto": false,
-   "tipo": "pais",
-   "nombre": "Croacia",
-   "iso": "HRV",
-   "color": "#E29D64",
-   "opacidad": 1,
-   "borde": true,
-   "pulso": false,
-   "fundido": 0.6
-  },
-  {
-   "id": "e00et",
-   "desde": 5.82,
-   "hasta": null,
-   "oculto": false,
-   "tipo": "pais",
-   "nombre": "Bosnia y Herzegovina",
-   "iso": "BIH",
-   "color": "#E29D64",
-   "opacidad": 1,
-   "borde": true,
-   "pulso": false,
-   "fundido": 0.6
-  },
-  {
-   "id": "e00eu",
+   "id": "e00fp",
    "desde": 6.4,
    "hasta": null,
    "oculto": false,
    "tipo": "pais",
    "nombre": "Francia",
-   "iso": "FRA",
+   "iso": "Francia",
    "color": "#679759",
    "opacidad": 1,
    "borde": true,
    "pulso": false,
-   "fundido": 0.6
+   "fundido": 0.6,
+   "epoca": 1914,
+   "bando": "Entente"
   },
   {
-   "id": "e00ev",
-   "desde": 6.45,
+   "id": "e00fq",
+   "desde": 6.48,
    "hasta": null,
    "oculto": false,
    "tipo": "pais",
    "nombre": "Reino Unido",
-   "iso": "GBR",
+   "iso": "Reino Unido",
    "color": "#679759",
    "opacidad": 1,
    "borde": true,
    "pulso": false,
-   "fundido": 0.6
+   "fundido": 0.6,
+   "epoca": 1914,
+   "bando": "Entente"
   },
   {
-   "id": "e00ew",
-   "desde": 6.5,
+   "id": "e00fr",
+   "desde": 6.56,
    "hasta": null,
    "oculto": false,
    "tipo": "pais",
-   "nombre": "Bélgica",
-   "iso": "BEL",
+   "nombre": "Imperio ruso",
+   "iso": "Imperio ruso",
    "color": "#679759",
    "opacidad": 1,
    "borde": true,
    "pulso": false,
-   "fundido": 0.6
+   "fundido": 0.6,
+   "epoca": 1914,
+   "bando": "Entente"
   },
   {
-   "id": "e00ex",
-   "desde": 6.55,
+   "id": "e00fs",
+   "desde": 6.64,
    "hasta": null,
    "oculto": false,
    "tipo": "pais",
    "nombre": "Serbia",
-   "iso": "SRB",
+   "iso": "Serbia",
    "color": "#679759",
    "opacidad": 1,
    "borde": true,
    "pulso": false,
-   "fundido": 0.6
+   "fundido": 0.6,
+   "epoca": 1914,
+   "bando": "Entente"
   },
   {
-   "id": "e00ey",
-   "desde": 6.6,
-   "hasta": null,
-   "oculto": false,
-   "tipo": "pais",
-   "nombre": "Kosovo",
-   "iso": "KOS",
-   "color": "#679759",
-   "opacidad": 1,
-   "borde": true,
-   "pulso": false,
-   "fundido": 0.6
-  },
-  {
-   "id": "e00ez",
-   "desde": 6.65,
-   "hasta": null,
-   "oculto": false,
-   "tipo": "pais",
-   "nombre": "Macedonia del Norte",
-   "iso": "MKD",
-   "color": "#679759",
-   "opacidad": 1,
-   "borde": true,
-   "pulso": false,
-   "fundido": 0.6
-  },
-  {
-   "id": "e00f0",
-   "desde": 6.7,
+   "id": "e00ft",
+   "desde": 6.72,
    "hasta": null,
    "oculto": false,
    "tipo": "pais",
    "nombre": "Montenegro",
-   "iso": "MNE",
+   "iso": "Montenegro",
    "color": "#679759",
    "opacidad": 1,
    "borde": true,
    "pulso": false,
-   "fundido": 0.6
+   "fundido": 0.6,
+   "epoca": 1914,
+   "bando": "Entente"
   },
   {
-   "id": "e00f1",
-   "desde": 6.75,
-   "hasta": null,
-   "oculto": false,
-   "tipo": "pais",
-   "nombre": "Rusia",
-   "iso": "RUS",
-   "color": "#679759",
-   "opacidad": 1,
-   "borde": true,
-   "pulso": false,
-   "fundido": 0.6
-  },
-  {
-   "id": "e00f2",
+   "id": "e00fu",
    "desde": 6.8,
    "hasta": null,
    "oculto": false,
    "tipo": "pais",
-   "nombre": "Finlandia",
-   "iso": "FIN",
+   "nombre": "Bélgica",
+   "iso": "Bélgica",
    "color": "#679759",
    "opacidad": 1,
    "borde": true,
    "pulso": false,
-   "fundido": 0.6
+   "fundido": 0.6,
+   "epoca": 1914,
+   "bando": "Entente"
   },
   {
-   "id": "e00f3",
-   "desde": 6.85,
-   "hasta": null,
-   "oculto": false,
-   "tipo": "pais",
-   "nombre": "Estonia",
-   "iso": "EST",
-   "color": "#679759",
-   "opacidad": 1,
-   "borde": true,
-   "pulso": false,
-   "fundido": 0.6
-  },
-  {
-   "id": "e00f4",
-   "desde": 6.9,
-   "hasta": null,
-   "oculto": false,
-   "tipo": "pais",
-   "nombre": "Letonia",
-   "iso": "LVA",
-   "color": "#679759",
-   "opacidad": 1,
-   "borde": true,
-   "pulso": false,
-   "fundido": 0.6
-  },
-  {
-   "id": "e00f5",
-   "desde": 6.95,
-   "hasta": null,
-   "oculto": false,
-   "tipo": "pais",
-   "nombre": "Lituania",
-   "iso": "LTU",
-   "color": "#679759",
-   "opacidad": 1,
-   "borde": true,
-   "pulso": false,
-   "fundido": 0.6
-  },
-  {
-   "id": "e00f6",
-   "desde": 7,
-   "hasta": null,
-   "oculto": false,
-   "tipo": "pais",
-   "nombre": "Bielorrusia",
-   "iso": "BLR",
-   "color": "#679759",
-   "opacidad": 1,
-   "borde": true,
-   "pulso": false,
-   "fundido": 0.6
-  },
-  {
-   "id": "e00f7",
-   "desde": 7.05,
-   "hasta": null,
-   "oculto": false,
-   "tipo": "pais",
-   "nombre": "Ucrania",
-   "iso": "UKR",
-   "color": "#679759",
-   "opacidad": 1,
-   "borde": true,
-   "pulso": false,
-   "fundido": 0.6
-  },
-  {
-   "id": "e00f8",
-   "desde": 7.1,
-   "hasta": null,
-   "oculto": false,
-   "tipo": "pais",
-   "nombre": "Moldavia",
-   "iso": "MDA",
-   "color": "#679759",
-   "opacidad": 1,
-   "borde": true,
-   "pulso": false,
-   "fundido": 0.6
-  },
-  {
-   "id": "e00f9",
-   "desde": 7.15,
-   "hasta": null,
-   "oculto": false,
-   "tipo": "pais",
-   "nombre": "Polonia",
-   "iso": "POL",
-   "color": "#679759",
-   "opacidad": 1,
-   "borde": true,
-   "pulso": false,
-   "fundido": 0.6
-  },
-  {
-   "id": "e00fa",
-   "desde": 7.4,
-   "hasta": null,
-   "oculto": false,
-   "tipo": "territorio",
-   "nombre": "Polonia alemana (aprox.)",
-   "iso": "POL",
-   "color": "#E29D64",
-   "opacidad": 1,
-   "direccion": 90,
-   "avance": 0.8,
-   "hasta_fraccion": 0.448,
-   "fundido": 0.3
-  },
-  {
-   "id": "e00fb",
-   "desde": 7.6,
-   "hasta": null,
-   "oculto": false,
-   "tipo": "territorio",
-   "nombre": "Galitzia (Austria-Hungría, aprox.)",
-   "iso": "POL",
-   "color": "#E29D64",
-   "opacidad": 1,
-   "direccion": 0,
-   "avance": 0.8,
-   "hasta_fraccion": 0.211,
-   "fundido": 0.3
-  },
-  {
-   "id": "e00fc",
-   "desde": 7.8,
-   "hasta": null,
-   "oculto": false,
-   "tipo": "territorio",
-   "nombre": "Galitzia oriental y Bucovina (aprox.)",
-   "iso": "UKR",
-   "color": "#E29D64",
-   "opacidad": 1,
-   "direccion": 90,
-   "avance": 0.8,
-   "hasta_fraccion": 0.226,
-   "fundido": 0.3
-  },
-  {
-   "id": "e00fd",
+   "id": "e00fv",
    "desde": 7.4,
    "hasta": null,
    "oculto": false,
    "tipo": "pais",
    "nombre": "España",
-   "iso": "ESP",
+   "iso": "España",
    "color": "#D2C3B4",
    "opacidad": 1,
    "borde": true,
    "pulso": false,
-   "fundido": 0.6
+   "fundido": 0.6,
+   "epoca": 1914,
+   "bando": "Neutrales"
   },
   {
-   "id": "e00fe",
+   "id": "e00fw",
    "desde": 7.45,
    "hasta": null,
    "oculto": false,
    "tipo": "pais",
    "nombre": "Suiza",
-   "iso": "CHE",
+   "iso": "Suiza",
    "color": "#D2C3B4",
    "opacidad": 1,
    "borde": true,
    "pulso": false,
-   "fundido": 0.6
+   "fundido": 0.6,
+   "epoca": 1914,
+   "bando": "Neutrales"
   },
   {
-   "id": "e00ff",
+   "id": "e00fx",
    "desde": 7.5,
    "hasta": null,
    "oculto": false,
    "tipo": "pais",
    "nombre": "Países Bajos",
-   "iso": "NLD",
+   "iso": "Países Bajos",
    "color": "#D2C3B4",
    "opacidad": 1,
    "borde": true,
    "pulso": false,
-   "fundido": 0.6
+   "fundido": 0.6,
+   "epoca": 1914,
+   "bando": "Neutrales"
   },
   {
-   "id": "e00fg",
+   "id": "e00fy",
    "desde": 7.55,
    "hasta": null,
    "oculto": false,
    "tipo": "pais",
    "nombre": "Dinamarca",
-   "iso": "DNK",
+   "iso": "Dinamarca",
    "color": "#D2C3B4",
    "opacidad": 1,
    "borde": true,
    "pulso": false,
-   "fundido": 0.6
+   "fundido": 0.6,
+   "epoca": 1914,
+   "bando": "Neutrales"
   },
   {
-   "id": "e00fh",
+   "id": "e00fz",
    "desde": 7.6,
    "hasta": null,
    "oculto": false,
    "tipo": "pais",
    "nombre": "Noruega",
-   "iso": "NOR",
+   "iso": "Noruega",
    "color": "#D2C3B4",
    "opacidad": 1,
    "borde": true,
    "pulso": false,
-   "fundido": 0.6
+   "fundido": 0.6,
+   "epoca": 1914,
+   "bando": "Neutrales"
   },
   {
-   "id": "e00fi",
+   "id": "e00g0",
    "desde": 7.65,
    "hasta": null,
    "oculto": false,
    "tipo": "pais",
    "nombre": "Suecia",
-   "iso": "SWE",
+   "iso": "Suecia",
    "color": "#D2C3B4",
    "opacidad": 1,
    "borde": true,
    "pulso": false,
-   "fundido": 0.6
+   "fundido": 0.6,
+   "epoca": 1914,
+   "bando": "Neutrales"
   },
   {
-   "id": "e00fj",
+   "id": "e00g1",
    "desde": 8.4,
    "hasta": null,
    "oculto": false,
    "tipo": "pais",
-   "nombre": "Turquía",
-   "iso": "TUR",
+   "nombre": "Imperio otomano",
+   "iso": "Imperio otomano",
    "color": "#E29D64",
    "opacidad": 1,
    "borde": true,
    "pulso": false,
-   "fundido": 0.6
+   "fundido": 0.6,
+   "epoca": 1914,
+   "bando": "Potencias Centrales"
   },
   {
-   "id": "e00fk",
-   "desde": 9.4,
-   "hasta": null,
-   "oculto": false,
-   "tipo": "pais",
-   "nombre": "Italia",
-   "iso": "ITA",
-   "color": "#679759",
-   "opacidad": 1,
-   "borde": true,
-   "pulso": false,
-   "fundido": 0.6
-  },
-  {
-   "id": "e00fl",
-   "desde": 9.6,
+   "id": "e00g2",
+   "desde": 8.6,
    "hasta": 11,
    "oculto": false,
    "tipo": "texto",
-   "nombre": "Texto",
+   "nombre": "Desde nov. 1914",
    "en": [
-    12.5,
-    44.2
+    30,
+    39.4
    ],
-   "texto": "Italia (desde 1915)",
+   "texto": "Desde nov. 1914",
    "tamano": 16,
    "color": "#3E362F",
    "mayusculas": true,
@@ -783,7 +620,42 @@
    "fundido": 0.4
   },
   {
-   "id": "e00fm",
+   "id": "e00g3",
+   "desde": 9.4,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "pais",
+   "nombre": "Reino de Italia",
+   "iso": "Reino de Italia",
+   "color": "#679759",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6,
+   "epoca": 1914,
+   "bando": "Entente"
+  },
+  {
+   "id": "e00g4",
+   "desde": 9.6,
+   "hasta": 11,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Desde 1915",
+   "en": [
+    12.5,
+    43.6
+   ],
+   "texto": "Desde 1915",
+   "tamano": 16,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e00g5",
    "desde": 11.6,
    "hasta": 17.2,
    "oculto": false,
@@ -818,7 +690,7 @@
    "anchoKm": 70
   },
   {
-   "id": "e00fn",
+   "id": "e00g6",
    "desde": 14.6,
    "hasta": 17.2,
    "oculto": false,
@@ -835,12 +707,12 @@
    "fundido": 0.5
   },
   {
-   "id": "e00fo",
+   "id": "e00g7",
    "desde": 14.8,
    "hasta": 17.2,
    "oculto": false,
    "tipo": "texto",
-   "nombre": "Texto",
+   "nombre": "Marne · sept. 1914",
    "en": [
     3.2,
     48.55
@@ -854,7 +726,24 @@
    "fundido": 0.4
   },
   {
-   "id": "e00fp",
+   "id": "e00g8",
+   "desde": 17,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "territorio",
+   "nombre": "Bélgica ocupada",
+   "iso": "Bélgica",
+   "color": "#E29D64",
+   "opacidad": 1,
+   "direccion": 270,
+   "avance": 1.6,
+   "hasta_fraccion": 0.9,
+   "fundido": 0.3,
+   "epoca": 1914,
+   "bando": "Potencias Centrales"
+  },
+  {
+   "id": "e00g9",
    "desde": 17.4,
    "hasta": null,
    "oculto": false,
@@ -920,9 +809,9 @@
    "estilo": "linea"
   },
   {
-   "id": "e00fq",
+   "id": "e00ga",
    "desde": 18.4,
-   "hasta": null,
+   "hasta": 23,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Hilera 1",
@@ -943,9 +832,9 @@
    "bandera": "FRA"
   },
   {
-   "id": "e00fq",
+   "id": "e00ga",
    "desde": 18.52,
-   "hasta": null,
+   "hasta": 23,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Hilera 2",
@@ -966,9 +855,9 @@
    "bandera": "FRA"
   },
   {
-   "id": "e00fq",
+   "id": "e00ga",
    "desde": 18.64,
-   "hasta": null,
+   "hasta": 23,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Hilera 3",
@@ -989,9 +878,9 @@
    "bandera": "FRA"
   },
   {
-   "id": "e00fq",
+   "id": "e00ga",
    "desde": 18.76,
-   "hasta": null,
+   "hasta": 23,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Hilera 4",
@@ -1012,9 +901,9 @@
    "bandera": "FRA"
   },
   {
-   "id": "e00fq",
+   "id": "e00ga",
    "desde": 18.88,
-   "hasta": null,
+   "hasta": 23,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Hilera 5",
@@ -1035,9 +924,9 @@
    "bandera": "FRA"
   },
   {
-   "id": "e00fq",
+   "id": "e00ga",
    "desde": 19,
-   "hasta": null,
+   "hasta": 23,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Hilera 6",
@@ -1058,9 +947,9 @@
    "bandera": "FRA"
   },
   {
-   "id": "e00fq",
+   "id": "e00ga",
    "desde": 19.12,
-   "hasta": null,
+   "hasta": 23,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Hilera 7",
@@ -1081,9 +970,9 @@
    "bandera": "FRA"
   },
   {
-   "id": "e00fq",
+   "id": "e00ga",
    "desde": 19.24,
-   "hasta": null,
+   "hasta": 23,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Hilera 8",
@@ -1104,9 +993,9 @@
    "bandera": "FRA"
   },
   {
-   "id": "e00fq",
+   "id": "e00ga",
    "desde": 19.36,
-   "hasta": null,
+   "hasta": 23,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Hilera 9",
@@ -1127,9 +1016,9 @@
    "bandera": "FRA"
   },
   {
-   "id": "e00fq",
+   "id": "e00ga",
    "desde": 19.48,
-   "hasta": null,
+   "hasta": 23,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Hilera 10",
@@ -1150,9 +1039,9 @@
    "bandera": "FRA"
   },
   {
-   "id": "e00fq",
+   "id": "e00ga",
    "desde": 19.6,
-   "hasta": null,
+   "hasta": 23,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Hilera 11",
@@ -1173,9 +1062,9 @@
    "bandera": "FRA"
   },
   {
-   "id": "e00fq",
+   "id": "e00ga",
    "desde": 19.72,
-   "hasta": null,
+   "hasta": 23,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Hilera 12",
@@ -1196,9 +1085,9 @@
    "bandera": "FRA"
   },
   {
-   "id": "e00fq",
+   "id": "e00ga",
    "desde": 19.84,
-   "hasta": null,
+   "hasta": 23,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Hilera 13",
@@ -1219,9 +1108,9 @@
    "bandera": "FRA"
   },
   {
-   "id": "e00fq",
+   "id": "e00ga",
    "desde": 19.96,
-   "hasta": null,
+   "hasta": 23,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Hilera 14",
@@ -1242,9 +1131,9 @@
    "bandera": "FRA"
   },
   {
-   "id": "e00fq",
+   "id": "e00ga",
    "desde": 20.08,
-   "hasta": null,
+   "hasta": 23,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Hilera 15",
@@ -1265,9 +1154,9 @@
    "bandera": "FRA"
   },
   {
-   "id": "e00fq",
+   "id": "e00ga",
    "desde": 20.2,
-   "hasta": null,
+   "hasta": 23,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Hilera 16",
@@ -1288,9 +1177,9 @@
    "bandera": "FRA"
   },
   {
-   "id": "e00fq",
+   "id": "e00ga",
    "desde": 20.32,
-   "hasta": null,
+   "hasta": 23,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Hilera 17",
@@ -1311,9 +1200,9 @@
    "bandera": "FRA"
   },
   {
-   "id": "e00fq",
+   "id": "e00ga",
    "desde": 20.44,
-   "hasta": null,
+   "hasta": 23,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Hilera 18",
@@ -1334,9 +1223,9 @@
    "bandera": "FRA"
   },
   {
-   "id": "e00fq",
+   "id": "e00ga",
    "desde": 20.56,
-   "hasta": null,
+   "hasta": 23,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Hilera 19",
@@ -1357,9 +1246,9 @@
    "bandera": "FRA"
   },
   {
-   "id": "e00fq",
+   "id": "e00ga",
    "desde": 20.68,
-   "hasta": null,
+   "hasta": 23,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Hilera 20",
@@ -1380,9 +1269,9 @@
    "bandera": "FRA"
   },
   {
-   "id": "e00fq",
+   "id": "e00ga",
    "desde": 20.8,
-   "hasta": null,
+   "hasta": 23,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Hilera 21",
@@ -1403,9 +1292,9 @@
    "bandera": "FRA"
   },
   {
-   "id": "e00fq",
+   "id": "e00ga",
    "desde": 20.92,
-   "hasta": null,
+   "hasta": 23,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Hilera 22",
@@ -1426,9 +1315,9 @@
    "bandera": "FRA"
   },
   {
-   "id": "e00fr",
+   "id": "e00gb",
    "desde": 18.9,
-   "hasta": null,
+   "hasta": 23,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Hilera 1",
@@ -1448,9 +1337,9 @@
    "rumbo": 8.58
   },
   {
-   "id": "e00fr",
+   "id": "e00gb",
    "desde": 19.02,
-   "hasta": null,
+   "hasta": 23,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Hilera 2",
@@ -1470,9 +1359,9 @@
    "rumbo": 8.58
   },
   {
-   "id": "e00fr",
+   "id": "e00gb",
    "desde": 19.14,
-   "hasta": null,
+   "hasta": 23,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Hilera 3",
@@ -1492,9 +1381,9 @@
    "rumbo": 8.58
   },
   {
-   "id": "e00fr",
+   "id": "e00gb",
    "desde": 19.26,
-   "hasta": null,
+   "hasta": 23,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Hilera 4",
@@ -1514,9 +1403,9 @@
    "rumbo": 8.58
   },
   {
-   "id": "e00fr",
+   "id": "e00gb",
    "desde": 19.38,
-   "hasta": null,
+   "hasta": 23,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Hilera 5",
@@ -1536,9 +1425,9 @@
    "rumbo": 8.58
   },
   {
-   "id": "e00fr",
+   "id": "e00gb",
    "desde": 19.5,
-   "hasta": null,
+   "hasta": 23,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Hilera 6",
@@ -1558,9 +1447,9 @@
    "rumbo": 8.58
   },
   {
-   "id": "e00fr",
+   "id": "e00gb",
    "desde": 19.62,
-   "hasta": null,
+   "hasta": 23,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Hilera 7",
@@ -1580,9 +1469,9 @@
    "rumbo": 8.58
   },
   {
-   "id": "e00fr",
+   "id": "e00gb",
    "desde": 19.74,
-   "hasta": null,
+   "hasta": 23,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Hilera 8",
@@ -1602,9 +1491,9 @@
    "rumbo": 8.58
   },
   {
-   "id": "e00fr",
+   "id": "e00gb",
    "desde": 19.86,
-   "hasta": null,
+   "hasta": 23,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Hilera 9",
@@ -1624,9 +1513,9 @@
    "rumbo": 8.58
   },
   {
-   "id": "e00fr",
+   "id": "e00gb",
    "desde": 19.98,
-   "hasta": null,
+   "hasta": 23,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Hilera 10",
@@ -1646,9 +1535,9 @@
    "rumbo": 8.58
   },
   {
-   "id": "e00fr",
+   "id": "e00gb",
    "desde": 20.1,
-   "hasta": null,
+   "hasta": 23,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Hilera 11",
@@ -1668,9 +1557,9 @@
    "rumbo": 8.58
   },
   {
-   "id": "e00fr",
+   "id": "e00gb",
    "desde": 20.22,
-   "hasta": null,
+   "hasta": 23,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Hilera 12",
@@ -1690,9 +1579,9 @@
    "rumbo": 8.58
   },
   {
-   "id": "e00fr",
+   "id": "e00gb",
    "desde": 20.34,
-   "hasta": null,
+   "hasta": 23,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Hilera 13",
@@ -1712,9 +1601,9 @@
    "rumbo": 8.58
   },
   {
-   "id": "e00fr",
+   "id": "e00gb",
    "desde": 20.46,
-   "hasta": null,
+   "hasta": 23,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Hilera 14",
@@ -1734,9 +1623,9 @@
    "rumbo": 8.58
   },
   {
-   "id": "e00fr",
+   "id": "e00gb",
    "desde": 20.58,
-   "hasta": null,
+   "hasta": 23,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Hilera 15",
@@ -1756,9 +1645,9 @@
    "rumbo": 8.58
   },
   {
-   "id": "e00fr",
+   "id": "e00gb",
    "desde": 20.7,
-   "hasta": null,
+   "hasta": 23,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Hilera 16",
@@ -1778,9 +1667,9 @@
    "rumbo": 8.58
   },
   {
-   "id": "e00fr",
+   "id": "e00gb",
    "desde": 20.82,
-   "hasta": null,
+   "hasta": 23,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Hilera 17",
@@ -1800,9 +1689,9 @@
    "rumbo": 8.58
   },
   {
-   "id": "e00fr",
+   "id": "e00gb",
    "desde": 20.94,
-   "hasta": null,
+   "hasta": 23,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Hilera 18",
@@ -1822,9 +1711,9 @@
    "rumbo": 8.58
   },
   {
-   "id": "e00fr",
+   "id": "e00gb",
    "desde": 21.06,
-   "hasta": null,
+   "hasta": 23,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Hilera 19",
@@ -1844,9 +1733,9 @@
    "rumbo": 8.58
   },
   {
-   "id": "e00fr",
+   "id": "e00gb",
    "desde": 21.18,
-   "hasta": null,
+   "hasta": 23,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Hilera 20",
@@ -1866,9 +1755,9 @@
    "rumbo": 8.58
   },
   {
-   "id": "e00fr",
+   "id": "e00gb",
    "desde": 21.3,
-   "hasta": null,
+   "hasta": 23,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Hilera 21",
@@ -1888,9 +1777,9 @@
    "rumbo": 8.58
   },
   {
-   "id": "e00fr",
+   "id": "e00gb",
    "desde": 21.42,
-   "hasta": null,
+   "hasta": 23,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Hilera 22",
@@ -1910,12 +1799,12 @@
    "rumbo": 8.58
   },
   {
-   "id": "e00fs",
+   "id": "e00gc",
    "desde": 19.6,
    "hasta": 23,
    "oculto": false,
    "tipo": "texto",
-   "nombre": "Texto",
+   "nombre": "Frente occidental",
    "en": [
     0.6,
     50.4
@@ -1929,9 +1818,9 @@
    "fundido": 0.4
   },
   {
-   "id": "e00ft",
+   "id": "e00gd",
    "desde": 23.4,
-   "hasta": null,
+   "hasta": 28,
    "oculto": false,
    "tipo": "zona",
    "nombre": "Zona",
@@ -1946,27 +1835,12 @@
    "fundido": 0.5
   },
   {
-   "id": "e00fu",
-   "desde": 17,
-   "hasta": null,
-   "oculto": false,
-   "tipo": "territorio",
-   "nombre": "Bélgica ocupada",
-   "iso": "BEL",
-   "color": "#E29D64",
-   "opacidad": 1,
-   "direccion": 270,
-   "avance": 1.6,
-   "hasta_fraccion": 0.902,
-   "fundido": 0.3
-  },
-  {
-   "id": "e00fv",
+   "id": "e00ge",
    "desde": 23.7,
    "hasta": 28,
    "oculto": false,
    "tipo": "texto",
-   "nombre": "Texto",
+   "nombre": "Verdún · feb.–dic. 1916",
    "en": [
     5.38,
     48.98
@@ -1980,9 +1854,25 @@
    "fundido": 0.4
   },
   {
-   "id": "e00fw",
-   "desde": 28.5,
+   "id": "e00gf",
+   "desde": 28.4,
    "hasta": null,
+   "oculto": false,
+   "tipo": "pais",
+   "nombre": "Bulgaria",
+   "iso": "Bulgaria",
+   "color": "#E29D64",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6,
+   "epoca": 1914,
+   "bando": "Potencias Centrales"
+  },
+  {
+   "id": "e00gg",
+   "desde": 28.5,
+   "hasta": 33,
    "oculto": false,
    "tipo": "ruta",
    "nombre": "Ruta",
@@ -2008,9 +1898,9 @@
    "tamanoMovil": 1
   },
   {
-   "id": "e00fx",
+   "id": "e00gh",
    "desde": 28.9,
-   "hasta": null,
+   "hasta": 33,
    "oculto": false,
    "tipo": "ruta",
    "nombre": "Ruta",
@@ -2036,12 +1926,12 @@
    "tamanoMovil": 1
   },
   {
-   "id": "e00fy",
+   "id": "e00gi",
    "desde": 29,
    "hasta": 33,
    "oculto": false,
    "tipo": "texto",
-   "nombre": "Texto",
+   "nombre": "Galípoli · 1915–1916",
    "en": [
     26.6,
     39.9
@@ -2055,21 +1945,23 @@
    "fundido": 0.4
   },
   {
-   "id": "e00fz",
+   "id": "e00gj",
    "desde": 33.4,
    "hasta": null,
    "oculto": false,
    "tipo": "pais",
    "nombre": "Estados Unidos",
-   "iso": "USA",
+   "iso": "Estados Unidos",
    "color": "#679759",
    "opacidad": 1,
    "borde": true,
    "pulso": false,
-   "fundido": 0.6
+   "fundido": 0.6,
+   "epoca": 1914,
+   "bando": "Entente"
   },
   {
-   "id": "e00g0",
+   "id": "e00gk",
    "desde": 33.8,
    "hasta": null,
    "oculto": false,
@@ -2094,15 +1986,15 @@
    "fundido": 0.2,
    "estilo": "linea",
    "movil": "barco",
-   "tamanoMovil": 1
+   "tamanoMovil": 0.6
   },
   {
-   "id": "e00g1",
+   "id": "e00gl",
    "desde": 34.6,
    "hasta": 38,
    "oculto": false,
    "tipo": "texto",
-   "nombre": "Texto",
+   "nombre": "Abril de 1917: entra EE. UU.",
    "en": [
     -40,
     40.5
@@ -2116,9 +2008,9 @@
    "fundido": 0.4
   },
   {
-   "id": "e00g2",
+   "id": "e00gm",
    "desde": 37.8,
-   "hasta": 41.5,
+   "hasta": 39.8,
    "oculto": false,
    "tipo": "titulo",
    "nombre": "Título",

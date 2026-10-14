@@ -1,0 +1,505 @@
+{
+ "id": "vietnam-1956",
+ "numero": 9,
+ "titulo": "Vietnam, 1956",
+ "subtitulo": "Las elecciones que nunca llegaron",
+ "tesis": "En 1956 Vietnam debía reunificarse en las urnas; la elección nunca se celebró y la línea provisional del paralelo 17 se convirtió en frontera.",
+ "paleta": {
+  "adversario": "Vietnam del Norte (RDV) y sus apoyos",
+  "aliado": "Vietnam del Sur y EE. UU.",
+  "neutro": "Laos",
+  "neutral": "Camboya e Indochina francesa",
+  "bloque": "Línea de demarcación"
+ },
+ "colores": {
+  "adversario": "#E29D64",
+  "aliado": "#679759",
+  "neutro": "#9A9084",
+  "neutral": "#D2C3B4",
+  "bloque": "#DD2736"
+ },
+ "fuente": "Natural Earth · Línea de demarcación: trazado aprox. (±3 km)",
+ "horizontal": {
+  "formato": "1920x1080",
+  "duracion": 45,
+  "inclinacion": 58,
+  "fuente": "Natural Earth · Línea de demarcación: trazado aprox. (±3 km) · Fronteras: historical-basemaps (GPL-3.0)",
+  "planos": [
+   {
+    "n": 1,
+    "desde": 0,
+    "hasta": 6,
+    "tipo": "establecer",
+    "cuenta": "Indochina francesa en 1954.",
+    "locucion": "Indochina, 1954. Francia pierde su imperio en Asia.",
+    "camara": {
+     "centro": [
+      105.5,
+      16.2
+     ],
+     "zoom": [
+      4.8,
+      5.07
+     ],
+     "rumbo": [
+      -8,
+      -12.49
+     ],
+     "inclinacion": 58,
+     "corte": false
+    },
+    "elementos": [
+     "0.4 s · titulo: Vietnam, 1956",
+     "0.0 s · epoca: 1945",
+     "4.2 s · fecha: 1954",
+     "1.2 s · leyenda: ",
+     "0.8 s · pais (neutral): Tonkín — Indochina francesa",
+     "0.9 s · pais (neutral): Annam — Indochina francesa",
+     "1.0 s · pais (neutral): Cochinchina — Indochina francesa",
+     "1.6 s · pais (neutro): Laos — Laos",
+     "2.0 s · pais (neutral): Camboya — Indochina francesa"
+    ]
+   },
+   {
+    "n": 2,
+    "desde": 6,
+    "hasta": 12,
+    "tipo": "acercar",
+    "cuenta": "Dien Bien Phu, mayo de 1954.",
+    "locucion": "En Dien Bien Phu, el Viet Minh derrota al ejército francés.",
+    "camara": {
+     "centro": [
+      103,
+      21.4
+     ],
+     "zoom": [
+      7,
+      7.3
+     ],
+     "rumbo": [
+      15,
+      10.51
+     ],
+     "inclinacion": 58,
+     "corte": true
+    },
+    "elementos": [
+     "6.0 s · fecha: MAY 1954",
+     "6.4 s · zona: ",
+     "6.9 s · texto: Dien Bien Phu · 7 de mayo de 1954"
+    ]
+   },
+   {
+    "n": 3,
+    "desde": 12,
+    "hasta": 18,
+    "tipo": "establecer",
+    "cuenta": "Ginebra, julio de 1954: dos zonas a ambos lados del paralelo 17.",
+    "locucion": "Los acuerdos de Ginebra parten el país en dos zonas. Provisionalmente: las elecciones serían en julio de 1956.",
+    "camara": {
+     "centro": [
+      106.4,
+      17.3
+     ],
+     "zoom": [
+      5.6,
+      5.87
+     ],
+     "rumbo": [
+      12,
+      7.51
+     ],
+     "inclinacion": 58,
+     "corte": true
+    },
+    "elementos": [
+     "12.4 s · epoca: 1956",
+     "12.0 s · fecha: JUL 1954",
+     "12.4 s · pais (adversario): Vietnam del Norte — Vietnam del Norte (RDV)",
+     "13.0 s · pais (aliado): Vietnam del Sur — Vietnam del Sur",
+     "12.4 s · pais (neutro): Laos — Laos",
+     "12.4 s · pais (neutral): Camboya — Camboya",
+     "14.2 s · ruta (bloque): Línea de demarcación",
+     "14.8 s · texto: Paralelo 17 · línea provisional"
+    ]
+   },
+   {
+    "n": 4,
+    "desde": 18,
+    "hasta": 25,
+    "tipo": "deriva",
+    "cuenta": "El éxodo al sur, 1954–1955.",
+    "locucion": "Durante trescientos días, cientos de miles de personas cruzan la línea, la mayoría hacia el sur.",
+    "camara": {
+     "centro": [
+      107.4,
+      15.6
+     ],
+     "zoom": [
+      5.2,
+      5.26
+     ],
+     "rumbo": [
+      20,
+      17.9
+     ],
+     "inclinacion": 58,
+     "corte": true
+    },
+    "elementos": [
+     "18.0 s · fecha: 1954–1955",
+     "19.2 s · ruta (aliado): Éxodo por mar",
+     "20.2 s · texto: Éxodo al sur · 1954–55"
+    ]
+   },
+   {
+    "n": 5,
+    "desde": 25,
+    "hasta": 31,
+    "tipo": "acercar",
+    "cuenta": "Saigón: Diem proclama la República de Vietnam y rechaza las elecciones.",
+    "locucion": "En Saigón, Ngo Dinh Diem proclama la República y se niega a votar.",
+    "camara": {
+     "centro": [
+      106.6,
+      10.9
+     ],
+     "zoom": [
+      6.6,
+      6.9
+     ],
+     "rumbo": [
+      -12,
+      -16.49
+     ],
+     "inclinacion": 58,
+     "corte": true
+    },
+    "elementos": [
+     "25.0 s · fecha: OCT 1955",
+     "25.6 s · pin (aliado): Saigón",
+     "26.2 s · texto: Oct. 1955 · República de Vietnam",
+     "27.0 s · ficha (aliado): mando [USA]",
+     "27.2 s · texto: Asesores de EE. UU."
+    ]
+   },
+   {
+    "n": 6,
+    "desde": 31,
+    "hasta": 37,
+    "tipo": "establecer",
+    "cuenta": "Quién respalda a quién.",
+    "locucion": "China y la URSS respaldan al norte. Estados Unidos, al sur.",
+    "camara": {
+     "centro": [
+      109,
+      21
+     ],
+     "zoom": [
+      4.2,
+      4.47
+     ],
+     "rumbo": [
+      15,
+      10.51
+     ],
+     "inclinacion": 58,
+     "corte": true
+    },
+    "elementos": [
+     "31.0 s · fecha: 1956",
+     "31.4 s · pais (adversario): China — China y la URSS (apoyo al Norte)",
+     "32.2 s · ruta (adversario): ",
+     "32.6 s · texto: China y la URSS → Norte",
+     "33.2 s · texto: EE. UU. → Sur"
+    ]
+   },
+   {
+    "n": 7,
+    "desde": 37,
+    "hasta": 45,
+    "tipo": "alejar",
+    "cuenta": "Julio de 1956: no hay elecciones; la línea se queda.",
+    "locucion": "Julio de 1956 pasa sin elecciones. La línea provisional dura unos veinte años.",
+    "camara": {
+     "centro": [
+      106.2,
+      16.6
+     ],
+     "zoom": [
+      5.1,
+      4.8
+     ],
+     "rumbo": [
+      -5,
+      0.25
+     ],
+     "inclinacion": 58,
+     "corte": true
+    },
+    "elementos": [
+     "37.0 s · fecha: JUL 1956",
+     "38.6 s · titulo: Julio de 1956"
+    ]
+   }
+  ],
+  "avisos": []
+ },
+ "vertical": {
+  "formato": "1080x1920",
+  "duracion": 45,
+  "inclinacion": 62,
+  "fuente": "Natural Earth · Línea de 1954: aprox. · Fronteras: historical-basemaps (GPL-3.0)",
+  "planos": [
+   {
+    "n": 1,
+    "desde": 0,
+    "hasta": 6,
+    "tipo": "establecer",
+    "cuenta": "Indochina francesa en 1954.",
+    "locucion": "Indochina, 1954. Francia pierde su imperio en Asia.",
+    "camara": {
+     "centro": [
+      106,
+      16
+     ],
+     "zoom": [
+      4,
+      4.27
+     ],
+     "rumbo": [
+      -8,
+      -12.49
+     ],
+     "inclinacion": 62,
+     "corte": false
+    },
+    "elementos": [
+     "0.4 s · titulo: Vietnam, 1956",
+     "0.0 s · epoca: 1945",
+     "4.2 s · fecha: 1954",
+     "1.2 s · leyenda: ",
+     "0.8 s · pais (neutral): Tonkín — Indochina francesa",
+     "0.9 s · pais (neutral): Annam — Indochina francesa",
+     "1.0 s · pais (neutral): Cochinchina — Indochina francesa",
+     "1.6 s · pais (neutro): Laos — Laos",
+     "2.0 s · pais (neutral): Camboya — Indochina francesa"
+    ]
+   },
+   {
+    "n": 2,
+    "desde": 6,
+    "hasta": 12,
+    "tipo": "acercar",
+    "cuenta": "Dien Bien Phu, mayo de 1954.",
+    "locucion": "En Dien Bien Phu, el Viet Minh derrota al ejército francés.",
+    "camara": {
+     "centro": [
+      103,
+      21.4
+     ],
+     "zoom": [
+      6.2,
+      6.5
+     ],
+     "rumbo": [
+      15,
+      10.51
+     ],
+     "inclinacion": 62,
+     "corte": true
+    },
+    "elementos": [
+     "6.0 s · fecha: MAY 1954",
+     "6.4 s · zona: ",
+     "6.9 s · texto: Dien Bien Phu · 1954"
+    ]
+   },
+   {
+    "n": 3,
+    "desde": 12,
+    "hasta": 18,
+    "tipo": "establecer",
+    "cuenta": "Ginebra, julio de 1954: dos zonas a ambos lados del paralelo 17.",
+    "locucion": "Los acuerdos de Ginebra parten el país en dos zonas. Provisionalmente: las elecciones serían en julio de 1956.",
+    "camara": {
+     "centro": [
+      106.4,
+      17.3
+     ],
+     "zoom": [
+      4.8,
+      5.07
+     ],
+     "rumbo": [
+      12,
+      7.51
+     ],
+     "inclinacion": 62,
+     "corte": true
+    },
+    "elementos": [
+     "12.4 s · epoca: 1956",
+     "12.0 s · fecha: JUL 1954",
+     "12.4 s · pais (adversario): Vietnam del Norte — Vietnam del Norte (RDV)",
+     "13.0 s · pais (aliado): Vietnam del Sur — Vietnam del Sur",
+     "12.4 s · pais (neutro): Laos — Laos",
+     "12.4 s · pais (neutral): Camboya — Camboya",
+     "14.2 s · ruta (bloque): Línea de demarcación",
+     "14.8 s · texto: Paralelo 17"
+    ]
+   },
+   {
+    "n": 4,
+    "desde": 18,
+    "hasta": 25,
+    "tipo": "deriva",
+    "cuenta": "El éxodo al sur, 1954–1955.",
+    "locucion": "Durante trescientos días, cientos de miles de personas cruzan la línea, la mayoría hacia el sur.",
+    "camara": {
+     "centro": [
+      107.4,
+      15.6
+     ],
+     "zoom": [
+      4.4,
+      4.46
+     ],
+     "rumbo": [
+      20,
+      17.9
+     ],
+     "inclinacion": 62,
+     "corte": true
+    },
+    "elementos": [
+     "18.0 s · fecha: 1954–1955",
+     "19.2 s · ruta (aliado): Éxodo por mar",
+     "20.2 s · texto: Éxodo al sur · 1954–55"
+    ]
+   },
+   {
+    "n": 5,
+    "desde": 25,
+    "hasta": 31,
+    "tipo": "acercar",
+    "cuenta": "Saigón: Diem proclama la República de Vietnam y rechaza las elecciones.",
+    "locucion": "En Saigón, Ngo Dinh Diem proclama la República y se niega a votar.",
+    "camara": {
+     "centro": [
+      106.6,
+      10.9
+     ],
+     "zoom": [
+      5.8,
+      6.1
+     ],
+     "rumbo": [
+      -12,
+      -16.49
+     ],
+     "inclinacion": 62,
+     "corte": true
+    },
+    "elementos": [
+     "25.0 s · fecha: OCT 1955",
+     "25.6 s · pin (aliado): Saigón",
+     "26.2 s · texto: República de Vietnam · 1955",
+     "27.0 s · ficha (aliado): mando [USA]",
+     "27.2 s · texto: Asesores de EE. UU."
+    ]
+   },
+   {
+    "n": 6,
+    "desde": 31,
+    "hasta": 37,
+    "tipo": "establecer",
+    "cuenta": "Quién respalda a quién.",
+    "locucion": "China y la URSS respaldan al norte. Estados Unidos, al sur.",
+    "camara": {
+     "centro": [
+      107.5,
+      18.5
+     ],
+     "zoom": [
+      3.4,
+      3.67
+     ],
+     "rumbo": [
+      15,
+      10.51
+     ],
+     "inclinacion": 62,
+     "corte": true
+    },
+    "elementos": [
+     "31.0 s · fecha: 1956",
+     "31.4 s · pais (adversario): China — China y la URSS (apoyo al Norte)",
+     "32.2 s · ruta (adversario): ",
+     "32.6 s · texto: China y la URSS → Norte",
+     "33.2 s · texto: EE. UU. → Sur"
+    ]
+   },
+   {
+    "n": 7,
+    "desde": 37,
+    "hasta": 45,
+    "tipo": "alejar",
+    "cuenta": "Julio de 1956: no hay elecciones; la línea se queda.",
+    "locucion": "Julio de 1956 pasa sin elecciones. La línea provisional dura unos veinte años.",
+    "camara": {
+     "centro": [
+      106.2,
+      16.6
+     ],
+     "zoom": [
+      4.3,
+      4
+     ],
+     "rumbo": [
+      -5,
+      0.25
+     ],
+     "inclinacion": 62,
+     "corte": true
+    },
+    "elementos": [
+     "37.0 s · fecha: JUL 1956",
+     "38.6 s · titulo: Julio de 1956"
+    ]
+   }
+  ],
+  "notas_camara": [
+   "Línea de fuente de 80 caracteres: va en dos líneas."
+  ],
+  "avisos": []
+ },
+ "diferencias_9x16": [
+  "Vietnam es alargado de norte a sur: en 9:16 el plano general entra entero.",
+  "La línea del paralelo 17 cruza el tercio central; el rótulo «Paralelo 17» a 12 px sobre el mar.",
+  "Éxodo por mar: la deriva hacia el sur acompaña al barco."
+ ],
+ "hechos_inciertos": [
+  "Número de desplazados al sur (1954–55): las cifras van de unos 800 000 a cerca de 1 000 000 según la fuente → la pieza no da cifra.",
+  "La línea de demarcación seguía el río Ben Hai y luego una recta hasta Laos (≈ 17° N): trazado aproximado (±3 km).",
+  "Fronteras de 1945 y 1956 de historical-basemaps; Vietnam del Norte y del Sur, construidos aparte (Natural Earth cortado en la línea).",
+  "La ruta de apoyo chino (Nanning → Hanói) es esquemática."
+ ],
+ "datos_que_faltan": [
+  "Bandera de Vietnam del Sur (la actual de Vietnam vale para la RDV); no hay bandera de la URSS."
+ ],
+ "verificacion": [
+  {
+   "dato": "Dien Bien Phu cae el 7-5-1954",
+   "fuente": "Office of the Historian (history.state.gov)"
+  },
+  {
+   "dato": "Acuerdos de Ginebra: 21-7-1954 (elecciones en julio de 1956, Declaración final, punto 7)",
+   "fuente": "Office of the Historian"
+  },
+  {
+   "dato": "Proclamación de la República de Vietnam: 26-10-1955",
+   "fuente": "Office of the Historian"
+  }
+ ]
+}
