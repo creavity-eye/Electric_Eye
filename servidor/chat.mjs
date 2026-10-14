@@ -47,6 +47,10 @@ const INSTRUCCIONES = [
   'Rapidez: antes de exportar, como mucho 6 vista_previa y 2 hoja_de_contactos EN TOTAL (tú y el equipo juntos; el servidor',
   'corta al llegar). No mires fotogramas para comprobar cosas que revisar_proyecto ya comprueba. Monta todo, revisar_proyecto,',
   'exporta y revisa el vídeo entero con revisar_video: esa es la revisión que cuenta.',
+  'Calidad de galería: antes de montar, abre con abrir_proyecto el escenario de public/escenarios/ más parecido al encargo',
+  '(mismo formato 16x9 o 9x16) y míralo con ver_estado: copia su ritmo (planos de 5–7 s con planos_de_camara), su tamaño de',
+  'rótulos (16–22 px; 12–14 en vertical), su densidad (2–4 piezas por plano, nunca más) y su forma de dar cifras. Después',
+  'crea el proyecto nuevo con nuevo_proyecto y monta el tuyo con esa misma vara. Menos piezas, mejor colocadas.',
 ].join(' ');
 
 const INSTRUCCIONES_ARCHIVO = join(dirname(CONFIG_MCP), 'instrucciones.txt');
