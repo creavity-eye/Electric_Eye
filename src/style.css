@@ -208,7 +208,7 @@ details.plegable[open] > summary::before { content: '▾ '; }
 .panel-inspector { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; }
 .panel-inspector[hidden] { display: none; }
 .chat-msg code { background: var(--hover); padding: 0 4px; border-radius: 4px; }
-.chat-msg.estado { align-self: stretch; max-width: none; background: none; border: 1px dashed var(--borde); color: var(--tenue);
+.chat-msg.estado { white-space: pre-line; align-self: stretch; max-width: none; background: none; border: 1px dashed var(--borde); color: var(--tenue);
   font-size: 12px; font-variant-numeric: tabular-nums; padding: 6px 10px; }
 .chat-msg.estado.render { border-style: solid; color: var(--texto); background: var(--panel2); }
 .version { font-size: 10.5px; color: var(--tenue); margin-left: 8px; font-variant-numeric: tabular-nums; }

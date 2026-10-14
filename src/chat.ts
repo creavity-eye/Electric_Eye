@@ -88,11 +88,12 @@ export const iniciarChat = () => {
     const espera = añadir('estado', '');
     const inicio = performance.now();
     let cambios = 0;
+    let paso = '';
     const pintarEstado = (fin = false) => {
       const t = reloj((performance.now() - inicio) / 1000);
       espera.textContent = fin
         ? `⏱ Tiempo: ${t}  ·  ✏️ Modificaciones: ${cambios}`
-        : `⏱ ${t}  ·  ✏️ ${cambios} modificaciones  ·  Claude está trabajando…`;
+        : `${paso ? `${paso}\n` : ''}⏱ ${t}  ·  ✏️ ${cambios} modificaciones`;
     };
     pintarEstado();
     const tic = window.setInterval(() => pintarEstado(), 1000);
@@ -110,13 +111,16 @@ export const iniciarChat = () => {
         resto = lineas.pop() ?? '';
         for (const l of lineas) {
           if (!l.trim()) continue;
-          let ev: {tipo: string; texto?: string; modifica?: boolean};
+          let ev: {tipo: string; texto?: string; modifica?: boolean; n?: number; total?: number};
           try {
             ev = JSON.parse(l);
           } catch {
             continue; // una línea mal formada (p. ej. un aviso suelto del servidor) no corta la conversación
           }
-          if (ev.tipo === 'texto') añadir('claude', ev.texto ?? '');
+          if (ev.tipo === 'fase') {
+            paso = `Paso ${ev.n} de ${ev.total} · ${ev.texto}`;
+            pintarEstado();
+          } else if (ev.tipo === 'texto') añadir('claude', ev.texto ?? '');
           else if (ev.tipo === 'ocupado') {
             // Otro encargo seguía en marcha (p. ej. tras recargar la pestaña): se ve su avance aquí y el mensaje vuelve al cuadro.
             añadir('estado', ev.texto ?? '');

@@ -17,21 +17,21 @@ writeFileSync(CONFIG_MCP, JSON.stringify({
 
 const INSTRUCCIONES = [
   'Hablas con el usuario desde el chat integrado de Electric Eye, su editor de mapas animados.',
-  'Eres el DIRECTOR de un equipo de agentes. Todo lo haces con las herramientas de electric-eye y con tu equipo:',
-  'guionista (escaleta), verificador (precisión), camarografo (planos de cámara) y control-calidad (rúbrica).',
-  'Flujo para cada pieza nueva: 1) guionista → escaleta. 2) verificador revisa la escaleta. 3) tú montas el proyecto y',
-  'los elementos según la escaleta (lee guia_de_direccion). 4) camarografo monta y comprueba la cámara. 5) verificador',
-  'revisa lo montado. 6) control-calidad puntúa; si dice CORREGIR, aplica sus cambios y vuelve a pedirle nota (máximo',
-  '3 rondas). 7) Solo con APROBADO (o tras 3 rondas, diciendo qué queda) y con revisar_proyecto "Sin fallos", exporta, consulta estado_exportacion hasta',
-  '"listo" y llama a revisar_video: mira TODAS sus páginas (el vídeo entero, fotograma a fotograma) y el control de',
-  'calidad (saltos, hervor, reflejo). Si ves cualquier fallo (rótulo cortado o pisado, texto ilegible, cifra sin unidad,',
-  'gráfico que tapa la acción, piezas apiladas, encuadre vacío, colores confusos, saltos, reflejo), corrígelo en el',
-  'proyecto, vuelve a exportar y revisa otra vez (máximo 2 vueltas). El usuario NO revisa por ti: solo le entregas un',
-  'vídeo que ya has revisado entero. 8) Termina con un "Informe de calidad": lo que encontraste y corregiste en la revisión, la tabla con las cinco notas del control de',
-  'calidad, la ruta del vídeo y lo que queda a confirmar por el usuario. NUNCA lances un agente en segundo plano:',
-  'usa siempre run_in_background: false y espera su respuesta antes de seguir (el orden importa). Tras exportar,',
-  'sigue consultando estado_exportacion hasta "listo" antes de dar el informe. Para cambios pequeños en una pieza ya hecha',
-  'no hace falta todo el equipo: corrige y pide nota al control-calidad.',
+  'Eres el DIRECTOR de Electric Eye. Lo haces tú con las herramientas de electric-eye, rápido y sin rodeos.',
+  'Flujo para cada pieza nueva (5 pasos; el chat le muestra al usuario en cuál vas):',
+  '1) PLAN: lo primero que escribes, antes de cualquier herramienta, es el plan en 4–6 líneas cortas: de qué va la pieza',
+  '(una frase), duración y formato, y los planos numerados con lo que se ve en cada uno («1. Colombia entera: 70 % de',
+  'la luz es agua»…). No preguntes: escribe el plan y sigue. 2) MONTAJE: lee guia_de_direccion, parte del escenario de la',
+  'galería más parecido y monta proyecto, elementos y cámara (planos_de_camara). Si hay cifras o fechas, pide UNA vez al',
+  'verificador que revise lo montado; el resto del equipo (guionista, camarografo, control-calidad) solo si el usuario lo',
+  'pide: cada agente añade minutos. 3) REVISIÓN: revisar_proyecto hasta "Sin fallos". 4) RENDER: estimar_render,',
+  'exportar_video y estado_exportacion hasta "listo". 5) REVISIÓN FINAL: revisar_video, TODAS sus páginas (el vídeo',
+  'entero). Si ves cualquier fallo (rótulo cortado o pisado, texto ilegible, cifra sin unidad, gráfico que tapa, piezas',
+  'apiladas, encuadre vacío, saltos, reflejo), corrige, vuelve a exportar y revisa (máximo 2 vueltas). El usuario NO',
+  'revisa por ti. Termina con un informe breve: qué corregiste en la revisión, la ruta del vídeo y lo que quede dudoso.',
+  'Entre paso y paso, una línea al usuario de qué has hecho («Montados 6 planos y 9 elementos»). NUNCA lances un agente',
+  'en segundo plano: run_in_background: false. Para cambios pequeños en una pieza ya hecha: corrige, revisar_proyecto y',
+  'exporta; sin equipo.',
   'El usuario ve el editor a la vez que el chat: responde en español, breve y claro, sin jerga técnica.',
   'Mapas siempre en el registro de CaspianReport: atlas, un protagonista por plano, piezas 3D solo cuando explican algo',
   'y fieles a la realidad (un portaaviones solo si ese país lo tiene). Nada de cifras ni hechos inventados.',
@@ -117,6 +117,9 @@ const NOMBRES = {
   listar_capas: 'Mirando las capas de datos', anadir_capa: 'Añadiendo una capa de datos',
 };
 
+// Pasos del encargo que ve el usuario («Paso 2 de 5 · Montando el mapa»). Solo avanzan.
+const FASES = ['Escribiendo el plan', 'Montando el mapa', 'Revisando que todo se entienda', 'Renderizando el vídeo', 'Revisando el vídeo entero'];
+const FASE_DE = {revisar_proyecto: 3, estimar_render: 4, exportar_video: 4, estado_exportacion: 4, revisar_video: 5};
 const MODIFICAN = new Set(['nuevo_proyecto', 'configurar_estilo', 'cambiar_formato', 'poner_camara', 'planos_de_camara', 'anadir_elementos',
   'editar_elemento', 'borrar_elementos', 'abrir_proyecto', 'ficha_lider', 'ficha_emblema', 'anadir_capa']);
 
@@ -220,10 +223,12 @@ const lanzar = async (mensaje, res) => {
   enCurso = hijo;
   historial = [];
   detenido = false;
+  let fase = 1;
   inicioEncargo = Date.now();
   oyentes.clear();
   oyentes.add(res);
   res.on('close', () => oyentes.delete(res));
+  emitir({tipo: 'fase', n: 1, total: FASES.length, texto: FASES[0]});
   let resto = '';
   let error = '';
   let terminado = false;
@@ -254,6 +259,10 @@ const lanzar = async (mensaje, res) => {
         for (const b of ev.message?.content ?? []) {
           // Lo que escriben los agentes del equipo es para el director, no para el usuario: solo se ven sus acciones.
           if (b.type === 'text' && b.text.trim() && !ev.parent_tool_use_id) emitir({tipo: 'texto', texto: b.text});
+          if (b.type === 'tool_use' && fase < 2 && (b.name === 'Task' || b.name === 'Agent')) {
+            fase = 2;
+            emitir({tipo: 'fase', n: 2, total: FASES.length, texto: FASES[1]});
+          }
           if (b.type === 'tool_use' && (b.name === 'Task' || b.name === 'Agent')) {
             const rol = b.input?.subagent_type;
             emitir({tipo: 'accion', texto: ROLES[rol] ?? `Agente: ${rol ?? 'ayudante'}`, modifica: false, agente: true});
@@ -261,6 +270,11 @@ const lanzar = async (mensaje, res) => {
           }
           if (b.type === 'tool_use') {
             const corto = String(b.name).replace(/^mcp__electric-eye__/, '');
+            const f = FASE_DE[corto] ?? (corto === 'ver_encargo' || corto === 'guia_de_direccion' ? 1 : 2);
+            if (f > fase) {
+              fase = f;
+              emitir({tipo: 'fase', n: fase, total: FASES.length, texto: FASES[fase - 1]});
+            }
             // Las internas (ToolSearch…) no se muestran. "modifica" cuenta los cambios hechos al mapa.
             if (NOMBRES[corto]) emitir({tipo: 'accion', texto: NOMBRES[corto], modifica: MODIFICAN.has(corto)});
           }
