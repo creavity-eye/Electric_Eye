@@ -401,6 +401,8 @@ const completar = async (e, ctx = {p: {camara: [], estilo: 'atlas'}, avisos: [],
         barras: (e.barras ?? []).map((b) => ({etiqueta: String(b.etiqueta ?? ''), valor: Number(b.valor) || 0,
           ...(b.color ? {color: color(b.color, '#8C5A3C')} : {})})),
         posicion: ['izquierda', 'derecha', 'centro'].includes(e.posicion) ? e.posicion : 'derecha', crece: e.crece ?? 1.5,
+        ...(e.conclusion ? {conclusion: String(e.conclusion)} : {}), ...(e.prefijo ? {prefijo: String(e.prefijo)} : {}),
+        ...(e.sufijo ? {sufijo: String(e.sufijo)} : {}), ...(e.fuente ? {fuente: String(e.fuente)} : {}),
         fundido: e.fundido ?? 0.5};
     case 'capa': {
       const id = e.capa ?? e.id_capa;

@@ -198,7 +198,8 @@ const completar = (e, p, avisos) => {
     case 'grafico':
       return {...base, tipo: 'grafico', nombre: e.titulo ?? 'Gráfico', titulo: e.titulo ?? '', unidad: e.unidad ?? '',
         barras: e.barras.map((b) => ({etiqueta: b.etiqueta, valor: b.valor, ...(b.color ? {color: color(b.color, '#8C5A3C')} : {})})),
-        posicion: e.posicion ?? 'derecha', crece: e.crece ?? 1.5, fundido: e.fundido ?? 0.5};
+        posicion: e.posicion ?? 'derecha', crece: e.crece ?? 1.5, fundido: e.fundido ?? 0.5,
+        ...Object.fromEntries(['conclusion', 'prefijo', 'sufijo', 'fuente'].filter((k) => e[k]).map((k) => [k, e[k]]))};
     case 'capa': {
       const c = CATALOGO.find((x) => x.id === e.capa);
       if (!c) throw new Error(`Capa desconocida ${e.capa}`);

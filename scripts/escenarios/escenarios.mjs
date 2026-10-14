@@ -254,7 +254,7 @@ export const ESCENARIOS = [
       {tipo: 'ficha', en: [43.159, 11.547], icono: 'avion', color: 'aliado', bandera: 'USA', tamano: 0.5, desde: 30.9, hasta: 35},
       {tipo: 'texto', en: [43.0, 11.66], texto: 'Base china (2017)', tamano: 18, desde: 31.0, hasta: 35, v: {tamano: 12}},
       {tipo: 'texto', en: [43.18, 11.49], texto: 'Camp Lemonnier (EE. UU.)', tamano: 18, desde: 31.4, hasta: 35, v: {tamano: 12}},
-      {tipo: 'grafico', titulo: 'Gasto militar en 2024 (miles de millones de $)', unidad: '', posicion: 'derecha', desde: 36.0, crece: 1.6,
+      {tipo: 'grafico', titulo: 'Gasto militar en 2024 (miles de millones de dólares)', unidad: '', conclusion: 'EE. UU. gasta 3,2 veces más que China', prefijo: '$', sufijo: ' mil M', fuente: 'SIPRI, abril de 2025', posicion: 'derecha', desde: 36.0, crece: 1.6,
         barras: [{etiqueta: 'EE. UU.', valor: 997, color: 'aliado'}, {etiqueta: 'China (estimación)', valor: 314, color: 'adversario'}], v: {posicion: 'centro'}},
     ],
     vertical: ['Bases de EE. UU. (plano 3) a zoom 3,1: Japón arriba, Guam abajo en el tercio central.',
