@@ -75,6 +75,25 @@ Por defecto, en Windows con disco D: **`D:\Electric Eye (Carpeta Madre)\Salidas`
 en `salidas/` dentro de la carpeta de Electric Eye. Para cambiarla, pídeselo al chat ("guarda las salidas en
 E:\Videos\Mapas") o edita `electric-eye.config.json` (`{"salidas": "..."}`). La variable `EE_SALIDAS` tiene prioridad.
 
+Si la carpeta de salidas deja de responder (un USB en D: que falla o se desconecta), Electric Eye no se cae: lo
+comprueba en cada guardado, guarda en `salidas/` dentro de la carpeta del programa (`C:\electric-eye\salidas`) y lo
+avisa en la ventana negra, en `/salud` y al chat (`carpeta_de_salida`). Cuando D: vuelve, la usa sola otra vez.
+
+### Cola de render (varios vídeos seguidos)
+
+- `GET http://127.0.0.1:5174/api/render/cola`: el que se está haciendo, los que esperan (con `empiezaEn` y `restante`
+  en segundos) y los últimos terminados (con su ruta o su error). Desde el chat: `cola_de_render`.
+- `POST /api/render/lote` con `{"proyectos": [{"proyecto": {...}, "anchoCss": 960, "carpeta": "Escenarios/01 El mundo en 2026"}]}`
+  encola varios. Con `carpeta` (o `"escenario": {"n": 1, "titulo": "El mundo en 2026"}`) el vídeo se guarda en
+  `<salidas>\Escenarios\01 El mundo en 2026\El mundo en 2026 · Horizontal.mp4` (o `· Vertical`).
+- Atajo: `node scripts/encargar-lote.mjs <carpeta con NN-id.16x9.json y NN-id.9x16.json> [--solo 01,04] [--ver]`.
+- Un render que no avanza en 120 s (15 min si el PC no tiene tarjeta gráfica) se corta solo y la cola sigue; también
+  si 3 fotogramas seguidos se quedan esperando al mapa (sin internet). Cancelar funciona también mientras se prepara.
+
+La API solo acepta peticiones del propio editor (`127.0.0.1:5174` y `localhost:5174`) o de programas locales sin
+origen; otra web abierta en el navegador recibe un 403. Para `npm run dev` añade su origen con
+`EE_ORIGENES=http://localhost:5173`. Prueba de todo esto sin tarjeta gráfica ni red: `npm run prueba-servidor`.
+
 Para no ocupar el disco C, pon también la carpeta de Electric Eye en D: (por ejemplo `D:\electric-eye`): ahí quedan
 `node_modules` y la caché.
 
@@ -92,6 +111,7 @@ Para no ocupar el disco C, pon también la carpeta de Electric Eye en D: (por ej
 | `ver_estado` | Lo que hay ahora en el editor |
 | `vista_previa` | Renderiza un fotograma y se lo enseña a Claude |
 | `exportar_png` / `exportar_video` / `estado_exportacion` | Archivos finales en `salidas/` |
+| `cola_de_render` | Vídeos encargados: en marcha, en cola (cuándo empiezan) y terminados |
 | `guardar_proyecto` / `abrir_proyecto` | Proyectos `.mapa.json` |
 | `carpeta_de_salida` | Consulta o cambia dónde se guardan los archivos |
 

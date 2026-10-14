@@ -10,7 +10,7 @@ import {tmpdir} from 'node:os';
 import {McpServer} from '@modelcontextprotocol/sdk/server/mcp.js';
 import {StdioServerTransport} from '@modelcontextprotocol/sdk/server/stdio.js';
 import {z} from 'zod';
-import {iniciarPuente, puenteActivo, PUERTO} from './puente.mjs';
+import {iniciarPuente, puenteActivo, PUERTO, PUERTO_WEB} from './puente.mjs';
 import {anchoFichaPx, avisosCamara, BANDOS, CAMARA, colorDe, ESCALA_FICHA_GRANDE, hileraDeFichas, ICONOS_EMBLEMA, montarPlanos,
   planosDe, repartir, rotuloDe, sitioLider, vistaAprox} from './direccion.mjs';
 
@@ -26,7 +26,8 @@ if (!(await puenteActivo())) {
   }
 }
 
-const salidasActuales = async () => (await (await fetch(`http://127.0.0.1:${PUERTO}/salud`)).json()).salidas;
+const saludPuente = async () => (await fetch(`http://127.0.0.1:${PUERTO}/salud`)).json();
+const salidasActuales = async () => (await saludPuente()).salidas;
 
 // Si el puente se cayó (por ejemplo, se reinició el editor), este conector lo vuelve a levantar.
 const asegurarPuente = async () => {
@@ -958,7 +959,7 @@ servidor.registerTool('estimar_render', {
   title: 'Estimar tiempo de render', description: 'ANTES de exportar_video: cuánto tardará el vídeo en este ordenador (medido en renders anteriores) y, si pasa de 15 min, qué cambiar para abaratarlo (fps, resolución, supermuestreo). Si es largo, díselo al usuario antes de lanzar.',
 }, async () => {
   const p = await proyectoActual();
-  const r = await fetch('http://127.0.0.1:5174/api/render/estimar', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({proyecto: p})});
+  const r = await fetch(`http://127.0.0.1:${PUERTO_WEB}/api/render/estimar`, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({proyecto: p})});
   return texto(await r.json());
 });
 
@@ -966,11 +967,23 @@ servidor.registerTool('estado_exportacion', {
   title: 'Estado de la exportación', description: 'Fase (renderizando, listo, error), fotogramas hechos/total y, al terminar, la ruta del vídeo en disco.',
 }, async () => texto(await orden('estado_exportacion')));
 
+servidor.registerTool('cola_de_render', {
+  title: 'Cola de render', description: 'Todos los vídeos encargados: el que se está haciendo, los que esperan (con cuándo empiezan y cuánto tardarán) y los últimos terminados (con su ruta o su error).',
+}, async () => {
+  const r = await fetch(`http://127.0.0.1:${PUERTO_WEB}/api/render/cola`, {signal: AbortSignal.timeout(10000)});
+  const c = await r.json();
+  return texto({enMarcha: c.enMarcha, cola: c.cola, terminados: c.terminados.slice(0, 10), restanteTotal: c.restanteTotal});
+});
+
 servidor.registerTool('carpeta_de_salida', {
   title: 'Carpeta de salida', description: 'Sin ruta: dice dónde se guardan vídeos, PNG y proyectos. Con ruta (por ejemplo "D:\\Electric Eye (Carpeta Madre)\\Salidas"): la cambia y la recuerda.',
   inputSchema: {ruta: z.string().optional()},
 }, async ({ruta}) => {
-  if (!ruta) return texto({salidas: await salidasActuales()});
+  if (!ruta) {
+    // Si D: falla, el puente guarda en la carpeta local y lo dice en "aviso": díselo al usuario.
+    const {salidas, aviso} = await saludPuente();
+    return texto(aviso ? {salidas, aviso: aviso.texto} : {salidas});
+  }
   const r = await fetch(`http://127.0.0.1:${PUERTO}/config`, {
     method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({salidas: ruta}),
   });
@@ -985,7 +998,10 @@ servidor.registerTool('guardar_proyecto', {
   const p = await proyectoActual();
   if (p.id) {
     const r = await fetch(`http://127.0.0.1:${PUERTO}/trabajos`, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(p)});
-    if (r.ok) return texto({carpeta: (await r.json()).carpeta});
+    if (r.ok) {
+      const j = await r.json();
+      return texto(j.aviso ? {carpeta: j.carpeta, aviso: j.aviso.texto} : {carpeta: j.carpeta});
+    }
   }
   const dir = await salidasActuales();
   mkdirSync(dir, {recursive: true});

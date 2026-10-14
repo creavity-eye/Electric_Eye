@@ -58,16 +58,41 @@ const comillas = (a) => (/[\s"&|<>^]/.test(a) ? `"${a.replace(/"/g, '""')}"` : a
 const ENTORNO = {...process.env, MCP_TIMEOUT: process.env.MCP_TIMEOUT ?? '90000', MCP_TOOL_TIMEOUT: process.env.MCP_TOOL_TIMEOUT ?? '1800000'};
 
 let sesion = null; // id de la conversación de Claude Code, para seguir el hilo
-let enCurso = null;
+let enCurso = null; // proceso de Claude en marcha
+let ocupado = false; // se marca ANTES de cualquier espera: dos mensajes seguidos no lanzan dos Claude a la vez
+// Tiempo máximo de un encargo (minutos). Un render largo lo consulta Claude con estado_exportacion, así que el margen
+// es amplio; EE_CHAT_MAX_MIN lo cambia.
+const MAX_MS = (Number(process.env.EE_CHAT_MAX_MIN) || 45) * 60 * 1000;
 
-const linea = (res, datos) => res.write(`${JSON.stringify(datos)}\n`);
+/** Escribe una línea al editor; si la pestaña ya se cerró, no pasa nada. */
+const linea = (res, datos) => {
+  try {
+    if (!res.writableEnded && !res.destroyed) res.write(`${JSON.stringify(datos)}\n`);
+  } catch {
+    /* pestaña cerrada */
+  }
+};
+const cerrar = (res) => {
+  try {
+    if (!res.writableEnded) res.end();
+  } catch {
+    /* pestaña cerrada */
+  }
+};
+/** Termina el proceso de Claude y sus hijos (en Windows, con consola, kill() solo cierra la consola). */
+const matar = (hijo) => {
+  if (!hijo || hijo.exitCode !== null) return;
+  if (process.platform === 'win32' && hijo.pid) {
+    spawn('taskkill', ['/pid', String(hijo.pid), '/T', '/F'], {stdio: 'ignore', windowsHide: true}).on('error', () => hijo.kill());
+  } else hijo.kill();
+};
 
 const NOMBRES = {
   guia_de_direccion: 'Leyendo la guía', buscar_lugar: 'Buscando lugares', nuevo_proyecto: 'Creando el proyecto',
   configurar_estilo: 'Ajustando el estilo', cambiar_formato: 'Cambiando el formato', poner_camara: 'Moviendo la cámara', planos_de_camara: 'Montando los planos de cámara',
   anadir_elementos: 'Añadiendo elementos', editar_elemento: 'Editando', borrar_elementos: 'Borrando',
   vista_previa: 'Revisando un fotograma', exportar_png: 'Guardando PNG', exportar_video: 'Exportando el vídeo',
-  estado_exportacion: 'Comprobando la exportación', guardar_proyecto: 'Guardando el proyecto',
+  estado_exportacion: 'Comprobando la exportación', cola_de_render: 'Mirando la cola de render', guardar_proyecto: 'Guardando el proyecto',
   abrir_proyecto: 'Abriendo proyecto', hoja_de_contactos: 'Mirando la pieza entera', ver_encargo: 'Releyendo el encargo', ver_estado: 'Mirando el editor', carpeta_de_salida: 'Carpeta de salida',
   ficha_lider: 'Poniendo la ficha de un líder', ficha_emblema: 'Poniendo una ficha de emblema', hoja_lideres: 'Comprobando quién gobierna',
   listar_capas: 'Mirando las capas de datos', anadir_capa: 'Añadiendo una capa de datos',
@@ -77,7 +102,7 @@ const MODIFICAN = new Set(['nuevo_proyecto', 'configurar_estilo', 'cambiar_forma
   'editar_elemento', 'borrar_elementos', 'abrir_proyecto', 'ficha_lider', 'ficha_emblema', 'anadir_capa']);
 
 export const reiniciarChat = () => {
-  enCurso?.kill();
+  matar(enCurso);
   sesion = null;
 };
 
@@ -100,16 +125,30 @@ const editorConectado = async (ms) => {
 
 export const manejarChat = async (mensaje, res) => {
   res.writeHead(200, {'Content-Type': 'application/x-ndjson; charset=utf-8', 'Cache-Control': 'no-cache'});
-  if (enCurso) {
+  if (ocupado) {
     linea(res, {tipo: 'error', texto: 'Claude sigue con el encargo anterior. Espera a que termine.'});
-    return res.end();
+    linea(res, {tipo: 'fin'});
+    return cerrar(res);
   }
+  ocupado = true;
+  let lanzado = false;
+  try {
+    lanzado = await lanzar(mensaje, res);
+  } finally {
+    // Si no llegó a lanzarse Claude (editor desconectado, error), se libera ya; si se lanzó, al cerrarse el proceso.
+    if (!lanzado) ocupado = false;
+  }
+};
+
+/** Lanza Claude Code para un mensaje. Devuelve true si el proceso quedó en marcha. */
+const lanzar = async (mensaje, res) => {
   // Antes de despertar a Claude, la pestaña del editor tiene que estar conectada: si no, no podría tocar el mapa.
   if (!(await editorConectado(20000))) {
     linea(res, {tipo: 'error', texto: 'El editor no está conectado con el chat. Recarga esta pestaña (F5) y vuelve a enviar el ' +
       'mensaje. Si sigue igual, cierra la ventana negra de Electric Eye y ábrelo otra vez desde el icono.'});
     linea(res, {tipo: 'fin'});
-    return res.end();
+    cerrar(res);
+    return false;
   }
   const args = ['-p', '--output-format', 'stream-json', '--verbose',
     '--mcp-config', CONFIG_MCP, '--strict-mcp-config',
@@ -130,6 +169,15 @@ export const manejarChat = async (mensaje, res) => {
   let resto = '';
   let error = '';
   let terminado = false;
+  let agotado = false;
+  // Tiempo máximo: un Claude colgado no deja el chat bloqueado para siempre.
+  const reloj = setTimeout(() => {
+    agotado = true;
+    linea(res, {tipo: 'error', texto: `Claude llevaba más de ${Math.round(MAX_MS / 60000)} min con este encargo y lo he parado. ` +
+      'Lo hecho en el mapa se queda; si un render seguía en marcha, sigue en segundo plano. Vuelve a escribir para continuar.'});
+    matar(hijo);
+  }, MAX_MS);
+  reloj.unref?.();
 
   hijo.stdout.on('data', (trozo) => {
     resto += trozo.toString('utf8');
@@ -170,26 +218,37 @@ export const manejarChat = async (mensaje, res) => {
     error += t.toString('utf8');
   });
   hijo.on('error', () => {
+    clearTimeout(reloj);
+    if (enCurso === hijo) enCurso = null;
+    ocupado = false;
     linea(res, {tipo: 'error', texto: 'No encuentro Claude Code en este ordenador. Instálalo (https://claude.com/claude-code), ' +
       'abre una terminal, escribe "claude" y entra con tu cuenta. Después vuelve a escribir aquí.'});
   });
   hijo.on('close', (codigo) => {
-    enCurso = null;
-    if (!terminado && codigo !== 0 && codigo !== null) {
+    clearTimeout(reloj);
+    if (enCurso === hijo) enCurso = null;
+    ocupado = false;
+    if (!terminado && !agotado && codigo !== 0 && codigo !== null) {
       const pista = /log ?in|auth|credential|api key/i.test(error)
         ? 'Claude Code no tiene la sesión iniciada: abre una terminal, escribe "claude" y entra con tu cuenta.'
         : `Claude Code terminó con un error. ${error.trim().split('\n').slice(-3).join(' ')}`.trim();
       linea(res, {tipo: 'error', texto: pista});
     }
     linea(res, {tipo: 'fin'});
-    res.end();
+    cerrar(res);
   });
   // El encargo queda en disco para que el equipo (verificador, control de calidad) lo lea tal cual con ver_encargo.
   try {
     const previo = sesion ? JSON.parse(readFileSync(ENCARGO, 'utf8')) : {mensajes: []};
     writeFileSync(ENCARGO, JSON.stringify({mensajes: [...(previo.mensajes ?? []), {fecha: new Date().toISOString(), texto: mensaje}]}));
   } catch {
-    writeFileSync(ENCARGO, JSON.stringify({mensajes: [{fecha: new Date().toISOString(), texto: mensaje}]}));
+    try {
+      writeFileSync(ENCARGO, JSON.stringify({mensajes: [{fecha: new Date().toISOString(), texto: mensaje}]}));
+    } catch {
+      /* sin disco temporal: el equipo no podrá releer el encargo, pero el chat sigue */
+    }
   }
+  hijo.stdin.on('error', () => undefined); // proceso que no arrancó: escribir en él no debe tumbar el servidor
   hijo.stdin.end(mensaje);
+  return true;
 };
