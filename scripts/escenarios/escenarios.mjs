@@ -793,6 +793,8 @@ export const ESCENARIOS = [
     tesis: 'Más de cuatro años y medio después de la invasión a gran escala, la guerra se libra por kilómetros en el Donbás y por la energía en todo el país.',
     // Moscú no sale en la historia y en el plano de los drones (centro 50,4° N) quedaba cortado en el borde de arriba.
     opciones: {ocultarRotulos: ['Moscú']},
+    // En 9:16 el rótulo automático «UCRANIA» caía enorme sobre el territorio ocupado y la fuente: va fijo y más arriba.
+    opcionesV: {ocultarRotulos: ['Moscú', 'UKR']},
     momento: 11,
     fuente: 'Natural Earth · Drones: trayectorias esquemáticas',
     fuenteV: 'Natural Earth · Drones: esquema',
@@ -820,10 +822,12 @@ export const ESCENARIOS = [
       // Febrero de 2022: Ucrania sin Crimea (ocupada desde 2014; Natural Earth la da a Rusia). Desde que entra el frente con
       // datos, Ucrania con sus fronteras reconocidas y el territorio ocupado encima.
       {tipo: 'pais', pais: 'UKR', color: 'aliado', bando: 'Ucrania', desde: 0.8, hasta: 6.4},
+      // Solo 9:16: el nombre del país, fijo en el norte de Ucrania (el automático va oculto en vertical: opcionesV).
+      {tipo: 'texto', en: [31.2, 50.6], texto: 'UCRANIA', tamano: 14, desde: 0.8, solo: 'v'},
       {tipo: 'pais', pais: 'UKR', dejure: true, nombre: 'Ucrania (con Crimea)', color: 'aliado', bando: 'Ucrania', desde: 6.4, fundido: 0.3},
       {tipo: 'pais', pais: 'RUS', color: 'adversario', bando: 'Rusia', desde: 1.6},
       {tipo: 'pais', pais: 'BLR', color: 'neutro', bando: 'Bielorrusia', desde: 2.2},
-      {tipo: 'frente', datos: 'ocupado-serie', avance: 4.6, color: '#C8703E', bando: 'Ocupado por Rusia', linea: true, dentado: true, pais: 'UKR',
+      {tipo: 'frente', datos: 'ocupado-serie', avance: 4.6, color: '#A63A2B', bando: 'Ocupado por Rusia', linea: true, dentado: true, pais: 'UKR',
         rotuloFecha: true, desde: 6.4},
       {tipo: 'cifra', valor: 19.6, decimales: 1, prefijo: '≈ ', sufijo: ' %', etiqueta: 'del país ocupado, Crimea incluida (aprox.)', posicion: 'derecha', desde: 9.4, hasta: 12.2,
         crece: 1.0, v: {posicion: 'centro', etiqueta: 'ocupado, con Crimea (aprox.)'}},

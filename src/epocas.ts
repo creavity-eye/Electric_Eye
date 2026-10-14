@@ -662,12 +662,12 @@ const textosFecha = (p: Proyecto, t: number): {texto: string; peso: number}[] =>
   return capas.length ? [{texto: capas[0].texto, peso: Math.min(1, capas.reduce((a, c) => a + c.peso, 0))}] : [];
 };
 
+// Placa de la fecha: tinta translúcida con esquinas suaves, como la leyenda, la gráfica y los créditos.
 const placa = (ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, u: number) => {
-  ctx.fillStyle = PAPEL;
-  ctx.fillRect(x, y, w, h);
-  ctx.lineWidth = Math.max(1, u);
-  ctx.strokeStyle = 'rgba(43,35,28,0.55)';
-  ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
+  ctx.fillStyle = 'rgba(19,20,23,0.82)';
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, 6 * u);
+  ctx.fill();
 };
 
 /** Gancho de overlay.ts: rótulo de fecha y leyenda de bandos (debajo de los títulos). */
@@ -705,7 +705,7 @@ export const pintarEpocas = (ctx: CanvasRenderingContext2D, w: number, h: number
       ctx.globalAlpha = opPlaca * 0.94;
       placa(ctx, px, py, ancho, alto, u);
       ctx.globalAlpha = x.op;
-      ctx.fillStyle = TINTA;
+      ctx.fillStyle = '#F3ECE0';
       ctx.textBaseline = 'middle';
       ctx.textAlign = 'center';
       ctx.fillText(x.texto, px + ancho / 2, py + alto / 2 + 2 * u);
@@ -732,31 +732,38 @@ export const pintarEpocas = (ctx: CanvasRenderingContext2D, w: number, h: number
   }
   if (!filas.size) return;
   ctx.save();
-  const fFila = `400 ${Math.round(21 * u)}px ${SERIFA}`;
+  // Leyenda de marca: panel de tinta translúcido, barrita redondeada del color del bando y etiqueta en versalitas
+  // espaciadas (misma familia que la gráfica de barras y los créditos).
+  const fFila = `600 ${Math.round(16 * u)}px "Inter", "Helvetica Neue", Arial, sans-serif`;
   ctx.font = fFila;
+  ctx.letterSpacing = `${1.6 * u}px`;
   const pad = 14 * u;
-  const fila = 32 * u;
-  const muestra = 24 * u;
-  const ancho = Math.max(...[...filas.keys()].map((k) => ctx.measureText(k).width)) + muestra + 12 * u + pad * 2;
-  const alto = filas.size * fila + pad * 2 - (fila - muestra);
+  const fila = 30 * u;
+  const barra = {w: 26 * u, h: 10 * u};
+  const textos = [...filas.keys()].map((k) => k.toUpperCase());
+  const ancho = Math.max(...textos.map((k) => ctx.measureText(k).width)) + barra.w + 12 * u + pad * 2;
+  const alto = filas.size * fila + pad * 2 - (fila - 16 * u);
   const logo = Boolean(p.marca?.imagen);
   // En vertical, por encima de la línea de fuente (que va en el borde de la zona segura de abajo y puede ir en dos líneas).
   const base = vertical ? h - (margen.abajo + 96) * u : h - (logo ? 54 + 0.154 * 1080 + 24 : 44) * u;
   const x0 = 44 * u;
   const y0 = base - alto;
-  ctx.globalAlpha = opLey * 0.94;
-  placa(ctx, x0, y0, ancho, alto, u);
+  ctx.globalAlpha = opLey;
+  ctx.fillStyle = 'rgba(19,20,23,0.8)';
+  ctx.beginPath();
+  ctx.roundRect(x0, y0, ancho, alto, 6 * u);
+  ctx.fill();
   let y = y0 + pad;
   for (const [texto, f] of filas) {
     ctx.globalAlpha = opLey * f.op;
+    const cy = y + 8 * u;
     ctx.fillStyle = f.color;
-    ctx.fillRect(x0 + pad, y, muestra, muestra);
-    ctx.lineWidth = Math.max(1, u);
-    ctx.strokeStyle = 'rgba(43,35,28,0.45)';
-    ctx.strokeRect(x0 + pad + 0.5, y + 0.5, muestra - 1, muestra - 1);
-    ctx.fillStyle = TINTA;
+    ctx.beginPath();
+    ctx.roundRect(x0 + pad, cy - barra.h / 2, barra.w, barra.h, barra.h / 2);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(243,236,224,0.92)';
     ctx.textBaseline = 'middle';
-    ctx.fillText(texto, x0 + pad + muestra + 12 * u, y + muestra / 2 + 1 * u);
+    ctx.fillText(texto.toUpperCase(), x0 + pad + barra.w + 12 * u, cy + 1 * u);
     y += fila;
   }
   ctx.restore();

@@ -673,15 +673,20 @@ const pintarCreditosAtlas = (ctx: CanvasRenderingContext2D, w: number, h: number
     // En horizontal la leyenda de bandos va abajo a la izquierda, a la altura de la fuente: se le deja su hueco.
     const conLeyenda = w > h && p.elementos.some((e) => e.tipo === 'leyenda' && !e.oculto);
     const disponible = w - derecha - (conLeyenda ? 470 : 44) * u;
-    let tam = 32 * u;
-    const letra = () => (ctx.font = `italic 400 ${Math.round(tam)}px ${SERIFA}`);
+    // Marca de agua: versalitas pequeñas y espaciadas, semitransparentes (antes cursiva Tinos de 32 px: pesaba demasiado).
+    let tam = 15 * u;
+    const letra = () => {
+      ctx.font = `500 ${Math.round(tam)}px ${SANS}`;
+      ctx.letterSpacing = `${tam * 0.1}px`;
+    };
     letra();
-    let lineas = [p.fuente];
-    const ancho0 = ctx.measureText(p.fuente).width;
+    const fuente = p.fuente.toUpperCase();
+    let lineas = [fuente];
+    const ancho0 = ctx.measureText(fuente).width;
     if (ancho0 > disponible) {
       tam *= Math.max(0.78, disponible / ancho0);
       letra();
-      if (ctx.measureText(p.fuente).width > disponible) lineas = partirFuente(ctx, p.fuente);
+      if (ctx.measureText(fuente).width > disponible) lineas = partirFuente(ctx, fuente);
       const mayor = Math.max(...lineas.map((l) => ctx.measureText(l).width));
       if (mayor > disponible) {
         tam *= disponible / mayor;
@@ -700,7 +705,7 @@ const pintarCreditosAtlas = (ctx: CanvasRenderingContext2D, w: number, h: number
     }
     const tinta = oscuro === '1';
     ctx.fillStyle = tinta ? '#2B231C' : '#FFFFFF';
-    ctx.globalAlpha = tinta ? 0.85 : 0.92;
+    ctx.globalAlpha = tinta ? 0.62 : 0.72;
     // Sombra de 1 px muy suave: sobre tierra clara la cursiva blanca se perdía (no se nota sobre el mar).
     ctx.shadowColor = tinta ? 'rgba(255,248,236,0.5)' : 'rgba(30,20,10,0.45)';
     ctx.shadowBlur = 3 * u;
@@ -1048,7 +1053,7 @@ const pintarGrafico = (ctx: CanvasRenderingContext2D, w: number, h: number, u: n
       ctx.textBaseline = 'middle';
       ctx.font = fValor;
       ctx.fillStyle = aclararHex(col, 0.22);
-      const txt = cifra(Math.round(b.valor * cuenta * 10) / 10);
+      const txt = cifra(Number.isInteger(b.valor) ? Math.round(b.valor * cuenta) : Math.round(b.valor * cuenta * 10) / 10);
       ctx.fillText(txt, vx, vy + 2 * u);
       if (e.sufijo) {
         const ax = vx + ctx.measureText(txt).width + 4 * u;

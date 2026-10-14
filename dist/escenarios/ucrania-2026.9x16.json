@@ -3,7 +3,7 @@
  "esquema": 2,
  "id": "esc-ucrania-2026-9x16",
  "creado": "2026-10-14T03:00:00.000Z",
- "nombre": "Ucrania, 2026 (9:16)",
+ "nombre": "Ucrania, 2026 · Vertical",
  "ancho": 1080,
  "alto": 1920,
  "fps": 30,
@@ -28,7 +28,8 @@
   "etalonaje": 0,
   "idioma": "es",
   "ocultarRotulos": [
-   "Moscú"
+   "Moscú",
+   "UKR"
   ]
  },
  "fuente": "Natural Earth · Drones: esquema",
@@ -283,6 +284,25 @@
   },
   {
    "id": "e00qg",
+   "desde": 0.8,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "UCRANIA",
+   "en": [
+    31.2,
+    50.6
+   ],
+   "texto": "UCRANIA",
+   "tamano": 14,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e00qh",
    "desde": 6.4,
    "hasta": null,
    "oculto": false,
@@ -298,7 +318,7 @@
    "dejure": true
   },
   {
-   "id": "e00qh",
+   "id": "e00qi",
    "desde": 1.6,
    "hasta": null,
    "oculto": false,
@@ -313,7 +333,7 @@
    "bando": "Rusia"
   },
   {
-   "id": "e00qi",
+   "id": "e00qj",
    "desde": 2.2,
    "hasta": null,
    "oculto": false,
@@ -328,7 +348,7 @@
    "bando": "Bielorrusia"
   },
   {
-   "id": "e00qj",
+   "id": "e00qk",
    "desde": 6.4,
    "hasta": null,
    "oculto": false,
@@ -336,7 +356,7 @@
    "nombre": "Frente (ocupado-serie)",
    "datos": "ocupado-serie",
    "avance": 4.6,
-   "color": "#C8703E",
+   "color": "#A63A2B",
    "opacidad": 1,
    "linea": true,
    "dentado": true,
@@ -346,7 +366,7 @@
    "fundido": 0.6
   },
   {
-   "id": "e00qk",
+   "id": "e00ql",
    "desde": 9.4,
    "hasta": 12.2,
    "oculto": false,
@@ -363,7 +383,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00ql",
+   "id": "e00qm",
    "desde": 8.6,
    "hasta": 12,
    "oculto": false,
@@ -382,7 +402,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00qm",
+   "id": "e00qn",
    "desde": 12.4,
    "hasta": 18,
    "oculto": false,
@@ -405,7 +425,7 @@
    "bandera": "RUS"
   },
   {
-   "id": "e00qm",
+   "id": "e00qn",
    "desde": 12.52,
    "hasta": 18,
    "oculto": false,
@@ -428,7 +448,7 @@
    "bandera": "RUS"
   },
   {
-   "id": "e00qm",
+   "id": "e00qn",
    "desde": 12.64,
    "hasta": 18,
    "oculto": false,
@@ -451,7 +471,7 @@
    "bandera": "RUS"
   },
   {
-   "id": "e00qm",
+   "id": "e00qn",
    "desde": 12.76,
    "hasta": 18,
    "oculto": false,
@@ -474,7 +494,7 @@
    "bandera": "RUS"
   },
   {
-   "id": "e00qm",
+   "id": "e00qn",
    "desde": 12.88,
    "hasta": 18,
    "oculto": false,
@@ -497,7 +517,7 @@
    "bandera": "RUS"
   },
   {
-   "id": "e00qm",
+   "id": "e00qn",
    "desde": 13,
    "hasta": 18,
    "oculto": false,
@@ -520,7 +540,7 @@
    "bandera": "RUS"
   },
   {
-   "id": "e00qm",
+   "id": "e00qn",
    "desde": 13.12,
    "hasta": 18,
    "oculto": false,
@@ -543,7 +563,7 @@
    "bandera": "RUS"
   },
   {
-   "id": "e00qm",
+   "id": "e00qn",
    "desde": 13.24,
    "hasta": 18,
    "oculto": false,
@@ -566,7 +586,7 @@
    "bandera": "RUS"
   },
   {
-   "id": "e00qm",
+   "id": "e00qn",
    "desde": 13.36,
    "hasta": 18,
    "oculto": false,
@@ -589,7 +609,7 @@
    "bandera": "RUS"
   },
   {
-   "id": "e00qm",
+   "id": "e00qn",
    "desde": 13.48,
    "hasta": 18,
    "oculto": false,
@@ -612,7 +632,7 @@
    "bandera": "RUS"
   },
   {
-   "id": "e00qn",
+   "id": "e00qo",
    "desde": 12.8,
    "hasta": 18,
    "oculto": false,
@@ -635,7 +655,7 @@
    "bandera": "UKR"
   },
   {
-   "id": "e00qn",
+   "id": "e00qo",
    "desde": 12.92,
    "hasta": 18,
    "oculto": false,
@@ -658,7 +678,7 @@
    "bandera": "UKR"
   },
   {
-   "id": "e00qn",
+   "id": "e00qo",
    "desde": 13.04,
    "hasta": 18,
    "oculto": false,
@@ -681,7 +701,7 @@
    "bandera": "UKR"
   },
   {
-   "id": "e00qn",
+   "id": "e00qo",
    "desde": 13.16,
    "hasta": 18,
    "oculto": false,
@@ -704,7 +724,7 @@
    "bandera": "UKR"
   },
   {
-   "id": "e00qn",
+   "id": "e00qo",
    "desde": 13.28,
    "hasta": 18,
    "oculto": false,
@@ -727,7 +747,7 @@
    "bandera": "UKR"
   },
   {
-   "id": "e00qn",
+   "id": "e00qo",
    "desde": 13.4,
    "hasta": 18,
    "oculto": false,
@@ -750,7 +770,7 @@
    "bandera": "UKR"
   },
   {
-   "id": "e00qn",
+   "id": "e00qo",
    "desde": 13.52,
    "hasta": 18,
    "oculto": false,
@@ -773,7 +793,7 @@
    "bandera": "UKR"
   },
   {
-   "id": "e00qn",
+   "id": "e00qo",
    "desde": 13.64,
    "hasta": 18,
    "oculto": false,
@@ -796,7 +816,7 @@
    "bandera": "UKR"
   },
   {
-   "id": "e00qn",
+   "id": "e00qo",
    "desde": 13.76,
    "hasta": 18,
    "oculto": false,
@@ -819,7 +839,7 @@
    "bandera": "UKR"
   },
   {
-   "id": "e00qn",
+   "id": "e00qo",
    "desde": 13.88,
    "hasta": 18,
    "oculto": false,
@@ -842,7 +862,7 @@
    "bandera": "UKR"
   },
   {
-   "id": "e00qo",
+   "id": "e00qp",
    "desde": 13.6,
    "hasta": 18,
    "oculto": false,
@@ -859,7 +879,7 @@
    "fundido": 0.3
   },
   {
-   "id": "e00qp",
+   "id": "e00qq",
    "desde": 13.6,
    "hasta": 18,
    "oculto": false,
@@ -878,7 +898,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00qq",
+   "id": "e00qr",
    "desde": 18.4,
    "hasta": 24,
    "oculto": false,
@@ -906,7 +926,7 @@
    "tamanoMovil": 1
   },
   {
-   "id": "e00qr",
+   "id": "e00qs",
    "desde": 18.75,
    "hasta": 24,
    "oculto": false,
@@ -934,7 +954,7 @@
    "tamanoMovil": 1
   },
   {
-   "id": "e00qs",
+   "id": "e00qt",
    "desde": 19.1,
    "hasta": 24,
    "oculto": false,
@@ -962,7 +982,7 @@
    "tamanoMovil": 1
   },
   {
-   "id": "e00qt",
+   "id": "e00qu",
    "desde": 19.6,
    "hasta": 24,
    "oculto": false,
@@ -990,7 +1010,7 @@
    "tamanoMovil": 1
   },
   {
-   "id": "e00qu",
+   "id": "e00qv",
    "desde": 19.95,
    "hasta": 24,
    "oculto": false,
@@ -1018,7 +1038,7 @@
    "tamanoMovil": 1
   },
   {
-   "id": "e00qv",
+   "id": "e00qw",
    "desde": 24.6,
    "hasta": 30,
    "oculto": false,
@@ -1040,7 +1060,7 @@
    "bandera": "RUS"
   },
   {
-   "id": "e00qw",
+   "id": "e00qx",
    "desde": 25,
    "hasta": 30,
    "oculto": false,
@@ -1059,7 +1079,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00qx",
+   "id": "e00qy",
    "desde": 25.8,
    "hasta": 30,
    "oculto": false,
@@ -1076,7 +1096,7 @@
    "fundido": 0.5
   },
   {
-   "id": "e00qy",
+   "id": "e00qz",
    "desde": 26.2,
    "hasta": 30,
    "oculto": false,
@@ -1095,7 +1115,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00qz",
+   "id": "e00r0",
    "desde": 30.4,
    "hasta": 36,
    "oculto": false,
@@ -1142,7 +1162,7 @@
    "fundido": 0.8
   },
   {
-   "id": "e00r0",
+   "id": "e00r1",
    "desde": 31,
    "hasta": 36,
    "oculto": false,
@@ -1161,7 +1181,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00r1",
+   "id": "e00r2",
    "desde": 31.6,
    "hasta": 36,
    "oculto": false,
@@ -1184,7 +1204,7 @@
    "bandera": "RUS"
   },
   {
-   "id": "e00r2",
+   "id": "e00r3",
    "desde": 31.8,
    "hasta": 36,
    "oculto": false,
@@ -1203,7 +1223,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00r3",
+   "id": "e00r4",
    "desde": 36.4,
    "hasta": null,
    "oculto": false,
@@ -1218,7 +1238,7 @@
    "bando": "Vecinos de la OTAN"
   },
   {
-   "id": "e00r4",
+   "id": "e00r5",
    "desde": 36.55,
    "hasta": null,
    "oculto": false,
@@ -1233,7 +1253,7 @@
    "bando": "Vecinos de la OTAN"
   },
   {
-   "id": "e00r5",
+   "id": "e00r6",
    "desde": 36.7,
    "hasta": null,
    "oculto": false,
@@ -1248,7 +1268,7 @@
    "bando": "Vecinos de la OTAN"
   },
   {
-   "id": "e00r6",
+   "id": "e00r7",
    "desde": 36.85,
    "hasta": null,
    "oculto": false,
@@ -1263,7 +1283,7 @@
    "bando": "Vecinos de la OTAN"
   },
   {
-   "id": "e00r7",
+   "id": "e00r8",
    "desde": 37.2,
    "hasta": null,
    "oculto": false,
@@ -1285,7 +1305,7 @@
    "bandera": "POL"
   },
   {
-   "id": "e00r8",
+   "id": "e00r9",
    "desde": 37.4,
    "hasta": 42,
    "oculto": false,

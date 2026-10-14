@@ -3,7 +3,7 @@
  "esquema": 2,
  "id": "esc-china-vs-eeuu-16x9",
  "creado": "2026-10-14T03:00:00.000Z",
- "nombre": "China contra EE. UU. (16:9)",
+ "nombre": "China contra EE. UU. · Horizontal",
  "ancho": 1920,
  "alto": 1080,
  "fps": 30,
@@ -918,8 +918,8 @@
    "hasta": null,
    "oculto": false,
    "tipo": "grafico",
-   "nombre": "Gasto militar en 2024 (miles de millones de $)",
-   "titulo": "Gasto militar en 2024 (miles de millones de $)",
+   "nombre": "Gasto militar en 2024 (miles de millones de dólares)",
+   "titulo": "Gasto militar en 2024 (miles de millones de dólares)",
    "unidad": "",
    "barras": [
     {
@@ -935,7 +935,11 @@
    ],
    "posicion": "derecha",
    "crece": 1.6,
-   "fundido": 0.5
+   "fundido": 0.5,
+   "conclusion": "EE. UU. gasta 3,2 veces más que China",
+   "prefijo": "$",
+   "sufijo": " mil M",
+   "fuente": "SIPRI, abril de 2025"
   }
  ]
 }
