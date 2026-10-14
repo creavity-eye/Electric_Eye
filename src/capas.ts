@@ -661,8 +661,11 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
         }
         const modeloMovil = e.movil && usa3d ? modeloPara(e.movil) : null;
         if (modeloMovil) {
+          // Marcha: a toda máquina mientras recorre la ruta; al llegar va frenando (la estela se apaga en ~2 s).
+          const llegada = t - e.desde - e.trazo;
+          const velocidad = e.trazo > 0 ? (llegada < 0 ? 1 : Math.max(0.2, 1 - llegada / 2)) : 0.2;
           modelos.push({modelo: modeloMovil, en: linea[linea.length - 1] as [number, number], rumbo: rumboFinal(linea),
-            color: e.color, op, tam: e.tamanoMovil ?? 1});
+            color: e.color, op, tam: e.tamanoMovil ?? 1, velocidad});
         } else if (e.movil) {
           // La unidad va en la cabeza de la ruta, orientada hacia donde avanza (los barcos no giran: se ven de lado).
           const id = `movil|${encodeURIComponent(e.movil)}`;
@@ -693,7 +696,9 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
           const modeloUnidad = forma === 'unidad' ? modeloPara(e.icono || 'barco') : null;
           if (forma !== 'unidad' || modeloUnidad) {
             const base = {en: e.en as [number, number], color: e.color, op, tam: tamFicha};
-            if (modeloUnidad) modelos.push({...base, modelo: modeloUnidad, rumbo: e.rumbo ?? 0, tam: e.tamano ?? 1});
+            // Unidad quieta: si tiene rumbo, una estela leve (va avante despacio); sin rumbo, fondeada.
+            if (modeloUnidad) modelos.push({...base, modelo: modeloUnidad, rumbo: e.rumbo ?? 0, tam: e.tamano ?? 1,
+              velocidad: e.rumbo != null ? 0.2 : 0});
             else {
               const rumbo = e.rumbo ?? vistaEn(p.camara, e.desde, 960)?.rumbo ?? map.getBearing();
               modelos.push({...base, modelo: forma === 'peana' ? 'peana' : 'ficha', rumbo, ...caraDe(e)});
@@ -803,11 +808,8 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
           const borde = Math.min(1, Math.min(fBase, 1 - fBase) / 0.06);
           const modelo = e.modelo === 'mixto' ? MERCANTES[k % MERCANTES.length] : (modeloPara(e.modelo) ?? 'barco');
           modelos.push({modelo, en: pos.en, rumbo: (pos.rumbo + (vuelta ? 180 : 0)) % 360, color: e.color,
-            op: op * borde, tam: e.tamano * (0.85 + azar(k + 3) * 0.3)});
-          // Estela: franja blanca corta detrás del barco, que se abre y se desvanece.
-          const atras = puntoEnLinea(linea, vuelta ? Math.min(1, f + 0.018) : Math.max(0, f - 0.018), lado * e.anchoKm);
-          carriles.push({type: 'Feature', properties: {color: '#FFFFFF', op: op * borde, estela: 1},
-            geometry: {type: 'LineString', coordinates: [atras.en, pos.en]}});
+            op: op * borde, tam: e.tamano * (0.85 + azar(k + 3) * 0.3), velocidad: 0.75 + azar(k + 21) * 0.25});
+          // La estela la pinta cada buque 3D (src/estelas.ts): espuma en V animada con t.
         }
         break;
       }
@@ -848,7 +850,7 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
   fijar(map, 'mm-textos', fc(textos));
   if (map.getSource('mm-ataques')) fijar(map, 'mm-ataques', fc(ataques));
   if (map.getSource('mm-moviles')) fijar(map, 'mm-moviles', fc(moviles));
-  if (map.getSource('mm-pins')) fijarModelos(map, modelos);
+  if (map.getSource('mm-pins')) fijarModelos(map, modelos, t);
   if (map.getSource('mm-foco')) fijar(map, 'mm-foco', fc(focos));
   if (map.getSource('mm-apagones')) fijar(map, 'mm-apagones', fc(apagones));
   if (map.getSource('mm-tramas')) fijar(map, 'mm-tramas', fc(tramas));
