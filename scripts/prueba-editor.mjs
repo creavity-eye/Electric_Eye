@@ -99,6 +99,12 @@ try {
   await pag.goto(`${BASE}/?puente=${PUENTE}`, {waitUntil: 'load'});
   await pag.waitForFunction(() => Boolean(window.mm), null, {timeout: LENTO});
 
+  // La pantalla de inicio es la galería de escenarios (src/galeria.ts): se pasa a la pestaña Editor.
+  log('0. Galería');
+  ok(await visible('#galeria'), 'la galería de escenarios es la pantalla de inicio');
+  await pag.click('#pestanas [data-vista="editor"]');
+  ok(await pag.locator('#galeria').isHidden(), 'la pestaña Editor quita la galería de delante');
+
   log('1. Arranque');
   ok(await visible('#cargando'), 'velo «Cargando el atlas…» mientras carga');
   await mapaQuieto();

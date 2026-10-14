@@ -258,6 +258,13 @@ details.plegable[open] > summary::before { content: '▾ '; }
   .barra .mini { font-size: 0; gap: 0; }
   .barra .mini select { font-size: 12px; }
 }
+/* 1280–1366 px con las pestañas Escenarios | Editor | Renders: el nombre del proyecto se quedaba en 3–4 letras. */
+@media (max-width: 1366px) {
+  .barra { gap: 5px; }
+  .barra .nombre { min-width: 110px; }
+  .barra .grupo button { padding-left: 7px; padding-right: 7px; font-size: 13px; }
+  .barra .grupo select { max-width: 84px; }
+}
 .lateral section.chat { padding: 0; border-bottom: 0; }
 /* Velo de carga del mapa (arranque y cambio de estilo): sin él se veían 8–15 s de mapa gris sin explicación. */
 .cargando { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 8px 16px; border-radius: 99px;

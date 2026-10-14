@@ -52,8 +52,19 @@ const guardarTrabajo = () => {
   temporizadorTrabajo = window.setTimeout(() => {
     if (!p.elementos.length && !p.camara.length) return; // un proyecto vacío no es un trabajo
     void fetch(`${URL_SERVIDOR}/trabajos`, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(p)})
+      .then((r) => (r.ok ? (r.json() as Promise<{aviso?: {texto?: string} | null}>) : null))
+      .then((j) => avisoSalidas(j?.aviso?.texto))
       .catch(() => undefined);
   }, 2500);
+};
+/**
+ * Si D: no responde, el servidor guarda en la carpeta local y lo dice en «aviso» (servidor/puente.mjs). Se enseña una
+ * vez por aviso distinto, no en cada guardado automático; cuando D: vuelve, el aviso desaparece y se olvida.
+ */
+let ultimoAvisoSalidas = '';
+const avisoSalidas = (texto?: string) => {
+  if (texto && texto !== ultimoAvisoSalidas) avisar(texto);
+  ultimoAvisoSalidas = texto ?? '';
 };
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -224,11 +235,15 @@ const anchoMarco = () => anchoReferencia(p.ancho, p.alto);
 const desfase = () => desfaseZoom($('mapa').offsetHeight);
 
 // ── Aplicar el proyecto al tiempo t ────────────────────────────────────────────────
+/** Pone la cámara en la toma del instante t (si «Seguir cámara» está marcado o se reproduce). */
+function seguirCamara() {
+  if (!($<HTMLInputElement>('seguir').checked || reproduciendo)) return;
+  const v = vistaEn(p.camara, t, anchoMarco());
+  if (v) map.jumpTo({center: v.centro, zoom: v.zoom + desfase(), bearing: v.rumbo, pitch: v.inclinacion});
+}
+
 function aplicar(moverCamara = true) {
-  if (moverCamara && ($<HTMLInputElement>('seguir').checked || reproduciendo)) {
-    const v = vistaEn(p.camara, t, anchoMarco());
-    if (v) map.jumpTo({center: v.centro, zoom: v.zoom + desfase(), bearing: v.rumbo, pitch: v.inclinacion});
-  }
+  if (moverCamara) seguirCamara();
   if (map.getSource('mm-rutas')) aplicarElementos(map, p, t, {seleccion: sel?.tipo === 'el' ? sel.id : null});
   pintarPrevia();
   actualizarCabezal();
@@ -1324,8 +1339,12 @@ function cargarProyecto(np: Proyecto, registrar = true) {
   renderInspector();
   ajustarMarco();
   renderLinea();
-  if (estiloCambia || !map.getSource('mm-rutas')) recargarEstilo();
-  else aplicar(true);
+  if (estiloCambia || !map.getSource('mm-rutas')) {
+    recargarEstilo();
+    // La recarga solo repinta los elementos: sin esto, al abrir un proyecto con otro estilo o formato (un escenario de
+    // la galería, la Demo, Trabajos) el mapa se quedaba donde estaba en vez de ir a la primera toma.
+    seguirCamara();
+  } else aplicar(true);
   if (!p.camara.length) map.jumpTo(inclinacionInicial());
   if (registrar) confirmar();
 }
