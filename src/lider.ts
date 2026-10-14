@@ -13,6 +13,8 @@
 // El retrato se prepara una vez en el editor (cara y silueta con MediaPipe Tasks Vision, Apache-2.0; si no carga, con
 // una plantilla de busto) y la cara de la ficha se guarda como imagen del elemento: el render no necesita modelos.
 
+import {URL_SERVIDOR} from './puente';
+
 // ── Medidas (en unidades del radio R del hexágono, y desde su centro, y hacia abajo) ─────────────────────────────
 
 export const FICHA_LIDER = {
@@ -694,7 +696,7 @@ export const fichaLiderDesdeWikimedia = async (
   op: OpcionesEstarcido & {S?: number; rotulo?: string} = {},
 ) => {
   const p = new URLSearchParams(Object.entries(q).filter(([, v]) => v) as [string, string][]);
-  const r = (await (await fetch(`http://127.0.0.1:5175/retrato?${p}`)).json()) as RetratoServidor;
+  const r = (await (await fetch(`${URL_SERVIDOR}/retrato?${p}`)).json()) as RetratoServidor;
   if (!r.ok) throw new Error(r.error ?? 'No se pudo obtener el retrato');
   const ficha = await crearFichaLider(r.dataUrl, r.nombre, op);
   return {...ficha, retrato: r};

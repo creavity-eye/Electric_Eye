@@ -4,16 +4,32 @@ export type Lugar = {nombre: string; detalle: string; en: LonLat; zoom: number; 
 
 const limpiar = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
 
-let indice: (Lugar & {clave: string; peso: number})[] | null = null;
+type Entrada = Lugar & {clave: string; peso: number};
+/**
+ * Carga del índice, compartida: se guarda la promesa (no el resultado) para que las teclas que llegan mientras se
+ * descarga esperen a la misma carga en vez de bajar otra vez los ~3,7 MB. Si falla (sin red), se olvida y la próxima
+ * búsqueda lo reintenta.
+ */
+let carga: Promise<Entrada[]> | null = null;
 
 // Búsqueda sin conexión sobre Natural Earth: países (nombre en español e inglés), ciudades y mares.
-export const cargarIndice = async () => {
-  if (indice) return indice;
+export const cargarIndice = () => {
+  carga ??= construirIndice().catch((e) => {
+    carga = null;
+    throw e;
+  });
+  return carga;
+};
+
+const construirIndice = async (): Promise<Entrada[]> => {
   const [paises, ciudades, mares, extra, regiones] = await Promise.all(
     ['data/paises-etiquetas.geojson', 'data/ciudades.geojson', 'data/mares.geojson', 'data/lugares-extra.geojson', 'data/regiones.geojson']
-      .map((u) => fetch(u).then((r) => r.json())),
+      .map((u) => fetch(u).then((r) => {
+        if (!r.ok) throw new Error(`No pude cargar ${u} (${r.status})`);
+        return r.json();
+      })),
   );
-  const out: (Lugar & {clave: string; peso: number})[] = [];
+  const out: Entrada[] = [];
   for (const f of paises.features) {
     const pr = f.properties;
     const zoom = pr.rank <= 2 ? 3 : pr.rank <= 4 ? 4.2 : 5.5;
@@ -57,7 +73,6 @@ export const cargarIndice = async () => {
         tipo: 'mar', clave: limpiar(n as string), peso: 0.8});
     }
   }
-  indice = out;
   return out;
 };
 

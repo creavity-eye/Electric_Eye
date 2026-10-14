@@ -910,6 +910,40 @@ const pintarGrafico = (ctx: CanvasRenderingContext2D, w: number, h: number, u: n
   ctx.restore();
 };
 
+/** Lienzo con los países del globo de situación ya dibujados (ver pintarSituacion). */
+let globoCache: {clave: string; cv: HTMLCanvasElement} | null = null;
+const pintarPaisesGlobo = (ctx: CanvasRenderingContext2D, e: ElemSituacion, u: number,
+  proy: (lon: number, lat: number) => [number, number, boolean]) => {
+  const resaltados = new Set(e.paises);
+  for (const [iso, mp] of contornosPaises()) {
+    ctx.beginPath();
+    let alguno = false;
+    for (const pol of mp) {
+      const anillo = pol[0];
+      if (anillo.length < 4) continue;
+      let primero = true;
+      for (let i = 0; i < anillo.length; i += anillo.length > 400 ? 3 : 1) {
+        const [x, y, visible] = proy(anillo[i][0], anillo[i][1]);
+        if (!visible) {
+          primero = true;
+          continue;
+        }
+        alguno = true;
+        if (primero) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+        primero = false;
+      }
+      ctx.closePath();
+    }
+    if (!alguno) continue;
+    ctx.fillStyle = resaltados.has(iso) ? e.color : '#F2DFCF';
+    ctx.fill();
+    ctx.lineWidth = 0.6 * u;
+    ctx.strokeStyle = 'rgba(110,95,80,0.5)';
+    ctx.stroke();
+  }
+};
+
 /**
  * Mapa de situación: globo pequeño (proyección ortográfica) centrado donde mira la cámara, con los países de la
  * historia resaltados y el encuadre marcado en rojo. Le dice al espectador "dónde estamos" en el mundo.
@@ -959,34 +993,21 @@ const pintarSituacion = (ctx: CanvasRenderingContext2D, w: number, h: number, u:
   ctx.fill();
   ctx.save();
   ctx.clip();
-  const resaltados = new Set(e.paises);
-  for (const [iso, mp] of contornosPaises()) {
-    ctx.beginPath();
-    let alguno = false;
-    for (const pol of mp) {
-      const anillo = pol[0];
-      if (anillo.length < 4) continue;
-      let primero = true;
-      for (let i = 0; i < anillo.length; i += anillo.length > 400 ? 3 : 1) {
-        const [x, y, visible] = proy(anillo[i][0], anillo[i][1]);
-        if (!visible) {
-          primero = true;
-          continue;
-        }
-        alguno = true;
-        if (primero) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-        primero = false;
-      }
-      ctx.closePath();
-    }
-    if (!alguno) continue;
-    ctx.fillStyle = resaltados.has(iso) ? e.color : '#F2DFCF';
-    ctx.fill();
-    ctx.lineWidth = 0.6 * u;
-    ctx.strokeStyle = 'rgba(110,95,80,0.5)';
-    ctx.stroke();
+  // Los países del globo se dibujan en un lienzo aparte y se reutilizan mientras no cambie nada (centro, tamaño,
+  // color, países): recorrer todos los contornos en cada fotograma era lo más caro del overlay con la cámara quieta.
+  const clave = `${l0}|${f0}|${R}|${e.color}|${e.paises.join(',')}|${contornosPaises().size}`;
+  if (globoCache?.clave !== clave) {
+    const lado = Math.max(1, Math.ceil(2 * R));
+    const cv = globoCache?.cv ?? document.createElement('canvas');
+    cv.width = lado;
+    cv.height = lado;
+    const g = cv.getContext('2d')!;
+    g.clearRect(0, 0, lado, lado);
+    g.translate(R - cx, R - cy);
+    pintarPaisesGlobo(g, e, u, proy);
+    globoCache = {clave, cv};
   }
+  ctx.drawImage(globoCache.cv, cx - R, cy - R);
   // Sombreado de esfera: luz del noroeste.
   const luz = ctx.createRadialGradient(cx - R * 0.4, cy - R * 0.45, R * 0.2, cx, cy, R * 1.05);
   luz.addColorStop(0, 'rgba(255,255,255,0.18)');

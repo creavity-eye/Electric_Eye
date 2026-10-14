@@ -8,13 +8,13 @@ import {ALTO_REFERENCIA, anchoReferencia, CAMPO_VERTICAL, desfaseZoom, INCLINACI
 import {precargarModelos} from './modelos3d';
 import {aplicarElementos, borrador, olvidarEstado, precargarGeometrias, precargarImagenes, registrarImagenes} from './capas';
 import {ATRIBUCION, BANDOS, construirEstilo, escalaPuntos, fijarDetalleRelieve, NOMBRES_ESTILO, paletaDe, PALETAS} from './estilos';
-import {capturarHoja, capturarPNG, datosEnMapa, diagnosticar, exportarVideo} from './exportar';
+import {capturarHoja, capturarPNG, datosEnMapa, diagnosticar, exportarVideo, planosAmplios} from './exportar';
 import {aplicarOpticaPrevia, cargarFuentes, pintarDesenfoquePrevia, pintarOverlay} from './overlay';
-import {iniciarChat} from './chat';
+import {iniciarChat, verPestaña} from './chat';
 import {confirmarDuracion, encargarVideo, estadoVideo, estimarVideo, faseSimple, seguirVideo, textoTiempo} from './encargos';
 import {vigilarVersion} from './version';
 import {alLlegarDatos, cargarCatalogo, colorDeCapa, creditoDe, entradaDe, type EntradaCatalogo, GRUPOS, NOMBRE_FORMA, precargarTematicas, restarCredito, sumarCredito} from './tematicas';
-import {iniciarPuente, subirArchivo} from './puente';
+import {iniciarPuente, subirArchivo, URL_SERVIDOR} from './puente';
 import {
   cambiarFormato, type ElemCapa, type Elemento, type FormaCapa, type EstiloId, OPCIONES_DE_ESTILO, type Keyframe, type LonLat, normalizar, type OpcionesEstilo, type PresetEstilo, type Proyecto,
   proyectoDemo, proyectoNuevo, type TipoElemento, uid,
@@ -49,7 +49,7 @@ const guardarTrabajo = () => {
   window.clearTimeout(temporizadorTrabajo);
   temporizadorTrabajo = window.setTimeout(() => {
     if (!p.elementos.length && !p.camara.length) return; // un proyecto vacío no es un trabajo
-    void fetch('http://127.0.0.1:5175/trabajos', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(p)})
+    void fetch(`${URL_SERVIDOR}/trabajos`, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(p)})
       .catch(() => undefined);
   }, 2500);
 };
@@ -129,17 +129,35 @@ let ultimaDof = ''; // óptica con la que se pintó (pintarPrevia pide fotograma
 map.on('render', () => pintarDesenfoquePrevia(dof, map.getCanvas(), p.opciones, p.estilo));
 
 let estiloCargando = Promise.resolve();
+// Número de la última recarga pedida: si llegan dos seguidas (dos casillas rápidas, o el estilo «luces», que espera a
+// la red), la que termine de construirse tarde no pisa a la más nueva.
+let recargaN = 0;
+/** Velo «Cargando el atlas…» sobre el mapa: se quita cuando el mapa termina de pintar (idle) o, como mucho, a los 60 s. */
+let veloT = 0;
+const velo = (si: boolean) => {
+  $('cargando').classList.toggle('fuera', !si);
+  window.clearTimeout(veloT);
+  if (si) veloT = window.setTimeout(() => velo(false), 60000);
+};
 const recargarEstilo = () => {
+  const n = ++recargaN;
+  velo(true);
   estiloCargando = (async () => {
     try {
       const estilo = await construirEstilo(p.estilo, p.opciones, p.preset, escalaPuntos(p.ancho, p.alto));
+      if (n !== recargaN) return; // hay una recarga más nueva: esta ya no vale
       olvidarEstado(map);
       map.setStyle(estilo, {diff: false});
       await new Promise<void>((ok) => map.once('style.load', () => ok()));
+      if (n !== recargaN) return;
       fijarDetalleRelieve(map);
       aplicar(false);
+      map.once('idle', () => n === recargaN && velo(false));
     } catch (e) {
-      avisar((e as Error).message);
+      if (n === recargaN) {
+        velo(false);
+        avisar((e as Error).message);
+      }
     }
   })();
   $('atribucion').textContent = atribucionDe(p.estilo, p.opciones);
@@ -265,7 +283,10 @@ const irA = (nuevo: number, camara = true) => {
 // ── Línea de tiempo ───────────────────────────────────────────────────────────────
 const pistas = $('pistas');
 const filas = $('filas');
-const anchoPistas = () => pistas.clientWidth;
+// La columna de etiquetas (150 px) va en el relleno izquierdo de .pistas: el ancho útil es el resto.
+const ANCHO_ETIQUETAS = 150;
+// 8 px de margen a la derecha: el rombo de una toma al final de la pieza se veía medio cortado.
+const anchoPistas = () => pistas.clientWidth - ANCHO_ETIQUETAS - 8;
 const xDe = (s: number) => (s / p.duracion) * anchoPistas();
 const tDe = (x: number) => Math.max(0, Math.min(p.duracion, (x / anchoPistas()) * p.duracion));
 const ajustarFps = (s: number) => Math.round(s * p.fps) / p.fps;
@@ -318,15 +339,20 @@ function renderLinea() {
     const r = el('div', {className: 'rombo' + (k.corte ? ' corte' : '') + (sel?.tipo === 'kf' && sel.id === k.id ? ' sel' : ''),
       title: `${k.corte ? 'Corte' : 'Keyframe'} ${fmt(k.t)}`});
     r.style.left = `${xDe(k.t)}px`;
+    r.dataset.id = k.id;
     r.addEventListener('pointerdown', (e) => {
+      // seleccionar() rehace la línea de tiempo: el rombo que se mueve es el nuevo, no el que recibió el clic.
       seleccionar({tipo: 'kf', id: k.id});
+      const vivo = filas.querySelector<HTMLElement>(`.rombo[data-id="${k.id}"]`) ?? r;
       const t0 = k.t;
       arrastrar(e, (dx) => {
         k.t = ajustarFps(Math.max(0, Math.min(p.duracion, t0 + (dx / anchoPistas()) * p.duracion)));
-        r.style.left = `${xDe(k.t)}px`;
+        vivo.style.left = `${xDe(k.t)}px`;
+        vivo.title = `${k.corte ? 'Corte' : 'Keyframe'} ${fmt(k.t)}`;
         irA(k.t);
       }, () => {
         confirmar();
+        renderLinea();
         renderInspector();
       });
     });
@@ -347,32 +373,40 @@ function renderLinea() {
     b.style.background = colorElemento(e);
     const tir = el('div', {className: 'tirador'});
     b.append(tir);
+    b.dataset.id = e.id;
+    // seleccionar() rehace la línea de tiempo: se mueve el bloque nuevo, no el que recibió el clic.
+    const bloqueVivo = () => filas.querySelector<HTMLElement>(`.bloque[data-id="${e.id}"]`) ?? b;
     b.addEventListener('pointerdown', (ev) => {
+      if ((ev.target as HTMLElement).classList.contains('tirador')) return;
       seleccionar({tipo: 'el', id: e.id});
+      const vb = bloqueVivo();
       const d0 = e.desde;
       const h0 = e.hasta;
       arrastrar(ev, (dx) => {
         const ds = (dx / anchoPistas()) * p.duracion;
         e.desde = ajustarFps(Math.max(0, Math.min(p.duracion - 0.1, d0 + ds)));
         if (h0 != null) e.hasta = ajustarFps(Math.max(e.desde + 0.1, h0 + (e.desde - d0)));
-        b.style.left = `${xDe(e.desde)}px`;
-        b.style.width = `${Math.max(6, xDe(e.hasta ?? p.duracion) - xDe(e.desde))}px`;
+        vb.style.left = `${xDe(e.desde)}px`;
+        vb.style.width = `${Math.max(6, xDe(e.hasta ?? p.duracion) - xDe(e.desde))}px`;
         aplicar(false);
       }, () => {
         confirmar();
+        renderLinea();
         renderInspector();
       });
     });
     tir.addEventListener('pointerdown', (ev) => {
       seleccionar({tipo: 'el', id: e.id});
+      const vb = bloqueVivo();
       const h0 = e.hasta ?? p.duracion;
       arrastrar(ev, (dx) => {
         const h = ajustarFps(Math.max(e.desde + 0.1, Math.min(p.duracion, h0 + (dx / anchoPistas()) * p.duracion)));
         e.hasta = h >= p.duracion - 1e-6 ? null : h;
-        b.style.width = `${Math.max(6, xDe(e.hasta ?? p.duracion) - xDe(e.desde))}px`;
+        vb.style.width = `${Math.max(6, xDe(e.hasta ?? p.duracion) - xDe(e.desde))}px`;
         aplicar(false);
       }, () => {
         confirmar();
+        renderLinea();
         renderInspector();
       });
     });
@@ -381,6 +415,9 @@ function renderLinea() {
   }
   actualizarCabezal();
 }
+
+/** Nombre del tipo para la lista y el inspector: un pin con marcador de ficha es una «Ficha» (la herramienta se llama así). */
+const nombreTipo = (e: Elemento) => (e.tipo === 'pin' && e.estilo === 'ficha' ? 'Ficha' : NOMBRE_TIPO[e.tipo]);
 
 const colorElemento = (e: Elemento) => ('color' in e && e.color ? e.color : COLOR_TIPO[e.tipo]);
 
@@ -394,6 +431,7 @@ new ResizeObserver(() => renderLinea()).observe(pistas);
 // ── Selección, lista e inspector ──────────────────────────────────────────────────
 function seleccionar(s: typeof sel) {
   sel = s;
+  if (s) verPestaña('inspector'); // lo seleccionado se edita en el inspector (si estaba el chat, se cambia de pestaña)
   if (s?.tipo === 'kf') {
     const k = p.camara.find((x) => x.id === s.id);
     if (k) irA(k.t);
@@ -414,7 +452,7 @@ function renderLista() {
     const li = el('li', {className: sel?.tipo === 'el' && sel.id === e.id ? 'sel' : ''});
     const chip = el('span', {className: 'chip'});
     chip.style.background = colorElemento(e);
-    li.append(chip, el('span', {textContent: e.nombre}), el('span', {className: 'tipo', textContent: NOMBRE_TIPO[e.tipo]}));
+    li.append(chip, el('span', {textContent: e.nombre}), el('span', {className: 'tipo', textContent: nombreTipo(e)}));
     li.addEventListener('click', () => {
       seleccionar({tipo: 'el', id: e.id});
       if (e.desde > t || (e.hasta != null && e.hasta < t)) irA(e.desde + Math.min(1, e.fundido + 0.2), false);
@@ -464,10 +502,12 @@ const cRango = (etq: string, v: number, set: (n: number) => void, min: number, m
   return campo(etq, i);
 };
 const MUESTRAS = ['#D08A4E', '#6E9A55', '#8C8780', '#C74227', '#C44A33', '#B3261E', '#E0402B', '#C9A84C', '#F2C230', '#50B5A2', '#3B82F6', '#73247D', '#1A1A17', '#FFFFFF'];
-const cColor = (etq: string, v: string, set: (s: string) => void) => {
+/** enVivo = false: el color se aplica al soltar el selector (las fichas rehacen su cara de 512 px con cada color). */
+const cColor = (etq: string, v: string, set: (s: string) => void, enVivo = true) => {
   const cont = el('div', {className: 'colores'});
   const i = el('input', {type: 'color', value: v});
   i.addEventListener('input', () => {
+    if (!enVivo) return;
     set(i.value);
     aplicar(false);
   });
@@ -596,7 +636,7 @@ function renderInspector() {
     ins.append(el('p', {className: 'ayuda', innerHTML:
       '<b>Cómo se trabaja</b><br>1. Busca un lugar o navega el mapa (arrastrar = mover, clic derecho + arrastrar = girar e inclinar).<br>' +
       '2. Pulsa <b>K</b> para guardar la vista como keyframe. Mueve el cabezal y repite: la cámara viaja entre keyframes.<br>' +
-      '3. Añade países, rutas, pines, zonas, textos y títulos con las herramientas. Cada uno tiene su barra en la línea de tiempo.<br>' +
+      '3. Añade países, rutas, fichas, zonas, textos y títulos con las herramientas. Cada uno entra en el cabezal y tiene su barra en la línea de tiempo; el cabezal avanza hasta que se ve entero.<br>' +
       '4. <b>Exportar vídeo</b> renderiza fotograma a fotograma, sin saltos, a la resolución elegida.'}));
     return;
   }
@@ -612,6 +652,8 @@ function renderInspector() {
       cCheck('Corte: empieza un plano nuevo (salta aquí sin viajar)', Boolean(k.corte), (b) => (k.corte = b || undefined)),
       el('p', {className: 'ayuda', textContent: `Centro: ${k.centro[0].toFixed(4)}, ${k.centro[1].toFixed(4)}`}),
     );
+    const aviso = avisoPlanos();
+    if (aviso) ins.append(el('p', {className: 'ayuda aviso-plano', textContent: `⚠ ${aviso}`}));
     const bs = el('div', {className: 'botones'});
     bs.append(
       boton('Usar vista actual', () => cambio(() => Object.assign(k, vistaActual()), true), 'primario'),
@@ -626,7 +668,7 @@ function renderInspector() {
   }
   const e = p.elementos.find((x) => x.id === sel!.id);
   if (!e) return;
-  $('insp-titulo').textContent = NOMBRE_TIPO[e.tipo];
+  $('insp-titulo').textContent = nombreTipo(e);
   ins.append(cTexto('Nombre', e.nombre, (s) => (e.nombre = s), true));
 
   switch (e.tipo) {
@@ -650,7 +692,7 @@ function renderInspector() {
     case 'pin':
       ins.append(
         cTexto('Etiqueta', e.texto, (s) => (e.texto = s)),
-        cColor('Color', e.color, (s) => (e.color = s)),
+        cColor('Color', e.color, (s) => (e.color = s), e.estilo !== 'ficha'),
         fila(
           cSelect('Marcador', e.estilo, [['ficha', 'Ficha de pie'], ['punto', 'Punto'], ['pulso', 'Pulso'], ['capital', 'Capital']], (v) => {
             e.estilo = v;
@@ -733,7 +775,11 @@ function renderInspector() {
 
   ins.append(
     fila(
-      cNum('Aparece (s)', e.desde, (n) => (e.desde = Math.max(0, n)), {min: 0, paso: 1 / p.fps}),
+      cNum('Aparece (s)', e.desde, (n) => {
+        e.desde = Math.max(0, Math.min(p.duracion - 0.05, n));
+        // «Aparece» después de «Desaparece» dejaba el elemento sin verse nunca: entonces dura hasta el final.
+        if (e.hasta != null && e.hasta <= e.desde) e.hasta = null;
+      }, {min: 0, paso: 1 / p.fps}),
       cNum('Desaparece (s)', e.hasta ?? p.duracion, (n) => (e.hasta = n >= p.duracion ? null : Math.max(e.desde + 0.05, n)), {min: 0, paso: 1 / p.fps}),
     ),
     cNum('Fundido (s)', e.fundido, (n) => (e.fundido = Math.max(0, n)), {min: 0, paso: 0.1}),
@@ -1037,8 +1083,14 @@ function renderHerramientas() {
 
 function usarHerramienta(h: Herramienta) {
   if (h === 'capas') {
-    // El catálogo va en el inspector: si el chat lo tapa, se cierra.
-    if (document.body.classList.contains('con-chat')) $('chat-cerrar').click();
+    // El catálogo va en la pestaña del inspector. La herramienta queda marcada (clic en el mapa = navegar).
+    verPestaña('inspector');
+    herramienta = 'capas';
+    puntosRuta = [];
+    borrador(map, []);
+    marco.classList.remove('cursor-cruz');
+    map.doubleClickZoom.enable();
+    renderHerramientas();
     sel = null;
     renderLista();
     renderLinea();
@@ -1060,14 +1112,37 @@ function usarHerramienta(h: Herramienta) {
 
 const acento = () => paletaDe(p.estilo, p.preset).acento;
 
+/** Segundos que tarda un elemento en verse entero desde que aparece (fundido, trazo, avance, crecimiento o revelado). */
+const tiempoDeEntrada = (e: Elemento) => Math.max(e.fundido,
+  e.tipo === 'ruta' ? e.trazo : e.tipo === 'territorio' ? e.avance : e.tipo === 'columna' ? e.crece : e.tipo === 'capa' ? e.revela : 0);
+
 type SinId<T> = T extends unknown ? Omit<T, 'id'> : never;
+/**
+ * Añade un elemento que aparece en el cabezal. Decisión (prueba humana, B8): en el segundo en que aparece su opacidad
+ * es 0 (y una ruta o un frente aún no se han dibujado), así que el usuario creía que no había funcionado. Por eso el
+ * cabezal avanza hasta el momento en que el elemento ya se ve entero: lo que se ve en el editor es el fotograma real
+ * del vídeo en ese segundo, y el siguiente elemento que se añada entrará a continuación (como en un montaje). Si no
+ * cabe antes del final, el elemento se adelanta para que termine de entrar justo al final.
+ */
 function nuevo(e: SinId<Elemento>) {
   const c = {...e, id: uid()} as Elemento;
+  const entrada = tiempoDeEntrada(c);
+  if (c.desde + entrada > p.duracion) {
+    const d = ajustarFps(Math.max(0, p.duracion - entrada));
+    if (c.hasta != null) c.hasta = Math.min(p.duracion, c.hasta + d - c.desde);
+    c.desde = d;
+  }
   cambio(() => {
     p.elementos.push(c);
     sel = {tipo: 'el', id: c.id};
   }, true);
+  verPestaña('inspector');
   renderInspector();
+  const visible = ajustarFps(Math.min(p.duracion, c.desde + entrada));
+  if (visible > t) {
+    irA(visible);
+    avisar(`${c.nombre}: entra en ${fmt(c.desde)} y se ve entero en ${fmt(visible)}; el cabezal está ahí.`);
+  }
 }
 
 map.on('click', async (ev) => {
@@ -1089,7 +1164,7 @@ map.on('click', async (ev) => {
       borrador(map, puntosRuta);
       break;
     case 'pin': {
-      const ciudad = await ciudadCercana(en);
+      const ciudad = await ciudadCercana(en).catch(() => null); // sin índice, el pin se llama «Pin»
       nuevo({tipo: 'pin', nombre: ciudad ?? 'Pin', en, texto: (ciudad ?? 'Lugar').toUpperCase(), color: acento(), estilo: 'pulso', etiqueta: 'papel', desde: t0, hasta: null, fundido: 0.3});
       break;
     }
@@ -1135,6 +1210,11 @@ function terminarRuta() {
   nuevo({tipo: 'ruta', nombre: `Ruta ${p.elementos.filter((x) => x.tipo === 'ruta').length + 1}`, puntos: pts, color: acento(), grosor: 5, discontinua: false, flecha: true, forma: pts.length === 2 ? 'arco' : 'recta', trazo: 2, desde: ajustarFps(t), hasta: null, fundido: 0.2});
 }
 
+/** Aviso de planos que abarcan más de 2 niveles de zoom (el final del plano saldría borroso en el vídeo). */
+const avisoPlanos = () => planosAmplios(p, anchoMarco()).map((x) =>
+  `Plano ${x.plano} (${fmt(x.desde)}–${fmt(Math.min(p.duracion, x.hasta))}) va de zoom ${x.zMin.toFixed(1)} a ${x.zMax.toFixed(1)}: ` +
+  'más de 2 niveles en un solo plano y el relieve del final sale borroso. Pon un corte (keyframe con «Corte») donde se acerca.').join('\n');
+
 // ── Keyframes ─────────────────────────────────────────────────────────────────────
 const vistaActualCamara = () => {
   const v = vistaActual();
@@ -1154,8 +1234,10 @@ function añadirKeyframe() {
     else p.camara.push(k);
     sel = {tipo: 'kf', id: k.id};
   }, true);
+  verPestaña('inspector');
   renderInspector();
-  avisar(existente ? 'Keyframe actualizado' : `Keyframe en ${fmt(tk)}`);
+  const aviso = avisoPlanos();
+  avisar((existente ? 'Keyframe actualizado' : `Keyframe en ${fmt(tk)}`) + (aviso ? ` · ${aviso}` : ''));
 }
 
 // ── Búsqueda ──────────────────────────────────────────────────────────────────────
@@ -1163,7 +1245,13 @@ const inpBuscar = $<HTMLInputElement>('buscar');
 let busquedaN = 0;
 inpBuscar.addEventListener('input', async () => {
   const n = ++busquedaN;
-  const res = await buscar(inpBuscar.value);
+  let res: Awaited<ReturnType<typeof buscar>>;
+  try {
+    res = await buscar(inpBuscar.value);
+  } catch {
+    if (n === busquedaN) avisar('No pude cargar el índice de lugares. Vuelve a intentarlo en un momento.');
+    return;
+  }
   if (n !== busquedaN) return;
   const ul = $('resultados');
   ul.innerHTML = '';
@@ -1184,7 +1272,9 @@ inpBuscar.addEventListener('keydown', (e) => {
 
 // ── Proyecto: nuevo, abrir, guardar, formato ──────────────────────────────────────
 function cargarProyecto(np: Proyecto, registrar = true) {
-  const estiloCambia = np.estilo !== p.estilo || JSON.stringify(np.opciones) !== JSON.stringify(p.opciones);
+  if (reproduciendo) alternarPlay(); // abrir otro proyecto (Demo, Abrir, Trabajos) no debe seguir reproduciendo
+  const estiloCambia = np.estilo !== p.estilo || JSON.stringify(np.opciones) !== JSON.stringify(p.opciones) ||
+    JSON.stringify(np.preset ?? null) !== JSON.stringify(p.preset ?? null) || escalaPuntos(np.ancho, np.alto) !== escalaPuntos(p.ancho, p.alto);
   p = np;
   sel = null;
   t = Math.min(t, p.duracion);
@@ -1250,7 +1340,7 @@ $('duracion').addEventListener('change', () => cambio(() => {
 }, true));
 $('fps').addEventListener('change', () => cambio(() => (p.fps = Number($<HTMLSelectElement>('fps').value))));
 const aplicarFormato = (w: number, h: number) => {
-  let d = 0;
+  let d = {zoom: 0, inclinacion: 0};
   const escAntes = escalaPuntos(p.ancho, p.alto);
   cambio(() => (d = cambiarFormato(p, w, h)));
   // Los puntos de ciudad se escalan con el lado corto del formato: van en el estilo, que se rehace si cambia.
@@ -1261,7 +1351,8 @@ const aplicarFormato = (w: number, h: number) => {
   aplicar(true);
   renderLinea();
   renderInspector();
-  if (d) avisar(`Formato ${w}×${h} · cámara adaptada (zoom ${d > 0 ? '+' : ''}${d})`);
+  const signo = (n: number) => `${n > 0 ? '+' : ''}${n}`;
+  if (d.zoom) avisar(`Formato ${w}×${h} · cámara adaptada (zoom ${signo(d.zoom)}${d.inclinacion ? `, inclinación ${signo(d.inclinacion)}°` : ''})`);
 };
 $('formato').addEventListener('change', () => {
   const [w, h] = $<HTMLSelectElement>('formato').value.split('x').map(Number);
@@ -1269,8 +1360,32 @@ $('formato').addEventListener('change', () => {
 });
 $('b-horizontal').addEventListener('click', () => aplicarFormato(1920, 1080));
 $('b-reel').addEventListener('click', () => aplicarFormato(1080, 1920));
-$('b-nuevo').addEventListener('click', () => {
-  if (confirm('¿Empezar un proyecto nuevo? El actual queda guardado en "Trabajos".')) cargarProyecto(proyectoNuevo());
+/** Guarda ya el trabajo en el servidor local (sin esperar al guardado automático). true si quedó guardado. */
+const guardarTrabajoYa = async () => {
+  window.clearTimeout(temporizadorTrabajo);
+  try {
+    const r = await fetch(`${URL_SERVIDOR}/trabajos`, {method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(p), signal: AbortSignal.timeout(4000)});
+    return r.ok;
+  } catch {
+    return false;
+  }
+};
+$('b-nuevo').addEventListener('click', async () => {
+  // Un proyecto vacío no se guarda (no hay nada que perder).
+  if (!p.elementos.length && !p.camara.length) {
+    if (confirm('¿Empezar un proyecto nuevo?')) cargarProyecto(proyectoNuevo());
+    return;
+  }
+  // Se guarda antes de preguntar: así lo que dice el aviso es verdad. Sin servidor (o si el disco falla) no hay
+  // «Trabajos»: se ofrece descargarlo para no perder nada.
+  if (await guardarTrabajoYa()) {
+    if (confirm('¿Empezar un proyecto nuevo? El actual está guardado en «Trabajos».')) cargarProyecto(proyectoNuevo());
+  } else if (confirm('No pude guardar el proyecto actual en «Trabajos» (¿está abierta la ventana de Electric Eye?).\n\n' +
+    'Aceptar: lo descargo como archivo .json y empiezo uno nuevo.\nCancelar: sigo con este.')) {
+    $('b-guardar').click();
+    cargarProyecto(proyectoNuevo());
+  }
 });
 $('b-demo').addEventListener('click', () => cargarProyecto(proyectoDemo()));
 $('b-trabajos').addEventListener('click', () => void abrirTrabajos());
@@ -1286,7 +1401,7 @@ async function abrirTrabajos() {
   lista.textContent = 'Cargando…';
   panel.hidden = false;
   try {
-    const r = await fetch('http://127.0.0.1:5175/trabajos', {cache: 'no-store'});
+    const r = await fetch(`${URL_SERVIDOR}/trabajos`, {cache: 'no-store'});
     const ts = (await r.json()) as Trabajo[];
     lista.textContent = '';
     if (!ts.length) lista.append(el('p', {className: 'vacio', textContent: 'Aún no hay trabajos guardados.'}));
@@ -1298,7 +1413,7 @@ async function abrirTrabajos() {
         el('time', {textContent: fechaHora(tr.actualizado), title: `Creado: ${fechaHora(tr.creado)}\nCarpeta: ${tr.carpeta}`}),
       );
       fila.addEventListener('click', async () => {
-        const rr = await fetch(`http://127.0.0.1:5175/trabajos/${encodeURIComponent(tr.id)}`, {cache: 'no-store'});
+        const rr = await fetch(`${URL_SERVIDOR}/trabajos/${encodeURIComponent(tr.id)}`, {cache: 'no-store'});
         if (!rr.ok) return avisar('No pude abrir ese trabajo.');
         cargarProyecto(normalizar(await rr.json()));
         panel.hidden = true;
@@ -1317,7 +1432,10 @@ $<HTMLInputElement>('f-abrir').addEventListener('change', async (e) => {
   const f = (e.target as HTMLInputElement).files?.[0];
   if (!f) return;
   try {
-    cargarProyecto(normalizar(JSON.parse(await f.text())));
+    const datos = JSON.parse(await f.text()) as Record<string, unknown>;
+    // normalizar() rellena todo lo que falta: sin esta comprobación cualquier JSON «se abría» como un proyecto vacío.
+    if (!datos || typeof datos !== 'object' || !(Array.isArray(datos.elementos) || Array.isArray(datos.camara))) throw new Error('no es un proyecto');
+    cargarProyecto(normalizar(datos as unknown as Proyecto));
     avisar(`Abierto: ${f.name}`);
   } catch {
     avisar('Ese archivo no es un proyecto válido.');
@@ -1347,15 +1465,23 @@ const progreso = (hecho: number, total: number, fase: string) => {
   if (fase === 'Renderizando' && !inicioFotogramas) inicioFotogramas = ahora;
   const ritmo = inicioFotogramas && hecho >= 3 ? (ahora - inicioFotogramas) / 1000 / hecho : null;
   $('modal-prog').style.width = `${(hecho / total) * 100}%`;
-  $('modal-texto').textContent = `${fase} · ${hecho}/${total} fotogramas · ` +
+  $('modal-texto').textContent = (fase === 'Renderizando' ? `${fase} · ${hecho}/${total} fotogramas · ` : `${fase}… · `) +
     textoTiempo((ahora - inicioExport) / 1000, ritmo && fase === 'Renderizando' ? ritmo * (total - hecho) : null);
 };
-$('modal-cancelar').addEventListener('click', () => (cancelar = true));
+$('modal-cancelar').addEventListener('click', () => {
+  // La exportación mira la bandera entre fotogramas (el primero puede tardar en cargar el mapa): el diálogo se cierra
+  // ya y queda el aviso mientras termina el fotograma en curso.
+  cancelar = true;
+  modal.hidden = true;
+  avisar('Cancelando la exportación…');
+});
 
 $('b-exportar').addEventListener('click', async () => {
   if (reproduciendo) alternarPlay();
   await estiloCargando;
   // Lo normal: render en segundo plano (navegador oculto). Se puede seguir trabajando o cerrar la pestaña.
+  const aviso = avisoPlanos();
+  if (aviso && !confirm(`${aviso}\n\n¿Exportar igualmente?`)) return;
   const estimado = await estimarVideo(p);
   if (!confirmarDuracion(estimado)) return;
   try {
@@ -1457,7 +1583,7 @@ function avisar(msg: string) {
   a.textContent = msg;
   a.classList.add('ver');
   clearTimeout(avisoT);
-  avisoT = window.setTimeout(() => a.classList.remove('ver'), 2600);
+  avisoT = window.setTimeout(() => a.classList.remove('ver'), Math.min(9000, 2600 + msg.length * 35)); // los avisos largos duran más
 }
 
 // ── Arranque ──────────────────────────────────────────────────────────────────────
@@ -1518,12 +1644,6 @@ iniciarPuente(async (accion, d) => {
       await asegurarRecursos();
       return {elementos: p.elementos.length, keyframes: p.camara.length};
     }
-    case 'ir_a':
-      irA(Number(d.t ?? 0));
-      return {t};
-    case 'mirar':
-      map.jumpTo({center: d.centro as LonLat, zoom: Number(d.zoom) + desfase(), bearing: Number(d.rumbo ?? 0), pitch: Number(d.inclinacion ?? 0)});
-      return vistaActual();
     case 'capturar': {
       await estiloCargando;
       const tt = d.t == null ? t : Number(d.t);

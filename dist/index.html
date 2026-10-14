@@ -6,10 +6,10 @@
   <title>Electric Eye</title>
   <link rel="icon" id="favicon" type="image/svg+xml" href="marca/logo.svg" />
   <link rel="apple-touch-icon" href="marca/apple-touch-icon.png" />
-  <script type="module" crossorigin src="./assets/editor-tIp5lXtk.js"></script>
-  <link rel="modulepreload" crossorigin href="./assets/puente-By4fMneW.js">
-  <link rel="stylesheet" crossorigin href="./assets/puente-RZO-t2LB.css">
-  <link rel="stylesheet" crossorigin href="./assets/editor-Dnk2oTgw.css">
+  <script type="module" crossorigin src="./assets/editor-dq1fBFgR.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/exportar-CsC4W6NK.js">
+  <link rel="stylesheet" crossorigin href="./assets/exportar-RZO-t2LB.css">
+  <link rel="stylesheet" crossorigin href="./assets/editor-CIVtbDLn.css">
 </head>
 <body>
   <header class="barra">
@@ -45,7 +45,7 @@
     </div>
     <div id="render-estado" class="render-estado" hidden></div>
     <div class="grupo derecha">
-      <button id="b-chat" class="chat-boton" title="Pídele el mapa a Claude por escrito">💬 Chat</button>
+      <button id="b-chat" class="chat-boton" title="Pídele el mapa a Claude por escrito (pestaña Claude del panel derecho)">💬 Chat</button>
       <button id="b-tema" title="Cambiar entre tema claro y oscuro">◐</button>
       <button id="b-png" title="Capturar el fotograma actual a resolución final">Capturar PNG</button>
       <button id="b-exportar" class="primario" title="Renderizar vídeo">Exportar vídeo</button>
@@ -84,11 +84,19 @@
       <div class="optica calido"></div>
       <canvas id="overlay"></canvas>
       <div class="guias" id="guias"></div>
+      <div class="cargando" id="cargando" role="status">Cargando el atlas…</div>
     </div>
     <div class="hud" id="hud"></div>
   </main>
 
   <aside class="lateral der">
+    <!-- Columna derecha con dos pestañas: el inspector (edición a mano) y el chat con Claude. Al seleccionar un
+         elemento se ve el inspector; la pestaña elegida a mano se recuerda en este navegador. -->
+    <nav class="pestanas" role="tablist" aria-label="Panel derecho">
+      <button id="pest-inspector" role="tab" aria-controls="panel-inspector">Inspector</button>
+      <button id="pest-claude" role="tab" aria-controls="chat">💬 Claude</button>
+    </nav>
+    <div id="panel-inspector" class="panel-inspector" role="tabpanel">
     <section class="crece">
       <h3 id="insp-titulo">Inspector</h3>
       <div id="inspector" class="inspector"></div>
@@ -100,6 +108,27 @@
       <div class="fila"><label class="campo">Opacidad<input id="logo-op" type="range" min="0" max="1" step="0.05" value="0.9" /></label>
         <button id="b-quitar-logo">Quitar logo</button></div>
       <p class="ayuda" id="atribucion"></p>
+    </section>
+    </div>
+    <section id="chat" class="chat" role="tabpanel" aria-label="Chat con Claude" hidden>
+      <header class="chat-cab">
+        <strong>Chat con Claude</strong>
+        <span class="chat-acciones">
+          <button id="chat-nuevo" title="Empezar una conversación nueva">Nueva</button>
+        </span>
+      </header>
+      <div id="chat-mensajes" class="chat-mensajes">
+        <div class="chat-msg claude">Dime qué mapa quieres. Por ejemplo: <em>"Reel de 15 s sobre Taiwán: China en naranja, tres flotas rodeando la isla y un objetivo rojo sobre Taipéi. Título: EL BLOQUEO. Expórtalo."</em> Lo verás montarse aquí al lado.</div>
+        <div class="chat-sugerencias">
+          <button type="button" data-texto="Reel de 15 s sobre Taiwán: China en naranja, flechas de ataque desde la costa china, tres barcos rodeando la isla y un objetivo rojo sobre Taipéi. Título: EL BLOQUEO. Revísalo y expórtalo.">🚢 Bloqueo de Taiwán</button>
+          <button type="button" data-texto="Mapa horizontal de 20 s del frente en Ucrania: Rusia en naranja, el frente avanzando desde el este, fichas de tanques y soldados a ambos lados de la línea y título EL FRENTE. Revísalo y expórtalo.">⚔️ Frente en Ucrania</button>
+          <button type="button" data-texto="Reel de 15 s del estrecho de Ormuz: Irán en naranja, la ruta de los petroleros cruzando el estrecho y un objetivo rojo en el paso más estrecho. Título: LA LLAVE DEL PETRÓLEO. Revísalo y expórtalo.">🛢️ Estrecho de Ormuz</button>
+        </div>
+      </div>
+      <form id="chat-form" class="chat-form">
+        <textarea id="chat-texto" rows="3" placeholder="Escribe lo que quieres… (Enter envía, Shift+Enter salta línea)"></textarea>
+        <button id="chat-enviar" class="primario" type="submit">Enviar</button>
+      </form>
     </section>
   </aside>
 
@@ -137,26 +166,5 @@
     </div>
   </div>
   <div class="aviso" id="aviso"></div>
-  <section id="chat" class="chat" hidden aria-label="Chat con Claude">
-    <header class="chat-cab">
-      <strong>Chat con Claude</strong>
-      <span class="chat-acciones">
-        <button id="chat-nuevo" title="Empezar una conversación nueva">Nueva</button>
-        <button id="chat-cerrar" title="Cerrar el chat">✕</button>
-      </span>
-    </header>
-    <div id="chat-mensajes" class="chat-mensajes">
-      <div class="chat-msg claude">Dime qué mapa quieres. Por ejemplo: <em>"Reel de 15 s sobre Taiwán: China en naranja, tres flotas rodeando la isla y un objetivo rojo sobre Taipéi. Título: EL BLOQUEO. Expórtalo."</em> Lo verás montarse aquí al lado.</div>
-      <div class="chat-sugerencias">
-        <button type="button" data-texto="Reel de 15 s sobre Taiwán: China en naranja, flechas de ataque desde la costa china, tres barcos rodeando la isla y un objetivo rojo sobre Taipéi. Título: EL BLOQUEO. Revísalo y expórtalo.">🚢 Bloqueo de Taiwán</button>
-        <button type="button" data-texto="Mapa horizontal de 20 s del frente en Ucrania: Rusia en naranja, el frente avanzando desde el este, fichas de tanques y soldados a ambos lados de la línea y título EL FRENTE. Revísalo y expórtalo.">⚔️ Frente en Ucrania</button>
-        <button type="button" data-texto="Reel de 15 s del estrecho de Ormuz: Irán en naranja, la ruta de los petroleros cruzando el estrecho y un objetivo rojo en el paso más estrecho. Título: LA LLAVE DEL PETRÓLEO. Revísalo y expórtalo.">🛢️ Estrecho de Ormuz</button>
-      </div>
-    </div>
-    <form id="chat-form" class="chat-form">
-      <textarea id="chat-texto" rows="3" placeholder="Escribe lo que quieres… (Enter envía, Shift+Enter salta línea)"></textarea>
-      <button id="chat-enviar" class="primario" type="submit">Enviar</button>
-    </form>
-  </section>
 </body>
 </html>

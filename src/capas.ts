@@ -6,7 +6,7 @@ import {cajaTinta, esSoldado, nombreIcono, silueta, soldadoPara} from './iconos'
 import {cargarFuentesLider, crearFichaLider, dibujarFichaEmblema, dibujarFichaLider, FICHA_LIDER, rotuloDe} from './lider';
 import {cortesDe, desfaseZoom, planoEn, planosDe, vistaEn} from './camara';
 import {CORTOS_ES, ESPACIADO_PAIS, tamanoPaisPx} from './estilos';
-import {fijarModelos, modeloPara, type Modelo3d} from './modelos3d';
+import {fijarModelos, liberarCara, modeloPara, type Modelo3d} from './modelos3d';
 import {TAMANO_RELATIVO} from './modelos-reales';
 import {aplicarTematicas, olvidarTematicas} from './tematicas';
 import type {ElemCapa, ElemPin, Elemento, LonLat, Proyecto} from './proyecto';
@@ -89,8 +89,28 @@ export const precargarGeometrias = () => {
 /** Contornos de los países (1:50m) para el mapa de situación. Vacío hasta que se cargan. */
 export const contornosPaises = () => geometrias;
 
-/** Parte del país ya "conquistada": todo lo que queda detrás de un frente recto que avanza. */
+/**
+ * Recortes del frente ya hechos, por (país, dirección, fracción a 1/1000). El recorte de polígonos es lo más caro del
+ * fotograma: sin caché se repetía en cada fotograma de cada frente (y en pausa, en cada repintado). 1/1000 del ancho
+ * del país es menos de un píxel incluso en un plano cerrado.
+ */
+const barridos = new Map<string, MultiPolygon | null>();
+const MAX_BARRIDOS = 400;
 const barrido = (iso: string, direccion: number, f: number): MultiPolygon | null => {
+  const fr = Math.round(Math.min(1, f) * 1000) / 1000 + (f >= 1 ? 1 : 0); // f ≥ 1: el país entero (ver barridoSinCache)
+  const clave = `${iso}|${direccion}|${fr}`;
+  if (barridos.has(clave)) return barridos.get(clave)!;
+  const r = barridoSinCache(iso, direccion, f >= 1 ? f : fr);
+  // Solo se guarda cuando la geometría del país ya está cargada (si no, null ahora y otra cosa luego).
+  if (geometrias.has(iso)) {
+    barridos.set(clave, r);
+    if (barridos.size > MAX_BARRIDOS) barridos.delete(barridos.keys().next().value!);
+  }
+  return r;
+};
+
+/** Parte del país ya "conquistada": todo lo que queda detrás de un frente recto que avanza. */
+const barridoSinCache = (iso: string, direccion: number, f: number): MultiPolygon | null => {
   const geo = geometrias.get(iso);
   if (!geo || f <= 0) return null;
   const pts = geo.flatMap((pol) => pol[0]);
@@ -446,12 +466,20 @@ const RATIO_2D = (2 * LADO_CARA * RADIO_CARA) / 76;
 
 // ── Caras de las piezas 3D (fichas y peanas) ─────────────────────────────────────────
 
+/**
+ * Caras ya dibujadas (lienzos de 512 px, 1 MB cada uno), de la menos a la más usada. Con límite: probar colores en el
+ * inspector creaba una cara nueva por color y ninguna se soltaba. La que sale libera también su textura en la GPU.
+ */
 const caras = new Map<string, HTMLCanvasElement>();
+const MAX_CARAS = 64;
 /** Cara impresa de una ficha 3D (hexágono con icono o retrato) o figura de pie de una peana 3D. */
 const caraDe = (e: ElemPin) => {
   const id = idFicha(e);
   let cv = caras.get(id);
-  if (!cv) {
+  if (cv) {
+    caras.delete(id); // al final: la más reciente
+    caras.set(id, cv);
+  } else {
     cv = e.forma === 'peana' ? lienzoCv(128, 128, (c) => {
       const forma = silueta(!e.icono || e.icono === '🪖' || e.icono === 'soldado' ? 'infante' : e.icono) ?? silueta('infante')!;
       c.translate(14, 14);
@@ -459,6 +487,11 @@ const caraDe = (e: ElemPin) => {
       c.fill(forma);
     }) : dibujarCara(id);
     caras.set(id, cv);
+    for (const [vieja, lienzoViejo] of caras) {
+      if (caras.size <= MAX_CARAS) break;
+      caras.delete(vieja);
+      liberarCara(lienzoViejo);
+    }
   }
   const blanca = e.fondo === 'blanco' || Boolean(e.lider);
   return {cara: cv, clave: id, fondo: blanca ? 'blanco' : e.fondo, radioCara: e.forma === 'peana' ? undefined : RADIO_CARA,
@@ -501,6 +534,30 @@ const acortarKm = (linea: LonLat[], km: number): LonLat[] => {
   return [];
 };
 
+/**
+ * Fichas 2D (sin piezas 3D) registradas como imagen del mapa, con el fotograma en que se usaron por última vez. Cada
+ * color o icono nuevo añade una; al pasar de MAX_FICHAS_2D se quitan las que no salen en el fotograma actual.
+ */
+const fichas2d = new WeakMap<MapLibre, Map<string, number>>();
+const MAX_FICHAS_2D = 64;
+const añadirFicha2d = (map: MapLibre, id: string) => {
+  if (!map.hasImage(id)) map.addImage(id, dibujarFicha(id), {pixelRatio: id.includes('|peana|') || id.includes('|unidad|') ? 2 : RATIO_2D});
+  let uso = fichas2d.get(map);
+  if (!uso) fichas2d.set(map, (uso = new Map()));
+  uso.delete(id);
+  uso.set(id, performance.now());
+};
+const podarFichas2d = (map: MapLibre, enUso: Set<string>) => {
+  const uso = fichas2d.get(map);
+  if (!uso || uso.size <= MAX_FICHAS_2D) return;
+  for (const id of [...uso.keys()]) {
+    if (uso.size <= MAX_FICHAS_2D) break;
+    if (enUso.has(id)) continue;
+    uso.delete(id);
+    if (map.hasImage(id)) map.removeImage(id);
+  }
+};
+
 export const registrarImagenes = (map: MapLibre) => {
   const añadir = (id: string) => {
     if (map.hasImage(id)) return;
@@ -532,10 +589,13 @@ export const registrarImagenes = (map: MapLibre) => {
       c.fillStyle = 'rgba(0,0,0,0.004)';
       c.fillRect(0, 0, 16, 16);
     }));
-    if (id.startsWith('ficha|')) map.addImage(id, dibujarFicha(id), {pixelRatio: id.includes('|peana|') || id.includes('|unidad|') ? 2 : RATIO_2D});
+    if (id.startsWith('ficha|')) añadirFicha2d(map, id);
   };
   ['mm-flecha', 'mm-papel', 'mm-hueco'].forEach(añadir);
-  map.on('styleimagemissing', (e) => añadir(e.id));
+  // Resolvedor de imágenes que faltan: MapLibre lo llama antes de dar una imagen por perdida y lo conserva al cambiar de
+  // estilo. Con solo el evento 'styleimagemissing' la imagen llegaba tarde para esa petición (aviso «mm-flecha could
+  // not be loaded» y un fotograma sin flecha).
+  map.setMissingStyleImageResolver((id) => añadir(id));
 };
 
 // ── Sincronización proyecto → mapa en el segundo t ─────────────────────────────────
@@ -924,7 +984,9 @@ const rotulosDeLaHistoria = (map: MapLibre, p: Proyecto, t: number) => {
       }
     }
   }
-  for (const l of map.getStyle().layers) {
+  // getLayersOrder y no getStyle(): getStyle serializa el estilo entero (capas, fuentes, expresiones) en cada fotograma.
+  for (const id of map.getLayersOrder()) {
+    const l = {id};
     if (l.id === 'mares') {
       const vis = activo ? 'none' : 'visible';
       if (map.getLayoutProperty(l.id, 'visibility') !== vis) map.setLayoutProperty(l.id, 'visibility', vis);
@@ -966,6 +1028,7 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
   // Piezas en 3D de verdad (Three.js): unidades, fichas y peanas. Se puede apagar en Opciones.
   const usa3d = p.opciones.modelos3d !== false;
   const estadoPaises = new Map<string, {color: string; op: number; opBorde: number}>();
+  const fichasEnUso = new Set<string>();
 
   for (const e of p.elementos as Elemento[]) {
     if (e.oculto || e.tipo === 'titulo') continue;
@@ -1049,8 +1112,9 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
             break;
           }
         }
-        if (e.estilo === 'ficha' && !map.hasImage(idFicha(e))) {
-          map.addImage(idFicha(e), dibujarFicha(idFicha(e)), {pixelRatio: e.forma === 'peana' || e.forma === 'unidad' ? 2 : RATIO_2D});
+        if (e.estilo === 'ficha') {
+          añadirFicha2d(map, idFicha(e));
+          fichasEnUso.add(idFicha(e));
         }
         const ciclo = ((edad % 1.6) + 1.6) % 1.6 / 1.6;
         pins.push({type: 'Feature', geometry: {type: 'Point', coordinates: e.en}, properties: {
@@ -1191,6 +1255,7 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
   if (map.getSource('mm-ataques')) fijar(map, 'mm-ataques', fc(ataques));
   if (map.getSource('mm-moviles')) fijar(map, 'mm-moviles', fc(moviles));
   if (map.getSource('mm-pins')) fijarModelos(map, modelos, t);
+  podarFichas2d(map, fichasEnUso);
   if (map.getSource('mm-foco')) fijar(map, 'mm-foco', fc(focos));
   if (map.getSource('mm-apagones')) fijar(map, 'mm-apagones', fc(apagones));
   if (map.getSource('mm-tramas')) fijar(map, 'mm-tramas', fc(tramas));

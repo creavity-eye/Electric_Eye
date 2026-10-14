@@ -73,7 +73,25 @@ export const planoEn = (cortes: number[], t: number) => {
  * 0,6°/s, como un operador que mantiene el plano vivo. Entra con una rampa de 1,5 s para no pasar de golpe de la
  * velocidad cero de la toma a la de la deriva (s = dt²/3 empalma en valor y en velocidad con dt − 0,75).
  */
-export const derivaTras = (dt: number) => (dt < 1.5 ? (dt * dt) / 3 : dt - 0.75);
+export const derivaTras = (dt: number) => {
+  const s = dt < 1.5 ? (dt * dt) / 3 : dt - 0.75;
+  // Acotada: pasados DERIVA_LIBRE «segundos de deriva» frena poco a poco (empalma en valor y velocidad) hacia un tope
+  // de DERIVA_LIBRE + DERIVA_FRENO. Un plano largo sin tomas al final no acaba girado ni acercado sin límite.
+  return s <= DERIVA_LIBRE ? s : DERIVA_LIBRE + DERIVA_FRENO * (1 - Math.exp(-(s - DERIVA_LIBRE) / DERIVA_FRENO));
+};
+/** Deriva a velocidad de crucero: 6 s (zoom +0,18, giro 3,6°); luego frena hacia un tope de 9 (zoom +0,27, giro 5,4°). */
+const DERIVA_LIBRE = 6;
+const DERIVA_FRENO = 3;
+
+/**
+ * Sentido del giro de la deriva: el del último tramo del plano (si la cámara venía girando a la derecha, sigue a la
+ * derecha; invertirlo daba un tirón al final). Sin giro en el plano (o una sola toma), el de siempre: −0,6°/s.
+ */
+const sentidoDeriva = (kfs: Keyframe[]) => {
+  if (kfs.length < 2) return -1;
+  const d = kfs[kfs.length - 1].rumbo - kfs[kfs.length - 2].rumbo;
+  return Math.abs(d) > 0.5 ? Math.sign(d) : -1;
+};
 
 /**
  * Vista de la cámara en el segundo `t`. El centro se interpola en Mercator (lo que
@@ -101,7 +119,7 @@ const vistaEnPlano = (kfs: Keyframe[], t: number, anchoPx: number): Vista => {
   if (t > ultima.t) {
     const s = derivaTras(t - ultima.t);
     const v = vistaDe(ultima);
-    return {...v, zoom: v.zoom + 0.03 * s, rumbo: v.rumbo - 0.6 * s};
+    return {...v, zoom: v.zoom + 0.03 * s, rumbo: v.rumbo + 0.6 * sentidoDeriva(kfs) * s};
   }
   for (let i = 0; i < kfs.length - 1; i++) {
     const a = kfs[i];

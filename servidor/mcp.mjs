@@ -531,6 +531,7 @@ servidor.registerTool('cambiar_formato', {
 }, async ({formato, adaptarCamara}) => {
   const p = await proyectoActual();
   const [ancho, alto] = FORMATOS[formato];
+  // Réplica exacta de cambiarFormato (src/proyecto.ts), la que usan los botones ▭ Horizontal / ▯ Reel del editor.
   const antesVertical = p.alto > p.ancho;
   const ahoraVertical = alto > ancho;
   let delta = 0;

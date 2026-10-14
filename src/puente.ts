@@ -5,7 +5,21 @@
 export type Orden = {id: string; accion: string; datos?: Record<string, unknown>};
 export type Manejador = (accion: string, datos: Record<string, unknown>) => Promise<unknown>;
 
-const URL_PUENTE = 'ws://127.0.0.1:5175/ws';
+/**
+ * Puerto del servidor local (servidor/puente.mjs): 5175, o el de `?puente=NNNN` en la dirección de la página. Así una
+ * segunda copia (pruebas, otra carpeta) puede hablar con su propio puente en vez de con el de la copia principal.
+ */
+const PUERTO_PUENTE = (() => {
+  try {
+    const v = Number(new URLSearchParams(location.search).get('puente'));
+    return Number.isInteger(v) && v > 0 && v < 65536 ? v : 5175;
+  } catch {
+    return 5175;
+  }
+})();
+/** Dirección HTTP del servidor local (trabajos, retratos, subida de archivos). */
+export const URL_SERVIDOR = `http://127.0.0.1:${PUERTO_PUENTE}`;
+const URL_PUENTE = `ws://127.0.0.1:${PUERTO_PUENTE}/ws`;
 
 export const iniciarPuente = (manejar: Manejador, alCambiar: (conectado: boolean) => void) => {
   let ws: WebSocket | null = null;
@@ -58,7 +72,7 @@ export const subirArchivo = async (blob: Blob, nombre: string, trabajo?: {id?: s
     q.set('titulo', trabajo.nombre ?? '');
     if (trabajo.creado) q.set('creado', trabajo.creado);
   }
-  const r = await fetch(`http://127.0.0.1:5175/guardar?${q}`, {method: 'POST', body: blob});
+  const r = await fetch(`${URL_SERVIDOR}/guardar?${q}`, {method: 'POST', body: blob});
   if (!r.ok) throw new Error(`El servidor local no pudo guardar ${nombre}`);
   const j = (await r.json()) as {ruta: string};
   return j.ruta;

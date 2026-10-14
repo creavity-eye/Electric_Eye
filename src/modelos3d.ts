@@ -351,6 +351,12 @@ CONSTRUCTORES.enjambre = (_m, d) => {
 /** Centro de la sombra respecto al pie de la ficha, en altos de ficha (≈0,6 anchos: f_0156, f_0050). */
 const SOMBRA_DESPLAZAMIENTO = 0.55;
 
+/**
+ * Alto mínimo de una ficha o peana (px en el encuadre de referencia de 540 de alto, tam 1): lo menor medido en los
+ * planos generales de la referencia (12–15 px). Por debajo de zoom ~5,3 la escala de mundo bajaría de ahí.
+ */
+const FICHA_MIN_PX = 12;
+
 /** A qué altura vuela cada modelo (en largos del modelo); los que van por tierra o mar, en 0. */
 const ALTURA: Record<string, number> = {ficha: 0, peana: 0, avion: 0.75, 'dron-ala': 0.6, shahed: 0.5, enjambre: 0.5, dron: 0.45, misil: 0.55, helicoptero: 0.4};
 
@@ -474,21 +480,48 @@ class Capa3d implements CustomLayerInterface {
   /** Tiempo del proyecto (s): anima las estelas de forma reproducible. */
   tiempo = 0;
 
+  private gl: WebGLRenderingContext | WebGL2RenderingContext | null = null;
+  private luces = false;
+  /** Número de fotograma pintado y el último en que se usó cada clave de la caché (para soltar las que sobran). */
+  private fotograma = 0;
+  private usoClave = new Map<string, number>();
+
   onAdd(map: MapLibre, gl: WebGLRenderingContext | WebGL2RenderingContext) {
     this.map = map;
-    this.renderer = new THREE.WebGLRenderer({canvas: map.getCanvas(), context: gl as WebGL2RenderingContext, antialias: true});
-    this.renderer.autoClear = false;
+    // La capa se vuelve a añadir tras cada cambio de estilo: el contexto WebGL es el mismo (el lienzo del mapa no
+    // cambia), así que se reutiliza el renderer. Uno nuevo por recarga dejaba programas y búferes huérfanos en la GPU
+    // (4 recargas: 12 programas creados y ninguno borrado).
+    if (!this.renderer || this.gl !== gl) {
+      this.renderer?.dispose();
+      this.renderer = new THREE.WebGLRenderer({canvas: map.getCanvas(), context: gl as WebGL2RenderingContext, antialias: true});
+      this.renderer.autoClear = false;
+      this.gl = gl;
+    }
     // Luz de atlas: el mismo sol fijo que proyecta las sombras (sureste, alto) y un relleno suave del cielo, para que
-    // las caras en sombra sigan leyéndose (maqueta bajo luz de estudio, no contraluz).
-    this.escena.add(new THREE.HemisphereLight('#FFFFFF', '#A39C93', 1.7));
-    const sol = new THREE.DirectionalLight('#FFF8EE', 2.1);
-    sol.position.copy(POS_SOL); // ejes del mundo: x este, y norte, z arriba
-    this.escena.add(sol, sol.target);
+    // las caras en sombra sigan leyéndose (maqueta bajo luz de estudio, no contraluz). Una sola vez: la escena se
+    // conserva entre recargas y cada onAdd sumaba otro juego de luces (las piezas salían cada vez más claras).
+    if (!this.luces) {
+      this.escena.add(new THREE.HemisphereLight('#FFFFFF', '#A39C93', 1.7));
+      const sol = new THREE.DirectionalLight('#FFF8EE', 2.1);
+      sol.position.copy(POS_SOL); // ejes del mundo: x este, y norte, z arriba
+      this.escena.add(sol, sol.target);
+      this.luces = true;
+    }
   }
 
   onRemove() {
-    for (const lista of this.cache.values()) for (const i of lista) this.escena.remove(i.raiz);
-    this.cache.clear();
+    for (const clave of [...this.cache.keys()]) this.soltar(clave);
+    this.renderer?.renderLists.dispose();
+  }
+
+  /** Quita de la escena las piezas de una clave y libera en la GPU sus geometrías, materiales y texturas. */
+  private soltar(clave: string) {
+    for (const i of this.cache.get(clave) ?? []) {
+      this.escena.remove(i.raiz);
+      liberar(i.raiz);
+    }
+    this.cache.delete(clave);
+    this.usoClave.delete(clave);
   }
 
   private instancia(d: Modelo3d, n: number): Instancia {
@@ -573,8 +606,9 @@ class Capa3d implements CustomLayerInterface {
       // siguen con su tamaño en pantalla (~70 px de largo, según el tipo).
       // Unidades de tierra junto a buques: a la mitad (un tanque tan largo como un mercante de 300 m no se creía).
       const tierra = !pieza && hayBuques && (ALTURA[d.modelo] ?? 0) === 0 && !NAVALES_3D.has(d.modelo) ? 0.5 : 1;
+      // Con un suelo de FICHA_MIN_PX: a zoom 4 la escala de mundo las dejaba en 5 px (un punto, sin hexágono que leer).
       const largo = pieza
-        ? (51 * d.tam * Math.pow(1.86, zRef - 7.6)) / (512 * Math.pow(2, zRef))
+        ? (Math.max(FICHA_MIN_PX, 51 * Math.pow(1.86, zRef - 7.6)) * d.tam) / (512 * Math.pow(2, zRef))
         : (70 * d.tam * tierra * (TAMANO_RELATIVO[d.modelo] ?? 1)) / mundo;
       const c = MercatorCoordinate.fromLngLat({lng: d.en[0], lat: d.en[1]}, 0);
       const altura = ALTURA[d.modelo] ?? 0;
@@ -619,6 +653,15 @@ class Capa3d implements CustomLayerInterface {
       }
       i.raiz.visible = true;
     }
+    // Caché acotada: cada color o cara nueva (p. ej. al probar colores en el inspector) crea piezas nuevas. Las que no se
+    // pintan desde hace un rato se sueltan cuando hay demasiadas claves.
+    this.fotograma++;
+    for (const clave of usados.keys()) this.usoClave.set(clave, this.fotograma);
+    if (this.cache.size > MAX_CLAVES_3D) {
+      const viejas = [...this.cache.keys()].filter((c) => !usados.has(c))
+        .sort((a, b) => (this.usoClave.get(a) ?? 0) - (this.usoClave.get(b) ?? 0));
+      for (const c of viejas.slice(0, this.cache.size - MAX_CLAVES_3D)) this.soltar(c);
+    }
     this.renderer.resetState();
     this.renderer.render(this.escena, this.camara);
     // Deja el contexto en el estado de fábrica (caras, mezcla, profundidad, viewport, programa): MapLibre vuelve a
@@ -626,6 +669,32 @@ class Capa3d implements CustomLayerInterface {
     this.renderer.resetState();
   }
 }
+
+/** Claves (modelo, color, cara) con piezas en memoria antes de soltar las menos usadas. */
+const MAX_CLAVES_3D = 48;
+
+/**
+ * Libera en la GPU todo lo de un objeto: geometrías, materiales y sus texturas. Las texturas compartidas (caras de ficha,
+ * mancha de contacto) y las geometrías compartidas se pueden liberar sin miedo: Three.js las vuelve a subir si otra
+ * pieza las usa después.
+ */
+const liberar = (o: THREE.Object3D) => {
+  o.traverse((x) => {
+    const m = x as THREE.Mesh;
+    m.geometry?.dispose();
+    const mats = m.material ? (Array.isArray(m.material) ? m.material : [m.material]) : [];
+    for (const mt of mats) {
+      for (const v of Object.values(mt)) if (v instanceof THREE.Texture) v.dispose();
+      mt.dispose();
+    }
+  });
+};
+
+/** Libera la textura de una cara de ficha que ya no se usa (src/capas.ts la llama al sacarla de su caché). */
+export const liberarCara = (cv: HTMLCanvasElement) => {
+  texturas.get(cv)?.dispose();
+  texturas.delete(cv);
+};
 
 const claveDe = (d: Modelo3d) => `${d.modelo}|${d.color}|${d.clave ?? ''}`;
 
