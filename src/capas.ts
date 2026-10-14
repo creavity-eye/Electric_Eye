@@ -592,7 +592,10 @@ export const registrarImagenes = (map: MapLibre) => {
     if (id.startsWith('ficha|')) añadirFicha2d(map, id);
   };
   ['mm-flecha', 'mm-papel', 'mm-hueco'].forEach(añadir);
-  map.on('styleimagemissing', (e) => añadir(e.id));
+  // Resolvedor de imágenes que faltan: MapLibre lo llama antes de dar una imagen por perdida y lo conserva al cambiar de
+  // estilo. Con solo el evento 'styleimagemissing' la imagen llegaba tarde para esa petición (aviso «mm-flecha could
+  // not be loaded» y un fotograma sin flecha).
+  map.setMissingStyleImageResolver((id) => añadir(id));
 };
 
 // ── Sincronización proyecto → mapa en el segundo t ─────────────────────────────────

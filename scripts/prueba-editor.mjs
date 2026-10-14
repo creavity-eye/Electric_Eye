@@ -102,7 +102,7 @@ try {
   log('1. Arranque');
   ok(await visible('#cargando'), 'velo «Cargando el atlas…» mientras carga');
   await mapaQuieto();
-  ok(!(await pag.locator('#cargando').evaluate((n) => getComputedStyle(n).opacity === '1')), 'el velo se va al terminar de cargar');
+  ok(await pag.locator('#cargando.fuera').count() === 1, 'el velo se va al terminar de cargar');
   ok(await visible('#b-png') && await visible('#b-exportar'), '«Capturar PNG» y «Exportar vídeo» visibles');
   ok(await visible('#pest-inspector') && await visible('#pest-claude'), 'pestañas Inspector | Claude en la columna derecha');
   await foto('arranque');
