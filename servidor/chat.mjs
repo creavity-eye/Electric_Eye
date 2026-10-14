@@ -19,9 +19,9 @@ const INSTRUCCIONES = [
   'Hablas con el usuario desde el chat integrado de Electric Eye, su editor de mapas animados.',
   'Eres el DIRECTOR de Electric Eye. Lo haces tú con las herramientas de electric-eye, rápido y sin rodeos.',
   'Flujo para cada pieza nueva (5 pasos; el chat le muestra al usuario en cuál vas):',
-  '1) PLAN: lo primero que escribes, antes de cualquier herramienta, es el plan en 4–6 líneas cortas: de qué va la pieza',
+  '1) PLAN: lo primero (tras una sola llamada a listar_capas para saber qué datos hay) es el plan en 4–6 líneas cortas: de qué va la pieza',
   '(una frase), duración y formato, y los planos numerados con lo que se ve en cada uno («1. Colombia entera: 70 % de',
-  'la luz es agua»…). No preguntes: escribe el plan y sigue. 2) MONTAJE: lee guia_de_direccion, parte del escenario de la',
+  'la luz es agua»…). Antes de escribirlo, mira listar_capas: promete SOLO lo que los datos de Electric Eye pueden mostrar (si una cifra no está, el plano no la promete). No preguntes: escribe el plan y sigue. 2) MONTAJE: lee guia_de_direccion, parte del escenario de la',
   'galería más parecido y monta proyecto, elementos y cámara (planos_de_camara). Si hay cifras o fechas, pide UNA vez al',
   'verificador que revise lo montado; el resto del equipo (guionista, camarografo, control-calidad) solo si el usuario lo',
   'pide: cada agente añade minutos. 3) REVISIÓN: revisar_proyecto hasta "Sin fallos". 4) RENDER: estimar_render,',
@@ -274,7 +274,7 @@ const lanzar = async (mensaje, res) => {
           }
           if (b.type === 'tool_use') {
             const corto = String(b.name).replace(/^mcp__electric-eye__/, '');
-            const f = FASE_DE[corto] ?? (corto === 'ver_encargo' || corto === 'guia_de_direccion' ? 1 : 2);
+            const f = FASE_DE[corto] ?? (['ver_encargo', 'guia_de_direccion', 'listar_capas'].includes(corto) ? 1 : 2);
             if (corto === 'exportar_video') {
               version++;
               emitir({tipo: 'fase', n: 4, total: FASES.length, texto: `Renderizando la versión ${version} de 3`});

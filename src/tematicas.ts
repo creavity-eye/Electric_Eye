@@ -627,6 +627,10 @@ export type Leyenda = {
  * menor. Con unidad, los tramos («10 a 15 °C»); si no, el nombre de la categoría. Una sola clase (manglares): una fila
  * con el nombre de la capa. Mapa de calor: barra de degradado. Null si no hay nada que explicar.
  */
+/** Capas con algo dibujado en el último cuadro (id del elemento → sí/no). */
+const enPantalla = new Map<string, boolean>();
+export const capaEnPantalla = (id: string) => enPantalla.get(id) !== false;
+
 export const leyendaDe = (e: ElemCapa, p?: Proyecto): Leyenda | null => {
   const c = entradaDe(e.capa);
   const forma = e.como ?? c?.tipo;
@@ -1067,6 +1071,12 @@ export const aplicarTematicas = (map: MapLibre, p: Proyecto, t: number, geometri
     const reg = registros.get(map)!.get(e.id)!;
     const op = e.oculto ? 0 : visibilidad(t, e.desde, e.hasta, e.fundido) * e.opacidad;
     for (const l of reg.capas) ver(map, l, op > 0);
+    // ¿Se ve algo de la capa en este cuadro? Si no (las rutas quedan fuera del plano de Bonifacio), su leyenda se quita:
+    // una leyenda de algo que no está en pantalla confunde. Se mide sobre el cuadro anterior (un fotograma de retraso).
+    if (op > 0) {
+      const ids = reg.capas.filter((l) => map.getLayer(l));
+      enPantalla.set(e.id, ids.length ? map.queryRenderedFeatures({layers: ids}).length > 0 : true);
+    }
     if (op <= 0) continue;
     // Puntos con nombre: hace falta saber qué ciudades rotula ya el atlas (para no repetir «Delhi» junto a «Nueva Delhi»).
     if (forma === 'puntos' && c.campos?.nombre && !ciudadesAtlas) {

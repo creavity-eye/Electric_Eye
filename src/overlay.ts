@@ -2,7 +2,7 @@ import {visibilidad} from './geo';
 import {vistaEn} from './camara';
 import {contornosPaises, imagenCargada} from './capas';
 import {paletaDe} from './estilos';
-import {type FilaLeyenda, type Leyenda, leyendaDe} from './tematicas';
+import {capaEnPantalla, type FilaLeyenda, type Leyenda, leyendaDe} from './tematicas';
 import {silueta} from './iconos';
 import {conCreditosEpocas, filtroArchivo, granoArchivo, pintarEpocas} from './epocas';
 import type {ElemCifra, ElemGrafico, ElemRecorte, ElemSituacion, ElemTitulo, EstiloId, OpcionesEstilo, Proyecto} from './proyecto';
@@ -353,7 +353,7 @@ export const pintarOverlay = (ctx: CanvasRenderingContext2D, w: number, h: numbe
   for (const e of p.elementos) {
     if (e.oculto || e.tipo !== 'capa') continue;
     const op = visibilidad(t, e.desde, e.hasta, e.fundido) * e.opacidad;
-    const ley = op > 0 ? leyendaDe(e, p) : null;
+    const ley = op > 0 && capaEnPantalla(e.id) ? leyendaDe(e, p) : null;
     if (ley) leyendas.push({ley, op});
   }
   if (leyendas.length) pintarLeyendas(ctx, w, h, u, p, t, leyendas, Boolean(p.marca?.imagen), opts);
@@ -418,9 +418,13 @@ const pintarLeyendas = (ctx: CanvasRenderingContext2D, w: number, h: number, u: 
   const tit = 24 * u;
   const muestra = 34 * u;
   const anchoBarra = 190 * u;
-  const fTitulo = `700 ${Math.round(23 * u)}px ${SERIFA}`;
-  // Filas en la misma Times que el título (redonda): con Inter debajo de una Tinos parecían dos piezas distintas.
-  const fFila = `400 ${Math.round(19 * u)}px ${SERIFA}`;
+  // Misma letra que la leyenda de bandos (epocas.ts): Inter en mayúsculas espaciadas. Con la Times en una y la Inter en
+  // la otra, dos leyendas del mismo vídeo parecían de dos programas distintos.
+  const INTER = '"Inter", "Helvetica Neue", Arial, sans-serif';
+  const fTitulo = `700 ${Math.round(15 * u)}px ${INTER}`;
+  const fFila = `600 ${Math.round(15 * u)}px ${INTER}`;
+  const ESP_TIT = `${2 * u}px`;
+  const ESP_FILA = `${1.4 * u}px`;
   // Burbujas al tamaño del mapa: su radio está en px CSS de un cuadro de 540 de alto.
   const escBurbuja = h / 540;
   const altoFila = (f: FilaLeyenda) => (f.tipo === 'circulo' ? Math.max(fila, 2 * (f.radio ?? 6) * escBurbuja + 8 * u) : fila);
@@ -431,14 +435,12 @@ const pintarLeyendas = (ctx: CanvasRenderingContext2D, w: number, h: number, u: 
   let alto = pad;
   const secciones = leyendas.map(({ley}, i) => {
     ctx.font = fTitulo;
-    ctx.fontVariantCaps = 'small-caps';
-    ctx.letterSpacing = `${1.2 * u}px`;
-    const aTit = ley.titulo ? ctx.measureText(ley.titulo).width : 0;
-    ctx.fontVariantCaps = 'normal';
-    ctx.letterSpacing = '0px';
+    ctx.letterSpacing = ESP_TIT;
+    const aTit = ley.titulo ? ctx.measureText(ley.titulo.toUpperCase()).width : 0;
     ctx.font = fFila;
+    ctx.letterSpacing = ESP_FILA;
     const am = anchoMuestra(ley);
-    const aFil = Math.max(0, ...ley.filas.map((f) => am + 12 * u + ctx.measureText(f.texto).width));
+    const aFil = Math.max(0, ...ley.filas.map((f) => am + 12 * u + ctx.measureText(f.texto.toUpperCase()).width));
     ancho = Math.max(ancho, aTit, aFil, ley.degradado ? anchoBarra : 0);
     const altoFilas = ley.filas.reduce((a, f) => a + altoFila(f), 0);
     const altoSec = (ley.titulo ? tit + 8 * u : 0) + altoFilas + (ley.degradado ? 46 * u : 0) - (ley.filas.length ? 8 * u : 0);
@@ -501,14 +503,13 @@ const pintarLeyendas = (ctx: CanvasRenderingContext2D, w: number, h: number, u: 
       ctx.fillStyle = TINTA_LEYENDA;
       ctx.textBaseline = 'top';
       ctx.font = fTitulo;
-      ctx.fontVariantCaps = 'small-caps';
-      ctx.letterSpacing = `${1.2 * u}px`;
-      ctx.fillText(ley.titulo, x + pad, yy);
-      ctx.fontVariantCaps = 'normal';
-      ctx.letterSpacing = '0px';
+      ctx.letterSpacing = ESP_TIT;
+      ctx.fillStyle = 'rgba(243,236,224,0.62)';
+      ctx.fillText(ley.titulo.toUpperCase(), x + pad, yy);
       yy += tit + 8 * u;
     }
     ctx.font = fFila;
+    ctx.letterSpacing = ESP_FILA;
     ctx.textBaseline = 'middle';
     const am = anchoMuestra(ley);
     for (const f of ley.filas) {
@@ -517,7 +518,7 @@ const pintarLeyendas = (ctx: CanvasRenderingContext2D, w: number, h: number, u: 
       if (f.tipo && f.tipo !== 'caja') {
         pintarMuestra(ctx, f, x + pad, yy, am, alto2, u, escBurbuja);
         ctx.fillStyle = 'rgba(243,236,224,0.9)';
-        ctx.fillText(f.texto, x + pad + am + 12 * u, yy + alto2 / 2 + u);
+        ctx.fillText(f.texto.toUpperCase(), x + pad + am + 12 * u, yy + alto2 / 2 + u);
         yy += altoF;
         continue;
       }
@@ -543,7 +544,7 @@ const pintarLeyendas = (ctx: CanvasRenderingContext2D, w: number, h: number, u: 
       ctx.lineWidth = Math.max(1, u);
       ctx.strokeRect(x + pad, yy, muestra, alto2);
       ctx.fillStyle = 'rgba(243,236,224,0.9)';
-      ctx.fillText(f.texto, x + pad + am + 12 * u, yy + alto2 / 2 + u);
+      ctx.fillText(f.texto.toUpperCase(), x + pad + am + 12 * u, yy + alto2 / 2 + u);
       yy += altoF;
     }
     if (ley.degradado) {
