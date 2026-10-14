@@ -132,12 +132,45 @@ const editorConectado = async (ms) => {
   }
 };
 
+// Quién mira el encargo en marcha. Si la pestaña se recarga, el encargo sigue; al volver a escribir, la pestaña nueva
+// se engancha a él y ve lo hecho y lo que falta (antes solo veía «sigue con el encargo anterior», sin más).
+const oyentes = new Set();
+let historial = [];
+let inicioEncargo = 0;
+let detenido = false; // parado a mano: su código de salida no es un error que enseñar
+const emitir = (datos) => {
+  if (datos.tipo !== 'fin') {
+    historial.push(datos);
+    if (historial.length > 300) historial = historial.slice(-300);
+  }
+  for (const r of oyentes) linea(r, datos);
+};
+
+/** Para el encargo en marcha (botón «Detener»); la conversación sigue para el siguiente mensaje. */
+export const cancelarChat = () => {
+  if (!ocupado) return false;
+  detenido = true;
+  emitir({tipo: 'error', texto: 'Encargo detenido. Lo hecho en el mapa se queda; si un render seguía, sigue en segundo plano.'});
+  if (enCurso) matar(enCurso);
+  else ocupado = false;
+  return true;
+};
+
 export const manejarChat = async (mensaje, res) => {
   res.writeHead(200, {'Content-Type': 'application/x-ndjson; charset=utf-8', 'Cache-Control': 'no-cache'});
+  // Un cerrojo huérfano (el proceso ya terminó pero no avisó) no bloquea el chat.
+  if (ocupado && enCurso && (enCurso.exitCode !== null || enCurso.signalCode !== null)) {
+    enCurso = null;
+    ocupado = false;
+  }
   if (ocupado) {
-    linea(res, {tipo: 'error', texto: 'Claude sigue con el encargo anterior. Espera a que termine.'});
-    linea(res, {tipo: 'fin'});
-    return cerrar(res);
+    const min = Math.max(1, Math.round((Date.now() - inicioEncargo) / 60000));
+    linea(res, {tipo: 'ocupado', texto: `Claude sigue con el encargo anterior (lleva ${min} min). Te muestro su avance aquí; ` +
+      'cuando termine, vuelve a enviar tu mensaje. Si prefieres pararlo, pulsa «Detener».'});
+    for (const d of historial.slice(-12)) linea(res, d);
+    oyentes.add(res);
+    res.on('close', () => oyentes.delete(res));
+    return;
   }
   ocupado = true;
   let lanzado = false;
@@ -175,6 +208,12 @@ const lanzar = async (mensaje, res) => {
     ? spawn([exe, ...args].map(comillas).join(' '), {cwd: RAIZ, shell: true, windowsHide: true, env: ENTORNO})
     : spawn(exe, args, {cwd: RAIZ, windowsHide: true, env: ENTORNO});
   enCurso = hijo;
+  historial = [];
+  detenido = false;
+  inicioEncargo = Date.now();
+  oyentes.clear();
+  oyentes.add(res);
+  res.on('close', () => oyentes.delete(res));
   let resto = '';
   let error = '';
   let terminado = false;
@@ -182,7 +221,7 @@ const lanzar = async (mensaje, res) => {
   // Tiempo máximo: un Claude colgado no deja el chat bloqueado para siempre.
   const reloj = setTimeout(() => {
     agotado = true;
-    linea(res, {tipo: 'error', texto: `Claude llevaba más de ${Math.round(MAX_MS / 60000)} min con este encargo y lo he parado. ` +
+    emitir({tipo: 'error', texto: `Claude llevaba más de ${Math.round(MAX_MS / 60000)} min con este encargo y lo he parado. ` +
       'Lo hecho en el mapa se queda; si un render seguía en marcha, sigue en segundo plano. Vuelve a escribir para continuar.'});
     matar(hijo);
   }, MAX_MS);
@@ -204,22 +243,22 @@ const lanzar = async (mensaje, res) => {
       if (ev.type === 'assistant') {
         for (const b of ev.message?.content ?? []) {
           // Lo que escriben los agentes del equipo es para el director, no para el usuario: solo se ven sus acciones.
-          if (b.type === 'text' && b.text.trim() && !ev.parent_tool_use_id) linea(res, {tipo: 'texto', texto: b.text});
+          if (b.type === 'text' && b.text.trim() && !ev.parent_tool_use_id) emitir({tipo: 'texto', texto: b.text});
           if (b.type === 'tool_use' && (b.name === 'Task' || b.name === 'Agent')) {
             const rol = b.input?.subagent_type;
-            linea(res, {tipo: 'accion', texto: ROLES[rol] ?? `Agente: ${rol ?? 'ayudante'}`, modifica: false, agente: true});
+            emitir({tipo: 'accion', texto: ROLES[rol] ?? `Agente: ${rol ?? 'ayudante'}`, modifica: false, agente: true});
             continue;
           }
           if (b.type === 'tool_use') {
             const corto = String(b.name).replace(/^mcp__electric-eye__/, '');
             // Las internas (ToolSearch…) no se muestran. "modifica" cuenta los cambios hechos al mapa.
-            if (NOMBRES[corto]) linea(res, {tipo: 'accion', texto: NOMBRES[corto], modifica: MODIFICAN.has(corto)});
+            if (NOMBRES[corto]) emitir({tipo: 'accion', texto: NOMBRES[corto], modifica: MODIFICAN.has(corto)});
           }
         }
       }
       if (ev.type === 'result') {
         terminado = true;
-        if (ev.is_error) linea(res, {tipo: 'error', texto: String(ev.result ?? 'Claude no pudo terminar.')});
+        if (ev.is_error) emitir({tipo: 'error', texto: String(ev.result ?? 'Claude no pudo terminar.')});
       }
     }
   });
@@ -230,21 +269,22 @@ const lanzar = async (mensaje, res) => {
     clearTimeout(reloj);
     if (enCurso === hijo) enCurso = null;
     ocupado = false;
-    linea(res, {tipo: 'error', texto: 'No encuentro Claude Code en este ordenador. Instálalo (https://claude.com/claude-code), ' +
+    emitir({tipo: 'error', texto: 'No encuentro Claude Code en este ordenador. Instálalo (https://claude.com/claude-code), ' +
       'abre una terminal, escribe "claude" y entra con tu cuenta. Después vuelve a escribir aquí.'});
   });
   hijo.on('close', (codigo) => {
     clearTimeout(reloj);
     if (enCurso === hijo) enCurso = null;
     ocupado = false;
-    if (!terminado && !agotado && codigo !== 0 && codigo !== null) {
+    if (!terminado && !agotado && !detenido && codigo !== 0 && codigo !== null) {
       const pista = /log ?in|auth|credential|api key/i.test(error)
         ? 'Claude Code no tiene la sesión iniciada: abre una terminal, escribe "claude" y entra con tu cuenta.'
         : `Claude Code terminó con un error. ${error.trim().split('\n').slice(-3).join(' ')}`.trim();
-      linea(res, {tipo: 'error', texto: pista});
+      emitir({tipo: 'error', texto: pista});
     }
-    linea(res, {tipo: 'fin'});
-    cerrar(res);
+    emitir({tipo: 'fin'});
+    for (const r of oyentes) cerrar(r);
+    oyentes.clear();
   });
   // El encargo queda en disco para que el equipo (verificador, control de calidad) lo lea tal cual con ver_encargo.
   try {

@@ -5,7 +5,7 @@ import {fileURLToPath} from 'node:url';
 import {createReadStream, existsSync, statSync} from 'node:fs';
 import {createServer} from 'node:http';
 import {extname, join, normalize, sep} from 'node:path';
-import {manejarChat, reiniciarChat} from './chat.mjs';
+import {cancelarChat, manejarChat, reiniciarChat} from './chat.mjs';
 import {cancelarRender, colaRender, encargarLote, encargarRender, estadoRender, estimarRender} from './render.mjs';
 import {decodificar, hostPermitido, iniciarPuente, origenPermitido, puenteActivo, PUERTO, PUERTO_WEB} from './puente.mjs';
 
@@ -116,6 +116,10 @@ const atender = (req, res) => {
       });
     });
     return;
+  }
+  if (ruta === '/api/chat/detener' && req.method === 'POST') {
+    cancelarChat();
+    return res.writeHead(204).end();
   }
   if (ruta === '/api/chat/nuevo' && req.method === 'POST') {
     reiniciarChat();

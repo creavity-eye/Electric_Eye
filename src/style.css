@@ -194,6 +194,7 @@ details.plegable[open] > summary::before { content: '▾ '; }
 .chat-msg.error { align-self: stretch; background: #F9E3DC; color: #8A2E14; border: 1px solid #E8B9A8; }
 :root[data-tema="oscuro"] .chat-msg.error { background: #3A1E17; color: #FFB8A3; border-color: #5C2C20; }
 .chat-form { display: flex; gap: 8px; padding: 12px; border-top: 1px solid var(--borde); align-items: flex-end; }
+.chat-form button.detener { background: #8f2d22; border-color: #8f2d22; color: #fff; }
 .chat-form textarea {
   flex: 1; resize: none; background: var(--campo); border: 1px solid var(--borde); border-radius: 8px; padding: 8px 10px;
   font: inherit; color: inherit;

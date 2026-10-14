@@ -80,8 +80,9 @@ export const iniciarChat = () => {
     if (!mensaje || ocupado) return;
     ocupado = true;
     document.body.dataset.chatOcupado = '1'; // no recargar la página mientras Claude trabaja
-    enviar.disabled = true;
-    enviar.textContent = 'Trabajando…';
+    // Mientras trabaja, el botón sirve para pararlo.
+    enviar.textContent = 'Detener';
+    enviar.classList.add('detener');
     texto.value = '';
     añadir('yo', mensaje);
     const espera = añadir('estado', '');
@@ -116,6 +117,11 @@ export const iniciarChat = () => {
             continue; // una línea mal formada (p. ej. un aviso suelto del servidor) no corta la conversación
           }
           if (ev.tipo === 'texto') añadir('claude', ev.texto ?? '');
+          else if (ev.tipo === 'ocupado') {
+            // Otro encargo seguía en marcha (p. ej. tras recargar la pestaña): se ve su avance aquí y el mensaje vuelve al cuadro.
+            añadir('estado', ev.texto ?? '');
+            if (!texto.value) texto.value = mensaje;
+          }
           else if (ev.tipo === 'accion') {
             if (ev.modifica) cambios++;
             // Acciones repetidas seguidas (comprobar la exportación…) se agrupan: "· Comprobando ×4".
@@ -143,6 +149,7 @@ export const iniciarChat = () => {
       delete document.body.dataset.chatOcupado;
       enviar.disabled = false;
       enviar.textContent = 'Enviar';
+      enviar.classList.remove('detener');
     }
   };
 
@@ -185,6 +192,12 @@ export const iniciarChat = () => {
 
   $('chat-form').addEventListener('submit', (e) => {
     e.preventDefault();
+    if (ocupado && (e as SubmitEvent).submitter === enviar) {
+      enviar.disabled = true;
+      enviar.textContent = 'Deteniendo…';
+      void fetch('/api/chat/detener', {method: 'POST'}).catch(() => undefined);
+      return;
+    }
     void mandar();
   });
   texto.addEventListener('keydown', (e) => {
