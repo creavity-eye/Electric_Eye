@@ -1067,6 +1067,27 @@ const rotulosDeLaHistoria = (map: MapLibre, p: Proyecto, t: number) => {
   }
 };
 
+
+/** Fichas de columna que se pisan en pantalla: la de más al norte (más lejos con la cámara habitual) sube hasta quedar
+ *  libre. Orden fijo por latitud para que no salten de un fotograma a otro. */
+const apartarFichas = (fichas: {f: GeoJSON.Feature; x: number; y: number; ancho: number; alto: number; lat: number}[]) => {
+  if (fichas.length < 2) return;
+  const puestas: {x: number; y: number; ancho: number; alto: number}[] = [];
+  for (const c of [...fichas].sort((a, b) => a.lat - b.lat)) {
+    let y = c.y; // borde inferior de la ficha
+    for (let vuelta = 0; vuelta < fichas.length; vuelta++) {
+      const choca = puestas.find((o) => Math.abs(o.x - c.x) < (o.ancho + c.ancho) / 2 + 6 && y > o.y - o.alto - 6 && y - c.alto < o.y + 6);
+      if (!choca) break;
+      y = choca.y - choca.alto - 8;
+    }
+    if (y !== c.y) {
+      const props = c.f.properties as {subir: [number, number]};
+      props.subir = [0, props.subir[1] - (c.y - y) / 15];
+    }
+    puestas.push({x: c.x, y, ancho: c.ancho, alto: c.alto});
+  }
+};
+
 export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {seleccion?: string | null} = {}) => {
   if (!map.isStyleLoaded() && !map.getSource('mm-rutas')) return;
   const zonas: GeoJSON.Feature[] = [];
@@ -1074,6 +1095,8 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
   const flechas: GeoJSON.Feature[] = [];
   const pins: GeoJSON.Feature[] = [];
   const textos: GeoJSON.Feature[] = [];
+  // Fichas de columnas, para apartarlas en pantalla si se pisan (dos columnas cercanas: Guavio y Chivor, a 40 km).
+  const fichasColumna: {f: GeoJSON.Feature; x: number; y: number; ancho: number; alto: number; lat: number}[] = [];
   const territorios: GeoJSON.Feature[] = [];
   const columnas: GeoJSON.Feature[] = [];
   const ataques: GeoJSON.Feature[] = [];
@@ -1307,10 +1330,16 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
           const ppm = Math.hypot(b.x - a.x, b.y - a.y) / (0.01 * 111320 * Math.cos((e.en[1] * Math.PI) / 180));
           const altoPx = altura * ppm * Math.sin((map.getPitch() * Math.PI) / 180);
           const v = e.valor != null ? `${fmt.format(Number.isInteger(e.valor) ? Math.round(e.valor * k) : Math.round(e.valor * k * 10) / 10)}${e.unidad ? ` ${e.unidad}` : ''}` : '';
-          textos.push({type: 'Feature', geometry: {type: 'Point', coordinates: e.en}, properties: {
-            texto: [e.texto?.toUpperCase(), v].filter(Boolean).join('\n'), tamano: 15, color: '#F3ECE0', op: op * Math.min(1, k * 1.5),
+          const lineas = [e.texto?.toUpperCase(), v].filter(Boolean) as string[];
+          const f: GeoJSON.Feature = {type: 'Feature', geometry: {type: 'Point', coordinates: e.en}, properties: {
+            texto: lineas.join('\n'), tamano: 15, color: '#F3ECE0', op: op * Math.min(1, k * 1.5),
             cursiva: 0, espaciado: 0.08, halo: 'rgba(0,0,0,0)', chip: 1, subir: [0, -(altoPx / 15 + 0.9)],
-          }});
+          }};
+          textos.push(f);
+          // Caja aproximada de la ficha en pantalla (px): ~0,68 em por letra con el espaciado, más el relleno del chip.
+          const letras = Math.max(...lineas.map((l) => l.length));
+          fichasColumna.push({f, x: a.x, y: a.y - (altoPx + 0.9 * 15), ancho: letras * 15 * 0.68 + 28, alto: lineas.length * 15 * 1.2 + 16,
+            lat: e.en[1]});
         }
         break;
       }
@@ -1339,6 +1368,7 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
   fijar(map, 'mm-rutas', fc(rutas));
   fijar(map, 'mm-flechas', fc(flechas));
   fijar(map, 'mm-pins', fc(pins));
+  apartarFichas(fichasColumna);
   fijar(map, 'mm-textos', fc(textos));
   if (map.getSource('mm-ataques')) fijar(map, 'mm-ataques', fc(ataques));
   if (map.getSource('mm-moviles')) fijar(map, 'mm-moviles', fc(moviles));

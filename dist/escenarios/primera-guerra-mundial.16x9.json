@@ -224,7 +224,7 @@
  ],
  "elementos": [
   {
-   "id": "e00ff",
+   "id": "e00fg",
    "desde": 0.4,
    "hasta": 4,
    "oculto": false,
@@ -236,7 +236,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00fg",
+   "id": "e00fh",
    "desde": 0,
    "hasta": null,
    "oculto": false,
@@ -246,7 +246,7 @@
    "fundido": 1.5
   },
   {
-   "id": "e00fh",
+   "id": "e00fi",
    "desde": 4.2,
    "hasta": 5,
    "oculto": false,
@@ -256,7 +256,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e00fi",
+   "id": "e00fj",
    "desde": 5,
    "hasta": 11,
    "oculto": false,
@@ -266,7 +266,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e00fj",
+   "id": "e00fk",
    "desde": 11,
    "hasta": 17,
    "oculto": false,
@@ -276,7 +276,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e00fk",
+   "id": "e00fl",
    "desde": 17,
    "hasta": 23,
    "oculto": false,
@@ -286,7 +286,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e00fl",
+   "id": "e00fm",
    "desde": 23,
    "hasta": 28,
    "oculto": false,
@@ -296,7 +296,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e00fm",
+   "id": "e00fn",
    "desde": 28,
    "hasta": 33,
    "oculto": false,
@@ -306,7 +306,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e00fn",
+   "id": "e00fo",
    "desde": 33,
    "hasta": 40,
    "oculto": false,
@@ -316,7 +316,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e00fo",
+   "id": "e00fp",
    "desde": 5.4,
    "hasta": null,
    "oculto": false,
@@ -325,7 +325,7 @@
    "fundido": 0.5
   },
   {
-   "id": "e00fp",
+   "id": "e00fq",
    "desde": 0.9,
    "hasta": 5,
    "oculto": false,
@@ -342,7 +342,7 @@
    "fundido": 0.5
   },
   {
-   "id": "e00fq",
+   "id": "e00fr",
    "desde": 1.4,
    "hasta": 5,
    "oculto": false,
@@ -361,7 +361,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00fr",
+   "id": "e00fs",
    "desde": 5.4,
    "hasta": null,
    "oculto": false,
@@ -377,7 +377,7 @@
    "bando": "Potencias Centrales"
   },
   {
-   "id": "e00fs",
+   "id": "e00ft",
    "desde": 5.55,
    "hasta": null,
    "oculto": false,
@@ -393,7 +393,7 @@
    "bando": "Potencias Centrales"
   },
   {
-   "id": "e00ft",
+   "id": "e00fu",
    "desde": 6.4,
    "hasta": null,
    "oculto": false,
@@ -409,7 +409,7 @@
    "bando": "Entente"
   },
   {
-   "id": "e00fu",
+   "id": "e00fv",
    "desde": 6.48,
    "hasta": null,
    "oculto": false,
@@ -425,7 +425,7 @@
    "bando": "Entente"
   },
   {
-   "id": "e00fv",
+   "id": "e00fw",
    "desde": 6.56,
    "hasta": null,
    "oculto": false,
@@ -441,7 +441,7 @@
    "bando": "Entente"
   },
   {
-   "id": "e00fw",
+   "id": "e00fx",
    "desde": 6.64,
    "hasta": null,
    "oculto": false,
@@ -457,7 +457,7 @@
    "bando": "Entente"
   },
   {
-   "id": "e00fx",
+   "id": "e00fy",
    "desde": 6.72,
    "hasta": null,
    "oculto": false,
@@ -473,7 +473,7 @@
    "bando": "Entente"
   },
   {
-   "id": "e00fy",
+   "id": "e00fz",
    "desde": 6.8,
    "hasta": null,
    "oculto": false,
@@ -489,7 +489,7 @@
    "bando": "Entente"
   },
   {
-   "id": "e00fz",
+   "id": "e00g0",
    "desde": 7.4,
    "hasta": null,
    "oculto": false,
@@ -505,7 +505,7 @@
    "bando": "Neutrales"
   },
   {
-   "id": "e00g0",
+   "id": "e00g1",
    "desde": 7.45,
    "hasta": null,
    "oculto": false,
@@ -521,7 +521,7 @@
    "bando": "Neutrales"
   },
   {
-   "id": "e00g1",
+   "id": "e00g2",
    "desde": 7.5,
    "hasta": null,
    "oculto": false,
@@ -537,7 +537,7 @@
    "bando": "Neutrales"
   },
   {
-   "id": "e00g2",
+   "id": "e00g3",
    "desde": 7.55,
    "hasta": null,
    "oculto": false,
@@ -553,7 +553,7 @@
    "bando": "Neutrales"
   },
   {
-   "id": "e00g3",
+   "id": "e00g4",
    "desde": 7.6,
    "hasta": null,
    "oculto": false,
@@ -569,7 +569,7 @@
    "bando": "Neutrales"
   },
   {
-   "id": "e00g4",
+   "id": "e00g5",
    "desde": 7.65,
    "hasta": null,
    "oculto": false,
@@ -585,7 +585,7 @@
    "bando": "Neutrales"
   },
   {
-   "id": "e00g5",
+   "id": "e00g6",
    "desde": 8.4,
    "hasta": null,
    "oculto": false,
@@ -601,7 +601,7 @@
    "bando": "Potencias Centrales"
   },
   {
-   "id": "e00g6",
+   "id": "e00g7",
    "desde": 8.6,
    "hasta": 11,
    "oculto": false,
@@ -620,7 +620,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00g7",
+   "id": "e00g8",
    "desde": 9.4,
    "hasta": null,
    "oculto": false,
@@ -636,7 +636,7 @@
    "bando": "Entente"
   },
   {
-   "id": "e00g8",
+   "id": "e00g9",
    "desde": 9.6,
    "hasta": 11,
    "oculto": false,
@@ -655,7 +655,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00g9",
+   "id": "e00ga",
    "desde": 11.6,
    "hasta": 17.2,
    "oculto": false,
@@ -690,7 +690,7 @@
    "anchoKm": 70
   },
   {
-   "id": "e00ga",
+   "id": "e00gb",
    "desde": 14.6,
    "hasta": 17.2,
    "oculto": false,
@@ -707,7 +707,7 @@
    "fundido": 0.5
   },
   {
-   "id": "e00gb",
+   "id": "e00gc",
    "desde": 14.8,
    "hasta": 17.2,
    "oculto": false,
@@ -726,7 +726,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00gc",
+   "id": "e00gd",
    "desde": 17,
    "hasta": null,
    "oculto": false,
@@ -743,7 +743,7 @@
    "bando": "Potencias Centrales"
   },
   {
-   "id": "e00gd",
+   "id": "e00ge",
    "desde": 17.4,
    "hasta": null,
    "oculto": false,
@@ -809,7 +809,7 @@
    "estilo": "linea"
   },
   {
-   "id": "e00ge",
+   "id": "e00gf",
    "desde": 18.4,
    "hasta": 23,
    "oculto": false,
@@ -832,15 +832,15 @@
    "bandera": "FRA"
   },
   {
-   "id": "e00ge",
+   "id": "e00gf",
    "desde": 18.52,
    "hasta": 23,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Hilera 2",
    "en": [
-    2.564,
-    50.84125
+    2.56105,
+    50.88527
    ],
    "texto": "",
    "color": "#679759",
@@ -855,15 +855,15 @@
    "bandera": "FRA"
   },
   {
-   "id": "e00ge",
+   "id": "e00gf",
    "desde": 18.64,
    "hasta": 23,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Hilera 3",
    "en": [
-    2.57799,
-    50.63156
+    2.5721,
+    50.71996
    ],
    "texto": "",
    "color": "#679759",
@@ -878,15 +878,15 @@
    "bandera": "FRA"
   },
   {
-   "id": "e00ge",
+   "id": "e00gf",
    "desde": 18.76,
    "hasta": 23,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Hilera 4",
    "en": [
-    2.59199,
-    50.42093
+    2.58315,
+    50.55407
    ],
    "texto": "",
    "color": "#679759",
@@ -901,15 +901,15 @@
    "bandera": "FRA"
   },
   {
-   "id": "e00ge",
+   "id": "e00gf",
    "desde": 18.88,
    "hasta": 23,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Hilera 5",
    "en": [
-    2.62401,
-    50.21058
+    2.5942,
+    50.38758
    ],
    "texto": "",
    "color": "#679759",
@@ -924,15 +924,15 @@
    "bandera": "FRA"
   },
   {
-   "id": "e00ge",
+   "id": "e00gf",
    "desde": 19,
    "hasta": 23,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Hilera 6",
    "en": [
-    2.68012,
-    50.00096
+    2.62106,
+    50.22159
    ],
    "texto": "",
    "color": "#679759",
@@ -947,15 +947,15 @@
    "bandera": "FRA"
   },
   {
-   "id": "e00ge",
+   "id": "e00gf",
    "desde": 19.12,
    "hasta": 23,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Hilera 7",
    "en": [
-    2.73623,
-    49.79042
+    2.66535,
+    50.05621
    ],
    "texto": "",
    "color": "#679759",
@@ -970,15 +970,15 @@
    "bandera": "FRA"
   },
   {
-   "id": "e00ge",
+   "id": "e00gf",
    "desde": 19.24,
    "hasta": 23,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Hilera 8",
    "en": [
-    2.79234,
-    49.57896
+    2.70965,
+    49.89026
    ],
    "texto": "",
    "color": "#679759",
@@ -993,15 +993,15 @@
    "bandera": "FRA"
   },
   {
-   "id": "e00ge",
+   "id": "e00gf",
    "desde": 19.36,
    "hasta": 23,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Hilera 9",
    "en": [
-    3.04251,
-    49.45115
+    2.75395,
+    49.72374
    ],
    "texto": "",
    "color": "#679759",
@@ -1016,15 +1016,15 @@
    "bandera": "FRA"
   },
   {
-   "id": "e00ge",
+   "id": "e00gf",
    "desde": 19.48,
    "hasta": 23,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Hilera 10",
    "en": [
-    3.32338,
-    49.3364
+    2.79824,
+    49.55664
    ],
    "texto": "",
    "color": "#679759",
@@ -1039,15 +1039,15 @@
    "bandera": "FRA"
   },
   {
-   "id": "e00ge",
+   "id": "e00gf",
    "desde": 19.6,
    "hasta": 23,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Hilera 11",
    "en": [
-    3.60426,
-    49.22139
+    3.01294,
+    49.46321
    ],
    "texto": "",
    "color": "#679759",
@@ -1062,15 +1062,15 @@
    "bandera": "FRA"
   },
   {
-   "id": "e00ge",
+   "id": "e00gf",
    "desde": 19.72,
    "hasta": 23,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Hilera 12",
    "en": [
-    3.88513,
-    49.10611
+    3.23469,
+    49.37267
    ],
    "texto": "",
    "color": "#679759",
@@ -1085,15 +1085,15 @@
    "bandera": "FRA"
   },
   {
-   "id": "e00ge",
+   "id": "e00gf",
    "desde": 19.84,
    "hasta": 23,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Hilera 13",
    "en": [
-    4.21193,
-    49.07602
+    3.45643,
+    49.28196
    ],
    "texto": "",
    "color": "#679759",
@@ -1108,15 +1108,15 @@
    "bandera": "FRA"
   },
   {
-   "id": "e00ge",
+   "id": "e00gf",
    "desde": 19.96,
    "hasta": 23,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Hilera 14",
    "en": [
-    4.54128,
-    49.0507
+    3.67817,
+    49.19108
    ],
    "texto": "",
    "color": "#679759",
@@ -1131,15 +1131,15 @@
    "bandera": "FRA"
   },
   {
-   "id": "e00ge",
+   "id": "e00gf",
    "desde": 20.08,
    "hasta": 23,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Hilera 15",
    "en": [
-    4.87064,
-    49.02535
+    3.89992,
+    49.10003
    ],
    "texto": "",
    "color": "#679759",
@@ -1154,12 +1154,104 @@
    "bandera": "FRA"
   },
   {
-   "id": "e00ge",
+   "id": "e00gf",
    "desde": 20.2,
    "hasta": 23,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Hilera 16",
+   "en": [
+    4.15992,
+    49.08002
+   ],
+   "texto": "",
+   "color": "#679759",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "soldado",
+   "fondo": "color",
+   "tamano": 1,
+   "fundido": 0.2,
+   "forma": "hexagono",
+   "rumbo": 8.95,
+   "bandera": "FRA"
+  },
+  {
+   "id": "e00gf",
+   "desde": 20.32,
+   "hasta": 23,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Hilera 17",
+   "en": [
+    4.41994,
+    49.06003
+   ],
+   "texto": "",
+   "color": "#679759",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "soldado",
+   "fondo": "color",
+   "tamano": 1,
+   "fundido": 0.2,
+   "forma": "hexagono",
+   "rumbo": 8.95,
+   "bandera": "FRA"
+  },
+  {
+   "id": "e00gf",
+   "desde": 20.44,
+   "hasta": 23,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Hilera 18",
+   "en": [
+    4.67996,
+    49.04003
+   ],
+   "texto": "",
+   "color": "#679759",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "soldado",
+   "fondo": "color",
+   "tamano": 1,
+   "fundido": 0.2,
+   "forma": "hexagono",
+   "rumbo": 8.95,
+   "bandera": "FRA"
+  },
+  {
+   "id": "e00gf",
+   "desde": 20.56,
+   "hasta": 23,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Hilera 19",
+   "en": [
+    4.93998,
+    49.02002
+   ],
+   "texto": "",
+   "color": "#679759",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "soldado",
+   "fondo": "color",
+   "tamano": 1,
+   "fundido": 0.2,
+   "forma": "hexagono",
+   "rumbo": 8.95,
+   "bandera": "FRA"
+  },
+  {
+   "id": "e00gf",
+   "desde": 20.68,
+   "hasta": 23,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Hilera 20",
    "en": [
     5.2,
     49
@@ -1177,7 +1269,7 @@
    "bandera": "FRA"
   },
   {
-   "id": "e00gf",
+   "id": "e00gg",
    "desde": 18.9,
    "hasta": 23,
    "oculto": false,
@@ -1199,7 +1291,7 @@
    "rumbo": 8.58
   },
   {
-   "id": "e00gf",
+   "id": "e00gg",
    "desde": 19.02,
    "hasta": 23,
    "oculto": false,
@@ -1207,7 +1299,7 @@
    "nombre": "Hilera 2",
    "en": [
     3.05,
-    50.8608
+    50.9007
    ],
    "texto": "",
    "color": "#E29D64",
@@ -1221,7 +1313,7 @@
    "rumbo": 8.58
   },
   {
-   "id": "e00gf",
+   "id": "e00gg",
    "desde": 19.14,
    "hasta": 23,
    "oculto": false,
@@ -1229,7 +1321,7 @@
    "nombre": "Hilera 3",
    "en": [
     3.05,
-    50.67084
+    50.75092
    ],
    "texto": "",
    "color": "#E29D64",
@@ -1243,7 +1335,7 @@
    "rumbo": 8.58
   },
   {
-   "id": "e00gf",
+   "id": "e00gg",
    "desde": 19.26,
    "hasta": 23,
    "oculto": false,
@@ -1251,7 +1343,7 @@
    "nombre": "Hilera 4",
    "en": [
     3.05,
-    50.4801
+    50.60065
    ],
    "texto": "",
    "color": "#E29D64",
@@ -1265,15 +1357,15 @@
    "rumbo": 8.58
   },
   {
-   "id": "e00gf",
+   "id": "e00gg",
    "desde": 19.38,
    "hasta": 23,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Hilera 5",
    "en": [
-    3.05475,
-    50.28899
+    3.05,
+    50.44991
    ],
    "texto": "",
    "color": "#E29D64",
@@ -1287,15 +1379,15 @@
    "rumbo": 8.58
   },
   {
-   "id": "e00gf",
+   "id": "e00gg",
    "desde": 19.5,
    "hasta": 23,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Hilera 6",
    "en": [
-    3.13459,
-    50.10364
+    3.05055,
+    50.29873
    ],
    "texto": "",
    "color": "#E29D64",
@@ -1309,15 +1401,15 @@
    "rumbo": 8.58
   },
   {
-   "id": "e00gf",
+   "id": "e00gg",
    "desde": 19.62,
    "hasta": 23,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Hilera 7",
    "en": [
-    3.21444,
-    49.91757
+    3.11358,
+    50.15249
    ],
    "texto": "",
    "color": "#E29D64",
@@ -1331,15 +1423,15 @@
    "rumbo": 8.58
   },
   {
-   "id": "e00gf",
+   "id": "e00gg",
    "desde": 19.74,
    "hasta": 23,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Hilera 8",
    "en": [
-    3.29428,
-    49.73078
+    3.17662,
+    50.0058
    ],
    "texto": "",
    "color": "#E29D64",
@@ -1353,15 +1445,15 @@
    "rumbo": 8.58
   },
   {
-   "id": "e00gf",
+   "id": "e00gg",
    "desde": 19.86,
    "hasta": 23,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Hilera 9",
    "en": [
-    3.43673,
-    49.58268
+    3.23965,
+    49.85866
    ],
    "texto": "",
    "color": "#E29D64",
@@ -1375,15 +1467,15 @@
    "rumbo": 8.58
   },
   {
-   "id": "e00gf",
+   "id": "e00gg",
    "desde": 19.98,
    "hasta": 23,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Hilera 10",
    "en": [
-    3.72377,
-    49.5253
+    3.30269,
+    49.71107
    ],
    "texto": "",
    "color": "#E29D64",
@@ -1397,15 +1489,15 @@
    "rumbo": 8.58
   },
   {
-   "id": "e00gf",
+   "id": "e00gg",
    "desde": 20.1,
    "hasta": 23,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Hilera 11",
    "en": [
-    4.0108,
-    49.46786
+    3.40652,
+    49.58871
    ],
    "texto": "",
    "color": "#E29D64",
@@ -1419,15 +1511,15 @@
    "rumbo": 8.58
   },
   {
-   "id": "e00gf",
+   "id": "e00gg",
    "desde": 20.22,
    "hasta": 23,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Hilera 12",
    "en": [
-    4.30578,
-    49.43531
+    3.63313,
+    49.54343
    ],
    "texto": "",
    "color": "#E29D64",
@@ -1441,15 +1533,15 @@
    "rumbo": 8.58
   },
   {
-   "id": "e00gf",
+   "id": "e00gg",
    "desde": 20.34,
    "hasta": 23,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Hilera 13",
    "en": [
-    4.60433,
-    49.414
+    3.85973,
+    49.4981
    ],
    "texto": "",
    "color": "#E29D64",
@@ -1463,15 +1555,15 @@
    "rumbo": 8.58
   },
   {
-   "id": "e00gf",
+   "id": "e00gg",
    "desde": 20.46,
    "hasta": 23,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Hilera 14",
    "en": [
-    4.90289,
-    49.39268
+    4.08634,
+    49.45274
    ],
    "texto": "",
    "color": "#E29D64",
@@ -1485,15 +1577,15 @@
    "rumbo": 8.58
   },
   {
-   "id": "e00gf",
+   "id": "e00gg",
    "desde": 20.58,
    "hasta": 23,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Hilera 15",
    "en": [
-    5.20144,
-    49.37134
+    4.32149,
+    49.43419
    ],
    "texto": "",
    "color": "#E29D64",
@@ -1507,12 +1599,100 @@
    "rumbo": 8.58
   },
   {
-   "id": "e00gf",
+   "id": "e00gg",
    "desde": 20.7,
    "hasta": 23,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Hilera 16",
+   "en": [
+    4.55719,
+    49.41737
+   ],
+   "texto": "",
+   "color": "#E29D64",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "soldado",
+   "fondo": "color",
+   "tamano": 1,
+   "fundido": 0.2,
+   "forma": "hexagono",
+   "rumbo": 8.58
+  },
+  {
+   "id": "e00gg",
+   "desde": 20.82,
+   "hasta": 23,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Hilera 17",
+   "en": [
+    4.79289,
+    49.40053
+   ],
+   "texto": "",
+   "color": "#E29D64",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "soldado",
+   "fondo": "color",
+   "tamano": 1,
+   "fundido": 0.2,
+   "forma": "hexagono",
+   "rumbo": 8.58
+  },
+  {
+   "id": "e00gg",
+   "desde": 20.94,
+   "hasta": 23,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Hilera 18",
+   "en": [
+    5.0286,
+    49.38369
+   ],
+   "texto": "",
+   "color": "#E29D64",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "soldado",
+   "fondo": "color",
+   "tamano": 1,
+   "fundido": 0.2,
+   "forma": "hexagono",
+   "rumbo": 8.58
+  },
+  {
+   "id": "e00gg",
+   "desde": 21.06,
+   "hasta": 23,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Hilera 19",
+   "en": [
+    5.2643,
+    49.36685
+   ],
+   "texto": "",
+   "color": "#E29D64",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "soldado",
+   "fondo": "color",
+   "tamano": 1,
+   "fundido": 0.2,
+   "forma": "hexagono",
+   "rumbo": 8.58
+  },
+  {
+   "id": "e00gg",
+   "desde": 21.18,
+   "hasta": 23,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Hilera 20",
    "en": [
     5.5,
     49.35
@@ -1529,7 +1709,7 @@
    "rumbo": 8.58
   },
   {
-   "id": "e00gg",
+   "id": "e00gh",
    "desde": 19.6,
    "hasta": 23,
    "oculto": false,
@@ -1548,7 +1728,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00gh",
+   "id": "e00gi",
    "desde": 23.4,
    "hasta": 28,
    "oculto": false,
@@ -1565,7 +1745,7 @@
    "fundido": 0.5
   },
   {
-   "id": "e00gi",
+   "id": "e00gj",
    "desde": 23.7,
    "hasta": 28,
    "oculto": false,
@@ -1584,7 +1764,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00gj",
+   "id": "e00gk",
    "desde": 28.4,
    "hasta": null,
    "oculto": false,
@@ -1600,7 +1780,7 @@
    "bando": "Potencias Centrales"
   },
   {
-   "id": "e00gk",
+   "id": "e00gl",
    "desde": 28.5,
    "hasta": 33,
    "oculto": false,
@@ -1628,7 +1808,7 @@
    "tamanoMovil": 1
   },
   {
-   "id": "e00gl",
+   "id": "e00gm",
    "desde": 28.9,
    "hasta": 33,
    "oculto": false,
@@ -1656,7 +1836,7 @@
    "tamanoMovil": 1
   },
   {
-   "id": "e00gm",
+   "id": "e00gn",
    "desde": 29,
    "hasta": 33,
    "oculto": false,
@@ -1675,7 +1855,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00gn",
+   "id": "e00go",
    "desde": 33.4,
    "hasta": null,
    "oculto": false,
@@ -1691,7 +1871,7 @@
    "bando": "Entente"
   },
   {
-   "id": "e00go",
+   "id": "e00gp",
    "desde": 33.8,
    "hasta": null,
    "oculto": false,
@@ -1719,7 +1899,7 @@
    "tamanoMovil": 0.6
   },
   {
-   "id": "e00gp",
+   "id": "e00gq",
    "desde": 34.6,
    "hasta": 38,
    "oculto": false,
@@ -1738,7 +1918,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00gq",
+   "id": "e00gr",
    "desde": 37.8,
    "hasta": 39.8,
    "oculto": false,

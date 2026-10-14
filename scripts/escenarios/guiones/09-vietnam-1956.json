@@ -328,8 +328,8 @@
     "locucion": "Los acuerdos de Ginebra parten el país en dos zonas. Provisionalmente: las elecciones serían en julio de 1956.",
     "camara": {
      "centro": [
-      106.4,
-      17.3
+      105.9,
+      15.9
      ],
      "zoom": [
       4.8,
@@ -364,24 +364,23 @@
     "locucion": "Durante trescientos días, cientos de miles de personas cruzan la línea, la mayoría hacia el sur.",
     "camara": {
      "centro": [
-      107.4,
-      15.6
+      105.6,
+      13.4
      ],
      "zoom": [
-      4.4,
-      4.46
+      4.8,
+      4.86
      ],
      "rumbo": [
-      20,
-      17.9
+      40,
+      37.9
      ],
      "inclinacion": 62,
      "corte": true
     },
     "elementos": [
      "18.0 s · fecha: 1954–1955",
-     "19.2 s · ruta (aliado): Éxodo por mar",
-     "20.2 s · texto: Éxodo al sur"
+     "19.2 s · ruta (aliado): Éxodo por mar"
     ]
    },
    {
@@ -457,8 +456,8 @@
     "locucion": "Julio de 1956 pasa sin elecciones. La línea provisional dura unos veinte años.",
     "camara": {
      "centro": [
-      106.2,
-      16.6
+      105.7,
+      14.6
      ],
      "zoom": [
       4.3,

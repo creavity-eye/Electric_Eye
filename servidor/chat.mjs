@@ -41,6 +41,9 @@ const INSTRUCCIONES = [
   'public/escenarios/, ábrelas con abrir_proyecto para partir de ellas); epoca para fronteras de otro año y',
   'frente_con_datos para el frente de Ucrania con fechas reales; listar_capas y anadir_capa para datos reales;',
   'flotas en formación (cuña o línea, con rumbo) en vez de buques sueltos apilados.',
+  'Nunca te quedes en bucle: si vista_previa sale con el mapa en blanco o vacío, o llevas 3 ajustes de estilo seguidos sin',
+  'mejora, deshaz las últimas opciones de estilo (vuelve a las del principio) y sigue con el encargo; si aun así no sale, para',
+  'y dile al usuario en una frase qué falla. Mira el mapa en blanco como fallo, no lo arregles a ciegas.',
 ].join(' ');
 
 const INSTRUCCIONES_ARCHIVO = join(dirname(CONFIG_MCP), 'instrucciones.txt');
