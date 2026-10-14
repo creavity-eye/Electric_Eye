@@ -58,3 +58,14 @@ datos originales.
 **Texto para créditos:** Datos: Natural Earth; GHS-POP R2023A © European Union, JRC (CC BY 4.0); © ESA WorldCover
 project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium (CC BY 4.0); NASA POWER Project (CC BY 4.0); Shipping
 lanes: Paul Benden (CC BY 4.0).
+
+## Fronteras por época y frentes con datos (`public/data/historico/`, `src/epocas.ts`)
+
+| Datos | Autor / origen | Licencia | Uso |
+|---|---|---|---|
+| `mundo_1914`, `1920`, `1938`, `1945`, `1956`, `1960`, `1994` | **historical-basemaps**, Aourednik, A. — github.com/aourednik/historical-basemaps (commit `da7a4b7`, 2026-09-15) | **GPL-3.0** (`LICENCIA-historical-basemaps-GPL-3.0.txt`) | Fronteras de época. Escala mundial: bordes aproximados. Procesadas con `scripts/preparar-historico.py` (recortadas a la tierra de Natural Earth 50m, nombres en español, fronteras solo en tierra). 1956 = 1960 con Vietnam partido por la línea de demarcación de 1954 (trazado propio, aproximado ±3 km). 1945 añade la RSS de Ucrania (geometría de Natural Earth sin Crimea, aproximada). |
+| `ocupado-serie`, `frente-2026-10-13` | **DeepStateMap** (deepstatemap.live), vía github.com/cyterat/deepstate-map-data (archivo `deepstatemap_data_20261013.geojson`) | Repositorio **GPL-3.0** (`LICENCIA-deepstate-map-data-GPL-3.0.txt`); DeepStateMap no publica licencia abierta: uso informativo citando la fuente | Territorio ocupado en Ucrania (2024-07-08, 2025-01-02, 2026-01-01, 2026-10-13; áreas aproximadas en las propiedades) y línea de frente del 13-10-2026. |
+| `ucrania-dejure`, `ucrania-1945`, `vietnam-1956` | Natural Earth 10m (dominio público) + trabajo propio | Dominio público / ver notas en cada archivo | Ucrania con Crimea (fronteras reconocidas internacionalmente); anexiones de 1939–1945 y Vietnam de 1956 (aproximados). |
+| `bloques.json`, `bases-y-cadenas.geojson` | Recopilación propia de conocimiento general | — | Listas sin fuente oficial descargada: lo dudoso lleva `incierto`. Verificar antes de publicar. |
+
+Línea de fuente del vídeo (se añade sola cuando se usan): «Fronteras: historical-basemaps (GPL-3.0)» y «Frente: DeepStateMap». Atribución completa recomendada para la descripción del vídeo: *Fronteras históricas: A. Ourednik, historical-basemaps (GPL-3.0). Territorio ocupado: DeepStateMap (deepstatemap.live), 13-10-2026. Datos: cyterat/deepstate-map-data (GPL-3.0).*

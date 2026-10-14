@@ -279,6 +279,19 @@ usan sin más (el crédito va solo); con BY-SA, NC o ND la herramienta avisa y n
 
 Campos comunes: `desde` (s), `hasta` (s o null = hasta el final), `fundido` (s).
 
+## Épocas y frentes con datos
+
+- **Fronteras de otro año**: herramienta `epoca` (1914, 1920, 1938, 1945, 1956, 1960, 1994; otro año usa el último anterior).
+  Pinta las entidades de entonces por su nombre en español (Imperio alemán, Austria-Hungría, Imperio otomano, Imperio ruso,
+  URSS, RSS de Ucrania, Zona soviética…, "Alemania (zonas de ocupación)", RDA, RFA, Vietnam del Norte/Sur) o por ISO-3 si
+  el país ya existía con ese nombre. Nunca pintes 1914 o 1939 con fronteras actuales.
+- **Transición**: dos llamadas a `epoca` con `hasta` de la primera = `desde` de la segunda y `fundido` 1,5–2 s: fundido
+  cruzado de fronteras, rótulos y año. Mejor sobre un plano quieto.
+- **Frente con datos**: `frente_con_datos` (Ucrania, DeepStateMap, 4 fechas): el territorio avanza fecha a fecha, con línea de
+  frente fina y dentado sutil, Ucrania con Crimea y rótulo de fecha. No inventes fechas: solo las de la serie.
+- `archivo` 0,4–0,6 (sepia suave) solo para épocas antiguas. Los créditos (historical-basemaps GPL-3.0, DeepStateMap) se
+  añaden solos a la línea de fuente; los datos son de escala mundial: no hagas zoom de detalle (> 6) sobre una frontera de época.
+
 ## Reglas de honestidad
 
 - **Lo ilustrativo se dice en el pie** (`configurar_estilo({fuente: "Natural Earth · Escena ilustrativa"})`), nunca

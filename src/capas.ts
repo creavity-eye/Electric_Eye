@@ -9,6 +9,7 @@ import {CORTOS_ES, ESPACIADO_PAIS, tamanoPaisPx} from './estilos';
 import {fijarModelos, modeloPara, type Modelo3d} from './modelos3d';
 import {TAMANO_RELATIVO} from './modelos-reales';
 import {aplicarTematicas, olvidarTematicas} from './tematicas';
+import {aplicarEpocas, conCreditosEpocas, factorModerno} from './epocas';
 import type {ElemCapa, ElemPin, Elemento, LonLat, Proyecto} from './proyecto';
 
 // ── Imágenes subidas (retratos de fichas, logo) ────────────────────────────────────
@@ -90,9 +91,10 @@ export const precargarGeometrias = () => {
 export const contornosPaises = () => geometrias;
 
 /** Parte del país ya "conquistada": todo lo que queda detrás de un frente recto que avanza. */
-const barrido = (iso: string, direccion: number, f: number): MultiPolygon | null => {
-  const geo = geometrias.get(iso);
-  if (!geo || f <= 0) return null;
+const barrido = (iso: string, direccion: number, f: number): MultiPolygon | null => barridoGeo(geometrias.get(iso), direccion, f);
+/** El mismo barrido sobre cualquier contorno (épocas: la entidad de ese año, src/epocas.ts). */
+const barridoGeo = (geo: MultiPolygon | undefined, direccion: number, f: number): MultiPolygon | null => {
+  if (!geo?.length || f <= 0) return null;
   const pts = geo.flatMap((pol) => pol[0]);
   const lon0 = (Math.min(...pts.map((q) => q[0])) + Math.max(...pts.map((q) => q[0]))) / 2;
   const lat0 = (Math.min(...pts.map((q) => q[1])) + Math.max(...pts.map((q) => q[1]))) / 2;
@@ -975,9 +977,12 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
 
     switch (e.tipo) {
       case 'pais': {
-        let o = e.opacidad * op;
+        // Épocas: la parte que pintan las fronteras de otro año (o Ucrania con Crimea) no se pinta aquí.
+        const k = factorModerno(e, p, t);
+        if (k <= 0) break;
+        let o = e.opacidad * op * k;
         if (e.pulso) o *= 0.75 + 0.25 * Math.sin((t - e.desde) * Math.PI * 1.5);
-        estadoPaises.set(e.iso, {color: e.color, op: o, opBorde: e.borde ? op : 0});
+        estadoPaises.set(e.iso, {color: e.color, op: o, opBorde: e.borde ? op * k : 0});
         break;
       }
       case 'ruta': {
@@ -1167,6 +1172,10 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
         break;
       }
       case 'territorio': {
+        // Épocas: el barrido sobre la entidad de ese año lo hace src/epocas.ts.
+        const k = factorModerno(e, p, t);
+        if (k <= 0) break;
+        op *= k;
         const f = e.avance > 0 ? suave(Math.min(1, Math.max(0, (t - e.desde) / e.avance))) : 1;
         const mp = barrido(e.iso, e.direccion, f * e.hasta_fraccion);
         if (mp && mp.length) {
@@ -1196,12 +1205,14 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
   if (map.getSource('mm-tramas')) fijar(map, 'mm-tramas', fc(tramas));
   if (map.getSource('mm-carriles')) fijar(map, 'mm-carriles', fc(carriles));
   rotulosDeLaHistoria(map, p, t);
-  reservarCredito(map, p);
+  reservarCredito(map, conCreditosEpocas(p));
   rotulosExtra(map, p, t);
   rotulosAlBorde(map, p, t);
   // Capas temáticas del catálogo (ríos, población, comercio…): cada una con sus capas propias (src/tematicas.ts).
   aplicarTematicas(map, p, t, geometrias);
   fijar(map, 'mm-territorios', fc(territorios));
+  // Épocas y frentes con datos (src/epocas.ts): fronteras de otro año, territorios, frentes por fechas, Ucrania con Crimea.
+  aplicarEpocas(map, p, t, {barrido: barridoGeo, geometrias, oscurecer});
   fijar(map, 'mm-columnas', fc(columnas));
 
   // Países: feature-state, sin reescribir la geometría (que pesa varios MB).

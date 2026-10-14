@@ -4,6 +4,7 @@ import {contornosPaises, imagenCargada} from './capas';
 import {paletaDe} from './estilos';
 import {type FilaLeyenda, type Leyenda, leyendaDe} from './tematicas';
 import {silueta} from './iconos';
+import {conCreditosEpocas, filtroArchivo, granoArchivo, pintarEpocas} from './epocas';
 import type {ElemCifra, ElemGrafico, ElemRecorte, ElemSituacion, ElemTitulo, EstiloId, OpcionesEstilo, Proyecto} from './proyecto';
 
 // Capa 2D encima del mapa: títulos, fuente, grano de película y viñeta.
@@ -151,7 +152,9 @@ export const componerMapa = (
 ) => {
   const e = o.etalonaje ?? 0;
   ctx.save();
-  ctx.filter = e > 0 ? `saturate(${1 - 0.18 * e}) contrast(${1 - 0.14 * e})` : 'none';
+  // Épocas: etalonaje de archivo (sepia suave) encadenado al del estilo (src/epocas.ts).
+  const filtro = [e > 0 ? `saturate(${1 - 0.18 * e}) contrast(${1 - 0.14 * e})` : '', filtroArchivo(o)].filter(Boolean).join(' ');
+  ctx.filter = filtro || 'none';
   ctx.imageSmoothingQuality = 'high'; // el mapa puede venir al doble de resolución (supermuestreo)
   ctx.drawImage(fuente, 0, 0, w, h);
   ctx.restore();
@@ -176,7 +179,8 @@ export const componerMapa = (
  */
 export const aplicarOpticaPrevia = (marco: HTMLElement, o: OpcionesEstilo) => {
   const e = o.etalonaje ?? 0;
-  marco.style.setProperty('--mm-filtro', e > 0 ? `saturate(${1 - 0.18 * e}) contrast(${1 - 0.14 * e})` : 'none');
+  const filtro = [e > 0 ? `saturate(${1 - 0.18 * e}) contrast(${1 - 0.14 * e})` : '', filtroArchivo(o)].filter(Boolean).join(' ');
+  marco.style.setProperty('--mm-filtro', filtro || 'none');
   marco.style.setProperty('--mm-lift', String(0.8 * e));
   marco.style.setProperty('--mm-calido', String(0.35 * e));
 };
@@ -268,6 +272,8 @@ export type ApoyoOverlay = {
 
 export const pintarOverlay = (ctx: CanvasRenderingContext2D, w: number, h: number, p: Proyecto, t: number,
   opts: ApoyoOverlay = {}) => {
+  // Épocas: los créditos de fronteras históricas y frentes que la pieza usa van a la línea de fuente.
+  p = conCreditosEpocas(p);
   const pal = paletaDe(p.estilo, p.preset);
   const u = Math.min(w, h) / 1080; // unidad relativa: escala con el lado corto (vale para 16:9 y 9:16)
   const vertical = h > w;
@@ -296,13 +302,14 @@ export const pintarOverlay = (ctx: CanvasRenderingContext2D, w: number, h: numbe
   }
 
   // Grano: textura desplazada por fotograma para que "viva".
-  if (p.opciones.grano > 0) {
+  const grano = granoArchivo(p.opciones); // con etalonaje de archivo, un grano mínimo
+  if (grano > 0) {
     const tex = texturaRuido();
     const f = Math.floor(t * 24);
     const dx = (f * 73) % 256;
     const dy = (f * 151) % 256;
     ctx.save();
-    ctx.globalAlpha = 0.16 * p.opciones.grano;
+    ctx.globalAlpha = 0.16 * grano;
     ctx.globalCompositeOperation = 'overlay';
     const pat = ctx.createPattern(tex, 'repeat')!;
     const escala = Math.max(1, u * 1.2);
@@ -329,6 +336,9 @@ export const pintarOverlay = (ctx: CanvasRenderingContext2D, w: number, h: numbe
     if (e.tipo === 'situacion') pintarSituacion(ctx, w, h, u, e, op, p, t);
     else pintarCifra(ctx, w, h, u, e, op, t);
   }
+
+  // Épocas: rótulo de fecha y leyenda de bandos (src/epocas.ts).
+  pintarEpocas(ctx, w, h, p, t, MARGEN_VERTICAL);
 
   // Títulos
   for (const e of p.elementos) {

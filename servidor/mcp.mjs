@@ -794,6 +794,134 @@ servidor.registerTool('anadir_capa', {
   return respuestaElementos(await anadir(p, [{...a, tipo: 'capa'}]), p);
 });
 
+// ── Épocas y frentes con datos (src/epocas.ts, public/data/historico) ─────────────────────
+const ANIOS_EPOCA = [1914, 1920, 1938, 1945, 1956, 1960, 1994];
+const anioConDatos = (a) => ANIOS_EPOCA.filter((x) => x <= a).pop() ?? ANIOS_EPOCA[0];
+const leerHistorico = (archivo) => JSON.parse(readFileSync(join(RAIZ, 'public', 'data', 'historico', archivo), 'utf8'));
+/** Nombres que entiende una época: los de cada entidad (español e inglés), sus grupos y los ISO-3 actuales. */
+const nombresEpoca = (anio) => {
+  const fc = leerHistorico(`mundo_${anioConDatos(anio)}.geojson`);
+  const n = new Map();
+  for (const f of fc.features) {
+    const q = f.properties ?? {};
+    if (q.tipo) continue;
+    for (const k of [q.es, q.en, q.grupo]) if (k) n.set(limpiar(k), q.grupo && k === q.grupo ? q.grupo : q.es);
+  }
+  return n;
+};
+
+servidor.registerTool('epoca', {
+  title: 'Época (fronteras de otro año)', description: 'Pinta y rotula el mapa con las fronteras de un año (1914, 1920, 1938, ' +
+    '1945, 1956, 1960 o 1994; otro año usa el último anterior: 1939 → 1938). Nombres en español (Imperio alemán, Austria-Hungría, ' +
+    'Imperio otomano, Imperio ruso, URSS, RSS de Ucrania (1945), Zona soviética/británica/estadounidense/francesa o "Alemania ' +
+    '(zonas de ocupación)" (1945), RDA, RFA, Vietnam del Norte/Sur (1956), Indochina francesa…). Varias llamadas seguidas con ' +
+    'desde/hasta encadenan épocas: la nueva se funde sobre la anterior en "fundido" segundos (transición 1938 → 1945). ' +
+    'Añade un rótulo de fecha con el año (fecha: false para no), la leyenda de bandos si los países llevan bando, el ' +
+    'etalonaje de archivo (archivo 0–1, sepia suave) y el crédito de historical-basemaps (GPL-3.0) a la línea de fuente. ' +
+    'Datos de escala mundial: bordes aproximados.',
+  inputSchema: {
+    anio: z.number().int().min(1800).max(2030),
+    desde: z.number().default(0), hasta: z.number().nullable().optional(), fundido: z.number().min(0).optional()
+      .describe('segundos de la transición desde la época anterior (por defecto 1,5)'),
+    paises: z.array(z.object({nombre: z.string().describe('nombre de la época (Imperio alemán) o ISO-3 actual (FRA)'),
+      color: z.string().optional(), bando: z.string().optional(), opacidad: z.number().min(0).max(1).optional()})).optional()
+      .describe('entidades que se pintan con las fronteras de ese año'),
+    rotulos: z.boolean().optional().describe('rotular las entidades del año (por defecto sí)'),
+    fecha: z.boolean().optional().describe('rótulo con el año, arriba a la izquierda (por defecto sí)'),
+    leyenda: z.boolean().optional().describe('leyenda de bandos abajo a la izquierda (por defecto sí si hay bandos)'),
+    archivo: z.number().min(0).max(1).optional().describe('etalonaje de archivo: sepia suave y grano mínimo (0,4–0,6 para 1914–1945)'),
+  },
+}, async (a) => {
+  const p = await proyectoActual();
+  const anio = anioConDatos(a.anio);
+  const nombres = nombresEpoca(anio);
+  const avisos = [];
+  if (anio !== a.anio) avisos.push(`No hay fronteras de ${a.anio}: se usan las de ${anio}.`);
+  const fundido = a.fundido ?? 1.5;
+  const nuevos = [];
+  nuevos.push({id: randomUUID().slice(0, 8), tipo: 'epoca', nombre: `Época ${a.anio}`, anio: a.anio, desde: a.desde, hasta: a.hasta ?? null,
+    fundido, oculto: false, ...(a.rotulos === false ? {rotulos: false} : {})});
+  for (const q of a.paises ?? []) {
+    const iso = /^[A-Z]{3}$/.test(q.nombre);
+    const k = nombres.get(limpiar(q.nombre));
+    if (!k && !iso) {
+      const parecidos = [...new Set([...nombres.values()])].filter((x) => limpiar(x).includes(limpiar(q.nombre).slice(0, 4))).slice(0, 8);
+      avisos.push(`"${q.nombre}" no está en ${anio}${parecidos.length ? ` (¿${parecidos.join(', ')}?)` : ''}: no se pinta.`);
+      continue;
+    }
+    nuevos.push({id: randomUUID().slice(0, 8), tipo: 'pais', nombre: k ?? q.nombre, iso: k ?? q.nombre, epoca: a.anio,
+      color: color(q.color, BANDOS.adversario), opacidad: q.opacidad ?? 1, borde: true, pulso: false, desde: a.desde,
+      hasta: a.hasta ?? null, fundido, oculto: false, ...(q.bando ? {bando: q.bando} : {})});
+  }
+  // Un solo rótulo de fecha y una sola leyenda para toda la pieza (el texto vacío sigue a la época que se vea).
+  if (a.fecha !== false && !p.elementos.some((e) => e.tipo === 'fecha')) {
+    nuevos.push({id: randomUUID().slice(0, 8), tipo: 'fecha', nombre: 'Fecha', texto: '', desde: 0, hasta: null, fundido: 0.4, oculto: false});
+  }
+  const hayBandos = (a.paises ?? []).some((q) => q.bando);
+  if ((a.leyenda ?? hayBandos) && !p.elementos.some((e) => e.tipo === 'leyenda')) {
+    nuevos.push({id: randomUUID().slice(0, 8), tipo: 'leyenda', nombre: 'Leyenda', desde: a.desde, hasta: null, fundido: 0.5, oculto: false});
+  }
+  p.elementos.push(...nuevos);
+  if (a.archivo != null) p.opciones = {...p.opciones, archivo: a.archivo};
+  anadirCreditos(p, ['Fronteras: historical-basemaps (GPL-3.0)']);
+  await cargar(p);
+  return texto({elementos: nuevos.map((e) => ({id: e.id, tipo: e.tipo, nombre: e.nombre})), fronteras: anio, fuente: p.fuente,
+    ...(avisos.length ? {avisos} : {})});
+});
+
+servidor.registerTool('frente_con_datos', {
+  title: 'Frente con datos (territorio ocupado por fechas)', description: 'Territorio ocupado con datos reales que avanza de ' +
+    'una fecha a otra (lo que no cambia se queda quieto; lo ganado o perdido se funde) y su línea de frente, fina y oscura, ' +
+    'con dentado sutil hacia el otro bando. Serie disponible: "ocupado-serie" (Ucrania: 2024-07-08, 2025-01-02, 2026-01-01 ' +
+    'y 2026-10-13, de DeepStateMap; la línea del 2026-10-13 es la publicada, las demás salen del borde del territorio). ' +
+    'Por defecto pinta Ucrania con Crimea (fronteras reconocidas), añade el rótulo con la fecha que se ve, la leyenda y el ' +
+    'crédito de DeepStateMap a la línea de fuente. Uso informativo: DeepStateMap no publica licencia abierta.',
+  inputSchema: {
+    datos: z.string().default('ocupado-serie'),
+    fechas: z.array(z.string()).optional().describe('fechas AAAA-MM-DD a recorrer, en orden (por defecto, todas)'),
+    avance: z.number().min(0).default(6).describe('segundos para pasar de la primera fecha a la última'),
+    desde: z.number().default(0), hasta: z.number().nullable().optional(), fundido: z.number().min(0).optional(),
+    color: z.string().optional().describe('color del territorio ocupado (hex o bando; por defecto adversario)'),
+    opacidad: z.number().min(0).max(1).optional(),
+    linea: z.boolean().optional(), dentado: z.boolean().optional(),
+    bando: z.string().optional().describe('texto de la leyenda (por defecto "Ocupado por Rusia")'),
+    rotuloFecha: z.boolean().optional(),
+    pais: z.string().optional().describe('ISO-3 del país del frente (por defecto UKR)'),
+    pintarPais: z.boolean().optional().describe('pintar el país entero debajo (Ucrania con Crimea; por defecto sí)'),
+    colorPais: z.string().optional(), bandoPais: z.string().optional(),
+  },
+}, async (a) => {
+  const p = await proyectoActual();
+  let serie;
+  try {
+    serie = leerHistorico(`${a.datos}.geojson`);
+  } catch {
+    throw new Error(`No hay datos "${a.datos}" en public/data/historico (hay: ocupado-serie).`);
+  }
+  const disponibles = serie.features.map((f) => f.properties?.fecha).filter(Boolean).sort();
+  const fechas = (a.fechas ?? []).filter((f) => disponibles.includes(f));
+  const avisos = (a.fechas ?? []).filter((f) => !disponibles.includes(f)).map((f) => `No hay datos del ${f} (hay ${disponibles.join(', ')}).`);
+  const pais = a.pais ?? 'UKR';
+  const nuevos = [];
+  if (a.pintarPais !== false) {
+    nuevos.push({id: randomUUID().slice(0, 8), tipo: 'pais', nombre: pais === 'UKR' ? 'Ucrania (con Crimea)' : pais, iso: pais,
+      color: color(a.colorPais, BANDOS.aliado), opacidad: 1, borde: true, pulso: false, desde: a.desde, hasta: a.hasta ?? null,
+      fundido: a.fundido ?? 0.6, oculto: false, ...(pais === 'UKR' ? {dejure: true} : {}), bando: a.bandoPais ?? (pais === 'UKR' ? 'Ucrania' : undefined)});
+  }
+  nuevos.push({id: randomUUID().slice(0, 8), tipo: 'frente', nombre: `Frente (${a.datos})`, datos: a.datos,
+    ...(fechas.length ? {fechas} : {}), avance: a.avance, color: color(a.color, BANDOS.adversario), opacidad: a.opacidad ?? 1,
+    linea: a.linea !== false, dentado: a.dentado !== false, pais, bando: a.bando ?? 'Ocupado por Rusia',
+    rotuloFecha: a.rotuloFecha !== false, desde: a.desde, hasta: a.hasta ?? null, fundido: a.fundido ?? 0.6, oculto: false});
+  if (!p.elementos.some((e) => e.tipo === 'leyenda')) {
+    nuevos.push({id: randomUUID().slice(0, 8), tipo: 'leyenda', nombre: 'Leyenda', desde: a.desde, hasta: null, fundido: 0.5, oculto: false});
+  }
+  p.elementos.push(...nuevos);
+  anadirCreditos(p, [/ocupado|frente/.test(a.datos) ? `Frente: DeepStateMap (${(fechas.at(-1) ?? disponibles.at(-1) ?? '').split('-').reverse().join('-')})` : '']);
+  await cargar(p);
+  return texto({elementos: nuevos.map((e) => ({id: e.id, tipo: e.tipo, nombre: e.nombre})), fechas: fechas.length ? fechas : disponibles,
+    fuente: p.fuente, ...(avisos.length ? {avisos} : {})});
+});
+
 servidor.registerTool('ficha_lider', {
   title: 'Ficha de líder', description: 'Ficha blanca de un líder como CaspianReport: retrato estarcido en azul marino y rótulo ' +
     '(cargo, "US PRESIDENT", o apellido, "SADDAM"), de pie junto a la capital sin tapar su punto ni su nombre. El retrato sale ' +

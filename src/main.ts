@@ -13,6 +13,7 @@ import {aplicarOpticaPrevia, cargarFuentes, pintarDesenfoquePrevia, pintarOverla
 import {iniciarChat} from './chat';
 import {confirmarDuracion, encargarVideo, estadoVideo, estimarVideo, faseSimple, seguirVideo, textoTiempo} from './encargos';
 import {vigilarVersion} from './version';
+import {alLlegarEpocas, anioConDatos, ANIOS_EPOCA, precargarEpocas} from './epocas';
 import {alLlegarDatos, cargarCatalogo, colorDeCapa, creditoDe, entradaDe, type EntradaCatalogo, GRUPOS, NOMBRE_FORMA, precargarTematicas, restarCredito, sumarCredito} from './tematicas';
 import {iniciarPuente, subirArchivo} from './puente';
 import {
@@ -273,10 +274,12 @@ const ajustarFps = (s: number) => Math.round(s * p.fps) / p.fps;
 const COLOR_TIPO: Record<TipoElemento, string> = {
   pais: '#8A5CF6', ruta: '#E0402B', pin: '#F59E0B', texto: '#10B981', zona: '#3B82F6', titulo: '#EC4899', territorio: '#5C844E', columna: '#7A5C3A',
   recorte: '#64748B', grafico: '#B45309', foco: '#1F2937', trafico: '#0E7490', situacion: '#475569', cifra: '#A16207', apagon: '#111827', capa: '#4F7EA0',
+  epoca: '#8B6B3E', frente: '#B4533A', fecha: '#6B5B45', leyenda: '#5B6B7A',
 };
 const NOMBRE_TIPO: Record<TipoElemento, string> = {
   pais: 'País', ruta: 'Ruta', pin: 'Pin', texto: 'Texto', zona: 'Zona', titulo: 'Título', territorio: 'Territorio', columna: 'Columna 3D',
   recorte: 'Recorte', grafico: 'Gráfico', foco: 'Foco', trafico: 'Tráfico', situacion: 'Situación', cifra: 'Cifra', apagon: 'Apagón', capa: 'Capa temática',
+  epoca: 'Época', frente: 'Frente con datos', fecha: 'Rótulo de fecha', leyenda: 'Leyenda de bandos',
 };
 
 function actualizarCabezal() {
@@ -582,11 +585,13 @@ const reducirImagen = (f: File, lado: number) => new Promise<string>((ok, mal) =
 
 /** Imágenes y geometrías que el mapa necesita listas antes de pintar. */
 const asegurarRecursos = async () => {
-  await Promise.all([precargarImagenes(p), precargarGeometrias(), precargarModelos(), precargarTematicas(p)]);
+  await Promise.all([precargarImagenes(p), precargarGeometrias(), precargarModelos(), precargarTematicas(p), precargarEpocas(p)]);
   aplicar(false);
 };
 // Una capa temática que aún se descargaba: se pinta en cuanto llega.
 alLlegarDatos(() => aplicar(false));
+// Épocas: un año de fronteras o un frente que aún se descargaba.
+alLlegarEpocas(() => aplicar(false));
 
 function renderInspector() {
   const ins = $('inspector');
@@ -635,7 +640,10 @@ function renderInspector() {
         cColor('Color', e.color, (s) => (e.color = s)),
         cRango('Opacidad', e.opacidad, (n) => (e.opacidad = n), 0, 1, 0.05),
         fila(cCheck('Borde', e.borde, (b) => (e.borde = b)), cCheck('Latido', e.pulso, (b) => (e.pulso = b))),
-        el('p', {className: 'ayuda', textContent: `Código ISO: ${e.iso}`}),
+        cTexto('Bando (leyenda)', e.bando ?? '', (s) => (e.bando = s || undefined)),
+        ...(e.iso === 'UKR' ? [cCheck('Con Crimea (fronteras reconocidas)', Boolean(e.dejure), (b) => (e.dejure = b || undefined))] : []),
+        el('p', {className: 'ayuda', textContent: `${/^[A-Z]{3}$/.test(e.iso) ? 'Código ISO' : 'Entidad'}: ${e.iso}` +
+          (e.epoca ? ` · fronteras de ${anioConDatos(e.epoca)}` : '')}),
       );
       break;
     case 'ruta':
@@ -728,6 +736,36 @@ function renderInspector() {
         cTexto('Subtítulo', e.subtitulo, (s) => (e.subtitulo = s)),
         cSelect('Posición', e.posicion, [['arriba', 'Arriba'], ['centro', 'Centro'], ['abajo', 'Abajo']], (v) => (e.posicion = v)),
       );
+      break;
+    // ── Épocas (src/epocas.ts) ──
+    case 'epoca':
+      ins.append(
+        cNum('Año', e.anio, (n) => (e.anio = Math.round(n)), {min: 1914, max: 2010, paso: 1}),
+        cCheck('Rotular las entidades del año', e.rotulos !== false, (b) => (e.rotulos = b)),
+        el('p', {className: 'ayuda', textContent: `Fronteras de ${anioConDatos(e.anio)} (hay ${ANIOS_EPOCA.join(', ')}). ` +
+          'Dos épocas seguidas se funden en el tiempo de «Fundido».'}),
+      );
+      break;
+    case 'frente':
+      ins.append(
+        cColor('Color', e.color, (s) => (e.color = s)),
+        cRango('Opacidad', e.opacidad, (n) => (e.opacidad = n), 0, 1, 0.05),
+        cNum('Recorre las fechas en (s)', e.avance, (n) => (e.avance = Math.max(0, n)), {min: 0, paso: 0.5}),
+        fila(cCheck('Línea de frente', e.linea, (b) => (e.linea = b)), cCheck('Dentado', Boolean(e.dentado), (b) => (e.dentado = b))),
+        cCheck('Rótulo con la fecha', Boolean(e.rotuloFecha), (b) => (e.rotuloFecha = b)),
+        cTexto('Bando (leyenda)', e.bando ?? '', (s) => (e.bando = s || undefined)),
+        el('p', {className: 'ayuda', textContent: `Datos: ${e.datos}${e.fechas?.length ? ` (${e.fechas.join(', ')})` : ''}.`}),
+      );
+      break;
+    case 'fecha':
+      ins.append(
+        cTexto('Texto (vacío = año de la época o fecha del frente)', e.texto, (s) => (e.texto = s)),
+        cSelect('Posición', e.posicion ?? 'arriba-izquierda', [['arriba-izquierda', 'Arriba a la izquierda'],
+          ['arriba-derecha', 'Arriba a la derecha'], ['abajo-izquierda', 'Abajo a la izquierda']], (v) => (e.posicion = v)),
+      );
+      break;
+    case 'leyenda':
+      ins.append(el('p', {className: 'ayuda', textContent: 'Muestra el color de cada bando: pon «bando» en los países, territorios y frentes.'}));
       break;
   }
 

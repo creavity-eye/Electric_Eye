@@ -36,6 +36,14 @@ export type ElemPais = Base & {
   opacidad: number;
   borde: boolean;
   pulso: boolean;
+  // ── Épocas (src/epocas.ts) ──
+  /** Año de las fronteras con que se pinta (1914, 1920, 1938, 1945, 1956, 1960, 1994). Sin él, el de la época activa.
+   * Con época, `iso` puede ser un nombre de entonces ('Imperio alemán', 'URSS', 'Alemania (zonas de ocupación)'). */
+  epoca?: number;
+  /** Bando en la leyenda automática ('Entente', 'Potencias Centrales'…). */
+  bando?: string;
+  /** Ucrania con Crimea (fronteras reconocidas internacionalmente; Natural Earth la da a Rusia). */
+  dejure?: boolean;
 };
 
 export type ElemRuta = Base & {
@@ -124,6 +132,52 @@ export type ElemTerritorio = Base & {
   /** Rayado diagonal en vez de color liso (control disputado o parcial). Con color2, rayas de los dos bandos. */
   trama?: boolean;
   color2?: string;
+  /** Épocas (src/epocas.ts): el barrido avanza sobre la entidad de ese año (o de la época activa). */
+  epoca?: number;
+  bando?: string;
+};
+
+/** Época: el mapa se pinta y rotula con las fronteras de un año. Dos épocas seguidas se funden (fundido = transición). */
+export type ElemEpoca = Base & {
+  tipo: 'epoca';
+  anio: number;
+  /** Rotular las entidades de ese año (por defecto, sí). */
+  rotulos?: boolean;
+};
+
+/** Frente con datos: territorio ocupado en varias fechas (serie) que se funde de una a otra, con su línea de frente. */
+export type ElemFrente = Base & {
+  tipo: 'frente';
+  /** Serie de polígonos con 'fecha' en data/historico (sin .geojson): 'ocupado-serie'. */
+  datos: string;
+  /** Fechas (AAAA-MM-DD) que se recorren, en orden; vacías = todas las de la serie. */
+  fechas?: string[];
+  /** Segundos que tarda en pasar de la primera fecha a la última. */
+  avance: number;
+  color: string;
+  opacidad: number;
+  /** Línea de frente: borde del territorio dentro del país (sin costa ni frontera). */
+  linea: boolean;
+  /** Dentado sutil hacia el otro bando (como los mapas de frente de CaspianReport). */
+  dentado?: boolean;
+  /** País cuyo contorno no es frente (ISO-3): 'UKR' usa Ucrania con Crimea. */
+  pais?: string;
+  bando?: string;
+  /** Rótulo con la fecha que se ve (cambia al pasar de una a otra). */
+  rotuloFecha?: boolean;
+};
+
+/** Rótulo de fecha en una esquina: el texto, o (vacío) el año de la época o la fecha del frente que se vean. */
+export type ElemFecha = Base & {
+  tipo: 'fecha';
+  texto: string;
+  posicion?: 'arriba-izquierda' | 'arriba-derecha' | 'abajo-izquierda';
+};
+
+/** Leyenda de bandos: colores de países, territorios y frentes que llevan 'bando' (o las entradas dadas). */
+export type ElemLeyenda = Base & {
+  tipo: 'leyenda';
+  entradas?: {color: string; texto: string}[];
 };
 
 /** Foco: oscurece todo el mapa menos los países de la historia (como un foco de teatro). */
@@ -295,7 +349,8 @@ export type ElemCapa = Base & {
 };
 
 export type Elemento = ElemPais | ElemRuta | ElemPin | ElemTexto | ElemZona | ElemTitulo | ElemTerritorio | ElemColumna | ElemRecorte | ElemGrafico
-  | ElemFoco | ElemTrafico | ElemSituacion | ElemCifra | ElemApagon | ElemCapa;
+  | ElemFoco | ElemTrafico | ElemSituacion | ElemCifra | ElemApagon | ElemCapa
+  | ElemEpoca | ElemFrente | ElemFecha | ElemLeyenda;
 export type TipoElemento = Elemento['tipo'];
 
 export type EstiloId = 'atlas' | 'documental' | 'geopolitico' | 'realista' | 'noche' | 'luces' | 'satelite' | 'calles' | 'minimal';
@@ -321,6 +376,8 @@ export type OpcionesEstilo = {
   etalonaje: number;
   /** Desenfoque de movimiento de cine (3 vistas por fotograma; el render tarda el triple). */
   desenfoqueMovimiento?: boolean;
+  /** Etalonaje de archivo para épocas antiguas: sepia suave y grano mínimo, sin perder nitidez (0–1; src/epocas.ts). */
+  archivo?: number;
   /** Unidades, fichas y peanas como piezas 3D de verdad (por defecto, sí). */
   modelos3d?: boolean;
   idioma: 'es' | 'en';
@@ -370,6 +427,8 @@ export type Proyecto = {
   marca?: {imagen: string; opacidad: number; tamano: number} | null;
   camara: Keyframe[];
   elementos: Elemento[];
+  /** Año de las fronteras de toda la pieza (src/epocas.ts); los elementos 'epoca' lo cambian en su tramo. */
+  epoca?: number | null;
 };
 
 export const uid = () => Math.random().toString(36).slice(2, 10);
