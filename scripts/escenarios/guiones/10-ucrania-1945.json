@@ -145,7 +145,6 @@
      "corte": true
     },
     "elementos": [
-     "17.4 s · ruta (bloque): Frontera polaco-soviética 1945",
      "18.6 s · pin (bloque): Leópolis (polaca hasta 1939)",
      "18.2 s · texto: Frontera de agosto de 1945"
     ]
@@ -370,7 +369,6 @@
      "corte": true
     },
     "elementos": [
-     "17.4 s · ruta (bloque): Frontera polaco-soviética 1945",
      "18.6 s · pin (bloque): Leópolis",
      "18.2 s · texto: Agosto de 1945"
     ]
@@ -475,7 +473,7 @@
  "hechos_inciertos": [
   "Fronteras de 1938 de historical-basemaps y RSS de Ucrania de 1945 (Natural Earth sin Crimea): no recogen el canje de 1951 con Polonia ni la isla de las Serpientes (1948).",
   "Transcarpatia: tratado soviético-checoslovaco del 29-6-1945.",
-  "Frontera polaco-soviética: acuerdo del 16-8-1945 (la línea roja es un realce aproximado).",
+  "Frontera polaco-soviética: acuerdo del 16-8-1945; se ve como el borde entre Polonia y la RSS de Ucrania (fronteras de 1945 de historical-basemaps).",
   "Víctimas de la guerra en Ucrania: estimaciones muy dispares → la pieza no da cifra."
  ],
  "datos_que_faltan": [

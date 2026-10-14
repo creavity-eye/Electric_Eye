@@ -224,7 +224,7 @@
  ],
  "elementos": [
   {
-   "id": "e00o5",
+   "id": "e00o2",
    "desde": 0.4,
    "hasta": 4,
    "oculto": false,
@@ -236,7 +236,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00o6",
+   "id": "e00o3",
    "desde": 0,
    "hasta": 6.4,
    "oculto": false,
@@ -246,7 +246,7 @@
    "fundido": 1
   },
   {
-   "id": "e00o7",
+   "id": "e00o4",
    "desde": 6.4,
    "hasta": 11.2,
    "oculto": false,
@@ -256,7 +256,7 @@
    "fundido": 1
   },
   {
-   "id": "e00o8",
+   "id": "e00o5",
    "desde": 11.2,
    "hasta": null,
    "oculto": false,
@@ -266,7 +266,7 @@
    "fundido": 1.8
   },
   {
-   "id": "e00o9",
+   "id": "e00o6",
    "desde": 4.2,
    "hasta": null,
    "oculto": false,
@@ -276,7 +276,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00oa",
+   "id": "e00o7",
    "desde": 1.2,
    "hasta": 36.8,
    "oculto": false,
@@ -285,7 +285,7 @@
    "fundido": 0.5
   },
   {
-   "id": "e00ob",
+   "id": "e00o8",
    "desde": 1.6,
    "hasta": null,
    "oculto": false,
@@ -301,7 +301,7 @@
    "bando": "Resto de la URSS"
   },
   {
-   "id": "e00oc",
+   "id": "e00o9",
    "desde": 0.8,
    "hasta": null,
    "oculto": false,
@@ -317,7 +317,7 @@
    "bando": "RSS de Ucrania"
   },
   {
-   "id": "e00od",
+   "id": "e00oa",
    "desde": 2.2,
    "hasta": null,
    "oculto": false,
@@ -333,7 +333,7 @@
    "bando": "Vecinos"
   },
   {
-   "id": "e00oe",
+   "id": "e00ob",
    "desde": 2.3,
    "hasta": null,
    "oculto": false,
@@ -349,7 +349,7 @@
    "bando": "Vecinos"
   },
   {
-   "id": "e00of",
+   "id": "e00oc",
    "desde": 2.4,
    "hasta": null,
    "oculto": false,
@@ -365,7 +365,7 @@
    "bando": "Vecinos"
   },
   {
-   "id": "e00og",
+   "id": "e00od",
    "desde": 2.5,
    "hasta": null,
    "oculto": false,
@@ -381,7 +381,7 @@
    "bando": "Vecinos"
   },
   {
-   "id": "e00oh",
+   "id": "e00oe",
    "desde": 6.4,
    "hasta": 11.2,
    "oculto": false,
@@ -397,7 +397,7 @@
    "bando": "Resto de la URSS"
   },
   {
-   "id": "e00oi",
+   "id": "e00of",
    "desde": 6.4,
    "hasta": 11.2,
    "oculto": false,
@@ -413,7 +413,7 @@
    "bando": "Polonia, Rumanía y Checoslovaquia (1938)"
   },
   {
-   "id": "e00oj",
+   "id": "e00og",
    "desde": 6.4,
    "hasta": 11.2,
    "oculto": false,
@@ -429,7 +429,7 @@
    "bando": "Polonia, Rumanía y Checoslovaquia (1938)"
   },
   {
-   "id": "e00ok",
+   "id": "e00oh",
    "desde": 6.4,
    "hasta": 11.2,
    "oculto": false,
@@ -445,7 +445,7 @@
    "bando": "Polonia, Rumanía y Checoslovaquia (1938)"
   },
   {
-   "id": "e00ol",
+   "id": "e00oi",
    "desde": 7.6,
    "hasta": 11.6,
    "oculto": false,
@@ -464,7 +464,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00om",
+   "id": "e00oj",
    "desde": 8.2,
    "hasta": 11.6,
    "oculto": false,
@@ -483,7 +483,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00on",
+   "id": "e00ok",
    "desde": 12.6,
    "hasta": 17,
    "oculto": false,
@@ -502,7 +502,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00oo",
+   "id": "e00ol",
    "desde": 13,
    "hasta": 17,
    "oculto": false,
@@ -519,7 +519,7 @@
    "fundido": 0.3
   },
   {
-   "id": "e00op",
+   "id": "e00om",
    "desde": 13,
    "hasta": 17,
    "oculto": false,
@@ -538,45 +538,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00oq",
-   "desde": 17.4,
-   "hasta": 23,
-   "oculto": false,
-   "tipo": "ruta",
-   "nombre": "Frontera polaco-soviética 1945",
-   "puntos": [
-    [
-     23.62,
-     51.53
-    ],
-    [
-     24.1,
-     50.86
-    ],
-    [
-     23.55,
-     50.4
-    ],
-    [
-     22.68,
-     49.6
-    ],
-    [
-     22.65,
-     49.08
-    ]
-   ],
-   "color": "#DD2736",
-   "grosor": 4,
-   "discontinua": true,
-   "flecha": false,
-   "forma": "recta",
-   "trazo": 2,
-   "fundido": 0.2,
-   "estilo": "linea"
-  },
-  {
-   "id": "e00or",
+   "id": "e00on",
    "desde": 18.6,
    "hasta": 23,
    "oculto": false,
@@ -593,7 +555,7 @@
    "fundido": 0.3
   },
   {
-   "id": "e00os",
+   "id": "e00oo",
    "desde": 18.6,
    "hasta": 23,
    "oculto": false,
@@ -612,7 +574,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00ot",
+   "id": "e00op",
    "desde": 18.2,
    "hasta": 23,
    "oculto": false,
@@ -631,7 +593,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00ou",
+   "id": "e00oq",
    "desde": 23.4,
    "hasta": 29,
    "oculto": false,
@@ -648,7 +610,7 @@
    "fundido": 0.3
   },
   {
-   "id": "e00ov",
+   "id": "e00or",
    "desde": 23.4,
    "hasta": 29,
    "oculto": false,
@@ -667,7 +629,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00ow",
+   "id": "e00os",
    "desde": 24.2,
    "hasta": 29,
    "oculto": false,
@@ -686,7 +648,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00ox",
+   "id": "e00ot",
    "desde": 29.6,
    "hasta": 35,
    "oculto": false,
@@ -703,7 +665,7 @@
    "fundido": 0.5
   },
   {
-   "id": "e00oy",
+   "id": "e00ou",
    "desde": 30,
    "hasta": 35,
    "oculto": false,
@@ -720,7 +682,7 @@
    "fundido": 0.5
   },
   {
-   "id": "e00oz",
+   "id": "e00ov",
    "desde": 30.4,
    "hasta": 35,
    "oculto": false,
@@ -737,7 +699,7 @@
    "fundido": 0.5
   },
   {
-   "id": "e00p0",
+   "id": "e00ow",
    "desde": 30.8,
    "hasta": 35,
    "oculto": false,
@@ -754,7 +716,7 @@
    "fundido": 0.5
   },
   {
-   "id": "e00p1",
+   "id": "e00ox",
    "desde": 29.8,
    "hasta": 35,
    "oculto": false,
@@ -773,7 +735,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00p2",
+   "id": "e00oy",
    "desde": 30.2,
    "hasta": 35,
    "oculto": false,
@@ -792,7 +754,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00p3",
+   "id": "e00oz",
    "desde": 30.6,
    "hasta": 35,
    "oculto": false,
@@ -811,7 +773,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00p4",
+   "id": "e00p0",
    "desde": 31,
    "hasta": 35,
    "oculto": false,
@@ -830,7 +792,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00p5",
+   "id": "e00p1",
    "desde": 36.8,
    "hasta": 41.5,
    "oculto": false,

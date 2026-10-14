@@ -242,7 +242,7 @@ details.plegable[open] > summary::before { content: '▾ '; }
 .trabajo span { grid-column: 1; font-size: 12px; opacity: .7; }
 .trabajo time { grid-column: 2; grid-row: 1 / span 2; align-self: center; font-size: 12px; font-variant-numeric: tabular-nums; opacity: .85; }
 
-.logo-img { width: 26px; height: 26px; border-radius: 6px; margin-right: 8px; vertical-align: middle; object-fit: cover; }
+.logo-img { width: 48px; height: 32px; border-radius: 0; margin-right: 4px; vertical-align: middle; object-fit: contain; } /* el logo es apaisado (3:2): recortado a un cuadrado de 26 px se quedaba en ~16 */
 
 /* Catálogo de capas temáticas */
 .grupo-capas { margin: 12px 0 4px; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--tenue); font-weight: 600; }

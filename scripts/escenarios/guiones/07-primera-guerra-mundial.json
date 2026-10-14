@@ -254,7 +254,10 @@
     ]
    }
   ],
-  "avisos": []
+  "avisos": [
+   "Hilera (18.4 s): Hilera de 16 fichas con paso de 1.82 anchos de ficha a zoom 5.76: en CaspianReport van solapadas con paso 0,7–1,5. Cambia n, alarga o acorta la línea.",
+   "Hilera (18.9 s): Hilera de 16 fichas con paso de 1.65 anchos de ficha a zoom 5.79: en CaspianReport van solapadas con paso 0,7–1,5. Cambia n, alarga o acorta la línea."
+  ]
  },
  "vertical": {
   "formato": "1080x1920",
@@ -493,11 +496,14 @@
     ]
    }
   ],
-  "avisos": []
+  "avisos": [
+   "Hilera (18.4 s): Hilera de 16 fichas con paso de 1.72 anchos de ficha a zoom 4.96: en CaspianReport van solapadas con paso 0,7–1,5. Cambia n, alarga o acorta la línea.",
+   "Hilera (18.9 s): Hilera de 16 fichas con paso de 1.56 anchos de ficha a zoom 4.99: en CaspianReport van solapadas con paso 0,7–1,5. Cambia n, alarga o acorta la línea."
+  ]
  },
  "diferencias_9x16": [
   "Plano 2 (bloques) a zoom 3,1 centrado en 22° E: Francia y Rusia rozan los bordes; lo que importa es el centro.",
-  "Frente occidental en vertical: la línea va de norte a sur, encaja en 9:16; hileras de 22 fichas a cada lado.",
+  "Frente occidental en vertical: la línea va de norte a sur, encaja en 9:16; hileras de 16 fichas a cada lado.",
   "Convoy del Atlántico (plano 7) a zoom 2,0: Nueva York y Brest en diagonal."
  ],
  "hechos_inciertos": [

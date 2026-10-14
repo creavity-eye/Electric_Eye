@@ -694,6 +694,9 @@ const capasEtiquetas = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rot: NonNull
         // planos generales y 37–44 de cerca, a 960. La capital es 1,5 veces una ciudad. Tumbado sobre el mapa.
         paint: atlas
           ? {'circle-color': c.ciudad, 'circle-pitch-alignment': 'map',
+            // Tamaño de pantalla, no de suelo: con 'map' el punto crecía con el escorzo y en primer plano llegaba a ~30 px
+            // (Viena en Europa 1945) aunque su nombre, que no crece igual, se descartara.
+            'circle-pitch-scale': 'viewport',
             // En vertical (303 px CSS de ancho) todo se multiplica por escPuntos (lado corto / 540): si no, el punto
             // de Taipéi ocupaba el 8 % del ancho del cuadro.
             // 0,6 de lo medido al principio: a 35 px, Riad o Taipéi doblaban el punto de Kuwait City de la referencia.
@@ -790,7 +793,9 @@ const capasEtiquetas = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rot: NonNull
         'text-variable-anchor-offset': ANCLAS_PAIS} : {})},
       // Atlas: negro al 56 %, que oscurece los tres canales por igual (×0,44, como en la referencia), sin halo.
       paint: atlas
-        ? {'text-color': c.etiquetaPais, 'text-opacity': opacidadHistoriaAtlas(), 'text-halo-width': 0}
+        // Con un halo crema suave: sobre el verde oscuro con relieve (TAIWÁN, FILIPINAS) el negro sin halo no se leía.
+        ? {'text-color': c.etiquetaPais, 'text-opacity': opacidadHistoriaAtlas(),
+          'text-halo-color': 'rgba(245,236,220,0.6)', 'text-halo-width': 1.5, 'text-halo-blur': 0.5}
         : {'text-color': c.etiquetaPais, 'text-halo-color': c.haloPais, 'text-halo-width': 1.4, 'text-halo-blur': 0.5}});
   }
   if (atlas) capas.push(...ciudades);
@@ -812,8 +817,11 @@ const capasTextoProyecto = (serifa = false, atlas = false): LayerSpecification[]
     'icon-allow-overlap': true, 'icon-ignore-placement': true,
     'icon-pitch-alignment': 'viewport', 'icon-rotation-alignment': 'viewport'},
   paint: {'icon-opacity': ['get', 'op']}},
+  // Atlas: la cartela de papel va en la Times del resto (Tinos), un cuarto más pequeña: con letra de palo a 20 px se
+  // leía como un rótulo de interfaz y no como la cartela impresa de la leyenda.
   {id: 'mm-pins-papel', type: 'symbol', source: 'mm-pins', filter: ['==', ['get', 'etiqueta'], 'papel'], layout: {
-    'text-field': ['get', 'texto'], 'text-font': FUENTE_MEDIA, 'text-size': 20, 'text-letter-spacing': 0.06,
+    'text-field': ['get', 'texto'], 'text-font': atlas ? FUENTE_TIMES : FUENTE_MEDIA, 'text-size': atlas ? 15 : 20,
+    'text-letter-spacing': atlas ? 0.02 : 0.06,
     // Con piezas 3D la etiqueta va debajo de la pieza (encima la taparía, porque la pieza tiene altura).
     'text-anchor': ['case', ['==', ['get', 'estilo'], 'modelo'], 'top', 'bottom'],
     'text-offset': ['case', ['==', ['get', 'estilo'], 'ficha'], ['literal', [0, -5.4]], ['==', ['get', 'estilo'], 'modelo'], ['literal', [0, 1.5]],

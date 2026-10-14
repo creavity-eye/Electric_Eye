@@ -31,7 +31,8 @@ type Cola = {trabajos: TrabajoCola[]; restanteTotal: number | null; modo: 'cola'
 
 interface Opciones {
   /** Carga un proyecto en el editor (cargarProyecto de main.ts). */
-  abrir: (p: Proyecto) => void;
+  /** `momento`: segundo en que dejar el cabezal al abrir (en t = 0 casi nada ha entrado aún y la vista parece vacía). */
+  abrir: (p: Proyecto, momento?: number) => void;
   avisar: (texto: string) => void;
 }
 
@@ -316,7 +317,9 @@ export const iniciarGaleria = (o: Opciones) => {
       // Proyecto propio: así lo que se ajuste se guarda como un trabajo nuevo y no pisa el escenario.
       p.id = nuevoId();
       p.creado = new Date().toISOString();
-      o.abrir(p);
+      // Un segundo representativo: el que usa la miniatura o, si no lo hay, un tercio de la pieza.
+      const momento = Math.min(p.duracion, e.momento ?? p.duracion / 3);
+      o.abrir(p, Math.round(momento * 10) / 10);
       mostrar('editor');
       o.avisar(`Abierto «${p.nombre}». Si había otro proyecto, Ctrl+Z lo recupera.`);
     } catch (err) {

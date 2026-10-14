@@ -224,7 +224,7 @@
  ],
  "elementos": [
   {
-   "id": "e00l9",
+   "id": "e00l7",
    "desde": 0.4,
    "hasta": 4,
    "oculto": false,
@@ -236,7 +236,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00la",
+   "id": "e00l8",
    "desde": 0,
    "hasta": 12.4,
    "oculto": false,
@@ -246,7 +246,7 @@
    "fundido": 1.2
   },
   {
-   "id": "e00lb",
+   "id": "e00l9",
    "desde": 12.4,
    "hasta": null,
    "oculto": false,
@@ -256,7 +256,7 @@
    "fundido": 1.2
   },
   {
-   "id": "e00lc",
+   "id": "e00la",
    "desde": 4.2,
    "hasta": 6,
    "oculto": false,
@@ -266,7 +266,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e00ld",
+   "id": "e00lb",
    "desde": 6,
    "hasta": 12,
    "oculto": false,
@@ -276,7 +276,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e00le",
+   "id": "e00lc",
    "desde": 12,
    "hasta": 18,
    "oculto": false,
@@ -286,7 +286,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e00lf",
+   "id": "e00ld",
    "desde": 18,
    "hasta": 25,
    "oculto": false,
@@ -296,7 +296,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e00lg",
+   "id": "e00le",
    "desde": 25,
    "hasta": 31,
    "oculto": false,
@@ -306,7 +306,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e00lh",
+   "id": "e00lf",
    "desde": 31,
    "hasta": 37,
    "oculto": false,
@@ -316,7 +316,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e00li",
+   "id": "e00lg",
    "desde": 37,
    "hasta": 44,
    "oculto": false,
@@ -326,7 +326,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e00lj",
+   "id": "e00lh",
    "desde": 1.2,
    "hasta": null,
    "oculto": false,
@@ -335,7 +335,7 @@
    "fundido": 0.5
   },
   {
-   "id": "e00lk",
+   "id": "e00li",
    "desde": 0.8,
    "hasta": 12.4,
    "oculto": false,
@@ -351,7 +351,7 @@
    "bando": "Indochina francesa"
   },
   {
-   "id": "e00ll",
+   "id": "e00lj",
    "desde": 0.9,
    "hasta": 12.4,
    "oculto": false,
@@ -367,7 +367,7 @@
    "bando": "Indochina francesa"
   },
   {
-   "id": "e00lm",
+   "id": "e00lk",
    "desde": 1,
    "hasta": 12.4,
    "oculto": false,
@@ -383,7 +383,7 @@
    "bando": "Indochina francesa"
   },
   {
-   "id": "e00ln",
+   "id": "e00ll",
    "desde": 1.6,
    "hasta": 12.4,
    "oculto": false,
@@ -399,7 +399,7 @@
    "bando": "Laos"
   },
   {
-   "id": "e00lo",
+   "id": "e00lm",
    "desde": 2,
    "hasta": 12.4,
    "oculto": false,
@@ -415,7 +415,7 @@
    "bando": "Indochina francesa"
   },
   {
-   "id": "e00lp",
+   "id": "e00ln",
    "desde": 6.4,
    "hasta": 12,
    "oculto": false,
@@ -432,7 +432,7 @@
    "fundido": 0.5
   },
   {
-   "id": "e00lq",
+   "id": "e00lo",
    "desde": 6.9,
    "hasta": 12,
    "oculto": false,
@@ -451,7 +451,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00lr",
+   "id": "e00lp",
    "desde": 12.4,
    "hasta": null,
    "oculto": false,
@@ -467,7 +467,7 @@
    "bando": "Vietnam del Norte (RDV)"
   },
   {
-   "id": "e00ls",
+   "id": "e00lq",
    "desde": 13,
    "hasta": null,
    "oculto": false,
@@ -483,7 +483,7 @@
    "bando": "Vietnam del Sur"
   },
   {
-   "id": "e00lt",
+   "id": "e00lr",
    "desde": 12.4,
    "hasta": null,
    "oculto": false,
@@ -499,7 +499,7 @@
    "bando": "Laos"
   },
   {
-   "id": "e00lu",
+   "id": "e00ls",
    "desde": 12.4,
    "hasta": null,
    "oculto": false,
@@ -515,7 +515,7 @@
    "bando": "Camboya"
   },
   {
-   "id": "e00lv",
+   "id": "e00lt",
    "desde": 14.2,
    "hasta": null,
    "oculto": false,
@@ -561,7 +561,7 @@
    "estilo": "linea"
   },
   {
-   "id": "e00lw",
+   "id": "e00lu",
    "desde": 14.8,
    "hasta": 25,
    "oculto": false,
@@ -580,7 +580,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00lx",
+   "id": "e00lv",
    "desde": 19.2,
    "hasta": 25.5,
    "oculto": false,
@@ -632,7 +632,7 @@
    "tamanoMovil": 1
   },
   {
-   "id": "e00ly",
+   "id": "e00lw",
    "desde": 20.2,
    "hasta": 25.5,
    "oculto": false,
@@ -651,7 +651,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00lz",
+   "id": "e00lx",
    "desde": 25.6,
    "hasta": null,
    "oculto": false,
@@ -668,7 +668,7 @@
    "fundido": 0.3
   },
   {
-   "id": "e00m0",
+   "id": "e00ly",
    "desde": 26.2,
    "hasta": 31,
    "oculto": false,
@@ -687,7 +687,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00m1",
+   "id": "e00lz",
    "desde": 27,
    "hasta": 31,
    "oculto": false,
@@ -709,7 +709,7 @@
    "bandera": "USA"
   },
   {
-   "id": "e00m2",
+   "id": "e00m0",
    "desde": 27.2,
    "hasta": 31,
    "oculto": false,
@@ -728,7 +728,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00m3",
+   "id": "e00m1",
    "desde": 31.4,
    "hasta": null,
    "oculto": false,
@@ -744,7 +744,7 @@
    "bando": "China y la URSS (apoyo al Norte)"
   },
   {
-   "id": "e00m4",
+   "id": "e00m2",
    "desde": 32.2,
    "hasta": 37,
    "oculto": false,
@@ -770,7 +770,7 @@
    "estilo": "linea"
   },
   {
-   "id": "e00m5",
+   "id": "e00m3",
    "desde": 32.6,
    "hasta": 37,
    "oculto": false,
@@ -789,7 +789,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00m6",
+   "id": "e00m4",
    "desde": 33.2,
    "hasta": 37,
    "oculto": false,
@@ -808,7 +808,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00m7",
+   "id": "e00m5",
    "desde": 38.6,
    "hasta": 42.5,
    "oculto": false,

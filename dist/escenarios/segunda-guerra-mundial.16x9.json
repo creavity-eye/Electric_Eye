@@ -492,12 +492,12 @@
    "hasta": 10,
    "oculto": false,
    "tipo": "texto",
-   "nombre": "Septiembre de 1939",
+   "nombre": "Septiembre de 1939 · reparto aprox.",
    "en": [
     19.4,
     50.2
    ],
-   "texto": "Septiembre de 1939",
+   "texto": "Septiembre de 1939 · reparto aprox.",
    "tamano": 18,
    "color": "#3E362F",
    "mayusculas": true,
@@ -730,20 +730,20 @@
    "nombre": "Ruta",
    "puntos": [
     [
-     21.9,
-     55.1
+     21.6,
+     55.6
     ],
     [
      24.5,
-     56.6
+     56.8
     ],
     [
      28.3,
-     58
+     58.3
     ],
     [
-     30.1,
-     59.6
+     30.3,
+     59.93
     ]
    ],
    "color": "#E29D64",
@@ -824,25 +824,6 @@
   },
   {
    "id": "e00iz",
-   "desde": 18.2,
-   "hasta": 22,
-   "oculto": false,
-   "tipo": "texto",
-   "nombre": "22 de junio de 1941",
-   "en": [
-    26,
-    48.6
-   ],
-   "texto": "22 de junio de 1941",
-   "tamano": 20,
-   "color": "#3E362F",
-   "mayusculas": true,
-   "cursiva": false,
-   "espaciado": 0.2,
-   "fundido": 0.4
-  },
-  {
-   "id": "e00j0",
    "desde": 22.4,
    "hasta": 28,
    "oculto": false,
@@ -860,7 +841,7 @@
    "trama": true
   },
   {
-   "id": "e00j1",
+   "id": "e00j0",
    "desde": 23,
    "hasta": 28,
    "oculto": false,
@@ -891,7 +872,7 @@
    "anchoKm": 40
   },
   {
-   "id": "e00j2",
+   "id": "e00j1",
    "desde": 23.3,
    "hasta": 28,
    "oculto": false,
@@ -922,7 +903,7 @@
    "anchoKm": 40
   },
   {
-   "id": "e00j3",
+   "id": "e00j2",
    "desde": 23.8,
    "hasta": 28,
    "oculto": false,
@@ -941,7 +922,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00j4",
+   "id": "e00j3",
    "desde": 28.6,
    "hasta": 34,
    "oculto": false,
@@ -969,7 +950,7 @@
    "tamanoMovil": 0.8
   },
   {
-   "id": "e00j5",
+   "id": "e00j4",
    "desde": 28.8,
    "hasta": 34,
    "oculto": false,
@@ -997,7 +978,7 @@
    "tamanoMovil": 0.8
   },
   {
-   "id": "e00j6",
+   "id": "e00j5",
    "desde": 29,
    "hasta": 34,
    "oculto": false,
@@ -1025,7 +1006,7 @@
    "tamanoMovil": 0.8
   },
   {
-   "id": "e00j7",
+   "id": "e00j6",
    "desde": 29.2,
    "hasta": 34,
    "oculto": false,
@@ -1053,7 +1034,7 @@
    "tamanoMovil": 0.8
   },
   {
-   "id": "e00j8",
+   "id": "e00j7",
    "desde": 29.4,
    "hasta": 34,
    "oculto": false,
@@ -1081,7 +1062,7 @@
    "tamanoMovil": 0.8
   },
   {
-   "id": "e00j9",
+   "id": "e00j8",
    "desde": 30.6,
    "hasta": 34,
    "oculto": false,
@@ -1103,7 +1084,7 @@
    "bandera": "USA"
   },
   {
-   "id": "e00ja",
+   "id": "e00j9",
    "desde": 30.75,
    "hasta": 34,
    "oculto": false,
@@ -1125,7 +1106,7 @@
    "bandera": "USA"
   },
   {
-   "id": "e00jb",
+   "id": "e00ja",
    "desde": 30.9,
    "hasta": 34,
    "oculto": false,
@@ -1147,7 +1128,7 @@
    "bandera": "GBR"
   },
   {
-   "id": "e00jc",
+   "id": "e00jb",
    "desde": 31.05,
    "hasta": 34,
    "oculto": false,
@@ -1169,7 +1150,7 @@
    "bandera": "CAN"
   },
   {
-   "id": "e00jd",
+   "id": "e00jc",
    "desde": 31.2,
    "hasta": 34,
    "oculto": false,
@@ -1191,7 +1172,7 @@
    "bandera": "GBR"
   },
   {
-   "id": "e00je",
+   "id": "e00jd",
    "desde": 29.2,
    "hasta": 34,
    "oculto": false,
@@ -1210,7 +1191,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00jf",
+   "id": "e00je",
    "desde": 34.6,
    "hasta": null,
    "oculto": false,
@@ -1226,7 +1207,7 @@
    "bando": "Aliados"
   },
   {
-   "id": "e00jg",
+   "id": "e00jf",
    "desde": 34.6,
    "hasta": null,
    "oculto": false,
@@ -1242,7 +1223,7 @@
    "bando": "Aliados"
   },
   {
-   "id": "e00jh",
+   "id": "e00jg",
    "desde": 34.6,
    "hasta": null,
    "oculto": false,
@@ -1258,7 +1239,7 @@
    "bando": "Aliados"
   },
   {
-   "id": "e00ji",
+   "id": "e00jh",
    "desde": 36.2,
    "hasta": null,
    "oculto": false,
@@ -1274,7 +1255,7 @@
    "bando": "Alemania vencida (1945)"
   },
   {
-   "id": "e00jj",
+   "id": "e00ji",
    "desde": 34.8,
    "hasta": null,
    "oculto": false,
@@ -1305,7 +1286,7 @@
    "anchoKm": 70
   },
   {
-   "id": "e00jk",
+   "id": "e00jj",
    "desde": 35.2,
    "hasta": null,
    "oculto": false,
@@ -1336,7 +1317,7 @@
    "anchoKm": 70
   },
   {
-   "id": "e00jl",
+   "id": "e00jk",
    "desde": 38,
    "hasta": 40.6,
    "oculto": false,

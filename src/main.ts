@@ -1662,7 +1662,11 @@ estiloCargando.then(() => irA(0));
 void asegurarRecursos();
 confirmar();
 // Pantalla de inicio: galería de escenarios y cola de renders (pestañas Escenarios | Editor | Renders).
-iniciarGaleria({abrir: (np) => cargarProyecto(np), avisar});
+iniciarGaleria({abrir: (np, momento) => {
+  // cargarProyecto conserva el cabezal (acotado a la duración): fijarlo antes deja la vista en ese segundo.
+  if (momento != null) t = momento;
+  cargarProyecto(np);
+}, avisar});
 
 // ── Conexión con el chat de Claude (servidor local + conector MCP) ────────────────
 const reducirPNG = async (b: Blob, maxAncho: number) => {
