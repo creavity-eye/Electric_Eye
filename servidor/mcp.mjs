@@ -495,6 +495,19 @@ servidor.registerTool('buscar_lugar', {
   inputSchema: {consulta: z.string()},
 }, async ({consulta}) => texto(buscar(consulta, 8)));
 
+// El plan va primero y lo ve el usuario (el chat lo enseña tal cual). Con solo instrucciones, Claude se lo saltaba (Ormuz,
+// Suez): nuevo_proyecto no arranca sin él. Vive lo que dura el encargo (un servidor por encargo).
+let planEscrito = null;
+servidor.registerTool('escribir_plan', {
+  title: 'Escribir el plan', description: 'OBLIGATORIO antes de nuevo_proyecto: el plan de la pieza en 4–6 líneas cortas (de qué va, ' +
+    'duración y formato, y los planos numerados con lo que se ve en cada uno). El usuario lo ve en el chat. Promete solo lo ' +
+    'que los datos de Electric Eye permiten (mira listar_capas antes).',
+  inputSchema: {plan: z.string().min(20).max(1200)},
+}, async ({plan}) => {
+  planEscrito = plan;
+  return texto('Plan anotado. Sigue con el montaje y cumple cada punto.');
+});
+
 servidor.registerTool('nuevo_proyecto', {
   title: 'Nuevo proyecto', description: 'Empieza un proyecto vacío. Formatos: 16:9, 4K, 9:16, 4:5, 1:1, 4:3. Estilo por defecto: atlas.',
   inputSchema: {
@@ -504,6 +517,7 @@ servidor.registerTool('nuevo_proyecto', {
     fuente: z.string().optional(),
   },
 }, async ({nombre, formato, duracion, fps, estilo, fuente}) => {
+  if (!planEscrito) throw new Error('Antes de nuevo_proyecto, escribe el plan con escribir_plan (4–6 líneas). El usuario lo ve.');
   const [ancho, alto] = FORMATOS[formato];
   // Línea de fuente corta, como la de la referencia; la lista completa de fuentes del relieve va en la descripción.
   const p = {version: 1, nombre, ancho, alto, fps, duracion, estilo, fuente: fuente ?? 'Natural Earth · AWS Terrain Tiles',

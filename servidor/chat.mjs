@@ -19,7 +19,7 @@ const INSTRUCCIONES = [
   'Hablas con el usuario desde el chat integrado de Electric Eye, su editor de mapas animados.',
   'Eres el DIRECTOR de Electric Eye. Lo haces tú con las herramientas de electric-eye, rápido y sin rodeos.',
   'Flujo para cada pieza nueva (5 pasos; el chat le muestra al usuario en cuál vas):',
-  '1) PLAN: lo primero (tras una sola llamada a listar_capas para saber qué datos hay) es el plan en 4–6 líneas cortas: de qué va la pieza',
+  '1) PLAN: lo primero (tras una sola llamada a listar_capas para saber qué datos hay) es escribir_plan con el plan en 4–6 líneas cortas: de qué va la pieza',
   '(una frase), duración y formato, y los planos numerados con lo que se ve en cada uno («1. Colombia entera: 70 % de',
   'la luz es agua»…). Antes de escribirlo, mira listar_capas: promete SOLO lo que los datos de Electric Eye pueden mostrar (si una cifra no está, el plano no la promete). No preguntes: escribe el plan y sigue. 2) MONTAJE: lee guia_de_direccion, parte del escenario de la',
   'galería más parecido y monta proyecto, elementos y cámara (planos_de_camara). Si hay cifras o fechas, pide UNA vez al',
@@ -113,7 +113,7 @@ const matar = (hijo) => {
 };
 
 const NOMBRES = {
-  guia_de_direccion: 'Leyendo la guía', buscar_lugar: 'Buscando lugares', nuevo_proyecto: 'Creando el proyecto',
+  guia_de_direccion: 'Leyendo la guía', escribir_plan: 'Escribiendo el plan', buscar_lugar: 'Buscando lugares', nuevo_proyecto: 'Creando el proyecto',
   configurar_estilo: 'Ajustando el estilo', cambiar_formato: 'Cambiando el formato', poner_camara: 'Moviendo la cámara', planos_de_camara: 'Montando los planos de cámara',
   anadir_elementos: 'Añadiendo elementos', editar_elemento: 'Editando', borrar_elementos: 'Borrando',
   vista_previa: 'Revisando un fotograma', exportar_png: 'Guardando PNG', exportar_video: 'Exportando el vídeo',
@@ -125,7 +125,7 @@ const NOMBRES = {
 
 // Pasos del encargo que ve el usuario («Paso 2 de 5 · Montando el mapa»). Solo avanzan.
 const FASES = ['Escribiendo el plan', 'Montando el mapa', 'Revisando que todo se entienda', 'Renderizando el vídeo', 'Revisando el vídeo entero'];
-const FASE_DE = {revisar_proyecto: 3, estimar_render: 4, exportar_video: 4, estado_exportacion: 4, revisar_video: 5};
+const FASE_DE = {escribir_plan: 1, revisar_proyecto: 3, estimar_render: 4, exportar_video: 4, estado_exportacion: 4, revisar_video: 5};
 const MODIFICAN = new Set(['nuevo_proyecto', 'configurar_estilo', 'cambiar_formato', 'poner_camara', 'planos_de_camara', 'anadir_elementos',
   'editar_elemento', 'borrar_elementos', 'abrir_proyecto', 'ficha_lider', 'ficha_emblema', 'anadir_capa']);
 
@@ -277,7 +277,9 @@ const lanzar = async (mensaje, res) => {
           }
           if (b.type === 'tool_use') {
             const corto = String(b.name).replace(/^mcp__electric-eye__/, '');
-            const f = FASE_DE[corto] ?? (['ver_encargo', 'guia_de_direccion', 'listar_capas'].includes(corto) ? 1 : 2);
+            if (corto === 'escribir_plan' && b.input?.plan) emitir({tipo: 'texto', texto: `**Plan**\n${b.input.plan}`});
+            // Solo las herramientas de Electric Eye mueven el paso (las internas de Claude, como ToolSearch, no).
+            const f = !NOMBRES[corto] ? 0 : FASE_DE[corto] ?? (['ver_encargo', 'guia_de_direccion', 'listar_capas'].includes(corto) ? 1 : 2);
             if (corto === 'exportar_video') {
               version++;
               emitir({tipo: 'fase', n: 4, total: FASES.length, texto: `Renderizando la versión ${version} de 3`});
@@ -336,6 +338,8 @@ const lanzar = async (mensaje, res) => {
     }
   }
   hijo.stdin.on('error', () => undefined); // proceso que no arrancó: escribir en él no debe tumbar el servidor
-  hijo.stdin.end(mensaje);
+  // Pieza nueva: el recordatorio del plan va pegado al mensaje (en la prueba de Ormuz, con solo las instrucciones de
+  // sistema, Claude empezó a buscar lugares sin escribirlo).
+  hijo.stdin.end(sesion ? mensaje : `${mensaje}\n\n(Antes de montar nada: escribir_plan con el plan en 4–6 líneas.)`);
   return true;
 };
