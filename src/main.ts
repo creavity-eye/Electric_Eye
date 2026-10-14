@@ -13,9 +13,10 @@ import {aplicarOpticaPrevia, cargarFuentes, pintarOverlay} from './overlay';
 import {iniciarChat} from './chat';
 import {confirmarDuracion, encargarVideo, estadoVideo, estimarVideo, faseSimple, seguirVideo, textoTiempo} from './encargos';
 import {vigilarVersion} from './version';
+import {alLlegarDatos, cargarCatalogo, creditoDe, entradaDe, type EntradaCatalogo, GRUPOS, NOMBRE_FORMA, precargarTematicas, restarCredito, sumarCredito} from './tematicas';
 import {iniciarPuente, subirArchivo} from './puente';
 import {
-  cambiarFormato, type Elemento, type EstiloId, OPCIONES_DE_ESTILO, type Keyframe, type LonLat, normalizar, type OpcionesEstilo, type PresetEstilo, type Proyecto,
+  cambiarFormato, COLOR_CAPA, type ElemCapa, type Elemento, type FormaCapa, type EstiloId, OPCIONES_DE_ESTILO, type Keyframe, type LonLat, normalizar, type OpcionesEstilo, type PresetEstilo, type Proyecto,
   proyectoDemo, proyectoNuevo, type TipoElemento, uid,
 } from './proyecto';
 
@@ -25,7 +26,7 @@ let p: Proyecto = cargarGuardado() ?? proyectoNuevo();
 let t = 0;
 let reproduciendo = false;
 let sel: {tipo: 'kf' | 'el'; id: string} | null = null;
-type Herramienta = 'navegar' | 'pais' | 'territorio' | 'ficha' | 'columna' | 'ruta' | 'pin' | 'texto' | 'zona' | 'titulo';
+type Herramienta = 'navegar' | 'pais' | 'territorio' | 'ficha' | 'columna' | 'ruta' | 'pin' | 'texto' | 'zona' | 'titulo' | 'capas';
 let herramienta: Herramienta = 'navegar';
 let puntosRuta: LonLat[] = [];
 const historia: string[] = [];
@@ -258,11 +259,11 @@ const ajustarFps = (s: number) => Math.round(s * p.fps) / p.fps;
 
 const COLOR_TIPO: Record<TipoElemento, string> = {
   pais: '#8A5CF6', ruta: '#E0402B', pin: '#F59E0B', texto: '#10B981', zona: '#3B82F6', titulo: '#EC4899', territorio: '#5C844E', columna: '#7A5C3A',
-  recorte: '#64748B', grafico: '#B45309', foco: '#1F2937', trafico: '#0E7490', situacion: '#475569', cifra: '#A16207', apagon: '#111827',
+  recorte: '#64748B', grafico: '#B45309', foco: '#1F2937', trafico: '#0E7490', situacion: '#475569', cifra: '#A16207', apagon: '#111827', capa: '#4F7EA0',
 };
 const NOMBRE_TIPO: Record<TipoElemento, string> = {
   pais: 'País', ruta: 'Ruta', pin: 'Pin', texto: 'Texto', zona: 'Zona', titulo: 'Título', territorio: 'Territorio', columna: 'Columna 3D',
-  recorte: 'Recorte', grafico: 'Gráfico', foco: 'Foco', trafico: 'Tráfico', situacion: 'Situación', cifra: 'Cifra', apagon: 'Apagón',
+  recorte: 'Recorte', grafico: 'Gráfico', foco: 'Foco', trafico: 'Tráfico', situacion: 'Situación', cifra: 'Cifra', apagon: 'Apagón', capa: 'Capa temática',
 };
 
 function actualizarCabezal() {
@@ -368,7 +369,7 @@ function renderLinea() {
   actualizarCabezal();
 }
 
-const colorElemento = (e: Elemento) => ('color' in e ? e.color : COLOR_TIPO[e.tipo]);
+const colorElemento = (e: Elemento) => ('color' in e && e.color ? e.color : COLOR_TIPO[e.tipo]);
 
 $('regla').addEventListener('pointerdown', (e) => {
   const rect = $('regla').getBoundingClientRect();
@@ -568,9 +569,11 @@ const reducirImagen = (f: File, lado: number) => new Promise<string>((ok, mal) =
 
 /** Imágenes y geometrías que el mapa necesita listas antes de pintar. */
 const asegurarRecursos = async () => {
-  await Promise.all([precargarImagenes(p), precargarGeometrias(), precargarModelos()]);
+  await Promise.all([precargarImagenes(p), precargarGeometrias(), precargarModelos(), precargarTematicas(p)]);
   aplicar(false);
 };
+// Una capa temática que aún se descargaba: se pinta en cuanto llega.
+alLlegarDatos(() => aplicar(false));
 
 function renderInspector() {
   const ins = $('inspector');
@@ -703,6 +706,9 @@ function renderInspector() {
           cSelect('Posición', e.posicion, [['izquierda', 'Izquierda'], ['derecha', 'Derecha'], ['centro', 'Centro']], (v) => (e.posicion = v))),
       );
       break;
+    case 'capa':
+      ins.append(...controlesCapa(e));
+      break;
     case 'titulo':
       ins.append(
         cTexto('Título', e.texto, (s) => (e.texto = s)),
@@ -734,12 +740,133 @@ function renderInspector() {
   ins.append(bs);
 }
 
+// ── Capas temáticas ───────────────────────────────────────────────────────────────
+
+/** Lista del catálogo por grupos, con una casilla por capa para meterla en la pieza o quitarla. */
+async function renderCatalogo() {
+  const cat = await cargarCatalogo();
+  if (sel) return; // mientras cargaba, se eligió otra cosa
+  const ins = $('inspector');
+  ins.innerHTML = '';
+  $('insp-titulo').textContent = 'Capas temáticas';
+  if (!cat.length) {
+    ins.append(el('p', {className: 'ayuda', textContent: 'No hay catálogo de capas (public/data/tematicas/catalogo.json).'}));
+    return;
+  }
+  ins.append(el('p', {className: 'ayuda', textContent: 'Marca una capa para añadirla desde el tiempo actual (se revela en 2 s). ' +
+    'Su fuente y licencia pasan a la línea de fuente del vídeo. Haz clic en la capa en la lista para ajustar color, filtro y estilo.'}));
+  const grupos: [string, string][] = [...GRUPOS, ...[...new Set(cat.map((c) => c.grupo))]
+    .filter((g) => !GRUPOS.some(([id]) => id === g)).map((g): [string, string] => [g, g])];
+  for (const [g, nombre] of grupos) {
+    const items = cat.filter((c) => c.grupo === g);
+    if (!items.length) continue;
+    ins.append(el('h4', {className: 'grupo-capas', textContent: nombre}));
+    for (const c of items) {
+      const activa = p.elementos.some((e) => e.tipo === 'capa' && e.capa === c.id);
+      const l = el('label', {className: 'check capa-catalogo', title: c.notas ?? ''});
+      const i = el('input', {type: 'checkbox', checked: activa});
+      i.addEventListener('change', () => {
+        if (i.checked) añadirCapa(c);
+        else quitarCapa(c.id);
+        void renderCatalogo();
+      });
+      const txt = el('span');
+      txt.append(el('b', {textContent: c.nombre}), el('small', {textContent: `${NOMBRE_FORMA[c.tipo] ?? c.tipo} · ${c.fuente} · ${c.licencia}`}));
+      l.append(i, txt);
+      ins.append(l);
+    }
+  }
+  ins.append(el('p', {className: 'ayuda', textContent: `Línea de fuente del vídeo: ${p.fuente || '(vacía)'}`}));
+}
+
+function añadirCapa(c: EntradaCatalogo) {
+  const e: ElemCapa = {id: uid(), tipo: 'capa', nombre: c.nombre, capa: c.id, color: '', opacidad: 1, revela: 2, direccion: 90,
+    estilo: {}, credito: creditoDe(c), desde: ajustarFps(t), hasta: null, fundido: 0.6};
+  cambio(() => {
+    p.elementos.push(e);
+    p.fuente = sumarCredito(p.fuente, e.credito!);
+    $<HTMLInputElement>('fuente').value = p.fuente;
+  }, true);
+  void asegurarRecursos();
+}
+
+function quitarCapa(id: string) {
+  cambio(() => {
+    const fuera = p.elementos.filter((e): e is ElemCapa => e.tipo === 'capa' && e.capa === id);
+    p.elementos = p.elementos.filter((e) => !(e.tipo === 'capa' && e.capa === id));
+    // El crédito sale de la línea de fuente si ninguna otra capa lo usa.
+    for (const f of fuera) {
+      if (f.credito && !p.elementos.some((e) => e.tipo === 'capa' && e.credito === f.credito)) p.fuente = restarCredito(p.fuente, f.credito);
+    }
+    $<HTMLInputElement>('fuente').value = p.fuente;
+  }, true);
+}
+
+function controlesCapa(e: ElemCapa): HTMLElement[] {
+  const c = entradaDe(e.capa);
+  const forma: FormaCapa = e.como ?? c?.tipo ?? 'lineas';
+  const est = (e.estilo ??= {});
+  const filtro = () => (e.filtro ??= {});
+  const lista = (s: string) => s.split(/[,;]/).map((x) => x.trim()).filter(Boolean);
+  const controles: HTMLElement[] = [
+    el('p', {className: 'ayuda', textContent: c ? `${c.nombre} · ${c.fuente} · ${c.licencia}${c.notas ? ` — ${c.notas}` : ''}`
+      : `La capa "${e.capa}" no está en el catálogo.`}),
+    cColor('Color', e.color || COLOR_CAPA[forma], (s) => (e.color = s)),
+    cRango('Opacidad', e.opacidad, (n) => (e.opacidad = n), 0, 1, 0.05),
+    fila(
+      cSelect<FormaCapa>('Pintar como', forma, (Object.keys(NOMBRE_FORMA) as FormaCapa[]).map((f) => [f, NOMBRE_FORMA[f]]), (v) => {
+        e.como = c && v === c.tipo ? undefined : v;
+        queueMicrotask(renderInspector);
+      }),
+      cNum('Revelado (s)', e.revela, (n) => (e.revela = Math.max(0, n)), {min: 0, paso: 0.1}),
+    ),
+    cRango(`Dirección del barrido (${Math.round(e.direccion)}°)`, e.direccion, (n) => (e.direccion = n), 0, 359, 1),
+    cTexto('Filtro: países (ISO-3, separados por comas)', (e.filtro?.paises ?? []).join(', '), (s) => (filtro().paises = lista(s).map((x) => x.toUpperCase()))),
+    cTexto(`Filtro: categorías${c?.campos.categoria ? ` (${c.campos.categoria})` : ''}`, (e.filtro?.categorias ?? []).join(', '), (s) => (filtro().categorias = lista(s))),
+    fila(
+      cTexto('Filtro: caja (O, S, E, N)', (e.filtro?.caja ?? []).join(', '), (s) => {
+        const n = lista(s).map(Number);
+        filtro().caja = n.length === 4 && n.every(Number.isFinite) ? n as [number, number, number, number] : undefined;
+      }),
+      cNum(`Valor mínimo${c?.campos.valor ? ` (${c.campos.valor})` : ''}`, e.filtro?.minimo ?? 0, (n) => (filtro().minimo = n || undefined), {paso: 1}),
+    ),
+    cNum('Solo las N mayores (0 = todas)', e.filtro?.maximo ?? 0, (n) => (filtro().maximo = n > 0 ? Math.round(n) : undefined), {min: 0, paso: 1}),
+  ];
+  if (forma === 'lineas' || forma === 'flujos') {
+    controles.push(fila(cNum('Grosor', est.grosor ?? (forma === 'flujos' ? 3.6 : 3.4), (n) => (est.grosor = Math.max(0.3, n)), {min: 0.3, max: 20, paso: 0.1}),
+      cNum('Ritmo (s)', est.ritmo ?? (forma === 'flujos' ? 1.4 : 2.2), (n) => (est.ritmo = Math.max(0.3, n)), {min: 0.3, paso: 0.1})));
+    controles.push(cCheck(forma === 'flujos' ? 'Guiones que avanzan' : 'Fluir (guiones que avanzan)', forma === 'flujos' ? est.fluir !== false : Boolean(est.fluir), (b) => (est.fluir = b)));
+    if (forma === 'flujos') {
+      controles.push(fila(cSelect('Animación', est.animacion ?? 'guiones', [['guiones', 'Guiones'], ['particulas', 'Partículas']], (v) => (est.animacion = v)),
+        cCheck('Flechas', est.flechas !== false, (b) => (est.flechas = b))));
+    }
+  } else if (forma === 'areas') {
+    controles.push(fila(cCheck('Rayado', Boolean(est.trama), (b) => (est.trama = b)), cCheck('Borde fino', est.borde !== false, (b) => (est.borde = b))));
+  } else if (forma === 'puntos') {
+    controles.push(fila(cNum('Radio mayor (px)', est.radio ?? 28, (n) => (est.radio = Math.max(2, n)), {min: 2, max: 80, paso: 1}),
+      cNum('Rótulos (las N mayores)', est.rotulos ?? 0, (n) => (est.rotulos = Math.max(0, Math.round(n))), {min: 0, max: 50, paso: 1})),
+    cCheck('Pulso', Boolean(est.pulso), (b) => (est.pulso = b)));
+  } else if (forma === 'calor') {
+    controles.push(fila(cSelect('Rampa', est.rampa ?? 'arena', [['arena', 'Arena'], ['azul', 'Azul'], ['verde', 'Verde'], ['granate', 'Granate']], (v) => (est.rampa = v)),
+      cNum('Alcance (×)', est.alcance ?? 1, (n) => (est.alcance = Math.max(0.2, n)), {min: 0.2, max: 5, paso: 0.1})));
+  }
+  return controles;
+}
+
 const borrarSeleccion = () => {
   if (!sel) return;
   const s = sel;
   cambio(() => {
     if (s.tipo === 'kf') p.camara = p.camara.filter((x) => x.id !== s.id);
-    else p.elementos = p.elementos.filter((x) => x.id !== s.id);
+    else {
+      const fuera = p.elementos.find((x) => x.id === s.id);
+      p.elementos = p.elementos.filter((x) => x.id !== s.id);
+      // Una capa temática se lleva su crédito de la línea de fuente si ninguna otra lo usa.
+      if (fuera?.tipo === 'capa' && fuera.credito && !p.elementos.some((x) => x.tipo === 'capa' && x.credito === fuera.credito)) {
+        p.fuente = restarCredito(p.fuente, fuera.credito);
+        $<HTMLInputElement>('fuente').value = p.fuente;
+      }
+    }
     sel = null;
   }, true);
   renderInspector();
@@ -874,6 +1001,7 @@ const HERRAMIENTAS: [Herramienta, string, string, string][] = [
   ['texto', 'T', 'Texto', 'Haz clic para colocar un texto sobre el mapa (mares, regiones, cifras).'],
   ['zona', '◌', 'Zona', 'Haz clic para marcar un área circular (radio en km).'],
   ['titulo', '▭', 'Título', 'Añade un rótulo en pantalla (no se mueve con el mapa).'],
+  ['capas', '≋', 'Capas', 'Catálogo de capas temáticas (ríos, población, comercio, bosques, clima…): marca las que entran en la pieza.'],
 ];
 
 function renderHerramientas() {
@@ -889,6 +1017,15 @@ function renderHerramientas() {
 }
 
 function usarHerramienta(h: Herramienta) {
+  if (h === 'capas') {
+    // El catálogo va en el inspector: si el chat lo tapa, se cierra.
+    if (document.body.classList.contains('con-chat')) $('chat-cerrar').click();
+    sel = null;
+    renderLista();
+    renderLinea();
+    void renderCatalogo();
+    return;
+  }
   if (h === 'titulo') {
     nuevo({tipo: 'titulo', nombre: 'Título', texto: 'Título', subtitulo: '', posicion: 'arriba', desde: ajustarFps(t), hasta: Math.min(p.duracion, ajustarFps(t + 3)), fundido: 0.4});
     return;

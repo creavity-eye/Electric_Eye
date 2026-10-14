@@ -1,0 +1,78 @@
+[
+  {
+    "id": "rios",
+    "nombre": "Ríos (jerarquía)",
+    "grupo": "agua",
+    "tipo": "lineas",
+    "archivo": "data/tematicas/rios.geojson",
+    "campos": {
+      "valor": "importancia",
+      "nombre": "nombre",
+      "categoria": "tipo"
+    },
+    "fuente": "Natural Earth 10m (ríos y ejes de lagos)",
+    "licencia": "Dominio público",
+    "url": "https://github.com/nvkelso/natural-earth-vector",
+    "notas": "MUESTRA (public/data/rios.geojson, rank ≤ 4; Sudamérica ≤ 6). importancia = 13 − scalerank. tipo: rio, intermitente, canal, eje-lago."
+  },
+  {
+    "id": "ciudades",
+    "nombre": "Ciudades por población",
+    "grupo": "poblacion",
+    "tipo": "puntos",
+    "archivo": "data/tematicas/ciudades.geojson",
+    "campos": {
+      "valor": "pob",
+      "nombre": "nombre",
+      "categoria": "categoria"
+    },
+    "fuente": "Natural Earth 10m populated places",
+    "licencia": "Dominio público",
+    "url": "https://github.com/nvkelso/natural-earth-vector",
+    "notas": "MUESTRA: solo ciudades de más de 1 millón (public/data/ciudades.geojson). pob = POP_MAX (aglomeración). Ordenadas de mayor a menor. categoria: capital, capital-regional, ciudad."
+  },
+  {
+    "id": "densidad",
+    "nombre": "Densidad de población (rejilla)",
+    "grupo": "poblacion",
+    "tipo": "calor",
+    "archivo": "data/tematicas/densidad.geojson",
+    "campos": {
+      "valor": "dens"
+    },
+    "fuente": "GHS-POP R2023A, estimación 2025 (JRC, Comisión Europea)",
+    "licencia": "CC BY 4.0",
+    "url": "https://jrc-ghsl.s3.eu-central-1.amazonaws.com/ghs-pop/r2023a/4326/30asec/2025/GHS_POP_E2025_GLOBE_R2023A_4326_30ss_V1_0.tif",
+    "notas": "MUESTRA: Sudamérica y este de Asia, celdas de ≥ 20 hab/km². Celdas de 0,4° con ≥1000 hab. pob = habitantes de la celda; dens = hab/km². Atribución: «GHS-POP R2023A, European Commission JRC»."
+  },
+  {
+    "id": "rutas-maritimas",
+    "nombre": "Rutas marítimas",
+    "grupo": "economia",
+    "tipo": "flujos",
+    "archivo": "data/tematicas/rutas-maritimas.geojson",
+    "campos": {
+      "valor": "importancia",
+      "categoria": "categoria"
+    },
+    "fuente": "Global Shipping Lanes v1 (Paul Benden), georreferenciado del mapa «World Oceans» de la CIA (2012)",
+    "licencia": "CC BY 4.0 (excluye a Statista)",
+    "url": "https://github.com/newzealandpaul/Shipping-Lanes",
+    "notas": "categoria: principal, media, secundaria (corresponde aproximadamente al tráfico). Crédito: «Shipping lanes: Paul Benden, CC BY 4.0»."
+  },
+  {
+    "id": "bosques",
+    "nombre": "Bosques y selvas",
+    "grupo": "naturaleza",
+    "tipo": "areas",
+    "archivo": "data/tematicas/bosques.geojson",
+    "campos": {
+      "valor": "nivel",
+      "categoria": "categoria"
+    },
+    "fuente": "ESA WorldCover 10 m 2021 v200 (Agencia Espacial Europea)",
+    "licencia": "CC BY 4.0",
+    "url": "https://esa-worldcover.org/",
+    "notas": "MUESTRA: recorte de Sudamérica. Zonas donde la cubierta arbórea (incl. manglar) supera el 40 % (bosque) y el 70 % (bosque-denso) de la tierra. Polígonos anidados. Crédito: «© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium»."
+  }
+]

@@ -247,3 +247,9 @@ body.con-chat .lateral.der { visibility: hidden; }
 .trabajo time { grid-column: 2; grid-row: 1 / span 2; align-self: center; font-size: 12px; font-variant-numeric: tabular-nums; opacity: .85; }
 
 .logo-img { width: 26px; height: 26px; border-radius: 6px; margin-right: 8px; vertical-align: middle; object-fit: cover; }
+
+/* Catálogo de capas temáticas */
+.grupo-capas { margin: 12px 0 4px; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--tenue); font-weight: 600; }
+.capa-catalogo { align-items: flex-start; padding: 4px 0; }
+.capa-catalogo span { display: flex; flex-direction: column; gap: 1px; }
+.capa-catalogo small { color: var(--tenue); font-size: 11px; line-height: 1.35; }
