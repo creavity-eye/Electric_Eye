@@ -143,8 +143,8 @@
    "id": "k8",
    "t": 25,
    "centro": [
-    44,
-    32
+    46.5,
+    31.5
    ],
    "zoom": 3.7,
    "rumbo": -15,
@@ -157,8 +157,8 @@
    "id": "k9",
    "t": 30.99,
    "centro": [
-    44,
-    32
+    46.5,
+    31.5
    ],
    "zoom": 3.97,
    "rumbo": -19.49,
@@ -622,7 +622,7 @@
   {
    "id": "e00as",
    "desde": 19.8,
-   "hasta": 31,
+   "hasta": 25,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Natanz",
@@ -641,7 +641,7 @@
   {
    "id": "e00at",
    "desde": 20.2,
-   "hasta": 31,
+   "hasta": 25,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Fordo",
@@ -660,7 +660,7 @@
   {
    "id": "e00au",
    "desde": 20.6,
-   "hasta": 31,
+   "hasta": 25,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Isfahán",
@@ -754,8 +754,8 @@
    "tipo": "texto",
    "nombre": "Junio de 2025",
    "en": [
-    41.8,
-    29.9
+    45,
+    29.6
    ],
    "texto": "Junio de 2025",
    "tamano": 13,

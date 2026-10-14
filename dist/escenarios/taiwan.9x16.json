@@ -274,7 +274,7 @@
   {
    "id": "e00c4",
    "desde": 1.2,
-   "hasta": null,
+   "hasta": 29.4,
    "oculto": false,
    "tipo": "texto",
    "nombre": "TAIWÁN",
@@ -439,7 +439,7 @@
    "etiqueta": "ninguna",
    "icono": "fabrica",
    "fondo": "blanco",
-   "tamano": 1,
+   "tamano": 0.45,
    "fundido": 0.2,
    "forma": "hexagono",
    "rotulo": "TSMC"

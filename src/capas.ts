@@ -832,10 +832,12 @@ const distSegmento = (x: number, y: number, a: number[], b: number[]) => {
  * más alejado de los bordes, en pantalla). Fijo en el mapa durante todo el plano, como los demás.
  */
 const extrasCache = new WeakMap<MapLibre, {clave: string; fc: GeoJSON.FeatureCollection}>();
+const duplicados = new WeakMap<MapLibre, Set<string>>();
 const rotulosExtra = (map: MapLibre, p: Proyecto, t: number) => {
   if (p.estilo !== 'atlas' || !map.getLayer('paises-etiquetas') || !rotulosPais.size || !geometrias.size || !p.camara.length) return;
   if (!map.getSource('mm-etiquetas-extra')) {
     extrasCache.delete(map);
+    duplicados.delete(map);
     map.addSource('mm-etiquetas-extra', {type: 'geojson', data: {type: 'FeatureCollection', features: []}, promoteId: 'iso'});
     bordesPrevios.get(map)?.forEach((_, k, m) => k.startsWith('mm-etiquetas-extra|') && m.delete(k));
     const capas = map.getStyle().layers;
@@ -860,6 +862,12 @@ const rotulosExtra = (map: MapLibre, p: Proyecto, t: number) => {
     cache = {clave, fc: {type: 'FeatureCollection', features: calcularExtras(map, p, [t0, (t0 + t1) / 2, t1 - 0.01], historia)}};
     extrasCache.set(map, cache);
     fijar(map, 'mm-etiquetas-extra', cache.fc);
+    // El rótulo de siempre de esos países se apaga mientras dure el extra: si no, salían dos.
+    const nuevos = new Set(cache.fc.features.map((f) => String(f.properties?.iso)));
+    const previos = duplicados.get(map) ?? new Set<string>();
+    for (const iso of previos) if (!nuevos.has(iso)) map.setFeatureState({source: 'ne-etiquetas', id: iso}, {duplicado: false});
+    for (const iso of nuevos) map.setFeatureState({source: 'ne-etiquetas', id: iso}, {duplicado: true});
+    duplicados.set(map, nuevos);
   }
 };
 

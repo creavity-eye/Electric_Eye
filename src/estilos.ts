@@ -625,7 +625,10 @@ const RADIO_PUNTO = [3.9, 2.6, 15.9, 10.5];
  * (pleno) no se reducen por rango, pero sí por holgura: PALESTINA a tamaño pleno tapaba Israel, Líbano y Jordania.
  */
 /** Estado 'borde' del rótulo de país (capas.ts): 0 si se saldría del cuadro (un «KINA FASO» cortado no se pinta). */
-export const BORDE_PAIS: ExpressionSpecification = ['coalesce', ['feature-state', 'borde'], 1];
+// 'duplicado': el país tiene en este plano un rótulo extra en su parte visible (capas.ts, rotulosExtra); el de su punto
+// de siempre se apaga para que no salgan dos (RUSIA dos veces en Irán vertical).
+export const BORDE_PAIS: ExpressionSpecification = ['*', ['coalesce', ['feature-state', 'borde'], 1],
+  ['case', ['boolean', ['feature-state', 'duplicado'], false], 0, 1]];
 /** Opacidad de los rótulos de la historia del atlas (0,56; 0,8 sobre una capa de áreas), con su estado de borde. */
 export const opacidadHistoriaAtlas = (base = 0.56): ExpressionSpecification => ['*', base, BORDE_PAIS];
 

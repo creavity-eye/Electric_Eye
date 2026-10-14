@@ -819,7 +819,7 @@
   },
   {
    "id": "e004g",
-   "desde": 19,
+   "desde": 21.2,
    "hasta": 23,
    "oculto": false,
    "tipo": "texto",
@@ -839,7 +839,7 @@
   {
    "id": "e004h",
    "desde": 18.6,
-   "hasta": 23,
+   "hasta": 21,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Crisis de los misiles · oct. 1962",
