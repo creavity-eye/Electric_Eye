@@ -306,6 +306,12 @@ const motorNavegador = async (t, ctl) => {
   // La página sube el vídeo al puente (/guardar) como siempre. Aquí se le añade, en los lotes, la carpeta y el nombre
   // fijos, y se dirige al puerto del puente en uso (EE_PUERTO; la página lo tiene fijo en 5175).
   const fijo = destinoFijo(t);
+  // /revision (hojas de contacto e informe) va al mismo puerto: sin esto, con otro puerto, la carpeta «Revisión» no se creaba.
+  await pag.route((u) => u.pathname === '/revision' && u.hostname === '127.0.0.1', (ruta) => {
+    const u = new URL(ruta.request().url());
+    u.port = String(PUERTO_PUENTE);
+    return ruta.continue({url: u.toString()});
+  });
   await pag.route((u) => u.pathname === '/guardar' && u.hostname === '127.0.0.1', (ruta) => {
     const u = new URL(ruta.request().url());
     u.port = String(PUERTO_PUENTE);
