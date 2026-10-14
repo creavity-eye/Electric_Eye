@@ -10,7 +10,7 @@ import {aplicarElementos, borrador, olvidarEstado, precargarGeometrias, precarga
 import {ATRIBUCION, BANDOS, construirEstilo, escalaPuntos, fijarDetalleRelieve, NOMBRES_ESTILO, paletaDe, PALETAS} from './estilos';
 import {capturarHoja, capturarPNG, datosEnMapa, diagnosticar, exportarVideo} from './exportar';
 import {aplicarOpticaPrevia, cargarFuentes, pintarDesenfoquePrevia, pintarOverlay} from './overlay';
-import {iniciarChat} from './chat';
+import {iniciarChat, verPestaña} from './chat';
 import {confirmarDuracion, encargarVideo, estadoVideo, estimarVideo, faseSimple, seguirVideo, textoTiempo} from './encargos';
 import {vigilarVersion} from './version';
 import {alLlegarDatos, cargarCatalogo, colorDeCapa, creditoDe, entradaDe, type EntradaCatalogo, GRUPOS, NOMBRE_FORMA, precargarTematicas, restarCredito, sumarCredito} from './tematicas';
@@ -129,17 +129,23 @@ let ultimaDof = ''; // óptica con la que se pintó (pintarPrevia pide fotograma
 map.on('render', () => pintarDesenfoquePrevia(dof, map.getCanvas(), p.opciones, p.estilo));
 
 let estiloCargando = Promise.resolve();
+// Número de la última recarga pedida: si llegan dos seguidas (dos casillas rápidas, o el estilo «luces», que espera a
+// la red), la que termine de construirse tarde no pisa a la más nueva.
+let recargaN = 0;
 const recargarEstilo = () => {
+  const n = ++recargaN;
   estiloCargando = (async () => {
     try {
       const estilo = await construirEstilo(p.estilo, p.opciones, p.preset, escalaPuntos(p.ancho, p.alto));
+      if (n !== recargaN) return; // hay una recarga más nueva: esta ya no vale
       olvidarEstado(map);
       map.setStyle(estilo, {diff: false});
       await new Promise<void>((ok) => map.once('style.load', () => ok()));
+      if (n !== recargaN) return;
       fijarDetalleRelieve(map);
       aplicar(false);
     } catch (e) {
-      avisar((e as Error).message);
+      if (n === recargaN) avisar((e as Error).message);
     }
   })();
   $('atribucion').textContent = atribucionDe(p.estilo, p.opciones);
@@ -409,6 +415,7 @@ new ResizeObserver(() => renderLinea()).observe(pistas);
 // ── Selección, lista e inspector ──────────────────────────────────────────────────
 function seleccionar(s: typeof sel) {
   sel = s;
+  if (s) verPestaña('inspector'); // lo seleccionado se edita en el inspector (si estaba el chat, se cambia de pestaña)
   if (s?.tipo === 'kf') {
     const k = p.camara.find((x) => x.id === s.id);
     if (k) irA(k.t);
@@ -748,7 +755,11 @@ function renderInspector() {
 
   ins.append(
     fila(
-      cNum('Aparece (s)', e.desde, (n) => (e.desde = Math.max(0, n)), {min: 0, paso: 1 / p.fps}),
+      cNum('Aparece (s)', e.desde, (n) => {
+        e.desde = Math.max(0, Math.min(p.duracion - 0.05, n));
+        // «Aparece» después de «Desaparece» dejaba el elemento sin verse nunca: entonces dura hasta el final.
+        if (e.hasta != null && e.hasta <= e.desde) e.hasta = null;
+      }, {min: 0, paso: 1 / p.fps}),
       cNum('Desaparece (s)', e.hasta ?? p.duracion, (n) => (e.hasta = n >= p.duracion ? null : Math.max(e.desde + 0.05, n)), {min: 0, paso: 1 / p.fps}),
     ),
     cNum('Fundido (s)', e.fundido, (n) => (e.fundido = Math.max(0, n)), {min: 0, paso: 0.1}),
@@ -1052,8 +1063,8 @@ function renderHerramientas() {
 
 function usarHerramienta(h: Herramienta) {
   if (h === 'capas') {
-    // El catálogo va en el inspector: si el chat lo tapa, se cierra.
-    if (document.body.classList.contains('con-chat')) $('chat-cerrar').click();
+    // El catálogo va en la pestaña del inspector.
+    verPestaña('inspector');
     sel = null;
     renderLista();
     renderLinea();
@@ -1082,6 +1093,7 @@ function nuevo(e: SinId<Elemento>) {
     p.elementos.push(c);
     sel = {tipo: 'el', id: c.id};
   }, true);
+  verPestaña('inspector');
   renderInspector();
 }
 
@@ -1104,7 +1116,7 @@ map.on('click', async (ev) => {
       borrador(map, puntosRuta);
       break;
     case 'pin': {
-      const ciudad = await ciudadCercana(en);
+      const ciudad = await ciudadCercana(en).catch(() => null); // sin índice, el pin se llama «Pin»
       nuevo({tipo: 'pin', nombre: ciudad ?? 'Pin', en, texto: (ciudad ?? 'Lugar').toUpperCase(), color: acento(), estilo: 'pulso', etiqueta: 'papel', desde: t0, hasta: null, fundido: 0.3});
       break;
     }
@@ -1169,6 +1181,7 @@ function añadirKeyframe() {
     else p.camara.push(k);
     sel = {tipo: 'kf', id: k.id};
   }, true);
+  verPestaña('inspector');
   renderInspector();
   avisar(existente ? 'Keyframe actualizado' : `Keyframe en ${fmt(tk)}`);
 }
@@ -1178,7 +1191,13 @@ const inpBuscar = $<HTMLInputElement>('buscar');
 let busquedaN = 0;
 inpBuscar.addEventListener('input', async () => {
   const n = ++busquedaN;
-  const res = await buscar(inpBuscar.value);
+  let res: Awaited<ReturnType<typeof buscar>>;
+  try {
+    res = await buscar(inpBuscar.value);
+  } catch {
+    if (n === busquedaN) avisar('No pude cargar el índice de lugares. Vuelve a intentarlo en un momento.');
+    return;
+  }
   if (n !== busquedaN) return;
   const ul = $('resultados');
   ul.innerHTML = '';
@@ -1200,7 +1219,8 @@ inpBuscar.addEventListener('keydown', (e) => {
 // ── Proyecto: nuevo, abrir, guardar, formato ──────────────────────────────────────
 function cargarProyecto(np: Proyecto, registrar = true) {
   if (reproduciendo) alternarPlay(); // abrir otro proyecto (Demo, Abrir, Trabajos) no debe seguir reproduciendo
-  const estiloCambia = np.estilo !== p.estilo || JSON.stringify(np.opciones) !== JSON.stringify(p.opciones);
+  const estiloCambia = np.estilo !== p.estilo || JSON.stringify(np.opciones) !== JSON.stringify(p.opciones) ||
+    JSON.stringify(np.preset ?? null) !== JSON.stringify(p.preset ?? null) || escalaPuntos(np.ancho, np.alto) !== escalaPuntos(p.ancho, p.alto);
   p = np;
   sel = null;
   t = Math.min(t, p.duracion);
@@ -1266,7 +1286,7 @@ $('duracion').addEventListener('change', () => cambio(() => {
 }, true));
 $('fps').addEventListener('change', () => cambio(() => (p.fps = Number($<HTMLSelectElement>('fps').value))));
 const aplicarFormato = (w: number, h: number) => {
-  let d = 0;
+  let d = {zoom: 0, inclinacion: 0};
   const escAntes = escalaPuntos(p.ancho, p.alto);
   cambio(() => (d = cambiarFormato(p, w, h)));
   // Los puntos de ciudad se escalan con el lado corto del formato: van en el estilo, que se rehace si cambia.
@@ -1277,7 +1297,8 @@ const aplicarFormato = (w: number, h: number) => {
   aplicar(true);
   renderLinea();
   renderInspector();
-  if (d) avisar(`Formato ${w}×${h} · cámara adaptada (zoom ${d > 0 ? '+' : ''}${d})`);
+  const signo = (n: number) => `${n > 0 ? '+' : ''}${n}`;
+  if (d.zoom) avisar(`Formato ${w}×${h} · cámara adaptada (zoom ${signo(d.zoom)}${d.inclinacion ? `, inclinación ${signo(d.inclinacion)}°` : ''})`);
 };
 $('formato').addEventListener('change', () => {
   const [w, h] = $<HTMLSelectElement>('formato').value.split('x').map(Number);

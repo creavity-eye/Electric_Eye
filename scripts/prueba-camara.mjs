@@ -152,5 +152,44 @@ console.log('7. Capas temáticas: proyectos sin ellas y capas a medio escribir')
   ok(JSON.stringify(otra.elementos) === JSON.stringify(conCapas.elementos), 'normalizar dos veces no cambia nada');
 }
 
+console.log('8. Proyectos a medio escribir: nada de NaN');
+{
+  const {normalizar, proyectoNuevo} = proyecto;
+  const p = {...JSON.parse(JSON.stringify(proyectoNuevo())), duracion: 'diez',
+    camara: [{centro: [50, 27], zoom: 5}, {t: 3}, {t: 4, centro: [51, 27], curva: 'rara', inclinacion: null}],
+    elementos: [
+      {tipo: 'pais', iso: 'IRN'},
+      {tipo: 'pin', en: [50, 27], desde: 2, hasta: 1},
+      {tipo: 'ruta', puntos: [[50, 27], [51, 28], 'x']},
+      {tipo: 'ruta', puntos: [[50, 27]]},
+      {tipo: 'zona'},
+      {tipo: 'inventado', en: [0, 0]},
+      {tipo: 'territorio', iso: 'IRQ', avance: 'mucho', fundido: -1},
+    ]};
+  const n = normalizar(p);
+  const hayNaN = (o) => Object.values(o).some((v) => (typeof v === 'number' && !Number.isFinite(v)) || v === undefined);
+  ok(n.duracion === 10, 'una duración que no es número vuelve a la de por defecto');
+  ok(n.camara.length === 2 && n.camara.every((k) => k.id && Number.isFinite(k.t) && Number.isFinite(k.rumbo) && Number.isFinite(k.inclinacion) && k.curva),
+    'tomas: se completan id, t, rumbo, inclinación y curva; la que no tiene centro se descarta');
+  ok(n.camara[1].curva === 'suave' && n.camara[1].inclinacion === 58, 'curva desconocida → suave; sin inclinación en el atlas → 58°');
+  ok(n.elementos.map((e) => e.tipo).join() === 'pais,pin,ruta,territorio', 'se descartan los elementos sin punto, línea o tipo conocido');
+  ok(n.elementos.every((e) => !hayNaN(e) && Number.isFinite(e.desde) && Number.isFinite(e.fundido)), 'ningún campo NaN ni undefined');
+  ok(n.elementos[1].hasta === null, '«Desaparece» antes de «Aparece»: se ignora (el elemento se ve)');
+  ok(n.elementos[2].puntos.length === 2 && n.elementos[3].avance === 3 && n.elementos[3].fundido === 0, 'puntos inválidos fuera; avance por defecto; fundido ≥ 0');
+  ok(JSON.stringify(normalizar(JSON.parse(JSON.stringify(n)))) === JSON.stringify(n), 'normalizar dos veces no cambia nada');
+}
+
+console.log('9. Deriva acotada y en el sentido del giro del plano');
+{
+  const giraDerecha = [kf(0, 50, 30, 5, 0, 58), kf(4, 51, 30, 5.2, 10, 58, 'suave')];
+  const ult = vistaEn(giraDerecha, 4, A);
+  ok(vistaEn(giraDerecha, 8, A).rumbo > ult.rumbo, 'si el plano gira a la derecha, la deriva sigue a la derecha');
+  const quieta = [kf(0, 50, 30, 5, 10, 58), kf(4, 51, 30, 5.2, 10, 58, 'suave')];
+  const lejos = vistaEn(quieta, 600, A);
+  const u = vistaEn(quieta, 4, A);
+  ok(lejos.zoom - u.zoom <= 0.27 + 1e-9 && u.rumbo - lejos.rumbo <= 5.4 + 1e-9, `tope: zoom +${(lejos.zoom - u.zoom).toFixed(3)}, giro ${(lejos.rumbo - u.rumbo).toFixed(2)}°`);
+  ok(cerca((derivaTras(6.75 + 1e-6) - derivaTras(6.75 - 1e-6)) / 2e-6, 1, 1e-5), 'el freno empalma en velocidad');
+}
+
 console.log(`\n${pruebas - fallos}/${pruebas} pruebas superadas`);
 process.exit(fallos ? 1 : 0);

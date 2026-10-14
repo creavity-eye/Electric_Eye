@@ -29,7 +29,7 @@
 html, body { margin: 0; height: 100%; background: var(--fondo); overflow: hidden; }
 body {
   display: grid;
-  grid-template-columns: 290px 1fr 310px;
+  grid-template-columns: 290px 1fr 340px;
   grid-template-rows: 52px 1fr 230px;
   grid-template-areas: "barra barra barra" "izq escenario der" "linea linea linea";
 }
@@ -181,11 +181,8 @@ details.plegable[open] > summary::before { content: '▾ '; }
 
 /* ── Chat con Claude ─────────────────────────────────────────────────────────── */
 .chat-boton { border-color: var(--acento); color: var(--acento); font-weight: 600; }
-.chat {
-  position: fixed; top: 52px; right: 0; bottom: 230px; width: min(400px, 100vw); z-index: 50;
-  background: var(--panel); border-left: 1px solid var(--borde); box-shadow: -12px 0 30px rgba(0,0,0,.12);
-  display: flex; flex-direction: column;
-}
+/* El chat es una pestaña de la columna derecha (index.html): ocupa todo su alto, con su propio desplazamiento. */
+.chat { flex: 1; min-height: 0; display: flex; flex-direction: column; background: var(--panel); }
 .chat[hidden] { display: none; }
 .chat-cab { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; border-bottom: 1px solid var(--borde); }
 .chat-acciones { display: flex; gap: 6px; }
@@ -201,9 +198,14 @@ details.plegable[open] > summary::before { content: '▾ '; }
   flex: 1; resize: none; background: var(--campo); border: 1px solid var(--borde); border-radius: 8px; padding: 8px 10px;
   font: inherit; color: inherit;
 }
-/* Con el chat abierto, ocupa la columna derecha (el inspector se oculta) y el mapa no queda tapado. */
-body.con-chat { grid-template-columns: 290px 1fr 400px; }
-body.con-chat .lateral.der { visibility: hidden; }
+/* Columna derecha: pestañas «Inspector | Claude». La columna no se desplaza entera: cada pestaña lleva el suyo. */
+.lateral.der { overflow: hidden; }
+.pestanas { display: flex; gap: 0; padding: 8px 10px 0; border-bottom: 1px solid var(--borde); flex: none; }
+.pestanas button { flex: 1; border: 1px solid transparent; border-bottom: 0; border-radius: 7px 7px 0 0; background: none;
+  color: var(--tenue); font-weight: 600; margin-bottom: -1px; }
+.pestanas button.activo { background: var(--panel); border-color: var(--borde); color: var(--acento); }
+.panel-inspector { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; }
+.panel-inspector[hidden] { display: none; }
 .chat-msg code { background: var(--hover); padding: 0 4px; border-radius: 4px; }
 .chat-msg.estado { align-self: stretch; max-width: none; background: none; border: 1px dashed var(--borde); color: var(--tenue);
   font-size: 12px; font-variant-numeric: tabular-nums; padding: 6px 10px; }
@@ -256,3 +258,4 @@ body.con-chat .lateral.der { visibility: hidden; }
   .barra .mini { font-size: 0; gap: 0; }
   .barra .mini select { font-size: 12px; }
 }
+.lateral section.chat { padding: 0; border-bottom: 0; }

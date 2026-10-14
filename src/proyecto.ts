@@ -464,20 +464,28 @@ export const proyectoDemo = (): Proyecto => {
 /**
  * Cambia el formato del proyecto. Si cambia la orientación (horizontal ↔ vertical), la cámara se
  * adapta: en vertical el encuadre es mucho más estrecho, así que se aleja 0,8 de zoom para que el
- * protagonista siga entrando (y se acerca al volver a horizontal).
+ * protagonista siga entrando (y se acerca al volver a horizontal). En el atlas, además, la inclinación sube 4° en
+ * vertical (entre 60 y 65°: el horizonte arriba da profundidad al encuadre estrecho) y baja 4° al volver (entre 52 y
+ * 60°). Es la misma regla que la herramienta MCP cambiar_formato (servidor/mcp.mjs): si cambia aquí, cambia allí.
  */
 export const DELTA_ZOOM_ORIENTACION = 0.8;
+export const DELTA_INCLINACION_ORIENTACION = 4;
 export const cambiarFormato = (p: Proyecto, ancho: number, alto: number, adaptarCamara = true) => {
   const antesVertical = p.alto > p.ancho;
   const ahoraVertical = alto > ancho;
   p.ancho = ancho;
   p.alto = alto;
-  if (adaptarCamara && antesVertical !== ahoraVertical) {
-    const d = ahoraVertical ? -DELTA_ZOOM_ORIENTACION : DELTA_ZOOM_ORIENTACION;
-    for (const k of p.camara) k.zoom = Math.max(0, +(k.zoom + d).toFixed(3));
-    return d;
+  if (!adaptarCamara || antesVertical === ahoraVertical) return {zoom: 0, inclinacion: 0};
+  const zoom = ahoraVertical ? -DELTA_ZOOM_ORIENTACION : DELTA_ZOOM_ORIENTACION;
+  const inclinacion = p.estilo === 'atlas' ? (ahoraVertical ? DELTA_INCLINACION_ORIENTACION : -DELTA_INCLINACION_ORIENTACION) : 0;
+  for (const k of p.camara) {
+    k.zoom = Math.max(0, +(k.zoom + zoom).toFixed(3));
+    if (inclinacion) {
+      k.inclinacion = ahoraVertical ? Math.min(65, Math.max(60, k.inclinacion + inclinacion))
+        : Math.min(60, Math.max(52, k.inclinacion + inclinacion));
+    }
   }
-  return 0;
+  return {zoom, inclinacion};
 };
 
 /** Color por defecto de cada forma de capa: tintas planas y sobrias que se leen sobre la crema del atlas. */
@@ -504,19 +512,103 @@ export const normalizarCapa = (e: Partial<ElemCapa> & {tipo: 'capa'}): ElemCapa 
   } as ElemCapa;
 };
 
+/**
+ * Valores por defecto de cada tipo de elemento (los mismos que pone servidor/mcp.mjs al crearlo). normalizar() los usa
+ * para completar elementos guardados a medias (abrir_proyecto, JSON escrito a mano, versiones antiguas): sin ellos un
+ * campo que falta llegaba como undefined/NaN a las capas del mapa.
+ */
+const DEFECTOS: {[T in TipoElemento]: Omit<Partial<Extract<Elemento, {tipo: T}>>, 'tipo'> & {fundido: number}} = {
+  pais: {color: '#CB8C5B', opacidad: 0.55, borde: true, pulso: false, fundido: 0.6},
+  ruta: {color: '#C74227', grosor: 4, discontinua: true, flecha: true, forma: 'recta', trazo: 2, fundido: 0.2},
+  pin: {texto: '', color: '#C74227', estilo: 'pulso', etiqueta: 'papel', fundido: 0.3},
+  texto: {texto: '', tamano: 26, color: '#3E362F', mayusculas: true, cursiva: false, espaciado: 0.2, fundido: 0.4},
+  zona: {radioKm: 150, color: '#C74227', discontinua: false, estilo: 'area', fundido: 0.5},
+  titulo: {texto: '', subtitulo: '', posicion: 'arriba', fundido: 0.4},
+  territorio: {color: '#5C844E', opacidad: 0.92, direccion: 0, avance: 3, hasta_fraccion: 1, fundido: 0.3},
+  columna: {alturaKm: 120, radioKm: 25, color: '#C74227', forma: 'hexagono', texto: '', crece: 1.2, fundido: 0.2},
+  recorte: {pie: '', marco: 'crt', posicion: 'derecha', ancho: 0.36, fundido: 0.5},
+  grafico: {titulo: '', barras: [], unidad: '', posicion: 'derecha', crece: 1.5, fundido: 0.5},
+  foco: {paises: [], opacidad: 0.35, fundido: 0.8},
+  trafico: {barcos: 8, vuelta: 24, sentido: 'ambos', color: '#2E6F8E', anchoKm: 25, modelo: 'mixto', tamano: 0.85, carril: true, fundido: 0.8},
+  situacion: {posicion: 'abajo-derecha', paises: [], color: '#C74227', fundido: 0.5},
+  cifra: {valor: 0, prefijo: '', sufijo: '', etiqueta: '', decimales: 0, posicion: 'derecha', crece: 1.5, color: '#C74227', fundido: 0.4},
+  apagon: {intensidad: 0.9, fundido: 2},
+  capa: {fundido: 0.6}, // las capas temáticas se completan en normalizarCapa
+};
+
+const NOMBRE_POR_DEFECTO: Record<TipoElemento, string> = {
+  pais: 'País', ruta: 'Ruta', pin: 'Pin', texto: 'Texto', zona: 'Zona', titulo: 'Título', territorio: 'Territorio', columna: 'Columna',
+  recorte: 'Recorte', grafico: 'Gráfico', foco: 'Foco', trafico: 'Tráfico', situacion: 'Situación', cifra: 'Cifra', apagon: 'Apagón', capa: 'Capa',
+};
+
+const esLonLat = (v: unknown): v is LonLat => Array.isArray(v) && v.length >= 2 && Number.isFinite(v[0]) && Number.isFinite(v[1]);
+const numero = (v: unknown, defecto: number) => (typeof v === 'number' && Number.isFinite(v) ? v : defecto);
+
+/**
+ * Completa un elemento guardado: id, nombre, tiempos (desde ≥ 0, hasta > desde o null, fundido ≥ 0) y los campos de su
+ * tipo que falten o no sean números válidos. Devuelve null si no se puede pintar: tipo desconocido o sin la geometría
+ * que lo sitúa (punto, país o línea).
+ */
+export const normalizarElemento = (e: Partial<Elemento> & {tipo?: string}): Elemento | null => {
+  if (!e || typeof e !== 'object' || !e.tipo || !(e.tipo in DEFECTOS)) return null;
+  const tipo = e.tipo as TipoElemento;
+  if (tipo === 'capa') return normalizarCapa(e as Partial<ElemCapa> & {tipo: 'capa'});
+  const q = e as Record<string, unknown>;
+  if (['pin', 'texto', 'zona', 'columna'].includes(tipo) && !esLonLat(q.en)) return null;
+  if (['pais', 'territorio', 'apagon'].includes(tipo) && (typeof q.iso !== 'string' || !q.iso)) return null;
+  if (['ruta', 'trafico'].includes(tipo) && !(Array.isArray(q.puntos) && q.puntos.filter(esLonLat).length >= 2)) return null;
+  if (tipo === 'recorte' && typeof q.imagen !== 'string') return null;
+  const def = DEFECTOS[tipo] as Record<string, unknown>;
+  const n: Record<string, unknown> = {...q};
+  for (const [k, v] of Object.entries(def)) {
+    if (typeof v === 'number') n[k] = numero(q[k], v);
+    else if (q[k] === undefined || q[k] === null) n[k] = Array.isArray(v) ? [...v] : v;
+  }
+  if (Array.isArray(q.puntos)) n.puntos = q.puntos.filter(esLonLat);
+  n.id = typeof q.id === 'string' && q.id ? q.id : uid();
+  n.nombre = typeof q.nombre === 'string' ? q.nombre : NOMBRE_POR_DEFECTO[tipo];
+  n.desde = Math.max(0, numero(q.desde, 0));
+  n.fundido = Math.max(0, n.fundido as number);
+  const hasta = numero(q.hasta, NaN);
+  n.hasta = Number.isFinite(hasta) && hasta > (n.desde as number) ? hasta : null;
+  return n as Elemento;
+};
+
+/** Completa una toma de cámara guardada; null si no dice dónde mira (sin centro válido). */
+export const normalizarToma = (k: Partial<Keyframe>, estilo: EstiloId): Keyframe | null => {
+  if (!k || typeof k !== 'object' || !esLonLat(k.centro)) return null;
+  const curvas: Curva[] = ['suave', 'lineal', 'entrada', 'salida', 'crucero'];
+  return {
+    ...k,
+    id: typeof k.id === 'string' && k.id ? k.id : uid(),
+    t: Math.max(0, numero(k.t, 0)),
+    centro: [k.centro[0], k.centro[1]],
+    zoom: numero(k.zoom, 4),
+    rumbo: numero(k.rumbo, 0),
+    // 58°: la inclinación de los planos del atlas (INCLINACION_POR_DEFECTO en src/camara.ts); en los demás, en planta.
+    inclinacion: numero(k.inclinacion, estilo === 'atlas' ? 58 : 0),
+    curva: k.curva && curvas.includes(k.curva) ? k.curva : 'suave',
+    vuelo: Boolean(k.vuelo),
+  };
+};
+
 export const normalizar = (p: Partial<Proyecto>): Proyecto => {
   const base = proyectoNuevo();
+  const estilo = p.estilo ?? base.estilo;
   const n = {
     ...base,
     ...p,
     opciones: {...base.opciones, ...(p.opciones ?? {})},
-    camara: p.camara ?? [],
-    // Capas temáticas: se completan los campos que falten y se descartan las que no dicen qué capa son.
-    elementos: (p.elementos ?? []).flatMap((e): Elemento[] => (e.tipo === 'capa' ? [normalizarCapa(e)].filter((x): x is ElemCapa => Boolean(x)) : [e])),
+    // Tomas y elementos: se completan los campos que falten y se descartan los que no se pueden pintar.
+    camara: (Array.isArray(p.camara) ? p.camara : []).map((k) => normalizarToma(k, estilo)).filter((k): k is Keyframe => Boolean(k)),
+    elementos: (Array.isArray(p.elementos) ? p.elementos : []).map(normalizarElemento).filter((e): e is Elemento => Boolean(e)),
     id: p.id && /^[a-z0-9-]{4,40}$/.test(p.id) ? p.id : base.id,
     creado: p.creado ?? base.creado,
     esquema: ESQUEMA,
   } as Proyecto;
+  for (const k of ['ancho', 'alto', 'fps', 'duracion'] as const) {
+    if (!(Number.isFinite(n[k]) && n[k] > 0)) n[k] = base[k];
+  }
   // Migración (esquema 1 → 2): el atlas venía con etalonaje 0,35–0,5, que le quitaba un 24–34 % de saturación y
   // levantaba los negros. Solo una vez: si después alguien lo sube a mano, se respeta.
   if ((p.esquema ?? 1) < 2 && n.estilo === 'atlas' && n.opciones.etalonaje > 0) n.opciones.etalonaje = 0;

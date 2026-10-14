@@ -13,6 +13,39 @@ import {reloj, textoTiempo} from './encargos';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
+const CLAVE_PESTAÑA = 'ee-chat'; // '1' = Claude, '0' = Inspector (el nombre viene de cuando el chat era un panel aparte)
+const leerPreferencia = () => {
+  try {
+    const v = localStorage.getItem(CLAVE_PESTAÑA);
+    return v === '0' ? 'inspector' : v === '1' ? 'claude' : null;
+  } catch {
+    return null; // sin almacenamiento: se usa la pestaña por defecto
+  }
+};
+
+/**
+ * Columna derecha: pestaña «Inspector» (edición a mano) o «Claude» (chat). Con recordar, la elección se guarda (solo
+ * cuando la elige el usuario; al seleccionar un elemento el editor muestra el inspector sin cambiar la preferencia).
+ */
+export const verPestaña = (cual: 'inspector' | 'claude', recordar = false) => {
+  const claude = cual === 'claude';
+  $('chat').hidden = !claude;
+  $('panel-inspector').hidden = claude;
+  for (const [id, activa] of [['pest-inspector', !claude], ['pest-claude', claude]] as const) {
+    $(id).classList.toggle('activo', activa);
+    $(id).setAttribute('aria-selected', String(activa));
+  }
+  $('b-chat').classList.toggle('activo', claude);
+  if (recordar) {
+    try {
+      localStorage.setItem(CLAVE_PESTAÑA, claude ? '1' : '0');
+    } catch {
+      /* sin almacenamiento: da igual */
+    }
+  }
+  if (claude && recordar) $<HTMLTextAreaElement>('chat-texto').focus();
+};
+
 export const iniciarChat = () => {
   const panel = $<HTMLElement>('chat');
   const lista = $<HTMLDivElement>('chat-mensajes');
@@ -30,20 +63,12 @@ export const iniciarChat = () => {
     return d;
   };
 
-  const abrir = (si: boolean) => {
-    panel.hidden = !si;
-    document.body.classList.toggle('con-chat', si);
-    try {
-      localStorage.setItem('ee-chat', si ? '1' : '0');
-    } catch {
-      /* sin almacenamiento: da igual */
-    }
-    window.dispatchEvent(new Event('resize')); // el mapa recalcula su tamaño
-    if (si) texto.focus();
-  };
-  abrir(true); // el chat se abre siempre al arrancar: es la forma principal de trabajar
-  $('b-chat').addEventListener('click', () => abrir(panel.hidden));
-  $('chat-cerrar').addEventListener('click', () => abrir(false));
+  $('pest-inspector').addEventListener('click', () => verPestaña('inspector', true));
+  $('pest-claude').addEventListener('click', () => verPestaña('claude', true));
+  // El botón de la barra lleva a la pestaña de Claude (y, si ya está en ella, vuelve al inspector).
+  $('b-chat').addEventListener('click', () => verPestaña(panel.hidden ? 'claude' : 'inspector', true));
+  // Pestaña al arrancar: la última que eligió el usuario; la primera vez, el chat (la forma principal de trabajar).
+  verPestaña(leerPreferencia() === 'inspector' ? 'inspector' : 'claude');
   $('chat-nuevo').addEventListener('click', async () => {
     await fetch('/api/chat/nuevo', {method: 'POST'}).catch(() => undefined);
     lista.replaceChildren();
@@ -84,7 +109,12 @@ export const iniciarChat = () => {
         resto = lineas.pop() ?? '';
         for (const l of lineas) {
           if (!l.trim()) continue;
-          const ev = JSON.parse(l) as {tipo: string; texto?: string; modifica?: boolean};
+          let ev: {tipo: string; texto?: string; modifica?: boolean};
+          try {
+            ev = JSON.parse(l);
+          } catch {
+            continue; // una línea mal formada (p. ej. un aviso suelto del servidor) no corta la conversación
+          }
           if (ev.tipo === 'texto') añadir('claude', ev.texto ?? '');
           else if (ev.tipo === 'accion') {
             if (ev.modifica) cambios++;
