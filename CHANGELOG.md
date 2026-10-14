@@ -3,6 +3,15 @@
 Electric Eye se actualiza solo (el icono hace `git pull` al abrirse). Aquí está lo que ha ido cambiando, de lo más
 reciente a lo más antiguo.
 
+## 2026-10-14 · Épocas y frentes con datos
+
+- **Fronteras por época** (1914, 1920, 1938, 1945, 1956, 1960, 1994) con nombres en español: elemento `epoca`, `epoca` en
+  el proyecto y en países y territorios. Transición animada entre dos años (fundido cruzado de fronteras y rótulos).
+- **Frente con datos**: territorio ocupado de Ucrania en cuatro fechas (DeepStateMap) que avanza de una a otra, con línea
+  de frente fina y dentado sutil; Ucrania con Crimea (`dejure`).
+- **Rótulo de fecha**, **leyenda de bandos** automática y **etalonaje de archivo** (sepia suave, grano mínimo).
+- Herramientas MCP `epoca` y `frente_con_datos`. Datos y licencias GPL-3.0 en `public/data/historico/`.
+
 ## 2026-10-12 · Tierra de noche, relieve nítido y MapLibre 6
 
 - **Estilo "Tierra de noche (luces)"**: mosaico Black Marble de la NASA (VIIRS 2016, el último global sin nubes

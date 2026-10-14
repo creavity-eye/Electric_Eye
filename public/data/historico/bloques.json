@@ -1,0 +1,64 @@
+{
+ "_nota": "Listas ISO 3166-1 alfa-3 compiladas de conocimiento general (sin descarga de fuente oficial en esta sesion: la red solo permite GitHub/npm/S3). Fechas de ingreso verificables en nato.int, brics y prensa. Campo 'incierto' marca lo que debe revisarse antes de publicar.",
+ "otan": {
+  "fuente_sugerida": "nato.int - Member countries",
+  "miembros": [
+   {"iso":"BEL","ingreso":"1949-04-04"},{"iso":"CAN","ingreso":"1949-04-04"},{"iso":"DNK","ingreso":"1949-04-04"},
+   {"iso":"FRA","ingreso":"1949-04-04","nota":"salio del mando militar integrado en 1966 y volvio en 2009"},
+   {"iso":"ISL","ingreso":"1949-04-04"},{"iso":"ITA","ingreso":"1949-04-04"},{"iso":"LUX","ingreso":"1949-04-04"},
+   {"iso":"NLD","ingreso":"1949-04-04"},{"iso":"NOR","ingreso":"1949-04-04"},{"iso":"PRT","ingreso":"1949-04-04"},
+   {"iso":"GBR","ingreso":"1949-04-04"},{"iso":"USA","ingreso":"1949-04-04"},
+   {"iso":"GRC","ingreso":"1952"},{"iso":"TUR","ingreso":"1952"},
+   {"iso":"DEU","ingreso":"1955","nota":"Alemania Occidental (RFA); la Alemania reunificada desde 1990"},
+   {"iso":"ESP","ingreso":"1982"},
+   {"iso":"CZE","ingreso":"1999"},{"iso":"HUN","ingreso":"1999"},{"iso":"POL","ingreso":"1999"},
+   {"iso":"BGR","ingreso":"2004"},{"iso":"EST","ingreso":"2004"},{"iso":"LVA","ingreso":"2004"},{"iso":"LTU","ingreso":"2004"},
+   {"iso":"ROU","ingreso":"2004"},{"iso":"SVK","ingreso":"2004"},{"iso":"SVN","ingreso":"2004"},
+   {"iso":"ALB","ingreso":"2009"},{"iso":"HRV","ingreso":"2009"},
+   {"iso":"MNE","ingreso":"2017"},{"iso":"MKD","ingreso":"2020"},
+   {"iso":"FIN","ingreso":"2023-04-04"},{"iso":"SWE","ingreso":"2024-03-07"}
+  ],
+  "por_anio": {
+   "1949":["BEL","CAN","DNK","FRA","ISL","ITA","LUX","NLD","NOR","PRT","GBR","USA"],
+   "1960":["BEL","CAN","DNK","FRA","ISL","ITA","LUX","NLD","NOR","PRT","GBR","USA","GRC","TUR","DEU"],
+   "1991":["BEL","CAN","DNK","FRA","ISL","ITA","LUX","NLD","NOR","PRT","GBR","USA","GRC","TUR","DEU","ESP"],
+   "2026":["BEL","CAN","DNK","FRA","ISL","ITA","LUX","NLD","NOR","PRT","GBR","USA","GRC","TUR","DEU","ESP","CZE","HUN","POL","BGR","EST","LVA","LTU","ROU","SVK","SVN","ALB","HRV","MNE","MKD","FIN","SWE"]
+  },
+  "total_2026": 32,
+  "aviso_mapa": "Para 1949-1990 colorear solo Alemania Occidental (feature 'West Germany' de historical-basemaps 1960), no la DEU actual."
+ },
+ "pacto_de_varsovia": {
+  "firma":"1955-05-14","disolucion":"1991-07-01",
+  "miembros":[
+   {"iso":"SUN","nombre":"URSS","iso_actuales":["RUS","UKR","BLR","MDA","EST","LVA","LTU","GEO","ARM","AZE","KAZ","UZB","TKM","KGZ","TJK"]},
+   {"iso":"POL"},{"iso":"CSK","nombre":"Checoslovaquia","iso_actuales":["CZE","SVK"]},
+   {"iso":"DDR","nombre":"Alemania Oriental","nota":"firmante en 1955; fuerzas integradas en 1956; sale en 1990 con la reunificacion"},
+   {"iso":"HUN","nota":"intento de retirada en 1956 (revolucion hungara), sofocado"},
+   {"iso":"ROU"},{"iso":"BGR"},
+   {"iso":"ALB","nota":"dejo de participar en 1961-1962 y se retiro formalmente en 1968"}
+  ],
+  "aviso":"SUN, CSK y DDR son codigos ISO 3166-3 historicos; en historical-basemaps 1960 los nombres son 'USSR', 'Czechoslovakia', 'East Germany'."
+ },
+ "brics": {
+  "fundadores":[{"iso":"BRA"},{"iso":"RUS"},{"iso":"IND"},{"iso":"CHN"},{"iso":"ZAF","ingreso":"2010-12 (invitacion) / 2011 (primera cumbre)"}],
+  "ampliacion_2024":[{"iso":"EGY","ingreso":"2024-01-01"},{"iso":"ETH","ingreso":"2024-01-01"},{"iso":"IRN","ingreso":"2024-01-01"},{"iso":"ARE","ingreso":"2024-01-01"},
+                     {"iso":"SAU","ingreso":"invitada 2024","incierto":true,"nota":"Arabia Saudi no ha confirmado formalmente su adhesion; mostrar como 'invitado' o con trama"}],
+  "ampliacion_2025":[{"iso":"IDN","ingreso":"2025-01","incierto":false}],
+  "paises_socios":{"incierto":true,"nota":"categoria 'pais socio' creada en la cumbre de Kazan (oct. 2024); lista de memoria, verificar",
+                   "iso":["BLR","BOL","KAZ","CUB","MYS","THA","UGA","UZB","NGA","VNM"]},
+  "rechazo":[{"iso":"ARG","nota":"invitada para 2024; declino en diciembre de 2023"}],
+  "miembros_plenos_2026":["BRA","RUS","IND","CHN","ZAF","EGY","ETH","IRN","ARE","IDN"],
+  "aviso":"Cambios posteriores a mediados de 2025 no verificados."
+ },
+ "alianzas_eeuu_pacifico": {
+  "ANZUS_1951":["USA","AUS","NZL"],
+  "tratados_bilaterales":["JPN","KOR","PHL"],
+  "AUKUS_2021":["AUS","GBR","USA"],
+  "QUAD":["USA","JPN","IND","AUS"]
+ },
+ "guerra_fria_1960_otros": {
+  "OTASE_SEATO_1954_1977":["USA","GBR","FRA","AUS","NZL","PHL","THA","PAK"],
+  "CENTO_1955_1979":["GBR","TUR","IRN","PAK","IRQ"],
+  "nota_cento":"Irak salio en 1959; Iran en 1979"
+ }
+}
