@@ -240,6 +240,13 @@ export type ElemGrafico = Base & {
   posicion: 'izquierda' | 'derecha' | 'centro';
   /** Segundos que tardan las barras en crecer. */
   crece: number;
+  /** Titular con la conclusión («EE. UU. gasta 3,2 veces más que China»): lo que el público debe entender. */
+  conclusion?: string;
+  /** Delante y detrás de cada cifra («$» y « mil M»): la cifra se lee con su unidad. */
+  prefijo?: string;
+  sufijo?: string;
+  /** Fuente de las cifras, al pie de la tarjeta («SIPRI, 2025»). */
+  fuente?: string;
 };
 
 /** Figura 3D: columna extruida sobre un punto (cifras, presencia militar, producción…). */

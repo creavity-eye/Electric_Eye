@@ -198,7 +198,8 @@ const completar = (e, p, avisos) => {
     case 'grafico':
       return {...base, tipo: 'grafico', nombre: e.titulo ?? 'Gráfico', titulo: e.titulo ?? '', unidad: e.unidad ?? '',
         barras: e.barras.map((b) => ({etiqueta: b.etiqueta, valor: b.valor, ...(b.color ? {color: color(b.color, '#8C5A3C')} : {})})),
-        posicion: e.posicion ?? 'derecha', crece: e.crece ?? 1.5, fundido: e.fundido ?? 0.5};
+        posicion: e.posicion ?? 'derecha', crece: e.crece ?? 1.5, fundido: e.fundido ?? 0.5,
+        ...Object.fromEntries(['conclusion', 'prefijo', 'sufijo', 'fuente'].filter((k) => e[k]).map((k) => [k, e[k]]))};
     case 'capa': {
       const c = CATALOGO.find((x) => x.id === e.capa);
       if (!c) throw new Error(`Capa desconocida ${e.capa}`);
@@ -307,7 +308,7 @@ for (const esc of ESCENARIOS) {
     const duracion = Math.ceil(Math.max(m.fin, ...elementos.map((e) => (typeof e.hasta === 'number' ? e.hasta : e.desde + 1))) + 0.5);
 
     const p = {version: 1, esquema: 2, id: `esc-${esc.id}-${formato}`.slice(0, 40), creado: '2026-10-14T03:00:00.000Z',
-      nombre: `${esc.titulo} (${vertical ? '9:16' : '16:9'})`, ancho, alto, fps: 30, duracion, estilo: 'atlas', opciones: {...OPC_ATLAS, ...(esc.opciones ?? {})},
+      nombre: `${esc.titulo} · ${vertical ? 'Vertical' : 'Horizontal'}`, ancho, alto, fps: 30, duracion, estilo: 'atlas', opciones: {...OPC_ATLAS, ...(esc.opciones ?? {})},
       fuente: vertical && esc.fuenteV ? esc.fuenteV : esc.fuente, preset: null, marca: null, camara, elementos: []};
     const avisos = [...avisosComunes];
     for (const e0 of elementos) {

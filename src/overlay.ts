@@ -906,62 +906,167 @@ const pintarRecorte = (ctx: CanvasRenderingContext2D, w: number, h: number, u: n
 };
 
 /** Gráfico de barras sobre papel (barras marrones como en los documentales), que crecen al entrar. */
+/** Aclara un color hex hacia el blanco (cifras sobre fondo oscuro). */
+const aclararHex = (hex: string, k: number) => {
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex);
+  if (!m) return hex;
+  const n = parseInt(m[1], 16);
+  const c = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => Math.round(v + (255 - v) * k));
+  return `rgb(${c[0]},${c[1]},${c[2]})`;
+};
+
 const pintarGrafico = (ctx: CanvasRenderingContext2D, w: number, h: number, u: number, e: ElemGrafico, op: number, t: number) => {
   if (!e.barras.length) return;
+  // Tarjeta editorial para redes, animada por fases desde que aparece (s = segundos desde `desde`):
+  //  0,00–0,45 la tarjeta se despliega de izquierda a derecha · 0,25–0,8 el titular sube · 0,5→ barras escalonadas que
+  //  crecen con un leve rebote y cifras que cuentan · al llegar, destello en la mayor · la fuente aparece al final.
+  // Arriba: qué se mide y en qué unidad; titular: la conclusión; cada cifra con su prefijo/sufijo; fuente al pie.
   const vertical = h > w;
-  const W = vertical ? w * 0.84 : w * 0.36;
-  const H = vertical ? h * 0.34 : h * 0.5;
-  const margen = w * 0.06;
-  const x = vertical ? (w - W) / 2 : e.posicion === 'izquierda' ? margen : e.posicion === 'derecha' ? w - W - margen : (w - W) / 2;
-  const y = vertical ? h * 0.42 : h * 0.24;
-  const k = suaveSalida(op);
-  const crec = suaveSalida(e.crece > 0 ? (t - e.desde) / e.crece : 1);
+  const s = Math.max(0, t - e.desde);
+  const fase = (a: number, d: number) => Math.min(1, Math.max(0, (s - a) / d));
+  const rebote = (x: number) => (x >= 1 ? 1 : 1 - Math.pow(1 - x, 3) * Math.cos(x * Math.PI * 1.15));
+  const m = /^(.*?)\s*\(([^)]*)\)\s*$/.exec(e.titulo.trim());
+  const queMide = (m ? `${m[1]} · ${m[2]}` : [e.titulo, e.unidad].filter(Boolean).join(' · ')).trim();
+  const titular = (e.conclusion || (m ? m[1] : e.titulo)).trim();
+  const n = e.barras.length;
+  const s1 = vertical ? 1.05 : 1;
+  const pad = 32 * u * s1;
+  const fila = 96 * u * s1;
+  const W = vertical ? w * 0.88 : Math.min(w * 0.42, 760 * u);
+  const fTit = `700 ${Math.round(46 * u * s1)}px ${TITULAR}`;
+  // El titular puede ocupar dos líneas.
   ctx.save();
-  ctx.globalAlpha = Math.min(1, op * 1.4);
-  ctx.translate(0, (1 - k) * 30 * u);
-  ctx.shadowColor = 'rgba(0,0,0,0.35)';
-  ctx.shadowBlur = 26 * u;
-  ctx.shadowOffsetY = 10 * u;
-  ctx.fillStyle = 'rgba(251,247,238,0.96)';
-  ctx.fillRect(x, y, W, H);
+  ctx.font = fTit;
+  const palabras = titular.toUpperCase().split(/\s+/);
+  const lineas: string[] = [];
+  for (const p of palabras) {
+    const prueba = lineas.length ? `${lineas[lineas.length - 1]} ${p}` : p;
+    if (lineas.length && ctx.measureText(prueba).width > W - 2 * pad) lineas.push(p);
+    else if (lineas.length) lineas[lineas.length - 1] = prueba;
+    else lineas.push(p);
+  }
+  ctx.restore();
+  const altoTit = lineas.length * 52 * u * s1;
+  const altoPie = e.fuente ? 40 * u * s1 : 14 * u;
+  const H = pad + 28 * u * s1 + altoTit + 24 * u * s1 + n * fila + altoPie + pad * 0.4;
+  const margen = w * 0.045;
+  const x = vertical ? (w - W) / 2 : e.posicion === 'izquierda' ? margen : e.posicion === 'derecha' ? w - W - margen : (w - W) / 2;
+  const y = vertical ? h * 0.38 : Math.max(h * 0.12, (h - H) / 2 - h * 0.03);
+  const crema = '#F3ECE0';
+  const fmt = new Intl.NumberFormat('es-ES', {maximumFractionDigits: 1});
+  const cifra = (v: number) => `${e.prefijo ?? ''}${fmt.format(v)}`;
+  ctx.save();
+  ctx.globalAlpha = Math.min(1, op * 1.6);
+  // Despliegue: recorte que crece de izquierda a derecha.
+  const abre = suaveSalida(fase(0, 0.45));
+  ctx.beginPath();
+  ctx.rect(x - 40 * u, y - 40 * u, (W + 80 * u) * abre, H + 80 * u);
+  ctx.clip();
+  ctx.shadowColor = 'rgba(0,0,0,0.45)';
+  ctx.shadowBlur = 30 * u;
+  ctx.shadowOffsetY = 12 * u;
+  ctx.fillStyle = 'rgba(19,20,23,0.94)';
+  ctx.beginPath();
+  ctx.roundRect(x, y, W, H, 6 * u);
+  ctx.fill();
   ctx.shadowColor = 'transparent';
-  const pad = 28 * u;
-  ctx.fillStyle = '#1F1A15';
-  ctx.font = `600 ${Math.round(34 * u)}px ${TITULAR}`;
-  ctx.letterSpacing = `${1.5 * u}px`;
+  // Filete de acento a la izquierda, en el color de la barra mayor.
+  const mayor = e.barras.reduce((a, b) => (b.valor > a.valor ? b : a));
+  ctx.fillStyle = mayor.color ?? '#C88A55';
+  ctx.fillRect(x, y, 6 * u, H);
+  let cy = y + pad;
   ctx.textAlign = 'left';
   ctx.textBaseline = 'top';
-  ctx.fillText(e.titulo.toUpperCase(), x + pad, y + pad * 0.8, W - 2 * pad);
+  // Qué se mide (antetítulo dorado espaciado).
+  const k1 = suaveSalida(fase(0.2, 0.5));
+  ctx.globalAlpha = Math.min(1, op * 1.6) * k1;
+  ctx.font = `600 ${Math.round(16 * u * s1)}px ${SANS}`;
+  ctx.letterSpacing = `${2.8 * u}px`;
+  ctx.fillStyle = '#D2B98C';
+  ctx.fillText(queMide.toUpperCase(), x + pad, cy, W - 2 * pad);
   ctx.letterSpacing = '0px';
+  cy += 28 * u * s1;
+  // Titular: sube y aparece.
+  const k2 = suaveSalida(fase(0.3, 0.55));
+  ctx.globalAlpha = Math.min(1, op * 1.6) * k2;
+  ctx.font = fTit;
+  ctx.fillStyle = crema;
+  lineas.forEach((l, i) => ctx.fillText(l, x + pad, cy + i * 52 * u * s1 + (1 - k2) * 18 * u, W - 2 * pad));
+  cy += altoTit + 24 * u * s1;
+  ctx.globalAlpha = Math.min(1, op * 1.6);
+  // Filas.
   const max = Math.max(...e.barras.map((b) => b.valor), 1e-9);
-  const zonaY = y + pad * 0.8 + 56 * u;
-  const zonaH = H - (zonaY - y) - 56 * u;
-  const n = e.barras.length;
-  const hueco = (W - 2 * pad) / n;
-  const anchoBarra = Math.min(hueco * 0.62, 120 * u);
-  const fmt = new Intl.NumberFormat('es-ES', {maximumFractionDigits: 1});
+  const fValor = `700 ${Math.round(48 * u * s1)}px ${TITULAR}`;
+  const fSufijo = `600 ${Math.round(22 * u * s1)}px ${SANS}`;
+  ctx.font = fValor;
+  const anchoCifra = Math.max(...e.barras.map((b) => ctx.measureText(cifra(b.valor)).width));
+  ctx.font = fSufijo;
+  const anchoSuf = e.sufijo ? ctx.measureText(e.sufijo).width : 0;
+  const largo = W - 2 * pad - anchoCifra - anchoSuf - 22 * u;
+  const grueso = 24 * u * s1;
+  const dur = Math.max(0.6, e.crece);
   e.barras.forEach((b, i) => {
-    const retraso = Math.min(1, Math.max(0, crec * 1.4 - i * 0.12));
-    const alto = (b.valor / max) * zonaH * suaveSalida(retraso);
-    const bx = x + pad + hueco * i + (hueco - anchoBarra) / 2;
-    const by = zonaY + zonaH - alto;
-    const g = ctx.createLinearGradient(bx, 0, bx + anchoBarra, 0);
-    const col = b.color ?? '#8C5A3C';
-    g.addColorStop(0, col);
-    g.addColorStop(1, '#5E3B26');
-    ctx.fillStyle = g;
-    ctx.fillRect(bx, by, anchoBarra, alto);
-    ctx.fillStyle = '#1F1A15';
-    ctx.textAlign = 'center';
-    ctx.font = `700 ${Math.round(24 * u)}px ${SANS}`;
-    if (retraso > 0.05) ctx.fillText(`${fmt.format(b.valor * suaveSalida(retraso))}${e.unidad ? ` ${e.unidad}` : ''}`, bx + anchoBarra / 2, by - 32 * u);
-    ctx.font = `500 ${Math.round(20 * u)}px ${SANS}`;
-    ctx.fillStyle = '#4A4337';
-    ctx.fillText(b.etiqueta, bx + anchoBarra / 2, zonaY + zonaH + 12 * u, hueco - 6 * u);
+    const inicio = 0.55 + i * 0.22;
+    const r = rebote(fase(inicio, dur));
+    const fy = cy + i * fila;
+    const col = b.color ?? '#C88A55';
+    ctx.globalAlpha = Math.min(1, op * 1.6) * suaveSalida(fase(inicio - 0.15, 0.3));
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+    ctx.font = `600 ${Math.round(18 * u * s1)}px ${SANS}`;
+    ctx.letterSpacing = `${1.8 * u}px`;
+    ctx.fillStyle = 'rgba(243,236,224,0.82)';
+    ctx.fillText(b.etiqueta.toUpperCase(), x + pad, fy, W - 2 * pad);
+    ctx.letterSpacing = '0px';
+    const by = fy + 34 * u * s1;
+    ctx.fillStyle = 'rgba(243,236,224,0.08)';
+    ctx.beginPath();
+    ctx.roundRect(x + pad, by, largo, grueso, grueso / 2);
+    ctx.fill();
+    const lb = Math.max(grueso, (b.valor / max) * largo * Math.max(0, r));
+    ctx.fillStyle = col;
+    ctx.beginPath();
+    ctx.roundRect(x + pad, by, lb, grueso, grueso / 2);
+    ctx.fill();
+    // Destello en la mayor al terminar de crecer.
+    const llegada = fase(inicio + dur, 0.6);
+    if (b === mayor && llegada > 0 && llegada < 1) {
+      ctx.save();
+      ctx.globalAlpha *= Math.sin(llegada * Math.PI) * 0.55;
+      ctx.shadowColor = aclararHex(col, 0.5);
+      ctx.shadowBlur = 22 * u;
+      ctx.fillStyle = aclararHex(col, 0.35);
+      ctx.beginPath();
+      ctx.roundRect(x + pad, by, lb, grueso, grueso / 2);
+      ctx.fill();
+      ctx.restore();
+    }
+    const cuenta = Math.min(1, Math.max(0, r));
+    if (cuenta > 0.01) {
+      const vx = x + pad + lb + 14 * u;
+      const vy = by + grueso / 2;
+      ctx.textBaseline = 'middle';
+      ctx.font = fValor;
+      ctx.fillStyle = aclararHex(col, 0.22);
+      const txt = cifra(Math.round(b.valor * cuenta * 10) / 10);
+      ctx.fillText(txt, vx, vy + 2 * u);
+      if (e.sufijo) {
+        const ax = vx + ctx.measureText(txt).width + 4 * u;
+        ctx.font = fSufijo;
+        ctx.fillStyle = 'rgba(243,236,224,0.7)';
+        ctx.fillText(e.sufijo.trim(), ax, vy + 6 * u);
+      }
+    }
   });
-  // Línea base
-  ctx.fillStyle = '#3A322A';
-  ctx.fillRect(x + pad, zonaY + zonaH, W - 2 * pad, 2 * u);
+  // Fuente al pie, al final de la animación.
+  if (e.fuente) {
+    ctx.globalAlpha = Math.min(1, op * 1.6) * suaveSalida(fase(0.55 + n * 0.22 + dur * 0.6, 0.5));
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'bottom';
+    ctx.font = `italic 400 ${Math.round(16 * u * s1)}px ${SANS}`;
+    ctx.fillStyle = 'rgba(243,236,224,0.55)';
+    ctx.fillText(`Fuente: ${e.fuente}`, x + pad, y + H - pad * 0.45, W - 2 * pad);
+  }
   ctx.restore();
 };
 

@@ -172,7 +172,7 @@ export const decodificar = (s) => {
 
 /** Texto apto para nombre de archivo o carpeta en Windows (sin < > : " / \\ | ? *, sin punto final, sin CON/NUL…). */
 export const nombreValido = (s, porDefecto = 'Mapa sin título', largo = 60) => {
-  let n = String(s ?? '').normalize('NFC').replace(/[<>:"/\\|?*\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ')
+  let n = String(s ?? '').normalize('NFC').replace(/(\d):(\d)/g, '$1×$2').replace(/[<>:"/\\|?*\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ')
     .trim().slice(0, largo).replace(/[. ]+$/, '').trim();
   if (!n || /^\.+$/.test(n)) n = porDefecto;
   if (/^(con|prn|aux|nul|com\d|lpt\d)(\..*)?$/i.test(n)) n = `${n}_`;
