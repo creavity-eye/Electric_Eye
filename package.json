@@ -14,6 +14,7 @@
     "datos": "python3 scripts/preparar-datos.py",
     "tematicas": "node scripts/preparar-tematicas.mjs",
     "prueba-hervor": "node scripts/prueba-hervor.mjs",
+    "prueba-servidor": "node scripts/prueba-servidor.mjs",
     "diagnostico-hervor": "node scripts/diagnostico-hervor.mjs"
   },
   "dependencies": {

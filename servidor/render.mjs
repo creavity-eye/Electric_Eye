@@ -2,7 +2,8 @@
 // El servidor abre un navegador oculto (Edge o Chrome del ordenador, sin ventana), carga render.html y
 // renderiza ahí el vídeo con el mismo motor que el editor. No hace falta tener la pestaña del editor
 // delante ni abierta: el vídeo termina solo en la carpeta de salidas.
-import {existsSync, readFileSync, writeFileSync} from 'node:fs';
+import {existsSync, readdirSync, readFileSync, writeFileSync} from 'node:fs';
+import {homedir} from 'node:os';
 import {dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {randomUUID} from 'node:crypto';
@@ -14,32 +15,46 @@ if (process.env.EE_RENDER_SS) ajustes.set('ss', process.env.EE_RENDER_SS);
 if (process.env.EE_RENDER_TRILINEAL) ajustes.set('trilineal', process.env.EE_RENDER_TRILINEAL);
 if (process.env.EE_RENDER_OCULTAR) ajustes.set('ocultar', process.env.EE_RENDER_OCULTAR); // diagnóstico de hervor
 if (process.env.EE_RENDER_ANTES) ajustes.set('antes', process.env.EE_RENDER_ANTES); // todo como antes de los arreglos
-const URL_RENDER = `http://127.0.0.1:5174/render.html${ajustes.size ? `?${ajustes}` : ''}`;
+const PUERTO_WEB = Number(process.env.EE_PUERTO_WEB ?? 5174);
+const PUERTO_PUENTE = Number(process.env.EE_PUERTO ?? 5175);
+const URL_RENDER = `http://127.0.0.1:${PUERTO_WEB}/render.html${ajustes.size ? `?${ajustes}` : ''}`;
+// Solo para pruebas sin navegador (scripts/prueba-servidor.mjs): EE_RENDER_SIMULADO=<ms por fotograma> simula el render.
+const SIMULADO = Number(process.env.EE_RENDER_SIMULADO) || 0;
 // ── Tiempo de render: medir y estimar ───────────────────────────────────────────────────────────────────
-// Tras cada render se guarda cuánto tardó este ordenador por megapíxel dibujado (ancho×alto×supermuestreo²) y
-// cuánto tardó en arrancar. Antes del siguiente se estima con la mediana de los últimos: así nadie lanza a
-// ciegas un render de 7 horas. Sin medidas todavía, se usa una cifra prudente (se dice que es aproximada).
+// Tras cada render se guarda cuánto tardó este ordenador por megapíxel y POR VISTA dibujada (con desenfoque de
+// movimiento cada fotograma son 3 vistas: antes eso inflaba las medidas ×3 y estropeaba las estimaciones
+// siguientes). Antes del siguiente se estima con la mediana de los últimos: así nadie lanza a ciegas un render de
+// 7 horas. Sin medidas todavía, se usa una cifra prudente (y se dice que es aproximada).
 const RENDIMIENTO = join(dirname(fileURLToPath(import.meta.url)), '..', '.rendimiento.json');
 const LIMITE_AVISO = 15 * 60; // segundos: por encima, se avisa y se proponen ajustes más baratos
+// Cifras prudentes sin medidas propias (ms por megapíxel y por vista). Con tarjeta gráfica ≈18 (aproximada). Sin
+// ella (dibujo por software, SwiftShader): ≈25 000, medida en la auditoría de octubre de 2026 en un servidor Linux
+// (960×540, unos 13 s por fotograma). Son órdenes de magnitud, no promesas: la primera medida real las sustituye.
+const MS_MPX_GPU = 18;
+const MS_MPX_SOFTWARE = 25000;
 const leerRendimiento = () => {
   try {
-    return JSON.parse(readFileSync(RENDIMIENTO, 'utf8'));
+    const r = JSON.parse(readFileSync(RENDIMIENTO, 'utf8'));
+    return Array.isArray(r) ? r : [];
   } catch {
     return [];
   }
 };
 const ssPrevisto = (gpu) => Number(process.env.EE_RENDER_SS) || (gpu === false ? 1 : 2);
+/** Vistas que se dibujan por fotograma: 3 con desenfoque de movimiento (submuestreo), 1 sin él. */
+const vistasPorFotograma = (p) => (p?.opciones?.desenfoqueMovimiento ? 3 : 1);
 const mediana = (xs) => {
-  const o = [...xs].sort((a, b) => a - b);
+  const o = xs.filter((x) => Number.isFinite(x)).sort((a, b) => a - b);
   return o.length ? o[Math.floor(o.length / 2)] : null;
 };
 const guardarRendimiento = (t) => {
-  if (!t.inicioFotogramas || !t.hecho || !t.medida) return;
-  const {ancho, alto, fps} = t.medida;
+  if (SIMULADO || !t.inicioFotogramas || !t.hecho || !t.medida) return;
+  const {ancho, alto, fps, vistas} = t.medida;
   const ss = ssPrevisto(t.gpu);
-  const msFotograma = (t.fin - t.inicioFotogramas) / t.hecho;
-  const r = {fecha: new Date().toISOString(), tarjeta: t.tarjeta, gpu: !!t.gpu, ancho, alto, fps, ss, fotogramas: t.hecho,
-    msPorMpx: +(msFotograma / ((ancho * alto * ss * ss) / 1e6)).toFixed(2), arranqueS: Math.round((t.inicioFotogramas - t.inicio) / 1000)};
+  const msFotograma = (t.fin - t.inicioFotogramas) / Math.max(1, t.hecho - 1); // el primero termina al marcar el inicio
+  const mpx = (ancho * alto * ss * ss) / 1e6;
+  const r = {fecha: new Date().toISOString(), tarjeta: t.tarjeta, gpu: !!t.gpu, ancho, alto, fps, ss, vistas, fotogramas: t.hecho,
+    msPorMpxVista: +(msFotograma / vistas / mpx).toFixed(2), arranqueS: Math.round((t.inicioFotogramas - t.inicio) / 1000)};
   try {
     writeFileSync(RENDIMIENTO, JSON.stringify([...leerRendimiento(), r].slice(-30), null, 1));
   } catch {
@@ -48,21 +63,30 @@ const guardarRendimiento = (t) => {
 };
 const fmt = (s) => (s < 90 ? `${Math.round(s)} s` : s < 5400 ? `${Math.round(s / 60)} min` : `${(s / 3600).toFixed(1)} h`);
 
-/** Cuánto tardará un proyecto en este ordenador, con qué base y, si es largo, qué abaratarlo. */
-export const estimarRender = (p) => {
+/**
+ * Cuánto tardará un proyecto en este ordenador, con qué base y, si es largo, qué abaratarlo.
+ * `gpu` (opcional): lo que se sabe de la tarjeta en este momento (al empezar un render se re-estima con ella).
+ */
+export const estimarRender = (p, {gpu: gpuSabida} = {}) => {
   const medidas = leerRendimiento();
-  const ultima = medidas.at(-1);
-  const mismas = medidas.filter((m) => m.tarjeta === ultima?.tarjeta).slice(-5);
-  const gpu = ultima ? ultima.gpu : null;
-  // Sin medidas: ≈18 ms por megapíxel con tarjeta gráfica (cifra prudente, no medida en este ordenador).
-  const msPorMpx = mediana(mismas.map((m) => m.msPorMpx)) ?? 18;
-  const arranque = mediana(mismas.map((m) => m.arranqueS)) ?? 40;
+  // Medidas por vista (nuevas). Las antiguas (msPorMpx por fotograma, quizá con desenfoque ×3) solo si no hay otras.
+  const nuevas = medidas.filter((m) => Number.isFinite(m.msPorMpxVista));
+  const usables = nuevas.length ? nuevas : medidas.filter((m) => Number.isFinite(m.msPorMpx));
+  const ultima = usables.at(-1);
+  const gpu = gpuSabida ?? (ultima ? ultima.gpu : null);
+  // Si se sabe que ahora no hay tarjeta pero las medidas son de una con tarjeta (o al revés), no sirven.
+  const mismas = usables.filter((m) => m.tarjeta === ultima?.tarjeta && (gpuSabida == null || m.gpu === gpuSabida)).slice(-5);
+  const medido = mediana(mismas.map((m) => m.msPorMpxVista ?? m.msPorMpx));
+  const msPorMpx = medido ?? (gpu === false ? MS_MPX_SOFTWARE : MS_MPX_GPU);
+  const arranque = mediana(mismas.map((m) => m.arranqueS)) ?? (gpu === false ? 120 : 40);
   const ancho = p?.ancho ?? 1920, alto = p?.alto ?? 1080, fps = p?.fps ?? 30, dur = p?.duracion ?? 0;
-  const calc = (a, h, f, ss) => arranque + dur * f * (msPorMpx * (a * h * ss * ss) / 1e6) / 1000;
+  const vistas = vistasPorFotograma(p);
+  const calc = (a, h, f, ss, v = vistas) => arranque + dur * f * v * (msPorMpx * (a * h * ss * ss) / 1e6) / 1000;
   const ss = ssPrevisto(gpu);
   const segundos = Math.round(calc(ancho, alto, fps, ss));
   const sugerencias = [];
   if (segundos > LIMITE_AVISO) {
+    if (vistas > 1) sugerencias.push({cambio: 'sin desenfoque de movimiento (×3 más rápido)', segundos: Math.round(calc(ancho, alto, fps, ss, 1))});
     if (fps > 30) sugerencias.push({cambio: `${fps} → 30 fps`, segundos: Math.round(calc(ancho, alto, 30, ss))});
     if (alto > 1080) {
       const k = 1080 / alto;
@@ -70,13 +94,66 @@ export const estimarRender = (p) => {
     }
     if (ss > 1) sugerencias.push({cambio: 'supermuestreo ×2 → ×1 (bordes algo menos finos)', segundos: Math.round(calc(ancho, alto, fps, 1))});
   }
-  return {segundos, texto: `≈ ${fmt(segundos)}`, base: mismas.length ? `medido en este ordenador (${mismas.length} render${mismas.length > 1 ? 's' : ''}, ${ultima.tarjeta})` : 'aproximado: aún no hay renders medidos en este ordenador',
-    largo: segundos > LIMITE_AVISO, sugerencias: sugerencias.map((x) => ({...x, texto: `${x.cambio}: ≈ ${fmt(x.segundos)}`}))};
+  const base = mismas.length && medido != null
+    ? `medido en este ordenador (${mismas.length} render${mismas.length > 1 ? 's' : ''}, ${ultima.tarjeta})`
+    : gpu === false ? 'aproximado: este ordenador dibuja sin tarjeta gráfica (por software) y aún no hay medidas propias'
+      : 'aproximado: aún no hay renders medidos en este ordenador';
+  const avisos = [];
+  if (gpu === false) avisos.push('Sin tarjeta gráfica: el render va por software y es muy lento (decenas de veces más). Si el PC tiene tarjeta, revisa los controladores.');
+  if (vistas > 1) avisos.push('Con desenfoque de movimiento cada fotograma se dibuja 3 veces.');
+  return {segundos, texto: `≈ ${fmt(segundos)}`, base, largo: segundos > LIMITE_AVISO, gpu, vistas, avisos,
+    sugerencias: sugerencias.map((x) => ({...x, texto: `${x.cambio}: ≈ ${fmt(x.segundos)}`}))};
 };
 
+// ── Trabajos y cola ─────────────────────────────────────────────────────────────────────────────────────
 const trabajos = new Map(); // id → estado del trabajo
 const cola = [];
 let enMarcha = null;
+const MAX_TERMINADOS = 40; // el mapa de trabajos no crece sin límite: se olvidan los terminados más antiguos
+const TERMINADAS = new Set(['listo', 'error', 'cancelado']);
+const recortarTrabajos = () => {
+  const terminados = [...trabajos.values()].filter((t) => TERMINADAS.has(t.fase));
+  for (const t of terminados.slice(0, Math.max(0, terminados.length - MAX_TERMINADOS))) trabajos.delete(t.id);
+};
+
+// Vigilante: si el render no avanza en este tiempo, se corta y la cola sigue (antes se quedaba bloqueada para
+// siempre). Por software (sin tarjeta) un solo fotograma puede tardar minutos: ahí el margen es mayor. Con un
+// ritmo ya medido, el margen nunca baja de 4 fotogramas. EE_RENDER_SIN_PROGRESO_S lo fija a mano.
+const SIN_PROGRESO_S = Number(process.env.EE_RENDER_SIN_PROGRESO_S) || 0;
+const limiteSinProgreso = (t) => {
+  if (SIN_PROGRESO_S) return SIN_PROGRESO_S * 1000;
+  const base = t.gpu === false ? 15 * 60 * 1000 : 120 * 1000;
+  const m = mediana(t.duraciones ?? []);
+  return Math.max(base, m ? 4 * m : 0);
+};
+// La página espera hasta 30 s por fotograma a que lleguen las teselas (src/exportar.ts). Un fotograma que tarda
+// eso más que lo normal agotó la espera (red caída): con 3 seguidos el vídeo saldría a medias, así que se para.
+const ESPERA_TESELAS_MS = 28000;
+const AGOTADOS_SEGUIDOS = 3;
+
+/** Directorios con navegadores de Playwright (Linux): la ruta exacta cambia con cada versión. */
+const chromiumsDePlaywright = () => {
+  const rutas = [];
+  try {
+    const p = chromium.executablePath();
+    if (p) rutas.push(p);
+  } catch {
+    /* sin navegador descargado */
+  }
+  const bases = [process.env.PLAYWRIGHT_BROWSERS_PATH, '/opt/pw-browsers', join(homedir(), '.cache', 'ms-playwright')].filter(Boolean);
+  for (const base of bases) {
+    let dirs = [];
+    try {
+      dirs = readdirSync(base).filter((d) => /^chromium-\d+$/.test(d)).sort((a, b) => Number(b.split('-')[1]) - Number(a.split('-')[1]));
+    } catch {
+      continue;
+    }
+    for (const d of dirs) for (const sub of ['chrome-linux', 'chrome-linux64']) rutas.push(join(base, d, sub, 'chrome'));
+    rutas.push(join(base, 'chromium'));
+  }
+  rutas.push('/usr/bin/chromium', '/usr/bin/chromium-browser', '/usr/bin/google-chrome');
+  return [...new Set(rutas)].filter((p) => existsSync(p));
+};
 
 /** Navegadores a probar, en orden. En Windows siempre está Edge. EE_NAVEGADOR permite fijar uno. */
 const opcionesNavegador = () => {
@@ -90,7 +167,8 @@ const opcionesNavegador = () => {
   const conVentana = process.platform !== 'linux' && !process.env.EE_RENDER_OCULTO;
   if (conVentana) comunes.push('--window-position=-32000,-32000', '--window-size=1280,800', '--no-first-run', '--no-default-browser-check');
   const lista = [];
-  const poner = (o, extra = []) => lista.push({...o, headless: !conVentana, args: [...comunes, ...extra]});
+  // Con límite: un navegador que no arranca no debe dejar la cola esperando (Playwright espera 3 min por defecto).
+  const poner = (o, extra = []) => lista.push({...o, timeout: 60000, headless: !conVentana, args: [...comunes, ...extra]});
   if (process.env.EE_NAVEGADOR) poner({executablePath: process.env.EE_NAVEGADOR});
   if (process.platform === 'win32') {
     // DirectX 11 primero; si el navegador cae a software, se prueba con su configuración de fábrica y luego Chrome.
@@ -106,9 +184,7 @@ const opcionesNavegador = () => {
     const sw = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
     poner({channel: 'chrome'}, sw);
     poner({channel: 'chromium'}, sw);
-    for (const p of ['/opt/pw-browsers/chromium-1194/chrome-linux/chrome', '/usr/bin/chromium', '/usr/bin/google-chrome']) {
-      if (existsSync(p)) poner({executablePath: p}, sw);
-    }
+    for (const p of chromiumsDePlaywright()) poner({executablePath: p}, sw);
   }
   return lista;
 };
@@ -123,58 +199,226 @@ const leerTarjeta = (pag) => pag.evaluate(() => {
   return String(ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER));
 }).catch(() => 'desconocida');
 
-/** Abre el primer navegador que dibuje con la tarjeta gráfica. Si todos caen a software, usa el primero que abrió. */
-const abrirNavegador = async () => {
+const esperarMs = (ms) => new Promise((ok) => setTimeout(ok, ms).unref?.());
+
+/**
+ * Cierra un navegador del render: primero con educación y, si en 5 s no se cierra (página colgada dibujando por
+ * software), se mata el proceso. Así nunca queda un navegador huérfano ni la cola esperando a que se cierre.
+ */
+const cerrarNavegador = async ({nav, servidor}) => {
+  await Promise.race([nav?.close().catch(() => undefined), esperarMs(3000)]);
+  const cerrado = await Promise.race([servidor?.close().then(() => true, () => false), esperarMs(5000).then(() => false)]);
+  if (!cerrado) await Promise.race([servidor?.kill().catch(() => undefined), esperarMs(10000)]);
+};
+
+/**
+ * Lanza un navegador como "servidor" de Playwright (así se puede matar su proceso si se cuelga) y se conecta a él.
+ */
+const lanzar = async (o) => {
+  const servidor = await chromium.launchServer(o);
+  try {
+    const nav = await chromium.connect(servidor.wsEndpoint(), {timeout: 30000});
+    return {nav, servidor};
+  } catch (e) {
+    await servidor.kill().catch(() => undefined);
+    throw e;
+  }
+};
+
+/**
+ * Abre el primer navegador que dibuje con la tarjeta gráfica. Si todos caen a software, usa el primero que abrió.
+ * `abortado()` corta la búsqueda (render cancelado o colgado); `abierto(n)` registra cada navegador para cerrarlo.
+ */
+const abrirNavegador = async (abortado = () => false, abierto = () => undefined) => {
   let ultimo;
   let reserva = null;
   for (const o of opcionesNavegador()) {
-    let nav;
+    if (abortado()) break;
+    let lanzado;
     try {
-      nav = await chromium.launch(o);
-      const pag = await nav.newPage({viewport: {width: 1280, height: 800}});
+      lanzado = await lanzar(o);
+      abierto(lanzado);
+      const pag = await lanzado.nav.newPage({viewport: {width: 1280, height: 800}});
       const tarjeta = await leerTarjeta(pag);
       if (!SOFTWARE.test(tarjeta) || process.platform === 'linux') {
-        await reserva?.nav.close().catch(() => undefined);
-        return {nav, pag, tarjeta, gpu: !SOFTWARE.test(tarjeta)};
+        if (reserva) await cerrarNavegador(reserva);
+        return {...lanzado, pag, tarjeta, gpu: !SOFTWARE.test(tarjeta)};
       }
       console.log(`  [render] ${o.channel ?? 'navegador'} dibuja por software (${tarjeta}); pruebo otra configuración.`);
-      if (!reserva) reserva = {nav, pag, tarjeta, gpu: false};
-      else await nav.close();
+      if (!reserva) reserva = {...lanzado, pag, tarjeta, gpu: false};
+      else await cerrarNavegador(lanzado);
     } catch (e) {
       ultimo = e;
-      await nav?.close().catch(() => undefined);
+      if (lanzado) await cerrarNavegador(lanzado);
     }
   }
   if (reserva) return reserva;
-  throw new Error(`No encontré Edge ni Chrome para renderizar en segundo plano (${String(ultimo?.message ?? ultimo).split('\n')[0]}).`);
+  throw new Error(`No encontré Edge ni Chrome para renderizar en segundo plano (${String(ultimo?.message ?? ultimo ?? 'cancelado').split('\n')[0]}).`);
 };
 
 const publico = (t) => {
-  const {cancelar: _c, proyecto: _p, medida: _m, ...resto} = t; // sin el proyecto entero: la respuesta debe ser ligera
+  // Sin el proyecto entero ni el control interno: la respuesta debe ser ligera.
+  const {cancelar: _c, proyecto: _p, medida: _m, control: _k, duraciones: _d, ultimoLatido: _u, ultimoFotograma: _f, agotados: _a, ...resto} = t;
   // Lo que falta se estima con el ritmo real de fotogramas (sin contar la carga del mapa).
-  const ritmo = t.inicioFotogramas && t.hecho >= 3 ? (Date.now() - t.inicioFotogramas) / 1000 / t.hecho : null;
-  const restante = t.fin ? null : ritmo ? Math.round(ritmo * Math.max(0, t.total - t.hecho))
-    : t.estimado ? Math.max(0, t.estimado.segundos - Math.round((Date.now() - t.inicio) / 1000)) : null;
-  return {...resto, segundos: Math.round(((t.fin ?? Date.now()) - t.inicio) / 1000), restante};
+  // (inicioFotogramas se marca al terminar el primer fotograma: desde ahí van hecho − 1.)
+  const ritmo = t.inicioFotogramas && t.hecho >= 3 ? (Date.now() - t.inicioFotogramas) / 1000 / (t.hecho - 1) : null;
+  const enCola = t.fase === 'en cola';
+  const restante = t.fin ? null : enCola ? t.estimado?.segundos ?? null
+    : ritmo ? Math.round(ritmo * Math.max(0, t.total - t.hecho))
+      : t.estimado ? Math.max(0, t.estimado.segundos - Math.round((Date.now() - t.inicio) / 1000)) : null;
+  return {...resto, segundos: enCola ? 0 : Math.round(((t.fin ?? Date.now()) - t.inicio) / 1000), restante};
 };
+
+/** Aviso del puente si D: falló y se guardó en la carpeta local (para decirlo junto al vídeo). */
+const avisoDelPuente = async () => {
+  try {
+    const r = await fetch(`http://127.0.0.1:${PUERTO_PUENTE}/salud`, {signal: AbortSignal.timeout(3000)});
+    return (await r.json()).aviso?.texto ?? null;
+  } catch {
+    return null;
+  }
+};
+
+/**
+ * Parámetros extra de /guardar para un trabajo con carpeta fija (lotes de escenarios):
+ * "<salidas>/Escenarios/01 Título/Título · Horizontal.mp4".
+ */
+const destinoFijo = (t) => (t.carpeta ? {carpeta: t.carpeta, archivo: t.archivo} : null);
+
+/** Motor real: navegador oculto con render.html. */
+const motorNavegador = async (t, ctl) => {
+  const abierto = await abrirNavegador(() => ctl.abortado, (lanzado) => {
+    ctl.latido();
+    ctl.alCerrar(() => cerrarNavegador(lanzado));
+  });
+  ctl.comprobar(); // cancelado mientras se abría el navegador
+  const pag = abierto.pag;
+  t.tarjeta = abierto.tarjeta;
+  t.gpu = abierto.gpu;
+  console.log(`  Render con: ${abierto.tarjeta}${abierto.gpu ? '' : ' (sin tarjeta gráfica: irá lento)'}`);
+  // Con la tarjeta ya conocida, la estimación se rehace (sin tarjeta, la cifra de antes no vale).
+  if (t.estimado?.gpu !== abierto.gpu) t.estimado = estimarRender(t.proyecto, {gpu: abierto.gpu});
+  pag.on('console', (m) => {
+    if (m.type() === 'error') console.log(`  [render] ${m.text().slice(0, 200)}`);
+  });
+  pag.on('crash', () => ctl.abortar(new Error('La página del render se cerró de golpe (falta de memoria o de la tarjeta gráfica).')));
+  await pag.exposeFunction('eeProgreso', (hecho, total, fase) => ctl.progreso(hecho, total, fase));
+  // La página sube el vídeo al puente (/guardar) como siempre. Aquí se le añade, en los lotes, la carpeta y el nombre
+  // fijos, y se dirige al puerto del puente en uso (EE_PUERTO; la página lo tiene fijo en 5175).
+  const fijo = destinoFijo(t);
+  await pag.route((u) => u.pathname === '/guardar' && u.hostname === '127.0.0.1', (ruta) => {
+    const u = new URL(ruta.request().url());
+    u.port = String(PUERTO_PUENTE);
+    if (fijo) {
+      u.searchParams.delete('trabajo');
+      u.searchParams.set('carpeta', fijo.carpeta);
+      u.searchParams.set('archivo', fijo.archivo);
+    }
+    return ruta.continue({url: u.toString()});
+  });
+  ctl.latido();
+  await pag.goto(URL_RENDER, {waitUntil: 'load', timeout: 90000});
+  ctl.latido();
+  await pag.waitForFunction(() => typeof window.eeRender === 'function', null, {timeout: 60000});
+  ctl.comprobar(); // cancelado mientras cargaba la página
+  // Desde aquí se cancela con suavidad: la página para en el siguiente fotograma y cierra el archivo.
+  t.cancelar = async () => pag.evaluate(() => (window.eeCancelar = true)).catch(() => undefined);
+  // EE_RENDER_FPS: solo para pruebas en máquinas sin tarjeta gráfica (renderiza a menos fotogramas por segundo).
+  if (process.env.EE_RENDER_FPS) t.proyecto = {...t.proyecto, fps: Number(process.env.EE_RENDER_FPS)};
+  // EE_RENDER_ANCHO: igual, a menos resolución (misma composición; solo cambia la nitidez).
+  if (process.env.EE_RENDER_ANCHO) {
+    const k = Number(process.env.EE_RENDER_ANCHO) / t.proyecto.ancho;
+    if (k < 1) t.proyecto = {...t.proyecto, ancho: Math.round(t.proyecto.ancho * k / 2) * 2, alto: Math.round(t.proyecto.alto * k / 2) * 2};
+  }
+  t.medida = {ancho: t.proyecto.ancho, alto: t.proyecto.alto, fps: t.proyecto.fps, vistas: vistasPorFotograma(t.proyecto)};
+  ctl.comprobar();
+  return await pag.evaluate(([p, ancho, vista, nombre]) => window.eeRender(p, ancho, vista, nombre),
+    [t.proyecto, t.anchoCss, t.vista, t.nombre]);
+};
+
+/** Motor simulado (solo pruebas, EE_RENDER_SIMULADO): mismos pasos y tiempos cortos, sin navegador. */
+const motorSimulado = async (t, ctl) => {
+  const esperar = (ms) => new Promise((ok) => setTimeout(ok, ms));
+  const preparar = Number(process.env.EE_RENDER_SIMULADO_PREPARAR ?? 800);
+  for (let ms = 0; ms < preparar; ms += 50) {
+    await esperar(50);
+    ctl.comprobar();
+  }
+  t.tarjeta = 'simulada';
+  t.gpu = true;
+  ctl.progreso(0, 1, 'Cargando mapa');
+  // "[colgar]" en el nombre simula una página colgada (para probar el vigilante).
+  if (String(t.proyecto?.nombre).includes('[colgar]')) await new Promise(() => undefined);
+  t.cancelar = async () => void (t.cancelSuave = true);
+  t.medida = {ancho: t.proyecto.ancho, alto: t.proyecto.alto, fps: t.proyecto.fps, vistas: vistasPorFotograma(t.proyecto)};
+  const total = Math.max(1, Math.round(t.proyecto.duracion * t.proyecto.fps));
+  for (let i = 0; i < total; i++) {
+    if (t.cancelSuave) throw new Error('Exportación cancelada');
+    await esperar(SIMULADO);
+    ctl.comprobar();
+    ctl.progreso(i + 1, total, 'Renderizando');
+  }
+  ctl.progreso(total, total, 'Cerrando archivo');
+  // Sube un archivo pequeño al puente igual que la página (así se prueba la carpeta y el respaldo de D:).
+  const q = new URLSearchParams({nombre: `${t.nombre}.webm`});
+  const fijo = destinoFijo(t);
+  if (fijo) {
+    q.set('carpeta', fijo.carpeta);
+    q.set('archivo', fijo.archivo);
+  }
+  const r = await fetch(`http://127.0.0.1:${PUERTO_PUENTE}/guardar?${q}`, {method: 'POST', body: Buffer.from('vídeo simulado')});
+  if (!r.ok) throw new Error(`El servidor local no pudo guardar (${r.status})`);
+  return {ruta: (await r.json()).ruta, codec: 'simulado', mb: 0, calidad: null, codificador: 'simulado'};
+};
+
+const motor = SIMULADO ? motorSimulado : motorNavegador;
 
 const ejecutar = async (t) => {
   enMarcha = t;
   t.fase = 'preparando';
   t.inicio = Date.now();
-  let nav;
-  try {
-    const abierto = await abrirNavegador();
-    nav = abierto.nav;
-    const pag = abierto.pag;
-    t.tarjeta = abierto.tarjeta;
-    t.gpu = abierto.gpu;
-    console.log(`  Render con: ${abierto.tarjeta}${abierto.gpu ? '' : ' (sin tarjeta gráfica: irá lento)'}`);
-    pag.on('console', (m) => {
-      if (m.type() === 'error') console.log(`  [render] ${m.text().slice(0, 200)}`);
-    });
-    await pag.exposeFunction('eeProgreso', (hecho, total, fase) => {
-      if (fase === 'Renderizando' && !t.inicioFotogramas) t.inicioFotogramas = Date.now();
+  t.duraciones = [];
+  t.agotados = 0;
+  // Control del trabajo: latido del vigilante, aborto (cancelar o colgado) y lo que hay que cerrar al terminar.
+  const cierres = [];
+  let cerrado = false;
+  let abortar;
+  const corte = new Promise((_, mal) => (abortar = mal));
+  corte.catch(() => undefined);
+  const ctl = t.control = {
+    abortado: false,
+    abortar: (e) => {
+      if (ctl.abortado) return;
+      ctl.abortado = true;
+      abortar(e);
+    },
+    comprobar: () => {
+      if (t.cancelado) ctl.abortar(new Error('Render cancelado'));
+      if (ctl.abortado) throw new Error('Render detenido');
+    },
+    // Lo que se abra después de terminar (un navegador que tardó en arrancar) se cierra al momento.
+    alCerrar: (f) => (cerrado ? void Promise.resolve().then(f).catch(() => undefined) : cierres.push(f)),
+    latido: () => (t.ultimoLatido = Date.now()),
+    progreso: (hecho, total, fase) => {
+      if (ctl.abortado) return; // avisos tardíos de una página que se está cerrando
+      const ahora = Date.now();
+      t.ultimoLatido = ahora;
+      if (fase === 'Renderizando') {
+        if (!t.inicioFotogramas) t.inicioFotogramas = ahora;
+        else if (hecho > (t.hecho ?? 0) && t.ultimoFotograma) {
+          // ¿Este fotograma agotó la espera de teselas? (tarda ~30 s más que lo normal)
+          const dur = (ahora - t.ultimoFotograma) / Math.max(1, hecho - t.hecho);
+          const normal = mediana(t.duraciones) ?? 0;
+          t.agotados = t.duraciones.length >= 3 && dur >= normal + ESPERA_TESELAS_MS ? t.agotados + 1 : 0;
+          t.duraciones.push(dur);
+          if (t.duraciones.length > 60) t.duraciones.shift();
+          if (t.agotados >= AGOTADOS_SEGUIDOS) {
+            ctl.abortar(new Error(`${AGOTADOS_SEGUIDOS} fotogramas seguidos esperaron en vano a que cargara el mapa (¿sin internet?). ` +
+              'Paro el render para no hacer un vídeo a medias; revisa la conexión y vuelve a lanzarlo.'));
+          }
+        }
+        t.ultimoFotograma = ahora;
+      }
       t.hecho = hecho;
       t.total = total;
       // En la ventana negra: avance cada 10 %.
@@ -185,57 +429,109 @@ const ejecutar = async (t) => {
         console.log(`  Render ${decena * 10} % · ${p.segundos} s${p.restante != null ? ` · quedan ~${p.restante} s` : ''}`);
       }
       t.fase = fase === 'Renderizando' ? 'renderizando' : t.fase === 'renderizando' ? 'cerrando' : 'preparando';
-    });
-    await pag.goto(URL_RENDER, {waitUntil: 'load'});
-    await pag.waitForFunction(() => typeof window.eeRender === 'function', null, {timeout: 60000});
-    t.cancelar = async () => pag.evaluate(() => (window.eeCancelar = true)).catch(() => undefined);
-    // EE_RENDER_FPS: solo para pruebas en máquinas sin tarjeta gráfica (renderiza a menos fotogramas por segundo).
-    if (process.env.EE_RENDER_FPS) t.proyecto = {...t.proyecto, fps: Number(process.env.EE_RENDER_FPS)};
-    // EE_RENDER_ANCHO: igual, a menos resolución (misma composición; solo cambia la nitidez).
-    if (process.env.EE_RENDER_ANCHO) {
-      const k = Number(process.env.EE_RENDER_ANCHO) / t.proyecto.ancho;
-      if (k < 1) t.proyecto = {...t.proyecto, ancho: Math.round(t.proyecto.ancho * k / 2) * 2, alto: Math.round(t.proyecto.alto * k / 2) * 2};
+    },
+  };
+  ctl.latido();
+  const vigilante = setInterval(() => {
+    const limite = limiteSinProgreso(t);
+    if (Date.now() - t.ultimoLatido > limite) {
+      ctl.abortar(new Error(`El render no avanzó en ${Math.round(limite / 1000)} s (navegador colgado). Lo he parado y sigo con la cola; vuelve a lanzarlo.`));
     }
-    t.medida = {ancho: t.proyecto.ancho, alto: t.proyecto.alto, fps: t.proyecto.fps};
-    const r = await pag.evaluate(([p, ancho, vista, nombre]) => window.eeRender(p, ancho, vista, nombre),
-      [t.proyecto, t.anchoCss, t.vista, t.nombre]);
+  }, 1000);
+  vigilante.unref?.();
+  try {
+    const trabajo = motor(t, ctl);
+    trabajo.catch(() => undefined); // si gana el corte, el motor puede fallar después: sin promesas sueltas
+    const r = await Promise.race([trabajo, corte]);
     Object.assign(t, {fase: 'listo', ruta: r.ruta, codec: r.codec, mb: r.mb, calidad: r.calidad, codificador: r.codificador,
       // Si este ordenador renderiza a menos fps o resolución (EE_RENDER_FPS / EE_RENDER_ANCHO), se dice: así nadie se
       // extraña de que el vídeo tenga menos fotogramas de los que pide el proyecto.
       ...(process.env.EE_RENDER_FPS || process.env.EE_RENDER_ANCHO
         ? {nota: `Render de prueba en este ordenador: ${t.proyecto.ancho}×${t.proyecto.alto} a ${t.proyecto.fps} fps (el proyecto pide más).`} : {})});
     t.fin = Date.now();
+    t.aviso = await avisoDelPuente();
     guardarRendimiento(t);
     console.log(`  Vídeo listo en ${Math.round((Date.now() - t.inicio) / 1000)} s (estimado: ${t.estimado?.texto ?? '?'}): ${r.ruta}`);
+    if (t.aviso) console.log(`  ⚠ ${t.aviso}`);
   } catch (e) {
     t.fase = t.cancelado ? 'cancelado' : 'error';
-    t.error = String(e?.message ?? e).split('\n')[0];
-    console.log(`  El render falló: ${t.error}`);
+    t.error = t.cancelado ? 'Cancelado' : String(e?.message ?? e).split('\n')[0];
+    console.log(`  El render ${t.cancelado ? 'se canceló' : `falló: ${t.error}`}`);
   } finally {
+    // Pase lo que pase, la cola se libera y sigue con el siguiente.
+    clearInterval(vigilante);
+    ctl.abortado = true;
     t.fin = Date.now();
     delete t.proyecto; // no guardar el proyecto entero en memoria
-    await nav?.close().catch(() => undefined);
+    delete t.cancelar;
+    delete t.control;
+    cerrado = true;
+    // Navegadores cerrados (o matados) con tiempo máximo: la cola nunca espera a un navegador colgado.
+    await Promise.race([Promise.all(cierres.map((cerrar) => Promise.resolve().then(cerrar).catch(() => undefined))), esperarMs(20000)]);
     enMarcha = null;
-    const siguiente = cola.shift();
-    if (siguiente) void ejecutar(siguiente);
+    recortarTrabajos();
+    siguiente();
   }
+};
+
+/** Arranca el siguiente de la cola (si no hay otro en marcha). */
+const siguiente = () => {
+  if (enMarcha) return;
+  const t = cola.shift();
+  if (t) void ejecutar(t).catch((e) => console.log(`  [render] Error inesperado: ${e?.message ?? e}`));
 };
 
 const slug = (s) => String(s || 'mapa').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
   .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) || 'mapa';
 
-/** Encarga un render. Devuelve el trabajo al momento; el vídeo se hace en segundo plano. */
-export const encargarRender = ({proyecto, anchoCss, vista}) => {
+/** Nombre de la pieza sin la coletilla de formato ("El mundo en 2026 (9:16)" → "El mundo en 2026"). */
+const nombreSinFormato = (n) => String(n ?? '').replace(/\s*[([]\s*(\d+\s*[:x×]\s*\d+|horizontal|vertical)\s*[)\]]\s*$/i, '').trim();
+/** Horizontal | Vertical según el formato del proyecto. */
+const orientacion = (p) => (Number(p?.alto) > Number(p?.ancho) ? 'Vertical' : 'Horizontal');
+
+/** ¿Se puede renderizar? Devuelve el motivo si no. */
+const problemaProyecto = (p) => {
+  if (!p || typeof p !== 'object') return 'Falta el proyecto';
+  if (!(Number(p.ancho) > 0 && Number(p.alto) > 0)) return 'El proyecto no tiene ancho y alto';
+  if (!(Number(p.duracion) > 0)) return 'El proyecto no tiene duración';
+  return null;
+};
+
+/**
+ * Encarga un render. Devuelve el trabajo al momento; el vídeo se hace en segundo plano.
+ * Con `carpeta` (ruta relativa dentro de salidas, p. ej. "Escenarios/01 El mundo en 2026") el vídeo se guarda ahí
+ * como "<Nombre> · <Horizontal|Vertical>.mp4" en vez de en la carpeta de la pieza. `escenario: {n, titulo}` la arma sola.
+ */
+export const encargarRender = ({proyecto, anchoCss, vista, carpeta, nombre, escenario}) => {
+  const problema = problemaProyecto(proyecto);
+  if (problema) throw Object.assign(new Error(problema), {codigo: 400});
   const hora = new Date().toTimeString().slice(0, 5).replace(':', '');
+  if (!carpeta && escenario?.titulo) carpeta = `Escenarios/${String(escenario.n ?? '').padStart(2, '0')} ${escenario.titulo}`.replace('/ ', '/');
+  const base = nombre || nombreSinFormato(proyecto.nombre) || 'Mapa sin título';
   const t = {id: randomUUID().slice(0, 8), nombre: `${slug(proyecto?.nombre)}-${hora}`, fase: 'en cola', hecho: 0,
     total: Math.round((proyecto?.duracion ?? 0) * (proyecto?.fps ?? 30)), ruta: null, error: null,
-    inicio: Date.now(), proyecto, anchoCss: anchoCss || 960, vista: vista ?? null,
+    encargado: Date.now(), inicio: Date.now(), proyecto, anchoCss: Number(anchoCss) || 960, vista: vista ?? null,
+    titulo: proyecto?.nombre ?? null,
+    ...(carpeta ? {carpeta: String(carpeta), archivo: `${base} · ${orientacion(proyecto)}`} : {}),
     formato: `${proyecto?.ancho}×${proyecto?.alto} · ${proyecto?.fps} fps`, estimado: estimarRender(proyecto)};
-  console.log(`  Render encargado: ${t.formato} · ${t.estimado.texto} (${t.estimado.base})`);
+  console.log(`  Render encargado: ${t.formato} · ${t.estimado.texto} (${t.estimado.base})${t.carpeta ? ` → ${t.carpeta}` : ''}`);
   trabajos.set(t.id, t);
-  if (enMarcha) cola.push(t);
-  else void ejecutar(t);
+  cola.push(t);
+  siguiente();
   return publico(t);
+};
+
+/** Encarga varios renders seguidos (lote). Los que no valen se devuelven con su error; los demás van a la cola. */
+export const encargarLote = (lista) => {
+  if (!Array.isArray(lista) || !lista.length) throw Object.assign(new Error('Falta la lista de proyectos'), {codigo: 400});
+  if (lista.length > 100) throw Object.assign(new Error('Como mucho 100 proyectos por lote'), {codigo: 400});
+  return lista.map((d, i) => {
+    try {
+      return encargarRender(d ?? {});
+    } catch (e) {
+      return {indice: i, fase: 'rechazado', error: e.message};
+    }
+  });
 };
 
 export const estadoRender = (id) => {
@@ -243,14 +539,43 @@ export const estadoRender = (id) => {
   return t ? publico(t) : null;
 };
 
+/** La cola entera: en marcha, en cola (con cuándo empieza) y los últimos terminados. */
+export const colaRender = () => {
+  const activo = enMarcha ? publico(enMarcha) : null;
+  let espera = activo?.restante ?? 0;
+  const enCola = cola.map((t, i) => {
+    const p = {...publico(t), posicion: i + 1, empiezaEn: espera};
+    espera += p.restante ?? 0;
+    return p;
+  });
+  const terminados = [...trabajos.values()].filter((t) => TERMINADAS.has(t.fase)).slice(-MAX_TERMINADOS).reverse().map(publico);
+  return {enMarcha: activo, cola: enCola, terminados, restanteTotal: espera,
+    trabajos: [...(activo ? [activo] : []), ...enCola, ...terminados]};
+};
+
 export const cancelarRender = async (id) => {
   const t = id ? trabajos.get(id) : enMarcha;
   if (!t) return null;
+  if (TERMINADAS.has(t.fase)) return publico(t);
   t.cancelado = true;
   const i = cola.indexOf(t);
   if (i >= 0) {
     cola.splice(i, 1);
     t.fase = 'cancelado';
-  } else await t.cancelar?.();
+    t.error = 'Cancelado';
+    t.fin = Date.now();
+    delete t.proyecto;
+  } else if (t === enMarcha) {
+    if (t.cancelar && t.fase === 'renderizando') {
+      // Renderizando: se le pide a la página parar con suavidad (cierra el archivo); si en 20 s no para, se corta.
+      // Sin esperar la respuesta: una página que dibuja por software puede tardar en atender.
+      const ctl = t.control;
+      setTimeout(() => ctl?.abortar(new Error('Render cancelado')), 20000).unref?.();
+      void t.cancelar();
+    } else {
+      // Aún preparando (abriendo el navegador, cargando la página o el mapa) o cerrando: se corta ya.
+      t.control?.abortar(new Error('Render cancelado'));
+    }
+  }
   return publico(t);
 };

@@ -6,12 +6,13 @@ import {createReadStream, existsSync, statSync} from 'node:fs';
 import {createServer} from 'node:http';
 import {extname, join, normalize, sep} from 'node:path';
 import {manejarChat, reiniciarChat} from './chat.mjs';
-import {cancelarRender, encargarRender, estadoRender, estimarRender} from './render.mjs';
-import {iniciarPuente, puenteActivo, PUERTO} from './puente.mjs';
+import {cancelarRender, colaRender, encargarLote, encargarRender, estadoRender, estimarRender} from './render.mjs';
+import {decodificar, hostPermitido, iniciarPuente, origenPermitido, puenteActivo, PUERTO, PUERTO_WEB} from './puente.mjs';
 
 const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
-const url = 'http://127.0.0.1:5174/';
+// EE_PUERTO_WEB solo para pruebas (scripts/prueba-servidor.mjs): el editor y el render usan 5174.
+const url = `http://127.0.0.1:${PUERTO_WEB}/`;
 
 /** Windows: termina los procesos que escuchan en un puerto. Devuelve si había alguno. */
 const liberarPuerto = (puerto) => {
@@ -33,12 +34,16 @@ const abrirNavegador = () => {
   spawn(abrir[0], abrir[1], {stdio: 'ignore', detached: true}).on('error', () => undefined).unref();
 };
 
+// Última red de seguridad: un fallo suelto se anota en la ventana negra en vez de cerrar Electric Eye entero.
+process.on('unhandledRejection', (e) => console.log(`  [aviso] Error sin capturar: ${e?.message ?? e}`));
+process.on('uncaughtException', (e) => console.log(`  [aviso] Error sin capturar: ${e?.message ?? e}`));
+
 // Si ya estaba abierto (otra ventana o una versión anterior), se apaga y se arranca de nuevo: así un
 // doble clic en el icono siempre deja en marcha la versión recién actualizada.
 console.log('\n  Arrancando Electric Eye...');
 const yaAbierto = await fetch(url, {signal: AbortSignal.timeout(1500)}).then((r) => r.ok, () => false);
 if (yaAbierto) {
-  if (process.platform === 'win32' && liberarPuerto(5174)) {
+  if (process.platform === 'win32' && liberarPuerto(PUERTO_WEB)) {
     console.log('\n  Cerrando la sesión anterior de Electric Eye...');
     await new Promise((r) => setTimeout(r, 1500));
   } else {
@@ -80,8 +85,19 @@ const TIPOS = {
   '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.ico': 'image/x-icon',
   '.woff2': 'font/woff2', '.ttf': 'font/ttf', '.wasm': 'application/wasm',
 };
-const web = createServer((req, res) => {
-  const ruta = decodeURIComponent(new URL(req.url ?? '/', url).pathname);
+/** Envía un archivo; si falla al leerlo (borrado, disco que falla), corta esa respuesta sin tumbar el servidor. */
+const enviar = (archivo, res) => createReadStream(archivo).on('error', () => {
+  if (!res.headersSent) res.writeHead(500);
+  res.end();
+}).pipe(res);
+const atender = (req, res) => {
+  const ruta = decodificar(new URL(req.url ?? '/', url).pathname);
+  // Una dirección mal codificada (%E0%A4%A) tumbaba el servidor con URIError: ahora es un 400.
+  if (ruta === null) return res.writeHead(400, {'Content-Type': 'text/plain; charset=utf-8'}).end('Dirección mal codificada');
+  // La API solo para el editor: otra web abierta en el navegador no puede lanzar el chat ni renders.
+  if (ruta.startsWith('/api/') && (!origenPermitido(req) || !hostPermitido(req, PUERTO_WEB))) {
+    return res.writeHead(403, {'Content-Type': 'application/json; charset=utf-8'}).end(JSON.stringify({error: 'Origen no permitido'}));
+  }
   // Chat integrado: el editor manda el mensaje y recibe el avance de Claude línea a línea.
   if (ruta === '/api/chat' && req.method === 'POST') {
     let cuerpo = '';
@@ -94,7 +110,10 @@ const web = createServer((req, res) => {
         /* cuerpo vacío o roto */
       }
       if (!mensaje) return res.writeHead(400).end('Mensaje vacío');
-      manejarChat(mensaje, res);
+      manejarChat(mensaje, res).catch((e) => {
+        console.log(`  [chat] ${e?.message ?? e}`);
+        res.end();
+      });
     });
     return;
   }
@@ -114,18 +133,28 @@ const web = createServer((req, res) => {
         ok({});
       }
     });
+    req.on('error', () => ok({}));
   });
+  // Errores de la API: 400 si el encargo no vale, 500 si falló el servidor (nunca se cae el proceso).
+  const fallo = (e) => json(e?.codigo ?? 500, {error: String(e?.message ?? e)});
   if (ruta === '/api/render' && req.method === 'POST') {
-    void leer().then((d) => (d.proyecto ? json(200, encargarRender(d)) : json(400, {error: 'Falta el proyecto'})));
+    void leer().then((d) => (d.proyecto ? json(200, encargarRender(d)) : json(400, {error: 'Falta el proyecto'}))).catch(fallo);
     return;
   }
+  // Cola de render: varios vídeos seguidos (p. ej. los escenarios en horizontal y vertical).
+  // {proyectos: [{proyecto, anchoCss, carpeta?, nombre?, escenario?: {n, titulo}}]} → lista de trabajos encolados.
+  if (ruta === '/api/render/lote' && req.method === 'POST') {
+    void leer().then((d) => json(200, {trabajos: encargarLote(d.proyectos), cola: colaRender()})).catch(fallo);
+    return;
+  }
+  if (ruta === '/api/render/cola' && req.method === 'GET') return json(200, colaRender());
   if (ruta === '/api/render/estimar' && req.method === 'POST') {
-    void leer().then((d) => json(200, estimarRender(d.proyecto ?? d)));
+    void leer().then((d) => json(200, estimarRender(d.proyecto ?? d))).catch(fallo);
     return;
   }
   if (ruta === '/api/render/estado') return json(200, estadoRender(new URL(req.url, url).searchParams.get('id')) ?? {fase: 'ninguno'});
   if (ruta === '/api/render/cancelar' && req.method === 'POST') {
-    void leer().then(async (d) => json(200, (await cancelarRender(d.id)) ?? {fase: 'ninguno'}));
+    void leer().then(async (d) => json(200, (await cancelarRender(d.id)) ?? {fase: 'ninguno'})).catch(fallo);
     return;
   }
   if (ruta === '/api/abrir-salidas' && req.method === 'POST') {
@@ -144,14 +173,14 @@ const web = createServer((req, res) => {
     const propio = join(RAIZ, 'marca-propia.png');
     if (!existsSync(propio)) return res.writeHead(404).end();
     res.writeHead(200, {'Content-Type': 'image/png', 'Cache-Control': 'no-cache'});
-    return req.method === 'HEAD' ? res.end() : createReadStream(propio).pipe(res);
+    return req.method === 'HEAD' ? res.end() : enviar(propio, res);
   }
   // Relieve fijo: vive en relieve/ (fuera de dist/ para no duplicar ~100 MB en el repositorio).
   if (ruta.startsWith('/relieve/')) {
     const tesela = normalize(join(RELIEVE, ruta.slice('/relieve/'.length)));
     if (tesela.startsWith(RELIEVE + sep) && existsSync(tesela) && statSync(tesela).isFile()) {
       res.writeHead(200, {'Content-Type': 'image/webp', 'Cache-Control': 'max-age=86400'});
-      return createReadStream(tesela).pipe(res);
+      return enviar(tesela, res);
     }
   }
   // Capas temáticas (~30 MB): se sirven de public/, sin copia en dist/ dentro del repositorio.
@@ -159,7 +188,7 @@ const web = createServer((req, res) => {
     const capa = normalize(join(TEMATICAS, ruta.slice('/data/tematicas/'.length)));
     if (capa.startsWith(TEMATICAS + sep) && existsSync(capa) && statSync(capa).isFile()) {
       res.writeHead(200, {'Content-Type': TIPOS[extname(capa).toLowerCase()] ?? 'application/octet-stream', 'Cache-Control': 'no-cache'});
-      return createReadStream(capa).pipe(res);
+      return enviar(capa, res);
     }
   }
   let archivo = normalize(join(DIST, ruta.endsWith('/') ? `${ruta}index.html` : ruta));
@@ -174,11 +203,25 @@ const web = createServer((req, res) => {
     return;
   }
   res.writeHead(200, {'Content-Type': TIPOS[extname(archivo).toLowerCase()] ?? 'application/octet-stream', 'Cache-Control': 'no-cache'});
-  createReadStream(archivo).pipe(res);
+  enviar(archivo, res);
+};
+// Ningún error de una petición tumba el servidor (y con él el editor, el render y el chat).
+const web = createServer((req, res) => {
+  try {
+    atender(req, res);
+  } catch (e) {
+    console.log(`  [web] Error en ${req.method} ${String(req.url).split('?')[0]}: ${e?.message ?? e}`);
+    try {
+      if (!res.headersSent) res.writeHead(500, {'Content-Type': 'text/plain; charset=utf-8'});
+      res.end('Error interno');
+    } catch {
+      /* conexión cerrada */
+    }
+  }
 });
 await new Promise((ok, mal) => {
   web.once('error', mal);
-  web.listen(5174, '127.0.0.1', ok);
+  web.listen(PUERTO_WEB, '127.0.0.1', ok);
 });
 console.log(`\n  Electric Eye listo: ${url}`);
 abrirNavegador();
