@@ -2,7 +2,8 @@ import {visibilidad} from './geo';
 import {vistaEn} from './camara';
 import {contornosPaises, imagenCargada} from './capas';
 import {paletaDe} from './estilos';
-import {type Leyenda, leyendaDe} from './tematicas';
+import {type FilaLeyenda, type Leyenda, leyendaDe} from './tematicas';
+import {silueta} from './iconos';
 import type {ElemCifra, ElemGrafico, ElemRecorte, ElemSituacion, ElemTitulo, EstiloId, OpcionesEstilo, Proyecto} from './proyecto';
 
 // Capa 2D encima del mapa: títulos, fuente, grano de película y viñeta.
@@ -251,7 +252,9 @@ export const cargarFuentes = () => {
   const base = new URL('fuentes/', document.baseURI).href;
   const caras = [new FontFace('Inter', `url(${base}Inter.ttf)`, {weight: '100 900'}),
     new FontFace('Oswald', `url(${base}Oswald.ttf)`, {weight: '200 700'}),
-    new FontFace('Tinos', `url(${base}Tinos-Bold.woff2)`, {weight: '700'})];
+    new FontFace('Tinos', `url(${base}Tinos-Bold.woff2)`, {weight: '700'}),
+    new FontFace('Tinos', `url(${base}Tinos-Regular.woff2)`, {weight: '400'}),
+    new FontFace('Tinos', `url(${base}Tinos-Italic.woff2)`, {weight: '400', style: 'italic'})];
   fuentes = Promise.all(caras.map((f) => f.load().then((c) => document.fonts.add(c)).catch(() => undefined)));
   return fuentes;
 };
@@ -334,13 +337,13 @@ export const pintarOverlay = (ctx: CanvasRenderingContext2D, w: number, h: numbe
     if (op > 0) pintarTitulo(ctx, w, h, u, e, op, p.estilo === 'documental' || p.estilo === 'minimal', pal.acento);
   }
 
-  // Leyenda de las capas temáticas (áreas por clases, calor): todas las visibles en un solo panel, en la esquina con
+  // Leyenda de las capas temáticas (áreas, calor, burbujas, flujos, líneas, puertos): todas las visibles en un panel, en la esquina con
   // menos datos debajo (si el que llama sabe medirlo) y sin moverse después.
   const leyendas: {ley: Leyenda; op: number}[] = [];
   for (const e of p.elementos) {
     if (e.oculto || e.tipo !== 'capa') continue;
     const op = visibilidad(t, e.desde, e.hasta, e.fundido) * e.opacidad;
-    const ley = op > 0 ? leyendaDe(e) : null;
+    const ley = op > 0 ? leyendaDe(e, p) : null;
     if (ley) leyendas.push({ley, op});
   }
   if (leyendas.length) pintarLeyendas(ctx, w, h, u, p, t, leyendas, Boolean(p.marca?.imagen), opts);
@@ -348,7 +351,8 @@ export const pintarOverlay = (ctx: CanvasRenderingContext2D, w: number, h: numbe
   // Marca de agua (logo) abajo a la izquierda; con logo, la fuente pasa a la derecha.
   const logo = p.marca?.imagen ? imagenCargada(p.marca.imagen) : undefined;
   if (atlas) {
-    pintarCreditosAtlas(ctx, w, h, u, p, logo, vertical ? base : h - 40 * u, vertical ? h - 40 * u : h - 54 * u, opts);
+    // En vertical, la fuente sube por encima de la zona del pie de texto de Reels/TikTok (380 px de 1920).
+    pintarCreditosAtlas(ctx, w, h, u, p, logo, vertical ? base : h - 40 * u, vertical ? h - MARGEN_VERTICAL.abajo * u : h - 54 * u, opts);
     return;
   }
   if (logo && p.marca) {
@@ -385,6 +389,12 @@ export const pintarOverlay = (ctx: CanvasRenderingContext2D, w: number, h: numbe
   }
 };
 
+/**
+ * Zona segura del formato vertical (px sobre 1080 de ancho): arriba la cabecera de la aplicación, abajo el pie de texto
+ * y a la derecha la columna de botones de Reels/TikTok (que cae a media altura).
+ */
+export const MARGEN_VERTICAL = {arriba: 220, abajo: 380, derecha: 140};
+
 // Leyenda de atlas: papel opaco, esquinas rectas, filete de 1 px y sin sombra; títulos en versalitas de la Times del
 // atlas (Tinos), como una cartela impresa y no como una tarjeta de interfaz.
 const PAPEL_LEYENDA = '#F5EEE2';
@@ -398,7 +408,12 @@ const pintarLeyendas = (ctx: CanvasRenderingContext2D, w: number, h: number, u: 
   const muestra = 34 * u;
   const anchoBarra = 190 * u;
   const fTitulo = `700 ${Math.round(23 * u)}px ${SERIFA}`;
-  const fFila = `500 ${Math.round(18 * u)}px ${SANS}`;
+  // Filas en la misma Times que el título (redonda): con Inter debajo de una Tinos parecían dos piezas distintas.
+  const fFila = `400 ${Math.round(19 * u)}px ${SERIFA}`;
+  // Burbujas al tamaño del mapa: su radio está en px CSS de un cuadro de 540 de alto.
+  const escBurbuja = h / 540;
+  const altoFila = (f: FilaLeyenda) => (f.tipo === 'circulo' ? Math.max(fila, 2 * (f.radio ?? 6) * escBurbuja + 8 * u) : fila);
+  const anchoMuestra = (ley: Leyenda) => Math.max(muestra, ...ley.filas.map((f) => (f.tipo === 'circulo' ? 2 * (f.radio ?? 6) * escBurbuja : 0)));
   ctx.save();
   // Medidas: ancho del texto más largo y alto de cada sección.
   let ancho = 0;
@@ -411,9 +426,11 @@ const pintarLeyendas = (ctx: CanvasRenderingContext2D, w: number, h: number, u: 
     ctx.fontVariantCaps = 'normal';
     ctx.letterSpacing = '0px';
     ctx.font = fFila;
-    const aFil = Math.max(0, ...ley.filas.map((f) => muestra + 12 * u + ctx.measureText(f.texto).width));
+    const am = anchoMuestra(ley);
+    const aFil = Math.max(0, ...ley.filas.map((f) => am + 12 * u + ctx.measureText(f.texto).width));
     ancho = Math.max(ancho, aTit, aFil, ley.degradado ? anchoBarra : 0);
-    const altoSec = (ley.titulo ? tit + 8 * u : 0) + ley.filas.length * fila + (ley.degradado ? 46 * u : 0) - (ley.filas.length ? 8 * u : 0);
+    const altoFilas = ley.filas.reduce((a, f) => a + altoFila(f), 0);
+    const altoSec = (ley.titulo ? tit + 8 * u : 0) + altoFilas + (ley.degradado ? 46 * u : 0) - (ley.filas.length ? 8 * u : 0);
     const y = alto + (i ? 14 * u : 0);
     alto = y + altoSec;
     return {y, altoSec};
@@ -424,8 +441,10 @@ const pintarLeyendas = (ctx: CanvasRenderingContext2D, w: number, h: number, u: 
   const vertical = h > w;
   const m = 44 * u;
   const abajoIzq = h - (hayLogo ? (p.estilo === 'atlas' ? 250 : 200) : 70) * u - alto;
+  const mv = MARGEN_VERTICAL;
   const candidatas: [string, number, number][] = vertical
-    ? [['arriba-izq', m, h * 0.16], ['arriba-der', w - m - ancho, h * 0.16]]
+    ? [['arriba-izq', m, mv.arriba * u], ['arriba-der', w - mv.derecha * u - ancho, mv.arriba * u],
+      ['abajo-izq', m, h - mv.abajo * u - 60 * u - alto]]
     : [['abajo-izq', m, abajoIzq], ['arriba-izq', m, m], ['arriba-der', w - m - ancho, m], ['abajo-der', w - m - ancho, h - 96 * u - alto]];
   // Fuera las esquinas con un mapa de situación.
   const ocupadas = new Set(p.elementos.filter((e) => !e.oculto && e.tipo === 'situacion' && visibilidad(t, e.desde, e.hasta, e.fundido) > 0)
@@ -476,8 +495,17 @@ const pintarLeyendas = (ctx: CanvasRenderingContext2D, w: number, h: number, u: 
     }
     ctx.font = fFila;
     ctx.textBaseline = 'middle';
+    const am = anchoMuestra(ley);
     for (const f of ley.filas) {
-      const alto2 = fila - 8 * u;
+      const altoF = altoFila(f);
+      const alto2 = altoF - 8 * u;
+      if (f.tipo && f.tipo !== 'caja') {
+        pintarMuestra(ctx, f, x + pad, yy, am, alto2, u, escBurbuja);
+        ctx.fillStyle = '#3A3028';
+        ctx.fillText(f.texto, x + pad + am + 12 * u, yy + alto2 / 2 + u);
+        yy += altoF;
+        continue;
+      }
       ctx.fillStyle = f.color;
       ctx.fillRect(x + pad, yy, muestra, alto2);
       if (f.trama) {
@@ -500,8 +528,8 @@ const pintarLeyendas = (ctx: CanvasRenderingContext2D, w: number, h: number, u: 
       ctx.lineWidth = Math.max(1, u);
       ctx.strokeRect(x + pad, yy, muestra, alto2);
       ctx.fillStyle = '#3A3028';
-      ctx.fillText(f.texto, x + pad + muestra + 12 * u, yy + alto2 / 2 + u);
-      yy += fila;
+      ctx.fillText(f.texto, x + pad + am + 12 * u, yy + alto2 / 2 + u);
+      yy += altoF;
     }
     if (ley.degradado) {
       const g = ctx.createLinearGradient(x + pad, 0, x + pad + anchoBarra, 0);
@@ -522,6 +550,87 @@ const pintarLeyendas = (ctx: CanvasRenderingContext2D, w: number, h: number, u: 
   ctx.restore();
 };
 
+/** Muestra de una fila que no es una caja de color: trazo, ruta con flecha, burbuja o símbolo. */
+const pintarMuestra = (ctx: CanvasRenderingContext2D, f: FilaLeyenda, x: number, y: number, am: number, alto: number, u: number,
+  escBurbuja: number) => {
+  ctx.save();
+  const cy = y + alto / 2;
+  if (f.tipo === 'linea') {
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = f.color;
+    ctx.lineWidth = (f.ancho ?? 2.4) * u;
+    ctx.beginPath();
+    ctx.moveTo(x + 2 * u, cy);
+    ctx.lineTo(x + am - 2 * u, cy);
+    ctx.stroke();
+    if (f.guion) {
+      // Traviesas de papel, como el signo de vía del mapa.
+      ctx.lineCap = 'butt';
+      ctx.strokeStyle = '#F3EADC';
+      ctx.lineWidth = (f.ancho ?? 2.4) * 0.45 * u;
+      ctx.setLineDash([4 * u, 4 * u]);
+      ctx.beginPath();
+      ctx.moveTo(x + 4 * u, cy);
+      ctx.lineTo(x + am - 4 * u, cy);
+      ctx.stroke();
+    }
+  } else if (f.tipo === 'flujo') {
+    // Un trozo de mar (la ruta crema solo se lee sobre él) y la ruta con su punta de flecha.
+    ctx.fillStyle = '#9DC3C7';
+    ctx.fillRect(x, y, am, alto);
+    ctx.strokeStyle = 'rgba(43,35,28,0.35)';
+    ctx.lineWidth = Math.max(1, u);
+    ctx.strokeRect(x, y, am, alto);
+    const lw = (f.ancho ?? 3) * u;
+    ctx.strokeStyle = f.color;
+    ctx.fillStyle = f.color;
+    ctx.lineCap = 'round';
+    ctx.lineWidth = lw;
+    const xf = x + am - 6 * u;
+    ctx.beginPath();
+    ctx.moveTo(x + 5 * u, cy);
+    ctx.lineTo(xf - 4 * u, cy);
+    ctx.stroke();
+    const k = Math.max(4 * u, lw * 1.3);
+    ctx.beginPath();
+    ctx.moveTo(xf + 1 * u, cy);
+    ctx.lineTo(xf - k, cy - k * 0.8);
+    ctx.lineTo(xf - k, cy + k * 0.8);
+    ctx.closePath();
+    ctx.fill();
+  } else if (f.tipo === 'circulo') {
+    const r = (f.radio ?? 6) * escBurbuja;
+    ctx.beginPath();
+    ctx.arc(x + am / 2, cy, r, 0, Math.PI * 2);
+    ctx.globalAlpha *= 0.92;
+    ctx.fillStyle = f.color;
+    ctx.fill();
+    ctx.lineWidth = Math.max(1, u);
+    ctx.strokeStyle = f.borde ?? 'rgba(43,35,28,0.6)';
+    ctx.stroke();
+  } else if (f.tipo === 'icono') {
+    const r = Math.min(alto, am) / 2;
+    const cx = x + am / 2;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fillStyle = f.color;
+    ctx.fill();
+    ctx.lineWidth = 1.5 * u;
+    ctx.strokeStyle = '#FFF8EE';
+    ctx.stroke();
+    const s = f.icono ? silueta(f.icono) : null;
+    if (s) {
+      ctx.translate(cx, cy);
+      const k = (r * 2 * 0.76) / 100;
+      ctx.scale(k, k);
+      ctx.translate(-50, -50);
+      ctx.fillStyle = '#FFF8EE';
+      ctx.fill(s);
+    }
+  }
+  ctx.restore();
+};
+
 /**
  * Créditos del atlas, medidos en f_0156: logo propio abajo a la izquierda (caja 22–97 × 438–520 a 960: alto 0,154
  * del lado corto) y la línea de fuente SIEMPRE abajo a la derecha, cursiva blanca con una sombra mínima (caja 724–944 ×
@@ -537,15 +646,18 @@ const pintarCreditosAtlas = (ctx: CanvasRenderingContext2D, w: number, h: number
     ctx.drawImage(logo, 44 * u, baseLogo - alto, ancho, alto);
     ctx.restore();
   }
+  // En vertical, fuera de la columna de botones de la derecha.
+  const derecha = (h > w ? MARGEN_VERTICAL.derecha : 32) * u;
   if (p.fuente) {
     ctx.save();
-    ctx.font = `italic 500 ${Math.round(30 * u)}px ${SANS}`;
+    // Tinos cursiva, la Times del atlas (antes Inter: otra familia junto a la de los rótulos y la leyenda).
+    ctx.font = `italic 400 ${Math.round(32 * u)}px ${SERIFA}`;
     // Sobre un fondo claro (tierra crema de Sudamérica o del Nilo, luminancia media > 0,7) la cursiva blanca no se lee:
     // pasa a tinta oscura. Se mide una vez por render (memoria), para que no cambie de un fotograma a otro.
     let oscuro = opts.memoria?.get('credito');
     if (oscuro == null) {
       const ancho = Math.min(w, ctx.measureText(p.fuente).width);
-      oscuro = luminanciaMedia(ctx, w - 32 * u - ancho, baseFuente - 30 * u, ancho, 34 * u) > 0.7 ? '1' : '0';
+      oscuro = luminanciaMedia(ctx, w - derecha - ancho, baseFuente - 30 * u, ancho, 34 * u) > 0.7 ? '1' : '0';
       opts.memoria?.set('credito', oscuro);
     }
     const tinta = oscuro === '1';
@@ -557,7 +669,7 @@ const pintarCreditosAtlas = (ctx: CanvasRenderingContext2D, w: number, h: number
     ctx.shadowOffsetY = 1 * u;
     ctx.textAlign = 'right';
     ctx.textBaseline = 'alphabetic';
-    ctx.fillText(p.fuente, w - 32 * u, baseFuente);
+    ctx.fillText(p.fuente, w - derecha, baseFuente);
     ctx.restore();
   }
 };

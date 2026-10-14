@@ -1,10 +1,11 @@
-import type {FilterSpecification, GeoJSONSource, Map as MapLibre} from 'maplibre-gl';
+import {LngLat, MercatorCoordinate, Point, type FilterSpecification, type GeoJSONSource, type LayerSpecification, type Map as MapLibre} from 'maplibre-gl';
 import polygonClipping, {type MultiPolygon, type Polygon as PolyClip} from 'polygon-clipping';
 import {circulo, densificar, flechaGruesa, puntoEnLinea, recortar, rumboFinal, visibilidad} from './geo';
 import {dibujarBandera, hayBandera} from './banderas';
 import {cajaTinta, esSoldado, nombreIcono, silueta, soldadoPara} from './iconos';
 import {cargarFuentesLider, crearFichaLider, dibujarFichaEmblema, dibujarFichaLider, FICHA_LIDER, rotuloDe} from './lider';
-import {vistaEn} from './camara';
+import {cortesDe, desfaseZoom, planoEn, planosDe, vistaEn} from './camara';
+import {CORTOS_ES, ESPACIADO_PAIS, tamanoPaisPx} from './estilos';
 import {fijarModelos, modeloPara, type Modelo3d} from './modelos3d';
 import {TAMANO_RELATIVO} from './modelos-reales';
 import {aplicarTematicas, olvidarTematicas} from './tematicas';
@@ -60,11 +61,13 @@ export const precargarImagenes = async (p: Proyecto) => {
 // ── Geometrías de país para el barrido territorial (1:50m, más ligeras) ──────────────
 
 const geometrias = new Map<string, MultiPolygon>();
+/** Punto de rótulo de cada país (data/paises-etiquetas.geojson) y sus propiedades, para medir si cabe en el cuadro. */
+const rotulosPais = new Map<string, {en: LonLat; q: Record<string, unknown>}>();
 let cargaGeometrias: Promise<void> | null = null;
 export const precargarGeometrias = () => {
-  cargaGeometrias ??= fetch(new URL('data/paises-50m.geojson', document.baseURI).href)
-    .then((r) => r.json())
-    .then((d: GeoJSON.FeatureCollection) => {
+  const url = (r: string) => new URL(r, document.baseURI).href;
+  cargaGeometrias ??= Promise.all([
+    fetch(url('data/paises-50m.geojson')).then((r) => r.json()).then((d: GeoJSON.FeatureCollection) => {
       for (const f of d.features) {
         const iso = f.properties?.iso as string | undefined;
         const g = f.geometry;
@@ -72,8 +75,14 @@ export const precargarGeometrias = () => {
         if (g.type === 'Polygon') geometrias.set(iso, [g.coordinates as PolyClip]);
         if (g.type === 'MultiPolygon') geometrias.set(iso, g.coordinates as MultiPolygon);
       }
-    })
-    .catch(() => undefined);
+    }).catch(() => undefined),
+    fetch(url('data/paises-etiquetas.geojson')).then((r) => r.json()).then((d: GeoJSON.FeatureCollection) => {
+      for (const f of d.features) {
+        const iso = f.properties?.iso as string | undefined;
+        if (iso && f.geometry?.type === 'Point') rotulosPais.set(iso, {en: f.geometry.coordinates as LonLat, q: f.properties ?? {}});
+      }
+    }).catch(() => undefined),
+  ]).then(() => undefined);
   return cargaGeometrias;
 };
 
@@ -559,18 +568,269 @@ const reservarCredito = (map: MapLibre, p: Proyecto) => {
   const [W, H] = [c.clientWidth, c.clientHeight];
   const puntos: GeoJSON.Feature[] = [];
   if (p.fuente && W > 0 && H > 0) {
-    // Medidas del crédito (overlay.ts): cursiva de 30/1080 del lado corto, margen derecho 32 y base a 54 (40 en vertical).
+    // Medidas del crédito (overlay.ts): cursiva de 32/1080 del lado corto, margen derecho 32 y base a 54 (en vertical,
+    // dentro de la zona segura: base a 380 y margen derecho 140).
     const u = Math.min(W, H) / 1080;
     const alto = 40 * u;
+    const vertical = H > W;
     const ancho = Math.min(W * 0.9, p.fuente.length * 15 * u + 20 * u);
-    const base = H - (H > W ? 40 : 54) * u;
+    const base = H - (vertical ? 380 : 54) * u;
+    const der = (vertical ? 134 : 26) * u;
     const y = base - alto / 2 + 6 * u;
-    for (let x = W - 26 * u - alto / 2; x > W - 26 * u - ancho; x -= alto * 0.9) {
+    for (let x = W - der - alto / 2; x > W - der - ancho; x -= alto * 0.9) {
       const ll = map.unproject([x, y]);
       puntos.push({type: 'Feature', properties: {tam: alto / 16}, geometry: {type: 'Point', coordinates: [ll.lng, ll.lat]}});
     }
   }
   fijar(map, 'mm-reserva', {type: 'FeatureCollection', features: puntos});
+};
+
+// ── Rótulos de país y bordes del cuadro ─────────────────────────────────────────────
+
+/** Países de la historia en el segundo t (los rotula 'paises-etiquetas', a tamaño pleno). */
+const isosHistoria = (p: Proyecto, t: number) => new Set(p.elementos
+  .filter((e) => !e.oculto && (e.tipo === 'pais' || e.tipo === 'territorio') && t >= e.desde && (e.hasta == null || t < e.hasta))
+  .map((e) => (e as {iso: string}).iso));
+
+/** Escala de los rótulos de país del estilo (preset): sale de la primera parada del tamaño (25,5 × escala a z4). */
+const escalaRotulos = (map: MapLibre) => {
+  const ts = map.getLayoutProperty('paises-etiquetas', 'text-size') as unknown;
+  const v = Array.isArray(ts) && Array.isArray(ts[4]) ? Number(ts[4][1]) / 25.5 : 1;
+  return Number.isFinite(v) && v > 0 ? v : 1;
+};
+
+/** Ancho (px a la escala del mapa) de un rótulo de país: letras × tamaño × (0,72 + espaciado), partido en líneas. */
+const anchoRotulo = (texto: string, tam: number, maxEm: number) => Math.min(texto.length * tam * (0.72 + ESPACIADO_PAIS), maxEm * tam);
+const textoRotulo = (q: Record<string, unknown>, iso: string, vecino: boolean) =>
+  vecino && CORTOS_ES[iso] ? CORTOS_ES[iso] : String(q.nombre ?? q.nombre_en ?? '');
+
+/**
+ * Atlas: un rótulo de país que se saldría por un lado del cuadro («KINA FASO», «RRUECOS») no se pinta. MapLibre no lo
+ * trae: se proyectan los dos extremos del rótulo (tumbado en el plano del mapa, su ancho en px vale a la escala del
+ * zoom actual) y se deja el estado 'borde' (0 o 1) en el país; la opacidad del rótulo lo multiplica. Es pintura, así
+ * que no cambia la colocación de los demás.
+ */
+const bordesPrevios = new WeakMap<MapLibre, Map<string, number>>();
+/** ¿Se sale del cuadro (W×H) el rótulo de este país anclado en 'en'? Extremos proyectados con la función dada. */
+const rotuloFuera = (en: LonLat, q: Record<string, unknown>, iso: string, pleno: boolean, z: number, esc: number,
+  proyectar: (l: LngLat) => {x: number; y: number}, W: number, H: number, margen: number) => {
+  const mundo = 512 * 2 ** z;
+  const tam = tamanoPaisPx(q, z, esc, pleno);
+  const medio = anchoRotulo(textoRotulo(q, iso, !pleno), tam, pleno ? 30 : 18) / 2 / mundo;
+  // Alto: media línea y algo más (las anclas variables lo suben o bajan hasta una línea).
+  const alto = (tam * 0.95) / mundo;
+  const m = MercatorCoordinate.fromLngLat(en);
+  return [[-medio, 0], [medio, 0], [0, -alto], [0, alto], [-medio, -alto * 0.6], [medio, -alto * 0.6]].some(([dx, dy]) => {
+    const pt = proyectar(new MercatorCoordinate(m.x + dx, m.y + dy).toLngLat());
+    return pt.x < margen || pt.x > W - margen || pt.y < margen || pt.y > H - margen;
+  });
+};
+const rotulosAlBorde = (map: MapLibre, p: Proyecto, t: number) => {
+  if (p.estilo !== 'atlas' || !map.getSource('ne-etiquetas') || !rotulosPais.size) return;
+  const cont = map.getContainer();
+  const [W, H] = [cont.clientWidth, cont.clientHeight];
+  if (!W || !H) return;
+  let prev = bordesPrevios.get(map);
+  if (!prev) bordesPrevios.set(map, (prev = new Map()));
+  const z = map.getZoom();
+  const esc = escalaRotulos(map);
+  const historia = isosHistoria(p, t);
+  const b = map.getBounds();
+  const proyectar = (l: LngLat) => map.project(l);
+  // Los rótulos fijos de cada país y los extra de este plano (rotulosExtra): los dos llevan el estado por iso.
+  const extras = map.getSource('mm-etiquetas-extra') ? (extrasCache.get(map)?.fc.features ?? []) : [];
+  const lista: [string, string, LonLat, Record<string, unknown>][] = [
+    ...[...rotulosPais].map(([iso, {en, q}]) => ['ne-etiquetas', iso, en, q] as [string, string, LonLat, Record<string, unknown>]),
+    ...extras.map((f) => ['mm-etiquetas-extra', String(f.properties?.iso), (f.geometry as GeoJSON.Point).coordinates as LonLat,
+      f.properties ?? {}] as [string, string, LonLat, Record<string, unknown>])];
+  for (const [fuente, iso, en, q] of lista) {
+    let borde = 1;
+    const dentro = en[0] >= b.getWest() - 30 && en[0] <= b.getEast() + 30 && en[1] >= b.getSouth() - 30 && en[1] <= b.getNorth() + 30;
+    // Con el ancla fuera también cuenta: LIBIA, con el ancla justo encima del cuadro, asomaba cortada por arriba.
+    if (dentro && rotuloFuera(en, q, iso, historia.has(iso), z, esc, proyectar, W, H, 0)) borde = 0;
+    const k = `${fuente}|${iso}`;
+    if ((prev.get(k) ?? 1) !== borde) {
+      map.setFeatureState({source: fuente, id: iso}, {borde});
+      prev.set(k, borde);
+    }
+  }
+};
+
+type Vista3 = {tr: {locationToScreenPoint: (l: LngLat) => Point; screenPointToLocation: (p: Point) => LngLat}; W: number; H: number};
+/**
+ * Pone la cámara del segundo t en el mapa, ejecuta fn y la devuelve a donde estaba (todo síncrono: no llega a pintarse).
+ * La transformación interna de MapLibre no es accesible en el paquete, así que se usa project/unproject del propio mapa.
+ */
+const conVista = <T>(map: MapLibre, p: Proyecto, t: number, fn: (v: Vista3) => T): T | null => {
+  const cont = map.getContainer();
+  const [W, H] = [cont.clientWidth, cont.clientHeight];
+  const v = vistaEn(p.camara, t, W);
+  if (!v || !W || !H) return null;
+  const antes = {center: map.getCenter(), zoom: map.getZoom(), bearing: map.getBearing(), pitch: map.getPitch()};
+  map.jumpTo({center: v.centro, zoom: v.zoom + desfaseZoom(H), bearing: v.rumbo, pitch: v.inclinacion});
+  try {
+    return fn({tr: {locationToScreenPoint: (l) => map.project(l), screenPointToLocation: (q) => map.unproject(q)}, W, H});
+  } finally {
+    map.jumpTo(antes);
+  }
+};
+/** Huella de la vista en el suelo (lon/lat), del contorno de la pantalla. */
+const huella = ({tr, W, H}: Vista3): PolyClip => {
+  const pts: [number, number][] = [];
+  const n = 6;
+  for (let i = 0; i < n; i++) pts.push([(W * i) / n, 0]);
+  for (let i = 0; i < n; i++) pts.push([W, (H * i) / n]);
+  for (let i = 0; i < n; i++) pts.push([W - (W * i) / n, H]);
+  for (let i = 0; i < n; i++) pts.push([0, H - (H * i) / n]);
+  const anillo = pts.map(([x, y]) => {
+    const l = tr.screenPointToLocation(new Point(x, y));
+    return [l.lng, l.lat] as [number, number];
+  });
+  anillo.push(anillo[0]);
+  return [anillo];
+};
+const areaAnillo = (a: number[][]) => {
+  let s = 0;
+  for (let i = 0, j = a.length - 1; i < a.length; j = i++) s += a[j][0] * a[i][1] - a[i][0] * a[j][1];
+  return Math.abs(s) / 2;
+};
+const enAnilloXY = (x: number, y: number, a: number[][]) => {
+  let d = false;
+  for (let i = 0, j = a.length - 1; i < a.length; j = i++) {
+    if (a[i][1] > y !== a[j][1] > y && x < ((a[j][0] - a[i][0]) * (y - a[i][1])) / (a[j][1] - a[i][1]) + a[i][0]) d = !d;
+  }
+  return d;
+};
+const distSegmento = (x: number, y: number, a: number[], b: number[]) => {
+  const [dx, dy] = [b[0] - a[0], b[1] - a[1]];
+  const l = dx * dx + dy * dy;
+  const k = l > 0 ? Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / l)) : 0;
+  return Math.hypot(x - a[0] - k * dx, y - a[1] - k * dy);
+};
+
+/**
+ * Atlas: rótulo extra para los países grandes cuyo punto de rótulo cae fuera del cuadro (la INDIA en un plano de
+ * Bengala, CHINA en uno de Taiwán). Una vez por plano (entre cortes): se recorta el país a lo que se ve al principio,
+ * en medio y al final del plano y, si lo visible pasa del 8 % del cuadro, el rótulo va en su centro visual (el punto
+ * más alejado de los bordes, en pantalla). Fijo en el mapa durante todo el plano, como los demás.
+ */
+const extrasCache = new WeakMap<MapLibre, {clave: string; fc: GeoJSON.FeatureCollection}>();
+const rotulosExtra = (map: MapLibre, p: Proyecto, t: number) => {
+  if (p.estilo !== 'atlas' || !map.getLayer('paises-etiquetas') || !rotulosPais.size || !geometrias.size || !p.camara.length) return;
+  if (!map.getSource('mm-etiquetas-extra')) {
+    extrasCache.delete(map);
+    map.addSource('mm-etiquetas-extra', {type: 'geojson', data: {type: 'FeatureCollection', features: []}, promoteId: 'iso'});
+    bordesPrevios.get(map)?.forEach((_, k, m) => k.startsWith('mm-etiquetas-extra|') && m.delete(k));
+    const capas = map.getStyle().layers;
+    for (const [id, orig, pleno] of [['mm-etiquetas-extra-v', 'paises-etiquetas-vecinos', 0], ['mm-etiquetas-extra', 'paises-etiquetas', 1]] as const) {
+      const l = capas.find((x) => x.id === orig);
+      if (!l || l.type !== 'symbol') continue;
+      map.addLayer({...l, id, source: 'mm-etiquetas-extra', filter: ['==', ['get', 'pleno'], pleno]} as LayerSpecification, 'paises-etiquetas');
+    }
+  }
+  const cont = map.getContainer();
+  const [W, H] = [cont.clientWidth, cont.clientHeight];
+  const historia = isosHistoria(p, t);
+  const planos = planosDe(p.camara);
+  const cortes = cortesDe(p.camara);
+  const i = planoEn(cortes, t);
+  const t0 = i === 0 ? 0 : planos[i][0].t;
+  const t1 = i + 1 < planos.length ? planos[i + 1][0].t : Math.max(t0 + 0.1, p.duracion);
+  const clave = JSON.stringify([i, planos[i], t0, t1, W, H, [...historia].sort()]);
+  let cache = extrasCache.get(map);
+  if (cache?.clave !== clave) {
+    cache = {clave, fc: {type: 'FeatureCollection', features: calcularExtras(map, p, [t0, (t0 + t1) / 2, t1 - 0.01], historia)}};
+    extrasCache.set(map, cache);
+    fijar(map, 'mm-etiquetas-extra', cache.fc);
+  }
+};
+
+const calcularExtras = (map: MapLibre, p: Proyecto, tiempos: number[], historia: Set<string>): GeoJSON.Feature[] => {
+  const huellas = tiempos.map((tt) => conVista(map, p, tt, huella)).filter((h): h is PolyClip => Boolean(h));
+  if (!huellas.length) return [];
+  let comun: MultiPolygon = [huellas[0]];
+  try {
+    for (const h of huellas.slice(1)) comun = polygonClipping.intersection(comun, h);
+  } catch {
+    comun = [huellas[Math.floor(huellas.length / 2)]];
+  }
+  if (!comun.length) comun = [huellas[Math.floor(huellas.length / 2)]];
+  return conVista(map, p, tiempos[Math.floor(tiempos.length / 2)], (medio) => extrasEnVista(map, p, tiempos, historia, comun, medio)) ?? [];
+};
+
+const extrasEnVista = (map: MapLibre, p: Proyecto, tiempos: number[], historia: Set<string>, comun: MultiPolygon,
+  medio: Vista3): GeoJSON.Feature[] => {
+  const {tr, W, H} = medio;
+  const vmedia = vistaEn(p.camara, tiempos[1], W);
+  const z = (vmedia?.zoom ?? 4) + desfaseZoom(H);
+  const esc = escalaRotulos(map);
+  const caja = (mp: MultiPolygon) => {
+    let [o, s, e, n] = [Infinity, Infinity, -Infinity, -Infinity];
+    for (const pol of mp) for (const [x, y] of pol[0]) [o, s, e, n] = [Math.min(o, x), Math.min(s, y), Math.max(e, x), Math.max(n, y)];
+    return [o, s, e, n];
+  };
+  const cv = caja(comun);
+  const pantalla = (lon: number, lat: number) => tr.locationToScreenPoint(new LngLat(lon, lat));
+  const out: GeoJSON.Feature[] = [];
+  for (const [iso, {en, q}] of rotulosPais) {
+    const geo = geometrias.get(iso);
+    if (!geo) continue;
+    const pleno = historia.has(iso);
+    // Como los vecinos: fuera bases, territorios diminutos y los que aún no entran a este zoom.
+    if (!pleno && (Number(q.min_label ?? 5) >= 6 || Number(q.dependencia ?? 0) === 1 || Number(q.min_label ?? 5) > z + 0.25)) continue;
+    const cg = caja(geo);
+    if (cg[2] < cv[0] || cg[0] > cv[2] || cg[3] < cv[1] || cg[1] > cv[3]) continue;
+    // El ancla se ve (y el rótulo cabe): ya lo pinta su capa.
+    const tam = tamanoPaisPx(q, z, esc, pleno);
+    const ancho = anchoRotulo(textoRotulo(q, iso, !pleno), tam, pleno ? 30 : 18);
+    const pa = pantalla(en[0], en[1]);
+    if (pa.x - ancho / 2 >= 0 && pa.x + ancho / 2 <= W && pa.y >= 0 && pa.y <= H) continue;
+    let visible: MultiPolygon = [];
+    try {
+      visible = polygonClipping.intersection(geo, comun);
+    } catch {
+      continue;
+    }
+    // En pantalla (plano medio): el trozo mayor y su área frente al cuadro.
+    let mayor: number[][] | null = null;
+    let area = 0;
+    let total = 0;
+    for (const pol of visible) {
+      const anillo = pol[0].map(([x, y]) => {
+        const s = pantalla(x, y);
+        return [s.x, s.y];
+      });
+      const a = areaAnillo(anillo);
+      total += a;
+      if (a > area) [mayor, area] = [anillo, a];
+    }
+    if (!mayor || total < 0.08 * W * H) continue;
+    // Centro visual: el punto de una rejilla más alejado del borde del trozo, entre los que dejan el rótulo entero dentro
+    // del cuadro (medido proyectando sus extremos: cerca de la cámara, la perspectiva lo agranda).
+    const cands: [number, number, number][] = [];
+    const [x0, x1] = [Math.max(0, Math.min(...mayor.map((v) => v[0]))), Math.min(W, Math.max(...mayor.map((v) => v[0])))];
+    const [y0, y1] = [Math.max(0, Math.min(...mayor.map((v) => v[1]))), Math.min(H, Math.max(...mayor.map((v) => v[1])))];
+    for (let gx = 1; gx < 24; gx++) {
+      for (let gy = 1; gy < 24; gy++) {
+        const x = x0 + ((x1 - x0) * gx) / 24;
+        const y = y0 + ((y1 - y0) * gy) / 24;
+        if (!enAnilloXY(x, y, mayor)) continue;
+        let d = Infinity;
+        for (let k = 0, j = mayor.length - 1; k < mayor.length; j = k++) d = Math.min(d, distSegmento(x, y, mayor[j], mayor[k]));
+        if (d >= tam * 0.6) cands.push([x, y, d]);
+      }
+    }
+    cands.sort((a, b) => b[2] - a[2]);
+    const proyectar = (l: LngLat) => tr.locationToScreenPoint(l);
+    const mejor = cands.find(([x, y]) => {
+      const l = tr.screenPointToLocation(new Point(x, y));
+      return !rotuloFuera([l.lng, l.lat], q, iso, pleno, z, esc, proyectar, W, H, 12 * (H / 540));
+    });
+    if (!mejor) continue;
+    const l = tr.screenPointToLocation(new Point(mejor[0], mejor[1]));
+    out.push({type: 'Feature', properties: {...q, pleno: pleno ? 1 : 0}, geometry: {type: 'Point', coordinates: [l.lng, l.lat]}});
+  }
+  return out;
 };
 
 // ── Foco, tramas y tráfico ──────────────────────────────────────────────────────────
@@ -642,11 +902,8 @@ const rotulosDeLaHistoria = (map: MapLibre, p: Proyecto, t: number) => {
     if (vecinos) {
       // Atlas: la capa principal lleva solo los países de la historia (siempre visibles, tamaño pleno); los demás van en
       // 'paises-etiquetas-vecinos' (entran por zoom y compiten por el sitio). Con una capa temática filtrada por países
-      // (bosques de Brasil, lluvia del Sahel) y solo rótulos de la historia, los vecinos se limitan a esos países.
-      const deCapas = activo ? [...new Set(p.elementos
-        .filter((e) => !e.oculto && e.tipo === 'capa' && t >= e.desde && (e.hasta == null || t < e.hasta))
-        .flatMap((e) => ((e as ElemCapa).filtro?.paises ?? []).map((i) => i.toUpperCase())))].sort() : [];
-      const clave = `${isos.join(',')}|${deCapas.join(',')}`;
+      // los vecinos se siguen rotulando: un plano de la India sin PAKISTÁN, CHINA ni NEPAL no sitúa al espectador.
+      const clave = isos.join(',');
       if (reg.clave !== clave) {
         reg.clave = clave;
         map.setFilter('paises-etiquetas', ['in', ['get', 'iso'], ['literal', isos]] as FilterSpecification);
@@ -654,8 +911,7 @@ const rotulosDeLaHistoria = (map: MapLibre, p: Proyecto, t: number) => {
         if (capaV) {
           let regV = filtroOriginal.get(capaV);
           if (!regV) filtroOriginal.set(capaV, (regV = {orig: map.getFilter('paises-etiquetas-vecinos'), clave: ''}));
-          map.setFilter('paises-etiquetas-vecinos', ['all', regV.orig ?? true, ['!', ['in', ['get', 'iso'], ['literal', isos]]],
-            ...(deCapas.length ? [['in', ['get', 'iso'], ['literal', deCapas]]] : [])] as unknown as FilterSpecification);
+          map.setFilter('paises-etiquetas-vecinos', ['all', regV.orig ?? true, ['!', ['in', ['get', 'iso'], ['literal', isos]]]] as unknown as FilterSpecification);
         }
       }
     } else {
@@ -941,6 +1197,8 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
   if (map.getSource('mm-carriles')) fijar(map, 'mm-carriles', fc(carriles));
   rotulosDeLaHistoria(map, p, t);
   reservarCredito(map, p);
+  rotulosExtra(map, p, t);
+  rotulosAlBorde(map, p, t);
   // Capas temáticas del catálogo (ríos, población, comercio…): cada una con sus capas propias (src/tematicas.ts).
   aplicarTematicas(map, p, t, geometrias);
   fijar(map, 'mm-territorios', fc(territorios));
@@ -965,6 +1223,8 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
 
 export const olvidarEstado = (map: MapLibre) => {
   paisesActivos.delete(map);
+  bordesPrevios.delete(map);
+  extrasCache.delete(map);
   olvidarTematicas(map);
 };
 

@@ -95,8 +95,9 @@ convertir('ne_10m_populated_places', 'ciudades',
                            **({'nombre': p.get('NAME'), 'nombre_en': p.get('NAME')} if _traduccion_dudosa(p) else {})})
 convertir('ne_10m_rivers_lake_centerlines', 'rios', {'name_en': 'nombre', 'scalerank': 'rank', 'min_zoom': 'min_zoom'}, 3,
           filtro=lambda p: (p.get('scalerank') or 99) <= 9)
+# Ojo: scalerank 0 (Victoria, Tanganica, Malaui, Ladoga…) es falso en Python: con «or 99» se perdían los mayores.
 convertir('ne_10m_lakes', 'lagos', {'name_es': 'nombre', 'scalerank': 'rank', 'min_label': 'min_label'}, 3,
-          filtro=lambda p: (p.get('scalerank') or 99) <= 6)
+          filtro=lambda p: (99 if p.get('scalerank') is None else p.get('scalerank')) <= 6)
 convertir('ne_10m_geography_marine_polys', 'mares', {'name_es': 'nombre', 'name_en': 'nombre_en',
           'scalerank': 'rank', 'min_label': 'min_label', 'featurecla': 'tipo'}, 2)
 convertir('ne_10m_admin_1_states_provinces_lines', 'provincias-lineas', {'ADM0_A3': 'pais'}, 3)

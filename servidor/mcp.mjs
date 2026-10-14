@@ -417,9 +417,19 @@ const completar = async (e, ctx = {p: {camara: [], estilo: 'atlas'}, avisos: [],
       };
       const credito = creditoCapa(c);
       ctx.creditos.push(credito);
+      // Trama en áreas por clases (bosque denso / bosque, densidad…): fuera. En perspectiva hace muaré y las clases no
+      // se distinguen; solo vale en capas de una clase (manglares).
+      const estilo = {...(e.estilo ?? {})};
+      if (estilo.trama && (e.como ?? c.tipo) === 'areas' && c.campos?.valor) {
+        delete estilo.trama;
+        ctx.avisos.push(`"${c.nombre}" es de áreas por clases: se ignora la trama (hace muaré y las clases no se distinguen).`);
+      }
+      if (c.id === 'rutas-maritimas') {
+        ctx.notas.push('Las rutas marítimas del catálogo no entran en el golfo Pérsico (acaban en Ormuz, 56,7 E): si la historia es del Golfo, añade una "ruta" propia por dentro (por el centro del golfo, lejos de la costa).');
+      }
       return {...base, tipo: 'capa', nombre: e.nombre ?? c.nombre, capa: c.id, color: e.color ? color(e.color, '') : '',
         opacidad: e.opacidad ?? 1, ...(FORMAS_CAPA.includes(e.como) && e.como !== c.tipo ? {como: e.como} : {}),
-        ...(Object.keys(filtro).length ? {filtro} : {}), estilo: e.estilo ?? {}, revela: e.revela ?? 2, direccion: e.direccion ?? 90,
+        ...(Object.keys(filtro).length ? {filtro} : {}), estilo, revela: e.revela ?? 2, direccion: e.direccion ?? 90,
         credito, fundido: e.fundido ?? 0.6};
     }
     case 'columna':
@@ -760,7 +770,8 @@ servidor.registerTool('anadir_capa', {
     'por defecto sí), animacion: guiones|particulas, flechas, ritmo}, areas {trama, borde}, puntos {radio, pulso, rotulos: N}, ' +
     'calor {rampa: ambar|arena|azul|verde|granate|termica|lluvia, alcance}; areas también {rampa, leyenda}. Las áreas por clases ' +
     '(temperatura, lluvia, densidad) salen en rampa con leyenda, recortadas al mar. Pulso: no más de 10 puntos. ' +
-    'Trama: mejor sin ella (en perspectiva hace muaré). Filtro por países: los territorios cuentan aparte; en la Amazonia ' +
+    'Trama: solo en capas de una clase (manglares); en las de clases se ignora (muaré en perspectiva). Rutas marítimas: ' +
+    'ninguna entra en el golfo Pérsico (acaban en el estrecho de Ormuz); para una historia del Golfo añade un elemento ruta propio dentro. Filtro por países: los territorios cuentan aparte; en la Amazonia ' +
     'incluye GUF (Guayana Francesa, de Francia) o quedará un hueco. ' +
     'Color: hex o bando; vacío = el sobrio de su tipo.',
   inputSchema: {

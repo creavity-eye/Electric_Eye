@@ -203,7 +203,7 @@ const nombre = (o: OpcionesEstilo): ExpressionSpecification =>
     : ['coalesce', ['get', 'nombre_en'], ['get', 'nombre'], ''];
 
 /** Abreviaturas de atlas para los nombres de país más largos (solo en español: los ingleses ya vienen cortos). */
-const CORTOS_ES: Record<string, string> = {
+export const CORTOS_ES: Record<string, string> = {
   COD: 'RD del Congo', CAF: 'Rep. Centroafricana', COG: 'Rep. del Congo', ARE: 'EAU', CYN: 'Chipre del Norte',
   FSM: 'Micronesia', VCT: 'San Vicente', KNA: 'San Cristóbal', BIH: 'Bosnia', DOM: 'Rep. Dominicana',
 };
@@ -224,7 +224,8 @@ const fuentesBase = (): Record<string, SourceSpecification> => ({
   // Una sola tesela para todo el mundo (z0, sobreescalada): los rótulos de país compiten por el sitio en el orden de
   // symbol-sort-key solo dentro de una tesela, y el ecuador (o cualquier borde de tesela) partía África en dos: el
   // CONGO perdía contra GABÓN o KENIA, colocados antes en la tesela de al lado. Son ~250 puntos: no pesa.
-  'ne-etiquetas': {type: 'geojson', data: abs('data/paises-etiquetas.geojson'), maxzoom: 0},
+  // promoteId: cada rótulo lleva el estado 'borde' (capas.ts lo apaga si se saldría del cuadro).
+  'ne-etiquetas': {type: 'geojson', data: abs('data/paises-etiquetas.geojson'), maxzoom: 0, promoteId: 'iso'},
   'ne-ciudades': {type: 'geojson', data: abs('data/ciudades.geojson')},
   'ne-rios': {type: 'geojson', data: abs('data/rios.geojson'), tolerance: 0.5},
   // Cada lago lleva el iso del país en el que cae (scripts/lagos-por-pais.py): el resaltado del país le pone estado.
@@ -283,6 +284,14 @@ const RAMPA_ALTITUD: [number, string][] = [
 // chocaba con el mar Arábigo celeste (corte brusco en el golfo de Omán y en el estrecho de Taiwán).
 const TERRAZAS_ATLAS = ['#C3D2CD', 200, '#ABCBCC', 1000, '#9DC3C7', 2000, '#86B5BC', 3000, '#77ABB4', 4000, '#65A0AD',
   5000, '#5698A7', 6000, '#5194A5'];
+/**
+ * Mar casi plano para cuando hay una capa temática a la vista: dos tonos poco separados (plataforma y fondo). Con los
+ * cinco escalones saturados, las manchas del Atlántico o del Caribe competían con la leyenda de la capa.
+ */
+export const TERRAZAS_TEMATICA = ['#C3D2CD', 200, '#B3CCCC', 2000, '#A9C6C8'];
+/** Expresión de color de las terrazas del atlas (normal o temática). */
+export const colorTerrazas = (tematica = false) =>
+  ['step', ['get', 'prof'], ...(tematica ? TERRAZAS_TEMATICA : TERRAZAS_ATLAS)] as unknown as ExpressionSpecification;
 
 // Batimetría del atlas (medida): plataforma gris verdosa, talud verde agua, fondo azul petróleo.
 const RAMPA_BATIMETRIA: [number, string][] = [
@@ -308,7 +317,10 @@ const relieveAtlas = (): LayerSpecification => {
   const exag = (z: number) => +(1.5 * 1.231 ** (z - 5.7)).toFixed(3);
   return {id: 'relieve-detalle', type: 'hillshade', source: 'dem-detalle', paint: {
     'hillshade-method': 'igor',
-    'hillshade-exaggeration': ['interpolate', ['exponential', 1.231], ['zoom'], 3, exag(3), 10, exag(10)],
+    // De cerca (z ≥ 8) se suaviza: con la exageración que sigue creciendo, el relieve de los planos de buques, Bengala o
+    // Birmania salía arrugado y con grano.
+    'hillshade-exaggeration': ['interpolate', ['exponential', 1.231], ['zoom'], 3, exag(3), 7.5, exag(7.5), 9, exag(7.5) * 0.8,
+      10, exag(7.5) * 0.7],
     'hillshade-shadow-color': 'rgba(35,16,0,0.93)',
     'hillshade-highlight-color': 'rgba(255,255,255,0.04)',
     'hillshade-illumination-direction': 315,
@@ -452,6 +464,11 @@ const capasBase = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rampa: [number, s
       capas.push({id: 'mar-terrazas', type: 'fill', source: 'ne-terrazas', paint: {
         'fill-color': ['step', ['get', 'prof'], ...TERRAZAS_ATLAS] as unknown as ExpressionSpecification,
         'fill-antialias': true}});
+      // Los lagos, otra vez encima del mar (y de las capas temáticas de áreas, que van justo debajo de él): si no, la
+      // lluvia de África tapaba el Victoria y el Tanganica salía como una mancha de «2000 a 3000 mm».
+      if (esVectorPropio) {
+        capas.push({id: 'lagos-encima', type: 'fill', source: 'ne-lagos', paint: {'fill-color': colorLagoAtlas(c.lago)}});
+      }
     }
   }
 
@@ -560,7 +577,7 @@ const capasAnotacion = (id: EstiloId, c: Paleta): LayerSpecification[] => [
  * Espaciado de los rótulos de país del atlas, en em. Medido en el render: con 0,12 el paso entre letras es ≈2,1 veces
  * la altura de mayúscula en pantalla (KUWAIT de f_0156: 2,2–2,3; IRAN de f_0059: ≈2,0). Con 0,3 salía 2,5.
  */
-const ESPACIADO_PAIS = 0.12;
+export const ESPACIADO_PAIS = 0.12;
 
 /**
  * Posiciones del rótulo de país del atlas, en orden: centrado y, si choca con una capital (que se coloca antes), media
@@ -579,6 +596,31 @@ const RADIO_PUNTO = [3.9, 2.6, 15.9, 10.5];
  * y el rótulo ×1,37, así que ISRAEL o BARÉIN van pequeños en un plano general y enteros de cerca. Los de la historia
  * (pleno) no se reducen por rango, pero sí por holgura: PALESTINA a tamaño pleno tapaba Israel, Líbano y Jordania.
  */
+/** Estado 'borde' del rótulo de país (capas.ts): 0 si se saldría del cuadro (un «KINA FASO» cortado no se pinta). */
+export const BORDE_PAIS: ExpressionSpecification = ['coalesce', ['feature-state', 'borde'], 1];
+/** Opacidad de los rótulos de la historia del atlas (0,56; 0,8 sobre una capa de áreas), con su estado de borde. */
+export const opacidadHistoriaAtlas = (base = 0.56): ExpressionSpecification => ['*', base, BORDE_PAIS];
+
+/** Lo mismo que tamanoPaisAtlas, en JS: tamaño en px del rótulo de un país (capas.ts mide si cabe en el cuadro). */
+export const tamanoPaisPx = (q: Record<string, unknown>, zoom: number, esc = 1, pleno = false) => {
+  const tramo = (x: number, pts: number[]) => {
+    if (x <= pts[0]) return pts[1];
+    for (let i = 2; i < pts.length; i += 2) {
+      if (x <= pts[i]) return pts[i - 1] + ((pts[i + 1] - pts[i - 1]) * (x - pts[i - 2])) / (pts[i] - pts[i - 2]);
+    }
+    return pts[pts.length - 1];
+  };
+  const num = (v: unknown, d: number) => (v == null || !Number.isFinite(Number(v)) ? d : Number(v));
+  const rango = Math.min(tramo(num(q.rank, 5), [3, 1, 4, 0.86, 5, 0.72, 6, 0.6, 8, 0.55]),
+    tramo(num(q.min_label, 5), [2, 1, 3, 0.8, 4, 0.7, 5, 0.6, 6, 0.55]));
+  const letras = Math.max(3, String(q.nombre ?? 'xxxxxx').length);
+  const holgura = (k: number) => Math.max(pleno ? 0.5 : 0.45, Math.min(1, (k * num(q.holgura, 2000)) / letras));
+  const f = (k: number) => (pleno ? holgura(k) : Math.min(rango, holgura(k)));
+  const [a, b] = [25.5 * esc * f(0.035), 92 * esc * f(0.159)];
+  const z = Math.min(8, Math.max(4, zoom));
+  return a + (b - a) * ((1.37 ** (z - 4) - 1) / (1.37 ** 4 - 1));
+};
+
 export const tamanoPaisAtlas = (esc = 1, pleno = false): ExpressionSpecification => {
   // El menor de dos factores: por rango y por min_label (RUANDA tiene rango 3, pero entra tarde: es pequeña).
   const rango = ['min',
@@ -596,10 +638,10 @@ export const tamanoPaisAtlas = (esc = 1, pleno = false): ExpressionSpecification
  * llega a su min_label de Natural Earth + 0,25. Así un plano general no amontona LUXEMBURGO sobre REPÚBLICA CHECA, y al
  * acercarse los pequeños aparecen. (Los países de la historia van en su propia capa y se rotulan siempre.)
  */
-export const opacidadPaisAtlas = (): ExpressionSpecification => {
+export const opacidadPaisAtlas = (base = 0.56): ExpressionSpecification => {
   const paradas: unknown[] = [];
   for (let z = 0; z <= 11; z += 0.25) {
-    paradas.push(z, ['case', ['<=', ['coalesce', ['get', 'min_label'], 5], z + 0.25], 0.56, 0]);
+    paradas.push(z, ['case', ['<=', ['coalesce', ['get', 'min_label'], 5], z + 0.25], ['*', base, BORDE_PAIS], 0]);
   }
   // Escalón, no fundido: con zoom fraccionario y cámara fija, un fundido por zoom dejaba LIBERIA o SUIZA a medias
   // (blanquecinos al 10–30 %), que parecía un error. Si hace falta un fundido, sale del tiempo, no del zoom.
@@ -729,7 +771,9 @@ const capasEtiquetas = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rot: NonNull
         // Margen de colisión mínimo: la caja de un rótulo tumbado ya es más grande que sus letras.
         // Orden: min_label, adelantando a los países con más sitio (JORDANIA antes que PALESTINA).
         // Como los de la historia, se apartan de las capitales en vez de desaparecer (AFGANISTÁN junto a Kabul).
-        layout: {...layout, 'text-size': tamanoPaisAtlas(esc), 'text-max-width': 18, 'text-padding': 1,
+        // Margen de 8: con 1 (y aún con 4, en la parte lejana de un plano inclinado) SIRIA e IRAK quedaban pegados y se
+        // leían como un solo rótulo.
+        layout: {...layout, 'text-size': tamanoPaisAtlas(esc), 'text-max-width': 18, 'text-padding': 8,
           'text-variable-anchor-offset': ANCLAS_PAIS,
           'symbol-sort-key': ['-', ['coalesce', ['get', 'min_label'], 5],
             ['*', 0.6, ['ln', ['/', ['max', 5, ['coalesce', ['get', 'holgura'], 200]], 100]]]],
@@ -746,7 +790,7 @@ const capasEtiquetas = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rot: NonNull
         'text-variable-anchor-offset': ANCLAS_PAIS} : {})},
       // Atlas: negro al 56 %, que oscurece los tres canales por igual (×0,44, como en la referencia), sin halo.
       paint: atlas
-        ? {'text-color': c.etiquetaPais, 'text-opacity': 0.56, 'text-halo-width': 0}
+        ? {'text-color': c.etiquetaPais, 'text-opacity': opacidadHistoriaAtlas(), 'text-halo-width': 0}
         : {'text-color': c.etiquetaPais, 'text-halo-color': c.haloPais, 'text-halo-width': 1.4, 'text-halo-blur': 0.5}});
   }
   if (atlas) capas.push(...ciudades);

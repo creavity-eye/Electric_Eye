@@ -425,41 +425,41 @@ const crearContacto = (manga: number) => {
 };
 
 /**
- * Marca del bando bajo un buque: elipse plana de su color, ceñida al casco (relleno al 0,2 y filo al 0,42). El casco
- * es gris naval en todos; sin ella, los bandos no se distinguían de un vistazo (la bandera mide pocos píxeles).
+ * Marca del bando bajo un buque militar: elipse plana de su color, ceñida al casco (1,4 mangas a cada lado), con relleno
+ * al 0,15 y un filo fino y nítido (geometría, no textura: la textura de 64×256 estirada salía difusa, con aspecto de
+ * videojuego). Los mercantes no la llevan: son neutros (un petrolero con anillo rojo parecía un enemigo).
  */
-const texMarca = new Map<string, THREE.CanvasTexture>();
+const MERCANTES_3D = new Set(['petrolero', 'portacontenedores', 'granelero']);
+const NAVALES_3D = new Set([...MERCANTES_3D, 'portaaviones', 'destructor', 'barco', 'submarino']);
 const crearMarca = (manga: number, color: string) => {
-  let tex = texMarca.get(color);
-  if (!tex) {
-    const cv = document.createElement('canvas');
-    cv.width = 64;
-    cv.height = 256;
-    const c = cv.getContext('2d')!;
-    c.fillStyle = color;
-    c.globalAlpha = 0.2;
-    c.beginPath();
-    c.ellipse(32, 128, 30, 126, 0, 0, Math.PI * 2);
-    c.fill();
-    c.globalAlpha = 0.42;
-    c.lineWidth = 2.5;
-    c.strokeStyle = color;
-    c.stroke();
-    tex = new THREE.CanvasTexture(cv);
-    tex.colorSpace = THREE.SRGBColorSpace;
-    texMarca.set(color, tex);
+  const a = Math.max(0.05, manga * 1.4);
+  const b = 0.55;
+  const elipse = (rx: number, ry: number) => {
+    const sh = new THREE.Shape();
+    sh.absellipse(0, 0, rx, ry, 0, Math.PI * 2, false, 0);
+    return sh;
+  };
+  const g = new THREE.Group();
+  const relleno = new THREE.MeshBasicMaterial({color, transparent: true, opacity: 0.15, depthWrite: false});
+  const filo = new THREE.MeshBasicMaterial({color, transparent: true, opacity: 0.55, depthWrite: false});
+  relleno.userData.propio = true;
+  filo.userData.propio = true;
+  const grosor = 0.012;
+  const anillo = elipse(a, b);
+  anillo.holes.push(new THREE.Path().absellipse(0, 0, a - grosor, b - grosor, 0, Math.PI * 2, true, 0) as unknown as THREE.Path);
+  const mr = new THREE.Mesh(new THREE.ShapeGeometry(elipse(a, b), 48), relleno);
+  const mf = new THREE.Mesh(new THREE.ShapeGeometry(anillo, 48), filo);
+  for (const o of [mr, mf]) {
+    o.renderOrder = -4;
+    o.frustumCulled = false;
+    g.add(o);
   }
-  const mat = new THREE.MeshBasicMaterial({map: tex, transparent: true, depthWrite: false});
-  mat.userData.propio = true;
-  const o = new THREE.Mesh(new THREE.PlaneGeometry(Math.max(0.1, manga * 2 * 2.1), 1.16), mat);
-  o.position.z = 0.0005;
-  o.renderOrder = -4;
-  o.frustumCulled = false;
-  return o;
+  g.position.z = 0.0005;
+  return g;
 };
 
 type Instancia = {raiz: THREE.Object3D; giro: THREE.Object3D; modelo: THREE.Object3D; mats: THREE.Material[]; sombra: THREE.Mesh;
-  estela: THREE.Mesh | null; contacto: THREE.Mesh | null; marca: THREE.Mesh | null};
+  estela: THREE.Mesh | null; contacto: THREE.Mesh | null; marca: THREE.Group | null};
 
 class Capa3d implements CustomLayerInterface {
   id = 'mm-3d';
@@ -523,7 +523,7 @@ class Capa3d implements CustomLayerInterface {
     const naval = !pieza && Boolean(modelo.userData.naval);
     const manga = (modelo.userData.manga as number | undefined) ?? 0.06;
     const contacto = naval ? crearContacto(manga) : null;
-    const marca = naval ? crearMarca(manga, d.color) : null;
+    const marca = naval && !MERCANTES_3D.has(d.modelo) ? crearMarca(manga, d.color) : null;
     if (contacto) giro.add(contacto);
     if (marca) giro.add(marca);
     const raiz = new THREE.Group();
@@ -560,6 +560,7 @@ class Capa3d implements CustomLayerInterface {
     const piezas = visibles.filter((d) => d.modelo === 'ficha' || d.modelo === 'peana').length;
     const pasoSombra = (51 * Math.pow(1.86, zRef - 7.6)) / (512 * Math.pow(2, zRef)) / 2000;
     let nSombra = 0;
+    const hayBuques = visibles.some((d) => NAVALES_3D.has(d.modelo));
     for (const d of visibles) {
       const clave = claveDe(d);
       const n = usados.get(clave) ?? 0;
@@ -570,9 +571,11 @@ class Capa3d implements CustomLayerInterface {
       // alto (44 de ancho) a 960 con tam 1 a z 7,6; 12–15 px en planos generales. zRef es el zoom del encuadre de
       // referencia (540 px de alto): así no dependen del tamaño de la ventana ni del formato (9:16). Las unidades
       // siguen con su tamaño en pantalla (~70 px de largo, según el tipo).
+      // Unidades de tierra junto a buques: a la mitad (un tanque tan largo como un mercante de 300 m no se creía).
+      const tierra = !pieza && hayBuques && (ALTURA[d.modelo] ?? 0) === 0 && !NAVALES_3D.has(d.modelo) ? 0.5 : 1;
       const largo = pieza
         ? (51 * d.tam * Math.pow(1.86, zRef - 7.6)) / (512 * Math.pow(2, zRef))
-        : (70 * d.tam * (TAMANO_RELATIVO[d.modelo] ?? 1)) / mundo;
+        : (70 * d.tam * tierra * (TAMANO_RELATIVO[d.modelo] ?? 1)) / mundo;
       const c = MercatorCoordinate.fromLngLat({lng: d.en[0], lat: d.en[1]}, 0);
       const altura = ALTURA[d.modelo] ?? 0;
       i.raiz.position.set(c.x - o.x, -(c.y - o.y), 0);
@@ -601,7 +604,11 @@ class Capa3d implements CustomLayerInterface {
           i.contacto.position.set(wx * Math.cos(r) - wy * Math.sin(r), wx * Math.sin(r) + wy * Math.cos(r), 0.001);
           (i.contacto.material as THREE.MeshBasicMaterial).opacity = 0.2 * d.op;
         }
-        if (i.marca) (i.marca.material as THREE.MeshBasicMaterial).opacity = d.op;
+        if (i.marca) {
+          const [relleno, filo] = i.marca.children as THREE.Mesh[];
+          (relleno.material as THREE.MeshBasicMaterial).opacity = 0.15 * d.op;
+          (filo.material as THREE.MeshBasicMaterial).opacity = 0.55 * d.op;
+        }
         if (i.estela) animarEstela(i.estela, this.tiempo, d.velocidad ?? 0, d.op);
         if (i.estela) i.estela.visible = (d.velocidad ?? 0) > 0;
       }

@@ -87,7 +87,7 @@
     "fuente": "Global Shipping Lanes v1 (Paul Benden), georreferenciado del mapa «World Oceans» de la CIA (2012)",
     "licencia": "CC BY 4.0 (excluye a Statista)",
     "url": "https://github.com/newzealandpaul/Shipping-Lanes",
-    "notas": "categoria: principal, media, secundaria (corresponde aproximadamente al tráfico). Crédito: «Shipping lanes: Paul Benden, CC BY 4.0»."
+    "notas": "categoria: principal, media, secundaria (corresponde aproximadamente al tráfico). OJO: ninguna ruta entra en el golfo Pérsico (la última llega al estrecho de Ormuz, 56,70 E 26,37 N): para una historia del Golfo, añadir un elemento «ruta» propio dentro. Crédito: «Shipping lanes: Paul Benden, CC BY 4.0»."
   },
   {
     "id": "puertos",
@@ -221,7 +221,7 @@
     "fuente": "Natural Earth 10m railroads",
     "licencia": "Dominio público",
     "url": "https://github.com/nvkelso/natural-earth-vector",
-    "notas": "Líneas de categoría 1 (principal) y 2 (secundaria); se omiten ramales menores."
+    "notas": "principal: categoría 1 de Natural Earth y las troncales de categoría 2 (scalerank ≤ 6); secundaria: el resto de la categoría 2. Se omiten ramales menores. Tramos contiguos unidos."
   },
   {
     "id": "aeropuertos",

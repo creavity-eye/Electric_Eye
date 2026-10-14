@@ -73,8 +73,10 @@ async function escribir(id, geo, comandos = '', precision = 0.001) {
   const salida = await mapshaper.applyCommands(
     `-i entrada.json ${comandos} -o salida.json format=geojson precision=${precision}`,
     { 'entrada.json': JSON.stringify(geo) });
-  const texto = salida['salida.json'].toString();
-  fs.writeFileSync(path.join(SALIDA, `${id}.geojson`), texto);
+  // Fuera los elementos que la simplificación deja sin geometría (en las rutas, bucles diminutos del original).
+  const d = JSON.parse(salida['salida.json'].toString());
+  d.features = d.features.filter((f) => f.geometry);
+  fs.writeFileSync(path.join(SALIDA, `${id}.geojson`), JSON.stringify(d));
 }
 
 // ---------- capas ----------
@@ -298,11 +300,13 @@ CAPAS['rutas-maritimas'] = async () => {
   const VALOR = { Major: 3, Middle: 2, Minor: 1 };
   const feats = d.features.map((f) => ({ type: 'Feature', geometry: f.geometry,
     properties: { categoria: NIVEL[f.properties.Type] || 'secundaria', importancia: VALOR[f.properties.Type] || 1 } }));
-  await escribir('rutas-maritimas', coleccion(feats), '-explode -simplify interval=2000 keep-shapes', 0.01);
+  // Intervalo de 600 m (antes 2000: las rutas se veían quebradas de cerca). Las seis que se quedan sin geometría son
+  // bucles cerrados de 3–11 vértices del original (en ±180° y en el canal de Panamá), no rutas.
+  await escribir('rutas-maritimas', coleccion(feats), '-explode -simplify interval=600', 0.01);
   return { nombre: 'Rutas marítimas', grupo: 'economia', tipo: 'flujos', campos: { valor: 'importancia', categoria: 'categoria' },
     fuente: 'Global Shipping Lanes v1 (Paul Benden), georreferenciado del mapa «World Oceans» de la CIA (2012)', licencia: 'CC BY 4.0 (excluye a Statista)',
     url: 'https://github.com/newzealandpaul/Shipping-Lanes',
-    notas: 'categoria: principal, media, secundaria (corresponde aproximadamente al tráfico). Crédito: «Shipping lanes: Paul Benden, CC BY 4.0».' };
+    notas: 'categoria: principal, media, secundaria (corresponde aproximadamente al tráfico). OJO: ninguna ruta entra en el golfo Pérsico (la última llega al estrecho de Ormuz, 56,70 E 26,37 N): para una historia del Golfo, añadir un elemento «ruta» propio dentro. Crédito: «Shipping lanes: Paul Benden, CC BY 4.0».' };
 };
 
 // Puertos.
@@ -342,7 +346,9 @@ CAPAS.carreteras = async () => {
     feats.push({ type: 'Feature', geometry: f.geometry, properties: limpio({ categoria, importancia: categoria === 'principal' ? 2 : 1,
       ruta: p.label || undefined }) });
   }
-  await escribir('carreteras', coleccion(feats), '-simplify interval=1500 keep-shapes', 0.002);
+  // Natural Earth trae cada vía en tramos sueltos: se unen los contiguos de la misma categoría antes de simplificar,
+  // así el filtro de tramos cortos del plano general (tematicas.ts) mide la línea entera y no un trozo.
+  await escribir('carreteras', coleccion(feats), '-dissolve categoria copy-fields=importancia -explode -simplify interval=1500', 0.002);
   return { nombre: 'Carreteras principales', grupo: 'infraestructura', tipo: 'lineas', campos: { valor: 'importancia', categoria: 'categoria' },
     fuente: 'Natural Earth 10m roads', licencia: 'Dominio público', url: NE_WEB,
     notas: 'Autopistas y vías rápidas (principal) y carreteras secundarias de rango ≤7 (secundaria). ruta = nº de la vía si existe.' };
@@ -352,15 +358,18 @@ CAPAS.carreteras = async () => {
 CAPAS.ferrocarriles = async () => {
   const feats = [];
   for (const f of leerJson(await bajar(NE + 'ne_10m_railroads.geojson')).features) {
-    const p = f.properties; const c = Number(p.category);
+    const p = f.properties; const c = Number(p.category); const sr = Number(p.scalerank);
     if (!(c === 1 || c === 2) || !f.geometry) continue;
-    feats.push({ type: 'Feature', geometry: f.geometry, properties: { categoria: c === 1 ? 'principal' : 'secundaria', importancia: 3 - c,
-      electrificada: Number(p.electric) === 1 ? 1 : 0 } });
+    // En Europa occidental casi todo es categoría 2: las líneas troncales de esa categoría (scalerank ≤ 6) también son
+    // principales; si no, el ferrocarril desaparecía de Francia o Alemania con el filtro por defecto.
+    const principal = c === 1 || sr <= 6;
+    feats.push({ type: 'Feature', geometry: f.geometry, properties: { categoria: principal ? 'principal' : 'secundaria',
+      importancia: principal ? 2 : 1 } });
   }
-  await escribir('ferrocarriles', coleccion(feats), '-simplify interval=1500 keep-shapes', 0.002);
+  await escribir('ferrocarriles', coleccion(feats), '-dissolve categoria copy-fields=importancia -explode -simplify interval=1500', 0.002);
   return { nombre: 'Ferrocarriles', grupo: 'infraestructura', tipo: 'lineas', campos: { valor: 'importancia', categoria: 'categoria' },
     fuente: 'Natural Earth 10m railroads', licencia: 'Dominio público', url: NE_WEB,
-    notas: 'Líneas de categoría 1 (principal) y 2 (secundaria); se omiten ramales menores.' };
+    notas: 'principal: categoría 1 de Natural Earth y las troncales de categoría 2 (scalerank ≤ 6); secundaria: el resto de la categoría 2. Se omiten ramales menores. Tramos contiguos unidos.' };
 };
 
 // Regiones físicas: desiertos, cuencas (Amazonas, Congo), cordilleras, mesetas, llanuras…
