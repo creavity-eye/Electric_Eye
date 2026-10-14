@@ -44,6 +44,9 @@ const INSTRUCCIONES = [
   'Nunca te quedes en bucle: si vista_previa sale con el mapa en blanco o vacío, o llevas 3 ajustes de estilo seguidos sin',
   'mejora, deshaz las últimas opciones de estilo (vuelve a las del principio) y sigue con el encargo; si aun así no sale, para',
   'y dile al usuario en una frase qué falla. Mira el mapa en blanco como fallo, no lo arregles a ciegas.',
+  'Rapidez: antes de exportar, como mucho 6 vista_previa y 2 hoja_de_contactos EN TOTAL (tú y el equipo juntos; el servidor',
+  'corta al llegar). No mires fotogramas para comprobar cosas que revisar_proyecto ya comprueba. Monta todo, revisar_proyecto,',
+  'exporta y revisa el vídeo entero con revisar_video: esa es la revisión que cuenta.',
 ].join(' ');
 
 const INSTRUCCIONES_ARCHIVO = join(dirname(CONFIG_MCP), 'instrucciones.txt');

@@ -1047,10 +1047,25 @@ servidor.registerTool('borrar_elementos', {
   return texto({quedan: p.elementos.length});
 });
 
+// Tope de revisiones antes de exportar: cada fotograma suelto cuesta tiempo y el equipo (director, verificador, control
+// de calidad) los repetía: 16 min de edición en Colombia. La revisión de verdad es revisar_video sobre el vídeo entero.
+// Este servidor vive lo que dura un encargo del chat, así que el contador es por encargo; exportar lo pone a cero.
+const TOPE = {vista: Number(process.env.EE_TOPE_VISTAS) || 6, hoja: Number(process.env.EE_TOPE_HOJAS) || 2};
+const usadas = {vista: 0, hoja: 0};
+const topeAlcanzado = (tipo) => {
+  if (usadas[tipo] >= TOPE[tipo]) return texto(`Tope alcanzado: ya hay ${TOPE[tipo]} ${tipo === 'vista' ? 'vistas previas' : 'hojas de contactos'} ` +
+    'antes de exportar. No revises más fotogramas sueltos: llama a revisar_proyecto, exporta con exportar_video y revisa el vídeo ' +
+    'entero con revisar_video (todos los fotogramas). Ahí corriges lo que falle.');
+  usadas[tipo]++;
+  return null;
+};
+
 servidor.registerTool('vista_previa', {
   title: 'Vista previa', description: 'Renderiza el fotograma del segundo t con la calidad final y te devuelve la imagen para revisarla.',
   inputSchema: {t: z.number().optional(), maxAncho: z.number().default(1280)},
 }, async ({t, maxAncho}) => {
+  const tope = topeAlcanzado('vista');
+  if (tope) return tope;
   const r = await orden('capturar', {t, maxAncho}, 180000);
   const [cabecera, datos] = r.imagen.split(',');
   return {content: [
@@ -1075,6 +1090,8 @@ servidor.registerTool('hoja_de_contactos', {
     'sola imagen, con el segundo de cada uno. Es la herramienta del control de calidad: ver la pieza entera de un vistazo.',
   inputSchema: {n: z.number().int().min(2).max(9).default(6), tiempos: z.array(z.number()).optional()},
 }, async ({n, tiempos}) => {
+  const tope = topeAlcanzado('hoja');
+  if (tope) return tope;
   const r = await orden('hoja', {n, tiempos, anchoCelda: 560}, 1200000);
   return {content: [
     {type: 'image', data: r.imagen.split(',')[1], mimeType: 'image/jpeg'},
@@ -1092,7 +1109,12 @@ servidor.registerTool('exportar_png', {
 
 servidor.registerTool('exportar_video', {
   title: 'Exportar vídeo', description: 'Lanza el render del vídeo completo en segundo plano (navegador oculto: el usuario puede cerrar la pestaña) y responde al momento, con el tiempo estimado (estimado.texto). Llama antes a revisar_proyecto (sin fallos) y a estimar_render. Consulta el avance con estado_exportacion hasta que la fase sea "listo"; entonces da al usuario la ruta del archivo.',
-}, async () => texto(await orden('exportar_video')));
+}, async () => {
+  const r = await orden('exportar_video');
+  usadas.vista = 0; // tras exportar, unas pocas vistas para comprobar las correcciones
+  usadas.hoja = 0;
+  return texto(r);
+});
 
 servidor.registerTool('estimar_render', {
   title: 'Estimar tiempo de render', description: 'ANTES de exportar_video: cuánto tardará el vídeo en este ordenador (medido en renders anteriores) y, si pasa de 15 min, qué cambiar para abaratarlo (fps, resolución, supermuestreo). Si es largo, díselo al usuario antes de lanzar.',
