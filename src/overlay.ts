@@ -908,60 +908,98 @@ const pintarRecorte = (ctx: CanvasRenderingContext2D, w: number, h: number, u: n
 /** Gráfico de barras sobre papel (barras marrones como en los documentales), que crecen al entrar. */
 const pintarGrafico = (ctx: CanvasRenderingContext2D, w: number, h: number, u: number, e: ElemGrafico, op: number, t: number) => {
   if (!e.barras.length) return;
+  // Ficha de atlas: papel opaco, filete fino, sin sombra de tarjeta. Barras HORIZONTALES planas en el color de cada bando
+  // (se leen mejor que columnas con etiquetas largas), valor al final de la barra y la unidad aparte del título.
   const vertical = h > w;
-  const W = vertical ? w * 0.84 : w * 0.36;
-  const H = vertical ? h * 0.34 : h * 0.5;
-  const margen = w * 0.06;
+  const m = /^(.*?)\s*\(([^)]*)\)\s*$/.exec(e.titulo.trim());
+  const titulo = (m ? m[1] : e.titulo).trim();
+  const unidad = (m ? m[2] : e.unidad || '').trim();
+  const n = e.barras.length;
+  const pad = 22 * u;
+  const fila = 54 * u;
+  const W = vertical ? w * 0.86 : Math.min(w * 0.36, 640 * u);
+  const H = pad * 2 + 40 * u + (unidad ? 26 * u : 0) + 14 * u + n * fila + 6 * u;
+  const margen = w * 0.05;
   const x = vertical ? (w - W) / 2 : e.posicion === 'izquierda' ? margen : e.posicion === 'derecha' ? w - W - margen : (w - W) / 2;
-  const y = vertical ? h * 0.42 : h * 0.24;
+  const y = vertical ? h * 0.40 : Math.max(h * 0.16, (h - H) / 2 - h * 0.04);
   const k = suaveSalida(op);
-  const crec = suaveSalida(e.crece > 0 ? (t - e.desde) / e.crece : 1);
+  const crec = suaveSalida(e.crece > 0 ? Math.max(0, t - e.desde) / e.crece : 1);
   ctx.save();
   ctx.globalAlpha = Math.min(1, op * 1.4);
-  ctx.translate(0, (1 - k) * 30 * u);
-  ctx.shadowColor = 'rgba(0,0,0,0.35)';
-  ctx.shadowBlur = 26 * u;
-  ctx.shadowOffsetY = 10 * u;
-  ctx.fillStyle = 'rgba(251,247,238,0.96)';
+  ctx.translate(0, (1 - k) * 24 * u);
+  ctx.fillStyle = PAPEL_LEYENDA;
   ctx.fillRect(x, y, W, H);
-  ctx.shadowColor = 'transparent';
-  const pad = 28 * u;
-  ctx.fillStyle = '#1F1A15';
-  ctx.font = `600 ${Math.round(34 * u)}px ${TITULAR}`;
-  ctx.letterSpacing = `${1.5 * u}px`;
+  ctx.strokeStyle = 'rgba(43,35,28,0.55)';
+  ctx.lineWidth = Math.max(1, u);
+  ctx.strokeRect(x + 0.5, y + 0.5, W - 1, H - 1);
+  // Título en versalitas de atlas y unidad debajo, más pequeña.
+  ctx.fillStyle = TINTA_LEYENDA;
   ctx.textAlign = 'left';
   ctx.textBaseline = 'top';
-  ctx.fillText(e.titulo.toUpperCase(), x + pad, y + pad * 0.8, W - 2 * pad);
+  ctx.font = `700 ${Math.round(30 * u)}px ${SERIFA}`;
+  ctx.letterSpacing = `${1.2 * u}px`;
+  ctx.fillText(titulo.toUpperCase(), x + pad, y + pad, W - 2 * pad);
   ctx.letterSpacing = '0px';
-  const max = Math.max(...e.barras.map((b) => b.valor), 1e-9);
-  const zonaY = y + pad * 0.8 + 56 * u;
-  const zonaH = H - (zonaY - y) - 56 * u;
-  const n = e.barras.length;
-  const hueco = (W - 2 * pad) / n;
-  const anchoBarra = Math.min(hueco * 0.62, 120 * u);
+  let cy = y + pad + 40 * u;
+  if (unidad) {
+    ctx.font = `italic 400 ${Math.round(21 * u)}px ${SERIFA}`;
+    ctx.fillStyle = '#6B5E50';
+    ctx.fillText(unidad, x + pad, cy, W - 2 * pad);
+    cy += 26 * u;
+  }
+  cy += 6 * u;
+  ctx.fillStyle = 'rgba(43,35,28,0.35)';
+  ctx.fillRect(x + pad, cy, W - 2 * pad, Math.max(1, u));
+  cy += 14 * u;
+  // Columna de etiquetas a la medida de la más larga; las barras usan el resto, dejando sitio al valor.
+  const fEtiq = `600 ${Math.round(22 * u)}px ${SERIFA}`;
+  const fValor = `700 ${Math.round(24 * u)}px ${SANS}`;
+  ctx.font = fEtiq;
+  const anchoEtiq = Math.min((W - 2 * pad) * 0.4, Math.max(...e.barras.map((b) => ctx.measureText(b.etiqueta).width)) + 14 * u);
   const fmt = new Intl.NumberFormat('es-ES', {maximumFractionDigits: 1});
+  ctx.font = fValor;
+  const anchoValor = Math.max(...e.barras.map((b) => ctx.measureText(fmt.format(b.valor)).width)) + 14 * u;
+  const x0 = x + pad + anchoEtiq;
+  const largo = W - 2 * pad - anchoEtiq - anchoValor;
+  const max = Math.max(...e.barras.map((b) => b.valor), 1e-9);
+  const grueso = Math.min(30 * u, fila * 0.58);
   e.barras.forEach((b, i) => {
-    const retraso = Math.min(1, Math.max(0, crec * 1.4 - i * 0.12));
-    const alto = (b.valor / max) * zonaH * suaveSalida(retraso);
-    const bx = x + pad + hueco * i + (hueco - anchoBarra) / 2;
-    const by = zonaY + zonaH - alto;
-    const g = ctx.createLinearGradient(bx, 0, bx + anchoBarra, 0);
-    const col = b.color ?? '#8C5A3C';
-    g.addColorStop(0, col);
-    g.addColorStop(1, '#5E3B26');
-    ctx.fillStyle = g;
-    ctx.fillRect(bx, by, anchoBarra, alto);
-    ctx.fillStyle = '#1F1A15';
-    ctx.textAlign = 'center';
-    ctx.font = `700 ${Math.round(24 * u)}px ${SANS}`;
-    if (retraso > 0.05) ctx.fillText(`${fmt.format(b.valor * suaveSalida(retraso))}${e.unidad ? ` ${e.unidad}` : ''}`, bx + anchoBarra / 2, by - 32 * u);
-    ctx.font = `500 ${Math.round(20 * u)}px ${SANS}`;
-    ctx.fillStyle = '#4A4337';
-    ctx.fillText(b.etiqueta, bx + anchoBarra / 2, zonaY + zonaH + 12 * u, hueco - 6 * u);
+    const r = suaveSalida(Math.min(1, Math.max(0, crec * 1.3 - i * 0.15)));
+    const fy = cy + i * fila;
+    const by = fy + (fila - grueso) / 2;
+    ctx.font = fEtiq;
+    ctx.fillStyle = TINTA_LEYENDA;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(b.etiqueta, x + pad, fy + fila / 2, anchoEtiq - 10 * u);
+    // Carril tenue (escala completa) y barra plana del color del bando.
+    ctx.fillStyle = 'rgba(43,35,28,0.07)';
+    ctx.fillRect(x0, by, largo, grueso);
+    const lb = Math.max(2 * u, (b.valor / max) * largo * r);
+    ctx.fillStyle = b.color ?? '#8C5A3C';
+    ctx.fillRect(x0, by, lb, grueso);
+    ctx.fillStyle = 'rgba(0,0,0,0.18)';
+    ctx.fillRect(x0, by + grueso - 2 * u, lb, 2 * u);
+    if (r > 0.02) {
+      ctx.font = fValor;
+      ctx.fillStyle = TINTA_LEYENDA;
+      ctx.fillText(fmt.format(b.valor * r), x0 + lb + 8 * u, fy + fila / 2);
+    }
   });
-  // Línea base
-  ctx.fillStyle = '#3A322A';
-  ctx.fillRect(x + pad, zonaY + zonaH, W - 2 * pad, 2 * u);
+  // Dos barras: cuántas veces más la mayor (dato derivado, discreto, cuando ya han crecido).
+  if (n === 2 && crec > 0.95) {
+    const [a, b2] = e.barras;
+    const mayor = Math.max(a.valor, b2.valor);
+    const menor = Math.min(a.valor, b2.valor);
+    if (menor > 0 && mayor / menor >= 1.15) {
+      ctx.globalAlpha *= Math.min(1, (crec - 0.95) / 0.05);
+      ctx.font = `italic 600 ${Math.round(20 * u)}px ${SERIFA}`;
+      ctx.fillStyle = '#6B5E50';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'bottom';
+      ctx.fillText(`×${fmt.format(Math.round((mayor / menor) * 10) / 10)}`, x + W - pad, y + pad + 34 * u);
+    }
+  }
   ctx.restore();
 };
 
