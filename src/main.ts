@@ -502,10 +502,12 @@ const cRango = (etq: string, v: number, set: (n: number) => void, min: number, m
   return campo(etq, i);
 };
 const MUESTRAS = ['#D08A4E', '#6E9A55', '#8C8780', '#C74227', '#C44A33', '#B3261E', '#E0402B', '#C9A84C', '#F2C230', '#50B5A2', '#3B82F6', '#73247D', '#1A1A17', '#FFFFFF'];
-const cColor = (etq: string, v: string, set: (s: string) => void) => {
+/** enVivo = false: el color se aplica al soltar el selector (las fichas rehacen su cara de 512 px con cada color). */
+const cColor = (etq: string, v: string, set: (s: string) => void, enVivo = true) => {
   const cont = el('div', {className: 'colores'});
   const i = el('input', {type: 'color', value: v});
   i.addEventListener('input', () => {
+    if (!enVivo) return;
     set(i.value);
     aplicar(false);
   });
@@ -690,7 +692,7 @@ function renderInspector() {
     case 'pin':
       ins.append(
         cTexto('Etiqueta', e.texto, (s) => (e.texto = s)),
-        cColor('Color', e.color, (s) => (e.color = s)),
+        cColor('Color', e.color, (s) => (e.color = s), e.estilo !== 'ficha'),
         fila(
           cSelect('Marcador', e.estilo, [['ficha', 'Ficha de pie'], ['punto', 'Punto'], ['pulso', 'Pulso'], ['capital', 'Capital']], (v) => {
             e.estilo = v;
