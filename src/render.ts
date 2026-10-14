@@ -19,9 +19,10 @@ window.eeRender = async (p, anchoCss, vista, nombre) => {
   const r = await exportarVideo(p, anchoCss, (h, t, f) => window.eeProgreso?.(h, t, f), () => Boolean(window.eeCancelar), vista);
   const ruta = await subirArchivo(r.blob, `${nombre}.${r.extension.replace(/^\./, '')}`, p);
   // Revisión automática: todas las miniaturas y el control de calidad, para que el chat revise el vídeo entero.
-  const {imagenes, ...hojas} = r.hojas;
+  const {imagenes, fotogramas, ...hojas} = r.hojas;
   await subirRevision(ruta, imagenes, {video: ruta, proyecto: p.nombre, formato: `${p.ancho}×${p.alto}`, duracion: p.duracion,
-    hojas: {...hojas, archivos: imagenes.length, segundosPorHoja: hojas.porHoja / hojas.fps}, calidad: r.calidad, tarjeta: r.tarjeta})
+    hojas: {...hojas, archivos: imagenes.length, segundosPorHoja: hojas.porHoja / hojas.fps},
+    fotogramas: {carpeta: 'Fotogramas', total: fotogramas.length}, calidad: r.calidad, tarjeta: r.tarjeta}, fotogramas)
     .catch((e) => console.warn('[render] revisión no guardada:', e));
   return {ruta, codec: r.codec, mb: +(r.blob.size / 1e6).toFixed(1), calidad: r.calidad, tarjeta: r.tarjeta, codificador: r.codificador};
 };

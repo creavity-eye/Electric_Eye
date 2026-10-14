@@ -27,7 +27,7 @@ const INSTRUCCIONES = [
   'pide: cada agente añade minutos. 3) REVISIÓN: revisar_proyecto hasta "Sin fallos". 4) RENDER: estimar_render,',
   'exportar_video y estado_exportacion hasta "listo". 5) REVISIÓN FINAL: revisar_video, TODAS sus páginas (el vídeo',
   'entero). Si ves cualquier fallo (rótulo cortado o pisado, texto ilegible, cifra sin unidad, gráfico que tapa, piezas',
-  'apiladas, encuadre vacío, saltos, reflejo), corrige, vuelve a exportar y revisa (máximo 2 vueltas). El usuario NO',
+  'apiladas, encuadre vacío, saltos, reflejo), corrige, exporta otra versión y revísala igual. Máximo 3 versiones en total (el servidor no deja más): la 3.ª se entrega. El usuario NO',
   'revisa por ti. Termina con un informe breve: qué corregiste en la revisión, la ruta del vídeo y lo que quede dudoso.',
   'Entre paso y paso, una línea al usuario de qué has hecho («Montados 6 planos y 9 elementos»). NUNCA lances un agente',
   'en segundo plano: run_in_background: false. Para cambios pequeños en una pieza ya hecha: corrige, revisar_proyecto y',
@@ -227,6 +227,7 @@ const lanzar = async (mensaje, res) => {
   historial = [];
   detenido = false;
   let fase = 1;
+  let version = 0;
   inicioEncargo = Date.now();
   oyentes.clear();
   oyentes.add(res);
@@ -274,6 +275,13 @@ const lanzar = async (mensaje, res) => {
           if (b.type === 'tool_use') {
             const corto = String(b.name).replace(/^mcp__electric-eye__/, '');
             const f = FASE_DE[corto] ?? (corto === 'ver_encargo' || corto === 'guia_de_direccion' ? 1 : 2);
+            if (corto === 'exportar_video') {
+              version++;
+              emitir({tipo: 'fase', n: 4, total: FASES.length, texto: `Renderizando la versión ${version} de 3`});
+              fase = 4;
+            } else if (corto === 'revisar_video' && fase === 5) {
+              /* sigue en el paso 5 */
+            }
             if (f > fase) {
               fase = f;
               emitir({tipo: 'fase', n: fase, total: FASES.length, texto: FASES[fase - 1]});

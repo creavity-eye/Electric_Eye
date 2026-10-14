@@ -490,7 +490,8 @@ export const iniciarPuente = () => new Promise((ok, mal) => {
       const video = resolve(url.searchParams.get('video') ?? '');
       const archivo = (url.searchParams.get('archivo') ?? '').replace(/[^\w.\- ]+/g, '_');
       if (!existsSync(video) || !archivo || !/\.(jpg|json)$/.test(archivo)) return responder(res, 400, {error: 'Vídeo o archivo no válido'});
-      const dir = carpetaRevision(video);
+      // sub: solo «Fotogramas» (cada fotograma suelto); nada de rutas arbitrarias.
+      const dir = url.searchParams.get('sub') === 'Fotogramas' ? join(carpetaRevision(video), 'Fotogramas') : carpetaRevision(video);
       mkdirSync(dir, {recursive: true});
       writeFileSync(join(dir, archivo), cuerpo);
       return responder(res, 200, {ruta: join(dir, archivo)});

@@ -79,12 +79,16 @@ export const subirArchivo = async (blob: Blob, nombre: string, trabajo?: {id?: s
 };
 
 /** Guarda la revisión automática de un vídeo (hojas de contacto e informe) junto a él, en "Revisión/<vídeo>/". */
-export const subirRevision = async (video: string, hojas: Blob[], informe: unknown) => {
-  const subir = async (archivo: string, cuerpo: Blob) => {
-    const q = new URLSearchParams({video, archivo});
+export const subirRevision = async (video: string, hojas: Blob[], informe: unknown, fotogramas: {nombre: string; blob: Blob}[] = []) => {
+  const subir = async (archivo: string, cuerpo: Blob, sub = '') => {
+    const q = new URLSearchParams({video, archivo, ...(sub ? {sub} : {})});
     const r = await fetch(`${URL_SERVIDOR}/revision?${q}`, {method: 'POST', body: cuerpo});
     if (!r.ok) throw new Error(`No se pudo guardar ${archivo}`);
   };
   for (let i = 0; i < hojas.length; i++) await subir(`hoja ${String(i + 1).padStart(2, '0')}.jpg`, hojas[i]);
+  // Cada fotograma, en «Fotogramas/», de 8 en 8.
+  for (let i = 0; i < fotogramas.length; i += 8) {
+    await Promise.all(fotogramas.slice(i, i + 8).map((f) => subir(f.nombre, f.blob, 'Fotogramas')));
+  }
   await subir('informe.json', new Blob([JSON.stringify(informe, null, 1)], {type: 'application/json'}));
 };

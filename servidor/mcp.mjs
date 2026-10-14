@@ -1085,6 +1085,9 @@ servidor.registerTool('borrar_elementos', {
 // Tope de revisiones antes de exportar: cada fotograma suelto cuesta tiempo y el equipo (director, verificador, control
 // de calidad) los repetía: 16 min de edición en Colombia. La revisión de verdad es revisar_video sobre el vídeo entero.
 // Este servidor vive lo que dura un encargo del chat, así que el contador es por encargo; exportar lo pone a cero.
+const MAX_VERSIONES = Number(process.env.EE_MAX_VERSIONES) || 3;
+let versiones = 0;
+let revisada = new Set(); // páginas de revisar_video vistas de la última versión
 const TOPE = {vista: Number(process.env.EE_TOPE_VISTAS) || 6, hoja: Number(process.env.EE_TOPE_HOJAS) || 2};
 const usadas = {vista: 0, hoja: 0};
 const topeAlcanzado = (tipo) => {
@@ -1145,10 +1148,17 @@ servidor.registerTool('exportar_png', {
 servidor.registerTool('exportar_video', {
   title: 'Exportar vídeo', description: 'Lanza el render del vídeo completo en segundo plano (navegador oculto: el usuario puede cerrar la pestaña) y responde al momento, con el tiempo estimado (estimado.texto). Llama antes a revisar_proyecto (sin fallos) y a estimar_render. Consulta el avance con estado_exportacion hasta que la fase sea "listo"; entonces da al usuario la ruta del archivo.',
 }, async () => {
+  // Máximo 3 versiones por encargo: la 1.ª y hasta 2 corregidas tras revisar sus fotogramas. Ni bucles eternos ni
+  // entregas sin revisar.
+  if (versiones >= MAX_VERSIONES) return texto(`Ya hay ${MAX_VERSIONES} versiones de esta pieza: no exportes más. Entrega la ` +
+    'mejor al usuario y dile en el informe qué queda sin corregir.');
   const r = await orden('exportar_video');
+  versiones++;
+  revisada = new Set();
   usadas.vista = 0; // tras exportar, unas pocas vistas para comprobar las correcciones
   usadas.hoja = 0;
-  return texto(r);
+  return texto({...r, version: `${versiones} de ${MAX_VERSIONES}`, despues: 'Cuando la fase sea "listo", revisar_video página a ' +
+    'página (todas). Si ves fallos y quedan versiones, corrige y exporta otra; si no, entrega.'});
 });
 
 servidor.registerTool('estimar_render', {
@@ -1271,18 +1281,35 @@ servidor.registerTool('revisar_video', {
     'reflejos, encuadres vacíos, colores que no se distinguen. Si hay fallos: corrige el proyecto, vuelve a exportar y revisa ' +
     'otra vez (máx. 2 vueltas). Al usuario solo se le entrega el vídeo revisado, con la lista de lo que se corrigió. Para ' +
     'mirar un instante en grande usa vista_previa en ese segundo.',
-  inputSchema: {pagina: z.number().int().min(0).optional(), ruta: z.string().optional()},
-}, async ({pagina = 0, ruta}) => {
+  inputSchema: {pagina: z.number().int().min(0).optional(), ruta: z.string().optional(),
+    fotogramas: z.array(z.number().int().min(1)).max(6).optional().describe('números de fotograma (los de las hojas) para verlos ' +
+      'en grande, sacados del vídeo real (carpeta Fotogramas); máx. 6 por llamada')},
+}, async ({pagina = 0, ruta, fotogramas}) => {
   const video = ruta ?? (await orden('estado_exportacion'))?.ruta;
   if (!video) throw new Error('No hay ningún vídeo terminado. Exporta primero (exportar_video) y espera a la fase "listo".');
   const dir = carpetaRevision(video);
   if (!existsSync(dir)) throw new Error(`Este vídeo no tiene revisión guardada (${dir}). Vuelve a exportarlo con esta versión.`);
+  if (fotogramas?.length) {
+    const fdir = join(dir, 'Fotogramas');
+    const todos = existsSync(fdir) ? readdirSync(fdir) : [];
+    const elegidos = fotogramas.map((n) => todos.find((f) => f.startsWith(`f_${String(n).padStart(4, '0')} `))).filter(Boolean);
+    if (!elegidos.length) throw new Error('Esos fotogramas no están (vídeo exportado con una versión anterior: usa vista_previa).');
+    return {content: [{type: 'text', text: `Fotogramas en grande: ${elegidos.join(', ')}`},
+      ...elegidos.map((f) => ({type: 'image', data: readFileSync(join(fdir, f)).toString('base64'), mimeType: 'image/jpeg'}))]};
+  }
   const informe = existsSync(join(dir, 'informe.json')) ? JSON.parse(readFileSync(join(dir, 'informe.json'), 'utf8')) : {};
   const hojas = readdirSync(dir).filter((f) => /^hoja \d+\.jpg$/.test(f)).sort();
   const porPagina = 6;
   const trozo = hojas.slice(pagina * porPagina, (pagina + 1) * porPagina);
   const quedan = Math.max(0, Math.ceil(hojas.length / porPagina) - pagina - 1);
-  const resumen = {video, pagina, paginas: Math.ceil(hojas.length / porPagina), quedan, hojas: trozo,
+  revisada.add(pagina);
+  const paginas = Math.ceil(hojas.length / porPagina);
+  const faltan = [...Array(paginas).keys()].filter((i) => !revisada.has(i));
+  const siguiente = faltan.length ? `Faltan las páginas ${faltan.join(', ')}: míralas antes de decidir.`
+    : versiones < MAX_VERSIONES
+      ? `Vídeo entero revisado (versión ${versiones} de ${MAX_VERSIONES}). Si viste CUALQUIER fallo: corrígelo en el proyecto y exporta la versión ${versiones + 1}. Si no hay fallos, entrega.`
+      : `Vídeo entero revisado. Era la última versión (${MAX_VERSIONES}): entrégala y di qué queda sin corregir.`;
+  const resumen = {video, pagina, paginas, quedan, siguiente, hojas: trozo, carpeta: dir,
     ...(pagina === 0 ? {calidad: informe.calidad, formato: informe.formato, duracion: informe.duracion, tarjeta: informe.tarjeta,
       leer: 'calidad.saltos = cambios bruscos (fuera de cortes); calidad.hervor.mediana ≲ 2 es estable; calidad.reflejo debe estar vacío.'} : {})};
   return {content: [{type: 'text', text: JSON.stringify(resumen, null, 1)},

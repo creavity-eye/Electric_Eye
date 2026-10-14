@@ -442,7 +442,9 @@ export const capturarHoja = async (p: Proyecto, tiempos: number[], anchoCss: num
 };
 
 /** Hojas de contacto de la revisión automática: cada fotograma en miniatura, con su número y su segundo. */
-export type HojasRevision = {imagenes: Blob[]; porHoja: number; columnas: number; fps: number; total: number};
+export type HojasRevision = {imagenes: Blob[]; porHoja: number; columnas: number; fps: number; total: number;
+  /** Cada fotograma suelto (640 px de ancho; 360 en vertical), para revisarlo uno a uno. */
+  fotogramas: {nombre: string; blob: Blob}[]};
 
 const nuevasHojas = (p: Proyecto) => {
   const vertical = p.alto > p.ancho;
@@ -457,6 +459,10 @@ const nuevasHojas = (p: Proyecto) => {
   const c = cv.getContext('2d')!;
   const imagenes: Blob[] = [];
   const pendientes: Promise<void>[] = [];
+  // Fotogramas sueltos, a tamaño de revisión (se leen bien y pesan ~40 kB).
+  const fotogramas: {nombre: string; blob: Blob}[] = [];
+  const fw = vertical ? 360 : 640;
+  const fh = Math.round((fw * p.alto) / p.ancho);
   let llenas = 0;
   let total = 0;
   // Al llenarse, la hoja se copia a otro lienzo y se codifica aparte: la hoja de trabajo queda libre al momento.
@@ -489,12 +495,22 @@ const nuevasHojas = (p: Proyecto) => {
       c.textBaseline = 'top';
       c.fillText(`${i} · ${t.toFixed(1)} s`, x + 3, y + 2);
       if (llenas === porHoja) volcar();
+      const f = document.createElement('canvas');
+      f.width = fw;
+      f.height = fh;
+      f.getContext('2d')!.drawImage(lienzo, 0, 0, fw, fh);
+      const n = fotogramas.length;
+      fotogramas.push({nombre: `f_${String(i + 1).padStart(4, '0')} - ${t.toFixed(2)}s.jpg`, blob: new Blob()});
+      pendientes.push(new Promise<void>((ok) => f.toBlob((b) => {
+        if (b) fotogramas[n].blob = b;
+        ok();
+      }, 'image/jpeg', 0.78)));
     },
     async cerrar() {
       volcar();
       await Promise.all(pendientes);
     },
-    resultado: (): HojasRevision => ({imagenes, porHoja, columnas, fps: p.fps, total}),
+    resultado: (): HojasRevision => ({imagenes, porHoja, columnas, fps: p.fps, total, fotogramas}),
   };
 };
 
