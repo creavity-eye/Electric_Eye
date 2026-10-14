@@ -1,0 +1,775 @@
+{
+ "version": 1,
+ "esquema": 2,
+ "id": "esc-iran-16x9",
+ "creado": "2026-10-14T03:00:00.000Z",
+ "nombre": "Irán (16:9)",
+ "ancho": 1920,
+ "alto": 1080,
+ "fps": 30,
+ "duracion": 44,
+ "estilo": "atlas",
+ "opciones": {
+  "relieve": true,
+  "terreno3d": false,
+  "exageracion": 1.4,
+  "globo": false,
+  "etiquetasPaises": true,
+  "soloHistoria": true,
+  "modelos3d": true,
+  "ciudades": true,
+  "rios": false,
+  "provincias": false,
+  "mares": true,
+  "colorearPaises": false,
+  "grano": 0,
+  "vineta": 0.45,
+  "desenfoque": 0.6,
+  "etalonaje": 0,
+  "idioma": "es"
+ },
+ "fuente": "Natural Earth · Petróleo: EIA (2024) · Trayectorias esquemáticas",
+ "preset": null,
+ "marca": null,
+ "camara": [
+  {
+   "id": "k0",
+   "t": 0,
+   "centro": [
+    53.5,
+    31.5
+   ],
+   "zoom": 4.6,
+   "rumbo": -10,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false
+  },
+  {
+   "id": "k1",
+   "t": 5.99,
+   "centro": [
+    53.5,
+    31.5
+   ],
+   "zoom": 4.87,
+   "rumbo": -14.49,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false
+  },
+  {
+   "id": "k2",
+   "t": 6,
+   "centro": [
+    40.5,
+    29.5
+   ],
+   "zoom": 4.3,
+   "rumbo": 15,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false,
+   "corte": true
+  },
+  {
+   "id": "k3",
+   "t": 12.99,
+   "centro": [
+    43.61306,
+    21.79823
+   ],
+   "zoom": 4.36,
+   "rumbo": 12.9,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false
+  },
+  {
+   "id": "k4",
+   "t": 13,
+   "centro": [
+    56,
+    26.3
+   ],
+   "zoom": 6.6,
+   "rumbo": -20,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false,
+   "corte": true
+  },
+  {
+   "id": "k5",
+   "t": 18.99,
+   "centro": [
+    56,
+    26.3
+   ],
+   "zoom": 6.78,
+   "rumbo": -16.41,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false
+  },
+  {
+   "id": "k6",
+   "t": 19,
+   "centro": [
+    51.4,
+    33.8
+   ],
+   "zoom": 5.9,
+   "rumbo": 10,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false,
+   "corte": true
+  },
+  {
+   "id": "k7",
+   "t": 24.99,
+   "centro": [
+    51.30017,
+    33.89983
+   ],
+   "zoom": 6.2,
+   "rumbo": 5.51,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false
+  },
+  {
+   "id": "k8",
+   "t": 25,
+   "centro": [
+    43.5,
+    32.5
+   ],
+   "zoom": 4.5,
+   "rumbo": -15,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false,
+   "corte": true
+  },
+  {
+   "id": "k9",
+   "t": 30.99,
+   "centro": [
+    43.5,
+    32.5
+   ],
+   "zoom": 4.77,
+   "rumbo": -19.49,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false
+  },
+  {
+   "id": "k10",
+   "t": 31,
+   "centro": [
+    51,
+    26
+   ],
+   "zoom": 5.7,
+   "rumbo": 20,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false,
+   "corte": true
+  },
+  {
+   "id": "k11",
+   "t": 36.99,
+   "centro": [
+    53.77734,
+    25.08795
+   ],
+   "zoom": 5.76,
+   "rumbo": 18.2,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false
+  },
+  {
+   "id": "k12",
+   "t": 37,
+   "centro": [
+    52,
+    29
+   ],
+   "zoom": 4.4,
+   "rumbo": -5,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false,
+   "corte": true
+  },
+  {
+   "id": "k13",
+   "t": 43,
+   "centro": [
+    52,
+    29
+   ],
+   "zoom": 4.1,
+   "rumbo": -0.5,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false
+  }
+ ],
+ "elementos": [
+  {
+   "id": "e0095",
+   "desde": 0.4,
+   "hasta": 4,
+   "oculto": false,
+   "tipo": "titulo",
+   "nombre": "Título",
+   "texto": "Irán",
+   "subtitulo": "El escudo roto y la llave de Ormuz",
+   "posicion": "arriba",
+   "fundido": 0.4
+  },
+  {
+   "id": "e0096",
+   "desde": 0.8,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "pais",
+   "nombre": "Irán",
+   "iso": "IRN",
+   "color": "#E29D64",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6
+  },
+  {
+   "id": "e0097",
+   "desde": 6.6,
+   "hasta": 11.2,
+   "oculto": false,
+   "tipo": "pais",
+   "nombre": "Siria",
+   "iso": "SYR",
+   "color": "#E29D64",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.9
+  },
+  {
+   "id": "e0098",
+   "desde": 10.2,
+   "hasta": 13,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    38.6,
+    37.6
+   ],
+   "texto": "Siria: cae Asad (dic. 2024)",
+   "tamano": 18,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e0099",
+   "desde": 7,
+   "hasta": 13,
+   "oculto": false,
+   "tipo": "zona",
+   "nombre": "Zona",
+   "en": [
+    35.55,
+    33.35
+   ],
+   "radioKm": 45,
+   "color": "#E29D64",
+   "discontinua": false,
+   "estilo": "area",
+   "fundido": 0.5,
+   "trama": true
+  },
+  {
+   "id": "e009a",
+   "desde": 7.2,
+   "hasta": 13,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    32.9,
+    34.6
+   ],
+   "texto": "Hezbolá",
+   "tamano": 18,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e009b",
+   "desde": 7.6,
+   "hasta": 13,
+   "oculto": false,
+   "tipo": "zona",
+   "nombre": "Zona",
+   "en": [
+    44,
+    33.6
+   ],
+   "radioKm": 130,
+   "color": "#E29D64",
+   "discontinua": false,
+   "estilo": "area",
+   "fundido": 0.5,
+   "trama": true
+  },
+  {
+   "id": "e009c",
+   "desde": 7.8,
+   "hasta": 13,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    41.6,
+    32
+   ],
+   "texto": "Milicias en Irak",
+   "tamano": 18,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e009d",
+   "desde": 8.4,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "zona",
+   "nombre": "Zona",
+   "en": [
+    44,
+    15.6
+   ],
+   "radioKm": 230,
+   "color": "#E29D64",
+   "discontinua": false,
+   "estilo": "area",
+   "fundido": 0.5,
+   "trama": true
+  },
+  {
+   "id": "e009e",
+   "desde": 8.6,
+   "hasta": 13,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    46.6,
+    17.4
+   ],
+   "texto": "Hutíes",
+   "tamano": 18,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e009f",
+   "desde": 13.2,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "trafico",
+   "nombre": "Tráfico",
+   "puntos": [
+    [
+     51.8,
+     27
+    ],
+    [
+     54.6,
+     26.3
+    ],
+    [
+     55.6,
+     26.2
+    ],
+    [
+     56.3,
+     26.6
+    ],
+    [
+     56.75,
+     26.35
+    ],
+    [
+     57.3,
+     25.6
+    ],
+    [
+     58.6,
+     24.8
+    ]
+   ],
+   "barcos": 17,
+   "vuelta": 24,
+   "sentido": "ambos",
+   "color": "#2E6F8E",
+   "anchoKm": 18,
+   "modelo": "petrolero",
+   "tamano": 0.85,
+   "carril": true,
+   "fundido": 0.8
+  },
+  {
+   "id": "e009g",
+   "desde": 13.6,
+   "hasta": 19,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    56,
+    27.6
+   ],
+   "texto": "Estrecho de Ormuz",
+   "tamano": 20,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": true,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e009h",
+   "desde": 14.6,
+   "hasta": 18.6,
+   "oculto": false,
+   "tipo": "cifra",
+   "nombre": "del petróleo que consume el mundo",
+   "valor": 20,
+   "prefijo": "",
+   "sufijo": " %",
+   "etiqueta": "del petróleo que consume el mundo",
+   "decimales": 0,
+   "posicion": "derecha",
+   "crece": 1.5,
+   "color": "#DD2736",
+   "fundido": 0.4
+  },
+  {
+   "id": "e009i",
+   "desde": 19.6,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "zona",
+   "nombre": "Zona",
+   "en": [
+    51.73,
+    33.72
+   ],
+   "radioKm": 30,
+   "color": "#DD2736",
+   "discontinua": false,
+   "estilo": "objetivo",
+   "fundido": 0.5
+  },
+  {
+   "id": "e009j",
+   "desde": 20,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "zona",
+   "nombre": "Zona",
+   "en": [
+    50.99,
+    34.88
+   ],
+   "radioKm": 30,
+   "color": "#DD2736",
+   "discontinua": false,
+   "estilo": "objetivo",
+   "fundido": 0.5
+  },
+  {
+   "id": "e009k",
+   "desde": 20.4,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "zona",
+   "nombre": "Zona",
+   "en": [
+    51.77,
+    32.62
+   ],
+   "radioKm": 30,
+   "color": "#DD2736",
+   "discontinua": false,
+   "estilo": "objetivo",
+   "fundido": 0.5
+  },
+  {
+   "id": "e009l",
+   "desde": 19.8,
+   "hasta": 31,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    52.6,
+    33.95
+   ],
+   "texto": "Natanz",
+   "tamano": 18,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e009m",
+   "desde": 20.2,
+   "hasta": 31,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    50.2,
+    35.25
+   ],
+   "texto": "Fordo",
+   "tamano": 18,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e009n",
+   "desde": 20.6,
+   "hasta": 31,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    52.7,
+    32.4
+   ],
+   "texto": "Isfahán",
+   "tamano": 18,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e009o",
+   "desde": 25.4,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "pais",
+   "nombre": "Israel",
+   "iso": "ISR",
+   "color": "#679759",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6
+  },
+  {
+   "id": "e009p",
+   "desde": 26,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "ruta",
+   "nombre": "Ruta",
+   "puntos": [
+    [
+     34.9,
+     31.6
+    ],
+    [
+     51.73,
+     33.72
+    ]
+   ],
+   "color": "#679759",
+   "grosor": 4,
+   "discontinua": true,
+   "flecha": true,
+   "forma": "arco",
+   "trazo": 2.4,
+   "fundido": 0.2,
+   "estilo": "linea",
+   "movil": "avion",
+   "tamanoMovil": 1
+  },
+  {
+   "id": "e009q",
+   "desde": 26.4,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "ruta",
+   "nombre": "Ruta",
+   "puntos": [
+    [
+     34.9,
+     31.6
+    ],
+    [
+     50.99,
+     34.88
+    ]
+   ],
+   "color": "#679759",
+   "grosor": 4,
+   "discontinua": true,
+   "flecha": true,
+   "forma": "arco",
+   "trazo": 2.4,
+   "fundido": 0.2,
+   "estilo": "linea",
+   "movil": "avion",
+   "tamanoMovil": 1
+  },
+  {
+   "id": "e009r",
+   "desde": 26.6,
+   "hasta": 31,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    41.8,
+    29.9
+   ],
+   "texto": "Junio 2025 · guerra de 12 días",
+   "tamano": 20,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e009s",
+   "desde": 31.4,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Ficha",
+   "en": [
+    51.31,
+    25.12
+   ],
+   "texto": "",
+   "color": "#679759",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "avion",
+   "fondo": "color",
+   "tamano": 1,
+   "fundido": 0.2,
+   "forma": "hexagono",
+   "bandera": "USA"
+  },
+  {
+   "id": "e009t",
+   "desde": 31.8,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Ficha",
+   "en": [
+    50.61,
+    26.21
+   ],
+   "texto": "",
+   "color": "#679759",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "ancla",
+   "fondo": "color",
+   "tamano": 1,
+   "fundido": 0.2,
+   "forma": "hexagono",
+   "bandera": "USA"
+  },
+  {
+   "id": "e009u",
+   "desde": 33,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "zona",
+   "nombre": "Zona",
+   "en": [
+    51.31,
+    25.12
+   ],
+   "radioKm": 25,
+   "color": "#DD2736",
+   "discontinua": false,
+   "estilo": "objetivo",
+   "fundido": 0.5
+  },
+  {
+   "id": "e009v",
+   "desde": 31.6,
+   "hasta": 37,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    52.3,
+    24.6
+   ],
+   "texto": "Al Udeid",
+   "tamano": 18,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e009w",
+   "desde": 32,
+   "hasta": 37,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    49.8,
+    26.9
+   ],
+   "texto": "V Flota (Baréin)",
+   "tamano": 18,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  }
+ ]
+}

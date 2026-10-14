@@ -1,0 +1,734 @@
+{
+ "version": 1,
+ "esquema": 2,
+ "id": "esc-taiwan-9x16",
+ "creado": "2026-10-14T03:00:00.000Z",
+ "nombre": "Taiwán (9:16)",
+ "ancho": 1080,
+ "alto": 1920,
+ "fps": 30,
+ "duracion": 42,
+ "estilo": "atlas",
+ "opciones": {
+  "relieve": true,
+  "terreno3d": false,
+  "exageracion": 1.4,
+  "globo": false,
+  "etiquetasPaises": true,
+  "soloHistoria": true,
+  "modelos3d": true,
+  "ciudades": true,
+  "rios": false,
+  "provincias": false,
+  "mares": true,
+  "colorearPaises": false,
+  "grano": 0,
+  "vineta": 0.45,
+  "desenfoque": 0.6,
+  "etalonaje": 0,
+  "idioma": "es"
+ },
+ "fuente": "Natural Earth · Maniobras esquemáticas · Rutas: P. Benden (CC BY 4.0)",
+ "preset": null,
+ "marca": null,
+ "camara": [
+  {
+   "id": "k0",
+   "t": 0,
+   "centro": [
+    120.4,
+    24.4
+   ],
+   "zoom": 4.7,
+   "rumbo": -10,
+   "inclinacion": 62,
+   "curva": "lineal",
+   "vuelo": false
+  },
+  {
+   "id": "k1",
+   "t": 5.99,
+   "centro": [
+    120.4,
+    24.4
+   ],
+   "zoom": 4.97,
+   "rumbo": -14.49,
+   "inclinacion": 62,
+   "curva": "lineal",
+   "vuelo": false
+  },
+  {
+   "id": "k2",
+   "t": 6,
+   "centro": [
+    120.1,
+    24.9
+   ],
+   "zoom": 5.9,
+   "rumbo": 20,
+   "inclinacion": 62,
+   "curva": "lineal",
+   "vuelo": false,
+   "corte": true
+  },
+  {
+   "id": "k3",
+   "t": 10.99,
+   "centro": [
+    120.2996,
+    24.9
+   ],
+   "zoom": 6.1,
+   "rumbo": 16.26,
+   "inclinacion": 62,
+   "curva": "lineal",
+   "vuelo": false
+  },
+  {
+   "id": "k4",
+   "t": 11,
+   "centro": [
+    121,
+    24.8
+   ],
+   "zoom": 6.8,
+   "rumbo": -15,
+   "inclinacion": 62,
+   "curva": "lineal",
+   "vuelo": false,
+   "corte": true
+  },
+  {
+   "id": "k5",
+   "t": 15.99,
+   "centro": [
+    121,
+    24.8
+   ],
+   "zoom": 6.95,
+   "rumbo": -11.01,
+   "inclinacion": 62,
+   "curva": "lineal",
+   "vuelo": false
+  },
+  {
+   "id": "k6",
+   "t": 16,
+   "centro": [
+    121,
+    23.6
+   ],
+   "zoom": 4.8,
+   "rumbo": 15,
+   "inclinacion": 62,
+   "curva": "lineal",
+   "vuelo": false,
+   "corte": true
+  },
+  {
+   "id": "k7",
+   "t": 22.99,
+   "centro": [
+    121,
+    23.6
+   ],
+   "zoom": 5.115,
+   "rumbo": 9.76,
+   "inclinacion": 62,
+   "curva": "lineal",
+   "vuelo": false
+  },
+  {
+   "id": "k8",
+   "t": 23,
+   "centro": [
+    121.3,
+    21.5
+   ],
+   "zoom": 4.2,
+   "rumbo": -20,
+   "inclinacion": 62,
+   "curva": "lineal",
+   "vuelo": false,
+   "corte": true
+  },
+  {
+   "id": "k9",
+   "t": 28.99,
+   "centro": [
+    123.59068,
+    20.26438
+   ],
+   "zoom": 4.26,
+   "rumbo": -21.8,
+   "inclinacion": 62,
+   "curva": "lineal",
+   "vuelo": false
+  },
+  {
+   "id": "k10",
+   "t": 29,
+   "centro": [
+    123,
+    23
+   ],
+   "zoom": 3.9,
+   "rumbo": 10,
+   "inclinacion": 62,
+   "curva": "lineal",
+   "vuelo": false,
+   "corte": true
+  },
+  {
+   "id": "k11",
+   "t": 34.99,
+   "centro": [
+    123,
+    23
+   ],
+   "zoom": 4.17,
+   "rumbo": 5.51,
+   "inclinacion": 62,
+   "curva": "lineal",
+   "vuelo": false
+  },
+  {
+   "id": "k12",
+   "t": 35,
+   "centro": [
+    121.5,
+    25
+   ],
+   "zoom": 3.4,
+   "rumbo": -5,
+   "inclinacion": 62,
+   "curva": "lineal",
+   "vuelo": false,
+   "corte": true
+  },
+  {
+   "id": "k13",
+   "t": 41,
+   "centro": [
+    121.5,
+    25
+   ],
+   "zoom": 3.1,
+   "rumbo": -0.5,
+   "inclinacion": 62,
+   "curva": "lineal",
+   "vuelo": false
+  }
+ ],
+ "elementos": [
+  {
+   "id": "e00bd",
+   "desde": 0.4,
+   "hasta": 4,
+   "oculto": false,
+   "tipo": "titulo",
+   "nombre": "Título",
+   "texto": "Taiwán",
+   "subtitulo": "130 kilómetros de agua",
+   "posicion": "arriba",
+   "fundido": 0.4
+  },
+  {
+   "id": "e00be",
+   "desde": 0.8,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "pais",
+   "nombre": "Taiwán",
+   "iso": "TWN",
+   "color": "#679759",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6
+  },
+  {
+   "id": "e00bf",
+   "desde": 1.7,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "pais",
+   "nombre": "China",
+   "iso": "CHN",
+   "color": "#E29D64",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6
+  },
+  {
+   "id": "e00bg",
+   "desde": 6.4,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "ruta",
+   "nombre": "Ruta",
+   "puntos": [
+    [
+     119.86,
+     25.45
+    ],
+    [
+     120.93,
+     24.86
+    ]
+   ],
+   "color": "#DD2736",
+   "grosor": 4,
+   "discontinua": true,
+   "flecha": false,
+   "forma": "recta",
+   "trazo": 1.6,
+   "fundido": 0.2,
+   "estilo": "linea"
+  },
+  {
+   "id": "e00bh",
+   "desde": 7.4,
+   "hasta": 11,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    120.55,
+    25.35
+   ],
+   "texto": "≈ 130 km",
+   "tamano": 14,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e00bi",
+   "desde": 7.8,
+   "hasta": 11,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Kinmen (Taiwán)",
+   "en": [
+    118.35,
+    24.45
+   ],
+   "texto": "Kinmen (Taiwán)",
+   "color": "#679759",
+   "estilo": "punto",
+   "etiqueta": "ninguna",
+   "fundido": 0.3
+  },
+  {
+   "id": "e00bj",
+   "desde": 7.8,
+   "hasta": 11,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    118.35,
+    24.36
+   ],
+   "texto": "Kinmen (Taiwán)",
+   "tamano": 12,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e00bk",
+   "desde": 8.2,
+   "hasta": 11,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Matsu (Taiwán)",
+   "en": [
+    119.95,
+    26.16
+   ],
+   "texto": "Matsu (Taiwán)",
+   "color": "#679759",
+   "estilo": "punto",
+   "etiqueta": "ninguna",
+   "fundido": 0.3
+  },
+  {
+   "id": "e00bl",
+   "desde": 8.2,
+   "hasta": 11,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    119.95,
+    26.07
+   ],
+   "texto": "Matsu (Taiwán)",
+   "tamano": 12,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e00bm",
+   "desde": 11.6,
+   "hasta": 16,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Emblema SEMICONDUCTORES",
+   "en": [
+    121.02,
+    24.78
+   ],
+   "texto": "",
+   "color": "#FCFEF5",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "fabrica",
+   "fondo": "blanco",
+   "tamano": 1,
+   "fundido": 0.2,
+   "forma": "hexagono",
+   "rotulo": "SEMICONDUCTORES"
+  },
+  {
+   "id": "e00bn",
+   "desde": 16.6,
+   "hasta": 23,
+   "oculto": false,
+   "tipo": "zona",
+   "nombre": "Zona",
+   "en": [
+    122.6,
+    24.6
+   ],
+   "radioKm": 45,
+   "color": "#E29D64",
+   "discontinua": false,
+   "estilo": "area",
+   "fundido": 0.5
+  },
+  {
+   "id": "e00bo",
+   "desde": 16.85,
+   "hasta": 23,
+   "oculto": false,
+   "tipo": "zona",
+   "nombre": "Zona",
+   "en": [
+    121.6,
+    26
+   ],
+   "radioKm": 45,
+   "color": "#E29D64",
+   "discontinua": false,
+   "estilo": "area",
+   "fundido": 0.5
+  },
+  {
+   "id": "e00bp",
+   "desde": 17.1,
+   "hasta": 23,
+   "oculto": false,
+   "tipo": "zona",
+   "nombre": "Zona",
+   "en": [
+    119.6,
+    23.2
+   ],
+   "radioKm": 45,
+   "color": "#E29D64",
+   "discontinua": false,
+   "estilo": "area",
+   "fundido": 0.5
+  },
+  {
+   "id": "e00bq",
+   "desde": 17.35,
+   "hasta": 23,
+   "oculto": false,
+   "tipo": "zona",
+   "nombre": "Zona",
+   "en": [
+    120.9,
+    21.4
+   ],
+   "radioKm": 45,
+   "color": "#E29D64",
+   "discontinua": false,
+   "estilo": "area",
+   "fundido": 0.5
+  },
+  {
+   "id": "e00br",
+   "desde": 17.6,
+   "hasta": 23,
+   "oculto": false,
+   "tipo": "zona",
+   "nombre": "Zona",
+   "en": [
+    122.4,
+    22.6
+   ],
+   "radioKm": 45,
+   "color": "#E29D64",
+   "discontinua": false,
+   "estilo": "area",
+   "fundido": 0.5
+  },
+  {
+   "id": "e00bs",
+   "desde": 17.4,
+   "hasta": 23,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Ficha",
+   "en": [
+    122.9,
+    24
+   ],
+   "texto": "",
+   "color": "#E29D64",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "barco",
+   "fondo": "color",
+   "tamano": 1,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 200,
+   "bandera": "CHN"
+  },
+  {
+   "id": "e00bt",
+   "desde": 17.7,
+   "hasta": 23,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Ficha",
+   "en": [
+    121.9,
+    26.3
+   ],
+   "texto": "",
+   "color": "#E29D64",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "barco",
+   "fondo": "color",
+   "tamano": 1,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 250,
+   "bandera": "CHN"
+  },
+  {
+   "id": "e00bu",
+   "desde": 18,
+   "hasta": 23,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Ficha",
+   "en": [
+    119.3,
+    23.7
+   ],
+   "texto": "",
+   "color": "#E29D64",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "barco",
+   "fondo": "color",
+   "tamano": 1,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 70,
+   "bandera": "CHN"
+  },
+  {
+   "id": "e00bv",
+   "desde": 18.3,
+   "hasta": 23,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Ficha",
+   "en": [
+    120.3,
+    21.3
+   ],
+   "texto": "",
+   "color": "#E29D64",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "barco",
+   "fondo": "color",
+   "tamano": 1,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 20,
+   "bandera": "CHN"
+  },
+  {
+   "id": "e00bw",
+   "desde": 23.2,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "capa",
+   "nombre": "Rutas marítimas",
+   "capa": "rutas-maritimas",
+   "color": "",
+   "opacidad": 1,
+   "filtro": {
+    "categorias": [
+     "principal",
+     "media"
+    ],
+    "caja": [
+     112,
+     14,
+     132,
+     32
+    ]
+   },
+   "estilo": {
+    "flechas": true
+   },
+   "revela": 2,
+   "direccion": 90,
+   "credito": "Shipping lanes: Paul Benden, CC BY 4.0",
+   "fundido": 0.6
+  },
+  {
+   "id": "e00bx",
+   "desde": 24,
+   "hasta": 29,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    121.1,
+    20.6
+   ],
+   "texto": "Canal de Bashi",
+   "tamano": 12,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": true,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e00by",
+   "desde": 29.2,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "pais",
+   "nombre": "Japón",
+   "iso": "JPN",
+   "color": "#679759",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6
+  },
+  {
+   "id": "e00bz",
+   "desde": 29.5,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "pais",
+   "nombre": "Filipinas",
+   "iso": "PHL",
+   "color": "#679759",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6
+  },
+  {
+   "id": "e00c0",
+   "desde": 29.8,
+   "hasta": 35,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Yonaguni · 110 km",
+   "en": [
+    123,
+    24.47
+   ],
+   "texto": "Yonaguni · 110 km",
+   "color": "#679759",
+   "estilo": "punto",
+   "etiqueta": "ninguna",
+   "fundido": 0.3
+  },
+  {
+   "id": "e00c1",
+   "desde": 29.8,
+   "hasta": 35,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    123,
+    24.38
+   ],
+   "texto": "Yonaguni · 110 km",
+   "tamano": 12,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e00c2",
+   "desde": 30.4,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Ficha",
+   "en": [
+    127.77,
+    26.36
+   ],
+   "texto": "",
+   "color": "#679759",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "avion",
+   "fondo": "color",
+   "tamano": 1,
+   "fundido": 0.2,
+   "forma": "hexagono",
+   "bandera": "USA"
+  },
+  {
+   "id": "e00c3",
+   "desde": 35.6,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "zona",
+   "nombre": "Zona",
+   "en": [
+    120,
+    24.6
+   ],
+   "radioKm": 60,
+   "color": "#DD2736",
+   "discontinua": false,
+   "estilo": "objetivo",
+   "fundido": 0.5
+  }
+ ]
+}

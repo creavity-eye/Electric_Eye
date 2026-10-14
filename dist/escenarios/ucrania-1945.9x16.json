@@ -1,0 +1,764 @@
+{
+ "version": 1,
+ "esquema": 2,
+ "id": "esc-ucrania-1945-9x16",
+ "creado": "2026-10-14T03:00:00.000Z",
+ "nombre": "Ucrania, 1945 (9:16)",
+ "ancho": 1080,
+ "alto": 1920,
+ "fps": 30,
+ "duracion": 43,
+ "estilo": "atlas",
+ "opciones": {
+  "relieve": true,
+  "terreno3d": false,
+  "exageracion": 1.4,
+  "globo": false,
+  "etiquetasPaises": true,
+  "soloHistoria": true,
+  "modelos3d": true,
+  "ciudades": true,
+  "rios": false,
+  "provincias": false,
+  "mares": true,
+  "colorearPaises": false,
+  "grano": 0,
+  "vineta": 0.45,
+  "desenfoque": 0.6,
+  "etalonaje": 0,
+  "idioma": "es"
+ },
+ "fuente": "Natural Earth · Fronteras actuales; anexiones aproximadas",
+ "preset": null,
+ "marca": null,
+ "camara": [
+  {
+   "id": "k0",
+   "t": 0,
+   "centro": [
+    31,
+    48.6
+   ],
+   "zoom": 4.1,
+   "rumbo": -8,
+   "inclinacion": 62,
+   "curva": "lineal",
+   "vuelo": false
+  },
+  {
+   "id": "k1",
+   "t": 5.99,
+   "centro": [
+    31,
+    48.6
+   ],
+   "zoom": 4.37,
+   "rumbo": -12.49,
+   "inclinacion": 62,
+   "curva": "lineal",
+   "vuelo": false
+  },
+  {
+   "id": "k2",
+   "t": 6,
+   "centro": [
+    25,
+    49.6
+   ],
+   "zoom": 5.2,
+   "rumbo": 15,
+   "inclinacion": 62,
+   "curva": "lineal",
+   "vuelo": false,
+   "corte": true
+  },
+  {
+   "id": "k3",
+   "t": 11.99,
+   "centro": [
+    25.66127,
+    48.85203
+   ],
+   "zoom": 5.26,
+   "rumbo": 13.2,
+   "inclinacion": 62,
+   "curva": "lineal",
+   "vuelo": false
+  },
+  {
+   "id": "k4",
+   "t": 12,
+   "centro": [
+    23,
+    48.5
+   ],
+   "zoom": 6.2,
+   "rumbo": -15,
+   "inclinacion": 62,
+   "curva": "lineal",
+   "vuelo": false,
+   "corte": true
+  },
+  {
+   "id": "k5",
+   "t": 16.99,
+   "centro": [
+    23.0998,
+    48.4501
+   ],
+   "zoom": 6.499,
+   "rumbo": -18.74,
+   "inclinacion": 62,
+   "curva": "lineal",
+   "vuelo": false
+  },
+  {
+   "id": "k6",
+   "t": 17,
+   "centro": [
+    23.6,
+    50.5
+   ],
+   "zoom": 5.5,
+   "rumbo": 20,
+   "inclinacion": 62,
+   "curva": "lineal",
+   "vuelo": false,
+   "corte": true
+  },
+  {
+   "id": "k7",
+   "t": 22.99,
+   "centro": [
+    23.6,
+    50.5
+   ],
+   "zoom": 5.77,
+   "rumbo": 15.51,
+   "inclinacion": 62,
+   "curva": "lineal",
+   "vuelo": false
+  },
+  {
+   "id": "k8",
+   "t": 23,
+   "centro": [
+    34.3,
+    44.9
+   ],
+   "zoom": 5.8,
+   "rumbo": -12,
+   "inclinacion": 62,
+   "curva": "lineal",
+   "vuelo": false,
+   "corte": true
+  },
+  {
+   "id": "k9",
+   "t": 28.99,
+   "centro": [
+    34.20017,
+    44.70033
+   ],
+   "zoom": 6.1,
+   "rumbo": -16.49,
+   "inclinacion": 62,
+   "curva": "lineal",
+   "vuelo": false
+  },
+  {
+   "id": "k10",
+   "t": 29,
+   "centro": [
+    32,
+    48.8
+   ],
+   "zoom": 4.4,
+   "rumbo": 10,
+   "inclinacion": 62,
+   "curva": "lineal",
+   "vuelo": false,
+   "corte": true
+  },
+  {
+   "id": "k11",
+   "t": 34.99,
+   "centro": [
+    32,
+    48.8
+   ],
+   "zoom": 4.67,
+   "rumbo": 5.51,
+   "inclinacion": 62,
+   "curva": "lineal",
+   "vuelo": false
+  },
+  {
+   "id": "k12",
+   "t": 35,
+   "centro": [
+    31,
+    49
+   ],
+   "zoom": 3.7,
+   "rumbo": -10,
+   "inclinacion": 62,
+   "curva": "lineal",
+   "vuelo": false,
+   "corte": true
+  },
+  {
+   "id": "k13",
+   "t": 42,
+   "centro": [
+    31,
+    49
+   ],
+   "zoom": 3.4,
+   "rumbo": -4.75,
+   "inclinacion": 62,
+   "curva": "lineal",
+   "vuelo": false
+  }
+ ],
+ "elementos": [
+  {
+   "id": "e00md",
+   "desde": 0.4,
+   "hasta": 4,
+   "oculto": false,
+   "tipo": "titulo",
+   "nombre": "Título",
+   "texto": "Ucrania, 1945",
+   "subtitulo": "",
+   "posicion": "arriba",
+   "fundido": 0.4
+  },
+  {
+   "id": "e00me",
+   "desde": 0.8,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "pais",
+   "nombre": "Ucrania",
+   "iso": "UKR",
+   "color": "#E29D64",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6
+  },
+  {
+   "id": "e00mf",
+   "desde": 1.6,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "pais",
+   "nombre": "Rusia",
+   "iso": "RUS",
+   "color": "#9A9084",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6
+  },
+  {
+   "id": "e00mg",
+   "desde": 1.7,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "pais",
+   "nombre": "Bielorrusia",
+   "iso": "BLR",
+   "color": "#9A9084",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6
+  },
+  {
+   "id": "e00mh",
+   "desde": 1.8,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "pais",
+   "nombre": "Moldavia",
+   "iso": "MDA",
+   "color": "#9A9084",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6
+  },
+  {
+   "id": "e00mi",
+   "desde": 2.2,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "pais",
+   "nombre": "Polonia",
+   "iso": "POL",
+   "color": "#D2C3B4",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6
+  },
+  {
+   "id": "e00mj",
+   "desde": 2.3,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "pais",
+   "nombre": "Rumania",
+   "iso": "ROU",
+   "color": "#D2C3B4",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6
+  },
+  {
+   "id": "e00mk",
+   "desde": 2.4,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "pais",
+   "nombre": "Hungría",
+   "iso": "HUN",
+   "color": "#D2C3B4",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6
+  },
+  {
+   "id": "e00ml",
+   "desde": 2.5,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "pais",
+   "nombre": "Eslovaquia",
+   "iso": "SVK",
+   "color": "#D2C3B4",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6
+  },
+  {
+   "id": "e00mm",
+   "desde": 6.4,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "territorio",
+   "nombre": "Anexión de 1939–1945 (oeste)",
+   "iso": "UKR",
+   "color": "#DD2736",
+   "opacidad": 1,
+   "direccion": 106,
+   "avance": 2.2,
+   "hasta_fraccion": 0.218,
+   "fundido": 0.3,
+   "trama": true,
+   "color2": "#E29D64"
+  },
+  {
+   "id": "e00mn",
+   "desde": 7.4,
+   "hasta": 12,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    24.6,
+    50.6
+   ],
+   "texto": "De Polonia · 1939",
+   "tamano": 12,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e00mo",
+   "desde": 8.2,
+   "hasta": 12,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    25.9,
+    48.05
+   ],
+   "texto": "De Rumanía · 1940",
+   "tamano": 12,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e00mp",
+   "desde": 8.8,
+   "hasta": 12,
+   "oculto": false,
+   "tipo": "zona",
+   "nombre": "Zona",
+   "en": [
+    29.3,
+    45.75
+   ],
+   "radioKm": 70,
+   "color": "#DD2736",
+   "discontinua": false,
+   "estilo": "area",
+   "fundido": 0.5,
+   "trama": true,
+   "color2": "#E29D64"
+  },
+  {
+   "id": "e00mq",
+   "desde": 12.6,
+   "hasta": 17,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    23.25,
+    48.15
+   ],
+   "texto": "Checoslovaquia · 1945",
+   "tamano": 12,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e00mr",
+   "desde": 13,
+   "hasta": 17,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Úzhgorod",
+   "en": [
+    22.29,
+    48.62
+   ],
+   "texto": "Úzhgorod",
+   "color": "#DD2736",
+   "estilo": "punto",
+   "etiqueta": "ninguna",
+   "fundido": 0.3
+  },
+  {
+   "id": "e00ms",
+   "desde": 13,
+   "hasta": 17,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    22.29,
+    48.529999999999994
+   ],
+   "texto": "Úzhgorod",
+   "tamano": 12,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e00mt",
+   "desde": 17.4,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "ruta",
+   "nombre": "Frontera polaco-soviética 1945",
+   "puntos": [
+    [
+     23.62,
+     51.53
+    ],
+    [
+     24.1,
+     50.86
+    ],
+    [
+     23.55,
+     50.4
+    ],
+    [
+     22.68,
+     49.6
+    ],
+    [
+     22.65,
+     49.08
+    ]
+   ],
+   "color": "#DD2736",
+   "grosor": 4,
+   "discontinua": true,
+   "flecha": false,
+   "forma": "recta",
+   "trazo": 2,
+   "fundido": 0.2,
+   "estilo": "linea"
+  },
+  {
+   "id": "e00mu",
+   "desde": 18.6,
+   "hasta": 23,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Leópolis",
+   "en": [
+    24.03,
+    49.84
+   ],
+   "texto": "Leópolis",
+   "color": "#DD2736",
+   "estilo": "punto",
+   "etiqueta": "ninguna",
+   "fundido": 0.3
+  },
+  {
+   "id": "e00mv",
+   "desde": 18.6,
+   "hasta": 23,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    24.03,
+    49.75
+   ],
+   "texto": "Leópolis",
+   "tamano": 12,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e00mw",
+   "desde": 18.2,
+   "hasta": 23,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    21.9,
+    50.6
+   ],
+   "texto": "Agosto 1945",
+   "tamano": 12,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e00mx",
+   "desde": 23.4,
+   "hasta": 29,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Yalta · feb. 1945",
+   "en": [
+    34.16,
+    44.5
+   ],
+   "texto": "Yalta · feb. 1945",
+   "color": "#DD2736",
+   "estilo": "pulso",
+   "etiqueta": "ninguna",
+   "fundido": 0.3
+  },
+  {
+   "id": "e00my",
+   "desde": 23.4,
+   "hasta": 29,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    34.16,
+    44.41
+   ],
+   "texto": "Yalta · feb. 1945",
+   "tamano": 12,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e00mz",
+   "desde": 24.2,
+   "hasta": 29,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    34.1,
+    45.55
+   ],
+   "texto": "Crimea: rusa hasta 1954",
+   "tamano": 12,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e00n0",
+   "desde": 29.6,
+   "hasta": 35,
+   "oculto": false,
+   "tipo": "zona",
+   "nombre": "Zona",
+   "en": [
+    30.52,
+    50.44
+   ],
+   "radioKm": 30,
+   "color": "#DD2736",
+   "discontinua": false,
+   "estilo": "objetivo",
+   "fundido": 0.5
+  },
+  {
+   "id": "e00n1",
+   "desde": 30,
+   "hasta": 35,
+   "oculto": false,
+   "tipo": "zona",
+   "nombre": "Zona",
+   "en": [
+    36.25,
+    50
+   ],
+   "radioKm": 30,
+   "color": "#DD2736",
+   "discontinua": false,
+   "estilo": "objetivo",
+   "fundido": 0.5
+  },
+  {
+   "id": "e00n2",
+   "desde": 30.4,
+   "hasta": 35,
+   "oculto": false,
+   "tipo": "zona",
+   "nombre": "Zona",
+   "en": [
+    30.71,
+    46.49
+   ],
+   "radioKm": 30,
+   "color": "#DD2736",
+   "discontinua": false,
+   "estilo": "objetivo",
+   "fundido": 0.5
+  },
+  {
+   "id": "e00n3",
+   "desde": 30.8,
+   "hasta": 35,
+   "oculto": false,
+   "tipo": "zona",
+   "nombre": "Zona",
+   "en": [
+    33.52,
+    44.6
+   ],
+   "radioKm": 30,
+   "color": "#DD2736",
+   "discontinua": false,
+   "estilo": "objetivo",
+   "fundido": 0.5
+  },
+  {
+   "id": "e00n4",
+   "desde": 30.2,
+   "hasta": 35,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    36.25,
+    49.6
+   ],
+   "texto": "Járkov",
+   "tamano": 11,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e00n5",
+   "desde": 31,
+   "hasta": 35,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    33.6,
+    44.25
+   ],
+   "texto": "Sebastopol",
+   "tamano": 11,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e00n6",
+   "desde": 30.6,
+   "hasta": 35,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    30.7,
+    46.1
+   ],
+   "texto": "Odesa",
+   "tamano": 11,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e00n7",
+   "desde": 36.8,
+   "hasta": 41.5,
+   "oculto": false,
+   "tipo": "titulo",
+   "nombre": "Título",
+   "texto": "24 de octubre de 1945",
+   "subtitulo": "Miembro fundador de la ONU",
+   "posicion": "abajo",
+   "fundido": 0.4
+  }
+ ]
+}

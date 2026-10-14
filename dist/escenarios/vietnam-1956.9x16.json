@@ -1,0 +1,629 @@
+{
+ "version": 1,
+ "esquema": 2,
+ "id": "esc-vietnam-1956-9x16",
+ "creado": "2026-10-14T03:00:00.000Z",
+ "nombre": "Vietnam, 1956 (9:16)",
+ "ancho": 1080,
+ "alto": 1920,
+ "fps": 30,
+ "duracion": 45,
+ "estilo": "atlas",
+ "opciones": {
+  "relieve": true,
+  "terreno3d": false,
+  "exageracion": 1.4,
+  "globo": false,
+  "etiquetasPaises": true,
+  "soloHistoria": true,
+  "modelos3d": true,
+  "ciudades": true,
+  "rios": false,
+  "provincias": false,
+  "mares": true,
+  "colorearPaises": false,
+  "grano": 0,
+  "vineta": 0.45,
+  "desenfoque": 0.6,
+  "etalonaje": 0,
+  "idioma": "es"
+ },
+ "fuente": "Natural Earth · Línea de demarcación aproximada al paralelo 17",
+ "preset": null,
+ "marca": null,
+ "camara": [
+  {
+   "id": "k0",
+   "t": 0,
+   "centro": [
+    106,
+    16
+   ],
+   "zoom": 4,
+   "rumbo": -8,
+   "inclinacion": 62,
+   "curva": "lineal",
+   "vuelo": false
+  },
+  {
+   "id": "k1",
+   "t": 5.99,
+   "centro": [
+    106,
+    16
+   ],
+   "zoom": 4.27,
+   "rumbo": -12.49,
+   "inclinacion": 62,
+   "curva": "lineal",
+   "vuelo": false
+  },
+  {
+   "id": "k2",
+   "t": 6,
+   "centro": [
+    103,
+    21.4
+   ],
+   "zoom": 6.2,
+   "rumbo": 15,
+   "inclinacion": 62,
+   "curva": "lineal",
+   "vuelo": false,
+   "corte": true
+  },
+  {
+   "id": "k3",
+   "t": 11.99,
+   "centro": [
+    103.01997,
+    21.39002
+   ],
+   "zoom": 6.5,
+   "rumbo": 10.51,
+   "inclinacion": 62,
+   "curva": "lineal",
+   "vuelo": false
+  },
+  {
+   "id": "k4",
+   "t": 12,
+   "centro": [
+    106.4,
+    17.3
+   ],
+   "zoom": 4.8,
+   "rumbo": 12,
+   "inclinacion": 62,
+   "curva": "lineal",
+   "vuelo": false,
+   "corte": true
+  },
+  {
+   "id": "k5",
+   "t": 17.99,
+   "centro": [
+    106.4,
+    17.3
+   ],
+   "zoom": 5.07,
+   "rumbo": 7.51,
+   "inclinacion": 62,
+   "curva": "lineal",
+   "vuelo": false
+  },
+  {
+   "id": "k6",
+   "t": 18,
+   "centro": [
+    107.4,
+    15.6
+   ],
+   "zoom": 4.4,
+   "rumbo": 20,
+   "inclinacion": 62,
+   "curva": "lineal",
+   "vuelo": false,
+   "corte": true
+  },
+  {
+   "id": "k7",
+   "t": 24.99,
+   "centro": [
+    107.4,
+    12.99643
+   ],
+   "zoom": 4.46,
+   "rumbo": 17.9,
+   "inclinacion": 62,
+   "curva": "lineal",
+   "vuelo": false
+  },
+  {
+   "id": "k8",
+   "t": 25,
+   "centro": [
+    106.6,
+    10.9
+   ],
+   "zoom": 5.8,
+   "rumbo": -12,
+   "inclinacion": 62,
+   "curva": "lineal",
+   "vuelo": false,
+   "corte": true
+  },
+  {
+   "id": "k9",
+   "t": 30.99,
+   "centro": [
+    106.69983,
+    10.80017
+   ],
+   "zoom": 6.1,
+   "rumbo": -16.49,
+   "inclinacion": 62,
+   "curva": "lineal",
+   "vuelo": false
+  },
+  {
+   "id": "k10",
+   "t": 31,
+   "centro": [
+    107.5,
+    18.5
+   ],
+   "zoom": 3.4,
+   "rumbo": 15,
+   "inclinacion": 62,
+   "curva": "lineal",
+   "vuelo": false,
+   "corte": true
+  },
+  {
+   "id": "k11",
+   "t": 36.99,
+   "centro": [
+    107.5,
+    18.5
+   ],
+   "zoom": 3.67,
+   "rumbo": 10.51,
+   "inclinacion": 62,
+   "curva": "lineal",
+   "vuelo": false
+  },
+  {
+   "id": "k12",
+   "t": 37,
+   "centro": [
+    106.2,
+    16.6
+   ],
+   "zoom": 4.3,
+   "rumbo": -5,
+   "inclinacion": 62,
+   "curva": "lineal",
+   "vuelo": false,
+   "corte": true
+  },
+  {
+   "id": "k13",
+   "t": 44,
+   "centro": [
+    106.2,
+    16.6
+   ],
+   "zoom": 4,
+   "rumbo": 0.25,
+   "inclinacion": 62,
+   "curva": "lineal",
+   "vuelo": false
+  }
+ ],
+ "elementos": [
+  {
+   "id": "e00l0",
+   "desde": 0.4,
+   "hasta": 4,
+   "oculto": false,
+   "tipo": "titulo",
+   "nombre": "Título",
+   "texto": "Vietnam, 1956",
+   "subtitulo": "",
+   "posicion": "arriba",
+   "fundido": 0.4
+  },
+  {
+   "id": "e00l1",
+   "desde": 0.8,
+   "hasta": 13.5,
+   "oculto": false,
+   "tipo": "pais",
+   "nombre": "Vietnam",
+   "iso": "VNM",
+   "color": "#D2C3B4",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6
+  },
+  {
+   "id": "e00l2",
+   "desde": 1.6,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "pais",
+   "nombre": "Laos",
+   "iso": "LAO",
+   "color": "#9A9084",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6
+  },
+  {
+   "id": "e00l3",
+   "desde": 2,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "pais",
+   "nombre": "Camboya",
+   "iso": "KHM",
+   "color": "#D2C3B4",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6
+  },
+  {
+   "id": "e00l4",
+   "desde": 6.4,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "zona",
+   "nombre": "Zona",
+   "en": [
+    103.02,
+    21.39
+   ],
+   "radioKm": 14,
+   "color": "#DD2736",
+   "discontinua": false,
+   "estilo": "objetivo",
+   "fundido": 0.5
+  },
+  {
+   "id": "e00l5",
+   "desde": 6.9,
+   "hasta": 12,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    103.02,
+    21.22
+   ],
+   "texto": "Dien Bien Phu · 1954",
+   "tamano": 13,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e00l6",
+   "desde": 12.4,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "territorio",
+   "nombre": "Vietnam del Norte",
+   "iso": "VNM",
+   "color": "#E29D64",
+   "opacidad": 1,
+   "direccion": 180,
+   "avance": 2.2,
+   "hasta_fraccion": 0.43,
+   "fundido": 0.3
+  },
+  {
+   "id": "e00l7",
+   "desde": 13.2,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "territorio",
+   "nombre": "Vietnam del Sur",
+   "iso": "VNM",
+   "color": "#679759",
+   "opacidad": 1,
+   "direccion": 0,
+   "avance": 2.2,
+   "hasta_fraccion": 0.57,
+   "fundido": 0.3
+  },
+  {
+   "id": "e00l8",
+   "desde": 14.2,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "ruta",
+   "nombre": "Paralelo 17",
+   "puntos": [
+    [
+     106.432,
+     17
+    ],
+    [
+     107.141,
+     17
+    ]
+   ],
+   "color": "#3E362F",
+   "grosor": 3,
+   "discontinua": true,
+   "flecha": false,
+   "forma": "recta",
+   "trazo": 1.4,
+   "fundido": 0.2,
+   "estilo": "linea"
+  },
+  {
+   "id": "e00l9",
+   "desde": 14.8,
+   "hasta": 25,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    107.9,
+    17.3
+   ],
+   "texto": "Paralelo 17",
+   "tamano": 12,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": true,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e00la",
+   "desde": 19.2,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "ruta",
+   "nombre": "Éxodo por mar",
+   "puntos": [
+    [
+     106.85,
+     20.65
+    ],
+    [
+     107.6,
+     19.6
+    ],
+    [
+     108.2,
+     17.6
+    ],
+    [
+     109.6,
+     15
+    ],
+    [
+     109.8,
+     12.6
+    ],
+    [
+     109.4,
+     11.1
+    ],
+    [
+     108,
+     10.2
+    ],
+    [
+     107.2,
+     10.25
+    ]
+   ],
+   "color": "#679759",
+   "grosor": 4,
+   "discontinua": true,
+   "flecha": true,
+   "forma": "recta",
+   "trazo": 5,
+   "fundido": 0.2,
+   "estilo": "linea",
+   "movil": "barco",
+   "tamanoMovil": 1
+  },
+  {
+   "id": "e00lb",
+   "desde": 20.2,
+   "hasta": 25.5,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    110.6,
+    13.2
+   ],
+   "texto": "Éxodo al sur · 1954–55",
+   "tamano": 12,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e00lc",
+   "desde": 25.6,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Saigón",
+   "en": [
+    106.7,
+    10.78
+   ],
+   "texto": "Saigón",
+   "color": "#679759",
+   "estilo": "capital",
+   "etiqueta": "halo",
+   "fundido": 0.3
+  },
+  {
+   "id": "e00ld",
+   "desde": 26.2,
+   "hasta": 31,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    106.7,
+    10.25
+   ],
+   "texto": "República de Vietnam · 1955",
+   "tamano": 12,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e00le",
+   "desde": 27,
+   "hasta": 31,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Ficha",
+   "en": [
+    106.95,
+    11.15
+   ],
+   "texto": "",
+   "color": "#679759",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "mando",
+   "fondo": "color",
+   "tamano": 1,
+   "fundido": 0.2,
+   "forma": "hexagono",
+   "bandera": "USA"
+  },
+  {
+   "id": "e00lf",
+   "desde": 27.2,
+   "hasta": 31,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    107.35,
+    11.55
+   ],
+   "texto": "Asesores de EE. UU.",
+   "tamano": 11,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e00lg",
+   "desde": 31.4,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "pais",
+   "nombre": "China",
+   "iso": "CHN",
+   "color": "#E29D64",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6
+  },
+  {
+   "id": "e00lh",
+   "desde": 32.2,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "ruta",
+   "nombre": "Ruta",
+   "puntos": [
+    [
+     108.3,
+     22.8
+    ],
+    [
+     106.6,
+     21.3
+    ]
+   ],
+   "color": "#E29D64",
+   "grosor": 4,
+   "discontinua": true,
+   "flecha": true,
+   "forma": "arco",
+   "trazo": 1.6,
+   "fundido": 0.2,
+   "estilo": "linea"
+  },
+  {
+   "id": "e00li",
+   "desde": 32.6,
+   "hasta": 37,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    111.2,
+    19.2
+   ],
+   "texto": "China y la URSS → Norte",
+   "tamano": 12,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e00lj",
+   "desde": 33.2,
+   "hasta": 37,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    111.2,
+    18.2
+   ],
+   "texto": "EE. UU. → Sur",
+   "tamano": 12,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e00lk",
+   "desde": 38.6,
+   "hasta": 42.5,
+   "oculto": false,
+   "tipo": "titulo",
+   "nombre": "Título",
+   "texto": "Julio de 1956",
+   "subtitulo": "Sin elecciones: la línea se queda",
+   "posicion": "abajo",
+   "fundido": 0.4
+  }
+ ]
+}

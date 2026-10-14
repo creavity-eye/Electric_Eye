@@ -15,7 +15,8 @@
     "tematicas": "node scripts/preparar-tematicas.mjs",
     "prueba-hervor": "node scripts/prueba-hervor.mjs",
     "prueba-servidor": "node scripts/prueba-servidor.mjs",
-    "diagnostico-hervor": "node scripts/diagnostico-hervor.mjs"
+    "diagnostico-hervor": "node scripts/diagnostico-hervor.mjs",
+    "miniaturas": "node scripts/miniaturas-escenarios.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.1",
