@@ -903,7 +903,8 @@ const extrasEnVista = (map: MapLibre, p: Proyecto, tiempos: number[], historia: 
     if (!geo) continue;
     const pleno = historia.has(iso);
     // Como los vecinos: fuera bases, territorios diminutos y los que aún no entran a este zoom.
-    if (!pleno && (Number(q.min_label ?? 5) >= 6 || Number(q.dependencia ?? 0) === 1 || Number(q.min_label ?? 5) > z + 0.25)) continue;
+    if (!pleno && (Number(q.min_label ?? 5) >= 6 || Number(q.dependencia ?? 0) === 1 || Number(q.min_label ?? 5) > z + 0.25 ||
+      Number(q.holgura ?? 200) < 10)) continue;
     const cg = caja(geo);
     if (cg[2] < cv[0] || cg[0] > cv[2] || cg[3] < cv[1] || cg[1] > cv[3]) continue;
     // El ancla se ve (y el rótulo cabe): ya lo pinta su capa.
@@ -1075,6 +1076,82 @@ const rotulosDeLaHistoria = (map: MapLibre, p: Proyecto, t: number) => {
   }
 };
 
+
+// ── Ciudades tapadas por rótulos de la pieza ──────────────────────────────────────────
+// Una ciudad del mapa base se apaga solo si su punto o su nombre caen de verdad bajo un texto o la etiqueta de un pin
+// de la pieza (EL NIÑO… sobre «Ciudad de Panamá»). Se mide aquí, en pantalla: la caja de colisión de MapLibre para
+// rótulos tumbados con la cámara inclinada es mucho mayor que las letras y apagaba ciudades que no tocaba (Roma bajo
+// «MAR TIRRENO»).
+let ciudadesBase: {id: number; en: [number, number]; nombre: string; capital: boolean}[] | null = null;
+let cargandoCiudades = false;
+const tapadasPrevias = new WeakMap<MapLibre, Set<number>>();
+/** Registro del render: qué ciudad tapó qué rótulo y cuándo (va al informe de calidad: revisar_video lo enseña). */
+export const registroTapadas = new Map<string, {ciudad: string; rotulo: string; desde: number; hasta: number}>();
+const ciudadesTapadas = (map: MapLibre, textos: GeoJSON.Feature[], pins: GeoJSON.Feature[], t: number) => {
+  if (!map.getSource('ne-ciudades')) return;
+  if (!ciudadesBase) {
+    if (!cargandoCiudades) {
+      cargandoCiudades = true;
+      void fetch(new URL('data/ciudades.geojson', document.baseURI).href).then((r) => r.json()).then((d: GeoJSON.FeatureCollection) => {
+        // generateId en la fuente: el id es la posición en el archivo. Solo las que el atlas puede rotular (rango ≤ 3).
+        ciudadesBase = d.features.map((f, id) => ({id, en: (f.geometry as GeoJSON.Point).coordinates as [number, number],
+          nombre: String(f.properties?.nombre ?? ''), capital: f.properties?.capital === 1, rank: Number(f.properties?.rank ?? 9)}))
+          .filter((c) => c.rank <= 3);
+      }).catch(() => undefined);
+    }
+    return;
+  }
+  const inclinacion = Math.cos((map.getPitch() * Math.PI) / 180);
+  const cajas: [number, number, number, number][] = [];
+  const nombres: string[] = [];
+  for (const f of textos) {
+    const q = f.properties as {texto?: string; tamano?: number; op?: number; chip?: number; espaciado?: number; subir?: [number, number]};
+    if (!q.texto || (q.op ?? 1) < 0.05) continue;
+    const c = map.project((f.geometry as GeoJSON.Point).coordinates as [number, number]);
+    const tam = Math.max(16, q.tamano ?? 16);
+    const lineas = q.texto.split('\n');
+    const w = Math.max(...lineas.map((l) => l.length)) * tam * (0.62 + (q.espaciado ?? 0)) + 8;
+    if (q.chip === 1) {
+      const dy = (q.subir?.[1] ?? 0) * 15;
+      cajas.push([c.x - w / 2, c.y + dy - lineas.length * 20 - 12, c.x + w / 2, c.y + dy]);
+      nombres.push(q.texto.replace(/\n/g, ' '));
+    } else {
+      const h = lineas.length * tam * 1.25 * inclinacion + 6;
+      cajas.push([c.x - w / 2, c.y - h / 2, c.x + w / 2, c.y + h / 2]);
+      nombres.push(q.texto.replace(/\n/g, ' '));
+    }
+  }
+  for (const f of pins) {
+    const q = f.properties as {texto?: string; op?: number};
+    if (!q.texto || (q.op ?? 1) < 0.05) continue;
+    const c = map.project((f.geometry as GeoJSON.Point).coordinates as [number, number]);
+    const w = q.texto.length * 15 * 0.6 + 16;
+    cajas.push([c.x - w / 2, c.y - 40, c.x + w / 2, c.y + 6]);
+    nombres.push(q.texto);
+  }
+  const nuevas = new Set<number>();
+  if (cajas.length) {
+    const {width: W, height: H} = map.getCanvas().getBoundingClientRect();
+    for (const ci of ciudadesBase) {
+      const s = map.project(ci.en);
+      if (s.x < -200 || s.y < -50 || s.x > W + 200 || s.y > H + 50) continue;
+      // Punto y nombre: el nombre cuelga abajo a la izquierda del punto (estilos.ts, anclasCiudad).
+      const tam = 13;
+      const caja: [number, number, number, number] = [s.x - ci.nombre.length * tam * 0.55 - 6, s.y - 6, s.x + 6, s.y + tam * 1.6];
+      const k = cajas.findIndex((b) => caja[0] < b[2] && caja[2] > b[0] && caja[1] < b[3] && caja[3] > b[1]);
+      if (k < 0) continue;
+      nuevas.add(ci.id);
+      const clave = `${ci.nombre}|${nombres[k]}`;
+      const r = registroTapadas.get(clave);
+      if (r) r.hasta = Math.max(r.hasta, t);
+      else registroTapadas.set(clave, {ciudad: ci.nombre, rotulo: nombres[k], desde: +t.toFixed(2), hasta: +t.toFixed(2)});
+    }
+  }
+  const previas = tapadasPrevias.get(map) ?? new Set<number>();
+  for (const id of previas) if (!nuevas.has(id)) map.setFeatureState({source: 'ne-ciudades', id}, {tapada: false});
+  for (const id of nuevas) if (!previas.has(id)) map.setFeatureState({source: 'ne-ciudades', id}, {tapada: true});
+  tapadasPrevias.set(map, nuevas);
+};
 
 /** Fichas de columna que se pisan en pantalla: la de más al norte (más lejos con la cámara habitual) sube hasta quedar
  *  libre. Orden fijo por latitud para que no salten de un fotograma a otro. */
@@ -1378,6 +1455,7 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
   fijar(map, 'mm-pins', fc(pins));
   apartarFichas(fichasColumna);
   fijar(map, 'mm-textos', fc(textos));
+  ciudadesTapadas(map, textos, pins, t);
   if (map.getSource('mm-ataques')) fijar(map, 'mm-ataques', fc(ataques));
   if (map.getSource('mm-moviles')) fijar(map, 'mm-moviles', fc(moviles));
   if (map.getSource('mm-pins')) fijarModelos(map, modelos, t);
@@ -1404,14 +1482,25 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
   for (const iso of previos) {
     if (!estadoPaises.has(iso)) {
       map.setFeatureState({source: 'ne-paises', id: iso}, {op: 0, opBorde: 0});
+      for (const f of ['ne-etiquetas', 'mm-etiquetas-extra']) if (map.getSource(f)) map.setFeatureState({source: f, id: iso}, {oscuro: false});
       if (lagos) map.setFeatureState({source: 'ne-lagos', id: iso}, {op: 0});
     }
   }
   for (const [iso, s] of estadoPaises) {
     map.setFeatureState({source: 'ne-paises', id: iso}, {color: s.color, op: s.op, borde: oscurecer(s.color, 0.8), opBorde: s.opBorde});
+    // Relleno oscuro (gris neutro, verde): el nombre del país va en crema; en negro al 56 % no se leía (ITALIA en Córcega).
+    const oscuro = s.op > 0.5 && luminancia(s.color) < 0.6;
+    for (const f of ['ne-etiquetas', 'mm-etiquetas-extra']) if (map.getSource(f)) map.setFeatureState({source: f, id: iso}, {oscuro});
     if (lagos) map.setFeatureState({source: 'ne-lagos', id: iso}, {color: s.color, op: s.op});
   }
   paisesActivos.set(map, new Set(estadoPaises.keys()));
+};
+
+/** Luminancia percibida (0–1) de un color #RRGGBB. */
+const luminancia = (hex: string) => {
+  const n = parseInt(hex.replace('#', '').slice(0, 6), 16);
+  if (Number.isNaN(n)) return 1;
+  return (0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
 };
 
 export const olvidarEstado = (map: MapLibre) => {

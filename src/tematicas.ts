@@ -5,7 +5,7 @@
 import type {ExpressionSpecification, GeoJSONSource, LayerSpecification, Map as MapLibre} from 'maplibre-gl';
 import polygonClipping, {type MultiPolygon, type Polygon as PolyClip} from 'polygon-clipping';
 import {vistaEn} from './camara';
-import {colorTerrazas, FUENTE_SERIFA_CURSIVA, FUENTE_TIMES_CURSIVA, opacidadHistoriaAtlas, opacidadPaisAtlas} from './estilos';
+import {colorTerrazas, FUENTE_SERIFA_CURSIVA, FUENTE_TIMES_CURSIVA, haloHistoriaAtlas, opacidadHistoriaAtlas, opacidadPaisAtlas} from './estilos';
 import {densificar, visibilidad} from './geo';
 import {silueta} from './iconos';
 import {COLOR_CAPA, type ElemCapa, type FiltroCapa, type FormaCapa, type LonLat, type Proyecto} from './proyecto';
@@ -1025,10 +1025,15 @@ const haloPaises = (map: MapLibre, p: Proyecto, t: number) => {
   const tierra = map.getLayer('tierra') ? map.getPaintProperty('tierra', 'fill-color') : null;
   for (const id of ['paises-etiquetas', 'paises-etiquetas-vecinos', 'mm-etiquetas-extra', 'mm-etiquetas-extra-v']) {
     if (!map.getLayer(id)) continue;
-    if (typeof tierra === 'string') pintar(map, id, 'text-halo-color', areas ? '#F5E9DA' : tierra);
-    pintar(map, id, 'text-halo-width', lineas ? 2 : areas ? 1.2 : 0);
+    const vecino = id.endsWith('-v') || id.endsWith('vecinos');
+    if (typeof tierra === 'string') {
+      const claro = areas ? '#F5E9DA' : tierra;
+      pintar(map, id, 'text-halo-color', vecino ? claro : haloHistoriaAtlas(claro));
+    }
+    // Los de la historia nunca sin halo: sobre el relieve de un país resaltado no se leían.
+    pintar(map, id, 'text-halo-width', lineas ? 2 : areas ? 1.2 : vecino ? 0 : 1.5);
     const base = areas ? 0.8 : 0.56;
-    const op = id.endsWith('-v') || id.endsWith('vecinos') ? opacidadPaisAtlas(base) : opacidadHistoriaAtlas(base);
+    const op = vecino ? opacidadPaisAtlas(base) : opacidadHistoriaAtlas(base);
     if (JSON.stringify(map.getPaintProperty(id, 'text-opacity')) !== JSON.stringify(op)) pintar(map, id, 'text-opacity', op);
   }
   if (map.getLayer('mar-terrazas')) {

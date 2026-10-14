@@ -1196,9 +1196,16 @@ const zoomEn = (p, t) => {
 const cajaRotulo = (e) => {
   const txt = String(e.texto ?? e.nombre ?? '');
   const tam = e.tipo === 'texto' ? Math.max(16, e.tamano ?? 18) : 15;
-  const lineas = txt.split('\n');
-  const letras = Math.max(...lineas.map((l) => l.length), 1);
-  return {ancho: letras * tam * (e.tipo === 'texto' ? 0.78 : 0.62) + 12, alto: lineas.length * tam * 1.25 + 8, subir: e.tipo === 'pin' ? tam * 1.6 : 0};
+  // Anchura en em con el espaciado entre letras; el texto parte líneas a 14 em (text-max-width de mm-textos).
+  const emLetra = (e.tipo === 'texto' ? 0.66 : 0.62) + (e.tipo === 'texto' ? (e.espaciado ?? 0.06) : 0);
+  const lineas = txt.split('\n').flatMap((l) => {
+    const em = l.length * emLetra;
+    if (e.tipo !== 'texto' || em <= 14) return [em];
+    const n = Math.ceil(em / 14);
+    return Array(n).fill(em / n);
+  });
+  const em = Math.max(...lineas, 1);
+  return {ancho: em * tam + 12, alto: lineas.length * tam * 1.25 + 8, subir: e.tipo === 'pin' ? tam * 1.6 : 0};
 };
 /** ¿Se pisan dos rótulos en algún momento en que coinciden? Devuelve el primero (con el zoom), o null. */
 const rotulosChocan = (p, a, b) => {
@@ -1239,11 +1246,14 @@ export const revisarProyecto = (p) => {
     if (e.tipo === 'texto' && (e.texto ?? '').length > 28) fallos.push(`${n}: rótulo largo (${e.texto.length} letras): sobre el mapa no se lee; acórtalo a 2–4 palabras.`);
   }
   // Piezas con posición que coinciden en tiempo y casi en el mismo sitio: se tapan.
-  const conPos = els.filter((e) => Array.isArray(e.en) && ['columna', 'texto', 'pin', 'zona'].includes(e.tipo));
+  // Las fichas (pins sin texto, hileras) van solapadas a propósito, como en CaspianReport: no cuentan.
+  const conPos = els.filter((e) => Array.isArray(e.en) && ['columna', 'texto', 'pin', 'zona'].includes(e.tipo) &&
+    !(e.tipo === 'pin' && !String(e.texto ?? '').trim()));
   for (let i = 0; i < conPos.length; i++) {
     for (let j = i + 1; j < conPos.length; j++) {
       const [a, b] = [conPos[i], conPos[j]];
       if (!coinciden(a, b)) continue;
+      if (a.texto && a.texto === b.texto) continue; // un pin y su propia etiqueta
       const d = distKm(a.en, b.en);
       const lim = a.tipo === 'columna' && b.tipo === 'columna' ? Math.max(160, 2.5 * Math.max(a.radioKm ?? 25, b.radioKm ?? 25)) : a.tipo === 'zona' || b.tipo === 'zona' ? 0 : 35;
       // Rótulos y etiquetas de pin: se mide en pantalla con el zoom de la cámara en ese momento (un rótulo de 20
@@ -1259,7 +1269,36 @@ export const revisarProyecto = (p) => {
       if (d < lim) fallos.push(`«${a.nombre ?? a.texto ?? a.tipo}» y «${b.nombre ?? b.texto ?? b.tipo}» están a ${Math.round(d)} km y a la vez: se tapan. Sepáralos o haz que aparezcan en momentos distintos.`);
     }
   }
+  // Rótulos de agua (mares, estrechos, golfos, canales) que caen en buena parte sobre tierra: cruzan la costa y no se
+  // leen («ESTRECHO DE BONIFACIO» encima de Córcega). Se miden con el zoom más abierto de su vida en pantalla.
+  const AGUA = /^(mar|estrecho|golfo|oc[eé]ano|bah[ií]a|paso|mer|sea|strait|gulf)\b/i; // un canal va por tierra
+  for (const e of els.filter((x) => x.tipo === 'texto' && AGUA.test(String(x.texto ?? '').trim()) && Array.isArray(x.en))) {
+    const enTierra = fraccionEnTierra(p, e);
+    // Medido en la galería: los bien puestos dan ≤ 4 %; Bonifacio sobre Córcega, 19 %; Liguria, 52 %.
+    if (enTierra > 0.15) fallos.push(`«${e.texto}» es un rótulo de agua pero el ${Math.round(enTierra * 100)} % cae sobre tierra: ` +
+      'muévelo a mar abierto (con una línea fina hasta el lugar si hace falta), acórtalo o pártelo en dos líneas.');
+  }
   return fallos;
+};
+
+/** Fracción de la caja de un texto que cae sobre tierra (rejilla de 9×3 puntos), con el zoom más abierto de su vida. */
+const fraccionEnTierra = (p, e) => {
+  const desde = e.desde ?? 0, hasta = e.hasta ?? p.duracion ?? 60;
+  let z = Infinity;
+  for (let t = desde; t <= hasta; t += 0.5) z = Math.min(z, zoomEn(p, t));
+  const lat = e.en[1];
+  const kmPx = (40075 * Math.cos((lat * Math.PI) / 180)) / (512 * 2 ** z);
+  const c = cajaRotulo(e);
+  const mx = (c.ancho / 2) * kmPx / (111.32 * Math.cos((lat * Math.PI) / 180));
+  const my = (c.alto / 2) * kmPx / 0.6 / 111.32;
+  let n = 0, si = 0;
+  for (let i = 0; i < 9; i++) {
+    for (let j = 0; j < 3; j++) {
+      n++;
+      if (enTierra(e.en[0] + mx * (i / 4 - 1), e.en[1] + my * (j - 1))) si++;
+    }
+  }
+  return si / n;
 };
 
 servidor.registerTool('revisar_proyecto', {
@@ -1311,7 +1350,8 @@ servidor.registerTool('revisar_video', {
       : `Vídeo entero revisado. Era la última versión (${MAX_VERSIONES}): entrégala y di qué queda sin corregir.`;
   const resumen = {video, pagina, paginas, quedan, siguiente, hojas: trozo, carpeta: dir,
     ...(pagina === 0 ? {calidad: informe.calidad, formato: informe.formato, duracion: informe.duracion, tarjeta: informe.tarjeta,
-      leer: 'calidad.saltos = cambios bruscos (fuera de cortes); calidad.hervor.mediana ≲ 2 es estable; calidad.reflejo debe estar vacío.'} : {})};
+      leer: 'calidad.saltos = cambios bruscos (fuera de cortes); calidad.hervor.mediana ≲ 2 es estable; calidad.reflejo debe estar vacío; ' +
+        'calidad.ciudadesTapadas = ciudades que un rótulo tuyo dejó sin nombre: mueve ese rótulo lejos de la ciudad en la siguiente versión.'} : {})};
   return {content: [{type: 'text', text: JSON.stringify(resumen, null, 1)},
     ...trozo.map((f) => ({type: 'image', data: readFileSync(join(dir, f)).toString('base64'), mimeType: 'image/jpeg'}))]};
 });

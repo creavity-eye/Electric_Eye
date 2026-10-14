@@ -226,7 +226,7 @@ const fuentesBase = (): Record<string, SourceSpecification> => ({
   // CONGO perdía contra GABÓN o KENIA, colocados antes en la tesela de al lado. Son ~250 puntos: no pesa.
   // promoteId: cada rótulo lleva el estado 'borde' (capas.ts lo apaga si se saldría del cuadro).
   'ne-etiquetas': {type: 'geojson', data: abs('data/paises-etiquetas.geojson'), maxzoom: 0, promoteId: 'iso'},
-  'ne-ciudades': {type: 'geojson', data: abs('data/ciudades.geojson')},
+  'ne-ciudades': {type: 'geojson', data: abs('data/ciudades.geojson'), generateId: true},
   'ne-rios': {type: 'geojson', data: abs('data/rios.geojson'), tolerance: 0.5},
   // Cada lago lleva el iso del país en el que cae (scripts/lagos-por-pais.py): el resaltado del país le pone estado.
   'ne-lagos': {type: 'geojson', data: abs('data/lagos.geojson'), promoteId: 'iso'},
@@ -630,7 +630,11 @@ const RADIO_PUNTO = [3.9, 2.6, 15.9, 10.5];
 export const BORDE_PAIS: ExpressionSpecification = ['*', ['coalesce', ['feature-state', 'borde'], 1],
   ['case', ['boolean', ['feature-state', 'duplicado'], false], 0, 1]];
 /** Opacidad de los rótulos de la historia del atlas (0,56; 0,8 sobre una capa de áreas), con su estado de borde. */
-export const opacidadHistoriaAtlas = (base = 0.56): ExpressionSpecification => ['*', base, BORDE_PAIS];
+// Sobre un relleno oscuro (feature-state 'oscuro', capas.ts) el nombre va en crema casi opaco.
+export const OSCURO_PAIS: ExpressionSpecification = ['boolean', ['feature-state', 'oscuro'], false];
+export const opacidadHistoriaAtlas = (base = 0.56): ExpressionSpecification => ['*', ['case', OSCURO_PAIS, 0.95, base], BORDE_PAIS];
+/** Halo del rótulo de la historia: pardo sobre relleno oscuro, el dado (crema o color de la tierra) en lo demás. */
+export const haloHistoriaAtlas = (claro: string): ExpressionSpecification => ['case', OSCURO_PAIS, 'rgba(40,30,20,0.45)', claro];
 
 /** Lo mismo que tamanoPaisAtlas, en JS: tamaño en px del rótulo de un país (capas.ts mide si cabe en el cuadro). */
 export const tamanoPaisPx = (q: Record<string, unknown>, zoom: number, esc = 1, pleno = false) => {
@@ -749,10 +753,12 @@ const capasEtiquetas = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rot: NonNull
             'icon-image': `mm-punto|${c.ciudad}|#000000|2.2`, 'icon-size': tamIcono(escPuntos),
             'icon-pitch-alignment': 'map', 'icon-rotation-alignment': 'map', 'icon-padding': 1,
             // Las capitales siempre salen, pero ocupan su sitio: el rótulo de país no puede pasarles por encima.
-            // …salvo debajo de un rótulo o una etiqueta de la pieza: ahí la ciudad cede (la historia manda).
-            'text-allow-overlap': false, 'icon-allow-overlap': false,
+            // Debajo de un rótulo de la pieza, la ciudad se apaga (feature-state 'tapada', medido en capas.ts).
+            'text-allow-overlap': maxRank <= 1, 'icon-allow-overlap': maxRank <= 1,
             'text-ignore-placement': false, 'icon-ignore-placement': false},
-          paint: {'text-color': c.ciudadTexto, 'text-halo-width': 0}} as unknown as LayerSpecification
+          paint: {'text-color': c.ciudadTexto, 'text-halo-width': 0,
+            'text-opacity': ['case', ['boolean', ['feature-state', 'tapada'], false], 0, 1],
+            'icon-opacity': ['case', ['boolean', ['feature-state', 'tapada'], false], 0, 1]}} as unknown as LayerSpecification
         : {id: `ciudades-texto-${sufijo}`, type: 'symbol', source: 'ne-ciudades', minzoom,
           filter: ['all', ['>=', ['get', 'rank'], minRank], ['<=', ['get', 'rank'], maxRank], filtroSinOcultos(o)],
           layout: {'text-field': ['coalesce', nombre(o), ['get', 'nombre_local']], 'text-font': ['case', esCapital, ['literal', fCapital], ['literal', fCiudad]],
@@ -797,7 +803,9 @@ const capasEtiquetas = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rot: NonNull
       // tamaño según su rango, y compiten por el sitio: un plano general ya no amontona LUXEMBURGO sobre REPÚBLICA
       // CHECA ni RUANDA sobre el CONGO. src/capas.ts deja aquí solo los que no son de la historia.
       capas.push({id: 'paises-etiquetas-vecinos', type: 'symbol', source: 'ne-etiquetas',
-        filter: ['all', filtro, ['!=', ['coalesce', ['get', 'dependencia'], 0], 1]],
+        // Fuera los microestados (holgura < 10: Vaticano, Mónaco, San Marino, Liechtenstein): su nombre no cabe y, al
+        // apartarse de la capital vecina, «CIUDAD DEL VATICANO» acababa en el mar frente a la Toscana y echaba a Roma.
+        filter: ['all', filtro, ['!=', ['coalesce', ['get', 'dependencia'], 0], 1], ['>=', ['coalesce', ['get', 'holgura'], 200], 10]],
         // Los nombres largos de vecinos, abreviados como en los atlas (RD DEL CONGO): enteros ocupaban media África y
         // echaban a los demás; y si aún no caben, en dos líneas.
         // Margen de colisión mínimo: la caja de un rótulo tumbado ya es más grande que sus letras.
@@ -826,8 +834,10 @@ const capasEtiquetas = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rot: NonNull
       // Atlas: negro al 56 %, que oscurece los tres canales por igual (×0,44, como en la referencia), sin halo.
       paint: atlas
         // Con un halo crema suave: sobre el verde oscuro con relieve (TAIWÁN, FILIPINAS) el negro sin halo no se leía.
-        ? {'text-color': c.etiquetaPais, 'text-opacity': opacidadHistoriaAtlas(),
-          'text-halo-color': 'rgba(245,236,220,0.6)', 'text-halo-width': 1.5, 'text-halo-blur': 0.5}
+        // Sobre un relleno oscuro (feature-state 'oscuro', capas.ts) el nombre va en crema con halo pardo.
+        ? {'text-color': ['case', OSCURO_PAIS, '#F7EFE3', c.etiquetaPais], 'text-opacity': opacidadHistoriaAtlas(),
+          'text-halo-color': haloHistoriaAtlas('rgba(245,236,220,0.6)'),
+          'text-halo-width': 1.5, 'text-halo-blur': 0.5}
         : {'text-color': c.etiquetaPais, 'text-halo-color': c.haloPais, 'text-halo-width': 1.4, 'text-halo-blur': 0.5}});
   }
   if (atlas) capas.push(...ciudades);
@@ -857,7 +867,7 @@ const capasTextoProyecto = (serifa = false, atlas = false): LayerSpecification[]
     // Con piezas 3D la etiqueta va debajo de la pieza (encima la taparía, porque la pieza tiene altura).
     'text-anchor': ['case', ['==', ['get', 'estilo'], 'modelo'], 'top', 'bottom'],
     'text-offset': ['case', ['==', ['get', 'estilo'], 'ficha'], ['literal', [0, -5.4]], ['==', ['get', 'estilo'], 'modelo'], ['literal', [0, 1.5]],
-      ['literal', [0, -1.6]]], 'text-max-width': 30, 'text-allow-overlap': true, 'text-ignore-placement': false,
+      ['literal', [0, -1.6]]], 'text-max-width': 30, 'text-allow-overlap': true, 'text-ignore-placement': true,
     'icon-image': 'mm-papel', 'icon-text-fit': 'both', 'icon-text-fit-padding': [8, 14, 6, 14],
     'icon-allow-overlap': true, 'icon-ignore-placement': true},
   paint: {'text-color': '#1A1A17', 'text-opacity': ['get', 'op'], 'icon-opacity': ['get', 'op']}},
@@ -865,7 +875,7 @@ const capasTextoProyecto = (serifa = false, atlas = false): LayerSpecification[]
     'text-field': ['get', 'texto'], 'text-font': FUENTE_MEDIA, 'text-size': 20, 'text-letter-spacing': 0.06,
     'text-anchor': ['case', ['==', ['get', 'estilo'], 'modelo'], 'top', 'bottom'],
     'text-offset': ['case', ['==', ['get', 'estilo'], 'ficha'], ['literal', [0, -5]], ['==', ['get', 'estilo'], 'modelo'], ['literal', [0, 1.3]],
-      ['literal', [0, -1.1]]], 'text-max-width': 30, 'text-allow-overlap': true, 'text-ignore-placement': false},
+      ['literal', [0, -1.1]]], 'text-max-width': 30, 'text-allow-overlap': true, 'text-ignore-placement': true},
   paint: {'text-color': '#FFFFFF', 'text-halo-color': 'rgba(0,0,0,0.8)', 'text-halo-width': 2, 'text-opacity': ['get', 'op']}},
   // Etiquetas con dato (columnas): ficha oscura de cara a la cámara, texto crema; nunca tumbadas ni tapadas por la pieza.
   {id: 'mm-rotulos-chip', type: 'symbol', source: 'mm-textos', filter: ['==', ['get', 'chip'], 1], layout: {
@@ -886,9 +896,8 @@ const capasTextoProyecto = (serifa = false, atlas = false): LayerSpecification[]
       ['literal', atlas ? FUENTE_TIMES : serifa ? FUENTE_SERIFA : FUENTE_MEDIA]],
     // Tamaño mínimo legible (rótulos de 12 px tumbados sobre el relieve no se leían).
     'text-size': ['max', ['get', 'tamano'], 16], 'text-letter-spacing': ['get', 'espaciado'], 'text-max-width': 14,
-    // Siempre sale y ocupa su sitio: las ciudades del mapa base (que se colocan después) se apartan en vez de quedar debajo
-    // (EL NIÑO… encima de «Ciudad de Panamá»).
-    'text-allow-overlap': true, 'text-ignore-placement': false,
+    // Siempre sale; las ciudades que tapa de verdad se apagan (capas.ts, ciudadesTapadas).
+    'text-allow-overlap': true, 'text-ignore-placement': true,
     ...(atlas ? {'text-pitch-alignment': 'map', 'text-rotation-alignment': 'map'} as const : {'text-pitch-alignment': 'viewport'} as const)},
   // Atlas: halo crema suave para que el rótulo de la pieza se lea sobre el relieve y el mar (sin halo se perdía).
   paint: {'text-color': ['get', 'color'], 'text-opacity': ['get', 'op'], 'text-halo-color': atlas ? 'rgba(247,240,228,0.9)' : ['get', 'halo'],
