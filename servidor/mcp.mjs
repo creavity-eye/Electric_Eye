@@ -776,6 +776,33 @@ servidor.registerTool('listar_capas', {
     licencia: c.licencia, ...(c.notas ? {notas: c.notas} : {}), credito: creditoCapa(c), ...(avisoLicencia(c) ? {aviso: avisoLicencia(c)} : {})})));
 });
 
+
+/** Caja [oeste, sur, este, norte] que recorre la cámara de la pieza (con el margen de lo que se ve a cada zoom). */
+const cajaDeCamara = (p) => {
+  const k = p.camara ?? [];
+  if (!k.length) return null;
+  let [o, s, e, n] = [180, 90, -180, -90];
+  for (const c of k) {
+    const m = 360 / 2 ** (c.zoom ?? 4) * 1.2;
+    [o, s, e, n] = [Math.min(o, c.centro[0] - m), Math.min(s, c.centro[1] - m * 0.7), Math.max(e, c.centro[0] + m), Math.max(n, c.centro[1] + m * 0.7)];
+  }
+  return [o, s, e, n];
+};
+/** Cuántos elementos de una capa del catálogo tocan la caja (null si no se puede saber). */
+const datosEnZona = (capa, caja) => {
+  try {
+    if (!caja) return null;
+    const cat = JSON.parse(readFileSync(join(RAIZ, 'public', 'data', 'tematicas', 'catalogo.json'), 'utf8')).find((c) => c.id === capa);
+    if (!cat?.archivo) return null;
+    const d = JSON.parse(readFileSync(join(RAIZ, 'public', cat.archivo), 'utf8'));
+    const [o, s, e, n] = caja;
+    const dentro = (c) => typeof c[0] === 'number' ? c[0] >= o && c[0] <= e && c[1] >= s && c[1] <= n : c.some(dentro);
+    return d.features.filter((f) => f.geometry && dentro(f.geometry.coordinates)).length;
+  } catch {
+    return null;
+  }
+};
+
 servidor.registerTool('anadir_capa', {
   title: 'Añadir capa temática', description: 'Pone una capa del catálogo (listar_capas) en la pieza, con revelado progresivo ' +
     '(barrido en áreas, burbujas y calor; trazo que crece en líneas y flujos) y animada con el tiempo del vídeo. Su fuente y ' +
@@ -805,7 +832,13 @@ servidor.registerTool('anadir_capa', {
   },
 }, async (a) => {
   const p = await proyectoActual();
-  return respuestaElementos(await anadir(p, [{...a, tipo: 'capa'}]), p);
+  const r = respuestaElementos(await anadir(p, [{...a, tipo: 'capa'}]), p);
+  // ¿Hay datos de esta capa donde mira la pieza? Sin esto, Claude buscaba rutas junto a Córcega durante minutos (no hay).
+  const n = datosEnZona(a.capa, a.filtro?.caja ?? cajaDeCamara(p));
+  if (n === 0) r.content.unshift({type: 'text', text: `AVISO: la capa «${a.capa}» no tiene NINGÚN dato en la zona de la pieza ` +
+    '(ni ampliando categorías). No se verá nada: quítala con borrar_elementos y no la busques más. Si la historia lo necesita, ' +
+    'dibuja tú una ruta o un texto marcado como esquema («trazado aproximado») o di al usuario que ese dato no está disponible.'});
+  return r;
 });
 
 // ── Épocas y frentes con datos (src/epocas.ts, public/data/historico) ─────────────────────
