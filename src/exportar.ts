@@ -58,6 +58,27 @@ const rangoZoom = (p: Proyecto, desde: number, hasta: number, anchoCss: number):
   return [zMin, zMax];
 };
 
+/** Tramos de tiempo de cada plano: del corte (0 en el primero) hasta justo antes del siguiente corte o el final. */
+const tramosDePlanos = (p: Proyecto): [number, number][] => {
+  const planos = planosDe(p.camara);
+  const cortes = planos.slice(1).map((pl) => pl[0].t);
+  return planos.map((pl, i) => {
+    const desde = i === 0 ? Math.min(0, pl[0].t) : pl[0].t;
+    return [desde, Math.max(desde, i < cortes.length ? cortes[i] - 1e-3 : p.duracion)];
+  });
+};
+
+/**
+ * Planos que abarcan más de 2 niveles de zoom. El relieve nítido se fija por plano con el zoom más abierto del plano
+ * (fijarNivelDeDetalle): si dentro del mismo plano la cámara se acerca más de dos niveles, el final sale borroso
+ * (costa-rango.png frente a costa-fijo.png en la auditoría). La solución es partir el plano con un corte.
+ */
+export const planosAmplios = (p: Proyecto, anchoCss: number) =>
+  tramosDePlanos(p).map(([desde, hasta], i) => {
+    const [zMin, zMax] = rangoZoom(p, desde, hasta, anchoCss);
+    return {plano: i + 1, desde, hasta, zMin, zMax};
+  }).filter((x) => x.zMax - x.zMin > 2);
+
 /**
  * Nivel de detalle fijo. Relieve, costas y terrazas del mar son teselas: al cruzar la cámara un zoom entero cambian
  * de nivel (otra imagen, otra simplificación de la costa) y esos cambios a mitad de plano se ven como un hervor.
@@ -75,13 +96,8 @@ const fijarNivelDeDetalle = (estilo: maplibregl.StyleSpecification, p: Proyecto,
   const det = fuentes['dem-detalle'];
   if (det) det.tileSize = TESELA_RELIEVE; // no 64 ni ×supermuestreo: más niveles = más grano que la referencia
   const desfase = desfaseZoom((anchoCss * p.alto) / p.ancho);
-  const planos = planosDe(p.camara);
-  const cortes = planos.slice(1).map((pl) => pl[0].t);
-  // Tramos de tiempo de cada plano: del corte (0 en el primero) hasta justo antes del siguiente corte o el final.
-  const tramos: [number, number][] = planos.map((pl, i) => {
-    const desde = i === 0 ? Math.min(0, pl[0].t) : pl[0].t;
-    return [desde, Math.max(desde, i < cortes.length ? cortes[i] - 1e-3 : p.duracion)];
-  });
+  const cortes = planosDe(p.camara).slice(1).map((pl) => pl[0].t);
+  const tramos = tramosDePlanos(p);
   // Sin tomas, la vista fija del editor (una foto): sin esto no había tope y salían teselas z9 a zoom 5,7.
   const rangos: [number, number][] = tramos.length
     ? tramos.map(([a, b]) => rangoZoom(p, a, b, anchoCss))
@@ -300,15 +316,18 @@ class Renderizador {
     for (;;) {
       await new Promise<void>((ok) => {
         let hecho = false;
+        let reloj = 0;
         const fin = () => {
-          if (!hecho) {
-            hecho = true;
-            ok();
-          }
+          if (hecho) return;
+          hecho = true;
+          // Se quita el oyente que no llegó a saltar: si no, con la red caída se acumulaba uno por espera.
+          m.off('idle', fin);
+          window.clearTimeout(reloj);
+          ok();
         };
         m.once('idle', fin);
         m.triggerRepaint();
-        setTimeout(fin, 4000);
+        reloj = window.setTimeout(fin, 4000);
       });
       if ((m.loaded() && m.areTilesLoaded()) || performance.now() > limite) break;
     }
