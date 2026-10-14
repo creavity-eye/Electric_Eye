@@ -11,6 +11,7 @@ import {ATRIBUCION, BANDOS, construirEstilo, escalaPuntos, fijarDetalleRelieve, 
 import {capturarHoja, capturarPNG, datosEnMapa, diagnosticar, exportarVideo} from './exportar';
 import {aplicarOpticaPrevia, cargarFuentes, pintarDesenfoquePrevia, pintarOverlay} from './overlay';
 import {iniciarChat} from './chat';
+import {iniciarGaleria} from './galeria';
 import {confirmarDuracion, encargarVideo, estadoVideo, estimarVideo, faseSimple, seguirVideo, textoTiempo} from './encargos';
 import {vigilarVersion} from './version';
 import {alLlegarDatos, cargarCatalogo, colorDeCapa, creditoDe, entradaDe, type EntradaCatalogo, GRUPOS, NOMBRE_FORMA, precargarTematicas, restarCredito, sumarCredito} from './tematicas';
@@ -1474,6 +1475,8 @@ recargarEstilo();
 estiloCargando.then(() => irA(0));
 void asegurarRecursos();
 confirmar();
+// Pantalla de inicio: galería de escenarios y cola de renders (pestañas Escenarios | Editor | Renders).
+iniciarGaleria({abrir: (np) => cargarProyecto(np), avisar});
 
 // ── Conexión con el chat de Claude (servidor local + conector MCP) ────────────────
 const reducirPNG = async (b: Blob, maxAncho: number) => {
