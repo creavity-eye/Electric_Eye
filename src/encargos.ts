@@ -7,7 +7,9 @@ import type {Proyecto} from './proyecto';
 export type Trabajo = {
   id: string; fase: string; hecho: number; total: number; ruta: string | null; error: string | null;
   inicio: number; segundos: number; restante?: number | null; estimado?: Estimacion; mb?: number; codec?: string; formato?: string;
-  calidad?: {movimientoMedio: number; saltos: {t: number; intensidad: number}[]; hervor?: {mediana: number; p90: number}};
+  calidad?: {movimientoMedio: number; saltos: {t: number; intensidad: number}[]; hervor?: {mediana: number; p90: number};
+    /** Fotogramas con una copia volteada del mapa abajo (fallo de dibujo, no del proyecto). */
+    reflejo?: {t: number; r: number; eje: number}[]};
   /** Tarjeta gráfica con la que se renderizó y si iba por GPU (false = software, lento). */
   tarjeta?: string; gpu?: boolean; codificador?: string;
 };
@@ -22,7 +24,9 @@ export const textoCalidad = (c?: Trabajo['calidad']) => !c ? ''
   : (c.saltos.length === 0 ? 'Control de calidad: sin saltos ✓'
     : `Control de calidad: ${c.saltos.length} posible${c.saltos.length > 1 ? 's' : ''} salto${c.saltos.length > 1 ? 's' : ''} en ` +
       c.saltos.map((x) => `${x.t.toFixed(1).replace('.', ',')} s`).join(', ')) +
-    (c.hervor ? ` · hervor ${String(c.hervor.mediana).replace('.', ',')} (p90 ${String(c.hervor.p90).replace('.', ',')})` : '');
+    (c.hervor ? ` · hervor ${String(c.hervor.mediana).replace('.', ',')} (p90 ${String(c.hervor.p90).replace('.', ',')})` : '') +
+    (c.reflejo?.length ? ` · ⚠️ REFLEJO: el mapa sale volteado en la parte de abajo en ${c.reflejo.length} punto${c.reflejo.length > 1 ? 's' : ''} ` +
+      `(desde ${c.reflejo[0].t.toFixed(1).replace('.', ',')} s). Es un fallo de dibujo del navegador: repite el render y avisa si sigue.` : '');
 
 /** Para el chat y el conector: renderizando | listo | error (como la exportación de antes). */
 export const faseSimple = (f: string) => (f === 'listo' ? 'listo' : f === 'error' || f === 'cancelado' ? 'error' : 'renderizando');
@@ -93,7 +97,7 @@ export const seguirVideo = (id: string, avisar: (texto: string) => void) => {
     if (t.fase === 'listo') {
       pastilla.className = 'render-estado listo';
       pastilla.title = textoCalidad(t.calidad);
-      pastilla.innerHTML = `${t.calidad?.saltos.length ? '⚠️' : '✅'} Vídeo listo en ${reloj(t.segundos)} · ${t.mb ?? '?'} MB <button data-accion="carpeta">Abrir carpeta</button>` +
+      pastilla.innerHTML = `${t.calidad?.saltos.length || t.calidad?.reflejo?.length ? '⚠️' : '✅'} Vídeo listo en ${reloj(t.segundos)} · ${t.mb ?? '?'} MB <button data-accion="carpeta">Abrir carpeta</button>` +
         ` <button data-accion="cerrar" title="Ocultar">✕</button>`;
       ultimaRuta = t.ruta;
       avisar(`Vídeo guardado: ${t.ruta}`);
