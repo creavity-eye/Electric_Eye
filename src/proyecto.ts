@@ -390,6 +390,8 @@ export type OpcionesEstilo = {
   desenfoque: number;
   /** Etalonaje cálido y plano (negros levantados), 0–1. */
   etalonaje: number;
+  /** Atlas: juego de color de tierra y mar (misma estructura: relieve, terrazas, rótulos). Por defecto 'crema'. */
+  paletaAtlas?: 'crema' | 'pizarra' | 'oliva' | 'terracota' | 'marfil';
   /** Desenfoque de movimiento de cine (3 vistas por fotograma; el render tarda el triple). */
   desenfoqueMovimiento?: boolean;
   /** Etalonaje de archivo para épocas antiguas: sepia suave y grano mínimo, sin perder nitidez (0–1; src/epocas.ts). */

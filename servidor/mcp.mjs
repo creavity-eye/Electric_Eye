@@ -519,7 +519,9 @@ servidor.registerTool('configurar_estilo', {
     'pon tú un texto en su lugar si hace falta), duración, fps o fuente.',
   inputSchema: {
     estilo: z.enum(['atlas', 'documental', 'geopolitico', 'realista', 'noche', 'luces', 'minimal', 'satelite', 'calles']).optional(),
-    opciones: z.record(z.any()).optional().describe('Opciones del estilo. ocultarRotulos: string[] (ISO-3, entidad de época o ciudad).'),
+    opciones: z.record(z.any()).optional().describe('Opciones del estilo. ocultarRotulos: string[] (ISO-3, entidad de época o ciudad). ' +
+      'paletaAtlas (solo atlas): "crema" (la de CaspianReport), "pizarra", "oliva", "terracota" o "marfil": otra tierra y otro mar ' +
+      'con la misma estructura. Úsala para que cada pieza tenga color propio.'),
     duracion: z.number().optional(), fps: z.number().optional(), fuente: z.string().optional(),
   },
 }, async (a) => {
@@ -1133,6 +1135,51 @@ const distKm = (a, b) => {
   return 6371 * Math.hypot(x, y);
 };
 const coinciden = (a, b) => (a.desde ?? 0) < (b.hasta ?? Infinity) && (b.desde ?? 0) < (a.hasta ?? Infinity);
+
+/** Zoom de la cámara en el segundo t (interpolación lineal entre keyframes). */
+const zoomEn = (p, t) => {
+  const k = [...(p.camara ?? [])].sort((x, y) => x.t - y.t);
+  if (!k.length) return 5;
+  if (t <= k[0].t) return k[0].zoom;
+  for (let i = 1; i < k.length; i++) {
+    if (t <= k[i].t) {
+      const f = (t - k[i - 1].t) / Math.max(1e-6, k[i].t - k[i - 1].t);
+      return k[i - 1].zoom + (k[i].zoom - k[i - 1].zoom) * f;
+    }
+  }
+  return k[k.length - 1].zoom;
+};
+/** Caja aproximada de un rótulo en px CSS (ancho, alto). Pin: etiqueta encima del punto. */
+const cajaRotulo = (e) => {
+  const txt = String(e.texto ?? e.nombre ?? '');
+  const tam = e.tipo === 'texto' ? Math.max(16, e.tamano ?? 18) : 15;
+  const lineas = txt.split('\n');
+  const letras = Math.max(...lineas.map((l) => l.length), 1);
+  return {ancho: letras * tam * (e.tipo === 'texto' ? 0.78 : 0.62) + 12, alto: lineas.length * tam * 1.25 + 8, subir: e.tipo === 'pin' ? tam * 1.6 : 0};
+};
+/** ¿Se pisan dos rótulos en algún momento en que coinciden? Devuelve el primero (con el zoom), o null. */
+const rotulosChocan = (p, a, b) => {
+  const desde = Math.max(a.desde ?? 0, b.desde ?? 0);
+  const hasta = Math.min(a.hasta ?? p.duracion ?? 60, b.hasta ?? p.duracion ?? 60);
+  const [ca, cb] = [cajaRotulo(a), cajaRotulo(b)];
+  const lat = (a.en[1] + b.en[1]) / 2;
+  for (let t = desde; t <= hasta + 1e-6; t += 0.5) {
+    const z = zoomEn(p, t);
+    // km por px CSS en el lienzo de referencia (teselas de 512 px).
+    const kmPx = (40075 * Math.cos((lat * Math.PI) / 180)) / (512 * 2 ** z);
+    const dx = Math.abs(a.en[0] - b.en[0]) * 111.32 * Math.cos((lat * Math.PI) / 180) / kmPx;
+    // Con la cámara inclinada (~55°) lo vertical se acorta: ×0,6.
+    // y de pantalla hacia abajo; la etiqueta del pin va «subir» px por encima de su punto.
+    const dy = Math.abs(-(a.en[1] - b.en[1]) * 111.32 / kmPx * 0.6 - ca.subir + cb.subir);
+    // Margen: solo solapes claros (cajas aproximadas; mejor callar un roce que mandar a corregir lo que se lee).
+    if (dx < 0.9 * (ca.ancho + cb.ancho) / 2 && dy < 0.75 * (ca.alto + cb.alto) / 2) {
+      const mover = Math.round(((ca.alto + cb.alto) / 2 / 0.6) * kmPx + 20);
+      return {t: Math.round(t * 10) / 10, zoom: Math.round(z * 10) / 10, mover};
+    }
+  }
+  return null;
+};
+
 export const revisarProyecto = (p) => {
   const fallos = [];
   const els = (p.elementos ?? []).filter((e) => !e.oculto);
@@ -1156,6 +1203,16 @@ export const revisarProyecto = (p) => {
       if (!coinciden(a, b)) continue;
       const d = distKm(a.en, b.en);
       const lim = a.tipo === 'columna' && b.tipo === 'columna' ? Math.max(160, 2.5 * Math.max(a.radioKm ?? 25, b.radioKm ?? 25)) : a.tipo === 'zona' || b.tipo === 'zona' ? 0 : 35;
+      // Rótulos y etiquetas de pin: se mide en pantalla con el zoom de la cámara en ese momento (un rótulo de 20
+      // letras a zoom 6 ocupa ~350 km de ancho; los 35 km de antes no lo cazaban: «Viento y sol» sobre «Guajira I»).
+      if (['texto', 'pin'].includes(a.tipo) && ['texto', 'pin'].includes(b.tipo) && String(a.texto ?? '').trim() && String(b.texto ?? '').trim()) {
+        const choque = rotulosChocan(p, a, b);
+        if (choque) {
+          fallos.push(`«${a.texto ?? a.nombre ?? a.tipo}» y «${b.texto ?? b.nombre ?? b.tipo}» se pisan en pantalla hacia el segundo ${choque.t} ` +
+            `(zoom ${choque.zoom}). Mueve uno (≈ ${choque.mover} km) o haz que no coincidan en el tiempo.`);
+          continue;
+        }
+      }
       if (d < lim) fallos.push(`«${a.nombre ?? a.texto ?? a.tipo}» y «${b.nombre ?? b.texto ?? b.tipo}» están a ${Math.round(d)} km y a la vez: se tapan. Sepáralos o haz que aparezcan en momentos distintos.`);
     }
   }

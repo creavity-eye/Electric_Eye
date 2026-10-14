@@ -8,7 +8,7 @@ import {buscar, ciudadCercana} from './buscador';
 import {ALTO_REFERENCIA, anchoReferencia, CAMPO_VERTICAL, desfaseZoom, INCLINACION_MAXIMA, INCLINACION_POR_DEFECTO, ordenar, vistaEn} from './camara';
 import {precargarModelos} from './modelos3d';
 import {aplicarElementos, borrador, olvidarEstado, precargarGeometrias, precargarImagenes, registrarImagenes} from './capas';
-import {ATRIBUCION, BANDOS, construirEstilo, escalaPuntos, fijarDetalleRelieve, NOMBRES_ESTILO, paletaDe, PALETAS} from './estilos';
+import {ATRIBUCION, BANDOS, construirEstilo, escalaPuntos, fijarDetalleRelieve, NOMBRES_ESTILO, paletaDe, PALETAS, PALETAS_ATLAS} from './estilos';
 import {capturarHoja, capturarPNG, datosEnMapa, diagnosticar, exportarVideo, planosAmplios} from './exportar';
 import {aplicarOpticaPrevia, cargarFuentes, pintarDesenfoquePrevia, pintarOverlay} from './overlay';
 import {iniciarChat, verPestaña} from './chat';
@@ -1108,6 +1108,19 @@ function renderOpciones() {
     recargarEstilo();
   });
   idioma.append(s);
+  // Juego de color del atlas: misma estructura, otra tierra y otro mar.
+  if (p.estilo === 'atlas') {
+    const juego = el('label');
+    const sj = el('select');
+    for (const [k, v] of Object.entries(PALETAS_ATLAS)) sj.append(el('option', {value: k, textContent: `Color: ${v.nombre}`, selected: (o.paletaAtlas ?? 'crema') === k}));
+    sj.addEventListener('change', () => {
+      o.paletaAtlas = sj.value as OpcionesEstilo['paletaAtlas'];
+      confirmar();
+      recargarEstilo();
+    });
+    juego.append(sj);
+    c.append(juego);
+  }
   c.append(idioma, rango('Grano', 'grano', 0, 1, 0.05), rango('Viñeta', 'vineta', 0, 1, 0.05), rango('Profundidad', 'desenfoque', 0, 1, 0.05), rango('Etalonaje', 'etalonaje', 0, 1, 0.05), rango('Altura 3D', 'exageracion', 0.5, 4, 0.1, true));
 }
 

@@ -288,10 +288,38 @@ const TERRAZAS_ATLAS = ['#C3D2CD', 200, '#ABCBCC', 1000, '#9DC3C7', 2000, '#86B5
  * Mar casi plano para cuando hay una capa temática a la vista: dos tonos poco separados (plataforma y fondo). Con los
  * cinco escalones saturados, las manchas del Atlántico o del Caribe competían con la leyenda de la capa.
  */
+/**
+ * Juegos de color del atlas: la misma estructura (relieve que solo oscurece, terrazas del mar, rótulos negros) con otra
+ * tierra y otro mar, para no calcar los colores de la referencia. 'crema' es la medida en CaspianReport.
+ * Las terrazas van de la plataforma (orilla) al fondo en 8 escalones, como las originales.
+ */
+type JuegoAtlas = {tierra: string; orilla: string; fondo: string; sombra: string; espacio: string};
+export const PALETAS_ATLAS: Record<string, JuegoAtlas & {nombre: string}> = {
+  crema: {nombre: 'Crema (original)', tierra: '#F5E2D1', orilla: '#C3D2CD', fondo: '#5194A5', sombra: 'rgba(35,16,0,0.93)', espacio: '#E8DCCB'},
+  pizarra: {nombre: 'Pizarra', tierra: '#ECE8E1', orilla: '#C8D1D6', fondo: '#45657E', sombra: 'rgba(18,22,30,0.9)', espacio: '#E2DFD8'},
+  oliva: {nombre: 'Oliva', tierra: '#ECE6CB', orilla: '#C8D4C2', fondo: '#3F7469', sombra: 'rgba(30,28,6,0.9)', espacio: '#E1DCC3'},
+  terracota: {nombre: 'Terracota', tierra: '#F1D3B8', orilla: '#CAD5CE', fondo: '#386879', sombra: 'rgba(48,14,0,0.93)', espacio: '#E8D1BD'},
+  marfil: {nombre: 'Marfil y azul', tierra: '#F6F0E3', orilla: '#BBD1DF', fondo: '#265A8A', sombra: 'rgba(18,18,34,0.9)', espacio: '#EAE5DA'},
+};
+const mezclar = (a: string, b: string, k: number) => {
+  const n = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const [x, y] = [n(a), n(b)];
+  return `#${x.map((v, i) => Math.round(v + (y[i] - v) * k).toString(16).padStart(2, '0')).join('').toUpperCase()}`;
+};
+const terrazasDe = (j: JuegoAtlas): (string | number)[] => {
+  const prof = [200, 1000, 2000, 3000, 4000, 5000, 6000];
+  // Curva suave: los primeros escalones cambian poco (como en la referencia) y el fondo se oscurece al final.
+  return [j.orilla, ...prof.flatMap((m, i) => [m, mezclar(j.orilla, j.fondo, ((i + 1) / 7) ** 1.15)])];
+};
+/** Juego activo (lo fija construirEstilo). */
+let juegoAtlas: JuegoAtlas = PALETAS_ATLAS.crema;
+let terrazasActivas: (string | number)[] = TERRAZAS_ATLAS;
+export const juegoAtlasDe = (o: {paletaAtlas?: string}) => PALETAS_ATLAS[o.paletaAtlas ?? 'crema'] ?? PALETAS_ATLAS.crema;
+
 export const TERRAZAS_TEMATICA = ['#C3D2CD', 200, '#B3CCCC', 2000, '#A9C6C8'];
 /** Expresión de color de las terrazas del atlas (normal o temática). */
 export const colorTerrazas = (tematica = false) =>
-  ['step', ['get', 'prof'], ...(tematica ? TERRAZAS_TEMATICA : TERRAZAS_ATLAS)] as unknown as ExpressionSpecification;
+  ['step', ['get', 'prof'], ...(tematica ? TERRAZAS_TEMATICA : terrazasActivas)] as unknown as ExpressionSpecification;
 
 // Batimetría del atlas (medida): plataforma gris verdosa, talud verde agua, fondo azul petróleo.
 const RAMPA_BATIMETRIA: [number, string][] = [
@@ -321,7 +349,7 @@ const relieveAtlas = (): LayerSpecification => {
     // Birmania salía arrugado y con grano.
     'hillshade-exaggeration': ['interpolate', ['exponential', 1.231], ['zoom'], 3, exag(3), 7.5, exag(7.5), 9, exag(7.5) * 0.8,
       10, exag(7.5) * 0.7],
-    'hillshade-shadow-color': 'rgba(35,16,0,0.93)',
+    'hillshade-shadow-color': juegoAtlas.sombra,
     'hillshade-highlight-color': 'rgba(255,255,255,0.04)',
     'hillshade-illumination-direction': 315,
     'hillshade-illumination-anchor': 'map',
@@ -377,7 +405,7 @@ const capasBase = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rampa: [number, s
       // Mar en terrazas escalonadas por profundidad, con los colores medidos en la referencia.
       // Con antialias: los escalones tienen borde suave de 1–2 px en la referencia; sin él salían dientes de sierra.
       capas.push({id: 'batimetria', type: 'fill', source: 'ne-batimetria', paint: {
-        'fill-color': ['step', ['get', 'prof'], ...TERRAZAS_ATLAS] as unknown as ExpressionSpecification,
+        'fill-color': ['step', ['get', 'prof'], ...terrazasActivas] as unknown as ExpressionSpecification,
         'fill-antialias': true}});
       capas.push({id: 'tierra', type: 'fill', source: 'ne-paises', paint: {'fill-color': c.tierra}});
     } else if (id === 'realista') {
@@ -460,9 +488,9 @@ const capasBase = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rampa: [number, s
     // mordía la tierra y la línea del borde quedaba separada del color del país, con huecos.
     if (id === 'atlas') {
       capas.push({id: 'mar-encima', type: 'fill', source: 'ne-oceano', paint: {
-        'fill-color': TERRAZAS_ATLAS[0] as string, 'fill-antialias': true}});
+        'fill-color': terrazasActivas[0] as string, 'fill-antialias': true}});
       capas.push({id: 'mar-terrazas', type: 'fill', source: 'ne-terrazas', paint: {
-        'fill-color': ['step', ['get', 'prof'], ...TERRAZAS_ATLAS] as unknown as ExpressionSpecification,
+        'fill-color': ['step', ['get', 'prof'], ...terrazasActivas] as unknown as ExpressionSpecification,
         'fill-antialias': true}});
       // Los lagos, otra vez encima del mar (y de las capas temáticas de áreas, que van justo debajo de él): si no, la
       // lluvia de África tapaba el Victoria y el Tanganica salía como una mancha de «2000 a 3000 mm».
@@ -685,8 +713,9 @@ const capasEtiquetas = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rot: NonNull
     const esCapital: ExpressionSpecification = ['==', ['get', 'capital'], 1];
     // Anclas del nombre en orden de preferencia (la primera es la habitual en la referencia: debajo a la izquierda),
     // cada una con su desfase en em (positivo = derecha y abajo) para no pisar el punto de radio r em.
-    const anclasCiudad = (r: number) => ['top-right', [-0.15, r], 'top', [0, r], 'bottom-right', [0.1, -r], 'bottom', [0, -r],
-      'left', [r * 1.4, 0], 'right', [-r * 1.4, 0]];
+    // Una sola posición: con varias, al moverse la cámara el nombre saltaba de un lado a otro del punto. Si no cabe, se
+    // apaga (punto y nombre juntos), que en vídeo se nota menos que un salto.
+    const anclasCiudad = (r: number) => ['top-right', [-0.15, r]];
     // Punto y nombre en el MISMO símbolo (icono + texto, sin icon-optional ni text-optional): si el nombre no cabe, el
     // punto tampoco sale. Con un círculo aparte quedaban puntos amarillos sin nombre (el círculo no entra en las
     // colisiones). El icono es un disco con filo dibujado en capas.ts ('mm-punto|relleno|filo|grosor', 15 px de radio).
@@ -717,7 +746,8 @@ const capasEtiquetas = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rot: NonNull
             'icon-image': `mm-punto|${c.ciudad}|#000000|2.2`, 'icon-size': tamIcono(escPuntos),
             'icon-pitch-alignment': 'map', 'icon-rotation-alignment': 'map', 'icon-padding': 1,
             // Las capitales siempre salen, pero ocupan su sitio: el rótulo de país no puede pasarles por encima.
-            'text-allow-overlap': maxRank <= 1, 'icon-allow-overlap': maxRank <= 1,
+            // …salvo debajo de un rótulo o una etiqueta de la pieza: ahí la ciudad cede (la historia manda).
+            'text-allow-overlap': false, 'icon-allow-overlap': false,
             'text-ignore-placement': false, 'icon-ignore-placement': false},
           paint: {'text-color': c.ciudadTexto, 'text-halo-width': 0}} as unknown as LayerSpecification
         : {id: `ciudades-texto-${sufijo}`, type: 'symbol', source: 'ne-ciudades', minzoom,
@@ -785,8 +815,11 @@ const capasEtiquetas = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rot: NonNull
       filter: atlas ? ['in', ['get', 'iso'], ['literal', []]] : filtro,
       // Atlas: sin pisar el punto ni el nombre de la capital, que se colocan antes: si el centro choca, se aparta
       // (ANCLAS_PAIS).
-      layout: {...layout, ...(atlas ? {'text-allow-overlap': false, 'text-ignore-placement': false, 'text-padding': 2,
-        'text-variable-anchor-offset': ANCLAS_PAIS} : {})},
+      // Atlas: fijos en su sitio. Antes competían con las capitales y, al moverse la cámara, saltaban de ancla o se
+      // apagaban (COLOMBIA, VENEZUELA): en vídeo se veía amateur. Ahora siempre salen, centrados en su punto de rótulo,
+      // y no echan a nadie (las capitales se colocan antes y tampoco se mueven).
+      layout: {...layout, ...(atlas ? {'text-allow-overlap': true, 'text-ignore-placement': true, 'text-padding': 2,
+        'text-anchor': 'center'} : {})},
       // Atlas: negro al 56 %, que oscurece los tres canales por igual (×0,44, como en la referencia), sin halo.
       paint: atlas
         // Con un halo crema suave: sobre el verde oscuro con relieve (TAIWÁN, FILIPINAS) el negro sin halo no se leía.
@@ -821,7 +854,7 @@ const capasTextoProyecto = (serifa = false, atlas = false): LayerSpecification[]
     // Con piezas 3D la etiqueta va debajo de la pieza (encima la taparía, porque la pieza tiene altura).
     'text-anchor': ['case', ['==', ['get', 'estilo'], 'modelo'], 'top', 'bottom'],
     'text-offset': ['case', ['==', ['get', 'estilo'], 'ficha'], ['literal', [0, -5.4]], ['==', ['get', 'estilo'], 'modelo'], ['literal', [0, 1.5]],
-      ['literal', [0, -1.6]]], 'text-max-width': 30, 'text-allow-overlap': true, 'text-ignore-placement': true,
+      ['literal', [0, -1.6]]], 'text-max-width': 30, 'text-allow-overlap': true, 'text-ignore-placement': false,
     'icon-image': 'mm-papel', 'icon-text-fit': 'both', 'icon-text-fit-padding': [8, 14, 6, 14],
     'icon-allow-overlap': true, 'icon-ignore-placement': true},
   paint: {'text-color': '#1A1A17', 'text-opacity': ['get', 'op'], 'icon-opacity': ['get', 'op']}},
@@ -829,7 +862,7 @@ const capasTextoProyecto = (serifa = false, atlas = false): LayerSpecification[]
     'text-field': ['get', 'texto'], 'text-font': FUENTE_MEDIA, 'text-size': 20, 'text-letter-spacing': 0.06,
     'text-anchor': ['case', ['==', ['get', 'estilo'], 'modelo'], 'top', 'bottom'],
     'text-offset': ['case', ['==', ['get', 'estilo'], 'ficha'], ['literal', [0, -5]], ['==', ['get', 'estilo'], 'modelo'], ['literal', [0, 1.3]],
-      ['literal', [0, -1.1]]], 'text-max-width': 30, 'text-allow-overlap': true, 'text-ignore-placement': true},
+      ['literal', [0, -1.1]]], 'text-max-width': 30, 'text-allow-overlap': true, 'text-ignore-placement': false},
   paint: {'text-color': '#FFFFFF', 'text-halo-color': 'rgba(0,0,0,0.8)', 'text-halo-width': 2, 'text-opacity': ['get', 'op']}},
   // Etiquetas con dato (columnas): ficha oscura de cara a la cámara, texto crema; nunca tumbadas ni tapadas por la pieza.
   {id: 'mm-rotulos-chip', type: 'symbol', source: 'mm-textos', filter: ['==', ['get', 'chip'], 1], layout: {
@@ -850,7 +883,9 @@ const capasTextoProyecto = (serifa = false, atlas = false): LayerSpecification[]
       ['literal', atlas ? FUENTE_TIMES : serifa ? FUENTE_SERIFA : FUENTE_MEDIA]],
     // Tamaño mínimo legible (rótulos de 12 px tumbados sobre el relieve no se leían).
     'text-size': ['max', ['get', 'tamano'], 16], 'text-letter-spacing': ['get', 'espaciado'], 'text-max-width': 14,
-    'text-allow-overlap': true, 'text-ignore-placement': true,
+    // Siempre sale y ocupa su sitio: las ciudades del mapa base (que se colocan después) se apartan en vez de quedar debajo
+    // (EL NIÑO… encima de «Ciudad de Panamá»).
+    'text-allow-overlap': true, 'text-ignore-placement': false,
     ...(atlas ? {'text-pitch-alignment': 'map', 'text-rotation-alignment': 'map'} as const : {'text-pitch-alignment': 'viewport'} as const)},
   // Atlas: halo crema suave para que el rótulo de la pieza se lea sobre el relieve y el mar (sin halo se perdía).
   paint: {'text-color': ['get', 'color'], 'text-opacity': ['get', 'op'], 'text-halo-color': atlas ? 'rgba(247,240,228,0.9)' : ['get', 'halo'],
@@ -872,7 +907,15 @@ let estiloCallesCache: StyleSpecification | null = null;
 export const escalaPuntos = (ancho: number, alto: number) => Math.min(1, Math.min(anchoReferencia(ancho, alto), ALTO_REFERENCIA) / ALTO_REFERENCIA);
 
 export const construirEstilo = async (id: EstiloId, o: OpcionesEstilo, preset?: PresetEstilo | null, escPuntos = 1): Promise<StyleSpecification> => {
-  const c = paletaDe(id, preset);
+  let c = paletaDe(id, preset);
+  if (id === 'atlas') {
+    juegoAtlas = juegoAtlasDe(o);
+    terrazasActivas = juegoAtlas === PALETAS_ATLAS.crema ? TERRAZAS_ATLAS : terrazasDe(juegoAtlas);
+    if (juegoAtlas !== PALETAS_ATLAS.crema) {
+      c = {...c, tierra: juegoAtlas.tierra, espacio: juegoAtlas.espacio, oceano: juegoAtlas.orilla, lago: juegoAtlas.orilla,
+        rio: juegoAtlas.orilla, politico: [juegoAtlas.tierra]};
+    }
+  }
   const propio = preset && preset.base === id ? preset : null;
   const rampa = propio?.rampaAltitud?.length ? propio.rampaAltitud : RAMPA_ALTITUD;
   const sources: Record<string, SourceSpecification> = {...fuentesBase()};
