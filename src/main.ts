@@ -9,7 +9,7 @@ import {precargarModelos} from './modelos3d';
 import {aplicarElementos, borrador, olvidarEstado, precargarGeometrias, precargarImagenes, registrarImagenes} from './capas';
 import {ATRIBUCION, BANDOS, construirEstilo, fijarDetalleRelieve, NOMBRES_ESTILO, paletaDe, PALETAS} from './estilos';
 import {capturarHoja, capturarPNG, diagnosticar, exportarVideo} from './exportar';
-import {aplicarOpticaPrevia, cargarFuentes, pintarOverlay} from './overlay';
+import {aplicarOpticaPrevia, cargarFuentes, pintarDesenfoquePrevia, pintarOverlay} from './overlay';
 import {iniciarChat} from './chat';
 import {confirmarDuracion, encargarVideo, estadoVideo, estimarVideo, faseSimple, seguirVideo, textoTiempo} from './encargos';
 import {vigilarVersion} from './version';
@@ -119,6 +119,10 @@ map.addControl(new maplibregl.ScaleControl({unit: 'metric'}), 'top-left');
   const controles = map.getContainer().querySelector('.maplibregl-control-container');
   for (const o of marco.querySelectorAll<HTMLElement>('.optica')) map.getContainer().insertBefore(o, controles);
 }
+// Profundidad de campo: se pinta en cada fotograma del mapa, justo después de dibujarlo (el búfer WebGL aún vale).
+const dof = $<HTMLCanvasElement>('dof');
+let ultimaDof = ''; // óptica con la que se pintó (pintarPrevia pide fotograma si cambia)
+map.on('render', () => pintarDesenfoquePrevia(dof, map.getCanvas(), p.opciones, p.estilo));
 
 let estiloCargando = Promise.resolve();
 const recargarEstilo = () => {
@@ -207,7 +211,13 @@ function aplicar(moverCamara = true) {
 }
 
 function pintarPrevia() {
-  aplicarOpticaPrevia(marco, p.opciones, p.estilo, ALTO_REFERENCIA);
+  aplicarOpticaPrevia(marco, p.opciones);
+  // El desenfoque se repinta con el mapa: si cambia la óptica, se pide un fotograma.
+  const claveDof = `${p.opciones.desenfoque ?? 0}|${p.estilo}`;
+  if (claveDof !== ultimaDof) {
+    ultimaDof = claveDof;
+    map.triggerRepaint();
+  }
   const ctx = overlay.getContext('2d')!;
   ctx.clearRect(0, 0, overlay.width, overlay.height);
   pintarOverlay(ctx, overlay.width, overlay.height, p, t);

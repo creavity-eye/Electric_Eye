@@ -544,6 +544,9 @@ class Capa3d implements CustomLayerInterface {
     }
     this.renderer.resetState();
     this.renderer.render(this.escena, this.camara);
+    // Deja el contexto en el estado de fábrica (caras, mezcla, profundidad, viewport, programa): MapLibre vuelve a
+    // fijar el suyo tras la capa, pero así ningún estado de Three.js (FRONT_FACE, CULL_FACE…) se cuela al siguiente pase.
+    this.renderer.resetState();
   }
 }
 

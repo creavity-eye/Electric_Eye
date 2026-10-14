@@ -15,6 +15,7 @@ import {precargarModelos} from './modelos3d';
 import {aplicarElementos, precargarGeometrias, precargarImagenes, registrarImagenes} from './capas';
 import {construirEstilo, fijarDetalleRelieve, paletaDe} from './estilos';
 import {cargarFuentes, componerMapa, pintarOverlay} from './overlay';
+import {esReflejo, medirReflejo} from './reflejo';
 import type {Proyecto} from './proyecto';
 
 export type Progreso = (hecho: number, total: number, fase: string) => void;
@@ -193,6 +194,7 @@ class Renderizador {
       const t = setTimeout(() => mal(new Error('El mapa no terminó de cargar en 60 s. Revisa la conexión.')), 60000);
       this.map.once('load', () => {
         clearTimeout(t);
+        this.comprobarBufer();
         fijarDetalleRelieve(this.map);
         // Un solo nivel de teselas de relieve en todo el cuadro (sin LOD por distancia), solo en el render: con el tope
         // de maxzoom de fijarNivelDeDetalle no dispara el número de teselas. En el editor no hay tope y no se aplica.
@@ -206,6 +208,26 @@ class Renderizador {
         ok();
       });
     });
+  }
+
+  /**
+   * El navegador puede dar un búfer de dibujo menor que el lienzo si no cabe en la tarjeta (vertical 1080×1920 con
+   * supermuestreo = 2160×3840; MAX_VIEWPORT_DIMS / MAX_RENDERBUFFER_SIZE bajos o poca memoria). MapLibre seguiría
+   * dibujando como si cupiera y el cuadro saldría recortado o desplazado. Si pasa, se baja el supermuestreo a ×1.
+   */
+  private comprobarBufer() {
+    const c = this.map.getCanvas();
+    const gl = c.getContext('webgl2') ?? c.getContext('webgl');
+    if (!gl) return;
+    const vp = gl.getParameter(gl.MAX_VIEWPORT_DIMS) as Int32Array;
+    const rb = gl.getParameter(gl.MAX_RENDERBUFFER_SIZE) as number;
+    const cabe = (w: number, h: number) => w <= Math.min(vp[0], rb) && h <= Math.min(vp[1], rb);
+    const recortado = gl.drawingBufferWidth < c.width || gl.drawingBufferHeight < c.height || !cabe(c.width, c.height);
+    if (!recortado || this.ss === 1) return;
+    console.warn(`[exportar] búfer ${gl.drawingBufferWidth}×${gl.drawingBufferHeight} < lienzo ${c.width}×${c.height}: supermuestreo ×1`);
+    this.ss = 1;
+    this.map.setPixelRatio(this.p.ancho / this.anchoCss);
+    this.map.resize();
   }
 
   /** Copia del relieve (fuente) que corresponde al plano del segundo t. */
@@ -377,7 +399,7 @@ export const capturarHoja = async (p: Proyecto, tiempos: number[], anchoCss: num
 
 export const exportarVideo = async (
   p: Proyecto, anchoCss: number, progreso: Progreso, cancelado: () => boolean, vista: Vista | null = null,
-): Promise<{blob: Blob; extension: string; codec: string; calidad: ReturnType<typeof analizarCambios> & {hervor: ReturnType<typeof medirHervor>}; tarjeta: string; codificador: string}> => {
+): Promise<{blob: Blob; extension: string; codec: string; calidad: ReturnType<typeof analizarCambios> & {hervor: ReturnType<typeof medirHervor>; reflejo: {t: number; r: number; eje: number}[]}; tarjeta: string; codificador: string}> => {
   const r = new Renderizador(p, anchoCss, vista);
   try {
     progreso(0, 1, 'Cargando mapa');
@@ -430,6 +452,9 @@ export const exportarVideo = async (
     let g1: Float32Array | null = null;
     let g2: Float32Array | null = null;
     const hervores: number[] = [];
+    // Reflejo: copia volteada del mapa en la parte de abajo del cuadro (reflejo.ts). Se mira cada medio segundo.
+    const reflejos: {t: number; r: number; eje: number}[] = [];
+    const cadaReflejo = Math.max(1, Math.round(p.fps / 2));
     // Cortes de montaje: el fotograma del corte cambia por completo a propósito. No cuenta como salto ni como hervor,
     // y el desenfoque de movimiento no mezcla vistas de los dos planos.
     const planoDe = (tt: number) => planoEn(r.cortes, tt);
@@ -478,6 +503,10 @@ export const exportarVideo = async (
         for (let j = 0; j < g.length; j++) suma += Math.abs(g[j] - 2 * g1[j] + g2[j]);
         hervores.push(suma / g.length);
       }
+      if (i % cadaReflejo === 0) {
+        const m = medirReflejo(g, med.width, med.height);
+        if (esReflejo(m)) reflejos.push({t: +t.toFixed(2), r: m.r, eje: m.eje});
+      }
       g2 = g1;
       g1 = g;
       const b = performance.now();
@@ -489,7 +518,7 @@ export const exportarVideo = async (
     await output.finalize();
     const buf = (output.target as BufferTarget).buffer!;
     return {blob: new Blob([buf], {type: formato.mimeType}), extension: formato.fileExtension, codec,
-      calidad: {...analizarCambios(cambios, p.fps, cortesEnCambios), hervor: medirHervor(hervores)}, tarjeta, codificador: aceleracion === 'prefer-hardware' ? 'hardware' : 'automático'};
+      calidad: {...analizarCambios(cambios, p.fps, cortesEnCambios), hervor: medirHervor(hervores), reflejo: reflejos}, tarjeta, codificador: aceleracion === 'prefer-hardware' ? 'hardware' : 'automático'};
   } finally {
     r.destruir();
   }

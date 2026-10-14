@@ -69,22 +69,22 @@ const sigmaAtlas = (d: number, h: number) => (d * h) / 200;
  * los bordes repitiendo la última fila y columna, para que el desenfoque no mezcle con transparente y deje un
  * filo nítido arriba del todo.
  */
-const lenteAtlas = (ctx: CanvasRenderingContext2D, w: number, h: number, s: number) => {
+const lenteAtlas = (ctx: CanvasRenderingContext2D, w: number, h: number, s: number, src: CanvasImageSource = ctx.canvas, serie = '') => {
   const m = Math.ceil(3 * s);
   const W = w + 2 * m;
   const H = h + 2 * m;
-  const nitida = lienzo('nitida', W, H);
+  const nitida = lienzo(serie + 'nitida', W, H);
   const n = nitida.getContext('2d')!;
-  const src = ctx.canvas;
-  n.drawImage(src, 0, 0, w, h, m, m, w, h);
+  n.clearRect(0, 0, W, H);
+  n.drawImage(src, m, m, w, h); // la fuente puede tener otro tamaño (el lienzo del mapa en la vista previa)
   // Bordes estirados sin suavizado: el bilineal mezclaría la fila de al lado (vacía o del fotograma anterior).
   n.imageSmoothingEnabled = false;
-  n.drawImage(src, 0, 0, w, 1, m, 0, w, m); // arriba
-  n.drawImage(src, 0, h - 1, w, 1, m, m + h, w, m); // abajo
+  n.drawImage(nitida, m, m, w, 1, m, 0, w, m); // arriba
+  n.drawImage(nitida, m, m + h - 1, w, 1, m, m + h, w, m); // abajo
   n.drawImage(nitida, m, 0, 1, H, 0, 0, m, H); // izquierda (ya con las esquinas)
   n.drawImage(nitida, m + w - 1, 0, 1, H, m + w, 0, m, H); // derecha
   n.imageSmoothingEnabled = true;
-  const tmp = lienzo('capa', W, H);
+  const tmp = lienzo(serie + 'capa', W, H);
   const t = tmp.getContext('2d')!;
   for (const nivel of LENTE_ATLAS) {
     t.save();
@@ -104,9 +104,45 @@ const lenteAtlas = (ctx: CanvasRenderingContext2D, w: number, h: number, s: numb
 };
 
 /**
+ * Profundidad de campo sobre ctx: niveles desenfocados de `src` con su máscara de alto. Con src = ctx.canvas (el
+ * vídeo) se dibuja encima del mapa ya compuesto; con un ctx vacío y src = el lienzo del mapa (la vista previa) quedan
+ * solo las capas desenfocadas, que tapan al mapa nítido de debajo con el mismo resultado (la mezcla «over» es asociativa).
+ * `serie`: prefijo de los lienzos de trabajo (la vista previa y el vídeo tienen tamaños distintos y no se los quitan).
+ * Los bordes se amplían repitiendo la última fila y columna: nada de reflejos ni de mezcla con transparente.
+ */
+const profundidadDeCampo = (ctx: CanvasRenderingContext2D, w: number, h: number, d: number, estilo?: EstiloId,
+  src: CanvasImageSource = ctx.canvas, serie = '') => {
+  if (d <= 0) return;
+  if (estilo === 'atlas') {
+    lenteAtlas(ctx, w, h, sigmaAtlas(d, h), src, serie);
+    return;
+  }
+  const tmp = lienzo(serie + 'capa-simple', w, h);
+  const t = tmp.getContext('2d')!;
+  t.save();
+  t.globalCompositeOperation = 'copy';
+  t.filter = `blur(${(d * h) / 110}px)`;
+  t.drawImage(src, 0, 0, w, h);
+  t.restore();
+  t.save();
+  t.globalCompositeOperation = 'destination-in';
+  const g = t.createLinearGradient(0, 0, 0, h);
+  // El fondo (arriba) se desenfoca, pero la franja de foco es ancha y la acción, en el tercio central, queda nítida.
+  g.addColorStop(0, 'rgba(0,0,0,1)');
+  g.addColorStop(0.12, 'rgba(0,0,0,0.7)');
+  g.addColorStop(0.26, 'rgba(0,0,0,0)');
+  g.addColorStop(0.86, 'rgba(0,0,0,0)');
+  g.addColorStop(1, 'rgba(0,0,0,0.45)');
+  t.fillStyle = g;
+  t.fillRect(0, 0, w, h);
+  t.restore();
+  ctx.drawImage(tmp, 0, 0);
+};
+
+/**
  * Dibuja el mapa con la óptica del proyecto: etalonaje (saturación y contraste más bajos,
  * negros levantados en tono cálido) y desenfoque de profundidad arriba y, más suave, abajo.
- * La vista previa imita lo mismo con CSS (ver aplicarOpticaPrevia).
+ * La vista previa usa la misma profundidad de campo (pintarDesenfoquePrevia) y el etalonaje en CSS (aplicarOpticaPrevia).
  */
 export const componerMapa = (
   ctx: CanvasRenderingContext2D, fuente: CanvasImageSource, w: number, h: number, o: OpcionesEstilo, estilo?: EstiloId,
@@ -117,30 +153,7 @@ export const componerMapa = (
   ctx.imageSmoothingQuality = 'high'; // el mapa puede venir al doble de resolución (supermuestreo)
   ctx.drawImage(fuente, 0, 0, w, h);
   ctx.restore();
-  const d = o.desenfoque ?? 0;
-  if (d > 0 && estilo === 'atlas') lenteAtlas(ctx, w, h, sigmaAtlas(d, h));
-  else if (d > 0) {
-    const tmp = lienzo('capa-simple', w, h);
-    const t = tmp.getContext('2d')!;
-    t.save();
-    t.globalCompositeOperation = 'copy';
-    t.filter = `blur(${(d * h) / 110}px)`;
-    t.drawImage(ctx.canvas, 0, 0);
-    t.restore();
-    t.save();
-    t.globalCompositeOperation = 'destination-in';
-    const g = t.createLinearGradient(0, 0, 0, h);
-    // El fondo (arriba) se desenfoca, pero la franja de foco es ancha y la acción, en el tercio central, queda nítida.
-    g.addColorStop(0, 'rgba(0,0,0,1)');
-    g.addColorStop(0.12, 'rgba(0,0,0,0.7)');
-    g.addColorStop(0.26, 'rgba(0,0,0,0)');
-    g.addColorStop(0.86, 'rgba(0,0,0,0)');
-    g.addColorStop(1, 'rgba(0,0,0,0.45)');
-    t.fillStyle = g;
-    t.fillRect(0, 0, w, h);
-    t.restore();
-    ctx.drawImage(tmp, 0, 0);
-  }
+  profundidadDeCampo(ctx, w, h, o.desenfoque ?? 0, estilo);
   if (e > 0) {
     ctx.save();
     ctx.globalCompositeOperation = 'screen';
@@ -154,22 +167,42 @@ export const componerMapa = (
 };
 
 /**
- * Equivalente aproximado en CSS para la vista previa del editor. `altoCss`: alto, en px CSS, del elemento donde viven
- * las capas .optica (si están dentro del mapa escalado, el de referencia; si no, el del marco).
+ * Etalonaje de la vista previa en CSS (filtro del lienzo del mapa y capas .optica lift/calido).
+ * La profundidad de campo ya no va en CSS: antes eran capas con backdrop-filter dentro del mapa escalado, y Chromium
+ * con tarjeta gráfica y escala de Windows al 150 % capturaba el fondo a 1/1,5 de su tamaño y rellenaba el resto con
+ * su borde en espejo: abajo salía el mapa reflejado (Taiwán al revés, dos Taipéi). Ver pintarDesenfoquePrevia.
  */
-export const aplicarOpticaPrevia = (marco: HTMLElement, o: OpcionesEstilo, estilo?: EstiloId, altoCss = marco.clientHeight) => {
+export const aplicarOpticaPrevia = (marco: HTMLElement, o: OpcionesEstilo) => {
   const e = o.etalonaje ?? 0;
-  const d = o.desenfoque ?? 0;
-  const atlas = estilo === 'atlas';
-  const s = atlas ? sigmaAtlas(d, altoCss) : (d * altoCss) / 110;
-  marco.classList.toggle('lente-atlas', atlas);
   marco.style.setProperty('--mm-filtro', e > 0 ? `saturate(${1 - 0.18 * e}) contrast(${1 - 0.14 * e})` : 'none');
-  marco.style.setProperty('--mm-blur', `${s}px`);
-  marco.style.setProperty('--mm-blur-medio', `${LENTE_ATLAS[0].sigma * s}px`);
-  marco.style.setProperty('--mm-blur-cerca', `${LENTE_ATLAS[2].sigma * s}px`);
-  marco.style.setProperty('--mm-dof', d > 0 ? '1' : '0');
   marco.style.setProperty('--mm-lift', String(0.8 * e));
   marco.style.setProperty('--mm-calido', String(0.35 * e));
+};
+
+/** Píxeles máximos del lienzo de desenfoque de la vista previa: lo desenfocado no necesita más y así va fluido. */
+const MAX_PX_DOF_PREVIA = 1.2e6;
+
+/**
+ * Profundidad de campo de la vista previa: la misma que el vídeo (profundidadDeCampo), pintada en un lienzo 2D encima
+ * del mapa a partir de su lienzo WebGL. Hay que llamarla en el evento 'render' del mapa (el búfer aún es válido).
+ * El lienzo solo lleva las capas desenfocadas (transparente donde el mapa está nítido).
+ */
+export const pintarDesenfoquePrevia = (dof: HTMLCanvasElement, fuente: HTMLCanvasElement, o: OpcionesEstilo, estilo?: EstiloId) => {
+  const d = o.desenfoque ?? 0;
+  if (d <= 0 || !fuente.width || !fuente.height) {
+    if (dof.width) dof.width = 0; // libera la memoria y no tapa nada
+    return;
+  }
+  const k = Math.min(1, Math.sqrt(MAX_PX_DOF_PREVIA / (fuente.width * fuente.height)));
+  const w = Math.max(1, Math.round(fuente.width * k));
+  const h = Math.max(1, Math.round(fuente.height * k));
+  if (dof.width !== w || dof.height !== h) {
+    dof.width = w;
+    dof.height = h;
+  }
+  const ctx = dof.getContext('2d')!;
+  ctx.clearRect(0, 0, w, h);
+  profundidadDeCampo(ctx, w, h, d, estilo, fuente, 'previa-');
 };
 
 /**

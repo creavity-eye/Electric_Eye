@@ -111,16 +111,9 @@ h3 { margin: 0 0 9px; font-size: 11px; text-transform: uppercase; letter-spacing
 #mapa { position: absolute; left: 0; top: 0; width: 960px; height: 540px; transform-origin: 0 0; }
 #mapa canvas { filter: var(--mm-filtro, none); }
 .optica { position: absolute; inset: 0; pointer-events: none; }
-.optica.dof { backdrop-filter: blur(var(--mm-blur, 0px)); opacity: var(--mm-dof, 0);
-  mask-image: linear-gradient(to bottom, #000 0%, rgba(0,0,0,.7) 12%, transparent 26%, transparent 86%, rgba(0,0,0,.45) 100%); }
-/* Lente del atlas (overlay.ts, LENTE_ATLAS): lejos y primer plano σ = s, transiciones 0,45·s; nítido del 40 al 56 %.
-   En la vista previa los niveles se encadenan un poco donde se solapan: es una aproximación. */
-.optica.dof.medio, .optica.dof.cerca { display: none; }
-.marco.lente-atlas .optica.dof.lejos { mask-image: linear-gradient(to bottom, #000 0%, #000 8%, transparent 30%); }
-.marco.lente-atlas .optica.dof.medio { display: block; backdrop-filter: blur(var(--mm-blur-medio, 0px));
-  mask-image: linear-gradient(to bottom, transparent 12%, #000 22%, #000 30%, transparent 40%, transparent 56%, #000 64%, #000 70%, transparent 80%); }
-.marco.lente-atlas .optica.dof.cerca { display: block; backdrop-filter: blur(var(--mm-blur-cerca, 0px));
-  mask-image: linear-gradient(to bottom, transparent 62%, #000 92%); }
+/* Profundidad de campo de la vista previa: lienzo 2D pintado desde el del mapa (overlay.ts, pintarDesenfoquePrevia).
+   Nada de backdrop-filter: con GPU y escala de pantalla ≠ 100 % Chromium lo rellenaba en espejo. */
+.optica.dof { width: 100%; height: 100%; }
 .optica.lift { background: rgb(46,34,22); mix-blend-mode: screen; opacity: var(--mm-lift, 0); }
 .optica.calido { background: rgb(255,231,196); mix-blend-mode: soft-light; opacity: var(--mm-calido, 0); }
 #overlay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }

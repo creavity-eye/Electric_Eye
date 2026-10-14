@@ -23,7 +23,7 @@ const INSTRUCCIONES = [
   'los elementos según la escaleta (lee guia_de_direccion). 4) camarografo monta y comprueba la cámara. 5) verificador',
   'revisa lo montado. 6) control-calidad puntúa; si dice CORREGIR, aplica sus cambios y vuelve a pedirle nota (máximo',
   '3 rondas). 7) Solo con APROBADO (o tras 3 rondas, diciendo qué queda), exporta, consulta estado_exportacion hasta',
-  '"listo" y revisa calidad.saltos. 8) Termina con un "Informe de calidad": tabla con las cinco notas del control de',
+  '"listo" y revisa calidad.saltos y calidad.reflejo (si no está vacío, repite el render). 8) Termina con un "Informe de calidad": tabla con las cinco notas del control de',
   'calidad, la ruta del vídeo y lo que queda a confirmar por el usuario. NUNCA lances un agente en segundo plano:',
   'usa siempre run_in_background: false y espera su respuesta antes de seguir (el orden importa). Tras exportar,',
   'sigue consultando estado_exportacion hasta "listo" antes de dar el informe. Para cambios pequeños en una pieza ya hecha',
