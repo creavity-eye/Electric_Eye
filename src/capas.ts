@@ -612,6 +612,18 @@ export const registrarImagenes = (map: MapLibre) => {
         c.fillRect(8, 6, 32, 32);
       }), {pixelRatio: 2, stretchX: [[16, 32]], stretchY: [[14, 30]], content: [12, 10, 36, 34]});
     }
+    if (id === 'mm-chip') {
+      // Ficha oscura estirable (9-slice) de las etiquetas con dato.
+      map.addImage(id, lienzo(48, 48, (c) => {
+        c.shadowColor = 'rgba(0,0,0,0.35)';
+        c.shadowBlur = 6;
+        c.shadowOffsetY = 2;
+        c.fillStyle = 'rgba(19,20,23,0.9)';
+        c.beginPath();
+        c.roundRect(8, 6, 32, 32, 5);
+        c.fill();
+      }), {pixelRatio: 2, stretchX: [[16, 32]], stretchY: [[14, 30]], content: [12, 10, 36, 34]});
+    }
     // Caja de choque invisible del punto de ciudad del atlas (16 px; casi transparente, no vacía del todo).
     if (id === 'mm-hueco') map.addImage(id, lienzo(16, 16, (c) => {
       c.fillStyle = 'rgba(0,0,0,0.004)';
@@ -636,7 +648,7 @@ export const registrarImagenes = (map: MapLibre) => {
       }), {pixelRatio: 4});
     }
   };
-  ['mm-flecha', 'mm-papel', 'mm-hueco'].forEach(añadir);
+  ['mm-flecha', 'mm-papel', 'mm-chip', 'mm-hueco'].forEach(añadir);
   // Resolvedor de imágenes que faltan: MapLibre lo llama antes de dar una imagen por perdida y lo conserva al cambiar de
   // estilo. Con solo el evento 'styleimagemissing' la imagen llegaba tarde para esa petición (aviso «mm-flecha could
   // not be loaded» y un fotograma sin flecha).
@@ -1285,9 +1297,19 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
         const altura = e.alturaKm * 1000 * k;
         columnas.push({type: 'Feature', properties: {color: e.color, op, altura, base: 0},
           geometry: {type: 'Polygon', coordinates: [circulo(e.en, e.radioKm, lados)]}});
-        if (e.texto && k > 0.98) {
+        // Etiqueta de la columna: ficha oscura de cara a la cámara al pie de la columna (la columna crece hacia arriba y no
+        // la tapa), con el nombre y el dato que mide; el dato cuenta mientras la columna crece.
+        if ((e.texto || e.valor != null) && k > 0.05) {
+          const fmt = new Intl.NumberFormat('es-ES', {maximumFractionDigits: 1, useGrouping: 'always'} as Intl.NumberFormatOptions);
+          // Encima de la columna: alto en pantalla ≈ altura × píxeles por metro × seno de la inclinación (+ un margen).
+          const a = map.project(e.en as [number, number]);
+          const b = map.project([e.en[0] + 0.01, e.en[1]]);
+          const ppm = Math.hypot(b.x - a.x, b.y - a.y) / (0.01 * 111320 * Math.cos((e.en[1] * Math.PI) / 180));
+          const altoPx = altura * ppm * Math.sin((map.getPitch() * Math.PI) / 180);
+          const v = e.valor != null ? `${fmt.format(Number.isInteger(e.valor) ? Math.round(e.valor * k) : Math.round(e.valor * k * 10) / 10)}${e.unidad ? ` ${e.unidad}` : ''}` : '';
           textos.push({type: 'Feature', geometry: {type: 'Point', coordinates: e.en}, properties: {
-            texto: e.texto, tamano: 22, color: '#1E1A16', op, cursiva: 0, espaciado: 0.05, halo: 'rgba(255,255,255,0.9)',
+            texto: [e.texto?.toUpperCase(), v].filter(Boolean).join('\n'), tamano: 15, color: '#F3ECE0', op: op * Math.min(1, k * 1.5),
+            cursiva: 0, espaciado: 0.08, halo: 'rgba(0,0,0,0)', chip: 1, subir: [0, -(altoPx / 15 + 0.9)],
           }});
         }
         break;

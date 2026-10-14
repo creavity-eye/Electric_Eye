@@ -15,12 +15,15 @@ registro de CaspianReport). Los valores de esta guía están medidos en 263 foto
    corrígelos al momento y vuelve a mirar hasta que no haya avisos.
 5. `vista_previa` en 2–3 momentos clave. **Mira la imagen**: ¿se lee el protagonista?, ¿tapa algo un rótulo?, ¿está
    la acción entre el 30 % y el 60 % del alto? Corrige con `editar_elemento` o `planos_de_camara` y vuelve a mirar.
-6. `estimar_render` y luego `exportar_video`, solo cuando la vista previa esté bien. Si la estimación pasa de 15 min,
+6. `revisar_proyecto` hasta "Sin fallos" (columnas con valor y unidad, gráficos con unidad, conclusión y fuente, nada que se tape), luego `estimar_render` y `exportar_video`, solo cuando la vista previa esté bien. Si la estimación pasa de 15 min,
    díselo al usuario antes de lanzar y propón lo que sugiere (fps, resolución, supermuestreo). Se renderiza en segundo plano: dile al usuario que puede
    seguir trabajando o cerrar la pestaña, y al terminar dale la ruta del archivo.
-7. Control de calidad: al terminar, `estado_exportacion` trae `calidad.saltos` (momentos con un cambio brusco entre
-   fotogramas que no son un corte). Si hay alguno, mira ese segundo con `vista_previa`, corrige la causa (casi siempre
-   una toma demasiado rápida dentro de un plano) y exporta otra vez. Una pieza no está terminada con saltos.
+7. **Revisión del vídeo entero (obligatoria)**: al terminar, `revisar_video` (todas sus páginas). Trae el control de
+   calidad (`saltos`, `hervor`, `reflejo`) y TODOS los fotogramas en hojas de contacto. Míralas todas: rótulos cortados o
+   pisados, textos ilegibles, cifras sin unidad, gráficos que tapan la acción, piezas apiladas, encuadres vacíos, colores
+   que no se distinguen, saltos y reflejos. Para ver un instante en grande, `vista_previa` en ese segundo. Corrige, exporta
+   otra vez y vuelve a revisar (máx. 2 vueltas). El usuario no revisa por ti: solo se entrega un vídeo revisado entero,
+   con la lista de lo que se corrigió.
 
 ## Rótulos
 
@@ -118,8 +121,10 @@ registro de CaspianReport). Los valores de esta guía están medidos en 263 foto
 - Unidades en movimiento: añade `"movil"` a una ruta y la unidad viaja por ella mientras se dibuja, vista desde
   arriba: `dron`, `dron-ala`, `shahed`, `enjambre`, `avion`, `misil`, `helicoptero`, `barco`. `tamanoMovil` la agranda.
 - Flecha de ataque (`"estilo": "ataque"`, `anchoKm` 30–120): solo si no hay otra forma de contarlo (ver arriba).
-- Cifras: `columna` (3D) sobre la capital o el lugar del dato; altura proporcional entre columnas; `texto` con la
-  cifra. A zoom 5–6, 40–200 km de altura y 15–40 km de radio. No pongas columnas delante de fichas o rótulos.
+- Cifras: `columna` (3D) sobre la capital o el lugar del dato, SIEMPRE con `texto` (qué es: «Hidroituango»), `valor`
+  y `unidad` («2.400», «MW»): la etiqueta oscura bajo la columna muestra nombre y cifra, que cuenta mientras crece.
+  Sin cifra verificable, no hay columna. Altura proporcional entre columnas; a zoom 5–6, 40–200 km de altura y 15–40 km
+  de radio; separadas al menos 2,5 radios. No pongas un `texto` encima de una columna (sale dos veces).
 - `titulo` para el gancho (0,3–3,5 s). Pocas palabras, en mayúsculas.
 - **Trama** (`trama: true` en `zona` o `territorio`): rayado para control disputado, guerrilla o zona reclamada. Con
   `color2`, rayas de los dos bandos. Regla: color liso = control; rayado = disputa o presencia.
@@ -244,7 +249,7 @@ usan sin más (el crédito va solo); con BY-SA, NC o ND la herramienta avisa y n
 {"tipo": "zona", "lugar": "Bandar Abbas", "estilo": "objetivo", "radioKm": 40, "desde": 9}
 {"tipo": "zona", "en": [51.5, 25.3], "estilo": "radar", "radioKm": 160, "desde": 10}
 {"tipo": "ruta", "lugares": ["Kuwait", "Doha", "Mascate"], "color": "bloque", "discontinua": true, "trazo": 3, "desde": 8}
-{"tipo": "columna", "lugar": "Riad", "alturaKm": 180, "radioKm": 30, "texto": "12 M barriles/día", "color": "aliado", "desde": 6}
+{"tipo": "columna", "lugar": "Riad", "alturaKm": 180, "radioKm": 30, "texto": "Arabia Saudí", "valor": 9, "unidad": "M barriles/día", "color": "aliado", "desde": 6}
 {"tipo": "texto", "en": [60, 22], "texto": "Mar Arábigo", "cursiva": true, "tamano": 22, "desde": 2}
 {"tipo": "titulo", "texto": "El estrecho de Ormuz", "subtitulo": "Por donde sale el petróleo del Golfo", "desde": 0.3}
 {"tipo": "zona", "en": [-72.3, 7.9], "radioKm": 60, "trama": true, "color": "#7A3B2E", "color2": "#3F6E4A", "desde": 4}

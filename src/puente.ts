@@ -77,3 +77,14 @@ export const subirArchivo = async (blob: Blob, nombre: string, trabajo?: {id?: s
   const j = (await r.json()) as {ruta: string};
   return j.ruta;
 };
+
+/** Guarda la revisión automática de un vídeo (hojas de contacto e informe) junto a él, en "Revisión/<vídeo>/". */
+export const subirRevision = async (video: string, hojas: Blob[], informe: unknown) => {
+  const subir = async (archivo: string, cuerpo: Blob) => {
+    const q = new URLSearchParams({video, archivo});
+    const r = await fetch(`${URL_SERVIDOR}/revision?${q}`, {method: 'POST', body: cuerpo});
+    if (!r.ok) throw new Error(`No se pudo guardar ${archivo}`);
+  };
+  for (let i = 0; i < hojas.length; i++) await subir(`hoja ${String(i + 1).padStart(2, '0')}.jpg`, hojas[i]);
+  await subir('informe.json', new Blob([JSON.stringify(informe, null, 1)], {type: 'application/json'}));
+};

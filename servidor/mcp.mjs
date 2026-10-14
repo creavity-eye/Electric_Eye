@@ -2,7 +2,7 @@
 // Conector MCP de Electric Eye: le da a Claude (app de escritorio o Claude Code) las
 // herramientas para dirigir el editor. Habla con la pestaña abierta a través del puente
 // local (puente.mjs). Si el puente no está en marcha, lo arranca aquí mismo.
-import {readFileSync, writeFileSync, mkdirSync} from 'node:fs';
+import {existsSync, readdirSync, readFileSync, writeFileSync, mkdirSync} from 'node:fs';
 import {dirname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {randomUUID} from 'node:crypto';
@@ -10,7 +10,7 @@ import {tmpdir} from 'node:os';
 import {McpServer} from '@modelcontextprotocol/sdk/server/mcp.js';
 import {StdioServerTransport} from '@modelcontextprotocol/sdk/server/stdio.js';
 import {z} from 'zod';
-import {iniciarPuente, puenteActivo, PUERTO, PUERTO_WEB} from './puente.mjs';
+import {carpetaRevision, iniciarPuente, puenteActivo, PUERTO, PUERTO_WEB} from './puente.mjs';
 import {anchoFichaPx, avisosCamara, BANDOS, CAMARA, colorDe, ESCALA_FICHA_GRANDE, hileraDeFichas, ICONOS_EMBLEMA, montarPlanos,
   planosDe, repartir, rotuloDe, sitioLider, vistaAprox} from './direccion.mjs';
 
@@ -437,9 +437,13 @@ const completar = async (e, ctx = {p: {camara: [], estilo: 'atlas'}, avisos: [],
         credito, fundido: e.fundido ?? 0.6};
     }
     case 'columna':
+      // Una columna sin dato no dice nada («¿qué mide eso?»): valor y unidad son obligatorios y van en su etiqueta.
+      if (e.valor == null || Number.isNaN(Number(e.valor)) || !e.unidad) {
+        throw new Error('Una columna necesita "valor" (número verificable) y "unidad" ("MW", "%", "barriles/día"…): sin dato no se sabe qué mide. Si no tienes la cifra, no uses columna: usa una ficha o un texto.');
+      }
       return {...base, tipo: 'columna', nombre: e.nombre ?? e.texto ?? 'Columna', en: coords(e), alturaKm: e.alturaKm ?? 120,
         radioKm: e.radioKm ?? 25, color: color(e.color, BANDOS.adversario), forma: e.forma ?? 'hexagono', texto: e.texto ?? '',
-        crece: e.crece ?? 1.2, fundido: e.fundido ?? 0.2};
+        valor: Number(e.valor), unidad: String(e.unidad), crece: e.crece ?? 1.2, fundido: e.fundido ?? 0.2};
     default:
       throw new Error(`Tipo de elemento desconocido: ${e.tipo}`);
   }
@@ -1087,7 +1091,7 @@ servidor.registerTool('exportar_png', {
 });
 
 servidor.registerTool('exportar_video', {
-  title: 'Exportar vídeo', description: 'Lanza el render del vídeo completo en segundo plano (navegador oculto: el usuario puede cerrar la pestaña) y responde al momento, con el tiempo estimado (estimado.texto). Llama antes a estimar_render. Consulta el avance con estado_exportacion hasta que la fase sea "listo"; entonces da al usuario la ruta del archivo.',
+  title: 'Exportar vídeo', description: 'Lanza el render del vídeo completo en segundo plano (navegador oculto: el usuario puede cerrar la pestaña) y responde al momento, con el tiempo estimado (estimado.texto). Llama antes a revisar_proyecto (sin fallos) y a estimar_render. Consulta el avance con estado_exportacion hasta que la fase sea "listo"; entonces da al usuario la ruta del archivo.',
 }, async () => texto(await orden('exportar_video')));
 
 servidor.registerTool('estimar_render', {
@@ -1096,6 +1100,81 @@ servidor.registerTool('estimar_render', {
   const p = await proyectoActual();
   const r = await fetch(`http://127.0.0.1:${PUERTO_WEB}/api/render/estimar`, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({proyecto: p})});
   return texto(await r.json());
+});
+
+// Revisión del proyecto ANTES de exportar: fallos de claridad que se ven sin renderizar (datos sin unidad, piezas que se
+// pisan, rótulos que se tapan). El chat los corrige solo; el usuario no debería verlos nunca.
+const distKm = (a, b) => {
+  const r = Math.PI / 180;
+  const x = (b[0] - a[0]) * r * Math.cos(((a[1] + b[1]) / 2) * r);
+  const y = (b[1] - a[1]) * r;
+  return 6371 * Math.hypot(x, y);
+};
+const coinciden = (a, b) => (a.desde ?? 0) < (b.hasta ?? Infinity) && (b.desde ?? 0) < (a.hasta ?? Infinity);
+export const revisarProyecto = (p) => {
+  const fallos = [];
+  const els = (p.elementos ?? []).filter((e) => !e.oculto);
+  for (const e of els) {
+    const n = `«${e.nombre ?? e.texto ?? e.tipo}»`;
+    if (e.tipo === 'columna' && (e.valor == null || !e.unidad)) fallos.push(`${n}: columna sin valor y unidad: no se sabe qué mide.`);
+    if (e.tipo === 'grafico') {
+      const unidad = /\(([^)]*)\)\s*$/.test(e.titulo ?? '') || e.unidad || e.sufijo;
+      if (!unidad) fallos.push(`${n}: gráfico sin unidad (pon "unidad" o la unidad entre paréntesis en el título, y "sufijo" para las cifras).`);
+      if (!e.conclusion) fallos.push(`${n}: gráfico sin "conclusion" (el titular debe decir qué concluir, p. ej. «La luz de Colombia es 70 % agua»).`);
+      if (!e.fuente) fallos.push(`${n}: gráfico sin "fuente".`);
+    }
+    if (e.tipo === 'cifra' && !e.sufijo && !e.etiqueta) fallos.push(`${n}: cifra sin unidad ni etiqueta.`);
+    if (e.tipo === 'texto' && (e.texto ?? '').length > 28) fallos.push(`${n}: rótulo largo (${e.texto.length} letras): sobre el mapa no se lee; acórtalo a 2–4 palabras.`);
+  }
+  // Piezas con posición que coinciden en tiempo y casi en el mismo sitio: se tapan.
+  const conPos = els.filter((e) => Array.isArray(e.en) && ['columna', 'texto', 'pin', 'zona'].includes(e.tipo));
+  for (let i = 0; i < conPos.length; i++) {
+    for (let j = i + 1; j < conPos.length; j++) {
+      const [a, b] = [conPos[i], conPos[j]];
+      if (!coinciden(a, b)) continue;
+      const d = distKm(a.en, b.en);
+      const lim = a.tipo === 'columna' && b.tipo === 'columna' ? Math.max(160, 2.5 * Math.max(a.radioKm ?? 25, b.radioKm ?? 25)) : a.tipo === 'zona' || b.tipo === 'zona' ? 0 : 35;
+      if (d < lim) fallos.push(`«${a.nombre ?? a.texto ?? a.tipo}» y «${b.nombre ?? b.texto ?? b.tipo}» están a ${Math.round(d)} km y a la vez: se tapan. Sepáralos o haz que aparezcan en momentos distintos.`);
+    }
+  }
+  return fallos;
+};
+
+servidor.registerTool('revisar_proyecto', {
+  title: 'Revisar el proyecto antes de exportar',
+  description: 'OBLIGATORIO antes de exportar_video. Lista los fallos de claridad del proyecto: columnas sin dato, gráficos sin unidad, ' +
+    'conclusión o fuente, cifras sin unidad, rótulos demasiado largos y piezas que se tapan. Corrige TODOS y vuelve a llamarla hasta ' +
+    'que diga "sin fallos". El usuario no debe ver ninguno.',
+}, async () => {
+  const fallos = revisarProyecto(await proyectoActual());
+  return texto(fallos.length ? {fallos, que_hacer: 'Corrige cada uno (editar_elemento / quitar_elemento) y vuelve a revisar.'} : 'Sin fallos.');
+});
+
+servidor.registerTool('revisar_video', {
+  title: 'Revisar el vídeo entero',
+  description: 'OBLIGATORIO antes de entregar un vídeo. Devuelve el control de calidad del render (saltos, hervor, reflejo) y TODOS ' +
+    'sus fotogramas en hojas de contacto (2 s por hoja, cada miniatura con su número y su segundo), por páginas de 6 hojas. ' +
+    'Pide todas las páginas (pagina 0, 1, 2…) hasta que "quedan" sea 0 y míralas todas. Busca: rótulos cortados o que se ' +
+    'pisan, textos ilegibles, cifras sin unidad, gráficos que tapan lo importante, buques/fichas apilados, parpadeos, saltos, ' +
+    'reflejos, encuadres vacíos, colores que no se distinguen. Si hay fallos: corrige el proyecto, vuelve a exportar y revisa ' +
+    'otra vez (máx. 2 vueltas). Al usuario solo se le entrega el vídeo revisado, con la lista de lo que se corrigió. Para ' +
+    'mirar un instante en grande usa vista_previa en ese segundo.',
+  inputSchema: {pagina: z.number().int().min(0).optional(), ruta: z.string().optional()},
+}, async ({pagina = 0, ruta}) => {
+  const video = ruta ?? (await orden('estado_exportacion'))?.ruta;
+  if (!video) throw new Error('No hay ningún vídeo terminado. Exporta primero (exportar_video) y espera a la fase "listo".');
+  const dir = carpetaRevision(video);
+  if (!existsSync(dir)) throw new Error(`Este vídeo no tiene revisión guardada (${dir}). Vuelve a exportarlo con esta versión.`);
+  const informe = existsSync(join(dir, 'informe.json')) ? JSON.parse(readFileSync(join(dir, 'informe.json'), 'utf8')) : {};
+  const hojas = readdirSync(dir).filter((f) => /^hoja \d+\.jpg$/.test(f)).sort();
+  const porPagina = 6;
+  const trozo = hojas.slice(pagina * porPagina, (pagina + 1) * porPagina);
+  const quedan = Math.max(0, Math.ceil(hojas.length / porPagina) - pagina - 1);
+  const resumen = {video, pagina, paginas: Math.ceil(hojas.length / porPagina), quedan, hojas: trozo,
+    ...(pagina === 0 ? {calidad: informe.calidad, formato: informe.formato, duracion: informe.duracion, tarjeta: informe.tarjeta,
+      leer: 'calidad.saltos = cambios bruscos (fuera de cortes); calidad.hervor.mediana ≲ 2 es estable; calidad.reflejo debe estar vacío.'} : {})};
+  return {content: [{type: 'text', text: JSON.stringify(resumen, null, 1)},
+    ...trozo.map((f) => ({type: 'image', data: readFileSync(join(dir, f)).toString('base64'), mimeType: 'image/jpeg'}))]};
 });
 
 servidor.registerTool('estado_exportacion', {

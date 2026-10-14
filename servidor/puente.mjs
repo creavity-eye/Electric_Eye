@@ -6,7 +6,7 @@
 import {createServer} from 'node:http';
 import {accessSync, constants, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmdirSync, statSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
-import {dirname, extname, join, resolve} from 'node:path';
+import {basename, dirname, extname, join, resolve} from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {randomUUID} from 'node:crypto';
@@ -67,6 +67,9 @@ let cache = null; // {valor, hasta}: la comprobación cuesta poco, pero una peti
 const REINTENTO_MS = 15000;
 
 /** Carpeta de salidas que se puede usar AHORA: la preferida si responde; si no, la local (y se avisa). */
+/** Carpeta de la revisión automática de un vídeo: "<carpeta del vídeo>/Revisión/<nombre del vídeo>". */
+export const carpetaRevision = (video) => join(dirname(video), 'Revisión', basename(video, extname(video)));
+
 export const rutaSalidas = () => {
   if (cache && Date.now() < cache.hasta) return cache.valor;
   const candidatas = [...new Set([salidas, SALIDAS_LOCAL, SALIDAS_TEMPORAL])];
@@ -479,6 +482,18 @@ export const iniciarPuente = () => new Promise((ok, mal) => {
         return destino;
       });
       return responder(res, 200, {ruta, aviso: avisoSalidas()});
+    }
+
+    // Revisión automática: hojas de contacto e informe del render, en "Revisión/<nombre del vídeo>/" junto al vídeo.
+    if (url.pathname === '/revision' && req.method === 'POST') {
+      const cuerpo = await leerCuerpo(req);
+      const video = resolve(url.searchParams.get('video') ?? '');
+      const archivo = (url.searchParams.get('archivo') ?? '').replace(/[^\w.\- ]+/g, '_');
+      if (!existsSync(video) || !archivo || !/\.(jpg|json)$/.test(archivo)) return responder(res, 400, {error: 'Vídeo o archivo no válido'});
+      const dir = carpetaRevision(video);
+      mkdirSync(dir, {recursive: true});
+      writeFileSync(join(dir, archivo), cuerpo);
+      return responder(res, 200, {ruta: join(dir, archivo)});
     }
 
     if (url.pathname === '/rpc' && req.method === 'POST') {

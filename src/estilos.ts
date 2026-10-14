@@ -831,19 +831,30 @@ const capasTextoProyecto = (serifa = false, atlas = false): LayerSpecification[]
     'text-offset': ['case', ['==', ['get', 'estilo'], 'ficha'], ['literal', [0, -5]], ['==', ['get', 'estilo'], 'modelo'], ['literal', [0, 1.3]],
       ['literal', [0, -1.1]]], 'text-max-width': 30, 'text-allow-overlap': true, 'text-ignore-placement': true},
   paint: {'text-color': '#FFFFFF', 'text-halo-color': 'rgba(0,0,0,0.8)', 'text-halo-width': 2, 'text-opacity': ['get', 'op']}},
-  {id: 'mm-textos', type: 'symbol', source: 'mm-textos', layout: {
+  // Etiquetas con dato (columnas): ficha oscura de cara a la cámara, texto crema; nunca tumbadas ni tapadas por la pieza.
+  {id: 'mm-rotulos-chip', type: 'symbol', source: 'mm-textos', filter: ['==', ['get', 'chip'], 1], layout: {
+    'text-field': ['get', 'texto'], 'text-font': FUENTE_MEDIA, 'text-size': ['get', 'tamano'], 'text-letter-spacing': 0.06,
+    // Encima de la columna: el desplazamiento (en ems) lo calcula capas.ts con el alto de la columna en pantalla.
+    'text-anchor': 'bottom', 'text-offset': ['get', 'subir'], 'text-line-height': 1.25, 'text-max-width': 30,
+    'text-pitch-alignment': 'viewport', 'text-rotation-alignment': 'viewport',
+    'text-allow-overlap': true, 'text-ignore-placement': true,
+    'icon-image': 'mm-chip', 'icon-text-fit': 'both', 'icon-text-fit-padding': [6, 10, 5, 10],
+    'icon-allow-overlap': true, 'icon-ignore-placement': true},
+  paint: {'text-color': ['get', 'color'], 'text-opacity': ['get', 'op'], 'icon-opacity': ['get', 'op']}},
+  {id: 'mm-textos', type: 'symbol', source: 'mm-textos', filter: ['!=', ['get', 'chip'], 1], layout: {
     'text-field': ['get', 'texto'],
     // En el atlas, los rótulos de la pieza van en serifa (como los de la referencia), no en letra de palo: la misma
     // Times que los países y las ciudades, tumbada sobre el mapa como ellos.
     'text-font': ['case', ['==', ['get', 'cursiva'], 1],
       ['literal', atlas ? FUENTE_TIMES_CURSIVA : serifa ? FUENTE_SERIFA_CURSIVA : FUENTE_CURSIVA],
       ['literal', atlas ? FUENTE_TIMES : serifa ? FUENTE_SERIFA : FUENTE_MEDIA]],
-    'text-size': ['get', 'tamano'], 'text-letter-spacing': ['get', 'espaciado'], 'text-max-width': 14,
+    // Tamaño mínimo legible (rótulos de 12 px tumbados sobre el relieve no se leían).
+    'text-size': ['max', ['get', 'tamano'], 16], 'text-letter-spacing': ['get', 'espaciado'], 'text-max-width': 14,
     'text-allow-overlap': true, 'text-ignore-placement': true,
     ...(atlas ? {'text-pitch-alignment': 'map', 'text-rotation-alignment': 'map'} as const : {'text-pitch-alignment': 'viewport'} as const)},
-  // El atlas no lleva halo en ningún rótulo (el texto nuevo nace negro y el halo automático sería blanco).
-  paint: {'text-color': ['get', 'color'], 'text-opacity': ['get', 'op'], 'text-halo-color': ['get', 'halo'],
-    'text-halo-width': atlas ? 0 : 1.6}},
+  // Atlas: halo crema suave para que el rótulo de la pieza se lea sobre el relieve y el mar (sin halo se perdía).
+  paint: {'text-color': ['get', 'color'], 'text-opacity': ['get', 'op'], 'text-halo-color': atlas ? 'rgba(247,240,228,0.9)' : ['get', 'halo'],
+    'text-halo-width': atlas ? 1.8 : 1.6, 'text-halo-blur': atlas ? 0.6 : 0}},
   // Borrador mientras se dibuja una ruta.
   {id: 'mm-borrador-linea', type: 'line', source: 'mm-borrador', paint: {
     'line-color': '#FF5A36', 'line-width': 3, 'line-dasharray': [1, 1]}},

@@ -259,6 +259,9 @@ export type ElemColumna = Base & {
   color: string;
   forma: 'cilindro' | 'prisma' | 'hexagono';
   texto: string;
+  /** El dato que representa la columna: sin él no se sabe qué mide. Va en la etiqueta («2.400 MW»). */
+  valor?: number;
+  unidad?: string;
   /** Segundos que tarda en crecer. */
   crece: number;
 };

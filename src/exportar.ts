@@ -441,9 +441,66 @@ export const capturarHoja = async (p: Proyecto, tiempos: number[], anchoCss: num
   }
 };
 
+/** Hojas de contacto de la revisión automática: cada fotograma en miniatura, con su número y su segundo. */
+export type HojasRevision = {imagenes: Blob[]; porHoja: number; columnas: number; fps: number; total: number};
+
+const nuevasHojas = (p: Proyecto) => {
+  const vertical = p.alto > p.ancho;
+  const columnas = 10;
+  const filas = Math.max(1, Math.round((2 * p.fps) / columnas)); // ~2 s por hoja
+  const porHoja = columnas * filas;
+  const tw = vertical ? 108 : 192;
+  const th = Math.round((tw * p.alto) / p.ancho);
+  const cv = document.createElement('canvas');
+  cv.width = columnas * tw;
+  cv.height = filas * th;
+  const c = cv.getContext('2d')!;
+  const imagenes: Blob[] = [];
+  const pendientes: Promise<void>[] = [];
+  let llenas = 0;
+  let total = 0;
+  // Al llenarse, la hoja se copia a otro lienzo y se codifica aparte: la hoja de trabajo queda libre al momento.
+  const volcar = () => {
+    if (!llenas) return;
+    const copia = document.createElement('canvas');
+    copia.width = cv.width;
+    copia.height = cv.height;
+    copia.getContext('2d')!.drawImage(cv, 0, 0);
+    const n = imagenes.length;
+    imagenes.push(new Blob());
+    pendientes.push(new Promise<void>((ok) => copia.toBlob((b) => {
+      if (b) imagenes[n] = b;
+      ok();
+    }, 'image/jpeg', 0.82)));
+    c.clearRect(0, 0, cv.width, cv.height);
+    llenas = 0;
+  };
+  return {
+    poner(lienzo: HTMLCanvasElement, i: number, t: number) {
+      const k = llenas++;
+      total = i + 1;
+      const x = (k % columnas) * tw;
+      const y = Math.floor(k / columnas) * th;
+      c.drawImage(lienzo, x, y, tw, th);
+      c.fillStyle = 'rgba(0,0,0,0.6)';
+      c.fillRect(x, y, 64, 14);
+      c.fillStyle = '#FFFFFF';
+      c.font = '10px sans-serif';
+      c.textBaseline = 'top';
+      c.fillText(`${i} · ${t.toFixed(1)} s`, x + 3, y + 2);
+      if (llenas === porHoja) volcar();
+    },
+    async cerrar() {
+      volcar();
+      await Promise.all(pendientes);
+    },
+    resultado: (): HojasRevision => ({imagenes, porHoja, columnas, fps: p.fps, total}),
+  };
+};
+
 export const exportarVideo = async (
   p: Proyecto, anchoCss: number, progreso: Progreso, cancelado: () => boolean, vista: Vista | null = null,
-): Promise<{blob: Blob; extension: string; codec: string; calidad: ReturnType<typeof analizarCambios> & {hervor: ReturnType<typeof medirHervor>; reflejo: {t: number; r: number; eje: number}[]}; tarjeta: string; codificador: string}> => {
+): Promise<{blob: Blob; extension: string; codec: string; calidad: ReturnType<typeof analizarCambios> & {hervor: ReturnType<typeof medirHervor>; reflejo: {t: number; r: number; eje: number}[]}; tarjeta: string; codificador: string; hojas: HojasRevision}> => {
   const r = new Renderizador(p, anchoCss, vista);
   try {
     progreso(0, 1, 'Cargando mapa'); // main.ts muestra esta fase sin contar fotogramas
@@ -504,6 +561,9 @@ export const exportarVideo = async (
     const planoDe = (tt: number) => planoEn(r.cortes, tt);
     const esCorte = (i: number) => i > 0 && planoDe(i / p.fps) !== planoDe((i - 1) / p.fps);
     const cortesEnCambios = new Set<number>();
+    // Revisión automática: TODOS los fotogramas, en miniatura, en hojas de contacto (2 s por hoja: 10 × 6 a 30 fps)
+    // con el número y el segundo de cada uno. El chat las mira enteras antes de entregar el vídeo (revisar_video).
+    const hojas = nuevasHojas(p);
     // Diagnóstico (revisión por tramos en paralelo): ?desdeF=&hastaF= renderiza solo esos fotogramas.
     const qf = new URLSearchParams(location.search);
     const desdeF = Math.max(0, Number(qf.get('desdeF')) || 0);
@@ -558,16 +618,19 @@ export const exportarVideo = async (
       }
       g2 = g1;
       g1 = g;
+      hojas.poner(r.lienzo, i, t);
       const b = performance.now();
       await fuente.add(t, 1 / p.fps);
       console.debug(`[exportar] f${i} render ${(b - a).toFixed(0)} ms · codificar ${(performance.now() - b).toFixed(0)} ms`);
       progreso(i + 1, total, 'Renderizando');
     }
+    await hojas.cerrar();
     progreso(total, total, 'Cerrando archivo');
     await output.finalize();
     const buf = (output.target as BufferTarget).buffer!;
     return {blob: new Blob([buf], {type: formato.mimeType}), extension: formato.fileExtension, codec,
-      calidad: {...analizarCambios(cambios, p.fps, cortesEnCambios), hervor: medirHervor(hervores), reflejo: reflejos}, tarjeta, codificador: aceleracion === 'prefer-hardware' ? 'hardware' : 'automático'};
+      calidad: {...analizarCambios(cambios, p.fps, cortesEnCambios), hervor: medirHervor(hervores), reflejo: reflejos}, tarjeta, codificador: aceleracion === 'prefer-hardware' ? 'hardware' : 'automático',
+      hojas: hojas.resultado()};
   } finally {
     r.destruir();
   }

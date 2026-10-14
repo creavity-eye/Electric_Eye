@@ -407,8 +407,9 @@ export const MARGEN_VERTICAL = {arriba: 220, abajo: 380, derecha: 140};
 
 // Leyenda de atlas: papel opaco, esquinas rectas, filete de 1 px y sin sombra; títulos en versalitas de la Times del
 // atlas (Tinos), como una cartela impresa y no como una tarjeta de interfaz.
-const PAPEL_LEYENDA = '#F5EEE2';
-const TINTA_LEYENDA = '#2B231C';
+// Leyendas de marca: panel de tinta translúcido y texto crema (igual que la leyenda de bandos y la gráfica).
+const PAPEL_LEYENDA = 'rgba(19,20,23,0.82)';
+const TINTA_LEYENDA = '#F3ECE0';
 
 const pintarLeyendas = (ctx: CanvasRenderingContext2D, w: number, h: number, u: number, p: Proyecto, t: number,
   leyendas: {ley: Leyenda; op: number}[], hayLogo: boolean, opts: ApoyoOverlay) => {
@@ -485,18 +486,15 @@ const pintarLeyendas = (ctx: CanvasRenderingContext2D, w: number, h: number, u: 
   const [, x, y0] = lista.find(([n]) => n === elegida) ?? lista[0];
   ctx.globalAlpha = Math.max(...leyendas.map((l) => l.op));
   ctx.fillStyle = PAPEL_LEYENDA;
-  ctx.fillRect(x, y0, ancho, alto);
-  ctx.strokeStyle = TINTA_LEYENDA;
-  ctx.globalAlpha *= 0.7;
-  ctx.lineWidth = Math.max(1, u);
-  const px = Math.max(1, u) / 2;
-  ctx.strokeRect(x + px, y0 + px, ancho - 2 * px, alto - 2 * px);
+  ctx.beginPath();
+  ctx.roundRect(x, y0, ancho, alto, 6 * u);
+  ctx.fill();
   leyendas.forEach(({ley, op}, i) => {
     ctx.globalAlpha = op;
     let yy = y0 + secciones[i].y;
     if (i) {
       // Filete fino entre secciones.
-      ctx.fillStyle = 'rgba(43,35,28,0.25)';
+      ctx.fillStyle = 'rgba(243,236,224,0.18)';
       ctx.fillRect(x + pad, yy - 8 * u, ancho - pad * 2, Math.max(1, u));
     }
     if (ley.titulo) {
@@ -518,7 +516,7 @@ const pintarLeyendas = (ctx: CanvasRenderingContext2D, w: number, h: number, u: 
       const alto2 = altoF - 8 * u;
       if (f.tipo && f.tipo !== 'caja') {
         pintarMuestra(ctx, f, x + pad, yy, am, alto2, u, escBurbuja);
-        ctx.fillStyle = '#3A3028';
+        ctx.fillStyle = 'rgba(243,236,224,0.9)';
         ctx.fillText(f.texto, x + pad + am + 12 * u, yy + alto2 / 2 + u);
         yy += altoF;
         continue;
@@ -541,10 +539,10 @@ const pintarLeyendas = (ctx: CanvasRenderingContext2D, w: number, h: number, u: 
         }
         ctx.restore();
       }
-      ctx.strokeStyle = 'rgba(43,35,28,0.35)';
+      ctx.strokeStyle = 'rgba(243,236,224,0.3)';
       ctx.lineWidth = Math.max(1, u);
       ctx.strokeRect(x + pad, yy, muestra, alto2);
-      ctx.fillStyle = '#3A3028';
+      ctx.fillStyle = 'rgba(243,236,224,0.9)';
       ctx.fillText(f.texto, x + pad + am + 12 * u, yy + alto2 / 2 + u);
       yy += altoF;
     }
@@ -553,9 +551,9 @@ const pintarLeyendas = (ctx: CanvasRenderingContext2D, w: number, h: number, u: 
       ley.degradado.colores.forEach((c, k, a) => g.addColorStop(a.length > 1 ? k / (a.length - 1) : 0, c));
       ctx.fillStyle = g;
       ctx.fillRect(x + pad, yy, anchoBarra, 14 * u);
-      ctx.strokeStyle = 'rgba(43,35,28,0.35)';
+      ctx.strokeStyle = 'rgba(243,236,224,0.3)';
       ctx.strokeRect(x + pad, yy, anchoBarra, 14 * u);
-      ctx.fillStyle = '#3A3028';
+      ctx.fillStyle = 'rgba(243,236,224,0.9)';
       ctx.textBaseline = 'top';
       ctx.textAlign = 'left';
       ctx.fillText(ley.degradado.bajo, x + pad, yy + 20 * u);
@@ -595,7 +593,7 @@ const pintarMuestra = (ctx: CanvasRenderingContext2D, f: FilaLeyenda, x: number,
     // Un trozo de mar (la ruta crema solo se lee sobre él) y la ruta con su punta de flecha.
     ctx.fillStyle = '#9DC3C7';
     ctx.fillRect(x, y, am, alto);
-    ctx.strokeStyle = 'rgba(43,35,28,0.35)';
+    ctx.strokeStyle = 'rgba(243,236,224,0.35)';
     ctx.lineWidth = Math.max(1, u);
     ctx.strokeRect(x, y, am, alto);
     const lw = (f.ancho ?? 3) * u;
@@ -623,7 +621,7 @@ const pintarMuestra = (ctx: CanvasRenderingContext2D, f: FilaLeyenda, x: number,
     ctx.fillStyle = f.color;
     ctx.fill();
     ctx.lineWidth = Math.max(1, u);
-    ctx.strokeStyle = f.borde ?? 'rgba(43,35,28,0.6)';
+    ctx.strokeStyle = f.borde ?? 'rgba(243,236,224,0.5)';
     ctx.stroke();
   } else if (f.tipo === 'icono') {
     const r = Math.min(alto, am) / 2;
@@ -931,8 +929,14 @@ const pintarGrafico = (ctx: CanvasRenderingContext2D, w: number, h: number, u: n
   const fase = (a: number, d: number) => Math.min(1, Math.max(0, (s - a) / d));
   const rebote = (x: number) => (x >= 1 ? 1 : 1 - Math.pow(1 - x, 3) * Math.cos(x * Math.PI * 1.15));
   const m = /^(.*?)\s*\(([^)]*)\)\s*$/.exec(e.titulo.trim());
-  const queMide = (m ? `${m[1]} · ${m[2]}` : [e.titulo, e.unidad].filter(Boolean).join(' · ')).trim();
-  const titular = (e.conclusion || (m ? m[1] : e.titulo)).trim();
+  const base = (m ? m[1] : e.titulo).trim();
+  const unidadTit = (m ? m[2] : e.unidad || '').trim();
+  const titular = (e.conclusion || base).trim();
+  // El antetítulo dice qué se mide y en qué unidad; nunca repite el titular.
+  const unidadLeida = unidadTit === '%' ? 'Porcentaje del total' : unidadTit;
+  const queMide = (e.conclusion ? [base, unidadLeida] : [unidadLeida]).filter(Boolean).join(' · ');
+  // Unidad corta sin sufijo ('%', 'MW', 'GW', 'km'…): va pegada a cada cifra, que si no se lee «70» sin saber de qué.
+  const sufijo = e.sufijo ?? (unidadTit && unidadTit.length <= 4 ? (unidadTit === '%' ? '%' : ` ${unidadTit}`) : undefined);
   const n = e.barras.length;
   const s1 = vertical ? 1.05 : 1;
   const pad = 32 * u * s1;
@@ -958,7 +962,7 @@ const pintarGrafico = (ctx: CanvasRenderingContext2D, w: number, h: number, u: n
   const x = vertical ? (w - W) / 2 : e.posicion === 'izquierda' ? margen : e.posicion === 'derecha' ? w - W - margen : (w - W) / 2;
   const y = vertical ? h * 0.38 : Math.max(h * 0.12, (h - H) / 2 - h * 0.03);
   const crema = '#F3ECE0';
-  const fmt = new Intl.NumberFormat('es-ES', {maximumFractionDigits: 1});
+  const fmt = new Intl.NumberFormat('es-ES', {maximumFractionDigits: 1, useGrouping: 'always'} as Intl.NumberFormatOptions);
   const cifra = (v: number) => `${e.prefijo ?? ''}${fmt.format(v)}`;
   ctx.save();
   ctx.globalAlpha = Math.min(1, op * 1.6);
@@ -1006,7 +1010,7 @@ const pintarGrafico = (ctx: CanvasRenderingContext2D, w: number, h: number, u: n
   ctx.font = fValor;
   const anchoCifra = Math.max(...e.barras.map((b) => ctx.measureText(cifra(b.valor)).width));
   ctx.font = fSufijo;
-  const anchoSuf = e.sufijo ? ctx.measureText(e.sufijo).width : 0;
+  const anchoSuf = sufijo ? ctx.measureText(sufijo).width : 0;
   const largo = W - 2 * pad - anchoCifra - anchoSuf - 22 * u;
   const grueso = 24 * u * s1;
   const dur = Math.max(0.6, e.crece);
@@ -1055,11 +1059,11 @@ const pintarGrafico = (ctx: CanvasRenderingContext2D, w: number, h: number, u: n
       ctx.fillStyle = aclararHex(col, 0.22);
       const txt = cifra(Number.isInteger(b.valor) ? Math.round(b.valor * cuenta) : Math.round(b.valor * cuenta * 10) / 10);
       ctx.fillText(txt, vx, vy + 2 * u);
-      if (e.sufijo) {
+      if (sufijo) {
         const ax = vx + ctx.measureText(txt).width + 4 * u;
         ctx.font = fSufijo;
         ctx.fillStyle = 'rgba(243,236,224,0.7)';
-        ctx.fillText(e.sufijo.trim(), ax, vy + 6 * u);
+        ctx.fillText(sufijo.trim(), ax, vy + 6 * u);
       }
     }
   });
