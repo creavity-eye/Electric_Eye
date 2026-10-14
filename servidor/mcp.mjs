@@ -1351,7 +1351,8 @@ servidor.registerTool('revisar_video', {
   const resumen = {video, pagina, paginas, quedan, siguiente, hojas: trozo, carpeta: dir,
     ...(pagina === 0 ? {calidad: informe.calidad, formato: informe.formato, duracion: informe.duracion, tarjeta: informe.tarjeta,
       leer: 'calidad.saltos = cambios bruscos (fuera de cortes); calidad.hervor.mediana ≲ 2 es estable; calidad.reflejo debe estar vacío; ' +
-        'calidad.ciudadesTapadas = ciudades que un rótulo tuyo dejó sin nombre: mueve ese rótulo lejos de la ciudad en la siguiente versión.'} : {})};
+        'calidad.ciudadesTapadas = ciudades que un rótulo tuyo dejó sin nombre: mueve ese rótulo lejos de la ciudad en la siguiente versión; ' +
+        'calidad.rotulosBajoPanel = rótulos tuyos tapados por la leyenda o el título: muévelos o cambia sus tiempos.'} : {})};
   return {content: [{type: 'text', text: JSON.stringify(resumen, null, 1)},
     ...trozo.map((f) => ({type: 'image', data: readFileSync(join(dir, f)).toString('base64'), mimeType: 'image/jpeg'}))]};
 });

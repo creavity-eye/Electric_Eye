@@ -13,7 +13,7 @@ import {
 } from 'mediabunny';
 import {anchoReferencia, CAMPO_VERTICAL, cortesDe, desfaseZoom, limitarInclinacion, planoEn, planosDe, type Vista, vistaEn} from './camara';
 import {precargarModelos} from './modelos3d';
-import {aplicarElementos, precargarGeometrias, precargarImagenes, registrarImagenes, registroTapadas} from './capas';
+import {aplicarElementos, precargarGeometrias, precargarImagenes, registrarImagenes, registroBajoPanel, registroTapadas} from './capas';
 import {precargarTematicas} from './tematicas';
 import {precargarEpocas} from './epocas';
 import {construirEstilo, escalaPuntos, fijarDetalleRelieve, paletaDe} from './estilos';
@@ -521,7 +521,7 @@ const nuevasHojas = (p: Proyecto) => {
 
 export const exportarVideo = async (
   p: Proyecto, anchoCss: number, progreso: Progreso, cancelado: () => boolean, vista: Vista | null = null,
-): Promise<{blob: Blob; extension: string; codec: string; calidad: ReturnType<typeof analizarCambios> & {hervor: ReturnType<typeof medirHervor>; reflejo: {t: number; r: number; eje: number}[]; ciudadesTapadas: {ciudad: string; rotulo: string; desde: number; hasta: number}[]}; tarjeta: string; codificador: string; hojas: HojasRevision}> => {
+): Promise<{blob: Blob; extension: string; codec: string; calidad: ReturnType<typeof analizarCambios> & {hervor: ReturnType<typeof medirHervor>; reflejo: {t: number; r: number; eje: number}[]; ciudadesTapadas: {ciudad: string; rotulo: string; desde: number; hasta: number}[]; rotulosBajoPanel: {rotulo: string; panel: string; desde: number; hasta: number}[]}; tarjeta: string; codificador: string; hojas: HojasRevision}> => {
   const r = new Renderizador(p, anchoCss, vista);
   try {
     progreso(0, 1, 'Cargando mapa'); // main.ts muestra esta fase sin contar fotogramas
@@ -577,6 +577,7 @@ export const exportarVideo = async (
     // Reflejo: copia volteada del mapa en la parte de abajo del cuadro (reflejo.ts). Se mira cada medio segundo.
     const reflejos: {t: number; r: number; eje: number}[] = [];
     registroTapadas.clear();
+    registroBajoPanel.clear();
     const cadaReflejo = Math.max(1, Math.round(p.fps / 2));
     // Cortes de montaje: el fotograma del corte cambia por completo a propósito. No cuenta como salto ni como hervor,
     // y el desenfoque de movimiento no mezcla vistas de los dos planos.
@@ -653,7 +654,9 @@ export const exportarVideo = async (
     return {blob: new Blob([buf], {type: formato.mimeType}), extension: formato.fileExtension, codec,
       calidad: {...analizarCambios(cambios, p.fps, cortesEnCambios), hervor: medirHervor(hervores), reflejo: reflejos,
         // Ciudades del mapa base que un rótulo de la pieza dejó sin nombre (el rótulo debe moverse).
-        ciudadesTapadas: [...registroTapadas.values()].map((x) => ({...x, hasta: +x.hasta.toFixed(2)}))}, tarjeta, codificador: aceleracion === 'prefer-hardware' ? 'hardware' : 'automático',
+        ciudadesTapadas: [...registroTapadas.values()].map((x) => ({...x, hasta: +x.hasta.toFixed(2)})),
+        // Rótulos de la pieza que quedaron bajo la leyenda o el título (hay que moverlos).
+        rotulosBajoPanel: [...registroBajoPanel.values()]}, tarjeta, codificador: aceleracion === 'prefer-hardware' ? 'hardware' : 'automático',
       hojas: hojas.resultado()};
   } finally {
     r.destruir();

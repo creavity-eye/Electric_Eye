@@ -2,6 +2,7 @@ import {visibilidad} from './geo';
 import {vistaEn} from './camara';
 import {contornosPaises, imagenCargada} from './capas';
 import {paletaDe} from './estilos';
+import {anotarBajoPanel, ultimasCajas} from './capas';
 import {capaEnPantalla, type FilaLeyenda, type Leyenda, leyendaDe} from './tematicas';
 import {silueta} from './iconos';
 import {conCreditosEpocas, filtroArchivo, granoArchivo, pintarEpocas} from './epocas';
@@ -264,14 +265,30 @@ export const cargarFuentes = () => {
 };
 
 /** Lo que el overlay puede pedir al mapa: cuántos datos hay en una caja (fracciones 0–1 del cuadro) y una memoria. */
+/** Anota los rótulos de la pieza que caen bajo un panel del overlay (caja en px del lienzo de salida). */
+const rotulosBajo = (w: number, caja: [number, number, number, number], panel: string, t: number) => {
+  const k = w / ultimasCajas.ancho;
+  ultimasCajas.cajas.forEach((b, i) => {
+    const [x0, y0, x1, y1] = b.map((v) => v * k);
+    // Más de un tercio del rótulo bajo el panel: ya no se lee.
+    const ix = Math.max(0, Math.min(x1, caja[2]) - Math.max(x0, caja[0]));
+    const iy = Math.max(0, Math.min(y1, caja[3]) - Math.max(y0, caja[1]));
+    if (ix * iy > 0.33 * (x1 - x0) * (y1 - y0)) anotarBajoPanel(ultimasCajas.nombres[i], panel, t);
+  });
+};
+
 export type ApoyoOverlay = {
   datosEn?: (x0: number, y0: number, x1: number, y1: number) => number;
   /** Esquina elegida para la leyenda: se decide una vez por render y no salta de un fotograma a otro. */
   memoria?: Map<string, string>;
 };
 
+/** Segundo del cuadro que se está pintando (para los registros del informe de calidad). */
+let tActual = 0;
+
 export const pintarOverlay = (ctx: CanvasRenderingContext2D, w: number, h: number, p: Proyecto, t: number,
   opts: ApoyoOverlay = {}) => {
+  tActual = t;
   // Épocas: los créditos de fronteras históricas y frentes que la pieza usa van a la línea de fuente.
   p = conCreditosEpocas(p);
   const pal = paletaDe(p.estilo, p.preset);
@@ -486,6 +503,7 @@ const pintarLeyendas = (ctx: CanvasRenderingContext2D, w: number, h: number, u: 
     opts.memoria?.set('leyenda', elegida);
   }
   const [, x, y0] = lista.find(([n]) => n === elegida) ?? lista[0];
+  rotulosBajo(w, [x, y0, x + ancho, y0 + alto], 'la leyenda', t);
   ctx.globalAlpha = Math.max(...leyendas.map((l) => l.op));
   ctx.fillStyle = PAPEL_LEYENDA;
   ctx.beginPath();
@@ -796,6 +814,7 @@ const pintarTitulo = (
   ctx.shadowBlur = 22 * u;
   ctx.shadowOffsetY = 8 * u;
   ctx.fillStyle = papel ? '#FFFDF6' : 'rgba(12,16,22,0.88)';
+  if (op > 0.5) rotulosBajo(w, [x, y, x + anchoCaja, y + altoCaja], 'el título', tActual);
   ctx.fillRect(x, y, anchoCaja, altoCaja);
   ctx.shadowColor = 'transparent';
 

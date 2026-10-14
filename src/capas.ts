@@ -1087,6 +1087,16 @@ let cargandoCiudades = false;
 const tapadasPrevias = new WeakMap<MapLibre, Set<number>>();
 /** Registro del render: qué ciudad tapó qué rótulo y cuándo (va al informe de calidad: revisar_video lo enseña). */
 export const registroTapadas = new Map<string, {ciudad: string; rotulo: string; desde: number; hasta: number}>();
+/** Cajas de los rótulos de la pieza en el último cuadro (px CSS del mapa), para saber si un panel del overlay los tapa. */
+export const ultimasCajas: {cajas: [number, number, number, number][]; nombres: string[]; ancho: number} = {cajas: [], nombres: [], ancho: 1};
+/** Registro del render: rótulos de la pieza que quedaron bajo un panel (leyenda, título). */
+export const registroBajoPanel = new Map<string, {rotulo: string; panel: string; desde: number; hasta: number}>();
+export const anotarBajoPanel = (rotulo: string, panel: string, t: number) => {
+  const clave = `${rotulo}|${panel}`;
+  const r = registroBajoPanel.get(clave);
+  if (r) r.hasta = Math.max(r.hasta, +t.toFixed(2));
+  else registroBajoPanel.set(clave, {rotulo, panel, desde: +t.toFixed(2), hasta: +t.toFixed(2)});
+};
 const ciudadesTapadas = (map: MapLibre, textos: GeoJSON.Feature[], pins: GeoJSON.Feature[], t: number) => {
   if (!map.getSource('ne-ciudades')) return;
   if (!ciudadesBase) {
@@ -1130,8 +1140,9 @@ const ciudadesTapadas = (map: MapLibre, textos: GeoJSON.Feature[], pins: GeoJSON
     nombres.push(q.texto);
   }
   const nuevas = new Set<number>();
+  const {width: W, height: H} = map.getCanvas().getBoundingClientRect();
+  Object.assign(ultimasCajas, {cajas: [...cajas], nombres: [...nombres], ancho: W || 1});
   if (cajas.length) {
-    const {width: W, height: H} = map.getCanvas().getBoundingClientRect();
     for (const ci of ciudadesBase) {
       const s = map.project(ci.en);
       if (s.x < -200 || s.y < -50 || s.x > W + 200 || s.y > H + 50) continue;
