@@ -2,7 +2,7 @@ import {visibilidad} from './geo';
 import {vistaEn} from './camara';
 import {contornosPaises, imagenCargada} from './capas';
 import {paletaDe} from './estilos';
-import {leyendaDe} from './tematicas';
+import {type Leyenda, leyendaDe} from './tematicas';
 import type {ElemCifra, ElemGrafico, ElemRecorte, ElemSituacion, ElemTitulo, EstiloId, OpcionesEstilo, Proyecto} from './proyecto';
 
 // Capa 2D encima del mapa: títulos, fuente, grano de película y viñeta.
@@ -238,22 +238,33 @@ const mascaraVineta = (w: number, h: number) => {
 };
 
 const SANS = '"Inter", "Helvetica Neue", Arial, sans-serif';
+// La Times del atlas (Tinos negrita, OFL; public/fuentes) para los títulos de la leyenda.
+const SERIFA = '"Tinos", "Times New Roman", "Liberation Serif", serif';
 // Titulares de documental: Oswald (condensada). Las dos fuentes viajan con Electric Eye (public/fuentes, licencia
 // OFL), así el vídeo sale igual en cualquier ordenador y no cae en Arial.
 const TITULAR = '"Oswald", "Bebas Neue", Impact, sans-serif';
 
 let fuentes: Promise<unknown> | null = null;
-/** Carga Inter y Oswald una vez. Hay que esperarla antes de pintar el primer fotograma. */
+/** Carga Inter, Oswald y Tinos una vez. Hay que esperarla antes de pintar el primer fotograma. */
 export const cargarFuentes = () => {
   if (fuentes || typeof FontFace === 'undefined') return fuentes ?? Promise.resolve();
   const base = new URL('fuentes/', document.baseURI).href;
   const caras = [new FontFace('Inter', `url(${base}Inter.ttf)`, {weight: '100 900'}),
-    new FontFace('Oswald', `url(${base}Oswald.ttf)`, {weight: '200 700'})];
+    new FontFace('Oswald', `url(${base}Oswald.ttf)`, {weight: '200 700'}),
+    new FontFace('Tinos', `url(${base}Tinos-Bold.woff2)`, {weight: '700'})];
   fuentes = Promise.all(caras.map((f) => f.load().then((c) => document.fonts.add(c)).catch(() => undefined)));
   return fuentes;
 };
 
-export const pintarOverlay = (ctx: CanvasRenderingContext2D, w: number, h: number, p: Proyecto, t: number) => {
+/** Lo que el overlay puede pedir al mapa: cuántos datos hay en una caja (fracciones 0–1 del cuadro) y una memoria. */
+export type ApoyoOverlay = {
+  datosEn?: (x0: number, y0: number, x1: number, y1: number) => number;
+  /** Esquina elegida para la leyenda: se decide una vez por render y no salta de un fotograma a otro. */
+  memoria?: Map<string, string>;
+};
+
+export const pintarOverlay = (ctx: CanvasRenderingContext2D, w: number, h: number, p: Proyecto, t: number,
+  opts: ApoyoOverlay = {}) => {
   const pal = paletaDe(p.estilo, p.preset);
   const u = Math.min(w, h) / 1080; // unidad relativa: escala con el lado corto (vale para 16:9 y 9:16)
   const vertical = h > w;
@@ -323,23 +334,21 @@ export const pintarOverlay = (ctx: CanvasRenderingContext2D, w: number, h: numbe
     if (op > 0) pintarTitulo(ctx, w, h, u, e, op, p.estilo === 'documental' || p.estilo === 'minimal', pal.acento);
   }
 
-  // Leyendas de las capas de áreas por clases (temperatura, lluvia, densidad…), apiladas a la izquierda.
-  let yLeyenda = vertical ? h * 0.16 : null;
-  let abajo = h - (atlas ? 250 : 120) * u;
+  // Leyenda de las capas temáticas (áreas por clases, calor): todas las visibles en un solo panel, en la esquina con
+  // menos datos debajo (si el que llama sabe medirlo) y sin moverse después.
+  const leyendas: {ley: Leyenda; op: number}[] = [];
   for (const e of p.elementos) {
     if (e.oculto || e.tipo !== 'capa') continue;
     const op = visibilidad(t, e.desde, e.hasta, e.fundido) * e.opacidad;
     const ley = op > 0 ? leyendaDe(e) : null;
-    if (!ley) continue;
-    const alto = pintarLeyenda(ctx, u, ley, op, 44 * u, yLeyenda, abajo);
-    if (yLeyenda != null) yLeyenda += alto + 16 * u;
-    else abajo -= alto + 16 * u;
+    if (ley) leyendas.push({ley, op});
   }
+  if (leyendas.length) pintarLeyendas(ctx, w, h, u, p, t, leyendas, Boolean(p.marca?.imagen), opts);
 
   // Marca de agua (logo) abajo a la izquierda; con logo, la fuente pasa a la derecha.
   const logo = p.marca?.imagen ? imagenCargada(p.marca.imagen) : undefined;
   if (atlas) {
-    pintarCreditosAtlas(ctx, w, h, u, p, logo, vertical ? base : h - 40 * u, vertical ? h - 40 * u : h - 54 * u);
+    pintarCreditosAtlas(ctx, w, h, u, p, logo, vertical ? base : h - 40 * u, vertical ? h - 40 * u : h - 54 * u, opts);
     return;
   }
   if (logo && p.marca) {
@@ -376,54 +385,141 @@ export const pintarOverlay = (ctx: CanvasRenderingContext2D, w: number, h: numbe
   }
 };
 
-/**
- * Leyenda de una capa por clases: panel de papel, título en versalitas y una muestra plana por clase (la de arriba, la
- * mayor). Arriba en `y` o, si es null, apoyada en `abajo`. Devuelve su alto.
- */
-const pintarLeyenda = (ctx: CanvasRenderingContext2D, u: number, ley: NonNullable<ReturnType<typeof leyendaDe>>, op: number,
-  x: number, y: number | null, abajo: number) => {
+// Leyenda de atlas: papel opaco, esquinas rectas, filete de 1 px y sin sombra; títulos en versalitas de la Times del
+// atlas (Tinos), como una cartela impresa y no como una tarjeta de interfaz.
+const PAPEL_LEYENDA = '#F5EEE2';
+const TINTA_LEYENDA = '#2B231C';
+
+const pintarLeyendas = (ctx: CanvasRenderingContext2D, w: number, h: number, u: number, p: Proyecto, t: number,
+  leyendas: {ley: Leyenda; op: number}[], hayLogo: boolean, opts: ApoyoOverlay) => {
   const pad = 16 * u;
   const fila = 30 * u;
-  const tit = 20 * u;
+  const tit = 24 * u;
+  const muestra = 34 * u;
+  const anchoBarra = 190 * u;
+  const fTitulo = `700 ${Math.round(23 * u)}px ${SERIFA}`;
+  const fFila = `500 ${Math.round(18 * u)}px ${SANS}`;
   ctx.save();
-  ctx.font = `600 ${Math.round(17 * u)}px ${SANS}`;
-  ctx.letterSpacing = `${1.6 * u}px`;
-  const anchoTit = ctx.measureText(ley.titulo.toUpperCase()).width;
-  ctx.font = `500 ${Math.round(19 * u)}px ${SANS}`;
-  ctx.letterSpacing = '0px';
-  const anchoTxt = Math.max(...ley.filas.map((f) => ctx.measureText(f.texto).width));
-  const w = Math.max(anchoTit, 34 * u + 12 * u + anchoTxt) + pad * 2;
-  const hh = pad * 2 + tit + 10 * u + ley.filas.length * fila - 6 * u;
-  const y0 = y ?? abajo - hh;
-  ctx.globalAlpha = op;
-  ctx.shadowColor = 'rgba(40,24,10,0.18)';
-  ctx.shadowBlur = 14 * u;
-  ctx.shadowOffsetY = 4 * u;
-  ctx.fillStyle = 'rgba(250,245,236,0.92)';
-  ctx.beginPath();
-  ctx.roundRect(x, y0, w, hh, 6 * u);
-  ctx.fill();
-  ctx.shadowColor = 'transparent';
-  ctx.fillStyle = '#2B231C';
-  ctx.textBaseline = 'top';
-  ctx.font = `600 ${Math.round(17 * u)}px ${SANS}`;
-  ctx.letterSpacing = `${1.6 * u}px`;
-  ctx.fillText(ley.titulo.toUpperCase(), x + pad, y0 + pad);
-  ctx.letterSpacing = '0px';
-  ctx.font = `500 ${Math.round(19 * u)}px ${SANS}`;
-  ctx.textBaseline = 'middle';
-  ley.filas.forEach((f, i) => {
-    const yy = y0 + pad + tit + 10 * u + i * fila;
-    ctx.fillStyle = f.color;
-    ctx.fillRect(x + pad, yy, 34 * u, fila - 8 * u);
-    ctx.strokeStyle = 'rgba(43,35,28,0.25)';
-    ctx.lineWidth = Math.max(1, u);
-    ctx.strokeRect(x + pad, yy, 34 * u, fila - 8 * u);
-    ctx.fillStyle = '#3A3028';
-    ctx.fillText(f.texto, x + pad + 46 * u, yy + (fila - 8 * u) / 2 + u);
+  // Medidas: ancho del texto más largo y alto de cada sección.
+  let ancho = 0;
+  let alto = pad;
+  const secciones = leyendas.map(({ley}, i) => {
+    ctx.font = fTitulo;
+    ctx.fontVariantCaps = 'small-caps';
+    ctx.letterSpacing = `${1.2 * u}px`;
+    const aTit = ley.titulo ? ctx.measureText(ley.titulo).width : 0;
+    ctx.fontVariantCaps = 'normal';
+    ctx.letterSpacing = '0px';
+    ctx.font = fFila;
+    const aFil = Math.max(0, ...ley.filas.map((f) => muestra + 12 * u + ctx.measureText(f.texto).width));
+    ancho = Math.max(ancho, aTit, aFil, ley.degradado ? anchoBarra : 0);
+    const altoSec = (ley.titulo ? tit + 8 * u : 0) + ley.filas.length * fila + (ley.degradado ? 46 * u : 0) - (ley.filas.length ? 8 * u : 0);
+    const y = alto + (i ? 14 * u : 0);
+    alto = y + altoSec;
+    return {y, altoSec};
+  });
+  alto += pad;
+  ancho += pad * 2;
+  // Esquina: la de menos datos debajo (medido una vez y recordado). Sin medida, abajo a la izquierda (sobre el logo).
+  const vertical = h > w;
+  const m = 44 * u;
+  const abajoIzq = h - (hayLogo ? (p.estilo === 'atlas' ? 250 : 200) : 70) * u - alto;
+  const candidatas: [string, number, number][] = vertical
+    ? [['arriba-izq', m, h * 0.16], ['arriba-der', w - m - ancho, h * 0.16]]
+    : [['abajo-izq', m, abajoIzq], ['arriba-izq', m, m], ['arriba-der', w - m - ancho, m], ['abajo-der', w - m - ancho, h - 96 * u - alto]];
+  // Fuera las esquinas con un mapa de situación.
+  const ocupadas = new Set(p.elementos.filter((e) => !e.oculto && e.tipo === 'situacion' && visibilidad(t, e.desde, e.hasta, e.fundido) > 0)
+    .map((e) => String((e as {posicion?: string}).posicion ?? '').replace('derecha', 'der').replace('izquierda', 'izq')));
+  const libres = candidatas.filter(([n]) => !ocupadas.has(n));
+  const lista = libres.length ? libres : candidatas;
+  let elegida = opts.memoria?.get('leyenda');
+  if (!elegida || !lista.some(([n]) => n === elegida)) {
+    elegida = lista[0][0];
+    if (opts.datosEn) {
+      let menos = Infinity;
+      for (const [n, x, y] of lista) {
+        // Un poco más que la caja: lo que asoma por el borde también molesta. Empate: la primera (abajo a la izquierda).
+        const d = opts.datosEn(Math.max(0, (x - 12 * u) / w), Math.max(0, (y - 12 * u) / h),
+          Math.min(1, (x + ancho + 12 * u) / w), Math.min(1, (y + alto + 12 * u) / h));
+        if (d < menos - 0.5) [menos, elegida] = [d, n];
+      }
+    }
+    opts.memoria?.set('leyenda', elegida);
+  }
+  const [, x, y0] = lista.find(([n]) => n === elegida) ?? lista[0];
+  ctx.globalAlpha = Math.max(...leyendas.map((l) => l.op));
+  ctx.fillStyle = PAPEL_LEYENDA;
+  ctx.fillRect(x, y0, ancho, alto);
+  ctx.strokeStyle = TINTA_LEYENDA;
+  ctx.globalAlpha *= 0.7;
+  ctx.lineWidth = Math.max(1, u);
+  const px = Math.max(1, u) / 2;
+  ctx.strokeRect(x + px, y0 + px, ancho - 2 * px, alto - 2 * px);
+  leyendas.forEach(({ley, op}, i) => {
+    ctx.globalAlpha = op;
+    let yy = y0 + secciones[i].y;
+    if (i) {
+      // Filete fino entre secciones.
+      ctx.fillStyle = 'rgba(43,35,28,0.25)';
+      ctx.fillRect(x + pad, yy - 8 * u, ancho - pad * 2, Math.max(1, u));
+    }
+    if (ley.titulo) {
+      ctx.fillStyle = TINTA_LEYENDA;
+      ctx.textBaseline = 'top';
+      ctx.font = fTitulo;
+      ctx.fontVariantCaps = 'small-caps';
+      ctx.letterSpacing = `${1.2 * u}px`;
+      ctx.fillText(ley.titulo, x + pad, yy);
+      ctx.fontVariantCaps = 'normal';
+      ctx.letterSpacing = '0px';
+      yy += tit + 8 * u;
+    }
+    ctx.font = fFila;
+    ctx.textBaseline = 'middle';
+    for (const f of ley.filas) {
+      const alto2 = fila - 8 * u;
+      ctx.fillStyle = f.color;
+      ctx.fillRect(x + pad, yy, muestra, alto2);
+      if (f.trama) {
+        // Rayado a 45° como el del mapa.
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(x + pad, yy, muestra, alto2);
+        ctx.clip();
+        ctx.strokeStyle = f.trama;
+        ctx.lineWidth = 1.4 * u;
+        for (let d = -alto2; d < muestra; d += 6 * u) {
+          ctx.beginPath();
+          ctx.moveTo(x + pad + d, yy + alto2);
+          ctx.lineTo(x + pad + d + alto2, yy);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+      ctx.strokeStyle = 'rgba(43,35,28,0.35)';
+      ctx.lineWidth = Math.max(1, u);
+      ctx.strokeRect(x + pad, yy, muestra, alto2);
+      ctx.fillStyle = '#3A3028';
+      ctx.fillText(f.texto, x + pad + muestra + 12 * u, yy + alto2 / 2 + u);
+      yy += fila;
+    }
+    if (ley.degradado) {
+      const g = ctx.createLinearGradient(x + pad, 0, x + pad + anchoBarra, 0);
+      ley.degradado.colores.forEach((c, k, a) => g.addColorStop(a.length > 1 ? k / (a.length - 1) : 0, c));
+      ctx.fillStyle = g;
+      ctx.fillRect(x + pad, yy, anchoBarra, 14 * u);
+      ctx.strokeStyle = 'rgba(43,35,28,0.35)';
+      ctx.strokeRect(x + pad, yy, anchoBarra, 14 * u);
+      ctx.fillStyle = '#3A3028';
+      ctx.textBaseline = 'top';
+      ctx.textAlign = 'left';
+      ctx.fillText(ley.degradado.bajo, x + pad, yy + 20 * u);
+      ctx.textAlign = 'right';
+      ctx.fillText(ley.degradado.alto, x + pad + anchoBarra, yy + 20 * u);
+      ctx.textAlign = 'left';
+    }
   });
   ctx.restore();
-  return hh;
 };
 
 /**
@@ -432,7 +528,7 @@ const pintarLeyenda = (ctx: CanvasRenderingContext2D, u: number, ley: NonNullabl
  * 501–516: «P» de 11 px de alto a 540, margen derecho 16 px). Abajo a la izquierda nunca va texto.
  */
 const pintarCreditosAtlas = (ctx: CanvasRenderingContext2D, w: number, h: number, u: number, p: Proyecto,
-  logo: HTMLImageElement | undefined, baseLogo: number, baseFuente: number) => {
+  logo: HTMLImageElement | undefined, baseLogo: number, baseFuente: number, opts: ApoyoOverlay = {}) => {
   if (logo && p.marca) {
     const alto = Math.min(w, h) * 0.154 * (p.marca.tamano || 1);
     const ancho = (logo.width / logo.height) * alto;
@@ -444,10 +540,19 @@ const pintarCreditosAtlas = (ctx: CanvasRenderingContext2D, w: number, h: number
   if (p.fuente) {
     ctx.save();
     ctx.font = `italic 500 ${Math.round(30 * u)}px ${SANS}`;
-    ctx.fillStyle = '#FFFFFF';
-    ctx.globalAlpha = 0.92;
+    // Sobre un fondo claro (tierra crema de Sudamérica o del Nilo, luminancia media > 0,7) la cursiva blanca no se lee:
+    // pasa a tinta oscura. Se mide una vez por render (memoria), para que no cambie de un fotograma a otro.
+    let oscuro = opts.memoria?.get('credito');
+    if (oscuro == null) {
+      const ancho = Math.min(w, ctx.measureText(p.fuente).width);
+      oscuro = luminanciaMedia(ctx, w - 32 * u - ancho, baseFuente - 30 * u, ancho, 34 * u) > 0.7 ? '1' : '0';
+      opts.memoria?.set('credito', oscuro);
+    }
+    const tinta = oscuro === '1';
+    ctx.fillStyle = tinta ? '#2B231C' : '#FFFFFF';
+    ctx.globalAlpha = tinta ? 0.85 : 0.92;
     // Sombra de 1 px muy suave: sobre tierra clara la cursiva blanca se perdía (no se nota sobre el mar).
-    ctx.shadowColor = 'rgba(30,20,10,0.45)';
+    ctx.shadowColor = tinta ? 'rgba(255,248,236,0.5)' : 'rgba(30,20,10,0.45)';
     ctx.shadowBlur = 3 * u;
     ctx.shadowOffsetY = 1 * u;
     ctx.textAlign = 'right';
@@ -455,6 +560,26 @@ const pintarCreditosAtlas = (ctx: CanvasRenderingContext2D, w: number, h: number
     ctx.fillText(p.fuente, w - 32 * u, baseFuente);
     ctx.restore();
   }
+};
+
+/** Luminancia media (0–1) de una caja del lienzo, muestreada en una rejilla gruesa. */
+const luminanciaMedia = (ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number) => {
+  const [x0, y0] = [Math.max(0, Math.round(x)), Math.max(0, Math.round(y))];
+  const [ww, hh] = [Math.min(ctx.canvas.width - x0, Math.round(w)), Math.min(ctx.canvas.height - y0, Math.round(h))];
+  if (ww <= 0 || hh <= 0) return 0;
+  let d: Uint8ClampedArray;
+  try {
+    d = ctx.getImageData(x0, y0, ww, hh).data;
+  } catch {
+    return 0;
+  }
+  let suma = 0;
+  let n = 0;
+  for (let i = 0; i < d.length; i += 4 * 7) {
+    suma += (0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]) / 255;
+    n++;
+  }
+  return n ? suma / n : 0;
 };
 
 const pintarTitulo = (

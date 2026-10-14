@@ -6,8 +6,9 @@ import {cajaTinta, esSoldado, nombreIcono, silueta, soldadoPara} from './iconos'
 import {cargarFuentesLider, crearFichaLider, dibujarFichaEmblema, dibujarFichaLider, FICHA_LIDER, rotuloDe} from './lider';
 import {vistaEn} from './camara';
 import {fijarModelos, modeloPara, type Modelo3d} from './modelos3d';
+import {TAMANO_RELATIVO} from './modelos-reales';
 import {aplicarTematicas, olvidarTematicas} from './tematicas';
-import type {ElemCapa, ElemPin, Elemento, Proyecto} from './proyecto';
+import type {ElemCapa, ElemPin, Elemento, LonLat, Proyecto} from './proyecto';
 
 // ── Imágenes subidas (retratos de fichas, logo) ────────────────────────────────────
 // Se decodifican una vez antes de pintar: MapLibre necesita la imagen ya lista.
@@ -470,6 +471,27 @@ const lienzoCv = (w: number, h: number, dibujar: (c: CanvasRenderingContext2D) =
 const lienzo = (w: number, h: number, dibujar: (c: CanvasRenderingContext2D) => void) =>
   lienzoCv(w, h, dibujar).getContext('2d')!.getImageData(0, 0, w, h);
 
+/** Eslora en km de un modelo 3D en movimiento (mide 70 px × tam × su tamaño relativo, como en modelos3d.ts). */
+const esloraKm = (modelo: string, tam: number, lat: number, zoom: number) =>
+  (70 * tam * (TAMANO_RELATIVO[modelo] ?? 1) * 40075 * Math.cos((lat * Math.PI) / 180)) / (512 * Math.pow(2, zoom));
+
+/** Quita los últimos km de una polilínea. */
+const acortarKm = (linea: LonLat[], km: number): LonLat[] => {
+  const d = (a: LonLat, b: LonLat) => Math.hypot((b[0] - a[0]) * Math.cos((((a[1] + b[1]) / 2) * Math.PI) / 180), b[1] - a[1]) * 111.2;
+  let resto = km;
+  for (let i = linea.length - 1; i > 0; i--) {
+    const tramo = d(linea[i - 1], linea[i]);
+    if (tramo >= resto) {
+      const f = tramo > 0 ? 1 - resto / tramo : 0;
+      const a = linea[i - 1];
+      const b = linea[i];
+      return [...linea.slice(0, i), [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]];
+    }
+    resto -= tramo;
+  }
+  return [];
+};
+
 export const registrarImagenes = (map: MapLibre) => {
   const añadir = (id: string) => {
     if (map.hasImage(id)) return;
@@ -496,9 +518,14 @@ export const registrarImagenes = (map: MapLibre) => {
         c.fillRect(8, 6, 32, 32);
       }), {pixelRatio: 2, stretchX: [[16, 32]], stretchY: [[14, 30]], content: [12, 10, 36, 34]});
     }
+    // Caja de choque invisible del punto de ciudad del atlas (16 px; casi transparente, no vacía del todo).
+    if (id === 'mm-hueco') map.addImage(id, lienzo(16, 16, (c) => {
+      c.fillStyle = 'rgba(0,0,0,0.004)';
+      c.fillRect(0, 0, 16, 16);
+    }));
     if (id.startsWith('ficha|')) map.addImage(id, dibujarFicha(id), {pixelRatio: id.includes('|peana|') || id.includes('|unidad|') ? 2 : RATIO_2D});
   };
-  ['mm-flecha', 'mm-papel'].forEach(añadir);
+  ['mm-flecha', 'mm-papel', 'mm-hueco'].forEach(añadir);
   map.on('styleimagemissing', (e) => añadir(e.id));
 };
 
@@ -512,6 +539,38 @@ const paisesActivos = new WeakMap<MapLibre, Set<string>>();
 const fijar = (map: MapLibre, fuente: string, datos: FC) => {
   const s = map.getSource(fuente) as GeoJSONSource | undefined;
   s?.setData(datos);
+};
+
+/**
+ * Atlas: la línea de fuente va abajo a la derecha, encima del mapa. Una fila de cajas de choque invisibles, ancladas en
+ * ese rincón de la pantalla (se recalculan con la cámara en cada fotograma), echa de ahí a los rótulos de país: antes el
+ * crédito pisaba MOZAMBIQUE.
+ */
+const reservarCredito = (map: MapLibre, p: Proyecto) => {
+  if (p.estilo !== 'atlas' || !map.getLayer('paises-etiquetas')) return;
+  if (!map.getSource('mm-reserva')) {
+    map.addSource('mm-reserva', {type: 'geojson', data: {type: 'FeatureCollection', features: []}});
+    // Encima de todo: se coloca la primera y no deja sitio a nadie.
+    map.addLayer({id: 'mm-reserva', type: 'symbol', source: 'mm-reserva', layout: {'icon-image': 'mm-hueco',
+      'icon-size': ['get', 'tam'], 'icon-allow-overlap': true, 'icon-ignore-placement': false, 'icon-pitch-alignment': 'viewport',
+      'icon-rotation-alignment': 'viewport'}, paint: {'icon-opacity': 0}});
+  }
+  const c = map.getContainer();
+  const [W, H] = [c.clientWidth, c.clientHeight];
+  const puntos: GeoJSON.Feature[] = [];
+  if (p.fuente && W > 0 && H > 0) {
+    // Medidas del crédito (overlay.ts): cursiva de 30/1080 del lado corto, margen derecho 32 y base a 54 (40 en vertical).
+    const u = Math.min(W, H) / 1080;
+    const alto = 40 * u;
+    const ancho = Math.min(W * 0.9, p.fuente.length * 15 * u + 20 * u);
+    const base = H - (H > W ? 40 : 54) * u;
+    const y = base - alto / 2 + 6 * u;
+    for (let x = W - 26 * u - alto / 2; x > W - 26 * u - ancho; x -= alto * 0.9) {
+      const ll = map.unproject([x, y]);
+      puntos.push({type: 'Feature', properties: {tam: alto / 16}, geometry: {type: 'Point', coordinates: [ll.lng, ll.lat]}});
+    }
+  }
+  fijar(map, 'mm-reserva', {type: 'FeatureCollection', features: puntos});
 };
 
 // ── Foco, tramas y tráfico ──────────────────────────────────────────────────────────
@@ -697,7 +756,11 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
             geometry: {type: 'Point', coordinates: linea[linea.length - 1]}});
         }
         const props = {color: e.color, grosor: e.grosor, op, disc: e.discontinua ? 1 : 0};
-        rutas.push({type: 'Feature', properties: props, geometry: {type: 'LineString', coordinates: linea}});
+        // Con un buque 3D en la cabeza, la ruta acaba dos esloras por detrás: bajo el agua removida, el guion se veía
+        // como una cadena de cuentas.
+        const trazo = modeloMovil
+          ? acortarKm(linea, 2 * esloraKm(modeloMovil, e.tamanoMovil ?? 1, linea[linea.length - 1][1], map.getZoom())) : linea;
+        if (trazo.length >= 2) rutas.push({type: 'Feature', properties: props, geometry: {type: 'LineString', coordinates: trazo}});
         if (e.flecha) {
           flechas.push({type: 'Feature', properties: {...props, rumbo: rumboFinal(linea)},
             geometry: {type: 'Point', coordinates: linea[linea.length - 1]}});
@@ -718,9 +781,8 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
           const modeloUnidad = forma === 'unidad' ? modeloPara(e.icono || 'barco') : null;
           if (forma !== 'unidad' || modeloUnidad) {
             const base = {en: e.en as [number, number], color: e.color, op, tam: tamFicha};
-            // Unidad quieta: si tiene rumbo, una estela leve (va avante despacio); sin rumbo, fondeada.
-            if (modeloUnidad) modelos.push({...base, modelo: modeloUnidad, rumbo: e.rumbo ?? 0, tam: e.tamano ?? 1,
-              velocidad: e.rumbo != null ? 0.2 : 0});
+            // Unidad quieta: parada, sin estela (con una estela leve parecía que navegaba). El rumbo solo la orienta.
+            if (modeloUnidad) modelos.push({...base, modelo: modeloUnidad, rumbo: e.rumbo ?? 0, tam: e.tamano ?? 1, velocidad: 0});
             else {
               const rumbo = e.rumbo ?? vistaEn(p.camara, e.desde, 960)?.rumbo ?? map.getBearing();
               modelos.push({...base, modelo: forma === 'peana' ? 'peana' : 'ficha', rumbo, ...caraDe(e)});
@@ -878,6 +940,7 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
   if (map.getSource('mm-tramas')) fijar(map, 'mm-tramas', fc(tramas));
   if (map.getSource('mm-carriles')) fijar(map, 'mm-carriles', fc(carriles));
   rotulosDeLaHistoria(map, p, t);
+  reservarCredito(map, p);
   // Capas temáticas del catálogo (ríos, población, comercio…): cada una con sus capas propias (src/tematicas.ts).
   aplicarTematicas(map, p, t, geometrias);
   fijar(map, 'mm-territorios', fc(territorios));

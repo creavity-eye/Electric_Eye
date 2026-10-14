@@ -8,7 +8,7 @@ import {ALTO_REFERENCIA, anchoReferencia, CAMPO_VERTICAL, desfaseZoom, INCLINACI
 import {precargarModelos} from './modelos3d';
 import {aplicarElementos, borrador, olvidarEstado, precargarGeometrias, precargarImagenes, registrarImagenes} from './capas';
 import {ATRIBUCION, BANDOS, construirEstilo, escalaPuntos, fijarDetalleRelieve, NOMBRES_ESTILO, paletaDe, PALETAS} from './estilos';
-import {capturarHoja, capturarPNG, diagnosticar, exportarVideo} from './exportar';
+import {capturarHoja, capturarPNG, datosEnMapa, diagnosticar, exportarVideo} from './exportar';
 import {aplicarOpticaPrevia, cargarFuentes, pintarDesenfoquePrevia, pintarOverlay} from './overlay';
 import {iniciarChat} from './chat';
 import {confirmarDuracion, encargarVideo, estadoVideo, estimarVideo, faseSimple, seguirVideo, textoTiempo} from './encargos';
@@ -111,6 +111,9 @@ const map = new maplibregl.Map({
 // Objetivo un poco más cerrado que el de MapLibre (36,87°), como el de CaspianReport: misma perspectiva que el render.
 map.setVerticalFieldOfView(CAMPO_VERTICAL);
 registrarImagenes(map);
+// La esquina de la leyenda se vuelve a elegir cuando la cámara se para (como en el vídeo, no salta mientras se mueve).
+const memoriaOverlay = new Map<string, string>();
+map.on('moveend', () => memoriaOverlay.clear());
 map.addControl(new maplibregl.NavigationControl({visualizePitch: true}), 'top-right');
 map.addControl(new maplibregl.AttributionControl({compact: true}), 'top-left');
 map.addControl(new maplibregl.ScaleControl({unit: 'metric'}), 'top-left');
@@ -221,7 +224,7 @@ function pintarPrevia() {
   }
   const ctx = overlay.getContext('2d')!;
   ctx.clearRect(0, 0, overlay.width, overlay.height);
-  pintarOverlay(ctx, overlay.width, overlay.height, p, t);
+  pintarOverlay(ctx, overlay.width, overlay.height, p, t, {datosEn: datosEnMapa(map), memoria: memoriaOverlay});
 }
 
 const fmt = (s: number) => {

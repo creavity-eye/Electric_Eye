@@ -398,7 +398,10 @@ export const precargarModelos = () => {
 
 // ── Capa de MapLibre ────────────────────────────────────────────────────────────────
 
-/** Mancha de contacto de un casco: elipse difusa (manga ×2,6, eslora ×1,08), negra al 0,35 en el centro. */
+/**
+ * Mancha de contacto de un casco: elipse difusa (manga ×1,4, eslora ×1,04), negra al 0,2 en el centro. Más ancha y
+ * oscura (manga ×2,6, 0,35) sobresalía casi una manga por cada lado y, sumada a la sombra proyectada, la doblaba.
+ */
 let texContacto: THREE.CanvasTexture | null = null;
 const crearContacto = (manga: number) => {
   if (!texContacto) {
@@ -407,22 +410,56 @@ const crearContacto = (manga: number) => {
     const c = cv.getContext('2d')!;
     const g = c.createRadialGradient(32, 32, 0, 32, 32, 32);
     g.addColorStop(0, 'rgba(0,0,0,1)');
-    g.addColorStop(0.55, 'rgba(0,0,0,0.75)');
+    g.addColorStop(0.6, 'rgba(0,0,0,0.7)');
     g.addColorStop(1, 'rgba(0,0,0,0)');
     c.fillStyle = g;
     c.fillRect(0, 0, 64, 64);
     texContacto = new THREE.CanvasTexture(cv);
   }
-  const mat = new THREE.MeshBasicMaterial({map: texContacto, transparent: true, opacity: 0.35, depthWrite: false, color: '#0B1418'});
-  const o = new THREE.Mesh(new THREE.PlaneGeometry(Math.max(0.12, manga * 2 * 2.6), 1.08), mat);
+  const mat = new THREE.MeshBasicMaterial({map: texContacto, transparent: true, opacity: 0.2, depthWrite: false, color: '#0B1418'});
+  const o = new THREE.Mesh(new THREE.PlaneGeometry(Math.max(0.08, manga * 2 * 1.4), 1.04), mat);
   o.position.z = 0.001;
   o.renderOrder = -3;
   o.frustumCulled = false;
   return o;
 };
 
+/**
+ * Marca del bando bajo un buque: elipse plana de su color, ceñida al casco (relleno al 0,2 y filo al 0,42). El casco
+ * es gris naval en todos; sin ella, los bandos no se distinguían de un vistazo (la bandera mide pocos píxeles).
+ */
+const texMarca = new Map<string, THREE.CanvasTexture>();
+const crearMarca = (manga: number, color: string) => {
+  let tex = texMarca.get(color);
+  if (!tex) {
+    const cv = document.createElement('canvas');
+    cv.width = 64;
+    cv.height = 256;
+    const c = cv.getContext('2d')!;
+    c.fillStyle = color;
+    c.globalAlpha = 0.2;
+    c.beginPath();
+    c.ellipse(32, 128, 30, 126, 0, 0, Math.PI * 2);
+    c.fill();
+    c.globalAlpha = 0.42;
+    c.lineWidth = 2.5;
+    c.strokeStyle = color;
+    c.stroke();
+    tex = new THREE.CanvasTexture(cv);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    texMarca.set(color, tex);
+  }
+  const mat = new THREE.MeshBasicMaterial({map: tex, transparent: true, depthWrite: false});
+  mat.userData.propio = true;
+  const o = new THREE.Mesh(new THREE.PlaneGeometry(Math.max(0.1, manga * 2 * 2.1), 1.16), mat);
+  o.position.z = 0.0005;
+  o.renderOrder = -4;
+  o.frustumCulled = false;
+  return o;
+};
+
 type Instancia = {raiz: THREE.Object3D; giro: THREE.Object3D; modelo: THREE.Object3D; mats: THREE.Material[]; sombra: THREE.Mesh;
-  estela: THREE.Mesh | null};
+  estela: THREE.Mesh | null; contacto: THREE.Mesh | null; marca: THREE.Mesh | null};
 
 class Capa3d implements CustomLayerInterface {
   id = 'mm-3d';
@@ -483,7 +520,12 @@ class Capa3d implements CustomLayerInterface {
     if (estela) giro.add(estela);
     // Buques: sombra de contacto alargada bajo el casco (oscurece el agua pegada a la línea de flotación): sin ella
     // parecían flotar sobre el mapa.
-    if (!pieza && modelo.userData.naval) giro.add(crearContacto((modelo.userData.manga as number | undefined) ?? 0.06));
+    const naval = !pieza && Boolean(modelo.userData.naval);
+    const manga = (modelo.userData.manga as number | undefined) ?? 0.06;
+    const contacto = naval ? crearContacto(manga) : null;
+    const marca = naval ? crearMarca(manga, d.color) : null;
+    if (contacto) giro.add(contacto);
+    if (marca) giro.add(marca);
     const raiz = new THREE.Group();
     raiz.add(giro, sombra);
     raiz.visible = false;
@@ -492,7 +534,7 @@ class Capa3d implements CustomLayerInterface {
       const mm = (o as THREE.Mesh).material;
       if (mm) for (const x of Array.isArray(mm) ? mm : [mm]) if (!mats.includes(x) && !x.userData.propio) mats.push(x);
     });
-    i = {raiz, giro, modelo, mats, sombra, estela};
+    i = {raiz, giro, modelo, mats, sombra, estela, contacto, marca};
     this.escena.add(raiz);
     lista[n] = i;
     return i;
@@ -551,6 +593,15 @@ class Capa3d implements CustomLayerInterface {
         // tenue en lo que vuela.
         ponerSombra(i.sombra, siluetaSombra(d.modelo, i.modelo, d.rumbo, altura));
         (i.sombra.material as THREE.MeshBasicMaterial).opacity = (altura > 0 ? 0.2 / (1 + altura) : 0.3) * d.op;
+        // Mancha de contacto corrida hacia donde cae la sombra (sol fijo en el mundo; el giro la llevaría con el casco).
+        if (i.contacto) {
+          const az = ((SOL_AZIMUT + 180) * Math.PI) / 180;
+          const r = (d.rumbo * Math.PI) / 180;
+          const [wx, wy] = [Math.sin(az) * 0.012, Math.cos(az) * 0.012];
+          i.contacto.position.set(wx * Math.cos(r) - wy * Math.sin(r), wx * Math.sin(r) + wy * Math.cos(r), 0.001);
+          (i.contacto.material as THREE.MeshBasicMaterial).opacity = 0.2 * d.op;
+        }
+        if (i.marca) (i.marca.material as THREE.MeshBasicMaterial).opacity = d.op;
         if (i.estela) animarEstela(i.estela, this.tiempo, d.velocidad ?? 0, d.op);
         if (i.estela) i.estela.visible = (d.velocidad ?? 0) > 0;
       }

@@ -204,7 +204,7 @@ const nombre = (o: OpcionesEstilo): ExpressionSpecification =>
 
 /** Abreviaturas de atlas para los nombres de país más largos (solo en español: los ingleses ya vienen cortos). */
 const CORTOS_ES: Record<string, string> = {
-  COD: 'RD del Congo', CAF: 'Rep. Centroafricana', COG: 'Rep. del Congo', ARE: 'Emiratos Árabes', CYN: 'Chipre del Norte',
+  COD: 'RD del Congo', CAF: 'Rep. Centroafricana', COG: 'Rep. del Congo', ARE: 'EAU', CYN: 'Chipre del Norte',
   FSM: 'Micronesia', VCT: 'San Vicente', KNA: 'San Cristóbal', BIH: 'Bosnia', DOM: 'Rep. Dominicana',
 };
 const nombreCorto = (o: OpcionesEstilo): ExpressionSpecification => o.idioma === 'es'
@@ -279,8 +279,10 @@ const RAMPA_ALTITUD: [number, string][] = [
 
 // Terrazas del atlas, medidas en la referencia (golfo Pérsico, Atlántico de f_0143, mar de China de f_0098): la
 // plataforma es el mismo gris verdoso de los lagos y cada escalón más hondo vira a verde agua y luego a petróleo.
-const TERRAZAS_ATLAS = ['#C6D1CB', 200, '#AACDCD', 1000, '#9EC5C9', 2000, '#7FB3BB', 3000, '#6FABB6', 4000, '#58A0AF',
-  5000, '#4697A9', 6000, '#4194A7'];
+// Plataforma algo más saturada y fondos algo menos que lo medido: con el salto entero, el golfo Pérsico gris pálido
+// chocaba con el mar Arábigo celeste (corte brusco en el golfo de Omán y en el estrecho de Taiwán).
+const TERRAZAS_ATLAS = ['#C3D2CD', 200, '#ABCBCC', 1000, '#9DC3C7', 2000, '#86B5BC', 3000, '#77ABB4', 4000, '#65A0AD',
+  5000, '#5698A7', 6000, '#5194A5'];
 
 // Batimetría del atlas (medida): plataforma gris verdosa, talud verde agua, fondo azul petróleo.
 const RAMPA_BATIMETRIA: [number, string][] = [
@@ -561,29 +563,47 @@ const capasAnotacion = (id: EstiloId, c: Paleta): LayerSpecification[] => [
 const ESPACIADO_PAIS = 0.12;
 
 /**
+ * Posiciones del rótulo de país del atlas, en orden: centrado y, si choca con una capital (que se coloca antes), media
+ * línea, una línea o línea y media más abajo o más arriba. Un desplazamiento lateral leería raro.
+ */
+const ANCLAS_PAIS = ['literal', ['center', [0, 0], 'top', [0, 0.15], 'bottom', [0, -0.15], 'top', [0, 0.7], 'bottom', [0, -0.7],
+  'top', [0, 1.3], 'bottom', [0, -1.3], 'top', [0, 2], 'bottom', [0, -2]]] as unknown as ExpressionSpecification;
+
+/** Radio del punto de ciudad del atlas (px a 960): capital y ciudad a z4, capital y ciudad a z8 (×1,42 por nivel). */
+const RADIO_PUNTO = [3.9, 2.6, 15.9, 10.5];
+
+/**
  * Tamaño del rótulo de país del atlas: crece con el mapa (×1,37 por nivel) y se reduce con el rango del país (1 los
- * grandes, ~0,55 los micro: LIECHTENSTEIN no puede medir lo que FRANCIA). Los países de la historia, siempre a 1.
+ * grandes, ~0,55 los micro: LIECHTENSTEIN no puede medir lo que FRANCIA) y con su holgura (el diámetro del mayor círculo
+ * que cabe en el país, en km, de scripts/mejorar-etiquetas.mjs) frente al largo del nombre: el país crece ×2 por nivel
+ * y el rótulo ×1,37, así que ISRAEL o BARÉIN van pequeños en un plano general y enteros de cerca. Los de la historia
+ * (pleno) no se reducen por rango, pero sí por holgura: PALESTINA a tamaño pleno tapaba Israel, Líbano y Jordania.
  */
 export const tamanoPaisAtlas = (esc = 1, pleno = false): ExpressionSpecification => {
   // El menor de dos factores: por rango y por min_label (RUANDA tiene rango 3, pero entra tarde: es pequeña).
   const rango = ['min',
     ['interpolate', ['linear'], ['coalesce', ['get', 'rank'], 5], 3, 1, 4, 0.86, 5, 0.72, 6, 0.6, 8, 0.55],
     ['interpolate', ['linear'], ['coalesce', ['get', 'min_label'], 5], 2, 1, 3, 0.8, 4, 0.7, 5, 0.6, 6, 0.55]];
-  const f = pleno ? 1 : rango;
-  return ['interpolate', ['exponential', 1.37], ['zoom'], 4, ['*', 25.5 * esc, f], 8, ['*', 92 * esc, f]] as unknown as ExpressionSpecification;
+  // Holgura por letra × k: k medido para que a z4 ISRAEL (84 km, 6 letras) quede a la mitad y EGIPTO entero.
+  const holgura = (k: number) => ['max', pleno ? 0.5 : 0.45, ['min', 1, ['*', k,
+    ['/', ['coalesce', ['get', 'holgura'], 2000], ['max', 3, ['length', ['coalesce', ['get', 'nombre'], 'xxxxxx']]]]]]];
+  const f = (k: number) => (pleno ? holgura(k) : ['min', rango, holgura(k)]);
+  return ['interpolate', ['exponential', 1.37], ['zoom'], 4, ['*', 25.5 * esc, f(0.035)], 8, ['*', 92 * esc, f(0.159)]] as unknown as ExpressionSpecification;
 };
 
 /**
- * Opacidad del rótulo de país del atlas: cada país entra (fundido corto, de un cuarto de nivel de zoom) cuando el mapa
- * llega a su min_label de Natural Earth + 0,25. Así un plano general no amontona LUXEMBURGO sobre REPÚBLICA CHECA, y al acercarse
- * los pequeños aparecen poco a poco. (Los países de la historia van en su propia capa y se rotulan siempre.)
+ * Opacidad del rótulo de país del atlas: cada país entra de golpe (0 o 0,56, sin estados intermedios) cuando el mapa
+ * llega a su min_label de Natural Earth + 0,25. Así un plano general no amontona LUXEMBURGO sobre REPÚBLICA CHECA, y al
+ * acercarse los pequeños aparecen. (Los países de la historia van en su propia capa y se rotulan siempre.)
  */
 export const opacidadPaisAtlas = (): ExpressionSpecification => {
   const paradas: unknown[] = [];
   for (let z = 0; z <= 11; z += 0.25) {
     paradas.push(z, ['case', ['<=', ['coalesce', ['get', 'min_label'], 5], z + 0.25], 0.56, 0]);
   }
-  return ['interpolate', ['linear'], ['zoom'], ...paradas] as ExpressionSpecification;
+  // Escalón, no fundido: con zoom fraccionario y cámara fija, un fundido por zoom dejaba LIBERIA o SUIZA a medias
+  // (blanquecinos al 10–30 %), que parecía un error. Si hace falta un fundido, sale del tiempo, no del zoom.
+  return ['step', ['zoom'], paradas[1], ...paradas.slice(2)] as unknown as ExpressionSpecification;
 };
 
 const capasEtiquetas = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rot: NonNullable<PresetEstilo['rotulos']> = {},
@@ -605,6 +625,8 @@ const capasEtiquetas = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rot: NonNull
         'text-max-width': 8, 'symbol-sort-key': ['coalesce', ['get', 'rank'], 9]},
       paint: {'text-color': c.mar, 'text-halo-color': 'rgba(0,0,0,0)'}});
   }
+  // Ciudades en su propia lista: en el atlas van encima de los países (se colocan antes y les ganan el sitio).
+  const ciudades: LayerSpecification[] = [];
   if (o.ciudades) {
     const esCapital: ExpressionSpecification = ['==', ['get', 'capital'], 1];
     // Anclas del nombre en orden de preferencia (la primera es la habitual en la referencia: debajo a la izquierda),
@@ -613,6 +635,17 @@ const capasEtiquetas = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rot: NonNull
       'left', [r * 1.4, 0], 'right', [-r * 1.4, 0]];
     // Cada tramo de importancia entra a su zoom; los rangos no se solapan (si no, se duplican).
     const capa = (sufijo: string, minzoom: number, minRank: number, maxRank: number): LayerSpecification[] => [
+      // Atlas: caja de choque del punto (un círculo no entra en la detección de choques). Invisible, siempre puesta y
+      // encima de los países: el rótulo de país se aparta del punto en vez de pasarle por encima.
+      ...(atlas ? [{id: `ciudades-choque-${sufijo}`, type: 'symbol', source: 'ne-ciudades', minzoom,
+        filter: ['all', ['>=', ['get', 'rank'], minRank], ['<=', ['get', 'rank'], maxRank]],
+        layout: {'icon-image': 'mm-hueco', 'icon-allow-overlap': true, 'icon-ignore-placement': false, 'icon-padding': 1,
+          'icon-pitch-alignment': 'map', 'icon-rotation-alignment': 'map',
+          // Lado = diámetro del punto (la imagen mide 16 px).
+          'icon-size': ['interpolate', ['exponential', 1.42], ['zoom'],
+            4, ['case', esCapital, RADIO_PUNTO[0] * escPuntos / 8, RADIO_PUNTO[1] * escPuntos / 8],
+            8, ['case', esCapital, RADIO_PUNTO[2] * escPuntos / 8, RADIO_PUNTO[3] * escPuntos / 8]]},
+        paint: {'icon-opacity': 0}} as LayerSpecification] : []),
       {id: `ciudades-punto-${sufijo}`, type: 'circle', source: 'ne-ciudades', minzoom,
         filter: ['all', ['>=', ['get', 'rank'], minRank], ['<=', ['get', 'rank'], maxRank]],
         // Atlas: punto amarillo limón con filo negro que crece con el mapa (×1,42 por nivel): 11–13 px de ancho en
@@ -621,15 +654,18 @@ const capasEtiquetas = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rot: NonNull
           ? {'circle-color': c.ciudad, 'circle-pitch-alignment': 'map',
             // En vertical (303 px CSS de ancho) todo se multiplica por escPuntos (lado corto / 540): si no, el punto
             // de Taipéi ocupaba el 8 % del ancho del cuadro.
+            // 0,6 de lo medido al principio: a 35 px, Riad o Taipéi doblaban el punto de Kuwait City de la referencia.
             'circle-radius': ['interpolate', ['exponential', 1.42], ['zoom'],
-              4, ['case', esCapital, 6.5 * escPuntos, 4.3 * escPuntos], 8, ['case', esCapital, 26.5 * escPuntos, 17.5 * escPuntos]],
-            'circle-stroke-color': '#000000', 'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 4, 1 * escPuntos, 8, 2 * escPuntos]}
+              4, ['case', esCapital, RADIO_PUNTO[0] * escPuntos, RADIO_PUNTO[1] * escPuntos],
+              8, ['case', esCapital, RADIO_PUNTO[2] * escPuntos, RADIO_PUNTO[3] * escPuntos]],
+            'circle-stroke-color': '#000000', 'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 4, 0.9 * escPuntos, 8, 1.6 * escPuntos]}
           : {'circle-color': c.ciudad, 'circle-radius': ['case', esCapital, 4.2, 3],
             'circle-stroke-color': c.haloCiudad, 'circle-stroke-width': 1.2}},
       atlas
         // Atlas: Times negrita cursiva casi negra, sin halo, tumbada y pegada al punto. Lo más frecuente en la
         // referencia es debajo a la izquierda ('top-right' del texto en el punto). Las capitales no compiten por el
         // sitio (siempre salen, en la misma posición): en vídeo, un nombre que salta de ancla o se apaga se ve.
+        // Ocupan su caja: los rótulos de país, que se colocan después, se apartan.
         // Tamaño medido como el de los países: «Kuwait City» tiene 21–22 px de mayúscula a z≈7,25 en f_0156, ya en
         // escorzo; de ahí 1,5 veces lo que daría esa altura de pie. El texto cuelga justo bajo el punto, con su borde
         // derecho en el centro del punto (como Kuwait City, Tehran o Hanoi): el desfase vertical cubre el radio del
@@ -641,7 +677,8 @@ const capasEtiquetas = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rot: NonNull
             'text-variable-anchor-offset': ['case', esCapital, ['literal', anclasCiudad(0.66)], ['literal', anclasCiudad(0.46)]],
             'text-max-width': 6, 'text-justify': 'auto',
             'symbol-sort-key': ['get', 'rank'], 'text-padding': 2,
-            'text-allow-overlap': maxRank <= 1, 'text-ignore-placement': maxRank <= 1},
+            // Las capitales siempre salen, pero ocupan su sitio: el rótulo de país no puede pasarles por encima.
+            'text-allow-overlap': maxRank <= 1, 'text-ignore-placement': false},
           paint: {'text-color': c.ciudadTexto, 'text-halo-width': 0}}
         : {id: `ciudades-texto-${sufijo}`, type: 'symbol', source: 'ne-ciudades', minzoom,
           filter: ['all', ['>=', ['get', 'rank'], minRank], ['<=', ['get', 'rank'], maxRank]],
@@ -653,11 +690,13 @@ const capasEtiquetas = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rot: NonNull
           paint: {'text-color': c.ciudadTexto, 'text-halo-color': c.haloCiudad, 'text-halo-width': 1.4}},
     ];
     // El atlas es sobrio: solo capitales y grandes ciudades, como en la referencia.
-    if (atlas) capas.push(...capa('a', 2.5, 0, 1), ...capa('b', 5, 2, 3));
+    if (atlas) ciudades.push(...capa('a', 2.5, 0, 1), ...capa('b', 5, 2, 3));
     // Los demás estilos, igual de contenidos: al acercarse, las ciudades pequeñas (Zhongli, Hsinchu…) tapaban el objetivo.
-    else capas.push(...capa('a', 2.5, 0, 1), ...capa('b', 4.5, 2, 3), ...capa('c', 7, 4, 5));
+    else ciudades.push(...capa('a', 2.5, 0, 1), ...capa('b', 4.5, 2, 3), ...capa('c', 7, 4, 5));
   }
-  // Los países van después: las capas de arriba se colocan primero y ganan las colisiones.
+  // Fuera del atlas los países van después: las capas de arriba se colocan primero y ganan las colisiones. En el atlas,
+  // al revés: el punto y el nombre de la capital mandan y el rótulo de país se aparta (Riad ya no cae sobre SAUDITA).
+  if (!atlas) capas.push(...ciudades);
   if (o.etiquetasPaises) {
     const esc = rot.escala ?? 1;
     const layout = {
@@ -683,11 +722,17 @@ const capasEtiquetas = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rot: NonNull
       // Atlas, en dos capas. Los vecinos (todos los que no son de la historia) entran según su min_label y el zoom, a
       // tamaño según su rango, y compiten por el sitio: un plano general ya no amontona LUXEMBURGO sobre REPÚBLICA
       // CHECA ni RUANDA sobre el CONGO. src/capas.ts deja aquí solo los que no son de la historia.
-      capas.push({id: 'paises-etiquetas-vecinos', type: 'symbol', source: 'ne-etiquetas', filter: filtro,
+      capas.push({id: 'paises-etiquetas-vecinos', type: 'symbol', source: 'ne-etiquetas',
+        filter: ['all', filtro, ['!=', ['coalesce', ['get', 'dependencia'], 0], 1]],
         // Los nombres largos de vecinos, abreviados como en los atlas (RD DEL CONGO): enteros ocupaban media África y
         // echaban a los demás; y si aún no caben, en dos líneas.
         // Margen de colisión mínimo: la caja de un rótulo tumbado ya es más grande que sus letras.
+        // Orden: min_label, adelantando a los países con más sitio (JORDANIA antes que PALESTINA).
+        // Como los de la historia, se apartan de las capitales en vez de desaparecer (AFGANISTÁN junto a Kabul).
         layout: {...layout, 'text-size': tamanoPaisAtlas(esc), 'text-max-width': 18, 'text-padding': 1,
+          'text-variable-anchor-offset': ANCLAS_PAIS,
+          'symbol-sort-key': ['-', ['coalesce', ['get', 'min_label'], 5],
+            ['*', 0.6, ['ln', ['/', ['max', 5, ['coalesce', ['get', 'holgura'], 200]], 100]]]],
           'text-field': rot.mayusculas === false ? nombreCorto(o) : ['upcase', nombreCorto(o)]},
         paint: {'text-color': c.etiquetaPais, 'text-opacity': opacidadPaisAtlas(), 'text-halo-width': 0}});
     }
@@ -695,12 +740,16 @@ const capasEtiquetas = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rot: NonNull
     // vecinos. Un rótulo protagonista que se apaga y enciende al moverse la cámara se vería mucho en vídeo.
     capas.push({id: 'paises-etiquetas', type: 'symbol', source: 'ne-etiquetas',
       filter: atlas ? ['in', ['get', 'iso'], ['literal', []]] : filtro,
-      layout: {...layout, ...(atlas ? {'text-allow-overlap': true, 'text-ignore-placement': false} : {})},
+      // Atlas: sin pisar el punto ni el nombre de la capital, que se colocan antes: si el centro choca, se aparta
+      // (ANCLAS_PAIS).
+      layout: {...layout, ...(atlas ? {'text-allow-overlap': false, 'text-ignore-placement': false, 'text-padding': 2,
+        'text-variable-anchor-offset': ANCLAS_PAIS} : {})},
       // Atlas: negro al 56 %, que oscurece los tres canales por igual (×0,44, como en la referencia), sin halo.
       paint: atlas
         ? {'text-color': c.etiquetaPais, 'text-opacity': 0.56, 'text-halo-width': 0}
         : {'text-color': c.etiquetaPais, 'text-halo-color': c.haloPais, 'text-halo-width': 1.4, 'text-halo-blur': 0.5}});
   }
+  if (atlas) capas.push(...ciudades);
   return capas;
 };
 

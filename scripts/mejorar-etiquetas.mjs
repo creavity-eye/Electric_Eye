@@ -38,6 +38,11 @@ const distBorde = (p, poli) => {
 };
 
 const porIso = new Map(paises.features.map((f) => [f.properties.iso, f]));
+// Dependencias y arrendamientos (TYPE Dependency/Lease de Natural Earth) que no se rotulan como un país vecino: JERSEY
+// o ISLA DE MAN a tamaño de país sobre Europa parecían un error.
+const DEPENDENCIAS = new Set(['JEY', 'GGY', 'IMN', 'ALA', 'FRO', 'GIB', 'BMU', 'CYM', 'VGB', 'VIR', 'AIA', 'MSR', 'TCA',
+  'ABW', 'CUW', 'SXM', 'MAF', 'BLM', 'SPM', 'PYF', 'NCL', 'WLF', 'ASM', 'GUM', 'MNP', 'PRI', 'HKG', 'MAC', 'NFK', 'PCN',
+  'SHN', 'FLK', 'SGS', 'IOT', 'ATF', 'HMD', 'NIU', 'COK', 'TKL', 'UMI', 'ATC', 'CLP', 'BRN-X', 'KAS', 'SAH-X']);
 let movidos = 0;
 for (const e of etiquetas.features) {
   const f = porIso.get(e.properties.iso);
@@ -52,6 +57,12 @@ for (const e of etiquetas.features) {
     e.geometry.coordinates = [Math.round(centro[0] * 1000) / 1000, Math.round(centro[1] * 1000) / 1000];
     movidos++;
   }
+  // Holgura: diámetro (km) del mayor círculo que cabe en el país (polylabel). El tamaño del rótulo la usa para que
+  // ISRAEL no mida lo que EGIPTO ni PALESTINA tape a sus vecinos.
+  const km = 111.2 * Math.cos((centro[1] * Math.PI) / 180);
+  e.properties.holgura = Math.round(2 * centro.distance * Math.min(111.2, Math.max(km, 30)));
+  if (DEPENDENCIAS.has(e.properties.iso)) e.properties.dependencia = 1;
+  else delete e.properties.dependencia;
 }
 writeFileSync(raiz + 'paises-etiquetas.geojson', JSON.stringify(etiquetas));
 console.log(`Rótulos recolocados: ${movidos} de ${etiquetas.features.length}`);

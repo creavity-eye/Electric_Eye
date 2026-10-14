@@ -760,6 +760,8 @@ servidor.registerTool('anadir_capa', {
     'por defecto sí), animacion: guiones|particulas, flechas, ritmo}, areas {trama, borde}, puntos {radio, pulso, rotulos: N}, ' +
     'calor {rampa: ambar|arena|azul|verde|granate|termica|lluvia, alcance}; areas también {rampa, leyenda}. Las áreas por clases ' +
     '(temperatura, lluvia, densidad) salen en rampa con leyenda, recortadas al mar. Pulso: no más de 10 puntos. ' +
+    'Trama: mejor sin ella (en perspectiva hace muaré). Filtro por países: los territorios cuentan aparte; en la Amazonia ' +
+    'incluye GUF (Guayana Francesa, de Francia) o quedará un hueco. ' +
     'Color: hex o bando; vacío = el sobrio de su tipo.',
   inputSchema: {
     capa: z.string().describe('id del catálogo'), nombre: z.string().optional(), color: z.string().optional(),

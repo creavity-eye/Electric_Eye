@@ -166,6 +166,9 @@ const bandera = (g: THREE.Object3D, color: string, x: number, y: number, z: numb
   caja(g, pintura(color, 0.9, 0), tam * 0.03, tam * 0.7, tam * 0.45, x, y - tam * 0.35, z + tam * 0.55).userData.sinSombra = true;
 };
 
+/** Bandera de los buques, ×2,5: a su tamaño real medía pocos píxeles y el bando no se leía. */
+const BANDERA_NAVAL = 2.5;
+
 /** Disco de hélice girando: apenas una sombra translúcida, como se ve en vídeo. */
 const helice = (opacidad = 0.28) => new THREE.MeshStandardMaterial({color: '#2C3035', transparent: true, opacity: opacidad, depthWrite: false});
 
@@ -487,7 +490,7 @@ const portaaviones = ({bando}: Pinturas) => {
   tronco(g, claro, 6.6, 16, 4, 33, -24, z + 16, 0.85, 0.85);
   caja(g, pintura(OSCURO), 3.5, 5, 0.8, 33, -31, z + 20);
   mastil(g, 33, -24, z + 20, 16, 7);
-  bandera(g, bando, 33, -38, z + 16, 8);
+  bandera(g, bando, 33, -38, z + 16, 8 * BANDERA_NAVAL);
   // Aviones aparcados: a estribor de proa, junto a la isla y en la popa.
   for (const [x, y, r] of [[26, 112, 0.5], [24, 98, 0.5], [22, 84, 0.5], [20, 70, 0.5], [27, 8, 1.4], [26, -4, 1.4],
     [24, -60, 1.7], [-20, -150, 3.1], [-8, -150, 3.1], [4, -150, 3.1]] as const) {
@@ -548,7 +551,7 @@ const destructor = ({bando}: Pinturas) => {
   calco(g, texVLS(4, 4), 6.4, 7, 0, -42, c.altura(-42) + 0.52);
   tronco(g, claro, 15, 13, 5, 0, -52, c.altura(-52), 0.95, 0.9);
   calco(g, texHelipuerto(), 15.5, 18, 0, -67, c.altura(-67) + 0.05);
-  bandera(g, bando, 0, -76, c.altura(-76), 5);
+  bandera(g, bando, 0, -76, c.altura(-76), 5 * BANDERA_NAVAL);
   return normalizar(g, 155, {naval: true, manga: 10 / 155, proa: 0.5, popa: -0.5});
 };
 
@@ -565,7 +568,7 @@ const submarino = ({bando}: Pinturas) => {
   // Timones de cola en cruz (la aleta superior asoma).
   caja(g, m, 0.6, 4, 4.5, 0, -51, -0.5);
   caja(g, m, 12, 3.6, 0.4, 0, -51, -0.2);
-  bandera(g, bando, 0, 20.5, 9.3, 3);
+  bandera(g, bando, 0, 20.5, 9.3, 3 * BANDERA_NAVAL);
   return normalizar(g, 115, {naval: true, manga: 5 / 115, proa: 0.49, popa: -0.49, sub: true});
 };
 

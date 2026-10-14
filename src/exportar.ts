@@ -130,8 +130,27 @@ const fijarNivelDeDetalle = (estilo: maplibregl.StyleSpecification, p: Proyecto,
   return {fuentePorPlano: niveles.map((z) => fuenteDe.get(z)!), capasDe, cortes};
 };
 
+/**
+ * Cuántos datos pinta el mapa en una caja (fracciones 0–1 del cuadro): rótulos, burbujas y símbolos pesan 3; áreas y
+ * líneas temáticas, 1. Sirve para poner la leyenda donde no tape nada.
+ */
+export const datosEnMapa = (map: maplibregl.Map) => (x0: number, y0: number, x1: number, y1: number) => {
+  const c = map.getContainer();
+  const [W, H] = [c.clientWidth, c.clientHeight];
+  const capas = (map.getStyle()?.layers ?? []).filter((l) => /^(tm-|paises-etiquetas|ciudades-(texto|punto))/.test(l.id)
+    && map.getLayoutProperty(l.id, 'visibility') !== 'none').map((l) => l.id);
+  if (!capas.length) return 0;
+  let n = 0;
+  for (const f of map.queryRenderedFeatures([[x0 * W, y0 * H], [x1 * W, y1 * H]], {layers: capas})) {
+    n += f.layer.type === 'symbol' || f.layer.type === 'circle' ? 3 : 1;
+  }
+  return n;
+};
+
 class Renderizador {
   private map!: maplibregl.Map;
+  /** Decisiones del overlay que no deben cambiar de un fotograma a otro (esquina de la leyenda). */
+  private memoriaOverlay = new Map<string, string>();
   private cont: HTMLDivElement;
   readonly lienzo: HTMLCanvasElement;
   private ctx: CanvasRenderingContext2D;
@@ -272,7 +291,7 @@ class Renderizador {
     ctx.fillStyle = paletaDe(this.p.estilo, this.p.preset).espacio;
     ctx.fillRect(0, 0, lienzo.width, lienzo.height);
     componerMapa(ctx, this.map.getCanvas(), lienzo.width, lienzo.height, this.p.opciones, this.p.estilo);
-    pintarOverlay(ctx, lienzo.width, lienzo.height, this.p, t);
+    pintarOverlay(ctx, lienzo.width, lienzo.height, this.p, t, {datosEn: datosEnMapa(this.map), memoria: this.memoriaOverlay});
   }
 
   private async esperarListo() {

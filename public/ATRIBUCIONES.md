@@ -30,6 +30,7 @@ Los pictogramas se usan tal cual (solo se escalan y se tiñen). Nunca se usan se
 |---|---|---|
 | Oswald | Rótulos de las fichas de líder y de emblema | SIL OFL 1.1 (`OFL-Oswald.txt`) |
 | Inter | Interfaz y créditos | SIL OFL 1.1 (`OFL-Inter.txt`) |
+| Tinos negrita (latín, `Tinos-Bold.woff2`, de @fontsource/tinos 5.3.0) | Títulos de la leyenda de las capas temáticas | SIL OFL 1.1 (`OFL-Tinos.txt`) |
 
 ## Retratos de líderes
 

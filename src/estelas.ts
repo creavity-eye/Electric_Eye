@@ -95,8 +95,13 @@ void main() {
     float blanco = 1.7 * nucleo * k * (0.45 + 0.55 * junto) * smoothstep(0.36, 0.58, n) * (0.65 + 0.35 * n2);
     alfa = max(alfa, blanco * (0.6 + 0.4 * v));
     float kO = smoothstep(-0.02, 0.03, ds) * (1.0 - smoothstep(0.0, largo * 1.15, ds));
-    oscura = 0.42 * campana(x / (an * 1.3)) * kO * (0.45 + 0.55 * v);
+    // 0,22 y no 0,42: más oscura, la banda parecía humo sucio sobre la ruta.
+    oscura = 0.22 * campana(x / (an * 1.3)) * kO * (0.45 + 0.55 * v);
   }
+  // Parado, sin estela: con uVel = 0 quedaba espuma blanca al 60 % en popa, como si navegara.
+  float marcha = smoothstep(0.02, 0.15, uVel);
+  alfa *= marcha;
+  oscura *= marcha;
 
   // Espuma blanca encima del agua removida (composición «sobre»).
   float a = clamp(alfa, 0.0, 1.0) * 0.9;
