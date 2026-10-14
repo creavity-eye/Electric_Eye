@@ -171,7 +171,9 @@ const atender = (req, res) => {
   // Logo propio del usuario (solo en su ordenador): marca-propia.png en la carpeta de Electric Eye.
   if (ruta === '/marca-propia.png') {
     const propio = join(RAIZ, 'marca-propia.png');
-    if (!existsSync(propio)) return res.writeHead(404).end();
+    // Sin logo propio, 204 (sin contenido) y no 404: el editor lo pregunta al abrir y un 404 ensuciaba la consola
+    // («Failed to load resource») en todas las instalaciones.
+    if (!existsSync(propio)) return res.writeHead(204, {'Cache-Control': 'no-cache'}).end();
     res.writeHead(200, {'Content-Type': 'image/png', 'Cache-Control': 'no-cache'});
     return req.method === 'HEAD' ? res.end() : enviar(propio, res);
   }

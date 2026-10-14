@@ -5,7 +5,7 @@ import {dibujarBandera, hayBandera} from './banderas';
 import {cajaTinta, esSoldado, nombreIcono, silueta, soldadoPara} from './iconos';
 import {cargarFuentesLider, crearFichaLider, dibujarFichaEmblema, dibujarFichaLider, FICHA_LIDER, rotuloDe} from './lider';
 import {cortesDe, desfaseZoom, planoEn, planosDe, vistaEn} from './camara';
-import {CORTOS_ES, ESPACIADO_PAIS, tamanoPaisPx} from './estilos';
+import {CORTOS_ES, ESPACIADO_PAIS, filtroSinOcultos, tamanoPaisPx} from './estilos';
 import {fijarModelos, liberarCara, modeloPara, type Modelo3d} from './modelos3d';
 import {TAMANO_RELATIVO} from './modelos-reales';
 import {aplicarTematicas, olvidarTematicas} from './tematicas';
@@ -97,11 +97,11 @@ export const contornosPaises = () => geometrias;
  */
 const barridos = new Map<string, MultiPolygon | null>();
 const MAX_BARRIDOS = 400;
-const barrido = (iso: string, direccion: number, f: number): MultiPolygon | null => {
+const barrido = (iso: string, direccion: number, f: number, limite?: LonLat[]): MultiPolygon | null => {
   const fr = Math.round(Math.min(1, f) * 1000) / 1000 + (f >= 1 ? 1 : 0); // f ≥ 1: el país entero (ver barridoSinCache)
-  const clave = `${iso}|${direccion}|${fr}`;
+  const clave = `${iso}|${direccion}|${fr}|${limite?.length ? JSON.stringify(limite) : ''}`;
   if (barridos.has(clave)) return barridos.get(clave)!;
-  const r = barridoSinCache(iso, direccion, f >= 1 ? f : fr);
+  const r = barridoGeo(geometrias.get(iso), direccion, f >= 1 ? f : fr, limite);
   // Solo se guarda cuando la geometría del país ya está cargada (si no, null ahora y otra cosa luego).
   if (geometrias.has(iso)) {
     barridos.set(clave, r);
@@ -110,10 +110,36 @@ const barrido = (iso: string, direccion: number, f: number): MultiPolygon | null
   return r;
 };
 
-/** Parte del país ya "conquistada": todo lo que queda detrás de un frente recto que avanza. */
-const barridoSinCache = (iso: string, direccion: number, f: number): MultiPolygon | null => barridoGeo(geometrias.get(iso), direccion, f);
-/** El mismo barrido sobre cualquier contorno (épocas: la entidad de ese año, src/epocas.ts). Sin caché. */
-const barridoGeo = (geo: MultiPolygon | undefined, direccion: number, f: number): MultiPolygon | null => {
+/**
+ * Lado de un borde trazado a mano (territorio.limite): polígono que queda detrás de la polilínea (en sentido contrario a
+ * `direccion`, hacia donde avanza el frente). La línea se prolonga 40° por cada extremo y se cierra muy lejos por detrás.
+ */
+const ladoDeLimite = (limite: LonLat[], direccion: number): PolyClip => {
+  const ux = Math.sin((direccion * Math.PI) / 180);
+  const uy = Math.cos((direccion * Math.PI) / 180);
+  const prolonga = (a: LonLat, b: LonLat): [number, number] => {
+    const [dx, dy] = [b[0] - a[0], b[1] - a[1]];
+    const n = Math.hypot(dx, dy) || 1;
+    return [b[0] + (dx / n) * 40, b[1] + (dy / n) * 40];
+  };
+  const ini = prolonga(limite[1], limite[0]);
+  const fin = prolonga(limite[limite.length - 2], limite[limite.length - 1]);
+  const atras = (q: [number, number]): [number, number] => [q[0] - ux * 60, q[1] - uy * 60];
+  const anillo: [number, number][] = [ini, ...limite.map((q) => [q[0], q[1]] as [number, number]), fin, atras(fin), atras(ini), ini];
+  return [anillo];
+};
+
+/** El mismo barrido sobre cualquier contorno (épocas: la entidad de ese año, src/epocas.ts). Sin caché. Con `limite`
+ * (borde trazado a mano, p. ej. el Bug y el San en 1939), el barrido no pasa de esa línea. */
+const barridoGeo = (geo: MultiPolygon | undefined, direccion: number, f: number, limite?: LonLat[]): MultiPolygon | null => {
+  if (limite && limite.length >= 2 && geo?.length) {
+    try {
+      const recorte = polygonClipping.intersection(geo, ladoDeLimite(limite, direccion)) as MultiPolygon;
+      return barridoGeo(recorte, direccion, f);
+    } catch {
+      return null;
+    }
+  }
   if (!geo?.length || f <= 0) return null;
   const pts = geo.flatMap((pol) => pol[0]);
   const lon0 = (Math.min(...pts.map((q) => q[0])) + Math.max(...pts.map((q) => q[0]))) / 2;
@@ -592,6 +618,23 @@ export const registrarImagenes = (map: MapLibre) => {
       c.fillRect(0, 0, 16, 16);
     }));
     if (id.startsWith('ficha|')) añadirFicha2d(map, id);
+    // Punto de ciudad (estilos.ts): disco de 15 px de radio con filo por fuera, dibujado a 4× para que no se vea
+    // pixelado cuando crece de cerca. 'mm-punto|relleno|filo|grosor'.
+    if (id.startsWith('mm-punto|') && !map.hasImage(id)) {
+      const [, relleno, filo, g] = id.split('|');
+      const grosor = Number(g) || 2;
+      const lado = Math.ceil((15 + grosor) * 2 + 2);
+      map.addImage(id, lienzo(lado * 4, lado * 4, (c) => {
+        c.scale(4, 4);
+        c.beginPath();
+        c.arc(lado / 2, lado / 2, 15 + grosor / 2, 0, Math.PI * 2);
+        c.fillStyle = relleno;
+        c.fill();
+        c.lineWidth = grosor;
+        c.strokeStyle = filo;
+        c.stroke();
+      }), {pixelRatio: 4});
+    }
   };
   ['mm-flecha', 'mm-papel', 'mm-hueco'].forEach(añadir);
   // Resolvedor de imágenes que faltan: MapLibre lo llama antes de dar una imagen por perdida y lo conserva al cambiar de
@@ -787,7 +830,8 @@ const rotulosExtra = (map: MapLibre, p: Proyecto, t: number) => {
     for (const [id, orig, pleno] of [['mm-etiquetas-extra-v', 'paises-etiquetas-vecinos', 0], ['mm-etiquetas-extra', 'paises-etiquetas', 1]] as const) {
       const l = capas.find((x) => x.id === orig);
       if (!l || l.type !== 'symbol') continue;
-      map.addLayer({...l, id, source: 'mm-etiquetas-extra', filter: ['==', ['get', 'pleno'], pleno]} as LayerSpecification, 'paises-etiquetas');
+      map.addLayer({...l, id, source: 'mm-etiquetas-extra', filter: ['all', ['==', ['get', 'pleno'], pleno], filtroSinOcultos(p.opciones)]} as LayerSpecification,
+        'paises-etiquetas');
     }
   }
   const cont = map.getContainer();
@@ -952,7 +996,7 @@ const rotulosDeLaHistoria = (map: MapLibre, p: Proyecto, t: number) => {
   // El nombre entra cuando el país entra en la historia (su 'desde'), no desde el primer fotograma.
   const isos = [...new Set(p.elementos
     .filter((e) => !e.oculto && (e.tipo === 'pais' || e.tipo === 'territorio') && t >= e.desde && (e.hasta == null || t < e.hasta))
-    .map((e) => (e as {iso: string}).iso))].sort();
+    .map((e) => (e as {iso: string}).iso))].filter((i) => !p.opciones.ocultarRotulos?.includes(i)).sort();
   const capa = map.getLayer('paises-etiquetas');
   if (capa) {
     let reg = filtroOriginal.get(capa);
@@ -1254,7 +1298,7 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
         if (k <= 0) break;
         op *= k;
         const f = e.avance > 0 ? suave(Math.min(1, Math.max(0, (t - e.desde) / e.avance))) : 1;
-        const mp = barrido(e.iso, e.direccion, f * e.hasta_fraccion);
+        const mp = barrido(e.iso, e.direccion, f * e.hasta_fraccion, e.limite);
         if (mp && mp.length) {
           territorios.push({type: 'Feature', properties: {color: e.color, op: op * e.opacidad * (e.trama ? 0.25 : 1),
             borde: oscurecer(e.color, 0.8)}, geometry: {type: 'MultiPolygon', coordinates: mp}});

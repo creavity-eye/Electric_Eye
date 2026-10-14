@@ -648,6 +648,18 @@ export const opacidadPaisAtlas = (base = 0.56): ExpressionSpecification => {
   return ['step', ['zoom'], paradas[1], ...paradas.slice(2)] as unknown as ExpressionSpecification;
 };
 
+/**
+ * Filtro que deja fuera los rótulos de opciones.ocultarRotulos: países (ISO de Natural Earth, o id/nombre de la entidad
+ * de una época) y ciudades del mapa base (por nombre: 'Moscú' o 'Moscow'; se van el punto y el nombre). `true` si no
+ * hay ninguno.
+ */
+export const filtroSinOcultos = (o: Partial<OpcionesEstilo>): ExpressionSpecification | true => {
+  const lista = (o.ocultarRotulos ?? []).map((x) => String(x).trim()).filter(Boolean);
+  if (!lista.length) return true;
+  const lit = ['literal', lista];
+  return ['!', ['any', ...['iso', 'id', 'nombre', 'nombre_en'].map((k) => ['in', ['to-string', ['coalesce', ['get', k], '']], lit])]] as unknown as ExpressionSpecification;
+};
+
 const capasEtiquetas = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rot: NonNullable<PresetEstilo['rotulos']> = {},
   escPuntos = 1): LayerSpecification[] => {
   const capas: LayerSpecification[] = [];
@@ -675,37 +687,15 @@ const capasEtiquetas = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rot: NonNull
     // cada una con su desfase en em (positivo = derecha y abajo) para no pisar el punto de radio r em.
     const anclasCiudad = (r: number) => ['top-right', [-0.15, r], 'top', [0, r], 'bottom-right', [0.1, -r], 'bottom', [0, -r],
       'left', [r * 1.4, 0], 'right', [-r * 1.4, 0]];
+    // Punto y nombre en el MISMO símbolo (icono + texto, sin icon-optional ni text-optional): si el nombre no cabe, el
+    // punto tampoco sale. Con un círculo aparte quedaban puntos amarillos sin nombre (el círculo no entra en las
+    // colisiones). El icono es un disco con filo dibujado en capas.ts ('mm-punto|relleno|filo|grosor', 15 px de radio).
+    const radioIcono = 15;
+    const tamIcono = (k: number) => ['interpolate', ['exponential', 1.42], ['zoom'],
+      4, ['case', esCapital, RADIO_PUNTO[0] * k / radioIcono, RADIO_PUNTO[1] * k / radioIcono],
+      8, ['case', esCapital, RADIO_PUNTO[2] * k / radioIcono, RADIO_PUNTO[3] * k / radioIcono]];
     // Cada tramo de importancia entra a su zoom; los rangos no se solapan (si no, se duplican).
     const capa = (sufijo: string, minzoom: number, minRank: number, maxRank: number): LayerSpecification[] => [
-      // Atlas: caja de choque del punto (un círculo no entra en la detección de choques). Invisible, siempre puesta y
-      // encima de los países: el rótulo de país se aparta del punto en vez de pasarle por encima.
-      ...(atlas ? [{id: `ciudades-choque-${sufijo}`, type: 'symbol', source: 'ne-ciudades', minzoom,
-        filter: ['all', ['>=', ['get', 'rank'], minRank], ['<=', ['get', 'rank'], maxRank]],
-        layout: {'icon-image': 'mm-hueco', 'icon-allow-overlap': true, 'icon-ignore-placement': false, 'icon-padding': 1,
-          'icon-pitch-alignment': 'map', 'icon-rotation-alignment': 'map',
-          // Lado = diámetro del punto (la imagen mide 16 px).
-          'icon-size': ['interpolate', ['exponential', 1.42], ['zoom'],
-            4, ['case', esCapital, RADIO_PUNTO[0] * escPuntos / 8, RADIO_PUNTO[1] * escPuntos / 8],
-            8, ['case', esCapital, RADIO_PUNTO[2] * escPuntos / 8, RADIO_PUNTO[3] * escPuntos / 8]]},
-        paint: {'icon-opacity': 0}} as LayerSpecification] : []),
-      {id: `ciudades-punto-${sufijo}`, type: 'circle', source: 'ne-ciudades', minzoom,
-        filter: ['all', ['>=', ['get', 'rank'], minRank], ['<=', ['get', 'rank'], maxRank]],
-        // Atlas: punto amarillo limón con filo negro que crece con el mapa (×1,42 por nivel): 11–13 px de ancho en
-        // planos generales y 37–44 de cerca, a 960. La capital es 1,5 veces una ciudad. Tumbado sobre el mapa.
-        paint: atlas
-          ? {'circle-color': c.ciudad, 'circle-pitch-alignment': 'map',
-            // Tamaño de pantalla, no de suelo: con 'map' el punto crecía con el escorzo y en primer plano llegaba a ~30 px
-            // (Viena en Europa 1945) aunque su nombre, que no crece igual, se descartara.
-            'circle-pitch-scale': 'viewport',
-            // En vertical (303 px CSS de ancho) todo se multiplica por escPuntos (lado corto / 540): si no, el punto
-            // de Taipéi ocupaba el 8 % del ancho del cuadro.
-            // 0,6 de lo medido al principio: a 35 px, Riad o Taipéi doblaban el punto de Kuwait City de la referencia.
-            'circle-radius': ['interpolate', ['exponential', 1.42], ['zoom'],
-              4, ['case', esCapital, RADIO_PUNTO[0] * escPuntos, RADIO_PUNTO[1] * escPuntos],
-              8, ['case', esCapital, RADIO_PUNTO[2] * escPuntos, RADIO_PUNTO[3] * escPuntos]],
-            'circle-stroke-color': '#000000', 'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 4, 0.9 * escPuntos, 8, 1.6 * escPuntos]}
-          : {'circle-color': c.ciudad, 'circle-radius': ['case', esCapital, 4.2, 3],
-            'circle-stroke-color': c.haloCiudad, 'circle-stroke-width': 1.2}},
       atlas
         // Atlas: Times negrita cursiva casi negra, sin halo, tumbada y pegada al punto. Lo más frecuente en la
         // referencia es debajo a la izquierda ('top-right' del texto en el punto). Las capitales no compiten por el
@@ -715,24 +705,30 @@ const capasEtiquetas = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rot: NonNull
         // escorzo; de ahí 1,5 veces lo que daría esa altura de pie. El texto cuelga justo bajo el punto, con su borde
         // derecho en el centro del punto (como Kuwait City, Tehran o Hanoi): el desfase vertical cubre el radio del
         // punto (0,36–0,48 em en la capital, 0,24–0,32 en las demás).
+        // Punto amarillo limón con filo negro que crece con el mapa (×1,42 por nivel); la capital es 1,5 veces una
+        // ciudad; en vertical todo se multiplica por escPuntos (lado corto / 540).
         ? {id: `ciudades-texto-${sufijo}`, type: 'symbol', source: 'ne-ciudades', minzoom,
-          filter: ['all', ['>=', ['get', 'rank'], minRank], ['<=', ['get', 'rank'], maxRank]],
+          filter: ['all', ['>=', ['get', 'rank'], minRank], ['<=', ['get', 'rank'], maxRank], filtroSinOcultos(o)],
           layout: {...plano, 'text-field': ['coalesce', nombre(o), ['get', 'nombre_local']], 'text-font': fCapital,
             'text-size': ['interpolate', ['exponential', 1.33], ['zoom'], 4, 13 * escPuntos, 8, 40 * escPuntos],
             'text-variable-anchor-offset': ['case', esCapital, ['literal', anclasCiudad(0.66)], ['literal', anclasCiudad(0.46)]],
             'text-max-width': 6, 'text-justify': 'auto',
             'symbol-sort-key': ['get', 'rank'], 'text-padding': 2,
+            'icon-image': `mm-punto|${c.ciudad}|#000000|2.2`, 'icon-size': tamIcono(escPuntos),
+            'icon-pitch-alignment': 'map', 'icon-rotation-alignment': 'map', 'icon-padding': 1,
             // Las capitales siempre salen, pero ocupan su sitio: el rótulo de país no puede pasarles por encima.
-            'text-allow-overlap': maxRank <= 1, 'text-ignore-placement': false},
-          paint: {'text-color': c.ciudadTexto, 'text-halo-width': 0}}
+            'text-allow-overlap': maxRank <= 1, 'icon-allow-overlap': maxRank <= 1,
+            'text-ignore-placement': false, 'icon-ignore-placement': false},
+          paint: {'text-color': c.ciudadTexto, 'text-halo-width': 0}} as unknown as LayerSpecification
         : {id: `ciudades-texto-${sufijo}`, type: 'symbol', source: 'ne-ciudades', minzoom,
-          filter: ['all', ['>=', ['get', 'rank'], minRank], ['<=', ['get', 'rank'], maxRank]],
+          filter: ['all', ['>=', ['get', 'rank'], minRank], ['<=', ['get', 'rank'], maxRank], filtroSinOcultos(o)],
           layout: {'text-field': ['coalesce', nombre(o), ['get', 'nombre_local']], 'text-font': ['case', esCapital, ['literal', fCapital], ['literal', fCiudad]],
             'text-size': ['interpolate', ['linear'], ['zoom'], 3, 11, 8, 16],
             'text-anchor': 'left',
             'text-offset': [0.6, 0], 'symbol-sort-key': ['get', 'rank'], 'text-padding': 4,
-            'text-variable-anchor': ['left', 'right', 'top', 'bottom']},
-          paint: {'text-color': c.ciudadTexto, 'text-halo-color': c.haloCiudad, 'text-halo-width': 1.4}},
+            'text-variable-anchor': ['left', 'right', 'top', 'bottom'],
+            'icon-image': `mm-punto|${c.ciudad}|${c.haloCiudad}|5`, 'icon-size': ['case', esCapital, 4.2 / radioIcono, 3 / radioIcono]},
+          paint: {'text-color': c.ciudadTexto, 'text-halo-color': c.haloCiudad, 'text-halo-width': 1.4}} as unknown as LayerSpecification,
     ];
     // El atlas es sobrio: solo capitales y grandes ciudades, como en la referencia.
     if (atlas) ciudades.push(...capa('a', 2.5, 0, 1), ...capa('b', 5, 2, 3));
@@ -762,7 +758,7 @@ const capasEtiquetas = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rot: NonNull
       'symbol-sort-key': ['coalesce', ['get', 'min_label'], 5], 'text-padding': 6,
     } as SymbolLayerSpecification['layout'];
     // Fuera bases militares, glaciares y territorios diminutos (min_label ≥ 6 en Natural Earth).
-    const filtro: ExpressionSpecification = ['<', ['coalesce', ['get', 'min_label'], 5], 6];
+    const filtro = ['all', ['<', ['coalesce', ['get', 'min_label'], 5], 6], filtroSinOcultos(o)] as unknown as ExpressionSpecification;
     if (atlas) {
       // Atlas, en dos capas. Los vecinos (todos los que no son de la historia) entran según su min_label y el zoom, a
       // tamaño según su rango, y compiten por el sitio: un plano general ya no amontona LUXEMBURGO sobre REPÚBLICA

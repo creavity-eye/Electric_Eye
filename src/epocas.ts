@@ -10,9 +10,9 @@
 // pintarEpocas y conCreditosEpocas, exportar.ts y main.ts a precargarEpocas.
 
 import polygonClipping, {type MultiPolygon} from 'polygon-clipping';
-import type {FilterSpecification, GeoJSONSource, LayerSpecification, Map as MapLibre} from 'maplibre-gl';
+import type {ExpressionSpecification, FilterSpecification, GeoJSONSource, LayerSpecification, Map as MapLibre} from 'maplibre-gl';
 import {visibilidad} from './geo';
-import {BANDOS, paletaDe} from './estilos';
+import {BANDOS, filtroSinOcultos, paletaDe} from './estilos';
 import type {ElemFrente, ElemPais, ElemTerritorio, Elemento, LonLat, OpcionesEstilo, Proyecto} from './proyecto';
 
 type FC = GeoJSON.FeatureCollection;
@@ -425,7 +425,7 @@ const crearCapas = (map: MapLibre, p: Proyecto) => {
           : ['interpolate', ['linear'], ['zoom'], 1, 0.8, 5, 1.3, 9, 2.2]}}, bordesAntes);
     // Rótulos: copias de los del mapa actual (misma letra, tamaño por holgura y aparición por zoom) sobre los puntos de
     // rótulo de la época. 'pleno' = los de la historia; 'vecinos' = el resto (en el atlas, más pequeños y según zoom).
-    const filtroRotulo: FilterSpecification = ['==', ['get', 'tipo'], 'rotulo'];
+    const filtroRotulo = ['all', ['==', ['get', 'tipo'], 'rotulo'], filtroSinOcultos(p.opciones)] as FilterSpecification;
     for (const [nombre, orig] of [['vecinos', 'paises-etiquetas-vecinos'], ['pleno', 'paises-etiquetas']] as const) {
       const l = copia(orig);
       if (!l || l.type !== 'symbol') continue;
@@ -468,7 +468,7 @@ const ROTULOS_MODERNOS = ['paises-etiquetas', 'paises-etiquetas-vecinos', 'mm-et
  * Crimea. `barrido` y `geometrias` son los de capas.ts (frente recto que avanza; contornos 1:50m por ISO).
  */
 export const aplicarEpocas = (map: MapLibre, p: Proyecto, t: number, ayuda: {
-  barrido: (geo: MultiPolygon | undefined, direccion: number, f: number) => MultiPolygon | null;
+  barrido: (geo: MultiPolygon | undefined, direccion: number, f: number, limite?: [number, number][]) => MultiPolygon | null;
   geometrias: Map<string, MultiPolygon>;
   oscurecer: (hex: string, k: number) => string;
 }) => {
@@ -540,7 +540,7 @@ export const aplicarEpocas = (map: MapLibre, p: Proyecto, t: number, ayuda: {
         const ind = indiceDe(capa.anio)!;
         const geo = ids.flatMap((id) => ind.entidades.get(id)?.geo ?? []);
         const f = e.avance > 0 ? suave(Math.min(1, Math.max(0, (t - e.desde) / e.avance))) : 1;
-        const mp = ayuda.barrido(geo, e.direccion, f * e.hasta_fraccion);
+        const mp = ayuda.barrido(geo, e.direccion, f * e.hasta_fraccion, e.limite);
         if (mp?.length) {
           extra.push({type: 'Feature', properties: {color: e.color, op: op * e.opacidad * peso, borde: 0},
             geometry: {type: 'MultiPolygon', coordinates: mp}});
@@ -556,7 +556,7 @@ export const aplicarEpocas = (map: MapLibre, p: Proyecto, t: number, ayuda: {
     if (historia.join('|') !== est.historia[s].join('|')) {
       est.historia[s] = historia;
       const enHistoria: FilterSpecification = ['in', ['get', 'id'], ['literal', historia]];
-      const esRotulo: FilterSpecification = ['==', ['get', 'tipo'], 'rotulo'];
+      const esRotulo = ['all', ['==', ['get', 'tipo'], 'rotulo'], filtroSinOcultos(p.opciones)] as unknown as ExpressionSpecification;
       if (map.getLayer(`${src}-rotulos-vecinos`)) {
         map.setFilter(`${src}-rotulos-vecinos`, ['all', esRotulo, ['!', enHistoria]]);
         map.setFilter(`${src}-rotulos-pleno`, ['all', esRotulo, enHistoria]);

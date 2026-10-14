@@ -132,7 +132,7 @@ const completar = (e, p, avisos) => {
     case 'territorio':
       return {...base, tipo: 'territorio', nombre: e.nombre ?? `Avance en ${NOMBRES.get(e.pais) ?? e.pais}`, iso: e.pais, color: color(e.color, BANDOS.aliado),
         opacidad: e.opacidad ?? 1, direccion: e.direccion ?? 0, avance: e.avance ?? 3, hasta_fraccion: e.hasta_fraccion ?? 1,
-        fundido: e.fundido ?? 0.3, ...epoca, ...bando, ...(e.trama ? {trama: true, ...(e.color2 ? {color2: color(e.color2, BANDOS.adversario)} : {})} : {})};
+        fundido: e.fundido ?? 0.3, ...epoca, ...bando, ...(e.limite ? {limite: e.limite} : {}), ...(e.trama ? {trama: true, ...(e.color2 ? {color2: color(e.color2, BANDOS.adversario)} : {})} : {})};
     case 'epoca':
       return {...base, tipo: 'epoca', nombre: `Época ${e.anio}`, anio: e.anio, fundido: e.fundido ?? 1.5, ...(e.rotulos === false ? {rotulos: false} : {})};
     case 'frente':

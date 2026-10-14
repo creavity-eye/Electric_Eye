@@ -218,7 +218,8 @@ const completar = async (e, ctx = {p: {camara: [], estilo: 'atlas'}, avisos: [],
       const r = resolverIso(e.pais ?? e.iso);
       return {...base, tipo: 'territorio', nombre: e.nombre ?? `Avance en ${r.nombre}`, iso: r.iso, color: color(e.color, BANDOS.aliado),
         opacidad: e.opacidad ?? 1, direccion: e.direccion ?? 0, avance: e.avance ?? 3, hasta_fraccion: e.hasta_fraccion ?? 1,
-        fundido: e.fundido ?? 0.3, ...(e.trama ? {trama: true, ...(e.color2 ? {color2: color(e.color2, BANDOS.adversario)} : {})} : {})};
+        fundido: e.fundido ?? 0.3, ...(Array.isArray(e.limite) && e.limite.length >= 2 ? {limite: e.limite} : {}),
+        ...(e.trama ? {trama: true, ...(e.color2 ? {color2: color(e.color2, BANDOS.adversario)} : {})} : {})};
     }
     case 'ficha': {
       const forma = ['peana', 'unidad'].includes(e.forma) ? e.forma : 'hexagono';
@@ -507,10 +508,13 @@ servidor.registerTool('nuevo_proyecto', {
 });
 
 servidor.registerTool('configurar_estilo', {
-  title: 'Configurar estilo', description: 'Cambia estilo y opciones (globo, relieve, terreno3d, exageracion, rios, mares, ciudades, provincias, etiquetasPaises, grano, vineta, desenfoque, etalonaje, idioma), duración, fps o fuente.',
+  title: 'Configurar estilo', description: 'Cambia estilo y opciones (globo, relieve, terreno3d, exageracion, rios, mares, ciudades, provincias, etiquetasPaises, grano, vineta, desenfoque, etalonaje, idioma, ' +
+    'ocultarRotulos: lista de ISO-3, entidades de época o ciudades cuyo rótulo automático no se pinta, p. ej. ["VNM", "North Vietnam", "Moscú"]; ' +
+    'pon tú un texto en su lugar si hace falta), duración, fps o fuente.',
   inputSchema: {
     estilo: z.enum(['atlas', 'documental', 'geopolitico', 'realista', 'noche', 'luces', 'minimal', 'satelite', 'calles']).optional(),
-    opciones: z.record(z.any()).optional(), duracion: z.number().optional(), fps: z.number().optional(), fuente: z.string().optional(),
+    opciones: z.record(z.any()).optional().describe('Opciones del estilo. ocultarRotulos: string[] (ISO-3, entidad de época o ciudad).'),
+    duracion: z.number().optional(), fps: z.number().optional(), fuente: z.string().optional(),
   },
 }, async (a) => {
   const p = await proyectoActual();

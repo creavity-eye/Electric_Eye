@@ -135,6 +135,12 @@ export type ElemTerritorio = Base & {
   /** Épocas (src/epocas.ts): el barrido avanza sobre la entidad de ese año (o de la época activa). */
   epoca?: number;
   bando?: string;
+  /**
+   * Borde trazado a mano (lista de puntos [lon, lat], aproximado): el territorio es la parte del país que queda detrás de
+   * esta línea (en sentido contrario a `direccion`) en vez de detrás de una recta. P. ej. la línea germano-soviética de
+   * 1939 por el Narew, el Bug y el San.
+   */
+  limite?: LonLat[];
 };
 
 /** Época: el mapa se pinta y rotula con las fronteras de un año. Dos épocas seguidas se funden (fundido = transición). */
@@ -378,6 +384,11 @@ export type OpcionesEstilo = {
   desenfoqueMovimiento?: boolean;
   /** Etalonaje de archivo para épocas antiguas: sepia suave y grano mínimo, sin perder nitidez (0–1; src/epocas.ts). */
   archivo?: number;
+  /**
+   * Rótulos automáticos de país que no se pintan: códigos ISO (['VNM']) o, en una época, el id o el nombre de la
+   * entidad ('North Vietnam', 'Vietnam del Sur'). Para poner en su lugar un rótulo propio ('texto') bien colocado.
+   */
+  ocultarRotulos?: string[];
   /** Unidades, fichas y peanas como piezas 3D de verdad (por defecto, sí). */
   modelos3d?: boolean;
   idioma: 'es' | 'en';

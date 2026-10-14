@@ -1685,7 +1685,8 @@ const trabajo: {fase: string; hecho: number; total: number; ruta: string | null;
 iniciarChat();
 // Imagen propia como icono y logo (marca-propia.png en la carpeta de Electric Eye; no se sube a GitHub).
 void fetch('/marca-propia.png', {method: 'HEAD', cache: 'no-store'}).then((r) => {
-  if (!r.ok || !(r.headers.get('content-type') ?? '').startsWith('image/')) return;
+  // Sin logo propio el servidor responde 204 (servidor/iniciar.mjs).
+  if (r.status !== 200 || !(r.headers.get('content-type') ?? '').startsWith('image/')) return;
   $<HTMLImageElement>('logo-marca').src = '/marca-propia.png';
   ($('favicon') as HTMLLinkElement).href = '/marca-propia.png';
   ($('favicon') as HTMLLinkElement).type = 'image/png';

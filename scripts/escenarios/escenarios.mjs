@@ -48,6 +48,14 @@ const paralela = (linea, km) => linea.map((p, i) => {
 // Frente del Donbás el 13-10-2026 (DeepStateMap, public/data/historico/frente-2026-10-13.geojson), de Pokrovsk a Lyman.
 const FRENTE_DONBAS = [[37.1, 48.39], [37.25, 48.456], [37.437, 48.488], [37.64, 48.526], [37.782, 48.628], [37.827, 48.747],
   [37.88, 48.839], [37.966, 48.938]];
+// Línea germano-soviética del 28-9-1939, trazada a mano y APROXIMADA (±10–15 km): Pisa, Narew hasta el Bug, Bug aguas
+// arriba hasta Krystynopol, de ahí al San y San aguas arriba hasta los Cárpatos. Lugares de paso: Nowogród, Pułtusk,
+// Serock, Brok, Drohiczyn, Brest, Włodawa, Sokal, Krystynopol, Radymno, Przemyśl, Sanok, Lesko.
+const LINEA_1939 = [[21.85, 53.5], [21.88, 53.23], [21.57, 53.08], [21.4, 52.88], [21.08, 52.7], [21.05, 52.52], [21.46, 52.59],
+  [21.86, 52.69], [22.03, 52.7], [22.66, 52.4], [23.2, 52.25], [23.65, 52.08], [23.6, 51.75], [23.55, 51.55], [23.8, 51.17],
+  [23.9, 50.8], [24.15, 50.6], [24.28, 50.48], [24.23, 50.38], [23.7, 50.3], [23.2, 50.15], [22.85, 50.0], [22.77, 49.78],
+  [22.5, 49.8], [22.23, 49.78], [22.2, 49.56], [22.33, 49.47], [22.55, 49.25], [22.67, 49.02]];
+
 // Línea de demarcación militar provisional de 1954 (río Ben Hai; vietnam-1956.geojson, trazado aproximado ±3 km).
 const LINEA_17 = [[107.1378, 17.005], [107.05, 17.0], [106.95, 16.99], [106.85, 16.98], [106.75, 16.99], [106.62, 17.0], [106.4091, 17.0]];
 
@@ -435,7 +443,11 @@ export const ESCENARIOS = [
       {tipo: 'fecha', texto: '', desde: 4.2, fundido: 0.4},
       {tipo: 'leyenda', desde: 1.2},
       {tipo: 'pais', pais: 'Alemania (zonas de ocupación)', epoca: 1945, color: 'neutral', bando: 'Alemania vencida', desde: 0.9, hasta: 12.6},
-      {tipo: 'pais', pais: 'URSS', epoca: 1945, color: 'adversario', bando: 'URSS y su zona', desde: 1.6},
+      // La URSS de 1945 incluye el este de la Polonia de 1938 (Kresy): en el vistazo a 1938 se cambia por la de 1938. Con
+      // las dos a la vez, el borde de la de 1945 (≈ línea Curzon) cruzaba «Polonia en 1938» como una raya interior.
+      {tipo: 'pais', pais: 'URSS', epoca: 1945, color: 'adversario', bando: 'URSS y su zona', desde: 1.6, hasta: 18.4},
+      {tipo: 'pais', pais: 'URSS', epoca: 1938, color: 'adversario', bando: 'URSS y su zona', desde: 18.4, hasta: 20.8},
+      {tipo: 'pais', pais: 'URSS', epoca: 1945, color: 'adversario', bando: 'URSS y su zona', desde: 20.8},
       ...paises(['Reino Unido', 'Francia', 'Bélgica', 'Países Bajos', 'Luxemburgo'], 'aliado', 2.2, {epoca: 1945, bando: 'Aliados occidentales y sus zonas'}, 0.08),
       {tipo: 'hilera', puntos: [[11.5, 52.05], [12.15, 51.75], [12.85, 51.45], [13.6, 50.95]], n: 14, color: 'aliado', icono: 'soldado', bandera: 'USA', desde: 6.6, hasta: 12},
       {tipo: 'hilera', puntos: [[11.85, 52.3], [12.6, 51.95], [13.25, 51.7], [13.95, 51.2]], n: 14, color: 'adversario', icono: 'soldado', desde: 7.2, hasta: 12},
@@ -586,9 +598,9 @@ export const ESCENARIOS = [
       ...paises(['Reino Unido', 'Francia'], 'aliado', 3.4, {epoca: 1938, bando: 'Aliados', hasta: 12.4}, 0.2),
       {tipo: 'pais', pais: 'Reino Unido', epoca: 1938, color: 'aliado', bando: 'Aliados', desde: 12.4, hasta: 34.6, fundido: 0},
       {tipo: 'territorio', nombre: 'Polonia ocupada por Alemania (aprox.)', pais: 'Polonia', epoca: 1938, color: 'adversario', bando: 'Eje y territorio que controla',
-        direccion: 90, frente: [22.9, 52], avance: 2.0, desde: 5.4, hasta: 34.6},
+        direccion: 90, limite: LINEA_1939, avance: 2.0, desde: 5.4, hasta: 34.6},
       {tipo: 'territorio', nombre: 'Polonia ocupada por la URSS (aprox.)', pais: 'Polonia', epoca: 1938, color: 'neutro', bando: 'URSS (pacto con Alemania)',
-        direccion: 270, frente: [22.9, 52], avance: 1.6, desde: 7.6, hasta: 16.6},
+        direccion: 270, limite: LINEA_1939, avance: 1.6, desde: 7.6, hasta: 16.6},
       {tipo: 'texto', en: [19.4, 50.2], texto: 'Septiembre de 1939 · reparto aprox.', tamano: 18, desde: 6.0, hasta: 10, v: {tamano: 12, texto: 'Sep. 1939 · reparto aprox.'}},
       {tipo: 'ruta', puntos: [[5.6, 50.1], [4.95, 49.7], [3.2, 49.9], [1.8, 50.15]], estilo: 'ataque', anchoKm: 60, color: 'adversario', trazo: 2.4, desde: 10.4, hasta: 16},
       {tipo: 'territorio', nombre: 'Francia ocupada (aprox.)', pais: 'Francia', epoca: 1938, color: 'adversario', bando: 'Eje y territorio que controla', direccion: 180,
@@ -597,7 +609,7 @@ export const ESCENARIOS = [
       {tipo: 'texto', en: [3.0, 45.6], texto: 'Francia de Vichy', tamano: 16, desde: 13.8, hasta: 16, v: {tamano: 11}},
       ...paises(['URSS', 'Estonia', 'Letonia', 'Lituania'], 'aliado', 16.4, {epoca: 1938, bando: 'Aliados', hasta: 34.6}, 0.05),
       {tipo: 'territorio', nombre: 'Este de Polonia, soviético desde 1939 (aprox.)', pais: 'Polonia', epoca: 1938, color: 'aliado', bando: 'Aliados',
-        direccion: 270, frente: [22.9, 52], avance: 0, desde: 16.4, hasta: 34.6},
+        direccion: 270, limite: LINEA_1939, avance: 0, desde: 16.4, hasta: 34.6},
       // Aliados de Alemania que firmaron el Pacto Tripartito en 1940–1941.
       ...paises(['Rumania', 'Hungría', 'Bulgaria'], 'adversario', 16.6, {epoca: 1938, bando: 'Eje y territorio que controla', hasta: 34.6}, 0.1),
       {tipo: 'ruta', puntos: [[21.6, 55.6], [24.5, 56.8], [28.3, 58.3], [30.3, 59.93]], estilo: 'ataque', anchoKm: 80, color: 'adversario', trazo: 3, desde: 17.2, hasta: 22},
@@ -622,7 +634,7 @@ export const ESCENARIOS = [
     vertical: ['Barbarroja (plano 4) en 9:16: las tres flechas apiladas de norte a sur.',
       'Normandía: cinco playas en horizontal no caben en 1080 de ancho → Utah y Sword rozan los bordes.', 'Rótulos de fecha a 13 px.'],
     inciertos: ['Fronteras de 1938: Bohemia y Moravia fueron protectorado alemán desde marzo de 1939 y Eslovaquia, estado cliente; Albania, ocupada por Italia en abril de 1939. Se pintan como territorio del Eje.',
-      'Reparto de Polonia como dos barridos rectos a 22,9° E: la línea germano-soviética real seguía el Narew, el Bug y el San (aprox.).',
+      'Reparto de Polonia: la línea germano-soviética del 28-9-1939 (Pisa, Narew, Bug y San) está trazada a mano: aproximada, ±10–15 km.',
       'Francia ocupada: barrido recto hasta 46,9° N; la línea de demarcación real bajaba por la costa atlántica hasta España.',
       'Bálticos: independientes en 1939, anexionados por la URSS en 1940; aquí van con la URSS desde 1941.',
       'Color de la URSS: gris en 1939–41 (pacto Mólotov-Ribbentrop) y verde (aliada) desde 1941.',
@@ -637,7 +649,9 @@ export const ESCENARIOS = [
   {
     id: 'vietnam-1956', numero: 9, titulo: 'Vietnam, 1956', subtitulo: 'Las elecciones que nunca llegaron',
     tesis: 'En 1956 Vietnam debía reunificarse en las urnas; la elección nunca se celebró y la línea provisional del paralelo 17 se convirtió en frontera.',
-    opciones: {archivo: 0.35},
+    // Los rótulos automáticos de la época (VIETNAM DEL NORTE / DEL SUR, por su punto de rótulo de historical-basemaps)
+    // caían sobre Camboya y salían cortados en vertical: se ocultan y van como textos fijos, colocados plano a plano.
+    opciones: {archivo: 0.35, ocultarRotulos: ['VNM', 'North Vietnam', 'South Vietnam']},
     momento: 16.5,
     fuente: 'Natural Earth · Línea de demarcación: trazado aprox. (±3 km)',
     fuenteV: 'Natural Earth · Línea de 1954: aprox.',
@@ -674,6 +688,13 @@ export const ESCENARIOS = [
       {tipo: 'pais', pais: 'Vietnam del Sur', epoca: 1956, color: 'aliado', bando: 'Vietnam del Sur', desde: 13.0},
       {tipo: 'pais', pais: 'Laos', epoca: 1956, color: 'neutro', bando: 'Laos', desde: 12.4},
       {tipo: 'pais', pais: 'Camboya', epoca: 1956, color: 'neutral', bando: 'Camboya', desde: 12.4},
+      // Rótulos fijos de los dos Vietnam (los automáticos van ocultos: opciones.ocultarRotulos). Fuera en el plano de Saigón.
+      ...[[13.0, 25.4], [31.4, 44]].flatMap(([d, h]) => [
+        {tipo: 'texto', en: [105.75, 20.55], texto: 'Vietnam del Norte', mayusculas: true, espaciado: 0.18, tamano: 22, color: '#3B3226', desde: d, hasta: h,
+          v: {tamano: 13, texto: 'Vietnam\ndel Norte', en: [106.0, 20.45]}},
+        {tipo: 'texto', en: [107.75, 13.6], texto: 'Vietnam del Sur', mayusculas: true, espaciado: 0.18, tamano: 22, color: '#3B3226', desde: d + 0.4, hasta: h,
+          v: {tamano: 13, texto: 'Vietnam\ndel Sur', en: [107.95, 13.5]}},
+      ]),
       {tipo: 'ruta', nombre: 'Línea de demarcación', puntos: LINEA_17, color: 'bloque', discontinua: false, flecha: false, forma: 'recta', grosor: 5, trazo: 1.4, desde: 14.2},
       {tipo: 'texto', en: [108.9, 17.35], texto: 'Paralelo 17 · línea provisional', tamano: 18, cursiva: true, desde: 14.8, hasta: 25, v: {tamano: 12, texto: 'Paralelo 17', en: [108.2, 17.35]}},
       {tipo: 'ruta', nombre: 'Éxodo por mar', puntos: [[106.85, 20.65], [107.6, 19.6], [108.2, 17.6], [109.6, 15.0], [109.8, 12.6], [109.4, 11.1], [108.0, 10.2], [107.2, 10.25]],
@@ -769,6 +790,8 @@ export const ESCENARIOS = [
   {
     id: 'ucrania-2026', numero: 11, titulo: 'Ucrania, 2026', subtitulo: 'Una guerra por kilómetros',
     tesis: 'Más de cuatro años y medio después de la invasión a gran escala, la guerra se libra por kilómetros en el Donbás y por la energía en todo el país.',
+    // Moscú no sale en la historia y en el plano de los drones (centro 50,4° N) quedaba cortado en el borde de arriba.
+    opciones: {ocultarRotulos: ['Moscú']},
     momento: 11,
     fuente: 'Natural Earth · Drones: trayectorias esquemáticas',
     fuenteV: 'Natural Earth · Drones: esquema',

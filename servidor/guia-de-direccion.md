@@ -31,6 +31,10 @@ registro de CaspianReport). Los valores de esta guía están medidos en 263 foto
 - Mares y ciudades que no son capitales no salen solos: lo que el espectador debe leer lo pones tú (`pin` para una
   ciudad clave, `texto` para un mar o una región). Pocas palabras y solo lo que cuenta la pieza.
 - Otros estilos: solo se rotulan los países que intervienen (`pais` y `territorio`).
+- **Ocultar un rótulo automático**: `configurar_estilo({opciones: {ocultarRotulos: ["VNM", "North Vietnam", "Moscú"]}})`.
+  Vale el ISO-3 de un país de hoy, el id o el nombre de una entidad de época (North Vietnam / Vietnam del Norte) y el
+  nombre de una ciudad del mapa base (se van el punto y el nombre). Úsalo cuando el rótulo cae mal (sobre el vecino,
+  cortado en vertical) o no aporta, y pon en su lugar un `texto` colocado a mano en cada plano.
 
 ## Lenguaje visual (medido en la referencia)
 
@@ -293,6 +297,9 @@ Campos comunes: `desde` (s), `hasta` (s o null = hasta el final), `fundido` (s).
   cruzado de fronteras, rótulos y año. Mejor sobre un plano quieto.
 - **Frente con datos**: `frente_con_datos` (Ucrania, DeepStateMap, 4 fechas): el territorio avanza fecha a fecha, con línea de
   frente fina y dentado sutil, Ucrania con Crimea y rótulo de fecha. No inventes fechas: solo las de la serie.
+- **Borde trazado a mano** en un `territorio`: `limite: [[lon, lat], …]` (polilínea que cruza el país): el territorio es la
+  parte que queda detrás de esa línea (al contrario de `direccion`), no detrás de una recta. P. ej. la línea
+  germano-soviética de 1939 por el Narew, el Bug y el San. Es aproximado: dilo en el pie o en el nombre («(aprox.)»).
 - `archivo` 0,4–0,6 (sepia suave) solo para épocas antiguas. Los créditos (historical-basemaps GPL-3.0, DeepStateMap) se
   añaden solos a la línea de fuente; los datos son de escala mundial: no hagas zoom de detalle (> 6) sobre una frontera de época.
 
