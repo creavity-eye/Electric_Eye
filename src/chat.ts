@@ -72,7 +72,7 @@ export const iniciarChat = () => {
     const tic = window.setInterval(() => pintarEstado(), 1000);
     try {
       const r = await fetch('/api/chat', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({mensaje})});
-      if (!r.ok || !r.body) throw new Error(await r.text());
+      if (!r.ok || !r.body) throw new Error(r.status === 404 ? 'el servidor de chat no está en marcha en esta página' : `error ${r.status}`);
       const lector = r.body.getReader();
       const dec = new TextDecoder();
       let resto = '';
@@ -103,7 +103,7 @@ export const iniciarChat = () => {
         }
       }
     } catch (e) {
-      añadir('error', `No pude hablar con el servidor de Electric Eye. ¿Está abierta la ventana negra? (${(e as Error).message})`);
+      añadir('error', `No pude hablar con Electric Eye: ${(e as Error).message || 'el servidor no responde'}. Abre «Iniciar Electric Eye» y deja su ventana abierta.`);
     } finally {
       window.clearInterval(tic);
       pintarEstado(true);

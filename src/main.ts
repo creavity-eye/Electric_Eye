@@ -265,7 +265,9 @@ const irA = (nuevo: number, camara = true) => {
 // ── Línea de tiempo ───────────────────────────────────────────────────────────────
 const pistas = $('pistas');
 const filas = $('filas');
-const anchoPistas = () => pistas.clientWidth;
+// La columna de etiquetas (150 px) va en el relleno izquierdo de .pistas: el ancho útil es el resto.
+const ANCHO_ETIQUETAS = 150;
+const anchoPistas = () => pistas.clientWidth - ANCHO_ETIQUETAS;
 const xDe = (s: number) => (s / p.duracion) * anchoPistas();
 const tDe = (x: number) => Math.max(0, Math.min(p.duracion, (x / anchoPistas()) * p.duracion));
 const ajustarFps = (s: number) => Math.round(s * p.fps) / p.fps;
@@ -318,15 +320,20 @@ function renderLinea() {
     const r = el('div', {className: 'rombo' + (k.corte ? ' corte' : '') + (sel?.tipo === 'kf' && sel.id === k.id ? ' sel' : ''),
       title: `${k.corte ? 'Corte' : 'Keyframe'} ${fmt(k.t)}`});
     r.style.left = `${xDe(k.t)}px`;
+    r.dataset.id = k.id;
     r.addEventListener('pointerdown', (e) => {
+      // seleccionar() rehace la línea de tiempo: el rombo que se mueve es el nuevo, no el que recibió el clic.
       seleccionar({tipo: 'kf', id: k.id});
+      const vivo = filas.querySelector<HTMLElement>(`.rombo[data-id="${k.id}"]`) ?? r;
       const t0 = k.t;
       arrastrar(e, (dx) => {
         k.t = ajustarFps(Math.max(0, Math.min(p.duracion, t0 + (dx / anchoPistas()) * p.duracion)));
-        r.style.left = `${xDe(k.t)}px`;
+        vivo.style.left = `${xDe(k.t)}px`;
+        vivo.title = `${k.corte ? 'Corte' : 'Keyframe'} ${fmt(k.t)}`;
         irA(k.t);
       }, () => {
         confirmar();
+        renderLinea();
         renderInspector();
       });
     });
@@ -347,32 +354,40 @@ function renderLinea() {
     b.style.background = colorElemento(e);
     const tir = el('div', {className: 'tirador'});
     b.append(tir);
+    b.dataset.id = e.id;
+    // seleccionar() rehace la línea de tiempo: se mueve el bloque nuevo, no el que recibió el clic.
+    const bloqueVivo = () => filas.querySelector<HTMLElement>(`.bloque[data-id="${e.id}"]`) ?? b;
     b.addEventListener('pointerdown', (ev) => {
+      if ((ev.target as HTMLElement).classList.contains('tirador')) return;
       seleccionar({tipo: 'el', id: e.id});
+      const vb = bloqueVivo();
       const d0 = e.desde;
       const h0 = e.hasta;
       arrastrar(ev, (dx) => {
         const ds = (dx / anchoPistas()) * p.duracion;
         e.desde = ajustarFps(Math.max(0, Math.min(p.duracion - 0.1, d0 + ds)));
         if (h0 != null) e.hasta = ajustarFps(Math.max(e.desde + 0.1, h0 + (e.desde - d0)));
-        b.style.left = `${xDe(e.desde)}px`;
-        b.style.width = `${Math.max(6, xDe(e.hasta ?? p.duracion) - xDe(e.desde))}px`;
+        vb.style.left = `${xDe(e.desde)}px`;
+        vb.style.width = `${Math.max(6, xDe(e.hasta ?? p.duracion) - xDe(e.desde))}px`;
         aplicar(false);
       }, () => {
         confirmar();
+        renderLinea();
         renderInspector();
       });
     });
     tir.addEventListener('pointerdown', (ev) => {
       seleccionar({tipo: 'el', id: e.id});
+      const vb = bloqueVivo();
       const h0 = e.hasta ?? p.duracion;
       arrastrar(ev, (dx) => {
         const h = ajustarFps(Math.max(e.desde + 0.1, Math.min(p.duracion, h0 + (dx / anchoPistas()) * p.duracion)));
         e.hasta = h >= p.duracion - 1e-6 ? null : h;
-        b.style.width = `${Math.max(6, xDe(e.hasta ?? p.duracion) - xDe(e.desde))}px`;
+        vb.style.width = `${Math.max(6, xDe(e.hasta ?? p.duracion) - xDe(e.desde))}px`;
         aplicar(false);
       }, () => {
         confirmar();
+        renderLinea();
         renderInspector();
       });
     });
@@ -1184,6 +1199,7 @@ inpBuscar.addEventListener('keydown', (e) => {
 
 // ── Proyecto: nuevo, abrir, guardar, formato ──────────────────────────────────────
 function cargarProyecto(np: Proyecto, registrar = true) {
+  if (reproduciendo) alternarPlay(); // abrir otro proyecto (Demo, Abrir, Trabajos) no debe seguir reproduciendo
   const estiloCambia = np.estilo !== p.estilo || JSON.stringify(np.opciones) !== JSON.stringify(p.opciones);
   p = np;
   sel = null;
@@ -1317,7 +1333,10 @@ $<HTMLInputElement>('f-abrir').addEventListener('change', async (e) => {
   const f = (e.target as HTMLInputElement).files?.[0];
   if (!f) return;
   try {
-    cargarProyecto(normalizar(JSON.parse(await f.text())));
+    const datos = JSON.parse(await f.text()) as Record<string, unknown>;
+    // normalizar() rellena todo lo que falta: sin esta comprobación cualquier JSON «se abría» como un proyecto vacío.
+    if (!datos || typeof datos !== 'object' || !(Array.isArray(datos.elementos) || Array.isArray(datos.camara))) throw new Error('no es un proyecto');
+    cargarProyecto(normalizar(datos as unknown as Proyecto));
     avisar(`Abierto: ${f.name}`);
   } catch {
     avisar('Ese archivo no es un proyecto válido.');
@@ -1347,7 +1366,7 @@ const progreso = (hecho: number, total: number, fase: string) => {
   if (fase === 'Renderizando' && !inicioFotogramas) inicioFotogramas = ahora;
   const ritmo = inicioFotogramas && hecho >= 3 ? (ahora - inicioFotogramas) / 1000 / hecho : null;
   $('modal-prog').style.width = `${(hecho / total) * 100}%`;
-  $('modal-texto').textContent = `${fase} · ${hecho}/${total} fotogramas · ` +
+  $('modal-texto').textContent = (fase === 'Renderizando' ? `${fase} · ${hecho}/${total} fotogramas · ` : `${fase}… · `) +
     textoTiempo((ahora - inicioExport) / 1000, ritmo && fase === 'Renderizando' ? ritmo * (total - hecho) : null);
 };
 $('modal-cancelar').addEventListener('click', () => (cancelar = true));

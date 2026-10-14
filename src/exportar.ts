@@ -422,7 +422,7 @@ export const exportarVideo = async (
 ): Promise<{blob: Blob; extension: string; codec: string; calidad: ReturnType<typeof analizarCambios> & {hervor: ReturnType<typeof medirHervor>; reflejo: {t: number; r: number; eje: number}[]}; tarjeta: string; codificador: string}> => {
   const r = new Renderizador(p, anchoCss, vista);
   try {
-    progreso(0, 1, 'Cargando mapa');
+    progreso(0, 1, 'Cargando mapa'); // main.ts muestra esta fase sin contar fotogramas
     await r.iniciar();
 
     let formato: Mp4OutputFormat | WebMOutputFormat = new Mp4OutputFormat({fastStart: 'in-memory'});
