@@ -690,17 +690,18 @@ export const ESCENARIOS = [
       {tipo: 'pais', pais: 'Camboya', epoca: 1956, color: 'neutral', bando: 'Camboya', desde: 12.4},
       // Rótulos fijos de los dos Vietnam (los automáticos van ocultos: opciones.ocultarRotulos). Fuera en el plano de Saigón.
       ...[[13.0, 25.4], [31.4, 44]].flatMap(([d, h]) => [
-        {tipo: 'texto', en: [105.75, 20.55], texto: 'Vietnam del Norte', mayusculas: true, espaciado: 0.18, tamano: 22, color: '#3B3226', desde: d, hasta: h,
+        {tipo: 'texto', en: [104.9, 21.85], texto: 'Vietnam\ndel Norte', mayusculas: true, espaciado: 0.18, tamano: 20, color: '#3B3226', desde: d, hasta: h,
           v: {tamano: 13, texto: 'Vietnam\ndel Norte', en: [106.0, 20.45]}},
-        {tipo: 'texto', en: [107.75, 13.6], texto: 'Vietnam del Sur', mayusculas: true, espaciado: 0.18, tamano: 22, color: '#3B3226', desde: d + 0.4, hasta: h,
-          v: {tamano: 13, texto: 'Vietnam\ndel Sur', en: [107.95, 13.5]}},
+        {tipo: 'texto', en: [108.75, 13.1], texto: 'Vietnam\ndel Sur', mayusculas: true, espaciado: 0.18, tamano: 20, color: '#3B3226', desde: d + 0.4, hasta: h,
+          v: {tamano: 13, texto: 'Vietnam\ndel Sur', en: [108.3, 13.2]}},
       ]),
       {tipo: 'ruta', nombre: 'Línea de demarcación', puntos: LINEA_17, color: 'bloque', discontinua: false, flecha: false, forma: 'recta', grosor: 5, trazo: 1.4, desde: 14.2},
       {tipo: 'texto', en: [108.9, 17.35], texto: 'Paralelo 17 · línea provisional', tamano: 18, cursiva: true, desde: 14.8, hasta: 25, v: {tamano: 12, texto: 'Paralelo 17', en: [108.2, 17.35]}},
       {tipo: 'ruta', nombre: 'Éxodo por mar', puntos: [[106.85, 20.65], [107.6, 19.6], [108.2, 17.6], [109.6, 15.0], [109.8, 12.6], [109.4, 11.1], [108.0, 10.2], [107.2, 10.25]],
         color: 'aliado', discontinua: true, flecha: true, forma: 'recta', trazo: 5, movil: 'barco', desde: 19.2, hasta: 25.5, mar: true},
-      {tipo: 'texto', en: [111.0, 13.4], texto: 'Éxodo al sur · 1954–55', tamano: 18, desde: 20.2, hasta: 25.5, v: {tamano: 12, en: [109.9, 15.3], texto: 'Éxodo al sur'}},
-      {tipo: 'pin', en: [106.70, 10.78], texto: 'Saigón', color: 'aliado', estilo: 'capital', etiqueta: 'halo', desde: 25.6},
+      {tipo: 'texto', en: [112.4, 12.6], texto: 'Éxodo al sur · 1954–55', tamano: 18, desde: 20.2, hasta: 25.5, v: {tamano: 12, en: [111.0, 14.2], texto: 'Éxodo al sur'}},
+      {tipo: 'pin', en: [106.70, 10.78], texto: 'Saigón', color: 'aliado', estilo: 'capital', etiqueta: 'halo', desde: 25.6,
+        v: {hasta: 37}},  // En 9:16 el plano final aleja y el nombre pisaba «Vietnam del Sur» y Camboya.
       {tipo: 'texto', en: [106.7, 10.25], texto: 'Oct. 1955 · República de Vietnam', tamano: 18, desde: 26.2, hasta: 31, v: {tamano: 12, texto: 'República de Vietnam · 1955'}},
       {tipo: 'ficha', en: [106.95, 11.15], icono: 'mando', color: 'aliado', bandera: 'USA', desde: 27.0, hasta: 31},
       {tipo: 'texto', en: [107.35, 11.55], texto: 'Asesores de EE. UU.', tamano: 16, desde: 27.2, hasta: 31, v: {tamano: 11}},

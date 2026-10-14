@@ -525,13 +525,13 @@
    "hasta": 25.4,
    "oculto": false,
    "tipo": "texto",
-   "nombre": "Vietnam del Norte",
+   "nombre": "Vietnam\ndel Norte",
    "en": [
-    105.75,
-    20.55
+    104.9,
+    21.85
    ],
-   "texto": "Vietnam del Norte",
-   "tamano": 22,
+   "texto": "Vietnam\ndel Norte",
+   "tamano": 20,
    "color": "#3B3226",
    "mayusculas": true,
    "cursiva": false,
@@ -544,13 +544,13 @@
    "hasta": 25.4,
    "oculto": false,
    "tipo": "texto",
-   "nombre": "Vietnam del Sur",
+   "nombre": "Vietnam\ndel Sur",
    "en": [
-    107.75,
-    13.6
+    108.75,
+    13.1
    ],
-   "texto": "Vietnam del Sur",
-   "tamano": 22,
+   "texto": "Vietnam\ndel Sur",
+   "tamano": 20,
    "color": "#3B3226",
    "mayusculas": true,
    "cursiva": false,
@@ -563,13 +563,13 @@
    "hasta": 44,
    "oculto": false,
    "tipo": "texto",
-   "nombre": "Vietnam del Norte",
+   "nombre": "Vietnam\ndel Norte",
    "en": [
-    105.75,
-    20.55
+    104.9,
+    21.85
    ],
-   "texto": "Vietnam del Norte",
-   "tamano": 22,
+   "texto": "Vietnam\ndel Norte",
+   "tamano": 20,
    "color": "#3B3226",
    "mayusculas": true,
    "cursiva": false,
@@ -582,13 +582,13 @@
    "hasta": 44,
    "oculto": false,
    "tipo": "texto",
-   "nombre": "Vietnam del Sur",
+   "nombre": "Vietnam\ndel Sur",
    "en": [
-    107.75,
-    13.6
+    108.75,
+    13.1
    ],
-   "texto": "Vietnam del Sur",
-   "tamano": 22,
+   "texto": "Vietnam\ndel Sur",
+   "tamano": 20,
    "color": "#3B3226",
    "mayusculas": true,
    "cursiva": false,
@@ -720,8 +720,8 @@
    "tipo": "texto",
    "nombre": "Éxodo al sur · 1954–55",
    "en": [
-    111,
-    13.4
+    112.4,
+    12.6
    ],
    "texto": "Éxodo al sur · 1954–55",
    "tamano": 18,

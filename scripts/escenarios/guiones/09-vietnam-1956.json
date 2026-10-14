@@ -119,8 +119,8 @@
      "13.0 s · pais (aliado): Vietnam del Sur — Vietnam del Sur",
      "12.4 s · pais (neutro): Laos — Laos",
      "12.4 s · pais (neutral): Camboya — Camboya",
-     "13.0 s · texto (#3B3226): Vietnam del Norte",
-     "13.4 s · texto (#3B3226): Vietnam del Sur",
+     "13.0 s · texto (#3B3226): Vietnam\ndel Norte",
+     "13.4 s · texto (#3B3226): Vietnam\ndel Sur",
      "14.2 s · ruta (bloque): Línea de demarcación",
      "14.8 s · texto: Paralelo 17 · línea provisional"
     ]
@@ -210,8 +210,8 @@
     },
     "elementos": [
      "31.0 s · fecha: 1956",
-     "31.4 s · texto (#3B3226): Vietnam del Norte",
-     "31.8 s · texto (#3B3226): Vietnam del Sur",
+     "31.4 s · texto (#3B3226): Vietnam\ndel Norte",
+     "31.8 s · texto (#3B3226): Vietnam\ndel Sur",
      "31.4 s · pais (adversario): China — China y la URSS (apoyo al Norte)",
      "32.2 s · ruta (adversario): ",
      "32.6 s · texto: China y la URSS → Norte",

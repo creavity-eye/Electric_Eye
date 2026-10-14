@@ -546,8 +546,8 @@
    "tipo": "texto",
    "nombre": "Vietnam\ndel Sur",
    "en": [
-    107.95,
-    13.5
+    108.3,
+    13.2
    ],
    "texto": "Vietnam\ndel Sur",
    "tamano": 13,
@@ -584,8 +584,8 @@
    "tipo": "texto",
    "nombre": "Vietnam\ndel Sur",
    "en": [
-    107.95,
-    13.5
+    108.3,
+    13.2
    ],
    "texto": "Vietnam\ndel Sur",
    "tamano": 13,
@@ -720,8 +720,8 @@
    "tipo": "texto",
    "nombre": "Éxodo al sur",
    "en": [
-    109.9,
-    15.3
+    111,
+    14.2
    ],
    "texto": "Éxodo al sur",
    "tamano": 12,
@@ -734,7 +734,7 @@
   {
    "id": "e00n8",
    "desde": 25.6,
-   "hasta": null,
+   "hasta": 37,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Saigón",
