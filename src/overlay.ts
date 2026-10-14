@@ -2,6 +2,7 @@ import {visibilidad} from './geo';
 import {vistaEn} from './camara';
 import {contornosPaises, imagenCargada} from './capas';
 import {paletaDe} from './estilos';
+import {leyendaDe} from './tematicas';
 import type {ElemCifra, ElemGrafico, ElemRecorte, ElemSituacion, ElemTitulo, EstiloId, OpcionesEstilo, Proyecto} from './proyecto';
 
 // Capa 2D encima del mapa: títulos, fuente, grano de película y viñeta.
@@ -322,6 +323,19 @@ export const pintarOverlay = (ctx: CanvasRenderingContext2D, w: number, h: numbe
     if (op > 0) pintarTitulo(ctx, w, h, u, e, op, p.estilo === 'documental' || p.estilo === 'minimal', pal.acento);
   }
 
+  // Leyendas de las capas de áreas por clases (temperatura, lluvia, densidad…), apiladas a la izquierda.
+  let yLeyenda = vertical ? h * 0.16 : null;
+  let abajo = h - (atlas ? 250 : 120) * u;
+  for (const e of p.elementos) {
+    if (e.oculto || e.tipo !== 'capa') continue;
+    const op = visibilidad(t, e.desde, e.hasta, e.fundido) * e.opacidad;
+    const ley = op > 0 ? leyendaDe(e) : null;
+    if (!ley) continue;
+    const alto = pintarLeyenda(ctx, u, ley, op, 44 * u, yLeyenda, abajo);
+    if (yLeyenda != null) yLeyenda += alto + 16 * u;
+    else abajo -= alto + 16 * u;
+  }
+
   // Marca de agua (logo) abajo a la izquierda; con logo, la fuente pasa a la derecha.
   const logo = p.marca?.imagen ? imagenCargada(p.marca.imagen) : undefined;
   if (atlas) {
@@ -363,8 +377,58 @@ export const pintarOverlay = (ctx: CanvasRenderingContext2D, w: number, h: numbe
 };
 
 /**
+ * Leyenda de una capa por clases: panel de papel, título en versalitas y una muestra plana por clase (la de arriba, la
+ * mayor). Arriba en `y` o, si es null, apoyada en `abajo`. Devuelve su alto.
+ */
+const pintarLeyenda = (ctx: CanvasRenderingContext2D, u: number, ley: NonNullable<ReturnType<typeof leyendaDe>>, op: number,
+  x: number, y: number | null, abajo: number) => {
+  const pad = 16 * u;
+  const fila = 30 * u;
+  const tit = 20 * u;
+  ctx.save();
+  ctx.font = `600 ${Math.round(17 * u)}px ${SANS}`;
+  ctx.letterSpacing = `${1.6 * u}px`;
+  const anchoTit = ctx.measureText(ley.titulo.toUpperCase()).width;
+  ctx.font = `500 ${Math.round(19 * u)}px ${SANS}`;
+  ctx.letterSpacing = '0px';
+  const anchoTxt = Math.max(...ley.filas.map((f) => ctx.measureText(f.texto).width));
+  const w = Math.max(anchoTit, 34 * u + 12 * u + anchoTxt) + pad * 2;
+  const hh = pad * 2 + tit + 10 * u + ley.filas.length * fila - 6 * u;
+  const y0 = y ?? abajo - hh;
+  ctx.globalAlpha = op;
+  ctx.shadowColor = 'rgba(40,24,10,0.18)';
+  ctx.shadowBlur = 14 * u;
+  ctx.shadowOffsetY = 4 * u;
+  ctx.fillStyle = 'rgba(250,245,236,0.92)';
+  ctx.beginPath();
+  ctx.roundRect(x, y0, w, hh, 6 * u);
+  ctx.fill();
+  ctx.shadowColor = 'transparent';
+  ctx.fillStyle = '#2B231C';
+  ctx.textBaseline = 'top';
+  ctx.font = `600 ${Math.round(17 * u)}px ${SANS}`;
+  ctx.letterSpacing = `${1.6 * u}px`;
+  ctx.fillText(ley.titulo.toUpperCase(), x + pad, y0 + pad);
+  ctx.letterSpacing = '0px';
+  ctx.font = `500 ${Math.round(19 * u)}px ${SANS}`;
+  ctx.textBaseline = 'middle';
+  ley.filas.forEach((f, i) => {
+    const yy = y0 + pad + tit + 10 * u + i * fila;
+    ctx.fillStyle = f.color;
+    ctx.fillRect(x + pad, yy, 34 * u, fila - 8 * u);
+    ctx.strokeStyle = 'rgba(43,35,28,0.25)';
+    ctx.lineWidth = Math.max(1, u);
+    ctx.strokeRect(x + pad, yy, 34 * u, fila - 8 * u);
+    ctx.fillStyle = '#3A3028';
+    ctx.fillText(f.texto, x + pad + 46 * u, yy + (fila - 8 * u) / 2 + u);
+  });
+  ctx.restore();
+  return hh;
+};
+
+/**
  * Créditos del atlas, medidos en f_0156: logo propio abajo a la izquierda (caja 22–97 × 438–520 a 960: alto 0,154
- * del lado corto) y la línea de fuente SIEMPRE abajo a la derecha, cursiva blanca, sin sombra (caja 724–944 ×
+ * del lado corto) y la línea de fuente SIEMPRE abajo a la derecha, cursiva blanca con una sombra mínima (caja 724–944 ×
  * 501–516: «P» de 11 px de alto a 540, margen derecho 16 px). Abajo a la izquierda nunca va texto.
  */
 const pintarCreditosAtlas = (ctx: CanvasRenderingContext2D, w: number, h: number, u: number, p: Proyecto,
@@ -382,6 +446,10 @@ const pintarCreditosAtlas = (ctx: CanvasRenderingContext2D, w: number, h: number
     ctx.font = `italic 500 ${Math.round(30 * u)}px ${SANS}`;
     ctx.fillStyle = '#FFFFFF';
     ctx.globalAlpha = 0.92;
+    // Sombra de 1 px muy suave: sobre tierra clara la cursiva blanca se perdía (no se nota sobre el mar).
+    ctx.shadowColor = 'rgba(30,20,10,0.45)';
+    ctx.shadowBlur = 3 * u;
+    ctx.shadowOffsetY = 1 * u;
     ctx.textAlign = 'right';
     ctx.textBaseline = 'alphabetic';
     ctx.fillText(p.fuente, w - 32 * u, baseFuente);

@@ -398,6 +398,29 @@ export const precargarModelos = () => {
 
 // ── Capa de MapLibre ────────────────────────────────────────────────────────────────
 
+/** Mancha de contacto de un casco: elipse difusa (manga ×2,6, eslora ×1,08), negra al 0,35 en el centro. */
+let texContacto: THREE.CanvasTexture | null = null;
+const crearContacto = (manga: number) => {
+  if (!texContacto) {
+    const cv = document.createElement('canvas');
+    cv.width = cv.height = 64;
+    const c = cv.getContext('2d')!;
+    const g = c.createRadialGradient(32, 32, 0, 32, 32, 32);
+    g.addColorStop(0, 'rgba(0,0,0,1)');
+    g.addColorStop(0.55, 'rgba(0,0,0,0.75)');
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    c.fillStyle = g;
+    c.fillRect(0, 0, 64, 64);
+    texContacto = new THREE.CanvasTexture(cv);
+  }
+  const mat = new THREE.MeshBasicMaterial({map: texContacto, transparent: true, opacity: 0.35, depthWrite: false, color: '#0B1418'});
+  const o = new THREE.Mesh(new THREE.PlaneGeometry(Math.max(0.12, manga * 2 * 2.6), 1.08), mat);
+  o.position.z = 0.001;
+  o.renderOrder = -3;
+  o.frustumCulled = false;
+  return o;
+};
+
 type Instancia = {raiz: THREE.Object3D; giro: THREE.Object3D; modelo: THREE.Object3D; mats: THREE.Material[]; sombra: THREE.Mesh;
   estela: THREE.Mesh | null};
 
@@ -458,6 +481,9 @@ class Capa3d implements CustomLayerInterface {
     // Buques: estela de espuma en el marco del casco (gira con él).
     const estela = !pieza && modelo.userData.naval && !externo ? crearEstela(modelo.userData) : null;
     if (estela) giro.add(estela);
+    // Buques: sombra de contacto alargada bajo el casco (oscurece el agua pegada a la línea de flotación): sin ella
+    // parecían flotar sobre el mapa.
+    if (!pieza && modelo.userData.naval) giro.add(crearContacto((modelo.userData.manga as number | undefined) ?? 0.06));
     const raiz = new THREE.Group();
     raiz.add(giro, sombra);
     raiz.visible = false;

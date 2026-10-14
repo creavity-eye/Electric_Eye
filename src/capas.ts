@@ -7,7 +7,7 @@ import {cargarFuentesLider, crearFichaLider, dibujarFichaEmblema, dibujarFichaLi
 import {vistaEn} from './camara';
 import {fijarModelos, modeloPara, type Modelo3d} from './modelos3d';
 import {aplicarTematicas, olvidarTematicas} from './tematicas';
-import type {ElemPin, Elemento, Proyecto} from './proyecto';
+import type {ElemCapa, ElemPin, Elemento, Proyecto} from './proyecto';
 
 // ── Imágenes subidas (retratos de fichas, logo) ────────────────────────────────────
 // Se decodifican una vez antes de pintar: MapLibre necesita la imagen ya lista.
@@ -580,12 +580,33 @@ const rotulosDeLaHistoria = (map: MapLibre, p: Proyecto, t: number) => {
       reg = {orig: map.getFilter('paises-etiquetas'), clave: '\u0000'};
       filtroOriginal.set(capa, reg);
     }
-    const clave = activo && !vecinos ? isos.join(',') : '*';
-    if (reg.clave !== clave) {
-      reg.clave = clave;
-      map.setFilter('paises-etiquetas', (clave !== '*'
-        ? ['all', reg.orig ?? true, ['in', ['get', 'iso'], ['literal', isos]]]
-        : reg.orig) as FilterSpecification);
+    if (vecinos) {
+      // Atlas: la capa principal lleva solo los países de la historia (siempre visibles, tamaño pleno); los demás van en
+      // 'paises-etiquetas-vecinos' (entran por zoom y compiten por el sitio). Con una capa temática filtrada por países
+      // (bosques de Brasil, lluvia del Sahel) y solo rótulos de la historia, los vecinos se limitan a esos países.
+      const deCapas = activo ? [...new Set(p.elementos
+        .filter((e) => !e.oculto && e.tipo === 'capa' && t >= e.desde && (e.hasta == null || t < e.hasta))
+        .flatMap((e) => ((e as ElemCapa).filtro?.paises ?? []).map((i) => i.toUpperCase())))].sort() : [];
+      const clave = `${isos.join(',')}|${deCapas.join(',')}`;
+      if (reg.clave !== clave) {
+        reg.clave = clave;
+        map.setFilter('paises-etiquetas', ['in', ['get', 'iso'], ['literal', isos]] as FilterSpecification);
+        const capaV = map.getLayer('paises-etiquetas-vecinos');
+        if (capaV) {
+          let regV = filtroOriginal.get(capaV);
+          if (!regV) filtroOriginal.set(capaV, (regV = {orig: map.getFilter('paises-etiquetas-vecinos'), clave: ''}));
+          map.setFilter('paises-etiquetas-vecinos', ['all', regV.orig ?? true, ['!', ['in', ['get', 'iso'], ['literal', isos]]],
+            ...(deCapas.length ? [['in', ['get', 'iso'], ['literal', deCapas]]] : [])] as unknown as FilterSpecification);
+        }
+      }
+    } else {
+      const clave = activo ? isos.join(',') : '*';
+      if (reg.clave !== clave) {
+        reg.clave = clave;
+        map.setFilter('paises-etiquetas', (clave !== '*'
+          ? ['all', reg.orig ?? true, ['in', ['get', 'iso'], ['literal', isos]]]
+          : reg.orig) as FilterSpecification);
+      }
     }
   }
   for (const l of map.getStyle().layers) {

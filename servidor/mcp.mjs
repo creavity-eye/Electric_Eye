@@ -758,7 +758,9 @@ servidor.registerTool('anadir_capa', {
     'licencia se añaden a la línea de fuente. Filtra para que cuente la historia: países (ISO o nombre), categorías del catálogo, ' +
     'caja [oeste, sur, este, norte], valor mínimo o las N mayores (maximo). Estilo según tipo: lineas {grosor, fluir}, flujos {grosor, fluir (guiones, ' +
     'por defecto sí), animacion: guiones|particulas, flechas, ritmo}, areas {trama, borde}, puntos {radio, pulso, rotulos: N}, ' +
-    'calor {rampa: arena|azul|verde|granate, alcance}. Color: hex o bando; vacío = el sobrio de su tipo.',
+    'calor {rampa: ambar|arena|azul|verde|granate|termica|lluvia, alcance}; areas también {rampa, leyenda}. Las áreas por clases ' +
+    '(temperatura, lluvia, densidad) salen en rampa con leyenda, recortadas al mar. Pulso: no más de 10 puntos. ' +
+    'Color: hex o bando; vacío = el sobrio de su tipo.',
   inputSchema: {
     capa: z.string().describe('id del catálogo'), nombre: z.string().optional(), color: z.string().optional(),
     opacidad: z.number().min(0).max(1).optional(), como: z.enum(['lineas', 'areas', 'puntos', 'flujos', 'calor']).optional(),
@@ -768,7 +770,8 @@ servidor.registerTool('anadir_capa', {
     estilo: z.object({grosor: z.number().optional(), fluir: z.boolean().optional(), animacion: z.enum(['guiones', 'particulas']).optional(),
       flechas: z.boolean().optional(), ritmo: z.number().optional(), trama: z.boolean().optional(), borde: z.boolean().optional(),
       radio: z.number().optional(), pulso: z.boolean().optional(), rotulos: z.number().int().optional(),
-      rampa: z.enum(['arena', 'azul', 'verde', 'granate']).optional(), alcance: z.number().optional()}).optional(),
+      rampa: z.enum(['ambar', 'arena', 'azul', 'verde', 'granate', 'termica', 'lluvia']).optional(), leyenda: z.boolean().optional(),
+      alcance: z.number().optional()}).optional(),
     desde: z.number().default(0), hasta: z.number().nullable().optional(), fundido: z.number().optional(),
     revela: z.number().min(0).optional().describe('segundos del revelado (por defecto 2; 0 = de golpe)'),
     direccion: z.number().optional().describe('hacia dónde avanza el barrido, grados (0 = norte, 90 = este)'),

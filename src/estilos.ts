@@ -2,9 +2,11 @@ import type {
   ExpressionSpecification,
   LayerSpecification,
   SourceSpecification,
+  SymbolLayerSpecification,
   StyleSpecification,
 } from 'maplibre-gl';
 import type {EstiloId, OpcionesEstilo, PresetEstilo} from './proyecto';
+import {ALTO_REFERENCIA, anchoReferencia} from './camara';
 
 // ── Fuentes externas (gratuitas, sin clave). Cada una con su atribución. ──────────
 export const FUENTES = {
@@ -200,9 +202,18 @@ const nombre = (o: OpcionesEstilo): ExpressionSpecification =>
     ? ['coalesce', ['get', 'nombre'], ['get', 'nombre_en'], '']
     : ['coalesce', ['get', 'nombre_en'], ['get', 'nombre'], ''];
 
+/** Abreviaturas de atlas para los nombres de país más largos (solo en español: los ingleses ya vienen cortos). */
+const CORTOS_ES: Record<string, string> = {
+  COD: 'RD del Congo', CAF: 'Rep. Centroafricana', COG: 'Rep. del Congo', ARE: 'Emiratos Árabes', CYN: 'Chipre del Norte',
+  FSM: 'Micronesia', VCT: 'San Vicente', KNA: 'San Cristóbal', BIH: 'Bosnia', DOM: 'Rep. Dominicana',
+};
+const nombreCorto = (o: OpcionesEstilo): ExpressionSpecification => o.idioma === 'es'
+  ? ['match', ['get', 'iso'], ...Object.entries(CORTOS_ES).flat(), nombre(o)] as unknown as ExpressionSpecification
+  : nombre(o);
+
 /** Fuentes de datos propias del portal (Natural Earth local + capas del proyecto). */
 const fuentesBase = (): Record<string, SourceSpecification> => ({
-  'ne-paises': {type: 'geojson', data: abs('data/paises.geojson'), promoteId: 'iso', tolerance: 0.3},
+  'ne-paises': {type: 'geojson', data: abs('data/paises.geojson'), promoteId: 'iso', tolerance: 0.1},
   // Mar en terrazas por profundidad (scripts/preparar-batimetria.py) y fronteras solo en tierra (sin costa).
   'ne-batimetria': {type: 'geojson', data: abs('data/batimetria.geojson'), tolerance: 0.4},
   'ne-fronteras': {type: 'geojson', data: abs('data/fronteras-tierra.geojson'), tolerance: 0.3},
@@ -210,7 +221,10 @@ const fuentesBase = (): Record<string, SourceSpecification> => ({
   // de nivel de detalle al acercar la cámara y la tierra "hervía".
   'relieve-fijo': {type: 'raster', tiles: [abs('relieve/') + '{z}/{x}/{y}.webp'], tileSize: 256, minzoom: 0, maxzoom: 7,
     attribution: ATRIBUCION.terreno},
-  'ne-etiquetas': {type: 'geojson', data: abs('data/paises-etiquetas.geojson')},
+  // Una sola tesela para todo el mundo (z0, sobreescalada): los rótulos de país compiten por el sitio en el orden de
+  // symbol-sort-key solo dentro de una tesela, y el ecuador (o cualquier borde de tesela) partía África en dos: el
+  // CONGO perdía contra GABÓN o KENIA, colocados antes en la tesela de al lado. Son ~250 puntos: no pesa.
+  'ne-etiquetas': {type: 'geojson', data: abs('data/paises-etiquetas.geojson'), maxzoom: 0},
   'ne-ciudades': {type: 'geojson', data: abs('data/ciudades.geojson')},
   'ne-rios': {type: 'geojson', data: abs('data/rios.geojson'), tolerance: 0.5},
   // Cada lago lleva el iso del país en el que cae (scripts/lagos-por-pais.py): el resaltado del país le pone estado.
@@ -546,7 +560,34 @@ const capasAnotacion = (id: EstiloId, c: Paleta): LayerSpecification[] => [
  */
 const ESPACIADO_PAIS = 0.12;
 
-const capasEtiquetas = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rot: NonNullable<PresetEstilo['rotulos']> = {}): LayerSpecification[] => {
+/**
+ * Tamaño del rótulo de país del atlas: crece con el mapa (×1,37 por nivel) y se reduce con el rango del país (1 los
+ * grandes, ~0,55 los micro: LIECHTENSTEIN no puede medir lo que FRANCIA). Los países de la historia, siempre a 1.
+ */
+export const tamanoPaisAtlas = (esc = 1, pleno = false): ExpressionSpecification => {
+  // El menor de dos factores: por rango y por min_label (RUANDA tiene rango 3, pero entra tarde: es pequeña).
+  const rango = ['min',
+    ['interpolate', ['linear'], ['coalesce', ['get', 'rank'], 5], 3, 1, 4, 0.86, 5, 0.72, 6, 0.6, 8, 0.55],
+    ['interpolate', ['linear'], ['coalesce', ['get', 'min_label'], 5], 2, 1, 3, 0.8, 4, 0.7, 5, 0.6, 6, 0.55]];
+  const f = pleno ? 1 : rango;
+  return ['interpolate', ['exponential', 1.37], ['zoom'], 4, ['*', 25.5 * esc, f], 8, ['*', 92 * esc, f]] as unknown as ExpressionSpecification;
+};
+
+/**
+ * Opacidad del rótulo de país del atlas: cada país entra (fundido corto, de un cuarto de nivel de zoom) cuando el mapa
+ * llega a su min_label de Natural Earth + 0,25. Así un plano general no amontona LUXEMBURGO sobre REPÚBLICA CHECA, y al acercarse
+ * los pequeños aparecen poco a poco. (Los países de la historia van en su propia capa y se rotulan siempre.)
+ */
+export const opacidadPaisAtlas = (): ExpressionSpecification => {
+  const paradas: unknown[] = [];
+  for (let z = 0; z <= 11; z += 0.25) {
+    paradas.push(z, ['case', ['<=', ['coalesce', ['get', 'min_label'], 5], z + 0.25], 0.56, 0]);
+  }
+  return ['interpolate', ['linear'], ['zoom'], ...paradas] as ExpressionSpecification;
+};
+
+const capasEtiquetas = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rot: NonNullable<PresetEstilo['rotulos']> = {},
+  escPuntos = 1): LayerSpecification[] => {
   const capas: LayerSpecification[] = [];
   if (id === 'calles') return capas;
   // Atlas: serifas y rótulos tumbados sobre el plano del mapa (se ven en perspectiva).
@@ -578,9 +619,11 @@ const capasEtiquetas = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rot: NonNull
         // planos generales y 37–44 de cerca, a 960. La capital es 1,5 veces una ciudad. Tumbado sobre el mapa.
         paint: atlas
           ? {'circle-color': c.ciudad, 'circle-pitch-alignment': 'map',
+            // En vertical (303 px CSS de ancho) todo se multiplica por escPuntos (lado corto / 540): si no, el punto
+            // de Taipéi ocupaba el 8 % del ancho del cuadro.
             'circle-radius': ['interpolate', ['exponential', 1.42], ['zoom'],
-              4, ['case', esCapital, 6.5, 4.3], 8, ['case', esCapital, 26.5, 17.5]],
-            'circle-stroke-color': '#000000', 'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 4, 1, 8, 2]}
+              4, ['case', esCapital, 6.5 * escPuntos, 4.3 * escPuntos], 8, ['case', esCapital, 26.5 * escPuntos, 17.5 * escPuntos]],
+            'circle-stroke-color': '#000000', 'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 4, 1 * escPuntos, 8, 2 * escPuntos]}
           : {'circle-color': c.ciudad, 'circle-radius': ['case', esCapital, 4.2, 3],
             'circle-stroke-color': c.haloCiudad, 'circle-stroke-width': 1.2}},
       atlas
@@ -594,7 +637,7 @@ const capasEtiquetas = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rot: NonNull
         ? {id: `ciudades-texto-${sufijo}`, type: 'symbol', source: 'ne-ciudades', minzoom,
           filter: ['all', ['>=', ['get', 'rank'], minRank], ['<=', ['get', 'rank'], maxRank]],
           layout: {...plano, 'text-field': ['coalesce', nombre(o), ['get', 'nombre_local']], 'text-font': fCapital,
-            'text-size': ['interpolate', ['exponential', 1.33], ['zoom'], 4, 13, 8, 40],
+            'text-size': ['interpolate', ['exponential', 1.33], ['zoom'], 4, 13 * escPuntos, 8, 40 * escPuntos],
             'text-variable-anchor-offset': ['case', esCapital, ['literal', anclasCiudad(0.66)], ['literal', anclasCiudad(0.46)]],
             'text-max-width': 6, 'text-justify': 'auto',
             'symbol-sort-key': ['get', 'rank'], 'text-padding': 2,
@@ -617,17 +660,15 @@ const capasEtiquetas = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rot: NonNull
   // Los países van después: las capas de arriba se colocan primero y ganan las colisiones.
   if (o.etiquetasPaises) {
     const esc = rot.escala ?? 1;
-    // Fuera bases militares, glaciares y territorios diminutos (min_label ≥ 6 en Natural Earth).
-    capas.push({id: 'paises-etiquetas', type: 'symbol', source: 'ne-etiquetas',
-      filter: ['<', ['coalesce', ['get', 'min_label'], 5], 6], layout: {
+    const layout = {
       ...plano,
       'text-field': rot.mayusculas === false ? nombre(o) : ['upcase', nombre(o)], 'text-font': fPais,
-      // Atlas: el rótulo crece con el mapa (×1,37 por nivel, sin depender del rango del país), como en la referencia:
-      // altura de mayúscula en pantalla ≈ 13,5·1,37^(z−4,84) px a 960. Tumbado, el escorzo de la cámara (55–60°) lo
-      // deja en ~0,6 de su alto, así que el tamaño es 1,7 veces el que daría esa altura de pie (medido: KUWAIT de
-      // f_0156 tiene 31 px de mayúscula a z≈7,25; con 54 a z8 salía de 20 px a z7,6).
+      // Atlas: el rótulo crece con el mapa (×1,37 por nivel), como en la referencia: altura de mayúscula en pantalla
+      // ≈ 13,5·1,37^(z−4,84) px a 960. Tumbado, el escorzo de la cámara (55–60°) lo deja en ~0,6 de su alto, así que el
+      // tamaño es 1,7 veces el que daría esa altura de pie (medido: KUWAIT de f_0156 tiene 31 px de mayúscula a
+      // z≈7,25; con 54 a z8 salía de 20 px a z7,6). Los vecinos, además, según su rango (tamanoPaisAtlas).
       // La escala va dentro de cada parada: "zoom" solo puede ir en el interpolate de primer nivel.
-      'text-size': atlas ? ['interpolate', ['exponential', 1.37], ['zoom'], 4, 25.5 * esc, 8, 92 * esc]
+      'text-size': atlas ? tamanoPaisAtlas(esc, true)
         : ['interpolate', ['linear'], ['zoom'],
           1, ['*', esc, ['-', 12, ['/', ['get', 'rank'], 2]]],
           4, ['*', esc, ['-', 18, ['/', ['get', 'rank'], 2]]],
@@ -635,13 +676,30 @@ const capasEtiquetas = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rot: NonNull
           7, ['*', esc, ['-', 26, ['*', 2, ['get', 'rank']]]]],
       'text-letter-spacing': rot.espaciado ?? (atlas ? ESPACIADO_PAIS : 0.14), 'text-max-width': atlas ? 30 : 7,
       'symbol-sort-key': ['coalesce', ['get', 'min_label'], 5], 'text-padding': 6,
-      // Atlas: siempre se pintan y no apartan a nadie. Un rótulo que se apaga y enciende al moverse la cámara se ve
-      // mucho en vídeo; el filtro min_label ya quita lo diminuto.
-      ...(atlas ? {'text-allow-overlap': true, 'text-ignore-placement': true} : {})},
-    // Atlas: negro al 56 %, que oscurece los tres canales por igual (×0,44, como en la referencia), sin halo.
-    paint: atlas
-      ? {'text-color': c.etiquetaPais, 'text-opacity': 0.56, 'text-halo-width': 0}
-      : {'text-color': c.etiquetaPais, 'text-halo-color': c.haloPais, 'text-halo-width': 1.4, 'text-halo-blur': 0.5}});
+    } as SymbolLayerSpecification['layout'];
+    // Fuera bases militares, glaciares y territorios diminutos (min_label ≥ 6 en Natural Earth).
+    const filtro: ExpressionSpecification = ['<', ['coalesce', ['get', 'min_label'], 5], 6];
+    if (atlas) {
+      // Atlas, en dos capas. Los vecinos (todos los que no son de la historia) entran según su min_label y el zoom, a
+      // tamaño según su rango, y compiten por el sitio: un plano general ya no amontona LUXEMBURGO sobre REPÚBLICA
+      // CHECA ni RUANDA sobre el CONGO. src/capas.ts deja aquí solo los que no son de la historia.
+      capas.push({id: 'paises-etiquetas-vecinos', type: 'symbol', source: 'ne-etiquetas', filter: filtro,
+        // Los nombres largos de vecinos, abreviados como en los atlas (RD DEL CONGO): enteros ocupaban media África y
+        // echaban a los demás; y si aún no caben, en dos líneas.
+        // Margen de colisión mínimo: la caja de un rótulo tumbado ya es más grande que sus letras.
+        layout: {...layout, 'text-size': tamanoPaisAtlas(esc), 'text-max-width': 18, 'text-padding': 1,
+          'text-field': rot.mayusculas === false ? nombreCorto(o) : ['upcase', nombreCorto(o)]},
+        paint: {'text-color': c.etiquetaPais, 'text-opacity': opacidadPaisAtlas(), 'text-halo-width': 0}});
+    }
+    // Los de la historia (en el atlas; en los demás estilos, todos): siempre se pintan, a tamaño pleno, y apartan a los
+    // vecinos. Un rótulo protagonista que se apaga y enciende al moverse la cámara se vería mucho en vídeo.
+    capas.push({id: 'paises-etiquetas', type: 'symbol', source: 'ne-etiquetas',
+      filter: atlas ? ['in', ['get', 'iso'], ['literal', []]] : filtro,
+      layout: {...layout, ...(atlas ? {'text-allow-overlap': true, 'text-ignore-placement': false} : {})},
+      // Atlas: negro al 56 %, que oscurece los tres canales por igual (×0,44, como en la referencia), sin halo.
+      paint: atlas
+        ? {'text-color': c.etiquetaPais, 'text-opacity': 0.56, 'text-halo-width': 0}
+        : {'text-color': c.etiquetaPais, 'text-halo-color': c.haloPais, 'text-halo-width': 1.4, 'text-halo-blur': 0.5}});
   }
   return capas;
 };
@@ -699,7 +757,13 @@ const capasTextoProyecto = (serifa = false, atlas = false): LayerSpecification[]
 let estiloCallesCache: StyleSpecification | null = null;
 
 /** Construye el estilo completo. El mismo estilo se usa en el editor y en la exportación. */
-export const construirEstilo = async (id: EstiloId, o: OpcionesEstilo, preset?: PresetEstilo | null): Promise<StyleSpecification> => {
+/**
+ * Escala de los puntos y nombres de ciudad según el formato: lado corto del encuadre CSS (alto de referencia 540) / 540.
+ * 1 en 16:9; 0,5625 en vertical 9:16.
+ */
+export const escalaPuntos = (ancho: number, alto: number) => Math.min(1, Math.min(anchoReferencia(ancho, alto), ALTO_REFERENCIA) / ALTO_REFERENCIA);
+
+export const construirEstilo = async (id: EstiloId, o: OpcionesEstilo, preset?: PresetEstilo | null, escPuntos = 1): Promise<StyleSpecification> => {
   const c = paletaDe(id, preset);
   const propio = preset && preset.base === id ? preset : null;
   const rampa = propio?.rampaAltitud?.length ? propio.rampaAltitud : RAMPA_ALTITUD;
@@ -707,7 +771,9 @@ export const construirEstilo = async (id: EstiloId, o: OpcionesEstilo, preset?: 
   if (o.relieve || o.terreno3d || id === 'realista' || id === 'atlas') Object.assign(sources, fuentesRelieve());
   if (id === 'atlas') {
     // Misma tolerancia de simplificación que 'ne-paises': así la costa del mar y la del país se simplifican igual.
-    sources['ne-oceano'] = {type: 'geojson', data: abs('data/oceano.geojson'), tolerance: 0.3};
+    // 0,1 y no 0,3: con 0,3 la costa simplificada se cruzaba consigo misma en alguna tesela y la triangulación del mar
+    // (un polígono con miles de agujeros) dejaba una astilla de agua de lado a lado de la India hacia los 23° N.
+    sources['ne-oceano'] = {type: 'geojson', data: abs('data/oceano.geojson'), tolerance: 0.1};
     sources['ne-terrazas'] = {type: 'geojson', data: abs('data/terrazas.geojson'), tolerance: 0.3};
   }
   if (id === 'satelite') {
@@ -735,7 +801,7 @@ export const construirEstilo = async (id: EstiloId, o: OpcionesEstilo, preset?: 
     ...capasBase(id, c, o, rampa, Boolean(urlNasa)),
     ...capasAnotacion(id, c),
     ...capasCalles.filter((l) => l.type === 'symbol'),
-    ...capasEtiquetas(id, c, o, propio?.rotulos),
+    ...capasEtiquetas(id, c, o, propio?.rotulos, escPuntos),
     ...capasTextoProyecto(id === 'atlas' || id === 'documental', id === 'atlas'),
   ];
 

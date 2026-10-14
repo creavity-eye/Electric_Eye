@@ -268,8 +268,10 @@ export type EstiloCapa = {
   rotulos?: number;
   /** Calor: alcance de cada punto (× el radio por defecto). */
   alcance?: number;
-  /** Calor: rampa de color. */
-  rampa?: 'arena' | 'azul' | 'verde' | 'granate';
+  /** Calor y áreas por clases: rampa de color (por defecto, la de la capa: térmica, lluvia, ámbar…). */
+  rampa?: 'arena' | 'azul' | 'verde' | 'granate' | 'ambar' | 'termica' | 'lluvia';
+  /** Áreas por clases: leyenda con el color de cada clase (por defecto, sí). */
+  leyenda?: boolean;
 };
 
 /** Capa temática del catálogo (public/data/tematicas/catalogo.json): ríos, población, comercio, bosques… */

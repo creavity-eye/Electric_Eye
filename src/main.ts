@@ -7,7 +7,7 @@ import {buscar, ciudadCercana} from './buscador';
 import {ALTO_REFERENCIA, anchoReferencia, CAMPO_VERTICAL, desfaseZoom, INCLINACION_MAXIMA, INCLINACION_POR_DEFECTO, ordenar, vistaEn} from './camara';
 import {precargarModelos} from './modelos3d';
 import {aplicarElementos, borrador, olvidarEstado, precargarGeometrias, precargarImagenes, registrarImagenes} from './capas';
-import {ATRIBUCION, BANDOS, construirEstilo, fijarDetalleRelieve, NOMBRES_ESTILO, paletaDe, PALETAS} from './estilos';
+import {ATRIBUCION, BANDOS, construirEstilo, escalaPuntos, fijarDetalleRelieve, NOMBRES_ESTILO, paletaDe, PALETAS} from './estilos';
 import {capturarHoja, capturarPNG, diagnosticar, exportarVideo} from './exportar';
 import {aplicarOpticaPrevia, cargarFuentes, pintarDesenfoquePrevia, pintarOverlay} from './overlay';
 import {iniciarChat} from './chat';
@@ -129,7 +129,7 @@ let estiloCargando = Promise.resolve();
 const recargarEstilo = () => {
   estiloCargando = (async () => {
     try {
-      const estilo = await construirEstilo(p.estilo, p.opciones, p.preset);
+      const estilo = await construirEstilo(p.estilo, p.opciones, p.preset, escalaPuntos(p.ancho, p.alto));
       olvidarEstado(map);
       map.setStyle(estilo, {diff: false});
       await new Promise<void>((ok) => map.once('style.load', () => ok()));
@@ -851,17 +851,23 @@ function controlesCapa(e: ElemCapa): HTMLElement[] {
         cCheck('Flechas', est.flechas !== false, (b) => (est.flechas = b))));
     }
   } else if (forma === 'areas') {
-    controles.push(fila(cCheck('Rayado', Boolean(est.trama), (b) => (est.trama = b)), cCheck('Borde fino', est.borde !== false, (b) => (est.borde = b))));
+    controles.push(fila(cCheck('Rayado', Boolean(est.trama), (b) => (est.trama = b)), cCheck('Borde fino', est.trama ? est.borde === true : est.borde !== false, (b) => (est.borde = b))),
+      fila(cSelect('Rampa', est.rampa ?? '', RAMPAS_EDITOR, (v) => (est.rampa = (v || undefined) as typeof est.rampa)),
+        cCheck('Leyenda', est.leyenda !== false, (b) => (est.leyenda = b))));
   } else if (forma === 'puntos') {
     controles.push(fila(cNum('Radio mayor (px)', est.radio ?? 28, (n) => (est.radio = Math.max(2, n)), {min: 2, max: 80, paso: 1}),
       cNum('Rótulos (las N mayores)', est.rotulos ?? 0, (n) => (est.rotulos = Math.max(0, Math.round(n))), {min: 0, max: 50, paso: 1})),
     cCheck('Pulso', Boolean(est.pulso), (b) => (est.pulso = b)));
   } else if (forma === 'calor') {
-    controles.push(fila(cSelect('Rampa', est.rampa ?? 'arena', [['arena', 'Arena'], ['azul', 'Azul'], ['verde', 'Verde'], ['granate', 'Granate']], (v) => (est.rampa = v)),
+    controles.push(fila(cSelect('Rampa', est.rampa ?? '', RAMPAS_EDITOR, (v) => (est.rampa = (v || undefined) as typeof est.rampa)),
       cNum('Alcance (×)', est.alcance ?? 1, (n) => (est.alcance = Math.max(0.2, n)), {min: 0.2, max: 5, paso: 0.1})));
   }
   return controles;
 }
+
+/** Rampas de color que ofrece el editor ('' = la de la capa). */
+const RAMPAS_EDITOR: [string, string][] = [['', 'La de la capa'], ['ambar', 'Ámbar'], ['arena', 'Arena'], ['azul', 'Azul'],
+  ['verde', 'Verde'], ['granate', 'Granate'], ['termica', 'Térmica'], ['lluvia', 'Lluvia']];
 
 const borrarSeleccion = () => {
   if (!sel) return;
@@ -1242,7 +1248,10 @@ $('duracion').addEventListener('change', () => cambio(() => {
 $('fps').addEventListener('change', () => cambio(() => (p.fps = Number($<HTMLSelectElement>('fps').value))));
 const aplicarFormato = (w: number, h: number) => {
   let d = 0;
+  const escAntes = escalaPuntos(p.ancho, p.alto);
   cambio(() => (d = cambiarFormato(p, w, h)));
+  // Los puntos de ciudad se escalan con el lado corto del formato: van en el estilo, que se rehace si cambia.
+  if (escalaPuntos(p.ancho, p.alto) !== escAntes) recargarEstilo();
   sincronizarCabecera();
   ajustarMarco();
   if (h > w) marco.classList.add('con-guias');

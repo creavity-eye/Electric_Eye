@@ -14,7 +14,7 @@ import {anchoReferencia, CAMPO_VERTICAL, cortesDe, desfaseZoom, limitarInclinaci
 import {precargarModelos} from './modelos3d';
 import {aplicarElementos, precargarGeometrias, precargarImagenes, registrarImagenes} from './capas';
 import {precargarTematicas} from './tematicas';
-import {construirEstilo, fijarDetalleRelieve, paletaDe} from './estilos';
+import {construirEstilo, escalaPuntos, fijarDetalleRelieve, paletaDe} from './estilos';
 import {cargarFuentes, componerMapa, pintarOverlay} from './overlay';
 import {esReflejo, medirReflejo} from './reflejo';
 import type {Proyecto} from './proyecto';
@@ -167,7 +167,7 @@ class Renderizador {
 
   async iniciar() {
     await Promise.all([precargarImagenes(this.p), precargarGeometrias(), cargarFuentes(), precargarModelos(), precargarTematicas(this.p)]);
-    const estilo = await construirEstilo(this.p.estilo, this.p.opciones, this.p.preset);
+    const estilo = await construirEstilo(this.p.estilo, this.p.opciones, this.p.preset, escalaPuntos(this.p.ancho, this.p.alto));
     // Supermuestreo: con tarjeta gráfica el mapa se dibuja al doble de resolución y se reduce al componer.
     // Así el detalle fino (relieve, costas) no centellea al moverse la cámara. Sin GPU costaría 4 veces más.
     const q = new URLSearchParams(location.search);

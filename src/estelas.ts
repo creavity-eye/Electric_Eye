@@ -59,6 +59,9 @@ void main() {
   float y = vP.y + corre;
   float v = clamp(uVel, 0.0, 1.0);
   float alfa = 0.0;
+  // Agua removida: banda gris azulada lisa bajo la espuma de popa. Sobre el mar claro del atlas, la espuma blanca sola
+  // casi no se veía; con este fondo algo más oscuro la estela se lee sin engordarla.
+  float oscura = 0.0;
 
   // Brazos de Kelvin: nacen en la proa y se abren ~19° (tan = 0,34), cada vez más anchos y tenues.
   float db = uProa - vP.y;
@@ -91,9 +94,16 @@ void main() {
     float k = smoothstep(-0.02, 0.01, ds) * (1.0 - smoothstep(0.0, largo, ds));
     float blanco = 1.7 * nucleo * k * (0.45 + 0.55 * junto) * smoothstep(0.36, 0.58, n) * (0.65 + 0.35 * n2);
     alfa = max(alfa, blanco * (0.6 + 0.4 * v));
+    float kO = smoothstep(-0.02, 0.03, ds) * (1.0 - smoothstep(0.0, largo * 1.15, ds));
+    oscura = 0.42 * campana(x / (an * 1.3)) * kO * (0.45 + 0.55 * v);
   }
 
-  gl_FragColor = vec4(1.0, 1.0, 1.0, clamp(alfa, 0.0, 1.0) * 0.9 * uOp);
+  // Espuma blanca encima del agua removida (composición «sobre»).
+  float a = clamp(alfa, 0.0, 1.0) * 0.9;
+  float ao = clamp(oscura, 0.0, 1.0) * (1.0 - a);
+  float total = a + ao;
+  vec3 col = total > 0.0 ? (vec3(1.0) * a + vec3(0.25, 0.37, 0.43) * ao) / total : vec3(1.0);
+  gl_FragColor = vec4(col, total * uOp);
 }`;
 
 /** Plano de estela en el marco del modelo (largo 1, proa hacia +y). */

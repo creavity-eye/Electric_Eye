@@ -7,6 +7,7 @@ import polygonClipping, {type MultiPolygon, type Polygon as PolyClip} from 'poly
 import {vistaEn} from './camara';
 import {FUENTE_SERIFA_CURSIVA, FUENTE_TIMES_CURSIVA} from './estilos';
 import {densificar, visibilidad} from './geo';
+import {silueta} from './iconos';
 import {COLOR_CAPA, type ElemCapa, type FiltroCapa, type FormaCapa, type LonLat, type Proyecto} from './proyecto';
 
 // ── Catálogo ───────────────────────────────────────────────────────────────────────
@@ -47,15 +48,28 @@ export const entradaDe = (id: string) => catalogo.find((c) => c.id === id);
 const TINTA_AREAS: Record<string, string> = {
   poblacion: '#C9873E', economia: '#9C8A3E', clima: '#B4533A', infraestructura: '#5E6B78', agua: '#4F7EA0',
 };
-const TINTA_CAPA: Record<string, string> = {precipitacion: '#3F7397', 'regiones-fisicas': '#8A7658'};
+// Tinta propia de algunas capas: la carretera no es un río ni el aeropuerto una ciudad.
+const TINTA_CAPA: Record<string, string> = {
+  precipitacion: '#3F7397', 'regiones-fisicas': '#6E5636', carreteras: '#6B5A4A', ferrocarriles: '#3B3733',
+  puertos: '#2D4F6C', aeropuertos: '#3A4652',
+};
+/** Rampa por defecto de cada capa (áreas por clases y calor); si no tiene, la de su tema o la de su tinta. */
+const RAMPA_CAPA: Record<string, string> = {temperatura: 'termica', precipitacion: 'lluvia', densidad: 'ambar', cultivos: 'trigo'};
+const RAMPA_GRUPO: Record<string, string> = {poblacion: 'ambar'};
+/** Capas cuyos puntos se dibujan con su símbolo (ancla, avión) y no con una burbuja. */
+const ICONO_CAPA: Record<string, string> = {puertos: 'ancla', aeropuertos: 'avion'};
 
-/** Color de una capa: el suyo, o la tinta sobria de su forma (y, en áreas, de su tema). */
+/** Color de una capa: el suyo, o la tinta sobria de su capa, de su forma y (en áreas) de su tema. */
 export const colorDeCapa = (e: ElemCapa, forma: FormaCapa): string => {
   if (e.color) return e.color;
+  if (TINTA_CAPA[e.capa]) return TINTA_CAPA[e.capa];
   if (forma !== 'areas') return COLOR_CAPA[forma];
   const c = entradaDe(e.capa);
-  return TINTA_CAPA[e.capa] ?? (c && TINTA_AREAS[c.grupo]) ?? COLOR_CAPA.areas;
+  return (c && TINTA_AREAS[c.grupo]) ?? COLOR_CAPA.areas;
 };
+
+/** Capa de rótulos de región (nombre y sin valor, como las regiones físicas): se rotula, no se rellena. */
+const esDeRotulos = (c: EntradaCatalogo) => Boolean(c.campos?.nombre) && !c.campos?.valor;
 
 /**
  * Atribución corta para la línea de fuente del vídeo. Si las notas del catálogo dan un crédito literal («…»), ese;
@@ -111,19 +125,47 @@ let avisarListo: (() => void) | null = null;
 /** El editor repinta cuando llega una capa que aún se estaba descargando. */
 export const alLlegarDatos = (fn: () => void) => (avisarListo = fn);
 
+// Ciudades que rotula el atlas (rango ≤ 3): un aeropuerto o un puerto con el mismo nombre al lado no se rotula otra vez.
+type CiudadAtlas = {en: LonLat; nombre: string};
+let ciudadesAtlas: CiudadAtlas[] | null = null;
+let cargaCiudades: Promise<unknown> | null = null;
+const cargarCiudades = () => {
+  cargaCiudades ??= fetch(abs('data/ciudades.geojson')).then((r) => (r.ok ? r.json() : null)).then((j: FC | null) => {
+    ciudadesAtlas = (j?.features ?? []).filter((f) => Number(f.properties?.rank ?? 9) <= 3 && f.geometry?.type === 'Point')
+      .map((f) => ({en: (f.geometry as GeoJSON.Point).coordinates as LonLat, nombre: normalizar(String(f.properties?.nombre ?? ''))}));
+  }).catch(() => (ciudadesAtlas = []));
+  return cargaCiudades;
+};
+const normalizar = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+
 /** Catálogo y datos de todas las capas del proyecto, listos antes de pintar (el render no espera a nada más). */
 export const precargarTematicas = async (p: Proyecto) => {
   const capas = p.elementos.filter((e): e is ElemCapa => e.tipo === 'capa');
   if (!capas.length) return;
   await cargarCatalogo();
-  await Promise.all(capas.map((e) => entradaDe(e.capa)).filter((c): c is EntradaCatalogo => Boolean(c)).map(cargarDatos));
+  await Promise.all([cargarCiudades(),
+    ...capas.map((e) => entradaDe(e.capa)).filter((c): c is EntradaCatalogo => Boolean(c)).map(cargarDatos)]);
+};
+
+/** Nombre corto de un aeropuerto: sin «Aeropuerto (Internacional) de» ni «Int'l», y sin el apellido tras el guion. */
+const nombreCorto = (n: string) => n
+  .replace(/^aeropuerto(\s+(internacional|regional|municipal|nacional))?(\s+(de|del))?\s+/i, '')
+  .replace(/\s+int'?l\.?$/i, '').split(/\s*[-–\/]\s*/)[0].trim();
+
+/** ¿Hay una ciudad del atlas a menos de 30 km con ese nombre (o uno que lo contiene, o contenido en él)? */
+const repiteCiudad = (en: LonLat, nombre: string) => {
+  const n = normalizar(nombre);
+  if (!n || !ciudadesAtlas) return false;
+  return ciudadesAtlas.some((c) => distKm(c.en, en) < 30 && c.nombre && (c.nombre.includes(n) || n.includes(c.nombre)));
 };
 
 // ── Preparación: filtro, piezas sueltas, valor normalizado y orden del barrido ────────
 
 type Pieza = GeoJSON.Feature<GeoJSON.Point | GeoJSON.LineString | GeoJSON.Polygon>;
 type Trazo = {coords: LonLat[]; acum: number[]; largo: number; v: number; caja: [number, number, number, number]};
-type Preparada = {forma: FormaCapa; fc: FC; trazos: Trazo[]; clave: string};
+type Preparada = {forma: FormaCapa; fc: FC; trazos: Trazo[]; clave: string; rotulos: FC};
+/** Plano en que entra la capa (zoom y centro a 960 de ancho): decide qué áreas diminutas sobran y qué regiones se rotulan. */
+type Plano = {zoom: number; centro: LonLat};
 
 const preparadas = new Map<string, Preparada>();
 
@@ -180,13 +222,47 @@ const dentroDePaises = (vs: number[][], paises: MultiPolygon[]) => {
   return false;
 };
 
-const claveDe = (e: ElemCapa, forma: FormaCapa) => JSON.stringify([e.capa, forma, e.filtro ?? {}, e.direccion]);
+const claveDe = (e: ElemCapa, forma: FormaCapa, plano: Plano | null) => JSON.stringify([e.capa, forma, e.filtro ?? {}, e.direccion,
+  e.estilo?.rotulos ?? null, plano && [Math.round(plano.zoom * 2) / 2, Math.round(plano.centro[0]), Math.round(plano.centro[1])]]);
 
-const preparar = (e: ElemCapa, c: EntradaCatalogo, fc: FC, forma: FormaCapa, geometrias: Map<string, MultiPolygon>): Preparada | null => {
-  const clave = claveDe(e, forma);
+/** Punto donde rotular un polígono: su centroide si cae dentro; si no, el punto interior más cercano a él. */
+const puntoRotulo = (anillo: number[][]): LonLat => {
+  let a = 0;
+  let cx = 0;
+  let cy = 0;
+  for (let i = 0, j = anillo.length - 1; i < anillo.length; j = i++) {
+    const f = anillo[j][0] * anillo[i][1] - anillo[i][0] * anillo[j][1];
+    a += f;
+    cx += (anillo[j][0] + anillo[i][0]) * f;
+    cy += (anillo[j][1] + anillo[i][1]) * f;
+  }
+  const [o, s, e, n] = cajaDe(anillo);
+  const c: LonLat = Math.abs(a) > 1e-12 ? [cx / (3 * a), cy / (3 * a)] : [(o + e) / 2, (s + n) / 2];
+  if (enAnillo(c[0], c[1], anillo)) return c;
+  let mejor: LonLat = c;
+  let dmin = Infinity;
+  for (let i = 1; i < 12; i++) {
+    for (let j = 1; j < 12; j++) {
+      const x = o + ((e - o) * i) / 12;
+      const y = s + ((n - s) * j) / 12;
+      const d = Math.hypot(x - c[0], y - c[1]);
+      if (d < dmin && enAnillo(x, y, anillo)) [mejor, dmin] = [[x, y], d];
+    }
+  }
+  return mejor;
+};
+
+/** Km por píxel (a 960 de ancho) a ese zoom y latitud. */
+const kmPorPx = (zoom: number, lat: number) => (40075 * Math.cos((lat * Math.PI) / 180)) / (512 * Math.pow(2, zoom));
+
+const preparar = (e: ElemCapa, c: EntradaCatalogo, fc: FC, forma: FormaCapa, geometrias: Map<string, MultiPolygon>,
+  plano: Plano | null): Preparada | null => {
+  const clave = claveDe(e, forma, plano);
   const ya = preparadas.get(e.id);
   if (ya?.clave === clave) return ya;
-  const f: FiltroCapa = e.filtro ?? {};
+  const f: FiltroCapa = {...(e.filtro ?? {})};
+  // Carreteras y ferrocarriles: solo los principales si no se pide otra cosa (todos juntos son una maraña).
+  if (!f.categorias?.length && (c.id === 'carreteras' || c.id === 'ferrocarriles')) f.categorias = ['principal'];
   const paises = (f.paises ?? []).map((i) => geometrias.get(i.toUpperCase())).filter((g): g is MultiPolygon => Boolean(g));
   if (f.paises?.length && !paises.length) return null; // las fronteras aún no han llegado: se reintenta
   const cats = f.categorias?.length ? new Set(f.categorias.map(String)) : null;
@@ -232,8 +308,16 @@ const preparar = (e: ElemCapa, c: EntradaCatalogo, fc: FC, forma: FormaCapa, geo
       lista.push({p, val, caja, capital});
     }
   }
-  // Solo las N mayores: en burbujas, 150 si no se dice otra cosa (miles de puntos no se leen en un plano).
-  const maximo = f.maximo ?? (forma === 'puntos' ? 150 : undefined);
+  // Áreas diminutas para el plano (manchas urbanas a escala regional): fuera las de menos de ~4 px de lado.
+  const kmPx = plano ? kmPorPx(plano.zoom, plano.centro[1]) : 0;
+  if (forma === 'areas' && kmPx > 0) {
+    lista = lista.filter(({caja}) => {
+      const k = Math.cos((((caja[1] + caja[3]) / 2) * Math.PI) / 180);
+      return Math.max((caja[2] - caja[0]) * k, caja[3] - caja[1]) * KM_GRADO >= 4 * kmPx;
+    });
+  }
+  // Solo las N mayores: en burbujas, 40 si no se dice otra cosa (cientos de burbujas no se leen en un plano).
+  const maximo = f.maximo ?? (forma === 'puntos' ? 40 : undefined);
   if (maximo != null && lista.length > maximo) lista = [...lista].sort((a, b) => b.val - a.val).slice(0, Math.max(0, maximo));
   // Valor normalizado (v, 0–1): raíz para las burbujas (área proporcional), logaritmo curvado para el calor, lineal en el resto.
   let min = Infinity;
@@ -242,9 +326,14 @@ const preparar = (e: ElemCapa, c: EntradaCatalogo, fc: FC, forma: FormaCapa, geo
     if (x.val < min) min = x.val;
     if (x.val > max) max = x.val;
   }
+  // Áreas por clases: cada nivel distinto, un escalón igual de la rampa (temperatura de −99 a 25 °C no se aplasta).
+  const niveles = forma === 'areas' ? [...new Set(lista.map((x) => x.val))].sort((a, b) => a - b) : [];
+  // Valores ordinales (importancia 1–6): de mínimo a máximo; las cantidades (población), proporcionales desde 0.
+  const ordinal = /^(importancia|rango|nivel)$/.test(campoValor ?? '');
   const norm = (x: number) => {
     if (!(max > min)) return 1;
-    if (forma === 'puntos') return Math.sqrt(Math.max(0, x) / Math.max(1e-9, max));
+    if (forma === 'areas') return niveles.length > 1 ? niveles.indexOf(x) / (niveles.length - 1) : 1;
+    if (forma === 'puntos') return ordinal ? Math.sqrt((x - min) / (max - min)) : Math.sqrt(Math.max(0, x) / Math.max(1e-9, max));
     // Calor: logaritmo con curva (^2,5): lo disperso casi no pesa y los núcleos destacan; lineal, una sola mancha.
     if (forma === 'calor') return Math.pow(Math.log1p(Math.max(0, x)) / Math.log1p(Math.max(1e-9, max)), 2.5);
     return (x - min) / (max - min);
@@ -262,7 +351,9 @@ const preparar = (e: ElemCapa, c: EntradaCatalogo, fc: FC, forma: FormaCapa, geo
     if (x < pmin) pmin = x;
     if (x > pmax) pmax = x;
   }
-  const rango = [...lista.keys()].sort((a, b) => lista[b].val - lista[a].val);
+  // Tamaño en km² aproximado de cada pieza (desempata el orden: la región mayor se rotula antes).
+  const tam = lista.map(({caja}) => (caja[2] - caja[0]) * Math.cos((((caja[1] + caja[3]) / 2) * Math.PI) / 180) * (caja[3] - caja[1]));
+  const rango = [...lista.keys()].sort((a, b) => lista[b].val - lista[a].val || tam[b] - tam[a]);
   const puesto = new Array<number>(lista.length);
   rango.forEach((i, r) => (puesto[i] = r));
   const trazos: Trazo[] = [];
@@ -274,27 +365,134 @@ const preparar = (e: ElemCapa, c: EntradaCatalogo, fc: FC, forma: FormaCapa, geo
       for (let j = 1; j < coords.length; j++) acum.push(acum[j - 1] + distKm(coords[j - 1], coords[j]));
       if (acum[acum.length - 1] > 0) trazos.push({coords, acum, largo: acum[acum.length - 1], v, caja});
     }
+    let nombre = campoNombre ? String(p.properties?.[campoNombre] ?? '') : '';
+    if (c.id === 'aeropuertos') nombre = nombreCorto(nombre);
+    // Lado en px (a 960) en el plano: las manchas pequeñas van sin borde (con él, parecen motas de suciedad).
+    const lado = kmPx > 0 ? Math.sqrt(Math.max(0, tam[i])) * KM_GRADO / kmPx : 999;
+    const repetido = forma === 'puntos' && p.geometry.type === 'Point' && nombre && repiteCiudad(p.geometry.coordinates as LonLat, nombre);
     return {type: 'Feature' as const, geometry: p.geometry, properties: {
       v: +v.toFixed(4), k: pmax > pmin ? +((proy[i] - pmin) / (pmax - pmin)).toFixed(4) : 0, puesto: puesto[i], valor: val,
-      nombre: campoNombre ? String(p.properties?.[campoNombre] ?? '') : '', capital: capital ? 1 : 0,
+      nombre, capital: capital ? 1 : 0, repetido: repetido ? 1 : 0, lado: Math.round(lado),
     }};
   });
+  // Puesto entre las que se pueden rotular (sin las que repiten una ciudad del atlas): «rotulos: 6» son seis nombres.
+  let pr = 0;
+  for (const x of [...features].sort((a, b) => a.properties.puesto - b.properties.puesto)) {
+    (x.properties as Record<string, number | string>).puestoRotulo = x.properties.repetido ? 1e6 : pr++;
+  }
   // Las burbujas grandes debajo de las pequeñas; las áreas de menor a mayor nivel (las anidadas, encima).
   features.sort((a, b) => (forma === 'puntos' ? b.properties.v - a.properties.v : a.properties.v - b.properties.v));
-  const r: Preparada = {forma, fc: {type: 'FeatureCollection', features}, trazos, clave};
+  // Regiones con nombre: un punto de rótulo por región, y el puesto entre las que caen en el plano (no en el mundo).
+  const rotulos: GeoJSON.Feature[] = [];
+  if (forma === 'areas' && esDeRotulos(c)) {
+    const z = plano?.zoom ?? 3;
+    const gx = 360 / (512 * Math.pow(2, z));
+    const [cx, cy] = plano?.centro ?? [0, 0];
+    const cand = features.filter((x) => x.geometry.type === 'Polygon').map((x) => {
+      const anillo = (x.geometry as GeoJSON.Polygon).coordinates[0];
+      return {x, en: puntoRotulo(anillo), caja: cajaDe(anillo)};
+    }).filter(({en, caja}) => {
+      if (!plano) return true;
+      // Dentro del encuadre (con margen, la cámara inclinada ve más arriba) y ni diminuta ni más grande que el plano.
+      const kx = Math.cos((cy * Math.PI) / 180);
+      const lado = Math.max((caja[2] - caja[0]) * Math.cos((en[1] * Math.PI) / 180) / kx, caja[3] - caja[1]) / gx;
+      return Math.abs(en[0] - cx) < 560 * gx / kx && en[1] - cy < 420 * gx && cy - en[1] < 300 * gx && lado > 25 && lado < 1400;
+    }).sort((a, b) => b.x.properties.v - a.x.properties.v || (b.caja[2] - b.caja[0]) * (b.caja[3] - b.caja[1]) - (a.caja[2] - a.caja[0]) * (a.caja[3] - a.caja[1]));
+    cand.forEach(({x, en}, r) => {
+      x.properties.puesto = r;
+      rotulos.push({type: 'Feature', properties: {nombre: x.properties.nombre, puesto: r, k: x.properties.k}, geometry: {type: 'Point', coordinates: en}});
+    });
+    for (const x of features) if (!cand.some((y) => y.x === x)) x.properties.puesto = 1e6;
+  }
+  const r: Preparada = {forma, fc: {type: 'FeatureCollection', features}, trazos, clave, rotulos: {type: 'FeatureCollection', features: rotulos}};
   preparadas.set(e.id, r);
   return r;
 };
 
 // ── Estética ───────────────────────────────────────────────────────────────────────
 
-/** Rampas sobrias para el calor: de la crema del atlas a una tinta oscura, sin neón. */
-const RAMPAS: Record<string, string[]> = {
+/** Rampas sobrias (calor y áreas por clases): de la crema del atlas a una tinta oscura, sin neón. */
+export const RAMPAS: Record<string, string[]> = {
   // Arrancan ya separadas de la crema de la tierra (#F5E2D1): un primer tono cercano no se ve.
   arena: ['#DDB47A', '#CF9255', '#B86638', '#8F3F28', '#5A241E'],
   azul: ['#A9C1CF', '#7FA2BA', '#5682A3', '#335C80', '#1B3954'],
   verde: ['#B9CB92', '#93B06C', '#6C8D4E', '#476638', '#2B4324'],
   granate: ['#DDA58E', '#CB7F67', '#B3503E', '#8A2E2B', '#561A1C'],
+  // Ámbar limpio para la población: sin el pardo de la arena, que sobre la crema parecía suciedad.
+  ambar: ['#F1C76E', '#EBA845', '#DE8A2C', '#C56A1D', '#9A4A12'],
+  // Temperatura: de un azul hielo apagado a un rojo ladrillo, con el templado casi crema en medio.
+  termica: ['#4E6F94', '#7E9FBD', '#B3C6D3', '#DCD9C6', '#EDD49A', '#E8AF68', '#DB8546', '#C05A32', '#8E3324'],
+  // Lluvia: del arena del desierto al azul profundo de lo muy húmedo.
+  lluvia: ['#E6D2A6', '#C9CDA6', '#9DBDBA', '#6E9DBD', '#457AA8', '#25527F'],
+  // Cultivos: paja limpia (el caqui de la tinta de economía, en dos tonos, parecía sucio).
+  trigo: ['#E8D592', '#C9A646'],
+};
+
+/** Paradas de una rampa repartida de v = 0 a v = 1. */
+const paradasRampa = (rampa: string[]) => rampa.flatMap((col, i) => [rampa.length > 1 ? i / (rampa.length - 1) : 1, col]);
+
+/** Rampa de una capa de áreas o de calor: la pedida, la de la capa, la de su tema o, en áreas, la de su propia tinta. */
+const rampaDe = (e: ElemCapa, c: EntradaCatalogo, forma: FormaCapa, color: string): string[] => {
+  const pedida = e.estilo?.rampa;
+  if (pedida && RAMPAS[pedida]) return RAMPAS[pedida];
+  // Con un color propio, áreas en tonos de ese color (si no, el color se ignoraría).
+  if (forma === 'areas' && e.color) return [aclarar(color, 0.45), aclarar(color, 0.22), color];
+  const id = RAMPA_CAPA[c.id] ?? (forma === 'calor' ? RAMPA_GRUPO[c.grupo] : undefined);
+  if (id) return RAMPAS[id];
+  return forma === 'calor' ? RAMPAS.arena : [aclarar(color, 0.45), aclarar(color, 0.22), color];
+};
+
+// Nombres de las clases para la leyenda (las del catálogo vienen en minúsculas y con guiones).
+const UNIDAD_CAPA: Record<string, string> = {temperatura: '°C', precipitacion: 'mm/año'};
+const NOMBRE_CLASE: Record<string, string> = {
+  agricola: 'Agrícola', intensivo: 'Intensivo', bosque: 'Bosque', 'bosque-denso': 'Bosque denso', habitada: 'Habitada',
+  densa: 'Densa', 'muy-densa': 'Muy densa',
+};
+const humanizar = (s: string) => {
+  if (NOMBRE_CLASE[s]) return NOMBRE_CLASE[s];
+  const t = s.replace(/-/g, ' ').trim();
+  return t ? t[0].toUpperCase() + t.slice(1) : t;
+};
+const cifra = (n: number) => (n < 0 ? `−${Math.abs(n)}` : n >= 1000 ? n.toLocaleString('es-ES') : String(n));
+
+export type Leyenda = {titulo: string; filas: {color: string; texto: string}[]};
+/**
+ * Leyenda de una capa de áreas por clases (temperatura, lluvia, densidad…): color y texto de cada clase, de mayor a
+ * menor. Con unidad, los tramos («10 a 15 °C»); si no, el nombre de la categoría. Null si no hay al menos dos clases.
+ */
+export const leyendaDe = (e: ElemCapa): Leyenda | null => {
+  const c = entradaDe(e.capa);
+  if (!c || (e.como ?? c.tipo) !== 'areas' || esDeRotulos(c) || e.estilo?.leyenda === false) return null;
+  const fc = datosListos.get(c.id);
+  if (!fc) return null;
+  const {valor, categoria} = c.campos ?? {};
+  const clases = new Map<number, string>();
+  for (const f of fc.features) {
+    const v = valor != null ? Number(f.properties?.[valor]) : NaN;
+    const cat = categoria ? String(f.properties?.[categoria] ?? '') : '';
+    const n = Number.isFinite(v) ? v : clases.size;
+    if (!clases.has(n)) clases.set(n, cat);
+  }
+  const vals = [...clases.keys()].sort((a, b) => a - b);
+  if (vals.length < 2 || vals.length > 9) return null;
+  const rampa = rampaDe(e, c, 'areas', colorDeCapa(e, 'areas'));
+  const paradas = paradasRampa(rampa);
+  const colorEn = (v: number) => {
+    for (let i = 2; i < paradas.length; i += 2) {
+      const [v0, c0, v1, c1] = [paradas[i - 2] as number, paradas[i - 1] as string, paradas[i] as number, paradas[i + 1] as string];
+      if (v <= v1) return mezclarHex(c0, c1, v1 > v0 ? (v - v0) / (v1 - v0) : 0);
+    }
+    return rampa[rampa.length - 1];
+  };
+  const unidad = UNIDAD_CAPA[c.id];
+  const filas = vals.map((v, i) => {
+    const sig = vals[i + 1];
+    const texto = unidad
+      ? i === 0 ? `< ${cifra(sig)} ${unidad}` : sig == null ? `> ${cifra(v)} ${unidad}` : `${cifra(v)} a ${cifra(sig)} ${unidad}`
+      : humanizar(clases.get(v) ?? String(v));
+    return {color: colorEn(i / (vals.length - 1)), texto};
+  });
+  return {titulo: c.nombre.replace(/\s*\(.*?\)\s*/g, ' ').trim(), filas: filas.reverse()};
 };
 
 const mezclar = (hex: string, con: number, k: number) => {
@@ -305,6 +503,11 @@ const mezclar = (hex: string, con: number, k: number) => {
   return `#${c.map((v) => v.toString(16).padStart(2, '0')).join('')}`;
 };
 const aclarar = (hex: string, k: number) => mezclar(hex, 255, k);
+const mezclarHex = (a: string, b: string, k: number) => {
+  const [x, y] = [parseInt(a.slice(1), 16), parseInt(b.slice(1), 16)];
+  const c = [16, 8, 0].map((d) => Math.round(((x >> d) & 255) + (((y >> d) & 255) - ((x >> d) & 255)) * k));
+  return `#${c.map((v) => v.toString(16).padStart(2, '0')).join('')}`;
+};
 const oscurecer = (hex: string, k: number) => mezclar(hex, 0, k);
 const conAlfa = (hex: string, a: number) => {
   const n = parseInt(hex.replace('#', ''), 16);
@@ -317,21 +520,48 @@ const azar = (n: number) => {
   return x - Math.floor(x);
 };
 
-/** Rayado fino a 45° de una tinta (áreas con trama): 2 px de raya cada 10 px. */
-const idTrama = (color: string) => `tm-trama|${color}`;
+/** Rayado fino a 45° de una tinta (áreas con trama): 1,4 px de raya cada 12 px (a pixelRatio 2). */
+const idTrama = (color: string) => `tm-trama2|${color}`;
 const dibujarTrama = (color: string) => {
   const cv = document.createElement('canvas');
-  cv.width = cv.height = 20;
+  cv.width = cv.height = 24;
   const c = cv.getContext('2d')!;
   c.strokeStyle = color;
-  c.lineWidth = 2.2;
-  for (const d of [-20, 0, 20]) {
+  c.lineWidth = 2.8;
+  for (const d of [-24, 0, 24]) {
     c.beginPath();
-    c.moveTo(d, 20);
-    c.lineTo(d + 20, 0);
+    c.moveTo(d, 24);
+    c.lineTo(d + 24, 0);
     c.stroke();
   }
-  return c.getImageData(0, 0, 20, 20);
+  return c.getImageData(0, 0, 24, 24);
+};
+
+/** Símbolo de un punto (ancla de puerto, avión de aeropuerto): disco de su tinta con filo de papel y la silueta en crema. */
+const idIcono = (icono: string, color: string) => `tm-icono|${icono}|${color}`;
+const dibujarIcono = (icono: string, color: string) => {
+  const L = 64;
+  const cv = document.createElement('canvas');
+  cv.width = cv.height = L;
+  const c = cv.getContext('2d')!;
+  c.beginPath();
+  c.arc(L / 2, L / 2, L / 2 - 3, 0, Math.PI * 2);
+  c.fillStyle = color;
+  c.fill();
+  c.lineWidth = 3;
+  c.strokeStyle = '#FFF8EE';
+  c.stroke();
+  const s = silueta(icono);
+  if (s) {
+    c.save();
+    c.translate(L / 2, L / 2);
+    c.scale(0.38, 0.38);
+    c.translate(-50, -50);
+    c.fillStyle = '#FFF8EE';
+    c.fill(s);
+    c.restore();
+  }
+  return c.getImageData(0, 0, L, L);
 };
 
 // ── Capas de MapLibre de cada elemento ───────────────────────────────────────────────
@@ -352,8 +582,12 @@ const fijadosEn = (map: MapLibre) => {
   return f;
 };
 
-/** Dónde se meten: áreas y calor bajo las fronteras; líneas, flujos y burbujas sobre ellas y bajo todo lo demás. */
+/**
+ * Dónde se meten: áreas y calor bajo el mar del atlas (que les recorta la costa: la temperatura no pinta el
+ * Mediterráneo) o, sin él, bajo las fronteras; líneas, flujos y burbujas sobre ellas y bajo todo lo demás.
+ */
 const anclaDe = (map: MapLibre, forma: FormaCapa) => {
+  if ((forma === 'areas' || forma === 'calor') && map.getLayer('mar-encima')) return 'mar-encima';
   if ((forma === 'areas' || forma === 'calor') && map.getLayer('fronteras')) return 'fronteras';
   for (const id of ['mm-foco', 'mm-tramas', 'mm-pais-borde']) if (map.getLayer(id)) return id;
   return undefined;
@@ -366,6 +600,9 @@ const capasDe = (id: string, forma: FormaCapa, atlas: boolean): LayerSpecificati
     case 'lineas':
       return [
         {id: `${src}-linea`, type: 'line', source: src, layout: UNION, paint: {}},
+        // Ferrocarril: guiones de papel sobre la línea oscura (el signo de vía de los atlas).
+        {id: `${src}-guion`, type: 'line', source: src, layout: {'line-join': 'round', 'line-cap': 'butt', visibility: 'none'},
+          paint: {'line-dasharray': [2.4, 2.4]}},
         {id: `${src}-anim`, type: 'line', source: anim, filter: ['==', ['geometry-type'], 'LineString'], layout: UNION, paint: {}},
       ];
     case 'flujos':
@@ -379,16 +616,28 @@ const capasDe = (id: string, forma: FormaCapa, atlas: boolean): LayerSpecificati
           'icon-allow-overlap': true, 'icon-ignore-placement': true, 'icon-size': ['get', 'tam']}, paint: {}},
       ];
     case 'areas':
+      // Sin antialias en los rellenos: con él, la costura entre teselas de un relleno translúcido se veía como una raya
+      // (hacia los 23° N en la India). El contorno ya lo dibuja la capa del borde.
       return [
-        {id: `${src}-relleno`, type: 'fill', source: src, paint: {'fill-antialias': true}},
-        {id: `${src}-trama`, type: 'fill', source: src, paint: {}},
+        {id: `${src}-relleno`, type: 'fill', source: src, paint: {'fill-antialias': false}},
+        {id: `${src}-trama`, type: 'fill', source: src, paint: {'fill-antialias': false}},
         {id: `${src}-borde`, type: 'line', source: src, layout: UNION, paint: {}},
+        // Nombres de región (regiones físicas): serifa cursiva espaciada, en el punto de rótulo de cada una.
+        {id: `${src}-nombre`, type: 'symbol', source: anim, layout: {
+          'text-field': ['upcase', ['get', 'nombre']], 'text-font': FUENTE_SERIFA_CURSIVA,
+          'text-size': ['interpolate', ['exponential', 1.3], ['zoom'], 3, 15, 8, 34], 'text-letter-spacing': 0.22,
+          'text-max-width': 9, 'text-line-height': 1.15, 'symbol-sort-key': ['get', 'puesto'], 'text-padding': 8,
+          ...(atlas ? {'text-pitch-alignment': 'map', 'text-rotation-alignment': 'map'} : {})}, paint: {}},
       ];
     case 'puntos':
       return [
         {id: `${src}-pulso`, type: 'circle', source: src, paint: {'circle-pitch-alignment': 'map', 'circle-color': 'rgba(0,0,0,0)'}},
         {id: `${src}-burbuja`, type: 'circle', source: src, layout: {'circle-sort-key': ['-', 1, ['get', 'v']]},
           paint: {'circle-pitch-alignment': 'map'}},
+        // Puertos y aeropuertos: su símbolo (ancla, avión) en vez de la burbuja; los que se pisan, fuera.
+        {id: `${src}-icono`, type: 'symbol', source: src, layout: {
+          'icon-size': ['+', 0.36, ['*', 0.26, ['get', 'v']]], 'icon-padding': 1, 'symbol-sort-key': ['get', 'puesto'],
+          'icon-pitch-alignment': 'map', 'icon-rotation-alignment': 'viewport', visibility: 'none'}, paint: {}},
         {id: `${src}-rotulo`, type: 'symbol', source: src, layout: {
           'text-field': ['get', 'nombre'], 'text-font': atlas ? FUENTE_TIMES_CURSIVA : FUENTE_SERIFA_CURSIVA,
           'text-size': ['interpolate', ['exponential', 1.33], ['zoom'], 3, 12, 8, 30],
@@ -509,7 +758,7 @@ const guiones = (map: MapLibre, p: Proyecto, e: ElemCapa, prep: Preparada, t: nu
       out.push({type: 'Feature', properties: {tipo: 'guion', v: tr.v}, geometry: {type: 'LineString', coordinates: tramo(tr, a, z)}});
       if (flechas && z === x + D) {
         const cab = enTrazo(tr, z);
-        out.push({type: 'Feature', properties: {tipo: 'flecha', v: tr.v, rumbo: cab.rumbo, tam: 0.2 + 0.14 * tr.v},
+        out.push({type: 'Feature', properties: {tipo: 'flecha', v: tr.v, rumbo: cab.rumbo, tam: 0.35 + 0.14 * tr.v},
           geometry: {type: 'Point', coordinates: cab.en}});
       }
     }
@@ -549,10 +798,17 @@ export const aplicarTematicas = (map: MapLibre, p: Proyecto, t: number, geometri
     const op = e.oculto ? 0 : visibilidad(t, e.desde, e.hasta, e.fundido) * e.opacidad;
     for (const l of reg.capas) ver(map, l, op > 0);
     if (op <= 0) continue;
-    const prep = preparar(e, c, fc, forma, geometrias);
+    // Puntos con nombre: hace falta saber qué ciudades rotula ya el atlas (para no repetir «Delhi» junto a «Nueva Delhi»).
+    if (forma === 'puntos' && c.campos?.nombre && !ciudadesAtlas) {
+      void cargarCiudades().then(() => avisarListo?.());
+      continue;
+    }
+    const vista = vistaEn(p.camara, e.desde, 960);
+    const prep = preparar(e, c, fc, forma, geometrias, vista ? {zoom: vista.zoom, centro: vista.centro as LonLat} : null);
     if (!prep) continue;
     if (fijados.get(e.id) !== prep.clave) {
       (map.getSource(`tm-${e.id}`) as GeoJSONSource | undefined)?.setData(prep.fc);
+      if (forma === 'areas') (map.getSource(`tm-${e.id}-anim`) as GeoJSONSource | undefined)?.setData(prep.rotulos);
       fijados.set(e.id, prep.clave);
     }
     const prog = e.revela > 0 ? suave(Math.min(1, Math.max(0, (t - e.desde) / e.revela))) : 1;
@@ -564,13 +820,16 @@ export const aplicarTematicas = (map: MapLibre, p: Proyecto, t: number, geometri
       case 'lineas':
       case 'flujos': {
         const flujo = forma === 'flujos';
-        const g = est.grosor ?? (flujo ? 3.6 : 3.4);
+        const infra = c.grupo === 'infraestructura';
+        const g = est.grosor ?? (flujo ? 3.6 : infra ? 1.6 : 3.4);
         // Ancho por valor con curva (v²): el río o la ruta principal destaca claramente sobre los secundarios.
         const ancho = porZoom(['+', g * 0.22, ['*', g * 0.78, ['*', ['get', 'v'], ['get', 'v']]]] as ExpressionSpecification);
         // Trazo que crece desde el inicio de cada línea, con el borde de avance difuminado.
         const p1 = Math.min(1, prog);
-        const base = flujo ? aclarar(color, 0.18) : color;
-        const opBase = flujo ? 0.62 : 0.95;
+        // Flujos sobre el mar: tinta crema clara si no se pide color (el azul marino no se leía sobre el verdiazul).
+        const crema = flujo && !e.color;
+        const base = crema ? '#F4EBDD' : flujo ? aclarar(color, 0.18) : color;
+        const opBase = crema ? 0.35 : flujo ? 0.62 : 0.95;
         const gradiente = p1 >= 1
           ? ['interpolate', ['linear'], ['line-progress'], 0, base, 1, base]
           : ['interpolate', ['linear'], ['line-progress'], 0, base, Math.max(1e-4, p1 - 0.02), base, p1 + 1e-4, conAlfa(base, 0)];
@@ -578,7 +837,14 @@ export const aplicarTematicas = (map: MapLibre, p: Proyecto, t: number, geometri
         pintar(map, `${src}-linea`, 'line-width', ancho);
         pintar(map, `${src}-linea`, 'line-opacity', op * opBase);
         const fluir = flujo ? est.fluir !== false : Boolean(est.fluir);
-        const tinta = flujo ? oscurecer(color, 0.12) : aclarar(color, 0.55);
+        const tinta = crema ? '#FFF9EF' : flujo ? oscurecer(color, 0.12) : aclarar(color, 0.55);
+        const via = c.id === 'ferrocarriles' && !flujo;
+        if (via) {
+          pintar(map, `${src}-guion`, 'line-color', '#F3EADC');
+          pintar(map, `${src}-guion`, 'line-width', porZoom(g * 0.42));
+          pintar(map, `${src}-guion`, 'line-opacity', op * p1 * p1);
+        }
+        ver(map, `${src}-guion`, via);
         if (fluir) {
           anim?.setData({type: 'FeatureCollection', features: guiones(map, p, e, prep, t, p1)});
           pintar(map, `${src}-anim`, 'line-color', tinta);
@@ -604,25 +870,52 @@ export const aplicarTematicas = (map: MapLibre, p: Proyecto, t: number, geometri
       case 'areas': {
         const alfa = alfaBarrido(prog);
         const trama = Boolean(est.trama);
-        // Relleno translúcido (el relieve se sigue viendo); con trama, más suave y el rayado encima.
-        pintar(map, `${src}-relleno`, 'fill-color', color);
-        pintar(map, `${src}-relleno`, 'fill-opacity', ['*', op * (trama ? 0.22 : 0.5), alfa]);
+        if (esDeRotulos(c)) {
+          // Regiones físicas: se nombran, no se rellenan (las manchas grises solapadas no decían nada). Solo las
+          // rotuladas llevan un contorno punteado muy suave.
+          const n = Math.max(0, Math.round(est.rotulos ?? 10));
+          ver(map, `${src}-relleno`, false);
+          ver(map, `${src}-trama`, false);
+          map.setFilter(`${src}-borde`, ['<', ['get', 'puesto'], n]);
+          map.setFilter(`${src}-nombre`, ['<', ['get', 'puesto'], n]);
+          pintar(map, `${src}-borde`, 'line-color', color);
+          pintar(map, `${src}-borde`, 'line-width', porZoom(0.9));
+          pintar(map, `${src}-borde`, 'line-dasharray', [0.6, 2.4]);
+          pintar(map, `${src}-borde`, 'line-opacity', ['*', op * 0.55, alfa]);
+          ver(map, `${src}-borde`, est.borde !== false && n > 0);
+          pintar(map, `${src}-nombre`, 'text-color', color);
+          pintar(map, `${src}-nombre`, 'text-opacity', ['*', op, alfa]);
+          pintar(map, `${src}-nombre`, 'text-halo-color', 'rgba(245,226,209,0.55)');
+          pintar(map, `${src}-nombre`, 'text-halo-width', 0.8);
+          ver(map, `${src}-nombre`, n > 0);
+          break;
+        }
+        ver(map, `${src}-nombre`, false);
+        ver(map, `${src}-relleno`, true);
+        // Rellenos planos y casi opacos, cada clase su escalón de rampa: el nivel de encima tapa al de debajo (antes,
+        // al 50 % cada uno, la opacidad se sumaba y la escala se perdía en una mancha de un solo color).
+        const rampa = rampaDe(e, c, forma, color);
+        pintar(map, `${src}-relleno`, 'fill-color', rampa.length > 1
+          ? ['interpolate', ['linear'], ['get', 'v'], ...paradasRampa(rampa)] : rampa[0]);
+        pintar(map, `${src}-relleno`, 'fill-opacity', ['*', op * (trama ? 0.3 : 0.82), alfa]);
         if (trama) {
           const img = idTrama(oscurecer(color, 0.08));
           if (!map.hasImage(img)) map.addImage(img, dibujarTrama(oscurecer(color, 0.08)), {pixelRatio: 2});
           pintar(map, `${src}-trama`, 'fill-pattern', img);
-          pintar(map, `${src}-trama`, 'fill-opacity', ['*', op * 0.55, alfa]);
+          pintar(map, `${src}-trama`, 'fill-opacity', ['*', op * 0.42, alfa]);
         }
         ver(map, `${src}-trama`, trama);
         pintar(map, `${src}-borde`, 'line-color', oscurecer(color, 0.28));
         pintar(map, `${src}-borde`, 'line-width', porZoom(0.7));
-        pintar(map, `${src}-borde`, 'line-opacity', ['*', op * 0.7, alfa]);
-        ver(map, `${src}-borde`, est.borde !== false);
+        // Sin borde en las manchas de menos de ~20 px (parecían motas); con trama, el borde solo si se pide.
+        pintar(map, `${src}-borde`, 'line-opacity', ['*', op * 0.6, alfa, ['step', ['get', 'lado'], 0, 20, 1]]);
+        ver(map, `${src}-borde`, trama ? est.borde === true : est.borde !== false);
         break;
       }
       case 'puntos': {
         const alfa = alfaBarrido(prog);
-        const R = est.radio ?? 28;
+        const icono = ICONO_CAPA[c.id];
+        const R = est.radio ?? (icono ? 12 : 28);
         // Crece desde cero con un leve rebase (1,06) al aparecer, como una gota que se asienta.
         const crece = ['*', alfa, ['-', 1.06, ['*', 0.06, alfa]]] as ExpressionSpecification;
         const radio = ['*', crece, ['+', R * 0.06, ['*', R * 0.94, ['get', 'v']]]] as ExpressionSpecification;
@@ -633,19 +926,32 @@ export const aplicarTematicas = (map: MapLibre, p: Proyecto, t: number, geometri
         pintar(map, `${src}-burbuja`, 'circle-stroke-color', '#FFF8EE');
         pintar(map, `${src}-burbuja`, 'circle-stroke-width', 0.9);
         pintar(map, `${src}-burbuja`, 'circle-stroke-opacity', ['*', op, alfa]);
-        if (est.pulso) {
-          // Onda cada 2,4 s, desfasada por pieza (determinista: depende de t y de su orden).
-          const ciclo = ['%', ['+', (t - e.desde) / 2.4, ['*', ['get', 'k'], 7]], 1] as ExpressionSpecification;
-          pintar(map, `${src}-pulso`, 'circle-radius', ['*', radio, ['+', 1, ['*', 0.9, ciclo]]]);
-          pintar(map, `${src}-pulso`, 'circle-stroke-color', color);
-          pintar(map, `${src}-pulso`, 'circle-stroke-width', 1.2);
-          pintar(map, `${src}-pulso`, 'circle-stroke-opacity', ['*', op * 0.7, alfa, ['-', 1, ciclo]]);
+        if (icono) {
+          const img = idIcono(icono, color);
+          if (!map.hasImage(img)) map.addImage(img, dibujarIcono(icono, color), {pixelRatio: 2});
+          if (map.getLayer(`${src}-icono`) && map.getLayoutProperty(`${src}-icono`, 'icon-image') !== img) {
+            map.setLayoutProperty(`${src}-icono`, 'icon-image', img);
+          }
+          pintar(map, `${src}-icono`, 'icon-opacity', ['*', op, alfa]);
         }
-        ver(map, `${src}-pulso`, Boolean(est.pulso));
+        ver(map, `${src}-icono`, Boolean(icono));
+        ver(map, `${src}-burbuja`, !icono);
+        if (est.pulso && !icono) {
+          // Onda fina cada 2,4 s, desfasada por pieza (determinista: depende de t y de su orden). Corta y tenue: con
+          // más alcance, dos anillos a la vez parecían una diana.
+          const ciclo = ['%', ['+', (t - e.desde) / 2.4, ['*', ['get', 'k'], 7]], 1] as ExpressionSpecification;
+          pintar(map, `${src}-pulso`, 'circle-radius', ['*', radio, ['+', 1, ['*', 0.5, ciclo]]]);
+          pintar(map, `${src}-pulso`, 'circle-stroke-color', color);
+          pintar(map, `${src}-pulso`, 'circle-stroke-width', 0.6);
+          pintar(map, `${src}-pulso`, 'circle-stroke-opacity', ['*', op * 0.35, alfa, ['-', 1, ciclo]]);
+        }
+        ver(map, `${src}-pulso`, Boolean(est.pulso) && !icono);
         const n = Math.max(0, Math.round(est.rotulos ?? 0));
-        // En el atlas las capitales ya llevan su rótulo (punto amarillo): no se repite.
+        // En el atlas las capitales ya llevan su rótulo (punto amarillo): no se repite; tampoco el aeropuerto o el
+        // puerto que se llama como la ciudad de al lado.
         if (map.getLayer(`${src}-rotulo`)) {
-          map.setFilter(`${src}-rotulo`, atlas ? ['all', ['<', ['get', 'puesto'], n], ['==', ['get', 'capital'], 0]] : ['<', ['get', 'puesto'], n]);
+          const base: ExpressionSpecification = ['<', ['get', 'puestoRotulo'], n];
+          map.setFilter(`${src}-rotulo`, atlas ? ['all', base, ['==', ['get', 'capital'], 0]] : base);
         }
         pintar(map, `${src}-rotulo`, 'text-color', '#231E19');
         pintar(map, `${src}-rotulo`, 'text-opacity', ['*', op, ['step', alfa, 0, 0.98, 1]]);
@@ -655,7 +961,7 @@ export const aplicarTematicas = (map: MapLibre, p: Proyecto, t: number, geometri
         break;
       }
       case 'calor': {
-        const rampa = RAMPAS[est.rampa ?? 'arena'] ?? RAMPAS.arena;
+        const rampa = rampaDe(e, c, forma, color);
         const R = est.alcance ?? 1;
         pintar(map, `${src}-calor`, 'heatmap-weight', ['*', ['get', 'v'], alfaBarrido(prog)]);
         pintar(map, `${src}-calor`, 'heatmap-intensity', ['interpolate', ['linear'], ['zoom'], 2, 0.8, 5, 1.3, 8, 2]);
