@@ -1,0 +1,1558 @@
+{
+ "version": 1,
+ "esquema": 2,
+ "id": "esc-guerra-fria-1945-9x16",
+ "creado": "2026-10-14T03:00:00.000Z",
+ "nombre": "Europa, 1945 (9:16)",
+ "ancho": 1080,
+ "alto": 1920,
+ "fps": 30,
+ "duracion": 43,
+ "estilo": "atlas",
+ "opciones": {
+  "relieve": true,
+  "terreno3d": false,
+  "exageracion": 1.4,
+  "globo": false,
+  "etiquetasPaises": true,
+  "soloHistoria": true,
+  "modelos3d": true,
+  "ciudades": true,
+  "rios": false,
+  "provincias": false,
+  "mares": true,
+  "colorearPaises": false,
+  "grano": 0,
+  "vineta": 0.45,
+  "desenfoque": 0.6,
+  "etalonaje": 0,
+  "idioma": "es"
+ },
+ "fuente": "Natural Earth · Fronteras actuales; zonas de ocupación aproximadas",
+ "preset": null,
+ "marca": null,
+ "camara": [
+  {
+   "id": "k0",
+   "t": 0,
+   "centro": [
+    18,
+    50
+   ],
+   "zoom": 3.4,
+   "rumbo": -10,
+   "inclinacion": 62,
+   "curva": "lineal",
+   "vuelo": false
+  },
+  {
+   "id": "k1",
+   "t": 5.99,
+   "centro": [
+    18,
+    50
+   ],
+   "zoom": 3.67,
+   "rumbo": -14.49,
+   "inclinacion": 62,
+   "curva": "lineal",
+   "vuelo": false
+  },
+  {
+   "id": "k2",
+   "t": 6,
+   "centro": [
+    12.7,
+    51.7
+   ],
+   "zoom": 5.5,
+   "rumbo": 15,
+   "inclinacion": 62,
+   "curva": "lineal",
+   "vuelo": false,
+   "corte": true
+  },
+  {
+   "id": "k3",
+   "t": 11.99,
+   "centro": [
+    12.89967,
+    51.60017
+   ],
+   "zoom": 5.8,
+   "rumbo": 10.51,
+   "inclinacion": 62,
+   "curva": "lineal",
+   "vuelo": false
+  },
+  {
+   "id": "k4",
+   "t": 12,
+   "centro": [
+    10.5,
+    51.2
+   ],
+   "zoom": 4.5,
+   "rumbo": -20,
+   "inclinacion": 62,
+   "curva": "lineal",
+   "vuelo": false,
+   "corte": true
+  },
+  {
+   "id": "k5",
+   "t": 17.99,
+   "centro": [
+    10.5,
+    51.2
+   ],
+   "zoom": 4.77,
+   "rumbo": -24.49,
+   "inclinacion": 62,
+   "curva": "lineal",
+   "vuelo": false
+  },
+  {
+   "id": "k6",
+   "t": 18,
+   "centro": [
+    18.5,
+    52
+   ],
+   "zoom": 4.3,
+   "rumbo": 10,
+   "inclinacion": 62,
+   "curva": "lineal",
+   "vuelo": false,
+   "corte": true
+  },
+  {
+   "id": "k7",
+   "t": 23.99,
+   "centro": [
+    20.93042,
+    51.73538
+   ],
+   "zoom": 4.36,
+   "rumbo": 8.2,
+   "inclinacion": 62,
+   "curva": "lineal",
+   "vuelo": false
+  },
+  {
+   "id": "k8",
+   "t": 24,
+   "centro": [
+    34.2,
+    44.6
+   ],
+   "zoom": 6.2,
+   "rumbo": -15,
+   "inclinacion": 62,
+   "curva": "lineal",
+   "vuelo": false,
+   "corte": true
+  },
+  {
+   "id": "k9",
+   "t": 28.99,
+   "centro": [
+    34.16008,
+    44.5002
+   ],
+   "zoom": 6.499,
+   "rumbo": -18.74,
+   "inclinacion": 62,
+   "curva": "lineal",
+   "vuelo": false
+  },
+  {
+   "id": "k10",
+   "t": 29,
+   "centro": [
+    22,
+    48
+   ],
+   "zoom": 3.6,
+   "rumbo": 20,
+   "inclinacion": 62,
+   "curva": "lineal",
+   "vuelo": false,
+   "corte": true
+  },
+  {
+   "id": "k11",
+   "t": 34.99,
+   "centro": [
+    22,
+    48
+   ],
+   "zoom": 3.87,
+   "rumbo": 15.51,
+   "inclinacion": 62,
+   "curva": "lineal",
+   "vuelo": false
+  },
+  {
+   "id": "k12",
+   "t": 35,
+   "centro": [
+    14,
+    50
+   ],
+   "zoom": 3.8,
+   "rumbo": -10,
+   "inclinacion": 62,
+   "curva": "lineal",
+   "vuelo": false,
+   "corte": true
+  },
+  {
+   "id": "k13",
+   "t": 42,
+   "centro": [
+    14,
+    50
+   ],
+   "zoom": 3.5,
+   "rumbo": -4.75,
+   "inclinacion": 62,
+   "curva": "lineal",
+   "vuelo": false
+  }
+ ],
+ "elementos": [
+  {
+   "id": "e00db",
+   "desde": 0.4,
+   "hasta": 4,
+   "oculto": false,
+   "tipo": "titulo",
+   "nombre": "Título",
+   "texto": "Europa, 1945",
+   "subtitulo": "",
+   "posicion": "arriba",
+   "fundido": 0.4
+  },
+  {
+   "id": "e00dc",
+   "desde": 0.9,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "pais",
+   "nombre": "Alemania",
+   "iso": "DEU",
+   "color": "#D2C3B4",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6
+  },
+  {
+   "id": "e00dd",
+   "desde": 1.6,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "pais",
+   "nombre": "Rusia",
+   "iso": "RUS",
+   "color": "#E29D64",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6
+  },
+  {
+   "id": "e00de",
+   "desde": 1.65,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "pais",
+   "nombre": "Ucrania",
+   "iso": "UKR",
+   "color": "#E29D64",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6
+  },
+  {
+   "id": "e00df",
+   "desde": 1.7,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "pais",
+   "nombre": "Bielorrusia",
+   "iso": "BLR",
+   "color": "#E29D64",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6
+  },
+  {
+   "id": "e00dg",
+   "desde": 1.75,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "pais",
+   "nombre": "Estonia",
+   "iso": "EST",
+   "color": "#E29D64",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6
+  },
+  {
+   "id": "e00dh",
+   "desde": 1.8,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "pais",
+   "nombre": "Letonia",
+   "iso": "LVA",
+   "color": "#E29D64",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6
+  },
+  {
+   "id": "e00di",
+   "desde": 1.85,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "pais",
+   "nombre": "Lituania",
+   "iso": "LTU",
+   "color": "#E29D64",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6
+  },
+  {
+   "id": "e00dj",
+   "desde": 1.9,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "pais",
+   "nombre": "Moldavia",
+   "iso": "MDA",
+   "color": "#E29D64",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6
+  },
+  {
+   "id": "e00dk",
+   "desde": 6.6,
+   "hasta": 12,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Hilera 1",
+   "en": [
+    11.5,
+    52.05
+   ],
+   "texto": "",
+   "color": "#679759",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "soldado",
+   "fondo": "color",
+   "tamano": 1,
+   "fundido": 0.2,
+   "forma": "hexagono",
+   "rumbo": 14.55,
+   "bandera": "USA"
+  },
+  {
+   "id": "e00dk",
+   "desde": 6.72,
+   "hasta": 12,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Hilera 2",
+   "en": [
+    11.66984,
+    51.9718
+   ],
+   "texto": "",
+   "color": "#679759",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "soldado",
+   "fondo": "color",
+   "tamano": 1,
+   "fundido": 0.2,
+   "forma": "hexagono",
+   "rumbo": 14.55,
+   "bandera": "USA"
+  },
+  {
+   "id": "e00dk",
+   "desde": 6.84,
+   "hasta": 12,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Hilera 3",
+   "en": [
+    11.83968,
+    51.89347
+   ],
+   "texto": "",
+   "color": "#679759",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "soldado",
+   "fondo": "color",
+   "tamano": 1,
+   "fundido": 0.2,
+   "forma": "hexagono",
+   "rumbo": 14.55,
+   "bandera": "USA"
+  },
+  {
+   "id": "e00dk",
+   "desde": 6.96,
+   "hasta": 12,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Hilera 4",
+   "en": [
+    12.00952,
+    51.815
+   ],
+   "texto": "",
+   "color": "#679759",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "soldado",
+   "fondo": "color",
+   "tamano": 1,
+   "fundido": 0.2,
+   "forma": "hexagono",
+   "rumbo": 14.55,
+   "bandera": "USA"
+  },
+  {
+   "id": "e00dk",
+   "desde": 7.08,
+   "hasta": 12,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Hilera 5",
+   "en": [
+    12.18018,
+    51.7371
+   ],
+   "texto": "",
+   "color": "#679759",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "soldado",
+   "fondo": "color",
+   "tamano": 1,
+   "fundido": 0.2,
+   "forma": "hexagono",
+   "rumbo": 14.55,
+   "bandera": "USA"
+  },
+  {
+   "id": "e00dk",
+   "desde": 7.2,
+   "hasta": 12,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Hilera 6",
+   "en": [
+    12.35476,
+    51.66245
+   ],
+   "texto": "",
+   "color": "#679759",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "soldado",
+   "fondo": "color",
+   "tamano": 1,
+   "fundido": 0.2,
+   "forma": "hexagono",
+   "rumbo": 14.55,
+   "bandera": "USA"
+  },
+  {
+   "id": "e00dk",
+   "desde": 7.32,
+   "hasta": 12,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Hilera 7",
+   "en": [
+    12.52934,
+    51.58767
+   ],
+   "texto": "",
+   "color": "#679759",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "soldado",
+   "fondo": "color",
+   "tamano": 1,
+   "fundido": 0.2,
+   "forma": "hexagono",
+   "rumbo": 14.55,
+   "bandera": "USA"
+  },
+  {
+   "id": "e00dk",
+   "desde": 7.44,
+   "hasta": 12,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Hilera 8",
+   "en": [
+    12.70391,
+    51.51277
+   ],
+   "texto": "",
+   "color": "#679759",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "soldado",
+   "fondo": "color",
+   "tamano": 1,
+   "fundido": 0.2,
+   "forma": "hexagono",
+   "rumbo": 14.55,
+   "bandera": "USA"
+  },
+  {
+   "id": "e00dk",
+   "desde": 7.56,
+   "hasta": 12,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Hilera 9",
+   "en": [
+    12.8737,
+    51.43428
+   ],
+   "texto": "",
+   "color": "#679759",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "soldado",
+   "fondo": "color",
+   "tamano": 1,
+   "fundido": 0.2,
+   "forma": "hexagono",
+   "rumbo": 14.55,
+   "bandera": "USA"
+  },
+  {
+   "id": "e00dk",
+   "desde": 7.68,
+   "hasta": 12,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Hilera 10",
+   "en": [
+    13.01896,
+    51.33783
+   ],
+   "texto": "",
+   "color": "#679759",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "soldado",
+   "fondo": "color",
+   "tamano": 1,
+   "fundido": 0.2,
+   "forma": "hexagono",
+   "rumbo": 14.55,
+   "bandera": "USA"
+  },
+  {
+   "id": "e00dk",
+   "desde": 7.8,
+   "hasta": 12,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Hilera 11",
+   "en": [
+    13.16422,
+    51.24118
+   ],
+   "texto": "",
+   "color": "#679759",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "soldado",
+   "fondo": "color",
+   "tamano": 1,
+   "fundido": 0.2,
+   "forma": "hexagono",
+   "rumbo": 14.55,
+   "bandera": "USA"
+  },
+  {
+   "id": "e00dk",
+   "desde": 7.92,
+   "hasta": 12,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Hilera 12",
+   "en": [
+    13.30948,
+    51.14432
+   ],
+   "texto": "",
+   "color": "#679759",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "soldado",
+   "fondo": "color",
+   "tamano": 1,
+   "fundido": 0.2,
+   "forma": "hexagono",
+   "rumbo": 14.55,
+   "bandera": "USA"
+  },
+  {
+   "id": "e00dk",
+   "desde": 8.04,
+   "hasta": 12,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Hilera 13",
+   "en": [
+    13.45474,
+    51.04726
+   ],
+   "texto": "",
+   "color": "#679759",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "soldado",
+   "fondo": "color",
+   "tamano": 1,
+   "fundido": 0.2,
+   "forma": "hexagono",
+   "rumbo": 14.55,
+   "bandera": "USA"
+  },
+  {
+   "id": "e00dk",
+   "desde": 8.16,
+   "hasta": 12,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Hilera 14",
+   "en": [
+    13.6,
+    50.95
+   ],
+   "texto": "",
+   "color": "#679759",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "soldado",
+   "fondo": "color",
+   "tamano": 1,
+   "fundido": 0.2,
+   "forma": "hexagono",
+   "rumbo": 14.55,
+   "bandera": "USA"
+  },
+  {
+   "id": "e00dl",
+   "desde": 7.2,
+   "hasta": 12,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Hilera 1",
+   "en": [
+    11.85,
+    52.3
+   ],
+   "texto": "",
+   "color": "#E29D64",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "soldado",
+   "fondo": "color",
+   "tamano": 1,
+   "fundido": 0.2,
+   "forma": "hexagono",
+   "rumbo": 14.1
+  },
+  {
+   "id": "e00dl",
+   "desde": 7.32,
+   "hasta": 12,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Hilera 2",
+   "en": [
+    12.01978,
+    52.22101
+   ],
+   "texto": "",
+   "color": "#E29D64",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "soldado",
+   "fondo": "color",
+   "tamano": 1,
+   "fundido": 0.2,
+   "forma": "hexagono",
+   "rumbo": 14.1
+  },
+  {
+   "id": "e00dl",
+   "desde": 7.44,
+   "hasta": 12,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Hilera 3",
+   "en": [
+    12.18956,
+    52.14188
+   ],
+   "texto": "",
+   "color": "#E29D64",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "soldado",
+   "fondo": "color",
+   "tamano": 1,
+   "fundido": 0.2,
+   "forma": "hexagono",
+   "rumbo": 14.1
+  },
+  {
+   "id": "e00dl",
+   "desde": 7.56,
+   "hasta": 12,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Hilera 4",
+   "en": [
+    12.35935,
+    52.0626
+   ],
+   "texto": "",
+   "color": "#E29D64",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "soldado",
+   "fondo": "color",
+   "tamano": 1,
+   "fundido": 0.2,
+   "forma": "hexagono",
+   "rumbo": 14.1
+  },
+  {
+   "id": "e00dl",
+   "desde": 7.68,
+   "hasta": 12,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Hilera 5",
+   "en": [
+    12.52913,
+    51.98319
+   ],
+   "texto": "",
+   "color": "#E29D64",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "soldado",
+   "fondo": "color",
+   "tamano": 1,
+   "fundido": 0.2,
+   "forma": "hexagono",
+   "rumbo": 14.1
+  },
+  {
+   "id": "e00dl",
+   "desde": 7.8,
+   "hasta": 12,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Hilera 6",
+   "en": [
+    12.70548,
+    51.90952
+   ],
+   "texto": "",
+   "color": "#E29D64",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "soldado",
+   "fondo": "color",
+   "tamano": 1,
+   "fundido": 0.2,
+   "forma": "hexagono",
+   "rumbo": 14.1
+  },
+  {
+   "id": "e00dl",
+   "desde": 7.92,
+   "hasta": 12,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Hilera 7",
+   "en": [
+    12.88655,
+    51.83996
+   ],
+   "texto": "",
+   "color": "#E29D64",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "soldado",
+   "fondo": "color",
+   "tamano": 1,
+   "fundido": 0.2,
+   "forma": "hexagono",
+   "rumbo": 14.1
+  },
+  {
+   "id": "e00dl",
+   "desde": 8.04,
+   "hasta": 12,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Hilera 8",
+   "en": [
+    13.06762,
+    51.77029
+   ],
+   "texto": "",
+   "color": "#E29D64",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "soldado",
+   "fondo": "color",
+   "tamano": 1,
+   "fundido": 0.2,
+   "forma": "hexagono",
+   "rumbo": 14.1
+  },
+  {
+   "id": "e00dl",
+   "desde": 8.16,
+   "hasta": 12,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Hilera 9",
+   "en": [
+    13.24868,
+    51.70051
+   ],
+   "texto": "",
+   "color": "#E29D64",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "soldado",
+   "fondo": "color",
+   "tamano": 1,
+   "fundido": 0.2,
+   "forma": "hexagono",
+   "rumbo": 14.1
+  },
+  {
+   "id": "e00dl",
+   "desde": 8.28,
+   "hasta": 12,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Hilera 10",
+   "en": [
+    13.38918,
+    51.60102
+   ],
+   "texto": "",
+   "color": "#E29D64",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "soldado",
+   "fondo": "color",
+   "tamano": 1,
+   "fundido": 0.2,
+   "forma": "hexagono",
+   "rumbo": 14.1
+  },
+  {
+   "id": "e00dl",
+   "desde": 8.4,
+   "hasta": 12,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Hilera 11",
+   "en": [
+    13.52939,
+    51.50109
+   ],
+   "texto": "",
+   "color": "#E29D64",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "soldado",
+   "fondo": "color",
+   "tamano": 1,
+   "fundido": 0.2,
+   "forma": "hexagono",
+   "rumbo": 14.1
+  },
+  {
+   "id": "e00dl",
+   "desde": 8.52,
+   "hasta": 12,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Hilera 12",
+   "en": [
+    13.66959,
+    51.40095
+   ],
+   "texto": "",
+   "color": "#E29D64",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "soldado",
+   "fondo": "color",
+   "tamano": 1,
+   "fundido": 0.2,
+   "forma": "hexagono",
+   "rumbo": 14.1
+  },
+  {
+   "id": "e00dl",
+   "desde": 8.64,
+   "hasta": 12,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Hilera 13",
+   "en": [
+    13.8098,
+    51.30058
+   ],
+   "texto": "",
+   "color": "#E29D64",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "soldado",
+   "fondo": "color",
+   "tamano": 1,
+   "fundido": 0.2,
+   "forma": "hexagono",
+   "rumbo": 14.1
+  },
+  {
+   "id": "e00dl",
+   "desde": 8.76,
+   "hasta": 12,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Hilera 14",
+   "en": [
+    13.95,
+    51.2
+   ],
+   "texto": "",
+   "color": "#E29D64",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "soldado",
+   "fondo": "color",
+   "tamano": 1,
+   "fundido": 0.2,
+   "forma": "hexagono",
+   "rumbo": 14.1
+  },
+  {
+   "id": "e00dm",
+   "desde": 8.4,
+   "hasta": 12,
+   "oculto": false,
+   "tipo": "zona",
+   "nombre": "Zona",
+   "en": [
+    13,
+    51.56
+   ],
+   "radioKm": 10,
+   "color": "#DD2736",
+   "discontinua": false,
+   "estilo": "objetivo",
+   "fundido": 0.5
+  },
+  {
+   "id": "e00dn",
+   "desde": 8.6,
+   "hasta": 12,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    12.2,
+    52.75
+   ],
+   "texto": "Torgau · 25 abr. 1945",
+   "tamano": 13,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e00do",
+   "desde": 12.3,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "territorio",
+   "nombre": "Zona soviética (aprox.)",
+   "iso": "DEU",
+   "color": "#E29D64",
+   "opacidad": 1,
+   "direccion": 270,
+   "avance": 1.6,
+   "hasta_fraccion": 1,
+   "fundido": 0.3
+  },
+  {
+   "id": "e00dp",
+   "desde": 12.7,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "territorio",
+   "nombre": "Zonas occidentales: oeste (aprox.)",
+   "iso": "DEU",
+   "color": "#679759",
+   "opacidad": 1,
+   "direccion": 90,
+   "avance": 1.6,
+   "hasta_fraccion": 0.518,
+   "fundido": 0.3
+  },
+  {
+   "id": "e00dq",
+   "desde": 13,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "territorio",
+   "nombre": "Zonas occidentales: Baviera (aprox.)",
+   "iso": "DEU",
+   "color": "#679759",
+   "opacidad": 1,
+   "direccion": 0,
+   "avance": 1.4,
+   "hasta_fraccion": 0.395,
+   "fundido": 0.3
+  },
+  {
+   "id": "e00dr",
+   "desde": 13.6,
+   "hasta": 18,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    8.4,
+    52.7
+   ],
+   "texto": "Zona británica",
+   "tamano": 11,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e00ds",
+   "desde": 13.9,
+   "hasta": 18,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    10.6,
+    48.9
+   ],
+   "texto": "Zona estadounidense",
+   "tamano": 11,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e00dt",
+   "desde": 14.2,
+   "hasta": 18,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    7.6,
+    48.3
+   ],
+   "texto": "Zona francesa",
+   "tamano": 11,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e00du",
+   "desde": 14.5,
+   "hasta": 18,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    12.6,
+    51.1
+   ],
+   "texto": "Zona soviética",
+   "tamano": 11,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e00dv",
+   "desde": 14.8,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "zona",
+   "nombre": "Zona",
+   "en": [
+    13.4,
+    52.52
+   ],
+   "radioKm": 22,
+   "color": "#679759",
+   "discontinua": false,
+   "estilo": "area",
+   "fundido": 0.5,
+   "trama": true,
+   "color2": "#E29D64"
+  },
+  {
+   "id": "e00dw",
+   "desde": 18.3,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "pais",
+   "nombre": "Polonia",
+   "iso": "POL",
+   "color": "#E29D64",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6
+  },
+  {
+   "id": "e00dx",
+   "desde": 18.8,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "ruta",
+   "nombre": "Ruta",
+   "puntos": [
+    [
+     14.3,
+     53.9
+    ],
+    [
+     14.6,
+     52.6
+    ],
+    [
+     14.75,
+     51.6
+    ],
+    [
+     14.85,
+     50.9
+    ]
+   ],
+   "color": "#DD2736",
+   "grosor": 4,
+   "discontinua": true,
+   "flecha": false,
+   "forma": "recta",
+   "trazo": 1.8,
+   "fundido": 0.2,
+   "estilo": "linea"
+  },
+  {
+   "id": "e00dy",
+   "desde": 19.6,
+   "hasta": 24,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    13.2,
+    52.9
+   ],
+   "texto": "Oder-Neisse",
+   "tamano": 12,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": true,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e00dz",
+   "desde": 20.6,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "ruta",
+   "nombre": "Ruta",
+   "puntos": [
+    [
+     23.5,
+     53.9
+    ],
+    [
+     23.9,
+     52.1
+    ],
+    [
+     24.1,
+     50.8
+    ],
+    [
+     22.7,
+     49.1
+    ]
+   ],
+   "color": "#DD2736",
+   "grosor": 4,
+   "discontinua": true,
+   "flecha": false,
+   "forma": "recta",
+   "trazo": 1.8,
+   "fundido": 0.2,
+   "estilo": "linea"
+  },
+  {
+   "id": "e00e0",
+   "desde": 21.4,
+   "hasta": 24,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    25.2,
+    52.6
+   ],
+   "texto": "Línea Curzon",
+   "tamano": 12,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": true,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e00e1",
+   "desde": 24.4,
+   "hasta": 29,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Yalta · feb. 1945",
+   "en": [
+    34.16,
+    44.5
+   ],
+   "texto": "Yalta · feb. 1945",
+   "color": "#DD2736",
+   "estilo": "pulso",
+   "etiqueta": "ninguna",
+   "fundido": 0.3
+  },
+  {
+   "id": "e00e2",
+   "desde": 24.4,
+   "hasta": 29,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    34.16,
+    44.41
+   ],
+   "texto": "Yalta · feb. 1945",
+   "tamano": 12,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e00e3",
+   "desde": 29.4,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "pais",
+   "nombre": "República Checa",
+   "iso": "CZE",
+   "color": "#E29D64",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6
+  },
+  {
+   "id": "e00e4",
+   "desde": 29.52,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "pais",
+   "nombre": "Eslovaquia",
+   "iso": "SVK",
+   "color": "#E29D64",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6
+  },
+  {
+   "id": "e00e5",
+   "desde": 29.64,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "pais",
+   "nombre": "Hungría",
+   "iso": "HUN",
+   "color": "#E29D64",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6
+  },
+  {
+   "id": "e00e6",
+   "desde": 29.76,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "pais",
+   "nombre": "Rumania",
+   "iso": "ROU",
+   "color": "#E29D64",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6
+  },
+  {
+   "id": "e00e7",
+   "desde": 29.88,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "pais",
+   "nombre": "Bulgaria",
+   "iso": "BGR",
+   "color": "#E29D64",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6
+  },
+  {
+   "id": "e00e8",
+   "desde": 30,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "pais",
+   "nombre": "Albania",
+   "iso": "ALB",
+   "color": "#E29D64",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6
+  },
+  {
+   "id": "e00e9",
+   "desde": 30.4,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "pais",
+   "nombre": "Eslovenia",
+   "iso": "SVN",
+   "color": "#9A9084",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6
+  },
+  {
+   "id": "e00ea",
+   "desde": 30.44,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "pais",
+   "nombre": "Croacia",
+   "iso": "HRV",
+   "color": "#9A9084",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6
+  },
+  {
+   "id": "e00eb",
+   "desde": 30.48,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "pais",
+   "nombre": "Bosnia y Herzegovina",
+   "iso": "BIH",
+   "color": "#9A9084",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6
+  },
+  {
+   "id": "e00ec",
+   "desde": 30.52,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "pais",
+   "nombre": "Serbia",
+   "iso": "SRB",
+   "color": "#9A9084",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6
+  },
+  {
+   "id": "e00ed",
+   "desde": 30.56,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "pais",
+   "nombre": "Montenegro",
+   "iso": "MNE",
+   "color": "#9A9084",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6
+  },
+  {
+   "id": "e00ee",
+   "desde": 30.6,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "pais",
+   "nombre": "Macedonia del Norte",
+   "iso": "MKD",
+   "color": "#9A9084",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6
+  },
+  {
+   "id": "e00ef",
+   "desde": 30.64,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "pais",
+   "nombre": "Kosovo",
+   "iso": "KOS",
+   "color": "#9A9084",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6
+  },
+  {
+   "id": "e00eg",
+   "desde": 30.8,
+   "hasta": 35,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    18,
+    44
+   ],
+   "texto": "Yugoslavia (Tito)",
+   "tamano": 12,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e00eh",
+   "desde": 35.6,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "ruta",
+   "nombre": "Ruta",
+   "puntos": [
+    [
+     14.55,
+     53.43
+    ],
+    [
+     13.77,
+     45.65
+    ]
+   ],
+   "color": "#DD2736",
+   "grosor": 5,
+   "discontinua": false,
+   "flecha": false,
+   "forma": "recta",
+   "trazo": 3,
+   "fundido": 0.2,
+   "estilo": "linea"
+  },
+  {
+   "id": "e00ei",
+   "desde": 37,
+   "hasta": 41.5,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    10.8,
+    46.4
+   ],
+   "texto": "«De Stettin a Trieste»",
+   "tamano": 12,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": true,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  }
+ ]
+}

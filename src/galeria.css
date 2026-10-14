@@ -17,9 +17,11 @@
 /* En el editor la barra va llena: las pestañas no deben empujar «Exportar vídeo» fuera de la pantalla.
    Por debajo de 1600 px se quedan el logo y el estado de Claude (sin el texto de la marca ni la versión). */
 @media (max-width: 1600px) {
-  body[data-vista="editor"] .barra .marca { font-size: 0; gap: 6px; }
+  body[data-vista="editor"] .barra .marca { font-size: 0; gap: 4px; }
   body[data-vista="editor"] .barra .version { display: none; }
-  body[data-vista="editor"] .pestanas button { padding: 4px 8px; font-size: 12px; gap: 4px; }
+  body[data-vista="editor"] .barra .estado-claude { margin-left: 0; }
+  body[data-vista="editor"] .pestanas { padding: 2px; }
+  body[data-vista="editor"] .pestanas button { padding: 4px 6px; font-size: 12px; gap: 4px; }
 }
 
 /* Fuera del editor, la barra solo muestra marca, pestañas, avance del render y tema. */
