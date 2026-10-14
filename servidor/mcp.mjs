@@ -384,7 +384,7 @@ const completar = async (e, ctx = {p: {camara: [], estilo: 'atlas'}, avisos: [],
         const r = Math.PI / 180;
         km += 6371 * Math.acos(Math.min(1, Math.sin(a[1] * r) * Math.sin(b[1] * r) + Math.cos(a[1] * r) * Math.cos(b[1] * r) * Math.cos((b[0] - a[0]) * r)));
       }
-      return {...base, tipo: 'trafico', nombre: e.nombre ?? 'Tráfico', puntos, barcos: e.barcos ?? Math.max(8, Math.min(30, Math.round(km / 45))), vuelta: e.vuelta ?? 24,
+      return {...base, tipo: 'trafico', nombre: e.nombre ?? 'Tráfico', puntos, barcos: e.barcos ?? (/destructor|portaaviones|fragata|submarino|^barco$/.test(e.modelo ?? '') ? Math.max(2, Math.min(5, Math.round(km / 150))) : Math.max(3, Math.min(16, Math.round(km / 90)))), vuelta: e.vuelta ?? 24,
         sentido: e.sentido === 'ida' ? 'ida' : 'ambos', color: color(e.color, '#2E6F8E'), anchoKm: e.anchoKm ?? 25,
         modelo: e.modelo ?? 'mixto', tamano: e.tamano ?? 0.85, carril: e.carril ?? true, fundido: e.fundido ?? 0.8};
     }

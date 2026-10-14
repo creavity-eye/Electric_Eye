@@ -1,4 +1,5 @@
 import './filtrado';
+import {pintarSiempreEnMovimiento} from './movimiento';
 import './maplibre-worker';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import './style.css';
@@ -123,6 +124,8 @@ const map = new maplibregl.Map({
 });
 // Objetivo un poco más cerrado que el de MapLibre (36,87°), como el de CaspianReport: misma perspectiva que el render.
 map.setVerticalFieldOfView(CAMPO_VERTICAL);
+// Sin alinear a píxel: al reproducir, el relieve iba a saltos de un píxel (hervor; ver src/movimiento.ts).
+pintarSiempreEnMovimiento(map);
 registrarImagenes(map);
 // La esquina de la leyenda se vuelve a elegir cuando la cámara se para (como en el vídeo, no salta mientras se mueve).
 const memoriaOverlay = new Map<string, string>();

@@ -1,5 +1,6 @@
 import './filtrado';
 import './maplibre-worker';
+import {pintarSiempreEnMovimiento} from './movimiento';
 import * as maplibregl from 'maplibre-gl';
 import {
   BufferTarget,
@@ -225,6 +226,8 @@ class Renderizador {
       maxPitch: 80,
     });
     this.map.setVerticalFieldOfView(CAMPO_VERTICAL);
+    // Sin alinear a píxel: era la causa del hervor (ver src/movimiento.ts).
+    if (q.get('antes') !== '1' && q.get('alinear') !== '1') pintarSiempreEnMovimiento(this.map);
     registrarImagenes(this.map);
     // Una tesela que falla (red, CORS) dispara 'error' pero no impide renderizar: solo se registra.
     this.map.on('error', (e) => console.warn('[exportar]', e.error?.message ?? e));

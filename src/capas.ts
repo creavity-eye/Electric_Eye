@@ -1202,6 +1202,17 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
           carriles.push({type: 'Feature', properties: {color: e.color, op, estela: 0}, geometry: {type: 'LineString', coordinates: linea}});
         }
         const n = Math.max(1, Math.min(80, Math.round(e.barcos)));
+        // Cupo en pantalla: cada buque mide ~70 px; en un corredor corto (o visto de lejos) muchos se montaban unos sobre
+        // otros como copias apiladas. Caben los que dejan ~2 cascos de hueco por carril; los que sobran se funden (sin
+        // saltos al cambiar el zoom: el cupo es continuo).
+        let largoPx = 0;
+        for (let k = 1; k < e.puntos.length; k++) {
+          const a = map.project(e.puntos[k - 1] as [number, number]);
+          const b = map.project(e.puntos[k] as [number, number]);
+          largoPx += Math.hypot(b.x - a.x, b.y - a.y);
+        }
+        const cascoPx = 70 * (e.tamano ?? 1) * 1.2;
+        const cupo = (largoPx / (cascoPx * 2.2)) * (e.sentido === 'ambos' ? 2 : 1);
         const edad = t - e.desde;
         for (let k = 0; k < n; k++) {
           const vuelta = e.sentido === 'ambos' && k % 2 === 1;
@@ -1216,8 +1227,10 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
           // Entran y salen del corredor con fundido.
           const borde = Math.min(1, Math.min(fBase, 1 - fBase) / 0.06);
           const modelo = e.modelo === 'mixto' ? MERCANTES[k % MERCANTES.length] : (modeloPara(e.modelo) ?? 'barco');
+          const enCupo = Math.max(0, Math.min(1, cupo - k));
+          if (enCupo <= 0) continue;
           modelos.push({modelo, en: pos.en, rumbo: (pos.rumbo + (vuelta ? 180 : 0)) % 360, color: e.color,
-            op: op * borde, tam: e.tamano * (0.85 + azar(k + 3) * 0.3), velocidad: 0.75 + azar(k + 21) * 0.25});
+            op: op * borde * enCupo, tam: e.tamano * (0.85 + azar(k + 3) * 0.3), velocidad: 0.75 + azar(k + 21) * 0.25});
           // La estela la pinta cada buque 3D (src/estelas.ts): espuma en V animada con t.
         }
         break;

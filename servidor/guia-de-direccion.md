@@ -123,8 +123,11 @@ registro de CaspianReport). Los valores de esta guía están medidos en 263 foto
 - **Cifra** (`cifra`): número grande que cuenta hasta su `valor`. 3–4 s. Solo con cifras que dé el usuario, y con la
   fuente en pantalla.
 - **Tráfico** (`trafico`): muchos barcos 3D por un corredor (`lugares` o `puntos` por el mar). `color` pinta el
-  carril, no los barcos. `barcos` por defecto según la longitud (~1 cada 45 km), `vuelta` 20–30 s, `anchoKm` 15–40,
-  `modelo` `mixto`. Para estrechos, 2–3 corredores que confluyen.
+  carril, no los barcos. `barcos` por defecto según la longitud (~1 cada 90 km), `vuelta` 20–30 s, `anchoKm` 15–40,
+  `modelo` `mixto`. Para estrechos, 2–3 corredores que confluyen. Solo para tráfico MERCANTE.
+- **Flota militar** (bloqueo, despliegue): NUNCA con `trafico` (salen buques apilados). Usa 2–4 fichas `pin` con
+  `forma: "unidad"` e `icono` (`destructor`, `portaaviones`, `submarino`), separadas al menos 25–40 km entre sí, en
+  formación (cuña o línea) y con `rumbo`; o una `ruta` con `movil` para el buque que avanza.
 - Archivo sobre el mapa (`recorte`): una foto que el usuario te da (`ruta` o `url`) en un marco `crt`, `papel` o
   `limpio`, al lado contrario de la acción, con `pie` corto. 3–5 s. Nunca inventes ni busques fotos por tu cuenta.
 - Cifras en barras (`grafico`): con `titulo`, `barras` [{etiqueta, valor}], `unidad`. Solo con cifras del usuario.
