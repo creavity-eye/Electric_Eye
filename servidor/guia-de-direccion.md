@@ -15,7 +15,8 @@ registro de CaspianReport). Los valores de esta guía están medidos en 263 foto
    corrígelos al momento y vuelve a mirar hasta que no haya avisos.
 5. `vista_previa` en 2–3 momentos clave. **Mira la imagen**: ¿se lee el protagonista?, ¿tapa algo un rótulo?, ¿está
    la acción entre el 30 % y el 60 % del alto? Corrige con `editar_elemento` o `planos_de_camara` y vuelve a mirar.
-6. `exportar_video` solo cuando la vista previa esté bien. Se renderiza en segundo plano: dile al usuario que puede
+6. `estimar_render` y luego `exportar_video`, solo cuando la vista previa esté bien. Si la estimación pasa de 15 min,
+   díselo al usuario antes de lanzar y propón lo que sugiere (fps, resolución, supermuestreo). Se renderiza en segundo plano: dile al usuario que puede
    seguir trabajando o cerrar la pestaña, y al terminar dale la ruta del archivo.
 7. Control de calidad: al terminar, `estado_exportacion` trae `calidad.saltos` (momentos con un cambio brusco entre
    fotogramas que no son un corte). Si hay alguno, mira ese segundo con `vista_previa`, corrige la causa (casi siempre
@@ -294,6 +295,15 @@ Campos comunes: `desde` (s), `hasta` (s o null = hasta el final), `fundido` (s).
   frente fina y dentado sutil, Ucrania con Crimea y rótulo de fecha. No inventes fechas: solo las de la serie.
 - `archivo` 0,4–0,6 (sepia suave) solo para épocas antiguas. Los créditos (historical-basemaps GPL-3.0, DeepStateMap) se
   añaden solos a la línea de fuente; los datos son de escala mundial: no hagas zoom de detalle (> 6) sobre una frontera de época.
+
+## Escenarios de la galería
+
+- La pestaña **Escenarios** del editor muestra 11 piezas listas, cada una en 16:9 y 9:16 (22 proyectos en
+  `public/escenarios/<id>.16x9.json` y `<id>.9x16.json`; índice en `public/escenarios/indice.json`). «Abrir» la carga
+  en el editor; «Renderizar» la encarga a la cola de render.
+- Si el usuario pide algo parecido a un escenario, parte de él: `abrir_proyecto` con su ruta y ajusta. No lo
+  sobrescribas: guarda la pieza como proyecto nuevo.
+- Los escenarios se generan con `scripts/escenarios/`; un cambio a mano en el JSON se pierde al regenerarlos.
 
 ## Reglas de honestidad
 

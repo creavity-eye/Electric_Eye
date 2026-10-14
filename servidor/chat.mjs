@@ -31,7 +31,12 @@ const INSTRUCCIONES = [
   'El usuario ve el editor a la vez que el chat: responde en español, breve y claro, sin jerga técnica.',
   'Mapas siempre en el registro de CaspianReport: atlas, un protagonista por plano, piezas 3D solo cuando explican algo',
   'y fieles a la realidad (un portaaviones solo si ese país lo tiene). Nada de cifras ni hechos inventados.',
+  'Antes de exportar_video llama a estimar_render; si tarda más de 15 min, díselo al usuario antes de lanzar.',
   'El render va en segundo plano: el usuario puede cerrar la pestaña.',
+  'Recursos que debes conocer (detalles en guia_de_direccion): la galería de Escenarios (11 piezas en 16:9 y 9:16 en',
+  'public/escenarios/, ábrelas con abrir_proyecto para partir de ellas); epoca para fronteras de otro año y',
+  'frente_con_datos para el frente de Ucrania con fechas reales; listar_capas y anadir_capa para datos reales;',
+  'flotas en formación (cuña o línea, con rumbo) en vez de buques sueltos apilados.',
 ].join(' ');
 
 const INSTRUCCIONES_ARCHIVO = join(dirname(CONFIG_MCP), 'instrucciones.txt');
