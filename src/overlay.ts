@@ -906,100 +906,122 @@ const pintarRecorte = (ctx: CanvasRenderingContext2D, w: number, h: number, u: n
 };
 
 /** Gráfico de barras sobre papel (barras marrones como en los documentales), que crecen al entrar. */
+/** Aclara un color hex hacia el blanco (cifras sobre fondo oscuro). */
+const aclararHex = (hex: string, k: number) => {
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex);
+  if (!m) return hex;
+  const n = parseInt(m[1], 16);
+  const c = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => Math.round(v + (255 - v) * k));
+  return `rgb(${c[0]},${c[1]},${c[2]})`;
+};
+
 const pintarGrafico = (ctx: CanvasRenderingContext2D, w: number, h: number, u: number, e: ElemGrafico, op: number, t: number) => {
   if (!e.barras.length) return;
-  // Ficha de atlas: papel opaco, filete fino, sin sombra de tarjeta. Barras HORIZONTALES planas en el color de cada bando
-  // (se leen mejor que columnas con etiquetas largas), valor al final de la barra y la unidad aparte del título.
+  // Tarjeta editorial para redes: panel de tinta, antetítulo espaciado, titular en Oswald, cifras grandes en el color de
+  // cada bando que cuentan hacia arriba, barras gruesas con remate redondo y pastilla con la diferencia (×N).
   const vertical = h > w;
   const m = /^(.*?)\s*\(([^)]*)\)\s*$/.exec(e.titulo.trim());
   const titulo = (m ? m[1] : e.titulo).trim();
   const unidad = (m ? m[2] : e.unidad || '').trim();
   const n = e.barras.length;
-  const pad = 22 * u;
-  const fila = 54 * u;
-  const W = vertical ? w * 0.86 : Math.min(w * 0.36, 640 * u);
-  const H = pad * 2 + 40 * u + (unidad ? 26 * u : 0) + 14 * u + n * fila + 6 * u;
-  const margen = w * 0.05;
+  const s1 = vertical ? 1.05 : 1;
+  const pad = 30 * u * s1;
+  const fila = 92 * u * s1;
+  const W = vertical ? w * 0.88 : Math.min(w * 0.4, 720 * u);
+  const cabecera = (unidad ? 30 : 0) * u * s1 + 58 * u * s1 + 26 * u * s1;
+  const H = pad * 2 + cabecera + n * fila;
+  const margen = w * 0.045;
   const x = vertical ? (w - W) / 2 : e.posicion === 'izquierda' ? margen : e.posicion === 'derecha' ? w - W - margen : (w - W) / 2;
-  const y = vertical ? h * 0.40 : Math.max(h * 0.16, (h - H) / 2 - h * 0.04);
+  const y = vertical ? h * 0.39 : Math.max(h * 0.14, (h - H) / 2 - h * 0.03);
   const k = suaveSalida(op);
   const crec = suaveSalida(e.crece > 0 ? Math.max(0, t - e.desde) / e.crece : 1);
+  const crema = '#F3ECE0';
   ctx.save();
   ctx.globalAlpha = Math.min(1, op * 1.4);
-  ctx.translate(0, (1 - k) * 24 * u);
-  ctx.fillStyle = PAPEL_LEYENDA;
-  ctx.fillRect(x, y, W, H);
-  ctx.strokeStyle = 'rgba(43,35,28,0.55)';
-  ctx.lineWidth = Math.max(1, u);
-  ctx.strokeRect(x + 0.5, y + 0.5, W - 1, H - 1);
-  // Título en versalitas de atlas y unidad debajo, más pequeña.
-  ctx.fillStyle = TINTA_LEYENDA;
+  ctx.translate(0, (1 - k) * 28 * u);
+  // Panel: tinta casi opaca con sombra corta y un filete de luz arriba.
+  ctx.shadowColor = 'rgba(0,0,0,0.45)';
+  ctx.shadowBlur = 30 * u;
+  ctx.shadowOffsetY = 12 * u;
+  ctx.fillStyle = 'rgba(19,20,23,0.93)';
+  ctx.beginPath();
+  ctx.roundRect(x, y, W, H, 6 * u);
+  ctx.fill();
+  ctx.shadowColor = 'transparent';
+  ctx.fillStyle = 'rgba(243,236,224,0.16)';
+  ctx.fillRect(x + 6 * u, y, W - 12 * u, Math.max(1, u));
+  let cy = y + pad;
   ctx.textAlign = 'left';
   ctx.textBaseline = 'top';
-  ctx.font = `700 ${Math.round(30 * u)}px ${SERIFA}`;
-  ctx.letterSpacing = `${1.2 * u}px`;
-  ctx.fillText(titulo.toUpperCase(), x + pad, y + pad, W - 2 * pad);
-  ctx.letterSpacing = '0px';
-  let cy = y + pad + 40 * u;
   if (unidad) {
-    ctx.font = `italic 400 ${Math.round(21 * u)}px ${SERIFA}`;
-    ctx.fillStyle = '#6B5E50';
-    ctx.fillText(unidad, x + pad, cy, W - 2 * pad);
-    cy += 26 * u;
+    ctx.font = `600 ${Math.round(16 * u * s1)}px ${SANS}`;
+    ctx.letterSpacing = `${3.2 * u}px`;
+    ctx.fillStyle = '#C9B48F';
+    ctx.fillText(unidad.toUpperCase(), x + pad, cy, W - 2 * pad);
+    cy += 30 * u * s1;
   }
-  cy += 6 * u;
-  ctx.fillStyle = 'rgba(43,35,28,0.35)';
-  ctx.fillRect(x + pad, cy, W - 2 * pad, Math.max(1, u));
-  cy += 14 * u;
-  // Columna de etiquetas a la medida de la más larga; las barras usan el resto, dejando sitio al valor.
-  const fEtiq = `600 ${Math.round(22 * u)}px ${SERIFA}`;
-  const fValor = `700 ${Math.round(24 * u)}px ${SANS}`;
-  ctx.font = fEtiq;
-  const anchoEtiq = Math.min((W - 2 * pad) * 0.4, Math.max(...e.barras.map((b) => ctx.measureText(b.etiqueta).width)) + 14 * u);
-  const fmt = new Intl.NumberFormat('es-ES', {maximumFractionDigits: 1});
-  ctx.font = fValor;
-  const anchoValor = Math.max(...e.barras.map((b) => ctx.measureText(fmt.format(b.valor)).width)) + 14 * u;
-  const x0 = x + pad + anchoEtiq;
-  const largo = W - 2 * pad - anchoEtiq - anchoValor;
+  ctx.font = `700 ${Math.round(48 * u * s1)}px ${TITULAR}`;
+  ctx.letterSpacing = `${0.6 * u}px`;
+  ctx.fillStyle = crema;
+  ctx.fillText(titulo.toUpperCase(), x + pad, cy, W - 2 * pad - 120 * u);
+  ctx.letterSpacing = '0px';
+  // Pastilla con la diferencia entre la mayor y la menor (dato derivado de las propias cifras).
   const max = Math.max(...e.barras.map((b) => b.valor), 1e-9);
-  const grueso = Math.min(30 * u, fila * 0.58);
-  e.barras.forEach((b, i) => {
-    const r = suaveSalida(Math.min(1, Math.max(0, crec * 1.3 - i * 0.15)));
-    const fy = cy + i * fila;
-    const by = fy + (fila - grueso) / 2;
-    ctx.font = fEtiq;
-    ctx.fillStyle = TINTA_LEYENDA;
-    ctx.textAlign = 'left';
+  const min = Math.min(...e.barras.map((b) => b.valor));
+  const fmt = new Intl.NumberFormat('es-ES', {maximumFractionDigits: 1});
+  if (n >= 2 && min > 0 && max / min >= 1.15 && crec > 0.9) {
+    const txt = `×${fmt.format(Math.round((max / min) * 10) / 10)}`;
+    ctx.font = `700 ${Math.round(30 * u * s1)}px ${TITULAR}`;
+    const pw = ctx.measureText(txt).width + 26 * u;
+    const ph = 44 * u * s1;
+    const px = x + W - pad - pw;
+    const py = cy + 4 * u;
+    ctx.globalAlpha *= Math.min(1, (crec - 0.9) / 0.1);
+    ctx.fillStyle = crema;
+    ctx.beginPath();
+    ctx.roundRect(px, py, pw, ph, ph / 2);
+    ctx.fill();
+    ctx.fillStyle = '#141518';
+    ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(b.etiqueta, x + pad, fy + fila / 2, anchoEtiq - 10 * u);
-    // Carril tenue (escala completa) y barra plana del color del bando.
-    ctx.fillStyle = 'rgba(43,35,28,0.07)';
-    ctx.fillRect(x0, by, largo, grueso);
-    const lb = Math.max(2 * u, (b.valor / max) * largo * r);
-    ctx.fillStyle = b.color ?? '#8C5A3C';
-    ctx.fillRect(x0, by, lb, grueso);
-    ctx.fillStyle = 'rgba(0,0,0,0.18)';
-    ctx.fillRect(x0, by + grueso - 2 * u, lb, 2 * u);
+    ctx.fillText(txt, px + pw / 2, py + ph / 2 + u);
+    ctx.globalAlpha = Math.min(1, op * 1.4);
+  }
+  cy += 58 * u * s1 + 26 * u * s1;
+  // Filas: etiqueta pequeña en versalitas encima; barra gruesa y cifra grande al final de la barra.
+  const fValor = `700 ${Math.round(50 * u * s1)}px ${TITULAR}`;
+  ctx.font = fValor;
+  const anchoValor = Math.max(...e.barras.map((b) => ctx.measureText(fmt.format(b.valor)).width)) + 18 * u;
+  const largo = W - 2 * pad - anchoValor;
+  const grueso = 24 * u * s1;
+  e.barras.forEach((b, i) => {
+    const r = suaveSalida(Math.min(1, Math.max(0, crec * 1.35 - i * 0.18)));
+    const fy = cy + i * fila;
+    const col = b.color ?? '#C88A55';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+    ctx.font = `600 ${Math.round(18 * u * s1)}px ${SANS}`;
+    ctx.letterSpacing = `${1.8 * u}px`;
+    ctx.fillStyle = 'rgba(243,236,224,0.78)';
+    ctx.fillText(b.etiqueta.toUpperCase(), x + pad, fy, W - 2 * pad);
+    ctx.letterSpacing = '0px';
+    const by = fy + 32 * u * s1;
+    ctx.fillStyle = 'rgba(243,236,224,0.08)';
+    ctx.beginPath();
+    ctx.roundRect(x + pad, by, largo, grueso, grueso / 2);
+    ctx.fill();
+    const lb = Math.max(grueso, (b.valor / max) * largo * r);
+    ctx.fillStyle = col;
+    ctx.beginPath();
+    ctx.roundRect(x + pad, by, lb, grueso, grueso / 2);
+    ctx.fill();
     if (r > 0.02) {
       ctx.font = fValor;
-      ctx.fillStyle = TINTA_LEYENDA;
-      ctx.fillText(fmt.format(b.valor * r), x0 + lb + 8 * u, fy + fila / 2);
+      ctx.fillStyle = aclararHex(col, 0.18);
+      ctx.textBaseline = 'middle';
+      ctx.fillText(fmt.format(Math.round(b.valor * r * 10) / 10), x + pad + lb + 14 * u, by + grueso / 2 + 2 * u);
     }
   });
-  // Dos barras: cuántas veces más la mayor (dato derivado, discreto, cuando ya han crecido).
-  if (n === 2 && crec > 0.95) {
-    const [a, b2] = e.barras;
-    const mayor = Math.max(a.valor, b2.valor);
-    const menor = Math.min(a.valor, b2.valor);
-    if (menor > 0 && mayor / menor >= 1.15) {
-      ctx.globalAlpha *= Math.min(1, (crec - 0.95) / 0.05);
-      ctx.font = `italic 600 ${Math.round(20 * u)}px ${SERIFA}`;
-      ctx.fillStyle = '#6B5E50';
-      ctx.textAlign = 'right';
-      ctx.textBaseline = 'bottom';
-      ctx.fillText(`×${fmt.format(Math.round((mayor / menor) * 10) / 10)}`, x + W - pad, y + pad + 34 * u);
-    }
-  }
   ctx.restore();
 };
 

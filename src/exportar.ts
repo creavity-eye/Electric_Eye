@@ -504,7 +504,12 @@ export const exportarVideo = async (
     const planoDe = (tt: number) => planoEn(r.cortes, tt);
     const esCorte = (i: number) => i > 0 && planoDe(i / p.fps) !== planoDe((i - 1) / p.fps);
     const cortesEnCambios = new Set<number>();
-    for (let i = 0; i < total; i++) {
+    // Diagnóstico (revisión por tramos en paralelo): ?desdeF=&hastaF= renderiza solo esos fotogramas.
+    const qf = new URLSearchParams(location.search);
+    const desdeF = Math.max(0, Number(qf.get('desdeF')) || 0);
+    const hastaF = Math.min(total, Number(qf.get('hastaF')) || total);
+    if (desdeF > 0) await r.fotograma(desdeF / p.fps); // calienta el tramo como el fotograma 0
+    for (let i = desdeF; i < hastaF; i++) {
       if (cancelado()) {
         await output.cancel();
         throw new Error('Exportación cancelada');
