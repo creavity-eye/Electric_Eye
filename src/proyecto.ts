@@ -227,8 +227,73 @@ export type ElemApagon = Base & {
   intensidad: number;
 };
 
+/** Forma en que se pinta una capa temática (la del catálogo, o otra si se fuerza con `como`). */
+export type FormaCapa = 'lineas' | 'areas' | 'puntos' | 'flujos' | 'calor';
+
+/** Filtro de una capa temática: solo lo que cae en unos países, en una caja o en unas categorías. */
+export type FiltroCapa = {
+  /** Valores del campo `categoria` del catálogo que se quedan (p. ej. ["principal"]). */
+  categorias?: string[];
+  /** Caja [oeste, sur, este, norte] en grados. */
+  caja?: [number, number, number, number];
+  /** Países (ISO-3) dentro de los que debe caer cada pieza. */
+  paises?: string[];
+  /** Valor mínimo del campo `valor` (p. ej. ciudades de más de 1 000 000). */
+  minimo?: number;
+  /** Solo las N piezas de mayor valor (en burbujas, 150 si no se dice). */
+  maximo?: number;
+};
+
+/** Estilo de una capa temática. Cada forma usa lo suyo; lo que falta toma el valor por defecto de la forma. */
+export type EstiloCapa = {
+  /** Grosor de las líneas (px a 960 de ancho) para el valor más alto; el más bajo, una cuarta parte. */
+  grosor?: number;
+  /** Líneas y flujos: guiones que avanzan por la línea (ríos que fluyen, rutas con tráfico). */
+  fluir?: boolean;
+  /** Flujos: 'guiones' (por defecto) o 'particulas' que avanzan. */
+  animacion?: 'guiones' | 'particulas';
+  /** Flujos: puntas de flecha finas en los guiones. */
+  flechas?: boolean;
+  /** Segundos que tarda un guion en recorrer el hueco entre dos guiones. */
+  ritmo?: number;
+  /** Áreas: rayado diagonal fino. */
+  trama?: boolean;
+  /** Áreas: borde fino algo más oscuro. */
+  borde?: boolean;
+  /** Puntos: radio (px) de la burbuja mayor. */
+  radio?: number;
+  /** Puntos: onda que sale de cada burbuja. */
+  pulso?: boolean;
+  /** Puntos: rotula las N burbujas mayores con su nombre. */
+  rotulos?: number;
+  /** Calor: alcance de cada punto (× el radio por defecto). */
+  alcance?: number;
+  /** Calor: rampa de color. */
+  rampa?: 'arena' | 'azul' | 'verde' | 'granate';
+};
+
+/** Capa temática del catálogo (public/data/tematicas/catalogo.json): ríos, población, comercio, bosques… */
+export type ElemCapa = Base & {
+  tipo: 'capa';
+  /** Id de la capa en el catálogo. */
+  capa: string;
+  /** Tinta de la capa ('' = la de su forma, COLOR_CAPA). */
+  color: string;
+  opacidad: number;
+  /** Pintarla de otra forma que la del catálogo (unos puntos como mapa de calor). */
+  como?: FormaCapa;
+  filtro?: FiltroCapa;
+  estilo?: EstiloCapa;
+  /** Segundos del revelado: barrido (áreas, puntos, calor) o trazo que crece (líneas, flujos). 0 = sin revelado. */
+  revela: number;
+  /** Hacia dónde avanza el barrido, en grados (0 = norte, 90 = este). */
+  direccion: number;
+  /** Atribución que esta capa añade a la línea de fuente (sale del catálogo al añadirla). */
+  credito?: string;
+};
+
 export type Elemento = ElemPais | ElemRuta | ElemPin | ElemTexto | ElemZona | ElemTitulo | ElemTerritorio | ElemColumna | ElemRecorte | ElemGrafico
-  | ElemFoco | ElemTrafico | ElemSituacion | ElemCifra | ElemApagon;
+  | ElemFoco | ElemTrafico | ElemSituacion | ElemCifra | ElemApagon | ElemCapa;
 export type TipoElemento = Elemento['tipo'];
 
 export type EstiloId = 'atlas' | 'documental' | 'geopolitico' | 'realista' | 'noche' | 'luces' | 'satelite' | 'calles' | 'minimal';
@@ -413,6 +478,30 @@ export const cambiarFormato = (p: Proyecto, ancho: number, alto: number, adaptar
   return 0;
 };
 
+/** Color por defecto de cada forma de capa: tintas planas y sobrias que se leen sobre la crema del atlas. */
+export const COLOR_CAPA: Record<FormaCapa, string> = {
+  lineas: '#4F7EA0', areas: '#6F8F55', puntos: '#B4533A', flujos: '#2D4F6C', calor: '#B4533A',
+};
+
+/** Completa una capa temática guardada sin alguno de sus campos (proyectos de antes, o escritos a mano). */
+export const normalizarCapa = (e: Partial<ElemCapa> & {tipo: 'capa'}): ElemCapa | null => {
+  if (!e.capa || typeof e.capa !== 'string') return null;
+  return {
+    ...e,
+    id: e.id ?? uid(),
+    nombre: e.nombre ?? e.capa,
+    capa: e.capa,
+    desde: Number.isFinite(e.desde) ? e.desde! : 0,
+    hasta: e.hasta ?? null,
+    fundido: e.fundido ?? 0.6,
+    color: typeof e.color === 'string' && /^#[0-9a-f]{6}$/i.test(e.color) ? e.color : '',
+    opacidad: Math.max(0, Math.min(1, e.opacidad ?? 0.85)),
+    revela: Math.max(0, e.revela ?? 2),
+    direccion: e.direccion ?? 90,
+    estilo: e.estilo ?? {},
+  } as ElemCapa;
+};
+
 export const normalizar = (p: Partial<Proyecto>): Proyecto => {
   const base = proyectoNuevo();
   const n = {
@@ -420,7 +509,8 @@ export const normalizar = (p: Partial<Proyecto>): Proyecto => {
     ...p,
     opciones: {...base.opciones, ...(p.opciones ?? {})},
     camara: p.camara ?? [],
-    elementos: p.elementos ?? [],
+    // Capas temáticas: se completan los campos que falten y se descartan las que no dicen qué capa son.
+    elementos: (p.elementos ?? []).flatMap((e): Elemento[] => (e.tipo === 'capa' ? [normalizarCapa(e)].filter((x): x is ElemCapa => Boolean(x)) : [e])),
     id: p.id && /^[a-z0-9-]{4,40}$/.test(p.id) ? p.id : base.id,
     creado: p.creado ?? base.creado,
     esquema: ESQUEMA,

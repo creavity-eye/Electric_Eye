@@ -133,5 +133,24 @@ console.log('6. Proyecto: atlas sin etalonaje y migración de los guardados');
   ok(proyectoNuevo().fuente === 'Natural Earth · AWS Terrain Tiles', 'línea de fuente corta por defecto');
 }
 
+console.log('7. Capas temáticas: proyectos sin ellas y capas a medio escribir');
+{
+  const {normalizar, proyectoNuevo} = proyecto;
+  const viejo = JSON.parse(JSON.stringify(proyectoNuevo()));
+  viejo.elementos = [{id: 'p', tipo: 'pais', nombre: 'Irán', iso: 'IRN', color: '#E29D64', opacidad: 1, borde: true, pulso: false,
+    desde: 0, hasta: null, fundido: 0.6}];
+  const n = normalizar(viejo);
+  ok(n.elementos.length === 1 && n.elementos[0].tipo === 'pais', 'un proyecto sin capas temáticas se carga igual');
+  const conCapas = normalizar({...viejo, elementos: [{tipo: 'capa', capa: 'rios'}, {tipo: 'capa'}, {tipo: 'capa', capa: 'ciudades', color: 'rojo', opacidad: 3}]});
+  const capas = conCapas.elementos.filter((e) => e.tipo === 'capa');
+  ok(capas.length === 2, 'una capa sin id de catálogo se descarta');
+  const [r, c] = capas;
+  ok(r.id && r.nombre === 'rios' && r.desde === 0 && r.hasta === null && r.revela === 2 && r.direccion === 90 && r.color === '' &&
+    r.opacidad === 0.85 && r.fundido === 0.6, 'a una capa le faltan campos: se completan');
+  ok(c.color === '' && c.opacidad === 1, 'color que no es hex: el de su forma; opacidad entre 0 y 1');
+  const otra = normalizar(JSON.parse(JSON.stringify(conCapas)));
+  ok(JSON.stringify(otra.elementos) === JSON.stringify(conCapas.elementos), 'normalizar dos veces no cambia nada');
+}
+
 console.log(`\n${pruebas - fallos}/${pruebas} pruebas superadas`);
 process.exit(fallos ? 1 : 0);

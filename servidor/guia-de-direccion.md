@@ -9,7 +9,8 @@ registro de CaspianReport). Los valores de esta guía están medidos en 263 foto
 1. `buscar_lugar` para cada sitio que vayas a usar (coordenadas e ISO reales; nunca de memoria).
 2. `nuevo_proyecto` (formato y duración según el uso: 16:9 para YouTube, 9:16 para Reels/TikTok).
 3. `planos_de_camara`: planos de ~5 s separados por **cortes**, a velocidad constante (ver Cámara).
-4. `anadir_elementos` en orden de aparición; `ficha_lider` y `ficha_emblema` para líderes y conceptos. Si una
+4. `anadir_elementos` en orden de aparición; `ficha_lider` y `ficha_emblema` para líderes y conceptos; `anadir_capa`
+   para el contexto con datos reales (ríos, población, comercio…; ver Capas temáticas). Si una
    respuesta trae `avisos` (cámara demasiado rápida, una ruta marítima que pisa tierra, una hilera mal espaciada…),
    corrígelos al momento y vuelve a mirar hasta que no haya avisos.
 5. `vista_previa` en 2–3 momentos clave. **Mira la imagen**: ¿se lee el protagonista?, ¿tapa algo un rótulo?, ¿está
@@ -187,6 +188,32 @@ nuevo, con 15–45° de cambio de rumbo y ±0,5–1,5 de zoom.
   acción está en ese país.
 - Las esquinas de abajo, libres: la línea de fuente va abajo a la derecha y el logo abajo a la izquierda.
 
+## Capas temáticas (datos reales)
+
+`listar_capas` da el catálogo (agua, población, economía, naturaleza, clima, conflicto, infraestructura) con su tipo,
+fuente y licencia; `anadir_capa` pone una en la pieza y suma su crédito a la línea de fuente. Son **contexto**, no
+protagonistas: van debajo de rótulos, rutas y fichas, y una pieza rara vez necesita más de una o dos a la vez.
+El grupo **conflicto** aún no tiene datos (UCDP no se pudo descargar): los combates se cuentan con frentes,
+objetivos y fichas, nunca inventando una capa.
+
+Cuándo usar cada una:
+- **Líneas** (ríos, carreteras, ferrocarriles): cuencas, fronteras naturales, logística de un frente, corredores. Un río
+  que importa a la historia, con `fluir`; filtra por país o caja para no pintar el continente entero.
+- **Flujos** (rutas marítimas, comercio): de qué depende un país, estrechos y bloqueos (Ormuz, Malaca, Suez, Panamá).
+  Guiones que avanzan por defecto; `categorias: ["principal"]` para quedarte con las grandes rutas. Las rutas que se
+  ven son las del dato: no las uses como si fueran un trayecto concreto.
+- **Burbujas** (ciudades, puertos, aeropuertos): dónde vive la gente o dónde está la infraestructura. Área proporcional
+  al valor; `rotulos: 5–8` para nombrar solo las mayores; `pulso` solo si el plano es largo y está quieto.
+- **Áreas** (bosques, cultivos, manglares, regiones físicas, clima): la Amazonía, el granero de un país, el desierto que
+  separa a dos ejércitos. `trama` para lo que se quiere señalar sin tapar el relieve.
+- **Calor** (densidad de población): dónde se concentra la población en un plano general; no lo uses de cerca (zoom > 7).
+
+Estilo: color vacío = la tinta sobria de su tipo y tema (azul pizarra, verde oliva en naturaleza, ámbar en población, terracota); si la capa es de un bando,
+usa su color. Revelado (`revela`, 1,5–3 s) al entrar en plano: barrido en la dirección de la historia (`direccion`,
+0 = de sur a norte, 90 = de oeste a este) o trazo que crece en líneas y flujos. Nunca una capa entera de golpe con
+otro elemento entrando a la vez: primero el contexto, luego la acción. Licencias: dominio público, CC0 y CC BY se
+usan sin más (el crédito va solo); con BY-SA, NC o ND la herramienta avisa y no se usa sin el visto bueno del usuario.
+
 ## Horizontal y Reel
 
 - **16:9 (horizontal)** para YouTube y vídeo largo. **9:16 (Reel)** para Instagram, TikTok y Shorts.
@@ -216,6 +243,15 @@ nuevo, con 15–45° de cambio de rumbo y ±0,5–1,5 de zoom.
 {"tipo": "situacion", "paises": ["Malasia", "Singapur", "Indonesia"], "posicion": "abajo-derecha", "desde": 1, "hasta": 7}
 {"tipo": "cifra", "valor": 0, "sufijo": " %", "etiqueta": "(dato y fuente del usuario)", "posicion": "derecha", "desde": 9}
 {"tipo": "trafico", "lugares": ["Océano Índico", "Estrecho de Malaca", "Singapur"], "barcos": 12, "vuelta": 24, "modelo": "mixto", "desde": 2}
+```
+
+```jsonc
+// anadir_capa (o {"tipo": "capa", …} en anadir_elementos)
+{"capa": "rios", "filtro": {"caja": [-82, -56, -34, 13]}, "estilo": {"fluir": true}, "revela": 2.5, "desde": 1}
+{"capa": "bosques", "filtro": {"paises": ["Brasil", "Perú", "Colombia"]}, "estilo": {"trama": true}, "direccion": 270, "desde": 2}
+{"capa": "rutas-maritimas", "filtro": {"categorias": ["principal"]}, "estilo": {"flechas": true, "ritmo": 1.4}, "desde": 3}
+{"capa": "ciudades", "filtro": {"paises": ["CHN"], "minimo": 2000000}, "estilo": {"rotulos": 6}, "revela": 2, "desde": 1}
+{"capa": "densidad", "estilo": {"rampa": "arena"}, "desde": 0.5}
 ```
 
 ```jsonc

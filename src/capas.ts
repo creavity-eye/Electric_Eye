@@ -6,6 +6,7 @@ import {cajaTinta, esSoldado, nombreIcono, silueta, soldadoPara} from './iconos'
 import {cargarFuentesLider, crearFichaLider, dibujarFichaEmblema, dibujarFichaLider, FICHA_LIDER, rotuloDe} from './lider';
 import {vistaEn} from './camara';
 import {fijarModelos, modeloPara, type Modelo3d} from './modelos3d';
+import {aplicarTematicas, olvidarTematicas} from './tematicas';
 import type {ElemPin, Elemento, Proyecto} from './proyecto';
 
 // ── Imágenes subidas (retratos de fichas, logo) ────────────────────────────────────
@@ -856,6 +857,8 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
   if (map.getSource('mm-tramas')) fijar(map, 'mm-tramas', fc(tramas));
   if (map.getSource('mm-carriles')) fijar(map, 'mm-carriles', fc(carriles));
   rotulosDeLaHistoria(map, p, t);
+  // Capas temáticas del catálogo (ríos, población, comercio…): cada una con sus capas propias (src/tematicas.ts).
+  aplicarTematicas(map, p, t, geometrias);
   fijar(map, 'mm-territorios', fc(territorios));
   fijar(map, 'mm-columnas', fc(columnas));
 
@@ -876,7 +879,10 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
   paisesActivos.set(map, new Set(estadoPaises.keys()));
 };
 
-export const olvidarEstado = (map: MapLibre) => paisesActivos.delete(map);
+export const olvidarEstado = (map: MapLibre) => {
+  paisesActivos.delete(map);
+  olvidarTematicas(map);
+};
 
 /** Mezcla el color con negro: borde del país resaltado, como la tinta del canto. */
 /** Mezcla un color con blanco (k = 0 igual, 1 blanco). */

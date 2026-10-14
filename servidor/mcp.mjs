@@ -163,10 +163,38 @@ const hastaFichaGrande = (e, ctx, desde) => {
   if (fin != null) ctx.notas.push(`"${e.rotulo ?? e.nombre ?? e.tipo}" sale hasta el corte de ${fin} s (su tamaño es el de ese plano); con hasta: null se queda.`);
   return fin;
 };
-/** Añade créditos a la línea de fuente sin repetirlos. */
+/** Añade créditos a la línea de fuente sin repetirlos (un trozo que ya está cubre a los que empiezan igual). */
 const anadirCreditos = (p, creditos) => {
-  for (const c of creditos) if (c && !String(p.fuente ?? '').includes(c)) p.fuente = p.fuente ? `${p.fuente} · ${c}` : c;
+  for (const c of creditos) {
+    const trozos = String(p.fuente ?? '').split(' · ').map((x) => x.trim()).filter(Boolean);
+    if (!c || trozos.some((x) => x.toLowerCase() === c.toLowerCase() || c.toLowerCase().startsWith(x.toLowerCase()))) continue;
+    p.fuente = [...trozos, c].join(' · ');
+  }
 };
+
+// ── Capas temáticas (public/data/tematicas/catalogo.json) ─────────────────────────────
+// Se lee en cada llamada: el catálogo puede crecer con el editor abierto.
+const catalogoCapas = () => {
+  try {
+    return JSON.parse(readFileSync(join(RAIZ, 'public', 'data', 'tematicas', 'catalogo.json'), 'utf8'));
+  } catch {
+    return [];
+  }
+};
+const FORMAS_CAPA = ['lineas', 'areas', 'puntos', 'flujos', 'calor'];
+/** Crédito corto para la línea de fuente: el literal de las notas («…») o la fuente con su licencia (como src/tematicas.ts). */
+const creditoCapa = (c) => {
+  const literal = /(?:Crédito|Atribución):\s*«([^»]+)»/.exec(c.notas ?? '')?.[1];
+  const libre = /dominio público|cc0|public domain/i.test(c.licencia ?? '');
+  // El crédito literal lleva la licencia si no la nombra ya (CC BY pide citarla).
+  if (literal) return libre || /\bCC\b|licen/i.test(literal) ? literal.trim() : `${literal.trim()}, ${c.licencia}`;
+  const fuente = String(c.fuente ?? c.id).replace(/\s*\(.*?\)\s*/g, ' ').replace(/\s+/g, ' ').trim();
+  return libre ? fuente : `${fuente}, ${c.licencia}`;
+};
+/** Licencias que no se activan sin avisar: no comerciales, sin derivadas o con copyleft. */
+const avisoLicencia = (c) => /\bNC\b|no comercial|non-?commercial/i.test(c.licencia ?? '') ? `"${c.id}" es de uso NO comercial (${c.licencia}).`
+  : /\bND\b|sin derivadas/i.test(c.licencia ?? '') ? `"${c.id}" no admite obras derivadas (${c.licencia}).`
+    : /BY-SA/i.test(c.licencia ?? '') ? `"${c.id}" es ${c.licencia}: el vídeo hereda la licencia si se distribuye.` : null;
 
 /**
  * Elemento completo a partir de lo que pide el director. `ctx` = {p (proyecto actual), avisos[], creditos[]}: la
@@ -373,6 +401,27 @@ const completar = async (e, ctx = {p: {camara: [], estilo: 'atlas'}, avisos: [],
           ...(b.color ? {color: color(b.color, '#8C5A3C')} : {})})),
         posicion: ['izquierda', 'derecha', 'centro'].includes(e.posicion) ? e.posicion : 'derecha', crece: e.crece ?? 1.5,
         fundido: e.fundido ?? 0.5};
+    case 'capa': {
+      const id = e.capa ?? e.id_capa;
+      const c = catalogoCapas().find((x) => x.id === id);
+      if (!c) throw new Error(`No hay capa "${id}" en el catálogo. Usa listar_capas.`);
+      const aviso = avisoLicencia(c);
+      if (aviso) ctx.avisos.push(aviso);
+      const f = e.filtro ?? {};
+      const filtro = {
+        ...(f.paises?.length ? {paises: f.paises.map((q) => resolverIso(q).iso)} : {}),
+        ...(f.categorias?.length ? {categorias: f.categorias.map(String)} : {}),
+        ...(Array.isArray(f.caja) && f.caja.length === 4 ? {caja: f.caja.map(Number)} : {}),
+        ...(f.minimo != null ? {minimo: Number(f.minimo)} : {}),
+        ...(f.maximo != null ? {maximo: Math.max(1, Math.round(Number(f.maximo)))} : {}),
+      };
+      const credito = creditoCapa(c);
+      ctx.creditos.push(credito);
+      return {...base, tipo: 'capa', nombre: e.nombre ?? c.nombre, capa: c.id, color: e.color ? color(e.color, '') : '',
+        opacidad: e.opacidad ?? 1, ...(FORMAS_CAPA.includes(e.como) && e.como !== c.tipo ? {como: e.como} : {}),
+        ...(Object.keys(filtro).length ? {filtro} : {}), estilo: e.estilo ?? {}, revela: e.revela ?? 2, direccion: e.direccion ?? 90,
+        credito, fundido: e.fundido ?? 0.6};
+    }
     case 'columna':
       return {...base, tipo: 'columna', nombre: e.nombre ?? e.texto ?? 'Columna', en: coords(e), alturaKm: e.alturaKm ?? 120,
         radioKm: e.radioKm ?? 25, color: color(e.color, BANDOS.adversario), forma: e.forma ?? 'hexagono', texto: e.texto ?? '',
@@ -395,7 +444,8 @@ const resumen = (p) => ({
     ...(k.corte ? {corte: true} : {})})),
   elementos: p.elementos.map((e) => ({id: e.id, tipo: e.tipo === 'pin' && e.estilo === 'ficha' ? 'ficha' : e.tipo, nombre: e.nombre,
     desde: e.desde, hasta: e.hasta, ...(e.iso ? {iso: e.iso} : {}), ...(e.en ? {en: e.en} : {}), ...(e.color ? {color: e.color} : {}),
-    ...(e.lider ? {lider: e.lider.nombre} : {}), ...(e.rotulo ? {rotulo: e.rotulo} : {}), ...(e.bandera ? {bandera: e.bandera} : {})})),
+    ...(e.lider ? {lider: e.lider.nombre} : {}), ...(e.rotulo ? {rotulo: e.rotulo} : {}), ...(e.bandera ? {bandera: e.bandera} : {}),
+    ...(e.tipo === 'capa' ? {capa: e.capa, ...(e.filtro ? {filtro: e.filtro} : {})} : {})})),
 });
 
 // ── Servidor MCP ─────────────────────────────────────────────────────────────────
@@ -411,7 +461,7 @@ const servidor = new McpServer({name: 'electric-eye', version: '1.0.0'}, {
 
 const elemento = z.object({
   tipo: z.enum(['pais', 'territorio', 'frente', 'ficha', 'hilera', 'lider', 'emblema', 'pin', 'ruta', 'texto', 'zona', 'titulo', 'columna',
-    'recorte', 'grafico', 'foco', 'trafico', 'situacion', 'cifra', 'apagon']),
+    'recorte', 'grafico', 'foco', 'trafico', 'situacion', 'cifra', 'apagon', 'capa']),
 }).passthrough().describe('Elemento. Campos según tipo (ver guia_de_direccion). Lugares por nombre ("lugar") o [lon, lat] ("en").');
 
 servidor.registerTool('guia_de_direccion', {
@@ -681,12 +731,51 @@ servidor.registerTool('anadir_elementos', {
     'de líder (lider: pais + cargo, o nombre) y de emblema (emblema: icono + rotulo), pines, rutas (con movil 3D), textos, ' +
     'zonas (area|objetivo = diana|radar, trama para guerrilla o disputa), títulos, columnas 3D, foco (no en el atlas), ' +
     'trafico (muchos barcos 3D por un corredor), situacion (globo pequeño en una esquina), apagon (estilo luces), cifra ' +
-    '(solo con cifras del usuario), recortes de archivo (foto en marco: ruta o url) y gráficos de barras. Colores: hex o ' +
+    '(solo con cifras del usuario), recortes de archivo (foto en marco: ruta o url), gráficos de barras y capas temáticas ' +
+    '(capa: id del catálogo, como en anadir_capa). Colores: hex o ' +
     'bando (adversario, aliado, bloque, neutro, neutral). Devuelve los id.',
   inputSchema: {elementos: z.array(elemento).min(1)},
 }, async ({elementos}) => {
   const p = await proyectoActual();
   return respuestaElementos(await anadir(p, elementos), p);
+});
+
+servidor.registerTool('listar_capas', {
+  title: 'Listar capas temáticas', description: 'Catálogo de capas temáticas con datos reales (ríos, población, comercio marítimo, ' +
+    'bosques, clima, infraestructura…), por grupos: id, nombre, tipo (lineas|areas|puntos|flujos|calor), campos (valor, nombre, ' +
+    'categoria), fuente, licencia y notas. Úsalo antes de anadir_capa.',
+  inputSchema: {grupo: z.enum(['agua', 'poblacion', 'economia', 'naturaleza', 'clima', 'conflicto', 'infraestructura']).optional()},
+}, async ({grupo}) => {
+  const cat = catalogoCapas().filter((c) => !grupo || c.grupo === grupo);
+  if (!cat.length) return texto('No hay capas en el catálogo (public/data/tematicas/catalogo.json).');
+  return texto(cat.map((c) => ({id: c.id, nombre: c.nombre, grupo: c.grupo, tipo: c.tipo, campos: c.campos, fuente: c.fuente,
+    licencia: c.licencia, ...(c.notas ? {notas: c.notas} : {}), credito: creditoCapa(c), ...(avisoLicencia(c) ? {aviso: avisoLicencia(c)} : {})})));
+});
+
+servidor.registerTool('anadir_capa', {
+  title: 'Añadir capa temática', description: 'Pone una capa del catálogo (listar_capas) en la pieza, con revelado progresivo ' +
+    '(barrido en áreas, burbujas y calor; trazo que crece en líneas y flujos) y animada con el tiempo del vídeo. Su fuente y ' +
+    'licencia se añaden a la línea de fuente. Filtra para que cuente la historia: países (ISO o nombre), categorías del catálogo, ' +
+    'caja [oeste, sur, este, norte], valor mínimo o las N mayores (maximo). Estilo según tipo: lineas {grosor, fluir}, flujos {grosor, fluir (guiones, ' +
+    'por defecto sí), animacion: guiones|particulas, flechas, ritmo}, areas {trama, borde}, puntos {radio, pulso, rotulos: N}, ' +
+    'calor {rampa: arena|azul|verde|granate, alcance}. Color: hex o bando; vacío = el sobrio de su tipo.',
+  inputSchema: {
+    capa: z.string().describe('id del catálogo'), nombre: z.string().optional(), color: z.string().optional(),
+    opacidad: z.number().min(0).max(1).optional(), como: z.enum(['lineas', 'areas', 'puntos', 'flujos', 'calor']).optional(),
+    filtro: z.object({paises: z.array(z.string()).optional(), categorias: z.array(z.string()).optional(),
+      caja: z.array(z.number()).length(4).optional(), minimo: z.number().optional(),
+      maximo: z.number().int().optional().describe('solo las N de mayor valor (burbujas: 150 por defecto)')}).optional(),
+    estilo: z.object({grosor: z.number().optional(), fluir: z.boolean().optional(), animacion: z.enum(['guiones', 'particulas']).optional(),
+      flechas: z.boolean().optional(), ritmo: z.number().optional(), trama: z.boolean().optional(), borde: z.boolean().optional(),
+      radio: z.number().optional(), pulso: z.boolean().optional(), rotulos: z.number().int().optional(),
+      rampa: z.enum(['arena', 'azul', 'verde', 'granate']).optional(), alcance: z.number().optional()}).optional(),
+    desde: z.number().default(0), hasta: z.number().nullable().optional(), fundido: z.number().optional(),
+    revela: z.number().min(0).optional().describe('segundos del revelado (por defecto 2; 0 = de golpe)'),
+    direccion: z.number().optional().describe('hacia dónde avanza el barrido, grados (0 = norte, 90 = este)'),
+  },
+}, async (a) => {
+  const p = await proyectoActual();
+  return respuestaElementos(await anadir(p, [{...a, tipo: 'capa'}]), p);
 });
 
 servidor.registerTool('ficha_lider', {
