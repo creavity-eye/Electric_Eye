@@ -36,3 +36,23 @@ Los pictogramas se usan tal cual (solo se escalan y se tiñen). Nunca se usan se
 Los retratos que trae `servidor/retratos.mjs` llevan su propio crédito (autor y licencia de Wikimedia Commons) en el
 campo `lider.credito` de la ficha. Por defecto solo se aceptan dominio público, CC0 y CC BY; una ficha estarcida a
 partir de una foto CC BY-SA hereda esa licencia.
+
+## Capas temáticas (`public/data/tematicas`)
+
+Las genera `node scripts/preparar-tematicas.mjs` (o `npm run tematicas`) a partir de los originales; el catálogo con la
+fuente y la licencia de cada capa está en `public/data/tematicas/catalogo.json`.
+
+| Capas | Fuente | Licencia |
+|---|---|---|
+| `rios`, `ciudades`, `areas-urbanas`, `puertos`, `aeropuertos`, `carreteras`, `ferrocarriles`, `regiones-fisicas` | [Natural Earth](https://github.com/nvkelso/natural-earth-vector) 10m (Tom Patterson, Nathaniel Vaughn Kelso y colaboradores) | Dominio público |
+| `densidad`, `densidad-zonas` | GHS-POP R2023A, estimación 2025, 30″ — Schiavina M. et al., Comisión Europea, Joint Research Centre (JRC). Bucket `jrc-ghsl` del AWS Open Data Registry | CC BY 4.0 |
+| `bosques`, `cultivos`, `manglares` | ESA WorldCover 10 m 2021 v200 (Zanaga D. et al., 2022, doi:10.5281/zenodo.7254221). Bucket `esa-worldcover` del AWS Open Data Registry | CC BY 4.0 |
+| `temperatura`, `precipitacion` | NASA POWER (NASA Langley Research Center), climatología 2001-2020 sobre el reanálisis MERRA-2. Bucket `nasa-power` del AWS Open Data Registry | CC BY 4.0 |
+| `rutas-maritimas` | [Global Shipping Lanes v1](https://github.com/newzealandpaul/Shipping-Lanes), Paul Benden, georreferenciado del mapa «Map of the World's Oceans» (CIA, 2012) | CC BY 4.0 (la licencia del repositorio excluye expresamente a Statista) |
+
+Las capas raster se han agregado y redibujado (rejillas de 0,1°-0,5°, isolíneas suavizadas): son obras derivadas, no los
+datos originales.
+
+**Texto para créditos:** Datos: Natural Earth; GHS-POP R2023A © European Union, JRC (CC BY 4.0); © ESA WorldCover
+project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium (CC BY 4.0); NASA POWER Project (CC BY 4.0); Shipping
+lanes: Paul Benden (CC BY 4.0).
