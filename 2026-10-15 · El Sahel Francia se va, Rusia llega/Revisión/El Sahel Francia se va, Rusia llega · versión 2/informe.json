@@ -1,0 +1,147 @@
+{
+ "video": "/home/user/mapas-multimedia/salidas/2026-10-15 · El Sahel Francia se va, Rusia llega/El Sahel Francia se va, Rusia llega · versión 2.mp4",
+ "proyecto": "El Sahel: Francia se va, Rusia llega",
+ "formato": "640×360",
+ "duracion": 40,
+ "hojas": {
+  "porHoja": 10,
+  "columnas": 10,
+  "fps": 6,
+  "total": 240,
+  "archivos": 24,
+  "segundosPorHoja": 1.6666666666666667
+ },
+ "fotogramas": {
+  "carpeta": "Fotogramas",
+  "total": 240
+ },
+ "calidad": {
+  "movimientoMedio": 2.89,
+  "saltos": [
+   {
+    "t": 1.5,
+    "intensidad": 8.4
+   },
+   {
+    "t": 5.67,
+    "intensidad": 3.6
+   },
+   {
+    "t": 35.17,
+    "intensidad": 3.3
+   }
+  ],
+  "hervor": {
+   "mediana": 4.424,
+   "p90": 9.391
+  },
+  "reflejo": [
+   {
+    "t": 1,
+    "r": 0.711,
+    "eje": 0.8
+   },
+   {
+    "t": 1.5,
+    "r": 0.774,
+    "eje": 0.8
+   },
+   {
+    "t": 2,
+    "r": 0.647,
+    "eje": 0.8
+   },
+   {
+    "t": 2.5,
+    "r": 0.63,
+    "eje": 0.8
+   },
+   {
+    "t": 3,
+    "r": 0.628,
+    "eje": 0.8
+   },
+   {
+    "t": 3.5,
+    "r": 0.629,
+    "eje": 0.8
+   },
+   {
+    "t": 4,
+    "r": 0.637,
+    "eje": 0.8
+   },
+   {
+    "t": 4.5,
+    "r": 0.644,
+    "eje": 0.8
+   },
+   {
+    "t": 5,
+    "r": 0.651,
+    "eje": 0.8
+   },
+   {
+    "t": 5.5,
+    "r": 0.583,
+    "eje": 0.8
+   },
+   {
+    "t": 6,
+    "r": 0.635,
+    "eje": 0.508
+   },
+   {
+    "t": 34.5,
+    "r": 0.691,
+    "eje": 0.5
+   },
+   {
+    "t": 35,
+    "r": 0.697,
+    "eje": 0.5
+   }
+  ],
+  "ciudadesTapadas": [
+   {
+    "ciudad": "Tombuctú",
+    "rotulo": "FRANCIA SALE: AGO. 2022",
+    "desde": 13.83,
+    "hasta": 16.67
+   },
+   {
+    "ciudad": "Uagadugú",
+    "rotulo": "FRANCIA SALE: FEB. 2023",
+    "desde": 14.83,
+    "hasta": 15.67
+   },
+   {
+    "ciudad": "Zinder",
+    "rotulo": "FRANCIA SALE: DIC. 2023",
+    "desde": 17.83,
+    "hasta": 20.67
+   }
+  ],
+  "rotulosBajoPanel": [
+   {
+    "rotulo": "ALIANZA DEL SAHEL (AES)",
+    "panel": "el nombre de NÍGER",
+    "desde": 8.83,
+    "hasta": 12.67
+   },
+   {
+    "rotulo": "FRANCIA SALE: FEB. 2023",
+    "panel": "el nombre de BURKINA FASO",
+    "desde": 14.83,
+    "hasta": 16.67
+   },
+   {
+    "rotulo": "CONFEDERACIÓN: JUL. 2024",
+    "panel": "el borde del cuadro",
+    "desde": 33.5,
+    "hasta": 34.17
+   }
+  ]
+ },
+ "tarjeta": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+}

@@ -1,0 +1,112 @@
+   18 s  editor abierto
+   18 s  fase 1/5: Escribiendo el plan
+   24 s  accion: Mirando las capas de datos
+   29 s  texto: **Plan** ⏎ Pieza: «El Sahel: Francia se va, Rusia llega». Alianza de Estados del Sahel (Malí, Burkina Faso, Níger). 16:9, ~40 s, estilo atlas. ⏎ 1. (0–6 s) África occidental: el Sahel como franja entre el Sahara y la selva (capa de lluvia anual) y título. ⏎ 2. (6–13 s) Malí, Burkina Faso y Níger resaltados: tres países, un bloque; ciudades capitales (Bamako, Uagadugú, Niamey). ⏎ 3. (13–21 s) Franc
+   29 s  accion: Escribiendo el plan
+   29 s  accion: Leyendo la guía
+   32 s  fase 2/5: Montando el mapa
+   32 s  accion: Buscando lugares
+   32 s  accion: Buscando lugares
+   32 s  accion: Buscando lugares
+   33 s  accion: Buscando lugares
+   33 s  accion: Buscando lugares
+   33 s  accion: Buscando lugares
+   33 s  accion: Buscando lugares
+   33 s  accion: Buscando lugares
+   37 s  accion: Abriendo proyecto
+   37 s  accion: Midiendo distancias
+   42 s  texto: Plan escrito; ahora monto el proyecto: tres países, cámara en 8 planos y ruta Moscú–Bamako (≈ 6200 km medidos).
+   43 s  accion: Creando el proyecto
+   57 s  accion: Montando los planos de cámara
+   58 s  accion: Ajustando el estilo
+   79 s  accion: Añadiendo elementos
+   91 s  fase 3/5: Revisando que todo se entienda
+   91 s  accion: Revisando la claridad del proyecto
+   91 s  accion: Revisando un fotograma
+   92 s  accion: Revisando un fotograma
+  222 s  accion: Editando
+  222 s  accion: Editando
+  223 s  accion: Editando
+  223 s  accion: Editando
+  224 s  accion: Editando
+  224 s  accion: Editando
+  225 s  accion: Añadiendo elementos
+  225 s  accion: Montando los planos de cámara
+  266 s  accion: Montando los planos de cámara
+  273 s  texto: Cámara rehecha (8 planos). Reviso el proyecto otra vez.
+  273 s  accion: Revisando la claridad del proyecto
+  278 s  accion: Borrando
+  279 s  accion: Añadiendo elementos
+  286 s  accion: Revisando la claridad del proyecto
+  289 s  accion: 🔍 Verificador: comprobando precisión
+  290 s  accion: Releyendo el encargo
+  290 s  accion: Mirando el editor
+  290 s  accion: Buscando lugares
+  290 s  accion: Buscando lugares
+  290 s  accion: Buscando lugares
+  291 s  accion: Buscando lugares
+  291 s  accion: Buscando lugares
+  300 s  accion: Leyendo la guía
+  319 s  accion: Editando
+  320 s  accion: Ajustando el estilo
+  323 s  texto: Estimación de unos 22 min (sin tarjeta gráfica, sin sugerencias que aplicar). Lanzo el render.
+  323 s  fase 4/5: Renderizando la versión 1 de 3
+  323 s  accion: Exportando el vídeo
+  331 s  texto: El montaje está hecho y el render está en marcha: versión 1 de 3, unos 22 min. Todavía no he revisado el vídeo, así que no sé si tiene fallos. ⏎  ⏎ **Montaje (40 s, 16:9, estilo atlas)** ⏎ - **0–6 s:** título y capa de lluvia anual, para ver el Sahel entre el Sahara y la selva. ⏎ - **6–13 s:** Malí, Burkina Faso y Níger resaltados, con el rótulo «Alianza del Sahel (AES)». ⏎ - **13–21 s:** fechas d
+ 1570 s  accion: Comprobando la exportación
+ 1574 s  texto: El render todavía no ha terminado. Va por 126 de 240 fotogramas (un 52 %) y quedan unos 18 min. Vuelvo a mirarlo a las 06:31. Cuando acabe, reviso el vídeo entero y corrijo lo que haga falta.
+ 2707 s  accion: Comprobando la exportación
+ 2711 s  texto: El render sigue en marcha: 186 de 240 fotogramas (un 78 %) y quedan unos 11 min. Vuelvo a mirarlo a las 06:44. Entonces reviso el vídeo entero.
+ 3487 s  accion: Comprobando la exportación
+ 3489 s  fase 5/5: Revisando el vídeo entero
+ 3489 s  accion: Revisando el vídeo fotograma a fotograma
+ 3492 s  accion: Revisando el vídeo fotograma a fotograma
+ 3492 s  accion: Revisando el vídeo fotograma a fotograma
+ 3492 s  accion: Revisando el vídeo fotograma a fotograma
+ 3498 s  accion: Revisando el vídeo fotograma a fotograma
+ 3519 s  accion: Borrando
+ 3519 s  accion: Editando
+ 3520 s  accion: Editando
+ 3520 s  accion: Editando
+ 3521 s  accion: Editando
+ 3521 s  accion: Editando
+ 3522 s  accion: Editando
+ 3522 s  accion: Editando
+ 3523 s  accion: Editando
+ 3525 s  accion: Montando los planos de cámara
+ 3548 s  texto: Corregidos los fallos de la versión 1 (rótulos pequeños o encima de ciudades y del nombre de Burkina, planos de cámara). Reviso y lanzo la versión 2.
+ 3548 s  accion: Revisando la claridad del proyecto
+ 3550 s  accion: Editando
+ 3553 s  accion: Revisando la claridad del proyecto
+ 3554 s  fase 4/5: Renderizando la versión 2 de 3
+ 3554 s  accion: Exportando el vídeo
+ 3559 s  texto: La versión 1 no la entrego: la revisión encontró fallos y la he corregido en la versión 2, que ya se está renderizando (≈22 min). Todavía no he visto la versión 2, así que no sé si está limpia. ⏎  ⏎ Fallos de la versión 1: ⏎ - **Rótulos:** los de fechas y la AES eran pequeños y quedaban encima de ciudades (Tamanrasset, Tombuctú, Zinder, Uagadugú) o debajo del nombre de BURKINA FASO. Los he subido 
+ 5108 s  accion: Comprobando la exportación
+ 5111 s  texto: La versión 2 sigue renderizándose y va más lenta que la primera. Lleva 126 de 240 fotogramas (un 52 %) y quedan unos 23 min. Vuelvo a mirarla a las 07:35. Entonces reviso el vídeo entero y, si no hay fallos, lo entrego.
+ 6548 s  accion: Comprobando la exportación
+ 6550 s  texto: La versión 2 va por 211 de 240 fotogramas (un 88 %) y quedan unos 7 min. Vuelvo a mirarla a las 07:44 y reviso el vídeo entero en cuanto termine.
+ 7088 s  accion: Comprobando la exportación
+ 7089 s  fase 5/5: Revisando el vídeo entero
+ 7089 s  accion: Revisando el vídeo fotograma a fotograma
+ 7090 s  accion: Revisando el vídeo fotograma a fotograma
+ 7090 s  accion: Revisando el vídeo fotograma a fotograma
+ 7090 s  accion: Revisando el vídeo fotograma a fotograma
+ 7126 s  accion: Editando
+ 7127 s  accion: Editando
+ 7127 s  accion: Editando
+ 7128 s  accion: Editando
+ 7128 s  accion: Editando
+ 7129 s  accion: Editando
+ 7130 s  accion: Editando
+ 7130 s  accion: Editando
+ 7131 s  accion: Editando
+ 7131 s  accion: Editando
+ 7132 s  accion: Añadiendo elementos
+ 7134 s  accion: Montando los planos de cámara
+ 7158 s  accion: Revisando la claridad del proyecto
+ 7161 s  accion: Editando
+ 7161 s  accion: Editando
+ 7162 s  accion: Editando
+ 7162 s  accion: Editando
+ 7163 s  accion: Editando
+ 7163 s  accion: Editando

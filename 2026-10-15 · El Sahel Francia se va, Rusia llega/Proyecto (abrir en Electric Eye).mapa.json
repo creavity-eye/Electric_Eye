@@ -1,0 +1,556 @@
+{
+  "version": 1,
+  "id": "20261015054638-4s1r",
+  "creado": "2026-10-15T05:46:38.120Z",
+  "nombre": "El Sahel: Francia se va, Rusia llega",
+  "ancho": 1920,
+  "alto": 1080,
+  "fps": 30,
+  "duracion": 40,
+  "estilo": "atlas",
+  "opciones": {
+    "relieve": true,
+    "terreno3d": false,
+    "exageracion": 1.4,
+    "globo": false,
+    "etiquetasPaises": true,
+    "soloHistoria": true,
+    "modelos3d": true,
+    "ciudades": true,
+    "rios": false,
+    "provincias": false,
+    "mares": true,
+    "colorearPaises": false,
+    "grano": 0,
+    "vineta": 0.45,
+    "desenfoque": 0.6,
+    "etalonaje": 0,
+    "idioma": "es"
+  },
+  "fuente": "Natural Earth · Distancia medida sobre el mapa · Fechas: comunicados oficiales de la AES y del Ministerio de Defensa francés; prensa internacional (presencia rusa)",
+  "esquema": 2,
+  "camara": [
+    {
+      "id": "8172c562",
+      "t": 0,
+      "centro": [
+        0,
+        16
+      ],
+      "zoom": 4.7,
+      "rumbo": -10,
+      "inclinacion": 58,
+      "curva": "lineal",
+      "vuelo": false
+    },
+    {
+      "id": "0c21da3c",
+      "t": 5.99,
+      "centro": [
+        0,
+        16
+      ],
+      "zoom": 4.97,
+      "rumbo": -14.49,
+      "inclinacion": 58,
+      "curva": "lineal",
+      "vuelo": false
+    },
+    {
+      "id": "6af4b0dc",
+      "t": 6,
+      "centro": [
+        1,
+        14.5
+      ],
+      "zoom": 4.9,
+      "rumbo": 15,
+      "inclinacion": 58,
+      "curva": "lineal",
+      "vuelo": false,
+      "corte": true
+    },
+    {
+      "id": "ba1d7035",
+      "t": 12.99,
+      "centro": [
+        7.00506,
+        14.5
+      ],
+      "zoom": 4.96,
+      "rumbo": 12.9,
+      "inclinacion": 58,
+      "curva": "lineal",
+      "vuelo": false
+    },
+    {
+      "id": "4e2f6059",
+      "t": 13,
+      "centro": [
+        -2,
+        14
+      ],
+      "zoom": 5.6,
+      "rumbo": -25,
+      "inclinacion": 58,
+      "curva": "lineal",
+      "vuelo": false,
+      "corte": true
+    },
+    {
+      "id": "88deb67f",
+      "t": 16.99,
+      "centro": [
+        -2,
+        14
+      ],
+      "zoom": 5.72,
+      "rumbo": -22.01,
+      "inclinacion": 58,
+      "curva": "lineal",
+      "vuelo": false
+    },
+    {
+      "id": "96be1dfb",
+      "t": 17,
+      "centro": [
+        4,
+        14
+      ],
+      "zoom": 5.6,
+      "rumbo": 25,
+      "inclinacion": 58,
+      "curva": "lineal",
+      "vuelo": false,
+      "corte": true
+    },
+    {
+      "id": "cc3e0607",
+      "t": 20.99,
+      "centro": [
+        4,
+        14
+      ],
+      "zoom": 5.72,
+      "rumbo": 27.99,
+      "inclinacion": 58,
+      "curva": "lineal",
+      "vuelo": false
+    },
+    {
+      "id": "e832869c",
+      "t": 21,
+      "centro": [
+        20,
+        41
+      ],
+      "zoom": 2.8,
+      "rumbo": -30,
+      "inclinacion": 58,
+      "curva": "lineal",
+      "vuelo": false,
+      "corte": true
+    },
+    {
+      "id": "772ff34e",
+      "t": 24.99,
+      "centro": [
+        20,
+        41
+      ],
+      "zoom": 2.98,
+      "rumbo": -32.99,
+      "inclinacion": 58,
+      "curva": "lineal",
+      "vuelo": false
+    },
+    {
+      "id": "6302d68e",
+      "t": 25,
+      "centro": [
+        16,
+        38
+      ],
+      "zoom": 2.9,
+      "rumbo": -10,
+      "inclinacion": 58,
+      "curva": "lineal",
+      "vuelo": false,
+      "corte": true
+    },
+    {
+      "id": "20df541a",
+      "t": 28.99,
+      "centro": [
+        16,
+        38
+      ],
+      "zoom": 2.701,
+      "rumbo": -7.01,
+      "inclinacion": 58,
+      "curva": "lineal",
+      "vuelo": false
+    },
+    {
+      "id": "f8162113",
+      "t": 29,
+      "centro": [
+        -0.5,
+        15
+      ],
+      "zoom": 5,
+      "rumbo": 10,
+      "inclinacion": 58,
+      "curva": "lineal",
+      "vuelo": false,
+      "corte": true
+    },
+    {
+      "id": "f063db2e",
+      "t": 34.49,
+      "centro": [
+        -0.5,
+        15
+      ],
+      "zoom": 5.248,
+      "rumbo": 5.89,
+      "inclinacion": 58,
+      "curva": "lineal",
+      "vuelo": false
+    },
+    {
+      "id": "c7322e9b",
+      "t": 34.5,
+      "centro": [
+        1,
+        14.5
+      ],
+      "zoom": 4.53,
+      "rumbo": -15,
+      "inclinacion": 58,
+      "curva": "lineal",
+      "vuelo": false,
+      "corte": true
+    },
+    {
+      "id": "8326bdda",
+      "t": 40,
+      "centro": [
+        1,
+        14.5
+      ],
+      "zoom": 4.2,
+      "rumbo": -10.87,
+      "inclinacion": 58,
+      "curva": "lineal",
+      "vuelo": false
+    }
+  ],
+  "elementos": [
+    {
+      "id": "eae16684",
+      "desde": 0.5,
+      "hasta": 6,
+      "oculto": false,
+      "tipo": "capa",
+      "nombre": "Precipitación anual",
+      "capa": "precipitacion",
+      "color": "",
+      "opacidad": 1,
+      "filtro": {
+        "caja": [
+          -20,
+          0,
+          30,
+          30
+        ]
+      },
+      "estilo": {
+        "rampa": "lluvia",
+        "leyenda": true
+      },
+      "revela": 2,
+      "direccion": 90,
+      "credito": "NASA POWER Project, CC BY 4.0",
+      "fundido": 1
+    },
+    {
+      "id": "6af7077f",
+      "desde": 0.3,
+      "hasta": 5.5,
+      "oculto": false,
+      "tipo": "titulo",
+      "nombre": "Título",
+      "texto": "EL SAHEL",
+      "subtitulo": "Francia se va, Rusia llega",
+      "posicion": "arriba",
+      "fundido": 0.4
+    },
+    {
+      "id": "29b4aeea",
+      "desde": 3,
+      "hasta": null,
+      "oculto": false,
+      "tipo": "pais",
+      "nombre": "Malí",
+      "iso": "MLI",
+      "color": "#E29D64",
+      "opacidad": 1,
+      "borde": true,
+      "pulso": false,
+      "fundido": 0.6
+    },
+    {
+      "id": "10996107",
+      "desde": 3.4,
+      "hasta": null,
+      "oculto": false,
+      "tipo": "pais",
+      "nombre": "Burkina Faso",
+      "iso": "BFA",
+      "color": "#E29D64",
+      "opacidad": 1,
+      "borde": true,
+      "pulso": false,
+      "fundido": 0.6
+    },
+    {
+      "id": "2e0d2aff",
+      "desde": 3.8,
+      "hasta": null,
+      "oculto": false,
+      "tipo": "pais",
+      "nombre": "Níger",
+      "iso": "NER",
+      "color": "#E29D64",
+      "opacidad": 1,
+      "borde": true,
+      "pulso": false,
+      "fundido": 0.6
+    },
+    {
+      "id": "67cb2742",
+      "desde": 8.5,
+      "hasta": 13,
+      "oculto": false,
+      "tipo": "texto",
+      "nombre": "Texto",
+      "en": [
+        6,
+        11.6
+      ],
+      "texto": "Alianza del Sahel (AES)",
+      "tamano": 22,
+      "color": "#3E362F",
+      "mayusculas": true,
+      "cursiva": false,
+      "espaciado": 0.2,
+      "fundido": 0.4
+    },
+    {
+      "id": "4b74ec0f",
+      "desde": 13.5,
+      "hasta": 17,
+      "oculto": false,
+      "tipo": "texto",
+      "nombre": "Texto",
+      "en": [
+        -7.2,
+        14.2
+      ],
+      "texto": "Francia sale: ago. 2022",
+      "tamano": 22,
+      "color": "#3E362F",
+      "mayusculas": true,
+      "cursiva": false,
+      "espaciado": 0.2,
+      "fundido": 0.4
+    },
+    {
+      "id": "63379cb5",
+      "desde": 14.5,
+      "hasta": 17,
+      "oculto": false,
+      "tipo": "texto",
+      "nombre": "Texto",
+      "en": [
+        -4.5,
+        10.4
+      ],
+      "texto": "Francia sale: feb. 2023",
+      "tamano": 22,
+      "color": "#3E362F",
+      "mayusculas": true,
+      "cursiva": false,
+      "espaciado": 0.2,
+      "fundido": 0.4
+    },
+    {
+      "id": "9a2a99a7",
+      "desde": 17.5,
+      "hasta": 21,
+      "oculto": false,
+      "tipo": "texto",
+      "nombre": "Texto",
+      "en": [
+        5.5,
+        11.2
+      ],
+      "texto": "Francia sale: dic. 2023",
+      "tamano": 22,
+      "color": "#3E362F",
+      "mayusculas": true,
+      "cursiva": false,
+      "espaciado": 0.2,
+      "fundido": 0.4
+    },
+    {
+      "id": "7db315c6",
+      "desde": 22,
+      "hasta": 29,
+      "oculto": false,
+      "tipo": "ruta",
+      "nombre": "Ruta",
+      "puntos": [
+        [
+          38.671,
+          55.151
+        ],
+        [
+          -8.019,
+          12.643
+        ]
+      ],
+      "color": "#DD2736",
+      "grosor": 4,
+      "discontinua": true,
+      "flecha": true,
+      "forma": "arco",
+      "trazo": 3,
+      "fundido": 0.2,
+      "estilo": "linea"
+    },
+    {
+      "id": "dfb9bc27",
+      "desde": 29.5,
+      "hasta": 40,
+      "oculto": false,
+      "tipo": "ruta",
+      "nombre": "Ruta",
+      "puntos": [
+        [
+          -8.019,
+          12.643
+        ],
+        [
+          2.122,
+          13.562
+        ]
+      ],
+      "color": "#DD2736",
+      "grosor": 4,
+      "discontinua": true,
+      "flecha": false,
+      "forma": "curva",
+      "trazo": 3,
+      "fundido": 0.2,
+      "estilo": "linea",
+      "lugares": null
+    },
+    {
+      "id": "67b048c3",
+      "desde": 30,
+      "hasta": 34.5,
+      "oculto": false,
+      "tipo": "texto",
+      "nombre": "Texto",
+      "en": [
+        0,
+        21.4
+      ],
+      "texto": "Pacto: sep. 2023",
+      "tamano": 22,
+      "color": "#3E362F",
+      "mayusculas": true,
+      "cursiva": false,
+      "espaciado": 0.2,
+      "fundido": 0.4
+    },
+    {
+      "id": "25f75c0d",
+      "desde": 35,
+      "hasta": 40,
+      "oculto": false,
+      "tipo": "titulo",
+      "nombre": "Título",
+      "texto": "FRANCIA SALE. RUSIA ENTRA.",
+      "subtitulo": "El Sahel se agrupa en un solo bloque",
+      "posicion": "arriba",
+      "fundido": 0.4
+    },
+    {
+      "id": "5b40db94",
+      "desde": 6,
+      "hasta": null,
+      "oculto": false,
+      "tipo": "leyenda",
+      "nombre": "Leyenda",
+      "fundido": 0.5
+    },
+    {
+      "id": "ec383eaa",
+      "desde": 31,
+      "hasta": 35,
+      "oculto": false,
+      "tipo": "texto",
+      "nombre": "Texto",
+      "en": [
+        6.5,
+        20.2
+      ],
+      "texto": "Confederación: jul. 2024",
+      "tamano": 22,
+      "color": "#3E362F",
+      "mayusculas": true,
+      "cursiva": false,
+      "espaciado": 0.2,
+      "fundido": 0.4
+    },
+    {
+      "id": "226260b9",
+      "desde": 23,
+      "hasta": 29,
+      "oculto": false,
+      "tipo": "cifra",
+      "nombre": "Moscú–Bamako, ≈ medido sobre el mapa. Rusia: instructores en Malí desde 2021",
+      "valor": 6200,
+      "prefijo": "",
+      "sufijo": " km",
+      "etiqueta": "Moscú–Bamako, ≈ medido sobre el mapa · Rusia en Malí desde finales de 2021",
+      "decimales": 0,
+      "posicion": "derecha",
+      "crece": 1.5,
+      "color": "#DD2736",
+      "fundido": 0.4
+    },
+    {
+      "id": "29e835a3",
+      "desde": 23.5,
+      "hasta": 29,
+      "oculto": false,
+      "tipo": "texto",
+      "nombre": "Texto",
+      "en": [
+        40,
+        51
+      ],
+      "texto": "Moscú",
+      "tamano": 24,
+      "color": "#3E362F",
+      "mayusculas": true,
+      "cursiva": false,
+      "espaciado": 0.2,
+      "fundido": 0.4
+    }
+  ]
+}
