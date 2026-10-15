@@ -611,7 +611,7 @@ export const ESPACIADO_PAIS = 0.12;
  * Posiciones del rótulo de país del atlas, en orden: centrado y, si choca con una capital (que se coloca antes), media
  * línea, una línea o línea y media más abajo o más arriba. Un desplazamiento lateral leería raro.
  */
-const ANCLAS_PAIS = ['literal', ['center', [0, 0], 'top', [0, 0.15], 'bottom', [0, -0.15], 'top', [0, 0.7], 'bottom', [0, -0.7],
+export const ANCLAS_PAIS = ['literal', ['center', [0, 0], 'top', [0, 0.15], 'bottom', [0, -0.15], 'top', [0, 0.7], 'bottom', [0, -0.7],
   'top', [0, 1.3], 'bottom', [0, -1.3], 'top', [0, 2], 'bottom', [0, -2]]] as unknown as ExpressionSpecification;
 
 /** Radio del punto de ciudad del atlas (px a 960): capital y ciudad a z4, capital y ciudad a z8 (×1,42 por nivel). */

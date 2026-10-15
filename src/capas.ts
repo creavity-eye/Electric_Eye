@@ -6,7 +6,7 @@ import {cajaTinta, esSoldado, nombreIcono, silueta, soldadoPara} from './iconos'
 import {cargarFuentesLider, crearFichaLider, dibujarFichaEmblema, dibujarFichaLider, FICHA_LIDER, rotuloDe} from './lider';
 import {cortesDe, desfaseZoom, planoEn, planosDe, vistaEn} from './camara';
 import {vidaEnPlanos} from './geo';
-import {CORTOS_ES, ESPACIADO_PAIS, filtroSinOcultos, tamanoPaisPx} from './estilos';
+import {ANCLAS_PAIS, CORTOS_ES, ESPACIADO_PAIS, filtroSinOcultos, tamanoPaisPx} from './estilos';
 import {fijarModelos, liberarCara, modeloPara, type Modelo3d} from './modelos3d';
 import {TAMANO_RELATIVO} from './modelos-reales';
 import {aplicarTematicas, olvidarTematicas} from './tematicas';
@@ -755,6 +755,97 @@ const cajaRotuloPais = (en: LonLat, q: Record<string, unknown>, iso: string, ple
     proyectar(new MercatorCoordinate(m.x + dx, m.y + dy).toLngLat()));
   return [Math.min(...pts.map((q) => q.x)), Math.min(...pts.map((q) => q.y)), Math.max(...pts.map((q) => q.x)), Math.max(...pts.map((q) => q.y))];
 };
+/**
+ * Vecinos fijos por plano. MapLibre recolocaba los nombres de los vecinos en cada fotograma (probaba arriba, abajo, a un
+ * lado y competía por el sitio): al moverse la cámara EMIRATOS u OMÁN «bailaban», cambiaban de sitio o se apagaban y
+ * encendían, y distraían del foco. Ahora se decide UNA vez por plano qué vecinos se ven: los que, al principio, a la
+ * mitad y al final del plano, caben enteros en el cuadro y no chocan con los nombres de la historia ni entre sí (por
+ * prioridad: los grandes primero). Esos quedan fijos en su punto todo el plano; los demás no salen.
+ */
+/** Con cámara, la capa de vecinos no recoloca ni compite: cada nombre fijo en su punto (lo decide vecinosDelPlano). */
+const fijarCapaVecinos = (map: MapLibre, p: Proyecto) => {
+  const fijar = p.estilo === 'atlas' && p.camara.length > 0;
+  const id = 'paises-etiquetas-vecinos';
+  // Se mira la capa y no un recuerdo: al recargar el estilo la capa vuelve a nacer con sus anclas variables.
+  if (!map.getLayer(id) || Boolean(map.getLayoutProperty(id, 'text-allow-overlap')) === fijar) return;
+  map.setLayoutProperty(id, 'text-allow-overlap', fijar);
+  map.setLayoutProperty(id, 'text-ignore-placement', fijar);
+  map.setLayoutProperty(id, 'text-variable-anchor-offset', fijar ? undefined : ANCLAS_PAIS);
+  map.setLayoutProperty(id, 'text-anchor', fijar ? 'center' : undefined);
+};
+const vecinosCache = new WeakMap<MapLibre, {clave: string; isos: Set<string>; historia: Set<string>}>();
+/** Nombres de la historia que caben enteros en su punto todo el plano (los demás van con su rótulo extra del plano). */
+const historiaFijaDelPlano = (map: MapLibre, p: Proyecto, t: number): Set<string> | null =>
+  vecinosDelPlano(map, p, t) ? vecinosCache.get(map)?.historia ?? null : null;
+const vecinosDelPlano = (map: MapLibre, p: Proyecto, t: number): Set<string> | null => {
+  if (!p.camara.length || !rotulosPais.size) return null;
+  const cont = map.getContainer();
+  const [W, H] = [cont.clientWidth, cont.clientHeight];
+  if (!W || !H) return null;
+  const planos = planosDe(p.camara);
+  const cortes = cortesDe(p.camara);
+  const i = planoEn(cortes, t);
+  const t0 = i === 0 ? 0 : planos[i][0].t;
+  const t1 = i + 1 < planos.length ? planos[i + 1][0].t : Math.max(t0 + 0.1, p.duracion);
+  const historia = isosHistoria(p, (t0 + t1) / 2);
+  const clave = JSON.stringify([i, planos[i], t0, t1, W, H, [...historia].sort()]);
+  const ya = vecinosCache.get(map);
+  if (ya?.clave === clave) return ya.isos;
+  const esc = escalaRotulos(map);
+  const tiempos = [t0 + 0.05, (t0 + t1) / 2, t1 - 0.05];
+  const zooms = tiempos.map((tt) => (vistaEn(p.camara, tt, W)?.zoom ?? 4) + desfaseZoom(H));
+  const zMin = Math.min(...zooms);
+  type Caja = [number, number, number, number];
+  const pad = 10 * (H / 540);
+  const choca = (a: Caja, b: Caja) => a[0] < b[2] + pad && a[2] + pad > b[0] && a[1] < b[3] + pad && a[3] + pad > b[1];
+  // Candidatos: los que la capa de vecinos pintaría en todo el plano (min_label ya alcanzado con el zoom más abierto).
+  const cands = [...rotulosPais].filter(([iso, {q}]) => !historia.has(iso) && Number(q.min_label ?? 5) < 6 &&
+    Number(q.min_label ?? 5) <= zMin + 0.25 && Number(q.dependencia ?? 0) !== 1 && Number(q.holgura ?? 200) >= 10)
+    .sort((a, b) => {
+      const pr = (q: Record<string, unknown>) => Number(q.min_label ?? 5) - 0.6 * Math.log(Math.max(5, Number(q.holgura ?? 200)) / 100);
+      return pr(a[1].q) - pr(b[1].q);
+    });
+  // Cajas en pantalla de cada candidato y de los nombres de la historia, en los tres momentos.
+  const cajasEn = tiempos.map((tt, k) => conVista(map, p, tt, ({tr}) => {
+    const proyectar = (l: LngLat) => tr.locationToScreenPoint(l);
+    const hist: Caja[] = [];
+    const histDentro = new Set<string>();
+    for (const iso of historia) {
+      const r = rotulosPais.get(iso);
+      if (!r) continue;
+      const c = cajaRotuloPais(r.en, r.q, iso, true, zooms[k], esc, proyectar);
+      hist.push(c);
+      if (c[0] >= 0 && c[1] >= 0 && c[2] <= W && c[3] <= H) histDentro.add(iso);
+    }
+    const vec = new Map<string, Caja | null>();
+    for (const [iso, {en, q}] of cands) {
+      const c = cajaRotuloPais(en, q, iso, false, zooms[k], esc, proyectar);
+      const dentro = c[0] >= 4 && c[1] >= 4 && c[2] <= W - 4 && c[3] <= H - 4;
+      vec.set(iso, dentro ? c : null);
+    }
+    return {hist, vec, histDentro};
+  }));
+  const isos = new Set<string>();
+  if (cajasEn.every(Boolean)) {
+    const aceptadas: Caja[][] = tiempos.map(() => []);
+    for (const [iso] of cands) {
+      const ok = cajasEn.every((m, k) => {
+        const c = m!.vec.get(iso);
+        return c && !m!.hist.some((h) => choca(c, h)) && !aceptadas[k].some((x) => choca(c, x));
+      });
+      if (!ok) continue;
+      isos.add(iso);
+      cajasEn.forEach((m, k) => aceptadas[k].push(m!.vec.get(iso)!));
+    }
+  }
+  // De la historia, los que caben enteros en su punto en los tres momentos; los demás no se pintan en su punto (su
+  // rótulo extra, calculado para el plano, ocupa su lugar). Antes se decidía en cada fotograma y al girar la cámara
+  // EMIRATOS se apagaba y encendía en el borde.
+  const historiaFija = new Set([...historia].filter((iso) => cajasEn.every((m) => m?.histDentro.has(iso))));
+  vecinosCache.set(map, {clave, isos, historia: historiaFija});
+  return isos;
+};
+
 const rotulosAlBorde = (map: MapLibre, p: Proyecto, t: number) => {
   if (p.estilo !== 'atlas' || !map.getSource('ne-etiquetas') || !rotulosPais.size) return;
   const cont = map.getContainer();
@@ -780,11 +871,21 @@ const rotulosAlBorde = (map: MapLibre, p: Proyecto, t: number) => {
     if (r.pleno) plenos.add(`${r.fuente}|${r.id}`);
   }
   const esHistoria = (fuente: string, iso: string) => (fuente.startsWith('mm-epoca-') ? plenos.has(`${fuente}|${iso}`) : historia.has(iso));
+  const fijos = vecinosDelPlano(map, p, t);
   for (const [fuente, iso, en, q] of lista) {
     let borde = 1;
     const dentro = en[0] >= b.getWest() - 30 && en[0] <= b.getEast() + 30 && en[1] >= b.getSouth() - 30 && en[1] <= b.getNorth() + 30;
-    // Con el ancla fuera también cuenta: LIBIA, con el ancla justo encima del cuadro, asomaba cortada por arriba.
-    if (dentro && rotuloFuera(en, q, iso, esHistoria(fuente, iso), z, esc, proyectar, W, H, 0)) borde = 0;
+    // Vecinos de hoy con cámara: los elegidos para todo el plano (vecinosDelPlano), sin decidir fotograma a fotograma.
+    if (fijos && fuente === 'ne-etiquetas' && !esHistoria(fuente, iso)) {
+      if (!fijos.has(iso)) borde = 0;
+    } else if (fijos && fuente === 'ne-etiquetas') {
+      if (!historiaFijaDelPlano(map, p, t)?.has(iso)) borde = 0;
+    } else if (fijos && fuente === 'mm-etiquetas-extra') {
+      // El rótulo extra ya se calcula para que quepa todo el plano: sin decidir fotograma a fotograma.
+    } else if (dentro && rotuloFuera(en, q, iso, esHistoria(fuente, iso), z, esc, proyectar, W, H, 0)) {
+      // Con el ancla fuera también cuenta: LIBIA, con el ancla justo encima del cuadro, asomaba cortada por arriba.
+      borde = 0;
+    }
     // Bajo un texto o un pin de la pieza («BAB EL-MANDEB» sobre ETIOPÍA): el nombre se apaga mientras dure el texto.
     if (dentro && borde) {
       const c = cajaRotuloPais(en, q, iso, esHistoria(fuente, iso), z, esc, proyectar);
@@ -938,6 +1039,9 @@ const extrasEnVista = (map: MapLibre, p: Proyecto, tiempos: number[], historia: 
     const geo = geometrias.get(iso);
     if (!geo) continue;
     const pleno = historia.has(iso);
+    // Solo los de la historia: los vecinos se eligen fijos para todo el plano (vecinosDelPlano) y un segundo nombre
+    // recolocado volvería a «bailar».
+    if (!pleno) continue;
     // Como los vecinos: fuera bases, territorios diminutos y los que aún no entran a este zoom.
     if (!pleno && (Number(q.min_label ?? 5) >= 6 || Number(q.dependencia ?? 0) === 1 || Number(q.min_label ?? 5) > z + 0.25 ||
       Number(q.holgura ?? 200) < 10)) continue;
@@ -988,9 +1092,18 @@ const extrasEnVista = (map: MapLibre, p: Proyecto, tiempos: number[], historia: 
     }
     cands.sort((a, b) => b[2] - a[2]);
     const proyectar = (l: LngLat) => tr.locationToScreenPoint(l);
-    const mejor = cands.find(([x, y]) => {
+    // Entero dentro del cuadro en la vista media y también al principio y al final del plano: si no, con la cámara
+    // en marcha ARABIA SAUDITA acababa cortada por el borde.
+    const cabeEn = (l: LngLat, tt: number) => {
+      const v = vistaEn(p.camara, tt, W);
+      const zt = (v?.zoom ?? z) + desfaseZoom(H);
+      return conVista(map, p, tt, (o) => !rotuloFuera([l.lng, l.lat], q, iso, pleno, zt, esc, o.tr.locationToScreenPoint, W, H, 12 * (H / 540))) ?? true;
+    };
+    const extremos = [tiempos[0], tiempos[tiempos.length - 1]];
+    const mejor = cands.slice(0, 120).find(([x, y]) => {
       const l = tr.screenPointToLocation(new Point(x, y));
-      return !rotuloFuera([l.lng, l.lat], q, iso, pleno, z, esc, proyectar, W, H, 12 * (H / 540));
+      return !rotuloFuera([l.lng, l.lat], q, iso, pleno, z, esc, proyectar, W, H, 12 * (H / 540)) &&
+        extremos.every((tt) => cabeEn(l, tt));
     });
     if (!mejor) continue;
     const l = tr.screenPointToLocation(new Point(mejor[0], mejor[1]));
@@ -1550,6 +1663,7 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
   if (map.getSource('mm-carriles')) fijar(map, 'mm-carriles', fc(carriles));
   rotulosDeLaHistoria(map, p, t);
   reservarCredito(map, conCreditosEpocas(p));
+  fijarCapaVecinos(map, p);
   rotulosExtra(map, p, t);
   rotulosAlBorde(map, p, t);
   // Capas temáticas del catálogo (ríos, población, comercio…): cada una con sus capas propias (src/tematicas.ts).
