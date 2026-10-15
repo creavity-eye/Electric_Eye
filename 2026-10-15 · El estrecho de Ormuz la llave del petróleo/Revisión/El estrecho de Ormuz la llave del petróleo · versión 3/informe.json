@@ -1,0 +1,30 @@
+{
+ "video": "/home/user/mapas-multimedia/salidas/2026-10-15 · El estrecho de Ormuz la llave del petróleo/El estrecho de Ormuz la llave del petróleo · versión 3.mp4",
+ "proyecto": "El estrecho de Ormuz: la llave del petróleo",
+ "formato": "640×360",
+ "duracion": 35,
+ "hojas": {
+  "porHoja": 10,
+  "columnas": 10,
+  "fps": 4,
+  "total": 140,
+  "archivos": 14,
+  "segundosPorHoja": 2.5
+ },
+ "fotogramas": {
+  "carpeta": "Fotogramas",
+  "total": 140
+ },
+ "calidad": {
+  "movimientoMedio": 7.13,
+  "saltos": [],
+  "hervor": {
+   "mediana": 8.343,
+   "p90": 15.555
+  },
+  "reflejo": [],
+  "ciudadesTapadas": [],
+  "rotulosBajoPanel": []
+ },
+ "tarjeta": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+}

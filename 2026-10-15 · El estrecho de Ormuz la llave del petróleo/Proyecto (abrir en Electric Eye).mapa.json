@@ -1,0 +1,395 @@
+{
+  "version": 1,
+  "id": "20261015092013-yb3e",
+  "creado": "2026-10-15T09:20:13.693Z",
+  "nombre": "El estrecho de Ormuz: la llave del petróleo",
+  "ancho": 1920,
+  "alto": 1080,
+  "fps": 30,
+  "duracion": 35,
+  "estilo": "atlas",
+  "opciones": {
+    "relieve": true,
+    "terreno3d": false,
+    "exageracion": 1.4,
+    "globo": false,
+    "etiquetasPaises": true,
+    "soloHistoria": true,
+    "modelos3d": true,
+    "ciudades": true,
+    "rios": false,
+    "provincias": false,
+    "mares": true,
+    "colorearPaises": false,
+    "grano": 0,
+    "vineta": 0.45,
+    "desenfoque": 0.6,
+    "etalonaje": 0,
+    "idioma": "es"
+  },
+  "fuente": "Natural Earth · Shipping lanes: Paul Benden, CC BY 4.0 · distancia medida sobre el mapa · tráfico ilustrativo",
+  "esquema": 2,
+  "camara": [
+    {
+      "id": "0a8cd050",
+      "t": 0,
+      "centro": [
+        52.5,
+        27
+      ],
+      "zoom": 5.2,
+      "rumbo": 0,
+      "inclinacion": 58,
+      "curva": "lineal",
+      "vuelo": false
+    },
+    {
+      "id": "e6cee863",
+      "t": 6.99,
+      "centro": [
+        52.5,
+        27
+      ],
+      "zoom": 5.515,
+      "rumbo": -5.24,
+      "inclinacion": 58,
+      "curva": "lineal",
+      "vuelo": false
+    },
+    {
+      "id": "3da23925",
+      "t": 7,
+      "centro": [
+        55.40696,
+        26.48385
+      ],
+      "zoom": 6.6,
+      "rumbo": 19.75,
+      "inclinacion": 58,
+      "curva": "lineal",
+      "vuelo": false,
+      "corte": true
+    },
+    {
+      "id": "f0110fea",
+      "t": 13.99,
+      "centro": [
+        56.99772,
+        26.20041
+      ],
+      "zoom": 6.999,
+      "rumbo": 14.51,
+      "inclinacion": 58,
+      "curva": "lineal",
+      "vuelo": false
+    },
+    {
+      "id": "7b528a8a",
+      "t": 14,
+      "centro": [
+        56.2,
+        26.2
+      ],
+      "zoom": 6.2,
+      "rumbo": -10.5,
+      "inclinacion": 58,
+      "curva": "lineal",
+      "vuelo": false,
+      "corte": true
+    },
+    {
+      "id": "72cc2bed",
+      "t": 21.99,
+      "centro": [
+        56.2,
+        26.2
+      ],
+      "zoom": 6.44,
+      "rumbo": -4.51,
+      "inclinacion": 58,
+      "curva": "lineal",
+      "vuelo": false
+    },
+    {
+      "id": "0881f2bc",
+      "t": 22,
+      "centro": [
+        51.5,
+        26.3
+      ],
+      "zoom": 5.6,
+      "rumbo": 20.5,
+      "inclinacion": 58,
+      "curva": "lineal",
+      "vuelo": false,
+      "corte": true
+    },
+    {
+      "id": "9da83653",
+      "t": 28.99,
+      "centro": [
+        54.96246,
+        25.1337
+      ],
+      "zoom": 5.66,
+      "rumbo": 18.4,
+      "inclinacion": 58,
+      "curva": "lineal",
+      "vuelo": false
+    },
+    {
+      "id": "dd890f14",
+      "t": 29,
+      "centro": [
+        53.5,
+        26.5
+      ],
+      "zoom": 5.2,
+      "rumbo": -6.6,
+      "inclinacion": 58,
+      "curva": "lineal",
+      "vuelo": false,
+      "corte": true
+    },
+    {
+      "id": "a4e15cd5",
+      "t": 35,
+      "centro": [
+        53.5,
+        26.5
+      ],
+      "zoom": 5,
+      "rumbo": -2.1,
+      "inclinacion": 58,
+      "curva": "lineal",
+      "vuelo": false
+    }
+  ],
+  "elementos": [
+    {
+      "id": "7c9d65e9",
+      "desde": 1,
+      "hasta": null,
+      "oculto": false,
+      "tipo": "pais",
+      "nombre": "Irán",
+      "iso": "IRN",
+      "color": "#E29D64",
+      "opacidad": 1,
+      "borde": true,
+      "pulso": false,
+      "fundido": 2.5
+    },
+    {
+      "id": "2e53fcfb",
+      "desde": 1,
+      "hasta": null,
+      "oculto": false,
+      "tipo": "pais",
+      "nombre": "Arabia Saudita",
+      "iso": "SAU",
+      "color": "#679759",
+      "opacidad": 1,
+      "borde": true,
+      "pulso": false,
+      "fundido": 2.5
+    },
+    {
+      "id": "8f1b7aab",
+      "desde": 1,
+      "hasta": null,
+      "oculto": false,
+      "tipo": "pais",
+      "nombre": "Emiratos Árabes Unidos",
+      "iso": "ARE",
+      "color": "#679759",
+      "opacidad": 1,
+      "borde": true,
+      "pulso": false,
+      "fundido": 2.5
+    },
+    {
+      "id": "60b8df8c",
+      "desde": 1,
+      "hasta": null,
+      "oculto": false,
+      "tipo": "pais",
+      "nombre": "Catar",
+      "iso": "QAT",
+      "color": "#679759",
+      "opacidad": 1,
+      "borde": true,
+      "pulso": false,
+      "fundido": 2.5
+    },
+    {
+      "id": "f196c269",
+      "desde": 1,
+      "hasta": null,
+      "oculto": false,
+      "tipo": "pais",
+      "nombre": "Kuwait",
+      "iso": "KWT",
+      "color": "#679759",
+      "opacidad": 1,
+      "borde": true,
+      "pulso": false,
+      "fundido": 2.5
+    },
+    {
+      "id": "3cedea59",
+      "desde": 1,
+      "hasta": null,
+      "oculto": false,
+      "tipo": "pais",
+      "nombre": "Baréin",
+      "iso": "BHR",
+      "color": "#679759",
+      "opacidad": 1,
+      "borde": true,
+      "pulso": false,
+      "fundido": 2.5
+    },
+    {
+      "id": "46ed7979",
+      "desde": 1,
+      "hasta": null,
+      "oculto": false,
+      "tipo": "pais",
+      "nombre": "Omán",
+      "iso": "OMN",
+      "color": "#679759",
+      "opacidad": 1,
+      "borde": true,
+      "pulso": false,
+      "fundido": 2.5
+    },
+    {
+      "id": "1a97bee3",
+      "desde": 0.3,
+      "hasta": 5,
+      "oculto": false,
+      "tipo": "titulo",
+      "nombre": "Título",
+      "texto": "EL ESTRECHO DE ORMUZ",
+      "subtitulo": "La llave del petróleo",
+      "posicion": "arriba",
+      "fundido": 0.4
+    },
+    {
+      "id": "79393bb1",
+      "desde": 1.5,
+      "hasta": null,
+      "oculto": false,
+      "tipo": "leyenda",
+      "nombre": "Leyenda",
+      "fundido": 0.5
+    },
+    {
+      "id": "ea3c2da9",
+      "desde": 7.5,
+      "hasta": 14,
+      "oculto": false,
+      "tipo": "texto",
+      "nombre": "Texto",
+      "en": [
+        57.1,
+        25.2
+      ],
+      "texto": "Estrecho de Ormuz",
+      "tamano": 18,
+      "color": "#3E362F",
+      "mayusculas": true,
+      "cursiva": true,
+      "espaciado": 0.2,
+      "fundido": 0.4
+    },
+    {
+      "id": "4e968e4c",
+      "desde": 14.5,
+      "hasta": 22,
+      "oculto": false,
+      "tipo": "trafico",
+      "nombre": "Tráfico",
+      "puntos": [
+        [
+          51.8,
+          26.6
+        ],
+        [
+          54.5,
+          26
+        ],
+        [
+          55.6,
+          26.4
+        ],
+        [
+          56.6,
+          26.75
+        ],
+        [
+          56.8,
+          26
+        ],
+        [
+          56.9,
+          25.4
+        ],
+        [
+          58.2,
+          24.8
+        ]
+      ],
+      "barcos": 10,
+      "vuelta": 24,
+      "sentido": "ambos",
+      "color": "#DD2736",
+      "anchoKm": 25,
+      "modelo": "petrolero",
+      "tamano": 1.3,
+      "carril": true,
+      "fundido": 0.8
+    },
+    {
+      "id": "bde8667d",
+      "desde": 29.5,
+      "hasta": 35,
+      "oculto": false,
+      "tipo": "titulo",
+      "nombre": "Título",
+      "texto": "UN SOLO PASO",
+      "subtitulo": "Quien lo controla, controla la salida del crudo",
+      "posicion": "arriba",
+      "fundido": 0.4
+    },
+    {
+      "id": "2c7f74ec",
+      "desde": 22.3,
+      "hasta": 29,
+      "oculto": false,
+      "tipo": "capa",
+      "nombre": "Puertos",
+      "capa": "puertos",
+      "color": "#DD2736",
+      "opacidad": 1,
+      "filtro": {
+        "caja": [
+          47,
+          23,
+          60,
+          30
+        ],
+        "maximo": 12
+      },
+      "estilo": {
+        "rotulos": 6,
+        "radio": 5
+      },
+      "revela": 1.5,
+      "direccion": 90,
+      "credito": "Natural Earth 10m ports",
+      "fundido": 0.6
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+   18 s  editor abierto
+   18 s  fase 1/5: Escribiendo el plan
+   24 s  texto: **Plan** ⏎ Vídeo horizontal 16:9 de 35 s: «El estrecho de Ormuz: la llave del petróleo». ⏎ 1. (0–7 s) El Golfo entero: Irán al norte y los países del Golfo al sur, resaltados por bando. ⏎ 2. (7–14 s) Zoom al estrecho de Ormuz: entre Irán y Omán, único acceso del Golfo al mar abierto; su anchura medida sobre el mapa. ⏎ 3. (14–22 s) Tráfico de petroleros entrando y saliendo por el estrecho (corredor
+   24 s  accion: Escribiendo el plan
+   24 s  fase 2/5: Montando el mapa
+   24 s  accion: Buscando lugares
+   24 s  accion: Buscando lugares
+   25 s  accion: Buscando lugares
+   25 s  accion: Buscando lugares
+   25 s  accion: Buscando lugares
+   38 s  accion: Buscando lugares
+   39 s  accion: Creando el proyecto
+   40 s  accion: Midiendo distancias
+   44 s  accion: Añadiendo elementos
+   45 s  accion: Añadiendo una capa de datos
+   47 s  accion: Montando los planos de cámara
+   91 s  accion: Editando
+   91 s  accion: Editando
+   92 s  accion: Ajustando el estilo
+  101 s  accion: Editando
+  111 s  texto: Montados 5 planos y los elementos; reviso el proyecto.
+  111 s  fase 3/5: Revisando que todo se entienda
+  111 s  accion: Revisando la claridad del proyecto
+  115 s  accion: Borrando
+  115 s  accion: Editando
+  116 s  accion: Añadiendo elementos
+  122 s  accion: Revisando la claridad del proyecto
+  126 s  accion: Borrando
+  127 s  accion: Editando
+  129 s  accion: Revisando la claridad del proyecto
+  130 s  accion: Editando
+  135 s  texto: Ajustando el rótulo del estrecho; vuelvo a revisar.
+  135 s  accion: Revisando la claridad del proyecto
+  137 s  accion: Editando
+  144 s  accion: Revisando la claridad del proyecto
+  146 s  accion: Editando
+  146 s  accion: Montando los planos de cámara
+  158 s  accion: Montando los planos de cámara
+  158 s  accion: Revisando la claridad del proyecto
+  173 s  texto: Proyecto sin fallos; lanzo el render.
+  174 s  fase 4/5: Renderizando la versión 1 de 3
+  174 s  accion: Exportando el vídeo
+  179 s  texto: Está montado el vídeo de Ormuz y la versión 1 de 3 se está renderizando (unos 8 minutos). ⏎  ⏎ **Montaje (16:9, 35 s, 5 planos):** ⏎ 1. El Golfo entero: Irán en naranja y los seis países del Golfo en verde, con leyenda. ⏎ 2. Zoom al estrecho con el rótulo «Estrecho de Ormuz». ⏎ 3. Petroleros entrando y saliendo por el estrecho (corredor de tráfico mercante 3D). ⏎ 4. Puertos del Golfo (capa de puer
+  748 s  accion: Comprobando la exportación
+  748 s  fase 5/5: Revisando el vídeo entero
+  748 s  accion: Revisando el vídeo fotograma a fotograma
+  749 s  accion: Revisando el vídeo fotograma a fotograma
+  751 s  accion: Revisando el vídeo fotograma a fotograma
+  759 s  accion: Editando
+  759 s  accion: Editando
+  760 s  accion: Editando
+  760 s  accion: Editando
+  760 s  accion: Editando
+  761 s  accion: Editando
+  761 s  accion: Editando
+  762 s  accion: Editando
+  763 s  accion: Editando
+  763 s  accion: Editando
+  779 s  accion: Revisando la claridad del proyecto
+  780 s  texto: Versión 1 revisada: corrijo los fallos y lanzo la versión 2.
+  780 s  fase 4/5: Renderizando la versión 2 de 3
+  780 s  accion: Exportando el vídeo
+  784 s  texto: La versión 1 del vídeo de Ormuz tenía fallos, así que no la entrego. Ya los corregí y estoy renderizando la versión 2 de 3 (unos 8 minutos). ⏎  ⏎ **Fallos de la versión 1 y qué cambié:** ⏎ - **Salto de imagen en el segundo 2,25:** venía de que los países del Golfo entraban después de Irán. Ahora entran todos a la vez, con un fundido más largo. ⏎ - **Puertos (22–29 s):** casi no se veían. Les puse 
+ 1348 s  accion: Comprobando la exportación
+ 1349 s  fase 5/5: Revisando el vídeo entero
+ 1349 s  accion: Revisando el vídeo fotograma a fotograma
+ 1350 s  accion: Revisando el vídeo fotograma a fotograma
+ 1350 s  accion: Revisando el vídeo fotograma a fotograma
+ 1354 s  accion: Editando
+ 1354 s  accion: Editando
+ 1355 s  accion: Editando
+ 1355 s  accion: Editando
+ 1356 s  accion: Editando
+ 1356 s  accion: Editando
+ 1357 s  accion: Editando
+ 1357 s  accion: Editando
+ 1371 s  accion: Revisando la claridad del proyecto
+ 1372 s  texto: La versión 2 sigue con dos fallos; los corrijo y lanzo la versión 3, la última.
+ 1372 s  fase 4/5: Renderizando la versión 3 de 3
+ 1372 s  accion: Exportando el vídeo
+ 1377 s  texto: La versión 2 del vídeo de Ormuz no estaba lista para entregar. Ya corregí lo que vi y estoy renderizando la versión 3 de 3, la última que permite el servidor (unos 8 minutos). ⏎  ⏎ **Fallos de la versión 2 y qué cambié:** ⏎ - **Puertos (22–29 s):** seguían sin verse. Cambié el filtro (los 12 puertos mayores de la zona), agrandé los puntos y adelanté un poco la entrada de la capa. ⏎ - **Saltos de i
+ 1889 s  accion: Comprobando la exportación
+ 1890 s  fase 5/5: Revisando el vídeo entero
+ 1890 s  accion: Revisando el vídeo fotograma a fotograma
+ 1890 s  accion: Revisando el vídeo fotograma a fotograma
+ 1890 s  accion: Revisando el vídeo fotograma a fotograma
+ 1896 s  texto: La versión 3 de Ormuz, la última que permite el servidor, está lista, pero sigue sin cumplir una promesa del plan: los puertos no se ven. ⏎  ⏎ **Vídeo (1920×1080, 35 s, 30 fps):** ⏎ `/home/user/mapas-multimedia/salidas/2026-10-15 · El estrecho de Ormuz la llave del petróleo/El estrecho de Ormuz la llave del petróleo · versión 3.mp4` ⏎  ⏎ **Qué corregí en la revisión:** ⏎ - **Saltos de imagen:** de
+ 1901 s  fin: 
+ 1901 s  FIN
