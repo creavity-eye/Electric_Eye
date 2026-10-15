@@ -1,0 +1,43 @@
+   17 s  editor abierto
+   17 s  fase 1/5: Escribiendo el plan
+   26 s  accion: Mirando las capas de datos
+   30 s  texto: **Plan** ⏎ Pieza de ~35 s, 16:9, estilo atlas CaspianReport: cómo los hutíes en Yemen han alterado la ruta Asia–Europa por el Mar Rojo. ⏎ 1. (0–6 s) Mar Rojo entero: Suez al norte, Bab el-Mandeb al sur, Yemen señalado. ⏎ 2. (6–13 s) Bab el-Mandeb: el estrecho, con su anchura medida sobre el mapa y las rutas marítimas reales. ⏎ 3. (13–20 s) Canal de Suez: puerta al Mediterráneo y la ruta corta Asia
+   30 s  accion: Escribiendo el plan
+   30 s  accion: Leyendo la guía
+   32 s  fase 2/5: Montando el mapa
+   32 s  accion: Buscando lugares
+   32 s  accion: Buscando lugares
+   32 s  accion: Buscando lugares
+   33 s  accion: Buscando lugares
+   33 s  accion: Buscando lugares
+   43 s  accion: Midiendo distancias
+   44 s  accion: Midiendo distancias
+   44 s  accion: Midiendo distancias
+   46 s  accion: Abriendo proyecto
+   48 s  texto: Plan escrito. Miro el escenario de Irán de la galería como vara de ritmo y rótulos, y sigo con el montaje.
+   48 s  accion: Mirando el editor
+   58 s  accion: Creando el proyecto
+   58 s  accion: Ajustando el estilo
+   71 s  accion: Montando los planos de cámara
+   93 s  accion: Añadiendo elementos
+   97 s  accion: Editando
+   97 s  fase 3/5: Revisando que todo se entienda
+   97 s  accion: Revisando la claridad del proyecto
+  110 s  accion: Editando
+  111 s  accion: Editando
+  111 s  accion: Montando los planos de cámara
+  125 s  accion: Montando los planos de cámara
+  126 s  accion: Editando
+  133 s  texto: Sin avisos. Reviso el proyecto y miro vistas clave (planos 2 y 4).
+  134 s  accion: Revisando la claridad del proyecto
+  134 s  accion: Revisando un fotograma
+  134 s  accion: Revisando un fotograma
+  258 s  accion: Editando
+  258 s  accion: Editando
+  260 s  accion: Montando los planos de cámara
+  290 s  accion: Revisando la claridad del proyecto
+  293 s  accion: Editando
+  293 s  accion: Revisando la claridad del proyecto
+  303 s  texto: Dejo el vídeo montado y revisado, pero **no he lanzado el render**: este equipo tardaría unas 9,7 horas. ⏎  ⏎ **Qué hay montado** (35 s, 16:9, atlas, 5 planos de 7 s) ⏎ 1. **Mar Rojo:** título y zona rayada de los hutíes en Yemen (rayada porque no controlan todo el país). ⏎ 2. **Bab el-Mandeb:** tráfico de portacontenedores por el estrecho. ⏎ 3. **Canal de Suez:** ruta marítima corta de Adén a Gib
+  306 s  fin: 
+  306 s  FIN

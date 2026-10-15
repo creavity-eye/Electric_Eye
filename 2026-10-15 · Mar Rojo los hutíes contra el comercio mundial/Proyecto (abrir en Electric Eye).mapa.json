@@ -1,0 +1,535 @@
+{
+  "version": 1,
+  "id": "20261015033320-4k0c",
+  "creado": "2026-10-15T03:33:20.818Z",
+  "nombre": "Mar Rojo: los hutíes contra el comercio mundial",
+  "ancho": 1920,
+  "alto": 1080,
+  "fps": 30,
+  "duracion": 35,
+  "estilo": "atlas",
+  "opciones": {
+    "relieve": true,
+    "terreno3d": false,
+    "exageracion": 1.4,
+    "globo": false,
+    "etiquetasPaises": true,
+    "soloHistoria": true,
+    "modelos3d": true,
+    "ciudades": true,
+    "rios": false,
+    "provincias": false,
+    "mares": true,
+    "colorearPaises": false,
+    "grano": 0,
+    "vineta": 0.45,
+    "desenfoque": 0.6,
+    "etalonaje": 0,
+    "idioma": "es"
+  },
+  "fuente": "Natural Earth · Distancias ≈ medido sobre el mapa (Adén–Gibraltar) · Rutas: Paul Benden, CC BY 4.0",
+  "esquema": 2,
+  "camara": [
+    {
+      "id": "b19f5140",
+      "t": 0,
+      "centro": [
+        41,
+        19
+      ],
+      "zoom": 5,
+      "rumbo": -20,
+      "inclinacion": 58,
+      "curva": "lineal",
+      "vuelo": false
+    },
+    {
+      "id": "b5115948",
+      "t": 6.99,
+      "centro": [
+        41,
+        19
+      ],
+      "zoom": 5.315,
+      "rumbo": -25.24,
+      "inclinacion": 58,
+      "curva": "lineal",
+      "vuelo": false
+    },
+    {
+      "id": "97cd18c5",
+      "t": 7,
+      "centro": [
+        43.4,
+        13.2
+      ],
+      "zoom": 6.4,
+      "rumbo": 15,
+      "inclinacion": 58,
+      "curva": "lineal",
+      "vuelo": false,
+      "corte": true
+    },
+    {
+      "id": "1ddf54f2",
+      "t": 13.99,
+      "centro": [
+        43.4,
+        13.2
+      ],
+      "zoom": 6.799,
+      "rumbo": 9.76,
+      "inclinacion": 58,
+      "curva": "lineal",
+      "vuelo": false
+    },
+    {
+      "id": "68ba1756",
+      "t": 14,
+      "centro": [
+        32.8,
+        29.5
+      ],
+      "zoom": 6.2,
+      "rumbo": -15,
+      "inclinacion": 58,
+      "curva": "lineal",
+      "vuelo": false,
+      "corte": true
+    },
+    {
+      "id": "7cc7c03a",
+      "t": 20.99,
+      "centro": [
+        32.8,
+        29.5
+      ],
+      "zoom": 6.41,
+      "rumbo": -9.76,
+      "inclinacion": 58,
+      "curva": "lineal",
+      "vuelo": false
+    },
+    {
+      "id": "5db83722",
+      "t": 21,
+      "centro": [
+        22,
+        -8
+      ],
+      "zoom": 2.5,
+      "rumbo": 8,
+      "inclinacion": 58,
+      "curva": "lineal",
+      "vuelo": false,
+      "corte": true
+    },
+    {
+      "id": "3d7b6e93",
+      "t": 27.99,
+      "centro": [
+        22,
+        -8
+      ],
+      "zoom": 2.815,
+      "rumbo": 2.76,
+      "inclinacion": 58,
+      "curva": "lineal",
+      "vuelo": false
+    },
+    {
+      "id": "b24a2c48",
+      "t": 28,
+      "centro": [
+        40,
+        19
+      ],
+      "zoom": 4.6,
+      "rumbo": -25,
+      "inclinacion": 58,
+      "curva": "lineal",
+      "vuelo": false,
+      "corte": true
+    },
+    {
+      "id": "9df76418",
+      "t": 35,
+      "centro": [
+        40,
+        19
+      ],
+      "zoom": 4.3,
+      "rumbo": -19.75,
+      "inclinacion": 58,
+      "curva": "lineal",
+      "vuelo": false
+    }
+  ],
+  "elementos": [
+    {
+      "id": "70856e8c",
+      "desde": 0.3,
+      "hasta": 4,
+      "oculto": false,
+      "tipo": "titulo",
+      "nombre": "Título",
+      "texto": "MAR ROJO",
+      "subtitulo": "Los hutíes contra el comercio mundial",
+      "posicion": "arriba",
+      "fundido": 0.4
+    },
+    {
+      "id": "899b4fdd",
+      "desde": 1.5,
+      "hasta": null,
+      "oculto": false,
+      "tipo": "zona",
+      "nombre": "Zona",
+      "en": [
+        44.2,
+        15.4
+      ],
+      "radioKm": 170,
+      "color": "#E29D64",
+      "discontinua": false,
+      "estilo": "area",
+      "fundido": 0.5,
+      "trama": true
+    },
+    {
+      "id": "0c641da8",
+      "desde": 2,
+      "hasta": null,
+      "oculto": false,
+      "tipo": "texto",
+      "nombre": "Texto",
+      "en": [
+        46.3,
+        16.9
+      ],
+      "texto": "Hutíes (Yemen)",
+      "tamano": 20,
+      "color": "#3E362F",
+      "mayusculas": true,
+      "cursiva": false,
+      "espaciado": 0.2,
+      "fundido": 0.4
+    },
+    {
+      "id": "4f467cd7",
+      "desde": 0.8,
+      "hasta": 7,
+      "oculto": false,
+      "tipo": "texto",
+      "nombre": "Texto",
+      "en": [
+        38.2,
+        21.3
+      ],
+      "texto": "Mar Rojo",
+      "tamano": 14,
+      "color": "#3E362F",
+      "mayusculas": true,
+      "cursiva": true,
+      "espaciado": 0.05,
+      "fundido": 0.4
+    },
+    {
+      "id": "ef1e0e92",
+      "desde": 4.5,
+      "hasta": 7,
+      "oculto": false,
+      "tipo": "texto",
+      "nombre": "Texto",
+      "en": [
+        33.6,
+        28.6
+      ],
+      "texto": "Suez",
+      "tamano": 18,
+      "color": "#3E362F",
+      "mayusculas": true,
+      "cursiva": false,
+      "espaciado": 0.2,
+      "fundido": 0.4
+    },
+    {
+      "id": "c9a4a3b3",
+      "desde": 7.3,
+      "hasta": 14,
+      "oculto": false,
+      "tipo": "texto",
+      "nombre": "Texto",
+      "en": [
+        43.4,
+        11.7
+      ],
+      "texto": "Bab el-Mandeb",
+      "tamano": 22,
+      "color": "#3E362F",
+      "mayusculas": true,
+      "cursiva": true,
+      "espaciado": 0.2,
+      "fundido": 0.4
+    },
+    {
+      "id": "6cf8f1fa",
+      "desde": 7.5,
+      "hasta": 14,
+      "oculto": false,
+      "tipo": "trafico",
+      "nombre": "Tráfico",
+      "puntos": [
+        [
+          44,
+          11.9
+        ],
+        [
+          43.45,
+          12.55
+        ],
+        [
+          42.8,
+          13.3
+        ],
+        [
+          40.2,
+          17
+        ],
+        [
+          38.5,
+          19.5
+        ]
+      ],
+      "barcos": 5,
+      "vuelta": 22,
+      "sentido": "ambos",
+      "color": "#2E6F8E",
+      "anchoKm": 20,
+      "modelo": "portacontenedores",
+      "tamano": 0.85,
+      "carril": true,
+      "fundido": 0.8
+    },
+    {
+      "id": "bf48ba27",
+      "desde": 14.3,
+      "hasta": null,
+      "oculto": false,
+      "tipo": "ruta",
+      "nombre": "Vía Suez",
+      "puntos": [
+        [
+          50,
+          12
+        ],
+        [
+          43.4,
+          12.6
+        ],
+        [
+          38,
+          20
+        ],
+        [
+          34,
+          27.5
+        ],
+        [
+          32.56,
+          29.9
+        ],
+        [
+          32.3,
+          31.3
+        ],
+        [
+          28,
+          33.5
+        ],
+        [
+          15,
+          36.5
+        ],
+        [
+          5,
+          37.5
+        ],
+        [
+          -5.6,
+          36
+        ]
+      ],
+      "color": "#2E6F8E",
+      "grosor": 4,
+      "discontinua": true,
+      "flecha": true,
+      "forma": "recta",
+      "trazo": 4,
+      "fundido": 0.2,
+      "estilo": "linea"
+    },
+    {
+      "id": "795d9d62",
+      "desde": 14.6,
+      "hasta": 21,
+      "oculto": false,
+      "tipo": "texto",
+      "nombre": "Texto",
+      "en": [
+        33.6,
+        28.6
+      ],
+      "texto": "Canal de Suez",
+      "tamano": 22,
+      "color": "#3E362F",
+      "mayusculas": true,
+      "cursiva": true,
+      "espaciado": 0.2,
+      "fundido": 0.4
+    },
+    {
+      "id": "4d638e3a",
+      "desde": 21.5,
+      "hasta": null,
+      "oculto": false,
+      "tipo": "ruta",
+      "nombre": "Vía Cabo",
+      "puntos": [
+        [
+          50,
+          12
+        ],
+        [
+          52,
+          3
+        ],
+        [
+          45,
+          -10
+        ],
+        [
+          40,
+          -24
+        ],
+        [
+          33,
+          -33
+        ],
+        [
+          25,
+          -36.5
+        ],
+        [
+          18,
+          -36
+        ],
+        [
+          12,
+          -28
+        ],
+        [
+          8,
+          -12
+        ],
+        [
+          6,
+          0
+        ],
+        [
+          -8,
+          10
+        ],
+        [
+          -18,
+          20
+        ],
+        [
+          -12,
+          30
+        ],
+        [
+          -8,
+          36
+        ]
+      ],
+      "color": "#DD2736",
+      "grosor": 4,
+      "discontinua": true,
+      "flecha": true,
+      "forma": "recta",
+      "trazo": 4,
+      "fundido": 0.2,
+      "estilo": "linea"
+    },
+    {
+      "id": "a777bf58",
+      "desde": 22.5,
+      "hasta": 28,
+      "oculto": false,
+      "tipo": "texto",
+      "nombre": "Texto",
+      "en": [
+        12,
+        -34
+      ],
+      "texto": "Cabo de Buena Esperanza",
+      "tamano": 18,
+      "color": "#3E362F",
+      "mayusculas": true,
+      "cursiva": true,
+      "espaciado": 0.2,
+      "fundido": 0.4
+    },
+    {
+      "id": "b4b78049",
+      "desde": 23,
+      "hasta": 28,
+      "oculto": false,
+      "tipo": "texto",
+      "nombre": "Texto",
+      "en": [
+        18,
+        34
+      ],
+      "texto": "Por Suez ≈ 6.700 km",
+      "tamano": 20,
+      "color": "#2E6F8E",
+      "mayusculas": true,
+      "cursiva": false,
+      "espaciado": 0.2,
+      "fundido": 0.4
+    },
+    {
+      "id": "7c4ac4c5",
+      "desde": 24.5,
+      "hasta": 28,
+      "oculto": false,
+      "tipo": "texto",
+      "nombre": "Texto",
+      "en": [
+        -5,
+        -14
+      ],
+      "texto": "Por el Cabo ≈ 16.700 km",
+      "tamano": 20,
+      "color": "#DD2736",
+      "mayusculas": true,
+      "cursiva": false,
+      "espaciado": 0.2,
+      "fundido": 0.4
+    },
+    {
+      "id": "9810aca3",
+      "desde": 28.6,
+      "hasta": 35,
+      "oculto": false,
+      "tipo": "titulo",
+      "nombre": "Título",
+      "texto": "≈ 10.000 KM MÁS POR EL CABO",
+      "subtitulo": "Adén–Gibraltar, medido sobre el mapa",
+      "posicion": "arriba",
+      "fundido": 0.4
+    }
+  ]
+}
