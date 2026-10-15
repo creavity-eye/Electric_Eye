@@ -1034,25 +1034,6 @@
   },
   {
    "id": "e0036",
-   "desde": 20.4,
-   "hasta": 24,
-   "oculto": false,
-   "tipo": "texto",
-   "nombre": "Taiwán",
-   "en": [
-    117.6,
-    19.8
-   ],
-   "texto": "Taiwán",
-   "tamano": 12,
-   "color": "#3E362F",
-   "mayusculas": true,
-   "cursiva": false,
-   "espaciado": 0.2,
-   "fundido": 0.4
-  },
-  {
-   "id": "e0037",
    "desde": 21,
    "hasta": 24,
    "oculto": false,
@@ -1071,7 +1052,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e0038",
+   "id": "e0037",
    "desde": 24.4,
    "hasta": null,
    "oculto": false,
@@ -1088,7 +1069,7 @@
    "fundido": 0.5
   },
   {
-   "id": "e0039",
+   "id": "e0038",
    "desde": 24.7,
    "hasta": 29,
    "oculto": false,
@@ -1107,7 +1088,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e003a",
+   "id": "e0039",
    "desde": 29.6,
    "hasta": null,
    "oculto": false,
@@ -1126,7 +1107,7 @@
    "fundido": 0.6
   },
   {
-   "id": "e003b",
+   "id": "e003a",
    "desde": 31,
    "hasta": 35.6,
    "oculto": false,

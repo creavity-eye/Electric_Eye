@@ -223,7 +223,7 @@
  ],
  "elementos": [
   {
-   "id": "e00b7",
+   "id": "e00b6",
    "desde": 0.4,
    "hasta": 4,
    "oculto": false,
@@ -235,7 +235,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00b8",
+   "id": "e00b7",
    "desde": 4.2,
    "hasta": null,
    "oculto": false,
@@ -245,7 +245,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00b9",
+   "id": "e00b8",
    "desde": 1.2,
    "hasta": null,
    "oculto": false,
@@ -254,7 +254,7 @@
    "fundido": 0.5
   },
   {
-   "id": "e00ba",
+   "id": "e00b9",
    "desde": 0.8,
    "hasta": null,
    "oculto": false,
@@ -269,7 +269,7 @@
    "bando": "Taiwán y vecinos"
   },
   {
-   "id": "e00bb",
+   "id": "e00ba",
    "desde": 1.7,
    "hasta": null,
    "oculto": false,
@@ -284,7 +284,7 @@
    "bando": "China"
   },
   {
-   "id": "e00bc",
+   "id": "e00bb",
    "desde": 6.4,
    "hasta": 11,
    "oculto": false,
@@ -310,7 +310,7 @@
    "estilo": "linea"
   },
   {
-   "id": "e00bd",
+   "id": "e00bc",
    "desde": 7.4,
    "hasta": 11,
    "oculto": false,
@@ -329,7 +329,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00be",
+   "id": "e00bd",
    "desde": 7.8,
    "hasta": 11,
    "oculto": false,
@@ -346,7 +346,7 @@
    "fundido": 0.3
   },
   {
-   "id": "e00bf",
+   "id": "e00be",
    "desde": 8.2,
    "hasta": 11,
    "oculto": false,
@@ -363,7 +363,7 @@
    "fundido": 0.3
   },
   {
-   "id": "e00bg",
+   "id": "e00bf",
    "desde": 11.6,
    "hasta": 16,
    "oculto": false,
@@ -385,7 +385,7 @@
    "rotulo": "TSMC"
   },
   {
-   "id": "e00bh",
+   "id": "e00bg",
    "desde": 16.6,
    "hasta": 23,
    "oculto": false,
@@ -402,7 +402,7 @@
    "fundido": 0.5
   },
   {
-   "id": "e00bi",
+   "id": "e00bh",
    "desde": 16.85,
    "hasta": 23,
    "oculto": false,
@@ -419,7 +419,7 @@
    "fundido": 0.5
   },
   {
-   "id": "e00bj",
+   "id": "e00bi",
    "desde": 17.1,
    "hasta": 23,
    "oculto": false,
@@ -436,7 +436,7 @@
    "fundido": 0.5
   },
   {
-   "id": "e00bk",
+   "id": "e00bj",
    "desde": 17.35,
    "hasta": 23,
    "oculto": false,
@@ -453,7 +453,7 @@
    "fundido": 0.5
   },
   {
-   "id": "e00bl",
+   "id": "e00bk",
    "desde": 17.6,
    "hasta": 23,
    "oculto": false,
@@ -470,7 +470,7 @@
    "fundido": 0.5
   },
   {
-   "id": "e00bm",
+   "id": "e00bl",
    "desde": 17.4,
    "hasta": 23,
    "oculto": false,
@@ -493,7 +493,7 @@
    "bandera": "CHN"
   },
   {
-   "id": "e00bn",
+   "id": "e00bm",
    "desde": 17.7,
    "hasta": 23,
    "oculto": false,
@@ -516,7 +516,7 @@
    "bandera": "CHN"
   },
   {
-   "id": "e00bo",
+   "id": "e00bn",
    "desde": 18,
    "hasta": 23,
    "oculto": false,
@@ -539,7 +539,7 @@
    "bandera": "CHN"
   },
   {
-   "id": "e00bp",
+   "id": "e00bo",
    "desde": 18.3,
    "hasta": 23,
    "oculto": false,
@@ -562,7 +562,7 @@
    "bandera": "CHN"
   },
   {
-   "id": "e00bq",
+   "id": "e00bp",
    "desde": 18.6,
    "hasta": 23,
    "oculto": false,
@@ -585,7 +585,7 @@
    "bandera": "CHN"
   },
   {
-   "id": "e00br",
+   "id": "e00bq",
    "desde": 18.4,
    "hasta": 23,
    "oculto": false,
@@ -604,7 +604,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00bs",
+   "id": "e00br",
    "desde": 23.2,
    "hasta": null,
    "oculto": false,
@@ -634,7 +634,7 @@
    "fundido": 0.6
   },
   {
-   "id": "e00bt",
+   "id": "e00bs",
    "desde": 24,
    "hasta": 29,
    "oculto": false,
@@ -653,7 +653,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00bu",
+   "id": "e00bt",
    "desde": 29.2,
    "hasta": null,
    "oculto": false,
@@ -668,7 +668,7 @@
    "bando": "Taiwán y vecinos"
   },
   {
-   "id": "e00bv",
+   "id": "e00bu",
    "desde": 29.5,
    "hasta": null,
    "oculto": false,
@@ -683,7 +683,7 @@
    "bando": "Taiwán y vecinos"
   },
   {
-   "id": "e00bw",
+   "id": "e00bv",
    "desde": 29.6,
    "hasta": 35,
    "oculto": false,
@@ -709,7 +709,7 @@
    "estilo": "linea"
   },
   {
-   "id": "e00bx",
+   "id": "e00bw",
    "desde": 29.8,
    "hasta": 35,
    "oculto": false,
@@ -726,7 +726,7 @@
    "fundido": 0.3
   },
   {
-   "id": "e00by",
+   "id": "e00bx",
    "desde": 30.4,
    "hasta": null,
    "oculto": false,
@@ -748,7 +748,7 @@
    "bandera": "USA"
   },
   {
-   "id": "e00bz",
+   "id": "e00by",
    "desde": 35.6,
    "hasta": null,
    "oculto": false,

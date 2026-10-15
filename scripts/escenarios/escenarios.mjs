@@ -107,7 +107,7 @@ export const ESCENARIOS = [
       ...paises(['TWN', 'JPN', 'KOR', 'PHL', 'AUS'], 'aliado', 19.0, {bando: 'Aliados de EE. UU. en Asia'}, 0.15),
       {tipo: 'zona', en: [119.6, 24.3], estilo: 'objetivo', radioKm: 120, desde: 20.2},
       {tipo: 'zona', en: [100.6, 3.4], estilo: 'objetivo', radioKm: 120, desde: 20.8},
-      {tipo: 'texto', en: [123.6, 22.0], texto: 'Estrecho de Taiwán', tamano: 18, desde: 20.4, hasta: 24, v: {tamano: 12, texto: 'Taiwán', en: [117.6, 19.8]}},
+      {tipo: 'texto', en: [123.6, 22.0], texto: 'Estrecho de Taiwán', tamano: 18, desde: 20.4, hasta: 24, solo: 'h'},  // En 9:16 lo nombra el rótulo de TAIWÁN
       {tipo: 'texto', en: [96.5, 1.0], texto: 'Malaca', tamano: 18, desde: 21.0, hasta: 24, v: {tamano: 12, en: [100.0, 2.4]}},
       {tipo: 'zona', en: [-79.68, 9.08], estilo: 'objetivo', radioKm: 120, desde: 24.4},
       {tipo: 'texto', en: [-79.7, 6.6], texto: 'Canal de Panamá', tamano: 18, desde: 24.7, hasta: 29, v: {tamano: 12}},

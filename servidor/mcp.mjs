@@ -1368,6 +1368,13 @@ export const revisarProyecto = (p) => {
       const a = Math.max(desde, cortes[i]), b = Math.min(hasta, cortes[i + 1]);
       if (b > a) momentos.push(a + 0.25 * (b - a), (a + b) / 2, a + 0.75 * (b - a));
     }
+    // Un texto que repite el nombre de un país de hoy resaltado a la vez («TAIWÁN» dos veces en el mismo cuadro). Las
+    // entidades de una época no cuentan: su rótulo no siempre sale (las zonas de Alemania se rotulan con texto).
+    const norm = (x) => String(x ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+    const ocultos = new Set(p.opciones?.ocultarRotulos ?? []);
+    const gemelo = els.find((x) => x.tipo === 'pais' && !x.oculto && x.epoca == null && !ocultos.has(x.iso) && [x.nombre, x.pais, LUGARES.find((l) => l.tipo === 'pais' && l.iso === (x.iso ?? x.pais))?.nombre].some((n) => norm(n) === norm(e.texto)) &&
+      (x.desde ?? 0) < hasta && (x.hasta ?? p.duracion ?? 60) > desde);
+    if (gemelo) fallos.push(`El texto «${e.texto}» repite el nombre del país resaltado a la vez: el mapa ya lo rotula; quítalo o di otra cosa.`);
     const nunca = momentos.length && !momentos.some((t) => seVe(e.en, t));
     if (nunca) {
       fallos.push(`El texto «${e.texto}» no se ve en ningún momento (queda fuera de cuadro toda su vida): abre o mueve la cámara ` +
