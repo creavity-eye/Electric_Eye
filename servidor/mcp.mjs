@@ -1394,6 +1394,18 @@ export const revisarProyecto = (p) => {
       fallos.push(`El texto «${e.texto}» queda bajo la leyenda (abajo a la izquierda del reel) la mayor parte de su vida: súbelo, ` +
         'llévalo a la derecha o mueve la cámara.');
     }
+    // Lente del atlas (overlay.ts, LENTE_ATLAS): enfoca la franja del 30 al 62 % del alto; por debajo del ~84 % (abajo la perspectiva agranda la letra y compensa) y por
+    // encima del ~20 % el texto ya sale borroso («POR SUEZ» ilegible en un plano general inclinado).
+    if (!nunca && momentos.length && p.estilo === 'atlas' && (p.opciones?.desenfoque ?? 0.6) > 0.2) {
+      const borroso = (t) => {
+        const q = enPantalla(e.en, t);
+        return q && (q.y > 0.34 * H || q.y < -0.3 * H);
+      };
+      if (momentos.filter(borroso).length >= momentos.length / 2) {
+        fallos.push(`El texto «${e.texto}» cae en la franja desenfocada (muy arriba o muy abajo del cuadro) la mayor parte de su ` +
+          'vida: no se lee. Llévalo hacia el centro del cuadro o mueve la cámara.');
+      }
+    }
     // Una cifra («POR SUEZ ≈ 6.000 KM») suelta en mitad de un país lejano se lee como un nombre más del mapa: va junto
     // a lo que mide (su ruta, su pin, su zona) o en el panel de cifra.
     if (/\d/.test(String(e.texto)) && /\b(km|kil[oó]metros|%|d[ií]as|millones|mil|t|mw|gw|barriles|bpd)\b/i.test(String(e.texto))) {
@@ -1437,6 +1449,12 @@ export const revisarProyecto = (p) => {
       fallos.push(`El texto «${e.texto}» sale cortado por un lado del cuadro la mayor parte de su vida: acércalo al centro, acórtalo o ` +
         'pártelo en dos líneas.');
     }
+  }
+  // Colores sin leyenda: el espectador no sabe qué significa el naranja de Yemen.
+  const coloreados = els.filter((x) => ['pais', 'territorio', 'zona'].includes(x.tipo) && x.color && (x.tipo !== 'zona' || x.estilo === 'area'));
+  if (coloreados.length && !els.some((x) => x.tipo === 'leyenda')) {
+    fallos.push(`Hay ${coloreados.length} país(es) o zona(s) en color y ninguna leyenda: añade un elemento leyenda (con el bando de ` +
+      'cada color) para que se sepa qué significa cada color.');
   }
   return fallos;
 };
