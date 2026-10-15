@@ -981,7 +981,8 @@ const extrasEnVista = (map: MapLibre, p: Proyecto, tiempos: number[], historia: 
         if (!enAnilloXY(x, y, mayor)) continue;
         let d = Infinity;
         for (let k = 0, j = mayor.length - 1; k < mayor.length; j = k++) d = Math.min(d, distSegmento(x, y, mayor[j], mayor[k]));
-        if (d >= tam * 0.6) cands.push([x, y, d]);
+        // Y el nombre entero cabe a lo ancho dentro del país: si no, ETIOPÍA acababa escrita sobre Eritrea y Yibuti.
+        if (d >= tam * 0.6 && enAnilloXY(x - ancho * 0.45, y, mayor) && enAnilloXY(x + ancho * 0.45, y, mayor)) cands.push([x, y, d]);
       }
     }
     cands.sort((a, b) => b[2] - a[2]);
