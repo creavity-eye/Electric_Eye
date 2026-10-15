@@ -1348,7 +1348,9 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
       }
       case 'texto': {
         textos.push({type: 'Feature', geometry: {type: 'Point', coordinates: e.en}, properties: {
-          texto: e.mayusculas ? e.texto.toUpperCase() : e.texto, tamano: e.tamano, color: e.color, op,
+          // Espacio duro antes del «·»: al partir la línea, el punto se queda con la palabra de antes y no abre la
+          // segunda («· 1979–1989» en un reel).
+          texto: (e.mayusculas ? e.texto.toUpperCase() : e.texto).replace(/ ·/g, '\u00A0·'), tamano: e.tamano, color: e.color, op,
           cursiva: e.cursiva ? 1 : 0, espaciado: e.espaciado, halo: haloPara(e.color),
         }});
         break;

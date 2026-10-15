@@ -608,8 +608,8 @@
    "tipo": "texto",
    "nombre": "Desde nov. 1914",
    "en": [
-    33,
-    41
+    31,
+    40.6
    ],
    "texto": "Desde nov. 1914",
    "tamano": 16,
@@ -1716,7 +1716,7 @@
    "tipo": "texto",
    "nombre": "Frente occidental",
    "en": [
-    1.8,
+    2.05,
     49.3
    ],
    "texto": "Frente occidental",

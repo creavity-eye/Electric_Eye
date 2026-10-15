@@ -1180,12 +1180,12 @@
    "hasta": 18,
    "oculto": false,
    "tipo": "texto",
-   "nombre": "Zona soviética",
+   "nombre": "Soviética",
    "en": [
-    12.9,
+    12.6,
     51.2
    ],
-   "texto": "Zona soviética",
+   "texto": "Soviética",
    "tamano": 11,
    "color": "#3E362F",
    "mayusculas": true,
@@ -1199,12 +1199,12 @@
    "hasta": 18,
    "oculto": false,
    "tipo": "texto",
-   "nombre": "Zona EE. UU.",
+   "nombre": "EE. UU.",
    "en": [
     11.9,
     49.7
    ],
-   "texto": "Zona EE. UU.",
+   "texto": "EE. UU.",
    "tamano": 11,
    "color": "#3E362F",
    "mayusculas": true,
@@ -1218,12 +1218,12 @@
    "hasta": 18,
    "oculto": false,
    "tipo": "texto",
-   "nombre": "Zona francesa",
+   "nombre": "Francesa",
    "en": [
-    7.9,
+    10.2,
     48.2
    ],
-   "texto": "Zona francesa",
+   "texto": "Francesa",
    "tamano": 11,
    "color": "#3E362F",
    "mayusculas": true,
@@ -1258,8 +1258,8 @@
    "tipo": "texto",
    "nombre": "Berlín",
    "en": [
-    13.4,
-    53.05
+    12.4,
+    53
    ],
    "texto": "Berlín",
    "tamano": 11,
@@ -1343,8 +1343,8 @@
    "tipo": "texto",
    "nombre": "Oder-Neisse",
    "en": [
-    16.6,
-    53
+    17.8,
+    53.7
    ],
    "texto": "Oder-Neisse",
    "tamano": 12,
@@ -1362,8 +1362,8 @@
    "tipo": "texto",
    "nombre": "Línea Curzon",
    "en": [
-    25.6,
-    52.6
+    23.2,
+    51.8
    ],
    "texto": "Línea Curzon",
    "tamano": 12,
