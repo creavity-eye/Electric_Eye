@@ -65,7 +65,7 @@
    "id": "k2",
    "t": 6,
    "centro": [
-    120.1,
+    119.7,
     24.9
    ],
    "zoom": 5.9,
@@ -79,7 +79,7 @@
    "id": "k3",
    "t": 10.99,
    "centro": [
-    120.2996,
+    119.7998,
     24.9
    ],
    "zoom": 6.1,
@@ -356,12 +356,12 @@
    "hasta": 11,
    "oculto": false,
    "tipo": "pin",
-   "nombre": "Kinmen (Taiwán)",
+   "nombre": "Kinmen",
    "en": [
     118.35,
     24.45
    ],
-   "texto": "Kinmen (Taiwán)",
+   "texto": "Kinmen",
    "color": "#679759",
    "estilo": "punto",
    "etiqueta": "ninguna",
@@ -373,12 +373,12 @@
    "hasta": 11,
    "oculto": false,
    "tipo": "texto",
-   "nombre": "Kinmen (Taiwán)",
+   "nombre": "Kinmen",
    "en": [
     118.35,
     24.36
    ],
-   "texto": "Kinmen (Taiwán)",
+   "texto": "Kinmen",
    "tamano": 12,
    "color": "#3E362F",
    "mayusculas": true,

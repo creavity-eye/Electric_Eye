@@ -1328,7 +1328,7 @@ export const revisarProyecto = (p) => {
     const k = (512 * 2 ** z) / 360;
     return [lon * k, (-Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360)) * 180) / Math.PI * k];
   };
-  const seVe = (en, t) => {
+  const seVe = (en, t, medio = 0) => {
     const v = vistaCamaraEn(cam, t);
     if (!v) return true;
     const [x0, y0] = merc(v.centro[0], v.centro[1], v.zoom);
@@ -1337,7 +1337,7 @@ export const revisarProyecto = (p) => {
     const dx = (x1 - x0) * Math.cos(r) - (y1 - y0) * Math.sin(r);
     const dy = (x1 - x0) * Math.sin(r) + (y1 - y0) * Math.cos(r);
     const arriba = (H / 2) / Math.max(0.35, Math.cos(((v.inclinacion ?? 55) * Math.PI) / 180));
-    return Math.abs(dx) <= 0.5 * W && dy <= 0.5 * H && dy >= -arriba;
+    return Math.abs(dx) + medio <= 0.5 * W && dy <= 0.5 * H && dy >= -arriba;
   };
   for (const e of els.filter((x) => x.tipo === 'texto' && Array.isArray(x.en) && String(x.texto ?? '').trim())) {
     const desde = e.desde ?? 0, hasta = e.hasta ?? p.duracion ?? 60;
@@ -1349,6 +1349,10 @@ export const revisarProyecto = (p) => {
     if (momentos.length && !momentos.some((t) => seVe(e.en, t))) {
       fallos.push(`El texto «${e.texto}» no se ve en ningún momento (queda fuera de cuadro toda su vida): abre o mueve la cámara ` +
         'de su plano para que entre, o quítalo.');
+    } else if (momentos.length && !momentos.some((t) => seVe(e.en, t, cajaRotulo(e).ancho * 0.4))) {
+      // El punto entra pero el rótulo no cabe entero en ningún momento («ESTRECHO DE TAIW» al borde de un reel).
+      fallos.push(`El texto «${e.texto}» sale cortado por un lado del cuadro toda su vida: acércalo al centro, acórtalo o ` +
+        'pártelo en dos líneas.');
     }
   }
   return fallos;

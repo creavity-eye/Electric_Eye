@@ -361,12 +361,12 @@
    "hasta": 13,
    "oculto": false,
    "tipo": "texto",
-   "nombre": "Cae Asad · 2024",
+   "nombre": "Cae Asad",
    "en": [
-    38.8,
-    36.9
+    39.6,
+    36
    ],
-   "texto": "Cae Asad · 2024",
+   "texto": "Cae Asad",
    "tamano": 12,
    "color": "#3E362F",
    "mayusculas": true,
@@ -474,8 +474,8 @@
    "tipo": "texto",
    "nombre": "Hutíes",
    "en": [
-    47,
-    17.6
+    45.85,
+    17.3
    ],
    "texto": "Hutíes",
    "tamano": 12,
@@ -922,15 +922,15 @@
   {
    "id": "e00b6",
    "desde": 32,
-   "hasta": 37,
+   "hasta": 36.4,
    "oculto": false,
    "tipo": "texto",
-   "nombre": "V Flota (Baréin)",
+   "nombre": "V Flota",
    "en": [
-    49.7,
-    26.9
+    50.95,
+    26.4
    ],
-   "texto": "V Flota (Baréin)",
+   "texto": "V Flota",
    "tamano": 12,
    "color": "#3E362F",
    "mayusculas": true,

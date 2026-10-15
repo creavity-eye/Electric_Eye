@@ -116,10 +116,10 @@
    "id": "k6",
    "t": 18,
    "centro": [
-    111,
+    110,
     14
    ],
-   "zoom": 2.6,
+   "zoom": 2.3,
    "rumbo": -10,
    "inclinacion": 50,
    "curva": "lineal",
@@ -130,10 +130,10 @@
    "id": "k7",
    "t": 23.99,
    "centro": [
-    111,
+    110,
     14
    ],
-   "zoom": 2.87,
+   "zoom": 2.57,
    "rumbo": -14.49,
    "inclinacion": 50,
    "curva": "lineal",
@@ -1038,12 +1038,12 @@
    "hasta": 24,
    "oculto": false,
    "tipo": "texto",
-   "nombre": "Estrecho\nde Taiwán",
+   "nombre": "Taiwán",
    "en": [
-    123,
-    22.4
+    117.6,
+    19.8
    ],
-   "texto": "Estrecho\nde Taiwán",
+   "texto": "Taiwán",
    "tamano": 12,
    "color": "#3E362F",
    "mayusculas": true,
