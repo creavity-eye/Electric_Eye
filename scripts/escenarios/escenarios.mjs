@@ -779,7 +779,7 @@ export const ESCENARIOS = [
       ...[[30.52, 50.44], [36.25, 50.0], [30.71, 46.49], [33.52, 44.6]].map((en, i) => ({tipo: 'zona', en, estilo: 'objetivo', radioKm: 30,
         desde: +(29.6 + i * 0.4).toFixed(2), hasta: 35})),
       {tipo: 'texto', en: [30.52, 50.05], texto: 'Kiev', tamano: 16, desde: 29.8, hasta: 35, v: {tamano: 11}},
-      {tipo: 'texto', en: [36.25, 49.6], texto: 'Járkov', tamano: 16, desde: 30.2, hasta: 35, v: {tamano: 11}},
+      {tipo: 'texto', en: [36.25, 50.5], texto: 'Járkov', tamano: 16, desde: 30.2, hasta: 35, v: {tamano: 11}},
       {tipo: 'texto', en: [30.7, 46.1], texto: 'Odesa', tamano: 16, desde: 30.6, hasta: 35, v: {tamano: 11}},
       {tipo: 'texto', en: [33.6, 44.25], texto: 'Sebastopol', tamano: 16, desde: 31.0, hasta: 35, v: {tamano: 11}},
       {tipo: 'titulo', texto: '24 de octubre de 1945', subtitulo: 'Miembro fundador de la ONU', posicion: 'abajo', desde: 36.8, hasta: 41.5},
