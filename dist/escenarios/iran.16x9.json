@@ -339,7 +339,8 @@
    "opacidad": 1,
    "borde": true,
    "pulso": false,
-   "fundido": 0.6
+   "fundido": 0.6,
+   "bando": "Irán y su red de aliados"
   },
   {
    "id": "e009a",
@@ -353,7 +354,8 @@
    "opacidad": 1,
    "borde": true,
    "pulso": false,
-   "fundido": 0.9
+   "fundido": 0.9,
+   "bando": "Irán y su red de aliados"
   },
   {
    "id": "e009b",
@@ -688,7 +690,8 @@
    "opacidad": 1,
    "borde": true,
    "pulso": false,
-   "fundido": 0.6
+   "fundido": 0.6,
+   "bando": "Israel, EE. UU. y bases del Golfo"
   },
   {
    "id": "e009s",
