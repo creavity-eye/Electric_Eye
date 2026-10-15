@@ -646,7 +646,12 @@ export const rotulosEpocaVisibles = (map: MapLibre) => {
     const src = `mm-epoca-${s}`;
     if (!map.getLayer(`${src}-rotulos-vecinos`) || map.getLayoutProperty(`${src}-rotulos-vecinos`, 'visibility') === 'none') continue;
     const vistos = new Set<string>();
-    for (const f of map.querySourceFeatures(src, {filter: ['==', ['get', 'tipo'], 'rotulo']})) {
+    // De los datos del año y no de querySourceFeatures: este solo ve lo ya teselado, y en el primer fotograma de un
+    // render (o en un fotograma suelto) devolvía nada y los rótulos de la época salían cortados por el borde.
+    const anio = est.anios[s];
+    const datos = anio == null ? null : listos.get(`mundo_${anio}`);
+    const fuente = datos ? datos.features.filter((f) => f.properties?.tipo === 'rotulo') : map.querySourceFeatures(src, {filter: ['==', ['get', 'tipo'], 'rotulo']});
+    for (const f of fuente) {
       const id = String(f.properties?.id ?? f.id ?? '');
       if (!id || vistos.has(id) || f.geometry.type !== 'Point') continue;
       vistos.add(id);

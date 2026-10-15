@@ -84,6 +84,9 @@ export const precargarGeometrias = () => {
         if (iso && f.geometry?.type === 'Point') rotulosPais.set(iso, {en: f.geometry.coordinates as LonLat, q: f.properties ?? {}});
       }
     }).catch(() => undefined),
+    // Las ciudades del mapa base, antes del primer fotograma: con foco (ciudadesDelPlano) se eligen por plano y, si
+    // llegaban tarde, el primer fotograma salía con todas las capitales y luego se apagaban.
+    cargarCiudadesBase(),
   ]).then(() => undefined);
   return cargaGeometrias;
 };
@@ -729,6 +732,28 @@ const textoRotulo = (q: Record<string, unknown>, iso: string, vecino: boolean) =
  * que no cambia la colocación de los demás.
  */
 const bordesPrevios = new WeakMap<MapLibre, Map<string, number>>();
+// ── Fundidos ────────────────────────────────────────────────────────────────────────
+// Dentro de un plano nada del mapa base se enciende ni se apaga de golpe: nombres de país, vecinos y ciudades entran y
+// salen fundiéndose (FUNDIDO_S). En un corte de plano, al saltar atrás en el tiempo o en el primer fotograma, el cambio
+// es inmediato (el corte ya es un cambio de imagen). El render va fotograma a fotograma en orden, así que el fundido
+// depende solo del tiempo: sale igual a 4 que a 30 fps.
+const FUNDIDO_S = 0.45;
+const relojes = new WeakMap<MapLibre, {t: number; plano: number; dt: number; salto: boolean}>();
+const avanzarReloj = (map: MapLibre, p: Proyecto, t: number) => {
+  const plano = p.camara.length ? planoEn(cortesDe(p.camara), t) : 0;
+  const r = relojes.get(map);
+  const dt = r ? t - r.t : 0;
+  const salto = !r || dt < 0 || dt > 1 || r.plano !== plano;
+  relojes.set(map, {t, plano, dt: salto ? 0 : dt, salto});
+};
+/** Valor fundido hacia el objetivo (0–1) para la clave k, con la memoria prev. */
+const fundir = (map: MapLibre, prev: Map<string, number>, k: string, objetivo: number) => {
+  const r = relojes.get(map);
+  const v = prev.get(k);
+  if (v == null || !r || r.salto) return objetivo;
+  const paso = r.dt / FUNDIDO_S;
+  return objetivo > v ? Math.min(objetivo, v + paso) : Math.max(objetivo, v - paso);
+};
 /** ¿Se sale del cuadro (W×H) el rótulo de este país anclado en 'en'? Extremos proyectados con la función dada. */
 const rotuloFuera = (en: LonLat, q: Record<string, unknown>, iso: string, pleno: boolean, z: number, esc: number,
   proyectar: (l: LngLat) => {x: number; y: number}, W: number, H: number, margen: number) => {
@@ -765,14 +790,31 @@ const cajaRotuloPais = (en: LonLat, q: Record<string, unknown>, iso: string, ple
 /** Con cámara, la capa de vecinos no recoloca ni compite: cada nombre fijo en su punto (lo decide vecinosDelPlano). */
 const fijarCapaVecinos = (map: MapLibre, p: Proyecto) => {
   const fijar = p.estilo === 'atlas' && p.camara.length > 0;
-  const id = 'paises-etiquetas-vecinos';
-  // Se mira la capa y no un recuerdo: al recargar el estilo la capa vuelve a nacer con sus anclas variables.
-  if (!map.getLayer(id) || Boolean(map.getLayoutProperty(id, 'text-allow-overlap')) === fijar) return;
-  map.setLayoutProperty(id, 'text-allow-overlap', fijar);
-  map.setLayoutProperty(id, 'text-ignore-placement', fijar);
-  map.setLayoutProperty(id, 'text-variable-anchor-offset', fijar ? undefined : ANCLAS_PAIS);
-  map.setLayoutProperty(id, 'text-anchor', fijar ? 'center' : undefined);
+  // Ciudades con foco: las elige ciudadesDelPlano (capitales de la historia que caben todo el plano). Sin zoom mínimo
+  // ni competencia por el sitio: si no, Belmopán aparecía de golpe al pasar el zoom 5 o al ganar una colisión.
+  const foco = fijar && p.opciones.soloHistoria !== false;
+  for (const id of ['ciudades-texto-a', 'ciudades-texto-b']) {
+    const solapa = foco || id === 'ciudades-texto-a';
+    if (!map.getLayer(id) || Boolean(map.getLayoutProperty(id, 'text-allow-overlap')) === solapa) continue;
+    map.setLayoutProperty(id, 'text-allow-overlap', solapa);
+    map.setLayoutProperty(id, 'icon-allow-overlap', solapa);
+    map.setLayerZoomRange(id, foco ? 0 : id === 'ciudades-texto-a' ? 2.5 : 5, 24);
+  }
+  // Se mira la capa y no un recuerdo: al recargar el estilo la capa vuelve a nacer con sus anclas variables. Igual las
+  // copias de una época (mm-epoca-N-rotulos-vecinos).
+  for (const id of ['paises-etiquetas-vecinos', ...[0, 1, 2, 3].map((n) => `mm-epoca-${n}-rotulos-vecinos`)]) {
+    if (!map.getLayer(id) || Boolean(map.getLayoutProperty(id, 'text-allow-overlap')) === fijar) continue;
+    map.setLayoutProperty(id, 'text-allow-overlap', fijar);
+    map.setLayoutProperty(id, 'text-ignore-placement', fijar);
+    map.setLayoutProperty(id, 'text-variable-anchor-offset', fijar ? undefined : ANCLAS_PAIS);
+    map.setLayoutProperty(id, 'text-anchor', fijar ? 'center' : undefined);
+  }
 };
+/**
+ * Franja nítida del atlas: la lente (overlay.ts) desenfoca arriba y abajo, y abajo la perspectiva agranda la letra. Un
+ * nombre fuera de esta franja se lee borroso y enorme (GUATEMALA en primer plano, tapado por el título): no se pinta ahí.
+ */
+const enFranjaNitida = (c: [number, number, number, number], H: number) => c[1] >= 0.15 * H && c[3] <= 0.82 * H;
 const vecinosCache = new WeakMap<MapLibre, {clave: string; isos: Set<string>; historia: Set<string>}>();
 /** Nombres de la historia que caben enteros en su punto todo el plano (los demás van con su rótulo extra del plano). */
 const historiaFijaDelPlano = (map: MapLibre, p: Proyecto, t: number): Set<string> | null =>
@@ -815,12 +857,12 @@ const vecinosDelPlano = (map: MapLibre, p: Proyecto, t: number): Set<string> | n
       if (!r) continue;
       const c = cajaRotuloPais(r.en, r.q, iso, true, zooms[k], esc, proyectar);
       hist.push(c);
-      if (c[0] >= 0 && c[1] >= 0 && c[2] <= W && c[3] <= H) histDentro.add(iso);
+      if (c[0] >= 0 && c[2] <= W && enFranjaNitida(c, H)) histDentro.add(iso);
     }
     const vec = new Map<string, Caja | null>();
     for (const [iso, {en, q}] of cands) {
       const c = cajaRotuloPais(en, q, iso, false, zooms[k], esc, proyectar);
-      const dentro = c[0] >= 4 && c[1] >= 4 && c[2] <= W - 4 && c[3] <= H - 4;
+      const dentro = c[0] >= 4 && c[2] <= W - 4 && enFranjaNitida(c, H);
       vec.set(iso, dentro ? c : null);
     }
     return {hist, vec, histDentro};
@@ -882,6 +924,10 @@ const rotulosAlBorde = (map: MapLibre, p: Proyecto, t: number) => {
       if (!historiaFijaDelPlano(map, p, t)?.has(iso)) borde = 0;
     } else if (fijos && fuente === 'mm-etiquetas-extra') {
       // El rótulo extra ya se calcula para que quepa todo el plano: sin decidir fotograma a fotograma.
+    } else if (fijos && fuente.startsWith('mm-epoca-')) {
+      if (!dentro) continue;
+      // Rótulos de una época: también decididos una vez por plano (enteros y en la franja nítida de principio a fin).
+      if (!epocaCabeEnPlano(map, p, t, fuente, iso, en, q, esHistoria(fuente, iso))) borde = 0;
     } else if (dentro && rotuloFuera(en, q, iso, esHistoria(fuente, iso), z, esc, proyectar, W, H, 0)) {
       // Con el ancla fuera también cuenta: LIBIA, con el ancla justo encima del cuadro, asomaba cortada por arriba.
       borde = 0;
@@ -903,11 +949,47 @@ const rotulosAlBorde = (map: MapLibre, p: Proyecto, t: number) => {
       }
     }
     const k = `${fuente}|${iso}`;
-    if ((prev.get(k) ?? 1) !== borde) {
-      map.setFeatureState({source: fuente, id: iso}, {borde});
-      prev.set(k, borde);
+    // Un país que entra en la historia: su nombre entra fundiéndose con él, no de golpe (calculado con su 'desde', así
+    // sale igual en el vídeo que en un fotograma suelto).
+    if (borde && !fuente.startsWith('mm-epoca-') && historia.has(iso)) borde *= entradaPais(p, iso, t);
+    const v = Math.round(fundir(map, prev, k, borde) * 50) / 50;
+    if (prev.get(k) !== v || !prev.has(k)) {
+      map.setFeatureState({source: fuente, id: iso}, {borde: v});
+      prev.set(k, v);
     }
   }
+};
+const epocaPlanoCache = new WeakMap<MapLibre, {clave: string; v: Map<string, boolean>}>();
+const epocaCabeEnPlano = (map: MapLibre, p: Proyecto, t: number, fuente: string, id: string, en: LonLat,
+  q: Record<string, unknown>, pleno: boolean) => {
+  const cont = map.getContainer();
+  const [W, H] = [cont.clientWidth, cont.clientHeight];
+  const planos = planosDe(p.camara);
+  const i = planoEn(cortesDe(p.camara), t);
+  const t0 = i === 0 ? 0 : planos[i][0].t;
+  const t1 = i + 1 < planos.length ? planos[i + 1][0].t : Math.max(t0 + 0.1, p.duracion);
+  const clave = JSON.stringify([i, planos[i], t0, t1, W, H]);
+  let c = epocaPlanoCache.get(map);
+  if (c?.clave !== clave) epocaPlanoCache.set(map, (c = {clave, v: new Map()}));
+  const k = `${fuente}|${id}|${pleno ? 1 : 0}`;
+  const ya = c.v.get(k);
+  if (ya != null) return ya;
+  const esc = escalaRotulos(map);
+  const ok = [t0 + 0.05, (t0 + t1) / 2, t1 - 0.05].every((tt) => {
+    const z = (vistaEn(p.camara, tt, W)?.zoom ?? 4) + desfaseZoom(H);
+    return conVista(map, p, tt, ({tr}) => {
+      const b = cajaRotuloPais(en, q, id, pleno, z, esc, (l) => tr.locationToScreenPoint(l));
+      return b[0] >= 4 && b[2] <= W - 4 && enFranjaNitida(b, H);
+    }) ?? true;
+  });
+  c.v.set(k, ok);
+  return ok;
+};
+/** 0→1 en FUNDIDO_S desde que el país entra en la historia (su primer 'desde' activo). */
+const entradaPais = (p: Proyecto, iso: string, t: number) => {
+  const desde = Math.min(...p.elementos.filter((e) => !e.oculto && (e.tipo === 'pais' || e.tipo === 'territorio') &&
+    (e as {iso: string}).iso === iso && t >= e.desde && (e.hasta == null || t < e.hasta)).map((e) => e.desde));
+  return Number.isFinite(desde) ? Math.min(1, Math.max(0, (t - desde) / FUNDIDO_S)) : 1;
 };
 
 type Vista3 = {tr: {locationToScreenPoint: (l: LngLat) => Point; screenPointToLocation: (p: Point) => LngLat}; W: number; H: number};
@@ -1018,11 +1100,12 @@ const calcularExtras = (map: MapLibre, p: Proyecto, tiempos: number[], historia:
     comun = [huellas[Math.floor(huellas.length / 2)]];
   }
   if (!comun.length) comun = [huellas[Math.floor(huellas.length / 2)]];
-  return conVista(map, p, tiempos[Math.floor(tiempos.length / 2)], (medio) => extrasEnVista(map, p, tiempos, historia, comun, medio)) ?? [];
+  const fija = historiaFijaDelPlano(map, p, tiempos[1]);
+  return conVista(map, p, tiempos[Math.floor(tiempos.length / 2)], (medio) => extrasEnVista(map, p, tiempos, historia, comun, medio, fija)) ?? [];
 };
 
 const extrasEnVista = (map: MapLibre, p: Proyecto, tiempos: number[], historia: Set<string>, comun: MultiPolygon,
-  medio: Vista3): GeoJSON.Feature[] => {
+  medio: Vista3, fijaDelPlano: Set<string> | null): GeoJSON.Feature[] => {
   const {tr, W, H} = medio;
   const vmedia = vistaEn(p.camara, tiempos[1], W);
   const z = (vmedia?.zoom ?? 4) + desfaseZoom(H);
@@ -1035,7 +1118,28 @@ const extrasEnVista = (map: MapLibre, p: Proyecto, tiempos: number[], historia: 
   const cv = caja(comun);
   const pantalla = (lon: number, lat: number) => tr.locationToScreenPoint(new LngLat(lon, lat));
   const out: GeoJSON.Feature[] = [];
-  for (const [iso, {en, q}] of rotulosPais) {
+  // Cajas (vista media) de los nombres de la historia ya colocados: los fijos en su punto y los extra aceptados. Un
+  // rótulo extra no puede pisarlos (GUATEMALA cruzaba sobre BELICE).
+  const ocupadas: [number, number, number, number][] = [];
+  for (const iso of fijaDelPlano ?? []) {
+    const r = rotulosPais.get(iso);
+    if (r) ocupadas.push(cajaRotuloPais(r.en, r.q, iso, true, z, esc, (l) => tr.locationToScreenPoint(l)));
+  }
+  const pisa = (c: [number, number, number, number]) => {
+    const m = 8 * (H / 540);
+    return ocupadas.some((b) => c[0] < b[2] + m && c[2] > b[0] - m && c[1] < b[3] + m && c[3] > b[1] - m);
+  };
+  // Primero los países grandes en pantalla: eligen sitio antes que los pequeños.
+  const orden = [...rotulosPais].filter(([iso]) => historia.has(iso)).sort(([a], [b]) => {
+    const area = (iso: string) => {
+      const g = geometrias.get(iso);
+      if (!g) return 0;
+      const c = caja(g);
+      return (c[2] - c[0]) * (c[3] - c[1]);
+    };
+    return area(b) - area(a);
+  });
+  for (const [iso, {en, q}] of orden) {
     const geo = geometrias.get(iso);
     if (!geo) continue;
     const pleno = historia.has(iso);
@@ -1047,11 +1151,10 @@ const extrasEnVista = (map: MapLibre, p: Proyecto, tiempos: number[], historia: 
       Number(q.holgura ?? 200) < 10)) continue;
     const cg = caja(geo);
     if (cg[2] < cv[0] || cg[0] > cv[2] || cg[3] < cv[1] || cg[1] > cv[3]) continue;
-    // El ancla se ve (y el rótulo cabe): ya lo pinta su capa.
+    // Su nombre cabe en su punto, entero y en la franja nítida, todo el plano: ya lo pinta su capa.
     const tam = tamanoPaisPx(q, z, esc, pleno);
     const ancho = anchoRotulo(textoRotulo(q, iso, !pleno), tam, pleno ? 30 : 18);
-    const pa = pantalla(en[0], en[1]);
-    if (pa.x - ancho / 2 >= 0 && pa.x + ancho / 2 <= W && pa.y >= 0 && pa.y <= H) continue;
+    if (fijaDelPlano?.has(iso)) continue;
     let visible: MultiPolygon = [];
     try {
       visible = polygonClipping.intersection(geo, comun);
@@ -1092,22 +1195,40 @@ const extrasEnVista = (map: MapLibre, p: Proyecto, tiempos: number[], historia: 
     }
     cands.sort((a, b) => b[2] - a[2]);
     const proyectar = (l: LngLat) => tr.locationToScreenPoint(l);
-    // Entero dentro del cuadro en la vista media y también al principio y al final del plano: si no, con la cámara
-    // en marcha ARABIA SAUDITA acababa cortada por el borde.
-    const cabeEn = (l: LngLat, tt: number) => {
+    // Entero dentro del cuadro y en la franja nítida en la vista media y también al principio y al final del plano: si
+    // no, con la cámara en marcha ARABIA SAUDITA acababa cortada por el borde y GUATEMALA salía enorme y borrosa abajo.
+    const margen = 12 * (H / 540);
+    const cabe = (l: LngLat, zt: number, pr: (x: LngLat) => {x: number; y: number}, qq: Record<string, unknown>) => {
+      const c = cajaRotuloPais([l.lng, l.lat], qq, iso, pleno, zt, esc, pr);
+      return c[0] >= margen && c[2] <= W - margen && enFranjaNitida(c, H);
+    };
+    const cabeEn = (l: LngLat, tt: number, qq: Record<string, unknown>) => {
       const v = vistaEn(p.camara, tt, W);
       const zt = (v?.zoom ?? z) + desfaseZoom(H);
-      return conVista(map, p, tt, (o) => !rotuloFuera([l.lng, l.lat], q, iso, pleno, zt, esc, o.tr.locationToScreenPoint, W, H, 12 * (H / 540))) ?? true;
+      return conVista(map, p, tt, (o) => cabe(l, zt, o.tr.locationToScreenPoint, qq)) ?? true;
     };
     const extremos = [tiempos[0], tiempos[tiempos.length - 1]];
-    const mejor = cands.slice(0, 120).find(([x, y]) => {
-      const l = tr.screenPointToLocation(new Point(x, y));
-      return !rotuloFuera([l.lng, l.lat], q, iso, pleno, z, esc, proyectar, W, H, 12 * (H / 540)) &&
-        extremos.every((tt) => cabeEn(l, tt));
-    });
-    if (!mejor) continue;
-    const l = tr.screenPointToLocation(new Point(mejor[0], mejor[1]));
-    out.push({type: 'Feature', properties: {...q, pleno: pleno ? 1 : 0}, geometry: {type: 'Point', coordinates: [l.lng, l.lat]}});
+    // El nombre entero dentro de su país (si no, GUATEMALA cruzaba sobre BELICE). Si no cabe a tamaño pleno se prueba
+    // más pequeño (80 %, 65 %); si ni así, ese plano el país va sin nombre (lo dicen su color y la leyenda).
+    let elegido: {l: LngLat; qq: Record<string, unknown>} | null = null;
+    for (const escala of [1, 0.8, 0.65]) {
+      const qq = {...q, escala};
+      const an = ancho * escala;
+      const dentroDelPais = (x: number, y: number) => enAnilloXY(x - an * 0.47, y, mayor!) && enAnilloXY(x + an * 0.47, y, mayor!);
+      const mejor = cands.filter(([x, y]) => dentroDelPais(x, y)).slice(0, 160).find(([x, y]) => {
+        const l = tr.screenPointToLocation(new Point(x, y));
+        return cabe(l, z, proyectar, qq) && !pisa(cajaRotuloPais([l.lng, l.lat], qq, iso, pleno, z, esc, proyectar)) &&
+          extremos.every((tt) => cabeEn(l, tt, qq));
+      });
+      if (mejor) {
+        elegido = {l: tr.screenPointToLocation(new Point(mejor[0], mejor[1])), qq};
+        break;
+      }
+    }
+    if (!elegido) continue;
+    const {l, qq} = elegido;
+    ocupadas.push(cajaRotuloPais([l.lng, l.lat], qq, iso, pleno, z, esc, proyectar));
+    out.push({type: 'Feature', properties: {...qq, pleno: pleno ? 1 : 0}, geometry: {type: 'Point', coordinates: [l.lng, l.lat]}});
   }
   return out;
 };
@@ -1236,8 +1357,18 @@ const rotulosDeLaHistoria = (map: MapLibre, p: Proyecto, t: number) => {
 // rótulos tumbados con la cámara inclinada es mucho mayor que las letras y apagaba ciudades que no tocaba (Roma bajo
 // «MAR TIRRENO»).
 let ciudadesBase: {id: number; en: [number, number]; nombre: string; capital: boolean}[] | null = null;
-let cargandoCiudades = false;
-const tapadasPrevias = new WeakMap<MapLibre, Set<number>>();
+let cargandoCiudades: Promise<void> | null = null;
+function cargarCiudadesBase() {
+  cargandoCiudades ??= fetch(new URL('data/ciudades.geojson', document.baseURI).href).then((r) => r.json()).then((d: GeoJSON.FeatureCollection) => {
+    // generateId en la fuente: el id es la posición en el archivo. Solo las que el atlas puede rotular (rango ≤ 3).
+    ciudadesBase = d.features.map((f, id) => ({id, en: (f.geometry as GeoJSON.Point).coordinates as [number, number],
+      nombre: String(f.properties?.nombre ?? ''), capital: f.properties?.capital === 1, rank: Number(f.properties?.rank ?? 9)}))
+      .filter((c) => c.rank <= 3);
+  }).catch(() => undefined);
+  return cargandoCiudades;
+}
+const tapadasPrevias = new WeakMap<MapLibre, Map<string, number>>();
+const ciudadesPlanoCache = new WeakMap<MapLibre, {clave: string; ids: Set<number>}>();
 /** Registro del render: qué ciudad tapó qué rótulo y cuándo (va al informe de calidad: revisar_video lo enseña). */
 export const registroTapadas = new Map<string, {ciudad: string; rotulo: string; desde: number; hasta: number}>();
 /** Cajas de los rótulos de la pieza en el último cuadro (px CSS del mapa), para saber si un panel del overlay los tapa. */
@@ -1254,7 +1385,7 @@ export const anotarBajoPanel = (rotulo: string, panel: string, t: number) => {
   if (r) r.hasta = Math.max(r.hasta, +t.toFixed(2));
   else registroBajoPanel.set(clave, {rotulo, panel, desde: +t.toFixed(2), hasta: +t.toFixed(2)});
 };
-const ciudadesTapadas = (map: MapLibre, textos: GeoJSON.Feature[], pins: GeoJSON.Feature[], t: number) => {
+const ciudadesTapadas = (map: MapLibre, p: Proyecto, textos: GeoJSON.Feature[], pins: GeoJSON.Feature[], t: number) => {
   if (!map.getSource('ne-ciudades')) return;
   const inclinacion = Math.cos((map.getPitch() * Math.PI) / 180);
   const cajas: [number, number, number, number][] = [];
@@ -1301,19 +1432,20 @@ const ciudadesTapadas = (map: MapLibre, textos: GeoJSON.Feature[], pins: GeoJSON
     if (area > 0 && dentro > 0 && dentro < 0.9 * area && opacidades[i] >= 0.6) anotarBajoPanel(nombres[i], 'el borde del cuadro', t);
   });
   if (!ciudadesBase) {
-    if (!cargandoCiudades) {
-      cargandoCiudades = true;
-      void fetch(new URL('data/ciudades.geojson', document.baseURI).href).then((r) => r.json()).then((d: GeoJSON.FeatureCollection) => {
-        // generateId en la fuente: el id es la posición en el archivo. Solo las que el atlas puede rotular (rango ≤ 3).
-        ciudadesBase = d.features.map((f, id) => ({id, en: (f.geometry as GeoJSON.Point).coordinates as [number, number],
-          nombre: String(f.properties?.nombre ?? ''), capital: f.properties?.capital === 1, rank: Number(f.properties?.rank ?? 9)}))
-          .filter((c) => c.rank <= 3);
-      }).catch(() => undefined);
-    }
+    void cargarCiudadesBase();
     return;
   }
+  // Foco (atlas con cámara): de las ciudades del mapa base solo las capitales de los países de la historia, y solo en
+  // los planos en que caben enteras de principio a fin. Antes salían capitales de todos los vecinos y, al moverse la
+  // cámara, aparecían puntos de la nada (al entrar por el borde o al crecer el zoom) que no contaban nada.
+  const foco = p.estilo === 'atlas' && p.camara.length > 0 && p.opciones.soloHistoria !== false;
+  const delPlano = foco ? ciudadesDelPlano(map, p, t) : null;
   if (ciudadesBase.length) {
     for (const ci of ciudadesBase) {
+      if (delPlano && !delPlano.has(ci.id)) {
+        nuevas.add(ci.id);
+        continue;
+      }
       const s = map.project(ci.en);
       if (s.x < 0 || s.y < 0 || s.x > W || s.y > H) continue; // fuera de cuadro no se apaga nada que importe
       // Punto y nombre: el nombre cuelga abajo a la izquierda del punto (estilos.ts, anclasCiudad).
@@ -1341,10 +1473,74 @@ const ciudadesTapadas = (map: MapLibre, textos: GeoJSON.Feature[], pins: GeoJSON
       else registroTapadas.set(clave, {ciudad: ci.nombre, rotulo: nombres[k], desde: +t.toFixed(2), hasta: +t.toFixed(2)});
     }
   }
-  const previas = tapadasPrevias.get(map) ?? new Set<number>();
-  for (const id of previas) if (!nuevas.has(id)) map.setFeatureState({source: 'ne-ciudades', id}, {tapada: false});
-  for (const id of nuevas) if (!previas.has(id)) map.setFeatureState({source: 'ne-ciudades', id}, {tapada: true});
-  tapadasPrevias.set(map, nuevas);
+  // 'tapada' va de 0 (se ve) a 1 (apagada) con fundido: una ciudad que queda bajo un texto se apaga suave, no de golpe.
+  let prev = tapadasPrevias.get(map);
+  if (!prev) tapadasPrevias.set(map, (prev = new Map()));
+  for (const ci of ciudadesBase) {
+    const k = String(ci.id);
+    const objetivo = nuevas.has(ci.id) ? 1 : 0;
+    if (!prev.has(k)) {
+      if (objetivo === 0) continue; // nunca tocada y visible: el estado por defecto ya es 0
+      prev.set(k, 0);
+    }
+    const v = Math.round(fundir(map, prev, k, objetivo) * 50) / 50;
+    if (prev.get(k) !== v) {
+      map.setFeatureState({source: 'ne-ciudades', id: ci.id}, {tapada: v});
+      prev.set(k, v);
+    }
+  }
+};
+
+/** Capitales de la historia que caben enteras (punto y nombre) al principio, a la mitad y al final del plano. */
+const ciudadesDelPlano = (map: MapLibre, p: Proyecto, t: number): Set<number> => {
+  const cont = map.getContainer();
+  const [W, H] = [cont.clientWidth, cont.clientHeight];
+  const planos = planosDe(p.camara);
+  const i = planoEn(cortesDe(p.camara), t);
+  const t0 = i === 0 ? 0 : planos[i][0].t;
+  const t1 = i + 1 < planos.length ? planos[i + 1][0].t : Math.max(t0 + 0.1, p.duracion);
+  const historia = isosHistoria(p, t);
+  const clave = JSON.stringify([i, planos[i], t0, t1, W, H, [...historia].sort(), geometrias.size, extrasCache.get(map)?.clave]);
+  const c = ciudadesPlanoCache.get(map);
+  if (c?.clave === clave) return c.ids;
+  const geos = [...historia].map((iso) => geometrias.get(iso)).filter((g): g is MultiPolygon => Boolean(g));
+  const dentroDe = (lon: number, lat: number) => geos.some((g) => g.some((pol) => enAnilloXY(lon, lat, pol[0]) &&
+    !pol.slice(1).some((h) => enAnilloXY(lon, lat, h))));
+  // Sin países de la historia (un mapa de época): todas las capitales del cuadro, igual de fijas por plano.
+  const cands = (ciudadesBase ?? []).filter((ci) => ci.capital && (!geos.length || dentroDe(ci.en[0], ci.en[1])));
+  const ids = new Set<number>();
+  const tiempos = [t0 + 0.05, (t0 + t1) / 2, t1 - 0.05];
+  // Los nombres de la historia de este plano (en su punto si es fijo, si no en su rótulo extra): la capital no se pinta
+  // si choca con ellos («Ciudad de Guatemala» encima de GUATEMALA, Belmopán sobre BELICE).
+  vecinosDelPlano(map, p, t);
+  const fija = historiaFijaDelPlano(map, p, t) ?? new Set<string>();
+  const extras = extrasCache.get(map)?.fc.features ?? [];
+  const nombres: [string, LonLat, Record<string, unknown>][] = [];
+  for (const iso of historia) {
+    const ex = extras.find((f) => String(f.properties?.iso) === iso);
+    const r = rotulosPais.get(iso);
+    if (ex) nombres.push([iso, (ex.geometry as GeoJSON.Point).coordinates as LonLat, ex.properties ?? {}]);
+    else if (r && fija.has(iso)) nombres.push([iso, r.en, r.q]);
+  }
+  const esc = escalaRotulos(map);
+  const caben = tiempos.map((tt) => conVista(map, p, tt, ({tr}) => {
+    const z = (vistaEn(p.camara, tt, W)?.zoom ?? 4) + desfaseZoom(H);
+    const proyectar = (l: LngLat) => tr.locationToScreenPoint(l);
+    const paises = nombres.map(([iso, en, q]) => cajaRotuloPais(en, q, iso, true, z, esc, proyectar));
+    // Tamaño del nombre de la ciudad como en estilos.ts (13 px a z4, 40 a z8, exponencial 1,33).
+    const tam = Math.min(40, Math.max(13, 13 * 1.33 ** (z - 4)));
+    return cands.map((ci) => {
+      const q = tr.locationToScreenPoint(new LngLat(ci.en[0], ci.en[1]));
+      const c: [number, number, number, number] = [q.x - ci.nombre.length * tam * 0.55 - 6, q.y - 8, q.x + 8, q.y + tam * 1.6];
+      return c[0] >= 0 && c[2] <= W && enFranjaNitida(c, H) &&
+        !paises.some((b) => c[0] < b[2] + 4 && c[2] > b[0] - 4 && c[1] < b[3] + 4 && c[3] > b[1] - 4);
+    });
+  }));
+  cands.forEach((ci, k) => {
+    if (caben.every((m) => m?.[k] ?? false)) ids.add(ci.id);
+  });
+  ciudadesPlanoCache.set(map, {clave, ids});
+  return ids;
 };
 
 /** Fichas de columna que se pisan en pantalla: la de más al norte (más lejos con la cámara habitual) sube hasta quedar
@@ -1652,7 +1848,11 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
   fijar(map, 'mm-pins', fc(pins));
   apartarFichas(fichasColumna);
   fijar(map, 'mm-textos', fc(textos));
-  ciudadesTapadas(map, textos, pins, t);
+  avanzarReloj(map, p, t);
+  // Antes que las ciudades: ellas miran dónde van este plano los nombres de la historia.
+  fijarCapaVecinos(map, p);
+  rotulosExtra(map, p, t);
+  ciudadesTapadas(map, p, textos, pins, t);
   if (map.getSource('mm-ataques')) fijar(map, 'mm-ataques', fc(ataques));
   if (map.getSource('mm-moviles')) fijar(map, 'mm-moviles', fc(moviles));
   if (map.getSource('mm-pins')) fijarModelos(map, modelos, t);
@@ -1663,8 +1863,6 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
   if (map.getSource('mm-carriles')) fijar(map, 'mm-carriles', fc(carriles));
   rotulosDeLaHistoria(map, p, t);
   reservarCredito(map, conCreditosEpocas(p));
-  fijarCapaVecinos(map, p);
-  rotulosExtra(map, p, t);
   rotulosAlBorde(map, p, t);
   // Capas temáticas del catálogo (ríos, población, comercio…): cada una con sus capas propias (src/tematicas.ts).
   aplicarTematicas(map, p, t, geometrias);
@@ -1704,6 +1902,8 @@ const luminancia = (hex: string) => {
 export const olvidarEstado = (map: MapLibre) => {
   paisesActivos.delete(map);
   bordesPrevios.delete(map);
+  relojes.delete(map);
+  tapadasPrevias.delete(map);
   extrasCache.delete(map);
   olvidarTematicas(map);
 };

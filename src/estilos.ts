@@ -651,7 +651,9 @@ export const tamanoPaisPx = (q: Record<string, unknown>, zoom: number, esc = 1, 
   const letras = Math.max(3, String(q.nombre ?? 'xxxxxx').length);
   const holgura = (k: number) => Math.max(pleno ? 0.5 : 0.45, Math.min(1, (k * num(q.holgura, 2000)) / letras));
   const f = (k: number) => (pleno ? holgura(k) : Math.min(rango, holgura(k)));
-  const [a, b] = [25.5 * esc * f(0.035), 92 * esc * f(0.159)];
+  // 'escala': el rótulo extra de un país que no cabe a tamaño pleno en su parte visible se escribe más pequeño (capas.ts).
+  const k = num(q.escala, 1);
+  const [a, b] = [25.5 * esc * f(0.035) * k, 92 * esc * f(0.159) * k];
   const z = Math.min(8, Math.max(4, zoom));
   return a + (b - a) * ((1.37 ** (z - 4) - 1) / (1.37 ** 4 - 1));
 };
@@ -665,7 +667,8 @@ export const tamanoPaisAtlas = (esc = 1, pleno = false): ExpressionSpecification
   const holgura = (k: number) => ['max', pleno ? 0.5 : 0.45, ['min', 1, ['*', k,
     ['/', ['coalesce', ['get', 'holgura'], 2000], ['max', 3, ['length', ['coalesce', ['get', 'nombre'], 'xxxxxx']]]]]]];
   const f = (k: number) => (pleno ? holgura(k) : ['min', rango, holgura(k)]);
-  return ['interpolate', ['exponential', 1.37], ['zoom'], 4, ['*', 25.5 * esc, f(0.035)], 8, ['*', 92 * esc, f(0.159)]] as unknown as ExpressionSpecification;
+  const k = ['coalesce', ['get', 'escala'], 1];
+  return ['interpolate', ['exponential', 1.37], ['zoom'], 4, ['*', 25.5 * esc, f(0.035), k], 8, ['*', 92 * esc, f(0.159), k]] as unknown as ExpressionSpecification;
 };
 
 /**
@@ -757,8 +760,8 @@ const capasEtiquetas = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rot: NonNull
             'text-allow-overlap': maxRank <= 1, 'icon-allow-overlap': maxRank <= 1,
             'text-ignore-placement': false, 'icon-ignore-placement': false},
           paint: {'text-color': c.ciudadTexto, 'text-halo-width': 0,
-            'text-opacity': ['case', ['boolean', ['feature-state', 'tapada'], false], 0, 1],
-            'icon-opacity': ['case', ['boolean', ['feature-state', 'tapada'], false], 0, 1]}} as unknown as LayerSpecification
+            'text-opacity': ['-', 1, ['to-number', ['coalesce', ['feature-state', 'tapada'], 0]]],
+            'icon-opacity': ['-', 1, ['to-number', ['coalesce', ['feature-state', 'tapada'], 0]]]}} as unknown as LayerSpecification
         : {id: `ciudades-texto-${sufijo}`, type: 'symbol', source: 'ne-ciudades', minzoom,
           filter: ['all', ['>=', ['get', 'rank'], minRank], ['<=', ['get', 'rank'], maxRank], filtroSinOcultos(o)],
           layout: {'text-field': ['coalesce', nombre(o), ['get', 'nombre_local']], 'text-font': ['case', esCapital, ['literal', fCapital], ['literal', fCiudad]],
