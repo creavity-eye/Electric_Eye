@@ -859,7 +859,7 @@
    "tipo": "texto",
    "nombre": "Suez",
    "en": [
-    33,
+    33.5,
     29.5
    ],
    "texto": "Suez",
@@ -878,8 +878,8 @@
    "tipo": "texto",
    "nombre": "Bab el-Mandeb",
    "en": [
-    47.5,
-    12.4
+    46.5,
+    12.9
    ],
    "texto": "Bab el-Mandeb",
    "tamano": 12,

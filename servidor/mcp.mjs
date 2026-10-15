@@ -1394,7 +1394,7 @@ export const revisarProyecto = (p) => {
       fallos.push(`El texto «${e.texto}» queda bajo la leyenda (abajo a la izquierda del reel) la mayor parte de su vida: súbelo, ` +
         'llévalo a la derecha o mueve la cámara.');
     }
-    if (!nunca && momentos.length && hasta - desde <= 12 && momentos.filter((t) => seVe(e.en, t, cajaRotulo(e).ancho * 0.4)).length < momentos.length / 2) {
+    if (!nunca && momentos.length && hasta - desde <= 12 && momentos.filter((t) => seVe(e.en, t, cajaRotulo(e).ancho * 0.4)).length < 0.75 * momentos.length) {
       // El punto entra pero el rótulo no cabe entero la mayor parte del tiempo («ESTRECHO DE TAIW» al borde de un reel).
       fallos.push(`El texto «${e.texto}» sale cortado por un lado del cuadro la mayor parte de su vida: acércalo al centro, acórtalo o ` +
         'pártelo en dos líneas.');

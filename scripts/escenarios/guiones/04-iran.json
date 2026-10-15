@@ -290,16 +290,16 @@
     "locucion": "Durante dos décadas tejió una red: Hezbolá, el régimen sirio, milicias en Irak, los hutíes. En diciembre de 2024 cayó Asad.",
     "camara": {
      "centro": [
-      39.5,
-      27.5
+      40.2,
+      25
      ],
      "zoom": [
       3.5,
       3.56
      ],
      "rumbo": [
-      15,
-      12.9
+      -20,
+      -22.1
      ],
      "inclinacion": 62,
      "corte": true
