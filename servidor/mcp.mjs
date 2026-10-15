@@ -444,6 +444,10 @@ const completar = async (e, ctx = {p: {camara: [], estilo: 'atlas'}, avisos: [],
       return {...base, tipo: 'columna', nombre: e.nombre ?? e.texto ?? 'Columna', en: coords(e), alturaKm: e.alturaKm ?? 120,
         radioKm: e.radioKm ?? 25, color: color(e.color, BANDOS.adversario), forma: e.forma ?? 'hexagono', texto: e.texto ?? '',
         valor: Number(e.valor), unidad: String(e.unidad), crece: e.crece ?? 1.2, fundido: e.fundido ?? 0.2};
+    case 'leyenda':
+      // Una sola por pieza: explica cada color con el «bando» de los países resaltados (overlay y epocas.ts).
+      if (ctx.p.elementos?.some((x) => x.tipo === 'leyenda')) throw new Error('Ya hay una leyenda: con una basta.');
+      return {...base, tipo: 'leyenda', nombre: 'Leyenda', hasta: null, fundido: e.fundido ?? 0.5};
     default:
       throw new Error(`Tipo de elemento desconocido: ${e.tipo}`);
   }
@@ -479,8 +483,9 @@ const servidor = new McpServer({name: 'electric-eye', version: '1.0.0'}, {
 
 const elemento = z.object({
   tipo: z.enum(['pais', 'territorio', 'frente', 'ficha', 'hilera', 'lider', 'emblema', 'pin', 'ruta', 'texto', 'zona', 'titulo', 'columna',
-    'recorte', 'grafico', 'foco', 'trafico', 'situacion', 'cifra', 'apagon', 'capa']),
-}).passthrough().describe('Elemento. Campos según tipo (ver guia_de_direccion). Lugares por nombre ("lugar") o [lon, lat] ("en").');
+    'recorte', 'grafico', 'foco', 'trafico', 'situacion', 'cifra', 'apagon', 'capa', 'leyenda']),
+}).passthrough().describe('Elemento. Campos según tipo (ver guia_de_direccion). Lugares por nombre ("lugar") o [lon, lat] ("en"). ' +
+  'leyenda (sin más campos que desde): explica cada color con el "bando" de cada país resaltado; ponla siempre que haya colores.');
 
 servidor.registerTool('guia_de_direccion', {
   title: 'Guía de dirección', description: 'Reglas de estilo, ritmo y cámara de Electric Eye, y el formato de cada elemento. Léela antes de dirigir.',
