@@ -37,6 +37,8 @@ const INSTRUCCIONES = [
   'que trae el polígono real; si no está, una zona en trama con bando, y no la línea: una frontera inventada es',
   'un error geográfico. Con medir, solo distancias entre dos lugares con nombre; nunca la longitud de una frontera trazada a mano.',
   'El cierre dice qué está en juego (la conclusión del vídeo, con el hecho clave); no repite las cifras ya vistas.',
+  'Cada arreglo se comprueba: antes de exportar, vista_previa del segundo exacto del fallo; después del render, revisar_video',
+  'con fotogramas de ese segundo. Nunca digas «arreglado» sin haberlo visto en un fotograma de la versión nueva.',
   'Cada cifra va pegada a lo que mide (junto a su ruta, pin o zona) o en el panel de cifra (tipo cifra); nunca suelta en',
   'mitad de un país lejano, donde se lee como un nombre más del mapa. Y ningún texto encima del nombre de un país.',
   'Cifras propias y verificables: distancias y longitudes de rutas con la herramienta medir (con «≈» y «medido sobre el mapa»);',
