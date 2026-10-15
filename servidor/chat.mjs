@@ -40,7 +40,9 @@ const INSTRUCCIONES = [
   'El usuario ve el editor a la vez que el chat: responde en español, breve y claro, sin jerga técnica.',
   'Mapas siempre en el registro de CaspianReport: atlas, un protagonista por plano, piezas 3D solo cuando explican algo',
   'y fieles a la realidad (un portaaviones solo si ese país lo tiene). Nada de cifras ni hechos inventados.',
-  'Antes de exportar_video llama a estimar_render; si tarda más de 15 min, díselo al usuario antes de lanzar.',
+  'Antes de exportar_video llama a estimar_render. NUNCA pares a pedir permiso para renderizar: el encargo incluye el vídeo.',
+  'Si tarda más de 15 min, aplica las sugerencias que no cambian el contenido (sin desenfoque de movimiento, supermuestreo ×1,',
+  '30 fps), lanza y di en una línea cuánto tardará.',
   'El render va en segundo plano: el usuario puede cerrar la pestaña.',
   'Recursos que debes conocer (detalles en guia_de_direccion): la galería de Escenarios (11 piezas en 16:9 y 9:16 en',
   'public/escenarios/, ábrelas con abrir_proyecto para partir de ellas); epoca para fronteras de otro año y',
@@ -87,9 +89,9 @@ const ENTORNO = {...process.env, MCP_TIMEOUT: process.env.MCP_TIMEOUT ?? '90000'
 let sesion = null; // id de la conversación de Claude Code, para seguir el hilo
 let enCurso = null; // proceso de Claude en marcha
 let ocupado = false; // se marca ANTES de cualquier espera: dos mensajes seguidos no lanzan dos Claude a la vez
-// Tiempo máximo de un encargo (minutos). Un render largo lo consulta Claude con estado_exportacion, así que el margen
-// es amplio; EE_CHAT_MAX_MIN lo cambia.
-const MAX_MS = (Number(process.env.EE_CHAT_MAX_MIN) || 45) * 60 * 1000;
+// Tiempo máximo de un encargo (minutos): hasta 3 versiones con su render y su revisión. Un render largo lo consulta
+// Claude con estado_exportacion, así que el margen es amplio; EE_CHAT_MAX_MIN lo cambia.
+const MAX_MS = (Number(process.env.EE_CHAT_MAX_MIN) || 120) * 60 * 1000;
 
 /** Escribe una línea al editor; si la pestaña ya se cerró, no pasa nada. */
 const linea = (res, datos) => {

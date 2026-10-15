@@ -67,7 +67,24 @@ const fmt = (s) => (s < 90 ? `${Math.round(s)} s` : s < 5400 ? `${Math.round(s /
  * Cuánto tardará un proyecto en este ordenador, con qué base y, si es largo, qué abaratarlo.
  * `gpu` (opcional): lo que se sabe de la tarjeta en este momento (al empezar un render se re-estima con ella).
  */
-export const estimarRender = (p, {gpu: gpuSabida} = {}) => {
+/**
+ * EE_RENDER_FPS / EE_RENDER_ANCHO: solo para pruebas en máquinas sin tarjeta gráfica (menos fotogramas por segundo o menos
+ * resolución; misma composición). Se aplican igual al render y a la estimación: si no, la estimación hablaba de horas
+ * para un render que tarda minutos y el chat se paraba a pedir permiso.
+ */
+const ajustesDePrueba = (p) => {
+  if (!p) return p;
+  let q = p;
+  if (process.env.EE_RENDER_FPS) q = {...q, fps: Number(process.env.EE_RENDER_FPS)};
+  if (process.env.EE_RENDER_ANCHO && q.ancho) {
+    const k = Number(process.env.EE_RENDER_ANCHO) / q.ancho;
+    if (k < 1) q = {...q, ancho: Math.round(q.ancho * k / 2) * 2, alto: Math.round(q.alto * k / 2) * 2};
+  }
+  return q;
+};
+
+export const estimarRender = (p0, {gpu: gpuSabida} = {}) => {
+  const p = ajustesDePrueba(p0);
   const medidas = leerRendimiento();
   // Medidas por vista (nuevas). Las antiguas (msPorMpx por fotograma, quizá con desenfoque ×3) solo si no hay otras.
   const nuevas = medidas.filter((m) => Number.isFinite(m.msPorMpxVista));
@@ -329,13 +346,7 @@ const motorNavegador = async (t, ctl) => {
   ctl.comprobar(); // cancelado mientras cargaba la página
   // Desde aquí se cancela con suavidad: la página para en el siguiente fotograma y cierra el archivo.
   t.cancelar = async () => pag.evaluate(() => (window.eeCancelar = true)).catch(() => undefined);
-  // EE_RENDER_FPS: solo para pruebas en máquinas sin tarjeta gráfica (renderiza a menos fotogramas por segundo).
-  if (process.env.EE_RENDER_FPS) t.proyecto = {...t.proyecto, fps: Number(process.env.EE_RENDER_FPS)};
-  // EE_RENDER_ANCHO: igual, a menos resolución (misma composición; solo cambia la nitidez).
-  if (process.env.EE_RENDER_ANCHO) {
-    const k = Number(process.env.EE_RENDER_ANCHO) / t.proyecto.ancho;
-    if (k < 1) t.proyecto = {...t.proyecto, ancho: Math.round(t.proyecto.ancho * k / 2) * 2, alto: Math.round(t.proyecto.alto * k / 2) * 2};
-  }
+  t.proyecto = ajustesDePrueba(t.proyecto);
   t.medida = {ancho: t.proyecto.ancho, alto: t.proyecto.alto, fps: t.proyecto.fps, vistas: vistasPorFotograma(t.proyecto)};
   ctl.comprobar();
   return await pag.evaluate(([p, ancho, vista, nombre]) => window.eeRender(p, ancho, vista, nombre),
