@@ -594,6 +594,9 @@ class Capa3d implements CustomLayerInterface {
     const pasoSombra = (51 * Math.pow(1.86, zRef - 7.6)) / (512 * Math.pow(2, zRef)) / 2000;
     let nSombra = 0;
     const hayBuques = visibles.some((d) => NAVALES_3D.has(d.modelo));
+    // En planos generales (zoom de referencia < 5) las unidades encogen hasta el 55 % a z 3: con 70 px fijos, un mercante
+    // salía más grande que Gabón en un plano de África entera y montaba sobre la costa.
+    const reduccionGeneral = Math.min(1, Math.max(0.55, 0.55 + 0.225 * (zRef - 3)));
     for (const d of visibles) {
       const clave = claveDe(d);
       const n = usados.get(clave) ?? 0;
@@ -609,7 +612,7 @@ class Capa3d implements CustomLayerInterface {
       // Con un suelo de FICHA_MIN_PX: a zoom 4 la escala de mundo las dejaba en 5 px (un punto, sin hexágono que leer).
       const largo = pieza
         ? (Math.max(FICHA_MIN_PX, 51 * Math.pow(1.86, zRef - 7.6)) * d.tam) / (512 * Math.pow(2, zRef))
-        : (70 * d.tam * tierra * (TAMANO_RELATIVO[d.modelo] ?? 1)) / mundo;
+        : (70 * d.tam * tierra * (TAMANO_RELATIVO[d.modelo] ?? 1) * reduccionGeneral) / mundo;
       const c = MercatorCoordinate.fromLngLat({lng: d.en[0], lat: d.en[1]}, 0);
       const altura = ALTURA[d.modelo] ?? 0;
       i.raiz.position.set(c.x - o.x, -(c.y - o.y), 0);
