@@ -63,10 +63,10 @@
    "id": "k2",
    "t": 6,
    "centro": [
-    36.5,
-    54.8
+    33,
+    53.5
    ],
-   "zoom": 4.7,
+   "zoom": 3.7,
    "rumbo": -10,
    "inclinacion": 58,
    "curva": "lineal",
@@ -77,10 +77,10 @@
    "id": "k3",
    "t": 11.99,
    "centro": [
-    36.99917,
-    54.99967
+    34.4975,
+    53.99917
    ],
-   "zoom": 5,
+   "zoom": 4,
    "rumbo": -14.49,
    "inclinacion": 58,
    "curva": "lineal",
@@ -583,6 +583,25 @@
   },
   {
    "id": "e00v1",
+   "desde": 7.4,
+   "hasta": 12,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Golpe contra Gorbachov",
+   "en": [
+    30.5,
+    51.6
+   ],
+   "texto": "Golpe contra Gorbachov",
+   "tamano": 20,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e00v2",
    "desde": 12.4,
    "hasta": null,
    "oculto": false,
@@ -598,7 +617,7 @@
    "bando": "Repúblicas ya independientes"
   },
   {
-   "id": "e00v2",
+   "id": "e00v3",
    "desde": 12.55,
    "hasta": null,
    "oculto": false,
@@ -614,7 +633,7 @@
    "bando": "Repúblicas ya independientes"
   },
   {
-   "id": "e00v3",
+   "id": "e00v4",
    "desde": 12.7,
    "hasta": null,
    "oculto": false,
@@ -630,7 +649,7 @@
    "bando": "Repúblicas ya independientes"
   },
   {
-   "id": "e00v4",
+   "id": "e00v5",
    "desde": 13.2,
    "hasta": 17,
    "oculto": false,
@@ -649,7 +668,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00v5",
+   "id": "e00v6",
    "desde": 17.4,
    "hasta": null,
    "oculto": false,
@@ -665,7 +684,7 @@
    "bando": "Repúblicas ya independientes"
   },
   {
-   "id": "e00v6",
+   "id": "e00v7",
    "desde": 18.4,
    "hasta": 22.6,
    "oculto": false,
@@ -682,7 +701,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00v7",
+   "id": "e00v8",
    "desde": 23.4,
    "hasta": null,
    "oculto": false,
@@ -698,7 +717,7 @@
    "bando": "Repúblicas ya independientes"
   },
   {
-   "id": "e00v8",
+   "id": "e00v9",
    "desde": 23.8,
    "hasta": 28,
    "oculto": false,
@@ -715,18 +734,18 @@
    "fundido": 0.3
   },
   {
-   "id": "e00v9",
+   "id": "e00va",
    "desde": 24.4,
    "hasta": 28,
    "oculto": false,
    "tipo": "texto",
    "nombre": "«La URSS deja de existir»",
    "en": [
-    29.8,
-    55
+    28.6,
+    52.4
    ],
    "texto": "«La URSS deja de existir»",
-   "tamano": 18,
+   "tamano": 20,
    "color": "#3E362F",
    "mayusculas": true,
    "cursiva": true,
@@ -734,7 +753,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00va",
+   "id": "e00vb",
    "desde": 28.4,
    "hasta": null,
    "oculto": false,
@@ -750,7 +769,7 @@
    "bando": "Repúblicas ya independientes"
   },
   {
-   "id": "e00vb",
+   "id": "e00vc",
    "desde": 28.46,
    "hasta": null,
    "oculto": false,
@@ -766,7 +785,7 @@
    "bando": "Repúblicas ya independientes"
   },
   {
-   "id": "e00vc",
+   "id": "e00vd",
    "desde": 28.52,
    "hasta": null,
    "oculto": false,
@@ -782,7 +801,7 @@
    "bando": "Repúblicas ya independientes"
   },
   {
-   "id": "e00vd",
+   "id": "e00ve",
    "desde": 28.58,
    "hasta": null,
    "oculto": false,
@@ -798,7 +817,7 @@
    "bando": "Repúblicas ya independientes"
   },
   {
-   "id": "e00ve",
+   "id": "e00vf",
    "desde": 28.64,
    "hasta": null,
    "oculto": false,
@@ -814,7 +833,7 @@
    "bando": "Repúblicas ya independientes"
   },
   {
-   "id": "e00vf",
+   "id": "e00vg",
    "desde": 28.7,
    "hasta": null,
    "oculto": false,
@@ -830,7 +849,7 @@
    "bando": "Repúblicas ya independientes"
   },
   {
-   "id": "e00vg",
+   "id": "e00vh",
    "desde": 28.76,
    "hasta": null,
    "oculto": false,
@@ -846,7 +865,7 @@
    "bando": "Repúblicas ya independientes"
   },
   {
-   "id": "e00vh",
+   "id": "e00vi",
    "desde": 28.82,
    "hasta": null,
    "oculto": false,
@@ -862,7 +881,7 @@
    "bando": "Repúblicas ya independientes"
   },
   {
-   "id": "e00vi",
+   "id": "e00vj",
    "desde": 28.88,
    "hasta": null,
    "oculto": false,
@@ -878,7 +897,7 @@
    "bando": "Repúblicas ya independientes"
   },
   {
-   "id": "e00vj",
+   "id": "e00vk",
    "desde": 28.8,
    "hasta": 34,
    "oculto": false,
@@ -895,18 +914,18 @@
    "fundido": 0.3
   },
   {
-   "id": "e00vk",
+   "id": "e00vl",
    "desde": 29.4,
    "hasta": 34,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Nace la CEI",
    "en": [
-    60.5,
-    47.6
+    65.5,
+    45
    ],
    "texto": "Nace la CEI",
-   "tamano": 18,
+   "tamano": 22,
    "color": "#3E362F",
    "mayusculas": true,
    "cursiva": false,
@@ -914,7 +933,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00vl",
+   "id": "e00vm",
    "desde": 34.2,
    "hasta": null,
    "oculto": false,
@@ -930,7 +949,7 @@
    "bando": "Rusia, heredera de la URSS"
   },
   {
-   "id": "e00vm",
+   "id": "e00vn",
    "desde": 36.4,
    "hasta": 40.8,
    "oculto": false,

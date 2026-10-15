@@ -11,7 +11,7 @@
 
 import polygonClipping, {type MultiPolygon} from 'polygon-clipping';
 import type {ExpressionSpecification, FilterSpecification, GeoJSONSource, LayerSpecification, Map as MapLibre} from 'maplibre-gl';
-import {visibilidad} from './geo';
+import {pintarEncima, relevoDe, visibilidad} from './geo';
 import {BANDOS, filtroSinOcultos, paletaDe} from './estilos';
 import type {ElemFrente, ElemPais, ElemTerritorio, Elemento, LonLat, OpcionesEstilo, Proyecto} from './proyecto';
 
@@ -535,18 +535,20 @@ export const aplicarEpocas = (map: MapLibre, p: Proyecto, t: number, ayuda: {
     }
     if (!capa) continue;
     // Países y territorios pintados con las fronteras de este año.
-    const estado = new Map<string, {color: string; op: number; opBorde: number}>();
+    const estado = new Map<string, {color: string; op: number; opBorde: number; desde?: number}>();
     for (const e of p.elementos as Elemento[]) {
       if ((e.tipo !== 'pais' && e.tipo !== 'territorio') || e.oculto || !enEpoca(e, capa.anio)) continue;
       if (e.tipo === 'pais' && e.dejure && e.iso === 'UKR') continue;
-      const op = visibilidad(t, e.desde, e.hasta, e.fundido);
+      // Cambio de color de un país: el viejo sigue entero hasta que el nuevo ha entrado (geo.ts, relevoDe).
+      const relevo = e.tipo === 'pais' ? relevoDe(e, p.elementos as Elemento[]) : undefined;
+      const op = visibilidad(t, e.desde, e.hasta == null ? null : e.hasta + (relevo ? Math.max(0.0001, relevo.fundido) : 0), e.fundido);
       if (op <= 0) continue;
       const ids = resolverEntidad(capa.anio, e.iso);
       if (!ids.length) continue;
       if (e.tipo === 'pais') {
         let o = e.opacidad * op;
         if (e.pulso) o *= 0.75 + 0.25 * Math.sin((t - e.desde) * Math.PI * 1.5);
-        for (const id of ids) estado.set(id, {color: e.color, op: o, opBorde: e.borde ? op : 0});
+        for (const id of ids) estado.set(id, pintarEncima(estado.get(id), {color: e.color, op: o, opBorde: e.borde ? op : 0, desde: e.desde}));
       } else {
         const ind = indiceDe(capa.anio)!;
         const geo = ids.flatMap((id) => ind.entidades.get(id)?.geo ?? []);

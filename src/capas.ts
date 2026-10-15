@@ -5,7 +5,7 @@ import {dibujarBandera, hayBandera} from './banderas';
 import {cajaTinta, esSoldado, nombreIcono, silueta, soldadoPara} from './iconos';
 import {cargarFuentesLider, crearFichaLider, dibujarFichaEmblema, dibujarFichaLider, FICHA_LIDER, rotuloDe} from './lider';
 import {cortesDe, desfaseZoom, planoEn, planosDe, vistaEn} from './camara';
-import {vidaEnPlanos} from './geo';
+import {pintarEncima, relevoDe, vidaEnPlanos} from './geo';
 import {ANCLAS_PAIS, CORTOS_ES, ESPACIADO_PAIS, filtroSinOcultos, tamanoPaisPx} from './estilos';
 import {fijarModelos, liberarCara, modeloPara, type Modelo3d} from './modelos3d';
 import {TAMANO_RELATIVO} from './modelos-reales';
@@ -1760,13 +1760,17 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
   const carriles: GeoJSON.Feature[] = [];
   // Piezas en 3D de verdad (Three.js): unidades, fichas y peanas. Se puede apagar en Opciones.
   const usa3d = p.opciones.modelos3d !== false;
-  const estadoPaises = new Map<string, {color: string; op: number; opBorde: number}>();
+  const estadoPaises = new Map<string, {color: string; op: number; opBorde: number; desde?: number}>();
   const fichasEnUso = new Set<string>();
 
   const cortesVida = cortesDe(p.camara);
   for (const e of p.elementos as Elemento[]) {
     if (e.oculto || e.tipo === 'titulo') continue;
-    let op = visibilidad(t, ...vidaEnPlanos(e, cortesVida), e.fundido);
+    const vida = vidaEnPlanos(e, cortesVida);
+    // Un país que cambia de color: el viejo sigue entero hasta que el nuevo ha entrado del todo (geo.ts, relevoDe).
+    const relevo = e.tipo === 'pais' && vida[1] != null ? relevoDe(e, p.elementos as Elemento[]) : undefined;
+    if (relevo && vida[1] != null) vida[1] += Math.max(0.0001, relevo.fundido);
+    let op = visibilidad(t, vida[0], vida[1], e.fundido);
     if (opts.seleccion === e.id && op === 0) op = 0.25; // fantasma del elemento seleccionado fuera de su tiempo
     if (op <= 0) continue;
 
@@ -1777,7 +1781,7 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
         if (k <= 0) break;
         let o = e.opacidad * op * k;
         if (e.pulso) o *= 0.75 + 0.25 * Math.sin((t - e.desde) * Math.PI * 1.5);
-        estadoPaises.set(e.iso, {color: e.color, op: o, opBorde: e.borde ? op * k : 0});
+        estadoPaises.set(e.iso, pintarEncima(estadoPaises.get(e.iso), {color: e.color, op: o, opBorde: e.borde ? op * k : 0, desde: e.desde}));
         break;
       }
       case 'ruta': {

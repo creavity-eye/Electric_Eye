@@ -136,6 +136,31 @@ export const vidaEnPlanos = (e: {desde: number; hasta: number | null; fundido: n
   return [desde, hasta];
 };
 
+/**
+ * Relevo de color de un país: otro elemento del mismo país que empieza justo cuando este acaba (la URSS en carmesí que
+ * pasa a «independiente» en rosa). Mientras el nuevo entra, el viejo sigue entero debajo; si no, a mitad del fundido
+ * los dos estaban a medias y se veía el mapa vacío (un destello crema en Ucrania, Bielorrusia y Rusia).
+ */
+export const relevoDe = <T extends {tipo: string; desde: number; hasta: number | null; oculto?: boolean}>(e: T, lista: T[]) =>
+  e.hasta == null ? undefined : lista.find((x) => x !== e && !x.oculto && x.tipo === e.tipo &&
+    (x as unknown as {iso?: string}).iso === (e as unknown as {iso?: string}).iso && Math.abs(x.desde - (e.hasta as number)) < 0.15);
+
+/** Estado de un país pintado encima de otro: el más reciente por encima, mezclando color y opacidad («over»). */
+export const pintarEncima = <S extends {color: string; op: number; desde?: number}>(abajo: S | undefined, arriba: S): S => {
+  if (!abajo || abajo.op <= 0) return arriba;
+  if (arriba.op <= 0) return abajo;
+  const [bajo, alto] = (abajo.desde ?? 0) > (arriba.desde ?? 0) ? [arriba, abajo] : [abajo, arriba];
+  const op = alto.op + bajo.op * (1 - alto.op);
+  const w = alto.op / op;
+  const rgb = (h: string) => {
+    const n = parseInt(h.replace('#', '').slice(0, 6), 16);
+    return Number.isNaN(n) ? [0, 0, 0] : [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  };
+  const [a, b] = [rgb(bajo.color), rgb(alto.color)];
+  const color = '#' + a.map((v, i) => Math.round(v + (b[i] - v) * w).toString(16).padStart(2, '0')).join('');
+  return {...alto, color, op};
+};
+
 export const visibilidad = (t: number, desde: number, hasta: number | null, fundido: number) => {
   const f = Math.max(0.0001, fundido);
   const entra = Math.min(1, Math.max(0, (t - desde) / f));
