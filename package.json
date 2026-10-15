@@ -17,7 +17,8 @@
     "prueba-servidor": "node scripts/prueba-servidor.mjs",
     "diagnostico-hervor": "node scripts/diagnostico-hervor.mjs",
     "escenarios": "node scripts/escenarios/generar.mjs",
-    "miniaturas": "node scripts/miniaturas-escenarios.mjs"
+    "miniaturas": "node scripts/miniaturas-escenarios.mjs",
+    "traer-salidas": "node scripts/traer-salidas.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.1",
