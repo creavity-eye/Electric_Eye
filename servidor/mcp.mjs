@@ -1455,6 +1455,30 @@ export const revisarProyecto = (p) => {
         'pártelo en dos líneas.');
     }
   }
+  // Rutas con el origen y el destino fuera de cuadro toda su vida: se ve una línea que entra y sale sin saber de dónde a
+  // dónde (Nuuk → Nueva York sin Nueva York, en Groenlandia). Al menos un extremo, y a ser posible los dos, en cuadro.
+  // Las líneas sin flecha (frentes, fronteras, demarcaciones) no son trayectos: no cuentan.
+  for (const r of els.filter((x) => x.tipo === 'ruta' && Array.isArray(x.puntos) && x.puntos.length >= 2 && x.flecha !== false)) {
+    const desde = r.desde ?? 0, hasta = r.hasta ?? p.duracion ?? 60;
+    const ts = [];
+    for (let i = 0; i + 1 < cortes.length; i++) {
+      const a = Math.max(desde, cortes[i]), b = Math.min(hasta, cortes[i + 1]);
+      if (b > a) ts.push((a + b) / 2, a + 0.8 * (b - a));
+    }
+    if (!ts.length) continue;
+    const [ini, fin] = [r.puntos[0], r.puntos[r.puntos.length - 1]];
+    if (!ts.some((t) => seVe(fin, t))) {
+      fallos.push(`La ruta «${r.nombre ?? 'ruta'}» no enseña su destino en ningún momento: abre la cámara para ` +
+        'que se vea dónde llega (rotulado) o acórtala a lo que cabe.');
+    }
+  }
+  // Cierre mudo: los últimos 2 s sin ningún texto, título ni cifra en pantalla (el mapa se queda callado al final).
+  const durTotal = p.duracion ?? 0;
+  if (durTotal > 6 && !els.some((x) => ['texto', 'titulo', 'cifra', 'pin', 'grafico'].includes(x.tipo) && (x.desde ?? 0) < durTotal - 0.5 &&
+    (x.hasta == null || x.hasta >= durTotal - 2))) {
+    fallos.push('El cierre queda mudo: en los 2 últimos segundos no hay ningún texto, título, cifra ni gráfico. Termina con la conclusión ' +
+      '(un título o texto con el dato clave) hasta el último fotograma.');
+  }
   // Una capa de datos encima de un país relleno de color: los dos colores se mezclan y la leyenda de la capa miente
   // (el casquete de Groenlandia, naranja + azul de la capa, salía en el tono de «15–20 °C»).
   const tipoCapa = (c) => {
