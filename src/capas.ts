@@ -10,8 +10,9 @@ import {ANCLAS_PAIS, CORTOS_ES, ESPACIADO_PAIS, filtroSinOcultos, tamanoPaisPx} 
 import {fijarModelos, liberarCara, modeloPara, type Modelo3d} from './modelos3d';
 import {TAMANO_RELATIVO} from './modelos-reales';
 import {aplicarTematicas, olvidarTematicas} from './tematicas';
+import {cajaCifra, MARGEN_VERTICAL} from './overlay';
 import {aplicarEpocas, conCreditosEpocas, factorModerno, ocultarVariantesEpoca, rotulosEpocaVisibles} from './epocas';
-import type {ElemCapa, ElemPin, Elemento, LonLat, Proyecto} from './proyecto';
+import type {ElemCapa, ElemCifra, ElemPin, ElemZona, Elemento, LonLat, Proyecto} from './proyecto';
 
 // ── Imágenes subidas (retratos de fichas, logo) ────────────────────────────────────
 // Se decodifican una vez antes de pintar: MapLibre necesita la imagen ya lista.
@@ -814,7 +815,76 @@ const fijarCapaVecinos = (map: MapLibre, p: Proyecto) => {
  * Franja nítida del atlas: la lente (overlay.ts) desenfoca arriba y abajo, y abajo la perspectiva agranda la letra. Un
  * nombre fuera de esta franja se lee borroso y enorme (GUATEMALA en primer plano, tapado por el título): no se pinta ahí.
  */
-const enFranjaNitida = (c: [number, number, number, number], H: number) => c[1] >= 0.15 * H && c[3] <= 0.82 * H;
+const enFranjaNitida = (c: [number, number, number, number], W: number, H: number) => {
+  const z = zonaRotulos(W, H);
+  return c[1] >= z.arriba && c[3] <= z.abajo && c[2] <= z.derecha;
+};
+/**
+ * Límites de la franja donde puede ir un rótulo fijo (px CSS). En horizontal, la franja nítida de la lente (15–82 % del
+ * alto). En vertical (Reel/TikTok) además la zona segura de overlay.ts (MARGEN_VERTICAL, en px sobre 1080 de ancho):
+ * abajo el pie de texto de la aplicación empieza al 80 % del alto (380 de 1920), antes que el desenfoque, y a la derecha
+ * la columna de botones de la aplicación tapa el final de los nombres (IRÁN, en el reel vertical de Irán, acababa a
+ * 30 px del borde derecho, justo donde van «me gusta» y «comentar»).
+ */
+const zonaRotulos = (W: number, H: number) => {
+  if (H <= W) return {arriba: 0.15 * H, abajo: 0.82 * H, derecha: W};
+  const u = W / 1080;
+  return {arriba: Math.max(0.15 * H, MARGEN_VERTICAL.arriba * u), abajo: Math.min(0.82 * H, H - MARGEN_VERTICAL.abajo * u),
+    derecha: W - MARGEN_VERTICAL.derecha * u};
+};
+/**
+ * Tarjetas de cifra que salen en algún momento entre t0 y t1 (px CSS del mapa). Un nombre fijo del plano no puede ir
+ * debajo: la tarjeta es opaca y el nombre desaparecía (IRÁN bajo «≈ 20 %» en el plano de Ormuz del reel de Irán).
+ */
+const cifrasDelPlano = (p: Proyecto, t0: number, t1: number, W: number, H: number) =>
+  p.elementos.filter((e): e is ElemCifra => e.tipo === 'cifra' && !e.oculto && e.desde < t1 && (e.hasta == null || e.hasta > t0))
+    .map((e) => cajaCifra(W, H, e)).filter((c): c is [number, number, number, number] => Boolean(c));
+const solapan = (a: [number, number, number, number], b: [number, number, number, number], m = 0) =>
+  a[0] < b[2] + m && a[2] > b[0] - m && a[1] < b[3] + m && a[3] > b[1] - m;
+/** Caja (lon/lat) de cada país, para descartar rápido en paisEn. */
+const cajasGeo = new Map<string, [number, number, number, number]>();
+const enGeometria = (g: MultiPolygon, lon: number, lat: number) =>
+  g.some((pol) => enAnilloXY(lon, lat, pol[0]) && !pol.slice(1).some((h) => enAnilloXY(lon, lat, h)));
+/** País (iso) bajo un punto lon/lat, o null si es mar (o aún no han llegado las geometrías). */
+const paisEn = (lon: number, lat: number): string | null => {
+  for (const [iso, g] of geometrias) {
+    let c = cajasGeo.get(iso);
+    if (!c) {
+      c = [Infinity, Infinity, -Infinity, -Infinity];
+      for (const pol of g) for (const [x, y] of pol[0]) c = [Math.min(c[0], x), Math.min(c[1], y), Math.max(c[2], x), Math.max(c[3], y)];
+      cajasGeo.set(iso, c);
+    }
+    if (lon < c[0] || lon > c[2] || lat < c[1] || lat > c[3]) continue;
+    if (enGeometria(g, lon, lat)) return iso;
+  }
+  return null;
+};
+/**
+ * Qué pisa a lo ancho el nombre de un país anclado en 'en': 15 muestras a lo largo del texto, de punta a punta, sobre
+ * su eje en el plano del mapa (el nombre va tumbado en el mapa y gira con el rumbo: muestrear la
+ * línea media de su caja en pantalla se iba por encima del final de GUATEMALA, inclinado, y no veía que caía en
+ * Honduras). Devuelve la fracción que cae en el mar, en tierra de otro país y en otro país de la historia. GUATEMALA,
+ * en su punto en el último plano de Guatemala y Belice, acababa en Honduras.
+ */
+const cruceDelNombre = (iso: string, en: LonLat, q: Record<string, unknown>, z: number, esc: number, historia?: Set<string>) => {
+  const n = 15;
+  const mundo = 512 * 2 ** z;
+  const tam = tamanoPaisPx(q, z, esc, true);
+  // Un poco más ancho que la medida (×1,03) y sin margen: la medida de anchoRotulo es una media por letra, y BELICE,
+  // con la B apenas dentro de Guatemala, se colaba como «entero dentro».
+  const medio = (anchoRotulo(textoRotulo(q, iso, false), tam, 30) / 2 / mundo) * 1.03;
+  const m = MercatorCoordinate.fromLngLat(en);
+  let [agua, ajeno, deHistoria] = [0, 0, 0];
+  for (let k = 0; k < n; k++) {
+    const l = new MercatorCoordinate(m.x - medio + (2 * medio * k) / (n - 1), m.y).toLngLat();
+    const otro = paisEn(l.lng, l.lat);
+    if (otro === iso) continue;
+    if (!otro) agua++;
+    else ajeno++;
+    if (otro && historia?.has(otro)) deHistoria++;
+  }
+  return {agua: agua / n, ajeno: ajeno / n, deHistoria: deHistoria / n};
+};
 const vecinosCache = new WeakMap<MapLibre, {clave: string; isos: Set<string>; historia: Set<string>}>();
 /** Nombres de la historia que caben enteros en su punto todo el plano (los demás van con su rótulo extra del plano). */
 const historiaFijaDelPlano = (map: MapLibre, p: Proyecto, t: number): Set<string> | null =>
@@ -830,7 +900,10 @@ const vecinosDelPlano = (map: MapLibre, p: Proyecto, t: number): Set<string> | n
   const t0 = i === 0 ? 0 : planos[i][0].t;
   const t1 = i + 1 < planos.length ? planos[i + 1][0].t : Math.max(t0 + 0.1, p.duracion);
   const historia = isosHistoria(p, (t0 + t1) / 2);
-  const clave = JSON.stringify([i, planos[i], t0, t1, W, H, [...historia].sort()]);
+  // Con geometrias.size (hasta que llegan los contornos no se sabe si un nombre cruza a otro país) y las tarjetas de
+  // cifra del plano (si se edita una, se vuelve a decidir).
+  const cifras = cifrasDelPlano(p, t0, t1, W, H);
+  const clave = JSON.stringify([i, planos[i], t0, t1, W, H, [...historia].sort(), geometrias.size, cifras]);
   const ya = vecinosCache.get(map);
   if (ya?.clave === clave) return ya.isos;
   const esc = escalaRotulos(map);
@@ -857,12 +930,16 @@ const vecinosDelPlano = (map: MapLibre, p: Proyecto, t: number): Set<string> | n
       if (!r) continue;
       const c = cajaRotuloPais(r.en, r.q, iso, true, zooms[k], esc, proyectar);
       hist.push(c);
-      if (c[0] >= 0 && c[2] <= W && enFranjaNitida(c, H)) histDentro.add(iso);
+      // Y que no cruce a otro país: GUATEMALA en su punto, en el plano cerrado del final, acababa sobre Honduras. Si
+      // cruza, pasa a rótulo extra (que busca sitio dentro de su país y prueba tamaños menores). El mar no cuenta: OMÁN
+      // o CATAR asomando sobre el agua se leen bien, y así los países que siempre cabían siguen igual.
+      if (c[0] >= 0 && c[2] <= W && enFranjaNitida(c, W, H) && !cifras.some((x) => solapan(c, x)) &&
+        !cruceDelNombre(iso, r.en, r.q, zooms[k], esc).ajeno) histDentro.add(iso);
     }
     const vec = new Map<string, Caja | null>();
     for (const [iso, {en, q}] of cands) {
       const c = cajaRotuloPais(en, q, iso, false, zooms[k], esc, proyectar);
-      const dentro = c[0] >= 4 && c[2] <= W - 4 && enFranjaNitida(c, H);
+      const dentro = c[0] >= 4 && c[2] <= W - 4 && enFranjaNitida(c, W, H) && !cifras.some((x) => solapan(c, x));
       vec.set(iso, dentro ? c : null);
     }
     return {hist, vec, histDentro};
@@ -989,7 +1066,7 @@ const epocaCabeEnPlano = (map: MapLibre, p: Proyecto, t: number, fuente: string,
       const z = (vistaEn(p.camara, tt, W)?.zoom ?? 4) + desfaseZoom(H);
       return conVista(map, p, tt, ({tr}) => todos.map((r) => {
         const b = cajaRotuloPais(r.en, r.q, r.id, r.pleno, z, esc, (l) => tr.locationToScreenPoint(l));
-        return b[0] >= 4 && b[2] <= W - 4 && enFranjaNitida(b, H) ? b : null;
+        return b[0] >= 4 && b[2] <= W - 4 && enFranjaNitida(b, W, H) ? b : null;
       }));
     });
     const pad = 6 * (H / 540);
@@ -1114,7 +1191,7 @@ const rotulosExtra = (map: MapLibre, p: Proyecto, t: number) => {
   const i = planoEn(cortes, t);
   const t0 = i === 0 ? 0 : planos[i][0].t;
   const t1 = i + 1 < planos.length ? planos[i + 1][0].t : Math.max(t0 + 0.1, p.duracion);
-  const clave = JSON.stringify([i, planos[i], t0, t1, W, H, [...historia].sort()]);
+  const clave = JSON.stringify([i, planos[i], t0, t1, W, H, [...historia].sort(), cifrasDelPlano(p, t0, t1, W, H)]);
   let cache = extrasCache.get(map);
   if (cache?.clave !== clave) {
     cache = {clave, fc: {type: 'FeatureCollection', features: calcularExtras(map, p, [t0, (t0 + t1) / 2, t1 - 0.01], historia)}};
@@ -1164,12 +1241,24 @@ const extrasEnVista = (map: MapLibre, p: Proyecto, tiempos: number[], historia: 
     const r = rotulosPais.get(iso);
     if (r) ocupadas.push(cajaRotuloPais(r.en, r.q, iso, true, z, esc, (l) => tr.locationToScreenPoint(l)));
   }
+  // Y las tarjetas de cifra del plano (IRÁN acababa debajo de «≈ 20 %»).
+  ocupadas.push(...cifrasDelPlano(p, tiempos[0], tiempos[tiempos.length - 1], W, H));
+  // Y los vecinos fijos del plano (vecinosDelPlano): se eligieron sin chocar con los nombres de la historia en su punto,
+  // pero un extra va a otro sitio y podía caer encima de HONDURAS o EL SALVADOR.
+  for (const iso of vecinosCache.get(map)?.isos ?? []) {
+    const r = rotulosPais.get(iso);
+    if (r) ocupadas.push(cajaRotuloPais(r.en, r.q, iso, false, z, esc, (l) => tr.locationToScreenPoint(l)));
+  }
   const pisa = (c: [number, number, number, number]) => {
     const m = 8 * (H / 540);
     return ocupadas.some((b) => c[0] < b[2] + m && c[2] > b[0] - m && c[1] < b[3] + m && c[3] > b[1] - m);
   };
   // Primero los países grandes en pantalla: eligen sitio antes que los pequeños.
-  const orden = [...rotulosPais].filter(([iso]) => historia.has(iso)).sort(([a], [b]) => {
+  // Los que el autor ocultó (opciones.ocultarRotulos: UKR en el reel de Ucrania, que lleva su propio texto) no se
+  // colocan: su capa no los pintaría y su caja reservada quitaba sitio a los demás.
+  const ocultos = new Set((p.opciones.ocultarRotulos ?? []).map((x) => String(x).trim()));
+  const orden = [...rotulosPais].filter(([iso, {q}]) => historia.has(iso) && !ocultos.has(iso) &&
+    !ocultos.has(String(q.nombre ?? '')) && !ocultos.has(String(q.nombre_en ?? ''))).sort(([a], [b]) => {
     const area = (iso: string) => {
       const g = geometrias.get(iso);
       if (!g) return 0;
@@ -1213,7 +1302,12 @@ const extrasEnVista = (map: MapLibre, p: Proyecto, tiempos: number[], historia: 
       total += a;
       if (a > area) [mayor, area] = [anillo, a];
     }
-    if (!mayor || total < 0.08 * W * H) continue;
+    // Un país cuyo punto de rótulo está en el cuadro todo el plano (pero cuyo nombre ahí cruzaba a otro país, como
+    // GUATEMALA sobre Honduras) busca sitio aunque se vea pequeño: si no, se quedaba sin nombre. Los que solo asoman
+    // por un borde siguen necesitando el 8 % del cuadro (JAPÓN, en el reel vertical de Taiwán, solo asoma con
+    // Kyushu en una esquina, ~1 % del cuadro: ahí no cabe un nombre legible y va sin él; lo dicen su color y la leyenda).
+    const enCuadro = comun.some((pol) => enAnilloXY(en[0], en[1], pol[0]));
+    if (!mayor || (!enCuadro && total < 0.08 * W * H)) continue;
     // Centro visual: el punto de una rejilla más alejado del borde del trozo, entre los que dejan el rótulo entero dentro
     // del cuadro (medido proyectando sus extremos: cerca de la cámara, la perspectiva lo agranda).
     const cands: [number, number, number][] = [];
@@ -1229,7 +1323,8 @@ const extrasEnVista = (map: MapLibre, p: Proyecto, tiempos: number[], historia: 
         // Y el nombre entero cabe a lo ancho dentro del país: si no, ETIOPÍA acababa escrita sobre Eritrea y Yibuti.
         // Solo para los vecinos: el nombre de un país de la historia debe salir aunque desborde un poco (en un reel
         // estrecho POLONIA y BIELORRUSIA se quedaban sin nombre todo el vídeo).
-        if (d >= tam * 0.6 && (pleno || (enAnilloXY(x - ancho * 0.45, y, mayor) && enAnilloXY(x + ancho * 0.45, y, mayor)))) cands.push([x, y, d]);
+        // La holgura vertical (d frente al alto de la letra) se mira en cada tamaño, más abajo: a 50 % basta la mitad.
+        if (d >= tam * 0.25 && (pleno || (enAnilloXY(x - ancho * 0.45, y, mayor) && enAnilloXY(x + ancho * 0.45, y, mayor)))) cands.push([x, y, d]);
       }
     }
     cands.sort((a, b) => b[2] - a[2]);
@@ -1239,7 +1334,7 @@ const extrasEnVista = (map: MapLibre, p: Proyecto, tiempos: number[], historia: 
     const margen = 12 * (H / 540);
     const cabe = (l: LngLat, zt: number, pr: (x: LngLat) => {x: number; y: number}, qq: Record<string, unknown>) => {
       const c = cajaRotuloPais([l.lng, l.lat], qq, iso, pleno, zt, esc, pr);
-      return c[0] >= margen && c[2] <= W - margen && enFranjaNitida(c, H);
+      return c[0] >= margen && c[2] <= W - margen && enFranjaNitida(c, W, H);
     };
     const cabeEn = (l: LngLat, tt: number, qq: Record<string, unknown>) => {
       const v = vistaEn(p.camara, tt, W);
@@ -1248,22 +1343,48 @@ const extrasEnVista = (map: MapLibre, p: Proyecto, tiempos: number[], historia: 
     };
     const extremos = [tiempos[0], tiempos[tiempos.length - 1]];
     // El nombre entero dentro de su país (si no, GUATEMALA cruzaba sobre BELICE). Si no cabe a tamaño pleno se prueba
-    // más pequeño (80 %, 65 %); si ni así, ese plano el país va sin nombre (lo dicen su color y la leyenda).
-    let elegido: {l: LngLat; qq: Record<string, unknown>} | null = null;
-    for (const escala of [1, 0.8, 0.65]) {
-      const qq = {...q, escala};
-      const an = ancho * escala;
-      const dentroDelPais = (x: number, y: number) => enAnilloXY(x - an * 0.47, y, mayor!) && enAnilloXY(x + an * 0.47, y, mayor!);
-      const mejor = cands.filter(([x, y]) => dentroDelPais(x, y)).slice(0, 160).find(([x, y]) => {
-        const l = tr.screenPointToLocation(new Point(x, y));
-        return cabe(l, z, proyectar, qq) && !pisa(cajaRotuloPais([l.lng, l.lat], qq, iso, pleno, z, esc, proyectar)) &&
+    // más pequeño (80 %, 65 %, 50 %).
+    const deVista = (x: number, y: number) => tr.screenPointToLocation(new Point(x, y));
+    const prueba = (qb: Record<string, unknown>, escala: number,
+      dentro: (k: ReturnType<typeof cruceDelNombre>) => boolean) => {
+      const qq = {...qb, escala};
+      const tq = tamanoPaisPx(qq, z, esc, pleno);
+      const mejor = cands.filter(([, , d]) => d >= tq * 0.6).find(([x, y]) => {
+        const l = deVista(x, y);
+        const c = cajaRotuloPais([l.lng, l.lat], qq, iso, pleno, z, esc, proyectar);
+        return cabe(l, z, proyectar, qq) && !pisa(c) && dentro(cruceDelNombre(iso, [l.lng, l.lat], qq, z, esc, historia)) &&
           extremos.every((tt) => cabeEn(l, tt, qq));
       });
-      if (mejor) {
-        elegido = {l: tr.screenPointToLocation(new Point(mejor[0], mejor[1])), qq};
-        break;
+      return mejor ? {l: deVista(mejor[0], mejor[1]), qq} : null;
+    };
+    // Si ni al 50 % cabe entero dentro (GUATEMALA en el plano 7–15 s de Guatemala y Belice: el país estrecho en
+    // diagonal y Belice y México alrededor), se tolera que roce el borde: hasta un 10 % del ancho fuera de su país,
+    // pero nunca sobre otro país de la historia ni encima de otro nombre (pisa). En el cuadro y en la franja nítida al
+    // principio, a la mitad y al final del plano, como siempre.
+    const colocar = (qb: Record<string, unknown>, k0 = 1) => {
+      // Entero dentro de su país: ninguna muestra del nombre fuera de él (ni en el mar).
+      for (const escala of [1, 0.8, 0.65, 0.5]) {
+        const r = prueba(qb, escala * k0, (k) => k.agua + k.ajeno === 0);
+        if (r) return r;
       }
-    }
+      for (const escala of [0.8, 0.65, 0.5]) {
+        const r = prueba(qb, escala * k0, (k) => {
+          // Tierra ajena: como mucho el 10 % (y de la historia una sola muestra, un roce). El mar se tolera más
+          // (BELICE, estrecho, en el plano abierto del final solo cabe asomando al Caribe), pero no medio nombre en el agua.
+          return k.ajeno <= 0.1 && k.deHistoria <= 1 / 15 && k.ajeno + k.agua <= 0.4;
+        });
+        if (r) return r;
+      }
+      return null;
+    };
+    // Y si el nombre largo no cabe de ninguna forma, la abreviatura del atlas (CORTOS_ES): EMIRATOS ÁRABES UNIDOS, en
+    // su punto, cruzaba sobre Omán y Arabia Saudita en el plano final de Ormuz; «EAU» cabe dentro. Si ni así, ese plano
+    // el país va sin nombre (lo dicen su color y la leyenda).
+    const corto = p.opciones.idioma !== 'en' ? CORTOS_ES[iso] : undefined;
+    // Con menos letras el tamaño por holgura crece (EAU salía más grande que IRÁN): la abreviatura no pasa de la letra
+    // que llevaría el nombre largo.
+    const qc = corto ? {...q, nombre: corto} : null;
+    const elegido = colocar(q) ?? (qc ? colocar(qc, Math.min(1, tam / tamanoPaisPx(qc, z, esc, pleno))) : null);
     if (!elegido) continue;
     const {l, qq} = elegido;
     ocupadas.push(cajaRotuloPais([l.lng, l.lat], qq, iso, pleno, z, esc, proyectar));
@@ -1539,7 +1660,12 @@ const ciudadesDelPlano = (map: MapLibre, p: Proyecto, t: number): Set<number> =>
   const t0 = i === 0 ? 0 : planos[i][0].t;
   const t1 = i + 1 < planos.length ? planos[i + 1][0].t : Math.max(t0 + 0.1, p.duracion);
   const historia = isosHistoria(p, t);
-  const clave = JSON.stringify([i, planos[i], t0, t1, W, H, [...historia].sort(), geometrias.size, extrasCache.get(map)?.clave]);
+  // Los pines y los objetivos (doble anillo) de la pieza que salen en el plano: la capital no se pinta si su nombre cae
+  // sobre uno («Taipéi» cruzaba el objetivo del estrecho en el último plano del reel de Taiwán).
+  const marcas = p.elementos.filter((e): e is ElemPin | ElemZona => !e.oculto && e.desde < t1 && (e.hasta == null || e.hasta > t0) &&
+    (e.tipo === 'pin' || (e.tipo === 'zona' && e.estilo === 'objetivo')));
+  const clave = JSON.stringify([i, planos[i], t0, t1, W, H, [...historia].sort(), geometrias.size, extrasCache.get(map)?.clave,
+    marcas.map((e) => [e.en, e.tipo === 'zona' ? e.radioKm : 0])]);
   const c = ciudadesPlanoCache.get(map);
   if (c?.clave === clave) return c.ids;
   const geos = [...historia].map((iso) => geometrias.get(iso)).filter((g): g is MultiPolygon => Boolean(g));
@@ -1568,13 +1694,22 @@ const ciudadesDelPlano = (map: MapLibre, p: Proyecto, t: number): Set<number> =>
   const caben = tiempos.map((tt) => conVista(map, p, tt, ({tr}) => {
     const z = (vistaEn(p.camara, tt, W)?.zoom ?? 4) + desfaseZoom(H);
     const proyectar = (l: LngLat) => tr.locationToScreenPoint(l);
-    const paises = nombres.map(([iso, en, q]) => cajaRotuloPais(en, q, iso, true, z, esc, proyectar));
+    const r = 16 * (H / 540);
+    const paises = [...nombres.map(([iso, en, q]) => cajaRotuloPais(en, q, iso, true, z, esc, proyectar)),
+      ...marcas.map((e) => {
+        const [lon, lat] = e.en;
+        const km = e.tipo === 'zona' ? e.radioKm : 0;
+        const pts = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].map(([dx, dy]) => tr.locationToScreenPoint(new LngLat(
+          lon + (dx * km) / (111 * Math.cos((lat * Math.PI) / 180)), lat + (dy * km) / 111)));
+        return [Math.min(...pts.map((q) => q.x)) - r, Math.min(...pts.map((q) => q.y)) - r,
+          Math.max(...pts.map((q) => q.x)) + r, Math.max(...pts.map((q) => q.y)) + r] as [number, number, number, number];
+      })];
     // Tamaño del nombre de la ciudad como en estilos.ts (13 px a z4, 40 a z8, exponencial 1,33).
     const tam = Math.min(40, Math.max(13, 13 * 1.33 ** (z - 4)));
     return cands.map((ci) => {
       const q = tr.locationToScreenPoint(new LngLat(ci.en[0], ci.en[1]));
       const c: [number, number, number, number] = [q.x - ci.nombre.length * tam * 0.55 - 6, q.y - 8, q.x + 8, q.y + tam * 1.6];
-      return c[0] >= 0 && c[2] <= W && enFranjaNitida(c, H) &&
+      return c[0] >= 0 && c[2] <= W && enFranjaNitida(c, W, H) &&
         !paises.some((b) => c[0] < b[2] + 4 && c[2] > b[0] - 4 && c[1] < b[3] + 4 && c[3] > b[1] - 4);
     });
   }));

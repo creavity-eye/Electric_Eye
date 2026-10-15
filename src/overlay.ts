@@ -1228,16 +1228,11 @@ const pintarSituacion = (ctx: CanvasRenderingContext2D, w: number, h: number, u:
   ctx.restore();
 };
 
-/** Cifra grande que cuenta hasta su valor, sobre una tarjeta de papel. */
-const pintarCifra = (ctx: CanvasRenderingContext2D, w: number, h: number, u: number, e: ElemCifra, op: number, t: number) => {
+/** Medidas de la tarjeta de una cifra (px del lienzo de salida). Las usa también capas.ts para no poner ahí un nombre. */
+const geometriaCifra = (ctx: CanvasRenderingContext2D, w: number, h: number, u: number, e: ElemCifra) => {
   const vertical = h > w;
-  const k = suaveSalida(op);
-  // Cuenta con frenada fuerte al final (exponencial): rápido al principio y se asienta en el valor.
-  const x0 = e.crece > 0 ? Math.min(1, Math.max(0, (t - e.desde) / e.crece)) : 1;
-  const avance = x0 >= 1 ? 1 : 1 - Math.pow(2, -10 * x0);
   const fmt = new Intl.NumberFormat('es-ES', {minimumFractionDigits: e.decimales, maximumFractionDigits: e.decimales});
   const textoFinal = `${e.prefijo}${fmt.format(e.valor)}${e.sufijo}`;
-  const texto = `${e.prefijo}${fmt.format(e.valor * avance)}${e.sufijo}`;
   const tam = (vertical ? 120 : 104) * u;
   ctx.save();
   ctx.font = `600 ${Math.round(tam)}px ${TITULAR}`;
@@ -1255,12 +1250,39 @@ const pintarCifra = (ctx: CanvasRenderingContext2D, w: number, h: number, u: num
     else lineasEtq.push(palabra);
   }
   const anchoEtq = lineasEtq.length ? Math.max(...lineasEtq.map(medir)) : 0;
+  ctx.restore();
   const pad = 30 * u;
   const W = Math.max(anchoNum, anchoEtq) + pad * 2;
   const H = tam * 1.05 + (lineasEtq.length ? 46 * u + (lineasEtq.length - 1) * 34 * u : 0) + pad * 1.4;
   const margen = w * 0.06;
   const x = vertical ? (w - W) / 2 : e.posicion === 'izquierda' ? margen : e.posicion === 'derecha' ? w - W - margen : (w - W) / 2;
   const y = vertical ? h * 0.2 : h * 0.3;
+  return {tam, anchoNum, lineasEtq, pad, W, H, x, y};
+};
+let lienzoMedidas: CanvasRenderingContext2D | null = null;
+/**
+ * Caja de la tarjeta de una cifra en un cuadro de w×h (las mismas unidades que w y h). capas.ts la reserva al elegir el
+ * rótulo extra de un plano: IRÁN, en el plano del estrecho de Ormuz del reel de Irán, caía justo bajo «≈ 20 %».
+ */
+export const cajaCifra = (w: number, h: number, e: ElemCifra): [number, number, number, number] | null => {
+  lienzoMedidas ??= document.createElement('canvas').getContext('2d');
+  if (!lienzoMedidas) return null;
+  // Se mide en un cuadro de 1080 de lado corto (la letra mínima del navegador no deforma la medida) y se escala.
+  const k = Math.min(w, h) / 1080;
+  const g = geometriaCifra(lienzoMedidas, w / k, h / k, 1, e);
+  return [g.x * k, g.y * k, (g.x + g.W) * k, (g.y + g.H) * k];
+};
+
+/** Cifra grande que cuenta hasta su valor, sobre una tarjeta de papel. */
+const pintarCifra = (ctx: CanvasRenderingContext2D, w: number, h: number, u: number, e: ElemCifra, op: number, t: number) => {
+  const k = suaveSalida(op);
+  // Cuenta con frenada fuerte al final (exponencial): rápido al principio y se asienta en el valor.
+  const x0 = e.crece > 0 ? Math.min(1, Math.max(0, (t - e.desde) / e.crece)) : 1;
+  const avance = x0 >= 1 ? 1 : 1 - Math.pow(2, -10 * x0);
+  const fmt = new Intl.NumberFormat('es-ES', {minimumFractionDigits: e.decimales, maximumFractionDigits: e.decimales});
+  const texto = `${e.prefijo}${fmt.format(e.valor * avance)}${e.sufijo}`;
+  const {tam, anchoNum, lineasEtq, pad, W, H, x, y} = geometriaCifra(ctx, w, h, u, e);
+  ctx.save();
   // Como la leyenda y el título: lo que quede debajo va al informe y los vecinos y ciudades tapados no se pintan.
   if (op >= 0.6) rotulosBajo(w, [x, y, x + W, y + H], 'la cifra', t);
   ctx.globalAlpha = Math.min(1, op * 1.4);
