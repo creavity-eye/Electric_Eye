@@ -1543,6 +1543,19 @@ export const revisarProyecto = (p) => {
         '(o baja su opacidad a 0,2).');
     }
   }
+  // Sin ninguna cifra en todo el vídeo: un mapa geopolítico sin un dato (%, km, millones) no argumenta nada (Ormuz, v1).
+  const conCifra = els.some((x) => /\d/.test(`${x.texto ?? ''} ${x.subtitulo ?? ''} ${x.etiqueta ?? ''}`) && x.tipo !== 'fecha') ||
+    els.some((x) => ['cifra', 'grafico', 'columna'].includes(x.tipo));
+  if ((p.duracion ?? 0) >= 15 && !conCifra) {
+    fallos.push('El vídeo no da ni una cifra: añade 2 o 3 datos con unidad y fuente (panel de cifra, gráfico o texto junto a lo ' +
+      'que miden). Sin datos el mapa no argumenta.');
+  }
+  // Países en color sin bando: la leyenda dice qué países son pero no qué significa su color («Irán / Arabia Saudita… y 4 más»).
+  const sinBando = els.filter((x) => x.tipo === 'pais' && x.color && !x.bando);
+  if (sinBando.length >= 2) {
+    fallos.push(`${sinBando.length} países en color sin «bando»: ponles bando (qué significa ese color, p. ej. «Irán y sus aliados», ` +
+      '«Monarquías del Golfo») para que la leyenda lo explique.');
+  }
   // Colores sin leyenda: el espectador no sabe qué significa el naranja de Yemen.
   const coloreados = els.filter((x) => ['pais', 'territorio', 'zona'].includes(x.tipo) && x.color && (x.tipo !== 'zona' || x.estilo === 'area'));
   if (coloreados.length && !els.some((x) => x.tipo === 'leyenda')) {

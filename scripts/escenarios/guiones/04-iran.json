@@ -48,7 +48,7 @@
      "0.4 s · titulo: Irán",
      "4.2 s · fecha: 2026",
      "1.2 s · leyenda: ",
-     "0.8 s · pais (adversario): Irán"
+     "0.8 s · pais (adversario): Irán — Irán y su red de aliados"
     ]
    },
    {
@@ -76,7 +76,7 @@
     },
     "elementos": [
      "6.0 s · fecha: 2024",
-     "6.6 s · pais (adversario): Siria",
+     "6.6 s · pais (adversario): Siria — Irán y su red de aliados",
      "10.2 s · texto: Siria: cae Asad (dic. 2024)",
      "7.0 s · zona (adversario): ",
      "7.2 s · texto: Hezbolá",
@@ -174,7 +174,7 @@
     },
     "elementos": [
      "25.0 s · fecha: JUN 2025",
-     "25.4 s · pais (aliado): Israel",
+     "25.4 s · pais (aliado): Israel — Israel, EE. UU. y bases del Golfo",
      "26.0 s · ruta (aliado): ",
      "26.4 s · ruta (aliado): ",
      "26.6 s · texto: Guerra de los doce días"
@@ -278,7 +278,7 @@
      "0.4 s · titulo: Irán",
      "4.2 s · fecha: 2026",
      "1.2 s · leyenda: ",
-     "0.8 s · pais (adversario): Irán"
+     "0.8 s · pais (adversario): Irán — Irán y su red de aliados"
     ]
    },
    {
@@ -306,7 +306,7 @@
     },
     "elementos": [
      "6.0 s · fecha: 2024",
-     "6.6 s · pais (adversario): Siria",
+     "6.6 s · pais (adversario): Siria — Irán y su red de aliados",
      "10.2 s · texto: Cae Asad",
      "7.0 s · zona (adversario): ",
      "7.2 s · texto: Hezbolá",
@@ -404,7 +404,7 @@
     },
     "elementos": [
      "25.0 s · fecha: JUN 2025",
-     "25.4 s · pais (aliado): Israel",
+     "25.4 s · pais (aliado): Israel — Israel, EE. UU. y bases del Golfo",
      "26.0 s · ruta (aliado): ",
      "26.4 s · ruta (aliado): ",
      "26.6 s · texto: Junio de 2025"
