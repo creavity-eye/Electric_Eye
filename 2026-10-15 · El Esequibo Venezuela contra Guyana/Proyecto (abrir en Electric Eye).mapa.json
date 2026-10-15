@@ -1,0 +1,371 @@
+{
+  "version": 1,
+  "id": "20261015085005-1wxe",
+  "creado": "2026-10-15T08:50:05.913Z",
+  "nombre": "El Esequibo: Venezuela contra Guyana",
+  "ancho": 1080,
+  "alto": 1920,
+  "fps": 30,
+  "duracion": 30,
+  "estilo": "atlas",
+  "opciones": {
+    "relieve": true,
+    "terreno3d": false,
+    "exageracion": 1.4,
+    "globo": false,
+    "etiquetasPaises": true,
+    "soloHistoria": true,
+    "modelos3d": true,
+    "ciudades": true,
+    "rios": false,
+    "provincias": false,
+    "mares": true,
+    "colorearPaises": false,
+    "grano": 0,
+    "vineta": 0.45,
+    "desenfoque": 0.6,
+    "etalonaje": 0,
+    "idioma": "es"
+  },
+  "fuente": "Natural Earth (fronteras en disputa: versión ilustrativa) · distancia medida sobre el mapa",
+  "esquema": 2,
+  "camara": [
+    {
+      "id": "646c6ef9",
+      "t": 0,
+      "centro": [
+        -62,
+        6.5
+      ],
+      "zoom": 4.2,
+      "rumbo": 0,
+      "inclinacion": 62,
+      "curva": "lineal",
+      "vuelo": false
+    },
+    {
+      "id": "daa8f40c",
+      "t": 5.99,
+      "centro": [
+        -62,
+        6.5
+      ],
+      "zoom": 4.47,
+      "rumbo": -4.49,
+      "inclinacion": 62,
+      "curva": "lineal",
+      "vuelo": false
+    },
+    {
+      "id": "f32c2684",
+      "t": 6,
+      "centro": [
+        -59.6,
+        6.8
+      ],
+      "zoom": 5,
+      "rumbo": 20.5,
+      "inclinacion": 62,
+      "curva": "lineal",
+      "vuelo": false,
+      "corte": true
+    },
+    {
+      "id": "e5093255",
+      "t": 11.99,
+      "centro": [
+        -59.6,
+        6.8
+      ],
+      "zoom": 5.27,
+      "rumbo": 16.01,
+      "inclinacion": 62,
+      "curva": "lineal",
+      "vuelo": false
+    },
+    {
+      "id": "8c46e0dd",
+      "t": 12,
+      "centro": [
+        -57.8,
+        7.6
+      ],
+      "zoom": 5.6,
+      "rumbo": -9,
+      "inclinacion": 62,
+      "curva": "lineal",
+      "vuelo": false,
+      "corte": true
+    },
+    {
+      "id": "f1fa2dc7",
+      "t": 17.99,
+      "centro": [
+        -57.8,
+        7.6
+      ],
+      "zoom": 5.78,
+      "rumbo": -4.51,
+      "inclinacion": 62,
+      "curva": "lineal",
+      "vuelo": false
+    },
+    {
+      "id": "dc8fd0c3",
+      "t": 18,
+      "centro": [
+        -62.5,
+        8.9
+      ],
+      "zoom": 4.1,
+      "rumbo": 20.5,
+      "inclinacion": 62,
+      "curva": "lineal",
+      "vuelo": false,
+      "corte": true
+    },
+    {
+      "id": "751a147d",
+      "t": 23.99,
+      "centro": [
+        -59.84463,
+        7.91788
+      ],
+      "zoom": 4.16,
+      "rumbo": 18.7,
+      "inclinacion": 62,
+      "curva": "lineal",
+      "vuelo": false
+    },
+    {
+      "id": "bb8bcf66",
+      "t": 24,
+      "centro": [
+        -58.8,
+        7.2
+      ],
+      "zoom": 4.9,
+      "rumbo": -6.3,
+      "inclinacion": 62,
+      "curva": "lineal",
+      "vuelo": false,
+      "corte": true
+    },
+    {
+      "id": "4b086980",
+      "t": 30,
+      "centro": [
+        -58.8,
+        7.2
+      ],
+      "zoom": 5.17,
+      "rumbo": -10.8,
+      "inclinacion": 62,
+      "curva": "lineal",
+      "vuelo": false
+    }
+  ],
+  "elementos": [
+    {
+      "id": "12783224",
+      "desde": 5.9,
+      "hasta": null,
+      "oculto": false,
+      "tipo": "capa",
+      "nombre": "Territorios en disputa",
+      "capa": "disputados",
+      "color": "#DD2736",
+      "opacidad": 0.9,
+      "filtro": {
+        "categorias": [
+          "West of Essequibo River"
+        ]
+      },
+      "estilo": {
+        "trama": false,
+        "borde": true
+      },
+      "revela": 2,
+      "direccion": 90,
+      "credito": "Natural Earth 10m",
+      "fundido": 0.6
+    },
+    {
+      "id": "c2d85601",
+      "desde": 0.5,
+      "hasta": null,
+      "oculto": false,
+      "tipo": "pais",
+      "nombre": "Venezuela",
+      "iso": "VEN",
+      "color": "#E29D64",
+      "opacidad": 0.2,
+      "borde": true,
+      "pulso": false,
+      "fundido": 0.6
+    },
+    {
+      "id": "e9d6854e",
+      "desde": 2.5,
+      "hasta": null,
+      "oculto": false,
+      "tipo": "pais",
+      "nombre": "Guyana",
+      "iso": "GUY",
+      "color": "#679759",
+      "opacidad": 0.2,
+      "borde": true,
+      "pulso": false,
+      "fundido": 0.6
+    },
+    {
+      "id": "3ab0e8ef",
+      "desde": 0.3,
+      "hasta": 4,
+      "oculto": false,
+      "tipo": "titulo",
+      "nombre": "Título",
+      "texto": "EL ESEQUIBO",
+      "subtitulo": "Venezuela contra Guyana",
+      "posicion": "arriba",
+      "fundido": 0.4
+    },
+    {
+      "id": "c00629f0",
+      "desde": 6.3,
+      "hasta": 12,
+      "oculto": false,
+      "tipo": "texto",
+      "nombre": "Texto",
+      "en": [
+        -60.3,
+        7.3
+      ],
+      "texto": "ESEQUIBO",
+      "tamano": 22,
+      "color": "#3E362F",
+      "mayusculas": true,
+      "cursiva": false,
+      "espaciado": 0.2,
+      "fundido": 0.4
+    },
+    {
+      "id": "e001bd18",
+      "desde": 12.5,
+      "hasta": 30,
+      "oculto": false,
+      "tipo": "zona",
+      "nombre": "Zona",
+      "en": [
+        -57.3,
+        8.2
+      ],
+      "radioKm": 70,
+      "color": "#2B2B2B",
+      "discontinua": false,
+      "estilo": "area",
+      "fundido": 0.5,
+      "trama": true
+    },
+    {
+      "id": "e6d2270b",
+      "desde": 13,
+      "hasta": 18,
+      "oculto": false,
+      "tipo": "pin",
+      "nombre": "Petróleo offshore",
+      "en": [
+        -57.3,
+        8.2
+      ],
+      "texto": "Petróleo offshore",
+      "color": "#DD2736",
+      "estilo": "pulso",
+      "etiqueta": "papel",
+      "fundido": 0.3,
+      "icono": "petroleo"
+    },
+    {
+      "id": "6595f1fd",
+      "desde": 18,
+      "hasta": 24,
+      "oculto": false,
+      "tipo": "ruta",
+      "nombre": "Ruta",
+      "puntos": [
+        [
+          -66.919,
+          10.503
+        ],
+        [
+          -58.167,
+          6.802
+        ]
+      ],
+      "color": "#DD2736",
+      "grosor": 4,
+      "discontinua": false,
+      "flecha": true,
+      "forma": "arco",
+      "trazo": 2,
+      "fundido": 0.2,
+      "estilo": "linea"
+    },
+    {
+      "id": "c886c0f9",
+      "desde": 24.2,
+      "hasta": 30,
+      "oculto": false,
+      "tipo": "titulo",
+      "nombre": "Título",
+      "texto": "SOBERANÍA Y CRUDO",
+      "subtitulo": "Territorio y petróleo en juego",
+      "posicion": "arriba",
+      "fundido": 0.4
+    },
+    {
+      "id": "7b49b02d",
+      "desde": 0,
+      "hasta": null,
+      "oculto": false,
+      "tipo": "leyenda",
+      "nombre": "Leyenda",
+      "fundido": 0.5
+    },
+    {
+      "id": "0045d047",
+      "desde": 19,
+      "hasta": 24,
+      "oculto": false,
+      "tipo": "cifra",
+      "nombre": "Caracas–Georgetown (≈, medido sobre el mapa)",
+      "valor": 1000,
+      "prefijo": "",
+      "sufijo": " km",
+      "etiqueta": "Caracas–Georgetown ≈",
+      "decimales": 0,
+      "posicion": "derecha",
+      "crece": 1.5,
+      "color": "#DD2736",
+      "fundido": 0.4
+    },
+    {
+      "id": "e27913b5",
+      "desde": 24.2,
+      "hasta": 30,
+      "oculto": false,
+      "tipo": "pin",
+      "nombre": "Petróleo",
+      "en": [
+        -57.3,
+        8.2
+      ],
+      "texto": "Petróleo",
+      "color": "#DD2736",
+      "estilo": "pulso",
+      "etiqueta": "papel",
+      "fundido": 0.3,
+      "icono": "petroleo"
+    }
+  ]
+}

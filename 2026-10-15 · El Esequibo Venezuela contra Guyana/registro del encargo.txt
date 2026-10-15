@@ -1,0 +1,86 @@
+   18 s  editor abierto
+   18 s  fase 1/5: Escribiendo el plan
+   24 s  accion: Mirando las capas de datos
+   28 s  texto: **Plan** ⏎ Reel vertical 9:16 de 30 s: «El Esequibo: Venezuela contra Guyana». ⏎ 1. (0–6 s) Norte de Sudamérica: Venezuela y Guyana, con el Esequibo resaltado como territorio en disputa. ⏎ 2. (6–12 s) Zoom al Esequibo (polígono real, capa «disputados»): Guyana lo administra, Venezuela lo reclama. ⏎ 3. (12–18 s) Costa atlántica: la zona marítima frente al Esequibo, donde está el petróleo (sin cifra
+   28 s  accion: Escribiendo el plan
+   28 s  accion: Leyendo la guía
+   30 s  fase 2/5: Montando el mapa
+   30 s  accion: Buscando lugares
+   30 s  accion: Buscando lugares
+   30 s  accion: Buscando lugares
+   30 s  accion: Buscando lugares
+   31 s  accion: Creando el proyecto
+   36 s  accion: Midiendo distancias
+   36 s  accion: Añadiendo una capa de datos
+   44 s  accion: Añadiendo elementos
+   45 s  accion: Montando los planos de cámara
+   61 s  texto: Montados 5 planos y los elementos; ahora la fuente y la revisión.
+   62 s  accion: Ajustando el estilo
+   62 s  fase 3/5: Revisando que todo se entienda
+   62 s  accion: Revisando la claridad del proyecto
+   72 s  accion: Editando
+   73 s  accion: Borrando
+   73 s  accion: Editando
+   73 s  accion: Editando
+   74 s  accion: Editando
+   74 s  accion: Añadiendo elementos
+   90 s  accion: Revisando la claridad del proyecto
+   92 s  accion: Editando
+   92 s  accion: Editando
+  100 s  accion: Revisando la claridad del proyecto
+  100 s  accion: Revisando un fotograma
+  162 s  accion: Editando
+  162 s  accion: Editando
+  207 s  texto: Reajustados los rótulos del Esequibo; vuelvo a revisar.
+  208 s  accion: Revisando la claridad del proyecto
+  214 s  accion: Editando
+  218 s  accion: Revisando la claridad del proyecto
+  221 s  fase 4/5: Renderizando la versión 1 de 3
+  221 s  accion: Exportando el vídeo
+  222 s  texto: Render lanzado (≈ 6 min). Compruebo el avance.
+  222 s  accion: Comprobando la exportación
+  229 s  texto: Está montado y el vídeo se está renderizando (versión 1 de 3, unos 6 minutos). ⏎  ⏎ - **Plan:** cinco planos de 6 s, en vertical 9:16. ⏎   1. Venezuela y Guyana. ⏎   2. El Esequibo resaltado como territorio en disputa, con el polígono real de Natural Earth. ⏎   3. El petróleo en el mar, frente a la costa. ⏎   4. La distancia Caracas–Georgetown, ≈ 1.000 km, medida sobre el mapa. ⏎   5. El cierre: «
+  618 s  accion: Comprobando la exportación
+  619 s  texto: Faltan unos 40 s.
+  621 s  texto: El render va por el fotograma 108 de 120 y le quedan unos 40 s. Vuelvo a comprobarlo en un par de minutos. Si ya está listo, reviso el vídeo entero.
+  747 s  accion: Comprobando la exportación
+  749 s  fase 5/5: Revisando el vídeo entero
+  749 s  accion: Revisando el vídeo fotograma a fotograma
+  751 s  accion: Revisando el vídeo fotograma a fotograma
+  770 s  accion: Editando
+  771 s  accion: Borrando
+  771 s  accion: Editando
+  772 s  accion: Editando
+  772 s  accion: Editando
+  773 s  accion: Editando
+  773 s  accion: Editando
+  774 s  accion: Añadiendo elementos
+  775 s  accion: Montando los planos de cámara
+  784 s  accion: Revisando la claridad del proyecto
+  784 s  accion: Revisando un fotograma
+  845 s  texto: La revisión de la versión 1 encontró fallos; ya están corregidos y lanzo la versión 2.
+  846 s  fase 4/5: Renderizando la versión 2 de 3
+  846 s  accion: Exportando el vídeo
+  851 s  texto: La revisión de la versión 1 encontró fallos, así que no la entrego. Ya los corregí y estoy renderizando la versión 2 de 3 (unos 6 minutos). ⏎  ⏎ **Fallos de la versión 1 y qué cambié:** ⏎ - **Rótulo «ESEQUIBO»:** no se veía, porque quedaba bajo el nombre de GUYANA y tapaba Georgetown. Lo moví a la zona oeste del territorio y borré el rótulo «En disputa». ⏎ - **Zona en disputa:** casi no se disting
+ 1288 s  accion: Comprobando la exportación
+ 1289 s  fase 5/5: Revisando el vídeo entero
+ 1289 s  accion: Revisando el vídeo fotograma a fotograma
+ 1289 s  accion: Revisando el vídeo fotograma a fotograma
+ 1296 s  accion: Revisando el vídeo fotograma a fotograma
+ 1317 s  accion: Editando
+ 1318 s  accion: Editando
+ 1319 s  accion: Editando
+ 1319 s  accion: Editando
+ 1319 s  accion: Editando
+ 1327 s  accion: Revisando la claridad del proyecto
+ 1328 s  texto: La versión 2 sigue con fallos; los corrijo y lanzo la 3 (la última que permite el servidor).
+ 1328 s  fase 4/5: Renderizando la versión 3 de 3
+ 1328 s  accion: Exportando el vídeo
+ 1333 s  texto: La versión 2 tampoco estaba lista para entregar, y ya está en marcha la versión 3 de 3, que es la última que deja el servidor (unos 6 minutos). ⏎  ⏎ Fallos de la versión 2 y qué cambié: ⏎ - **Zona en disputa:** apenas se distinguía del resto de Guyana. Ahora va en relleno rojo sólido, bien opaco. ⏎ - **Rótulo «ESEQUIBO»:** pisaba el nombre GUYANA. Lo moví al noroeste del territorio. ⏎ - **Ruta Car
+ 1768 s  accion: Comprobando la exportación
+ 1769 s  fase 5/5: Revisando el vídeo entero
+ 1769 s  accion: Revisando el vídeo fotograma a fotograma
+ 1769 s  accion: Revisando el vídeo fotograma a fotograma
+ 1776 s  texto: El reel está terminado, pero la versión 3 (la última que permite el servidor) sigue con fallos que no pude corregir. El de la zona en disputa es el más grave, y no he podido ver ningún fotograma suelto porque la vista previa da timeout. ⏎  ⏎ **Vídeo (1080×1920, 30 s, 30 fps):** ⏎ `/home/user/mapas-multimedia/salidas/2026-10-15 · El Esequibo Venezuela contra Guyana/El Esequibo Venezuela contra Guya
+ 1781 s  fin: 
+ 1781 s  FIN

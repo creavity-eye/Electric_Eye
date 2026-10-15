@@ -1,0 +1,49 @@
+{
+ "video": "/home/user/mapas-multimedia/salidas/2026-10-15 · El Esequibo Venezuela contra Guyana/El Esequibo Venezuela contra Guyana · versión 3.mp4",
+ "proyecto": "El Esequibo: Venezuela contra Guyana",
+ "formato": "360×640",
+ "duracion": 30,
+ "hojas": {
+  "porHoja": 10,
+  "columnas": 10,
+  "fps": 4,
+  "total": 120,
+  "archivos": 12,
+  "segundosPorHoja": 2.5
+ },
+ "fotogramas": {
+  "carpeta": "Fotogramas",
+  "total": 120
+ },
+ "calidad": {
+  "movimientoMedio": 3.76,
+  "saltos": [
+   {
+    "t": 24.5,
+    "intensidad": 3.1
+   }
+  ],
+  "hervor": {
+   "mediana": 4.783,
+   "p90": 8.12
+  },
+  "reflejo": [],
+  "ciudadesTapadas": [
+   {
+    "ciudad": "Georgetown",
+    "rotulo": "ESEQUIBO",
+    "desde": 6.75,
+    "hasta": 11.75
+   }
+  ],
+  "rotulosBajoPanel": [
+   {
+    "rotulo": "ESEQUIBO",
+    "panel": "el nombre de GUYANA",
+    "desde": 6.75,
+    "hasta": 11.75
+   }
+  ]
+ },
+ "tarjeta": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+}
