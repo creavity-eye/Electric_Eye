@@ -24,6 +24,13 @@ registro de CaspianReport). Los valores de esta guía están medidos en 263 foto
    que no se distinguen, saltos y reflejos. Para ver un instante en grande, `vista_previa` en ese segundo. Corrige, exporta
    otra vez y vuelve a revisar (máx. 2 vueltas). El usuario no revisa por ti: solo se entrega un vídeo revisado entero,
    con la lista de lo que se corrigió.
+8. **Cada versión sube la nota de dirección.** Al ver la última página, `revisar_video` puntúa la pieza por criterios
+   (foco, contenido, legibilidad, ritmo, cierre; 0–10) y la compara con la versión anterior. Después llámala con
+   `problemas`: los 3 problemas de dirección más graves que viste tú (segundo y qué cambiar). Con los automáticos forman
+   los 3 «deberes» de la versión siguiente: atácalos primero (no retoques detalles), mira con `vista_previa` el segundo
+   exacto de cada uno y exporta. `exportar_video` no lanza la versión 2 o 3 sin esas vistas o si los problemas
+   automáticos siguen igual; si uno no tiene arreglo (falta el dato con fuente), pásale `justificacion` y dilo en el
+   informe. Lo prometido en el plan (cada cifra) tiene que estar en pantalla o salir del plan con una explicación.
 
 ## Rótulos
 
@@ -135,8 +142,14 @@ registro de CaspianReport). Los valores de esta guía están medidos en 263 foto
   Sin cifra verificable, no hay columna. Altura proporcional entre columnas; a zoom 5–6, 40–200 km de altura y 15–40 km
   de radio; separadas al menos 2,5 radios. No pongas un `texto` encima de una columna (sale dos veces).
 - `titulo` para el gancho (0,3–3,5 s). Pocas palabras, en mayúsculas.
-- **Trama** (`trama: true` en `zona` o `territorio`): rayado para control disputado, guerrilla o zona reclamada. Con
+- **Trama** (`trama: true` en `zona` o `territorio`): rayado para control disputado, guerrilla o presencia. Con
   `color2`, rayas de los dos bandos. Regla: color liso = control; rayado = disputa o presencia.
+- **Territorio reclamado = su polígono real, nunca un círculo.** Búscalo con `listar_capas({buscar: "Belice"})` (español
+  o inglés, o el país que reclama: «Guatemala») y ponlo con `anadir_capa` («disputados», `filtro.categorias` con la
+  categoría que devuelve, `estilo.trama: true`). La búsqueda da también su área («≈ 8.000 km²», medida sobre el
+  polígono): es la cifra del plano. Si no está en la capa, el país entero con trama (`territorio` con `trama` y bando).
+  Una `zona` circular rayada con «zona reclamada (aprox.)» inventa la forma y el tamaño: revisar_proyecto lo marca como fallo
+  (Guatemala y Belice, 15-10).
 - **Situación** (`situacion`): globo pequeño en una esquina para un lugar que el público no ubica (Malaca, Apure,
   Natanz), en los primeros 2–6 s. Esquina libre de acción.
 - **Cifra** (`cifra`): número grande que cuenta hasta su `valor`. 3–4 s. Solo con cifras que dé el usuario, y con la

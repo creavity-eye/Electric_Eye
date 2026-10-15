@@ -2,7 +2,7 @@
 // Conector MCP de Electric Eye: le da a Claude (app de escritorio o Claude Code) las
 // herramientas para dirigir el editor. Habla con la pestaña abierta a través del puente
 // local (puente.mjs). Si el puente no está en marcha, lo arranca aquí mismo.
-import {existsSync, readdirSync, readFileSync, writeFileSync, mkdirSync} from 'node:fs';
+import {existsSync, readdirSync, readFileSync, statSync, writeFileSync, mkdirSync} from 'node:fs';
 import {dirname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {randomUUID} from 'node:crypto';
@@ -197,6 +197,125 @@ const creditoCapa = (c) => {
 const avisoLicencia = (c) => /\bNC\b|no comercial|non-?commercial/i.test(c.licencia ?? '') ? `"${c.id}" es de uso NO comercial (${c.licencia}).`
   : /\bND\b|sin derivadas/i.test(c.licencia ?? '') ? `"${c.id}" no admite obras derivadas (${c.licencia}).`
     : /BY-SA/i.test(c.licencia ?? '') ? `"${c.id}" es ${c.licencia}: el vídeo hereda la licencia si se distribuye.` : null;
+
+// ── Búsqueda dentro de una capa por categoría (Territorios en disputa) ──────────────────
+// Guatemala y Belice (15-10): para «qué reclama Guatemala» el director buscó «Belice», no lo encontró y puso un círculo
+// rayado de 45 km «aproximado», aunque la capa trae «Belize» (el sur de Belice que reclama Guatemala) y «Sapodilla Cayes»
+// («Claimed by Honduras and Guatemala»). La categoría va en inglés (Natural Earth, la usa el filtro del editor) y el país
+// reclamante solo sale en la nota. Ahora se busca en español e inglés, por nombre, categoría y por el país de la nota.
+const capasLeidas = new Map();
+const leerCapa = (c) => {
+  if (!capasLeidas.has(c.id)) {
+    try {
+      capasLeidas.set(c.id, JSON.parse(readFileSync(join(RAIZ, 'public', c.archivo), 'utf8')));
+    } catch {
+      capasLeidas.set(c.id, null);
+    }
+  }
+  return capasLeidas.get(c.id);
+};
+const sinBom = (s) => String(s ?? '').replace(/﻿/g, '');
+// Abreviaturas de las notas de Natural Earth que no son nombres de país del índice.
+const ALIAS_NOTAS = {GBR: ['u.k.', 'uk'], USA: ['u.s.a.', 'u.s.a', 'usa'], ARE: ['uae'], AZE: ['azer.'], PHL: ['the philippines']};
+/** Nombres (español, inglés y abreviaturas de las notas) del país que nombra la consulta, o [] si no es un país. */
+const nombresDePais = (q) => {
+  const c = limpiar(q);
+  const pais = LUGARES.find((l) => l.tipo === 'pais' && l.clave === c) ??
+    (c.length >= 4 ? LUGARES.find((l) => l.tipo === 'pais' && l.clave.startsWith(c)) : null);
+  if (!pais) return [];
+  return [...new Set([...LUGARES.filter((l) => l.tipo === 'pais' && l.iso === pais.iso).map((l) => l.clave), ...(ALIAS_NOTAS[pais.iso] ?? [])])];
+};
+/** Área en km² de un (Multi)Polígono sobre la esfera (para dar una cifra verificable: «≈ 8.000 km², medido sobre el mapa»). */
+const areaKm2 = (g) => {
+  const R = 6371.0088, r = Math.PI / 180;
+  const anillo = (a) => {
+    let s = 0;
+    for (let i = 0; i + 1 < a.length; i++) s += (a[i + 1][0] - a[i][0]) * r * (2 + Math.sin(a[i][1] * r) + Math.sin(a[i + 1][1] * r));
+    return Math.abs((s * R * R) / 2);
+  };
+  const polis = g?.type === 'Polygon' ? [g.coordinates] : g?.type === 'MultiPolygon' ? g.coordinates : [];
+  return polis.reduce((t, p) => t + anillo(p[0]) - p.slice(1).reduce((h, x) => h + anillo(x), 0), 0);
+};
+const redondearKm2 = (km2) => (km2 >= 10000 ? Math.round(km2 / 1000) * 1000 : km2 >= 1000 ? Math.round(km2 / 100) * 100 : Math.round(km2));
+// «8.000», no «8000»: toLocaleString('es-ES') no agrupa los números de cuatro cifras.
+const miles = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+/**
+ * Entradas de una capa que encajan con la consulta: por categoría (la del filtro), nombre en español o inglés, o por el
+ * país que la administra o la reclama según la nota. Agrupadas por categoría, con su área y su caja.
+ */
+const buscarEnCapa = (c, consulta) => {
+  const d = leerCapa(c);
+  const campoCat = c.campos?.categoria;
+  if (!d || !campoCat) return [];
+  const q = limpiar(sinBom(consulta));
+  if (!q) return [];
+  const paises = nombresDePais(consulta);
+  const conPalabra = (texto, t) => new RegExp(`(^|[^a-z0-9])${t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}($|[^a-z0-9])`).test(texto);
+  const grupos = new Map();
+  for (const f of d.features) {
+    const p = f.properties ?? {};
+    const cat = String(p[campoCat] ?? '');
+    const nombres = [p[c.campos?.nombre ?? 'nombre'], p.nombre, p.nombre_en, cat].map((x) => limpiar(sinBom(x))).filter(Boolean);
+    const nota = limpiar(p.nota ?? '');
+    let como = null;
+    if (nombres.some((n) => n === q)) como = 'nombre';
+    else if (q.length >= 3 && nombres.some((n) => n.includes(q))) como = 'nombre';
+    else if (paises.some((n) => nombres.some((x) => conPalabra(x, n)))) como = 'nombre';
+    else if (paises.some((n) => conPalabra(nota, n))) como = 'nota';
+    else if (q.length >= 4 && nota.includes(q)) como = 'nota';
+    if (!como) continue;
+    const g = grupos.get(cat) ?? {categoria: cat, nombre: sinBom(p.nombre ?? cat), ...(p.nombre_en ? {nombre_en: sinBom(p.nombre_en)} : {}),
+      ...(p.nota ? {nota: p.nota} : {}), como, km2: 0, caja: [180, 90, -180, -90]};
+    if (f.geometry && /Polygon/.test(f.geometry.type)) g.km2 += areaKm2(f.geometry);
+    const marcar = (x) => {
+      if (typeof x[0] === 'number') {
+        g.caja = [Math.min(g.caja[0], x[0]), Math.min(g.caja[1], x[1]), Math.max(g.caja[2], x[0]), Math.max(g.caja[3], x[1])];
+      } else x.forEach(marcar);
+    };
+    if (f.geometry) marcar(f.geometry.coordinates);
+    grupos.set(cat, g);
+  }
+  return [...grupos.values()].sort((a, b) => (a.como === 'nombre' ? 0 : 1) - (b.como === 'nombre' ? 0 : 1)).map((g) => ({
+    categoria: g.categoria, nombre: g.nombre, ...(g.nombre_en ? {nombre_en: g.nombre_en} : {}), ...(g.nota ? {nota: g.nota} : {}),
+    encontrado_por: g.como === 'nombre' ? 'nombre o categoría' : 'país de la nota (administra o reclama)',
+    ...(g.km2 >= 1 ? {area: `≈ ${miles(redondearKm2(g.km2))} km²`, area_fuente: 'medido sobre el polígono de la capa'} : {}),
+    caja: g.caja.map((x) => Math.round(x * 100) / 100),
+    centro: [Math.round((g.caja[0] + g.caja[2]) * 50) / 100, Math.round((g.caja[1] + g.caja[3]) * 50) / 100],
+  }));
+};
+/**
+ * Traduce lo que pide el filtro «categorias» a las categorías reales de la capa: «Belice», «Belize», «Guatemala» o
+ * «Cayos Sapodilla» → «Belize», «Sapodilla Cayes». Sin esto el filtro no casaba y la capa salía vacía sin avisar.
+ */
+const resolverCategorias = (c, pedidas) => {
+  const d = leerCapa(c);
+  const campoCat = c.campos?.categoria;
+  if (!d || !campoCat) return {categorias: pedidas.map(String), avisos: []};
+  const reales = new Set(d.features.map((f) => String(f.properties?.[campoCat] ?? '')));
+  const categorias = [];
+  const avisos = [];
+  for (const q of pedidas.map(String)) {
+    if (reales.has(q)) {
+      categorias.push(q);
+      continue;
+    }
+    const exacta = [...reales].find((r) => limpiar(sinBom(r)) === limpiar(q));
+    // Por nombre o país solo en capas cuya categoría ES el territorio (conflicto); en ciudades la categoría es «capital»
+    // y filtrar por ella pondría todas las capitales.
+    // Si algo se llama así («Belice» → «Belize»), solo eso; si no, lo que ese país administra o reclama («Guatemala»).
+    const r = exacta || c.grupo !== 'conflicto' ? [] : buscarEnCapa(c, q);
+    const porNombre = r.filter((x) => x.encontrado_por === 'nombre o categoría');
+    const halladas = exacta ? [exacta] : (porNombre.length ? porNombre : r).map((x) => x.categoria);
+    if (!halladas.length) {
+      const lista = reales.size <= 30 ? ` Categorías: ${[...reales].map((x) => `«${sinBom(x)}»`).join(', ')}.` : '';
+      throw new Error(`La capa «${c.id}» no tiene la categoría «${q}» (ni en español, ni en inglés, ni como país de una nota).${lista} ` +
+        `Busca con listar_capas({buscar: "…"}) antes de decir que no está.`);
+    }
+    categorias.push(...halladas);
+    if (!exacta) avisos.push(`Filtro «${q}» → ${halladas.map((x) => `«${x}»`).join(', ')} (categorías reales de «${c.id}»).`);
+  }
+  return {categorias: [...new Set(categorias)], avisos};
+};
 
 /**
  * Elemento completo a partir de lo que pide el director. `ctx` = {p (proyecto actual), avisos[], creditos[]}: la
@@ -413,9 +532,12 @@ const completar = async (e, ctx = {p: {camara: [], estilo: 'atlas'}, avisos: [],
       const aviso = avisoLicencia(c);
       if (aviso) ctx.avisos.push(aviso);
       const f = e.filtro ?? {};
+      // Categorías en español, en inglés o por país («Belice», «Guatemala») → las reales de la capa (ver resolverCategorias).
+      const cats = f.categorias?.length ? resolverCategorias(c, f.categorias) : null;
+      if (cats) ctx.avisos.push(...cats.avisos);
       const filtro = {
         ...(f.paises?.length ? {paises: f.paises.map((q) => resolverIso(q).iso)} : {}),
-        ...(f.categorias?.length ? {categorias: f.categorias.map(String)} : {}),
+        ...(cats ? {categorias: cats.categorias} : {}),
         ...(Array.isArray(f.caja) && f.caja.length === 4 ? {caja: f.caja.map(Number)} : {}),
         ...(f.minimo != null ? {minimo: Number(f.minimo)} : {}),
         ...(f.maximo != null ? {maximo: Math.max(1, Math.round(Number(f.maximo)))} : {}),
@@ -799,7 +921,8 @@ servidor.registerTool('anadir_elementos', {
   title: 'Añadir elementos', description: 'Añade países, frentes (territorio, con trama para control disputado), fichas 3D ' +
     '(hexagono|unidad; con bandera ISO-3), hileras de fichas a lo largo de un frente (hilera: 8–30 fichas solapadas), fichas ' +
     'de líder (lider: pais + cargo, o nombre) y de emblema (emblema: icono + rotulo), pines, rutas (con movil 3D), textos, ' +
-    'zonas (area|objetivo = diana|radar, trama para guerrilla o disputa), títulos, columnas 3D, foco (no en el atlas), ' +
+    'zonas (area|objetivo = diana|radar, trama para guerrilla o presencia; un territorio reclamado NO es un círculo: capa ' +
+    '«disputados» o territorio del país entero con trama), títulos, columnas 3D, foco (no en el atlas), ' +
     'trafico (muchos barcos 3D por un corredor), situacion (globo pequeño en una esquina), apagon (estilo luces), cifra ' +
     '(solo con cifras del usuario), recortes de archivo (foto en marco: ruta o url), gráficos de barras y capas temáticas ' +
     '(capa: id del catálogo, como en anadir_capa). Colores: hex o ' +
@@ -813,11 +936,32 @@ servidor.registerTool('anadir_elementos', {
 servidor.registerTool('listar_capas', {
   title: 'Listar capas temáticas', description: 'Catálogo de capas temáticas con datos reales (ríos, población, comercio marítimo, ' +
     'bosques, clima, infraestructura…), por grupos: id, nombre, tipo (lineas|areas|puntos|flujos|calor), campos (valor, nombre, ' +
-    'categoria), fuente, licencia y notas. Úsalo antes de anadir_capa.',
-  inputSchema: {grupo: z.enum(['agua', 'poblacion', 'economia', 'naturaleza', 'clima', 'conflicto', 'infraestructura']).optional()},
-}, async ({grupo}) => {
+    'categoria), fuente, licencia y notas. Úsalo antes de anadir_capa. Con "buscar" (español o inglés: un territorio, ' +
+    '«Belice», «Cachemira», o un país que lo reclame o administre, «Guatemala») busca DENTRO de las capas con categorías ' +
+    'del grupo conflicto («disputados») y devuelve la categoría exacta para el filtro, la nota (quién administra y quién reclama), ' +
+    'el área en km² medida sobre el polígono (cifra verificable) y su caja. Búscalo SIEMPRE antes de decir que un ' +
+    'territorio en disputa no está.',
+  inputSchema: {grupo: z.enum(['agua', 'poblacion', 'economia', 'naturaleza', 'clima', 'conflicto', 'infraestructura']).optional(),
+    buscar: z.string().optional().describe('territorio o país (español o inglés) que buscar dentro de las capas')},
+}, async ({grupo, buscar: consulta}) => {
   const cat = catalogoCapas().filter((c) => !grupo || c.grupo === grupo);
   if (!cat.length) return texto('No hay capas en el catálogo (public/data/tematicas/catalogo.json).');
+  if (consulta) {
+    // Solo capas de conflicto (su categoría es el territorio: sirve de filtro) y que no pesen demasiado.
+    const conCat = cat.filter((c) => c.grupo === 'conflicto' && c.campos?.categoria && c.campos?.nombre && c.archivo && (() => {
+      try {
+        return statSync(join(RAIZ, 'public', c.archivo)).size < 8e6;
+      } catch {
+        return false;
+      }
+    })());
+    const hallado = conCat.map((c) => ({capa: c.id, nombre: c.nombre, coincidencias: buscarEnCapa(c, consulta).slice(0, 10)}))
+      .filter((x) => x.coincidencias.length);
+    if (!hallado.length) return texto(`Nada que encaje con «${consulta}» en las capas con categorías (${conCat.map((c) => c.id).join(', ')}). ` +
+      'Prueba el nombre en inglés o el país que lo reclama; si tampoco, dilo en una línea y sigue sin ese dato.');
+    return texto({buscar: consulta, hallado, como_usarlo: 'anadir_capa({capa, filtro: {categorias: [categoria]}, estilo: {trama: true}}). ' +
+      'El área es una cifra propia verificable: en pantalla con «≈» y «medido sobre el mapa (Natural Earth)».'});
+  }
   return texto(cat.map((c) => ({id: c.id, nombre: c.nombre, grupo: c.grupo, tipo: c.tipo, campos: c.campos, fuente: c.fuente,
     licencia: c.licencia, ...(c.notas ? {notas: c.notas} : {}), credito: creditoCapa(c), ...(avisoLicencia(c) ? {aviso: avisoLicencia(c)} : {})})));
 });
@@ -860,6 +1004,9 @@ servidor.registerTool('anadir_capa', {
     'Trama: solo en capas de una clase (manglares); en las de clases se ignora (muaré en perspectiva). Rutas marítimas: ' +
     'ninguna entra en el golfo Pérsico (acaban en el estrecho de Ormuz); para una historia del Golfo añade un elemento ruta propio dentro. Filtro por países: los territorios cuentan aparte; en la Amazonia ' +
     'incluye GUF (Guayana Francesa, de Francia) o quedará un hueco. ' +
+    'Territorios en disputa (capa «disputados»): filtro categorias acepta la categoría, el nombre en español o inglés o el ' +
+    'país que lo reclama o administra («Belice», «Guatemala» → «Belize», «Sapodilla Cayes»); con estilo {trama: true}. Para ' +
+    'un reclamo es esto (o el país entero con trama), nunca una zona circular. ' +
     'Color: hex o bando; vacío = el sobrio de su tipo.',
   inputSchema: {
     capa: z.string().describe('id del catálogo'), nombre: z.string().optional(), color: z.string().optional(),
@@ -1134,6 +1281,22 @@ servidor.registerTool('borrar_elementos', {
 const MAX_VERSIONES = Number(process.env.EE_MAX_VERSIONES) || 3;
 let versiones = 0;
 let revisada = new Set(); // páginas de revisar_video vistas de la última versión
+// Ciclo de versiones (Guatemala y Belice, 15-10: tres versiones que apenas mejoraban). Al terminar de revisar una versión,
+// revisar_video fija sus 3 problemas de dirección más graves (los del director, que ve los fotogramas, y los de
+// evaluarDireccion) como «deberes» de la siguiente; exportar_video no lanza la siguiente sin haber mirado con vista_previa
+// el segundo exacto de cada uno y sin que los automáticos hayan bajado (o una justificación que irá al informe).
+const direccionPorVersion = []; // [{version, total, puntuacion, deberes}]
+let deberes = []; // los 3 problemas a resolver en la próxima versión
+let problemasDirector = null; // los que el director da en revisar_video({problemas}) para la versión revisada
+let vistasDesdeExport = []; // segundos mirados con vista_previa desde la última exportación
+let revisionCompleta = false; // ¿se vieron todas las páginas de revisar_video de la última versión?
+const justificaciones = []; // deberes que el director decidió no corregir, con su motivo (para el informe)
+/** Estado de cada deber de la versión anterior frente a la evaluación actual. */
+const estadoDeberes = (previos, ev) => previos.map((d) => {
+  if (d.director) return {...d, estado: 'compruébalo en el fotograma de ese segundo de la versión nueva'};
+  const ahora = ev.problemas.find((x) => x.clave === d.clave);
+  return {...d, estado: !ahora ? 'resuelto' : ahora.n < d.n ? `mejorado (${d.n} → ${ahora.n})` : 'SIN CORREGIR'};
+});
 const TOPE = {vista: Number(process.env.EE_TOPE_VISTAS) || 6, hoja: Number(process.env.EE_TOPE_HOJAS) || 2};
 const usadas = {vista: 0, hoja: 0};
 const topeAlcanzado = (tipo) => {
@@ -1148,9 +1311,12 @@ servidor.registerTool('vista_previa', {
   title: 'Vista previa', description: 'Renderiza el fotograma del segundo t con la calidad final y te devuelve la imagen para revisarla.',
   inputSchema: {t: z.number().optional(), maxAncho: z.number().default(1280)},
 }, async ({t, maxAncho}) => {
-  const tope = topeAlcanzado('vista');
+  // Mirar el segundo de un deber de la versión anterior es obligatorio (exportar_video lo exige): no gasta del tope.
+  const obligada = t != null && deberes.some((d) => d.segundo != null && Math.abs(d.segundo - t) <= 1);
+  const tope = obligada ? null : topeAlcanzado('vista');
   if (tope) return tope;
   const r = await orden('capturar', {t, maxAncho}, 180000);
+  vistasDesdeExport.push(Number(r.t ?? t));
   const [cabecera, datos] = r.imagen.split(',');
   return {content: [
     {type: 'image', data: datos, mimeType: cabecera.includes('png') ? 'image/png' : 'image/jpeg'},
@@ -1192,15 +1358,43 @@ servidor.registerTool('exportar_png', {
 });
 
 servidor.registerTool('exportar_video', {
-  title: 'Exportar vídeo', description: 'Lanza el render del vídeo completo en segundo plano (navegador oculto: el usuario puede cerrar la pestaña) y responde al momento, con el tiempo estimado (estimado.texto). Llama antes a revisar_proyecto (sin fallos) y a estimar_render. Consulta el avance con estado_exportacion hasta que la fase sea "listo"; entonces da al usuario la ruta del archivo.',
-}, async () => {
+  title: 'Exportar vídeo', description: 'Lanza el render del vídeo completo en segundo plano (navegador oculto: el usuario puede cerrar la pestaña) y responde al momento, con el tiempo estimado (estimado.texto). Llama antes a revisar_proyecto (sin fallos) y a estimar_render. Consulta el avance con estado_exportacion hasta que la fase sea "listo"; entonces da al usuario la ruta del archivo. Versión 2 y 3: solo se lanza si atacas los 3 problemas que dejó revisar_video (deberes) y miraste antes su segundo con vista_previa; si uno no tiene arreglo, pasa "justificacion".',
+  inputSchema: {justificacion: z.string().optional().describe('solo versión 2 o 3: por qué un problema de los "deberes" no se ' +
+    'corrige (p. ej. «no hay dato con fuente del área»); va al informe del usuario')},
+}, async ({justificacion} = {}) => {
   // Máximo 3 versiones por encargo: la 1.ª y hasta 2 corregidas tras revisar sus fotogramas. Ni bucles eternos ni
   // entregas sin revisar.
   if (versiones >= MAX_VERSIONES) return texto(`Ya hay ${MAX_VERSIONES} versiones de esta pieza: no exportes más. Entrega la ` +
     'mejor al usuario y dile en el informe qué queda sin corregir.');
+  // Versión 2 o 3: tiene que atacar los 3 problemas que dejó la revisión de la anterior (Guatemala y Belice: tres versiones
+  // casi iguales, cada una retocando detalles). Se exige mirar su segundo exacto y que los automáticos hayan bajado.
+  if (versiones > 0 && (!revisionCompleta || problemasDirector === null) && !justificacion) {
+    return texto({exportado: false, version: `${versiones + 1} de ${MAX_VERSIONES} (no lanzada)`, que_hacer: `Revisa entera la versión ` +
+      `${versiones} con revisar_video (todas las páginas y luego {problemas}) antes de exportar otra: la nueva tiene que corregir lo que veas.`});
+  }
+  if (versiones > 0 && deberes.length) {
+    const sinMirar = [...new Set(deberes.filter((d) => d.segundo != null && !vistasDesdeExport.some((t) => Math.abs(t - d.segundo) <= 1))
+      .map((d) => d.segundo))];
+    // Sin el render nuevo no hay medida de rótulos tapados: la legibilidad aquí solo cuenta lo que ve revisar_proyecto.
+    const ev = evaluarDireccion(await proyectoActual(), {plan: planEscrito});
+    const igual = estadoDeberes(deberes.filter((d) => !d.director), ev).filter((d) => d.estado === 'SIN CORREGIR');
+    if (sinMirar.length || (igual.length && !justificacion)) {
+      return texto({exportado: false, version: `${versiones + 1} de ${MAX_VERSIONES} (no lanzada)`,
+        ...(sinMirar.length ? {mira_antes: `vista_previa en los segundos ${sinMirar.join(', ')}: comprueba en el fotograma que el ` +
+          'problema de ese segundo ya no está.'} : {}),
+        ...(igual.length ? {sin_corregir: igual.map((d) => `${d.problema} → ${d.cambio}`),
+          que_hacer: 'Corrígelos en el proyecto (revisar_proyecto te da la puntuación) o, si de verdad no se puede (falta un dato ' +
+            'con fuente), vuelve a llamar a exportar_video con "justificacion".'} : {}),
+        puntuacion_ahora: ev.total, antes: direccionPorVersion.find((x) => x.version === versiones)?.total ?? null});
+    }
+    if (justificacion && igual.length) justificaciones.push(`v${versiones + 1}: ${igual.map((d) => d.problema).join('; ')} — ${justificacion}`);
+  }
   const r = await orden('exportar_video');
   versiones++;
   revisada = new Set();
+  problemasDirector = null;
+  vistasDesdeExport = [];
+  revisionCompleta = false;
   usadas.vista = 0; // tras exportar, unas pocas vistas para comprobar las correcciones
   usadas.hoja = 0;
   return texto({...r, version: `${versiones} de ${MAX_VERSIONES}`, despues: 'Cuando la fase sea "listo", revisar_video página a ' +
@@ -1517,8 +1711,8 @@ export const revisarProyecto = (p) => {
   for (const r of els.filter((x) => x.tipo === 'ruta' && x.flecha !== false &&
     /(frontera|l[ií]nea|lac\b|loc\b|frente|demarcaci|limite|límite|paralelo)/i.test(`${x.nombre ?? ''} ${x.texto ?? ''}`))) {
     fallos.push(`«${r.nombre}» parece una frontera o línea de control dibujada como ruta con flecha: una frontera no tiene ` +
-      'dirección y a mano se inventa el trazado. Usa una época o capa con el trazado real; si no hay, marca la zona en disputa ' +
-      'con una zona en trama (con bando) y quita la línea.');
+      'dirección y a mano se inventa el trazado. Usa una época o capa con el trazado real (la de territorios en disputa: ' +
+      'listar_capas({buscar}) en español o inglés); si no está, el territorio del país entero con trama (con bando) y quita la línea.');
   }
   // Cierre mudo: los últimos 2 s sin ningún texto, título ni cifra en pantalla (el mapa se queda callado al final).
   const durTotal = p.duracion ?? 0;
@@ -1536,7 +1730,8 @@ export const revisarProyecto = (p) => {
       return null;
     }
   };
-  for (const c of els.filter((x) => x.tipo === 'capa' && tipoCapa(x) === 'areas')) {
+  // Los territorios en disputa no tienen clases ni leyenda propia: van encima del país a propósito (rayado = reclamo).
+  for (const c of els.filter((x) => x.tipo === 'capa' && x.capa !== 'disputados' && tipoCapa(x) === 'areas')) {
     const pais = els.find((x) => x.tipo === 'pais' && (x.opacidad ?? 1) > 0.3 && coinciden(x, c));
     if (pais) {
       fallos.push(`La capa «${c.nombre ?? c.capa ?? c.id}» coincide en el tiempo con el país «${pais.nombre ?? pais.iso}» relleno de color: ` +
@@ -1557,6 +1752,30 @@ export const revisarProyecto = (p) => {
     fallos.push(`${sinBando.length} países en color sin «bando»: ponles bando (qué significa ese color, p. ej. «Irán y sus aliados», ` +
       '«Monarquías del Golfo») para que la leyenda lo explique.');
   }
+  // Un reclamo territorial dibujado como círculo: Guatemala y Belice (15-10) puso para «qué reclama Guatemala» una zona
+  // circular rayada de 45 km junto a Punta Gorda con el título «ZONA RECLAMADA (APROX.)», cuando la capa «disputados» trae
+  // el polígono real («Belize», ≈ 8.000 km²). Un círculo no tiene la forma ni el tamaño del territorio: es contenido falso.
+  // Se mira el texto de la zona, los títulos y textos que coinciden con ella (o empiezan a ±1,5 s) y el bando de la
+  // leyenda de su color.
+  const RECLAMO = /reclam|disput|litigi|contencios|soberan|anex|ocupad|claim|territorio en juego/i;
+  for (const z of els.filter((x) => x.tipo === 'zona' && (x.estilo === 'area' || x.trama) && x.estilo !== 'radar' && x.estilo !== 'objetivo')) {
+    const propio = [z.nombre, z.texto, z.etiqueta, z.bando].filter(Boolean).join(' ');
+    const cerca = els.filter((x) => ['titulo', 'texto', 'cifra', 'pin'].includes(x.tipo) &&
+      (coinciden(x, z) || Math.abs((x.desde ?? 0) - (z.desde ?? 0)) <= 1.5))
+      .map((x) => [x.texto, x.subtitulo, x.etiqueta].filter(Boolean).join(' — '));
+    const colores = [z.color, z.color2].filter(Boolean).map((c) => String(c).toLowerCase());
+    const leyenda = els.some((x) => x.tipo === 'leyenda')
+      ? els.filter((x) => ['pais', 'territorio'].includes(x.tipo) && x.bando && colores.includes(String(x.color ?? '').toLowerCase()))
+        .map((x) => x.bando)
+      : [];
+    const motivo = [propio, ...cerca, ...leyenda].find((t) => RECLAMO.test(t));
+    if (motivo) {
+      fallos.push(`«${z.nombre ?? 'Zona'}» (círculo de ${z.radioKm ?? '?'} km, ${z.desde ?? 0}–${z.hasta ?? 'fin'} s) representa un ` +
+        `reclamo o disputa («${String(motivo).slice(0, 70)}»): un círculo no es el territorio reclamado. Usa la capa de territorios ` +
+        'en disputa (listar_capas({buscar: "<territorio o país>"}) en español o inglés → anadir_capa «disputados» con su categoría ' +
+        'y trama; da su área en km² con «≈») o el país entero con trama (territorio con trama y bando), no un círculo.');
+    }
+  }
   // Colores sin leyenda: el espectador no sabe qué significa el naranja de Yemen.
   const coloreados = els.filter((x) => ['pais', 'territorio', 'zona'].includes(x.tipo) && x.color && (x.tipo !== 'zona' || x.estilo === 'area'));
   if (coloreados.length && !els.some((x) => x.tipo === 'leyenda')) {
@@ -1564,6 +1783,175 @@ export const revisarProyecto = (p) => {
       'cada color) para que se sepa qué significa cada color.');
   }
   return fallos;
+};
+
+// ── Lo prometido en el plan ───────────────────────────────────────────────────────────
+// Guatemala y Belice (15-10): el plan prometía los km² que reclama Guatemala y el vídeo no dio ninguna cifra de área; nadie
+// lo notó porque el revisor no veía el plan. Cada cifra del plan (número o unidad prometida, «km²», «%», «millones»…)
+// tiene que estar en pantalla o salir del plan (escribir_plan otra vez, y el informe dice por qué).
+const UNIDADES_PLAN = [
+  [/km²|km2|kilometros cuadrados/, 'km²'], [/%|por ciento/, '%'], [/\bmillones\b/, 'millones'],
+  [/\bhabitantes\b/, 'habitantes'], [/\btoneladas\b/, 'toneladas'], [/\bbarriles\b/, 'barriles'], [/\bmw\b|megavatios/, 'MW'],
+  [/\bdolares\b|us\$/, 'dólares'], [/\bkm\b(?!²)|kilometros(?! cuadrados)/, 'km'],
+];
+const normalizarCifras = (s) => limpiar(s).replace(/km2\b/g, 'km²').replace(/(\d)[.\s  ](?=\d{3}\b)/g, '$1');
+export const revisarPlan = (plan, p) => {
+  if (!plan) return [];
+  const els = (p.elementos ?? []).filter((e) => !e.oculto);
+  const montaje = normalizarCifras([p.fuente, ...els.flatMap((e) => [e.texto, e.subtitulo, e.etiqueta, e.nombre, e.pie, e.titulo,
+    e.conclusion, e.unidad, e.sufijo, e.prefijo, e.valor != null ? String(e.valor) : '',
+    ...(e.barras ?? []).flatMap((b) => [b.etiqueta, String(b.valor)])])].filter(Boolean).join(' | '));
+  const fallos = [];
+  const lineas = String(plan).split(/\n+/).map((l) => l.trim()).filter(Boolean);
+  for (const original of lineas) {
+    // Fuera lo que es del montaje y no del contenido: numeración del plano, segundos, formato (16:9) y duración.
+    const l = normalizarCifras(original.replace(/^\s*\d+\s*[.)-]\s*/, ''))
+      .replace(/\b\d{1,2}:\d{1,2}\b/g, ' ')
+      .replace(/\d+(?:[.,]\d+)?\s*[–-]\s*\d+(?:[.,]\d+)?\s*(?:s|seg|segundos)\b/g, ' ')
+      .replace(/\d+(?:[.,]\d+)?\s*(?:s|seg|segundos|planos?|lineas|fps|px|versiones)\b/g, ' ');
+    const corta = original.length > 90 ? `${original.slice(0, 87)}…` : original;
+    const faltan = [];
+    for (const m of l.matchAll(/\d+(?:[.,]\d+)?/g)) {
+      const n = m[0];
+      if (n.length < 2) continue; // «2 países», «3 bandos»: demasiado ambiguo para exigirlo
+      if (!new RegExp(`(^|[^0-9])${n.replace(/[.,]/g, '[.,]')}($|[^0-9])`).test(montaje)) faltan.push(n);
+    }
+    // Unidades prometidas sin cifra («cuántos km² reclama»): en pantalla debe haber un número con esa unidad.
+    for (const [re, nombre] of UNIDADES_PLAN) {
+      if (!re.test(l)) continue;
+      if (new RegExp(`\\d\\s*(?:${re.source})`).test(l)) continue; // ese número ya se exige arriba
+      if (!new RegExp(`\\d[\\d.,]*\\s*(?:${re.source})`).test(montaje)) faltan.push(nombre);
+    }
+    if (faltan.length) {
+      fallos.push(`El plan prometía ${[...new Set(faltan)].map((x) => `«${x}»`).join(', ')} («${corta}») y no está en pantalla: ` +
+        'ponlo con su fuente (listar_capas({buscar}) da áreas en km², medir da distancias) o, si no hay dato fiable, reescribe el ' +
+        'plan con escribir_plan sin esa promesa y di en el informe por qué no está.');
+    }
+  }
+  return fallos;
+};
+
+// ── Dirección: puntuación por criterios y los 3 problemas más graves ────────────────────
+// Guatemala y Belice (15-10): tres versiones, 3–5/10 para un revisor independiente, y cada versión corregía detalles
+// (un rótulo que pisaba) sin tocar lo que hundía la pieza: un círculo «aproximado» en vez del territorio, ninguna cifra con
+// unidad, planos de 8 s con solo un título abajo. Esto puntúa la pieza en cinco criterios (foco, contenido, legibilidad,
+// ritmo, cierre) y ordena sus problemas por gravedad, con qué cambiar y en qué segundo comprobarlo. revisar_video los
+// devuelve y la versión siguiente no se exporta sin atacarlos (ver exportar_video).
+const CRITERIOS = ['foco', 'contenido', 'legibilidad', 'ritmo', 'cierre'];
+export const evaluarDireccion = (p, {plan = null, fallos = null, calidad = null} = {}) => {
+  const els = (p.elementos ?? []).filter((e) => !e.oculto);
+  const dur = p.duracion ?? 0;
+  const problemas = [];
+  const anotar = (x) => problemas.push({n: 1, ...x});
+  // Planos: entre cortes de cámara.
+  const cortes = [...new Set((p.camara ?? []).filter((k) => k.corte && k.t > 0.2 && k.t < dur - 0.2).map((k) => +k.t.toFixed(2)))]
+    .sort((a, b) => a - b);
+  const bordes = [0, ...cortes, dur];
+  const planos = bordes.slice(1).map((b, i) => ({a: bordes[i], b})).filter((x) => x.b - x.a > 0.3);
+  const tramo = (x) => `${+x.a.toFixed(1)}–${+x.b.toFixed(1)} s`;
+  const medio = (x) => +((x.a + x.b) / 2).toFixed(1);
+  // Ritmo: CaspianReport corta cada 4–6 s; un plano de 8 s es un plano muerto.
+  const largos = planos.filter((x) => x.b - x.a > 7.5);
+  if (largos.length) {
+    anotar({clave: 'ritmo-planos-largos', criterio: 'ritmo', gravedad: largos.length >= 3 ? 2 : 1, n: largos.length,
+      peso: Math.min(5, 1.5 * largos.length), segundo: medio(largos[0]),
+      problema: `${largos.length} plano(s) de más de 7,5 s (${largos.map(tramo).join(', ')})`,
+      cambio: 'Pártelos con planos_de_camara en planos de 4–6 s: cada corte cambia rumbo 15–45° y escala, y estrena una pieza.'});
+  }
+  const cortos = planos.filter((x) => x.b - x.a < 2.5 && x.b < dur);
+  if (cortos.length) {
+    anotar({clave: 'ritmo-planos-cortos', criterio: 'ritmo', gravedad: 1, n: cortos.length, peso: cortos.length,
+      segundo: +cortos[0].a.toFixed(1), problema: `${cortos.length} plano(s) de menos de 2,5 s: no da tiempo a leerlos`,
+      cambio: 'Únelos al plano vecino (encadenar) o dales 4 s.'});
+  }
+  // Foco: un plano que solo estrena un título no enseña nada en el mapa.
+  const soloTitulo = planos.filter((x) => {
+    const nuevas = els.filter((e) => (e.desde ?? 0) >= x.a - 0.5 && (e.desde ?? 0) < x.b - 0.5 && e.tipo !== 'leyenda');
+    return nuevas.length && nuevas.every((e) => e.tipo === 'titulo');
+  });
+  if (soloTitulo.length) {
+    anotar({clave: 'foco-plano-solo-titulo', criterio: 'foco', gravedad: soloTitulo.length >= 2 ? 3 : 2, n: soloTitulo.length,
+      peso: Math.min(6, 2 * soloTitulo.length), segundo: medio(soloTitulo[0]),
+      problema: `${soloTitulo.length} plano(s) donde solo entra un título (${soloTitulo.map(tramo).join(', ')}): el mapa no enseña nada nuevo`,
+      cambio: 'Que cada plano estrene algo EN el mapa que pruebe lo que dice el título: el territorio (capa o país con trama), ' +
+        'un pin del lugar nombrado, una ruta o una cifra pegada a lo que mide.'});
+  }
+  const titulosMedio = els.filter((e) => e.tipo === 'titulo' && (e.desde ?? 0) > 6 && (e.desde ?? 0) < dur - 8);
+  if (titulosMedio.length >= 2) {
+    anotar({clave: 'foco-titulos-como-subtitulos', criterio: 'foco', gravedad: 2, n: titulosMedio.length,
+      peso: Math.min(4, titulosMedio.length), segundo: +((titulosMedio[0].desde ?? 0) + 1).toFixed(1),
+      problema: `${titulosMedio.length} títulos a mitad de vídeo usados como subtítulos: el ojo lee abajo y no mira el mapa`,
+      cambio: 'Título solo de gancho (0–3,5 s) y de cierre; en medio, textos cortos (2–4 palabras) o cifras junto a lo que explican.'});
+  }
+  // Fondo que no compite por la mirada: países, fichas y pines, la fecha, la época, la leyenda y el globo de situación.
+  const recargados = planos.filter((x) => els.filter((e) => !['leyenda', 'pais', 'pin', 'fecha', 'epoca', 'situacion'].includes(e.tipo) &&
+    Math.min(x.b, e.hasta ?? dur) - Math.max(x.a, e.desde ?? 0) >= 0.5).length > 5);
+  if (recargados.length) {
+    anotar({clave: 'foco-plano-recargado', criterio: 'foco', gravedad: 2, n: recargados.length, peso: Math.min(4, 2 * recargados.length),
+      segundo: medio(recargados[0]), problema: `${recargados.length} plano(s) con más de 5 piezas a la vez (${recargados.map(tramo).join(', ')})`,
+      cambio: 'Deja 2–4 piezas por plano: un protagonista; lo demás, fuera o en otro plano.'});
+  }
+  // Contenido: cifras con unidad (las fechas no cuentan), territorio real, lo prometido y la fuente.
+  const CIFRA = /\d[\d.,]*\s*(km²|km2|km\b|%|millones|mil\b|habitantes|kil[oó]metros|toneladas|barriles|mw\b|us\$|\$|€|d[oó]lares|soldados|muertos|desplazados)/i;
+  const conUnidad = els.filter((e) => ['cifra', 'grafico', 'columna'].includes(e.tipo) ||
+    CIFRA.test(`${e.texto ?? ''} ${e.subtitulo ?? ''} ${e.etiqueta ?? ''}`));
+  if (conUnidad.length < 2 && dur >= 15) {
+    anotar({clave: 'contenido-sin-cifras', criterio: 'contenido', gravedad: conUnidad.length ? 2 : 3, n: 2 - conUnidad.length,
+      peso: conUnidad.length ? 2 : 4, segundo: null,
+      problema: conUnidad.length ? 'Solo una cifra con unidad en todo el vídeo' : 'Ninguna cifra con unidad en todo el vídeo (las fechas no argumentan)',
+      cambio: 'Da 2–3 datos con unidad y fuente: el área del territorio (listar_capas({buscar}) → «≈ X km²»), una distancia ' +
+        '(medir) o una cifra del usuario, pegados a lo que miden.'});
+  }
+  const fallosP = fallos ?? revisarProyecto(p);
+  const reclamos = fallosP.filter((f) => /representa un reclamo o disputa/.test(f));
+  if (reclamos.length) {
+    const z = els.find((e) => e.tipo === 'zona' && (e.estilo === 'area' || e.trama));
+    anotar({clave: 'contenido-reclamo-circular', criterio: 'contenido', gravedad: 3, n: reclamos.length, peso: 4,
+      segundo: z ? +((z.desde ?? 0) + 1.5).toFixed(1) : null, problema: 'El territorio reclamado es un círculo inventado, no el real',
+      cambio: 'listar_capas({buscar: "<territorio o país>"}) y anadir_capa «disputados» con esa categoría y trama (o el país ' +
+        'entero con trama); borra la zona circular y pon su área en km² con «≈».'});
+  }
+  const fallosPlan = revisarPlan(plan, p);
+  if (fallosPlan.length) {
+    anotar({clave: 'contenido-plan-incumplido', criterio: 'contenido', gravedad: 3, n: fallosPlan.length,
+      peso: Math.min(4, 2 * fallosPlan.length), segundo: null,
+      problema: `${fallosPlan.length} promesa(s) del plan sin montar: ${fallosPlan.map((f) => /prometía (.*?) \(«/.exec(f)?.[1] ?? '?').join('; ')}`,
+      cambio: 'Monta cada cifra prometida o reescribe el plan sin ella (escribir_plan) y dilo en el informe.'});
+  }
+  if (conUnidad.length && !/·|,|cij|onu|banco|fmi|sipri|acled|censo|instituto|ministerio|gobierno|medido/i.test(p.fuente ?? '')) {
+    anotar({clave: 'contenido-sin-fuente', criterio: 'contenido', gravedad: 2, n: 1, peso: 2, segundo: null,
+      problema: 'Hay cifras y la línea de fuente no dice de dónde salen', cambio: 'configurar_estilo({fuente}) con la fuente de cada cifra.'});
+  }
+  // Legibilidad: lo que el revisor del proyecto ya ve (rótulos que se pisan, cortados, tapados) y lo que midió el render.
+  const deLectura = fallosP.filter((f) => /pisa|se tapan|tapa |cortado|tacha|rótulo largo|no se ve|franja desenfocada|bajo la leyenda/i.test(f));
+  const delRender = [...(calidad?.rotulosBajoPanel ?? []), ...(calidad?.ciudadesTapadas ?? []).filter((c) => (c.hasta ?? 0) - (c.desde ?? 0) >= 0.5)];
+  const nLectura = deLectura.length + delRender.length;
+  if (nLectura) {
+    const t = /segundo (\d+(?:[.,]\d+)?)/.exec(deLectura[0] ?? '')?.[1] ?? delRender[0]?.desde;
+    anotar({clave: 'legibilidad-rotulos', criterio: 'legibilidad', gravedad: nLectura >= 3 ? 2 : 1, n: nLectura,
+      peso: Math.min(6, 1.5 * nLectura), segundo: t != null ? Number(String(t).replace(',', '.')) : null,
+      problema: `${nLectura} rótulo(s) que no se leen bien: ${[...deLectura.map((f) => f.slice(0, 60)),
+        ...delRender.map((r) => `«${r.rotulo}»`)].slice(0, 3).join(' · ')}`,
+      cambio: 'Mueve, acorta o cambia de tiempo cada rótulo hasta que revisar_proyecto no lo marque.'});
+  }
+  // Cierre: la conclusión en pantalla hasta el último fotograma, y que no repita el título del principio.
+  // Mismos tipos que la regla del cierre mudo de revisarProyecto, para que las dos no se contradigan.
+  const finales = els.filter((e) => ['texto', 'titulo', 'cifra', 'grafico', 'pin'].includes(e.tipo) && (e.desde ?? 0) < dur - 0.5 &&
+    (e.hasta == null || e.hasta >= dur - 2));
+  const primero = els.filter((e) => e.tipo === 'titulo').sort((a, b) => (a.desde ?? 0) - (b.desde ?? 0))[0];
+  if (dur > 6 && !finales.length) {
+    anotar({clave: 'cierre-mudo', criterio: 'cierre', gravedad: 3, n: 1, peso: 5, segundo: +(dur - 1).toFixed(1),
+      problema: 'El final no dice nada: no hay conclusión en pantalla en los 2 últimos segundos',
+      cambio: 'Cierra con un título o texto que diga qué está en juego (el hecho clave), hasta el último fotograma.'});
+  } else if (primero && finales.some((e) => e !== primero && limpiar(e.texto) === limpiar(primero.texto))) {
+    anotar({clave: 'cierre-repite', criterio: 'cierre', gravedad: 2, n: 1, peso: 3, segundo: +(dur - 1).toFixed(1),
+      problema: 'El cierre repite el título del principio', cambio: 'Cierra con la conclusión (qué está en juego), no con el título.'});
+  }
+  const puntuacion = Object.fromEntries(CRITERIOS.map((c) => [c,
+    Math.max(0, +(10 - problemas.filter((x) => x.criterio === c).reduce((s, x) => s + x.peso, 0)).toFixed(1))]));
+  const total = +(CRITERIOS.reduce((s, c) => s + puntuacion[c], 0) / CRITERIOS.length).toFixed(1);
+  problemas.sort((a, b) => b.gravedad - a.gravedad || b.peso - a.peso);
+  return {puntuacion, total, problemas: problemas.map(({peso, ...x}) => x)};
 };
 
 /** Centro, zoom, rumbo e inclinación de la cámara en el segundo t (interpolación lineal entre keyframes). */
@@ -1603,11 +1991,18 @@ const fraccionEnTierra = (p, e) => {
 servidor.registerTool('revisar_proyecto', {
   title: 'Revisar el proyecto antes de exportar',
   description: 'OBLIGATORIO antes de exportar_video. Lista los fallos de claridad del proyecto: columnas sin dato, gráficos sin unidad, ' +
-    'conclusión o fuente, cifras sin unidad, rótulos demasiado largos y piezas que se tapan. Corrige TODOS y vuelve a llamarla hasta ' +
-    'que diga "sin fallos". El usuario no debe ver ninguno.',
+    'conclusión o fuente, cifras sin unidad, rótulos demasiado largos, piezas que se tapan, territorios reclamados dibujados ' +
+    'como círculo y promesas del plan (cifras) que no están en pantalla. Corrige TODOS y vuelve a llamarla hasta que diga ' +
+    '"Sin fallos". Devuelve también la puntuación de dirección (foco, contenido, legibilidad, ritmo, cierre) y lo que más la ' +
+    'baja. El usuario no debe ver ningún fallo.',
 }, async () => {
-  const fallos = revisarProyecto(await proyectoActual());
-  return texto(fallos.length ? {fallos, que_hacer: 'Corrige cada uno (editar_elemento / quitar_elemento) y vuelve a revisar.'} : 'Sin fallos.');
+  const p = await proyectoActual();
+  const fallos = [...revisarProyecto(p), ...revisarPlan(planEscrito, p)];
+  const ev = evaluarDireccion(p, {plan: planEscrito, fallos});
+  const direccion = {total: ev.total, puntuacion: ev.puntuacion, lo_que_mas_baja: ev.problemas.slice(0, 3)
+    .map((x) => `[${x.criterio}] ${x.problema} → ${x.cambio}`)};
+  return texto(fallos.length ? {fallos, que_hacer: 'Corrige cada uno (editar_elemento / borrar_elementos) y vuelve a revisar.', direccion}
+    : {resultado: 'Sin fallos.', direccion});
 });
 
 servidor.registerTool('revisar_video', {
@@ -1616,13 +2011,19 @@ servidor.registerTool('revisar_video', {
     'sus fotogramas en hojas de contacto (2 s por hoja, cada miniatura con su número y su segundo), por páginas de 6 hojas. ' +
     'Pide todas las páginas (pagina 0, 1, 2…) hasta que "quedan" sea 0 y míralas todas. Busca: rótulos cortados o que se ' +
     'pisan, textos ilegibles, cifras sin unidad, gráficos que tapan lo importante, buques/fichas apilados, parpadeos, saltos, ' +
-    'reflejos, encuadres vacíos, colores que no se distinguen. Si hay fallos: corrige el proyecto, vuelve a exportar y revisa ' +
-    'otra vez (máx. 2 vueltas). Al usuario solo se le entrega el vídeo revisado, con la lista de lo que se corrigió. Para ' +
-    'mirar un instante en grande usa vista_previa en ese segundo.',
+    'reflejos, encuadres vacíos, colores que no se distinguen, planos donde el mapa no enseña lo que dice el texto. Al ver la ' +
+    'última página devuelve la puntuación de dirección (foco, contenido, legibilidad, ritmo, cierre; comparada con la versión ' +
+    'anterior). Después llama UNA vez más con "problemas": los 3 problemas de dirección más graves que viste tú (segundo, qué ' +
+    'cambiar): con los automáticos forman los 3 deberes de la versión siguiente, que exportar_video exige atacar y mirar antes ' +
+    'con vista_previa en su segundo exacto. Para mirar un instante en grande usa vista_previa en ese segundo.',
   inputSchema: {pagina: z.number().int().min(0).optional(), ruta: z.string().optional(),
     fotogramas: z.array(z.number().int().min(1)).max(6).optional().describe('números de fotograma (los de las hojas) para verlos ' +
-      'en grande, sacados del vídeo real (carpeta Fotogramas); máx. 6 por llamada')},
-}, async ({pagina = 0, ruta, fotogramas}) => {
+      'en grande, sacados del vídeo real (carpeta Fotogramas); máx. 6 por llamada'),
+    problemas: z.array(z.object({problema: z.string(), segundo: z.number().nullable().optional(), cambio: z.string(),
+      criterio: z.enum(['foco', 'contenido', 'legibilidad', 'ritmo', 'cierre']).optional(), gravedad: z.number().int().min(1).max(3).optional()}))
+      .max(3).optional().describe('tras ver todas las páginas: los 3 problemas de dirección más graves que viste (lista vacía si no hay ' +
+        'ninguno), con el segundo donde se ve y qué cambiar')},
+}, async ({pagina = 0, ruta, fotogramas, problemas}) => {
   const video = ruta ?? (await orden('estado_exportacion'))?.ruta;
   if (!video) throw new Error('No hay ningún vídeo terminado. Exporta primero (exportar_video) y espera a la fase "listo".');
   const dir = carpetaRevision(video);
@@ -1638,16 +2039,22 @@ servidor.registerTool('revisar_video', {
   const informe = existsSync(join(dir, 'informe.json')) ? JSON.parse(readFileSync(join(dir, 'informe.json'), 'utf8')) : {};
   const hojas = readdirSync(dir).filter((f) => /^hoja \d+\.jpg$/.test(f)).sort();
   const porPagina = 6;
-  const trozo = hojas.slice(pagina * porPagina, (pagina + 1) * porPagina);
-  const quedan = Math.max(0, Math.ceil(hojas.length / porPagina) - pagina - 1);
-  revisada.add(pagina);
   const paginas = Math.ceil(hojas.length / porPagina);
+  if (problemas) {
+    // Solo los problemas del director: no se vuelven a mandar las hojas.
+    problemasDirector = problemas.map((x) => ({clave: `director:${limpiar(x.problema).slice(0, 50)}`, criterio: x.criterio ?? 'foco',
+      gravedad: x.gravedad ?? 3, n: 1, segundo: x.segundo ?? null, problema: x.problema, cambio: x.cambio, director: true}));
+  } else revisada.add(pagina);
+  const trozo = problemas ? [] : hojas.slice(pagina * porPagina, (pagina + 1) * porPagina);
+  const quedan = problemas ? 0 : Math.max(0, paginas - pagina - 1);
   const faltan = [...Array(paginas).keys()].filter((i) => !revisada.has(i));
   // La decisión de entregar no depende solo de lo que el director crea ver en miniaturas (en la noche del 15-10 entregó
   // «sin fallos graves» un vídeo con 7 de 10 fallos del revisor independiente): el control automático del render y la
   // revisión del proyecto también votan. Con fallos y versiones por delante, no se entrega.
   let pendientes = [];
+  let direccion = null;
   if (!faltan.length) {
+    revisionCompleta = true;
     const cal = informe.calidad ?? {};
     pendientes = [
       ...(cal.rotulosBajoPanel ?? []).map((r) => `«${r.rotulo}» bajo ${r.panel} (${r.desde}–${r.hasta} s)`),
@@ -1656,22 +2063,50 @@ servidor.registerTool('revisar_video', {
       ...(cal.saltos ?? []).map((x) => `salto de imagen hacia el segundo ${x.t ?? x}`),
     ];
     try {
-      pendientes.push(...revisarProyecto(await proyectoActual()));
+      const p = await proyectoActual();
+      const fallosP = revisarProyecto(p);
+      pendientes.push(...fallosP, ...revisarPlan(planEscrito, p));
+      const ev = evaluarDireccion(p, {plan: planEscrito, fallos: fallosP, calidad: cal});
+      // Los 3 más graves: los del director (ve lo que el código no) por delante a igual gravedad.
+      const top = [...(problemasDirector ?? []), ...ev.problemas]
+        .sort((a, b) => b.gravedad - a.gravedad || (b.director ? 1 : 0) - (a.director ? 1 : 0)).slice(0, 3);
+      const previa = direccionPorVersion.find((x) => x.version === versiones - 1);
+      direccionPorVersion[Math.max(0, versiones - 1)] = {version: versiones, total: ev.total, puntuacion: ev.puntuacion, deberes: top};
+      deberes = top;
+      direccion = {version: versiones, total: ev.total, puntuacion: ev.puntuacion,
+        ...(previa ? {antes: {total: previa.total, puntuacion: previa.puntuacion},
+          cambio: ev.total > previa.total ? `mejora ${previa.total} → ${ev.total}` : `NO MEJORA (${previa.total} → ${ev.total})`,
+          deberes_de_la_version_anterior: estadoDeberes(previa.deberes, ev).map((d) => `${d.problema}: ${d.estado}`)} : {}),
+        tres_problemas_mas_graves: top.map((x) => ({criterio: x.criterio, gravedad: x.gravedad, segundo: x.segundo, problema: x.problema,
+          cambio: x.cambio, ...(x.director ? {de: 'director'} : {})})),
+        ...(problemasDirector ? {} : {falta: 'Llama a revisar_video({problemas: [...]}) con los 3 problemas de dirección más graves que ' +
+          'viste tú en las hojas (segundo y qué cambiar; [] si ninguno).'})};
     } catch {
       /* sin editor: solo cuenta el informe */
     }
     pendientes = [...new Set(pendientes)].slice(0, 15);
   }
+  const graves = deberes.filter((x) => x.gravedad >= 2);
+  const comprobar = [...new Set(deberes.filter((x) => x.segundo != null).map((x) => x.segundo))];
   const siguiente = faltan.length ? `Faltan las páginas ${faltan.join(', ')}: míralas antes de decidir.`
-    : versiones < MAX_VERSIONES && pendientes.length
-      ? `NO ENTREGUES todavía: el control automático encontró ${pendientes.length} fallo(s) (lista en "pendientes"), además de ` +
-        `lo que veas tú. Corrígelos en el proyecto, revisar_proyecto hasta "Sin fallos" y exporta la versión ${versiones + 1}.`
-      : versiones < MAX_VERSIONES
-        ? `Vídeo entero revisado (versión ${versiones} de ${MAX_VERSIONES}). Si viste CUALQUIER fallo: corrígelo en el proyecto y exporta la versión ${versiones + 1}. Si no hay fallos, entrega.`
-        : `Vídeo entero revisado. Era la última versión (${MAX_VERSIONES}): entrégala y di qué queda sin corregir` +
-          (pendientes.length ? ` (al menos: ${pendientes.join('; ')}).` : '.');
-  const resumen = {video, pagina, paginas, quedan, siguiente, ...(pendientes.length ? {pendientes} : {}), hojas: trozo, carpeta: dir,
-    ...(pagina === 0 ? {calidad: informe.calidad, formato: informe.formato, duracion: informe.duracion, tarjeta: informe.tarjeta,
+    : versiones < MAX_VERSIONES && !problemasDirector
+      ? 'Vídeo entero visto. Antes de decidir, llama a revisar_video({problemas}) con los 3 problemas de dirección más graves que ' +
+        'viste (segundo, qué cambiar; [] si no viste ninguno).'
+      : versiones < MAX_VERSIONES && (pendientes.length || graves.length)
+        ? `NO ENTREGUES todavía. La versión ${versiones + 1} tiene que atacar ESTOS 3 problemas (en "direccion"), no detalles: ` +
+          `${deberes.map((x, i) => `${i + 1}) ${x.problema} → ${x.cambio}`).join(' ')} ` +
+          (pendientes.length ? `Además corrige los ${pendientes.length} fallo(s) de "pendientes" (revisar_proyecto hasta "Sin fallos"). ` : '') +
+          (comprobar.length ? `Antes de exportar, mira con vista_previa los segundos ${comprobar.join(', ')} y comprueba que el cambio se ve. ` : '') +
+          `exportar_video lo comprueba: sin esas vistas o con los problemas automáticos igual, no exporta la versión ${versiones + 1}.`
+        : versiones < MAX_VERSIONES
+          ? `Vídeo entero revisado (versión ${versiones} de ${MAX_VERSIONES}, dirección ${direccion?.total ?? '?'}/10) sin problemas graves: entrega.`
+          : `Vídeo entero revisado. Era la última versión (${MAX_VERSIONES}): entrégala y di en el informe su puntuación por ` +
+            'criterios y qué queda sin corregir' + (deberes.length || pendientes.length
+              ? ` (al menos: ${[...deberes.map((x) => x.problema), ...pendientes].slice(0, 6).join('; ')}).` : '.') +
+            (justificaciones.length ? ` Y lo que decidiste no corregir: ${justificaciones.join(' · ')}.` : '');
+  const resumen = {video, pagina, paginas, quedan, siguiente, ...(direccion ? {direccion} : {}), ...(pendientes.length ? {pendientes} : {}),
+    hojas: trozo, carpeta: dir,
+    ...(pagina === 0 && !problemas ? {calidad: informe.calidad, formato: informe.formato, duracion: informe.duracion, tarjeta: informe.tarjeta,
       leer: 'calidad.saltos = cambios bruscos (fuera de cortes); calidad.hervor.mediana ≲ 2 es estable; calidad.reflejo debe estar vacío; ' +
         'calidad.ciudadesTapadas = ciudades que un rótulo tuyo dejó sin nombre: mueve ese rótulo lejos de la ciudad en la siguiente versión; ' +
         'calidad.rotulosBajoPanel = rótulos tuyos tapados por la leyenda o el título, o cortados por el borde del cuadro: muévelos o cambia sus tiempos.'} : {})};

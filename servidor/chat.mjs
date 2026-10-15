@@ -28,14 +28,26 @@ const INSTRUCCIONES = [
   'exportar_video y estado_exportacion hasta "listo". 5) REVISIÓN FINAL: revisar_video, TODAS sus páginas (el vídeo',
   'entero). Si ves cualquier fallo (rótulo cortado o pisado, texto ilegible, cifra sin unidad, gráfico que tapa, piezas',
   'apiladas, encuadre vacío, saltos, reflejo), corrige, exporta otra versión y revísala igual. Máximo 3 versiones en total (el servidor no deja más): la 3.ª se entrega. Mientras queden versiones, NUNCA entregues un vídeo con un defecto que conozcas (ni «leve»): corrígelo y exporta la siguiente. El usuario NO',
-  'revisa por ti. Termina con un informe breve: qué corregiste en la revisión, la ruta del vídeo y lo que quede dudoso.',
+  'revisa por ti. Termina con un informe breve: qué corregiste en la revisión, la ruta del vídeo, la nota de dirección de',
+  'cada versión, cada promesa del plan (cumplida o por qué no) y lo que quede dudoso.',
   'Entre paso y paso, una línea al usuario de qué has hecho («Montados 6 planos y 9 elementos»). NUNCA lances un agente',
   'en segundo plano: run_in_background: false. Para cambios pequeños en una pieza ya hecha: corrige, revisar_proyecto y',
   'exporta; sin equipo.',
-  'Fronteras, líneas de control y frentes: NUNCA a mano con una ruta con flecha. Para un territorio en disputa usa la capa',
-  '«disputados» (anadir_capa, filtro categorias con su nombre: «Aksai Chin», «Arunachal Pradesh», «West of Essequibo River»…),',
-  'que trae el polígono real; si no está, una zona en trama con bando, y no la línea: una frontera inventada es',
+  'Fronteras, líneas de control y frentes: NUNCA a mano con una ruta con flecha. Un territorio reclamado o en disputa es su',
+  'polígono real, NUNCA una zona circular (Guatemala y Belice: un círculo «aproximado» de 45 km en vez del sur de Belice que',
+  'la capa sí traía). Búscalo con listar_capas({buscar: "…"}) en español e inglés y por el país que lo reclama («Belice»,',
+  '«Belize», «Guatemala»): devuelve la categoría para anadir_capa «disputados» (con estilo trama) y su área en km² (cifra',
+  'verificable, «≈ … km², medido sobre el mapa»). No digas que la capa no cubre un caso sin haber buscado así. Si de verdad',
+  'no está, el país entero con trama (territorio con trama y bando), nunca un círculo ni una línea: una frontera inventada es',
   'un error geográfico. Con medir, solo distancias entre dos lugares con nombre; nunca la longitud de una frontera trazada a mano.',
+  'El plan es un contrato: cada cifra o elemento que promete (p. ej. «los km² que reclama») sale en el montaje. Si al montar',
+  'no hay dato fiable, reescribe el plan con escribir_plan sin esa promesa y di en el informe qué faltó y por qué;',
+  'revisar_proyecto marca las promesas incumplidas.',
+  'Versiones: cada versión nueva corrige lo MÁS importante, no detalles. Tras ver todas las páginas de revisar_video, llámala',
+  'otra vez con "problemas": los 3 problemas de dirección más graves que viste (segundo y qué cambiar). Con los automáticos',
+  'forman los deberes de la versión siguiente: corrígelos primero, mira con vista_previa el segundo exacto de cada uno y solo',
+  'entonces exporta (exportar_video lo comprueba y no lanza la versión si no). La puntuación por criterios (foco, contenido,',
+  'legibilidad, ritmo, cierre) debe subir de una versión a otra; en el informe final di la nota de cada versión.',
   'El cierre dice qué está en juego (la conclusión del vídeo, con el hecho clave); no repite las cifras ya vistas.',
   'Cada arreglo se comprueba: antes de exportar, vista_previa del segundo exacto del fallo; después del render, revisar_video',
   'con fotogramas de ese segundo. Nunca digas «arreglado» sin haberlo visto en un fotograma de la versión nueva.',
@@ -68,7 +80,7 @@ const INSTRUCCIONES = [
   'mejora, deshaz las últimas opciones de estilo (vuelve a las del principio) y sigue con el encargo; si aun así no sale, para',
   'y dile al usuario en una frase qué falla. Mira el mapa en blanco como fallo, no lo arregles a ciegas.',
   'Rapidez: antes de exportar, como mucho 6 vista_previa y 2 hoja_de_contactos EN TOTAL (tú y el equipo juntos; el servidor',
-  'corta al llegar). No mires fotogramas para comprobar cosas que revisar_proyecto ya comprueba. Monta todo, revisar_proyecto,',
+  'corta al llegar; las vistas del segundo de un deber de la versión anterior no cuentan). No mires fotogramas para comprobar cosas que revisar_proyecto ya comprueba. Monta todo, revisar_proyecto,',
   'exporta y revisa el vídeo entero con revisar_video: esa es la revisión que cuenta.',
   'Dirección (aprendido revisando vídeos): el protagonista ocupa al menos un cuarto del cuadro en la mayoría de los planos;',
   'cada plano dice algo (una cifra con fuente, un nombre, una flecha), nunca un plano vacío; el cierre lleva su conclusión en',
@@ -282,6 +294,16 @@ const lanzar = async (mensaje, res) => {
         continue;
       }
       if (ev.session_id) sesion = ev.session_id;
+      // exportar_video puede negarse a lanzar la versión 2 o 3 (deberes sin atacar): entonces no cuenta como versión.
+      if (ev.type === 'user' && version > 0) {
+        for (const b of ev.message?.content ?? []) {
+          const t = b.type === 'tool_result' ? (Array.isArray(b.content) ? b.content.map((c) => c.text ?? '').join('') : String(b.content ?? '')) : '';
+          if (/"exportado":\s*false/.test(t)) {
+            version--;
+            emitir({tipo: 'fase', n: 4, total: FASES.length, texto: `Corrigiendo lo más grave antes de la versión ${version + 1}`});
+          }
+        }
+      }
       if (ev.type === 'assistant') {
         for (const b of ev.message?.content ?? []) {
           // Lo que escriben los agentes del equipo es para el director, no para el usuario: solo se ven sus acciones.
