@@ -1142,6 +1142,12 @@ const ciudadesTapadas = (map: MapLibre, textos: GeoJSON.Feature[], pins: GeoJSON
   const nuevas = new Set<number>();
   const {width: W, height: H} = map.getCanvas().getBoundingClientRect();
   Object.assign(ultimasCajas, {cajas: [...cajas], nombres: [...nombres], ancho: W || 1});
+  // Rótulos de la pieza que se salen del cuadro (más de un 10 % fuera): cortados no se leen (MAR MEDITERRÁNEO en un reel).
+  cajas.forEach((b, i) => {
+    const area = (b[2] - b[0]) * (b[3] - b[1]);
+    const dentro = Math.max(0, Math.min(b[2], W) - Math.max(b[0], 0)) * Math.max(0, Math.min(b[3], H) - Math.max(b[1], 0));
+    if (area > 0 && dentro > 0 && dentro < 0.9 * area) anotarBajoPanel(nombres[i], 'el borde del cuadro', t);
+  });
   if (cajas.length) {
     for (const ci of ciudadesBase) {
       const s = map.project(ci.en);

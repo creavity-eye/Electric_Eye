@@ -730,6 +730,10 @@ const pintarCreditosAtlas = (ctx: CanvasRenderingContext2D, w: number, h: number
     ctx.textAlign = 'right';
     ctx.textBaseline = 'alphabetic';
     lineas.forEach((l, i) => ctx.fillText(l, w - derecha, baseFuente - (lineas.length - 1 - i) * interlinea));
+    // Un rótulo de la pieza debajo de la línea de créditos no se lee (VIETNAM · 1955–1975 en un reel).
+    const anchoC = Math.min(w, Math.max(...lineas.map((l) => ctx.measureText(l).width)));
+    rotulosBajo(w, [w - derecha - anchoC, baseFuente - (lineas.length - 1) * interlinea - 14 * u, w - derecha, baseFuente + 4 * u],
+      'los créditos', tActual);
     ctx.restore();
   }
 };

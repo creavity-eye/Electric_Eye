@@ -337,7 +337,12 @@ class Renderizador {
         m.triggerRepaint();
         reloj = window.setTimeout(fin, 4000);
       });
-      if ((m.loaded() && m.areTilesLoaded()) || performance.now() > limite) break;
+      if (m.loaded() && m.areTilesLoaded()) break;
+      if (performance.now() > limite) {
+        // Espera agotada de verdad (red caída o tesela que no llega): el render en segundo plano lo cuenta.
+        (window as unknown as {eeTeselasAgotadas?: () => void}).eeTeselasAgotadas?.();
+        break;
+      }
     }
     // Repintado síncrono: el lienzo refleja el último estado (iconos recién añadidos, datos nuevos).
     m.redraw();

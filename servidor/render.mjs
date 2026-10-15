@@ -126,9 +126,8 @@ const limiteSinProgreso = (t) => {
   const m = mediana(t.duraciones ?? []);
   return Math.max(base, m ? 4 * m : 0);
 };
-// La página espera hasta 30 s por fotograma a que lleguen las teselas (src/exportar.ts). Un fotograma que tarda
-// eso más que lo normal agotó la espera (red caída): con 3 seguidos el vídeo saldría a medias, así que se para.
-const ESPERA_TESELAS_MS = 28000;
+// La página espera hasta 30 s por fotograma a que lleguen las teselas (src/exportar.ts) y avisa si se agota (red caída):
+// con 3 fotogramas seguidos así el vídeo saldría a medias, así que se para.
 const AGOTADOS_SEGUIDOS = 3;
 
 /** Directorios con navegadores de Playwright (Linux): la ruta exacta cambia con cada versión. */
@@ -303,6 +302,7 @@ const motorNavegador = async (t, ctl) => {
   });
   pag.on('crash', () => ctl.abortar(new Error('La página del render se cerró de golpe (falta de memoria o de la tarjeta gráfica).')));
   await pag.exposeFunction('eeProgreso', (hecho, total, fase) => ctl.progreso(hecho, total, fase));
+  await pag.exposeFunction('eeTeselasAgotadas', () => (t.agotadoAhora = true));
   // La página sube el vídeo al puente (/guardar) como siempre. Aquí se le añade, en los lotes, la carpeta y el nombre
   // fijos, y se dirige al puerto del puente en uso (EE_PUERTO; la página lo tiene fijo en 5175).
   const fijo = destinoFijo(t);
@@ -412,10 +412,12 @@ const ejecutar = async (t) => {
       if (fase === 'Renderizando') {
         if (!t.inicioFotogramas) t.inicioFotogramas = ahora;
         else if (hecho > (t.hecho ?? 0) && t.ultimoFotograma) {
-          // ¿Este fotograma agotó la espera de teselas? (tarda ~30 s más que lo normal)
+          // ¿Este fotograma agotó la espera de teselas? Lo avisa la página (eeTeselasAgotadas) cuando su espera de 30 s se
+          // acaba sin teselas. Antes se deducía del tiempo (≥ 30 s más que la mediana) y, sin tarjeta gráfica, un plano
+          // final más abierto (más teselas, más lento) abortaba un render que iba bien (reel de Suez).
           const dur = (ahora - t.ultimoFotograma) / Math.max(1, hecho - t.hecho);
-          const normal = mediana(t.duraciones) ?? 0;
-          t.agotados = t.duraciones.length >= 3 && dur >= normal + ESPERA_TESELAS_MS ? t.agotados + 1 : 0;
+          t.agotados = t.agotadoAhora ? t.agotados + 1 : 0;
+          t.agotadoAhora = false;
           t.duraciones.push(dur);
           if (t.duraciones.length > 60) t.duraciones.shift();
           if (t.agotados >= AGOTADOS_SEGUIDOS) {

@@ -1292,7 +1292,54 @@ export const revisarProyecto = (p) => {
     if (enTierra > 0.15) fallos.push(`«${e.texto}» es un rótulo de agua pero el ${Math.round(enTierra * 100)} % cae sobre tierra: ` +
       'muévelo a mar abierto (con una línea fina hasta el lugar si hace falta), acórtalo o pártelo en dos líneas.');
   }
+  // Textos que nunca se ven: su punto cae fuera del encuadre en TODOS los planos de su vida (el «Cabo de Buena
+  // Esperanza» del reel de Suez, con la cámara en el centro de África). Un texto que solo sale de cuadro en algún plano
+  // es normal (la cámara va a otra parte); uno que no se ve nunca, no.
+  const W = p.alto > p.ancho ? (540 * p.ancho) / p.alto : 960, H = 540;
+  const cam = [...(p.camara ?? [])].sort((a, b) => a.t - b.t);
+  const cortes = [0, ...cam.filter((k) => k.corte).map((k) => k.t), p.duracion ?? 60];
+  const merc = (lon, lat, z) => {
+    const k = (512 * 2 ** z) / 360;
+    return [lon * k, (-Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360)) * 180) / Math.PI * k];
+  };
+  const seVe = (en, t) => {
+    const v = vistaCamaraEn(cam, t);
+    if (!v) return true;
+    const [x0, y0] = merc(v.centro[0], v.centro[1], v.zoom);
+    const [x1, y1] = merc(en[0], en[1], v.zoom);
+    const r = (-(v.rumbo ?? 0) * Math.PI) / 180;
+    const dx = (x1 - x0) * Math.cos(r) - (y1 - y0) * Math.sin(r);
+    const dy = (x1 - x0) * Math.sin(r) + (y1 - y0) * Math.cos(r);
+    const arriba = (H / 2) / Math.max(0.35, Math.cos(((v.inclinacion ?? 55) * Math.PI) / 180));
+    return Math.abs(dx) <= 0.5 * W && dy <= 0.5 * H && dy >= -arriba;
+  };
+  for (const e of els.filter((x) => x.tipo === 'texto' && Array.isArray(x.en) && String(x.texto ?? '').trim())) {
+    const desde = e.desde ?? 0, hasta = e.hasta ?? p.duracion ?? 60;
+    const momentos = [];
+    for (let i = 0; i + 1 < cortes.length; i++) {
+      const a = Math.max(desde, cortes[i]), b = Math.min(hasta, cortes[i + 1]);
+      if (b > a) momentos.push(a + 0.25 * (b - a), (a + b) / 2, a + 0.75 * (b - a));
+    }
+    if (momentos.length && !momentos.some((t) => seVe(e.en, t))) {
+      fallos.push(`El texto «${e.texto}» no se ve en ningún momento (queda fuera de cuadro toda su vida): abre o mueve la cámara ` +
+        'de su plano para que entre, o quítalo.');
+    }
+  }
   return fallos;
+};
+
+/** Centro, zoom, rumbo e inclinación de la cámara en el segundo t (interpolación lineal entre keyframes). */
+const vistaCamaraEn = (cam, t) => {
+  if (!cam.length) return null;
+  let a = cam[0], b = cam[0];
+  for (const k of cam) {
+    if (k.t <= t) a = k;
+    if (k.t >= t) { b = k; break; }
+  }
+  const f = b.t > a.t ? (t - a.t) / (b.t - a.t) : 0;
+  const mez = (x, y) => x + (y - x) * f;
+  return {centro: [mez(a.centro[0], b.centro[0]), mez(a.centro[1], b.centro[1])], zoom: mez(a.zoom, b.zoom),
+    rumbo: mez(a.rumbo ?? 0, b.rumbo ?? 0), inclinacion: mez(a.inclinacion ?? 55, b.inclinacion ?? 55)};
 };
 
 /** Fracción de la caja de un texto que cae sobre tierra (rejilla de 9×3 puntos), con el zoom más abierto de su vida. */
@@ -1366,7 +1413,7 @@ servidor.registerTool('revisar_video', {
     ...(pagina === 0 ? {calidad: informe.calidad, formato: informe.formato, duracion: informe.duracion, tarjeta: informe.tarjeta,
       leer: 'calidad.saltos = cambios bruscos (fuera de cortes); calidad.hervor.mediana ≲ 2 es estable; calidad.reflejo debe estar vacío; ' +
         'calidad.ciudadesTapadas = ciudades que un rótulo tuyo dejó sin nombre: mueve ese rótulo lejos de la ciudad en la siguiente versión; ' +
-        'calidad.rotulosBajoPanel = rótulos tuyos tapados por la leyenda o el título: muévelos o cambia sus tiempos.'} : {})};
+        'calidad.rotulosBajoPanel = rótulos tuyos tapados por la leyenda o el título, o cortados por el borde del cuadro: muévelos o cambia sus tiempos.'} : {})};
   return {content: [{type: 'text', text: JSON.stringify(resumen, null, 1)},
     ...trozo.map((f) => ({type: 'image', data: readFileSync(join(dir, f)).toString('base64'), mimeType: 'image/jpeg'}))]};
 });
