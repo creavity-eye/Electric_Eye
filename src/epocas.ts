@@ -744,12 +744,29 @@ export const pintarEpocas = (ctx: CanvasRenderingContext2D, w: number, h: number
   if (leyenda.entradas?.length) {
     for (const x of leyenda.entradas) filas.set(x.texto, {color: x.color, op: 1});
   } else {
+    // Sin «bando», se agrupan por color con los nombres de sus países (antes no salían y la leyenda quedaba vacía: el
+    // naranja de Malí, Burkina Faso y Níger sin explicar en todo el vídeo del Sahel).
+    const sinBando = new Map<string, {nombres: string[]; op: number}>();
     for (const e of p.elementos) {
-      if ((e.tipo !== 'pais' && e.tipo !== 'territorio' && e.tipo !== 'frente') || e.oculto || !e.bando) continue;
+      if ((e.tipo !== 'pais' && e.tipo !== 'territorio' && e.tipo !== 'frente') || e.oculto) continue;
       const op = visibilidad(t, e.desde, e.hasta, e.fundido);
       if (op <= 0) continue;
+      const color = e.color || BANDOS.adversario;
+      if (!e.bando) {
+        const g = sinBando.get(color) ?? {nombres: [], op: 0};
+        const nombre = String(e.nombre ?? '').trim();
+        if (nombre && !g.nombres.includes(nombre)) g.nombres.push(nombre);
+        g.op = Math.max(g.op, op);
+        sinBando.set(color, g);
+        continue;
+      }
       const ya = filas.get(e.bando);
-      filas.set(e.bando, {color: ya?.color ?? (e.color || BANDOS.adversario), op: Math.max(ya?.op ?? 0, op)});
+      filas.set(e.bando, {color: ya?.color ?? color, op: Math.max(ya?.op ?? 0, op)});
+    }
+    for (const [color, g] of sinBando) {
+      if (!g.nombres.length) continue;
+      const texto = g.nombres.length <= 3 ? g.nombres.join(', ') : `${g.nombres.slice(0, 2).join(', ')} y ${g.nombres.length - 2} más`;
+      if (!filas.has(texto)) filas.set(texto, {color, op: g.op});
     }
   }
   if (!filas.size) return;
