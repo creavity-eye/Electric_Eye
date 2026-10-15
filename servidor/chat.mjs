@@ -32,6 +32,8 @@ const INSTRUCCIONES = [
   'Entre paso y paso, una línea al usuario de qué has hecho («Montados 6 planos y 9 elementos»). NUNCA lances un agente',
   'en segundo plano: run_in_background: false. Para cambios pequeños en una pieza ya hecha: corrige, revisar_proyecto y',
   'exporta; sin equipo.',
+  'Cada cifra va pegada a lo que mide (junto a su ruta, pin o zona) o en el panel de cifra (tipo cifra); nunca suelta en',
+  'mitad de un país lejano, donde se lee como un nombre más del mapa. Y ningún texto encima del nombre de un país.',
   'Cifras propias y verificables: distancias y longitudes de rutas con la herramienta medir (con «≈» y «medido sobre el mapa»);',
   'úsalas para que ningún plano quede sin dato cuando no hay fuente externa.',
   'Datos que no existen: si una capa o un dato no está para esa zona (anadir_capa avisa), dilo en una línea y sigue sin él;',

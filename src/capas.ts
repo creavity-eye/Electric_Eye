@@ -1114,6 +1114,21 @@ const rotulosDeLaHistoria = (map: MapLibre, p: Proyecto, t: number) => {
 };
 
 
+/**
+ * Un rótulo, pin o ficha no cruza un corte de plano por menos de un segundo: si su vida acaba poco después del corte
+ * (o empieza poco antes), se ajusta al corte. Si no, al cortar a un plano general seguía en pantalla con su tamaño de
+ * plano corto y tapaba medio mapa («Canal de Suez» sobre todo el Levante, 1 fotograma).
+ */
+const vidaEnPlanos = (e: {desde: number; hasta: number | null; fundido: number}, cortes: number[]): [number, number | null] => {
+  let {desde, hasta} = e;
+  const f = Math.max(0.0001, e.fundido);
+  for (const c of cortes) {
+    if (hasta != null && desde < c - f && hasta + f > c && hasta - c <= 1) hasta = c - f;
+    if (desde < c && c - desde <= 1 && (hasta == null || hasta > c + 1)) desde = c;
+  }
+  return [desde, hasta];
+};
+
 // ── Ciudades tapadas por rótulos de la pieza ──────────────────────────────────────────
 // Una ciudad del mapa base se apaga solo si su punto o su nombre caen de verdad bajo un texto o la etiqueta de un pin
 // de la pieza (EL NIÑO… sobre «Ciudad de Panamá»). Se mide aquí, en pantalla: la caja de colisión de MapLibre para
@@ -1196,13 +1211,18 @@ const ciudadesTapadas = (map: MapLibre, textos: GeoJSON.Feature[], pins: GeoJSON
     }
     return;
   }
-  if (cajas.length || panelesOverlay.size) {
+  if (ciudadesBase.length) {
     for (const ci of ciudadesBase) {
       const s = map.project(ci.en);
       if (s.x < 0 || s.y < 0 || s.x > W || s.y > H) continue; // fuera de cuadro no se apaga nada que importe
       // Punto y nombre: el nombre cuelga abajo a la izquierda del punto (estilos.ts, anclasCiudad).
       const tam = 13;
       const caja: [number, number, number, number] = [s.x - ci.nombre.length * tam * 0.55 - 6, s.y - 6, s.x + 6, s.y + tam * 1.6];
+      // Nombre cortado por el borde del cuadro («Jartu…» al filo): no se pinta.
+      if (caja[0] < 0 || caja[2] > W || caja[3] > H) {
+        nuevas.add(ci.id);
+        continue;
+      }
       const k = cajas.findIndex((b) => caja[0] < b[2] && caja[2] > b[0] && caja[1] < b[3] && caja[3] > b[1]);
       if (k < 0) {
         // Bajo la leyenda o el título tampoco se pinta: medio nombre asomando («Bangkok» bajo la leyenda) se ve sucio.
@@ -1269,9 +1289,10 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
   const estadoPaises = new Map<string, {color: string; op: number; opBorde: number}>();
   const fichasEnUso = new Set<string>();
 
+  const cortesVida = cortesDe(p.camara);
   for (const e of p.elementos as Elemento[]) {
     if (e.oculto || e.tipo === 'titulo') continue;
-    let op = visibilidad(t, e.desde, e.hasta, e.fundido);
+    let op = visibilidad(t, ...vidaEnPlanos(e, cortesVida), e.fundido);
     if (opts.seleccion === e.id && op === 0) op = 0.25; // fantasma del elemento seleccionado fuera de su tiempo
     if (op <= 0) continue;
 

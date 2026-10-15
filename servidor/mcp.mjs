@@ -1394,6 +1394,44 @@ export const revisarProyecto = (p) => {
       fallos.push(`El texto «${e.texto}» queda bajo la leyenda (abajo a la izquierda del reel) la mayor parte de su vida: súbelo, ` +
         'llévalo a la derecha o mueve la cámara.');
     }
+    // Una cifra («POR SUEZ ≈ 6.000 KM») suelta en mitad de un país lejano se lee como un nombre más del mapa: va junto
+    // a lo que mide (su ruta, su pin, su zona) o en el panel de cifra.
+    if (/\d/.test(String(e.texto)) && /\b(km|kil[oó]metros|%|d[ií]as|millones|mil|t|mw|gw|barriles|bpd)\b/i.test(String(e.texto))) {
+      const puntos = els.flatMap((x) => (Array.isArray(x.puntos) ? x.puntos : Array.isArray(x.en) && x !== e && x.tipo !== 'texto' ? [x.en] : []));
+      const cerca = puntos.length ? Math.min(...puntos.map((q) => distKm(e.en, q))) : 0;
+      if (puntos.length && cerca > 500) {
+        fallos.push(`La cifra «${e.texto}» queda a ${Math.round(cerca)} km de lo que mide: sobre el mapa se lee como un nombre más. ` +
+          'Ponla junto a su ruta o elemento, o usa el panel de cifra (tipo cifra).');
+      }
+    }
+    // Sobre el nombre de un país resaltado a la vez («MÁS DÍAS Y MÁS COSTE» encima de YEMEN: se leía «MÁS DYEMEN»). El
+    // nombre del país va centrado en su punto de rótulo, en mayúsculas y a un tamaño que crece con el zoom (estilos.ts).
+    if (!nunca && momentos.length) {
+      const c = cajaRotulo(e);
+      for (const x of els) {
+        if (x.tipo !== 'pais' || x.oculto || x.epoca != null || ocultos.has(x.iso)) continue;
+        if (!((x.desde ?? 0) < hasta && (x.hasta ?? p.duracion ?? 60) > desde)) continue;
+        const lugar = LUGARES.find((l) => l.tipo === 'pais' && l.iso === (x.iso ?? x.pais));
+        if (!lugar) continue;
+        const nombre = String(lugar.nombre);
+        const pisa = (t) => {
+          const a = enPantalla(e.en, t), b = enPantalla(lugar.centro, t);
+          if (!a || !b) return false;
+          const z = Math.min(8, Math.max(4, vistaCamaraEn(cam, t)?.zoom ?? 5));
+          const tam = 0.8 * (25.5 + 66.5 * ((1.37 ** (z - 4) - 1) / (1.37 ** 4 - 1)));
+          const [aw, ah] = [(c.ancho / 2) * a.k, (c.alto / 2) * a.k];
+          const [bw, bh] = [(nombre.length * tam * 0.84 / 2) * b.k, tam * 0.45 * b.k];
+          const ix = Math.max(0, Math.min(a.x + aw, b.x + bw) - Math.max(a.x - aw, b.x - bw));
+          const iy = Math.max(0, Math.min(a.y + ah, b.y + bh) - Math.max(a.y - ah, b.y - bh));
+          return ix * iy > 0.15 * (4 * aw * ah) && Math.abs(b.x) < W / 2 && Math.abs(b.y) < H / 2;
+        };
+        if (momentos.filter(pisa).length >= momentos.length / 2) {
+          fallos.push(`El texto «${e.texto}» pisa el nombre de ${nombre.toUpperCase()} (país resaltado) la mayor parte de su vida: ` +
+            'muévelo a un lado del nombre o al mar.');
+          break;
+        }
+      }
+    }
     if (!nunca && momentos.length && hasta - desde <= 12 && momentos.filter((t) => seVe(e.en, t, cajaRotulo(e).ancho * 0.4)).length < 0.75 * momentos.length) {
       // El punto entra pero el rótulo no cabe entero la mayor parte del tiempo («ESTRECHO DE TAIW» al borde de un reel).
       fallos.push(`El texto «${e.texto}» sale cortado por un lado del cuadro la mayor parte de su vida: acércalo al centro, acórtalo o ` +
