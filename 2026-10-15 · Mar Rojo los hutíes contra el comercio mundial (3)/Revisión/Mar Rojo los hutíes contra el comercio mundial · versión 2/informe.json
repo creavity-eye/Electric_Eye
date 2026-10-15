@@ -1,0 +1,434 @@
+{
+ "video": "/home/user/mapas-multimedia/salidas/2026-10-15 · Mar Rojo los hutíes contra el comercio mundial (3)/Mar Rojo los hutíes contra el comercio mundial · versión 2.mp4",
+ "proyecto": "Mar Rojo: los hutíes contra el comercio mundial",
+ "formato": "640×360",
+ "duracion": 35,
+ "hojas": {
+  "porHoja": 10,
+  "columnas": 10,
+  "fps": 6,
+  "total": 210,
+  "archivos": 21,
+  "segundosPorHoja": 1.6666666666666667
+ },
+ "fotogramas": {
+  "carpeta": "Fotogramas",
+  "total": 210
+ },
+ "calidad": {
+  "movimientoMedio": 3.24,
+  "saltos": [],
+  "hervor": {
+   "mediana": 4.792,
+   "p90": 7.035
+  },
+  "reflejo": [],
+  "ciudadesTapadas": [
+   {
+    "ciudad": "Puerto Sudán",
+    "rotulo": "POR SUEZ: ≈ 6.000 KM",
+    "desde": 22.33,
+    "hasta": 23.83
+   },
+   {
+    "ciudad": "Dongola",
+    "rotulo": "POR SUEZ: ≈ 6.000 KM",
+    "desde": 22.33,
+    "hasta": 28.67
+   },
+   {
+    "ciudad": "Fez",
+    "rotulo": "GIBRALTAR – BAB EL-MANDEB",
+    "desde": 22.33,
+    "hasta": 28.67
+   },
+   {
+    "ciudad": "Rabat",
+    "rotulo": "GIBRALTAR – BAB EL-MANDEB",
+    "desde": 22.33,
+    "hasta": 28.67
+   },
+   {
+    "ciudad": "Marrakech",
+    "rotulo": "GIBRALTAR – BAB EL-MANDEB",
+    "desde": 22.33,
+    "hasta": 28.67
+   },
+   {
+    "ciudad": "Lúxor",
+    "rotulo": "POR SUEZ: ≈ 6.000 KM",
+    "desde": 22.33,
+    "hasta": 28.67
+   },
+   {
+    "ciudad": "Sabha",
+    "rotulo": "POR SUEZ: ≈ 6.000 KM",
+    "desde": 22.33,
+    "hasta": 28.67
+   },
+   {
+    "ciudad": "Bengasi",
+    "rotulo": "GIBRALTAR – BAB EL-MANDEB",
+    "desde": 22.33,
+    "hasta": 28.67
+   },
+   {
+    "ciudad": "Tamanrasset",
+    "rotulo": "POR SUEZ: ≈ 6.000 KM",
+    "desde": 22.33,
+    "hasta": 28.67
+   },
+   {
+    "ciudad": "Ghardaïa",
+    "rotulo": "GIBRALTAR – BAB EL-MANDEB",
+    "desde": 22.33,
+    "hasta": 28.67
+   },
+   {
+    "ciudad": "Jerusalén",
+    "rotulo": "GIBRALTAR – BAB EL-MANDEB",
+    "desde": 22.33,
+    "hasta": 23.33
+   },
+   {
+    "ciudad": "Saná",
+    "rotulo": "POR SUEZ: ≈ 6.000 KM",
+    "desde": 22.33,
+    "hasta": 23
+   },
+   {
+    "ciudad": "Yeda",
+    "rotulo": "POR SUEZ: ≈ 6.000 KM",
+    "desde": 22.33,
+    "hasta": 28.67
+   },
+   {
+    "ciudad": "La Meca",
+    "rotulo": "POR SUEZ: ≈ 6.000 KM",
+    "desde": 22.33,
+    "hasta": 28.67
+   },
+   {
+    "ciudad": "Alejandría",
+    "rotulo": "GIBRALTAR – BAB EL-MANDEB",
+    "desde": 22.33,
+    "hasta": 28.67
+   },
+   {
+    "ciudad": "Trípoli",
+    "rotulo": "GIBRALTAR – BAB EL-MANDEB",
+    "desde": 22.33,
+    "hasta": 28.67
+   },
+   {
+    "ciudad": "Tel Aviv",
+    "rotulo": "GIBRALTAR – BAB EL-MANDEB",
+    "desde": 22.33,
+    "hasta": 27.67
+   },
+   {
+    "ciudad": "Casablanca",
+    "rotulo": "GIBRALTAR – BAB EL-MANDEB",
+    "desde": 22.33,
+    "hasta": 28.67
+   },
+   {
+    "ciudad": "Riad",
+    "rotulo": "POR SUEZ: ≈ 6.000 KM",
+    "desde": 22.33,
+    "hasta": 28.67
+   },
+   {
+    "ciudad": "El Cairo",
+    "rotulo": "GIBRALTAR – BAB EL-MANDEB",
+    "desde": 22.33,
+    "hasta": 23.83
+   },
+   {
+    "ciudad": "Túnez",
+    "rotulo": "GIBRALTAR – BAB EL-MANDEB",
+    "desde": 24,
+    "hasta": 28.67
+   },
+   {
+    "ciudad": "Zinder",
+    "rotulo": "POR SUEZ: ≈ 6.000 KM",
+    "desde": 24,
+    "hasta": 26.67
+   },
+   {
+    "ciudad": "Niamey",
+    "rotulo": "POR SUEZ: ≈ 6.000 KM",
+    "desde": 24,
+    "hasta": 28.67
+   },
+   {
+    "ciudad": "Agadez",
+    "rotulo": "POR SUEZ: ≈ 6.000 KM",
+    "desde": 24,
+    "hasta": 28.67
+   },
+   {
+    "ciudad": "Sokoto",
+    "rotulo": "POR SUEZ: ≈ 6.000 KM",
+    "desde": 24,
+    "hasta": 27
+   },
+   {
+    "ciudad": "Palermo",
+    "rotulo": "GIBRALTAR – BAB EL-MANDEB",
+    "desde": 24,
+    "hasta": 24.83
+   },
+   {
+    "ciudad": "Amán",
+    "rotulo": "POR SUEZ: ≈ 6.000 KM",
+    "desde": 24,
+    "hasta": 28.5
+   },
+   {
+    "ciudad": "Atar",
+    "rotulo": "GIBRALTAR – BAB EL-MANDEB",
+    "desde": 24,
+    "hasta": 28.67
+   },
+   {
+    "ciudad": "La Valeta",
+    "rotulo": "GIBRALTAR – BAB EL-MANDEB",
+    "desde": 24,
+    "hasta": 28.67
+   },
+   {
+    "ciudad": "Jerusalén",
+    "rotulo": "POR SUEZ: ≈ 6.000 KM",
+    "desde": 24,
+    "hasta": 28.67
+   },
+   {
+    "ciudad": "Nicosia",
+    "rotulo": "GIBRALTAR – BAB EL-MANDEB",
+    "desde": 24,
+    "hasta": 28.5
+   },
+   {
+    "ciudad": "Ankara",
+    "rotulo": "GIBRALTAR – BAB EL-MANDEB",
+    "desde": 24,
+    "hasta": 26
+   },
+   {
+    "ciudad": "Alejandría",
+    "rotulo": "POR SUEZ: ≈ 6.000 KM",
+    "desde": 24,
+    "hasta": 27
+   },
+   {
+    "ciudad": "Ciudad de Kuwait",
+    "rotulo": "POR SUEZ: ≈ 6.000 KM",
+    "desde": 24,
+    "hasta": 28.67
+   },
+   {
+    "ciudad": "Tel Aviv",
+    "rotulo": "POR SUEZ: ≈ 6.000 KM",
+    "desde": 24,
+    "hasta": 27.17
+   },
+   {
+    "ciudad": "Atenas",
+    "rotulo": "GIBRALTAR – BAB EL-MANDEB",
+    "desde": 24,
+    "hasta": 28.67
+   },
+   {
+    "ciudad": "Bagdad",
+    "rotulo": "POR SUEZ: ≈ 6.000 KM",
+    "desde": 24,
+    "hasta": 28.67
+   },
+   {
+    "ciudad": "Estambul",
+    "rotulo": "GIBRALTAR – BAB EL-MANDEB",
+    "desde": 24,
+    "hasta": 25.33
+   },
+   {
+    "ciudad": "El Cairo",
+    "rotulo": "POR SUEZ: ≈ 6.000 KM",
+    "desde": 24,
+    "hasta": 28.67
+   },
+   {
+    "ciudad": "Bloemfontein",
+    "rotulo": "Cabo de Buena Esperanza",
+    "desde": 24.33,
+    "hasta": 28.67
+   },
+   {
+    "ciudad": "Maseru",
+    "rotulo": "Cabo de Buena Esperanza",
+    "desde": 24.33,
+    "hasta": 28.67
+   },
+   {
+    "ciudad": "Ciudad del Cabo",
+    "rotulo": "Cabo de Buena Esperanza",
+    "desde": 24.33,
+    "hasta": 28.67
+   },
+   {
+    "ciudad": "Puerto Sudán",
+    "rotulo": "POR EL CABO: ≈ 17.700 KM",
+    "desde": 25.33,
+    "hasta": 28.67
+   },
+   {
+    "ciudad": "Freetown",
+    "rotulo": "POR EL CABO: ≈ 17.700 KM",
+    "desde": 25.33,
+    "hasta": 27.33
+   },
+   {
+    "ciudad": "Kasala",
+    "rotulo": "POR EL CABO: ≈ 17.700 KM",
+    "desde": 25.33,
+    "hasta": 28.67
+   },
+   {
+    "ciudad": "Abuya",
+    "rotulo": "POR EL CABO: ≈ 17.700 KM",
+    "desde": 25.33,
+    "hasta": 28.67
+   },
+   {
+    "ciudad": "Bisáu",
+    "rotulo": "POR EL CABO: ≈ 17.700 KM",
+    "desde": 25.33,
+    "hasta": 26.17
+   },
+   {
+    "ciudad": "Yamena",
+    "rotulo": "POR EL CABO: ≈ 17.700 KM",
+    "desde": 25.33,
+    "hasta": 28.67
+   },
+   {
+    "ciudad": "Abéché",
+    "rotulo": "POR EL CABO: ≈ 17.700 KM",
+    "desde": 25.33,
+    "hasta": 28.67
+   },
+   {
+    "ciudad": "Tombuctú",
+    "rotulo": "POR EL CABO: ≈ 17.700 KM",
+    "desde": 25.33,
+    "hasta": 28.67
+   },
+   {
+    "ciudad": "Bamako",
+    "rotulo": "POR EL CABO: ≈ 17.700 KM",
+    "desde": 25.33,
+    "hasta": 28.67
+   },
+   {
+    "ciudad": "Djenné",
+    "rotulo": "POR EL CABO: ≈ 17.700 KM",
+    "desde": 25.33,
+    "hasta": 28.67
+   },
+   {
+    "ciudad": "Conakri",
+    "rotulo": "POR EL CABO: ≈ 17.700 KM",
+    "desde": 25.33,
+    "hasta": 27.33
+   },
+   {
+    "ciudad": "Yamusukro",
+    "rotulo": "POR EL CABO: ≈ 17.700 KM",
+    "desde": 25.33,
+    "hasta": 28.67
+   },
+   {
+    "ciudad": "Maroua",
+    "rotulo": "POR EL CABO: ≈ 17.700 KM",
+    "desde": 25.33,
+    "hasta": 28.67
+   },
+   {
+    "ciudad": "Uagadugú",
+    "rotulo": "POR EL CABO: ≈ 17.700 KM",
+    "desde": 25.33,
+    "hasta": 28.67
+   },
+   {
+    "ciudad": "Jartum",
+    "rotulo": "POR EL CABO: ≈ 17.700 KM",
+    "desde": 25.33,
+    "hasta": 28.67
+   },
+   {
+    "ciudad": "Kano",
+    "rotulo": "POR EL CABO: ≈ 17.700 KM",
+    "desde": 25.33,
+    "hasta": 28.67
+   },
+   {
+    "ciudad": "Monrovia",
+    "rotulo": "POR EL CABO: ≈ 17.700 KM",
+    "desde": 25.33,
+    "hasta": 28.67
+   },
+   {
+    "ciudad": "Dakar",
+    "rotulo": "POR EL CABO: ≈ 17.700 KM",
+    "desde": 25.33,
+    "hasta": 25.5
+   },
+   {
+    "ciudad": "Zinder",
+    "rotulo": "POR EL CABO: ≈ 17.700 KM",
+    "desde": 26.83,
+    "hasta": 28.67
+   },
+   {
+    "ciudad": "Sokoto",
+    "rotulo": "POR EL CABO: ≈ 17.700 KM",
+    "desde": 27.17,
+    "hasta": 28.67
+   },
+   {
+    "ciudad": "Asmara",
+    "rotulo": "POR EL CABO: ≈ 17.700 KM",
+    "desde": 27.17,
+    "hasta": 28.67
+   },
+   {
+    "ciudad": "Puerto Elizabeth",
+    "rotulo": "Cabo de Buena Esperanza",
+    "desde": 27.67,
+    "hasta": 27.83
+   },
+   {
+    "ciudad": "Dongola",
+    "rotulo": "MÁS DÍAS Y MÁS COSTE",
+    "desde": 31.83,
+    "hasta": 34.83
+   },
+   {
+    "ciudad": "Puerto Sudán",
+    "rotulo": "+ ≈ 11.700 KM POR VIAJE",
+    "desde": 34.17,
+    "hasta": 34.83
+   }
+  ],
+  "rotulosBajoPanel": [
+   {
+    "rotulo": "POR SUEZ: ≈ 6.000 KM",
+    "panel": "el nombre de YEMEN",
+    "desde": 22.33,
+    "hasta": 23.83
+   }
+  ]
+ },
+ "tarjeta": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+}

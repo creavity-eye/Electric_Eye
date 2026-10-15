@@ -1,0 +1,320 @@
+{
+ "video": "/home/user/mapas-multimedia/salidas/2026-10-15 · Mar Rojo los hutíes contra el comercio mundial (2)/Mar Rojo los hutíes contra el comercio mundial · versión 1.mp4",
+ "proyecto": "Mar Rojo: los hutíes contra el comercio mundial",
+ "formato": "640×360",
+ "duracion": 35,
+ "hojas": {
+  "porHoja": 10,
+  "columnas": 10,
+  "fps": 6,
+  "total": 210,
+  "archivos": 21,
+  "segundosPorHoja": 1.6666666666666667
+ },
+ "fotogramas": {
+  "carpeta": "Fotogramas",
+  "total": 210
+ },
+ "calidad": {
+  "movimientoMedio": 3.43,
+  "saltos": [],
+  "hervor": {
+   "mediana": 5.242,
+   "p90": 9.656
+  },
+  "reflejo": [],
+  "ciudadesTapadas": [
+   {
+    "ciudad": "Puerto Sudán",
+    "rotulo": "MAR ROJO",
+    "desde": 1.17,
+    "hasta": 4.5
+   },
+   {
+    "ciudad": "La Meca",
+    "rotulo": "MAR ROJO",
+    "desde": 1.17,
+    "hasta": 5.83
+   },
+   {
+    "ciudad": "Sebastopol",
+    "rotulo": "Canal de Suez",
+    "desde": 19,
+    "hasta": 19
+   },
+   {
+    "ciudad": "Amán",
+    "rotulo": "Canal de Suez",
+    "desde": 19,
+    "hasta": 19
+   },
+   {
+    "ciudad": "Beirut",
+    "rotulo": "Canal de Suez",
+    "desde": 19,
+    "hasta": 19
+   },
+   {
+    "ciudad": "Tiflis",
+    "rotulo": "Canal de Suez",
+    "desde": 19,
+    "hasta": 19
+   },
+   {
+    "ciudad": "Ereván",
+    "rotulo": "Canal de Suez",
+    "desde": 19,
+    "hasta": 19
+   },
+   {
+    "ciudad": "Jerusalén",
+    "rotulo": "Canal de Suez",
+    "desde": 19,
+    "hasta": 19
+   },
+   {
+    "ciudad": "Nicosia",
+    "rotulo": "Canal de Suez",
+    "desde": 19,
+    "hasta": 19
+   },
+   {
+    "ciudad": "Ankara",
+    "rotulo": "Canal de Suez",
+    "desde": 19,
+    "hasta": 19
+   },
+   {
+    "ciudad": "Alepo",
+    "rotulo": "Canal de Suez",
+    "desde": 19,
+    "hasta": 19
+   },
+   {
+    "ciudad": "Damasco",
+    "rotulo": "Canal de Suez",
+    "desde": 19,
+    "hasta": 19
+   },
+   {
+    "ciudad": "Alejandría",
+    "rotulo": "Canal de Suez",
+    "desde": 19,
+    "hasta": 19
+   },
+   {
+    "ciudad": "Ciudad de Kuwait",
+    "rotulo": "Canal de Suez",
+    "desde": 19,
+    "hasta": 19
+   },
+   {
+    "ciudad": "Tel Aviv",
+    "rotulo": "Canal de Suez",
+    "desde": 19,
+    "hasta": 19
+   },
+   {
+    "ciudad": "Bagdad",
+    "rotulo": "Canal de Suez",
+    "desde": 19,
+    "hasta": 19
+   },
+   {
+    "ciudad": "Estambul",
+    "rotulo": "Canal de Suez",
+    "desde": 19,
+    "hasta": 19
+   },
+   {
+    "ciudad": "El Cairo",
+    "rotulo": "Canal de Suez",
+    "desde": 19,
+    "hasta": 19
+   },
+   {
+    "ciudad": "Nyala",
+    "rotulo": "POR SUEZ: ≈ 6.000 KM",
+    "desde": 22.33,
+    "hasta": 28.83
+   },
+   {
+    "ciudad": "Wau",
+    "rotulo": "POR SUEZ: ≈ 6.000 KM",
+    "desde": 22.33,
+    "hasta": 28.83
+   },
+   {
+    "ciudad": "Yamena",
+    "rotulo": "POR SUEZ: ≈ 6.000 KM",
+    "desde": 22.33,
+    "hasta": 28.83
+   },
+   {
+    "ciudad": "Ndele",
+    "rotulo": "POR SUEZ: ≈ 6.000 KM",
+    "desde": 22.33,
+    "hasta": 28.83
+   },
+   {
+    "ciudad": "Obo",
+    "rotulo": "POR SUEZ: ≈ 6.000 KM",
+    "desde": 22.33,
+    "hasta": 23.83
+   },
+   {
+    "ciudad": "Maroua",
+    "rotulo": "POR SUEZ: ≈ 6.000 KM",
+    "desde": 22.33,
+    "hasta": 28.83
+   },
+   {
+    "ciudad": "Adís Abeba",
+    "rotulo": "POR SUEZ: ≈ 6.000 KM",
+    "desde": 22.33,
+    "hasta": 23.83
+   },
+   {
+    "ciudad": "Puerto Sudán",
+    "rotulo": "POR SUEZ: ≈ 6.000 KM",
+    "desde": 24,
+    "hasta": 28.83
+   },
+   {
+    "ciudad": "Kasala",
+    "rotulo": "POR SUEZ: ≈ 6.000 KM",
+    "desde": 24,
+    "hasta": 28.83
+   },
+   {
+    "ciudad": "Abuya",
+    "rotulo": "POR SUEZ: ≈ 6.000 KM",
+    "desde": 24,
+    "hasta": 28.83
+   },
+   {
+    "ciudad": "Abéché",
+    "rotulo": "POR SUEZ: ≈ 6.000 KM",
+    "desde": 24,
+    "hasta": 28.83
+   },
+   {
+    "ciudad": "Kolwezi",
+    "rotulo": "GIBRALTAR – BAB EL-MANDEB",
+    "desde": 24,
+    "hasta": 28.83
+   },
+   {
+    "ciudad": "Lubumbashi",
+    "rotulo": "GIBRALTAR – BAB EL-MANDEB",
+    "desde": 24,
+    "hasta": 28.83
+   },
+   {
+    "ciudad": "Gondar",
+    "rotulo": "POR SUEZ: ≈ 6.000 KM",
+    "desde": 24,
+    "hasta": 28.83
+   },
+   {
+    "ciudad": "Bangui",
+    "rotulo": "POR SUEZ: ≈ 6.000 KM",
+    "desde": 24,
+    "hasta": 28.83
+   },
+   {
+    "ciudad": "Yaundé",
+    "rotulo": "POR SUEZ: ≈ 6.000 KM",
+    "desde": 24,
+    "hasta": 28.83
+   },
+   {
+    "ciudad": "Menongue",
+    "rotulo": "GIBRALTAR – BAB EL-MANDEB",
+    "desde": 24,
+    "hasta": 28.83
+   },
+   {
+    "ciudad": "Jartum",
+    "rotulo": "POR SUEZ: ≈ 6.000 KM",
+    "desde": 24,
+    "hasta": 28.83
+   },
+   {
+    "ciudad": "Ciudad del Cabo",
+    "rotulo": "Cabo de Buena Esperanza",
+    "desde": 24.33,
+    "hasta": 28.17
+   },
+   {
+    "ciudad": "Enugu",
+    "rotulo": "POR SUEZ: ≈ 6.000 KM",
+    "desde": 24.5,
+    "hasta": 28.83
+   },
+   {
+    "ciudad": "Malabo",
+    "rotulo": "POR SUEZ: ≈ 6.000 KM",
+    "desde": 24.67,
+    "hasta": 28.83
+   },
+   {
+    "ciudad": "Grootfontein",
+    "rotulo": "POR EL CABO: ≈ 17.700 KM",
+    "desde": 25.33,
+    "hasta": 28.83
+   },
+   {
+    "ciudad": "Huambo",
+    "rotulo": "GIBRALTAR – BAB EL-MANDEB",
+    "desde": 26.17,
+    "hasta": 28.83
+   },
+   {
+    "ciudad": "Yeda",
+    "rotulo": "+ ≈ 11.700 KM POR VIAJE",
+    "desde": 30.33,
+    "hasta": 34.83
+   },
+   {
+    "ciudad": "La Meca",
+    "rotulo": "+ ≈ 11.700 KM POR VIAJE",
+    "desde": 30.33,
+    "hasta": 34.83
+   },
+   {
+    "ciudad": "Saná",
+    "rotulo": "MÁS DÍAS Y MÁS COSTE",
+    "desde": 31.83,
+    "hasta": 34.83
+   }
+  ],
+  "rotulosBajoPanel": [
+   {
+    "rotulo": "≈ 2.200 KM DE RUTA",
+    "panel": "el borde del cuadro",
+    "desde": 6,
+    "hasta": 6
+   },
+   {
+    "rotulo": "Cabo de Buena Esperanza",
+    "panel": "el borde del cuadro",
+    "desde": 24.33,
+    "hasta": 28.83
+   },
+   {
+    "rotulo": "POR EL CABO: ≈ 17.700 KM",
+    "panel": "el borde del cuadro",
+    "desde": 27.33,
+    "hasta": 28.83
+   },
+   {
+    "rotulo": "MÁS DÍAS Y MÁS COSTE",
+    "panel": "el nombre de YEMEN",
+    "desde": 31.83,
+    "hasta": 34.83
+   }
+  ]
+ },
+ "tarjeta": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+}

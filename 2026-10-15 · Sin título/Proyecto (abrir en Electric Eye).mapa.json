@@ -1,0 +1,115 @@
+{
+  "version": 1,
+  "id": "20261015035356-pjvd",
+  "creado": "2026-10-15T03:53:56.926Z",
+  "nombre": "Sin título",
+  "ancho": 1920,
+  "alto": 1080,
+  "fps": 30,
+  "duracion": 29,
+  "estilo": "atlas",
+  "opciones": {
+    "relieve": true,
+    "terreno3d": false,
+    "exageracion": 1.4,
+    "globo": false,
+    "etiquetasPaises": true,
+    "soloHistoria": true,
+    "modelos3d": true,
+    "ciudades": true,
+    "rios": false,
+    "provincias": false,
+    "mares": true,
+    "colorearPaises": false,
+    "grano": 0,
+    "vineta": 0.45,
+    "desenfoque": 0.6,
+    "etalonaje": 0,
+    "idioma": "es"
+  },
+  "fuente": "Natural Earth · AWS Terrain Tiles",
+  "esquema": 2,
+  "camara": [
+    {
+      "id": "5eddf234",
+      "t": 0,
+      "centro": [
+        40.5,
+        18
+      ],
+      "zoom": 5.6,
+      "rumbo": -15,
+      "inclinacion": 58,
+      "curva": "lineal",
+      "vuelo": false
+    },
+    {
+      "id": "4f1c91cf",
+      "t": 6,
+      "centro": [
+        40.5,
+        18
+      ],
+      "zoom": 5.87,
+      "rumbo": -19.5,
+      "inclinacion": 58,
+      "curva": "lineal",
+      "vuelo": false
+    },
+    {
+      "id": "57ec98bd",
+      "t": 19,
+      "centro": [
+        20,
+        2
+      ],
+      "zoom": 2.7,
+      "rumbo": 8,
+      "inclinacion": 58,
+      "curva": "lineal",
+      "vuelo": false,
+      "corte": true
+    },
+    {
+      "id": "5969f6d8",
+      "t": 23.99,
+      "centro": [
+        20,
+        2
+      ],
+      "zoom": 2.925,
+      "rumbo": 4.26,
+      "inclinacion": 58,
+      "curva": "lineal",
+      "vuelo": false
+    },
+    {
+      "id": "ccd02608",
+      "t": 24,
+      "centro": [
+        22,
+        -2
+      ],
+      "zoom": 2.8,
+      "rumbo": -15,
+      "inclinacion": 58,
+      "curva": "lineal",
+      "vuelo": false,
+      "corte": true
+    },
+    {
+      "id": "bda6135c",
+      "t": 29,
+      "centro": [
+        40.41507,
+        -2
+      ],
+      "zoom": 2.86,
+      "rumbo": -16.5,
+      "inclinacion": 58,
+      "curva": "lineal",
+      "vuelo": false
+    }
+  ],
+  "elementos": []
+}

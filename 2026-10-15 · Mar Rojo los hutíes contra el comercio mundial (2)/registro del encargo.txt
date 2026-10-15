@@ -1,69 +1,77 @@
-   17 s  editor abierto
-   17 s  fase 1/5: Escribiendo el plan
-   22 s  accion: Mirando las capas de datos
-   26 s  texto: **Plan** ⏎ Pieza: «Mar Rojo: los hutíes contra el comercio mundial». 16:9, ~35 s, estilo atlas CaspianReport. ⏎ 1. Mar Rojo entero (0–6 s): el corredor Suez–Bab el-Mandeb une Europa y Asia; rutas marítimas reales. ⏎ 2. Bab el-Mandeb (6–13 s): el estrecho, Yemen (zona hutí) frente a Yibuti; anchura medida sobre el mapa. ⏎ 3. Canal de Suez (13–19 s): la salida norte al Mediterráneo; distancia Suez–B
-   26 s  accion: Escribiendo el plan
-   26 s  accion: Leyendo la guía
-   26 s  fase 2/5: Montando el mapa
-   26 s  accion: Buscando lugares
-   27 s  accion: Buscando lugares
-   27 s  accion: Buscando lugares
-   36 s  accion: Midiendo distancias
-   37 s  accion: Midiendo distancias
-   37 s  accion: Midiendo distancias
-   38 s  accion: Midiendo distancias
-   41 s  accion: Midiendo distancias
-   42 s  accion: Creando el proyecto
-   52 s  accion: Montando los planos de cámara
-   65 s  texto: Cámara montada (6 planos). Ahora los elementos.
-   73 s  accion: Añadiendo elementos
-   79 s  accion: Editando
-   80 s  accion: Editando
-   90 s  accion: Editando
-   90 s  accion: Revisando un fotograma
-   91 s  accion: Revisando un fotograma
-   91 s  accion: Revisando un fotograma
-  276 s  accion: Editando
-  276 s  accion: Editando
-  277 s  accion: Editando
-  308 s  accion: Editando
-  319 s  accion: Editando
-  320 s  accion: Editando
-  321 s  accion: Revisando un fotograma
-  370 s  accion: Editando
-  370 s  fase 3/5: Revisando que todo se entienda
-  370 s  accion: Revisando la claridad del proyecto
-  383 s  accion: Editando
-  384 s  accion: Editando
-  384 s  accion: Borrando
-  384 s  accion: Editando
-  385 s  accion: Editando
-  385 s  accion: Editando
-  386 s  accion: Editando
-  386 s  accion: Editando
-  395 s  accion: Revisando la claridad del proyecto
-  397 s  accion: Editando
-  397 s  accion: Editando
-  406 s  accion: Revisando la claridad del proyecto
-  407 s  texto: Ajusto el rótulo «Mar Rojo» una vez más.
-  407 s  accion: Editando
-  407 s  accion: Revisando la claridad del proyecto
-  417 s  accion: Editando
-  417 s  accion: Revisando la claridad del proyecto
-  426 s  accion: 🔍 Verificador: comprobando precisión
-  428 s  accion: Releyendo el encargo
-  429 s  accion: Mirando el editor
-  429 s  accion: Leyendo la guía
-  429 s  accion: Buscando lugares
-  429 s  accion: Buscando lugares
-  431 s  accion: Buscando lugares
-  431 s  accion: Buscando lugares
-  432 s  accion: Buscando lugares
-  432 s  accion: Revisando un fotograma
-  528 s  accion: Editando
-  529 s  accion: Editando
-  529 s  accion: Revisando la claridad del proyecto
-  549 s  texto: Montados 6 planos y 19 elementos; revisión sin fallos. Lanzo el render (≈ 14 min).
-  549 s  fase 4/5: Renderizando la versión 1 de 3
-  549 s  accion: Exportando el vídeo
-  555 s  texto: El vídeo se está renderizando, versión 1 de 3. Tardará unos 14 minutos y puedes cerrar la pestaña. Todavía no hay vídeo ni revisión final. ⏎  ⏎ Lo que está montado: ⏎ - **Piezas:** 35 s en 16:9, estilo atlas, 6 planos con corte y 19 elementos. `revisar_proyecto` dice «Sin fallos». ⏎ - **Planos:** el Mar Rojo con tráfico mercante, el estrecho de Bab el-Mandeb con la zona hutí en Yemen, el canal de 
+   18 s  editor abierto
+   19 s  fase 1/5: Escribiendo el plan
+   23 s  fase 4/5: Renderizando el vídeo
+   23 s  accion: Comprobando la exportación
+   27 s  texto: El render de la versión 1 sigue en marcha, por la mitad. Cuando termine reviso el vídeo entero y te doy la ruta del archivo.
+  426 s  accion: Comprobando la exportación
+  427 s  texto: Va más lento de lo estimado: 144 de 210 fotogramas. Quedan unos 5–6 minutos.
+  429 s  texto: El render sigue en marcha (144 de 210 fotogramas). Vuelvo a comprobarlo en unos 7 minutos y, si ha terminado, reviso el vídeo entero.
+  905 s  accion: Comprobando la exportación
+  906 s  texto: Quedan 6 fotogramas, unos 35 s.
+  908 s  texto: El render está casi terminado (204 de 210 fotogramas). En un par de minutos lo compruebo y empiezo la revisión del vídeo entero.
+ 1025 s  accion: Comprobando la exportación
+ 1026 s  fase 5/5: Revisando el vídeo entero
+ 1026 s  accion: Revisando el vídeo fotograma a fotograma
+ 1028 s  accion: Revisando el vídeo fotograma a fotograma
+ 1028 s  accion: Revisando el vídeo fotograma a fotograma
+ 1028 s  accion: Revisando el vídeo fotograma a fotograma
+ 1048 s  accion: Montando los planos de cámara
+ 1049 s  accion: Editando
+ 1049 s  accion: Editando
+ 1050 s  accion: Editando
+ 1050 s  accion: Editando
+ 1051 s  accion: Editando
+ 1051 s  accion: Editando
+ 1052 s  accion: Editando
+ 1053 s  accion: Mirando el editor
+ 1056 s  texto: Se ha perdido el proyecto en el editor (aparece vacío y sin título), probablemente porque se recargó. Lo monto de nuevo con las correcciones de la revisión y lo guardo.
+ 1057 s  accion: Creando el proyecto
+ 1060 s  texto: **Plan** ⏎ Versión corregida de «Mar Rojo: los hutíes contra el comercio mundial». 16:9, ~35 s, atlas CaspianReport. ⏎ 1. Mar Rojo entero (0–6 s): corredor Suez–Bab el-Mandeb, ≈ 2.200 km medidos. ⏎ 2. Bab el-Mandeb (6–13 s): Yemen, zona hutí (aprox.) y tráfico mercante. ⏎ 3. Canal de Suez (13–19 s): salida norte al Mediterráneo. ⏎ 4. Ruta alternativa (19–29 s): por Suez ≈ 6.000 km frente a por el 
+ 1060 s  accion: Escribiendo el plan
+ 1061 s  accion: Creando el proyecto
+ 1064 s  accion: Montando los planos de cámara
+ 1071 s  accion: Añadiendo elementos
+ 1075 s  accion: Revisando la claridad del proyecto
+ 1075 s  accion: Guardando el proyecto
+ 1076 s  accion: Editando
+ 1076 s  accion: Revisando la claridad del proyecto
+ 1080 s  texto: Un último rótulo cortado por el borde en el plano del Cabo; lo acerco al centro.
+ 1080 s  accion: Editando
+ 1080 s  accion: Revisando la claridad del proyecto
+ 1086 s  accion: Guardando el proyecto
+ 1086 s  fase 4/5: Renderizando la versión 1 de 3
+ 1086 s  accion: Exportando el vídeo
+ 1093 s  texto: Revisé el primer vídeo entero y tenía fallos, así que lo he corregido y estoy renderizando otra versión. No entrego aún ningún vídeo. ⏎  ⏎ El primer render quedó en `salidas/2026-10-15 · Mar Rojo los hutíes contra el comercio mundial (2)/…versión 1.mp4`. ⏎  ⏎ **Fallos del primer vídeo:** ⏎ - El plano del Mar Rojo quedaba demasiado lejos y los rótulos eran minúsculos. ⏎ - En la ruta alternativa, el
+ 2346 s  accion: Comprobando la exportación
+ 2348 s  fase 5/5: Revisando el vídeo entero
+ 2348 s  accion: Revisando el vídeo fotograma a fotograma
+ 2348 s  accion: Revisando el vídeo fotograma a fotograma
+ 2348 s  accion: Revisando el vídeo fotograma a fotograma
+ 2348 s  accion: Revisando el vídeo fotograma a fotograma
+ 2353 s  accion: Revisando un fotograma
+ 2353 s  accion: Revisando un fotograma
+ 2474 s  accion: Revisando el vídeo fotograma a fotograma
+ 2490 s  accion: Editando
+ 2491 s  accion: Editando
+ 2491 s  accion: Editando
+ 2492 s  accion: Montando los planos de cámara
+ 2499 s  accion: Montando los planos de cámara
+ 2499 s  accion: Revisando la claridad del proyecto
+ 2505 s  accion: Editando
+ 2505 s  accion: Editando
+ 2506 s  accion: Editando
+ 2506 s  accion: Revisando la claridad del proyecto
+ 2513 s  accion: Guardando el proyecto
+ 2514 s  fase 4/5: Renderizando la versión 2 de 3
+ 2514 s  accion: Exportando el vídeo
+ 2521 s  texto: El vídeo aún no está listo: revisé la versión 1 del montaje corregido, tenía fallos y ya hay una versión 2 renderizándose (unos 15–20 min). Aún no te doy ruta final. ⏎  ⏎ Lo que arreglé tras la revisión, viendo fotogramas en grande: ⏎ - **Plano del Mar Rojo:** ahora se lee bien y llena el cuadro, con Yemen, el estrecho y el canal de Suez en sus planos. ⏎ - **Ruta alternativa:** el plano abierto ya
+ 3787 s  accion: Comprobando la exportación
+ 3789 s  fase 5/5: Revisando el vídeo entero
+ 3789 s  accion: Revisando el vídeo fotograma a fotograma
+ 3789 s  accion: Revisando el vídeo fotograma a fotograma
+ 3793 s  accion: Revisando el vídeo fotograma a fotograma
+ 3793 s  accion: Revisando el vídeo fotograma a fotograma
+ 3793 s  accion: Revisando el vídeo fotograma a fotograma
+ 3802 s  texto: Tienes el vídeo de 35 s, y es la versión 2 de 3. La entrego sin una tercera porque no vi fallos graves en las 4 páginas ni en los fotogramas grandes. Los saltos y los reflejos salen limpios. ⏎  ⏎ **Ruta del archivo:** ⏎ `/home/user/mapas-multimedia/salidas/2026-10-15 · Mar Rojo los hutíes contra el comercio mundial (3)/Mar Rojo los hutíes contra el comercio mundial · versión 2.mp4` ⏎  ⏎ El proyect
+ 3806 s  fin: 
+ 3806 s  FIN
