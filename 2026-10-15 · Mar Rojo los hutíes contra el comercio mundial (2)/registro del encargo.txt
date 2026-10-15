@@ -1,0 +1,69 @@
+   17 s  editor abierto
+   17 s  fase 1/5: Escribiendo el plan
+   22 s  accion: Mirando las capas de datos
+   26 s  texto: **Plan** ⏎ Pieza: «Mar Rojo: los hutíes contra el comercio mundial». 16:9, ~35 s, estilo atlas CaspianReport. ⏎ 1. Mar Rojo entero (0–6 s): el corredor Suez–Bab el-Mandeb une Europa y Asia; rutas marítimas reales. ⏎ 2. Bab el-Mandeb (6–13 s): el estrecho, Yemen (zona hutí) frente a Yibuti; anchura medida sobre el mapa. ⏎ 3. Canal de Suez (13–19 s): la salida norte al Mediterráneo; distancia Suez–B
+   26 s  accion: Escribiendo el plan
+   26 s  accion: Leyendo la guía
+   26 s  fase 2/5: Montando el mapa
+   26 s  accion: Buscando lugares
+   27 s  accion: Buscando lugares
+   27 s  accion: Buscando lugares
+   36 s  accion: Midiendo distancias
+   37 s  accion: Midiendo distancias
+   37 s  accion: Midiendo distancias
+   38 s  accion: Midiendo distancias
+   41 s  accion: Midiendo distancias
+   42 s  accion: Creando el proyecto
+   52 s  accion: Montando los planos de cámara
+   65 s  texto: Cámara montada (6 planos). Ahora los elementos.
+   73 s  accion: Añadiendo elementos
+   79 s  accion: Editando
+   80 s  accion: Editando
+   90 s  accion: Editando
+   90 s  accion: Revisando un fotograma
+   91 s  accion: Revisando un fotograma
+   91 s  accion: Revisando un fotograma
+  276 s  accion: Editando
+  276 s  accion: Editando
+  277 s  accion: Editando
+  308 s  accion: Editando
+  319 s  accion: Editando
+  320 s  accion: Editando
+  321 s  accion: Revisando un fotograma
+  370 s  accion: Editando
+  370 s  fase 3/5: Revisando que todo se entienda
+  370 s  accion: Revisando la claridad del proyecto
+  383 s  accion: Editando
+  384 s  accion: Editando
+  384 s  accion: Borrando
+  384 s  accion: Editando
+  385 s  accion: Editando
+  385 s  accion: Editando
+  386 s  accion: Editando
+  386 s  accion: Editando
+  395 s  accion: Revisando la claridad del proyecto
+  397 s  accion: Editando
+  397 s  accion: Editando
+  406 s  accion: Revisando la claridad del proyecto
+  407 s  texto: Ajusto el rótulo «Mar Rojo» una vez más.
+  407 s  accion: Editando
+  407 s  accion: Revisando la claridad del proyecto
+  417 s  accion: Editando
+  417 s  accion: Revisando la claridad del proyecto
+  426 s  accion: 🔍 Verificador: comprobando precisión
+  428 s  accion: Releyendo el encargo
+  429 s  accion: Mirando el editor
+  429 s  accion: Leyendo la guía
+  429 s  accion: Buscando lugares
+  429 s  accion: Buscando lugares
+  431 s  accion: Buscando lugares
+  431 s  accion: Buscando lugares
+  432 s  accion: Buscando lugares
+  432 s  accion: Revisando un fotograma
+  528 s  accion: Editando
+  529 s  accion: Editando
+  529 s  accion: Revisando la claridad del proyecto
+  549 s  texto: Montados 6 planos y 19 elementos; revisión sin fallos. Lanzo el render (≈ 14 min).
+  549 s  fase 4/5: Renderizando la versión 1 de 3
+  549 s  accion: Exportando el vídeo
+  555 s  texto: El vídeo se está renderizando, versión 1 de 3. Tardará unos 14 minutos y puedes cerrar la pestaña. Todavía no hay vídeo ni revisión final. ⏎  ⏎ Lo que está montado: ⏎ - **Piezas:** 35 s en 16:9, estilo atlas, 6 planos con corte y 19 elementos. `revisar_proyecto` dice «Sin fallos». ⏎ - **Planos:** el Mar Rojo con tráfico mercante, el estrecho de Bab el-Mandeb con la zona hutí en Yemen, el canal de 
