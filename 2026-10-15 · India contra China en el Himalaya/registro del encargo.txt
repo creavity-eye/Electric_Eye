@@ -1,0 +1,95 @@
+   18 s  editor abierto
+   19 s  fase 1/5: Escribiendo el plan
+   27 s  texto: **Plan** ⏎ Vídeo 16:9 de ~35 s: «India contra China en el Himalaya». Solo mapa, ríos y relieve reales y cifras medidas sobre el mapa; sin datos militares inventados. La frontera es disputada: el pie lo avisa. ⏎ 1. Gancho (0–5 s): Himalaya entre India y China, India en verde, China en naranja. Título «INDIA CONTRA CHINA». ⏎ 2. Los dos gigantes (5–10 s): plano general con la cordillera y los ríos In
+   27 s  accion: Escribiendo el plan
+   28 s  fase 2/5: Montando el mapa
+   28 s  accion: Buscando lugares
+   28 s  accion: Buscando lugares
+   28 s  accion: Buscando lugares
+   28 s  accion: Buscando lugares
+   34 s  accion: Creando el proyecto
+   35 s  accion: Midiendo distancias
+   35 s  accion: Midiendo distancias
+   65 s  accion: Añadiendo elementos
+   67 s  accion: Montando los planos de cámara
+   93 s  fase 3/5: Revisando que todo se entienda
+   93 s  accion: Revisando la claridad del proyecto
+  108 s  accion: Editando
+  109 s  accion: Editando
+  109 s  accion: Editando
+  110 s  accion: Editando
+  110 s  accion: Editando
+  111 s  accion: Editando
+  111 s  accion: Editando
+  112 s  accion: Editando
+  112 s  accion: Editando
+  113 s  accion: Montando los planos de cámara
+  127 s  texto: Ajustados los rótulos, pero el cambio de cámara estropeó los planos 3 y 5. Rehago la cámara entera.
+  129 s  accion: Montando los planos de cámara
+  135 s  accion: Revisando la claridad del proyecto
+  143 s  accion: Revisando un fotograma
+  204 s  accion: Editando
+  205 s  accion: Borrando
+  205 s  accion: Editando
+  205 s  accion: Editando
+  239 s  accion: Revisando la claridad del proyecto
+  243 s  accion: Editando
+  252 s  texto: Montados 6 planos y unos 15 elementos. Estoy ajustando el último rótulo (Aksai Chin) y luego exporto.
+  252 s  accion: Revisando la claridad del proyecto
+  255 s  accion: Montando los planos de cámara
+  255 s  accion: Revisando la claridad del proyecto
+  261 s  accion: Editando
+  261 s  accion: Revisando la claridad del proyecto
+  270 s  fase 4/5: Renderizando la versión 1 de 3
+  270 s  accion: Exportando el vídeo
+  275 s  texto: Está renderizando la versión 1 de 3 de «India contra China en el Himalaya» (≈ 13 min). La reviso entera en cuanto termine. ⏎  ⏎ Lo montado: ⏎ - **Formato:** 16:9, 35 s, 6 planos. ⏎ - **Países:** India en verde y China en naranja. ⏎ - **Ríos:** capa real de ríos con el Indo y el Brahmaputra naciendo en el Tíbet. ⏎ - **Ladakh y Aksai Chin:** Ladakh rotulado, y Aksai Chin con trama de disputa. ⏎ - **
+ 1083 s  accion: Comprobando la exportación
+ 1084 s  fase 5/5: Revisando el vídeo entero
+ 1084 s  accion: Revisando el vídeo fotograma a fotograma
+ 1090 s  accion: Revisando el vídeo fotograma a fotograma
+ 1090 s  accion: Revisando el vídeo fotograma a fotograma
+ 1100 s  accion: Revisando un fotograma
+ 1162 s  accion: Revisando un fotograma
+ 1162 s  accion: Revisando un fotograma
+ 1162 s  accion: Revisando un fotograma
+ 1344 s  accion: Revisando el vídeo fotograma a fotograma
+ 1367 s  accion: Editando
+ 1368 s  accion: Editando
+ 1369 s  accion: Editando
+ 1369 s  accion: Editando
+ 1370 s  accion: Editando
+ 1370 s  accion: Editando
+ 1371 s  accion: Editando
+ 1371 s  accion: Editando
+ 1386 s  accion: Revisando la claridad del proyecto
+ 1388 s  accion: Editando
+ 1389 s  accion: Editando
+ 1389 s  accion: Editando
+ 1401 s  accion: Revisando la claridad del proyecto
+ 1402 s  texto: La versión 1 tenía fallos: rótulos pisando los nombres de China e India, y los ríos casi invisibles. Los he corregido, `revisar_proyecto` dice «Sin fallos» y lanzo la versión 2.
+ 1402 s  fase 4/5: Renderizando la versión 2 de 3
+ 1402 s  accion: Exportando el vídeo
+ 1406 s  texto: La versión 2 de «India contra China en el Himalaya» se está renderizando (≈ 13 min, en segundo plano). La reviso entera en cuanto termine. ⏎  ⏎ Lo que corregí tras revisar la versión 1: ⏎ - **Ríos:** apenas se veían; ahora van en azul, más gruesos y con más ríos. ⏎ - **«NACEN EN EL TÍBET»:** era ilegible; lo he agrandado y oscurecido. ⏎ - **Rótulos pisados:** «LAC ≈ 680 km», «AKSAI CHIN» y «ARUNAC
+ 2223 s  accion: Comprobando la exportación
+ 2224 s  fase 5/5: Revisando el vídeo entero
+ 2224 s  accion: Revisando el vídeo fotograma a fotograma
+ 2225 s  accion: Revisando el vídeo fotograma a fotograma
+ 2225 s  accion: Revisando el vídeo fotograma a fotograma
+ 2227 s  accion: Revisando el vídeo fotograma a fotograma
+ 2235 s  accion: Editando
+ 2236 s  accion: Editando
+ 2236 s  accion: Editando
+ 2237 s  accion: Editando
+ 2244 s  accion: Revisando la claridad del proyecto
+ 2247 s  fase 4/5: Renderizando la versión 3 de 3
+ 2247 s  accion: Exportando el vídeo
+ 2251 s  texto: La versión 3 de «India contra China en el Himalaya» se está renderizando (≈ 7 min). Es la última que permite el servidor, así que la reviso entera y la entrego con el informe. ⏎  ⏎ Lo que corregí en esta versión, tras ver la 2: ⏎ - Las dos cifras de la LAC (≈ 680 km y ≈ 800 km) y «ARUNACHAL PRADESH» estaban en marrón sobre naranja y no se leían. Ahora van en crema y a 28–30 px. ⏎ - «AKSAI CHIN» cr
+ 2764 s  accion: Comprobando la exportación
+ 2766 s  fase 5/5: Revisando el vídeo entero
+ 2766 s  accion: Revisando el vídeo fotograma a fotograma
+ 2766 s  accion: Revisando el vídeo fotograma a fotograma
+ 2766 s  accion: Revisando el vídeo fotograma a fotograma
+ 2766 s  accion: Revisando el vídeo fotograma a fotograma
+ 2775 s  texto: La versión 3 de «India contra China en el Himalaya» está lista. Es la última que permite el servidor, y la he revisado entera (las 3 páginas más fotogramas en grande). ⏎  ⏎ **Vídeo:** `/home/user/mapas-multimedia/salidas/2026-10-15 · India contra China en el Himalaya/India contra China en el Himalaya · versión 3.mp4` (16:9, 1920×1080, 30 fps, 35 s) ⏎  ⏎ **Qué enseña** ⏎ 1. Himalaya entre India (ve
+ 2779 s  fin: 
+ 2779 s  FIN

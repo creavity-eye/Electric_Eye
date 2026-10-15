@@ -1,0 +1,510 @@
+{
+  "version": 1,
+  "id": "20261015080333-9c9i",
+  "creado": "2026-10-15T08:03:33.652Z",
+  "nombre": "India contra China en el Himalaya",
+  "ancho": 1920,
+  "alto": 1080,
+  "fps": 30,
+  "duracion": 35,
+  "estilo": "atlas",
+  "opciones": {
+    "relieve": true,
+    "terreno3d": false,
+    "exageracion": 1.4,
+    "globo": false,
+    "etiquetasPaises": true,
+    "soloHistoria": true,
+    "modelos3d": true,
+    "ciudades": true,
+    "rios": false,
+    "provincias": false,
+    "mares": true,
+    "colorearPaises": false,
+    "grano": 0,
+    "vineta": 0.45,
+    "desenfoque": 0.6,
+    "etalonaje": 0,
+    "idioma": "es"
+  },
+  "fuente": "Natural Earth · Línea de Control Real aproximada (frontera en disputa) · Distancias medidas sobre el mapa",
+  "esquema": 2,
+  "camara": [
+    {
+      "id": "d813d6d9",
+      "t": 0,
+      "centro": [
+        85,
+        31
+      ],
+      "zoom": 4.6,
+      "rumbo": -10,
+      "inclinacion": 58,
+      "curva": "lineal",
+      "vuelo": false
+    },
+    {
+      "id": "c32b3ba2",
+      "t": 4.99,
+      "centro": [
+        85,
+        31
+      ],
+      "zoom": 4.825,
+      "rumbo": -13.74,
+      "inclinacion": 58,
+      "curva": "lineal",
+      "vuelo": false
+    },
+    {
+      "id": "1e4cf3e5",
+      "t": 5,
+      "centro": [
+        83,
+        31.5
+      ],
+      "zoom": 5.3,
+      "rumbo": 15,
+      "inclinacion": 58,
+      "curva": "lineal",
+      "vuelo": false,
+      "corte": true
+    },
+    {
+      "id": "75b91eb6",
+      "t": 9.99,
+      "centro": [
+        86.13814,
+        30.78031
+      ],
+      "zoom": 5.36,
+      "rumbo": 13.5,
+      "inclinacion": 58,
+      "curva": "lineal",
+      "vuelo": false
+    },
+    {
+      "id": "5c98b38b",
+      "t": 10,
+      "centro": [
+        78.6,
+        33.6
+      ],
+      "zoom": 6.4,
+      "rumbo": -20,
+      "inclinacion": 58,
+      "curva": "lineal",
+      "vuelo": false,
+      "corte": true
+    },
+    {
+      "id": "eba4c838",
+      "t": 15.99,
+      "centro": [
+        78.6,
+        33.6
+      ],
+      "zoom": 6.58,
+      "rumbo": -15.51,
+      "inclinacion": 58,
+      "curva": "lineal",
+      "vuelo": false
+    },
+    {
+      "id": "7f635262",
+      "t": 16,
+      "centro": [
+        79.6,
+        35
+      ],
+      "zoom": 6.3,
+      "rumbo": 20,
+      "inclinacion": 58,
+      "curva": "lineal",
+      "vuelo": false,
+      "corte": true
+    },
+    {
+      "id": "2116191f",
+      "t": 21.99,
+      "centro": [
+        79.6,
+        35
+      ],
+      "zoom": 6.48,
+      "rumbo": 24.49,
+      "inclinacion": 58,
+      "curva": "lineal",
+      "vuelo": false
+    },
+    {
+      "id": "859bfe1a",
+      "t": 22,
+      "centro": [
+        94.3,
+        28.2
+      ],
+      "zoom": 6.2,
+      "rumbo": -15,
+      "inclinacion": 58,
+      "curva": "lineal",
+      "vuelo": false,
+      "corte": true
+    },
+    {
+      "id": "fa154d9e",
+      "t": 28.99,
+      "centro": [
+        94.3,
+        28.2
+      ],
+      "zoom": 6.41,
+      "rumbo": -9.76,
+      "inclinacion": 58,
+      "curva": "lineal",
+      "vuelo": false
+    },
+    {
+      "id": "41b70495",
+      "t": 29,
+      "centro": [
+        86,
+        30.5
+      ],
+      "zoom": 4.9,
+      "rumbo": 10,
+      "inclinacion": 58,
+      "curva": "lineal",
+      "vuelo": false,
+      "corte": true
+    },
+    {
+      "id": "34672060",
+      "t": 35,
+      "centro": [
+        86,
+        30.5
+      ],
+      "zoom": 4.6,
+      "rumbo": 14.5,
+      "inclinacion": 58,
+      "curva": "lineal",
+      "vuelo": false
+    }
+  ],
+  "elementos": [
+    {
+      "id": "4fc4f038",
+      "desde": 0.6,
+      "hasta": null,
+      "oculto": false,
+      "tipo": "pais",
+      "nombre": "India",
+      "iso": "IND",
+      "color": "#679759",
+      "opacidad": 1,
+      "borde": true,
+      "pulso": false,
+      "fundido": 0.8
+    },
+    {
+      "id": "921c95f6",
+      "desde": 1.4,
+      "hasta": null,
+      "oculto": false,
+      "tipo": "pais",
+      "nombre": "China",
+      "iso": "CHN",
+      "color": "#E29D64",
+      "opacidad": 1,
+      "borde": true,
+      "pulso": false,
+      "fundido": 0.8
+    },
+    {
+      "id": "5f3aefa9",
+      "desde": 0.3,
+      "hasta": 4.5,
+      "oculto": false,
+      "tipo": "titulo",
+      "nombre": "Título",
+      "texto": "INDIA CONTRA CHINA",
+      "subtitulo": "La frontera más alta del mundo",
+      "posicion": "arriba",
+      "fundido": 0.4
+    },
+    {
+      "id": "4a88ba7a",
+      "desde": 1.5,
+      "hasta": null,
+      "oculto": false,
+      "tipo": "leyenda",
+      "nombre": "Leyenda",
+      "fundido": 0.5
+    },
+    {
+      "id": "9d89fb3c",
+      "desde": 5.5,
+      "hasta": 10.5,
+      "oculto": false,
+      "tipo": "capa",
+      "nombre": "Ríos (jerarquía)",
+      "capa": "rios",
+      "color": "#2F7FB5",
+      "opacidad": 1,
+      "filtro": {
+        "caja": [
+          72,
+          24,
+          98,
+          36
+        ],
+        "minimo": 6
+      },
+      "estilo": {
+        "fluir": true,
+        "grosor": 4
+      },
+      "revela": 2,
+      "direccion": 90,
+      "credito": "Natural Earth 10m",
+      "fundido": 0.6
+    },
+    {
+      "id": "5ae7d51c",
+      "desde": 6.5,
+      "hasta": 9.9,
+      "oculto": false,
+      "tipo": "texto",
+      "nombre": "Texto",
+      "en": [
+        83,
+        32.4
+      ],
+      "texto": "NACEN EN EL TÍBET",
+      "tamano": 26,
+      "color": "#1E3F5A",
+      "mayusculas": true,
+      "cursiva": true,
+      "espaciado": 0.2,
+      "fundido": 0.4
+    },
+    {
+      "id": "131d4ace",
+      "desde": 10.5,
+      "hasta": 16,
+      "oculto": false,
+      "tipo": "texto",
+      "nombre": "Texto",
+      "en": [
+        77.2,
+        34.4
+      ],
+      "texto": "LADAKH",
+      "tamano": 20,
+      "color": "#3E362F",
+      "mayusculas": true,
+      "cursiva": false,
+      "espaciado": 0.2,
+      "fundido": 0.4
+    },
+    {
+      "id": "f4ff75e6",
+      "desde": 11,
+      "hasta": null,
+      "oculto": false,
+      "tipo": "ruta",
+      "nombre": "Ruta",
+      "puntos": [
+        [
+          77.8,
+          35.5
+        ],
+        [
+          78.7,
+          33.7
+        ],
+        [
+          79.4,
+          32.7
+        ],
+        [
+          79,
+          31
+        ],
+        [
+          80.2,
+          30.2
+        ]
+      ],
+      "color": "#DD2736",
+      "grosor": 4,
+      "discontinua": true,
+      "flecha": true,
+      "forma": "recta",
+      "trazo": 3,
+      "fundido": 0.2,
+      "estilo": "linea"
+    },
+    {
+      "id": "19f49ad8",
+      "desde": 13.5,
+      "hasta": 16.5,
+      "oculto": false,
+      "tipo": "texto",
+      "nombre": "Texto",
+      "en": [
+        80.4,
+        32.8
+      ],
+      "texto": "LAC ≈ 680 km",
+      "tamano": 28,
+      "color": "#FFF4DC",
+      "mayusculas": true,
+      "cursiva": false,
+      "espaciado": 0.2,
+      "fundido": 0.4
+    },
+    {
+      "id": "6bb5f544",
+      "desde": 16.5,
+      "hasta": null,
+      "oculto": false,
+      "tipo": "zona",
+      "nombre": "Zona",
+      "en": [
+        79.3,
+        35.6
+      ],
+      "radioKm": 120,
+      "color": "#E29D64",
+      "discontinua": false,
+      "estilo": "area",
+      "fundido": 0.5,
+      "trama": true,
+      "color2": "#679759"
+    },
+    {
+      "id": "a578b566",
+      "desde": 16.8,
+      "hasta": 21.9,
+      "oculto": false,
+      "tipo": "texto",
+      "nombre": "Texto",
+      "en": [
+        79.5,
+        35.6
+      ],
+      "texto": "AKSAI CHIN",
+      "tamano": 32,
+      "color": "#1F160D",
+      "mayusculas": true,
+      "cursiva": false,
+      "espaciado": 0.2,
+      "fundido": 0.4
+    },
+    {
+      "id": "8377bfc4",
+      "desde": 23,
+      "hasta": null,
+      "oculto": false,
+      "tipo": "zona",
+      "nombre": "Zona",
+      "en": [
+        94.5,
+        28.2
+      ],
+      "radioKm": 100,
+      "color": "#679759",
+      "discontinua": false,
+      "estilo": "area",
+      "fundido": 0.5,
+      "trama": true,
+      "color2": "#E29D64"
+    },
+    {
+      "id": "e72bd3df",
+      "desde": 23.5,
+      "hasta": null,
+      "oculto": false,
+      "tipo": "ruta",
+      "nombre": "Ruta",
+      "puntos": [
+        [
+          88.9,
+          27.9
+        ],
+        [
+          92,
+          27.8
+        ],
+        [
+          95,
+          28.3
+        ],
+        [
+          97,
+          28.2
+        ]
+      ],
+      "color": "#DD2736",
+      "grosor": 4,
+      "discontinua": true,
+      "flecha": true,
+      "forma": "recta",
+      "trazo": 3,
+      "fundido": 0.2,
+      "estilo": "linea"
+    },
+    {
+      "id": "d317cdd7",
+      "desde": 24,
+      "hasta": 28.9,
+      "oculto": false,
+      "tipo": "texto",
+      "nombre": "Texto",
+      "en": [
+        94.6,
+        29.4
+      ],
+      "texto": "ARUNACHAL PRADESH",
+      "tamano": 30,
+      "color": "#FFF4DC",
+      "mayusculas": true,
+      "cursiva": false,
+      "espaciado": 0.2,
+      "fundido": 0.4
+    },
+    {
+      "id": "7689866c",
+      "desde": 25.5,
+      "hasta": 28.9,
+      "oculto": false,
+      "tipo": "texto",
+      "nombre": "Texto",
+      "en": [
+        91.6,
+        28.9
+      ],
+      "texto": "LAC ≈ 800 km",
+      "tamano": 28,
+      "color": "#FFF4DC",
+      "mayusculas": true,
+      "cursiva": false,
+      "espaciado": 0.2,
+      "fundido": 0.4
+    },
+    {
+      "id": "e0a20904",
+      "desde": 29.3,
+      "hasta": 34.5,
+      "oculto": false,
+      "tipo": "titulo",
+      "nombre": "Título",
+      "texto": "DOS FRENTES, UNA FRONTERA SIN ACORDAR",
+      "subtitulo": "LAC: ≈ 680 km y ≈ 800 km medidos",
+      "posicion": "arriba",
+      "fundido": 0.4
+    }
+  ]
+}
