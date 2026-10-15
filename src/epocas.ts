@@ -738,7 +738,10 @@ export const pintarEpocas = (ctx: CanvasRenderingContext2D, w: number, h: number
   // Leyenda de bandos: el color de cada bando que se ve, abajo a la izquierda (encima del logo si lo hay).
   const leyenda = p.elementos.find((e) => e.tipo === 'leyenda' && !e.oculto);
   if (!leyenda || leyenda.tipo !== 'leyenda') return;
-  const opLey = visibilidad(t, leyenda.desde, leyenda.hasta, leyenda.fundido);
+  // Un título abajo ocupa la misma zona que la leyenda: mientras se ve, la leyenda se aparta (se funde).
+  const tituloAbajo = Math.max(0, ...p.elementos.filter((e) => e.tipo === 'titulo' && !e.oculto && e.posicion === 'abajo')
+    .map((e) => visibilidad(t, e.desde, e.hasta, e.fundido)));
+  const opLey = visibilidad(t, leyenda.desde, leyenda.hasta, leyenda.fundido) * (1 - tituloAbajo);
   if (opLey <= 0) return;
   const filas = new Map<string, {color: string; op: number}>();
   if (leyenda.entradas?.length) {

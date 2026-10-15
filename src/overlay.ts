@@ -370,7 +370,9 @@ export const pintarOverlay = (ctx: CanvasRenderingContext2D, w: number, h: numbe
   const leyendas: {ley: Leyenda; op: number}[] = [];
   for (const e of p.elementos) {
     if (e.oculto || e.tipo !== 'capa') continue;
-    const op = visibilidad(t, ...vidaEnPlanos(e, cortesDe(p.camara)), e.fundido) * e.opacidad;
+    const tituloAbajo = Math.max(0, ...p.elementos.filter((x) => x.tipo === 'titulo' && !x.oculto && x.posicion === 'abajo')
+      .map((x) => visibilidad(t, x.desde, x.hasta, x.fundido)));
+    const op = visibilidad(t, ...vidaEnPlanos(e, cortesDe(p.camara)), e.fundido) * e.opacidad * (1 - tituloAbajo);
     const ley = op > 0 && capaEnPantalla(e.id) ? leyendaDe(e, p) : null;
     if (ley) leyendas.push({ley, op});
   }

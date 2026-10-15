@@ -983,7 +983,9 @@ const extrasEnVista = (map: MapLibre, p: Proyecto, tiempos: number[], historia: 
         let d = Infinity;
         for (let k = 0, j = mayor.length - 1; k < mayor.length; j = k++) d = Math.min(d, distSegmento(x, y, mayor[j], mayor[k]));
         // Y el nombre entero cabe a lo ancho dentro del país: si no, ETIOPÍA acababa escrita sobre Eritrea y Yibuti.
-        if (d >= tam * 0.6 && enAnilloXY(x - ancho * 0.45, y, mayor) && enAnilloXY(x + ancho * 0.45, y, mayor)) cands.push([x, y, d]);
+        // Solo para los vecinos: el nombre de un país de la historia debe salir aunque desborde un poco (en un reel
+        // estrecho POLONIA y BIELORRUSIA se quedaban sin nombre todo el vídeo).
+        if (d >= tam * 0.6 && (pleno || (enAnilloXY(x - ancho * 0.45, y, mayor) && enAnilloXY(x + ancho * 0.45, y, mayor)))) cands.push([x, y, d]);
       }
     }
     cands.sort((a, b) => b[2] - a[2]);
