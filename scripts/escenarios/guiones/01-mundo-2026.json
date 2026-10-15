@@ -122,7 +122,7 @@
     "camara": {
      "centro": [
       46,
-      24
+      21
      ],
      "zoom": [
       3.9,
@@ -354,12 +354,12 @@
     "locucion": "Tres estrechos en una sola región: Suez, Bab el-Mandeb y Ormuz.",
     "camara": {
      "centro": [
-      48,
-      22
+      39.5,
+      23
      ],
      "zoom": [
-      3.6,
-      3.66
+      2.9,
+      2.96
      ],
      "rumbo": [
       10,
@@ -387,12 +387,12 @@
     "locucion": "En Asia, el estrecho de Taiwán y el de Malaca concentran la rivalidad entre Pekín y Washington.",
     "camara": {
      "centro": [
-      112,
+      111,
       14
      ],
      "zoom": [
-      3.2,
-      3.47
+      2.6,
+      2.87
      ],
      "rumbo": [
       -10,
@@ -410,7 +410,7 @@
      "19.6 s · pais (aliado): Australia — Aliados de EE. UU. en Asia",
      "20.2 s · zona: ",
      "20.8 s · zona: ",
-     "20.4 s · texto: Estrecho de Taiwán",
+     "20.4 s · texto: Estrecho\nde Taiwán",
      "21.0 s · texto: Malaca"
     ]
    },

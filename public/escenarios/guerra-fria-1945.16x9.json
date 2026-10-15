@@ -1568,12 +1568,12 @@
    "hasta": 41.5,
    "oculto": false,
    "tipo": "texto",
-   "nombre": "«De Stettin a Trieste…» · Churchill, 1946",
+   "nombre": "«De Stettin a Trieste»",
    "en": [
     6,
     55.6
    ],
-   "texto": "«De Stettin a Trieste…» · Churchill, 1946",
+   "texto": "«De Stettin a Trieste»",
    "tamano": 18,
    "color": "#3E362F",
    "mayusculas": true,

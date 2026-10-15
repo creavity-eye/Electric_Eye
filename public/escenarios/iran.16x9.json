@@ -752,12 +752,12 @@
    "hasta": 31,
    "oculto": false,
    "tipo": "texto",
-   "nombre": "Junio de 2025 · guerra de los doce días",
+   "nombre": "Guerra de los doce días",
    "en": [
     41.8,
     29.9
    ],
-   "texto": "Junio de 2025 · guerra de los doce días",
+   "texto": "Guerra de los doce días",
    "tamano": 20,
    "color": "#3E362F",
    "mayusculas": true,

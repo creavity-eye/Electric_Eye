@@ -89,10 +89,10 @@
    "id": "k4",
    "t": 12,
    "centro": [
-    48,
-    22
+    39.5,
+    23
    ],
-   "zoom": 3.6,
+   "zoom": 2.9,
    "rumbo": 10,
    "inclinacion": 50,
    "curva": "lineal",
@@ -103,10 +103,10 @@
    "id": "k5",
    "t": 17.99,
    "centro": [
-    51.94823,
-    21.35305
+    45.91392,
+    21.95499
    ],
-   "zoom": 3.66,
+   "zoom": 2.96,
    "rumbo": 8.2,
    "inclinacion": 50,
    "curva": "lineal",
@@ -116,10 +116,10 @@
    "id": "k6",
    "t": 18,
    "centro": [
-    112,
+    111,
     14
    ],
-   "zoom": 3.2,
+   "zoom": 2.6,
    "rumbo": -10,
    "inclinacion": 50,
    "curva": "lineal",
@@ -130,10 +130,10 @@
    "id": "k7",
    "t": 23.99,
    "centro": [
-    112,
+    111,
     14
    ],
-   "zoom": 3.47,
+   "zoom": 2.87,
    "rumbo": -14.49,
    "inclinacion": 50,
    "curva": "lineal",
@@ -859,8 +859,8 @@
    "tipo": "texto",
    "nombre": "Suez",
    "en": [
-    32.3,
-    28.6
+    33,
+    29.5
    ],
    "texto": "Suez",
    "tamano": 12,
@@ -878,8 +878,8 @@
    "tipo": "texto",
    "nombre": "Bab el-Mandeb",
    "en": [
-    45.6,
-    11.3
+    47.5,
+    12.4
    ],
    "texto": "Bab el-Mandeb",
    "tamano": 12,
@@ -897,8 +897,8 @@
    "tipo": "texto",
    "nombre": "Ormuz",
    "en": [
-    58.6,
-    24.4
+    52.5,
+    27
    ],
    "texto": "Ormuz",
    "tamano": 12,
@@ -1038,12 +1038,12 @@
    "hasta": 24,
    "oculto": false,
    "tipo": "texto",
-   "nombre": "Estrecho de Taiwán",
+   "nombre": "Estrecho\nde Taiwán",
    "en": [
-    123.6,
-    22
+    123,
+    22.4
    ],
-   "texto": "Estrecho de Taiwán",
+   "texto": "Estrecho\nde Taiwán",
    "tamano": 12,
    "color": "#3E362F",
    "mayusculas": true,
@@ -1059,8 +1059,8 @@
    "tipo": "texto",
    "nombre": "Malaca",
    "en": [
-    96.5,
-    1
+    100,
+    2.4
    ],
    "texto": "Malaca",
    "tamano": 12,

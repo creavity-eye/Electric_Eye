@@ -177,7 +177,7 @@
      "25.4 s · pais (aliado): Israel",
      "26.0 s · ruta (aliado): ",
      "26.4 s · ruta (aliado): ",
-     "26.6 s · texto: Junio de 2025 · guerra de los doce días"
+     "26.6 s · texto: Guerra de los doce días"
     ]
    },
    {
@@ -290,12 +290,12 @@
     "locucion": "Durante dos décadas tejió una red: Hezbolá, el régimen sirio, milicias en Irak, los hutíes. En diciembre de 2024 cayó Asad.",
     "camara": {
      "centro": [
-      41,
+      39.5,
       27.5
      ],
      "zoom": [
-      3.8,
-      3.86
+      3.5,
+      3.56
      ],
      "rumbo": [
       15,

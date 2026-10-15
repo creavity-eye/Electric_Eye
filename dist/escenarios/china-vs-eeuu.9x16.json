@@ -803,8 +803,8 @@
    "tipo": "texto",
    "nombre": "Estrecho de Malaca",
    "en": [
-    99.2,
-    2
+    98.6,
+    6
    ],
    "texto": "Estrecho de Malaca",
    "tamano": 13,
@@ -866,8 +866,8 @@
    "tipo": "texto",
    "nombre": "Base china (2017)",
    "en": [
-    43,
-    11.66
+    42.85,
+    12.15
    ],
    "texto": "Base china (2017)",
    "tamano": 12,

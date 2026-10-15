@@ -442,12 +442,12 @@
    "hasta": 12,
    "oculto": false,
    "tipo": "texto",
-   "nombre": "Dien Bien Phu · 7 de mayo de 1954",
+   "nombre": "Dien Bien Phu · mayo 1954",
    "en": [
     103.02,
     21.22
    ],
-   "texto": "Dien Bien Phu · 7 de mayo de 1954",
+   "texto": "Dien Bien Phu · mayo 1954",
    "tamano": 20,
    "color": "#3E362F",
    "mayusculas": true,
@@ -647,12 +647,12 @@
    "hasta": 25,
    "oculto": false,
    "tipo": "texto",
-   "nombre": "Paralelo 17 · línea provisional",
+   "nombre": "Paralelo 17 · provisional",
    "en": [
     108.9,
     17.35
    ],
-   "texto": "Paralelo 17 · línea provisional",
+   "texto": "Paralelo 17 · provisional",
    "tamano": 18,
    "color": "#3E362F",
    "mayusculas": true,
@@ -754,12 +754,12 @@
    "hasta": 31,
    "oculto": false,
    "tipo": "texto",
-   "nombre": "Oct. 1955 · República de Vietnam",
+   "nombre": "República de Vietnam · 1955",
    "en": [
     106.7,
     10.25
    ],
-   "texto": "Oct. 1955 · República de Vietnam",
+   "texto": "República de Vietnam · 1955",
    "tamano": 18,
    "color": "#3E362F",
    "mayusculas": true,
@@ -856,12 +856,12 @@
    "hasta": 37,
    "oculto": false,
    "tipo": "texto",
-   "nombre": "China y la URSS → Norte\nEE. UU. → Sur",
+   "nombre": "China y URSS → Norte",
    "en": [
-    112,
-    18.6
+    112.5,
+    20
    ],
-   "texto": "China y la URSS → Norte\nEE. UU. → Sur",
+   "texto": "China y URSS → Norte",
    "tamano": 18,
    "color": "#3E362F",
    "mayusculas": true,
@@ -871,6 +871,25 @@
   },
   {
    "id": "e00md",
+   "desde": 32.9,
+   "hasta": 37,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "EE. UU. → Sur",
+   "en": [
+    112.5,
+    17.4
+   ],
+   "texto": "EE. UU. → Sur",
+   "tamano": 18,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e00me",
    "desde": 38.6,
    "hasta": 42.5,
    "oculto": false,

@@ -171,7 +171,7 @@
     },
     "elementos": [
      "24.6 s · ficha (adversario): nuclear [RUS]",
-     "25.0 s · texto: Central de Zaporiyia · ocupada",
+     "25.0 s · texto: Zaporiyia · ocupada",
      "25.8 s · zona: ",
      "26.2 s · texto: Presa de Kajovka · 2023"
     ]
@@ -410,7 +410,7 @@
     "locucion": "En el mar Negro, Ucrania reabrió su corredor de exportación y la flota rusa se replegó al este.",
     "camara": {
      "centro": [
-      32.3,
+      34.6,
       45
      ],
      "zoom": [

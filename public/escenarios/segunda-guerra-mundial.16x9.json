@@ -728,12 +728,12 @@
    "hasta": 10,
    "oculto": false,
    "tipo": "texto",
-   "nombre": "Septiembre de 1939 · reparto aprox.",
+   "nombre": "Sep. 1939 · reparto aprox.",
    "en": [
     19.4,
     50.2
    ],
-   "texto": "Septiembre de 1939 · reparto aprox.",
+   "texto": "Sep. 1939 · reparto aprox.",
    "tamano": 18,
    "color": "#3E362F",
    "mayusculas": true,

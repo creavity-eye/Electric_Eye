@@ -144,10 +144,10 @@
    "id": "k8",
    "t": 23,
    "centro": [
-    116,
-    24
+    117,
+    27.5
    ],
-   "zoom": 3.8,
+   "zoom": 2.9,
    "rumbo": 10,
    "inclinacion": 50,
    "curva": "lineal",
@@ -158,10 +158,10 @@
    "id": "k9",
    "t": 28.99,
    "centro": [
-    119.43713,
-    23.44515
+    123.41392,
+    26.4923
    ],
-   "zoom": 3.86,
+   "zoom": 2.96,
    "rumbo": 8.2,
    "inclinacion": 50,
    "curva": "lineal",
@@ -944,8 +944,8 @@
    "tipo": "texto",
    "nombre": "Corea · 1950–1953",
    "en": [
-    131.6,
-    39.6
+    127.5,
+    40.8
    ],
    "texto": "Corea · 1950–1953",
    "tamano": 12,
@@ -1045,8 +1045,8 @@
    "tipo": "texto",
    "nombre": "Afganistán · 1979–1989",
    "en": [
-    64,
-    32.2
+    68,
+    33.3
    ],
    "texto": "Afganistán · 1979–1989",
    "tamano": 13,

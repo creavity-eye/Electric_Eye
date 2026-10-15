@@ -742,6 +742,18 @@ const rotuloFuera = (en: LonLat, q: Record<string, unknown>, iso: string, pleno:
     return pt.x < margen || pt.x > W - margen || pt.y < margen || pt.y > H - margen;
   });
 };
+/** Caja en pantalla (px) del rótulo de un país anclado en 'en': extremos tumbados en el plano del mapa, proyectados. */
+const cajaRotuloPais = (en: LonLat, q: Record<string, unknown>, iso: string, pleno: boolean, z: number, esc: number,
+  proyectar: (l: LngLat) => {x: number; y: number}): [number, number, number, number] => {
+  const mundo = 512 * 2 ** z;
+  const tam = tamanoPaisPx(q, z, esc, pleno);
+  const medio = anchoRotulo(textoRotulo(q, iso, !pleno), tam, pleno ? 30 : 18) / 2 / mundo;
+  const alto = (tam * 0.6) / mundo;
+  const m = MercatorCoordinate.fromLngLat(en);
+  const pts = [[-medio, -alto], [medio, -alto], [-medio, alto], [medio, alto]].map(([dx, dy]) =>
+    proyectar(new MercatorCoordinate(m.x + dx, m.y + dy).toLngLat()));
+  return [Math.min(...pts.map((q) => q.x)), Math.min(...pts.map((q) => q.y)), Math.max(...pts.map((q) => q.x)), Math.max(...pts.map((q) => q.y))];
+};
 const rotulosAlBorde = (map: MapLibre, p: Proyecto, t: number) => {
   if (p.estilo !== 'atlas' || !map.getSource('ne-etiquetas') || !rotulosPais.size) return;
   const cont = map.getContainer();
@@ -765,6 +777,18 @@ const rotulosAlBorde = (map: MapLibre, p: Proyecto, t: number) => {
     const dentro = en[0] >= b.getWest() - 30 && en[0] <= b.getEast() + 30 && en[1] >= b.getSouth() - 30 && en[1] <= b.getNorth() + 30;
     // Con el ancla fuera también cuenta: LIBIA, con el ancla justo encima del cuadro, asomaba cortada por arriba.
     if (dentro && rotuloFuera(en, q, iso, historia.has(iso), z, esc, proyectar, W, H, 0)) borde = 0;
+    // Bajo un texto o un pin de la pieza («BAB EL-MANDEB» sobre ETIOPÍA): el vecino se apaga mientras dure el texto;
+    // el de la historia se queda (es protagonista) y va al informe para que la revisión mueva el texto.
+    if (dentro && borde && todasCajas.cajas.length) {
+      const c = cajaRotuloPais(en, q, iso, historia.has(iso), z, esc, proyectar);
+      const area = Math.max(1, (c[2] - c[0]) * (c[3] - c[1]));
+      const k = todasCajas.cajas.findIndex((x) =>
+        Math.max(0, Math.min(c[2], x[2]) - Math.max(c[0], x[0])) * Math.max(0, Math.min(c[3], x[3]) - Math.max(c[1], x[1])) > 0.08 * area);
+      if (k >= 0) {
+        if (!historia.has(iso)) borde = 0;
+        else if (todasCajas.opacidades[k] >= 0.6) anotarBajoPanel(todasCajas.nombres[k], `el nombre de ${textoRotulo(q, iso, false).toUpperCase()}`, t);
+      }
+    }
     const k = `${fuente}|${iso}`;
     if ((prev.get(k) ?? 1) !== borde) {
       map.setFeatureState({source: fuente, id: iso}, {borde});
@@ -1089,6 +1113,8 @@ const tapadasPrevias = new WeakMap<MapLibre, Set<number>>();
 export const registroTapadas = new Map<string, {ciudad: string; rotulo: string; desde: number; hasta: number}>();
 /** Cajas de los rótulos de la pieza en el último cuadro (px CSS del mapa), para saber si un panel del overlay los tapa. */
 export const ultimasCajas: {cajas: [number, number, number, number][]; nombres: string[]; ancho: number} = {cajas: [], nombres: [], ancho: 1};
+/** Todas las cajas del último cuadro, también en su fundido (para apagar a tiempo los rótulos de país que pisan). */
+const todasCajas: {cajas: [number, number, number, number][]; nombres: string[]; opacidades: number[]} = {cajas: [], nombres: [], opacidades: []};
 /** Registro del render: rótulos de la pieza que quedaron bajo un panel (leyenda, título). */
 export const registroBajoPanel = new Map<string, {rotulo: string; panel: string; desde: number; hasta: number}>();
 export const anotarBajoPanel = (rotulo: string, panel: string, t: number) => {
@@ -1099,18 +1125,6 @@ export const anotarBajoPanel = (rotulo: string, panel: string, t: number) => {
 };
 const ciudadesTapadas = (map: MapLibre, textos: GeoJSON.Feature[], pins: GeoJSON.Feature[], t: number) => {
   if (!map.getSource('ne-ciudades')) return;
-  if (!ciudadesBase) {
-    if (!cargandoCiudades) {
-      cargandoCiudades = true;
-      void fetch(new URL('data/ciudades.geojson', document.baseURI).href).then((r) => r.json()).then((d: GeoJSON.FeatureCollection) => {
-        // generateId en la fuente: el id es la posición en el archivo. Solo las que el atlas puede rotular (rango ≤ 3).
-        ciudadesBase = d.features.map((f, id) => ({id, en: (f.geometry as GeoJSON.Point).coordinates as [number, number],
-          nombre: String(f.properties?.nombre ?? ''), capital: f.properties?.capital === 1, rank: Number(f.properties?.rank ?? 9)}))
-          .filter((c) => c.rank <= 3);
-      }).catch(() => undefined);
-    }
-    return;
-  }
   const inclinacion = Math.cos((map.getPitch() * Math.PI) / 180);
   const cajas: [number, number, number, number][] = [];
   const nombres: string[] = [];
@@ -1148,12 +1162,25 @@ const ciudadesTapadas = (map: MapLibre, textos: GeoJSON.Feature[], pins: GeoJSON
   // Para los paneles del overlay, solo los rótulos ya visibles (no en su fundido).
   const vis = cajas.map((_, i) => i).filter((i) => opacidades[i] >= 0.6);
   Object.assign(ultimasCajas, {cajas: vis.map((i) => cajas[i]), nombres: vis.map((i) => nombres[i]), ancho: W || 1});
+  Object.assign(todasCajas, {cajas, nombres, opacidades});
   // Rótulos de la pieza que se salen del cuadro (más de un 10 % fuera): cortados no se leen (MAR MEDITERRÁNEO en un reel).
   cajas.forEach((b, i) => {
     const area = (b[2] - b[0]) * (b[3] - b[1]);
     const dentro = Math.max(0, Math.min(b[2], W) - Math.max(b[0], 0)) * Math.max(0, Math.min(b[3], H) - Math.max(b[1], 0));
     if (area > 0 && dentro > 0 && dentro < 0.9 * area && opacidades[i] >= 0.6) anotarBajoPanel(nombres[i], 'el borde del cuadro', t);
   });
+  if (!ciudadesBase) {
+    if (!cargandoCiudades) {
+      cargandoCiudades = true;
+      void fetch(new URL('data/ciudades.geojson', document.baseURI).href).then((r) => r.json()).then((d: GeoJSON.FeatureCollection) => {
+        // generateId en la fuente: el id es la posición en el archivo. Solo las que el atlas puede rotular (rango ≤ 3).
+        ciudadesBase = d.features.map((f, id) => ({id, en: (f.geometry as GeoJSON.Point).coordinates as [number, number],
+          nombre: String(f.properties?.nombre ?? ''), capital: f.properties?.capital === 1, rank: Number(f.properties?.rank ?? 9)}))
+          .filter((c) => c.rank <= 3);
+      }).catch(() => undefined);
+    }
+    return;
+  }
   if (cajas.length) {
     for (const ci of ciudadesBase) {
       const s = map.project(ci.en);

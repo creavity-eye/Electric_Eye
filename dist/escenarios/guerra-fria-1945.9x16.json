@@ -1199,12 +1199,12 @@
    "hasta": 18,
    "oculto": false,
    "tipo": "texto",
-   "nombre": "Zona estadounidense",
+   "nombre": "Zona EE. UU.",
    "en": [
-    10.9,
-    49
+    11.9,
+    49.7
    ],
-   "texto": "Zona estadounidense",
+   "texto": "Zona EE. UU.",
    "tamano": 11,
    "color": "#3E362F",
    "mayusculas": true,
@@ -1343,8 +1343,8 @@
    "tipo": "texto",
    "nombre": "Oder-Neisse",
    "en": [
-    12.9,
-    53.3
+    16.6,
+    53
    ],
    "texto": "Oder-Neisse",
    "tamano": 12,

@@ -117,7 +117,7 @@
      "corte": true
     },
     "elementos": [
-     "12.6 s · texto: De Checoslovaquia · jun. 1945",
+     "12.6 s · texto: De Checoslovaquia, 1945",
      "13.0 s · pin (bloque): Úzhgorod"
     ]
    },
@@ -186,12 +186,12 @@
     "locucion": "Kiev, Járkov, Odesa, Sebastopol: liberadas, pero en ruinas.",
     "camara": {
      "centro": [
-      32,
-      48.8
+      32.5,
+      47.6
      ],
      "zoom": [
-      5.2,
-      5.47
+      5,
+      5.27
      ],
      "rumbo": [
       10,
@@ -410,12 +410,12 @@
     "locucion": "Kiev, Járkov, Odesa, Sebastopol: liberadas, pero en ruinas.",
     "camara": {
      "centro": [
-      32,
-      48.8
+      32.5,
+      47.6
      ],
      "zoom": [
-      4.4,
-      4.67
+      4.2,
+      4.47
      ],
      "rumbo": [
       10,

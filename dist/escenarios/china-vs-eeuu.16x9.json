@@ -89,10 +89,10 @@
    "id": "k4",
    "t": 12,
    "centro": [
-    134,
-    27
+    136,
+    23
    ],
-   "zoom": 4,
+   "zoom": 3.6,
    "rumbo": -20,
    "inclinacion": 58,
    "curva": "lineal",
@@ -103,10 +103,10 @@
    "id": "k5",
    "t": 17.99,
    "centro": [
-    134,
-    27
+    136,
+    23
    ],
-   "zoom": 4.27,
+   "zoom": 3.87,
    "rumbo": -24.49,
    "inclinacion": 58,
    "curva": "lineal",
@@ -803,8 +803,8 @@
    "tipo": "texto",
    "nombre": "Estrecho de Malaca",
    "en": [
-    99.2,
-    2
+    98.6,
+    6
    ],
    "texto": "Estrecho de Malaca",
    "tamano": 20,
@@ -882,8 +882,8 @@
    "tipo": "texto",
    "nombre": "Base china (2017)",
    "en": [
-    43,
-    11.66
+    42.85,
+    12.15
    ],
    "texto": "Base china (2017)",
    "tamano": 18,
