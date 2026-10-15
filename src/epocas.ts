@@ -751,20 +751,24 @@ export const pintarEpocas = (ctx: CanvasRenderingContext2D, w: number, h: number
     // naranja de Malí, Burkina Faso y Níger sin explicar en todo el vídeo del Sahel).
     const sinBando = new Map<string, {nombres: string[]; op: number}>();
     for (const e of p.elementos) {
-      if ((e.tipo !== 'pais' && e.tipo !== 'territorio' && e.tipo !== 'frente') || e.oculto) continue;
+      // Y las zonas con trama (en disputa): sin entrada, el rayado de Aksai Chin no se leía.
+      const zonaTrama = e.tipo === 'zona' && Boolean(e.trama);
+      if ((e.tipo !== 'pais' && e.tipo !== 'territorio' && e.tipo !== 'frente' && !zonaTrama) || e.oculto) continue;
       const op = visibilidad(t, e.desde, e.hasta, e.fundido);
       if (op <= 0) continue;
       const color = e.color || BANDOS.adversario;
-      if (!e.bando) {
+      if (!('bando' in e) || !e.bando) {
         const g = sinBando.get(color) ?? {nombres: [], op: 0};
         const nombre = String(e.nombre ?? '').trim();
-        if (nombre && !g.nombres.includes(nombre)) g.nombres.push(nombre);
+        // Los nombres por defecto («Zona», «Territorio») no explican nada: sin bando ni nombre propio no entran.
+        if (nombre && !/^(zona|territorio|frente|pa[ií]s)$/i.test(nombre) && !g.nombres.includes(nombre)) g.nombres.push(nombre);
         g.op = Math.max(g.op, op);
         sinBando.set(color, g);
         continue;
       }
-      const ya = filas.get(e.bando);
-      filas.set(e.bando, {color: ya?.color ?? color, op: Math.max(ya?.op ?? 0, op)});
+      const bando = String(e.bando);
+      const ya = filas.get(bando);
+      filas.set(bando, {color: ya?.color ?? color, op: Math.max(ya?.op ?? 0, op)});
     }
     for (const [color, g] of sinBando) {
       if (!g.nombres.length) continue;

@@ -1511,6 +1511,14 @@ export const revisarProyecto = (p) => {
       }
     }
   }
+  // Una frontera o línea de control dibujada como ruta con flecha: las fronteras no tienen dirección, y trazadas a mano
+  // se inventan la geografía (la LAC del Himalaya por mitad de Arunachal y por la frontera de Bután).
+  for (const r of els.filter((x) => x.tipo === 'ruta' && x.flecha !== false &&
+    /(frontera|l[ií]nea|lac\b|loc\b|frente|demarcaci|limite|límite|paralelo)/i.test(`${x.nombre ?? ''} ${x.texto ?? ''}`))) {
+    fallos.push(`«${r.nombre}» parece una frontera o línea de control dibujada como ruta con flecha: una frontera no tiene ` +
+      'dirección y a mano se inventa el trazado. Usa una época o capa con el trazado real; si no hay, marca la zona en disputa ' +
+      'con una zona en trama (con bando) y quita la línea.');
+  }
   // Cierre mudo: los últimos 2 s sin ningún texto, título ni cifra en pantalla (el mapa se queda callado al final).
   const durTotal = p.duracion ?? 0;
   if (durTotal > 6 && !els.some((x) => ['texto', 'titulo', 'cifra', 'pin', 'grafico'].includes(x.tipo) && (x.desde ?? 0) < durTotal - 0.5 &&
