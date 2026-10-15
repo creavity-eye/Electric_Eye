@@ -828,8 +828,9 @@ const capasEtiquetas = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rot: NonNull
       // (ANCLAS_PAIS).
       // Atlas: fijos en su sitio. Antes competían con las capitales y, al moverse la cámara, saltaban de ancla o se
       // apagaban (COLOMBIA, VENEZUELA): en vídeo se veía amateur. Ahora siempre salen, centrados en su punto de rótulo,
-      // y no echan a nadie (las capitales se colocan antes y tampoco se mueven).
-      layout: {...layout, ...(atlas ? {'text-allow-overlap': true, 'text-ignore-placement': true, 'text-padding': 2,
+      // y no echan a nadie (las capitales se colocan antes y tampoco se mueven). Pero sí reservan su sitio: un vecino que
+      // chocaría con ellos no se pinta (MAURITANIA salía encima de MALÍ y NIGERIA cruzando BURKINA FASO).
+      layout: {...layout, ...(atlas ? {'text-allow-overlap': true, 'text-ignore-placement': false, 'text-padding': 2,
         'text-anchor': 'center'} : {})},
       // Atlas: negro al 56 %, que oscurece los tres canales por igual (×0,44, como en la referencia), sin halo.
       paint: atlas
