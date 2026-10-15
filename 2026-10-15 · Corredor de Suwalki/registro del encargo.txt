@@ -1,0 +1,70 @@
+   18 s  editor abierto
+   18 s  fase 1/5: Escribiendo el plan
+   21 s  accion: Mirando las capas de datos
+   22 s  fase 2/5: Montando el mapa
+   22 s  accion: Buscando lugares
+   22 s  accion: Buscando lugares
+   22 s  accion: Buscando lugares
+   23 s  accion: Buscando lugares
+   23 s  accion: Buscando lugares
+   26 s  accion: Midiendo distancias
+   26 s  accion: Midiendo distancias
+   30 s  texto: **Plan** ⏎ Reel 9:16 de ~30 s: «El corredor de Suwałki: el punto débil de la OTAN». Dónde está el hueco que une Polonia con el Báltico. ⏎ 1. (0–6 s) Báltico y Europa del Este: título; Kaliningrado (Rusia) y Bielorrusia en color, a ambos lados. ⏎ 2. (6–12 s) Kaliningrado: enclave ruso sin frontera con Rusia, entre Polonia y Lituania; distancia a Grodno ≈ 250 km (medida). ⏎ 3. (12–18 s) Bielorrusia:
+   30 s  accion: Escribiendo el plan
+   30 s  accion: Creando el proyecto
+   49 s  accion: Añadiendo elementos
+   51 s  accion: Montando los planos de cámara
+   52 s  accion: Ajustando el estilo
+   67 s  accion: Editando
+   68 s  accion: Editando
+   68 s  accion: Editando
+   68 s  fase 3/5: Revisando que todo se entienda
+   68 s  accion: Revisando la claridad del proyecto
+   83 s  accion: Editando
+   83 s  accion: Editando
+   84 s  accion: Editando
+   84 s  accion: Editando
+   85 s  accion: Editando
+   85 s  accion: Editando
+   85 s  accion: Revisando la claridad del proyecto
+  100 s  accion: Editando
+  100 s  accion: Revisando la claridad del proyecto
+  107 s  fase 4/5: Renderizando la versión 1 de 3
+  107 s  accion: Exportando el vídeo
+  112 s  texto: He montado el reel «El corredor de Suwałki» (9:16, 30 s) y lo estoy renderizando; es la versión 1 de 3. ⏎  ⏎ **Plan y montaje:** ⏎ - **0–6 s:** título y Rusia resaltada, con Kaliningrado. ⏎ - **6–12 s:** ruta Kaliningrado–Grodno, con ≈250 km medidos sobre el mapa. ⏎ - **12–18 s:** Bielorrusia resaltada. ⏎ - **18–24 s:** Lituania y Polonia (OTAN) con el corredor como zona rayada marcada «aprox.». ⏎
+  755 s  accion: Comprobando la exportación
+  756 s  fase 5/5: Revisando el vídeo entero
+  756 s  accion: Revisando el vídeo fotograma a fotograma
+  756 s  accion: Revisando el vídeo fotograma a fotograma
+  774 s  accion: Borrando
+  774 s  accion: Editando
+  775 s  accion: Añadiendo elementos
+  776 s  accion: Editando
+  776 s  accion: Editando
+  777 s  accion: Editando
+  778 s  accion: Montando los planos de cámara
+  784 s  accion: Revisando la claridad del proyecto
+  786 s  accion: Editando
+  786 s  accion: Revisando la claridad del proyecto
+  791 s  fase 4/5: Renderizando la versión 2 de 3
+  791 s  accion: Exportando el vídeo
+  796 s  texto: La versión 1 del Corredor de Suwałki salió con fallos y no la entrego. Ya está renderizando la versión 2, de 3 posibles. ⏎  ⏎ **Qué falló en la v1:** ⏎ - **Encuadre:** la cámara dejaba fuera o cortaba a Kaliningrado en los planos 3 y 4. ⏎ - **Rótulos:** el rótulo de Grodno tapaba el de Vilna. ⏎ - **Rótulo de zona:** «Corredor (aprox.)» salía cortado por el borde. ⏎ - **Saltos:** había tres saltos 
+ 1415 s  accion: Comprobando la exportación
+ 1416 s  fase 5/5: Revisando el vídeo entero
+ 1416 s  accion: Revisando el vídeo fotograma a fotograma
+ 1416 s  accion: Revisando el vídeo fotograma a fotograma
+ 1422 s  accion: Borrando
+ 1422 s  accion: Editando
+ 1423 s  accion: Ajustando el estilo
+ 1425 s  accion: Montando los planos de cámara
+ 1425 s  accion: Revisando la claridad del proyecto
+ 1427 s  fase 4/5: Renderizando la versión 3 de 3
+ 1427 s  accion: Exportando el vídeo
+ 1432 s  texto: La versión 2 del Corredor de Suwałki todavía tenía defectos. Estoy renderizando la versión 3, que es la última que permite el servidor. ⏎  ⏎ **Qué falló en la v2:** ⏎ - El pin de Grodno que dejé sin texto salía como una caja blanca vacía. ⏎ - Con texto, el rótulo de Grodno tapaba el de Vilna. ⏎ - El plano 1 enseñaba demasiada Polonia y muy poco de Kaliningrado. ⏎ - Seguían unos saltos suaves al en
+ 2076 s  accion: Comprobando la exportación
+ 2077 s  fase 5/5: Revisando el vídeo entero
+ 2077 s  accion: Revisando el vídeo fotograma a fotograma
+ 2077 s  accion: Revisando el vídeo fotograma a fotograma
+ 2083 s  texto: La versión 3 del reel «El corredor de Suwałki» está terminada, pero te la entrego con defectos conocidos: ya no quedan versiones (el servidor permite 3). ⏎  ⏎ **Vídeo:** `/home/user/mapas-multimedia/salidas/2026-10-15 · Corredor de Suwalki/Corredor de Suwalki · versión 3.mp4` (9:16, 1080×1920, 30 s). ⏎  ⏎ **Qué muestra:** ⏎ - **0–6 s:** Kaliningrado en naranja y el título «Suwałki». ⏎ - **6–12 s:*
+ 2087 s  fin: 
+ 2087 s  FIN

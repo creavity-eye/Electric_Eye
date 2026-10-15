@@ -1,0 +1,400 @@
+{
+  "version": 1,
+  "id": "20261015103457-uswh",
+  "creado": "2026-10-15T10:34:57.750Z",
+  "nombre": "Corredor de Suwalki",
+  "ancho": 1080,
+  "alto": 1920,
+  "fps": 30,
+  "duracion": 30,
+  "estilo": "atlas",
+  "opciones": {
+    "relieve": true,
+    "terreno3d": false,
+    "exageracion": 1.4,
+    "globo": false,
+    "etiquetasPaises": true,
+    "soloHistoria": true,
+    "modelos3d": true,
+    "ciudades": true,
+    "rios": false,
+    "provincias": false,
+    "mares": true,
+    "colorearPaises": false,
+    "grano": 0,
+    "vineta": 0.45,
+    "desenfoque": 0.6,
+    "etalonaje": 0,
+    "idioma": "es",
+    "ocultarRotulos": [
+      "Vilna"
+    ]
+  },
+  "fuente": "Natural Earth · distancias medidas sobre el mapa · corredor ilustrativo (aprox.)",
+  "esquema": 2,
+  "camara": [
+    {
+      "id": "078befe4",
+      "t": 0,
+      "centro": [
+        21.8,
+        54.5
+      ],
+      "zoom": 5.1,
+      "rumbo": -10,
+      "inclinacion": 62,
+      "curva": "lineal",
+      "vuelo": false
+    },
+    {
+      "id": "b4875da3",
+      "t": 5.99,
+      "centro": [
+        21.8,
+        54.5
+      ],
+      "zoom": 5.37,
+      "rumbo": -14.49,
+      "inclinacion": 62,
+      "curva": "lineal",
+      "vuelo": false
+    },
+    {
+      "id": "14f1fe5b",
+      "t": 6,
+      "centro": [
+        22.2,
+        54.2
+      ],
+      "zoom": 4.8,
+      "rumbo": 15,
+      "inclinacion": 62,
+      "curva": "lineal",
+      "vuelo": false,
+      "corte": true
+    },
+    {
+      "id": "4b5339bf",
+      "t": 11.99,
+      "centro": [
+        22.2,
+        54.2
+      ],
+      "zoom": 4.98,
+      "rumbo": 19.49,
+      "inclinacion": 62,
+      "curva": "lineal",
+      "vuelo": false
+    },
+    {
+      "id": "06be4e89",
+      "t": 12,
+      "centro": [
+        24.6,
+        53.7
+      ],
+      "zoom": 4.5,
+      "rumbo": -25,
+      "inclinacion": 62,
+      "curva": "lineal",
+      "vuelo": false,
+      "corte": true
+    },
+    {
+      "id": "f3891738",
+      "t": 17.99,
+      "centro": [
+        26.54715,
+        54.2341
+      ],
+      "zoom": 4.56,
+      "rumbo": -26.8,
+      "inclinacion": 62,
+      "curva": "lineal",
+      "vuelo": false
+    },
+    {
+      "id": "a0c445f2",
+      "t": 18,
+      "centro": [
+        22.4,
+        54.2
+      ],
+      "zoom": 4.8,
+      "rumbo": 20,
+      "inclinacion": 62,
+      "curva": "lineal",
+      "vuelo": false,
+      "corte": true
+    },
+    {
+      "id": "eb329781",
+      "t": 23.99,
+      "centro": [
+        22.4,
+        54.10017
+      ],
+      "zoom": 4.95,
+      "rumbo": 15.51,
+      "inclinacion": 62,
+      "curva": "lineal",
+      "vuelo": false
+    },
+    {
+      "id": "e2ded097",
+      "t": 24,
+      "centro": [
+        23.2,
+        54.4
+      ],
+      "zoom": 4.6,
+      "rumbo": -15,
+      "inclinacion": 62,
+      "curva": "lineal",
+      "vuelo": false,
+      "corte": true
+    },
+    {
+      "id": "66c0bf9e",
+      "t": 30,
+      "centro": [
+        23.2,
+        54.4
+      ],
+      "zoom": 4.4,
+      "rumbo": -10.5,
+      "inclinacion": 62,
+      "curva": "lineal",
+      "vuelo": false
+    }
+  ],
+  "elementos": [
+    {
+      "id": "04d75e38",
+      "desde": 0.8,
+      "hasta": null,
+      "oculto": false,
+      "tipo": "pais",
+      "nombre": "Rusia",
+      "iso": "RUS",
+      "color": "#E29D64",
+      "opacidad": 1,
+      "borde": true,
+      "pulso": false,
+      "fundido": 0.6,
+      "bando": "Rusia y Bielorrusia"
+    },
+    {
+      "id": "b4bf1696",
+      "desde": 0.3,
+      "hasta": 4.5,
+      "oculto": false,
+      "tipo": "titulo",
+      "nombre": "Título",
+      "texto": "SUWAŁKI",
+      "subtitulo": "El punto débil de la OTAN",
+      "posicion": "arriba",
+      "fundido": 0.4
+    },
+    {
+      "id": "d4a66d5a",
+      "desde": 6.3,
+      "hasta": 12,
+      "oculto": false,
+      "tipo": "pin",
+      "nombre": "Kaliningrado",
+      "en": [
+        20.497,
+        54.7
+      ],
+      "texto": "Kaliningrado",
+      "color": "#DD2736",
+      "estilo": "pulso",
+      "etiqueta": "papel",
+      "fundido": 0.3
+    },
+    {
+      "id": "18f15968",
+      "desde": 7,
+      "hasta": null,
+      "oculto": false,
+      "tipo": "ruta",
+      "nombre": "Ruta",
+      "puntos": [
+        [
+          20.497,
+          54.7
+        ],
+        [
+          23.834,
+          53.678
+        ]
+      ],
+      "color": "#E29D64",
+      "grosor": 4,
+      "discontinua": true,
+      "flecha": true,
+      "forma": "arco",
+      "trazo": 2,
+      "fundido": 0.2,
+      "estilo": "linea"
+    },
+    {
+      "id": "69331636",
+      "desde": 8.5,
+      "hasta": 12,
+      "oculto": false,
+      "tipo": "texto",
+      "nombre": "Texto",
+      "en": [
+        22.3,
+        54.5
+      ],
+      "texto": "≈ 250 km",
+      "tamano": 14,
+      "color": "#3E362F",
+      "mayusculas": true,
+      "cursiva": false,
+      "espaciado": 0.2,
+      "fundido": 0.4
+    },
+    {
+      "id": "125649b8",
+      "desde": 12.3,
+      "hasta": null,
+      "oculto": false,
+      "tipo": "pais",
+      "nombre": "Bielorrusia",
+      "iso": "BLR",
+      "color": "#E29D64",
+      "opacidad": 1,
+      "borde": true,
+      "pulso": false,
+      "fundido": 0.6,
+      "bando": "Rusia y Bielorrusia"
+    },
+    {
+      "id": "8134f062",
+      "desde": 18.3,
+      "hasta": null,
+      "oculto": false,
+      "tipo": "pais",
+      "nombre": "Lituania",
+      "iso": "LTU",
+      "color": "#679759",
+      "opacidad": 1,
+      "borde": true,
+      "pulso": false,
+      "fundido": 1.5,
+      "bando": "OTAN"
+    },
+    {
+      "id": "4742ffaf",
+      "desde": 18.6,
+      "hasta": null,
+      "oculto": false,
+      "tipo": "pais",
+      "nombre": "Polonia",
+      "iso": "POL",
+      "color": "#679759",
+      "opacidad": 1,
+      "borde": true,
+      "pulso": false,
+      "fundido": 1.5,
+      "bando": "OTAN"
+    },
+    {
+      "id": "bb9c9419",
+      "desde": 20,
+      "hasta": null,
+      "oculto": false,
+      "tipo": "zona",
+      "nombre": "Zona",
+      "en": [
+        23.2,
+        54.2
+      ],
+      "radioKm": 45,
+      "color": "#E29D64",
+      "discontinua": false,
+      "estilo": "area",
+      "fundido": 0.5,
+      "trama": true,
+      "color2": "#679759"
+    },
+    {
+      "id": "2627bfc8",
+      "desde": 21,
+      "hasta": 23,
+      "oculto": false,
+      "tipo": "texto",
+      "nombre": "Texto",
+      "en": [
+        22.6,
+        53.9
+      ],
+      "texto": "Corredor (aprox.)",
+      "tamano": 13,
+      "color": "#3E362F",
+      "mayusculas": true,
+      "cursiva": false,
+      "espaciado": 0.2,
+      "fundido": 0.4
+    },
+    {
+      "id": "9624a7b9",
+      "desde": 19,
+      "hasta": null,
+      "oculto": false,
+      "tipo": "leyenda",
+      "nombre": "Leyenda",
+      "fundido": 0.5
+    },
+    {
+      "id": "82cbc35f",
+      "desde": 24.3,
+      "hasta": 30,
+      "oculto": false,
+      "tipo": "titulo",
+      "nombre": "Título",
+      "texto": "BÁLTICOS AISLADOS",
+      "subtitulo": "Único enlace terrestre con Polonia",
+      "posicion": "arriba",
+      "fundido": 0.4
+    },
+    {
+      "id": "314493c1",
+      "desde": 12.8,
+      "hasta": 18,
+      "oculto": false,
+      "tipo": "pin",
+      "nombre": "Pin",
+      "en": [
+        23.834,
+        53.678
+      ],
+      "texto": "Grodno",
+      "color": "#DD2736",
+      "estilo": "pulso",
+      "etiqueta": "papel",
+      "fundido": 0.3
+    },
+    {
+      "id": "7c694956",
+      "desde": 18.3,
+      "hasta": null,
+      "oculto": false,
+      "tipo": "pin",
+      "nombre": "Kaliningrado",
+      "en": [
+        20.497,
+        54.7
+      ],
+      "texto": "Kaliningrado",
+      "color": "#DD2736",
+      "estilo": "pulso",
+      "etiqueta": "papel",
+      "fundido": 0.3
+    }
+  ]
+}

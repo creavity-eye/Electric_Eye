@@ -1,0 +1,54 @@
+{
+ "video": "/home/user/mapas-multimedia/salidas/2026-10-15 · Corredor de Suwalki/Corredor de Suwalki · versión 3.mp4",
+ "proyecto": "Corredor de Suwalki",
+ "formato": "360×640",
+ "duracion": 30,
+ "hojas": {
+  "porHoja": 10,
+  "columnas": 10,
+  "fps": 4,
+  "total": 120,
+  "archivos": 12,
+  "segundosPorHoja": 2.5
+ },
+ "fotogramas": {
+  "carpeta": "Fotogramas",
+  "total": 120
+ },
+ "calidad": {
+  "movimientoMedio": 2.8,
+  "saltos": [
+   {
+    "t": 19,
+    "intensidad": 3.5
+   },
+   {
+    "t": 19.5,
+    "intensidad": 3.7
+   },
+   {
+    "t": 20,
+    "intensidad": 3.2
+   },
+   {
+    "t": 24.5,
+    "intensidad": 3.7
+   }
+  ],
+  "hervor": {
+   "mediana": 3.26,
+   "p90": 7.173
+  },
+  "reflejo": [],
+  "ciudadesTapadas": [
+   {
+    "ciudad": "Vilna",
+    "rotulo": "Grodno",
+    "desde": 13,
+    "hasta": 17.75
+   }
+  ],
+  "rotulosBajoPanel": []
+ },
+ "tarjeta": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+}
