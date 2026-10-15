@@ -32,6 +32,8 @@ const INSTRUCCIONES = [
   'Entre paso y paso, una línea al usuario de qué has hecho («Montados 6 planos y 9 elementos»). NUNCA lances un agente',
   'en segundo plano: run_in_background: false. Para cambios pequeños en una pieza ya hecha: corrige, revisar_proyecto y',
   'exporta; sin equipo.',
+  'Cifras propias y verificables: distancias y longitudes de rutas con la herramienta medir (con «≈» y «medido sobre el mapa»);',
+  'úsalas para que ningún plano quede sin dato cuando no hay fuente externa.',
   'Datos que no existen: si una capa o un dato no está para esa zona (anadir_capa avisa), dilo en una línea y sigue sin él;',
   'nunca lo busques más de una vez ni gastes vistas previas en ello. Cifras: solo las que tengas con fuente y fecha; si no',
   'puedes verificar una, no la pongas y dilo en el informe.',
@@ -119,7 +121,7 @@ const NOMBRES = {
   vista_previa: 'Revisando un fotograma', exportar_png: 'Guardando PNG', exportar_video: 'Exportando el vídeo',
   estado_exportacion: 'Comprobando la exportación', revisar_video: 'Revisando el vídeo fotograma a fotograma', revisar_proyecto: 'Revisando la claridad del proyecto', cola_de_render: 'Mirando la cola de render', guardar_proyecto: 'Guardando el proyecto',
   abrir_proyecto: 'Abriendo proyecto', hoja_de_contactos: 'Mirando la pieza entera', ver_encargo: 'Releyendo el encargo', ver_estado: 'Mirando el editor', carpeta_de_salida: 'Carpeta de salida',
-  ficha_lider: 'Poniendo la ficha de un líder', ficha_emblema: 'Poniendo una ficha de emblema', hoja_lideres: 'Comprobando quién gobierna',
+  ficha_lider: 'Poniendo la ficha de un líder', ficha_emblema: 'Poniendo una ficha de emblema', hoja_lideres: 'Comprobando quién gobierna', medir: 'Midiendo distancias',
   listar_capas: 'Mirando las capas de datos', anadir_capa: 'Añadiendo una capa de datos',
 };
 

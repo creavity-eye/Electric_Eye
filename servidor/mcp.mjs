@@ -498,6 +498,32 @@ servidor.registerTool('buscar_lugar', {
 // El plan va primero y lo ve el usuario (el chat lo enseña tal cual). Con solo instrucciones, Claude se lo saltaba (Ormuz,
 // Suez): nuevo_proyecto no arranca sin él. Vive lo que dura el encargo (un servidor por encargo).
 let planEscrito = null;
+// Cifras que Electric Eye puede dar sin inventar: distancias medidas sobre su propio mapa (gran círculo, tramo a tramo).
+servidor.registerTool('medir', {
+  title: 'Medir distancias', description: 'Longitud en km de un recorrido (lista de puntos [lon, lat], tramo a tramo por el ' +
+    'círculo máximo) o de una ruta ya puesta (id del elemento). Es una cifra verificable: ponla en pantalla con «≈» y la ' +
+    'fuente «medido sobre el mapa». Úsala para comparar rutas (p. ej. ártica frente a Suez) o dar anchuras de estrechos.',
+  inputSchema: {puntos: z.array(z.array(z.number()).length(2)).min(2).optional(), id: z.string().optional()},
+}, async ({puntos, id}) => {
+  let pts = puntos;
+  if (!pts && id) {
+    const e = (await proyectoActual()).elementos.find((x) => x.id === id);
+    if (!e?.puntos) throw new Error('No hay una ruta con ese id.');
+    pts = e.puntos;
+  }
+  if (!pts) throw new Error('Pasa puntos o el id de una ruta.');
+  let km = 0;
+  // Haversine (círculo máximo): exacto también en tramos largos y altas latitudes.
+  const r = Math.PI / 180;
+  const hav = ([x1, y1], [x2, y2]) => {
+    const a = Math.sin(((y2 - y1) * r) / 2) ** 2 + Math.cos(y1 * r) * Math.cos(y2 * r) * Math.sin(((x2 - x1) * r) / 2) ** 2;
+    return 2 * 6371.0088 * Math.asin(Math.min(1, Math.sqrt(a)));
+  };
+  for (let i = 1; i < pts.length; i++) km += hav(pts[i - 1], pts[i]);
+  const redondo = km >= 1000 ? Math.round(km / 100) * 100 : Math.round(km / 10) * 10;
+  return texto({km: Math.round(km), texto: `≈ ${redondo.toLocaleString('es-ES')} km`, fuente: 'medido sobre el mapa (círculo máximo, tramo a tramo)'});
+});
+
 servidor.registerTool('escribir_plan', {
   title: 'Escribir el plan', description: 'OBLIGATORIO antes de nuevo_proyecto: el plan de la pieza en 4–6 líneas cortas (de qué va, ' +
     'duración y formato, y los planos numerados con lo que se ve en cada uno). El usuario lo ve en el chat. Promete solo lo ' +
