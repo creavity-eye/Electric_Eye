@@ -77,7 +77,8 @@ const ajustesDePrueba = (p) => {
   let q = p;
   if (process.env.EE_RENDER_FPS) q = {...q, fps: Number(process.env.EE_RENDER_FPS)};
   if (process.env.EE_RENDER_ANCHO && q.ancho) {
-    const k = Number(process.env.EE_RENDER_ANCHO) / q.ancho;
+    // Limita el lado largo: en vertical (1080×1920) limitar solo el ancho daba 640×1138, tres veces más lento que 16:9.
+    const k = Number(process.env.EE_RENDER_ANCHO) / Math.max(q.ancho, q.alto ?? 0);
     if (k < 1) q = {...q, ancho: Math.round(q.ancho * k / 2) * 2, alto: Math.round(q.alto * k / 2) * 2};
   }
   return q;
