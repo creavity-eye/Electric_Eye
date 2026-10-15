@@ -27,7 +27,7 @@ const INSTRUCCIONES = [
   'pide: cada agente añade minutos. 3) REVISIÓN: revisar_proyecto hasta "Sin fallos". 4) RENDER: estimar_render,',
   'exportar_video y estado_exportacion hasta "listo". 5) REVISIÓN FINAL: revisar_video, TODAS sus páginas (el vídeo',
   'entero). Si ves cualquier fallo (rótulo cortado o pisado, texto ilegible, cifra sin unidad, gráfico que tapa, piezas',
-  'apiladas, encuadre vacío, saltos, reflejo), corrige, exporta otra versión y revísala igual. Máximo 3 versiones en total (el servidor no deja más): la 3.ª se entrega. El usuario NO',
+  'apiladas, encuadre vacío, saltos, reflejo), corrige, exporta otra versión y revísala igual. Máximo 3 versiones en total (el servidor no deja más): la 3.ª se entrega. Mientras queden versiones, NUNCA entregues un vídeo con un defecto que conozcas (ni «leve»): corrígelo y exporta la siguiente. El usuario NO',
   'revisa por ti. Termina con un informe breve: qué corregiste en la revisión, la ruta del vídeo y lo que quede dudoso.',
   'Entre paso y paso, una línea al usuario de qué has hecho («Montados 6 planos y 9 elementos»). NUNCA lances un agente',
   'en segundo plano: run_in_background: false. Para cambios pequeños en una pieza ya hecha: corrige, revisar_proyecto y',
