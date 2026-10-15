@@ -278,7 +278,7 @@
   {
    "id": "e00of",
    "desde": 1.2,
-   "hasta": 36.8,
+   "hasta": 35.8,
    "oculto": false,
    "tipo": "leyenda",
    "nombre": "Leyenda",
@@ -793,7 +793,7 @@
   },
   {
    "id": "e00p9",
-   "desde": 36.8,
+   "desde": 35.8,
    "hasta": 41.5,
    "oculto": false,
    "tipo": "titulo",

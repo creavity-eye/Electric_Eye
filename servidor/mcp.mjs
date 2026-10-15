@@ -1472,6 +1472,45 @@ export const revisarProyecto = (p) => {
         'que se vea dónde llega (rotulado) o acórtala a lo que cabe.');
     }
   }
+  // Planos que no estrenan nada en su primer segundo: tras el corte, un mapa quieto sin protagonista (Sahel, 6 y 21 s).
+  for (const c of cortes.slice(1, -1)) {
+    const estrena = els.some((x) => !['leyenda', 'epoca'].includes(x.tipo) && (x.desde ?? 0) >= c - 0.3 && (x.desde ?? 0) <= c + 1.2);
+    if (!estrena) {
+      fallos.push(`El plano que empieza en el segundo ${+c.toFixed(1)} no estrena nada en su primer segundo (ni texto, ni país, ni ` +
+        'ruta, ni pieza): el corte enseña un mapa quieto sin protagonista. Haz que algo entre con el corte.');
+    }
+  }
+  // Rutas que tachan el nombre de un país resaltado (la ruta Bamako–Niamey cruzando BURKINA FASO): por debajo o desviada.
+  for (const r of els.filter((x) => x.tipo === 'ruta' && Array.isArray(x.puntos) && x.puntos.length >= 2 && x.flecha !== false)) {
+    const rd = r.desde ?? 0, rh = r.hasta ?? p.duracion ?? 60;
+    const t = (rd + Math.min(rh, rd + 6)) / 2;
+    for (const x of els) {
+      if (x.tipo !== 'pais' || x.oculto || x.epoca != null || !coinciden(x, r)) continue;
+      const lugar = LUGARES.find((l) => l.tipo === 'pais' && l.iso === (x.iso ?? x.pais));
+      const b = lugar && enPantalla(lugar.centro, t);
+      if (!b) continue;
+      const z = Math.min(8, Math.max(4, vistaCamaraEn(cam, t)?.zoom ?? 5));
+      const tam = 0.8 * (25.5 + 66.5 * ((1.37 ** (z - 4) - 1) / (1.37 ** 4 - 1)));
+      const [bw, bh] = [(String(lugar.nombre).length * tam * 0.84 / 2) * b.k, tam * 0.45 * b.k];
+      // La ruta, densificada (unos 30 puntos), proyectada en el mismo segundo.
+      const pts = [];
+      for (let i = 0; i + 1 < r.puntos.length; i++) {
+        for (let j = 0; j < 10; j++) {
+          const f = j / 10;
+          pts.push([r.puntos[i][0] + (r.puntos[i + 1][0] - r.puntos[i][0]) * f, r.puntos[i][1] + (r.puntos[i + 1][1] - r.puntos[i][1]) * f]);
+        }
+      }
+      const cruza = pts.some((q) => {
+        const a = enPantalla(q, t);
+        return a && Math.abs(a.x - b.x) < bw * 0.8 && Math.abs(a.y - b.y) < bh;
+      });
+      if (cruza && Math.abs(b.x) < W / 2 && Math.abs(b.y) < H / 2) {
+        fallos.push(`La ruta «${r.nombre ?? 'ruta'}» tacha el nombre de ${String(lugar.nombre).toUpperCase()}: desvíala un poco o ` +
+          'mueve la cámara para que no cruce el rótulo.');
+        break;
+      }
+    }
+  }
   // Cierre mudo: los últimos 2 s sin ningún texto, título ni cifra en pantalla (el mapa se queda callado al final).
   const durTotal = p.duracion ?? 0;
   if (durTotal > 6 && !els.some((x) => ['texto', 'titulo', 'cifra', 'pin', 'grafico'].includes(x.tipo) && (x.desde ?? 0) < durTotal - 0.5 &&
