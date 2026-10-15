@@ -145,10 +145,10 @@
    "t": 23,
    "centro": [
     117,
-    27.5
+    27
    ],
-   "zoom": 2.9,
-   "rumbo": 10,
+   "zoom": 3,
+   "rumbo": 40,
    "inclinacion": 50,
    "curva": "lineal",
    "vuelo": false,
@@ -158,11 +158,11 @@
    "id": "k9",
    "t": 28.99,
    "centro": [
-    123.41392,
-    26.4923
+    121.65504,
+    23.4675
    ],
-   "zoom": 2.96,
-   "rumbo": 8.2,
+   "zoom": 3.06,
+   "rumbo": 38.2,
    "inclinacion": 50,
    "curva": "lineal",
    "vuelo": false
@@ -944,8 +944,8 @@
    "tipo": "texto",
    "nombre": "Corea · 1950–1953",
    "en": [
-    121.5,
-    33
+    131.6,
+    39.6
    ],
    "texto": "Corea · 1950–1953",
    "tamano": 12,
@@ -980,8 +980,8 @@
    "tipo": "texto",
    "nombre": "Vietnam · 1955–1975",
    "en": [
-    113.3,
-    15
+    113.5,
+    19.5
    ],
    "texto": "Vietnam · 1955–1975",
    "tamano": 12,

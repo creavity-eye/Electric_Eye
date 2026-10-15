@@ -9,7 +9,7 @@ import {CORTOS_ES, ESPACIADO_PAIS, filtroSinOcultos, tamanoPaisPx} from './estil
 import {fijarModelos, liberarCara, modeloPara, type Modelo3d} from './modelos3d';
 import {TAMANO_RELATIVO} from './modelos-reales';
 import {aplicarTematicas, olvidarTematicas} from './tematicas';
-import {aplicarEpocas, conCreditosEpocas, factorModerno} from './epocas';
+import {aplicarEpocas, conCreditosEpocas, factorModerno, rotulosEpocaVisibles} from './epocas';
 import type {ElemCapa, ElemPin, Elemento, LonLat, Proyecto} from './proyecto';
 
 // ── Imágenes subidas (retratos de fichas, logo) ────────────────────────────────────
@@ -772,20 +772,27 @@ const rotulosAlBorde = (map: MapLibre, p: Proyecto, t: number) => {
     ...[...rotulosPais].map(([iso, {en, q}]) => ['ne-etiquetas', iso, en, q] as [string, string, LonLat, Record<string, unknown>]),
     ...extras.map((f) => ['mm-etiquetas-extra', String(f.properties?.iso), (f.geometry as GeoJSON.Point).coordinates as LonLat,
       f.properties ?? {}] as [string, string, LonLat, Record<string, unknown>])];
+  // Los de una época (historical-basemaps): mismo trato, con su id de entidad y su propio «de la historia».
+  const plenos = new Set<string>();
+  for (const r of rotulosEpocaVisibles(map)) {
+    lista.push([r.fuente, r.id, r.en, r.q]);
+    if (r.pleno) plenos.add(`${r.fuente}|${r.id}`);
+  }
+  const esHistoria = (fuente: string, iso: string) => (fuente.startsWith('mm-epoca-') ? plenos.has(`${fuente}|${iso}`) : historia.has(iso));
   for (const [fuente, iso, en, q] of lista) {
     let borde = 1;
     const dentro = en[0] >= b.getWest() - 30 && en[0] <= b.getEast() + 30 && en[1] >= b.getSouth() - 30 && en[1] <= b.getNorth() + 30;
     // Con el ancla fuera también cuenta: LIBIA, con el ancla justo encima del cuadro, asomaba cortada por arriba.
-    if (dentro && rotuloFuera(en, q, iso, historia.has(iso), z, esc, proyectar, W, H, 0)) borde = 0;
+    if (dentro && rotuloFuera(en, q, iso, esHistoria(fuente, iso), z, esc, proyectar, W, H, 0)) borde = 0;
     // Bajo un texto o un pin de la pieza («BAB EL-MANDEB» sobre ETIOPÍA): el vecino se apaga mientras dure el texto;
     // el de la historia se queda (es protagonista) y va al informe para que la revisión mueva el texto.
     if (dentro && borde && todasCajas.cajas.length) {
-      const c = cajaRotuloPais(en, q, iso, historia.has(iso), z, esc, proyectar);
+      const c = cajaRotuloPais(en, q, iso, esHistoria(fuente, iso), z, esc, proyectar);
       const area = Math.max(1, (c[2] - c[0]) * (c[3] - c[1]));
       const k = todasCajas.cajas.findIndex((x) =>
         Math.max(0, Math.min(c[2], x[2]) - Math.max(c[0], x[0])) * Math.max(0, Math.min(c[3], x[3]) - Math.max(c[1], x[1])) > 0.08 * area);
       if (k >= 0) {
-        if (!historia.has(iso)) borde = 0;
+        if (!esHistoria(fuente, iso)) borde = 0;
         else if (todasCajas.opacidades[k] >= 0.6) anotarBajoPanel(todasCajas.nombres[k], `el nombre de ${textoRotulo(q, iso, false).toUpperCase()}`, t);
       }
     }

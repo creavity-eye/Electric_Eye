@@ -634,6 +634,28 @@ const PAPEL = '#F5EEE2';
 const TINTA = '#2B231C';
 
 /** Línea de fuente con los créditos de épocas y frentes que la pieza usa y aún no lleva. */
+/**
+ * Puntos de rótulo de la época que se están pintando (para capas.ts: apagar el que se sale del cuadro o queda bajo un
+ * texto de la pieza, como con los rótulos de hoy). 'pleno' = país de la historia.
+ */
+export const rotulosEpocaVisibles = (map: MapLibre) => {
+  const est = estados.get(map);
+  const out: {fuente: string; id: string; en: [number, number]; q: Record<string, unknown>; pleno: boolean}[] = [];
+  if (!est) return out;
+  for (let s = 0; s < SLOTS; s++) {
+    const src = `mm-epoca-${s}`;
+    if (!map.getLayer(`${src}-rotulos-vecinos`) || map.getLayoutProperty(`${src}-rotulos-vecinos`, 'visibility') === 'none') continue;
+    const vistos = new Set<string>();
+    for (const f of map.querySourceFeatures(src, {filter: ['==', ['get', 'tipo'], 'rotulo']})) {
+      const id = String(f.properties?.id ?? f.id ?? '');
+      if (!id || vistos.has(id) || f.geometry.type !== 'Point') continue;
+      vistos.add(id);
+      out.push({fuente: src, id, en: f.geometry.coordinates as [number, number], q: f.properties ?? {}, pleno: est.historia[s].includes(id)});
+    }
+  }
+  return out;
+};
+
 export const conCreditosEpocas = (p: Proyecto): Proyecto => {
   const creditos: string[] = [];
   const fuente = p.fuente ?? '';

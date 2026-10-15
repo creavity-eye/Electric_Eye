@@ -1331,6 +1331,21 @@ export const revisarProyecto = (p) => {
   // Proyección de MapLibre con perspectiva (campo vertical de 32,4°, src/camara.ts): lo de abajo sale más grande y
   // más abierto que lo de arriba. Sin ella, en un reel inclinado se daba por visible un rótulo que salía cortado.
   const D = (0.5 * H) / Math.tan((32.4 * Math.PI) / 360);
+  /** Dónde cae 'en' en el segundo t: px desde el centro del cuadro y escala de la perspectiva (null: detrás). */
+  const enPantalla = (en, t) => {
+    const v = vistaCamaraEn(cam, t);
+    if (!v) return null;
+    const [x0, y0] = merc(v.centro[0], v.centro[1], v.zoom);
+    const [x1, y1] = merc(en[0], en[1], v.zoom);
+    const r = (-(v.rumbo ?? 0) * Math.PI) / 180;
+    const gx = (x1 - x0) * Math.cos(r) - (y1 - y0) * Math.sin(r);
+    const gy = (x1 - x0) * Math.sin(r) + (y1 - y0) * Math.cos(r);
+    const inc = ((v.inclinacion ?? 55) * Math.PI) / 180;
+    const fondo = D - gy * Math.sin(inc);
+    if (fondo <= 0.2 * D) return null;
+    const k = D / fondo;
+    return {x: gx * k, y: gy * Math.cos(inc) * k, k};
+  };
   const seVe = (en, t, medio = 0) => {
     const v = vistaCamaraEn(cam, t);
     if (!v) return true;
@@ -1353,10 +1368,26 @@ export const revisarProyecto = (p) => {
       const a = Math.max(desde, cortes[i]), b = Math.min(hasta, cortes[i + 1]);
       if (b > a) momentos.push(a + 0.25 * (b - a), (a + b) / 2, a + 0.75 * (b - a));
     }
-    if (momentos.length && !momentos.some((t) => seVe(e.en, t))) {
+    const nunca = momentos.length && !momentos.some((t) => seVe(e.en, t));
+    if (nunca) {
       fallos.push(`El texto «${e.texto}» no se ve en ningún momento (queda fuera de cuadro toda su vida): abre o mueve la cámara ` +
         'de su plano para que entre, o quítalo.');
-    } else if (momentos.length && hasta - desde <= 12 && momentos.filter((t) => seVe(e.en, t, cajaRotulo(e).ancho * 0.4)).length < momentos.length / 2) {
+    }
+    // Reel con leyenda: abajo a la izquierda (≈ 70–76 % del alto, un tercio del ancho; overlay.ts). Un texto que pasa
+    // ahí la mayor parte de su vida queda tapado («VIETNAM · 1955–1975» bajo la leyenda de bandos).
+    const bajoLeyenda = (t) => {
+      const q = enPantalla(e.en, t);
+      if (!q) return false;
+      const c = cajaRotulo(e);
+      const [x0, x1, y0, y1] = [q.x - (c.ancho / 2) * q.k, q.x + (c.ancho / 2) * q.k, q.y - (c.alto / 2) * q.k, q.y + (c.alto / 2) * q.k];
+      return x0 < -W / 2 + 0.37 * W && x1 > -W / 2 && y1 > 0.19 * H && y0 < 0.26 * H;
+    };
+    if (p.alto > p.ancho && els.some((x) => x.tipo === 'leyenda' && !x.oculto) && momentos.length && hasta - desde <= 12 &&
+      momentos.filter(bajoLeyenda).length >= momentos.length / 2) {
+      fallos.push(`El texto «${e.texto}» queda bajo la leyenda (abajo a la izquierda del reel) la mayor parte de su vida: súbelo, ` +
+        'llévalo a la derecha o mueve la cámara.');
+    }
+    if (!nunca && momentos.length && hasta - desde <= 12 && momentos.filter((t) => seVe(e.en, t, cajaRotulo(e).ancho * 0.4)).length < momentos.length / 2) {
       // El punto entra pero el rótulo no cabe entero la mayor parte del tiempo («ESTRECHO DE TAIW» al borde de un reel).
       fallos.push(`El texto «${e.texto}» sale cortado por un lado del cuadro la mayor parte de su vida: acércalo al centro, acórtalo o ` +
         'pártelo en dos líneas.');
