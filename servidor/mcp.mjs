@@ -1536,11 +1536,34 @@ servidor.registerTool('revisar_video', {
   revisada.add(pagina);
   const paginas = Math.ceil(hojas.length / porPagina);
   const faltan = [...Array(paginas).keys()].filter((i) => !revisada.has(i));
+  // La decisión de entregar no depende solo de lo que el director crea ver en miniaturas (en la noche del 15-10 entregó
+  // «sin fallos graves» un vídeo con 7 de 10 fallos del revisor independiente): el control automático del render y la
+  // revisión del proyecto también votan. Con fallos y versiones por delante, no se entrega.
+  let pendientes = [];
+  if (!faltan.length) {
+    const cal = informe.calidad ?? {};
+    pendientes = [
+      ...(cal.rotulosBajoPanel ?? []).map((r) => `«${r.rotulo}» bajo ${r.panel} (${r.desde}–${r.hasta} s)`),
+      ...(cal.ciudadesTapadas ?? []).filter((c) => c.hasta - c.desde >= 0.5)
+        .map((c) => `«${c.rotulo}» tapa la ciudad ${c.ciudad} (${c.desde}–${c.hasta} s)`),
+      ...(cal.saltos ?? []).map((x) => `salto de imagen hacia el segundo ${x.t ?? x}`),
+    ];
+    try {
+      pendientes.push(...revisarProyecto(await proyectoActual()));
+    } catch {
+      /* sin editor: solo cuenta el informe */
+    }
+    pendientes = [...new Set(pendientes)].slice(0, 15);
+  }
   const siguiente = faltan.length ? `Faltan las páginas ${faltan.join(', ')}: míralas antes de decidir.`
-    : versiones < MAX_VERSIONES
-      ? `Vídeo entero revisado (versión ${versiones} de ${MAX_VERSIONES}). Si viste CUALQUIER fallo: corrígelo en el proyecto y exporta la versión ${versiones + 1}. Si no hay fallos, entrega.`
-      : `Vídeo entero revisado. Era la última versión (${MAX_VERSIONES}): entrégala y di qué queda sin corregir.`;
-  const resumen = {video, pagina, paginas, quedan, siguiente, hojas: trozo, carpeta: dir,
+    : versiones < MAX_VERSIONES && pendientes.length
+      ? `NO ENTREGUES todavía: el control automático encontró ${pendientes.length} fallo(s) (lista en "pendientes"), además de ` +
+        `lo que veas tú. Corrígelos en el proyecto, revisar_proyecto hasta "Sin fallos" y exporta la versión ${versiones + 1}.`
+      : versiones < MAX_VERSIONES
+        ? `Vídeo entero revisado (versión ${versiones} de ${MAX_VERSIONES}). Si viste CUALQUIER fallo: corrígelo en el proyecto y exporta la versión ${versiones + 1}. Si no hay fallos, entrega.`
+        : `Vídeo entero revisado. Era la última versión (${MAX_VERSIONES}): entrégala y di qué queda sin corregir` +
+          (pendientes.length ? ` (al menos: ${pendientes.join('; ')}).` : '.');
+  const resumen = {video, pagina, paginas, quedan, siguiente, ...(pendientes.length ? {pendientes} : {}), hojas: trozo, carpeta: dir,
     ...(pagina === 0 ? {calidad: informe.calidad, formato: informe.formato, duracion: informe.duracion, tarjeta: informe.tarjeta,
       leer: 'calidad.saltos = cambios bruscos (fuera de cortes); calidad.hervor.mediana ≲ 2 es estable; calidad.reflejo debe estar vacío; ' +
         'calidad.ciudadesTapadas = ciudades que un rótulo tuyo dejó sin nombre: mueve ese rótulo lejos de la ciudad en la siguiente versión; ' +
