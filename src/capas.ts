@@ -785,8 +785,7 @@ const rotulosAlBorde = (map: MapLibre, p: Proyecto, t: number) => {
     const dentro = en[0] >= b.getWest() - 30 && en[0] <= b.getEast() + 30 && en[1] >= b.getSouth() - 30 && en[1] <= b.getNorth() + 30;
     // Con el ancla fuera también cuenta: LIBIA, con el ancla justo encima del cuadro, asomaba cortada por arriba.
     if (dentro && rotuloFuera(en, q, iso, esHistoria(fuente, iso), z, esc, proyectar, W, H, 0)) borde = 0;
-    // Bajo un texto o un pin de la pieza («BAB EL-MANDEB» sobre ETIOPÍA): el vecino se apaga mientras dure el texto;
-    // el de la historia se queda (es protagonista) y va al informe para que la revisión mueva el texto.
+    // Bajo un texto o un pin de la pieza («BAB EL-MANDEB» sobre ETIOPÍA): el nombre se apaga mientras dure el texto.
     if (dentro && borde) {
       const c = cajaRotuloPais(en, q, iso, esHistoria(fuente, iso), z, esc, proyectar);
       const area = Math.max(1, (c[2] - c[0]) * (c[3] - c[1]));
@@ -794,10 +793,9 @@ const rotulosAlBorde = (map: MapLibre, p: Proyecto, t: number) => {
         Math.max(0, Math.min(c[2], x[2] + m) - Math.max(c[0], x[0] - m)) * Math.max(0, Math.min(c[3], x[3] + m) - Math.max(c[1], x[1] - m));
       // Con 6 px de aire: rozarse ya se lee como un solo rótulo («BAB EL-MANDEB» apoyado en ETIOPÍA).
       const k = todasCajas.cajas.findIndex((x) => solape(x, 6) > 0.03 * area);
-      if (k >= 0) {
-        if (!esHistoria(fuente, iso)) borde = 0;
-        else if (todasCajas.opacidades[k] >= 0.6) anotarBajoPanel(todasCajas.nombres[k], `el nombre de ${textoRotulo(q, iso, false).toUpperCase()}`, t);
-      }
+      // El nombre del país se apaga mientras un texto de la pieza lo pisa, también si es de la historia: el texto dice algo
+      // más concreto («ESEQUIBO» sobre GUYANA se leía «ESEQUIRO VA» en los tres intentos del director).
+      if (k >= 0) borde = 0;
       // Un vecino medio tapado por la leyenda o el título («ETI» asomando bajo la leyenda) tampoco se pinta.
       if (borde && !esHistoria(fuente, iso)) {
         for (const {caja, t: tp} of panelesOverlay.values()) if (Math.abs(tp - t) < 0.5 && solape(caja, 0) > 0.2 * area) borde = 0;
