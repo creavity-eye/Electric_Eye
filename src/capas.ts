@@ -1114,6 +1114,7 @@ const ciudadesTapadas = (map: MapLibre, textos: GeoJSON.Feature[], pins: GeoJSON
   const inclinacion = Math.cos((map.getPitch() * Math.PI) / 180);
   const cajas: [number, number, number, number][] = [];
   const nombres: string[] = [];
+  const opacidades: number[] = [];
   for (const f of textos) {
     const q = f.properties as {texto?: string; tamano?: number; op?: number; chip?: number; espaciado?: number; subir?: [number, number]};
     if (!q.texto || (q.op ?? 1) < 0.05) continue;
@@ -1125,10 +1126,12 @@ const ciudadesTapadas = (map: MapLibre, textos: GeoJSON.Feature[], pins: GeoJSON
       const dy = (q.subir?.[1] ?? 0) * 15;
       cajas.push([c.x - w / 2, c.y + dy - lineas.length * 20 - 12, c.x + w / 2, c.y + dy]);
       nombres.push(q.texto.replace(/\n/g, ' '));
+      opacidades.push(q.op ?? 1);
     } else {
       const h = lineas.length * tam * 1.25 * inclinacion + 6;
       cajas.push([c.x - w / 2, c.y - h / 2, c.x + w / 2, c.y + h / 2]);
       nombres.push(q.texto.replace(/\n/g, ' '));
+      opacidades.push(q.op ?? 1);
     }
   }
   for (const f of pins) {
@@ -1138,26 +1141,31 @@ const ciudadesTapadas = (map: MapLibre, textos: GeoJSON.Feature[], pins: GeoJSON
     const w = q.texto.length * 15 * 0.6 + 16;
     cajas.push([c.x - w / 2, c.y - 40, c.x + w / 2, c.y + 6]);
     nombres.push(q.texto);
+    opacidades.push(q.op ?? 1);
   }
   const nuevas = new Set<number>();
   const {width: W, height: H} = map.getCanvas().getBoundingClientRect();
-  Object.assign(ultimasCajas, {cajas: [...cajas], nombres: [...nombres], ancho: W || 1});
+  // Para los paneles del overlay, solo los rótulos ya visibles (no en su fundido).
+  const vis = cajas.map((_, i) => i).filter((i) => opacidades[i] >= 0.6);
+  Object.assign(ultimasCajas, {cajas: vis.map((i) => cajas[i]), nombres: vis.map((i) => nombres[i]), ancho: W || 1});
   // Rótulos de la pieza que se salen del cuadro (más de un 10 % fuera): cortados no se leen (MAR MEDITERRÁNEO en un reel).
   cajas.forEach((b, i) => {
     const area = (b[2] - b[0]) * (b[3] - b[1]);
     const dentro = Math.max(0, Math.min(b[2], W) - Math.max(b[0], 0)) * Math.max(0, Math.min(b[3], H) - Math.max(b[1], 0));
-    if (area > 0 && dentro > 0 && dentro < 0.9 * area) anotarBajoPanel(nombres[i], 'el borde del cuadro', t);
+    if (area > 0 && dentro > 0 && dentro < 0.9 * area && opacidades[i] >= 0.6) anotarBajoPanel(nombres[i], 'el borde del cuadro', t);
   });
   if (cajas.length) {
     for (const ci of ciudadesBase) {
       const s = map.project(ci.en);
-      if (s.x < -200 || s.y < -50 || s.x > W + 200 || s.y > H + 50) continue;
+      if (s.x < 0 || s.y < 0 || s.x > W || s.y > H) continue; // fuera de cuadro no se apaga nada que importe
       // Punto y nombre: el nombre cuelga abajo a la izquierda del punto (estilos.ts, anclasCiudad).
       const tam = 13;
       const caja: [number, number, number, number] = [s.x - ci.nombre.length * tam * 0.55 - 6, s.y - 6, s.x + 6, s.y + tam * 1.6];
       const k = cajas.findIndex((b) => caja[0] < b[2] && caja[2] > b[0] && caja[1] < b[3] && caja[3] > b[1]);
       if (k < 0) continue;
       nuevas.add(ci.id);
+      // Al informe, solo con el rótulo ya visible (no en su fundido de entrada o salida, p. ej. justo en un corte).
+      if (opacidades[k] < 0.6) continue;
       const clave = `${ci.nombre}|${nombres[k]}`;
       const r = registroTapadas.get(clave);
       if (r) r.hasta = Math.max(r.hasta, t);
