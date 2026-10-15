@@ -1,0 +1,61 @@
+{
+ "video": "/home/user/mapas-multimedia/salidas/2026-10-15 · Mar de China Meridional/Mar de China Meridional · versión 2.mp4",
+ "proyecto": "Mar de China Meridional",
+ "formato": "360×640",
+ "duracion": 30,
+ "hojas": {
+  "porHoja": 10,
+  "columnas": 10,
+  "fps": 4,
+  "total": 120,
+  "archivos": 12,
+  "segundosPorHoja": 2.5
+ },
+ "fotogramas": {
+  "carpeta": "Fotogramas",
+  "total": 120
+ },
+ "calidad": {
+  "movimientoMedio": 4.75,
+  "saltos": [],
+  "hervor": {
+   "mediana": 6.533,
+   "p90": 11.276
+  },
+  "reflejo": [],
+  "ciudadesTapadas": [],
+  "rotulosBajoPanel": [
+   {
+    "rotulo": "MAR DE CHINA MERIDIONAL",
+    "panel": "el borde del cuadro",
+    "desde": 1.75,
+    "hasta": 5.75
+   },
+   {
+    "rotulo": "≈ 1.100 KM DESDE HAINAN",
+    "panel": "el borde del cuadro",
+    "desde": 7.75,
+    "hasta": 11.75
+   },
+   {
+    "rotulo": "≈ 560 KM DESDE VIETNAM",
+    "panel": "el borde del cuadro",
+    "desde": 14.25,
+    "hasta": 17.75
+   },
+   {
+    "rotulo": "≈ 440 KM DESDE PALAWAN",
+    "panel": "el borde del cuadro",
+    "desde": 20.25,
+    "hasta": 23.75
+   },
+   {
+    "rotulo": "Islas Spratly",
+    "panel": "el borde del cuadro",
+    "desde": 22.75,
+    "hasta": 23.75
+   }
+  ]
+ },
+ "tarjeta": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+}

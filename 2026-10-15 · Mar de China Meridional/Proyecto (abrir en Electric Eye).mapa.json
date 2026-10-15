@@ -1,0 +1,462 @@
+{
+  "version": 1,
+  "id": "20261015095215-6jwt",
+  "creado": "2026-10-15T09:52:15.046Z",
+  "nombre": "Mar de China Meridional",
+  "ancho": 1080,
+  "alto": 1920,
+  "fps": 30,
+  "duracion": 30,
+  "estilo": "atlas",
+  "opciones": {
+    "relieve": true,
+    "terreno3d": false,
+    "exageracion": 1.4,
+    "globo": false,
+    "etiquetasPaises": true,
+    "soloHistoria": true,
+    "modelos3d": true,
+    "ciudades": true,
+    "rios": false,
+    "provincias": false,
+    "mares": true,
+    "colorearPaises": false,
+    "grano": 0,
+    "vineta": 0.45,
+    "desenfoque": 0.6,
+    "etalonaje": 0,
+    "idioma": "es"
+  },
+  "fuente": "Natural Earth · distancias medidas sobre el mapa · fronteras en disputa según Natural Earth",
+  "esquema": 2,
+  "camara": [
+    {
+      "id": "a9818d04",
+      "t": 0,
+      "centro": [
+        112.5,
+        14
+      ],
+      "zoom": 3.9,
+      "rumbo": -10,
+      "inclinacion": 62,
+      "curva": "lineal",
+      "vuelo": false
+    },
+    {
+      "id": "7796edd6",
+      "t": 5.99,
+      "centro": [
+        112.5,
+        14
+      ],
+      "zoom": 4.17,
+      "rumbo": -14.49,
+      "inclinacion": 62,
+      "curva": "lineal",
+      "vuelo": false
+    },
+    {
+      "id": "8afae793",
+      "t": 6,
+      "centro": [
+        112,
+        14.5
+      ],
+      "zoom": 3.9,
+      "rumbo": 15,
+      "inclinacion": 62,
+      "curva": "lineal",
+      "vuelo": false,
+      "corte": true
+    },
+    {
+      "id": "deb64611",
+      "t": 11.99,
+      "centro": [
+        112,
+        14.5
+      ],
+      "zoom": 4.08,
+      "rumbo": 19.49,
+      "inclinacion": 62,
+      "curva": "lineal",
+      "vuelo": false
+    },
+    {
+      "id": "97242895",
+      "t": 12,
+      "centro": [
+        111.5,
+        10.5
+      ],
+      "zoom": 4.4,
+      "rumbo": -25,
+      "inclinacion": 62,
+      "curva": "lineal",
+      "vuelo": false,
+      "corte": true
+    },
+    {
+      "id": "a7bfca85",
+      "t": 17.99,
+      "centro": [
+        111.99917,
+        10.2005
+      ],
+      "zoom": 4.7,
+      "rumbo": -29.49,
+      "inclinacion": 62,
+      "curva": "lineal",
+      "vuelo": false
+    },
+    {
+      "id": "2a44b246",
+      "t": 18,
+      "centro": [
+        114.9,
+        10.3
+      ],
+      "zoom": 4.4,
+      "rumbo": 20,
+      "inclinacion": 62,
+      "curva": "lineal",
+      "vuelo": false,
+      "corte": true
+    },
+    {
+      "id": "dda9badc",
+      "t": 23.99,
+      "centro": [
+        117.06378,
+        9.52421
+      ],
+      "zoom": 4.46,
+      "rumbo": 18.2,
+      "inclinacion": 62,
+      "curva": "lineal",
+      "vuelo": false
+    },
+    {
+      "id": "d575535b",
+      "t": 24,
+      "centro": [
+        113.5,
+        11
+      ],
+      "zoom": 4.2,
+      "rumbo": -15,
+      "inclinacion": 62,
+      "curva": "lineal",
+      "vuelo": false,
+      "corte": true
+    },
+    {
+      "id": "dc6367fe",
+      "t": 30,
+      "centro": [
+        113.5,
+        11
+      ],
+      "zoom": 3.9,
+      "rumbo": -10.5,
+      "inclinacion": 62,
+      "curva": "lineal",
+      "vuelo": false
+    }
+  ],
+  "elementos": [
+    {
+      "id": "a3a07c5d",
+      "desde": 0.8,
+      "hasta": 12,
+      "oculto": false,
+      "tipo": "pais",
+      "nombre": "China",
+      "iso": "CHN",
+      "color": "#E29D64",
+      "opacidad": 1,
+      "borde": true,
+      "pulso": false,
+      "fundido": 0.6,
+      "bando": "China"
+    },
+    {
+      "id": "4a2b9c90",
+      "desde": 0.3,
+      "hasta": 4,
+      "oculto": false,
+      "tipo": "titulo",
+      "nombre": "Título",
+      "texto": "NUEVE TRAZOS",
+      "subtitulo": "El mar que todos reclaman",
+      "posicion": "arriba",
+      "fundido": 0.4
+    },
+    {
+      "id": "b06d2297",
+      "desde": 1.5,
+      "hasta": 6.5,
+      "oculto": false,
+      "tipo": "texto",
+      "nombre": "Texto",
+      "en": [
+        113,
+        15.2
+      ],
+      "texto": "Mar de China Meridional",
+      "tamano": 13,
+      "color": "#3E362F",
+      "mayusculas": true,
+      "cursiva": true,
+      "espaciado": 0.2,
+      "fundido": 0.4
+    },
+    {
+      "id": "8d318435",
+      "desde": 5.5,
+      "hasta": 30,
+      "oculto": false,
+      "tipo": "pin",
+      "nombre": "Islas Spratly",
+      "en": [
+        114,
+        10
+      ],
+      "texto": "Islas Spratly",
+      "color": "#DD2736",
+      "estilo": "pulso",
+      "etiqueta": "papel",
+      "fundido": 0.3
+    },
+    {
+      "id": "d89fecf3",
+      "desde": 6.5,
+      "hasta": 12,
+      "oculto": false,
+      "tipo": "ruta",
+      "nombre": "Ruta",
+      "puntos": [
+        [
+          109.825,
+          19.186
+        ],
+        [
+          114,
+          10
+        ]
+      ],
+      "color": "#E29D64",
+      "grosor": 4,
+      "discontinua": true,
+      "flecha": true,
+      "forma": "arco",
+      "trazo": 2,
+      "fundido": 0.2,
+      "estilo": "linea"
+    },
+    {
+      "id": "c0b9980e",
+      "desde": 7.5,
+      "hasta": 12,
+      "oculto": false,
+      "tipo": "texto",
+      "nombre": "Texto",
+      "en": [
+        110.6,
+        14.6
+      ],
+      "texto": "≈ 1.100 km",
+      "tamano": 14,
+      "color": "#3E362F",
+      "mayusculas": true,
+      "cursiva": false,
+      "espaciado": 0.2,
+      "fundido": 0.4
+    },
+    {
+      "id": "0f9be9f3",
+      "desde": 12.3,
+      "hasta": 18,
+      "oculto": false,
+      "tipo": "pais",
+      "nombre": "Vietnam",
+      "iso": "VNM",
+      "color": "#9A9084",
+      "opacidad": 1,
+      "borde": true,
+      "pulso": false,
+      "fundido": 0.6,
+      "bando": "Vietnam"
+    },
+    {
+      "id": "2d3cc3a6",
+      "desde": 13,
+      "hasta": 18,
+      "oculto": false,
+      "tipo": "ruta",
+      "nombre": "Ruta",
+      "puntos": [
+        [
+          109.221,
+          11.902
+        ],
+        [
+          114,
+          10
+        ]
+      ],
+      "color": "#9A9084",
+      "grosor": 4,
+      "discontinua": true,
+      "flecha": true,
+      "forma": "arco",
+      "trazo": 2,
+      "fundido": 0.2,
+      "estilo": "linea"
+    },
+    {
+      "id": "40772c3a",
+      "desde": 14,
+      "hasta": 18,
+      "oculto": false,
+      "tipo": "texto",
+      "nombre": "Texto",
+      "en": [
+        111.5,
+        9.7
+      ],
+      "texto": "≈ 560 km",
+      "tamano": 14,
+      "color": "#3E362F",
+      "mayusculas": true,
+      "cursiva": false,
+      "espaciado": 0.2,
+      "fundido": 0.4
+    },
+    {
+      "id": "4486bd80",
+      "desde": 18.3,
+      "hasta": 24,
+      "oculto": false,
+      "tipo": "pais",
+      "nombre": "Filipinas",
+      "iso": "PHL",
+      "color": "#679759",
+      "opacidad": 1,
+      "borde": true,
+      "pulso": false,
+      "fundido": 0.6,
+      "bando": "Filipinas"
+    },
+    {
+      "id": "b3b4f1a0",
+      "desde": 19,
+      "hasta": 24,
+      "oculto": false,
+      "tipo": "ruta",
+      "nombre": "Ruta",
+      "puntos": [
+        [
+          117.912,
+          9.028
+        ],
+        [
+          114,
+          10
+        ]
+      ],
+      "color": "#679759",
+      "grosor": 4,
+      "discontinua": true,
+      "flecha": true,
+      "forma": "arco",
+      "trazo": 2,
+      "fundido": 0.2,
+      "estilo": "linea"
+    },
+    {
+      "id": "69e5393b",
+      "desde": 20,
+      "hasta": 24,
+      "oculto": false,
+      "tipo": "texto",
+      "nombre": "Texto",
+      "en": [
+        116,
+        8.7
+      ],
+      "texto": "≈ 440 km",
+      "tamano": 14,
+      "color": "#3E362F",
+      "mayusculas": true,
+      "cursiva": false,
+      "espaciado": 0.2,
+      "fundido": 0.4
+    },
+    {
+      "id": "e083be19",
+      "desde": 26.5,
+      "hasta": null,
+      "oculto": false,
+      "tipo": "capa",
+      "nombre": "Rutas marítimas",
+      "capa": "rutas-maritimas",
+      "color": "",
+      "opacidad": 1,
+      "filtro": {
+        "categorias": [
+          "principal"
+        ]
+      },
+      "estilo": {
+        "flechas": true,
+        "leyenda": false
+      },
+      "revela": 2,
+      "direccion": 90,
+      "credito": "Shipping lanes: Paul Benden, CC BY 4.0",
+      "fundido": 0.6
+    },
+    {
+      "id": "ebc2073c",
+      "desde": 27,
+      "hasta": 30,
+      "oculto": false,
+      "tipo": "titulo",
+      "nombre": "Título",
+      "texto": "COMERCIO EN JUEGO",
+      "subtitulo": "Varios reclamantes, un mismo mar",
+      "posicion": "arriba",
+      "fundido": 0.4
+    },
+    {
+      "id": "d18696de",
+      "desde": 12.3,
+      "hasta": null,
+      "oculto": false,
+      "tipo": "leyenda",
+      "nombre": "Leyenda",
+      "fundido": 0.5
+    },
+    {
+      "id": "bbd2c8f8",
+      "desde": 24.3,
+      "hasta": 30,
+      "oculto": false,
+      "tipo": "zona",
+      "nombre": "Zona",
+      "en": [
+        114,
+        10
+      ],
+      "radioKm": 250,
+      "color": "#E29D64",
+      "discontinua": false,
+      "estilo": "area",
+      "fundido": 0.5,
+      "trama": true,
+      "color2": "#679759"
+    }
+  ]
+}

@@ -1,0 +1,98 @@
+   18 s  editor abierto
+   18 s  fase 1/5: Escribiendo el plan
+   26 s  accion: Mirando las capas de datos
+   26 s  accion: Leyendo la guía
+   33 s  texto: **Plan** ⏎ Reel 9:16 de ~30 s: «Mar de China Meridional: la línea de nueve trazos». Qué se disputa y quién reclama qué. ⏎ 1. (0–6 s) Mar entero: China, Vietnam y Filipinas rodean un mar; título y China resaltada. ⏎ 2. (6–12 s) China: Hainan y las Spratly lejos de su costa; distancia medida sobre el mapa (≈ km). ⏎ 3. (12–18 s) Vietnam: su costa y las Spratly (trama de zona reclamada, sin trazar la 
+   33 s  accion: Escribiendo el plan
+   34 s  fase 2/5: Montando el mapa
+   34 s  accion: Buscando lugares
+   34 s  accion: Buscando lugares
+   34 s  accion: Buscando lugares
+   34 s  accion: Buscando lugares
+   34 s  accion: Buscando lugares
+   37 s  accion: Midiendo distancias
+   38 s  accion: Midiendo distancias
+   38 s  accion: Midiendo distancias
+   38 s  accion: Creando el proyecto
+   41 s  accion: Añadiendo una capa de datos
+   47 s  texto: Montando los elementos y la cámara.
+   51 s  accion: Añadiendo elementos
+   53 s  accion: Montando los planos de cámara
+   53 s  accion: Ajustando el estilo
+   68 s  accion: Revisando un fotograma
+   68 s  accion: Revisando un fotograma
+   68 s  fase 3/5: Revisando que todo se entienda
+   68 s  accion: Revisando la claridad del proyecto
+  202 s  accion: Editando
+  202 s  accion: Editando
+  203 s  accion: Editando
+  203 s  accion: Editando
+  203 s  accion: Editando
+  204 s  accion: Editando
+  204 s  accion: Editando
+  205 s  accion: Editando
+  206 s  accion: Montando los planos de cámara
+  217 s  accion: Añadiendo elementos
+  217 s  accion: Revisando la claridad del proyecto
+  222 s  accion: Revisando un fotograma
+  284 s  texto: Montados 5 planos y 14 elementos, con revisión sin fallos. La vista previa agota el tiempo, así que paso al render y reviso el vídeo entero.
+  291 s  fase 4/5: Renderizando la versión 1 de 3
+  291 s  accion: Exportando el vídeo
+  292 s  texto: Render lanzado (≈5 min). Espero a que termine.
+  298 s  texto: El reel está montado y renderizando, pero todavía no lo he revisado. Lo que he hecho hasta ahora: ⏎  ⏎ - **Plan:** cinco planos de 6 s en 9:16 y 30 s. Cada plano lleva la distancia medida sobre el mapa hasta las Spratly: Hainan ≈1.100 km, Vietnam (Cam Ranh) ≈560 km y Filipinas (Palawan) ≈440 km. El cierre muestra las rutas marítimas principales y el título «Por aquí pasa el comercio». ⏎ - **Línea 
+  566 s  accion: Comprobando la exportación
+  567 s  texto: Sigue renderizando (65 de 120 pasos, quedan unos 3,5 min).
+  570 s  texto: El render va por la mitad (65 de 120 pasos). Vuelvo a mirar en unos 4 min y, cuando termine, reviso el vídeo entero.
+  806 s  accion: Comprobando la exportación
+  807 s  texto: Quedan unos 8 s.
+  809 s  texto: El render está al 98 % (118 de 120 pasos). Compruebo en un minuto si ha terminado y empiezo la revisión del vídeo.
+  925 s  accion: Comprobando la exportación
+  927 s  fase 5/5: Revisando el vídeo entero
+  927 s  accion: Revisando el vídeo fotograma a fotograma
+  929 s  accion: Revisando el vídeo fotograma a fotograma
+  943 s  accion: Borrando
+  943 s  accion: Añadiendo elementos
+  944 s  accion: Editando
+  945 s  accion: Editando
+  945 s  accion: Editando
+  946 s  accion: Editando
+  946 s  accion: Editando
+  948 s  accion: Montando los planos de cámara
+  954 s  texto: Corrigiendo los fallos de la versión 1 (encuadre, rótulos cortados, capa equivocada) y revisando antes de exportar la 2.
+  954 s  accion: Revisando la claridad del proyecto
+  955 s  accion: Revisando un fotograma
+ 1016 s  accion: Editando
+ 1016 s  accion: Revisando la claridad del proyecto
+ 1036 s  accion: Editando
+ 1036 s  accion: Revisando la claridad del proyecto
+ 1041 s  accion: Editando
+ 1041 s  accion: Revisando la claridad del proyecto
+ 1050 s  fase 4/5: Renderizando la versión 2 de 3
+ 1050 s  accion: Exportando el vídeo
+ 1055 s  texto: La versión 1 salió con fallos y no la doy por buena. La versión 2 ya se está renderizando (de 3 posibles). ⏎  ⏎ **Qué falló en la v1:** ⏎ - **Rótulos cortados:** «Islas Spratly», las tres distancias y el rótulo del mar quedaban cortados por el borde del cuadro, porque la cámara iba demasiado cerrada. ⏎ - **Filipinas:** apenas se veía en su plano. ⏎ - **Capa de disputas:** pintaba Borneo en vez de 
+ 1646 s  accion: Comprobando la exportación
+ 1648 s  texto: La versión 2 va por 106 de 120 pasos y quedan unos 75 s. Vuelvo a mirar en unos 2 min y reviso el vídeo entero.
+ 1765 s  accion: Comprobando la exportación
+ 1766 s  fase 5/5: Revisando el vídeo entero
+ 1766 s  accion: Revisando el vídeo fotograma a fotograma
+ 1766 s  accion: Revisando el vídeo fotograma a fotograma
+ 1789 s  accion: Editando
+ 1790 s  accion: Editando
+ 1791 s  accion: Editando
+ 1791 s  accion: Editando
+ 1792 s  accion: Editando
+ 1792 s  accion: Montando los planos de cámara
+ 1801 s  accion: Montando los planos de cámara
+ 1801 s  accion: Revisando la claridad del proyecto
+ 1808 s  fase 4/5: Renderizando la versión 3 de 3
+ 1808 s  accion: Exportando el vídeo
+ 1812 s  texto: La versión 2 todavía tenía fallos, así que lancé la 3, que es la última que permite el servidor. ⏎  ⏎ **Qué fallaba en la v2:** ⏎ - Los rótulos de distancia («≈ 1.100 km desde Hainan») eran más anchos que el cuadro vertical y salían cortados. Los he acortado a «≈ 1.100 km», «≈ 560 km» y «≈ 440 km», con letra de 14 px, y el rótulo del mar a 13 px. ⏎ - «Islas Spratly» quedaba cortada en el borde izq
+ 2426 s  accion: Comprobando la exportación
+ 2428 s  texto: La versión 3 va por 110 de 120 pasos y quedan unos 50 s. Vuelvo a mirar en 2 min y entonces reviso el vídeo entero.
+ 2546 s  accion: Comprobando la exportación
+ 2546 s  fase 5/5: Revisando el vídeo entero
+ 2546 s  accion: Revisando el vídeo fotograma a fotograma
+ 2547 s  accion: Revisando el vídeo fotograma a fotograma
+ 2554 s  texto: La versión 3 del reel está terminada y es la última que permite el servidor, pero **no la considero limpia**: quedan dudas visuales que no he podido comprobar en grande. ⏎  ⏎ **Vídeo:** `/home/user/mapas-multimedia/salidas/2026-10-15 · Mar de China Meridional/Mar de China Meridional · versión 3.mp4` (9:16, 1080×1920, 30 s). ⏎  ⏎ **Cómo queda:** ⏎ 1. **0–6 s:** título «Nueve trazos» y China resalta
+ 2559 s  fin: 
+ 2559 s  FIN
