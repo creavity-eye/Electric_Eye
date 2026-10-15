@@ -121,6 +121,21 @@ export const circulo = (c: LonLat, km: number, n = 96): LonLat[] => {
 };
 
 /** Visibilidad 0–1 de un elemento en el segundo t, con fundidos. */
+/**
+ * Un rótulo, pin, ficha, título, capa o panel no cruza un corte de plano por menos de un segundo: si su vida acaba poco después del corte
+ * (o empieza poco antes), se ajusta al corte. Si no, al cortar a un plano general seguía en pantalla con su tamaño de
+ * plano corto y tapaba medio mapa («Canal de Suez» sobre todo el Levante, 1 fotograma).
+ */
+export const vidaEnPlanos = (e: {desde: number; hasta: number | null; fundido: number}, cortes: number[]): [number, number | null] => {
+  let {desde, hasta} = e;
+  const f = Math.max(0.0001, e.fundido);
+  for (const c of cortes) {
+    if (hasta != null && desde < c - f && hasta + f > c && hasta - c <= 1) hasta = c - f;
+    if (desde < c && c - desde <= 1 && (hasta == null || hasta > c + 1)) desde = c;
+  }
+  return [desde, hasta];
+};
+
 export const visibilidad = (t: number, desde: number, hasta: number | null, fundido: number) => {
   const f = Math.max(0.0001, fundido);
   const entra = Math.min(1, Math.max(0, (t - desde) / f));

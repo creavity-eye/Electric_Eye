@@ -5,6 +5,7 @@ import {dibujarBandera, hayBandera} from './banderas';
 import {cajaTinta, esSoldado, nombreIcono, silueta, soldadoPara} from './iconos';
 import {cargarFuentesLider, crearFichaLider, dibujarFichaEmblema, dibujarFichaLider, FICHA_LIDER, rotuloDe} from './lider';
 import {cortesDe, desfaseZoom, planoEn, planosDe, vistaEn} from './camara';
+import {vidaEnPlanos} from './geo';
 import {CORTOS_ES, ESPACIADO_PAIS, filtroSinOcultos, tamanoPaisPx} from './estilos';
 import {fijarModelos, liberarCara, modeloPara, type Modelo3d} from './modelos3d';
 import {TAMANO_RELATIVO} from './modelos-reales';
@@ -1115,20 +1116,6 @@ const rotulosDeLaHistoria = (map: MapLibre, p: Proyecto, t: number) => {
 };
 
 
-/**
- * Un rótulo, pin o ficha no cruza un corte de plano por menos de un segundo: si su vida acaba poco después del corte
- * (o empieza poco antes), se ajusta al corte. Si no, al cortar a un plano general seguía en pantalla con su tamaño de
- * plano corto y tapaba medio mapa («Canal de Suez» sobre todo el Levante, 1 fotograma).
- */
-const vidaEnPlanos = (e: {desde: number; hasta: number | null; fundido: number}, cortes: number[]): [number, number | null] => {
-  let {desde, hasta} = e;
-  const f = Math.max(0.0001, e.fundido);
-  for (const c of cortes) {
-    if (hasta != null && desde < c - f && hasta + f > c && hasta - c <= 1) hasta = c - f;
-    if (desde < c && c - desde <= 1 && (hasta == null || hasta > c + 1)) desde = c;
-  }
-  return [desde, hasta];
-};
 
 // ── Ciudades tapadas por rótulos de la pieza ──────────────────────────────────────────
 // Una ciudad del mapa base se apaga solo si su punto o su nombre caen de verdad bajo un texto o la etiqueta de un pin

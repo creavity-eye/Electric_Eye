@@ -4,9 +4,9 @@
 // el mismo segundo da siempre el mismo fotograma, en el editor y en el vídeo.
 import type {ExpressionSpecification, GeoJSONSource, LayerSpecification, Map as MapLibre} from 'maplibre-gl';
 import polygonClipping, {type MultiPolygon, type Polygon as PolyClip} from 'polygon-clipping';
-import {vistaEn} from './camara';
+import {cortesDe, vistaEn} from './camara';
 import {colorTerrazas, FUENTE_SERIFA_CURSIVA, FUENTE_TIMES_CURSIVA, haloHistoriaAtlas, opacidadHistoriaAtlas, opacidadPaisAtlas} from './estilos';
-import {densificar, visibilidad} from './geo';
+import {densificar, vidaEnPlanos, visibilidad} from './geo';
 import {silueta} from './iconos';
 import {COLOR_CAPA, type ElemCapa, type FiltroCapa, type FormaCapa, type LonLat, type Proyecto} from './proyecto';
 
@@ -1069,7 +1069,7 @@ export const aplicarTematicas = (map: MapLibre, p: Proyecto, t: number, geometri
     }
     asegurarCapas(map, e, forma, atlas);
     const reg = registros.get(map)!.get(e.id)!;
-    const op = e.oculto ? 0 : visibilidad(t, e.desde, e.hasta, e.fundido) * e.opacidad;
+    const op = e.oculto ? 0 : visibilidad(t, ...vidaEnPlanos(e, cortesDe(p.camara)), e.fundido) * e.opacidad;
     for (const l of reg.capas) ver(map, l, op > 0);
     // ¿Se ve algo de la capa en este cuadro? Si no (las rutas quedan fuera del plano de Bonifacio), su leyenda se quita:
     // una leyenda de algo que no está en pantalla confunde. Se mide sobre el cuadro anterior (un fotograma de retraso).

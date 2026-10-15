@@ -1,5 +1,5 @@
-import {visibilidad} from './geo';
-import {vistaEn} from './camara';
+import {vidaEnPlanos, visibilidad} from './geo';
+import {cortesDe, vistaEn} from './camara';
 import {contornosPaises, imagenCargada} from './capas';
 import {paletaDe} from './estilos';
 import {anotarBajoPanel, panelesOverlay, ultimasCajas} from './capas';
@@ -340,7 +340,7 @@ export const pintarOverlay = (ctx: CanvasRenderingContext2D, w: number, h: numbe
   // Recortes de archivo y gráficos (debajo de los títulos)
   for (const e of p.elementos) {
     if (e.oculto || (e.tipo !== 'recorte' && e.tipo !== 'grafico')) continue;
-    const op = visibilidad(t, e.desde, e.hasta, e.fundido);
+    const op = visibilidad(t, ...vidaEnPlanos(e, cortesDe(p.camara)), e.fundido);
     if (op <= 0) continue;
     if (e.tipo === 'recorte') pintarRecorte(ctx, w, h, u, e, op);
     else pintarGrafico(ctx, w, h, u, e, op, t);
@@ -349,7 +349,7 @@ export const pintarOverlay = (ctx: CanvasRenderingContext2D, w: number, h: numbe
   // Mapa de situación y cifras
   for (const e of p.elementos) {
     if (e.oculto || (e.tipo !== 'situacion' && e.tipo !== 'cifra')) continue;
-    const op = visibilidad(t, e.desde, e.hasta, e.fundido);
+    const op = visibilidad(t, ...vidaEnPlanos(e, cortesDe(p.camara)), e.fundido);
     if (op <= 0) continue;
     if (e.tipo === 'situacion') pintarSituacion(ctx, w, h, u, e, op, p, t);
     else pintarCifra(ctx, w, h, u, e, op, t);
@@ -361,7 +361,7 @@ export const pintarOverlay = (ctx: CanvasRenderingContext2D, w: number, h: numbe
   // Títulos
   for (const e of p.elementos) {
     if (e.tipo !== 'titulo' || e.oculto) continue;
-    const op = visibilidad(t, e.desde, e.hasta, e.fundido);
+    const op = visibilidad(t, ...vidaEnPlanos(e, cortesDe(p.camara)), e.fundido);
     if (op > 0) pintarTitulo(ctx, w, h, u, e, op, p.estilo === 'documental' || p.estilo === 'minimal', pal.acento);
   }
 
@@ -370,7 +370,7 @@ export const pintarOverlay = (ctx: CanvasRenderingContext2D, w: number, h: numbe
   const leyendas: {ley: Leyenda; op: number}[] = [];
   for (const e of p.elementos) {
     if (e.oculto || e.tipo !== 'capa') continue;
-    const op = visibilidad(t, e.desde, e.hasta, e.fundido) * e.opacidad;
+    const op = visibilidad(t, ...vidaEnPlanos(e, cortesDe(p.camara)), e.fundido) * e.opacidad;
     const ley = op > 0 && capaEnPantalla(e.id) ? leyendaDe(e, p) : null;
     if (ley) leyendas.push({ley, op});
   }

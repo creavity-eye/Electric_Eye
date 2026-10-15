@@ -1455,6 +1455,23 @@ export const revisarProyecto = (p) => {
         'pártelo en dos líneas.');
     }
   }
+  // Una capa de datos encima de un país relleno de color: los dos colores se mezclan y la leyenda de la capa miente
+  // (el casquete de Groenlandia, naranja + azul de la capa, salía en el tono de «15–20 °C»).
+  const tipoCapa = (c) => {
+    try {
+      return c.como ?? JSON.parse(readFileSync(join(RAIZ, 'public', 'data', 'tematicas', 'catalogo.json'), 'utf8')).find((x) => x.id === c.capa)?.tipo;
+    } catch {
+      return null;
+    }
+  };
+  for (const c of els.filter((x) => x.tipo === 'capa' && tipoCapa(x) === 'areas')) {
+    const pais = els.find((x) => x.tipo === 'pais' && (x.opacidad ?? 1) > 0.3 && coinciden(x, c));
+    if (pais) {
+      fallos.push(`La capa «${c.nombre ?? c.capa ?? c.id}» coincide en el tiempo con el país «${pais.nombre ?? pais.iso}» relleno de color: ` +
+        'los colores se mezclan y la leyenda de la capa deja de valer. Termina el resaltado del país antes de que entre la capa ' +
+        '(o baja su opacidad a 0,2).');
+    }
+  }
   // Colores sin leyenda: el espectador no sabe qué significa el naranja de Yemen.
   const coloreados = els.filter((x) => ['pais', 'territorio', 'zona'].includes(x.tipo) && x.color && (x.tipo !== 'zona' || x.estilo === 'area'));
   if (coloreados.length && !els.some((x) => x.tipo === 'leyenda')) {
