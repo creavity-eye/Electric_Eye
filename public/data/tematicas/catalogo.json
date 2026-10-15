@@ -238,5 +238,20 @@
     "licencia": "Dominio público",
     "url": "https://github.com/nvkelso/natural-earth-vector",
     "notas": "categoria: mayor, mayor-militar, mediano, mediano-militar, militar, puerto-espacial."
+  },
+  {
+    "id": "disputados",
+    "nombre": "Territorios en disputa",
+    "grupo": "conflicto",
+    "tipo": "areas",
+    "archivo": "data/tematicas/disputados.geojson",
+    "campos": {
+      "nombre": "nombre",
+      "categoria": "categoria"
+    },
+    "fuente": "Natural Earth 10m (áreas en disputa)",
+    "licencia": "Dominio público",
+    "url": "https://github.com/nvkelso/natural-earth-vector",
+    "notas": "Polígonos reales de territorios en disputa (Aksai Chin, Arunachal Pradesh, Jammu y Cachemira, Gilgit-Baltistán, West of Essequibo River, W. Sahara, Crimea…), con quién los administra y quién los reclama (campo nota). Filtra por categorías con el nombre del territorio. Úsala en vez de zonas circulares o fronteras a mano."
   }
 ]

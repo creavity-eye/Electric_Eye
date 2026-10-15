@@ -53,6 +53,8 @@ const TINTA_CAPA: Record<string, string> = {
   // Carretera en pardo claro y ferrocarril en gris carbón con traviesas de papel: juntos se distinguen.
   precipitacion: '#467C53', 'regiones-fisicas': '#6E5636', carreteras: '#A88B6A', ferrocarriles: '#34312E',
   puertos: '#2D4F6C', aeropuertos: '#3A4652',
+  // Territorios en disputa: rojo apagado, que no se confunde con los bandos (verde y naranja).
+  disputados: '#A23B2C',
 };
 /** Rampa por defecto de cada capa (áreas por clases y calor); si no tiene, la de su tema o la de su tinta. */
 const RAMPA_CAPA: Record<string, string> = {temperatura: 'termica', precipitacion: 'lluvia', densidad: 'ambar', cultivos: 'trigo',
