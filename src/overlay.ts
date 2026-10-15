@@ -1242,13 +1242,25 @@ const pintarCifra = (ctx: CanvasRenderingContext2D, w: number, h: number, u: num
   // El ancho se fija con el valor final: así la tarjeta no "baila" mientras cuenta.
   const anchoNum = ctx.measureText(textoFinal).width;
   ctx.font = `500 ${Math.round(26 * u)}px ${SANS}`;
-  const anchoEtq = e.etiqueta ? ctx.measureText(e.etiqueta.toUpperCase()).width + 3 * u * e.etiqueta.length : 0;
+  // La etiqueta se parte en líneas para que la tarjeta no pase de ~36 % del ancho (60 % en vertical) ni del ancho de la
+  // cifra si es mayor: una etiqueta larga hacía una tarjeta de lado a lado que tapaba Europa y el origen de la ruta.
+  const medir = (x: string) => ctx.measureText(x).width + 3 * u * x.length;
+  const maxEtq = Math.max(anchoNum, w * (vertical ? 0.6 : 0.36));
+  const lineasEtq: string[] = [];
+  for (const palabra of (e.etiqueta ?? '').toUpperCase().split(/\s+/).filter(Boolean)) {
+    const ultima = lineasEtq[lineasEtq.length - 1];
+    if (ultima && medir(`${ultima} ${palabra}`) <= maxEtq) lineasEtq[lineasEtq.length - 1] = `${ultima} ${palabra}`;
+    else lineasEtq.push(palabra);
+  }
+  const anchoEtq = lineasEtq.length ? Math.max(...lineasEtq.map(medir)) : 0;
   const pad = 30 * u;
   const W = Math.max(anchoNum, anchoEtq) + pad * 2;
-  const H = tam * 1.05 + (e.etiqueta ? 46 * u : 0) + pad * 1.4;
+  const H = tam * 1.05 + (lineasEtq.length ? 46 * u + (lineasEtq.length - 1) * 34 * u : 0) + pad * 1.4;
   const margen = w * 0.06;
   const x = vertical ? (w - W) / 2 : e.posicion === 'izquierda' ? margen : e.posicion === 'derecha' ? w - W - margen : (w - W) / 2;
   const y = vertical ? h * 0.2 : h * 0.3;
+  // Como la leyenda y el título: lo que quede debajo va al informe y los vecinos y ciudades tapados no se pintan.
+  if (op >= 0.6) rotulosBajo(w, [x, y, x + W, y + H], 'la cifra', t);
   ctx.globalAlpha = Math.min(1, op * 1.4);
   ctx.translate(0, (1 - k) * 30 * u);
   ctx.shadowColor = 'rgba(0,0,0,0.35)';
@@ -1269,7 +1281,7 @@ const pintarCifra = (ctx: CanvasRenderingContext2D, w: number, h: number, u: num
     ctx.font = `500 ${Math.round(26 * u)}px ${SANS}`;
     ctx.letterSpacing = `${3 * u}px`;
     ctx.fillStyle = '#4A4337';
-    ctx.fillText(e.etiqueta.toUpperCase(), x + pad, y + pad * 0.7 + tam * 1.08);
+    lineasEtq.forEach((l, i) => ctx.fillText(l, x + pad, y + pad * 0.7 + tam * 1.08 + i * 34 * u));
     ctx.letterSpacing = '0px';
   }
   ctx.restore();
