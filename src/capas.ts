@@ -786,14 +786,20 @@ const rotulosAlBorde = (map: MapLibre, p: Proyecto, t: number) => {
     if (dentro && rotuloFuera(en, q, iso, esHistoria(fuente, iso), z, esc, proyectar, W, H, 0)) borde = 0;
     // Bajo un texto o un pin de la pieza («BAB EL-MANDEB» sobre ETIOPÍA): el vecino se apaga mientras dure el texto;
     // el de la historia se queda (es protagonista) y va al informe para que la revisión mueva el texto.
-    if (dentro && borde && todasCajas.cajas.length) {
+    if (dentro && borde) {
       const c = cajaRotuloPais(en, q, iso, esHistoria(fuente, iso), z, esc, proyectar);
       const area = Math.max(1, (c[2] - c[0]) * (c[3] - c[1]));
-      const k = todasCajas.cajas.findIndex((x) =>
-        Math.max(0, Math.min(c[2], x[2]) - Math.max(c[0], x[0])) * Math.max(0, Math.min(c[3], x[3]) - Math.max(c[1], x[1])) > 0.08 * area);
+      const solape = (x: [number, number, number, number], m: number) =>
+        Math.max(0, Math.min(c[2], x[2] + m) - Math.max(c[0], x[0] - m)) * Math.max(0, Math.min(c[3], x[3] + m) - Math.max(c[1], x[1] - m));
+      // Con 6 px de aire: rozarse ya se lee como un solo rótulo («BAB EL-MANDEB» apoyado en ETIOPÍA).
+      const k = todasCajas.cajas.findIndex((x) => solape(x, 6) > 0.03 * area);
       if (k >= 0) {
         if (!esHistoria(fuente, iso)) borde = 0;
         else if (todasCajas.opacidades[k] >= 0.6) anotarBajoPanel(todasCajas.nombres[k], `el nombre de ${textoRotulo(q, iso, false).toUpperCase()}`, t);
+      }
+      // Un vecino medio tapado por la leyenda o el título («ETI» asomando bajo la leyenda) tampoco se pinta.
+      if (borde && !esHistoria(fuente, iso)) {
+        for (const {caja, t: tp} of panelesOverlay.values()) if (Math.abs(tp - t) < 0.5 && solape(caja, 0) > 0.2 * area) borde = 0;
       }
     }
     const k = `${fuente}|${iso}`;
@@ -1120,6 +1126,8 @@ const tapadasPrevias = new WeakMap<MapLibre, Set<number>>();
 export const registroTapadas = new Map<string, {ciudad: string; rotulo: string; desde: number; hasta: number}>();
 /** Cajas de los rótulos de la pieza en el último cuadro (px CSS del mapa), para saber si un panel del overlay los tapa. */
 export const ultimasCajas: {cajas: [number, number, number, number][]; nombres: string[]; ancho: number} = {cajas: [], nombres: [], ancho: 1};
+/** Paneles del overlay (leyenda, título, créditos) en px CSS del mapa y el segundo en que se pintaron (overlay.ts). */
+export const panelesOverlay = new Map<string, {caja: [number, number, number, number]; t: number}>();
 /** Todas las cajas del último cuadro, también en su fundido (para apagar a tiempo los rótulos de país que pisan). */
 const todasCajas: {cajas: [number, number, number, number][]; nombres: string[]; opacidades: number[]} = {cajas: [], nombres: [], opacidades: []};
 /** Registro del render: rótulos de la pieza que quedaron bajo un panel (leyenda, título). */

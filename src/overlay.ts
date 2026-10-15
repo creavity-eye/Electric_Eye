@@ -2,7 +2,7 @@ import {visibilidad} from './geo';
 import {vistaEn} from './camara';
 import {contornosPaises, imagenCargada} from './capas';
 import {paletaDe} from './estilos';
-import {anotarBajoPanel, ultimasCajas} from './capas';
+import {anotarBajoPanel, panelesOverlay, ultimasCajas} from './capas';
 import {capaEnPantalla, type FilaLeyenda, type Leyenda, leyendaDe} from './tematicas';
 import {silueta} from './iconos';
 import {conCreditosEpocas, filtroArchivo, granoArchivo, pintarEpocas} from './epocas';
@@ -268,6 +268,7 @@ export const cargarFuentes = () => {
 /** Anota los rótulos de la pieza que caen bajo un panel del overlay (caja en px del lienzo de salida). */
 const rotulosBajo = (w: number, caja: [number, number, number, number], panel: string, t: number) => {
   const k = w / ultimasCajas.ancho;
+  panelesOverlay.set(panel, {caja: caja.map((v) => v / k) as [number, number, number, number], t});
   ultimasCajas.cajas.forEach((b, i) => {
     const [x0, y0, x1, y1] = b.map((v) => v * k);
     // Más de un tercio del rótulo bajo el panel: ya no se lee.
