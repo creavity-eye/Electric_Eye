@@ -897,7 +897,8 @@ const asegurarCapas = (map: MapLibre, e: ElemCapa, forma: FormaCapa, atlas: bool
   map.addSource(src, {type: 'geojson', data: VACIA, lineMetrics: forma === 'lineas' || forma === 'flujos', tolerance: 0.3});
   map.addSource(`tm-${e.id}-anim`, {type: 'geojson', data: VACIA, tolerance: 0});
   const capas = capasDe(e.id, forma, atlas);
-  const ancla = anclaDe(map, forma);
+  // Territorios en disputa: encima de los rellenos de país (debajo, el verde de India tapaba Arunachal entero).
+  const ancla = e.capa === 'disputados' ? ['mm-tramas', 'mm-pais-borde', 'mm-foco'].find((id) => map.getLayer(id)) : anclaDe(map, forma);
   // Los nombres de región van entre los rótulos de la historia y los de los vecinos: se colocan después de los primeros
   // y antes que los segundos (con el resto de la capa, bajo el mar, los vecinos los echaban: solo salía SAHARA).
   for (const c of capas) {
