@@ -1196,7 +1196,7 @@ const ciudadesTapadas = (map: MapLibre, textos: GeoJSON.Feature[], pins: GeoJSON
     }
     return;
   }
-  if (cajas.length) {
+  if (cajas.length || panelesOverlay.size) {
     for (const ci of ciudadesBase) {
       const s = map.project(ci.en);
       if (s.x < 0 || s.y < 0 || s.x > W || s.y > H) continue; // fuera de cuadro no se apaga nada que importe
@@ -1204,7 +1204,13 @@ const ciudadesTapadas = (map: MapLibre, textos: GeoJSON.Feature[], pins: GeoJSON
       const tam = 13;
       const caja: [number, number, number, number] = [s.x - ci.nombre.length * tam * 0.55 - 6, s.y - 6, s.x + 6, s.y + tam * 1.6];
       const k = cajas.findIndex((b) => caja[0] < b[2] && caja[2] > b[0] && caja[1] < b[3] && caja[3] > b[1]);
-      if (k < 0) continue;
+      if (k < 0) {
+        // Bajo la leyenda o el título tampoco se pinta: medio nombre asomando («Bangkok» bajo la leyenda) se ve sucio.
+        for (const {caja: b, t: tp} of panelesOverlay.values()) {
+          if (Math.abs(tp - t) < 0.5 && caja[0] < b[2] && caja[2] > b[0] && caja[1] < b[3] && caja[3] > b[1]) nuevas.add(ci.id);
+        }
+        continue;
+      }
       nuevas.add(ci.id);
       // Al informe, solo con el rótulo ya visible (no en su fundido de entrada o salida, p. ej. justo en un corte).
       if (opacidades[k] < 0.6) continue;
