@@ -95,7 +95,7 @@ export const PALETAS: Record<EstiloId, Paleta> = {
     etiquetaPais: '#3B3226', haloPais: 'rgba(239,230,209,0.85)', ciudad: '#2B241B', ciudadTexto: '#2B241B',
     haloCiudad: 'rgba(239,230,209,0.9)', mar: '#5F7C80', sombra: '#5A4B36', luz: '#FFFFFF', intensidadRelieve: 0.35,
     politico: ['#E9D9B6', '#DCCBA6', '#E6D3C0', '#D8D2B0', '#E3DCC2', '#D9C9B0', '#E8DCC8'],
-    acento: '#B3261E',
+    acento: '#9E1B32',
   },
   // Geopolítico: mar azul profundo, tierra con relieve marcado, etiquetas blancas.
   geopolitico: {
@@ -195,7 +195,10 @@ export const FUENTE_TIMES_CURSIVA = ['Tinos Bold Italic'];
  * `tercero` son el gris de Laos; `neutral` (alias `neutral_claro` en el MCP), la crema grisácea de Camboya.
  */
 export const BANDOS: Record<string, string> = {adversario: '#E29D64', aliado: '#679759', bloque: '#DD2736',
-  neutro: '#9A9084', tercero: '#9A9084', neutral: '#D2C3B4'};
+  neutro: '#9A9084', tercero: '#9A9084', neutral: '#D2C3B4',
+  // Comunistas frente a Occidente (Guerra Fría): rojos y azules con variaciones (servidor/direccion.mjs).
+  comunista: '#9E1B32', comunista_aliado: '#C8424F', comunista_esfera: '#E3A1A3',
+  occidente: '#1F4B8E', occidente_aliado: '#4F7DBA', occidente_esfera: '#A9C2E3'};
 
 const nombre = (o: OpcionesEstilo): ExpressionSpecification =>
   o.idioma === 'es'

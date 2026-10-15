@@ -5,15 +5,17 @@
  "subtitulo": "Las elecciones que nunca llegaron",
  "tesis": "En 1956 Vietnam debía reunificarse en las urnas; la elección nunca se celebró y la línea provisional del paralelo 17 se convirtió en frontera.",
  "paleta": {
-  "adversario": "Vietnam del Norte (RDV) y sus apoyos",
-  "aliado": "Vietnam del Sur y EE. UU.",
+  "comunista_aliado": "Vietnam del Norte (RDV)",
+  "comunista": "China y la URSS",
+  "occidente_aliado": "Vietnam del Sur y EE. UU.",
   "neutro": "Laos",
   "neutral": "Camboya e Indochina francesa",
   "bloque": "Línea de demarcación"
  },
  "colores": {
-  "adversario": "#E29D64",
-  "aliado": "#679759",
+  "comunista_aliado": "#C8424F",
+  "comunista": "#9E1B32",
+  "occidente_aliado": "#4F7DBA",
   "neutro": "#9A9084",
   "neutral": "#D2C3B4",
   "bloque": "#DD2736"
@@ -115,8 +117,8 @@
     "elementos": [
      "12.4 s · epoca: 1956",
      "12.0 s · fecha: JUL 1954",
-     "12.4 s · pais (adversario): Vietnam del Norte — Vietnam del Norte (RDV)",
-     "13.0 s · pais (aliado): Vietnam del Sur — Vietnam del Sur",
+     "12.4 s · pais (comunista_aliado): Vietnam del Norte — Vietnam del Norte (RDV)",
+     "13.0 s · pais (occidente_aliado): Vietnam del Sur — Vietnam del Sur",
      "12.4 s · pais (neutro): Laos — Laos",
      "12.4 s · pais (neutral): Camboya — Camboya",
      "13.0 s · texto (#3B3226): Vietnam\ndel Norte",
@@ -150,7 +152,7 @@
     },
     "elementos": [
      "18.0 s · fecha: 1954–1955",
-     "19.2 s · ruta (aliado): Éxodo por mar",
+     "19.2 s · ruta (occidente_aliado): Éxodo por mar",
      "20.2 s · texto: Éxodo al sur · 1954–55"
     ]
    },
@@ -179,9 +181,9 @@
     },
     "elementos": [
      "25.0 s · fecha: OCT 1955",
-     "25.6 s · pin (aliado): Saigón",
+     "25.6 s · pin (occidente_aliado): Saigón",
      "26.2 s · texto: República de Vietnam · 1955",
-     "27.0 s · ficha (aliado): mando [USA]",
+     "27.0 s · ficha (occidente_aliado): mando [USA]",
      "27.2 s · texto: Asesores de EE. UU."
     ]
    },
@@ -212,8 +214,8 @@
      "31.0 s · fecha: 1956",
      "31.4 s · texto (#3B3226): Vietnam\ndel Norte",
      "31.8 s · texto (#3B3226): Vietnam\ndel Sur",
-     "31.4 s · pais (adversario): China — China y la URSS (apoyo al Norte)",
-     "32.2 s · ruta (adversario): ",
+     "31.4 s · pais (comunista): China — China y la URSS (apoyo al Norte)",
+     "32.2 s · ruta (comunista_aliado): ",
      "32.6 s · texto: China y URSS → Norte",
      "32.9 s · texto: EE. UU. → Sur"
     ]
@@ -345,8 +347,8 @@
     "elementos": [
      "12.4 s · epoca: 1956",
      "12.0 s · fecha: JUL 1954",
-     "12.4 s · pais (adversario): Vietnam del Norte — Vietnam del Norte (RDV)",
-     "13.0 s · pais (aliado): Vietnam del Sur — Vietnam del Sur",
+     "12.4 s · pais (comunista_aliado): Vietnam del Norte — Vietnam del Norte (RDV)",
+     "13.0 s · pais (occidente_aliado): Vietnam del Sur — Vietnam del Sur",
      "12.4 s · pais (neutro): Laos — Laos",
      "12.4 s · pais (neutral): Camboya — Camboya",
      "13.0 s · texto (#3B3226): Vietnam\ndel Norte",
@@ -380,7 +382,7 @@
     },
     "elementos": [
      "18.0 s · fecha: 1954–1955",
-     "19.2 s · ruta (aliado): Éxodo por mar"
+     "19.2 s · ruta (occidente_aliado): Éxodo por mar"
     ]
    },
    {
@@ -408,9 +410,9 @@
     },
     "elementos": [
      "25.0 s · fecha: OCT 1955",
-     "25.6 s · pin (aliado): Saigón",
+     "25.6 s · pin (occidente_aliado): Saigón",
      "26.2 s · texto: República de Vietnam · 1955",
-     "27.0 s · ficha (aliado): mando [USA]",
+     "27.0 s · ficha (occidente_aliado): mando [USA]",
      "27.2 s · texto: Asesores de EE. UU."
     ]
    },
@@ -441,8 +443,8 @@
      "31.0 s · fecha: 1956",
      "31.4 s · texto (#3B3226): Vietnam\ndel Norte",
      "31.8 s · texto (#3B3226): Vietnam\ndel Sur",
-     "31.4 s · pais (adversario): China — China y la URSS (apoyo al Norte)",
-     "32.2 s · ruta (adversario): "
+     "31.4 s · pais (comunista): China — China y la URSS (apoyo al Norte)",
+     "32.2 s · ruta (comunista_aliado): "
     ]
    },
    {

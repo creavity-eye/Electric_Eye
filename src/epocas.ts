@@ -46,6 +46,16 @@ const cargar = (nombre: string) => {
   if (!c) {
     c = fetch(abs(`data/historico/${nombre}.geojson`)).then((r) => (r.ok ? r.json() : null)).then((j: FC | null) => {
       if (j?.features) {
+        // Algunos países llevan dos puntos de rótulo (la URSS y Rusia: uno en Europa y otro en Siberia). Comparten id y
+        // estado, así que salían los dos a la vez («RUSIA» dos veces): se numeran ('dup') y capas.ts elige uno por plano.
+        const vistos = new Map<string, number>();
+        for (const f of j.features) {
+          if (f.properties?.tipo !== 'rotulo') continue;
+          const id = String(f.properties.id ?? '');
+          const n = vistos.get(id) ?? 0;
+          vistos.set(id, n + 1);
+          f.properties.dup = n;
+        }
         listos.set(nombre, j);
         avisarListo?.();
       }
@@ -356,7 +366,8 @@ export const fechaCorta = (f: string) => {
 // ── Capas del mapa ─────────────────────────────────────────────────────────────────────
 
 const SLOTS = 2;
-type Estado = {anios: (number | null)[]; ids: Set<string>[]; tocoModerno: boolean; historia: string[][]};
+type Estado = {anios: (number | null)[]; ids: Set<string>[]; tocoModerno: boolean; historia: string[][]; ocultas: string[][];
+  filtro: ExpressionSpecification | null};
 const estados = new WeakMap<MapLibre, Estado>();
 
 const vacio: FC = {type: 'FeatureCollection', features: []};
@@ -480,7 +491,7 @@ export const aplicarEpocas = (map: MapLibre, p: Proyecto, t: number, ayuda: {
   if (!est) {
     crearCapas(map, p);
     est = {anios: Array(SLOTS).fill(null), ids: Array.from({length: SLOTS}, () => new Set<string>()), tocoModerno: false,
-      historia: Array.from({length: SLOTS}, () => [])};
+      historia: Array.from({length: SLOTS}, () => []), ocultas: Array.from({length: SLOTS}, () => []), filtro: null};
     estados.set(map, est);
   }
   if (usaEpoca(p) || p.elementos.some((e) => (e.tipo === 'pais' || e.tipo === 'territorio') && /^[A-Z]{3}$/.test(e.iso))) cargarNombresIso();
@@ -547,20 +558,20 @@ export const aplicarEpocas = (map: MapLibre, p: Proyecto, t: number, ayuda: {
         }
       }
     }
-    for (const id of est.ids[s]) if (!estado.has(id)) map.setFeatureState({source: src, id}, {op: 0, opBorde: 0});
+    for (const id of est.ids[s]) if (!estado.has(id)) map.setFeatureState({source: src, id}, {op: 0, opBorde: 0, oscuro: false});
     // 'tinta' y no 'borde': el rótulo del atlas lee 'borde' como «cabe en el cuadro» (estilos.ts, BORDE_PAIS).
-    for (const [id, q] of estado) map.setFeatureState({source: src, id}, {...q, tinta: ayuda.oscurecer(q.color, 0.8)});
+    // 'oscuro': sobre un relleno oscuro (el rojo soviético, el azul de la OTAN) el nombre va en crema, como en el mapa de
+    // hoy (estilos.ts, OSCURO_PAIS); en rojo oscuro sobre rojo, BIELORRUSIA no se leía.
+    for (const [id, q] of estado) {
+      map.setFeatureState({source: src, id}, {...q, tinta: ayuda.oscurecer(q.color, 0.8), oscuro: q.op > 0.5 && luminanciaHex(q.color) < 0.6});
+    }
     est.ids[s] = new Set(estado.keys());
     // Rótulos de la historia (a tamaño pleno) y el resto (vecinos). Sin vecinos (estilos que no son el atlas), todos.
     const historia = [...estado.keys()].sort();
+    est.filtro = filtroSinOcultos(p.opciones) as unknown as ExpressionSpecification;
     if (historia.join('|') !== est.historia[s].join('|')) {
       est.historia[s] = historia;
-      const enHistoria: FilterSpecification = ['in', ['get', 'id'], ['literal', historia]];
-      const esRotulo = ['all', ['==', ['get', 'tipo'], 'rotulo'], filtroSinOcultos(p.opciones)] as unknown as ExpressionSpecification;
-      if (map.getLayer(`${src}-rotulos-vecinos`)) {
-        map.setFilter(`${src}-rotulos-vecinos`, ['all', esRotulo, ['!', enHistoria]]);
-        map.setFilter(`${src}-rotulos-pleno`, ['all', esRotulo, enHistoria]);
-      }
+      filtrarRotulos(map, est, s);
     }
   }
 
@@ -638,6 +649,36 @@ const TINTA = '#2B231C';
  * Puntos de rótulo de la época que se están pintando (para capas.ts: apagar el que se sale del cuadro o queda bajo un
  * texto de la pieza, como con los rótulos de hoy). 'pleno' = país de la historia.
  */
+/** Luminancia percibida (0–1) de un color #RRGGBB. */
+const luminanciaHex = (hex: string) => {
+  const n = parseInt(hex.replace('#', '').slice(0, 6), 16);
+  if (Number.isNaN(n)) return 1;
+  return (0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
+};
+
+/** Filtros de los rótulos de un hueco: los de la historia a tamaño pleno, el resto como vecinos, sin las variantes ocultas. */
+const filtrarRotulos = (map: MapLibre, est: Estado, s: number) => {
+  const src = `mm-epoca-${s}`;
+  if (!map.getLayer(`${src}-rotulos-vecinos`)) return;
+  const enHistoria: FilterSpecification = ['in', ['get', 'id'], ['literal', est.historia[s]]];
+  const variante = ['concat', ['to-string', ['get', 'id']], '|', ['to-string', ['coalesce', ['get', 'dup'], 0]]];
+  const esRotulo = ['all', ['==', ['get', 'tipo'], 'rotulo'], est.filtro ?? true,
+    ['!', ['in', variante, ['literal', est.ocultas[s]]]]] as unknown as ExpressionSpecification;
+  map.setFilter(`${src}-rotulos-vecinos`, ['all', esRotulo, ['!', enHistoria]] as FilterSpecification);
+  map.setFilter(`${src}-rotulos-pleno`, ['all', esRotulo, enHistoria] as FilterSpecification);
+};
+
+/** Variantes de rótulo ('id|dup') que no se pintan este plano: capas.ts elige un solo punto por país. */
+export const ocultarVariantesEpoca = (map: MapLibre, fuente: string, ocultas: string[]) => {
+  const est = estados.get(map);
+  const s = Number(fuente.replace('mm-epoca-', ''));
+  if (!est || !Number.isInteger(s) || s < 0 || s >= SLOTS) return;
+  const o = [...ocultas].sort();
+  if (o.join(',') === est.ocultas[s].join(',')) return;
+  est.ocultas[s] = o;
+  filtrarRotulos(map, est, s);
+};
+
 export const rotulosEpocaVisibles = (map: MapLibre) => {
   const est = estados.get(map);
   const out: {fuente: string; id: string; en: [number, number]; q: Record<string, unknown>; pleno: boolean}[] = [];
@@ -653,8 +694,9 @@ export const rotulosEpocaVisibles = (map: MapLibre) => {
     const fuente = datos ? datos.features.filter((f) => f.properties?.tipo === 'rotulo') : map.querySourceFeatures(src, {filter: ['==', ['get', 'tipo'], 'rotulo']});
     for (const f of fuente) {
       const id = String(f.properties?.id ?? f.id ?? '');
-      if (!id || vistos.has(id) || f.geometry.type !== 'Point') continue;
-      vistos.add(id);
+      const clave = `${id}|${f.properties?.dup ?? 0}`;
+      if (!id || vistos.has(clave) || f.geometry.type !== 'Point') continue;
+      vistos.add(clave);
       out.push({fuente: src, id, en: f.geometry.coordinates as [number, number], q: f.properties ?? {}, pleno: est.historia[s].includes(id)});
     }
   }

@@ -1,0 +1,514 @@
+{
+ "id": "guerra-fria-1991",
+ "numero": 12,
+ "titulo": "La Guerra Fría, 1991",
+ "subtitulo": "El año en que terminó",
+ "tesis": "Entre la caída del Muro (1989) y la disolución de la URSS (1991), el orden de la Guerra Fría se deshizo en poco más de dos años y sin una guerra entre bloques.",
+ "paleta": {
+  "comunista": "URSS",
+  "comunista_aliado": "Pacto de Varsovia",
+  "comunista_esfera": "Antiguo Pacto de Varsovia",
+  "occidente_aliado": "OTAN",
+  "bloque": "Crisis"
+ },
+ "colores": {
+  "comunista": "#9E1B32",
+  "comunista_aliado": "#C8424F",
+  "comunista_esfera": "#E3A1A3",
+  "occidente_aliado": "#4F7DBA",
+  "bloque": "#DD2736"
+ },
+ "fuente": "Natural Earth · Fronteras: historical-basemaps (1960 y 1994) · OTAN: nato.int",
+ "horizontal": {
+  "formato": "1920x1080",
+  "duracion": 36,
+  "inclinacion": 58,
+  "fuente": "Natural Earth · Fronteras: historical-basemaps (1960 y 1994) · OTAN: nato.int",
+  "planos": [
+   {
+    "n": 1,
+    "desde": 0,
+    "hasta": 6,
+    "tipo": "establecer",
+    "cuenta": "Europa partida en dos bloques en 1989.",
+    "locucion": "Mil novecientos ochenta y nueve. Europa sigue partida en dos bloques, como desde 1945.",
+    "camara": {
+     "centro": [
+      18,
+      51
+     ],
+     "zoom": [
+      4,
+      4.27
+     ],
+     "rumbo": [
+      -10,
+      -14.49
+     ],
+     "inclinacion": 58,
+     "corte": false
+    },
+    "elementos": [
+     "0.4 s · titulo: La Guerra Fría, 1991",
+     "0.0 s · epoca: 1960",
+     "4.2 s · fecha: 1989",
+     "1.0 s · leyenda: ",
+     "1.6 s · pais (comunista): URSS — URSS y Pacto de Varsovia",
+     "2.2 s · pais (occidente_aliado): Canadá — OTAN",
+     "2.3 s · pais (occidente_aliado): Reino Unido — OTAN",
+     "2.3 s · pais (occidente_aliado): Francia — OTAN",
+     "2.4 s · pais (occidente_aliado): Italia — OTAN",
+     "2.4 s · pais (occidente_aliado): Portugal — OTAN",
+     "2.5 s · pais (occidente_aliado): Bélgica — OTAN",
+     "2.5 s · pais (occidente_aliado): Países Bajos — OTAN",
+     "2.5 s · pais (occidente_aliado): Luxemburgo — OTAN",
+     "2.6 s · pais (occidente_aliado): Dinamarca — OTAN",
+     "2.6 s · pais (occidente_aliado): Noruega — OTAN",
+     "2.7 s · pais (occidente_aliado): Islandia — OTAN",
+     "2.8 s · pais (occidente_aliado): Grecia — OTAN",
+     "2.8 s · pais (occidente_aliado): Turquía — OTAN",
+     "2.9 s · pais (occidente_aliado): RFA — OTAN",
+     "2.9 s · pais (occidente_aliado): España — OTAN",
+     "3.0 s · pais (comunista_aliado): Polonia — URSS y Pacto de Varsovia",
+     "3.1 s · pais (comunista_aliado): Checoslovaquia — URSS y Pacto de Varsovia",
+     "3.2 s · pais (comunista_aliado): Hungría — URSS y Pacto de Varsovia",
+     "3.2 s · pais (comunista_aliado): Rumania — URSS y Pacto de Varsovia",
+     "3.3 s · pais (comunista_aliado): Bulgaria — URSS y Pacto de Varsovia",
+     "3.4 s · pais (comunista_aliado): RDA — URSS y Pacto de Varsovia"
+    ]
+   },
+   {
+    "n": 2,
+    "desde": 6,
+    "hasta": 11,
+    "tipo": "acercar",
+    "cuenta": "9 de noviembre de 1989: cae el Muro de Berlín.",
+    "locucion": "El 9 de noviembre cae el Muro de Berlín.",
+    "camara": {
+     "centro": [
+      12.2,
+      52.2
+     ],
+     "zoom": [
+      5.6,
+      5.899
+     ],
+     "rumbo": [
+      15,
+      11.26
+     ],
+     "inclinacion": 58,
+     "corte": true
+    },
+    "elementos": [
+     "6.0 s · fecha: 9 NOV 1989",
+     "6.6 s · zona (occidente_aliado): ",
+     "7.0 s · texto: Cae el Muro"
+    ]
+   },
+   {
+    "n": 3,
+    "desde": 11,
+    "hasta": 17,
+    "tipo": "establecer",
+    "cuenta": "3 de octubre de 1990: Alemania se reunifica, dentro de la OTAN.",
+    "locucion": "Once meses después, Alemania se reunifica. Y lo hace dentro de la OTAN.",
+    "camara": {
+     "centro": [
+      10.5,
+      51.2
+     ],
+     "zoom": [
+      5.3,
+      5.57
+     ],
+     "rumbo": [
+      -15,
+      -19.49
+     ],
+     "inclinacion": 58,
+     "corte": true
+    },
+    "elementos": [
+     "11.0 s · fecha: 3 OCT 1990",
+     "11.4 s · pais (occidente_aliado): RDA — OTAN",
+     "12.0 s · texto: Alemania reunificada"
+    ]
+   },
+   {
+    "n": 4,
+    "desde": 17,
+    "hasta": 23,
+    "tipo": "deriva",
+    "cuenta": "1 de julio de 1991: se disuelve el Pacto de Varsovia.",
+    "locucion": "En julio de 1991 se disuelve el Pacto de Varsovia: el bloque del Este deja de existir como alianza.",
+    "camara": {
+     "centro": [
+      21,
+      49
+     ],
+     "zoom": [
+      4.6,
+      4.66
+     ],
+     "rumbo": [
+      10,
+      8.2
+     ],
+     "inclinacion": 58,
+     "corte": true
+    },
+    "elementos": [
+     "17.0 s · fecha: 1 JUL 1991",
+     "17.2 s · pais (comunista_esfera): Polonia — Antiguo Pacto de Varsovia",
+     "17.3 s · pais (comunista_esfera): Checoslovaquia — Antiguo Pacto de Varsovia",
+     "17.4 s · pais (comunista_esfera): Hungría — Antiguo Pacto de Varsovia",
+     "17.5 s · pais (comunista_esfera): Rumania — Antiguo Pacto de Varsovia",
+     "17.6 s · pais (comunista_esfera): Bulgaria — Antiguo Pacto de Varsovia",
+     "18.0 s · texto: Fin del Pacto de Varsovia"
+    ]
+   },
+   {
+    "n": 5,
+    "desde": 23,
+    "hasta": 28,
+    "tipo": "acercar",
+    "cuenta": "Agosto de 1991: el golpe fallido en Moscú.",
+    "locucion": "En agosto, un golpe de Estado en Moscú fracasa en tres días.",
+    "camara": {
+     "centro": [
+      36.5,
+      54.8
+     ],
+     "zoom": [
+      4.7,
+      4.999
+     ],
+     "rumbo": [
+      -10,
+      -13.74
+     ],
+     "inclinacion": 58,
+     "corte": true
+    },
+    "elementos": [
+     "23.0 s · fecha: AGO 1991",
+     "23.4 s · pin (bloque): Moscú · golpe fallido"
+    ]
+   },
+   {
+    "n": 6,
+    "desde": 28,
+    "hasta": 36,
+    "tipo": "alejar",
+    "cuenta": "26 de diciembre de 1991: la URSS se disuelve; termina la Guerra Fría.",
+    "locucion": "Y el 26 de diciembre, la Unión Soviética deja de existir. La Guerra Fría ha terminado.",
+    "camara": {
+     "centro": [
+      50,
+      52
+     ],
+     "zoom": [
+      3,
+      2.7
+     ],
+     "rumbo": [
+      -5,
+      0.25
+     ],
+     "inclinacion": 50,
+     "corte": true
+    },
+    "elementos": [
+     "28.0 s · epoca: 1994",
+     "28.0 s · fecha: 26 DIC 1991",
+     "28.2 s · pais (comunista): Rusia — Rusia",
+     "28.4 s · pais (comunista_esfera): Ucrania — Las otras 14 repúblicas",
+     "28.4 s · pais (comunista_esfera): Bielorrusia — Las otras 14 repúblicas",
+     "28.5 s · pais (comunista_esfera): Estonia — Las otras 14 repúblicas",
+     "28.6 s · pais (comunista_esfera): Letonia — Las otras 14 repúblicas",
+     "28.6 s · pais (comunista_esfera): Lituania — Las otras 14 repúblicas",
+     "28.6 s · pais (comunista_esfera): Moldavia — Las otras 14 repúblicas",
+     "28.7 s · pais (comunista_esfera): Georgia — Las otras 14 repúblicas",
+     "28.8 s · pais (comunista_esfera): Armenia — Las otras 14 repúblicas",
+     "28.8 s · pais (comunista_esfera): Azerbaiyán — Las otras 14 repúblicas",
+     "28.9 s · pais (comunista_esfera): Kazajistán — Las otras 14 repúblicas",
+     "28.9 s · pais (comunista_esfera): Uzbekistán — Las otras 14 repúblicas",
+     "28.9 s · pais (comunista_esfera): Turkmenistán — Las otras 14 repúblicas",
+     "29.0 s · pais (comunista_esfera): Kirguistán — Las otras 14 repúblicas",
+     "29.1 s · pais (comunista_esfera): Tayikistán — Las otras 14 repúblicas",
+     "30.4 s · titulo: Fin de la Guerra Fría"
+    ]
+   }
+  ],
+  "notas_camara": [
+   "alejar en 28 s: inclinación 45° → 50° (el atlas va entre 50° y 68°)."
+  ],
+  "avisos": []
+ },
+ "vertical": {
+  "formato": "1080x1920",
+  "duracion": 36,
+  "inclinacion": 50,
+  "fuente": "Natural Earth · historical-basemaps",
+  "planos": [
+   {
+    "n": 1,
+    "desde": 0,
+    "hasta": 6,
+    "tipo": "establecer",
+    "cuenta": "Europa partida en dos bloques en 1989.",
+    "locucion": "Mil novecientos ochenta y nueve. Europa sigue partida en dos bloques, como desde 1945.",
+    "camara": {
+     "centro": [
+      19,
+      51
+     ],
+     "zoom": [
+      4,
+      4.27
+     ],
+     "rumbo": [
+      -10,
+      -14.49
+     ],
+     "inclinacion": 50,
+     "corte": false
+    },
+    "elementos": [
+     "0.4 s · titulo: La Guerra Fría, 1991",
+     "0.0 s · epoca: 1960",
+     "4.2 s · fecha: 1989",
+     "1.0 s · leyenda: ",
+     "1.6 s · pais (comunista): URSS — URSS y Pacto de Varsovia",
+     "2.2 s · pais (occidente_aliado): Canadá — OTAN",
+     "2.3 s · pais (occidente_aliado): Reino Unido — OTAN",
+     "2.3 s · pais (occidente_aliado): Francia — OTAN",
+     "2.4 s · pais (occidente_aliado): Italia — OTAN",
+     "2.4 s · pais (occidente_aliado): Portugal — OTAN",
+     "2.5 s · pais (occidente_aliado): Bélgica — OTAN",
+     "2.5 s · pais (occidente_aliado): Países Bajos — OTAN",
+     "2.5 s · pais (occidente_aliado): Luxemburgo — OTAN",
+     "2.6 s · pais (occidente_aliado): Dinamarca — OTAN",
+     "2.6 s · pais (occidente_aliado): Noruega — OTAN",
+     "2.7 s · pais (occidente_aliado): Islandia — OTAN",
+     "2.8 s · pais (occidente_aliado): Grecia — OTAN",
+     "2.8 s · pais (occidente_aliado): Turquía — OTAN",
+     "2.9 s · pais (occidente_aliado): RFA — OTAN",
+     "2.9 s · pais (occidente_aliado): España — OTAN",
+     "3.0 s · pais (comunista_aliado): Polonia — URSS y Pacto de Varsovia",
+     "3.1 s · pais (comunista_aliado): Checoslovaquia — URSS y Pacto de Varsovia",
+     "3.2 s · pais (comunista_aliado): Hungría — URSS y Pacto de Varsovia",
+     "3.2 s · pais (comunista_aliado): Rumania — URSS y Pacto de Varsovia",
+     "3.3 s · pais (comunista_aliado): Bulgaria — URSS y Pacto de Varsovia",
+     "3.4 s · pais (comunista_aliado): RDA — URSS y Pacto de Varsovia"
+    ]
+   },
+   {
+    "n": 2,
+    "desde": 6,
+    "hasta": 11,
+    "tipo": "acercar",
+    "cuenta": "9 de noviembre de 1989: cae el Muro de Berlín.",
+    "locucion": "El 9 de noviembre cae el Muro de Berlín.",
+    "camara": {
+     "centro": [
+      12.2,
+      52.2
+     ],
+     "zoom": [
+      5.6,
+      5.899
+     ],
+     "rumbo": [
+      15,
+      11.26
+     ],
+     "inclinacion": 50,
+     "corte": true
+    },
+    "elementos": [
+     "6.0 s · fecha: 9 NOV 1989",
+     "6.6 s · zona (occidente_aliado): ",
+     "7.0 s · texto: Cae el Muro"
+    ]
+   },
+   {
+    "n": 3,
+    "desde": 11,
+    "hasta": 17,
+    "tipo": "establecer",
+    "cuenta": "3 de octubre de 1990: Alemania se reunifica, dentro de la OTAN.",
+    "locucion": "Once meses después, Alemania se reunifica. Y lo hace dentro de la OTAN.",
+    "camara": {
+     "centro": [
+      10.5,
+      51.2
+     ],
+     "zoom": [
+      5.3,
+      5.57
+     ],
+     "rumbo": [
+      -15,
+      -19.49
+     ],
+     "inclinacion": 50,
+     "corte": true
+    },
+    "elementos": [
+     "11.0 s · fecha: 3 OCT 1990",
+     "11.4 s · pais (occidente_aliado): RDA — OTAN",
+     "12.0 s · texto: Alemania reunificada"
+    ]
+   },
+   {
+    "n": 4,
+    "desde": 17,
+    "hasta": 23,
+    "tipo": "deriva",
+    "cuenta": "1 de julio de 1991: se disuelve el Pacto de Varsovia.",
+    "locucion": "En julio de 1991 se disuelve el Pacto de Varsovia: el bloque del Este deja de existir como alianza.",
+    "camara": {
+     "centro": [
+      21,
+      49
+     ],
+     "zoom": [
+      4.6,
+      4.66
+     ],
+     "rumbo": [
+      10,
+      8.2
+     ],
+     "inclinacion": 50,
+     "corte": true
+    },
+    "elementos": [
+     "17.0 s · fecha: 1 JUL 1991",
+     "17.2 s · pais (comunista_esfera): Polonia — Antiguo Pacto de Varsovia",
+     "17.3 s · pais (comunista_esfera): Checoslovaquia — Antiguo Pacto de Varsovia",
+     "17.4 s · pais (comunista_esfera): Hungría — Antiguo Pacto de Varsovia",
+     "17.5 s · pais (comunista_esfera): Rumania — Antiguo Pacto de Varsovia",
+     "17.6 s · pais (comunista_esfera): Bulgaria — Antiguo Pacto de Varsovia",
+     "18.0 s · texto: Fin del Pacto"
+    ]
+   },
+   {
+    "n": 5,
+    "desde": 23,
+    "hasta": 28,
+    "tipo": "acercar",
+    "cuenta": "Agosto de 1991: el golpe fallido en Moscú.",
+    "locucion": "En agosto, un golpe de Estado en Moscú fracasa en tres días.",
+    "camara": {
+     "centro": [
+      36.5,
+      54.8
+     ],
+     "zoom": [
+      4.7,
+      4.999
+     ],
+     "rumbo": [
+      -10,
+      -13.74
+     ],
+     "inclinacion": 50,
+     "corte": true
+    },
+    "elementos": [
+     "23.0 s · fecha: AGO 1991",
+     "23.4 s · pin (bloque): Moscú · golpe fallido"
+    ]
+   },
+   {
+    "n": 6,
+    "desde": 28,
+    "hasta": 36,
+    "tipo": "alejar",
+    "cuenta": "26 de diciembre de 1991: la URSS se disuelve; termina la Guerra Fría.",
+    "locucion": "Y el 26 de diciembre, la Unión Soviética deja de existir. La Guerra Fría ha terminado.",
+    "camara": {
+     "centro": [
+      50,
+      52
+     ],
+     "zoom": [
+      2.3,
+      2.1
+     ],
+     "rumbo": [
+      -5,
+      0.25
+     ],
+     "inclinacion": 50,
+     "corte": true
+    },
+    "elementos": [
+     "28.0 s · epoca: 1994",
+     "28.0 s · fecha: 26 DIC 1991",
+     "28.2 s · pais (comunista): Rusia — Rusia",
+     "28.4 s · pais (comunista_esfera): Ucrania — Las otras 14 repúblicas",
+     "28.4 s · pais (comunista_esfera): Bielorrusia — Las otras 14 repúblicas",
+     "28.5 s · pais (comunista_esfera): Estonia — Las otras 14 repúblicas",
+     "28.6 s · pais (comunista_esfera): Letonia — Las otras 14 repúblicas",
+     "28.6 s · pais (comunista_esfera): Lituania — Las otras 14 repúblicas",
+     "28.6 s · pais (comunista_esfera): Moldavia — Las otras 14 repúblicas",
+     "28.7 s · pais (comunista_esfera): Georgia — Las otras 14 repúblicas",
+     "28.8 s · pais (comunista_esfera): Armenia — Las otras 14 repúblicas",
+     "28.8 s · pais (comunista_esfera): Azerbaiyán — Las otras 14 repúblicas",
+     "28.9 s · pais (comunista_esfera): Kazajistán — Las otras 14 repúblicas",
+     "28.9 s · pais (comunista_esfera): Uzbekistán — Las otras 14 repúblicas",
+     "28.9 s · pais (comunista_esfera): Turkmenistán — Las otras 14 repúblicas",
+     "29.0 s · pais (comunista_esfera): Kirguistán — Las otras 14 repúblicas",
+     "29.1 s · pais (comunista_esfera): Tayikistán — Las otras 14 repúblicas",
+     "30.4 s · titulo: Fin de la Guerra Fría"
+    ]
+   }
+  ],
+  "notas_camara": [
+   "alejar en 28 s: inclinación 49° → 50° (el atlas va entre 50° y 68°)."
+  ],
+  "avisos": []
+ },
+ "diferencias_9x16": [
+  "Europa (planos 1 y 4) en columna: los dos bloques uno sobre otro en el tercio central.",
+  "Rótulos acortados («Cae el Muro», «Fin del Pacto de Varsovia»)."
+ ],
+ "hechos_inciertos": [
+  "Fronteras de 1960 y 1994 de historical-basemaps (escala mundial): bordes aproximados. No hay datos de 1989–1991: Checoslovaquia y Yugoslavia salen con las de 1960 hasta el último plano.",
+  "Tras la reunificación, la RDA se pinta como OTAN sobre las fronteras de 1960: la raya RFA/RDA sigue visible.",
+  "Albania dejó el Pacto de Varsovia en 1968 (no sale en el bloque de 1989)."
+ ],
+ "datos_que_faltan": [
+  "Fronteras de 1990–1991 (Alemania unida, URSS aún entera)."
+ ],
+ "verificacion": [
+  {
+   "dato": "Caída del Muro: 9-11-1989",
+   "fuente": "Stiftung Berliner Mauer"
+  },
+  {
+   "dato": "Reunificación: 3-10-1990",
+   "fuente": "Bundesregierung"
+  },
+  {
+   "dato": "Disolución del Pacto de Varsovia: 1-7-1991 (Praga)",
+   "fuente": "Office of the Historian (history.state.gov)"
+  },
+  {
+   "dato": "Golpe de agosto: 19–21-8-1991",
+   "fuente": "Office of the Historian"
+  },
+  {
+   "dato": "Disolución de la URSS: 26-12-1991",
+   "fuente": "Declaración 142-N del Sóviet de las Repúblicas"
+  },
+  {
+   "dato": "España entra en la OTAN en 1982",
+   "fuente": "nato.int"
+  }
+ ]
+}

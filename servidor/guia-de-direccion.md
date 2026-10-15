@@ -48,6 +48,15 @@ registro de CaspianReport). Los valores de esta guía están medidos en 263 foto
 | `bloque` | `#DD2736` rojo | Objetivos (dianas), amenaza, bloque ideológico |
 | `neutro` (o `tercero`) | `#9A9084` gris pardo | Un tercero que pinta algo (Laos en Indochina) |
 | `neutral` (o `neutral_claro`) | `#D2C3B4` gris claro | Neutral sin papel (Camboya) |
+| `comunista` | `#9E1B32` carmesí profundo | Países comunistas: la potencia (URSS, China de Mao) |
+| `comunista_aliado` | `#C8424F` carmesí medio | Sus aliados (Pacto de Varsovia, Vietnam del Norte, Cuba) |
+| `comunista_esfera` | `#E3A1A3` rosa empolvado | Su esfera de influencia o los que se van |
+| `occidente` | `#1F4B8E` azul marino | Occidente: EE. UU. |
+| `occidente_aliado` | `#4F7DBA` azul medio | La OTAN y aliados |
+| `occidente_esfera` | `#A9C2E3` azul claro | Esfera occidental, socios |
+
+- **Comunistas frente a Occidente** (Guerra Fría, bloques): siempre rojos (`comunista*`) frente a azules
+  (`occidente*`), no naranja y verde. Las tres intensidades distinguen dentro de cada bloque.
 
 - El relleno de país y territorio es **opaco** (opacidad 1, la de por defecto): en la referencia la crema no se
   transparenta. El mismo color pinta el país y sus fichas.
@@ -310,7 +319,7 @@ Campos comunes: `desde` (s), `hasta` (s o null = hasta el final), `fundido` (s).
 
 ## Escenarios de la galería
 
-- La pestaña **Escenarios** del editor muestra 11 piezas listas, cada una en 16:9 y 9:16 (22 proyectos en
+- La pestaña **Escenarios** del editor muestra 13 piezas listas, cada una en 16:9 y 9:16 (26 proyectos en
   `public/escenarios/<id>.16x9.json` y `<id>.9x16.json`; índice en `public/escenarios/indice.json`). «Abrir» la carga
   en el editor; «Renderizar» la encarga a la cola de render.
 - Si el usuario pide algo parecido a un escenario, parte de él: `abrir_proyecto` con su ruta y ajusta. No lo

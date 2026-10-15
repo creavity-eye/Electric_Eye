@@ -5,14 +5,16 @@
  "subtitulo": "Donde se paró la guerra empezó otra",
  "tesis": "En 1945 la línea donde se encontraron los ejércitos aliados se convirtió en la frontera de Europa durante 45 años.",
  "paleta": {
-  "adversario": "URSS y zona soviética",
-  "aliado": "Aliados occidentales y sus zonas",
+  "comunista": "URSS y zona soviética",
+  "comunista_esfera": "Esfera soviética",
+  "occidente_aliado": "Aliados occidentales y sus zonas",
   "neutro": "Yugoslavia de Tito",
   "bloque": "Telón de acero"
  },
  "colores": {
-  "adversario": "#E29D64",
-  "aliado": "#679759",
+  "comunista": "#9E1B32",
+  "comunista_esfera": "#E3A1A3",
+  "occidente_aliado": "#4F7DBA",
   "neutro": "#9A9084",
   "bloque": "#DD2736"
  },
@@ -52,12 +54,12 @@
      "4.2 s · fecha: ",
      "1.2 s · leyenda: ",
      "0.9 s · pais (neutral): Alemania (zonas de ocupación) — Alemania vencida",
-     "1.6 s · pais (adversario): URSS — URSS y su zona",
-     "2.2 s · pais (aliado): Reino Unido — Aliados occidentales y sus zonas",
-     "2.3 s · pais (aliado): Francia — Aliados occidentales y sus zonas",
-     "2.4 s · pais (aliado): Bélgica — Aliados occidentales y sus zonas",
-     "2.4 s · pais (aliado): Países Bajos — Aliados occidentales y sus zonas",
-     "2.5 s · pais (aliado): Luxemburgo — Aliados occidentales y sus zonas"
+     "1.6 s · pais (comunista): URSS — URSS y su zona",
+     "2.2 s · pais (occidente_aliado): Reino Unido — Aliados occidentales y sus zonas",
+     "2.3 s · pais (occidente_aliado): Francia — Aliados occidentales y sus zonas",
+     "2.4 s · pais (occidente_aliado): Bélgica — Aliados occidentales y sus zonas",
+     "2.4 s · pais (occidente_aliado): Países Bajos — Aliados occidentales y sus zonas",
+     "2.5 s · pais (occidente_aliado): Luxemburgo — Aliados occidentales y sus zonas"
     ]
    },
    {
@@ -84,8 +86,8 @@
      "corte": true
     },
     "elementos": [
-     "6.6 s · hilera (aliado): soldado [USA]",
-     "7.2 s · hilera (adversario): soldado",
+     "6.6 s · hilera (occidente_aliado): soldado [USA]",
+     "7.2 s · hilera (comunista): soldado",
      "8.4 s · zona: ",
      "8.6 s · texto: Torgau · 25 abr. 1945"
     ]
@@ -114,15 +116,12 @@
      "corte": true
     },
     "elementos": [
-     "12.3 s · pais (adversario): Zona soviética — URSS y su zona",
-     "12.7 s · pais (aliado): Zona británica — Aliados occidentales y sus zonas",
-     "12.9 s · pais (aliado): Zona estadounidense — Aliados occidentales y sus zonas",
-     "13.1 s · pais (aliado): Zona francesa — Aliados occidentales y sus zonas",
-     "13.3 s · pais (aliado): Protectorado del Sarre — Aliados occidentales y sus zonas",
-     "13.0 s · texto: Zona soviética",
-     "13.3 s · texto: Zona estadounidense",
-     "13.6 s · texto: Zona francesa",
-     "14.2 s · zona (aliado): ",
+     "12.3 s · pais (comunista): Zona soviética — URSS y su zona",
+     "12.7 s · pais (occidente_aliado): Zona británica — Aliados occidentales y sus zonas",
+     "12.9 s · pais (occidente_aliado): Zona estadounidense — Aliados occidentales y sus zonas",
+     "13.1 s · pais (occidente_aliado): Zona francesa — Aliados occidentales y sus zonas",
+     "13.3 s · pais (occidente_aliado): Protectorado del Sarre — Aliados occidentales y sus zonas",
+     "14.2 s · zona (occidente_aliado): ",
      "14.6 s · texto: Berlín · cuatro sectores"
     ]
    },
@@ -152,10 +151,10 @@
     "elementos": [
      "18.4 s · epoca: 1938",
      "20.8 s · epoca: 1945",
-     "18.4 s · pais (adversario): URSS — URSS y su zona",
-     "20.8 s · pais (adversario): URSS — URSS y su zona",
+     "18.4 s · pais (comunista): URSS — URSS y su zona",
+     "20.8 s · pais (comunista): URSS — URSS y su zona",
      "18.4 s · pais (neutro): Polonia — Polonia en 1938",
-     "20.8 s · pais (#EEC9A2): Polonia — Esfera soviética",
+     "20.8 s · pais (comunista_esfera): Polonia — Esfera soviética",
      "21.4 s · ruta (bloque): ",
      "21.8 s · texto: Oder-Neisse",
      "22.2 s · texto: Línea Curzon"
@@ -215,10 +214,10 @@
      "corte": true
     },
     "elementos": [
-     "29.4 s · pais (#EEC9A2): Checoslovaquia — Esfera soviética",
-     "29.5 s · pais (#EEC9A2): Hungría — Esfera soviética",
-     "29.6 s · pais (#EEC9A2): Rumania — Esfera soviética",
-     "29.8 s · pais (#EEC9A2): Bulgaria — Esfera soviética",
+     "29.4 s · pais (comunista_esfera): Checoslovaquia — Esfera soviética",
+     "29.5 s · pais (comunista_esfera): Hungría — Esfera soviética",
+     "29.6 s · pais (comunista_esfera): Rumania — Esfera soviética",
+     "29.8 s · pais (comunista_esfera): Bulgaria — Esfera soviética",
      "30.4 s · pais (neutro): Yugoslavia — Yugoslavia (Tito)"
     ]
    },
@@ -288,12 +287,12 @@
      "4.2 s · fecha: ",
      "1.2 s · leyenda: ",
      "0.9 s · pais (neutral): Alemania (zonas de ocupación) — Alemania vencida",
-     "1.6 s · pais (adversario): URSS — URSS y su zona",
-     "2.2 s · pais (aliado): Reino Unido — Aliados occidentales y sus zonas",
-     "2.3 s · pais (aliado): Francia — Aliados occidentales y sus zonas",
-     "2.4 s · pais (aliado): Bélgica — Aliados occidentales y sus zonas",
-     "2.4 s · pais (aliado): Países Bajos — Aliados occidentales y sus zonas",
-     "2.5 s · pais (aliado): Luxemburgo — Aliados occidentales y sus zonas"
+     "1.6 s · pais (comunista): URSS — URSS y su zona",
+     "2.2 s · pais (occidente_aliado): Reino Unido — Aliados occidentales y sus zonas",
+     "2.3 s · pais (occidente_aliado): Francia — Aliados occidentales y sus zonas",
+     "2.4 s · pais (occidente_aliado): Bélgica — Aliados occidentales y sus zonas",
+     "2.4 s · pais (occidente_aliado): Países Bajos — Aliados occidentales y sus zonas",
+     "2.5 s · pais (occidente_aliado): Luxemburgo — Aliados occidentales y sus zonas"
     ]
    },
    {
@@ -320,8 +319,8 @@
      "corte": true
     },
     "elementos": [
-     "6.6 s · hilera (aliado): soldado [USA]",
-     "7.2 s · hilera (adversario): soldado",
+     "6.6 s · hilera (occidente_aliado): soldado [USA]",
+     "7.2 s · hilera (comunista): soldado",
      "8.4 s · zona: ",
      "8.6 s · texto: Torgau · 25 abr. 1945"
     ]
@@ -350,15 +349,12 @@
      "corte": true
     },
     "elementos": [
-     "12.3 s · pais (adversario): Zona soviética — URSS y su zona",
-     "12.7 s · pais (aliado): Zona británica — Aliados occidentales y sus zonas",
-     "12.9 s · pais (aliado): Zona estadounidense — Aliados occidentales y sus zonas",
-     "13.1 s · pais (aliado): Zona francesa — Aliados occidentales y sus zonas",
-     "13.3 s · pais (aliado): Protectorado del Sarre — Aliados occidentales y sus zonas",
-     "13.0 s · texto: Soviética",
-     "13.3 s · texto: EE. UU.",
-     "13.6 s · texto: Francesa",
-     "14.2 s · zona (aliado): ",
+     "12.3 s · pais (comunista): Zona soviética — URSS y su zona",
+     "12.7 s · pais (occidente_aliado): Zona británica — Aliados occidentales y sus zonas",
+     "12.9 s · pais (occidente_aliado): Zona estadounidense — Aliados occidentales y sus zonas",
+     "13.1 s · pais (occidente_aliado): Zona francesa — Aliados occidentales y sus zonas",
+     "13.3 s · pais (occidente_aliado): Protectorado del Sarre — Aliados occidentales y sus zonas",
+     "14.2 s · zona (occidente_aliado): ",
      "14.6 s · texto: Berlín"
     ]
    },
@@ -388,10 +384,10 @@
     "elementos": [
      "18.4 s · epoca: 1938",
      "20.8 s · epoca: 1945",
-     "18.4 s · pais (adversario): URSS — URSS y su zona",
-     "20.8 s · pais (adversario): URSS — URSS y su zona",
+     "18.4 s · pais (comunista): URSS — URSS y su zona",
+     "20.8 s · pais (comunista): URSS — URSS y su zona",
      "18.4 s · pais (neutro): Polonia — Polonia en 1938",
-     "20.8 s · pais (#EEC9A2): Polonia — Esfera soviética",
+     "20.8 s · pais (comunista_esfera): Polonia — Esfera soviética",
      "21.4 s · ruta (bloque): ",
      "21.8 s · texto: Oder-Neisse",
      "22.2 s · texto: Línea Curzon"
@@ -451,10 +447,10 @@
      "corte": true
     },
     "elementos": [
-     "29.4 s · pais (#EEC9A2): Checoslovaquia — Esfera soviética",
-     "29.5 s · pais (#EEC9A2): Hungría — Esfera soviética",
-     "29.6 s · pais (#EEC9A2): Rumania — Esfera soviética",
-     "29.8 s · pais (#EEC9A2): Bulgaria — Esfera soviética",
+     "29.4 s · pais (comunista_esfera): Checoslovaquia — Esfera soviética",
+     "29.5 s · pais (comunista_esfera): Hungría — Esfera soviética",
+     "29.6 s · pais (comunista_esfera): Rumania — Esfera soviética",
+     "29.8 s · pais (comunista_esfera): Bulgaria — Esfera soviética",
      "30.4 s · pais (neutro): Yugoslavia — Yugoslavia (Tito)"
     ]
    },

@@ -1,0 +1,543 @@
+{
+ "id": "urss-1991",
+ "numero": 13,
+ "titulo": "La Unión Soviética, 1991",
+ "subtitulo": "Quince repúblicas, un último año",
+ "tesis": "En 1991 las quince repúblicas de la URSS se separaron una a una: en diciembre, tres acuerdos firmados en dos semanas pusieron fin al Estado soviético.",
+ "paleta": {
+  "comunista": "Unión Soviética",
+  "comunista_esfera": "Repúblicas ya independientes",
+  "bloque": "Momentos clave"
+ },
+ "colores": {
+  "comunista": "#9E1B32",
+  "comunista_esfera": "#E3A1A3",
+  "bloque": "#DD2736"
+ },
+ "fuente": "Natural Earth · Fronteras: historical-basemaps (1994) · Referéndum de Ucrania: Comisión Electoral Central (1991)",
+ "horizontal": {
+  "formato": "1920x1080",
+  "duracion": 42,
+  "inclinacion": 58,
+  "fuente": "Natural Earth · Fronteras: historical-basemaps (1994) · Referéndum de Ucrania: Comisión Electoral Central (1991)",
+  "planos": [
+   {
+    "n": 1,
+    "desde": 0,
+    "hasta": 6,
+    "tipo": "establecer",
+    "cuenta": "La URSS en enero de 1991: quince repúblicas.",
+    "locucion": "Enero de 1991. La Unión Soviética son quince repúblicas gobernadas desde Moscú.",
+    "camara": {
+     "centro": [
+      75,
+      55
+     ],
+     "zoom": [
+      2.4,
+      2.67
+     ],
+     "rumbo": [
+      0,
+      -4.49
+     ],
+     "inclinacion": 50,
+     "corte": false
+    },
+    "elementos": [
+     "0.4 s · titulo: La Unión Soviética, 1991",
+     "0.0 s · epoca: 1994",
+     "4.2 s · fecha: ENE 1991",
+     "1.0 s · leyenda: ",
+     "0.8 s · pais (comunista): Rusia — Unión Soviética",
+     "1.0 s · pais (comunista): Estonia — Unión Soviética",
+     "1.0 s · pais (comunista): Letonia — Unión Soviética",
+     "1.1 s · pais (comunista): Lituania — Unión Soviética",
+     "1.1 s · pais (comunista): Ucrania — Unión Soviética",
+     "1.1 s · pais (comunista): Bielorrusia — Unión Soviética",
+     "1.2 s · pais (comunista): Moldavia — Unión Soviética",
+     "1.2 s · pais (comunista): Georgia — Unión Soviética",
+     "1.3 s · pais (comunista): Armenia — Unión Soviética",
+     "1.3 s · pais (comunista): Azerbaiyán — Unión Soviética",
+     "1.4 s · pais (comunista): Kazajistán — Unión Soviética",
+     "1.4 s · pais (comunista): Uzbekistán — Unión Soviética",
+     "1.4 s · pais (comunista): Turkmenistán — Unión Soviética",
+     "1.5 s · pais (comunista): Kirguistán — Unión Soviética",
+     "1.5 s · pais (comunista): Tayikistán — Unión Soviética"
+    ]
+   },
+   {
+    "n": 2,
+    "desde": 6,
+    "hasta": 12,
+    "tipo": "acercar",
+    "cuenta": "Agosto de 1991: el golpe fallido en Moscú.",
+    "locucion": "En agosto, un golpe contra Gorbachov fracasa en tres días. El centro se hunde.",
+    "camara": {
+     "centro": [
+      36.5,
+      54.8
+     ],
+     "zoom": [
+      4.7,
+      5
+     ],
+     "rumbo": [
+      -10,
+      -14.49
+     ],
+     "inclinacion": 58,
+     "corte": true
+    },
+    "elementos": [
+     "6.0 s · fecha: AGO 1991",
+     "6.6 s · pin (bloque): Moscú · golpe fallido"
+    ]
+   },
+   {
+    "n": 3,
+    "desde": 12,
+    "hasta": 17,
+    "tipo": "establecer",
+    "cuenta": "Septiembre de 1991: Moscú reconoce la independencia de los países bálticos.",
+    "locucion": "En septiembre, Moscú reconoce la independencia de Estonia, Letonia y Lituania.",
+    "camara": {
+     "centro": [
+      24.5,
+      57
+     ],
+     "zoom": [
+      5.6,
+      5.825
+     ],
+     "rumbo": [
+      10,
+      6.26
+     ],
+     "inclinacion": 58,
+     "corte": true
+    },
+    "elementos": [
+     "12.0 s · fecha: SEP 1991",
+     "12.4 s · pais (comunista_esfera): Estonia — Repúblicas ya independientes",
+     "12.6 s · pais (comunista_esfera): Letonia — Repúblicas ya independientes",
+     "12.7 s · pais (comunista_esfera): Lituania — Repúblicas ya independientes",
+     "13.2 s · texto: Independencia reconocida"
+    ]
+   },
+   {
+    "n": 4,
+    "desde": 17,
+    "hasta": 23,
+    "tipo": "deriva",
+    "cuenta": "1 de diciembre de 1991: Ucrania vota la independencia.",
+    "locucion": "El 1 de diciembre, Ucrania vota por la independencia.",
+    "camara": {
+     "centro": [
+      31.5,
+      48.8
+     ],
+     "zoom": [
+      5,
+      5.06
+     ],
+     "rumbo": [
+      -10,
+      -11.8
+     ],
+     "inclinacion": 58,
+     "corte": true
+    },
+    "elementos": [
+     "17.0 s · fecha: 1 DIC 1991",
+     "17.4 s · pais (comunista_esfera): Ucrania — Repúblicas ya independientes",
+     "18.4 s · cifra: "
+    ]
+   },
+   {
+    "n": 5,
+    "desde": 23,
+    "hasta": 28,
+    "tipo": "acercar",
+    "cuenta": "8 de diciembre: Rusia, Ucrania y Bielorrusia firman en Belavezha el fin de la URSS.",
+    "locucion": "Una semana después, en Belavezha, Rusia, Ucrania y Bielorrusia declaran que la URSS ha dejado de existir.",
+    "camara": {
+     "centro": [
+      27.5,
+      53.3
+     ],
+     "zoom": [
+      5.7,
+      5.999
+     ],
+     "rumbo": [
+      10,
+      6.26
+     ],
+     "inclinacion": 58,
+     "corte": true
+    },
+    "elementos": [
+     "23.0 s · fecha: 8 DIC 1991",
+     "23.4 s · pais (comunista_esfera): Bielorrusia — Repúblicas ya independientes",
+     "23.8 s · pin (bloque): Belavezha · 8 dic. 1991",
+     "24.4 s · texto: «La URSS deja de existir»"
+    ]
+   },
+   {
+    "n": 6,
+    "desde": 28,
+    "hasta": 34,
+    "tipo": "establecer",
+    "cuenta": "21 de diciembre: en Alma-Ata, once repúblicas fundan la CEI.",
+    "locucion": "El 21 de diciembre, en Alma-Ata, once repúblicas fundan la Comunidad de Estados Independientes.",
+    "camara": {
+     "centro": [
+      66,
+      44
+     ],
+     "zoom": [
+      4.2,
+      4.47
+     ],
+     "rumbo": [
+      0,
+      -4.49
+     ],
+     "inclinacion": 58,
+     "corte": true
+    },
+    "elementos": [
+     "28.0 s · fecha: 21 DIC 1991",
+     "28.4 s · pais (comunista_esfera): Moldavia — Repúblicas ya independientes",
+     "28.5 s · pais (comunista_esfera): Georgia — Repúblicas ya independientes",
+     "28.5 s · pais (comunista_esfera): Armenia — Repúblicas ya independientes",
+     "28.6 s · pais (comunista_esfera): Azerbaiyán — Repúblicas ya independientes",
+     "28.6 s · pais (comunista_esfera): Kazajistán — Repúblicas ya independientes",
+     "28.7 s · pais (comunista_esfera): Uzbekistán — Repúblicas ya independientes",
+     "28.8 s · pais (comunista_esfera): Turkmenistán — Repúblicas ya independientes",
+     "28.8 s · pais (comunista_esfera): Kirguistán — Repúblicas ya independientes",
+     "28.9 s · pais (comunista_esfera): Tayikistán — Repúblicas ya independientes",
+     "28.8 s · pin (bloque): Alma-Ata · 21 dic. 1991",
+     "29.4 s · texto: Nace la CEI"
+    ]
+   },
+   {
+    "n": 7,
+    "desde": 34,
+    "hasta": 42,
+    "tipo": "alejar",
+    "cuenta": "26 de diciembre de 1991: la URSS deja de existir; quedan quince Estados.",
+    "locucion": "El 26 de diciembre, la Unión Soviética deja de existir. En su lugar, quince Estados.",
+    "camara": {
+     "centro": [
+      65,
+      54
+     ],
+     "zoom": [
+      2.8,
+      2.5
+     ],
+     "rumbo": [
+      0,
+      5.25
+     ],
+     "inclinacion": 50,
+     "corte": true
+    },
+    "elementos": [
+     "34.0 s · fecha: 26 DIC 1991",
+     "34.2 s · pais (comunista): Rusia — Rusia, heredera de la URSS",
+     "36.4 s · titulo: 26 de diciembre de 1991"
+    ]
+   }
+  ],
+  "notas_camara": [
+   "establecer en 0 s: inclinación 40° → 50° (el atlas va entre 50° y 68°).",
+   "alejar en 34 s: inclinación 40° → 50° (el atlas va entre 50° y 68°)."
+  ],
+  "avisos": []
+ },
+ "vertical": {
+  "formato": "1080x1920",
+  "duracion": 42,
+  "inclinacion": 50,
+  "fuente": "Natural Earth · historical-basemaps",
+  "planos": [
+   {
+    "n": 1,
+    "desde": 0,
+    "hasta": 6,
+    "tipo": "establecer",
+    "cuenta": "La URSS en enero de 1991: quince repúblicas.",
+    "locucion": "Enero de 1991. La Unión Soviética son quince repúblicas gobernadas desde Moscú.",
+    "camara": {
+     "centro": [
+      62,
+      52
+     ],
+     "zoom": [
+      1.8,
+      2.07
+     ],
+     "rumbo": [
+      0,
+      -4.49
+     ],
+     "inclinacion": 50,
+     "corte": false
+    },
+    "elementos": [
+     "0.4 s · titulo: La Unión Soviética, 1991",
+     "0.0 s · epoca: 1994",
+     "4.2 s · fecha: ENE 1991",
+     "1.0 s · leyenda: ",
+     "0.8 s · pais (comunista): Rusia — Unión Soviética",
+     "1.0 s · pais (comunista): Estonia — Unión Soviética",
+     "1.0 s · pais (comunista): Letonia — Unión Soviética",
+     "1.1 s · pais (comunista): Lituania — Unión Soviética",
+     "1.1 s · pais (comunista): Ucrania — Unión Soviética",
+     "1.1 s · pais (comunista): Bielorrusia — Unión Soviética",
+     "1.2 s · pais (comunista): Moldavia — Unión Soviética",
+     "1.2 s · pais (comunista): Georgia — Unión Soviética",
+     "1.3 s · pais (comunista): Armenia — Unión Soviética",
+     "1.3 s · pais (comunista): Azerbaiyán — Unión Soviética",
+     "1.4 s · pais (comunista): Kazajistán — Unión Soviética",
+     "1.4 s · pais (comunista): Uzbekistán — Unión Soviética",
+     "1.4 s · pais (comunista): Turkmenistán — Unión Soviética",
+     "1.5 s · pais (comunista): Kirguistán — Unión Soviética",
+     "1.5 s · pais (comunista): Tayikistán — Unión Soviética"
+    ]
+   },
+   {
+    "n": 2,
+    "desde": 6,
+    "hasta": 12,
+    "tipo": "acercar",
+    "cuenta": "Agosto de 1991: el golpe fallido en Moscú.",
+    "locucion": "En agosto, un golpe contra Gorbachov fracasa en tres días. El centro se hunde.",
+    "camara": {
+     "centro": [
+      36.5,
+      54.8
+     ],
+     "zoom": [
+      4.7,
+      5
+     ],
+     "rumbo": [
+      -10,
+      -14.49
+     ],
+     "inclinacion": 50,
+     "corte": true
+    },
+    "elementos": [
+     "6.0 s · fecha: AGO 1991",
+     "6.6 s · pin (bloque): Moscú · golpe fallido"
+    ]
+   },
+   {
+    "n": 3,
+    "desde": 12,
+    "hasta": 17,
+    "tipo": "establecer",
+    "cuenta": "Septiembre de 1991: Moscú reconoce la independencia de los países bálticos.",
+    "locucion": "En septiembre, Moscú reconoce la independencia de Estonia, Letonia y Lituania.",
+    "camara": {
+     "centro": [
+      24.5,
+      57
+     ],
+     "zoom": [
+      5.6,
+      5.825
+     ],
+     "rumbo": [
+      10,
+      6.26
+     ],
+     "inclinacion": 50,
+     "corte": true
+    },
+    "elementos": [
+     "12.0 s · fecha: SEP 1991",
+     "12.4 s · pais (comunista_esfera): Estonia — Repúblicas ya independientes",
+     "12.6 s · pais (comunista_esfera): Letonia — Repúblicas ya independientes",
+     "12.7 s · pais (comunista_esfera): Lituania — Repúblicas ya independientes",
+     "13.2 s · texto: Independientes"
+    ]
+   },
+   {
+    "n": 4,
+    "desde": 17,
+    "hasta": 23,
+    "tipo": "deriva",
+    "cuenta": "1 de diciembre de 1991: Ucrania vota la independencia.",
+    "locucion": "El 1 de diciembre, Ucrania vota por la independencia.",
+    "camara": {
+     "centro": [
+      31.5,
+      48.8
+     ],
+     "zoom": [
+      5,
+      5.06
+     ],
+     "rumbo": [
+      -10,
+      -11.8
+     ],
+     "inclinacion": 50,
+     "corte": true
+    },
+    "elementos": [
+     "17.0 s · fecha: 1 DIC 1991",
+     "17.4 s · pais (comunista_esfera): Ucrania — Repúblicas ya independientes",
+     "18.4 s · cifra: "
+    ]
+   },
+   {
+    "n": 5,
+    "desde": 23,
+    "hasta": 28,
+    "tipo": "acercar",
+    "cuenta": "8 de diciembre: Rusia, Ucrania y Bielorrusia firman en Belavezha el fin de la URSS.",
+    "locucion": "Una semana después, en Belavezha, Rusia, Ucrania y Bielorrusia declaran que la URSS ha dejado de existir.",
+    "camara": {
+     "centro": [
+      24.9,
+      53
+     ],
+     "zoom": [
+      5.7,
+      5.999
+     ],
+     "rumbo": [
+      10,
+      6.26
+     ],
+     "inclinacion": 50,
+     "corte": true
+    },
+    "elementos": [
+     "23.0 s · fecha: 8 DIC 1991",
+     "23.4 s · pais (comunista_esfera): Bielorrusia — Repúblicas ya independientes",
+     "23.8 s · pin (bloque): Belavezha",
+     "24.4 s · texto: Fin de la URSS"
+    ]
+   },
+   {
+    "n": 6,
+    "desde": 28,
+    "hasta": 34,
+    "tipo": "establecer",
+    "cuenta": "21 de diciembre: en Alma-Ata, once repúblicas fundan la CEI.",
+    "locucion": "El 21 de diciembre, en Alma-Ata, once repúblicas fundan la Comunidad de Estados Independientes.",
+    "camara": {
+     "centro": [
+      74,
+      44.5
+     ],
+     "zoom": [
+      4.2,
+      4.47
+     ],
+     "rumbo": [
+      0,
+      -4.49
+     ],
+     "inclinacion": 50,
+     "corte": true
+    },
+    "elementos": [
+     "28.0 s · fecha: 21 DIC 1991",
+     "28.4 s · pais (comunista_esfera): Moldavia — Repúblicas ya independientes",
+     "28.5 s · pais (comunista_esfera): Georgia — Repúblicas ya independientes",
+     "28.5 s · pais (comunista_esfera): Armenia — Repúblicas ya independientes",
+     "28.6 s · pais (comunista_esfera): Azerbaiyán — Repúblicas ya independientes",
+     "28.6 s · pais (comunista_esfera): Kazajistán — Repúblicas ya independientes",
+     "28.7 s · pais (comunista_esfera): Uzbekistán — Repúblicas ya independientes",
+     "28.8 s · pais (comunista_esfera): Turkmenistán — Repúblicas ya independientes",
+     "28.8 s · pais (comunista_esfera): Kirguistán — Repúblicas ya independientes",
+     "28.9 s · pais (comunista_esfera): Tayikistán — Repúblicas ya independientes",
+     "28.8 s · pin (bloque): Alma-Ata",
+     "29.4 s · texto: Nace la CEI"
+    ]
+   },
+   {
+    "n": 7,
+    "desde": 34,
+    "hasta": 42,
+    "tipo": "alejar",
+    "cuenta": "26 de diciembre de 1991: la URSS deja de existir; quedan quince Estados.",
+    "locucion": "El 26 de diciembre, la Unión Soviética deja de existir. En su lugar, quince Estados.",
+    "camara": {
+     "centro": [
+      62,
+      52
+     ],
+     "zoom": [
+      2,
+      1.8
+     ],
+     "rumbo": [
+      0,
+      5.25
+     ],
+     "inclinacion": 50,
+     "corte": true
+    },
+    "elementos": [
+     "34.0 s · fecha: 26 DIC 1991",
+     "34.2 s · pais (comunista): Rusia — Rusia, heredera de la URSS",
+     "36.4 s · titulo: 26 de diciembre de 1991"
+    ]
+   }
+  ],
+  "notas_camara": [
+   "establecer en 0 s: inclinación 44° → 50° (el atlas va entre 50° y 68°).",
+   "alejar en 34 s: inclinación 44° → 50° (el atlas va entre 50° y 68°)."
+  ],
+  "avisos": []
+ },
+ "diferencias_9x16": [
+  "Plano 1: la URSS es muy ancha; en 9:16 se centra en Kazajistán y Rusia asoma por arriba.",
+  "Rótulos acortados («Belavezha», «Nace la CEI»)."
+ ],
+ "hechos_inciertos": [
+  "Fronteras de 1994 de historical-basemaps como fronteras de las repúblicas soviéticas de 1991: coinciden a escala mundial; bordes aproximados.",
+  "«≈ 90 %» del referéndum ucraniano del 1-12-1991: confirmar la cifra exacta (≈ 90,3 %) con la Comisión Electoral Central antes de publicar.",
+  "Las repúblicas se pintan «independientes» en el plano en que se cuenta su paso, no en la fecha exacta de su declaración (casi todas la declararon entre agosto y diciembre de 1991).",
+  "Coordenadas de Belavezha (Viskuli) aproximadas."
+ ],
+ "datos_que_faltan": [
+  "Fechas de declaración de independencia de cada república para un plano por república."
+ ],
+ "verificacion": [
+  {
+   "dato": "Golpe de agosto: 19–21-8-1991",
+   "fuente": "Office of the Historian (history.state.gov)"
+  },
+  {
+   "dato": "Reconocimiento soviético de la independencia báltica: 6-9-1991",
+   "fuente": "Office of the Historian"
+  },
+  {
+   "dato": "Referéndum de Ucrania: 1-12-1991, ≈ 90 % sí",
+   "fuente": "Comisión Electoral Central de Ucrania"
+  },
+  {
+   "dato": "Acuerdos de Belavezha: 8-12-1991",
+   "fuente": "Texto del acuerdo (Rusia, Ucrania, Bielorrusia)"
+  },
+  {
+   "dato": "Protocolo de Alma-Ata: 21-12-1991, once repúblicas",
+   "fuente": "Texto del protocolo"
+  },
+  {
+   "dato": "Disolución de la URSS: 26-12-1991",
+   "fuente": "Declaración 142-N del Sóviet de las Repúblicas"
+  }
+ ]
+}

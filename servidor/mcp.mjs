@@ -120,7 +120,8 @@ const coords = (e, campo = 'en') => {
 
 // ── Elementos: valores por defecto del estilo Atlas ────────────────────────────────
 // Bandos medidos en la referencia (servidor/direccion.mjs): adversario, aliado, bloque, neutro (alias tercero) y
-// neutral (alias neutral_claro), sin distinguir mayúsculas.
+// neutral (alias neutral_claro), y para comunistas frente a Occidente comunista, comunista_aliado, comunista_esfera,
+// occidente, occidente_aliado y occidente_esfera; sin distinguir mayúsculas.
 const color = colorDe;
 // Papel de las fichas de líder y de emblema (#FCFEF5, medido en f_0143 y f_0158).
 const PAPEL_FICHA = '#FCFEF5';

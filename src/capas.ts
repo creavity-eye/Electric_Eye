@@ -10,7 +10,7 @@ import {ANCLAS_PAIS, CORTOS_ES, ESPACIADO_PAIS, filtroSinOcultos, tamanoPaisPx} 
 import {fijarModelos, liberarCara, modeloPara, type Modelo3d} from './modelos3d';
 import {TAMANO_RELATIVO} from './modelos-reales';
 import {aplicarTematicas, olvidarTematicas} from './tematicas';
-import {aplicarEpocas, conCreditosEpocas, factorModerno, rotulosEpocaVisibles} from './epocas';
+import {aplicarEpocas, conCreditosEpocas, factorModerno, ocultarVariantesEpoca, rotulosEpocaVisibles} from './epocas';
 import type {ElemCapa, ElemPin, Elemento, LonLat, Proyecto} from './proyecto';
 
 // ── Imágenes subidas (retratos de fichas, logo) ────────────────────────────────────
@@ -925,6 +925,8 @@ const rotulosAlBorde = (map: MapLibre, p: Proyecto, t: number) => {
     } else if (fijos && fuente === 'mm-etiquetas-extra') {
       // El rótulo extra ya se calcula para que quepa todo el plano: sin decidir fotograma a fotograma.
     } else if (fijos && fuente.startsWith('mm-epoca-')) {
+      // De un país con dos puntos de rótulo, solo el elegido para el plano (el otro va filtrado en su capa).
+      if (epocaPlanoCache.get(map)?.ocultas.has(`${fuente}|${iso}|${q.dup ?? 0}`)) continue;
       if (!dentro) continue;
       // Rótulos de una época: también decididos una vez por plano (enteros y en la franja nítida de principio a fin).
       if (!epocaCabeEnPlano(map, p, t, fuente, iso, en, q, esHistoria(fuente, iso))) borde = 0;
@@ -943,8 +945,9 @@ const rotulosAlBorde = (map: MapLibre, p: Proyecto, t: number) => {
       // El nombre del país se apaga mientras un texto de la pieza lo pisa, también si es de la historia: el texto dice algo
       // más concreto («ESEQUIBO» sobre GUYANA se leía «ESEQUIRO VA» en los tres intentos del director).
       if (k >= 0) borde = 0;
-      // Un vecino medio tapado por la leyenda o el título («ETI» asomando bajo la leyenda) tampoco se pinta.
-      if (borde && !esHistoria(fuente, iso)) {
+      // Medio tapado por la leyenda o el título («ETI» asomando bajo la leyenda) tampoco se pinta; tampoco los de la
+      // historia (GEORGIA y UZBEKISTÁN asomaban bajo el título final de la URSS).
+      if (borde) {
         for (const {caja, t: tp} of panelesOverlay.values()) if (Math.abs(tp - t) < 0.5 && solape(caja, 0) > 0.2 * area) borde = 0;
       }
     }
@@ -959,7 +962,7 @@ const rotulosAlBorde = (map: MapLibre, p: Proyecto, t: number) => {
     }
   }
 };
-const epocaPlanoCache = new WeakMap<MapLibre, {clave: string; v: Map<string, boolean>}>();
+const epocaPlanoCache = new WeakMap<MapLibre, {clave: string; v: Map<string, boolean>; ocultas: Set<string>}>();
 const epocaCabeEnPlano = (map: MapLibre, p: Proyecto, t: number, fuente: string, id: string, en: LonLat,
   q: Record<string, unknown>, pleno: boolean) => {
   const cont = map.getContainer();
@@ -970,20 +973,56 @@ const epocaCabeEnPlano = (map: MapLibre, p: Proyecto, t: number, fuente: string,
   const t1 = i + 1 < planos.length ? planos[i + 1][0].t : Math.max(t0 + 0.1, p.duracion);
   const clave = JSON.stringify([i, planos[i], t0, t1, W, H]);
   let c = epocaPlanoCache.get(map);
-  if (c?.clave !== clave) epocaPlanoCache.set(map, (c = {clave, v: new Map()}));
-  const k = `${fuente}|${id}|${pleno ? 1 : 0}`;
-  const ya = c.v.get(k);
-  if (ya != null) return ya;
-  const esc = escalaRotulos(map);
-  const ok = [t0 + 0.05, (t0 + t1) / 2, t1 - 0.05].every((tt) => {
-    const z = (vistaEn(p.camara, tt, W)?.zoom ?? 4) + desfaseZoom(H);
-    return conVista(map, p, tt, ({tr}) => {
-      const b = cajaRotuloPais(en, q, id, pleno, z, esc, (l) => tr.locationToScreenPoint(l));
-      return b[0] >= 4 && b[2] <= W - 4 && enFranjaNitida(b, H);
-    }) ?? true;
-  });
-  c.v.set(k, ok);
-  return ok;
+  if (c?.clave !== clave) epocaPlanoCache.set(map, (c = {clave, v: new Map(), ocultas: new Set()}));
+  const k = `${fuente}|${id}|${q.dup ?? 0}|${pleno ? 1 : 0}`;
+  if (!c.v.has(k)) {
+    // Todos los rótulos de la época de una vez: los de la historia primero y después por importancia (rango); cada uno
+    // entra si cabe entero y en la franja nítida en los tres momentos y no pisa a uno ya aceptado (UZBEKISTÁN salía
+    // encima de TURKMENISTÁN en el plano de la URSS).
+    const esc = escalaRotulos(map);
+    const todos = rotulosEpocaVisibles(map).map((r) => ({...r, k: `${r.fuente}|${r.id}|${r.q.dup ?? 0}|${r.pleno ? 1 : 0}`}));
+    if (!todos.some((r) => r.k === k)) todos.push({fuente, id, en, q, pleno, k});
+    todos.sort((a, b) => Number(b.pleno) - Number(a.pleno) || Number(a.q.rank ?? 9) - Number(b.q.rank ?? 9) ||
+      Number(b.q.area ?? 0) - Number(a.q.area ?? 0));
+    const tiempos = [t0 + 0.05, (t0 + t1) / 2, t1 - 0.05];
+    const cajas = tiempos.map((tt) => {
+      const z = (vistaEn(p.camara, tt, W)?.zoom ?? 4) + desfaseZoom(H);
+      return conVista(map, p, tt, ({tr}) => todos.map((r) => {
+        const b = cajaRotuloPais(r.en, r.q, r.id, r.pleno, z, esc, (l) => tr.locationToScreenPoint(l));
+        return b[0] >= 4 && b[2] <= W - 4 && enFranjaNitida(b, H) ? b : null;
+      }));
+    });
+    const pad = 6 * (H / 540);
+    const aceptadas: [number, number, number, number][][] = tiempos.map(() => []);
+    const conNombre = new Set<string>();
+    todos.forEach((r, i) => {
+      // Un solo punto por país: el primero que cabe (si la URSS ya tiene nombre en Europa, no sale otro en Siberia).
+      const ok = !conNombre.has(`${r.fuente}|${r.id}`) && cajas.every((m, j) => {
+        const b = m?.[i];
+        return b && !aceptadas[j].some((x) => b[0] < x[2] + pad && b[2] + pad > x[0] && b[1] < x[3] + pad && b[3] + pad > x[1]);
+      });
+      if (ok) {
+        cajas.forEach((m, j) => aceptadas[j].push(m![i]!));
+        conNombre.add(`${r.fuente}|${r.id}`);
+      }
+      c!.v.set(r.k, ok);
+    });
+    // Las variantes no elegidas de los países con dos puntos se filtran en su capa (comparten estado con la elegida).
+    const variantes = new Map<string, typeof todos>();
+    for (const r of todos) variantes.set(`${r.fuente}|${r.id}`, [...(variantes.get(`${r.fuente}|${r.id}`) ?? []), r]);
+    const porFuente = new Map<string, string[]>();
+    for (const vs of variantes.values()) {
+      if (vs.length < 2) continue;
+      const elegida = vs.find((r) => c!.v.get(r.k)) ?? vs[0];
+      for (const r of vs) {
+        if (r === elegida) continue;
+        c.ocultas.add(`${r.fuente}|${r.id}|${r.q.dup ?? 0}`);
+        porFuente.set(r.fuente, [...(porFuente.get(r.fuente) ?? []), `${r.id}|${r.q.dup ?? 0}`]);
+      }
+    }
+    for (const f of new Set(todos.map((r) => r.fuente))) ocultarVariantesEpoca(map, f, porFuente.get(f) ?? []);
+  }
+  return c.v.get(k) ?? false;
 };
 /** 0→1 en FUNDIDO_S desde que el país entra en la historia (su primer 'desde' activo). */
 const entradaPais = (p: Proyecto, iso: string, t: number) => {
@@ -1506,8 +1545,11 @@ const ciudadesDelPlano = (map: MapLibre, p: Proyecto, t: number): Set<number> =>
   const geos = [...historia].map((iso) => geometrias.get(iso)).filter((g): g is MultiPolygon => Boolean(g));
   const dentroDe = (lon: number, lat: number) => geos.some((g) => g.some((pol) => enAnilloXY(lon, lat, pol[0]) &&
     !pol.slice(1).some((h) => enAnilloXY(lon, lat, h))));
-  // Sin países de la historia (un mapa de época): todas las capitales del cuadro, igual de fijas por plano.
-  const cands = (ciudadesBase ?? []).filter((ci) => ci.capital && (!geos.length || dentroDe(ci.en[0], ci.en[1])));
+  // Sin ningún país en la historia: todas las capitales del cuadro, igual de fijas por plano. Con países de una época
+  // (sin geometría de hoy), ninguna: Viena, Praga o Minsk salían por toda Europa en un mapa de 1991 sin contar nada (los
+  // lugares que importan los nombra la pieza con sus pines).
+  const hayPaises = p.elementos.some((e) => !e.oculto && (e.tipo === 'pais' || e.tipo === 'territorio'));
+  const cands = (ciudadesBase ?? []).filter((ci) => ci.capital && (geos.length ? dentroDe(ci.en[0], ci.en[1]) : !hayPaises));
   const ids = new Set<number>();
   const tiempos = [t0 + 0.05, (t0 + t1) / 2, t1 - 0.05];
   // Los nombres de la historia de este plano (en su punto si es fijo, si no en su rótulo extra): la capital no se pinta

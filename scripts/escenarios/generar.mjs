@@ -1,4 +1,4 @@
-// Generador de los once escenarios de la galería (npm run escenarios). Lee los guiones de escenarios.mjs, valida la cámara
+// Generador de los trece escenarios de la galería (npm run escenarios). Lee los guiones de escenarios.mjs, valida la cámara
 // con las reglas del director (servidor/direccion.mjs: 0 avisos o falla), comprueba que las rutas por mar no pisen
 // tierra, que los nombres de cada época existan en public/data/historico y que la línea de fuente quepa, y escribe:
 //   public/escenarios/<id>.16x9.json  y  <id>.9x16.json   proyectos completos de Electric Eye

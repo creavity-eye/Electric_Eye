@@ -16,6 +16,14 @@ export const BANDOS = {
   bloque: '#DD2736', // rojo: objetivos, amenaza, bloque ideológico
   neutro: '#9A9084', // gris pardo: tercero que pinta algo (Laos en f_0087)
   neutral: '#D2C3B4', // gris claro: neutral sin papel (Camboya en f_0087)
+  // Guerra Fría y países comunistas frente a Occidente: rojo intenso y azul, con variaciones para distinguir dentro de
+  // cada bloque (la potencia, sus aliados y su esfera o los que se van).
+  comunista: '#9E1B32', // carmesí profundo: la URSS, la China de Mao, la potencia comunista
+  comunista_aliado: '#C8424F', // carmesí medio: Pacto de Varsovia, Vietnam del Norte, Cuba
+  comunista_esfera: '#E3A1A3', // rosa empolvado: esfera de influencia, antiguos miembros
+  occidente: '#1F4B8E', // azul marino: EE. UU.
+  occidente_aliado: '#4F7DBA', // azul medio: OTAN, aliados
+  occidente_esfera: '#A9C2E3', // azul claro: esfera occidental, socios
 };
 // Nombres que usan el editor y versiones anteriores del conector: se aceptan los dos.
 const ALIAS_BANDO = {tercero: 'neutro', neutral_claro: 'neutral', 'neutral-claro': 'neutral'};

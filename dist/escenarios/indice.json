@@ -207,5 +207,43 @@
   "momento": 11,
   "fuentes": "Natural Earth · Drones: trayectorias esquemáticas · Frente: DeepStateMap · Territorio ocupado: 8-7-2024, 2-1-2025, 1-1-2026 y 13-10-2026: DeepStateMap vía cyterat/deepstate-map-data (GPL-3.0) · Kramatorsk, bajo control ucraniano el 13-10-2026: DeepStateMap · Destrucción de la presa de Kajovka: 6-6-2023: ONU / OIEA · Central de Zaporiyia ocupada desde marzo de 2022: OIEA",
   "avisos": "Territorio ocupado y línea de frente: DeepStateMap (13-10-2026). Uso informativo: DeepStateMap no publica licencia abierta. · «≈ 19,6 %» sale de dividir el área ocupada el 13-10-2026 (unos 117 000 km²) entre la de Ucrania con Crimea, medidas sobre los polígonos simplificados: aproximado (otras fuentes dan 18–20 %). · Estado de la guerra: la línea de frente del 13-10-2026 indica combates activos; revisar la locución en presente antes de publicar. · Plano 1 (febrero de 2022): Crimea sale con Rusia (ocupada desde 2014); la parte del Donbás ocupada desde 2014 no se distingue. · Rutas de drones y posición del buque ruso: esquemáticas."
+ },
+ {
+  "id": "guerra-fria-1991",
+  "numero": 12,
+  "titulo": "La Guerra Fría, 1991",
+  "subtitulo": "El año en que terminó",
+  "tesis": "Entre la caída del Muro (1989) y la disolución de la URSS (1991), el orden de la Guerra Fría se deshizo en poco más de dos años y sin una guerra entre bloques.",
+  "duracion": 36,
+  "miniatura": {
+   "h": "escenarios/mini/guerra-fria-1991-h.jpg",
+   "v": "escenarios/mini/guerra-fria-1991-v.jpg"
+  },
+  "proyectos": {
+   "h": "escenarios/guerra-fria-1991.16x9.json",
+   "v": "escenarios/guerra-fria-1991.9x16.json"
+  },
+  "momento": 14,
+  "fuentes": "Natural Earth · Fronteras: historical-basemaps (1960 y 1994) · OTAN: nato.int · Caída del Muro: 9-11-1989: Stiftung Berliner Mauer · Reunificación: 3-10-1990: Bundesregierung · Disolución del Pacto de Varsovia: 1-7-1991 (Praga): Office of the Historian (history.state.gov) · Golpe de agosto: 19–21-8-1991: Office of the Historian · Disolución de la URSS: 26-12-1991: Declaración 142-N del Sóviet de las Repúblicas · España entra en la OTAN en 1982: nato.int",
+  "avisos": "Fronteras de 1960 y 1994 de historical-basemaps (escala mundial): bordes aproximados. No hay datos de 1989–1991: Checoslovaquia y Yugoslavia salen con las de 1960 hasta el último plano. · Tras la reunificación, la RDA se pinta como OTAN sobre las fronteras de 1960: la raya RFA/RDA sigue visible. · Albania dejó el Pacto de Varsovia en 1968 (no sale en el bloque de 1989)."
+ },
+ {
+  "id": "urss-1991",
+  "numero": 13,
+  "titulo": "La Unión Soviética, 1991",
+  "subtitulo": "Quince repúblicas, un último año",
+  "tesis": "En 1991 las quince repúblicas de la URSS se separaron una a una: en diciembre, tres acuerdos firmados en dos semanas pusieron fin al Estado soviético.",
+  "duracion": 42,
+  "miniatura": {
+   "h": "escenarios/mini/urss-1991-h.jpg",
+   "v": "escenarios/mini/urss-1991-v.jpg"
+  },
+  "proyectos": {
+   "h": "escenarios/urss-1991.16x9.json",
+   "v": "escenarios/urss-1991.9x16.json"
+  },
+  "momento": 20,
+  "fuentes": "Natural Earth · Fronteras: historical-basemaps (1994) · Referéndum de Ucrania: Comisión Electoral Central (1991) · Golpe de agosto: 19–21-8-1991: Office of the Historian (history.state.gov) · Reconocimiento soviético de la independencia báltica: 6-9-1991: Office of the Historian · Referéndum de Ucrania: 1-12-1991, ≈ 90 % sí: Comisión Electoral Central de Ucrania · Acuerdos de Belavezha: 8-12-1991: Texto del acuerdo (Rusia, Ucrania, Bielorrusia) · Protocolo de Alma-Ata: 21-12-1991, once repúblicas: Texto del protocolo · Disolución de la URSS: 26-12-1991: Declaración 142-N del Sóviet de las Repúblicas",
+  "avisos": "Fronteras de 1994 de historical-basemaps como fronteras de las repúblicas soviéticas de 1991: coinciden a escala mundial; bordes aproximados. · «≈ 90 %» del referéndum ucraniano del 1-12-1991: confirmar la cifra exacta (≈ 90,3 %) con la Comisión Electoral Central antes de publicar. · Las repúblicas se pintan «independientes» en el plano en que se cuenta su paso, no en la fecha exacta de su declaración (casi todas la declararon entre agosto y diciembre de 1991). · Coordenadas de Belavezha (Viskuli) aproximadas."
  }
 ]
