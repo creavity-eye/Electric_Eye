@@ -1,0 +1,65 @@
+{
+ "video": "/home/user/mapas-multimedia/salidas/2026-10-15 · Groenlandia por qué EE. UU. la quiere/Groenlandia por qué EE. UU. la quiere · versión 1.mp4",
+ "proyecto": "Groenlandia: por qué EE. UU. la quiere",
+ "formato": "360×640",
+ "duracion": 30,
+ "hojas": {
+  "porHoja": 10,
+  "columnas": 10,
+  "fps": 6,
+  "total": 180,
+  "archivos": 18,
+  "segundosPorHoja": 1.6666666666666667
+ },
+ "fotogramas": {
+  "carpeta": "Fotogramas",
+  "total": 180
+ },
+ "calidad": {
+  "movimientoMedio": 1.68,
+  "saltos": [
+   {
+    "t": 0.5,
+    "intensidad": 4.9
+   },
+   {
+    "t": 15.33,
+    "intensidad": 5.7
+   },
+   {
+    "t": 16,
+    "intensidad": 4.1
+   },
+   {
+    "t": 20.5,
+    "intensidad": 7.2
+   },
+   {
+    "t": 29.33,
+    "intensidad": 3.6
+   }
+  ],
+  "hervor": {
+   "mediana": 1.74,
+   "p90": 6.324
+  },
+  "reflejo": [],
+  "ciudadesTapadas": [
+   {
+    "ciudad": "Nuuk",
+    "rotulo": "≈ 3000 KM",
+    "desde": 7.33,
+    "hasta": 9.67
+   }
+  ],
+  "rotulosBajoPanel": [
+   {
+    "rotulo": "PASO DEL NOROESTE",
+    "panel": "el borde del cuadro",
+    "desde": 24,
+    "hasta": 24.67
+   }
+  ]
+ },
+ "tarjeta": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+}

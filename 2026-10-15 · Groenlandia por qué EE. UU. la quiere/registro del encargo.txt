@@ -1,0 +1,98 @@
+   17 s  editor abierto
+   17 s  fase 1/5: Escribiendo el plan
+   23 s  accion: Mirando las capas de datos
+   28 s  texto: **Plan** ⏎ Reel 9:16 de ~30 s: «Groenlandia: por qué EE. UU. la quiere». Una idea: la isla es una pieza de ubicación, defensa y rutas. ⏎ 1. (0–6 s) Atlántico Norte: Groenlandia entre Norteamérica y Europa; título y flecha a cada lado. ⏎ 2. (6–12 s) Posición: distancias medidas sobre el mapa a Nueva York y a Londres (≈, medido sobre el mapa). ⏎ 3. (12–19 s) Pituffik (base espacial de EE. UU., NW de
+   28 s  accion: Escribiendo el plan
+   28 s  accion: Leyendo la guía
+   31 s  fase 2/5: Montando el mapa
+   31 s  accion: Buscando lugares
+   33 s  accion: Buscando lugares
+   33 s  accion: Buscando lugares
+   34 s  accion: Buscando lugares
+   34 s  accion: Buscando lugares
+   37 s  texto: Plan escrito. Ahora mido las distancias sobre el mapa para tener cifras propias y verificables.
+   38 s  accion: Midiendo distancias
+   38 s  accion: Midiendo distancias
+   38 s  accion: Midiendo distancias
+   41 s  accion: Creando el proyecto
+   46 s  accion: Montando los planos de cámara
+   70 s  accion: Añadiendo elementos
+   71 s  accion: Añadiendo una capa de datos
+   75 s  fase 3/5: Revisando que todo se entienda
+   75 s  accion: Revisando la claridad del proyecto
+   75 s  accion: Revisando un fotograma
+   76 s  accion: Revisando un fotograma
+   76 s  accion: Revisando un fotograma
+  251 s  accion: Montando los planos de cámara
+  251 s  accion: Editando
+  252 s  accion: Editando
+  252 s  accion: Editando
+  253 s  accion: Editando
+  254 s  accion: Editando
+  254 s  accion: Editando
+  255 s  accion: Editando
+  265 s  texto: Cámara reencuadrada y rótulos acortados; vuelvo a revisar el proyecto y miro dos planos.
+  265 s  accion: Revisando la claridad del proyecto
+  266 s  accion: Revisando un fotograma
+  327 s  accion: Mirando el editor
+  339 s  accion: Montando los planos de cámara
+  340 s  accion: Editando
+  340 s  accion: Editando
+  341 s  accion: Editando
+  341 s  accion: Editando
+  342 s  accion: Editando
+  342 s  accion: Editando
+  343 s  accion: Editando
+  343 s  accion: Editando
+  343 s  accion: Editando
+  361 s  accion: Revisando la claridad del proyecto
+  367 s  accion: Editando
+  367 s  accion: Editando
+  367 s  accion: Revisando un fotograma
+  418 s  accion: Editando
+  418 s  accion: Editando
+  418 s  accion: Revisando un fotograma
+  419 s  accion: Revisando un fotograma
+  471 s  accion: Montando los planos de cámara
+  472 s  accion: Editando
+  472 s  accion: Editando
+  473 s  accion: Editando
+  473 s  accion: Editando
+  482 s  accion: Montando los planos de cámara
+  482 s  accion: Revisando la claridad del proyecto
+  498 s  accion: Editando
+  498 s  accion: Añadiendo elementos
+  504 s  accion: Revisando la claridad del proyecto
+  507 s  accion: Editando
+  507 s  accion: Revisando la claridad del proyecto
+  518 s  texto: Solo queda un aviso (leyenda de un único color, y esta herramienta no puede crear ese elemento). Es un solo país rotulado con su nombre, así que paso a render. Primero estimo.
+  519 s  fase 4/5: Renderizando la versión 1 de 3
+  519 s  accion: Exportando el vídeo
+  520 s  texto: Montado y lanzado: 6 planos de 5 s, 9 elementos visibles y la capa de temperatura. El render tarda unos 17 min (sin tarjeta gráfica y sin sugerencias de ahorro). Puedes cerrar la pestaña.
+  525 s  texto: El render de la v1 de 3 está en marcha y tardará unos 17 min. Cuando termine reviso el vídeo entero y te doy el informe con la ruta del archivo. ⏎  ⏎ **Montado (9:16, 30 s)** ⏎ - **0–5 s:** «GROENLANDIA — ¿Por qué EE. UU. la quiere?», con la isla en el Atlántico Norte. ⏎ - **5–10 s:** rutas de Nuuk a Nueva York (≈ 3000 km) y a Londres (≈ 3200 km). Son distancias medidas sobre el mapa. ⏎ - **10–15 
+ 1547 s  accion: Comprobando la exportación
+ 1548 s  fase 5/5: Revisando el vídeo entero
+ 1548 s  accion: Revisando el vídeo fotograma a fotograma
+ 1550 s  accion: Revisando el vídeo fotograma a fotograma
+ 1550 s  accion: Revisando el vídeo fotograma a fotograma
+ 1567 s  accion: Montando los planos de cámara
+ 1567 s  accion: Editando
+ 1568 s  accion: Editando
+ 1568 s  accion: Editando
+ 1569 s  accion: Editando
+ 1570 s  accion: Añadiendo elementos
+ 1577 s  accion: Revisando la claridad del proyecto
+ 1578 s  texto: Estoy corrigiendo la versión 2 (encuadre, cifras de distancia en panel y rótulos fuera de cuadro) y la lanzo a render.
+ 1579 s  accion: Editando
+ 1579 s  accion: Revisando la claridad del proyecto
+ 1584 s  fase 4/5: Renderizando la versión 2 de 3
+ 1584 s  accion: Exportando el vídeo
+ 1589 s  texto: La versión 1 ya está renderizada y tenía fallos. Hay una versión 2 en render (unos 17 min) y la reviso entera al terminar. ⏎  ⏎ Qué vi en la versión 1: ⏎ - **Encuadre:** Groenlandia quedaba pegada al borde de arriba, en la franja desenfocada. ⏎ - **Distancias:** los rótulos de 3000 y 3200 km no se leían, y uno tapaba el nombre de Nuuk. ⏎ - **Paso del Noroeste:** su rótulo salía cortado por el bord
+ 2628 s  accion: Comprobando la exportación
+ 2628 s  fase 5/5: Revisando el vídeo entero
+ 2628 s  accion: Revisando el vídeo fotograma a fotograma
+ 2629 s  accion: Revisando el vídeo fotograma a fotograma
+ 2629 s  accion: Revisando el vídeo fotograma a fotograma
+ 2638 s  texto: La versión 2 está lista y la entrego como final. Tiene dos defectos que dejé sin corregir. ⏎  ⏎ **Vídeo:** `/home/user/mapas-multimedia/salidas/2026-10-15 · Groenlandia por qué EE. UU. la quiere/Groenlandia por qué EE. UU. la quiere · versión 2.mp4` (9:16, 30 s, 1080×1920 a 30 fps) ⏎  ⏎ **Corregido respecto a la versión 1, ya comprobado en el vídeo entero:** ⏎ - Groenlandia ya no queda pegada al b
+ 2643 s  fin: 
+ 2643 s  FIN

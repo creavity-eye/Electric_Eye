@@ -1,0 +1,55 @@
+{
+ "video": "/home/user/mapas-multimedia/salidas/2026-10-15 · Groenlandia por qué EE. UU. la quiere/Groenlandia por qué EE. UU. la quiere · versión 2.mp4",
+ "proyecto": "Groenlandia: por qué EE. UU. la quiere",
+ "formato": "360×640",
+ "duracion": 30,
+ "hojas": {
+  "porHoja": 10,
+  "columnas": 10,
+  "fps": 6,
+  "total": 180,
+  "archivos": 18,
+  "segundosPorHoja": 1.6666666666666667
+ },
+ "fotogramas": {
+  "carpeta": "Fotogramas",
+  "total": 180
+ },
+ "calidad": {
+  "movimientoMedio": 2.17,
+  "saltos": [
+   {
+    "t": 0.33,
+    "intensidad": 5.1
+   },
+   {
+    "t": 10.33,
+    "intensidad": 3.2
+   },
+   {
+    "t": 15.33,
+    "intensidad": 4.8
+   },
+   {
+    "t": 20.67,
+    "intensidad": 4.8
+   },
+   {
+    "t": 26,
+    "intensidad": 3.1
+   },
+   {
+    "t": 29.33,
+    "intensidad": 3.3
+   }
+  ],
+  "hervor": {
+   "mediana": 2.72,
+   "p90": 6.166
+  },
+  "reflejo": [],
+  "ciudadesTapadas": [],
+  "rotulosBajoPanel": []
+ },
+ "tarjeta": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+}

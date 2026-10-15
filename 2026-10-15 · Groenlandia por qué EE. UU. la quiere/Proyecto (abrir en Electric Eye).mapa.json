@@ -1,0 +1,630 @@
+{
+  "version": 1,
+  "id": "20261015050156-eo8c",
+  "creado": "2026-10-15T05:01:56.111Z",
+  "nombre": "Groenlandia: por qué EE. UU. la quiere",
+  "ancho": 1080,
+  "alto": 1920,
+  "fps": 30,
+  "duracion": 30,
+  "estilo": "atlas",
+  "opciones": {
+    "relieve": true,
+    "terreno3d": false,
+    "exageracion": 1.4,
+    "globo": false,
+    "etiquetasPaises": true,
+    "soloHistoria": true,
+    "modelos3d": true,
+    "ciudades": true,
+    "rios": false,
+    "provincias": false,
+    "mares": true,
+    "colorearPaises": false,
+    "grano": 0,
+    "vineta": 0.45,
+    "desenfoque": 0.6,
+    "etalonaje": 0,
+    "idioma": "es"
+  },
+  "fuente": "Natural Earth · NASA POWER · distancias medidas sobre el mapa",
+  "esquema": 2,
+  "camara": [
+    {
+      "id": "0b7da9bb",
+      "t": 0,
+      "centro": [
+        -42,
+        71
+      ],
+      "zoom": 2.6,
+      "rumbo": -10,
+      "inclinacion": 62,
+      "curva": "lineal",
+      "vuelo": false
+    },
+    {
+      "id": "91654250",
+      "t": 4.99,
+      "centro": [
+        -42,
+        71
+      ],
+      "zoom": 2.825,
+      "rumbo": -13.74,
+      "inclinacion": 62,
+      "curva": "lineal",
+      "vuelo": false
+    },
+    {
+      "id": "9b50d551",
+      "t": 5,
+      "centro": [
+        -46,
+        62
+      ],
+      "zoom": 2.4,
+      "rumbo": 15,
+      "inclinacion": 62,
+      "curva": "lineal",
+      "vuelo": false,
+      "corte": true
+    },
+    {
+      "id": "8d9686ce",
+      "t": 9.99,
+      "centro": [
+        -46,
+        62
+      ],
+      "zoom": 2.55,
+      "rumbo": 18.74,
+      "inclinacion": 62,
+      "curva": "lineal",
+      "vuelo": false
+    },
+    {
+      "id": "afb54210",
+      "t": 10,
+      "centro": [
+        -68.08305,
+        76.31877
+      ],
+      "zoom": 6,
+      "rumbo": -25,
+      "inclinacion": 62,
+      "curva": "lineal",
+      "vuelo": false,
+      "corte": true
+    },
+    {
+      "id": "8a2707ae",
+      "t": 14.99,
+      "centro": [
+        -68.36044,
+        76.44275
+      ],
+      "zoom": 6.299,
+      "rumbo": -28.74,
+      "inclinacion": 62,
+      "curva": "lineal",
+      "vuelo": false
+    },
+    {
+      "id": "e59b8c02",
+      "t": 15,
+      "centro": [
+        -35,
+        71
+      ],
+      "zoom": 2.7,
+      "rumbo": 20,
+      "inclinacion": 62,
+      "curva": "lineal",
+      "vuelo": false,
+      "corte": true
+    },
+    {
+      "id": "aaffbd8d",
+      "t": 19.99,
+      "centro": [
+        -35,
+        71
+      ],
+      "zoom": 2.85,
+      "rumbo": 23.74,
+      "inclinacion": 62,
+      "curva": "lineal",
+      "vuelo": false
+    },
+    {
+      "id": "57aa8379",
+      "t": 20,
+      "centro": [
+        -64,
+        70
+      ],
+      "zoom": 3,
+      "rumbo": -20,
+      "inclinacion": 62,
+      "curva": "lineal",
+      "vuelo": false,
+      "corte": true
+    },
+    {
+      "id": "7ca896f4",
+      "t": 24.99,
+      "centro": [
+        -64,
+        70
+      ],
+      "zoom": 3.225,
+      "rumbo": -23.74,
+      "inclinacion": 62,
+      "curva": "lineal",
+      "vuelo": false
+    },
+    {
+      "id": "014bbf8e",
+      "t": 25,
+      "centro": [
+        -40,
+        72
+      ],
+      "zoom": 2.7,
+      "rumbo": 5,
+      "inclinacion": 62,
+      "curva": "lineal",
+      "vuelo": false,
+      "corte": true
+    },
+    {
+      "id": "d76f398c",
+      "t": 30,
+      "centro": [
+        -40,
+        72
+      ],
+      "zoom": 2.5,
+      "rumbo": 8.75,
+      "inclinacion": 62,
+      "curva": "lineal",
+      "vuelo": false
+    }
+  ],
+  "elementos": [
+    {
+      "id": "7d02c163",
+      "desde": 0.2,
+      "hasta": null,
+      "oculto": false,
+      "tipo": "pais",
+      "nombre": "Groenlandia",
+      "iso": "GRL",
+      "color": "#E29D64",
+      "opacidad": 1,
+      "borde": true,
+      "pulso": false,
+      "fundido": 0.6,
+      "leyenda": "Groenlandia (territorio autónomo de Dinamarca)"
+    },
+    {
+      "id": "a9a65b30",
+      "desde": 0.3,
+      "hasta": 4.7,
+      "oculto": false,
+      "tipo": "titulo",
+      "nombre": "Título",
+      "texto": "GROENLANDIA",
+      "subtitulo": "¿Por qué EE. UU. la quiere?",
+      "posicion": "arriba",
+      "fundido": 0.4
+    },
+    {
+      "id": "c6863833",
+      "desde": 1.5,
+      "hasta": 4.8,
+      "oculto": true,
+      "tipo": "texto",
+      "nombre": "Texto",
+      "en": [
+        -40,
+        55.5
+      ],
+      "texto": "Atlántico Norte",
+      "tamano": 14,
+      "color": "#3E362F",
+      "mayusculas": true,
+      "cursiva": true,
+      "espaciado": 0.2,
+      "fundido": 0.4
+    },
+    {
+      "id": "791c49de",
+      "desde": 5.2,
+      "hasta": 10,
+      "oculto": true,
+      "tipo": "pais",
+      "nombre": "Estados Unidos",
+      "iso": "USA",
+      "color": "#679759",
+      "opacidad": 1,
+      "borde": true,
+      "pulso": false,
+      "fundido": 0.6
+    },
+    {
+      "id": "6e5f8bda",
+      "desde": 5.5,
+      "hasta": 10,
+      "oculto": false,
+      "tipo": "ruta",
+      "nombre": "Ruta",
+      "puntos": [
+        [
+          -51.733,
+          64.198
+        ],
+        [
+          -75.324,
+          43.199
+        ]
+      ],
+      "color": "#679759",
+      "grosor": 4,
+      "discontinua": true,
+      "flecha": true,
+      "forma": "arco",
+      "trazo": 2,
+      "fundido": 0.2,
+      "estilo": "linea"
+    },
+    {
+      "id": "dd278209",
+      "desde": 6.5,
+      "hasta": 10,
+      "oculto": false,
+      "tipo": "ruta",
+      "nombre": "Ruta",
+      "puntos": [
+        [
+          -51.733,
+          64.198
+        ],
+        [
+          -0.119,
+          51.502
+        ]
+      ],
+      "color": "#DD2736",
+      "grosor": 4,
+      "discontinua": true,
+      "flecha": true,
+      "forma": "arco",
+      "trazo": 2,
+      "fundido": 0.2,
+      "estilo": "linea"
+    },
+    {
+      "id": "99e3ed5f",
+      "desde": 7,
+      "hasta": 10,
+      "oculto": true,
+      "tipo": "texto",
+      "nombre": "Texto",
+      "en": [
+        -54,
+        61.3
+      ],
+      "texto": "≈ 3000 km",
+      "tamano": 14,
+      "color": "#3E362F",
+      "mayusculas": true,
+      "cursiva": false,
+      "espaciado": 0.2,
+      "fundido": 0.4
+    },
+    {
+      "id": "d2bd8ac2",
+      "desde": 8,
+      "hasta": 10,
+      "oculto": true,
+      "tipo": "texto",
+      "nombre": "Texto",
+      "en": [
+        -47,
+        66
+      ],
+      "texto": "≈ 3200 km",
+      "tamano": 14,
+      "color": "#3E362F",
+      "mayusculas": true,
+      "cursiva": false,
+      "espaciado": 0.2,
+      "fundido": 0.4
+    },
+    {
+      "id": "4cabe180",
+      "desde": 10.6,
+      "hasta": 15,
+      "oculto": true,
+      "tipo": "zona",
+      "nombre": "Zona",
+      "en": [
+        -68.361,
+        76.443
+      ],
+      "radioKm": 160,
+      "color": "#3FD06A",
+      "discontinua": false,
+      "estilo": "radar",
+      "fundido": 0.5
+    },
+    {
+      "id": "59d9b84c",
+      "desde": 10.8,
+      "hasta": 15,
+      "oculto": false,
+      "tipo": "pin",
+      "nombre": "PITUFFIK SPACE BASE",
+      "en": [
+        -68.361,
+        76.443
+      ],
+      "texto": "PITUFFIK SPACE BASE",
+      "color": "#DD2736",
+      "estilo": "pulso",
+      "etiqueta": "papel",
+      "fundido": 0.3
+    },
+    {
+      "id": "92613695",
+      "desde": 12.5,
+      "hasta": 15,
+      "oculto": true,
+      "tipo": "texto",
+      "nombre": "Texto",
+      "en": [
+        -68.4,
+        75.6
+      ],
+      "texto": "≈ 4400 km a Moscú",
+      "tamano": 14,
+      "color": "#3E362F",
+      "mayusculas": true,
+      "cursiva": false,
+      "espaciado": 0.2,
+      "fundido": 0.4
+    },
+    {
+      "id": "1033c0fc",
+      "desde": 13,
+      "hasta": 15,
+      "oculto": true,
+      "tipo": "texto",
+      "nombre": "Texto",
+      "en": [
+        -68,
+        71.5
+      ],
+      "texto": "Medido",
+      "tamano": 13,
+      "color": "#3E362F",
+      "mayusculas": true,
+      "cursiva": false,
+      "espaciado": 0.2,
+      "fundido": 0.4
+    },
+    {
+      "id": "318db80d",
+      "desde": 16.5,
+      "hasta": 20,
+      "oculto": false,
+      "tipo": "texto",
+      "nombre": "Texto",
+      "en": [
+        -44,
+        65
+      ],
+      "texto": "Más deshielo",
+      "tamano": 18,
+      "color": "#3E362F",
+      "mayusculas": true,
+      "cursiva": false,
+      "espaciado": 0.2,
+      "fundido": 0.4
+    },
+    {
+      "id": "f29881fa",
+      "desde": 20.5,
+      "hasta": null,
+      "oculto": false,
+      "tipo": "ruta",
+      "nombre": "Ruta",
+      "puntos": [
+        [
+          -58,
+          64
+        ],
+        [
+          -60,
+          68
+        ],
+        [
+          -64,
+          71.5
+        ],
+        [
+          -72,
+          73.5
+        ],
+        [
+          -84,
+          74.4
+        ]
+      ],
+      "color": "#DD2736",
+      "grosor": 4,
+      "discontinua": true,
+      "flecha": true,
+      "forma": "recta",
+      "trazo": 2.5,
+      "fundido": 0.2,
+      "estilo": "linea"
+    },
+    {
+      "id": "fecb5189",
+      "desde": 21.5,
+      "hasta": null,
+      "oculto": true,
+      "tipo": "ruta",
+      "nombre": "Ruta",
+      "puntos": [
+        [
+          -12,
+          72
+        ],
+        [
+          2,
+          72.5
+        ],
+        [
+          16,
+          72.5
+        ]
+      ],
+      "color": "#DD2736",
+      "grosor": 4,
+      "discontinua": true,
+      "flecha": true,
+      "forma": "recta",
+      "trazo": 2.5,
+      "fundido": 0.2,
+      "estilo": "linea"
+    },
+    {
+      "id": "ebbbd7ef",
+      "desde": 22,
+      "hasta": 23.9,
+      "oculto": false,
+      "tipo": "texto",
+      "nombre": "Texto",
+      "en": [
+        -67,
+        72.4
+      ],
+      "texto": "Paso del Noroeste",
+      "tamano": 16,
+      "color": "#3E362F",
+      "mayusculas": true,
+      "cursiva": false,
+      "espaciado": 0.2,
+      "fundido": 0.4
+    },
+    {
+      "id": "03b0eb9d",
+      "desde": 23,
+      "hasta": 25,
+      "oculto": true,
+      "tipo": "texto",
+      "nombre": "Texto",
+      "en": [
+        -8,
+        73.5
+      ],
+      "texto": "Ruta ártica",
+      "tamano": 13,
+      "color": "#3E362F",
+      "mayusculas": true,
+      "cursiva": false,
+      "espaciado": 0.2,
+      "fundido": 0.4
+    },
+    {
+      "id": "4a5079e2",
+      "desde": 25.6,
+      "hasta": 29.1,
+      "oculto": false,
+      "tipo": "titulo",
+      "nombre": "Título",
+      "texto": "POSICIÓN + DEFENSA + RUTAS",
+      "subtitulo": "Por eso importa Groenlandia",
+      "posicion": "arriba",
+      "fundido": 0.4
+    },
+    {
+      "id": "932f01f8",
+      "desde": 15.3,
+      "hasta": 20,
+      "oculto": false,
+      "tipo": "capa",
+      "nombre": "Temperatura media anual",
+      "capa": "temperatura",
+      "color": "",
+      "opacidad": 0.55,
+      "filtro": {
+        "caja": [
+          -75,
+          58,
+          -10,
+          84
+        ]
+      },
+      "estilo": {
+        "leyenda": true
+      },
+      "revela": 2,
+      "direccion": 90,
+      "credito": "NASA POWER Project, CC BY 4.0",
+      "fundido": 0.6
+    },
+    {
+      "id": "4ecbe4cc",
+      "desde": 6,
+      "hasta": 8.4,
+      "oculto": false,
+      "tipo": "cifra",
+      "nombre": "≈ Nuuk → Nueva York (medido sobre el mapa)",
+      "valor": 3000,
+      "prefijo": "",
+      "sufijo": " km",
+      "etiqueta": "≈ Nuuk → Nueva York (medido sobre el mapa)",
+      "decimales": 0,
+      "posicion": "derecha",
+      "crece": 1.5,
+      "color": "#DD2736",
+      "fundido": 0.4
+    },
+    {
+      "id": "a3d4b0c2",
+      "desde": 8.5,
+      "hasta": 10,
+      "oculto": false,
+      "tipo": "cifra",
+      "nombre": "≈ Nuuk → Londres (medido sobre el mapa)",
+      "valor": 3200,
+      "prefijo": "",
+      "sufijo": " km",
+      "etiqueta": "≈ Nuuk → Londres (medido sobre el mapa)",
+      "decimales": 0,
+      "posicion": "derecha",
+      "crece": 1.5,
+      "color": "#DD2736",
+      "fundido": 0.4
+    },
+    {
+      "id": "f5607d18",
+      "desde": 10.5,
+      "hasta": 15,
+      "oculto": false,
+      "tipo": "situacion",
+      "nombre": "Situación",
+      "posicion": "abajo-derecha",
+      "paises": [
+        "GRL"
+      ],
+      "color": "#E29D64",
+      "fundido": 0.5
+    }
+  ]
+}
