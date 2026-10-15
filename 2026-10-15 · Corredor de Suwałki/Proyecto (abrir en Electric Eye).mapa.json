@@ -1,0 +1,486 @@
+{
+  "version": 1,
+  "id": "20261015074746-bl4h",
+  "creado": "2026-10-15T07:47:46.290Z",
+  "nombre": "Corredor de Suwałki",
+  "ancho": 1080,
+  "alto": 1920,
+  "fps": 30,
+  "duracion": 30,
+  "estilo": "atlas",
+  "opciones": {
+    "relieve": true,
+    "terreno3d": false,
+    "exageracion": 1.4,
+    "globo": false,
+    "etiquetasPaises": true,
+    "soloHistoria": true,
+    "modelos3d": true,
+    "ciudades": true,
+    "rios": false,
+    "provincias": false,
+    "mares": true,
+    "colorearPaises": false,
+    "grano": 0,
+    "vineta": 0.45,
+    "desenfoque": 0.6,
+    "etalonaje": 0,
+    "idioma": "es"
+  },
+  "fuente": "Natural Earth · Distancias medidas sobre el mapa",
+  "esquema": 2,
+  "camara": [
+    {
+      "id": "b4bc3ab1",
+      "t": 0,
+      "centro": [
+        23.2,
+        54.2
+      ],
+      "zoom": 4.4,
+      "rumbo": -10,
+      "inclinacion": 62,
+      "curva": "lineal",
+      "vuelo": false
+    },
+    {
+      "id": "8e85c732",
+      "t": 4.99,
+      "centro": [
+        23.2,
+        54.2
+      ],
+      "zoom": 4.625,
+      "rumbo": -13.74,
+      "inclinacion": 62,
+      "curva": "lineal",
+      "vuelo": false
+    },
+    {
+      "id": "bf0afeeb",
+      "t": 5,
+      "centro": [
+        21,
+        54.7
+      ],
+      "zoom": 6.3,
+      "rumbo": 15,
+      "inclinacion": 62,
+      "curva": "lineal",
+      "vuelo": false,
+      "corte": true
+    },
+    {
+      "id": "aa9e2fdc",
+      "t": 10.49,
+      "centro": [
+        21,
+        54.7
+      ],
+      "zoom": 6.465,
+      "rumbo": 19.12,
+      "inclinacion": 62,
+      "curva": "lineal",
+      "vuelo": false
+    },
+    {
+      "id": "fb3417c2",
+      "t": 10.5,
+      "centro": [
+        23.17,
+        54.15
+      ],
+      "zoom": 7.2,
+      "rumbo": -20,
+      "inclinacion": 62,
+      "curva": "lineal",
+      "vuelo": false,
+      "corte": true
+    },
+    {
+      "id": "1248c0a7",
+      "t": 15.49,
+      "centro": [
+        23.17,
+        54.15
+      ],
+      "zoom": 7.35,
+      "rumbo": -16.26,
+      "inclinacion": 62,
+      "curva": "lineal",
+      "vuelo": false
+    },
+    {
+      "id": "8bc3428a",
+      "t": 15.5,
+      "centro": [
+        23.2,
+        54
+      ],
+      "zoom": 6.6,
+      "rumbo": 25,
+      "inclinacion": 62,
+      "curva": "lineal",
+      "vuelo": false,
+      "corte": true
+    },
+    {
+      "id": "c37bdb93",
+      "t": 20.49,
+      "centro": [
+        23.57836,
+        53.89617
+      ],
+      "zoom": 6.66,
+      "rumbo": 23.5,
+      "inclinacion": 62,
+      "curva": "lineal",
+      "vuelo": false
+    },
+    {
+      "id": "41e37b3a",
+      "t": 20.5,
+      "centro": [
+        24,
+        57
+      ],
+      "zoom": 5.3,
+      "rumbo": -15,
+      "inclinacion": 62,
+      "curva": "lineal",
+      "vuelo": false,
+      "corte": true
+    },
+    {
+      "id": "dbb9ec1a",
+      "t": 24.99,
+      "centro": [
+        24,
+        57
+      ],
+      "zoom": 5.1,
+      "rumbo": -11.63,
+      "inclinacion": 62,
+      "curva": "lineal",
+      "vuelo": false
+    },
+    {
+      "id": "d2125d4b",
+      "t": 25,
+      "centro": [
+        23.2,
+        54.2
+      ],
+      "zoom": 6.2,
+      "rumbo": 10,
+      "inclinacion": 62,
+      "curva": "lineal",
+      "vuelo": false,
+      "corte": true
+    },
+    {
+      "id": "e550756d",
+      "t": 30,
+      "centro": [
+        23.2,
+        54.2
+      ],
+      "zoom": 6.425,
+      "rumbo": 6.25,
+      "inclinacion": 62,
+      "curva": "lineal",
+      "vuelo": false
+    }
+  ],
+  "elementos": [
+    {
+      "id": "04e369ee",
+      "desde": 0.4,
+      "hasta": null,
+      "oculto": false,
+      "tipo": "pais",
+      "nombre": "Polonia",
+      "iso": "POL",
+      "color": "#679759",
+      "opacidad": 1,
+      "borde": true,
+      "pulso": false,
+      "fundido": 0.8
+    },
+    {
+      "id": "d912cbf1",
+      "desde": 0.8,
+      "hasta": null,
+      "oculto": false,
+      "tipo": "pais",
+      "nombre": "Lituania",
+      "iso": "LTU",
+      "color": "#679759",
+      "opacidad": 1,
+      "borde": true,
+      "pulso": false,
+      "fundido": 0.8
+    },
+    {
+      "id": "53e0d1c5",
+      "desde": 1.6,
+      "hasta": null,
+      "oculto": false,
+      "tipo": "pais",
+      "nombre": "Rusia",
+      "iso": "RUS",
+      "color": "#E29D64",
+      "opacidad": 1,
+      "borde": true,
+      "pulso": false,
+      "fundido": 0.8
+    },
+    {
+      "id": "16592317",
+      "desde": 2.2,
+      "hasta": null,
+      "oculto": false,
+      "tipo": "pais",
+      "nombre": "Bielorrusia",
+      "iso": "BLR",
+      "color": "#E29D64",
+      "opacidad": 1,
+      "borde": true,
+      "pulso": false,
+      "fundido": 0.8
+    },
+    {
+      "id": "ccc9a9df",
+      "desde": 0.3,
+      "hasta": 4.5,
+      "oculto": false,
+      "tipo": "titulo",
+      "nombre": "Título",
+      "texto": "EL PUNTO DÉBIL DE LA OTAN",
+      "subtitulo": "El corredor de Suwałki",
+      "posicion": "arriba",
+      "fundido": 0.4
+    },
+    {
+      "id": "07c73c14",
+      "desde": 5.5,
+      "hasta": 10.5,
+      "oculto": false,
+      "tipo": "texto",
+      "nombre": "Texto",
+      "en": [
+        21.3,
+        54.55
+      ],
+      "texto": "KALININGRADO",
+      "tamano": 14,
+      "color": "#3E362F",
+      "mayusculas": true,
+      "cursiva": false,
+      "espaciado": 0.2,
+      "fundido": 0.4
+    },
+    {
+      "id": "255dee6d",
+      "desde": 10.5,
+      "hasta": null,
+      "oculto": false,
+      "tipo": "zona",
+      "nombre": "Zona",
+      "en": [
+        23.17,
+        54.15
+      ],
+      "radioKm": 45,
+      "color": "#DD2736",
+      "discontinua": false,
+      "estilo": "area",
+      "fundido": 0.5,
+      "trama": true
+    },
+    {
+      "id": "70cda2a4",
+      "desde": 11,
+      "hasta": null,
+      "oculto": false,
+      "tipo": "ruta",
+      "nombre": "Ruta",
+      "puntos": [
+        [
+          22.84,
+          54.36
+        ],
+        [
+          23.49,
+          53.95
+        ]
+      ],
+      "color": "#DD2736",
+      "grosor": 4,
+      "discontinua": true,
+      "flecha": true,
+      "forma": "arco",
+      "trazo": 2,
+      "fundido": 0.2,
+      "estilo": "linea"
+    },
+    {
+      "id": "92c048ce",
+      "desde": 12,
+      "hasta": 20,
+      "oculto": false,
+      "tipo": "texto",
+      "nombre": "Texto",
+      "en": [
+        23.1,
+        53.8
+      ],
+      "texto": "≈ 60 km",
+      "tamano": 20,
+      "color": "#3E362F",
+      "mayusculas": true,
+      "cursiva": false,
+      "espaciado": 0.2,
+      "fundido": 0.4
+    },
+    {
+      "id": "02a4f79d",
+      "desde": 12.5,
+      "hasta": 20,
+      "oculto": false,
+      "tipo": "texto",
+      "nombre": "Texto",
+      "en": [
+        23.1,
+        53.62
+      ],
+      "texto": "medido en el mapa",
+      "tamano": 12,
+      "color": "#3E362F",
+      "mayusculas": true,
+      "cursiva": true,
+      "espaciado": 0.2,
+      "fundido": 0.4
+    },
+    {
+      "id": "9ca5920b",
+      "desde": 24.5,
+      "hasta": null,
+      "oculto": false,
+      "tipo": "zona",
+      "nombre": "Zona",
+      "en": [
+        23.17,
+        54.15
+      ],
+      "radioKm": 35,
+      "color": "#DD2736",
+      "discontinua": false,
+      "estilo": "objetivo",
+      "fundido": 0.5
+    },
+    {
+      "id": "38136914",
+      "desde": 25.5,
+      "hasta": 29,
+      "oculto": false,
+      "tipo": "titulo",
+      "nombre": "Título",
+      "texto": "BÁLTICOS AISLADOS SI SE CORTA",
+      "subtitulo": "",
+      "posicion": "arriba",
+      "fundido": 0.4
+    },
+    {
+      "id": "b74ebbca",
+      "desde": 1,
+      "hasta": null,
+      "oculto": false,
+      "tipo": "leyenda",
+      "nombre": "Leyenda",
+      "fundido": 0.5
+    },
+    {
+      "id": "2f507e1d",
+      "desde": 15.5,
+      "hasta": 20.4,
+      "oculto": false,
+      "tipo": "capa",
+      "nombre": "Ferrocarriles",
+      "capa": "ferrocarriles",
+      "color": "",
+      "opacidad": 1,
+      "filtro": {
+        "caja": [
+          20,
+          52,
+          27,
+          56
+        ]
+      },
+      "estilo": {
+        "grosor": 2,
+        "fluir": true
+      },
+      "revela": 2,
+      "direccion": 90,
+      "credito": "Natural Earth 10m railroads",
+      "fundido": 0.6
+    },
+    {
+      "id": "d87ee803",
+      "desde": 16.5,
+      "hasta": 20.4,
+      "oculto": false,
+      "tipo": "capa",
+      "nombre": "Carreteras principales",
+      "capa": "carreteras",
+      "color": "",
+      "opacidad": 1,
+      "filtro": {
+        "categorias": [
+          "principal"
+        ],
+        "caja": [
+          20,
+          52,
+          27,
+          56
+        ]
+      },
+      "estilo": {},
+      "revela": 2,
+      "direccion": 90,
+      "credito": "Natural Earth 10m roads",
+      "fundido": 0.6
+    },
+    {
+      "id": "6e7f67cd",
+      "desde": 20.7,
+      "hasta": null,
+      "oculto": false,
+      "tipo": "pais",
+      "nombre": "Letonia",
+      "iso": "LVA",
+      "color": "#679759",
+      "opacidad": 1,
+      "borde": true,
+      "pulso": false,
+      "fundido": 0.8
+    },
+    {
+      "id": "39c62336",
+      "desde": 21.2,
+      "hasta": null,
+      "oculto": false,
+      "tipo": "pais",
+      "nombre": "Estonia",
+      "iso": "EST",
+      "color": "#679759",
+      "opacidad": 1,
+      "borde": true,
+      "pulso": false,
+      "fundido": 0.8
+    }
+  ]
+}

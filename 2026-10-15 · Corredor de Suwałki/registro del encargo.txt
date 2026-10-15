@@ -1,0 +1,61 @@
+   18 s  editor abierto
+   18 s  fase 1/5: Escribiendo el plan
+   25 s  accion: Mirando las capas de datos
+   25 s  accion: Leyendo la guía
+   29 s  texto: **Plan** ⏎ Reel vertical 9:16 de ~30 s: «El corredor de Suwałki: el punto débil de la OTAN». Solo mapa, cifras medidas sobre el mapa y capas reales (ferrocarriles, carreteras). ⏎ 1. Gancho (0–5 s): Europa del Este; Polonia y Lituania (OTAN) en verde, Kaliningrado y Bielorrusia en naranja. Título «EL PUNTO DÉBIL DE LA OTAN». ⏎ 2. Kaliningrado (5–11 s): el enclave ruso encajado entre Polonia y Litua
+   29 s  accion: Escribiendo el plan
+   33 s  fase 2/5: Montando el mapa
+   33 s  accion: Buscando lugares
+   34 s  accion: Buscando lugares
+   34 s  accion: Buscando lugares
+   34 s  accion: Buscando lugares
+   34 s  accion: Buscando lugares
+   35 s  accion: Creando el proyecto
+   39 s  texto: Proyecto vertical creado (30 s). Ahora mido el corredor sobre el mapa y monto los planos.
+   39 s  accion: Midiendo distancias
+   48 s  accion: Añadiendo elementos
+   49 s  accion: Añadiendo una capa de datos
+   50 s  accion: Añadiendo una capa de datos
+   52 s  accion: Montando los planos de cámara
+   86 s  fase 3/5: Revisando que todo se entienda
+   86 s  accion: Revisando la claridad del proyecto
+   91 s  accion: Borrando
+   92 s  accion: Editando
+   92 s  accion: Editando
+   92 s  accion: Editando
+   99 s  accion: Revisando la claridad del proyecto
+  100 s  texto: Montado el reel: 6 planos y unos 14 elementos. Estoy ajustando dos textos de la cifra del corredor que se salen del cuadro.
+  101 s  accion: Editando
+  101 s  accion: Editando
+  108 s  accion: Revisando la claridad del proyecto
+  111 s  accion: Editando
+  115 s  accion: Revisando la claridad del proyecto
+  123 s  texto: Revisión del proyecto sin fallos. Lanzo el render (≈ 11 min, en segundo plano).
+  123 s  fase 4/5: Renderizando la versión 1 de 3
+  123 s  accion: Exportando el vídeo
+  128 s  texto: Está renderizando la versión 1 de 3 (≈ 11 min). La reviso entera en cuanto termine. ⏎  ⏎ Lo montado: ⏎ - Reel vertical de 30 s en 6 planos. ⏎ - Polonia y Lituania en verde, Rusia y Bielorrusia en naranja. ⏎ - El corredor aparece con trama roja y la cifra «≈ 60 km», medida sobre el mapa. ⏎ - Las capas de ferrocarriles y carreteras principales de Natural Earth enseñan lo que pasa por ahí. ⏎ - Cierra
+  769 s  accion: Comprobando la exportación
+  770 s  fase 5/5: Revisando el vídeo entero
+  770 s  accion: Revisando el vídeo fotograma a fotograma
+  773 s  accion: Revisando el vídeo fotograma a fotograma
+  792 s  accion: Editando
+  792 s  accion: Editando
+  793 s  accion: Editando
+  793 s  accion: Editando
+  794 s  accion: Editando
+  794 s  accion: Editando
+  794 s  accion: Borrando
+  795 s  accion: Editando
+  795 s  accion: Editando
+  796 s  accion: Editando
+  797 s  accion: Añadiendo elementos
+  798 s  accion: Montando los planos de cámara
+  808 s  accion: Revisando la claridad del proyecto
+  809 s  accion: Revisando un fotograma
+  809 s  accion: Revisando un fotograma
+  931 s  texto: Versión 1 revisada: tiene fallos. Corrijo el plano de apertura, los rótulos y el cierre de los Bálticos, y preparo la versión 2.
+  931 s  accion: Borrando
+  931 s  accion: Editando
+  940 s  texto: No he podido terminar el reel: el editor de Electric Eye se ha cerrado y no puedo seguir. Las herramientas dicen que no está abierto, y las dos últimas vistas previas habían dado timeout. ⏎  ⏎ **Dónde estamos** ⏎ - **Versión 1 renderizada** (1080×1920, 30 s): `/home/user/mapas-multimedia/salidas/2026-10-15 · Corredor de Suwałki/Corredor de Suwałki · versión 1.mp4`. Tiene fallos y no está para entr
+  944 s  fin: 
+  944 s  FIN
