@@ -252,6 +252,6 @@
     "fuente": "Natural Earth 10m (áreas en disputa)",
     "licencia": "Dominio público",
     "url": "https://github.com/nvkelso/natural-earth-vector",
-    "notas": "Polígonos reales de territorios en disputa (Aksai Chin, Arunachal Pradesh, Jammu y Cachemira, Gilgit-Baltistán, West of Essequibo River, W. Sahara, Crimea…), con quién los administra y quién los reclama (campo nota). Filtra por categorías con el nombre del territorio. Úsala en vez de zonas circulares o fronteras a mano."
+    "notas": "Polígonos reales de territorios en disputa (nombre en pantalla en español) con quién los administra y quién los reclama (campo nota). Filtra por categorías con el nombre de Natural Earth: «Aksai Chin», «Arunachal Pradesh», «Jammu and Kashmir», «West of Essequibo River», «W. Sahara», «Spratly Is.», «Paracel Is.», «Crimea»… Úsala en vez de zonas circulares o fronteras a mano."
   }
 ]
