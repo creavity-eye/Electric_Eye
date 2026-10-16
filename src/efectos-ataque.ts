@@ -1,0 +1,1052 @@
+// Efectos de ataque en 3D: estelas de misil con su penacho de escape y humo que se abre y se desvanece, arcos balísticos
+// con altura real sobre el mapa, trayectorias de crucero a ras de suelo, impacto (destello, bola de fuego, onda de
+// choque y huella), intercepción (estallido y chispas), el lanzamiento de Starship (penacho de 33 motores, nube de
+// escape en la base, ascenso con estela y separación en caliente) y la defensa de la Cúpula de Hierro.
+//
+// Todo es función del tiempo t del proyecto (segundos), no del reloj: el mismo fotograma sale igual en la vista previa
+// y en el render (como las estelas de los buques, src/estelas.ts). Cada efecto devuelve un grupo de Three.js y una
+// función actualizar(t).
+//
+// Lenguaje de color (coherente con los bloques del atlas, que solo tiñen la traza en el suelo):
+// - Ataque (cohete, misil balístico o de crucero): núcleo blanco cálido → naranja; humo pardo cálido.
+// - Defensa (interceptor): núcleo blanco → cian frío; humo blanco limpio.
+// - Impacto: destello blanco amarillento, fuego naranja, onda de choque crema, huella parda.
+// - Intercepción: destello blanco con filo cian y chispas naranjas (los restos del atacante).
+// - Traza en el suelo (proyección del vuelo): discontinua, en el color del bloque del que dispara.
+import * as THREE from 'three';
+import {ALTO_MESA, ALTO_SUPER_HEAVY, lanzadorCupula, MOTORES_SUPER_HEAVY, pilaStarship, radarCupula, tamir,
+  torreLanzamiento} from './modelos-nuevos';
+
+export const PALETA_ATAQUE = {
+  ataque: {nucleo: '#FFF0C8', brillo: '#FF8A3D', humo: '#8F857C'},
+  defensa: {nucleo: '#F4FCFF', brillo: '#7FD6FF', humo: '#E2E7EA'},
+  impacto: {destello: '#FFF4D6', fuego: '#FF6A2B', anillo: '#FFF1DC', huella: '#2E2620'},
+  bloques: {comunista: '#9E1B32', occidente: '#1F4B8E', adversario: '#E29D64', bloque: '#DD2736'},
+} as const;
+
+/**
+ * Píxeles por unidad de mundo a distancia 1 (lo que mide una partícula). Lo fija quien pinta, una vez por fotograma:
+ * con una cámara de perspectiva, alto_px / 2 · proyección[1][1]. Es compartido por todas las partículas.
+ */
+export const FOCO_PARTICULAS = {value: 800};
+export const fijarFoco = (camara: THREE.Camera, altoPx: number) => {
+  FOCO_PARTICULAS.value = (altoPx / 2) * camara.projectionMatrix.elements[5];
+};
+
+export type Efecto = {grupo: THREE.Group; actualizar: (t: number) => void; liberar: () => void};
+
+// ── Utilidades ──────────────────────────────────────────────────────────────────
+
+const lin = (hex: string) => new THREE.Color(hex);
+const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
+const suave = (a: number, b: number, x: number) => {
+  const k = clamp01((x - a) / (b - a));
+  return k * k * (3 - 2 * k);
+};
+/** Azar reproducible por índice (el mismo fotograma, las mismas partículas). */
+const azar = (i: number, k = 0) => {
+  const s = Math.sin(i * 127.1 + k * 311.7) * 43758.5453;
+  return s - Math.floor(s);
+};
+
+const texturas = new Map<string, THREE.Texture>();
+const lienzo = (clave: string, n: number, dibujar: (c: CanvasRenderingContext2D, n: number) => void) => {
+  let t = texturas.get(clave);
+  if (!t) {
+    const cv = document.createElement('canvas');
+    cv.width = cv.height = n;
+    dibujar(cv.getContext('2d')!, n);
+    t = new THREE.CanvasTexture(cv);
+    texturas.set(clave, t);
+  }
+  return t;
+};
+
+/** Halo blanco de caída suave (destellos, brillo de toberas). */
+const texHalo = () => lienzo('halo', 128, (c, n) => {
+  const g = c.createRadialGradient(n / 2, n / 2, 0, n / 2, n / 2, n / 2);
+  g.addColorStop(0, 'rgba(255,255,255,1)');
+  g.addColorStop(0.15, 'rgba(255,255,255,0.8)');
+  g.addColorStop(0.4, 'rgba(255,255,255,0.25)');
+  g.addColorStop(1, 'rgba(255,255,255,0)');
+  c.fillStyle = g;
+  c.fillRect(0, 0, n, n);
+});
+
+/** Bocanada de humo: borde irregular y luz cocida desde arriba a la izquierda (el sol del atlas). */
+const texBocanada = () => lienzo('bocanada', 128, (c, n) => {
+  for (let k = 0; k < 9; k++) {
+    const a = (k / 9) * Math.PI * 2;
+    const r = n * (0.12 + 0.06 * azar(k, 3));
+    const x = n / 2 + Math.cos(a) * n * 0.17;
+    const y = n / 2 + Math.sin(a) * n * 0.17;
+    const g = c.createRadialGradient(x, y, 0, x, y, r * 1.6);
+    g.addColorStop(0, 'rgba(255,255,255,0.55)');
+    g.addColorStop(1, 'rgba(255,255,255,0)');
+    c.fillStyle = g;
+    c.fillRect(0, 0, n, n);
+  }
+  const g = c.createRadialGradient(n / 2, n / 2, 0, n / 2, n / 2, n * 0.42);
+  g.addColorStop(0, 'rgba(255,255,255,0.9)');
+  g.addColorStop(0.6, 'rgba(255,255,255,0.55)');
+  g.addColorStop(1, 'rgba(255,255,255,0)');
+  c.fillStyle = g;
+  c.fillRect(0, 0, n, n);
+  // Luz: el alfa queda; el color se oscurece hacia abajo a la derecha (en RGB, que el sombreador multiplica).
+  const d = c.getImageData(0, 0, n, n);
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    const i = (y * n + x) * 4;
+    const k = 0.72 + 0.28 * clamp01(1 - ((x + y) / (2 * n) - 0.25) * 1.4);
+    d.data[i] = d.data[i + 1] = d.data[i + 2] = Math.round(255 * k);
+  }
+  c.putImageData(d, 0, 0);
+});
+
+/** Anillo (onda de choque vista de frente en el aire). */
+const texAnillo = () => lienzo('anillo', 128, (c, n) => {
+  const g = c.createRadialGradient(n / 2, n / 2, n * 0.3, n / 2, n / 2, n / 2);
+  g.addColorStop(0, 'rgba(255,255,255,0)');
+  g.addColorStop(0.6, 'rgba(255,255,255,0.9)');
+  g.addColorStop(0.75, 'rgba(255,255,255,0.35)');
+  g.addColorStop(1, 'rgba(255,255,255,0)');
+  c.fillStyle = g;
+  c.fillRect(0, 0, n, n);
+});
+
+/** Disco de los 33 Raptor encendidos vistos desde abajo (blanco azulado en la boca, halo naranja). */
+const texMotores = () => lienzo('motores-33', 256, (c, n) => {
+  c.clearRect(0, 0, n, n);
+  const k = n / 2 / 4.6;
+  for (const [x, y] of MOTORES_SUPER_HEAVY) {
+    const px = n / 2 + x * k;
+    const py = n / 2 + y * k;
+    const g = c.createRadialGradient(px, py, 0, px, py, 0.95 * k);
+    g.addColorStop(0, 'rgba(255,255,255,1)');
+    g.addColorStop(0.45, 'rgba(255,236,200,0.95)');
+    g.addColorStop(1, 'rgba(255,150,60,0)');
+    c.fillStyle = g;
+    c.fillRect(px - k, py - k, 2 * k, 2 * k);
+  }
+});
+
+// ── Sombreadores ────────────────────────────────────────────────────────────────
+
+const ESTELA_VERT = /* glsl */ `
+attribute vec3 aRadial;
+attribute float aU;
+uniform float uCabeza;
+uniform float uDur;
+uniform float uExtra;
+uniform float uR0;
+uniform float uCrece;
+uniform vec3 uViento;
+varying float vEdad;
+varying vec3 vN;
+varying vec3 vV;
+varying vec3 vNw;
+void main() {
+  // Edad del humo en este punto: segundos desde que pasó la cabeza (el tiempo del vuelo va de 0 a 1 en uDur s).
+  float edad = (uCabeza - aU) * uDur + uExtra;
+  vEdad = edad;
+  float e = max(edad, 0.0);
+  float r = uR0 + uCrece * sqrt(e);
+  vec3 p = position + aRadial * r + uViento * e;
+  vec4 mv = modelViewMatrix * vec4(p, 1.0);
+  vN = normalize(normalMatrix * aRadial);
+  vV = normalize(-mv.xyz);
+  vNw = aRadial;
+  gl_Position = projectionMatrix * mv;
+}`;
+
+const ESTELA_FRAG = /* glsl */ `
+uniform vec3 uColor;
+uniform vec3 uColorViejo;
+uniform float uOp;
+uniform float uVida;
+uniform float uEntrada;
+uniform float uBorde;
+uniform float uLuz;
+uniform float uLuzPropia;
+varying float vEdad;
+varying vec3 vN;
+varying vec3 vV;
+varying vec3 vNw;
+void main() {
+  if (vEdad < 0.0) discard;
+  float a = uOp * exp(-vEdad / uVida) * smoothstep(0.0, uEntrada, vEdad + 0.0001);
+  // Borde blando: el tubo se ve como humo (más denso en el centro de la vista), no como una manguera.
+  float f = abs(dot(normalize(vN), normalize(vV)));
+  a *= pow(f, uBorde);
+  vec3 col = mix(uColor, uColorViejo, 1.0 - exp(-vEdad / (uVida * 0.6)));
+  // Luz del sol del atlas (sureste, alto) sobre el humo, muy atenuada.
+  float sol = max(dot(normalize(vNw), normalize(vec3(0.39, -0.39, 1.0))), 0.0);
+  col *= mix(1.0, 0.78 + 0.32 * sol, uLuz);
+  // Luz propia (rastro de fuego): color premultiplicado y poca opacidad, se suma al fondo sin taparlo y conserva su
+  // tono también sobre la tierra clara del atlas (la mezcla aditiva pura lo quemaba a blanco).
+  // El paso a sRGB se hace antes de premultiplicar: después, los bordes tenues salían aclarados (discos duros).
+  vec3 srgb = linearToOutputTexel(vec4(col, 1.0)).rgb;
+  gl_FragColor = uLuzPropia > 0.5 ? vec4(srgb * a, a * 0.5) : vec4(srgb, a);
+}`;
+
+const PART_VERT = /* glsl */ `
+attribute float aTam;
+attribute vec4 aColor;
+uniform float uFoco;
+varying vec4 vC;
+void main() {
+  vC = aColor;
+  vec4 mv = modelViewMatrix * vec4(position, 1.0);
+  gl_Position = projectionMatrix * mv;
+  gl_PointSize = aColor.a <= 0.002 ? 0.0 : aTam * uFoco / max(gl_Position.w, 0.0001);
+}`;
+
+const PART_FRAG = /* glsl */ `
+uniform sampler2D uMapa;
+uniform float uLuzPropia;
+varying vec4 vC;
+void main() {
+  vec4 t = texture2D(uMapa, gl_PointCoord);
+  float a = vC.a * t.a;
+  vec3 srgb = linearToOutputTexel(vec4(vC.rgb * t.rgb, 1.0)).rgb;
+  gl_FragColor = uLuzPropia > 0.5 ? vec4(srgb * a, a * 0.55) : vec4(srgb, a);
+}`;
+
+const PENACHO_VERT = /* glsl */ `
+varying float vY;
+varying float vF;
+varying vec2 vUv;
+void main() {
+  vY = -position.z; // 0 en la tobera, 1 al final del penacho (la geometría va de z = 0 a z = −1)
+  vUv = uv;
+  vec4 mv = modelViewMatrix * vec4(position, 1.0);
+  vec3 n = normalize(normalMatrix * normal);
+  vF = abs(dot(n, normalize(-mv.xyz)));
+  gl_Position = projectionMatrix * mv;
+}`;
+
+const PENACHO_FRAG = /* glsl */ `
+uniform float uT;
+uniform float uOp;
+uniform float uDiamantes;
+uniform vec3 uCaliente;
+uniform vec3 uTibio;
+varying float vY;
+varying float vF;
+varying vec2 vUv;
+void main() {
+  float y = clamp(vY, 0.0, 1.0);
+  // Parpadeo de la llama: ondas que bajan por el penacho, función del tiempo del proyecto.
+  float onda = 0.88 + 0.12 * sin(y * 34.0 - uT * 41.0 + vUv.x * 18.0) * sin(y * 13.0 - uT * 23.0);
+  float i = exp(-2.6 * y) * onda;
+  // Diamantes de choque (anillos brillantes) en el tramo cercano a la tobera.
+  i += uDiamantes * pow(abs(sin(y * 26.0)), 10.0) * (1.0 - smoothstep(0.0, 0.35, y));
+  vec3 col = mix(uCaliente, uTibio, smoothstep(0.02, 0.45, y));
+  float a = uOp * i * pow(vF, 0.9) * (1.0 - smoothstep(0.7, 1.0, y));
+  gl_FragColor = vec4(linearToOutputTexel(vec4(col, 1.0)).rgb * a, a * 0.6);
+}`;
+
+// ── Piezas de efecto ────────────────────────────────────────────────────────────
+
+/**
+ * Mezcla de «luz propia»: el sombreador da el color ya multiplicado por su alfa y una opacidad menor que ese peso, de
+ * modo que suma luz y sólo tapa un poco el fondo. Se lee igual de día (naranja sobre beis) que de noche (resplandor).
+ */
+const MEZCLA_LUZ = {blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
+  blendEquation: THREE.AddEquation} as const;
+
+/**
+ * Tubo de estela a lo largo de una trayectoria f(u), u ∈ [0, 1] = tiempo de vuelo normalizado (no longitud de arco):
+ * así la edad del humo de cada tramo sale exacta aunque la velocidad cambie (lenta en el apogeo de un arco balístico).
+ * Los marcos se transportan en paralelo (sin giros bruscos cuando la trayectoria pasa por la vertical).
+ */
+const geoEstela = (f: (u: number) => THREE.Vector3, n = 180, lados = 9) => {
+  const pos: number[] = [];
+  const rad: number[] = [];
+  const us: number[] = [];
+  const idx: number[] = [];
+  let normal: THREE.Vector3 | null = null;
+  for (let i = 0; i <= n; i++) {
+    const u = i / n;
+    const c = f(u);
+    const tg = f(Math.min(1, u + 0.5 / n)).sub(f(Math.max(0, u - 0.5 / n))).normalize();
+    if (!normal) {
+      const ref = Math.abs(tg.z) < 0.9 ? new THREE.Vector3(0, 0, 1) : new THREE.Vector3(1, 0, 0);
+      normal = new THREE.Vector3().crossVectors(tg, ref).normalize();
+    } else {
+      normal.addScaledVector(tg, -normal.dot(tg)).normalize();
+    }
+    const bin = new THREE.Vector3().crossVectors(tg, normal).normalize();
+    for (let k = 0; k < lados; k++) {
+      const a = (k / lados) * Math.PI * 2;
+      const r = normal.clone().multiplyScalar(Math.cos(a)).addScaledVector(bin, Math.sin(a));
+      pos.push(c.x, c.y, c.z);
+      rad.push(r.x, r.y, r.z);
+      us.push(u);
+    }
+  }
+  for (let i = 0; i < n; i++) for (let k = 0; k < lados; k++) {
+    const a = i * lados + k;
+    const b = i * lados + ((k + 1) % lados);
+    const c = a + lados;
+    const d = b + lados;
+    idx.push(a, b, d, a, d, c);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('aRadial', new THREE.Float32BufferAttribute(rad, 3));
+  geo.setAttribute('normal', new THREE.Float32BufferAttribute(rad, 3));
+  geo.setAttribute('aU', new THREE.Float32BufferAttribute(us, 1));
+  geo.setIndex(idx);
+  geo.computeBoundingSphere();
+  if (geo.boundingSphere) geo.boundingSphere.radius *= 4; // el humo se abre y deriva
+  return geo;
+};
+
+type OpcionesEstela = {
+  color: string; colorViejo?: string; op: number; r0: number; crece: number; vida: number; entrada?: number;
+  aditiva?: boolean; borde?: number; luz?: number; viento?: THREE.Vector3; dur: number;
+};
+const matEstela = (o: OpcionesEstela) => new THREE.ShaderMaterial({
+  vertexShader: ESTELA_VERT, fragmentShader: ESTELA_FRAG, transparent: true, depthWrite: false,
+  ...(o.aditiva ? MEZCLA_LUZ : {blending: THREE.NormalBlending}),
+  uniforms: {uLuzPropia: {value: o.aditiva ? 1 : 0},
+    uCabeza: {value: 0}, uDur: {value: o.dur}, uExtra: {value: 0}, uR0: {value: o.r0}, uCrece: {value: o.crece},
+    uViento: {value: o.viento ?? new THREE.Vector3()}, uColor: {value: lin(o.color)},
+    uColorViejo: {value: lin(o.colorViejo ?? o.color)}, uOp: {value: o.op}, uVida: {value: o.vida},
+    uEntrada: {value: o.entrada ?? 0.0001}, uBorde: {value: o.borde ?? 1.2}, uLuz: {value: o.luz ?? 0},
+  },
+});
+
+/** Sistema de partículas calculado en la CPU (pocos cientos): cada una es función de su índice y del tiempo. */
+type Particula = {p: THREE.Vector3; tam: number; c: THREE.Color; a: number};
+const particulas = (n: number, textura: THREE.Texture, luz: boolean) => {
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(n * 3), 3));
+  geo.setAttribute('aTam', new THREE.Float32BufferAttribute(new Float32Array(n), 1));
+  geo.setAttribute('aColor', new THREE.Float32BufferAttribute(new Float32Array(n * 4), 4));
+  const mat = new THREE.ShaderMaterial({
+    vertexShader: PART_VERT, fragmentShader: PART_FRAG, transparent: true, depthWrite: false,
+    ...(luz ? MEZCLA_LUZ : {blending: THREE.NormalBlending}),
+    uniforms: {uFoco: FOCO_PARTICULAS, uMapa: {value: textura}, uLuzPropia: {value: luz ? 1 : 0}},
+  });
+  const puntos = new THREE.Points(geo, mat);
+  puntos.frustumCulled = false;
+  const q: Particula = {p: new THREE.Vector3(), tam: 0, c: new THREE.Color(), a: 0};
+  const fijar = (f: (i: number, q: Particula) => void) => {
+    const pos = geo.attributes.position as THREE.BufferAttribute;
+    const tam = geo.attributes.aTam as THREE.BufferAttribute;
+    const col = geo.attributes.aColor as THREE.BufferAttribute;
+    for (let i = 0; i < n; i++) {
+      q.a = 0;
+      q.tam = 0;
+      f(i, q);
+      pos.setXYZ(i, q.p.x, q.p.y, q.p.z);
+      tam.setX(i, q.tam);
+      col.setXYZW(i, q.c.r, q.c.g, q.c.b, clamp01(q.a));
+    }
+    pos.needsUpdate = tam.needsUpdate = col.needsUpdate = true;
+  };
+  return {puntos, fijar};
+};
+
+/**
+ * Destello: una sola partícula de luz propia (halo o anillo) que mira siempre a la cámara. fijar(posición en el marco
+ * de su grupo, diámetro en unidades de mundo, opacidad).
+ */
+const destello = (color: string, textura: THREE.Texture = texHalo(), sinProfundidad = false) => {
+  const p = particulas(1, textura, true);
+  // Pegado al suelo, el halo se cortaba en recta contra el plano del mapa: sin prueba de profundidad es luz encima.
+  if (sinProfundidad) (p.puntos.material as THREE.Material).depthTest = false;
+  const c = lin(color);
+  const en = new THREE.Vector3();
+  let tam = 0;
+  let op = 0;
+  const fijar = (pos: THREE.Vector3 | null, diametro: number, opacidad: number) => {
+    if (pos) en.copy(pos);
+    tam = diametro;
+    op = opacidad;
+    p.fijar((_, q) => {
+      q.p.copy(en);
+      q.tam = tam;
+      q.c.copy(c);
+      q.a = op;
+    });
+  };
+  return {obj: p.puntos, fijar};
+};
+
+/** Penacho de escape: dos conos aditivos (núcleo blanco corto y llama naranja larga), de z = 0 a z = −1. */
+const penacho = (caliente: string, tibio: string, diamantes = 0.35) => {
+  const g = new THREE.Group();
+  const capas: THREE.ShaderMaterial[] = [];
+  for (const [rBoca, rFin, largo, op] of [[1, 2.4, 1, 0.75], [0.7, 1.1, 0.45, 1.0]] as const) {
+    const geo = new THREE.CylinderGeometry(rBoca, rFin, 1, 24, 16, true).rotateX(Math.PI / 2).translate(0, 0, -0.5);
+    const m = new THREE.ShaderMaterial({
+      vertexShader: PENACHO_VERT, fragmentShader: PENACHO_FRAG, transparent: true, depthWrite: false,
+      ...MEZCLA_LUZ, side: THREE.DoubleSide,
+      uniforms: {uT: {value: 0}, uOp: {value: op}, uDiamantes: {value: largo < 1 ? diamantes : 0},
+        uCaliente: {value: lin(caliente)}, uTibio: {value: lin(tibio)}},
+    });
+    m.userData.op = op;
+    const o = new THREE.Mesh(geo, m);
+    o.scale.z = largo;
+    o.userData.largo = largo;
+    o.frustumCulled = false;
+    g.add(o);
+    capas.push(m);
+  }
+  /** r: radio en la tobera; largo: del penacho; ancho: factor de apertura; op: intensidad. */
+  const fijar = (t: number, r: number, largo: number, ancho: number, op: number) => {
+    g.visible = op > 0.01;
+    g.children.forEach((o, k) => {
+      o.scale.set(r * (k ? 1 : ancho), r * (k ? 1 : ancho), largo * (o.userData.largo as number));
+      const m = capas[k];
+      m.uniforms.uT.value = t;
+      m.uniforms.uOp.value = (m.userData.op as number) * op;
+    });
+  };
+  return {grupo: g, fijar};
+};
+
+/** Cinta plana en el suelo (traza discontinua del vuelo), revelada hasta la cabeza. */
+const TRAZA_FRAG = /* glsl */ `
+uniform vec3 uColor;
+uniform float uCabeza;
+uniform float uOp;
+uniform float uPaso;
+varying float vU;
+void main() {
+  if (vU > uCabeza) discard;
+  if (fract(vU * uPaso) > 0.55) discard;
+  gl_FragColor = vec4(uColor, uOp);
+  #include <colorspace_fragment>
+}`;
+const trazaSuelo = (f: (u: number) => THREE.Vector3, ancho: number, color: string, largo: number) => {
+  const n = 160;
+  const pos: number[] = [];
+  const us: number[] = [];
+  const idx: number[] = [];
+  for (let i = 0; i <= n; i++) {
+    const u = i / n;
+    const a = f(u).setZ(0);
+    const b = f(Math.min(1, u + 1 / n)).setZ(0);
+    if (i === n) b.copy(a).add(a.clone().sub(f(u - 1 / n).setZ(0)));
+    const d = b.sub(a).normalize();
+    const nx = -d.y * ancho / 2;
+    const ny = d.x * ancho / 2;
+    pos.push(a.x + nx, a.y + ny, 0, a.x - nx, a.y - ny, 0);
+    us.push(u, u);
+    if (i < n) idx.push(2 * i, 2 * i + 1, 2 * i + 3, 2 * i, 2 * i + 3, 2 * i + 2);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('aU', new THREE.Float32BufferAttribute(us, 1));
+  geo.setIndex(idx);
+  const mat = new THREE.ShaderMaterial({
+    vertexShader: 'attribute float aU; varying float vU; void main(){ vU = aU; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: TRAZA_FRAG, transparent: true, depthWrite: false, side: THREE.DoubleSide,
+    uniforms: {uColor: {value: lin(color)}, uCabeza: {value: 0}, uOp: {value: 0.7}, uPaso: {value: largo / (ancho * 7)}},
+  });
+  const o = new THREE.Mesh(geo, mat);
+  o.position.z = ancho * 0.05;
+  o.renderOrder = -2;
+  return o;
+};
+
+// ── Trayectorias ────────────────────────────────────────────────────────────────
+
+/**
+ * Arco balístico: avance horizontal uniforme y altura parabólica en el tiempo (la cabeza frena en el apogeo y cae
+ * acelerando), con la altura del apogeo dada.
+ */
+export const trayectoriaBalistica = (desde: THREE.Vector3, hasta: THREE.Vector3, apogeo: number) => (u: number) =>
+  new THREE.Vector3().lerpVectors(desde, hasta, u).setZ(desde.z + (hasta.z - desde.z) * u + 4 * apogeo * u * (1 - u));
+
+/**
+ * Misil de crucero: a ras de suelo (altura constante y baja) por los puntos de paso, con subida tras el lanzamiento y,
+ * al final, el «pop-up» (sube y pica sobre el blanco). Velocidad constante (longitud de arco).
+ */
+export const trayectoriaCrucero = (puntos: THREE.Vector3[], altura: number, popUp = altura * 3) => {
+  const curva = new THREE.CatmullRomCurve3(puntos.map((p) => p.clone().setZ(0)), false, 'centripetal');
+  return (u: number) => {
+    const p = curva.getPointAt(clamp01(u));
+    const subida = suave(0, 0.06, u);
+    const pico = Math.sin(Math.PI * clamp01((u - 0.88) / 0.12)) * popUp * (u < 0.97 ? 1 : 0.6);
+    const picado = u > 0.95 ? 1 - suave(0.95, 1, u) : 1;
+    p.z = (altura * subida + pico) * picado;
+    return p;
+  };
+};
+
+/**
+ * Interceptor: sale de la boca hacia `dir` (casi vertical) y curva hasta el punto de encuentro, al que llega desde
+ * abajo (Bézier cúbica). Acelera en la fase de empuje: avance s = u^1,35.
+ */
+export const trayectoriaInterceptor = (boca: THREE.Vector3, dir: THREE.Vector3, encuentro: THREE.Vector3) => {
+  const d = boca.distanceTo(encuentro);
+  const p1 = boca.clone().addScaledVector(dir.clone().normalize(), d * 0.5);
+  const horiz = encuentro.clone().sub(boca).setZ(0);
+  const p2 = encuentro.clone().addScaledVector(horiz, -0.18).add(new THREE.Vector3(0, 0, -d * 0.22));
+  const c = new THREE.CubicBezierCurve3(boca.clone(), p1, p2, encuentro.clone());
+  return (u: number) => c.getPointAt(Math.pow(clamp01(u), 1.35));
+};
+
+// ── Misil en vuelo ──────────────────────────────────────────────────────────────
+
+export type OpcionesVuelo = {
+  trayectoria: (u: number) => THREE.Vector3;
+  inicio: number;
+  duracion: number;
+  /** 'ataque' (cohete, balístico, crucero) o 'defensa' (interceptor). */
+  papel: 'ataque' | 'defensa';
+  /** Largo del misil en unidades de mundo (el resto del efecto escala con él). */
+  escala: number;
+  /** Fracción del vuelo a la que se corta (intercepción). 1 = llega al final. */
+  fin?: number;
+  /** Modelo de la cabeza (morro hacia +y). Por defecto, un cohete genérico. */
+  modelo?: THREE.Object3D;
+  /** Color del bloque que dispara: pinta la traza discontinua en el suelo. */
+  bloque?: string;
+  /** Cuánto dura el humo (s). */
+  vidaHumo?: number;
+  viento?: THREE.Vector3;
+  /** Opacidad de la línea fina del arco completo (0 = sin ella). */
+  arco?: number;
+};
+
+/** Cohete genérico (Grad/Qassam o misil balístico simplificado): cuerpo claro, ojiva oscura, cuatro aletas. */
+const coheteGenerico = () => {
+  const g = new THREE.Group();
+  const cuerpo = new THREE.LatheGeometry([[0, 0.05], [0.05, 0.06], [0.8, 0.06], [0.93, 0.035], [1, 0.002]]
+    .map(([y, r]) => new THREE.Vector2(r, y)), 10);
+  g.add(new THREE.Mesh(cuerpo, new THREE.MeshStandardMaterial({color: '#B9B3A6', roughness: 0.7, flatShading: true})));
+  for (let k = 0; k < 4; k++) {
+    const a = new THREE.Mesh(new THREE.BoxGeometry(0.004, 0.14, 0.09), new THREE.MeshStandardMaterial({color: '#6B665C'}));
+    a.position.set(Math.cos((k * Math.PI) / 2) * 0.09, 0.07, Math.sin((k * Math.PI) / 2) * 0.09);
+    a.rotation.y = -(k * Math.PI) / 2;
+    g.add(a);
+  }
+  return g;
+};
+
+export const vueloMisil = (o: OpcionesVuelo): Efecto => {
+  const grupo = new THREE.Group();
+  const pal = o.papel === 'ataque' ? PALETA_ATAQUE.ataque : PALETA_ATAQUE.defensa;
+  const e = o.escala;
+  const fin = o.fin ?? 1;
+  const f = o.trayectoria;
+  const geo = geoEstela(f, 200, 9);
+  // Humo: se abre con la raíz de la edad y deriva con el viento; se borra en ~vida s.
+  const vida = o.vidaHumo ?? (o.papel === 'ataque' ? 4 : 3);
+  const humo = new THREE.Mesh(geo, matEstela({color: o.papel === 'ataque' ? '#E3D2BA' : '#F2FAFD', colorViejo: pal.humo,
+    op: o.papel === 'ataque' ? 0.5 : 0.55, r0: e * 0.05, crece: e * 0.16, vida, entrada: 0.15, borde: 1.6, luz: 1,
+    viento: o.viento, dur: o.duracion}));
+  // Rastro caliente: luz propia, del blanco de la tobera al color del papel (el «trazo de fuego» de las fotos
+  // nocturnas). Dura ~1 s: es lo que distingue a simple vista el atacante (naranja) del interceptor (cian).
+  const fuego = new THREE.Mesh(geo, matEstela({color: pal.nucleo, colorViejo: pal.brillo, op: 1, r0: e * 0.03,
+    crece: e * 0.02, vida: o.papel === 'ataque' ? 1.4 : 1.1, aditiva: true, borde: 0.6, dur: o.duracion}));
+  // Arco: línea fina y persistente del color del papel, para que la trayectoria entera se lea en el mapa.
+  const arco = new THREE.Mesh(geo, matEstela({color: pal.brillo, op: o.arco ?? 0.55, r0: e * 0.012, crece: 0,
+    vida: 1e6, borde: 0, dur: o.duracion}));
+  arco.visible = (o.arco ?? 0.55) > 0;
+  for (const m of [arco, humo, fuego]) {
+    m.frustumCulled = false;
+    grupo.add(m);
+  }
+  const cabeza = new THREE.Group();
+  const modelo = o.modelo ?? coheteGenerico();
+  modelo.scale.multiplyScalar(e);
+  cabeza.add(modelo);
+  const llama = penacho(pal.nucleo, pal.brillo, 0.2);
+  llama.grupo.rotation.x = -Math.PI / 2; // el penacho (eje −z) pasa a −y: la cola, en el marco del misil
+  cabeza.add(llama.grupo);
+  const halo = destello(pal.brillo);
+  cabeza.add(halo.obj);
+  grupo.add(cabeza);
+  const traza = o.bloque ? trazaSuelo(f, e * 0.1, o.bloque, f(0).distanceTo(f(1))) : null;
+  if (traza) grupo.add(traza);
+  // Sombra de la cabeza en el suelo (lee la altura del vuelo).
+  const sombra = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({map: texHalo(), color: '#000000',
+    transparent: true, opacity: 0.25, depthWrite: false}));
+  if (o.bloque) grupo.add(sombra);
+  const q = new THREE.Quaternion();
+  const Y = new THREE.Vector3(0, 1, 0);
+  const actualizar = (t: number) => {
+    const u = (t - o.inicio) / o.duracion;
+    grupo.visible = u > 0;
+    if (u <= 0) return;
+    const uc = Math.min(u, fin);
+    const extra = Math.max(0, (u - fin) * o.duracion);
+    for (const m of [arco, humo, fuego]) {
+      const un = (m.material as THREE.ShaderMaterial).uniforms;
+      un.uCabeza.value = uc;
+      un.uExtra.value = extra;
+    }
+    // El arco se borra en unos segundos tras el final del vuelo.
+    (arco.material as THREE.ShaderMaterial).uniforms.uOp.value = (o.arco ?? 0.55) * Math.exp(-extra / 5);
+    const vuela = u < fin;
+    cabeza.visible = vuela;
+    if (traza) (traza.material as THREE.ShaderMaterial).uniforms.uCabeza.value = uc;
+    if (traza) (traza.material as THREE.ShaderMaterial).uniforms.uOp.value = 0.85 * Math.exp(-extra / 6);
+    sombra.visible = vuela;
+    if (!vuela) return;
+    const p = f(uc);
+    const tg = f(Math.min(1, uc + 0.004)).sub(f(Math.max(0, uc - 0.004))).normalize();
+    cabeza.position.copy(p);
+    cabeza.quaternion.copy(q.setFromUnitVectors(Y, tg));
+    // El punto de mira va en el morro: el modelo se retrasa un largo para que la cola coincida con la estela.
+    modelo.position.set(0, 0, 0);
+    const parpadeo = 0.85 + 0.15 * Math.sin(t * 57) * Math.sin(t * 31);
+    llama.fijar(t, e * 0.05, e * 0.75 * parpadeo, 1, 1);
+    halo.fijar(new THREE.Vector3(0, -e * 0.05, 0), e * 1.3 * parpadeo, 0.95);
+    sombra.position.set(p.x, p.y, e * 0.02);
+    const s = e * (0.5 + 0.02 * p.z / e);
+    sombra.scale.set(s, s, 1);
+    (sombra.material as THREE.MeshBasicMaterial).opacity = 0.28 / (1 + p.z / (e * 20));
+  };
+  return {grupo, actualizar, liberar: () => liberar(grupo)};
+};
+
+// ── Impacto ─────────────────────────────────────────────────────────────────────
+
+/**
+ * Impacto en el suelo: destello (0,1 s), bola de fuego que crece y se apaga (0,8 s), onda de choque en el suelo que se
+ * abre y se desvanece (1,2 s), chispas y cascotes en parábola, columna de humo que sube y huella oscura que se queda.
+ * `escala` = radio final de la onda de choque.
+ */
+export const impacto = (en: THREE.Vector3, inicio: number, escala: number): Efecto => {
+  const grupo = new THREE.Group();
+  grupo.position.copy(en);
+  const pal = PALETA_ATAQUE.impacto;
+  const luz = destello(pal.destello, texHalo(), true);
+  grupo.add(luz.obj);
+  // Huella: mancha parda en el suelo.
+  const huella = new THREE.Mesh(new THREE.CircleGeometry(escala * 0.35, 32), new THREE.MeshBasicMaterial({map: texHalo(),
+    color: pal.huella, transparent: true, opacity: 0, depthWrite: false}));
+  huella.position.z = escala * 0.004;
+  grupo.add(huella);
+  // Onda de choque: anillo plano con filo nítido por fuera y degradado por dentro.
+  const onda = new THREE.Mesh(new THREE.RingGeometry(0.82, 1, 64), new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false,
+    vertexShader: 'varying vec2 vP; void main(){ vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: `uniform vec3 uColor; uniform float uOp; varying vec2 vP;
+      void main(){ float r = length(vP); float a = uOp * smoothstep(0.82, 0.985, r) * (1.0 - smoothstep(0.985, 1.0, r));
+      gl_FragColor = vec4(uColor, a);
+      #include <colorspace_fragment>
+      }`,
+    uniforms: {uColor: {value: lin(pal.anillo)}, uOp: {value: 0}},
+  }));
+  onda.position.z = escala * 0.006;
+  grupo.add(onda);
+  // Bola de fuego (partículas aditivas) y humo (bocanadas).
+  const fuego = particulas(40, texHalo(), true);
+  const humo = particulas(60, texBocanada(), false);
+  const chispas = particulas(50, texHalo(), true);
+  grupo.add(humo.puntos, fuego.puntos, chispas.puntos);
+  (fuego.puntos.material as THREE.Material).depthTest = false;
+  fuego.puntos.renderOrder = 2;
+  luz.obj.renderOrder = 3;
+  const cFuego = lin(pal.fuego);
+  const cCaliente = lin(pal.destello);
+  const actualizar = (t: number) => {
+    const s = t - inicio;
+    grupo.visible = s > 0;
+    if (s <= 0) return;
+    const a = (s < 0.04 ? s / 0.04 : Math.exp(-(s - 0.04) / 0.13));
+    luz.fijar(new THREE.Vector3(0, 0, escala * 0.12), escala * (0.6 + 0.5 * clamp01(s / 0.15)), a);
+    const ro = escala * (1 - Math.exp(-s / 0.32));
+    onda.scale.set(ro, ro, 1);
+    (onda.material as THREE.ShaderMaterial).uniforms.uOp.value = 0.85 * (1 - suave(0.15, 1.3, s));
+    (huella.material as THREE.MeshBasicMaterial).opacity = 0.42 * suave(0.05, 0.6, s);
+    fuego.fijar((i, q) => {
+      const v = escala * (0.08 + 0.18 * azar(i, 1));
+      const az = azar(i, 2) * Math.PI * 2;
+      const el = azar(i, 3) * 1.2;
+      const d = v * (1 - Math.exp(-s / 0.25));
+      q.p.set(Math.cos(az) * Math.cos(el) * d, Math.sin(az) * Math.cos(el) * d, Math.sin(el) * d + escala * 0.06 + s * escala * 0.08);
+      q.tam = escala * (0.12 + 0.12 * azar(i, 4)) * (0.6 + suave(0, 0.3, s));
+      q.c.copy(cCaliente).lerp(cFuego, suave(0.05, 0.4, s));
+      q.a = 0.9 * Math.exp(-s / (0.35 + 0.25 * azar(i, 5)));
+    });
+    humo.fijar((i, q) => {
+      const nace = 0.12 + azar(i, 1) * 0.5;
+      const e = s - nace;
+      if (e <= 0) return;
+      const az = azar(i, 2) * Math.PI * 2;
+      const rr = escala * 0.12 * Math.sqrt(azar(i, 3)) * (1 + e * 0.5);
+      q.p.set(Math.cos(az) * rr + e * escala * 0.03, Math.sin(az) * rr, escala * (0.05 + e * (0.1 + 0.08 * azar(i, 4))));
+      q.tam = escala * (0.12 + 0.07 * e) * (0.8 + 0.4 * azar(i, 5));
+      const g = 0.35 + 0.2 * azar(i, 6);
+      q.c.setRGB(g, g * 0.95, g * 0.9);
+      q.a = 0.75 * suave(0, 0.25, e) * Math.exp(-e / 3.5);
+    });
+    chispas.fijar((i, q) => {
+      const az = azar(i, 7) * Math.PI * 2;
+      const el = 0.3 + azar(i, 8) * 1.1;
+      const v = escala * (0.6 + 0.9 * azar(i, 9));
+      const g = escala * 2.2;
+      q.p.set(Math.cos(az) * Math.cos(el) * v * s, Math.sin(az) * Math.cos(el) * v * s,
+        Math.max(0, Math.sin(el) * v * s - 0.5 * g * s * s));
+      q.tam = escala * 0.035;
+      q.c.copy(cCaliente).lerp(cFuego, suave(0, 0.5, s));
+      q.a = Math.exp(-s / 0.45) * (q.p.z > 0 || s < 0.05 ? 1 : 0);
+    });
+  };
+  return {grupo, actualizar, liberar: () => liberar(grupo)};
+};
+
+// ── Intercepción ────────────────────────────────────────────────────────────────
+
+/**
+ * Intercepción en el aire: destello blanco con filo cian, anillo que se abre (0,4 s), esfera de chispas (blancas que
+ * pasan a naranja: los restos del cohete), cascotes que caen y una bocanada de humo gris que queda flotando.
+ * `escala` = radio del estallido.
+ */
+export const intercepcion = (en: THREE.Vector3, inicio: number, escala: number): Efecto => {
+  const grupo = new THREE.Group();
+  grupo.position.copy(en);
+  const pal = PALETA_ATAQUE;
+  const luz = destello(pal.defensa.nucleo);
+  const filo = destello(pal.defensa.brillo);
+  const anillo = destello(pal.defensa.brillo, texAnillo());
+  grupo.add(filo.obj, luz.obj, anillo.obj);
+  const humo = particulas(36, texBocanada(), false);
+  const chispas = particulas(90, texHalo(), true);
+  const cascotes = particulas(14, texHalo(), true);
+  grupo.add(humo.puntos, chispas.puntos, cascotes.puntos);
+  const blanco = lin('#FFFFFF');
+  const naranja = lin(pal.ataque.brillo);
+  const cian = lin(pal.defensa.brillo);
+  const actualizar = (t: number) => {
+    const s = t - inicio;
+    grupo.visible = s > 0;
+    if (s <= 0) return;
+    const a = s < 0.03 ? s / 0.03 : Math.exp(-(s - 0.03) / 0.16);
+    luz.fijar(null, escala * (0.6 + 0.4 * clamp01(s / 0.12)), a);
+    filo.fijar(null, escala * 1.8, 0.5 * Math.exp(-s / 0.3));
+    anillo.fijar(null, escala * 3 * (1 - Math.exp(-s / 0.18)), 0.9 * (1 - suave(0.05, 0.6, s)));
+    chispas.fijar((i, q) => {
+      // Esfera de Fibonacci: reparto uniforme sin grumos.
+      const k = (i + 0.5) / 90;
+      const el = Math.asin(1 - 2 * k);
+      const az = i * 2.39996;
+      const v = escala * (1.6 + 1.4 * azar(i, 1));
+      const d = v * (1 - Math.exp(-s / 0.35)) * 0.35;
+      q.p.set(Math.cos(az) * Math.cos(el) * d, Math.sin(az) * Math.cos(el) * d, Math.sin(el) * d - escala * 0.9 * s * s);
+      q.tam = escala * (0.07 + 0.05 * azar(i, 2));
+      q.c.copy(blanco).lerp(i % 3 ? naranja : cian, suave(0.05, 0.5, s));
+      q.a = Math.exp(-s / (0.5 + 0.4 * azar(i, 3)));
+    });
+    cascotes.fijar((i, q) => {
+      const az = azar(i, 4) * Math.PI * 2;
+      const v = escala * (0.4 + 0.6 * azar(i, 5));
+      q.p.set(Math.cos(az) * v * s * 0.6, Math.sin(az) * v * s * 0.6, -escala * 1.4 * s * s);
+      q.tam = escala * 0.09;
+      q.c.copy(naranja);
+      q.a = 0.9 * Math.exp(-s / 1.6) * suave(0.1, 0.3, s);
+    });
+    humo.fijar((i, q) => {
+      const e = s - 0.08 - azar(i, 1) * 0.2;
+      if (e <= 0) return;
+      const k = (i + 0.5) / 36;
+      const el = Math.asin(1 - 2 * k);
+      const az = i * 2.39996;
+      const d = escala * 0.55 * (1 - Math.exp(-e / 0.5)) * (0.6 + 0.4 * azar(i, 2));
+      q.p.set(Math.cos(az) * Math.cos(el) * d + e * escala * 0.08, Math.sin(az) * Math.cos(el) * d,
+        Math.sin(el) * d - e * escala * 0.05);
+      q.tam = escala * (0.26 + 0.08 * e);
+      const g = 0.55 + 0.12 * azar(i, 3);
+      q.c.setRGB(g, g, g * 1.02);
+      q.a = 0.45 * suave(0, 0.2, e) * Math.exp(-e / 4);
+    });
+  };
+  return {grupo, actualizar, liberar: () => liberar(grupo)};
+};
+
+// ── Lanzamiento de Starship ─────────────────────────────────────────────────────
+
+export type OpcionesLanzamiento = {
+  /** Centro de la plataforma (unidades de mundo). */
+  en: THREE.Vector3;
+  /** Unidades de mundo por metro. */
+  escala: number;
+  /** Segundo del encendido. */
+  inicio: number;
+  /** Con la torre y la mesa de lanzamiento. */
+  torre?: boolean;
+  /** Separación en caliente (s tras el despegue). Sin ella, no se separa. */
+  separacion?: number | null;
+  /** Rumbo del ascenso (grados, 0 = norte, horario). Por defecto, al este (el golfo, desde Starbase). */
+  rumbo?: number;
+};
+
+/** Cronología del lanzamiento (segundos desde el encendido). Comprimida para vídeo: ver el informe. */
+export const LANZAMIENTO = {despegue: 2.2, separacion: 24, fin: 40};
+
+/**
+ * Lanzamiento de Starship: encendido (resplandor de los 33 motores y del suelo, la nube de escape empieza a salir por
+ * debajo de la mesa), despegue (penacho largo con diamantes de choque, la nube rueda por el suelo), ascenso con giro
+ * de cabeceo y estela de humo, y separación en caliente (destello en el anillo; la nave enciende sus 6 motores y el
+ * propulsor gira para volver). Trayectoria estilizada: altitud 5 t² m y alcance 0,1 t^3,2 m (t desde el despegue).
+ */
+export const lanzamientoStarship = (o: OpcionesLanzamiento): Efecto => {
+  const grupo = new THREE.Group();
+  grupo.position.copy(o.en);
+  grupo.rotation.z = -(((o.rumbo ?? 90) - 90) * Math.PI) / 180;
+  const k = o.escala;
+  const local = new THREE.Group(); // en metros
+  local.scale.setScalar(k);
+  grupo.add(local);
+  const sep = o.separacion === undefined ? LANZAMIENTO.separacion : o.separacion;
+  if (o.torre !== false) {
+    const torre = torreLanzamiento();
+    torre.rotation.z = Math.PI; // al oeste del cohete: el cohete sube hacia el mar
+    local.add(torre);
+  }
+  const pila = pilaStarship();
+  const booster = pila.userData.booster as THREE.Group;
+  const nave = pila.userData.nave as THREE.Group;
+  local.add(pila);
+  const base = ALTO_MESA;
+  /** Posición de la base del propulsor (m) τ s después del despegue. */
+  const tray = (tau: number) => {
+    const t = Math.max(0, tau);
+    return new THREE.Vector3(0.1 * Math.pow(t, 3.2), 0, base + 5 * t * t);
+  };
+  const vel = (tau: number) => {
+    const t = Math.max(0.05, tau);
+    return new THREE.Vector3(0.32 * Math.pow(t, 2.2), 0, 10 * t).normalize();
+  };
+  // Penachos: el del propulsor (33 motores, 9 m de boca) y el de la nave (6 motores).
+  const pBooster = penacho('#FFF6DE', '#FF9A3C', 0.5);
+  const pNave = penacho('#FFF8E6', '#FFB25C', 0.3);
+  const pVuelta = penacho('#FFF6DE', '#FF9A3C', 0.3);
+  booster.add(pBooster.grupo);
+  nave.add(pNave.grupo);
+  booster.add(pVuelta.grupo);
+  // Disco de los 33 motores encendidos y halo bajo la base.
+  const disco = new THREE.Mesh(new THREE.CircleGeometry(4.6, 40).rotateX(Math.PI), new THREE.MeshBasicMaterial({map: texMotores(),
+    blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, side: THREE.DoubleSide}));
+  disco.position.z = -0.05;
+  booster.add(disco);
+  const haloBase = destello('#FFC37A');
+  booster.add(haloBase.obj);
+  const haloNave = destello('#FFD9A0');
+  nave.add(haloNave.obj);
+  const haloSep = destello('#FFB25C');
+  local.add(haloSep.obj);
+  // Resplandor del suelo bajo la mesa.
+  const suelo = new THREE.Mesh(new THREE.CircleGeometry(90, 40), new THREE.MeshBasicMaterial({map: texHalo(), color: lin('#FF9A4A'),
+    blending: THREE.AdditiveBlending, transparent: true, depthWrite: false}));
+  suelo.position.z = 0.8;
+  local.add(suelo);
+  // Estela de ascenso: tubo por la trayectoria (u = τ / fin).
+  const fin = LANZAMIENTO.fin;
+  const offNave = (tau: number) => (sep == null ? 0 : suave(sep, sep + 1.2, tau)) * ALTO_SUPER_HEAVY;
+  const trayEstela = (u: number) => {
+    const tau = u * fin;
+    return tray(tau).addScaledVector(vel(tau), offNave(tau));
+  };
+  const geo = geoEstela(trayEstela, 260, 12);
+  const estelaHumo = new THREE.Mesh(geo, matEstela({color: '#FBF7F0', colorViejo: '#D9D4CC', op: 0.75, r0: 7, crece: 7, vida: 28,
+    entrada: 0.4, borde: 1.4, luz: 1, viento: new THREE.Vector3(-1.2, 0.8, 0), dur: fin}));
+  const estelaFuego = new THREE.Mesh(geo, matEstela({color: '#FFE2A8', colorViejo: '#FF8A3D', op: 0.8, r0: 4, crece: 3, vida: 0.6,
+    aditiva: true, borde: 0.8, dur: fin}));
+  for (const m of [estelaHumo, estelaFuego]) {
+    m.frustumCulled = false;
+    local.add(m);
+  }
+  // Nube de escape en la base: 640 bocanadas que salen de debajo de la mesa y ruedan por el suelo.
+  const N = 640;
+  const nube = particulas(N, texBocanada(), false);
+  local.add(nube.puntos);
+  const naranja = lin('#FFB070');
+  const pos = new THREE.Vector3();
+  const q = new THREE.Quaternion();
+  const Z = new THREE.Vector3(0, 0, 1);
+  // Alabeo: las losetas (barlovento) miran al suroeste, de modo que en un 3/4 se ven acero y losetas a la vez.
+  const alabeo = new THREE.Quaternion().setFromAxisAngle(Z, -1.1);
+  const actualizar = (t: number) => {
+    const s = t - o.inicio; // desde el encendido
+    grupo.visible = true;
+    const tau = s - LANZAMIENTO.despegue; // desde el despegue
+    const empuje = suave(0, 1.2, s); // los motores suben a pleno empuje en ~1 s
+    const separado = sep != null && tau >= sep;
+    // Pila o etapas.
+    const pB = tray(tau);
+    const dB = vel(tau);
+    if (!separado) {
+      pila.position.copy(pB).setZ(pB.z);
+      pila.quaternion.copy(q.setFromUnitVectors(Z, tau > 0 ? dB : Z)).multiply(alabeo);
+      booster.position.set(0, 0, 0);
+      booster.quaternion.identity();
+      nave.position.set(0, 0, ALTO_SUPER_HEAVY);
+      nave.quaternion.identity();
+    } else {
+      const ds = tau - sep;
+      // La nave sigue la trayectoria nominal; el propulsor sigue por inercia, frena y gira 180° para volver.
+      pila.position.set(0, 0, 0);
+      pila.quaternion.identity();
+      const pN = tray(tau).addScaledVector(dB, ALTO_SUPER_HEAVY);
+      nave.position.copy(pN);
+      nave.quaternion.copy(q.setFromUnitVectors(Z, dB)).multiply(alabeo);
+      const p0 = tray(sep);
+      const d0 = vel(sep);
+      const v0 = tray(sep + 0.5).sub(tray(sep - 0.5)).length();
+      booster.position.copy(p0).addScaledVector(d0, v0 * ds * 0.55 - 6 * ds * ds).add(new THREE.Vector3(0, 0, -2 * ds * ds));
+      const giro = suave(0.4, 4, ds) * Math.PI;
+      booster.quaternion.copy(q.setFromUnitVectors(Z, d0)).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), -giro));
+    }
+    // Penacho del propulsor: corto al encender, largo al despegar; se abre con la altura (menos presión fuera).
+    const alt = Math.max(0, pB.z - base);
+    const apertura = 1 + Math.min(2.2, alt / 900);
+    const enciende = separado ? 0 : empuje;
+    const parp = 0.94 + 0.06 * Math.sin(t * 47) * Math.sin(t * 29);
+    pBooster.fijar(t, 4.3, (30 + 150 * suave(0.5, 3.5, s) + Math.min(120, alt * 0.05)) * parp, apertura, enciende);
+    (disco.material as THREE.MeshBasicMaterial).opacity = enciende;
+    haloBase.fijar(new THREE.Vector3(0, 0, -6), 40 * k * parp, 0.7 * enciende);
+    // Encendido de vuelta del propulsor (boostback), ya girado.
+    const ds = separado ? tau - (sep as number) : -1;
+    const vuelta = separado ? suave(3.2, 4.2, ds) : 0;
+    pVuelta.fijar(t, 3.2, 70 * parp, 1.6, vuelta);
+    // Nave: enciende al separarse (separación en caliente: un instante antes de soltar).
+    const enNave = sep != null ? suave(sep - 0.6, sep, tau) : 0;
+    pNave.fijar(t, 3.6, (40 + 60 * suave(sep ?? 0, (sep ?? 0) + 2, tau)) * parp, 1.4 + Math.min(1.5, alt / 1500), enNave);
+    haloNave.fijar(new THREE.Vector3(0, 0, -5), 30 * k, 0.7 * enNave);
+    // Destello del anillo caliente al separarse.
+    if (sep != null) {
+      const dsep = tau - sep + 0.6;
+      const a = dsep < 0 ? 0 : dsep < 0.2 ? dsep / 0.2 : Math.exp(-(dsep - 0.2) / 1.2);
+      // Entre las dos etapas: en la base de la nave (que, separada, va en el marco local).
+      const en = separado ? nave.position.clone().addScaledVector(vel(tau), -8) : tray(tau).addScaledVector(vel(tau), ALTO_SUPER_HEAVY);
+      haloSep.fijar(en, (50 + 40 * clamp01(dsep)) * k, a);
+    } else haloSep.fijar(null, 0, 0);
+    // Resplandor del suelo: fuerte con el cohete en la mesa, se apaga al subir.
+    (suelo.material as THREE.MeshBasicMaterial).opacity = 0.55 * empuje * Math.exp(-alt / 250);
+    suelo.visible = s > 0;
+    // Estela.
+    for (const m of [estelaHumo, estelaFuego]) {
+      const un = (m.material as THREE.ShaderMaterial).uniforms;
+      un.uCabeza.value = clamp01(tau / fin);
+      un.uExtra.value = Math.max(0, tau - fin);
+      m.visible = tau > 0.3;
+    }
+    (estelaFuego.material as THREE.ShaderMaterial).uniforms.uOp.value = separado ? 0.5 : 0.8;
+    // Nube: nace mientras el chorro toca el suelo (hasta ~ 6 s después del despegue).
+    nube.fijar((i, p) => {
+      const nace = 0.25 + Math.pow(azar(i, 1), 1.3) * (LANZAMIENTO.despegue + 6);
+      const e = s - nace;
+      if (e <= 0) return;
+      const az = azar(i, 2) * Math.PI * 2;
+      const rMax = 70 + 150 * Math.pow(azar(i, 3), 0.7);
+      const tauR = 1.8 + 2.4 * azar(i, 4);
+      const r = 8 + rMax * (1 - Math.exp(-e / tauR));
+      const sube = (2 + 5 * azar(i, 5)) * e + 18 * Math.pow(azar(i, 6), 2) * (1 - Math.exp(-e / 3));
+      pos.set(Math.cos(az) * r, Math.sin(az) * r, 4 + sube + 6 * azar(i, 7));
+      // Deriva con el viento del golfo (hacia el noroeste).
+      pos.x -= 0.8 * e;
+      pos.y += 0.6 * e;
+      p.p.copy(pos);
+      p.tam = Math.min(70, 12 + 5 * e + 14 * azar(i, 8)) * k;
+      const g = 0.86 + 0.1 * azar(i, 9);
+      p.c.setRGB(g, g * 0.985, g * 0.96);
+      // Teñida de naranja por el chorro mientras está cerca y los motores están cerca del suelo.
+      const tinte = enciende * Math.exp(-r / 60) * Math.exp(-alt / 150);
+      p.c.lerp(naranja, 0.7 * tinte);
+      p.a = 0.8 * suave(0, 0.4, e) * Math.exp(-e / 45);
+    });
+  };
+  return {grupo, actualizar, liberar: () => liberar(grupo)};
+};
+
+// ── Cúpula de Hierro ────────────────────────────────────────────────────────────
+
+export type Amenaza = {
+  /** Punto de lanzamiento y blanco del cohete (unidades de mundo, z = 0). */
+  desde: THREE.Vector3; hasta: THREE.Vector3;
+  /** Apogeo y duración del vuelo. */
+  apogeo: number; inicio: number; duracion: number;
+  /** Fracción del vuelo en que se intercepta; null = no se intercepta (cae en descampado: la batería no la ataca). */
+  intercepta: number | null;
+};
+
+export type OpcionesCupula = {
+  /** Posición de la batería (centro del despliegue). */
+  en: THREE.Vector3;
+  /** Unidades de mundo por metro para las piezas de la batería (exageradas para que se lean en el mapa). */
+  escalaPiezas: number;
+  /** Largo del cohete y del interceptor en el mapa (también exagerado). */
+  escalaMisil: number;
+  amenazas: Amenaza[];
+  /** Duración del vuelo del interceptor (s). */
+  vueloInterceptor?: number;
+  /** Bloque del atacante (traza en el suelo). */
+  bloque?: string;
+};
+
+/**
+ * Cúpula de Hierro: tres lanzadores de 20 Tamir y el radar EL/M-2084, cohetes entrantes en arco balístico y, para cada
+ * amenaza que cae sobre zona habitada, un Tamir que sale en curva y se encuentra con ella (estallido). Las que caen en
+ * descampado no se interceptan e impactan (así funciona el sistema: sólo ataca lo que amenaza).
+ */
+export const cupulaDeHierro = (o: OpcionesCupula): Efecto => {
+  const grupo = new THREE.Group();
+  const efectos: Efecto[] = [];
+  const ke = o.escalaPiezas;
+  const lanzadores: {boca: THREE.Vector3; dir: THREE.Vector3}[] = [];
+  const despliegue: [number, number, number][] = [[-70, 30, 20], [50, 60, -15], [10, -60, 5]];
+  for (const [x, y, rumbo] of despliegue) {
+    const l = lanzadorCupula();
+    l.position.set(o.en.x + x * ke, o.en.y + y * ke, o.en.z);
+    l.scale.setScalar(ke);
+    l.rotation.z = (rumbo * Math.PI) / 180;
+    grupo.add(l);
+    l.updateMatrixWorld(true);
+    const boca = (l.userData.boca as THREE.Vector3).clone().applyMatrix4(l.matrixWorld);
+    const dir = (l.userData.dir as THREE.Vector3).clone().applyQuaternion(l.quaternion);
+    lanzadores.push({boca, dir});
+  }
+  const radar = radarCupula();
+  radar.position.set(o.en.x - 20 * ke, o.en.y - 130 * ke, o.en.z);
+  radar.scale.setScalar(ke);
+  radar.rotation.z = Math.PI * 0.85;
+  grupo.add(radar);
+  const vi = o.vueloInterceptor ?? 2.4;
+  o.amenazas.forEach((a, i) => {
+    const tr = trayectoriaBalistica(a.desde, a.hasta, a.apogeo);
+    efectos.push(vueloMisil({trayectoria: tr, inicio: a.inicio, duracion: a.duracion, papel: 'ataque', escala: o.escalaMisil,
+      fin: a.intercepta ?? 1, bloque: o.bloque, vidaHumo: 5}));
+    if (a.intercepta == null) {
+      efectos.push(impacto(a.hasta, a.inicio + a.duracion, o.escalaMisil * 4));
+      return;
+    }
+    const tEnc = a.inicio + a.intercepta * a.duracion;
+    const pEnc = tr(a.intercepta);
+    const l = lanzadores[i % lanzadores.length];
+    const t = tamir();
+    efectos.push(vueloMisil({trayectoria: trayectoriaInterceptor(l.boca, l.dir, pEnc), inicio: tEnc - vi, duracion: vi,
+      papel: 'defensa', escala: o.escalaMisil * 0.8, modelo: wrap(t, 1 / 3), vidaHumo: 4}));
+    efectos.push(intercepcion(pEnc, tEnc, o.escalaMisil * 1.3));
+  });
+  for (const e of efectos) grupo.add(e.grupo);
+  return {grupo, actualizar: (t: number) => efectos.forEach((e) => e.actualizar(t)), liberar: () => liberar(grupo)};
+};
+
+/** Envuelve un modelo en metros para que mida 1 (el vuelo lo escala a su largo de mapa). */
+const wrap = (o: THREE.Object3D, k: number) => {
+  const g = new THREE.Group();
+  o.scale.setScalar(k);
+  // El Tamir tiene la tobera en y = 0: la cola queda en la cabeza de la estela, como el cohete genérico.
+  g.add(o);
+  return g;
+};
+
+/** Libera en la GPU geometrías y materiales del efecto (las texturas compartidas se quedan en su caché). */
+const liberar = (o: THREE.Object3D) => {
+  o.traverse((x) => {
+    const m = x as THREE.Mesh;
+    m.geometry?.dispose();
+    const mats = m.material ? (Array.isArray(m.material) ? m.material : [m.material]) : [];
+    for (const mt of mats) mt.dispose();
+  });
+};

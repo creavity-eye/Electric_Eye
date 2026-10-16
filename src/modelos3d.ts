@@ -8,6 +8,7 @@ import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {desfaseZoom} from './camara';
 import {REALES, TAMANO_RELATIVO} from './modelos-reales';
+import {NUEVOS} from './modelos-nuevos';
 import {animarEstela, crearEstela, crearSombra, POS_SOL, ponerSombra, siluetaSombra, SOL_AZIMUT} from './estelas';
 
 export type Modelo3d = {
@@ -333,6 +334,8 @@ const CONSTRUCTORES: Record<string, (m: Mats, d?: Modelo3d) => THREE.Group> = {
 
 // Las unidades usan los modelos con proporciones reales (src/modelos-reales.ts); las fichas y peanas, los de arriba.
 for (const [nombre, f] of Object.entries(REALES)) CONSTRUCTORES[nombre] = (m, d) => f({bando: d?.color ?? '#C74227'});
+// Piezas nuevas (src/modelos-nuevos.ts): Starship, Super Heavy, torre, lanzador y radar de la Cúpula de Hierro, Tamir.
+for (const [nombre, f] of Object.entries(NUEVOS)) CONSTRUCTORES[nombre] = () => f();
 CONSTRUCTORES.enjambre = (_m, d) => {
   const g = new THREE.Group();
   for (const [x, y] of [[0, 0.3], [-0.3, 0.05], [0.3, 0.05], [-0.15, -0.25], [0.15, -0.25]]) {
