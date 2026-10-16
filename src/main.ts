@@ -1550,6 +1550,21 @@ $('modal-cancelar').addEventListener('click', () => {
   avisar('Cancelando la exportación…');
 });
 
+// Borrador rápido: el mismo vídeo en segundo plano a 720p, ≤ 30 fps, sin desenfoque de movimiento ni supermuestreo, para
+// revisar ritmo y composición antes del render final (servidor/render.mjs, paraBorrador). Sin servidor no hay borrador.
+$('b-borrador').addEventListener('click', async () => {
+  if (reproduciendo) alternarPlay();
+  await estiloCargando;
+  const estimado = await estimarVideo(p, true);
+  try {
+    const job = await encargarVideo(structuredClone(p), anchoMarco(), vistaActualCamara(), true);
+    seguirVideo(job.id, avisar);
+    avisar(`Borrador encargado (${job.formato ?? '720p'}, tardará ${job.estimado?.texto ?? estimado?.texto ?? '?'}): se guarda en la carpeta de salidas con «borrador» en el nombre.`);
+  } catch {
+    avisar('El borrador rápido necesita el servidor local (Iniciar Electric Eye). Usa «Exportar vídeo».');
+  }
+});
+
 $('b-exportar').addEventListener('click', async () => {
   if (reproduciendo) alternarPlay();
   await estiloCargando;
@@ -1754,7 +1769,7 @@ iniciarPuente(async (accion, d) => {
       try {
         const actual = await estadoVideo();
         if (actual && faseSimple(actual.fase) === 'renderizando') return {...actual, fase: 'renderizando'};
-        const job = await encargarVideo(structuredClone(p), anchoMarco(), vistaActualCamara());
+        const job = await encargarVideo(structuredClone(p), anchoMarco(), vistaActualCamara(), Boolean(d.borrador));
         seguirVideo(job.id, avisar);
         return {...job, fase: 'renderizando', nota: `Render en segundo plano (tardará ${job.estimado?.texto ?? '?'}, ${job.estimado?.base ?? ''}): el usuario puede cerrar o cambiar de pestaña.` +
           (job.estimado?.largo ? ` AVISO: es largo. Para la próxima: ${job.estimado.sugerencias.map((x) => x.texto).join('; ')}. Si el usuario quiere, cancela con cancelar y relanza más barato.` : '')};

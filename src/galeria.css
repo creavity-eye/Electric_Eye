@@ -30,6 +30,7 @@ body:not([data-vista="editor"]) .barra > .nombre,
 body:not([data-vista="editor"]) .barra #b-chat,
 body:not([data-vista="editor"]) .barra #b-png,
 body:not([data-vista="editor"]) .barra #b-exportar,
+body:not([data-vista="editor"]) .barra #b-borrador,
 body:not([data-vista="editor"]) .chat { display: none; }
 body:not([data-vista="editor"]) .barra > .grupo.derecha { margin-left: auto; }
 

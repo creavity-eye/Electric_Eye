@@ -20,6 +20,7 @@ import {construirEstilo, escalaPuntos, fijarDetalleRelieve, paletaDe} from './es
 import {cargarFuentes, componerMapa, pintarOverlay} from './overlay';
 import {esReflejo, medirReflejo} from './reflejo';
 import type {Proyecto} from './proyecto';
+import {anotar, medir, medirAsync, perfilActivo, sincronizar} from './perfil';
 
 export type Progreso = (hecho: number, total: number, fase: string) => void;
 
@@ -182,6 +183,8 @@ class Renderizador {
   private fuenteRelieve = 'dem-detalle';
   /** Segundos de cada corte (para no mezclar planos en el desenfoque de movimiento). */
   readonly cortes: number[];
+  /** Perfil: repintados del mapa en el fotograma en curso. */
+  private rendersFotograma = 0;
 
   /**
    * `_anchoPedido` se ignora: antes era el ancho del marco del editor, que depende de la ventana, y con un marco de
@@ -215,6 +218,11 @@ class Renderizador {
     const forzado = q.get('antes') === '1' ? 1 : Number(q.get('ss'));
     this.ss = forzado === 1 || forzado === 2 ? forzado : conGpu() ? 2 : 1;
     if (q.get('antes') !== '1') this.relieve = fijarNivelDeDetalle(estilo, this.p, this.anchoCss, this.vistaFija);
+    // Sin transiciones de pintura. MapLibre anima 300 ms (de reloj, no del vídeo) cada setPaintProperty: fundidos de
+    // épocas y capas temáticas cambian opacidades en cada fotograma, y el mapa seguía repintando hasta acabar la transición
+    // antes de dar 'idle'. Con tarjeta gráfica eran ~18 repintados y ≥ 300 ms de espera por fotograma (medido contando
+    // los 'render' por fotograma con ?perfil=1). La imagen no cambia: se esperaba a 'idle', que ya era el valor final.
+    estilo.transition = {duration: 0, delay: 0};
     this.map = new maplibregl.Map({
       container: this.cont,
       style: estilo,
@@ -229,8 +237,18 @@ class Renderizador {
       maxPitch: 80,
     });
     this.map.setVerticalFieldOfView(CAMPO_VERTICAL);
+    if (perfilActivo) this.map.on('render', () => {
+      // Perfil (solo con ?perfil=1): repintados del mapa y por qué sigue repintando (lo que queda pendiente tras cada uno).
+      anotar('renders', 0);
+      this.rendersFotograma++;
+      const m = this.map as unknown as Record<string, unknown>;
+      const pend = ['_sourcesDirty', '_styleDirty', '_placementDirty', '_repaint'].filter((k) => m[k]);
+      if (!this.map.areTilesLoaded()) pend.push('teselas');
+      anotar('render.pendiente:' + (pend.join('+') || 'nada'), 0);
+    });
     // Sin alinear a píxel: era la causa del hervor (ver src/movimiento.ts).
     if (q.get('antes') !== '1' && q.get('alinear') !== '1') pintarSiempreEnMovimiento(this.map);
+    if (q.get('dibujarSiempre') !== '1') this.dibujarSoloListo();
     registrarImagenes(this.map);
     // Una tesela que falla (red, CORS) dispara 'error' pero no impide renderizar: solo se registra.
     this.map.on('error', (e) => console.warn('[exportar]', e.error?.message ?? e));
@@ -252,6 +270,49 @@ class Renderizador {
         ok();
       });
     });
+  }
+
+  /**
+   * Dibuja el mapa solo cuando está completo. Mientras esperaba a 'idle', MapLibre repintaba cada vez que llegaba una
+   * tesela o el trabajador devolvía datos: 4–5 dibujos enteros por fotograma (14–20 al cambiar de plano), y solo el
+   * último se usa (medido con ?perfil=1 en el reel de Irán: repintados/fotograma). Ahora esos repintados intermedios
+   * hacen su trabajo (cargar fuentes, colocar rótulos) pero no dibujan: el dibujo se hace una vez, cuando ya no queda
+   * nada pendiente. Si el repintado que da 'idle' no llegó a dibujar (algo quedó a medias), esperarListo fuerza uno.
+   */
+  private sinDibujar = false;
+  private forzarDibujo = false;
+  private dibujarSoloListo() {
+    const parchear = () => {
+      const m = this.map as unknown as {painter?: {render: (...a: unknown[]) => void; __eeListo?: boolean};
+        _sourcesDirty?: boolean; _styleDirty?: boolean; _placementDirty?: boolean; style?: {hasTransitions?: () => boolean}};
+      const pintor = m.painter;
+      if (!pintor || pintor.__eeListo) return;
+      const original = pintor.render.bind(pintor);
+      pintor.render = (...a: unknown[]) => {
+        const listo = this.map.loaded() && this.map.areTilesLoaded() && !m._sourcesDirty && !m._styleDirty && !m._placementDirty &&
+          !m.style?.hasTransitions?.();
+        if (!listo && !this.forzarDibujo) {
+          this.sinDibujar = true;
+          anotar('dibujosAplazados', 0);
+          return;
+        }
+        this.sinDibujar = false;
+        original(...a);
+      };
+      pintor.__eeListo = true;
+    };
+    parchear();
+    this.map.on('webglcontextrestored', parchear);
+  }
+
+  /** Repintado síncrono que dibuja sí o sí (aunque falten teselas). */
+  private dibujarYa() {
+    this.forzarDibujo = true;
+    try {
+      medir('redraw', () => this.map.redraw());
+    } finally {
+      this.forzarDibujo = false;
+    }
   }
 
   /**
@@ -302,50 +363,64 @@ class Renderizador {
     const cambia = fuente !== null && fuente !== this.fuenteRelieve;
     if (cambia) {
       this.verRelieve(null);
-      this.map.redraw();
+      this.dibujarYa(); // con dibujo, como antes: es un repintado por corte y así el asiento es el mismo
     }
-    if (v) this.map.jumpTo({center: v.centro, zoom: v.zoom + desfaseZoom((this.anchoCss * this.p.alto) / this.p.ancho), bearing: v.rumbo, pitch: v.inclinacion});
+    if (v) medir('jumpTo', () => this.map.jumpTo({center: v.centro, zoom: v.zoom + desfaseZoom((this.anchoCss * this.p.alto) / this.p.ancho), bearing: v.rumbo, pitch: v.inclinacion}));
     if (cambia) {
       this.verRelieve(fuente);
       this.fuenteRelieve = fuente;
     }
-    aplicarElementos(this.map, this.p, t);
-    await this.esperarListo();
+    medir('aplicarElementos', () => aplicarElementos(this.map, this.p, t));
+    this.rendersFotograma = 0;
+    await medirAsync('esperarListo', () => this.esperarListo());
+    sincronizar('gpu.mapa', this.map.getCanvas());
+    anotar(`repintados/fotograma=${this.rendersFotograma}`, 0);
     const {ctx, lienzo} = this;
     ctx.fillStyle = paletaDe(this.p.estilo, this.p.preset).espacio;
     ctx.fillRect(0, 0, lienzo.width, lienzo.height);
-    componerMapa(ctx, this.map.getCanvas(), lienzo.width, lienzo.height, this.p.opciones, this.p.estilo);
-    pintarOverlay(ctx, lienzo.width, lienzo.height, this.p, t, {datosEn: datosEnMapa(this.map), memoria: this.memoriaOverlay});
+    medir('componerMapa', () => componerMapa(ctx, this.map.getCanvas(), lienzo.width, lienzo.height, this.p.opciones, this.p.estilo));
+    sincronizar('gpu.componerMapa', lienzo);
+    medir('pintarOverlay', () => pintarOverlay(ctx, lienzo.width, lienzo.height, this.p, t, {datosEn: datosEnMapa(this.map), memoria: this.memoriaOverlay}));
+    sincronizar('gpu.overlay', lienzo);
   }
 
   private async esperarListo() {
     const m = this.map;
     const limite = performance.now() + 30000; // red caída o tesela que no llega: no bloquear para siempre
+    // ¿Acabó la espera con 'idle'? Entonces el último repintado ya tiene el estado final (MapLibre solo lo emite tras
+    // pintar sin nada pendiente: fuentes, estilo, colocación de rótulos) y el lienzo, con preserveDrawingBuffer, lo
+    // conserva. Repintar otra vez daba la misma imagen y costaba un dibujo entero más por fotograma (con SwiftShader,
+    // 8,8 s de 15,7 por fotograma en el reel de Irán a 640 px; con tarjeta gráfica, un pase más a 4K con supermuestreo).
+    let porIdle = false;
     for (;;) {
-      await new Promise<void>((ok) => {
+      porIdle = await new Promise<boolean>((ok) => {
         let hecho = false;
         let reloj = 0;
-        const fin = () => {
+        const fin = (idle: boolean) => {
           if (hecho) return;
           hecho = true;
           // Se quita el oyente que no llegó a saltar: si no, con la red caída se acumulaba uno por espera.
-          m.off('idle', fin);
+          m.off('idle', alIdle);
           window.clearTimeout(reloj);
-          ok();
+          ok(idle);
         };
-        m.once('idle', fin);
+        const alIdle = () => fin(true);
+        m.once('idle', alIdle);
         m.triggerRepaint();
-        reloj = window.setTimeout(fin, 4000);
+        anotar('vueltasIdle', 0);
+        reloj = window.setTimeout(() => fin(false), 4000);
       });
       if (m.loaded() && m.areTilesLoaded()) break;
+      porIdle = false;
       if (performance.now() > limite) {
         // Espera agotada de verdad (red caída o tesela que no llega): el render en segundo plano lo cuenta.
         (window as unknown as {eeTeselasAgotadas?: () => void}).eeTeselasAgotadas?.();
         break;
       }
     }
-    // Repintado síncrono: el lienzo refleja el último estado (iconos recién añadidos, datos nuevos).
-    m.redraw();
+    // Sin 'idle' (espera agotada) o si el último repintado no llegó a dibujar: repintado síncrono para que el lienzo
+    // refleje el último estado.
+    if (!porIdle || this.sinDibujar) this.dibujarYa();
   }
 
   estado() {
@@ -621,6 +696,8 @@ export const exportarVideo = async (
       } else {
         await r.fotograma(t);
       }
+      const a2 = performance.now();
+      anotar('fotogramaTotal', a2 - a);
       mctx.drawImage(r.lienzo, 0, 0, mini.width, mini.height);
       const px = mctx.getImageData(0, 0, mini.width, mini.height).data;
       if (previo) {
@@ -646,11 +723,17 @@ export const exportarVideo = async (
       }
       g2 = g1;
       g1 = g;
+      const a3 = performance.now();
+      anotar('analisisCalidad', a3 - a2);
       hojas.poner(r.lienzo, i, t);
       const b = performance.now();
+      anotar('hojas', b - a3);
       await fuente.add(t, 1 / p.fps);
+      anotar('codificar', performance.now() - b);
       console.debug(`[exportar] f${i} render ${(b - a).toFixed(0)} ms · codificar ${(performance.now() - b).toFixed(0)} ms`);
       progreso(i + 1, total, 'Renderizando');
+      // Diagnóstico (scripts de rendimiento): comparar los fotogramas exactos antes y después de un cambio.
+      await (window as unknown as {eeCuadro?: (c: HTMLCanvasElement, i: number) => Promise<void>}).eeCuadro?.(r.lienzo, i);
     }
     await hojas.cerrar();
     progreso(total, total, 'Cerrando archivo');

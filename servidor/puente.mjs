@@ -225,10 +225,13 @@ export const carpetaTrabajo = (id, nombre, creado) => {
   escribirIndice(indice);
   return join(carpetaTrabajos(), carpeta);
 };
-/** Nombre claro para un vídeo o PNG dentro de la carpeta de su pieza: "Título · versión 3.mp4". */
-const nombreEnTrabajo = (dir, original, nombre) => {
+/**
+ * Nombre claro para un vídeo o PNG dentro de la carpeta de su pieza: "Título · versión 3.mp4". Un borrador rápido
+ * (servidor/render.mjs) cuenta aparte, "Título · borrador 1.mp4": no es una versión entregable.
+ */
+const nombreEnTrabajo = (dir, original, nombre, borrador = false) => {
   const ext = extname(original).toLowerCase() || '.bin';
-  const tipo = ext === '.png' || ext === '.jpg' ? 'captura' : 'versión';
+  const tipo = ext === '.png' || ext === '.jpg' ? 'captura' : borrador ? 'borrador' : 'versión';
   const base = `${titulo(nombre ?? dir.split(/[\\/]/).pop().replace(/^\d{4}-\d\d-\d\d · /, ''))} · ${tipo}`;
   let n = 1;
   while (existsSync(join(dir, `${base} ${n}${ext}`))) n++;
@@ -472,7 +475,7 @@ export const iniciarPuente = () => new Promise((ok, mal) => {
           const trabajo = q.get('trabajo');
           dir = trabajo ? carpetaTrabajo(trabajo, q.get('titulo'), q.get('creado')) : rutaSalidas();
           mkdirSync(dir, {recursive: true});
-          if (trabajo && dir !== rutaSalidas()) nombre = nombreEnTrabajo(dir, nombre, q.get('titulo'));
+          if (trabajo && dir !== rutaSalidas()) nombre = nombreEnTrabajo(dir, nombre, q.get('titulo'), q.get('tipo') === 'borrador');
         }
         const destino = join(dir, nombre);
         // Se escribe aparte y se renombra: un fallo a medias no deja un vídeo cortado con el nombre bueno.

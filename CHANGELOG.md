@@ -3,6 +3,17 @@
 Electric Eye se actualiza solo (el icono hace `git pull` al abrirse). Aquí está lo que ha ido cambiando, de lo más
 reciente a lo más antiguo.
 
+## 2026-10-16 · Render más rápido y borrador rápido
+
+- **El mapa se dibuja una sola vez por fotograma** (antes 4–5 veces, y 15–40 al cambiar de plano): mientras llegan
+  teselas el mapa prepara los datos pero no pinta. Sin transiciones de 300 ms en los fundidos de épocas y capas temáticas,
+  y sin reenviar al mapa datos que no han cambiado. Los fotogramas del vídeo salen idénticos píxel a píxel; medido sin
+  tarjeta gráfica, cada fotograma tarda 4–5 veces menos y el arranque, 4 veces menos.
+- **Borrador rápido** (botón junto a «Exportar vídeo» y `borrador` en `exportar_video`): 720p, ≤ 30 fps, sin desenfoque
+  de movimiento ni supermuestreo, para revisar la pieza antes del render final. Se guarda como «Título · borrador N.mp4».
+- La estimación del tiempo de render separa las medidas del motor anterior (más lento) y las de los borradores.
+- `scripts/perfil-render.mjs`: qué se lleva el tiempo de cada fotograma (página del render con `?perfil=1`).
+
 ## 2026-10-15/16 · Foco, rótulos estables, Guerra Fría en rojo y azul, encargos más rápidos
 
 **Foco y estabilidad (nada aparece de golpe)**
