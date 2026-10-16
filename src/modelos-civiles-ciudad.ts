@@ -860,14 +860,29 @@ const hospital = () => {
 };
 
 /** Ambulancia tipo furgón (6,5 × 2,4 × 2,8 m): blanca, banda naranja, puente de luces. */
+/**
+ * Ambulancia (furgón con célula sanitaria, ≈ 6,3 × 2,3 × 2,9 m): perfil con morro y parabrisas inclinados y la célula
+ * cuadrada detrás, franja naranja reflectante, barra de luces azules, ventanillas, puertas traseras y ruedas reales.
+ */
 const ambulancia = (g: THREE.Object3D, x: number, y: number, z: number) => {
   const a = new THREE.Group();
-  cajaR(a, std('#F5F5F2', 0.4, 0.1), 2.4, 4.4, 2.6, 0, -0.9, 0.4);
-  cajaR(a, std('#F5F5F2', 0.4, 0.1), 2.3, 2, 1.7, 0, 2.2, 0.4);
-  caja(a, std('#E8642C', 0.5), 2.44, 4.42, 0.35, 0, -0.9, 1.4);
-  caja(a, std('#23292E', 0.15, 0.4), 2.1, 0.2, 0.6, 0, 3.15, 1.3);
-  caja(a, luz('#3A7BFF', 2.2), 1.6, 0.3, 0.2, 0, 1.6, 2.1);
-  for (const [wx, wy] of [[-1, 2.3], [1, 2.3], [-1, -2.1], [1, -2.1]]) poner(a, geoCilX(0.38, 0.3, 12), std('#1E1F21', 0.9), wx, wy, 0.38);
+  const blanco = pinturaMaquina('#F5F5F2', false);
+  poner(a, perfil('ambulancia', [[-3.15, 0.45], [2.85, 0.45], [3.0, 0.62], [3.0, 1.05], [2.55, 1.32], [1.75, 2.12], [1.35, 2.2], [1.25, 2.95],
+    [-3.15, 2.95]], 2.3, 0.08, 0.9), blanco);
+  for (const s of [-1, 1]) {
+    caja(a, std('#E8642C', 0.5), 0.03, 4.4, 0.32, s * 1.2, -0.9, 1.25);
+    caja(a, vidrioCabina(), 0.03, 0.85, 0.55, s * 1.19, 1.55, 1.5);
+    caja(a, vidrioCabina(), 0.03, 0.9, 0.45, s * 1.2, -1.3, 2.15);
+    caja(a, faro(), 0.3, 0.05, 0.14, s * 0.8, 3.02, 0.92);
+  }
+  const vid = poner(a, memo('parabrisasAmbulancia', () => conAO(new THREE.BoxGeometry(1.95, 0.04, 1.0), false)), vidrioCabina(), 0, 2.2, 1.77);
+  vid.rotation.x = Math.PI / 4;
+  caja(a, std('#23292E', 0.5, 0.3), 2.1, 0.04, 2.1, 0, -3.18, 0.7);
+  caja(a, std('#CFCFCB', 0.4), 0.03, 0.04, 2.0, 0, -3.21, 0.75);
+  caja(a, luz('#3A7BFF', 2.2), 1.5, 0.28, 0.16, 0, 1.45, 2.97);
+  for (const s of [-1, 1]) caja(a, luz('#3A7BFF', 2.2), 0.25, 0.08, 0.16, s * 0.9, -3.2, 2.75);
+  caja(a, rejilla(), 1.0, 0.04, 0.3, 0, 3.02, 0.7);
+  for (const [wx, wy] of [[-1, 2.05], [1, 2.05], [-1, -1.85], [1, -1.85]]) ruedaReal(a, 0.38, 0.24, 0.55, wx, wy, 0.38, '#C9CBCD');
   a.position.set(x, y, z);
   g.add(a);
 };
@@ -1432,26 +1447,14 @@ const silos = () => {
     poner(g, memo('tejadoSilo', () => torno([[7.3, 0], [7.3, 0.3], [1.2, 5.2], [0.8, 5.6], [0, 5.7]], 40)), tejado, x, y, z0 + 21);
     cilindro(g, tejado, 0.9, 0.9, 1.2, x, y, z0 + 26.4, 12);
   }
-  // Torre de elevación con cabeza y galerías inclinadas a cada silo.
-  const amarillo = std('#C9A43A', 0.55, 0.3);
+  // Elevador de cangilones (torre de celosía) con los tubos de distribución a cada silo.
   const acero = std('#9EA4A7', 0.5, 0.7);
-  caja(g, amarillo, 3, 3, 45, 25, 4, z0);
-  caja(g, amarillo, 6, 5, 5, 25, 4, z0 + 45);
-  for (const [x, y] of lugares) {
-    const o = new THREE.Vector3(25, 4, z0 + 46);
-    const d = new THREE.Vector3(x, y, z0 + 27);
-    barra(g, acero, o, d, 0.55, 6);
-  }
-  // Secadero (torre de columna) y báscula.
-  caja(g, std('#3F6E9C', 0.5, 0.4), 6, 10, 24, 40, -14, z0);
-  caja(g, std('#D8D6CE', 0.8), 6, 10, 2, 40, -14, z0 + 24);
+  elevadorGrano(g, 25, 4, z0, 45);
+  for (const [x, y] of lugares) barra(g, acero, new THREE.Vector3(25, 4, z0 + 46), new THREE.Vector3(x, y, z0 + 27), 0.4, 10);
+  // Secadero de columna y báscula de camiones con el camión de grano encima.
+  secadero(g, 40, -14, z0);
   caja(g, std('#7A7D80', 0.6, 0.4), 4.5, 22, 0.4, 42, 26, z0);
-  // Camión de grano en la báscula y fosas de descarga.
-  repetir(g, memo('camionGrano', () => {
-    const tolva = new THREE.BoxGeometry(2.5, 12, 2.4).translate(0, 0, 2.6);
-    const cab = new THREE.BoxGeometry(2.5, 2.6, 2.8).translate(0, 7.4, 2.4);
-    return mergeGeometries([tolva, cab])!;
-  }), std('#9D2F24', 0.5, 0.3), [[42, 26, z0 + 0.4]]);
+  camionGrano(g, 42, 26, z0 + 0.4, 0);
   return normalizar(g, {tipo: 'agricultura'});
 };
 
@@ -1654,6 +1657,114 @@ const ruedaReal = (g: THREE.Object3D, R: number, ancho: number, fraccionLlanta: 
 
 /** Luz de trabajo / faro (emite un poco de día y más de noche). */
 const faro = () => luz('#FFF4D6', 1.6);
+
+/** Paneles perforados del secadero de columna (tesela 2 × 2 m): agujeros en rejilla, junta de panel y polvo. */
+const texSecadero = () => lienzo('secadero', 128, 128, (c, w, h) => {
+  c.fillStyle = '#FFFFFF';
+  c.fillRect(0, 0, w, h);
+  c.fillStyle = 'rgba(30,34,38,0.55)';
+  for (let y = 4; y < h; y += 6) for (let x = (y / 6) % 2 ? 3 : 0; x < w; x += 6) c.fillRect(x, y, 2, 2);
+  c.fillStyle = 'rgba(40,40,40,0.5)';
+  c.fillRect(0, 0, w, 2);
+  c.fillRect(0, 0, 2, h);
+  const g = c.createLinearGradient(0, 0, 0, h);
+  g.addColorStop(0, 'rgba(200,180,120,0)');
+  g.addColorStop(1, 'rgba(200,180,120,0.25)');
+  c.fillStyle = g;
+  c.fillRect(0, 0, w, h);
+});
+
+/**
+ * Camión de grano (rígido de tres ejes con caja tolva): capó largo y cabina por perfil, caja de laterales inclinados
+ * con la lona recogida y el grano asomando, ruedas de verdad (gemelas detrás). ≈ 10,5 × 2,55 × 3,3 m. Morro hacia +y.
+ */
+const camionGrano = (g: THREE.Object3D, x: number, y: number, z: number, giro: number) => {
+  const c = new THREE.Group();
+  c.position.set(x, y, z);
+  c.rotation.z = giro;
+  g.add(c);
+  const rojo = pinturaMaquina('#9D2F24');
+  const negro = std('#1F2123', 0.55, 0.4);
+  cajaS(c, negro, 0.95, 9.6, 0.32, 0, -0.4, 0.72, 1.0);
+  poner(c, perfil('capoGrano', [[2.5, 0.95], [4.55, 0.95], [4.95, 1.15], [5.0, 1.75], [4.8, 1.98], [2.5, 2.12]], 2.0, 0.08, 1.2), rojo);
+  poner(c, perfil('cabinaGrano', [[0.9, 0.95], [2.6, 0.95], [2.6, 2.1], [2.42, 3.05], [2.25, 3.15], [0.9, 3.15]], 2.45, 0.09, 1.2), rojo);
+  caja(c, vidrioCabina(), 2.1, 0.06, 0.78, 0, 2.54, 2.2);
+  for (const s of [-1, 1]) {
+    caja(c, vidrioCabina(), 0.04, 1.1, 0.72, s * 1.24, 1.9, 2.2);
+    barra(c, negro, new THREE.Vector3(s * 1.2, 2.45, 2.6), new THREE.Vector3(s * 1.55, 2.6, 2.55), 0.02);
+    caja(c, negro, 0.08, 0.14, 0.42, s * 1.57, 2.6, 2.15);
+    caja(c, faro(), 0.22, 0.05, 0.12, s * 0.75, 5.0, 1.45);
+  }
+  caja(c, rejilla(), 1.2, 0.05, 0.75, 0, 5.0, 1.12);
+  cajaS(c, negro, 2.4, 0.3, 0.3, 0, 5.1, 0.6, 1.0);
+  cilindro(c, std('#2A2B2D', 0.35, 0.8), 0.07, 0.07, 1.8, 1.05, 0.75, 1.5, 12);
+  // Caja tolva: sección trapecial (laterales inclinados abajo) extruida a lo largo; grano y lona recogida arriba.
+  const tolva = poner(c, perfil('tolvaGrano', [[-0.55, 1.15], [0.55, 1.15], [1.27, 1.75], [1.27, 3.25], [-1.27, 3.25], [-1.27, 1.75]], 6.8, 0.06, 1.6),
+    rojo, 0, -3.15, 0);
+  tolva.rotation.z = Math.PI / 2;
+  cajaS(c, std('#D8B45C', 0.95), 2.35, 6.6, 0.28, 0, -3.15, 3.06, 0, 0.45);
+  poner(c, geoCilY(0.13, 6.8, 12), std('#3B4A3C', 0.8), 1.2, -3.15, 3.38);
+  for (let k = 0; k < 5; k++) caja(c, std('#7A2219', 0.5, 0.3), 2.6, 0.08, 1.4, 0, -6.2 + k * 1.52, 1.85);
+  // Ruedas: delantera simple, tándem trasero con gemelas.
+  for (const s of [-1, 1]) {
+    ruedaReal(c, 0.52, 0.32, 0.55, s * 1.0, 3.7, 0.52, '#C9CBCD');
+    for (const yy of [-4.0, -5.35]) {
+      ruedaReal(c, 0.52, 0.3, 0.55, s * 1.05, yy, 0.52, '#C9CBCD');
+      ruedaReal(c, 0.52, 0.3, 0.55, s * 0.72, yy, 0.52, '#C9CBCD');
+    }
+  }
+};
+
+/**
+ * Elevador de granos: torre de celosía de 45 m con los dos conductos del elevador de cangilones (subida y bajada)
+ * dentro, escalera de gato, casa de cabeza con tejado a dos aguas y su barandilla; los tubos de distribución salen de
+ * la cabeza a cada silo.
+ */
+const elevadorGrano = (g: THREE.Object3D, x: number, y: number, z: number, alto: number) => {
+  const amarillo = pinturaMaquina('#C9A43A');
+  const acero = std('#9EA4A7', 0.5, 0.7);
+  const a = 1.6;
+  const V = (dx: number, dy: number, dz: number) => new THREE.Vector3(x + dx, y + dy, z + dz);
+  for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) barra(g, amarillo, V(sx * a, sy * a, 0), V(sx * a, sy * a, alto), 0.14, 6);
+  for (let zz = 0; zz < alto; zz += 3) {
+    for (const [p, q] of [[[-1, -1], [1, -1]], [[1, -1], [1, 1]], [[1, 1], [-1, 1]], [[-1, 1], [-1, -1]]]) {
+      barra(g, amarillo, V(p[0] * a, p[1] * a, zz + 3), V(q[0] * a, q[1] * a, zz + 3), 0.06, 4);
+      barra(g, amarillo, V(p[0] * a, p[1] * a, zz), V(q[0] * a, q[1] * a, zz + 3), 0.05, 4);
+    }
+  }
+  for (const dx of [-0.55, 0.55]) cajaS(g, amarillo, 0.75, 1.0, alto - 1, x + dx, y, z, 0.5, 0.2);
+  for (const dy of [-0.25, 0.25]) barra(g, acero, V(a + 0.45, dy, 0.3), V(a + 0.45, dy, alto), 0.03, 4);
+  // Casa de cabeza: caseta con tejado a dos aguas, barandilla del rellano.
+  cajaS(g, amarillo, 6, 5, 3.6, x, y, z + alto, 0, 0.06);
+  poner(g, perfil('tejadoElevador', [[-2.75, 0], [2.75, 0], [0, 1.6]], 6.4, 0.04, 0), std('#8E9396', 0.45, 0.6), x, y, z + alto + 3.6);
+  caja(g, std('#5A5F64', 0.5, 0.4), 7.4, 6.4, 0.15, x, y, z + alto - 0.15);
+  for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) barra(g, acero, V(sx * 3.7, sy * 3.2, alto), V(sx * 3.7, sy * 3.2, alto + 1.1), 0.03, 4);
+  for (const [p, q] of [[[-1, -1], [1, -1]], [[1, -1], [1, 1]], [[1, 1], [-1, 1]], [[-1, 1], [-1, -1]]]) {
+    barra(g, acero, V(p[0] * 3.7, p[1] * 3.2, alto + 1.1), V(q[0] * 3.7, q[1] * 3.2, alto + 1.1), 0.03, 4);
+  }
+};
+
+/** Secadero de columna (torre de paneles perforados) con su plenum, quemador, ventiladores y escalera de gato. */
+const secadero = (g: THREE.Object3D, x: number, y: number, z: number) => {
+  const azul = mat('secaderoAzul', () => {
+    const t = texSecadero().clone();
+    t.repeat.set(3, 12);
+    t.needsUpdate = true;
+    return new THREE.MeshStandardMaterial({color: '#4A79A6', map: t, bumpMap: t, bumpScale: 1, roughness: 0.5, metalness: 0.5, vertexColors: true});
+  });
+  cajaS(g, std('#7A7D80', 0.6, 0.4), 7, 11, 1.2, x, y, z, 0.8);
+  cajaS(g, azul, 6, 10, 22, x, y, z + 1.2, 0, 0.04);
+  cajaS(g, pinturaMaquina('#D8D6CE'), 6.6, 10.6, 1.4, x, y, z + 23.2, 0, 0.1);
+  poner(g, perfil('cumbreraSecadero', [[-5.3, 0], [5.3, 0], [0, 1.1]], 6.6, 0.04, 0), std('#8E9396', 0.45, 0.6), x, y, z + 24.6);
+  // Plenum del quemador y dos ventiladores de tubo en la cara de tierra.
+  cajaS(g, pinturaMaquina('#D8D6CE'), 2.2, 6, 4.5, x + 4.1, y, z, 0.8);
+  for (const dy of [-1.6, 1.6]) {
+    poner(g, geoCilX(1.05, 2.2, 24), pinturaMaquina('#D8D6CE'), x + 6.3, y + dy, z + 2.2);
+    poner(g, geoCilX(0.85, 0.05, 20), rejilla(), x + 7.42, y + dy, z + 2.2);
+  }
+  const acero = std('#9EA4A7', 0.5, 0.7);
+  for (const dy of [-0.25, 0.25]) barra(g, acero, new THREE.Vector3(x - 3.2, y + 4 + dy, z + 1.2), new THREE.Vector3(x - 3.2, y + 4 + dy, z + 24), 0.03, 4);
+};
 
 // ── AGRICULTURA: tractor y cosechadora ───────────────────────────────────────────
 
