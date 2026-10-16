@@ -33,6 +33,15 @@ Los pictogramas se usan tal cual (solo se escalan y se tiñen). Nunca se usan se
 | Tinos negrita (latín, `Tinos-Bold.woff2`, de @fontsource/tinos 5.3.0) | Títulos de la leyenda de las capas temáticas | SIL OFL 1.1 (`OFL-Tinos.txt`) |
 | Tinos redonda y cursiva (latín, `Tinos-Regular.woff2`, `Tinos-Italic.woff2`, de @fontsource/tinos 5.2.5) | Filas de la leyenda y línea de fuente del atlas | SIL OFL 1.1 (`OFL-Tinos.txt`) |
 
+Juegos de letra de los rótulos de la pieza (`opciones.tipografia`), como glifos SDF en `public/fonts/` generados con
+`scripts/generar-glifos.py` desde los TTF variables de Google Fonts (github.com/google/fonts, carpeta `ofl/`):
+
+| Letra | Juego | Licencia |
+|---|---|---|
+| Source Serif 4 seminegrita y seminegrita cursiva (Frank Grießhammer, Adobe) | `editorial` | SIL OFL 1.1 (`OFL-SourceSerif4.txt`) |
+| Inter seminegrita y seminegrita cursiva (Rasmus Andersson) | `moderna` | SIL OFL 1.1 (`OFL-Inter.txt`) |
+| Space Grotesk seminegrita y media (Florian Karsten) | `tecnologia` | SIL OFL 1.1 (`OFL-SpaceGrotesk.txt`) |
+
 ## Retratos de líderes
 
 Los retratos que trae `servidor/retratos.mjs` llevan su propio crédito (autor y licencia de Wikimedia Commons) en el

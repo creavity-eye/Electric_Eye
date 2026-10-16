@@ -49,6 +49,12 @@ registro de CaspianReport). Los valores de esta guía están medidos en 263 foto
   Vale el ISO-3 de un país de hoy, el id o el nombre de una entidad de época (North Vietnam / Vietnam del Norte) y el
   nombre de una ciudad del mapa base (se van el punto y el nombre). Úsalo cuando el rótulo cae mal (sobre el vecino,
   cortado en vertical) o no aporta, y pon en su lugar un `texto` colocado a mano en cada plano.
+- **Letra de la pieza según el tema**: `configurar_estilo({tipografia})` cambia la de los `texto` y las cartelas de
+  papel (los países y las capitales del mapa siguen en la Times del atlas). `clasica` (Tinos, la Times del atlas):
+  historia, guerras, Guerra Fría, épocas. `editorial` (serifa de revista, más fina y elegante): política, diplomacia,
+  sociedad, perfiles, reportaje. `moderna` (palo limpio): economía, comercio, energía, demografía, actualidad.
+  `tecnologia` (palo geométrico): tecnología, chips, IA, ciberseguridad, espacio, economía digital. Una sola por pieza;
+  si dudas, `clasica`.
 
 ## Lenguaje visual (medido en la referencia)
 
