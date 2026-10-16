@@ -18,6 +18,10 @@ reciente a lo más antiguo.
   Oder-Neisse, Suez, Ormuz, «Cae el Muro», «Golpe fallido», «Éxodo al sur»), ya corregidos; 0 falsos positivos en las
   26 piezas.
 
+- Auditoría final: los nombres de época se recalculan al cambiar de año en el mismo plano, la capital del plano ya no
+  aparece de golpe al acercar, un borrador ya no gasta una de las 3 versiones y `esperar_render` ya no se queda en
+  bucle cuando no hay ningún render.
+
 ## 2026-10-16 · Render más rápido y borrador rápido
 
 - **El mapa se dibuja una sola vez por fotograma** (antes 4–5 veces, y 15–40 al cambiar de plano): mientras llegan
