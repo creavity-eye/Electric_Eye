@@ -25,7 +25,87 @@ antiguo. Exporta MP4 (16:9 o Reel 9:16) y PNG.
 **Se dirige desde su chat.** Abres Electric Eye, escribes la pieza y Claude la construye delante de ti, la revisa con
 vistas previas, la exporta en segundo plano y pasa un control de calidad al vídeo.
 
-## Galería
+## Novedades (16-10-2026)
+
+- **13 escenarios listos para abrir**, en 16:9 y 9:16, con dos nuevos: *La Guerra Fría, 1991* y *La Unión Soviética,
+  1991*. Las 13 piezas se revisaron fotograma a fotograma ([Galería de escenarios](#galería-de-escenarios)).
+- **Colores de bloque**: carmesí comunista y azul occidental, con tres tonos cada uno; China siempre en rojo y Rusia
+  deja el rojo el 26-12-1991 ([Colores de bloque](#colores-de-bloque)).
+- **Épocas con fronteras históricas** (1914, 1920, 1938, 1945, 1956, 1960, 1994) con transición animada entre años, y
+  frente de Ucrania con datos de DeepStateMap.
+- **Foco y rótulos estables**: los nombres se deciden una vez por plano, entran y salen con fundido, quedan dentro de
+  su país y fuera de la zona desenfocada; solo las capitales de la historia.
+- **Render más rápido**: el mapa se pinta una vez por fotograma (4–5 veces menos de tiempo por fotograma sin tarjeta
+  gráfica, mismos píxeles) y botón **Borrador** (720p, sin supermuestreo) para revisar antes del render final.
+- **Chat más rápido**: espera del render sin consultas en bucle, vistas previas en lote, entrega en la 2.ª versión si
+  ya cumple y **modo rápido** («hazlo rápido»: una versión y, si hace falta, una corrección).
+- **Revisor con nota de dirección** de 0 a 10 y tres deberes por versión; detecta rótulos cortados en todos los textos.
+
+Detalle en el [historial de cambios](CHANGELOG.md) y en el
+[informe de la tercera noche](docs/diagnosticos/2026-10-16-noche-3.md).
+
+## Galería de escenarios
+
+La pestaña **Escenarios** del editor abre cualquiera de estas piezas en 16:9 o 9:16, lista para editar o
+renderizar. Cada una trae sus fuentes y sus avisos de verificación
+([`public/escenarios/indice.json`](public/escenarios/indice.json)).
+
+<table>
+<tr>
+<td align="center" width="33%"><img src="public/escenarios/mini/mundo-2026-h.jpg" alt="El mundo en 2026" width="260"><br><sub>01</sub> <b>El mundo en 2026</b><br><sub>Cinco estrechos sostienen el comercio mundial</sub></td>
+<td align="center" width="33%"><img src="public/escenarios/mini/urss-vs-eeuu-h.jpg" alt="URSS contra EE. UU." width="260"><br><sub>02</sub> <b>URSS contra EE. UU.</b><br><sub>Cuarenta años de pulso, 1947–1991</sub></td>
+<td align="center" width="33%"><img src="public/escenarios/mini/china-vs-eeuu-h.jpg" alt="China contra EE. UU." width="260"><br><sub>03</sub> <b>China contra EE. UU.</b><br><sub>La batalla por el Pacífico occidental</sub></td>
+</tr>
+<tr>
+<td align="center" width="33%"><img src="public/escenarios/mini/iran-h.jpg" alt="Irán" width="260"><br><sub>04</sub> <b>Irán</b><br><sub>El escudo roto y la llave de Ormuz</sub></td>
+<td align="center" width="33%"><img src="public/escenarios/mini/taiwan-h.jpg" alt="Taiwán" width="260"><br><sub>05</sub> <b>Taiwán</b><br><sub>130 kilómetros de agua</sub></td>
+<td align="center" width="33%"><img src="public/escenarios/mini/guerra-fria-1945-h.jpg" alt="Europa, 1945" width="260"><br><sub>06</sub> <b>Europa, 1945</b><br><sub>Donde se paró la guerra empezó otra</sub></td>
+</tr>
+<tr>
+<td align="center" width="33%"><img src="public/escenarios/mini/primera-guerra-mundial-h.jpg" alt="1914" width="260"><br><sub>07</sub> <b>1914</b><br><sub>La guerra que nadie supo parar</sub></td>
+<td align="center" width="33%"><img src="public/escenarios/mini/segunda-guerra-mundial-h.jpg" alt="1939–1945" width="260"><br><sub>08</sub> <b>1939–1945</b><br><sub>La guerra que se decidió en el Este</sub></td>
+<td align="center" width="33%"><img src="public/escenarios/mini/vietnam-1956-h.jpg" alt="Vietnam, 1956" width="260"><br><sub>09</sub> <b>Vietnam, 1956</b><br><sub>Las elecciones que nunca llegaron</sub></td>
+</tr>
+<tr>
+<td align="center" width="33%"><img src="public/escenarios/mini/ucrania-1945-h.jpg" alt="Ucrania, 1945" width="260"><br><sub>10</sub> <b>Ucrania, 1945</b><br><sub>Las fronteras que dibujó la guerra</sub></td>
+<td align="center" width="33%"><img src="public/escenarios/mini/ucrania-2026-h.jpg" alt="Ucrania, 2026" width="260"><br><sub>11</sub> <b>Ucrania, 2026</b><br><sub>Una guerra por kilómetros</sub></td>
+<td align="center" width="33%"><img src="public/escenarios/mini/guerra-fria-1991-h.jpg" alt="La Guerra Fría, 1991" width="260"><br><sub>12</sub> <b>La Guerra Fría, 1991 · <i>nuevo</i></b><br><sub>El año en que terminó</sub></td>
+</tr>
+<tr>
+<td align="center" width="33%"><img src="public/escenarios/mini/urss-1991-h.jpg" alt="La Unión Soviética, 1991" width="260"><br><sub>13</sub> <b>La Unión Soviética, 1991 · <i>nuevo</i></b><br><sub>Quince repúblicas, un último año</sub></td>
+</tr>
+</table>
+
+<p align="center">
+<img src="public/escenarios/mini/guerra-fria-1991-v.jpg" alt="La Guerra Fría, 1991 (9:16)" width="120">
+<img src="public/escenarios/mini/urss-1991-v.jpg" alt="La Unión Soviética, 1991 (9:16)" width="120">
+<img src="public/escenarios/mini/ucrania-2026-v.jpg" alt="Ucrania, 2026 (9:16)" width="120">
+<img src="public/escenarios/mini/iran-v.jpg" alt="Irán (9:16)" width="120">
+<img src="public/escenarios/mini/taiwan-v.jpg" alt="Taiwán (9:16)" width="120">
+<img src="public/escenarios/mini/vietnam-1956-v.jpg" alt="Vietnam, 1956 (9:16)" width="120">
+</p>
+
+<p align="center"><sub>Algunas versiones verticales (Reel 9:16).</sub></p>
+
+### La Guerra Fría, 1991
+
+<img src="docs/img/guerra-fria-1991.gif" alt="La Guerra Fría, 1991: del Muro a la disolución de la URSS" width="100%">
+
+Del Muro de Berlín (9-11-1989) a la disolución de la URSS (26-12-1991): épocas con fronteras históricas, colores de
+bloque y Rusia en gris pardo tras la disolución. Fotogramas de la pieza a 2,5 · 6 · 9 · 12 · 18 · 24 · 30 · 33 s:
+
+<img src="docs/img/guerra-fria-1991-secuencia.jpg" alt="Secuencia de fotogramas de La Guerra Fría, 1991" width="100%">
+
+### Colores de bloque
+
+<img src="docs/img/colores-de-bloque.png" alt="Colores de bloque de Electric Eye" width="100%">
+
+En la Guerra Fría y en cualquier pieza de bloques, **rojos frente a azules**, no naranja y verde: el tono más oscuro
+es la potencia, el medio sus aliados y el claro su esfera de influencia. Cuba, Corea del Norte, Vietnam y Laos van en
+`comunista_aliado`. Los colores de conflicto (`adversario`, `aliado`, `bloque`) y los grises siguen para el resto de
+piezas. Tabla completa en la [guía de dirección](servidor/guia-de-direccion.md).
+
+## Piezas hechas desde el chat
 
 Todo lo que aparece aquí salió de la propia plataforma: un prompt en el chat → el equipo de agentes dirige → render
 en segundo plano → control de calidad. Los prompts exactos están en [Prompts de ejemplo](#prompts-de-ejemplo).
@@ -34,8 +114,8 @@ gráfica salen a 1920×1080 y 30 fps.
 
 | | |
 |:---:|:---:|
-| <img src="docs/img/iran.gif" width="100%"><br>**Irán en guerra** · [vídeo](docs/video/iran.mp4) | <img src="docs/img/venezuela.gif" width="100%"><br>**Venezuela: el asedio** · [vídeo](docs/video/venezuela.mp4) |
-| <img src="docs/img/guerrillas.gif" width="100%"><br>**La guerra de las guerrillas** · [vídeo](docs/video/guerrillas.mp4) | <img src="docs/img/malaca.gif" width="100%"><br>**El estrecho de Malaca** · [vídeo](docs/video/malaca.mp4) |
+| <img src="docs/img/iran.gif" width="100%"><br>**Irán en guerra** | <img src="docs/img/venezuela.gif" width="100%"><br>**Venezuela: el asedio** |
+| <img src="docs/img/guerrillas.gif" width="100%"><br>**La guerra de las guerrillas** | <img src="docs/img/malaca.gif" width="100%"><br>**El estrecho de Malaca** |
 
 <details>
 <summary><b>Fotogramas a resolución completa</b></summary>
@@ -57,6 +137,8 @@ con Claude** a la derecha. Cada pieza se guarda sola en su carpeta con fecha; el
 <img src="docs/img/editor-trabajos.jpg" alt="Panel de trabajos anteriores" width="100%">
 
 ### Piezas 3D
+
+<!-- PIEZAS-3D -->
 
 <img src="docs/img/catalogo-3d.jpg" alt="Catálogo de piezas 3D" width="100%">
 
@@ -93,7 +175,10 @@ El chat es el **director** y coordina a cuatro agentes: 🎬 **guionista** (esca
 |:---:|:---:|:---:|:---:|:---:|
 | 1–10 | 1–10 | 1–10 | 1–10 | 1–10 |
 
-Solo se exporta con todo ≥ 8 (o tras 3 rondas de corrección), y el chat termina con un **informe de calidad**.
+Además pone una **nota de dirección** de 0 a 10 y tres «deberes» que la siguiente versión debe resolver. Solo se
+exporta con todo ≥ 8 (o tras 3 rondas de corrección); si la 2.ª versión ya cumple, se entrega ahí. El chat termina
+con un **informe de calidad**. Con **«hazlo rápido»** o «borrador» se salta el equipo: una sola versión y una
+corrección solo si la revisión ve un defecto visible.
 Más en [docs/AGENTES.md](docs/AGENTES.md).
 
 ## Qué hace
@@ -102,13 +187,16 @@ Más en [docs/AGENTES.md](docs/AGENTES.md).
 |---|---|
 | 🌃 **Tierra de noche** | Luces de las ciudades (NASA Black Marble + población) y apagones animados. |
 | 🗺️ **Atlas de documental** | Paleta medida en la referencia, relieve fijo (sin "hervor" al acercar), mar en 8 terrazas de profundidad, costas sin trazo, rótulos con serifa tumbados sobre el mapa y solo de los países de la historia. |
+| 🔎 **Foco y rótulos estables** | Nombres fijos por plano y con fundido, dentro de su país (o abreviados), fuera de la franja desenfocada y de la zona de botones del Reel; solo las capitales de la historia. |
+| 🕰️ **Épocas** | Fronteras y nombres de 1914, 1920, 1938, 1945, 1956, 1960 y 1994, con fundido entre años; rótulo de fecha, leyenda de bandos y etalonaje de archivo. |
+| 🟥🟦 **Colores de bloque** | Comunistas en carmesí y Occidente en azul, tres tonos cada uno; el cambio de color se funde sin destello. |
 | 🧊 **Piezas en 3D** | Fichas, peanas y 14 unidades con las proporciones de las clases reales, con luz y sombra. Los aviones, drones y misiles vuelan por su ruta orientados al rumbo. |
 | 🎥 **Cámara de documental** | Planos encadenados (establecer, acercar, órbita, deriva, seguir ruta, alejar) con límites de velocidad y trayectoria continua; nunca se queda muerta. |
-| ⚔️ **Conflicto** | Países por bando, frentes que barren un país, flechas de ataque en 3D, objetivos que laten, radares, tramas de zonas en disputa o con guerrilla, foco que oscurece el resto. |
+| ⚔️ **Conflicto** | Países por bando, frentes que barren un país o avanzan con datos reales (DeepStateMap), territorios en disputa reales, flechas de ataque en 3D, objetivos que laten, radares, tramas de zonas en disputa o con guerrilla, foco que oscurece el resto. |
 | 🚢 **Comercio** | Tráfico marítimo: decenas de petroleros, portacontenedores y cargueros 3D circulando por un corredor, cada sentido por su lado. |
 | 📼 **Archivo y datos** | Recortes de foto en marco de televisor antiguo, papel o limpio; gráficos de barras; columnas 3D. |
 | 🎬 **Acabado** | Desenfoque de profundidad, viñeta, etalonaje cálido, resplandor en rutas, desenfoque de movimiento opcional, títulos en Oswald. |
-| ⚡ **Render** | En segundo plano ("encargar y olvidar"), con la tarjeta gráfica y codificador por hardware; control de calidad de cada vídeo. |
+| ⚡ **Render** | En segundo plano ("encargar y olvidar"), con la tarjeta gráfica y codificador por hardware; el mapa se pinta una vez por fotograma; **borrador** a 720p para revisar; control de calidad de cada vídeo. |
 | 📱 **Formatos** | 16:9, Reel 9:16 (zona segura), 4:5, 1:1, 4K. |
 
 ## Inicio rápido (Windows)
@@ -125,7 +213,7 @@ El icono busca actualizaciones cada vez que se abre. Los vídeos quedan en **`D:
 
 ## Prompts de ejemplo
 
-Los cuatro de la galería, tal cual se escribieron en el chat:
+Los cuatro de las [piezas hechas desde el chat](#piezas-hechas-desde-el-chat), tal cual se escribieron en el chat:
 
 <details open>
 <summary><b>Irán en guerra</b></summary>
@@ -192,7 +280,8 @@ flowchart LR
 | `servidor/mcp.mjs` | Conector MCP: las herramientas con las que Claude dirige (planos de cámara, elementos, vista previa, exportar) |
 | `servidor/guia-de-direccion.md` | Reglas de dirección que lee Claude (colores, ritmo, cámara, formatos) |
 | `servidor/chat.mjs` | Chat del editor (Claude Code en modo no interactivo) |
-| `servidor/render.mjs` | Render en segundo plano con la tarjeta gráfica |
+| `servidor/render.mjs` | Render en segundo plano con la tarjeta gráfica (y borradores) |
+| `src/galeria.ts` | Pestañas Escenarios, Editor y Renders; lee `public/escenarios/indice.json` |
 | `src/modelos3d.ts` | Piezas 3D (Three.js en una capa de MapLibre) |
 | `src/capas.ts` | Proyecto → capas del mapa (países, frentes, rutas, tráfico, tramas, foco) |
 | `src/camara.ts` | Trayectoria de cámara continua (Hermite monótona) |
@@ -229,7 +318,7 @@ Electric Eye no está afiliado a CaspianReport.
 
 ---
 
-> **Nota sobre la galería.** Las cuatro piezas se generaron con el chat tal cual y muestran lo que hace la plataforma,
+> **Nota sobre las piezas del chat.** Las cuatro piezas se generaron con el chat tal cual y muestran lo que hace la plataforma,
 > incluidas sus imperfecciones (el control de calidad no dio un 8 en todo a ninguna en tres rondas; sus correcciones
 > ya están aplicadas al motor). Las zonas de guerrilla, objetivos y despliegues son **ilustrativos**: confírmalos con
 > fuentes antes de publicar.
