@@ -739,13 +739,17 @@ const bordesPrevios = new WeakMap<MapLibre, Map<string, number>>();
 // es inmediato (el corte ya es un cambio de imagen). El render va fotograma a fotograma en orden, así que el fundido
 // depende solo del tiempo: sale igual a 4 que a 30 fps.
 const FUNDIDO_S = 0.45;
-const relojes = new WeakMap<MapLibre, {t: number; plano: number; dt: number; salto: boolean}>();
+const relojes = new WeakMap<MapLibre, {t: number; plano: number; dt: number; salto: boolean; n: number}>();
+let pases = 0; // pases de aplicarElementos (memoria por fotograma: epocaCabeEnPlano)
 const avanzarReloj = (map: MapLibre, p: Proyecto, t: number) => {
   const plano = p.camara.length ? planoEn(cortesDe(p.camara), t) : 0;
   const r = relojes.get(map);
   const dt = r ? t - r.t : 0;
-  const salto = !r || dt < 0 || dt > 1 || r.plano !== plano;
-  relojes.set(map, {t, plano, dt: salto ? 0 : dt, salto});
+  // El mismo segundo otra vez (editor en pausa al editar, o el fotograma de calentamiento de capturarPNG y del render)
+  // también es un salto: con dt = 0 el fundido no avanzaba nunca y se quedaba lo del pase anterior (la leyenda o el
+  // título, que pinta el overlay después del primer pase, no apagaban los nombres que tapan en una vista previa).
+  const salto = !r || dt <= 0 || dt > 1 || r.plano !== plano;
+  relojes.set(map, {t, plano, dt: salto ? 0 : dt, salto, n: ++pases});
 };
 /** Valor fundido hacia el objetivo (0–1) para la clave k, con la memoria prev. */
 const fundir = (map: MapLibre, prev: Map<string, number>, k: string, objetivo: number) => {
@@ -991,6 +995,8 @@ const rotulosAlBorde = (map: MapLibre, p: Proyecto, t: number) => {
   }
   const esHistoria = (fuente: string, iso: string) => (fuente.startsWith('mm-epoca-') ? plenos.has(`${fuente}|${iso}`) : historia.has(iso));
   const fijos = vecinosDelPlano(map, p, t);
+  // Una vez por fotograma y no por país: cada llamada rehacía la clave del plano (con las tarjetas de cifra medidas).
+  const historiaFija = fijos ? historiaFijaDelPlano(map, p, t) : null;
   for (const [fuente, iso, en, q] of lista) {
     let borde = 1;
     const dentro = en[0] >= b.getWest() - 30 && en[0] <= b.getEast() + 30 && en[1] >= b.getSouth() - 30 && en[1] <= b.getNorth() + 30;
@@ -998,15 +1004,18 @@ const rotulosAlBorde = (map: MapLibre, p: Proyecto, t: number) => {
     if (fijos && fuente === 'ne-etiquetas' && !esHistoria(fuente, iso)) {
       if (!fijos.has(iso)) borde = 0;
     } else if (fijos && fuente === 'ne-etiquetas') {
-      if (!historiaFijaDelPlano(map, p, t)?.has(iso)) borde = 0;
+      if (!historiaFija?.has(iso)) borde = 0;
     } else if (fijos && fuente === 'mm-etiquetas-extra') {
       // El rótulo extra ya se calcula para que quepa todo el plano: sin decidir fotograma a fotograma.
     } else if (fijos && fuente.startsWith('mm-epoca-')) {
+      // Rótulos de una época: también decididos una vez por plano (enteros y en la franja nítida de principio a fin).
+      // Se decide antes de mirar las variantes ocultas: en el primer fotograma de un plano, la lista de ocultas aún era
+      // la del plano anterior y el punto elegido ahora se saltaba (su nombre entraba tarde y fundiéndose tras el corte).
+      const cabe = epocaCabeEnPlano(map, p, t, fuente, iso, en, q, esHistoria(fuente, iso));
       // De un país con dos puntos de rótulo, solo el elegido para el plano (el otro va filtrado en su capa).
       if (epocaPlanoCache.get(map)?.ocultas.has(`${fuente}|${iso}|${q.dup ?? 0}`)) continue;
       if (!dentro) continue;
-      // Rótulos de una época: también decididos una vez por plano (enteros y en la franja nítida de principio a fin).
-      if (!epocaCabeEnPlano(map, p, t, fuente, iso, en, q, esHistoria(fuente, iso))) borde = 0;
+      if (!cabe) borde = 0;
     } else if (dentro && rotuloFuera(en, q, iso, esHistoria(fuente, iso), z, esc, proyectar, W, H, 0)) {
       // Con el ancla fuera también cuenta: LIBIA, con el ancla justo encima del cuadro, asomaba cortada por arriba.
       borde = 0;
@@ -1040,15 +1049,23 @@ const rotulosAlBorde = (map: MapLibre, p: Proyecto, t: number) => {
   }
 };
 const epocaPlanoCache = new WeakMap<MapLibre, {clave: string; v: Map<string, boolean>; ocultas: Set<string>}>();
+// El plano del fotograma, calculado una vez por fotograma y no por rótulo (una época trae ~250 puntos de rótulo).
+// (por pase de aplicarElementos: en el editor el proyecto cambia en su sitio con el mismo t).
+const epocaPlanoFotograma = new WeakMap<MapLibre, {n: number; W: number; H: number; clave: string; t0: number; t1: number}>();
 const epocaCabeEnPlano = (map: MapLibre, p: Proyecto, t: number, fuente: string, id: string, en: LonLat,
   q: Record<string, unknown>, pleno: boolean) => {
   const cont = map.getContainer();
   const [W, H] = [cont.clientWidth, cont.clientHeight];
-  const planos = planosDe(p.camara);
-  const i = planoEn(cortesDe(p.camara), t);
-  const t0 = i === 0 ? 0 : planos[i][0].t;
-  const t1 = i + 1 < planos.length ? planos[i + 1][0].t : Math.max(t0 + 0.1, p.duracion);
-  const clave = JSON.stringify([i, planos[i], t0, t1, W, H]);
+  let f = epocaPlanoFotograma.get(map);
+  const n = relojes.get(map)?.n ?? -1;
+  if (!f || f.n !== n || n < 0 || f.W !== W || f.H !== H) {
+    const planos = planosDe(p.camara);
+    const i = planoEn(cortesDe(p.camara), t);
+    const t0 = i === 0 ? 0 : planos[i][0].t;
+    const t1 = i + 1 < planos.length ? planos[i + 1][0].t : Math.max(t0 + 0.1, p.duracion);
+    epocaPlanoFotograma.set(map, (f = {n, W, H, clave: JSON.stringify([i, planos[i], t0, t1, W, H]), t0, t1}));
+  }
+  const {clave, t0, t1} = f;
   let c = epocaPlanoCache.get(map);
   if (c?.clave !== clave) epocaPlanoCache.set(map, (c = {clave, v: new Map(), ocultas: new Set()}));
   const k = `${fuente}|${id}|${q.dup ?? 0}|${pleno ? 1 : 0}`;
@@ -2086,6 +2103,11 @@ export const olvidarEstado = (map: MapLibre) => {
   relojes.delete(map);
   tapadasPrevias.delete(map);
   extrasCache.delete(map);
+  // Las decisiones por plano también: con el estilo nuevo (otra escala de rótulos, otro proyecto con el mismo plano) se
+  // reutilizaban, y las capas de época renacen sin el filtro de variantes («URSS» dos veces hasta el siguiente plano).
+  vecinosCache.delete(map);
+  epocaPlanoCache.delete(map);
+  ciudadesPlanoCache.delete(map);
   olvidarTematicas(map);
 };
 

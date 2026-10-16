@@ -257,9 +257,12 @@ const buscarEnCapa = (c, consulta) => {
     const cat = String(p[campoCat] ?? '');
     const nombres = [p[c.campos?.nombre ?? 'nombre'], p.nombre, p.nombre_en, cat].map((x) => limpiar(sinBom(x))).filter(Boolean);
     const nota = limpiar(p.nota ?? '');
+    // Tres grados: el nombre es la consulta (o el país que nombra), la contiene al principio de una palabra, o la nota
+    // dice que ese país lo administra o reclama. Sin «al principio de una palabra», «Irán» casaba con «Tiran and Sanafir
+    // Is.» (Egipto y Arabia Saudita) y el filtro ponía ese islote en vez de Abu Musa.
     let como = null;
-    if (nombres.some((n) => n === q)) como = 'nombre';
-    else if (q.length >= 3 && nombres.some((n) => n.includes(q))) como = 'nombre';
+    if (nombres.some((n) => n === q || paises.includes(n))) como = 'exacto';
+    else if (q.length >= 3 && nombres.some((n) => new RegExp(`(^|[^a-z0-9])${q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`).test(n))) como = 'nombre';
     else if (paises.some((n) => nombres.some((x) => conPalabra(x, n)))) como = 'nombre';
     else if (paises.some((n) => conPalabra(nota, n))) como = 'nota';
     else if (q.length >= 4 && nota.includes(q)) como = 'nota';
@@ -275,9 +278,12 @@ const buscarEnCapa = (c, consulta) => {
     if (f.geometry) marcar(f.geometry.coordinates);
     grupos.set(cat, g);
   }
-  return [...grupos.values()].sort((a, b) => (a.como === 'nombre' ? 0 : 1) - (b.como === 'nombre' ? 0 : 1)).map((g) => ({
+  // Si la consulta es un país («India», «Irán»), lo que administra o reclama va antes que los nombres que solo lo
+  // contienen («Bassas da India», «Br. Indian Ocean Ter.»): eso es lo que se busca al nombrar un país.
+  const grado = paises.length ? {exacto: 0, nota: 1, nombre: 2} : {exacto: 0, nombre: 1, nota: 2};
+  return [...grupos.values()].sort((a, b) => grado[a.como] - grado[b.como]).map((g) => ({
     categoria: g.categoria, nombre: g.nombre, ...(g.nombre_en ? {nombre_en: g.nombre_en} : {}), ...(g.nota ? {nota: g.nota} : {}),
-    encontrado_por: g.como === 'nombre' ? 'nombre o categoría' : 'país de la nota (administra o reclama)',
+    encontrado_por: g.como === 'nota' ? 'país de la nota (administra o reclama)' : 'nombre o categoría', grado: grado[g.como],
     ...(g.km2 >= 1 ? {area: `≈ ${miles(redondearKm2(g.km2))} km²`, area_fuente: 'medido sobre el polígono de la capa'} : {}),
     caja: g.caja.map((x) => Math.round(x * 100) / 100),
     centro: [Math.round((g.caja[0] + g.caja[2]) * 50) / 100, Math.round((g.caja[1] + g.caja[3]) * 50) / 100],
@@ -303,9 +309,9 @@ const resolverCategorias = (c, pedidas) => {
     // Por nombre o país solo en capas cuya categoría ES el territorio (conflicto); en ciudades la categoría es «capital»
     // y filtrar por ella pondría todas las capitales.
     // Si algo se llama así («Belice» → «Belize»), solo eso; si no, lo que ese país administra o reclama («Guatemala»).
+    // Del mejor grado que haya (buscarEnCapa los ordena): «Belice» → «Belize» solo; «India» → lo que reclama.
     const r = exacta || c.grupo !== 'conflicto' ? [] : buscarEnCapa(c, q);
-    const porNombre = r.filter((x) => x.encontrado_por === 'nombre o categoría');
-    const halladas = exacta ? [exacta] : (porNombre.length ? porNombre : r).map((x) => x.categoria);
+    const halladas = exacta ? [exacta] : r.filter((x) => x.grado === r[0].grado).map((x) => x.categoria);
     if (!halladas.length) {
       const lista = reales.size <= 30 ? ` Categorías: ${[...reales].map((x) => `«${sinBom(x)}»`).join(', ')}.` : '';
       throw new Error(`La capa «${c.id}» no tiene la categoría «${q}» (ni en español, ni en inglés, ni como país de una nota).${lista} ` +
@@ -1291,6 +1297,7 @@ let problemasDirector = null; // los que el director da en revisar_video({proble
 let vistasDesdeExport = []; // segundos mirados con vista_previa desde la última exportación
 let revisionCompleta = false; // ¿se vieron todas las páginas de revisar_video de la última versión?
 const justificaciones = []; // deberes que el director decidió no corregir, con su motivo (para el informe)
+let antesDeExportar = null; // estado de la revisión antes del último exportar_video (si su render falla, se recupera)
 /** Estado de cada deber de la versión anterior frente a la evaluación actual. */
 const estadoDeberes = (previos, ev) => previos.map((d) => {
   if (d.director) return {...d, estado: 'compruébalo en el fotograma de ese segundo de la versión nueva'};
@@ -1364,6 +1371,20 @@ servidor.registerTool('exportar_video', {
 }, async ({justificacion} = {}) => {
   // Máximo 3 versiones por encargo: la 1.ª y hasta 2 corregidas tras revisar sus fotogramas. Ni bucles eternos ni
   // entregas sin revisar.
+  // Un render que falló (o se canceló) no es una versión: no hay vídeo que revisar, y revisar_video decía «exporta
+  // primero» mientras esto exigía revisarlo: el chat se quedaba sin salida. Se devuelve la versión y el estado de antes.
+  if (versiones > 0 && !revisionCompleta) {
+    const est = await orden('estado_exportacion').catch(() => null);
+    if (est?.fase === 'renderizando') {
+      return texto({exportado: false, version: `${versiones} de ${MAX_VERSIONES} (aún renderizándose)`, que_hacer: 'Espera: consulta ' +
+        'estado_exportacion hasta la fase "listo" y revísala con revisar_video antes de exportar otra.'});
+    }
+    if (est?.fase === 'error' && antesDeExportar) {
+      versiones--;
+      ({revisionCompleta, problemasDirector, vistasDesdeExport} = antesDeExportar);
+      antesDeExportar = null;
+    }
+  }
   if (versiones >= MAX_VERSIONES) return texto(`Ya hay ${MAX_VERSIONES} versiones de esta pieza: no exportes más. Entrega la ` +
     'mejor al usuario y dile en el informe qué queda sin corregir.');
   // Versión 2 o 3: tiene que atacar los 3 problemas que dejó la revisión de la anterior (Guatemala y Belice: tres versiones
@@ -1390,6 +1411,7 @@ servidor.registerTool('exportar_video', {
     if (justificacion && igual.length) justificaciones.push(`v${versiones + 1}: ${igual.map((d) => d.problema).join('; ')} — ${justificacion}`);
   }
   const r = await orden('exportar_video');
+  antesDeExportar = {revisionCompleta, problemasDirector, vistasDesdeExport};
   versiones++;
   revisada = new Set();
   problemasDirector = null;
@@ -1668,7 +1690,8 @@ export const revisarProyecto = (p) => {
     }
   }
   // Planos que no estrenan nada en su primer segundo: tras el corte, un mapa quieto sin protagonista (Sahel, 6 y 21 s).
-  for (const c of cortes.slice(1, -1)) {
+  // Un corte en el último instante (o pegado al primero) no abre ningún plano que se vea: no cuenta, como en evaluarDireccion.
+  for (const c of cortes.slice(1, -1).filter((x) => x > 0.2 && x < (p.duracion ?? 60) - 0.2)) {
     const estrena = els.some((x) => !['leyenda', 'epoca'].includes(x.tipo) && (x.desde ?? 0) >= c - 0.3 && (x.desde ?? 0) <= c + 1.2);
     if (!estrena) {
       fallos.push(`El plano que empieza en el segundo ${+c.toFixed(1)} no estrena nada en su primer segundo (ni texto, ni país, ni ` +
@@ -2024,7 +2047,12 @@ servidor.registerTool('revisar_video', {
       .max(3).optional().describe('tras ver todas las páginas: los 3 problemas de dirección más graves que viste (lista vacía si no hay ' +
         'ninguno), con el segundo donde se ve y qué cambiar')},
 }, async ({pagina = 0, ruta, fotogramas, problemas}) => {
-  const video = ruta ?? (await orden('estado_exportacion'))?.ruta;
+  const estado = ruta ? null : await orden('estado_exportacion');
+  const video = ruta ?? estado?.ruta;
+  if (!video && estado?.fase === 'error') {
+    throw new Error(`El render falló (${estado.error ?? 'sin detalle'}): no hay vídeo que revisar. Vuelve a llamar a exportar_video ` +
+      '(la versión fallida no cuenta).');
+  }
   if (!video) throw new Error('No hay ningún vídeo terminado. Exporta primero (exportar_video) y espera a la fase "listo".');
   const dir = carpetaRevision(video);
   if (!existsSync(dir)) throw new Error(`Este vídeo no tiene revisión guardada (${dir}). Vuelve a exportarlo con esta versión.`);
