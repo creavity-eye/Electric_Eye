@@ -14,9 +14,18 @@ reciente a lo más antiguo.
   a calles reales de OpenStreetMap (teselas de OpenFreeMap) con sus mismos colores: calles por jerarquía con borde,
   autopistas, tren, ríos y costa, parques, edificios planos, puentes resaltados y nombres de calles, barrios y lugares.
   A escala de país no cambia nada. Necesita internet.
-- Selector **Ciudad** en el editor y herramienta **`ciudad({nombre, estilo})`** para Claude: enciende el plano, monta
-  el plano de establecimiento y devuelve los hitos; la línea de fuente lleva «© OpenStreetMap» (y `revisar_proyecto`
-  lo exige cuando hay calles de OSM).
+- Selector **Ciudad** en el editor (con **Plano 2D / 3D**) y herramienta **`ciudad({nombre, modo})`** para Claude:
+  «plano de París» enciende el plano; «Tokio en 3D» enciende además la ciudad 3D (edificios OSM y monumentos) y vuela
+  a escala de calle (zoom 15, 60°) sobre su monumento principal. En el buscador del editor vale escribir «plano de
+  París» o «Tokio en 3D» y pulsar Intro. Monta el plano de establecimiento y devuelve los hitos con su incertidumbre;
+  la línea de fuente lleva «© OpenStreetMap contributors» una sola vez (y `revisar_proyecto` lo exige con OSM).
+- **Plano 2D y ciudad 3D juntos**: comparten la fuente de teselas (una sola descarga); el plano va debajo de la 3D, que
+  lo releva entre z12,4 y 13,2, y los nombres de calles quedan encima.
+- Coordenadas de memoria con su incertidumbre: en China continental (posible desfase GCJ-02) cada punto lleva ≥ 800 m
+  y un aviso. 58 hitos enlazados con el registro de monumentos 3D (`clave3d`).
+- Los monumentos de Asia, Oriente Medio, África y Oceanía (`src/monumentos-asia-africa.ts`) ya se cargan en la ciudad
+  3D (el registro solo aceptaba funciones, no `{crear}`), con alias para sus claves; fuera el alias erróneo
+  `cristo-rei` → Cristo Redentor.
 
 ## 2026-10-16 · Juegos de letra por tema
 

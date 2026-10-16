@@ -29,7 +29,8 @@
       35.7101
      ],
      "altura_m": 634,
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "tokyo-skytree"
     },
     {
      "modelo": "torre-tokio",
@@ -39,7 +40,8 @@
       35.6586
      ],
      "altura_m": 333,
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "torre-tokio"
     },
     {
      "modelo": "palacio-imperial-tokio",
@@ -98,6 +100,16 @@
      "inc_m": 150
     }
    ],
+   "encuadre3d": {
+    "centro": [
+     139.7454,
+     35.6586
+    ],
+    "zoom": 15,
+    "rumbo": 0,
+    "inclinacion": 60,
+    "foco": "Torre de Tokio"
+   },
    "poblacion": {
     "valor": 35676000,
     "ambito": "aglomeración urbana",
@@ -186,6 +198,16 @@
     }
    ],
    "puentes": [],
+   "encuadre3d": {
+    "centro": [
+     135.5,
+     34.69
+    ],
+    "zoom": 15,
+    "rumbo": 0,
+    "inclinacion": 60,
+    "foco": null
+   },
    "poblacion": {
     "valor": 11294000,
     "ambito": "aglomeración urbana",
@@ -227,14 +249,15 @@
      "inc_m": 60
     },
     {
-     "modelo": "torre-namsan",
+     "modelo": "n-seoul-tower",
      "nombre": "Torre N de Seúl",
      "en": [
       126.9882,
       37.5512
      ],
      "altura_m": 236,
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "n-seoul-tower"
     },
     {
      "modelo": "lotte-world-tower",
@@ -244,7 +267,8 @@
       37.5126
      ],
      "altura_m": 555,
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "lotte-world-tower"
     },
     {
      "modelo": "cheong-wa-dae",
@@ -292,6 +316,16 @@
      "inc_m": 200
     }
    ],
+   "encuadre3d": {
+    "centro": [
+     126.9882,
+     37.5512
+    ],
+    "zoom": 15,
+    "rumbo": 0,
+    "inclinacion": 60,
+    "foco": "Torre N de Seúl"
+   },
    "poblacion": {
     "valor": 9796000,
     "ambito": "aglomeración urbana",
@@ -391,6 +425,16 @@
      "inc_m": 400
     }
    ],
+   "encuadre3d": {
+    "centro": [
+     125.754,
+     39.019
+    ],
+    "zoom": 15,
+    "rumbo": 0,
+    "inclinacion": 60,
+    "foco": null
+   },
    "poblacion": {
     "valor": 3300000,
     "ambito": "aglomeración urbana",
@@ -429,7 +473,7 @@
       116.3972,
       39.9169
      ],
-     "inc_m": 60
+     "inc_m": 800
     },
     {
      "modelo": "plaza-tiananmen",
@@ -438,7 +482,7 @@
       116.3975,
       39.9055
      ],
-     "inc_m": 60
+     "inc_m": 800
     },
     {
      "modelo": "templo-cielo",
@@ -447,17 +491,18 @@
       116.4066,
       39.8822
      ],
-     "inc_m": 60
+     "inc_m": 800
     },
     {
-     "modelo": "cctv-sede",
+     "modelo": "cctv",
      "nombre": "Sede de la CCTV",
      "en": [
       116.4636,
       39.9149
      ],
      "altura_m": 234,
-     "inc_m": 100
+     "inc_m": 800,
+     "clave3d": "cctv"
     },
     {
      "modelo": "china-zun",
@@ -467,7 +512,7 @@
       39.913
      ],
      "altura_m": 528,
-     "inc_m": 150
+     "inc_m": 800
     },
     {
      "modelo": "estadio-nido",
@@ -476,11 +521,22 @@
       116.3966,
       39.9929
      ],
-     "inc_m": 60
+     "inc_m": 800
     }
    ],
    "rios": [],
    "puentes": [],
+   "aviso_coordenadas": "China continental: puntos de memoria posiblemente en GCJ-02 (desplazados 300–700 m de WGS84/OSM); sin verificar. Comprueba en vista previa que cada pin cae en su edificio.",
+   "encuadre3d": {
+    "centro": [
+     116.3975,
+     39.9087
+    ],
+    "zoom": 15,
+    "rumbo": 0,
+    "inclinacion": 60,
+    "foco": null
+   },
    "poblacion": {
     "valor": 11106000,
     "ambito": "aglomeración urbana",
@@ -513,24 +569,26 @@
    "inclinacion": 55,
    "hitos": [
     {
-     "modelo": "torre-shanghai",
+     "modelo": "shanghai-tower",
      "nombre": "Torre de Shanghái",
      "en": [
       121.5055,
       31.2335
      ],
      "altura_m": 632,
-     "inc_m": 60
+     "inc_m": 800,
+     "clave3d": "shanghai-tower"
     },
     {
-     "modelo": "perla-oriental",
+     "modelo": "perla-oriente",
      "nombre": "Torre Perla Oriental",
      "en": [
       121.4997,
       31.2397
      ],
      "altura_m": 468,
-     "inc_m": 60
+     "inc_m": 800,
+     "clave3d": "perla-oriente"
     },
     {
      "modelo": "swfc",
@@ -540,7 +598,8 @@
       31.2346
      ],
      "altura_m": 492,
-     "inc_m": 60
+     "inc_m": 800,
+     "clave3d": "swfc"
     },
     {
      "modelo": "jin-mao",
@@ -550,7 +609,8 @@
       31.237
      ],
      "altura_m": 421,
-     "inc_m": 60
+     "inc_m": 800,
+     "clave3d": "jin-mao"
     },
     {
      "modelo": "el-bund",
@@ -559,7 +619,7 @@
       121.4903,
       31.24
      ],
-     "inc_m": 150
+     "inc_m": 800
     }
    ],
    "rios": [
@@ -578,7 +638,7 @@
       121.499,
       31.201
      ],
-     "inc_m": 300
+     "inc_m": 800
     },
     {
      "nombre": "Puente Lupu",
@@ -586,9 +646,20 @@
       121.478,
       31.188
      ],
-     "inc_m": 300
+     "inc_m": 800
     }
    ],
+   "aviso_coordenadas": "China continental: puntos de memoria posiblemente en GCJ-02 (desplazados 300–700 m de WGS84/OSM); sin verificar. Comprueba en vista previa que cada pin cae en su edificio.",
+   "encuadre3d": {
+    "centro": [
+     121.5055,
+     31.2335
+    ],
+    "zoom": 15,
+    "rumbo": -30,
+    "inclinacion": 60,
+    "foco": "Torre de Shanghái"
+   },
    "poblacion": {
     "valor": 14987000,
     "ambito": "aglomeración urbana",
@@ -628,7 +699,8 @@
       22.5333
      ],
      "altura_m": 599,
-     "inc_m": 100
+     "inc_m": 800,
+     "clave3d": "ping-an"
     },
     {
      "modelo": "kk100",
@@ -638,7 +710,7 @@
       22.5422
      ],
      "altura_m": 442,
-     "inc_m": 150
+     "inc_m": 800
     },
     {
      "modelo": "centro-civico-shenzhen",
@@ -647,7 +719,7 @@
       114.058,
       22.544
      ],
-     "inc_m": 150
+     "inc_m": 800
     },
     {
      "modelo": "china-resources-shenzhen",
@@ -657,7 +729,7 @@
       22.5137
      ],
      "altura_m": 393,
-     "inc_m": 250
+     "inc_m": 800
     }
    ],
    "rios": [
@@ -679,6 +751,17 @@
      "inc_m": 800
     }
    ],
+   "aviso_coordenadas": "China continental: puntos de memoria posiblemente en GCJ-02 (desplazados 300–700 m de WGS84/OSM); sin verificar. Comprueba en vista previa que cada pin cae en su edificio.",
+   "encuadre3d": {
+    "centro": [
+     114.0555,
+     22.5333
+    ],
+    "zoom": 15,
+    "rumbo": 0,
+    "inclinacion": 60,
+    "foco": "Ping An Finance Center"
+   },
    "poblacion": {
     "valor": 7581000,
     "ambito": "aglomeración urbana",
@@ -778,6 +861,16 @@
      "inc_m": 200
     }
    ],
+   "encuadre3d": {
+    "centro": [
+     114.165,
+     22.285
+    ],
+    "zoom": 15,
+    "rumbo": 0,
+    "inclinacion": 60,
+    "foco": null
+   },
    "poblacion": {
     "valor": 7206000,
     "ambito": "aglomeración urbana",
@@ -817,7 +910,7 @@
       23.1064
      ],
      "altura_m": 600,
-     "inc_m": 60
+     "inc_m": 800
     },
     {
      "modelo": "ctf-guangzhou",
@@ -827,7 +920,7 @@
       23.1206
      ],
      "altura_m": 530,
-     "inc_m": 120
+     "inc_m": 800
     },
     {
      "modelo": "ifc-guangzhou",
@@ -837,7 +930,7 @@
       23.117
      ],
      "altura_m": 440,
-     "inc_m": 120
+     "inc_m": 800
     },
     {
      "modelo": "opera-canton",
@@ -846,7 +939,7 @@
       113.326,
       23.1164
      ],
-     "inc_m": 120
+     "inc_m": 800
     }
    ],
    "rios": [
@@ -865,9 +958,20 @@
       113.3367,
       23.1112
      ],
-     "inc_m": 400
+     "inc_m": 800
     }
    ],
+   "aviso_coordenadas": "China continental: puntos de memoria posiblemente en GCJ-02 (desplazados 300–700 m de WGS84/OSM); sin verificar. Comprueba en vista previa que cada pin cae en su edificio.",
+   "encuadre3d": {
+    "centro": [
+     113.3245,
+     23.12
+    ],
+    "zoom": 15,
+    "rumbo": 0,
+    "inclinacion": 60,
+    "foco": null
+   },
    "poblacion": {
     "valor": 8829000,
     "ambito": "aglomeración urbana",
@@ -907,7 +1011,7 @@
       30.5466
      ],
      "altura_m": 51,
-     "inc_m": 100
+     "inc_m": 800
     },
     {
      "modelo": "lago-este-wuhan",
@@ -951,9 +1055,20 @@
       114.287,
       30.552
      ],
-     "inc_m": 200
+     "inc_m": 800
     }
    ],
+   "aviso_coordenadas": "China continental: puntos de memoria posiblemente en GCJ-02 (desplazados 300–700 m de WGS84/OSM); sin verificar. Comprueba en vista previa que cada pin cae en su edificio.",
+   "encuadre3d": {
+    "centro": [
+     114.3055,
+     30.5928
+    ],
+    "zoom": 15,
+    "rumbo": 0,
+    "inclinacion": 60,
+    "foco": null
+   },
    "poblacion": {
     "valor": 7243000,
     "ambito": "aglomeración urbana",
@@ -993,7 +1108,8 @@
       25.034
      ],
      "altura_m": 508,
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "taipei-101"
     },
     {
      "modelo": "memorial-chiang-kai-shek",
@@ -1049,6 +1165,16 @@
     }
    ],
    "puentes": [],
+   "encuadre3d": {
+    "centro": [
+     121.5645,
+     25.034
+    ],
+    "zoom": 15,
+    "rumbo": 0,
+    "inclinacion": 60,
+    "foco": "Taipei 101"
+   },
    "poblacion": {
     "valor": 6900273,
     "ambito": "aglomeración urbana",
@@ -1088,7 +1214,8 @@
       1.2834
      ],
      "altura_m": 200,
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "marina-bay-sands"
     },
     {
      "modelo": "merlion",
@@ -1155,6 +1282,16 @@
      "inc_m": 80
     }
    ],
+   "encuadre3d": {
+    "centro": [
+     103.8607,
+     1.2834
+    ],
+    "zoom": 15,
+    "rumbo": 0,
+    "inclinacion": 60,
+    "foco": "Marina Bay Sands"
+   },
    "poblacion": {
     "valor": 5183700,
     "ambito": "aglomeración urbana",
@@ -1244,6 +1381,16 @@
     }
    ],
    "puentes": [],
+   "encuadre3d": {
+    "centro": [
+     106.8272,
+     -6.1754
+    ],
+    "zoom": 15,
+    "rumbo": 0,
+    "inclinacion": 60,
+    "foco": null
+   },
    "poblacion": {
     "valor": 9125000,
     "ambito": "aglomeración urbana",
@@ -1349,6 +1496,16 @@
      "inc_m": 150
     }
    ],
+   "encuadre3d": {
+    "centro": [
+     100.5018,
+     13.7563
+    ],
+    "zoom": 15,
+    "rumbo": 0,
+    "inclinacion": 60,
+    "foco": null
+   },
    "poblacion": {
     "valor": 6704000,
     "ambito": "aglomeración urbana",
@@ -1444,6 +1601,16 @@
      "inc_m": 200
     }
    ],
+   "encuadre3d": {
+    "centro": [
+     120.9842,
+     14.5995
+    ],
+    "zoom": 15,
+    "rumbo": 0,
+    "inclinacion": 60,
+    "foco": null
+   },
    "poblacion": {
     "valor": 11100000,
     "ambito": "aglomeración urbana",
@@ -1476,14 +1643,15 @@
    "inclinacion": 55,
    "hitos": [
     {
-     "modelo": "torres-petronas",
+     "modelo": "petronas",
      "nombre": "Torres Petronas",
      "en": [
       101.7119,
       3.1579
      ],
      "altura_m": 452,
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "petronas"
     },
     {
      "modelo": "torre-kl",
@@ -1534,6 +1702,16 @@
     }
    ],
    "puentes": [],
+   "encuadre3d": {
+    "centro": [
+     101.7119,
+     3.1579
+    ],
+    "zoom": 15,
+    "rumbo": 0,
+    "inclinacion": 60,
+    "foco": "Torres Petronas"
+   },
    "poblacion": {
     "valor": 1448000,
     "ambito": "aglomeración urbana",
@@ -1639,6 +1817,16 @@
      "inc_m": 500
     }
    ],
+   "encuadre3d": {
+    "centro": [
+     105.8542,
+     21.0285
+    ],
+    "zoom": 15,
+    "rumbo": 0,
+    "inclinacion": 60,
+    "foco": null
+   },
    "poblacion": {
     "valor": 4378000,
     "ambito": "aglomeración urbana",
@@ -1737,6 +1925,16 @@
      "inc_m": 300
     }
    ],
+   "encuadre3d": {
+    "centro": [
+     106.7009,
+     10.7769
+    ],
+    "zoom": 15,
+    "rumbo": 0,
+    "inclinacion": 60,
+    "foco": null
+   },
    "poblacion": {
     "valor": 5314000,
     "ambito": "aglomeración urbana",
@@ -1835,6 +2033,16 @@
     }
    ],
    "nota": "Centro en el sur histórico (Fort/Colaba); Natural Earth sitúa el punto de la aglomeración más al norte.",
+   "encuadre3d": {
+    "centro": [
+     72.834,
+     18.94
+    ],
+    "zoom": 15,
+    "rumbo": 0,
+    "inclinacion": 60,
+    "foco": null
+   },
    "poblacion": {
     "valor": 18978000,
     "ambito": "aglomeración urbana",
@@ -1941,6 +2149,16 @@
      "inc_m": 200
     }
    ],
+   "encuadre3d": {
+    "centro": [
+     77.2195,
+     28.625
+    ],
+    "zoom": 15,
+    "rumbo": 0,
+    "inclinacion": 60,
+    "foco": null
+   },
    "poblacion": {
     "valor": 15926000,
     "ambito": "aglomeración urbana",
@@ -2011,6 +2229,16 @@
    ],
    "rios": [],
    "puentes": [],
+   "encuadre3d": {
+    "centro": [
+     77.5946,
+     12.9716
+    ],
+    "zoom": 15,
+    "rumbo": 0,
+    "inclinacion": 60,
+    "foco": null
+   },
    "poblacion": {
     "valor": 6787000,
     "ambito": "aglomeración urbana",
@@ -2107,6 +2335,16 @@
      "inc_m": 150
     }
    ],
+   "encuadre3d": {
+    "centro": [
+     88.35,
+     22.57
+    ],
+    "zoom": 15,
+    "rumbo": 0,
+    "inclinacion": 60,
+    "foco": null
+   },
    "poblacion": {
     "valor": 14787000,
     "ambito": "aglomeración urbana",
@@ -2177,6 +2415,16 @@
    ],
    "rios": [],
    "puentes": [],
+   "encuadre3d": {
+    "centro": [
+     67.03,
+     24.86
+    ],
+    "zoom": 15,
+    "rumbo": 0,
+    "inclinacion": 60,
+    "foco": null
+   },
    "poblacion": {
     "valor": 12130000,
     "ambito": "aglomeración urbana",
@@ -2247,6 +2495,16 @@
    ],
    "rios": [],
    "puentes": [],
+   "encuadre3d": {
+    "centro": [
+     73.07,
+     33.71
+    ],
+    "zoom": 15,
+    "rumbo": 0,
+    "inclinacion": 60,
+    "foco": null
+   },
    "poblacion": {
     "valor": 780000,
     "ambito": "aglomeración urbana",
@@ -2325,6 +2583,16 @@
     }
    ],
    "puentes": [],
+   "encuadre3d": {
+    "centro": [
+     90.4,
+     23.74
+    ],
+    "zoom": 15,
+    "rumbo": 0,
+    "inclinacion": 60,
+    "foco": null
+   },
    "poblacion": {
     "valor": 12797394,
     "ambito": "aglomeración urbana",
@@ -2394,6 +2662,16 @@
     }
    ],
    "puentes": [],
+   "encuadre3d": {
+    "centro": [
+     69.1723,
+     34.5281
+    ],
+    "zoom": 15,
+    "rumbo": 0,
+    "inclinacion": 60,
+    "foco": null
+   },
    "poblacion": {
     "valor": 3277000,
     "ambito": "aglomeración urbana",
@@ -2433,7 +2711,8 @@
       35.6997
      ],
      "altura_m": 45,
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "torre-azadi"
     },
     {
      "modelo": "torre-milad",
@@ -2475,6 +2754,16 @@
      "inc_m": 150
     }
    ],
+   "encuadre3d": {
+    "centro": [
+     51.389,
+     35.6892
+    ],
+    "zoom": 15,
+    "rumbo": 0,
+    "inclinacion": 60,
+    "foco": null
+   },
    "poblacion": {
     "valor": 7873000,
     "ambito": "aglomeración urbana",
@@ -2570,6 +2859,16 @@
      "inc_m": 600
     }
    ],
+   "encuadre3d": {
+    "centro": [
+     44.39,
+     33.315
+    ],
+    "zoom": 15,
+    "rumbo": 0,
+    "inclinacion": 60,
+    "foco": null
+   },
    "poblacion": {
     "valor": 5054000,
     "ambito": "aglomeración urbana",
@@ -2609,7 +2908,8 @@
       24.7113
      ],
      "altura_m": 302,
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "kingdom-centre"
     },
     {
      "modelo": "al-faisaliyah",
@@ -2652,6 +2952,16 @@
    "rios": [],
    "puentes": [],
    "nota": "Centro en el eje de Olaya (Kingdom Centre); Natural Earth sitúa el punto en el centro histórico, 8 km al sureste.",
+   "encuadre3d": {
+    "centro": [
+     46.6741,
+     24.7113
+    ],
+    "zoom": 15,
+    "rumbo": 0,
+    "inclinacion": 60,
+    "foco": "Kingdom Centre"
+   },
    "poblacion": {
     "valor": 4465000,
     "ambito": "aglomeración urbana",
@@ -2691,7 +3001,8 @@
       25.1972
      ],
      "altura_m": 828,
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "burj-khalifa"
     },
     {
      "modelo": "burj-al-arab",
@@ -2701,7 +3012,8 @@
       25.1412
      ],
      "altura_m": 321,
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "burj-al-arab"
     },
     {
      "modelo": "palm-jumeirah",
@@ -2742,6 +3054,16 @@
     }
    ],
    "puentes": [],
+   "encuadre3d": {
+    "centro": [
+     55.2744,
+     25.1972
+    ],
+    "zoom": 15,
+    "rumbo": 0,
+    "inclinacion": 60,
+    "foco": "Burj Khalifa"
+   },
    "poblacion": {
     "valor": 1379000,
     "ambito": "aglomeración urbana",
@@ -2821,6 +3143,16 @@
      "inc_m": 500
     }
    ],
+   "encuadre3d": {
+    "centro": [
+     54.3773,
+     24.4539
+    ],
+    "zoom": 15,
+    "rumbo": 0,
+    "inclinacion": 60,
+    "foco": null
+   },
    "poblacion": {
     "valor": 603492,
     "ambito": "aglomeración urbana",
@@ -2892,6 +3224,16 @@
    ],
    "rios": [],
    "puentes": [],
+   "encuadre3d": {
+    "centro": [
+     51.531,
+     25.2854
+    ],
+    "zoom": 15,
+    "rumbo": 0,
+    "inclinacion": 60,
+    "foco": null
+   },
    "poblacion": {
     "valor": 1450000,
     "ambito": "aglomeración urbana",
@@ -2965,6 +3307,16 @@
    ],
    "rios": [],
    "puentes": [],
+   "encuadre3d": {
+    "centro": [
+     47.9783,
+     29.3759
+    ],
+    "zoom": 15,
+    "rumbo": 0,
+    "inclinacion": 60,
+    "foco": null
+   },
    "poblacion": {
     "valor": 2063000,
     "ambito": "aglomeración urbana",
@@ -3045,6 +3397,16 @@
    "rios": [],
    "puentes": [],
    "nota": "Estatus disputado: la Ciudad Vieja está en Jerusalén Este (territorio ocupado según la ONU). ISO-3 ISR solo como referencia práctica.",
+   "encuadre3d": {
+    "centro": [
+     35.2345,
+     31.7767
+    ],
+    "zoom": 15,
+    "rumbo": 0,
+    "inclinacion": 60,
+    "foco": null
+   },
    "poblacion": {
     "valor": 1029300,
     "ambito": "aglomeración urbana",
@@ -3123,6 +3485,16 @@
     }
    ],
    "puentes": [],
+   "encuadre3d": {
+    "centro": [
+     34.7818,
+     32.0853
+    ],
+    "zoom": 15,
+    "rumbo": 0,
+    "inclinacion": 60,
+    "foco": null
+   },
    "poblacion": {
     "valor": 3112000,
     "ambito": "aglomeración urbana",
@@ -3193,6 +3565,16 @@
    ],
    "rios": [],
    "puentes": [],
+   "encuadre3d": {
+    "centro": [
+     35.5018,
+     33.8938
+    ],
+    "zoom": 15,
+    "rumbo": 0,
+    "inclinacion": 60,
+    "foco": null
+   },
    "poblacion": {
     "valor": 1846000,
     "ambito": "aglomeración urbana",
@@ -3271,6 +3653,16 @@
     }
    ],
    "puentes": [],
+   "encuadre3d": {
+    "centro": [
+     36.29,
+     33.513
+    ],
+    "zoom": 15,
+    "rumbo": 0,
+    "inclinacion": 60,
+    "foco": null
+   },
    "poblacion": {
     "valor": 2466000,
     "ambito": "aglomeración urbana",
@@ -3341,6 +3733,16 @@
    ],
    "rios": [],
    "puentes": [],
+   "encuadre3d": {
+    "centro": [
+     35.93,
+     31.954
+    ],
+    "zoom": 15,
+    "rumbo": 0,
+    "inclinacion": 60,
+    "foco": null
+   },
    "poblacion": {
     "valor": 1060000,
     "ambito": "aglomeración urbana",
@@ -3379,7 +3781,8 @@
       28.9802,
       41.0086
      ],
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "santa-sofia"
     },
     {
      "modelo": "mezquita-azul",
@@ -3388,7 +3791,8 @@
       28.9768,
       41.0054
      ],
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "mezquita-azul"
     },
     {
      "modelo": "palacio-topkapi",
@@ -3461,6 +3865,16 @@
      "inc_m": 200
     }
    ],
+   "encuadre3d": {
+    "centro": [
+     28.9802,
+     41.0086
+    ],
+    "zoom": 15,
+    "rumbo": 0,
+    "inclinacion": 60,
+    "foco": "Santa Sofía"
+   },
    "poblacion": {
     "valor": 10061000,
     "ambito": "aglomeración urbana",
@@ -3541,6 +3955,16 @@
    ],
    "rios": [],
    "puentes": [],
+   "encuadre3d": {
+    "centro": [
+     32.8597,
+     39.9334
+    ],
+    "zoom": 15,
+    "rumbo": 0,
+    "inclinacion": 60,
+    "foco": null
+   },
    "poblacion": {
     "valor": 3716000,
     "ambito": "aglomeración urbana",
@@ -3612,6 +4036,16 @@
    ],
    "rios": [],
    "puentes": [],
+   "encuadre3d": {
+    "centro": [
+     49.85,
+     40.38
+    ],
+    "zoom": 15,
+    "rumbo": 0,
+    "inclinacion": 60,
+    "foco": null
+   },
    "poblacion": {
     "valor": 2122300,
     "ambito": "aglomeración urbana",
@@ -3683,6 +4117,16 @@
    ],
    "rios": [],
    "puentes": [],
+   "encuadre3d": {
+    "centro": [
+     69.279,
+     41.311
+    ],
+    "zoom": 15,
+    "rumbo": 0,
+    "inclinacion": 60,
+    "foco": null
+   },
    "poblacion": {
     "valor": 2184000,
     "ambito": "aglomeración urbana",
@@ -3733,13 +4177,14 @@
      "inc_m": 60
     },
     {
-     "modelo": "catedral-san-basilio",
+     "modelo": "san-basilio",
      "nombre": "Catedral de San Basilio",
      "en": [
       37.6231,
       55.7525
      ],
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "san-basilio"
     },
     {
      "modelo": "torre-federacion",
@@ -3752,14 +4197,15 @@
      "inc_m": 60
     },
     {
-     "modelo": "universidad-estatal-moscu",
+     "modelo": "universidad-moscu",
      "nombre": "Universidad Estatal de Moscú",
      "en": [
       37.5302,
       55.7033
      ],
      "altura_m": 240,
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "universidad-moscu"
     },
     {
      "modelo": "cristo-salvador",
@@ -3806,6 +4252,16 @@
      "inc_m": 200
     }
    ],
+   "encuadre3d": {
+    "centro": [
+     37.6231,
+     55.7525
+    ],
+    "zoom": 15,
+    "rumbo": 0,
+    "inclinacion": 60,
+    "foco": "Catedral de San Basilio"
+   },
    "poblacion": {
     "valor": 10452000,
     "ambito": "aglomeración urbana",
@@ -3911,6 +4367,16 @@
      "inc_m": 80
     }
    ],
+   "encuadre3d": {
+    "centro": [
+     30.3141,
+     59.9386
+    ],
+    "zoom": 15,
+    "rumbo": 0,
+    "inclinacion": 60,
+    "foco": null
+   },
    "poblacion": {
     "valor": 4553000,
     "ambito": "aglomeración urbana",
@@ -4016,6 +4482,16 @@
      "inc_m": 250
     }
    ],
+   "encuadre3d": {
+    "centro": [
+     30.5241,
+     50.4501
+    ],
+    "zoom": 15,
+    "rumbo": 0,
+    "inclinacion": 60,
+    "foco": null
+   },
    "poblacion": {
     "valor": 2709000,
     "ambito": "aglomeración urbana",
@@ -4085,6 +4561,16 @@
     }
    ],
    "puentes": [],
+   "encuadre3d": {
+    "centro": [
+     27.5615,
+     53.9045
+    ],
+    "zoom": 15,
+    "rumbo": 0,
+    "inclinacion": 60,
+    "foco": null
+   },
    "poblacion": {
     "valor": 1805000,
     "ambito": "aglomeración urbana",
@@ -4181,6 +4667,16 @@
      "inc_m": 250
     }
    ],
+   "encuadre3d": {
+    "centro": [
+     21.0122,
+     52.2297
+    ],
+    "zoom": 15,
+    "rumbo": 0,
+    "inclinacion": 60,
+    "foco": null
+   },
    "poblacion": {
     "valor": 1707000,
     "ambito": "aglomeración urbana",
@@ -4219,7 +4715,8 @@
       13.3777,
       52.5163
      ],
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "puerta-brandeburgo"
     },
     {
      "modelo": "reichstag",
@@ -4228,7 +4725,8 @@
       13.3761,
       52.5186
      ],
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "reichstag"
     },
     {
      "modelo": "torre-tv-berlin",
@@ -4238,7 +4736,8 @@
       52.5208
      ],
      "altura_m": 368,
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "torre-tv-berlin"
     },
     {
      "modelo": "checkpoint-charlie",
@@ -4278,6 +4777,16 @@
      "inc_m": 80
     }
    ],
+   "encuadre3d": {
+    "centro": [
+     13.3777,
+     52.5163
+    ],
+    "zoom": 15,
+    "rumbo": 0,
+    "inclinacion": 60,
+    "foco": "Puerta de Brandeburgo"
+   },
    "poblacion": {
     "valor": 3406000,
     "ambito": "aglomeración urbana",
@@ -4365,6 +4874,16 @@
      "inc_m": 80
     }
    ],
+   "encuadre3d": {
+    "centro": [
+     14.4213,
+     50.0875
+    ],
+    "zoom": 15,
+    "rumbo": 0,
+    "inclinacion": 60,
+    "foco": null
+   },
    "poblacion": {
     "valor": 1162000,
     "ambito": "aglomeración urbana",
@@ -4468,6 +4987,16 @@
      "inc_m": 200
     }
    ],
+   "encuadre3d": {
+    "centro": [
+     16.3738,
+     48.2082
+    ],
+    "zoom": 15,
+    "rumbo": 0,
+    "inclinacion": 60,
+    "foco": null
+   },
    "poblacion": {
     "valor": 2400000,
     "ambito": "aglomeración urbana",
@@ -4580,6 +5109,16 @@
      "inc_m": 80
     }
    ],
+   "encuadre3d": {
+    "centro": [
+     19.0402,
+     47.4979
+    ],
+    "zoom": 15,
+    "rumbo": 0,
+    "inclinacion": 60,
+    "foco": null
+   },
    "poblacion": {
     "valor": 1679000,
     "ambito": "aglomeración urbana",
@@ -4658,6 +5197,16 @@
     }
    ],
    "puentes": [],
+   "encuadre3d": {
+    "centro": [
+     26.1025,
+     44.4268
+    ],
+    "zoom": 15,
+    "rumbo": 0,
+    "inclinacion": 60,
+    "foco": null
+   },
    "poblacion": {
     "valor": 1942000,
     "ambito": "aglomeración urbana",
@@ -4761,6 +5310,16 @@
      "inc_m": 300
     }
    ],
+   "encuadre3d": {
+    "centro": [
+     20.457,
+     44.8125
+    ],
+    "zoom": 15,
+    "rumbo": 0,
+    "inclinacion": 60,
+    "foco": null
+   },
    "poblacion": {
     "valor": 1099000,
     "ambito": "aglomeración urbana",
@@ -4840,6 +5399,16 @@
    ],
    "rios": [],
    "puentes": [],
+   "encuadre3d": {
+    "centro": [
+     23.7275,
+     37.98
+    ],
+    "zoom": 15,
+    "rumbo": 0,
+    "inclinacion": 60,
+    "foco": null
+   },
    "poblacion": {
     "valor": 3242000,
     "ambito": "aglomeración urbana",
@@ -4878,16 +5447,18 @@
       12.4922,
       41.8902
      ],
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "coliseo"
     },
     {
-     "modelo": "basilica-san-pedro",
+     "modelo": "san-pedro",
      "nombre": "Basílica de San Pedro (Vaticano)",
      "en": [
       12.4534,
       41.9022
      ],
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "san-pedro"
     },
     {
      "modelo": "panteon-roma",
@@ -4953,6 +5524,16 @@
      "inc_m": 80
     }
    ],
+   "encuadre3d": {
+    "centro": [
+     12.4922,
+     41.8902
+    ],
+    "zoom": 15,
+    "rumbo": 0,
+    "inclinacion": 60,
+    "foco": "Coliseo"
+   },
    "poblacion": {
     "valor": 3339000,
     "ambito": "aglomeración urbana",
@@ -4992,7 +5573,8 @@
       48.8584
      ],
      "altura_m": 330,
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "torre-eiffel"
     },
     {
      "modelo": "arco-triunfo",
@@ -5002,7 +5584,8 @@
       48.8738
      ],
      "altura_m": 50,
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "arco-triunfo"
     },
     {
      "modelo": "notre-dame",
@@ -5011,16 +5594,18 @@
       2.3499,
       48.853
      ],
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "notre-dame"
     },
     {
-     "modelo": "louvre",
+     "modelo": "louvre-piramide",
      "nombre": "Museo del Louvre",
      "en": [
       2.3364,
       48.8606
      ],
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "louvre-piramide"
     },
     {
      "modelo": "sacre-coeur",
@@ -5029,7 +5614,8 @@
       2.3431,
       48.8867
      ],
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "sacre-coeur"
     },
     {
      "modelo": "torre-montparnasse",
@@ -5077,6 +5663,16 @@
      "inc_m": 80
     }
    ],
+   "encuadre3d": {
+    "centro": [
+     2.2945,
+     48.8584
+    ],
+    "zoom": 15,
+    "rumbo": -20,
+    "inclinacion": 60,
+    "foco": "Torre Eiffel"
+   },
    "poblacion": {
     "valor": 9904000,
     "ambito": "aglomeración urbana",
@@ -5116,7 +5712,8 @@
       51.5007
      ],
      "altura_m": 96,
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "big-ben"
     },
     {
      "modelo": "torre-londres",
@@ -5135,17 +5732,19 @@
       51.5033
      ],
      "altura_m": 135,
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "london-eye"
     },
     {
-     "modelo": "shard",
+     "modelo": "the-shard",
      "nombre": "The Shard",
      "en": [
       -0.0865,
       51.5045
      ],
      "altura_m": 310,
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "the-shard"
     },
     {
      "modelo": "palacio-buckingham",
@@ -5157,13 +5756,14 @@
      "inc_m": 60
     },
     {
-     "modelo": "catedral-san-pablo",
+     "modelo": "st-pauls",
      "nombre": "Catedral de San Pablo",
      "en": [
       -0.0984,
       51.5138
      ],
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "st-pauls"
     }
    ],
    "rios": [
@@ -5209,6 +5809,16 @@
      "inc_m": 80
     }
    ],
+   "encuadre3d": {
+    "centro": [
+     -0.1246,
+     51.5007
+    ],
+    "zoom": 15,
+    "rumbo": 0,
+    "inclinacion": 60,
+    "foco": "Big Ben (Palacio de Westminster)"
+   },
    "poblacion": {
     "valor": 8567000,
     "ambito": "aglomeración urbana",
@@ -5322,6 +5932,16 @@
      "inc_m": 80
     }
    ],
+   "encuadre3d": {
+    "centro": [
+     -6.2603,
+     53.348
+    ],
+    "zoom": 15,
+    "rumbo": 0,
+    "inclinacion": 60,
+    "foco": null
+   },
    "poblacion": {
     "valor": 1059000,
     "ambito": "aglomeración urbana",
@@ -5416,6 +6036,16 @@
      "inc_m": 80
     }
    ],
+   "encuadre3d": {
+    "centro": [
+     4.895,
+     52.37
+    ],
+    "zoom": 15,
+    "rumbo": 0,
+    "inclinacion": 60,
+    "foco": null
+   },
    "poblacion": {
     "valor": 1031000,
     "ambito": "aglomeración urbana",
@@ -5464,7 +6094,8 @@
       50.8949
      ],
      "altura_m": 102,
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "atomium"
     },
     {
      "modelo": "manneken-pis",
@@ -5496,6 +6127,16 @@
    ],
    "rios": [],
    "puentes": [],
+   "encuadre3d": {
+    "centro": [
+     4.36,
+     50.845
+    ],
+    "zoom": 15,
+    "rumbo": 0,
+    "inclinacion": 60,
+    "foco": null
+   },
    "poblacion": {
     "valor": 1743000,
     "ambito": "aglomeración urbana",
@@ -5590,6 +6231,16 @@
      "inc_m": 80
     }
    ],
+   "encuadre3d": {
+    "centro": [
+     6.145,
+     46.205
+    ],
+    "zoom": 15,
+    "rumbo": 0,
+    "inclinacion": 60,
+    "foco": null
+   },
    "poblacion": {
     "valor": 1240000,
     "ambito": "aglomeración urbana",
@@ -5628,7 +6279,8 @@
       -3.7143,
       40.4179
      ],
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "palacio-real-madrid"
     },
     {
      "modelo": "museo-prado",
@@ -5646,7 +6298,8 @@
       -3.6887,
       40.4199
      ],
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "puerta-alcala"
     },
     {
      "modelo": "cuatro-torres",
@@ -5695,6 +6348,16 @@
      "inc_m": 120
     }
    ],
+   "encuadre3d": {
+    "centro": [
+     -3.7143,
+     40.4179
+    ],
+    "zoom": 15,
+    "rumbo": 0,
+    "inclinacion": 60,
+    "foco": "Palacio Real"
+   },
    "poblacion": {
     "valor": 5567000,
     "ambito": "aglomeración urbana",
@@ -5734,7 +6397,8 @@
       41.4036
      ],
      "altura_m": 172,
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "sagrada-familia"
     },
     {
      "modelo": "park-guell",
@@ -5786,6 +6450,16 @@
    "rios": [],
    "puentes": [],
    "nota": "rumbo −45°: alinea la cuadrícula del Ensanche con la pantalla.",
+   "encuadre3d": {
+    "centro": [
+     2.1744,
+     41.4036
+    ],
+    "zoom": 15,
+    "rumbo": -45,
+    "inclinacion": 60,
+    "foco": "Sagrada Familia"
+   },
    "poblacion": {
     "valor": 4920000,
     "ambito": "aglomeración urbana",
@@ -5891,6 +6565,16 @@
      "inc_m": 400
     }
    ],
+   "encuadre3d": {
+    "centro": [
+     -9.1393,
+     38.715
+    ],
+    "zoom": 15,
+    "rumbo": 0,
+    "inclinacion": 60,
+    "foco": null
+   },
    "poblacion": {
     "valor": 2812000,
     "ambito": "aglomeración urbana",
@@ -5969,6 +6653,16 @@
     }
    ],
    "puentes": [],
+   "encuadre3d": {
+    "centro": [
+     18.0686,
+     59.3293
+    ],
+    "zoom": 15,
+    "rumbo": 0,
+    "inclinacion": 60,
+    "foco": null
+   },
    "poblacion": {
     "valor": 1264000,
     "ambito": "aglomeración urbana",
@@ -6065,6 +6759,16 @@
      "inc_m": 120
     }
    ],
+   "encuadre3d": {
+    "centro": [
+     12.5683,
+     55.6761
+    ],
+    "zoom": 15,
+    "rumbo": 0,
+    "inclinacion": 60,
+    "foco": null
+   },
    "poblacion": {
     "valor": 1085000,
     "ambito": "aglomeración urbana",
@@ -6135,6 +6839,16 @@
    ],
    "rios": [],
    "puentes": [],
+   "encuadre3d": {
+    "centro": [
+     24.9384,
+     60.1699
+    ],
+    "zoom": 15,
+    "rumbo": 0,
+    "inclinacion": 60,
+    "foco": null
+   },
    "poblacion": {
     "valor": 1115000,
     "ambito": "aglomeración urbana",
@@ -6174,7 +6888,8 @@
       29.9792
      ],
      "altura_m": 139,
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "gran-piramide"
     },
     {
      "modelo": "esfinge",
@@ -6250,6 +6965,16 @@
      "inc_m": 250
     }
    ],
+   "encuadre3d": {
+    "centro": [
+     31.2357,
+     30.0444
+    ],
+    "zoom": 15,
+    "rumbo": 0,
+    "inclinacion": 60,
+    "foco": null
+   },
    "poblacion": {
     "valor": 11893000,
     "ambito": "aglomeración urbana",
@@ -6344,6 +7069,16 @@
      "inc_m": 400
     }
    ],
+   "encuadre3d": {
+    "centro": [
+     3.3958,
+     6.455
+    ],
+    "zoom": 15,
+    "rumbo": 0,
+    "inclinacion": 60,
+    "foco": null
+   },
    "poblacion": {
     "valor": 9466000,
     "ambito": "aglomeración urbana",
@@ -6423,6 +7158,16 @@
     }
    ],
    "puentes": [],
+   "encuadre3d": {
+    "centro": [
+     15.307,
+     -4.315
+    ],
+    "zoom": 15,
+    "rumbo": 0,
+    "inclinacion": 60,
+    "foco": null
+   },
    "poblacion": {
     "valor": 7843000,
     "ambito": "aglomeración urbana",
@@ -6504,6 +7249,16 @@
      "inc_m": 150
     }
    ],
+   "encuadre3d": {
+    "centro": [
+     28.0473,
+     -26.2041
+    ],
+    "zoom": 15,
+    "rumbo": 0,
+    "inclinacion": 60,
+    "foco": null
+   },
    "poblacion": {
     "valor": 3435000,
     "ambito": "aglomeración urbana",
@@ -6583,6 +7338,16 @@
    ],
    "rios": [],
    "puentes": [],
+   "encuadre3d": {
+    "centro": [
+     18.4241,
+     -33.9249
+    ],
+    "zoom": 15,
+    "rumbo": 0,
+    "inclinacion": 60,
+    "foco": null
+   },
    "poblacion": {
     "valor": 3215000,
     "ambito": "aglomeración urbana",
@@ -6654,6 +7419,16 @@
    ],
    "rios": [],
    "puentes": [],
+   "encuadre3d": {
+    "centro": [
+     36.8219,
+     -1.2921
+    ],
+    "zoom": 15,
+    "rumbo": 0,
+    "inclinacion": 60,
+    "foco": null
+   },
    "poblacion": {
     "valor": 3010000,
     "ambito": "aglomeración urbana",
@@ -6715,6 +7490,16 @@
    ],
    "rios": [],
    "puentes": [],
+   "encuadre3d": {
+    "centro": [
+     38.7578,
+     9.02
+    ],
+    "zoom": 15,
+    "rumbo": 0,
+    "inclinacion": 60,
+    "foco": null
+   },
    "poblacion": {
     "valor": 3100000,
     "ambito": "aglomeración urbana",
@@ -6787,6 +7572,16 @@
    ],
    "rios": [],
    "puentes": [],
+   "encuadre3d": {
+    "centro": [
+     -7.61,
+     33.59
+    ],
+    "zoom": 15,
+    "rumbo": 0,
+    "inclinacion": 60,
+    "foco": null
+   },
    "poblacion": {
     "valor": 3181000,
     "ambito": "aglomeración urbana",
@@ -6859,6 +7654,16 @@
    ],
    "rios": [],
    "puentes": [],
+   "encuadre3d": {
+    "centro": [
+     3.0588,
+     36.7538
+    ],
+    "zoom": 15,
+    "rumbo": 0,
+    "inclinacion": 60,
+    "foco": null
+   },
    "poblacion": {
     "valor": 3354000,
     "ambito": "aglomeración urbana",
@@ -6944,6 +7749,16 @@
      "inc_m": 500
     }
    ],
+   "encuadre3d": {
+    "centro": [
+     32.533,
+     15.595
+    ],
+    "zoom": 15,
+    "rumbo": 0,
+    "inclinacion": 60,
+    "foco": null
+   },
    "poblacion": {
     "valor": 4754000,
     "ambito": "aglomeración urbana",
@@ -7006,6 +7821,16 @@
    ],
    "rios": [],
    "puentes": [],
+   "encuadre3d": {
+    "centro": [
+     -17.45,
+     14.6928
+    ],
+    "zoom": 15,
+    "rumbo": 0,
+    "inclinacion": 60,
+    "foco": null
+   },
    "poblacion": {
     "valor": 2604000,
     "ambito": "aglomeración urbana",
@@ -7045,7 +7870,8 @@
       40.7484
      ],
      "altura_m": 443,
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "empire-state"
     },
     {
      "modelo": "estatua-libertad",
@@ -7055,7 +7881,8 @@
       40.6892
      ],
      "altura_m": 93,
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "estatua-libertad"
     },
     {
      "modelo": "one-world-trade",
@@ -7065,7 +7892,8 @@
       40.7127
      ],
      "altura_m": 541,
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "one-world-trade"
     },
     {
      "modelo": "chrysler",
@@ -7075,7 +7903,8 @@
       40.7516
      ],
      "altura_m": 319,
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "chrysler"
     },
     {
      "modelo": "central-park",
@@ -7147,6 +7976,16 @@
     }
    ],
    "nota": "rumbo 29°: alinea la cuadrícula de Manhattan con la pantalla.",
+   "encuadre3d": {
+    "centro": [
+     -73.9857,
+     40.7484
+    ],
+    "zoom": 15,
+    "rumbo": 29,
+    "inclinacion": 60,
+    "foco": "Empire State Building"
+   },
    "poblacion": {
     "valor": 19040000,
     "ambito": "aglomeración urbana",
@@ -7186,7 +8025,8 @@
       38.8899
      ],
      "altura_m": 88,
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "capitolio"
     },
     {
      "modelo": "casa-blanca",
@@ -7195,7 +8035,8 @@
       -77.0365,
       38.8977
      ],
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "casa-blanca"
     },
     {
      "modelo": "monumento-washington",
@@ -7205,7 +8046,8 @@
       38.8895
      ],
      "altura_m": 169,
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "monumento-washington"
     },
     {
      "modelo": "lincoln-memorial",
@@ -7214,7 +8056,8 @@
       -77.0502,
       38.8893
      ],
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "lincoln-memorial"
     },
     {
      "modelo": "pentagono",
@@ -7223,7 +8066,8 @@
       -77.0563,
       38.8719
      ],
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "pentagono"
     }
    ],
    "rios": [
@@ -7253,6 +8097,16 @@
      "inc_m": 250
     }
    ],
+   "encuadre3d": {
+    "centro": [
+     -77.0091,
+     38.8899
+    ],
+    "zoom": 15,
+    "rumbo": 0,
+    "inclinacion": 60,
+    "foco": "Capitolio"
+   },
    "poblacion": {
     "valor": 4338000,
     "ambito": "aglomeración urbana",
@@ -7360,6 +8214,16 @@
      "inc_m": 150
     }
    ],
+   "encuadre3d": {
+    "centro": [
+     -118.25,
+     34.05
+    ],
+    "zoom": 15,
+    "rumbo": 0,
+    "inclinacion": 60,
+    "foco": null
+   },
    "poblacion": {
     "valor": 12500000,
     "ambito": "aglomeración urbana",
@@ -7399,7 +8263,8 @@
       41.8789
      ],
      "altura_m": 442,
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "willis-tower"
     },
     {
      "modelo": "cloud-gate",
@@ -7459,6 +8324,16 @@
      "inc_m": 80
     }
    ],
+   "encuadre3d": {
+    "centro": [
+     -87.6359,
+     41.8789
+    ],
+    "zoom": 15,
+    "rumbo": 0,
+    "inclinacion": 60,
+    "foco": "Willis Tower"
+   },
    "poblacion": {
     "valor": 8990000,
     "ambito": "aglomeración urbana",
@@ -7498,7 +8373,8 @@
       37.8199
      ],
      "altura_m": 227,
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "golden-gate"
     },
     {
      "modelo": "alcatraz",
@@ -7527,7 +8403,8 @@
       37.7952
      ],
      "altura_m": 260,
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "transamerica"
     },
     {
      "modelo": "torre-coit",
@@ -7566,6 +8443,16 @@
      "inc_m": 150
     }
    ],
+   "encuadre3d": {
+    "centro": [
+     -122.4028,
+     37.7952
+    ],
+    "zoom": 15,
+    "rumbo": 0,
+    "inclinacion": 60,
+    "foco": "Pirámide Transamerica"
+   },
    "poblacion": {
     "valor": 3450000,
     "ambito": "aglomeración urbana",
@@ -7636,6 +8523,16 @@
     }
    ],
    "puentes": [],
+   "encuadre3d": {
+    "centro": [
+     -95.3698,
+     29.7604
+    ],
+    "zoom": 15,
+    "rumbo": 0,
+    "inclinacion": 60,
+    "foco": null
+   },
    "poblacion": {
     "valor": 4459000,
     "ambito": "aglomeración urbana",
@@ -7721,6 +8618,16 @@
      "inc_m": 400
     }
    ],
+   "encuadre3d": {
+    "centro": [
+     -80.1918,
+     25.77
+    ],
+    "zoom": 15,
+    "rumbo": 0,
+    "inclinacion": 60,
+    "foco": null
+   },
    "poblacion": {
     "valor": 5585000,
     "ambito": "aglomeración urbana",
@@ -7760,7 +8667,8 @@
       43.6426
      ],
      "altura_m": 553,
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "cn-tower"
     },
     {
      "modelo": "rogers-centre",
@@ -7810,6 +8718,16 @@
     }
    ],
    "puentes": [],
+   "encuadre3d": {
+    "centro": [
+     -79.3871,
+     43.6426
+    ],
+    "zoom": 15,
+    "rumbo": -17,
+    "inclinacion": 60,
+    "foco": "CN Tower"
+   },
    "poblacion": {
     "valor": 5213000,
     "ambito": "aglomeración urbana",
@@ -7913,6 +8831,16 @@
      "inc_m": 150
     }
    ],
+   "encuadre3d": {
+    "centro": [
+     -123.1207,
+     49.2827
+    ],
+    "zoom": 15,
+    "rumbo": 0,
+    "inclinacion": 60,
+    "foco": null
+   },
    "poblacion": {
     "valor": 2313328,
     "ambito": "aglomeración urbana",
@@ -7970,7 +8898,8 @@
       19.427
      ],
      "altura_m": 45,
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "angel-independencia"
     },
     {
      "modelo": "torre-latinoamericana",
@@ -8004,6 +8933,16 @@
    ],
    "rios": [],
    "puentes": [],
+   "encuadre3d": {
+    "centro": [
+     -99.1677,
+     19.427
+    ],
+    "zoom": 15,
+    "rumbo": 0,
+    "inclinacion": 60,
+    "foco": "Ángel de la Independencia"
+   },
    "poblacion": {
     "valor": 19028000,
     "ambito": "aglomeración urbana",
@@ -8091,6 +9030,16 @@
     }
    ],
    "puentes": [],
+   "encuadre3d": {
+    "centro": [
+     -82.36,
+     23.135
+    ],
+    "zoom": 15,
+    "rumbo": 0,
+    "inclinacion": 60,
+    "foco": null
+   },
    "poblacion": {
     "valor": 2174000,
     "ambito": "aglomeración urbana",
@@ -8162,6 +9111,16 @@
    ],
    "rios": [],
    "puentes": [],
+   "encuadre3d": {
+    "centro": [
+     -74.072,
+     4.61
+    ],
+    "zoom": 15,
+    "rumbo": 0,
+    "inclinacion": 60,
+    "foco": null
+   },
    "poblacion": {
     "valor": 7772000,
     "ambito": "aglomeración urbana",
@@ -8240,6 +9199,16 @@
     }
    ],
    "puentes": [],
+   "encuadre3d": {
+    "centro": [
+     -77.035,
+     -12.07
+    ],
+    "zoom": 15,
+    "rumbo": 0,
+    "inclinacion": 60,
+    "foco": null
+   },
    "poblacion": {
     "valor": 8012000,
     "ambito": "aglomeración urbana",
@@ -8319,6 +9288,16 @@
     }
    ],
    "puentes": [],
+   "encuadre3d": {
+    "centro": [
+     -66.91,
+     10.5
+    ],
+    "zoom": 15,
+    "rumbo": 0,
+    "inclinacion": 60,
+    "foco": null
+   },
    "poblacion": {
     "valor": 2985000,
     "ambito": "aglomeración urbana",
@@ -8398,6 +9377,16 @@
     }
    ],
    "puentes": [],
+   "encuadre3d": {
+    "centro": [
+     -70.64,
+     -33.44
+    ],
+    "zoom": 15,
+    "rumbo": 0,
+    "inclinacion": 60,
+    "foco": null
+   },
    "poblacion": {
     "valor": 5720000,
     "ambito": "aglomeración urbana",
@@ -8430,14 +9419,15 @@
    "inclinacion": 55,
    "hitos": [
     {
-     "modelo": "obelisco",
+     "modelo": "obelisco-buenos-aires",
      "nombre": "Obelisco",
      "en": [
       -58.3816,
       -34.6037
      ],
      "altura_m": 67,
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "obelisco-buenos-aires"
     },
     {
      "modelo": "casa-rosada",
@@ -8495,6 +9485,16 @@
      "inc_m": 80
     }
    ],
+   "encuadre3d": {
+    "centro": [
+     -58.3816,
+     -34.6037
+    ],
+    "zoom": 15,
+    "rumbo": 0,
+    "inclinacion": 60,
+    "foco": "Obelisco"
+   },
    "poblacion": {
     "valor": 12795000,
     "ambito": "aglomeración urbana",
@@ -8599,6 +9599,16 @@
      "inc_m": 150
     }
    ],
+   "encuadre3d": {
+    "centro": [
+     -46.64,
+     -23.555
+    ],
+    "zoom": 15,
+    "rumbo": 0,
+    "inclinacion": 60,
+    "foco": null
+   },
    "poblacion": {
     "valor": 18845000,
     "ambito": "aglomeración urbana",
@@ -8638,7 +9648,8 @@
       -22.9519
      ],
      "altura_m": 38,
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "cristo-redentor"
     },
     {
      "modelo": "pan-de-azucar",
@@ -8696,6 +9707,16 @@
      "inc_m": 800
     }
    ],
+   "encuadre3d": {
+    "centro": [
+     -43.2105,
+     -22.9519
+    ],
+    "zoom": 15,
+    "rumbo": 0,
+    "inclinacion": 60,
+    "foco": "Cristo Redentor"
+   },
    "poblacion": {
     "valor": 11748000,
     "ambito": "aglomeración urbana",
@@ -8793,6 +9814,16 @@
      "inc_m": 300
     }
    ],
+   "encuadre3d": {
+    "centro": [
+     -47.88,
+     -15.795
+    ],
+    "zoom": 15,
+    "rumbo": 0,
+    "inclinacion": 60,
+    "foco": null
+   },
    "poblacion": {
     "valor": 3716996,
     "ambito": "aglomeración urbana",
@@ -8831,17 +9862,19 @@
       151.2153,
       -33.8568
      ],
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "opera-sidney"
     },
     {
-     "modelo": "puente-harbour-sidney",
+     "modelo": "harbour-bridge",
      "nombre": "Puente de la Bahía",
      "en": [
       151.2108,
       -33.8523
      ],
      "altura_m": 134,
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "harbour-bridge"
     },
     {
      "modelo": "torre-sidney",
@@ -8890,6 +9923,16 @@
      "inc_m": 120
     }
    ],
+   "encuadre3d": {
+    "centro": [
+     151.2153,
+     -33.8568
+    ],
+    "zoom": 15,
+    "rumbo": 0,
+    "inclinacion": 60,
+    "foco": "Ópera de Sídney"
+   },
    "poblacion": {
     "valor": 4630000,
     "ambito": "aglomeración urbana",
@@ -8986,6 +10029,16 @@
      "inc_m": 300
     }
    ],
+   "encuadre3d": {
+    "centro": [
+     144.9631,
+     -37.8136
+    ],
+    "zoom": 15,
+    "rumbo": 0,
+    "inclinacion": 60,
+    "foco": null
+   },
    "poblacion": {
     "valor": 4170000,
     "ambito": "aglomeración urbana",
@@ -9065,6 +10118,16 @@
      "inc_m": 200
     }
    ],
+   "encuadre3d": {
+    "centro": [
+     174.7633,
+     -36.8485
+    ],
+    "zoom": 15,
+    "rumbo": 0,
+    "inclinacion": 60,
+    "foco": null
+   },
    "poblacion": {
     "valor": 1377200,
     "ambito": "aglomeración urbana",

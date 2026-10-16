@@ -2,6 +2,7 @@
 // construirEstilo, igual que el editor y el render, y pone la cámara de ?vista. Las teselas de OpenFreeMap las sirve
 // capturar.mjs (Playwright) con datos SINTÉTICOS del esquema OpenMapTiles (teselas-sinteticas.mjs).
 //   ?estilo=atlas|documental|noche|…  ?vista=lon,lat,zoom,rumbo,inclinacion  ?mundo=1 (las 100 ciudades)  ?ciudad=0
+//   ?c3d=1 (enciende también la ciudad 3D de src/ciudad3d.ts: comprueba que las dos conviven)
 import * as maplibregl from 'maplibre-gl';
 import type {StyleSpecification} from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
@@ -10,7 +11,8 @@ import {CAMPO_VERTICAL} from '../../src/camara';
 import {construirEstilo, FUENTE_MEDIA, FUENTE_TIMES_CURSIVA} from '../../src/estilos';
 import {OPCIONES_DE_ESTILO, OPCIONES_POR_DEFECTO, type EstiloId} from '../../src/proyecto';
 import {cargarCiudades, textoPoblacion} from '../../src/ciudades';
-import {ATRIBUCION_CIUDAD} from '../../src/ciudad2d';
+import {ATRIBUCION_CIUDAD, PREFIJO_PLANO} from '../../src/ciudad2d';
+import {PREFIJO_CIUDAD as PREFIJO_3D, prepararCiudad3d} from '../../src/ciudad3d';
 
 declare global {
   interface Window {
@@ -23,7 +25,8 @@ const q = new URLSearchParams(location.search);
 const estiloId = (q.get('estilo') ?? 'atlas') as EstiloId;
 const mundo = q.get('mundo') === '1';
 const [lon, lat, zoom, rumbo, inclinacion] = (q.get('vista') ?? '2.34,48.858,12.5,-20,55').split(',').map(Number);
-const opciones = {...OPCIONES_POR_DEFECTO, ...(OPCIONES_DE_ESTILO[estiloId] ?? {}), ciudad: q.get('ciudad') !== '0', relieve: q.get('relieve') === '1'};
+const opciones = {...OPCIONES_POR_DEFECTO, ...(OPCIONES_DE_ESTILO[estiloId] ?? {}), ciudad: q.get('ciudad') !== '0', relieve: q.get('relieve') === '1',
+  ciudad3d: q.get('c3d') === '1'};
 
 const estilo: StyleSpecification = await construirEstilo(estiloId, opciones, null, 1);
 estilo.transition = {duration: 0, delay: 0};
@@ -33,6 +36,7 @@ const map = new maplibregl.Map({
   canvasContextAttributes: {preserveDrawingBuffer: true, antialias: true},
 });
 map.setVerticalFieldOfView(CAMPO_VERTICAL);
+prepararCiudad3d(map);
 const errores: string[] = [];
 map.on('error', (e) => errores.push(String(e.error?.message ?? e)));
 
@@ -68,7 +72,12 @@ document.getElementById('nota')!.textContent = mundo
   : `${estiloId} · z${zoom} · DATOS SINTÉTICOS con el esquema OpenMapTiles · ${ATRIBUCION_CIUDAD}`;
 const capas = map.getStyle().layers.map((l) => l.id);
 const visibles = (id: string) => map.queryRenderedFeatures({layers: capas.filter((x) => x.startsWith(id))}).length;
-window.informe = {...(window.informe as object ?? {}), errores, capasCiudad: capas.filter((x) => x.startsWith('ciudad-')).length,
-  rasgos: Object.fromEntries(['ciudad-calle', 'ciudad-borde', 'ciudad-puente', 'ciudad-tren', 'ciudad-edificios', 'ciudad-agua', 'ciudad-parques',
-    'ciudad-rotulo', 'ciudad-poi', 'ciudad-tunel'].map((k) => [k, visibles(k)]))};
+const pos = (pre: string) => capas.findIndex((x) => x.startsWith(pre));
+window.informe = {...(window.informe as object ?? {}), errores, capasPlano: capas.filter((x) => x.startsWith(PREFIJO_PLANO)).length,
+  capas3d: capas.filter((x) => x.startsWith(PREFIJO_3D)).length,
+  // Con las dos: el trazado 2D debe ir antes (debajo) de la primera capa 3D y los rótulos 2D después de la última.
+  orden: {primeraCalle2d: pos('plano-calle'), primera3d: pos(PREFIJO_3D), ultima3d: capas.findLastIndex((x) => x.startsWith(PREFIJO_3D)),
+    primerRotulo2d: pos('plano-rotulo')},
+  rasgos: Object.fromEntries(['plano-calle', 'plano-borde', 'plano-puente', 'plano-tren', 'plano-edificios', 'plano-agua', 'plano-parques',
+    'plano-rotulo', 'plano-poi', 'plano-tunel', 'ee-ciudad-edificios', 'ee-ciudad-calles'].map((k) => [k, visibles(k)]))};
 window.listo = true;

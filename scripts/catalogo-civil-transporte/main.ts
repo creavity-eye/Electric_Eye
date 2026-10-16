@@ -1,6 +1,6 @@
 // Banco de pruebas del catálogo civil de transporte.
 // · Hoja de contactos (por defecto): cada pieza en su celda, encuadrada a 3/4 hasta llenarla, sobre suelo de atlas.
-// · Primer plano de una pieza: ?pieza=crucero&w=1600&h=1000 (opcional az, el, zoom).
+// · Primer plano de una pieza: ?pieza=crucero&w=1600&h=1000 (opcional az, el, zoom, dx, dy).
 // · Detalles a escala real entre sí: ?detalle=carretera | puerto | aire (1600 × 1000).
 // Entorno PMREM (RoomEnvironment), ACES, sol cálido con sombras, relleno frío y contraluz. window.listo marca el final.
 // Uso: npx vite --port 5794 --strictPort y node scripts/catalogo-civil-transporte/capturar.mjs
@@ -232,8 +232,9 @@ nombres.forEach((nombre, i) => {
     y1 = Math.max(y1, p.y);
   }
   const f = Math.max((x1 - x0) / (2 * 0.9), (y1 - y0) / (2 * 0.86)) / zoom;
-  const pcx = (((x0 + x1) / 2 + 1) / 2) * CW;
-  const pcy = ((1 - (y0 + y1) / 2) / 2) * CH;
+  // dx, dy: desplazan el centro del encuadre (fracción del cuadro sin zoom) para mirar un extremo con zoom.
+  const pcx = (((x0 + x1) / 2 + 1) / 2) * CW + Number(q.get('dx') ?? 0) * CW;
+  const pcy = ((1 - (y0 + y1) / 2) / 2) * CH + Number(q.get('dy') ?? 0) * CH;
   camara.setViewOffset(CW, CH, pcx - (CW * f) / 2, pcy - (CH * f) / 2, CW * f, CH * f);
 
   const cx = (i % cols) * CW;

@@ -10,7 +10,7 @@ const MAR = '#A9C2CC';
 const NOMBRES: [string, string][] = [
   ['portaaviones', 'Portaaviones (Nimitz)'], ['destructor', 'Destructor (Arleigh Burke)'], ['submarino', 'Submarino (Virginia)'],
   ['petrolero', 'Petrolero VLCC'], ['portacontenedores', 'Portacontenedores'], ['granelero', 'Granelero'],
-  ['tanque', 'Carro (tipo Abrams)'], ['avion', 'Caza (tipo F-35)'], ['helicoptero', 'Helicóptero (tipo Apache)'],
+  ['tanque', 'Carro (tipo Abrams)'], ['tanque-sep', 'Carro (Abrams sin TUSK)'], ['avion', 'Caza (tipo F-35)'], ['helicoptero', 'Helicóptero (tipo Apache)'],
   ['dron-ala', 'MQ-9 Reaper'], ['shahed', 'Shahed-136'], ['misil', 'Misil'], ['dron', 'Cuadricóptero'], ['enjambre', 'Enjambre (Shahed)'],
 ];
 /** Altura de vuelo en la hoja (en largos): menor que en el mapa para que la pieza y su sombra quepan en la celda. */

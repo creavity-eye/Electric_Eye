@@ -3,7 +3,10 @@ import type {LonLat} from './proyecto';
 /**
  * Catálogo de ~100 ciudades del mundo (public/data/ciudades.json, generado por scripts/ciudades-2d/generar-catalogo.mjs
  * a partir de scripts/ciudades-2d/datos.mjs): encuadre recomendado para el plano de ciudad (src/ciudad2d.ts), hitos con
- * su clave de modelo 3D (los pinta ciudad3d.ts / hitos3d.ts, otra rama), ríos y puentes principales, y población.
+ * su clave de modelo 3D, ríos y puentes principales, y población. Cada ciudad se abre de dos formas:
+ *   · plano 2D (opción `ciudad`, src/ciudad2d.ts): calles, ríos, parques y nombres de OSM con los colores del atlas;
+ *   · 3D (opción `ciudad3d`, src/ciudad3d.ts + src/hitos3d.ts): edificios de OSM con su altura y los monumentos con
+ *     modelo; el plano 2D va debajo para la transición y los nombres de calles.
  *
  * Coordenadas [lon, lat] WGS84. Cada hito y puente lleva `inc_m`: incertidumbre estimada de su punto en metros (60 m
  * en los monumentos conocidos; más donde el dato es menos seguro). La población es la de Natural Earth (POP_MAX,
@@ -18,6 +21,8 @@ export type HitoCiudad = {
   altura_m?: number;
   /** Incertidumbre del punto en metros. */
   inc_m: number;
+  /** Clave del registro de monumentos 3D (src/hitos3d.ts) si el hito está en él: allí sale con modelo. */
+  clave3d?: string;
 };
 export type PuntoCiudad = {nombre: string; en: LonLat; inc_m?: number};
 export type PoblacionCiudad = {
@@ -46,7 +51,12 @@ export type Ciudad = {
   puentes: PuntoCiudad[];
   poblacion: PoblacionCiudad | null;
   natural_earth?: {nombre: string; en: LonLat; distancia_km: number} | null;
+  /** Encuadre a escala de calle para la ciudad 3D (zoom 15, 60°), sobre su monumento principal si lo hay. */
+  encuadre3d?: {centro: LonLat; zoom: number; rumbo: number; inclinacion: number; foco: string | null};
+  /** Aviso sobre la fiabilidad de las coordenadas (China continental: posible GCJ-02). */
+  aviso_coordenadas?: string;
 };
+export type ModoCiudad = '2d' | '3d';
 export type CatalogoCiudades = {version: number; descripcion: string; coordenadas: string; fuentes: Record<string, string>; ciudades: Ciudad[]};
 
 export const URL_CATALOGO_CIUDADES = 'data/ciudades.json';
@@ -83,8 +93,38 @@ export const buscarCiudad = (ciudades: Ciudad[], q: string): Ciudad | null => {
     ?? null;
 };
 
-/** Toma de cámara del encuadre recomendado de la ciudad (el plano de ciudad está entero a partir de zoom 11). */
-export const vistaCiudad = (c: Ciudad) => ({centro: c.centro, zoom: c.zoom, rumbo: c.rumbo, inclinacion: c.inclinacion});
+/**
+ * Toma de cámara del encuadre recomendado: en 2D la de la ciudad (el plano está entero a partir de zoom 11); en 3D la
+ * de escala de calle (los edificios de OSM empiezan en z13).
+ */
+export const vistaCiudad = (c: Ciudad, modo: ModoCiudad = '2d') => {
+  const e = modo === '3d' ? c.encuadre3d ?? {centro: c.centro, zoom: 15, rumbo: c.rumbo, inclinacion: 60} : c;
+  return {centro: e.centro, zoom: e.zoom, rumbo: e.rumbo, inclinacion: e.inclinacion};
+};
+
+// «plano de París», «mapa de Tokio en 3D», «Nueva York 3D», «Tokio en tres dimensiones», «vuela a Roma»…
+const PIDE_3D = /\b(?:en\s+)?(?:3\s*d|tres\s+dimensiones|con\s+edificios)\b/g;
+const PIDE_2D = /\b(?:en\s+)?(?:2\s*d|dos\s+dimensiones)\b/g;
+const ENCABEZADO = /^(?:(?:muestra(?:me)?|ensena(?:me)?|pon(?:me)?|abre|quiero|ve|ir|vuela|show|open|go)\s+)?(?:(?:a|al|to)\s+)?(?:(?:el|la|un|una|the|a)\s+)?(?:(?:plano|mapa|callejero|vista|map|plan|city\s+map)\s+(?:de(?:l)?|of)\s+)?(?:(?:la\s+)?ciudad\s+de\s+)?/;
+const RELLENO = /\b(?:el|la|los|las|un|una|del?|en|plano|mapa|ciudad|vista|callejero|calles|a|al|of|map|city|in|the)\b/g;
+/**
+ * Lee un pedido en lenguaje natural («plano de París», «Tokio en 3D») y devuelve la ciudad del catálogo y el modo
+ * (3D si lo pide, si no 2D), o null si no nombra ninguna ciudad del catálogo. Primero prueba el nombre tal cual queda
+ * tras quitar el encabezado («plano de», «mapa de la ciudad de»…), para no romper «Ciudad de México» o «Los Ángeles»;
+ * si no, quitando también las palabras de relleno.
+ */
+export const pedidoCiudad = (ciudades: Ciudad[], texto: string): {ciudad: Ciudad; modo: ModoCiudad} | null => {
+  const t = limpiar(texto);
+  const modo: ModoCiudad = new RegExp(PIDE_3D.source).test(t) ? '3d' : '2d';
+  const sinModo = t.replace(PIDE_3D, ' ').replace(PIDE_2D, ' ').replace(/\s+/g, ' ').trim();
+  for (const q of [sinModo, sinModo.replace(ENCABEZADO, ''), sinModo.replace(RELLENO, ' ').replace(/\s+/g, ' ').trim()]) {
+    const exacta = q ? ciudades.find((x) => [x.id, x.nombre, x.nombre_en].map(limpiar).includes(q)) : undefined;
+    if (exacta) return {ciudad: exacta, modo};
+  }
+  const q = sinModo.replace(ENCABEZADO, '');
+  const ciudad = (q ? buscarCiudad(ciudades, q) : null) ?? buscarCiudad(ciudades, sinModo.replace(RELLENO, ' ').replace(/\s+/g, ' ').trim());
+  return ciudad ? {ciudad, modo} : null;
+};
 
 /** «≈ 35,7 millones (aglomeración, ~2015, ±25 %)» para una cartela o un informe. */
 export const textoPoblacion = (p: PoblacionCiudad | null, idioma: 'es' | 'en' = 'es') => {

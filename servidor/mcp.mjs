@@ -718,7 +718,12 @@ servidor.registerTool('nuevo_proyecto', {
 servidor.registerTool('configurar_estilo', {
   title: 'Configurar estilo', description: 'Cambia estilo y opciones (globo, relieve, terreno3d, exageracion, rios, mares, ciudades, ciudad (plano de calles OSM al acercarse; mejor la herramienta ciudad), provincias, etiquetasPaises, grano, vineta, desenfoque, etalonaje, idioma, ' +
     'ocultarRotulos: lista de ISO-3, entidades de época o ciudades cuyo rótulo automático no se pinta, p. ej. ["VNM", "North Vietnam", "Moscú"]; ' +
-    'pon tú un texto en su lugar si hace falta), duración, fps, fuente o tipografia (juego de letra de los rótulos de la pieza).',
+    'pon tú un texto en su lugar si hace falta), duración, fps, fuente o tipografia (juego de letra de los rótulos de la pieza). ' +
+    'Ciudad real en 3D (planos a escala de calle, zoom 14–16,5, inclinación 55–65°): opciones.ciudad3d: true pone los edificios de ' +
+    'OpenStreetMap con su altura real, calles, puentes, agua y parques (OpenFreeMap, cualquier ciudad del mundo; nada por debajo ' +
+    'de z13) y los monumentos 3D en su sitio (torre-eiffel, empire-state, capitolio, casa-blanca, tokyo-skytree, ping-an, ' +
+    'burj-khalifa, big-ben, coliseo, sagrada-familia…, los que tengan modelo); ciudadNoche: true, ventanas encendidas y alumbrado; ' +
+    'hitos3d: false los quita; hitosFuera: ["torre-eiffel"] quita uno.',
   inputSchema: {
     estilo: z.enum(['atlas', 'documental', 'geopolitico', 'realista', 'noche', 'luces', 'minimal', 'satelite', 'calles']).optional(),
     opciones: z.record(z.any()).optional().describe('Opciones del estilo. ocultarRotulos: string[] (ISO-3, entidad de época o ciudad). ' +
@@ -739,8 +744,9 @@ servidor.registerTool('configurar_estilo', {
   if (a.duracion) p.duracion = a.duracion;
   if (a.fps) p.fps = a.fps;
   if (a.fuente != null) p.fuente = a.fuente;
-  // Calles de OpenStreetMap (plano de ciudad o estilo calles): su atribución va en la línea de fuente.
-  if ((p.opciones.ciudad && p.estilo !== 'satelite') || p.estilo === 'calles') anadirCreditos(p, [CREDITO_OSM]);
+  // Calles y edificios de OpenStreetMap (plano de ciudad, ciudad 3D o estilo calles): su atribución obligatoria va en la
+  // línea de fuente del vídeo (una sola vez aunque vayan juntos).
+  if (usaOsm(p)) creditoOsm(p);
   await orden('cargar', {proyecto: p, estiloNuevo, opciones: a.opciones});
   const q = await proyectoActual();
   return texto({estilo: q.estilo, opciones: q.opciones, duracion: q.duracion});
@@ -751,59 +757,93 @@ servidor.registerTool('configurar_estilo', {
 // enciende el plano de ciudad (calles, agua, parques, edificios y puentes de OpenStreetMap vía OpenFreeMap) y monta
 // el plano de establecimiento; los hitos vuelven en la respuesta para ponerlos con pins o fichas.
 const ESTILOS = ['atlas', 'documental', 'geopolitico', 'realista', 'noche', 'luces', 'minimal', 'satelite', 'calles'];
-const CREDITO_OSM = '© OpenStreetMap';
+const CREDITO_OSM = '© OpenStreetMap contributors';
+const usaOsm = (p) => Boolean((p.opciones?.ciudad && p.estilo !== 'satelite') || p.opciones?.ciudad3d || p.estilo === 'calles');
+const creditoOsm = (p) => {
+  if (!/openstreetmap/i.test(p.fuente ?? '')) anadirCreditos(p, [CREDITO_OSM]);
+};
 let catalogoCiudades = null;
 const ciudadesCatalogo = () => (catalogoCiudades ??= leer('ciudades.json').ciudades);
 const limpiarId = (s) => limpiar(s).replace(/[^a-z0-9]+/g, ' ').trim();
 const buscarCiudadCatalogo = (q) => {
   const c = limpiarId(q);
+  if (!c) return null;
   const cs = ciudadesCatalogo();
   const claves = (x) => [x.id, x.nombre, x.nombre_en].map(limpiarId);
   return cs.find((x) => claves(x).includes(c)) ?? cs.find((x) => claves(x).some((k) => k.startsWith(c))) ??
     (c.length >= 3 ? cs.find((x) => claves(x).some((k) => k.includes(c))) : null) ?? null;
 };
+// «plano de París», «Tokio en 3D», «mapa de la ciudad de Roma»: el mismo lector que pedidoCiudad (src/ciudades.ts).
+const PIDE_3D = /\b(?:en\s+)?(?:3\s*d|tres\s+dimensiones|con\s+edificios)\b/g;
+const PIDE_2D = /\b(?:en\s+)?(?:2\s*d|dos\s+dimensiones)\b/g;
+const ENCABEZADO = /^(?:(?:muestra(?:me)?|ensena(?:me)?|pon(?:me)?|abre|quiero|ve|ir|vuela|show|open|go)\s+)?(?:(?:a|al|to)\s+)?(?:(?:el|la|un|una|the|a)\s+)?(?:(?:plano|mapa|callejero|vista|map|plan|city\s+map)\s+(?:de(?:l)?|of)\s+)?(?:(?:la\s+)?ciudad\s+de\s+)?/;
+const RELLENO = /\b(?:el|la|los|las|un|una|del?|en|plano|mapa|ciudad|vista|callejero|calles|a|al|of|map|city|in|the)\b/g;
+export const pedidoCiudad = (texto) => {
+  const t = limpiarId(texto);
+  const modo = new RegExp(PIDE_3D.source).test(t) ? '3d' : '2d';
+  const sinModo = t.replace(PIDE_3D, ' ').replace(PIDE_2D, ' ').replace(/\s+/g, ' ').trim();
+  const relleno = sinModo.replace(RELLENO, ' ').replace(/\s+/g, ' ').trim();
+  const exacta = (q) => (q ? ciudadesCatalogo().find((x) => [x.id, x.nombre, x.nombre_en].map(limpiarId).includes(q)) : null);
+  const ciudad = exacta(sinModo) ?? exacta(sinModo.replace(ENCABEZADO, '')) ?? exacta(relleno) ??
+    buscarCiudadCatalogo(sinModo.replace(ENCABEZADO, '')) ?? buscarCiudadCatalogo(relleno);
+  return ciudad ? {ciudad, modo} : null;
+};
 const poblacionTexto = (p) => (p ? `≈ ${(p.valor / 1e6).toFixed(p.valor >= 1e7 ? 1 : 2).replace('.', ',')} millones ` +
   `(aglomeración urbana, ~${p.anio}, ±${Math.round(p.margen * 100)} %; ${p.fuente})` : null);
 
 servidor.registerTool('ciudad', {
-  title: 'Ciudad real', description: 'Plano real de una de las 100 ciudades del catálogo (Tokio, Shenzhen, París, Nueva York, ' +
-    'Washington…): enciende el plano de ciudad (calles por jerarquía, autopistas, vías de tren, ríos y mar, parques, ' +
-    'edificios, puentes resaltados y nombres de calles, de OpenStreetMap) con los colores del estilo y monta un plano ' +
-    '"establecer" sobre su encuadre recomendado. Devuelve los hitos (nombre, [lon, lat] exactos, clave de modelo 3D, ' +
-    'altura), ríos, puentes y población con año y margen. estilo: el del mapa (atlas por defecto, se conserva el actual ' +
-    'si no se da; "calles" usa el estilo OSM completo; en satélite no se superpone). Sin internet en el PC del usuario el ' +
-    'plano no carga y se ve el mapa base. Ciudades fuera del catálogo: buscar_lugar y configurar_estilo({opciones: {ciudad: true}}).',
+  title: 'Ciudad real', description: 'Lleva la pieza a una de las 100 ciudades del catálogo (Tokio, Shenzhen, París, Nueva York, ' +
+    'Washington…) con su plano real de OpenStreetMap y monta un plano "establecer" sobre su encuadre. Entiende «plano de ' +
+    'París» o «Tokio en 3D» en nombre. modo "2d" (por defecto): plano de ciudad con los colores del estilo (calles por ' +
+    'jerarquía, autopistas, tren, ríos y mar, parques, edificios planos, puentes resaltados y nombres de calles y barrios), ' +
+    'encuadre de ciudad (zoom ~12). modo "3d": además la ciudad 3D (edificios de OSM con su altura, monumentos 3D en su sitio ' +
+    'los que tengan modelo; noche: ciudadNoche), encuadre de calle (zoom 15, 60°) sobre su monumento principal; el plano 2D ' +
+    'queda debajo para la transición y los nombres. Devuelve hitos ([lon, lat], clave de modelo, altura, incertidumbre en ' +
+    'metros, si tienen modelo 3D), ríos, puentes y población con año y margen. estilo: se conserva el actual si no se da ' +
+    '("calles" usa el estilo OSM completo; en satélite el 2D no se superpone, el 3D sí). Sin internet en el PC del usuario ' +
+    'el plano no carga y se ve el mapa base. Fuera del catálogo: buscar_lugar y configurar_estilo({opciones: {ciudad: true}}) ' +
+    '(o ciudad3d: true) con la cámara a zoom ≥ 12 (≥ 14 en 3D).',
   inputSchema: {
-    nombre: z.string().describe('Nombre en español o inglés, o id del catálogo ("nueva-york", "New York", "Pekín").'),
+    nombre: z.string().describe('Ciudad en español o inglés, id del catálogo o el pedido tal cual ("Pekín", "New York", ' +
+      '"plano de París", "Tokio en 3D").'),
+    modo: z.enum(['2d', '3d']).optional().describe('2d: plano de ciudad. 3d: edificios y monumentos 3D. Sin él, el que diga ' +
+      'nombre ("en 3D") o 2d.'),
     estilo: z.enum(ESTILOS).optional(),
+    noche: z.boolean().optional().describe('Solo 3d: ventanas encendidas y alumbrado (ciudadNoche).'),
     camara: z.enum(['establecer', 'ninguna']).default('establecer').describe('establecer: sustituye la cámara desde "desde" ' +
       'con un plano general sobre la ciudad (o lo añade si ya hay planos antes). ninguna: no toca la cámara.'),
     desde: z.number().min(0).default(0), duracion: z.number().min(1).max(60).default(6),
   },
-}, async ({nombre, estilo, camara, desde, duracion}) => {
-  const c = buscarCiudadCatalogo(nombre);
-  if (!c) {
-    const cerca = ciudadesCatalogo().filter((x) => limpiarId(x.nombre)[0] === limpiarId(nombre)[0]).map((x) => x.nombre);
+}, async ({nombre, modo: modoPedido, estilo, noche, camara, desde, duracion}) => {
+  const pedido = pedidoCiudad(nombre);
+  if (!pedido) {
+    const ini = limpiarId(nombre.replace(/^.*\b(?:de|of)\s+/i, ''))[0];
+    const cerca = ciudadesCatalogo().filter((x) => limpiarId(x.nombre)[0] === ini).map((x) => x.nombre);
     throw new Error(`"${nombre}" no está en el catálogo de ciudades. ${cerca.length ? `Con esa inicial: ${cerca.join(', ')}. ` : ''}` +
-      'Para otra ciudad: buscar_lugar, configurar_estilo({opciones: {ciudad: true}}) y la cámara a zoom ≥ 12.');
+      'Para otra ciudad: buscar_lugar, configurar_estilo({opciones: {ciudad: true}}) (o ciudad3d: true) y la cámara a zoom ≥ 12.');
   }
+  const {ciudad: c} = pedido;
+  const modo = modoPedido ?? pedido.modo;
+  const tres = modo === '3d';
   const p = await proyectoActual();
   const estiloNuevo = Boolean(estilo && estilo !== p.estilo);
   if (estilo) p.estilo = estilo;
   const superpone = p.estilo !== 'calles' && p.estilo !== 'satelite';
-  const opciones = superpone ? {ciudad: true} : {};
+  // 2D: el plano. 3D: el plano (transición y nombres) y la ciudad 3D. Pedir 2D apaga la 3D que hubiera.
+  const opciones = {...(superpone ? {ciudad: true} : {}), ciudad3d: tres, ...(tres && noche != null ? {ciudadNoche: noche} : {})};
   Object.assign(p.opciones, opciones);
-  if (superpone || p.estilo === 'calles') anadirCreditos(p, [CREDITO_OSM]);
+  if (usaOsm(p)) creditoOsm(p);
+  const e = tres ? c.encuadre3d ?? {centro: c.centro, zoom: 15, rumbo: c.rumbo, inclinacion: 60, foco: null} : c;
   let notas = [];
   let avisos = [];
   if (camara === 'establecer') {
     const ctx = contextoCamara(p);
     const existentes = [...p.camara].sort((a, b) => a.t - b.t);
     const previo = existentes.filter((k) => k.t < desde - 0.05).at(-1) ?? null;
-    // El atlas va a 58° (62° en vertical); los demás estilos, con la inclinación del encuadre de la ciudad.
-    const inclinacion = p.estilo === 'atlas' ? inclinacionPorDefecto(p) : c.inclinacion;
-    const m = montarPlanos([{tipo: 'establecer', desde, duracion, centro: c.centro, zoom: c.zoom - (p.alto > p.ancho ? 0.8 : 0),
-      rumbo: c.rumbo, inclinacion}], ctx, {previo, inicio: desde});
+    // 2D: el atlas va a 58° (62° en vertical), los demás con la del encuadre. 3D: 60° (62° en vertical), dentro de 55–65°.
+    const inclinacion = tres ? (p.alto > p.ancho ? 62 : 60) : p.estilo === 'atlas' ? inclinacionPorDefecto(p) : e.inclinacion;
+    const m = montarPlanos([{tipo: 'establecer', desde, duracion, centro: e.centro, zoom: e.zoom - (p.alto > p.ancho ? 0.8 : 0),
+      rumbo: e.rumbo, inclinacion}], ctx, {previo, inicio: desde});
     const nuevos = m.kfs.map((k) => ({id: randomUUID().slice(0, 8), ...k}));
     const despues = existentes.filter((k) => k.t > m.fin + 0.05);
     if (despues.length) despues[0].corte = true;
@@ -814,20 +854,25 @@ servidor.registerTool('ciudad', {
   }
   await orden('cargar', {proyecto: p, estiloNuevo, opciones});
   return texto({
-    ciudad: c.nombre, nombre_en: c.nombre_en, pais: c.pais, centro: c.centro,
-    encuadre: {zoom: c.zoom, rumbo: c.rumbo, inclinacion: c.inclinacion},
-    estilo: p.estilo, plano_de_ciudad: superpone ? 'encendido (aparece a partir de zoom ~10,5, entero a 11)' : p.estilo === 'calles'
+    ciudad: c.nombre, nombre_en: c.nombre_en, pais: c.pais, centro: c.centro, modo,
+    encuadre: {centro: e.centro, zoom: e.zoom, rumbo: e.rumbo, inclinacion: e.inclinacion, ...(tres && e.foco ? {sobre: e.foco} : {})},
+    estilo: p.estilo,
+    plano_de_ciudad: superpone ? 'encendido (aparece a partir de zoom ~10,5, entero a 11)' : p.estilo === 'calles'
       ? 'el estilo calles ya es el plano OSM completo' : 'en satélite no se superpone',
+    ...(tres ? {ciudad_3d: 'encendida: edificios de OSM a partir de z13 (enteros a ~z14); monumentos con modelo en su sitio' +
+      (p.opciones.ciudadNoche ? '; de noche' : '')} : {}),
     poblacion: poblacionTexto(c.poblacion),
     hitos: c.hitos.map((h) => ({nombre: h.nombre, en: h.en, modelo: h.modelo, ...(h.altura_m ? {altura_m: h.altura_m} : {}),
-      incertidumbre_m: h.inc_m})),
+      incertidumbre_m: h.inc_m, ...(h.clave3d ? {registro_3d: h.clave3d} : {})})),
     rios: c.rios.map((r) => ({nombre: r.nombre, en: r.en})),
     puentes: c.puentes.map((b) => ({nombre: b.nombre, en: b.en, incertidumbre_m: b.inc_m})),
+    ...(c.aviso_coordenadas ? {aviso_coordenadas: c.aviso_coordenadas} : {}),
     fuente: p.fuente,
     ...(camara === 'establecer' ? {planos: resumenPlanos(p.camara)} : {}),
     ...(notas.length ? {notas} : {}), ...(avisos.length ? {avisos} : {}),
     recuerda: 'Calles, ríos y edificios salen solos con sus nombres: no los repitas con textos. Los hitos que cuente la ' +
-      'historia, con pin en su [lon, lat] exacto. La población solo con su año y margen.',
+      'historia, con pin en su [lon, lat] (con registro_3d, en 3D ya sale el monumento: no le pongas otro modelo). ' +
+      'La población solo con su año y margen. Las coordenadas son de referencia, con su incertidumbre en metros.',
   });
 });
 
@@ -1666,9 +1711,9 @@ const rotulosChocan = (p, a, b) => {
 export const revisarProyecto = (p) => {
   const fallos = [];
   const els = (p.elementos ?? []).filter((e) => !e.oculto);
-  // Plano de ciudad o estilo calles: datos de OpenStreetMap (ODbL), que piden atribución en la imagen.
-  if ((p.opciones?.ciudad && p.estilo !== 'satelite') || p.estilo === 'calles') {
-    if (!/openstreetmap/i.test(p.fuente ?? '')) fallos.push('El mapa usa calles de OpenStreetMap: añade «© OpenStreetMap» a la línea de fuente (configurar_estilo({fuente})).');
+  // Plano de ciudad, ciudad 3D o estilo calles: datos de OpenStreetMap (ODbL), que piden atribución en la imagen.
+  if (usaOsm(p)) {
+    if (!/openstreetmap/i.test(p.fuente ?? '')) fallos.push('El mapa usa calles de OpenStreetMap: añade «© OpenStreetMap contributors» a la línea de fuente (configurar_estilo({fuente})).');
   }
   for (const e of els) {
     const n = `«${e.nombre ?? e.texto ?? e.tipo}»`;

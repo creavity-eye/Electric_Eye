@@ -38,7 +38,7 @@ export const CIUDADES = [
   ], [R('Yodo', 135.4800, 34.7150), R('Ōkawa', 135.5140, 34.6930)]),
   C('seul', 'Seúl', 'Seoul', 'KOR', [126.9780, 37.5665], 11.5, 0, 55, [
     H('gyeongbokgung', 'Palacio Gyeongbokgung', 126.9770, 37.5796),
-    H('torre-namsan', 'Torre N de Seúl', 126.9882, 37.5512, 236),
+    H('n-seoul-tower', 'Torre N de Seúl', 126.9882, 37.5512, 236),
     H('lotte-world-tower', 'Lotte World Tower', 127.1025, 37.5126, 555),
     H('cheong-wa-dae', 'Cheong Wa Dae (Casa Azul)', 126.9748, 37.5866),
     H('ddp', 'Dongdaemun Design Plaza', 127.0095, 37.5665),
@@ -54,13 +54,13 @@ export const CIUDADES = [
     H('ciudad-prohibida', 'Ciudad Prohibida', 116.3972, 39.9169),
     H('plaza-tiananmen', 'Plaza de Tiananmén', 116.3975, 39.9055),
     H('templo-cielo', 'Templo del Cielo', 116.4066, 39.8822),
-    H('cctv-sede', 'Sede de la CCTV', 116.4636, 39.9149, 234, 100),
+    H('cctv', 'Sede de la CCTV', 116.4636, 39.9149, 234, 100),
     H('china-zun', 'CITIC Tower (China Zun)', 116.4600, 39.9130, 528, 150),
     H('estadio-nido', 'Estadio Nacional (Nido de Pájaro)', 116.3966, 39.9929),
   ]),
   C('shanghai', 'Shanghái', 'Shanghai', 'CHN', [121.4900, 31.2397], 13, -30, 55, [
-    H('torre-shanghai', 'Torre de Shanghái', 121.5055, 31.2335, 632),
-    H('perla-oriental', 'Torre Perla Oriental', 121.4997, 31.2397, 468),
+    H('shanghai-tower', 'Torre de Shanghái', 121.5055, 31.2335, 632),
+    H('perla-oriente', 'Torre Perla Oriental', 121.4997, 31.2397, 468),
     H('swfc', 'Shanghai World Financial Center', 121.5076, 31.2346, 492),
     H('jin-mao', 'Torre Jin Mao', 121.5055, 31.2370, 421),
     H('el-bund', 'El Bund', 121.4903, 31.2400, null, 150),
@@ -125,7 +125,7 @@ export const CIUDADES = [
     H('palacio-malacanan', 'Palacio de Malacañán', 120.9947, 14.5939, null, 120),
   ], [R('Pasig', 120.9800, 14.5960)], [P('Puente Jones', 120.9773, 14.5965, 150), P('Puente Quezon', 120.9843, 14.5973, 200)]),
   C('kuala-lumpur', 'Kuala Lumpur', 'Kuala Lumpur', 'MYS', [101.7000, 3.1500], 13, 0, 55, [
-    H('torres-petronas', 'Torres Petronas', 101.7119, 3.1579, 452),
+    H('petronas', 'Torres Petronas', 101.7119, 3.1579, 452),
     H('torre-kl', 'Torre de Kuala Lumpur', 101.7038, 3.1528, 421),
     H('merdeka-118', 'Merdeka 118', 101.7004, 3.1414, 679, 100),
     H('plaza-merdeka', 'Plaza Merdeka', 101.6936, 3.1478),
@@ -305,9 +305,9 @@ export const CIUDADES = [
   C('moscu', 'Moscú', 'Moscow', 'RUS', [37.6173, 55.7558], 12, 0, 55, [
     H('kremlin', 'Kremlin', 37.6175, 55.7520),
     H('plaza-roja', 'Plaza Roja', 37.6208, 55.7539),
-    H('catedral-san-basilio', 'Catedral de San Basilio', 37.6231, 55.7525),
+    H('san-basilio', 'Catedral de San Basilio', 37.6231, 55.7525),
     H('torre-federacion', 'Torre Federación (Moscow City)', 37.5379, 55.7496, 374),
-    H('universidad-estatal-moscu', 'Universidad Estatal de Moscú', 37.5302, 55.7033, 240),
+    H('universidad-moscu', 'Universidad Estatal de Moscú', 37.5302, 55.7033, 240),
     H('cristo-salvador', 'Catedral de Cristo Salvador', 37.6055, 55.7446),
   ], [R('Moscova', 37.6200, 55.7490)], [P('Puente Bolshoi Moskvoretski', 37.6266, 55.7484), P('Puente Patriarshi', 37.6080, 55.7430), P('Puente de Crimea', 37.6000, 55.7340, 200)]),
   C('san-petersburgo', 'San Petersburgo', 'Saint Petersburg', 'RUS', [30.3141, 59.9386], 12.5, 0, 55, [
@@ -383,7 +383,7 @@ export const CIUDADES = [
   ]),
   C('roma', 'Roma', 'Rome', 'ITA', [12.4830, 41.8960], 13, 0, 55, [
     H('coliseo', 'Coliseo', 12.4922, 41.8902),
-    H('basilica-san-pedro', 'Basílica de San Pedro (Vaticano)', 12.4534, 41.9022),
+    H('san-pedro', 'Basílica de San Pedro (Vaticano)', 12.4534, 41.9022),
     H('panteon-roma', 'Panteón', 12.4769, 41.8986),
     H('fontana-trevi', 'Fontana di Trevi', 12.4833, 41.9009),
     H('altar-patria', 'Altar de la Patria', 12.4828, 41.8946),
@@ -393,7 +393,7 @@ export const CIUDADES = [
     H('torre-eiffel', 'Torre Eiffel', 2.2945, 48.8584, 330),
     H('arco-triunfo', 'Arco de Triunfo', 2.2950, 48.8738, 50),
     H('notre-dame', 'Notre-Dame', 2.3499, 48.8530),
-    H('louvre', 'Museo del Louvre', 2.3364, 48.8606),
+    H('louvre-piramide', 'Museo del Louvre', 2.3364, 48.8606),
     H('sacre-coeur', 'Sacré-Cœur', 2.3431, 48.8867),
     H('torre-montparnasse', 'Torre Montparnasse', 2.3220, 48.8421, 210),
   ], [R('Sena', 2.3300, 48.8600)], [P('Pont Neuf', 2.3413, 48.8571), P('Puente Alejandro III', 2.3136, 48.8638), P('Puente de Bir-Hakeim', 2.2875, 48.8556)]),
@@ -401,9 +401,9 @@ export const CIUDADES = [
     H('big-ben', 'Big Ben (Palacio de Westminster)', -0.1246, 51.5007, 96),
     H('torre-londres', 'Torre de Londres', -0.0759, 51.5081),
     H('london-eye', 'London Eye', -0.1196, 51.5033, 135),
-    H('shard', 'The Shard', -0.0865, 51.5045, 310),
+    H('the-shard', 'The Shard', -0.0865, 51.5045, 310),
     H('palacio-buckingham', 'Palacio de Buckingham', -0.1419, 51.5014),
-    H('catedral-san-pablo', 'Catedral de San Pablo', -0.0984, 51.5138),
+    H('st-pauls', 'Catedral de San Pablo', -0.0984, 51.5138),
   ], [R('Támesis', -0.1000, 51.5080)], [P('Tower Bridge', -0.0754, 51.5055), P('Puente de Westminster', -0.1218, 51.5008),
     P('Puente del Milenio', -0.0985, 51.5095), P('London Bridge', -0.0877, 51.5079)]),
   C('dublin', 'Dublín', 'Dublin', 'IRL', [-6.2603, 53.3480], 13, 0, 55, [
@@ -645,7 +645,7 @@ export const CIUDADES = [
     H('cerro-san-cristobal', 'Cerro San Cristóbal', -70.6330, -33.4250, null, 400),
   ], [R('Mapocho', -70.6400, -33.4320)]),
   C('buenos-aires', 'Buenos Aires', 'Buenos Aires', 'ARG', [-58.3816, -34.6037], 12.5, 0, 55, [
-    H('obelisco', 'Obelisco', -58.3816, -34.6037, 67),
+    H('obelisco-buenos-aires', 'Obelisco', -58.3816, -34.6037, 67),
     H('casa-rosada', 'Casa Rosada', -58.3703, -34.6081),
     H('congreso-argentino', 'Congreso de la Nación', -58.3925, -34.6097),
     H('teatro-colon', 'Teatro Colón', -58.3831, -34.6011),
@@ -675,7 +675,7 @@ export const CIUDADES = [
   // ── Oceanía ────────────────────────────────────────────────────────────────────────────────────────────────────
   C('sidney', 'Sídney', 'Sydney', 'AUS', [151.2093, -33.8650], 13, 0, 55, [
     H('opera-sidney', 'Ópera de Sídney', 151.2153, -33.8568),
-    H('puente-harbour-sidney', 'Puente de la Bahía', 151.2108, -33.8523, 134),
+    H('harbour-bridge', 'Puente de la Bahía', 151.2108, -33.8523, 134),
     H('torre-sidney', 'Torre de Sídney', 151.2090, -33.8705, 309),
     H('bondi', 'Playa de Bondi', 151.2743, -33.8915, null, 300),
   ], [R('Puerto Jackson', 151.2200, -33.8530)], [P('Puente de la Bahía (Harbour Bridge)', 151.2108, -33.8523), P('Puente Anzac', 151.1860, -33.8690, 120)]),

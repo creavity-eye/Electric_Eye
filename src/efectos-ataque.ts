@@ -18,9 +18,10 @@ import {ALTO_MESA, ALTO_SUPER_HEAVY, lanzadorCupula, MOTORES_SUPER_HEAVY, pilaSt
   torreLanzamiento} from './modelos-nuevos';
 
 export const PALETA_ATAQUE = {
-  ataque: {nucleo: '#FFF0C8', brillo: '#FF8A3D', humo: '#8F857C'},
-  defensa: {nucleo: '#F4FCFF', brillo: '#7FD6FF', humo: '#E2E7EA'},
-  impacto: {destello: '#FFF4D6', fuego: '#FF6A2B', anillo: '#FFF1DC', huella: '#2E2620'},
+  // nucleo: el fuego de la tobera; brillo: el resplandor; linea: el trazo que queda (saturado, se lee sobre el beis).
+  ataque: {nucleo: '#FFD98A', brillo: '#FF5A0A', linea: '#E8460A', humo: '#8F857C'},
+  defensa: {nucleo: '#F4FEFF', brillo: '#22C4FF', linea: '#0A9FE0', humo: '#E2E7EA'},
+  impacto: {destello: '#FFF4D6', fuego: '#FF5A14', anillo: '#F2560F', huella: '#2E2620'},
   bloques: {comunista: '#9E1B32', occidente: '#1F4B8E', adversario: '#E29D64', bloque: '#DD2736'},
 } as const;
 
@@ -35,9 +36,30 @@ export const fijarFoco = (camara: THREE.Camera, altoPx: number) => {
 
 export type Efecto = {grupo: THREE.Group; actualizar: (t: number) => void; liberar: () => void};
 
+/**
+ * Proyección del fotograma (de mundo a recorte), para medir cuántos metros mide un píxel donde está cada efecto: así
+ * la cabeza del misil mide 26–44 px y los estallidos se leen a cualquier zoom. La fija quien pinta antes de
+ * actualizar (src/capa-ataques.ts); sin ella (activa = false) todo va a escala de mundo, como en el banco de pruebas.
+ */
+export const PANTALLA = {matriz: new THREE.Matrix4(), activa: false};
+const _v4 = new THREE.Vector4();
+/** Unidades locales de `grupo` por píxel en el punto p (local), o 0 sin PANTALLA. */
+const unidadesPorPx = (grupo: THREE.Object3D, p: THREE.Vector3) => {
+  if (!PANTALLA.activa) return 0;
+  grupo.updateWorldMatrix(true, false);
+  _v4.set(p.x, p.y, p.z, 1).applyMatrix4(grupo.matrixWorld).applyMatrix4(PANTALLA.matriz);
+  return _v4.w > 0 ? _v4.w / FOCO_PARTICULAS.value : 0;
+};
+
 // ── Utilidades ──────────────────────────────────────────────────────────────────
 
 const lin = (hex: string) => new THREE.Color(hex);
+/** El mismo tono, más saturado y algo más oscuro: los colores de bloque pastel se perdían sobre el beis del atlas. */
+const intenso = (hex: string) => {
+  const hsl = {h: 0, s: 0, l: 0};
+  new THREE.Color(hex).getHSL(hsl);
+  return '#' + new THREE.Color().setHSL(hsl.h, Math.min(1, hsl.s * 1.25 + 0.1), hsl.l * 0.8).getHexString();
+};
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
 const suave = (a: number, b: number, x: number) => {
   const k = clamp01((x - a) / (b - a));
@@ -102,6 +124,22 @@ const texBocanada = () => lienzo('bocanada', 128, (c, n) => {
   c.putImageData(d, 0, 0);
 });
 
+/** Destello en estrella: núcleo y cuatro rayos finos (la cabeza del misil, que brilla como en las fotos). */
+const texEstrella = () => lienzo('estrella', 128, (c, n) => {
+  const g = c.createRadialGradient(n / 2, n / 2, 0, n / 2, n / 2, n * 0.22);
+  g.addColorStop(0, 'rgba(255,255,255,1)');
+  g.addColorStop(1, 'rgba(255,255,255,0)');
+  c.fillStyle = g;
+  c.fillRect(0, 0, n, n);
+  for (const [w, h] of [[n, 3], [3, n]]) {
+    const r = c.createRadialGradient(n / 2, n / 2, 0, n / 2, n / 2, n / 2);
+    r.addColorStop(0, 'rgba(255,255,255,0.9)');
+    r.addColorStop(1, 'rgba(255,255,255,0)');
+    c.fillStyle = r;
+    c.fillRect((n - w) / 2, (n - h) / 2, w, h);
+  }
+});
+
 /** Anillo (onda de choque vista de frente en el aire). */
 const texAnillo = () => lienzo('anillo', 128, (c, n) => {
   const g = c.createRadialGradient(n / 2, n / 2, n * 0.3, n / 2, n / 2, n / 2);
@@ -140,6 +178,8 @@ uniform float uExtra;
 uniform float uR0;
 uniform float uCrece;
 uniform vec3 uViento;
+uniform float uFoco;
+uniform float uMinPx;
 varying float vEdad;
 varying vec3 vN;
 varying vec3 vV;
@@ -150,6 +190,9 @@ void main() {
   vEdad = edad;
   float e = max(edad, 0.0);
   float r = uR0 + uCrece * sqrt(e);
+  // Radio mínimo en píxeles: a escala de mapa la estela se quedaba en una raya de medio píxel.
+  vec4 centro = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  r = max(r, uMinPx * max(centro.w, 0.0) / uFoco);
   vec3 p = position + aRadial * r + uViento * e;
   vec4 mv = modelViewMatrix * vec4(p, 1.0);
   vN = normalize(normalMatrix * aRadial);
@@ -181,11 +224,11 @@ void main() {
   // Luz del sol del atlas (sureste, alto) sobre el humo, muy atenuada.
   float sol = max(dot(normalize(vNw), normalize(vec3(0.39, -0.39, 1.0))), 0.0);
   col *= mix(1.0, 0.78 + 0.32 * sol, uLuz);
-  // Luz propia (rastro de fuego): color premultiplicado y poca opacidad, se suma al fondo sin taparlo y conserva su
-  // tono también sobre la tierra clara del atlas (la mezcla aditiva pura lo quemaba a blanco).
+  // Luz propia (rastro de fuego): color premultiplicado y opacidad algo menor, se suma al fondo tapándolo casi del todo
+  // y conserva su tono también sobre la tierra clara del atlas (la mezcla aditiva pura lo quemaba a blanco).
   // El paso a sRGB se hace antes de premultiplicar: después, los bordes tenues salían aclarados (discos duros).
   vec3 srgb = linearToOutputTexel(vec4(col, 1.0)).rgb;
-  gl_FragColor = uLuzPropia > 0.5 ? vec4(srgb * a, a * 0.5) : vec4(srgb, a);
+  gl_FragColor = uLuzPropia > 0.5 ? vec4(srgb * a, a * 0.8) : vec4(srgb, a);
 }`;
 
 const PART_VERT = /* glsl */ `
@@ -208,7 +251,7 @@ void main() {
   vec4 t = texture2D(uMapa, gl_PointCoord);
   float a = vC.a * t.a;
   vec3 srgb = linearToOutputTexel(vec4(vC.rgb * t.rgb, 1.0)).rgb;
-  gl_FragColor = uLuzPropia > 0.5 ? vec4(srgb * a, a * 0.55) : vec4(srgb, a);
+  gl_FragColor = uLuzPropia > 0.5 ? vec4(srgb * a, a * 0.8) : vec4(srgb, a);
 }`;
 
 const PENACHO_VERT = /* glsl */ `
@@ -242,7 +285,7 @@ void main() {
   i += uDiamantes * pow(abs(sin(y * 26.0)), 10.0) * (1.0 - smoothstep(0.0, 0.35, y));
   vec3 col = mix(uCaliente, uTibio, smoothstep(0.02, 0.45, y));
   float a = uOp * i * pow(vF, 0.9) * (1.0 - smoothstep(0.7, 1.0, y));
-  gl_FragColor = vec4(linearToOutputTexel(vec4(col, 1.0)).rgb * a, a * 0.6);
+  gl_FragColor = vec4(linearToOutputTexel(vec4(col, 1.0)).rgb * a, a * 0.75);
 }`;
 
 // ── Piezas de efecto ────────────────────────────────────────────────────────────
@@ -305,6 +348,8 @@ const geoEstela = (f: (u: number) => THREE.Vector3, n = 180, lados = 9) => {
 type OpcionesEstela = {
   color: string; colorViejo?: string; op: number; r0: number; crece: number; vida: number; entrada?: number;
   aditiva?: boolean; borde?: number; luz?: number; viento?: THREE.Vector3; dur: number;
+  /** Radio mínimo en píxeles de pantalla. */
+  minPx?: number;
 };
 const matEstela = (o: OpcionesEstela) => new THREE.ShaderMaterial({
   vertexShader: ESTELA_VERT, fragmentShader: ESTELA_FRAG, transparent: true, depthWrite: false,
@@ -314,6 +359,7 @@ const matEstela = (o: OpcionesEstela) => new THREE.ShaderMaterial({
     uViento: {value: o.viento ?? new THREE.Vector3()}, uColor: {value: lin(o.color)},
     uColorViejo: {value: lin(o.colorViejo ?? o.color)}, uOp: {value: o.op}, uVida: {value: o.vida},
     uEntrada: {value: o.entrada ?? 0.0001}, uBorde: {value: o.borde ?? 1.2}, uLuz: {value: o.luz ?? 0},
+    uFoco: FOCO_PARTICULAS, uMinPx: {value: o.minPx ?? 0},
   },
 });
 
@@ -351,10 +397,10 @@ const particulas = (n: number, textura: THREE.Texture, luz: boolean) => {
 
 /**
  * Destello: una sola partícula de luz propia (halo o anillo) que mira siempre a la cámara. fijar(posición en el marco
- * de su grupo, diámetro en unidades de mundo, opacidad).
+ * de su grupo, diámetro en unidades de mundo, opacidad). Con luz = false se mezcla normal (tiñe el fondo claro).
  */
-const destello = (color: string, textura: THREE.Texture = texHalo(), sinProfundidad = false) => {
-  const p = particulas(1, textura, true);
+const destello = (color: string, textura: THREE.Texture = texHalo(), sinProfundidad = false, luz = true) => {
+  const p = particulas(1, textura, luz);
   // Pegado al suelo, el halo se cortaba en recta contra el plano del mapa: sin prueba de profundidad es luz encima.
   if (sinProfundidad) (p.puntos.material as THREE.Material).depthTest = false;
   const c = lin(color);
@@ -408,7 +454,23 @@ const penacho = (caliente: string, tibio: string, diamantes = 0.35) => {
   return {grupo: g, fijar};
 };
 
-/** Cinta plana en el suelo (traza discontinua del vuelo), revelada hasta la cabeza. */
+/**
+ * Cinta plana en el suelo (traza discontinua del vuelo), revelada hasta la cabeza. Ancho en mundo con un mínimo de
+ * 4,4 px (el sombreador abre la cinta hacia los lados: aLado es la normal en el suelo).
+ */
+const TRAZA_VERT = /* glsl */ `
+attribute float aU;
+attribute vec3 aLado;
+uniform float uAncho;
+uniform float uFoco;
+uniform float uMinPx;
+varying float vU;
+void main() {
+  vU = aU;
+  vec4 c = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  float medio = max(uAncho * 0.5, uMinPx * max(c.w, 0.0) / uFoco);
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position + aLado * medio, 1.0);
+}`;
 const TRAZA_FRAG = /* glsl */ `
 uniform vec3 uColor;
 uniform float uCabeza;
@@ -422,8 +484,9 @@ void main() {
   #include <colorspace_fragment>
 }`;
 const trazaSuelo = (f: (u: number) => THREE.Vector3, ancho: number, color: string, largo: number) => {
-  const n = 160;
+  const n = 200;
   const pos: number[] = [];
+  const lado: number[] = [];
   const us: number[] = [];
   const idx: number[] = [];
   for (let i = 0; i <= n; i++) {
@@ -432,24 +495,26 @@ const trazaSuelo = (f: (u: number) => THREE.Vector3, ancho: number, color: strin
     const b = f(Math.min(1, u + 1 / n)).setZ(0);
     if (i === n) b.copy(a).add(a.clone().sub(f(u - 1 / n).setZ(0)));
     const d = b.sub(a).normalize();
-    const nx = -d.y * ancho / 2;
-    const ny = d.x * ancho / 2;
-    pos.push(a.x + nx, a.y + ny, 0, a.x - nx, a.y - ny, 0);
+    pos.push(a.x, a.y, 0, a.x, a.y, 0);
+    lado.push(-d.y, d.x, 0, d.y, -d.x, 0);
     us.push(u, u);
     if (i < n) idx.push(2 * i, 2 * i + 1, 2 * i + 3, 2 * i, 2 * i + 3, 2 * i + 2);
   }
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('aLado', new THREE.Float32BufferAttribute(lado, 3));
   geo.setAttribute('aU', new THREE.Float32BufferAttribute(us, 1));
   geo.setIndex(idx);
+  geo.computeBoundingSphere();
   const mat = new THREE.ShaderMaterial({
-    vertexShader: 'attribute float aU; varying float vU; void main(){ vU = aU; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-    fragmentShader: TRAZA_FRAG, transparent: true, depthWrite: false, side: THREE.DoubleSide,
-    uniforms: {uColor: {value: lin(color)}, uCabeza: {value: 0}, uOp: {value: 0.7}, uPaso: {value: largo / (ancho * 7)}},
+    vertexShader: TRAZA_VERT, fragmentShader: TRAZA_FRAG, transparent: true, depthWrite: false, side: THREE.DoubleSide,
+    uniforms: {uColor: {value: lin(color)}, uCabeza: {value: 0}, uOp: {value: 0.95}, uPaso: {value: largo / (ancho * 7)},
+      uAncho: {value: ancho}, uFoco: FOCO_PARTICULAS, uMinPx: {value: 2.2}},
   });
   const o = new THREE.Mesh(geo, mat);
   o.position.z = ancho * 0.05;
   o.renderOrder = -2;
+  o.frustumCulled = false;
   return o;
 };
 
@@ -540,34 +605,46 @@ export const vueloMisil = (o: OpcionesVuelo): Efecto => {
   const vida = o.vidaHumo ?? (o.papel === 'ataque' ? 4 : 3);
   const humo = new THREE.Mesh(geo, matEstela({color: o.papel === 'ataque' ? '#E3D2BA' : '#F2FAFD', colorViejo: pal.humo,
     op: o.papel === 'ataque' ? 0.5 : 0.55, r0: e * 0.05, crece: e * 0.16, vida, entrada: 0.15, borde: 1.6, luz: 1,
-    viento: o.viento, dur: o.duracion}));
+    viento: o.viento, dur: o.duracion, minPx: 3}));
   // Rastro caliente: luz propia, del blanco de la tobera al color del papel (el «trazo de fuego» de las fotos
-  // nocturnas). Dura ~1 s: es lo que distingue a simple vista el atacante (naranja) del interceptor (cian).
+  // nocturnas). Es lo que distingue a simple vista el atacante (naranja) del interceptor (cian). Todos los anchos
+  // tienen un mínimo en píxeles de pantalla (radio): a escala de país el mundo se quedaba en rayas de medio píxel.
+  // Núcleo de ≥ 4 px, resplandor de luz de ~20 px junto a la cabeza.
   const fuego = new THREE.Mesh(geo, matEstela({color: pal.nucleo, colorViejo: pal.brillo, op: 1, r0: e * 0.03,
-    crece: e * 0.02, vida: o.papel === 'ataque' ? 1.4 : 1.1, aditiva: true, borde: 0.6, dur: o.duracion}));
-  // Arco: línea fina y persistente del color del papel, para que la trayectoria entera se lea en el mapa.
-  const arco = new THREE.Mesh(geo, matEstela({color: pal.brillo, op: o.arco ?? 0.75, r0: e * 0.018, crece: 0,
-    vida: 1e6, borde: 0, dur: o.duracion}));
-  arco.visible = (o.arco ?? 0.75) > 0;
-  for (const m of [arco, humo, fuego]) {
+    crece: e * 0.02, vida: o.papel === 'ataque' ? 1.8 : 1.4, aditiva: true, borde: 0.4, dur: o.duracion, minPx: 2.2}));
+  const resplandor = new THREE.Mesh(geo, matEstela({color: pal.brillo, op: 0.8, r0: e * 0.09, crece: e * 0.03,
+    vida: o.papel === 'ataque' ? 2.4 : 2, aditiva: true, borde: 1.6, dur: o.duracion, minPx: 10}));
+  // Arco: trazo persistente y saturado del color del papel (≥ 3,6 px), para que la trayectoria entera se lea en el
+  // mapa, con un halo blando de color (~13 px) que se va apagando en unos segundos.
+  const opArco = o.arco ?? 0.95;
+  const arco = new THREE.Mesh(geo, matEstela({color: pal.linea, op: opArco, r0: e * 0.018, crece: 0,
+    vida: 1e6, borde: 0, dur: o.duracion, minPx: 1.8}));
+  const aura = new THREE.Mesh(geo, matEstela({color: pal.brillo, op: 0.32 * opArco, r0: e * 0.06, crece: 0,
+    vida: o.papel === 'ataque' ? 7 : 5, borde: 1.3, dur: o.duracion, minPx: 6.5}));
+  arco.visible = aura.visible = opArco > 0;
+  for (const m of [aura, arco, humo, resplandor, fuego]) {
     m.frustumCulled = false;
     grupo.add(m);
   }
   const cabeza = new THREE.Group();
   const modelo = o.modelo ?? coheteGenerico();
+  const escalaModelo = modelo.scale.clone();
   modelo.scale.multiplyScalar(e);
   cabeza.add(modelo);
   const llama = penacho(pal.nucleo, pal.brillo, 0.2);
   llama.grupo.rotation.x = -Math.PI / 2; // el penacho (eje −z) pasa a −y: la cola, en el marco del misil
   cabeza.add(llama.grupo);
+  // Cabeza: mancha de color (mezcla normal, se ve sobre el beis), halo de luz y destello en estrella.
+  const tinte = destello(pal.brillo, texHalo(), false, false);
   const halo = destello(pal.brillo);
-  cabeza.add(halo.obj);
+  const estrella = destello(pal.nucleo, texEstrella());
+  cabeza.add(tinte.obj, halo.obj, estrella.obj);
   grupo.add(cabeza);
-  const traza = o.bloque ? trazaSuelo(f, e * 0.1, o.bloque, f(0).distanceTo(f(1))) : null;
+  const traza = o.bloque ? trazaSuelo(f, e * 0.1, intenso(o.bloque), f(0).distanceTo(f(1))) : null;
   if (traza) grupo.add(traza);
   // Sombra de la cabeza en el suelo (lee la altura del vuelo).
   const sombra = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({map: texHalo(), color: '#000000',
-    transparent: true, opacity: 0.25, depthWrite: false}));
+    transparent: true, opacity: 0.45, depthWrite: false}));
   if (o.bloque) grupo.add(sombra);
   const q = new THREE.Quaternion();
   const Y = new THREE.Vector3(0, 1, 0);
@@ -577,32 +654,39 @@ export const vueloMisil = (o: OpcionesVuelo): Efecto => {
     if (u <= 0) return;
     const uc = Math.min(u, fin);
     const extra = Math.max(0, (u - fin) * o.duracion);
-    for (const m of [arco, humo, fuego]) {
+    for (const m of [aura, arco, humo, resplandor, fuego]) {
       const un = (m.material as THREE.ShaderMaterial).uniforms;
       un.uCabeza.value = uc;
       un.uExtra.value = extra;
     }
     // El arco se borra en unos segundos tras el final del vuelo.
-    (arco.material as THREE.ShaderMaterial).uniforms.uOp.value = (o.arco ?? 0.75) * Math.exp(-extra / 5);
+    (arco.material as THREE.ShaderMaterial).uniforms.uOp.value = opArco * Math.exp(-extra / 5);
     const vuela = u < fin;
     cabeza.visible = vuela;
     if (traza) (traza.material as THREE.ShaderMaterial).uniforms.uCabeza.value = uc;
-    if (traza) (traza.material as THREE.ShaderMaterial).uniforms.uOp.value = 0.85 * Math.exp(-extra / 6);
+    if (traza) (traza.material as THREE.ShaderMaterial).uniforms.uOp.value = 0.95 * Math.exp(-extra / 6);
     sombra.visible = vuela;
     if (!vuela) return;
     const p = f(uc);
     const tg = f(Math.min(1, uc + 0.004)).sub(f(Math.max(0, uc - 0.004))).normalize();
     cabeza.position.copy(p);
     cabeza.quaternion.copy(q.setFromUnitVectors(Y, tg));
-    // El punto de mira va en el morro: el modelo se retrasa un largo para que la cola coincida con la estela.
-    modelo.position.set(0, 0, 0);
+    // Tamaño en pantalla: el misil mide 30–42 px a cualquier zoom (con PANTALLA); si no, su largo de mundo.
+    const upx = unidadesPorPx(grupo, p);
+    const L = upx > 0 ? Math.min(Math.max(e, 30 * upx), 42 * upx) : e;
+    modelo.scale.copy(escalaModelo).multiplyScalar(L);
     const parpadeo = 0.85 + 0.15 * Math.sin(t * 57) * Math.sin(t * 31);
-    llama.fijar(t, e * 0.05, e * 0.75 * parpadeo, 1, 1);
-    halo.fijar(new THREE.Vector3(0, -e * 0.05, 0), e * 1.3 * parpadeo, 0.95);
-    sombra.position.set(p.x, p.y, e * 0.02);
-    const s = e * (0.5 + 0.02 * p.z / e);
-    sombra.scale.set(s, s, 1);
-    (sombra.material as THREE.MeshBasicMaterial).opacity = 0.28 / (1 + p.z / (e * 20));
+    llama.fijar(t, L * 0.07, L * 0.9 * parpadeo, 1, 1);
+    tinte.fijar(new THREE.Vector3(0, -L * 0.1, 0), L * 1.9, 0.6);
+    halo.fijar(new THREE.Vector3(0, -L * 0.05, 0), L * 2 * parpadeo, 1);
+    estrella.fijar(new THREE.Vector3(0, -L * 0.02, 0), L * 2.2 * (0.9 + 0.1 * parpadeo), 1);
+    // Sombra de la cabeza: bajo ella en el suelo (20–32 px), más grande y tenue cuanto más alto vuela.
+    const us = unidadesPorPx(grupo, new THREE.Vector3(p.x, p.y, 0));
+    const alto = us > 0 ? p.z / us : p.z / (e * 0.05); // altura en píxeles (aprox.)
+    const base = us > 0 ? Math.max(e * 0.5, Math.min(20 + alto * 0.04, 32) * us) : e * 0.5;
+    sombra.position.set(p.x, p.y, base * 0.04);
+    sombra.scale.set(base, base, 1);
+    (sombra.material as THREE.MeshBasicMaterial).opacity = Math.max(0.32, 0.55 / (1 + alto / 400));
   };
   return {grupo, actualizar, liberar: () => liberar(grupo)};
 };
@@ -614,12 +698,16 @@ export const vueloMisil = (o: OpcionesVuelo): Efecto => {
  * abre y se desvanece (1,2 s), chispas y cascotes en parábola, columna de humo que sube y huella oscura que se queda.
  * `escala` = radio final de la onda de choque.
  */
-export const impacto = (en: THREE.Vector3, inicio: number, escala: number): Efecto => {
+export const impacto = (en: THREE.Vector3, inicio: number, escala0: number): Efecto => {
   const grupo = new THREE.Group();
+  // Radio de la onda: el de mundo, con un mínimo de 60 px para que el impacto se lea en un plano de país (zoom 4–6).
+  let escala = escala0;
   grupo.position.copy(en);
   const pal = PALETA_ATAQUE.impacto;
   const luz = destello(pal.destello, texHalo(), true);
-  grupo.add(luz.obj);
+  // Mancha de color bajo el destello (mezcla normal): sin ella el blanco se perdía sobre la tierra clara.
+  const tinte = destello(pal.fuego, texHalo(), true, false);
+  grupo.add(tinte.obj, luz.obj);
   // Huella: mancha parda en el suelo.
   const huella = new THREE.Mesh(new THREE.CircleGeometry(escala * 0.35, 32), new THREE.MeshBasicMaterial({map: texHalo(),
     color: pal.huella, transparent: true, opacity: 0, depthWrite: false}));
@@ -652,12 +740,16 @@ export const impacto = (en: THREE.Vector3, inicio: number, escala: number): Efec
     const s = t - inicio;
     grupo.visible = s > 0;
     if (s <= 0) return;
-    const a = (s < 0.04 ? s / 0.04 : Math.exp(-(s - 0.04) / 0.13));
-    luz.fijar(new THREE.Vector3(0, 0, escala * 0.12), escala * (0.6 + 0.5 * clamp01(s / 0.15)), a);
+    escala = Math.max(escala0, 60 * unidadesPorPx(grupo, new THREE.Vector3()));
+    huella.scale.setScalar(escala / escala0);
+    const a = (s < 0.04 ? s / 0.04 : Math.exp(-(s - 0.04) / 0.18));
+    tinte.fijar(new THREE.Vector3(0, 0, escala * 0.08), escala * (0.9 + 0.6 * clamp01(s / 0.3)),
+      0.75 * (s < 0.04 ? s / 0.04 : Math.exp(-(s - 0.04) / 0.6)));
+    luz.fijar(new THREE.Vector3(0, 0, escala * 0.12), escala * (0.8 + 0.6 * clamp01(s / 0.15)), a);
     const ro = escala * (1 - Math.exp(-s / 0.32));
     onda.scale.set(ro, ro, 1);
-    (onda.material as THREE.ShaderMaterial).uniforms.uOp.value = 0.85 * (1 - suave(0.15, 1.3, s));
-    (huella.material as THREE.MeshBasicMaterial).opacity = 0.42 * suave(0.05, 0.6, s);
+    (onda.material as THREE.ShaderMaterial).uniforms.uOp.value = 0.95 * (1 - suave(0.2, 1.6, s));
+    (huella.material as THREE.MeshBasicMaterial).opacity = 0.55 * suave(0.05, 0.6, s);
     fuego.fijar((i, q) => {
       const v = escala * (0.08 + 0.18 * azar(i, 1));
       const az = azar(i, 2) * Math.PI * 2;
@@ -702,14 +794,19 @@ export const impacto = (en: THREE.Vector3, inicio: number, escala: number): Efec
  * pasan a naranja: los restos del cohete), cascotes que caen y una bocanada de humo gris que queda flotando.
  * `escala` = radio del estallido.
  */
-export const intercepcion = (en: THREE.Vector3, inicio: number, escala: number): Efecto => {
+export const intercepcion = (en: THREE.Vector3, inicio: number, escala0: number): Efecto => {
   const grupo = new THREE.Group();
+  // Radio del estallido: el de mundo, con un mínimo de 36 px.
+  let escala = escala0;
   grupo.position.copy(en);
   const pal = PALETA_ATAQUE;
   const luz = destello(pal.defensa.nucleo);
   const filo = destello(pal.defensa.brillo);
   const anillo = destello(pal.defensa.brillo, texAnillo());
-  grupo.add(filo.obj, luz.obj, anillo.obj);
+  // Anillo y mancha de color con mezcla normal: el cian se lee también sobre el beis (la luz sola se perdía).
+  const anilloColor = destello(pal.defensa.linea, texAnillo(), false, false);
+  const tinte = destello(pal.defensa.brillo, texHalo(), false, false);
+  grupo.add(tinte.obj, anilloColor.obj, filo.obj, luz.obj, anillo.obj);
   const humo = particulas(36, texBocanada(), false);
   const chispas = particulas(90, texHalo(), true);
   const cascotes = particulas(14, texHalo(), true);
@@ -721,10 +818,14 @@ export const intercepcion = (en: THREE.Vector3, inicio: number, escala: number):
     const s = t - inicio;
     grupo.visible = s > 0;
     if (s <= 0) return;
-    const a = s < 0.03 ? s / 0.03 : Math.exp(-(s - 0.03) / 0.16);
-    luz.fijar(null, escala * (0.6 + 0.4 * clamp01(s / 0.12)), a);
-    filo.fijar(null, escala * 1.8, 0.5 * Math.exp(-s / 0.3));
-    anillo.fijar(null, escala * 3 * (1 - Math.exp(-s / 0.18)), 0.9 * (1 - suave(0.05, 0.6, s)));
+    escala = Math.max(escala0, 36 * unidadesPorPx(grupo, new THREE.Vector3()));
+    const a = s < 0.03 ? s / 0.03 : Math.exp(-(s - 0.03) / 0.2);
+    tinte.fijar(null, escala * 1.6, 0.5 * (s < 0.03 ? s / 0.03 : Math.exp(-(s - 0.03) / 0.5)));
+    luz.fijar(null, escala * (0.8 + 0.4 * clamp01(s / 0.12)), a);
+    filo.fijar(null, escala * 2, 0.7 * Math.exp(-s / 0.35));
+    const ra = escala * 3 * (1 - Math.exp(-s / 0.22));
+    anilloColor.fijar(null, ra, 0.8 * (1 - suave(0.1, 0.9, s)));
+    anillo.fijar(null, ra, 1 - suave(0.05, 0.7, s));
     chispas.fijar((i, q) => {
       // Esfera de Fibonacci: reparto uniforme sin grumos.
       const k = (i + 0.5) / 90;

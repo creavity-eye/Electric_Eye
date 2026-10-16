@@ -18,6 +18,10 @@ const VISTAS = {
   noche: ['ciudades-2d-noche.jpg', 'estilo=noche&vista=2.33,48.8585,14.2,-20,55'],
   documental: ['ciudades-2d-documental.jpg', 'estilo=documental&vista=2.33,48.8585,14.2,-20,55'],
   mundo: ['ciudades-mapa-mundo.jpg', 'estilo=atlas&mundo=1'],
+  // Plano 2D + ciudad 3D a la vez: a z12 manda el plano (la 3D aún no tiene edificios); a z15,5, edificios 3D encima
+  // del trazado y los nombres de calles del plano por encima de todo.
+  'convive-plano': ['ciudades-2d-3d-z12.jpg', 'estilo=atlas&c3d=1&vista=2.33,48.857,12.2,-15,55'],
+  'convive-calle': ['ciudades-2d-3d-z15.jpg', 'estilo=atlas&c3d=1&vista=2.333,48.8585,15.5,-25,60'],
 };
 const pedidas = process.argv.slice(2).filter((a) => a !== 'editor');
 const vistas = pedidas.length ? pedidas : Object.keys(VISTAS);
@@ -82,6 +86,22 @@ try {
     console.log('editor', JSON.stringify({opciones: n - 1, ...info}));
     await pagina.screenshot({path: join(raiz, 'docs', 'img', 'ciudades-2d-editor.jpg'), type: 'jpeg', quality: 84});
     console.log('  → docs/img/ciudades-2d-editor.jpg');
+    // «París en 3D» escrito en el buscador: Intro abre la ciudad en 3D (ciudad3d encendida, vuelo a zoom 15).
+    await pagina.fill('#buscar', 'París en 3D');
+    await pagina.press('#buscar', 'Enter');
+    await pagina.waitForTimeout(3000);
+    await pagina.waitForFunction(() => document.getElementById('cargando')?.classList.contains('fuera'), null,
+      {timeout: 240000, polling: 1000}).catch(() => console.log('[editor] sigue «cargando»'));
+    await pagina.waitForTimeout(20000);
+    const info3d = await pagina.evaluate(() => ({
+      boton3d: document.getElementById('ciudad-3d')?.classList.contains('activo'),
+      ciudad3d: [...document.querySelectorAll('#opciones label')].find((l) => l.textContent?.includes('Ciudad 3D'))?.querySelector('input')?.checked,
+      plano: [...document.querySelectorAll('#opciones label')].find((l) => l.textContent?.includes('Plano de ciudad'))?.querySelector('input')?.checked,
+      info: document.getElementById('ciudad-info')?.textContent,
+    }));
+    console.log('editor 3d', JSON.stringify(info3d));
+    await pagina.screenshot({path: join(raiz, 'docs', 'img', 'ciudades-2d-editor-3d.jpg'), type: 'jpeg', quality: 84});
+    console.log('  → docs/img/ciudades-2d-editor-3d.jpg');
     await contexto.close();
   }
 } finally {

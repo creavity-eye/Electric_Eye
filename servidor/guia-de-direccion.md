@@ -201,23 +201,33 @@ ciudades de Natural Earth brillando según su población. Sin conexión quedan s
 {"tipo": "apagon", "pais": "Venezuela", "intensidad": 0.85, "desde": 4, "fundido": 2.5}
 ```
 
-## Ciudades reales (plano de ciudad)
+## Ciudades reales (plano 2D y ciudad 3D)
 
-`ciudad({nombre, estilo})` lleva la pieza a una de las 100 ciudades del catálogo (`public/data/ciudades.json`: Tokio,
-Shenzhen, Pekín, París, Londres, Nueva York, Washington, El Cairo, São Paulo…). Enciende la opción `ciudad` del estilo:
-al acercarse (zoom ≥ ~10,5, entero a 11) la tierra y el agua de Natural Earth dan paso a OpenStreetMap con los mismos
-colores del atlas: calles por jerarquía con borde, autopistas, vías de tren, ríos y costa, parques, huellas de
-edificios, **puentes resaltados** y nombres de calles, barrios y lugares. A escala de país no cambia nada.
-- Devuelve los hitos con `[lon, lat]` exactos, su clave de modelo 3D (`torre-eiffel`, `empire-state`, `capitolio`,
-  `tokyo-skytree`, `ping-an`…) y su altura; ríos y puentes principales; población con año (~2015) y margen (±25 %).
-- Un hito que la historia nombra: `pin` en su `en` exacto. No pongas textos con nombres de calles o ríos: ya salen.
+`ciudad({nombre, modo})` lleva la pieza a una de las 100 ciudades del catálogo (`public/data/ciudades.json`: Tokio,
+Shenzhen, Pekín, París, Londres, Nueva York, Washington, El Cairo, São Paulo…). `nombre` vale también el pedido tal
+cual: «plano de París», «Tokio en 3D».
+- **modo `2d`** (por defecto): opción `ciudad` del estilo. Al acercarse (zoom ≥ ~10,5, entero a 11) la tierra y el agua
+  de Natural Earth dan paso a OpenStreetMap con los mismos colores del atlas: calles por jerarquía con borde,
+  autopistas, vías de tren, ríos y costa, parques, huellas de edificios, **puentes resaltados** y nombres de calles,
+  barrios y lugares. A escala de país no cambia nada. Encuadre de ciudad (zoom ~12).
+- **modo `3d`**: además `ciudad3d` (edificios de OSM con su altura, monumentos 3D en su sitio, los que tengan modelo;
+  `noche: true` = `ciudadNoche`). Encuadre de calle: zoom 15 y 60° sobre el monumento principal (`encuadre3d`). El
+  plano 2D queda debajo: se ve de z11 a ~12,4 y la ciudad 3D lo releva de 12,4 a 13,2, cuando salen los edificios; los
+  nombres de calles siguen encima. No la uses en planos de país.
+- Devuelve los hitos con `[lon, lat]`, su clave de modelo (`registro_3d` si el monumento está en `src/hitos3d.ts`), su
+  altura y su **incertidumbre en metros** (coordenadas de referencia, sin verificar en línea; en China continental
+  ≥ 800 m por el posible desfase GCJ-02); ríos y puentes principales; población con año (~2015) y margen (±25 %).
+- Un hito que la historia nombra: `pin` en su `en`. En 3D, si tiene `registro_3d`, el monumento ya sale: no le pongas
+  otro modelo. No pongas textos con nombres de calles o ríos: ya salen.
 - Encuadre: zoom 12–13,5 para el centro, 14–16 para un barrio o un puente, con la inclinación del atlas.
-- La línea de fuente lleva «© OpenStreetMap» (la herramienta la añade). El plano necesita internet: sin conexión se
-  ve el mapa base.
-- Otra ciudad fuera del catálogo: `buscar_lugar` + `configurar_estilo({opciones: {ciudad: true}})` y cámara a zoom ≥ 12.
+- La línea de fuente lleva «© OpenStreetMap contributors» (la herramienta la añade una vez). Todo necesita internet en
+  el PC: sin conexión se ve el mapa base.
+- Otra ciudad fuera del catálogo: `buscar_lugar` + `configurar_estilo({opciones: {ciudad: true}})` (o `ciudad3d: true`)
+  y cámara a zoom ≥ 12 (≥ 14 en 3D).
 
 ```jsonc
 {"nombre": "Washington", "estilo": "atlas"}
+{"nombre": "Tokio en 3D"}   // = {"nombre": "Tokio", "modo": "3d"}
 ```
 
 ## Cámara
