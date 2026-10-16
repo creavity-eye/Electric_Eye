@@ -11,7 +11,7 @@ Orden = prioridad. `qa-catalogo` siempre la última.
 |---|---|---|---|---|
 | `ciudad-edificios` | Edificios 3D con sombras, fachadas y tejados | 🔄 | aa6e498c9f526f635 | |
 | `ciudad-vida` | Vida de calle, suelo, agua y árboles | 🔄 | ab201e94719166ba0 | |
-| `starship-mision` | Starship: misión completa y profesional | 🔄 | a871b8dff6112736f | |
+| `starship-mision` | Starship: misión completa y profesional | 🔄 2.ª pasada | a871b8dff6112736f | 1.ª pasada en main (93ac50d); falta: telemetría legible, nave visible en órbita/reingreso/amerizaje, vista global limpia |
 | `arsenal-aereo` | Helicópteros, drones y defensa antiaérea | ⏸ | a59d7e791d7aef424 | trabajo a medias en el worktree |
 | `arsenal-naval` | Armadas por país | ⏸ | a71f05900a52ac33d | trabajo a medias en el worktree |
 | `hitos-ajuste` | Coordenadas exactas (GCJ-02 y auto-ajuste OSM) | ⏸ | a3d1ea9ecebc03a7a | trabajo a medias en el worktree |
