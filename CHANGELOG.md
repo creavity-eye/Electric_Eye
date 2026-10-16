@@ -3,6 +3,15 @@
 Electric Eye se actualiza solo (el icono hace `git pull` al abrirse). Aquí está lo que ha ido cambiando, de lo más
 reciente a lo más antiguo.
 
+## 2026-10-16 · Juegos de letra por tema
+
+- **Letra de los rótulos de la pieza según el tema** (`configurar_estilo({tipografia})` o el selector «Letra» del
+  editor): `clasica` (Tinos, la Times del atlas; la de siempre), `editorial` (Source Serif 4), `moderna` (Inter) y
+  `tecnologia` (Space Grotesk). Cambia los textos libres (y su variante cursiva) y las cartelas de papel; los países y
+  las capitales siguen en la Times. Elegidas entre 15 candidatas OFL con fotogramas reales
+  (`docs/img/tipografias-muestra.jpg`), con el mismo ancho que la Tinos para no descolocar la galería.
+- Los glifos traen ahora los operadores matemáticos (≈, −, ≤) en las letras que los tienen.
+
 ## 2026-10-16 · Galería revisada pieza a pieza
 
 - **Las 13 piezas, en 16:9 y 9:16, revisadas fotograma a fotograma**: colores de bloque coherentes (la RSS de Ucrania

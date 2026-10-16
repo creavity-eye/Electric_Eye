@@ -403,6 +403,11 @@ export type OpcionesEstilo = {
   ocultarRotulos?: string[];
   /** Unidades, fichas y peanas como piezas 3D de verdad (por defecto, sí). */
   modelos3d?: boolean;
+  /**
+   * Juego de letra de los rótulos de la pieza (textos y cartelas): 'clasica' (Tinos, la Times del atlas), 'editorial',
+   * 'moderna' o 'tecnologia' (src/estilos.ts, TIPOGRAFIAS). Sin él, la del estilo.
+   */
+  tipografia?: string;
   idioma: 'es' | 'en';
 };
 

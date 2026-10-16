@@ -8,7 +8,7 @@ import {buscar, ciudadCercana} from './buscador';
 import {ALTO_REFERENCIA, anchoReferencia, CAMPO_VERTICAL, desfaseZoom, INCLINACION_MAXIMA, INCLINACION_POR_DEFECTO, ordenar, vistaEn} from './camara';
 import {precargarModelos} from './modelos3d';
 import {aplicarElementos, borrador, olvidarEstado, precargarGeometrias, precargarImagenes, registrarImagenes} from './capas';
-import {ATRIBUCION, BANDOS, construirEstilo, escalaPuntos, fijarDetalleRelieve, NOMBRES_ESTILO, paletaDe, PALETAS, PALETAS_ATLAS} from './estilos';
+import {ATRIBUCION, BANDOS, construirEstilo, escalaPuntos, fijarDetalleRelieve, NOMBRES_ESTILO, paletaDe, PALETAS, PALETAS_ATLAS, TIPOGRAFIAS} from './estilos';
 import {capturarHoja, capturarPNG, datosEnMapa, diagnosticar, exportarVideo, planosAmplios} from './exportar';
 import {aplicarOpticaPrevia, cargarFuentes, pintarDesenfoquePrevia, pintarOverlay} from './overlay';
 import {iniciarChat, verPestaña} from './chat';
@@ -1121,6 +1121,19 @@ function renderOpciones() {
     juego.append(sj);
     c.append(juego);
   }
+  // Letra de los rótulos de la pieza (textos y cartelas): un juego por tema.
+  const letra = el('label');
+  const sl = el('select');
+  // Fuera del atlas, sin juego elegido, cada estilo usa la suya (Garamond en el documental, Noto en el resto).
+  if (p.estilo !== 'atlas') sl.append(el('option', {value: '', textContent: 'Letra: la del estilo', selected: !o.tipografia}));
+  for (const [k, v] of Object.entries(TIPOGRAFIAS)) sl.append(el('option', {value: k, textContent: `Letra: ${v.nombre}`, selected: (o.tipografia ?? (p.estilo === 'atlas' ? 'clasica' : '')) === k}));
+  sl.addEventListener('change', () => {
+    o.tipografia = sl.value || undefined;
+    confirmar();
+    recargarEstilo();
+  });
+  letra.append(sl);
+  c.append(letra);
   c.append(idioma, rango('Grano', 'grano', 0, 1, 0.05), rango('Viñeta', 'vineta', 0, 1, 0.05), rango('Profundidad', 'desenfoque', 0, 1, 0.05), rango('Etalonaje', 'etalonaje', 0, 1, 0.05), rango('Altura 3D', 'exageracion', 0.5, 4, 0.1, true));
 }
 

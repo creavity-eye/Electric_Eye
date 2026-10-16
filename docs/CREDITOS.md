@@ -10,7 +10,7 @@ El código de Electric Eye es MIT (ver `LICENSE`). Lo que viene de fuera conserv
 | Satélite (opcional, en línea) | Sentinel-2 cloudless 2016 de [EOX](https://s2maps.eu) | CC BY 4.0 | servido desde EOX |
 | Calles (opcional, en línea) | [OpenFreeMap](https://openfreemap.org) con datos de OpenStreetMap | ODbL | servido desde OpenFreeMap |
 | Tipografías Oswald e Inter | Google Fonts | SIL Open Font License | `public/fuentes/` |
-| Tipografías de rótulos (Noto Sans, Cinzel, EB Garamond) | Google Fonts | SIL Open Font License | `public/fonts/` |
+| Tipografías de rótulos (Noto Sans, Cinzel, EB Garamond, Tinos, Source Serif 4, Inter, Space Grotesk) | Google Fonts | SIL Open Font License | `public/fonts/` |
 | Tinos Bold y Bold Italic (la Times de los rótulos del atlas) | [Tinos](https://github.com/googlefonts/tinos) vía npm `@fontsource/tinos` 5.3.0 | SIL Open Font License (`public/fonts/OFL-Tinos.txt`) | `public/fonts/` (glifos de `scripts/generar-glifos.py`) |
 | Motor de mapas | [MapLibre GL JS](https://maplibre.org) 6 | BSD-3-Clause | dependencia npm |
 | Motor 3D | [Three.js](https://threejs.org) | MIT | dependencia npm |

@@ -8,6 +8,8 @@ Requiere: pip install freetype-py scipy numpy
 Tinos (la serifa tipo Times de los rótulos del atlas, OFL) viene de npm partida por alfabetos en WOFF:
   npm pack @fontsource/tinos@5.3.0 && tar xzf fontsource-tinos-5.3.0.tgz
   python3 scripts/generar-glifos.py package/files
+
+Los juegos de letra (Source Serif 4, Inter, Space Grotesk) son variables: el tercer campo fija los ejes.
 """
 import os
 import sys
@@ -17,7 +19,10 @@ import numpy as np
 from scipy.ndimage import distance_transform_edt
 
 TAM, MARGEN, RADIO, CORTE = 24, 3, 8, 0.25
-RANGOS = [(0, 255), (256, 511), (512, 767), (768, 1023), (7680, 7935), (8192, 8447)]
+RANGOS = [(0, 255), (256, 511), (512, 767), (768, 1023), (7680, 7935), (8192, 8447), (8704, 8959)]
+# Operadores matemáticos (≈, −, ≤): solo si la fuente trae «≈». Si no (Tinos de Fontsource), se deja sin archivo y
+# MapLibre dibuja esos caracteres en local con la letra del sistema, en vez de dejarlos en blanco.
+CON_GLIFO = {(8704, 8959): 0x2248}
 
 # (nombre de la pila, archivos en orden de preferencia, peso del eje wght o None si no es variable).
 # Con varios archivos, cada carácter sale del primero que lo tenga (Fontsource reparte la fuente por alfabetos).
@@ -29,6 +34,17 @@ FUENTES = [
     # Times abierta de los mapas tipo CaspianReport: negrita para países y negrita cursiva para ciudades.
     ('Tinos Bold', [f'tinos-{a}-700-normal.woff' for a in TINOS], None),
     ('Tinos Bold Italic', [f'tinos-{a}-700-italic.woff' for a in TINOS], None),
+    # Juegos de letra de los rótulos de la pieza (opciones.tipografia, src/estilos.ts), de Google Fonts (OFL):
+    # https://raw.githubusercontent.com/google/fonts/main/ofl/<familia>/<archivo>.
+    # editorial: Source Serif 4 (óptico de texto, 20 pt), seminegrita y su cursiva.
+    ('Source Serif 4 SemiBold', ['SourceSerif4[opsz,wght].ttf'], {'wght': 600, 'opsz': 20}),
+    ('Source Serif 4 SemiBold Italic', ['SourceSerif4-Italic[opsz,wght].ttf'], {'wght': 600, 'opsz': 20}),
+    # moderna: Inter (la de las leyendas), seminegrita y su cursiva.
+    ('Inter SemiBold', ['Inter[opsz,wght].ttf'], {'wght': 600, 'opsz': 24}),
+    ('Inter SemiBold Italic', ['Inter-Italic[opsz,wght].ttf'], {'wght': 600, 'opsz': 24}),
+    # tecnologia: Space Grotesk, sin cursiva: la variante «cursiva» (mares, estrechos) va en Medium.
+    ('Space Grotesk SemiBold', ['SpaceGrotesk[wght].ttf'], 600),
+    ('Space Grotesk Medium', ['SpaceGrotesk[wght].ttf'], 500),
 ]
 
 
@@ -103,14 +119,20 @@ def main(origen, destino):
             continue
         caras = [freetype.Face(r) for r in rutas]
         if peso is not None:
+            # Fuentes variables: peso (eje wght) o un dict {eje: valor} (p. ej. {'wght': 600, 'opsz': 20}); los ejes que
+            # no se nombran quedan en su valor por defecto.
+            ejes = peso if isinstance(peso, dict) else {'wght': peso}
             for cara in caras:
                 try:
-                    cara.set_var_design_coords((peso,))
+                    info = cara.get_variation_info()
+                    cara.set_var_design_coords(tuple(ejes.get(e.tag, e.default) for e in info.axes))
                 except Exception:
                     pass
         carpeta = os.path.join(destino, nombre)
         os.makedirs(carpeta, exist_ok=True)
         for a, b in RANGOS:
+            if (a, b) in CON_GLIFO and not any(c.get_char_index(CON_GLIFO[(a, b)]) for c in caras):
+                continue
             gl = b''.join(campo(3, 2, x) for cp in range(a, b + 1)
                           if (x := next((g for c in caras if (g := glifo(c, cp))), None)))
             pila = campo(1, 2, nombre.encode()) + campo(2, 2, f'{a}-{b}'.encode()) + gl

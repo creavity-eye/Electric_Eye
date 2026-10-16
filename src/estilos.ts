@@ -191,6 +191,33 @@ export const FUENTE_TIMES = ['Tinos Bold'];
 export const FUENTE_TIMES_CURSIVA = ['Tinos Bold Italic'];
 
 /**
+ * Juegos de letra de los rótulos de la pieza (textos libres y cartelas de papel): opciones.tipografia. `escala` iguala
+ * el ancho de la Tinos (medido con «EE. UU. BOMBARDEA IRÁN 1.900 km»), para que los encuadres de la galería no se
+ * descoloquen al cambiar de juego. Glifos en public/fonts (scripts/generar-glifos.py).
+ */
+export type TipografiaId = 'clasica' | 'editorial' | 'moderna' | 'tecnologia';
+export type Tipografia = {nombre: string; recta: string[]; cursiva: string[]; escala: number};
+// Elegidas entre 15 candidatas OFL con fotogramas reales (docs/img/tipografias-muestra.jpg): mayúsculas espaciadas,
+// tumbadas sobre el relieve, en blanco sobre el naranja de Irán y el carmesí soviético. Las anchas (Libre Caslon,
+// Libre Baskerville, Spectral, Montserrat) partían «EE. UU. BOMBARDEA» en dos líneas; las finas (Rajdhani, Playfair)
+// se deshacían a 16 px.
+export const TIPOGRAFIAS: Record<TipografiaId, Tipografia> = {
+  // Times del atlas (CaspianReport): historia, guerras, épocas. La de siempre.
+  clasica: {nombre: 'Clásica (Times)', recta: FUENTE_TIMES, cursiva: FUENTE_TIMES_CURSIVA, escala: 1},
+  // Serifa de revista, más abierta y nítida que la Times: política, sociedad, reportaje.
+  editorial: {nombre: 'Editorial (Source Serif)', recta: ['Source Serif 4 SemiBold'], cursiva: ['Source Serif 4 SemiBold Italic'], escala: 1},
+  // Palo limpio (la Inter de las leyendas): economía, comercio, energía, actualidad. Un 3 % más ancha que la Tinos.
+  moderna: {nombre: 'Moderna (Inter)', recta: ['Inter SemiBold'], cursiva: ['Inter SemiBold Italic'], escala: 0.97},
+  // Palo geométrico: tecnología, IA, chips, espacio. Sin cursiva: la variante va en Medium.
+  tecnologia: {nombre: 'Tecnología (Space Grotesk)', recta: ['Space Grotesk SemiBold'], cursiva: ['Space Grotesk Medium'], escala: 1},
+};
+/** Juego de letra de los rótulos de la pieza; null si el proyecto no elige (cada estilo pone el suyo). */
+export const tipografiaDe = (o: Partial<OpcionesEstilo>): Tipografia | null => {
+  const t = o.tipografia;
+  return t && t in TIPOGRAFIAS ? TIPOGRAFIAS[t as TipografiaId] : null;
+};
+
+/**
  * Colores que da la elección de estilo a los elementos nuevos (bandos), medidos en la referencia. `neutro` y
  * `tercero` son el gris de Laos; `neutral` (alias `neutral_claro` en el MCP), la crema grisácea de Camboya.
  */
@@ -852,7 +879,12 @@ const capasEtiquetas = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rot: NonNull
 };
 
 /** Etiquetas de pines y textos libres: siempre arriba del todo. */
-const capasTextoProyecto = (serifa = false, atlas = false): LayerSpecification[] => [
+const capasTextoProyecto = (serifa = false, atlas = false, tipo: Tipografia | null = null): LayerSpecification[] => {
+  // Letra de los rótulos: la del juego elegido o, si no hay, la del estilo (Times en el atlas, Garamond en el documental).
+  const recta = tipo?.recta ?? (atlas ? FUENTE_TIMES : serifa ? FUENTE_SERIFA : FUENTE_MEDIA);
+  const cursiva = tipo?.cursiva ?? (atlas ? FUENTE_TIMES_CURSIVA : serifa ? FUENTE_SERIFA_CURSIVA : FUENTE_CURSIVA);
+  const esc = tipo?.escala ?? 1;
+  return [
   // Figuras 3D extruidas.
   {id: 'mm-columnas', type: 'fill-extrusion', source: 'mm-columnas', paint: {
     'fill-extrusion-color': ['get', 'color'], 'fill-extrusion-height': ['get', 'altura'],
@@ -869,7 +901,7 @@ const capasTextoProyecto = (serifa = false, atlas = false): LayerSpecification[]
   // Atlas: la cartela de papel va en la Times del resto (Tinos), un cuarto más pequeña: con letra de palo a 20 px se
   // leía como un rótulo de interfaz y no como la cartela impresa de la leyenda.
   {id: 'mm-pins-papel', type: 'symbol', source: 'mm-pins', filter: ['==', ['get', 'etiqueta'], 'papel'], layout: {
-    'text-field': ['get', 'texto'], 'text-font': atlas ? FUENTE_TIMES : FUENTE_MEDIA, 'text-size': atlas ? 15 : 20,
+    'text-field': ['get', 'texto'], 'text-font': atlas || tipo ? recta : FUENTE_MEDIA, 'text-size': (atlas ? 15 : 20) * esc,
     'text-letter-spacing': atlas ? 0.02 : 0.06,
     // Con piezas 3D la etiqueta va debajo de la pieza (encima la taparía, porque la pieza tiene altura).
     'text-anchor': ['case', ['==', ['get', 'estilo'], 'modelo'], 'top', 'bottom'],
@@ -898,11 +930,9 @@ const capasTextoProyecto = (serifa = false, atlas = false): LayerSpecification[]
     'text-field': ['get', 'texto'],
     // En el atlas, los rótulos de la pieza van en serifa (como los de la referencia), no en letra de palo: la misma
     // Times que los países y las ciudades, tumbada sobre el mapa como ellos.
-    'text-font': ['case', ['==', ['get', 'cursiva'], 1],
-      ['literal', atlas ? FUENTE_TIMES_CURSIVA : serifa ? FUENTE_SERIFA_CURSIVA : FUENTE_CURSIVA],
-      ['literal', atlas ? FUENTE_TIMES : serifa ? FUENTE_SERIFA : FUENTE_MEDIA]],
-    // Tamaño mínimo legible (rótulos de 12 px tumbados sobre el relieve no se leían).
-    'text-size': ['max', ['get', 'tamano'], 16], 'text-letter-spacing': ['get', 'espaciado'], 'text-max-width': 14,
+    'text-font': ['case', ['==', ['get', 'cursiva'], 1], ['literal', cursiva], ['literal', recta]],
+    // Tamaño mínimo legible (rótulos de 12 px tumbados sobre el relieve no se leían), igualado al ancho de la Tinos.
+    'text-size': esc === 1 ? ['max', ['get', 'tamano'], 16] : ['*', esc, ['max', ['get', 'tamano'], 16]], 'text-letter-spacing': ['get', 'espaciado'], 'text-max-width': 14,
     // Siempre sale; las ciudades que tapa de verdad se apagan (capas.ts, ciudadesTapadas).
     'text-allow-overlap': true, 'text-ignore-placement': true,
     ...(atlas ? {'text-pitch-alignment': 'map', 'text-rotation-alignment': 'map'} as const : {'text-pitch-alignment': 'viewport'} as const)},
@@ -915,7 +945,8 @@ const capasTextoProyecto = (serifa = false, atlas = false): LayerSpecification[]
     'line-color': '#FF5A36', 'line-width': 3, 'line-dasharray': [1, 1]}},
   {id: 'mm-borrador-puntos', type: 'circle', source: 'mm-borrador', filter: ['==', ['geometry-type'], 'Point'], paint: {
     'circle-color': '#FFFFFF', 'circle-radius': 5, 'circle-stroke-color': '#FF5A36', 'circle-stroke-width': 2}},
-];
+  ];
+};
 
 let estiloCallesCache: StyleSpecification | null = null;
 
@@ -973,7 +1004,7 @@ export const construirEstilo = async (id: EstiloId, o: OpcionesEstilo, preset?: 
     ...capasAnotacion(id, c),
     ...capasCalles.filter((l) => l.type === 'symbol'),
     ...capasEtiquetas(id, c, o, propio?.rotulos, escPuntos),
-    ...capasTextoProyecto(id === 'atlas' || id === 'documental', id === 'atlas'),
+    ...capasTextoProyecto(id === 'atlas' || id === 'documental', id === 'atlas', tipografiaDe(o)),
   ];
 
   const estilo: StyleSpecification = {

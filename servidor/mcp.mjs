@@ -691,18 +691,23 @@ servidor.registerTool('nuevo_proyecto', {
 servidor.registerTool('configurar_estilo', {
   title: 'Configurar estilo', description: 'Cambia estilo y opciones (globo, relieve, terreno3d, exageracion, rios, mares, ciudades, provincias, etiquetasPaises, grano, vineta, desenfoque, etalonaje, idioma, ' +
     'ocultarRotulos: lista de ISO-3, entidades de época o ciudades cuyo rótulo automático no se pinta, p. ej. ["VNM", "North Vietnam", "Moscú"]; ' +
-    'pon tú un texto en su lugar si hace falta), duración, fps o fuente.',
+    'pon tú un texto en su lugar si hace falta), duración, fps, fuente o tipografia (juego de letra de los rótulos de la pieza).',
   inputSchema: {
     estilo: z.enum(['atlas', 'documental', 'geopolitico', 'realista', 'noche', 'luces', 'minimal', 'satelite', 'calles']).optional(),
     opciones: z.record(z.any()).optional().describe('Opciones del estilo. ocultarRotulos: string[] (ISO-3, entidad de época o ciudad). ' +
       'paletaAtlas (solo atlas): "crema" (la de CaspianReport), "pizarra", "oliva", "terracota" o "marfil": otra tierra y otro mar ' +
       'con la misma estructura. Úsala para que cada pieza tenga color propio.'),
     duracion: z.number().optional(), fps: z.number().optional(), fuente: z.string().optional(),
+    tipografia: z.enum(['clasica', 'editorial', 'moderna', 'tecnologia']).optional().describe('Letra de los textos y ' +
+      'cartelas de la pieza: "clasica" (Times del atlas: historia, guerras, Guerra Fría), "editorial" (serifa de revista: ' +
+      'política, sociedad, perfiles, reportaje), "moderna" (palo limpio: economía, comercio, demografía, energía, actualidad) ' +
+      'o "tecnologia" (palo geométrico: tecnología, chips, IA, ciberseguridad, espacio, economía digital).'),
   },
 }, async (a) => {
   const p = await proyectoActual();
   const estiloNuevo = Boolean(a.estilo && a.estilo !== p.estilo);
   if (a.estilo) p.estilo = a.estilo;
+  if (a.tipografia) a.opciones = {...(a.opciones ?? {}), tipografia: a.tipografia};
   if (a.opciones) Object.assign(p.opciones, a.opciones);
   if (a.duracion) p.duracion = a.duracion;
   if (a.fps) p.fps = a.fps;
