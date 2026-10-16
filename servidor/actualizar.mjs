@@ -47,6 +47,8 @@ const cambiar = (args, opciones) => {
 
 // Mensajes de git que indican objetos dañados (no un fallo de red ni cambios locales).
 const CORRUPCION = /did not send all necessary objects|bad object|corrupt|missing (blob|tree|commit|object)|unable to read|loose object|packfile .* (does not match|cannot be accessed)|index file (smaller|corrupt)|bad signature|invalid sha1 pointer|broken link|fatal: not a git repository/i;
+// Repositorio privado sin credencial guardada en este PC (o sin permiso): hay que iniciar sesión en GitHub una vez.
+const ACCESO = /authentication failed|repository not found|could not read username|terminal prompts disabled|returned error: 40[13]|permission denied|access denied|invalid credentials/i;
 const RED = /could not resolve host|unable to access|failed to connect|connection (timed out|refused|reset)|operation timed out|network is unreachable|ssl|tls|proxy|could not read from remote|early eof|unexpected disconnect|rpc failed/i;
 
 /** Borra las copias .git-roto-* viejas: se queda solo la más reciente si tiene menos de 30 días. */
@@ -162,7 +164,20 @@ const actualizar = () => {
     console.log('  [simulación] git ls-remote origin main (sin red en simulación): sigo con la versión instalada.');
     return;
   }
-  const remoto = git(['ls-remote', '--heads', 'origin', RAMA], {timeout: 20000});
+  let remoto = git(['ls-remote', '--heads', 'origin', RAMA], {timeout: 20000});
+  if (!remoto.ok && ACCESO.test(remoto.error)) {
+    // El repositorio es privado y este PC aún no tiene la credencial: una sola vez, se abre el inicio de sesión de
+    // GitHub (Git Credential Manager, que viene con Git para Windows) y queda guardada para siempre.
+    console.log('  El repositorio de Electric Eye es privado: inicia sesión en GitHub en la ventana que se abre (solo esta vez).');
+    const r = spawnSync('git', [...SEGURO, 'ls-remote', '--heads', 'origin', RAMA], {cwd: RAIZ, timeout: 5 * 60 * 1000,
+      windowsHide: false, stdio: ['inherit', 'pipe', 'pipe'], encoding: 'utf8',
+      env: {...ENTORNO, GIT_TERMINAL_PROMPT: '1'}});
+    remoto = {ok: r.status === 0 && !r.error, salida: `${r.stdout ?? ''}`.trim(), error: `${r.stderr ?? ''}`.trim(), agotado: r.error?.code === 'ETIMEDOUT'};
+    if (!remoto.ok && ACCESO.test(remoto.error)) {
+      return console.log('  No pude entrar en GitHub (repositorio privado). Sigo con la versión instalada. Para arreglarlo: abre una ' +
+        'terminal en la carpeta de Electric Eye, escribe "git pull" e inicia sesión con la cuenta que tiene acceso al repositorio.');
+    }
+  }
   if (!remoto.ok) {
     const motivo = remoto.agotado ? 'GitHub no respondió en 20 s' : 'sin conexión con GitHub';
     return console.log(`  ${motivo[0].toUpperCase()}${motivo.slice(1)}: sigo con la versión instalada.`);

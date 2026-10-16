@@ -21,8 +21,11 @@ export const vigilarVersion = (ocupado: () => boolean) => {
   // Espejo de GitHub: si allí hay una versión más nueva que la instalada, se avisa en la marca de versión.
   const remota = async () => {
     try {
-      const r = await fetch(`https://raw.githubusercontent.com/TimothyArcher90/Electric_Eye/main/dist/version.json?_=${Date.now()}`, {cache: 'no-store'});
-      const {compilacion} = (await r.json()) as {compilacion: string};
+      // Por el servidor local (git con la credencial del PC): funciona aunque el repositorio sea privado.
+      const r = await fetch(`/api/version-remota?_=${Date.now()}`, {cache: 'no-store'});
+      if (!r.ok) return;
+      const {compilacion} = (await r.json()) as {compilacion: string | null};
+      if (!compilacion) return;
       if (marca && compilacion > COMPILACION) {
         marca.textContent = `v ${COMPILACION} · ⚠️ hay versión nueva (${compilacion}): cierra la ventana negra y abre el icono`;
         marca.style.color = '#C0392B';
