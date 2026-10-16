@@ -892,7 +892,7 @@ function renderInspector() {
     case 'ataque':
       ins.append(
         cSelect('Modo', e.modo, [['balistico', 'Misil balístico'], ['crucero', 'Misil de crucero'], ['interceptado', 'Interceptado'],
-          ['impacto', 'Sólo impacto'], ['lanzamiento', 'Lanzamiento de Starship'], ['cupula', 'Cúpula de Hierro']], (v) => (e.modo = v)),
+          ['impacto', 'Sólo impacto'], ['lanzamiento', 'Misión de Starship'], ['cupula', 'Cúpula de Hierro']], (v) => (e.modo = v)),
         cColor('Color del bando', e.color, (s) => (e.color = s)),
         fila(cNum('Vuelo (s)', e.duracion, (n) => (e.duracion = Math.max(0.5, n)), {min: 0.5, paso: 0.5}),
           cNum('Tamaño', e.tamano, (n) => (e.tamano = Math.max(0.2, n)), {min: 0.2, paso: 0.1})),
@@ -903,6 +903,14 @@ function renderInspector() {
             if (n?.pintura && !e.pais && n.origen) e.pais = n.origen;
           }, {vacio: 'Cohete genérico', filtro: (x) => x.vuela && (x.tipo === 'misil' || x.tipo === 'dron')}),
           ...(e.modelo && piezaPorClave(modeloPara(e.modelo))?.pintura ? [cPais('País de la pintura (ISO-3)', e.pais, (s) => (e.pais = s))] : []),
+        ] : []),
+        ...(e.modo === 'lanzamiento' ? [
+          cSelect('Propulsor', e.regreso ?? 'torre', [['torre', 'Captura en la torre'], ['amerizaje', 'Amerizaje y explosión']],
+            (v) => (e.regreso = v as 'torre' | 'amerizaje')),
+          fila(cCheck('Telemetría', e.telemetria !== false, (b) => (e.telemetria = b)),
+            cCheck('Traza e hitos', e.hitos !== false, (b) => (e.hitos = b))),
+          el('p', {className: 'ayuda', textContent: 'Fases (despegue, maxq, separacion, regreso, orbita, reingreso, amerizaje) y sus ' +
+            'segundos: desde el chat o el JSON («fases»). Por defecto, todas: unos 64 s.'}),
         ] : []),
         el('p', {className: 'ayuda', textContent: 'Origen, destino, defensa y apogeo se fijan desde el chat o el JSON del proyecto.'}),
       );
