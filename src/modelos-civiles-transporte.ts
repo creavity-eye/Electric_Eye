@@ -6,7 +6,7 @@
 // vértice para que nada se vea plano y luces emisivas pequeñas (faros, luces de navegación).
 // Genérico a propósito: siluetas reconocibles por clase, sin logotipos, marcas ni libreas de empresas reales.
 import * as THREE from 'three';
-import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {mergeGeometries, toCreasedNormals} from 'three/addons/utils/BufferGeometryUtils.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 type V3 = [number, number, number];
@@ -48,6 +48,45 @@ const goma = () => lacado('#1C1D1F', 0.92, 0);
 /** Luz emisiva (faros, pilotos, luces de navegación); no recibe sombra. */
 const luz = (color: string, intensidad = 2) => mat(`e${color}|${intensidad}`, () => new THREE.MeshStandardMaterial({color,
   emissive: color, emissiveIntensity: intensidad, roughness: 0.4, vertexColors: true}));
+
+/** Lienzo pintado una vez y compartido (corrugado, balcones, álabes, reflejos). Repetible. */
+const texturas = new Map<string, THREE.CanvasTexture>();
+const lienzo = (clave: string, w: number, h: number, dibujar: (c: CanvasRenderingContext2D, w: number, h: number) => void) => {
+  let t = texturas.get(clave);
+  if (!t) {
+    const cv = document.createElement('canvas');
+    cv.width = w;
+    cv.height = h;
+    dibujar(cv.getContext('2d')!, w, h);
+    t = new THREE.CanvasTexture(cv);
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = 8;
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    texturas.set(clave, t);
+  }
+  return t;
+};
+/** Variante de dos caras de un material (chapas abiertas: guardabarros). */
+const doble = (m: THREE.Material) => mat(`${m.uuid}|2`, () => {
+  const c = m.clone();
+  c.side = THREE.DoubleSide;
+  return c;
+});
+
+/** Rejilla de radiador: lamas oscuras con canto iluminado y marco. */
+const rejilla = () => mat('rejilla', () => new THREE.MeshStandardMaterial({map: lienzo('rejilla', 128, 128, (c, w, h) => {
+  c.fillStyle = '#2B2D30';
+  c.fillRect(0, 0, w, h);
+  for (let y = 0; y < h; y += 8) {
+    c.fillStyle = '#0E0F11';
+    c.fillRect(4, y + 2, w - 8, 4);
+    c.fillStyle = 'rgba(255,255,255,0.16)';
+    c.fillRect(4, y + 6, w - 8, 1);
+  }
+  c.strokeStyle = '#55595D';
+  c.lineWidth = 4;
+  c.strokeRect(2, 2, w - 4, h - 4);
+}), roughness: 0.55, metalness: 0.5, vertexColors: true}));
 
 /**
  * Degradado de oclusión por vértice: la base de cada pieza un poco más oscura que su techo y las caras que miran al
@@ -144,11 +183,12 @@ const poligono = (g: THREE.Object3D, m: THREE.Material, pts: V3[]) => {
 const gPerfil = (clave: string, pts: [number, number][], ancho: number, bisel = 0) => memo(`f${clave}`, () => {
   const s = new THREE.Shape(pts.map(([y, z]) => new THREE.Vector2(y, z)));
   const geo = new THREE.ExtrudeGeometry(s, {depth: ancho - 2 * bisel, bevelEnabled: bisel > 0, bevelThickness: bisel, bevelSize: bisel,
-    bevelSegments: 2, curveSegments: 8});
+    bevelSegments: 3, curveSegments: 12});
   // (X, Y, Z) de la extrusión → (x = Z, y = X, z = Y): una rotación (permutación cíclica), conserva las normales.
   geo.applyMatrix4(new THREE.Matrix4().set(0, 0, 1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1));
   geo.translate(-(ancho - 2 * bisel) / 2, 0, 0);
-  return geo;
+  // Normales suavizadas en los biseles y vivas en las aristas de verdad (cantos con brillo, caras planas).
+  return toCreasedNormals(geo, 0.6);
 });
 
 /** Planta (x, y) extruida hacia arriba desde z = 0. */
@@ -249,17 +289,80 @@ const gLoft = (clave: string, est0: Est[], lados = 24, k = 3, color?: (x: number
 
 // ── Ruedas ────────────────────────────────────────────────────────────────────────────
 
-/** Neumático con hombros redondeados (torno) y su llanta, eje en x. */
-const gNeumatico = (r: number, w: number) => memo(`n${r}|${w}`, () => {
-  const p = [[0.6, -0.5], [0.86, -0.5], [0.97, -0.38], [1, -0.2], [1, 0.2], [0.97, 0.38], [0.86, 0.5], [0.6, 0.5]]
-    .map(([a, b]) => new THREE.Vector2(a * r, b * w));
-  return ao(new THREE.LatheGeometry(p, 24).rotateZ(-Math.PI / 2), 0.75);
+/** Banda de rodadura de carretera: surcos longitudinales, laminillas, flancos con anillos (u = vuelta, v = flanco-banda-flanco). */
+const texNeumatico = () => lienzo('neumatico', 512, 128, (c, w, h) => {
+  c.fillStyle = '#26272A';
+  c.fillRect(0, 0, w, h);
+  // Flancos: anillos finos y un leve polvo de carretera.
+  for (const [a, b] of [[0, 0.28], [0.72, 1]]) {
+    const gr = c.createLinearGradient(0, a * h, 0, b * h);
+    gr.addColorStop(a === 0 ? 0 : 1, 'rgba(120,112,100,0.28)');
+    gr.addColorStop(a === 0 ? 1 : 0, 'rgba(120,112,100,0.02)');
+    c.fillStyle = gr;
+    c.fillRect(0, a * h, w, (b - a) * h);
+    c.fillStyle = 'rgba(255,255,255,0.07)';
+    c.fillRect(0, (a + 0.1) * h, w, 1);
+  }
+  // Banda: tacos claros entre cuatro surcos y laminillas oblicuas.
+  c.fillStyle = '#3B3D40';
+  c.fillRect(0, 0.3 * h, w, 0.4 * h);
+  c.fillStyle = '#121314';
+  for (const v of [0.36, 0.45, 0.55, 0.64]) c.fillRect(0, v * h - 1.5, w, 3);
+  for (let x = 0; x < w; x += w / 48) {
+    c.fillRect(x, 0.3 * h, 2, 0.06 * h);
+    c.fillRect(x + 4, 0.46 * h, 2, 0.08 * h);
+    c.fillRect(x, 0.64 * h, 2, 0.06 * h);
+  }
 });
+
+/** Neumático de revolución (eje x) con flancos redondeados; la v de la textura recorre flanco-banda-flanco. */
+const gNeumatico = (r: number, w: number, ri = r * 0.62) => memo(`n${r}|${w}`, () => {
+  const a = w / 2;
+  const k = Math.min(0.22 * r, w * 0.34);
+  const pts: [number, number, number][] = [[ri, -a * 0.9, 0], [r - k, -a, 0.18], [r - k * 0.35, -a * 0.94, 0.25], [r - k * 0.05, -a * 0.78, 0.3],
+    [r, -a * 0.55, 0.36], [r, 0, 0.5], [r, a * 0.55, 0.64], [r - k * 0.05, a * 0.78, 0.7], [r - k * 0.35, a * 0.94, 0.75], [r - k, a, 0.82],
+    [ri, a * 0.9, 1]];
+  const geo = new THREE.LatheGeometry(pts.map(([x, y]) => new THREE.Vector2(x, y)), 40);
+  const uv = geo.getAttribute('uv');
+  for (let i = 0; i < uv.count; i++) uv.setY(i, pts[i % pts.length][2]);
+  return ao(geo.rotateZ(-Math.PI / 2), 0.8);
+});
+
+/**
+ * Rueda completa: neumático con banda y laminillas (relieve), llanta abierta con disco embutido, buje y tuercas.
+ * Eje a lo largo de x; el disco mira hacia fuera (signo de x).
+ */
 const rueda = (g: THREE.Object3D, r: number, w: number, x: number, y: number, z: number, llanta: THREE.Material = metal('#B9BEC3', 0.35)) => {
-  poner(g, gNeumatico(r, w), goma(), x, y, z);
+  const ri = r * 0.62;
   const lado = Math.sign(x) || 1;
-  cilX(g, llanta, r * 0.6, w * 0.92, x - lado * w * 0.02, y, z, 18);
-  cilX(g, lacado('#2B2E31', 0.6, 0.3), r * 0.18, w * 0.96, x, y, z, 10);
+  const vueltas = Math.max(2, Math.round(r * 6));
+  const neum = mat(`neum${vueltas}`, () => {
+    const t = texNeumatico().clone();
+    t.repeat.set(vueltas, 1);
+    t.needsUpdate = true;
+    return new THREE.MeshStandardMaterial({map: t, bumpMap: t, bumpScale: 3, roughness: 0.88, vertexColors: true});
+  });
+  const rg = new THREE.Group();
+  rg.position.set(x, y, z);
+  g.add(rg);
+  poner(rg, gNeumatico(r, w, ri), neum);
+  poner(rg, memo(`aro${ri}|${w}`, () => ao(new THREE.CylinderGeometry(ri, ri, w * 0.86, 28, 1, true).rotateZ(Math.PI / 2), 0.85)), doble(llanta));
+  // Disco embutido con buje saliente y corona de tuercas, en la cara exterior.
+  const disco = poner(rg, memo(`disco${ri}`, () => ao(new THREE.LatheGeometry([[ri * 0.99, 0], [ri * 0.9, -0.03 * ri], [ri * 0.58, -0.2 * ri],
+    [ri * 0.3, -0.22 * ri], [0.001, -0.22 * ri]].map(([a, b]) => new THREE.Vector2(a, b)), 28).rotateZ(-Math.PI / 2), 0.9)), llanta);
+  disco.position.x = lado * w * 0.43;
+  disco.scale.x = lado;
+  const buje = poner(rg, memo(`buje${ri}|${w}`, () => {
+    const piezas: THREE.BufferGeometry[] = [new THREE.CylinderGeometry(ri * 0.22, ri * 0.26, w * 0.16, 14).rotateZ(Math.PI / 2).toNonIndexed()];
+    for (let i = 0; i < 8; i++) {
+      const t = (i / 8) * Math.PI * 2;
+      piezas.push(new THREE.CylinderGeometry(ri * 0.035, ri * 0.035, w * 0.1, 6).rotateZ(Math.PI / 2)
+        .translate(w * 0.03, Math.cos(t) * ri * 0.36, Math.sin(t) * ri * 0.36).toNonIndexed());
+    }
+    return ao(mergeGeometries(piezas)!, 0.9);
+  }), metal('#9EA3A8', 0.3));
+  buje.position.x = lado * w * 0.36;
+  buje.scale.x = lado;
 };
 /** Rueda gemela (ejes traseros de camión y autobús). */
 const ruedaDoble = (g: THREE.Object3D, r: number, w: number, x: number, y: number, z: number) => {
@@ -271,6 +374,24 @@ const ruedaDoble = (g: THREE.Object3D, r: number, w: number, x: number, y: numbe
 /** Paso de rueda: disco negro mate en el costado de la carrocería, detrás de la rueda (el hueco del guardabarros). */
 const pasoRueda = (g: THREE.Object3D, r: number, x: number, y: number, z: number) =>
   cilX(g, lacado('#0E0F10', 0.95, 0), r, 0.02, x, y, z, 20);
+
+/** Guardabarros: media chapa cilíndrica abierta sobre una rueda (eje en x), con el borde un poco por debajo del eje. */
+const guardabarros = (g: THREE.Object3D, m: THREE.Material, r: number, ancho: number, x: number, y: number, z: number, arco = 1.15) =>
+  poner(g, memo(`gb${r}|${ancho}|${arco}`, () => ao(new THREE.CylinderGeometry(r, r, ancho, 20, 1, true, -(Math.PI * arco) / 2, Math.PI * arco)
+    .rotateZ(Math.PI / 2), 0.8)), doble(m), x, y, z);
+
+/**
+ * Posa un punto sobre una superficie: lanza un rayo horizontal desde fuera hacia el eje (x = 0, z = zEje) a la altura
+ * y, con ángulo th respecto a la vertical (+z), y devuelve el punto de impacto despegado `sep` por la normal.
+ */
+const sobre = (mallas: THREE.Object3D[], y: number, th: number, zEje: number, sep = 0.03): V3 => {
+  const o = new THREE.Vector3(Math.sin(th) * 40, y, zEje + Math.cos(th) * 40);
+  const r = new THREE.Raycaster(o, new THREE.Vector3(0, y, zEje).sub(o).normalize());
+  const h = r.intersectObjects(mallas, false)[0];
+  if (!h) return [Math.sin(th) * 0.01, y, zEje];
+  const n = h.face!.normal.clone();
+  return [h.point.x + n.x * sep, h.point.y + n.y * sep, h.point.z + n.z * sep];
+};
 
 // ── Normalización ─────────────────────────────────────────────────────────────────────
 
@@ -393,23 +514,57 @@ const autobus = () => {
   const g = new THREE.Group();
   const blanco = carroceria('#F3F4F2', 0.15);
   const cian = carroceria('#1E7FA6', 0.35);
-  poner(g, gLoft('bus-cuerpo', [
-    {y: -6.0, w: 2.42, zb: 0.32, zt: 3.0, n: 7},
-    {y: -5.9, w: 2.55, zb: 0.3, zt: 3.05, n: 8},
-    {y: 5.85, w: 2.55, zb: 0.3, zt: 3.05, n: 8},
-    {y: 6.0, w: 2.44, zb: 0.32, zt: 2.98, n: 7},
-  ], 40, 2, (_x, _y, z) => (z < 0.85 ? '#1E7FA6' : null), 0.6), blanco);
-  const vid = cristal();
+  // Carrocería: perfil lateral con los pasos de rueda recortados, extruido con canto redondeado; faldón cian.
+  const arco = (yc: number): [number, number][] => Array.from({length: 13}, (_, i) => {
+    const t = (i / 12) * Math.PI;
+    return [yc + Math.cos(t) * 0.6, 0.48 + Math.sin(t) * 0.6] as [number, number];
+  });
+  const perfilBus: [number, number][] = [[5.92, 0.3], ...arco(3.3), ...arco(-2.6), [-5.95, 0.3], [-6.0, 3.0], [-5.8, 3.08], [5.75, 3.08],
+    [6.0, 2.9], [6.02, 0.35]];
+  poner(g, memo('bus-cuerpo', () => ao(colorear(gPerfil('bus-perfil', perfilBus, 2.55, 0.1).clone(), (_x, _y, z) => (z < 0.85 ? '#1E7FA6' : null)),
+    0.6)), blanco);
+  // Cristal con reflejos diagonales del cielo (el rasgo que hace leer "ventana" a distancia).
+  const brillo = lienzo('reflejo', 512, 64, (c, w, h) => {
+    c.fillStyle = '#1A242E';
+    c.fillRect(0, 0, w, h);
+    for (const [x0, a, an] of [[40, 0.28, 46], [110, 0.12, 14], [250, 0.22, 60], [330, 0.1, 12], [430, 0.2, 30]]) {
+      const gr = c.createLinearGradient(x0, 0, x0 + an, 0);
+      gr.addColorStop(0, 'rgba(220,235,255,0)');
+      gr.addColorStop(0.5, `rgba(220,235,255,${a})`);
+      gr.addColorStop(1, 'rgba(220,235,255,0)');
+      c.fillStyle = gr;
+      c.beginPath();
+      c.moveTo(x0 + 18, 0);
+      c.lineTo(x0 + an + 18, 0);
+      c.lineTo(x0 + an - 18, h);
+      c.lineTo(x0 - 18, h);
+      c.fill();
+    }
+  });
+  const vid = mat('cristal-bus', () => new THREE.MeshPhysicalMaterial({map: brillo, roughness: 0.05, metalness: 0.2, clearcoat: 1,
+    clearcoatRoughness: 0.02, vertexColors: true}));
   // Banda de ventanas con montantes; puertas dobles (lado derecho); parabrisas de una pieza.
   for (const s of [-1, 1]) {
     caja(g, vid, 0.03, 9.8, 1.45, s * 1.272, -0.75, 1.2);
+    caja(g, lacado('#13181D', 0.4), 0.02, 9.9, 0.08, s * 1.276, -0.75, 1.15); // junta inferior
+    caja(g, cian, 0.02, 11.6, 0.1, s * 1.28, 0, 1.08); // franja de librea
     for (let y = -5.4; y <= 3.9; y += 1.32) caja(g, blanco, 0.04, 0.09, 1.45, s * 1.28, y, 1.2);
-    for (const y of [-2.6, 3.3]) pasoRueda(g, 0.58, s * 1.27, y, 0.5);
-    rueda(g, 0.48, 0.3, s * 1.06, 3.3, 0.48, metal('#C5C9CD', 0.35));
-    ruedaDoble(g, 0.48, 0.28, s * 1.08, -2.6, 0.48);
+    for (const y of [-2.6, 3.3]) cilX(g, lacado('#0E0F10', 0.95, 0), 0.6, 2.3, 0, y, 0.48, 24); // hueco del paso de rueda
+    rueda(g, 0.48, 0.3, s * 1.1, 3.3, 0.48, metal('#C5C9CD', 0.35));
+    ruedaDoble(g, 0.48, 0.28, s * 1.12, -2.6, 0.48);
     caja(g, lacado('#262A2E', 0.6), 0.04, 9.5, 0.07, s * 1.28, -0.8, 2.72); // canal del techo
   }
-  for (const y of [4.6, -0.1]) caja(g, lacado('#22272C', 0.25, 0.4), 0.05, 1.25, 2.3, 1.275, y, 0.4);
+  for (const y of [4.6, -0.1]) {
+    caja(g, lacado('#22272C', 0.25, 0.4), 0.05, 1.25, 2.3, 1.275, y, 0.4);
+    caja(g, vid, 0.02, 1.05, 1.6, 1.3, y, 0.9); // puertas acristaladas
+  }
+  // Retrovisores "de antena" que cuelgan sobre el parabrisas, y rejilla de la climatización trasera.
+  for (const sx of [-1, 1]) {
+    barra(g, lacado('#202326', 0.5), [sx * 1.2, 5.8, 2.75], [sx * 1.55, 6.25, 2.5], 0.03);
+    barra(g, lacado('#202326', 0.5), [sx * 1.55, 6.25, 2.5], [sx * 1.55, 6.3, 2.1], 0.03);
+    cajaR(g, lacado('#202326', 0.4), 0.12, 0.08, 0.38, 0.03, sx * 1.55, 6.3, 1.75);
+  }
+  caja(g, rejilla(), 1.4, 0.03, 0.5, 0, -6.01, 0.75);
   caja(g, vid, 2.3, 0.04, 1.95, 0, 6.0, 0.9);
   caja(g, luz('#FFB341', 2.6), 1.6, 0.03, 0.22, 0, 6.0, 2.68); // indicador de línea (LED ámbar)
   for (const s of [-1, 1]) {
@@ -446,7 +601,14 @@ const tractora = (g: THREE.Group, yF: number, color: string) => {
   ], 28, 3, undefined, 0.6), pintura, 0, yF, 0);
   // Calandra, paragolpes y faros.
   caja(g, cromo, 1.15, 0.06, 0.62, 0, y(0.02), 0.95);
-  for (let k = 0; k < 6; k++) caja(g, negro, 1.0, 0.06, 0.04, 0, y(-0.01), 1.0 + k * 0.1);
+  caja(g, rejilla(), 1.0, 0.05, 0.56, 0, y(-0.02), 0.98);
+  // Visera parasol, luces de gálibo ámbar sobre la cabina y bocinas neumáticas en el techo.
+  caja(g, pintura, 2.3, 0.32, 0.06, 0, y(2.22), 3.12);
+  for (let k = 0; k < 5; k++) caja(g, luz('#FFB020', 2.5), 0.1, 0.05, 0.05, -0.5 + k * 0.25, y(2.08), 3.18);
+  for (const sx of [-0.35, 0.35]) cilY(g, cromo, 0.05, 0.55, sx, y(2.85), 3.32, 10);
+  // Marco del parabrisas (montantes) y manillas.
+  for (const sx of [-1, 1]) barra(g, negro, [sx * 1.1, y(2.04), 2.34], [sx * 1.08, y(2.42), 3.08], 0.035);
+  barra(g, negro, [0, y(2.04), 2.35], [0, y(2.42), 3.07], 0.025);
   cajaR(g, lacado('#BFC4C8', 0.35, 0.6), 2.45, 0.32, 0.42, 0.08, 0, y(0.05), 0.42);
   for (const s of [-1, 1]) {
     const f = caja(g, luz('#F3F7FF', 3), 0.42, 0.06, 0.12, s * 0.78, y(0.14), 1.16);
@@ -481,7 +643,12 @@ const tractora = (g: THREE.Group, yF: number, color: string) => {
   caja(g, lacado('#1E1F21', 0.5, 0.4), 1.6, 1.3, 0.12, 0, y(6.5), 1.12);
   for (const s of [-1, 1]) {
     rueda(g, 0.525, 0.3, s * 1.06, y(1.05), 0.525, metal('#C9CDD1', 0.25));
-    for (const d of [6.1, 7.4]) ruedaDoble(g, 0.525, 0.28, s * 1.1, y(d), 0.525);
+    guardabarros(g, pintura, 0.66, 0.44, s * 1.07, y(1.05), 0.53, 1.2);
+    for (const d of [6.1, 7.4]) {
+      ruedaDoble(g, 0.525, 0.28, s * 1.1, y(d), 0.525);
+      guardabarros(g, lacado('#1E1F21', 0.55, 0.2), 0.64, 0.68, s * 0.97, y(d), 0.53, 0.55);
+    }
+    caja(g, goma(), 0.62, 0.03, 0.62, s * 0.97, y(8.0), 0.2); // faldilla
   }
 };
 
@@ -522,6 +689,7 @@ const camionCarga = () => {
   for (const s of [-1, 1]) {
     caja(g, lacado('#2B2E31', 0.6, 0.4), 0.12, 0.12, 1.0, s * 0.9, yT - 2.6, 0.2);
     for (const d of [1.7, 2.95]) ruedaDoble(g, 0.525, 0.28, s * 1.1, yr + d, 0.525);
+    caja(g, goma(), 0.62, 0.03, 0.6, s * 0.97, yr + 0.9, 0.22); // faldillas
   }
   caja(g, lacado('#2B2E31', 0.6, 0.4), 1.0, 4.0, 0.25, 0, yr + 2.3, 0.95);
   return normalizar(g, L);
@@ -571,46 +739,6 @@ const camionCisterna = () => {
   return normalizar(g, L);
 };
 
-/**
- * Volquete minero de 360–400 t (clase Cat 797F, genérico): 15,1 × 9,75 × 7,7 m, neumáticos 59/80R63 de 4,0 m. Caja
- * con visera sobre la cabina, escalera diagonal en el frontal y carga de mineral. Proporciones según ficha pública.
- */
-const camionMinero = () => {
-  const g = new THREE.Group();
-  const amarillo = carroceria('#E6B21A', 0.2);
-  const gris = lacado('#3B3E42', 0.6, 0.4);
-  // Chasis y tren delantero.
-  caja(g, gris, 3.2, 12.0, 1.4, 0, -0.5, 1.6);
-  // Cubierta delantera, radiador y cabina (a la izquierda).
-  caja(g, amarillo, 7.0, 2.6, 0.35, 0, 5.6, 3.85);
-  caja(g, lacado('#24272A', 0.6, 0.2), 3.0, 0.5, 2.2, 0, 6.6, 1.6);
-  for (let k = 0; k < 9; k++) caja(g, metal('#8C9196', 0.4), 2.8, 0.06, 0.08, 0, 6.86, 1.8 + k * 0.22);
-  cajaR(g, amarillo, 2.3, 2.1, 2.2, 0.12, -2.2, 5.2, 4.2);
-  caja(g, cristal(), 2.0, 0.05, 1.0, -2.2, 6.26, 5.15);
-  caja(g, cristal(), 0.05, 1.6, 0.95, -3.36, 5.2, 5.15);
-  cajaR(g, lacado('#EDEDEA', 0.5), 1.2, 1.4, 1.2, 0.1, 2.2, 5.3, 4.2); // módulo de climatización
-  barra(g, lacado('#2A2C2E', 0.5, 0.5), [-3.3, 6.75, 0.6], [2.8, 6.75, 3.9], 0.08); // escalera diagonal
-  for (let k = 0; k < 6; k++) caja(g, gris, 0.7, 0.4, 0.05, -2.8 + k * 1.05, 6.75, 0.95 + k * 0.55);
-  for (const x of [-3.45, 3.45]) for (const z of [4.2, 5.2]) barra(g, lacado('#E6B21A', 0.5), [x, 4.4, z], [x, 6.85, z], 0.04);
-  for (const s of [-1, 1]) caja(g, luz('#F3F7FF', 3), 0.5, 0.05, 0.22, s * 2.6, 6.9, 3.45);
-  // Caja de volteo: perfil lateral con la visera que cubre la cabina; mineral asomando.
-  const perfil: [number, number][] = [[7.4, 7.6], [7.4, 7.2], [5.4, 6.9], [4.2, 4.3], [-5.6, 3.3], [-7.4, 4.4], [-7.4, 6.4], [3.6, 6.8]];
-  poner(g, memo('minero-caja', () => ao(gPerfil('minero-perfil', perfil, 8.9, 0.08).clone(), 0.5)), amarillo);
-  for (const s of [-1, 1]) caja(g, amarillo, 0.25, 11.0, 0.35, s * 4.5, -0.6, 6.1); // largueros superiores
-  poner(g, gLoft('minero-carga', [
-    {y: -6.9, w: 7.6, zb: 5.6, zt: 6.6, n: 3},
-    {y: -2.5, w: 8.2, zb: 5.8, zt: 8.0, n: 2.2},
-    {y: 1.8, w: 8.0, zb: 5.9, zt: 7.4, n: 2.2},
-    {y: 3.4, w: 6.8, zb: 6.0, zt: 6.9, n: 3},
-  ], 28, 3, undefined, 0.8), lacado('#8A6A4E', 0.98, 0));
-  for (const s of [-1, 1]) {
-    rueda(g, 2.0, 1.5, s * 3.2, 4.25, 2.0, lacado('#E6B21A', 0.5, 0.2));
-    ruedaDoble(g, 2.0, 1.45, s * 4.15, -2.95, 2.0);
-    caja(g, lacado('#E6B21A', 0.5, 0.2), 1.7, 2.6, 0.2, s * 3.2, 4.25, 4.1); // guardabarros
-  }
-  return normalizar(g, 15.1);
-};
-
 // ══ FERROCARRIL ═══════════════════════════════════════════════════════════════════════════
 
 /** Vía: balasto en trapecio, traviesas cada 0,6 m (una geometría) y dos carriles (ancho 1,435 m). */
@@ -641,9 +769,15 @@ const bogie = (g: THREE.Group, y: number, ejes: number, r: number, paso: number)
   for (const s of [-1, 1]) caja(g, gris, 0.18, paso * (ejes - 1) + 1.0, 0.45, s * 0.92, y, Z_CARRIL + r * 0.55);
   for (let k = 0; k < ejes; k++) {
     const yy = y + (k - (ejes - 1) / 2) * paso;
-    for (const s of [-1, 1]) cilX(g, metal('#5B6066', 0.45), r, 0.14, s * 0.72, yy, Z_CARRIL + r, 16);
+    for (const s of [-1, 1]) {
+      cilX(g, metal('#5B6066', 0.45), r, 0.14, s * 0.72, yy, Z_CARRIL + r, 16);
+      cilX(g, metal('#8A9096', 0.4), r * 0.3, 0.06, s * 0.8, yy, Z_CARRIL + r, 10); // tapa del eje
+      caja(g, lacado('#3B3F44', 0.5, 0.5), 0.24, 0.34, 0.3, s * 0.96, yy, Z_CARRIL + r * 0.75); // caja de grasa
+      cilZ(g, metal('#9AA0A6', 0.35), 0.09, 0.09, 0.32, s * 0.96, yy, Z_CARRIL + r * 0.75 + 0.3, 8); // muelle
+    }
     cilX(g, gris, 0.08, 1.5, 0, yy, Z_CARRIL + r, 8);
   }
+  for (const s of [-1, 1]) cilY(g, lacado('#4A4F55', 0.5, 0.5), 0.1, 0.5, s * 0.98, y, Z_CARRIL + r * 1.25, 10); // cilindro de freno
 };
 
 /** Contenedor ISO con costados corrugados (una geometría por tamaño; el color, en el material). */
@@ -677,6 +811,7 @@ const locomotora = (g: THREE.Group, yc: number) => {
   for (const d of [-10.2, -9.0, -7.8]) cilZ(g, lacado('#33373B', 0.5, 0.5), 0.62, 0.62, 0.08, 0, y(d), Z_CARRIL + 4.65, 20);
   for (const d of [-1.5, -0.6]) cilZ(g, lacado('#33373B', 0.5, 0.4), 0.18, 0.2, 0.4, 0, y(d), Z_CARRIL + 4.45, 10);
   for (let d = -6.6; d < 2.5; d += 0.9) for (const s of [-1, 1]) caja(g, lacado('#9E4815', 0.6), 0.02, 0.5, 1.5, s * 1.28, y(d), Z_CARRIL + 2.4);
+  for (const s of [-1, 1]) caja(g, rejilla(), 0.03, 3.4, 1.6, s * 1.535, y(-9.0), Z_CARRIL + 2.6); // radiadores
   // Cabina con parabrisas, morro corto y franjas reflectantes.
   cajaR(g, naranja, 3.05, 3.0, 3.25, 0.15, 0, y(5.6), Z_CARRIL + 1.5);
   cajaR(g, lacado('#EEEEEA', 0.5), 2.9, 2.9, 0.18, 0.06, 0, y(5.6), Z_CARRIL + 4.72);
@@ -688,7 +823,8 @@ const locomotora = (g: THREE.Group, yc: number) => {
     caja(g, vid, 0.02, 1.4, 0.8, s * 1.535, y(5.5), Z_CARRIL + 3.6);
     caja(g, lacado('#F2EFE6', 0.4), 0.02, 13.5, 0.18, s * 1.285, y(-3.0), Z_CARRIL + 1.75);
     caja(g, luz('#FFF6D8', 3.5), 0.18, 0.04, 0.14, s * 0.95, y(9.73), Z_CARRIL + 1.85); // luces de cuneta
-    barra(g, lacado('#E8C21E', 0.5), [s * 1.5, y(-11), Z_CARRIL + 2.4], [s * 1.5, y(4.0), Z_CARRIL + 2.4], 0.03);
+    barra(g, lacado('#E8C21E', 0.5), [s * 1.5, y(-10.9), Z_CARRIL + 2.55], [s * 1.5, y(4.0), Z_CARRIL + 2.55], 0.03);
+    for (let d = -10.9; d <= 4.0; d += 1.65) barra(g, lacado('#E8C21E', 0.5), [s * 1.5, y(d), Z_CARRIL + 1.5], [s * 1.5, y(d), Z_CARRIL + 2.55], 0.025);
   }
   caja(g, luz('#FFF6D8', 3.5), 0.5, 0.04, 0.16, 0, y(7.1), Z_CARRIL + 4.55);
   caja(g, lacado('#2F3235', 0.5, 0.5), 2.6, 0.4, 0.35, 0, y(10.95), Z_CARRIL + 1.05); // quitapiedras
@@ -804,9 +940,14 @@ const trenAltaVelocidad = () => {
     24, 1, undefined, 0.6), lacado('#2E3236', 0.85), 0, s * 12.8, 0);
   cajaR(g, lacado('#DDE0E2', 0.4, 0.3), 1.2, 3.6, 0.35, 0.15, 0, 4.0, z0 + 3.55);
   const panto = metal('#7E858C', 0.4);
-  barra(g, panto, [0, 3.0, z0 + 3.9], [0, 4.2, z0 + 4.6], 0.05);
-  barra(g, panto, [0, 4.2, z0 + 4.6], [0, 3.6, z0 + 5.0], 0.04);
-  caja(g, panto, 1.6, 0.12, 0.06, 0, 3.6, z0 + 5.0);
+  const aislador = lacado('#B54A2E', 0.4, 0.1);
+  for (const [x, y] of [[-0.45, 2.9], [0.45, 2.9], [-0.45, 4.9], [0.45, 4.9]]) cilZ(g, aislador, 0.07, 0.06, 0.32, x, y, z0 + 3.9, 8);
+  caja(g, panto, 1.1, 2.3, 0.08, 0, 3.9, z0 + 4.22); // bastidor base
+  barra(g, panto, [-0.3, 3.0, z0 + 4.3], [0, 4.5, z0 + 4.95], 0.05); // brazo inferior
+  barra(g, panto, [0.3, 3.0, z0 + 4.3], [0, 4.5, z0 + 4.95], 0.05);
+  barra(g, panto, [0, 4.5, z0 + 4.95], [0, 3.3, z0 + 5.55], 0.04); // brazo superior
+  caja(g, panto, 1.5, 0.14, 0.06, 0, 3.3, z0 + 5.55); // frotador
+  for (const sx of [-1, 1]) barra(g, panto, [sx * 0.75, 3.3, z0 + 5.58], [sx * 0.95, 3.3, z0 + 5.45], 0.025); // cuernos
   return normalizar(g, L);
 };
 
@@ -827,6 +968,28 @@ const gGondola = (r: number, largo: number) => memo(`gondola${r}|${largo}`, () =
   const geo = new THREE.LatheGeometry(p, 28);
   colorear(geo, (_x, y) => (y > largo * 0.955 ? '#AEB4BA' : y < largo * 0.3 ? '#6A7076' : null));
   return ao(geo, 0.75);
+});
+
+/** Cara del fan: álabes curvos de titanio sobre fondo oscuro. */
+const texFan = () => lienzo('fan', 256, 256, (c, w, h) => {
+  c.fillStyle = '#16191C';
+  c.fillRect(0, 0, w, h);
+  c.translate(w / 2, h / 2);
+  for (let i = 0; i < 22; i++) {
+    c.save();
+    c.rotate((i / 22) * Math.PI * 2);
+    const gr = c.createLinearGradient(0, 0, 120, 0);
+    gr.addColorStop(0, '#5E656C');
+    gr.addColorStop(1, '#A9B0B7');
+    c.fillStyle = gr;
+    c.beginPath();
+    c.moveTo(22, -3);
+    c.quadraticCurveTo(70, -2, 126, 10);
+    c.lineTo(126, 22);
+    c.quadraticCurveTo(70, 8, 22, 4);
+    c.fill();
+    c.restore();
+  }
 });
 
 type OpcionesAvion = {
@@ -857,26 +1020,44 @@ const avion = (o: OpcionesAvion) => {
     {y: s(L), w: R * 0.16, zb: R * 0.47, zt: R * 0.55},
   ];
   // Vientre gris claro; cristales de la cabina de vuelo; costura de la puerta de morro en el carguero.
-  poner(g, gLoft(`fuselaje-${o.clave}`, fuselaje, 40, 4, (x, y, z) => {
+  const fus = poner(g, gLoft(`fuselaje-${o.clave}`, fuselaje, 48, 4, (_x, y, z) => {
     const d = yN - y;
     if (o.joroba && d > 6.6 && d < 6.85 && z < R * 0.9) return '#7D848B';
-    if (!o.joroba && d > 2.3 && d < 4.1 && z > R * 0.14 && z < R * 0.45 && Math.abs(x) < R * 0.78) return '#151B22';
     return z < -R * 0.42 ? GRIS_VIENTRE : null;
   }, 0.78), blanco);
+  const superficie: THREE.Object3D[] = [fus];
   if (o.joroba) {
     // Cubierta superior corta del 747 carguero: joroba hasta ~1/3 de la eslora, con la cabina de vuelo arriba.
-    poner(g, gLoft(`joroba-${o.clave}`, [
+    superficie.push(poner(g, gLoft(`joroba-${o.clave}`, [
       {y: s(3.5), w: R * 0.6, zb: 0, zt: R * 0.7},
       {y: s(6.5), w: R * 1.3, zb: 0, zt: R * 1.28},
       {y: s(10), w: R * 1.36, zb: 0, zt: R * 1.46},
       {y: s(24), w: R * 1.36, zb: 0, zt: R * 1.46},
       {y: s(31), w: R * 1.2, zb: 0, zt: R * 1.02},
       {y: s(34), w: R * 0.9, zb: 0, zt: R * 0.92},
-    ], 32, 3, (x, y, z) => {
-      const d = yN - y;
-      return d > 6.6 && d < 8.1 && z > R * 1.2 && Math.abs(x) < R * 0.55 ? '#151B22' : null;
-    }, 0.95), blanco);
+    ], 32, 3, undefined, 0.95), blanco));
   }
+  for (const m of superficie) m.updateMatrixWorld(true);
+  // Cabina de vuelo: parabrisas y ventanillas laterales como paneles de cristal posados sobre el morro (rayos).
+  const panel = (d0: number, d1: number, t0: number, t1: number, zEje: number) =>
+    poligono(g, cristal(), [sobre(superficie, s(d0), t0, zEje), sobre(superficie, s(d0), t1, zEje), sobre(superficie, s(d1), t1, zEje),
+      sobre(superficie, s(d1), t0, zEje)]);
+  const cabina: [number, number, number, number][] = o.joroba
+    ? [[6.75, 7.45, 0.06, 0.42], [7.55, 8.25, 0.5, 0.86]]
+    : [[2.45, 3.25, 0.07, 0.5], [3.35, 4.05, 0.58, 0.95], [4.15, 4.75, 0.66, 0.97]];
+  for (const lado of [-1, 1]) for (const [d0, d1, t0, t1] of cabina) panel(d0, d1, lado * t0, lado * t1, o.joroba ? R * 0.62 : -R * 0.12);
+  // Líneas de paneles (juntas circunferenciales) en el tramo cilíndrico.
+  const anillo = gLoft(`anillo${R}`, [{y: -0.04, w: 2 * R + 0.03, zb: -R - 0.015, zt: R + 0.015}, {y: 0.04, w: 2 * R + 0.03, zb: -R - 0.015,
+    zt: R + 0.015}], 48, 1, undefined, 0.9);
+  for (let d = 11; d < L * 0.65; d += 5.6) poner(g, anillo, lacado('#C9CED3', 0.5, 0.1), 0, s(d), 0);
+  // Compuertas del tren de aterrizaje (morro y principal) en el vientre.
+  const compuerta = lacado('#B3B9BF', 0.5, 0.2);
+  const tapa = (d: number, largo: number, ancho: number, x: number) => {
+    const p = sobre(superficie, s(d), Math.PI, 0, 0.0);
+    caja(g, compuerta, ancho, largo, 0.05, x, s(d), p[2] - 0.03);
+  };
+  tapa(6.5, 3.2, 0.9, 0);
+  for (const x of [-1.05, 1.05]) tapa(o.raizAla + o.cuerdaRaiz * 0.75, 4.2, 1.5, x);
   // Ventanillas (una geometría) y puertas.
   if (o.ventanillas) {
     const zV = R * 0.3;
@@ -890,7 +1071,13 @@ const avion = (o: OpcionesAvion) => {
       return mergeGeometries(piezas)!;
     }), lacado('#1A2129', 0.2, 0.3));
     for (const f of [0.1, 0.2, 0.36, 0.55, 0.72]) {
-      for (const lado of [-1, 1]) caja(g, lacado('#D4D8DB', 0.5), 0.05, 1.07, 1.9, lado * (xV - 0.01), s(L * f), zV - 1.2);
+      // Puerta: solo el contorno (junta fina), como se ve en el avión real.
+      const junta = lacado('#AEB4BA', 0.5);
+      for (const lado of [-1, 1]) {
+        const xj = lado * (xV - 0.005);
+        for (const dy of [-0.55, 0.55]) caja(g, junta, 0.03, 0.04, 1.9, xj, s(L * f) + dy, zV - 1.25);
+        for (const dz of [-1.25, 0.65]) caja(g, junta, 0.03, 1.14, 0.04, xj, s(L * f), zV + dz);
+      }
     }
   } else {
     // Puerta lateral de carga (popa izquierda) del carguero.
@@ -945,7 +1132,10 @@ const avion = (o: OpcionesAvion) => {
       const zM = zAla - o.rMotor * 1.15;
       poner(g, gGondola(o.rMotor, o.lMotor), blanco, lado * xm, yFrente - o.lMotor, zM);
       // Fan oscuro con cono cromado.
-      cilY(g, lacado('#202428', 0.5, 0.6), o.rMotor * 0.84, 0.1, lado * xm, yFrente - o.lMotor * 0.05, zM, 24);
+      cilY(g, lacado('#202428', 0.5, 0.6), o.rMotor * 0.84, 0.1, lado * xm, yFrente - o.lMotor * 0.07, zM, 24);
+      poner(g, memo(`fan${o.rMotor}`, () => ao(new THREE.CircleGeometry(o.rMotor * 0.84, 32).rotateX(-Math.PI / 2), 1)),
+        mat('fan', () => new THREE.MeshStandardMaterial({map: texFan(), roughness: 0.35, metalness: 0.6, vertexColors: true})),
+        lado * xm, yFrente - o.lMotor * 0.015, zM);
       poner(g, memo(`cono${o.rMotor}`, () => new THREE.ConeGeometry(o.rMotor * 0.26, o.rMotor * 0.5, 16)), metal('#C9CED2', 0.2),
         lado * xm, yFrente - o.lMotor * 0.05 + o.rMotor * 0.24, zM);
       poner(g, gPerfil(`pilon-${o.clave}`, [[0, 0], [o.lMotor * 0.95, 0], [o.lMotor * 0.55, o.rMotor * 1.3], [-o.lMotor * 0.2, o.rMotor * 1.25]],
@@ -1019,6 +1209,13 @@ const construirGrua = () => {
     caja(g, rojo, 1.0, 12, 2.2, x, 59, zP + 3.6);
   }
   for (let y = yT - 22; y < 63; y += 9) caja(g, rojo, 6.4, 0.7, 0.8, 0, y, zP + 2.8);
+  // Pasarelas laterales de la pluma con barandilla (pasamanos y candeleros).
+  const baranda = lacado('#E9E9E4', 0.5, 0.2);
+  for (const x of [-4.6, 4.6]) {
+    caja(g, lacado('#5A5F64', 0.6, 0.4), 1.2, 112, 0.15, x, 5, zP + 3.5);
+    barra(g, baranda, [x * 1.13, -51, zP + 4.7], [x * 1.13, 61, zP + 4.7], 0.06, 4);
+    for (let y = -51; y <= 61; y += 4) barra(g, baranda, [x * 1.13, y, zP + 3.6], [x * 1.13, y, zP + 4.7], 0.05, 4);
+  }
   for (const y of [yA, yT]) caja(g, rojo, 27, 1.8, 2.0, 0, y, zP + 0.4);
   // Bastidor en A y tirantes delanteros y traseros.
   const apice: V3 = [0, -9, 80];
@@ -1086,7 +1283,6 @@ const terminal = () => {
                 cs[i * 3 + 2] = col.b * f;
               }
               b.setAttribute('color', new THREE.BufferAttribute(cs, 3));
-              b.deleteAttribute('uv');
               piezas.push(b);
             }
             n++;
@@ -1096,7 +1292,23 @@ const terminal = () => {
     }
     return mergeGeometries(piezas)!;
   });
-  poner(g, pilas, new THREE.MeshStandardMaterial({vertexColors: true, roughness: 0.75, metalness: 0.1}));
+  // Chapa corrugada: nervios verticales claros y oscuros (la textura se multiplica por el color de cada caja).
+  const corrugado = lienzo('corrugado', 256, 32, (c, w, h) => {
+    for (let i = 0; i < 36; i++) {
+      const x0 = (i / 36) * w;
+      const gr = c.createLinearGradient(x0, 0, x0 + w / 36, 0);
+      gr.addColorStop(0, '#9A9A9A');
+      gr.addColorStop(0.35, '#FFFFFF');
+      gr.addColorStop(0.7, '#C8C8C8');
+      gr.addColorStop(1, '#7E7E7E');
+      c.fillStyle = gr;
+      c.fillRect(x0, 0, w / 36 + 1, h);
+    }
+    c.fillStyle = 'rgba(0,0,0,0.35)';
+    c.fillRect(0, 0, w, 2);
+    c.fillRect(0, h - 2, w, 2);
+  });
+  poner(g, pilas, new THREE.MeshStandardMaterial({map: corrugado, vertexColors: true, roughness: 0.7, metalness: 0.15}));
   // Grúas de patio (RTG): pórtico blanco de 4 patas a horcajadas de cada bloque.
   const rtg = lacado('#E9E9E4', 0.5, 0.2);
   for (const [x, y] of [[-60, -62], [40, -108]] as [number, number][]) {
@@ -1224,7 +1436,29 @@ const crucero = () => {
   poner(g, cascoBuque('crucero', L, B, F, {costado: '#F4F4F1', cubierta: '#8AA0A8', banda: '#1D3557', bandaZ: 4}),
     carroceria('#FFFFFF', 0.05));
   const blanco = lacado('#F6F6F3', 0.4, 0.05);
-  const vid = lacado('#22303D', 0.22, 0.25); // balcones en sombra: cristal oscuro sin reflejo rasante
+  // Balcones: textura en metros (las paredes de una extrusión llevan UV en unidades de mundo), un camarote cada 7 m.
+  const balcon = (alto: number) => mat(`balcon${alto}`, () => {
+    const t = lienzo('balcones', 128, 96, (c, w, h) => {
+      c.fillStyle = '#2A3946';
+      c.fillRect(0, 0, w, h);
+      const gr = c.createLinearGradient(0, 0, 0, h);
+      gr.addColorStop(0, 'rgba(160,190,215,0.25)');
+      gr.addColorStop(0.6, 'rgba(160,190,215,0)');
+      c.fillStyle = gr;
+      c.fillRect(0, 0, w, h);
+      c.fillStyle = 'rgba(255,214,150,0.18)';
+      c.fillRect(20, 10, 70, 40);
+      c.fillStyle = '#E9EDF0';
+      c.fillRect(0, 0, 7, h); // mampara entre balcones
+      c.fillStyle = 'rgba(190,215,235,0.55)';
+      c.fillRect(0, h * 0.62, w, h * 0.38); // barandilla de cristal
+      c.fillStyle = '#F2F4F5';
+      c.fillRect(0, h * 0.6, w, 3);
+    }).clone();
+    t.needsUpdate = true;
+    t.repeat.set(1 / 7, 1 / alto);
+    return new THREE.MeshStandardMaterial({map: t, roughness: 0.3, metalness: 0.15, vertexColors: true});
+  });
   // Cubiertas: losa blanca (barandilla) + banda de cristal (balcones) retranqueada, de abajo arriba.
   let z = F;
   for (let k = 0; k < 13; k++) {
@@ -1233,13 +1467,13 @@ const crucero = () => {
     const yc = -14 + (k > 8 ? -(k - 8) * 3 : 0);
     const proa = 22 + k * 1.3;
     const h = k < 2 ? 4.5 : 3.0;
-    poner(g, gPlanta(`cr-v${k}`, plantaCrucero(l - 1.6, w - 1.6, proa - 0.8), h - 1.0), vid, 0, yc, z);
+    poner(g, gPlanta(`cr-v${k}`, plantaCrucero(l - 1.6, w - 1.6, proa - 0.8), h - 1.0), balcon(h - 1.0), 0, yc, z);
     poner(g, gPlanta(`cr-b${k}`, plantaCrucero(l, w, proa), 1.0), blanco, 0, yc, z + h - 1.0);
     z += h;
   }
   // Puente con alerones de banda a banda y cristalera frontal.
   caja(g, blanco, B + 6, 8, 3.2, 0, 108, F + 31);
-  caja(g, vid, B + 6.2, 1.0, 1.6, 0, 111.6, F + 32);
+  caja(g, cristal(), B + 6.2, 1.0, 1.6, 0, 111.6, F + 32);
   // Cubierta de piscinas: cubierta de teca, dos piscinas, toboganes y chimenea.
   const zt = z;
   poner(g, gPlanta('cr-teca', plantaCrucero(200, 30, 18), 0.3), lacado('#B88C5E', 0.8), 0, -20, zt);
@@ -1256,7 +1490,15 @@ const crucero = () => {
   caja(g, lacado('#F6F6F3', 0.4), 18, 24, 3.2, 0, 40, zt + 0.2);
   // Botes salvavidas naranja en un nicho del costado.
   const bote = memo('bote', () => ao(new THREE.CapsuleGeometry(1.8, 7, 4, 10).rotateX(Math.PI / 2).translate(0, 0, 1.8), 0.8));
-  for (const s of [-1, 1]) for (let i = 0; i < 9; i++) poner(g, bote, lacado('#F07A1D', 0.45), s * (B / 2 + 0.6), 70 - i * 16, F + 6.5);
+  for (const s of [-1, 1]) {
+    // Nicho oscuro corrido con los botes en sus pescantes (dos filas de cubierta, como en los grandes cruceros).
+    caja(g, lacado('#3A4450', 0.6, 0.2), 0.6, 170, 6.0, s * (B / 2 + 0.2), -5, F + 3.5);
+    for (let i = 0; i < 12; i++) {
+      const y = 76 - i * 14.5;
+      poner(g, bote, lacado('#F07A1D', 0.45), s * (B / 2 + 1.0), y, F + 5.2);
+      for (const dy of [-3.5, 3.5]) barra(g, blanco, [s * (B / 2 + 0.2), y + dy, F + 9.4], [s * (B / 2 + 1.6), y + dy, F + 8.8], 0.22);
+    }
+  }
   esfera(g, luz('#FFFFFF', 3), 0.6, 0, 102, zt + 8);
   barra(g, blanco, [0, 102, zt], [0, 102, zt + 8], 0.4);
   return normalizar(g, L, {naval: true, manga: (B + 2) / 2 / L, proa: 0.5, popa: -0.5});
@@ -1280,34 +1522,32 @@ export const CIVILES_TRANSPORTE: Record<string, () => THREE.Group> = Object.from
   'avion-carga': avionCarga,
   'grua-portico': gruaPortico,
   'terminal-contenedores': terminal,
-  metanero,
+  'metanero-moss': metanero,
   crucero,
   'coche-electrico': cocheElectrico,
   'pickup-electrico': pickupElectrico,
   autobus,
-  'camion-minero': camionMinero,
 }).map(([k, f]) => [k, nueva(f)]));
 
 /** Tamaño relativo en el mapa (misma escala que TAMANO_RELATIVO de modelos-reales: petrolero 1,3; tanque 0,8). */
 export const TAMANO_RELATIVO_CIVIL: Record<string, number> = {
   'camion-carga': 0.72, 'camion-cisterna': 0.68, 'tren-mercancias': 1.25, 'tren-alta-velocidad': 1.15,
   'avion-pasajeros': 0.85, 'avion-carga': 0.88, 'grua-portico': 0.9, 'terminal-contenedores': 1.7,
-  metanero: 1.3, crucero: 1.4, 'coche-electrico': 0.5, 'pickup-electrico': 0.55, autobus: 0.62, 'camion-minero': 0.6,
+  'metanero-moss': 1.3, crucero: 1.4, 'coche-electrico': 0.5, 'pickup-electrico': 0.55, autobus: 0.62,
 };
 
 /** Rótulo en castellano de cada pieza (para la galería y el catálogo). */
 export const NOMBRES_CIVIL: Record<string, string> = {
   'camion-carga': 'Camión de carga (53 pies)', 'camion-cisterna': 'Camión cisterna', 'tren-mercancias': 'Tren de mercancías',
   'tren-alta-velocidad': 'Tren de alta velocidad', 'avion-pasajeros': 'Avión de pasajeros', 'avion-carga': 'Avión de carga',
-  'grua-portico': 'Grúa pórtico (STS)', 'terminal-contenedores': 'Terminal de contenedores', metanero: 'Metanero GNL (Moss)',
+  'grua-portico': 'Grúa pórtico (STS)', 'terminal-contenedores': 'Terminal de contenedores', 'metanero-moss': 'Metanero GNL (Moss)',
   crucero: 'Crucero', 'coche-electrico': 'Coche eléctrico', 'pickup-electrico': 'Pickup eléctrico', autobus: 'Autobús eléctrico',
-  'camion-minero': 'Camión minero',
 };
 
 /** Medidas reales de referencia (m): largo × ancho × alto. Los aviones dan la envergadura como ancho. */
 export const MEDIDAS_CIVIL: Record<string, [number, number, number]> = {
   'camion-carga': [22.2, 2.6, 4.1], 'camion-cisterna': [19.6, 2.55, 3.9], 'tren-mercancias': [103, 3.1, 4.7],
   'tren-alta-velocidad': [80.5, 3.38, 3.6], 'avion-pasajeros': [73.9, 64.8, 18.5], 'avion-carga': [76.3, 68.4, 19.4],
-  'grua-portico': [121, 30, 82], 'terminal-contenedores': [300, 140, 86], metanero: [288, 49, 50], crucero: [330, 42, 65],
-  'coche-electrico': [4.69, 1.85, 1.44], 'pickup-electrico': [5.68, 2.03, 1.79], autobus: [12.0, 2.55, 3.3], 'camion-minero': [15.1, 9.75, 7.7],
+  'grua-portico': [121, 30, 82], 'terminal-contenedores': [300, 140, 86], 'metanero-moss': [288, 49, 50], crucero: [330, 42, 65],
+  'coche-electrico': [4.69, 1.85, 1.44], 'pickup-electrico': [5.68, 2.03, 1.79], autobus: [12.0, 2.55, 3.3],
 };
