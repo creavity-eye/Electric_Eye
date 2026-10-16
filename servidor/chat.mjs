@@ -328,6 +328,10 @@ const lanzar = async (mensaje, res) => {
           if (/"exportado":\s*false/.test(t)) {
             version--;
             emitir({tipo: 'fase', n: 4, total: FASES.length, texto: `Corrigiendo lo más grave antes de la versión ${version + 1}`});
+          } else if (/no exportes más/.test(t)) {
+            // El tope de versiones («Ya hay 3 versiones…: no exportes más») tampoco lanza nada: no hay «versión 4 de 3».
+            version--;
+            emitir({tipo: 'fase', n: 4, total: FASES.length, texto: 'Entregando la mejor versión'});
           }
         }
       }
@@ -349,7 +353,11 @@ const lanzar = async (mensaje, res) => {
             if (corto === 'escribir_plan' && b.input?.plan) emitir({tipo: 'texto', texto: `**Plan**\n${b.input.plan}`});
             // Solo las herramientas de Electric Eye mueven el paso (las internas de Claude, como ToolSearch, no).
             const f = !NOMBRES[corto] ? 0 : FASE_DE[corto] ?? (['ver_encargo', 'guia_de_direccion', 'listar_capas'].includes(corto) ? 1 : 2);
-            if (corto === 'exportar_video') {
+            if (corto === 'exportar_video' && b.input?.borrador) {
+              // Un borrador rápido no es una versión (mcp.mjs no lo cuenta): «versión 2 de 3» para un borrador descuadraba.
+              emitir({tipo: 'fase', n: 4, total: FASES.length, texto: 'Renderizando un borrador rápido'});
+              fase = 4;
+            } else if (corto === 'exportar_video') {
               version++;
               emitir({tipo: 'fase', n: 4, total: FASES.length, texto: rapido ? 'Renderizando el vídeo (modo rápido)'
                 : maxVersiones === 1 ? 'Renderizando el vídeo' : `Renderizando la versión ${version} de ${maxVersiones}`});

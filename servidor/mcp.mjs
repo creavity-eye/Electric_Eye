@@ -1412,7 +1412,9 @@ servidor.registerTool('exportar_video', {
       return texto({exportado: false, version: `${versiones} de ${MAX_VERSIONES} (aún renderizándose)`, que_hacer: 'Espera: consulta ' +
         'esperar_render hasta la fase "listo" y revísala con revisar_video antes de exportar otra.'});
     }
-    if (est?.fase === 'error' && antesDeExportar) {
+    // Solo si lo que falló es esa versión: un borrador rápido lanzado después (exportar_video({borrador})) es el último
+    // trabajo y su error no deshace la versión, que sí tiene vídeo.
+    if (est?.fase === 'error' && !est.borrador && antesDeExportar) {
       versiones--;
       ({revisionCompleta, problemasDirector, vistasDesdeExport} = antesDeExportar);
       antesDeExportar = null;
@@ -1452,6 +1454,12 @@ servidor.registerTool('exportar_video', {
     if (justificacion && igual.length) justificaciones.push(`v${versiones + 1}: ${igual.map((d) => d.problema).join('; ')} — ${justificacion}`);
   }
   const r = await orden('exportar_video');
+  // El editor no lanza otro render si ya hay uno en marcha: devuelve ese. Si es un borrador, la versión no se ha lanzado
+  // (contarla dejaba revisar_video revisando el borrador como si fuera la versión y gastaba una de las 3).
+  if (r?.borrador) {
+    return texto({exportado: false, version: `${versiones + 1} de ${MAX_VERSIONES} (no lanzada)`, que_hacer: 'Hay un borrador ' +
+      'renderizándose: espera con esperar_render a que termine y vuelve a llamar a exportar_video.'});
+  }
   antesDeExportar = {revisionCompleta, problemasDirector, vistasDesdeExport};
   versiones++;
   revisada = new Set();
@@ -2210,7 +2218,10 @@ servidor.registerTool('estado_exportacion', {
 // por versión, y un turno del modelo por consulta). Se pregunta al servidor de render (no hace falta la pestaña abierta);
 // si no contesta, al editor. El límite queda por debajo del tiempo máximo de una herramienta en el chat (MCP_TOOL_TIMEOUT).
 const ESPERA_MAX_MIN = Number(process.env.EE_ESPERA_MAX_MIN) || 25;
-const FASE_RENDER = (f) => (f === 'listo' ? 'listo' : f === 'error' || f === 'cancelado' ? 'error' : f === 'ninguno' ? 'ninguno' : 'renderizando');
+// 'sin trabajo' es la fase del editor cuando no ha exportado nada: sin esto contaba como «renderizando» y esperar_render
+// volvía al momento diciendo «Aún renderizando: vuelve a llamar» una y otra vez (servidor de render sin trabajos).
+const FASE_RENDER = (f) => (f === 'listo' ? 'listo' : f === 'error' || f === 'cancelado' ? 'error'
+  : f === 'ninguno' || f === 'sin trabajo' ? 'ninguno' : 'renderizando');
 const estadoRenderAhora = async () => {
   try {
     const r = await fetch(`http://127.0.0.1:${PUERTO_WEB}/api/render/estado`, {cache: 'no-store', signal: AbortSignal.timeout(10000)});
@@ -2221,7 +2232,8 @@ const estadoRenderAhora = async () => {
   } catch {
     /* servidor de render sin contestar: se pregunta al editor */
   }
-  return orden('estado_exportacion', {}, 20000);
+  const t = await orden('estado_exportacion', {}, 20000);
+  return t ? {...t, fase: FASE_RENDER(t.fase)} : t;
 };
 servidor.registerTool('esperar_render', {
   title: 'Esperar al render', description: 'Tras exportar_video: espera (sin gastar turnos) hasta que el render termine y devuelve ' +
