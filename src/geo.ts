@@ -161,6 +161,21 @@ export const pintarEncima = <S extends {color: string; op: number; desde?: numbe
   return {...alto, color, op};
 };
 
+/**
+ * Visibilidad de un relleno (país, época) que entra o sale justo en un corte de cámara: el corte ya es el cambio de
+ * imagen, así que entra o sale de golpe con él. Con fundido, el país salía y el nuevo entraba a medias tras el corte y
+ * el mapa se veía vacío medio segundo (la URSS de 1960 → Rusia de 1994 en «La Guerra Fría, 1991», segundo 28).
+ */
+export const visibilidadConCortes = (t: number, desde: number, hasta: number | null, fundido: number, cortes: number[]) => {
+  const enCorte = (x: number) => cortes.some((c) => Math.abs(c - x) < 0.15);
+  const fe = enCorte(desde) ? 1e-4 : Math.max(1e-4, fundido);
+  const fs = hasta != null && enCorte(hasta) ? 1e-4 : Math.max(1e-4, fundido);
+  if (t < desde) return 0;
+  const entra = Math.min(1, (t - desde) / fe);
+  const sale = hasta == null ? 1 : Math.min(1, Math.max(0, (hasta + fs - t) / fs));
+  return Math.min(entra, sale);
+};
+
 export const visibilidad = (t: number, desde: number, hasta: number | null, fundido: number) => {
   const f = Math.max(0.0001, fundido);
   const entra = Math.min(1, Math.max(0, (t - desde) / f));

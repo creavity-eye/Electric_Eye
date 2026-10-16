@@ -838,7 +838,7 @@
   },
   {
    "id": "e00s7",
-   "desde": 28.2,
+   "desde": 28,
    "hasta": null,
    "oculto": false,
    "tipo": "pais",
@@ -854,7 +854,7 @@
   },
   {
    "id": "e00s8",
-   "desde": 28.4,
+   "desde": 28,
    "hasta": null,
    "oculto": false,
    "tipo": "pais",
@@ -870,7 +870,7 @@
   },
   {
    "id": "e00s9",
-   "desde": 28.45,
+   "desde": 28,
    "hasta": null,
    "oculto": false,
    "tipo": "pais",
@@ -886,7 +886,7 @@
   },
   {
    "id": "e00sa",
-   "desde": 28.5,
+   "desde": 28,
    "hasta": null,
    "oculto": false,
    "tipo": "pais",
@@ -902,7 +902,7 @@
   },
   {
    "id": "e00sb",
-   "desde": 28.55,
+   "desde": 28,
    "hasta": null,
    "oculto": false,
    "tipo": "pais",
@@ -918,7 +918,7 @@
   },
   {
    "id": "e00sc",
-   "desde": 28.6,
+   "desde": 28,
    "hasta": null,
    "oculto": false,
    "tipo": "pais",
@@ -934,7 +934,7 @@
   },
   {
    "id": "e00sd",
-   "desde": 28.65,
+   "desde": 28,
    "hasta": null,
    "oculto": false,
    "tipo": "pais",
@@ -950,7 +950,7 @@
   },
   {
    "id": "e00se",
-   "desde": 28.7,
+   "desde": 28,
    "hasta": null,
    "oculto": false,
    "tipo": "pais",
@@ -966,7 +966,7 @@
   },
   {
    "id": "e00sf",
-   "desde": 28.75,
+   "desde": 28,
    "hasta": null,
    "oculto": false,
    "tipo": "pais",
@@ -982,7 +982,7 @@
   },
   {
    "id": "e00sg",
-   "desde": 28.8,
+   "desde": 28,
    "hasta": null,
    "oculto": false,
    "tipo": "pais",
@@ -998,7 +998,7 @@
   },
   {
    "id": "e00sh",
-   "desde": 28.85,
+   "desde": 28,
    "hasta": null,
    "oculto": false,
    "tipo": "pais",
@@ -1014,7 +1014,7 @@
   },
   {
    "id": "e00si",
-   "desde": 28.9,
+   "desde": 28,
    "hasta": null,
    "oculto": false,
    "tipo": "pais",
@@ -1030,7 +1030,7 @@
   },
   {
    "id": "e00sj",
-   "desde": 28.95,
+   "desde": 28,
    "hasta": null,
    "oculto": false,
    "tipo": "pais",
@@ -1046,7 +1046,7 @@
   },
   {
    "id": "e00sk",
-   "desde": 29,
+   "desde": 28,
    "hasta": null,
    "oculto": false,
    "tipo": "pais",
@@ -1062,7 +1062,7 @@
   },
   {
    "id": "e00sl",
-   "desde": 29.05,
+   "desde": 28,
    "hasta": null,
    "oculto": false,
    "tipo": "pais",

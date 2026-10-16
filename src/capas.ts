@@ -5,13 +5,13 @@ import {dibujarBandera, hayBandera} from './banderas';
 import {cajaTinta, esSoldado, nombreIcono, silueta, soldadoPara} from './iconos';
 import {cargarFuentesLider, crearFichaLider, dibujarFichaEmblema, dibujarFichaLider, FICHA_LIDER, rotuloDe} from './lider';
 import {cortesDe, desfaseZoom, planoEn, planosDe, vistaEn} from './camara';
-import {pintarEncima, relevoDe, vidaEnPlanos} from './geo';
+import {pintarEncima, relevoDe, vidaEnPlanos, visibilidadConCortes} from './geo';
 import {ANCLAS_PAIS, CORTOS_ES, ESPACIADO_PAIS, filtroSinOcultos, tamanoPaisPx} from './estilos';
 import {fijarModelos, liberarCara, modeloPara, type Modelo3d} from './modelos3d';
 import {TAMANO_RELATIVO} from './modelos-reales';
 import {aplicarTematicas, olvidarTematicas} from './tematicas';
 import {cajaCifra, MARGEN_VERTICAL} from './overlay';
-import {aplicarEpocas, conCreditosEpocas, factorModerno, ocultarVariantesEpoca, rotulosEpocaVisibles} from './epocas';
+import {aplicarEpocas, conCreditosEpocas, contornoEntidadEpoca, factorModerno, ocultarVariantesEpoca, rotulosEpocaVisibles} from './epocas';
 import type {ElemCapa, ElemCifra, ElemPin, ElemZona, Elemento, LonLat, Proyecto} from './proyecto';
 
 // ── Imágenes subidas (retratos de fichas, logo) ────────────────────────────────────
@@ -1083,7 +1083,20 @@ const epocaCabeEnPlano = (map: MapLibre, p: Proyecto, t: number, fuente: string,
       const z = (vistaEn(p.camara, tt, W)?.zoom ?? 4) + desfaseZoom(H);
       return conVista(map, p, tt, ({tr}) => todos.map((r) => {
         const b = cajaRotuloPais(r.en, r.q, r.id, r.pleno, z, esc, (l) => tr.locationToScreenPoint(l));
-        return b[0] >= 4 && b[2] <= W - 4 && enFranjaNitida(b, W, H) ? b : null;
+        if (!(b[0] >= 4 && b[2] <= W - 4 && enFranjaNitida(b, W, H))) return null;
+        // El nombre de un país de la historia no puede salirse de su país en pantalla más de un 12 % de su anchura a cada
+        // lado (BIELORRUSIA, en el plano general de 1991, cruzaba sobre Rusia y en carmesí no se leía).
+        if (r.pleno) {
+          const pts = contornoEntidadEpoca(map, r.fuente, r.id).map(([x, y]) => tr.locationToScreenPoint(new LngLat(x, y)));
+          if (pts.length) {
+            const yc = (b[1] + b[3]) / 2;
+            const fila = pts.filter((q) => Math.abs(q.y - yc) < (b[3] - b[1]) * 1.5);
+            const xs = (fila.length >= 2 ? fila : pts).map((q) => q.x);
+            const m = 0.12 * (b[2] - b[0]);
+            if (b[0] < Math.min(...xs) - m || b[2] > Math.max(...xs) + m) return null;
+          }
+        }
+        return b;
       }));
     });
     const pad = 6 * (H / 540);
@@ -1783,11 +1796,13 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
   const cortesVida = cortesDe(p.camara);
   for (const e of p.elementos as Elemento[]) {
     if (e.oculto || e.tipo === 'titulo') continue;
-    const vida = vidaEnPlanos(e, cortesVida);
+    const esRelleno = e.tipo === 'pais' || e.tipo === 'territorio';
+    // Un país que entra o sale justo en un corte lo hace con el corte, sin fundido (geo.ts, visibilidadConCortes).
+    const vida: [number, number | null] = esRelleno ? [e.desde, e.hasta] : vidaEnPlanos(e, cortesVida);
     // Un país que cambia de color: el viejo sigue entero hasta que el nuevo ha entrado del todo (geo.ts, relevoDe).
     const relevo = e.tipo === 'pais' && vida[1] != null ? relevoDe(e, p.elementos as Elemento[]) : undefined;
-    if (relevo && vida[1] != null) vida[1] += Math.max(0.0001, relevo.fundido);
-    let op = visibilidad(t, vida[0], vida[1], e.fundido);
+    if (relevo && vida[1] != null && !cortesVida.some((c) => Math.abs(c - (vida[1] as number)) < 0.15)) vida[1] += Math.max(0.0001, relevo.fundido);
+    let op = esRelleno ? visibilidadConCortes(t, vida[0], vida[1], e.fundido, cortesVida) : visibilidad(t, vida[0], vida[1], e.fundido);
     if (opts.seleccion === e.id && op === 0) op = 0.25; // fantasma del elemento seleccionado fuera de su tiempo
     if (op <= 0) continue;
 

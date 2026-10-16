@@ -11,7 +11,8 @@
 
 import polygonClipping, {type MultiPolygon} from 'polygon-clipping';
 import type {ExpressionSpecification, FilterSpecification, GeoJSONSource, LayerSpecification, Map as MapLibre} from 'maplibre-gl';
-import {pintarEncima, relevoDe, visibilidad} from './geo';
+import {pintarEncima, relevoDe, visibilidad, visibilidadConCortes} from './geo';
+import {cortesDe} from './camara';
 import {BANDOS, filtroSinOcultos, paletaDe} from './estilos';
 import type {ElemFrente, ElemPais, ElemTerritorio, Elemento, LonLat, OpcionesEstilo, Proyecto} from './proyecto';
 
@@ -186,8 +187,11 @@ export const epocasEn = (p: Proyecto, t: number): Capa[] => {
   for (const e of els) {
     if (e.tipo !== 'epoca') continue;
     // Una época que empieza en el segundo 0 ya está puesta (no se funde desde el mapa de hoy); solo se va con su fundido.
-    const sale = e.hasta == null ? 1 : Math.min(1, Math.max(0, (e.hasta + Math.max(1e-4, e.fundido) - t) / Math.max(1e-4, e.fundido)));
-    const w = e.desde <= 0 ? sale : visibilidad(t, e.desde, e.hasta, e.fundido);
+    // En un corte de cámara cambia de golpe con el corte (geo.ts, visibilidadConCortes).
+    const cortes = cortesDe(p.camara);
+    const fs = e.hasta != null && cortes.some((c) => Math.abs(c - (e.hasta as number)) < 0.15) ? 1e-4 : Math.max(1e-4, e.fundido);
+    const sale = e.hasta == null ? 1 : Math.min(1, Math.max(0, (e.hasta + fs - t) / fs));
+    const w = e.desde <= 0 ? sale : visibilidadConCortes(t, e.desde, e.hasta, e.fundido, cortes);
     if (w <= 0) continue;
     const s = capas.reduce((a, c) => a + c.peso, 0);
     if (s + w > 1 && s > 0) capas = capas.map((c) => ({...c, peso: (c.peso * (1 - w)) / s}));
@@ -541,7 +545,10 @@ export const aplicarEpocas = (map: MapLibre, p: Proyecto, t: number, ayuda: {
       if (e.tipo === 'pais' && e.dejure && e.iso === 'UKR') continue;
       // Cambio de color de un país: el viejo sigue entero hasta que el nuevo ha entrado (geo.ts, relevoDe).
       const relevo = e.tipo === 'pais' ? relevoDe(e, p.elementos as Elemento[]) : undefined;
-      const op = visibilidad(t, e.desde, e.hasta == null ? null : e.hasta + (relevo ? Math.max(0.0001, relevo.fundido) : 0), e.fundido);
+      const cortes = cortesDe(p.camara);
+      const enCorte = e.hasta != null && cortes.some((c) => Math.abs(c - (e.hasta as number)) < 0.15);
+      const op = visibilidadConCortes(t, e.desde, e.hasta == null ? null : e.hasta + (relevo && !enCorte ? Math.max(0.0001, relevo.fundido) : 0),
+        e.fundido, cortes);
       if (op <= 0) continue;
       const ids = resolverEntidad(capa.anio, e.iso);
       if (!ids.length) continue;
@@ -679,6 +686,18 @@ export const ocultarVariantesEpoca = (map: MapLibre, fuente: string, ocultas: st
   if (o.join(',') === est.ocultas[s].join(',')) return;
   est.ocultas[s] = o;
   filtrarRotulos(map, est, s);
+};
+
+/** Puntos del contorno de una entidad del hueco de época (lon, lat), submuestreados, para medir si su nombre cabe. */
+export const contornoEntidadEpoca = (map: MapLibre, fuente: string, id: string): [number, number][] => {
+  const est = estados.get(map);
+  const s = Number(fuente.replace('mm-epoca-', ''));
+  const anio = est?.anios[s];
+  const ent = anio == null ? undefined : indiceDe(anio)?.entidades.get(id);
+  if (!ent) return [];
+  const pts = ent.geo.flatMap((pol) => pol[0] ?? []) as [number, number][];
+  const paso = Math.max(1, Math.floor(pts.length / 400));
+  return pts.filter((_, i) => i % paso === 0);
 };
 
 export const rotulosEpocaVisibles = (map: MapLibre) => {

@@ -318,7 +318,7 @@
      "texto": "Irán y su red de aliados"
     },
     {
-     "color": "#679759",
+     "color": "#4F7DBA",
      "texto": "Israel, EE. UU. y sus bases"
     },
     {
@@ -686,7 +686,7 @@
    "tipo": "pais",
    "nombre": "Israel",
    "iso": "ISR",
-   "color": "#679759",
+   "color": "#4F7DBA",
    "opacidad": 1,
    "borde": true,
    "pulso": false,
@@ -710,7 +710,7 @@
      33.72
     ]
    ],
-   "color": "#679759",
+   "color": "#4F7DBA",
    "grosor": 4,
    "discontinua": true,
    "flecha": true,
@@ -738,7 +738,7 @@
      34.88
     ]
    ],
-   "color": "#679759",
+   "color": "#4F7DBA",
    "grosor": 4,
    "discontinua": true,
    "flecha": true,
@@ -780,7 +780,7 @@
     25.117
    ],
    "texto": "",
-   "color": "#679759",
+   "color": "#1F4B8E",
    "estilo": "ficha",
    "etiqueta": "ninguna",
    "icono": "avion",
@@ -802,7 +802,7 @@
     26.21
    ],
    "texto": "",
-   "color": "#679759",
+   "color": "#1F4B8E",
    "estilo": "ficha",
    "etiqueta": "ninguna",
    "icono": "ancla",
@@ -824,7 +824,7 @@
     22.9
    ],
    "texto": "",
-   "color": "#679759",
+   "color": "#1F4B8E",
    "estilo": "ficha",
    "etiqueta": "ninguna",
    "icono": "portaaviones",
@@ -847,7 +847,7 @@
     25
    ],
    "texto": "",
-   "color": "#679759",
+   "color": "#1F4B8E",
    "estilo": "ficha",
    "etiqueta": "ninguna",
    "icono": "destructor",
