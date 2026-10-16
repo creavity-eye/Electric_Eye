@@ -606,7 +606,8 @@ const servidor = new McpServer({name: 'electric-eye', version: '1.0.0'}, {
     'Python, After Effects ni otro programa, aunque estén disponibles. Si una herramienta falla, dilo y no cambies de programa. ' +
     'Antes de dirigir una pieza, ' +
     'lee guia_de_direccion. Flujo: buscar_lugar → nuevo_proyecto → planos_de_camara (planos de ~5 s separados por cortes) → ' +
-    'anadir_elementos (o ficha_lider / ficha_emblema) → vista_previa (mira la imagen y corrige) → exportar_video. Corrige ' +
+    'anadir_elementos (o ficha_lider / ficha_emblema) → vista_previa (varios segundos a la vez con "tiempos"; mira la imagen y ' +
+    'corrige) → revisar_proyecto → exportar_video → esperar_render → revisar_video. Corrige ' +
     'los "avisos" que devuelvan las herramientas. El editor debe estar abierto en el navegador (npm run iniciar).',
 });
 
@@ -1284,7 +1285,15 @@ servidor.registerTool('borrar_elementos', {
 // Tope de revisiones antes de exportar: cada fotograma suelto cuesta tiempo y el equipo (director, verificador, control
 // de calidad) los repetía: 16 min de edición en Colombia. La revisión de verdad es revisar_video sobre el vídeo entero.
 // Este servidor vive lo que dura un encargo del chat, así que el contador es por encargo; exportar lo pone a cero.
-const MAX_VERSIONES = Number(process.env.EE_MAX_VERSIONES) || 3;
+// Modo rápido (el usuario lo pide en el chat: «rápido», «borrador»…): el chat arranca este conector con EE_MODO_RAPIDO=1.
+// Una sola versión y menos fotogramas sueltos; la revisión del proyecto y la del vídeo entero siguen siendo obligatorias.
+const RAPIDO = process.env.EE_MODO_RAPIDO === '1';
+const MAX_VERSIONES = Number(process.env.EE_MAX_VERSIONES) || (RAPIDO ? 1 : 3);
+// Una versión que ya cumple no se repite (Guatemala y Belice, 15-10: la versión 2 salió limpia en el control automático
+// y aun así se hizo una 3.ª por dos encuadres mejorables: 20 min de render para un retoque). Desde la 2.ª, con nota de
+// dirección ≥ NOTA_ENTREGA, sin fallos automáticos y sin defectos visibles (gravedad 3) del director, se entrega.
+const NOTA_ENTREGA = Number(process.env.EE_NOTA_ENTREGA) || 8;
+let cumple = null; // {version, total} cuando la última versión revisada ya se puede entregar
 let versiones = 0;
 let revisada = new Set(); // páginas de revisar_video vistas de la última versión
 // Ciclo de versiones (Guatemala y Belice, 15-10: tres versiones que apenas mejoraban). Al terminar de revisar una versión,
@@ -1304,7 +1313,7 @@ const estadoDeberes = (previos, ev) => previos.map((d) => {
   const ahora = ev.problemas.find((x) => x.clave === d.clave);
   return {...d, estado: !ahora ? 'resuelto' : ahora.n < d.n ? `mejorado (${d.n} → ${ahora.n})` : 'SIN CORREGIR'};
 });
-const TOPE = {vista: Number(process.env.EE_TOPE_VISTAS) || 6, hoja: Number(process.env.EE_TOPE_HOJAS) || 2};
+const TOPE = {vista: Number(process.env.EE_TOPE_VISTAS) || (RAPIDO ? 3 : 6), hoja: Number(process.env.EE_TOPE_HOJAS) || (RAPIDO ? 1 : 2)};
 const usadas = {vista: 0, hoja: 0};
 const topeAlcanzado = (tipo) => {
   if (usadas[tipo] >= TOPE[tipo]) return texto(`Tope alcanzado: ya hay ${TOPE[tipo]} ${tipo === 'vista' ? 'vistas previas' : 'hojas de contactos'} ` +
@@ -1314,12 +1323,30 @@ const topeAlcanzado = (tipo) => {
   return null;
 };
 
+// Cada vista_previa monta un mapa entero (estilo, relieve, teselas) para un solo fotograma: ~60 s sin tarjeta gráfica
+// (Guatemala, Suez, Ormuz: dos vistas seguidas, 2 min, porque el editor las hace de una en una). Con «tiempos» se miran
+// varios segundos con UN solo mapa (la hoja de contactos del editor, en celdas grandes): montar el mapa se paga una vez.
+const esDeber = (t) => deberes.some((d) => d.segundo != null && Math.abs(d.segundo - t) <= 1);
 servidor.registerTool('vista_previa', {
-  title: 'Vista previa', description: 'Renderiza el fotograma del segundo t con la calidad final y te devuelve la imagen para revisarla.',
-  inputSchema: {t: z.number().optional(), maxAncho: z.number().default(1280)},
-}, async ({t, maxAncho}) => {
+  title: 'Vista previa', description: 'Renderiza el fotograma del segundo t con la calidad final y te devuelve la imagen para revisarla. ' +
+    'Para mirar VARIOS segundos (p. ej. los de los deberes de revisar_video) pásalos juntos en "tiempos" (2 a 4): una sola ' +
+    'llamada y un solo mapa, mucho más rápido que una vista por segundo. No lances varias vista_previa a la vez: van en fila.',
+  inputSchema: {t: z.number().optional(), maxAncho: z.number().default(1280),
+    tiempos: z.array(z.number()).min(2).max(4).optional().describe('varios segundos en una sola imagen (cuenta como una vista)')},
+}, async ({t, maxAncho, tiempos}) => {
+  if (tiempos?.length) {
+    // Lote: cuenta como UNA vista; si todos sus segundos son de deberes, no gasta del tope.
+    const tope = tiempos.every(esDeber) ? null : topeAlcanzado('vista');
+    if (tope) return tope;
+    const r = await orden('hoja', {tiempos, anchoCelda: Math.max(480, Math.min(960, Math.round(maxAncho * 0.75)))}, 600000);
+    vistasDesdeExport.push(...(r.tiempos ?? tiempos).map(Number));
+    return {content: [
+      {type: 'image', data: r.imagen.split(',')[1], mimeType: 'image/jpeg'},
+      {type: 'text', text: `Fotogramas t=${(r.tiempos ?? tiempos).map((x) => `${x}s`).join(', ')} (por filas, de izquierda a derecha)`},
+    ]};
+  }
   // Mirar el segundo de un deber de la versión anterior es obligatorio (exportar_video lo exige): no gasta del tope.
-  const obligada = t != null && deberes.some((d) => d.segundo != null && Math.abs(d.segundo - t) <= 1);
+  const obligada = t != null && esDeber(t);
   const tope = obligada ? null : topeAlcanzado('vista');
   if (tope) return tope;
   const r = await orden('capturar', {t, maxAncho}, 180000);
@@ -1344,7 +1371,8 @@ servidor.registerTool('ver_encargo', {
 
 servidor.registerTool('hoja_de_contactos', {
   title: 'Hoja de contactos', description: 'Renderiza varios fotogramas repartidos por la pieza (o los segundos que pidas) en una ' +
-    'sola imagen, con el segundo de cada uno. Es la herramienta del control de calidad: ver la pieza entera de un vistazo.',
+    'sola imagen, con el segundo de cada uno. Es la herramienta del control de calidad: ver la pieza entera de un vistazo. ' +
+    'Antes de la primera exportación, UNA hoja (un fotograma por plano) cuesta lo que una o dos vistas sueltas y enseña todo.',
   inputSchema: {n: z.number().int().min(2).max(9).default(6), tiempos: z.array(z.number()).optional()},
 }, async ({n, tiempos}) => {
   const tope = topeAlcanzado('hoja');
@@ -1365,7 +1393,7 @@ servidor.registerTool('exportar_png', {
 });
 
 servidor.registerTool('exportar_video', {
-  title: 'Exportar vídeo', description: 'Lanza el render del vídeo completo en segundo plano (navegador oculto: el usuario puede cerrar la pestaña) y responde al momento, con el tiempo estimado (estimado.texto). Llama antes a revisar_proyecto (sin fallos) y a estimar_render. Consulta el avance con estado_exportacion hasta que la fase sea "listo"; entonces da al usuario la ruta del archivo. Versión 2 y 3: solo se lanza si atacas los 3 problemas que dejó revisar_video (deberes) y miraste antes su segundo con vista_previa; si uno no tiene arreglo, pasa "justificacion".',
+  title: 'Exportar vídeo', description: 'Lanza el render del vídeo completo en segundo plano (navegador oculto: el usuario puede cerrar la pestaña) y responde al momento, con el tiempo estimado (estimado.texto). Llama antes a revisar_proyecto (sin fallos) y a estimar_render. Después, esperar_render: vuelve sola cuando el vídeo está listo (con su ruta). Versión 2 y 3: solo se lanza si atacas los 3 problemas que dejó revisar_video (deberes) y miraste antes su segundo con vista_previa; si uno no tiene arreglo, pasa "justificacion".',
   inputSchema: {justificacion: z.string().optional().describe('solo versión 2 o 3: por qué un problema de los "deberes" no se ' +
     'corrige (p. ej. «no hay dato con fuente del área»); va al informe del usuario')},
 }, async ({justificacion} = {}) => {
@@ -1377,7 +1405,7 @@ servidor.registerTool('exportar_video', {
     const est = await orden('estado_exportacion').catch(() => null);
     if (est?.fase === 'renderizando') {
       return texto({exportado: false, version: `${versiones} de ${MAX_VERSIONES} (aún renderizándose)`, que_hacer: 'Espera: consulta ' +
-        'estado_exportacion hasta la fase "listo" y revísala con revisar_video antes de exportar otra.'});
+        'esperar_render hasta la fase "listo" y revísala con revisar_video antes de exportar otra.'});
     }
     if (est?.fase === 'error' && antesDeExportar) {
       versiones--;
@@ -1385,8 +1413,16 @@ servidor.registerTool('exportar_video', {
       antesDeExportar = null;
     }
   }
-  if (versiones >= MAX_VERSIONES) return texto(`Ya hay ${MAX_VERSIONES} versiones de esta pieza: no exportes más. Entrega la ` +
+  if (versiones >= MAX_VERSIONES) return texto(`Ya hay ${MAX_VERSIONES} ${MAX_VERSIONES === 1 ? 'versión' : 'versiones'} de esta pieza${RAPIDO ? ' (modo rápido)' : ''}: no exportes más. Entrega la ` +
     'mejor al usuario y dile en el informe qué queda sin corregir.');
+  // La última versión revisada ya cumple (nota ≥ NOTA_ENTREGA, sin fallos automáticos ni defectos visibles): otra versión
+  // solo retocaría detalles a costa de un render entero. Si de verdad viste un defecto, va como problema de gravedad 3.
+  if (cumple && cumple.version === versiones && revisionCompleta) {
+    return texto({exportado: false, version: `${versiones + 1} de ${MAX_VERSIONES} (no lanzada)`, que_hacer: `La versión ${versiones} ` +
+      `ya cumple (dirección ${cumple.total}/10, sin fallos automáticos ni defectos visibles): entrégala con el informe. Si viste un ` +
+      'defecto visible (rótulo cortado o pisado, texto ilegible, dato erróneo, encuadre vacío, salto), llama a revisar_video({problemas}) ' +
+      'con él en gravedad 3 y entonces exporta la corrección.'});
+  }
   // Versión 2 o 3: tiene que atacar los 3 problemas que dejó la revisión de la anterior (Guatemala y Belice: tres versiones
   // casi iguales, cada una retocando detalles). Se exige mirar su segundo exacto y que los automáticos hayan bajado.
   if (versiones > 0 && (!revisionCompleta || problemasDirector === null) && !justificacion) {
@@ -1419,8 +1455,8 @@ servidor.registerTool('exportar_video', {
   revisionCompleta = false;
   usadas.vista = 0; // tras exportar, unas pocas vistas para comprobar las correcciones
   usadas.hoja = 0;
-  return texto({...r, version: `${versiones} de ${MAX_VERSIONES}`, despues: 'Cuando la fase sea "listo", revisar_video página a ' +
-    'página (todas). Si ves fallos y quedan versiones, corrige y exporta otra; si no, entrega.'});
+  return texto({...r, version: `${versiones} de ${MAX_VERSIONES}`, despues: 'Llama a esperar_render (vuelve sola al terminar) y ' +
+    'después revisar_video página a página (todas). Si ves fallos y quedan versiones, corrige y exporta otra; si no, entrega.'});
 });
 
 servidor.registerTool('estimar_render', {
@@ -2043,7 +2079,9 @@ servidor.registerTool('revisar_video', {
     fotogramas: z.array(z.number().int().min(1)).max(6).optional().describe('números de fotograma (los de las hojas) para verlos ' +
       'en grande, sacados del vídeo real (carpeta Fotogramas); máx. 6 por llamada'),
     problemas: z.array(z.object({problema: z.string(), segundo: z.number().nullable().optional(), cambio: z.string(),
-      criterio: z.enum(['foco', 'contenido', 'legibilidad', 'ritmo', 'cierre']).optional(), gravedad: z.number().int().min(1).max(3).optional()}))
+      criterio: z.enum(['foco', 'contenido', 'legibilidad', 'ritmo', 'cierre']).optional(),
+      gravedad: z.number().int().min(1).max(3).optional().describe('3 = defecto visible (rótulo cortado o pisado, texto ilegible, ' +
+        'dato erróneo, encuadre vacío, salto); 2 = mejora de dirección clara (por defecto); 1 = detalle')}))
       .max(3).optional().describe('tras ver todas las páginas: los 3 problemas de dirección más graves que viste (lista vacía si no hay ' +
         'ninguno), con el segundo donde se ve y qué cambiar')},
 }, async ({pagina = 0, ruta, fotogramas, problemas}) => {
@@ -2071,7 +2109,7 @@ servidor.registerTool('revisar_video', {
   if (problemas) {
     // Solo los problemas del director: no se vuelven a mandar las hojas.
     problemasDirector = problemas.map((x) => ({clave: `director:${limpiar(x.problema).slice(0, 50)}`, criterio: x.criterio ?? 'foco',
-      gravedad: x.gravedad ?? 3, n: 1, segundo: x.segundo ?? null, problema: x.problema, cambio: x.cambio, director: true}));
+      gravedad: x.gravedad ?? 2, n: 1, segundo: x.segundo ?? null, problema: x.problema, cambio: x.cambio, director: true}));
   } else revisada.add(pagina);
   const trozo = problemas ? [] : hojas.slice(pagina * porPagina, (pagina + 1) * porPagina);
   const quedan = problemas ? 0 : Math.max(0, paginas - pagina - 1);
@@ -2083,6 +2121,7 @@ servidor.registerTool('revisar_video', {
   let direccion = null;
   if (!faltan.length) {
     revisionCompleta = true;
+    cumple = null;
     const cal = informe.calidad ?? {};
     pendientes = [
       ...(cal.rotulosBajoPanel ?? []).map((r) => `«${r.rotulo}» bajo ${r.panel} (${r.desde}–${r.hasta} s)`),
@@ -2101,6 +2140,12 @@ servidor.registerTool('revisar_video', {
       const previa = direccionPorVersion.find((x) => x.version === versiones - 1);
       direccionPorVersion[Math.max(0, versiones - 1)] = {version: versiones, total: ev.total, puntuacion: ev.puntuacion, deberes: top};
       deberes = top;
+      // ¿Se puede entregar ya? Desde la 2.ª versión: nota ≥ NOTA_ENTREGA, sin fallos automáticos (render, proyecto, plan) y
+      // sin problemas de gravedad 3 (los automáticos graves o un defecto visible que dé el director). La 1.ª sigue la regla
+      // de siempre: cualquier problema de gravedad ≥ 2 pide otra versión.
+      const sinFallos = !pendientes.length && !ev.problemas.some((x) => x.gravedad >= 3) &&
+        !(problemasDirector ?? []).some((x) => x.gravedad >= 3);
+      cumple = problemasDirector && versiones >= 2 && ev.total >= NOTA_ENTREGA && sinFallos ? {version: versiones, total: ev.total} : null;
       direccion = {version: versiones, total: ev.total, puntuacion: ev.puntuacion,
         ...(previa ? {antes: {total: previa.total, puntuacion: previa.puntuacion},
           cambio: ev.total > previa.total ? `mejora ${previa.total} → ${ev.total}` : `NO MEJORA (${previa.total} → ${ev.total})`,
@@ -2120,6 +2165,10 @@ servidor.registerTool('revisar_video', {
     : versiones < MAX_VERSIONES && !problemasDirector
       ? 'Vídeo entero visto. Antes de decidir, llama a revisar_video({problemas}) con los 3 problemas de dirección más graves que ' +
         'viste (segundo, qué cambiar; [] si no viste ninguno).'
+      : cumple
+        ? `Vídeo entero revisado: la versión ${versiones} CUMPLE (dirección ${cumple.total}/10, sin fallos automáticos ni defectos ` +
+          'visibles). ENTRÉGALA ya: otra versión solo retocaría detalles a costa de un render entero. En el informe di su nota y, ' +
+          'en una línea, qué mejorarías si el usuario pide otra.'
       : versiones < MAX_VERSIONES && (pendientes.length || graves.length)
         ? `NO ENTREGUES todavía. La versión ${versiones + 1} tiene que atacar ESTOS 3 problemas (en "direccion"), no detalles: ` +
           `${deberes.map((x, i) => `${i + 1}) ${x.problema} → ${x.cambio}`).join(' ')} ` +
@@ -2143,8 +2192,58 @@ servidor.registerTool('revisar_video', {
 });
 
 servidor.registerTool('estado_exportacion', {
-  title: 'Estado de la exportación', description: 'Fase (renderizando, listo, error), fotogramas hechos/total y, al terminar, la ruta del vídeo en disco.',
+  title: 'Estado de la exportación', description: 'Fase (renderizando, listo, error), fotogramas hechos/total y, al terminar, la ruta ' +
+    'del vídeo en disco. Para esperar a que acabe NO la consultes una y otra vez: usa esperar_render.',
 }, async () => texto(await orden('estado_exportacion')));
+
+// Espera al render con UNA llamada que vuelve justo al terminar. Antes el director consultaba estado_exportacion y se
+// «volvía a mirar en 2 min»: en Guatemala, Sahel y Malvinas el vídeo llevaba 1–2 min listo cuando volvía (≈ 90 s perdidos
+// por versión, y un turno del modelo por consulta). Se pregunta al servidor de render (no hace falta la pestaña abierta);
+// si no contesta, al editor. El límite queda por debajo del tiempo máximo de una herramienta en el chat (MCP_TOOL_TIMEOUT).
+const ESPERA_MAX_MIN = Number(process.env.EE_ESPERA_MAX_MIN) || 25;
+const FASE_RENDER = (f) => (f === 'listo' ? 'listo' : f === 'error' || f === 'cancelado' ? 'error' : f === 'ninguno' ? 'ninguno' : 'renderizando');
+const estadoRenderAhora = async () => {
+  try {
+    const r = await fetch(`http://127.0.0.1:${PUERTO_WEB}/api/render/estado`, {cache: 'no-store', signal: AbortSignal.timeout(10000)});
+    if (r.ok) {
+      const t = await r.json();
+      if (t.fase !== 'ninguno') return {...t, fase: FASE_RENDER(t.fase)};
+    }
+  } catch {
+    /* servidor de render sin contestar: se pregunta al editor */
+  }
+  return orden('estado_exportacion', {}, 20000);
+};
+servidor.registerTool('esperar_render', {
+  title: 'Esperar al render', description: 'Tras exportar_video: espera (sin gastar turnos) hasta que el render termine y devuelve ' +
+    'su estado final con la ruta del vídeo; entonces sigue con revisar_video. Si pasan maxMin minutos (máx. ' +
+    `${ESPERA_MAX_MIN}) y aún no ha terminado, devuelve el avance: vuelve a llamarla. No hace falta estado_exportacion.`,
+  inputSchema: {maxMin: z.number().min(0.1).max(ESPERA_MAX_MIN).optional()},
+}, async ({maxMin} = {}) => {
+  const inicio = Date.now();
+  const fin = inicio + (maxMin ?? ESPERA_MAX_MIN) * 60000;
+  const pausa = Number(process.env.EE_ESPERA_PAUSA_MS) || 5000;
+  let est = null;
+  let fallos = 0;
+  for (;;) {
+    try {
+      est = await estadoRenderAhora();
+      fallos = 0;
+    } catch (e) {
+      // Un corte suelto del puente no corta la espera; seis seguidos (≈ 30 s) sí.
+      if (++fallos >= 6) throw new Error(`No puedo leer el estado del render: ${e.message}`);
+    }
+    if (est && est.fase !== 'renderizando') break;
+    if (Date.now() + pausa > fin) break;
+    await new Promise((ok) => setTimeout(ok, pausa));
+  }
+  const esperado = Math.round((Date.now() - inicio) / 1000);
+  const siguiente = est?.fase === 'listo' ? 'Render terminado: revisar_video página a página (todas) y luego {problemas}.'
+    : est?.fase === 'error' ? 'El render falló: corrige si hace falta y vuelve a llamar a exportar_video (la versión fallida no cuenta).'
+      : est?.fase === 'ninguno' ? 'No hay ningún render en marcha: lánzalo con exportar_video.'
+        : 'Aún renderizando: vuelve a llamar a esperar_render (no hagas nada más mientras tanto).';
+  return texto({...est, esperado_s: esperado, siguiente});
+});
 
 servidor.registerTool('cola_de_render', {
   title: 'Cola de render', description: 'Todos los vídeos encargados: el que se está haciendo, los que esperan (con cuándo empiezan y cuánto tardarán) y los últimos terminados (con su ruta o su error).',
@@ -2189,12 +2288,44 @@ servidor.registerTool('guardar_proyecto', {
   return texto({ruta});
 });
 
+// Escenarios de la galería (public/escenarios): la lista va en la descripción de abrir_proyecto para que el director
+// elija sin abrirlos uno a uno ni adivinar rutas. Partir de uno que encaje ahorra el montaje entero (cámara, colores,
+// leyenda, fuentes ya revisados); con «nombre» queda como pieza nueva y el escenario no se toca.
+const ESCENARIOS = (() => {
+  try {
+    return JSON.parse(readFileSync(join(RAIZ, 'public', 'escenarios', 'indice.json'), 'utf8'));
+  } catch {
+    return [];
+  }
+})();
+const listaEscenarios = ESCENARIOS.map((e) => `${e.id} (${e.titulo}, ${e.duracion} s: ${String(e.tesis ?? '').split(/[;:.]/)[0].slice(0, 80)})`)
+  .join(' · ');
 servidor.registerTool('abrir_proyecto', {
-  title: 'Abrir proyecto', description: 'Carga en el editor un .mapa.json del disco.',
-  inputSchema: {ruta: z.string()},
-}, async ({ruta}) => {
-  const p = JSON.parse(readFileSync(ruta, 'utf8'));
-  return texto(await cargar(p));
+  title: 'Abrir proyecto', description: 'Carga en el editor un .mapa.json del disco (ruta) o un escenario de la galería (escenario + ' +
+    'formato). Si el encargo trata lo mismo que un escenario, ábrelo con "nombre" (escribir_plan antes): queda como pieza nueva ' +
+    'lista para adaptar (textos, planos, cifras) en vez de montarla desde cero.' +
+    (listaEscenarios ? ` Escenarios: ${listaEscenarios}.` : ''),
+  inputSchema: {ruta: z.string().optional(), escenario: z.string().optional().describe('id del escenario de la galería'),
+    formato: z.enum(['16:9', '9:16']).default('16:9'),
+    nombre: z.string().optional().describe('nombre de la pieza nueva que parte de este proyecto (no sobrescribe el original)')},
+}, async ({ruta, escenario, formato, nombre}) => {
+  let archivo = ruta;
+  if (!archivo && escenario) {
+    const e = ESCENARIOS.find((x) => x.id === escenario || limpiar(x.titulo) === limpiar(escenario));
+    if (!e) throw new Error(`No hay ningún escenario «${escenario}». Hay: ${ESCENARIOS.map((x) => x.id).join(', ')}.`);
+    archivo = join(RAIZ, 'public', e.proyectos[formato === '9:16' ? 'v' : 'h']);
+  }
+  if (!archivo) throw new Error('Pasa "ruta" (un .mapa.json) o "escenario" (id de la galería).');
+  const p = JSON.parse(readFileSync(archivo, 'utf8'));
+  if (nombre) {
+    if (!planEscrito) throw new Error('Antes de partir de un proyecto, escribe el plan con escribir_plan (4–6 líneas). El usuario lo ve.');
+    // Pieza nueva: otro nombre y sin id, para que guardar y exportar vayan a su propia carpeta.
+    p.nombre = nombre;
+    delete p.id;
+  }
+  const r = await cargar(p);
+  return texto(nombre ? {...r, ...resumen(p), siguiente: 'Adapta la pieza al plan: cambia textos, cifras y planos que no encajen y ' +
+    'borra lo que sobre (borrar_elementos); después revisar_proyecto.'} : r);
 });
 
 await servidor.connect(new StdioServerTransport());

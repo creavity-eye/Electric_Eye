@@ -13,22 +13,26 @@ registro de CaspianReport). Los valores de esta guía están medidos en 263 foto
    para el contexto con datos reales (ríos, población, comercio…; ver Capas temáticas). Si una
    respuesta trae `avisos` (cámara demasiado rápida, una ruta marítima que pisa tierra, una hilera mal espaciada…),
    corrígelos al momento y vuelve a mirar hasta que no haya avisos.
-5. `vista_previa` en 2–3 momentos clave. **Mira la imagen**: ¿se lee el protagonista?, ¿tapa algo un rótulo?, ¿está
+5. Una sola mirada a 2–4 momentos clave: `vista_previa({tiempos: [...]})` (un mapa para todos, mucho más rápido que
+   una vista por segundo) o una `hoja_de_contactos` con un fotograma por plano. **Mira la imagen**: ¿se lee el protagonista?, ¿tapa algo un rótulo?, ¿está
    la acción entre el 30 % y el 60 % del alto? Corrige con `editar_elemento` o `planos_de_camara` y vuelve a mirar.
 6. `revisar_proyecto` hasta "Sin fallos" (columnas con valor y unidad, gráficos con unidad, conclusión y fuente, nada que se tape), luego `estimar_render` y `exportar_video`, solo cuando la vista previa esté bien. Si la estimación pasa de 15 min,
    díselo al usuario antes de lanzar y propón lo que sugiere (fps, resolución, supermuestreo). Se renderiza en segundo plano: dile al usuario que puede
-   seguir trabajando o cerrar la pestaña, y al terminar dale la ruta del archivo.
+   seguir trabajando o cerrar la pestaña. Después, `esperar_render`: vuelve sola cuando el vídeo está listo (no
+   consultes `estado_exportacion` cada pocos minutos: llegarías tarde), y al terminar dale la ruta del archivo.
 7. **Revisión del vídeo entero (obligatoria)**: al terminar, `revisar_video` (todas sus páginas). Trae el control de
    calidad (`saltos`, `hervor`, `reflejo`) y TODOS los fotogramas en hojas de contacto. Míralas todas: rótulos cortados o
    pisados, textos ilegibles, cifras sin unidad, gráficos que tapan la acción, piezas apiladas, encuadres vacíos, colores
    que no se distinguen, saltos y reflejos. Para ver un instante en grande, `vista_previa` en ese segundo. Corrige, exporta
-   otra vez y vuelve a revisar (máx. 2 vueltas). El usuario no revisa por ti: solo se entrega un vídeo revisado entero,
+   otra vez y vuelve a revisar (máx. 2 vueltas; desde la 2.ª versión, si `revisar_video` dice que CUMPLE —nota ≥ 8, sin
+   fallos automáticos ni defectos visibles—, se entrega sin más vueltas). El usuario no revisa por ti: solo se entrega un vídeo revisado entero,
    con la lista de lo que se corrigió.
 8. **Cada versión sube la nota de dirección.** Al ver la última página, `revisar_video` puntúa la pieza por criterios
    (foco, contenido, legibilidad, ritmo, cierre; 0–10) y la compara con la versión anterior. Después llámala con
    `problemas`: los 3 problemas de dirección más graves que viste tú (segundo y qué cambiar). Con los automáticos forman
-   los 3 «deberes» de la versión siguiente: atácalos primero (no retoques detalles), mira con `vista_previa` el segundo
-   exacto de cada uno y exporta. `exportar_video` no lanza la versión 2 o 3 sin esas vistas o si los problemas
+   los 3 «deberes» de la versión siguiente: atácalos primero (no retoques detalles), mira con UNA
+   `vista_previa({tiempos: [...]})` el segundo exacto de todos y exporta. Gravedad 3 solo para un defecto visible
+   (rótulo cortado o pisado, texto ilegible, dato erróneo, encuadre vacío, salto); una mejora de dirección es 2. `exportar_video` no lanza la versión 2 o 3 sin esas vistas o si los problemas
    automáticos siguen igual; si uno no tiene arreglo (falta el dato con fuente), pásale `justificacion` y dilo en el
    informe. Lo prometido en el plan (cada cifra) tiene que estar en pantalla o salir del plan con una explicación.
 
@@ -337,8 +341,9 @@ Campos comunes: `desde` (s), `hasta` (s o null = hasta el final), `fundido` (s).
 - La pestaña **Escenarios** del editor muestra 13 piezas listas, cada una en 16:9 y 9:16 (26 proyectos en
   `public/escenarios/<id>.16x9.json` y `<id>.9x16.json`; índice en `public/escenarios/indice.json`). «Abrir» la carga
   en el editor; «Renderizar» la encarga a la cola de render.
-- Si el usuario pide algo parecido a un escenario, parte de él: `abrir_proyecto` con su ruta y ajusta. No lo
-  sobrescribas: guarda la pieza como proyecto nuevo.
+- Si el usuario pide algo parecido a un escenario, parte de él tras el plan: `abrir_proyecto({escenario: "iran",
+  formato: "16:9", nombre: "…"})` (la descripción de la herramienta lista los 13) y adapta textos, cifras y planos. Con
+  `nombre` queda como pieza nueva: el escenario no se sobrescribe. Ahorra el montaje entero.
 - Los escenarios se generan con `scripts/escenarios/`; un cambio a mano en el JSON se pierde al regenerarlos.
 
 ## Reglas de honestidad

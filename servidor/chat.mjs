@@ -10,9 +10,14 @@ import {PUERTO} from './puente.mjs';
 
 const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const CONFIG_MCP = join(tmpdir(), 'electric-eye', 'mcp.json');
+// Modo rápido: el mismo conector con una sola versión y menos fotogramas sueltos (EE_MODO_RAPIDO, ver mcp.mjs).
+const CONFIG_MCP_RAPIDO = join(tmpdir(), 'electric-eye', 'mcp-rapido.json');
 mkdirSync(dirname(CONFIG_MCP), {recursive: true});
 writeFileSync(CONFIG_MCP, JSON.stringify({
   mcpServers: {'electric-eye': {command: process.execPath, args: [join(RAIZ, 'servidor', 'mcp.mjs')]}},
+}));
+writeFileSync(CONFIG_MCP_RAPIDO, JSON.stringify({
+  mcpServers: {'electric-eye': {command: process.execPath, args: [join(RAIZ, 'servidor', 'mcp.mjs')], env: {EE_MODO_RAPIDO: '1'}}},
 }));
 
 const INSTRUCCIONES = [
@@ -22,12 +27,18 @@ const INSTRUCCIONES = [
   '1) PLAN: lo primero (tras una sola llamada a listar_capas para saber qué datos hay) es escribir_plan con el plan en 4–6 líneas cortas: de qué va la pieza',
   '(una frase), duración y formato, y los planos numerados con lo que se ve en cada uno («1. Colombia entera: 70 % de',
   'la luz es agua»…). Antes de escribirlo, mira listar_capas: promete SOLO lo que los datos de Electric Eye pueden mostrar (si una cifra no está, el plano no la promete). No preguntes: escribe el plan y sigue. 2) MONTAJE: lee guia_de_direccion, parte del escenario de la',
-  'galería más parecido y monta proyecto, elementos y cámara (planos_de_camara). Si hay cifras o fechas, pide UNA vez al',
-  'verificador que revise lo montado; el resto del equipo (guionista, camarografo, control-calidad) solo si el usuario lo',
+  'galería si encaja (abrir_proyecto) y monta proyecto, elementos y cámara (planos_de_camara). Si hay cifras o fechas, pide UNA vez al',
+  'verificador que revise lo montado, en el MISMO turno que tu revisar_proyecto (las dos llamadas a la vez, no una tras otra);',
+  'el resto del equipo (guionista, camarografo, control-calidad) solo si el usuario lo',
   'pide: cada agente añade minutos. 3) REVISIÓN: revisar_proyecto hasta "Sin fallos". 4) RENDER: estimar_render,',
-  'exportar_video y estado_exportacion hasta "listo". 5) REVISIÓN FINAL: revisar_video, TODAS sus páginas (el vídeo',
+  'exportar_video y esperar_render (una sola llamada que vuelve cuando el vídeo está listo; nunca consultes',
+  'estado_exportacion en bucle ni digas «vuelvo a mirar en 2 min»). 5) REVISIÓN FINAL: revisar_video, TODAS sus páginas (el vídeo',
   'entero). Si ves cualquier fallo (rótulo cortado o pisado, texto ilegible, cifra sin unidad, gráfico que tapa, piezas',
-  'apiladas, encuadre vacío, saltos, reflejo), corrige, exporta otra versión y revísala igual. Máximo 3 versiones en total (el servidor no deja más): la 3.ª se entrega. Mientras queden versiones, NUNCA entregues un vídeo con un defecto que conozcas (ni «leve»): corrígelo y exporta la siguiente. El usuario NO',
+  'apiladas, encuadre vacío, saltos, reflejo), corrige, exporta otra versión y revísala igual. Máximo 3 versiones en total (el servidor no deja más): la 3.ª se entrega. Mientras queden versiones, NUNCA entregues un vídeo con un defecto que conozcas (ni «leve»): corrígelo y exporta la siguiente.',
+  'Pero un encuadre mejorable no es un defecto: desde la 2.ª versión, si revisar_video dice que la versión CUMPLE (nota ≥ 8,',
+  'sin fallos automáticos ni defectos visibles), ENTRÉGALA; otra versión es un render entero (10–20 min) para un retoque. En',
+  'revisar_video({problemas}) da gravedad 3 SOLO a un defecto visible (rótulo cortado o pisado, texto ilegible, dato erróneo,',
+  'encuadre vacío, salto); una mejora de dirección es gravedad 2. El usuario NO',
   'revisa por ti. Termina con un informe breve: qué corregiste en la revisión, la ruta del vídeo, la nota de dirección de',
   'cada versión, cada promesa del plan (cumplida o por qué no) y lo que quede dudoso.',
   'Entre paso y paso, una línea al usuario de qué has hecho («Montados 6 planos y 9 elementos»). NUNCA lances un agente',
@@ -45,7 +56,7 @@ const INSTRUCCIONES = [
   'revisar_proyecto marca las promesas incumplidas.',
   'Versiones: cada versión nueva corrige lo MÁS importante, no detalles. Tras ver todas las páginas de revisar_video, llámala',
   'otra vez con "problemas": los 3 problemas de dirección más graves que viste (segundo y qué cambiar). Con los automáticos',
-  'forman los deberes de la versión siguiente: corrígelos primero, mira con vista_previa el segundo exacto de cada uno y solo',
+  'forman los deberes de la versión siguiente: corrígelos primero, mira con UNA vista_previa({tiempos: [...]}) los segundos de todos y solo',
   'entonces exporta (exportar_video lo comprueba y no lanza la versión si no). La puntuación por criterios (foco, contenido,',
   'legibilidad, ritmo, cierre) debe subir de una versión a otra; en el informe final di la nota de cada versión.',
   'El cierre dice qué está en juego (la conclusión del vídeo, con el hecho clave); no repite las cifras ya vistas.',
@@ -82,15 +93,21 @@ const INSTRUCCIONES = [
   'mejora, deshaz las últimas opciones de estilo (vuelve a las del principio) y sigue con el encargo; si aun así no sale, para',
   'y dile al usuario en una frase qué falla. Mira el mapa en blanco como fallo, no lo arregles a ciegas.',
   'Rapidez: antes de exportar, como mucho 6 vista_previa y 2 hoja_de_contactos EN TOTAL (tú y el equipo juntos; el servidor',
-  'corta al llegar; las vistas del segundo de un deber de la versión anterior no cuentan). No mires fotogramas para comprobar cosas que revisar_proyecto ya comprueba. Monta todo, revisar_proyecto,',
+  'corta al llegar; las vistas del segundo de un deber de la versión anterior no cuentan). Cada vista monta un mapa entero',
+  '(≈ 1 min sin tarjeta gráfica) y el editor las hace de una en una: para varios segundos, UNA vista_previa({tiempos: [..]})',
+  'o UNA hoja_de_contactos con un fotograma por plano, nunca varias vistas sueltas ni en paralelo. No mires fotogramas para comprobar cosas que revisar_proyecto ya comprueba. Monta todo, revisar_proyecto,',
   'exporta y revisa el vídeo entero con revisar_video: esa es la revisión que cuenta.',
   'Dirección (aprendido revisando vídeos): el protagonista ocupa al menos un cuarto del cuadro en la mayoría de los planos;',
   'cada plano dice algo (una cifra con fuente, un nombre, una flecha), nunca un plano vacío; el cierre lleva su conclusión en',
   'pantalla (texto o título) y cumple lo prometido en el plan; cada promesa del plan tiene su elemento en el montaje.',
-  'Calidad de galería: antes de montar, abre con abrir_proyecto el escenario de public/escenarios/ más parecido al encargo',
-  '(mismo formato 16x9 o 9x16) y míralo con ver_estado: copia su ritmo (planos de 5–7 s con planos_de_camara), su tamaño de',
-  'rótulos (16–22 px; 12–14 en vertical), su densidad (2–4 piezas por plano, nunca más) y su forma de dar cifras. Después',
-  'crea el proyecto nuevo con nuevo_proyecto y monta el tuyo con esa misma vara. Menos piezas, mejor colocadas.',
+  'Calidad de galería: la descripción de abrir_proyecto lista los 13 escenarios. Si el encargo trata lo mismo (misma región',
+  'o conflicto: Irán, Taiwán, Ucrania, China–EE. UU., Guerra Fría…), parte de él tras el plan: abrir_proyecto({escenario,',
+  'formato, nombre}) y adáptalo (textos, cifras, planos; borra lo que sobre) en vez de montar desde cero. Si ninguno encaja,',
+  'no abras ninguno: crea con nuevo_proyecto y monta con su misma vara: ritmo de planos de 5–7 s (planos_de_camara), rótulos',
+  'de 16–22 px (12–14 en vertical), 2–4 piezas por plano (nunca más) y cifras pegadas a lo que miden. Menos piezas, mejor colocadas.',
+  'Modo rápido (el usuario lo pide: «modo rápido», «hazlo rápido», «borrador»): una sola versión, sin equipo de agentes y',
+  'como mucho una hoja de contactos antes de exportar; revisar_proyecto hasta "Sin fallos" y revisar_video del vídeo entero',
+  'siguen siendo obligatorios, y en el informe di qué mejorarías con otra versión.',
 ].join(' ');
 
 const INSTRUCCIONES_ARCHIVO = join(dirname(CONFIG_MCP), 'instrucciones.txt');
@@ -148,7 +165,7 @@ const matar = (hijo) => {
 
 const NOMBRES = {
   guia_de_direccion: 'Leyendo la guía', escribir_plan: 'Escribiendo el plan', buscar_lugar: 'Buscando lugares', nuevo_proyecto: 'Creando el proyecto',
-  configurar_estilo: 'Ajustando el estilo', cambiar_formato: 'Cambiando el formato', poner_camara: 'Moviendo la cámara', planos_de_camara: 'Montando los planos de cámara',
+  configurar_estilo: 'Ajustando el estilo', esperar_render: 'Esperando a que termine el render', cambiar_formato: 'Cambiando el formato', poner_camara: 'Moviendo la cámara', planos_de_camara: 'Montando los planos de cámara',
   anadir_elementos: 'Añadiendo elementos', editar_elemento: 'Editando', borrar_elementos: 'Borrando',
   vista_previa: 'Revisando un fotograma', exportar_png: 'Guardando PNG', exportar_video: 'Exportando el vídeo',
   estado_exportacion: 'Comprobando la exportación', revisar_video: 'Revisando el vídeo fotograma a fotograma', revisar_proyecto: 'Revisando la claridad del proyecto', cola_de_render: 'Mirando la cola de render', guardar_proyecto: 'Guardando el proyecto',
@@ -159,7 +176,12 @@ const NOMBRES = {
 
 // Pasos del encargo que ve el usuario («Paso 2 de 5 · Montando el mapa»). Solo avanzan.
 const FASES = ['Escribiendo el plan', 'Montando el mapa', 'Revisando que todo se entienda', 'Renderizando el vídeo', 'Revisando el vídeo entero'];
-const FASE_DE = {escribir_plan: 1, revisar_proyecto: 3, estimar_render: 4, exportar_video: 4, estado_exportacion: 4, revisar_video: 5};
+const FASE_DE = {escribir_plan: 1, revisar_proyecto: 3, estimar_render: 4, exportar_video: 4, estado_exportacion: 4, esperar_render: 4,
+  revisar_video: 5};
+// «Modo rápido»: una versión, sin equipo. Solo con una petición explícita (no basta la palabra «rápido» suelta: «el rápido
+// avance ruso» es contenido, no un modo).
+const PIDE_RAPIDO = /modo\s+r[aá]pido|versi[oó]n\s+r[aá]pida|hazlo\s+r[aá]pido|(?:^|[\s(«"])r[aá]pido\s*(?:[,.)!»"]|por favor|$)|\bborrador\b|una\s+sola\s+versi[oó]n|\b1\s+versi[oó]n\b|sin\s+equipo/i;
+export const esModoRapido = (mensaje) => PIDE_RAPIDO.test(String(mensaje ?? ''));
 const MODIFICAN = new Set(['nuevo_proyecto', 'configurar_estilo', 'cambiar_formato', 'poner_camara', 'planos_de_camara', 'anadir_elementos',
   'editar_elemento', 'borrar_elementos', 'abrir_proyecto', 'ficha_lider', 'ficha_emblema', 'anadir_capa']);
 
@@ -245,11 +267,14 @@ const lanzar = async (mensaje, res) => {
     cerrar(res);
     return false;
   }
+  // Modo rápido: conector con una sola versión y sin equipo de agentes (cada agente añade minutos).
+  const rapido = esModoRapido(mensaje);
+  const maxVersiones = rapido ? 1 : Number(process.env.EE_MAX_VERSIONES) || 3;
   const args = ['-p', '--output-format', 'stream-json', '--verbose',
-    '--mcp-config', CONFIG_MCP, '--strict-mcp-config',
-    '--agents', AGENTES,
-    '--allowedTools', 'mcp__electric-eye', 'Task', 'Agent',
-    '--disallowedTools', 'Bash', 'Edit', 'Write', 'NotebookEdit', 'WebFetch',
+    '--mcp-config', rapido ? CONFIG_MCP_RAPIDO : CONFIG_MCP, '--strict-mcp-config',
+    ...(rapido ? [] : ['--agents', AGENTES]),
+    '--allowedTools', 'mcp__electric-eye', ...(rapido ? [] : ['Task', 'Agent']),
+    '--disallowedTools', 'Bash', 'Edit', 'Write', 'NotebookEdit', 'WebFetch', ...(rapido ? ['Task', 'Agent'] : []),
     '--append-system-prompt-file', INSTRUCCIONES_ARCHIVO];
   if (sesion) args.push('--resume', sesion);
 
@@ -326,7 +351,8 @@ const lanzar = async (mensaje, res) => {
             const f = !NOMBRES[corto] ? 0 : FASE_DE[corto] ?? (['ver_encargo', 'guia_de_direccion', 'listar_capas'].includes(corto) ? 1 : 2);
             if (corto === 'exportar_video') {
               version++;
-              emitir({tipo: 'fase', n: 4, total: FASES.length, texto: `Renderizando la versión ${version} de 3`});
+              emitir({tipo: 'fase', n: 4, total: FASES.length, texto: rapido ? 'Renderizando el vídeo (modo rápido)'
+                : maxVersiones === 1 ? 'Renderizando el vídeo' : `Renderizando la versión ${version} de ${maxVersiones}`});
               fase = 4;
             } else if (corto === 'revisar_video' && fase === 5) {
               /* sigue en el paso 5 */
@@ -384,6 +410,8 @@ const lanzar = async (mensaje, res) => {
   hijo.stdin.on('error', () => undefined); // proceso que no arrancó: escribir en él no debe tumbar el servidor
   // Pieza nueva: el recordatorio del plan va pegado al mensaje (en la prueba de Ormuz, con solo las instrucciones de
   // sistema, Claude empezó a buscar lugares sin escribirlo).
-  hijo.stdin.end(sesion ? mensaje : `${mensaje}\n\n(Antes de montar nada: escribir_plan con el plan en 4–6 líneas.)`);
+  const nota = rapido ? '\n\n(MODO RÁPIDO: una sola versión, sin equipo de agentes y como mucho una hoja de contactos antes de ' +
+    'exportar; revisar_proyecto y revisar_video siguen siendo obligatorios.)' : '';
+  hijo.stdin.end(sesion ? `${mensaje}${nota}` : `${mensaje}\n\n(Antes de montar nada: escribir_plan con el plan en 4–6 líneas.)${nota}`);
   return true;
 };
