@@ -196,7 +196,7 @@ export const ESCENARIOS = [
       {tipo: 'ruta', puntos: [[67.28, 37.22], [68.0, 35.6], [69.18, 34.53]], estilo: 'ataque', anchoKm: 60, color: 'comunista_aliado', trazo: 2.2, desde: 29.6, hasta: 34},
       {tipo: 'texto', en: [64.0, 32.2], texto: 'Afganistán · 1979–1989', tamano: 20, desde: 30.2, hasta: 34, v: {tamano: 13, en: [68.0, 33.3]}},
       // 1991: Rusia sigue en naranja; las otras catorce repúblicas, en gris.
-      {tipo: 'pais', pais: 'Rusia', epoca: 1994, color: 'comunista', bando: 'Rusia', desde: 35.2},
+      {tipo: 'pais', pais: 'Rusia', epoca: 1994, color: 'neutro', bando: 'Rusia (ya no comunista)', desde: 35.2},
       ...paises(EX_URSS, 'comunista_esfera', 35.2, {epoca: 1994, bando: 'Las otras 14 repúblicas'}, 0),
       {tipo: 'titulo', texto: '26 de diciembre de 1991', subtitulo: 'La URSS se disuelve en quince repúblicas', posicion: 'abajo', desde: 37.4, hasta: 40.8,
         v: {subtitulo: 'La URSS se disuelve'}},
@@ -919,7 +919,9 @@ export const ESCENARIOS = [
   {
     id: 'guerra-fria-1991', numero: 12, titulo: 'La Guerra Fría, 1991', subtitulo: 'El año en que terminó',
     tesis: 'Entre la caída del Muro (1989) y la disolución de la URSS (1991), el orden de la Guerra Fría se deshizo en poco más de dos años y sin una guerra entre bloques.',
-    opciones: {archivo: 0.3}, inclinacionV: 50, deltaZoomV: 0,
+    // El nombre automático «RDA» seguía sobre la Alemania ya unida (las fronteras de 1960 son las más cercanas con datos):
+    // va oculto y un texto lo pone solo en el primer plano, cuando la RDA aún existía.
+    opciones: {archivo: 0.3, ocultarRotulos: ['RDA']}, inclinacionV: 50, deltaZoomV: 0,
     momento: 14,
     fuente: 'Natural Earth · Fronteras: historical-basemaps (1960 y 1994) · OTAN: nato.int',
     fuenteV: 'Natural Earth · historical-basemaps',
@@ -952,6 +954,7 @@ export const ESCENARIOS = [
       // Pacto de Varsovia en 1989 (sin Albania, que lo dejó en 1968). La RDA, aparte: entra en la OTAN al reunificarse.
       ...paises(['Polonia', 'Checoslovaquia', 'Hungría', 'Rumania', 'Bulgaria'], 'comunista_aliado', 3.0, {epoca: 1960, bando: 'URSS y Pacto de Varsovia', hasta: 17.2}, 0.08),
       {tipo: 'pais', pais: 'RDA', epoca: 1960, color: 'comunista_aliado', bando: 'URSS y Pacto de Varsovia', desde: 3.4, hasta: 11.4},
+      {tipo: 'texto', en: [12.39, 52.31], texto: 'RDA', tamano: 16, desde: 0, hasta: 6, v: {tamano: 13}},
       {tipo: 'zona', en: [13.4, 52.5], estilo: 'area', radioKm: 14, color: 'occidente_aliado', desde: 6.6, hasta: 11},
       {tipo: 'texto', en: [13.4, 52.05], texto: 'Cae el Muro', tamano: 20, desde: 7.0, hasta: 11, v: {tamano: 13, texto: 'Cae el Muro'}},
       {tipo: 'pais', pais: 'RDA', epoca: 1960, color: 'occidente_aliado', bando: 'OTAN', desde: 11.4, hasta: 28},
@@ -961,7 +964,8 @@ export const ESCENARIOS = [
       {tipo: 'pin', en: [37.62, 55.75], texto: 'Moscú · golpe fallido', color: 'bloque', estilo: 'pulso', desde: 23.4, hasta: 28, v: {texto: 'Moscú'}},
       // 9:16: en dos líneas, el rótulo del pin rodeaba el punto; «Golpe fallido» va aparte, al suroeste.
       {tipo: 'texto', en: [35.0, 53.4], texto: 'Golpe fallido', tamano: 13, desde: 23.8, hasta: 28, solo: 'v'},
-      {tipo: 'pais', pais: 'Rusia', epoca: 1994, color: 'comunista', bando: 'Rusia', desde: 28},
+      // Tras la disolución, Rusia ya no es comunista: el rojo desaparece del mapa (gris pardo, como un país sin bloque).
+      {tipo: 'pais', pais: 'Rusia', epoca: 1994, color: 'neutro', bando: 'Rusia (ya no comunista)', desde: 28},
       ...paises(EX_URSS, 'comunista_esfera', 28, {epoca: 1994, bando: 'Las otras 14 repúblicas'}, 0),
       {tipo: 'titulo', texto: 'Fin de la Guerra Fría', subtitulo: '26 de diciembre de 1991: la URSS deja de existir', posicion: 'abajo', desde: 30.4, hasta: 34.8,
         v: {subtitulo: 'La URSS deja de existir'}},
@@ -1032,7 +1036,7 @@ export const ESCENARIOS = [
         {epoca: 1994, bando: 'Repúblicas ya independientes'}, 0.06),
       {tipo: 'pin', en: [76.95, 43.25], texto: 'Alma-Ata · 21 dic. 1991', color: 'bloque', estilo: 'pulso', desde: 28.8, hasta: 34, v: {texto: 'Alma-Ata'}},
       {tipo: 'texto', en: [65.5, 45.0], texto: 'Nace la CEI', tamano: 22, desde: 29.4, hasta: 34, v: {tamano: 12, en: [72.5, 47.5]}},
-      {tipo: 'pais', pais: 'Rusia', epoca: 1994, color: 'comunista', bando: 'Rusia, heredera de la URSS', desde: 34.2},
+      {tipo: 'pais', pais: 'Rusia', epoca: 1994, color: 'neutro', bando: 'Rusia, heredera (ya no comunista)', desde: 34.2},
       {tipo: 'titulo', texto: '26 de diciembre de 1991', subtitulo: 'La URSS deja de existir: quince Estados ocupan su lugar', posicion: 'abajo', desde: 36.4, hasta: 40.8,
         v: {subtitulo: 'Quince Estados'}},
     ],

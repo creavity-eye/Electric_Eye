@@ -3,6 +3,17 @@
 Electric Eye se actualiza solo (el icono hace `git pull` al abrirse). Aquí está lo que ha ido cambiando, de lo más
 reciente a lo más antiguo.
 
+## 2026-10-16 · Galería revisada pieza a pieza
+
+- **Las 13 piezas, en 16:9 y 9:16, revisadas fotograma a fotograma**: colores de bloque coherentes (la RSS de Ucrania
+  en carmesí sobre el resto de la URSS, la Polonia soviética y el avance a Berlín en rojo, Malasia e Indonesia fuera
+  del bloque chino), encuadres que no dejan fuera al protagonista (Irán, Israel, Corea y Vietnam, Moscú en vertical),
+  fichas de líderes y de TSMC más pequeñas, y unos 30 rótulos que salían cortados, borrosos o pisados.
+- **Rusia deja de ser comunista el 26-12-1991**: en Guerra Fría 1991, URSS 1991 y URSS contra EE. UU. pasa a gris
+  pardo (`neutro`) tras la disolución: el rojo desaparece del mapa.
+- Guerra Fría 1991: el nombre «RDA» ya no sigue sobre la Alemania reunificada.
+- En vertical, el rótulo de un pin baja lo justo según el zoom y ya no cae encima del punto.
+
 ## 2026-10-16 · Render más rápido y borrador rápido
 
 - **El mapa se dibuja una sola vez por fotograma** (antes 4–5 veces, y 15–40 al cambiar de plano): mientras llegan

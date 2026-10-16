@@ -1064,13 +1064,13 @@
    "tipo": "pais",
    "nombre": "Rusia",
    "iso": "Rusia",
-   "color": "#9E1B32",
+   "color": "#9A9084",
    "opacidad": 1,
    "borde": true,
    "pulso": false,
    "fundido": 0.6,
    "epoca": 1994,
-   "bando": "Rusia"
+   "bando": "Rusia (ya no comunista)"
   },
   {
    "id": "e004t",

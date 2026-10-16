@@ -27,7 +27,10 @@
   "desenfoque": 0.6,
   "etalonaje": 0,
   "idioma": "es",
-  "archivo": 0.3
+  "archivo": 0.3,
+  "ocultarRotulos": [
+   "RDA"
+  ]
  },
  "fuente": "Natural Earth · Fronteras: historical-basemaps (1960 y 1994) · OTAN: nato.int",
  "preset": null,
@@ -651,6 +654,25 @@
   },
   {
    "id": "e00s4",
+   "desde": 0,
+   "hasta": 6,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "RDA",
+   "en": [
+    12.39,
+    52.31
+   ],
+   "texto": "RDA",
+   "tamano": 16,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e00s5",
    "desde": 6.6,
    "hasta": 11,
    "oculto": false,
@@ -667,7 +689,7 @@
    "fundido": 0.5
   },
   {
-   "id": "e00s5",
+   "id": "e00s6",
    "desde": 7,
    "hasta": 11,
    "oculto": false,
@@ -686,7 +708,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00s6",
+   "id": "e00s7",
    "desde": 11.4,
    "hasta": 28,
    "oculto": false,
@@ -702,7 +724,7 @@
    "bando": "OTAN"
   },
   {
-   "id": "e00s7",
+   "id": "e00s8",
    "desde": 12,
    "hasta": 17,
    "oculto": false,
@@ -721,7 +743,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00s8",
+   "id": "e00s9",
    "desde": 17.2,
    "hasta": 28,
    "oculto": false,
@@ -737,7 +759,7 @@
    "bando": "Antiguo Pacto de Varsovia"
   },
   {
-   "id": "e00s9",
+   "id": "e00sa",
    "desde": 17.3,
    "hasta": 28,
    "oculto": false,
@@ -753,7 +775,7 @@
    "bando": "Antiguo Pacto de Varsovia"
   },
   {
-   "id": "e00sa",
+   "id": "e00sb",
    "desde": 17.4,
    "hasta": 28,
    "oculto": false,
@@ -769,7 +791,7 @@
    "bando": "Antiguo Pacto de Varsovia"
   },
   {
-   "id": "e00sb",
+   "id": "e00sc",
    "desde": 17.5,
    "hasta": 28,
    "oculto": false,
@@ -785,7 +807,7 @@
    "bando": "Antiguo Pacto de Varsovia"
   },
   {
-   "id": "e00sc",
+   "id": "e00sd",
    "desde": 17.6,
    "hasta": 28,
    "oculto": false,
@@ -801,7 +823,7 @@
    "bando": "Antiguo Pacto de Varsovia"
   },
   {
-   "id": "e00sd",
+   "id": "e00se",
    "desde": 18,
    "hasta": 23,
    "oculto": false,
@@ -820,7 +842,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00se",
+   "id": "e00sf",
    "desde": 23.4,
    "hasta": 28,
    "oculto": false,
@@ -837,23 +859,23 @@
    "fundido": 0.3
   },
   {
-   "id": "e00sf",
+   "id": "e00sg",
    "desde": 28,
    "hasta": null,
    "oculto": false,
    "tipo": "pais",
    "nombre": "Rusia",
    "iso": "Rusia",
-   "color": "#9E1B32",
+   "color": "#9A9084",
    "opacidad": 1,
    "borde": true,
    "pulso": false,
    "fundido": 0.6,
    "epoca": 1994,
-   "bando": "Rusia"
+   "bando": "Rusia (ya no comunista)"
   },
   {
-   "id": "e00sg",
+   "id": "e00sh",
    "desde": 28,
    "hasta": null,
    "oculto": false,
@@ -869,7 +891,7 @@
    "bando": "Las otras 14 repúblicas"
   },
   {
-   "id": "e00sh",
+   "id": "e00si",
    "desde": 28,
    "hasta": null,
    "oculto": false,
@@ -885,7 +907,7 @@
    "bando": "Las otras 14 repúblicas"
   },
   {
-   "id": "e00si",
+   "id": "e00sj",
    "desde": 28,
    "hasta": null,
    "oculto": false,
@@ -901,7 +923,7 @@
    "bando": "Las otras 14 repúblicas"
   },
   {
-   "id": "e00sj",
+   "id": "e00sk",
    "desde": 28,
    "hasta": null,
    "oculto": false,
@@ -917,7 +939,7 @@
    "bando": "Las otras 14 repúblicas"
   },
   {
-   "id": "e00sk",
+   "id": "e00sl",
    "desde": 28,
    "hasta": null,
    "oculto": false,
@@ -933,7 +955,7 @@
    "bando": "Las otras 14 repúblicas"
   },
   {
-   "id": "e00sl",
+   "id": "e00sm",
    "desde": 28,
    "hasta": null,
    "oculto": false,
@@ -949,7 +971,7 @@
    "bando": "Las otras 14 repúblicas"
   },
   {
-   "id": "e00sm",
+   "id": "e00sn",
    "desde": 28,
    "hasta": null,
    "oculto": false,
@@ -965,7 +987,7 @@
    "bando": "Las otras 14 repúblicas"
   },
   {
-   "id": "e00sn",
+   "id": "e00so",
    "desde": 28,
    "hasta": null,
    "oculto": false,
@@ -981,7 +1003,7 @@
    "bando": "Las otras 14 repúblicas"
   },
   {
-   "id": "e00so",
+   "id": "e00sp",
    "desde": 28,
    "hasta": null,
    "oculto": false,
@@ -997,7 +1019,7 @@
    "bando": "Las otras 14 repúblicas"
   },
   {
-   "id": "e00sp",
+   "id": "e00sq",
    "desde": 28,
    "hasta": null,
    "oculto": false,
@@ -1013,7 +1035,7 @@
    "bando": "Las otras 14 repúblicas"
   },
   {
-   "id": "e00sq",
+   "id": "e00sr",
    "desde": 28,
    "hasta": null,
    "oculto": false,
@@ -1029,7 +1051,7 @@
    "bando": "Las otras 14 repúblicas"
   },
   {
-   "id": "e00sr",
+   "id": "e00ss",
    "desde": 28,
    "hasta": null,
    "oculto": false,
@@ -1045,7 +1067,7 @@
    "bando": "Las otras 14 repúblicas"
   },
   {
-   "id": "e00ss",
+   "id": "e00st",
    "desde": 28,
    "hasta": null,
    "oculto": false,
@@ -1061,7 +1083,7 @@
    "bando": "Las otras 14 repúblicas"
   },
   {
-   "id": "e00st",
+   "id": "e00su",
    "desde": 28,
    "hasta": null,
    "oculto": false,
@@ -1077,7 +1099,7 @@
    "bando": "Las otras 14 repúblicas"
   },
   {
-   "id": "e00su",
+   "id": "e00sv",
    "desde": 30.4,
    "hasta": 34.8,
    "oculto": false,
