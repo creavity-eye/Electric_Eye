@@ -5,7 +5,7 @@ import {chromium} from 'playwright-core';
 const BASE = process.env.BASE ?? 'http://localhost:5793/scripts/catalogo-civil-energia/index.html';
 const TOMAS = [
   {salida: 'docs/img/civil-energia.jpg', q: ''},
-  {salida: 'docs/img/civil-energia-detalle-nuclear.jpg', q: '?pieza=central-nuclear&w=1600&h=1000&az=32&el=26&zoom=1.0'},
+  {salida: 'docs/img/civil-energia-detalle-nuclear.jpg', q: '?pieza=central-nuclear&w=1600&h=1000&az=32&el=26&zoom=0.82&dz=0.06'},
   {salida: 'docs/img/civil-energia-detalle-refineria.jpg', q: '?pieza=refineria&w=1600&h=1000&az=38&el=32&zoom=1.05'},
   {salida: 'docs/img/civil-energia-detalle-plataforma.jpg', q: '?pieza=plataforma-petrolera&w=1600&h=1000&az=20&el=24&zoom=1.0'},
 ];
