@@ -87,7 +87,7 @@
     },
     "elementos": [
      "5.4 s · territorio (adversario): Polonia ocupada por Alemania (aprox.) — Eje y territorio que controla",
-     "7.6 s · territorio (neutro): Polonia ocupada por la URSS (aprox.) — URSS (pacto con Alemania)",
+     "7.6 s · territorio (comunista_esfera): Polonia ocupada por la URSS (aprox.) — URSS (pacto con Alemania)",
      "6.0 s · texto: Sep. 1939 · reparto aprox."
     ]
    },
@@ -152,7 +152,7 @@
      "16.4 s · pais (comunista): Estonia — URSS (aliada desde 1941)",
      "16.5 s · pais (comunista): Letonia — URSS (aliada desde 1941)",
      "16.6 s · pais (comunista): Lituania — URSS (aliada desde 1941)",
-     "16.4 s · territorio (occidente_aliado): Este de Polonia, soviético desde 1939 (aprox.) — Aliados occidentales",
+     "16.4 s · territorio (comunista): Este de Polonia, soviético desde 1939 (aprox.) — URSS (aliada desde 1941)",
      "16.6 s · pais (adversario): Rumania — Eje y territorio que controla",
      "16.7 s · pais (adversario): Hungría — Eje y territorio que controla",
      "16.8 s · pais (adversario): Bulgaria — Eje y territorio que controla",
@@ -187,8 +187,8 @@
     "elementos": [
      "22.0 s · fecha: NOV 1942",
      "22.4 s · zona (adversario): ",
-     "23.0 s · ruta (occidente_aliado): ",
-     "23.3 s · ruta (occidente_aliado): ",
+     "23.0 s · ruta (comunista_esfera): ",
+     "23.3 s · ruta (comunista_esfera): ",
      "23.8 s · texto: Stalingrado · nov. 1942"
     ]
    },
@@ -261,7 +261,7 @@
      "34.6 s · pais (occidente_aliado): Francia — Aliados occidentales",
      "36.2 s · pais (neutral): Alemania (zonas de ocupación) — Alemania vencida (1945)",
      "34.8 s · ruta (occidente_aliado): ",
-     "35.2 s · ruta (occidente_aliado): ",
+     "35.2 s · ruta (comunista): ",
      "38.0 s · titulo: 8 de mayo de 1945"
     ]
    }
@@ -320,7 +320,7 @@
     "locucion": "Alemania invade Polonia. Dos semanas y media después entra la URSS por el este.",
     "camara": {
      "centro": [
-      19.5,
+      21.5,
       52
      ],
      "zoom": [
@@ -336,7 +336,7 @@
     },
     "elementos": [
      "5.4 s · territorio (adversario): Polonia ocupada por Alemania (aprox.) — Eje y territorio que controla",
-     "7.6 s · territorio (neutro): Polonia ocupada por la URSS (aprox.) — URSS (pacto con Alemania)",
+     "7.6 s · territorio (comunista_esfera): Polonia ocupada por la URSS (aprox.) — URSS (pacto con Alemania)",
      "6.0 s · texto: Sep. 1939 · reparto aprox."
     ]
    },
@@ -401,7 +401,7 @@
      "16.4 s · pais (comunista): Estonia — URSS (aliada desde 1941)",
      "16.5 s · pais (comunista): Letonia — URSS (aliada desde 1941)",
      "16.6 s · pais (comunista): Lituania — URSS (aliada desde 1941)",
-     "16.4 s · territorio (occidente_aliado): Este de Polonia, soviético desde 1939 (aprox.) — Aliados occidentales",
+     "16.4 s · territorio (comunista): Este de Polonia, soviético desde 1939 (aprox.) — URSS (aliada desde 1941)",
      "16.6 s · pais (adversario): Rumania — Eje y territorio que controla",
      "16.7 s · pais (adversario): Hungría — Eje y territorio que controla",
      "16.8 s · pais (adversario): Bulgaria — Eje y territorio que controla",
@@ -436,8 +436,8 @@
     "elementos": [
      "22.0 s · fecha: NOV 1942",
      "22.4 s · zona (adversario): ",
-     "23.0 s · ruta (occidente_aliado): ",
-     "23.3 s · ruta (occidente_aliado): ",
+     "23.0 s · ruta (comunista_esfera): ",
+     "23.3 s · ruta (comunista_esfera): ",
      "23.8 s · texto: Stalingrado · 1942"
     ]
    },
@@ -510,7 +510,7 @@
      "34.6 s · pais (occidente_aliado): Francia — Aliados occidentales",
      "36.2 s · pais (neutral): Alemania (zonas de ocupación) — Alemania vencida (1945)",
      "34.8 s · ruta (occidente_aliado): ",
-     "35.2 s · ruta (occidente_aliado): ",
+     "35.2 s · ruta (comunista): ",
      "38.0 s · titulo: 8 de mayo de 1945"
     ]
    }
@@ -527,7 +527,7 @@
   "Reparto de Polonia: la línea germano-soviética del 28-9-1939 (Pisa, Narew, Bug y San) está trazada a mano: aproximada, ±10–15 km.",
   "Francia ocupada: barrido recto hasta 46,9° N; la línea de demarcación real bajaba por la costa atlántica hasta España.",
   "Bálticos: independientes en 1939, anexionados por la URSS en 1940; aquí van con la URSS desde 1941.",
-  "Color de la URSS: gris en 1939–41 (pacto Mólotov-Ribbentrop) y verde (aliada) desde 1941.",
+  "Color de la URSS: rosa (esfera) en 1939–41, pacto Mólotov-Ribbentrop; carmesí (aliada) desde 1941.",
   "Rumanía, Hungría y Bulgaria: se unen al Pacto Tripartito entre noviembre de 1940 y marzo de 1941; Finlandia, cobeligerante, no se colorea."
  ],
  "datos_que_faltan": [

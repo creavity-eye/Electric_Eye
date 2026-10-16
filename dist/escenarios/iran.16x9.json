@@ -62,10 +62,10 @@
    "id": "k2",
    "t": 6,
    "centro": [
-    40.5,
-    29.5
+    40.8,
+    30.4
    ],
-   "zoom": 4.3,
+   "zoom": 4,
    "rumbo": 15,
    "inclinacion": 58,
    "curva": "lineal",
@@ -76,10 +76,10 @@
    "id": "k3",
    "t": 12.99,
    "centro": [
-    43.61306,
-    21.79823
+    44.63263,
+    20.92444
    ],
-   "zoom": 4.36,
+   "zoom": 4.06,
    "rumbo": 12.9,
    "inclinacion": 58,
    "curva": "lineal",
@@ -170,8 +170,8 @@
    "id": "k10",
    "t": 31,
    "centro": [
-    54,
-    24.6
+    53.3,
+    24.9
    ],
    "zoom": 5.2,
    "rumbo": 20,
@@ -184,8 +184,8 @@
    "id": "k11",
    "t": 36.99,
    "centro": [
-    57.92775,
-    23.29351
+    57.22775,
+    23.59658
    ],
    "zoom": 5.26,
    "rumbo": 18.2,
@@ -702,8 +702,8 @@
    "nombre": "Ruta",
    "puntos": [
     [
-     34.9,
-     31.6
+     35.18,
+     32.66
     ],
     [
      51.73,
@@ -730,8 +730,8 @@
    "nombre": "Ruta",
    "puntos": [
     [
-     34.9,
-     31.6
+     35.18,
+     32.66
     ],
     [
      50.99,
@@ -930,8 +930,8 @@
    "tipo": "texto",
    "nombre": "V Flota (Baréin)",
    "en": [
-    50.7,
-    26.9
+    51.4,
+    27.1
    ],
    "texto": "V Flota (Baréin)",
    "tamano": 18,
@@ -939,6 +939,18 @@
    "mayusculas": true,
    "cursiva": false,
    "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e00a3",
+   "desde": 38.4,
+   "hasta": 42.6,
+   "oculto": false,
+   "tipo": "titulo",
+   "nombre": "Título",
+   "texto": "El escudo, roto",
+   "subtitulo": "La llave de Ormuz sigue en sus manos",
+   "posicion": "abajo",
    "fundido": 0.4
   }
  ]

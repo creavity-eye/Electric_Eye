@@ -89,10 +89,10 @@
    "id": "k4",
    "t": 12,
    "centro": [
-    39.5,
-    23
+    42.8,
+    23.5
    ],
-   "zoom": 2.9,
+   "zoom": 2.6,
    "rumbo": 10,
    "inclinacion": 50,
    "curva": "lineal",
@@ -103,10 +103,10 @@
    "id": "k5",
    "t": 17.99,
    "centro": [
-    45.91392,
-    21.95499
+    50.69647,
+    22.21702
    ],
-   "zoom": 2.96,
+   "zoom": 2.66,
    "rumbo": 8.2,
    "inclinacion": 50,
    "curva": "lineal",
@@ -116,10 +116,10 @@
    "id": "k6",
    "t": 18,
    "centro": [
-    110,
-    14
+    110.5,
+    15
    ],
-   "zoom": 2.3,
+   "zoom": 2.1,
    "rumbo": -10,
    "inclinacion": 50,
    "curva": "lineal",
@@ -130,10 +130,10 @@
    "id": "k7",
    "t": 23.99,
    "centro": [
-    110,
-    14
+    110.5,
+    15
    ],
-   "zoom": 2.57,
+   "zoom": 2.37,
    "rumbo": -14.49,
    "inclinacion": 50,
    "curva": "lineal",
@@ -170,10 +170,10 @@
    "id": "k10",
    "t": 29,
    "centro": [
-    58,
-    22
+    66,
+    16
    ],
-   "zoom": 1.35,
+   "zoom": 1.95,
    "rumbo": -5,
    "inclinacion": 50,
    "curva": "lineal",
@@ -184,10 +184,10 @@
    "id": "k11",
    "t": 36,
    "centro": [
-    58,
-    22
+    66,
+    16
    ],
-   "zoom": 1.15,
+   "zoom": 1.8,
    "rumbo": 0.25,
    "inclinacion": 50,
    "curva": "lineal",
@@ -774,8 +774,8 @@
    "tipo": "texto",
    "nombre": "Guerra en Ucrania",
    "en": [
-    35.5,
-    46.5
+    31,
+    48.8
    ],
    "texto": "Guerra en Ucrania",
    "tamano": 12,
@@ -859,8 +859,8 @@
    "tipo": "texto",
    "nombre": "Suez",
    "en": [
-    33.5,
-    29.5
+    36.2,
+    31
    ],
    "texto": "Suez",
    "tamano": 12,
@@ -897,8 +897,8 @@
    "tipo": "texto",
    "nombre": "Ormuz",
    "en": [
-    52.5,
-    27
+    56,
+    28.6
    ],
    "texto": "Ormuz",
    "tamano": 12,

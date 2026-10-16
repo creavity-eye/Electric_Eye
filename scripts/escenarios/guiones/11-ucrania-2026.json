@@ -145,7 +145,8 @@
      "18.8 s · ruta (adversario): ",
      "19.1 s · ruta (adversario): ",
      "19.6 s · ruta (occidente_aliado): ",
-     "19.9 s · ruta (occidente_aliado): "
+     "19.9 s · ruta (occidente_aliado): ",
+     "19.0 s · texto: Guerra de drones"
     ]
    },
    {
@@ -339,7 +340,8 @@
     "elementos": [
      "12.4 s · hilera (adversario): soldado [RUS]",
      "12.8 s · hilera (occidente_aliado): soldado [UKR]",
-     "13.6 s · pin (occidente_aliado): Kramatorsk"
+     "13.6 s · pin (occidente_aliado): ",
+     "13.6 s · texto: Kramatorsk"
     ]
    },
    {
@@ -370,7 +372,8 @@
      "18.8 s · ruta (adversario): ",
      "19.1 s · ruta (adversario): ",
      "19.6 s · ruta (occidente_aliado): ",
-     "19.9 s · ruta (occidente_aliado): "
+     "19.9 s · ruta (occidente_aliado): ",
+     "19.0 s · texto: Guerra de drones"
     ]
    },
    {
@@ -382,8 +385,8 @@
     "locucion": "La energía es otro frente: la mayor central nuclear de Europa, ocupada; la presa de Kajovka, destruida.",
     "camara": {
      "centro": [
-      34.2,
-      47.3
+      33.9,
+      47.2
      ],
      "zoom": [
       5.8,

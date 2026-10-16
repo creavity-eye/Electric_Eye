@@ -63,7 +63,7 @@
    "id": "k2",
    "t": 5,
    "centro": [
-    19.5,
+    21.5,
     52
    ],
    "zoom": 4.4,
@@ -77,7 +77,7 @@
    "id": "k3",
    "t": 9.99,
    "centro": [
-    19.999,
+    21.999,
     52
    ],
    "zoom": 4.699,
@@ -224,7 +224,7 @@
  ],
  "elementos": [
   {
-   "id": "e00ji",
+   "id": "e00jn",
    "desde": 0.4,
    "hasta": 4,
    "oculto": false,
@@ -236,7 +236,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00jj",
+   "id": "e00jo",
    "desde": 0,
    "hasta": 34.6,
    "oculto": false,
@@ -246,7 +246,7 @@
    "fundido": 1.4
   },
   {
-   "id": "e00jk",
+   "id": "e00jp",
    "desde": 34.6,
    "hasta": null,
    "oculto": false,
@@ -256,7 +256,7 @@
    "fundido": 1.4
   },
   {
-   "id": "e00jl",
+   "id": "e00jq",
    "desde": 4.2,
    "hasta": 10,
    "oculto": false,
@@ -266,7 +266,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e00jm",
+   "id": "e00jr",
    "desde": 10,
    "hasta": 16,
    "oculto": false,
@@ -276,7 +276,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e00jn",
+   "id": "e00js",
    "desde": 16,
    "hasta": 22,
    "oculto": false,
@@ -286,7 +286,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e00jo",
+   "id": "e00jt",
    "desde": 22,
    "hasta": 28,
    "oculto": false,
@@ -296,7 +296,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e00jp",
+   "id": "e00ju",
    "desde": 28,
    "hasta": 34,
    "oculto": false,
@@ -306,7 +306,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e00jq",
+   "id": "e00jv",
    "desde": 34,
    "hasta": 41,
    "oculto": false,
@@ -316,7 +316,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e00jr",
+   "id": "e00jw",
    "desde": 1,
    "hasta": 38,
    "oculto": false,
@@ -325,7 +325,7 @@
    "fundido": 0.5
   },
   {
-   "id": "e00js",
+   "id": "e00jx",
    "desde": 0.8,
    "hasta": 34.6,
    "oculto": false,
@@ -341,7 +341,7 @@
    "bando": "Eje y territorio que controla"
   },
   {
-   "id": "e00jt",
+   "id": "e00jy",
    "desde": 1.4,
    "hasta": 34.6,
    "oculto": false,
@@ -357,7 +357,7 @@
    "bando": "Eje y territorio que controla"
   },
   {
-   "id": "e00ju",
+   "id": "e00jz",
    "desde": 1.6,
    "hasta": 34.6,
    "oculto": false,
@@ -373,7 +373,7 @@
    "bando": "Eje y territorio que controla"
   },
   {
-   "id": "e00jv",
+   "id": "e00k0",
    "desde": 1.9,
    "hasta": 34.6,
    "oculto": false,
@@ -389,7 +389,7 @@
    "bando": "Eje y territorio que controla"
   },
   {
-   "id": "e00jw",
+   "id": "e00k1",
    "desde": 3,
    "hasta": 16.6,
    "oculto": false,
@@ -405,7 +405,7 @@
    "bando": "URSS (pacto con Alemania)"
   },
   {
-   "id": "e00jx",
+   "id": "e00k2",
    "desde": 3.4,
    "hasta": 12.4,
    "oculto": false,
@@ -421,7 +421,7 @@
    "bando": "Aliados occidentales"
   },
   {
-   "id": "e00jy",
+   "id": "e00k3",
    "desde": 3.6,
    "hasta": 12.4,
    "oculto": false,
@@ -437,7 +437,7 @@
    "bando": "Aliados occidentales"
   },
   {
-   "id": "e00jz",
+   "id": "e00k4",
    "desde": 12.4,
    "hasta": 34.6,
    "oculto": false,
@@ -453,7 +453,7 @@
    "bando": "Aliados occidentales"
   },
   {
-   "id": "e00k0",
+   "id": "e00k5",
    "desde": 5.4,
    "hasta": 34.6,
    "oculto": false,
@@ -588,14 +588,14 @@
    ]
   },
   {
-   "id": "e00k1",
+   "id": "e00k6",
    "desde": 7.6,
    "hasta": 16.6,
    "oculto": false,
    "tipo": "territorio",
    "nombre": "Polonia ocupada por la URSS (aprox.)",
    "iso": "Polonia",
-   "color": "#9A9084",
+   "color": "#E3A1A3",
    "opacidad": 1,
    "direccion": 270,
    "avance": 1.6,
@@ -723,15 +723,15 @@
    ]
   },
   {
-   "id": "e00k2",
+   "id": "e00k7",
    "desde": 6,
    "hasta": 10,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Sep. 1939 · reparto aprox.",
    "en": [
-    19.4,
-    50.2
+    21.3,
+    50.4
    ],
    "texto": "Sep. 1939 · reparto aprox.",
    "tamano": 12,
@@ -742,7 +742,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00k3",
+   "id": "e00k8",
    "desde": 10.4,
    "hasta": 16,
    "oculto": false,
@@ -777,7 +777,7 @@
    "anchoKm": 60
   },
   {
-   "id": "e00k4",
+   "id": "e00k9",
    "desde": 12,
    "hasta": 34.6,
    "oculto": false,
@@ -794,7 +794,7 @@
    "bando": "Eje y territorio que controla"
   },
   {
-   "id": "e00k5",
+   "id": "e00ka",
    "desde": 12.4,
    "hasta": 34.6,
    "oculto": false,
@@ -810,7 +810,7 @@
    "bando": "Francia de Vichy"
   },
   {
-   "id": "e00k6",
+   "id": "e00kb",
    "desde": 13.8,
    "hasta": 16,
    "oculto": false,
@@ -829,7 +829,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00k7",
+   "id": "e00kc",
    "desde": 16.4,
    "hasta": 34.6,
    "oculto": false,
@@ -845,7 +845,7 @@
    "bando": "URSS (aliada desde 1941)"
   },
   {
-   "id": "e00k8",
+   "id": "e00kd",
    "desde": 16.45,
    "hasta": 34.6,
    "oculto": false,
@@ -861,7 +861,7 @@
    "bando": "URSS (aliada desde 1941)"
   },
   {
-   "id": "e00k9",
+   "id": "e00ke",
    "desde": 16.5,
    "hasta": 34.6,
    "oculto": false,
@@ -877,7 +877,7 @@
    "bando": "URSS (aliada desde 1941)"
   },
   {
-   "id": "e00ka",
+   "id": "e00kf",
    "desde": 16.55,
    "hasta": 34.6,
    "oculto": false,
@@ -893,21 +893,21 @@
    "bando": "URSS (aliada desde 1941)"
   },
   {
-   "id": "e00kb",
+   "id": "e00kg",
    "desde": 16.4,
    "hasta": 34.6,
    "oculto": false,
    "tipo": "territorio",
    "nombre": "Este de Polonia, soviético desde 1939 (aprox.)",
    "iso": "Polonia",
-   "color": "#4F7DBA",
+   "color": "#9E1B32",
    "opacidad": 1,
    "direccion": 270,
    "avance": 0,
    "hasta_fraccion": 1,
    "fundido": 0.3,
    "epoca": 1938,
-   "bando": "Aliados occidentales",
+   "bando": "URSS (aliada desde 1941)",
    "limite": [
     [
      21.85,
@@ -1028,7 +1028,7 @@
    ]
   },
   {
-   "id": "e00kc",
+   "id": "e00kh",
    "desde": 16.6,
    "hasta": 34.6,
    "oculto": false,
@@ -1044,7 +1044,7 @@
    "bando": "Eje y territorio que controla"
   },
   {
-   "id": "e00kd",
+   "id": "e00ki",
    "desde": 16.7,
    "hasta": 34.6,
    "oculto": false,
@@ -1060,7 +1060,7 @@
    "bando": "Eje y territorio que controla"
   },
   {
-   "id": "e00ke",
+   "id": "e00kj",
    "desde": 16.8,
    "hasta": 34.6,
    "oculto": false,
@@ -1076,7 +1076,7 @@
    "bando": "Eje y territorio que controla"
   },
   {
-   "id": "e00kf",
+   "id": "e00kk",
    "desde": 17.2,
    "hasta": 22,
    "oculto": false,
@@ -1111,7 +1111,7 @@
    "anchoKm": 80
   },
   {
-   "id": "e00kg",
+   "id": "e00kl",
    "desde": 17.5,
    "hasta": 22,
    "oculto": false,
@@ -1146,7 +1146,7 @@
    "anchoKm": 90
   },
   {
-   "id": "e00kh",
+   "id": "e00km",
    "desde": 17.8,
    "hasta": 22,
    "oculto": false,
@@ -1177,7 +1177,7 @@
    "anchoKm": 80
   },
   {
-   "id": "e00ki",
+   "id": "e00kn",
    "desde": 22.4,
    "hasta": 28,
    "oculto": false,
@@ -1195,7 +1195,7 @@
    "trama": true
   },
   {
-   "id": "e00kj",
+   "id": "e00ko",
    "desde": 23,
    "hasta": 28,
    "oculto": false,
@@ -1215,7 +1215,7 @@
      48.72
     ]
    ],
-   "color": "#4F7DBA",
+   "color": "#E3A1A3",
    "grosor": 4,
    "discontinua": true,
    "flecha": true,
@@ -1226,7 +1226,7 @@
    "anchoKm": 40
   },
   {
-   "id": "e00kk",
+   "id": "e00kp",
    "desde": 23.3,
    "hasta": 28,
    "oculto": false,
@@ -1246,7 +1246,7 @@
      48.65
     ]
    ],
-   "color": "#4F7DBA",
+   "color": "#E3A1A3",
    "grosor": 4,
    "discontinua": true,
    "flecha": true,
@@ -1257,15 +1257,15 @@
    "anchoKm": 40
   },
   {
-   "id": "e00kl",
+   "id": "e00kq",
    "desde": 23.8,
    "hasta": 28,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Stalingrado · 1942",
    "en": [
-    44.2,
-    49.3
+    43.8,
+    49.4
    ],
    "texto": "Stalingrado · 1942",
    "tamano": 13,
@@ -1276,7 +1276,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00km",
+   "id": "e00kr",
    "desde": 28.6,
    "hasta": 34,
    "oculto": false,
@@ -1304,7 +1304,7 @@
    "tamanoMovil": 0.8
   },
   {
-   "id": "e00kn",
+   "id": "e00ks",
    "desde": 28.8,
    "hasta": 34,
    "oculto": false,
@@ -1332,7 +1332,7 @@
    "tamanoMovil": 0.8
   },
   {
-   "id": "e00ko",
+   "id": "e00kt",
    "desde": 29,
    "hasta": 34,
    "oculto": false,
@@ -1360,7 +1360,7 @@
    "tamanoMovil": 0.8
   },
   {
-   "id": "e00kp",
+   "id": "e00ku",
    "desde": 29.2,
    "hasta": 34,
    "oculto": false,
@@ -1388,7 +1388,7 @@
    "tamanoMovil": 0.8
   },
   {
-   "id": "e00kq",
+   "id": "e00kv",
    "desde": 29.4,
    "hasta": 34,
    "oculto": false,
@@ -1416,7 +1416,7 @@
    "tamanoMovil": 0.8
   },
   {
-   "id": "e00kr",
+   "id": "e00kw",
    "desde": 30.6,
    "hasta": 34,
    "oculto": false,
@@ -1438,7 +1438,7 @@
    "bandera": "USA"
   },
   {
-   "id": "e00ks",
+   "id": "e00kx",
    "desde": 30.75,
    "hasta": 34,
    "oculto": false,
@@ -1460,7 +1460,7 @@
    "bandera": "USA"
   },
   {
-   "id": "e00kt",
+   "id": "e00ky",
    "desde": 30.9,
    "hasta": 34,
    "oculto": false,
@@ -1482,7 +1482,7 @@
    "bandera": "GBR"
   },
   {
-   "id": "e00ku",
+   "id": "e00kz",
    "desde": 31.05,
    "hasta": 34,
    "oculto": false,
@@ -1504,7 +1504,7 @@
    "bandera": "CAN"
   },
   {
-   "id": "e00kv",
+   "id": "e00l0",
    "desde": 31.2,
    "hasta": 34,
    "oculto": false,
@@ -1526,7 +1526,7 @@
    "bandera": "GBR"
   },
   {
-   "id": "e00kw",
+   "id": "e00l1",
    "desde": 29.2,
    "hasta": 34,
    "oculto": false,
@@ -1545,7 +1545,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00kx",
+   "id": "e00l2",
    "desde": 34.6,
    "hasta": null,
    "oculto": false,
@@ -1561,7 +1561,7 @@
    "bando": "URSS (aliada desde 1941)"
   },
   {
-   "id": "e00ky",
+   "id": "e00l3",
    "desde": 34.6,
    "hasta": null,
    "oculto": false,
@@ -1577,7 +1577,7 @@
    "bando": "Aliados occidentales"
   },
   {
-   "id": "e00kz",
+   "id": "e00l4",
    "desde": 34.6,
    "hasta": null,
    "oculto": false,
@@ -1593,7 +1593,7 @@
    "bando": "Aliados occidentales"
   },
   {
-   "id": "e00l0",
+   "id": "e00l5",
    "desde": 36.2,
    "hasta": null,
    "oculto": false,
@@ -1609,7 +1609,7 @@
    "bando": "Alemania vencida (1945)"
   },
   {
-   "id": "e00l1",
+   "id": "e00l6",
    "desde": 34.8,
    "hasta": null,
    "oculto": false,
@@ -1640,7 +1640,7 @@
    "anchoKm": 70
   },
   {
-   "id": "e00l2",
+   "id": "e00l7",
    "desde": 35.2,
    "hasta": null,
    "oculto": false,
@@ -1660,7 +1660,7 @@
      52.52
     ]
    ],
-   "color": "#4F7DBA",
+   "color": "#9E1B32",
    "grosor": 4,
    "discontinua": true,
    "flecha": true,
@@ -1671,7 +1671,7 @@
    "anchoKm": 70
   },
   {
-   "id": "e00l3",
+   "id": "e00l8",
    "desde": 38,
    "hasta": 40.6,
    "oculto": false,

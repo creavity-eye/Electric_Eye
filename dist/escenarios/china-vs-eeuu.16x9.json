@@ -803,8 +803,8 @@
    "tipo": "texto",
    "nombre": "Estrecho de Malaca",
    "en": [
-    98.6,
-    6
+    99.4,
+    4.4
    ],
    "texto": "Estrecho de Malaca",
    "tamano": 20,
@@ -827,7 +827,7 @@
     "SGP",
     "IDN"
    ],
-   "color": "#9E1B32",
+   "color": "#9A9084",
    "fundido": 0.5
   },
   {
@@ -882,8 +882,8 @@
    "tipo": "texto",
    "nombre": "Base china (2017)",
    "en": [
-    42.85,
-    12.15
+    42.9,
+    11.7
    ],
    "texto": "Base china (2017)",
    "tamano": 18,

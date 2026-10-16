@@ -318,7 +318,14 @@ for (const esc of ESCENARIOS) {
       // punto sin etiqueta y un texto de 12 px debajo.
       if (vertical && e.tipo === 'pin' && e.texto && (e.estilo === 'punto' || e.estilo === 'pulso')) {
         const punto = {...e, etiqueta: 'ninguna'};
-        const rotulo = {tipo: 'texto', en: [e.en[0], e.en[1] - 0.09], texto: e.texto, tamano: 12, desde: e.desde, hasta: e.hasta ?? null};
+        // Bajada del rótulo: unos 14 px CSS en pantalla según el zoom, la latitud y la inclinación del plano (mínimo 0,09°).
+        // Una bajada fija de 0,09° valía de cerca, pero a zoom 3,7 el texto caía encima del punto (Moscú en guerra-fria-1991
+        // y urss-1991) y a 5,9 lo cruzaba (Matsu en taiwan).
+        const vista = vistaAprox(p.camara, e.desde);
+        const z = vista?.zoom ?? 6.3;
+        const pxGrado = ((512 * 2 ** z) / 360 / Math.cos(e.en[1] * Math.PI / 180)) * Math.cos((vista?.inclinacion ?? 60) * Math.PI / 180);
+        const baja = +Math.max(0.09, 14 / pxGrado).toFixed(3);
+        const rotulo = {tipo: 'texto', en: [e.en[0], +(e.en[1] - baja).toFixed(3)], texto: e.texto, tamano: 12, desde: e.desde, hasta: e.hasta ?? null};
         for (const x of [punto, rotulo]) p.elementos.push(...[completar(limpio(x), p, avisos)].flat());
         continue;
       }

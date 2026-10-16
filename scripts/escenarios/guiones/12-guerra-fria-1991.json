@@ -404,8 +404,8 @@
     "locucion": "En agosto, un golpe de Estado en Moscú fracasa en tres días.",
     "camara": {
      "centro": [
-      33,
-      53.5
+      35.5,
+      54
      ],
      "zoom": [
       3.7,
@@ -420,7 +420,8 @@
     },
     "elementos": [
      "23.0 s · fecha: AGO 1991",
-     "23.4 s · pin (bloque): Moscú · golpe fallido"
+     "23.4 s · pin (bloque): Moscú",
+     "23.8 s · texto: Golpe fallido"
     ]
    },
    {
