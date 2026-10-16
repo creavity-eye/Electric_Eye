@@ -115,6 +115,10 @@ const INSTRUCCIONES = [
   've un defecto visible de gravedad 3), sin equipo de agentes y',
   'como mucho una hoja de contactos antes de exportar; revisar_proyecto hasta "Sin fallos" y revisar_video del vídeo entero',
   'siguen siendo obligatorios, y en el informe di qué mejorarías con otra versión.',
+  'Ciudades reales (un plano a escala de calle: París, Nueva York, Tokio…): configurar_estilo({opciones: {ciudad3d: true}}) y',
+  'cámara a zoom 14–16,5 con inclinación 55–65°: salen los edificios de OpenStreetMap con su altura, calles, puentes, agua y',
+  'parques, y los monumentos 3D en su sitio real (torre-eiffel, empire-state, capitolio, tokyo-skytree, ping-an…). De noche:',
+  'ciudadNoche: true. Por debajo de z13 no hay edificios: no la actives para planos de país. La fuente lleva «© OpenStreetMap contributors».',
 ].join(' ');
 
 const INSTRUCCIONES_ARCHIVO = join(dirname(CONFIG_MCP), 'instrucciones.txt');

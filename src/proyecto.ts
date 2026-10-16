@@ -441,6 +441,17 @@ export type OpcionesEstilo = {
   tipografia?: string;
   /** Atlas: textos de la pieza en placa oscura con letra clara (por defecto) o, con false, tumbados con halo. */
   textosPlaca?: boolean;
+  /**
+   * Ciudad real en 3D a partir de z13 (src/ciudad3d.ts): edificios de OpenStreetMap extruidos con su altura, calles,
+   * puentes, agua y parques de las teselas de OpenFreeMap, y los monumentos 3D en su sitio (src/hitos3d.ts).
+   */
+  ciudad3d?: boolean;
+  /** Ciudad 3D de noche (ventanas encendidas, alumbrado). Sin él, de noche solo en los estilos «noche» y «luces». */
+  ciudadNoche?: boolean;
+  /** Monumentos 3D sobre la ciudad (por defecto, sí, los que tengan modelo). */
+  hitos3d?: boolean;
+  /** Monumentos que no se ponen (claves de src/hitos3d.ts, p. ej. ['torre-eiffel']): queda el edificio de OSM. */
+  hitosFuera?: string[];
   idioma: 'es' | 'en';
 };
 

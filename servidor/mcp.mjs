@@ -717,7 +717,12 @@ servidor.registerTool('nuevo_proyecto', {
 servidor.registerTool('configurar_estilo', {
   title: 'Configurar estilo', description: 'Cambia estilo y opciones (globo, relieve, terreno3d, exageracion, rios, mares, ciudades, provincias, etiquetasPaises, grano, vineta, desenfoque, etalonaje, idioma, ' +
     'ocultarRotulos: lista de ISO-3, entidades de época o ciudades cuyo rótulo automático no se pinta, p. ej. ["VNM", "North Vietnam", "Moscú"]; ' +
-    'pon tú un texto en su lugar si hace falta), duración, fps, fuente o tipografia (juego de letra de los rótulos de la pieza).',
+    'pon tú un texto en su lugar si hace falta), duración, fps, fuente o tipografia (juego de letra de los rótulos de la pieza). ' +
+    'Ciudad real en 3D (planos a escala de calle, zoom 14–16,5, inclinación 55–65°): opciones.ciudad3d: true pone los edificios de ' +
+    'OpenStreetMap con su altura real, calles, puentes, agua y parques (OpenFreeMap, cualquier ciudad del mundo; nada por debajo ' +
+    'de z13) y los monumentos 3D en su sitio (torre-eiffel, empire-state, capitolio, casa-blanca, tokyo-skytree, ping-an, ' +
+    'burj-khalifa, big-ben, coliseo, sagrada-familia…, los que tengan modelo); ciudadNoche: true, ventanas encendidas y alumbrado; ' +
+    'hitos3d: false los quita; hitosFuera: ["torre-eiffel"] quita uno.',
   inputSchema: {
     estilo: z.enum(['atlas', 'documental', 'geopolitico', 'realista', 'noche', 'luces', 'minimal', 'satelite', 'calles']).optional(),
     opciones: z.record(z.any()).optional().describe('Opciones del estilo. ocultarRotulos: string[] (ISO-3, entidad de época o ciudad). ' +
@@ -735,6 +740,11 @@ servidor.registerTool('configurar_estilo', {
   if (a.estilo) p.estilo = a.estilo;
   if (a.tipografia) a.opciones = {...(a.opciones ?? {}), tipografia: a.tipografia};
   if (a.opciones) Object.assign(p.opciones, a.opciones);
+  // Ciudad 3D: datos de OpenStreetMap, con su atribución obligatoria en la línea de fuente del vídeo.
+  if (p.opciones.ciudad3d && !/openstreetmap/i.test(a.fuente ?? p.fuente ?? '')) {
+    p.fuente = [a.fuente ?? p.fuente, '© OpenStreetMap contributors'].filter(Boolean).join(' · ');
+    a.fuente = p.fuente;
+  }
   if (a.duracion) p.duracion = a.duracion;
   if (a.fps) p.fps = a.fps;
   if (a.fuente != null) p.fuente = a.fuente;

@@ -17,6 +17,7 @@ import {aplicarElementos, precargarGeometrias, precargarImagenes, registrarImage
 import {precargarTematicas} from './tematicas';
 import {precargarEpocas} from './epocas';
 import {construirEstilo, escalaPuntos, fijarDetalleRelieve, paletaDe} from './estilos';
+import {prepararCiudad3d} from './ciudad3d';
 import {cargarFuentes, componerMapa, pintarOverlay} from './overlay';
 import {esReflejo, medirReflejo} from './reflejo';
 import type {Proyecto} from './proyecto';
@@ -250,6 +251,7 @@ class Renderizador {
     if (q.get('antes') !== '1' && q.get('alinear') !== '1') pintarSiempreEnMovimiento(this.map);
     if (q.get('dibujarSiempre') !== '1') this.dibujarSoloListo();
     registrarImagenes(this.map);
+    prepararCiudad3d(this.map);
     // Una tesela que falla (red, CORS) dispara 'error' pero no impide renderizar: solo se registra.
     this.map.on('error', (e) => console.warn('[exportar]', e.error?.message ?? e));
     await new Promise<void>((ok, mal) => {
