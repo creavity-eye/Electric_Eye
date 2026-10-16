@@ -136,7 +136,7 @@ const ASPECTO: Record<AspectoCiudad, Aspecto> = {
     arbolesCalle: 0.6, arbolesParque: 1, verdes: ['#67854F', '#72905A', '#5E7C4B', '#7E985C'],
   },
   mediterranea: {
-    muros: ['#F1E8D7', '#ECDCC0', '#E9D3B0', '#F4EEE3', '#E4CDAA'], techos: ['#BC7A60', '#B07059', '#C48C72'],
+    muros: ['#F1E8D7', '#ECDCC0', '#E9D3B0', '#F4EEE3', '#E4CDAA'], techos: ['#B07C66', '#A6735F', '#BA8D78'],
     banda: 1.4, cornisa: 0, bajos: '#C2B194', alto: '#ECE7DE', vidrio: '#A9BCC4',
     arbolesCalle: 0.45, arbolesParque: 0.9, verdes: ['#748A4E', '#6B8150', '#81955A', '#5F7848'],
   },

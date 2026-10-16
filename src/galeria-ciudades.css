@@ -35,7 +35,8 @@
 .ciu-hito.con-3d { color: var(--texto); border-color: color-mix(in srgb, var(--acento) 45%, var(--borde)); background: color-mix(in srgb, var(--acento) 8%, var(--panel)); }
 .ciu-hito b { font-size: 9px; font-weight: 800; letter-spacing: .04em; color: #fff; background: var(--acento); border-radius: 3px; padding: 0 3px; line-height: 13px; }
 .ciu-acciones { gap: 6px; }
-.ciu-acciones button { padding: 7px 6px; font-size: 13px; }
+.ciu-acciones button { padding: 7px 4px; font-size: 12.5px; }
+.ciu-acciones > .ciu-noche { flex: 1.35; }
 .ciu-noche { background: #1C2230; color: #F1E6CF; border-color: #1C2230; }
 .ciu-noche:hover { background: #283146; border-color: #283146; color: #FFF3DC; }
 .ciu-pie { margin: 22px 0 0; font-size: 12px; }

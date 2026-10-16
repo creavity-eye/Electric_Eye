@@ -226,7 +226,7 @@ class CapaHitos implements CustomLayerInterface {
       p.raiz.position.set(c.x - o.x, -(c.y - o.y), c.z);
       p.raiz.scale.set(m, m, m * crecer);
       p.raiz.visible = true;
-      (p.halo.material as THREE.MeshBasicMaterial).opacity = deNoche ? 1 : 0.55;
+      (p.halo.material as THREE.MeshBasicMaterial).opacity = deNoche ? 0.5 : 0.45;
     }
     this.renderer.resetState();
     this.renderer.render(this.escena, this.camara);
