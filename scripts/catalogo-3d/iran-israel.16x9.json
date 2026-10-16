@@ -1,0 +1,572 @@
+{
+ "version": 1,
+ "esquema": 2,
+ "id": "ejemplo-iran-israel",
+ "creado": "2026-10-16T00:00:00.000Z",
+ "nombre": "Irán–Israel (catálogo 3D)",
+ "ancho": 1920,
+ "alto": 1080,
+ "fps": 30,
+ "duracion": 24,
+ "estilo": "atlas",
+ "opciones": {
+  "relieve": true,
+  "terreno3d": false,
+  "exageracion": 1.4,
+  "globo": false,
+  "etiquetasPaises": true,
+  "soloHistoria": true,
+  "modelos3d": true,
+  "ciudades": true,
+  "rios": false,
+  "provincias": false,
+  "mares": true,
+  "colorearPaises": false,
+  "grano": 0,
+  "vineta": 0.45,
+  "desenfoque": 0.5,
+  "etalonaje": 0,
+  "idioma": "es"
+ },
+ "fuente": "Natural Earth · Piezas: catálogo 3D de Electric Eye (esquema)",
+ "preset": null,
+ "marca": null,
+ "camara": [
+  {
+   "id": "k0",
+   "t": 0,
+   "centro": [
+    41.5,
+    32.6
+   ],
+   "zoom": 4.75,
+   "rumbo": 8,
+   "inclinacion": 50,
+   "curva": "lineal",
+   "vuelo": false
+  },
+  {
+   "id": "k1",
+   "t": 5.99,
+   "centro": [
+    41.2,
+    32.5
+   ],
+   "zoom": 4.85,
+   "rumbo": 4,
+   "inclinacion": 50,
+   "curva": "lineal",
+   "vuelo": false
+  },
+  {
+   "id": "k2",
+   "t": 6,
+   "centro": [
+    47,
+    33.75
+   ],
+   "zoom": 6.9,
+   "rumbo": -18,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false,
+   "corte": true
+  },
+  {
+   "id": "k3",
+   "t": 11.99,
+   "centro": [
+    46.95,
+    33.8
+   ],
+   "zoom": 7,
+   "rumbo": -22,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false
+  },
+  {
+   "id": "k4",
+   "t": 12,
+   "centro": [
+    34.95,
+    31.98
+   ],
+   "zoom": 7.35,
+   "rumbo": 20,
+   "inclinacion": 60,
+   "curva": "lineal",
+   "vuelo": false,
+   "corte": true
+  },
+  {
+   "id": "k5",
+   "t": 17.99,
+   "centro": [
+    34.97,
+    31.97
+   ],
+   "zoom": 7.45,
+   "rumbo": 24,
+   "inclinacion": 60,
+   "curva": "lineal",
+   "vuelo": false
+  },
+  {
+   "id": "k6",
+   "t": 18,
+   "centro": [
+    36.5,
+    31.75
+   ],
+   "zoom": 5.95,
+   "rumbo": 60,
+   "inclinacion": 55,
+   "curva": "lineal",
+   "vuelo": false,
+   "corte": true
+  },
+  {
+   "id": "k7",
+   "t": 24,
+   "centro": [
+    36.8,
+    31.8
+   ],
+   "zoom": 6.05,
+   "rumbo": 64,
+   "inclinacion": 55,
+   "curva": "lineal",
+   "vuelo": false
+  }
+ ],
+ "elementos": [
+  {
+   "id": "4a0424cb",
+   "desde": 0.3,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "pais",
+   "nombre": "Irán",
+   "iso": "IRN",
+   "color": "#E29D64",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6,
+   "bando": "Irán"
+  },
+  {
+   "id": "cb7fb7c4",
+   "desde": 0.3,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "pais",
+   "nombre": "Israel",
+   "iso": "ISR",
+   "color": "#4F7DBA",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6,
+   "bando": "Israel"
+  },
+  {
+   "id": "e7e6f2b3",
+   "desde": 0.6,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "leyenda",
+   "nombre": "Leyenda",
+   "fundido": 0.5
+  },
+  {
+   "id": "0d8091fa",
+   "desde": 0.8,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "ataque",
+   "nombre": "Kheibar Shekan",
+   "modo": "balistico",
+   "origen": [
+    47.07,
+    34.31
+   ],
+   "destino": [
+    34.78,
+    32.08
+   ],
+   "color": "#E29D64",
+   "duracion": 5,
+   "tamano": 1,
+   "fundido": 0.5,
+   "modelo": "fateh-110",
+   "pais": "IRN"
+  },
+  {
+   "id": "262f3d89",
+   "desde": 1.6,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "ataque",
+   "nombre": "Kheibar interceptado",
+   "modo": "interceptado",
+   "origen": [
+    46.6,
+    34.6
+   ],
+   "destino": [
+    35,
+    31.75
+   ],
+   "color": "#E29D64",
+   "duracion": 4.4,
+   "tamano": 1,
+   "fundido": 0.5,
+   "defensa": [
+    34.9,
+    31.6
+   ],
+   "modelo": "fateh-110",
+   "pais": "IRN"
+  },
+  {
+   "id": "042da1e4",
+   "desde": 0.4,
+   "hasta": 12,
+   "oculto": false,
+   "tipo": "ruta",
+   "nombre": "Shahed-136",
+   "puntos": [
+    [
+     47.07,
+     34.31
+    ],
+    [
+     41,
+     33
+    ],
+    [
+     35.2,
+     31.9
+    ]
+   ],
+   "color": "#E29D64",
+   "grosor": 4,
+   "discontinua": true,
+   "flecha": true,
+   "forma": "recta",
+   "trazo": 5.2,
+   "fundido": 0.2,
+   "estilo": "linea",
+   "movil": "shahed",
+   "tamanoMovil": 1.1
+  },
+  {
+   "id": "6101f688",
+   "desde": 6,
+   "hasta": 12,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Fateh-110 (lanzador)",
+   "en": [
+    47.12,
+    33.62
+   ],
+   "texto": "",
+   "color": "#679759",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "fateh-110-tel",
+   "fondo": "color",
+   "tamano": 1,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "pais": "IRN",
+   "rumbo": 255
+  },
+  {
+   "id": "31eaa76c",
+   "desde": 6.2,
+   "hasta": 12,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Shahab-3 (lanzador)",
+   "en": [
+    46.55,
+    33.92
+   ],
+   "texto": "",
+   "color": "#679759",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "shahab-3-tel",
+   "fondo": "color",
+   "tamano": 1,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "pais": "IRN",
+   "rumbo": 250
+  },
+  {
+   "id": "fb6c275b",
+   "desde": 6.4,
+   "hasta": 12,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Zulfiqar-3 (carro de combate)",
+   "en": [
+    47.5,
+    33.95
+   ],
+   "texto": "",
+   "color": "#679759",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "zulfiqar-3",
+   "fondo": "color",
+   "tamano": 1,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "pais": "IRN",
+   "rumbo": 240
+  },
+  {
+   "id": "2ed8a490",
+   "desde": 6.3,
+   "hasta": 12,
+   "oculto": false,
+   "tipo": "ruta",
+   "nombre": "Shahed (oleada)",
+   "puntos": [
+    [
+     47.3,
+     33.45
+    ],
+    [
+     45.2,
+     33.5
+    ]
+   ],
+   "color": "#E29D64",
+   "grosor": 4,
+   "discontinua": true,
+   "flecha": true,
+   "forma": "arco",
+   "trazo": 6,
+   "fundido": 0.2,
+   "estilo": "linea",
+   "movil": "shahed",
+   "tamanoMovil": 1.2
+  },
+  {
+   "id": "025ca299",
+   "desde": 12,
+   "hasta": 18,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Cúpula de Hierro (lanzador)",
+   "en": [
+    34.68,
+    31.78
+   ],
+   "texto": "",
+   "color": "#679759",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "cupula-lanzador",
+   "fondo": "color",
+   "tamano": 1,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 60
+  },
+  {
+   "id": "d86a6e75",
+   "desde": 12.1,
+   "hasta": 18,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Cúpula de Hierro (radar EL/M-2084)",
+   "en": [
+    34.8,
+    31.68
+   ],
+   "texto": "",
+   "color": "#679759",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "cupula-radar",
+   "fondo": "color",
+   "tamano": 1,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 60
+  },
+  {
+   "id": "909925ac",
+   "desde": 12.2,
+   "hasta": 18,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Arrow 3 (lanzador)",
+   "en": [
+    34.82,
+    32.02
+   ],
+   "texto": "",
+   "color": "#679759",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "arrow-3",
+   "fondo": "color",
+   "tamano": 1,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "pais": "ISR",
+   "rumbo": 70
+  },
+  {
+   "id": "cf3b77e5",
+   "desde": 12.3,
+   "hasta": 18,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Merkava Mk IV (carro de combate)",
+   "en": [
+    34.66,
+    31.45
+   ],
+   "texto": "",
+   "color": "#679759",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "merkava-4",
+   "fondo": "color",
+   "tamano": 1,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "pais": "ISR",
+   "rumbo": 230
+  },
+  {
+   "id": "1a62c843",
+   "desde": 12.5,
+   "hasta": 18,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Cúpula de la Roca",
+   "en": [
+    35.235278,
+    31.778056
+   ],
+   "texto": "",
+   "color": "#679759",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "cupula-de-la-roca",
+   "fondo": "color",
+   "tamano": 1,
+   "fundido": 0.2,
+   "forma": "unidad"
+  },
+  {
+   "id": "215e216a",
+   "desde": 18,
+   "hasta": 24,
+   "oculto": false,
+   "tipo": "ruta",
+   "nombre": "F-35I (1)",
+   "puntos": [
+    [
+     35.01,
+     31.21
+    ],
+    [
+     39.5,
+     32.4
+    ]
+   ],
+   "color": "#4F7DBA",
+   "grosor": 4,
+   "discontinua": true,
+   "flecha": true,
+   "forma": "arco",
+   "trazo": 5.5,
+   "fundido": 0.2,
+   "estilo": "linea",
+   "movil": "avion",
+   "tamanoMovil": 1.2
+  },
+  {
+   "id": "2863d38b",
+   "desde": 18.4,
+   "hasta": 24,
+   "oculto": false,
+   "tipo": "ruta",
+   "nombre": "F-35I (2)",
+   "puntos": [
+    [
+     35.08,
+     31.32
+    ],
+    [
+     39.3,
+     31.7
+    ]
+   ],
+   "color": "#4F7DBA",
+   "grosor": 4,
+   "discontinua": true,
+   "flecha": true,
+   "forma": "arco",
+   "trazo": 5.5,
+   "fundido": 0.2,
+   "estilo": "linea",
+   "movil": "avion",
+   "tamanoMovil": 1.2
+  },
+  {
+   "id": "73d3c7fb",
+   "desde": 19,
+   "hasta": 24,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    38.9,
+    33.05
+   ],
+   "texto": "F-35I responden",
+   "tamano": 18,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "8dd60dc3",
+   "desde": 18,
+   "hasta": 24,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Sa'ar 6 (corbeta)",
+   "en": [
+    34.5,
+    32
+   ],
+   "texto": "",
+   "color": "#679759",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "saar-6",
+   "fondo": "color",
+   "tamano": 1,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "pais": "ISR",
+   "rumbo": 20
+  }
+ ]
+}

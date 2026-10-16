@@ -11,6 +11,7 @@ import {McpServer} from '@modelcontextprotocol/sdk/server/mcp.js';
 import {StdioServerTransport} from '@modelcontextprotocol/sdk/server/stdio.js';
 import {z} from 'zod';
 import {carpetaRevision, iniciarPuente, puenteActivo, PUERTO, PUERTO_WEB} from './puente.mjs';
+import {avisoPais, buscarModelos, exigirModelo, fichaCorta, parecidasA, PIEZAS, resolverModelo, resolverPaisCatalogo, resumenCatalogo} from './catalogo3d.mjs';
 import {anchoFichaPx, avisosCamara, BANDOS, CAMARA, colorDe, ESCALA_FICHA_GRANDE, hileraDeFichas, ICONOS_EMBLEMA, montarPlanos,
   planosDe, repartir, rotuloDe, sitioLider, vistaAprox} from './direccion.mjs';
 
@@ -112,6 +113,20 @@ const resolverIso = (pais) => {
   if (!r) throw new Error(`No encuentro el país "${pais}".`);
   return r;
 };
+/** ISO-3 de un país por código o nombre (catálogo 3D primero: «Irán», «Israel», «EE. UU.»). */
+const isoDe = (pais) => resolverPaisCatalogo(pais) ?? resolverIso(String(pais)).iso;
+/**
+ * Pieza 3D de un elemento (ficha unidad, ruta con móvil, tráfico, ataque): valida el nombre (error claro si no existe),
+ * fija el país de la pintura (el dado, el de la bandera o el de origen) y avisa si ese país no la usa.
+ */
+const piezaDe = (nombre, pais, ctx, campo) => {
+  const pz = exigirModelo(nombre, campo);
+  const iso = pais ? isoDe(pais) : null;
+  const aviso = avisoPais(pz, iso);
+  if (aviso) ctx.avisos.push(aviso);
+  return {pz, pais: pz.pintura ? (iso ?? pz.origen) : undefined};
+};
+
 const coords = (e, campo = 'en') => {
   if (Array.isArray(e[campo])) return e[campo];
   if (e.lugar) return resolverLugar(e.lugar).centro;
@@ -328,7 +343,30 @@ const resolverCategorias = (c, pedidas) => {
  * cámara del proyecto sirve para colocar fichas a la escala del plano; avisos y créditos vuelven a la herramienta.
  * Devuelve un elemento o una lista (hilera).
  */
-const completar = async (e, ctx = {p: {camara: [], estilo: 'atlas'}, avisos: [], creditos: [], notas: []}) => {
+/** Unidad que viaja por una ruta: pieza del catálogo validada y con la pintura de su país. */
+/** Proyectil de un ataque: misil o dron del catálogo (Fateh-110/Kheibar, Shahed, Tomahawk…), con su pintura. */
+const proyectilDe = (e, modo, ctx) => {
+  const {pz, pais} = piezaDe(e.modelo, e.pais, ctx, 'modelo');
+  if (!['balistico', 'crucero', 'interceptado'].includes(modo)) {
+    ctx.avisos.push(`Ataque ${modo}: el modelo «${pz.nombre}» no se usa (solo en balistico, crucero e interceptado).`);
+  }
+  if (!pz.vuela || !['misil', 'dron'].includes(pz.tipo)) {
+    throw new Error(`«${pz.nombre}» no es un misil ni un dron: el proyectil de un ataque debe serlo (p. ej. fateh-110, shahed, ` +
+      'tomahawk, kalibr). Para el lanzador, pon una ficha unidad en el origen.');
+  }
+  return {modelo: pz.clave, ...(pais ? {pais} : {})};
+};
+
+const movilDe = (e, ctx) => {
+  const r = resolverModelo(e.movil);
+  // Emojis y figuras planas de siempre (sin modelo 3D): se quedan como estaban.
+  if (!r && /^\p{Extended_Pictographic}/u.test(String(e.movil))) return {movil: String(e.movil), tamanoMovil: e.tamanoMovil ?? 1};
+  const {pz, pais} = piezaDe(e.movil, e.paisMovil ?? e.pais, ctx, 'movil');
+  if (pz.familia === 'monumento') throw new Error(`«${pz.nombre}» es un monumento: no puede viajar por una ruta.`);
+  return {movil: pz.clave, tamanoMovil: e.tamanoMovil ?? 1, ...(pais ? {paisMovil: pais} : {})};
+};
+
+export const completar = async (e, ctx = {p: {camara: [], estilo: 'atlas'}, avisos: [], creditos: [], notas: []}) => {
   const base = {id: randomUUID().slice(0, 8), desde: e.desde ?? 0, hasta: e.hasta ?? null, oculto: false};
   const atlas = (ctx.p.estilo ?? 'atlas') === 'atlas';
   const extrasFicha = (x) => ({...(x.rumbo != null ? {rumbo: Number(x.rumbo)} : {}),
@@ -347,9 +385,24 @@ const completar = async (e, ctx = {p: {camara: [], estilo: 'atlas'}, avisos: [],
         fundido: e.fundido ?? 0.3, ...(Array.isArray(e.limite) && e.limite.length >= 2 ? {limite: e.limite} : {}),
         ...(e.trama ? {trama: true, ...(e.color2 ? {color2: color(e.color2, BANDOS.adversario)} : {})} : {})};
     }
+    case 'modelo': case 'pieza': case 'unidad':
+      // Pieza 3D del catálogo (arsenal por país, civil o monumento): una ficha de forma «unidad».
+      return completar({...e, tipo: 'ficha', forma: 'unidad', icono: e.modelo ?? e.icono}, ctx);
     case 'ficha': {
       const forma = ['peana', 'unidad'].includes(e.forma) ? e.forma : 'hexagono';
       if (atlas && forma === 'peana') ctx.avisos.push('Peana en el atlas: CaspianReport usa fichas hexagonales de pie, sin peana.');
+      if (forma === 'unidad') {
+        const {pz, pais} = piezaDe(e.modelo ?? e.icono ?? 'barco', e.pais ?? e.bandera, ctx, 'icono');
+        // Monumento sin sitio: en su posición real. Militar sin sitio: junto a la capital de su país.
+        let en = Array.isArray(e.en) ? e.en : e.lugar ? resolverLugar(e.lugar).centro : pz.en ?? null;
+        if (!en && pais) en = capitalDe(pais)?.centro ?? null;
+        if (!en) throw new Error(`Di dónde va «${pz.nombre}»: "en" [lon, lat] o "lugar".`);
+        const rumbo = e.rumbo ?? pz.rumbo;
+        return {...base, tipo: 'pin', nombre: e.nombre ?? pz.nombre, en, texto: e.texto ?? '', color: color(e.color, BANDOS.aliado),
+          estilo: 'ficha', etiqueta: e.etiqueta ?? (e.texto ? 'papel' : 'ninguna'), icono: pz.clave, fondo: 'color',
+          tamano: e.tamano ?? 1, fundido: e.fundido ?? 0.2, forma, ...(pais ? {pais} : {}), ...(rumbo != null ? {rumbo: Number(rumbo)} : {}),
+          ...(e.bandera ? {bandera: resolverIso(e.bandera).iso} : {})};
+      }
       return {...base, tipo: 'pin', nombre: e.nombre ?? 'Ficha', en: coords(e), texto: e.texto ?? '', color: color(e.color, BANDOS.aliado),
         estilo: 'ficha', etiqueta: e.etiqueta ?? (e.texto ? 'papel' : 'ninguna'), icono: e.icono ?? '🪖', fondo: e.fondo ?? 'color',
         tamano: e.tamano ?? 1, fundido: e.fundido ?? 0.2, forma, ...extrasFicha(e),
@@ -470,7 +523,7 @@ const completar = async (e, ctx = {p: {camara: [], estilo: 'atlas'}, avisos: [],
         discontinua: e.discontinua ?? true, flecha: e.flecha ?? true, forma: e.forma ?? (puntos.length === 2 ? 'arco' : 'recta'),
         trazo: e.trazo ?? 2, fundido: e.fundido ?? 0.2, estilo: e.estilo === 'ataque' ? 'ataque' : 'linea',
         ...(e.estilo === 'ataque' ? {anchoKm: e.anchoKm ?? 60} : {}),
-        ...(e.movil ? {movil: String(e.movil), tamanoMovil: e.tamanoMovil ?? 1} : {})};
+        ...(e.movil ? movilDe(e, ctx) : {})};
     }
     case 'texto':
       return {...base, tipo: 'texto', nombre: e.nombre ?? 'Texto', en: coords(e), texto: e.texto ?? '', tamano: e.tamano ?? 26,
@@ -501,6 +554,12 @@ const completar = async (e, ctx = {p: {camara: [], estilo: 'atlas'}, avisos: [],
         posicion: ['izquierda', 'derecha', 'centro'].includes(e.posicion) ? e.posicion : 'derecha', crece: e.crece ?? 1.5,
         color: color(e.color, BANDOS.bloque), hasta: e.hasta ?? (base.desde + 4), fundido: e.fundido ?? 0.4};
     case 'trafico': {
+      const modeloTrafico = (x, c) => {
+        if (!x.modelo || x.modelo === 'mixto') return {modelo: 'mixto'};
+        const {pz, pais} = piezaDe(x.modelo, x.pais, c, 'modelo');
+        if (pz.familia === 'monumento') throw new Error(`«${pz.nombre}» es un monumento: no puede circular por un corredor.`);
+        return {modelo: pz.clave, ...(pais ? {pais} : {})};
+      };
       const puntos = (e.puntos ?? e.lugares ?? []).map((q) => (Array.isArray(q) ? q : resolverLugar(q).centro));
       if (puntos.length < 2) throw new Error('El tráfico necesita al menos dos puntos o lugares (el corredor).');
       // Barcos por longitud del corredor: ~1 cada 45 km (un estrecho corto no se vuelve una cadena; un corredor largo
@@ -513,7 +572,7 @@ const completar = async (e, ctx = {p: {camara: [], estilo: 'atlas'}, avisos: [],
       }
       return {...base, tipo: 'trafico', nombre: e.nombre ?? 'Tráfico', puntos, barcos: e.barcos ?? (/destructor|portaaviones|fragata|submarino|^barco$/.test(e.modelo ?? '') ? Math.max(2, Math.min(5, Math.round(km / 150))) : Math.max(3, Math.min(16, Math.round(km / 90)))), vuelta: e.vuelta ?? 24,
         sentido: e.sentido === 'ida' ? 'ida' : 'ambos', color: color(e.color, '#2E6F8E'), anchoKm: e.anchoKm ?? 25,
-        modelo: e.modelo ?? 'mixto', tamano: e.tamano ?? 0.85, carril: e.carril ?? true, fundido: e.fundido ?? 0.8};
+        tamano: e.tamano ?? 0.85, carril: e.carril ?? true, fundido: e.fundido ?? 0.8, ...modeloTrafico(e, ctx)};
     }
     case 'titulo':
       return {...base, tipo: 'titulo', nombre: e.nombre ?? 'Título', texto: e.texto ?? '', subtitulo: e.subtitulo ?? '',
@@ -595,7 +654,8 @@ const completar = async (e, ctx = {p: {camara: [], estilo: 'atlas'}, avisos: [],
         ...(e.apogeoKm != null ? {apogeoKm: Number(e.apogeoKm)} : {}),
         ...(Array.isArray(e.paso) ? {paso: e.paso.map((q) => punto(q))} : {}),
         ...(e.defensa ? {defensa: punto(e.defensa)} : {}),
-        ...(modo === 'cupula' ? {cantidad: Math.min(12, Math.max(1, Math.round(e.cantidad ?? 6)))} : {})};
+        ...(modo === 'cupula' ? {cantidad: Math.min(12, Math.max(1, Math.round(e.cantidad ?? 6)))} : {}),
+        ...(e.modelo ? proyectilDe(e, modo, ctx) : {})};
     }
     case 'leyenda':
       // Una sola por pieza: explica cada color con el «bando» de los países resaltados (overlay y epocas.ts).
@@ -637,11 +697,15 @@ const servidor = new McpServer({name: 'electric-eye', version: '1.0.0'}, {
 
 const elemento = z.object({
   tipo: z.enum(['pais', 'territorio', 'frente', 'ficha', 'hilera', 'lider', 'emblema', 'pin', 'ruta', 'texto', 'zona', 'titulo', 'columna',
-    'recorte', 'grafico', 'foco', 'trafico', 'situacion', 'cifra', 'apagon', 'capa', 'leyenda', 'ataque']),
+    'recorte', 'grafico', 'foco', 'trafico', 'situacion', 'cifra', 'apagon', 'capa', 'leyenda', 'ataque', 'modelo']),
 }).passthrough().describe('Elemento. Campos según tipo (ver guia_de_direccion). Lugares por nombre ("lugar") o [lon, lat] ("en"). ' +
   'ataque: modo balistico|crucero|interceptado|impacto|lanzamiento|cupula, origen y destino ([lon, lat] o lugar), color/bando ' +
   'del que dispara, duracion (s de vuelo), opcionales apogeoKm, paso (crucero), defensa (interceptado, cupula), cantidad (cupula). ' +
-  'leyenda (sin más campos que desde): explica cada color con el "bando" de cada país resaltado; ponla siempre que haya colores.');
+  'leyenda (sin más campos que desde): explica cada color con el "bando" de cada país resaltado; ponla siempre que haya colores. ' +
+  'modelo: pieza 3D del catálogo (buscar_modelos_3d): modelo (clave o nombre: "f-35i", "kheibar", "type-055", "burj-khalifa"), ' +
+  'pais (ISO-3 o nombre: la pintura del arsenal de ese país), en o lugar (un monumento sin ellos va a su sitio real), rumbo, ' +
+  'tamano, color (bando). Las mismas piezas valen en ruta.movil (+ paisMovil), trafico.modelo (+ pais) y ataque.modelo ' +
+  '(+ pais; solo misiles y drones). Un modelo que no existe da error con las piezas parecidas.');
 
 servidor.registerTool('guia_de_direccion', {
   title: 'Guía de dirección', description: 'Reglas de estilo, ritmo y cámara de Electric Eye, y el formato de cada elemento. Léela antes de dirigir.',
@@ -862,7 +926,7 @@ const cruceTierra = (puntos, lateralKm = 0) => {
   return null;
 };
 const avisosMar = (elementos) => elementos.flatMap((e) => {
-  const maritimo = e.tipo === 'trafico' || (e.tipo === 'ruta' && e.movil && BUQUES.test(e.movil));
+  const maritimo = e.tipo === 'trafico' || (e.tipo === 'ruta' && e.movil && (BUQUES.test(e.movil) || resolverModelo(e.movil)?.pieza?.naval));
   if (!maritimo) return [];
   const c = cruceTierra(e.puntos, e.tipo === 'trafico' ? (e.anchoKm ?? 25) * 0.5 : 0);
   return c ? [`"${e.nombre}" (${e.id}) cruza tierra en [${c.en.join(', ')}] (${c.pais}). Añade puntos intermedios por el mar ` +
@@ -980,6 +1044,30 @@ servidor.registerTool('anadir_elementos', {
 }, async ({elementos}) => {
   const p = await proyectoActual();
   return respuestaElementos(await anadir(p, elementos), p);
+});
+
+servidor.registerTool('buscar_modelos_3d', {
+  title: 'Buscar modelos 3D', description: `Catálogo de piezas 3D que el mapa sabe construir (${resumenCatalogo()}). ` +
+    'Busca por texto libre (nombre, sinónimo en español o inglés, tipo o país: «F-35», «Kheibar», «misil iraní», ' +
+    '«portaaviones chino», «Cúpula de Hierro», «Burj Khalifa»), por país (ISO-3 o nombre: lo que usa o fabrica), por tipo ' +
+    '(avion, helicoptero, dron, blindado, buque, submarino, misil, defensa, lanzador, monumento, energia, transporte, ciudad) ' +
+    'y por familia (militar, civil, monumento). Devuelve la clave (para anadir_elementos: tipo modelo, ficha unidad.icono, ' +
+    'ruta.movil, trafico.modelo, ataque.modelo), el nombre, origen y usuarios, medidas reales (m), tamaño en el mapa (tam), ' +
+    'si vuela o es naval, si lleva la pintura del país y, en los monumentos, su posición real. Sin argumentos, el resumen por ' +
+    'familia y tipo.',
+  inputSchema: {texto: z.string().optional(), pais: z.string().optional(), tipo: z.string().optional(),
+    familia: z.enum(['militar', 'civil', 'monumento']).optional(), max: z.number().optional()},
+}, async ({texto: q, pais, tipo, familia, max}) => {
+  if (!q && !pais && !tipo && !familia) {
+    const grupos = {};
+    for (const p of PIEZAS) (grupos[`${p.familia} · ${p.grupo}`] ??= []).push(p.clave);
+    return texto({resumen: resumenCatalogo(), grupos});
+  }
+  const lista = buscarModelos({texto: q, pais, tipo, familia});
+  const tope = Math.max(1, Math.min(80, max ?? 25));
+  return texto({total: lista.length, piezas: lista.slice(0, tope).map(fichaCorta),
+    ...(lista.length > tope ? {nota: `Hay ${lista.length - tope} más: afina la búsqueda o sube "max".`} : {}),
+    ...(!lista.length ? {aviso: 'Nada con esos criterios. Prueba con menos palabras, en inglés, o solo por país o tipo.'} : {})});
 });
 
 servidor.registerTool('listar_capas', {
@@ -1605,6 +1693,23 @@ export const revisarProyecto = (p) => {
         fallos.push(`${n}: el ataque termina en ${fin.toFixed(1)} s y la pieza dura ${p.duracion} s: no se ve llegar (adelanta "desde" o acorta "duracion").`);
       }
       if (p.opciones?.modelos3d === false) fallos.push(`${n}: los modelos 3D están apagados en Opciones: el ataque no se pinta.`);
+    }
+    // Piezas 3D: un nombre que no está en el catálogo se ve como figura plana o no se ve (src/modelos3d.ts).
+    const modelos = [
+      ...(e.tipo === 'pin' && e.estilo === 'ficha' && e.forma === 'unidad' ? [['icono', e.icono ?? 'barco', e.pais]] : []),
+      ...(e.tipo === 'ruta' && e.movil && !/^\p{Extended_Pictographic}/u.test(e.movil) ? [['movil', e.movil, e.paisMovil]] : []),
+      ...(e.tipo === 'trafico' && e.modelo && e.modelo !== 'mixto' ? [['modelo', e.modelo, e.pais]] : []),
+      ...(e.tipo === 'ataque' && e.modelo ? [['modelo', e.modelo, e.pais]] : []),
+    ];
+    for (const [campo, nombre, pais] of modelos) {
+      const r = resolverModelo(nombre);
+      if (!r?.pieza) {
+        const parecidas = parecidasA(nombre, 4).map((x) => x.clave);
+        fallos.push(`${n}: el modelo 3D "${nombre}" (${campo}) no existe en el catálogo: no se verá en 3D.` +
+          (parecidas.length ? ` ¿Querías ${parecidas.join(', ')}?` : ' Búscalo con buscar_modelos_3d.'));
+      } else if (pais && !/^[A-Z]{3}$/.test(pais)) {
+        fallos.push(`${n}: país de la pintura "${pais}" no es un código ISO-3 (IRN, ISR, USA…).`);
+      }
     }
     if (e.tipo === 'texto' && (e.texto ?? '').length > 28) fallos.push(`${n}: rótulo largo (${e.texto.length} letras): sobre el mapa no se lee; acórtalo a 2–4 palabras.`);
   }

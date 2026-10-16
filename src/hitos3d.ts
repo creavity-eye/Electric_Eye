@@ -147,6 +147,16 @@ export const HITOS: Record<string, Hito> = {
     nota: 'eje ≈15° incierto'},
   'harbour-bridge': {nombre: 'Harbour Bridge', ciudad: 'Sídney', en: [151.210833, -33.852222], rumbo: 15, radio: 50, alto: 134,
     nota: 'eje ≈15° incierto; el tablero de OSM es una línea y no se oculta'},
+  // ── Monumentos de src/monumentos-asia-africa.ts que no estaban (posiciones como en src/catalogo3d.ts) ──
+  'palacio-imperial-tokio': {nombre: 'Palacio Imperial (Nijūbashi)', ciudad: 'Tokio', en: [139.7504, 35.6801], rumbo: 0, radio: 110,
+    alto: 30, nota: 'puente Nijūbashi y la puerta; posición ±50 m'},
+  'bank-of-china': {nombre: 'Bank of China Tower', ciudad: 'Hong Kong', en: [114.161389, 22.279167], rumbo: 0, radio: 45, alto: 367.4},
+  ryugyong: {nombre: 'Hotel Ryugyong', ciudad: 'Pionyang', en: [125.730833, 39.036667], rumbo: 0, radio: 90, alto: 330,
+    nota: 'rumbo de las alas incierto'},
+  'torre-milad': {nombre: 'Torre Milad', ciudad: 'Teherán', en: [51.375278, 35.744722], rumbo: 0, radio: 35, alto: 435},
+  'cupula-de-la-roca': {nombre: 'Cúpula de la Roca', ciudad: 'Jerusalén', en: [35.235278, 31.778056], rumbo: 0, radio: 40, alto: 36.4},
+  'piramides-giza': {nombre: 'Pirámides de Guiza', ciudad: 'El Cairo', en: [31.1325, 29.9773], rumbo: 0, radio: 150, alto: 138.5,
+    nota: 'el conjunto de las tres pirámides (centro aproximado, ±100 m); alto, el de la Gran Pirámide'},
 };
 
 /** Otras formas de llamar a los monumentos (sin acentos, en minúsculas). */
@@ -159,6 +169,9 @@ const ALIAS: Record<string, string> = {
   'brandenburger-tor': 'puerta-brandeburgo', fernsehturm: 'torre-tv-berlin', 'hagia-sophia': 'santa-sofia',
   'blue-mosque': 'mezquita-azul', 'giza': 'gran-piramide', 'piramide-keops': 'gran-piramide', 'oriental-pearl': 'perla-oriente',
   'sydney-opera-house': 'opera-sidney', 'christ-the-redeemer': 'cristo-redentor', 'cristo-rei': 'cristo-redentor',
+  // Claves de src/monumentos-asia-africa.ts (catálogo 3D) que aquí tienen otro nombre.
+  'perla-oriental': 'perla-oriente', 'cctv-pekin': 'cctv', 'ciudad-prohibida-tiananmen': 'tiananmen', 'puerta-de-la-india': 'india-gate',
+  'puente-bahia-sidney': 'harbour-bridge',
 };
 
 const normal = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim().replace(/[\s_]+/g, '-');

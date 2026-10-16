@@ -60,10 +60,13 @@ export type ElemRuta = Base & {
   estilo?: 'linea' | 'ataque';
   /** Ancho de la flecha de ataque, en km. */
   anchoKm?: number;
-  /** Unidad que viaja por la ruta mientras se dibuja (dron, shahed, avion, misil, barco…), vista desde arriba. */
+  /** Unidad que viaja por la ruta mientras se dibuja (dron, shahed, avion, misil, barco… o cualquier pieza del catálogo
+   * 3D por clave, nombre o sinónimo: 'su-35', 'F-35I', 'Kheibar'; src/catalogo3d.ts), vista desde arriba. */
   movil?: string;
   /** Tamaño de la unidad que viaja (1 = normal). */
   tamanoMovil?: number;
+  /** País (ISO-3) cuya pintura lleva la unidad que viaja, si es del arsenal por país. */
+  paisMovil?: string;
 };
 
 export type ElemPin = Base & {
@@ -84,6 +87,9 @@ export type ElemPin = Base & {
   forma?: 'hexagono' | 'peana' | 'unidad';
   /** Rumbo de una unidad 3D (grados, 0 = norte): hacia dónde apunta el barco o el tanque. */
   rumbo?: number;
+  /** Unidad 3D del arsenal por país: ISO-3 cuya pintura lleva (camuflaje, escarapela, número de costado). El modelo
+   * es `icono`: clave, nombre o sinónimo de una pieza del catálogo 3D (src/catalogo3d.ts). */
+  pais?: string;
   /** Banderita en mini-hexágono sobre la esquina de la ficha (ISO-3 del país, p. ej. "IRQ"), como en CaspianReport. */
   bandera?: string;
   /** Ficha de emblema (blanca, con pictograma azul marino): rótulo de abajo ("U.S. ARMY", "NAVY", "DEFENSE BUDGET"). */
@@ -206,8 +212,10 @@ export type ElemTrafico = Base & {
   color: string;
   /** Anchura del corredor (km): las unidades se reparten a lo ancho. */
   anchoKm: number;
-  /** Modelo: barco, petrolero, portacontenedores, avion… (mezcla: 'mixto'). */
+  /** Modelo: barco, petrolero, portacontenedores, avion… o una pieza del catálogo 3D (mezcla: 'mixto'). */
   modelo: string;
+  /** País (ISO-3) cuya pintura llevan las unidades, si son del arsenal por país. */
+  pais?: string;
   tamano: number;
   /** Dibujar el carril (franja suave) bajo las unidades. */
   carril: boolean;
@@ -318,6 +326,11 @@ export type ElemAtaque = Base & {
   cantidad?: number;
   /** Tamaño de las piezas y del humo (1 = normal). */
   tamano: number;
+  /** Proyectil: pieza del catálogo 3D (misil o dron: 'fateh-110', 'Kheibar', 'shahed', 'tomahawk'…); sin él, un cohete
+   * genérico. */
+  modelo?: string;
+  /** País (ISO-3) cuya pintura lleva el proyectil. */
+  pais?: string;
 };
 
 /** Apagón: las luces de un país (estilo Tierra de noche) se apagan con su fundido; con 'hasta', vuelven. */

@@ -6,7 +6,9 @@ import './style.css';
 import * as maplibregl from 'maplibre-gl';
 import {buscar, ciudadCercana} from './buscador';
 import {ALTO_REFERENCIA, anchoReferencia, CAMPO_VERTICAL, desfaseZoom, INCLINACION_MAXIMA, INCLINACION_POR_DEFECTO, ordenar, vistaEn} from './camara';
-import {precargarModelos} from './modelos3d';
+import {modeloPara, precargarModelos} from './modelos3d';
+import {buscarPiezas, catalogo3d, piezaPorClave, type Pieza3d} from './catalogo3d';
+import {claveHito, HITOS} from './hitos3d';
 import {aplicarElementos, borrador, olvidarEstado, precargarGeometrias, precargarImagenes, registrarImagenes} from './capas';
 import {ATRIBUCION_CIUDAD, prepararCiudad3d} from './ciudad3d';
 import {ATRIBUCION, BANDOS, construirEstilo, escalaPuntos, fijarDetalleRelieve, NOMBRES_ESTILO, paletaDe, PALETAS, PALETAS_ATLAS, TIPOGRAFIAS} from './estilos';
@@ -30,7 +32,7 @@ let p: Proyecto = cargarGuardado() ?? proyectoNuevo();
 let t = 0;
 let reproduciendo = false;
 let sel: {tipo: 'kf' | 'el'; id: string} | null = null;
-type Herramienta = 'navegar' | 'pais' | 'territorio' | 'ficha' | 'columna' | 'ruta' | 'pin' | 'texto' | 'zona' | 'titulo' | 'capas';
+type Herramienta = 'navegar' | 'pais' | 'territorio' | 'ficha' | 'pieza' | 'columna' | 'ruta' | 'pin' | 'texto' | 'zona' | 'titulo' | 'capas';
 let herramienta: Herramienta = 'navegar';
 let puntosRuta: LonLat[] = [];
 const historia: string[] = [];
@@ -576,7 +578,109 @@ const boton = (txt: string, fn: () => void, clase = '') => {
 
 const ICONOS_FICHA = ['🪖', '✈️', '🚢', '🚀', '💥', '⚓', '☢️', '⭐', '🛢️', '🏭', '⚔️', '🏛️'];
 
+// ── Selector del catálogo 3D (src/catalogo3d.ts) ────────────────────────────────────
+const ORDEN_FAMILIA: Record<string, number> = {militar: 0, civil: 1, monumento: 2};
+const NOMBRE_FAMILIA: Record<string, string> = {militar: 'Militar', civil: 'Civil', monumento: 'Monumentos'};
+/** Posición real de un monumento: la del catálogo o, si no la trae, la de los monumentos de la ciudad 3D. */
+const sitioReal = (p: Pieza3d): [number, number] | undefined => p.en ?? (claveHito(p.clave) ? HITOS[claveHito(p.clave)!].en : undefined);
+const describirPieza = (p: Pieza3d) => [
+  p.nombre,
+  p.metros ? `${p.metros.map((m) => +m.toFixed(1)).join(' × ')} m` : '',
+  p.origen ? `origen ${p.origen}` : '',
+  p.paises.length ? `usan: ${p.paises.slice(0, 10).join(', ')}${p.paises.length > 10 ? '…' : ''}` : '',
+  p.pintura ? 'pintura del país' : p.generica ? 'color del bando' : '',
+  p.ciudad ? `${p.ciudad}` : '',
+  p.nota ?? '',
+].filter(Boolean).join(' · ');
+
+/**
+ * Selector de modelo 3D: búsqueda (nombre, sinónimo, país o tipo: «F-35», «Irán», «portaaviones») y lista agrupada por
+ * familia (militar por tipo, con el país de origen; civil; monumentos). `valor` es lo que guarda el elemento (clave,
+ * nombre o sinónimo); si no es ninguna pieza, lo dice. `filtro` limita las piezas (p. ej. solo lo que vuela).
+ */
+const selectorModelo = (etq: string, valor: string | undefined, set: (clave: string | undefined) => void,
+  o: {vacio?: string; filtro?: (p: Pieza3d) => boolean} = {}) => {
+  const cont = el('div', {className: 'selector-modelo'});
+  const q = el('input', {type: 'search', placeholder: 'Buscar: F-35, Shahed, Irán, portaaviones, Burj…'});
+  const lista = el('select', {size: 9});
+  const estado = el('p', {className: 'ayuda'});
+  const actual = valor ? modeloPara(valor) : null;
+  const pieza = piezaPorClave(actual);
+  estado.textContent = !valor ? (o.vacio ?? '') : pieza ? describirPieza(pieza)
+    : actual ? `Pieza genérica «${actual}».` : `⚠ «${valor}» no es ninguna pieza del catálogo 3D: se ve la figura plana.`;
+  if (valor && !actual) estado.classList.add('aviso-plano');
+  const pintar = () => {
+    lista.innerHTML = '';
+    if (o.vacio) lista.append(el('option', {value: '', textContent: `— ${o.vacio} —`, selected: !actual}));
+    const texto = q.value.trim();
+    const piezas = (texto ? buscarPiezas({texto}) : catalogo3d()).filter((x) => !o.filtro || o.filtro(x));
+    const grupos = new Map<string, Pieza3d[]>();
+    const orden = texto ? piezas : [...piezas].sort((a, b) => (ORDEN_FAMILIA[a.familia] - ORDEN_FAMILIA[b.familia]));
+    for (const x of orden) {
+      const g = texto ? 'Resultados' : `${NOMBRE_FAMILIA[x.familia]} · ${x.grupo}`;
+      grupos.set(g, [...(grupos.get(g) ?? []), x]);
+    }
+    for (const [g, xs] of grupos) {
+      const og = el('optgroup', {label: g});
+      if (!texto) xs.sort((a, b) => (a.origen ?? '').localeCompare(b.origen ?? '') || a.nombre.localeCompare(b.nombre, 'es'));
+      for (const x of xs) {
+        og.append(el('option', {value: x.clave, selected: x.clave === actual,
+          textContent: `${x.nombre}${x.origen && x.familia === 'militar' ? ` — ${x.origen}` : x.ciudad ? ` — ${x.ciudad}` : ''}`}));
+      }
+      lista.append(og);
+    }
+    if (!lista.options.length) lista.append(el('option', {value: '', textContent: 'Nada con ese nombre', disabled: true}));
+  };
+  q.addEventListener('input', pintar);
+  lista.addEventListener('change', () => {
+    cambio(() => set(lista.value || undefined), true);
+    renderInspector();
+  });
+  pintar();
+  cont.append(q, lista, estado);
+  return campo(etq, cont);
+};
+
+/** Campo de país (ISO-3) para la pintura de una pieza del arsenal por país. */
+const cPais = (etq: string, v: string | undefined, set: (s: string | undefined) => void) =>
+  cTexto(etq, v ?? '', (s) => set(s.trim().toUpperCase().slice(0, 3) || undefined), true);
+
+/** Unidad 3D de una ficha: modelo, pintura del país y, si es un monumento, su sitio real. */
+function controlesUnidad(e: Extract<Elemento, {tipo: 'pin'}>): HTMLElement[] {
+  const p = piezaPorClave(modeloPara(e.icono));
+  const sitio = p?.familia === 'monumento' ? sitioReal(p) : undefined;
+  return [
+    selectorModelo('Modelo 3D', e.icono, (clave) => {
+      e.icono = clave ?? 'barco';
+      const n = piezaPorClave(clave);
+      if (n) {
+        e.nombre = n.nombre;
+        if (n.pintura && !e.pais && n.origen) e.pais = n.origen;
+        if (n.familia === 'monumento' && n.rumbo != null) e.rumbo = n.rumbo;
+      }
+    }),
+    ...(p?.pintura ? [cPais(`País de la pintura (ISO-3; usan: ${p.paises.slice(0, 6).join(', ')}${p.paises.length > 6 ? '…' : ''})`,
+      e.pais, (s) => (e.pais = s))] : []),
+    fila(
+      cNum('Rumbo (°)', e.rumbo ?? 0, (n) => (e.rumbo = ((n % 360) + 360) % 360), {paso: 5}),
+      cNum('Tamaño', e.tamano ?? 1, (n) => (e.tamano = Math.max(0.2, Math.min(4, n))), {min: 0.2, max: 4, paso: 0.1}),
+    ),
+    ...(sitio ? [boton(`Llevar a su sitio real (${p!.ciudad ?? ''})`, () => {
+      cambio(() => (e.en = [sitio[0], sitio[1]]), true);
+      map.flyTo({center: sitio, zoom: Math.max(map.getZoom(), 5)});
+      renderInspector();
+    })] : []),
+  ];
+}
+
 function controlesFicha(e: Extract<Elemento, {tipo: 'pin'}>): HTMLElement[] {
+  const forma = cSelect('Forma', e.forma ?? 'hexagono', [['hexagono', 'Ficha hexagonal'], ['peana', 'Peana'], ['unidad', 'Unidad 3D (modelo del catálogo)']],
+    (v) => {
+      e.forma = v;
+      if (v === 'unidad' && !modeloPara(e.icono)) e.icono = 'avion';
+      queueMicrotask(renderInspector);
+    });
+  if (e.forma === 'unidad') return [forma, ...controlesUnidad(e)];
   const iconos = el('div', {className: 'colores'});
   for (const ic of ICONOS_FICHA) {
     const b = el('button', {className: 'emoji' + (e.icono === ic && !e.imagen ? ' activo' : ''), textContent: ic});
@@ -604,6 +708,7 @@ function controlesFicha(e: Extract<Elemento, {tipo: 'pin'}>): HTMLElement[] {
     renderInspector();
   });
   return [
+    forma,
     campo('Icono (silueta)', iconos),
     cTexto('…o texto corto', e.icono ?? '', (s) => (e.icono = s.slice(0, 4))),
     campo('…o imagen (retrato, logo)', archivo),
@@ -716,6 +821,15 @@ function renderInspector() {
         fila(cNum('Grosor', e.grosor, (n) => (e.grosor = n), {min: 1, max: 30, paso: 0.5}), cNum('Tiempo de trazo (s)', e.trazo, (n) => (e.trazo = Math.max(0, n)), {min: 0, paso: 0.1})),
         cSelect('Forma', e.forma, [['recta', 'Recta (sigue los puntos)'], ['arco', 'Arco (curva de flecha)'], ['geodesica', 'Geodésica (gran círculo)']], (v) => (e.forma = v)),
         fila(cCheck('Discontinua', e.discontinua, (b) => (e.discontinua = b)), cCheck('Flecha', e.flecha, (b) => (e.flecha = b))),
+        selectorModelo('Unidad que viaja (modelo 3D)', e.movil, (clave) => {
+          e.movil = clave;
+          const n = piezaPorClave(clave);
+          if (n?.pintura && !e.paisMovil && n.origen) e.paisMovil = n.origen;
+        }, {vacio: 'Ninguna', filtro: (x) => x.familia !== 'monumento'}),
+        ...(e.movil && piezaPorClave(modeloPara(e.movil))?.pintura
+          ? [fila(cPais('País de la pintura (ISO-3)', e.paisMovil, (s) => (e.paisMovil = s)),
+            cNum('Tamaño de la unidad', e.tamanoMovil ?? 1, (n) => (e.tamanoMovil = Math.max(0.2, Math.min(4, n))), {min: 0.2, paso: 0.1}))]
+          : []),
         el('p', {className: 'ayuda', textContent: `${e.puntos.length} puntos.`}),
       );
       break;
@@ -779,6 +893,14 @@ function renderInspector() {
         cColor('Color del bando', e.color, (s) => (e.color = s)),
         fila(cNum('Vuelo (s)', e.duracion, (n) => (e.duracion = Math.max(0.5, n)), {min: 0.5, paso: 0.5}),
           cNum('Tamaño', e.tamano, (n) => (e.tamano = Math.max(0.2, n)), {min: 0.2, paso: 0.1})),
+        ...(['balistico', 'crucero', 'interceptado'].includes(e.modo) ? [
+          selectorModelo('Proyectil (modelo 3D)', e.modelo, (clave) => {
+            e.modelo = clave;
+            const n = piezaPorClave(clave);
+            if (n?.pintura && !e.pais && n.origen) e.pais = n.origen;
+          }, {vacio: 'Cohete genérico', filtro: (x) => x.vuela && (x.tipo === 'misil' || x.tipo === 'dron')}),
+          ...(e.modelo && piezaPorClave(modeloPara(e.modelo))?.pintura ? [cPais('País de la pintura (ISO-3)', e.pais, (s) => (e.pais = s))] : []),
+        ] : []),
         el('p', {className: 'ayuda', textContent: 'Origen, destino, defensa y apogeo se fijan desde el chat o el JSON del proyecto.'}),
       );
       break;
@@ -1162,6 +1284,7 @@ const HERRAMIENTAS: [Herramienta, string, string, string][] = [
   ['pais', '▦', 'País', 'Haz clic en un país para resaltarlo desde el tiempo actual.'],
   ['territorio', '◧', 'Frente', 'Haz clic en un país: el color avanzará sobre él como un frente (control territorial).'],
   ['ficha', '⬢', 'Ficha', 'Haz clic para plantar una ficha hexagonal de pie (soldado, avión, barco, retrato…).'],
+  ['pieza', '✈', 'Pieza 3D', 'Haz clic para poner un modelo 3D (arsenal por país, civil o monumento) y elígelo en el inspector: búscalo por nombre, país o tipo.'],
   ['columna', '▮', '3D', 'Haz clic para levantar una columna 3D (cifras, presencia, producción). Inclina la cámara para verla.'],
   ['ruta', '➝', 'Ruta', 'Haz clic para añadir puntos. Doble clic o Intro para terminar. Esc para cancelar.'],
   ['pin', '◉', 'Pin', 'Haz clic donde quieras el pin. Toma el nombre de la ciudad más cercana.'],
@@ -1294,6 +1417,10 @@ map.on('click', async (ev) => {
     case 'ficha':
       nuevo({tipo: 'pin', nombre: 'Ficha', en, texto: '', color: BANDOS.aliado, estilo: 'ficha', etiqueta: 'ninguna', icono: '🪖',
         fondo: 'color', tamano: 1, desde: t0, hasta: null, fundido: 0.2});
+      break;
+    case 'pieza':
+      nuevo({tipo: 'pin', nombre: 'Pieza 3D', en, texto: '', color: BANDOS.aliado, estilo: 'ficha', etiqueta: 'ninguna', icono: 'avion',
+        forma: 'unidad', rumbo: Math.round(((map.getBearing() % 360) + 360) % 360), tamano: 1, desde: t0, hasta: null, fundido: 0.2});
       break;
   }
 });
