@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Catálogo civil: transporte</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #d9cfb8; overflow: hidden; }
+  canvas { display: block; }
+  #rotulos { position: absolute; inset: 0; pointer-events: none; }
+  .rotulo { position: absolute; transform: translate(-50%, 0); white-space: nowrap; font: 600 15px/1.15 "Helvetica Neue", Arial, sans-serif;
+    letter-spacing: .04em; text-transform: uppercase; color: #2b2a27;
+    text-shadow: 0 0 3px #f6f1e4, 0 0 3px #f6f1e4, 0 0 6px #f6f1e4; }
+  .rotulo small { display: block; font-weight: 400; font-size: 11.5px; letter-spacing: .02em; text-transform: none; color: #55524b; text-align: center; }
+  .mar { color: #183650; text-shadow: 0 0 3px #e7f2fa, 0 0 3px #e7f2fa, 0 0 6px #e7f2fa; }
+  .mar small { color: #2c4a63; }
+  #titulo { position: absolute; left: 28px; top: 20px; font: 700 26px/1.1 "Helvetica Neue", Arial, sans-serif; letter-spacing: .06em;
+    text-transform: uppercase; color: #22303c; text-shadow: 0 0 6px #eaf3f8; }
+  #titulo small { display: block; font-weight: 400; font-size: 14px; letter-spacing: .03em; text-transform: none; color: #3b4d5c; margin-top: 4px; }
+</style>
+</head>
+<body>
+<div id="rotulos"></div>
+<div id="titulo">Economía civil · Transporte y logística<small>Piezas 3D procedimentales con proporciones reales (Electric Eye)</small></div>
+<script type="module" src="./main.ts"></script>
+</body>
+</html>
