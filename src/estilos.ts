@@ -7,6 +7,8 @@ import type {
 } from 'maplibre-gl';
 import type {EstiloId, OpcionesEstilo, PresetEstilo} from './proyecto';
 import {ALTO_REFERENCIA, anchoReferencia} from './camara';
+import {capasCiudad3d, FUENTE_CIUDAD, fuenteCiudad, luzCiudad} from './ciudad3d';
+import {prepararHitos} from './hitos3d';
 
 // ── Fuentes externas (gratuitas, sin clave). Cada una con su atribución. ──────────
 export const FUENTES = {
@@ -1004,9 +1006,19 @@ export const construirEstilo = async (id: EstiloId, o: OpcionesEstilo, preset?: 
     glyphs = estiloCallesCache.glyphs ?? glyphs;
   }
 
+  // Ciudad real en 3D (OpenStreetMap, src/ciudad3d.ts) entre el mapa base y las anotaciones, con sus monumentos.
+  let capasCiudad: LayerSpecification[] = [];
+  const nocheCiudad = o.ciudadNoche ?? (id === 'noche' || id === 'luces');
+  if (o.ciudad3d) {
+    sources[FUENTE_CIUDAD] = fuenteCiudad();
+    const ocultas = await prepararHitos({hitos3d: o.hitos3d, hitosFuera: o.hitosFuera, noche: nocheCiudad});
+    capasCiudad = capasCiudad3d({tierra: c.tierra, agua: c.lago, noche: nocheCiudad, ocultas});
+  } else await prepararHitos({hitos3d: false});
+
   const capas = [
     ...capasCalles.filter((l) => l.type !== 'symbol'),
     ...capasBase(id, c, o, rampa, Boolean(urlNasa)),
+    ...capasCiudad,
     ...capasAnotacion(id, c),
     ...capasCalles.filter((l) => l.type === 'symbol'),
     ...capasEtiquetas(id, c, o, propio?.rotulos, escPuntos),
@@ -1031,6 +1043,8 @@ export const construirEstilo = async (id: EstiloId, o: OpcionesEstilo, preset?: 
     },
   };
   if (o.terreno3d) estilo.terrain = {source: 'dem-3d', exaggeration: o.exageracion};
+  // La luz de las extrusiones, la misma que la de las piezas 3D (solo con ciudad: las columnas siguen con la suya).
+  if (o.ciudad3d) estilo.light = luzCiudad(nocheCiudad);
   if (id === 'calles' && !glyphs.includes('{fontstack}')) estilo.glyphs = abs('fonts/') + '{fontstack}/{range}.pbf';
   return estilo;
 };

@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <!-- Base en la raíz: el estilo pide data/, fonts/… relativos al documento, como en el editor. -->
+  <base href="/" />
+  <title>Banco de pruebas: ciudad 3D (OSM sintético)</title>
+  <style>
+    html, body { margin: 0; overflow: hidden; background: #E8DCCB; }
+    #mapa { position: absolute; inset: 0; }
+    #rotulo { position: absolute; left: 24px; top: 18px; font: 600 15px/1.3 Arial, sans-serif; color: #2B2620;
+      background: rgba(250,246,236,0.85); padding: 6px 12px; border-radius: 3px; border: 1px solid rgba(80,70,55,0.2); z-index: 2; }
+    #rotulo small { display: block; font-weight: 400; font-size: 12px; color: #6B6253; }
+    .noche #rotulo { color: #F1EEE6; background: rgba(15,22,34,0.75); border-color: rgba(200,210,230,0.2); }
+    .noche #rotulo small { color: #A9B4C4; }
+  </style>
+</head>
+<body>
+  <div id="mapa"></div>
+  <div id="rotulo"></div>
+  <script type="module" src="/scripts/ciudades-3d/main.ts"></script>
+</body>
+</html>
