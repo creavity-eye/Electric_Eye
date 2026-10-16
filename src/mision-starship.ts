@@ -1,0 +1,1763 @@
+// Misión completa de Starship, animable y con aspecto de retransmisión o de gráfico documental: encendido y despegue
+// (nube de lanzamiento volumétrica, columna de escape con núcleo, llama, halo y diamantes de choque, resplandor del
+// suelo), ascenso con Max-Q (estela de grosor variable que se abre con la altura y el viento, cono de condensación),
+// separación en caliente (chorros por el anillo, destello, anillo de humo; el propulsor gira y enciende de vuelta),
+// regreso del propulsor (captura por los palillos de la torre o amerizaje con explosión), nave a órbita (estela que se
+// pierde en altura), reingreso (plasma rosa y naranja en la panza, estela ionizada, franja luminosa a escala de mapa) y
+// final (giro, encendido de aterrizaje, amerizaje con salpicadura y explosión al volcar).
+//
+// Escala de mapa: la trayectoria es la real (perfil aproximado de los vuelos 5 y 6, octubre y noviembre de 2024: Max-Q
+// a T+1:02, MECO a T+2:41 y ~64 km, separación a T+2:45, captura a T+6:50, SECO a T+8:40 a ~26 800 km/h, reingreso a
+// T+47 min y amerizaje en el Índico a T+1:05:30). La traza en el suelo sale de la gran circunferencia del rumbo de
+// salida más la rotación de la Tierra tras el SECO: desde Starbase hacia el este cruza el golfo, Florida, el Atlántico
+// y el sur de África y cae al oeste de Australia, como los vuelos de prueba. Los vehículos, la torre y la nube van
+// exagerados (×35 por defecto) con mínimos en píxeles para leerse en planos de 120 a 700 km; la traza, los hitos
+// (Max-Q, MECO, separación, captura, SECO, reingreso, amerizaje) y la telemetría van en píxeles de pantalla.
+//
+// El reloj de la misión es comprimido: cada fase tiene un segundo de vídeo (planMision) y el tiempo real entre ellas
+// se interpola con una curva monótona (más lenta en el despegue, la separación y la captura). Todo es función del
+// tiempo del proyecto, con azar de semilla fija: la vista previa y el render dan el mismo fotograma.
+import * as THREE from 'three';
+import {
+  azar, clamp01, destello, type Efecto, FOCO_PARTICULAS, liberar, lienzo, lin, MEZCLA_LUZ, PANTALLA, RESOLUCION,
+  suave, texAnillo, texHalo, texMotores, unidadesPorPx,
+} from './efectos-ataque';
+import {ALTO_MESA, ALTO_STARSHIP, ALTO_SUPER_HEAVY, MOTORES_SUPER_HEAVY, pilaStarship, torreLanzamiento} from './modelos-nuevos';
+import type {LonLat} from './proyecto';
+
+// ── Fases y reloj ───────────────────────────────────────────────────────────────
+
+export type FaseMision = 'despegue' | 'maxq' | 'separacion' | 'regreso' | 'orbita' | 'reingreso' | 'amerizaje';
+export const FASES_MISION: FaseMision[] = ['despegue', 'maxq', 'separacion', 'regreso', 'orbita', 'reingreso', 'amerizaje'];
+/** Segundo de vídeo (desde el encendido) de cada fase por defecto: despegue, Max-Q, separación, captura del propulsor,
+ * SECO, reingreso y giro final. Los mismos valores en servidor/mcp.mjs. */
+export const TIEMPOS_MISION: Record<FaseMision, number> = {
+  despegue: 2.2, maxq: 9, separacion: 17, regreso: 31, orbita: 36, reingreso: 44, amerizaje: 55,
+};
+export type FaseOpcion = FaseMision | {fase: FaseMision; en?: number};
+
+/** Hitos reales (s desde el despegue) del perfil de vuelo. */
+const T_MAXQ = 62;
+const T_MECO = 161;
+const T_SEP = 165;
+const T_CAPTURA = 410;
+const T_SECO = 520;
+const T_REINGRESO = 2820;
+const T_GIRO = 3870;
+const T_AMERIZAJE = 3930;
+
+/**
+ * Fases activas y su segundo de vídeo. Una fase dada con `en` fija su segundo y arrastra a las que la siguen (sin
+ * `en`) el mismo desfase; el orden se respeta con 1,5 s de margen. `fin`: segundos de vídeo hasta que todo acaba.
+ */
+export const planMision = (fases?: FaseOpcion[] | null) => {
+  const lista = (fases?.length ? fases : FASES_MISION)
+    .map((f) => (typeof f === 'string' ? {fase: f} : f))
+    .filter((f): f is {fase: FaseMision; en?: number} => Boolean(f) && FASES_MISION.includes(f.fase));
+  const activas = new Set<FaseMision>(lista.map((f) => f.fase));
+  activas.add('despegue');
+  const en = {...TIEMPOS_MISION};
+  let desfase = 0;
+  let previo = -Infinity;
+  for (const f of FASES_MISION) {
+    const dado = lista.find((x) => x.fase === f)?.en;
+    if (typeof dado === 'number' && Number.isFinite(dado)) desfase = dado - TIEMPOS_MISION[f];
+    en[f] = Math.max(f === 'despegue' ? 0.8 : previo + 1.5, TIEMPOS_MISION[f] + desfase);
+    // La captura necesita sitio tras la separación (vuelta, caída y encendido de aterrizaje).
+    if (f === 'regreso') en[f] = Math.max(en[f], en.separacion + 8);
+    previo = en[f];
+  }
+  const ultima = [...FASES_MISION].reverse().find((f) => activas.has(f))!;
+  const cola: Record<FaseMision, number> = {despegue: 12, maxq: 6, separacion: 8, regreso: 4, orbita: 6, reingreso: 9, amerizaje: 9};
+  return {activas, en, fin: en[ultima] + cola[ultima]};
+};
+export type PlanMision = ReturnType<typeof planMision>;
+
+/** Interpolación monótona (Fritsch–Carlson): sin rebotes entre los puntos. */
+const curva = (xs: number[], ys: number[]) => {
+  const n = xs.length;
+  const d: number[] = [];
+  const m: number[] = [];
+  for (let i = 0; i < n - 1; i++) d.push((ys[i + 1] - ys[i]) / (xs[i + 1] - xs[i]));
+  m[0] = d[0];
+  m[n - 1] = d[n - 2];
+  for (let i = 1; i < n - 1; i++) {
+    if (d[i - 1] * d[i] <= 0) m[i] = 0;
+    else {
+      const w1 = 2 * (xs[i + 1] - xs[i]) + (xs[i] - xs[i - 1]);
+      const w2 = xs[i + 1] - xs[i] + 2 * (xs[i] - xs[i - 1]);
+      m[i] = (w1 + w2) / (w1 / d[i - 1] + w2 / d[i]);
+    }
+  }
+  return (x: number) => {
+    if (x <= xs[0]) return ys[0] + m[0] * (x - xs[0]);
+    if (x >= xs[n - 1]) return ys[n - 1] + m[n - 1] * (x - xs[n - 1]);
+    let lo = 0;
+    let hi = n - 1;
+    while (hi - lo > 1) {
+      const k = (lo + hi) >> 1;
+      if (xs[k] > x) hi = k;
+      else lo = k;
+    }
+    const h = xs[lo + 1] - xs[lo];
+    const t = (x - xs[lo]) / h;
+    const t2 = t * t;
+    const t3 = t2 * t;
+    return (2 * t3 - 3 * t2 + 1) * ys[lo] + (t3 - 2 * t2 + t) * h * m[lo] + (-2 * t3 + 3 * t2) * ys[lo + 1] + (t3 - t2) * h * m[lo + 1];
+  };
+};
+
+/** Reloj de la misión: segundo de vídeo desde el encendido → segundo real desde el despegue (y su inversa). */
+export const relojMision = (plan: PlanMision) => {
+  const e = plan.en;
+  const d = e.despegue;
+  const crudo: [number, number][] = [
+    [0, -d], [d, 0], [d + 3, 9], [e.maxq, T_MAXQ], [e.separacion - 1.2, 152], [e.separacion, T_SEP], [e.separacion + 2.5, 172],
+    [e.regreso - 3.5, 385], [e.regreso, T_CAPTURA], [e.orbita, T_SECO], [e.reingreso, T_REINGRESO],
+    [e.reingreso + 0.55 * (e.amerizaje - e.reingreso), 3300], [e.amerizaje, T_GIRO], [e.amerizaje + 2.2, 3900],
+    [e.amerizaje + 4, T_AMERIZAJE], [e.amerizaje + 8, 3970],
+  ];
+  const v: number[] = [];
+  const T: number[] = [];
+  for (const [a, b] of crudo) {
+    if (v.length && (a <= v[v.length - 1] + 0.05 || b <= T[T.length - 1])) continue;
+    v.push(a);
+    T.push(b);
+  }
+  const f = curva(v, T);
+  const inversa = (t: number) => {
+    let lo = -50;
+    let hi = 400;
+    for (let i = 0; i < 50; i++) {
+      const m = (lo + hi) / 2;
+      if (f(m) < t) lo = m;
+      else hi = m;
+    }
+    return (lo + hi) / 2;
+  };
+  return {T: f, video: inversa};
+};
+
+// ── Perfil de vuelo (aproximado, de la telemetría pública de los vuelos 5 y 6) ──────────────────────────────────
+
+/** Ascenso: altitud (km) y distancia recorrida sobre el suelo (km) en función del tiempo real (s). */
+const ASC_T = [0, 10, 30, 62, 100, 140, 165, 200, 260, 360, 450, 520];
+const ASC_ALT = curva(ASC_T, [0, 0.17, 2.6, 12, 31, 54, 66, 85, 113, 145, 160, 165]);
+const ASC_DR = curva(ASC_T, [0, 0, 0.4, 4, 19, 54, 84, 130, 228, 505, 880, 1400]);
+/** Tras el SECO: altitud (km) de la costa suborbital, el reingreso y el descenso final. */
+const ALT_POST = curva([520, 900, 1800, 2500, 2820, 3000, 3200, 3400, 3600, 3780, 3870, 3905, 3930],
+  [165, 185, 192, 172, 118, 86, 70, 55, 31, 9, 2.2, 0.45, 0]);
+/** Velocidad sobre el suelo tras el SECO (km/s): crucero y frenado en el reingreso. */
+const VEL_POST = curva([520, 2900, 3050, 3250, 3450, 3650, 3800, 3880, 3930], [7.45, 7.45, 7.0, 5.2, 2.6, 0.8, 0.15, 0.07, 0]);
+/** Regreso del propulsor: distancia (km) y altitud (km), a la torre o al mar (~32 km de la costa). */
+const REG_T = [165, 175, 190, 215, 240, 300, 360, 390, 402, 410];
+const REG_ALT = curva(REG_T, [66, 72, 80, 89, 92, 74, 34, 5.5, 0.35, 0]);
+const REG_DR_TORRE = curva(REG_T, [84, 93, 99, 101, 97, 72, 30, 6, 0.6, 0]);
+const REG_DR_MAR = curva(REG_T, [84, 93, 99, 101, 98, 80, 48, 35, 32.3, 32]);
+
+const R_T = 6371;
+const OMEGA_GRADOS = 0.0041781; // rotación de la Tierra, °/s
+
+/** Punto a `s` km de (lon, lat) por la gran circunferencia de rumbo `rumbo` (°, horario desde el norte). */
+const destino = (lon: number, lat: number, rumbo: number, s: number): [number, number] => {
+  const f1 = (lat * Math.PI) / 180;
+  const a = (rumbo * Math.PI) / 180;
+  const d = s / R_T;
+  const f2 = Math.asin(Math.sin(f1) * Math.cos(d) + Math.cos(f1) * Math.sin(d) * Math.cos(a));
+  const l = Math.atan2(Math.sin(a) * Math.sin(d) * Math.cos(f1), Math.cos(d) - Math.sin(f1) * Math.sin(f2));
+  return [lon + (l * 180) / Math.PI, (f2 * 180) / Math.PI];
+};
+
+/**
+ * Tabla de la trayectoria de la nave (o de la pila antes de separarse): instantes reales (s), [lon, lat] del punto bajo
+ * ella (longitud continua, sin saltos de ±180°) y altitud (km). Gran circunferencia del rumbo de salida y, tras el SECO,
+ * la Tierra girando debajo.
+ */
+export const tablaNave = (origen: LonLat, rumbo: number) => {
+  const T: number[] = [];
+  for (let t = 0; t < 30; t += 0.25) T.push(t);
+  for (let t = 30; t < 600; t += 1) T.push(t);
+  for (let t = 600; t <= 4000; t += 5) T.push(t);
+  const lon: number[] = [];
+  const lat: number[] = [];
+  const alt: number[] = [];
+  let s = 0;
+  let tPrev = T_SECO;
+  let lonPrev = origen[0];
+  for (const t of T) {
+    let a: number;
+    if (t <= T_SECO) {
+      s = ASC_DR(t);
+      a = ASC_ALT(t);
+    } else {
+      s += ((VEL_POST(tPrev) + VEL_POST(t)) / 2) * (t - tPrev);
+      a = ALT_POST(t);
+    }
+    tPrev = Math.max(t, T_SECO);
+    const [lon0, la] = destino(origen[0], origen[1], rumbo, s);
+    let lo = lon0 - OMEGA_GRADOS * Math.max(0, t - T_SECO);
+    while (lo - lonPrev > 180) lo -= 360;
+    while (lo - lonPrev < -180) lo += 360;
+    lonPrev = lo;
+    lon.push(lo);
+    lat.push(la);
+    alt.push(Math.max(0, a));
+  }
+  return {T, lon, lat, alt};
+};
+
+/**
+ * Dónde están la nave y el propulsor en el segundo de vídeo `s` (desde el encendido): [lon, lat, altitud km] y el
+ * instante real. Para encuadrar planos (scripts/starship-mision/capturar.mjs, el chat).
+ */
+export const posicionMision = (origen: LonLat, rumbo: number, s: number, fases?: FaseOpcion[] | null, regreso: 'torre' | 'amerizaje' = 'torre') => {
+  const T = relojMision(planMision(fases)).T(s);
+  const tb = tablaNave(origen, rumbo);
+  const Tn = Math.min(Math.max(T, 0), T_AMERIZAJE);
+  let i = 0;
+  while (i < tb.T.length - 2 && tb.T[i + 1] < Tn) i++;
+  const f = clamp01((Tn - tb.T[i]) / (tb.T[i + 1] - tb.T[i]));
+  const L = (a: number[]) => a[i] + (a[i + 1] - a[i]) * f;
+  const TB = Math.min(Math.max(T, 0), T_CAPTURA);
+  const dr = TB <= T_SEP ? ASC_DR(TB) : (regreso === 'amerizaje' ? REG_DR_MAR : REG_DR_TORRE)(TB);
+  const altB = TB <= T_SEP ? ASC_ALT(TB) : Math.max(0, REG_ALT(TB));
+  return {T, nave: [L(tb.lon), L(tb.lat), L(tb.alt)], propulsor: [...destino(origen[0], origen[1], rumbo, dr), altB]};
+};
+
+// ── Texturas ────────────────────────────────────────────────────────────────────
+
+/** Ruido de valor con semilla (para las texturas de las bocanadas). */
+const ruido2 = (x: number, y: number, s: number) => {
+  const h = (i: number, j: number) => azar(i * 57 + j * 131 + s * 977, s);
+  const xi = Math.floor(x);
+  const yi = Math.floor(y);
+  const fx = x - xi;
+  const fy = y - yi;
+  const u = fx * fx * (3 - 2 * fx);
+  const v = fy * fy * (3 - 2 * fy);
+  return (h(xi, yi) * (1 - u) + h(xi + 1, yi) * u) * (1 - v) + (h(xi, yi + 1) * (1 - u) + h(xi + 1, yi + 1) * u) * v;
+};
+const fbm = (x: number, y: number, s: number) => {
+  let a = 0;
+  let k = 0.5;
+  let f = 1;
+  for (let o = 0; o < 4; o++) {
+    a += k * ruido2(x * f, y * f, s + o);
+    k *= 0.5;
+    f *= 2.03;
+  }
+  return a;
+};
+
+/**
+ * Cuatro bocanadas en un atlas 2×2 (semilla fija): densidad en alfa con borde deshilachado por ruido fractal y grano
+ * interior en el rojo (el sombreador lo usa como detalle de luz). La luz y la sombra no van cocidas: las pone el
+ * sombreador según el sol, para que cada bocanada sea una bola iluminada y la nube tenga volumen.
+ */
+const texBocanadas = () => lienzo('bocanadas-mision', 512, (c, n) => {
+  const m = n / 2;
+  const img = c.createImageData(n, n);
+  for (let k = 0; k < 4; k++) {
+    const ox = (k % 2) * m;
+    const oy = Math.floor(k / 2) * m;
+    // Varios lóbulos por bocanada (no un círculo): centros y radios con semilla.
+    const lobulos = Array.from({length: 5}, (_, j) => ({
+      x: (azar(j, k + 20) - 0.5) * 0.34, y: (azar(j, k + 40) - 0.5) * 0.3, r: 0.2 + 0.12 * azar(j, k + 60),
+    }));
+    for (let y = 0; y < m; y++) for (let x = 0; x < m; x++) {
+      const px = x / m - 0.5;
+      const py = y / m - 0.5;
+      let d = 0;
+      for (const l of lobulos) d = Math.max(d, 1 - Math.hypot(px - l.x, py - l.y) / l.r);
+      const nn = fbm(x / 22, y / 22, k * 7 + 3);
+      const borde = clamp01((d + (nn - 0.5) * 0.55) * 2.4);
+      // Cae a cero antes del borde del cuadro (sin esquinas rectas ni sangrado entre las bocanadas del atlas).
+      const rr = Math.hypot(px, py);
+      const a = Math.pow(borde, 1.3) * clamp01((0.47 - rr) / 0.16) * clamp01(1.2 - rr * 1.6);
+      const i = ((oy + y) * n + ox + x) * 4;
+      const g = Math.round(255 * (0.72 + 0.28 * fbm(x / 9, y / 9, k * 3 + 1)));
+      img.data[i] = g;
+      img.data[i + 1] = g;
+      img.data[i + 2] = g;
+      img.data[i + 3] = Math.round(255 * a);
+    }
+  }
+  c.putImageData(img, 0, 0);
+});
+
+/** El atlas de bocanadas sin mipmaps: los niveles reducidos mezclaban bocanadas vecinas (rayas en el borde de los cuadros). */
+const texAtlas = () => {
+  const t = texBocanadas();
+  t.generateMipmaps = false;
+  t.minFilter = THREE.LinearFilter;
+  return t;
+};
+
+// ── Sombreadores ────────────────────────────────────────────────────────────────
+
+const GLSL_RUIDO = /* glsl */ `
+float hash1(float n) { return fract(sin(n) * 43758.5453); }
+float ruido1(float x) { float i = floor(x); float f = fract(x); f = f * f * (3.0 - 2.0 * f); return mix(hash1(i), hash1(i + 1.0), f); }
+`;
+
+/** Bocanadas en cuadros instanciados que se abren en espacio de recorte (sin el tope de tamaño de gl_PointSize). */
+const BB_VERT = /* glsl */ `
+attribute vec3 aCentro;
+attribute vec4 aColor;
+attribute vec3 aTRV; // tamaño (mundo), giro, variante
+uniform float uFoco;
+uniform vec2 uRes;
+varying vec2 vUv;
+varying vec2 vE;
+varying vec4 vC;
+varying float vVar;
+void main() {
+  vC = aColor;
+  vVar = aTRV.z;
+  vec4 c = projectionMatrix * modelViewMatrix * vec4(aCentro, 1.0);
+  float px = aTRV.x * uFoco / max(c.w, 1e-6);
+  float cs = cos(aTRV.y);
+  float sn = sin(aTRV.y);
+  vec2 e = vec2(cs * position.x - sn * position.y, sn * position.x + cs * position.y);
+  vE = e;
+  vUv = position.xy * 0.5 + 0.5;
+  c.xy += e * px / uRes * c.w;
+  if (aColor.a <= 0.002 || c.w <= 0.0) c = vec4(2.0, 2.0, 2.0, 1.0);
+  gl_Position = c;
+}`;
+const BB_FRAG = /* glsl */ `
+uniform sampler2D uMapa;
+uniform vec2 uSol;
+uniform float uLuzPropia;
+uniform float uRelieve;
+varying vec2 vUv;
+varying vec2 vE;
+varying vec4 vC;
+varying float vVar;
+void main() {
+  vec2 uv = (clamp(vUv, 0.0, 1.0) * 0.92 + 0.04 + vec2(mod(vVar, 2.0), floor(vVar / 2.0))) * 0.5;
+  vec4 t = texture2D(uMapa, uv);
+  float a = vC.a * t.a;
+  if (a < 0.003) discard;
+  // Pseudo-normal de bola: cara al sol clara, la otra en sombra (el volumen de cada bocanada).
+  float r2 = min(dot(vE, vE), 1.0);
+  vec3 n = normalize(vec3(vE * 0.9, sqrt(1.0 - r2)));
+  float l = dot(n, normalize(vec3(uSol, 0.7)));
+  float sombra = mix(1.0, 0.66 + 0.46 * l, uRelieve) * (0.82 + 0.22 * t.r);
+  vec3 col = vC.rgb * sombra;
+  vec3 srgb = linearToOutputTexel(vec4(col, 1.0)).rgb;
+  gl_FragColor = uLuzPropia > 0.5 ? vec4(srgb * a, a * 0.8) : vec4(srgb, a);
+}`;
+
+/** Llama (cono de z = 0 a z = −1), instanciable: núcleo, llama, halo, chorros del anillo, estela ionizada. */
+const FLAMA_VERT = /* glsl */ `
+uniform vec3 uOjo;
+varying float vY;
+varying float vF;
+varying vec2 vUv;
+void main() {
+  vec4 p = vec4(position, 1.0);
+  vec3 nr = normal;
+  #ifdef USE_INSTANCING
+  p = instanceMatrix * p;
+  nr = mat3(instanceMatrix) * normal;
+  #endif
+  vY = -position.z;
+  vUv = uv;
+  vF = abs(dot(normalize(nr), normalize(uOjo - p.xyz)));
+  gl_Position = projectionMatrix * modelViewMatrix * p;
+}`;
+const FLAMA_FRAG = /* glsl */ `
+uniform float uT;
+uniform float uOp;
+uniform float uDiamantes;
+uniform float uCaida;
+uniform vec3 uCaliente;
+uniform vec3 uTibio;
+uniform vec3 uFrio;
+varying float vY;
+varying float vF;
+varying vec2 vUv;
+void main() {
+  float y = clamp(vY, 0.0, 1.0);
+  float onda = 0.84 + 0.16 * sin(y * 34.0 - uT * 41.0 + vUv.x * 18.0) * sin(y * 13.0 - uT * 23.0 + vUv.x * 6.28);
+  float i = exp(-uCaida * y) * onda;
+  // Diamantes de choque: anillos brillantes y nítidos que se apagan lejos de la tobera.
+  i += uDiamantes * pow(abs(sin(y * 30.0)), 14.0) * (1.0 - smoothstep(0.0, 0.42, y));
+  vec3 col = mix(uCaliente, uTibio, smoothstep(0.02, 0.38, y));
+  col = mix(col, uFrio, smoothstep(0.45, 1.0, y));
+  float a = uOp * i * pow(vF, 0.85) * (1.0 - smoothstep(0.62, 1.0, y)) * smoothstep(0.0, 0.04, y + 0.01);
+  gl_FragColor = vec4(linearToOutputTexel(vec4(col, 1.0)).rgb * a, a * 0.75);
+}`;
+
+/** Estela de humo con grosor variable: se abre con la edad y con la altura, deriva con un viento que gira al subir. */
+const ESTELA_VERT = /* glsl */ `
+attribute vec3 aRadial;
+attribute float aT;
+attribute float aAlt;
+attribute float aLift;
+attribute vec3 aEje;
+uniform float uT;
+uniform float uMesa;
+uniform float uExtra;
+uniform float uOffNave;
+uniform float uFoco;
+uniform float uMinPx;
+uniform float uR0;
+uniform float uCrece;
+uniform float uViento;
+uniform float uAbre;
+varying float vEdad;
+varying float vAlt;
+varying vec3 vN;
+varying vec3 vP;
+varying float vRuido;
+${GLSL_RUIDO}
+void main() {
+  float edad = uT - aT;
+  vEdad = edad;
+  vAlt = aAlt;
+  float e = clamp(edad, 0.0, 900.0);
+  vec3 c = position + vec3(0.0, 0.0, uMesa + aLift * uExtra) + aEje * uOffNave;
+  float h = aAlt / 1000.0;
+  // Cizalladura: el viento gira y arrecia con la altura (la estela se retuerce, como en las fotos de lanzamiento).
+  c += vec3(cos(h * 0.23 + 0.6), sin(h * 0.19 + 0.2), 0.0) * (3.0 + h * 0.7) * uViento * e;
+  float n = ruido1(aT * 0.33 + 3.0) * 0.6 + ruido1(aT * 1.1 + 11.0) * 0.4;
+  vRuido = n;
+  float r0 = (uR0 + uCrece * sqrt(e)) * (1.0 + h * uAbre) * (0.72 + 0.56 * n);
+  float r = min(r0, uR0 * 14.0);
+  vec4 cc = projectionMatrix * modelViewMatrix * vec4(c, 1.0);
+  r = max(r, uMinPx * max(cc.w, 0.0) / uFoco * (0.8 + 0.4 * n));
+  vec3 p = c + aRadial * r;
+  vN = aRadial;
+  vP = p;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+}`;
+const ESTELA_FRAG = /* glsl */ `
+uniform vec3 uOjo;
+uniform vec3 uSol;
+uniform vec3 uColor;
+uniform vec3 uViejo;
+uniform vec3 uSombra;
+uniform float uOp;
+uniform float uVida;
+uniform float uEntrada;
+uniform float uBorde;
+uniform float uLuzPropia;
+uniform float uAltura;
+varying float vEdad;
+varying float vAlt;
+varying vec3 vN;
+varying vec3 vP;
+varying float vRuido;
+void main() {
+  if (vEdad < 0.0) discard;
+  float a = uOp * exp(-vEdad / uVida) * smoothstep(0.0, uEntrada, vEdad + 0.0001);
+  // Se pierde en altura: densa en la troposfera, tenue por encima de ~40 km, nada por encima de ~170 km.
+  a *= mix(1.0, mix(1.0, 0.3, smoothstep(30000.0, 100000.0, vAlt)) * (1.0 - smoothstep(140000.0, 175000.0, vAlt)), uAltura);
+  vec3 n = normalize(vN);
+  float f = abs(dot(n, normalize(uOjo - vP)));
+  a *= pow(f, uBorde);
+  vec3 base = mix(uColor, uViejo, 1.0 - exp(-vEdad / (uVida * 0.5)));
+  float l = clamp(dot(n, uSol) * 0.5 + 0.5, 0.0, 1.0);
+  vec3 col = uLuzPropia > 0.5 ? base : mix(base * uSombra, base, l) * (0.9 + 0.2 * vRuido);
+  vec3 srgb = linearToOutputTexel(vec4(col, 1.0)).rgb;
+  gl_FragColor = uLuzPropia > 0.5 ? vec4(srgb * a, a * 0.8) : vec4(srgb, a);
+}`;
+
+/** Cono de condensación (Max-Q) y halo de plasma: cáscara con borde luminoso y vetas. */
+const CASCARA_VERT = /* glsl */ `
+uniform vec3 uOjo;
+varying vec3 vN;
+varying vec3 vV;
+varying vec3 vL;
+void main() {
+  vN = normal;
+  vV = uOjo - position;
+  vL = position;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+}`;
+const CASCARA_FRAG = /* glsl */ `
+uniform float uT;
+uniform float uOp;
+uniform float uModo; // 0: condensación (blanca, mezcla normal); 1: plasma (luz propia)
+uniform vec3 uA;
+uniform vec3 uB;
+uniform vec2 uZ; // tramo de la cáscara en z (frente arriba): se desvanece hacia atrás
+varying vec3 vN;
+varying vec3 vV;
+varying vec3 vL;
+${GLSL_RUIDO}
+void main() {
+  vec3 n = normalize(vN);
+  float f = abs(dot(n, normalize(vV)));
+  float ang = atan(vL.y, vL.x);
+  float vetas = 0.55 + 0.45 * ruido1(ang * 9.0 + vL.z * 0.08 - uT * (uModo > 0.5 ? 9.0 : 1.5));
+  vec3 col;
+  float a;
+  if (uModo < 0.5) {
+    float borde = pow(1.0 - f, 1.4);
+    float k = clamp((vL.z - uZ.x) / (uZ.y - uZ.x), 0.0, 1.0);
+    a = uOp * (0.2 + 0.8 * borde) * vetas * smoothstep(0.0, 0.75, k) * (1.0 - smoothstep(0.93, 1.0, k));
+    col = uA;
+    gl_FragColor = vec4(linearToOutputTexel(vec4(col, 1.0)).rgb, a);
+  } else {
+    float borde = pow(1.0 - f, 1.1);
+    // Más fuerte en la panza (−y, el escudo térmico, de cara al flujo).
+    float panza = 0.3 + 0.7 * smoothstep(-0.3, 0.9, -n.y);
+    a = uOp * (0.35 + borde) * panza * vetas;
+    col = mix(uA, uB, clamp(borde * 1.2 + 0.2 * sin(uT * 13.0 + vL.z), 0.0, 1.0));
+    gl_FragColor = vec4(linearToOutputTexel(vec4(col, 1.0)).rgb * a, a * 0.7);
+  }
+}`;
+
+/** Puntos de tamaño fijo en píxeles (líneas punteadas en pantalla y marcas de hito), con un borde oscuro tenue. */
+const PUNTO_VERT = /* glsl */ `
+attribute float aTam;
+attribute vec4 aColor;
+varying vec4 vC;
+void main() {
+  vC = aColor;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  gl_PointSize = aColor.a <= 0.002 ? 0.0 : aTam;
+}`;
+const PUNTO_FRAG = /* glsl */ `
+uniform float uAnillo;
+varying vec4 vC;
+void main() {
+  float d = length(gl_PointCoord - 0.5) * 2.0;
+  float nucleo = smoothstep(0.66, 0.5, d);
+  if (uAnillo > 0.5) nucleo *= smoothstep(0.22, 0.36, d);
+  float halo = smoothstep(1.0, 0.7, d);
+  vec3 col = mix(vec3(0.08, 0.07, 0.06), vC.rgb, nucleo);
+  float a = max(nucleo, halo * 0.4) * vC.a;
+  if (a < 0.01) discard;
+  gl_FragColor = vec4(linearToOutputTexel(vec4(col, 1.0)).rgb, a);
+}`;
+
+/** Rótulo: cuadro de texto pegado a un punto 3D, de tamaño fijo en píxeles. */
+const ROTULO_VERT = /* glsl */ `
+uniform vec3 uAncla;
+uniform vec2 uTam;
+uniform vec2 uDesp;
+uniform vec2 uRes;
+varying vec2 vUv;
+void main() {
+  vUv = uv;
+  vec4 c = projectionMatrix * modelViewMatrix * vec4(uAncla, 1.0);
+  if (c.w <= 0.0) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
+  c.xy += (uDesp + uv * uTam) * 2.0 / uRes * c.w;
+  c.z = -c.w * 0.999; // delante de todo
+  gl_Position = c;
+}`;
+const ROTULO_FRAG = /* glsl */ `
+uniform sampler2D uMapa;
+uniform float uOp;
+varying vec2 vUv;
+void main() {
+  vec4 t = texture2D(uMapa, vUv);
+  if (t.a * uOp < 0.01) discard;
+  gl_FragColor = vec4(t.rgb, t.a * uOp);
+}`;
+
+// ── Piezas ─────────────────────────────────────────────────────────────────────
+
+const OJO = new THREE.Vector3();
+/** Pone en uOjo la posición de la cámara en el marco local del objeto. */
+const ojoLocal = (o: THREE.Object3D, u: {value: THREE.Vector3}) => {
+  o.updateWorldMatrix(true, false);
+  u.value.copy(OJO);
+  o.worldToLocal(u.value);
+};
+
+/** Sistema de bocanadas instanciadas, ordenadas de lejos a cerca cada fotograma (el humo se superpone bien). */
+type Bocanada = {p: THREE.Vector3; tam: number; c: THREE.Color; a: number; rot: number; v: number};
+const nubeBB = (n: number, luz = false, relieve = 1) => {
+  const base = new THREE.PlaneGeometry(2, 2);
+  const geo = new THREE.InstancedBufferGeometry();
+  geo.index = base.index;
+  geo.setAttribute('position', base.getAttribute('position'));
+  const aC = new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3).setUsage(THREE.DynamicDrawUsage);
+  const aCol = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4).setUsage(THREE.DynamicDrawUsage);
+  const aTRV = new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3).setUsage(THREE.DynamicDrawUsage);
+  geo.setAttribute('aCentro', aC);
+  geo.setAttribute('aColor', aCol);
+  geo.setAttribute('aTRV', aTRV);
+  geo.instanceCount = n;
+  const uSol = {value: new THREE.Vector2(0.3, 0.9)};
+  const mat = new THREE.ShaderMaterial({
+    vertexShader: BB_VERT, fragmentShader: BB_FRAG, transparent: true, depthWrite: false,
+    ...(luz ? MEZCLA_LUZ : {blending: THREE.NormalBlending}),
+    uniforms: {uFoco: FOCO_PARTICULAS, uRes: RESOLUCION, uMapa: {value: texAtlas()}, uSol, uLuzPropia: {value: luz ? 1 : 0},
+      uRelieve: {value: relieve}},
+  });
+  const malla = new THREE.Mesh(geo, mat);
+  malla.frustumCulled = false;
+  const P: Bocanada[] = Array.from({length: n}, () => ({p: new THREE.Vector3(), tam: 0, c: new THREE.Color(), a: 0, rot: 0, v: 0}));
+  const orden = Array.from({length: n}, (_, i) => i);
+  const prof = new Float32Array(n);
+  const M = new THREE.Matrix4();
+  const w0 = new THREE.Vector3();
+  const w1 = new THREE.Vector3();
+  /** Rellena las bocanadas; con PANTALLA, las ordena por profundidad y orienta la luz del sol en pantalla. */
+  const fijar = (f: (i: number, q: Bocanada) => void, sol?: THREE.Vector3) => {
+    for (let i = 0; i < n; i++) {
+      const q = P[i];
+      q.a = 0;
+      q.tam = 0;
+      q.rot = 0;
+      q.v = i % 4;
+      f(i, q);
+    }
+    if (PANTALLA.activa) {
+      malla.updateWorldMatrix(true, false);
+      M.multiplyMatrices(PANTALLA.matriz, malla.matrixWorld);
+      const e = M.elements;
+      for (let i = 0; i < n; i++) {
+        const p = P[i].p;
+        prof[i] = P[i].a > 0.002 ? e[3] * p.x + e[7] * p.y + e[11] * p.z + e[15] : -1e30;
+      }
+      orden.sort((a, b) => prof[b] - prof[a]);
+      if (sol) {
+        // El sol, proyectado: de qué lado de la pantalla se iluminan las bocanadas.
+        let c = P[orden[0]].p;
+        for (const i of orden) if (P[i].a > 0.002) c = P[i].p;
+        w0.copy(c).applyMatrix4(M);
+        w1.copy(c).addScaledVector(sol, Math.max(1, P[orden[0]].tam)).applyMatrix4(M);
+        const dx = (w1.x - w0.x) * RESOLUCION.value.x;
+        const dy = (w1.y - w0.y) * RESOLUCION.value.y;
+        const l = Math.hypot(dx, dy);
+        if (l > 1e-6) uSol.value.set(dx / l, dy / l);
+      }
+    }
+    for (let k = 0; k < n; k++) {
+      const q = P[orden[k]];
+      aC.setXYZ(k, q.p.x, q.p.y, q.p.z);
+      aCol.setXYZW(k, q.c.r, q.c.g, q.c.b, clamp01(q.a));
+      aTRV.setXYZ(k, q.tam, q.rot, q.v);
+    }
+    aC.needsUpdate = aCol.needsUpdate = aTRV.needsUpdate = true;
+  };
+  return {malla, fijar};
+};
+
+/** Llama de tres capas (núcleo blanco con diamantes, llama naranja, halo rojizo ancho), de z = 0 a z = −1. */
+const columna = (colores = {nucleo: '#F4F8FF', llama: '#FFE8B0', tibio: '#FF9A3C', halo: '#FF6A1E'}, diamantes = 0.9) => {
+  const g = new THREE.Group();
+  const capas: {m: THREE.Mesh; mat: THREE.ShaderMaterial; r: number; largo: number; abre: number; op: number}[] = [];
+  const def: [number, number, number, number, number, string, string, string, number, number][] = [
+    // rBoca, rFin, largo, abre (cuánto le afecta la apertura), op, caliente, tibio, frío, diamantes, caída
+    [1.7, 3.6, 1.3, 1.25, 0.32, colores.halo, colores.halo, '#B8340E', 0, 1.6],
+    [1, 2.3, 1, 1, 0.8, colores.llama, colores.tibio, colores.halo, diamantes * 0.35, 2.4],
+    [0.62, 0.9, 0.42, 0.4, 1, colores.nucleo, colores.llama, colores.tibio, diamantes, 2.2],
+  ];
+  for (const [rBoca, rFin, largo, abre, op, cal, tib, fri, dia, caida] of def) {
+    const geo = new THREE.CylinderGeometry(rBoca, rFin, 1, 28, 20, true).rotateX(Math.PI / 2).translate(0, 0, -0.5);
+    const mat = new THREE.ShaderMaterial({
+      vertexShader: FLAMA_VERT, fragmentShader: FLAMA_FRAG, transparent: true, depthWrite: false, ...MEZCLA_LUZ, side: THREE.DoubleSide,
+      uniforms: {uT: {value: 0}, uOp: {value: op}, uDiamantes: {value: dia}, uCaida: {value: caida}, uCaliente: {value: lin(cal)},
+        uTibio: {value: lin(tib)}, uFrio: {value: lin(fri)}, uOjo: {value: new THREE.Vector3()}},
+    });
+    const m = new THREE.Mesh(geo, mat);
+    m.frustumCulled = false;
+    m.renderOrder = 4;
+    g.add(m);
+    capas.push({m, mat, r: 1, largo, abre, op});
+  }
+  /** r: radio en la boca; largo; ancho: apertura con la altura; op: intensidad. */
+  const fijar = (t: number, r: number, largo: number, ancho: number, op: number) => {
+    g.visible = op > 0.01;
+    if (!g.visible) return;
+    for (const c of capas) {
+      const k = 1 + (ancho - 1) * c.abre;
+      c.m.scale.set(r * k, r * k, largo * c.largo);
+      c.mat.uniforms.uT.value = t;
+      c.mat.uniforms.uOp.value = c.op * op;
+      ojoLocal(c.m, c.mat.uniforms.uOjo);
+    }
+  };
+  return {grupo: g, fijar};
+};
+
+/** Puntos en píxeles: líneas punteadas que se recorren en pantalla (mismo paso a cualquier zoom) y marcas. */
+const puntos = (n: number, anillo = false) => {
+  const geo = new THREE.BufferGeometry();
+  const pos = new THREE.Float32BufferAttribute(new Float32Array(n * 3), 3).setUsage(THREE.DynamicDrawUsage);
+  const tam = new THREE.Float32BufferAttribute(new Float32Array(n), 1).setUsage(THREE.DynamicDrawUsage);
+  const col = new THREE.Float32BufferAttribute(new Float32Array(n * 4), 4).setUsage(THREE.DynamicDrawUsage);
+  geo.setAttribute('position', pos);
+  geo.setAttribute('aTam', tam);
+  geo.setAttribute('aColor', col);
+  const mat = new THREE.ShaderMaterial({vertexShader: PUNTO_VERT, fragmentShader: PUNTO_FRAG, transparent: true, depthWrite: false,
+    uniforms: {uAnillo: {value: anillo ? 1 : 0}}});
+  const obj = new THREE.Points(geo, mat);
+  obj.frustumCulled = false;
+  obj.renderOrder = 6;
+  let k = 0;
+  const M = new THREE.Matrix4();
+  const a4 = new THREE.Vector4();
+  const b4 = new THREE.Vector4();
+  const p = new THREE.Vector3();
+  const empezar = () => {
+    k = 0;
+    obj.updateWorldMatrix(true, false);
+    M.multiplyMatrices(PANTALLA.matriz, obj.matrixWorld);
+  };
+  const poner = (q: THREE.Vector3, px: number, c: THREE.Color, a: number) => {
+    if (k >= n) return;
+    pos.setXYZ(k, q.x, q.y, q.z);
+    tam.setX(k, px * RESOLUCION.value.y / 1080);
+    col.setXYZW(k, c.r, c.g, c.b, a);
+    k++;
+  };
+  /** Recorre la polilínea en pantalla y pone un punto cada `paso` px (con PANTALLA; sin ella, uno por vértice). */
+  const linea = (pts: THREE.Vector3[], paso: number, px: number, c: THREE.Color, a: number) => {
+    const esc = RESOLUCION.value.y / 1080;
+    if (!PANTALLA.activa) {
+      for (const q of pts) poner(q, px, c, a);
+      return;
+    }
+    let resto = 0;
+    for (let i = 0; i + 1 < pts.length && k < n; i++) {
+      a4.set(pts[i].x, pts[i].y, pts[i].z, 1).applyMatrix4(M);
+      b4.set(pts[i + 1].x, pts[i + 1].y, pts[i + 1].z, 1).applyMatrix4(M);
+      if (a4.w <= 0 || b4.w <= 0) continue;
+      const ax = (a4.x / a4.w) * RESOLUCION.value.x / 2;
+      const ay = (a4.y / a4.w) * RESOLUCION.value.y / 2;
+      const bx = (b4.x / b4.w) * RESOLUCION.value.x / 2;
+      const by = (b4.y / b4.w) * RESOLUCION.value.y / 2;
+      // Tramos lejos de la pantalla: se saltan (con su longitud), sin gastar puntos.
+      const fuera = (x: number, y: number) => Math.abs(x) > RESOLUCION.value.x || Math.abs(y) > RESOLUCION.value.y;
+      const L = Math.hypot(bx - ax, by - ay);
+      if (fuera(ax, ay) && fuera(bx, by) && L < RESOLUCION.value.x) {
+        resto = (resto + L) % (paso * esc);
+        continue;
+      }
+      let s = paso * esc - resto;
+      while (s <= L && k < n) {
+        p.lerpVectors(pts[i], pts[i + 1], s / Math.max(L, 1e-6));
+        poner(p, px, c, a);
+        s += paso * esc;
+      }
+      resto = L - (s - paso * esc);
+    }
+  };
+  const acabar = () => {
+    for (let i = k; i < n; i++) col.setW(i, 0);
+    pos.needsUpdate = tam.needsUpdate = col.needsUpdate = true;
+    geo.setDrawRange(0, n);
+  };
+  return {obj, empezar, linea, poner, acabar};
+};
+
+/** Rótulo de texto en pantalla (canvas propio; se redibuja solo si cambia el texto o la escala). */
+type EstiloRotulo = 'hito' | 'nave' | 'propulsor';
+const FUENTE = '"Inter", "Noto Sans", "Segoe UI", "Helvetica Neue", Arial, sans-serif';
+const rotulo = () => {
+  const cv = document.createElement('canvas');
+  cv.width = cv.height = 4;
+  let tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.NoColorSpace;
+  const uAncla = {value: new THREE.Vector3()};
+  const uTam = {value: new THREE.Vector2(1, 1)};
+  const uDesp = {value: new THREE.Vector2()};
+  const uMapa = {value: tex};
+  const uOp = {value: 0};
+  const mat = new THREE.ShaderMaterial({vertexShader: ROTULO_VERT, fragmentShader: ROTULO_FRAG, transparent: true, depthWrite: false,
+    depthTest: false, uniforms: {uAncla, uTam, uDesp, uMapa, uOp, uRes: RESOLUCION}});
+  const obj = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).translate(0.5, 0.5, 0), mat);
+  obj.frustumCulled = false;
+  obj.renderOrder = 8;
+  let clave = '';
+  const fijar = (estilo: EstiloRotulo, lineas: string[], ancla: THREE.Vector3, op: number) => {
+    uAncla.value.copy(ancla);
+    uOp.value = op;
+    obj.visible = op > 0.01;
+    const esc = Math.max(0.5, RESOLUCION.value.y / 1080);
+    const k = `${estilo}|${lineas.join('|')}|${esc.toFixed(2)}`;
+    if (!obj.visible || k === clave) return;
+    clave = k;
+    const c = cv.getContext('2d')!;
+    const tit = Math.round((estilo === 'hito' ? 15 : 14) * esc);
+    const sub = Math.round(17 * esc);
+    const pad = Math.round(8 * esc);
+    const fTit = `700 ${tit}px ${FUENTE}`;
+    const fSub = `600 ${sub}px ${FUENTE}`;
+    c.font = fTit;
+    let w = c.measureText(lineas[0]).width;
+    c.font = fSub;
+    for (const l of lineas.slice(1)) w = Math.max(w, c.measureText(l).width);
+    const barra = Math.round(4 * esc);
+    const W = Math.ceil(w + pad * 2 + barra + 2);
+    const H = Math.ceil(pad * 2 + tit * 1.15 + (lineas.length - 1) * sub * 1.25);
+    if (cv.width !== W || cv.height !== H) {
+      cv.width = W;
+      cv.height = H;
+      tex.dispose();
+      tex = new THREE.CanvasTexture(cv);
+      tex.colorSpace = THREE.NoColorSpace;
+      uMapa.value = tex;
+    }
+    c.clearRect(0, 0, W, H);
+    // Hitos: tarjeta clara de atlas con barra de color; telemetría: placa oscura de retransmisión.
+    const oscuro = estilo !== 'hito';
+    c.fillStyle = oscuro ? 'rgba(12,16,22,0.84)' : 'rgba(250,247,240,0.93)';
+    c.beginPath();
+    c.roundRect(0, 0, W, H, Math.round(3 * esc));
+    c.fill();
+    c.fillStyle = estilo === 'propulsor' ? '#E8A33A' : estilo === 'nave' ? '#E9EEF4' : '#C74227';
+    c.fillRect(0, 0, barra, H);
+    c.textBaseline = 'top';
+    c.font = fTit;
+    c.fillStyle = oscuro ? '#9FB0C2' : '#1E1A16';
+    c.fillText(lineas[0], barra + pad, pad);
+    c.font = fSub;
+    c.fillStyle = oscuro ? '#FFFFFF' : '#4A433B';
+    lineas.slice(1).forEach((l, i) => c.fillText(l, barra + pad, pad + tit * 1.15 + i * sub * 1.25 + 1));
+    tex.needsUpdate = true;
+    uTam.value.set(W, H);
+  };
+  return {obj, fijar, uDesp, uTam, liberar: () => tex.dispose()};
+};
+
+// ── Efecto ─────────────────────────────────────────────────────────────────────
+
+export type OpcionesMision = {
+  /** Plataforma (unidades de mundo, z = 0). */
+  en: THREE.Vector3;
+  /** Exageración de los vehículos, la torre y la nube (metros de mapa por metro de cohete). */
+  escala: number;
+  /** Segundo del encendido. */
+  inicio: number;
+  /** Rumbo de salida (°, 0 = norte, horario). Por defecto 97°: el de los vuelos desde Starbase. */
+  rumbo?: number;
+  /** Fases que se cuentan (todas por defecto) y, si se quiere, el segundo de vídeo de cada una. */
+  fases?: FaseOpcion[] | null;
+  /** Final del propulsor: capturado por la torre (por defecto) o amerizaje con explosión. */
+  regreso?: 'torre' | 'amerizaje';
+  /** Telemetría (velocidad, altitud, reloj de misión) junto a los vehículos. */
+  telemetria?: boolean;
+  /** Traza en el suelo con los hitos (MECO, separación, SECO…). */
+  hitos?: boolean;
+  /** Torre y mesa de lanzamiento. */
+  torre?: boolean;
+  /** Cono de condensación en el Max-Q. */
+  condensacion?: boolean;
+  /** [lon, lat] de la plataforma y conversión a unidades de mundo: con ellos, la traza sigue la Tierra real. */
+  origen?: LonLat;
+  aMundo?: (p: LonLat) => THREE.Vector3;
+};
+
+const Z = new THREE.Vector3(0, 0, 1);
+const H_PILA = ALTO_SUPER_HEAVY + ALTO_STARSHIP;
+const R_COHETE = 4.5;
+/** Altura de la base del propulsor capturado (los palillos a 98 m lo toman bajo las aletas de rejilla). */
+const ALTO_CAPTURA = 37;
+
+const reloj2 = (T: number) => {
+  const t = Math.max(0, Math.round(T));
+  const h = Math.floor(t / 3600);
+  const m = Math.floor((t % 3600) / 60);
+  const s = t % 60;
+  const p = (x: number) => String(x).padStart(2, '0');
+  return `${T < 0 ? 'T−' : 'T+'}${p(h)}:${p(m)}:${p(T < 0 ? Math.round(-T) : s)}`;
+};
+const miles = (x: number) => Math.round(x).toLocaleString('es-ES').replace(/\./g, ' ');
+
+/**
+ * Misión de Starship completa. Ver la cabecera del archivo; las fases inactivas no se pintan (sin 'separacion' la pila
+ * sigue entera y se pierde; sin 'regreso' el propulsor se va tras el encendido de vuelta; sin 'orbita', 'reingreso' o
+ * 'amerizaje', la nave se pierde en altura tras la última fase activa).
+ */
+export const misionStarship = (o: OpcionesMision): Efecto => {
+  const grupo = new THREE.Group();
+  grupo.position.copy(o.en);
+  const k = o.escala;
+  const plan = planMision(o.fases);
+  const reloj = relojMision(plan);
+  const act = plan.activas;
+  const sep = act.has('separacion');
+  const torreSi = o.torre !== false;
+  const captura = act.has('regreso') && sep && (o.regreso ?? 'torre') === 'torre' && torreSi;
+  const regresoMar = act.has('regreso') && sep && !captura;
+  const tel = o.telemetria !== false;
+  const hitosSi = o.hitos !== false;
+  const rumbo = o.rumbo ?? 97;
+  // Último instante real que se cuenta de la nave.
+  const finNave = act.has('amerizaje') ? 4100 : act.has('reingreso') ? 3700 : act.has('orbita') ? 2700 : sep ? 600 : 260;
+
+  // Conversión de [lon, lat] a mundo: la del mapa si la hay; si no (banco de pruebas), plana alrededor del origen.
+  const origen: LonLat = o.origen ?? [-97.157, 25.997];
+  const aMundo = o.aMundo ?? ((p: LonLat) => new THREE.Vector3((p[0] - origen[0]) * 111320 * Math.cos((origen[1] * Math.PI) / 180),
+    (p[1] - origen[1]) * 110540, 0));
+  const O = aMundo(origen);
+  const sueloEn = (lonlat: [number, number]) => aMundo(lonlat).sub(O);
+
+  // Tabla de la nave: suelo (mundo, relativo a la plataforma), altitud real (m) y velocidad (km/h).
+  const tabla = tablaNave(origen, rumbo);
+  const tabT = tabla.T;
+  const nT = tabT.length;
+  const tx = new Float32Array(nT);
+  const ty = new Float32Array(nT);
+  const talt = new Float32Array(nT);
+  const tvel = new Float32Array(nT);
+  {
+    for (let i = 0; i < nT; i++) {
+      const p = sueloEn([tabla.lon[i], tabla.lat[i]]);
+      tx[i] = p.x;
+      ty[i] = p.y;
+      talt[i] = tabla.alt[i] * 1000;
+    }
+    for (let i = 0; i < nT; i++) {
+      const a = Math.max(0, i - 1);
+      const b = Math.min(nT - 1, i + 1);
+      const dt = tabT[b] - tabT[a];
+      // Velocidad: de la distancia sobre la Tierra real (km), no de las unidades del mapa.
+      const ds = tabT[i] <= T_SECO ? (ASC_DR(tabT[b]) - ASC_DR(tabT[a])) : VEL_POST(tabT[i]) * dt;
+      const dz = (talt[b] - talt[a]) / 1000;
+      tvel[i] = (Math.hypot(ds, dz) / Math.max(dt, 1e-6)) * 3600;
+    }
+  }
+  const indice = (T: number) => {
+    if (T <= tabT[0]) return [0, 0] as const;
+    if (T >= tabT[nT - 1]) return [nT - 2, 1] as const;
+    let lo = 0;
+    let hi = nT - 1;
+    while (hi - lo > 1) {
+      const m = (lo + hi) >> 1;
+      if (tabT[m] > T) hi = m;
+      else lo = m;
+    }
+    return [lo, (T - tabT[lo]) / (tabT[lo + 1] - tabT[lo])] as const;
+  };
+  const leer = (arr: Float32Array, T: number) => {
+    const [i, f] = indice(T);
+    return arr[i] + (arr[i + 1] - arr[i]) * f;
+  };
+  /** Suelo bajo la nave (o la pila) y su altitud real (m). */
+  const naveSuelo = (T: number, v = new THREE.Vector3()) => v.set(leer(tx, Math.min(T, T_AMERIZAJE)), leer(ty, Math.min(T, T_AMERIZAJE)), 0);
+  const naveAlt = (T: number) => (T <= 0 ? 0 : leer(talt, T));
+  const naveVel = (T: number) => (T <= 0 || T >= T_AMERIZAJE ? 0 : leer(tvel, T));
+  /** Propulsor tras la separación: por la misma gran circunferencia, a la torre o al mar. */
+  const boosterDR = (T: number) => (T <= T_SEP ? ASC_DR(T) : (regresoMar ? REG_DR_MAR : REG_DR_TORRE)(Math.min(T, T_CAPTURA)));
+  const boosterAltR = (T: number) => (T <= T_SEP ? ASC_ALT(T) : Math.max(0, REG_ALT(Math.min(T, T_CAPTURA)))) * 1000;
+  const boosterSuelo = (T: number, v = new THREE.Vector3()) => v.copy(sueloEn(destino(origen[0], origen[1], rumbo, boosterDR(T))));
+  /** Despegue legible a escala de mapa: la pila sube enseguida una vez y media su altura (exagerada) sobre la torre. */
+  const gLift = (T: number) => suave(0, 16, T);
+
+  // ── Torre ──
+  let torre: THREE.Object3D | null = null;
+  let brazos: THREE.Object3D[] = [];
+  if (torreSi) {
+    torre = torreLanzamiento();
+    torre.rotation.z = Math.PI; // al oeste de la pila: el cohete sube hacia el mar
+    brazos = (torre.userData.brazos as THREE.Object3D[]) ?? [];
+    grupo.add(torre);
+  }
+
+  // ── Vehículos ──
+  const pila = pilaStarship();
+  const booster = pila.userData.booster as THREE.Group;
+  const nave = pila.userData.nave as THREE.Group;
+  pila.remove(booster, nave);
+  nave.position.set(0, 0, 0);
+  grupo.add(booster, nave);
+  const pBooster = columna();
+  booster.add(pBooster.grupo);
+  const pNave = columna({nucleo: '#F6F9FF', llama: '#FFF0C8', tibio: '#FFB25C', halo: '#FF7A2A'}, 0.7);
+  pNave.grupo.position.z = -1.2;
+  nave.add(pNave.grupo);
+  // 33 llamas individuales que se funden en la columna (sólo se distinguen en primer plano).
+  const geoLlama = new THREE.CylinderGeometry(0.5, 0.95, 1, 12, 8, true).rotateX(Math.PI / 2).translate(0, 0, -0.5);
+  const matLlama = new THREE.ShaderMaterial({vertexShader: FLAMA_VERT, fragmentShader: FLAMA_FRAG, transparent: true, depthWrite: false,
+    ...MEZCLA_LUZ, side: THREE.DoubleSide, uniforms: {uT: {value: 0}, uOp: {value: 1}, uDiamantes: {value: 1.1}, uCaida: {value: 2.6},
+      uCaliente: {value: lin('#EEF5FF')}, uTibio: {value: lin('#FFE3A6')}, uFrio: {value: lin('#FF9A3C')}, uOjo: {value: new THREE.Vector3()}}});
+  const llamas = new THREE.InstancedMesh(geoLlama, matLlama, 33);
+  {
+    const m = new THREE.Matrix4();
+    MOTORES_SUPER_HEAVY.forEach(([x, y], i) => llamas.setMatrixAt(i, m.compose(new THREE.Vector3(x, y, 0),
+      new THREE.Quaternion(), new THREE.Vector3(1, 1, 16))));
+  }
+  llamas.frustumCulled = false;
+  llamas.renderOrder = 4;
+  booster.add(llamas);
+  // Disco de los 33 motores y halo bajo la base; halo de la nave.
+  const disco = new THREE.Mesh(new THREE.CircleGeometry(4.6, 40).rotateX(Math.PI), new THREE.MeshBasicMaterial({map: texMotores(),
+    blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, side: THREE.DoubleSide}));
+  disco.position.z = -0.05;
+  booster.add(disco);
+  const haloBase = destello('#FFC37A');
+  booster.add(haloBase.obj);
+  const haloNave = destello('#FFD9A0');
+  nave.add(haloNave.obj);
+  // Chorros por las rejillas del anillo de separación en caliente (12, radiales, hacia fuera y atrás).
+  const chorros = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.7, 2.2, 1, 10, 6, true).rotateX(Math.PI / 2).translate(0, 0, -0.5),
+    new THREE.ShaderMaterial({vertexShader: FLAMA_VERT, fragmentShader: FLAMA_FRAG, transparent: true, depthWrite: false, ...MEZCLA_LUZ,
+      side: THREE.DoubleSide, uniforms: {uT: {value: 0}, uOp: {value: 0}, uDiamantes: {value: 0}, uCaida: {value: 2},
+        uCaliente: {value: lin('#FFF4DA')}, uTibio: {value: lin('#FF9A3C')}, uFrio: {value: lin('#E2541A')}, uOjo: {value: new THREE.Vector3()}}}), 12);
+  {
+    const m = new THREE.Matrix4();
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2 + 0.13;
+      const d = new THREE.Vector3(Math.cos(a), Math.sin(a), -0.55).normalize();
+      // El cono mira a −z: se gira −z hacia d.
+      const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, -1), d);
+      chorros.setMatrixAt(i, m.compose(new THREE.Vector3(Math.cos(a) * 4.5, Math.sin(a) * 4.5, 69), q, new THREE.Vector3(1, 1, 22)));
+    }
+  }
+  chorros.frustumCulled = false;
+  chorros.renderOrder = 4;
+  booster.add(chorros);
+
+  // Cono de condensación (Max-Q): alrededor del anillo de unión, abierto hacia atrás.
+  const conoMat = new THREE.ShaderMaterial({vertexShader: CASCARA_VERT, fragmentShader: CASCARA_FRAG, transparent: true, depthWrite: false,
+    side: THREE.DoubleSide, uniforms: {uT: {value: 0}, uOp: {value: 0}, uModo: {value: 0}, uA: {value: lin('#FFFFFF')}, uB: {value: lin('#FFFFFF')},
+      uOjo: {value: new THREE.Vector3()}, uZ: {value: new THREE.Vector2(45, 75)}}});
+  const cono = new THREE.Mesh(new THREE.CylinderGeometry(5.0, 12, 30, 40, 6, true).rotateX(Math.PI / 2).translate(0, 0, 60), conoMat);
+  cono.frustumCulled = false;
+  cono.renderOrder = 2;
+  booster.add(cono);
+  const conoMat2 = conoMat.clone();
+  conoMat2.uniforms.uZ.value = new THREE.Vector2(16, 34);
+  const cono2 = new THREE.Mesh(new THREE.CylinderGeometry(4.7, 10, 18, 40, 6, true).rotateX(Math.PI / 2).translate(0, 0, 25), conoMat2);
+  cono2.frustumCulled = false;
+  cono2.renderOrder = 2;
+  nave.add(cono2);
+
+  // Plasma del reingreso: cáscara alrededor de la panza y halo; estela ionizada detrás.
+  const plasmaMat = new THREE.ShaderMaterial({vertexShader: CASCARA_VERT, fragmentShader: CASCARA_FRAG, transparent: true, depthWrite: false,
+    ...MEZCLA_LUZ, side: THREE.DoubleSide, uniforms: {uT: {value: 0}, uOp: {value: 0}, uModo: {value: 1}, uA: {value: lin('#FF4FA3')},
+      uB: {value: lin('#FF9A3C')}, uOjo: {value: new THREE.Vector3()}, uZ: {value: new THREE.Vector2(0, 1)}}});
+  const plasma = new THREE.Mesh(new THREE.SphereGeometry(1, 40, 24), plasmaMat);
+  plasma.scale.set(R_COHETE * 1.75, R_COHETE * 1.35, ALTO_STARSHIP * 0.6);
+  plasma.position.set(0, -R_COHETE * 0.7, ALTO_STARSHIP * 0.47);
+  plasma.frustumCulled = false;
+  plasma.renderOrder = 5;
+  nave.add(plasma);
+  const haloPlasma = destello('#FF6FB4');
+  grupo.add(haloPlasma.obj);
+  const estelaIon = columna({nucleo: '#FFE3F2', llama: '#FF7DC0', tibio: '#FF8A3D', halo: '#C43A7A'}, 0);
+  grupo.add(estelaIon.grupo);
+
+  // Marcador de la nave a escala de continente (un punto de luz donde la nave ya no se ve).
+  const marcaNave = destello('#FFFFFF', texHalo(), true);
+  grupo.add(marcaNave.obj);
+  const marcaBooster = destello('#FFD49A', texHalo(), true);
+  grupo.add(marcaBooster.obj);
+
+  // ── Suelo: resplandor y nube de lanzamiento (marco local en metros de cohete, ×k) ──
+  const local = new THREE.Group();
+  local.scale.setScalar(k);
+  grupo.add(local);
+  const suelo = new THREE.Mesh(new THREE.CircleGeometry(110, 48), new THREE.MeshBasicMaterial({map: texHalo(), color: lin('#FF9A4A'),
+    blending: THREE.AdditiveBlending, transparent: true, depthWrite: false}));
+  suelo.position.z = 0.8;
+  local.add(suelo);
+  const NN = 1400;
+  const nube = nubeBB(NN);
+  nube.malla.renderOrder = 1;
+  local.add(nube.malla);
+  const solLocal = new THREE.Vector3(-0.5, 0.45, 1).normalize();
+
+  // ── Estelas: tubos por la trayectoria real (se mueven con la exageración por uniformes) ──
+  const lados = 12;
+  /** Tubo por la trayectoria de la nave en los instantes `muestras` (s reales), con su edad y su altitud por vértice. */
+  const geoTubo = (muestras: number[]) => {
+    const geo = new THREE.BufferGeometry();
+    const pos: number[] = [];
+    const rad: number[] = [];
+    const aT: number[] = [];
+    const aAlt: number[] = [];
+    const aLift: number[] = [];
+    const aEje: number[] = [];
+    const idx: number[] = [];
+    let normal: THREE.Vector3 | null = null;
+    const c = new THREE.Vector3();
+    const c1 = new THREE.Vector3();
+    const c0 = new THREE.Vector3();
+    const tray = (T: number, v: THREE.Vector3) => naveSuelo(T, v).setZ(naveAlt(T));
+    muestras.forEach((T, i) => {
+      tray(T, c);
+      tray(T + 0.3, c1);
+      tray(Math.max(0, T - 0.3), c0);
+      const tg = c1.sub(c0);
+      if (tg.lengthSq() < 1e-9) tg.copy(Z);
+      tg.normalize();
+      // Antes de la separación el humo sale del propulsor; después, de la nave (eje × altura del propulsor exagerado).
+      const eje = T > T_SEP ? tg : new THREE.Vector3();
+      if (!normal) normal = new THREE.Vector3().crossVectors(tg, Math.abs(tg.z) < 0.9 ? Z : new THREE.Vector3(1, 0, 0)).normalize();
+      else normal.addScaledVector(tg, -normal.dot(tg)).normalize();
+      const bin = new THREE.Vector3().crossVectors(tg, normal).normalize();
+      for (let j = 0; j < lados; j++) {
+        const a = (j / lados) * Math.PI * 2;
+        const r = normal.clone().multiplyScalar(Math.cos(a)).addScaledVector(bin, Math.sin(a));
+        pos.push(c.x, c.y, c.z);
+        rad.push(r.x, r.y, r.z);
+        aT.push(T);
+        aAlt.push(c.z);
+        aLift.push(gLift(T));
+        aEje.push(eje.x, eje.y, eje.z);
+      }
+      if (i > 0) {
+        for (let j = 0; j < lados; j++) {
+          const a = (i - 1) * lados + j;
+          const b = (i - 1) * lados + ((j + 1) % lados);
+          idx.push(a, b, b + lados, a, b + lados, a + lados);
+        }
+      }
+    });
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    geo.setAttribute('aRadial', new THREE.Float32BufferAttribute(rad, 3));
+    geo.setAttribute('aT', new THREE.Float32BufferAttribute(aT, 1));
+    geo.setAttribute('aAlt', new THREE.Float32BufferAttribute(aAlt, 1));
+    geo.setAttribute('aLift', new THREE.Float32BufferAttribute(aLift, 1));
+    geo.setAttribute('aEje', new THREE.Float32BufferAttribute(aEje, 3));
+    geo.setIndex(idx);
+    return geo;
+  };
+  const muestrasE: number[] = [];
+  for (let t = 0; t < 30; t += 0.25) muestrasE.push(t);
+  for (let t = 30; t < 200; t += 0.5) muestrasE.push(t);
+  for (let t = 200; t <= 600; t += 2) muestrasE.push(t);
+  const geoE = geoTubo(muestrasE);
+  const uniE = () => ({uT: {value: 0}, uMesa: {value: 0}, uExtra: {value: 0}, uOffNave: {value: 0}, uFoco: FOCO_PARTICULAS,
+    uOjo: {value: new THREE.Vector3(0, 0, 1e7)}, uSol: {value: solLocal}, uAltura: {value: 1}, uAbre: {value: 1 / 30}});
+  const estelaHumo = new THREE.Mesh(geoE, new THREE.ShaderMaterial({vertexShader: ESTELA_VERT, fragmentShader: ESTELA_FRAG, transparent: true,
+    depthWrite: false, uniforms: {...uniE(), uMinPx: {value: 5}, uR0: {value: 7 * k}, uCrece: {value: 2.6 * k}, uViento: {value: 1},
+      uColor: {value: lin('#FAF7F1')}, uViejo: {value: lin('#CFC8BD')}, uSombra: {value: lin('#9AA3B3')}, uOp: {value: 0.86},
+      uVida: {value: 260}, uEntrada: {value: 2}, uBorde: {value: 0.9}, uLuzPropia: {value: 0}}}));
+  const estelaFuego = new THREE.Mesh(geoE, new THREE.ShaderMaterial({vertexShader: ESTELA_VERT, fragmentShader: ESTELA_FRAG, transparent: true,
+    depthWrite: false, ...MEZCLA_LUZ, uniforms: {...uniE(), uMinPx: {value: 1.6}, uR0: {value: 3 * k}, uCrece: {value: 0.6 * k},
+      uViento: {value: 0}, uColor: {value: lin('#FFE2A8')}, uViejo: {value: lin('#FF8A3D')}, uSombra: {value: lin('#FFFFFF')},
+      uOp: {value: 0.85}, uVida: {value: 7}, uEntrada: {value: 0.01}, uBorde: {value: 0.7}, uLuzPropia: {value: 1}}}));
+  for (const m of [estelaHumo, estelaFuego]) {
+    m.frustumCulled = false;
+    grupo.add(m);
+  }
+  estelaHumo.renderOrder = 1;
+  estelaFuego.renderOrder = 3;
+  // Reingreso: franja de gas ionizado por la trayectoria (resplandor ancho y núcleo), rosa que pasa a naranja.
+  const muestrasP: number[] = [];
+  for (let t = 2850; t <= 3700; t += 4) muestrasP.push(t);
+  const geoP = geoTubo(muestrasP);
+  const plasmaTubo = (minPx: number, r0: number, op: number, color: string, viejo: string) => {
+    const m = new THREE.Mesh(geoP, new THREE.ShaderMaterial({vertexShader: ESTELA_VERT, fragmentShader: ESTELA_FRAG, transparent: true,
+      depthWrite: false, ...MEZCLA_LUZ, uniforms: {...uniE(), uAltura: {value: 0}, uAbre: {value: 0}, uMinPx: {value: minPx},
+        uR0: {value: r0 * k}, uCrece: {value: 0.4 * k}, uViento: {value: 0}, uColor: {value: lin(color)}, uViejo: {value: lin(viejo)},
+        uSombra: {value: lin('#FFFFFF')}, uOp: {value: op}, uVida: {value: 110}, uEntrada: {value: 0.01}, uBorde: {value: 0.6},
+        uLuzPropia: {value: 1}}}));
+    m.frustumCulled = false;
+    m.renderOrder = 3;
+    grupo.add(m);
+    return m;
+  };
+  const franjas = [plasmaTubo(12, 18, 0.26, '#FF4F9E', '#FF7A3A'), plasmaTubo(2.4, 4, 0.55, '#FFB3D6', '#FF9A5A')];
+
+  // ── Separación: destello, anillo de choque y anillo de humo ──
+  const haloSep = destello('#FFC277');
+  grupo.add(haloSep.obj);
+  const anilloSep = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.MeshBasicMaterial({map: texAnillo(), color: lin('#FFD2A0'),
+    blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, side: THREE.DoubleSide}));
+  anilloSep.frustumCulled = false;
+  anilloSep.renderOrder = 4;
+  grupo.add(anilloSep);
+  const humoSep = nubeBB(110);
+  humoSep.malla.renderOrder = 2;
+  grupo.add(humoSep.malla);
+
+  // ── Amerizajes: salpicadura (y explosión) del propulsor en el golfo y de la nave en el Índico ──
+  const salpB = nubeBB(240);
+  const salpN = nubeBB(240);
+  const bolaB = destello('#FF8A2A');
+  const bolaN = destello('#FF8A2A');
+  for (const s of [salpB, salpN]) {
+    s.malla.renderOrder = 2;
+    grupo.add(s.malla);
+  }
+  grupo.add(bolaB.obj, bolaN.obj);
+
+  // ── Capa de información: traza en el suelo, recorrido del propulsor, hitos y telemetría ──
+  const lineas = puntos(6000);
+  const marcas = puntos(24, true);
+  grupo.add(lineas.obj, marcas.obj);
+  const tagNave = rotulo();
+  const tagBooster = rotulo();
+  grupo.add(tagNave.obj, tagBooster.obj);
+  type Hito = {T: number; nombre: string; fase: FaseMision; propulsor?: boolean; r: ReturnType<typeof rotulo>};
+  const hitos: Hito[] = ([
+    {T: T_MAXQ, nombre: 'MAX-Q', fase: 'maxq'},
+    {T: T_MECO, nombre: 'MECO', fase: 'separacion'},
+    {T: T_SEP, nombre: 'SEPARACIÓN', fase: 'separacion'},
+    {T: T_CAPTURA, nombre: captura ? 'CAPTURA EN LA TORRE' : 'AMERIZAJE DEL PROPULSOR', fase: 'regreso', propulsor: true},
+    {T: T_SECO, nombre: 'SECO', fase: 'orbita'},
+    {T: T_REINGRESO, nombre: 'REINGRESO', fase: 'reingreso'},
+    {T: T_AMERIZAJE, nombre: 'AMERIZAJE', fase: 'amerizaje'},
+  ] as Omit<Hito, 'r'>[]).filter((h) => act.has(h.fase) && (h.fase !== 'regreso' || sep)).map((h) => ({...h, r: rotulo()}));
+  for (const h of hitos) grupo.add(h.r.obj);
+  // Polilíneas de la traza (cada 2 s en el ascenso, cada 10 s después) y del propulsor en el aire.
+  const trazaT: number[] = [];
+  for (let t = 0; t < 600; t += 2) trazaT.push(t);
+  for (let t = 600; t <= 3930; t += 10) trazaT.push(t);
+  trazaT.push(T_AMERIZAJE);
+  const trazaP = trazaT.map((T) => naveSuelo(T).setZ(0));
+  const regT: number[] = [];
+  for (let t = T_SEP; t <= T_CAPTURA; t += 2) regT.push(t);
+  const finTraza = act.has('amerizaje') ? T_AMERIZAJE : act.has('reingreso') ? 3880 : act.has('orbita') ? T_REINGRESO : sep ? 600 : 200;
+  const BLANCO = lin('#FFFFFF');
+  const ROJO = lin('#C74227');
+  const AMBAR = lin('#F2A93B');
+  const CREMA = lin('#FFF4E2');
+
+  // ── Utilidades del fotograma ──
+  const q = new THREE.Quaternion();
+  const q2 = new THREE.Quaternion();
+  const alabeo = new THREE.Quaternion().setFromAxisAngle(Z, -0.8);
+  const v3 = new THREE.Vector3();
+  const vA = new THREE.Vector3();
+  const vB = new THREE.Vector3();
+  const mInv = new THREE.Matrix4();
+  const tA = new THREE.Vector3();
+  const tB = new THREE.Vector3();
+  const e4 = new THREE.Vector4();
+  /** Quaternion del cuerpo con el morro hacia `morro` y la panza (−y) hacia `panza` (perpendiculares). */
+  const cuerpo = (morro: THREE.Vector3, panza: THREE.Vector3, out: THREE.Quaternion) => {
+    const zb = morro.clone().normalize();
+    const yb = panza.clone().multiplyScalar(-1).addScaledVector(zb, panza.dot(zb)).normalize();
+    const xb = new THREE.Vector3().crossVectors(yb, zb).normalize();
+    return out.setFromRotationMatrix(new THREE.Matrix4().makeBasis(xb, yb, zb));
+  };
+  const pxEn = (p: THREE.Vector3) => unidadesPorPx(grupo, p);
+  /** Factor de lectura de un vehículo: ≥ 80 px la pila entera, hasta ×8. */
+  const factor = (mpp: number) => (mpp > 0 ? THREE.MathUtils.clamp((80 * mpp) / (H_PILA * k), 1, 8) : 1);
+  /** Posición de la nave (base) en mundo para T, con la exageración del despegue. */
+  const posNave = (T: number, mesa: number, extra: number, offNave: number, out: THREE.Vector3) => {
+    naveSuelo(T, out).setZ(naveAlt(T) + (mesa + extra * gLift(T)) * (1 - suave(3700, 3905, T)));
+    if (T > T_SEP) {
+      // La nave va un cuerpo de propulsor por delante de la trayectoria de la base (sigue el humo).
+      if (offNave) {
+        naveSuelo(T + 0.3, tA).setZ(naveAlt(T + 0.3));
+        naveSuelo(Math.max(0, T - 0.3), tB).setZ(naveAlt(Math.max(0, T - 0.3)));
+        out.addScaledVector(tA.sub(tB).normalize(), offNave * (1 - suave(600, 900, T)));
+      }
+    }
+    return out;
+  };
+
+  const actualizar = (t: number) => {
+    const s = t - o.inicio; // vídeo desde el encendido
+    const T = reloj.T(s);
+    grupo.visible = true;
+    grupo.updateWorldMatrix(true, true);
+    // Cámara en el marco del grupo (para el sombreado por vista) con PANTALLA; sin ella, desde arriba.
+    if (PANTALLA.activa) {
+      mInv.multiplyMatrices(PANTALLA.matriz, grupo.matrixWorld).invert();
+      e4.set(0, 0, 1, 0).applyMatrix4(mInv);
+      if (Math.abs(e4.w) > 1e-12) OJO.set(e4.x / e4.w, e4.y / e4.w, e4.z / e4.w);
+      else OJO.set(0, 0, 1e9);
+      OJO.applyMatrix4(grupo.matrixWorld);
+    } else OJO.set(0, 0, 1e9).applyMatrix4(grupo.matrixWorld);
+
+    // Escalas: la plataforma, la nave y el propulsor, cada uno según los metros por píxel donde está.
+    const mppPad = pxEn(v3.set(0, 0, 0));
+    const fpPad = factor(mppPad);
+    const kfp = k * fpPad;
+    const mesa = ALTO_MESA * kfp;
+    const extra = H_PILA * kfp * 1.7 * (1 - 1 / kfp);
+    if (torre) torre.scale.setScalar(kfp);
+
+    // ── Posiciones ──
+    const separado = sep && T >= T_SEP;
+    const pN = posNave(T, mesa, extra, 0, new THREE.Vector3());
+    const mppN = pxEn(pN);
+    const fpN = T < T_SEP ? fpPad : factor(mppN);
+    const kN = k * fpN;
+    const offNave = ALTO_SUPER_HEAVY * kN;
+    // Dirección de vuelo (de la base) y rumbo horizontal.
+    const dT = T < 30 ? 0.4 : T < 600 ? 1 : 5;
+    const pa = posNave(T + dT, mesa, extra, 0, new THREE.Vector3());
+    const pb = posNave(Math.max(0, T - dT), mesa, extra, 0, new THREE.Vector3());
+    const dir = pa.clone().sub(pb);
+    if (T <= 0.2 || dir.lengthSq() < 1e-6) dir.copy(Z);
+    dir.normalize();
+    const rumboH = naveSuelo(T + 10, new THREE.Vector3()).sub(naveSuelo(Math.max(0, T - 10))).setZ(0);
+    if (rumboH.lengthSq() < 1e-6) rumboH.set(Math.sin((rumbo * Math.PI) / 180), Math.cos((rumbo * Math.PI) / 180), 0);
+    rumboH.normalize();
+
+    // ── Pila / nave ──
+    const naveViva = T < finNave && !(act.has('amerizaje') && s > reloj.video(T_AMERIZAJE) + 1.35);
+    nave.visible = naveViva;
+    nave.scale.setScalar(kN);
+    const enMision = (T > 0 ? 1 : 0);
+    if (!separado) {
+      // Pila: el propulsor en la trayectoria, la nave encima.
+      booster.position.copy(pN);
+      booster.quaternion.copy(q.setFromUnitVectors(Z, dir)).multiply(alabeo);
+      booster.scale.setScalar(kN);
+      nave.position.copy(pN).addScaledVector(dir, ALTO_SUPER_HEAVY * kN);
+      nave.quaternion.copy(booster.quaternion);
+      if (!sep && T > 230) booster.visible = nave.visible = false;
+      else booster.visible = true;
+    } else {
+      nave.position.copy(posNave(T, mesa, extra, offNave, v3));
+      // Actitud de la nave: prógrada; en el reingreso, de panza (ángulo de ataque ~70°); giro final y vuelco.
+      if (T < T_REINGRESO - 40) nave.quaternion.copy(q.setFromUnitVectors(Z, dir)).multiply(alabeo);
+      else {
+        const gamma = Math.asin(THREE.MathUtils.clamp(-dir.z, -1, 1)); // bajo la horizontal
+        const aoa = THREE.MathUtils.degToRad(THREE.MathUtils.lerp(52, 90, suave(3450, 3800, T)));
+        let cab = Math.max(0, aoa - gamma);
+        // Giro (flip): de panza a vertical para el encendido de aterrizaje.
+        cab = THREE.MathUtils.lerp(cab, Math.PI / 2, suave(T_GIRO + 4, T_GIRO + 22, T));
+        const morro = rumboH.clone().multiplyScalar(Math.cos(cab)).addScaledVector(Z, Math.sin(cab));
+        const panza = rumboH.clone().multiplyScalar(Math.sin(cab)).addScaledVector(Z, -Math.cos(cab));
+        cuerpo(morro, panza, q2);
+        const ent = suave(T_REINGRESO - 40, T_REINGRESO + 20, T);
+        q.setFromUnitVectors(Z, dir).multiply(alabeo);
+        nave.quaternion.copy(q).slerp(q2, ent);
+        // Vuelco tras amerizar: se tumba sobre el agua.
+        if (T > T_AMERIZAJE) {
+          const vuelco = suave(0, 1.6, s - reloj.video(T_AMERIZAJE));
+          q.setFromAxisAngle(new THREE.Vector3(-rumboH.y, rumboH.x, 0), -vuelco * Math.PI * 0.5);
+          nave.quaternion.premultiply(q);
+          nave.position.z = Math.max(0, nave.position.z) - vuelco * R_COHETE * kN * 0.6;
+        }
+      }
+      // Propulsor: inercia, giro de vuelta (morro hacia la plataforma), caída de cola y captura o amerizaje.
+      const TB = Math.min(T, T_CAPTURA);
+      const kB = k * (T > 300 ? fpPad : factor(pxEn(booster.position)));
+      booster.scale.setScalar(Math.max(kB, 1e-6));
+      const retraso = ALTO_SUPER_HEAVY * kB * 0.7 * suave(T_SEP, T_SEP + 6, T) * (1 - suave(185, 215, T));
+      const catchZ = (captura ? ALTO_CAPTURA : 0) * kfp;
+      const liftB = THREE.MathUtils.lerp(mesa + extra, catchZ, suave(290, T_CAPTURA - 6, TB));
+      boosterSuelo(TB, booster.position).setZ(boosterAltR(TB) + liftB);
+      const dSep = posNave(T_SEP + 0.5, mesa, extra, 0, vA).sub(posNave(T_SEP - 0.5, mesa, extra, 0, vB)).normalize();
+      booster.position.addScaledVector(dSep, -retraso);
+      const haciaPad = rumboH.clone().multiplyScalar(-1);
+      const bb = haciaPad.clone().multiplyScalar(Math.cos(0.25)).addScaledVector(Z, Math.sin(0.25)).normalize();
+      const qSep = q.setFromUnitVectors(Z, dSep).multiply(alabeo).clone();
+      const qBB = new THREE.Quaternion().setFromUnitVectors(Z, bb).multiply(alabeo);
+      const qCae = new THREE.Quaternion().setFromUnitVectors(Z, Z.clone().addScaledVector(haciaPad, -0.12).normalize()).multiply(alabeo);
+      booster.quaternion.copy(qSep).slerp(qBB, suave(T_SEP + 1.5, T_SEP + 10, T));
+      booster.quaternion.slerp(qCae, suave(216, 255, T));
+      const qVertical = new THREE.Quaternion().copy(alabeo);
+      booster.quaternion.slerp(qVertical, suave(380, 400, T));
+      if (regresoMar && T > T_CAPTURA) {
+        const vuelco = suave(0, 1.4, s - reloj.video(T_CAPTURA));
+        q.setFromAxisAngle(new THREE.Vector3(-rumboH.y, rumboH.x, 0), vuelco * Math.PI * 0.5);
+        booster.quaternion.premultiply(q);
+      }
+      const boosterVivo = act.has('regreso') ? !(regresoMar && s > reloj.video(T_CAPTURA) + 1.7) : T < 240;
+      booster.visible = boosterVivo;
+    }
+
+    // ── Penachos ──
+    const altB = Math.max(0, boosterAltR(Math.min(T, T_CAPTURA)));
+    const parp = 0.94 + 0.06 * Math.sin(t * 47) * Math.sin(t * 29);
+    const empuje = suave(0, 1.0, s);
+    const mppB = Math.max(pxEn(booster.position), 0);
+    const fpB = booster.scale.x / k;
+    let opB = 0;
+    let rB = 4.3;
+    let largoB = 0;
+    let anchoB = 1;
+    if (!separado && T < T_MECO + 0.5) {
+      opB = empuje * (1 - suave(T_MECO - 1, T_MECO, T));
+      const alto = suave(0.5, 3.5, s);
+      largoB = (40 + 150 * alto + Math.min(200, altB * 0.004)) * parp;
+      anchoB = 1 + Math.min(2.6, altB / 14000);
+      // Mínimos de lectura: ≥ 3,5 px de radio y ≥ 80 px de largo.
+      rB = Math.max(4.3, (3.5 * mppB) / (k * fpB));
+      largoB = Math.max(largoB, ((14 + 66 * alto) * mppB) / (k * fpB));
+    } else if (separado && act.has('regreso')) {
+      const bb = suave(T_SEP + 9, T_SEP + 11, T) * (1 - suave(212, 216, T));
+      const at = suave(381, 384, T) * (1 - suave(T_CAPTURA - 3, T_CAPTURA - 0.5, T));
+      opB = Math.max(bb, at);
+      rB = Math.max(at > bb ? 2.6 : 3.2, (3 * mppB) / (k * fpB));
+      largoB = Math.max((at > bb ? 55 : 80) * parp, (50 * mppB) / (k * fpB));
+      anchoB = at > bb ? 1.1 : 2.4;
+    } else if (separado) {
+      const bb = suave(T_SEP + 9, T_SEP + 11, T) * (1 - suave(212, 216, T));
+      opB = bb;
+      rB = Math.max(3.2, (3 * mppB) / (k * fpB));
+      largoB = Math.max(80, (50 * mppB) / (k * fpB));
+      anchoB = 2.4;
+    }
+    pBooster.fijar(t, rB, largoB, anchoB, opB * (booster.visible ? 1 : 0));
+    // Las 33 llamas sólo cerca del suelo (despegue) y en primer plano.
+    llamas.visible = !separado && opB > 0.02 && mppB * 30 < R_COHETE * k * fpB;
+    matLlama.uniforms.uT.value = t;
+    matLlama.uniforms.uOp.value = opB * 0.9;
+    if (llamas.visible) ojoLocal(llamas, matLlama.uniforms.uOjo);
+    (disco.material as THREE.MeshBasicMaterial).opacity = opB;
+    haloBase.fijar(new THREE.Vector3(0, 0, -6), Math.max(40, (34 * mppB) / (k * fpB)) * parp, 0.7 * opB);
+
+    // Nave: separación en caliente (enciende 1,5 s antes de soltar), hasta el SECO; luego el encendido de aterrizaje.
+    const altN = naveAlt(T);
+    const mppNv = Math.max(pxEn(nave.position), 0);
+    let opN = 0;
+    let largoN = 0;
+    let anchoN = 1;
+    let rN = 3.6;
+    if (sep && T > T_SEP - 1.5 && T < T_SECO + 2) {
+      opN = suave(T_SEP - 1.5, T_SEP - 0.5, T) * (1 - suave(T_SECO - 2, T_SECO + 1, T));
+      largoN = (50 + 70 * suave(T_SEP, T_SEP + 6, T)) * parp * (1 + altN / 120000);
+      anchoN = 1.6 + Math.min(3.4, altN / 30000);
+    } else if (act.has('amerizaje') && T > T_GIRO) {
+      opN = suave(T_GIRO + 6, T_GIRO + 12, T) * (1 - suave(T_AMERIZAJE - 1, T_AMERIZAJE + 0.5, T));
+      largoN = 36 * parp;
+      rN = 2.4;
+      anchoN = 1.1;
+    }
+    rN = Math.max(rN, (3 * mppNv) / kN);
+    largoN = Math.max(largoN, (46 * mppNv) / kN);
+    pNave.fijar(t, rN, largoN, anchoN, opN * (nave.visible ? 1 : 0));
+    haloNave.fijar(new THREE.Vector3(0, 0, -5), Math.max(30, (26 * mppNv) / kN), 0.75 * opN);
+    // Chorros del anillo (sólo con la nave aún encima).
+    const opCh = sep ? suave(T_SEP - 1.5, T_SEP - 0.9, T) * (1 - suave(T_SEP - 0.1, T_SEP + 0.6, T)) : 0;
+    chorros.visible = opCh > 0.01;
+    const mCh = chorros.material as THREE.ShaderMaterial;
+    mCh.uniforms.uT.value = t;
+    mCh.uniforms.uOp.value = opCh;
+    if (chorros.visible) ojoLocal(chorros, mCh.uniforms.uOjo);
+
+    // ── Max-Q: cono de condensación (en segundos de vídeo, para que dure lo bastante) ──
+    const sq = s - plan.en.maxq;
+    const opCono = o.condensacion === false || !act.has('maxq') || separado ? 0 : suave(-1.3, -0.5, sq) * (1 - suave(0.6, 1.6, sq));
+    cono.visible = cono2.visible = opCono > 0.01;
+    for (const [m, c] of [[conoMat, cono], [conoMat2, cono2]] as const) {
+      m.uniforms.uOp.value = 0.85 * opCono;
+      m.uniforms.uT.value = t;
+      if (cono.visible) ojoLocal(c, m.uniforms.uOjo);
+    }
+
+    // ── Separación: destello y anillo de choque en el anillo; anillo de humo que se queda en el aire ──
+    const sSep = s - plan.en.separacion;
+    const pAnillo = posNave(T_SEP, mesa, extra, 0, new THREE.Vector3()).addScaledVector(dSepGlobal(), ALTO_SUPER_HEAVY * kfp);
+    if (sep && sSep > -0.5) {
+      const a = sSep < 0 ? (sSep + 0.5) / 0.5 : Math.exp(-sSep / 0.9);
+      haloSep.fijar(pAnillo, Math.max(55 * kfp * (1 + sSep * 0.3), 50 * Math.max(mppN, 0)), 0.9 * a);
+      const r = (12 + 75 * (1 - Math.exp(-Math.max(0, sSep) / 0.7))) * kfp;
+      anilloSep.visible = sSep > 0 && sSep < 3;
+      anilloSep.position.copy(pAnillo);
+      anilloSep.quaternion.setFromUnitVectors(Z, dSepGlobal());
+      anilloSep.scale.setScalar(Math.max(r, 30 * Math.max(mppN, 0)));
+      (anilloSep.material as THREE.MeshBasicMaterial).opacity = 0.55 * Math.exp(-Math.max(0, sSep) / 0.6);
+    } else {
+      haloSep.fijar(null, 0, 0);
+      anilloSep.visible = false;
+    }
+    const dS = dSepGlobal();
+    const ladoA = new THREE.Vector3().crossVectors(dS, Math.abs(dS.z) < 0.95 ? Z : new THREE.Vector3(1, 0, 0)).normalize();
+    const ladoB = new THREE.Vector3().crossVectors(dS, ladoA).normalize();
+    humoSep.fijar((i, b) => {
+      if (!sep) return;
+      const e = sSep - 0.05 * azar(i, 71);
+      if (e <= 0) return;
+      const a = (i / 110) * Math.PI * 2 + azar(i, 72) * 0.2;
+      const r = (8 + (55 + 25 * azar(i, 73)) * (1 - Math.exp(-e / 1.1))) * kfp;
+      b.p.copy(pAnillo).addScaledVector(ladoA, Math.cos(a) * r).addScaledVector(ladoB, Math.sin(a) * r)
+        .addScaledVector(dS, (-6 - 10 * azar(i, 74)) * kfp * e);
+      b.tam = Math.max((14 + 10 * e + 8 * azar(i, 75)) * kfp, (9 + 4 * azar(i, 75)) * Math.max(mppN, 0));
+      const g = 0.78 + 0.16 * azar(i, 76);
+      b.c.setRGB(g, g * 0.97, g * 0.94).lerp(lin('#FFB070'), 0.6 * Math.exp(-e / 0.5));
+      b.a = 0.7 * suave(0, 0.25, e) * Math.exp(-e / 5);
+      b.rot = azar(i, 77) * 6.28;
+    }, solLocal);
+
+    // ── Suelo y nube de lanzamiento ──
+    const fNube = mppPad > 0 ? THREE.MathUtils.clamp((75 * mppPad) / (220 * k), 1, 12) : 1;
+    const altPila = !separado ? Math.max(0, pN.z - mesa) / kfp : 1e6; // metros de cohete sobre la mesa
+    suelo.scale.setScalar(Math.max(1, (60 * mppPad) / (110 * k)));
+    (suelo.material as THREE.MeshBasicMaterial).opacity = 0.6 * empuje * Math.exp(-altPila / 260) * (s > 0 ? 1 : 0);
+    suelo.visible = s > 0 && !separado;
+    const naranja = lin('#FFA45C');
+    const luzCol = lin('#FFFDF8');
+    const sombraCol = lin('#8C95A3');
+    const polvo = lin('#B8A486');
+    const engOn = !separado ? opB : 0;
+    nube.fijar((i, b) => {
+      const tipo = i < NN * 0.58 ? 0 : i < NN * 0.84 ? 1 : 2; // 0: anillo que rueda; 1: columna de vapor; 2: polvo
+      const nace = tipo === 1 ? plan.en.despegue + 0.2 + 6 * Math.pow(azar(i, 1), 1.2)
+        : 0.3 + Math.pow(azar(i, 1), 1.4) * (plan.en.despegue + 7);
+      const e = s - nace;
+      if (e <= 0) return;
+      // Lóbulos: unas direcciones echan más nube que otras; y más hacia donde sopla el viento (noroeste).
+      const az = azar(i, 2) * Math.PI * 2;
+      const lobulo = 0.75 + 0.35 * Math.sin(az * 3 + 1.3) + 0.2 * Math.sin(az * 5 + 0.4) + 0.25 * Math.cos(az - 2.3);
+      let x: number;
+      let y: number;
+      let z: number;
+      let tam: number;
+      if (tipo === 0) {
+        const rMax = (110 + 210 * Math.pow(azar(i, 3), 0.6)) * lobulo;
+        const r = 10 + rMax * (1 - Math.exp(-e / (1.6 + 2.2 * azar(i, 4))));
+        const sube = (3 + 7 * azar(i, 5)) * e * (0.4 + r / rMax) + 30 * Math.pow(azar(i, 6), 2) * (1 - Math.exp(-e / 3));
+        x = Math.cos(az) * r;
+        y = Math.sin(az) * r;
+        z = 6 + sube * Math.pow(fNube, 0.3);
+        tam = 16 + 6 * e + 22 * azar(i, 8) + r * 0.18;
+      } else if (tipo === 1) {
+        // Vapor que deja la columna al subir: en la vertical de la mesa hasta donde estaba la base al nacer.
+        const hMax = Math.min(260, 30 + 70 * (nace - plan.en.despegue));
+        const h = hMax * Math.pow(azar(i, 3), 2.2);
+        const r = 8 + 26 * azar(i, 4) + 8 * e * (0.5 + azar(i, 5)) + h * 0.15;
+        x = Math.cos(az) * r;
+        y = Math.sin(az) * r;
+        z = 18 + h + 2.5 * e;
+        tam = 30 + 6 * e + 22 * azar(i, 8) + h * 0.12;
+      } else {
+        const r = (200 + 160 * azar(i, 3)) * lobulo * (1 - Math.exp(-e / 3));
+        x = Math.cos(az) * r;
+        y = Math.sin(az) * r;
+        z = 4 + 6 * azar(i, 5) + 2 * e;
+        tam = 30 + 8 * e + 20 * azar(i, 8);
+      }
+      const drift = e * (0.6 + z / 120);
+      x = x * fNube - 1.4 * drift;
+      y = y * fNube + 1.1 * drift;
+      b.p.set(x, y, z);
+      b.tam = Math.max(Math.min(110, tam) * fNube * k, (20 + 12 * azar(i, 9)) * mppPad);
+      b.rot = azar(i, 10) * 6.28 + e * 0.05 * (azar(i, 11) - 0.5);
+      // Luz: cara al sol y arriba, clara; abajo y a contraluz, gris azulado (el volumen). El polvo, pardo.
+      const nx = x / (240 * fNube);
+      const ny = y / (240 * fNube);
+      const nz = (z - 40) / 140;
+      const l = clamp01((nx * solLocal.x + ny * solLocal.y + nz * solLocal.z) * 0.6 + 0.55);
+      const ao = 0.62 + 0.38 * suave(0, 160, z);
+      b.c.copy(sombraCol).lerp(luzCol, clamp01(l * ao + 0.08 * azar(i, 12)));
+      if (tipo === 2) b.c.lerp(polvo, 0.55);
+      // Fuego del chorro reflejado en la base de la nube.
+      const d = Math.hypot(x, y, z);
+      const brillo = engOn * Math.exp(-d / (70 * fNube)) * Math.exp(-altPila / 180);
+      b.c.lerp(naranja, 0.75 * brillo);
+      b.a = (tipo === 2 ? 0.55 : 0.85) * suave(0, 0.35, e) * Math.exp(-e / (tipo === 1 ? 26 : 50)) * (1 - suave(90, 330, T));
+    }, solLocal);
+
+    // ── Estela ──
+    for (const m of [estelaHumo, estelaFuego]) {
+      const u = (m.material as THREE.ShaderMaterial).uniforms;
+      u.uT.value = Math.min(T, 600 + 2000);
+      u.uMesa.value = mesa;
+      u.uExtra.value = extra;
+      u.uOffNave.value = sep ? offNave : 0;
+      u.uOjo.value.copy(OJO);
+      grupo.worldToLocal(u.uOjo.value);
+      m.visible = T > 0.5;
+    }
+    (estelaFuego.material as THREE.ShaderMaterial).uniforms.uOp.value = T < T_SECO ? 0.85 * (T > T_MECO && T < T_SEP ? 0.3 : 1) : 0;
+
+    // ── Reingreso: plasma en la panza, halo, estela ionizada y franja luminosa ──
+    const calor = act.has('reingreso') ? suave(2840, 2990, T) * (1 - suave(3380, 3640, T)) : 0;
+    plasma.visible = calor > 0.01 && nave.visible;
+    plasmaMat.uniforms.uT.value = t;
+    plasmaMat.uniforms.uOp.value = 1.1 * calor;
+    if (plasma.visible) ojoLocal(plasma, plasmaMat.uniforms.uOjo);
+    const centroNave = nave.position.clone().addScaledVector(Z.clone().applyQuaternion(nave.quaternion), ALTO_STARSHIP * 0.5 * kN);
+    haloPlasma.fijar(centroNave.clone().addScaledVector(dir, R_COHETE * 2 * kN),
+      Math.max(ALTO_STARSHIP * 2.4 * kN, 46 * mppNv) * (0.9 + 0.1 * Math.sin(t * 31)), 0.8 * calor);
+    estelaIon.grupo.position.copy(centroNave);
+    // La llama va de z = 0 a z = −1: con +z hacia delante, la estela queda detrás de la nave.
+    estelaIon.grupo.quaternion.setFromUnitVectors(Z, dir);
+    estelaIon.fijar(t, Math.max(R_COHETE * 1.3 * kN, 4 * mppNv), Math.max(ALTO_STARSHIP * 6 * kN, 120 * mppNv), 1.2, 0.55 * calor);
+    for (const m of franjas) {
+      const u = (m.material as THREE.ShaderMaterial).uniforms;
+      u.uT.value = T;
+      u.uMesa.value = mesa;
+      u.uExtra.value = extra;
+      u.uOffNave.value = offNave * 0.5;
+      u.uOjo.value.copy(OJO);
+      grupo.worldToLocal(u.uOjo.value);
+      m.visible = act.has('reingreso') && T > 2850 && T < 3900;
+    }
+
+    // ── Amerizajes ──
+    const salpicar = (sist: ReturnType<typeof nubeBB>, bola: ReturnType<typeof destello>, c: THREE.Vector3 | null, e0: number,
+      L: number, explota: boolean, mpp: number) => {
+      bola.fijar(c, 0, 0);
+      sist.fijar((i, b) => {
+        if (!c) return;
+        const e = e0 - 0.15 * azar(i, 81);
+        if (e <= 0) return;
+        const az = azar(i, 82) * 6.28;
+        const tipo = i < 100 ? 0 : i < 150 ? 1 : 2;
+        if (tipo === 0) {
+          // Agua pulverizada: sale en abanico y cae.
+          const el = 0.9 + 0.55 * azar(i, 83);
+          const v = L * (1.3 + 1.2 * azar(i, 84));
+          const h = v * Math.sin(el) * e - 2.6 * L * e * e;
+          if (h < -0.2 * L) return;
+          b.p.set(c.x + Math.cos(az) * v * Math.cos(el) * e, c.y + Math.sin(az) * v * Math.cos(el) * e, Math.max(0, h));
+          b.tam = Math.max(L * (0.22 + 0.18 * azar(i, 85)) * (1 + e), 6 * mpp);
+          b.c.setRGB(0.93, 0.96, 1.0);
+          b.a = 0.85 * (1 - suave(1.2, 2.6, e));
+        } else if (tipo === 1) {
+          const r = L * (0.4 + 1.9 * (1 - Math.exp(-e / 0.9)));
+          b.p.set(c.x + Math.cos(az) * r, c.y + Math.sin(az) * r, L * 0.15);
+          b.tam = Math.max(L * (0.5 + 0.3 * azar(i, 86)) * (1 + 0.4 * e), 10 * mpp);
+          b.c.setRGB(0.96, 0.98, 1.0);
+          b.a = 0.75 * Math.exp(-e / 2.5);
+        } else {
+          // Vapor o humo de la explosión: sube y se abre.
+          const ex = explota ? Math.max(0, e - 1.2) : e;
+          if (ex <= 0) return;
+          const r = L * (0.2 + 0.9 * azar(i, 87)) * (1 + 0.5 * ex);
+          b.p.set(c.x + Math.cos(az) * r - 0.4 * L * ex, c.y + Math.sin(az) * r + 0.3 * L * ex, L * (0.4 + 1.2 * azar(i, 88)) * Math.sqrt(ex));
+          b.tam = Math.max(L * (0.8 + 0.5 * azar(i, 89)) * (1 + 0.5 * ex), 14 * mpp);
+          const g = explota ? 0.32 + 0.2 * azar(i, 90) : 0.86;
+          b.c.setRGB(g, g * 0.96, g * 0.92);
+          if (explota) b.c.lerp(lin('#FF7A2A'), 0.6 * Math.exp(-ex / 0.5));
+          b.a = 0.8 * suave(0, 0.3, ex) * Math.exp(-ex / 9);
+        }
+        b.rot = azar(i, 91) * 6.28;
+      }, solLocal);
+      if (c && explota && e0 > 1.15) {
+        const ex = e0 - 1.15;
+        bola.fijar(c.clone().setZ(L * (0.5 + ex)), Math.max(L * (1.6 + 2 * ex), 30 * mpp), Math.exp(-ex / 0.7));
+      }
+    };
+    if (regresoMar) {
+      const e0 = s - reloj.video(T_CAPTURA);
+      const c = e0 > 0 ? boosterSuelo(T_CAPTURA, new THREE.Vector3()) : null;
+      salpicar(salpB, bolaB, c, e0, 30 * kfp, true, Math.max(mppPad, 0));
+    } else salpicar(salpB, bolaB, null, 0, 1, false, 0);
+    if (act.has('amerizaje')) {
+      const e0 = s - reloj.video(T_AMERIZAJE);
+      const c = e0 > 0 ? naveSuelo(T_AMERIZAJE, new THREE.Vector3()) : null;
+      salpicar(salpN, bolaN, c, e0, 30 * kN, true, Math.max(mppNv, 0));
+    } else salpicar(salpN, bolaN, null, 0, 1, false, 0);
+
+    // ── Palillos: abiertos; se cierran sobre el propulsor al capturarlo ──
+    const cierre = captura ? suave(T_CAPTURA - 8, T_CAPTURA - 1, T) : 0;
+    for (const b of brazos) b.rotation.z = -Math.PI / 2 - (b.userData.lado as number) * THREE.MathUtils.lerp(0.3, 0.03, cierre);
+
+    // ── Marcadores de punto (a escala de continente) ──
+    const pxNave = (H_PILA * kN) / Math.max(mppNv, 1e-9);
+    marcaNave.fijar(nave.position.clone().addScaledVector(dir, ALTO_STARSHIP * 0.5 * kN),
+      12 * Math.max(mppNv, 0), mppNv > 0 && T > 30 && nave.visible ? 0.9 * (1 - suave(40, 90, pxNave)) : 0);
+    marcaBooster.fijar(booster.position, 10 * mppB, mppB > 0 && separado && booster.visible ? 0.8 * (1 - suave(40, 90, (H_PILA * kfp) / mppB)) : 0);
+
+    // ── Traza, recorrido del propulsor y hitos (en pantalla) ──
+    lineas.empezar();
+    marcas.empezar();
+    const vivo = s > 0;
+    if (hitosSi && PANTALLA.activa && vivo) {
+      // Recorrido: puntos rojos densos; lo que falta, puntos crema espaciados.
+      const hecho: THREE.Vector3[] = [];
+      const falta: THREE.Vector3[] = [];
+      for (let i = 0; i < trazaT.length; i++) {
+        const Ti = trazaT[i];
+        if (Ti > finTraza) break;
+        if (Ti <= T) hecho.push(trazaP[i]);
+        else {
+          if (!falta.length) {
+            const p = naveSuelo(T, new THREE.Vector3());
+            hecho.push(p);
+            falta.push(p);
+          }
+          falta.push(trazaP[i]);
+        }
+      }
+      lineas.linea(hecho, 7, 4.2, ROJO, 0.95);
+      // El propulsor de vuelta, en el aire: puntos ámbar.
+      if (separado && act.has('regreso')) {
+        const ruta: THREE.Vector3[] = [];
+        const catchZ = (captura ? ALTO_CAPTURA : 0) * kfp;
+        for (const Ti of regT) {
+          if (Ti > T) break;
+          ruta.push(boosterSuelo(Ti, new THREE.Vector3()).setZ(boosterAltR(Ti) + THREE.MathUtils.lerp(mesa + extra, catchZ, suave(290, T_CAPTURA - 6, Ti))));
+        }
+        lineas.linea(ruta, 8, 3.4, AMBAR, 0.9);
+      }
+      // Plomada de la nave al suelo: la altura se lee.
+      if (nave.visible && T > 3 && altN > 800) lineas.linea([nave.position.clone(), naveSuelo(T, new THREE.Vector3())], 9, 2.6, BLANCO, 0.75);
+      // Lo que falta del vuelo, al final (si se acaban los puntos, que sea lo menos importante).
+      lineas.linea(falta, 13, 3.2, CREMA, 0.8);
+      // Hitos: anillo en el suelo y rótulo, de los más recientes a los más viejos, sin solaparse.
+      const usados: [number, number, number, number][] = [];
+      const M = new THREE.Matrix4().multiplyMatrices(PANTALLA.matriz, grupo.matrixWorld);
+      const aPx = (p: THREE.Vector3) => {
+        e4.set(p.x, p.y, p.z, 1).applyMatrix4(M);
+        return e4.w > 0 ? [(e4.x / e4.w) * RESOLUCION.value.x / 2, (e4.y / e4.w) * RESOLUCION.value.y / 2] : null;
+      };
+      for (const tg of [tagNave, tagBooster]) {
+        if (!tg.obj.visible) continue;
+        const p = aPx(tg.obj === tagNave.obj ? nave.position : booster.position);
+        if (p) usados.push([p[0] + tg.uDesp.value.x, p[1] + tg.uDesp.value.y, tg.uTam.value.x, tg.uTam.value.y]);
+      }
+      const esc = RESOLUCION.value.y / 1080;
+      for (const h of [...hitos].sort((a, b) => b.T - a.T)) {
+        const sH = reloj.video(h.T);
+        const op = suave(0, 0.4, s - sH);
+        if (op <= 0) {
+          h.r.fijar('hito', [''], new THREE.Vector3(), 0);
+          continue;
+        }
+        const g = h.propulsor ? boosterSuelo(h.T, new THREE.Vector3()) : naveSuelo(h.T, new THREE.Vector3());
+        marcas.poner(g, 15, h.propulsor ? AMBAR : ROJO, op);
+        const alt = h.propulsor ? 0 : naveAlt(h.T) / 1000;
+        const v = h.propulsor ? 0 : naveVel(h.T);
+        const sub = h.fase === 'amerizaje' || h.propulsor ? reloj2(h.T) : `${reloj2(h.T)} · ${miles(alt)} km · ${miles(v)} km/h`;
+        h.r.fijar('hito', [h.nombre, sub], g, op);
+        const p = aPx(g);
+        if (!p) {
+          h.r.fijar('hito', [''], g, 0);
+          continue;
+        }
+        // Debajo a la derecha del anillo; si choca, encima; si no, a la izquierda; si tampoco, no se pone.
+        const W = h.r.uTam.value.x;
+        const H = h.r.uTam.value.y;
+        const opciones: [number, number][] = [[10 * esc, -H - 8 * esc], [10 * esc, 8 * esc], [-W - 10 * esc, -H - 8 * esc], [-W - 10 * esc, 8 * esc]];
+        const libre = opciones.find(([dx, dy]) => !usados.some(([x, y, w, hh]) =>
+          p[0] + dx < x + w + 4 && p[0] + dx + W + 4 > x && p[1] + dy < y + hh + 4 && p[1] + dy + H + 4 > y));
+        if (!libre) {
+          h.r.fijar('hito', [''], g, 0);
+          continue;
+        }
+        h.r.uDesp.value.set(libre[0], libre[1]);
+        usados.push([p[0] + libre[0], p[1] + libre[1], W, H]);
+      }
+    } else for (const h of hitos) h.r.fijar('hito', [''], new THREE.Vector3(), 0);
+    lineas.acabar();
+    marcas.acabar();
+
+    // ── Telemetría ──
+    const esc = RESOLUCION.value.y / 1080;
+    if (tel && s > 0 && nave.visible) {
+      const nombre = separado ? 'STARSHIP' : 'STARSHIP · SUPER HEAVY';
+      const vN = Math.round(naveVel(T) / 10) * 10;
+      const fase = T < 0 ? 'ENCENDIDO' : T < T_MAXQ - 8 ? 'DESPEGUE' : T < T_MAXQ + 12 && act.has('maxq') ? 'MAX-Q' : T < T_MECO ? 'ASCENSO'
+        : T < T_SEP + 8 && sep ? 'SEPARACIÓN EN CALIENTE' : T < T_SECO ? 'ASCENSO DE LA NAVE' : T < T_REINGRESO ? 'COSTA SUBORBITAL'
+          : T < 3700 ? 'REINGRESO' : T < T_GIRO + 5 ? 'CAÍDA DE PANZA' : T < T_AMERIZAJE ? 'GIRO Y ENCENDIDO' : 'AMERIZAJE';
+      tagNave.fijar('nave', [`${nombre} · ${reloj2(T)}`, `${miles(vN)} km/h · ${altN < 10000 ? (altN / 1000).toFixed(1).replace('.', ',') : miles(altN / 1000)} km`, fase],
+        nave.position, enMision ? 1 : suave(0, 0.5, s));
+      tagNave.uDesp.value.set(22 * esc, 14 * esc);
+    } else tagNave.fijar('nave', [''], nave.position, 0);
+    if (tel && separado && booster.visible && act.has('regreso')) {
+      const TB = Math.min(T, T_CAPTURA);
+      const altBk = boosterAltR(TB) / 1000;
+      const dB = (boosterDR(TB + 0.5) - boosterDR(TB - 0.5));
+      const dz = (boosterAltR(TB + 0.5) - boosterAltR(TB - 0.5)) / 1000;
+      const vB = T >= T_CAPTURA ? 0 : Math.round((Math.hypot(dB, dz) * 3600) / 10) * 10;
+      const faseB = T < T_SEP + 9 ? 'GIRO' : T < 216 ? 'ENCENDIDO DE VUELTA' : T < 381 ? 'CAÍDA' : T < T_CAPTURA ? 'ENCENDIDO DE ATERRIZAJE'
+        : captura ? 'CAPTURADO' : 'AMERIZAJE';
+      tagBooster.fijar('propulsor', ['SUPER HEAVY', `${miles(vB)} km/h · ${altBk < 10 ? altBk.toFixed(1).replace('.', ',') : miles(altBk)} km`, faseB],
+        booster.position, suave(0, 0.6, sSep) * (1 - suave(3, 5, s - reloj.video(T_CAPTURA))));
+      tagBooster.uDesp.value.set(-tagBooster.uTam.value.x - 22 * esc, 14 * esc);
+    } else tagBooster.fijar('propulsor', [''], booster.position, 0);
+  };
+
+  /** Eje de la pila en la separación (constante). */
+  let _dSep: THREE.Vector3 | null = null;
+  function dSepGlobal() {
+    if (!_dSep) {
+      const a = naveSuelo(T_SEP + 0.5, new THREE.Vector3()).setZ(naveAlt(T_SEP + 0.5));
+      const b = naveSuelo(T_SEP - 0.5, new THREE.Vector3()).setZ(naveAlt(T_SEP - 0.5));
+      _dSep = a.sub(b).normalize();
+    }
+    return _dSep;
+  }
+
+  return {grupo, actualizar, liberar: () => {
+    liberar(grupo);
+    for (const r of [tagNave, tagBooster, ...hitos.map((h) => h.r)]) r.liberar();
+  }};
+};

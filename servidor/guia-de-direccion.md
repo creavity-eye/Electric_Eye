@@ -165,12 +165,25 @@ registro de CaspianReport). Los valores de esta guía están medidos en 263 foto
   huella). `modo`: `balistico` (arco con altura real; `apogeoKm` por defecto un cuarto del alcance), `crucero` (a ras de
   suelo por `paso`, sube y pica sobre el blanco), `interceptado` (un Tamir sale de `defensa` —por defecto junto al
   destino— y lo destruye en el aire: estallido blanco con filo cian), `impacto` (solo el estallido en `destino`),
-  `lanzamiento` (Starship en `origen` con su torre, penacho, nube y separación en caliente; `destino` da el rumbo) y
+  `lanzamiento` (misión de Starship completa; ver abajo) y
   `cupula` (salva de `cantidad` cohetes contra una batería de la Cúpula de Hierro en `defensa`; las que caen en
   descampado no se interceptan). Proyectil real con `modelo` (misil o dron del catálogo: `fateh-110` para Kheibar,
   `shahed`, `tomahawk`, `kalibr`…) y `pais`; sin él, un cohete genérico. Colores fijos: atacante naranja, interceptor blanco frío. `duracion` = segundos de
-  vuelo (por defecto 4–14 s según el alcance; 30 s el lanzamiento). Uno o dos por plano, con la cámara inclinada
+  vuelo (por defecto 4–14 s según el alcance). Uno o dos por plano, con la cámara inclinada
   (55–60°) para que se lea la altura. Solo hechos reales: un ataque que no ocurrió no se dibuja.
+- **Misión de Starship** (`{"tipo": "lanzamiento", "modelo": "starship", "origen": …}`, o `ataque` con `modo`
+  `lanzamiento`): torre con palillos, nube de lanzamiento volumétrica, columna de escape (núcleo, llama, diamantes de
+  choque), estela que se abre con la altura y el viento, cono de condensación en el Max-Q, separación en caliente
+  (destello y anillo), regreso del propulsor (captura por la torre con `"regreso": "torre"`, o `"amerizaje"` en el
+  golfo con explosión), nave a órbita, reingreso con plasma rosa (franja luminosa sobre el Índico) y giro final con
+  amerizaje. Traza en el suelo punteada con los hitos (Max-Q, MECO, separación, captura, SECO, reingreso, amerizaje;
+  `"hitos": false` la quita) y telemetría junto a cada vehículo (velocidad, altitud, reloj T+; `"telemetria": false`).
+  Trayectoria y cifras reales aproximadas (vuelos 5 y 6); los vehículos van exagerados ×35. `fases`: por defecto todas
+  (`despegue`, `maxq`, `separacion`, `regreso`, `orbita`, `reingreso`, `amerizaje`), en los segundos de vídeo 2,2 · 9 ·
+  17 · 31 · 36 · 44 · 55 desde `desde` (fin ~64 s); `{"fase": "separacion", "en": 12}` mueve esa fase y las siguientes.
+  `destino` solo da el rumbo de salida (por defecto ~97°, el de Starbase). Planos: despegue y captura a ~130 km (zoom
+  ~9, inclinación 55°); separación y regreso a ~350 km (zoom ~7,6, inclinación 40–45°: el vehículo está a 70–90 km de
+  altura); órbita a ~700 km; y un corte al Índico para el reingreso y el amerizaje (desde Starbase, hacia [98, -19]).
 - Cifras: `columna` (3D) sobre la capital o el lugar del dato, SIEMPRE con `texto` (qué es: «Hidroituango»), `valor`
   y `unidad` («2.400», «MW»): la etiqueta oscura bajo la columna muestra nombre y cifra, que cuenta mientras crece.
   Sin cifra verificable, no hay columna. Altura proporcional entre columnas; a zoom 5–6, 40–200 km de altura y 15–40 km
@@ -345,7 +358,8 @@ usan sin más (el crédito va solo); con BY-SA, NC o ND la herramienta avisa y n
 {"tipo": "ataque", "modo": "interceptado", "origen": [34.3, 31.4], "destino": [34.57, 31.67], "defensa": [34.7, 31.75], "color": "adversario", "desde": 5}
 {"tipo": "ataque", "modo": "crucero", "origen": "Kaliningrado", "paso": [[19.5, 55.6]], "destino": "Varsovia", "color": "comunista", "desde": 2}
 {"tipo": "ataque", "modo": "cupula", "origen": [34.35, 31.4], "destino": [34.65, 31.8], "defensa": [34.6, 31.7], "cantidad": 6, "duracion": 8, "color": "adversario", "desde": 1}
-{"tipo": "ataque", "modo": "lanzamiento", "origen": [-97.157, 25.997], "destino": [-96, 26], "desde": 1}
+{"tipo": "lanzamiento", "modelo": "starship", "origen": [-97.157, 25.997], "desde": 1, "regreso": "torre"}
+{"tipo": "lanzamiento", "modelo": "starship", "origen": [-97.157, 25.997], "fases": ["despegue", "maxq", {"fase": "separacion", "en": 14}, "regreso"], "desde": 0}
 ```
 
 ```jsonc

@@ -3,6 +3,24 @@
 Electric Eye se actualiza solo (el icono hace `git pull` al abrirse). Aquí está lo que ha ido cambiando, de lo más
 reciente a lo más antiguo.
 
+## 2026-10-16 · Misión de Starship completa
+
+- **Nuevo elemento `lanzamiento`** (`{tipo: 'lanzamiento', modelo: 'starship', origen, fases, desde}`, o `ataque` con
+  `modo: 'lanzamiento'`; `src/mision-starship.ts`): despegue, Max-Q, separación en caliente, regreso del propulsor
+  (captura por los palillos de la torre o amerizaje con explosión), nave a órbita, reingreso y amerizaje en el Índico.
+  Cada fase se puede quitar o mover a su segundo de vídeo (`{fase, en}`); el resto se recoloca solo.
+- **Más detalle**: nube de lanzamiento volumétrica (1.400 bocanadas instanciadas, ordenadas por profundidad y con luz
+  y sombra del sol, lóbulos, polvo y deriva con el viento), columna de escape en tres capas (núcleo blanco con
+  diamantes de choque, llama naranja y halo) y 33 llamas en primer plano, estela de grosor variable que se abre con la
+  altura y se retuerce con el viento, cono de condensación en el Max-Q, chorros por el anillo de separación en
+  caliente con destello y anillo de humo, palillos que se cierran sobre el propulsor, plasma rosa y naranja en la panza
+  con estela ionizada, giro final con encendido, salpicadura y explosión.
+- **Escala de mapa**: trayectoria real aproximada (vuelos 5 y 6) sobre la Tierra que gira; traza en el suelo punteada
+  en pantalla con los hitos (Max-Q, MECO, separación, captura, SECO, reingreso, amerizaje), recorrido del propulsor en
+  ámbar, plomada de la nave al suelo y telemetría (velocidad, altitud, reloj T+) junto a cada vehículo. Mínimos en
+  píxeles para planos de 120 a 700 km. Tira en `docs/img/starship-mision-mapa.jpg` y primeros planos en
+  `docs/img/starship-mision-{despegue,separacion,captura,reingreso}.jpg` (banco en `scripts/starship-mision/`).
+
 ## 2026-10-16 · Ciudades reales en 2D
 
 - **Catálogo de 100 ciudades** (`public/data/ciudades.json`, `src/ciudades.ts`): Tokio, Shenzhen, Pekín, París, Nueva
