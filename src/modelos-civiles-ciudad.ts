@@ -219,31 +219,35 @@ type Fachada = {
 
 const FACHADAS: Record<string, Fachada> = {
   // Muro cortina de oficinas: paños de 1,5 m, plantas de 4 m, cristal azul verdoso con montantes claros.
-  vidrio: {clave: 'vidrio', cols: 16, filas: 16, modU: 1.5, modV: 4, muro: '#2E4250', cielo: '#A9C4D6', suelo: '#2F4A5E',
+  vidrio: {clave: 'vidrio', cols: 16, filas: 16, modU: 1.5, modV: 4, muro: '#24343F', cielo: '#8FB0C6', suelo: '#1C2F3D',
     hu: 0.94, hv: 0.78, alfeizar: 0.14, montante: '#C9D2D8', luces: 0.3, calidas: ['#FFD9A0', '#FFE7C2', '#DDEBFF'],
     rug: 0.14, metal: 0.35, brillo: 0.55, forjado: 0.12, colorForjado: '#3D5260'},
+  // Vidrio oscuro frío (torres de muro cortina negro azulado).
+  oscuro: {clave: 'oscuro', cols: 16, filas: 16, modU: 1.5, modV: 4, muro: '#161E25', cielo: '#6F8BA0', suelo: '#121B23',
+    hu: 0.95, hv: 0.8, alfeizar: 0.12, montante: '#56636D', luces: 0.3, calidas: ['#FFE2B0', '#DDEBFF'],
+    rug: 0.1, metal: 0.45, brillo: 0.6, forjado: 0.1, colorForjado: '#26313A'},
   // Vidrio más cálido (torres de bronce/champán).
-  bronce: {clave: 'bronce', cols: 16, filas: 16, modU: 1.5, modV: 4, muro: '#4A4038', cielo: '#D7CDBE', suelo: '#5A4A3C',
+  bronce: {clave: 'bronce', cols: 16, filas: 16, modU: 1.5, modV: 4, muro: '#3E342C', cielo: '#C9B79E', suelo: '#4A3B2E',
     hu: 0.92, hv: 0.74, alfeizar: 0.14, montante: '#B9AE9E', luces: 0.4, calidas: ['#FFD39A', '#FFE2B8'],
     rug: 0.16, metal: 0.4, brillo: 0.5, forjado: 0.14, colorForjado: '#6A5E52'},
   // Ventanas en banda con antepecho de piedra clara.
-  oficina: {clave: 'oficina', cols: 12, filas: 12, modU: 1.8, modV: 3.8, muro: '#DCD5C8', cielo: '#9DB6C6', suelo: '#344A58',
+  oficina: {clave: 'oficina', cols: 12, filas: 12, modU: 1.8, modV: 3.8, muro: '#C9BFAE', cielo: '#7F9BB0', suelo: '#24394A',
     hu: 0.96, hv: 0.58, alfeizar: 0.3, montante: '#8E9AA2', luces: 0.45, calidas: ['#FFE0AE', '#FFF1D6'],
     rug: 0.5, metal: 0.05, brillo: 0.35},
   // Vivienda: muro cálido, huecos con marco y balcones aparte.
-  residencial: {clave: 'residencial', cols: 12, filas: 12, modU: 2.7, modV: 3, muro: '#D8B998', cielo: '#B5C9D4', suelo: '#3E4E58',
+  residencial: {clave: 'residencial', cols: 12, filas: 12, modU: 2.7, modV: 3, muro: '#C89A72', cielo: '#9DB5C4', suelo: '#2E3E4A',
     hu: 0.5, hv: 0.62, alfeizar: 0.22, montante: '#F2EEE6', luces: 0.5, calidas: ['#FFC97A', '#FFD9A0', '#FFE9C9'],
     rug: 0.75, metal: 0, brillo: 0.3},
   // Hospital: paneles blancos y ventanas en banda verde azuladas.
-  hospital: {clave: 'hospital', cols: 12, filas: 12, modU: 2.4, modV: 4, muro: '#ECEEEC', cielo: '#A6C9CC', suelo: '#2C4C55',
+  hospital: {clave: 'hospital', cols: 12, filas: 12, modU: 2.4, modV: 4, muro: '#E1E4E2', cielo: '#7FAEB4', suelo: '#1D3C46',
     hu: 0.86, hv: 0.5, alfeizar: 0.28, montante: '#B7C2C4', luces: 0.65, calidas: ['#E9F6FF', '#FFF4DC'],
     rug: 0.45, metal: 0.05, brillo: 0.35, forjado: 0.1, colorForjado: '#D5DADA'},
   // Nave industrial: chapa grecada vertical clara, banda alta de lucernario.
-  industrial: {clave: 'industrial', cols: 24, filas: 4, modU: 1, modV: 4, muro: '#C9CDCF', cielo: '#9FB3C0', suelo: '#40525C',
+  industrial: {clave: 'industrial', cols: 24, filas: 4, modU: 1, modV: 4, muro: '#B4BBBF', cielo: '#9FB3C0', suelo: '#40525C',
     hu: 1, hv: 0.1, alfeizar: 0.82, montante: '#B5BABD', luces: 0.6, calidas: ['#E6F0FF'],
     rug: 0.55, metal: 0.25, brillo: 0.2, rayas: 1},
   // Sala blanca de una fábrica de chips: paneles blancos lisos sin ventanas, junta fina.
-  sala: {clave: 'sala', cols: 8, filas: 4, modU: 3, modV: 5, muro: '#F0F1EF', cielo: '#F0F1EF', suelo: '#F0F1EF',
+  sala: {clave: 'sala', cols: 8, filas: 4, modU: 3, modV: 5, muro: '#E4E6E4', cielo: '#E4E6E4', suelo: '#E4E6E4',
     hu: 0, hv: 0, alfeizar: 0, montante: '#D3D7D8', luces: 0, calidas: ['#000000'],
     rug: 0.4, metal: 0.1, brillo: 0},
 };
@@ -371,7 +375,7 @@ const fachada = (nombre: keyof typeof FACHADAS | string) => mat(`fa-${nombre}`, 
 /** Cubierta: hormigón/grava con juntas y manchas. */
 const texCubierta = () => lienzo('cubierta', 256, 256, (c, w, h) => {
   const r = azar(7);
-  c.fillStyle = '#B9B6AE';
+  c.fillStyle = '#9C9890';
   c.fillRect(0, 0, w, h);
   for (let i = 0; i < 2600; i++) {
     c.fillStyle = `rgba(${r() < 0.5 ? '255,255,255' : '60,60,60'},${0.05 + r() * 0.08})`;
@@ -420,8 +424,9 @@ const solar = (repU = 1, repV = 1) => mat(`solar${repU}|${repV}`, () => {
   const t = texSolar().clone();
   t.repeat.set(repU, repV);
   t.needsUpdate = true;
-  return new THREE.MeshPhysicalMaterial({map: t, roughness: 0.25, metalness: 0.3, clearcoat: 0.8, clearcoatRoughness: 0.08,
-    vertexColors: true});
+  // Reflejo contenido: con más barniz, a contraluz el panel salía blanco y no se leía como solar.
+  return new THREE.MeshPhysicalMaterial({map: t, roughness: 0.35, metalness: 0.2, clearcoat: 0.3, clearcoatRoughness: 0.2,
+    envMapIntensity: 0.5, vertexColors: true});
 });
 
 /** Lámina dorada de aislamiento (MLI) arrugada: color y relieve. */
@@ -446,7 +451,7 @@ const oro = () => mat('oro', () => new THREE.MeshStandardMaterial({map: texOro()
 /** Asfalto y aceras con calles (planta urbana). */
 const texCalles = () => lienzo('calles', 512, 512, (c, w, h) => {
   const r = azar(33);
-  c.fillStyle = '#C9C3B6';
+  c.fillStyle = '#ABA597';
   c.fillRect(0, 0, w, h);
   for (let i = 0; i < 3000; i++) {
     c.fillStyle = `rgba(0,0,0,${r() * 0.05})`;
@@ -562,6 +567,7 @@ const texOndulada = () => lienzo('ondulada', 64, 256, (c, w, h) => {
 /** Hollín de reentrada en una primera etapa: rayas grises y negras que se funden con el blanco de la chapa. */
 const texHollin = () => lienzo('hollin', 256, 512, (c, w, h) => {
   const r = azar(99);
+  // Lienzo con flipY: la fila de abajo del lienzo es v = 0, la base de la etapa.
   c.fillStyle = '#ECEDEC';
   c.fillRect(0, 0, w, h);
   for (let i = 0; i < 180; i++) {
@@ -584,7 +590,7 @@ const texHollin = () => lienzo('hollin', 256, 512, (c, w, h) => {
 /** Hormigón de plataforma (grande, con juntas de losa). */
 const texHormigon = () => lienzo('hormigon', 256, 256, (c, w, h) => {
   const r = azar(3);
-  c.fillStyle = '#B3AFA6';
+  c.fillStyle = '#9A968D';
   c.fillRect(0, 0, w, h);
   for (let i = 0; i < 2000; i++) {
     c.fillStyle = `rgba(0,0,0,${r() * 0.06})`;
@@ -768,8 +774,8 @@ const skyline = () => {
   baliza(g, sx, sy, z + 80, 2.2);
   // Torres de oficinas.
   const torres: [string, number, number, number, number, number][] = [
-    ['bronce', -85, 40, 46, 46, 340], ['vidrio', 95, 55, 42, 38, 285], ['oficina', -40, -55, 50, 40, 190],
-    ['vidrio', 70, -50, 36, 36, 230], ['bronce', 120, -15, 30, 34, 150], ['oficina', -120, -40, 40, 30, 120],
+    ['bronce', -85, 40, 46, 46, 340], ['oscuro', 95, 55, 42, 38, 285], ['oficina', -40, -55, 50, 40, 190],
+    ['oscuro', 70, -50, 36, 36, 230], ['bronce', 120, -15, 30, 34, 150], ['oficina', -120, -40, 40, 30, 120],
     ['vidrio', -125, 75, 34, 30, 160], ['oficina', 30, -90, 44, 26, 95], ['vidrio', -10, 85, 30, 30, 130],
   ];
   torres.forEach(([estilo, x, y, w, l, h], i) => {
