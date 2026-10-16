@@ -7,6 +7,7 @@
 // y por debajo, bandas de chapa muy suaves), cristales con reflejo, goma mate y pocas luces de navegación. Al final,
 // las mallas que comparten material se funden en una (una pieza de 150 mallas = 10–20 llamadas de dibujo).
 import * as THREE from 'three';
+import {perfil as perfilKit} from './kit-vehiculos';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {mergeGeometries, toCreasedNormals} from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -56,6 +57,8 @@ const NARANJA_BOTE = '#D2632C'; // bote salvavidas de caída libre: el único na
 const ROJO_NAV = '#FF3B30';
 const VERDE_NAV = '#38E07B';
 const BLANCO_NAV = '#FFF6E0';
+/** Posición (y, m) de los ascensores de estribor del portaaviones: la textura de la cubierta y las plataformas. */
+const ASCENSORES = [44, 14, -62];
 
 // ── Utilidades ───────────────────────────────────────────────────────────────────
 
@@ -609,7 +612,7 @@ const texCubiertaVuelo = () => lienzo('cubierta-vuelo', 512, 2048, (c, W, H) => 
   c.lineTo(aX(15), aY(-150));
   c.stroke();
   // Ascensores: tres a estribor y uno a babor (contornos finos y la tapa algo más oscura).
-  for (const [x, y] of [[33, 30], [33, -55], [33, -95], [-35, -110]]) {
+  for (const [x, y] of [[34, ASCENSORES[0]], [34, ASCENSORES[1]], [34, ASCENSORES[2]]]) {
     c.fillStyle = 'rgba(0,0,0,0.08)';
     c.fillRect(aX(x) - 8 * m, aY(y) - 10 * m, 16 * m, 20 * m);
     c.strokeStyle = 'rgba(236,236,230,0.6)';
@@ -1039,19 +1042,77 @@ const lucesCostado = (g: THREE.Object3D, mediaManga: number, y: number, z: numbe
   foco(g, VERDE_NAV, r, mediaManga, y, z);
 };
 
-/** Avión embarcado (tipo F/A-18, alas plegadas), a escala de cubierta: fuselaje, alas, derivas y cabina. */
+/**
+ * Avión embarcado (tipo F/A-18E, alas plegadas) a escala de cubierta (18 m): fuselaje de torno con el morro afilado,
+ * extensiones del borde de ataque (LEX), tomas bajo ellas, ala con las puntas plegadas hacia arriba, derivas dobles
+ * inclinadas, estabilizadores, cabina con su burbuja y las toberas dobles.
+ */
 const avionCubierta = (g: THREE.Object3D, x: number, y: number, z: number, giro: number) => {
   const a = new THREE.Group();
-  const m = fuselaje('#9FA6AC', [0.08, 0.08], 0.55, 0.2);
-  tronco(a, m, 1.9, 15, 1.5, 0, 0, 0.3, 0.6, 0.9, 0.4);
-  tronco(a, m, 1.0, 2.6, 0.9, 0, 8.4, 0.55, 0.3, 0.4, 0.6);
-  ala(a, m, simetrica([[0.9, 1.5], [4.2, -1.2], [4.2, -2.6], [0.9, -2.6]]), 0.25, 0.9);
-  ala(a, m, simetrica([[0.8, -5.2], [3.0, -6.4], [3.0, -7.4], [0.8, -7.2]]), 0.18, 0.9);
-  for (const s of [-1, 1]) caja(a, m, 0.18, 2.2, 2.2, s * 1.0, -5.2, 1.2).rotation.y = s * 0.35;
-  caja(a, cristal(), 0.75, 1.8, 0.45, 0, 4.8, 1.8);
+  const m = fuselaje('#9DA4AA', [0.35, 0.35], 0.55, 0.2);
+  revolucion(a, m, [[-8.2, 0.55], [-7, 0.85], [-2, 1.0], [3, 0.95], [5.5, 0.7], [7.6, 0.35], [8.8, 0.05]], 12, 0, 1.6, 0.8);
+  ala(a, m, simetrica([[0.6, 6.0], [1.4, 2.0], [1.6, -1.0], [0.6, -1.0]]), 0.2, 1.75); // LEX
+  ala(a, m, simetrica([[1.0, 1.4], [4.2, -1.4], [4.2, -3.0], [1.0, -3.4]]), 0.22, 1.65);
+  for (const s of [-1, 1]) {
+    // Puntas plegadas (verticales) y tomas de aire bajo el LEX.
+    const punta = poner(a, memo('fa18-punta', () => geoPerfil([[0, -1.4], [2.6, -2.2], [2.6, -2.9], [0, -3.0]], 0.18).rotateY(-Math.PI / 2)),
+      m, s * 4.25, 0, 1.65);
+    punta.rotation.y = s * 0.15;
+    bloque(a, pintura('#2A2D30', 0.8, 0.1), 0.7, 1.6, 0.8, s * 1.0, 1.2, 0.75, 0.15);
+    const d = poner(a, memo('fa18-deriva', () => geoPerfil([[0, -3.4], [2.9, -5.6], [2.9, -6.6], [0, -7.0]], 0.16).rotateY(-Math.PI / 2)),
+      m, s * 1.0, 0, 2.1);
+    d.rotation.y = s * 0.35;
+  }
+  ala(a, m, simetrica([[0.9, -5.8], [3.4, -7.4], [3.4, -8.2], [0.9, -8.1]]), 0.14, 1.6);
+  poner(a, memo('fa18-cabina', () => new THREE.SphereGeometry(1, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2).rotateX(Math.PI / 2).scale(0.6, 1.9, 0.7)),
+    cristal('#3A3B30'), 0, 4.0, 2.25);
+  for (const s of [-1, 1]) revolucion(a, pintura('#3A3C3F', 0.4, 0.7), [[-8.7, 0.42], [-8.15, 0.5]], 10, s * 0.55, 1.5);
+  // Tren: pata de morro y principales con sus ruedas (el avión no flota sobre la cubierta).
+  for (const [dx, dy, r] of [[0, 5.4, 0.3], [-1.6, -1.4, 0.4], [1.6, -1.4, 0.4]] as const) {
+    cilindro(a, pintura('#C8CBCC', 0.5, 0.4), 0.09, 0.09, 1.0, dx, dy, r, 6);
+    rueda(a, goma(), r, 0.3, dx, dy, r, 10);
+  }
   a.position.set(x, y, z);
   a.rotation.z = giro;
   g.add(a);
+};
+
+/** Tractor de remolque de cubierta (amarillo) con su barra, o grúa de rescate «Tilly». */
+const tractorCubierta = (g: THREE.Object3D, x: number, y: number, z: number, giro: number, grua = false) => {
+  const t = new THREE.Group();
+  const amarillo = pintura(grua ? '#C9C3A8' : '#D4B33A', 0.55, 0.15);
+  bloque(t, amarillo, 2.2, grua ? 6 : 3.6, 0.9, 0, 0, 0.35, 0.15);
+  bloque(t, amarillo, 1.6, 1.2, 0.8, 0, grua ? -2.2 : -1.0, 1.25, 0.12);
+  for (const [dx, dy] of [[-1, 1.2], [1, 1.2], [-1, -1.2], [1, -1.2]]) rueda(t, goma(), 0.38, 0.4, dx * 1.1, dy * (grua ? 1.8 : 1), 0.38, 10);
+  if (grua) {
+    const pluma = bloque(t, amarillo, 0.6, 9, 0.6, 0, 3.5, 1.4, 0.1);
+    pluma.rotation.x = 0.35;
+  } else caja(t, pintura('#2A2C2E', 0.7, 0.3), 0.15, 2.2, 0.15, 0, 2.6, 0.5);
+  t.position.set(x, y, z);
+  t.rotation.z = giro;
+  g.add(t);
+};
+
+/** Personal de cubierta: chaleco del color de su función (amarillo, verde, azul, morado, rojo, marrón, blanco). */
+const COLORES_CUBIERTA = ['#E8C531', '#3E9A4A', '#2F5FB8', '#7A4BA8', '#C23B2E', '#7A5634', '#EDEDE6'];
+/** Toda la tripulación de cubierta en una sola geometría con el color de cada chaleco en los vértices. */
+const tripulacion = (g: THREE.Object3D, lugares: [number, number, number, number][]) => {
+  const geo = memo(`tripulacion|${lugares.length}|${lugares[0]}`, () => mergeGeometries(lugares.flatMap(([x, y, z, k]) => {
+    const col = new THREE.Color(COLORES_CUBIERTA[k % COLORES_CUBIERTA.length]);
+    const piezas: [THREE.BufferGeometry, THREE.Color][] = [
+      [new THREE.CylinderGeometry(0.28, 0.32, 1.0, 6).rotateX(Math.PI / 2).translate(x, y, z + 1.0), col],
+      [new THREE.CylinderGeometry(0.17, 0.17, 0.6, 5).rotateX(Math.PI / 2).translate(x, y, z + 0.3), new THREE.Color('#3A3C3E')],
+      [new THREE.SphereGeometry(0.2, 6, 4).translate(x, y, z + 1.7), col],
+    ];
+    return piezas.map(([geo, c]) => {
+      const b = geo.toNonIndexed();
+      const cs = new Float32Array(b.attributes.position.count * 3);
+      for (let i = 0; i < cs.length; i += 3) c.toArray(cs, i);
+      b.setAttribute('color', new THREE.BufferAttribute(cs, 3));
+      return b;
+    });
+  }))!);
+  poner(g, geo, pintura('#FFFFFF', 0.7, 0));
 };
 
 /** Avión de alerta temprana (tipo E-2): ala recta plegada, cuatro derivas y el radomo sobre el fuselaje. */
@@ -1074,12 +1135,15 @@ const hawkeye = (g: THREE.Object3D, x: number, y: number, z: number, giro: numbe
 const portaaviones = ({bando}: Pinturas) => {
   const g = new THREE.Group();
   const gris = lisa(GRIS_NAVAL);
-  const c = casco(g, {eslora: 320, manga: 41, francobordo: 15, arrufo: 3, lanzamiento: 10, proa: 0.4, popa: 0.1, espejo: 0.8,
-    llenado: 2.1, redondez: 1.3, ensanche: 0.95, franja: 1.6, borde: 0, costado: gris, banda: lisa(NEGRO_CASCO, 0.8, 0.05), cubierta: gris});
-  // Cubierta de vuelo: contorno real aproximado (sobresale del casco, con la pista en ángulo y su sponson a babor).
+  // Abanico marcado (ensanche 0,82): la flotación es bastante más estrecha que la cubierta del hangar, sobre todo a proa.
+  const c = casco(g, {eslora: 320, manga: 41, francobordo: 15, arrufo: 3, lanzamiento: 12, proa: 0.4, popa: 0.1, espejo: 0.8,
+    llenado: 2.1, redondez: 1.3, ensanche: 0.82, franja: 1.6, borde: 0, costado: gris, banda: lisa(NEGRO_CASCO, 0.8, 0.05), cubierta: gris});
+  // Cubierta de vuelo: contorno real aproximado (sobresale del casco, con la pista en ángulo y su sponson a babor) y el
+  // hueco del ascensor 4 de babor, que está bajado a la cubierta del hangar.
   const cubierta: [number, number][] = [
     [0, 168], [12, 160], [22, 130], [33, 70], [38, 40], [38, -60], [34, -120], [32, -150], [28, -165],
-    [-24, -165], [-31, -150], [-36, -110], [-40, -60], [-42, -10], [-40, 40], [-30, 90], [-22, 130], [-12, 160],
+    [-24, -165], [-31, -150], [-33.5, -122], [-21, -122], [-21, -99], [-37, -99], [-40, -60], [-42, -10], [-40, 40], [-30, 90],
+    [-22, 130], [-12, 160],
   ];
   const geo = memo('cubierta-vuelo', () => {
     const s = new THREE.Shape(cubierta.map(([x, y]) => new THREE.Vector2(x, y)));
@@ -1092,84 +1156,147 @@ const portaaviones = ({bando}: Pinturas) => {
   const tapa = new THREE.MeshStandardMaterial({map: texCubiertaVuelo(), roughness: 0.88, metalness: 0.05, vertexColors: true});
   poner(g, geo, [tapa, naval(GRIS_NAVAL)], 0, 0, 16.5);
   // Bocas de los ascensores y del hangar en el costado: huecos oscuros bajo la cubierta.
+  // Clase Nimitz: ascensores 1 y 2 a estribor por delante de la isla, el 3 a popa de ella y el 4 a babor, a popa.
   const hueco = pintura('#24272A', 0.9, 0);
-  for (const [s, y] of [[1, 30], [1, -55], [1, -95], [-1, -110]] as const) caja(g, hueco, 0.6, 17, 6, s * (c.media(y) + 0.1), y, 9.5);
+  const guia = pintura('#6A7177', 0.7, 0.2);
+  for (const [s, y] of [[1, ASCENSORES[0]], [1, ASCENSORES[1]], [1, ASCENSORES[2]], [-1, -110]] as const) {
+    caja(g, hueco, 0.6, 18, 6.5, s * (c.media(y) + 0.1), y, 9.2);
+    // Carriles de la puerta del hangar a los lados de la boca.
+    for (const d of [-1, 1]) caja(g, guia, 0.5, 0.6, 7.4, s * (c.media(y) + 0.3), y + d * 9.4, 9);
+  }
+  // Ascensores 1–3 subidos, enrasados con la cubierta de vuelo y volados hacia fuera (la silueta dentada del costado de
+  // estribor vista desde el aire), con la junta oscura alrededor, los candeleros abatibles y la cuna de soporte bajo ellos.
+  const plataforma = pintura('#5E6368', 0.86, 0.06);
+  for (const y of ASCENSORES) {
+    const xb = 38.2;
+    caja(g, hueco, 16.4, 21.4, 0.9, xb - 4.2, y, 18.05);
+    bloque(g, plataforma, 16, 21, 1.1, xb - 4.2 + 0.0, y, 18.0, 0.15);
+    for (let k = 0; k <= 7; k++) fina(caja(g, guia, 0.08, 0.08, 1.0, xb + 3.6, y - 10.2 + k * 2.9, 19.1));
+    fina(caja(g, guia, 0.06, 21, 0.06, xb + 3.6, y, 20.05));
+    bloque(g, guia, 3, 18, 2.6, xb - 1, y, 15.4, 0.3);
+  }
+  const faldon = pintura('#858C92', 0.66, 0.18) as THREE.MeshStandardMaterial;
+  faldon.side = THREE.DoubleSide;
+  // Sponsons: el faldón inclinado que une el borde de la cubierta de vuelo (que vuela hasta 20 m sobre el costado)
+  // con el casco, con sus cuadernas de refuerzo a la vista bajo la pista en ángulo.
+  poner(g, memo('sponsons', () => {
+    const pos: number[] = [];
+    const n = cubierta.length;
+    for (let i = 0; i < n; i++) {
+      const [x0, y0] = cubierta[i];
+      const [x1, y1] = cubierta[(i + 1) % n];
+      const abajo = (xx: number, yy: number) => [Math.sign(xx) * Math.min(Math.abs(xx), c.media(yy) + 0.5), yy, Math.min(16.4, c.altura(yy) - 4)];
+      const a0 = [x0, y0, 16.5];
+      const a1 = [x1, y1, 16.5];
+      const b0 = abajo(x0, y0);
+      const b1 = abajo(x1, y1);
+      pos.push(...a0, ...b0, ...b1, ...a0, ...b1, ...a1);
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    return toCreasedNormals(geo, 0.5);
+  }), faldon);
+  for (let k = 0; k < 9; k++) {
+    const y = 70 - k * 14;
+    const cuaderna = bloque(g, pintura('#6E757B', 0.7, 0.15), 0.8, 1.0, 7, -(c.media(y) + 6), y, 10.5, 0.1);
+    cuaderna.rotation.y = 0.75;
+  }
+  // Ascensor 4 (babor) bajado a la cubierta del hangar: la plataforma abajo, la boca abierta detrás y los carriles.
+  bloque(g, plataforma, 15.5, 22, 0.9, -28.3, -110.5, 8.6, 0.15);
+  for (const d of [-1, 1]) bloque(g, guia, 1.2, 1.2, 9, -21.6, -110.5 + d * 11.6, 8.5, 0.2);
   // Galerías (catwalks) bajo el borde de la cubierta: una franja oscura que perfila el contorno.
   for (const [s, y0, y1] of [[1, -150, 120], [-1, -150, 120]] as const) {
     const largo = y1 - y0;
     caja(g, pintura('#4A4F54', 0.8, 0.1), 2.2, largo, 0.8, s * (c.media((y0 + y1) / 2) + 1.2), (y0 + y1) / 2, 15.6);
   }
   const z = 19;
-  // Isla a estribor, a popa del centro (≈ 50 × 9 m, siete niveles): bloque bajo con puertas y pasarelas, puente de
-  // navegación y, encima, el puesto de control de vuelo (pri-fly) con su cristalera inclinada hacia la pista; mástil
-  // de celosía con vergas y radomos, el radar 3D cuadrado (SPS-48) y la antena curva de vigilancia (SPS-49) a popa.
+  // Isla a estribor, a popa del centro (≈ 30 × 9 m en cubierta; medidas aproximadas, de planos y fotos): cuerpo con
+  // pasarelas y puertas, los dos puentes acristalados (insignia y navegación) volados a proa y, a popa y encima, el
+  // puesto de control de vuelo (pri-fly) volado hacia la pista; mástil de celosía con TACAN, radomos, el radar 3D
+  // cuadrado (SPS-48E) a proa y la antena curva de vigilancia (SPS-49) en su poste a popa.
   const claro = naval(GRIS_CLARO);
   const grisIsla = naval(GRIS_NAVAL);
   const oscuro = pintura(OSCURO, 0.6, 0.25);
   const xi = 33;
-  bloque(g, claro, 9, 30, 9, xi, -28, z, 0.5);
-  bloque(g, claro, 8.8, 28, 3, xi, -27.5, z + 9, 0.4);
-  bloque(g, claro, 8.6, 24, 3, xi, -26, z + 12, 0.4);
-  bloque(g, claro, 8, 17, 3.2, xi, -24.5, z + 15, 0.4);
-  // Pasarelas (voladizos finos) que marcan los niveles y puertas estancas.
-  for (const zz of [4.5, 9]) caja(g, grisIsla, 9.6, 29 - zz * 0.3, 0.2, xi, -28, z + zz - 0.1);
-  for (const [dy, dz] of [[-38, 0], [-20, 0], [-32, 3], [-24, 6]]) caja(g, oscuro, 0.2, 1.4, 2.1, xi - 4.55, dy, z + dz + 0.3);
-  // Puente de navegación (nivel 6): cristal corrido a proa y en los costados, con montantes.
-  const vidrio = cristal('#1A2530');
+  // Cuerpo (niveles 01–06): tronco algo más estrecho arriba, con dos pasarelas voladas y puertas estancas.
+  tronco(g, claro, 9, 30, 13, xi, -28, z, 0.96, 0.97);
+  for (const zz of [4.5, 9]) caja(g, grisIsla, 9.8, 29.4, 0.22, xi, -28, z + zz - 0.1);
+  for (const [dy, dz] of [[-38, 0], [-20, 0], [-32, 4.5], [-24, 9]]) caja(g, oscuro, 0.2, 1.4, 2.1, xi - 4.45, dy, z + dz + 0.3);
+  for (const s of [-1, 1]) letrero(g, '68', 7, xi + s * 4.5, -33, z + 3.4, s);
+  // Puentes (07 de insignia y 08 de navegación): bloque algo más ancho y volado a proa, con la cristalera corrida a
+  // proa y en los costados (montantes blancos) y una visera encima de cada banda.
+  const vidrio = cristal('#18222C');
   const montante = pintura('#C9CDD0', 0.5, 0.2);
-  caja(g, vidrio, 7.6, 0.3, 1.6, xi, -14.4, z + 13);
-  for (let k = 0; k <= 7; k++) caja(g, montante, 0.12, 0.34, 1.6, xi - 3.8 + k * 1.085, -14.38, z + 13);
-  for (const s of [-1, 1]) {
-    caja(g, vidrio, 0.3, 12, 1.4, xi + s * 4.02, -22, z + 13.1);
-    for (let k = 0; k <= 8; k++) caja(g, montante, 0.32, 0.1, 1.4, xi + s * 4.02, -28 + k * 1.5, z + 13.1);
-  }
-  // Pri-fly (nivel 7): cristalera inclinada hacia babor (la pista) y a proa.
-  const prifly = caja(g, vidrio, 0.3, 13, 2, xi - 3.85, -24, z + 15.6);
-  prifly.rotation.y = -0.35;
-  caja(g, vidrio, 7, 0.3, 1.8, xi, -16.4, z + 15.7);
-  for (let k = 0; k <= 6; k++) caja(g, montante, 0.12, 0.34, 1.8, xi - 3.5 + k * 1.17, -16.38, z + 15.7);
-  // Techo: plataforma con barandilla y el número del buque en los costados de la isla.
-  bloque(g, grisIsla, 8.2, 16, 0.5, xi, -24, z + 18.2, 0.2);
-  for (const s of [-1, 1]) letrero(g, '68', 6.5, xi + s * 4.56, -33, z + 4.2, s);
-  // Mástil de celosía: cuatro patas que convergen, riostras en cruz, plataformas, vergas y luz de tope.
-  const celosia = naval(GRIS_CLARO);
-  const zm = z + 18.7;
-  const am = 15;
-  for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
-    const pata = fina(cilindro(g, celosia, 0.22, 0.14, am, xi + sx * 1.5, -22 + sy * 1.5, zm, 6));
-    pata.rotation.set(sy * 0.09, -sx * 0.09, 0);
-  }
-  for (const zz of [3, 6.5, 10]) {
-    const w = 3 - zz * 0.16;
+  bloque(g, claro, 9.8, 22.5, 5.6, xi, -24.2, z + 13, 0.3);
+  for (const zb of [13.9, 16.7]) {
+    caja(g, vidrio, 9.9, 0.3, 1.25, xi, -12.95, z + zb);
+    for (let k = 0; k <= 8; k++) caja(g, montante, 0.1, 0.34, 1.25, xi - 4.9 + k * 1.225, -12.93, z + zb);
+    caja(g, grisIsla, 10.4, 0.9, 0.12, xi, -12.7, z + zb + 1.35);
     for (const s of [-1, 1]) {
-      fina(caja(g, celosia, w, 0.12, 0.12, xi, -22 + s * w / 2, zm + zz));
-      fina(caja(g, celosia, 0.12, w, 0.12, xi + s * w / 2, -22, zm + zz));
+      caja(g, vidrio, 0.3, 14, 1.25, xi + s * 4.92, -20.5, z + zb);
+      for (let k = 0; k <= 10; k++) caja(g, montante, 0.34, 0.1, 1.25, xi + s * 4.92, -27.5 + k * 1.4, z + zb);
     }
   }
-  bloque(g, grisIsla, 3.4, 3.4, 0.35, xi, -22, zm + 7, 0.1);
-  fina(caja(g, celosia, 10, 0.25, 0.25, xi, -22, zm + 11.5));
-  fina(caja(g, celosia, 6, 0.2, 0.2, xi, -22, zm + 8.6));
-  fina(cilindro(g, celosia, 0.18, 0.1, 6, xi, -22, zm + am - 0.5, 6));
-  for (const [dx, dz] of [[-4.3, 11.6], [4.3, 11.6], [-2.6, 8.7], [2.6, 8.7]]) {
-    fina(cilindro(g, pintura('#2E3135', 0.5, 0.4), 0.18, 0.18, 1, xi + dx, -22, zm + dz, 6));
+  // Puesto de control de vuelo (pri-fly, nivel 010): a popa, volado sobre babor (hacia la pista), con la cristalera
+  // inclinada hacia fuera en babor, a proa y a popa.
+  bloque(g, claro, 9.2, 11, 3.4, xi - 1.0, -31, z + 18.6, 0.25);
+  const priFly = (largo: number, x: number, y: number, giro: number) => {
+    const v = caja(g, vidrio, 0.3, largo, 1.7, x, y, z + 19.3);
+    v.rotation.z = giro;
+    v.rotation.y = giro === 0 ? -0.3 : 0;
+    return v;
+  };
+  priFly(10.4, xi - 5.65, -31, 0);
+  for (const d of [-1, 1]) {
+    const v = caja(g, vidrio, 8.6, 0.3, 1.7, xi - 1.0, -31 + d * 5.55, z + 19.3);
+    v.rotation.x = d * 0.3;
   }
-  // Radomos blancos de comunicaciones por satélite en las alas de la plataforma.
+  for (let k = 0; k <= 7; k++) caja(g, montante, 0.34, 0.1, 1.7, xi - 5.65, -36 + k * 1.43, z + 19.3).rotation.y = -0.3;
+  bloque(g, grisIsla, 9.8, 11.6, 0.4, xi - 1.0, -31, z + 22, 0.15);
+  // Mástil de celosía en el techo de los puentes: cuatro patas que convergen, riostras, plataforma, vergas, la antena
+  // TACAN en la punta y la luz de tope.
+  const celosia = naval(GRIS_CLARO);
+  const zm = z + 18.6;
+  const ym = -21;
+  const am = 17;
+  for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+    const pata = fina(cilindro(g, celosia, 0.24, 0.14, am, xi + sx * 1.7, ym + sy * 1.7, zm, 6));
+    pata.rotation.set(sy * 0.095, -sx * 0.095, 0);
+  }
+  for (const zz of [3, 6.5, 10, 13]) {
+    const w = 3.4 - zz * 0.19;
+    for (const s of [-1, 1]) {
+      fina(caja(g, celosia, w, 0.12, 0.12, xi, ym + (s * w) / 2, zm + zz));
+      fina(caja(g, celosia, 0.12, w, 0.12, xi + (s * w) / 2, ym, zm + zz));
+    }
+  }
+  bloque(g, grisIsla, 4, 4, 0.35, xi, ym, zm + 7, 0.1);
+  bloque(g, grisIsla, 2.6, 2.6, 0.3, xi, ym, zm + 12, 0.1);
+  fina(caja(g, celosia, 11, 0.25, 0.25, xi, ym, zm + 12.6));
+  fina(caja(g, celosia, 7, 0.2, 0.2, xi, ym, zm + 9.2));
+  fina(cilindro(g, celosia, 0.2, 0.12, 5, xi, ym, zm + am - 0.5, 6));
+  cilindro(g, pintura('#D9DCDA', 0.5, 0.1), 0.75, 0.6, 1.4, xi, ym, zm + am + 4.3, 12); // TACAN
+  for (const [dx, dz] of [[-4.8, 12.7], [4.8, 12.7], [-3, 9.3], [3, 9.3]]) {
+    fina(cilindro(g, pintura('#2E3135', 0.5, 0.4), 0.18, 0.18, 1, xi + dx, ym, zm + dz, 6));
+  }
+  // Radomos blancos de comunicaciones por satélite en las esquinas del techo de los puentes y en la plataforma.
   const blancoRad = pintura('#E6E8E6', 0.45, 0.05);
-  for (const [dx, dy, r] of [[-2.6, -29, 1.4], [2.6, -29, 1.4], [0, -17.5, 1.1], [0, 4 - 34, 0.9]]) {
-    cilindro(g, grisIsla, r * 0.45, r * 0.45, 1.2, xi + dx, dy, z + 18.7, 10);
-    esfera(g, blancoRad, r, xi + dx, dy, z + 19.9 + r * 0.8, 1, 1, 1, 14);
+  for (const [dx, dy, dz, r] of [[-3.4, -14.6, 0, 1.25], [3.4, -14.6, 0, 1.25], [3.6, -26, 0, 1.0], [0, -31, 3.8, 1.1]]) {
+    cilindro(g, grisIsla, r * 0.45, r * 0.45, 1.2, xi + dx, dy, zm + dz, 10);
+    esfera(g, blancoRad, r, xi + dx, dy, zm + dz + 1.2 + r * 0.8, 1, 1, 1, 14);
   }
-  // SPS-48: antena plana cuadrada, inclinada, sobre un pedestal a popa del mástil.
-  cilindro(g, grisIsla, 0.8, 0.8, 2.5, xi, -27, z + 18.7, 10);
-  const sps48 = bloque(g, pintura('#5E646A', 0.55, 0.3), 4.6, 0.5, 4.6, xi, -27, z + 20.8, 0.15);
-  sps48.rotation.x = -0.35;
-  // SPS-49: antena curva de malla en un brazo a popa de la isla.
-  fina(cilindro(g, celosia, 0.25, 0.25, 5, xi, -36, z + 18.7, 6));
+  // SPS-48E: antena plana casi cuadrada, inclinada hacia atrás, sobre un pedestal en la proa del techo.
+  cilindro(g, grisIsla, 0.8, 0.8, 2.6, xi, -16.5, zm, 10);
+  const sps48 = bloque(g, pintura('#5E646A', 0.55, 0.3), 5, 0.6, 5, xi, -16.5, zm + 2.7, 0.15);
+  sps48.rotation.x = -0.3;
+  // SPS-49: antena curva de malla en un mástil de poste a popa de la isla.
+  fina(cilindro(g, celosia, 0.35, 0.25, 9, xi, -40.5, z + 13, 8));
+  bloque(g, grisIsla, 2.2, 2.2, 0.3, xi, -40.5, z + 22, 0.08);
   const sps49 = fina(poner(g, memo('sps49', () => new THREE.CylinderGeometry(4.5, 4.5, 2.6, 16, 1, true, -0.6, 1.2)
-    .rotateX(Math.PI / 2)), pintura('#5A5F64', 0.55, 0.3), xi, -32, z + 24.5));
+    .rotateX(Math.PI / 2)), pintura('#5A5F64', 0.55, 0.3), xi, -36.3, z + 24));
   (sps49.material as THREE.MeshStandardMaterial).side = THREE.DoubleSide;
-  foco(g, ROJO_NAV, 0.45, xi, -22, zm + am + 5.6);
-  bandera(g, bando, xi, -36, z + 18.7, 5 * BANDERA_NAVAL);
+  foco(g, ROJO_NAV, 0.45, xi, ym, zm + am + 5.6);
+  bandera(g, bando, xi, -40.5, z + 22.3, 5 * BANDERA_NAVAL);
   // Defensa de punto: CIWS en los sponsons de las cuatro esquinas, algo por debajo de la cubierta de vuelo.
   for (const [x, y, r] of [[20.5, 140, -0.4], [-20.5, 136, 0.4], [34, -154, -2.6], [-33, -150, 2.6]] as const) {
     caja(g, naval(GRIS_NAVAL), 6, 7, 1.2, x, y, 14.6);
@@ -1182,11 +1309,44 @@ const portaaviones = ({bando}: Pinturas) => {
   }
   // Ala embarcada: cazas aparcados a proa y junto a la isla, dos E-2 y un helicóptero.
   for (const [x, y, r] of [[26, 112, 0.5], [24, 98, 0.5], [22, 84, 0.5], [20, 70, 0.5], [27, 8, 1.4], [26, -4, 1.4],
-    [24, -60, 1.7], [-20, -150, 3.1], [-8, -150, 3.1], [4, -150, 3.1], [16, -146, 3.1], [-30, -40, -1.6], [-29, -70, -1.6]] as const) {
+    [24, -60, 1.7], [16, -146, 3.1], [-30, -40, -1.6], [-29, -70, -1.6]] as const) {
     avionCubierta(g, x, y, z, r);
+  }
+  // F-35C (el mismo modelo que el caza suelto, con el tren bajado): tres aparcados a popa y uno enganchado en la
+  // catapulta 1, delante de su deflector levantado.
+  for (const [x, y, r] of [[-20, -149, 3.1], [-7, -150, 3.1], [5, -150, 3.1], [-3.4, 80, 0.033]] as const) {
+    const f = caza({bando}, true);
+    f.scale.setScalar(15.7);
+    f.position.set(x, y, z + 1.95);
+    f.rotation.z = r;
+    g.add(f);
   }
   hawkeye(g, 24, 44, z, 0.9);
   hawkeye(g, 26, -104, z, 1.5);
+  // Deflectores de chorro levantados detrás de las catapultas y los carriles de las lanzaderas.
+  const jbd = pintura('#5E646A', 0.7, 0.2);
+  for (const [x0, y0, x1, y1] of [[-6, 160, -3, 70], [7, 160, 9, 70], [-26, 60, -15, -20], [-17, 66, -8, -16]]) {
+    raya(g, pintura('#2B2E31', 0.6, 0.4), x0, y0, x1, y1, z + 0.02, 0.5);
+    // Lanzadera (el carro que asoma por la ranura) al principio del recorrido.
+    bloque(g, pintura('#3A3D40', 0.5, 0.5), 0.7, 1.6, 0.35, x1 + (x0 - x1) * 0.06, y1 + (y0 - y1) * 0.06, z, 0.08)
+      .rotation.z = Math.atan2(-(x0 - x1), y0 - y1);
+    // Deflector de chorro: levantado en la catapulta 1 (hay un avión enganchado), enrasado (textura) en las demás.
+    if (x1 !== -3) continue;
+    const d = bloque(g, jbd, 11, 0.4, 4.2, x1, y1 - 5, z, 0.1);
+    d.rotation.x = 0.85;
+    for (const k of [-1, 0, 1]) fina(cilindro(g, jbd, 0.15, 0.15, 2.4, x1 + k * 3.5, y1 - 6.2, z, 6)).rotation.x = 0.6;
+  }
+  // Vehículos de cubierta: tractores de remolque junto a los aviones, la grúa de rescate junto a la isla.
+  for (const [x, y, r] of [[18, 104, 0.5], [16, 76, 0.5], [21, -12, 1.4], [-24, -138, 0], [10, -138, 0.2], [-24, -55, -1.6]] as const) {
+    tractorCubierta(g, x, y, z, r);
+  }
+  tractorCubierta(g, 26, -48, z, 0.1, true);
+  // Personal de cubierta con sus chalecos de colores, en grupos junto a los aviones y las catapultas.
+  const r = azar(77);
+  tripulacion(g, Array.from({length: 46}, (_, k) => {
+    const [cx, cy] = [[22, 100], [-4, 120], [10, -60], [-20, -140], [25, 0], [-28, -55], [3, 140]][k % 7];
+    return [cx + (r() - 0.5) * 14, cy + (r() - 0.5) * 16, z, Math.floor(r() * 7)] as [number, number, number, number];
+  }));
   // Luces: tope rojo y blanco en el mástil; de costado en la isla.
   return normalizar(g, 333, {naval: true, manga: 41 / 2 / 333, proa: 0.48, popa: -0.48});
 };
@@ -1303,22 +1463,73 @@ const submarino = ({bando}: Pinturas) => {
   // Casco: cilindro con proa redondeada y popa cónica (torno), casi todo bajo el agua.
   revolucion(g, casco, [[-57.5, 0], [-52, 1.6], [-44, 3.4], [-30, 4.9], [-20, 5.1], [40, 5.1], [48, 4.7], [53, 3.6], [55.5, 2.4],
     [56.8, 1.2], [57.5, 0]], 32, 0, -3.2, 1);
-  // Vela (torre) a proa con sus timones de inmersión y los mástiles (periscopios, antenas) asomando.
-  const vela = pintura('#2B2E31', 0.45, 0.3);
-  planta(g, vela, simetrica([[0, 31], [1.4, 29.5], [1.7, 26], [1.7, 21], [0, 18.5]]), 7.5, 1.8, 0.3);
-  caja(g, vela, 9.5, 2.2, 0.4, 0, 25.5, 6.4);
+  // Vela (torre): planta en lágrima con el canto superior redondeado y el carenado de unión (filete) que la funde con
+  // el casco, como en la clase Virginia (sin timones en la vela: los de proa son retráctiles, en el casco).
+  const vela = new THREE.MeshStandardMaterial({color: '#2C2F32', map: losetas, roughness: 0.46, metalness: 0.28, vertexColors: true});
+  const lagrima = (k: number): [number, number][] => {
+    const pts: [number, number][] = [];
+    for (let i = 0; i <= 16; i++) {
+      const t = i / 16;
+      const y = 31 - t * 12.5;
+      const ancho = 1.75 * Math.pow(Math.sin(Math.min(1, t * 1.6) * Math.PI / 2), 0.6) * (t > 0.62 ? 1 - Math.pow((t - 0.62) / 0.38, 1.6) * 0.9 : 1);
+      pts.push([Math.max(0.02, ancho * k), y]);
+    }
+    return pts;
+  };
+  poner(g, memo('vela', () => geoLosaBisel(simetrica(lagrima(1)), 7.6, 0.35)), vela, 0, 0, 1.6);
+  poner(g, memo('vela-filete', () => geoLosaBisel(simetrica(lagrima(1.6)).map(([x, y]) => [x, (y - 25) * 1.12 + 25] as [number, number]), 1.4, 0.6)),
+    vela, 0, 0, 1.2);
+  // Puente abierto en lo alto de la proa de la vela: rebaje oscuro con su parabrisas y la escotilla.
+  bloque(g, pintura('#16181A', 0.9, 0), 1.0, 1.6, 0.5, 0, 29.3, 8.85, 0.1);
+  const parabrisas = caja(g, cristal('#1A2530'), 1.1, 0.06, 0.35, 0, 30.15, 9.2);
+  parabrisas.rotation.x = -0.4;
+  cilindro(g, pintura('#34383C', 0.55, 0.25), 0.36, 0.36, 0.06, 0, 21.2, 9.2, 16);
+  // Mástiles izados (no penetran el casco, Virginia): dos fotónicos con su cabeza de sensores facetada, el de
+  // comunicaciones, el de guerra electrónica con su anillo de antenas y el radar con la antena plana.
   const masts = pintura('#3A3E42', 0.4, 0.4);
-  for (const [y, h, r] of [[27.5, 2.6, 0.22], [26, 1.8, 0.3], [24, 2.2, 0.18], [22.4, 1.2, 0.35]] as const) {
-    fina(cilindro(g, masts, r, r * 0.8, h, 0, y, 9.6, 8));
+  const cabeza = pintura('#2B2E31', 0.35, 0.45);
+  for (const [y, h, r, tipo] of [[28.4, 2.8, 0.26, 0], [26.9, 2.4, 0.26, 0], [25.2, 3.2, 0.16, 1], [24.0, 2.0, 0.22, 2],
+    [22.8, 1.6, 0.3, 3]] as const) {
+    fina(cilindro(g, masts, r, r * 0.85, h, 0, y, 9.2, 12));
+    const zt = 9.2 + h;
+    if (tipo === 0) {
+      bloque(g, cabeza, 0.62, 0.55, 0.75, 0, y, zt, 0.08);
+      caja(g, cristal('#16202A'), 0.36, 0.05, 0.3, 0, y + 0.28, zt + 0.32);
+    } else if (tipo === 1) fina(cilindro(g, cabeza, 0.06, 0.03, 1.2, 0, y, zt, 6));
+    else if (tipo === 2) {
+      cilindro(g, cabeza, 0.36, 0.36, 0.4, 0, y, zt, 16);
+      cupula(g, cabeza, 0.36, 0, y, zt + 0.4, 12);
+    } else caja(g, cabeza, 1.2, 0.18, 0.45, 0, y, zt);
   }
-  // Escotillas y tapas de los tubos verticales en el lomo (proa de la vela).
-  for (const y of [34, 37, 40, 43]) for (const s of [-1, 1]) cilindro(g, pintura('#303438', 0.6, 0.2), 0.8, 0.8, 0.08, s * 1.1, y, 1.85, 10);
-  caja(g, pintura('#303438', 0.6, 0.2), 1, 2, 0.1, 0, -10, 1.85);
-  // Timones de cola en cruz (la aleta superior asoma).
-  caja(g, m, 0.6, 4, 4.5, 0, -51, -0.5);
-  caja(g, m, 12, 3.6, 0.4, 0, -51, -0.2);
+  // Cornamusas de amarre retráctiles (asomando) a lo largo del lomo.
+  for (const y of [48, 44, 12, 2, -8, -30, -38]) for (const s of [-1, 1]) caja(g, pintura('#34383C', 0.55, 0.25), 0.25, 0.7, 0.18, s * 0.55, y, 1.85);
+  // Tubos de carga vertical (dos grandes, Block III) y escotillas en el lomo; carril de seguridad.
+  const tapa = pintura('#34383C', 0.55, 0.25);
+  for (const y of [36.5, 41]) {
+    cilindro(g, tapa, 1.15, 1.15, 0.1, 0, y, 1.82, 24);
+    cilindro(g, pintura('#2A2D30', 0.6, 0.2), 0.95, 0.95, 0.12, 0, y, 1.84, 24);
+  }
+  for (const y of [14, -12, -24]) cilindro(g, tapa, 0.55, 0.55, 0.08, 0, y, 1.85, 16);
+  raya(g, pintura('#3E4246', 0.6, 0.3), 0, 46, 0, -40, 1.9, 0.12);
+  // Timones de proa retráctiles (asomando), carenado del sonar remolcado en el costado.
+  for (const s of [-1, 1]) {
+    const tp = poner(g, memo('sub-timon-proa', () => geoPerfil([[0, 0.9], [1.9, 0.6], [1.9, -0.6], [0, -0.9]], 0.3)), m, s * 4.6, 44, -0.6);
+    tp.scale.x = s;
+    raya(g, pintura('#2E3134', 0.6, 0.2), s * 5.0, 30, s * 4.9, -45, -0.4, 0.25);
+  }
+  // Cola en cruz con placas verticales en las puntas de los estabilizadores y el propulsor a chorro (anillo).
+  const aleta = memo('sub-aleta', () => geoPerfil([[0, -46.5], [4.3, -48.8], [4.3, -51.2], [0, -52.5]], 0.45));
+  for (let k = 0; k < 4; k++) {
+    const a = poner(g, aleta, m, 0, 0, -3.2);
+    a.rotation.y = (k * Math.PI) / 2;
+    if (k % 2 === 0) {
+      poner(g, memo('sub-placa', () => geoPerfil([[-1.1, -48.6], [1.1, -48.9], [1.1, -51.1], [-1.1, -51.2]], 0.25).rotateY(-Math.PI / 2)),
+        m, (k === 0 ? 1 : -1) * 4.4, 0, -3.2);
+    }
+  }
+  revolucion(g, m, [[-57.8, 2.0], [-56.5, 2.35], [-54.5, 2.3], [-54.2, 2.0], [-55.8, 1.85], [-57.6, 1.8]], 28, 0, -3.2);
   foco(g, BLANCO_NAV, 0.25, 0, 27.5, 12.3);
-  bandera(g, bando, 0, 20.5, 9.3, 3 * BANDERA_NAVAL);
+  bandera(g, bando, 0, 20.5, 9.3, 2 * BANDERA_NAVAL);
   return normalizar(g, 115, {naval: true, manga: 5 / 115, proa: 0.49, popa: -0.49, sub: true});
 };
 
@@ -1588,126 +1799,245 @@ const camuflaje = (color: string, rugosidad = 0.84, paso = 3.2) => {
 };
 
 /**
- * Carro de combate principal (proporciones de un M1A2 con kit urbano): casco 7,9 m, torre plana y ancha, cañón de
- * 5,3 m; ruedas de rodaje y orugas a la vista bajo los faldones con losetas reactivas, cesta trasera con carga,
- * visores, estación de armas, lanzagranadas y antenas.
+ * Losa de planta (x, y) extruida en altura con bisel redondeado y normales suavizadas en los cantos: torres de carro,
+ * cajones, mejillas de blindaje. Base en z.
  */
-const tanque = ({bando}: Pinturas) => {
+const geoLosaBisel = (puntos: [number, number][], alto: number, bisel: number) => {
+  const s = new THREE.Shape(puntos.map(([x, y]) => new THREE.Vector2(x, y)));
+  const e = new THREE.ExtrudeGeometry(s, {depth: Math.max(0.01, alto - 2 * bisel), bevelEnabled: true, bevelThickness: bisel,
+    bevelSize: bisel, bevelOffset: -bisel, bevelSegments: 2, curveSegments: 4});
+  e.translate(0, 0, bisel);
+  return toCreasedNormals(e, 0.7);
+};
+
+/**
+ * Rueda de rodaje doble de carro (eje x): dos llantas de goma con el canto redondeado, discos embutidos con su tapa y
+ * su tapacubos, y el hueco central por donde pasan las guías de la oruga.
+ */
+const geoRuedaCarro = (R: number) => memo(`rueda-carro${R}`, () => {
+  const piezas: THREE.BufferGeometry[] = [];
+  for (const s of [-1, 1]) {
+    // Goma: torno del perfil (radio, x) con los cantos redondeados.
+    const goma = new THREE.LatheGeometry([[R * 0.78, 0.02], [R * 0.96, 0.0], [R, 0.04], [R, 0.2], [R * 0.96, 0.24], [R * 0.78, 0.22]]
+      .map(([r, x]) => new THREE.Vector2(r, x)), 14).rotateZ(-Math.PI / 2).translate(s * 0.07 + (s < 0 ? -0.22 : 0), 0, 0);
+    piezas.push(goma.toNonIndexed());
+  }
+  return mergeGeometries(piezas.map((p) => { p.deleteAttribute('uv'); p.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(p.attributes.position.count * 2), 2)); return p; }))!;
+});
+const geoDiscoCarro = (R: number) => memo(`disco-carro${R}`, () => {
+  const piezas: THREE.BufferGeometry[] = [];
+  for (const s of [-1, 1]) {
+    const disco = new THREE.LatheGeometry([[R * 0.79, 0], [R * 0.7, 0.03], [R * 0.4, 0.07], [R * 0.22, 0.08], [R * 0.2, 0.12], [0.001, 0.12]]
+      .map(([r, x]) => new THREE.Vector2(r, x)), 14).rotateZ(-Math.PI / 2);
+    if (s < 0) disco.scale(-1, 1, 1);
+    disco.translate(s * 0.29, 0, 0);
+    piezas.push(disco.toNonIndexed());
+  }
+  return mergeGeometries(piezas.map((p) => { p.deleteAttribute('uv'); p.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(p.attributes.position.count * 2), 2)); if (!p.attributes.normal) p.computeVertexNormals(); return p; }))!;
+});
+
+/**
+ * Eslabón de oruga (local: y a lo largo de la oruga, z hacia fuera): zapata, pasador con los conectores que
+ * sobresalen a los lados y la guía central (que asoma hacia dentro, entre las ruedas dobles).
+ */
+const geoEslabon = () => memo('eslabon', () => mergeGeometries(([
+  // Eslabón de doble pasador tipo T-158 (aprox.): zapata de acero, dos tacos de goma por fuera, conectores en los extremos
+  // de los pasadores y la guía central por dentro. El color de cada parte va en los vértices.
+  [new THREE.BoxGeometry(0.62, 0.15, 0.05), [0, 0, 0], '#4B4B45'],
+  [new THREE.BoxGeometry(0.25, 0.12, 0.035), [-0.17, 0, 0.04], '#1F1F1D'],
+  [new THREE.BoxGeometry(0.25, 0.12, 0.035), [0.17, 0, 0.04], '#1F1F1D'],
+  [new THREE.BoxGeometry(0.74, 0.08, 0.08), [0, 0.075, 0], '#66665E'], // pasador con sus conectores
+  [new THREE.BoxGeometry(0.07, 0.09, 0.12), [0, 0, -0.08], '#55554D'],
+] as [THREE.BufferGeometry, [number, number, number], string][]).map(([geo, [x, y, z], color]) => {
+  const b = geo.translate(x, y, z).toNonIndexed();
+  const c = new THREE.Color(color);
+  const cs = new Float32Array(b.attributes.position.count * 3);
+  for (let i = 0; i < cs.length; i += 3) c.toArray(cs, i);
+  b.setAttribute('color', new THREE.BufferAttribute(cs, 3));
+  return b;
+}))!);
+
+/** Recorrido de la oruga en el plano (y, z): rueda motriz atrás, tensora delante y el tramo bajo bajo las ruedas. */
+const recorridoOruga = (paso: number) => {
+  const pts: [number, number][] = [];
+  const arco = (cy: number, cz: number, r: number, a0: number, a1: number) => {
+    const n = Math.max(4, Math.ceil((Math.abs(a1 - a0) * r) / 0.05));
+    for (let i = 0; i <= n; i++) {
+      const a = a0 + ((a1 - a0) * i) / n;
+      pts.push([cy + Math.cos(a) * r, cz + Math.sin(a) * r]);
+    }
+  };
+  pts.push([-3.6, 1.0]);
+  pts.push([3.45, 0.86]);
+  arco(3.45, 0.5, 0.36, Math.PI / 2, -Math.PI / 2 + 0.25);
+  pts.push([2.6, 0.045], [-2.65, 0.045]);
+  arco(-3.6, 0.6, 0.4, -Math.PI / 2 - 0.35, -1.5 * Math.PI);
+  // Remuestreo a paso fijo: posición y ángulo de cada eslabón.
+  const largo: number[] = [0];
+  for (let i = 1; i < pts.length; i++) largo.push(largo[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+  const total = largo[largo.length - 1];
+  const out: [number, number, number][] = [];
+  let j = 1;
+  for (let s = 0; s < total; s += paso) {
+    while (largo[j] < s) j++;
+    const t = (s - largo[j - 1]) / Math.max(1e-6, largo[j] - largo[j - 1]);
+    const [y0, z0] = pts[j - 1];
+    const [y1, z1] = pts[j];
+    out.push([y0 + (y1 - y0) * t, z0 + (z1 - z0) * t, Math.atan2(z1 - z0, y1 - y0)]);
+  }
+  return out;
+};
+
+/**
+ * Carro de combate principal (M1A2 SEP con kit urbano TUSK): casco de 7,9 m por perfil (glacis, placa trasera,
+ * guardabarros), oruga de eslabones de verdad (zapata, conectores y guía) sobre siete ruedas dobles con discos y
+ * tornillos, rueda motriz dentada y tensora; faldones con losetas reactivas; torre con las mejillas de blindaje
+ * compuesto en cuña, manto, visores del tirador y CITV del jefe, estación de armas, escotilla y ametralladora del
+ * cargador con escudo, lanzagranadas de humo, cajones, cesta trasera con carga y antenas; cañón de 120 mm con funda
+ * térmica y evacuador.
+ */
+const tanque = ({bando}: Pinturas, tusk = true) => {
   const g = new THREE.Group();
-  // Verde OTAN con camuflaje difuso y polvo; lo bajo (faldones, casco inferior), más polvoriento.
   const verde = camuflaje('#6B7350', 0.8);
   const verdeCasco = camuflaje('#646A4B', 0.86);
   const polvo = camuflaje('#6E6C52', 0.92, 2.4);
   const verdeOsc = camuflaje('#4A4F36', 0.84, 2);
   const oscuro = pintura('#2B2D28', 0.8, 0.15);
   const metal = pintura('#3A3C36', 0.5, 0.45);
+  const acero = pintura('#55574F', 0.45, 0.6);
   const caucho = goma();
-  // Tren de rodaje: siete ruedas por lado (llanta de goma, disco y tapacubos), rueda motriz atrás y tensora
-  // delante, tramos bajo y alto de la oruga con sus tejas.
-  const orugaTop = new THREE.MeshStandardMaterial({map: texOruga(), roughness: 0.9, metalness: 0.2, vertexColors: true});
-  const orugaLado = new THREE.MeshStandardMaterial({map: texOrugaLado(), roughness: 0.9, metalness: 0.2, vertexColors: true});
-  const tramo = memo('oruga-tramo', () => {
-    const b = new THREE.BoxGeometry(0.66, 7.4, 0.16).translate(0, 0, 0.08);
-    const uv = b.attributes.uv as THREE.BufferAttribute;
-    for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) * 9);
-    return b;
-  });
-  const disco = pintura('#4E5238', 0.8, 0.1);
+  // ── Tren de rodaje ──
+  const eslabon = geoEslabon();
+  const orugaMat = pintura('#FFFFFF', 0.78, 0.35); // el color de cada parte del eslabón va en los vértices
+  const pasos = recorridoOruga(0.19);
   for (const s of [-1, 1]) {
     const x = s * 1.5;
-    poner(g, tramo, orugaLado, x, -0.1, 0);
-    caja(g, caucho, 0.66, 7.6, 0.14, x, -0.1, 0.72);
-    calco(g, texOruga(), 0.64, 7.6, x, -0.1, 0.865).material = orugaTop;
+    for (const [y, z, a] of pasos) {
+      const e = poner(g, eslabon, orugaMat, x, y, z);
+      e.rotation.x = a;
+    }
     for (let k = 0; k < 7; k++) {
       const y = 2.55 - k * 0.86;
-      rueda(g, caucho, 0.34, 0.6, x, y, 0.42, 14);
-      rueda(g, disco, 0.27, 0.64, x, y, 0.42, 12);
-      rueda(g, metal, 0.09, 0.7, x, y, 0.42, 8);
+      poner(g, geoRuedaCarro(0.34), caucho, x, y, 0.42);
+      poner(g, geoDiscoCarro(0.34), polvo, x, y, 0.42);
     }
-    rueda(g, metal, 0.38, 0.6, x, -3.6, 0.55, 12); // motriz
-    rueda(g, caucho, 0.31, 0.6, x, 3.45, 0.5, 14); // tensora
-    rueda(g, metal, 0.1, 0.66, x, 3.45, 0.5, 8);
+    // Rueda motriz (corona dentada doble) y tensora; rodillos de retorno.
+    for (const dx of [-0.2, 0.2]) {
+      poner(g, memo('corona', () => {
+        const pts: THREE.Vector2[] = [];
+        for (let k = 0; k < 22; k++) {
+          const a = (k / 22) * Math.PI * 2;
+          pts.push(new THREE.Vector2(Math.cos(a) * (k % 2 ? 0.36 : 0.42), Math.sin(a) * (k % 2 ? 0.36 : 0.42)));
+        }
+        return new THREE.ExtrudeGeometry(new THREE.Shape(pts), {depth: 0.08, bevelEnabled: false}).rotateY(Math.PI / 2).translate(-0.04, 0, 0);
+      }), metal, x + dx, -3.6, 0.6);
+    }
+    rueda(g, metal, 0.2, 0.62, x, -3.6, 0.6, 14);
+    poner(g, geoRuedaCarro(0.3), caucho, x, 3.45, 0.5);
+    poner(g, geoDiscoCarro(0.3), polvo, x, 3.45, 0.5);
+    for (const y of [1.3, -1.3]) rueda(g, metal, 0.09, 0.5, x, y, 0.9, 10);
     // Cara interna (no se ve a través del tren de rodaje).
     caja(g, oscuro, 0.1, 7.2, 0.7, s * 1.13, -0.1, 0.15);
   }
-  // Faldones blindados con cantos redondeados y, en el tercio delantero, losetas reactivas en dos hileras; tornillería.
+  // ── Faldones: plancha con el canto delantero en ángulo; con TUSK, dos hileras de losetas reactivas (ARAT) atornilladas;
+  // sin él, los paneles del faldón con sus juntas, asas y tornillería ──
   for (const s of [-1, 1]) {
-    bloque(g, polvo, 0.12, 7.4, 0.62, s * 1.86, -0.1, 0.42, 0.04);
-    for (let k = 0; k < 7; k++) for (const z of [0.5, 0.78]) {
-      caja(g, polvo, 0.14, 0.64, 0.24, s * 1.95, 2.95 - k * 0.7, z);
+    poner(g, perfilKit('m1-faldon', [[-3.9, 0.48], [3.3, 0.48], [3.75, 0.75], [3.75, 1.4], [-3.9, 1.4]], 0.1, 0.03, 0.9), polvo,
+      s * 1.88, 0, 0);
+    if (tusk) {
+      for (let k = 0; k < 8; k++) for (const [z, alto] of [[0.52, 0.32], [0.88, 0.32]]) {
+        bloque(g, polvo, 0.16, 0.6, alto, s * 1.97, 2.9 - k * 0.66, z, 0.025);
+        cilindro(g, acero, 0.025, 0.025, 0.03, s * 2.05, 2.9 - k * 0.66, z + alto * 0.5, 6).rotation.y = Math.PI / 2;
+      }
+    } else {
+      for (let k = 0; k < 6; k++) {
+        const y = 3.0 - k * 1.22;
+        caja(g, oscuro, 0.02, 0.025, 0.86, s * 1.94, y - 0.6, 0.52); // junta entre paneles
+        fina(caja(g, metal, 0.04, 0.3, 0.035, s * 1.95, y, 1.25)); // asa
+        for (const z of [0.6, 1.3]) for (const d of [-0.45, 0.45]) {
+          cilindro(g, acero, 0.022, 0.022, 0.03, s * 1.94, y + d, z, 6).rotation.y = Math.PI / 2;
+        }
+      }
     }
-    for (let k = 0; k < 12; k++) cilindro(g, metal, 0.03, 0.03, 0.02, s * 1.93, 2.9 - k * 0.55, 0.95, 6).rotation.y = Math.PI / 2;
   }
-  // Casco: inferior en cuña, cubierta con glacis inclinado, faros con rejilla, escotilla del conductor con sus
-  // episcopios y cubierta de motores con rejillas y tapas.
-  losa(g, polvo, simetrica([[0, 3.95], [1.0, 3.95], [1.12, 3.4], [1.12, -3.8], [1.0, -4.0], [0, -4.0]]), 0.6, 0.8, 0.95);
-  losa(g, verdeCasco, simetrica([[0, 3.2], [1.78, 3.2], [1.8, -3.95], [0, -3.95]]), 0.12, 1.36, 0.985);
-  const glacis = bloque(g, verdeCasco, 2.25, 1.5, 0.3, 0, 3.4, 0.95, 0.06);
-  glacis.rotation.x = -0.75;
+  // ── Casco: perfil lateral (cuña inferior, glacis, cubierta, placa trasera) y guardabarros sobre las orugas ──
+  poner(g, perfilKit('m1-casco', [[-4.02, 0.5], [3.3, 0.45], [3.98, 0.86], [3.98, 1.06], [2.45, 1.47], [-3.95, 1.47], [-4.05, 1.2]],
+    2.3, 0.05, 1.0), verdeCasco, 0, 0, 0);
+  for (const s of [-1, 1]) bloque(g, verdeCasco, 0.9, 7.7, 0.07, s * 1.48, -0.1, 1.38, 0.02);
   for (const s of [-1, 1]) {
-    bloque(g, metal, 0.32, 0.22, 0.2, s * 0.85, 3.95, 1.05, 0.04);
-    caja(g, cristal('#C9C6B4'), 0.22, 0.04, 0.12, s * 0.85, 4.07, 1.09);
-    caja(g, oscuro, 0.06, 0.2, 0.12, s * 1.1, 3.9, 1.05);
+    bloque(g, metal, 0.34, 0.24, 0.22, s * 0.85, 4.0, 1.0, 0.04); // faros con su rejilla
+    caja(g, cristal('#C9C6B4'), 0.24, 0.04, 0.13, s * 0.85, 4.12, 1.05);
+    caja(g, oscuro, 0.06, 0.24, 0.13, s * 1.1, 3.95, 1.0);
   }
-  cilindro(g, verdeOsc, 0.34, 0.32, 0.08, 0, 2.75, 1.47, 16);
-  for (const d of [-0.22, 0, 0.22]) caja(g, cristal(), 0.14, 0.05, 0.06, d, 3.06, 1.47);
-  for (let k = 0; k < 7; k++) caja(g, oscuro, 1.7, 0.16, 0.04, 0, -1.9 - k * 0.27, 1.49);
-  for (const s of [-1, 1]) bloque(g, verdeCasco, 0.9, 1.6, 0.06, s * 0.92, -3.0, 1.49, 0.02);
-  bloque(g, oscuro, 1.6, 0.2, 0.42, 0, -4.02, 0.92, 0.05); // escape trasero
-  caja(g, pintura('#1A1B19', 0.95, 0), 1.3, 0.05, 0.25, 0, -4.13, 1.0);
-  // Torre del M1: frente en cuña con el manto hundido entre las dos mejillas, costados casi verticales y el ajetreo
-  // (bustle) largo detrás. Techo plano con la placa de las escotillas.
-  losa(g, verde, simetrica([[0, 2.0], [0.5, 2.0], [0.78, 2.6], [1.62, 1.15], [1.7, -1.7], [1.52, -3.0], [0, -3.05]]), 0.82, 1.42, 0.93);
-  bloque(g, verde, 2.2, 2.6, 0.06, 0, -0.5, 2.24, 0.02);
-  // Lanzagranadas de humo en las mejillas y cajones a los costados de la torre.
+  cilindro(g, verdeOsc, 0.34, 0.32, 0.08, 0, 2.75, 1.47, 18); // escotilla del conductor y episcopios
+  for (const d of [-0.22, 0, 0.22]) caja(g, cristal(), 0.14, 0.05, 0.06, d, 3.07, 1.47);
+  for (let k = 0; k < 9; k++) caja(g, oscuro, 1.7, 0.12, 0.03, 0, -1.9 - k * 0.22, 1.49); // rejillas del motor
+  for (const s of [-1, 1]) bloque(g, verdeCasco, 0.85, 1.4, 0.05, s * 0.92, -3.15, 1.49, 0.02);
+  bloque(g, oscuro, 1.6, 0.2, 0.42, 0, -4.07, 0.92, 0.05); // escape trasero
+  caja(g, pintura('#1A1B19', 0.95, 0), 1.3, 0.05, 0.25, 0, -4.18, 1.0);
+  for (const s of [-1, 1]) bloque(g, metal, 0.3, 0.2, 0.3, s * 1.1, -4.1, 1.1, 0.04); // teléfono de infantería y luces
+  // ── Torre: planta con el hueco del manto y las mejillas de blindaje compuesto en cuña ──
+  poner(g, memo('m1-torre', () => geoLosaBisel(simetrica([[0, 1.95], [0.5, 1.95], [0.62, 2.2], [1.66, 1.2], [1.72, -1.7], [1.55, -3.05],
+    [0, -3.1]]), 0.8, 0.07)), verde, 0, 0, 1.47);
   for (const s of [-1, 1]) {
-    bloque(g, verdeOsc, 0.26, 1.8, 0.46, s * 1.8, -1.1, 1.55, 0.05);
+    // Mejilla: cuña añadida (paneles de blindaje) con su junta.
+    const mejilla = poner(g, memo('m1-mejilla', () => geoLosaBisel([[0.52, 1.96], [0.66, 2.62], [1.66, 1.22], [1.4, 1.1]], 0.74, 0.05)),
+      verde, 0, 0, 1.5);
+    mejilla.scale.x = s;
+    raya(g, oscuro, s * 0.72, 2.38, s * 1.5, 1.32, 2.25, 0.025);
+  }
+  bloque(g, verde, 2.2, 2.6, 0.05, 0, -0.5, 2.27, 0.02); // placa del techo
+  for (const s of [-1, 1]) {
+    // Cajones de la torre y lanzagranadas de humo (dos bancos de seis por mejilla).
+    bloque(g, verdeOsc, 0.28, 1.9, 0.5, s * 1.84, -1.15, 1.55, 0.05);
+    bloque(g, verdeOsc, 0.26, 0.9, 0.4, s * 1.8, -2.4, 1.6, 0.05);
     for (let k = 0; k < 6; k++) {
-      const t = cana(g, metal, 0.07, 0.32, s * (1.0 + (k % 3) * 0.13), 1.55 + Math.floor(k / 3) * 0.12, 2.18 - Math.floor(k / 3) * 0.05, 8);
+      const t = cana(g, metal, 0.065, 0.3, s * (1.0 + (k % 3) * 0.13), 1.6 + Math.floor(k / 3) * 0.12, 2.18 - Math.floor(k / 3) * 0.05, 10);
       t.rotation.x = 0.45;
       t.rotation.z = -s * 0.5;
     }
   }
-  // Visor del tirador («caseta» con dos cristales, a la derecha) y CITV del jefe (tambor giratorio con su ventana).
-  bloque(g, verdeOsc, 0.7, 0.85, 0.42, 0.95, 1.35, 2.22, 0.06);
-  caja(g, cristal('#1C2833'), 0.25, 0.06, 0.2, 0.83, 1.78, 2.34);
-  caja(g, cristal('#1C2833'), 0.2, 0.06, 0.2, 1.12, 1.78, 2.34);
-  cilindro(g, verdeOsc, 0.26, 0.25, 0.5, -0.55, 0.35, 2.22, 16);
-  bloque(g, verdeOsc, 0.4, 0.35, 0.28, -0.55, 0.42, 2.72, 0.05);
-  caja(g, cristal('#1C2833'), 0.28, 0.06, 0.16, -0.55, 0.6, 2.78);
-  // Escotillas del jefe y del cargador; estación de armas remota (con su cámara) y ametralladora del cargador con
-  // su escudo.
-  cilindro(g, verdeOsc, 0.4, 0.36, 0.22, 0.75, -0.6, 2.24, 16);
-  cilindro(g, verdeOsc, 0.34, 0.32, 0.12, -0.7, -0.25, 2.24, 16);
-  bloque(g, verdeOsc, 0.55, 0.62, 0.34, 0.75, -0.55, 2.46, 0.05);
-  bloque(g, oscuro, 0.18, 0.25, 0.2, 1.02, -0.4, 2.62, 0.03);
-  cana(g, oscuro, 0.045, 0.75, 0.62, -0.25, 2.66, 8);
-  bloque(g, verdeOsc, 0.55, 0.06, 0.32, -0.7, 0.05, 2.36, 0.02);
-  cana(g, oscuro, 0.035, 0.55, -0.7, -0.05, 2.5, 8);
+  // Visor del tirador (caseta con dos cristales, a la derecha) y CITV del jefe (tambor giratorio con su cabeza).
+  bloque(g, verdeOsc, 0.72, 0.88, 0.42, 0.95, 1.38, 2.25, 0.06);
+  caja(g, cristal('#1C2833'), 0.25, 0.06, 0.2, 0.83, 1.83, 2.36);
+  caja(g, cristal('#1C2833'), 0.2, 0.06, 0.2, 1.12, 1.83, 2.36);
+  cilindro(g, verdeOsc, 0.27, 0.26, 0.5, -0.55, 0.35, 2.27, 20);
+  bloque(g, verdeOsc, 0.42, 0.38, 0.3, -0.55, 0.42, 2.77, 0.06);
+  caja(g, cristal('#1C2833'), 0.3, 0.06, 0.17, -0.55, 0.62, 2.84);
+  // Escotilla del jefe con la estación de armas (cámara y ametralladora); escotilla del cargador con su escudo y M240.
+  cilindro(g, verdeOsc, 0.42, 0.38, 0.2, 0.75, -0.6, 2.27, 20);
+  cilindro(g, metal, 0.36, 0.36, 0.06, 0.75, -0.6, 2.47, 20);
+  bloque(g, verdeOsc, 0.55, 0.62, 0.34, 0.75, -0.55, 2.52, 0.06);
+  bloque(g, oscuro, 0.18, 0.26, 0.2, 1.03, -0.4, 2.68, 0.04);
+  caja(g, cristal(), 0.12, 0.04, 0.1, 1.03, -0.26, 2.72);
+  revolucion(g, oscuro, [[-0.3, 0.05], [0.45, 0.045], [0.5, 0.06], [0.55, 0.06]], 10, 0.62, 2.72).translateY(-0.0);
+  cilindro(g, verdeOsc, 0.36, 0.34, 0.12, -0.7, -0.25, 2.27, 20);
+  bloque(g, verdeOsc, 0.62, 0.06, 0.36, -0.7, 0.08, 2.39, 0.02);
+  for (const s of [-1, 1]) bloque(g, verdeOsc, 0.06, 0.32, 0.3, -0.7 + s * 0.31, -0.06, 2.39, 0.02);
+  revolucion(g, oscuro, [[-0.3, 0.035], [0.35, 0.035], [0.4, 0.045]], 8, -0.7, 2.55);
   // Cesta trasera: suelo, barandillas, postes y la carga (lonas, mochilas y cajas de munición).
-  caja(g, oscuro, 2.8, 1.0, 0.06, 0, -3.5, 1.5);
-  for (const [w, l, x, y] of [[2.8, 0.05, 0, -4.0], [0.05, 1.0, 1.4, -3.5], [0.05, 1.0, -1.4, -3.5]] as const) {
-    fina(caja(g, oscuro, w, l, 0.05, x, y, 1.88));
+  caja(g, oscuro, 2.9, 1.0, 0.05, 0, -3.55, 1.53);
+  for (const [w, l, x, y] of [[2.9, 0.05, 0, -4.05], [0.05, 1.0, 1.45, -3.55], [0.05, 1.0, -1.45, -3.55]] as const) {
+    fina(caja(g, oscuro, w, l, 0.05, x, y, 1.9));
   }
-  for (const x of [-1.4, -0.47, 0.47, 1.4]) fina(caja(g, oscuro, 0.045, 0.045, 0.38, x, -4.0, 1.5));
-  esfera(g, pintura('#6F6A4F', 0.95, 0), 0.32, -0.75, -3.45, 1.76, 1.5, 1.2, 0.75, 12);
-  esfera(g, pintura('#5F6247', 0.95, 0), 0.28, 0.1, -3.55, 1.72, 1.3, 1.1, 0.75, 12);
-  bloque(g, pintura('#4F5338', 0.8, 0.1), 0.6, 0.45, 0.32, 0.85, -3.45, 1.56, 0.04);
-  bloque(g, pintura('#4F5338', 0.8, 0.1), 0.45, 0.4, 0.26, 0.85, -3.45, 1.88, 0.04);
+  for (const x of [-1.45, -0.48, 0.48, 1.45]) fina(caja(g, oscuro, 0.045, 0.045, 0.38, x, -4.05, 1.53));
+  esfera(g, pintura('#6F6A4F', 0.95, 0), 0.32, -0.75, -3.5, 1.78, 1.5, 1.2, 0.75, 14);
+  esfera(g, pintura('#5F6247', 0.95, 0), 0.28, 0.1, -3.6, 1.74, 1.3, 1.1, 0.75, 14);
+  bloque(g, pintura('#4F5338', 0.8, 0.1), 0.6, 0.45, 0.32, 0.85, -3.5, 1.58, 0.04);
+  bloque(g, pintura('#4F5338', 0.8, 0.1), 0.45, 0.4, 0.26, 0.85, -3.5, 1.9, 0.04);
   // Antenas en las esquinas traseras de la torre (con su base).
   for (const s of [-1, 1]) {
-    cilindro(g, metal, 0.08, 0.08, 0.15, s * 1.2, -2.55, 2.24, 8);
-    fina(cilindro(g, pintura('#2B2D28', 0.6, 0.3), 0.022, 0.01, 2.4, s * 1.2, -2.55, 2.38, 4));
+    cilindro(g, metal, 0.08, 0.08, 0.15, s * 1.2, -2.6, 2.27, 10);
+    fina(cilindro(g, pintura('#2B2D28', 0.6, 0.3), 0.022, 0.01, 2.4, s * 1.2, -2.6, 2.41, 4));
   }
-  // Cañón de 120 mm: manto blindado en el hueco de la cuña, tubo con funda térmica en tramos, evacuador de humos
-  // (el abultamiento a media caña), sensor de referencia sobre la boca y la boca.
-  bloque(g, verdeOsc, 0.95, 0.75, 0.62, 0, 2.15, 1.5, 0.08);
-  revolucion(g, metal, [[2.5, 0.2], [3.1, 0.18], [3.15, 0.13], [3.2, 0.135], [4.0, 0.135], [4.05, 0.125], [4.6, 0.125],
+  // Cañón de 120 mm: manto blindado en el hueco de la cuña, tubo con funda térmica en tramos, evacuador de humos,
+  // sensor de referencia sobre la boca y la boca.
+  poner(g, memo('m1-manto', () => geoLosaBisel([[-0.48, 1.85], [0.48, 1.85], [0.42, 2.45], [-0.42, 2.45]], 0.66, 0.06)), verdeOsc, 0, 0, 1.52);
+  revolucion(g, metal, [[2.4, 0.2], [3.1, 0.18], [3.15, 0.13], [3.2, 0.135], [4.0, 0.135], [4.05, 0.125], [4.6, 0.125],
     [4.75, 0.19], [5.4, 0.19], [5.55, 0.12], [6.35, 0.118], [6.4, 0.108], [7.3, 0.104], [7.35, 0.098], [7.95, 0.098],
-    [8.0, 0.13], [8.12, 0.13], [8.14, 0.07]], 16, 0, 1.82);
-  bloque(g, oscuro, 0.14, 0.22, 0.12, 0, 7.75, 1.93, 0.03);
-  // Bandera pequeña en la antena de babor: el bando se lee sin que el trapo domine la pieza.
-  bandera(g, bando, -1.2, -2.55, 2.4, 0.85);
+    [8.0, 0.13], [8.12, 0.13], [8.14, 0.07]], 18, 0, 1.85);
+  bloque(g, oscuro, 0.14, 0.22, 0.12, 0, 7.75, 1.96, 0.03);
+  bandera(g, bando, -1.2, -2.6, 2.4, 0.6);
   return normalizar(g, 10.2, {manga: 0.19});
 };
 
@@ -1884,7 +2214,7 @@ const distintivo = (g: THREE.Object3D, r: number, x: number, y: number, z: numbe
  * arco tras el piloto y el asiento a la vista, tobera con bordes en diente de sierra, sensor EOTS bajo el morro,
  * sondas, luces y distintivos de baja visibilidad.
  */
-const caza = ({bando}: Pinturas) => {
+const caza = ({bando}: Pinturas, enCubierta = false) => {
   const g = new THREE.Group();
   const gris = sigilo('#6E7378', 4);
   const grisAla = sigilo('#767B80', 3);
@@ -1892,22 +2222,22 @@ const caza = ({bando}: Pinturas) => {
   const junta = pintura('#3E4246', 0.7, 0.2);
   // Fuselaje: [y, media anchura en la arista, z arista, z lomo, z vientre].
   poner(g, memo('f35-fuselaje', () => geoLoft([
-    [7.85, 0.02, -0.08, -0.06, -0.1],
-    [7.45, 0.2, -0.12, 0.02, -0.26],
-    [6.8, 0.4, -0.14, 0.2, -0.46],
-    [5.9, 0.58, -0.14, 0.38, -0.62],
-    [4.9, 0.74, -0.12, 0.52, -0.72],
-    [3.9, 0.86, -0.1, 0.62, -0.8],
-    [3.0, 0.98, -0.06, 0.74, -0.86],
-    [2.75, 1.5, -0.03, 0.82, -0.88],
-    [2.0, 1.72, 0.0, 0.92, -0.9],
-    [0.5, 1.95, 0.04, 0.96, -0.88],
-    [-1.5, 2.05, 0.05, 0.9, -0.84],
-    [-3.5, 1.95, 0.05, 0.78, -0.76],
-    [-5.2, 1.55, 0.04, 0.66, -0.66],
-    [-6.4, 1.05, 0.02, 0.58, -0.58],
-    [-7.25, 0.74, 0.0, 0.5, -0.5],
-  ], 10, 0.4, 1.5)), gris);
+    [7.85, 0.02, -0.1, -0.07, -0.12],
+    [7.4, 0.24, -0.14, 0.04, -0.28],
+    [6.7, 0.5, -0.16, 0.2, -0.44],
+    [5.8, 0.72, -0.16, 0.34, -0.56],
+    [4.8, 0.9, -0.14, 0.46, -0.64],
+    [3.9, 1.02, -0.12, 0.54, -0.7],
+    [3.0, 1.14, -0.09, 0.6, -0.74],
+    [2.75, 1.56, -0.06, 0.64, -0.78],
+    [2.0, 1.88, -0.03, 0.7, -0.8],
+    [0.5, 2.08, 0.0, 0.72, -0.76],
+    [-1.5, 2.14, 0.02, 0.66, -0.66],
+    [-3.5, 2.04, 0.03, 0.58, -0.56],
+    [-5.2, 1.8, 0.03, 0.5, -0.48],
+    [-6.4, 1.32, 0.02, 0.46, -0.44],
+    [-7.25, 0.8, 0.0, 0.52, -0.5],
+  ], 10, 1.1, 1.7)), gris);
   // Tomas DSI: la boca en cuña (labio claro, interior negro) en el escalón del costado y la joroba de desvío del
   // flujo justo delante, pegada al fuselaje.
   for (const s of [-1, 1]) {
@@ -1940,27 +2270,28 @@ const caza = ({bando}: Pinturas) => {
   ala(g, grisAla, simetrica([[1.0, -5.55], [3.4, -7.1], [3.4, -7.95], [1.0, -7.9]]), 0.1, 0.04);
   for (const s of [-1, 1]) raya(g, borde, s * 1.05, -5.6, s * 3.38, -7.08, 0.1, 0.07);
   // Derivas: trapecios inclinados 20° hacia fuera sobre el lomo trasero.
-  const deriva = memo('f35-deriva', () => geoPerfil([[0, -4.25], [2.05, -5.85], [2.05, -6.85], [0, -6.95]], 0.12).rotateY(-Math.PI / 2));
+  // Finas (7 cm) y del gris del ala: en la foto, las derivas del F-35 se leen como dos planos ligeros, no como losas.
+  const deriva = memo('f35-deriva', () => geoPerfil([[0, -4.35], [2.0, -5.95], [2.0, -6.8], [0, -6.95]], 0.07).rotateY(-Math.PI / 2));
   for (const s of [-1, 1]) {
-    const d = poner(g, deriva, sigilo('#83888D', 3), s * 0.95, 0, 0.5);
+    const d = poner(g, deriva, grisAla, s * 1.05, 0, 0.42);
     d.rotation.y = s * 0.35;
     // Destello de cola del bando: pequeño, en la cara exterior (el bando se lee sin manchar la pieza).
-    const flash = caja(g, pintura(bando, 0.85, 0), 0.02, 0.45, 0.22, s * (0.95 + 1.35 * Math.sin(0.35) + 0.07), -6.35, 0.5 + 1.35 * Math.cos(0.35));
+    const flash = caja(g, pintura(bando, 0.85, 0), 0.02, 0.45, 0.22, s * (1.05 + 1.35 * Math.sin(0.35) + 0.05), -6.35, 0.42 + 1.35 * Math.cos(0.35));
     flash.rotation.y = s * 0.35;
     flash.geometry.userData.sinAO = true;
   }
   // Cabina: burbuja de una pieza con tinte ámbar (translúcida: se ve el asiento), arco tras el piloto y el asiento.
-  const vidrio = new THREE.MeshStandardMaterial({color: '#6B5524', roughness: 0.05, metalness: 0.9, transparent: true, opacity: 0.62,
-    vertexColors: true, envMapIntensity: 1.6});
+  const vidrio = cache.get('f35-vidrio') ?? new THREE.MeshStandardMaterial({color: '#6B5524', roughness: 0.05, metalness: 0.9,
+    transparent: true, opacity: 0.62, vertexColors: true, envMapIntensity: 1.6});
   cache.set('f35-vidrio', vidrio);
   poner(g, memo('f35-burbuja', () => new THREE.SphereGeometry(1, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2).rotateX(Math.PI / 2)
-    .scale(0.5, 1.55, 0.55)), vidrio, 0, 4.25, 0.6);
-  caja(g, pintura('#2A2D30', 0.8, 0.1), 0.42, 0.5, 0.18, 0, 3.75, 0.6); // asiento
-  bloque(g, pintura('#2A2D30', 0.8, 0.1), 0.34, 0.2, 0.62, 0, 3.55, 0.6, 0.05); // respaldo y reposacabezas
-  poner(g, memo('f35-arco', () => new THREE.TorusGeometry(0.47, 0.04, 6, 20, Math.PI).rotateX(Math.PI / 2).scale(1, 1, 1.05)),
-    borde, 0, 3.4, 0.62);
+    .scale(0.48, 1.6, 0.52)), vidrio, 0, 4.15, 0.5);
+  caja(g, pintura('#2A2D30', 0.8, 0.1), 0.42, 0.5, 0.18, 0, 3.75, 0.48); // asiento
+  bloque(g, pintura('#2A2D30', 0.8, 0.1), 0.34, 0.2, 0.5, 0, 3.55, 0.48, 0.05); // respaldo y reposacabezas
+  poner(g, memo('f35-arco', () => new THREE.TorusGeometry(0.45, 0.04, 6, 20, Math.PI).rotateX(Math.PI / 2).scale(1, 1, 0.95)),
+    borde, 0, 3.4, 0.5);
   // Morro: sensor EOTS (ventana facetada bajo el morro), sondas de ángulo de ataque y luz de aterrizaje.
-  tronco(g, cristal('#202A33'), 0.34, 0.5, 0.16, 0, 5.85, -0.72, 0.6, 0.55, 0.06).rotation.x = Math.PI;
+  tronco(g, cristal('#202A33'), 0.34, 0.5, 0.16, 0, 5.85, -0.47, 0.6, 0.55, 0.06).rotation.x = Math.PI;
   for (const s of [-1, 1]) fina(cana(g, junta, 0.015, 0.22, s * 0.42, 6.55, -0.08, 5)).rotation.z = -s * 0.5;
   // Compuertas de la bodega de armas en el vientre (costuras) y luces de formación en los costados.
   for (const s of [-1, 1]) {
@@ -1978,7 +2309,7 @@ const caza = ({bando}: Pinturas) => {
       for (const k of [i, i + 1]) {
         const a = (k / N) * Math.PI * 2;
         const yb = k % 2 ? -7.98 : -7.78;
-        pos.push(Math.cos(a) * 0.72, -7.2, Math.sin(a) * 0.72, Math.cos(a) * 0.58, yb, Math.sin(a) * 0.58);
+        pos.push(Math.cos(a) * 0.56, -7.2, Math.sin(a) * 0.56, Math.cos(a) * 0.46, yb, Math.sin(a) * 0.46);
       }
     }
     const idx: number[] = [];
@@ -1992,9 +2323,17 @@ const caza = ({bando}: Pinturas) => {
     geo.computeVertexNormals();
     return geo;
   }), petalos);
-  revolucion(g, pintura('#1C1D1E', 0.9, 0.1), [[-7.95, 0.57], [-7.4, 0.6]], 18);
-  poner(g, memo('boca-tobera', () => new THREE.CircleGeometry(0.5, 18).rotateX(Math.PI / 2)), luz('#8E4A28'), 0, -7.55, 0);
-  llama(g, [[-8.9, 0], [-8.4, 0.2], [-7.9, 0.4]], '#5A2810');
+  revolucion(g, pintura('#1C1D1E', 0.9, 0.1), [[-7.95, 0.45], [-7.4, 0.48]], 18);
+  poner(g, memo('boca-tobera', () => new THREE.CircleGeometry(0.42, 18).rotateX(Math.PI / 2)), luz('#8E4A28'), 0, -7.55, 0);
+  if (!enCubierta) llama(g, [[-8.9, 0], [-8.4, 0.2], [-7.9, 0.4]], '#5A2810');
+  else {
+    // Tren de aterrizaje (solo aparcado en cubierta): pata de morro doble y las dos principales, con sus ruedas.
+    const pata = pintura('#C8CBCC', 0.5, 0.4);
+    for (const [x, y, r] of [[0, 5.3, 0.3], [-1.35, -1.2, 0.45], [1.35, -1.2, 0.45]] as const) {
+      fina(cilindro(g, pata, 0.07, 0.07, 1.25 - r, x, y, -1.95 + r, 6));
+      for (const d of x === 0 ? [-0.14, 0.14] : [0]) rueda(g, goma(), r, x === 0 ? 0.16 : 0.3, x + d, y, -1.95 + r, 12);
+    }
+  }
   // Luces de punta de ala y distintivos de baja visibilidad (ala de estribor arriba, costado del morro).
   foco(g, ROJO_NAV, 0.08, -5.3, -1.9, 0.08);
   foco(g, VERDE_NAV, 0.08, 5.3, -1.9, 0.08);
@@ -2068,22 +2407,40 @@ const mq9 = () => {
   return normalizar(g, 11);
 };
 
-/** Shahed-136: 3,5 m de largo, ala en delta de 2,5 m con aletas verticales en las puntas y hélice propulsora. */
+/**
+ * Shahed-136 (Geran-2): 3,5 m de largo y 2,5 m de envergadura. Fuselaje de torno con la ojiva de la cabeza de guerra,
+ * ala en delta con perfil y costuras de los elevones, derivas en las puntas (arriba y abajo), módulo de antenas en el
+ * lomo, motor de pistón con sus aletas de refrigeración y escape, y hélice bipala propulsora con su disco.
+ */
 const shahed = () => {
   const g = new THREE.Group();
-  // Gris pardo mate de fibra de vidrio (el crema de antes, con el tone mapping, salía casi blanco).
-  const m = fuselaje('#9A968A', [3, 2], 0.78, 0.04);
-  const ala1 = fuselaje('#9A968A', [0.45, 0.45], 0.78, 0.04);
-  revolucion(g, m, [[-1.55, 0.12], [-1.2, 0.18], [0.8, 0.2], [1.45, 0.15], [1.75, 0]], 12);
-  // Cabeza de guerra algo más oscura y antena dorsal.
-  revolucion(g, pintura('#8F8A7C', 0.6, 0.1), [[1.2, 0.185], [1.45, 0.155], [1.75, 0]], 12);
-  ala(g, ala1, simetrica([[0.1, 1.2], [1.25, -1.2], [1.25, -1.6], [0.1, -1.5]]), 0.08, 0);
-  for (const s of [-1, 1]) aletaVertical(g, pintura('#8D887B', 0.7, 0.05), [[-0.25, -1.05], [0.45, -1.35], [0.45, -1.6], [-0.25, -1.6]], 0.04, s * 1.24, 0);
-  fina(cilindro(g, pintura('#3A3E42', 0.6, 0.2), 0.015, 0.01, 0.25, 0, 0.3, 0.18, 4));
-  // Motor de pistón (oscuro, con aletas de refrigeración) y el disco de la hélice.
-  revolucion(g, pintura('#3A3C3E', 0.55, 0.4), [[-1.75, 0.08], [-1.65, 0.16], [-1.5, 0.17], [-1.4, 0.12]], 10);
-  for (const s of [-1, 1]) caja(g, pintura('#2E3032', 0.6, 0.3), 0.12, 0.2, 0.16, s * 0.17, -1.58, -0.08);
-  discoGiro(g, 0.42, 0, -1.82, 0, 'y');
+  const m = fuselaje('#8E8A7E', [0.6, 0.6], 0.78, 0.04);
+  const ala1 = fuselaje('#8E8A7E', [0.45, 0.45], 0.78, 0.04);
+  const junta = pintura('#55524A', 0.8, 0.05);
+  revolucion(g, m, [[-1.5, 0.13], [-1.3, 0.17], [-0.6, 0.2], [0.8, 0.2], [1.2, 0.19], [1.5, 0.15], [1.68, 0.08], [1.76, 0]], 20);
+  revolucion(g, pintura('#7D796D', 0.6, 0.1), [[1.2, 0.193], [1.21, 0.193]], 20); // junta de la cabeza de guerra
+  revolucion(g, junta, [[0.2, 0.203], [0.22, 0.203]], 20);
+  ala(g, ala1, simetrica([[0.12, 1.15], [1.25, -1.2], [1.25, -1.6], [0.12, -1.48]]), 0.07, 0);
+  for (const s of [-1, 1]) {
+    raya(g, junta, s * 0.35, -1.36, s * 1.15, -1.37, 0.036, 0.012);
+    raya(g, junta, s * 0.35, -1.22, s * 1.15, -1.22, 0.036, 0.008);
+    aletaVertical(g, ala1, [[-0.28, -1.0], [0.45, -1.3], [0.45, -1.6], [-0.28, -1.62]], 0.035, s * 1.24, 0);
+  }
+  // Módulo de antenas (GPS/CRPA) en el lomo y antena de látigo.
+  esfera(g, pintura('#5E5B53', 0.6, 0.1), 0.09, 0, 0.55, 0.19, 1.2, 1.6, 0.5, 12);
+  fina(cilindro(g, pintura('#3A3E42', 0.6, 0.2), 0.012, 0.008, 0.22, 0, 0.1, 0.19, 5));
+  // Motor de pistón: cárter, cilindros con aletas de refrigeración, escapes y el buje de la hélice.
+  const motor = pintura('#3A3C3E', 0.5, 0.45);
+  revolucion(g, motor, [[-1.74, 0.05], [-1.69, 0.11], [-1.56, 0.128], [-1.49, 0.128]], 16);
+  revolucion(g, pintura('#1E1F20', 0.4, 0.3), [[-1.86, 0], [-1.83, 0.035], [-1.77, 0.05], [-1.74, 0.05]], 12); // buje
+  for (const s of [-1, 1]) {
+    for (let k = 0; k < 5; k++) cilindro(g, motor, 0.055, 0.055, 0.01, s * 0.13, -1.64 + k * 0.022, -0.05, 10).rotation.y = Math.PI / 2;
+    cana(g, pintura('#4A3A30', 0.5, 0.5), 0.02, 0.18, s * 0.1, -1.78, -0.1, 6);
+  }
+  const pala = memo('shahed-pala', () => geoPerfil([[0.04, 0.035], [0.4, 0.02], [0.42, 0], [0.4, -0.04], [0.04, -0.04]], 0.018).rotateX(Math.PI / 2));
+  for (const a of [0.4, 0.4 + Math.PI]) fina(poner(g, pala, pintura('#2A2C2E', 0.5, 0.3), 0, -1.8, 0)).rotation.y = a;
+  discoGiro(g, 0.42, 0, -1.82, 0, 'y', 0.5);
+  fina(cana(g, junta, 0.006, 0.12, 0, 1.74, 0, 5)); // tubo de Pitot
   return normalizar(g, 3.5);
 };
 
@@ -2311,11 +2668,11 @@ const nueva = (nombre: string, f: (p: Pinturas) => THREE.Group) => (p: Pinturas)
 
 export const REALES: Record<string, (p: Pinturas) => THREE.Group> = Object.fromEntries(Object.entries({
   portaaviones, barco: destructor, destructor, submarino, petrolero, portacontenedores, granelero,
-  tanque, avion: caza, helicoptero, 'dron-ala': mq9, shahed, misil, dron: cuadricoptero,
+  tanque, 'tanque-sep': (p: Pinturas) => tanque(p, false), avion: caza, helicoptero, 'dron-ala': mq9, shahed, misil, dron: cuadricoptero,
 }).map(([k, f]) => [k, nueva(k, f)]));
 
 /** Tamaño relativo con que se ve cada pieza en el mapa (los buques grandes, algo mayores que un caza). */
 export const TAMANO_RELATIVO: Record<string, number> = {
   portaaviones: 1.45, petrolero: 1.3, portacontenedores: 1.35, granelero: 1.15, barco: 1.1, destructor: 1.1, submarino: 0.95,
-  tanque: 0.8, avion: 0.62, helicoptero: 0.7, 'dron-ala': 0.5, shahed: 0.5, misil: 0.5, dron: 0.45,
+  tanque: 0.8, 'tanque-sep': 0.8, avion: 0.62, helicoptero: 0.7, 'dron-ala': 0.5, shahed: 0.5, misil: 0.5, dron: 0.45,
 };
