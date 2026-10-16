@@ -11,6 +11,7 @@ import {McpServer} from '@modelcontextprotocol/sdk/server/mcp.js';
 import {StdioServerTransport} from '@modelcontextprotocol/sdk/server/stdio.js';
 import {z} from 'zod';
 import {carpetaRevision, iniciarPuente, puenteActivo, PUERTO, PUERTO_WEB} from './puente.mjs';
+import {avisoPais, buscarModelos, exigirModelo, fichaCorta, parecidasA, PIEZAS, resolverModelo, resolverPaisCatalogo, resumenCatalogo} from './catalogo3d.mjs';
 import {anchoFichaPx, avisosCamara, BANDOS, CAMARA, colorDe, ESCALA_FICHA_GRANDE, hileraDeFichas, ICONOS_EMBLEMA, montarPlanos,
   planosDe, repartir, rotuloDe, sitioLider, vistaAprox} from './direccion.mjs';
 
@@ -112,6 +113,20 @@ const resolverIso = (pais) => {
   if (!r) throw new Error(`No encuentro el país "${pais}".`);
   return r;
 };
+/** ISO-3 de un país por código o nombre (catálogo 3D primero: «Irán», «Israel», «EE. UU.»). */
+const isoDe = (pais) => resolverPaisCatalogo(pais) ?? resolverIso(String(pais)).iso;
+/**
+ * Pieza 3D de un elemento (ficha unidad, ruta con móvil, tráfico, ataque): valida el nombre (error claro si no existe),
+ * fija el país de la pintura (el dado, el de la bandera o el de origen) y avisa si ese país no la usa.
+ */
+const piezaDe = (nombre, pais, ctx, campo) => {
+  const pz = exigirModelo(nombre, campo);
+  const iso = pais ? isoDe(pais) : null;
+  const aviso = avisoPais(pz, iso);
+  if (aviso) ctx.avisos.push(aviso);
+  return {pz, pais: pz.pintura ? (iso ?? pz.origen) : undefined};
+};
+
 const coords = (e, campo = 'en') => {
   if (Array.isArray(e[campo])) return e[campo];
   if (e.lugar) return resolverLugar(e.lugar).centro;
@@ -328,7 +343,30 @@ const resolverCategorias = (c, pedidas) => {
  * cámara del proyecto sirve para colocar fichas a la escala del plano; avisos y créditos vuelven a la herramienta.
  * Devuelve un elemento o una lista (hilera).
  */
-const completar = async (e, ctx = {p: {camara: [], estilo: 'atlas'}, avisos: [], creditos: [], notas: []}) => {
+/** Unidad que viaja por una ruta: pieza del catálogo validada y con la pintura de su país. */
+/** Proyectil de un ataque: misil o dron del catálogo (Fateh-110/Kheibar, Shahed, Tomahawk…), con su pintura. */
+const proyectilDe = (e, modo, ctx) => {
+  const {pz, pais} = piezaDe(e.modelo, e.pais, ctx, 'modelo');
+  if (!['balistico', 'crucero', 'interceptado'].includes(modo)) {
+    ctx.avisos.push(`Ataque ${modo}: el modelo «${pz.nombre}» no se usa (solo en balistico, crucero e interceptado).`);
+  }
+  if (!pz.vuela || !['misil', 'dron'].includes(pz.tipo)) {
+    throw new Error(`«${pz.nombre}» no es un misil ni un dron: el proyectil de un ataque debe serlo (p. ej. fateh-110, shahed, ` +
+      'tomahawk, kalibr). Para el lanzador, pon una ficha unidad en el origen.');
+  }
+  return {modelo: pz.clave, ...(pais ? {pais} : {})};
+};
+
+const movilDe = (e, ctx) => {
+  const r = resolverModelo(e.movil);
+  // Emojis y figuras planas de siempre (sin modelo 3D): se quedan como estaban.
+  if (!r && /^\p{Extended_Pictographic}/u.test(String(e.movil))) return {movil: String(e.movil), tamanoMovil: e.tamanoMovil ?? 1};
+  const {pz, pais} = piezaDe(e.movil, e.paisMovil ?? e.pais, ctx, 'movil');
+  if (pz.familia === 'monumento') throw new Error(`«${pz.nombre}» es un monumento: no puede viajar por una ruta.`);
+  return {movil: pz.clave, tamanoMovil: e.tamanoMovil ?? 1, ...(pais ? {paisMovil: pais} : {})};
+};
+
+export const completar = async (e, ctx = {p: {camara: [], estilo: 'atlas'}, avisos: [], creditos: [], notas: []}) => {
   const base = {id: randomUUID().slice(0, 8), desde: e.desde ?? 0, hasta: e.hasta ?? null, oculto: false};
   const atlas = (ctx.p.estilo ?? 'atlas') === 'atlas';
   const extrasFicha = (x) => ({...(x.rumbo != null ? {rumbo: Number(x.rumbo)} : {}),
@@ -347,9 +385,24 @@ const completar = async (e, ctx = {p: {camara: [], estilo: 'atlas'}, avisos: [],
         fundido: e.fundido ?? 0.3, ...(Array.isArray(e.limite) && e.limite.length >= 2 ? {limite: e.limite} : {}),
         ...(e.trama ? {trama: true, ...(e.color2 ? {color2: color(e.color2, BANDOS.adversario)} : {})} : {})};
     }
+    case 'modelo': case 'pieza': case 'unidad':
+      // Pieza 3D del catálogo (arsenal por país, civil o monumento): una ficha de forma «unidad».
+      return completar({...e, tipo: 'ficha', forma: 'unidad', icono: e.modelo ?? e.icono}, ctx);
     case 'ficha': {
       const forma = ['peana', 'unidad'].includes(e.forma) ? e.forma : 'hexagono';
       if (atlas && forma === 'peana') ctx.avisos.push('Peana en el atlas: CaspianReport usa fichas hexagonales de pie, sin peana.');
+      if (forma === 'unidad') {
+        const {pz, pais} = piezaDe(e.modelo ?? e.icono ?? 'barco', e.pais ?? e.bandera, ctx, 'icono');
+        // Monumento sin sitio: en su posición real. Militar sin sitio: junto a la capital de su país.
+        let en = Array.isArray(e.en) ? e.en : e.lugar ? resolverLugar(e.lugar).centro : pz.en ?? null;
+        if (!en && pais) en = capitalDe(pais)?.centro ?? null;
+        if (!en) throw new Error(`Di dónde va «${pz.nombre}»: "en" [lon, lat] o "lugar".`);
+        const rumbo = e.rumbo ?? pz.rumbo;
+        return {...base, tipo: 'pin', nombre: e.nombre ?? pz.nombre, en, texto: e.texto ?? '', color: color(e.color, BANDOS.aliado),
+          estilo: 'ficha', etiqueta: e.etiqueta ?? (e.texto ? 'papel' : 'ninguna'), icono: pz.clave, fondo: 'color',
+          tamano: e.tamano ?? 1, fundido: e.fundido ?? 0.2, forma, ...(pais ? {pais} : {}), ...(rumbo != null ? {rumbo: Number(rumbo)} : {}),
+          ...(e.bandera ? {bandera: resolverIso(e.bandera).iso} : {})};
+      }
       return {...base, tipo: 'pin', nombre: e.nombre ?? 'Ficha', en: coords(e), texto: e.texto ?? '', color: color(e.color, BANDOS.aliado),
         estilo: 'ficha', etiqueta: e.etiqueta ?? (e.texto ? 'papel' : 'ninguna'), icono: e.icono ?? '🪖', fondo: e.fondo ?? 'color',
         tamano: e.tamano ?? 1, fundido: e.fundido ?? 0.2, forma, ...extrasFicha(e),
@@ -470,7 +523,7 @@ const completar = async (e, ctx = {p: {camara: [], estilo: 'atlas'}, avisos: [],
         discontinua: e.discontinua ?? true, flecha: e.flecha ?? true, forma: e.forma ?? (puntos.length === 2 ? 'arco' : 'recta'),
         trazo: e.trazo ?? 2, fundido: e.fundido ?? 0.2, estilo: e.estilo === 'ataque' ? 'ataque' : 'linea',
         ...(e.estilo === 'ataque' ? {anchoKm: e.anchoKm ?? 60} : {}),
-        ...(e.movil ? {movil: String(e.movil), tamanoMovil: e.tamanoMovil ?? 1} : {})};
+        ...(e.movil ? movilDe(e, ctx) : {})};
     }
     case 'texto':
       return {...base, tipo: 'texto', nombre: e.nombre ?? 'Texto', en: coords(e), texto: e.texto ?? '', tamano: e.tamano ?? 26,
@@ -501,6 +554,12 @@ const completar = async (e, ctx = {p: {camara: [], estilo: 'atlas'}, avisos: [],
         posicion: ['izquierda', 'derecha', 'centro'].includes(e.posicion) ? e.posicion : 'derecha', crece: e.crece ?? 1.5,
         color: color(e.color, BANDOS.bloque), hasta: e.hasta ?? (base.desde + 4), fundido: e.fundido ?? 0.4};
     case 'trafico': {
+      const modeloTrafico = (x, c) => {
+        if (!x.modelo || x.modelo === 'mixto') return {modelo: 'mixto'};
+        const {pz, pais} = piezaDe(x.modelo, x.pais, c, 'modelo');
+        if (pz.familia === 'monumento') throw new Error(`«${pz.nombre}» es un monumento: no puede circular por un corredor.`);
+        return {modelo: pz.clave, ...(pais ? {pais} : {})};
+      };
       const puntos = (e.puntos ?? e.lugares ?? []).map((q) => (Array.isArray(q) ? q : resolverLugar(q).centro));
       if (puntos.length < 2) throw new Error('El tráfico necesita al menos dos puntos o lugares (el corredor).');
       // Barcos por longitud del corredor: ~1 cada 45 km (un estrecho corto no se vuelve una cadena; un corredor largo
@@ -513,7 +572,7 @@ const completar = async (e, ctx = {p: {camara: [], estilo: 'atlas'}, avisos: [],
       }
       return {...base, tipo: 'trafico', nombre: e.nombre ?? 'Tráfico', puntos, barcos: e.barcos ?? (/destructor|portaaviones|fragata|submarino|^barco$/.test(e.modelo ?? '') ? Math.max(2, Math.min(5, Math.round(km / 150))) : Math.max(3, Math.min(16, Math.round(km / 90)))), vuelta: e.vuelta ?? 24,
         sentido: e.sentido === 'ida' ? 'ida' : 'ambos', color: color(e.color, '#2E6F8E'), anchoKm: e.anchoKm ?? 25,
-        modelo: e.modelo ?? 'mixto', tamano: e.tamano ?? 0.85, carril: e.carril ?? true, fundido: e.fundido ?? 0.8};
+        tamano: e.tamano ?? 0.85, carril: e.carril ?? true, fundido: e.fundido ?? 0.8, ...modeloTrafico(e, ctx)};
     }
     case 'titulo':
       return {...base, tipo: 'titulo', nombre: e.nombre ?? 'Título', texto: e.texto ?? '', subtitulo: e.subtitulo ?? '',
@@ -595,7 +654,8 @@ const completar = async (e, ctx = {p: {camara: [], estilo: 'atlas'}, avisos: [],
         ...(e.apogeoKm != null ? {apogeoKm: Number(e.apogeoKm)} : {}),
         ...(Array.isArray(e.paso) ? {paso: e.paso.map((q) => punto(q))} : {}),
         ...(e.defensa ? {defensa: punto(e.defensa)} : {}),
-        ...(modo === 'cupula' ? {cantidad: Math.min(12, Math.max(1, Math.round(e.cantidad ?? 6)))} : {})};
+        ...(modo === 'cupula' ? {cantidad: Math.min(12, Math.max(1, Math.round(e.cantidad ?? 6)))} : {}),
+        ...(e.modelo ? proyectilDe(e, modo, ctx) : {})};
     }
     case 'leyenda':
       // Una sola por pieza: explica cada color con el «bando» de los países resaltados (overlay y epocas.ts).
@@ -637,11 +697,15 @@ const servidor = new McpServer({name: 'electric-eye', version: '1.0.0'}, {
 
 const elemento = z.object({
   tipo: z.enum(['pais', 'territorio', 'frente', 'ficha', 'hilera', 'lider', 'emblema', 'pin', 'ruta', 'texto', 'zona', 'titulo', 'columna',
-    'recorte', 'grafico', 'foco', 'trafico', 'situacion', 'cifra', 'apagon', 'capa', 'leyenda', 'ataque']),
+    'recorte', 'grafico', 'foco', 'trafico', 'situacion', 'cifra', 'apagon', 'capa', 'leyenda', 'ataque', 'modelo']),
 }).passthrough().describe('Elemento. Campos según tipo (ver guia_de_direccion). Lugares por nombre ("lugar") o [lon, lat] ("en"). ' +
   'ataque: modo balistico|crucero|interceptado|impacto|lanzamiento|cupula, origen y destino ([lon, lat] o lugar), color/bando ' +
   'del que dispara, duracion (s de vuelo), opcionales apogeoKm, paso (crucero), defensa (interceptado, cupula), cantidad (cupula). ' +
-  'leyenda (sin más campos que desde): explica cada color con el "bando" de cada país resaltado; ponla siempre que haya colores.');
+  'leyenda (sin más campos que desde): explica cada color con el "bando" de cada país resaltado; ponla siempre que haya colores. ' +
+  'modelo: pieza 3D del catálogo (buscar_modelos_3d): modelo (clave o nombre: "f-35i", "kheibar", "type-055", "burj-khalifa"), ' +
+  'pais (ISO-3 o nombre: la pintura del arsenal de ese país), en o lugar (un monumento sin ellos va a su sitio real), rumbo, ' +
+  'tamano, color (bando). Las mismas piezas valen en ruta.movil (+ paisMovil), trafico.modelo (+ pais) y ataque.modelo ' +
+  '(+ pais; solo misiles y drones). Un modelo que no existe da error con las piezas parecidas.');
 
 servidor.registerTool('guia_de_direccion', {
   title: 'Guía de dirección', description: 'Reglas de estilo, ritmo y cámara de Electric Eye, y el formato de cada elemento. Léela antes de dirigir.',
@@ -707,7 +771,8 @@ servidor.registerTool('nuevo_proyecto', {
   if (!planEscrito) throw new Error('Antes de nuevo_proyecto, escribe el plan con escribir_plan (4–6 líneas). El usuario lo ve.');
   const [ancho, alto] = FORMATOS[formato];
   // Línea de fuente corta, como la de la referencia; la lista completa de fuentes del relieve va en la descripción.
-  const p = {version: 1, nombre, ancho, alto, fps, duracion, estilo, fuente: fuente ?? 'Natural Earth · AWS Terrain Tiles',
+  const p = {version: 1, nombre, ancho, alto, fps, duracion, estilo,
+    fuente: fuente ?? `Natural Earth · AWS Terrain Tiles${estilo === 'calles' ? ` · ${CREDITO_OSM}` : ''}`,
     camara: [], elementos: []};
   const r = await cargar(p);
   // Las opciones del estilo las pone el editor al cargarlo (OPCIONES_DE_ESTILO); se piden de vuelta.
@@ -715,7 +780,7 @@ servidor.registerTool('nuevo_proyecto', {
 });
 
 servidor.registerTool('configurar_estilo', {
-  title: 'Configurar estilo', description: 'Cambia estilo y opciones (globo, relieve, terreno3d, exageracion, rios, mares, ciudades, provincias, etiquetasPaises, grano, vineta, desenfoque, etalonaje, idioma, ' +
+  title: 'Configurar estilo', description: 'Cambia estilo y opciones (globo, relieve, terreno3d, exageracion, rios, mares, ciudades, ciudad (plano de calles OSM al acercarse; mejor la herramienta ciudad), provincias, etiquetasPaises, grano, vineta, desenfoque, etalonaje, idioma, ' +
     'ocultarRotulos: lista de ISO-3, entidades de época o ciudades cuyo rótulo automático no se pinta, p. ej. ["VNM", "North Vietnam", "Moscú"]; ' +
     'pon tú un texto en su lugar si hace falta), duración, fps, fuente o tipografia (juego de letra de los rótulos de la pieza). ' +
     'Ciudad real en 3D (planos a escala de calle, zoom 14–16,5, inclinación 55–65°): opciones.ciudad3d: true pone los edificios de ' +
@@ -740,17 +805,140 @@ servidor.registerTool('configurar_estilo', {
   if (a.estilo) p.estilo = a.estilo;
   if (a.tipografia) a.opciones = {...(a.opciones ?? {}), tipografia: a.tipografia};
   if (a.opciones) Object.assign(p.opciones, a.opciones);
-  // Ciudad 3D: datos de OpenStreetMap, con su atribución obligatoria en la línea de fuente del vídeo.
-  if (p.opciones.ciudad3d && !/openstreetmap/i.test(a.fuente ?? p.fuente ?? '')) {
-    p.fuente = [a.fuente ?? p.fuente, '© OpenStreetMap contributors'].filter(Boolean).join(' · ');
-    a.fuente = p.fuente;
-  }
   if (a.duracion) p.duracion = a.duracion;
   if (a.fps) p.fps = a.fps;
   if (a.fuente != null) p.fuente = a.fuente;
+  // Calles y edificios de OpenStreetMap (plano de ciudad, ciudad 3D o estilo calles): su atribución obligatoria va en la
+  // línea de fuente del vídeo (una sola vez aunque vayan juntos).
+  if (usaOsm(p)) creditoOsm(p);
   await orden('cargar', {proyecto: p, estiloNuevo, opciones: a.opciones});
   const q = await proyectoActual();
   return texto({estilo: q.estilo, opciones: q.opciones, duracion: q.duracion});
+});
+
+// ── Ciudades reales (public/data/ciudades.json, src/ciudades.ts y src/ciudad2d.ts) ──────────────────────────
+// Catálogo de 100 ciudades con encuadre, hitos (con clave de modelo 3D), ríos, puentes y población. La herramienta
+// enciende el plano de ciudad (calles, agua, parques, edificios y puentes de OpenStreetMap vía OpenFreeMap) y monta
+// el plano de establecimiento; los hitos vuelven en la respuesta para ponerlos con pins o fichas.
+const ESTILOS = ['atlas', 'documental', 'geopolitico', 'realista', 'noche', 'luces', 'minimal', 'satelite', 'calles'];
+const CREDITO_OSM = '© OpenStreetMap contributors';
+const usaOsm = (p) => Boolean((p.opciones?.ciudad && p.estilo !== 'satelite') || p.opciones?.ciudad3d || p.estilo === 'calles');
+const creditoOsm = (p) => {
+  if (!/openstreetmap/i.test(p.fuente ?? '')) anadirCreditos(p, [CREDITO_OSM]);
+};
+let catalogoCiudades = null;
+const ciudadesCatalogo = () => (catalogoCiudades ??= leer('ciudades.json').ciudades);
+const limpiarId = (s) => limpiar(s).replace(/[^a-z0-9]+/g, ' ').trim();
+const buscarCiudadCatalogo = (q) => {
+  const c = limpiarId(q);
+  if (!c) return null;
+  const cs = ciudadesCatalogo();
+  const claves = (x) => [x.id, x.nombre, x.nombre_en].map(limpiarId);
+  return cs.find((x) => claves(x).includes(c)) ?? cs.find((x) => claves(x).some((k) => k.startsWith(c))) ??
+    (c.length >= 3 ? cs.find((x) => claves(x).some((k) => k.includes(c))) : null) ?? null;
+};
+// «plano de París», «Tokio en 3D», «mapa de la ciudad de Roma»: el mismo lector que pedidoCiudad (src/ciudades.ts).
+const PIDE_3D = /\b(?:en\s+)?(?:3\s*d|tres\s+dimensiones|con\s+edificios)\b/g;
+const PIDE_2D = /\b(?:en\s+)?(?:2\s*d|dos\s+dimensiones)\b/g;
+const ENCABEZADO = /^(?:(?:muestra(?:me)?|ensena(?:me)?|pon(?:me)?|abre|quiero|ve|ir|vuela|show|open|go)\s+)?(?:(?:a|al|to)\s+)?(?:(?:el|la|un|una|the|a)\s+)?(?:(?:plano|mapa|callejero|vista|map|plan|city\s+map)\s+(?:de(?:l)?|of)\s+)?(?:(?:la\s+)?ciudad\s+de\s+)?/;
+const RELLENO = /\b(?:el|la|los|las|un|una|del?|en|plano|mapa|ciudad|vista|callejero|calles|a|al|of|map|city|in|the)\b/g;
+export const pedidoCiudad = (texto) => {
+  const t = limpiarId(texto);
+  const modo = new RegExp(PIDE_3D.source).test(t) ? '3d' : '2d';
+  const sinModo = t.replace(PIDE_3D, ' ').replace(PIDE_2D, ' ').replace(/\s+/g, ' ').trim();
+  const relleno = sinModo.replace(RELLENO, ' ').replace(/\s+/g, ' ').trim();
+  const exacta = (q) => (q ? ciudadesCatalogo().find((x) => [x.id, x.nombre, x.nombre_en].map(limpiarId).includes(q)) : null);
+  const ciudad = exacta(sinModo) ?? exacta(sinModo.replace(ENCABEZADO, '')) ?? exacta(relleno) ??
+    buscarCiudadCatalogo(sinModo.replace(ENCABEZADO, '')) ?? buscarCiudadCatalogo(relleno);
+  return ciudad ? {ciudad, modo} : null;
+};
+const poblacionTexto = (p) => (p ? `≈ ${(p.valor / 1e6).toFixed(p.valor >= 1e7 ? 1 : 2).replace('.', ',')} millones ` +
+  `(aglomeración urbana, ~${p.anio}, ±${Math.round(p.margen * 100)} %; ${p.fuente})` : null);
+
+servidor.registerTool('ciudad', {
+  title: 'Ciudad real', description: 'Lleva la pieza a una de las 100 ciudades del catálogo (Tokio, Shenzhen, París, Nueva York, ' +
+    'Washington…) con su plano real de OpenStreetMap y monta un plano "establecer" sobre su encuadre. Entiende «plano de ' +
+    'París» o «Tokio en 3D» en nombre. modo "2d" (por defecto): plano de ciudad con los colores del estilo (calles por ' +
+    'jerarquía, autopistas, tren, ríos y mar, parques, edificios planos, puentes resaltados y nombres de calles y barrios), ' +
+    'encuadre de ciudad (zoom ~12). modo "3d": además la ciudad 3D (edificios de OSM con su altura, monumentos 3D en su sitio ' +
+    'los que tengan modelo; noche: ciudadNoche), encuadre de calle (zoom 15, 60°) sobre su monumento principal; el plano 2D ' +
+    'queda debajo para la transición y los nombres. Devuelve hitos ([lon, lat], clave de modelo, altura, incertidumbre en ' +
+    'metros, si tienen modelo 3D), ríos, puentes y población con año y margen. estilo: se conserva el actual si no se da ' +
+    '("calles" usa el estilo OSM completo; en satélite el 2D no se superpone, el 3D sí). Sin internet en el PC del usuario ' +
+    'el plano no carga y se ve el mapa base. Fuera del catálogo: buscar_lugar y configurar_estilo({opciones: {ciudad: true}}) ' +
+    '(o ciudad3d: true) con la cámara a zoom ≥ 12 (≥ 14 en 3D).',
+  inputSchema: {
+    nombre: z.string().describe('Ciudad en español o inglés, id del catálogo o el pedido tal cual ("Pekín", "New York", ' +
+      '"plano de París", "Tokio en 3D").'),
+    modo: z.enum(['2d', '3d']).optional().describe('2d: plano de ciudad. 3d: edificios y monumentos 3D. Sin él, el que diga ' +
+      'nombre ("en 3D") o 2d.'),
+    estilo: z.enum(ESTILOS).optional(),
+    noche: z.boolean().optional().describe('Solo 3d: ventanas encendidas y alumbrado (ciudadNoche).'),
+    camara: z.enum(['establecer', 'ninguna']).default('establecer').describe('establecer: sustituye la cámara desde "desde" ' +
+      'con un plano general sobre la ciudad (o lo añade si ya hay planos antes). ninguna: no toca la cámara.'),
+    desde: z.number().min(0).default(0), duracion: z.number().min(1).max(60).default(6),
+  },
+}, async ({nombre, modo: modoPedido, estilo, noche, camara, desde, duracion}) => {
+  const pedido = pedidoCiudad(nombre);
+  if (!pedido) {
+    const ini = limpiarId(nombre.replace(/^.*\b(?:de|of)\s+/i, ''))[0];
+    const cerca = ciudadesCatalogo().filter((x) => limpiarId(x.nombre)[0] === ini).map((x) => x.nombre);
+    throw new Error(`"${nombre}" no está en el catálogo de ciudades. ${cerca.length ? `Con esa inicial: ${cerca.join(', ')}. ` : ''}` +
+      'Para otra ciudad: buscar_lugar, configurar_estilo({opciones: {ciudad: true}}) (o ciudad3d: true) y la cámara a zoom ≥ 12.');
+  }
+  const {ciudad: c} = pedido;
+  const modo = modoPedido ?? pedido.modo;
+  const tres = modo === '3d';
+  const p = await proyectoActual();
+  const estiloNuevo = Boolean(estilo && estilo !== p.estilo);
+  if (estilo) p.estilo = estilo;
+  const superpone = p.estilo !== 'calles' && p.estilo !== 'satelite';
+  // 2D: el plano. 3D: el plano (transición y nombres) y la ciudad 3D. Pedir 2D apaga la 3D que hubiera.
+  const opciones = {...(superpone ? {ciudad: true} : {}), ciudad3d: tres, ...(tres && noche != null ? {ciudadNoche: noche} : {})};
+  Object.assign(p.opciones, opciones);
+  if (usaOsm(p)) creditoOsm(p);
+  const e = tres ? c.encuadre3d ?? {centro: c.centro, zoom: 15, rumbo: c.rumbo, inclinacion: 60, foco: null} : c;
+  let notas = [];
+  let avisos = [];
+  if (camara === 'establecer') {
+    const ctx = contextoCamara(p);
+    const existentes = [...p.camara].sort((a, b) => a.t - b.t);
+    const previo = existentes.filter((k) => k.t < desde - 0.05).at(-1) ?? null;
+    // 2D: el atlas va a 58° (62° en vertical), los demás con la del encuadre. 3D: 60° (62° en vertical), dentro de 55–65°.
+    const inclinacion = tres ? (p.alto > p.ancho ? 62 : 60) : p.estilo === 'atlas' ? inclinacionPorDefecto(p) : e.inclinacion;
+    const m = montarPlanos([{tipo: 'establecer', desde, duracion, centro: e.centro, zoom: e.zoom - (p.alto > p.ancho ? 0.8 : 0),
+      rumbo: e.rumbo, inclinacion}], ctx, {previo, inicio: desde});
+    const nuevos = m.kfs.map((k) => ({id: randomUUID().slice(0, 8), ...k}));
+    const despues = existentes.filter((k) => k.t > m.fin + 0.05);
+    if (despues.length) despues[0].corte = true;
+    p.camara = [...existentes.filter((k) => k.t < desde - 0.05), ...nuevos, ...despues].sort((a, b) => a.t - b.t);
+    p.duracion = Math.max(p.duracion, m.fin);
+    notas = m.notas;
+    avisos = avisosCamara(p.camara, {...ctx, exentos: m.exentos});
+  }
+  // `ciudad`: el editor pone su selector de ciudad en esta (y el modo) aunque el cambio venga del chat.
+  await orden('cargar', {proyecto: p, estiloNuevo, opciones, ciudad: {id: c.id, modo}});
+  return texto({
+    ciudad: c.nombre, nombre_en: c.nombre_en, pais: c.pais, centro: c.centro, modo,
+    encuadre: {centro: e.centro, zoom: e.zoom, rumbo: e.rumbo, inclinacion: e.inclinacion, ...(tres && e.foco ? {sobre: e.foco} : {})},
+    estilo: p.estilo,
+    plano_de_ciudad: superpone ? 'encendido (aparece a partir de zoom ~10,5, entero a 11)' : p.estilo === 'calles'
+      ? 'el estilo calles ya es el plano OSM completo' : 'en satélite no se superpone',
+    ...(tres ? {ciudad_3d: 'encendida: edificios de OSM a partir de z13 (enteros a ~z14); monumentos con modelo en su sitio' +
+      (p.opciones.ciudadNoche ? '; de noche' : '')} : {}),
+    poblacion: poblacionTexto(c.poblacion),
+    hitos: c.hitos.map((h) => ({nombre: h.nombre, en: h.en, modelo: h.modelo, ...(h.altura_m ? {altura_m: h.altura_m} : {}),
+      incertidumbre_m: h.inc_m, ...(h.clave3d ? {registro_3d: h.clave3d} : {})})),
+    rios: c.rios.map((r) => ({nombre: r.nombre, en: r.en})),
+    puentes: c.puentes.map((b) => ({nombre: b.nombre, en: b.en, incertidumbre_m: b.inc_m})),
+    ...(c.aviso_coordenadas ? {aviso_coordenadas: c.aviso_coordenadas} : {}),
+    fuente: p.fuente,
+    ...(camara === 'establecer' ? {planos: resumenPlanos(p.camara)} : {}),
+    ...(notas.length ? {notas} : {}), ...(avisos.length ? {avisos} : {}),
+    recuerda: 'Calles, ríos y edificios salen solos con sus nombres: no los repitas con textos. Los hitos que cuente la ' +
+      'historia, con pin en su [lon, lat] (con registro_3d, en 3D ya sale el monumento: no le pongas otro modelo). ' +
+      'La población solo con su año y margen. Las coordenadas son de referencia, con su incertidumbre en metros.',
+  });
 });
 
 servidor.registerTool('cambiar_formato', {
@@ -862,7 +1050,7 @@ const cruceTierra = (puntos, lateralKm = 0) => {
   return null;
 };
 const avisosMar = (elementos) => elementos.flatMap((e) => {
-  const maritimo = e.tipo === 'trafico' || (e.tipo === 'ruta' && e.movil && BUQUES.test(e.movil));
+  const maritimo = e.tipo === 'trafico' || (e.tipo === 'ruta' && e.movil && (BUQUES.test(e.movil) || resolverModelo(e.movil)?.pieza?.naval));
   if (!maritimo) return [];
   const c = cruceTierra(e.puntos, e.tipo === 'trafico' ? (e.anchoKm ?? 25) * 0.5 : 0);
   return c ? [`"${e.nombre}" (${e.id}) cruza tierra en [${c.en.join(', ')}] (${c.pais}). Añade puntos intermedios por el mar ` +
@@ -980,6 +1168,30 @@ servidor.registerTool('anadir_elementos', {
 }, async ({elementos}) => {
   const p = await proyectoActual();
   return respuestaElementos(await anadir(p, elementos), p);
+});
+
+servidor.registerTool('buscar_modelos_3d', {
+  title: 'Buscar modelos 3D', description: `Catálogo de piezas 3D que el mapa sabe construir (${resumenCatalogo()}). ` +
+    'Busca por texto libre (nombre, sinónimo en español o inglés, tipo o país: «F-35», «Kheibar», «misil iraní», ' +
+    '«portaaviones chino», «Cúpula de Hierro», «Burj Khalifa»), por país (ISO-3 o nombre: lo que usa o fabrica), por tipo ' +
+    '(avion, helicoptero, dron, blindado, buque, submarino, misil, defensa, lanzador, monumento, energia, transporte, ciudad) ' +
+    'y por familia (militar, civil, monumento). Devuelve la clave (para anadir_elementos: tipo modelo, ficha unidad.icono, ' +
+    'ruta.movil, trafico.modelo, ataque.modelo), el nombre, origen y usuarios, medidas reales (m), tamaño en el mapa (tam), ' +
+    'si vuela o es naval, si lleva la pintura del país y, en los monumentos, su posición real. Sin argumentos, el resumen por ' +
+    'familia y tipo.',
+  inputSchema: {texto: z.string().optional(), pais: z.string().optional(), tipo: z.string().optional(),
+    familia: z.enum(['militar', 'civil', 'monumento']).optional(), max: z.number().optional()},
+}, async ({texto: q, pais, tipo, familia, max}) => {
+  if (!q && !pais && !tipo && !familia) {
+    const grupos = {};
+    for (const p of PIEZAS) (grupos[`${p.familia} · ${p.grupo}`] ??= []).push(p.clave);
+    return texto({resumen: resumenCatalogo(), grupos});
+  }
+  const lista = buscarModelos({texto: q, pais, tipo, familia});
+  const tope = Math.max(1, Math.min(80, max ?? 25));
+  return texto({total: lista.length, piezas: lista.slice(0, tope).map(fichaCorta),
+    ...(lista.length > tope ? {nota: `Hay ${lista.length - tope} más: afina la búsqueda o sube "max".`} : {}),
+    ...(!lista.length ? {aviso: 'Nada con esos criterios. Prueba con menos palabras, en inglés, o solo por país o tipo.'} : {})});
 });
 
 servidor.registerTool('listar_capas', {
@@ -1588,6 +1800,10 @@ const rotulosChocan = (p, a, b) => {
 export const revisarProyecto = (p) => {
   const fallos = [];
   const els = (p.elementos ?? []).filter((e) => !e.oculto);
+  // Plano de ciudad, ciudad 3D o estilo calles: datos de OpenStreetMap (ODbL), que piden atribución en la imagen.
+  if (usaOsm(p)) {
+    if (!/openstreetmap/i.test(p.fuente ?? '')) fallos.push('El mapa usa calles de OpenStreetMap: añade «© OpenStreetMap contributors» a la línea de fuente (configurar_estilo({fuente})).');
+  }
   for (const e of els) {
     const n = `«${e.nombre ?? e.texto ?? e.tipo}»`;
     if (e.tipo === 'columna' && (e.valor == null || !e.unidad)) fallos.push(`${n}: columna sin valor y unidad: no se sabe qué mide.`);
@@ -1605,6 +1821,23 @@ export const revisarProyecto = (p) => {
         fallos.push(`${n}: el ataque termina en ${fin.toFixed(1)} s y la pieza dura ${p.duracion} s: no se ve llegar (adelanta "desde" o acorta "duracion").`);
       }
       if (p.opciones?.modelos3d === false) fallos.push(`${n}: los modelos 3D están apagados en Opciones: el ataque no se pinta.`);
+    }
+    // Piezas 3D: un nombre que no está en el catálogo se ve como figura plana o no se ve (src/modelos3d.ts).
+    const modelos = [
+      ...(e.tipo === 'pin' && e.estilo === 'ficha' && e.forma === 'unidad' ? [['icono', e.icono ?? 'barco', e.pais]] : []),
+      ...(e.tipo === 'ruta' && e.movil && !/^\p{Extended_Pictographic}/u.test(e.movil) ? [['movil', e.movil, e.paisMovil]] : []),
+      ...(e.tipo === 'trafico' && e.modelo && e.modelo !== 'mixto' ? [['modelo', e.modelo, e.pais]] : []),
+      ...(e.tipo === 'ataque' && e.modelo ? [['modelo', e.modelo, e.pais]] : []),
+    ];
+    for (const [campo, nombre, pais] of modelos) {
+      const r = resolverModelo(nombre);
+      if (!r?.pieza) {
+        const parecidas = parecidasA(nombre, 4).map((x) => x.clave);
+        fallos.push(`${n}: el modelo 3D "${nombre}" (${campo}) no existe en el catálogo: no se verá en 3D.` +
+          (parecidas.length ? ` ¿Querías ${parecidas.join(', ')}?` : ' Búscalo con buscar_modelos_3d.'));
+      } else if (pais && !/^[A-Z]{3}$/.test(pais)) {
+        fallos.push(`${n}: país de la pintura "${pais}" no es un código ISO-3 (IRN, ISR, USA…).`);
+      }
     }
     if (e.tipo === 'texto' && (e.texto ?? '').length > 28) fallos.push(`${n}: rótulo largo (${e.texto.length} letras): sobre el mapa no se lee; acórtalo a 2–4 palabras.`);
   }

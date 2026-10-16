@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <base href="/">
+  <title>Plano de ciudad — banco de pruebas</title>
+  <style>
+    html, body { margin: 0; background: #222; }
+    #mapa { width: 960px; height: 540px; transform: scale(2); transform-origin: 0 0; }
+    #nota { position: fixed; left: 12px; bottom: 10px; font: 600 13px system-ui; color: #fff; background: rgba(20,20,20,.72);
+      padding: 4px 9px; border-radius: 4px; z-index: 9; }
+  </style>
+</head>
+<body>
+  <div id="mapa"></div>
+  <div id="nota"></div>
+  <script type="module" src="/scripts/ciudades-2d/banco.ts"></script>
+</body>
+</html>

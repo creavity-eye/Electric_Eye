@@ -15,6 +15,7 @@ import {
   trayectoriaBalistica, trayectoriaCrucero, trayectoriaInterceptor, vueloMisil,
 } from './efectos-ataque';
 import {POS_SOL} from './estelas';
+import {crearPieza} from './modelos3d';
 import type {ElemAtaque, LonLat} from './proyecto';
 
 export type Ataque3d = {e: ElemAtaque; op: number};
@@ -28,6 +29,25 @@ type Construido = {clave: string; ancla: MercatorCoordinate; metro: number; efec
 const local = (ancla: MercatorCoordinate, metro: number, p: LonLat) => {
   const c = MercatorCoordinate.fromLngLat({lng: p[0], lat: p[1]}, 0);
   return new THREE.Vector3((c.x - ancla.x) / metro, -(c.y - ancla.y) / metro, 0);
+};
+
+/**
+ * Proyectil del catálogo 3D (Fateh-110/Kheibar, Shahed, Tomahawk…) con la pintura de su país, preparado como el cohete
+ * genérico de vueloMisil: largo 1 sobre +y, la cola en y = 0 y el eje en z = 0. Null si no hay modelo o no existe.
+ */
+const proyectil = (e: ElemAtaque): THREE.Object3D | undefined => {
+  if (!e.modelo) return undefined;
+  const pieza = crearPieza(e.modelo, e.pais, e.color);
+  if (!pieza) return undefined;
+  const caja = new THREE.Box3().setFromObject(pieza);
+  const largo = Math.max(1e-6, caja.max.y - caja.min.y);
+  const g = new THREE.Group();
+  pieza.position.set(-(caja.min.x + caja.max.x) / 2, -caja.min.y, -(caja.min.z + caja.max.z) / 2);
+  g.add(pieza);
+  g.scale.setScalar(1 / largo);
+  const raiz = new THREE.Group();
+  raiz.add(g);
+  return raiz;
 };
 
 /** Construye el efecto de un ataque en metros, con el origen del ataque en (0, 0, 0). */
@@ -54,7 +74,7 @@ const construir = (e: ElemAtaque, ancla: MercatorCoordinate, metro: number): Efe
       const puntos = [O, ...(e.paso ?? []).map((p) => local(ancla, metro, p)), D];
       const altura = Math.max(largo * 0.35, 300);
       efectos.push(vueloMisil({trayectoria: trayectoriaCrucero(puntos, altura, altura * 4), inicio, duracion: dur, papel: 'ataque',
-        escala: largo, bloque: e.color, vidaHumo: Math.max(4, dur * 0.5)}));
+        escala: largo, bloque: e.color, vidaHumo: Math.max(4, dur * 0.5), modelo: proyectil(e)}));
       efectos.push(impacto(D, inicio + dur, largo * 1.5));
       break;
     }
@@ -64,7 +84,7 @@ const construir = (e: ElemAtaque, ancla: MercatorCoordinate, metro: number): Efe
       const enc = tr(f);
       const vuelo = Math.max(1.2, dur * 0.3);
       efectos.push(vueloMisil({trayectoria: tr, inicio, duracion: dur, fin: f, papel: 'ataque', escala: largo, bloque: e.color,
-        vidaHumo: Math.max(4, dur * 0.6)}));
+        vidaHumo: Math.max(4, dur * 0.6), modelo: proyectil(e)}));
       efectos.push(vueloMisil({trayectoria: trayectoriaInterceptor(defensa, new THREE.Vector3(0, 0, 1), enc),
         inicio: inicio + f * dur - vuelo, duracion: vuelo, papel: 'defensa', escala: largo * 0.8, modelo: modeloTamir(),
         vidaHumo: Math.max(3, dur * 0.4)}));
@@ -100,7 +120,7 @@ const construir = (e: ElemAtaque, ancla: MercatorCoordinate, metro: number): Efe
     default: {
       // 'balistico'
       efectos.push(vueloMisil({trayectoria: trayectoriaBalistica(O, D, apogeo), inicio, duracion: dur, papel: 'ataque', escala: largo,
-        bloque: e.color, vidaHumo: Math.max(4, dur * 0.6)}));
+        bloque: e.color, vidaHumo: Math.max(4, dur * 0.6), modelo: proyectil(e)}));
       efectos.push(impacto(D, inicio + dur, largo * 1.5));
     }
   }
@@ -111,7 +131,7 @@ const construir = (e: ElemAtaque, ancla: MercatorCoordinate, metro: number): Efe
 
 /** Lo que obliga a reconstruir un ataque: su geometría y su tiempo (el color y la opacidad no). */
 const claveDe = (e: ElemAtaque) => JSON.stringify([e.id, e.modo, e.origen, e.destino, e.color, e.duracion, e.apogeoKm, e.paso,
-  e.defensa, e.cantidad, e.tamano, e.desde]);
+  e.defensa, e.cantidad, e.tamano, e.desde, e.modelo, e.pais]);
 
 class CapaAtaques implements CustomLayerInterface {
   id = 'mm-ataques-3d';

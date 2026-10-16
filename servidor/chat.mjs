@@ -95,6 +95,14 @@ const INSTRUCCIONES = [
   'Ataques (misil, cohete, dron que estalla, intercepción, Starship, Cúpula de Hierro): un elemento ataque (modo balistico,',
   'crucero, interceptado, impacto, lanzamiento o cupula, con origen y destino reales y el color del bando que dispara), no una',
   'ruta con flecha; uno o dos por plano, y que el vuelo termine dentro de la pieza.',
+  'Ciudades reales («plano de París», «Tokio en 3D», una calle, un barrio, un puente, un monumento): la herramienta',
+  'ciudad({nombre, modo}) con una de las 100 del catálogo. modo "2d" (por defecto) enciende el plano real de OpenStreetMap',
+  '(calles, ríos, parques, puentes y nombres) con los colores del atlas; modo "3d" (si piden 3D, edificios o escala de calle)',
+  'enciende además ciudad3d: edificios de OSM con su altura y los monumentos 3D en su sitio, a zoom 15 y 60°; de noche,',
+  'ciudadNoche: true. Las dos montan el plano de establecimiento; los hitos vuelven con su [lon, lat]: ponlos con pin ahí,',
+  'nunca a ojo. Las calles, ríos y barrios ya llevan su nombre: no los repitas con textos. Población solo con su año y margen.',
+  'Para planos de país no actives la ciudad 3D (por debajo de z13 no hay edificios). Todo necesita internet en el PC: si',
+  'vista_previa lo enseña sin calles, dilo en una línea y sigue a escala de ciudad sin él.',
   'Nunca te quedes en bucle: si vista_previa sale con el mapa en blanco o vacío, o llevas 3 ajustes de estilo seguidos sin',
   'mejora, deshaz las últimas opciones de estilo (vuelve a las del principio) y sigue con el encargo; si aun así no sale, para',
   'y dile al usuario en una frase qué falla. Mira el mapa en blanco como fallo, no lo arregles a ciegas.',
@@ -115,10 +123,18 @@ const INSTRUCCIONES = [
   've un defecto visible de gravedad 3), sin equipo de agentes y',
   'como mucho una hoja de contactos antes de exportar; revisar_proyecto hasta "Sin fallos" y revisar_video del vídeo entero',
   'siguen siendo obligatorios, y en el informe di qué mejorarías con otra versión.',
-  'Ciudades reales (un plano a escala de calle: París, Nueva York, Tokio…): configurar_estilo({opciones: {ciudad3d: true}}) y',
-  'cámara a zoom 14–16,5 con inclinación 55–65°: salen los edificios de OpenStreetMap con su altura, calles, puentes, agua y',
-  'parques, y los monumentos 3D en su sitio real (torre-eiffel, empire-state, capitolio, tokyo-skytree, ping-an…). De noche:',
-  'ciudadNoche: true. Por debajo de z13 no hay edificios: no la actives para planos de país. La fuente lleva «© OpenStreetMap contributors».',
+  'Piezas 3D: hay un catálogo de ~185 modelos con medidas reales (buscar_modelos_3d): arsenal por país (aviones, helicópteros,',
+  'blindados, buques, submarinos, misiles, defensa antiaérea, lanzadores, drones) con la pintura de cada país, civiles y monumentos.',
+  'Usa SIEMPRE el armamento real del país que actúa, con su "pais": Irán → shahed (Shahed-136), fateh-110 (también Kheibar',
+  'Shekan y Haj Qasem), shahab-3-tel, f-14-irn, jamaran; Israel → avion (F-35I Adir), cupula-lanzador y cupula-radar (Cúpula',
+  'de Hierro), f-15 (F-15I), f-16i (Sufa), arrow-3, merkava-4, saar-6; Rusia → su-35, su-57, iskander, s-400, kalibr, t-90m; China → j-20, type-055, fujian,',
+  'df-21d, hq-9; EE. UU. → f-22, f-15, fa-18, b-2, portaaviones, destructor, patriot, thaad, himars, tomahawk; Francia → rafale;',
+  'Turquía → kaan, f-16; Reino Unido/Alemania/España/Italia → typhoon. Ante la duda, buscar_modelos_3d({pais}) y',
+  'nunca pongas a un país un arma que no tiene (anadir_elementos avisa). Pieza suelta: tipo modelo {modelo, pais, en o lugar,',
+  'rumbo}; un monumento sin sitio va a su posición real. El proyectil de un ataque es el real: ataque.modelo ("fateh-110",',
+  '"shahed") con ataque.pais; una unidad que viaja: ruta.movil + paisMovil. El tamaño sale de las medidas reales (no subas',
+  '"tamano" para igualar un caza a un portaaviones). Si una herramienta dice que un modelo no existe, elige una de las parecidas',
+  'que propone; nunca lo dejes sin modelo.',
 ].join(' ');
 
 const INSTRUCCIONES_ARCHIVO = join(dirname(CONFIG_MCP), 'instrucciones.txt');
@@ -182,7 +198,7 @@ const NOMBRES = {
   estado_exportacion: 'Comprobando la exportación', revisar_video: 'Revisando el vídeo fotograma a fotograma', revisar_proyecto: 'Revisando la claridad del proyecto', cola_de_render: 'Mirando la cola de render', guardar_proyecto: 'Guardando el proyecto',
   abrir_proyecto: 'Abriendo proyecto', hoja_de_contactos: 'Mirando la pieza entera', ver_encargo: 'Releyendo el encargo', ver_estado: 'Mirando el editor', carpeta_de_salida: 'Carpeta de salida',
   ficha_lider: 'Poniendo la ficha de un líder', ficha_emblema: 'Poniendo una ficha de emblema', hoja_lideres: 'Comprobando quién gobierna', medir: 'Midiendo distancias',
-  listar_capas: 'Mirando las capas de datos', anadir_capa: 'Añadiendo una capa de datos',
+  listar_capas: 'Mirando las capas de datos', anadir_capa: 'Añadiendo una capa de datos', ciudad: 'Abriendo el plano de la ciudad',
 };
 
 // Pasos del encargo que ve el usuario («Paso 2 de 5 · Montando el mapa»). Solo avanzan.
@@ -194,7 +210,7 @@ const FASE_DE = {escribir_plan: 1, revisar_proyecto: 3, estimar_render: 4, expor
 const PIDE_RAPIDO = /modo\s+r[aá]pido|versi[oó]n\s+r[aá]pida|hazlo\s+r[aá]pido|(?:^|[\s(«"])r[aá]pido\s*(?:[,.)!»"]|por favor|$)|\bborrador\b|una\s+sola\s+versi[oó]n|\b1\s+versi[oó]n\b|sin\s+equipo/i;
 export const esModoRapido = (mensaje) => PIDE_RAPIDO.test(String(mensaje ?? ''));
 const MODIFICAN = new Set(['nuevo_proyecto', 'configurar_estilo', 'cambiar_formato', 'poner_camara', 'planos_de_camara', 'anadir_elementos',
-  'editar_elemento', 'borrar_elementos', 'abrir_proyecto', 'ficha_lider', 'ficha_emblema', 'anadir_capa']);
+  'editar_elemento', 'borrar_elementos', 'abrir_proyecto', 'ficha_lider', 'ficha_emblema', 'anadir_capa', 'ciudad']);
 
 export const reiniciarChat = () => {
   matar(enCurso);
