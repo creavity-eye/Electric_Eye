@@ -50,7 +50,8 @@
       139.7528,
       35.6852
      ],
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "palacio-imperial-tokio"
     },
     {
      "modelo": "cruce-shibuya",
@@ -2722,7 +2723,8 @@
       35.7448
      ],
      "altura_m": 435,
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "torre-milad"
     },
     {
      "modelo": "palacio-golestan",
@@ -8909,7 +8911,8 @@
       19.4339
      ],
      "altura_m": 182,
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "torre-latinoamericana"
     },
     {
      "modelo": "castillo-chapultepec",

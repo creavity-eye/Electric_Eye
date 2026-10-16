@@ -29,8 +29,9 @@ export const HITOS: Record<string, Hito> = {
     nota: '50 × 45 × 22 m; eje de los Campos Elíseos ≈116° (±2°)'},
   'notre-dame': {nombre: 'Notre-Dame', ciudad: 'París', en: [2.349902, 48.852968], rumbo: 112, radio: 75, alto: 96,
     nota: '128 m de largo; aguja 96 m (reconstruida 2024); eje ≈112° incierto ±3°'},
-  'louvre-piramide': {nombre: 'Pirámide del Louvre', ciudad: 'París', en: [2.335833, 48.861111], rumbo: 116, radio: 26, alto: 21.6,
-    nota: 'base 35,4 m; alineación con el eje histórico, incierta ±5°'},
+  'louvre-piramide': {nombre: 'Louvre y su pirámide', ciudad: 'París', en: [2.335549, 48.861202], rumbo: 26, radio: 130, alto: 35.8,
+    nota: 'Cour Napoléon con las alas Richelieu y Denon (254 × 174 m); pirámide de 35,4 m en [2,335833, 48,861111]; eje histórico ' +
+      '≈116° (+x del modelo), incierto ±5°'},
   'sacre-coeur': {nombre: 'Sacré-Cœur', ciudad: 'París', en: [2.343056, 48.886694], rumbo: 175, radio: 55, alto: 83,
     nota: 'fachada al sur (rumbo incierto ±5°); sobre Montmartre (usa el terreno 3D)'},
   // ── Nueva York ──
@@ -40,46 +41,62 @@ export const HITOS: Record<string, Hito> = {
   'one-world-trade': {nombre: 'One World Trade Center', ciudad: 'Nueva York', en: [-74.013382, 40.712743], rumbo: MANHATTAN,
     radio: 50, alto: 541, nota: 'base cuadrada de 61 m; rumbo de la base incierto ±5°'},
   'flatiron': {nombre: 'Flatiron Building', ciudad: 'Nueva York', en: [-73.989723, 40.741112], rumbo: MANHATTAN, radio: 30, alto: 87},
-  'estatua-libertad': {nombre: 'Estatua de la Libertad', ciudad: 'Nueva York', en: [-74.044502, 40.689247], rumbo: 145, radio: 35,
-    alto: 93, nota: '93 m con pedestal; mira al sureste (rumbo incierto ±10°); no oculta el fuerte estrellado'},
+  'estatua-libertad': {nombre: 'Estatua de la Libertad', ciudad: 'Nueva York', en: [-74.044502, 40.689247], rumbo: 325, radio: 35,
+    alto: 93, nota: '93 m con pedestal; mira al sureste (el modelo mira a −y: rumbo 325, incierto ±10°); no oculta el fuerte estrellado'},
+  'puente-brooklyn': {nombre: 'Puente de Brooklyn', ciudad: 'Nueva York', en: [-73.9969, 40.7061], rumbo: 46, radio: 60, alto: 84.3,
+    nota: 'centro del vano de 486 m; eje Manhattan–Brooklyn ≈136° (+x del modelo, incierto ±3°); el tablero de OSM es una línea'},
   // ── Washington ──
-  'capitolio': {nombre: 'Capitolio de los Estados Unidos', ciudad: 'Washington', en: [-77.009056, 38.889805], rumbo: 90,
-    radio: 130, alto: 88, nota: '229 × 107 m; fachada este; 88 m a la Estatua de la Libertad de la cúpula'},
-  'casa-blanca': {nombre: 'Casa Blanca', ciudad: 'Washington', en: [-77.036548, 38.897684], rumbo: 0, radio: 45, alto: 21,
-    nota: 'residencia ejecutiva 52 × 26 m (sin las alas); pórtico norte'},
-  'monumento-washington': {nombre: 'Monumento a Washington', ciudad: 'Washington', en: [-77.035278, 38.889484], rumbo: 0,
-    radio: 20, alto: 169.3},
-  'lincoln-memorial': {nombre: 'Monumento a Lincoln', ciudad: 'Washington', en: [-77.050176, 38.889258], rumbo: 90, radio: 50, alto: 30},
-  'pentagono': {nombre: 'Pentágono', ciudad: 'Washington', en: [-77.05587, 38.87112], rumbo: 0, radio: 250, alto: 23.5,
-    nota: 'lado 281 m; rumbo del pentágono incierto ±5°'},
+  'capitolio': {nombre: 'Capitolio de los Estados Unidos', ciudad: 'Washington', en: [-77.009056, 38.889805], rumbo: 270,
+    radio: 130, alto: 88, nota: '229 × 107 m; fachada este (−y del modelo); 88 m a la Estatua de la Libertad de la cúpula'},
+  'casa-blanca': {nombre: 'Casa Blanca', ciudad: 'Washington', en: [-77.036548, 38.897684], rumbo: 0, radio: 95, alto: 23.6,
+    nota: 'residencia ejecutiva 52 × 26 m (21 m a la cubierta, 23,6 m con el mástil) y las alas este y oeste (188 m en total); ' +
+      'pórtico sur a −y'},
+  'monumento-washington': {nombre: 'Monumento a Washington', ciudad: 'Washington', en: [-77.035278, 38.889484], rumbo: 270,
+    radio: 20, alto: 169.3, nota: 'puerta al este (−y del modelo)'},
+  'lincoln-memorial': {nombre: 'Monumento a Lincoln', ciudad: 'Washington', en: [-77.050176, 38.889258], rumbo: 270, radio: 50, alto: 30,
+    nota: 'escalinata al este (−y del modelo)'},
+  'pentagono': {nombre: 'Pentágono', ciudad: 'Washington', en: [-77.05587, 38.871325], rumbo: 0, radio: 250, alto: 23.5,
+    nota: 'lado 281 m; centro de la caja del modelo (23 m al norte del centroide); rumbo del pentágono incierto ±5°'},
   // ── Chicago, Toronto, Seattle, San Francisco ──
   'willis-tower': {nombre: 'Willis Tower', ciudad: 'Chicago', en: [-87.635918, 41.878876], rumbo: 0, radio: 50, alto: 527,
     nota: '442 m a la azotea, 527 m con antenas'},
   'cn-tower': {nombre: 'CN Tower', ciudad: 'Toronto', en: [-79.387054, 43.642567], rumbo: 0, radio: 35, alto: 553.3},
   'space-needle': {nombre: 'Space Needle', ciudad: 'Seattle', en: [-122.3493, 47.6205], rumbo: 0, radio: 25, alto: 184},
   'transamerica': {nombre: 'Transamerica Pyramid', ciudad: 'San Francisco', en: [-122.402778, 37.7952], rumbo: 0, radio: 30, alto: 260},
-  'golden-gate': {nombre: 'Golden Gate', ciudad: 'San Francisco', en: [-122.478255, 37.819929], rumbo: 348, radio: 40, alto: 227,
-    nota: 'centro del vano; eje ≈348° (incierto ±3°); el tablero de OSM es una línea y no se oculta'},
+  'golden-gate': {nombre: 'Golden Gate', ciudad: 'San Francisco', en: [-122.478255, 37.819929], rumbo: 258, radio: 40, alto: 227,
+    nota: 'centro del vano; eje ≈348° (+x del modelo, incierto ±3°); el tablero de OSM es una línea y no se oculta'},
   // ── Latinoamérica ──
-  'angel-independencia': {nombre: 'Ángel de la Independencia', ciudad: 'Ciudad de México', en: [-99.167667, 19.427028], rumbo: 0,
-    radio: 15, alto: 45},
+  'angel-independencia': {nombre: 'Ángel de la Independencia', ciudad: 'Ciudad de México', en: [-99.167667, 19.427028], rumbo: 240,
+    radio: 22, alto: 45, nota: 'la Victoria mira al noreste, hacia el centro (−y del modelo; incierto ±20°)'},
+  'torre-latinoamericana': {nombre: 'Torre Latinoamericana', ciudad: 'Ciudad de México', en: [-99.140556, 19.433889], rumbo: 0,
+    radio: 25, alto: 182, nota: 'esquina de Madero y Eje Central; rumbo de la retícula incierto ±5°'},
   'obelisco-buenos-aires': {nombre: 'Obelisco', ciudad: 'Buenos Aires', en: [-58.381559, -34.603684], rumbo: 0, radio: 10, alto: 67.5},
-  'cristo-redentor': {nombre: 'Cristo Redentor', ciudad: 'Río de Janeiro', en: [-43.2105, -22.951916], rumbo: 60, radio: 15, alto: 38,
-    nota: '30 m + 8 m de pedestal, en la cima del Corcovado (710 m: usa el terreno 3D); rumbo incierto'},
+  'cristo-redentor': {nombre: 'Cristo Redentor', ciudad: 'Río de Janeiro', en: [-43.2105, -22.951916], rumbo: 300, radio: 28,
+    alto: 46.6, nota: '30 m + 8 m de pedestal sobre el mirador (46,6 m con las terrazas y la roca de la cumbre), en el ' +
+      'Corcovado (710 m: usa el terreno 3D); mira al sureste (−y del modelo), rumbo incierto ±15°'},
   // ── Londres ──
-  'big-ben': {nombre: 'Big Ben (Elizabeth Tower)', ciudad: 'Londres', en: [-0.124625, 51.500729], rumbo: 0, radio: 12, alto: 96},
-  'london-eye': {nombre: 'London Eye', ciudad: 'Londres', en: [-0.119519, 51.503399], rumbo: 0, radio: 65, alto: 135,
-    nota: 'plano de la noria incierto'},
+  'big-ben': {nombre: 'Big Ben y Palacio de Westminster', ciudad: 'Londres', en: [-0.125053, 51.499538], rumbo: 265, radio: 140,
+    alto: 98.5, nota: 'centro del palacio (273 × 135 m); Torre Elizabeth (96 m) en [-0,124625, 51,500729], al norte (+x del ' +
+      'modelo); fachada al Támesis a −y; Torre Victoria 98,5 m; rumbo ±3°'},
+  'london-eye': {nombre: 'London Eye', ciudad: 'Londres', en: [-0.118754, 51.503399], rumbo: 90, radio: 65, alto: 135,
+    nota: 'eje de la rueda en [-0,119519, 51,503399]; el centro de la caja cae 53 m al este por el caballete; la rueda mira ' +
+      'al río (−y del modelo): plano incierto ±10°'},
   'st-pauls': {nombre: 'Catedral de San Pablo', ciudad: 'Londres', en: [-0.098351, 51.513845], rumbo: 270, radio: 85, alto: 111,
     nota: 'fachada al oeste; eje incierto ±5°'},
   'the-shard': {nombre: 'The Shard', ciudad: 'Londres', en: [-0.0865, 51.5045], rumbo: 0, radio: 40, alto: 310},
-  'tower-bridge': {nombre: 'Tower Bridge', ciudad: 'Londres', en: [-0.075406, 51.505456], rumbo: 5, radio: 60, alto: 65,
-    nota: 'eje del puente ≈5° (incierto)'},
+  'tower-bridge': {nombre: 'Tower Bridge', ciudad: 'Londres', en: [-0.075406, 51.505456], rumbo: 275, radio: 60, alto: 65,
+    nota: 'eje del puente ≈5° (+x del modelo, incierto)'},
   // ── Europa ──
-  'coliseo': {nombre: 'Coliseo', ciudad: 'Roma', en: [12.492231, 41.89021], rumbo: 70, radio: 100, alto: 48,
-    nota: 'elipse 189 × 156 m; eje mayor ≈70° incierto ±5°'},
-  'san-pedro': {nombre: 'Basílica de San Pedro', ciudad: 'Roma', en: [12.453389, 41.902167], rumbo: 90, radio: 120, alto: 136.6,
-    nota: 'fachada al este; 220 m de largo'},
+  'coliseo': {nombre: 'Coliseo', ciudad: 'Roma', en: [12.492231, 41.89021], rumbo: 340, radio: 100, alto: 48,
+    nota: 'elipse 189 × 156 m; eje mayor ≈70° (+x del modelo) incierto ±5°; el anillo exterior entero queda al norte (+y)'},
+  'san-pedro': {nombre: 'Basílica de San Pedro', ciudad: 'Roma', en: [12.455612, 41.902195], rumbo: 270, radio: 200, alto: 136.6,
+    nota: 'basílica (220 m) y plaza con la columnata (−y del modelo, al este); centro de la caja ajustado entre la cúpula ' +
+      '[12,453389, 41,902167] y el obelisco [12,457222, 41,902222], ±15 m'},
+  'torre-pisa': {nombre: 'Torre de Pisa', ciudad: 'Pisa', en: [10.396597, 43.722952], rumbo: 0, radio: 25, alto: 56.7,
+    nota: 'inclinada hacia el sur (−y del modelo)'},
+  'acropolis-partenon': {nombre: 'Acrópolis y Partenón', ciudad: 'Atenas', en: [23.726144, 37.971685], rumbo: 0, radio: 170,
+    alto: 88.7, nota: 'centro de la caja del modelo, anclado en el Partenón [23,726641, 37,971532]; el modelo incluye la roca ' +
+      '(≈70 m sobre la ciudad: con el terreno 3D queda de más); eje del Partenón ≈ este–oeste (+x), incierto ±5°'},
   'sagrada-familia': {nombre: 'Sagrada Familia', ciudad: 'Barcelona', en: [2.174356, 41.403629], rumbo: 45, radio: 70, alto: 172.5,
     nota: 'manzana del Eixample (rejilla ≈45°); torre de Jesucristo 172,5 m'},
   'palacio-real-madrid': {nombre: 'Palacio Real', ciudad: 'Madrid', en: [-3.714312, 40.417952], rumbo: 180, radio: 85,
@@ -89,9 +106,14 @@ export const HITOS: Record<string, Hito> = {
   'reichstag': {nombre: 'Reichstag', ciudad: 'Berlín', en: [13.376198, 52.518623], rumbo: 270, radio: 80, alto: 47},
   'torre-tv-berlin': {nombre: 'Torre de Televisión', ciudad: 'Berlín', en: [13.409419, 52.520817], rumbo: 0, radio: 30, alto: 368},
   'atomium': {nombre: 'Atomium', ciudad: 'Bruselas', en: [4.341552, 50.894941], rumbo: 0, radio: 40, alto: 102},
-  'san-basilio': {nombre: 'Catedral de San Basilio', ciudad: 'Moscú', en: [37.623056, 55.7525], rumbo: 0, radio: 45, alto: 47.5},
+  'san-basilio': {nombre: 'Plaza Roja: Kremlin y San Basilio', ciudad: 'Moscú', en: [37.621816, 55.752559], rumbo: 65, radio: 100,
+    alto: 81, nota: 'pieza de conjunto anclada en la torre Spásskaya [37,62145, 55,75249]: la plaza corre a +x (≈155°) y el ' +
+      'Kremlin queda a −y; San Basilio cae a ±40 m de su sitio [37,623056, 55,7525] y el interior del recinto está ' +
+      'comprimido; el radio deja en pie el GUM'},
   'torre-spasskaya': {nombre: 'Torre Spásskaya', ciudad: 'Moscú', en: [37.62145, 55.75249], rumbo: 0, radio: 12, alto: 71,
     nota: 'posición ±15 m'},
+  'moscu-city': {nombre: 'Moscow City', ciudad: 'Moscú', en: [37.5375, 55.7494], rumbo: 0, radio: 200, alto: 374,
+    nota: 'distrito de rascacielos; posición ±50 m y disposición de las torres ±10 m; rumbo incierto'},
   'universidad-moscu': {nombre: 'Universidad Estatal de Moscú', ciudad: 'Moscú', en: [37.530887, 55.703297], rumbo: 0, radio: 120,
     alto: 240, nota: 'rumbo incierto'},
   'santa-sofia': {nombre: 'Santa Sofía', ciudad: 'Estambul', en: [28.980175, 41.008583], rumbo: 122, radio: 60, alto: 55,
@@ -162,6 +184,11 @@ const ALIAS: Record<string, string> = {
   // Cristo Redentor de Río: sin alias.)
   'perla-oriental': 'perla-oriente', 'cctv-pekin': 'cctv', 'ciudad-prohibida-tiananmen': 'tiananmen',
   'piramides-giza': 'gran-piramide', 'puerta-de-la-india': 'india-gate', 'puente-bahia-sidney': 'harbour-bridge',
+  // Claves de src/monumentos-america-europa.ts que el registro llama de otra forma (las demás coinciden).
+  // (El Kremlin y la Plaza Roja tienen hito propio en el catálogo de ciudades: no se les da alias a San Basilio.)
+  'big-ben-westminster': 'big-ben', westminster: 'big-ben', 'palacio-westminster': 'big-ben', 'kremlin-san-basilio': 'san-basilio',
+  'brooklyn-bridge': 'puente-brooklyn', 'leaning-tower': 'torre-pisa',
+  'torre-de-pisa': 'torre-pisa', 'space-needle-seattle': 'space-needle', 'angel-de-la-independencia': 'angel-independencia',
 };
 
 export const normalHito = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim().replace(/[\s_]+/g, '-');

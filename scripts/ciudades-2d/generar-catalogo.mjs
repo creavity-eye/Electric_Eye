@@ -3,7 +3,7 @@
 //   · la población (POP_MAX de Natural Earth, aglomeración urbana);
 //   · cada hito y puente a menos de 45 km del centro (un signo cambiado o lat/lon al revés salta aquí);
 //   · claves de modelo únicas por ciudad e ids únicos;
-//   · cada hito frente al registro de monumentos 3D (src/hitos3d.ts, HITOS + ALIAS): si su clave está allí, el hito
+//   · cada hito frente al registro de monumentos 3D (src/hitos-registro.ts, HITOS + ALIAS): si su clave está allí, el hito
 //     lleva `clave3d` y se compara su punto con el del registro (aviso si se separan más que su incertidumbre).
 // Y calcula el encuadre 3D de cada ciudad (`encuadre3d`, para la opción ciudad3d: zoom 15, inclinación 60°).
 // Uso: node scripts/ciudades-2d/generar-catalogo.mjs
@@ -26,13 +26,13 @@ const ALIAS = {'kyiv': 'kiev', 'bengaluru': 'bangalore', 'washington d c': 'wash
   'ho chi minh city': 'ho chi minh city', 'brasilia': 'brasilia', 'guangzhou': 'guangzhou'};
 
 // Registro de monumentos 3D: claves con su [lon, lat] y los alias (se lee el código fuente: es TypeScript).
-const fuenteHitos = readFileSync(join(RAIZ, 'src/hitos3d.ts'), 'utf8');
+const fuenteHitos = readFileSync(join(RAIZ, 'src/hitos-registro.ts'), 'utf8');
 const REGISTRO = new Map([...fuenteHitos.matchAll(/^  '?([a-z0-9-]+)'?: \{nombre: '[^']*', ciudad: '[^']*', en: \[(-?[\d.]+), (-?[\d.]+)\][^}]*?radio: ([\d.]+)/gms)]
   .map((m) => [m[1], {en: [+m[2], +m[3]], radio: +m[4]}]));
 const bloqueAlias = /const ALIAS[^{]*\{([\s\S]*?)\n\};/.exec(fuenteHitos)?.[1] ?? '';
 const ALIAS_3D = Object.fromEntries([...bloqueAlias.matchAll(/'?([a-z0-9-]+)'?: '([a-z0-9-]+)'/g)].map((m) => [m[1], m[2]]));
 const clave3d = (k) => (REGISTRO.has(k) ? k : REGISTRO.has(ALIAS_3D[k]) ? ALIAS_3D[k] : null);
-if (REGISTRO.size < 20) throw new Error(`Solo leí ${REGISTRO.size} monumentos de src/hitos3d.ts: ¿ha cambiado su formato?`);
+if (REGISTRO.size < 20) throw new Error(`Solo leí ${REGISTRO.size} monumentos de src/hitos-registro.ts: ¿ha cambiado su formato?`);
 
 const errores = [];
 const avisos = [];
@@ -85,7 +85,7 @@ const salida = CIUDADES.map((c0) => {
       avisos.push(`${c.nombre}: ${h.nombre} → ${k} del registro 3D está a ${(dm / 1000).toFixed(0)} km: no se enlaza`);
       return h;
     }
-    if (dm > Math.max(h.inc_m, REGISTRO.get(k).radio)) avisos.push(`${c.nombre}: ${h.nombre} a ${dm.toFixed(0)} m del punto de src/hitos3d.ts`);
+    if (dm > Math.max(h.inc_m, REGISTRO.get(k).radio)) avisos.push(`${c.nombre}: ${h.nombre} a ${dm.toFixed(0)} m del punto de src/hitos-registro.ts`);
     return {...h, clave3d: k};
   });
   // Encuadre 3D: a escala de calle (zoom 15) sobre el primer hito con modelo 3D si está a menos de 4 km del centro (el
@@ -122,7 +122,7 @@ const hitos = salida.reduce((s, c) => s + c.hitos.length, 0);
 console.log(`ciudades: ${salida.length} · hitos: ${hitos} · puentes: ${salida.reduce((s, c) => s + c.puentes.length, 0)} · ríos: ${salida.reduce((s, c) => s + c.rios.length, 0)}`);
 console.log(`hitos con inc ≤ 60 m: ${salida.flatMap((c) => c.hitos).filter((h) => h.inc_m <= 60).length}; 61–200 m: ${salida.flatMap((c) => c.hitos).filter((h) => h.inc_m > 60 && h.inc_m <= 200).length}; > 200 m: ${salida.flatMap((c) => c.hitos).filter((h) => h.inc_m > 200).length}`);
 const dist = salida.filter((c) => c.natural_earth).map((c) => c.natural_earth.distancia_km).sort((a, b) => a - b);
-console.log(`hitos con clave del registro 3D (src/hitos3d.ts): ${salida.flatMap((c) => c.hitos).filter((h) => h.clave3d).length} ` +
+console.log(`hitos con clave del registro 3D (src/hitos-registro.ts): ${salida.flatMap((c) => c.hitos).filter((h) => h.clave3d).length} ` +
   `en ${salida.filter((c) => c.hitos.some((h) => h.clave3d)).length} ciudades; encuadre 3D sobre un monumento: ${salida.filter((c) => c.encuadre3d.foco).length}`);
 console.log(`distancia centro↔Natural Earth: mediana ${dist[dist.length >> 1]} km, máx ${dist.at(-1)} km`);
 if (process.argv.includes('--tabla')) for (const f of filas) console.log(f.join(' | '));

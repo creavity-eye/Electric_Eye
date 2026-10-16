@@ -26,6 +26,7 @@ import {ARMAS_BUQUES} from './armas-buques';
 import {ARMAS_AVIONES_ORIENTE} from './armas-aviones-oriente';
 import {ARMAS_AVIONES_OCCIDENTE} from './armas-aviones-occidente';
 import {MONUMENTOS_AA} from './monumentos-asia-africa';
+import {MONUMENTOS_AE} from './monumentos-america-europa';
 import {ALTURA_CIVIL_CIUDAD, CIVILES_CIUDAD, NOMBRES_CIVIL_CIUDAD, TAMANO_CIVIL_CIUDAD} from './modelos-civiles-ciudad';
 import {animarEnergia, ENERGIA, MARINAS_ENERGIA, NOMBRES_ENERGIA, TAMANO_RELATIVO_ENERGIA} from './modelos-civiles-energia';
 import {CIVILES_TRANSPORTE, MEDIDAS_CIVIL, NOMBRES_CIVIL, TAMANO_RELATIVO_CIVIL} from './modelos-civiles-transporte';
@@ -33,7 +34,6 @@ import {NUEVOS, TAMANO_NUEVOS} from './modelos-nuevos';
 import {REALES, TAMANO_RELATIVO} from './modelos-reales';
 import {claveHito, HITOS} from './hitos-registro';
 // Familias que están terminando otros equipos: descomentar el import y su línea en FAMILIAS.
-// import {MONUMENTOS_AE} from './monumentos-america-europa';
 // import {KIT_URBANO} from './kit-urbano';
 
 export type TipoArma = 'avion' | 'helicoptero' | 'blindado' | 'buque' | 'submarino' | 'misil' | 'defensa' | 'lanzador' | 'dron';
@@ -216,7 +216,8 @@ export const PAIS_CIUDAD: Record<string, string> = {
   'Estambul': 'TUR', 'El Cairo': 'EGY', 'Agra': 'IND', 'Nueva Delhi': 'IND', 'Sídney': 'AUS', 'París': 'FRA', 'Nueva York': 'USA',
   'Washington': 'USA', 'Chicago': 'USA', 'Seattle': 'USA', 'San Francisco': 'USA', 'Toronto': 'CAN', 'Ciudad de México': 'MEX',
   'Buenos Aires': 'ARG', 'Río de Janeiro': 'BRA', 'Londres': 'GBR', 'Roma': 'ITA', 'Barcelona': 'ESP', 'Madrid': 'ESP',
-  'Berlín': 'DEU', 'Bruselas': 'BEL', 'Moscú': 'RUS',
+  'Berlín': 'DEU', 'Bruselas': 'BEL', 'Moscú': 'RUS', 'Arlington (Washington)': 'USA', 'Ciudad del Vaticano': 'VAT',
+  'Atenas': 'GRC', 'Pisa': 'ITA',
 };
 
 /**
@@ -318,7 +319,7 @@ const FAMILIAS = (): Pieza3d[][] => [
   armas(ARMAS_AVIONES_ORIENTE, 'Aviones de Rusia, China y Asia'),
   armas(ARMAS_AVIONES_OCCIDENTE, 'Aviones de EE. UU., Europa y aliados'),
   monumentos(MONUMENTOS_AA, 'Monumentos de Asia, Oriente Medio, África y Oceanía'),
-  // monumentos(MONUMENTOS_AE, 'Monumentos de América y Europa'),
+  monumentos(MONUMENTOS_AE, 'Monumentos de América y Europa'),
   civiles(CIVILES_CIUDAD, 'Ciudad, tecnología y espacio', {nombres: NOMBRES_CIVIL_CIUDAD, tamanos: TAMANO_CIVIL_CIUDAD, alturas: ALTURA_CIVIL_CIUDAD, tipo: 'ciudad'}),
   civiles(ENERGIA, 'Energía e infraestructura', {nombres: NOMBRES_ENERGIA, tamanos: TAMANO_RELATIVO_ENERGIA, marinas: MARINAS_ENERGIA, animar: animarEnergia, tipo: 'energia'}),
   civiles(CIVILES_TRANSPORTE, 'Transporte', {nombres: NOMBRES_CIVIL, tamanos: TAMANO_RELATIVO_CIVIL, medidas: MEDIDAS_CIVIL, tipo: 'transporte'}),
