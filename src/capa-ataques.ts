@@ -11,7 +11,7 @@ import type {CustomLayerInterface, Map as MapLibre} from 'maplibre-gl';
 import {MercatorCoordinate} from 'maplibre-gl';
 import * as THREE from 'three';
 import {
-  type Amenaza, cupulaDeHierro, type Efecto, FOCO_PARTICULAS, impacto, intercepcion, lanzamientoStarship, modeloTamir,
+  type Amenaza, cupulaDeHierro, type Efecto, FOCO_PARTICULAS, impacto, intercepcion, lanzamientoStarship, modeloTamir, PANTALLA,
   trayectoriaBalistica, trayectoriaCrucero, trayectoriaInterceptor, vueloMisil,
 } from './efectos-ataque';
 import {POS_SOL} from './estelas';
@@ -168,6 +168,7 @@ class CapaAtaques implements CustomLayerInterface {
     this.camara.projectionMatrix = new THREE.Matrix4().fromArray(Array.from(opciones.defaultProjectionData.mainMatrix))
       .multiply(new THREE.Matrix4().makeTranslation(o.x, o.y, 0).scale(new THREE.Vector3(1, -1, 1)));
     let primero: Construido | null = null;
+    const activos: [Construido, Ataque3d][] = [];
     for (const d of visibles) {
       const clave = claveDe(d.e);
       let h = this.hechos.get(clave);
@@ -183,14 +184,22 @@ class CapaAtaques implements CustomLayerInterface {
       g.position.set(h.ancla.x - o.x, -(h.ancla.y - o.y), 0);
       g.scale.setScalar(h.metro);
       g.updateMatrixWorld(true);
-      h.efecto.actualizar(this.tiempo);
-      // El fundido del elemento: casi fuera, se quita (los efectos ya se encienden y apagan solos en su tiempo).
-      g.visible = d.op > 0.3;
+      activos.push([h, d]);
       primero ??= h;
     }
     // Ataques que ya no están en el proyecto (editados o borrados): fuera de la GPU.
     for (const [k, h] of this.hechos) if (h.usado !== this.fotograma) this.soltar(k);
+    // Primero la medida de la pantalla (foco de las partículas y proyección): los efectos la usan al animarse para
+    // dar a la cabeza, la estela y los estallidos un tamaño mínimo en píxeles.
     if (primero) this.fijarFoco(primero);
+    PANTALLA.matriz.copy(this.camara.projectionMatrix);
+    PANTALLA.activa = true;
+    for (const [h, d] of activos) {
+      h.efecto.actualizar(this.tiempo);
+      // El fundido del elemento: casi fuera, se quita (los efectos ya se encienden y apagan solos en su tiempo).
+      h.efecto.grupo.visible = d.op > 0.3;
+    }
+    PANTALLA.activa = false;
     this.renderer.resetState();
     this.renderer.render(this.escena, this.camara);
     this.renderer.resetState();
