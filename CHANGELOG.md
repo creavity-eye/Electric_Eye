@@ -18,6 +18,10 @@ reciente a lo más antiguo.
   Oder-Neisse, Suez, Ormuz, «Cae el Muro», «Golpe fallido», «Éxodo al sur»), ya corregidos; 0 falsos positivos en las
   26 piezas.
 
+- **Modo rápido con red**: una versión, y una corrección solo si la revisión ve un defecto visible (antes entregaba
+  sabiendo que había un rótulo cortado).
+- La leyenda de las capas temáticas se aparta mientras está el título de arriba (en un reel lo tapaba).
+- El revisor mide la caja entera del rótulo: un texto con su punto justo en el borde del cuadro ya no se escapa.
 - Auditoría final: los nombres de época se recalculan al cambiar de año en el mismo plano, la capital del plano ya no
   aparece de golpe al acercar, un borrador ya no gasta una de las 3 versiones y `esperar_render` ya no se queda en
   bucle cuando no hay ningún render.

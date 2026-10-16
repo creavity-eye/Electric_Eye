@@ -1288,7 +1288,9 @@ servidor.registerTool('borrar_elementos', {
 // Modo rápido (el usuario lo pide en el chat: «rápido», «borrador»…): el chat arranca este conector con EE_MODO_RAPIDO=1.
 // Una sola versión y menos fotogramas sueltos; la revisión del proyecto y la del vídeo entero siguen siendo obligatorias.
 const RAPIDO = process.env.EE_MODO_RAPIDO === '1';
-const MAX_VERSIONES = Number(process.env.EE_MAX_VERSIONES) || (RAPIDO ? 1 : 3);
+// En modo rápido, una 2.ª versión solo si la revisión ve un defecto visible (Bab el-Mandeb, 16-10: con una sola versión
+// se entregó un título tapado y dos rótulos cortados que el propio chat había visto).
+const MAX_VERSIONES = Number(process.env.EE_MAX_VERSIONES) || (RAPIDO ? 2 : 3);
 // Una versión que ya cumple no se repite (Guatemala y Belice, 15-10: la versión 2 salió limpia en el control automático
 // y aun así se hizo una 3.ª por dos encuadres mejorables: 20 min de render para un retoque). Desde la 2.ª, con nota de
 // dirección ≥ NOTA_ENTREGA, sin fallos automáticos y sin defectos visibles (gravedad 3) del director, se entrega.
@@ -1719,8 +1721,17 @@ export const revisarProyecto = (p) => {
     // Solo cuentan los momentos en que su punto está en cuadro: un rótulo largo (> 12 s) que la cámara deja atrás a
     // propósito no es un corte, pero en los planos donde sí sale tiene que caber (galería 16-10: «RDA», «V Flota» y
     // otros cortados que el revisor no veía porque duraban más de 12 s o salían cortados solo en parte del vídeo).
-    const enCuadro = nunca ? [] : momentos.filter((t) => seVe(e.en, t));
-    if (enCuadro.length >= 2 && enCuadro.filter((t) => seVe(e.en, t, cajaRotulo(e).ancho * 0.44)).length < 0.75 * enCuadro.length) {
+    // Se mide la caja del rótulo, no su punto: con el punto justo en el borde («≈ 40 km» en un reel, 16-10) el punto
+    // entraba y salía y el rótulo, cortado, no contaba.
+    const asoma = (t) => {
+      const q = enPantalla(e.en, t);
+      if (!q || Math.abs(q.y) > 0.5 * H) return null;
+      const m = (cajaRotulo(e).ancho / 2) * q.k;
+      if (Math.abs(q.x) - m >= 0.5 * W) return null; // del todo fuera: no se ve, no está cortado
+      return Math.abs(q.x) + 0.88 * m > 0.5 * W ? 'cortado' : 'entero';
+    };
+    const vistos = momentos.map(asoma).filter(Boolean);
+    if (vistos.length >= 2 && vistos.filter((x) => x === 'cortado').length > 0.25 * vistos.length) {
       fallos.push(`El texto «${e.texto}» sale cortado por un lado del cuadro la mayor parte de su vida: acércalo al centro, acórtalo o ` +
         'pártelo en dos líneas.');
     }
@@ -2162,7 +2173,8 @@ servidor.registerTool('revisar_video', {
       // de siempre: cualquier problema de gravedad ≥ 2 pide otra versión.
       const sinFallos = !pendientes.length && !ev.problemas.some((x) => x.gravedad >= 3) &&
         !(problemasDirector ?? []).some((x) => x.gravedad >= 3);
-      cumple = problemasDirector && versiones >= 2 && ev.total >= NOTA_ENTREGA && sinFallos ? {version: versiones, total: ev.total} : null;
+      // Modo rápido: la 1.ª ya se entrega si no hay fallos ni defectos visibles, sea cual sea la nota.
+      cumple = problemasDirector && (RAPIDO || (versiones >= 2 && ev.total >= NOTA_ENTREGA)) && sinFallos ? {version: versiones, total: ev.total} : null;
       direccion = {version: versiones, total: ev.total, puntuacion: ev.puntuacion,
         ...(previa ? {antes: {total: previa.total, puntuacion: previa.puntuacion},
           cambio: ev.total > previa.total ? `mejora ${previa.total} → ${ev.total}` : `NO MEJORA (${previa.total} → ${ev.total})`,

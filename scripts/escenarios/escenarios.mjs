@@ -729,7 +729,7 @@ export const ESCENARIOS = [
       // Rótulos fijos de los dos Vietnam (los automáticos van ocultos: opciones.ocultarRotulos). Fuera en el plano de Saigón.
       ...[[13.0, 25.4], [31.4, 44]].flatMap(([d, h]) => [
         {tipo: 'texto', en: [104.9, 21.85], texto: 'Vietnam\ndel Norte', mayusculas: true, espaciado: 0.18, tamano: 20, color: '#3B3226', desde: d, hasta: h,
-          v: {tamano: 13, texto: 'Vietnam\ndel Norte', en: [106.0, 20.45]}},
+          v: {tamano: 13, texto: 'Vietnam\ndel Norte', en: [106.0, 20.45], ...(h === 25.4 ? {hasta: 18} : {})}},  // 9:16: en el plano del éxodo (18–25 s) salía cortado arriba a la izquierda
         {tipo: 'texto', en: [108.4, 14.7], texto: 'Vietnam\ndel Sur', mayusculas: true, espaciado: 0.18, tamano: 20, color: '#3B3226', desde: d + 0.4, hasta: h,
           v: {tamano: 13, texto: 'Vietnam\ndel Sur', en: [107.5, 14.9]}},
       ]),

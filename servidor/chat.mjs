@@ -10,7 +10,7 @@ import {PUERTO} from './puente.mjs';
 
 const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const CONFIG_MCP = join(tmpdir(), 'electric-eye', 'mcp.json');
-// Modo rápido: el mismo conector con una sola versión y menos fotogramas sueltos (EE_MODO_RAPIDO, ver mcp.mjs).
+// Modo rápido: el mismo conector con una versión (una corrección solo ante un defecto visible) y menos fotogramas sueltos (EE_MODO_RAPIDO, ver mcp.mjs).
 const CONFIG_MCP_RAPIDO = join(tmpdir(), 'electric-eye', 'mcp-rapido.json');
 mkdirSync(dirname(CONFIG_MCP), {recursive: true});
 writeFileSync(CONFIG_MCP, JSON.stringify({
@@ -105,7 +105,8 @@ const INSTRUCCIONES = [
   'formato, nombre}) y adáptalo (textos, cifras, planos; borra lo que sobre) en vez de montar desde cero. Si ninguno encaja,',
   'no abras ninguno: crea con nuevo_proyecto y monta con su misma vara: ritmo de planos de 5–7 s (planos_de_camara), rótulos',
   'de 16–22 px (12–14 en vertical), 2–4 piezas por plano (nunca más) y cifras pegadas a lo que miden. Menos piezas, mejor colocadas.',
-  'Modo rápido (el usuario lo pide: «modo rápido», «hazlo rápido», «borrador»): una sola versión, sin equipo de agentes y',
+  'Modo rápido (el usuario lo pide: «modo rápido», «hazlo rápido», «borrador»): una versión (y una corrección solo si revisar_video',
+  've un defecto visible de gravedad 3), sin equipo de agentes y',
   'como mucho una hoja de contactos antes de exportar; revisar_proyecto hasta "Sin fallos" y revisar_video del vídeo entero',
   'siguen siendo obligatorios, y en el informe di qué mejorarías con otra versión.',
 ].join(' ');
@@ -267,9 +268,9 @@ const lanzar = async (mensaje, res) => {
     cerrar(res);
     return false;
   }
-  // Modo rápido: conector con una sola versión y sin equipo de agentes (cada agente añade minutos).
+  // Modo rápido: conector con una versión (más una corrección si hace falta) y sin equipo de agentes (cada agente añade minutos).
   const rapido = esModoRapido(mensaje);
-  const maxVersiones = rapido ? 1 : Number(process.env.EE_MAX_VERSIONES) || 3;
+  const maxVersiones = rapido ? 2 : Number(process.env.EE_MAX_VERSIONES) || 3;
   const args = ['-p', '--output-format', 'stream-json', '--verbose',
     '--mcp-config', rapido ? CONFIG_MCP_RAPIDO : CONFIG_MCP, '--strict-mcp-config',
     ...(rapido ? [] : ['--agents', AGENTES]),
@@ -359,7 +360,7 @@ const lanzar = async (mensaje, res) => {
               fase = 4;
             } else if (corto === 'exportar_video') {
               version++;
-              emitir({tipo: 'fase', n: 4, total: FASES.length, texto: rapido ? 'Renderizando el vídeo (modo rápido)'
+              emitir({tipo: 'fase', n: 4, total: FASES.length, texto: rapido ? (version > 1 ? 'Renderizando la corrección (modo rápido)' : 'Renderizando el vídeo (modo rápido)')
                 : maxVersiones === 1 ? 'Renderizando el vídeo' : `Renderizando la versión ${version} de ${maxVersiones}`});
               fase = 4;
             } else if (corto === 'revisar_video' && fase === 5) {
@@ -418,7 +419,7 @@ const lanzar = async (mensaje, res) => {
   hijo.stdin.on('error', () => undefined); // proceso que no arrancó: escribir en él no debe tumbar el servidor
   // Pieza nueva: el recordatorio del plan va pegado al mensaje (en la prueba de Ormuz, con solo las instrucciones de
   // sistema, Claude empezó a buscar lugares sin escribirlo).
-  const nota = rapido ? '\n\n(MODO RÁPIDO: una sola versión, sin equipo de agentes y como mucho una hoja de contactos antes de ' +
+  const nota = rapido ? '\n\n(MODO RÁPIDO: una versión (una corrección solo si hay un defecto visible), sin equipo de agentes y como mucho una hoja de contactos antes de ' +
     'exportar; revisar_proyecto y revisar_video siguen siendo obligatorios.)' : '';
   hijo.stdin.end(sesion ? `${mensaje}${nota}` : `${mensaje}\n\n(Antes de montar nada: escribir_plan con el plan en 4–6 líneas.)${nota}`);
   return true;

@@ -506,6 +506,12 @@ const pintarLeyendas = (ctx: CanvasRenderingContext2D, w: number, h: number, u: 
     opts.memoria?.set('leyenda', elegida);
   }
   const [, x, y0] = lista.find(([n]) => n === elegida) ?? lista[0];
+  // En una esquina de arriba, se aparta mientras está el título de arriba: en un reel lo tapaba («LA PUERTA DE LAS
+  // LÁGRIMAS» bajo «RUTAS MARÍTIMAS», 16-10).
+  const tituloArriba = elegida.startsWith('arriba') ? Math.max(0, ...p.elementos.filter((e) => e.tipo === 'titulo' && !e.oculto &&
+    (e.posicion ?? 'arriba') === 'arriba').map((e) => visibilidad(t, e.desde, e.hasta, e.fundido))) : 0;
+  if (tituloArriba >= 1) return;
+  if (tituloArriba > 0) leyendas = leyendas.map((l) => ({...l, op: l.op * (1 - tituloArriba)}));
   rotulosBajo(w, [x, y0, x + ancho, y0 + alto], 'la leyenda', t);
   ctx.globalAlpha = Math.max(...leyendas.map((l) => l.op));
   ctx.fillStyle = PAPEL_LEYENDA;
