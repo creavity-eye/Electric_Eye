@@ -534,17 +534,9 @@
    "naval": false,
    "altura": 0.55,
    "pintura": true,
-   "nota": "Kheibar Shekan, Haj Qasem y Zolfaghar usan este modelo (misiles iraníes de combustible sólido de la familia Fateh).",
+   "nota": "Haj Qasem y Zolfaghar usan este modelo (misiles iraníes de combustible sólido de la familia Fateh); Kheibar Shekan tiene pieza propia.",
    "sinonimos": [
     "fateh",
-    "kheibar",
-    "kheibar shekan",
-    "kheibar-shekan",
-    "kheybar",
-    "kheybar shekan",
-    "khaibar",
-    "jeibar",
-    "jeibar shekan",
     "haj qasem",
     "zolfaghar",
     "zulfiqar misil",
@@ -602,6 +594,172 @@
    "pintura": true,
    "sinonimos": [
     "brah mos"
+   ]
+  },
+  {
+   "clave": "kheibar-shekan",
+   "nombre": "Kheibar Shekan (misil balístico)",
+   "familia": "militar",
+   "tipo": "misil",
+   "grupo": "Misiles",
+   "origen": "IRN",
+   "paises": [
+    "IRN"
+   ],
+   "metros": [
+    10.6,
+    0.89,
+    0.89
+   ],
+   "tam": 0.63,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.55,
+   "pintura": true,
+   "sinonimos": [
+    "kheibar",
+    "kheibar shekan",
+    "khaibar shekan",
+    "kheybar",
+    "kheybar shekan",
+    "khaibar",
+    "jeibar",
+    "jeibar shekan",
+    "خیبرشکن",
+    "خیبر شکن"
+   ]
+  },
+  {
+   "clave": "kheibar-shekan-tel",
+   "nombre": "Kheibar Shekan (lanzador)",
+   "familia": "militar",
+   "tipo": "lanzador",
+   "grupo": "Lanzadores de misiles",
+   "origen": "IRN",
+   "paises": [
+    "IRN"
+   ],
+   "metros": [
+    10.8,
+    3.48,
+    10.9
+   ],
+   "tam": 0.83,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "lanzador kheibar",
+    "lanzador kheibar shekan"
+   ]
+  },
+  {
+   "clave": "hwasong-18",
+   "nombre": "Hwasong-18 (misil intercontinental)",
+   "familia": "militar",
+   "tipo": "misil",
+   "grupo": "Misiles",
+   "origen": "PRK",
+   "paises": [
+    "PRK"
+   ],
+   "metros": [
+    24.6,
+    2.08,
+    2
+   ],
+   "tam": 0.84,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.55,
+   "pintura": true,
+   "sinonimos": [
+    "hwasong-18",
+    "hwasong 18",
+    "hs-18",
+    "icbm solido norcoreano",
+    "화성-18",
+    "화성18"
+   ]
+  },
+  {
+   "clave": "hwasong-18-tel",
+   "nombre": "Hwasong-18 (lanzador de 9 ejes)",
+   "familia": "militar",
+   "tipo": "lanzador",
+   "grupo": "Lanzadores de misiles",
+   "origen": "PRK",
+   "paises": [
+    "PRK"
+   ],
+   "metros": [
+    24.9,
+    4.23,
+    5.45
+   ],
+   "tam": 1.15,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "lanzador hwasong-18",
+    "lanzador hwasong 18"
+   ]
+  },
+  {
+   "clave": "df-26",
+   "nombre": "DF-26 (misil balístico de alcance intermedio)",
+   "familia": "militar",
+   "tipo": "misil",
+   "grupo": "Misiles",
+   "origen": "CHN",
+   "paises": [
+    "CHN"
+   ],
+   "metros": [
+    14.3,
+    1.4,
+    1.43
+   ],
+   "tam": 0.69,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.55,
+   "pintura": true,
+   "sinonimos": [
+    "dongfeng-26",
+    "dongfeng 26",
+    "df26",
+    "css-18",
+    "guam killer",
+    "asesino de guam"
+   ]
+  },
+  {
+   "clave": "df-26-tel",
+   "nombre": "DF-26 (lanzador 12×12)",
+   "familia": "militar",
+   "tipo": "lanzador",
+   "grupo": "Lanzadores de misiles",
+   "origen": "CHN",
+   "paises": [
+    "CHN"
+   ],
+   "metros": [
+    19,
+    4.03,
+    5.35
+   ],
+   "tam": 1.03,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "lanzador df-26",
+    "lanzador dongfeng-26"
    ]
   },
   {
@@ -2135,6 +2293,55 @@
     "sufa",
     "f-16 sufa",
     "f16i"
+   ]
+  },
+  {
+   "clave": "f-35",
+   "nombre": "F-35 Lightning II (caza furtivo)",
+   "familia": "militar",
+   "tipo": "avion",
+   "grupo": "Aviones",
+   "origen": "USA",
+   "paises": [
+    "USA",
+    "ISR",
+    "JPN",
+    "KOR",
+    "GBR",
+    "ITA",
+    "AUS",
+    "NLD",
+    "NOR",
+    "DNK",
+    "POL",
+    "BEL",
+    "CHE",
+    "FIN",
+    "SGP",
+    "DEU",
+    "CAN"
+   ],
+   "metros": [
+    15.7,
+    10.7,
+    4.38
+   ],
+   "tam": 0.62,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.75,
+   "pintura": true,
+   "sinonimos": [
+    "f-35",
+    "f35",
+    "f-35a",
+    "f-35i",
+    "adir",
+    "f-35 adir",
+    "f-35i adir",
+    "lightning ii",
+    "lightning 2",
+    "jsf"
    ]
   },
   {
@@ -4405,15 +4612,8 @@
    "altura": 0.75,
    "pintura": false,
    "generica": true,
-   "nota": "Proporciones de un F-35A; con el color del bando sirve de F-35I israelí mientras no haya pieza propia.",
+   "nota": "Caza genérico (proporciones de un F-35A) para cuando no importa el modelo; el F-35 con pintura por país es la pieza f-35.",
    "sinonimos": [
-    "f-35",
-    "f35",
-    "f-35a",
-    "f-35i",
-    "adir",
-    "f-35 adir",
-    "lightning ii",
     "caza furtivo",
     "caza",
     "fighter"
@@ -4604,6 +4804,12 @@
   "fateh110": "fateh-110",
   "hwasong17": "hwasong-17",
   "brahmos": "brahmos",
+  "kheibarshekan": "kheibar-shekan",
+  "kheibarshekantel": "kheibar-shekan-tel",
+  "hwasong18": "hwasong-18",
+  "hwasong18tel": "hwasong-18-tel",
+  "df26": "df-26",
+  "df26tel": "df-26-tel",
   "taurus": "taurus",
   "leopard2a7": "leopard-2a7",
   "t90m": "t-90m",
@@ -4659,6 +4865,7 @@
   "f15": "f-15",
   "f16": "f-16",
   "f16i": "f-16i",
+  "f35": "f-35",
   "fa18": "fa-18",
   "f22": "f-22",
   "rafale": "rafale",
@@ -4836,13 +5043,6 @@
   "carrierkiller": "df-21d",
   "fateh110misilbalistico": "fateh-110",
   "fateh": "fateh-110",
-  "kheibar": "fateh-110",
-  "kheibarshekan": "fateh-110",
-  "kheybar": "fateh-110",
-  "kheybarshekan": "fateh-110",
-  "khaibar": "fateh-110",
-  "jeibar": "fateh-110",
-  "jeibarshekan": "fateh-110",
   "hajqasem": "fateh-110",
   "zolfaghar": "fateh-110",
   "zulfiqarmisil": "fateh-110",
@@ -4853,6 +5053,32 @@
   "icbmnorcoreano": "hwasong-17",
   "misilintercontinentalnorcoreano": "hwasong-17",
   "brahmosmisildecrucerosupersonico": "brahmos",
+  "kheibarshekanmisilbalistico": "kheibar-shekan",
+  "kheibar": "kheibar-shekan",
+  "khaibarshekan": "kheibar-shekan",
+  "kheybar": "kheibar-shekan",
+  "kheybarshekan": "kheibar-shekan",
+  "khaibar": "kheibar-shekan",
+  "jeibar": "kheibar-shekan",
+  "jeibarshekan": "kheibar-shekan",
+  "خیبرشکن": "kheibar-shekan",
+  "kheibarshekanlanzador": "kheibar-shekan-tel",
+  "lanzadorkheibar": "kheibar-shekan-tel",
+  "lanzadorkheibarshekan": "kheibar-shekan-tel",
+  "hwasong18misilintercontinental": "hwasong-18",
+  "hs18": "hwasong-18",
+  "icbmsolidonorcoreano": "hwasong-18",
+  "화성18": "hwasong-18",
+  "hwasong18lanzadorde9ejes": "hwasong-18-tel",
+  "lanzadorhwasong18": "hwasong-18-tel",
+  "df26misilbalisticodealcanceintermedio": "df-26",
+  "dongfeng26": "df-26",
+  "css18": "df-26",
+  "guamkiller": "df-26",
+  "asesinodeguam": "df-26",
+  "df26lanzador1212": "df-26-tel",
+  "lanzadordf26": "df-26-tel",
+  "lanzadordongfeng26": "df-26-tel",
   "tauruskepd350misildecrucero": "taurus",
   "tauruskepd350": "taurus",
   "kepd350": "taurus",
@@ -5050,6 +5276,16 @@
   "f16isufa": "f-16i",
   "sufa": "f-16i",
   "f16sufa": "f-16i",
+  "f35lightningiicazafurtivo": "f-35",
+  "f35lightningii": "f-35",
+  "f35a": "f-35",
+  "f35i": "f-35",
+  "adir": "f-35",
+  "f35adir": "f-35",
+  "f35iadir": "f-35",
+  "lightningii": "f-35",
+  "lightning2": "f-35",
+  "jsf": "f-35",
   "fa18efsuperhornetcazaembarcado": "fa-18",
   "fa18efsuperhornet": "fa-18",
   "f18": "fa-18",
@@ -5235,12 +5471,6 @@
   "carrodecombateabramssinkiturbano": "tanque-sep",
   "cazafurtivotipof35": "avion",
   "cazafurtivo": "avion",
-  "f35": "avion",
-  "f35a": "avion",
-  "f35i": "avion",
-  "adir": "avion",
-  "f35adir": "avion",
-  "lightningii": "avion",
   "caza": "avion",
   "fighter": "avion",
   "helicopterodeataquetipoah64apache": "helicoptero",

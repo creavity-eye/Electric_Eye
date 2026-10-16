@@ -12,7 +12,7 @@ const PRIMEROS = {
     titulo: 'Locomotora diésel-eléctrica', sub: 'Tren de mercancías · src/modelos-civiles-transporte.ts'}),
   grua: p({vista: 'pieza', f: 't', k: 'grua-portico', p: '0,-5,40', d: 200, az: 38, el: 18, suelo: 'costa',
     titulo: 'Grúa pórtico de muelle (STS)', sub: 'Pórtico, pluma, carro y cabina · src/modelos-civiles-transporte.ts'}),
-  'grua-carro': p({vista: 'pieza', f: 't', k: 'grua-portico', p: '1,26,36', d: 52, az: 52, el: 10, suelo: 'costa',
+  'grua-carro': p({vista: 'pieza', f: 't', k: 'grua-portico', p: '1.5,26,33', d: 64, az: 118, el: 10, suelo: 'costa',
     titulo: 'Grúa STS: carro, cabina y spreader', sub: 'Detalle · src/modelos-civiles-transporte.ts'}),
   terminal: p({vista: 'pieza', f: 't', k: 'terminal-contenedores', p: '-60,-60,6', d: 170, az: 28, el: 32, suelo: 'costa',
     titulo: 'Terminal de contenedores', sub: 'Patio, grúa RTG, tractoras y cantil · src/modelos-civiles-transporte.ts'}),
@@ -34,7 +34,10 @@ const modo = process.argv[2] ?? 'despues';
 if (modo === 'antes' || modo === 'despues') {
   for (const [k, qq] of Object.entries(PRIMEROS)) TOMAS.push({q: qq, salida: `docs/img/piezas-basicas-${k}-${modo}.jpg`});
   TOMAS.push({q: `?vista=starship&antes=${modo === 'antes' ? 1 : 0}`, salida: `docs/img/piezas-basicas-starship-mapa-${modo}.jpg`});
-  if (modo === 'despues') TOMAS.push({q: '?vista=misiles', salida: 'docs/img/piezas-basicas-misiles.jpg'});
+  if (modo === 'despues') {
+    TOMAS.push({q: '?vista=misiles', salida: 'docs/img/piezas-basicas-misiles.jpg'});
+    TOMAS.push({q: '?vista=misiles&claves=f-35&paises=USA,ISR,JPN,KOR,GBR,AUS,NLD,CAN,CHE', salida: 'docs/img/piezas-basicas-f35-paises.jpg'});
+  }
 } else if (process.argv.slice(2).some((a) => a.includes('='))) {
   TOMAS = process.argv.slice(2).map((a) => {
     const i = a.lastIndexOf('=');

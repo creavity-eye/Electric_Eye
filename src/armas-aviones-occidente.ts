@@ -12,6 +12,7 @@
 // cambia solo el esquema de pintura y las insignias.
 import * as THREE from 'three';
 import {toCreasedNormals} from 'three/addons/utils/BufferGeometryUtils.js';
+import {REALES} from './modelos-reales';
 
 export type Arma = {
   nombre: string;
@@ -741,6 +742,26 @@ const ESCARAPELAS: Record<string, Dibujo> = {
       c.fill();
     }
   },
+  NLD: aros('#C8202F', '#F4F4F4', '#1D3F8F'),
+  NOR: aros('#C8202F', '#F4F4F4', '#1D3F8F'),
+  DNK: aros('#C8202F', '#F4F4F4', '#C8202F'),
+  BEL: aros('#C8202F', '#F2C230', '#1C1C1C'),
+  FIN: aros('#F4F4F4', '#1D5AAE', '#F4F4F4'),
+  CHE: (c, s) => {
+    c.fillStyle = '#D0202E';
+    c.fillRect(s * 0.12, s * 0.12, s * 0.76, s * 0.76);
+    c.fillStyle = '#F4F4F4';
+    c.fillRect(s * 0.42, s * 0.24, s * 0.16, s * 0.52);
+    c.fillRect(s * 0.24, s * 0.42, s * 0.52, s * 0.16);
+  },
+  CAN: (c, s) => {
+    aros('#1D3F8F', '#F4F4F4')(c, s);
+    // Hoja de arce simplificada (estrella de once puntas roja).
+    c.fillStyle = '#D0202E';
+    c.beginPath();
+    estrella(c, s / 2, s / 2 - s * 0.02, s * 0.2, 11, 0.55);
+    c.fill();
+  },
   BRA: (c, s) => {
     aros('#1C8A3E', '#F2C230', '#1D3F8F')(c, s);
     c.fillStyle = '#F4F4F4';
@@ -1456,6 +1477,49 @@ const e7 = (pais?: string) => {
   return normalizar(g, {modelo: 'E-7'});
 };
 
+// ── F-35 Lightning II ────────────────────────────────────────────────────────────
+
+/** Color del destello de cola del F-35 por país (el del bando en modelos-reales): el de su bandera o escarapela. */
+const DESTELLO_F35: Record<string, string> = {USA: '#3A4656', ISR: '#2050A8', JPN: '#D0202E', KOR: '#1D3F8F', GBR: '#3D5A86',
+  ITA: '#1A8A3F', AUS: '#C8202F', NLD: '#F07A1A', NOR: '#C8202F', DNK: '#C8202F', POL: '#C8202F', BEL: '#1C1C1C', CHE: '#D0202E',
+  FIN: '#1D5AAE', SGP: '#D0202E', DEU: '#1C1C1C', CAN: '#D0202E'};
+/**
+ * Gris del recubrimiento por país: todos llevan el gris de baja observabilidad de serie (FS 36170 con los bordes
+ * tratados); los F-35I israelíes y los japoneses salen algo más azulados en las fotos y los noruegos más oscuros.
+ */
+const GRIS_F35: Record<string, string> = {ISR: '#6A7178', JPN: '#6B7279', NOR: '#62676C'};
+
+/**
+ * F-35 Lightning II (F-35A; el F-35I Adir israelí es el mismo avión con aviónica propia): la geometría detallada de
+ * src/modelos-reales.ts (caza furtivo: arista del morro, tomas DSI, burbuja ámbar, tobera en diente de sierra), con
+ * crear(pais): gris del país, destello de cola y escarapelas pequeñas en las alas y los costados.
+ */
+const f35 = (pais?: string) => {
+  const p = pais && DESTELLO_F35[pais] ? pais : 'USA';
+  const base = REALES.avion({bando: DESTELLO_F35[p]});
+  // La pieza de modelos-reales viene a largo 1: vuelve a metros para calcar las insignias sobre su superficie.
+  const cuerpo = base.children[0];
+  cuerpo.scale.setScalar(1);
+  base.remove(cuerpo);
+  const g = new THREE.Group();
+  g.add(cuerpo);
+  const gris = GRIS_F35[p];
+  cuerpo.traverse((o) => {
+    const m = o as THREE.Mesh;
+    if (!m.isMesh || Array.isArray(m.material)) return;
+    const mt = m.material as THREE.MeshStandardMaterial;
+    if (mt.transparent || (mt.blending ?? THREE.NormalBlending) !== THREE.NormalBlending) return;
+    m.userData.pintado = true;
+    // Los dos grises del recubrimiento (fuselaje y alas) cambian con el país; el resto (bordes, juntas, tobera), no.
+    if (gris && mt.map && mt.color && ['6e7378', '767b80'].includes(mt.color.getHexString())) {
+      m.material = mt.clone();
+      (m.material as THREE.MeshStandardMaterial).color.set(mt.color.getHexString() === '6e7378' ? gris : new THREE.Color(gris).offsetHSL(0, 0, 0.03));
+    }
+  });
+  insignias(g, p, [3.9, -1.7], 0.95, [0, -3.4, 0.36]);
+  return normalizar(g, {modelo: p === 'ISR' ? 'F-35I Adir' : 'F-35A'});
+};
+
 // ── Catálogo ─────────────────────────────────────────────────────────────────────
 
 /** Cada pieza estrena sus materiales (así se puede fundir una sin tocar a las demás). */
@@ -1491,6 +1555,10 @@ export const ARMAS_AVIONES_OCCIDENTE: Record<string, Arma> = {
     metros: [15.06, 9.45, 4.88]}, f16),
   // F-16D Block 52+ israelí: mismas medidas en planta; la joroba dorsal sube el alto a ~5,1 m (estimado).
   'f-16i': arma({nombre: 'F-16I Sufa (caza de ataque)', tipo: 'avion', origen: 'USA', paises: ['ISR'], metros: [15.06, 9.45, 5.09]}, f16i),
+  // Lockheed Martin F-35A (ficha del fabricante): 15,7 × 10,7 × 4,38 m. ISR → F-35I Adir.
+  'f-35': arma({nombre: 'F-35 Lightning II (caza furtivo)', tipo: 'avion', origen: 'USA',
+    paises: ['USA', 'ISR', 'JPN', 'KOR', 'GBR', 'ITA', 'AUS', 'NLD', 'NOR', 'DNK', 'POL', 'BEL', 'CHE', 'FIN', 'SGP', 'DEU', 'CAN'],
+    metros: [15.7, 10.7, 4.38]}, f35),
   // Boeing F/A-18E/F: 18,31 × 13,62 × 4,88 m.
   'fa-18': arma({nombre: 'F/A-18E/F Super Hornet (caza embarcado)', tipo: 'avion', origen: 'USA', paises: ['USA', 'AUS', 'KWT'],
     metros: [18.31, 13.62, 4.88]}, fa18),

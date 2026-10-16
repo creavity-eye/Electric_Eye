@@ -16,6 +16,7 @@ import {CIVILES_TRANSPORTE} from '../../src/modelos-civiles-transporte';
 import {ENERGIA} from '../../src/modelos-civiles-energia';
 import {CIVILES_CIUDAD} from '../../src/modelos-civiles-ciudad';
 import {ARMAS_MISILES, triangulosMisiles} from '../../src/armas-misiles';
+import {ARMAS_AVIONES_OCCIDENTE} from '../../src/armas-aviones-occidente';
 import {fijarFoco, lanzamientoStarship, LANZAMIENTO, PANTALLA} from '../../src/efectos-ataque';
 import {POS_SOL} from '../../src/estelas';
 
@@ -188,8 +189,11 @@ const vistaPieza = () => {
 // ── Misiles nuevos ────────────────────────────────────────────────────────────
 
 const vistaMisiles = () => {
-  const claves = (q.get('claves') ?? 'kheibar-shekan-tel,kheibar-shekan,hwasong-18-tel,hwasong-18,df-26-tel,df-26').split(',');
+  // ?vista=misiles&paises=USA,ISR…&claves=f-35: la misma pieza con la pintura de cada país.
+  const porPais = q.get('paises')?.split(',');
+  const claves = porPais ?? (q.get('claves') ?? 'kheibar-shekan-tel,kheibar-shekan,hwasong-18-tel,hwasong-18,df-26-tel,df-26').split(',');
   const pais = q.get('pais') ?? undefined;
+  const ARMAS = {...ARMAS_MISILES, ...ARMAS_AVIONES_OCCIDENTE};
   const cols = Number(q.get('cols') ?? 3);
   const CW = Number(q.get('w') ?? 800);
   const CH = Number(q.get('h') ?? 560);
@@ -201,16 +205,17 @@ const vistaMisiles = () => {
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 0.84;
   const datos: Record<string, number> = {};
-  claves.forEach((clave, i) => {
-    const a = ARMAS_MISILES[clave];
+  claves.forEach((celda, i) => {
+    const clave = porPais ? q.get('claves') ?? 'f-35' : celda;
+    const a = ARMAS[clave];
     const e = new THREE.Scene();
     e.background = new THREE.Color('#D3C9B5');
-    const p = a.crear(pais);
+    const p = a.crear(porPais ? celda : pais);
     const [L, A, Al] = p.userData.metros as number[];
     p.scale.setScalar(L);
-    datos[clave] = triangulos(p);
+    datos[celda] = triangulos(p);
     sombrear(p);
-    const vuela = a.tipo === 'misil';
+    const vuela = a.tipo === 'misil' || a.tipo === 'avion';
     if (vuela) {
       p.rotation.z = -0.5;
       p.rotation.x = 0.35;
@@ -226,8 +231,8 @@ const vistaMisiles = () => {
     const cam = camara(CW, CH, obj, d, 24, vuela ? 22 : 26, fov);
     pintar(e, cam, (i % cols) * CW, Math.floor(i / cols) * CH, CW, CH);
     const fmt = (v: number) => v.toFixed(v >= 10 ? 1 : 2).replace('.', ',');
-    rotulo((i % cols) * CW, Math.floor(i / cols) * CH, CH, a.nombre,
-      `${a.origen} · ${fmt(L)} × ${fmt(A)} × ${fmt(Al)} m · ${datos[clave].toLocaleString('es')} triángulos`);
+    rotulo((i % cols) * CW, Math.floor(i / cols) * CH, CH, porPais ? `${a.nombre} · ${celda}` : a.nombre,
+      `${a.origen} · ${fmt(L)} × ${fmt(A)} × ${fmt(Al)} m · ${datos[celda].toLocaleString('es')} triángulos`);
   });
   // Huecos: cartela.
   for (let i = claves.length; i < cols * filas; i++) {

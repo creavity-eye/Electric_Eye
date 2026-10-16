@@ -2487,19 +2487,23 @@ const metanero = () => {
  * aberturas de las estachas), cadenas de las anclas de las maquinillas a los escobenes, anclas en sus nichos a ambas
  * bandas y palo de proa con la luz de fondeo. Casco: el de cascoBuque (misma fórmula de manga y arrufo).
  */
-const proaCrucero = (g: THREE.Group, L: number, B: number, F: number, y0: number, alto: number, mBlanco: THREE.Material) => {
-  const semi = (y: number) => {
-    const t = (2 * y) / L;
-    return t > 0.45 ? (B / 2) * Math.sqrt(Math.max(0, 1 - ((t - 0.45) / 0.55) ** 2.4)) : B / 2;
-  };
+const proaCrucero = (g: THREE.Group, L: number, F: number, y0: number, alto: number, mBlanco: THREE.Material, casco: THREE.Mesh) => {
   const arrufo = (y: number) => {
     const t = (2 * y) / L;
     return t > 0.6 ? ((t - 0.6) / 0.4) ** 2 * F * 0.22 : 0;
   };
+  // Manga real del casco (el loft suaviza la fórmula): rayo horizontal desde estribor hacia el eje, bajo la regala.
+  casco.updateMatrixWorld(true);
+  const rayo = new THREE.Raycaster();
+  const semi = (y: number) => {
+    rayo.set(new THREE.Vector3(80, y, F + arrufo(y) - 0.6), new THREE.Vector3(-1, 0, 0));
+    const h = rayo.intersectObject(casco, false)[0];
+    return h ? Math.max(0.3, h.point.x - 0.04) : 0.3;
+  };
   const y1 = L / 2 - 1.2;
   const n = 40;
   // Amurada: niveles de altura (0, 2,2, 3,6, alto) y caras con color por triángulo (aberturas oscuras de las estachas).
-  const niveles = [0, 2.2, 3.6, alto];
+  const niveles = [0, 3.0, 4.0, alto];
   const pos: number[] = [];
   const col: number[] = [];
   const blanco = new THREE.Color('#F4F4F1');
@@ -2513,9 +2517,9 @@ const proaCrucero = (g: THREE.Group, L: number, B: number, F: number, y0: number
       const ya = y0 + ((y1 - y0) * i) / n;
       const yb = y0 + ((y1 - y0) * (i + 1)) / n;
       const [wa, wb] = [semi(ya), semi(yb)];
-      const [za, zb] = [F + arrufo(ya) - 0.3, F + arrufo(yb) - 0.3];
+      const [za, zb] = [F + arrufo(ya) - 1.2, F + arrufo(yb) - 1.2];
       for (let k = 0; k < niveles.length - 1; k++) {
-        const abierto = k === 1 && ((ya > y0 + 6 && yb < y0 + 10) || (ya > y0 + 20 && yb < y0 + 23));
+        const abierto = k === 1 && ((ya > y0 + 7 && yb < y0 + 9.5) || (ya > y0 + 20 && yb < y0 + 22));
         const P = (y: number, w: number, z: number, dz: number, dentro = 0): V3 => [s * (w - dentro), y, z + dz];
         const [a, b, c, d] = [P(ya, wa, za, niveles[k]), P(yb, wb, zb, niveles[k]), P(yb, wb, zb, niveles[k + 1]), P(ya, wa, za, niveles[k + 1])];
         if (s > 0) quad(a, b, c, d, abierto ? hueco : blanco);
@@ -2532,7 +2536,8 @@ const proaCrucero = (g: THREE.Group, L: number, B: number, F: number, y0: number
   geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
   geo.computeVertexNormals();
-  poner(g, geo, doble(mBlanco));
+  poner(g, geo, doble(casco.material as THREE.Material));
+  void mBlanco;
   // Cadenas de las maquinillas a los escobenes, y anclas en sus nichos (casco lanzado: se orientan con la tangente).
   const yAn = L / 2 - 14;
   const w = semi(yAn);
@@ -2601,7 +2606,7 @@ const crucero = () => {
   const L = 330;
   const B = 40;
   const F = 14;
-  poner(g, cascoBuque('crucero', L, B, F, {costado: '#F4F4F1', cubierta: '#8C9A90', banda: '#1D3557', bandaZ: 4}),
+  const casco = poner(g, cascoBuque('crucero', L, B, F, {costado: '#F4F4F1', cubierta: '#8C9A90', banda: '#1D3557', bandaZ: 4}),
     carroceria('#FFFFFF', 0.05));
   const blanco = lacado('#F6F6F3', 0.4, 0.05);
   // Balcones: textura en metros (las paredes de una extrusión llevan UV en unidades de mundo), un camarote cada 7 m.
@@ -2689,7 +2694,7 @@ const crucero = () => {
   bulbo(g, L / 2, B);
   // Castillo de proa: maquinillas de amarre y bitas; amarre también en la popa.
   amarre(g, 138, F + 1.0, B * 0.7);
-  proaCrucero(g, L, B, F, 128, 5.6, blanco);
+  proaCrucero(g, L, F, 128, 5.2, blanco, casco);
   amarre(g, -158, F, B);
   barra(g, blanco, [0, 112, zt], [0, 112, zt + 8], 0.4);
   return normalizar(g, L, {naval: true, manga: (B + 2) / 2 / L, proa: 0.5, popa: -0.5});
