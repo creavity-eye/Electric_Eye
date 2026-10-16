@@ -408,6 +408,8 @@ export type OpcionesEstilo = {
    * 'moderna' o 'tecnologia' (src/estilos.ts, TIPOGRAFIAS). Sin él, la del estilo.
    */
   tipografia?: string;
+  /** Atlas: textos de la pieza en placa oscura con letra clara (por defecto) o, con false, tumbados con halo. */
+  textosPlaca?: boolean;
   idioma: 'es' | 'en';
 };
 

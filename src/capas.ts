@@ -630,6 +630,22 @@ export const registrarImagenes = (map: MapLibre) => {
         c.fill();
       }), {pixelRatio: 2, stretchX: [[16, 32]], stretchY: [[14, 30]], content: [12, 10, 36, 34]});
     }
+    if (id === 'mm-placa') {
+      // Placa de los textos de la pieza (9-slice): tinta casi opaca con filo claro fino y sombra suave.
+      map.addImage(id, lienzo(48, 48, (c) => {
+        c.shadowColor = 'rgba(0,0,0,0.4)';
+        c.shadowBlur = 6;
+        c.shadowOffsetY = 2;
+        c.fillStyle = 'rgba(22,19,16,0.88)';
+        c.beginPath();
+        c.roundRect(8, 6, 32, 32, 4);
+        c.fill();
+        c.shadowColor = 'transparent';
+        c.strokeStyle = 'rgba(247,241,230,0.35)';
+        c.lineWidth = 1;
+        c.stroke();
+      }), {pixelRatio: 2, stretchX: [[16, 32]], stretchY: [[14, 30]], content: [12, 10, 36, 34]});
+    }
     // Caja de choque invisible del punto de ciudad del atlas (16 px; casi transparente, no vacía del todo).
     if (id === 'mm-hueco') map.addImage(id, lienzo(16, 16, (c) => {
       c.fillStyle = 'rgba(0,0,0,0.004)';
@@ -654,7 +670,7 @@ export const registrarImagenes = (map: MapLibre) => {
       }), {pixelRatio: 4});
     }
   };
-  ['mm-flecha', 'mm-papel', 'mm-chip', 'mm-hueco'].forEach(añadir);
+  ['mm-flecha', 'mm-papel', 'mm-chip', 'mm-placa', 'mm-hueco'].forEach(añadir);
   // Resolvedor de imágenes que faltan: MapLibre lo llama antes de dar una imagen por perdida y lo conserva al cambiar de
   // estilo. Con solo el evento 'styleimagemissing' la imagen llegaba tarde para esa petición (aviso «mm-flecha could
   // not be loaded» y un fotograma sin flecha).

@@ -879,7 +879,7 @@ const capasEtiquetas = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rot: NonNull
 };
 
 /** Etiquetas de pines y textos libres: siempre arriba del todo. */
-const capasTextoProyecto = (serifa = false, atlas = false, tipo: Tipografia | null = null): LayerSpecification[] => {
+const capasTextoProyecto = (serifa = false, atlas = false, tipo: Tipografia | null = null, placa = false): LayerSpecification[] => {
   // Letra de los rótulos: la del juego elegido o, si no hay, la del estilo (Times en el atlas, Garamond en el documental).
   const recta = tipo?.recta ?? (atlas ? FUENTE_TIMES : serifa ? FUENTE_SERIFA : FUENTE_MEDIA);
   const cursiva = tipo?.cursiva ?? (atlas ? FUENTE_TIMES_CURSIVA : serifa ? FUENTE_SERIFA_CURSIVA : FUENTE_CURSIVA);
@@ -935,10 +935,16 @@ const capasTextoProyecto = (serifa = false, atlas = false, tipo: Tipografia | nu
     'text-size': esc === 1 ? ['max', ['get', 'tamano'], 16] : ['*', esc, ['max', ['get', 'tamano'], 16]], 'text-letter-spacing': ['get', 'espaciado'], 'text-max-width': 14,
     // Siempre sale; las ciudades que tapa de verdad se apagan (capas.ts, ciudadesTapadas).
     'text-allow-overlap': true, 'text-ignore-placement': true,
-    ...(atlas ? {'text-pitch-alignment': 'map', 'text-rotation-alignment': 'map'} as const : {'text-pitch-alignment': 'viewport'} as const)},
+    // Placa (16-10): ni el halo crema ni el blanco con halo de tinta se leían sobre relieves cargados. Placa oscura de
+    // cara a la cámara con letra clara: se lee igual sobre cualquier fondo, como las cartelas de los documentales.
+    ...(placa ? {'text-pitch-alignment': 'viewport', 'text-rotation-alignment': 'viewport', 'icon-image': 'mm-placa',
+      'icon-text-fit': 'both', 'icon-text-fit-padding': [5, 11, 4, 11], 'icon-allow-overlap': true, 'icon-ignore-placement': true,
+      'icon-pitch-alignment': 'viewport', 'icon-rotation-alignment': 'viewport'} as const
+      : atlas ? {'text-pitch-alignment': 'map', 'text-rotation-alignment': 'map'} as const : {'text-pitch-alignment': 'viewport'} as const)},
   // Atlas: halo crema suave para que el rótulo de la pieza se lea sobre el relieve y el mar (sin halo se perdía).
   // Halo más ancho y casi opaco (16-10): sobre relieves intensos («EE. UU. BOMBARDEA» en Irán) el de 1,8 px no despegaba.
-  paint: {'text-color': ['get', 'color'], 'text-opacity': ['get', 'op'], 'text-halo-color': atlas ? ['case', ['==', ['get', 'invertido'], 1], ['get', 'halo'], 'rgba(250,245,236,0.97)'] : ['get', 'halo'],
+  paint: placa ? {'text-color': '#F7F1E6', 'text-opacity': ['get', 'op'], 'icon-opacity': ['get', 'op']}
+    : {'text-color': ['get', 'color'], 'text-opacity': ['get', 'op'], 'text-halo-color': atlas ? ['case', ['==', ['get', 'invertido'], 1], ['get', 'halo'], 'rgba(250,245,236,0.97)'] : ['get', 'halo'],
     'text-halo-width': atlas ? ['case', ['==', ['get', 'invertido'], 1], 3, 2.6] : 1.6, 'text-halo-blur': atlas ? 0.3 : 0}},
   // Borrador mientras se dibuja una ruta.
   {id: 'mm-borrador-linea', type: 'line', source: 'mm-borrador', paint: {
@@ -1004,7 +1010,7 @@ export const construirEstilo = async (id: EstiloId, o: OpcionesEstilo, preset?: 
     ...capasAnotacion(id, c),
     ...capasCalles.filter((l) => l.type === 'symbol'),
     ...capasEtiquetas(id, c, o, propio?.rotulos, escPuntos),
-    ...capasTextoProyecto(id === 'atlas' || id === 'documental', id === 'atlas', tipografiaDe(o)),
+    ...capasTextoProyecto(id === 'atlas' || id === 'documental', id === 'atlas', tipografiaDe(o), id === 'atlas' && o.textosPlaca !== false),
   ];
 
   const estilo: StyleSpecification = {
