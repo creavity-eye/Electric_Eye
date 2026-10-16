@@ -6,7 +6,7 @@
 //
 // Escala: los vuelos van a escala real (alcance y apogeo en km); el humo y las piezas, exagerados en proporción al
 // alcance (≈2 % de él), para que se lean igual en un plano de país que en uno de región. El lanzamiento de Starship
-// se exagera ×25: el cohete mide ~3 km en el mapa y la separación queda a ~75 km de altura, cerca de la real.
+// se exagera ×35: el cohete mide ~4 km en el mapa y la separación queda a ~100 km de altura (la real, a ~70 km).
 import type {CustomLayerInterface, Map as MapLibre} from 'maplibre-gl';
 import {MercatorCoordinate} from 'maplibre-gl';
 import * as THREE from 'three';
@@ -20,7 +20,7 @@ import type {ElemAtaque, LonLat} from './proyecto';
 export type Ataque3d = {e: ElemAtaque; op: number};
 
 /** Exageración del lanzamiento de Starship (metros de mapa por metro de cohete). */
-const EXAGERACION_LANZAMIENTO = 25;
+const EXAGERACION_LANZAMIENTO = 35;
 
 type Construido = {clave: string; ancla: MercatorCoordinate; metro: number; efecto: Efecto; usado: number};
 
@@ -86,15 +86,15 @@ const construir = (e: ElemAtaque, ancla: MercatorCoordinate, metro: number): Efe
           .addScaledVector(dir, Math.cos(i * 1.3) * alcance * 0.05);
         const salida = inicio + (i / n) * dur * 0.2;
         const d = dur * (0.95 + 0.05 * Math.sin(i * 2.3));
-        // Una de cada cinco cae en descampado (más allá del blanco) y no se intercepta.
+        // Una de cada cinco se queda corta y cae en descampado, antes del blanco: no se intercepta.
         const cae = n >= 4 && i % 5 === 4;
-        if (cae) hasta.addScaledVector(perpendicular, alcance * 0.35);
+        if (cae) hasta.addScaledVector(dir, -alcance * 0.3);
         const encuentro = inicio + dur * 0.78 + i * 0.12;
         return {desde, hasta, apogeo: apogeo * (0.9 + 0.2 * Math.sin(i * 3.1)), inicio: salida, duracion: d,
           intercepta: cae ? null : Math.min(0.9, (encuentro - salida) / d)};
       });
-      efectos.push(cupulaDeHierro({en: defensa, escalaPiezas: Math.max(20, alcance * 0.004) * tam, escalaMisil: alcance * 0.03 * tam,
-        amenazas, bloque: e.color, vueloInterceptor: Math.max(1.2, dur * 0.18)}));
+      efectos.push(cupulaDeHierro({en: defensa, escalaPiezas: Math.max(20, alcance * 0.004) * tam, escalaMisil: alcance * 0.045 * tam,
+        amenazas, bloque: e.color, vueloInterceptor: Math.max(1.2, dur * 0.18), separacion: alcance * 0.0006}));
       break;
     }
     default: {

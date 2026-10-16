@@ -982,6 +982,8 @@ export type OpcionesCupula = {
   vueloInterceptor?: number;
   /** Bloque del atacante (traza en el suelo). */
   bloque?: string;
+  /** Factor de separación entre las piezas de la batería (por defecto, escalaPiezas). */
+  separacion?: number;
 };
 
 /**
@@ -997,7 +999,8 @@ export const cupulaDeHierro = (o: OpcionesCupula): Efecto => {
   const despliegue: [number, number, number][] = [[-70, 30, 20], [50, 60, -15], [10, -60, 5]];
   for (const [x, y, rumbo] of despliegue) {
     const l = lanzadorCupula();
-    l.position.set(o.en.x + x * ke, o.en.y + y * ke, o.en.z);
+    const sep = o.separacion ?? ke;
+    l.position.set(o.en.x + x * sep, o.en.y + y * sep, o.en.z);
     l.scale.setScalar(ke);
     l.rotation.z = (rumbo * Math.PI) / 180;
     grupo.add(l);
@@ -1007,7 +1010,7 @@ export const cupulaDeHierro = (o: OpcionesCupula): Efecto => {
     lanzadores.push({boca, dir});
   }
   const radar = radarCupula();
-  radar.position.set(o.en.x - 20 * ke, o.en.y - 130 * ke, o.en.z);
+  radar.position.set(o.en.x - 20 * (o.separacion ?? ke), o.en.y - 130 * (o.separacion ?? ke), o.en.z);
   radar.scale.setScalar(ke);
   radar.rotation.z = Math.PI * 0.85;
   grupo.add(radar);
