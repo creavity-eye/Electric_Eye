@@ -76,13 +76,16 @@ export const ESCENARIOS = [
       {tipo: 'orbita', dur: 6, centro: [28, 52], zoom: 3.2, rumbo: -15, velocidad: 0.6, cuenta: 'Europa: la OTAN (32) frente a Rusia; la guerra de Ucrania.',
         locucion: 'En Europa, una alianza de treinta y dos países frente a una Rusia en guerra.', v: {centro: [30, 50]}},
       {tipo: 'deriva', dur: 6, centro: [46, 21], zoom: 3.9, rumbo: 10, cuenta: 'Oriente Medio: Suez, Bab el-Mandeb y Ormuz.',
-        locucion: 'Tres estrechos en una sola región: Suez, Bab el-Mandeb y Ormuz.', v: {centro: [39.5, 23], zoom: 2.9}},
+        locucion: 'Tres estrechos en una sola región: Suez, Bab el-Mandeb y Ormuz.', v: {centro: [42.8, 23.5], zoom: 2.6}},  // a 2,9 Suez y Ormuz rozaban los bordes
       {tipo: 'establecer', dur: 6, centro: [114, 14], zoom: 3.5, rumbo: -10, cuenta: 'Asia-Pacífico: China, Taiwán y Malaca.',
-        locucion: 'En Asia, el estrecho de Taiwán y el de Malaca concentran la rivalidad entre Pekín y Washington.', v: {centro: [110, 14], zoom: 2.3}},
+        locucion: 'En Asia, el estrecho de Taiwán y el de Malaca concentran la rivalidad entre Pekín y Washington.', v: {centro: [110.5, 15], zoom: 2.1}},
       {tipo: 'establecer', dur: 5, centro: [-82, 18], zoom: 3.4, rumbo: 12, cuenta: 'Américas: el canal de Panamá.',
         locucion: 'Y en América, un canal por el que pasan los barcos entre dos océanos.', v: {centro: [-80, 14]}},
-      {tipo: 'alejar', dur: 7, centro: [62, 18], zoom: 2.15, zoom_final: 1.9, rumbo: -5, cuenta: 'Dónde vive la gente: densidad de población y las dianas.',
-        locucion: 'Cinco pasos estrechos entre los lugares donde vive casi toda la humanidad.', v: {centro: [58, 22], zoom: 1.35, zoom_final: 1.15}},
+      // Cierre más cerca (antes zoom 2,15 → 1,9): el globo ocupaba medio cuadro y el resto era cielo vacío, con el título
+      // encima. Centrado entre Suez y Malaca.
+      {tipo: 'alejar', dur: 7, centro: [66, 16], zoom: 2.55, zoom_final: 2.35, rumbo: -5, cuenta: 'Dónde vive la gente: densidad de población y las dianas.',
+        locucion: 'Cinco pasos estrechos entre los lugares donde vive casi toda la humanidad.', v: {centro: [66, 16], zoom: 1.95, zoom_final: 1.8}},
+      // 9:16: a zoom 1,35 el globo ocupaba el tercio de abajo y el resto era cielo vacío.
     ],
     elementos: [
       {tipo: 'titulo', texto: 'El mundo en 2026', subtitulo: 'Cinco estrechos sostienen el comercio mundial', desde: 0.4, hasta: 4, v: {subtitulo: ''}},
@@ -95,14 +98,14 @@ export const ESCENARIOS = [
       // Territorio de Ucrania ocupado el 13-10-2026 (DeepStateMap): del mismo color que Rusia, con su línea de frente.
       {tipo: 'frente', datos: 'ocupado-serie', fechas: ['2026-10-13'], avance: 0, color: 'adversario', bando: 'Rusia e Irán',
         linea: true, dentado: true, pais: 'UKR', rotuloFecha: false, desde: 8.2},
-      {tipo: 'texto', en: [33.4, 43.6], texto: 'Guerra en Ucrania', tamano: 18, desde: 9.0, hasta: 12, v: {tamano: 12, en: [35.5, 46.5]}},
+      {tipo: 'texto', en: [33.4, 43.6], texto: 'Guerra en Ucrania', tamano: 18, desde: 9.0, hasta: 12, v: {tamano: 12, en: [31.0, 48.8]}},  // en [35.5, 46.5] salía cortado por la derecha
       {tipo: 'pais', pais: 'IRN', color: 'adversario', bando: 'Rusia e Irán', desde: 12.4},
       {tipo: 'zona', en: [32.35, 30.45], estilo: 'objetivo', radioKm: 120, desde: 12.8},
       {tipo: 'zona', en: [43.4, 12.6], estilo: 'objetivo', radioKm: 120, desde: 13.4},
       {tipo: 'zona', en: [56.45, 26.55], estilo: 'objetivo', radioKm: 120, desde: 14.0},
-      {tipo: 'texto', en: [32.3, 28.6], texto: 'Suez', tamano: 18, desde: 13.0, hasta: 18, v: {tamano: 12, en: [33.5, 29.5]}},
+      {tipo: 'texto', en: [32.3, 28.6], texto: 'Suez', tamano: 18, desde: 13.0, hasta: 18, v: {tamano: 12, en: [36.2, 31.0]}},
       {tipo: 'texto', en: [45.6, 11.3], texto: 'Bab el-Mandeb', tamano: 18, desde: 13.6, hasta: 18, v: {tamano: 12, en: [46.5, 12.9]}},
-      {tipo: 'texto', en: [58.6, 24.4], texto: 'Ormuz', tamano: 18, desde: 14.2, hasta: 18, v: {tamano: 12, en: [52.5, 27.0]}},
+      {tipo: 'texto', en: [58.6, 24.4], texto: 'Ormuz', tamano: 18, desde: 14.2, hasta: 18, v: {tamano: 12, en: [56.0, 28.6]}},  // encima de la diana, no sobre ella
       {tipo: 'pais', pais: 'CHN', color: 'comunista', bando: 'China', desde: 18.4},
       ...paises(['TWN', 'JPN', 'KOR', 'PHL', 'AUS'], 'occidente_esfera', 19.0, {bando: 'Aliados de EE. UU. en Asia'}, 0.15),
       {tipo: 'zona', en: [119.6, 24.3], estilo: 'objetivo', radioKm: 120, desde: 20.2},
@@ -140,15 +143,22 @@ export const ESCENARIOS = [
     paleta: {comunista: 'URSS', comunista_aliado: 'Pacto de Varsovia y aliados', occidente: 'EE. UU.', occidente_aliado: 'OTAN y aliados', neutro: 'Yugoslavia (no alineada)', bloque: 'Crisis'},
     planos: [
       {tipo: 'establecer', dur: 6, centro: [-25, 62], zoom: 1.7, rumbo: 0, inclinacion: 45, cuenta: 'Las dos superpotencias, a ambos lados del Atlántico.',
-        locucion: 'Mil novecientos cuarenta y siete. Dos vencedores de la guerra se miran a través del Atlántico.', v: {centro: [-62, 44], zoom: 1.3}},
+        locucion: 'Mil novecientos cuarenta y siete. Dos vencedores de la guerra se miran a través del Atlántico.',
+        v: {centro: [-25, 52], zoom: 0.95}},
+      // 9:16: con centro [-62, 44] a zoom 1,3 solo salía EE. UU. (la URSS, fuera de cuadro). A zoom 0,95 el globo entero
+      // cabe a lo ancho: EE. UU. a un lado del Atlántico y la URSS al otro.
       {tipo: 'establecer', dur: 6, centro: [16, 50], zoom: 4.0, rumbo: -10, cuenta: 'Europa partida: OTAN (1949) y Pacto de Varsovia (1955).',
         locucion: 'Europa se parte en dos alianzas: la OTAN en 1949 y el Pacto de Varsovia en 1955.', v: {centro: [18, 50]}},
       {tipo: 'acercar', dur: 5, centro: [13.4, 52.5], zoom: 6.6, hasta_centro: [13.4, 52.5], zoom_final: 6.9, rumbo: 20,
         cuenta: 'Berlín, isla occidental dentro de la RDA; el Muro (1961–1989).', locucion: 'En Berlín, la frontera se vuelve un muro en 1961.'},
       {tipo: 'establecer', dur: 6, centro: [-80, 25], zoom: 4.6, rumbo: -15, cuenta: 'Cuba, octubre de 1962: misiles soviéticos a unos 150 km de Florida.',
         locucion: 'Octubre de 1962: misiles soviéticos en Cuba, a un paso de Florida.', v: {centro: [-81, 24]}},
-      {tipo: 'deriva', dur: 6, centro: [118, 26], zoom: 3.8, rumbo: 10, cuenta: 'Guerras por delegación en Asia: Corea y Vietnam.',
-        locucion: 'Las guerras calientes se libran lejos: Corea, Vietnam…', v: {centro: [117, 27], zoom: 3.0, rumbo: 40}},
+      // Plano fijo, más abierto y con la inclinación mínima del atlas (antes una deriva desde [118, 26] a zoom 3,8 y 58°,
+      // que a este zoom recorría 17° hacia el Pacífico): Corea caía en la franja borrosa del horizonte y Vietnam bajo la
+      // leyenda. En 9:16, rumbo 40: el eje Vietnam–Corea en vertical.
+      {tipo: 'establecer', dur: 6, centro: [114.5, 27], zoom: 3.3, rumbo: 15, inclinacion: 50, cuenta: 'Guerras por delegación en Asia: Corea y Vietnam.',
+        locucion: 'Las guerras calientes se libran lejos: Corea, Vietnam…', v: {centro: [114, 23], zoom: 2.3, rumbo: 40}},
+      // 9:16: a zoom 3,0 Vietnam caía bajo la leyenda y «Corea» en la franja borrosa de arriba.
       {tipo: 'acercar', dur: 5, centro: [67.5, 35.0], zoom: 5.4, hasta_centro: [68.5, 34.5], zoom_final: 5.7, rumbo: -20,
         cuenta: 'Afganistán, 1979–1989: la intervención soviética.', locucion: '…y Afganistán, donde la URSS se desangra una década.'},
       {tipo: 'alejar', dur: 7, centro: [45, 52], zoom: 3.0, zoom_final: 2.7, rumbo: -5, inclinacion: 45,
@@ -179,9 +189,9 @@ export const ESCENARIOS = [
       {tipo: 'pais', pais: 'Vietnam del Norte', epoca: 1956, color: 'comunista_aliado', bando: 'URSS y Pacto de Varsovia', desde: 24.0, hasta: 35.2},
       {tipo: 'pais', pais: 'Vietnam del Sur', epoca: 1956, color: 'occidente_aliado', bando: 'EE. UU. y OTAN', desde: 24.2, hasta: 35.2},
       {tipo: 'zona', en: [127.5, 38.0], estilo: 'objetivo', radioKm: 90, desde: 24.4, hasta: 29},
-      {tipo: 'texto', en: [131.6, 39.6], texto: 'Corea · 1950–1953', tamano: 18, desde: 24.6, hasta: 29, v: {tamano: 12}},
+      {tipo: 'texto', en: [128.6, 37.0], texto: 'Corea · 1950–1953', tamano: 18, desde: 24.6, hasta: 29, v: {tamano: 12, en: [129.5, 37.0]}},
       {tipo: 'zona', en: [106.5, 15.8], estilo: 'objetivo', radioKm: 90, desde: 25.4, hasta: 29},
-      {tipo: 'texto', en: [111.6, 15.0], texto: 'Vietnam · 1955–1975', tamano: 18, desde: 25.6, hasta: 29, v: {tamano: 12, en: [113.5, 19.5]}},
+      {tipo: 'texto', en: [109.0, 19.0], texto: 'Vietnam · 1955–1975', tamano: 18, desde: 25.6, hasta: 29, v: {tamano: 12, en: [113.5, 19.5]}},
       {tipo: 'pais', pais: 'Afganistán', epoca: 1956, color: 'neutral', desde: 29.2, hasta: 35.2},
       {tipo: 'ruta', puntos: [[67.28, 37.22], [68.0, 35.6], [69.18, 34.53]], estilo: 'ataque', anchoKm: 60, color: 'comunista_aliado', trazo: 2.2, desde: 29.6, hasta: 34},
       {tipo: 'texto', en: [64.0, 32.2], texto: 'Afganistán · 1979–1989', tamano: 20, desde: 30.2, hasta: 34, v: {tamano: 13, en: [68.0, 33.3]}},
@@ -243,7 +253,7 @@ export const ESCENARIOS = [
       {tipo: 'ficha', en: [127.03, 36.96], icono: 'soldado', color: 'occidente', bandera: 'USA', desde: 13.2, hasta: 18},
       {tipo: 'ficha', en: [144.93, 13.58], icono: 'avion', color: 'occidente', bandera: 'USA', desde: 13.5, hasta: 18},
       {tipo: 'unidad', icono: 'portaaviones', en: [138.6, 31.6], rumbo: 230, color: 'occidente', bandera: 'USA', tamano: 0.8, desde: 13.9, hasta: 18},
-      {tipo: 'texto', en: [144.9, 15.2], texto: 'Guam', tamano: 18, desde: 13.7, hasta: 18, v: {tamano: 12}},
+      {tipo: 'texto', en: [144.9, 15.2], texto: 'Guam', tamano: 18, desde: 13.7, hasta: 18, v: {tamano: 12, en: [143.6, 15.0]}},  // rozaba el borde derecho
       {tipo: 'texto', en: [127.8, 24.9], texto: 'Okinawa', tamano: 18, desde: 13.2, hasta: 18, v: {tamano: 12}},
       {tipo: 'texto', en: [138.6, 30.2], texto: 'VII Flota', tamano: 18, desde: 14.3, hasta: 18, v: {tamano: 12, en: [137.8, 30.2]}},
       {tipo: 'zona', en: [114.0, 10.0], estilo: 'area', radioKm: 260, trama: true, color: 'comunista', color2: 'occidente_aliado', desde: 18.4, hasta: 24},
@@ -256,12 +266,13 @@ export const ESCENARIOS = [
       {tipo: 'capa', capa: 'rutas-maritimas', filtro: {categorias: ['principal'], caja: [92, -8, 125, 25]}, estilo: {flechas: true}, revela: 2, desde: 24.2, hasta: 30},
       {tipo: 'trafico', puntos: [[97.6, 5.7], [99.3, 4.1], [100.6, 2.9], [101.5, 2.4], [102.5, 1.85], [103.4, 1.12], [103.85, 1.16], [104.4, 1.3]], vuelta: 26,
         anchoKm: 20, modelo: 'mixto', tamano: 0.55, desde: 24.4, hasta: 30, mar: true},
-      {tipo: 'texto', en: [98.6, 6.0], texto: 'Estrecho de Malaca', tamano: 20, cursiva: true, desde: 25.0, hasta: 30, v: {tamano: 13}},
-      {tipo: 'situacion', paises: ['MYS', 'SGP', 'IDN'], posicion: 'arriba-derecha', color: 'comunista', desde: 24.6, hasta: 29.6, solo: 'h'},
+      {tipo: 'texto', en: [99.4, 4.4], texto: 'Estrecho de Malaca', tamano: 20, cursiva: true, desde: 25.0, hasta: 30, v: {tamano: 13, en: [98.6, 6.0]}},  // en 16:9, en 6° N caía en la franja borrosa
+      // Mapa de situación en gris: en carmesí, Malasia, Singapur e Indonesia parecían del bloque de China.
+      {tipo: 'situacion', paises: ['MYS', 'SGP', 'IDN'], posicion: 'arriba-derecha', color: 'neutro', desde: 24.6, hasta: 29.6, solo: 'h'},
       {tipo: 'ficha', en: [43.06, 11.59], icono: 'ancla', color: 'comunista', bandera: 'CHN', tamano: 0.5, desde: 30.4, hasta: 35},
       {tipo: 'ficha', en: [43.159, 11.547], icono: 'avion', color: 'occidente', bandera: 'USA', tamano: 0.5, desde: 30.9, hasta: 35},
-      {tipo: 'texto', en: [42.85, 12.15], texto: 'Base china (2017)', tamano: 18, desde: 31.0, hasta: 35, v: {tamano: 12, en: [43.05, 12.15]}},
-      {tipo: 'texto', en: [43.18, 11.49], texto: 'Camp Lemonnier (EE. UU.)', tamano: 18, desde: 31.4, hasta: 35, v: {tamano: 12}},
+      {tipo: 'texto', en: [42.9, 11.7], texto: 'Base china (2017)', tamano: 18, desde: 31.0, hasta: 35, v: {tamano: 12, en: [43.12, 11.86]}},  // en [43.05, 12.15] salía cortado por la izquierda
+      {tipo: 'texto', en: [43.18, 11.49], texto: 'Camp Lemonnier (EE. UU.)', tamano: 18, desde: 31.4, hasta: 35, v: {tamano: 12, en: [43.16, 11.36]}},  // más abajo: pisaba las fichas
       {tipo: 'grafico', titulo: 'Gasto militar en 2024 (miles de millones de dólares)', unidad: '', conclusion: 'EE. UU. gasta 3,2 veces más que China', prefijo: '$', sufijo: ' mil M', fuente: 'SIPRI, abril de 2025', posicion: 'derecha', desde: 36.0, crece: 1.6,
         barras: [{etiqueta: 'EE. UU.', valor: 997, color: 'occidente'}, {etiqueta: 'China (estimación)', valor: 314, color: 'comunista'}], v: {posicion: 'centro'}},
     ],
@@ -281,22 +292,27 @@ export const ESCENARIOS = [
     id: 'iran', numero: 4, titulo: 'Irán', subtitulo: 'El escudo roto y la llave de Ormuz',
     tesis: 'Irán se protegía con aliados armados y con la amenaza sobre Ormuz; entre 2024 y 2025 ese escudo se resquebrajó.',
     momento: 16,
+    // En 9:16 el nombre automático de SIRIA, enorme a zoom 3,5, se comía cualquier rótulo cercano: lo sustituye «Siria: cae Asad».
+    opcionesV: {ocultarRotulos: ['SYR']},
     fuente: 'Natural Earth · Petróleo: EIA (2025) · Ataques y buques: esquema',
     fuenteV: 'Natural Earth · Petróleo: EIA (2025)',
     paleta: {adversario: 'Irán y su red de aliados', occidente_aliado: 'Israel, EE. UU. y bases del Golfo', occidente: 'EE. UU.', bloque: 'Instalaciones atacadas'},
     planos: [
       {tipo: 'establecer', dur: 6, centro: [53.5, 31.5], zoom: 4.6, rumbo: -10, cuenta: 'Irán, el país.', locucion: 'Irán: unos noventa millones de habitantes entre dos mares.',
         v: {centro: [53, 31]}},
-      {tipo: 'deriva', dur: 7, centro: [40.5, 29.5], zoom: 4.3, rumbo: 15, direccion: 160, cuenta: 'El «eje»: Hezbolá, Siria (hasta 2024), milicias de Irak, hutíes.',
-        locucion: 'Durante dos décadas tejió una red: Hezbolá, el régimen sirio, milicias en Irak, los hutíes. En diciembre de 2024 cayó Asad.', v: {centro: [40.2, 25.0], zoom: 3.5, rumbo: -20}},
+      // 16:9: más al norte y más abierto: Líbano y Siria caían en la franja borrosa de arriba.
+      {tipo: 'deriva', dur: 7, centro: [40.8, 30.4], zoom: 4.0, rumbo: 15, direccion: 160, cuenta: 'El «eje»: Hezbolá, Siria (hasta 2024), milicias de Irak, hutíes.',
+        locucion: 'Durante dos décadas tejió una red: Hezbolá, el régimen sirio, milicias en Irak, los hutíes. En diciembre de 2024 cayó Asad.', v: {centro: [41.5, 26.5], zoom: 3.5, rumbo: -20}},
+      // 9:16: con centro [40.2, 25] Irán quedaba fuera de cuadro y «Milicias en Irak» salía cortado por la derecha.
       {tipo: 'orbita', dur: 6, centro: [56.0, 26.3], zoom: 6.6, rumbo: -20, velocidad: 0.6, cuenta: 'Ormuz: la llave del petróleo.',
         locucion: 'Y tiene una llave: Ormuz, por donde pasa una quinta parte del petróleo que consume el mundo.'},
       {tipo: 'acercar', dur: 6, centro: [51.4, 33.8], zoom: 5.9, hasta_centro: [51.3, 33.9], zoom_final: 6.2, rumbo: 10,
         cuenta: 'El programa nuclear: Natanz, Fordo, Isfahán.', locucion: 'Su programa nuclear se esconde bajo montañas: Natanz, Fordo, Isfahán.'},
       {tipo: 'establecer', dur: 6, centro: [43.5, 32.5], zoom: 4.5, rumbo: -15, cuenta: 'Junio de 2025: la guerra de los doce días.',
-        locucion: 'En junio de 2025, Israel y después Estados Unidos los atacaron.', v: {centro: [46.5, 31.5]}},
-      {tipo: 'deriva', dur: 6, centro: [54.0, 24.6], zoom: 5.2, rumbo: 20, cuenta: 'Bases de EE. UU. en el Golfo y su flota, al alcance de Irán.',
-        locucion: 'Irán respondió contra la base estadounidense de Al Udeid, en Catar.', v: {centro: [53.0, 24.8]}},
+        locucion: 'En junio de 2025, Israel y después Estados Unidos los atacaron.', v: {centro: [43.5, 32.5], zoom: 3.3}},  // 9:16: Israel y las dianas a la vez
+      // 16:9: algo más al oeste (antes 54,0° E): «V Flota (Baréin)» salía cortado por la izquierda.
+      {tipo: 'deriva', dur: 6, centro: [53.3, 24.9], zoom: 5.2, rumbo: 20, cuenta: 'Bases de EE. UU. en el Golfo y su flota, al alcance de Irán.',
+        locucion: 'Irán respondió contra la base estadounidense de Al Udeid, en Catar.', v: {centro: [52.4, 25.2]}},
       {tipo: 'alejar', dur: 6, centro: [52, 29], zoom: 4.4, zoom_final: 4.1, rumbo: -5, cuenta: 'Cierre.',
         locucion: 'Hoy el escudo está roto, pero la llave de Ormuz sigue en sus manos.'},
     ],
@@ -307,11 +323,11 @@ export const ESCENARIOS = [
         {color: 'bloque', texto: 'Instalaciones atacadas (jun. 2025)'}]},
       {tipo: 'pais', pais: 'IRN', color: 'adversario', bando: 'Irán y su red de aliados', desde: 0.8},
       {tipo: 'pais', pais: 'SYR', color: 'adversario', bando: 'Irán y su red de aliados', desde: 6.6, hasta: 11.2, fundido: 0.9},
-      {tipo: 'texto', en: [38.8, 36.9], texto: 'Siria: cae Asad (dic. 2024)', tamano: 18, desde: 10.2, hasta: 13, v: {tamano: 12, texto: 'Cae Asad', en: [38.1, 37.5]}},
+      {tipo: 'texto', en: [38.8, 36.9], texto: 'Siria: cae Asad (dic. 2024)', tamano: 18, desde: 10.2, hasta: 13, v: {tamano: 12, texto: 'Siria: cae Asad', en: [39.0, 35.4]}},  // 9:16: hace de nombre del país (el automático va oculto)
       {tipo: 'zona', en: [35.7, 33.6], estilo: 'area', radioKm: 45, trama: true, color: 'adversario', desde: 7.0, hasta: 13},
-      {tipo: 'texto', en: [33.4, 33.5], texto: 'Hezbolá', tamano: 18, desde: 7.2, hasta: 13, v: {tamano: 12, en: [34.8, 32.8]}},
+      {tipo: 'texto', en: [33.4, 33.5], texto: 'Hezbolá', tamano: 18, desde: 7.2, hasta: 13, v: {tamano: 12, en: [33.9, 32.3]}},
       {tipo: 'zona', en: [44.0, 33.6], estilo: 'area', radioKm: 130, trama: true, color: 'adversario', desde: 7.6, hasta: 13},
-      {tipo: 'texto', en: [46.2, 31.2], texto: 'Milicias en Irak', tamano: 18, desde: 7.8, hasta: 13, v: {tamano: 12, en: [42.7, 30.2]}},
+      {tipo: 'texto', en: [46.2, 31.2], texto: 'Milicias en Irak', tamano: 18, desde: 7.8, hasta: 13, v: {tamano: 12, en: [43.0, 30.0]}},
       {tipo: 'zona', en: [44.0, 15.6], estilo: 'area', radioKm: 230, trama: true, color: 'adversario', desde: 8.4, hasta: 13},
       {tipo: 'texto', en: [47.0, 17.6], texto: 'Hutíes', tamano: 18, desde: 8.6, hasta: 13, v: {tamano: 12, en: [44.6, 16.0]}},
       {tipo: 'trafico', puntos: [[51.8, 27.0], [54.6, 26.3], [55.6, 26.2], [56.3, 26.6], [56.75, 26.35], [57.3, 25.6], [58.6, 24.8]], vuelta: 24, anchoKm: 14,
@@ -326,8 +342,9 @@ export const ESCENARIOS = [
       {tipo: 'texto', en: [50.2, 35.25], texto: 'Fordo', tamano: 18, desde: 20.2, hasta: 31, v: {tamano: 12, hasta: 25}},
       {tipo: 'texto', en: [52.7, 32.4], texto: 'Isfahán', tamano: 18, desde: 20.6, hasta: 31, v: {tamano: 12, hasta: 25}},
       {tipo: 'pais', pais: 'ISR', color: 'occidente_aliado', bando: 'Israel, EE. UU. y bases del Golfo', desde: 25.4},
-      {tipo: 'ruta', puntos: [[34.9, 31.6], [51.73, 33.72]], color: 'occidente_aliado', discontinua: true, forma: 'arco', trazo: 2.4, movil: 'avion', desde: 26.0, hasta: 31},
-      {tipo: 'ruta', puntos: [[34.9, 31.6], [50.99, 34.88]], color: 'occidente_aliado', discontinua: true, forma: 'arco', trazo: 2.4, movil: 'avion', desde: 26.4, hasta: 31},
+      // Los ataques salen del norte de Israel (base de Ramat David, aprox.): desde el centro del país tachaban el nombre ISRAEL.
+      {tipo: 'ruta', puntos: [[35.18, 32.66], [51.73, 33.72]], color: 'occidente_aliado', discontinua: true, forma: 'arco', trazo: 2.4, movil: 'avion', desde: 26.0, hasta: 31},
+      {tipo: 'ruta', puntos: [[35.18, 32.66], [50.99, 34.88]], color: 'occidente_aliado', discontinua: true, forma: 'arco', trazo: 2.4, movil: 'avion', desde: 26.4, hasta: 31},
       {tipo: 'texto', en: [41.8, 29.9], texto: 'Guerra de los doce días', tamano: 20, desde: 26.6, hasta: 31, v: {tamano: 13, texto: 'Junio de 2025', en: [45.0, 29.6]}},
       {tipo: 'ficha', en: [51.315, 25.117], icono: 'avion', color: 'occidente', bandera: 'USA', desde: 31.4},
       {tipo: 'ficha', en: [50.61, 26.21], icono: 'ancla', color: 'occidente', bandera: 'USA', desde: 31.8},
@@ -336,7 +353,10 @@ export const ESCENARIOS = [
       {tipo: 'ruta', puntos: [[52.0, 29.6], [51.315, 25.117]], color: 'adversario', discontinua: true, forma: 'arco', trazo: 1.6, movil: 'misil', desde: 32.6, hasta: 37},
       {tipo: 'zona', en: [51.315, 25.117], estilo: 'objetivo', radioKm: 25, desde: 34.0, hasta: 37},
       {tipo: 'texto', en: [52.3, 24.5], texto: 'Al Udeid', tamano: 18, desde: 31.6, hasta: 37, v: {tamano: 12}},
-      {tipo: 'texto', en: [50.7, 26.9], texto: 'V Flota (Baréin)', tamano: 18, desde: 32.0, hasta: 37, v: {tamano: 12, texto: 'V Flota', en: [51.6, 26.4], hasta: 36.4}},
+      {tipo: 'texto', en: [51.4, 27.1], texto: 'V Flota (Baréin)', tamano: 18, desde: 32.0, hasta: 37, v: {tamano: 12, texto: 'V Flota', en: [51.7, 26.7], hasta: 36.4}},  // salía cortado por la izquierda
+      // Cierre: el plano final no tenía nada que leer; el título dice la conclusión de la locución.
+      {tipo: 'titulo', texto: 'El escudo, roto', subtitulo: 'La llave de Ormuz sigue en sus manos', posicion: 'abajo', desde: 38.4, hasta: 42.6,
+        v: {subtitulo: 'Ormuz sigue en sus manos'}},
     ],
     vertical: ['El «eje» (plano 2) en columna: Líbano arriba, Yemen abajo; la deriva hacia el sur (160°) recorre la columna.',
       'Cifra de Ormuz al centro, con etiqueta corta.', 'Instalaciones nucleares en vertical, una sobre otra.'],
@@ -364,7 +384,7 @@ export const ESCENARIOS = [
       {tipo: 'establecer', dur: 6, centro: [120.6, 24.2], zoom: 5.5, rumbo: -10, cuenta: 'Taiwán frente a la costa de Fujian.',
         locucion: 'Veintitrés millones de personas en una isla a la vista del continente.', v: {centro: [120.4, 24.4]}},
       {tipo: 'acercar', dur: 5, centro: [120.1, 24.9], zoom: 6.7, hasta_centro: [120.3, 24.9], zoom_final: 6.9, rumbo: 20,
-        cuenta: 'El estrecho y las islas de Kinmen y Matsu.', locucion: 'El estrecho mide unos ciento treinta kilómetros en su punto más angosto. Y Kinmen y Matsu, de Taiwán, están pegadas a China.', v: {centro: [119.7, 24.9], hasta_centro: [119.8, 24.9]}},
+        cuenta: 'El estrecho y las islas de Kinmen y Matsu.', locucion: 'El estrecho mide unos ciento treinta kilómetros en su punto más angosto. Y Kinmen y Matsu, de Taiwán, están pegadas a China.', v: {centro: [119.4, 24.9], hasta_centro: [119.5, 24.9]}},  // con 119,7° E Kinmen salía cortado por la izquierda
       {tipo: 'orbita', dur: 5, centro: [121.0, 24.8], zoom: 7.6, rumbo: -15, velocidad: 0.8, cuenta: 'Hsinchu: la sede de TSMC.',
         locucion: 'En Hsinchu tiene su sede TSMC, el mayor fabricante de chips por encargo del mundo.'},
       {tipo: 'establecer', dur: 7, centro: [121.0, 23.7], zoom: 5.6, rumbo: 15, cuenta: 'Maniobras del EPL alrededor de la isla.',
@@ -381,19 +401,23 @@ export const ESCENARIOS = [
       {tipo: 'fecha', texto: '2026', desde: 4.2, fundido: 0.4},
       {tipo: 'leyenda', desde: 1.2},
       {tipo: 'pais', pais: 'TWN', color: 'occidente_aliado', bando: 'Taiwán y vecinos', desde: 0.8},
-      {tipo: 'texto', en: [120.95, 23.55], texto: 'TAIWÁN', tamano: 13, desde: 1.2, hasta: 29.4, solo: 'v'},
+      // Fuera en el plano del estrecho (la isla queda en el borde derecho y el nombre salía cortado) y en el de Hsinchu
+      // (de cerca caía bajo la leyenda).
+      {tipo: 'texto', en: [120.95, 23.55], texto: 'TAIWÁN', tamano: 13, desde: 1.2, hasta: 6, solo: 'v'},
+      {tipo: 'texto', en: [120.95, 23.55], texto: 'TAIWÁN', tamano: 13, desde: 16.2, hasta: 29.4, solo: 'v'},
       {tipo: 'pais', pais: 'CHN', color: 'comunista', bando: 'China', desde: 1.7},
       {tipo: 'ruta', puntos: [[119.8, 25.43], [120.92, 24.8]], color: 'bloque', discontinua: true, flecha: false, forma: 'recta', trazo: 1.6, desde: 6.4, hasta: 11},
       {tipo: 'texto', en: [120.55, 25.35], texto: '≈ 130 km', tamano: 22, desde: 7.4, hasta: 11, v: {tamano: 14}},
       {tipo: 'pin', en: [118.35, 24.45], texto: 'Kinmen (Taiwán)', color: 'occidente_aliado', estilo: 'punto', desde: 7.8, hasta: 11, v: {texto: 'Kinmen', en: [118.5, 24.45]}},
-      {tipo: 'pin', en: [119.95, 26.16], texto: 'Matsu (Taiwán)', color: 'occidente_aliado', estilo: 'punto', desde: 8.2, hasta: 11},
-      {tipo: 'emblema', icono: 'fabrica', rotulo: 'TSMC', en: [121.02, 24.78], tamano: 0.45, desde: 11.6, hasta: 16},  // a tamaño 1 tapaba media pantalla en el plano cercano
+      {tipo: 'pin', en: [119.95, 26.16], texto: 'Matsu (Taiwán)', color: 'occidente_aliado', estilo: 'punto', desde: 8.2, hasta: 11, v: {texto: 'Matsu'}},  // entero pisaba «≈ 130 km»
+      {tipo: 'emblema', icono: 'fabrica', rotulo: 'TSMC', en: [121.02, 24.78], tamano: 0.3, desde: 11.6, hasta: 16,
+        v: {tamano: 0.25}},  // a tamaño 1 tapaba media pantalla en el plano cercano; a 0,45, aún un tercio (y en 9:16 más de la mitad del ancho)
       ...[[122.6, 24.6], [121.6, 26.0], [119.6, 23.2], [120.9, 21.4], [122.4, 22.6]].map((en, i) => ({tipo: 'zona', en, estilo: 'area', radioKm: 45,
         color: 'comunista', desde: +(16.6 + i * 0.25).toFixed(2), hasta: 23})),
       ...[[[122.9, 24.0], 200, 'destructor'], [[121.9, 26.3], 250, 'destructor'], [[119.3, 23.7], 70, 'destructor'], [[120.3, 21.3], 20, 'destructor'],
         [[123.4, 22.3], 330, 'portaaviones']].map(([en, rumbo, icono], i) => ({tipo: 'unidad', en, icono, rumbo, color: 'comunista', bandera: 'CHN',
         tamano: icono === 'portaaviones' ? 0.8 : 0.65, desde: +(17.4 + i * 0.3).toFixed(2), hasta: 23})),
-      {tipo: 'texto', en: [123.9, 21.5], texto: 'Maniobras del EPL (esquema)', tamano: 16, cursiva: true, desde: 18.4, hasta: 23, v: {tamano: 11, texto: 'Maniobras (esquema)', en: [121.7, 20.8]}},
+      {tipo: 'texto', en: [123.9, 23.2], texto: 'Maniobras del EPL (esquema)', tamano: 16, cursiva: true, desde: 18.4, hasta: 23, v: {tamano: 11, texto: 'Maniobras (esquema)', en: [121.2, 20.8]}},  // 16:9: en 21,5° N caía en la esquina borrosa
       {tipo: 'capa', capa: 'rutas-maritimas', filtro: {categorias: ['principal', 'media'], caja: [112, 14, 132, 32]}, estilo: {flechas: true}, revela: 2, desde: 23.2},
       {tipo: 'texto', en: [121.1, 20.6], texto: 'Canal de Bashi', tamano: 18, cursiva: true, desde: 24.0, hasta: 29, v: {tamano: 12}},
       ...paises(['JPN', 'PHL'], 'occidente_aliado', 29.2, {bando: 'Taiwán y vecinos'}, 0.3),
@@ -401,6 +425,8 @@ export const ESCENARIOS = [
       {tipo: 'pin', en: [123.0, 24.47], texto: 'Yonaguni · ≈ 110 km', color: 'occidente_aliado', estilo: 'punto', desde: 29.8, hasta: 35},
       {tipo: 'ficha', en: [127.77, 26.35], icono: 'avion', color: 'occidente', bandera: 'USA', desde: 30.4},
       {tipo: 'zona', en: [120.0, 24.6], estilo: 'objetivo', radioKm: 60, desde: 35.6},
+      // Cierre: el plano final no tenía nada que leer más que la diana.
+      {tipo: 'titulo', texto: 'El estrecho más vigilado', subtitulo: 'del Pacífico occidental', posicion: 'abajo', desde: 37.2, hasta: 40.9, v: {subtitulo: ''}},
     ],
     vertical: ['La isla es vertical: encaja de forma natural en 9:16 (Taiwán en el tercio central y Fujian asomando a la izquierda).',
       'Distancia del estrecho: la línea discontinua queda casi horizontal; el rótulo «≈ 130 km» encima, a 14 px.',
@@ -429,7 +455,8 @@ export const ESCENARIOS = [
       {tipo: 'establecer', dur: 6, centro: [10.5, 51.2], zoom: 5.3, rumbo: -20, cuenta: 'Alemania ocupada en cuatro zonas; Berlín, en cuatro sectores.',
         locucion: 'Alemania queda dividida en cuatro zonas de ocupación. Berlín, también.'},
       {tipo: 'deriva', dur: 6, centro: [18.5, 52], zoom: 5.1, rumbo: 10, cuenta: 'Polonia se desplaza al oeste: de las fronteras de 1938 a las de 1945.',
-        locucion: 'Polonia se desplaza hacia el oeste: pierde el este y gana el antiguo este de Alemania.'},
+        locucion: 'Polonia se desplaza hacia el oeste: pierde el este y gana el antiguo este de Alemania.',
+        v: {centro: [17.8, 52], zoom: 3.7}},  // 9:16: a zoom 4,3 no cabían las dos líneas (Oder-Neisse y Curzon) y sus rótulos salían cortados
       {tipo: 'acercar', dur: 5, centro: [34.2, 44.6], zoom: 7.0, hasta_centro: [34.16, 44.5], zoom_final: 7.3, rumbo: -15,
         cuenta: 'Yalta (febrero) y Potsdam (julio): las conferencias que trazaron el reparto.', locucion: 'El reparto se había pactado en Yalta, en Crimea, en febrero.'},
       {tipo: 'establecer', dur: 6, centro: [22, 48], zoom: 4.4, rumbo: 20, cuenta: 'La esfera soviética en Europa del Este.',
@@ -455,29 +482,31 @@ export const ESCENARIOS = [
       {tipo: 'hilera', puntos: [[11.5, 52.05], [12.15, 51.75], [12.85, 51.45], [13.6, 50.95]], n: 14, color: 'occidente_aliado', icono: 'soldado', bandera: 'USA', desde: 6.6, hasta: 12},
       {tipo: 'hilera', puntos: [[11.85, 52.3], [12.6, 51.95], [13.25, 51.7], [13.95, 51.2]], n: 14, color: 'comunista', icono: 'soldado', desde: 7.2, hasta: 12},
       {tipo: 'zona', en: [13.0, 51.56], estilo: 'objetivo', radioKm: 10, desde: 8.4, hasta: 12},
-      {tipo: 'texto', en: [11.6, 52.7], texto: 'Torgau · 25 abr. 1945', tamano: 20, desde: 8.6, hasta: 12, v: {tamano: 13, en: [12.2, 52.75]}},
+      {tipo: 'texto', en: [12.2, 51.2], texto: 'Torgau · 25 abr. 1945', tamano: 20, desde: 8.6, hasta: 12, v: {tamano: 13, en: [12.2, 52.75]}},  // 16:9: al sur de las hileras (al norte caía en la franja borrosa)
       {tipo: 'pais', pais: 'Zona soviética', epoca: 1945, color: 'comunista', bando: 'URSS y su zona', desde: 12.3},
       ...paises(['Zona británica', 'Zona estadounidense', 'Zona francesa', 'Protectorado del Sarre'], 'occidente_aliado', 12.7,
         {epoca: 1945, bando: 'Aliados occidentales y sus zonas'}, 0.2),
       // Sin textos «Zona soviética / estadounidense / francesa»: el nombre de cada zona ya lo pone el rótulo de la época y
       // salía dos veces (ZONA FRANCESA encima de «Zona francesa»).
       {tipo: 'zona', en: [13.4, 52.52], estilo: 'area', radioKm: 22, trama: true, color: 'occidente_aliado', color2: 'comunista', desde: 14.2},
-      {tipo: 'texto', en: [13.4, 53.05], texto: 'Berlín · cuatro sectores', tamano: 16, desde: 14.6, hasta: 18, v: {tamano: 11, texto: 'Berlín', en: [12.4, 53.0]}},
+      {tipo: 'texto', en: [13.9, 51.95], texto: 'Berlín · cuatro sectores', tamano: 16, desde: 14.6, hasta: 18, v: {tamano: 11, texto: 'Berlín', en: [12.4, 53.0]}},  // 16:9: al sureste; encima se mezclaba con ZONA SOVIÉTICA
       // Polonia: la de 1938 (gris) se funde con la de 1945 (esfera soviética).
       {tipo: 'pais', pais: 'Polonia', epoca: 1938, color: 'neutro', bando: 'Polonia en 1938', desde: 18.4, hasta: 20.8},
       {tipo: 'pais', pais: 'Polonia', epoca: 1945, color: 'comunista_esfera', bando: 'Esfera soviética', desde: 20.8},
       {tipo: 'ruta', puntos: [[14.3, 53.9], [14.6, 52.6], [14.75, 51.6], [14.85, 50.9]], color: 'bloque', discontinua: true, flecha: false, forma: 'recta', trazo: 1.6, desde: 21.4, hasta: 24},
-      {tipo: 'texto', en: [15.4, 53.4], texto: 'Oder-Neisse', tamano: 18, cursiva: true, desde: 21.8, hasta: 24, v: {tamano: 12, en: [17.8, 53.7]}},
-      {tipo: 'texto', en: [25.6, 52.6], texto: 'Línea Curzon', tamano: 18, cursiva: true, desde: 22.2, hasta: 24, v: {tamano: 12, en: [23.2, 51.8]}},
+      {tipo: 'texto', en: [15.4, 53.4], texto: 'Oder-Neisse', tamano: 18, cursiva: true, desde: 21.8, hasta: 24, v: {tamano: 12, en: [16.8, 53.2]}},
+      {tipo: 'texto', en: [25.6, 52.6], texto: 'Línea Curzon', tamano: 18, cursiva: true, desde: 22.2, hasta: 24, v: {tamano: 12, en: [22.3, 51.3]}},
       {tipo: 'pin', en: [34.16, 44.5], texto: 'Yalta · feb. 1945', color: 'bloque', estilo: 'pulso', desde: 24.4, hasta: 29},
-      {tipo: 'lider', nombre: 'Winston Churchill', rotulo: 'CHURCHILL', en: [33.75, 44.86], desde: 25.0},
-      {tipo: 'lider', nombre: 'Franklin D. Roosevelt', rotulo: 'ROOSEVELT', en: [34.2, 44.92], desde: 25.3},
-      {tipo: 'lider', nombre: 'Iósif Stalin', rotulo: 'STALIN', en: [34.65, 44.86], desde: 25.6},
+      // Fichas de líder a tamaño 0,25 y más separadas: a tamaño 1, en el plano cercano de Yalta, cada una tapaba media
+      // pantalla (en 9:16 solo se veía la de Stalin, cortada); a 0,45 aún se montaban y tapaban los apellidos.
+      {tipo: 'lider', nombre: 'Winston Churchill', rotulo: 'CHURCHILL', en: [33.6, 44.86], tamano: 0.25, desde: 25.0},
+      {tipo: 'lider', nombre: 'Franklin D. Roosevelt', rotulo: 'ROOSEVELT', en: [34.2, 44.92], tamano: 0.25, desde: 25.3},
+      {tipo: 'lider', nombre: 'Iósif Stalin', rotulo: 'STALIN', en: [34.8, 44.86], tamano: 0.25, desde: 25.6},
       ...paises(['Checoslovaquia', 'Hungría', 'Rumania', 'Bulgaria'], 'comunista_esfera', 29.4, {epoca: 1945, bando: 'Esfera soviética'}, 0.12),
       {tipo: 'pais', pais: 'Yugoslavia', epoca: 1945, color: 'neutro', bando: 'Yugoslavia (Tito)', desde: 30.4},
       {tipo: 'ruta', nombre: 'Telón de acero', puntos: [[14.55, 53.43], [13.77, 45.65]], color: 'bloque', discontinua: false, flecha: false, forma: 'recta', grosor: 5, trazo: 3, desde: 35.6},
       {tipo: 'texto', en: [6.0, 55.6], texto: '«De Stettin a Trieste»', tamano: 18, cursiva: true, desde: 37.0, hasta: 41.5,
-        v: {tamano: 12, texto: '«De Stettin a Trieste»', en: [17.0, 56.2]}},
+        v: {tamano: 12, texto: '«De Stettin a Trieste»', en: [14.6, 54.7]}},  // en [17, 56.2] salía cortado por la derecha
     ],
     vertical: ['El Elba (plano 2) corre en diagonal NO-SE: en 9:16 queda bien con rumbo 15 y las dos hileras en el tercio central.',
       'Cita de Churchill acortada a «De Stettin a Trieste».'],
@@ -522,26 +551,26 @@ export const ESCENARIOS = [
       ...fechas([[4.2, 5, '28 JUN 1914'], [5, 11, 'AGO 1914'], [11, 17, 'AGO–SEP 1914'], [17, 23, 'DIC 1914'], [23, 28, '1916'], [28, 33, '1915'], [33, 40, '1917–1918']]),
       {tipo: 'leyenda', desde: 5.4},
       {tipo: 'zona', en: [18.41, 43.86], estilo: 'objetivo', radioKm: 12, desde: 0.9, hasta: 5},
-      {tipo: 'texto', en: [18.41, 44.3], texto: '28 de junio de 1914', tamano: 20, desde: 1.4, hasta: 5, v: {tamano: 13}},
+      {tipo: 'texto', en: [18.41, 43.62], texto: '28 de junio de 1914', tamano: 20, desde: 1.4, hasta: 5, v: {tamano: 13, en: [18.41, 44.3]}},  // 16:9: bajo la diana (encima caía en la franja borrosa)
       ...paises(['Imperio alemán', 'Austria-Hungría'], 'adversario', 5.4, {epoca: 1914, bando: 'Potencias Centrales'}, 0.15),
       ...paises(['Francia', 'Reino Unido', 'Imperio ruso', 'Serbia', 'Montenegro', 'Bélgica'], 'occidente_aliado', 6.4, {epoca: 1914, bando: 'Entente'}, 0.08),
       ...paises(['España', 'Suiza', 'Países Bajos', 'Dinamarca', 'Noruega', 'Suecia'], 'neutral', 7.4, {epoca: 1914, bando: 'Neutrales'}, 0.05),
       {tipo: 'pais', pais: 'Imperio otomano', epoca: 1914, color: 'adversario', bando: 'Potencias Centrales', desde: 8.4},
-      {tipo: 'texto', en: [31.0, 40.6], texto: 'Desde nov. 1914', tamano: 16, desde: 8.6, hasta: 11, solo: 'h'},
+      {tipo: 'texto', en: [29.2, 41.9], texto: 'Desde nov. 1914', tamano: 16, desde: 8.6, hasta: 11, solo: 'h'},  // en [31, 40.6] salía cortado en la esquina borrosa
       {tipo: 'pais', pais: 'Reino de Italia', epoca: 1914, color: 'occidente_aliado', bando: 'Entente', desde: 9.4},
       {tipo: 'texto', en: [12.5, 43.6], texto: 'Desde 1915', tamano: 16, desde: 9.6, hasta: 11, v: {tamano: 11, texto: '1915', en: [13.5, 43.3]}},
       {tipo: 'ruta', puntos: [[6.2, 50.75], [5.0, 50.6], [3.6, 50.3], [2.9, 49.4]], estilo: 'ataque', anchoKm: 70, color: 'adversario', trazo: 3, desde: 11.6, hasta: 17.2},
       {tipo: 'zona', en: [3.2, 48.95], estilo: 'objetivo', radioKm: 35, desde: 14.6, hasta: 17.2},
-      {tipo: 'texto', en: [3.2, 48.55], texto: 'Marne · sept. 1914', tamano: 18, desde: 14.8, hasta: 17.2, v: {tamano: 12}},
+      {tipo: 'texto', en: [3.2, 48.55], texto: 'Marne · sept. 1914', tamano: 18, desde: 14.8, hasta: 17.2, v: {tamano: 12, texto: 'Marne', en: [3.4, 48.6]}},  // entero salía cortado por la izquierda
       {tipo: 'territorio', nombre: 'Bélgica ocupada', pais: 'Bélgica', epoca: 1914, color: 'adversario', bando: 'Potencias Centrales', direccion: 270, frente: [2.9, 51],
         avance: 1.6, desde: 17.0},
       {tipo: 'ruta', nombre: 'Frente occidental', puntos: [[2.75, 51.13], [2.88, 50.85], [2.78, 50.29], [3.0, 49.58], [3.32, 49.38], [4.03, 49.26], [5.38, 49.16],
         [5.54, 48.89], [6.05, 48.9], [6.6, 48.6], [7.0, 48.1], [7.17, 47.5]], color: 'bloque', discontinua: false, flecha: false, forma: 'recta', grosor: 5, trazo: 2.4, desde: 17.4},
       {tipo: 'hilera', puntos: [[2.55, 51.05], [2.6, 50.3], [2.8, 49.55], [3.9, 49.1], [5.2, 49.0]], n: 20, color: 'occidente_aliado', icono: 'soldado', bandera: 'FRA', desde: 18.4, hasta: 23},
       {tipo: 'hilera', puntos: [[3.05, 51.05], [3.05, 50.3], [3.35, 49.6], [4.1, 49.45], [5.5, 49.35]], n: 20, color: 'adversario', icono: 'soldado', desde: 18.9, hasta: 23},
-      {tipo: 'texto', en: [2.05, 49.3], texto: 'Frente occidental', tamano: 20, desde: 19.6, hasta: 23, v: {tamano: 13}},
+      {tipo: 'texto', en: [2.05, 49.3], texto: 'Frente occidental', tamano: 20, desde: 19.6, hasta: 23, v: {tamano: 13, en: [3.7, 48.75]}},  // en [2.05, 49.3] salía cortado por la izquierda
       {tipo: 'zona', en: [5.38, 49.16], estilo: 'objetivo', radioKm: 18, desde: 23.4, hasta: 28},
-      {tipo: 'texto', en: [5.38, 48.98], texto: 'Verdún · feb.–dic. 1916', tamano: 20, desde: 23.7, hasta: 28, v: {tamano: 13}},
+      {tipo: 'texto', en: [5.38, 48.98], texto: 'Verdún · feb.–dic. 1916', tamano: 20, desde: 23.7, hasta: 28, v: {tamano: 13, texto: 'Verdún · 1916', en: [5.3, 48.84]}},  // pisaba la diana y el frente
       {tipo: 'pais', pais: 'Bulgaria', epoca: 1914, color: 'adversario', bando: 'Potencias Centrales', desde: 28.4},
       {tipo: 'ruta', puntos: [[25.75, 39.85], [26.19, 40.05]], color: 'occidente_aliado', discontinua: true, forma: 'arco', trazo: 1.6, movil: 'barco', desde: 28.5, hasta: 33},
       {tipo: 'ruta', puntos: [[25.8, 40.05], [26.28, 40.24]], color: 'occidente_aliado', discontinua: true, forma: 'arco', trazo: 1.6, movil: 'barco', desde: 28.9, hasta: 33},
@@ -575,7 +604,8 @@ export const ESCENARIOS = [
     planos: [
       {tipo: 'establecer', dur: 5, centro: [15, 50], zoom: 3.9, rumbo: -10, cuenta: 'El Eje en 1939.', locucion: 'Septiembre de 1939.'},
       {tipo: 'acercar', dur: 5, centro: [19.5, 52], zoom: 5.2, hasta_centro: [20, 52], zoom_final: 5.5, rumbo: 15, cuenta: 'Polonia, repartida.',
-        locucion: 'Alemania invade Polonia. Dos semanas y media después entra la URSS por el este.'},
+        locucion: 'Alemania invade Polonia. Dos semanas y media después entra la URSS por el este.',
+        v: {centro: [21.5, 52], hasta_centro: [22, 52]}},  // 9:16: la parte soviética y la línea de 1939 quedaban fuera por la derecha
       {tipo: 'deriva', dur: 6, centro: [2.5, 48.5], zoom: 5.0, rumbo: -15, direccion: 250, cuenta: 'Francia cae en seis semanas (1940).',
         locucion: 'En 1940, Francia cae en seis semanas.'},
       {tipo: 'establecer', dur: 6, centro: [30, 53], zoom: 4.3, rumbo: 10, cuenta: 'Barbarroja: 22 de junio de 1941.',
@@ -601,16 +631,17 @@ export const ESCENARIOS = [
       {tipo: 'pais', pais: 'Reino Unido', epoca: 1938, color: 'occidente_aliado', bando: 'Aliados occidentales', desde: 12.4, hasta: 34.6, fundido: 0},
       {tipo: 'territorio', nombre: 'Polonia ocupada por Alemania (aprox.)', pais: 'Polonia', epoca: 1938, color: 'adversario', bando: 'Eje y territorio que controla',
         direccion: 90, limite: LINEA_1939, avance: 2.0, desde: 5.4, hasta: 34.6},
-      {tipo: 'territorio', nombre: 'Polonia ocupada por la URSS (aprox.)', pais: 'Polonia', epoca: 1938, color: 'neutro', bando: 'URSS (pacto con Alemania)',
+      {tipo: 'territorio', nombre: 'Polonia ocupada por la URSS (aprox.)', pais: 'Polonia', epoca: 1938, color: 'comunista_esfera', bando: 'URSS (pacto con Alemania)',
         direccion: 270, limite: LINEA_1939, avance: 1.6, desde: 7.6, hasta: 16.6},
-      {tipo: 'texto', en: [19.4, 50.2], texto: 'Sep. 1939 · reparto aprox.', tamano: 18, desde: 6.0, hasta: 10, v: {tamano: 12, texto: 'Sep. 1939 · reparto aprox.'}},
+      {tipo: 'texto', en: [19.4, 50.2], texto: 'Sep. 1939 · reparto aprox.', tamano: 18, desde: 6.0, hasta: 10, v: {tamano: 12, texto: 'Sep. 1939 · reparto aprox.', en: [21.3, 50.4]}},
       {tipo: 'ruta', puntos: [[5.6, 50.1], [4.95, 49.7], [3.2, 49.9], [1.8, 50.15]], estilo: 'ataque', anchoKm: 60, color: 'adversario', trazo: 2.4, desde: 10.4, hasta: 16},
       {tipo: 'territorio', nombre: 'Francia ocupada (aprox.)', pais: 'Francia', epoca: 1938, color: 'adversario', bando: 'Eje y territorio que controla', direccion: 180,
         frente: [2.5, 46.9], avance: 2.6, desde: 12.0, hasta: 34.6},
       {tipo: 'pais', pais: 'Francia', epoca: 1938, color: 'neutral', bando: 'Francia de Vichy', desde: 12.4, hasta: 34.6},
       {tipo: 'texto', en: [3.0, 45.6], texto: 'Francia de Vichy', tamano: 16, desde: 13.8, hasta: 16, v: {tamano: 11, en: [2.5, 45.6]}},
       ...paises(['URSS', 'Estonia', 'Letonia', 'Lituania'], 'comunista', 16.4, {epoca: 1938, bando: 'URSS (aliada desde 1941)', hasta: 34.6}, 0.05),
-      {tipo: 'territorio', nombre: 'Este de Polonia, soviético desde 1939 (aprox.)', pais: 'Polonia', epoca: 1938, color: 'occidente_aliado', bando: 'Aliados occidentales',
+      // El este de Polonia, soviético desde 1939, va con la URSS (antes salía en azul, con la leyenda de los aliados occidentales).
+      {tipo: 'territorio', nombre: 'Este de Polonia, soviético desde 1939 (aprox.)', pais: 'Polonia', epoca: 1938, color: 'comunista', bando: 'URSS (aliada desde 1941)',
         direccion: 270, limite: LINEA_1939, avance: 0, desde: 16.4, hasta: 34.6},
       // Aliados de Alemania que firmaron el Pacto Tripartito en 1940–1941.
       ...paises(['Rumania', 'Hungría', 'Bulgaria'], 'adversario', 16.6, {epoca: 1938, bando: 'Eje y territorio que controla', hasta: 34.6}, 0.1),
@@ -618,9 +649,11 @@ export const ESCENARIOS = [
       {tipo: 'ruta', puntos: [[23.7, 52.1], [27.6, 53.9], [32.0, 54.8], [36.2, 55.6]], estilo: 'ataque', anchoKm: 90, color: 'adversario', trazo: 3, desde: 17.5, hasta: 22},
       {tipo: 'ruta', puntos: [[23.0, 51.0], [26.2, 50.6], [30.3, 50.4]], estilo: 'ataque', anchoKm: 80, color: 'adversario', trazo: 3, desde: 17.8, hasta: 22},
       {tipo: 'zona', en: [44.5, 48.71], estilo: 'area', radioKm: 45, trama: true, color: 'adversario', desde: 22.4, hasta: 28},
-      {tipo: 'ruta', puntos: [[42.7, 49.55], [43.2, 49.1], [43.55, 48.72]], estilo: 'ataque', anchoKm: 40, color: 'occidente_aliado', trazo: 2.2, desde: 23.0, hasta: 28},
-      {tipo: 'ruta', puntos: [[44.6, 48.0], [44.0, 48.25], [43.6, 48.65]], estilo: 'ataque', anchoKm: 40, color: 'occidente_aliado', trazo: 2.2, desde: 23.3, hasta: 28},
-      {tipo: 'texto', en: [44.9, 49.3], texto: 'Stalingrado · nov. 1942', tamano: 20, desde: 23.8, hasta: 28, v: {tamano: 13, texto: 'Stalingrado · 1942', en: [44.2, 49.3]}},
+      // La tenaza de Stalingrado es soviética: de la familia roja, no el azul de los aliados occidentales. En rosa (esfera):
+      // en carmesí no se distinguiría de la URSS, que llena el plano.
+      {tipo: 'ruta', puntos: [[42.7, 49.55], [43.2, 49.1], [43.55, 48.72]], estilo: 'ataque', anchoKm: 40, color: 'comunista_esfera', trazo: 2.2, desde: 23.0, hasta: 28},
+      {tipo: 'ruta', puntos: [[44.6, 48.0], [44.0, 48.25], [43.6, 48.65]], estilo: 'ataque', anchoKm: 40, color: 'comunista_esfera', trazo: 2.2, desde: 23.3, hasta: 28},
+      {tipo: 'texto', en: [43.4, 48.15], texto: 'Stalingrado · nov. 1942', tamano: 20, desde: 23.8, hasta: 28, v: {tamano: 13, texto: 'Stalingrado · 1942', en: [43.8, 49.4]}},  // en 44,2° E salía cortado por la derecha  // 16:9: al sur del cerco (al noreste caía en la franja borrosa)
       ...[[-1.17, 49.42], [-0.87, 49.37], [-0.57, 49.34], [-0.4, 49.33], [-0.28, 49.3]].map((en, i) => ({tipo: 'ruta', puntos: [[-0.9, 50.62], en],
         color: 'occidente_aliado', discontinua: true, forma: 'arco', trazo: 2.2, movil: 'barco', tamanoMovil: 0.8, desde: +(28.6 + i * 0.2).toFixed(2), hasta: 34})),
       ...[[-1.17, 49.39, 'USA'], [-0.87, 49.34, 'USA'], [-0.57, 49.31, 'GBR'], [-0.4, 49.3, 'CAN'], [-0.28, 49.27, 'GBR']].map(([lon, lat, b], i) => ({tipo: 'ficha',
@@ -630,7 +663,7 @@ export const ESCENARIOS = [
       ...paises(['Reino Unido', 'Francia'], 'occidente_aliado', 34.6, {epoca: 1945, bando: 'Aliados occidentales'}, 0),
       {tipo: 'pais', pais: 'Alemania (zonas de ocupación)', epoca: 1945, color: 'neutral', bando: 'Alemania vencida (1945)', desde: 36.2},
       {tipo: 'ruta', puntos: [[7.0, 51.3], [9.4, 51.9], [11.6, 52.1]], estilo: 'ataque', anchoKm: 70, color: 'occidente_aliado', trazo: 2.6, desde: 34.8},
-      {tipo: 'ruta', puntos: [[15.6, 52.4], [14.6, 52.5], [13.6, 52.52]], estilo: 'ataque', anchoKm: 70, color: 'occidente_aliado', trazo: 2.2, desde: 35.2},
+      {tipo: 'ruta', puntos: [[15.6, 52.4], [14.6, 52.5], [13.6, 52.52]], estilo: 'ataque', anchoKm: 70, color: 'comunista', trazo: 2.2, desde: 35.2},  // el Ejército Rojo, desde el Óder
       {tipo: 'titulo', texto: '8 de mayo de 1945', subtitulo: 'Fin de la guerra en Europa', posicion: 'abajo', desde: 38.0, hasta: 40.6},
     ],
     vertical: ['Barbarroja (plano 4) en 9:16: las tres flechas apiladas de norte a sur.',
@@ -639,7 +672,7 @@ export const ESCENARIOS = [
       'Reparto de Polonia: la línea germano-soviética del 28-9-1939 (Pisa, Narew, Bug y San) está trazada a mano: aproximada, ±10–15 km.',
       'Francia ocupada: barrido recto hasta 46,9° N; la línea de demarcación real bajaba por la costa atlántica hasta España.',
       'Bálticos: independientes en 1939, anexionados por la URSS en 1940; aquí van con la URSS desde 1941.',
-      'Color de la URSS: gris en 1939–41 (pacto Mólotov-Ribbentrop) y verde (aliada) desde 1941.',
+      'Color de la URSS: rosa (esfera) en 1939–41, pacto Mólotov-Ribbentrop; carmesí (aliada) desde 1941.',
       'Rumanía, Hungría y Bulgaria: se unen al Pacto Tripartito entre noviembre de 1940 y marzo de 1941; Finlandia, cobeligerante, no se colorea.'],
     datos: ['Fronteras de 1941/1942 (máxima extensión del Eje): historical-basemaps no las trae.', 'Banderas históricas (Reich, URSS, Italia monárquica).'],
     verificacion: [{dato: 'Invasión de Polonia 1-9-1939; URSS 17-9-1939', fuente: 'Imperial War Museums'}, {dato: 'Barbarroja 22-6-1941', fuente: 'Imperial War Museums'},
@@ -688,7 +721,7 @@ export const ESCENARIOS = [
       {tipo: 'pais', pais: 'Laos', epoca: 1945, color: 'neutro', bando: 'Laos', desde: 1.6, hasta: 12.4},
       {tipo: 'pais', pais: 'Camboya', epoca: 1945, color: 'neutral', bando: 'Indochina francesa', desde: 2.0, hasta: 12.4},
       {tipo: 'zona', en: [103.02, 21.39], estilo: 'objetivo', radioKm: 14, desde: 6.4, hasta: 12},
-      {tipo: 'texto', en: [103.02, 21.22], texto: 'Dien Bien Phu · mayo 1954', tamano: 20, desde: 6.9, hasta: 12, v: {tamano: 13, texto: 'Dien Bien Phu · 1954'}},
+      {tipo: 'texto', en: [103.02, 21.08], texto: 'Dien Bien Phu · mayo 1954', tamano: 20, desde: 6.9, hasta: 12, v: {tamano: 13, texto: 'Dien Bien Phu · 1954', en: [103.02, 21.05]}},  // más abajo: pisaba la diana (16:9 y 9:16)
       {tipo: 'pais', pais: 'Vietnam del Norte', epoca: 1956, color: 'comunista_aliado', bando: 'Vietnam del Norte (RDV)', desde: 12.4},
       {tipo: 'pais', pais: 'Vietnam del Sur', epoca: 1956, color: 'occidente_aliado', bando: 'Vietnam del Sur', desde: 13.0},
       {tipo: 'pais', pais: 'Laos', epoca: 1956, color: 'neutro', bando: 'Laos', desde: 12.4},
@@ -701,15 +734,17 @@ export const ESCENARIOS = [
           v: {tamano: 13, texto: 'Vietnam\ndel Sur', en: [107.5, 14.9]}},
       ]),
       {tipo: 'ruta', nombre: 'Línea de demarcación', puntos: LINEA_17, color: 'bloque', discontinua: false, flecha: false, forma: 'recta', grosor: 5, trazo: 1.4, desde: 14.2},
-      {tipo: 'texto', en: [108.9, 17.35], texto: 'Paralelo 17 · provisional', tamano: 18, cursiva: true, desde: 14.8, hasta: 25, v: {tamano: 12, texto: 'Paralelo 17', en: [108.2, 17.35]}},
+      {tipo: 'texto', en: [108.9, 17.35], texto: 'Paralelo 17 · provisional', tamano: 18, cursiva: true, desde: 14.8, hasta: 25, v: {tamano: 12, texto: 'Paralelo 17', en: [107.8, 17.35]}},  // en 108,2° E rozaba el borde derecho
       {tipo: 'ruta', nombre: 'Éxodo por mar', puntos: [[106.85, 20.65], [107.6, 19.6], [108.2, 17.6], [109.6, 15.0], [109.8, 12.6], [109.4, 11.1], [108.0, 10.2], [107.2, 10.25]],
         color: 'occidente_aliado', discontinua: true, flecha: true, forma: 'recta', trazo: 5, movil: 'barco', desde: 19.2, hasta: 25.5, mar: true},
-      {tipo: 'texto', en: [109.4, 12.0], texto: 'Éxodo al sur · 1954–55', tamano: 18, desde: 20.2, hasta: 25.5, solo: 'h'},
-      {tipo: 'pin', en: [106.70, 10.78], texto: 'Saigón', color: 'occidente_aliado', estilo: 'capital', etiqueta: 'halo', desde: 25.6,
-        v: {hasta: 31.3}},  // En 9:16 el plano final aleja y el nombre pisaba «Vietnam del Sur» y Camboya.
-      {tipo: 'texto', en: [106.7, 10.25], texto: 'República de Vietnam · 1955', tamano: 18, desde: 26.2, hasta: 31, v: {tamano: 12, texto: 'República de Vietnam · 1955'}},
+      // En 9:16 el barco iba sin rótulo: nada decía qué era.
+      {tipo: 'texto', en: [109.4, 12.0], texto: 'Éxodo al sur · 1954–55', tamano: 18, desde: 20.2, hasta: 25.5, v: {tamano: 12, texto: 'Éxodo al sur', en: [107.5, 11.6]}},
+      {tipo: 'pin', en: [106.70, 10.78], texto: 'Saigón', color: 'occidente_aliado', estilo: 'capital', etiqueta: 'halo', desde: 25.6, hasta: 31.3},
+      // ↑ Solo en su plano: en 9:16 el plano final aleja y el nombre pisaba «Vietnam del Sur» y Camboya; en 16:9 caía sobre
+      // la línea de fuente y bajo el título final.
+      {tipo: 'texto', en: [106.7, 10.25], texto: 'República de Vietnam · 1955', tamano: 18, desde: 26.2, hasta: 31, v: {tamano: 12, texto: 'República de Vietnam · 1955', en: [106.4, 9.95]}},  // pisaba el punto de Saigón
       {tipo: 'ficha', en: [106.95, 11.15], icono: 'mando', color: 'occidente_aliado', bandera: 'USA', desde: 27.0, hasta: 31},
-      {tipo: 'texto', en: [107.35, 11.55], texto: 'Asesores de EE. UU.', tamano: 16, desde: 27.2, hasta: 31, v: {tamano: 11, en: [107.2, 12.2]}},
+      {tipo: 'texto', en: [107.35, 11.55], texto: 'Asesores de EE. UU.', tamano: 16, desde: 27.2, hasta: 31, v: {tamano: 11, texto: 'Asesores EE. UU.', en: [106.0, 12.4]}},  // en 107,2° E salía cortado; en 11,9° N pisaba «Saigón»
       {tipo: 'pais', pais: 'China', epoca: 1956, color: 'comunista', bando: 'China y la URSS (apoyo al Norte)', desde: 31.4},
       {tipo: 'ruta', puntos: [[108.3, 22.8], [106.6, 21.3]], color: 'comunista_aliado', discontinua: true, forma: 'arco', trazo: 1.6, desde: 32.2, hasta: 37},
       // Un solo rótulo de dos líneas: separados, las dos líneas se pisaban.
@@ -748,7 +783,8 @@ export const ESCENARIOS = [
         locucion: 'En agosto se fija la frontera con Polonia. Leópolis, polaca hasta 1939, queda del lado soviético.'},
       {tipo: 'acercar', dur: 6, centro: [34.3, 44.9], zoom: 6.6, hasta_centro: [34.2, 44.7], zoom_final: 6.9, rumbo: -12,
         cuenta: 'Crimea: Yalta, febrero de 1945; aún rusa (hasta 1954).', locucion: 'Crimea, donde se reúnen Stalin, Roosevelt y Churchill, todavía no es ucraniana.'},
-      {tipo: 'establecer', dur: 6, centro: [32.5, 47.6], zoom: 5.0, rumbo: 10, cuenta: 'Las ciudades liberadas y destruidas.',
+      // Más abierto (antes zoom 5,0 en [32,5, 47,6]): Kiev y Járkov caían en la franja borrosa de arriba.
+      {tipo: 'establecer', dur: 6, centro: [32.5, 47.8], zoom: 4.6, rumbo: 10, cuenta: 'Las ciudades liberadas y destruidas.',
         locucion: 'Kiev, Járkov, Odesa, Sebastopol: liberadas, pero en ruinas.'},
       {tipo: 'alejar', dur: 7, centro: [31, 49], zoom: 4.5, zoom_final: 4.2, rumbo: -10, cuenta: 'Octubre de 1945: miembro fundador de la ONU.',
         locucion: 'Y en octubre, la RSS de Ucrania es miembro fundador de las Naciones Unidas.'},
@@ -761,13 +797,15 @@ export const ESCENARIOS = [
       {tipo: 'epoca', anio: 1945, desde: 11.2, fundido: 1.8},
       {tipo: 'fecha', texto: '', desde: 4.2, fundido: 0.4},
       {tipo: 'leyenda', desde: 1.2},
-      // 'URSS' incluye la RSS de Ucrania: va antes para que el naranja de Ucrania se pinte encima (gana el último).
-      {tipo: 'pais', pais: 'URSS', epoca: 1945, color: 'comunista_esfera', bando: 'Resto de la URSS', desde: 1.6},
-      {tipo: 'pais', pais: 'RSS de Ucrania', epoca: 1945, color: 'comunista', bando: 'RSS de Ucrania', desde: 0.8},
+      // 'URSS' incluye la RSS de Ucrania. Encima se pinta el que entra MÁS TARDE (geo.ts, pintarEncima: manda `desde`, no el
+      // orden de la lista): con la URSS en 1,6 s y Ucrania en 0,8 s, Ucrania salía rosa toda la pieza, igual que el resto.
+      {tipo: 'pais', pais: 'URSS', epoca: 1945, color: 'comunista_esfera', bando: 'Resto de la URSS', desde: 0.8},
+      {tipo: 'pais', pais: 'RSS de Ucrania', epoca: 1945, color: 'comunista', bando: 'RSS de Ucrania', desde: 1.2},
       ...paises(['Polonia', 'Rumania', 'Hungría', 'Checoslovaquia'], 'neutral', 2.2, {epoca: 1945, bando: 'Vecinos'}, 0.1),
       {tipo: 'pais', pais: 'URSS', epoca: 1938, color: 'comunista_esfera', bando: 'Resto de la URSS', desde: 6.4, hasta: 11.2},
       ...paises(['Polonia', 'Rumania', 'Checoslovaquia'], '#C7B299', 6.4, {epoca: 1938, bando: 'Polonia, Rumanía y Checoslovaquia (1938)', hasta: 11.2}, 0),
-      {tipo: 'texto', en: [24.6, 50.6], texto: 'Polonia hasta 1939', tamano: 18, desde: 7.6, hasta: 11.6, v: {tamano: 12}},
+      {tipo: 'texto', en: [24.8, 50.15], texto: 'Polonia hasta 1939', tamano: 18, desde: 7.6, hasta: 11.6, v: {tamano: 12, en: [25.4, 50.6]}},
+      // ↑ 16:9: en 50,6° N caía en la franja borrosa; 9:16: en 24,6° E salía cortado por la izquierda.
       {tipo: 'texto', en: [25.9, 48.05], texto: 'Rumanía hasta 1940', tamano: 18, desde: 8.2, hasta: 11.6, v: {tamano: 12}},
       {tipo: 'texto', en: [23.25, 48.15], texto: 'De Checoslovaquia, 1945', tamano: 18, desde: 12.6, hasta: 17, v: {tamano: 12, texto: 'Checoslovaquia · 1945', en: [23.2, 47.75]}},
       {tipo: 'pin', en: [22.29, 48.62], texto: 'Úzhgorod', color: 'bloque', estilo: 'punto', desde: 13.0, hasta: 17},
@@ -813,7 +851,8 @@ export const ESCENARIOS = [
         locucion: 'En el Donbás, el frente avanza kilómetro a kilómetro.'},
       {tipo: 'establecer', dur: 6, centro: [36.0, 50.4], zoom: 6.0, rumbo: 10, cuenta: 'La guerra de drones.', locucion: 'Y por encima, drones: cada noche, en las dos direcciones.'},
       {tipo: 'acercar', dur: 6, centro: [34.2, 47.3], zoom: 6.6, hasta_centro: [34.4, 47.3], zoom_final: 6.9, rumbo: -15,
-        cuenta: 'Energía: la central de Zaporiyia (ocupada) y la presa de Kajovka (destruida).', locucion: 'La energía es otro frente: la mayor central nuclear de Europa, ocupada; la presa de Kajovka, destruida.'},
+        cuenta: 'Energía: la central de Zaporiyia (ocupada) y la presa de Kajovka (destruida).', locucion: 'La energía es otro frente: la mayor central nuclear de Europa, ocupada; la presa de Kajovka, destruida.',
+        v: {centro: [33.9, 47.2], hasta_centro: [34.0, 47.2]}},  // 9:16: la diana de Kajovka salía cortada por la izquierda
       {tipo: 'deriva', dur: 6, centro: [32.3, 45.0], zoom: 5.5, rumbo: 20, direccion: 200, cuenta: 'Mar Negro: el corredor del grano y la flota rusa replegada.',
         locucion: 'En el mar Negro, Ucrania reabrió su corredor de exportación y la flota rusa se replegó al este.', v: {centro: [35.2, 45.0]}},
       {tipo: 'alejar', dur: 6, centro: [27, 49.5], zoom: 4.6, zoom_final: 4.3, rumbo: -10, cuenta: 'El apoyo occidental entra por Polonia.',
@@ -837,16 +876,21 @@ export const ESCENARIOS = [
         rotuloFecha: true, desde: 6.4},
       {tipo: 'cifra', valor: 19.6, decimales: 1, prefijo: '≈ ', sufijo: ' %', etiqueta: 'del país ocupado, Crimea incluida (aprox.)', posicion: 'derecha', desde: 9.4, hasta: 12.2,
         crece: 1.0, v: {posicion: 'centro', etiqueta: 'ocupado, con Crimea (aprox.)'}},
-      {tipo: 'texto', en: [34.65, 45.45], texto: 'Crimea · ocupada desde 2014', tamano: 18, desde: 8.6, hasta: 12, v: {tamano: 12, texto: 'Crimea · 2014', en: [36.1, 45.45]}},
+      {tipo: 'texto', en: [35.5, 45.85], texto: 'Crimea · ocupada desde 2014', tamano: 18, desde: 8.6, hasta: 12, v: {tamano: 12, texto: 'Crimea · 2014', en: [36.1, 45.45]}},  // 16:9: más al noreste; en [34,65, 45,45] lo tapaba la leyenda
       {tipo: 'hilera', puntos: paralela(FRENTE_DONBAS, -7), n: 10, color: 'adversario', icono: 'soldado', bandera: 'RUS', desde: 12.4, hasta: 18},
       {tipo: 'hilera', puntos: paralela(FRENTE_DONBAS, 7), n: 10, color: 'occidente_aliado', icono: 'soldado', bandera: 'UKR', desde: 12.8, hasta: 18},
-      {tipo: 'pin', en: [37.56, 48.72], texto: 'Kramatorsk', color: 'occidente_aliado', estilo: 'punto', desde: 13.6, hasta: 18},
+      {tipo: 'pin', en: [37.56, 48.72], texto: 'Kramatorsk', color: 'occidente_aliado', estilo: 'punto', desde: 13.6, hasta: 18, solo: 'h'},
+      // 9:16: el rótulo bajo el punto quedaba detrás de la hilera ucraniana; va al noroeste, lejos del frente.
+      {tipo: 'pin', nombre: 'Kramatorsk', en: [37.56, 48.72], texto: '', etiqueta: 'ninguna', color: 'occidente_aliado', estilo: 'punto', desde: 13.6, hasta: 18, solo: 'v'},
+      {tipo: 'texto', en: [37.05, 49.12], texto: 'Kramatorsk', tamano: 12, desde: 13.6, hasta: 18, solo: 'v'},
       ...[[[36.6, 51.3], [36.25, 50.05]], [[37.4, 51.0], [36.5, 50.1]], [[35.6, 51.6], [34.85, 50.95]]].map((puntos, i) => ({tipo: 'ruta', puntos, color: 'adversario',
         discontinua: true, flecha: false, forma: 'arco', trazo: 2.4, movil: 'shahed', desde: +(18.4 + i * 0.35).toFixed(2), hasta: 24})),
       ...[[[35.2, 50.3], [36.6, 50.62]], [[34.9, 50.7], [36.19, 51.70]]].map((puntos, i) => ({tipo: 'ruta', puntos, color: 'occidente_aliado',
         discontinua: true, flecha: false, forma: 'arco', trazo: 2.4, movil: 'dron-ala', desde: +(19.6 + i * 0.35).toFixed(2), hasta: 24})),
+      // El plano de los drones no tenía nada que leer.
+      {tipo: 'texto', en: [35.1, 49.85], texto: 'Guerra de drones', tamano: 18, desde: 19.0, hasta: 24, v: {tamano: 12, en: [35.8, 49.75]}},
       {tipo: 'ficha', en: [34.59, 47.51], icono: 'nuclear', color: 'adversario', bandera: 'RUS', desde: 24.6, hasta: 30},
-      {tipo: 'texto', en: [34.0, 47.85], texto: 'Zaporiyia · ocupada', tamano: 18, desde: 25.0, hasta: 30, v: {tamano: 12, texto: 'Central nuclear (ocupada)'}},
+      {tipo: 'texto', en: [34.0, 47.85], texto: 'Zaporiyia · ocupada', tamano: 18, desde: 25.0, hasta: 30, v: {tamano: 12, texto: 'Central nuclear (ocupada)', en: [33.7, 48.15]}},  // más al norte: pisaba la ficha
       {tipo: 'zona', en: [33.37, 46.78], estilo: 'objetivo', radioKm: 18, desde: 25.8, hasta: 30},
       {tipo: 'texto', en: [33.1, 46.45], texto: 'Presa de Kajovka · 2023', tamano: 18, desde: 26.2, hasta: 30, v: {tamano: 12, texto: 'Kajovka · 2023', en: [34.25, 46.45]}},
       {tipo: 'trafico', puntos: [[30.85, 46.35], [30.75, 45.9], [30.2, 45.2], [29.7, 44.3], [29.0, 43.3], [28.9, 42.3], [29.1, 41.3]], vuelta: 26, anchoKm: 18,
@@ -890,7 +934,8 @@ export const ESCENARIOS = [
       {tipo: 'deriva', dur: 6, centro: [21, 49], zoom: 4.6, rumbo: 10, cuenta: '1 de julio de 1991: se disuelve el Pacto de Varsovia.',
         locucion: 'En julio de 1991 se disuelve el Pacto de Varsovia: el bloque del Este deja de existir como alianza.'},
       {tipo: 'acercar', dur: 5, centro: [33.0, 53.5], zoom: 3.7, hasta_centro: [34.5, 54.0], zoom_final: 4.0, rumbo: -10,
-        cuenta: 'Agosto de 1991: el golpe fallido en Moscú.', locucion: 'En agosto, un golpe de Estado en Moscú fracasa en tres días.'},
+        cuenta: 'Agosto de 1991: el golpe fallido en Moscú.', locucion: 'En agosto, un golpe de Estado en Moscú fracasa en tres días.',
+        v: {centro: [35.5, 54.0], hasta_centro: [36.5, 54.3]}},  // en 9:16 Moscú quedaba en el borde y su rótulo, cortado
       {tipo: 'alejar', dur: 7, centro: [50, 52], zoom: 3.0, zoom_final: 2.7, rumbo: -5, inclinacion: 45,
         cuenta: '26 de diciembre de 1991: la URSS se disuelve; termina la Guerra Fría.', locucion: 'Y el 26 de diciembre, la Unión Soviética deja de existir. La Guerra Fría ha terminado.',
         v: {zoom: 2.3, zoom_final: 2.1}},
@@ -913,7 +958,9 @@ export const ESCENARIOS = [
       {tipo: 'texto', en: [10.6, 50.1], texto: 'Alemania reunificada', tamano: 18, desde: 12.0, hasta: 17, v: {tamano: 12}},
       ...paises(['Polonia', 'Checoslovaquia', 'Hungría', 'Rumania', 'Bulgaria'], 'comunista_esfera', 17.2, {epoca: 1960, bando: 'Antiguo Pacto de Varsovia', hasta: 28}, 0.1),
       {tipo: 'texto', en: [21.5, 46.4], texto: 'Fin del Pacto de Varsovia', tamano: 18, desde: 18.0, hasta: 23, v: {tamano: 12, texto: 'Fin del Pacto', en: [22.5, 51.3]}},
-      {tipo: 'pin', en: [37.62, 55.75], texto: 'Moscú · golpe fallido', color: 'bloque', estilo: 'pulso', desde: 23.4, hasta: 28},
+      {tipo: 'pin', en: [37.62, 55.75], texto: 'Moscú · golpe fallido', color: 'bloque', estilo: 'pulso', desde: 23.4, hasta: 28, v: {texto: 'Moscú'}},
+      // 9:16: en dos líneas, el rótulo del pin rodeaba el punto; «Golpe fallido» va aparte, al suroeste.
+      {tipo: 'texto', en: [35.0, 53.4], texto: 'Golpe fallido', tamano: 13, desde: 23.8, hasta: 28, solo: 'v'},
       {tipo: 'pais', pais: 'Rusia', epoca: 1994, color: 'comunista', bando: 'Rusia', desde: 28},
       ...paises(EX_URSS, 'comunista_esfera', 28, {epoca: 1994, bando: 'Las otras 14 repúblicas'}, 0),
       {tipo: 'titulo', texto: 'Fin de la Guerra Fría', subtitulo: '26 de diciembre de 1991: la URSS deja de existir', posicion: 'abajo', desde: 30.4, hasta: 34.8,
@@ -943,7 +990,8 @@ export const ESCENARIOS = [
       {tipo: 'establecer', dur: 6, centro: [75, 55], zoom: 2.4, rumbo: 0, inclinacion: 40, cuenta: 'La URSS en enero de 1991: quince repúblicas.',
         locucion: 'Enero de 1991. La Unión Soviética son quince repúblicas gobernadas desde Moscú.', v: {centro: [62, 52], zoom: 1.8}},
       {tipo: 'acercar', dur: 6, centro: [33.0, 53.5], zoom: 3.7, hasta_centro: [34.5, 54.0], zoom_final: 4.0, rumbo: -10,
-        cuenta: 'Agosto de 1991: el golpe fallido en Moscú.', locucion: 'En agosto, un golpe contra Gorbachov fracasa en tres días. El centro se hunde.'},
+        cuenta: 'Agosto de 1991: el golpe fallido en Moscú.', locucion: 'En agosto, un golpe contra Gorbachov fracasa en tres días. El centro se hunde.',
+        v: {centro: [35.5, 54.0], hasta_centro: [36.5, 54.3]}},  // en 9:16 Moscú quedaba en el borde y su rótulo, cortado
       {tipo: 'establecer', dur: 5, centro: [24.5, 57], zoom: 5.6, rumbo: 10, cuenta: 'Septiembre de 1991: Moscú reconoce la independencia de los países bálticos.',
         locucion: 'En septiembre, Moscú reconoce la independencia de Estonia, Letonia y Lituania.'},
       {tipo: 'deriva', dur: 6, centro: [31.5, 48.8], zoom: 5.0, rumbo: -10, cuenta: '1 de diciembre de 1991: Ucrania vota la independencia.',
@@ -969,10 +1017,10 @@ export const ESCENARIOS = [
       ...paises(['Bielorrusia'], 'comunista', 1.15, {epoca: 1994, bando: 'Unión Soviética', hasta: 23.4}),
       ...paises(['Moldavia', 'Georgia', 'Armenia', 'Azerbaiyán', 'Kazajistán', 'Uzbekistán', 'Turkmenistán', 'Kirguistán', 'Tayikistán'], 'comunista', 1.2,
         {epoca: 1994, bando: 'Unión Soviética', hasta: 28.4}, 0.04),
-      {tipo: 'pin', en: [37.62, 55.75], texto: 'Moscú · golpe fallido', color: 'bloque', estilo: 'pulso', desde: 6.6, hasta: 12},
-      {tipo: 'texto', en: [30.5, 51.6], texto: 'Golpe contra Gorbachov', tamano: 20, desde: 7.4, hasta: 12, v: {tamano: 13, texto: 'Golpe fallido', en: [33.5, 52.6]}},
+      {tipo: 'pin', en: [37.62, 55.75], texto: 'Moscú · golpe fallido', color: 'bloque', estilo: 'pulso', desde: 6.6, hasta: 12, v: {texto: 'Moscú'}},  // «Golpe fallido» ya lo dice el texto de abajo
+      {tipo: 'texto', en: [30.5, 51.6], texto: 'Golpe contra Gorbachov', tamano: 20, desde: 7.4, hasta: 12, v: {tamano: 13, texto: 'Golpe fallido', en: [34.0, 52.6]}},
       ...paises(['Estonia', 'Letonia', 'Lituania'], 'comunista_esfera', 12.4, {epoca: 1994, bando: 'Repúblicas ya independientes'}, 0.15),
-      {tipo: 'texto', en: [21.2, 57.6], texto: 'Independencia reconocida', tamano: 18, desde: 13.2, hasta: 17, v: {tamano: 12, texto: 'Independientes', en: [23.8, 57.9]}},
+      {tipo: 'texto', en: [21.2, 57.6], texto: 'Independencia reconocida', tamano: 18, desde: 13.2, hasta: 17, v: {tamano: 12, texto: 'Independientes', en: [25.2, 57.75]}},  // en 23,8° E salía cortado por la izquierda
       ...paises(['Ucrania'], 'comunista_esfera', 17.4, {epoca: 1994, bando: 'Repúblicas ya independientes'}),
       {tipo: 'cifra', valor: 90, prefijo: '≈ ', sufijo: ' %', etiqueta: 'votó «sí» a la independencia de Ucrania (1 dic. 1991)', posicion: 'derecha', desde: 18.4, hasta: 22.6,
         crece: 1.0, v: {posicion: 'centro', etiqueta: 'votó por la independencia'}},

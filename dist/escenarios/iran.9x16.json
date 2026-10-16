@@ -26,7 +26,10 @@
   "vineta": 0.45,
   "desenfoque": 0.6,
   "etalonaje": 0,
-  "idioma": "es"
+  "idioma": "es",
+  "ocultarRotulos": [
+   "SYR"
+  ]
  },
  "fuente": "Natural Earth · Petróleo: EIA (2025)",
  "preset": null,
@@ -62,8 +65,8 @@
    "id": "k2",
    "t": 6,
    "centro": [
-    40.2,
-    25
+    41.5,
+    26.5
    ],
    "zoom": 3.5,
    "rumbo": -20,
@@ -76,8 +79,8 @@
    "id": "k3",
    "t": 12.99,
    "centro": [
-    41.91497,
-    20.65867
+    43.21497,
+    22.20887
    ],
    "zoom": 3.56,
    "rumbo": -22.1,
@@ -143,10 +146,10 @@
    "id": "k8",
    "t": 25,
    "centro": [
-    46.5,
-    31.5
+    43.5,
+    32.5
    ],
-   "zoom": 3.7,
+   "zoom": 3.3,
    "rumbo": -15,
    "inclinacion": 62,
    "curva": "lineal",
@@ -157,10 +160,10 @@
    "id": "k9",
    "t": 30.99,
    "centro": [
-    46.5,
-    31.5
+    43.5,
+    32.5
    ],
-   "zoom": 3.97,
+   "zoom": 3.57,
    "rumbo": -19.49,
    "inclinacion": 62,
    "curva": "lineal",
@@ -170,8 +173,8 @@
    "id": "k10",
    "t": 31,
    "centro": [
-    53,
-    24.8
+    52.4,
+    25.2
    ],
    "zoom": 4.4,
    "rumbo": 20,
@@ -184,8 +187,8 @@
    "id": "k11",
    "t": 36.99,
    "centro": [
-    55.16378,
-    24.08303
+    54.56378,
+    24.48533
    ],
    "zoom": 4.46,
    "rumbo": 18.2,
@@ -223,7 +226,7 @@
  ],
  "elementos": [
   {
-   "id": "e00a3",
+   "id": "e00a4",
    "desde": 0.4,
    "hasta": 4,
    "oculto": false,
@@ -235,7 +238,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00a4",
+   "id": "e00a5",
    "desde": 4.2,
    "hasta": 6,
    "oculto": false,
@@ -245,7 +248,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e00a5",
+   "id": "e00a6",
    "desde": 6,
    "hasta": 13,
    "oculto": false,
@@ -255,7 +258,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e00a6",
+   "id": "e00a7",
    "desde": 13,
    "hasta": 19,
    "oculto": false,
@@ -265,7 +268,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e00a7",
+   "id": "e00a8",
    "desde": 19,
    "hasta": 25,
    "oculto": false,
@@ -275,7 +278,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e00a8",
+   "id": "e00a9",
    "desde": 25,
    "hasta": 31,
    "oculto": false,
@@ -285,7 +288,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e00a9",
+   "id": "e00aa",
    "desde": 31,
    "hasta": 37,
    "oculto": false,
@@ -295,7 +298,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e00aa",
+   "id": "e00ab",
    "desde": 37,
    "hasta": 43,
    "oculto": false,
@@ -305,9 +308,9 @@
    "fundido": 0.25
   },
   {
-   "id": "e00ab",
+   "id": "e00ac",
    "desde": 1.2,
-   "hasta": null,
+   "hasta": 38.4,
    "oculto": false,
    "tipo": "leyenda",
    "nombre": "Leyenda",
@@ -328,7 +331,7 @@
    ]
   },
   {
-   "id": "e00ac",
+   "id": "e00ad",
    "desde": 0.8,
    "hasta": null,
    "oculto": false,
@@ -343,7 +346,7 @@
    "bando": "Irán y su red de aliados"
   },
   {
-   "id": "e00ad",
+   "id": "e00ae",
    "desde": 6.6,
    "hasta": 11.2,
    "oculto": false,
@@ -358,17 +361,17 @@
    "bando": "Irán y su red de aliados"
   },
   {
-   "id": "e00ae",
+   "id": "e00af",
    "desde": 10.2,
    "hasta": 13,
    "oculto": false,
    "tipo": "texto",
-   "nombre": "Cae Asad",
+   "nombre": "Siria: cae Asad",
    "en": [
-    38.1,
-    37.5
+    39,
+    35.4
    ],
-   "texto": "Cae Asad",
+   "texto": "Siria: cae Asad",
    "tamano": 12,
    "color": "#3E362F",
    "mayusculas": true,
@@ -377,7 +380,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00af",
+   "id": "e00ag",
    "desde": 7,
    "hasta": 13,
    "oculto": false,
@@ -395,15 +398,15 @@
    "trama": true
   },
   {
-   "id": "e00ag",
+   "id": "e00ah",
    "desde": 7.2,
    "hasta": 13,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Hezbolá",
    "en": [
-    34.8,
-    32.8
+    33.9,
+    32.3
    ],
    "texto": "Hezbolá",
    "tamano": 12,
@@ -414,7 +417,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00ah",
+   "id": "e00ai",
    "desde": 7.6,
    "hasta": 13,
    "oculto": false,
@@ -432,15 +435,15 @@
    "trama": true
   },
   {
-   "id": "e00ai",
+   "id": "e00aj",
    "desde": 7.8,
    "hasta": 13,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Milicias en Irak",
    "en": [
-    42.7,
-    30.2
+    43,
+    30
    ],
    "texto": "Milicias en Irak",
    "tamano": 12,
@@ -451,7 +454,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00aj",
+   "id": "e00ak",
    "desde": 8.4,
    "hasta": 13,
    "oculto": false,
@@ -469,7 +472,7 @@
    "trama": true
   },
   {
-   "id": "e00ak",
+   "id": "e00al",
    "desde": 8.6,
    "hasta": 13,
    "oculto": false,
@@ -488,7 +491,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00al",
+   "id": "e00am",
    "desde": 13.2,
    "hasta": 25,
    "oculto": false,
@@ -535,7 +538,7 @@
    "fundido": 0.8
   },
   {
-   "id": "e00am",
+   "id": "e00an",
    "desde": 13.6,
    "hasta": 19,
    "oculto": false,
@@ -554,7 +557,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00an",
+   "id": "e00ao",
    "desde": 14.6,
    "hasta": 18.6,
    "oculto": false,
@@ -571,7 +574,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00ao",
+   "id": "e00ap",
    "desde": 19.6,
    "hasta": 31,
    "oculto": false,
@@ -588,7 +591,7 @@
    "fundido": 0.5
   },
   {
-   "id": "e00ap",
+   "id": "e00aq",
    "desde": 20,
    "hasta": 31,
    "oculto": false,
@@ -605,7 +608,7 @@
    "fundido": 0.5
   },
   {
-   "id": "e00aq",
+   "id": "e00ar",
    "desde": 20.4,
    "hasta": 31,
    "oculto": false,
@@ -622,7 +625,7 @@
    "fundido": 0.5
   },
   {
-   "id": "e00ar",
+   "id": "e00as",
    "desde": 19.8,
    "hasta": 25,
    "oculto": false,
@@ -641,7 +644,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00as",
+   "id": "e00at",
    "desde": 20.2,
    "hasta": 25,
    "oculto": false,
@@ -660,7 +663,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00at",
+   "id": "e00au",
    "desde": 20.6,
    "hasta": 25,
    "oculto": false,
@@ -679,7 +682,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00au",
+   "id": "e00av",
    "desde": 25.4,
    "hasta": null,
    "oculto": false,
@@ -694,7 +697,7 @@
    "bando": "Israel, EE. UU. y bases del Golfo"
   },
   {
-   "id": "e00av",
+   "id": "e00aw",
    "desde": 26,
    "hasta": 31,
    "oculto": false,
@@ -702,8 +705,8 @@
    "nombre": "Ruta",
    "puntos": [
     [
-     34.9,
-     31.6
+     35.18,
+     32.66
     ],
     [
      51.73,
@@ -722,7 +725,7 @@
    "tamanoMovil": 1
   },
   {
-   "id": "e00aw",
+   "id": "e00ax",
    "desde": 26.4,
    "hasta": 31,
    "oculto": false,
@@ -730,8 +733,8 @@
    "nombre": "Ruta",
    "puntos": [
     [
-     34.9,
-     31.6
+     35.18,
+     32.66
     ],
     [
      50.99,
@@ -750,7 +753,7 @@
    "tamanoMovil": 1
   },
   {
-   "id": "e00ax",
+   "id": "e00ay",
    "desde": 26.6,
    "hasta": 31,
    "oculto": false,
@@ -769,7 +772,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00ay",
+   "id": "e00az",
    "desde": 31.4,
    "hasta": null,
    "oculto": false,
@@ -791,7 +794,7 @@
    "bandera": "USA"
   },
   {
-   "id": "e00az",
+   "id": "e00b0",
    "desde": 31.8,
    "hasta": null,
    "oculto": false,
@@ -813,7 +816,7 @@
    "bandera": "USA"
   },
   {
-   "id": "e00b0",
+   "id": "e00b1",
    "desde": 32.2,
    "hasta": 37,
    "oculto": false,
@@ -836,7 +839,7 @@
    "bandera": "USA"
   },
   {
-   "id": "e00b1",
+   "id": "e00b2",
    "desde": 32.5,
    "hasta": 37,
    "oculto": false,
@@ -859,7 +862,7 @@
    "bandera": "USA"
   },
   {
-   "id": "e00b2",
+   "id": "e00b3",
    "desde": 32.6,
    "hasta": 37,
    "oculto": false,
@@ -887,7 +890,7 @@
    "tamanoMovil": 1
   },
   {
-   "id": "e00b3",
+   "id": "e00b4",
    "desde": 34,
    "hasta": 37,
    "oculto": false,
@@ -904,7 +907,7 @@
    "fundido": 0.5
   },
   {
-   "id": "e00b4",
+   "id": "e00b5",
    "desde": 31.6,
    "hasta": 37,
    "oculto": false,
@@ -923,15 +926,15 @@
    "fundido": 0.4
   },
   {
-   "id": "e00b5",
+   "id": "e00b6",
    "desde": 32,
    "hasta": 36.4,
    "oculto": false,
    "tipo": "texto",
    "nombre": "V Flota",
    "en": [
-    51.6,
-    26.4
+    51.7,
+    26.7
    ],
    "texto": "V Flota",
    "tamano": 12,
@@ -939,6 +942,18 @@
    "mayusculas": true,
    "cursiva": false,
    "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e00b7",
+   "desde": 38.4,
+   "hasta": 42.6,
+   "oculto": false,
+   "tipo": "titulo",
+   "nombre": "Título",
+   "texto": "El escudo, roto",
+   "subtitulo": "Ormuz sigue en sus manos",
+   "posicion": "abajo",
    "fundido": 0.4
   }
  ]

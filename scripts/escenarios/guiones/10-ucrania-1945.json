@@ -51,8 +51,8 @@
      "0.0 s · epoca: 1945",
      "4.2 s · fecha: ",
      "1.2 s · leyenda: ",
-     "1.6 s · pais (comunista_esfera): URSS — Resto de la URSS",
-     "0.8 s · pais (comunista): RSS de Ucrania — RSS de Ucrania",
+     "0.8 s · pais (comunista_esfera): URSS — Resto de la URSS",
+     "1.2 s · pais (comunista): RSS de Ucrania — RSS de Ucrania",
      "2.2 s · pais (neutral): Polonia — Vecinos",
      "2.3 s · pais (neutral): Rumania — Vecinos",
      "2.4 s · pais (neutral): Hungría — Vecinos",
@@ -187,11 +187,11 @@
     "camara": {
      "centro": [
       32.5,
-      47.6
+      47.8
      ],
      "zoom": [
-      5,
-      5.27
+      4.6,
+      4.87
      ],
      "rumbo": [
       10,
@@ -275,8 +275,8 @@
      "0.0 s · epoca: 1945",
      "4.2 s · fecha: ",
      "1.2 s · leyenda: ",
-     "1.6 s · pais (comunista_esfera): URSS — Resto de la URSS",
-     "0.8 s · pais (comunista): RSS de Ucrania — RSS de Ucrania",
+     "0.8 s · pais (comunista_esfera): URSS — Resto de la URSS",
+     "1.2 s · pais (comunista): RSS de Ucrania — RSS de Ucrania",
      "2.2 s · pais (neutral): Polonia — Vecinos",
      "2.3 s · pais (neutral): Rumania — Vecinos",
      "2.4 s · pais (neutral): Hungría — Vecinos",
@@ -411,11 +411,11 @@
     "camara": {
      "centro": [
       32.5,
-      47.6
+      47.8
      ],
      "zoom": [
-      4.2,
-      4.47
+      3.8,
+      4.07
      ],
      "rumbo": [
       10,

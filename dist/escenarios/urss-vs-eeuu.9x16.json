@@ -37,10 +37,10 @@
    "id": "k0",
    "t": 0,
    "centro": [
-    -62,
-    44
+    -25,
+    52
    ],
-   "zoom": 1.3,
+   "zoom": 0.95,
    "rumbo": 0,
    "inclinacion": 50,
    "curva": "lineal",
@@ -50,10 +50,10 @@
    "id": "k1",
    "t": 5.99,
    "centro": [
-    -62,
-    44
+    -25,
+    52
    ],
-   "zoom": 1.57,
+   "zoom": 1.22,
    "rumbo": -4.49,
    "inclinacion": 50,
    "curva": "lineal",
@@ -144,10 +144,10 @@
    "id": "k8",
    "t": 23,
    "centro": [
-    117,
-    27
+    114,
+    23
    ],
-   "zoom": 3,
+   "zoom": 2.3,
    "rumbo": 40,
    "inclinacion": 50,
    "curva": "lineal",
@@ -158,11 +158,11 @@
    "id": "k9",
    "t": 28.99,
    "centro": [
-    121.65504,
-    23.4675
+    114,
+    23
    ],
-   "zoom": 3.06,
-   "rumbo": 38.2,
+   "zoom": 2.57,
+   "rumbo": 35.51,
    "inclinacion": 50,
    "curva": "lineal",
    "vuelo": false
@@ -944,8 +944,8 @@
    "tipo": "texto",
    "nombre": "Corea · 1950–1953",
    "en": [
-    131.6,
-    39.6
+    129.5,
+    37
    ],
    "texto": "Corea · 1950–1953",
    "tamano": 12,

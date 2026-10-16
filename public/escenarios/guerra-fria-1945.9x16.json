@@ -117,10 +117,10 @@
    "id": "k6",
    "t": 18,
    "centro": [
-    18.5,
+    17.8,
     52
    ],
-   "zoom": 4.3,
+   "zoom": 3.7,
    "rumbo": 10,
    "inclinacion": 62,
    "curva": "lineal",
@@ -131,10 +131,10 @@
    "id": "k7",
    "t": 23.99,
    "centro": [
-    20.93042,
-    51.73538
+    21.48383,
+    51.5983
    ],
-   "zoom": 4.36,
+   "zoom": 3.76,
    "rumbo": 8.2,
    "inclinacion": 62,
    "curva": "lineal",
@@ -224,7 +224,7 @@
  ],
  "elementos": [
   {
-   "id": "e00e2",
+   "id": "e00e7",
    "desde": 0.4,
    "hasta": 4,
    "oculto": false,
@@ -236,7 +236,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00e3",
+   "id": "e00e8",
    "desde": 0,
    "hasta": 18.4,
    "oculto": false,
@@ -246,7 +246,7 @@
    "fundido": 0.9
   },
   {
-   "id": "e00e4",
+   "id": "e00e9",
    "desde": 18.4,
    "hasta": 20.8,
    "oculto": false,
@@ -256,7 +256,7 @@
    "fundido": 0.9
   },
   {
-   "id": "e00e5",
+   "id": "e00ea",
    "desde": 20.8,
    "hasta": null,
    "oculto": false,
@@ -266,7 +266,7 @@
    "fundido": 1.6
   },
   {
-   "id": "e00e6",
+   "id": "e00eb",
    "desde": 4.2,
    "hasta": null,
    "oculto": false,
@@ -276,7 +276,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00e7",
+   "id": "e00ec",
    "desde": 1.2,
    "hasta": null,
    "oculto": false,
@@ -285,7 +285,7 @@
    "fundido": 0.5
   },
   {
-   "id": "e00e8",
+   "id": "e00ed",
    "desde": 0.9,
    "hasta": 12.6,
    "oculto": false,
@@ -301,7 +301,7 @@
    "bando": "Alemania vencida"
   },
   {
-   "id": "e00e9",
+   "id": "e00ee",
    "desde": 1.6,
    "hasta": 18.4,
    "oculto": false,
@@ -317,7 +317,7 @@
    "bando": "URSS y su zona"
   },
   {
-   "id": "e00ea",
+   "id": "e00ef",
    "desde": 18.4,
    "hasta": 20.8,
    "oculto": false,
@@ -333,7 +333,7 @@
    "bando": "URSS y su zona"
   },
   {
-   "id": "e00eb",
+   "id": "e00eg",
    "desde": 20.8,
    "hasta": null,
    "oculto": false,
@@ -349,7 +349,7 @@
    "bando": "URSS y su zona"
   },
   {
-   "id": "e00ec",
+   "id": "e00eh",
    "desde": 2.2,
    "hasta": null,
    "oculto": false,
@@ -365,7 +365,7 @@
    "bando": "Aliados occidentales y sus zonas"
   },
   {
-   "id": "e00ed",
+   "id": "e00ei",
    "desde": 2.28,
    "hasta": null,
    "oculto": false,
@@ -381,7 +381,7 @@
    "bando": "Aliados occidentales y sus zonas"
   },
   {
-   "id": "e00ee",
+   "id": "e00ej",
    "desde": 2.36,
    "hasta": null,
    "oculto": false,
@@ -397,7 +397,7 @@
    "bando": "Aliados occidentales y sus zonas"
   },
   {
-   "id": "e00ef",
+   "id": "e00ek",
    "desde": 2.44,
    "hasta": null,
    "oculto": false,
@@ -413,7 +413,7 @@
    "bando": "Aliados occidentales y sus zonas"
   },
   {
-   "id": "e00eg",
+   "id": "e00el",
    "desde": 2.52,
    "hasta": null,
    "oculto": false,
@@ -429,7 +429,7 @@
    "bando": "Aliados occidentales y sus zonas"
   },
   {
-   "id": "e00eh",
+   "id": "e00em",
    "desde": 6.6,
    "hasta": 12,
    "oculto": false,
@@ -452,7 +452,7 @@
    "bandera": "USA"
   },
   {
-   "id": "e00eh",
+   "id": "e00em",
    "desde": 6.72,
    "hasta": 12,
    "oculto": false,
@@ -475,7 +475,7 @@
    "bandera": "USA"
   },
   {
-   "id": "e00eh",
+   "id": "e00em",
    "desde": 6.84,
    "hasta": 12,
    "oculto": false,
@@ -498,7 +498,7 @@
    "bandera": "USA"
   },
   {
-   "id": "e00eh",
+   "id": "e00em",
    "desde": 6.96,
    "hasta": 12,
    "oculto": false,
@@ -521,7 +521,7 @@
    "bandera": "USA"
   },
   {
-   "id": "e00eh",
+   "id": "e00em",
    "desde": 7.08,
    "hasta": 12,
    "oculto": false,
@@ -544,7 +544,7 @@
    "bandera": "USA"
   },
   {
-   "id": "e00eh",
+   "id": "e00em",
    "desde": 7.2,
    "hasta": 12,
    "oculto": false,
@@ -567,7 +567,7 @@
    "bandera": "USA"
   },
   {
-   "id": "e00eh",
+   "id": "e00em",
    "desde": 7.32,
    "hasta": 12,
    "oculto": false,
@@ -590,7 +590,7 @@
    "bandera": "USA"
   },
   {
-   "id": "e00eh",
+   "id": "e00em",
    "desde": 7.44,
    "hasta": 12,
    "oculto": false,
@@ -613,7 +613,7 @@
    "bandera": "USA"
   },
   {
-   "id": "e00eh",
+   "id": "e00em",
    "desde": 7.56,
    "hasta": 12,
    "oculto": false,
@@ -636,7 +636,7 @@
    "bandera": "USA"
   },
   {
-   "id": "e00eh",
+   "id": "e00em",
    "desde": 7.68,
    "hasta": 12,
    "oculto": false,
@@ -659,7 +659,7 @@
    "bandera": "USA"
   },
   {
-   "id": "e00eh",
+   "id": "e00em",
    "desde": 7.8,
    "hasta": 12,
    "oculto": false,
@@ -682,7 +682,7 @@
    "bandera": "USA"
   },
   {
-   "id": "e00eh",
+   "id": "e00em",
    "desde": 7.92,
    "hasta": 12,
    "oculto": false,
@@ -705,7 +705,7 @@
    "bandera": "USA"
   },
   {
-   "id": "e00eh",
+   "id": "e00em",
    "desde": 8.04,
    "hasta": 12,
    "oculto": false,
@@ -728,7 +728,7 @@
    "bandera": "USA"
   },
   {
-   "id": "e00eh",
+   "id": "e00em",
    "desde": 8.16,
    "hasta": 12,
    "oculto": false,
@@ -751,7 +751,7 @@
    "bandera": "USA"
   },
   {
-   "id": "e00ei",
+   "id": "e00en",
    "desde": 7.2,
    "hasta": 12,
    "oculto": false,
@@ -773,7 +773,7 @@
    "rumbo": 14.1
   },
   {
-   "id": "e00ei",
+   "id": "e00en",
    "desde": 7.32,
    "hasta": 12,
    "oculto": false,
@@ -795,7 +795,7 @@
    "rumbo": 14.1
   },
   {
-   "id": "e00ei",
+   "id": "e00en",
    "desde": 7.44,
    "hasta": 12,
    "oculto": false,
@@ -817,7 +817,7 @@
    "rumbo": 14.1
   },
   {
-   "id": "e00ei",
+   "id": "e00en",
    "desde": 7.56,
    "hasta": 12,
    "oculto": false,
@@ -839,7 +839,7 @@
    "rumbo": 14.1
   },
   {
-   "id": "e00ei",
+   "id": "e00en",
    "desde": 7.68,
    "hasta": 12,
    "oculto": false,
@@ -861,7 +861,7 @@
    "rumbo": 14.1
   },
   {
-   "id": "e00ei",
+   "id": "e00en",
    "desde": 7.8,
    "hasta": 12,
    "oculto": false,
@@ -883,7 +883,7 @@
    "rumbo": 14.1
   },
   {
-   "id": "e00ei",
+   "id": "e00en",
    "desde": 7.92,
    "hasta": 12,
    "oculto": false,
@@ -905,7 +905,7 @@
    "rumbo": 14.1
   },
   {
-   "id": "e00ei",
+   "id": "e00en",
    "desde": 8.04,
    "hasta": 12,
    "oculto": false,
@@ -927,7 +927,7 @@
    "rumbo": 14.1
   },
   {
-   "id": "e00ei",
+   "id": "e00en",
    "desde": 8.16,
    "hasta": 12,
    "oculto": false,
@@ -949,7 +949,7 @@
    "rumbo": 14.1
   },
   {
-   "id": "e00ei",
+   "id": "e00en",
    "desde": 8.28,
    "hasta": 12,
    "oculto": false,
@@ -971,7 +971,7 @@
    "rumbo": 14.1
   },
   {
-   "id": "e00ei",
+   "id": "e00en",
    "desde": 8.4,
    "hasta": 12,
    "oculto": false,
@@ -993,7 +993,7 @@
    "rumbo": 14.1
   },
   {
-   "id": "e00ei",
+   "id": "e00en",
    "desde": 8.52,
    "hasta": 12,
    "oculto": false,
@@ -1015,7 +1015,7 @@
    "rumbo": 14.1
   },
   {
-   "id": "e00ei",
+   "id": "e00en",
    "desde": 8.64,
    "hasta": 12,
    "oculto": false,
@@ -1037,7 +1037,7 @@
    "rumbo": 14.1
   },
   {
-   "id": "e00ei",
+   "id": "e00en",
    "desde": 8.76,
    "hasta": 12,
    "oculto": false,
@@ -1059,7 +1059,7 @@
    "rumbo": 14.1
   },
   {
-   "id": "e00ej",
+   "id": "e00eo",
    "desde": 8.4,
    "hasta": 12,
    "oculto": false,
@@ -1076,7 +1076,7 @@
    "fundido": 0.5
   },
   {
-   "id": "e00ek",
+   "id": "e00ep",
    "desde": 8.6,
    "hasta": 12,
    "oculto": false,
@@ -1095,7 +1095,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00el",
+   "id": "e00eq",
    "desde": 12.3,
    "hasta": null,
    "oculto": false,
@@ -1111,7 +1111,7 @@
    "bando": "URSS y su zona"
   },
   {
-   "id": "e00em",
+   "id": "e00er",
    "desde": 12.7,
    "hasta": null,
    "oculto": false,
@@ -1127,7 +1127,7 @@
    "bando": "Aliados occidentales y sus zonas"
   },
   {
-   "id": "e00en",
+   "id": "e00es",
    "desde": 12.9,
    "hasta": null,
    "oculto": false,
@@ -1143,7 +1143,7 @@
    "bando": "Aliados occidentales y sus zonas"
   },
   {
-   "id": "e00eo",
+   "id": "e00et",
    "desde": 13.1,
    "hasta": null,
    "oculto": false,
@@ -1159,7 +1159,7 @@
    "bando": "Aliados occidentales y sus zonas"
   },
   {
-   "id": "e00ep",
+   "id": "e00eu",
    "desde": 13.3,
    "hasta": null,
    "oculto": false,
@@ -1175,7 +1175,7 @@
    "bando": "Aliados occidentales y sus zonas"
   },
   {
-   "id": "e00eq",
+   "id": "e00ev",
    "desde": 14.2,
    "hasta": null,
    "oculto": false,
@@ -1194,7 +1194,7 @@
    "color2": "#9E1B32"
   },
   {
-   "id": "e00er",
+   "id": "e00ew",
    "desde": 14.6,
    "hasta": 18,
    "oculto": false,
@@ -1213,7 +1213,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00es",
+   "id": "e00ex",
    "desde": 18.4,
    "hasta": 20.8,
    "oculto": false,
@@ -1229,7 +1229,7 @@
    "bando": "Polonia en 1938"
   },
   {
-   "id": "e00et",
+   "id": "e00ey",
    "desde": 20.8,
    "hasta": null,
    "oculto": false,
@@ -1245,7 +1245,7 @@
    "bando": "Esfera soviética"
   },
   {
-   "id": "e00eu",
+   "id": "e00ez",
    "desde": 21.4,
    "hasta": 24,
    "oculto": false,
@@ -1279,15 +1279,15 @@
    "estilo": "linea"
   },
   {
-   "id": "e00ev",
+   "id": "e00f0",
    "desde": 21.8,
    "hasta": 24,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Oder-Neisse",
    "en": [
-    17.8,
-    53.7
+    16.8,
+    53.2
    ],
    "texto": "Oder-Neisse",
    "tamano": 12,
@@ -1298,15 +1298,15 @@
    "fundido": 0.4
   },
   {
-   "id": "e00ew",
+   "id": "e00f1",
    "desde": 22.2,
    "hasta": 24,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Línea Curzon",
    "en": [
-    23.2,
-    51.8
+    22.3,
+    51.3
    ],
    "texto": "Línea Curzon",
    "tamano": 12,
@@ -1317,7 +1317,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00ex",
+   "id": "e00f2",
    "desde": 24.4,
    "hasta": 29,
    "oculto": false,
@@ -1334,7 +1334,7 @@
    "fundido": 0.3
   },
   {
-   "id": "e00ey",
+   "id": "e00f3",
    "desde": 24.4,
    "hasta": 29,
    "oculto": false,
@@ -1342,7 +1342,7 @@
    "nombre": "Yalta · feb. 1945",
    "en": [
     34.16,
-    44.41
+    44.3
    ],
    "texto": "Yalta · feb. 1945",
    "tamano": 12,
@@ -1353,14 +1353,14 @@
    "fundido": 0.4
   },
   {
-   "id": "e00ez",
+   "id": "e00f4",
    "desde": 25,
    "hasta": 29,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Winston Churchill",
    "en": [
-    33.75,
+    33.6,
     44.86
    ],
    "texto": "",
@@ -1369,13 +1369,13 @@
    "etiqueta": "ninguna",
    "icono": "mando",
    "fondo": "blanco",
-   "tamano": 1,
+   "tamano": 0.25,
    "fundido": 0.2,
    "forma": "hexagono",
    "rotulo": "CHURCHILL"
   },
   {
-   "id": "e00f0",
+   "id": "e00f5",
    "desde": 25.3,
    "hasta": 29,
    "oculto": false,
@@ -1391,20 +1391,20 @@
    "etiqueta": "ninguna",
    "icono": "mando",
    "fondo": "blanco",
-   "tamano": 1,
+   "tamano": 0.25,
    "fundido": 0.2,
    "forma": "hexagono",
    "rotulo": "ROOSEVELT"
   },
   {
-   "id": "e00f1",
+   "id": "e00f6",
    "desde": 25.6,
    "hasta": 29,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Iósif Stalin",
    "en": [
-    34.65,
+    34.8,
     44.86
    ],
    "texto": "",
@@ -1413,13 +1413,13 @@
    "etiqueta": "ninguna",
    "icono": "mando",
    "fondo": "blanco",
-   "tamano": 1,
+   "tamano": 0.25,
    "fundido": 0.2,
    "forma": "hexagono",
    "rotulo": "STALIN"
   },
   {
-   "id": "e00f2",
+   "id": "e00f7",
    "desde": 29.4,
    "hasta": null,
    "oculto": false,
@@ -1435,7 +1435,7 @@
    "bando": "Esfera soviética"
   },
   {
-   "id": "e00f3",
+   "id": "e00f8",
    "desde": 29.52,
    "hasta": null,
    "oculto": false,
@@ -1451,7 +1451,7 @@
    "bando": "Esfera soviética"
   },
   {
-   "id": "e00f4",
+   "id": "e00f9",
    "desde": 29.64,
    "hasta": null,
    "oculto": false,
@@ -1467,7 +1467,7 @@
    "bando": "Esfera soviética"
   },
   {
-   "id": "e00f5",
+   "id": "e00fa",
    "desde": 29.76,
    "hasta": null,
    "oculto": false,
@@ -1483,7 +1483,7 @@
    "bando": "Esfera soviética"
   },
   {
-   "id": "e00f6",
+   "id": "e00fb",
    "desde": 30.4,
    "hasta": null,
    "oculto": false,
@@ -1499,7 +1499,7 @@
    "bando": "Yugoslavia (Tito)"
   },
   {
-   "id": "e00f7",
+   "id": "e00fc",
    "desde": 35.6,
    "hasta": null,
    "oculto": false,
@@ -1525,15 +1525,15 @@
    "estilo": "linea"
   },
   {
-   "id": "e00f8",
+   "id": "e00fd",
    "desde": 37,
    "hasta": 41.5,
    "oculto": false,
    "tipo": "texto",
    "nombre": "«De Stettin a Trieste»",
    "en": [
-    17,
-    56.2
+    14.6,
+    54.7
    ],
    "texto": "«De Stettin a Trieste»",
    "tamano": 12,

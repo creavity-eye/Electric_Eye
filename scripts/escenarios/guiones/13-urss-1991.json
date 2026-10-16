@@ -319,8 +319,8 @@
     "locucion": "En agosto, un golpe contra Gorbachov fracasa en tres días. El centro se hunde.",
     "camara": {
      "centro": [
-      33,
-      53.5
+      35.5,
+      54
      ],
      "zoom": [
       3.7,
@@ -335,7 +335,7 @@
     },
     "elementos": [
      "6.0 s · fecha: AGO 1991",
-     "6.6 s · pin (bloque): Moscú · golpe fallido",
+     "6.6 s · pin (bloque): Moscú",
      "7.4 s · texto: Golpe fallido"
     ]
    },

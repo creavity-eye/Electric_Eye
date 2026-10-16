@@ -170,10 +170,10 @@
    "id": "k10",
    "t": 29,
    "centro": [
-    62,
-    18
+    66,
+    16
    ],
-   "zoom": 2.15,
+   "zoom": 2.55,
    "rumbo": -5,
    "inclinacion": 50,
    "curva": "lineal",
@@ -184,10 +184,10 @@
    "id": "k11",
    "t": 36,
    "centro": [
-    62,
-    18
+    66,
+    16
    ],
-   "zoom": 1.9,
+   "zoom": 2.35,
    "rumbo": 0.25,
    "inclinacion": 50,
    "curva": "lineal",

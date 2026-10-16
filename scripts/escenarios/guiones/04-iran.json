@@ -62,12 +62,12 @@
     "locucion": "Durante dos décadas tejió una red: Hezbolá, el régimen sirio, milicias en Irak, los hutíes. En diciembre de 2024 cayó Asad.",
     "camara": {
      "centro": [
-      40.5,
-      29.5
+      40.8,
+      30.4
      ],
      "zoom": [
-      4.3,
-      4.36
+      4,
+      4.06
      ],
      "rumbo": [
       15,
@@ -191,8 +191,8 @@
     "locucion": "Irán respondió contra la base estadounidense de Al Udeid, en Catar.",
     "camara": {
      "centro": [
-      54,
-      24.6
+      53.3,
+      24.9
      ],
      "zoom": [
       5.2,
@@ -241,7 +241,8 @@
      "corte": true
     },
     "elementos": [
-     "37.0 s · fecha: 2026"
+     "37.0 s · fecha: 2026",
+     "38.4 s · titulo: El escudo, roto"
     ]
    }
   ],
@@ -292,8 +293,8 @@
     "locucion": "Durante dos décadas tejió una red: Hezbolá, el régimen sirio, milicias en Irak, los hutíes. En diciembre de 2024 cayó Asad.",
     "camara": {
      "centro": [
-      40.2,
-      25
+      41.5,
+      26.5
      ],
      "zoom": [
       3.5,
@@ -309,7 +310,7 @@
     "elementos": [
      "6.0 s · fecha: 2024",
      "6.6 s · pais (adversario): Siria — Irán y su red de aliados",
-     "10.2 s · texto: Cae Asad",
+     "10.2 s · texto: Siria: cae Asad",
      "7.0 s · zona (adversario): ",
      "7.2 s · texto: Hezbolá",
      "7.6 s · zona (adversario): ",
@@ -390,12 +391,12 @@
     "locucion": "En junio de 2025, Israel y después Estados Unidos los atacaron.",
     "camara": {
      "centro": [
-      46.5,
-      31.5
+      43.5,
+      32.5
      ],
      "zoom": [
-      3.7,
-      3.97
+      3.3,
+      3.57
      ],
      "rumbo": [
       -15,
@@ -421,8 +422,8 @@
     "locucion": "Irán respondió contra la base estadounidense de Al Udeid, en Catar.",
     "camara": {
      "centro": [
-      53,
-      24.8
+      52.4,
+      25.2
      ],
      "zoom": [
       4.4,
@@ -471,7 +472,8 @@
      "corte": true
     },
     "elementos": [
-     "37.0 s · fecha: 2026"
+     "37.0 s · fecha: 2026",
+     "38.4 s · titulo: El escudo, roto"
     ]
    }
   ],
