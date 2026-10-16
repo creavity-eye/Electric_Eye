@@ -142,7 +142,7 @@
  ],
  "elementos": [
   {
-   "id": "4a0424cb",
+   "id": "a6732920",
    "desde": 0.3,
    "hasta": null,
    "oculto": false,
@@ -157,7 +157,7 @@
    "bando": "Irán"
   },
   {
-   "id": "cb7fb7c4",
+   "id": "d6626e09",
    "desde": 0.3,
    "hasta": null,
    "oculto": false,
@@ -172,7 +172,7 @@
    "bando": "Israel"
   },
   {
-   "id": "e7e6f2b3",
+   "id": "4aa3c4b1",
    "desde": 0.6,
    "hasta": null,
    "oculto": false,
@@ -181,7 +181,7 @@
    "fundido": 0.5
   },
   {
-   "id": "0d8091fa",
+   "id": "cc861a80",
    "desde": 0.8,
    "hasta": null,
    "oculto": false,
@@ -204,7 +204,7 @@
    "pais": "IRN"
   },
   {
-   "id": "262f3d89",
+   "id": "c2cd0f08",
    "desde": 1.6,
    "hasta": null,
    "oculto": false,
@@ -231,7 +231,7 @@
    "pais": "IRN"
   },
   {
-   "id": "042da1e4",
+   "id": "1fe12e2b",
    "desde": 0.4,
    "hasta": 12,
    "oculto": false,
@@ -263,7 +263,7 @@
    "tamanoMovil": 1.1
   },
   {
-   "id": "6101f688",
+   "id": "4e81cfe3",
    "desde": 6,
    "hasta": 12,
    "oculto": false,
@@ -286,7 +286,7 @@
    "rumbo": 255
   },
   {
-   "id": "31eaa76c",
+   "id": "7a5ec0e7",
    "desde": 6.2,
    "hasta": 12,
    "oculto": false,
@@ -309,7 +309,7 @@
    "rumbo": 250
   },
   {
-   "id": "fb6c275b",
+   "id": "7edb14f7",
    "desde": 6.4,
    "hasta": 12,
    "oculto": false,
@@ -332,7 +332,7 @@
    "rumbo": 240
   },
   {
-   "id": "2ed8a490",
+   "id": "13343129",
    "desde": 6.3,
    "hasta": 12,
    "oculto": false,
@@ -360,7 +360,7 @@
    "tamanoMovil": 1.2
   },
   {
-   "id": "025ca299",
+   "id": "c53bd0e8",
    "desde": 12,
    "hasta": 18,
    "oculto": false,
@@ -382,7 +382,7 @@
    "rumbo": 60
   },
   {
-   "id": "d86a6e75",
+   "id": "cbcd6653",
    "desde": 12.1,
    "hasta": 18,
    "oculto": false,
@@ -404,7 +404,7 @@
    "rumbo": 60
   },
   {
-   "id": "909925ac",
+   "id": "0f0b9d7f",
    "desde": 12.2,
    "hasta": 18,
    "oculto": false,
@@ -427,7 +427,7 @@
    "rumbo": 70
   },
   {
-   "id": "cf3b77e5",
+   "id": "a3279a9e",
    "desde": 12.3,
    "hasta": 18,
    "oculto": false,
@@ -450,7 +450,7 @@
    "rumbo": 230
   },
   {
-   "id": "1a62c843",
+   "id": "1431f3b1",
    "desde": 12.5,
    "hasta": 18,
    "oculto": false,
@@ -471,7 +471,7 @@
    "forma": "unidad"
   },
   {
-   "id": "215e216a",
+   "id": "c4e82256",
    "desde": 18,
    "hasta": 24,
    "oculto": false,
@@ -499,7 +499,7 @@
    "tamanoMovil": 1.2
   },
   {
-   "id": "2863d38b",
+   "id": "7f498c54",
    "desde": 18.4,
    "hasta": 24,
    "oculto": false,
@@ -527,15 +527,15 @@
    "tamanoMovil": 1.2
   },
   {
-   "id": "73d3c7fb",
+   "id": "056aa651",
    "desde": 19,
    "hasta": 24,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Texto",
    "en": [
-    38.9,
-    33.05
+    37.4,
+    30.55
    ],
    "texto": "F-35I responden",
    "tamano": 18,
@@ -546,7 +546,7 @@
    "fundido": 0.4
   },
   {
-   "id": "8dd60dc3",
+   "id": "b3d81983",
    "desde": 18,
    "hasta": 24,
    "oculto": false,

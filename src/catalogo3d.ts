@@ -13,8 +13,8 @@
 //   monumentos(MONUMENTOS_XXX, 'Región')             Record<string, {nombre, ciudad, metros, crear, en?, rumbo?}>
 //   civiles(XXX, 'Grupo', {nombres, tamanos, ...})   Record<string, () => THREE.Group> o de objetos {nombre, crear, metros?}
 // y su import arriba. Nada más: el editor, el render y (tras `npm run build`) el chat la conocen. Opcional: sinónimos
-// propios en SINONIMOS (por clave) o en un campo `sinonimos: string[]` de cada pieza, y la posición real de un
-// monumento en POSICIONES si su módulo no la trae. Las claves deben ser únicas en todo el catálogo: si una nueva
+// propios en SINONIMOS (por clave) o en un campo `sinonimos: string[]` de cada pieza; la posición real de un monumento
+// sale del registro de la ciudad 3D (src/hitos-registro.ts: añádelo allí si falta) o de su campo `en`. Las claves deben ser únicas en todo el catálogo: si una nueva
 // coincide con otra ya registrada, la primera manda y la consola lo avisa (y el generador falla).
 // Prioridad de nombres: clave exacta > nombres y sinónimos de piezas de país > los de las genéricas (color del bando).
 // Así, al llegar un F-35 propio (ARMAS_AVIONES_OCCIDENTE), basta darle en SINONIMOS los nombres 'f-35', 'f-35i', 'adir'
@@ -30,6 +30,7 @@ import {animarEnergia, ENERGIA, MARINAS_ENERGIA, NOMBRES_ENERGIA, TAMANO_RELATIV
 import {CIVILES_TRANSPORTE, MEDIDAS_CIVIL, NOMBRES_CIVIL, TAMANO_RELATIVO_CIVIL} from './modelos-civiles-transporte';
 import {NUEVOS, TAMANO_NUEVOS} from './modelos-nuevos';
 import {REALES, TAMANO_RELATIVO} from './modelos-reales';
+import {claveHito, HITOS} from './hitos-registro';
 // Familias que están terminando otros equipos: descomentar el import y su línea en FAMILIAS.
 // import {ARMAS_AVIONES_OCCIDENTE} from './armas-aviones-occidente';
 // import {MONUMENTOS_AE} from './monumentos-america-europa';
@@ -125,12 +126,14 @@ const armas = (lista: Record<string, Arma>, _etiqueta: string): Pieza3d[] => Obj
 type Monumento = {nombre: string; ciudad: string; metros: [number, number, number]; crear: () => THREE.Group;
   en?: [number, number]; rumbo?: number; pais?: string; sinonimos?: string[]};
 
-/** Monumentos: escala por su tamaño real y posición real (la del módulo o la de POSICIONES). */
+/** Monumentos: escala por su tamaño real y posición real (la del módulo o la del registro de src/hitos-registro.ts). */
 const monumentos = (lista: Record<string, Monumento>, region: string): Pieza3d[] => Object.entries(lista).map(([clave, m]): Pieza3d => {
-  const pos = POSICIONES[clave];
+  const k = claveHito(clave);
+  const h = k ? HITOS[k] : undefined;
   return {clave, nombre: m.nombre, familia: 'monumento', tipo: 'monumento', grupo: region, paises: [], metros: m.metros,
-    origen: m.pais ?? pos?.pais, tam: tamPorMetros('monumento', m.metros), vuela: false, naval: false, altura: 0, pintura: false,
-    en: m.en ?? pos?.en, rumbo: m.rumbo ?? pos?.rumbo ?? 0, ciudad: m.ciudad, sinonimos: m.sinonimos ?? [], crear: () => m.crear()};
+    origen: m.pais ?? PAIS_CIUDAD[m.ciudad], tam: tamPorMetros('monumento', m.metros), vuela: false, naval: false, altura: 0,
+    pintura: false, en: m.en ?? h?.en, rumbo: m.rumbo ?? h?.rumbo ?? 0, ciudad: m.ciudad, sinonimos: m.sinonimos ?? [],
+    crear: () => m.crear()};
 });
 
 type OpcionesCivil = {
@@ -204,36 +207,16 @@ const nuevos = (): Pieza3d[] => Object.entries(NUEVOS).map(([clave, f]): Pieza3d
     vuela: false, naval: false, altura: 0, pintura: false, sinonimos: [], crear: () => f()};
 });
 
-// ── Posición real de los monumentos (los módulos solo dan la ciudad) ─────────────────
-// [lon, lat] de Wikipedia/OSM (las mismas que src/hitos3d.ts cuando el monumento está allí) y rumbo del eje +y.
-export const POSICIONES: Record<string, {en: [number, number]; rumbo?: number; pais: string}> = {
-  'tokyo-tower': {en: [139.745433, 35.658581], pais: 'JPN'},
-  'tokyo-skytree': {en: [139.8107, 35.710063], pais: 'JPN'},
-  'palacio-imperial-tokio': {en: [139.7504, 35.6801], pais: 'JPN'},
-  'shanghai-tower': {en: [121.5055, 31.2335], pais: 'CHN'},
-  'perla-oriental': {en: [121.499718, 31.239703], pais: 'CHN'},
-  'jin-mao': {en: [121.5013, 31.2376], pais: 'CHN'},
-  'ping-an': {en: [114.0503, 22.5333], pais: 'CHN'},
-  'cctv-pekin': {en: [116.4628, 39.9152], pais: 'CHN'},
-  'ciudad-prohibida-tiananmen': {en: [116.391248, 39.907333], rumbo: 180, pais: 'CHN'},
-  'bank-of-china': {en: [114.161389, 22.279167], pais: 'CHN'},
-  'taipei-101': {en: [121.564427, 25.033671], pais: 'TWN'},
-  'lotte-world-tower': {en: [127.1025, 37.5125], pais: 'KOR'},
-  ryugyong: {en: [125.730833, 39.036667], pais: 'PRK'},
-  petronas: {en: [101.7116, 3.1579], pais: 'MYS'},
-  'marina-bay-sands': {en: [103.8607, 1.2834], pais: 'SGP'},
-  'burj-khalifa': {en: [55.274167, 25.197139], pais: 'ARE'},
-  'burj-al-arab': {en: [55.1853, 25.1412], pais: 'ARE'},
-  'kingdom-centre': {en: [46.6744, 24.7114], pais: 'SAU'},
-  'torre-azadi': {en: [51.3376, 35.6997], rumbo: 90, pais: 'IRN'},
-  'torre-milad': {en: [51.375278, 35.744722], pais: 'IRN'},
-  'cupula-de-la-roca': {en: [35.235278, 31.778056], pais: 'ISR'},
-  'santa-sofia': {en: [28.980175, 41.008583], rumbo: 122, pais: 'TUR'},
-  'piramides-giza': {en: [31.1325, 29.9773], pais: 'EGY'},
-  'taj-mahal': {en: [78.042068, 27.175015], rumbo: 180, pais: 'IND'},
-  'puerta-de-la-india': {en: [77.2295, 28.6129], rumbo: 90, pais: 'IND'},
-  'opera-sidney': {en: [151.215297, -33.856784], rumbo: 15, pais: 'AUS'},
-  'puente-bahia-sidney': {en: [151.210833, -33.852222], rumbo: 15, pais: 'AUS'},
+// ── Posición real de los monumentos ─────────────────────────────────────────────────
+// La de su módulo (`en`, `rumbo`) o la del registro de la ciudad 3D (src/hitos-registro.ts, el mismo que coloca los
+// monumentos sobre los edificios de OSM): una sola fuente de coordenadas. El país, por la ciudad (para buscar «Irán»).
+export const PAIS_CIUDAD: Record<string, string> = {
+  'Tokio': 'JPN', 'Shanghái': 'CHN', 'Shenzhen': 'CHN', 'Pekín': 'CHN', 'Hong Kong': 'CHN', 'Taipéi': 'TWN', 'Seúl': 'KOR',
+  'Pionyang': 'PRK', 'Kuala Lumpur': 'MYS', 'Singapur': 'SGP', 'Dubái': 'ARE', 'Riad': 'SAU', 'Teherán': 'IRN', 'Jerusalén': 'ISR',
+  'Estambul': 'TUR', 'El Cairo': 'EGY', 'Agra': 'IND', 'Nueva Delhi': 'IND', 'Sídney': 'AUS', 'París': 'FRA', 'Nueva York': 'USA',
+  'Washington': 'USA', 'Chicago': 'USA', 'Seattle': 'USA', 'San Francisco': 'USA', 'Toronto': 'CAN', 'Ciudad de México': 'MEX',
+  'Buenos Aires': 'ARG', 'Río de Janeiro': 'BRA', 'Londres': 'GBR', 'Roma': 'ITA', 'Barcelona': 'ESP', 'Madrid': 'ESP',
+  'Berlín': 'DEU', 'Bruselas': 'BEL', 'Moscú': 'RUS',
 };
 
 /**
@@ -472,7 +455,7 @@ export const buscarPiezas = (f: FiltroPiezas = {}): Pieza3d[] => {
     let s = p.clave === exacta ? 100 : 0;
     let todas = true;
     for (const w of palabras) {
-      const m = textos.some((t) => t === w) ? 10 : textos.some((t) => t.startsWith(w)) ? 6 : textos.some((t) => t.includes(w)) ? 3 : 0;
+      const m = textos.some((t) => t === w) ? 10 : textos.some((t) => t.startsWith(w)) ? 6 : w.length >= 5 && textos.some((t) => t.includes(w)) ? 3 : 0;
       if (!m) {
         todas = false;
         break;

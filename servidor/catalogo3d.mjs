@@ -11,7 +11,7 @@ const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const JSON_CATALOGO = join(RAIZ, 'servidor', 'catalogo3d.json');
 const GENERADOR = join(RAIZ, 'scripts', 'generar-catalogo3d.mjs');
 /** Fuentes del catálogo: src/catalogo3d.ts y los módulos de piezas que importa. */
-const FUENTES = /^(catalogo3d|armas-.*|monumentos-.*|modelos-civiles-.*|modelos-nuevos|modelos-reales|kit-urbano)\.ts$/;
+const FUENTES = /^(catalogo3d|hitos-registro|armas-.*|monumentos-.*|modelos-civiles-.*|modelos-nuevos|modelos-reales|kit-urbano)\.ts$/;
 
 const vieja = () => {
   if (!existsSync(JSON_CATALOGO)) return true;
@@ -90,7 +90,7 @@ export const buscarModelos = ({texto, pais, tipo, familia} = {}) => {
     let s = p.clave === exacta ? 100 : 0;
     let todas = true;
     for (const w of palabras) {
-      const m = textos.some((x) => x === w) ? 10 : textos.some((x) => x.startsWith(w)) ? 6 : textos.some((x) => x.includes(w)) ? 3 : 0;
+      const m = textos.some((x) => x === w) ? 10 : textos.some((x) => x.startsWith(w)) ? 6 : w.length >= 5 && textos.some((x) => x.includes(w)) ? 3 : 0;
       if (!m) {
         todas = false;
         break;

@@ -71,7 +71,9 @@ input[type=range] { accent-color: var(--acento); padding: 0; }
 h3 { margin: 0 0 9px; font-size: 11px; text-transform: uppercase; letter-spacing: .12em; color: var(--tenue); font-weight: 600; }
 .ayuda { color: var(--tenue); font-size: 12px; line-height: 1.45; margin: 8px 0 0; }
 .ayuda.flex { margin: 0; flex: 1; }
-#buscar { width: 100%; }
+#buscar, #ciudad-sel { width: 100%; }
+.ciudad-modo { margin-bottom: 6px; }
+.ciudad-modo button { flex: 1; }
 .resultados { list-style: none; margin: 6px 0 0; padding: 0; }
 .resultados li { padding: 6px 8px; border-radius: 6px; cursor: pointer; display: flex; justify-content: space-between; gap: 8px; }
 .resultados li:hover { background: var(--panel2); }

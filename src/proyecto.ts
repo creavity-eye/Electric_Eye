@@ -466,6 +466,11 @@ export type OpcionesEstilo = {
   /** Monumentos que no se ponen (claves de src/hitos3d.ts, p. ej. ['torre-eiffel']): queda el edificio de OSM. */
   hitosFuera?: string[];
   idioma: 'es' | 'en';
+  /**
+   * Plano de ciudad (src/ciudad2d.ts): al acercarse a zoom ~11, calles, agua, parques, edificios planos, puentes y
+   * nombres de OpenStreetMap con los colores del estilo. Necesita internet (teselas de OpenFreeMap).
+   */
+  ciudad?: boolean;
 };
 
 /**
