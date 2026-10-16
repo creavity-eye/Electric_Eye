@@ -5,6 +5,7 @@ import type {Vista} from './camara';
 import {capturarPNG, exportarVideo} from './exportar';
 import type {Proyecto} from './proyecto';
 import {subirArchivo, subirRevision} from './puente';
+import {leerPerfil, perfilActivo} from './perfil';
 
 declare global {
   interface Window {
@@ -36,3 +37,19 @@ window.eeFoto = async (p, anchoCss, t) => {
     r.readAsDataURL(b);
   });
 };
+
+/**
+ * Perfil (solo con ?perfil=1; scripts/perfil-render.mjs): exporta con el motor real sin guardar el vídeo y devuelve el
+ * tiempo total, hasta el primer fotograma y por paso (src/perfil.ts). Funciona también con la página compilada (dist/).
+ */
+if (perfilActivo) {
+  (window as unknown as {eePerfilVideo?: unknown}).eePerfilVideo = async (p: Proyecto, anchoCss: number) => {
+    const t0 = performance.now();
+    let primero = 0;
+    const r = await exportarVideo(p, anchoCss, (_h, _t, f) => {
+      if (f === 'Renderizando' && !primero) primero = performance.now();
+    }, () => false, null);
+    return {total: performance.now() - t0, primero: primero - t0, perfil: leerPerfil(), mb: r.blob.size / 1e6, tarjeta: r.tarjeta,
+      hervor: r.calidad.hervor};
+  };
+}

@@ -31,9 +31,10 @@ export const textoCalidad = (c?: Trabajo['calidad']) => !c ? ''
 /** Para el chat y el conector: renderizando | listo | error (como la exportación de antes). */
 export const faseSimple = (f: string) => (f === 'listo' ? 'listo' : f === 'error' || f === 'cancelado' ? 'error' : 'renderizando');
 
-export const encargarVideo = async (p: Proyecto, anchoCss: number, vista: Vista | null): Promise<Trabajo> => {
+/** `borrador`: vídeo rápido para revisar (720p, ≤ 30 fps, sin desenfoque de movimiento ni supermuestreo; servidor/render.mjs). */
+export const encargarVideo = async (p: Proyecto, anchoCss: number, vista: Vista | null, borrador = false): Promise<Trabajo> => {
   const r = await fetch('/api/render', {method: 'POST', headers: {'Content-Type': 'application/json'},
-    body: JSON.stringify({proyecto: p, anchoCss, vista})});
+    body: JSON.stringify({proyecto: p, anchoCss, vista, ...(borrador ? {borrador: true} : {})})});
   if (!r.ok) throw new Error(`No se pudo encargar el render (${r.status})`);
   return (await r.json()) as Trabajo;
 };
@@ -41,8 +42,9 @@ export const encargarVideo = async (p: Proyecto, anchoCss: number, vista: Vista 
 export interface Estimacion {segundos: number; texto: string; base: string; largo: boolean; sugerencias: {texto: string; segundos: number}[]}
 
 /** Cuánto tardará el render en este ordenador (medido en renders anteriores). null si el servidor no lo sabe. */
-export const estimarVideo = async (p: Proyecto): Promise<Estimacion | null> => {
-  const r = await fetch('/api/render/estimar', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({proyecto: p})}).catch(() => null);
+export const estimarVideo = async (p: Proyecto, borrador = false): Promise<Estimacion | null> => {
+  const r = await fetch('/api/render/estimar', {method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({proyecto: p, ...(borrador ? {borrador: true} : {})})}).catch(() => null);
   return r?.ok ? ((await r.json()) as Estimacion) : null;
 };
 

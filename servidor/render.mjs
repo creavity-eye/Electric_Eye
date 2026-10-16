@@ -17,7 +17,12 @@ if (process.env.EE_RENDER_OCULTAR) ajustes.set('ocultar', process.env.EE_RENDER_
 if (process.env.EE_RENDER_ANTES) ajustes.set('antes', process.env.EE_RENDER_ANTES); // todo como antes de los arreglos
 const PUERTO_WEB = Number(process.env.EE_PUERTO_WEB ?? 5174);
 const PUERTO_PUENTE = Number(process.env.EE_PUERTO ?? 5175);
-const URL_RENDER = `http://127.0.0.1:${PUERTO_WEB}/render.html${ajustes.size ? `?${ajustes}` : ''}`;
+/** Página del render de un trabajo: el borrador rápido va siempre sin supermuestreo (?ss=1). */
+const urlRender = (t) => {
+  const q = new URLSearchParams(ajustes);
+  if (t?.borrador) q.set('ss', '1');
+  return `http://127.0.0.1:${PUERTO_WEB}/render.html${q.size ? `?${q}` : ''}`;
+};
 // Solo para pruebas sin navegador (scripts/prueba-servidor.mjs): EE_RENDER_SIMULADO=<ms por fotograma> simula el render.
 const SIMULADO = Number(process.env.EE_RENDER_SIMULADO) || 0;
 // ── Tiempo de render: medir y estimar ───────────────────────────────────────────────────────────────────
@@ -30,8 +35,28 @@ const LIMITE_AVISO = 15 * 60; // segundos: por encima, se avisa y se proponen aj
 // Cifras prudentes sin medidas propias (ms por megapíxel y por vista). Con tarjeta gráfica ≈18 (aproximada). Sin
 // ella (dibujo por software, SwiftShader): ≈25 000, medida en la auditoría de octubre de 2026 en un servidor Linux
 // (960×540, unos 13 s por fotograma). Son órdenes de magnitud, no promesas: la primera medida real las sustituye.
+// Sin tarjeta, con el motor de octubre de 2026 (un solo dibujo del mapa por fotograma, MOTOR 2): ≈7 100 ms por Mpx
+// (reel de Irán a 640×360 en SwiftShader, 4 CPU: 1,63 s por fotograma; antes 6,9 s). Con tarjeta se deja la cifra
+// prudente de antes: aún no hay medidas del motor nuevo en una tarjeta gráfica y es mejor pasarse que quedarse corto.
 const MS_MPX_GPU = 18;
-const MS_MPX_SOFTWARE = 25000;
+const MS_MPX_SOFTWARE = 8000;
+/**
+ * Versión del motor de render para las medidas guardadas. 2: el mapa se dibuja una sola vez por fotograma (antes 4–5
+ * dibujos y una transición de 300 ms en cada fundido; src/exportar.ts). Las medidas del motor 1 son de un render más
+ * lento: solo se usan si no hay otras, y se avisa de que la cifra probablemente se pasa.
+ */
+const MOTOR = 2;
+/**
+ * Borrador rápido: para revisar la pieza antes del render final. 720 px de lado corto, como mucho 30 fps, sin desenfoque
+ * de movimiento (×3 vistas por fotograma) y sin supermuestreo (×4 píxeles con tarjeta gráfica). Misma composición y
+ * mismos tiempos que el final: solo pierde nitidez. En un 16:9 1080p con desenfoque son ~36 veces menos píxeles dibujados.
+ */
+export const paraBorrador = (p) => {
+  if (!p || typeof p !== 'object') return p;
+  const k = Math.min(1, 720 / Math.min(Number(p.ancho) || 720, Number(p.alto) || 720));
+  return {...p, ancho: Math.round((p.ancho * k) / 2) * 2, alto: Math.round((p.alto * k) / 2) * 2,
+    fps: Math.min(30, Number(p.fps) || 30), opciones: {...(p.opciones ?? {}), desenfoqueMovimiento: false}};
+};
 const leerRendimiento = () => {
   try {
     const r = JSON.parse(readFileSync(RENDIMIENTO, 'utf8'));
@@ -40,7 +65,7 @@ const leerRendimiento = () => {
     return [];
   }
 };
-const ssPrevisto = (gpu) => Number(process.env.EE_RENDER_SS) || (gpu === false ? 1 : 2);
+const ssPrevisto = (gpu, borrador = false) => (borrador ? 1 : Number(process.env.EE_RENDER_SS) || (gpu === false ? 1 : 2));
 /** Vistas que se dibujan por fotograma: 3 con desenfoque de movimiento (submuestreo), 1 sin él. */
 const vistasPorFotograma = (p) => (p?.opciones?.desenfoqueMovimiento ? 3 : 1);
 const mediana = (xs) => {
@@ -50,11 +75,12 @@ const mediana = (xs) => {
 const guardarRendimiento = (t) => {
   if (SIMULADO || !t.inicioFotogramas || !t.hecho || !t.medida) return;
   const {ancho, alto, fps, vistas} = t.medida;
-  const ss = ssPrevisto(t.gpu);
+  const ss = ssPrevisto(t.gpu, t.borrador);
   const msFotograma = (t.fin - t.inicioFotogramas) / Math.max(1, t.hecho - 1); // el primero termina al marcar el inicio
   const mpx = (ancho * alto * ss * ss) / 1e6;
   const r = {fecha: new Date().toISOString(), tarjeta: t.tarjeta, gpu: !!t.gpu, ancho, alto, fps, ss, vistas, fotogramas: t.hecho,
-    msPorMpxVista: +(msFotograma / vistas / mpx).toFixed(2), arranqueS: Math.round((t.inicioFotogramas - t.inicio) / 1000)};
+    msPorMpxVista: +(msFotograma / vistas / mpx).toFixed(2), arranqueS: Math.round((t.inicioFotogramas - t.inicio) / 1000),
+    motor: MOTOR, ...(t.borrador ? {borrador: true} : {})};
   try {
     writeFileSync(RENDIMIENTO, JSON.stringify([...leerRendimiento(), r].slice(-30), null, 1));
   } catch {
@@ -84,12 +110,20 @@ const ajustesDePrueba = (p) => {
   return q;
 };
 
-export const estimarRender = (p0, {gpu: gpuSabida} = {}) => {
-  const p = ajustesDePrueba(p0);
+export const estimarRender = (p0, {gpu: gpuSabida, borrador = false} = {}) => {
+  const p = ajustesDePrueba(borrador ? paraBorrador(p0) : p0);
   const medidas = leerRendimiento();
   // Medidas por vista (nuevas). Las antiguas (msPorMpx por fotograma, quizá con desenfoque ×3) solo si no hay otras.
   const nuevas = medidas.filter((m) => Number.isFinite(m.msPorMpxVista));
-  const usables = nuevas.length ? nuevas : medidas.filter((m) => Number.isFinite(m.msPorMpx));
+  let usables = nuevas.length ? nuevas : medidas.filter((m) => Number.isFinite(m.msPorMpx));
+  // Del motor actual si las hay (las del motor 1 eran de un render más lento y lo estimaban de más).
+  const delMotor = usables.filter((m) => (m.motor ?? 1) >= MOTOR);
+  const motorViejo = !delMotor.length && usables.length > 0;
+  if (delMotor.length) usables = delMotor;
+  // Borrador y render final por separado si hay de los dos: a 720p pesa más lo fijo de cada fotograma (esperar teselas,
+  // componer), y los ms por megapíxel de un borrador inflarían la estimación del final (y al revés).
+  const mismoTipo = usables.filter((m) => Boolean(m.borrador) === borrador);
+  if (mismoTipo.length) usables = mismoTipo;
   const ultima = usables.at(-1);
   const gpu = gpuSabida ?? (ultima ? ultima.gpu : null);
   // Si se sabe que ahora no hay tarjeta pero las medidas son de una con tarjeta (o al revés), no sirven.
@@ -100,7 +134,7 @@ export const estimarRender = (p0, {gpu: gpuSabida} = {}) => {
   const ancho = p?.ancho ?? 1920, alto = p?.alto ?? 1080, fps = p?.fps ?? 30, dur = p?.duracion ?? 0;
   const vistas = vistasPorFotograma(p);
   const calc = (a, h, f, ss, v = vistas) => arranque + dur * f * v * (msPorMpx * (a * h * ss * ss) / 1e6) / 1000;
-  const ss = ssPrevisto(gpu);
+  const ss = ssPrevisto(gpu, borrador);
   const segundos = Math.round(calc(ancho, alto, fps, ss));
   const sugerencias = [];
   if (segundos > LIMITE_AVISO) {
@@ -111,15 +145,22 @@ export const estimarRender = (p0, {gpu: gpuSabida} = {}) => {
       sugerencias.push({cambio: `${ancho}×${alto} → ${Math.round(ancho * k)}×1080`, segundos: Math.round(calc(ancho * k, 1080, fps, ss))});
     }
     if (ss > 1) sugerencias.push({cambio: 'supermuestreo ×2 → ×1 (bordes algo menos finos)', segundos: Math.round(calc(ancho, alto, fps, 1))});
+    if (!borrador) {
+      const b = paraBorrador(p);
+      sugerencias.push({cambio: 'antes, un borrador rápido para revisarlo (720p, ≤ 30 fps, sin desenfoque ni supermuestreo)',
+        segundos: Math.round(calc(b.ancho, b.alto, b.fps, 1, 1))});
+    }
   }
   const base = mismas.length && medido != null
-    ? `medido en este ordenador (${mismas.length} render${mismas.length > 1 ? 's' : ''}, ${ultima.tarjeta})`
+    ? `medido en este ordenador (${mismas.length} render${mismas.length > 1 ? 's' : ''}, ${ultima.tarjeta})` +
+      (motorViejo ? '; con el motor anterior, más lento: probablemente tarde bastante menos' : '')
     : gpu === false ? 'aproximado: este ordenador dibuja sin tarjeta gráfica (por software) y aún no hay medidas propias'
       : 'aproximado: aún no hay renders medidos en este ordenador';
   const avisos = [];
   if (gpu === false) avisos.push('Sin tarjeta gráfica: el render va por software y es muy lento (decenas de veces más). Si el PC tiene tarjeta, revisa los controladores.');
   if (vistas > 1) avisos.push('Con desenfoque de movimiento cada fotograma se dibuja 3 veces.');
-  return {segundos, texto: `≈ ${fmt(segundos)}`, base, largo: segundos > LIMITE_AVISO, gpu, vistas, avisos,
+  if (borrador) avisos.push(`Borrador rápido: ${p.ancho}×${p.alto}, ${p.fps} fps, sin desenfoque de movimiento ni supermuestreo. Sirve para revisar; el vídeo final se renderiza aparte.`);
+  return {segundos, texto: `≈ ${fmt(segundos)}`, base, largo: segundos > LIMITE_AVISO, gpu, vistas, avisos, borrador,
     sugerencias: sugerencias.map((x) => ({...x, texto: `${x.cambio}: ≈ ${fmt(x.segundos)}`}))};
 };
 
@@ -314,7 +355,7 @@ const motorNavegador = async (t, ctl) => {
   t.gpu = abierto.gpu;
   console.log(`  Render con: ${abierto.tarjeta}${abierto.gpu ? '' : ' (sin tarjeta gráfica: irá lento)'}`);
   // Con la tarjeta ya conocida, la estimación se rehace (sin tarjeta, la cifra de antes no vale).
-  if (t.estimado?.gpu !== abierto.gpu) t.estimado = estimarRender(t.proyecto, {gpu: abierto.gpu});
+  if (t.estimado?.gpu !== abierto.gpu) t.estimado = estimarRender(t.proyecto, {gpu: abierto.gpu, borrador: Boolean(t.borrador)});
   pag.on('console', (m) => {
     if (m.type() === 'error') console.log(`  [render] ${m.text().slice(0, 200)}`);
   });
@@ -333,6 +374,7 @@ const motorNavegador = async (t, ctl) => {
   await pag.route((u) => u.pathname === '/guardar' && u.hostname === '127.0.0.1', (ruta) => {
     const u = new URL(ruta.request().url());
     u.port = String(PUERTO_PUENTE);
+    if (t.borrador) u.searchParams.set('tipo', 'borrador'); // «Título · borrador N.mp4» (puente.mjs, nombreEnTrabajo)
     if (fijo) {
       u.searchParams.delete('trabajo');
       u.searchParams.set('carpeta', fijo.carpeta);
@@ -341,7 +383,7 @@ const motorNavegador = async (t, ctl) => {
     return ruta.continue({url: u.toString()});
   });
   ctl.latido();
-  await pag.goto(URL_RENDER, {waitUntil: 'load', timeout: 90000});
+  await pag.goto(urlRender(t), {waitUntil: 'load', timeout: 90000});
   ctl.latido();
   await pag.waitForFunction(() => typeof window.eeRender === 'function', null, {timeout: 60000});
   ctl.comprobar(); // cancelado mientras cargaba la página
@@ -522,18 +564,22 @@ const problemaProyecto = (p) => {
  * Con `carpeta` (ruta relativa dentro de salidas, p. ej. "Escenarios/01 El mundo en 2026") el vídeo se guarda ahí
  * como "<Nombre> · <Horizontal|Vertical>.mp4" en vez de en la carpeta de la pieza. `escenario: {n, titulo}` la arma sola.
  */
-export const encargarRender = ({proyecto, anchoCss, vista, carpeta, nombre, escenario}) => {
-  const problema = problemaProyecto(proyecto);
+export const encargarRender = ({proyecto: original, anchoCss, vista, carpeta, nombre, escenario, borrador: pedido}) => {
+  const problema = problemaProyecto(original);
   if (problema) throw Object.assign(new Error(problema), {codigo: 400});
+  // Borrador rápido (paraBorrador): mismo vídeo a 720p, ≤ 30 fps, sin desenfoque de movimiento ni supermuestreo.
+  const borrador = Boolean(pedido);
+  const proyecto = borrador ? paraBorrador(original) : original;
   const hora = new Date().toTimeString().slice(0, 5).replace(':', '');
   if (!carpeta && escenario?.titulo) carpeta = `Escenarios/${String(escenario.n ?? '').padStart(2, '0')} ${escenario.titulo}`.replace('/ ', '/');
   const base = nombre || nombreSinFormato(proyecto.nombre) || 'Mapa sin título';
-  const t = {id: randomUUID().slice(0, 8), nombre: `${slug(proyecto?.nombre)}-${hora}`, fase: 'en cola', hecho: 0,
+  const t = {id: randomUUID().slice(0, 8), nombre: `${slug(proyecto?.nombre)}-${hora}${borrador ? '-borrador' : ''}`, fase: 'en cola', hecho: 0,
     total: Math.round((proyecto?.duracion ?? 0) * (proyecto?.fps ?? 30)), ruta: null, error: null,
     encargado: Date.now(), inicio: Date.now(), proyecto, anchoCss: Number(anchoCss) || 960, vista: vista ?? null,
-    titulo: proyecto?.nombre ?? null,
-    ...(carpeta ? {carpeta: String(carpeta), archivo: `${base} · ${orientacion(proyecto)}`} : {}),
-    formato: `${proyecto?.ancho}×${proyecto?.alto} · ${proyecto?.fps} fps`, estimado: estimarRender(proyecto)};
+    titulo: proyecto?.nombre ?? null, ...(borrador ? {borrador: true} : {}),
+    ...(carpeta ? {carpeta: String(carpeta), archivo: `${base} · ${orientacion(proyecto)}${borrador ? ' · borrador' : ''}`} : {}),
+    formato: `${proyecto?.ancho}×${proyecto?.alto} · ${proyecto?.fps} fps${borrador ? ' · borrador' : ''}`,
+    estimado: estimarRender(proyecto, {borrador})};
   console.log(`  Render encargado: ${t.formato} · ${t.estimado.texto} (${t.estimado.base})${t.carpeta ? ` → ${t.carpeta}` : ''}`);
   trabajos.set(t.id, t);
   cola.push(t);

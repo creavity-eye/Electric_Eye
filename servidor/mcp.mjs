@@ -1360,8 +1360,13 @@ servidor.registerTool('exportar_png', {
 servidor.registerTool('exportar_video', {
   title: 'Exportar vídeo', description: 'Lanza el render del vídeo completo en segundo plano (navegador oculto: el usuario puede cerrar la pestaña) y responde al momento, con el tiempo estimado (estimado.texto). Llama antes a revisar_proyecto (sin fallos) y a estimar_render. Consulta el avance con estado_exportacion hasta que la fase sea "listo"; entonces da al usuario la ruta del archivo. Versión 2 y 3: solo se lanza si atacas los 3 problemas que dejó revisar_video (deberes) y miraste antes su segundo con vista_previa; si uno no tiene arreglo, pasa "justificacion".',
   inputSchema: {justificacion: z.string().optional().describe('solo versión 2 o 3: por qué un problema de los "deberes" no se ' +
-    'corrige (p. ej. «no hay dato con fuente del área»); va al informe del usuario')},
-}, async ({justificacion} = {}) => {
+    'corrige (p. ej. «no hay dato con fuente del área»); va al informe del usuario'),
+  borrador: z.boolean().optional().describe('true: borrador rápido para revisar (720p, ≤ 30 fps, sin desenfoque de movimiento ni ' +
+    'supermuestreo; varias veces más rápido). No cuenta como versión. Solo si el usuario lo pide o estimar_render lo sugiere.')},
+}, async ({justificacion, borrador} = {}) => {
+  // Borrador rápido: no es una versión entregable (no cuenta para el máximo ni pide revisión), solo una vista del ritmo.
+  if (borrador) return texto({...await orden('exportar_video', {borrador: true}), borrador: true,
+    nota: 'Borrador rápido (720p, sin desenfoque ni supermuestreo): sirve para revisar; el vídeo final se exporta aparte.'});
   // Máximo 3 versiones por encargo: la 1.ª y hasta 2 corregidas tras revisar sus fotogramas. Ni bucles eternos ni
   // entregas sin revisar.
   if (versiones >= MAX_VERSIONES) return texto(`Ya hay ${MAX_VERSIONES} versiones de esta pieza: no exportes más. Entrega la ` +

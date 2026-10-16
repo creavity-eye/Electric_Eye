@@ -1,4 +1,5 @@
 import {LngLat, MercatorCoordinate, Point, type FilterSpecification, type GeoJSONSource, type LayerSpecification, type Map as MapLibre} from 'maplibre-gl';
+import {anotar, medir} from './perfil';
 import polygonClipping, {type MultiPolygon, type Polygon as PolyClip} from 'polygon-clipping';
 import {circulo, densificar, flechaGruesa, puntoEnLinea, recortar, rumboFinal, visibilidad} from './geo';
 import {dibujarBandera, hayBandera} from './banderas';
@@ -667,9 +668,32 @@ const fc = (features: GeoJSON.Feature[]): FC => ({type: 'FeatureCollection', fea
 
 const paisesActivos = new WeakMap<MapLibre, Set<string>>();
 
+/** ¿Mismo valor? Comparación profunda de datos GeoJSON (objetos, listas y valores simples), que sale a la primera diferencia. */
+const iguales = (a: unknown, b: unknown): boolean => {
+  if (a === b) return true;
+  if (typeof a !== 'object' || typeof b !== 'object' || a === null || b === null) return false;
+  if (Array.isArray(a)) {
+    if (!Array.isArray(b) || a.length !== b.length) return false;
+    for (let i = 0; i < a.length; i++) if (!iguales(a[i], b[i])) return false;
+    return true;
+  }
+  if (Array.isArray(b)) return false;
+  const ka = Object.keys(a);
+  if (ka.length !== Object.keys(b).length) return false;
+  for (const k of ka) if (!iguales((a as Record<string, unknown>)[k], (b as Record<string, unknown>)[k])) return false;
+  return true;
+};
+/** Últimos datos enviados a cada fuente GeoJSON (por mapa y por objeto fuente: al recargar el estilo la fuente es otra). */
+const datosFijados = new WeakMap<object, unknown>();
 const fijar = (map: MapLibre, fuente: string, datos: FC) => {
   const s = map.getSource(fuente) as GeoJSONSource | undefined;
-  s?.setData(datos);
+  if (!s) return;
+  // Mismos datos que en el fotograma anterior: no se reenvían. Cada setData hace que el trabajador vuelva a teselar la
+  // fuente y que el mapa repinte y recoloque rótulos antes de dar 'idle'; se llamaba para ~15 fuentes en cada fotograma
+  // aunque casi nunca cambiaban (un plano quieto, una ruta ya dibujada). La imagen es la misma: el mapa ya tiene esos datos.
+  if (iguales(datosFijados.get(s), datos)) return;
+  datosFijados.set(s, datos);
+  s.setData(datos);
 };
 
 /**
@@ -2023,36 +2047,37 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
     }
   }
 
-  fijar(map, 'mm-zonas', fc(zonas));
-  fijar(map, 'mm-rutas', fc(rutas));
-  fijar(map, 'mm-flechas', fc(flechas));
-  fijar(map, 'mm-pins', fc(pins));
-  apartarFichas(fichasColumna);
-  fijar(map, 'mm-textos', fc(textos));
-  avanzarReloj(map, p, t);
+  medir('ae.fijar:mm-zonas', () => fijar(map, 'mm-zonas', fc(zonas)));
+  medir('ae.fijar:mm-rutas', () => fijar(map, 'mm-rutas', fc(rutas)));
+  medir('ae.fijar:mm-flechas', () => fijar(map, 'mm-flechas', fc(flechas)));
+  medir('ae.fijar:mm-pins', () => fijar(map, 'mm-pins', fc(pins)));
+  medir('ae.apartarFichas', () => apartarFichas(fichasColumna));
+  medir('ae.fijar:mm-textos', () => fijar(map, 'mm-textos', fc(textos)));
+  medir('ae.avanzarReloj', () => avanzarReloj(map, p, t));
   // Antes que las ciudades: ellas miran dónde van este plano los nombres de la historia.
-  fijarCapaVecinos(map, p);
-  rotulosExtra(map, p, t);
-  ciudadesTapadas(map, p, textos, pins, t);
-  if (map.getSource('mm-ataques')) fijar(map, 'mm-ataques', fc(ataques));
-  if (map.getSource('mm-moviles')) fijar(map, 'mm-moviles', fc(moviles));
-  if (map.getSource('mm-pins')) fijarModelos(map, modelos, t);
-  podarFichas2d(map, fichasEnUso);
-  if (map.getSource('mm-foco')) fijar(map, 'mm-foco', fc(focos));
-  if (map.getSource('mm-apagones')) fijar(map, 'mm-apagones', fc(apagones));
-  if (map.getSource('mm-tramas')) fijar(map, 'mm-tramas', fc(tramas));
-  if (map.getSource('mm-carriles')) fijar(map, 'mm-carriles', fc(carriles));
-  rotulosDeLaHistoria(map, p, t);
-  reservarCredito(map, conCreditosEpocas(p));
-  rotulosAlBorde(map, p, t);
+  medir('ae.fijarCapaVecinos', () => fijarCapaVecinos(map, p));
+  medir('ae.rotulosExtra', () => rotulosExtra(map, p, t));
+  medir('ae.ciudadesTapadas', () => ciudadesTapadas(map, p, textos, pins, t));
+  if (map.getSource('mm-ataques')) medir('ae.fijar:mm-ataques', () => fijar(map, 'mm-ataques', fc(ataques)));
+  if (map.getSource('mm-moviles')) medir('ae.fijar:mm-moviles', () => fijar(map, 'mm-moviles', fc(moviles)));
+  if (map.getSource('mm-pins')) medir('ae.fijarModelos', () => fijarModelos(map, modelos, t));
+  medir('ae.podarFichas2d', () => podarFichas2d(map, fichasEnUso));
+  if (map.getSource('mm-foco')) medir('ae.fijar:mm-foco', () => fijar(map, 'mm-foco', fc(focos)));
+  if (map.getSource('mm-apagones')) medir('ae.fijar:mm-apagones', () => fijar(map, 'mm-apagones', fc(apagones)));
+  if (map.getSource('mm-tramas')) medir('ae.fijar:mm-tramas', () => fijar(map, 'mm-tramas', fc(tramas)));
+  if (map.getSource('mm-carriles')) medir('ae.fijar:mm-carriles', () => fijar(map, 'mm-carriles', fc(carriles)));
+  medir('ae.rotulosDeLaHistoria', () => rotulosDeLaHistoria(map, p, t));
+  medir('ae.reservarCredito', () => reservarCredito(map, conCreditosEpocas(p)));
+  medir('ae.rotulosAlBorde', () => rotulosAlBorde(map, p, t));
   // Capas temáticas del catálogo (ríos, población, comercio…): cada una con sus capas propias (src/tematicas.ts).
-  aplicarTematicas(map, p, t, geometrias);
-  fijar(map, 'mm-territorios', fc(territorios));
+  medir('ae.aplicarTematicas', () => aplicarTematicas(map, p, t, geometrias));
+  medir('ae.fijar:mm-territorios', () => fijar(map, 'mm-territorios', fc(territorios)));
   // Épocas y frentes con datos (src/epocas.ts): fronteras de otro año, territorios, frentes por fechas, Ucrania con Crimea.
-  aplicarEpocas(map, p, t, {barrido: barridoGeo, geometrias, oscurecer});
-  fijar(map, 'mm-columnas', fc(columnas));
+  medir('ae.aplicarEpocas', () => aplicarEpocas(map, p, t, {barrido: barridoGeo, geometrias, oscurecer}));
+  medir('ae.fijar:mm-columnas', () => fijar(map, 'mm-columnas', fc(columnas)));
 
   // Países: feature-state, sin reescribir la geometría (que pesa varios MB).
+  const aPaises = performance.now();
   const previos = paisesActivos.get(map) ?? new Set<string>();
   // Los lagos del país (promoteId iso) reciben el mismo color: en el atlas se tiñen con él (estilos.ts).
   const lagos = Boolean(map.getSource('ne-lagos'));
@@ -2071,6 +2096,7 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
     if (lagos) map.setFeatureState({source: 'ne-lagos', id: iso}, {color: s.color, op: s.op});
   }
   paisesActivos.set(map, new Set(estadoPaises.keys()));
+  anotar('ae.featureStatePaises', performance.now() - aPaises);
 };
 
 /** Luminancia percibida (0–1) de un color #RRGGBB. */

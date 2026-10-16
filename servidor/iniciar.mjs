@@ -153,7 +153,7 @@ const atender = (req, res) => {
   }
   if (ruta === '/api/render/cola' && req.method === 'GET') return json(200, colaRender());
   if (ruta === '/api/render/estimar' && req.method === 'POST') {
-    void leer().then((d) => json(200, estimarRender(d.proyecto ?? d))).catch(fallo);
+    void leer().then((d) => json(200, estimarRender(d.proyecto ?? d, {borrador: Boolean(d.proyecto && d.borrador)}))).catch(fallo);
     return;
   }
   if (ruta === '/api/render/estado') return json(200, estadoRender(new URL(req.url, url).searchParams.get('id')) ?? {fase: 'ninguno'});
