@@ -1961,6 +1961,9 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
         if (estilo === 'objetivo' && atlas) {
           // Diana de CaspianReport (f_0077, f_0087, f_0133, f_0208): anillo exterior fino (6 % del radio) y, en el
           // centro, una rosquilla maciza de 0,40 del radio con un agujero de 0,38 de la rosquilla. Quieta, sin latido.
+          // Contorno crema debajo (16-10): sobre el relieve naranja de Irán el rojo solo no se despegaba del fondo.
+          corona(r * 1.045, r * 0.895, {color: '#F7F0E4', op: op * 0.92});
+          corona(r * 0.45, r * 0.4 * 0.3, {color: '#F7F0E4', op: op * 0.92});
           corona(r, r * 0.94, {});
           corona(r * 0.4, r * 0.4 * 0.38, {});
         } else if (estilo === 'objetivo') {
