@@ -483,7 +483,7 @@ export const iluminar = (escena: THREE.Scene, renderer?: THREE.WebGLRenderer) =>
   sol.position.copy(POS_SOL); // ejes del mundo: x este, y norte, z arriba
   const relleno = new THREE.DirectionalLight('#BFD4F2', 0.75);
   relleno.position.set(-POS_SOL.x, -POS_SOL.y, 0.7);
-  const contra = new THREE.DirectionalLight('#FFFFFF', 0.9);
+  const contra = new THREE.DirectionalLight('#F4F8FF', 1.35);
   contra.position.set(-POS_SOL.y, POS_SOL.x, 0.35);
   escena.add(sol, sol.target, relleno, relleno.target, contra, contra.target);
   if (renderer) ponerEntorno(escena, renderer);
@@ -689,7 +689,7 @@ class Capa3d implements CustomLayerInterface {
           const r = (d.rumbo * Math.PI) / 180;
           const [wx, wy] = [Math.sin(az) * 0.012, Math.cos(az) * 0.012];
           i.contacto.position.set(wx * Math.cos(r) - wy * Math.sin(r), wx * Math.sin(r) + wy * Math.cos(r), 0.001);
-          (i.contacto.material as THREE.MeshBasicMaterial).opacity = (naval3d ? 0.2 : 0.34) * d.op;
+          (i.contacto.material as THREE.MeshBasicMaterial).opacity = (naval3d ? 0.28 : 0.45) * d.op;
         }
         if (i.marca) {
           const [relleno, filo] = i.marca.children as THREE.Mesh[];

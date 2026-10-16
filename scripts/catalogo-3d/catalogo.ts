@@ -91,7 +91,7 @@ lista.forEach(([nombre, rotulo], i) => {
   // Mancha de contacto bajo cascos y carro, como en el mapa (modelos3d.ts).
   if (modelo.userData.naval || nombre === 'tanque') {
     const c = crearContacto((modelo.userData.manga as number | undefined) ?? 0.06);
-    (c.material as THREE.MeshBasicMaterial).opacity = modelo.userData.naval ? 0.2 : 0.34;
+    (c.material as THREE.MeshBasicMaterial).opacity = modelo.userData.naval ? 0.28 : 0.45;
     giro.add(c);
   }
   giro.rotation.z = (-rumbo * Math.PI) / 180;
