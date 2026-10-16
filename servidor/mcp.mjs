@@ -894,7 +894,8 @@ servidor.registerTool('ciudad', {
   if (estilo) p.estilo = estilo;
   const superpone = p.estilo !== 'calles' && p.estilo !== 'satelite';
   // 2D: el plano. 3D: el plano (transición y nombres) y la ciudad 3D. Pedir 2D apaga la 3D que hubiera.
-  const opciones = {...(superpone ? {ciudad: true} : {}), ciudad3d: tres, ...(tres && noche != null ? {ciudadNoche: noche} : {})};
+  const opciones = {...(superpone ? {ciudad: true} : {}), ciudad3d: tres, ...(tres && noche != null ? {ciudadNoche: noche} : {}),
+    ...(c.aspecto ? {ciudadAspecto: c.aspecto} : {})}; // paleta regional de la ciudad 3D (src/ciudad3d.ts)
   Object.assign(p.opciones, opciones);
   if (usaOsm(p)) creditoOsm(p);
   const e = tres ? c.encuadre3d ?? {centro: c.centro, zoom: 15, rumbo: c.rumbo, inclinacion: 60, foco: null} : c;
