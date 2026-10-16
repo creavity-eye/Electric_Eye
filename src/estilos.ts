@@ -908,8 +908,8 @@ const capasTextoProyecto = (serifa = false, atlas = false): LayerSpecification[]
     ...(atlas ? {'text-pitch-alignment': 'map', 'text-rotation-alignment': 'map'} as const : {'text-pitch-alignment': 'viewport'} as const)},
   // Atlas: halo crema suave para que el rótulo de la pieza se lea sobre el relieve y el mar (sin halo se perdía).
   // Halo más ancho y casi opaco (16-10): sobre relieves intensos («EE. UU. BOMBARDEA» en Irán) el de 1,8 px no despegaba.
-  paint: {'text-color': ['get', 'color'], 'text-opacity': ['get', 'op'], 'text-halo-color': atlas ? 'rgba(250,245,236,0.97)' : ['get', 'halo'],
-    'text-halo-width': atlas ? 2.6 : 1.6, 'text-halo-blur': atlas ? 0.3 : 0}},
+  paint: {'text-color': ['get', 'color'], 'text-opacity': ['get', 'op'], 'text-halo-color': atlas ? ['case', ['==', ['get', 'invertido'], 1], ['get', 'halo'], 'rgba(250,245,236,0.97)'] : ['get', 'halo'],
+    'text-halo-width': atlas ? ['case', ['==', ['get', 'invertido'], 1], 3, 2.6] : 1.6, 'text-halo-blur': atlas ? 0.3 : 0}},
   // Borrador mientras se dibuja una ruta.
   {id: 'mm-borrador-linea', type: 'line', source: 'mm-borrador', paint: {
     'line-color': '#FF5A36', 'line-width': 3, 'line-dasharray': [1, 1]}},

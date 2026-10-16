@@ -12,7 +12,7 @@ import {fijarModelos, liberarCara, modeloPara, type Modelo3d} from './modelos3d'
 import {TAMANO_RELATIVO} from './modelos-reales';
 import {aplicarTematicas, olvidarTematicas} from './tematicas';
 import {cajaCifra, MARGEN_VERTICAL} from './overlay';
-import {aniosEpoca, aplicarEpocas, conCreditosEpocas, contornoEntidadEpoca, factorModerno, ocultarVariantesEpoca, rotulosEpocaVisibles} from './epocas';
+import {aniosEpoca, aplicarEpocas, conCreditosEpocas, contornoEntidadEpoca, factorModerno, luminanciaHex, ocultarVariantesEpoca, rotulosEpocaVisibles} from './epocas';
 import type {ElemCapa, ElemCifra, ElemPin, ElemZona, Elemento, LonLat, Proyecto} from './proyecto';
 
 // ── Imágenes subidas (retratos de fichas, logo) ────────────────────────────────────
@@ -1937,11 +1937,15 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
         break;
       }
       case 'texto': {
+        // Sobre un relleno oscuro o saturado (el naranja de Irán, el carmesí soviético, el azul de la OTAN) la tinta
+        // parda no se leía (16-10): el texto pasa a blanco con halo de tinta. Sobre tierra o mar claros, como siempre.
+        const claro = op > 0 && luminanciaHex(e.color) < 0.4 && fondoOscuro(map, e.en);
         textos.push({type: 'Feature', geometry: {type: 'Point', coordinates: e.en}, properties: {
           // Espacio duro antes del «·»: al partir la línea, el punto se queda con la palabra de antes y no abre la
           // segunda («· 1979–1989» en un reel).
-          texto: (e.mayusculas ? e.texto.toUpperCase() : e.texto).replace(/ ·/g, '\u00A0·'), tamano: e.tamano, color: e.color, op,
-          cursiva: e.cursiva ? 1 : 0, espaciado: e.espaciado, halo: haloPara(e.color),
+          texto: (e.mayusculas ? e.texto.toUpperCase() : e.texto).replace(/ ·/g, '\u00A0·'), tamano: e.tamano,
+          color: claro ? '#FFFFFF' : e.color, op,
+          cursiva: e.cursiva ? 1 : 0, espaciado: e.espaciado, halo: claro ? 'rgba(24,17,12,0.9)' : haloPara(e.color), ...(claro ? {invertido: 1} : {}),
         }});
         break;
       }
@@ -2185,6 +2189,29 @@ export const oscurecer = (hex: string, k: number) => {
   const n = parseInt(m[1], 16);
   const c = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => Math.round(v * (1 - k)));
   return `#${c.map((v) => v.toString(16).padStart(2, '0')).join('')}`;
+};
+
+/**
+ * ¿Hay un relleno oscuro o saturado (luminancia < 0,7, opaco) bajo este punto? País o territorio de la historia, o
+ * entidad de una época. Se lee del mapa ya pintado (feature-state del relleno), no del píxel.
+ */
+const fondoOscuro = (map: MapLibre, en: [number, number]) => {
+  const capas = ['mm-territorio', 'mm-pais-relleno', ...(map.getStyle()?.layers ?? []).map((l) => l.id).filter((id) => /^mm-epoca-.*-relleno$/.test(id))]
+    .filter((id) => map.getLayer(id));
+  if (!capas.length) return false;
+  let fs: ReturnType<MapLibre['queryRenderedFeatures']>;
+  try {
+    fs = map.queryRenderedFeatures(map.project(en), {layers: capas});
+  } catch {
+    return false;
+  }
+  for (const f of fs) {
+    const st = (f.state ?? {}) as {color?: string; op?: number};
+    const color = st.color ?? (f.properties?.color as string | undefined);
+    const o = st.op ?? Number(f.properties?.op ?? 0);
+    if (color && o > 0.5) return luminanciaHex(color) < 0.7;
+  }
+  return false;
 };
 
 const haloPara = (hex: string) => {

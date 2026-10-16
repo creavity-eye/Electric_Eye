@@ -659,7 +659,7 @@ const TINTA = '#2B231C';
  * texto de la pieza, como con los rótulos de hoy). 'pleno' = país de la historia.
  */
 /** Luminancia percibida (0–1) de un color #RRGGBB. */
-const luminanciaHex = (hex: string) => {
+export const luminanciaHex = (hex: string) => {
   const n = parseInt(hex.replace('#', '').slice(0, 6), 16);
   if (Number.isNaN(n)) return 1;
   return (0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
