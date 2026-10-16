@@ -9,6 +9,7 @@ import {cortesDe, desfaseZoom, planoEn, planosDe, vistaEn} from './camara';
 import {pintarEncima, relevoDe, vidaEnPlanos, visibilidadConCortes} from './geo';
 import {ANCLAS_PAIS, CORTOS_ES, ESPACIADO_PAIS, filtroSinOcultos, tamanoPaisPx} from './estilos';
 import {fijarModelos, liberarCara, modeloPara, type Modelo3d} from './modelos3d';
+import {type Ataque3d, fijarAtaques} from './capa-ataques';
 import {TAMANO_RELATIVO} from './modelos-reales';
 import {aplicarTematicas, olvidarTematicas} from './tematicas';
 import {cajaCifra, MARGEN_VERTICAL} from './overlay';
@@ -1822,6 +1823,7 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
   const ataques: GeoJSON.Feature[] = [];
   const moviles: GeoJSON.Feature[] = [];
   const modelos: Modelo3d[] = [];
+  const ataques3d: Ataque3d[] = [];
   const focos: GeoJSON.Feature[] = [];
   const apagones: GeoJSON.Feature[] = [];
   const tramas: GeoJSON.Feature[] = [];
@@ -1845,6 +1847,11 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
     if (op <= 0) continue;
 
     switch (e.tipo) {
+      case 'ataque': {
+        // Misiles, intercepciones, Starship y Cúpula de Hierro (src/capa-ataques.ts). Sin 3D no se pintan.
+        if (usa3d) ataques3d.push({e, op});
+        break;
+      }
       case 'pais': {
         // Épocas: la parte que pintan las fronteras de otro año (o Ucrania con Crimea) no se pinta aquí.
         const k = factorModerno(e, p, t);
@@ -2114,6 +2121,7 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
   if (map.getSource('mm-ataques')) medir('ae.fijar:mm-ataques', () => fijar(map, 'mm-ataques', fc(ataques)));
   if (map.getSource('mm-moviles')) medir('ae.fijar:mm-moviles', () => fijar(map, 'mm-moviles', fc(moviles)));
   if (map.getSource('mm-pins')) medir('ae.fijarModelos', () => fijarModelos(map, modelos, t));
+  if (map.getSource('mm-pins')) medir('ae.fijarAtaques', () => fijarAtaques(map, ataques3d, t));
   medir('ae.podarFichas2d', () => podarFichas2d(map, fichasEnUso));
   if (map.getSource('mm-foco')) medir('ae.fijar:mm-foco', () => fijar(map, 'mm-foco', fc(focos)));
   if (map.getSource('mm-apagones')) medir('ae.fijar:mm-apagones', () => fijar(map, 'mm-apagones', fc(apagones)));

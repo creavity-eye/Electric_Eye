@@ -3,6 +3,7 @@
 // Uso: `npx vite --port 5792` en la raíz y abrir /scripts/nuevas-3d/?hoja=catalogo|starship|cupula|ataques.
 // scripts/nuevas-3d/capturar.mjs saca las cuatro hojas a docs/img/.
 import * as THREE from 'three';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {POS_SOL} from '../../src/estelas';
 import {
   ALTO_MESA, ALTO_STARSHIP, ALTO_SUPER_HEAVY, lanzadorCupula, pilaStarship, radarCupula, starship, superHeavy, tamir,
@@ -109,8 +110,14 @@ const crearSuelo = (lado: number, o: Suelo, centro = new THREE.Vector2()) => {
 
 // ── Escena, luces y cámara ────────────────────────────────────────────────────
 
+// Entorno de estudio (PMREM de RoomEnvironment) para los materiales sin entorno propio: reflejos suaves en la chapa y
+// las ruedas. El acero y el vidrio llevan el suyo (entornoAcero, en src/modelos-nuevos.ts), igual que en el mapa.
+let estudio: THREE.Texture | null = null;
+let intensidadEstudio = 0.45;
 const escenaBase = (noche = false) => {
   const e = new THREE.Scene();
+  estudio ??= new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+  intensidadEstudio = noche ? 0.15 : 0.45;
   e.background = new THREE.Color(noche ? '#0A1220' : '#DCE3E6');
   // La luz de la capa 3D del editor (src/modelos3d.ts): cielo 1,7 y sol 2,1 desde el sureste. De noche, luna fría.
   e.add(new THREE.HemisphereLight(noche ? '#9FB4D8' : '#FFFFFF', noche ? '#1A1C22' : '#A39C93', noche ? 1.0 : 1.7));
@@ -143,6 +150,13 @@ const sombrear = (o: THREE.Object3D) => o.traverse((x) => {
   const transparente = (mt as THREE.Material).transparent || mt instanceof THREE.ShaderMaterial;
   m.castShadow = !transparente;
   m.receiveShadow = !transparente;
+  // Entorno de estudio en las piezas (no en la escena: scene.environment aclaraba también el suelo del atlas).
+  for (const x of Array.isArray(m.material) ? m.material : [m.material]) {
+    if (x instanceof THREE.MeshStandardMaterial && !x.envMap && estudio) {
+      x.envMap = estudio;
+      x.envMapIntensity = intensidadEstudio;
+    }
+  }
 });
 
 /** Cámara mirando a `objetivo` desde un azimut (grados, 0 = desde el sur, horario hacia el oeste) y una elevación. */
@@ -217,7 +231,7 @@ const catalogo = () => {
   torre.rotation.z = Math.PI;
   const pila = pilaStarship();
   pila.position.z = ALTO_MESA;
-  pila.rotation.z = -1.1;
+  pila.rotation.z = -0.8;
   plataforma.add(torre, pila);
   fichas.push({o: plataforma, titulo: 'Starship en la torre de lanzamiento', sub: `pila 123 m · torre ≈145 m · ${triangulos(plataforma).toLocaleString('es')} triángulos`,
     dist: 330, obj: new THREE.Vector3(-8, 0, 72), az: -35, el: 16, mar: true});
@@ -225,7 +239,7 @@ const catalogo = () => {
   fichas.push({o: sh, titulo: 'Super Heavy', sub: `${ALTO_SUPER_HEAVY} m × 9 m · 33 Raptor · ${triangulos(sh).toLocaleString('es')} tri.`,
     dist: 175, obj: new THREE.Vector3(0, 0, 36), az: -30, el: 14});
   const ss = starship();
-  ss.rotation.z = -1.3;
+  ss.rotation.z = -0.8;
   fichas.push({o: ss, titulo: 'Starship (2.ª etapa)', sub: `${ALTO_STARSHIP} m × 9 m · losetas · ${triangulos(ss).toLocaleString('es')} tri.`,
     dist: 130, obj: new THREE.Vector3(0, 0, 26), az: -20, el: 14});
   // Vista de la base: el propulsor tumbado con la base hacia la cámara (sur) y un poco levantada.
@@ -239,9 +253,9 @@ const catalogo = () => {
   fichas.push({o: la, titulo: 'Cúpula de Hierro: lanzador', sub: `20 Tamir (5 × 4) · ${triangulos(la).toLocaleString('es')} tri.`,
     dist: 17, obj: new THREE.Vector3(0, -0.5, 2.2), az: -40, el: 22});
   const ra = radarCupula();
-  ra.rotation.z = Math.PI + 0.5;
+  ra.rotation.z = Math.PI - 0.75;
   fichas.push({o: ra, titulo: 'Radar EL/M-2084', sub: `antena AESA · ${triangulos(ra).toLocaleString('es')} tri.`,
-    dist: 17, obj: new THREE.Vector3(0, 0, 2.6), az: -30, el: 18});
+    dist: 21, obj: new THREE.Vector3(0, 0, 2.8), az: -30, el: 16});
   const ta = tamir();
   ta.rotation.z = -1.2;
   ta.position.set(-1.4, -0.4, 0.5);
@@ -290,7 +304,7 @@ const starshipHoja = () => {
   escena.add(efecto.grupo);
   sombraEn(sol, new THREE.Vector3(0, 0, 60), 260);
   const marcos: {t: number; obj: THREE.Vector3; dist: number; az: number; el: number; titulo: string; sub: string}[] = [
-    {t: 1.3, obj: new THREE.Vector3(10, 0, 60), dist: 480, az: -30, el: 10, titulo: '1 · Encendido', sub: 'T+0 s · 33 Raptor; la nube sale bajo la mesa'},
+    {t: 1.3, obj: new THREE.Vector3(8, 0, 66), dist: 400, az: -30, el: 10, titulo: '1 · Encendido', sub: 'T+0 s · 33 Raptor; la nube sale bajo la mesa'},
     {t: 6.6, obj: new THREE.Vector3(20, 0, 140), dist: 820, az: -30, el: 10, titulo: '2 · Despegue', sub: 'T+4 s · penacho con diamantes de choque'},
     {t: 16, obj: new THREE.Vector3(250, 0, 680), dist: 1900, az: -25, el: 10, titulo: '3 · Ascenso', sub: 'cabeceo hacia el mar · estela que se abre'},
     {t: 26.6, obj: new THREE.Vector3(2830, 0, 3030), dist: 820, az: -20, el: 4, titulo: '4 · Separación en caliente', sub: 'la nave enciende; el propulsor gira para volver'},

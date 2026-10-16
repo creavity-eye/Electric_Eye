@@ -143,6 +143,16 @@ registro de CaspianReport). Los valores de esta guía están medidos en 263 foto
 - Unidades en movimiento: añade `"movil"` a una ruta y la unidad viaja por ella mientras se dibuja, vista desde
   arriba: `dron`, `dron-ala`, `shahed`, `enjambre`, `avion`, `misil`, `helicoptero`, `barco`. `tamanoMovil` la agranda.
 - Flecha de ataque (`"estilo": "ataque"`, `anchoKm` 30–120): solo si no hay otra forma de contarlo (ver arriba).
+- **Ataques 3D** (`ataque`): el misil vuela de `origen` a `destino` con su estela (fuego naranja que se apaga, humo que se
+  abre y deriva), la traza discontinua en el suelo del color del bando que dispara y el impacto (destello, onda de choque,
+  huella). `modo`: `balistico` (arco con altura real; `apogeoKm` por defecto un cuarto del alcance), `crucero` (a ras de
+  suelo por `paso`, sube y pica sobre el blanco), `interceptado` (un Tamir sale de `defensa` —por defecto junto al
+  destino— y lo destruye en el aire: estallido blanco con filo cian), `impacto` (solo el estallido en `destino`),
+  `lanzamiento` (Starship en `origen` con su torre, penacho, nube y separación en caliente; `destino` da el rumbo) y
+  `cupula` (salva de `cantidad` cohetes contra una batería de la Cúpula de Hierro en `defensa`; las que caen en
+  descampado no se interceptan). Colores fijos: atacante naranja, interceptor blanco frío. `duracion` = segundos de
+  vuelo (por defecto 4–14 s según el alcance; 30 s el lanzamiento). Uno o dos por plano, con la cámara inclinada
+  (55–60°) para que se lea la altura. Solo hechos reales: un ataque que no ocurrió no se dibuja.
 - Cifras: `columna` (3D) sobre la capital o el lugar del dato, SIEMPRE con `texto` (qué es: «Hidroituango»), `valor`
   y `unidad` («2.400», «MW»): la etiqueta oscura bajo la columna muestra nombre y cifra, que cuenta mientras crece.
   Sin cifra verificable, no hay columna. Altura proporcional entre columnas; a zoom 5–6, 40–200 km de altura y 15–40 km
@@ -284,6 +294,11 @@ usan sin más (el crédito va solo); con BY-SA, NC o ND la herramienta avisa y n
 {"tipo": "situacion", "paises": ["Malasia", "Singapur", "Indonesia"], "posicion": "abajo-derecha", "desde": 1, "hasta": 7}
 {"tipo": "cifra", "valor": 0, "sufijo": " %", "etiqueta": "(dato y fuente del usuario)", "posicion": "derecha", "desde": 9}
 {"tipo": "trafico", "lugares": ["Océano Índico", "Estrecho de Malaca", "Singapur"], "barcos": 12, "vuelta": 24, "modelo": "mixto", "desde": 2}
+{"tipo": "ataque", "modo": "balistico", "origen": "Tabriz", "destino": "Tel Aviv", "color": "adversario", "duracion": 10, "desde": 3}
+{"tipo": "ataque", "modo": "interceptado", "origen": [34.3, 31.4], "destino": [34.57, 31.67], "defensa": [34.7, 31.75], "color": "adversario", "desde": 5}
+{"tipo": "ataque", "modo": "crucero", "origen": "Kaliningrado", "paso": [[19.5, 55.6]], "destino": "Varsovia", "color": "comunista", "desde": 2}
+{"tipo": "ataque", "modo": "cupula", "origen": [34.35, 31.4], "destino": [34.65, 31.8], "defensa": [34.6, 31.7], "cantidad": 6, "duracion": 8, "color": "adversario", "desde": 1}
+{"tipo": "ataque", "modo": "lanzamiento", "origen": [-97.157, 25.997], "destino": [-96, 26], "desde": 1}
 ```
 
 ```jsonc
