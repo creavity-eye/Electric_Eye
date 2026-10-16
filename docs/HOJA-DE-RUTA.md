@@ -1,6 +1,7 @@
 # Electric Eye · hoja de ruta hacia el nivel Caspian Report
 
-Estado a 10/10/2026 (tras la tanda de piezas 3D y planos de cámara). Lo que se compara con Caspian Report sale de medir fotogramas de un vídeo suyo
+Estado a 16/10/2026 (tras la tercera noche: foco, épocas, colores de bloque, render más rápido). El historial completo está en
+[`CHANGELOG.md`](../CHANGELOG.md). Lo que se compara con Caspian Report sale de medir fotogramas de un vídeo suyo
 (`referencias/caspian-report-ficha.md`). No sabemos con qué programa hacen sus mapas.
 
 ## 1. Qué tenemos
@@ -27,14 +28,15 @@ Estado a 10/10/2026 (tras la tanda de piezas 3D y planos de cámara). Lo que se 
 Por orden de impacto en pantalla:
 
 1. **Vídeo de archivo** dentro del marco (hoy el recorte admite fotos; falta clip de vídeo).
-2. **Más tipos de gráfico** (líneas, cifra grande, comparativa) además de las barras.
-3. **Retratos en fichas** (líderes): ya se puede subir una imagen, pero falta una biblioteca y recorte automático.
+2. **Más tipos de gráfico** (líneas, comparativa) además de las barras. Ya hay **cifras animadas** pegadas al mapa.
+3. **Retratos en fichas** (líderes): ya hay fichas de líder con retrato; falta una biblioteca y recorte automático.
 4. **Banderas reales** en fichas y unidades (ahora es un paño del color del bando).
 5. ~~Modelos 3D reales~~ **hecho** (modelos propios en Three.js; se pueden cargar `.glb` de Kenney o Quaternius en
    `public/modelos/`). Siguiente: más modelos (lanzamisiles, defensa antiaérea, tropas en formación).
 6. **Guion → escenas**: pegar el guion de un vídeo y que Claude proponga y monte una pieza por párrafo, con duración
    ajustada a la locución.
-7. **Fronteras en disputa** marcadas (Crimea, Cachemira, Sáhara Occidental) con trama.
+7. ~~Fronteras en disputa~~ **hecho**: capa «Territorios en disputa» (47 nombres en español) y **fronteras por época**
+   (1914–1994).
 8. **Plantillas de escena** reutilizables (bloqueo naval, ofensiva terrestre, ruta comercial, alcance de misiles).
 
 ## 3. Cómo lo organizamos
