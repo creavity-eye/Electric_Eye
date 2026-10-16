@@ -1,6 +1,7 @@
 // Capturas de la misión de Starship (Chromium sin GPU, SwiftShader) a docs/img/starship-mision-*.jpg.
 // Uso: npx vite --port 5871 --strictPort (desde la raíz) y luego:
-//   node scripts/starship-mision/capturar.mjs cerca         → las cuatro hojas de primer plano (banco de pruebas)
+//   node scripts/starship-mision/capturar.mjs cerca [hoja,…] → las cuatro hojas de primer plano (editor real)
+//   node scripts/starship-mision/capturar.mjs banco         → las mismas en el banco sin mapa (a .tmp/)
 //   node scripts/starship-mision/capturar.mjs mapa          → la tira a escala de mapa con el editor real (render.html)
 //   node scripts/starship-mision/capturar.mjs "?vista=cerca&t=5=.tmp/a.jpg"   → tomas sueltas del banco
 //   node scripts/starship-mision/capturar.mjs mapa 3,5      → sólo esos paneles de la tira (a .tmp/)
@@ -45,47 +46,65 @@ const PANELES = [
   {t: 36.6, sigue: 'nave', z: 6.6, r: -6, i: 30, tit: '6 · Nave a órbita', sub: 'T+10 min · tras el SECO: estela que se pierde en altura (~700 km)'},
   {t: 49, sigue: 'nave', z: 6.6, r: 0, i: 40, tit: '7 · Reingreso', sub: 'T+53 min · franja de plasma sobre el Índico (~700 km)'},
   {t: 59.7, sigue: 'nave', z: 8.8, r: 0, i: 52, tit: '8 · Amerizaje', sub: 'T+1:05:30 · giro, encendido y salpicadura (~150 km)'},
-  {t: 62, centro: [5, 0], z: 1.45, r: 0, i: 0, tit: '9 · Toda la misión', sub: 'Traza en el suelo de Starbase al Índico con sus hitos'},
+  {t: 62, centro: [-6, 0], z: 1.45, r: 0, i: 0, tit: '9 · Toda la misión', sub: 'Traza en el suelo de Starbase al Índico con sus hitos'},
 ];
 
-const mapa = async (solo) => {
+/** Primeros planos con el mismo editor (mapa real): dos paneles por hoja, a ras de suelo en la plataforma. */
+const HOJAS = {
+  despegue: {titulo: 'Starship · despegue: nube de lanzamiento, columna de escape y torre con palillos (editor, primer plano)', paneles: [
+    {t: 1.6, sigue: 'pad', hmira: 2.6, z: 11.3, r: -25, i: 72, tit: '1 · Encendido', sub: 'T−0:01 · 33 Raptor, resplandor en el suelo; la nube sale bajo la mesa'},
+    {t: 6.2, sigue: 'pad', hmira: 7.5, z: 10.5, r: -25, i: 70, tit: '2 · Despegue', sub: 'T+0:18 · núcleo blanco, llama y diamantes; la nube rueda con el viento'},
+  ]},
+  // A 70 km de altura la cámara del mapa (que mira al suelo desde 1,5 pantallas) no puede acercarse: la separación y el
+  // reingreso salen del banco 3D (mismo efecto, cielo pintado); lo demás, del editor.
+  separacion: {titulo: 'Starship · Max-Q (editor) y separación en caliente (banco 3D)', paneles: [
+    {t: 9.3, sigue: 'nave', z: 9.4, r: -20, i: 58, tit: '1 · Max-Q', sub: 'T+1:03 · ~13 km · cono de condensación alrededor de la pila'},
+    {banco: '?vista=cerca&t=17.35&mira=anillo&d=30000&az=-65&el=6&cielo=alto&w=1920&h=1080', tit: '2 · Separación en caliente',
+      sub: 'T+2:46 · ~67 km · destello y anillo de humo; el propulsor gira para volver'},
+  ]},
+  captura: {titulo: 'Super Heavy · regreso y captura por la torre (editor, primer plano)', paneles: [
+    {t: 29.6, sigue: 'pad', hmira: 3.2, z: 11.0, r: -30, i: 72, tit: '1 · Encendido de aterrizaje', sub: 'T+6:38 · cae de cola hacia la torre; los palillos esperan abiertos'},
+    {t: 31.9, sigue: 'pad', hmira: 2.8, z: 11.4, r: -30, i: 72, tit: '2 · Captura', sub: 'T+6:50 · los palillos se cierran bajo las aletas de rejilla'},
+  ]},
+  reingreso: {titulo: 'Starship · reingreso con plasma (banco 3D) y amerizaje en el Índico (editor)', paneles: [
+    {banco: '?vista=cerca&t=48&mira=nave&d=15000&az=25&el=12&cielo=espacio&mar=1&w=1920&h=1080', tit: '1 · Reingreso',
+      sub: 'T+52 min · ~74 km · de panza, plasma rosa y estela ionizada'},
+    {t: 60.3, sigue: 'nave', sinLift: true, z: 10.6, r: 10, i: 65, tit: '2 · Amerizaje', sub: 'T+1:05:40 · salpicadura, anillo de espuma y explosión al volcar'},
+  ]},
+};
+
+/** Fotografía cada panel con el editor real (render.html → eeFoto) y devuelve los PNG de 1920 × 1080. */
+const fotografiar = async (paneles, prefijo) => {
   const pag = await nav.newPage({viewport: {width: 1280, height: 800}});
   pag.on('pageerror', (e) => console.log('error:', String(e).slice(0, 300)));
-  if (process.env.DBG) {
-    pag.on('console', (m) => m.text().startsWith('DBG') && console.log(m.text()));
-    await pag.addInitScript(() => (globalThis.DBG_MISION = true));
-  }
   await pag.goto(`${BASE}/render.html`, {waitUntil: 'load'});
   await pag.waitForFunction(() => typeof window.eeFoto === 'function', null, {timeout: 120000});
   const fotos = [];
-  for (const [i, p] of PANELES.entries()) {
-    if (solo && !solo.includes(i + 1)) continue;
+  for (const [i, p] of paneles.entries()) {
+    if (p.banco) {
+      const archivo = `.tmp/${prefijo}-${i + 1}.jpg`;
+      await banco(p.banco, archivo);
+      fotos.push({...p, archivo});
+      continue;
+    }
     const c = p.centro ?? await pag.evaluate(async ([p, origen]) => {
       const m = await import('/src/mision-starship.ts');
       const pos = m.posicionMision(origen, 97.6, p.t);
-      const [lon, lat, alt] = p.sigue === 'pad' ? [origen[0], origen[1], 3] : pos[p.sigue];
-      // Centro: el punto del suelo que tapa el vehículo visto desde la cámara del plano (se itera: la cámara depende
-      // del centro). Tamaño del píxel con teselas de 512 (MapLibre) y 540 px CSS de alto; cámara a 1,5 alturas.
+      const [lon, lat, alt] = p.sigue === 'pad' ? [origen[0], origen[1], p.hmira ?? 0] : pos[p.sigue];
+      // Centro: el punto del suelo que tapa el vehículo visto desde la cámara del plano (punto fijo). Píxel con
+      // teselas de 512 (MapLibre) y 540 px CSS de alto; cámara a 1,5 alturas de pantalla.
       const mpp = (40075016 * Math.cos((lat * Math.PI) / 180)) / (512 * 2 ** p.z);
-      const fp = Math.max(1, Math.min(8, (60 * mpp / 2) / (123 * 35)));
-      const h = (alt + (p.sigue === 'pad' ? 0 : (20 + 160) * 35 * fp / 1000)) * 1000;
+      const fp = Math.max(1, Math.min(8, (80 * mpp / 2) / (123 * 35)));
+      const h = (alt + (p.sigue === 'pad' || p.sinLift ? 0 : (20 + 210) * 35 * fp / 1000)) * 1000;
       const D = 1.5 * 540 * mpp;
       const pr = (p.i * Math.PI) / 180;
       const b = (p.r * Math.PI) / 180;
-      const fx = Math.sin(b);
-      const fy = Math.cos(b);
-      const kx = 111320 * Math.cos((lat * Math.PI) / 180);
-      const ky = 110570;
-      // Punto fijo: c = f/(1+f) · D·sen(p) hacia delante, con f = h/(altura de la cámara − h).
       const f = h / Math.max(D * Math.cos(pr) - h, 1);
-      const avance = (f / (1 + f)) * D * Math.sin(pr);
-      let cx = fx * avance;
-      let cy = fy * avance;
-      cx += (p.dx ?? 0) * 1000;
-      cy += (p.dy ?? 0) * 1000;
-      return [lon + cx / kx, lat + cy / ky];
+      const avance = (f / (1 + f)) * D * Math.sin(pr) + (p.dy ?? 0) * 1000;
+      return [lon + (Math.sin(b) * avance) / (111320 * Math.cos((lat * Math.PI) / 180)), lat + (Math.cos(b) * avance) / 110570];
     }, [p, STARBASE]);
-    const proyecto = {nombre: 'Misión Starship', ancho: 1920, alto: 1080, fps: 30, duracion: 66, estilo: 'atlas',
+    // Sin desenfoque de profundidad: en estas hojas se juzga la lectura de placas y rótulos en todo el cuadro.
+    const proyecto = {nombre: 'Misión Starship', ancho: 1920, alto: 1080, fps: 30, duracion: 66, estilo: 'atlas', opciones: {desenfoque: 0},
       camara: [{t: 0, centro: c, zoom: p.z, rumbo: p.r, inclinacion: p.i}],
       elementos: [{tipo: 'lanzamiento', modelo: 'starship', origen: STARBASE, desde: 0}]};
     const t0 = Date.now();
@@ -93,63 +112,77 @@ const mapa = async (solo) => {
       const m = await import('/src/proyecto.ts');
       return window.eeFoto(m.normalizar(pr), 960, t);
     }, [proyecto, p.t]);
-    const archivo = `.tmp/mapa-${i + 1}.png`;
+    const archivo = `.tmp/${prefijo}-${i + 1}.png`;
     writeFileSync(archivo, Buffer.from(d.split(',')[1], 'base64'));
     console.log(archivo, `${((Date.now() - t0) / 1000).toFixed(1)} s`);
     fotos.push({...p, archivo});
   }
   await pag.close();
-  if (solo) return;
-  // Composición: 3 × 3 paneles de 640 × 360 con rótulo, sobre una cabecera.
-  const pag2 = await nav.newPage({viewport: {width: 800, height: 600}});
-  const imgs = fotos.map((f) => ({...f, src: `data:image/png;base64,${readFileSync(f.archivo).toString('base64')}`}));
-  const datos = await pag2.evaluate(async (imgs) => {
-    const W = 640;
-    const H = 360;
-    const cab = 52;
+  return fotos;
+};
+
+/** Hoja: paneles de W × H en `cols` columnas con su rótulo, bajo una cabecera. */
+const componer = async (fotos, cols, W, H, titulo, salida) => {
+  const pag = await nav.newPage({viewport: {width: 800, height: 600}});
+  const imgs = fotos.map((f) => ({...f, src: `data:image/${f.archivo.endsWith('.jpg') ? 'jpeg' : 'png'};base64,${readFileSync(f.archivo).toString('base64')}`}));
+  const datos = await pag.evaluate(async ([imgs, cols, W, H, titulo]) => {
+    const cab = 56;
+    const filas = Math.ceil(imgs.length / cols);
     const cv = document.createElement('canvas');
-    cv.width = W * 3;
-    cv.height = cab + H * 3;
+    cv.width = W * cols;
+    cv.height = cab + H * filas;
     const c = cv.getContext('2d');
     c.fillStyle = '#F4EFE6';
     c.fillRect(0, 0, cv.width, cv.height);
     c.fillStyle = '#1E1A16';
-    c.font = '600 23px "Segoe UI", Arial, sans-serif';
-    c.fillText('Misión de Starship a escala de mapa (editor real, ×35) · despegue, Max-Q, separación, regreso, órbita, reingreso y amerizaje', 16, 34);
+    c.font = '600 26px "Segoe UI", Arial, sans-serif';
+    c.fillText(titulo, 18, 37);
     for (const [i, f] of imgs.entries()) {
       const im = new Image();
       im.src = f.src;
       await im.decode();
-      const x = (i % 3) * W;
-      const y = cab + Math.floor(i / 3) * H;
+      const x = (i % cols) * W;
+      const y = cab + Math.floor(i / cols) * H;
       c.drawImage(im, x, y, W, H);
-      c.font = '600 17px "Segoe UI", Arial, sans-serif';
+      c.font = '600 22px "Segoe UI", Arial, sans-serif';
       const w1 = c.measureText(f.tit).width;
-      c.font = '13px "Segoe UI", Arial, sans-serif';
+      c.font = '17px "Segoe UI", Arial, sans-serif';
       const w2 = c.measureText(f.sub).width;
-      c.fillStyle = 'rgba(250,246,238,0.92)';
-      c.fillRect(x + 8, y + H - 58, Math.max(w1, w2) + 20, 50);
+      c.fillStyle = 'rgba(250,246,238,0.93)';
+      c.fillRect(x + 10, y + H - 74, Math.max(w1, w2) + 24, 64);
       c.fillStyle = '#1E1A16';
-      c.font = '600 17px "Segoe UI", Arial, sans-serif';
-      c.fillText(f.tit, x + 18, y + H - 36);
+      c.font = '600 22px "Segoe UI", Arial, sans-serif';
+      c.fillText(f.tit, x + 22, y + H - 46);
       c.fillStyle = '#5A5248';
-      c.font = '13px "Segoe UI", Arial, sans-serif';
-      c.fillText(f.sub, x + 18, y + H - 16);
+      c.font = '17px "Segoe UI", Arial, sans-serif';
+      c.fillText(f.sub, x + 22, y + H - 21);
       c.strokeStyle = '#F4EFE6';
-      c.lineWidth = 2;
+      c.lineWidth = 3;
       c.strokeRect(x, y, W, H);
     }
-    return cv.toDataURL('image/jpeg', 0.9);
-  }, imgs);
-  writeFileSync('docs/img/starship-mision-mapa.jpg', Buffer.from(datos.split(',')[1], 'base64'));
-  console.log('docs/img/starship-mision-mapa.jpg');
-  await pag2.close();
+    return cv.toDataURL('image/jpeg', 0.88);
+  }, [imgs, cols, W, H, titulo]);
+  writeFileSync(salida, Buffer.from(datos.split(',')[1], 'base64'));
+  console.log(salida);
+  await pag.close();
 };
 
 if (modo === 'cerca') {
-  for (const h of ['despegue', 'separacion', 'captura', 'reingreso']) await banco(`?hoja=${h}`, `docs/img/starship-mision-${h}.jpg`);
+  const solo = process.argv[3]?.split(',');
+  for (const [k, h] of Object.entries(HOJAS)) {
+    if (solo && !solo.includes(k)) continue;
+    await componer(await fotografiar(h.paneles, `cerca-${k}`), 2, 960, 540, h.titulo, `docs/img/starship-mision-${k}.jpg`);
+  }
+} else if (modo === 'banco') {
+  // Hojas del banco de pruebas sin mapa (scripts/starship-mision/main.ts), a .tmp/.
+  for (const h of ['despegue', 'separacion', 'captura', 'reingreso']) await banco(`?hoja=${h}`, `.tmp/banco-${h}.jpg`);
 } else if (modo === 'mapa') {
-  await mapa(process.argv[3] ? process.argv[3].split(',').map(Number) : null);
+  const solo = process.argv[3] ? process.argv[3].split(',').map(Number) : null;
+  const fotos = await fotografiar(PANELES.filter((_, i) => !solo || solo.includes(i + 1)), 'mapa');
+  if (!solo) {
+    await componer(fotos, 3, 960, 540, 'Misión de Starship a escala de mapa (editor real, ×35) · despegue, Max-Q, separación, regreso, ' +
+      'órbita, reingreso y amerizaje', 'docs/img/starship-mision-mapa.jpg');
+  }
 } else {
   for (const a of process.argv.slice(2)) {
     const i = a.lastIndexOf('=');

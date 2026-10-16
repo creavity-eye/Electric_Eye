@@ -184,6 +184,7 @@ registro de CaspianReport). Los valores de esta guía están medidos en 263 foto
   `destino` solo da el rumbo de salida (por defecto ~97°, el de Starbase). Planos: despegue y captura a ~130 km (zoom
   ~9, inclinación 55°); separación y regreso a ~350 km (zoom ~7,6, inclinación 40–45°: el vehículo está a 70–90 km de
   altura); órbita a ~700 km; y un corte al Índico para el reingreso y el amerizaje (desde Starbase, hacia [98, -19]).
+  En planos de zoom < 5 las ciudades del mapa base se apagan solas mientras dura la misión (quedan traza e hitos).
 - Cifras: `columna` (3D) sobre la capital o el lugar del dato, SIEMPRE con `texto` (qué es: «Hidroituango»), `valor`
   y `unidad` («2.400», «MW»): la etiqueta oscura bajo la columna muestra nombre y cifra, que cuenta mientras crece.
   Sin cifra verificable, no hay columna. Altura proporcional entre columnas; a zoom 5–6, 40–200 km de altura y 15–40 km

@@ -1686,9 +1686,13 @@ const ciudadesTapadas = (map: MapLibre, p: Proyecto, textos: GeoJSON.Feature[], 
   // cámara, aparecían puntos de la nada (al entrar por el borde o al crecer el zoom) que no contaban nada.
   const foco = p.estilo === 'atlas' && p.camara.length > 0 && p.opciones.soloHistoria !== false;
   const delPlano = foco ? ciudadesDelPlano(map, p, t) : null;
+  // Misión espacial (src/mision-starship.ts) en un plano amplio: sin las ciudades del mapa base (puntos y nombres
+  // ensuciaban la traza de Starbase al Índico); quedan la traza y sus hitos.
+  const mision = map.getZoom() < 5 && p.elementos.some((e) => e.tipo === 'ataque' && e.modo === 'lanzamiento' && e.hitos !== false &&
+    !e.oculto && t >= e.desde && (e.hasta == null || t <= e.hasta));
   if (ciudadesBase.length) {
     for (const ci of ciudadesBase) {
-      if (delPlano && !delPlano.has(ci.id)) {
+      if (mision || (delPlano && !delPlano.has(ci.id))) {
         nuevas.add(ci.id);
         continue;
       }

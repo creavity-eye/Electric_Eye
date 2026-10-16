@@ -3,6 +3,18 @@
 Electric Eye se actualiza solo (el icono hace `git pull` al abrirse). Aquí está lo que ha ido cambiando, de lo más
 reciente a lo más antiguo.
 
+## 2026-10-16 · Starship, segunda pasada
+
+- Telemetría y hitos en **placa del atlas** (tinta oscura con filo claro y letra crema, como `mm-placa`), legibles en
+  1080p (dato a 26 px, hitos a 22 px), una placa por vehículo, sin solaparse entre ellas ni salirse del cuadro.
+- La nave sola tiene su propio mínimo (≥ 72 px de alto) desde la separación: en órbita, reingreso y amerizaje se ve la
+  nave, no un punto. Halo de plasma (≥ 150 px), estela ionizada y franja más anchos; salpicadura con **anillo de
+  espuma** y bola de fuego con mínimos en píxeles (en la vista del mundo entero, sólo la marca del hito).
+- En planos amplios (zoom < 5) con una misión en curso se apagan las ciudades del mapa base: quedan la traza y los hitos.
+- Cono de condensación del Max-Q más visible (sombreado gris azulado sobre el mar claro).
+- Primeros planos de despegue, Max-Q, captura y amerizaje con el **editor real**; la separación (~67 km) y el reingreso
+  (~74 km) siguen en el banco 3D, porque la cámara del mapa no puede acercarse a esa altura.
+
 ## 2026-10-16 · Misión de Starship completa
 
 - **Nuevo elemento `lanzamiento`** (`{tipo: 'lanzamiento', modelo: 'starship', origen, fases, desde}`, o `ataque` con

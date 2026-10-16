@@ -189,7 +189,7 @@ const pintarPanel = (p: Panel, x: number, y: number, W: number, H: number) => {
   renderer.setSize(W, H, false);
   renderer.render(e, cam);
   ctx.drawImage(renderer.domElement, x, y, W, H);
-  rotulo(x, y, H, p.titulo, p.sub);
+  if (p.titulo) rotulo(x, y, H, p.titulo, p.sub);
   PANTALLA.activa = false;
   ef.liberar();
 };
@@ -216,7 +216,7 @@ try {
     const desp = q.get('desp')?.split(',').map(Number) as [number, number, number] | undefined;
     pintarPanel({t: Number(q.get('t') ?? 5), mira: q.get('mira') ?? 'pad', d: Number(q.get('d') ?? 20000), az: Number(q.get('az') ?? -30),
       el: Number(q.get('el') ?? 8), fov: Number(q.get('fov') ?? 30), cielo: q.get('cielo') ?? 'dia', mar: q.get('mar') === '1',
-      titulo: q.get('titulo') ?? `t = ${q.get('t')} s`, sub: q.get('sub') ?? '', desp}, 0, 0, W, H);
+      titulo: q.get('titulo') ?? '', sub: q.get('sub') ?? '', desp}, 0, 0, W, H);
   }
   (window as unknown as {listo: boolean}).listo = true;
 } catch (err) {
