@@ -105,7 +105,7 @@ if (vista === 'catalogo') {
     'tractor', 'cosechadora', 'mina', 'camion-minero'];
   const escalas: Record<string, number> = {'edificio-residencial': 0.95, tractor: 0.6, cosechadora: 0.66, 'camion-minero': 0.62,
     'satelite-internet': 0.72, 'satelite-gps': 0.9, 'estacion-terrena': 0.92, silos: 0.9, constelacion: 1.0};
-  const giros: Record<string, number> = {tractor: 0.6, cosechadora: 0.5, 'camion-minero': 0.7, 'satelite-internet': 1.35,
+  const giros: Record<string, number> = {tractor: Math.PI - 0.7, cosechadora: Math.PI + 0.55, 'camion-minero': Math.PI - 0.95, 'satelite-internet': 1.35,
     'satelite-gps': 0.3, 'edificio-residencial': 0.25, gigafabrica: 0.12};
   sitios = orden.map((clave, i) => {
     const fila = Math.floor(i / 5);
@@ -115,10 +115,16 @@ if (vista === 'catalogo') {
   camara.position.set(0.3, -7.6, 6.3);
   objetivo = new THREE.Vector3(0.15, -0.1, 0.15);
   camara.fov = 34;
+} else if (vista === 'vehiculos') {
+  // Primer plano de maquinaria (no a escala entre sí: el camión minero mide 2,5 veces el tractor).
+  sitios = [{clave: 'camion-minero', x: 0.35, y: 0.45, esc: 1.25, giro: Math.PI - 0.55}, {clave: 'cosechadora', x: -1.15, y: -0.2, esc: 1.05, giro: Math.PI + 0.6},
+    {clave: 'tractor', x: 1.2, y: -0.6, esc: 0.62, giro: Math.PI - 0.75}];
+  camara.position.set(0.2, -3.5, 2.0);
+  objetivo = new THREE.Vector3(0.05, 0.05, 0.22);
 } else if (vista === 'espacio') {
   sitios = [{clave: 'cohete', x: -1.1, y: 0.4, esc: 1.4}, {clave: 'cohete-aterrizado', x: 0.35, y: 0.75, esc: 1.0},
     {clave: 'estacion-terrena', x: 1.45, y: -0.35, esc: 1.1, giro: 0.4}, {clave: 'satelite-gps', x: -0.1, y: -0.75, esc: 0.9, giro: 0.4},
-    {clave: 'satelite-internet', x: 1.55, y: 1.0, esc: 0.75, giro: 1.2}];
+    {clave: 'satelite-internet', x: 1.5, y: 1.0, esc: 0.75, giro: 2.7}];
   camara.position.set(1.0, -3.9, 2.3);
   objetivo = new THREE.Vector3(0.2, 0.15, 0.5);
 } else {
