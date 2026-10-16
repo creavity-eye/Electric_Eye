@@ -196,8 +196,9 @@ export const siluetaSombra = (nombre: string, modelo: THREE.Object3D, rumbo: num
     x0 = Math.min(x0, x); x1 = Math.max(x1, x);
     y0 = Math.min(y0, y); y1 = Math.max(y1, y);
   }
-  // Borde: nítido a ras de agua; en vuelo, algo más blando (la penumbra crece con la distancia al suelo).
-  const desenfoque = Math.min(6, altura * 7);
+  // Borde: casi nítido a ras de agua; en vuelo, algo más blando (la penumbra crece con la distancia al suelo).
+  // A ras de agua, una penumbra mínima (1,1 px): el borde recortado al píxel delataba el lienzo.
+  const desenfoque = Math.max(1.1, Math.min(6, altura * 7));
   const lado = 256;
   const k = (lado - 8 - desenfoque * 4) / Math.max(x1 - x0, y1 - y0, 1e-6);
   const margen = 4 + desenfoque * 2;

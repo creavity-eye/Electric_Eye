@@ -7,9 +7,9 @@ import {dirname, join} from 'node:path';
 
 const raiz = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const puerto = process.env.PUERTO ?? '5795';
-const vistas = process.argv.slice(2).length ? process.argv.slice(2) : ['catalogo', 'ciudad', 'noche', 'espacio'];
+const vistas = process.argv.slice(2).length ? process.argv.slice(2) : ['catalogo', 'ciudad', 'noche', 'espacio', 'vehiculos'];
 const salida = {catalogo: 'civil-ciudad.jpg', ciudad: 'civil-ciudad-detalle-ciudad.jpg', noche: 'civil-ciudad-detalle-noche.jpg',
-  espacio: 'civil-ciudad-detalle-espacio.jpg'};
+  espacio: 'civil-ciudad-detalle-espacio.jpg', vehiculos: 'civil-ciudad-detalle-vehiculos.jpg'};
 
 const navegador = await chromium.launch({
   executablePath: process.env.CHROMIUM ?? '/opt/pw-browsers/chromium',

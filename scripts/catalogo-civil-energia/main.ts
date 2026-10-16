@@ -21,7 +21,7 @@ const renderer = new THREE.WebGLRenderer({antialias: true, preserveDrawingBuffer
 renderer.setPixelRatio(1);
 renderer.setSize(W, H);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = Number(q.get('exp') ?? 0.9);
+renderer.toneMappingExposure = Number(q.get('exp') ?? 0.95);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -52,8 +52,8 @@ const papel = (base: string, var_: number) => {
   t.repeat.set(11, 11);
   return t;
 };
-const TIERRA = new THREE.MeshStandardMaterial({map: papel('#E2D6BA', 0.04), roughness: 1});
-const MAR = new THREE.MeshStandardMaterial({map: papel('#8DB6CD', 0.03), roughness: 0.55, metalness: 0});
+const TIERRA = new THREE.MeshStandardMaterial({map: papel('#E2D6BA', 0.018), roughness: 1});
+const MAR = new THREE.MeshStandardMaterial({map: papel('#8DB6CD', 0.015), roughness: 0.55, metalness: 0});
 
 const suelo = (escena: THREE.Scene, nombre: string) => {
   const plano = (m: THREE.Material, w: number, l: number, x: number, y: number) => {
@@ -81,7 +81,7 @@ nombres.forEach((nombre, i) => {
   const escena = new THREE.Scene();
   escena.background = new THREE.Color('#DCD0B4');
   escena.environment = entorno;
-  escena.environmentIntensity = 0.4;
+  escena.environmentIntensity = 0.3;
   const pieza = ENERGIA[nombre]();
   animarEnergia(pieza, 2.3);
   let tri = 0;
@@ -106,7 +106,7 @@ nombres.forEach((nombre, i) => {
   const centro = caja.getCenter(new THREE.Vector3());
   const esfera = caja.getBoundingSphere(new THREE.Sphere());
   // Luces: principal cálida del sureste (como el sol fijo del mapa), relleno frío del noroeste, cielo suave.
-  const sol = new THREE.DirectionalLight('#FFE3BC', 3.1);
+  const sol = new THREE.DirectionalLight('#FFE1B8', 3.6);
   sol.position.set(centro.x + 1.2, centro.y - 1.0, centro.z + 1.5);
   sol.target.position.copy(centro);
   sol.castShadow = true;
@@ -115,16 +115,16 @@ nombres.forEach((nombre, i) => {
   Object.assign(sol.shadow.camera, {left: -s, right: s, top: s, bottom: -s, near: 0.01, far: 6});
   sol.shadow.bias = -0.0004;
   sol.shadow.normalBias = 0.002;
-  sol.shadow.radius = 3;
+  sol.shadow.radius = 2;
   escena.add(sol, sol.target);
-  const relleno = new THREE.DirectionalLight('#BFD3FF', 0.55);
+  const relleno = new THREE.DirectionalLight('#BFD3FF', 0.4);
   relleno.position.set(centro.x - 1.5, centro.y + 1.2, centro.z + 0.8);
   escena.add(relleno);
   // Luz de contorno: contraluz frío desde detrás de la pieza (separa siluetas claras del suelo claro).
-  const contorno = new THREE.DirectionalLight('#D6E4FF', 0.9);
+  const contorno = new THREE.DirectionalLight('#D6E4FF', 1.2);
   contorno.position.set(centro.x - 0.4, centro.y + 2, centro.z + 0.6);
   escena.add(contorno);
-  escena.add(new THREE.HemisphereLight('#DDE8F5', '#B9A986', 0.25));
+  escena.add(new THREE.HemisphereLight('#DDE8F5', '#A89676', 0.18));
   const camara = new THREE.PerspectiveCamera(Number(q.get('fov') ?? 26), CW / CH, 0.005, 60);
   camara.up.set(0, 0, 1);
   // Las piezas lineales (tramos, líneas, puente, buque) se miran más de costado para que llenen la celda.

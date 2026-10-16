@@ -7,7 +7,7 @@
 // colores de vértice (bases más oscuras), luces de ventana en el canal emisivo (apagadas de día: ver nocheCivil) y
 // balizas rojas de aviación. Sin logotipos ni marcas.
 import * as THREE from 'three';
-import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {mergeGeometries, toCreasedNormals} from 'three/addons/utils/BufferGeometryUtils.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 // ── Utilidades ───────────────────────────────────────────────────────────────────
@@ -219,31 +219,35 @@ type Fachada = {
 
 const FACHADAS: Record<string, Fachada> = {
   // Muro cortina de oficinas: paños de 1,5 m, plantas de 4 m, cristal azul verdoso con montantes claros.
-  vidrio: {clave: 'vidrio', cols: 16, filas: 16, modU: 1.5, modV: 4, muro: '#2E4250', cielo: '#A9C4D6', suelo: '#2F4A5E',
+  vidrio: {clave: 'vidrio', cols: 16, filas: 16, modU: 1.5, modV: 4, muro: '#24343F', cielo: '#8FB0C6', suelo: '#1C2F3D',
     hu: 0.94, hv: 0.78, alfeizar: 0.14, montante: '#C9D2D8', luces: 0.3, calidas: ['#FFD9A0', '#FFE7C2', '#DDEBFF'],
     rug: 0.14, metal: 0.35, brillo: 0.55, forjado: 0.12, colorForjado: '#3D5260'},
+  // Vidrio oscuro frío (torres de muro cortina negro azulado).
+  oscuro: {clave: 'oscuro', cols: 16, filas: 16, modU: 1.5, modV: 4, muro: '#161E25', cielo: '#6F8BA0', suelo: '#121B23',
+    hu: 0.95, hv: 0.8, alfeizar: 0.12, montante: '#56636D', luces: 0.3, calidas: ['#FFE2B0', '#DDEBFF'],
+    rug: 0.1, metal: 0.45, brillo: 0.6, forjado: 0.1, colorForjado: '#26313A'},
   // Vidrio más cálido (torres de bronce/champán).
-  bronce: {clave: 'bronce', cols: 16, filas: 16, modU: 1.5, modV: 4, muro: '#4A4038', cielo: '#D7CDBE', suelo: '#5A4A3C',
+  bronce: {clave: 'bronce', cols: 16, filas: 16, modU: 1.5, modV: 4, muro: '#3E342C', cielo: '#C9B79E', suelo: '#4A3B2E',
     hu: 0.92, hv: 0.74, alfeizar: 0.14, montante: '#B9AE9E', luces: 0.4, calidas: ['#FFD39A', '#FFE2B8'],
     rug: 0.16, metal: 0.4, brillo: 0.5, forjado: 0.14, colorForjado: '#6A5E52'},
   // Ventanas en banda con antepecho de piedra clara.
-  oficina: {clave: 'oficina', cols: 12, filas: 12, modU: 1.8, modV: 3.8, muro: '#DCD5C8', cielo: '#9DB6C6', suelo: '#344A58',
+  oficina: {clave: 'oficina', cols: 12, filas: 12, modU: 1.8, modV: 3.8, muro: '#C9BFAE', cielo: '#7F9BB0', suelo: '#24394A',
     hu: 0.96, hv: 0.58, alfeizar: 0.3, montante: '#8E9AA2', luces: 0.45, calidas: ['#FFE0AE', '#FFF1D6'],
     rug: 0.5, metal: 0.05, brillo: 0.35},
   // Vivienda: muro cálido, huecos con marco y balcones aparte.
-  residencial: {clave: 'residencial', cols: 12, filas: 12, modU: 2.7, modV: 3, muro: '#D8B998', cielo: '#B5C9D4', suelo: '#3E4E58',
+  residencial: {clave: 'residencial', cols: 12, filas: 12, modU: 2.7, modV: 3, muro: '#C89A72', cielo: '#9DB5C4', suelo: '#2E3E4A',
     hu: 0.5, hv: 0.62, alfeizar: 0.22, montante: '#F2EEE6', luces: 0.5, calidas: ['#FFC97A', '#FFD9A0', '#FFE9C9'],
     rug: 0.75, metal: 0, brillo: 0.3},
   // Hospital: paneles blancos y ventanas en banda verde azuladas.
-  hospital: {clave: 'hospital', cols: 12, filas: 12, modU: 2.4, modV: 4, muro: '#ECEEEC', cielo: '#A6C9CC', suelo: '#2C4C55',
+  hospital: {clave: 'hospital', cols: 12, filas: 12, modU: 2.4, modV: 4, muro: '#E1E4E2', cielo: '#7FAEB4', suelo: '#1D3C46',
     hu: 0.86, hv: 0.5, alfeizar: 0.28, montante: '#B7C2C4', luces: 0.65, calidas: ['#E9F6FF', '#FFF4DC'],
     rug: 0.45, metal: 0.05, brillo: 0.35, forjado: 0.1, colorForjado: '#D5DADA'},
   // Nave industrial: chapa grecada vertical clara, banda alta de lucernario.
-  industrial: {clave: 'industrial', cols: 24, filas: 4, modU: 1, modV: 4, muro: '#C9CDCF', cielo: '#9FB3C0', suelo: '#40525C',
+  industrial: {clave: 'industrial', cols: 24, filas: 4, modU: 1, modV: 4, muro: '#B4BBBF', cielo: '#9FB3C0', suelo: '#40525C',
     hu: 1, hv: 0.1, alfeizar: 0.82, montante: '#B5BABD', luces: 0.6, calidas: ['#E6F0FF'],
     rug: 0.55, metal: 0.25, brillo: 0.2, rayas: 1},
   // Sala blanca de una fábrica de chips: paneles blancos lisos sin ventanas, junta fina.
-  sala: {clave: 'sala', cols: 8, filas: 4, modU: 3, modV: 5, muro: '#F0F1EF', cielo: '#F0F1EF', suelo: '#F0F1EF',
+  sala: {clave: 'sala', cols: 8, filas: 4, modU: 3, modV: 5, muro: '#E4E6E4', cielo: '#E4E6E4', suelo: '#E4E6E4',
     hu: 0, hv: 0, alfeizar: 0, montante: '#D3D7D8', luces: 0, calidas: ['#000000'],
     rug: 0.4, metal: 0.1, brillo: 0},
 };
@@ -371,7 +375,7 @@ const fachada = (nombre: keyof typeof FACHADAS | string) => mat(`fa-${nombre}`, 
 /** Cubierta: hormigón/grava con juntas y manchas. */
 const texCubierta = () => lienzo('cubierta', 256, 256, (c, w, h) => {
   const r = azar(7);
-  c.fillStyle = '#B9B6AE';
+  c.fillStyle = '#9C9890';
   c.fillRect(0, 0, w, h);
   for (let i = 0; i < 2600; i++) {
     c.fillStyle = `rgba(${r() < 0.5 ? '255,255,255' : '60,60,60'},${0.05 + r() * 0.08})`;
@@ -420,8 +424,9 @@ const solar = (repU = 1, repV = 1) => mat(`solar${repU}|${repV}`, () => {
   const t = texSolar().clone();
   t.repeat.set(repU, repV);
   t.needsUpdate = true;
-  return new THREE.MeshPhysicalMaterial({map: t, roughness: 0.25, metalness: 0.3, clearcoat: 0.8, clearcoatRoughness: 0.08,
-    vertexColors: true});
+  // Reflejo contenido: con más barniz, a contraluz el panel salía blanco y no se leía como solar.
+  return new THREE.MeshPhysicalMaterial({map: t, roughness: 0.35, metalness: 0.2, clearcoat: 0.3, clearcoatRoughness: 0.2,
+    envMapIntensity: 0.5, vertexColors: true});
 });
 
 /** Lámina dorada de aislamiento (MLI) arrugada: color y relieve. */
@@ -446,7 +451,7 @@ const oro = () => mat('oro', () => new THREE.MeshStandardMaterial({map: texOro()
 /** Asfalto y aceras con calles (planta urbana). */
 const texCalles = () => lienzo('calles', 512, 512, (c, w, h) => {
   const r = azar(33);
-  c.fillStyle = '#C9C3B6';
+  c.fillStyle = '#ABA597';
   c.fillRect(0, 0, w, h);
   for (let i = 0; i < 3000; i++) {
     c.fillStyle = `rgba(0,0,0,${r() * 0.05})`;
@@ -524,28 +529,6 @@ const texCruz = () => lienzo('cruz', 128, 128, (c, w, h) => {
   c.fillRect(w * 0.18, h * 0.4, w * 0.64, h * 0.2);
 });
 
-/** Banda de rodadura de neumático agrícola/minero (tacos en V). */
-const texRodadura = () => lienzo('rodadura', 512, 64, (c, w, h) => {
-  // Tacos en V a lo largo de u (la circunferencia); v recorre el ancho de la banda.
-  c.fillStyle = '#1B1C1E';
-  c.fillRect(0, 0, w, h);
-  c.fillStyle = '#3A3C3F';
-  for (let x = 0; x < w; x += 32) {
-    c.beginPath();
-    c.moveTo(x, 0);
-    c.lineTo(x + 14, h / 2);
-    c.lineTo(x + 24, h / 2);
-    c.lineTo(x + 10, 0);
-    c.fill();
-    c.beginPath();
-    c.moveTo(x + 16, h);
-    c.lineTo(x + 30, h / 2);
-    c.lineTo(x + 40, h / 2);
-    c.lineTo(x + 26, h);
-    c.fill();
-  }
-});
-
 /** Chapa ondulada horizontal de silo, con relieve. */
 const texOndulada = () => lienzo('ondulada', 64, 256, (c, w, h) => {
   for (let y = 0; y < h; y++) {
@@ -562,6 +545,7 @@ const texOndulada = () => lienzo('ondulada', 64, 256, (c, w, h) => {
 /** Hollín de reentrada en una primera etapa: rayas grises y negras que se funden con el blanco de la chapa. */
 const texHollin = () => lienzo('hollin', 256, 512, (c, w, h) => {
   const r = azar(99);
+  // Lienzo con flipY: la fila de abajo del lienzo es v = 0, la base de la etapa.
   c.fillStyle = '#ECEDEC';
   c.fillRect(0, 0, w, h);
   for (let i = 0; i < 180; i++) {
@@ -584,7 +568,7 @@ const texHollin = () => lienzo('hollin', 256, 512, (c, w, h) => {
 /** Hormigón de plataforma (grande, con juntas de losa). */
 const texHormigon = () => lienzo('hormigon', 256, 256, (c, w, h) => {
   const r = azar(3);
-  c.fillStyle = '#B3AFA6';
+  c.fillStyle = '#9A968D';
   c.fillRect(0, 0, w, h);
   for (let i = 0; i < 2000; i++) {
     c.fillStyle = `rgba(0,0,0,${r() * 0.06})`;
@@ -768,8 +752,8 @@ const skyline = () => {
   baliza(g, sx, sy, z + 80, 2.2);
   // Torres de oficinas.
   const torres: [string, number, number, number, number, number][] = [
-    ['bronce', -85, 40, 46, 46, 340], ['vidrio', 95, 55, 42, 38, 285], ['oficina', -40, -55, 50, 40, 190],
-    ['vidrio', 70, -50, 36, 36, 230], ['bronce', 120, -15, 30, 34, 150], ['oficina', -120, -40, 40, 30, 120],
+    ['bronce', -85, 40, 46, 46, 340], ['oscuro', 95, 55, 42, 38, 285], ['oficina', -40, -55, 50, 40, 190],
+    ['oscuro', 70, -50, 36, 36, 230], ['bronce', 120, -15, 30, 34, 150], ['oficina', -120, -40, 40, 30, 120],
     ['vidrio', -125, 75, 34, 30, 160], ['oficina', 30, -90, 44, 26, 95], ['vidrio', -10, 85, 30, 30, 130],
   ];
   torres.forEach(([estilo, x, y, w, l, h], i) => {
@@ -1471,87 +1455,360 @@ const silos = () => {
   return normalizar(g, {tipo: 'agricultura'});
 };
 
-/** Rueda con banda de rodadura de tacos y llanta de color, eje a lo largo de x. */
-const rueda = (g: THREE.Object3D, r: number, ancho: number, x: number, y: number, z: number, llanta: string) => {
-  const goma = mat(`goma${r}|${ancho}`, () => {
-    const t = texRodadura().clone();
-    t.repeat.set(Math.max(1, Math.round(r * 4)), 1);
-    t.needsUpdate = true;
-    return new THREE.MeshStandardMaterial({map: t, bumpMap: t, bumpScale: 3, roughness: 0.95, vertexColors: true});
-  });
-  const lat = std('#232426', 0.9);
-  poner(g, geoCilX(r, ancho, 28), [goma, lat, lat], x, y, z);
-  const s = Math.sign(x) || 1;
-  poner(g, geoCilX(r * 0.58, ancho + 0.04, 20), std(llanta, 0.5, 0.35), x, y, z);
-  poner(g, geoCilX(r * 0.2, ancho + 0.2, 10), std('#4A4C4E', 0.5, 0.6), x + s * 0.02, y, z);
+// ── VEHÍCULOS PESADOS: piezas comunes ────────────────────────────────────────────
+
+/** Neumático: flancos lisos con polvo y banda de tacos en V (con relieve por bumpMap). */
+const texNeumatico = () => lienzo('neumatico', 1024, 256, (c, w, h) => {
+  const r = azar(61);
+  c.fillStyle = '#242527';
+  c.fillRect(0, 0, w, h);
+  // Flancos: anillos finos y polvo que sube desde la llanta.
+  for (const [a, b] of [[0, 0.3], [0.7, 1]]) {
+    const g = c.createLinearGradient(0, a * h, 0, b * h);
+    g.addColorStop(a === 0 ? 0 : 1, 'rgba(150,125,95,0.35)');
+    g.addColorStop(a === 0 ? 1 : 0, 'rgba(150,125,95,0.05)');
+    c.fillStyle = g;
+    c.fillRect(0, a * h, w, (b - a) * h);
+    c.fillStyle = 'rgba(255,255,255,0.05)';
+    c.fillRect(0, (a + 0.12) * h, w, 2);
+  }
+  // Banda: 12 pares de tacos en V por tesela, con canto iluminado.
+  const paso = w / 12;
+  for (let x = 0; x < w + paso; x += paso) {
+    for (const lado of [-1, 1]) {
+      const y0 = lado < 0 ? 0.3 * h : 0.7 * h;
+      const dx = lado < 0 ? 0 : paso / 2;
+      c.fillStyle = '#4A4C4F';
+      c.beginPath();
+      c.moveTo(x + dx, y0);
+      c.lineTo(x + dx + paso * 0.55, 0.5 * h + lado * 0.02 * h);
+      c.lineTo(x + dx + paso * 0.85, 0.5 * h + lado * 0.02 * h);
+      c.lineTo(x + dx + paso * 0.3, y0);
+      c.fill();
+    }
+  }
+  for (let i = 0; i < 1500; i++) {
+    c.fillStyle = `rgba(150,125,95,${r() * 0.25})`;
+    c.fillRect(r() * w, r() * h, 2, 2);
+  }
+});
+
+/** Rejilla de radiador: lamas horizontales oscuras con brillo en el canto. */
+const texRejilla = () => lienzo('rejilla', 128, 128, (c, w, h) => {
+  c.fillStyle = '#2B2D30';
+  c.fillRect(0, 0, w, h);
+  for (let y = 0; y < h; y += 8) {
+    c.fillStyle = '#0E0F11';
+    c.fillRect(4, y + 2, w - 8, 4);
+    c.fillStyle = 'rgba(255,255,255,0.12)';
+    c.fillRect(4, y + 6, w - 8, 1);
+  }
+  c.strokeStyle = '#4A4D51';
+  c.lineWidth = 4;
+  c.strokeRect(2, 2, w - 4, h - 4);
+});
+const rejilla = () => mat('rejilla', () => new THREE.MeshStandardMaterial({map: texRejilla(), roughness: 0.6, metalness: 0.5, vertexColors: true}));
+
+/** Desgaste de pintura: motas de barro, arañazos claros y chorretones (se multiplica por el color). */
+const texDesgaste = () => lienzo('desgaste', 512, 512, (c, w, h) => {
+  const r = azar(71);
+  c.fillStyle = '#FFFFFF';
+  c.fillRect(0, 0, w, h);
+  for (let i = 0; i < 700; i++) {
+    const x = r() * w;
+    const y = r() * h;
+    const rad = 0.6 + r() * r() * 3.5;
+    c.fillStyle = `rgba(${110 + r() * 30 | 0},${85 + r() * 25 | 0},${60 + r() * 20 | 0},${0.06 + r() * 0.16})`;
+    c.beginPath();
+    c.arc(x, y, rad, 0, Math.PI * 2);
+    c.fill();
+  }
+  c.strokeStyle = 'rgba(70,60,50,0.07)';
+  for (let i = 0; i < 60; i++) {
+    const x = r() * w;
+    c.lineWidth = 1 + r() * 3;
+    c.beginPath();
+    c.moveTo(x, r() * h * 0.5);
+    c.lineTo(x + (r() - 0.5) * 6, h);
+    c.stroke();
+  }
+  c.strokeStyle = 'rgba(255,255,255,0.3)';
+  c.lineWidth = 1;
+  for (let i = 0; i < 60; i++) {
+    const x = r() * w;
+    const y = r() * h;
+    c.beginPath();
+    c.moveTo(x, y);
+    c.lineTo(x + (r() - 0.5) * 30, y + (r() - 0.5) * 8);
+    c.stroke();
+  }
+});
+
+/** Pintura de maquinaria: barniz, desgaste en el color y en la rugosidad. */
+const pinturaMaquina = (color: string, desgaste = true) => mat(`pm${color}|${desgaste}`, () => new THREE.MeshPhysicalMaterial({
+  color, map: desgaste ? texDesgaste() : null, roughness: 0.42, metalness: 0.12, clearcoat: 0.55, clearcoatRoughness: 0.3,
+  vertexColors: true}));
+
+const vidrioCabina = () => mat('vidrioCabina', () => new THREE.MeshPhysicalMaterial({color: '#25343E', roughness: 0.04, metalness: 0.1,
+  transparent: true, opacity: 0.62, clearcoat: 1, envMapIntensity: 1.6, vertexColors: true}));
+
+/**
+ * Barro y polvo en el color de vértice: pardo junto al suelo, limpio a partir de `limpio` metros (z local, que en
+ * estas piezas es la altura real: las geometrías se hornean en su sitio).
+ */
+const ensuciar = (geo: THREE.BufferGeometry, limpio: number, semilla = 1) => {
+  const r = azar(semilla);
+  const p = geo.getAttribute('position');
+  const polvo = new THREE.Color('#9A8263');
+  const c = new Float32Array(p.count * 3);
+  const k = new THREE.Color();
+  for (let i = 0; i < p.count; i++) {
+    const t = THREE.MathUtils.smoothstep(p.getZ(i), 0.25, limpio);
+    k.copy(polvo).lerp(new THREE.Color(1, 1, 1), t).multiplyScalar(0.93 + r() * 0.09);
+    c[i * 3] = k.r;
+    c[i * 3 + 1] = k.g;
+    c[i * 3 + 2] = k.b;
+  }
+  geo.setAttribute('color', new THREE.BufferAttribute(c, 3));
+  return geo;
 };
 
-/** Tractor agrícola de 4 ruedas (clase 200 CV: 5,6 × 2,6 × 3,2 m), genérico, sin marca. */
+/** Caja redondeada horneada en su sitio (base en z), con barro hasta `limpio` m. */
+const cajaS = (g: THREE.Object3D, m: THREE.Material, w: number, l: number, h: number, x: number, y: number, z: number, limpio = 1.5,
+  radio = 0.14) => poner(g, memo(`rs${w}|${l}|${h}|${z}|${limpio}|${radio}`, () => ensuciar(new RoundedBoxGeometry(w, l, h, 3,
+  Math.min(w, l, h) * radio).translate(0, 0, z + h / 2), limpio, Math.round(z * 10 + h * 7))), m, x, y, 0);
+
+/**
+ * Perfil lateral (y, z) extruido a lo ancho (x), centrado en x, con bisel y normales suavizadas en los cantos.
+ * Es la forma de capós, carrocerías, cajas de volteo y plataformas de corte.
+ */
+const perfil = (clave: string, puntos: [number, number][], ancho: number, bisel = 0.05, limpio = 1.5) => memo(`pf${clave}`, () => {
+  const s = new THREE.Shape(puntos.map(([y, z]) => new THREE.Vector2(y, z)));
+  const fondo = Math.max(0.01, ancho - 2 * bisel);
+  const geo = new THREE.ExtrudeGeometry(s, {depth: fondo, bevelEnabled: bisel > 0, bevelThickness: bisel, bevelSize: bisel * 0.8,
+    bevelSegments: 3, curveSegments: 16});
+  // (sx, sy, sz) → (x = sz, y = sx, z = sy): el perfil queda en el plano y-z y se extruye a lo largo de x.
+  geo.applyMatrix4(new THREE.Matrix4().set(0, 0, 1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1)).translate(-fondo / 2, 0, 0);
+  return ensuciar(toCreasedNormals(geo, 0.6), limpio, clave.length);
+});
+
+/** Guardabarros: sector de corona (y, z) alrededor del eje (yc, zc), de θ0 a θ1 (0 = hacia delante). */
+const guardabarros = (clave: string, yc: number, zc: number, r: number, grosor: number, ancho: number, t0: number, t1: number) => {
+  const pts: [number, number][] = [];
+  const n = 18;
+  for (let i = 0; i <= n; i++) {
+    const t = t0 + (t1 - t0) * (i / n);
+    pts.push([yc + Math.cos(t) * (r + grosor), zc + Math.sin(t) * (r + grosor)]);
+  }
+  for (let i = n; i >= 0; i--) {
+    const t = t0 + (t1 - t0) * (i / n);
+    pts.push([yc + Math.cos(t) * r, zc + Math.sin(t) * r]);
+  }
+  return perfil(clave, pts, ancho, Math.min(0.03, grosor * 0.3), 0.8);
+};
+
+/** Neumático de revolución (eje x) con flancos redondeados; la v de la textura recorre flanco-banda-flanco. */
+const geoNeumatico = (R: number, ancho: number, ri: number) => memo(`neu${R}|${ancho}|${ri}`, () => {
+  const w = ancho / 2;
+  const k = Math.min(0.2 * R, ancho * 0.32);
+  const pts: [number, number, number][] = [[ri, -w * 0.9, 0], [R - k, -w, 0.2], [R - k * 0.35, -w * 0.94, 0.27], [R - k * 0.05, -w * 0.78, 0.31],
+    [R, -w * 0.55, 0.36], [R, 0, 0.5], [R, w * 0.55, 0.64], [R - k * 0.05, w * 0.78, 0.69], [R - k * 0.35, w * 0.94, 0.73], [R - k, w, 0.8],
+    [ri, w * 0.9, 1]];
+  const g = new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), 56);
+  const uv = g.getAttribute('uv');
+  for (let i = 0; i < uv.count; i++) uv.setY(i, pts[i % pts.length][2]);
+  return conAO(g.rotateZ(Math.PI / 2), false);
+});
+
+/** Rueda completa: neumático con tacos, llanta de color con disco embutido, buje y tuercas. Eje a lo largo de x. */
+const ruedaReal = (g: THREE.Object3D, R: number, ancho: number, fraccionLlanta: number, x: number, y: number, z: number, colorLlanta: string) => {
+  const ri = R * fraccionLlanta;
+  const lado = Math.sign(x) || 1;
+  const vueltas = Math.max(2, Math.round(R * 2));
+  const goma = mat(`neum${vueltas}`, () => {
+    const t = texNeumatico().clone();
+    t.repeat.set(vueltas, 1);
+    t.needsUpdate = true;
+    return new THREE.MeshStandardMaterial({map: t, bumpMap: t, bumpScale: 6, roughness: 0.9, vertexColors: true});
+  });
+  const llanta = mat(`llanta${colorLlanta}`, () => new THREE.MeshPhysicalMaterial({color: colorLlanta, roughness: 0.4, metalness: 0.3,
+    clearcoat: 0.4, vertexColors: true, side: THREE.DoubleSide}));
+  const r = new THREE.Group();
+  r.position.set(x, y, z);
+  g.add(r);
+  poner(r, geoNeumatico(R, ancho, ri), goma);
+  poner(r, memo(`aro${ri}|${ancho}`, () => conAO(new THREE.CylinderGeometry(ri, ri, ancho * 0.88, 40, 1, true).rotateZ(Math.PI / 2), false)), llanta);
+  // Disco embutido (cónico) en la cara exterior.
+  const disco = poner(r, memo(`disco${ri}`, () => conAO(new THREE.LatheGeometry([[ri * 0.98, 0], [ri * 0.9, -0.02 * ri], [ri * 0.55, -0.16 * ri],
+    [ri * 0.3, -0.18 * ri], [0.001, -0.18 * ri]].map(([a, b]) => new THREE.Vector2(a, b)), 40).rotateZ(-Math.PI / 2), false)), llanta);
+  disco.position.x = lado * ancho * 0.42;
+  disco.scale.x = lado;
+  poner(r, geoCilX(ri * 0.24, ancho * 0.5, 16), std('#3A3C3F', 0.4, 0.7), lado * ancho * 0.22, 0, 0);
+  const tuercas: number[][] = [];
+  for (let i = 0; i < 10; i++) {
+    const a = (i / 10) * Math.PI * 2;
+    tuercas.push([lado * ancho * 0.48, Math.cos(a) * ri * 0.17, Math.sin(a) * ri * 0.17]);
+  }
+  repetir(r, geoCilX(ri * 0.025, ri * 0.06, 6), std('#C9CBCD', 0.3, 0.9), tuercas);
+};
+
+/** Luz de trabajo / faro (emite un poco de día y más de noche). */
+const faro = () => luz('#FFF4D6', 1.6);
+
+// ── AGRICULTURA: tractor y cosechadora ───────────────────────────────────────────
+
+/**
+ * Tractor de gran potencia (proporciones de la clase John Deere 8R, ~300–400 CV): 6 m con contrapesos, 3,0 m de
+ * ancho, 3,4 m al techo; ruedas traseras de 2,05 m (710/70R42) y delanteras de 1,6 m. Capó con rejilla, cabina
+ * de cristal con montantes, guardabarros, escape vertical y enganche tripuntal. Verde y amarillo genéricos, sin marca.
+ */
 const tractor = () => {
   const g = new THREE.Group();
-  const pintura = std('#B6332A', 0.38, 0.25);
-  const gris = std('#3A3D40', 0.6, 0.3);
-  // Bastidor y capó.
-  caja(g, gris, 1.1, 4.4, 0.7, 0, 0.3, 0.7);
-  cajaR(g, pintura, 1.1, 2.7, 1.05, 0, 1.75, 1.1);
-  cajaR(g, pintura, 0.95, 2.6, 0.12, 0, 1.75, 2.15);
-  caja(g, std('#1E2022', 0.3, 0.6), 0.9, 0.08, 0.7, 0, 3.75, 1.25); // calandra
-  cajaR(g, pintura, 1.3, 1.5, 0.5, 0, -0.9, 1.2);
-  // Cabina con montantes y techo.
-  const vidrio = mat('vidrioCab', () => new THREE.MeshPhysicalMaterial({color: '#2B3A44', roughness: 0.05, metalness: 0.2,
-    transparent: true, opacity: 0.7, clearcoat: 1, vertexColors: true}));
-  caja(g, vidrio, 1.7, 1.8, 1.4, 0, -1.0, 1.7);
-  for (const [x, y] of [[-0.85, -0.1], [0.85, -0.1], [-0.85, -1.9], [0.85, -1.9]]) caja(g, gris, 0.08, 0.08, 1.45, x, y, 1.7);
-  cajaR(g, pintura, 1.95, 2.1, 0.18, 0, -1.0, 3.12);
-  caja(g, std('#F2EFE6', 0.5), 1.4, 0.2, 0.08, 0, 0, 3.3);
-  cilindro(g, std('#2B2C2E', 0.4, 0.8), 0.08, 0.08, 1.2, 0.45, 0.4, 2.15, 8);
-  // Guardabarros traseros.
-  for (const s of [-1, 1]) caja(g, pintura, 0.75, 2.0, 0.12, s * 1.05, -1.2, 2.05);
-  // Ruedas: traseras grandes, delanteras más pequeñas; contrapesos delanteros.
-  for (const s of [-1, 1]) {
-    rueda(g, 0.95, 0.65, s * 1.05, -1.2, 0.95, '#C9A23A');
-    rueda(g, 0.68, 0.48, s * 0.95, 2.45, 0.68, '#C9A23A');
+  const verde = pinturaMaquina('#3B7D2C');
+  const amarillo = pinturaMaquina('#E5B526', false);
+  const negro = std('#1F2123', 0.55, 0.4);
+  const acero = std('#4B4F52', 0.4, 0.75);
+  const yR = -1.25;
+  const RR = 1.025;
+  const yF = 1.85;
+  const RF = 0.8;
+  // Bastidor, motor y transmisión.
+  cajaS(g, negro, 0.9, 3.5, 0.5, 0, 0.6, 0.55);
+  cajaS(g, negro, 1.05, 1.35, 0.95, 0, yR, 0.55);
+  poner(g, geoCilX(0.2, 1.75, 14), negro, 0, yR, RR);
+  poner(g, geoCilX(0.13, 1.55, 12), negro, 0, yF, RF);
+  cajaS(g, acero, 0.55, 2.4, 0.42, 0, 1.0, 0.95);
+  // Capó: sube hacia la cabina, morro redondeado; franja amarilla a cada lado.
+  poner(g, perfil('capoTractor', [[-0.35, 1.05], [2.6, 1.05], [2.86, 1.25], [2.92, 1.78], [2.76, 2.02], [-0.35, 2.2]], 1.06, 0.08, 1.2), verde);
+  for (const s of [-1, 1]) caja(g, amarillo, 0.025, 2.7, 0.07, s * 0.535, 1.2, 1.88);
+  caja(g, rejilla(), 0.82, 0.06, 0.66, 0, 2.93, 1.22);
+  caja(g, rejilla(), 0.025, 0.9, 0.42, 0.535, 2.2, 1.3);
+  caja(g, rejilla(), 0.025, 0.9, 0.42, -0.535, 2.2, 1.3);
+  for (const s of [-1, 1]) caja(g, faro(), 0.18, 0.05, 0.09, s * 0.28, 2.95, 1.9);
+  // Contrapesos delanteros en su soporte.
+  cajaS(g, negro, 1.0, 0.35, 0.3, 0, 3.0, 0.62);
+  repetir(g, memo('contrapeso', () => conAO(new RoundedBoxGeometry(0.1, 0.5, 0.55, 2, 0.03).translate(0, 0, 0.275), true, 0.7, 0.55)),
+    std('#3E4245', 0.5, 0.5), Array.from({length: 8}, (_, i) => [-0.42 + i * 0.12, 3.25, 0.62]));
+  // Cabina: base, cristal, montantes, techo con luces de trabajo, escalones y retrovisores.
+  const yc = -1.08;
+  cajaS(g, verde, 1.6, 1.95, 0.32, 0, yc, 1.72, 1.2);
+  cajaS(g, vidrioCabina(), 1.52, 1.88, 1.22, 0, yc, 2.04, 0, 0.06);
+  for (const [px, py] of [[-0.76, yc - 0.92], [0.76, yc - 0.92], [-0.76, yc + 0.92], [0.76, yc + 0.92]]) {
+    cajaS(g, negro, 0.08, 0.08, 1.24, px, py, 2.03, 0);
   }
-  caja(g, gris, 1.0, 0.5, 0.6, 0, 3.95, 0.6);
+  caja(g, negro, 1.56, 0.06, 0.06, 0, yc + 0.92, 2.6);
+  cajaS(g, verde, 1.86, 2.2, 0.2, 0, yc - 0.03, 3.25, 0, 0.3);
+  cajaS(g, std('#E9E8E2', 0.5), 1.6, 1.9, 0.08, 0, yc - 0.03, 3.45, 0, 0.3);
+  for (const s of [-1, -0.35, 0.35, 1]) caja(g, faro(), 0.16, 0.05, 0.08, s * 0.7, yc + 1.08, 3.3);
+  for (let i = 0; i < 3; i++) caja(g, acero, 0.32, 0.26, 0.04, -0.9, yc + 0.2, 0.75 + i * 0.36);
+  barra(g, negro, new THREE.Vector3(-0.97, yc + 0.35, 0.7), new THREE.Vector3(-0.92, yc + 0.35, 1.9), 0.02);
+  for (const s of [-1, 1]) {
+    barra(g, negro, new THREE.Vector3(s * 0.78, yc + 0.85, 2.9), new THREE.Vector3(s * 1.15, yc + 0.95, 2.75), 0.025);
+    caja(g, negro, 0.06, 0.12, 0.3, s * 1.17, yc + 0.95, 2.55);
+  }
+  // Guardabarros traseros y delanteros.
+  for (const s of [-1, 1]) {
+    poner(g, guardabarros('gbTrasero', yR, RR, RR + 0.07, 0.05, 0.8, 0.2, Math.PI - 0.15), verde, s * 1.16, 0, 0);
+    poner(g, guardabarros('gbDelantero', yF, RF, RF + 0.07, 0.04, 0.62, 0.45, Math.PI - 0.6), verde, s * 1.02, 0, 0);
+  }
+  // Escape vertical con codo, delante de la cabina a la derecha.
+  cilindro(g, negro, 0.11, 0.11, 0.55, 0.42, -0.05, 1.95, 14);
+  cilindro(g, std('#2A2B2D', 0.35, 0.8), 0.065, 0.065, 1.0, 0.42, -0.05, 2.5, 12);
+  barra(g, std('#2A2B2D', 0.35, 0.8), new THREE.Vector3(0.42, -0.05, 3.48), new THREE.Vector3(0.42, -0.25, 3.6), 0.065, 12);
+  // Enganche tripuntal y barra de tiro.
+  const hierro = std('#2B2D2F', 0.5, 0.6);
+  for (const s of [-1, 1]) {
+    barra(g, hierro, new THREE.Vector3(s * 0.38, yR - 0.55, 0.72), new THREE.Vector3(s * 0.45, yR - 1.35, 0.55), 0.05);
+    barra(g, hierro, new THREE.Vector3(s * 0.3, yR - 0.5, 1.45), new THREE.Vector3(s * 0.35, yR - 1.05, 1.3), 0.05);
+    barra(g, hierro, new THREE.Vector3(s * 0.35, yR - 1.0, 1.3), new THREE.Vector3(s * 0.42, yR - 1.0, 0.62), 0.035);
+    poner(g, geoCilX(0.06, 0.1, 10), amarillo, s * 0.47, yR - 1.37, 0.55);
+  }
+  barra(g, hierro, new THREE.Vector3(0, yR - 0.55, 1.35), new THREE.Vector3(0, yR - 1.3, 1.05), 0.055);
+  caja(g, hierro, 0.18, 0.9, 0.1, 0, yR - 0.75, 0.5);
+  poner(g, geoCilY(0.05, 0.25, 10), acero, 0, yR - 0.75, 0.82);
+  // Ruedas: traseras con llanta amarilla, delanteras más pequeñas.
+  for (const s of [-1, 1]) {
+    ruedaReal(g, RR, 0.71, 0.6, s * 1.16, yR, RR, '#E5B526');
+    ruedaReal(g, RF, 0.6, 0.6, s * 1.02, yF, RF, '#E5B526');
+  }
   return normalizar(g, {tipo: 'agricultura'});
 };
 
 /**
- * Cosechadora de cereal (clase 7: ~9 m sin cabezal, plataforma de corte de 10,7 m, 4 m de alto), genérica.
+ * Cosechadora de cereal de clase 7 (~8,8 m de largo sin plataforma, 3,9 m al techo de la tolva, plataforma de corte
+ * de 10,7 m): canal alimentador, plataforma con molinete y barra de corte, tolva de grano llena, cabina acristalada,
+ * carcasa del rotor con criba rotativa, tubo de descarga plegado, esparcidor trasero y ruedas motrices de 2 m.
  */
 const cosechadora = () => {
   const g = new THREE.Group();
-  const verde = std('#5E8C3A', 0.4, 0.25);
-  const gris = std('#3A3D40', 0.6, 0.3);
-  const amarillo = std('#D8B13C', 0.45, 0.25);
-  cajaR(g, verde, 3.2, 7.4, 2.6, 0, -0.6, 0.9);
-  // Tolva de grano arriba con extensiones abatibles.
-  poner(g, memo('tolva', () => {
-    const b = new THREE.BoxGeometry(3.4, 3.4, 1.2).translate(0, 0, 0.6);
-    return conAO(b, true, 0.7, 1);
-  }), std('#D8DCDA', 0.45, 0.5), 0, 0.3, 3.5);
-  cajaR(g, verde, 3.6, 3.6, 0.15, 0, 0.3, 4.7);
-  // Cabina acristalada delante.
-  const vidrio = mat('vidrioCab', () => new THREE.MeshPhysicalMaterial({color: '#2B3A44', roughness: 0.05, metalness: 0.2,
-    transparent: true, opacity: 0.7, clearcoat: 1, vertexColors: true}));
-  caja(g, vidrio, 1.9, 1.8, 1.5, -0.4, 3.1, 2.7);
-  cajaR(g, verde, 2.1, 2.0, 0.2, -0.4, 3.1, 4.2);
-  // Alimentador inclinado y cabezal ancho con molinete.
-  const alim = caja(g, verde, 1.6, 2.4, 1.1, 0, 4.4, 0.7);
-  alim.rotation.x = -0.25;
-  cajaR(g, amarillo, 10.7, 1.6, 0.9, 0, 6.0, 0.3);
-  caja(g, gris, 10.7, 0.5, 0.15, 0, 6.85, 0.3);
-  poner(g, geoCilX(0.5, 10.4, 10), std('#C93F2C', 0.5, 0.2), 0, 6.3, 1.8);
-  for (const s of [-1, 1]) caja(g, amarillo, 0.15, 1.6, 1.8, s * 5.35, 6.1, 0.3);
-  // Sinfín de descarga plegado a lo largo del costado.
-  barra(g, verde, new THREE.Vector3(1.5, -2.5, 3.8), new THREE.Vector3(1.9, 3.0, 4.2), 0.22, 10);
-  // Esparcidor de paja trasero y escape.
-  caja(g, gris, 2.6, 0.8, 0.8, 0, -4.6, 0.9);
-  cilindro(g, std('#2B2C2E', 0.4, 0.8), 0.12, 0.12, 1.2, -1.1, -2.0, 3.5, 8);
-  // Ruedas: delanteras de tracción grandes, traseras de dirección.
+  const verde = pinturaMaquina('#3B7D2C');
+  const amarillo = pinturaMaquina('#E5B526', false);
+  const negro = std('#1F2123', 0.55, 0.4);
+  const acero = std('#9CA2A6', 0.3, 0.85);
+  // Chasis y carrocería principal (perfil lateral: trasera inclinada, techo del rotor, frente bajo la cabina).
+  cajaS(g, negro, 2.2, 6.2, 0.5, 0, -1.0, 0.55);
+  poner(g, perfil('cuerpoCosechadora', [[-4.1, 0.95], [-4.35, 1.5], [-4.2, 2.45], [-3.6, 3.2], [1.4, 3.25], [2.35, 2.85], [2.55, 0.95]],
+    2.7, 0.08, 1.4), verde);
+  // Rejillas del compartimento del motor y criba rotativa.
+  for (const s of [-1, 1]) caja(g, rejilla(), 0.03, 1.6, 0.9, s * 1.36, -2.6, 1.75);
+  poner(g, geoCilX(0.55, 0.12, 28), mat('criba', () => new THREE.MeshStandardMaterial({map: texRejilla(), roughness: 0.5, metalness: 0.6,
+    vertexColors: true})), 1.4, -3.0, 2.65);
+  // Tolva de grano con borde y el grano asomando.
+  poner(g, perfil('tolvaCosechadora', [[-1.6, 3.2], [1.6, 3.2], [1.95, 4.0], [-1.95, 4.0]], 3.1, 0.05, 0), verde);
+  caja(g, std('#C9A24A', 1), 2.9, 3.6, 0.04, 0, 0.0, 4.04);
+  poner(g, memo('monton', () => conAO(new THREE.SphereGeometry(1, 20, 8, 0, Math.PI * 2, 0, Math.PI / 2).rotateX(Math.PI / 2).scale(1.3, 1.6, 0.35), true, 0.85, 0.3)),
+    std('#C9A24A', 1), 0, 0, 4.05);
+  for (const [w, l, x, y] of [[3.2, 0.08, 0, 1.92], [3.2, 0.08, 0, -1.92], [0.08, 3.9, 1.6, 0], [0.08, 3.9, -1.6, 0]]) {
+    caja(g, verde, w, l, 0.12, x, y, 4.02);
+  }
+  // Cabina centrada sobre el canal: plataforma, cristal, montantes y techo blanco con luces.
+  const yc = 2.7;
+  cajaS(g, verde, 1.95, 1.75, 0.3, 0, yc, 2.75, 1.0);
+  cajaS(g, vidrioCabina(), 1.72, 1.5, 1.25, 0, yc + 0.05, 3.05, 0, 0.06);
+  for (const [px, py] of [[-0.86, yc - 0.7], [0.86, yc - 0.7], [-0.86, yc + 0.8], [0.86, yc + 0.8]]) cajaS(g, negro, 0.08, 0.08, 1.27, px, py, 3.04, 0);
+  cajaS(g, std('#ECEBE5', 0.45), 2.0, 1.85, 0.22, 0, yc + 0.05, 4.28, 0, 0.3);
+  for (const s of [-0.75, -0.25, 0.25, 0.75]) caja(g, faro(), 0.18, 0.05, 0.08, s, yc + 0.98, 4.33);
+  // Escalera de acceso a la izquierda.
+  for (let i = 0; i < 5; i++) caja(g, acero, 0.5, 0.25, 0.04, -1.25, 2.1 - i * 0.05, 0.55 + i * 0.45);
+  for (const dy of [-0.14, 0.14]) barra(g, negro, new THREE.Vector3(-1.5, 2.1 + dy, 0.5), new THREE.Vector3(-1.5, 1.95 + dy, 2.9), 0.025);
+  // Canal alimentador inclinado hacia la plataforma.
+  const canal = new THREE.Group();
+  canal.position.set(0, 2.45, 1.95);
+  canal.rotation.x = -0.46;
+  g.add(canal);
+  cajaS(canal, verde, 1.35, 2.15, 0.85, 0, 1.05, -0.42, 0, 0.12);
+  // Plataforma de corte: bandeja con pared trasera, sinfín, barra de corte, divisores y molinete.
+  poner(g, perfil('plataforma', [[4.1, 0.3], [5.95, 0.2], [6.02, 0.3], [4.75, 0.55], [4.45, 1.4], [4.1, 1.4]], 10.6, 0.04, 0.6), verde);
+  poner(g, geoCilX(0.3, 10.1, 16), std('#5E8F3D', 0.5, 0.2), 0, 4.8, 0.82);
+  poner(g, geoCilX(0.035, 10.6, 8), acero, 0, 6.0, 0.27);
+  repetir(g, memo('dedoCorte', () => conAO(new THREE.ConeGeometry(0.03, 0.18, 5).rotateX(-Math.PI / 2).translate(0, 0.09, 0), false)), acero,
+    Array.from({length: 70}, (_, i) => [-5.2 + i * 0.15, 6.02, 0.27]));
+  for (const s of [-1, 1]) poner(g, perfil('divisor', [[4.1, 0.3], [6.5, 0.2], [4.5, 1.55], [4.1, 1.55]], 0.08, 0.02, 0.4), verde, s * 5.32, 0, 0);
+  const molinete = new THREE.Group();
+  molinete.position.set(0, 5.25, 1.55);
+  g.add(molinete);
+  poner(molinete, geoCilX(0.08, 10.3, 10), amarillo);
+  for (let k = 0; k < 6; k++) {
+    const a = (k / 6) * Math.PI * 2;
+    poner(molinete, geoCilX(0.035, 10.2, 8), amarillo, 0, Math.cos(a) * 0.58, Math.sin(a) * 0.58);
+    for (const xs of [-5.0, -1.7, 1.7, 5.0]) {
+      barra(molinete, amarillo, new THREE.Vector3(xs, 0, 0), new THREE.Vector3(xs, Math.cos(a) * 0.58, Math.sin(a) * 0.58), 0.022, 5);
+    }
+  }
+  for (const s of [-1, 1]) barra(g, verde, new THREE.Vector3(s * 5.15, 4.3, 1.4), new THREE.Vector3(s * 5.15, 5.25, 1.55), 0.06);
+  // Tubo de descarga plegado a lo largo del costado izquierdo, con su cuna y el codo de salida.
+  barra(g, verde, new THREE.Vector3(-1.3, -1.5, 3.85), new THREE.Vector3(-1.8, 3.4, 3.7), 0.2, 14);
+  barra(g, verde, new THREE.Vector3(-1.8, 3.4, 3.7), new THREE.Vector3(-1.82, 3.75, 3.3), 0.17, 12);
+  barra(g, negro, new THREE.Vector3(-1.45, 1.9, 2.75), new THREE.Vector3(-1.72, 2.4, 3.55), 0.05);
+  // Esparcidor de paja trasero (dos discos) y escape.
+  cajaS(g, negro, 2.2, 0.6, 0.45, 0, -4.4, 0.95, 0);
+  for (const s of [-1, 1]) cilindro(g, acero, 0.4, 0.4, 0.06, s * 0.55, -4.45, 0.9, 16);
+  cilindro(g, std('#2A2B2D', 0.35, 0.8), 0.08, 0.08, 0.9, 0.9, -3.3, 3.2, 12);
+  // Ruedas: motrices grandes delante, directrices detrás.
   for (const s of [-1, 1]) {
-    rueda(g, 0.95, 0.8, s * 1.85, 1.7, 0.95, '#D8B13C');
-    rueda(g, 0.6, 0.45, s * 1.45, -3.6, 0.6, '#D8B13C');
+    ruedaReal(g, 1.0, 0.8, 0.58, s * 1.77, 1.2, 1.0, '#E5B526');
+    ruedaReal(g, 0.7, 0.55, 0.58, s * 1.42, -3.0, 0.7, '#E5B526');
+    poner(g, guardabarros('gbCosechadora', 1.2, 1.0, 1.07, 0.04, 0.85, 0.1, Math.PI - 0.1), verde, s * 1.77, 0, 0);
   }
   return normalizar(g, {tipo: 'agricultura'});
 };
@@ -1639,7 +1896,17 @@ const mina = () => {
     std('#5E5650', 1), -A * 1.18 + 10, 130, zp);
   barra(g, std('#9EA4A7', 0.5, 0.6), new THREE.Vector3(-A * 1.18 + 30, 30, zp + 40), new THREE.Vector3(-A * 1.18 + 10, 130, zp + 48), 3, 6);
   // Camiones en las bermas (escala real: casi invisibles, como en una foto aérea).
-  const camion = camionMinero();
+  // Camión simplificado (a esta escala ocupa pocos píxeles; el modelo completo multiplicaría por 7 sus triángulos).
+  const camion = (() => {
+    const c = new THREE.Group();
+    const am = std('#E3AE1B', 0.5, 0.2);
+    caja(c, am, 9, 10, 3.2, 0, -1.5, 4.2);
+    caja(c, am, 9.4, 4, 0.3, 0, 5.2, 7.4);
+    caja(c, am, 6, 3, 2.5, 0, 5.5, 2.2);
+    caja(c, std('#6F5A4B', 1), 8, 9, 0.8, 0, -1.8, 7.2);
+    for (const [x, y] of [[-3.6, 4], [3.6, 4], [-3.6, -3.2], [3.6, -3.2]]) poner(c, geoCilX(2, 2.6, 10), std('#222326', 0.9), x, y, 2);
+    return normalizar(c);
+  })();
   // (×1,6 sobre la escala real para que asomen en los planos cercanos.)
   for (let i = 0; i < 7; i++) {
     const t = 0.5 + i * 0.85;
@@ -1654,44 +1921,110 @@ const mina = () => {
 };
 
 /**
- * Camión minero de 360 t (clase Cat 797F / Komatsu 980E: ~15,1 × 9,8 × 7,7 m), amarillo genérico: caja de volteo
- * con visera sobre la cabina, cabina a la izquierda, escalera diagonal, ruedas de 4 m (gemelas detrás).
+ * Camión minero de 360–400 t (clase Cat 797F / Komatsu 980E): 15,1 m de largo, ~9,6 m de ancho, 7,7 m a la visera;
+ * ruedas de 4 m (59/80R63), gemelas detrás. Caja de volteo con costillas y visera sobre la cabina, plataforma
+ * delantera con escalera diagonal y barandillas, rejilla del radiador, cabina a la izquierda, carga de mineral.
+ * Amarillo genérico con barro y desgaste. El ancho de vía trasero está algo ajustado (±5 %) para el ancho total.
  */
 const camionMinero = () => {
   const g = new THREE.Group();
-  const amarillo = std('#E3AE1B', 0.45, 0.3);
-  const gris = std('#2F3235', 0.6, 0.4);
-  const r = 2.0;
-  // Ruedas: 2 delante, 2+2 gemelas detrás.
+  const amarillo = pinturaMaquina('#E8B21C');
+  const negro = std('#232528', 0.6, 0.4);
+  const acero = std('#7C8185', 0.4, 0.75);
+  const yF = 4.0;
+  const yT = -3.2;
+  const R = 2.0;
+  // Bastidor, eje trasero y mandos finales.
+  for (const s of [-1, 1]) cajaS(g, negro, 0.6, 11, 1.3, s * 1.1, -0.6, 1.6, 2.5);
+  poner(g, geoCilX(0.8, 4.6, 20), negro, 0, yT, 2.0);
+  cajaS(g, amarillo, 3.0, 4.2, 2.4, 0, 3.6, 2.3, 3.5);
+  // Módulo del radiador con rejilla, parachoques y focos.
+  cajaS(g, amarillo, 3.6, 1.6, 3.0, 0, 6.0, 1.9, 3.5);
+  caja(g, rejilla(), 3.0, 0.06, 2.4, 0, 6.82, 2.2);
+  cajaS(g, amarillo, 5.4, 0.8, 0.8, 0, 6.65, 1.1, 2.0);
+  for (const s of [-1, 1]) caja(g, faro(), 0.5, 0.06, 0.3, s * 2.2, 7.06, 1.35);
+  // Plataforma superior a todo el ancho, con barandillas.
+  cajaS(g, amarillo, 9.2, 3.6, 0.28, 0, 5.0, 4.85, 5, 0.3);
+  const baranda = std('#E8B21C', 0.5, 0.2);
+  for (let i = 0; i <= 8; i++) barra(g, baranda, new THREE.Vector3(-4.4 + i * 1.1, 6.72, 5.1), new THREE.Vector3(-4.4 + i * 1.1, 6.72, 6.15), 0.04);
+  barra(g, baranda, new THREE.Vector3(-4.4, 6.72, 6.15), new THREE.Vector3(4.4, 6.72, 6.15), 0.045);
+  barra(g, baranda, new THREE.Vector3(-4.4, 6.72, 5.65), new THREE.Vector3(4.4, 6.72, 5.65), 0.035);
   for (const s of [-1, 1]) {
-    rueda(g, r, 1.5, s * 3.6, 4.4, r, '#E3AE1B');
-    rueda(g, r, 1.5, s * 3.3, -3.0, r, '#E3AE1B');
-    rueda(g, r, 1.5, s * 4.9, -3.0, r, '#E3AE1B');
+    for (let i = 0; i <= 3; i++) barra(g, baranda, new THREE.Vector3(s * 4.5, 3.4 + i * 1.1, 5.1), new THREE.Vector3(s * 4.5, 3.4 + i * 1.1, 6.15), 0.04);
+    barra(g, baranda, new THREE.Vector3(s * 4.5, 3.4, 6.15), new THREE.Vector3(s * 4.5, 6.72, 6.15), 0.045);
   }
-  // Chasis, cubierta delantera y radiador.
-  caja(g, gris, 3.6, 12, 1.4, 0, 0, 2.3);
-  cajaR(g, amarillo, 8.6, 3.2, 0.4, 0, 5.4, 4.6);
-  caja(g, std('#3A3C3E', 0.4, 0.6), 2.6, 0.6, 2.3, 0, 7.0, 2.3);
-  cajaR(g, amarillo, 3.4, 3, 2.5, 0, 5.4, 2.3);
-  // Cabina a la izquierda con cristales.
-  cajaR(g, amarillo, 2.2, 2.4, 2.2, -2.9, 5.4, 5.0);
-  caja(g, mat('vidrioCam', () => new THREE.MeshPhysicalMaterial({color: '#25323B', roughness: 0.05, metalness: 0.3, clearcoat: 1,
-    vertexColors: true})), 2.25, 2.0, 1.0, -2.9, 5.6, 5.9);
-  // Escalera diagonal en el frontal.
-  barra(g, gris, new THREE.Vector3(-1.5, 7.2, 0.8), new THREE.Vector3(1.6, 7.2, 4.6), 0.18, 6);
-  // Caja de volteo: fondo inclinado, costados y visera.
-  poner(g, memo('cajaVolteo', () => {
-    const s = new THREE.Shape([new THREE.Vector2(-8.3, 0), new THREE.Vector2(3.6, 0), new THREE.Vector2(3.6, 3.6),
-      new THREE.Vector2(-6.5, 3.2), new THREE.Vector2(-8.8, 1.6)]);
-    const geo = new THREE.ExtrudeGeometry(s, {depth: 8.6, bevelEnabled: true, bevelSize: 0.15, bevelThickness: 0.15, bevelSegments: 1});
-    // Perfil (y, z) extruido a lo largo de x: (sx, sy, sz) → (x = sz, y = sx, z = sy).
-    geo.applyMatrix4(new THREE.Matrix4().set(0, 0, 1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1)).translate(-4.3, 0, 0);
-    return conAO(geo, true, 0.75, 3);
-  }), amarillo, 0, 0, 3.6);
-  cajaR(g, amarillo, 8.6, 3.4, 0.25, 0, 5.4, 7.45);
-  // Carga de mineral asomando.
-  poner(g, memo('carga', () => conAO(new THREE.SphereGeometry(1, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2).scale(3.9, 5.2, 1.4), true, 0.8, 1)),
-    std('#7B5A44', 1, 0, true), 0, -1.6, 7.0);
+  // Escalera diagonal por delante de la rejilla (de abajo a la derecha a la plataforma, a la izquierda).
+  const n = 11;
+  for (let i = 0; i < n; i++) {
+    const t = i / (n - 1);
+    caja(g, acero, 0.36, 0.9, 0.06, 3.9 - t * 4.6, 7.25, 0.9 + t * 3.9);
+  }
+  for (const dy of [-0.48, 0.48]) {
+    barra(g, negro, new THREE.Vector3(4.1, 7.25 + dy, 0.85), new THREE.Vector3(-0.9, 7.25 + dy, 4.85), 0.05);
+  }
+  barra(g, baranda, new THREE.Vector3(4.1, 7.73, 1.9), new THREE.Vector3(-0.9, 7.73, 5.9), 0.04);
+  for (let i = 0; i < 4; i++) {
+    const t = i / 3;
+    barra(g, baranda, new THREE.Vector3(4.1 - t * 5, 7.73, 0.85 + t * 4.0), new THREE.Vector3(4.1 - t * 5, 7.73, 1.9 + t * 4.0), 0.035);
+  }
+  // Cabina a la izquierda, filtros de aire y escapes a la derecha.
+  cajaS(g, amarillo, 2.6, 2.4, 0.6, -3.15, 5.15, 5.13, 0, 0.2);
+  cajaS(g, vidrioCabina(), 2.48, 2.28, 1.25, -3.15, 5.15, 5.72, 0, 0.06);
+  for (const [px, py] of [[-4.42, 4.0], [-1.88, 4.0], [-4.42, 6.3], [-1.88, 6.3]]) cajaS(g, amarillo, 0.12, 0.12, 1.27, px, py, 5.72, 0);
+  cajaS(g, amarillo, 2.75, 2.55, 0.25, -3.15, 5.15, 6.97, 0, 0.25);
+  for (const x of [1.6, 2.6]) {
+    cilindro(g, std('#3A3C3F', 0.5, 0.5), 0.38, 0.38, 1.1, x, 4.2, 5.13, 18);
+    cilindro(g, std('#2A2B2D', 0.35, 0.8), 0.12, 0.12, 1.6, x + 0.5, 3.5, 5.13, 10);
+  }
+  // Caja de volteo (en coordenadas reales): el suelo pasa por encima de las ruedas traseras (4 m) y sube hacia
+  // delante; costados con costillas, frontal y visera sobre la cabina.
+  const zb = 4.15;
+  const z = (pts: [number, number][]) => pts.map(([y, h]) => [y, h + zb] as [number, number]);
+  poner(g, perfil('sueloVolquete', z([[-7.7, 1.0], [-7.2, 0.05], [3.0, 0.45], [3.0, 0.85], [-7.0, 0.45], [-7.5, 1.2]]), 8.8, 0.06, 5), amarillo);
+  const alto = (y: number) => 2.4 + (y + 6.6) * (0.9 / 9.6);
+  for (const s of [-1, 1]) {
+    poner(g, perfil('ladoVolquete', z([[-7.45, 0.25], [3.0, 0.6], [3.0, 3.3], [-6.6, 2.4], [-7.6, 1.3]]), 0.3, 0.05, 5), amarillo, s * 4.45, 0, 0);
+    for (let i = 0; i < 6; i++) {
+      const y = -6.2 + i * 1.75;
+      cajaS(g, amarillo, 0.22, 0.3, alto(y) - 0.7, s * 4.68, y, zb + 0.45, 5, 0.3);
+    }
+    barra(g, std('#D9A214', 0.5, 0.2), new THREE.Vector3(s * 4.62, -6.6, zb + 2.45), new THREE.Vector3(s * 4.62, 3.0, zb + 3.32), 0.16, 8);
+  }
+  cajaS(g, amarillo, 9.2, 0.35, 3.0, 0, 3.0, zb + 0.4, 5, 0.1);
+  cajaS(g, amarillo, 9.5, 4.2, 0.3, 0, 5.15, zb + 3.3, 0, 0.2);
+  for (let i = 0; i < 4; i++) caja(g, std('#D9A214', 0.5, 0.2), 9.2, 0.18, 0.3, 0, 3.6 + i * 1.05, zb + 3.0);
+  // Cilindros de elevación entre bastidor y caja.
+  for (const s of [-1, 1]) barra(g, acero, new THREE.Vector3(s * 1.6, 1.2, 2.6), new THREE.Vector3(s * 1.8, -0.6, zb + 0.2), 0.22, 10);
+  // Carga de mineral: montón irregular, sombreado facetado.
+  poner(g, memo('cargaMineral', () => {
+    // Icosaedro (sin polo que deje una estrella) aplastado: la mitad de abajo se pega al suelo de la caja.
+    const geo = new THREE.IcosahedronGeometry(1, 3);
+    const p = geo.getAttribute('position');
+    const r = azar(17);
+    const ruidoV = (x: number, y: number, z: number) => Math.sin(x * 5.1 + y * 3.3) * Math.sin(y * 4.7 - z * 2.9 + 1.3);
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i);
+      const y = p.getY(i);
+      const z = p.getZ(i);
+      const k = 1 + 0.1 * ruidoV(x, y, z);
+      p.setXYZ(i, x * 4.15 * k, y * 5.0 * k, Math.max(0, z) * 1.7 * k);
+    }
+    geo.computeVertexNormals();
+    const c = new Float32Array(p.count * 3);
+    const tonos = ['#7A6252', '#8B735F', '#6B584B', '#94806C', '#5E5047'].map((x) => new THREE.Color(x));
+    for (let i = 0; i < p.count; i++) {
+      const t = tonos[(r() * tonos.length) | 0];
+      c.set([t.r, t.g, t.b], i * 3);
+    }
+    geo.setAttribute('color', new THREE.BufferAttribute(c, 3));
+    return geo.translate(0, -2.0, zb + 1.9);
+  }), std('#FFFFFF', 1, 0, true));
+  // Ruedas: delanteras simples, traseras gemelas.
+  for (const s of [-1, 1]) {
+    ruedaReal(g, R, 1.4, 0.55, s * 3.55, yF, R, '#D9A214');
+    ruedaReal(g, R, 1.4, 0.55, s * 2.85, yT, R, '#D9A214');
+    ruedaReal(g, R, 1.4, 0.55, s * 4.3, yT, R, '#D9A214');
+  }
   return normalizar(g, {tipo: 'mineria'});
 };
 
