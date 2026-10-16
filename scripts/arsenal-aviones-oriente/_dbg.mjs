@@ -1,0 +1,10 @@
+import {chromium} from 'playwright-core';
+const b = await chromium.launch({executablePath: '/opt/pw-browsers/chromium', args: ['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+const p = await b.newPage({viewport: {width: 1280, height: 720}});
+const t0 = Date.now();
+p.on('console', (m) => console.log((Date.now()-t0)/1000, 'console', m.type(), m.text()));
+p.on('pageerror', (e) => console.log('pageerror', e.message));
+await p.goto(`http://localhost:5802/scripts/arsenal-aviones-oriente/index.html?vista=pieza&clave=${process.argv[2]}&pais=${process.argv[3] ?? ""}&g2=${process.argv[4] ?? -0.6}&a2=${process.argv[5] ?? 0}&w=1280&h=720`, {waitUntil: 'commit'});
+await p.waitForFunction(() => window.listo === true, null, {timeout: 100000});
+await p.screenshot({path: `/tmp/claude-0/aoe/${process.argv[2]}-${process.argv[3] ?? 'x'}.png`});
+await b.close();
