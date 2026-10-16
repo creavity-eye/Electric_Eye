@@ -88,9 +88,12 @@ const VAPOR = '#F4F4F1';
 
 const acero = () => mat(ACERO, {rug: 0.42, metal: 0.55});
 const aluminio = () => mat(ALUMINIO, {rug: 0.32, metal: 0.65});
-const hormigon = (c = HORMIGON) => mat(c, {rug: 0.93});
-const pinturaInd = (c: string, rug = 0.55) => mat(c, {rug, metal: 0.1});
-const vidrio = () => mat(VIDRIO, {rug: 0.12, metal: 0.4});
+// Hormigón con regueros y manchas (textura en metros: ver uvMetros) y pintura industrial con mugre suave.
+const hormigon = (c = HORMIGON) => mat(c, {rug: 0.93, mapa: texHormigon()});
+const pinturaInd = (c: string, rug = 0.55) => mat(c, {rug, metal: 0.1, mapa: texMugre()});
+/** Chapa grecada de fachada (nervios cada 0,5 m, juntas de panel cada 8 m). */
+const chapa = (c: string) => mat(c, {rug: 0.6, metal: 0.15, mapa: texChapa()});
+const vidrio = () => mat('#FFFFFF', {rug: 0.15, metal: 0.35, mapa: texVentanal()});
 const agua = () => mat(AGUA, {rug: 0.08, metal: 0.05, barniz: 1});
 const baliza = (c = '#FF2A1A') => mat(c, {emisivo: c, intensidad: 3.2, rug: 0.4});
 
@@ -146,10 +149,12 @@ const pintarVertices = (geo: THREE.BufferGeometry, f: (x: number, y: number, z: 
 };
 
 /** Funde geometrías en una (posición y normal, y uv si se pide); la oclusión se calcula luego sobre el conjunto. */
-const fundir = (lista: THREE.BufferGeometry[], uv = false) => {
+const fundir = (lista: THREE.BufferGeometry[], uv = false, color = false) => {
   const limpias = lista.map((g) => {
     const x = g.index ? g.toNonIndexed() : g.clone();
-    for (const k of Object.keys(x.attributes)) if (k !== 'position' && k !== 'normal' && !(uv && k === 'uv')) x.deleteAttribute(k);
+    for (const k of Object.keys(x.attributes)) {
+      if (k !== 'position' && k !== 'normal' && !(uv && k === 'uv') && !(color && k === 'color')) x.deleteAttribute(k);
+    }
     return x;
   });
   return mergeGeometries(limpias)!;
@@ -190,8 +195,38 @@ const en = (geo: THREE.BufferGeometry, x: number, y: number, z: number, rz = 0) 
   return g.translate(x, y, z);
 };
 
+/**
+ * Coordenadas de textura en metros: caras horizontales (x, y), verticales alineadas con los ejes (x o y, z) y
+ * superficies curvas en cilíndricas (ángulo × radio, z). Así una textura de 32 m mide 32 m en cualquier pieza.
+ */
+const uvMetros = (geo: THREE.BufferGeometry) => {
+  if (geo.userData.uvPropio || geo.userData.uvMetros) return geo;
+  if (!geo.getAttribute('normal')) geo.computeVertexNormals();
+  const p = geo.getAttribute('position');
+  const n = geo.getAttribute('normal');
+  const uv = new Float32Array(p.count * 2);
+  for (let i = 0; i < p.count; i++) {
+    const [x, y, z] = [p.getX(i), p.getY(i), p.getZ(i)];
+    const [nx, ny, nz] = [n.getX(i), n.getY(i), n.getZ(i)];
+    let u: number;
+    let v = z;
+    if (Math.abs(nz) > 0.75) {
+      u = x;
+      v = y;
+    } else if (Math.abs(nx) > 0.98) u = y;
+    else if (Math.abs(ny) > 0.98) u = x;
+    else u = Math.atan2(y, x) * Math.max(1, Math.hypot(x, y));
+    uv[i * 2] = u;
+    uv[i * 2 + 1] = v;
+  }
+  geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  geo.userData.uvMetros = true;
+  return geo;
+};
+
 const poner = (g: THREE.Object3D, geo: THREE.BufferGeometry, m: THREE.Material, x = 0, y = 0, z = 0, rz = 0) => {
   conAO(geo);
+  uvMetros(geo);
   const o = new THREE.Mesh(geo, m);
   o.position.set(x, y, z);
   o.rotation.z = rz;
@@ -225,6 +260,168 @@ const lienzo = (clave: string, w: number, h: number, dibujar: (c: CanvasRenderin
   }
   return t;
 };
+
+/** Textura repetible en metros: `metros` es lo que mide un mosaico. */
+const repetir = (t: THREE.CanvasTexture, metros: number) => {
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(1 / metros, 1 / metros);
+  return t;
+};
+/** Generador pseudoaleatorio con semilla: las texturas salen iguales en cada carga (vídeos reproducibles). */
+const azar = (semilla: number) => () => {
+  semilla = (semilla * 16807) % 2147483647;
+  return (semilla - 1) / 2147483646;
+};
+
+/** Hormigón visto (mosaico de 32 m): grano, manchas de humedad y regueros verticales bajo juntas y coronaciones. */
+const texHormigon = () => repetir(lienzo('hormigon', 512, 512, (c, w, h) => {
+  const r = azar(7);
+  c.fillStyle = '#EDEDED';
+  c.fillRect(0, 0, w, h);
+  for (let i = 0; i < 5000; i++) {
+    const v = 200 + r() * 55;
+    c.fillStyle = `rgba(${v},${v},${v},0.35)`;
+    c.fillRect(r() * w, r() * h, 1 + r() * 3, 1 + r() * 3);
+  }
+  // Manchas grandes y difusas (humedad, reparaciones).
+  for (let i = 0; i < 9; i++) {
+    const x = r() * w;
+    const y = r() * h;
+    const rr = 50 + r() * 110;
+    const gr = c.createRadialGradient(x, y, 0, x, y, rr);
+    gr.addColorStop(0, `rgba(120,115,105,${0.04 + r() * 0.06})`);
+    gr.addColorStop(1, 'rgba(120,115,105,0)');
+    c.fillStyle = gr;
+    c.fillRect(x - rr, y - rr, 2 * rr, 2 * rr);
+  }
+  // Regueros: líneas finas que se desvanecen hacia abajo (la v crece hacia arriba: el lienzo se lee invertido).
+  for (let i = 0; i < 70; i++) {
+    const x = r() * w;
+    const largo = 40 + r() * 260;
+    const y0 = r() * h;
+    const gr = c.createLinearGradient(0, y0, 0, y0 + largo);
+    const a = 0.1 + r() * 0.22;
+    gr.addColorStop(0, `rgba(85,80,72,${a})`);
+    gr.addColorStop(1, 'rgba(85,80,72,0)');
+    c.fillStyle = gr;
+    c.fillRect(x, y0, 1 + r() * 4, largo);
+  }
+  // Juntas de encofrado (tongadas) cada 64 px = 4 m.
+  c.fillStyle = 'rgba(90,88,84,0.25)';
+  for (let y = 0; y < h; y += 43) c.fillRect(0, y, w, 1.5);
+}), 48);
+
+/** Suelo de parcela (mosaico de 90 m): zahorra y hormigón con manchas de aceite, rodadas y parches más claros. */
+const texSuelo = () => repetir(lienzo('suelo', 512, 512, (c, w, h) => {
+  const r = azar(23);
+  c.fillStyle = '#EAE8E2';
+  c.fillRect(0, 0, w, h);
+  for (let i = 0; i < 9000; i++) {
+    const v = 190 + r() * 60;
+    c.fillStyle = `rgba(${v},${v - 4},${v - 10},0.3)`;
+    c.fillRect(r() * w, r() * h, 1 + r() * 2, 1 + r() * 2);
+  }
+  for (let i = 0; i < 40; i++) {
+    const x = r() * w;
+    const y = r() * h;
+    const rr = 8 + r() * 60;
+    const osc = r() < 0.6;
+    const gr = c.createRadialGradient(x, y, 0, x, y, rr);
+    gr.addColorStop(0, osc ? `rgba(95,90,80,${0.04 + r() * 0.07})` : `rgba(255,255,250,${0.15 + r() * 0.15})`);
+    gr.addColorStop(1, 'rgba(128,128,128,0)');
+    c.fillStyle = gr;
+    c.fillRect(x - rr, y - rr, 2 * rr, 2 * rr);
+  }
+  // Losas de hormigón (juntas cada 64 px ≈ 11 m) en la mitad del mosaico.
+  c.strokeStyle = 'rgba(120,118,110,0.22)';
+  c.lineWidth = 1;
+  for (let x = 0; x < w / 2; x += 64) {
+    c.beginPath();
+    c.moveTo(x, 0);
+    c.lineTo(x, h);
+    c.stroke();
+  }
+  for (let y = 0; y < h; y += 64) {
+    c.beginPath();
+    c.moveTo(0, y);
+    c.lineTo(w / 2, y);
+    c.stroke();
+  }
+}), 90);
+
+/** Mugre suave para la pintura industrial (mosaico de 40 m): poco contraste, solo rompe el color plano. */
+const texMugre = () => repetir(lienzo('mugre', 256, 256, (c, w, h) => {
+  const r = azar(11);
+  c.fillStyle = '#F4F4F4';
+  c.fillRect(0, 0, w, h);
+  for (let i = 0; i < 30; i++) {
+    const x = r() * w;
+    const y = r() * h;
+    const rr = 10 + r() * 40;
+    const gr = c.createRadialGradient(x, y, 0, x, y, rr);
+    gr.addColorStop(0, `rgba(110,100,90,${0.06 + r() * 0.08})`);
+    gr.addColorStop(1, 'rgba(110,100,90,0)');
+    c.fillStyle = gr;
+    c.fillRect(x - rr, y - rr, 2 * rr, 2 * rr);
+  }
+  for (let i = 0; i < 40; i++) {
+    const x = r() * w;
+    const y0 = r() * h;
+    const largo = 20 + r() * 90;
+    const gr = c.createLinearGradient(0, y0, 0, y0 + largo);
+    gr.addColorStop(0, 'rgba(90,80,70,0.14)');
+    gr.addColorStop(1, 'rgba(90,80,70,0)');
+    c.fillStyle = gr;
+    c.fillRect(x, y0, 1 + r() * 2, largo);
+  }
+}), 40);
+
+/** Chapa grecada (mosaico de 8 m): nervios verticales cada 0,5 m con luz y sombra, junta horizontal de panel. */
+const texChapa = () => repetir(lienzo('chapa', 256, 256, (c, w, h) => {
+  const r = azar(3);
+  c.fillStyle = '#ECECEC';
+  c.fillRect(0, 0, w, h);
+  for (let x = 0; x < w; x += 16) {
+    c.fillStyle = 'rgba(255,255,255,0.55)';
+    c.fillRect(x, 0, 3, h);
+    c.fillStyle = 'rgba(70,72,76,0.28)';
+    c.fillRect(x + 3, 0, 2, h);
+  }
+  c.fillStyle = 'rgba(60,62,66,0.45)';
+  c.fillRect(0, 0, w, 2);
+  for (let i = 0; i < 12; i++) {
+    const x = r() * w;
+    const gr = c.createLinearGradient(0, 0, 0, h);
+    gr.addColorStop(0, 'rgba(80,75,70,0.18)');
+    gr.addColorStop(1, 'rgba(80,75,70,0)');
+    c.fillStyle = gr;
+    c.fillRect(x, 0, 2 + r() * 6, h * (0.3 + r() * 0.6));
+  }
+}), 8);
+
+/** Rejilla de ventilación (lamas) para bandas de fachada. */
+const texRejilla = () => repetir(lienzo('rejilla', 64, 64, (c, w, h) => {
+  c.fillStyle = '#9A9EA2';
+  c.fillRect(0, 0, w, h);
+  for (let y = 0; y < h; y += 8) {
+    c.fillStyle = '#3B3F44';
+    c.fillRect(0, y + 4, w, 3);
+    c.fillStyle = '#C9CDD0';
+    c.fillRect(0, y, w, 1);
+  }
+}), 2);
+
+/** Fachada acristalada (mosaico de 4 m): montantes cada metro, travesaño, reflejo del cielo en degradado. */
+const texVentanal = () => repetir(lienzo('ventanal', 128, 128, (c, w, h) => {
+  const gr = c.createLinearGradient(0, 0, 0, h);
+  gr.addColorStop(0, '#6E8597');
+  gr.addColorStop(1, '#25313B');
+  c.fillStyle = gr;
+  c.fillRect(0, 0, w, h);
+  c.fillStyle = '#C4C8CB';
+  for (let x = 0; x < w; x += 32) c.fillRect(x, 0, 3, h);
+  c.fillRect(0, h / 2, w, 3);
+}), 4);
 
 /** Halo de luz (llamas, balizas): sprite aditivo con degradado radial. */
 const halo = (g: THREE.Object3D, color: string, tam: number, x: number, y: number, z: number, opacidad = 0.85) => {
@@ -269,39 +466,60 @@ const luzAviso = (g: THREE.Object3D, x: number, y: number, z: number, tam: numbe
   return b;
 };
 
-/** Penacho de vapor: bolas blandas que suben, crecen y se van a sotavento (+x). */
+/**
+ * Material de vapor: el borde de cada bola se desvanece (alfa por el ángulo entre la normal y la vista), así los
+ * grumos se funden en un penacho blando en vez de verse como bolas de algodón.
+ */
+const matVapor = (color: string, opacidad: number) => {
+  const k = `vapor|${color}|${opacidad}`;
+  let m = cacheMat.get(k);
+  if (!m) {
+    const v = new THREE.MeshStandardMaterial({color, roughness: 1, metalness: 0, transparent: true, opacity: opacidad, depthWrite: false,
+      emissive: new THREE.Color('#FFFFFF'), emissiveIntensity: 0.16, vertexColors: true});
+    v.onBeforeCompile = (sh) => {
+      sh.fragmentShader = sh.fragmentShader.replace('#include <dithering_fragment>', `#include <dithering_fragment>
+        float bordeVapor = abs(dot(normalize(vNormal), normalize(vViewPosition)));
+        gl_FragColor.a *= smoothstep(0.05, 0.75, bordeVapor);`);
+    };
+    v.customProgramCacheKey = () => 'vapor-borde';
+    m = v;
+    cacheMat.set(k, m);
+  }
+  return m;
+};
+
+/** Penacho de vapor: muchos grumos blandos que suben, se abren y se van a sotavento (+x), cada vez más tenues. */
 const penacho = (g: THREE.Object3D, x: number, y: number, z: number, r: number, n = 7, deriva = 1, color = VAPOR, opacidad = 0.93) => {
   const p = new THREE.Group();
   p.position.set(x, y, z);
-  const m = mat(color, {rug: 1, opacidad, emisivo: '#FFFFFF', intensidad: 0.12});
-  // Bola grumosa: icosaedro con relieve de ruido (cúmulo, no burbuja).
+  // Bola grumosa: icosaedro con relieve de ruido, vértices soldados (si no, el relieve abre las caras).
   const geo = memo('bola-vapor', () => {
-    // Vértices soldados: si no, el relieve abre las caras y el vapor sale facetado.
     const b = mergeVertices(new THREE.IcosahedronGeometry(1, 3).deleteAttribute('normal').deleteAttribute('uv'));
     const p0 = b.getAttribute('position');
     const v = new THREE.Vector3();
     for (let i = 0; i < p0.count; i++) {
       v.fromBufferAttribute(p0, i);
-      const n = 1 + 0.09 * Math.sin(v.x * 7.1 + v.y * 3.3) + 0.07 * Math.sin(v.y * 9.7 - v.z * 5.1) + 0.06 * Math.sin(v.z * 11.3 + v.x * 4.2);
-      v.multiplyScalar(n);
+      const k = 1 + 0.09 * Math.sin(v.x * 7.1 + v.y * 3.3) + 0.07 * Math.sin(v.y * 9.7 - v.z * 5.1) + 0.06 * Math.sin(v.z * 11.3 + v.x * 4.2);
+      v.multiplyScalar(k);
       p0.setXYZ(i, v.x, v.y, v.z);
     }
     b.computeVertexNormals();
+    b.userData.uvPropio = true;
     return b;
   });
-  for (let k = 0; k < n; k++) {
-    const u = k / Math.max(1, n - 1);
-    // Bolitas satélite en los primeros tramos: rompen el perfil de "cuentas de collar".
-    if (k > 0 && k < n - 1) {
-      const sat = poner(p, geo, m, deriva * r * 2.6 * u * u + r * 0.55 * Math.sin(k * 5.1), r * 0.5 * Math.cos(k * 4.3), r * 0.2 + k * r * 0.62);
-      sat.scale.setScalar(r * (0.45 + 0.3 * u));
-      sat.userData.vapor = {s: sat.scale.clone(), f: k * 2.1};
-    }
-    const rk = r * (0.7 + 0.55 * u) * (1 + 0.18 * Math.sin(k * 3.1));
-    const o = poner(p, geo, m, deriva * r * 2.6 * u * u + Math.sin(k * 2.3) * r * 0.25, Math.cos(k * 1.7) * r * 0.25,
-      r * 0.5 + k * r * 0.62);
-    o.scale.set(rk * (1 + 0.15 * Math.sin(k)), rk, rk * 0.82);
+  const r_ = azar(Math.round(x * 13 + y * 7 + z) + 101);
+  // Tres capas de opacidad: el núcleo denso abajo y jirones cada vez más transparentes arriba y a sotavento.
+  const total = n * 3;
+  for (let k = 0; k < total; k++) {
+    const u = k / (total - 1);
+    const capa = Math.min(2, Math.floor(u * 3));
+    const m = matVapor(color, Math.min(1, opacidad * [1.1, 0.8, 0.5][capa]));
+    const rk = r * (0.75 + 1.1 * u) * (0.8 + 0.45 * r_());
+    const o = poner(p, geo, m, deriva * r * 3.2 * u * u + (r_() - 0.5) * r * 0.7 * (0.4 + u),
+      (r_() - 0.5) * r * 0.6 * (0.4 + u), r * 0.3 + u * n * r * 0.68);
+    o.scale.set(rk * (1 + 0.3 * u), rk * (0.9 + 0.2 * r_()), rk * (0.75 - 0.15 * u));
     o.userData.vapor = {s: o.scale.clone(), f: k * 1.3};
+    o.renderOrder = 10 + k;
   }
   g.add(sinSombra(p));
   return p;
@@ -322,24 +540,121 @@ const parcela = (g: THREE.Object3D, w: number, l: number, color = '#C9C2B2', x =
       new THREE.Vector2(-w / 2, l / 2)]);
     return new THREE.ExtrudeGeometry(s, {depth: 0.3, bevelEnabled: true, bevelThickness: 0.3, bevelSize: 2.5, bevelSegments: 1});
   });
-  return poner(g, geo, mat(color, {rug: 0.97}), x, y, 0);
+  return poner(g, geo, mat(color, {rug: 0.97, mapa: texSuelo()}), x, y, 0);
 };
 
 /** Calle o vial: cinta fina de asfalto. */
 const vial = (g: THREE.Object3D, w: number, l: number, x: number, y: number, rz = 0, color = ASFALTO) =>
   poner(g, memo(`vial${w}|${l}`, () => new THREE.BoxGeometry(w, l, 0.25).translate(0, 0, 0.125)), mat(color, {rug: 0.9}), x, y, 0.6, rz);
 
-/** Nave industrial: bloque con banda de ventanales, cubierta un punto más clara y equipos en el techo. */
+/**
+ * Nave industrial: chapa grecada con zócalo de hormigón, banda de ventanales, rejillas de ventilación, pretil de
+ * cubierta, lucernarios y equipos (climatizadores, extractores, conductos) en el techo.
+ */
 const nave = (g: THREE.Object3D, w: number, l: number, h: number, x: number, y: number, color = GRIS_NAVE, techo = '#9EA4A6', z = 0) => {
-  caja(g, pinturaInd(color, 0.7), w, l, h, x, y, z);
-  caja(g, mat(techo, {rug: 0.8}), w - 1, l - 1, 0.8, x, y, z + h);
-  // Ventanales: bandas oscuras de vidrio apenas salientes en las dos fachadas largas.
-  const banda = Math.min(4, h * 0.18);
-  caja(g, vidrio(), w + 0.3, l * 0.92, banda, x, y, z + h * 0.68);
-  caja(g, vidrio(), w * 0.9, l + 0.3, banda, x, y, z + h * 0.68);
-  // Climatizadores en la cubierta.
-  const n = Math.max(1, Math.round(l / 30));
-  for (let i = 0; i < n; i++) caja(g, acero(), Math.min(6, w * 0.3), 4, 2.2, x + w * 0.2, y - l / 2 + (l / n) * (i + 0.5), z + h + 0.8);
+  caja(g, chapa(color), w, l, h, x, y, z);
+  caja(g, hormigon(HORMIGON_VIEJO), w + 0.4, l + 0.4, Math.min(3, h * 0.12), x, y, z);
+  caja(g, mat(techo, {rug: 0.85, mapa: texMugre()}), w - 1.2, l - 1.2, 0.6, x, y, z + h);
+  // Pretil: cuatro bordes que atrapan la luz en el canto de la cubierta.
+  const pr = pinturaInd('#C9CCCC', 0.6);
+  caja(g, pr, w, 0.6, 1.4, x, y - l / 2 + 0.3, z + h);
+  caja(g, pr, w, 0.6, 1.4, x, y + l / 2 - 0.3, z + h);
+  caja(g, pr, 0.6, l, 1.4, x - w / 2 + 0.3, y, z + h);
+  caja(g, pr, 0.6, l, 1.4, x + w / 2 - 0.3, y, z + h);
+  // Ventanales (fachadas largas y testeros) y rejillas de ventilación más abajo.
+  const banda = Math.min(5, h * 0.16);
+  caja(g, vidrio(), w + 0.3, l * 0.9, banda, x, y, z + h * 0.66);
+  caja(g, vidrio(), w * 0.86, l + 0.3, banda, x, y, z + h * 0.66);
+  const rej = mat('#FFFFFF', {rug: 0.6, metal: 0.3, mapa: texRejilla()});
+  if (h > 12) {
+    for (const s of [-1, 1]) {
+      for (let i = 0; i < Math.max(1, Math.floor(l / 40)); i++) {
+        caja(g, rej, 0.4, 6, 3, x + s * (w / 2 + 0.1), y - l / 2 + 12 + i * 40, z + h * 0.32);
+      }
+    }
+    // Portón de camiones en el testero sur.
+    caja(g, pinturaInd('#7E858A', 0.6), Math.min(8, w * 0.3), 0.4, Math.min(8, h * 0.3), x - w * 0.2, y - l / 2 - 0.1, z);
+  }
+  // Lucernarios (bandas claras) y equipos de cubierta.
+  for (let i = 0; i < Math.max(1, Math.floor(l / 25)); i++) {
+    caja(g, mat('#D8E0E4', {rug: 0.25, metal: 0.2}), w * 0.18, 8, 0.8, x - w * 0.2, y - l / 2 + 12 + i * 25, z + h + 0.6);
+  }
+  const n = Math.max(1, Math.round(l / 22));
+  for (let i = 0; i < n; i++) {
+    const yy = y - l / 2 + (l / n) * (i + 0.5);
+    caja(g, pinturaInd('#B4B8BA'), Math.min(5, w * 0.25), 3.6, 2.2, x + w * 0.22, yy, z + h + 0.6);
+    cil(g, acero(), 0.9, 0.9, 1.6, x + w * 0.05, yy + 4, z + h + 0.6, 10);
+  }
+  caja(g, acero(), 1.4, l * 0.7, 1.4, x + w * 0.36, y, z + h + 0.8); // conducto
+};
+
+/**
+ * Vehículos (turismos de colores habituales y camiones) fundidos en una sola malla con su color en el vértice:
+ * a escala de mapa son motas, en primer plano dan la escala humana. `sitios`: [x, y, giro, tipo 0 coche / 1 camión].
+ */
+const COLORES_COCHE: [number, number, number][] = [[0.93, 0.93, 0.92], [0.72, 0.74, 0.76], [0.25, 0.26, 0.28], [0.12, 0.12, 0.13],
+  [0.62, 0.12, 0.1], [0.18, 0.28, 0.48], [0.85, 0.85, 0.82]];
+const vehiculos = (g: THREE.Object3D, sitios: [number, number, number, number][], z = 0.6) => {
+  const partes: THREE.BufferGeometry[] = [];
+  const r = azar(sitios.length * 31 + Math.round(sitios[0][0]));
+  const pinta = (geo: THREE.BufferGeometry, c: [number, number, number]) => pintarVertices(geo, () => c);
+  for (const [x, y, a, tipo] of sitios) {
+    if (tipo === 0) {
+      const c = COLORES_COCHE[Math.floor(r() * COLORES_COCHE.length)];
+      partes.push(pinta(new THREE.BoxGeometry(1.9, 4.6, 0.9).translate(0, 0, 0.75), c));
+      partes.push(pinta(new THREE.BoxGeometry(1.7, 2.5, 0.6).translate(0, -0.2, 1.5), [c[0] * 0.35, c[1] * 0.38, c[2] * 0.42]));
+    } else {
+      partes.push(pinta(new THREE.BoxGeometry(2.5, 2.4, 2.9).translate(0, 6.6, 1.75), r() < 0.5 ? [0.85, 0.85, 0.83] : [0.6, 0.14, 0.12]));
+      partes.push(pinta(new THREE.BoxGeometry(2.5, 12.5, 3.4).translate(0, -1.2, 2.1), [0.9, 0.9, 0.88]));
+    }
+    for (const q of partes.splice(-2)) {
+      q.rotateZ(a).translate(x, y, z);
+      partes.push(q);
+    }
+  }
+  const geo = fundir(partes, false, true);
+  geo.userData.uvPropio = true;
+  return poner(g, geo, mat('#FFFFFF', {rug: 0.35, metal: 0.4}));
+};
+
+/** Aparcamiento: losa de asfalto con plazas y coches en batería (ocupación ~70 %). */
+const aparcamiento = (g: THREE.Object3D, x: number, y: number, filas: number, plazas: number) => {
+  const w = plazas * 2.7;
+  const l = filas * 13;
+  caja(g, mat('#62656A', {rug: 0.9}), w + 4, l + 4, 0.15, x, y, 0.6);
+  const r = azar(filas * 97 + plazas);
+  const s: [number, number, number, number][] = [];
+  for (let f = 0; f < filas; f++) {
+    for (let p = 0; p < plazas; p++) if (r() < 0.7) s.push([x - w / 2 + 1.35 + p * 2.7, y - l / 2 + 3 + f * 13 + (f % 2) * 6, 0, 0]);
+  }
+  if (s.length) vehiculos(g, s, 0.75);
+};
+
+/** Tráfico a lo largo de un vial recto (de (x0, y0) a (x1, y1)): coches y algún camión por los dos carriles. */
+const trafico = (g: THREE.Object3D, x0: number, y0: number, x1: number, y1: number, n: number) => {
+  const r = azar(Math.round(x0 * 3 + y1 * 5 + n) + 17);
+  const a = Math.atan2(y1 - y0, x1 - x0) - Math.PI / 2;
+  const s: [number, number, number, number][] = [];
+  for (let i = 0; i < n; i++) {
+    const u = (i + 0.5 + (r() - 0.5) * 0.6) / n;
+    const lado = r() < 0.5 ? -1 : 1;
+    const ox = Math.cos(a) * lado * 1.8;
+    const oy = Math.sin(a) * lado * 1.8;
+    s.push([x0 + (x1 - x0) * u + ox, y0 + (y1 - y0) * u + oy, a + (lado < 0 ? Math.PI : 0), r() < 0.3 ? 1 : 0]);
+  }
+  vehiculos(g, s, 0.85);
+};
+
+/** Tubería apoyada en durmientes a ras de suelo (de (x0, y0) a (x1, y1)), haz de n tubos. */
+const tuberiaSuelo = (g: THREE.Object3D, x0: number, y0: number, x1: number, y1: number, n = 3, color = '#9C9F98') => {
+  const L = Math.hypot(x1 - x0, y1 - y0);
+  const a = Math.atan2(y1 - y0, x1 - x0);
+  const p: THREE.BufferGeometry[] = [];
+  for (let k = 0; k < n; k++) p.push(barra(v3(0, (k - (n - 1) / 2) * 1.4, 1.2), v3(L, (k - (n - 1) / 2) * 1.4, 1.2), 0.9 - (k % 2) * 0.3, 8));
+  for (let s = 0; s <= L; s += 6) p.push(new THREE.BoxGeometry(0.6, n * 1.4 + 1, 0.7).translate(s, 0, 0.35));
+  const geo = conAO(fundir(p), 1.5, 0.6);
+  const o = poner(g, geo, mat(color, {rug: 0.45, metal: 0.5}), x0, y0, 0.6);
+  o.rotation.z = a;
 };
 
 // ── Aerogenerador ────────────────────────────────────────────────────────────────
@@ -542,6 +857,7 @@ const plantaSolar = () => {
   const tex = texModulo();
   tex.repeat.set(tramo / 1.13, 2);
   const geoM = fundir(mesas, true);
+  geoM.userData.uvPropio = true;
   pintarVertices(geoM, () => [1, 1, 1]);
   poner(g, geoM, mat('#FFFFFF', {mapa: tex, rug: 0.22, metal: 0.25, barniz: 0.8}));
   poner(g, conAO(fundir(estructura), 2.5, 0.55), mat(GALVANIZADO, {rug: 0.5, metal: 0.5}));
@@ -566,6 +882,7 @@ const plantaSolar = () => {
   }
   poner(g, conAO(fundir(portico), 4, 0.6), mat(GALVANIZADO, {rug: 0.5, metal: 0.5}), sx, sy, 0.9);
   caja(g, pinturaInd(BLANCO_FRIO, 0.6), 18, 9, 4.5, sx + 28, sy + 10, 0.9);
+  vehiculos(g, [[sx + 28, sy - 4, Math.PI / 2, 0], [sx + 33, sy - 4, Math.PI / 2, 0], [-W / 2 + 12 + 3 * (tramo + 6) + 1, 40, 0, 0]]);
   return normalizar(g, W + 20);
 };
 
@@ -611,7 +928,7 @@ const torreRefrigeracion = (g: THREE.Object3D, H: number, rBase: number, x: numb
   poner(g, memo(`pilares${H}|${rBase}`, () => conAO(fundir(pil), zp, 0.55)), hormigon(HORMIGON_VIEJO), x, y, 0);
   poner(g, memo(`estanque${rBase}`, () => new THREE.CircleGeometry(rBase + 0.5, 48)), mat('#1F2B30', {rug: 0.2, barniz: 0.6}), x, y, 0.3);
   poner(g, memo(`bordillo${rBase}`, () => new THREE.RingGeometry(rBase + 0.5, rBase + 3, 48)), hormigon(HORMIGON_OSCURO), x, y, 0.35);
-  if (vapor) penacho(g, x, y, H - 2, r(H) * 0.62, 6, 1.6, VAPOR, 0.8);
+  if (vapor) penacho(g, x, y, H - 2, r(H) * 0.75, 6, 1.6, VAPOR, 0.9);
 };
 
 // ── Central nuclear ──────────────────────────────────────────────────────────────
@@ -665,6 +982,18 @@ const centralNuclear = () => {
   // Torres de refrigeración (165 m, 120 m de diámetro en la base).
   torreRefrigeracion(g, 165, 60, -105, 95);
   torreRefrigeracion(g, 165, 60, 45, 105);
+  // Acceso: tráfico en el vial, aparcamiento del personal y edificio de oficinas.
+  trafico(g, -200, -150, 200, -150, 9);
+  trafico(g, 175, -140, 175, 160, 5);
+  aparcamiento(g, 110, -118, 3, 22);
+  nave(g, 50, 18, 12, 95, -90, '#C9CDCB', '#AEB3B5');
+  // Parque de transformadores y salida de línea (pórticos) al este de las salas de turbinas.
+  const port: THREE.BufferGeometry[] = [];
+  for (const yy of [-30, -10, 10]) {
+    port.push(barra(v3(-10, yy, 0), v3(-10, yy, 22), 0.9), barra(v3(10, yy, 0), v3(10, yy, 22), 0.9), barra(v3(-10, yy, 22), v3(10, yy, 22), 0.8));
+  }
+  poner(g, memo('porticos-nuclear', () => conAO(fundir(port), 6)), mat(GALVANIZADO, {rug: 0.5, metal: 0.55}), 80, -10, 0.6);
+  for (const yy of [-30, -10, 10]) caja(g, pinturaInd('#6F7A73', 0.6), 8, 6, 6, 62, -10 + yy, 0.6);
   // Estación de bombeo y canal de toma.
   caja(g, hormigon(HORMIGON_VIEJO), 30, 16, 10, 150, -60, 0);
   poner(g, memo('canal', () => new THREE.PlaneGeometry(14, 120)), agua(), 150, -10, 0.7);
@@ -748,6 +1077,10 @@ const centralTermica = () => {
   cinta.rotation.x = -0.32;
   cinta.position.z = 6;
   caja(g, pinturaInd('#A9AFB1', 0.7), 12, 12, 46, -40, 18, 0);
+  trafico(g, -210, -165, 210, -165, 10);
+  aparcamiento(g, 150, -130, 2, 18);
+  vehiculos(g, [[-165, -40, 0.3, 1], [-150, -45, 0.2, 1], [-120, -50, 1.6, 1]]);
+  tuberiaSuelo(g, -10, -140, 100, -140, 3, '#8E9794');
   // Torre de refrigeración más pequeña (125 m).
   torreRefrigeracion(g, 125, 46, 120, 105);
   return normalizar(g, 440);
@@ -804,6 +1137,53 @@ const columna = (g: THREE.Object3D, r: number, h: number, x: number, y: number, 
     const rr = z < h * 0.35 ? rInf : r;
     poner(g, memo(`plat${rr}`, () => new THREE.RingGeometry(rr, rr + 1.4, 24, 1, 0, Math.PI * 1.3).translate(0, 0, 0)),
       mat('#6B7176', {rug: 0.6, metal: 0.4, doble: true}), x, y, z);
+  }
+};
+
+/**
+ * Unidad de proceso genérica en un rectángulo: recipientes verticales y horizontales, intercambiadores, bombas,
+ * pequeñas estructuras de celosía y una sala de control. Da la densidad de "selva de tubos" de una refinería real.
+ */
+const unidadProceso = (g: THREE.Object3D, x: number, y: number, w: number, l: number, semilla: number) => {
+  const r = azar(semilla);
+  const plata = aluminio();
+  const pint = pinturaInd('#C9C6BC');
+  const verde = pinturaInd('#7F8F7E');
+  const n = Math.round((w * l) / 260);
+  for (let i = 0; i < n; i++) {
+    const px = x - w / 2 + 4 + r() * (w - 8);
+    const py = y - l / 2 + 4 + r() * (l - 8);
+    const t = r();
+    if (t < 0.3) {
+      // Recipiente vertical con cúpula.
+      const rr = 1.2 + r() * 2;
+      const hh = 6 + r() * 18;
+      cil(g, plata, rr, rr, hh, px, py, 0.6, 14);
+      poner(g, gCupula(rr, rr * 0.5, 14), plata, px, py, 0.6 + hh);
+    } else if (t < 0.55) {
+      // Recipiente horizontal (tambor) sobre dos silletas.
+      const rr = 1 + r() * 1.4;
+      const L = 6 + r() * 8;
+      const d = poner(g, memo(`tambor${rr.toFixed(1)}|${L.toFixed(0)}`, () => new THREE.CapsuleGeometry(rr, L, 4, 12).rotateZ(Math.PI / 2)), r() < 0.5 ? plata : pint,
+        px, py, 0.6 + rr + 1.2);
+      d.rotation.z = r() < 0.5 ? 0 : Math.PI / 2;
+    } else if (t < 0.72) {
+      // Intercambiador de carcasa y tubos (pareja de cilindros tumbados).
+      for (const k of [-1, 1]) {
+        poner(g, memo('intercambiador', () => new THREE.CylinderGeometry(0.8, 0.8, 7, 10).rotateZ(Math.PI / 2)), verde, px, py + k * 1, 1.6);
+      }
+    } else if (t < 0.85) {
+      // Bombas en hilera.
+      for (let k = 0; k < 4; k++) caja(g, pinturaInd(k % 2 ? '#5F7D9A' : '#4E6A86'), 1.2, 2.4, 1.2, px + k * 2, py, 0.6);
+    } else if (t < 0.95) {
+      // Estructura de celosía de dos o tres pisos.
+      const e = memo('estructura-proceso', () => conAO(celosia(10, 10, 18, 3, 0.45), 6));
+      poner(g, e, mat('#8E8B7E', {rug: 0.6, metal: 0.4}), px, py, 0.6);
+      caja(g, mat('#6B7176', {rug: 0.6, metal: 0.4}), 10, 10, 0.3, px, py, 6.6);
+      caja(g, mat('#6B7176', {rug: 0.6, metal: 0.4}), 10, 10, 0.3, px, py, 12.6);
+    } else {
+      nave(g, 14, 10, 5, px, py, '#D2D0C8', '#A9ADAF', 0.6);
+    }
   }
 };
 
@@ -873,6 +1253,12 @@ const refineria = () => {
   poner(g, gCupula(6, 3, 20), aluminio(), -24, -95, 58);
   cil(g, aluminio(), 4, 4, 26, -14, -92, 32, 20);
   poner(g, gCupula(4, 2, 20), aluminio(), -14, -92, 58);
+  // Unidades de proceso alrededor de las columnas (densidad de selva de tubos).
+  unidadProceso(g, -150, -75, 70, 60, 5);
+  unidadProceso(g, -40, -60, 50, 50, 9);
+  unidadProceso(g, -100, -150, 90, 30, 13);
+  unidadProceso(g, 130, -110, 90, 60, 21);
+  unidadProceso(g, 100, 10, 50, 26, 27);
   // Racks y aerorrefrigerantes.
   rack(g, 200, -95, -30);
   rack(g, 120, -10, -50, Math.PI / 2);
@@ -889,7 +1275,19 @@ const refineria = () => {
   columna(g, 2.4, 56, 128, -80);
   nave(g, 40, 30, 16, 165, -75, '#A8B0B4');
   rack(g, 120, 120, -40);
+  rack(g, 160, -100, -128);
+  rack(g, 100, 0, 30, Math.PI / 2);
   antorcha(g, 100, 200, -150);
+  trafico(g, -225, -10, 225, -10, 12);
+  trafico(g, 40, -180, 40, 180, 8);
+  aparcamiento(g, 150, -155, 2, 16);
+  // Cargadero de cisternas junto a los tanques de productos.
+  caja(g, pinturaInd('#B7BBBD'), 40, 14, 0.4, 120, 70, 9);
+  for (const xx of [-18, 18]) cil(g, acero(), 0.5, 0.5, 9, 120 + xx, 70, 0.6, 8);
+  vehiculos(g, [[106, 70, Math.PI / 2, 1], [126, 70, Math.PI / 2, 1], [146, 64, Math.PI / 2, 1]]);
+  tuberiaSuelo(g, -100, 80, 30, 80, 4, '#8E8F86');
+  tuberiaSuelo(g, 45, 120, 45, 30, 3, '#8E8F86');
+  tuberiaSuelo(g, -180, -60, -130, -60, 3, '#8E8F86');
   return normalizar(g, 470);
 };
 
@@ -986,6 +1384,7 @@ const plataformaPetrolera = () => {
     // uv del plano: de las coordenadas (−13…13) a 0…1.
     const uv = geo.getAttribute('uv');
     for (let i = 0; i < uv.count; i++) uv.setXY(i, (uv.getX(i) + 13.5) / 27, (uv.getY(i) + 13.5) / 27);
+    geo.userData.uvPropio = true;
     return geo;
   });
   poner(hel, oct, mat('#FFFFFF', {mapa: texHelipuerto(), rug: 0.8}));
@@ -1112,6 +1511,9 @@ const terminalGnl = () => {
   }
   for (const x of [-140, -90, 50, 100]) cil(g, hormigon(HORMIGON_VIEJO), 5, 5, 12, x, -168, -2, 16);
   metaneroEn(g, -20, -195, Math.PI / 2);
+  trafico(g, -225, 10, 225, 10, 8);
+  aparcamiento(g, 170, 185, 2, 12);
+  vehiculos(g, [[150, 100, 0, 1], [158, 100, 0, 1], [166, 100, 0, 1]]);
   return normalizar(g, 470);
 };
 
@@ -1192,6 +1594,7 @@ const gasoducto = () => {
   for (const x of [5, 15, 25, 35]) cil(g, pinturaInd('#A9AEB0'), 1.1, 1.1, 22, x, 12, 14.8, 10);
   cil(g, pinturaInd('#9A9E9F'), 0.6, 0.5, 30, -45, 35, 0.6, 8);
   caja(g, pinturaInd(BLANCO_FRIO), 16, 10, 5, -45, -38, 0.6);
+  vehiculos(g, [[-30, -40, Math.PI / 2, 0], [-30, -44, Math.PI / 2, 0], [-25, -48, 0, 1]]);
   return normalizar(g, 150);
 };
 
@@ -1533,6 +1936,14 @@ const represa = () => {
   poner(g, memo('calzada-presa', () => pintarVertices(arco(R_PRESA - 7, H_PRESA + 0.15, 9), () => [1, 1, 1])), mat(ASFALTO, {rug: 0.85}));
   poner(g, memo('pretil-a', () => conAO(arco(R_PRESA - 0.6, H_PRESA + 0.9, 1.2), 1, 0.85)), hormigon('#E2DDD2'));
   poner(g, memo('pretil-b', () => conAO(arco(R_PRESA - 13.4, H_PRESA + 0.9, 1.2), 1, 0.85)), hormigon('#E2DDD2'));
+  // Coches por la coronación (es carretera, como la US-93 antigua sobre Hoover).
+  const coches: [number, number, number, number][] = [];
+  for (const [deg, lado] of [[-40, 1], [-22, -1], [-5, 1], [12, -1], [27, 1], [44, -1], [33, -1]] as const) {
+    const a = (deg * Math.PI) / 180;
+    const rr = R_PRESA - 7 + lado * 2;
+    coches.push([rr * Math.sin(a), yc + rr * Math.cos(a), -a + Math.PI / 2 + (lado > 0 ? 0 : Math.PI), deg === 33 ? 1 : 0]);
+  }
+  vehiculos(g, coches, H_PRESA + 0.3);
   // Torres de toma en el embalse (Hoover: cuatro, ~120 m, dos por orilla).
   for (const th of [-44, -36, 36, 44]) {
     const a = (th * Math.PI) / 180;
