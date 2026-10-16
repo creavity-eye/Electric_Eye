@@ -2029,6 +2029,455 @@
    ]
   },
   {
+   "clave": "f-15",
+   "nombre": "F-15 Eagle (EX/SA/I/J/K, caza pesado)",
+   "familia": "militar",
+   "tipo": "avion",
+   "grupo": "Aviones",
+   "origen": "USA",
+   "paises": [
+    "USA",
+    "SAU",
+    "ISR",
+    "JPN",
+    "KOR",
+    "QAT",
+    "SGP",
+    "IDN"
+   ],
+   "metros": [
+    19.43,
+    13.05,
+    5.65
+   ],
+   "tam": 0.69,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.75,
+   "pintura": true,
+   "sinonimos": [
+    "f15",
+    "eagle",
+    "strike eagle",
+    "f-15e",
+    "f-15ex",
+    "f-15i",
+    "f-15i ra'am",
+    "raam",
+    "f-15sa",
+    "f-15k",
+    "f-15j"
+   ]
+  },
+  {
+   "clave": "f-16",
+   "nombre": "F-16 Block 70 Viper (caza polivalente)",
+   "familia": "militar",
+   "tipo": "avion",
+   "grupo": "Aviones",
+   "origen": "USA",
+   "paises": [
+    "USA",
+    "ISR",
+    "TUR",
+    "EGY",
+    "POL",
+    "TWN",
+    "KOR",
+    "IDN",
+    "THA",
+    "PAK",
+    "GRC",
+    "SGP",
+    "MAR",
+    "JOR",
+    "UKR"
+   ],
+   "metros": [
+    15.06,
+    9.45,
+    4.88
+   ],
+   "tam": 0.61,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.75,
+   "pintura": true,
+   "sinonimos": [
+    "f16",
+    "viper",
+    "fighting falcon",
+    "f-16v",
+    "halcon"
+   ]
+  },
+  {
+   "clave": "f-16i",
+   "nombre": "F-16I Sufa (caza de ataque)",
+   "familia": "militar",
+   "tipo": "avion",
+   "grupo": "Aviones",
+   "origen": "USA",
+   "paises": [
+    "ISR"
+   ],
+   "metros": [
+    15.06,
+    9.45,
+    5.09
+   ],
+   "tam": 0.61,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.75,
+   "pintura": true,
+   "sinonimos": [
+    "sufa",
+    "f-16 sufa",
+    "f16i"
+   ]
+  },
+  {
+   "clave": "fa-18",
+   "nombre": "F/A-18E/F Super Hornet (caza embarcado)",
+   "familia": "militar",
+   "tipo": "avion",
+   "grupo": "Aviones",
+   "origen": "USA",
+   "paises": [
+    "USA",
+    "AUS",
+    "KWT"
+   ],
+   "metros": [
+    18.31,
+    13.62,
+    4.88
+   ],
+   "tam": 0.67,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.75,
+   "pintura": true,
+   "sinonimos": [
+    "f/a-18",
+    "f-18",
+    "f18",
+    "super hornet",
+    "hornet"
+   ]
+  },
+  {
+   "clave": "f-22",
+   "nombre": "F-22 Raptor (caza furtivo)",
+   "familia": "militar",
+   "tipo": "avion",
+   "grupo": "Aviones",
+   "origen": "USA",
+   "paises": [
+    "USA"
+   ],
+   "metros": [
+    18.9,
+    13.6,
+    5.1
+   ],
+   "tam": 0.68,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.75,
+   "pintura": true,
+   "sinonimos": [
+    "f22",
+    "raptor"
+   ]
+  },
+  {
+   "clave": "rafale",
+   "nombre": "Rafale (caza polivalente)",
+   "familia": "militar",
+   "tipo": "avion",
+   "grupo": "Aviones",
+   "origen": "FRA",
+   "paises": [
+    "FRA",
+    "IND",
+    "EGY",
+    "IDN",
+    "GRC",
+    "QAT",
+    "HRV",
+    "ARE",
+    "SRB"
+   ],
+   "metros": [
+    15.27,
+    10.9,
+    5.34
+   ],
+   "tam": 0.61,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.75,
+   "pintura": true,
+   "sinonimos": [
+    "dassault rafale"
+   ]
+  },
+  {
+   "clave": "typhoon",
+   "nombre": "Eurofighter Typhoon (caza polivalente)",
+   "familia": "militar",
+   "tipo": "avion",
+   "grupo": "Aviones",
+   "origen": "DEU",
+   "paises": [
+    "DEU",
+    "GBR",
+    "ITA",
+    "ESP",
+    "SAU",
+    "AUT",
+    "OMN",
+    "KWT",
+    "QAT",
+    "TUR"
+   ],
+   "metros": [
+    15.96,
+    10.95,
+    5.28
+   ],
+   "tam": 0.63,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.75,
+   "pintura": true,
+   "sinonimos": [
+    "eurofighter",
+    "eurofighter typhoon",
+    "ef-2000"
+   ]
+  },
+  {
+   "clave": "gripen",
+   "nombre": "JAS 39 Gripen E (caza ligero)",
+   "familia": "militar",
+   "tipo": "avion",
+   "grupo": "Aviones",
+   "origen": "SWE",
+   "paises": [
+    "SWE",
+    "BRA",
+    "THA",
+    "HUN",
+    "CZE",
+    "ZAF"
+   ],
+   "metros": [
+    15.2,
+    8.6,
+    4.5
+   ],
+   "tam": 0.61,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.75,
+   "pintura": true,
+   "sinonimos": [
+    "jas 39",
+    "jas-39",
+    "gripen e"
+   ]
+  },
+  {
+   "clave": "kf-21",
+   "nombre": "KF-21 Boramae (caza 4,5 gen.)",
+   "familia": "militar",
+   "tipo": "avion",
+   "grupo": "Aviones",
+   "origen": "KOR",
+   "paises": [
+    "KOR",
+    "IDN"
+   ],
+   "metros": [
+    16.9,
+    11.2,
+    4.7
+   ],
+   "tam": 0.64,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.75,
+   "pintura": true,
+   "sinonimos": [
+    "kf21",
+    "boramae"
+   ]
+  },
+  {
+   "clave": "kaan",
+   "nombre": "TF KAAN (caza furtivo)",
+   "familia": "militar",
+   "tipo": "avion",
+   "grupo": "Aviones",
+   "origen": "TUR",
+   "paises": [
+    "TUR",
+    "IDN"
+   ],
+   "metros": [
+    21,
+    14,
+    6
+   ],
+   "tam": 0.72,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.75,
+   "pintura": true,
+   "sinonimos": [
+    "tf kaan",
+    "tf-x",
+    "caza turco"
+   ]
+  },
+  {
+   "clave": "f-2",
+   "nombre": "Mitsubishi F-2 (caza de ataque)",
+   "familia": "militar",
+   "tipo": "avion",
+   "grupo": "Aviones",
+   "origen": "JPN",
+   "paises": [
+    "JPN"
+   ],
+   "metros": [
+    15.52,
+    11.13,
+    4.96
+   ],
+   "tam": 0.62,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.75,
+   "pintura": true,
+   "sinonimos": [
+    "mitsubishi f-2",
+    "f2"
+   ]
+  },
+  {
+   "clave": "b-2",
+   "nombre": "B-2 Spirit (bombardero furtivo)",
+   "familia": "militar",
+   "tipo": "avion",
+   "grupo": "Aviones",
+   "origen": "USA",
+   "paises": [
+    "USA"
+   ],
+   "metros": [
+    21,
+    52.4,
+    5.18
+   ],
+   "tam": 0.72,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.75,
+   "pintura": true,
+   "sinonimos": [
+    "b2",
+    "spirit",
+    "bombardero furtivo"
+   ]
+  },
+  {
+   "clave": "b-21",
+   "nombre": "B-21 Raider (bombardero furtivo)",
+   "familia": "militar",
+   "tipo": "avion",
+   "grupo": "Aviones",
+   "origen": "USA",
+   "paises": [
+    "USA"
+   ],
+   "metros": [
+    16.5,
+    40,
+    4
+   ],
+   "tam": 0.64,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.75,
+   "pintura": true,
+   "sinonimos": [
+    "b21",
+    "raider"
+   ]
+  },
+  {
+   "clave": "kc-46",
+   "nombre": "KC-46 Pegasus (avión cisterna)",
+   "familia": "militar",
+   "tipo": "avion",
+   "grupo": "Aviones",
+   "origen": "USA",
+   "paises": [
+    "USA",
+    "JPN",
+    "ISR"
+   ],
+   "metros": [
+    50.5,
+    48.1,
+    15.9
+   ],
+   "tam": 1.11,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.75,
+   "pintura": true,
+   "sinonimos": [
+    "kc46",
+    "pegasus",
+    "avion cisterna",
+    "tanker aircraft"
+   ]
+  },
+  {
+   "clave": "e-7",
+   "nombre": "E-7 Wedgetail (alerta temprana)",
+   "familia": "militar",
+   "tipo": "avion",
+   "grupo": "Aviones",
+   "origen": "USA",
+   "paises": [
+    "AUS",
+    "KOR",
+    "TUR",
+    "GBR"
+   ],
+   "metros": [
+    33.6,
+    35.8,
+    12.5
+   ],
+   "tam": 0.91,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.75,
+   "pintura": true,
+   "sinonimos": [
+    "e7",
+    "wedgetail",
+    "awacs"
+   ]
+  },
+  {
    "clave": "tokyo-tower",
    "nombre": "Torre de Tokio",
    "familia": "monumento",
@@ -4207,6 +4656,21 @@
   "jf17": "jf-17",
   "tejas": "tejas",
   "f14irn": "f-14-irn",
+  "f15": "f-15",
+  "f16": "f-16",
+  "f16i": "f-16i",
+  "fa18": "fa-18",
+  "f22": "f-22",
+  "rafale": "rafale",
+  "typhoon": "typhoon",
+  "gripen": "gripen",
+  "kf21": "kf-21",
+  "kaan": "kaan",
+  "f2": "f-2",
+  "b2": "b-2",
+  "b21": "b-21",
+  "kc46": "kc-46",
+  "e7": "e-7",
   "tokyotower": "tokyo-tower",
   "tokyoskytree": "tokyo-skytree",
   "palacioimperialtokio": "palacio-imperial-tokio",
@@ -4564,6 +5028,71 @@
   "tomcat": "f-14-irn",
   "f14irani": "f-14-irn",
   "tomcatirani": "f-14-irn",
+  "f15eagleexsaijkcazapesado": "f-15",
+  "f15eagle": "f-15",
+  "eagle": "f-15",
+  "strikeeagle": "f-15",
+  "f15e": "f-15",
+  "f15ex": "f-15",
+  "f15i": "f-15",
+  "f15iraam": "f-15",
+  "raam": "f-15",
+  "f15sa": "f-15",
+  "f15k": "f-15",
+  "f15j": "f-15",
+  "f16block70vipercazapolivalente": "f-16",
+  "f16block70viper": "f-16",
+  "viper": "f-16",
+  "fightingfalcon": "f-16",
+  "f16v": "f-16",
+  "halcon": "f-16",
+  "f16isufacazadeataque": "f-16i",
+  "f16isufa": "f-16i",
+  "sufa": "f-16i",
+  "f16sufa": "f-16i",
+  "fa18efsuperhornetcazaembarcado": "fa-18",
+  "fa18efsuperhornet": "fa-18",
+  "f18": "fa-18",
+  "superhornet": "fa-18",
+  "hornet": "fa-18",
+  "f22raptorcazafurtivo": "f-22",
+  "f22raptor": "f-22",
+  "raptor": "f-22",
+  "rafalecazapolivalente": "rafale",
+  "dassaultrafale": "rafale",
+  "eurofightertyphooncazapolivalente": "typhoon",
+  "eurofightertyphoon": "typhoon",
+  "eurofighter": "typhoon",
+  "ef2000": "typhoon",
+  "jas39gripenecazaligero": "gripen",
+  "jas39gripene": "gripen",
+  "jas39": "gripen",
+  "gripene": "gripen",
+  "kf21boramaecaza45gen": "kf-21",
+  "kf21boramae": "kf-21",
+  "boramae": "kf-21",
+  "tfkaancazafurtivo": "kaan",
+  "tfkaan": "kaan",
+  "tfx": "kaan",
+  "cazaturco": "kaan",
+  "mitsubishif2cazadeataque": "f-2",
+  "mitsubishif2": "f-2",
+  "b2spiritbombarderofurtivo": "b-2",
+  "b2spirit": "b-2",
+  "spirit": "b-2",
+  "bombarderofurtivo": "b-2",
+  "b21raiderbombarderofurtivo": "b-21",
+  "b21raider": "b-21",
+  "raider": "b-21",
+  "kc46pegasusavioncisterna": "kc-46",
+  "kc46pegasus": "kc-46",
+  "pegasus": "kc-46",
+  "avioncisterna": "kc-46",
+  "tankeraircraft": "kc-46",
+  "e7wedgetailalertatemprana": "e-7",
+  "e7wedgetail": "e-7",
+  "wedgetail": "e-7",
+  "awacs": "e-7",
   "torredetokio": "tokyo-tower",
   "skytree": "tokyo-skytree",
   "palacioimperialnijubashi": "palacio-imperial-tokio",

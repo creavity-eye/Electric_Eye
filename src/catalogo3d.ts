@@ -24,6 +24,7 @@ import {ARMAS_MISILES} from './armas-misiles';
 import {ARMAS_BLINDADOS} from './armas-blindados';
 import {ARMAS_BUQUES} from './armas-buques';
 import {ARMAS_AVIONES_ORIENTE} from './armas-aviones-oriente';
+import {ARMAS_AVIONES_OCCIDENTE} from './armas-aviones-occidente';
 import {MONUMENTOS_AA} from './monumentos-asia-africa';
 import {ALTURA_CIVIL_CIUDAD, CIVILES_CIUDAD, NOMBRES_CIVIL_CIUDAD, TAMANO_CIVIL_CIUDAD} from './modelos-civiles-ciudad';
 import {animarEnergia, ENERGIA, MARINAS_ENERGIA, NOMBRES_ENERGIA, TAMANO_RELATIVO_ENERGIA} from './modelos-civiles-energia';
@@ -32,7 +33,6 @@ import {NUEVOS, TAMANO_NUEVOS} from './modelos-nuevos';
 import {REALES, TAMANO_RELATIVO} from './modelos-reales';
 import {claveHito, HITOS} from './hitos-registro';
 // Familias que están terminando otros equipos: descomentar el import y su línea en FAMILIAS.
-// import {ARMAS_AVIONES_OCCIDENTE} from './armas-aviones-occidente';
 // import {MONUMENTOS_AE} from './monumentos-america-europa';
 // import {KIT_URBANO} from './kit-urbano';
 
@@ -274,6 +274,12 @@ export const SINONIMOS: Record<string, string[]> = {
   'mig-29': ['mig29', 'fulcrum'], 'tu-160': ['tu160', 'blackjack', 'cisne blanco', 'white swan'], 'j-20': ['j20', 'mighty dragon'],
   'j-10c': ['j-10', 'j10', 'vigorous dragon'], 'j-35': ['j35', 'fc-31'], 'h-6k': ['h-6', 'h6', 'badger'], 'jf-17': ['jf17', 'fc-1', 'jf-17 thunder'],
   tejas: ['hal tejas', 'lca tejas'], 'f-14-irn': ['f-14', 'f14', 'tomcat', 'f-14 irani', 'tomcat irani'],
+  'f-15': ['f15', 'eagle', 'strike eagle', 'f-15e', 'f-15ex', 'f-15i', "f-15i ra'am", 'raam', 'f-15sa', 'f-15k', 'f-15j'],
+  'f-16': ['f16', 'viper', 'fighting falcon', 'f-16v', 'halcon'], 'f-16i': ['sufa', 'f-16 sufa', 'f16i'],
+  'fa-18': ['f/a-18', 'f-18', 'f18', 'super hornet', 'hornet'], 'f-22': ['f22', 'raptor'], rafale: ['dassault rafale'],
+  typhoon: ['eurofighter', 'eurofighter typhoon', 'ef-2000'], gripen: ['jas 39', 'jas-39', 'gripen e'], 'kf-21': ['kf21', 'boramae'],
+  kaan: ['tf kaan', 'tf-x', 'caza turco'], 'f-2': ['mitsubishi f-2', 'f2'], 'b-2': ['b2', 'spirit', 'bombardero furtivo'],
+  'b-21': ['b21', 'raider'], 'kc-46': ['kc46', 'pegasus', 'avion cisterna', 'tanker aircraft'], 'e-7': ['e7', 'wedgetail', 'awacs'],
   // Genéricas (pierden ante una pieza de país con el mismo nombre)
   portaaviones: ['nimitz', 'gerald ford', 'ford', 'carrier', 'aircraft carrier'], destructor: ['arleigh burke', 'burke', 'ddg-51', 'destroyer'],
   barco: ['buque', 'buque de guerra', 'warship', 'fragata'], submarino: ['virginia', 'clase virginia', 'submarine'],
@@ -310,7 +316,7 @@ const FAMILIAS = (): Pieza3d[][] => [
   armas(ARMAS_BLINDADOS, 'Blindados'),
   armas(ARMAS_BUQUES, 'Buques y submarinos'),
   armas(ARMAS_AVIONES_ORIENTE, 'Aviones de Rusia, China y Asia'),
-  // armas(ARMAS_AVIONES_OCCIDENTE, 'Aviones de EE. UU., Europa e Israel'),
+  armas(ARMAS_AVIONES_OCCIDENTE, 'Aviones de EE. UU., Europa y aliados'),
   monumentos(MONUMENTOS_AA, 'Monumentos de Asia, Oriente Medio, África y Oceanía'),
   // monumentos(MONUMENTOS_AE, 'Monumentos de América y Europa'),
   civiles(CIVILES_CIUDAD, 'Ciudad, tecnología y espacio', {nombres: NOMBRES_CIVIL_CIUDAD, tamanos: TAMANO_CIVIL_CIUDAD, alturas: ALTURA_CIVIL_CIUDAD, tipo: 'ciudad'}),

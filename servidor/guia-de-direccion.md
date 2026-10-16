@@ -117,8 +117,8 @@ registro de CaspianReport). Los valores de esta guía están medidos en 263 foto
   si una unidad corresponde a la realidad, no la pongas y pregúntalo. Modelos genéricos (color del bando): `tanque`,
   `barco`, `portaaviones`, `submarino`, `petrolero`, `portacontenedores`, `avion`, `helicoptero`, `dron`, `dron-ala`,
   `shahed`, `enjambre`, `misil`; las unidades (`forma: "unidad"`) apuntan a su `rumbo` (0 = norte).
-- **Catálogo 3D** (`buscar_modelos_3d`): ~170 piezas con medidas reales. Arsenal por país con la **pintura del país**
-  (`pais`, ISO-3): aviones (`su-35`, `su-57`, `j-20`, `f-14-irn`…), blindados (`merkava-4`, `t-90m`, `leopard-2a7`…),
+- **Catálogo 3D** (`buscar_modelos_3d`): ~185 piezas con medidas reales. Arsenal por país con la **pintura del país**
+  (`pais`, ISO-3): aviones (`su-35`, `su-57`, `j-20`, `f-14-irn`, `f-15`, `f-16i`, `f-22`, `rafale`…), blindados (`merkava-4`, `t-90m`, `leopard-2a7`…),
   buques y submarinos (`type-055`, `fujian`, `jamaran`, `saar-6`, `kilo`…), misiles (`fateh-110` —también Kheibar
   Shekan—, `kalibr`, `tomahawk`, `df-21d`…), defensa antiaérea (`s-400`, `patriot`, `arrow-3`, `cupula-lanzador`) y
   lanzadores (`iskander`, `himars`, `shahab-3-tel`); civiles (energía, transporte, ciudad) y monumentos con su posición
