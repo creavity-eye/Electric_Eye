@@ -9,7 +9,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {desfaseZoom} from './camara';
 import {REALES, TAMANO_RELATIVO} from './modelos-reales';
-import {NUEVOS} from './modelos-nuevos';
+import {NUEVOS, TAMANO_NUEVOS} from './modelos-nuevos';
 import {animarEstela, crearEstela, crearSombra, POS_SOL, ponerSombra, siluetaSombra, SOL_AZIMUT} from './estelas';
 
 export type Modelo3d = {
@@ -43,6 +43,11 @@ const SINONIMOS: Record<string, string> = {
   kamikaze: 'shahed', geran: 'shahed', 'shahed-136': 'shahed', submarinos: 'submarino', helicoptero: 'helicoptero',
   tanquero: 'petrolero', petroleros: 'petrolero', carguero: 'granelero', graneleros: 'granelero',
   contenedores: 'portacontenedores', portacontenedores: 'portacontenedores',
+  // Piezas nuevas (src/modelos-nuevos.ts).
+  'cupula de hierro': 'cupula-lanzador', 'iron dome': 'cupula-lanzador', 'cupula': 'cupula-lanzador', lanzador: 'cupula-lanzador',
+  'el/m-2084': 'cupula-radar', 'elm-2084': 'cupula-radar', 'radar cupula': 'cupula-radar', interceptor: 'tamir',
+  cohete: 'starship-completo', 'starship completo': 'starship-completo', 'super heavy': 'super-heavy', superheavy: 'super-heavy',
+  'torre de lanzamiento': 'torre-lanzamiento', mechazilla: 'torre-lanzamiento',
   '🚢': 'barco', '⛴️': 'barco', '🛳️': 'barco', '✈️': 'avion', '✈': 'avion', '🛩️': 'avion', '🚀': 'misil', '🚁': 'helicoptero',
 };
 
@@ -661,7 +666,7 @@ class Capa3d implements CustomLayerInterface {
       // Con un suelo de FICHA_MIN_PX: a zoom 4 la escala de mundo las dejaba en 5 px (un punto, sin hexágono que leer).
       const largo = pieza
         ? (Math.max(FICHA_MIN_PX, 51 * Math.pow(1.86, zRef - 7.6)) * d.tam) / (512 * Math.pow(2, zRef))
-        : (70 * d.tam * tierra * (TAMANO_RELATIVO[d.modelo] ?? 1) * reduccionGeneral) / mundo;
+        : (70 * d.tam * tierra * (TAMANO_RELATIVO[d.modelo] ?? TAMANO_NUEVOS[d.modelo] ?? 1) * reduccionGeneral) / mundo;
       const c = MercatorCoordinate.fromLngLat({lng: d.en[0], lat: d.en[1]}, 0);
       const altura = ALTURA[d.modelo] ?? 0;
       i.raiz.position.set(c.x - o.x, -(c.y - o.y), 0);

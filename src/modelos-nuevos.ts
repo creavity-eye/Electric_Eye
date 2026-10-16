@@ -12,6 +12,7 @@
 // - Tamir: 3 m de largo, 160 mm de diámetro, 90 kg. Lanzador: hasta 20 Tamir. Las cotas del remolque y del radar
 //   EL/M-2084 no se publican: son estimaciones a partir de fotografías.
 import * as THREE from 'three';
+import * as K from './kit-vehiculos';
 
 // ── Materiales y utilidades ───────────────────────────────────────────────────────
 
@@ -59,6 +60,20 @@ const poner = (g: THREE.Object3D, geo: THREE.BufferGeometry, mat: THREE.Material
 const caja = (g: THREE.Object3D, mat: THREE.Material, ancho: number, largo: number, alto: number, x: number, y: number, z: number) =>
   poner(g, new THREE.BoxGeometry(ancho, largo, alto).translate(0, 0, alto / 2), mat, x, y, z);
 
+/** Tronco de pirámide con base w × l en z y techo encogido (kw, kl) y corrido dy (cabinas con la frente inclinada). */
+const tronco = (g: THREE.Object3D, mat: THREE.Material, w: number, l: number, h: number, x: number, y: number, z: number,
+  kw = 0.94, kl = 0.8, dy = -0.1) => {
+  const b = [[-w / 2, -l / 2, 0], [w / 2, -l / 2, 0], [w / 2, l / 2, 0], [-w / 2, l / 2, 0]];
+  const t = b.map(([px, py]) => [px * kw, py * kl + dy * l, h]);
+  const caras = [[t[0], t[1], t[2], t[3]], [b[0], b[1], t[1], t[0]], [b[1], b[2], t[2], t[1]], [b[2], b[3], t[3], t[2]], [b[3], b[0], t[0], t[3]]];
+  const pos: number[] = [];
+  for (const [p, q, r, u] of caras) pos.push(...p, ...q, ...r, ...p, ...r, ...u);
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.computeVertexNormals();
+  return poner(g, geo, mat, x, y, z);
+};
+
 /** Cilindro vertical (eje z) con base en z. */
 const cilindro = (g: THREE.Object3D, mat: THREE.Material, r1: number, r2: number, h: number, x: number, y: number, z: number,
   lados = 16, abierto = false) =>
@@ -100,55 +115,194 @@ const NEUMATICO = '#2B2C2E';
 
 // ── Texturas pintadas ───────────────────────────────────────────────────────────
 
-/** Acero de los anillos soldados (cada ~1,8 m) con vetas verticales muy tenues. */
-const texAcero = (vueltas: number, anillos: number) => {
-  const t = lienzo(`acero|${anillos}`, 256, 512, (c, w, h) => {
-    c.fillStyle = ACERO;
-    c.fillRect(0, 0, w, h);
-    for (let x = 0; x < w; x += 2) {
-      c.fillStyle = `rgba(${azar() < 0.5 ? '255,255,255' : '60,64,68'},${0.015 + azar() * 0.02})`;
-      c.fillRect(x, 0, 2, h);
-    }
-    c.fillStyle = 'rgba(70,74,78,0.16)';
-    for (let i = 0; i <= anillos; i++) c.fillRect(0, Math.round((i / anillos) * h) - 1, w, 2);
-  });
-  t.wrapS = THREE.RepeatWrapping;
-  t.repeat.set(vueltas, 1);
+// ── Acero inoxidable ────────────────────────────────────────────────────────────
+
+/**
+ * Entorno que reflejan las piezas de acero: cielo claro arriba, la tierra beis del atlas abajo y dos ventanas de luz
+ * (como un estudio). Va en el propio material (equirectangular; Three.js lo prefiltra al vuelo), así el acero brilla
+ * igual en el banco de pruebas que en la capa del mapa, que no tiene entorno propio. Sin él, el metal saldría negro.
+ */
+let entorno: THREE.Texture | null = null;
+export const entornoAcero = () => {
+  if (entorno) return entorno;
+  const w = 512;
+  const h = 256;
+  const cv = document.createElement('canvas');
+  cv.width = w;
+  cv.height = h;
+  const c = cv.getContext('2d')!;
+  const g = c.createLinearGradient(0, 0, 0, h);
+  g.addColorStop(0, '#AFC4D8');
+  g.addColorStop(0.4, '#E6EDF2');
+  g.addColorStop(0.5, '#FBFAF6');
+  g.addColorStop(0.53, '#DDD4C2');
+  g.addColorStop(0.75, '#BDB19C');
+  g.addColorStop(1, '#8E8472');
+  c.fillStyle = g;
+  c.fillRect(0, 0, w, h);
+  // Ventanas de luz (dan los brillos verticales de un cilindro pulido) y una franja oscura (el contraste de la torre).
+  const ventana = (x: number, y: number, ancho: number, alto: number, a: number) => {
+    const r = c.createRadialGradient(x, y, 0, x, y, Math.max(ancho, alto));
+    r.addColorStop(0, `rgba(255,255,255,${a})`);
+    r.addColorStop(1, 'rgba(255,255,255,0)');
+    c.fillStyle = r;
+    c.fillRect(x - ancho, y - alto, ancho * 2, alto * 2);
+  };
+  ventana(w * 0.18, h * 0.22, 40, 30, 0.95);
+  ventana(w * 0.62, h * 0.3, 60, 22, 0.7);
+  c.fillStyle = 'rgba(40,44,50,0.22)';
+  c.fillRect(w * 0.82, h * 0.18, 10, h * 0.32);
+  const t = new THREE.CanvasTexture(cv);
+  t.mapping = THREE.EquirectangularReflectionMapping;
+  t.colorSpace = THREE.SRGBColorSpace;
+  entorno = t;
   return t;
 };
 
+type OpcionesCasco = {
+  /** Anillos soldados (uno cada ~1,8 m de altura). */
+  anillos: number;
+  /** Losetas térmicas en media circunferencia (barlovento). */
+  losetas?: boolean;
+  /** Hollín desde abajo hasta esta fracción de la altura. */
+  hollin?: number;
+  /** Banda de escarcha (fracciones de altura [desde, hasta]): los depósitos criogénicos llenos. */
+  escarcha?: [number, number];
+  /** Hollín en la punta superior (anillo de separación en caliente). */
+  hollinArriba?: number;
+};
+
 /**
- * Casco de Starship: media circunferencia de losetas negras (barlovento, hacia −y) y media de acero. La frontera de las
- * losetas es dentada (hexágonos), como en la nave real; los anillos de acero siguen visibles en el lado de sotavento.
+ * Lienzos del casco: color, rugosidad/metal (verde = rugosidad, azul = metal, como glTF) y relieve. v = 0 abajo, 1 arriba;
+ * u da la vuelta (u = 0 hacia −y tras girar el torno). Chapas con una pizca de tono propio, cordones de soldadura que
+ * se marcan en el relieve, hollín pardo con chorreones hacia arriba, escarcha blanca mate y losetas casi negras
+ * satinadas con sus juntas.
  */
-const texNave = (anillos: number) => lienzo(`nave|${anillos}`, 512, 512, (c, w, h) => {
-  c.fillStyle = ACERO;
-  c.fillRect(0, 0, w, h);
-  for (let x = 0; x < w; x += 2) {
-    c.fillStyle = `rgba(${azar() < 0.5 ? '255,255,255' : '60,64,68'},${0.015 + azar() * 0.02})`;
-    c.fillRect(x, 0, 2, h);
-  }
-  c.fillStyle = 'rgba(70,74,78,0.16)';
-  for (let i = 0; i <= anillos; i++) c.fillRect(0, Math.round((i / anillos) * h) - 1, w, 2);
-  // u = 0 en +z del torno (que tras girar es −y): las losetas cubren u ∈ [0, 0,25] ∪ [0,75, 1].
-  const hex = 7;
-  for (let y = 0; y < h + hex; y += hex * 0.86) {
-    const fila = Math.round(y / (hex * 0.86));
-    for (let x = 0; x < w + hex; x += hex) {
-      const u = (x + (fila % 2) * hex * 0.5) / w;
-      const borde = 0.25 + (Math.sin(y * 0.9) * 0.006);
-      if (u > borde && u < 1 - borde) continue;
-      const v = 0.13 + azar() * 0.05;
-      c.fillStyle = `rgb(${Math.round(v * 255)},${Math.round(v * 262)},${Math.round(v * 270)})`;
-      c.beginPath();
+const casco = (clave: string, o: OpcionesCasco) => {
+  // Azar por posición (no por orden de llamada): color, rugosidad y relieve dibujan las mismas chapas y la misma escarcha.
+  const az = (i: number, k: number) => {
+    const v = Math.sin(i * 12.9898 + k * 78.233 + clave.length * 3.1) * 43758.5453;
+    return v - Math.floor(v);
+  };
+  const W = 512;
+  const H = 1024;
+  const hacer = (tipo: 'color' | 'orm' | 'relieve') => lienzo(`casco|${clave}|${tipo}`, W, H, (c) => {
+    const fila = (v: number) => H - v * H; // v (0 abajo) → y del lienzo
+    // Base.
+    c.fillStyle = tipo === 'color' ? '#D3D7DB' : tipo === 'orm' ? 'rgb(255,78,235)' : '#808080';
+    c.fillRect(0, 0, W, H);
+    // Chapas: cada anillo, con 6 chapas a lo ancho (juntas verticales desfasadas entre anillos).
+    for (let i = 0; i < o.anillos; i++) {
+      const y0 = fila((i + 1) / o.anillos);
+      const y1 = fila(i / o.anillos);
+      const desfase = az(i, 1) * W;
       for (let k = 0; k < 6; k++) {
-        const a = (k * Math.PI) / 3 + Math.PI / 6;
-        c.lineTo(x + (fila % 2) * hex * 0.5 + Math.cos(a) * hex * 0.56, y + Math.sin(a) * hex * 0.56);
+        const x0 = (desfase + (k * W) / 6) % W;
+        const tono = az(i * 7 + k, 2);
+        if (tipo === 'color') c.fillStyle = `rgba(${tono < 0.5 ? '255,255,255' : '70,76,84'},${0.04 + az(i * 7 + k, 3) * 0.06})`;
+        else if (tipo === 'orm') c.fillStyle = `rgba(255,${50 + Math.round(az(i * 7 + k, 3) * 40)},235,0.6)`;
+        else c.fillStyle = 'rgba(128,128,128,0)';
+        c.fillRect(x0, y0, W / 6, y1 - y0);
+        if (x0 + W / 6 > W) c.fillRect(x0 - W, y0, W / 6, y1 - y0);
+        // Junta vertical.
+        c.fillStyle = tipo === 'color' ? 'rgba(80,86,92,0.35)' : tipo === 'orm' ? 'rgb(255,120,220)' : '#9A9A9A';
+        c.fillRect(x0, y0, 1.5, y1 - y0);
       }
-      c.fill();
+      // Cordón de soldadura circunferencial: línea oscura con brillo al lado (y en relieve).
+      c.fillStyle = tipo === 'color' ? 'rgba(70,74,80,0.55)' : tipo === 'orm' ? 'rgb(255,130,210)' : '#B4B4B4';
+      c.fillRect(0, y0 - 1, W, 2.5);
+      if (tipo === 'color') {
+        c.fillStyle = 'rgba(255,255,255,0.35)';
+        c.fillRect(0, y0 + 1.5, W, 1);
+      }
     }
-  }
-});
+    // Vetas verticales del pulido (sólo color y rugosidad).
+    if (tipo !== 'relieve') {
+      for (let x = 0; x < W; x += 2) {
+        c.fillStyle = tipo === 'color' ? `rgba(${az(x, 4) < 0.5 ? '255,255,255' : '60,64,68'},${0.02 + az(x, 5) * 0.03})`
+          : `rgba(255,${40 + Math.round(az(x, 5) * 50)},240,0.25)`;
+        c.fillRect(x, 0, 2, H);
+      }
+    }
+    // Escarcha: banda blanca mate de borde irregular, con chorreones verticales.
+    if (o.escarcha) {
+      const [a, b] = o.escarcha;
+      for (let x = 0; x < W; x += 3) {
+        const arriba = fila(b) + Math.sin(x * 0.07) * 10 + az(x, 6) * 14;
+        const abajo = fila(a) - Math.sin(x * 0.05 + 2) * 8 - az(x, 7) * 30;
+        if (tipo === 'color') c.fillStyle = `rgba(240,244,248,${0.45 + az(x, 8) * 0.35})`;
+        else if (tipo === 'orm') c.fillStyle = `rgba(255,225,15,${0.45 + az(x, 8) * 0.35})`;
+        else c.fillStyle = `rgb(${140 + Math.round(az(x, 8) * 40)},${140 + Math.round(az(x, 8) * 40)},${140 + Math.round(az(x, 8) * 40)})`;
+        c.fillRect(x, arriba, 3, abajo - arriba);
+      }
+      // Estrías horizontales: la escarcha se acumula en bandas sobre los refuerzos interiores del depósito.
+      if (tipo === 'color') {
+        for (let y = fila(b); y < fila(a); y += 3) {
+          c.fillStyle = `rgba(${az(y, 13) < 0.5 ? '255,255,255' : '170,178,186'},${0.08 + az(y, 14) * 0.14})`;
+          c.fillRect(0, y, W, 1.5);
+        }
+      }
+    }
+    // Hollín: pardo oscuro desde abajo, con chorreones que suben.
+    const hollin = (desde: number, hacia: 1 | -1) => {
+      for (let x = 0; x < W; x += 2) {
+        const largo = desde * (0.55 + 0.45 * az(x, 9 + hacia)) * H;
+        const y = hacia > 0 ? H : 0;
+        const gr = c.createLinearGradient(0, y, 0, y - hacia * largo);
+        if (tipo === 'color') {
+          gr.addColorStop(0, 'rgba(46,40,34,0.8)');
+          gr.addColorStop(1, 'rgba(70,62,52,0)');
+        } else if (tipo === 'orm') {
+          gr.addColorStop(0, 'rgba(255,190,90,1)');
+          gr.addColorStop(1, 'rgba(255,190,90,0)');
+        } else {
+          gr.addColorStop(0, 'rgba(128,128,128,0)');
+          gr.addColorStop(1, 'rgba(128,128,128,0)');
+        }
+        c.fillStyle = gr;
+        c.fillRect(x, hacia > 0 ? y - largo : 0, 2, largo);
+      }
+    };
+    if (o.hollin) hollin(o.hollin, 1);
+    if (o.hollinArriba) hollin(o.hollinArriba, -1);
+    // Losetas: hexágonos casi negros, satinados (rugosidad 0,45, sin metal), con juntas finas; borde dentado.
+    if (o.losetas) {
+      const hex = 6;
+      for (let y = -hex; y < H + hex; y += hex * 0.86) {
+        const f = Math.round(y / (hex * 0.86));
+        for (let x = -hex; x < W + hex; x += hex) {
+          const px = x + (f % 2) * hex * 0.5;
+          const u = ((px / W) % 1 + 1) % 1;
+          const borde = 0.25 + Math.sin(y * 0.9) * 0.006 + (az(f * 1000 + x, 11) < 0.15 ? 0.008 : 0);
+          if (u > borde && u < 1 - borde) continue;
+          const v = 0.07 + az(f * 1000 + x, 12) * 0.035;
+          if (tipo === 'color') c.fillStyle = `rgb(${Math.round(v * 255)},${Math.round(v * 262)},${Math.round(v * 272)})`;
+          else if (tipo === 'orm') c.fillStyle = `rgb(255,${140 + Math.round(az(f * 1000 + x, 12) * 30)},0)`;
+          else c.fillStyle = '#9A9A9A';
+          c.beginPath();
+          for (let k = 0; k < 6; k++) {
+            const a = (k * Math.PI) / 3 + Math.PI / 6;
+            c.lineTo(px + Math.cos(a) * hex * 0.53, y + Math.sin(a) * hex * 0.53);
+          }
+          c.fill();
+        }
+      }
+    }
+  });
+  const ajustar = (t: THREE.CanvasTexture, color: boolean) => {
+    t.wrapS = THREE.RepeatWrapping;
+    t.colorSpace = color ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+    return t;
+  };
+  return {map: ajustar(hacer('color'), true), orm: ajustar(hacer('orm'), false), relieve: ajustar(hacer('relieve'), false)};
+};
+
+/** Material de acero inoxidable pulido (o de losetas) a partir de los lienzos del casco. */
+const matCasco = (clave: string, o: OpcionesCasco) => {
+  const t = casco(clave, o);
+  return new THREE.MeshStandardMaterial({map: t.map, roughnessMap: t.orm, metalnessMap: t.orm, roughness: 1, metalness: 1,
+    bumpMap: t.relieve, bumpScale: 0.8, envMap: entornoAcero(), envMapIntensity: 1.25});
+};
 
 /** Aleta de rejilla (grid fin): marco con celdas huecas. */
 const texRejilla = () => lienzo('rejilla', 128, 64, (c, w, h) => {
@@ -180,53 +334,6 @@ const texAnillo = () => {
   return t;
 };
 
-/** Cara frontal del contenedor del lanzador: 20 tapas de celda (5 × 4) con su marca de rotura. */
-const texCeldas = () => lienzo('celdas-tamir', 256, 200, (c, w, h) => {
-  c.fillStyle = CAQUI_OSCURO;
-  c.fillRect(0, 0, w, h);
-  for (let i = 0; i < 5; i++) for (let j = 0; j < 4; j++) {
-    const x = 16 + i * 46 + 21;
-    const y = 12 + j * 46 + 21;
-    c.fillStyle = '#3E3C2C';
-    c.fillRect(x - 21, y - 21, 42, 42);
-    c.fillStyle = '#B9B39A';
-    c.beginPath();
-    c.arc(x, y, 16, 0, Math.PI * 2);
-    c.fill();
-    c.strokeStyle = 'rgba(60,58,40,0.6)';
-    c.lineWidth = 2;
-    c.beginPath();
-    c.moveTo(x - 10, y - 10);
-    c.lineTo(x + 10, y + 10);
-    c.moveTo(x + 10, y - 10);
-    c.lineTo(x - 10, y + 10);
-    c.stroke();
-  }
-});
-
-/** Antena AESA del radar: matriz de módulos. */
-const texAntena = () => lienzo('aesa', 128, 160, (c, w, h) => {
-  c.fillStyle = '#6E6C55';
-  c.fillRect(0, 0, w, h);
-  c.strokeStyle = 'rgba(40,40,30,0.55)';
-  c.lineWidth = 1;
-  for (let x = 4; x < w; x += 8) {
-    c.beginPath();
-    c.moveTo(x, 4);
-    c.lineTo(x, h - 4);
-    c.stroke();
-  }
-  for (let y = 4; y < h; y += 8) {
-    c.beginPath();
-    c.moveTo(4, y);
-    c.lineTo(w - 4, y);
-    c.stroke();
-  }
-  c.lineWidth = 4;
-  c.strokeStyle = '#4A4835';
-  c.strokeRect(2, 2, w - 4, h - 4);
-});
-
 // ── Motores ─────────────────────────────────────────────────────────────────────
 
 /** Tobera abierta (campana) con la boca en z = 0 y el cuello arriba. */
@@ -255,7 +362,8 @@ const R = 4.5;
 /** Primera etapa Super Heavy (Bloque 2): 71 m × 9 m, 33 Raptor, 4 aletas de rejilla y anillo de separación en caliente. */
 export const superHeavy = () => {
   const g = new THREE.Group();
-  const acero = new THREE.MeshStandardMaterial({map: texAcero(2, 38), roughness: 0.55, metalness: 0.15});
+  // 64 m de depósitos: escarcha en el de oxígeno (abajo) con los depósitos llenos, hollín sobre el faldón.
+  const acero = matCasco('super-heavy', {anillos: 35, hollin: 0.1, escarcha: [0.05, 0.42], hollinArriba: 0.03});
   // Faldón de motores un pelo más oscuro (hollín del encendido), cuerpo y depósito.
   // Abierto por abajo: desde debajo se ven las 33 toberas.
   const faldon = cilindro(g, pintura(HOLLIN, 0.8), R, R, 3.2, 0, 0, 0, 40, true);
@@ -296,7 +404,8 @@ export const superHeavy = () => {
 /** Segunda etapa Starship (Bloque 2): 52,1 m × 9 m, losetas en barlovento (−y), 2 alerones de proa y 2 de popa. */
 export const starship = () => {
   const g = new THREE.Group();
-  const casco = new THREE.MeshStandardMaterial({map: texNave(20), roughness: 0.55, metalness: 0.15});
+  const casco = matCasco('starship', {anillos: 18, losetas: true, hollin: 0.06});
+  const ojivaMat = matCasco('starship-ojiva', {anillos: 10, losetas: true});
   // Cuerpo cilíndrico (0–33 m) y ojiva (33–52,1 m) con el mismo lienzo: las losetas siguen hasta la punta.
   torno(g, casco, [[0, R], [33, R]], 40);
   const ojiva: [number, number][] = [];
@@ -304,7 +413,7 @@ export const starship = () => {
     const k = i / 10;
     ojiva.push([33 + k * 19.1, R * Math.sqrt(Math.max(0, 1 - Math.pow(k, 1.9))) * (k < 0.98 ? 1 : 0.4)]);
   }
-  torno(g, casco, ojiva, 40);
+  torno(g, ojivaMat, ojiva, 40);
   poner(g, new THREE.CircleGeometry(R, 40).rotateX(Math.PI), pintura('#2E3034', 0.9), 0, 0, 0.6);
   // Seis motores: tres Raptor de nivel del mar (centro) y tres RVac de campana grande (fuera).
   for (let k = 0; k < 3; k++) {
@@ -349,150 +458,300 @@ export const ALTO_MESA = 20;
  */
 export const torreLanzamiento = () => {
   const g = new THREE.Group();
-  const m = pintura(TORRE, 0.85);
-  const claro = pintura('#7A7E82', 0.85);
+  // Acero pintado gris de la torre (con oclusión en los colores de vértice) y acero claro de los brazos.
+  const m = K.std('#5A5F64', 0.62, 0.45);
+  const claro = K.std('#8A8F94', 0.5, 0.55);
+  const hormigon = K.std('#B9B3A7', 0.95);
   const L = 12;
   const cx = 24;
   const alto = 135;
+  const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
   const esquinas: [number, number][] = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
-  for (const [sx, sy] of esquinas) caja(g, m, 1.3, 1.3, alto, cx + (sx * L) / 2, (sy * L) / 2, 0);
-  // Tramos de 9 m con riostras en X en cada cara.
+  // Columnas en cajón con cartelas cada tramo.
+  for (const [sx, sy] of esquinas) K.cajaR(g, m, 1.4, 1.4, alto, cx + (sx * L) / 2, (sy * L) / 2, 0);
+  // Tramos de 9 m: viga perimetral (perfil en H aproximado) y riostras en X de tubo en cada cara.
   const tramo = 9;
   for (let z = 0; z < alto - 1; z += tramo) {
     for (let k = 0; k < 4; k++) {
       const [ax, ay] = esquinas[k];
       const [bx, by] = esquinas[(k + 1) % 4];
-      const a = new THREE.Vector3(cx + (ax * L) / 2, (ay * L) / 2, z);
-      const b = new THREE.Vector3(cx + (bx * L) / 2, (by * L) / 2, z);
-      barra(g, m, a, b, 0.6);
-      barra(g, m, a, b.clone().setZ(z + tramo), 0.35);
-      barra(g, m, b, a.clone().setZ(z + tramo), 0.35);
+      const a = V(cx + (ax * L) / 2, (ay * L) / 2, z);
+      const b = V(cx + (bx * L) / 2, (by * L) / 2, z);
+      const d = b.clone().sub(a);
+      const viga = K.caja(g, m, Math.abs(d.x) + 0.6, Math.abs(d.y) + 0.6, 0.7, (a.x + b.x) / 2, (a.y + b.y) / 2, z);
+      viga.scale.set(Math.abs(d.x) > 1 ? 1 : 0.55, Math.abs(d.y) > 1 ? 1 : 0.55, 1);
+      K.barra(g, m, a.clone().setZ(z + 0.7), b.clone().setZ(z + tramo), 0.22, 8);
+      K.barra(g, m, b.clone().setZ(z + 0.7), a.clone().setZ(z + tramo), 0.22, 8);
     }
+    // Pasarela interior cada dos tramos.
+    if ((z / tramo) % 2 === 0) K.caja(g, K.rejilla(), L - 1, L - 1, 0.15, cx, 0, z + 0.3);
   }
-  caja(g, m, L + 1.4, L + 1.4, 1.2, cx, 0, alto - 1.2);
-  // Pararrayos.
-  cilindro(g, claro, 0.35, 0.12, 10, cx, 0, alto, 6);
-  // Carro y palillos (a la altura de recoger la nave: ~ 100 m), abiertos 35°.
-  caja(g, claro, L + 3, L + 3, 7, cx, 0, 96);
+  K.cajaR(g, m, L + 1.6, L + 1.6, 1.4, cx, 0, alto - 1.4);
+  // Pararrayos y balizas.
+  K.cilindro(g, claro, 0.4, 0.12, 10, cx, 0, alto, 10);
+  for (const [sx, sy] of esquinas) K.caja(g, K.luz('#FF3B2E', 2), 0.5, 0.5, 0.4, cx + (sx * L) / 2, (sy * L) / 2, alto);
+  // Carro (a ~96 m, donde recoge la nave) con sus poleas y los dos palillos abiertos 35°: brazos en celosía cerrada
+  // (perfil que se estrecha hacia la punta), carril de apoyo amarillo y los topes de la punta.
+  K.cajaR(g, claro, L + 3.4, L + 3.4, 7.5, cx, 0, 94.5);
+  for (const [sx, sy] of esquinas) K.cilindro(g, m, 0.9, 0.9, 1.4, cx + (sx * (L + 3)) / 2, (sy * (L + 3)) / 2, 102, 14);
   for (const s of [-1, 1]) {
     const brazo = new THREE.Group();
-    caja(brazo, claro, 34, 2.4, 3.6, -17, 0, 0);
-    caja(brazo, m, 3, 1.6, 0.8, -32, s * -1.5, 1.2); // carriles de apoyo
-    brazo.position.set(cx - L / 2 - 0.5, s * 4.5, 97.5);
-    brazo.rotation.z = s * 0.6;
+    // Perfil (y, z) del brazo extendido hacia −y; luego se gira para que salga hacia −x.
+    K.poner(brazo, K.perfil('palillo', [[0, -1.6], [-35, -0.6], [-35, 1.2], [0, 2.4]], 2.6, 0.12, 0), claro);
+    K.caja(brazo, K.std('#E2B52A', 0.5, 0.2), 0.6, 30, 0.25, s * -0.9, -18, 1.25);
+    for (let k = 1; k < 8; k++) K.caja(brazo, m, 2.8, 0.25, 3.6 - k * 0.2, 0, -k * 4.2, -1.4 + k * 0.08);
+    K.cajaR(brazo, m, 2.2, 2.4, 2.4, 0, -34.5, -1.0);
+    brazo.rotation.z = -Math.PI / 2 + s * 0.3;
+    brazo.position.set(cx - L / 2 - 1.5, s * 4.5, 98);
     g.add(brazo);
   }
-  // Brazo de la nave (quick disconnect) a ~ 120 m, hacia el cohete.
-  caja(g, m, 15, 2.6, 2.6, cx - L / 2 - 7.5, 0, 117);
-  // Mesa de lanzamiento: anillo sobre seis patas, con el escudo de llamas (hormigón) debajo.
+  // Brazo de la nave (quick disconnect) a ~117 m: viga con mangueras de propelente y la placa de conexión.
+  K.cajaR(g, m, 15, 2.8, 2.6, cx - L / 2 - 7.5, 0, 117);
+  K.cajaR(g, claro, 1.2, 3.6, 3.4, cx - L / 2 - 15.2, 0, 116.6);
+  for (const dy of [-0.7, 0.7]) {
+    K.poner(g, new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(cx - L / 2, dy, 118.4), V(cx - L / 2 - 8, dy, 119.4),
+      V(cx - L / 2 - 14.5, dy, 118.6)]), 20, 0.35, 8), K.std('#2A2C2E', 0.6, 0.2));
+  }
+  // Mesa de lanzamiento: anillo con 20 mordazas de sujeción, seis patas en cajón y el deflector de agua debajo.
   const mesa = new THREE.Shape();
   mesa.absarc(0, 0, 9.5, 0, Math.PI * 2, false);
   mesa.holes.push(new THREE.Path().absarc(0, 0, 5.2, 0, Math.PI * 2, true) as unknown as THREE.Path);
-  poner(g, new THREE.ExtrudeGeometry(mesa, {depth: 4, bevelEnabled: false, curveSegments: 24}), claro, 0, 0, ALTO_MESA - 4);
+  K.poner(g, new THREE.ExtrudeGeometry(mesa, {depth: 4, bevelEnabled: true, bevelSize: 0.25, bevelThickness: 0.25, bevelSegments: 2,
+    curveSegments: 48}), claro, 0, 0, ALTO_MESA - 4.25);
+  K.repetir(g, new THREE.BoxGeometry(0.9, 1.6, 1.4).translate(0, 0, 0.7), m,
+    Array.from({length: 20}, (_, k) => {
+      const a = (k / 20) * Math.PI * 2;
+      return [Math.cos(a) * 5.6, Math.sin(a) * 5.6, ALTO_MESA, a + Math.PI / 2];
+    }));
   for (let k = 0; k < 6; k++) {
     const a = (k * Math.PI) / 3 + Math.PI / 6;
-    const pata = caja(g, m, 2.4, 2.4, ALTO_MESA - 4, Math.cos(a) * 8.6, Math.sin(a) * 8.6, 0);
+    const pata = K.cajaR(g, m, 2.6, 2.6, ALTO_MESA - 4, Math.cos(a) * 8.6, Math.sin(a) * 8.6, 0);
     pata.rotation.z = a;
   }
-  // Losa de hormigón y la placa de acero refrigerada (deflector) bajo la mesa.
-  cilindro(g, pintura('#B8B2A6', 0.95), 26, 26, 0.6, 0, 0, 0, 36);
-  cilindro(g, pintura('#5A5E62', 0.6, 0.2), 9, 9, 0.8, 0, 0, 0.6, 24);
-  // Depósitos del parque de combustible, en segundo plano al sur (esferas y cilindros tumbados de ~ 4 m).
+  // Losa de hormigón con sus juntas y la placa de acero refrigerada (deflector) bajo la mesa.
+  K.cilindro(g, hormigon, 28, 28, 0.6, 0, 0, 0, 64);
+  K.cilindro(g, K.std('#6A6E72', 0.45, 0.6), 9, 9, 0.9, 0, 0, 0.6, 48);
+  // Parque de depósitos al sur: cilindros tumbados con fondos abombados, sobre cunas.
   for (let k = 0; k < 4; k++) {
-    const t = poner(g, new THREE.CylinderGeometry(3, 3, 24, 16), pintura('#E2E0DA', 0.6), -26 + k * 8, -48, 3);
-    t.rotation.z = 0;
+    const x = -30 + k * 9;
+    const t = new THREE.Group();
+    K.poner(t, K.geoCilY(3, 22, 32), K.std('#E4E2DC', 0.35, 0.3));
+    for (const s of [-1, 1]) {
+      const fondo = K.poner(t, new THREE.SphereGeometry(3, 24, 10, 0, Math.PI * 2, 0, Math.PI / 2), K.std('#E4E2DC', 0.35, 0.3), 0, s * 11, 0);
+      fondo.scale.y = 0.45;
+      fondo.rotation.x = s > 0 ? -Math.PI / 2 : Math.PI / 2;
+    }
+    for (const y of [-7, 0, 7]) K.caja(t, hormigon, 4.6, 1.2, 1.4, 0, y, -3.2);
+    t.position.set(x, -48, 3.2);
+    g.add(t);
   }
   g.userData = {alto: 145, ancho: L};
   return g;
 };
 
 // ── Cúpula de Hierro ────────────────────────────────────────────────────────────
+// Con el taller de vehículos (src/kit-vehiculos.ts): ruedas reales, perfiles con bisel, cajas redondeadas con polvo
+// en la base, pintura militar mate con desgaste, rejillas, vidrio y faros.
 
-/** Rueda (eje x) apoyada en el suelo. */
-const rueda = (g: THREE.Object3D, r: number, ancho: number, x: number, y: number) => {
-  const o = poner(g, new THREE.CylinderGeometry(r, r, ancho, 14).rotateZ(Math.PI / 2), pintura(NEUMATICO, 0.95), x, y, r);
-  poner(g, new THREE.CylinderGeometry(r * 0.5, r * 0.5, ancho + 0.04, 10).rotateZ(Math.PI / 2), pintura(CAQUI_OSCURO), x, y, r);
-  return o;
+/** Pintura militar: caqui mate con desgaste (motas, arañazos, chorretones) y un barniz muy apagado. */
+const pinturaMilitar = (color: string) => K.mat(`militar${color}`, () => new THREE.MeshPhysicalMaterial({color,
+  map: K.texDesgaste(), roughness: 0.66, metalness: 0.08, clearcoat: 0.12, clearcoatRoughness: 0.7, vertexColors: true}));
+const CROMO = () => K.std('#CDD1D5', 0.18, 0.95);
+const HIERRO = () => K.std('#2B2D2A', 0.55, 0.5);
+const GOMA = () => K.std('#1C1D1F', 0.8, 0);
+const LLANTA = '#56533B';
+
+const v3 = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
+
+/** Cable que cuelga por unos puntos. */
+const cable = (g: THREE.Object3D, puntos: [number, number, number][], r = 0.025) =>
+  K.poner(g, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(puntos.map(([x, y, z]) => v3(x, y, z))), 32, r, 6), GOMA());
+
+/** Gato estabilizador: viga telescópica que sale del chasis, cilindro con vástago cromado y zapata redonda. */
+const estabilizador = (g: THREE.Object3D, x0: number, x1: number, y: number, z: number, m: THREE.Material) => {
+  K.cajaS(g, m, Math.abs(x1 - x0), 0.24, 0.24, (x0 + x1) / 2, y, z, 0.6, 0.12);
+  K.cajaS(g, HIERRO(), 0.06, 0.26, 0.26, x0 + (x1 - x0) * 0.55, y, z - 0.01, 0.6, 0.1);
+  K.cilindro(g, m, 0.12, 0.12, 0.75, x1, y, z - 0.5, 16);
+  K.cilindro(g, CROMO(), 0.065, 0.065, z - 0.4, x1, y, 0.08, 14);
+  K.cilindro(g, HIERRO(), 0.34, 0.3, 0.09, x1, y, 0, 24);
+  K.cilindro(g, HIERRO(), 0.1, 0.1, 0.12, x1, y, 0.09, 12);
 };
 
 /** Elevación del contenedor del lanzador (grados) en posición de tiro. */
 export const ELEVACION_LANZADOR = 55;
 
 /**
- * Lanzador remolcado de la Cúpula de Hierro: remolque de dos ejes con cuatro gatos estabilizadores y el contenedor de
- * 20 Tamir (5 × 4 celdas) alzado en posición de tiro. Morro del remolque hacia +y; el contenedor apunta hacia +y.
- * Medidas del remolque y del contenedor: estimadas (no publicadas). `userData.boca` da la posición de la boca de las
- * celdas y `userData.dir`, la dirección de salida de los Tamir, en metros del modelo.
+ * Lanzador remolcado de la Cúpula de Hierro: remolque de dos ejes (largueros, travesaños, plataforma con canto,
+ * guardabarros, lanza en A con anilla y rueda jockey), cuatro estabilizadores telescópicos con zapata, armario de
+ * electrónica con rejillas, asas y mástil de radio, cables, y el contenedor de 20 Tamir (5 × 4 celdas con sus tapas y
+ * su marco) alzado sobre un muñón trasero con dos cilindros hidráulicos de vástago cromado. Morro hacia +y; el
+ * contenedor apunta hacia +y. Medidas estimadas sobre fotografías (no publicadas). `userData.boca` y `userData.dir`:
+ * boca de las celdas y dirección de salida de los Tamir, en metros del modelo.
  */
 export const lanzadorCupula = (elevacion = ELEVACION_LANZADOR) => {
   const g = new THREE.Group();
-  const m = pintura(CAQUI, 0.85);
-  const osc = pintura(CAQUI_OSCURO, 0.85);
-  // Remolque: chasis, plataforma y lanza de enganche.
-  caja(g, osc, 2.0, 7.6, 0.35, 0, 0, 0.9);
-  caja(g, m, 2.45, 6.4, 0.25, 0, -0.4, 1.25);
-  caja(g, osc, 0.25, 2.2, 0.2, 0, 4.8, 0.95);
-  for (const x of [-1.08, 1.08]) for (const y of [-2.5, -1.4]) rueda(g, 0.55, 0.42, x, y);
-  // Gatos estabilizadores en las cuatro esquinas, con su zapata.
-  for (const x of [-1.5, 1.5]) for (const y of [-3.4, 2.8]) {
-    caja(g, osc, 0.18, 0.18, 1.2, x, y, 0.1);
-    caja(g, osc, 0.5, 0.5, 0.1, x, y, 0);
-    caja(g, osc, 0.5, 0.2, 0.2, x * 0.85, y, 1.0);
+  const m = pinturaMilitar('#7A7556');
+  const osc = pinturaMilitar('#5E5A40');
+  // Chasis: largueros, travesaños y plataforma con canto.
+  for (const x of [-0.55, 0.55]) K.cajaS(g, osc, 0.22, 7.2, 0.4, x, -0.2, 0.62, 1.2, 0.08);
+  for (const y of [-3.4, -2.0, -0.6, 0.8, 2.2, 3.2]) K.caja(g, HIERRO(), 1.3, 0.14, 0.22, 0, y, 0.72);
+  K.cajaS(g, m, 2.45, 6.6, 0.16, 0, -0.4, 1.02, 1.3, 0.2);
+  // Ruedas (dos ejes juntos atrás) y guardabarros.
+  const R = 0.55;
+  for (const s of [-1, 1]) {
+    for (const y of [-2.55, -1.4]) {
+      K.ruedaReal(g, R, 0.42, 0.56, s * 1.06, y, R, LLANTA);
+      K.poner(g, K.guardabarros('gbCupula', y, R, R + 0.07, 0.035, 0.5, 0.15, Math.PI - 0.15), osc, s * 1.06, 0, 0);
+    }
+    K.caja(g, HIERRO(), 0.1, 1.6, 0.12, s * 0.7, -1.98, 0.5);
   }
-  // Armario de electrónica y generador, delante.
-  caja(g, m, 2.2, 1.2, 1.3, 0, 2.5, 1.5);
-  // Contenedor: 3,6 m de largo, cara de 2,1 × 1,7 m, girando sobre un pivote trasero.
+  for (const y of [-2.55, -1.4]) K.poner(g, K.geoCilX(0.06, 2.0, 10), HIERRO(), 0, y, R);
+  // Lanza en A, anilla de enganche y rueda jockey.
+  K.barra(g, osc, v3(-0.55, 3.4, 0.82), v3(0, 5.2, 0.72), 0.07, 10);
+  K.barra(g, osc, v3(0.55, 3.4, 0.82), v3(0, 5.2, 0.72), 0.07, 10);
+  K.poner(g, new THREE.TorusGeometry(0.12, 0.035, 8, 18), HIERRO(), 0, 5.32, 0.72);
+  K.cilindro(g, osc, 0.05, 0.05, 0.5, 0.25, 4.6, 0.28, 12);
+  K.ruedaReal(g, 0.14, 0.1, 0.5, 0.25, 4.6, 0.14, LLANTA);
+  // Estabilizadores.
+  for (const y of [-3.35, 2.75]) for (const s of [-1, 1]) estabilizador(g, s * 0.62, s * 1.8, y, 0.95, osc);
+  // Armario de electrónica y generador: rejillas, asas, luz de posición, mástil.
+  K.cajaS(g, m, 2.2, 1.3, 1.35, 0, 2.55, 1.18, 1.5, 0.08);
+  K.caja(g, K.rejilla(), 0.03, 0.9, 0.85, 1.105, 2.55, 1.4);
+  K.caja(g, K.rejilla(), 0.03, 0.9, 0.85, -1.105, 2.55, 1.4);
+  K.cajaR(g, osc, 2.26, 1.36, 0.08, 0, 2.55, 2.53);
+  for (const x of [-0.6, 0.6]) K.barra(g, CROMO(), v3(x - 0.15, 3.23, 1.95), v3(x + 0.15, 3.23, 1.95), 0.02, 6);
+  K.caja(g, K.faro(), 0.12, 0.04, 0.06, 0.95, 3.22, 2.4);
+  K.cilindro(g, osc, 0.03, 0.015, 2.2, -0.9, 2.95, 2.6, 8);
+  K.cilindro(g, HIERRO(), 0.06, 0.06, 0.1, -0.9, 2.95, 2.6, 10);
+  // Contenedor: 3,6 m de largo, cara de 2,1 × 1,7 m, girando sobre un muñón trasero.
   const cont = new THREE.Group();
-  const lado = pintura(CAQUI, 0.8);
-  const frente = new THREE.MeshStandardMaterial({map: texCeldas(), roughness: 0.85, flatShading: true});
-  const geo = new THREE.BoxGeometry(2.1, 3.6, 1.7).translate(0, 1.8, 0.85);
-  // Caras de la caja: +x, −x, +y (boca), −y, +z, −z.
-  cont.add(new THREE.Mesh(geo, [lado, lado, frente, lado, lado, lado]));
-  // Nervios de refuerzo.
-  for (const y of [0.5, 1.8, 3.1]) caja(cont, osc, 2.18, 0.15, 1.78, 0, y, -0.04);
+  K.cajaR(cont, m, 2.1, 3.6, 1.7, 0, 1.8, 0);
+  for (const y of [0.4, 1.4, 2.4, 3.3]) K.cajaR(cont, osc, 2.18, 0.12, 1.78, 0, y, -0.04);
+  for (const x of [-1, 1]) for (const y of [0.3, 3.3]) K.cajaR(cont, HIERRO(), 0.1, 0.18, 0.12, x * 0.98, y, 1.72);
+  // Boca: cara oscura, marco, rejilla entre celdas y 20 tapas con su nervio.
+  K.caja(cont, K.std('#33322A', 0.85), 2.02, 0.04, 1.62, 0, 3.6, 0.04);
+  for (const [w, h, x, z] of [[2.16, 0.1, 0, 1.66], [2.16, 0.1, 0, -0.04], [0.1, 1.8, 1.03, -0.04], [0.1, 1.8, -1.03, -0.04]] as const) {
+    K.cajaR(cont, osc, w, 0.14, h, x, 3.62, z);
+  }
+  for (let i = 1; i < 5; i++) K.caja(cont, osc, 0.035, 0.06, 1.6, -1.0 + i * 0.4, 3.63, 0.05);
+  for (let j = 1; j < 4; j++) K.caja(cont, osc, 2.0, 0.06, 0.035, 0, 3.63, 0.05 + j * 0.4);
+  const celdas: number[][] = [];
+  for (let i = 0; i < 5; i++) for (let j = 0; j < 4; j++) celdas.push([-0.8 + i * 0.4, 3.63, 0.25 + j * 0.4]);
+  K.repetir(cont, K.geoCilY(0.15, 0.05, 20), K.std('#C2BCA3', 0.75), celdas);
+  K.repetir(cont, new THREE.BoxGeometry(0.2, 0.02, 0.02), K.std('#8E8A74', 0.8), celdas.map(([x, y, z]) => [x, y + 0.03, z]));
+  // Muñón trasero.
+  K.poner(cont, K.geoCilX(0.16, 2.3, 16), HIERRO(), 0, 0.15, 0.1);
   cont.rotation.x = (elevacion * Math.PI) / 180;
-  cont.position.set(0, -2.6, 1.45);
+  cont.position.set(0, -2.6, 1.3);
   g.add(cont);
-  // Gato hidráulico de elevación.
-  barra(g, osc, new THREE.Vector3(0, -0.2, 1.4), new THREE.Vector3(0, -2.6 + Math.cos(cont.rotation.x) * 1.7,
-    1.45 + Math.sin(cont.rotation.x) * 1.7), 0.22);
+  for (const x of [-1.12, 1.12]) K.cajaS(g, osc, 0.18, 0.55, 0.42, x, -2.45, 1.0, 0, 0.2);
+  // Cilindros hidráulicos de elevación.
   const e = cont.rotation.x;
-  g.userData = {
-    largo: 8,
-    boca: new THREE.Vector3(0, -2.6 + Math.cos(e) * 3.6 - Math.sin(e) * 0.85, 1.45 + Math.sin(e) * 3.6 + Math.cos(e) * 0.85),
-    dir: new THREE.Vector3(0, Math.cos(e), Math.sin(e)),
-  };
+  const enCont = (yl: number, zl: number) => v3(0, -2.6 + Math.cos(e) * yl - Math.sin(e) * zl, 1.3 + Math.sin(e) * yl + Math.cos(e) * zl);
+  for (const x of [-0.75, 0.75]) {
+    const base = v3(x, -0.4, 1.2);
+    const fin = enCont(1.9, -0.05).setX(x);
+    const medio = base.clone().lerp(fin, 0.55);
+    K.barra(g, osc, base, medio, 0.1, 16);
+    K.barra(g, CROMO(), medio, fin, 0.055, 14);
+    K.cajaS(g, HIERRO(), 0.22, 0.26, 0.16, x, -0.4, 1.1, 0, 0.2);
+  }
+  // Cables: del armario al contenedor y al suelo, hacia el puesto de mando.
+  cable(g, [[0.8, 1.9, 1.4], [0.9, 0.6, 1.2], [0.85, -1.6, 1.22], [0.7, -2.4, 1.4]]);
+  cable(g, [[-1.0, 2.6, 1.2], [-1.3, 2.4, 0.6], [-1.6, 2.2, 0.03], [-3.5, 2.6, 0.03], [-6, 3.2, 0.03]]);
+  g.userData = {largo: 8, boca: enCont(3.6, 0.85), dir: v3(0, Math.cos(e), Math.sin(e))};
   return g;
 };
 
+/** Cara de la antena AESA: 24 × 30 módulos con su tono propio, rejilla de juntas y el marco. */
+const texAntena = () => lienzo('aesa-detalle', 384, 480, (c, w, h) => {
+  semilla = 77;
+  c.fillStyle = '#5E5D4C';
+  c.fillRect(0, 0, w, h);
+  const nx = 24;
+  const ny = 30;
+  const px = (w - 16) / nx;
+  const py = (h - 16) / ny;
+  for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) {
+    const v = 0.36 + azar() * 0.06;
+    c.fillStyle = `rgb(${Math.round(v * 250)},${Math.round(v * 248)},${Math.round(v * 205)})`;
+    c.fillRect(8 + i * px + 1, 8 + j * py + 1, px - 2, py - 2);
+    c.fillStyle = 'rgba(255,255,240,0.08)';
+    c.fillRect(8 + i * px + 1, 8 + j * py + 1, px - 2, 2);
+  }
+  // Subconjuntos de 4 × 5 módulos con juntas más marcadas.
+  c.fillStyle = 'rgba(25,25,18,0.55)';
+  for (let i = 0; i <= nx; i += 4) c.fillRect(8 + i * px - 1, 8, 2.5, h - 16);
+  for (let j = 0; j <= ny; j += 5) c.fillRect(8, 8 + j * py - 1, w - 16, 2.5);
+  c.strokeStyle = '#3E3D30';
+  c.lineWidth = 8;
+  c.strokeRect(4, 4, w - 8, h - 8);
+});
+
 /**
- * Radar EL/M-2084 (MMR): antena plana de barrido electrónico sobre un plato giratorio, inclinada 15° hacia atrás, en
- * un remolque con su caseta. La cara mira hacia +y. Dimensiones estimadas (no publicadas).
+ * Radar EL/M-2084 (MMR) sobre camión 6 × 6 de cabina avanzada (perfil con frente inclinada, parabrisas y ventanillas,
+ * rejilla, faros, paragolpes, escalones, retrovisores), tres ejes con ruedas todoterreno, caseta de equipo con
+ * rejillas, plato giratorio y la antena plana de barrido electrónico (24 × 30 módulos) con marco, bastidor trasero en
+ * celosía y equipo de refrigeración, inclinada 15° hacia atrás. La cara mira hacia +y. Dimensiones estimadas sobre
+ * fotografías (no publicadas).
  */
 export const radarCupula = () => {
   const g = new THREE.Group();
-  const m = pintura(CAQUI, 0.85);
-  const osc = pintura(CAQUI_OSCURO, 0.85);
-  caja(g, osc, 2.2, 7.0, 0.35, 0, 0, 0.9);
-  caja(g, m, 2.45, 6.6, 0.3, 0, 0, 1.25);
-  for (const x of [-1.08, 1.08]) for (const y of [-2.4, -1.3]) rueda(g, 0.55, 0.42, x, y);
-  for (const x of [-1.5, 1.5]) for (const y of [-3.1, 3.0]) {
-    caja(g, osc, 0.18, 0.18, 1.2, x, y, 0.1);
-    caja(g, osc, 0.5, 0.5, 0.1, x, y, 0);
+  const m = pinturaMilitar('#7A7556');
+  const osc = pinturaMilitar('#5E5A40');
+  const R = 0.6;
+  // Bastidor y ejes.
+  for (const x of [-0.5, 0.5]) K.cajaS(g, osc, 0.2, 8.6, 0.35, x, 0, 0.6, 1.2, 0.08);
+  for (const y of [2.9, -1.4, -2.75]) {
+    for (const s of [-1, 1]) {
+      K.ruedaReal(g, R, 0.46, 0.55, s * 1.05, y, R, LLANTA);
+      K.poner(g, K.guardabarros('gbRadar', y, R, R + 0.07, 0.035, 0.55, 0.15, Math.PI - 0.15), osc, s * 1.05, 0, 0);
+    }
+    K.poner(g, K.geoCilX(0.07, 2.0, 10), HIERRO(), 0, y, R);
   }
-  // Caseta del equipo (refrigeración y fuentes) y el pedestal giratorio.
-  caja(g, m, 2.3, 2.4, 1.9, 0, 2.0, 1.55);
-  cilindro(g, osc, 0.75, 0.6, 0.7, 0, -1.2, 1.55, 14);
-  // Antena: panel de 3,0 × 4,2 m con su marco y el bastidor trasero.
+  // Depósito y cajas de herramientas entre ejes.
+  for (const s of [-1, 1]) K.cajaS(g, osc, 0.45, 1.2, 0.55, s * 0.95, 0.7, 0.45, 1.2, 0.2);
+  K.poner(g, K.geoCilY(0.28, 1.1, 18), K.std('#4E4C3A', 0.5, 0.4), 0.95, -0.2, 0.75);
+  // Cabina avanzada: perfil lateral extruido (frente inclinada) y vidrios a ras.
+  const yc = 3.25;
+  K.poner(g, K.perfil('cabinaRadar', [[-0.95, 0.9], [0.98, 0.9], [1.02, 1.9], [0.7, 2.95], [-0.95, 3.0]], 2.45, 0.09, 1.2), m, 0, yc, 0);
+  K.poner(g, K.perfil('parabrisasRadar', [[1.0, 1.98], [1.04, 2.0], [0.74, 2.86], [0.7, 2.84]], 2.15, 0.01, 0), K.vidrioCabina(), 0, yc, 0);
+  for (const s of [-1, 1]) K.caja(g, K.vidrioCabina(), 0.02, 0.95, 0.65, s * 1.23, yc + 0.05, 2.05);
+  K.caja(g, K.rejilla(), 1.3, 0.04, 0.55, 0, yc + 1.0, 1.15);
+  for (const s of [-1, 1]) {
+    K.caja(g, K.faro(), 0.22, 0.04, 0.14, s * 0.92, yc + 1.0, 1.3);
+    K.barra(g, HIERRO(), v3(s * 1.22, yc + 0.95, 2.6), v3(s * 1.45, yc + 1.05, 2.5), 0.02, 6);
+    K.cajaS(g, HIERRO(), 0.07, 0.14, 0.34, s * 1.47, yc + 1.05, 2.2, 0, 0.2);
+    for (let k = 0; k < 2; k++) K.caja(g, HIERRO(), 0.35, 0.25, 0.04, s * 1.0, yc + 0.9, 0.55 + k * 0.32);
+  }
+  K.cajaS(g, osc, 2.55, 0.28, 0.3, 0, yc + 1.08, 0.55, 1.0, 0.2);
+  // Caseta de equipo con rejillas de refrigeración y techo con climatizador.
+  K.cajaS(g, m, 2.4, 2.2, 1.9, 0, 1.0, 0.78, 1.3, 0.05);
+  K.caja(g, K.rejilla(), 0.03, 1.5, 1.0, -1.205, 1.0, 1.2);
+  K.caja(g, K.rejilla(), 0.03, 1.5, 1.0, 1.205, 1.0, 1.2);
+  K.cajaR(g, osc, 0.9, 0.7, 0.38, 0.5, 1.2, 2.68);
+  // Plataforma trasera y plato giratorio.
+  K.cajaS(g, osc, 2.45, 4.0, 0.2, 0, -2.0, 0.8, 1.0, 0.2);
+  K.cilindro(g, osc, 0.9, 0.85, 0.35, 0, -2.1, 1.0, 32);
+  K.cilindro(g, HIERRO(), 0.7, 0.7, 0.25, 0, -2.1, 1.35, 32);
+  // Antena: panel de 3,0 × 4,2 m, marco grueso, bastidor en celosía, equipo de refrigeración.
   const ant = new THREE.Group();
-  const cara = new THREE.MeshStandardMaterial({map: texAntena(), roughness: 0.8, flatShading: true});
-  const geo = new THREE.BoxGeometry(3.0, 0.35, 4.2).translate(0, 0, 2.1);
-  ant.add(new THREE.Mesh(geo, [m, m, cara, m, m, m]));
-  caja(ant, osc, 2.2, 0.6, 3.0, 0, -0.45, 0.6);
+  const cara = new THREE.MeshStandardMaterial({map: texAntena(), roughness: 0.7, metalness: 0.1});
+  K.poner(ant, new THREE.BoxGeometry(3.0, 0.3, 4.2).translate(0, 0, 2.1), [m, m, cara, m, m, m]);
+  for (const [w, h, x, z] of [[3.16, 0.14, 0, 4.2], [3.16, 0.14, 0, -0.07], [0.12, 4.41, 1.56, -0.07], [0.12, 4.41, -1.56, -0.07]] as const) {
+    K.cajaR(ant, osc, w, 0.4, h, x, 0, z);
+  }
+  for (const x of [-1, 0, 1]) K.caja(ant, osc, 0.12, 0.2, 3.9, x, -0.25, 0.15);
+  for (const z of [0.6, 2.1, 3.6]) K.caja(ant, osc, 2.9, 0.2, 0.12, 0, -0.25, z);
+  K.barra(ant, osc, v3(-1.2, -0.3, 0.2), v3(1.2, -0.3, 3.9), 0.05, 8);
+  K.barra(ant, osc, v3(1.2, -0.3, 0.2), v3(-1.2, -0.3, 3.9), 0.05, 8);
+  K.cajaR(ant, m, 1.4, 0.5, 0.9, 0, -0.6, 0.45);
+  K.caja(ant, K.rejilla(), 1.0, 0.03, 0.6, 0, -0.86, 0.6);
   ant.rotation.x = (-15 * Math.PI) / 180;
-  ant.position.set(0, -1.2, 2.25);
+  ant.position.set(0, -2.0, 1.6);
   g.add(ant);
-  g.userData = {largo: 7.4};
+  cable(g, [[1.2, 0.0, 0.9], [1.4, -0.2, 0.4], [1.6, -0.5, 0.03], [3.5, -1.5, 0.03], [6, -1.8, 0.03]]);
+  g.userData = {largo: 9};
   return g;
 };
 
@@ -538,7 +797,7 @@ export const NUEVOS: Record<string, () => THREE.Group> = {
   'starship-completo': () => normalizar(pilaStarship(), ALTO_SUPER_HEAVY + ALTO_STARSHIP),
   'torre-lanzamiento': () => normalizar(torreLanzamiento(), 145),
   'cupula-lanzador': () => normalizar(lanzadorCupula(), 8),
-  'cupula-radar': () => normalizar(radarCupula(), 7.4),
+  'cupula-radar': () => normalizar(radarCupula(), 9),
   tamir: () => normalizar(tamir(), 3),
 };
 

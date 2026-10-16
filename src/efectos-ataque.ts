@@ -546,9 +546,9 @@ export const vueloMisil = (o: OpcionesVuelo): Efecto => {
   const fuego = new THREE.Mesh(geo, matEstela({color: pal.nucleo, colorViejo: pal.brillo, op: 1, r0: e * 0.03,
     crece: e * 0.02, vida: o.papel === 'ataque' ? 1.4 : 1.1, aditiva: true, borde: 0.6, dur: o.duracion}));
   // Arco: línea fina y persistente del color del papel, para que la trayectoria entera se lea en el mapa.
-  const arco = new THREE.Mesh(geo, matEstela({color: pal.brillo, op: o.arco ?? 0.55, r0: e * 0.012, crece: 0,
+  const arco = new THREE.Mesh(geo, matEstela({color: pal.brillo, op: o.arco ?? 0.75, r0: e * 0.018, crece: 0,
     vida: 1e6, borde: 0, dur: o.duracion}));
-  arco.visible = (o.arco ?? 0.55) > 0;
+  arco.visible = (o.arco ?? 0.75) > 0;
   for (const m of [arco, humo, fuego]) {
     m.frustumCulled = false;
     grupo.add(m);
@@ -583,7 +583,7 @@ export const vueloMisil = (o: OpcionesVuelo): Efecto => {
       un.uExtra.value = extra;
     }
     // El arco se borra en unos segundos tras el final del vuelo.
-    (arco.material as THREE.ShaderMaterial).uniforms.uOp.value = (o.arco ?? 0.55) * Math.exp(-extra / 5);
+    (arco.material as THREE.ShaderMaterial).uniforms.uOp.value = (o.arco ?? 0.75) * Math.exp(-extra / 5);
     const vuela = u < fin;
     cabeza.visible = vuela;
     if (traza) (traza.material as THREE.ShaderMaterial).uniforms.uCabeza.value = uc;
@@ -865,7 +865,7 @@ export const lanzamientoStarship = (o: OpcionesLanzamiento): Efecto => {
   const q = new THREE.Quaternion();
   const Z = new THREE.Vector3(0, 0, 1);
   // Alabeo: las losetas (barlovento) miran al suroeste, de modo que en un 3/4 se ven acero y losetas a la vez.
-  const alabeo = new THREE.Quaternion().setFromAxisAngle(Z, -1.1);
+  const alabeo = new THREE.Quaternion().setFromAxisAngle(Z, -0.8);
   const actualizar = (t: number) => {
     const s = t - o.inicio; // desde el encendido
     grupo.visible = true;
@@ -982,6 +982,8 @@ export type OpcionesCupula = {
   vueloInterceptor?: number;
   /** Bloque del atacante (traza en el suelo). */
   bloque?: string;
+  /** Factor de separación entre las piezas de la batería (por defecto, escalaPiezas). */
+  separacion?: number;
 };
 
 /**
@@ -997,7 +999,8 @@ export const cupulaDeHierro = (o: OpcionesCupula): Efecto => {
   const despliegue: [number, number, number][] = [[-70, 30, 20], [50, 60, -15], [10, -60, 5]];
   for (const [x, y, rumbo] of despliegue) {
     const l = lanzadorCupula();
-    l.position.set(o.en.x + x * ke, o.en.y + y * ke, o.en.z);
+    const sep = o.separacion ?? ke;
+    l.position.set(o.en.x + x * sep, o.en.y + y * sep, o.en.z);
     l.scale.setScalar(ke);
     l.rotation.z = (rumbo * Math.PI) / 180;
     grupo.add(l);
@@ -1007,7 +1010,7 @@ export const cupulaDeHierro = (o: OpcionesCupula): Efecto => {
     lanzadores.push({boca, dir});
   }
   const radar = radarCupula();
-  radar.position.set(o.en.x - 20 * ke, o.en.y - 130 * ke, o.en.z);
+  radar.position.set(o.en.x - 20 * (o.separacion ?? ke), o.en.y - 130 * (o.separacion ?? ke), o.en.z);
   radar.scale.setScalar(ke);
   radar.rotation.z = Math.PI * 0.85;
   grupo.add(radar);
@@ -1031,6 +1034,9 @@ export const cupulaDeHierro = (o: OpcionesCupula): Efecto => {
   for (const e of efectos) grupo.add(e.grupo);
   return {grupo, actualizar: (t: number) => efectos.forEach((e) => e.actualizar(t)), liberar: () => liberar(grupo)};
 };
+
+/** Tamir de largo 1 (morro hacia +y), para la cabeza de un vuelo de interceptor. */
+export const modeloTamir = () => wrap(tamir(), 1 / 3);
 
 /** Envuelve un modelo en metros para que mida 1 (el vuelo lo escala a su largo de mapa). */
 const wrap = (o: THREE.Object3D, k: number) => {

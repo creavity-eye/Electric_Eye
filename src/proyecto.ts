@@ -289,6 +289,37 @@ export type ElemCifra = Base & {
   color: string;
 };
 
+/**
+ * Ataque en 3D sobre el mapa (src/efectos-ataque.ts, pintado por src/capa-ataques.ts). Un solo tipo para todo lo que
+ * vuela y estalla:
+ * - 'balistico': arco parabólico de origen a destino con altura real e impacto.
+ * - 'crucero': a ras de suelo por `paso` (puntos intermedios), subida y picado sobre el blanco, e impacto.
+ * - 'interceptado': como el balístico, pero un interceptor sale de `defensa` y lo destruye en el aire.
+ * - 'impacto': sólo el estallido en `destino` (sin vuelo).
+ * - 'lanzamiento': lanzamiento de Starship en `origen`, ascendiendo hacia `destino` (sólo da el rumbo).
+ * - 'cupula': salva de `cantidad` cohetes de origen a destino contra una batería de la Cúpula de Hierro en `defensa`.
+ * El vuelo empieza en `desde` y dura `duracion` s; el color (del bando del que dispara) tiñe la traza en el suelo.
+ */
+export type ElemAtaque = Base & {
+  tipo: 'ataque';
+  modo: 'balistico' | 'crucero' | 'interceptado' | 'impacto' | 'lanzamiento' | 'cupula';
+  origen: LonLat;
+  destino: LonLat;
+  color: string;
+  /** Segundos de vuelo (en 'lanzamiento', de toda la secuencia hasta la separación: ~28). */
+  duracion: number;
+  /** Apogeo en km (balístico, interceptado, cúpula). Por defecto, un cuarto del alcance (tope 300 km). */
+  apogeoKm?: number;
+  /** Crucero: puntos de paso entre origen y destino. */
+  paso?: LonLat[];
+  /** Interceptado y cúpula: dónde está la defensa. Por defecto, cerca del destino. */
+  defensa?: LonLat;
+  /** Cúpula: cohetes de la salva (1–12). */
+  cantidad?: number;
+  /** Tamaño de las piezas y del humo (1 = normal). */
+  tamano: number;
+};
+
 /** Apagón: las luces de un país (estilo Tierra de noche) se apagan con su fundido; con 'hasta', vuelven. */
 export type ElemApagon = Base & {
   tipo: 'apagon';
@@ -366,7 +397,7 @@ export type ElemCapa = Base & {
 
 export type Elemento = ElemPais | ElemRuta | ElemPin | ElemTexto | ElemZona | ElemTitulo | ElemTerritorio | ElemColumna | ElemRecorte | ElemGrafico
   | ElemFoco | ElemTrafico | ElemSituacion | ElemCifra | ElemApagon | ElemCapa
-  | ElemEpoca | ElemFrente | ElemFecha | ElemLeyenda;
+  | ElemEpoca | ElemFrente | ElemFecha | ElemLeyenda | ElemAtaque;
 export type TipoElemento = Elemento['tipo'];
 
 export type EstiloId = 'atlas' | 'documental' | 'geopolitico' | 'realista' | 'noche' | 'luces' | 'satelite' | 'calles' | 'minimal';
@@ -628,12 +659,13 @@ const DEFECTOS: {[T in TipoElemento]: Omit<Partial<Extract<Elemento, {tipo: T}>>
   frente: {datos: 'ocupado-serie', avance: 6, color: '#E29D64', opacidad: 1, linea: true, dentado: true, fundido: 0.6},
   fecha: {texto: '', fundido: 0.4},
   leyenda: {fundido: 0.5},
+  ataque: {modo: 'balistico', color: '#C74227', duracion: 8, tamano: 1, fundido: 0.5},
 };
 
 const NOMBRE_POR_DEFECTO: Record<TipoElemento, string> = {
   pais: 'País', ruta: 'Ruta', pin: 'Pin', texto: 'Texto', zona: 'Zona', titulo: 'Título', territorio: 'Territorio', columna: 'Columna',
   recorte: 'Recorte', grafico: 'Gráfico', foco: 'Foco', trafico: 'Tráfico', situacion: 'Situación', cifra: 'Cifra', apagon: 'Apagón', capa: 'Capa',
-  epoca: 'Época', frente: 'Frente', fecha: 'Fecha', leyenda: 'Leyenda',
+  epoca: 'Época', frente: 'Frente', fecha: 'Fecha', leyenda: 'Leyenda', ataque: 'Ataque',
 };
 
 const esLonLat = (v: unknown): v is LonLat => Array.isArray(v) && v.length >= 2 && Number.isFinite(v[0]) && Number.isFinite(v[1]);
@@ -653,6 +685,11 @@ export const normalizarElemento = (e: Partial<Elemento> & {tipo?: string}): Elem
   if (['pais', 'territorio', 'apagon'].includes(tipo) && (typeof q.iso !== 'string' || !q.iso)) return null;
   if (['ruta', 'trafico'].includes(tipo) && !(Array.isArray(q.puntos) && q.puntos.filter(esLonLat).length >= 2)) return null;
   if (tipo === 'recorte' && typeof q.imagen !== 'string') return null;
+  // Ataque: sin origen y destino no hay vuelo (el impacto usa el destino; el lanzamiento, el origen y el rumbo).
+  if (tipo === 'ataque' && !(esLonLat(q.origen) && esLonLat(q.destino))) return null;
+  if (tipo === 'ataque' && !['balistico', 'crucero', 'interceptado', 'impacto', 'lanzamiento', 'cupula'].includes(q.modo as string)) {
+    q.modo = 'balistico';
+  }
   if (tipo === 'epoca' && !Number.isFinite(q.anio)) return null; // sin año no hay fronteras que pintar
   const def = DEFECTOS[tipo] as Record<string, unknown>;
   const n: Record<string, unknown> = {...q};

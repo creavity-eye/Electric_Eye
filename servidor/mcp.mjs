@@ -573,6 +573,30 @@ const completar = async (e, ctx = {p: {camara: [], estilo: 'atlas'}, avisos: [],
       return {...base, tipo: 'columna', nombre: e.nombre ?? e.texto ?? 'Columna', en: coords(e), alturaKm: e.alturaKm ?? 120,
         radioKm: e.radioKm ?? 25, color: color(e.color, BANDOS.adversario), forma: e.forma ?? 'hexagono', texto: e.texto ?? '',
         valor: Number(e.valor), unidad: String(e.unidad), crece: e.crece ?? 1.2, fundido: e.fundido ?? 0.2};
+    case 'ataque': {
+      // Ataque 3D (src/capa-ataques.ts): misil balístico o de crucero, interceptado, impacto, lanzamiento de Starship o
+      // salva contra la Cúpula de Hierro. Origen y destino por nombre ("desde_lugar"/"hasta_lugar") o [lon, lat].
+      const MODOS = ['balistico', 'crucero', 'interceptado', 'impacto', 'lanzamiento', 'cupula'];
+      const modo = limpiar(String(e.modo ?? 'balistico')).replace(/[^a-z]/g, '');
+      if (!MODOS.includes(modo)) throw new Error(`Modo de ataque desconocido: ${e.modo}. Usa ${MODOS.join(', ')}.`);
+      const punto = (v, nombre) => (Array.isArray(v) ? v : v ? resolverLugar(v).centro : nombre);
+      const destino = punto(e.destino ?? e.hasta_lugar ?? e.blanco ?? e.en ?? e.lugar, null);
+      const origen = punto(e.origen ?? e.desde_lugar ?? e.plataforma, modo === 'impacto' ? destino : null);
+      if (!destino && modo !== 'lanzamiento') throw new Error('Un ataque necesita "destino" (blanco: [lon, lat] o lugar).');
+      if (!origen) throw new Error('Un ataque necesita "origen" (desde dónde sale: [lon, lat] o lugar).');
+      // Lanzamiento: el destino solo da el rumbo del ascenso; por defecto, al este.
+      const dest = destino ?? [origen[0] + 1, origen[1]];
+      const kmLon = 111.32 * Math.cos((origen[1] * Math.PI) / 180);
+      const km = Math.hypot((dest[0] - origen[0]) * kmLon, (dest[1] - origen[1]) * 111.32);
+      // Vuelo por defecto: más largo cuanto más lejos (un Qassam a 20 km, ~5 s; un balístico a 1.500 km, ~12 s).
+      const duracion = e.duracion ?? (modo === 'lanzamiento' ? 30 : modo === 'impacto' ? 2 : Math.min(14, Math.max(4, 3 + km / 150)));
+      return {...base, tipo: 'ataque', nombre: e.nombre ?? `Ataque (${modo})`, modo, origen, destino: dest,
+        color: color(e.color ?? e.bando, BANDOS.bloque), duracion, tamano: e.tamano ?? 1, fundido: e.fundido ?? 0.5,
+        ...(e.apogeoKm != null ? {apogeoKm: Number(e.apogeoKm)} : {}),
+        ...(Array.isArray(e.paso) ? {paso: e.paso.map((q) => punto(q))} : {}),
+        ...(e.defensa ? {defensa: punto(e.defensa)} : {}),
+        ...(modo === 'cupula' ? {cantidad: Math.min(12, Math.max(1, Math.round(e.cantidad ?? 6)))} : {})};
+    }
     case 'leyenda':
       // Una sola por pieza: explica cada color con el «bando» de los países resaltados (overlay y epocas.ts).
       if (ctx.p.elementos?.some((x) => x.tipo === 'leyenda')) throw new Error('Ya hay una leyenda: con una basta.');
@@ -613,8 +637,10 @@ const servidor = new McpServer({name: 'electric-eye', version: '1.0.0'}, {
 
 const elemento = z.object({
   tipo: z.enum(['pais', 'territorio', 'frente', 'ficha', 'hilera', 'lider', 'emblema', 'pin', 'ruta', 'texto', 'zona', 'titulo', 'columna',
-    'recorte', 'grafico', 'foco', 'trafico', 'situacion', 'cifra', 'apagon', 'capa', 'leyenda']),
+    'recorte', 'grafico', 'foco', 'trafico', 'situacion', 'cifra', 'apagon', 'capa', 'leyenda', 'ataque']),
 }).passthrough().describe('Elemento. Campos según tipo (ver guia_de_direccion). Lugares por nombre ("lugar") o [lon, lat] ("en"). ' +
+  'ataque: modo balistico|crucero|interceptado|impacto|lanzamiento|cupula, origen y destino ([lon, lat] o lugar), color/bando ' +
+  'del que dispara, duracion (s de vuelo), opcionales apogeoKm, paso (crucero), defensa (interceptado, cupula), cantidad (cupula). ' +
   'leyenda (sin más campos que desde): explica cada color con el "bando" de cada país resaltado; ponla siempre que haya colores.');
 
 servidor.registerTool('guia_de_direccion', {
@@ -937,7 +963,8 @@ servidor.registerTool('anadir_elementos', {
     '«disputados» o territorio del país entero con trama), títulos, columnas 3D, foco (no en el atlas), ' +
     'trafico (muchos barcos 3D por un corredor), situacion (globo pequeño en una esquina), apagon (estilo luces), cifra ' +
     '(solo con cifras del usuario), recortes de archivo (foto en marco: ruta o url), gráficos de barras y capas temáticas ' +
-    '(capa: id del catálogo, como en anadir_capa). Colores: hex o ' +
+    '(capa: id del catálogo, como en anadir_capa), ataques 3D (ataque: misil balístico o de crucero con estela, interceptado, ' +
+    'impacto, lanzamiento de Starship, salva contra la Cúpula de Hierro). Colores: hex o ' +
     'bando (adversario, aliado, bloque, neutro, neutral). Devuelve los id.',
   inputSchema: {elementos: z.array(elemento).min(1)},
 }, async ({elementos}) => {
@@ -1561,6 +1588,14 @@ export const revisarProyecto = (p) => {
       if (!e.fuente) fallos.push(`${n}: gráfico sin "fuente".`);
     }
     if (e.tipo === 'cifra' && !e.sufijo && !e.etiqueta) fallos.push(`${n}: cifra sin unidad ni etiqueta.`);
+    if (e.tipo === 'ataque') {
+      // Un ataque se cuenta en su segundo: si el vuelo se sale de la pieza no se ve llegar.
+      const fin = (e.desde ?? 0) + (e.duracion ?? 0) + (e.modo === 'lanzamiento' ? 0 : 1);
+      if (Number.isFinite(p.duracion) && fin > p.duracion) {
+        fallos.push(`${n}: el ataque termina en ${fin.toFixed(1)} s y la pieza dura ${p.duracion} s: no se ve llegar (adelanta "desde" o acorta "duracion").`);
+      }
+      if (p.opciones?.modelos3d === false) fallos.push(`${n}: los modelos 3D están apagados en Opciones: el ataque no se pinta.`);
+    }
     if (e.tipo === 'texto' && (e.texto ?? '').length > 28) fallos.push(`${n}: rótulo largo (${e.texto.length} letras): sobre el mapa no se lee; acórtalo a 2–4 palabras.`);
   }
   // Piezas con posición que coinciden en tiempo y casi en el mismo sitio: se tapan.

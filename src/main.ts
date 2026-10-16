@@ -314,12 +314,12 @@ const ajustarFps = (s: number) => Math.round(s * p.fps) / p.fps;
 const COLOR_TIPO: Record<TipoElemento, string> = {
   pais: '#8A5CF6', ruta: '#E0402B', pin: '#F59E0B', texto: '#10B981', zona: '#3B82F6', titulo: '#EC4899', territorio: '#5C844E', columna: '#7A5C3A',
   recorte: '#64748B', grafico: '#B45309', foco: '#1F2937', trafico: '#0E7490', situacion: '#475569', cifra: '#A16207', apagon: '#111827', capa: '#4F7EA0',
-  epoca: '#8B6B3E', frente: '#B4533A', fecha: '#6B5B45', leyenda: '#5B6B7A',
+  epoca: '#8B6B3E', frente: '#B4533A', fecha: '#6B5B45', leyenda: '#5B6B7A', ataque: '#FF8A3D',
 };
 const NOMBRE_TIPO: Record<TipoElemento, string> = {
   pais: 'País', ruta: 'Ruta', pin: 'Pin', texto: 'Texto', zona: 'Zona', titulo: 'Título', territorio: 'Territorio', columna: 'Columna 3D',
   recorte: 'Recorte', grafico: 'Gráfico', foco: 'Foco', trafico: 'Tráfico', situacion: 'Situación', cifra: 'Cifra', apagon: 'Apagón', capa: 'Capa temática',
-  epoca: 'Época', frente: 'Frente con datos', fecha: 'Rótulo de fecha', leyenda: 'Leyenda de bandos',
+  epoca: 'Época', frente: 'Frente con datos', fecha: 'Rótulo de fecha', leyenda: 'Leyenda de bandos', ataque: 'Ataque 3D',
 };
 
 function actualizarCabezal() {
@@ -769,6 +769,16 @@ function renderInspector() {
           cNum('Crece en (s)', e.crece, (n) => (e.crece = Math.max(0, n)), {min: 0, paso: 0.1})),
       );
       break;
+    case 'ataque':
+      ins.append(
+        cSelect('Modo', e.modo, [['balistico', 'Misil balístico'], ['crucero', 'Misil de crucero'], ['interceptado', 'Interceptado'],
+          ['impacto', 'Sólo impacto'], ['lanzamiento', 'Lanzamiento de Starship'], ['cupula', 'Cúpula de Hierro']], (v) => (e.modo = v)),
+        cColor('Color del bando', e.color, (s) => (e.color = s)),
+        fila(cNum('Vuelo (s)', e.duracion, (n) => (e.duracion = Math.max(0.5, n)), {min: 0.5, paso: 0.5}),
+          cNum('Tamaño', e.tamano, (n) => (e.tamano = Math.max(0.2, n)), {min: 0.2, paso: 0.1})),
+        el('p', {className: 'ayuda', textContent: 'Origen, destino, defensa y apogeo se fijan desde el chat o el JSON del proyecto.'}),
+      );
+      break;
     case 'recorte':
       ins.append(
         cTexto('Pie de foto', e.pie, (s) => (e.pie = s)),
@@ -1197,7 +1207,8 @@ const acento = () => paletaDe(p.estilo, p.preset).acento;
 
 /** Segundos que tarda un elemento en verse entero desde que aparece (fundido, trazo, avance, crecimiento o revelado). */
 const tiempoDeEntrada = (e: Elemento) => Math.max(e.fundido,
-  e.tipo === 'ruta' ? e.trazo : e.tipo === 'territorio' ? e.avance : e.tipo === 'columna' ? e.crece : e.tipo === 'capa' ? e.revela : 0);
+  e.tipo === 'ruta' ? e.trazo : e.tipo === 'territorio' ? e.avance : e.tipo === 'columna' ? e.crece : e.tipo === 'capa' ? e.revela
+    : e.tipo === 'ataque' ? e.duracion : 0);
 
 type SinId<T> = T extends unknown ? Omit<T, 'id'> : never;
 /**
