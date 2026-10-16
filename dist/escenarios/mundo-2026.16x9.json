@@ -854,13 +854,13 @@
   {
    "id": "e0017",
    "desde": 13,
-   "hasta": 18,
+   "hasta": 16.8,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Suez",
    "en": [
-    32.3,
-    28.6
+    34.6,
+    28.2
    ],
    "texto": "Suez",
    "tamano": 18,
@@ -1059,8 +1059,8 @@
    "tipo": "texto",
    "nombre": "Malaca",
    "en": [
-    97,
-    1
+    104,
+    1.5
    ],
    "texto": "Malaca",
    "tamano": 18,

@@ -103,7 +103,7 @@ export const ESCENARIOS = [
       {tipo: 'zona', en: [32.35, 30.45], estilo: 'objetivo', radioKm: 120, desde: 12.8},
       {tipo: 'zona', en: [43.4, 12.6], estilo: 'objetivo', radioKm: 120, desde: 13.4},
       {tipo: 'zona', en: [56.45, 26.55], estilo: 'objetivo', radioKm: 120, desde: 14.0},
-      {tipo: 'texto', en: [32.3, 28.6], texto: 'Suez', tamano: 18, desde: 13.0, hasta: 18, v: {tamano: 12, en: [36.2, 31.0]}},
+      {tipo: 'texto', en: [34.6, 28.2], texto: 'Suez', tamano: 18, desde: 13.0, hasta: 16.8, v: {tamano: 12, en: [36.2, 31.0]}},
       {tipo: 'texto', en: [45.6, 11.3], texto: 'Bab el-Mandeb', tamano: 18, desde: 13.6, hasta: 18, v: {tamano: 12, en: [46.5, 12.9]}},
       {tipo: 'texto', en: [58.6, 24.4], texto: 'Ormuz', tamano: 18, desde: 14.2, hasta: 18, v: {tamano: 12, en: [56.0, 28.6]}},  // encima de la diana, no sobre ella
       {tipo: 'pais', pais: 'CHN', color: 'comunista', bando: 'China', desde: 18.4},
@@ -111,7 +111,7 @@ export const ESCENARIOS = [
       {tipo: 'zona', en: [119.6, 24.3], estilo: 'objetivo', radioKm: 120, desde: 20.2},
       {tipo: 'zona', en: [100.6, 3.4], estilo: 'objetivo', radioKm: 120, desde: 20.8},
       {tipo: 'texto', en: [123.6, 22.0], texto: 'Estrecho de Taiwán', tamano: 18, desde: 20.4, hasta: 24, solo: 'h'},  // En 9:16 lo nombra el rótulo de TAIWÁN
-      {tipo: 'texto', en: [97.0, 1.0], texto: 'Malaca', tamano: 18, desde: 21.0, hasta: 24, v: {tamano: 12, en: [100.0, 2.4]}},
+      {tipo: 'texto', en: [104.0, 1.5], texto: 'Malaca', tamano: 18, desde: 21.0, hasta: 24, v: {tamano: 12, en: [100.0, 2.4]}},
       {tipo: 'zona', en: [-79.68, 9.08], estilo: 'objetivo', radioKm: 120, desde: 24.4},
       {tipo: 'texto', en: [-79.7, 6.6], texto: 'Canal de Panamá', tamano: 18, desde: 24.7, hasta: 29, v: {tamano: 12}},
       // Cierre: dónde vive la gente (GHS-POP 2025) bajo las cinco dianas.
@@ -332,7 +332,7 @@ export const ESCENARIOS = [
       {tipo: 'texto', en: [47.0, 17.6], texto: 'Hutíes', tamano: 18, desde: 8.6, hasta: 13, v: {tamano: 12, en: [44.6, 16.0]}},
       {tipo: 'trafico', puntos: [[51.8, 27.0], [54.6, 26.3], [55.6, 26.2], [56.3, 26.6], [56.75, 26.35], [57.3, 25.6], [58.6, 24.8]], vuelta: 24, anchoKm: 14,
         modelo: 'petrolero', barcos: 12, tamano: 0.45, desde: 13.2, hasta: 25, mar: true},
-      {tipo: 'texto', en: [57.3, 25.2], texto: 'Estrecho de Ormuz', tamano: 20, cursiva: true, desde: 13.6, hasta: 19, v: {tamano: 13}},
+      {tipo: 'texto', en: [57.3, 25.2], texto: 'Estrecho de Ormuz', tamano: 20, cursiva: true, desde: 13.6, hasta: 19, v: {tamano: 13, texto: 'Ormuz', en: [56.3, 25.9]}},
       {tipo: 'cifra', valor: 20, prefijo: '≈ ', sufijo: ' %', etiqueta: 'del petróleo que consume el mundo (EIA, 2024)', posicion: 'derecha', desde: 14.6, hasta: 18.6,
         v: {posicion: 'centro', etiqueta: 'del petróleo mundial (EIA)'}},
       {tipo: 'zona', en: [51.73, 33.72], estilo: 'objetivo', radioKm: 30, desde: 19.6, hasta: 31},
@@ -494,7 +494,7 @@ export const ESCENARIOS = [
       {tipo: 'pais', pais: 'Polonia', epoca: 1938, color: 'neutro', bando: 'Polonia en 1938', desde: 18.4, hasta: 20.8},
       {tipo: 'pais', pais: 'Polonia', epoca: 1945, color: 'comunista_esfera', bando: 'Esfera soviética', desde: 20.8},
       {tipo: 'ruta', puntos: [[14.3, 53.9], [14.6, 52.6], [14.75, 51.6], [14.85, 50.9]], color: 'bloque', discontinua: true, flecha: false, forma: 'recta', trazo: 1.6, desde: 21.4, hasta: 24},
-      {tipo: 'texto', en: [15.4, 53.4], texto: 'Oder-Neisse', tamano: 18, cursiva: true, desde: 21.8, hasta: 24, v: {tamano: 12, en: [16.8, 53.2]}},
+      {tipo: 'texto', en: [15.4, 53.4], texto: 'Oder-Neisse', tamano: 18, cursiva: true, desde: 21.8, hasta: 24, v: {tamano: 12, en: [19.8, 53.7]}},
       {tipo: 'texto', en: [25.6, 52.6], texto: 'Línea Curzon', tamano: 18, cursiva: true, desde: 22.2, hasta: 24, v: {tamano: 12, en: [22.3, 51.3]}},
       {tipo: 'pin', en: [34.16, 44.5], texto: 'Yalta · feb. 1945', color: 'bloque', estilo: 'pulso', desde: 24.4, hasta: 29},
       // Fichas de líder a tamaño 0,25 y más separadas: a tamaño 1, en el plano cercano de Yalta, cada una tapaba media
@@ -738,7 +738,7 @@ export const ESCENARIOS = [
       {tipo: 'ruta', nombre: 'Éxodo por mar', puntos: [[106.85, 20.65], [107.6, 19.6], [108.2, 17.6], [109.6, 15.0], [109.8, 12.6], [109.4, 11.1], [108.0, 10.2], [107.2, 10.25]],
         color: 'occidente_aliado', discontinua: true, flecha: true, forma: 'recta', trazo: 5, movil: 'barco', desde: 19.2, hasta: 25.5, mar: true},
       // En 9:16 el barco iba sin rótulo: nada decía qué era.
-      {tipo: 'texto', en: [109.4, 12.0], texto: 'Éxodo al sur · 1954–55', tamano: 18, desde: 20.2, hasta: 25.5, v: {tamano: 12, texto: 'Éxodo al sur', en: [107.5, 11.6]}},
+      {tipo: 'texto', en: [109.4, 12.0], texto: 'Éxodo al sur · 1954–55', tamano: 18, desde: 20.2, hasta: 25.5, v: {tamano: 12, texto: 'Éxodo al sur', en: [106.3, 11.8]}},
       {tipo: 'pin', en: [106.70, 10.78], texto: 'Saigón', color: 'occidente_aliado', estilo: 'capital', etiqueta: 'halo', desde: 25.6, hasta: 31.3},
       // ↑ Solo en su plano: en 9:16 el plano final aleja y el nombre pisaba «Vietnam del Sur» y Camboya; en 16:9 caía sobre
       // la línea de fuente y bajo el título final.
@@ -954,9 +954,9 @@ export const ESCENARIOS = [
       // Pacto de Varsovia en 1989 (sin Albania, que lo dejó en 1968). La RDA, aparte: entra en la OTAN al reunificarse.
       ...paises(['Polonia', 'Checoslovaquia', 'Hungría', 'Rumania', 'Bulgaria'], 'comunista_aliado', 3.0, {epoca: 1960, bando: 'URSS y Pacto de Varsovia', hasta: 17.2}, 0.08),
       {tipo: 'pais', pais: 'RDA', epoca: 1960, color: 'comunista_aliado', bando: 'URSS y Pacto de Varsovia', desde: 3.4, hasta: 11.4},
-      {tipo: 'texto', en: [12.39, 52.31], texto: 'RDA', tamano: 16, desde: 0, hasta: 6, v: {tamano: 13}},
+      {tipo: 'texto', en: [12.39, 52.31], texto: 'RDA', tamano: 16, desde: 0, hasta: 6, solo: 'h'},  // en 9:16 la RDA queda al borde del primer plano
       {tipo: 'zona', en: [13.4, 52.5], estilo: 'area', radioKm: 14, color: 'occidente_aliado', desde: 6.6, hasta: 11},
-      {tipo: 'texto', en: [13.4, 52.05], texto: 'Cae el Muro', tamano: 20, desde: 7.0, hasta: 11, v: {tamano: 13, texto: 'Cae el Muro'}},
+      {tipo: 'texto', en: [13.4, 52.05], texto: 'Cae el Muro', tamano: 20, desde: 7.0, hasta: 11, v: {tamano: 13, texto: 'Cae el Muro', en: [12.5, 52.0]}},
       {tipo: 'pais', pais: 'RDA', epoca: 1960, color: 'occidente_aliado', bando: 'OTAN', desde: 11.4, hasta: 28},
       {tipo: 'texto', en: [10.6, 50.1], texto: 'Alemania reunificada', tamano: 18, desde: 12.0, hasta: 17, v: {tamano: 12}},
       ...paises(['Polonia', 'Checoslovaquia', 'Hungría', 'Rumania', 'Bulgaria'], 'comunista_esfera', 17.2, {epoca: 1960, bando: 'Antiguo Pacto de Varsovia', hasta: 28}, 0.1),
@@ -1022,7 +1022,7 @@ export const ESCENARIOS = [
       ...paises(['Moldavia', 'Georgia', 'Armenia', 'Azerbaiyán', 'Kazajistán', 'Uzbekistán', 'Turkmenistán', 'Kirguistán', 'Tayikistán'], 'comunista', 1.2,
         {epoca: 1994, bando: 'Unión Soviética', hasta: 28.4}, 0.04),
       {tipo: 'pin', en: [37.62, 55.75], texto: 'Moscú · golpe fallido', color: 'bloque', estilo: 'pulso', desde: 6.6, hasta: 12, v: {texto: 'Moscú'}},  // «Golpe fallido» ya lo dice el texto de abajo
-      {tipo: 'texto', en: [30.5, 51.6], texto: 'Golpe contra Gorbachov', tamano: 20, desde: 7.4, hasta: 12, v: {tamano: 13, texto: 'Golpe fallido', en: [34.0, 52.6]}},
+      {tipo: 'texto', en: [30.5, 51.6], texto: 'Golpe contra Gorbachov', tamano: 20, desde: 7.4, hasta: 12, v: {tamano: 13, texto: 'Golpe fallido', en: [35.8, 53.0]}},
       ...paises(['Estonia', 'Letonia', 'Lituania'], 'comunista_esfera', 12.4, {epoca: 1994, bando: 'Repúblicas ya independientes'}, 0.15),
       {tipo: 'texto', en: [21.2, 57.6], texto: 'Independencia reconocida', tamano: 18, desde: 13.2, hasta: 17, v: {tamano: 12, texto: 'Independientes', en: [25.2, 57.75]}},  // en 23,8° E salía cortado por la izquierda
       ...paises(['Ucrania'], 'comunista_esfera', 17.4, {epoca: 1994, bando: 'Repúblicas ya independientes'}),

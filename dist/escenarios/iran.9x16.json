@@ -543,12 +543,12 @@
    "hasta": 19,
    "oculto": false,
    "tipo": "texto",
-   "nombre": "Estrecho de Ormuz",
+   "nombre": "Ormuz",
    "en": [
-    57.3,
-    25.2
+    56.3,
+    25.9
    ],
-   "texto": "Estrecho de Ormuz",
+   "texto": "Ormuz",
    "tamano": 13,
    "color": "#3E362F",
    "mayusculas": true,

@@ -1707,8 +1707,12 @@ export const revisarProyecto = (p) => {
         }
       }
     }
-    if (!nunca && momentos.length && hasta - desde <= 12 && momentos.filter((t) => seVe(e.en, t, cajaRotulo(e).ancho * 0.4)).length < 0.75 * momentos.length) {
-      // El punto entra pero el rótulo no cabe entero la mayor parte del tiempo («ESTRECHO DE TAIW» al borde de un reel).
+    // El punto entra pero el rótulo no cabe entero la mayor parte del tiempo («ESTRECHO DE TAIW» al borde de un reel).
+    // Solo cuentan los momentos en que su punto está en cuadro: un rótulo largo (> 12 s) que la cámara deja atrás a
+    // propósito no es un corte, pero en los planos donde sí sale tiene que caber (galería 16-10: «RDA», «V Flota» y
+    // otros cortados que el revisor no veía porque duraban más de 12 s o salían cortados solo en parte del vídeo).
+    const enCuadro = nunca ? [] : momentos.filter((t) => seVe(e.en, t));
+    if (enCuadro.length >= 2 && enCuadro.filter((t) => seVe(e.en, t, cajaRotulo(e).ancho * 0.44)).length < 0.75 * enCuadro.length) {
       fallos.push(`El texto «${e.texto}» sale cortado por un lado del cuadro la mayor parte de su vida: acércalo al centro, acórtalo o ` +
         'pártelo en dos líneas.');
     }

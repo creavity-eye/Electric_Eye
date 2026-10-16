@@ -13,6 +13,10 @@ reciente a lo más antiguo.
   pardo (`neutro`) tras la disolución: el rojo desaparece del mapa.
 - Guerra Fría 1991: el nombre «RDA» ya no sigue sobre la Alemania reunificada.
 - En vertical, el rótulo de un pin baja lo justo según el zoom y ya no cae encima del punto.
+- **El revisor ve más rótulos cortados**: ahora mira todos los textos (también los que duran más de 12 s) en los momentos
+  en que su punto está en cuadro, y tolera menos borde. Con eso aparecieron 7 cortes reales en la galería (Malaca,
+  Oder-Neisse, Suez, Ormuz, «Cae el Muro», «Golpe fallido», «Éxodo al sur»), ya corregidos; 0 falsos positivos en las
+  26 piezas.
 
 ## 2026-10-16 · Render más rápido y borrador rápido
 
