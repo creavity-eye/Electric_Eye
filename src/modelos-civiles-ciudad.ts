@@ -1896,7 +1896,17 @@ const mina = () => {
     std('#5E5650', 1), -A * 1.18 + 10, 130, zp);
   barra(g, std('#9EA4A7', 0.5, 0.6), new THREE.Vector3(-A * 1.18 + 30, 30, zp + 40), new THREE.Vector3(-A * 1.18 + 10, 130, zp + 48), 3, 6);
   // Camiones en las bermas (escala real: casi invisibles, como en una foto aérea).
-  const camion = camionMinero();
+  // Camión simplificado (a esta escala ocupa pocos píxeles; el modelo completo multiplicaría por 7 sus triángulos).
+  const camion = (() => {
+    const c = new THREE.Group();
+    const am = std('#E3AE1B', 0.5, 0.2);
+    caja(c, am, 9, 10, 3.2, 0, -1.5, 4.2);
+    caja(c, am, 9.4, 4, 0.3, 0, 5.2, 7.4);
+    caja(c, am, 6, 3, 2.5, 0, 5.5, 2.2);
+    caja(c, std('#6F5A4B', 1), 8, 9, 0.8, 0, -1.8, 7.2);
+    for (const [x, y] of [[-3.6, 4], [3.6, 4], [-3.6, -3.2], [3.6, -3.2]]) poner(c, geoCilX(2, 2.6, 10), std('#222326', 0.9), x, y, 2);
+    return normalizar(c);
+  })();
   // (×1,6 sobre la escala real para que asomen en los planos cercanos.)
   for (let i = 0; i < 7; i++) {
     const t = 0.5 + i * 0.85;
