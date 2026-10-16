@@ -5,11 +5,14 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import './style.css';
 import * as maplibregl from 'maplibre-gl';
 import {buscar, ciudadCercana} from './buscador';
+import {cargarCiudades, type Ciudad, type ModoCiudad, pedidoCiudad, textoPoblacion, vistaCiudad} from './ciudades';
+import {CREDITO_CIUDAD} from './ciudad2d';
 import {ALTO_REFERENCIA, anchoReferencia, CAMPO_VERTICAL, desfaseZoom, INCLINACION_MAXIMA, INCLINACION_POR_DEFECTO, ordenar, vistaEn} from './camara';
-import {precargarModelos} from './modelos3d';
+import {modeloPara, precargarModelos} from './modelos3d';
+import {buscarPiezas, catalogo3d, piezaPorClave, type Pieza3d} from './catalogo3d';
 import {aplicarElementos, borrador, olvidarEstado, precargarGeometrias, precargarImagenes, registrarImagenes} from './capas';
 import {ATRIBUCION_CIUDAD, prepararCiudad3d} from './ciudad3d';
-import {ATRIBUCION, BANDOS, construirEstilo, escalaPuntos, fijarDetalleRelieve, NOMBRES_ESTILO, paletaDe, PALETAS, PALETAS_ATLAS, TIPOGRAFIAS} from './estilos';
+import {admitePlanoCiudad, ATRIBUCION, BANDOS, construirEstilo, escalaPuntos, fijarDetalleRelieve, NOMBRES_ESTILO, paletaDe, PALETAS, PALETAS_ATLAS, TIPOGRAFIAS} from './estilos';
 import {capturarHoja, capturarPNG, datosEnMapa, diagnosticar, exportarVideo, planosAmplios} from './exportar';
 import {aplicarOpticaPrevia, cargarFuentes, pintarDesenfoquePrevia, pintarOverlay} from './overlay';
 import {iniciarChat, verPestaña} from './chat';
@@ -30,7 +33,7 @@ let p: Proyecto = cargarGuardado() ?? proyectoNuevo();
 let t = 0;
 let reproduciendo = false;
 let sel: {tipo: 'kf' | 'el'; id: string} | null = null;
-type Herramienta = 'navegar' | 'pais' | 'territorio' | 'ficha' | 'columna' | 'ruta' | 'pin' | 'texto' | 'zona' | 'titulo' | 'capas';
+type Herramienta = 'navegar' | 'pais' | 'territorio' | 'ficha' | 'pieza' | 'columna' | 'ruta' | 'pin' | 'texto' | 'zona' | 'titulo' | 'capas';
 let herramienta: Herramienta = 'navegar';
 let puntosRuta: LonLat[] = [];
 const historia: string[] = [];
@@ -186,8 +189,9 @@ const atribucionDe = (id: EstiloId, o: OpcionesEstilo) => {
   if (o.relieve || o.terreno3d || id === 'realista') a.push(ATRIBUCION.terreno);
   if (id === 'satelite') a.push(ATRIBUCION.satelite);
   if (id === 'luces') a.push(ATRIBUCION.luces);
-  if (id === 'calles') a.push(ATRIBUCION.calles);
-  if (o.ciudad3d && id !== 'calles') a.push(ATRIBUCION_CIUDAD);
+  // Calles de OpenStreetMap (estilo calles, plano de ciudad 2D o ciudad 3D): una sola atribución aunque vayan juntos.
+  if (id === 'calles' || (o.ciudad && admitePlanoCiudad(id))) a.push(ATRIBUCION.calles);
+  else if (o.ciudad3d) a.push(ATRIBUCION_CIUDAD);
   return 'Datos: ' + a.join(' · ');
 };
 
@@ -576,7 +580,109 @@ const boton = (txt: string, fn: () => void, clase = '') => {
 
 const ICONOS_FICHA = ['🪖', '✈️', '🚢', '🚀', '💥', '⚓', '☢️', '⭐', '🛢️', '🏭', '⚔️', '🏛️'];
 
+// ── Selector del catálogo 3D (src/catalogo3d.ts) ────────────────────────────────────
+const ORDEN_FAMILIA: Record<string, number> = {militar: 0, civil: 1, monumento: 2};
+const NOMBRE_FAMILIA: Record<string, string> = {militar: 'Militar', civil: 'Civil', monumento: 'Monumentos'};
+/** Posición real de un monumento (el catálogo la toma del registro de la ciudad 3D, src/hitos-registro.ts). */
+const sitioReal = (p: Pieza3d): [number, number] | undefined => p.en;
+const describirPieza = (p: Pieza3d) => [
+  p.nombre,
+  p.metros ? `${p.metros.map((m) => +m.toFixed(1)).join(' × ')} m` : '',
+  p.origen ? `origen ${p.origen}` : '',
+  p.paises.length ? `usan: ${p.paises.slice(0, 10).join(', ')}${p.paises.length > 10 ? '…' : ''}` : '',
+  p.pintura ? 'pintura del país' : p.generica ? 'color del bando' : '',
+  p.ciudad ? `${p.ciudad}` : '',
+  p.nota ?? '',
+].filter(Boolean).join(' · ');
+
+/**
+ * Selector de modelo 3D: búsqueda (nombre, sinónimo, país o tipo: «F-35», «Irán», «portaaviones») y lista agrupada por
+ * familia (militar por tipo, con el país de origen; civil; monumentos). `valor` es lo que guarda el elemento (clave,
+ * nombre o sinónimo); si no es ninguna pieza, lo dice. `filtro` limita las piezas (p. ej. solo lo que vuela).
+ */
+const selectorModelo = (etq: string, valor: string | undefined, set: (clave: string | undefined) => void,
+  o: {vacio?: string; filtro?: (p: Pieza3d) => boolean} = {}) => {
+  const cont = el('div', {className: 'selector-modelo'});
+  const q = el('input', {type: 'search', placeholder: 'Buscar: F-35, Shahed, Irán, portaaviones, Burj…'});
+  const lista = el('select', {size: 9});
+  const estado = el('p', {className: 'ayuda'});
+  const actual = valor ? modeloPara(valor) : null;
+  const pieza = piezaPorClave(actual);
+  estado.textContent = !valor ? (o.vacio ?? '') : pieza ? describirPieza(pieza)
+    : actual ? `Pieza genérica «${actual}».` : `⚠ «${valor}» no es ninguna pieza del catálogo 3D: se ve la figura plana.`;
+  if (valor && !actual) estado.classList.add('aviso-plano');
+  const pintar = () => {
+    lista.innerHTML = '';
+    if (o.vacio) lista.append(el('option', {value: '', textContent: `— ${o.vacio} —`, selected: !actual}));
+    const texto = q.value.trim();
+    const piezas = (texto ? buscarPiezas({texto}) : catalogo3d()).filter((x) => !o.filtro || o.filtro(x));
+    const grupos = new Map<string, Pieza3d[]>();
+    const orden = texto ? piezas : [...piezas].sort((a, b) => (ORDEN_FAMILIA[a.familia] - ORDEN_FAMILIA[b.familia]));
+    for (const x of orden) {
+      const g = texto ? 'Resultados' : `${NOMBRE_FAMILIA[x.familia]} · ${x.grupo}`;
+      grupos.set(g, [...(grupos.get(g) ?? []), x]);
+    }
+    for (const [g, xs] of grupos) {
+      const og = el('optgroup', {label: g});
+      if (!texto) xs.sort((a, b) => (a.origen ?? '').localeCompare(b.origen ?? '') || a.nombre.localeCompare(b.nombre, 'es'));
+      for (const x of xs) {
+        og.append(el('option', {value: x.clave, selected: x.clave === actual,
+          textContent: `${x.nombre}${x.origen && x.familia === 'militar' ? ` — ${x.origen}` : x.ciudad ? ` — ${x.ciudad}` : ''}`}));
+      }
+      lista.append(og);
+    }
+    if (!lista.options.length) lista.append(el('option', {value: '', textContent: 'Nada con ese nombre', disabled: true}));
+  };
+  q.addEventListener('input', pintar);
+  lista.addEventListener('change', () => {
+    cambio(() => set(lista.value || undefined), true);
+    renderInspector();
+  });
+  pintar();
+  cont.append(q, lista, estado);
+  return campo(etq, cont);
+};
+
+/** Campo de país (ISO-3) para la pintura de una pieza del arsenal por país. */
+const cPais = (etq: string, v: string | undefined, set: (s: string | undefined) => void) =>
+  cTexto(etq, v ?? '', (s) => set(s.trim().toUpperCase().slice(0, 3) || undefined), true);
+
+/** Unidad 3D de una ficha: modelo, pintura del país y, si es un monumento, su sitio real. */
+function controlesUnidad(e: Extract<Elemento, {tipo: 'pin'}>): HTMLElement[] {
+  const p = piezaPorClave(modeloPara(e.icono));
+  const sitio = p?.familia === 'monumento' ? sitioReal(p) : undefined;
+  return [
+    selectorModelo('Modelo 3D', e.icono, (clave) => {
+      e.icono = clave ?? 'barco';
+      const n = piezaPorClave(clave);
+      if (n) {
+        e.nombre = n.nombre;
+        if (n.pintura && !e.pais && n.origen) e.pais = n.origen;
+        if (n.familia === 'monumento' && n.rumbo != null) e.rumbo = n.rumbo;
+      }
+    }),
+    ...(p?.pintura ? [cPais(`País de la pintura (ISO-3; usan: ${p.paises.slice(0, 6).join(', ')}${p.paises.length > 6 ? '…' : ''})`,
+      e.pais, (s) => (e.pais = s))] : []),
+    fila(
+      cNum('Rumbo (°)', e.rumbo ?? 0, (n) => (e.rumbo = ((n % 360) + 360) % 360), {paso: 5}),
+      cNum('Tamaño', e.tamano ?? 1, (n) => (e.tamano = Math.max(0.2, Math.min(4, n))), {min: 0.2, max: 4, paso: 0.1}),
+    ),
+    ...(sitio ? [boton(`Llevar a su sitio real (${p!.ciudad ?? ''})`, () => {
+      cambio(() => (e.en = [sitio[0], sitio[1]]), true);
+      map.flyTo({center: sitio, zoom: Math.max(map.getZoom(), 5)});
+      renderInspector();
+    })] : []),
+  ];
+}
+
 function controlesFicha(e: Extract<Elemento, {tipo: 'pin'}>): HTMLElement[] {
+  const forma = cSelect('Forma', e.forma ?? 'hexagono', [['hexagono', 'Ficha hexagonal'], ['peana', 'Peana'], ['unidad', 'Unidad 3D (modelo del catálogo)']],
+    (v) => {
+      e.forma = v;
+      if (v === 'unidad' && !modeloPara(e.icono)) e.icono = 'avion';
+      queueMicrotask(renderInspector);
+    });
+  if (e.forma === 'unidad') return [forma, ...controlesUnidad(e)];
   const iconos = el('div', {className: 'colores'});
   for (const ic of ICONOS_FICHA) {
     const b = el('button', {className: 'emoji' + (e.icono === ic && !e.imagen ? ' activo' : ''), textContent: ic});
@@ -604,6 +710,7 @@ function controlesFicha(e: Extract<Elemento, {tipo: 'pin'}>): HTMLElement[] {
     renderInspector();
   });
   return [
+    forma,
     campo('Icono (silueta)', iconos),
     cTexto('…o texto corto', e.icono ?? '', (s) => (e.icono = s.slice(0, 4))),
     campo('…o imagen (retrato, logo)', archivo),
@@ -716,6 +823,15 @@ function renderInspector() {
         fila(cNum('Grosor', e.grosor, (n) => (e.grosor = n), {min: 1, max: 30, paso: 0.5}), cNum('Tiempo de trazo (s)', e.trazo, (n) => (e.trazo = Math.max(0, n)), {min: 0, paso: 0.1})),
         cSelect('Forma', e.forma, [['recta', 'Recta (sigue los puntos)'], ['arco', 'Arco (curva de flecha)'], ['geodesica', 'Geodésica (gran círculo)']], (v) => (e.forma = v)),
         fila(cCheck('Discontinua', e.discontinua, (b) => (e.discontinua = b)), cCheck('Flecha', e.flecha, (b) => (e.flecha = b))),
+        selectorModelo('Unidad que viaja (modelo 3D)', e.movil, (clave) => {
+          e.movil = clave;
+          const n = piezaPorClave(clave);
+          if (n?.pintura && !e.paisMovil && n.origen) e.paisMovil = n.origen;
+        }, {vacio: 'Ninguna', filtro: (x) => x.familia !== 'monumento'}),
+        ...(e.movil && piezaPorClave(modeloPara(e.movil))?.pintura
+          ? [fila(cPais('País de la pintura (ISO-3)', e.paisMovil, (s) => (e.paisMovil = s)),
+            cNum('Tamaño de la unidad', e.tamanoMovil ?? 1, (n) => (e.tamanoMovil = Math.max(0.2, Math.min(4, n))), {min: 0.2, paso: 0.1}))]
+          : []),
         el('p', {className: 'ayuda', textContent: `${e.puntos.length} puntos.`}),
       );
       break;
@@ -779,6 +895,14 @@ function renderInspector() {
         cColor('Color del bando', e.color, (s) => (e.color = s)),
         fila(cNum('Vuelo (s)', e.duracion, (n) => (e.duracion = Math.max(0.5, n)), {min: 0.5, paso: 0.5}),
           cNum('Tamaño', e.tamano, (n) => (e.tamano = Math.max(0.2, n)), {min: 0.2, paso: 0.1})),
+        ...(['balistico', 'crucero', 'interceptado'].includes(e.modo) ? [
+          selectorModelo('Proyectil (modelo 3D)', e.modelo, (clave) => {
+            e.modelo = clave;
+            const n = piezaPorClave(clave);
+            if (n?.pintura && !e.pais && n.origen) e.pais = n.origen;
+          }, {vacio: 'Cohete genérico', filtro: (x) => x.vuela && (x.tipo === 'misil' || x.tipo === 'dron')}),
+          ...(e.modelo && piezaPorClave(modeloPara(e.modelo))?.pintura ? [cPais('País de la pintura (ISO-3)', e.pais, (s) => (e.pais = s))] : []),
+        ] : []),
         el('p', {className: 'ayuda', textContent: 'Origen, destino, defensa y apogeo se fijan desde el chat o el JSON del proyecto.'}),
       );
       break;
@@ -1114,6 +1238,7 @@ function renderOpciones() {
     chk('Desenfoque de movimiento (render ×3)', 'desenfoqueMovimiento'),
     chk('Piezas en 3D (unidades, fichas, peanas)', 'modelos3d', false),
     chk('Ciudades', 'ciudades'),
+    chk('Plano de ciudad (calles OSM al acercarse)', 'ciudad'),
     chk('Ríos', 'rios'),
     chk('Mares', 'mares'),
     chk('Provincias', 'provincias'),
@@ -1162,6 +1287,7 @@ const HERRAMIENTAS: [Herramienta, string, string, string][] = [
   ['pais', '▦', 'País', 'Haz clic en un país para resaltarlo desde el tiempo actual.'],
   ['territorio', '◧', 'Frente', 'Haz clic en un país: el color avanzará sobre él como un frente (control territorial).'],
   ['ficha', '⬢', 'Ficha', 'Haz clic para plantar una ficha hexagonal de pie (soldado, avión, barco, retrato…).'],
+  ['pieza', '✈', 'Pieza 3D', 'Haz clic para poner un modelo 3D (arsenal por país, civil o monumento) y elígelo en el inspector: búscalo por nombre, país o tipo.'],
   ['columna', '▮', '3D', 'Haz clic para levantar una columna 3D (cifras, presencia, producción). Inclina la cámara para verla.'],
   ['ruta', '➝', 'Ruta', 'Haz clic para añadir puntos. Doble clic o Intro para terminar. Esc para cancelar.'],
   ['pin', '◉', 'Pin', 'Haz clic donde quieras el pin. Toma el nombre de la ciudad más cercana.'],
@@ -1295,6 +1421,10 @@ map.on('click', async (ev) => {
       nuevo({tipo: 'pin', nombre: 'Ficha', en, texto: '', color: BANDOS.aliado, estilo: 'ficha', etiqueta: 'ninguna', icono: '🪖',
         fondo: 'color', tamano: 1, desde: t0, hasta: null, fundido: 0.2});
       break;
+    case 'pieza':
+      nuevo({tipo: 'pin', nombre: 'Pieza 3D', en, texto: '', color: BANDOS.aliado, estilo: 'ficha', etiqueta: 'ninguna', icono: 'avion',
+        forma: 'unidad', rumbo: Math.round(((map.getBearing() % 360) + 360) % 360), tamano: 1, desde: t0, hasta: null, fundido: 0.2});
+      break;
   }
 });
 map.on('dblclick', () => {
@@ -1373,6 +1503,104 @@ inpBuscar.addEventListener('keydown', (e) => {
   if (e.key === 'Enter') ($('resultados').firstElementChild as HTMLElement | null)?.click();
 });
 
+// ── Ciudad: catálogo de 100 ciudades (src/ciudades.ts) ──────────────────────────────
+// Elegir una vuela a su encuadre: en «Plano 2D» enciende el plano de ciudad (src/ciudad2d.ts) y apaga la 3D; en «3D»
+// enciende además la ciudad 3D (src/ciudad3d.ts: edificios y monumentos) y vuela a escala de calle. Al estilo 'calles'
+// y al satélite no se les superpone el plano 2D (ya llevan calles o foto); la 3D sí va sobre ellos.
+const selCiudad = $<HTMLSelectElement>('ciudad-sel');
+let modoCiudad: ModoCiudad = '2d';
+const botonModo = {'2d': $<HTMLButtonElement>('ciudad-2d'), '3d': $<HTMLButtonElement>('ciudad-3d')};
+const marcarModo = (m: ModoCiudad) => {
+  modoCiudad = m;
+  botonModo['2d'].classList.toggle('activo', m === '2d');
+  botonModo['3d'].classList.toggle('activo', m === '3d');
+};
+let catalogoCiudades: Ciudad[] = [];
+void cargarCiudades().then((cs) => {
+  catalogoCiudades = cs;
+  for (const c of [...cs].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'))) {
+    selCiudad.append(el('option', {value: c.id, textContent: c.nombre}));
+  }
+  sincronizarCiudad();
+}).catch(() => {
+  selCiudad.disabled = true;
+  $('ciudad-info').textContent = 'No pude cargar el catálogo de ciudades.';
+});
+/** Lleva el editor a la ciudad en el modo pedido: opciones del estilo, atribución de OSM y vuelo al encuadre. */
+const irACiudad = (c: Ciudad, modo: ModoCiudad) => {
+  marcarModo(modo);
+  selCiudad.value = c.id;
+  const tres = modo === '3d';
+  const plano = admitePlanoCiudad(p.estilo);
+  if (Boolean(p.opciones.ciudad3d) !== tres || (plano && !p.opciones.ciudad)) {
+    cambio(() => {
+      if (plano) p.opciones.ciudad = true;
+      p.opciones.ciudad3d = tres;
+      // Los datos de OpenStreetMap piden atribución también en el vídeo.
+      if (!/openstreetmap/i.test(p.fuente ?? '')) p.fuente = [p.fuente, CREDITO_CIUDAD].filter(Boolean).join(' · ');
+    });
+    renderOpciones();
+    recargarEstilo();
+  }
+  const v = vistaCiudad(c, modo);
+  map.flyTo({center: v.centro, zoom: v.zoom + desfase(), bearing: v.rumbo, pitch: v.inclinacion, speed: 1.4, essential: true});
+  mostrarCiudad(c, modo);
+};
+/** Ciudad que pide quien carga el proyecto (el chat): manda sobre la que se deduce de la cámara. */
+let ciudadPedida: {id?: string; modo?: ModoCiudad} | null = null;
+/** Selector, botones de modo e información de la ciudad, sin tocar el proyecto ni la cámara. */
+const mostrarCiudad = (c: Ciudad | null, modo: ModoCiudad) => {
+  marcarModo(modo);
+  selCiudad.value = c?.id ?? '';
+  if (!c) {
+    $('ciudad-info').textContent = '';
+    return;
+  }
+  const con3d = c.hitos.filter((h) => h.clave3d).map((h) => h.nombre);
+  $('ciudad-info').textContent = [textoPoblacion(c.poblacion), `Hitos: ${c.hitos.map((h) => h.nombre).join(', ')}`,
+    modo === '3d' && con3d.length ? `En el registro 3D: ${con3d.join(', ')}` : '', c.aviso_coordenadas ?? ''].filter(Boolean).join(' · ');
+};
+/**
+ * Pone el selector de ciudad de acuerdo con el proyecto cuando lo cambia otro (el chat con la herramienta ciudad(), abrir
+ * un proyecto): la ciudad que diga `id` o, si no, la del catálogo más cercana (< 60 km) al centro de la cámara en el
+ * cabezal, si el plano de ciudad o la ciudad 3D están encendidos; si no lo están, el selector vuelve a «Ir a una ciudad…».
+ */
+const sincronizarCiudad = (pedido?: {id?: string; modo?: ModoCiudad}) => {
+  if (!catalogoCiudades.length) return;
+  const modo: ModoCiudad = pedido?.modo ?? (p.opciones.ciudad3d ? '3d' : '2d');
+  let c = pedido?.id ? catalogoCiudades.find((x) => x.id === pedido.id) ?? null : null;
+  if (!c && (p.opciones.ciudad || p.opciones.ciudad3d)) {
+    const v = vistaEn(p.camara, t, anchoMarco());
+    const centro = v?.centro ?? [map.getCenter().lng, map.getCenter().lat];
+    const km = (a: LonLat) => Math.hypot((a[0] - centro[0]) * 111.32 * Math.cos((centro[1] * Math.PI) / 180), (a[1] - centro[1]) * 110.57);
+    const cerca = [...catalogoCiudades].sort((a, b) => km(a.centro) - km(b.centro))[0];
+    c = cerca && km(cerca.centro) < 60 ? cerca : null;
+  }
+  mostrarCiudad(c, modo);
+};
+selCiudad.addEventListener('change', async () => {
+  const c = (await cargarCiudades()).find((x) => x.id === selCiudad.value);
+  if (c) irACiudad(c, modoCiudad);
+});
+for (const m of ['2d', '3d'] as const) {
+  botonModo[m].addEventListener('click', async () => {
+    const c = (await cargarCiudades()).find((x) => x.id === selCiudad.value);
+    if (c) irACiudad(c, m);
+    else marcarModo(m);
+  });
+}
+// «plano de París», «Tokio en 3D» en el buscador: si nombra una ciudad del catálogo, Intro la abre en ese modo.
+// Va en captura y con el catálogo ya cargado (síncrono): así frena el Intro del buscador de lugares.
+inpBuscar.addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter' || !catalogoCiudades.length) return;
+  const pedido = pedidoCiudad(catalogoCiudades, inpBuscar.value);
+  // Solo si el texto pide un plano o 3D: «París» a secas sigue siendo una búsqueda de lugar.
+  if (!pedido || !/\b(?:plano|mapa|callejero|3\s*d|tres\s+dimensiones|edificios)\b/i.test(inpBuscar.value)) return;
+  e.stopImmediatePropagation();
+  $('resultados').innerHTML = '';
+  irACiudad(pedido.ciudad, pedido.modo);
+}, {capture: true});
+
 // ── Proyecto: nuevo, abrir, guardar, formato ──────────────────────────────────────
 function cargarProyecto(np: Proyecto, registrar = true) {
   if (reproduciendo) alternarPlay(); // abrir otro proyecto (Demo, Abrir, Trabajos) no debe seguir reproduciendo
@@ -1381,6 +1609,11 @@ function cargarProyecto(np: Proyecto, registrar = true) {
   p = np;
   sel = null;
   t = Math.min(t, p.duracion);
+  // Selector de ciudad de acuerdo con el proyecto nuevo (tras la evaluación del módulo: puede llamarse al arrancar).
+  queueMicrotask(() => {
+    sincronizarCiudad(ciudadPedida ?? undefined);
+    ciudadPedida = null;
+  });
   sincronizarCabecera();
   renderEstilos();
   renderOpciones();
@@ -1768,6 +2001,8 @@ iniciarPuente(async (accion, d) => {
       if (d.estiloNuevo || !(d.proyecto as Partial<Proyecto>).opciones) {
         Object.assign(np.opciones, OPCIONES_DE_ESTILO[np.estilo] ?? {}, (d.opciones as object) ?? {});
       }
+      // El chat cambió de ciudad (herramienta ciudad()): el selector del editor la enseña.
+      ciudadPedida = (d.ciudad as {id?: string; modo?: ModoCiudad} | undefined) ?? null;
       cargarProyecto(np);
       await estiloCargando;
       await asegurarRecursos();

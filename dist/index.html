@@ -6,10 +6,10 @@
   <title>Electric Eye</title>
   <link rel="icon" id="favicon" type="image/svg+xml" href="marca/logo.svg" />
   <link rel="apple-touch-icon" href="marca/apple-touch-icon.png" />
-  <script type="module" crossorigin src="./assets/editor-CtVfmYsR.js"></script>
-  <link rel="modulepreload" crossorigin href="./assets/exportar-B3_T__Qm.js">
+  <script type="module" crossorigin src="./assets/editor-Bj1-kEFC.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/exportar-DeskPnML.js">
   <link rel="stylesheet" crossorigin href="./assets/exportar-RZO-t2LB.css">
-  <link rel="stylesheet" crossorigin href="./assets/editor-Dc8IX1CK.css">
+  <link rel="stylesheet" crossorigin href="./assets/editor-C_uM9WTI.css">
 </head>
 <body>
   <header class="barra">
@@ -63,6 +63,17 @@
       <h3>Buscar lugar</h3>
       <input id="buscar" placeholder="País, ciudad, mar…" autocomplete="off" />
       <ul id="resultados" class="resultados"></ul>
+    </section>
+    <section>
+      <h3>Ciudad</h3>
+      <div class="segmento ciudad-modo" role="group" aria-label="Plano 2D o ciudad 3D">
+        <button id="ciudad-2d" class="activo" title="Plano de ciudad: calles, ríos, parques, puentes y nombres de OpenStreetMap con los colores del estilo">Plano 2D</button>
+        <button id="ciudad-3d" title="Ciudad 3D: edificios de OpenStreetMap con su altura y monumentos 3D (a escala de calle, zoom 15)">3D</button>
+      </div>
+      <select id="ciudad-sel" title="Vuela a una de las 100 ciudades del catálogo y enciende el plano de ciudad (2D) o la ciudad 3D. En «Buscar lugar» vale también «plano de París» o «Tokio en 3D»">
+        <option value="">Ir a una ciudad…</option>
+      </select>
+      <p id="ciudad-info" class="ayuda"></p>
     </section>
     <section>
       <h3>Estilo</h3>

@@ -1,0 +1,485 @@
+// Catálogo único de piezas 3D: todo lo que el mapa sabe construir, con su nombre en español, su familia, su país de
+// origen y sus usuarios, sus medidas reales, el tamaño con que se ve en el mapa, si vuela o navega y los nombres
+// con que se la puede pedir (comunes, en español y en inglés). Lo usan:
+//   · src/modelos3d.ts — registra cada pieza en CONSTRUCTORES (con la pintura del país, `pais`) y toma de aquí el
+//     tamaño, la altura de vuelo y si es naval.
+//   · src/main.ts — el selector de modelo del editor (agrupado por familia, con búsqueda).
+//   · servidor/catalogo3d.json — la copia para el chat y el MCP, generada desde este archivo por
+//     scripts/generar-catalogo3d.mjs (se regenera sola en `npm run build` y al arrancar el MCP si está vieja).
+//
+// ── Cómo añadir una familia ──────────────────────────────────────────────────────────
+// Una línea en FAMILIAS (más abajo), con el adaptador que corresponda al formato del módulo:
+//   armas(ARMAS_XXX, 'Etiqueta')                     Record<string, Arma> ({nombre, tipo, origen, paises, metros, crear(pais)})
+//   monumentos(MONUMENTOS_XXX, 'Región')             Record<string, {nombre, ciudad, metros, crear, en?, rumbo?}>
+//   civiles(XXX, 'Grupo', {nombres, tamanos, ...})   Record<string, () => THREE.Group> o de objetos {nombre, crear, metros?}
+// y su import arriba. Nada más: el editor, el render y (tras `npm run build`) el chat la conocen. Opcional: sinónimos
+// propios en SINONIMOS (por clave) o en un campo `sinonimos: string[]` de cada pieza; la posición real de un monumento
+// sale del registro de la ciudad 3D (src/hitos-registro.ts: añádelo allí si falta) o de su campo `en`. Las claves deben ser únicas en todo el catálogo: si una nueva
+// coincide con otra ya registrada, la primera manda y la consola lo avisa (y el generador falla).
+// Prioridad de nombres: clave exacta > nombres y sinónimos de piezas de país > los de las genéricas (color del bando).
+// Así, al llegar un F-35 propio (ARMAS_AVIONES_OCCIDENTE), basta darle en SINONIMOS los nombres 'f-35', 'f-35i', 'adir'
+// para que ganen al caza genérico `avion`, que hoy los atiende.
+import type * as THREE from 'three';
+import {ARMAS_MISILES} from './armas-misiles';
+import {ARMAS_BLINDADOS} from './armas-blindados';
+import {ARMAS_BUQUES} from './armas-buques';
+import {ARMAS_AVIONES_ORIENTE} from './armas-aviones-oriente';
+import {ARMAS_AVIONES_OCCIDENTE} from './armas-aviones-occidente';
+import {MONUMENTOS_AA} from './monumentos-asia-africa';
+import {ALTURA_CIVIL_CIUDAD, CIVILES_CIUDAD, NOMBRES_CIVIL_CIUDAD, TAMANO_CIVIL_CIUDAD} from './modelos-civiles-ciudad';
+import {animarEnergia, ENERGIA, MARINAS_ENERGIA, NOMBRES_ENERGIA, TAMANO_RELATIVO_ENERGIA} from './modelos-civiles-energia';
+import {CIVILES_TRANSPORTE, MEDIDAS_CIVIL, NOMBRES_CIVIL, TAMANO_RELATIVO_CIVIL} from './modelos-civiles-transporte';
+import {NUEVOS, TAMANO_NUEVOS} from './modelos-nuevos';
+import {REALES, TAMANO_RELATIVO} from './modelos-reales';
+import {claveHito, HITOS} from './hitos-registro';
+// Familias que están terminando otros equipos: descomentar el import y su línea en FAMILIAS.
+// import {MONUMENTOS_AE} from './monumentos-america-europa';
+// import {KIT_URBANO} from './kit-urbano';
+
+export type TipoArma = 'avion' | 'helicoptero' | 'blindado' | 'buque' | 'submarino' | 'misil' | 'defensa' | 'lanzador' | 'dron';
+export type Familia = 'militar' | 'civil' | 'monumento';
+
+export type Pieza3d = {
+  clave: string;
+  nombre: string;
+  familia: Familia;
+  /** Militar: el tipo de arma. Civil y monumentos: el grupo de su módulo ('energia', 'transporte'…). */
+  tipo: string;
+  /** Rótulo del grupo en el selector del editor ('Aviones de combate', 'Energía', 'Asia y Oriente Medio'…). */
+  grupo: string;
+  /** País que la fabrica (ISO-3), si aplica. */
+  origen?: string;
+  /** Países que la usan (ISO-3). Vacío = genérica o civil. */
+  paises: string[];
+  /** [largo, ancho, alto] reales en metros, si se conocen. */
+  metros?: [number, number, number];
+  /** Tamaño relativo en el mapa (1 ≈ unos 70 px de largo; caza 0,62, destructor 1,1, portaaviones 1,45). */
+  tam: number;
+  vuela: boolean;
+  naval: boolean;
+  /** Altura de vuelo en largos de la pieza (0 = en tierra o en el agua). */
+  altura: number;
+  /** true si `crear(pais)` cambia la pintura según el país (arsenal por país). */
+  pintura: boolean;
+  /** Genérica con el color del bando (src/modelos-reales.ts): pierde ante una pieza de país con el mismo sinónimo. */
+  generica?: boolean;
+  /** Monumentos: posición real [lon, lat], ciudad y rumbo de su eje. */
+  en?: [number, number];
+  ciudad?: string;
+  rumbo?: number;
+  /** Aclaración que el chat debe conocer (p. ej. «Kheibar usa el modelo del Fateh-110»). */
+  nota?: string;
+  sinonimos: string[];
+  crear: (pais?: string, color?: string) => THREE.Group;
+  /** Animación propia (rotores, balizas…) en el instante t (s). */
+  animar?: (o: THREE.Object3D, t: number) => void;
+};
+
+// ── Tamaño en el mapa a partir de las medidas reales ─────────────────────────────────
+// Las piezas se ven con un tamaño en pantalla (unos 70 px × tam), no a escala de mundo: un caza de 16 m sería un
+// punto junto a un país. La escala real se conserva comprimida (potencia < 1) y anclada en las piezas de siempre:
+// un portaaviones queda mayor que un destructor, este que un caza, y un monumento crece con su altura.
+const acotar = (x: number, a: number, b: number) => Math.round(Math.min(b, Math.max(a, x)) * 100) / 100;
+const TAM_TIPO: Record<string, [ref: number, tam: number, exp: number, min: number, max: number]> = {
+  avion: [15.7, 0.62, 0.5, 0.45, 1.25], // F-35 de modelos-reales: 0,62
+  helicoptero: [17.7, 0.7, 0.5, 0.45, 0.9],
+  dron: [11, 0.5, 0.4, 0.35, 0.8],
+  blindado: [9.8, 0.8, 0.4, 0.55, 1.0], // Abrams: 0,8
+  lanzador: [10, 0.8, 0.4, 0.55, 1.25],
+  defensa: [10, 0.8, 0.4, 0.55, 1.15],
+  buque: [155, 1.1, 0.45, 0.75, 1.55], // Arleigh Burke: 1,1; Nimitz (333 m): 1,45
+  submarino: [115, 0.95, 0.45, 0.7, 1.2], // Virginia: 0,95
+  misil: [5.6, 0.5, 0.35, 0.4, 0.9], // Tomahawk: 0,5
+  monumento: [300, 1.3, 0.35, 0.7, 2.2],
+  civil: [20, 0.8, 0.3, 0.45, 1.9],
+};
+/** Tamaño relativo de una pieza por su tipo y sus metros (largo; en monumentos, la dimensión mayor). */
+export const tamPorMetros = (tipo: string, metros?: [number, number, number]) => {
+  const [ref, base, exp, min, max] = TAM_TIPO[tipo] ?? TAM_TIPO.civil;
+  if (!metros) return base;
+  const m = tipo === 'monumento' ? Math.max(...metros) : metros[0];
+  return acotar(base * Math.pow(Math.max(0.1, m) / ref, exp), min, max);
+};
+
+/** Altura de vuelo (en largos) por tipo: la de las piezas genéricas de src/modelos3d.ts. */
+const ALTURA_TIPO: Record<string, number> = {avion: 0.75, helicoptero: 0.4, dron: 0.45, misil: 0.55};
+
+const GRUPO_ARMA: Record<string, string> = {
+  avion: 'Aviones', helicoptero: 'Helicópteros', dron: 'Drones', blindado: 'Blindados y carros', buque: 'Buques',
+  submarino: 'Submarinos', misil: 'Misiles', defensa: 'Defensa antiaérea', lanzador: 'Lanzadores de misiles',
+};
+
+// ── Adaptadores (uno por formato de módulo) ──────────────────────────────────────────
+
+type Arma = {nombre: string; tipo: string; origen: string; paises: string[]; metros: [number, number, number];
+  crear: (pais?: string) => THREE.Group; sinonimos?: string[]};
+
+/** Arsenal por país (API Arma): la pintura sale de `crear(pais)`. */
+const armas = (lista: Record<string, Arma>, _etiqueta: string): Pieza3d[] => Object.entries(lista).map(([clave, a]): Pieza3d => {
+  const vuela = a.tipo === 'avion' || a.tipo === 'helicoptero' || a.tipo === 'misil' || a.tipo === 'dron';
+  return {clave, nombre: a.nombre, familia: 'militar', tipo: a.tipo, grupo: GRUPO_ARMA[a.tipo] ?? a.tipo, origen: a.origen,
+    paises: a.paises, metros: a.metros, tam: tamPorMetros(a.tipo, a.metros), vuela, naval: a.tipo === 'buque' || a.tipo === 'submarino',
+    altura: vuela ? ALTURA_TIPO[a.tipo] ?? 0.55 : 0, pintura: true, sinonimos: a.sinonimos ?? [],
+    crear: (pais) => a.crear(pais ?? a.origen)};
+});
+
+type Monumento = {nombre: string; ciudad: string; metros: [number, number, number]; crear: () => THREE.Group;
+  en?: [number, number]; rumbo?: number; pais?: string; sinonimos?: string[]};
+
+/** Monumentos: escala por su tamaño real y posición real (la del módulo o la del registro de src/hitos-registro.ts). */
+const monumentos = (lista: Record<string, Monumento>, region: string): Pieza3d[] => Object.entries(lista).map(([clave, m]): Pieza3d => {
+  const k = claveHito(clave);
+  const h = k ? HITOS[k] : undefined;
+  return {clave, nombre: m.nombre, familia: 'monumento', tipo: 'monumento', grupo: region, paises: [], metros: m.metros,
+    origen: m.pais ?? PAIS_CIUDAD[m.ciudad], tam: tamPorMetros('monumento', m.metros), vuela: false, naval: false, altura: 0,
+    pintura: false, en: m.en ?? h?.en, rumbo: m.rumbo ?? h?.rumbo ?? 0, ciudad: m.ciudad, sinonimos: m.sinonimos ?? [],
+    crear: () => m.crear()};
+});
+
+type OpcionesCivil = {
+  nombres?: Record<string, string>; tamanos?: Record<string, number>; medidas?: Record<string, [number, number, number]>;
+  alturas?: Record<string, number>; marinas?: Set<string>; animar?: (o: THREE.Object3D, t: number) => void; tipo?: string;
+};
+type Civil = (() => THREE.Group) | {nombre?: string; crear: () => THREE.Group; metros?: [number, number, number]; tam?: number;
+  naval?: boolean; altura?: number; sinonimos?: string[]};
+
+/** Piezas civiles: constructores sin país (o {nombre, crear, metros}), con sus tablas de nombres y tamaños. */
+const civiles = (lista: Record<string, Civil>, grupo: string, o: OpcionesCivil = {}): Pieza3d[] =>
+  Object.entries(lista).map(([clave, c]): Pieza3d => {
+    const obj = typeof c === 'function' ? {crear: c} : c;
+    const metros = obj.metros ?? o.medidas?.[clave];
+    const altura = obj.altura ?? o.alturas?.[clave] ?? 0;
+    return {clave, nombre: obj.nombre ?? o.nombres?.[clave] ?? clave, familia: 'civil', tipo: o.tipo ?? grupo.toLowerCase(), grupo,
+      paises: [], metros, tam: obj.tam ?? o.tamanos?.[clave] ?? tamPorMetros('civil', metros), vuela: altura > 0,
+      naval: obj.naval ?? o.marinas?.has(clave) ?? false, altura, pintura: false, sinonimos: obj.sinonimos ?? [],
+      crear: () => obj.crear(), ...(o.animar ? {animar: o.animar} : {})};
+  });
+
+// ── Piezas genéricas de siempre (color del bando) ────────────────────────────────────
+const GENERICAS: Record<string, {nombre: string; tipo: TipoArma | 'mercante'; origen?: string; metros?: [number, number, number]}> = {
+  portaaviones: {nombre: 'Portaaviones (clase Nimitz)', tipo: 'buque', origen: 'USA', metros: [333, 77, 60]},
+  destructor: {nombre: 'Destructor (clase Arleigh Burke)', tipo: 'buque', origen: 'USA', metros: [155, 20, 45]},
+  barco: {nombre: 'Buque de guerra genérico (destructor)', tipo: 'buque', metros: [155, 20, 45]},
+  submarino: {nombre: 'Submarino (clase Virginia)', tipo: 'submarino', origen: 'USA', metros: [115, 10, 10]},
+  petrolero: {nombre: 'Petrolero VLCC', tipo: 'mercante', metros: [330, 60, 30]},
+  portacontenedores: {nombre: 'Portacontenedores', tipo: 'mercante', metros: [366, 51, 40]},
+  granelero: {nombre: 'Granelero (Panamax)', tipo: 'mercante', metros: [228, 32, 30]},
+  tanque: {nombre: 'Carro de combate (tipo M1A2 Abrams)', tipo: 'blindado', origen: 'USA', metros: [9.8, 3.7, 2.4]},
+  'tanque-sep': {nombre: 'Carro de combate (Abrams sin kit urbano)', tipo: 'blindado', origen: 'USA', metros: [9.8, 3.7, 2.4]},
+  avion: {nombre: 'Caza furtivo (tipo F-35)', tipo: 'avion', origen: 'USA', metros: [15.7, 10.7, 4.4]},
+  helicoptero: {nombre: 'Helicóptero de ataque (tipo AH-64 Apache)', tipo: 'helicoptero', origen: 'USA', metros: [17.7, 14.6, 4.6]},
+  'dron-ala': {nombre: 'Dron MQ-9 Reaper', tipo: 'dron', origen: 'USA', metros: [11, 20, 3.8]},
+  shahed: {nombre: 'Dron kamikaze Shahed-136 (Geran-2)', tipo: 'dron', origen: 'IRN', metros: [3.5, 2.5, 0.6]},
+  misil: {nombre: 'Misil de crucero genérico (tipo Tomahawk)', tipo: 'misil', metros: [5.6, 2.7, 0.6]},
+  dron: {nombre: 'Cuadricóptero (dron pequeño)', tipo: 'dron', metros: [0.9, 0.9, 0.3]},
+};
+const PAISES_GENERICAS: Record<string, string[]> = {
+  portaaviones: ['USA'], destructor: ['USA', 'JPN', 'KOR', 'ESP', 'AUS'], submarino: ['USA'], tanque: ['USA', 'POL', 'AUS', 'SAU', 'EGY', 'IRQ', 'KWT', 'MAR', 'UKR', 'TWN'],
+  'tanque-sep': ['USA'], avion: ['USA', 'ISR', 'GBR', 'ITA', 'NLD', 'NOR', 'DNK', 'AUS', 'JPN', 'KOR', 'POL', 'BEL', 'FIN', 'CHE', 'DEU', 'SGP', 'CZE'],
+  helicoptero: ['USA', 'ISR', 'GBR', 'NLD', 'JPN', 'KOR', 'TWN', 'EGY', 'SAU', 'ARE', 'QAT', 'IND', 'GRC', 'IDN', 'POL', 'KWT', 'MAR'],
+  'dron-ala': ['USA', 'GBR', 'FRA', 'ITA', 'ESP', 'NLD', 'POL', 'IND', 'TWN', 'MAR'], shahed: ['IRN', 'RUS', 'YEM'],
+};
+const genericas = (): Pieza3d[] => Object.entries(GENERICAS).map(([clave, g]): Pieza3d => {
+  const tipo = g.tipo === 'mercante' ? 'buque' : g.tipo;
+  const vuela = Boolean(ALTURA_TIPO[tipo]);
+  const f = REALES[clave];
+  return {clave, nombre: g.nombre, familia: g.tipo === 'mercante' ? 'civil' : 'militar', tipo: g.tipo === 'mercante' ? 'mercante' : tipo,
+    grupo: g.tipo === 'mercante' ? 'Barcos mercantes' : 'Genéricas (color del bando)', origen: g.origen, paises: PAISES_GENERICAS[clave] ?? [],
+    metros: g.metros, tam: TAMANO_RELATIVO[clave] ?? tamPorMetros(tipo, g.metros), vuela, naval: tipo === 'buque' || tipo === 'submarino',
+    altura: clave === 'shahed' ? 0.5 : clave === 'dron-ala' ? 0.6 : ALTURA_TIPO[tipo] ?? 0, pintura: false, generica: true, sinonimos: [],
+    crear: (_pais, color) => f({bando: color ?? '#C74227'})};
+}).filter((p) => REALES[p.clave]);
+
+const NOMBRES_NUEVOS: Record<string, [string, string, string?]> = {
+  'cupula-lanzador': ['Cúpula de Hierro (lanzador)', 'defensa', 'ISR'],
+  'cupula-radar': ['Cúpula de Hierro (radar EL/M-2084)', 'defensa', 'ISR'],
+  tamir: ['Interceptor Tamir (Cúpula de Hierro)', 'misil', 'ISR'],
+  starship: ['Starship (nave)', 'espacio', 'USA'],
+  'super-heavy': ['Super Heavy (primera etapa)', 'espacio', 'USA'],
+  'starship-completo': ['Starship + Super Heavy', 'espacio', 'USA'],
+  'torre-lanzamiento': ['Torre de lanzamiento (Mechazilla)', 'espacio', 'USA'],
+};
+const nuevos = (): Pieza3d[] => Object.entries(NUEVOS).map(([clave, f]): Pieza3d => {
+  const [nombre, tipo, origen] = NOMBRES_NUEVOS[clave] ?? [clave, 'espacio'];
+  const militar = tipo !== 'espacio';
+  return {clave, nombre, familia: militar ? 'militar' : 'civil', tipo, grupo: militar ? GRUPO_ARMA[tipo] : 'Espacio',
+    origen, paises: origen === 'ISR' ? ['ISR', 'USA'] : origen ? [origen] : [], tam: TAMANO_NUEVOS[clave] ?? 1,
+    vuela: false, naval: false, altura: 0, pintura: false, sinonimos: [], crear: () => f()};
+});
+
+// ── Posición real de los monumentos ─────────────────────────────────────────────────
+// La de su módulo (`en`, `rumbo`) o la del registro de la ciudad 3D (src/hitos-registro.ts, el mismo que coloca los
+// monumentos sobre los edificios de OSM): una sola fuente de coordenadas. El país, por la ciudad (para buscar «Irán»).
+export const PAIS_CIUDAD: Record<string, string> = {
+  'Tokio': 'JPN', 'Shanghái': 'CHN', 'Shenzhen': 'CHN', 'Pekín': 'CHN', 'Hong Kong': 'CHN', 'Taipéi': 'TWN', 'Seúl': 'KOR',
+  'Pionyang': 'PRK', 'Kuala Lumpur': 'MYS', 'Singapur': 'SGP', 'Dubái': 'ARE', 'Riad': 'SAU', 'Teherán': 'IRN', 'Jerusalén': 'ISR',
+  'Estambul': 'TUR', 'El Cairo': 'EGY', 'Agra': 'IND', 'Nueva Delhi': 'IND', 'Sídney': 'AUS', 'París': 'FRA', 'Nueva York': 'USA',
+  'Washington': 'USA', 'Chicago': 'USA', 'Seattle': 'USA', 'San Francisco': 'USA', 'Toronto': 'CAN', 'Ciudad de México': 'MEX',
+  'Buenos Aires': 'ARG', 'Río de Janeiro': 'BRA', 'Londres': 'GBR', 'Roma': 'ITA', 'Barcelona': 'ESP', 'Madrid': 'ESP',
+  'Berlín': 'DEU', 'Bruselas': 'BEL', 'Moscú': 'RUS',
+};
+
+/**
+ * Nombres de siempre de las piezas genéricas (fichas «unidad», rutas con móvil, tráfico), con prioridad sobre el índice
+ * del catálogo. Un valor vacío quiere decir «sin modelo 3D» (soldado: se queda la ficha). Lo usan src/modelos3d.ts y el
+ * servidor (servidor/catalogo3d.json).
+ */
+export const SINONIMOS_LEGADO: Record<string, string> = {
+  soldado: '', infante: '', tanques: 'tanque', blindado: 'tanque', flota: 'barco', buque: 'barco', armada: 'barco',
+  portaaviones: 'portaaviones', destructor: 'destructor', granelero: 'granelero', mercante: 'granelero', fragata: 'barco', avion: 'avion', caza: 'avion', aviacion: 'avion',
+  misiles: 'misil', drones: 'dron', cuadricoptero: 'dron', bayraktar: 'dron-ala', reaper: 'dron-ala',
+  kamikaze: 'shahed', geran: 'shahed', 'shahed-136': 'shahed', submarinos: 'submarino', helicoptero: 'helicoptero',
+  tanquero: 'petrolero', petroleros: 'petrolero', carguero: 'granelero', graneleros: 'granelero',
+  contenedores: 'portacontenedores', portacontenedores: 'portacontenedores',
+  // Piezas nuevas (src/modelos-nuevos.ts).
+  'cupula de hierro': 'cupula-lanzador', 'iron dome': 'cupula-lanzador', 'cupula': 'cupula-lanzador', lanzador: 'cupula-lanzador',
+  'el/m-2084': 'cupula-radar', 'elm-2084': 'cupula-radar', 'radar cupula': 'cupula-radar', interceptor: 'tamir',
+  'cohete starship': 'starship-completo', 'starship completo': 'starship-completo', 'super heavy': 'super-heavy', superheavy: 'super-heavy',
+  'torre de lanzamiento': 'torre-lanzamiento', mechazilla: 'torre-lanzamiento',
+  '🚢': 'barco', '⛴️': 'barco', '🛳️': 'barco', '✈️': 'avion', '✈': 'avion', '🛩️': 'avion', '🚀': 'misil', '🚁': 'helicoptero',
+};
+
+// ── Sinónimos (nombres comunes, en español y en inglés) ──────────────────────────────
+// Por clave. Además, cada pieza responde a su clave y a su nombre (con y sin lo que va entre paréntesis).
+export const SINONIMOS: Record<string, string[]> = {
+  // Misiles y defensa
+  's-400': ['s400', 'triumf', 'sa-21', 'growler'], 'radar-92n6': ['92n6', 'grave stone', 'radar s-400'],
+  'hq-9': ['hq9', 'hongqi-9'], patriot: ['pac-3', 'pac3', 'mim-104', 'patriot pac-3'], 'radar-patriot': ['an/mpq-65', 'mpq-65', 'radar patriot'],
+  thaad: ['terminal high altitude'], 'arrow-3': ['arrow', 'arrow 3', 'hetz', 'hetz 3', 'flecha 3', 'jetz'],
+  iskander: ['iskander-m', 'ss-26', 'stone'], 'df-41': ['dongfeng-41', 'dongfeng 41', 'css-20'],
+  'hwasong-17-tel': ['lanzador hwasong'], 'shahab-3-tel': ['shahab', 'shahab-3', 'shahab 3', 'ghadr', 'emad', 'lanzador shahab'],
+  'fateh-110-tel': ['lanzador fateh'], himars: ['m142', 'm-142'], tomahawk: ['bgm-109', 'tlam'],
+  kalibr: ['3m-14', 'calibr', 'kalibr-nk', 'ss-n-30'], kinzhal: ['kh-47m2', 'kh-47', 'daga'], 'df-21d': ['df-21', 'dongfeng-21', 'asesino de portaaviones', 'carrier killer'],
+  'fateh-110': ['fateh', 'kheibar', 'kheibar shekan', 'kheibar-shekan', 'kheybar', 'kheybar shekan', 'khaibar', 'jeibar', 'jeibar shekan', 'haj qasem', 'zolfaghar', 'zulfiqar misil', 'misil iraní', 'misil balistico irani'],
+  'hwasong-17': ['hwasong', 'icbm norcoreano', 'misil intercontinental norcoreano'], brahmos: ['brah mos'], taurus: ['kepd 350', 'kepd-350'],
+  // Blindados
+  'leopard-2a7': ['leopard', 'leopard 2', 'leopard-2', 'leo 2'], 't-90m': ['t-90', 't90', 'proryv'], 't-14': ['armata', 't14'],
+  't-72b3': ['t-72', 't72'], 'type-99a': ['type 99', 'tipo 99', 'ztz-99', 'ztz99'], k2: ['black panther', 'k2 black panther', 'pantera negra'],
+  'merkava-4': ['merkava', 'merkava iv', 'merkava mk4', 'merkava mk iv'], leclerc: ['char leclerc'], 'challenger-3': ['challenger', 'challenger 2'],
+  'type-10': ['tipo 10'], altay: ['altay tank'], 'arjun-mk1a': ['arjun'], 'chonma-216': ['chonma', 'chonma-ho', 'pokpung-ho'],
+  'zulfiqar-3': ['zulfiqar', 'tanque irani', 'zolfaghar tanque'], 'm2-bradley': ['bradley', 'm2a3'], 'bmp-3': ['bmp', 'bmp3'],
+  boxer: ['boxer 8x8'], 'k9-thunder': ['k9', 'k-9', 'obus k9'],
+  // Buques
+  'type-055': ['renhai', 'tipo 055', 'destructor chino'], 'type-052d': ['luyang iii', 'luyang', 'tipo 052d'],
+  gorshkov: ['almirante gorshkov', 'admiral gorshkov', 'fragata rusa'], fremm: ['bergamini', 'aquitaine', 'fragata fremm'],
+  maya: ['clase maya', 'maya class'], sejong: ['sejong el grande', 'kdx-iii', 'kdx3'], hobart: ['clase hobart'],
+  'saar-6': ["sa'ar 6", 'saar 6', 'magen', 'corbeta israeli'], jamaran: ['moudge', 'iris jamaran', 'fragata irani'],
+  fujian: ['type 003', 'tipo 003', 'portaaviones chino'], kuznetsov: ['almirante kuznetsov', 'admiral kuznetsov', 'portaaviones ruso'],
+  'queen-elizabeth': ['hms queen elizabeth', 'portaaviones britanico'], 'charles-de-gaulle': ['cdg', 'portaaviones frances'],
+  vikrant: ['ins vikrant', 'portaaviones indio'], kaga: ['izumo', 'js kaga'], anadolu: ['tcg anadolu'],
+  borei: ['borey', 'dolgoruki', 'submarino ruso'], 'type-094': ['jin', 'clase jin', 'tipo 094'], astute: ['clase astute'],
+  sinpo: ['clase sinpo', 'gorae'], kilo: ['kilo 636', 'varshavyanka', 'improved kilo'],
+  // Aviones
+  'su-57': ['su57', 'felon', 'pak fa'], 'su-35': ['su35', 'flanker-e', 'su-35s'], 'su-30': ['su30', 'su-30mki', 'su-30sm', 'flanker'],
+  'mig-29': ['mig29', 'fulcrum'], 'tu-160': ['tu160', 'blackjack', 'cisne blanco', 'white swan'], 'j-20': ['j20', 'mighty dragon'],
+  'j-10c': ['j-10', 'j10', 'vigorous dragon'], 'j-35': ['j35', 'fc-31'], 'h-6k': ['h-6', 'h6', 'badger'], 'jf-17': ['jf17', 'fc-1', 'jf-17 thunder'],
+  tejas: ['hal tejas', 'lca tejas'], 'f-14-irn': ['f-14', 'f14', 'tomcat', 'f-14 irani', 'tomcat irani'],
+  'f-15': ['f15', 'eagle', 'strike eagle', 'f-15e', 'f-15ex', 'f-15i', "f-15i ra'am", 'raam', 'f-15sa', 'f-15k', 'f-15j'],
+  'f-16': ['f16', 'viper', 'fighting falcon', 'f-16v', 'halcon'], 'f-16i': ['sufa', 'f-16 sufa', 'f16i'],
+  'fa-18': ['f/a-18', 'f-18', 'f18', 'super hornet', 'hornet'], 'f-22': ['f22', 'raptor'], rafale: ['dassault rafale'],
+  typhoon: ['eurofighter', 'eurofighter typhoon', 'ef-2000'], gripen: ['jas 39', 'jas-39', 'gripen e'], 'kf-21': ['kf21', 'boramae'],
+  kaan: ['tf kaan', 'tf-x', 'caza turco'], 'f-2': ['mitsubishi f-2', 'f2'], 'b-2': ['b2', 'spirit', 'bombardero furtivo'],
+  'b-21': ['b21', 'raider'], 'kc-46': ['kc46', 'pegasus', 'avion cisterna', 'tanker aircraft'], 'e-7': ['e7', 'wedgetail', 'awacs'],
+  // Genéricas (pierden ante una pieza de país con el mismo nombre)
+  portaaviones: ['nimitz', 'gerald ford', 'ford', 'carrier', 'aircraft carrier'], destructor: ['arleigh burke', 'burke', 'ddg-51', 'destroyer'],
+  barco: ['buque', 'buque de guerra', 'warship', 'fragata'], submarino: ['virginia', 'clase virginia', 'submarine'],
+  petrolero: ['tanker', 'vlcc', 'tanquero'], portacontenedores: ['container ship', 'contenedores'], granelero: ['bulk carrier', 'carguero', 'mercante'],
+  tanque: ['abrams', 'm1a2', 'm1 abrams', 'carro', 'tank'], avion: ['f-35', 'f35', 'f-35a', 'f-35i', 'adir', 'f-35 adir', 'lightning ii', 'caza furtivo', 'caza', 'fighter'],
+  helicoptero: ['apache', 'ah-64', 'ah-64 apache', 'helicopter'], 'dron-ala': ['mq-9', 'reaper', 'mq-9 reaper', 'predator'],
+  shahed: ['shahed-136', 'shahed 136', 'geran', 'geran-2', 'dron kamikaze', 'kamikaze', 'dron iraní'], misil: ['cruise missile', 'misil de crucero', 'missile'],
+  dron: ['cuadricoptero', 'quadcopter', 'fpv', 'drone'],
+  // Nuevas
+  'cupula-lanzador': ['cupula de hierro', 'iron dome', 'cupula', 'kipat barzel'], 'cupula-radar': ['el/m-2084', 'elm-2084', 'radar cupula'],
+  tamir: ['interceptor', 'tamir interceptor'], 'starship-completo': ['cohete starship', 'spacex'], 'super-heavy': ['superheavy', 'booster'],
+  'torre-lanzamiento': ['mechazilla', 'torre starbase'],
+  // Monumentos
+  'tokyo-tower': ['torre de tokio'], 'tokyo-skytree': ['skytree'], 'palacio-imperial-tokio': ['palacio imperial', 'imperial palace', 'nijubashi'],
+  'perla-oriental': ['oriental pearl', 'perla oriental'], 'ping-an': ['ping an finance centre'], 'cctv-pekin': ['cctv', 'cctv headquarters'],
+  'ciudad-prohibida-tiananmen': ['tiananmen', 'ciudad prohibida', 'forbidden city'], 'bank-of-china': ['banco de china'],
+  ryugyong: ['ryugyong hotel', 'hotel ryugyong'], petronas: ['petronas towers', 'torres petronas'], 'burj-khalifa': ['burj', 'khalifa'],
+  'kingdom-centre': ['kingdom tower', 'kingdom center'], 'torre-azadi': ['azadi', 'azadi tower'], 'torre-milad': ['milad', 'milad tower'],
+  'cupula-de-la-roca': ['dome of the rock', 'qubbat al-sakhra', 'explanada de las mezquitas'], 'santa-sofia': ['hagia sophia', 'ayasofya', 'hagia sofia'],
+  'piramides-giza': ['piramides', 'giza', 'gran piramide', 'pyramids', 'keops', 'pyramids of giza'], 'taj-mahal': ['taj'],
+  'puerta-de-la-india': ['india gate'], 'opera-sidney': ['sydney opera house', 'opera de sidney'], 'puente-bahia-sidney': ['harbour bridge', 'sydney harbour bridge'],
+};
+
+/** Aclaraciones para el chat (lo que no es exactamente lo que se pide). */
+const NOTAS: Record<string, string> = {
+  'fateh-110': 'Kheibar Shekan, Haj Qasem y Zolfaghar usan este modelo (misiles iraníes de combustible sólido de la familia Fateh).',
+  avion: 'Proporciones de un F-35A; con el color del bando sirve de F-35I israelí mientras no haya pieza propia.',
+  'f-14-irn': 'F-14 Tomcat de la fuerza aérea iraní (los únicos en servicio).',
+};
+
+// ── Registro de familias: UNA LÍNEA POR FAMILIA ──────────────────────────────────────
+const FAMILIAS = (): Pieza3d[][] => [
+  armas(ARMAS_MISILES, 'Misiles y defensa antiaérea'),
+  armas(ARMAS_BLINDADOS, 'Blindados'),
+  armas(ARMAS_BUQUES, 'Buques y submarinos'),
+  armas(ARMAS_AVIONES_ORIENTE, 'Aviones de Rusia, China y Asia'),
+  armas(ARMAS_AVIONES_OCCIDENTE, 'Aviones de EE. UU., Europa y aliados'),
+  monumentos(MONUMENTOS_AA, 'Monumentos de Asia, Oriente Medio, África y Oceanía'),
+  // monumentos(MONUMENTOS_AE, 'Monumentos de América y Europa'),
+  civiles(CIVILES_CIUDAD, 'Ciudad, tecnología y espacio', {nombres: NOMBRES_CIVIL_CIUDAD, tamanos: TAMANO_CIVIL_CIUDAD, alturas: ALTURA_CIVIL_CIUDAD, tipo: 'ciudad'}),
+  civiles(ENERGIA, 'Energía e infraestructura', {nombres: NOMBRES_ENERGIA, tamanos: TAMANO_RELATIVO_ENERGIA, marinas: MARINAS_ENERGIA, animar: animarEnergia, tipo: 'energia'}),
+  civiles(CIVILES_TRANSPORTE, 'Transporte', {nombres: NOMBRES_CIVIL, tamanos: TAMANO_RELATIVO_CIVIL, medidas: MEDIDAS_CIVIL, tipo: 'transporte'}),
+  // civiles(KIT_URBANO, 'Kit urbano', {tipo: 'urbano'}),
+  nuevos(),
+  genericas(),
+];
+
+// ── Índice ───────────────────────────────────────────────────────────────────────────
+
+/** Forma canónica de un nombre: sin acentos, minúsculas y solo letras y cifras («F-35I» = «f35i» = «F 35 I»). */
+export const normalizarNombre = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+
+/** Nombres que se derivan del rótulo: el nombre entero y lo que va antes del paréntesis. */
+const derivados = (nombre: string) => {
+  const sin = nombre.replace(/\s*\(.*?\)\s*/g, ' ').trim();
+  return [nombre, sin];
+};
+
+let piezas: Pieza3d[] | null = null;
+let porClave: Map<string, Pieza3d> | null = null;
+let indice: Map<string, string> | null = null;
+/** Claves repetidas entre familias (la primera manda); el generador del servidor falla si hay alguna. */
+export const claveRepetidas: string[] = [];
+
+const construir = () => {
+  piezas = [];
+  porClave = new Map();
+  for (const fam of FAMILIAS()) {
+    for (const p of fam) {
+      if (porClave.has(p.clave)) {
+        claveRepetidas.push(p.clave);
+        console.warn(`[catálogo 3D] clave repetida «${p.clave}»: se queda la primera (${porClave.get(p.clave)!.nombre}).`);
+        continue;
+      }
+      p.sinonimos = [...new Set([...p.sinonimos, ...(SINONIMOS[p.clave] ?? [])])];
+      if (NOTAS[p.clave]) p.nota = NOTAS[p.clave];
+      piezas.push(p);
+      porClave.set(p.clave, p);
+    }
+  }
+  // Prioridad: clave exacta > nombres y sinónimos de piezas de país > los de las genéricas.
+  indice = new Map();
+  const poner = (s: string, clave: string) => {
+    const n = normalizarNombre(s);
+    if (n && !indice!.has(n)) indice!.set(n, clave);
+  };
+  for (const p of piezas) poner(p.clave, p.clave);
+  for (const generica of [false, true]) {
+    for (const p of piezas) {
+      if (Boolean(p.generica) !== generica) continue;
+      for (const s of [...derivados(p.nombre), ...p.sinonimos]) poner(s, p.clave);
+    }
+  }
+};
+
+/** Todas las piezas del catálogo. */
+export const catalogo3d = (): Pieza3d[] => {
+  if (!piezas) construir();
+  return piezas!;
+};
+
+/** Pieza por su clave exacta. */
+export const piezaPorClave = (clave: string | undefined | null): Pieza3d | undefined => {
+  if (!clave) return undefined;
+  if (!porClave) construir();
+  return porClave!.get(clave);
+};
+
+/** Clave de la pieza para un nombre cualquiera (clave, nombre, sinónimo en español o inglés), o null. */
+export const resolverPieza = (nombre: string | undefined | null): string | null => {
+  if (!nombre) return null;
+  if (!indice) construir();
+  if (porClave!.has(nombre)) return nombre;
+  return indice!.get(normalizarNombre(nombre)) ?? null;
+};
+
+/** Índice de nombres normalizados → clave (para el servidor). */
+export const indiceNombres = (): Record<string, string> => {
+  if (!indice) construir();
+  return Object.fromEntries(indice!);
+};
+
+// ── Países (para buscar «Irán», «Israel», «Russia»…) ─────────────────────────────────
+export const NOMBRES_PAIS: Record<string, string[]> = {
+  USA: ['Estados Unidos', 'EE. UU.', 'EEUU', 'United States', 'USA', 'US', 'americano', 'estadounidense'],
+  RUS: ['Rusia', 'Russia', 'ruso', 'rusa'], CHN: ['China', 'chino', 'china popular'], IRN: ['Irán', 'Iran', 'iraní', 'persa'],
+  ISR: ['Israel', 'israelí', 'israeli'], PRK: ['Corea del Norte', 'North Korea', 'norcoreano'], KOR: ['Corea del Sur', 'South Korea', 'surcoreano'],
+  IND: ['India', 'indio'], PAK: ['Pakistán', 'Pakistan', 'pakistaní'], TUR: ['Turquía', 'Turkey', 'Türkiye', 'turco'],
+  GBR: ['Reino Unido', 'United Kingdom', 'UK', 'británico', 'Gran Bretaña'], FRA: ['Francia', 'France', 'francés'],
+  DEU: ['Alemania', 'Germany', 'alemán'], JPN: ['Japón', 'Japan', 'japonés'], UKR: ['Ucrania', 'Ukraine', 'ucraniano'],
+  SAU: ['Arabia Saudí', 'Arabia Saudita', 'Saudi Arabia', 'saudí'], ARE: ['Emiratos Árabes Unidos', 'EAU', 'UAE', 'emiratí'],
+  EGY: ['Egipto', 'Egypt', 'egipcio'], SYR: ['Siria', 'Syria', 'sirio'], IRQ: ['Irak', 'Iraq', 'iraquí'], YEM: ['Yemen', 'hutíes', 'houthis'],
+  LBN: ['Líbano', 'Lebanon', 'Hezbolá'], QAT: ['Catar', 'Qatar'], KWT: ['Kuwait'], BHR: ['Baréin', 'Bahrain'], JOR: ['Jordania', 'Jordan'],
+  POL: ['Polonia', 'Poland', 'polaco'], ESP: ['España', 'Spain', 'español'], ITA: ['Italia', 'Italy', 'italiano'],
+  NLD: ['Países Bajos', 'Holanda', 'Netherlands'], GRC: ['Grecia', 'Greece'], TWN: ['Taiwán', 'Taiwan', 'taiwanés'],
+  AUS: ['Australia', 'australiano'], CAN: ['Canadá', 'Canada'], VNM: ['Vietnam'], IDN: ['Indonesia'], MYS: ['Malasia', 'Malaysia'],
+  SGP: ['Singapur', 'Singapore'], PHL: ['Filipinas', 'Philippines'], BLR: ['Bielorrusia', 'Belarus'], DZA: ['Argelia', 'Algeria'],
+  MAR: ['Marruecos', 'Morocco'], SWE: ['Suecia', 'Sweden'], FIN: ['Finlandia', 'Finland'], NOR: ['Noruega', 'Norway'], DNK: ['Dinamarca', 'Denmark'],
+  ROU: ['Rumanía', 'Romania'], HUN: ['Hungría', 'Hungary'], EST: ['Estonia'], LTU: ['Lituania', 'Lithuania'], LVA: ['Letonia', 'Latvia'],
+  ARM: ['Armenia'], AZE: ['Azerbaiyán', 'Azerbaijan'], KAZ: ['Kazajistán', 'Kazakhstan'], TKM: ['Turkmenistán'], UZB: ['Uzbekistán'],
+  VEN: ['Venezuela'], MMR: ['Myanmar', 'Birmania'], NGA: ['Nigeria'], SRB: ['Serbia'], PER: ['Perú', 'Peru'], CYP: ['Chipre', 'Cyprus'],
+  HRV: ['Croacia', 'Croatia'], BEL: ['Bélgica', 'Belgium'], CHE: ['Suiza', 'Switzerland'], CZE: ['Chequia', 'República Checa'],
+};
+let indicePais: Map<string, string> | null = null;
+/** ISO-3 de un país por su código o su nombre (español o inglés), o null. */
+export const resolverPais = (s: string | undefined | null): string | null => {
+  if (!s) return null;
+  if (/^[A-Za-z]{3}$/.test(s.trim()) && NOMBRES_PAIS[s.trim().toUpperCase()]) return s.trim().toUpperCase();
+  if (!indicePais) {
+    indicePais = new Map();
+    for (const [iso, ns] of Object.entries(NOMBRES_PAIS)) for (const n of [iso, ...ns]) indicePais.set(normalizarNombre(n), iso);
+  }
+  return indicePais.get(normalizarNombre(s)) ?? (/^[A-Za-z]{3}$/.test(s.trim()) ? s.trim().toUpperCase() : null);
+};
+
+// ── Búsqueda ─────────────────────────────────────────────────────────────────────────
+export type FiltroPiezas = {texto?: string; pais?: string; tipo?: string; familia?: Familia};
+
+/**
+ * Busca piezas por texto libre (nombre, sinónimo, tipo o país: «F-35», «Irán», «misil iraní», «portaaviones chino»),
+ * y/o por país (usuario u origen), tipo y familia. Ordena por relevancia: la clave o el sinónimo exactos primero.
+ */
+export const buscarPiezas = (f: FiltroPiezas = {}): Pieza3d[] => {
+  const todas = catalogo3d();
+  const iso = f.pais ? resolverPais(f.pais) : null;
+  const tipo = f.tipo ? normalizarNombre(f.tipo) : null;
+  let lista = todas.filter((p) => (!f.familia || p.familia === f.familia)
+    && (!iso || p.paises.includes(iso) || p.origen === iso)
+    && (!tipo || normalizarNombre(p.tipo) === tipo || normalizarNombre(p.grupo).includes(tipo)));
+  const q = (f.texto ?? '').trim();
+  if (!q) return lista;
+  const exacta = resolverPieza(q);
+  const palabras = q.split(/[\s,;]+/).map(normalizarNombre).filter(Boolean);
+  const puntos = new Map<Pieza3d, number>();
+  for (const p of lista) {
+    const textos = [p.clave, p.nombre, p.tipo, p.grupo, ...p.sinonimos, ...(p.ciudad ? [p.ciudad] : []),
+      ...[...new Set([...(p.origen ? [p.origen] : []), ...p.paises])].flatMap((i) => [i, ...(NOMBRES_PAIS[i] ?? [])])].map(normalizarNombre);
+    // Todas las palabras deben aparecer (salvo en la pieza que el texto nombra entero).
+    let s = p.clave === exacta ? 100 : 0;
+    let todas = true;
+    for (const w of palabras) {
+      const m = textos.some((t) => t === w) ? 10 : textos.some((t) => t.startsWith(w)) ? 6 : w.length >= 5 && textos.some((t) => t.includes(w)) ? 3 : 0;
+      if (!m) {
+        todas = false;
+        break;
+      }
+      s += m;
+    }
+    if (!todas && p.clave !== exacta) continue;
+    if (s > 0) puntos.set(p, s + (p.generica ? 0 : 1));
+  }
+  lista = [...puntos.keys()].sort((a, b) => puntos.get(b)! - puntos.get(a)!);
+  return lista;
+};
+
+/** Ficha plana (sin constructor) para el servidor y la depuración. */
+export const fichaPlana = (p: Pieza3d) => ({
+  clave: p.clave, nombre: p.nombre, familia: p.familia, tipo: p.tipo, grupo: p.grupo,
+  ...(p.origen ? {origen: p.origen} : {}), paises: p.paises, ...(p.metros ? {metros: p.metros} : {}), tam: p.tam,
+  vuela: p.vuela, naval: p.naval, altura: p.altura, pintura: p.pintura, ...(p.generica ? {generica: true} : {}),
+  ...(p.en ? {en: p.en} : {}), ...(p.ciudad ? {ciudad: p.ciudad} : {}), ...(p.rumbo ? {rumbo: p.rumbo} : {}),
+  ...(p.nota ? {nota: p.nota} : {}), sinonimos: p.sinonimos,
+});

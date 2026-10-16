@@ -1,0 +1,5625 @@
+{
+ "aviso": "Generado por scripts/generar-catalogo3d.mjs desde src/catalogo3d.ts: no editar a mano.",
+ "piezas": [
+  {
+   "clave": "s-400",
+   "nombre": "S-400 Triumf (lanzador 5P85SM2)",
+   "familia": "militar",
+   "tipo": "defensa",
+   "grupo": "Defensa antiaérea",
+   "origen": "RUS",
+   "paises": [
+    "RUS",
+    "CHN",
+    "IND",
+    "TUR",
+    "BLR"
+   ],
+   "metros": [
+    13.2,
+    3.6,
+    9.4
+   ],
+   "tam": 0.89,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "s400",
+    "triumf",
+    "sa-21",
+    "growler"
+   ]
+  },
+  {
+   "clave": "radar-92n6",
+   "nombre": "Radar 92N6E (S-400)",
+   "familia": "militar",
+   "tipo": "defensa",
+   "grupo": "Defensa antiaérea",
+   "origen": "RUS",
+   "paises": [
+    "RUS",
+    "CHN",
+    "IND",
+    "TUR",
+    "BLR"
+   ],
+   "metros": [
+    13,
+    3.6,
+    6.7
+   ],
+   "tam": 0.89,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "92n6",
+    "grave stone",
+    "radar s-400"
+   ]
+  },
+  {
+   "clave": "hq-9",
+   "nombre": "HQ-9 (lanzador)",
+   "familia": "militar",
+   "tipo": "defensa",
+   "grupo": "Defensa antiaérea",
+   "origen": "CHN",
+   "paises": [
+    "CHN",
+    "PAK",
+    "TKM",
+    "UZB"
+   ],
+   "metros": [
+    13.4,
+    3.6,
+    8.9
+   ],
+   "tam": 0.9,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "hq9",
+    "hongqi-9"
+   ]
+  },
+  {
+   "clave": "patriot",
+   "nombre": "Patriot PAC-3 (lanzador M903)",
+   "familia": "militar",
+   "tipo": "defensa",
+   "grupo": "Defensa antiaérea",
+   "origen": "USA",
+   "paises": [
+    "USA",
+    "DEU",
+    "JPN",
+    "SAU",
+    "POL",
+    "ISR",
+    "KOR",
+    "TWN",
+    "UKR",
+    "ESP",
+    "NLD",
+    "GRC",
+    "ROU",
+    "SWE",
+    "CHE",
+    "ARE",
+    "QAT",
+    "KWT",
+    "BHR"
+   ],
+   "metros": [
+    17.9,
+    2.9,
+    5.2
+   ],
+   "tam": 1.01,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "pac-3",
+    "pac3",
+    "mim-104",
+    "patriot pac-3"
+   ]
+  },
+  {
+   "clave": "radar-patriot",
+   "nombre": "Radar Patriot AN/MPQ-65",
+   "familia": "militar",
+   "tipo": "defensa",
+   "grupo": "Defensa antiaérea",
+   "origen": "USA",
+   "paises": [
+    "USA",
+    "DEU",
+    "JPN",
+    "SAU",
+    "POL",
+    "ISR",
+    "KOR",
+    "TWN",
+    "UKR",
+    "ESP",
+    "NLD",
+    "GRC",
+    "ROU",
+    "SWE",
+    "CHE",
+    "ARE",
+    "QAT",
+    "KWT",
+    "BHR"
+   ],
+   "metros": [
+    16.3,
+    2.9,
+    5.6
+   ],
+   "tam": 0.97,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "an/mpq-65",
+    "mpq-65",
+    "radar patriot"
+   ]
+  },
+  {
+   "clave": "thaad",
+   "nombre": "THAAD (lanzador)",
+   "familia": "militar",
+   "tipo": "defensa",
+   "grupo": "Defensa antiaérea",
+   "origen": "USA",
+   "paises": [
+    "USA",
+    "SAU",
+    "ARE",
+    "KOR"
+   ],
+   "metros": [
+    12.4,
+    2.9,
+    7.2
+   ],
+   "tam": 0.87,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "terminal high altitude"
+   ]
+  },
+  {
+   "clave": "arrow-3",
+   "nombre": "Arrow 3 (lanzador)",
+   "familia": "militar",
+   "tipo": "defensa",
+   "grupo": "Defensa antiaérea",
+   "origen": "ISR",
+   "paises": [
+    "ISR",
+    "DEU"
+   ],
+   "metros": [
+    17.6,
+    3.1,
+    8.9
+   ],
+   "tam": 1,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "arrow",
+    "arrow 3",
+    "hetz",
+    "hetz 3",
+    "flecha 3",
+    "jetz"
+   ]
+  },
+  {
+   "clave": "iskander",
+   "nombre": "Iskander-M (lanzador 9P78-1)",
+   "familia": "militar",
+   "tipo": "lanzador",
+   "grupo": "Lanzadores de misiles",
+   "origen": "RUS",
+   "paises": [
+    "RUS",
+    "BLR",
+    "ARM",
+    "DZA"
+   ],
+   "metros": [
+    13.3,
+    3.6,
+    8.9
+   ],
+   "tam": 0.9,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "iskander-m",
+    "ss-26",
+    "stone"
+   ]
+  },
+  {
+   "clave": "df-41",
+   "nombre": "DF-41 (lanzador 16×16)",
+   "familia": "militar",
+   "tipo": "lanzador",
+   "grupo": "Lanzadores de misiles",
+   "origen": "CHN",
+   "paises": [
+    "CHN"
+   ],
+   "metros": [
+    22.3,
+    3.3,
+    4.4
+   ],
+   "tam": 1.1,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "dongfeng-41",
+    "dongfeng 41",
+    "css-20"
+   ]
+  },
+  {
+   "clave": "hwasong-17-tel",
+   "nombre": "Hwasong-17 (lanzador de 11 ejes)",
+   "familia": "militar",
+   "tipo": "lanzador",
+   "grupo": "Lanzadores de misiles",
+   "origen": "PRK",
+   "paises": [
+    "PRK"
+   ],
+   "metros": [
+    28,
+    3.6,
+    4.6
+   ],
+   "tam": 1.21,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "lanzador hwasong"
+   ]
+  },
+  {
+   "clave": "shahab-3-tel",
+   "nombre": "Shahab-3 (lanzador)",
+   "familia": "militar",
+   "tipo": "lanzador",
+   "grupo": "Lanzadores de misiles",
+   "origen": "IRN",
+   "paises": [
+    "IRN"
+   ],
+   "metros": [
+    19.4,
+    2.9,
+    17.9
+   ],
+   "tam": 1.04,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "shahab",
+    "shahab-3",
+    "shahab 3",
+    "ghadr",
+    "emad",
+    "lanzador shahab"
+   ]
+  },
+  {
+   "clave": "fateh-110-tel",
+   "nombre": "Fateh-110 (lanzador)",
+   "familia": "militar",
+   "tipo": "lanzador",
+   "grupo": "Lanzadores de misiles",
+   "origen": "IRN",
+   "paises": [
+    "IRN"
+   ],
+   "metros": [
+    9.8,
+    2.9,
+    10.2
+   ],
+   "tam": 0.79,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "lanzador fateh"
+   ]
+  },
+  {
+   "clave": "himars",
+   "nombre": "HIMARS M142",
+   "familia": "militar",
+   "tipo": "lanzador",
+   "grupo": "Lanzadores de misiles",
+   "origen": "USA",
+   "paises": [
+    "USA",
+    "POL",
+    "UKR",
+    "AUS",
+    "TWN",
+    "SGP",
+    "ROU",
+    "EST",
+    "LTU",
+    "LVA",
+    "MAR",
+    "ITA"
+   ],
+   "metros": [
+    7.2,
+    2.9,
+    3.4
+   ],
+   "tam": 0.7,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "m142",
+    "m-142"
+   ]
+  },
+  {
+   "clave": "tomahawk",
+   "nombre": "Tomahawk (misil de crucero)",
+   "familia": "militar",
+   "tipo": "misil",
+   "grupo": "Misiles",
+   "origen": "USA",
+   "paises": [
+    "USA",
+    "GBR",
+    "AUS",
+    "JPN",
+    "NLD"
+   ],
+   "metros": [
+    5.64,
+    2.67,
+    0.6
+   ],
+   "tam": 0.5,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.55,
+   "pintura": true,
+   "sinonimos": [
+    "bgm-109",
+    "tlam"
+   ]
+  },
+  {
+   "clave": "kalibr",
+   "nombre": "Kalibr 3M-14 (misil de crucero)",
+   "familia": "militar",
+   "tipo": "misil",
+   "grupo": "Misiles",
+   "origen": "RUS",
+   "paises": [
+    "RUS"
+   ],
+   "metros": [
+    6.26,
+    3.08,
+    0.62
+   ],
+   "tam": 0.52,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.55,
+   "pintura": true,
+   "sinonimos": [
+    "3m-14",
+    "calibr",
+    "kalibr-nk",
+    "ss-n-30"
+   ]
+  },
+  {
+   "clave": "kinzhal",
+   "nombre": "Kh-47M2 Kinzhal (misil hipersónico)",
+   "familia": "militar",
+   "tipo": "misil",
+   "grupo": "Misiles",
+   "origen": "RUS",
+   "paises": [
+    "RUS"
+   ],
+   "metros": [
+    7.32,
+    1.7,
+    1.7
+   ],
+   "tam": 0.55,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.55,
+   "pintura": true,
+   "sinonimos": [
+    "kh-47m2",
+    "kh-47",
+    "daga"
+   ]
+  },
+  {
+   "clave": "df-21d",
+   "nombre": "DF-21D (balístico antibuque)",
+   "familia": "militar",
+   "tipo": "misil",
+   "grupo": "Misiles",
+   "origen": "CHN",
+   "paises": [
+    "CHN"
+   ],
+   "metros": [
+    10.9,
+    1.56,
+    1.56
+   ],
+   "tam": 0.63,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.55,
+   "pintura": true,
+   "sinonimos": [
+    "df-21",
+    "dongfeng-21",
+    "asesino de portaaviones",
+    "carrier killer"
+   ]
+  },
+  {
+   "clave": "fateh-110",
+   "nombre": "Fateh-110 (misil balístico)",
+   "familia": "militar",
+   "tipo": "misil",
+   "grupo": "Misiles",
+   "origen": "IRN",
+   "paises": [
+    "IRN",
+    "SYR"
+   ],
+   "metros": [
+    8.98,
+    1.56,
+    1.56
+   ],
+   "tam": 0.59,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.55,
+   "pintura": true,
+   "nota": "Kheibar Shekan, Haj Qasem y Zolfaghar usan este modelo (misiles iraníes de combustible sólido de la familia Fateh).",
+   "sinonimos": [
+    "fateh",
+    "kheibar",
+    "kheibar shekan",
+    "kheibar-shekan",
+    "kheybar",
+    "kheybar shekan",
+    "khaibar",
+    "jeibar",
+    "jeibar shekan",
+    "haj qasem",
+    "zolfaghar",
+    "zulfiqar misil",
+    "misil iraní",
+    "misil balistico irani"
+   ]
+  },
+  {
+   "clave": "hwasong-17",
+   "nombre": "Hwasong-17 (misil intercontinental)",
+   "familia": "militar",
+   "tipo": "misil",
+   "grupo": "Misiles",
+   "origen": "PRK",
+   "paises": [
+    "PRK"
+   ],
+   "metros": [
+    24.9,
+    2.5,
+    2.5
+   ],
+   "tam": 0.84,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.55,
+   "pintura": true,
+   "sinonimos": [
+    "hwasong",
+    "icbm norcoreano",
+    "misil intercontinental norcoreano"
+   ]
+  },
+  {
+   "clave": "brahmos",
+   "nombre": "BrahMos (misil de crucero supersónico)",
+   "familia": "militar",
+   "tipo": "misil",
+   "grupo": "Misiles",
+   "origen": "IND",
+   "paises": [
+    "IND",
+    "RUS",
+    "PHL"
+   ],
+   "metros": [
+    8.68,
+    1.5,
+    1.5
+   ],
+   "tam": 0.58,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.55,
+   "pintura": true,
+   "sinonimos": [
+    "brah mos"
+   ]
+  },
+  {
+   "clave": "taurus",
+   "nombre": "Taurus KEPD 350 (misil de crucero)",
+   "familia": "militar",
+   "tipo": "misil",
+   "grupo": "Misiles",
+   "origen": "DEU",
+   "paises": [
+    "DEU",
+    "ESP",
+    "KOR"
+   ],
+   "metros": [
+    5.17,
+    2.06,
+    0.75
+   ],
+   "tam": 0.49,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.55,
+   "pintura": true,
+   "sinonimos": [
+    "kepd 350",
+    "kepd-350"
+   ]
+  },
+  {
+   "clave": "leopard-2a7",
+   "nombre": "Leopard 2A7 (carro de combate)",
+   "familia": "militar",
+   "tipo": "blindado",
+   "grupo": "Blindados y carros",
+   "origen": "DEU",
+   "paises": [
+    "DEU",
+    "ESP",
+    "POL",
+    "HUN",
+    "QAT",
+    "NLD",
+    "DNK",
+    "SWE",
+    "FIN",
+    "NOR",
+    "CAN",
+    "GRC",
+    "TUR",
+    "SGP",
+    "UKR",
+    "LTU"
+   ],
+   "metros": [
+    10.97,
+    3.77,
+    3
+   ],
+   "tam": 0.84,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "leopard",
+    "leopard 2",
+    "leopard-2",
+    "leo 2"
+   ]
+  },
+  {
+   "clave": "t-90m",
+   "nombre": "T-90M (carro de combate)",
+   "familia": "militar",
+   "tipo": "blindado",
+   "grupo": "Blindados y carros",
+   "origen": "RUS",
+   "paises": [
+    "RUS",
+    "IND",
+    "DZA",
+    "EGY",
+    "AZE",
+    "VNM",
+    "IRQ",
+    "TKM"
+   ],
+   "metros": [
+    9.63,
+    3.78,
+    2.22
+   ],
+   "tam": 0.79,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "t-90",
+    "t90",
+    "proryv"
+   ]
+  },
+  {
+   "clave": "t-14",
+   "nombre": "T-14 Armata (carro de combate)",
+   "familia": "militar",
+   "tipo": "blindado",
+   "grupo": "Blindados y carros",
+   "origen": "RUS",
+   "paises": [
+    "RUS"
+   ],
+   "metros": [
+    10.8,
+    3.5,
+    3.3
+   ],
+   "tam": 0.83,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "armata",
+    "t14"
+   ]
+  },
+  {
+   "clave": "t-72b3",
+   "nombre": "T-72B3 (carro de combate)",
+   "familia": "militar",
+   "tipo": "blindado",
+   "grupo": "Blindados y carros",
+   "origen": "RUS",
+   "paises": [
+    "RUS",
+    "BLR",
+    "UKR"
+   ],
+   "metros": [
+    9.53,
+    3.59,
+    2.23
+   ],
+   "tam": 0.79,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "t-72",
+    "t72"
+   ]
+  },
+  {
+   "clave": "type-99a",
+   "nombre": "Type 99A (carro de combate)",
+   "familia": "militar",
+   "tipo": "blindado",
+   "grupo": "Blindados y carros",
+   "origen": "CHN",
+   "paises": [
+    "CHN"
+   ],
+   "metros": [
+    11,
+    3.5,
+    2.4
+   ],
+   "tam": 0.84,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "type 99",
+    "tipo 99",
+    "ztz-99",
+    "ztz99"
+   ]
+  },
+  {
+   "clave": "k2",
+   "nombre": "K2 Black Panther (carro de combate)",
+   "familia": "militar",
+   "tipo": "blindado",
+   "grupo": "Blindados y carros",
+   "origen": "KOR",
+   "paises": [
+    "KOR",
+    "POL"
+   ],
+   "metros": [
+    10.8,
+    3.6,
+    2.4
+   ],
+   "tam": 0.83,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "black panther",
+    "k2 black panther",
+    "pantera negra"
+   ]
+  },
+  {
+   "clave": "merkava-4",
+   "nombre": "Merkava Mk IV (carro de combate)",
+   "familia": "militar",
+   "tipo": "blindado",
+   "grupo": "Blindados y carros",
+   "origen": "ISR",
+   "paises": [
+    "ISR"
+   ],
+   "metros": [
+    9.04,
+    3.72,
+    2.66
+   ],
+   "tam": 0.77,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "merkava",
+    "merkava iv",
+    "merkava mk4",
+    "merkava mk iv"
+   ]
+  },
+  {
+   "clave": "leclerc",
+   "nombre": "Leclerc (carro de combate)",
+   "familia": "militar",
+   "tipo": "blindado",
+   "grupo": "Blindados y carros",
+   "origen": "FRA",
+   "paises": [
+    "FRA",
+    "ARE",
+    "JOR"
+   ],
+   "metros": [
+    9.87,
+    3.71,
+    2.53
+   ],
+   "tam": 0.8,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "char leclerc"
+   ]
+  },
+  {
+   "clave": "challenger-3",
+   "nombre": "Challenger 3 (carro de combate)",
+   "familia": "militar",
+   "tipo": "blindado",
+   "grupo": "Blindados y carros",
+   "origen": "GBR",
+   "paises": [
+    "GBR"
+   ],
+   "metros": [
+    11.5,
+    3.5,
+    2.5
+   ],
+   "tam": 0.85,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "challenger",
+    "challenger 2"
+   ]
+  },
+  {
+   "clave": "type-10",
+   "nombre": "Type 10 (carro de combate)",
+   "familia": "militar",
+   "tipo": "blindado",
+   "grupo": "Blindados y carros",
+   "origen": "JPN",
+   "paises": [
+    "JPN"
+   ],
+   "metros": [
+    9.42,
+    3.24,
+    2.3
+   ],
+   "tam": 0.79,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "tipo 10"
+   ]
+  },
+  {
+   "clave": "altay",
+   "nombre": "Altay (carro de combate)",
+   "familia": "militar",
+   "tipo": "blindado",
+   "grupo": "Blindados y carros",
+   "origen": "TUR",
+   "paises": [
+    "TUR"
+   ],
+   "metros": [
+    10.3,
+    3.9,
+    2.6
+   ],
+   "tam": 0.82,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "altay tank"
+   ]
+  },
+  {
+   "clave": "arjun-mk1a",
+   "nombre": "Arjun Mk1A (carro de combate)",
+   "familia": "militar",
+   "tipo": "blindado",
+   "grupo": "Blindados y carros",
+   "origen": "IND",
+   "paises": [
+    "IND"
+   ],
+   "metros": [
+    10.64,
+    3.86,
+    2.32
+   ],
+   "tam": 0.83,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "arjun"
+   ]
+  },
+  {
+   "clave": "chonma-216",
+   "nombre": "Chonma-216 (carro de combate, silueta genérica)",
+   "familia": "militar",
+   "tipo": "blindado",
+   "grupo": "Blindados y carros",
+   "origen": "PRK",
+   "paises": [
+    "PRK"
+   ],
+   "metros": [
+    10,
+    3.5,
+    2.4
+   ],
+   "tam": 0.81,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "chonma",
+    "chonma-ho",
+    "pokpung-ho"
+   ]
+  },
+  {
+   "clave": "zulfiqar-3",
+   "nombre": "Zulfiqar-3 (carro de combate)",
+   "familia": "militar",
+   "tipo": "blindado",
+   "grupo": "Blindados y carros",
+   "origen": "IRN",
+   "paises": [
+    "IRN"
+   ],
+   "metros": [
+    9.6,
+    3.6,
+    2.5
+   ],
+   "tam": 0.79,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "zulfiqar",
+    "tanque irani",
+    "zolfaghar tanque"
+   ]
+  },
+  {
+   "clave": "m2-bradley",
+   "nombre": "M2A3 Bradley (vehículo de combate de infantería)",
+   "familia": "militar",
+   "tipo": "blindado",
+   "grupo": "Blindados y carros",
+   "origen": "USA",
+   "paises": [
+    "USA",
+    "SAU",
+    "UKR",
+    "HRV",
+    "LBN"
+   ],
+   "metros": [
+    6.55,
+    3.61,
+    2.98
+   ],
+   "tam": 0.68,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "bradley",
+    "m2a3"
+   ]
+  },
+  {
+   "clave": "bmp-3",
+   "nombre": "BMP-3 (vehículo de combate de infantería)",
+   "familia": "militar",
+   "tipo": "blindado",
+   "grupo": "Blindados y carros",
+   "origen": "RUS",
+   "paises": [
+    "RUS",
+    "ARE",
+    "KWT",
+    "IDN",
+    "DZA",
+    "VEN",
+    "AZE",
+    "TKM",
+    "CYP"
+   ],
+   "metros": [
+    7.14,
+    3.15,
+    2.3
+   ],
+   "tam": 0.7,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "bmp",
+    "bmp3"
+   ]
+  },
+  {
+   "clave": "boxer",
+   "nombre": "Boxer 8×8 (blindado de ruedas)",
+   "familia": "militar",
+   "tipo": "blindado",
+   "grupo": "Blindados y carros",
+   "origen": "DEU",
+   "paises": [
+    "DEU",
+    "NLD",
+    "LTU",
+    "AUS",
+    "GBR"
+   ],
+   "metros": [
+    7.93,
+    2.99,
+    2.37
+   ],
+   "tam": 0.74,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "boxer 8x8"
+   ]
+  },
+  {
+   "clave": "k9-thunder",
+   "nombre": "K9 Thunder (obús autopropulsado)",
+   "familia": "militar",
+   "tipo": "blindado",
+   "grupo": "Blindados y carros",
+   "origen": "KOR",
+   "paises": [
+    "KOR",
+    "POL",
+    "IND",
+    "TUR",
+    "FIN",
+    "NOR",
+    "EST",
+    "EGY",
+    "AUS",
+    "ROU"
+   ],
+   "metros": [
+    12,
+    3.4,
+    2.73
+   ],
+   "tam": 0.87,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "k9",
+    "k-9",
+    "obus k9"
+   ]
+  },
+  {
+   "clave": "type-055",
+   "nombre": "Type 055 Renhai (destructor)",
+   "familia": "militar",
+   "tipo": "buque",
+   "grupo": "Buques",
+   "origen": "CHN",
+   "paises": [
+    "CHN"
+   ],
+   "metros": [
+    180,
+    20,
+    42
+   ],
+   "tam": 1.18,
+   "vuela": false,
+   "naval": true,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "renhai",
+    "tipo 055",
+    "destructor chino"
+   ]
+  },
+  {
+   "clave": "type-052d",
+   "nombre": "Type 052D Luyang III (destructor)",
+   "familia": "militar",
+   "tipo": "buque",
+   "grupo": "Buques",
+   "origen": "CHN",
+   "paises": [
+    "CHN"
+   ],
+   "metros": [
+    157,
+    17,
+    38
+   ],
+   "tam": 1.11,
+   "vuela": false,
+   "naval": true,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "luyang iii",
+    "luyang",
+    "tipo 052d"
+   ]
+  },
+  {
+   "clave": "gorshkov",
+   "nombre": "Almirante Gorshkov (fragata)",
+   "familia": "militar",
+   "tipo": "buque",
+   "grupo": "Buques",
+   "origen": "RUS",
+   "paises": [
+    "RUS"
+   ],
+   "metros": [
+    135,
+    16,
+    34
+   ],
+   "tam": 1.03,
+   "vuela": false,
+   "naval": true,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "almirante gorshkov",
+    "admiral gorshkov",
+    "fragata rusa"
+   ]
+  },
+  {
+   "clave": "fremm",
+   "nombre": "FREMM (fragata)",
+   "familia": "militar",
+   "tipo": "buque",
+   "grupo": "Buques",
+   "origen": "FRA",
+   "paises": [
+    "FRA",
+    "ITA",
+    "EGY",
+    "MAR",
+    "IDN"
+   ],
+   "metros": [
+    142,
+    19.7,
+    36
+   ],
+   "tam": 1.06,
+   "vuela": false,
+   "naval": true,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "bergamini",
+    "aquitaine",
+    "fragata fremm"
+   ]
+  },
+  {
+   "clave": "maya",
+   "nombre": "Clase Maya (destructor Aegis)",
+   "familia": "militar",
+   "tipo": "buque",
+   "grupo": "Buques",
+   "origen": "JPN",
+   "paises": [
+    "JPN"
+   ],
+   "metros": [
+    170,
+    21,
+    52
+   ],
+   "tam": 1.15,
+   "vuela": false,
+   "naval": true,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "clase maya",
+    "maya class"
+   ]
+  },
+  {
+   "clave": "sejong",
+   "nombre": "Sejong el Grande KDX-III (destructor Aegis)",
+   "familia": "militar",
+   "tipo": "buque",
+   "grupo": "Buques",
+   "origen": "KOR",
+   "paises": [
+    "KOR"
+   ],
+   "metros": [
+    165.9,
+    21.4,
+    54
+   ],
+   "tam": 1.13,
+   "vuela": false,
+   "naval": true,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "sejong el grande",
+    "kdx-iii",
+    "kdx3"
+   ]
+  },
+  {
+   "clave": "hobart",
+   "nombre": "Clase Hobart (destructor Aegis)",
+   "familia": "militar",
+   "tipo": "buque",
+   "grupo": "Buques",
+   "origen": "AUS",
+   "paises": [
+    "AUS"
+   ],
+   "metros": [
+    146.7,
+    18.6,
+    46
+   ],
+   "tam": 1.07,
+   "vuela": false,
+   "naval": true,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "clase hobart"
+   ]
+  },
+  {
+   "clave": "saar-6",
+   "nombre": "Sa'ar 6 (corbeta)",
+   "familia": "militar",
+   "tipo": "buque",
+   "grupo": "Buques",
+   "origen": "DEU",
+   "paises": [
+    "ISR"
+   ],
+   "metros": [
+    90,
+    13.5,
+    26
+   ],
+   "tam": 0.86,
+   "vuela": false,
+   "naval": true,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "sa'ar 6",
+    "saar 6",
+    "magen",
+    "corbeta israeli"
+   ]
+  },
+  {
+   "clave": "jamaran",
+   "nombre": "IRIS Jamaran (fragata Moudge)",
+   "familia": "militar",
+   "tipo": "buque",
+   "grupo": "Buques",
+   "origen": "IRN",
+   "paises": [
+    "IRN"
+   ],
+   "metros": [
+    94,
+    11.1,
+    25
+   ],
+   "tam": 0.88,
+   "vuela": false,
+   "naval": true,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "moudge",
+    "iris jamaran",
+    "fragata irani"
+   ]
+  },
+  {
+   "clave": "fujian",
+   "nombre": "Fujian Type 003 (portaaviones)",
+   "familia": "militar",
+   "tipo": "buque",
+   "grupo": "Buques",
+   "origen": "CHN",
+   "paises": [
+    "CHN"
+   ],
+   "metros": [
+    316,
+    76,
+    60
+   ],
+   "tam": 1.52,
+   "vuela": false,
+   "naval": true,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "type 003",
+    "tipo 003",
+    "portaaviones chino"
+   ]
+  },
+  {
+   "clave": "kuznetsov",
+   "nombre": "Almirante Kuznetsov (portaaviones)",
+   "familia": "militar",
+   "tipo": "buque",
+   "grupo": "Buques",
+   "origen": "RUS",
+   "paises": [
+    "RUS"
+   ],
+   "metros": [
+    305,
+    72,
+    61
+   ],
+   "tam": 1.49,
+   "vuela": false,
+   "naval": true,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "almirante kuznetsov",
+    "admiral kuznetsov",
+    "portaaviones ruso"
+   ]
+  },
+  {
+   "clave": "queen-elizabeth",
+   "nombre": "Queen Elizabeth (portaaviones)",
+   "familia": "militar",
+   "tipo": "buque",
+   "grupo": "Buques",
+   "origen": "GBR",
+   "paises": [
+    "GBR"
+   ],
+   "metros": [
+    284,
+    73,
+    56
+   ],
+   "tam": 1.44,
+   "vuela": false,
+   "naval": true,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "hms queen elizabeth",
+    "portaaviones britanico"
+   ]
+  },
+  {
+   "clave": "charles-de-gaulle",
+   "nombre": "Charles de Gaulle (portaaviones)",
+   "familia": "militar",
+   "tipo": "buque",
+   "grupo": "Buques",
+   "origen": "FRA",
+   "paises": [
+    "FRA"
+   ],
+   "metros": [
+    261.5,
+    64.4,
+    50
+   ],
+   "tam": 1.39,
+   "vuela": false,
+   "naval": true,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "cdg",
+    "portaaviones frances"
+   ]
+  },
+  {
+   "clave": "vikrant",
+   "nombre": "INS Vikrant (portaaviones)",
+   "familia": "militar",
+   "tipo": "buque",
+   "grupo": "Buques",
+   "origen": "IND",
+   "paises": [
+    "IND"
+   ],
+   "metros": [
+    262,
+    62,
+    52
+   ],
+   "tam": 1.39,
+   "vuela": false,
+   "naval": true,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "ins vikrant",
+    "portaaviones indio"
+   ]
+  },
+  {
+   "clave": "kaga",
+   "nombre": "Kaga, clase Izumo (portaaviones ligero)",
+   "familia": "militar",
+   "tipo": "buque",
+   "grupo": "Buques",
+   "origen": "JPN",
+   "paises": [
+    "JPN"
+   ],
+   "metros": [
+    248,
+    38,
+    48
+   ],
+   "tam": 1.36,
+   "vuela": false,
+   "naval": true,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "izumo",
+    "js kaga"
+   ]
+  },
+  {
+   "clave": "anadolu",
+   "nombre": "TCG Anadolu (buque de asalto)",
+   "familia": "militar",
+   "tipo": "buque",
+   "grupo": "Buques",
+   "origen": "TUR",
+   "paises": [
+    "TUR"
+   ],
+   "metros": [
+    231,
+    32,
+    45
+   ],
+   "tam": 1.32,
+   "vuela": false,
+   "naval": true,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "tcg anadolu"
+   ]
+  },
+  {
+   "clave": "borei",
+   "nombre": "Borei (submarino nuclear lanzamisiles)",
+   "familia": "militar",
+   "tipo": "submarino",
+   "grupo": "Submarinos",
+   "origen": "RUS",
+   "paises": [
+    "RUS"
+   ],
+   "metros": [
+    170,
+    13.5,
+    13
+   ],
+   "tam": 1.13,
+   "vuela": false,
+   "naval": true,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "borey",
+    "dolgoruki",
+    "submarino ruso"
+   ]
+  },
+  {
+   "clave": "type-094",
+   "nombre": "Type 094 Jin (submarino nuclear lanzamisiles)",
+   "familia": "militar",
+   "tipo": "submarino",
+   "grupo": "Submarinos",
+   "origen": "CHN",
+   "paises": [
+    "CHN"
+   ],
+   "metros": [
+    137,
+    11,
+    11
+   ],
+   "tam": 1.03,
+   "vuela": false,
+   "naval": true,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "jin",
+    "clase jin",
+    "tipo 094"
+   ]
+  },
+  {
+   "clave": "astute",
+   "nombre": "Clase Astute (submarino nuclear de ataque)",
+   "familia": "militar",
+   "tipo": "submarino",
+   "grupo": "Submarinos",
+   "origen": "GBR",
+   "paises": [
+    "GBR"
+   ],
+   "metros": [
+    97,
+    11.3,
+    11
+   ],
+   "tam": 0.88,
+   "vuela": false,
+   "naval": true,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "clase astute"
+   ]
+  },
+  {
+   "clave": "sinpo",
+   "nombre": "Clase Sinpo (submarino lanzamisiles)",
+   "familia": "militar",
+   "tipo": "submarino",
+   "grupo": "Submarinos",
+   "origen": "PRK",
+   "paises": [
+    "PRK"
+   ],
+   "metros": [
+    67,
+    6.6,
+    9
+   ],
+   "tam": 0.74,
+   "vuela": false,
+   "naval": true,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "clase sinpo",
+    "gorae"
+   ]
+  },
+  {
+   "clave": "kilo",
+   "nombre": "Clase Kilo 636 (submarino convencional)",
+   "familia": "militar",
+   "tipo": "submarino",
+   "grupo": "Submarinos",
+   "origen": "RUS",
+   "paises": [
+    "RUS",
+    "CHN",
+    "IND",
+    "IRN",
+    "VNM",
+    "DZA"
+   ],
+   "metros": [
+    73.8,
+    9.9,
+    12
+   ],
+   "tam": 0.78,
+   "vuela": false,
+   "naval": true,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "kilo 636",
+    "varshavyanka",
+    "improved kilo"
+   ]
+  },
+  {
+   "clave": "su-57",
+   "nombre": "Su-57 (caza furtivo)",
+   "familia": "militar",
+   "tipo": "avion",
+   "grupo": "Aviones",
+   "origen": "RUS",
+   "paises": [
+    "RUS"
+   ],
+   "metros": [
+    20.1,
+    14.1,
+    4.6
+   ],
+   "tam": 0.7,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.75,
+   "pintura": true,
+   "sinonimos": [
+    "su57",
+    "felon",
+    "pak fa"
+   ]
+  },
+  {
+   "clave": "su-35",
+   "nombre": "Su-35 (caza)",
+   "familia": "militar",
+   "tipo": "avion",
+   "grupo": "Aviones",
+   "origen": "RUS",
+   "paises": [
+    "RUS",
+    "CHN",
+    "EGY",
+    "IRN"
+   ],
+   "metros": [
+    21.9,
+    15.3,
+    5.9
+   ],
+   "tam": 0.73,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.75,
+   "pintura": true,
+   "sinonimos": [
+    "su35",
+    "flanker-e",
+    "su-35s"
+   ]
+  },
+  {
+   "clave": "su-30",
+   "nombre": "Su-30 (caza biplaza)",
+   "familia": "militar",
+   "tipo": "avion",
+   "grupo": "Aviones",
+   "origen": "RUS",
+   "paises": [
+    "RUS",
+    "IND",
+    "CHN",
+    "DZA",
+    "VNM",
+    "IDN",
+    "MYS",
+    "KAZ",
+    "BLR",
+    "VEN",
+    "MMR",
+    "ARM"
+   ],
+   "metros": [
+    21.9,
+    14.7,
+    6.4
+   ],
+   "tam": 0.73,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.75,
+   "pintura": true,
+   "sinonimos": [
+    "su30",
+    "su-30mki",
+    "su-30sm",
+    "flanker"
+   ]
+  },
+  {
+   "clave": "mig-29",
+   "nombre": "MiG-29 (caza)",
+   "familia": "militar",
+   "tipo": "avion",
+   "grupo": "Aviones",
+   "origen": "RUS",
+   "paises": [
+    "RUS",
+    "PRK",
+    "IND",
+    "DZA",
+    "POL",
+    "UKR",
+    "EGY",
+    "IRN",
+    "SYR",
+    "SRB",
+    "PER",
+    "KAZ",
+    "MMR",
+    "BLR"
+   ],
+   "metros": [
+    17.32,
+    11.36,
+    4.73
+   ],
+   "tam": 0.65,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.75,
+   "pintura": true,
+   "sinonimos": [
+    "mig29",
+    "fulcrum"
+   ]
+  },
+  {
+   "clave": "tu-160",
+   "nombre": "Tu-160 (bombardero estratégico)",
+   "familia": "militar",
+   "tipo": "avion",
+   "grupo": "Aviones",
+   "origen": "RUS",
+   "paises": [
+    "RUS"
+   ],
+   "metros": [
+    54.1,
+    55.7,
+    13.1
+   ],
+   "tam": 1.15,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.75,
+   "pintura": true,
+   "sinonimos": [
+    "tu160",
+    "blackjack",
+    "cisne blanco",
+    "white swan"
+   ]
+  },
+  {
+   "clave": "j-20",
+   "nombre": "J-20 (caza furtivo)",
+   "familia": "militar",
+   "tipo": "avion",
+   "grupo": "Aviones",
+   "origen": "CHN",
+   "paises": [
+    "CHN"
+   ],
+   "metros": [
+    20.4,
+    13,
+    4.45
+   ],
+   "tam": 0.71,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.75,
+   "pintura": true,
+   "sinonimos": [
+    "j20",
+    "mighty dragon"
+   ]
+  },
+  {
+   "clave": "j-10c",
+   "nombre": "J-10C (caza)",
+   "familia": "militar",
+   "tipo": "avion",
+   "grupo": "Aviones",
+   "origen": "CHN",
+   "paises": [
+    "CHN",
+    "PAK"
+   ],
+   "metros": [
+    16.9,
+    9.75,
+    5.43
+   ],
+   "tam": 0.64,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.75,
+   "pintura": true,
+   "sinonimos": [
+    "j-10",
+    "j10",
+    "vigorous dragon"
+   ]
+  },
+  {
+   "clave": "j-35",
+   "nombre": "J-35 (caza furtivo)",
+   "familia": "militar",
+   "tipo": "avion",
+   "grupo": "Aviones",
+   "origen": "CHN",
+   "paises": [
+    "CHN",
+    "PAK"
+   ],
+   "metros": [
+    17.3,
+    11.5,
+    4.8
+   ],
+   "tam": 0.65,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.75,
+   "pintura": true,
+   "sinonimos": [
+    "j35",
+    "fc-31"
+   ]
+  },
+  {
+   "clave": "h-6k",
+   "nombre": "H-6K (bombardero)",
+   "familia": "militar",
+   "tipo": "avion",
+   "grupo": "Aviones",
+   "origen": "CHN",
+   "paises": [
+    "CHN"
+   ],
+   "metros": [
+    34.8,
+    33,
+    10.36
+   ],
+   "tam": 0.92,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.75,
+   "pintura": true,
+   "sinonimos": [
+    "h-6",
+    "h6",
+    "badger"
+   ]
+  },
+  {
+   "clave": "jf-17",
+   "nombre": "JF-17 Thunder (caza)",
+   "familia": "militar",
+   "tipo": "avion",
+   "grupo": "Aviones",
+   "origen": "PAK",
+   "paises": [
+    "PAK",
+    "MMR",
+    "NGA",
+    "AZE"
+   ],
+   "metros": [
+    14.93,
+    9.45,
+    4.77
+   ],
+   "tam": 0.6,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.75,
+   "pintura": true,
+   "sinonimos": [
+    "jf17",
+    "fc-1",
+    "jf-17 thunder"
+   ]
+  },
+  {
+   "clave": "tejas",
+   "nombre": "HAL Tejas (caza ligero)",
+   "familia": "militar",
+   "tipo": "avion",
+   "grupo": "Aviones",
+   "origen": "IND",
+   "paises": [
+    "IND"
+   ],
+   "metros": [
+    13.2,
+    8.2,
+    4.4
+   ],
+   "tam": 0.57,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.75,
+   "pintura": true,
+   "sinonimos": [
+    "hal tejas",
+    "lca tejas"
+   ]
+  },
+  {
+   "clave": "f-14-irn",
+   "nombre": "F-14 Tomcat iraní (interceptor)",
+   "familia": "militar",
+   "tipo": "avion",
+   "grupo": "Aviones",
+   "origen": "USA",
+   "paises": [
+    "IRN"
+   ],
+   "metros": [
+    19.1,
+    19.55,
+    4.88
+   ],
+   "tam": 0.68,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.75,
+   "pintura": true,
+   "nota": "F-14 Tomcat de la fuerza aérea iraní (los únicos en servicio).",
+   "sinonimos": [
+    "f-14",
+    "f14",
+    "tomcat",
+    "f-14 irani",
+    "tomcat irani"
+   ]
+  },
+  {
+   "clave": "f-15",
+   "nombre": "F-15 Eagle (EX/SA/I/J/K, caza pesado)",
+   "familia": "militar",
+   "tipo": "avion",
+   "grupo": "Aviones",
+   "origen": "USA",
+   "paises": [
+    "USA",
+    "SAU",
+    "ISR",
+    "JPN",
+    "KOR",
+    "QAT",
+    "SGP",
+    "IDN"
+   ],
+   "metros": [
+    19.43,
+    13.05,
+    5.65
+   ],
+   "tam": 0.69,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.75,
+   "pintura": true,
+   "sinonimos": [
+    "f15",
+    "eagle",
+    "strike eagle",
+    "f-15e",
+    "f-15ex",
+    "f-15i",
+    "f-15i ra'am",
+    "raam",
+    "f-15sa",
+    "f-15k",
+    "f-15j"
+   ]
+  },
+  {
+   "clave": "f-16",
+   "nombre": "F-16 Block 70 Viper (caza polivalente)",
+   "familia": "militar",
+   "tipo": "avion",
+   "grupo": "Aviones",
+   "origen": "USA",
+   "paises": [
+    "USA",
+    "ISR",
+    "TUR",
+    "EGY",
+    "POL",
+    "TWN",
+    "KOR",
+    "IDN",
+    "THA",
+    "PAK",
+    "GRC",
+    "SGP",
+    "MAR",
+    "JOR",
+    "UKR"
+   ],
+   "metros": [
+    15.06,
+    9.45,
+    4.88
+   ],
+   "tam": 0.61,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.75,
+   "pintura": true,
+   "sinonimos": [
+    "f16",
+    "viper",
+    "fighting falcon",
+    "f-16v",
+    "halcon"
+   ]
+  },
+  {
+   "clave": "f-16i",
+   "nombre": "F-16I Sufa (caza de ataque)",
+   "familia": "militar",
+   "tipo": "avion",
+   "grupo": "Aviones",
+   "origen": "USA",
+   "paises": [
+    "ISR"
+   ],
+   "metros": [
+    15.06,
+    9.45,
+    5.09
+   ],
+   "tam": 0.61,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.75,
+   "pintura": true,
+   "sinonimos": [
+    "sufa",
+    "f-16 sufa",
+    "f16i"
+   ]
+  },
+  {
+   "clave": "fa-18",
+   "nombre": "F/A-18E/F Super Hornet (caza embarcado)",
+   "familia": "militar",
+   "tipo": "avion",
+   "grupo": "Aviones",
+   "origen": "USA",
+   "paises": [
+    "USA",
+    "AUS",
+    "KWT"
+   ],
+   "metros": [
+    18.31,
+    13.62,
+    4.88
+   ],
+   "tam": 0.67,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.75,
+   "pintura": true,
+   "sinonimos": [
+    "f/a-18",
+    "f-18",
+    "f18",
+    "super hornet",
+    "hornet"
+   ]
+  },
+  {
+   "clave": "f-22",
+   "nombre": "F-22 Raptor (caza furtivo)",
+   "familia": "militar",
+   "tipo": "avion",
+   "grupo": "Aviones",
+   "origen": "USA",
+   "paises": [
+    "USA"
+   ],
+   "metros": [
+    18.9,
+    13.6,
+    5.1
+   ],
+   "tam": 0.68,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.75,
+   "pintura": true,
+   "sinonimos": [
+    "f22",
+    "raptor"
+   ]
+  },
+  {
+   "clave": "rafale",
+   "nombre": "Rafale (caza polivalente)",
+   "familia": "militar",
+   "tipo": "avion",
+   "grupo": "Aviones",
+   "origen": "FRA",
+   "paises": [
+    "FRA",
+    "IND",
+    "EGY",
+    "IDN",
+    "GRC",
+    "QAT",
+    "HRV",
+    "ARE",
+    "SRB"
+   ],
+   "metros": [
+    15.27,
+    10.9,
+    5.34
+   ],
+   "tam": 0.61,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.75,
+   "pintura": true,
+   "sinonimos": [
+    "dassault rafale"
+   ]
+  },
+  {
+   "clave": "typhoon",
+   "nombre": "Eurofighter Typhoon (caza polivalente)",
+   "familia": "militar",
+   "tipo": "avion",
+   "grupo": "Aviones",
+   "origen": "DEU",
+   "paises": [
+    "DEU",
+    "GBR",
+    "ITA",
+    "ESP",
+    "SAU",
+    "AUT",
+    "OMN",
+    "KWT",
+    "QAT",
+    "TUR"
+   ],
+   "metros": [
+    15.96,
+    10.95,
+    5.28
+   ],
+   "tam": 0.63,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.75,
+   "pintura": true,
+   "sinonimos": [
+    "eurofighter",
+    "eurofighter typhoon",
+    "ef-2000"
+   ]
+  },
+  {
+   "clave": "gripen",
+   "nombre": "JAS 39 Gripen E (caza ligero)",
+   "familia": "militar",
+   "tipo": "avion",
+   "grupo": "Aviones",
+   "origen": "SWE",
+   "paises": [
+    "SWE",
+    "BRA",
+    "THA",
+    "HUN",
+    "CZE",
+    "ZAF"
+   ],
+   "metros": [
+    15.2,
+    8.6,
+    4.5
+   ],
+   "tam": 0.61,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.75,
+   "pintura": true,
+   "sinonimos": [
+    "jas 39",
+    "jas-39",
+    "gripen e"
+   ]
+  },
+  {
+   "clave": "kf-21",
+   "nombre": "KF-21 Boramae (caza 4,5 gen.)",
+   "familia": "militar",
+   "tipo": "avion",
+   "grupo": "Aviones",
+   "origen": "KOR",
+   "paises": [
+    "KOR",
+    "IDN"
+   ],
+   "metros": [
+    16.9,
+    11.2,
+    4.7
+   ],
+   "tam": 0.64,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.75,
+   "pintura": true,
+   "sinonimos": [
+    "kf21",
+    "boramae"
+   ]
+  },
+  {
+   "clave": "kaan",
+   "nombre": "TF KAAN (caza furtivo)",
+   "familia": "militar",
+   "tipo": "avion",
+   "grupo": "Aviones",
+   "origen": "TUR",
+   "paises": [
+    "TUR",
+    "IDN"
+   ],
+   "metros": [
+    21,
+    14,
+    6
+   ],
+   "tam": 0.72,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.75,
+   "pintura": true,
+   "sinonimos": [
+    "tf kaan",
+    "tf-x",
+    "caza turco"
+   ]
+  },
+  {
+   "clave": "f-2",
+   "nombre": "Mitsubishi F-2 (caza de ataque)",
+   "familia": "militar",
+   "tipo": "avion",
+   "grupo": "Aviones",
+   "origen": "JPN",
+   "paises": [
+    "JPN"
+   ],
+   "metros": [
+    15.52,
+    11.13,
+    4.96
+   ],
+   "tam": 0.62,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.75,
+   "pintura": true,
+   "sinonimos": [
+    "mitsubishi f-2",
+    "f2"
+   ]
+  },
+  {
+   "clave": "b-2",
+   "nombre": "B-2 Spirit (bombardero furtivo)",
+   "familia": "militar",
+   "tipo": "avion",
+   "grupo": "Aviones",
+   "origen": "USA",
+   "paises": [
+    "USA"
+   ],
+   "metros": [
+    21,
+    52.4,
+    5.18
+   ],
+   "tam": 0.72,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.75,
+   "pintura": true,
+   "sinonimos": [
+    "b2",
+    "spirit",
+    "bombardero furtivo"
+   ]
+  },
+  {
+   "clave": "b-21",
+   "nombre": "B-21 Raider (bombardero furtivo)",
+   "familia": "militar",
+   "tipo": "avion",
+   "grupo": "Aviones",
+   "origen": "USA",
+   "paises": [
+    "USA"
+   ],
+   "metros": [
+    16.5,
+    40,
+    4
+   ],
+   "tam": 0.64,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.75,
+   "pintura": true,
+   "sinonimos": [
+    "b21",
+    "raider"
+   ]
+  },
+  {
+   "clave": "kc-46",
+   "nombre": "KC-46 Pegasus (avión cisterna)",
+   "familia": "militar",
+   "tipo": "avion",
+   "grupo": "Aviones",
+   "origen": "USA",
+   "paises": [
+    "USA",
+    "JPN",
+    "ISR"
+   ],
+   "metros": [
+    50.5,
+    48.1,
+    15.9
+   ],
+   "tam": 1.11,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.75,
+   "pintura": true,
+   "sinonimos": [
+    "kc46",
+    "pegasus",
+    "avion cisterna",
+    "tanker aircraft"
+   ]
+  },
+  {
+   "clave": "e-7",
+   "nombre": "E-7 Wedgetail (alerta temprana)",
+   "familia": "militar",
+   "tipo": "avion",
+   "grupo": "Aviones",
+   "origen": "USA",
+   "paises": [
+    "AUS",
+    "KOR",
+    "TUR",
+    "GBR"
+   ],
+   "metros": [
+    33.6,
+    35.8,
+    12.5
+   ],
+   "tam": 0.91,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.75,
+   "pintura": true,
+   "sinonimos": [
+    "e7",
+    "wedgetail",
+    "awacs"
+   ]
+  },
+  {
+   "clave": "tokyo-tower",
+   "nombre": "Torre de Tokio",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Monumentos de Asia, Oriente Medio, África y Oceanía",
+   "origen": "JPN",
+   "paises": [],
+   "metros": [
+    83,
+    83,
+    332.9
+   ],
+   "tam": 1.35,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    139.745433,
+    35.658581
+   ],
+   "ciudad": "Tokio",
+   "sinonimos": [
+    "torre de tokio"
+   ]
+  },
+  {
+   "clave": "tokyo-skytree",
+   "nombre": "Tokyo Skytree",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Monumentos de Asia, Oriente Medio, África y Oceanía",
+   "origen": "JPN",
+   "paises": [],
+   "metros": [
+    72,
+    64,
+    634
+   ],
+   "tam": 1.69,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    139.8107,
+    35.710063
+   ],
+   "ciudad": "Tokio",
+   "sinonimos": [
+    "skytree"
+   ]
+  },
+  {
+   "clave": "palacio-imperial-tokio",
+   "nombre": "Palacio Imperial (Nijūbashi)",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Monumentos de Asia, Oriente Medio, África y Oceanía",
+   "origen": "JPN",
+   "paises": [],
+   "metros": [
+    220,
+    113,
+    30
+   ],
+   "tam": 1.17,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    139.7504,
+    35.6801
+   ],
+   "ciudad": "Tokio",
+   "sinonimos": [
+    "palacio imperial",
+    "imperial palace",
+    "nijubashi"
+   ]
+  },
+  {
+   "clave": "shanghai-tower",
+   "nombre": "Shanghai Tower",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Monumentos de Asia, Oriente Medio, África y Oceanía",
+   "origen": "CHN",
+   "paises": [],
+   "metros": [
+    156,
+    104,
+    632
+   ],
+   "tam": 1.69,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    121.5055,
+    31.2335
+   ],
+   "ciudad": "Shanghái",
+   "sinonimos": []
+  },
+  {
+   "clave": "perla-oriental",
+   "nombre": "Torre de la Perla Oriental",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Monumentos de Asia, Oriente Medio, África y Oceanía",
+   "origen": "CHN",
+   "paises": [],
+   "metros": [
+    104,
+    104,
+    468
+   ],
+   "tam": 1.52,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    121.499718,
+    31.239703
+   ],
+   "ciudad": "Shanghái",
+   "sinonimos": [
+    "oriental pearl",
+    "perla oriental"
+   ]
+  },
+  {
+   "clave": "jin-mao",
+   "nombre": "Jin Mao",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Monumentos de Asia, Oriente Medio, África y Oceanía",
+   "origen": "CHN",
+   "paises": [],
+   "metros": [
+    110,
+    88,
+    420.5
+   ],
+   "tam": 1.46,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    121.5013,
+    31.2376
+   ],
+   "ciudad": "Shanghái",
+   "sinonimos": []
+  },
+  {
+   "clave": "ping-an",
+   "nombre": "Ping An Finance Center",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Monumentos de Asia, Oriente Medio, África y Oceanía",
+   "origen": "CHN",
+   "paises": [],
+   "metros": [
+    120,
+    90,
+    599.1
+   ],
+   "tam": 1.66,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    114.0503,
+    22.5333
+   ],
+   "ciudad": "Shenzhen",
+   "sinonimos": [
+    "ping an finance centre"
+   ]
+  },
+  {
+   "clave": "cctv-pekin",
+   "nombre": "Sede de la CCTV",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Monumentos de Asia, Oriente Medio, África y Oceanía",
+   "origen": "CHN",
+   "paises": [],
+   "metros": [
+    200,
+    190,
+    234
+   ],
+   "tam": 1.19,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    116.4628,
+    39.9152
+   ],
+   "ciudad": "Pekín",
+   "sinonimos": [
+    "cctv",
+    "cctv headquarters"
+   ]
+  },
+  {
+   "clave": "ciudad-prohibida-tiananmen",
+   "nombre": "Tiananmen (Ciudad Prohibida)",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Monumentos de Asia, Oriente Medio, África y Oceanía",
+   "origen": "CHN",
+   "paises": [],
+   "metros": [
+    150,
+    90,
+    34.7
+   ],
+   "tam": 1.02,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    116.391248,
+    39.907333
+   ],
+   "ciudad": "Pekín",
+   "rumbo": 180,
+   "sinonimos": [
+    "tiananmen",
+    "ciudad prohibida",
+    "forbidden city"
+   ]
+  },
+  {
+   "clave": "bank-of-china",
+   "nombre": "Bank of China Tower",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Monumentos de Asia, Oriente Medio, África y Oceanía",
+   "origen": "CHN",
+   "paises": [],
+   "metros": [
+    96,
+    80,
+    367.4
+   ],
+   "tam": 1.4,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    114.161389,
+    22.279167
+   ],
+   "ciudad": "Hong Kong",
+   "sinonimos": [
+    "banco de china"
+   ]
+  },
+  {
+   "clave": "taipei-101",
+   "nombre": "Taipei 101",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Monumentos de Asia, Oriente Medio, África y Oceanía",
+   "origen": "TWN",
+   "paises": [],
+   "metros": [
+    110,
+    110,
+    508
+   ],
+   "tam": 1.56,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    121.564427,
+    25.033671
+   ],
+   "ciudad": "Taipéi",
+   "sinonimos": []
+  },
+  {
+   "clave": "lotte-world-tower",
+   "nombre": "Lotte World Tower",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Monumentos de Asia, Oriente Medio, África y Oceanía",
+   "origen": "KOR",
+   "paises": [],
+   "metros": [
+    190,
+    145,
+    554.5
+   ],
+   "tam": 1.61,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    127.1025,
+    37.5125
+   ],
+   "ciudad": "Seúl",
+   "sinonimos": []
+  },
+  {
+   "clave": "ryugyong",
+   "nombre": "Hotel Ryugyong",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Monumentos de Asia, Oriente Medio, África y Oceanía",
+   "origen": "PRK",
+   "paises": [],
+   "metros": [
+    187,
+    168,
+    330
+   ],
+   "tam": 1.34,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    125.730833,
+    39.036667
+   ],
+   "ciudad": "Pionyang",
+   "sinonimos": [
+    "ryugyong hotel",
+    "hotel ryugyong"
+   ]
+  },
+  {
+   "clave": "petronas",
+   "nombre": "Torres Petronas",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Monumentos de Asia, Oriente Medio, África y Oceanía",
+   "origen": "MYS",
+   "paises": [],
+   "metros": [
+    192,
+    110,
+    451.9
+   ],
+   "tam": 1.5,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    101.7116,
+    3.1579
+   ],
+   "ciudad": "Kuala Lumpur",
+   "sinonimos": [
+    "petronas towers",
+    "torres petronas"
+   ]
+  },
+  {
+   "clave": "marina-bay-sands",
+   "nombre": "Marina Bay Sands",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Monumentos de Asia, Oriente Medio, África y Oceanía",
+   "origen": "SGP",
+   "paises": [],
+   "metros": [
+    120,
+    360,
+    204
+   ],
+   "tam": 1.39,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    103.8607,
+    1.2834
+   ],
+   "ciudad": "Singapur",
+   "sinonimos": []
+  },
+  {
+   "clave": "burj-khalifa",
+   "nombre": "Burj Khalifa",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Monumentos de Asia, Oriente Medio, África y Oceanía",
+   "origen": "ARE",
+   "paises": [],
+   "metros": [
+    236,
+    236,
+    828
+   ],
+   "tam": 1.85,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    55.274167,
+    25.197139
+   ],
+   "ciudad": "Dubái",
+   "sinonimos": [
+    "burj",
+    "khalifa"
+   ]
+  },
+  {
+   "clave": "burj-al-arab",
+   "nombre": "Burj Al Arab",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Monumentos de Asia, Oriente Medio, África y Oceanía",
+   "origen": "ARE",
+   "paises": [],
+   "metros": [
+    230,
+    240,
+    321
+   ],
+   "tam": 1.33,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    55.1853,
+    25.1412
+   ],
+   "ciudad": "Dubái",
+   "sinonimos": []
+  },
+  {
+   "clave": "kingdom-centre",
+   "nombre": "Kingdom Centre",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Monumentos de Asia, Oriente Medio, África y Oceanía",
+   "origen": "SAU",
+   "paises": [],
+   "metros": [
+    210,
+    140,
+    302.3
+   ],
+   "tam": 1.3,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    46.6744,
+    24.7114
+   ],
+   "ciudad": "Riad",
+   "sinonimos": [
+    "kingdom tower",
+    "kingdom center"
+   ]
+  },
+  {
+   "clave": "torre-azadi",
+   "nombre": "Torre Azadi",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Monumentos de Asia, Oriente Medio, África y Oceanía",
+   "origen": "IRN",
+   "paises": [],
+   "metros": [
+    100,
+    72,
+    45
+   ],
+   "tam": 0.89,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    51.3376,
+    35.6997
+   ],
+   "ciudad": "Teherán",
+   "rumbo": 90,
+   "sinonimos": [
+    "azadi",
+    "azadi tower"
+   ]
+  },
+  {
+   "clave": "torre-milad",
+   "nombre": "Torre Milad",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Monumentos de Asia, Oriente Medio, África y Oceanía",
+   "origen": "IRN",
+   "paises": [],
+   "metros": [
+    65,
+    65,
+    435
+   ],
+   "tam": 1.48,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    51.375278,
+    35.744722
+   ],
+   "ciudad": "Teherán",
+   "sinonimos": [
+    "milad",
+    "milad tower"
+   ]
+  },
+  {
+   "clave": "cupula-de-la-roca",
+   "nombre": "Cúpula de la Roca",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Monumentos de Asia, Oriente Medio, África y Oceanía",
+   "origen": "ISR",
+   "paises": [],
+   "metros": [
+    90,
+    84,
+    36.4
+   ],
+   "tam": 0.85,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    35.235278,
+    31.778056
+   ],
+   "ciudad": "Jerusalén",
+   "sinonimos": [
+    "dome of the rock",
+    "qubbat al-sakhra",
+    "explanada de las mezquitas"
+   ]
+  },
+  {
+   "clave": "santa-sofia",
+   "nombre": "Santa Sofía",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Monumentos de Asia, Oriente Medio, África y Oceanía",
+   "origen": "TUR",
+   "paises": [],
+   "metros": [
+    98,
+    82,
+    70
+   ],
+   "tam": 0.88,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    28.980175,
+    41.008583
+   ],
+   "ciudad": "Estambul",
+   "rumbo": 122,
+   "sinonimos": [
+    "hagia sophia",
+    "ayasofya",
+    "hagia sofia"
+   ]
+  },
+  {
+   "clave": "piramides-giza",
+   "nombre": "Pirámides de Guiza",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Monumentos de Asia, Oriente Medio, África y Oceanía",
+   "origen": "EGY",
+   "paises": [],
+   "metros": [
+    1120,
+    1200,
+    138.5
+   ],
+   "tam": 2.11,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    31.134202,
+    29.979175
+   ],
+   "ciudad": "El Cairo",
+   "sinonimos": [
+    "piramides",
+    "giza",
+    "gran piramide",
+    "pyramids",
+    "keops",
+    "pyramids of giza"
+   ]
+  },
+  {
+   "clave": "taj-mahal",
+   "nombre": "Taj Mahal",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Monumentos de Asia, Oriente Medio, África y Oceanía",
+   "origen": "IND",
+   "paises": [],
+   "metros": [
+    120,
+    150,
+    73
+   ],
+   "tam": 1.02,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    78.042068,
+    27.175015
+   ],
+   "ciudad": "Agra",
+   "rumbo": 180,
+   "sinonimos": [
+    "taj"
+   ]
+  },
+  {
+   "clave": "puerta-de-la-india",
+   "nombre": "Puerta de la India",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Monumentos de Asia, Oriente Medio, África y Oceanía",
+   "origen": "IND",
+   "paises": [],
+   "metros": [
+    53,
+    57,
+    42
+   ],
+   "tam": 0.73,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    77.2295,
+    28.6129
+   ],
+   "ciudad": "Nueva Delhi",
+   "rumbo": 90,
+   "sinonimos": [
+    "india gate"
+   ]
+  },
+  {
+   "clave": "opera-sidney",
+   "nombre": "Ópera de Sídney",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Monumentos de Asia, Oriente Medio, África y Oceanía",
+   "origen": "AUS",
+   "paises": [],
+   "metros": [
+    187,
+    237,
+    67
+   ],
+   "tam": 1.2,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    151.215297,
+    -33.856784
+   ],
+   "ciudad": "Sídney",
+   "rumbo": 15,
+   "sinonimos": [
+    "sydney opera house",
+    "opera de sidney"
+   ]
+  },
+  {
+   "clave": "puente-bahia-sidney",
+   "nombre": "Puente de la Bahía",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Monumentos de Asia, Oriente Medio, África y Oceanía",
+   "origen": "AUS",
+   "paises": [],
+   "metros": [
+    180,
+    1150,
+    134
+   ],
+   "tam": 2.08,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    151.210833,
+    -33.852222
+   ],
+   "ciudad": "Sídney",
+   "rumbo": 15,
+   "sinonimos": [
+    "harbour bridge",
+    "sydney harbour bridge"
+   ]
+  },
+  {
+   "clave": "skyline",
+   "nombre": "Skyline urbano",
+   "familia": "civil",
+   "tipo": "ciudad",
+   "grupo": "Ciudad, tecnología y espacio",
+   "paises": [],
+   "tam": 1.5,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "sinonimos": []
+  },
+  {
+   "clave": "edificio-residencial",
+   "nombre": "Edificio residencial",
+   "familia": "civil",
+   "tipo": "ciudad",
+   "grupo": "Ciudad, tecnología y espacio",
+   "paises": [],
+   "tam": 0.9,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "sinonimos": []
+  },
+  {
+   "clave": "hospital",
+   "nombre": "Hospital",
+   "familia": "civil",
+   "tipo": "ciudad",
+   "grupo": "Ciudad, tecnología y espacio",
+   "paises": [],
+   "tam": 1.15,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "sinonimos": []
+  },
+  {
+   "clave": "centro-datos",
+   "nombre": "Centro de datos",
+   "familia": "civil",
+   "tipo": "ciudad",
+   "grupo": "Ciudad, tecnología y espacio",
+   "paises": [],
+   "tam": 1.3,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "sinonimos": []
+  },
+  {
+   "clave": "fabrica-chips",
+   "nombre": "Fábrica de chips",
+   "familia": "civil",
+   "tipo": "ciudad",
+   "grupo": "Ciudad, tecnología y espacio",
+   "paises": [],
+   "tam": 1.3,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "sinonimos": []
+  },
+  {
+   "clave": "gigafabrica",
+   "nombre": "Gigafábrica",
+   "familia": "civil",
+   "tipo": "ciudad",
+   "grupo": "Ciudad, tecnología y espacio",
+   "paises": [],
+   "tam": 1.6,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "sinonimos": []
+  },
+  {
+   "clave": "campus-tecnologico",
+   "nombre": "Campus tecnológico",
+   "familia": "civil",
+   "tipo": "ciudad",
+   "grupo": "Ciudad, tecnología y espacio",
+   "paises": [],
+   "tam": 1.45,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "sinonimos": []
+  },
+  {
+   "clave": "satelite-internet",
+   "nombre": "Satélite de internet",
+   "familia": "civil",
+   "tipo": "ciudad",
+   "grupo": "Ciudad, tecnología y espacio",
+   "paises": [],
+   "tam": 0.6,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.6,
+   "pintura": false,
+   "sinonimos": []
+  },
+  {
+   "clave": "satelite-gps",
+   "nombre": "Satélite GPS",
+   "familia": "civil",
+   "tipo": "ciudad",
+   "grupo": "Ciudad, tecnología y espacio",
+   "paises": [],
+   "tam": 0.6,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.6,
+   "pintura": false,
+   "sinonimos": []
+  },
+  {
+   "clave": "constelacion",
+   "nombre": "Constelación de satélites",
+   "familia": "civil",
+   "tipo": "ciudad",
+   "grupo": "Ciudad, tecnología y espacio",
+   "paises": [],
+   "tam": 1.1,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.4,
+   "pintura": false,
+   "sinonimos": []
+  },
+  {
+   "clave": "estacion-terrena",
+   "nombre": "Estación terrena",
+   "familia": "civil",
+   "tipo": "ciudad",
+   "grupo": "Ciudad, tecnología y espacio",
+   "paises": [],
+   "tam": 0.9,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "sinonimos": []
+  },
+  {
+   "clave": "cohete",
+   "nombre": "Cohete reutilizable",
+   "familia": "civil",
+   "tipo": "ciudad",
+   "grupo": "Ciudad, tecnología y espacio",
+   "paises": [],
+   "tam": 1.2,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "sinonimos": []
+  },
+  {
+   "clave": "cohete-aterrizado",
+   "nombre": "Primera etapa aterrizada",
+   "familia": "civil",
+   "tipo": "ciudad",
+   "grupo": "Ciudad, tecnología y espacio",
+   "paises": [],
+   "tam": 1,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "sinonimos": []
+  },
+  {
+   "clave": "silos",
+   "nombre": "Silos de grano",
+   "familia": "civil",
+   "tipo": "ciudad",
+   "grupo": "Ciudad, tecnología y espacio",
+   "paises": [],
+   "tam": 1,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "sinonimos": []
+  },
+  {
+   "clave": "tractor",
+   "nombre": "Tractor",
+   "familia": "civil",
+   "tipo": "ciudad",
+   "grupo": "Ciudad, tecnología y espacio",
+   "paises": [],
+   "tam": 0.55,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "sinonimos": []
+  },
+  {
+   "clave": "cosechadora",
+   "nombre": "Cosechadora",
+   "familia": "civil",
+   "tipo": "ciudad",
+   "grupo": "Ciudad, tecnología y espacio",
+   "paises": [],
+   "tam": 0.65,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "sinonimos": []
+  },
+  {
+   "clave": "mina",
+   "nombre": "Mina a cielo abierto",
+   "familia": "civil",
+   "tipo": "ciudad",
+   "grupo": "Ciudad, tecnología y espacio",
+   "paises": [],
+   "tam": 1.7,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "sinonimos": []
+  },
+  {
+   "clave": "camion-minero",
+   "nombre": "Camión minero",
+   "familia": "civil",
+   "tipo": "ciudad",
+   "grupo": "Ciudad, tecnología y espacio",
+   "paises": [],
+   "tam": 0.6,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "sinonimos": []
+  },
+  {
+   "clave": "aeropuerto",
+   "nombre": "Aeropuerto",
+   "familia": "civil",
+   "tipo": "ciudad",
+   "grupo": "Ciudad, tecnología y espacio",
+   "paises": [],
+   "tam": 1.4,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "sinonimos": []
+  },
+  {
+   "clave": "represa",
+   "nombre": "Presa hidroeléctrica",
+   "familia": "civil",
+   "tipo": "energia",
+   "grupo": "Energía e infraestructura",
+   "paises": [],
+   "tam": 1.7,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "sinonimos": []
+  },
+  {
+   "clave": "central-nuclear",
+   "nombre": "Central nuclear",
+   "familia": "civil",
+   "tipo": "energia",
+   "grupo": "Energía e infraestructura",
+   "paises": [],
+   "tam": 1.6,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "sinonimos": []
+  },
+  {
+   "clave": "central-termica",
+   "nombre": "Central térmica de carbón",
+   "familia": "civil",
+   "tipo": "energia",
+   "grupo": "Energía e infraestructura",
+   "paises": [],
+   "tam": 1.55,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "sinonimos": []
+  },
+  {
+   "clave": "aerogenerador",
+   "nombre": "Aerogenerador",
+   "familia": "civil",
+   "tipo": "energia",
+   "grupo": "Energía e infraestructura",
+   "paises": [],
+   "tam": 0.75,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "sinonimos": []
+  },
+  {
+   "clave": "aerogenerador-marino",
+   "nombre": "Aerogenerador marino",
+   "familia": "civil",
+   "tipo": "energia",
+   "grupo": "Energía e infraestructura",
+   "paises": [],
+   "tam": 0.8,
+   "vuela": false,
+   "naval": true,
+   "altura": 0,
+   "pintura": false,
+   "sinonimos": []
+  },
+  {
+   "clave": "parque-eolico-marino",
+   "nombre": "Parque eólico marino",
+   "familia": "civil",
+   "tipo": "energia",
+   "grupo": "Energía e infraestructura",
+   "paises": [],
+   "tam": 1.6,
+   "vuela": false,
+   "naval": true,
+   "altura": 0,
+   "pintura": false,
+   "sinonimos": []
+  },
+  {
+   "clave": "planta-solar",
+   "nombre": "Planta solar fotovoltaica",
+   "familia": "civil",
+   "tipo": "energia",
+   "grupo": "Energía e infraestructura",
+   "paises": [],
+   "tam": 1.5,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "sinonimos": []
+  },
+  {
+   "clave": "refineria",
+   "nombre": "Refinería",
+   "familia": "civil",
+   "tipo": "energia",
+   "grupo": "Energía e infraestructura",
+   "paises": [],
+   "tam": 1.7,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "sinonimos": []
+  },
+  {
+   "clave": "plataforma-petrolera",
+   "nombre": "Plataforma petrolera",
+   "familia": "civil",
+   "tipo": "energia",
+   "grupo": "Energía e infraestructura",
+   "paises": [],
+   "tam": 0.9,
+   "vuela": false,
+   "naval": true,
+   "altura": 0,
+   "pintura": false,
+   "sinonimos": []
+  },
+  {
+   "clave": "terminal-gnl",
+   "nombre": "Terminal de GNL",
+   "familia": "civil",
+   "tipo": "energia",
+   "grupo": "Energía e infraestructura",
+   "paises": [],
+   "tam": 1.6,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "sinonimos": []
+  },
+  {
+   "clave": "metanero",
+   "nombre": "Metanero (GNL)",
+   "familia": "civil",
+   "tipo": "energia",
+   "grupo": "Energía e infraestructura",
+   "paises": [],
+   "tam": 1.3,
+   "vuela": false,
+   "naval": true,
+   "altura": 0,
+   "pintura": false,
+   "sinonimos": []
+  },
+  {
+   "clave": "tanques-esfericos",
+   "nombre": "Esferas de gas",
+   "familia": "civil",
+   "tipo": "energia",
+   "grupo": "Energía e infraestructura",
+   "paises": [],
+   "tam": 0.9,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "sinonimos": []
+  },
+  {
+   "clave": "oleoducto",
+   "nombre": "Oleoducto",
+   "familia": "civil",
+   "tipo": "energia",
+   "grupo": "Energía e infraestructura",
+   "paises": [],
+   "tam": 0.8,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "sinonimos": []
+  },
+  {
+   "clave": "gasoducto",
+   "nombre": "Gasoducto (compresión)",
+   "familia": "civil",
+   "tipo": "energia",
+   "grupo": "Energía e infraestructura",
+   "paises": [],
+   "tam": 0.9,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "sinonimos": []
+  },
+  {
+   "clave": "torre-alta-tension",
+   "nombre": "Línea de alta tensión",
+   "familia": "civil",
+   "tipo": "energia",
+   "grupo": "Energía e infraestructura",
+   "paises": [],
+   "tam": 0.9,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "sinonimos": []
+  },
+  {
+   "clave": "puente-atirantado",
+   "nombre": "Puente atirantado",
+   "familia": "civil",
+   "tipo": "energia",
+   "grupo": "Energía e infraestructura",
+   "paises": [],
+   "tam": 1.9,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "sinonimos": []
+  },
+  {
+   "clave": "camion-carga",
+   "nombre": "Camión de carga (53 pies)",
+   "familia": "civil",
+   "tipo": "transporte",
+   "grupo": "Transporte",
+   "paises": [],
+   "metros": [
+    22.2,
+    2.6,
+    4.1
+   ],
+   "tam": 0.72,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "sinonimos": []
+  },
+  {
+   "clave": "camion-cisterna",
+   "nombre": "Camión cisterna",
+   "familia": "civil",
+   "tipo": "transporte",
+   "grupo": "Transporte",
+   "paises": [],
+   "metros": [
+    19.6,
+    2.55,
+    3.9
+   ],
+   "tam": 0.68,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "sinonimos": []
+  },
+  {
+   "clave": "tren-mercancias",
+   "nombre": "Tren de mercancías",
+   "familia": "civil",
+   "tipo": "transporte",
+   "grupo": "Transporte",
+   "paises": [],
+   "metros": [
+    103,
+    3.1,
+    4.7
+   ],
+   "tam": 1.25,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "sinonimos": []
+  },
+  {
+   "clave": "tren-alta-velocidad",
+   "nombre": "Tren de alta velocidad",
+   "familia": "civil",
+   "tipo": "transporte",
+   "grupo": "Transporte",
+   "paises": [],
+   "metros": [
+    80.5,
+    3.38,
+    3.6
+   ],
+   "tam": 1.15,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "sinonimos": []
+  },
+  {
+   "clave": "avion-pasajeros",
+   "nombre": "Avión de pasajeros",
+   "familia": "civil",
+   "tipo": "transporte",
+   "grupo": "Transporte",
+   "paises": [],
+   "metros": [
+    73.9,
+    64.8,
+    18.5
+   ],
+   "tam": 0.85,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "sinonimos": []
+  },
+  {
+   "clave": "avion-pasajeros-tierra",
+   "nombre": "Avión de pasajeros (en tierra)",
+   "familia": "civil",
+   "tipo": "transporte",
+   "grupo": "Transporte",
+   "paises": [],
+   "metros": [
+    73.9,
+    64.8,
+    18.5
+   ],
+   "tam": 0.85,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "sinonimos": []
+  },
+  {
+   "clave": "avion-carga",
+   "nombre": "Avión de carga",
+   "familia": "civil",
+   "tipo": "transporte",
+   "grupo": "Transporte",
+   "paises": [],
+   "metros": [
+    76.3,
+    68.4,
+    19.4
+   ],
+   "tam": 0.88,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "sinonimos": []
+  },
+  {
+   "clave": "grua-portico",
+   "nombre": "Grúa pórtico (STS)",
+   "familia": "civil",
+   "tipo": "transporte",
+   "grupo": "Transporte",
+   "paises": [],
+   "metros": [
+    121,
+    30,
+    82
+   ],
+   "tam": 0.9,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "sinonimos": []
+  },
+  {
+   "clave": "terminal-contenedores",
+   "nombre": "Terminal de contenedores",
+   "familia": "civil",
+   "tipo": "transporte",
+   "grupo": "Transporte",
+   "paises": [],
+   "metros": [
+    300,
+    140,
+    86
+   ],
+   "tam": 1.7,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "sinonimos": []
+  },
+  {
+   "clave": "metanero-moss",
+   "nombre": "Metanero GNL (Moss)",
+   "familia": "civil",
+   "tipo": "transporte",
+   "grupo": "Transporte",
+   "paises": [],
+   "metros": [
+    288,
+    49,
+    50
+   ],
+   "tam": 1.3,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "sinonimos": []
+  },
+  {
+   "clave": "crucero",
+   "nombre": "Crucero",
+   "familia": "civil",
+   "tipo": "transporte",
+   "grupo": "Transporte",
+   "paises": [],
+   "metros": [
+    330,
+    42,
+    65
+   ],
+   "tam": 1.4,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "sinonimos": []
+  },
+  {
+   "clave": "coche-electrico",
+   "nombre": "Coche eléctrico",
+   "familia": "civil",
+   "tipo": "transporte",
+   "grupo": "Transporte",
+   "paises": [],
+   "metros": [
+    4.69,
+    1.85,
+    1.44
+   ],
+   "tam": 0.5,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "sinonimos": []
+  },
+  {
+   "clave": "pickup-electrico",
+   "nombre": "Pickup eléctrico",
+   "familia": "civil",
+   "tipo": "transporte",
+   "grupo": "Transporte",
+   "paises": [],
+   "metros": [
+    5.68,
+    2.03,
+    1.79
+   ],
+   "tam": 0.55,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "sinonimos": []
+  },
+  {
+   "clave": "autobus",
+   "nombre": "Autobús eléctrico",
+   "familia": "civil",
+   "tipo": "transporte",
+   "grupo": "Transporte",
+   "paises": [],
+   "metros": [
+    12,
+    2.55,
+    3.3
+   ],
+   "tam": 0.62,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "sinonimos": []
+  },
+  {
+   "clave": "super-heavy",
+   "nombre": "Super Heavy (primera etapa)",
+   "familia": "civil",
+   "tipo": "espacio",
+   "grupo": "Espacio",
+   "origen": "USA",
+   "paises": [
+    "USA"
+   ],
+   "tam": 1.2,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "sinonimos": [
+    "superheavy",
+    "booster"
+   ]
+  },
+  {
+   "clave": "starship",
+   "nombre": "Starship (nave)",
+   "familia": "civil",
+   "tipo": "espacio",
+   "grupo": "Espacio",
+   "origen": "USA",
+   "paises": [
+    "USA"
+   ],
+   "tam": 1,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "sinonimos": []
+  },
+  {
+   "clave": "starship-completo",
+   "nombre": "Starship + Super Heavy",
+   "familia": "civil",
+   "tipo": "espacio",
+   "grupo": "Espacio",
+   "origen": "USA",
+   "paises": [
+    "USA"
+   ],
+   "tam": 1.6,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "sinonimos": [
+    "cohete starship",
+    "spacex"
+   ]
+  },
+  {
+   "clave": "torre-lanzamiento",
+   "nombre": "Torre de lanzamiento (Mechazilla)",
+   "familia": "civil",
+   "tipo": "espacio",
+   "grupo": "Espacio",
+   "origen": "USA",
+   "paises": [
+    "USA"
+   ],
+   "tam": 1.8,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "sinonimos": [
+    "mechazilla",
+    "torre starbase"
+   ]
+  },
+  {
+   "clave": "cupula-lanzador",
+   "nombre": "Cúpula de Hierro (lanzador)",
+   "familia": "militar",
+   "tipo": "defensa",
+   "grupo": "Defensa antiaérea",
+   "origen": "ISR",
+   "paises": [
+    "ISR",
+    "USA"
+   ],
+   "tam": 0.75,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "sinonimos": [
+    "cupula de hierro",
+    "iron dome",
+    "cupula",
+    "kipat barzel"
+   ]
+  },
+  {
+   "clave": "cupula-radar",
+   "nombre": "Cúpula de Hierro (radar EL/M-2084)",
+   "familia": "militar",
+   "tipo": "defensa",
+   "grupo": "Defensa antiaérea",
+   "origen": "ISR",
+   "paises": [
+    "ISR",
+    "USA"
+   ],
+   "tam": 0.7,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "sinonimos": [
+    "el/m-2084",
+    "elm-2084",
+    "radar cupula"
+   ]
+  },
+  {
+   "clave": "tamir",
+   "nombre": "Interceptor Tamir (Cúpula de Hierro)",
+   "familia": "militar",
+   "tipo": "misil",
+   "grupo": "Misiles",
+   "origen": "ISR",
+   "paises": [
+    "ISR",
+    "USA"
+   ],
+   "tam": 0.45,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "sinonimos": [
+    "interceptor",
+    "tamir interceptor"
+   ]
+  },
+  {
+   "clave": "portaaviones",
+   "nombre": "Portaaviones (clase Nimitz)",
+   "familia": "militar",
+   "tipo": "buque",
+   "grupo": "Genéricas (color del bando)",
+   "origen": "USA",
+   "paises": [
+    "USA"
+   ],
+   "metros": [
+    333,
+    77,
+    60
+   ],
+   "tam": 1.45,
+   "vuela": false,
+   "naval": true,
+   "altura": 0,
+   "pintura": false,
+   "generica": true,
+   "sinonimos": [
+    "nimitz",
+    "gerald ford",
+    "ford",
+    "carrier",
+    "aircraft carrier"
+   ]
+  },
+  {
+   "clave": "destructor",
+   "nombre": "Destructor (clase Arleigh Burke)",
+   "familia": "militar",
+   "tipo": "buque",
+   "grupo": "Genéricas (color del bando)",
+   "origen": "USA",
+   "paises": [
+    "USA",
+    "JPN",
+    "KOR",
+    "ESP",
+    "AUS"
+   ],
+   "metros": [
+    155,
+    20,
+    45
+   ],
+   "tam": 1.1,
+   "vuela": false,
+   "naval": true,
+   "altura": 0,
+   "pintura": false,
+   "generica": true,
+   "sinonimos": [
+    "arleigh burke",
+    "burke",
+    "ddg-51",
+    "destroyer"
+   ]
+  },
+  {
+   "clave": "barco",
+   "nombre": "Buque de guerra genérico (destructor)",
+   "familia": "militar",
+   "tipo": "buque",
+   "grupo": "Genéricas (color del bando)",
+   "paises": [],
+   "metros": [
+    155,
+    20,
+    45
+   ],
+   "tam": 1.1,
+   "vuela": false,
+   "naval": true,
+   "altura": 0,
+   "pintura": false,
+   "generica": true,
+   "sinonimos": [
+    "buque",
+    "buque de guerra",
+    "warship",
+    "fragata"
+   ]
+  },
+  {
+   "clave": "submarino",
+   "nombre": "Submarino (clase Virginia)",
+   "familia": "militar",
+   "tipo": "submarino",
+   "grupo": "Genéricas (color del bando)",
+   "origen": "USA",
+   "paises": [
+    "USA"
+   ],
+   "metros": [
+    115,
+    10,
+    10
+   ],
+   "tam": 0.95,
+   "vuela": false,
+   "naval": true,
+   "altura": 0,
+   "pintura": false,
+   "generica": true,
+   "sinonimos": [
+    "virginia",
+    "clase virginia",
+    "submarine"
+   ]
+  },
+  {
+   "clave": "petrolero",
+   "nombre": "Petrolero VLCC",
+   "familia": "civil",
+   "tipo": "mercante",
+   "grupo": "Barcos mercantes",
+   "paises": [],
+   "metros": [
+    330,
+    60,
+    30
+   ],
+   "tam": 1.3,
+   "vuela": false,
+   "naval": true,
+   "altura": 0,
+   "pintura": false,
+   "generica": true,
+   "sinonimos": [
+    "tanker",
+    "vlcc",
+    "tanquero"
+   ]
+  },
+  {
+   "clave": "portacontenedores",
+   "nombre": "Portacontenedores",
+   "familia": "civil",
+   "tipo": "mercante",
+   "grupo": "Barcos mercantes",
+   "paises": [],
+   "metros": [
+    366,
+    51,
+    40
+   ],
+   "tam": 1.35,
+   "vuela": false,
+   "naval": true,
+   "altura": 0,
+   "pintura": false,
+   "generica": true,
+   "sinonimos": [
+    "container ship",
+    "contenedores"
+   ]
+  },
+  {
+   "clave": "granelero",
+   "nombre": "Granelero (Panamax)",
+   "familia": "civil",
+   "tipo": "mercante",
+   "grupo": "Barcos mercantes",
+   "paises": [],
+   "metros": [
+    228,
+    32,
+    30
+   ],
+   "tam": 1.15,
+   "vuela": false,
+   "naval": true,
+   "altura": 0,
+   "pintura": false,
+   "generica": true,
+   "sinonimos": [
+    "bulk carrier",
+    "carguero",
+    "mercante"
+   ]
+  },
+  {
+   "clave": "tanque",
+   "nombre": "Carro de combate (tipo M1A2 Abrams)",
+   "familia": "militar",
+   "tipo": "blindado",
+   "grupo": "Genéricas (color del bando)",
+   "origen": "USA",
+   "paises": [
+    "USA",
+    "POL",
+    "AUS",
+    "SAU",
+    "EGY",
+    "IRQ",
+    "KWT",
+    "MAR",
+    "UKR",
+    "TWN"
+   ],
+   "metros": [
+    9.8,
+    3.7,
+    2.4
+   ],
+   "tam": 0.8,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "generica": true,
+   "sinonimos": [
+    "abrams",
+    "m1a2",
+    "m1 abrams",
+    "carro",
+    "tank"
+   ]
+  },
+  {
+   "clave": "tanque-sep",
+   "nombre": "Carro de combate (Abrams sin kit urbano)",
+   "familia": "militar",
+   "tipo": "blindado",
+   "grupo": "Genéricas (color del bando)",
+   "origen": "USA",
+   "paises": [
+    "USA"
+   ],
+   "metros": [
+    9.8,
+    3.7,
+    2.4
+   ],
+   "tam": 0.8,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "generica": true,
+   "sinonimos": []
+  },
+  {
+   "clave": "avion",
+   "nombre": "Caza furtivo (tipo F-35)",
+   "familia": "militar",
+   "tipo": "avion",
+   "grupo": "Genéricas (color del bando)",
+   "origen": "USA",
+   "paises": [
+    "USA",
+    "ISR",
+    "GBR",
+    "ITA",
+    "NLD",
+    "NOR",
+    "DNK",
+    "AUS",
+    "JPN",
+    "KOR",
+    "POL",
+    "BEL",
+    "FIN",
+    "CHE",
+    "DEU",
+    "SGP",
+    "CZE"
+   ],
+   "metros": [
+    15.7,
+    10.7,
+    4.4
+   ],
+   "tam": 0.62,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.75,
+   "pintura": false,
+   "generica": true,
+   "nota": "Proporciones de un F-35A; con el color del bando sirve de F-35I israelí mientras no haya pieza propia.",
+   "sinonimos": [
+    "f-35",
+    "f35",
+    "f-35a",
+    "f-35i",
+    "adir",
+    "f-35 adir",
+    "lightning ii",
+    "caza furtivo",
+    "caza",
+    "fighter"
+   ]
+  },
+  {
+   "clave": "helicoptero",
+   "nombre": "Helicóptero de ataque (tipo AH-64 Apache)",
+   "familia": "militar",
+   "tipo": "helicoptero",
+   "grupo": "Genéricas (color del bando)",
+   "origen": "USA",
+   "paises": [
+    "USA",
+    "ISR",
+    "GBR",
+    "NLD",
+    "JPN",
+    "KOR",
+    "TWN",
+    "EGY",
+    "SAU",
+    "ARE",
+    "QAT",
+    "IND",
+    "GRC",
+    "IDN",
+    "POL",
+    "KWT",
+    "MAR"
+   ],
+   "metros": [
+    17.7,
+    14.6,
+    4.6
+   ],
+   "tam": 0.7,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.4,
+   "pintura": false,
+   "generica": true,
+   "sinonimos": [
+    "apache",
+    "ah-64",
+    "ah-64 apache",
+    "helicopter"
+   ]
+  },
+  {
+   "clave": "dron-ala",
+   "nombre": "Dron MQ-9 Reaper",
+   "familia": "militar",
+   "tipo": "dron",
+   "grupo": "Genéricas (color del bando)",
+   "origen": "USA",
+   "paises": [
+    "USA",
+    "GBR",
+    "FRA",
+    "ITA",
+    "ESP",
+    "NLD",
+    "POL",
+    "IND",
+    "TWN",
+    "MAR"
+   ],
+   "metros": [
+    11,
+    20,
+    3.8
+   ],
+   "tam": 0.5,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.6,
+   "pintura": false,
+   "generica": true,
+   "sinonimos": [
+    "mq-9",
+    "reaper",
+    "mq-9 reaper",
+    "predator"
+   ]
+  },
+  {
+   "clave": "shahed",
+   "nombre": "Dron kamikaze Shahed-136 (Geran-2)",
+   "familia": "militar",
+   "tipo": "dron",
+   "grupo": "Genéricas (color del bando)",
+   "origen": "IRN",
+   "paises": [
+    "IRN",
+    "RUS",
+    "YEM"
+   ],
+   "metros": [
+    3.5,
+    2.5,
+    0.6
+   ],
+   "tam": 0.5,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.5,
+   "pintura": false,
+   "generica": true,
+   "sinonimos": [
+    "shahed-136",
+    "shahed 136",
+    "geran",
+    "geran-2",
+    "dron kamikaze",
+    "kamikaze",
+    "dron iraní"
+   ]
+  },
+  {
+   "clave": "misil",
+   "nombre": "Misil de crucero genérico (tipo Tomahawk)",
+   "familia": "militar",
+   "tipo": "misil",
+   "grupo": "Genéricas (color del bando)",
+   "paises": [],
+   "metros": [
+    5.6,
+    2.7,
+    0.6
+   ],
+   "tam": 0.5,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.55,
+   "pintura": false,
+   "generica": true,
+   "sinonimos": [
+    "cruise missile",
+    "misil de crucero",
+    "missile"
+   ]
+  },
+  {
+   "clave": "dron",
+   "nombre": "Cuadricóptero (dron pequeño)",
+   "familia": "militar",
+   "tipo": "dron",
+   "grupo": "Genéricas (color del bando)",
+   "paises": [],
+   "metros": [
+    0.9,
+    0.9,
+    0.3
+   ],
+   "tam": 0.45,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.45,
+   "pintura": false,
+   "generica": true,
+   "sinonimos": [
+    "cuadricoptero",
+    "quadcopter",
+    "fpv",
+    "drone"
+   ]
+  }
+ ],
+ "indice": {
+  "s400": "s-400",
+  "radar92n6": "radar-92n6",
+  "hq9": "hq-9",
+  "patriot": "patriot",
+  "radarpatriot": "radar-patriot",
+  "thaad": "thaad",
+  "arrow3": "arrow-3",
+  "iskander": "iskander",
+  "df41": "df-41",
+  "hwasong17tel": "hwasong-17-tel",
+  "shahab3tel": "shahab-3-tel",
+  "fateh110tel": "fateh-110-tel",
+  "himars": "himars",
+  "tomahawk": "tomahawk",
+  "kalibr": "kalibr",
+  "kinzhal": "kinzhal",
+  "df21d": "df-21d",
+  "fateh110": "fateh-110",
+  "hwasong17": "hwasong-17",
+  "brahmos": "brahmos",
+  "taurus": "taurus",
+  "leopard2a7": "leopard-2a7",
+  "t90m": "t-90m",
+  "t14": "t-14",
+  "t72b3": "t-72b3",
+  "type99a": "type-99a",
+  "k2": "k2",
+  "merkava4": "merkava-4",
+  "leclerc": "leclerc",
+  "challenger3": "challenger-3",
+  "type10": "type-10",
+  "altay": "altay",
+  "arjunmk1a": "arjun-mk1a",
+  "chonma216": "chonma-216",
+  "zulfiqar3": "zulfiqar-3",
+  "m2bradley": "m2-bradley",
+  "bmp3": "bmp-3",
+  "boxer": "boxer",
+  "k9thunder": "k9-thunder",
+  "type055": "type-055",
+  "type052d": "type-052d",
+  "gorshkov": "gorshkov",
+  "fremm": "fremm",
+  "maya": "maya",
+  "sejong": "sejong",
+  "hobart": "hobart",
+  "saar6": "saar-6",
+  "jamaran": "jamaran",
+  "fujian": "fujian",
+  "kuznetsov": "kuznetsov",
+  "queenelizabeth": "queen-elizabeth",
+  "charlesdegaulle": "charles-de-gaulle",
+  "vikrant": "vikrant",
+  "kaga": "kaga",
+  "anadolu": "anadolu",
+  "borei": "borei",
+  "type094": "type-094",
+  "astute": "astute",
+  "sinpo": "sinpo",
+  "kilo": "kilo",
+  "su57": "su-57",
+  "su35": "su-35",
+  "su30": "su-30",
+  "mig29": "mig-29",
+  "tu160": "tu-160",
+  "j20": "j-20",
+  "j10c": "j-10c",
+  "j35": "j-35",
+  "h6k": "h-6k",
+  "jf17": "jf-17",
+  "tejas": "tejas",
+  "f14irn": "f-14-irn",
+  "f15": "f-15",
+  "f16": "f-16",
+  "f16i": "f-16i",
+  "fa18": "fa-18",
+  "f22": "f-22",
+  "rafale": "rafale",
+  "typhoon": "typhoon",
+  "gripen": "gripen",
+  "kf21": "kf-21",
+  "kaan": "kaan",
+  "f2": "f-2",
+  "b2": "b-2",
+  "b21": "b-21",
+  "kc46": "kc-46",
+  "e7": "e-7",
+  "tokyotower": "tokyo-tower",
+  "tokyoskytree": "tokyo-skytree",
+  "palacioimperialtokio": "palacio-imperial-tokio",
+  "shanghaitower": "shanghai-tower",
+  "perlaoriental": "perla-oriental",
+  "jinmao": "jin-mao",
+  "pingan": "ping-an",
+  "cctvpekin": "cctv-pekin",
+  "ciudadprohibidatiananmen": "ciudad-prohibida-tiananmen",
+  "bankofchina": "bank-of-china",
+  "taipei101": "taipei-101",
+  "lotteworldtower": "lotte-world-tower",
+  "ryugyong": "ryugyong",
+  "petronas": "petronas",
+  "marinabaysands": "marina-bay-sands",
+  "burjkhalifa": "burj-khalifa",
+  "burjalarab": "burj-al-arab",
+  "kingdomcentre": "kingdom-centre",
+  "torreazadi": "torre-azadi",
+  "torremilad": "torre-milad",
+  "cupuladelaroca": "cupula-de-la-roca",
+  "santasofia": "santa-sofia",
+  "piramidesgiza": "piramides-giza",
+  "tajmahal": "taj-mahal",
+  "puertadelaindia": "puerta-de-la-india",
+  "operasidney": "opera-sidney",
+  "puentebahiasidney": "puente-bahia-sidney",
+  "skyline": "skyline",
+  "edificioresidencial": "edificio-residencial",
+  "hospital": "hospital",
+  "centrodatos": "centro-datos",
+  "fabricachips": "fabrica-chips",
+  "gigafabrica": "gigafabrica",
+  "campustecnologico": "campus-tecnologico",
+  "sateliteinternet": "satelite-internet",
+  "satelitegps": "satelite-gps",
+  "constelacion": "constelacion",
+  "estacionterrena": "estacion-terrena",
+  "cohete": "cohete",
+  "coheteaterrizado": "cohete-aterrizado",
+  "silos": "silos",
+  "tractor": "tractor",
+  "cosechadora": "cosechadora",
+  "mina": "mina",
+  "camionminero": "camion-minero",
+  "aeropuerto": "aeropuerto",
+  "represa": "represa",
+  "centralnuclear": "central-nuclear",
+  "centraltermica": "central-termica",
+  "aerogenerador": "aerogenerador",
+  "aerogeneradormarino": "aerogenerador-marino",
+  "parqueeolicomarino": "parque-eolico-marino",
+  "plantasolar": "planta-solar",
+  "refineria": "refineria",
+  "plataformapetrolera": "plataforma-petrolera",
+  "terminalgnl": "terminal-gnl",
+  "metanero": "metanero",
+  "tanquesesfericos": "tanques-esfericos",
+  "oleoducto": "oleoducto",
+  "gasoducto": "gasoducto",
+  "torrealtatension": "torre-alta-tension",
+  "puenteatirantado": "puente-atirantado",
+  "camioncarga": "camion-carga",
+  "camioncisterna": "camion-cisterna",
+  "trenmercancias": "tren-mercancias",
+  "trenaltavelocidad": "tren-alta-velocidad",
+  "avionpasajeros": "avion-pasajeros",
+  "avionpasajerostierra": "avion-pasajeros-tierra",
+  "avioncarga": "avion-carga",
+  "gruaportico": "grua-portico",
+  "terminalcontenedores": "terminal-contenedores",
+  "metaneromoss": "metanero-moss",
+  "crucero": "crucero",
+  "cocheelectrico": "coche-electrico",
+  "pickupelectrico": "pickup-electrico",
+  "autobus": "autobus",
+  "superheavy": "super-heavy",
+  "starship": "starship",
+  "starshipcompleto": "starship-completo",
+  "torrelanzamiento": "torre-lanzamiento",
+  "cupulalanzador": "cupula-lanzador",
+  "cupularadar": "cupula-radar",
+  "tamir": "tamir",
+  "portaaviones": "portaaviones",
+  "destructor": "destructor",
+  "barco": "barco",
+  "submarino": "submarino",
+  "petrolero": "petrolero",
+  "portacontenedores": "portacontenedores",
+  "granelero": "granelero",
+  "tanque": "tanque",
+  "tanquesep": "tanque-sep",
+  "avion": "avion",
+  "helicoptero": "helicoptero",
+  "dronala": "dron-ala",
+  "shahed": "shahed",
+  "misil": "misil",
+  "dron": "dron",
+  "s400triumflanzador5p85sm2": "s-400",
+  "s400triumf": "s-400",
+  "triumf": "s-400",
+  "sa21": "s-400",
+  "growler": "s-400",
+  "radar92n6es400": "radar-92n6",
+  "radar92n6e": "radar-92n6",
+  "92n6": "radar-92n6",
+  "gravestone": "radar-92n6",
+  "radars400": "radar-92n6",
+  "hq9lanzador": "hq-9",
+  "hongqi9": "hq-9",
+  "patriotpac3lanzadorm903": "patriot",
+  "patriotpac3": "patriot",
+  "pac3": "patriot",
+  "mim104": "patriot",
+  "radarpatriotanmpq65": "radar-patriot",
+  "anmpq65": "radar-patriot",
+  "mpq65": "radar-patriot",
+  "thaadlanzador": "thaad",
+  "terminalhighaltitude": "thaad",
+  "arrow3lanzador": "arrow-3",
+  "arrow": "arrow-3",
+  "hetz": "arrow-3",
+  "hetz3": "arrow-3",
+  "flecha3": "arrow-3",
+  "jetz": "arrow-3",
+  "iskandermlanzador9p781": "iskander",
+  "iskanderm": "iskander",
+  "ss26": "iskander",
+  "stone": "iskander",
+  "df41lanzador1616": "df-41",
+  "dongfeng41": "df-41",
+  "css20": "df-41",
+  "hwasong17lanzadorde11ejes": "hwasong-17-tel",
+  "lanzadorhwasong": "hwasong-17-tel",
+  "shahab3lanzador": "shahab-3-tel",
+  "shahab3": "shahab-3-tel",
+  "shahab": "shahab-3-tel",
+  "ghadr": "shahab-3-tel",
+  "emad": "shahab-3-tel",
+  "lanzadorshahab": "shahab-3-tel",
+  "fateh110lanzador": "fateh-110-tel",
+  "lanzadorfateh": "fateh-110-tel",
+  "himarsm142": "himars",
+  "m142": "himars",
+  "tomahawkmisildecrucero": "tomahawk",
+  "bgm109": "tomahawk",
+  "tlam": "tomahawk",
+  "kalibr3m14misildecrucero": "kalibr",
+  "kalibr3m14": "kalibr",
+  "3m14": "kalibr",
+  "calibr": "kalibr",
+  "kalibrnk": "kalibr",
+  "ssn30": "kalibr",
+  "kh47m2kinzhalmisilhipersonico": "kinzhal",
+  "kh47m2kinzhal": "kinzhal",
+  "kh47m2": "kinzhal",
+  "kh47": "kinzhal",
+  "daga": "kinzhal",
+  "df21dbalisticoantibuque": "df-21d",
+  "df21": "df-21d",
+  "dongfeng21": "df-21d",
+  "asesinodeportaaviones": "df-21d",
+  "carrierkiller": "df-21d",
+  "fateh110misilbalistico": "fateh-110",
+  "fateh": "fateh-110",
+  "kheibar": "fateh-110",
+  "kheibarshekan": "fateh-110",
+  "kheybar": "fateh-110",
+  "kheybarshekan": "fateh-110",
+  "khaibar": "fateh-110",
+  "jeibar": "fateh-110",
+  "jeibarshekan": "fateh-110",
+  "hajqasem": "fateh-110",
+  "zolfaghar": "fateh-110",
+  "zulfiqarmisil": "fateh-110",
+  "misilirani": "fateh-110",
+  "misilbalisticoirani": "fateh-110",
+  "hwasong17misilintercontinental": "hwasong-17",
+  "hwasong": "hwasong-17",
+  "icbmnorcoreano": "hwasong-17",
+  "misilintercontinentalnorcoreano": "hwasong-17",
+  "brahmosmisildecrucerosupersonico": "brahmos",
+  "tauruskepd350misildecrucero": "taurus",
+  "tauruskepd350": "taurus",
+  "kepd350": "taurus",
+  "leopard2a7carrodecombate": "leopard-2a7",
+  "leopard": "leopard-2a7",
+  "leopard2": "leopard-2a7",
+  "leo2": "leopard-2a7",
+  "t90mcarrodecombate": "t-90m",
+  "t90": "t-90m",
+  "proryv": "t-90m",
+  "t14armatacarrodecombate": "t-14",
+  "t14armata": "t-14",
+  "armata": "t-14",
+  "t72b3carrodecombate": "t-72b3",
+  "t72": "t-72b3",
+  "type99acarrodecombate": "type-99a",
+  "type99": "type-99a",
+  "tipo99": "type-99a",
+  "ztz99": "type-99a",
+  "k2blackpanthercarrodecombate": "k2",
+  "k2blackpanther": "k2",
+  "blackpanther": "k2",
+  "panteranegra": "k2",
+  "merkavamkivcarrodecombate": "merkava-4",
+  "merkavamkiv": "merkava-4",
+  "merkava": "merkava-4",
+  "merkavaiv": "merkava-4",
+  "merkavamk4": "merkava-4",
+  "leclerccarrodecombate": "leclerc",
+  "charleclerc": "leclerc",
+  "challenger3carrodecombate": "challenger-3",
+  "challenger": "challenger-3",
+  "challenger2": "challenger-3",
+  "type10carrodecombate": "type-10",
+  "tipo10": "type-10",
+  "altaycarrodecombate": "altay",
+  "altaytank": "altay",
+  "arjunmk1acarrodecombate": "arjun-mk1a",
+  "arjun": "arjun-mk1a",
+  "chonma216carrodecombatesiluetagenerica": "chonma-216",
+  "chonma": "chonma-216",
+  "chonmaho": "chonma-216",
+  "pokpungho": "chonma-216",
+  "zulfiqar3carrodecombate": "zulfiqar-3",
+  "zulfiqar": "zulfiqar-3",
+  "tanqueirani": "zulfiqar-3",
+  "zolfaghartanque": "zulfiqar-3",
+  "m2a3bradleyvehiculodecombatedeinfanteria": "m2-bradley",
+  "m2a3bradley": "m2-bradley",
+  "bradley": "m2-bradley",
+  "m2a3": "m2-bradley",
+  "bmp3vehiculodecombatedeinfanteria": "bmp-3",
+  "bmp": "bmp-3",
+  "boxer88blindadoderuedas": "boxer",
+  "boxer88": "boxer",
+  "boxer8x8": "boxer",
+  "k9thunderobusautopropulsado": "k9-thunder",
+  "k9": "k9-thunder",
+  "obusk9": "k9-thunder",
+  "type055renhaidestructor": "type-055",
+  "type055renhai": "type-055",
+  "renhai": "type-055",
+  "tipo055": "type-055",
+  "destructorchino": "type-055",
+  "type052dluyangiiidestructor": "type-052d",
+  "type052dluyangiii": "type-052d",
+  "luyangiii": "type-052d",
+  "luyang": "type-052d",
+  "tipo052d": "type-052d",
+  "almirantegorshkovfragata": "gorshkov",
+  "almirantegorshkov": "gorshkov",
+  "admiralgorshkov": "gorshkov",
+  "fragatarusa": "gorshkov",
+  "fremmfragata": "fremm",
+  "bergamini": "fremm",
+  "aquitaine": "fremm",
+  "fragatafremm": "fremm",
+  "clasemayadestructoraegis": "maya",
+  "clasemaya": "maya",
+  "mayaclass": "maya",
+  "sejongelgrandekdxiiidestructoraegis": "sejong",
+  "sejongelgrandekdxiii": "sejong",
+  "sejongelgrande": "sejong",
+  "kdxiii": "sejong",
+  "kdx3": "sejong",
+  "clasehobartdestructoraegis": "hobart",
+  "clasehobart": "hobart",
+  "saar6corbeta": "saar-6",
+  "magen": "saar-6",
+  "corbetaisraeli": "saar-6",
+  "irisjamaranfragatamoudge": "jamaran",
+  "irisjamaran": "jamaran",
+  "moudge": "jamaran",
+  "fragatairani": "jamaran",
+  "fujiantype003portaaviones": "fujian",
+  "fujiantype003": "fujian",
+  "type003": "fujian",
+  "tipo003": "fujian",
+  "portaavioneschino": "fujian",
+  "almirantekuznetsovportaaviones": "kuznetsov",
+  "almirantekuznetsov": "kuznetsov",
+  "admiralkuznetsov": "kuznetsov",
+  "portaavionesruso": "kuznetsov",
+  "queenelizabethportaaviones": "queen-elizabeth",
+  "hmsqueenelizabeth": "queen-elizabeth",
+  "portaavionesbritanico": "queen-elizabeth",
+  "charlesdegaulleportaaviones": "charles-de-gaulle",
+  "cdg": "charles-de-gaulle",
+  "portaavionesfrances": "charles-de-gaulle",
+  "insvikrantportaaviones": "vikrant",
+  "insvikrant": "vikrant",
+  "portaavionesindio": "vikrant",
+  "kagaclaseizumoportaavionesligero": "kaga",
+  "kagaclaseizumo": "kaga",
+  "izumo": "kaga",
+  "jskaga": "kaga",
+  "tcganadolubuquedeasalto": "anadolu",
+  "tcganadolu": "anadolu",
+  "boreisubmarinonuclearlanzamisiles": "borei",
+  "borey": "borei",
+  "dolgoruki": "borei",
+  "submarinoruso": "borei",
+  "type094jinsubmarinonuclearlanzamisiles": "type-094",
+  "type094jin": "type-094",
+  "jin": "type-094",
+  "clasejin": "type-094",
+  "tipo094": "type-094",
+  "claseastutesubmarinonucleardeataque": "astute",
+  "claseastute": "astute",
+  "clasesinposubmarinolanzamisiles": "sinpo",
+  "clasesinpo": "sinpo",
+  "gorae": "sinpo",
+  "clasekilo636submarinoconvencional": "kilo",
+  "clasekilo636": "kilo",
+  "kilo636": "kilo",
+  "varshavyanka": "kilo",
+  "improvedkilo": "kilo",
+  "su57cazafurtivo": "su-57",
+  "felon": "su-57",
+  "pakfa": "su-57",
+  "su35caza": "su-35",
+  "flankere": "su-35",
+  "su35s": "su-35",
+  "su30cazabiplaza": "su-30",
+  "su30mki": "su-30",
+  "su30sm": "su-30",
+  "flanker": "su-30",
+  "mig29caza": "mig-29",
+  "fulcrum": "mig-29",
+  "tu160bombarderoestrategico": "tu-160",
+  "blackjack": "tu-160",
+  "cisneblanco": "tu-160",
+  "whiteswan": "tu-160",
+  "j20cazafurtivo": "j-20",
+  "mightydragon": "j-20",
+  "j10ccaza": "j-10c",
+  "j10": "j-10c",
+  "vigorousdragon": "j-10c",
+  "j35cazafurtivo": "j-35",
+  "fc31": "j-35",
+  "h6kbombardero": "h-6k",
+  "h6": "h-6k",
+  "badger": "h-6k",
+  "jf17thundercaza": "jf-17",
+  "jf17thunder": "jf-17",
+  "fc1": "jf-17",
+  "haltejascazaligero": "tejas",
+  "haltejas": "tejas",
+  "lcatejas": "tejas",
+  "f14tomcatiraniinterceptor": "f-14-irn",
+  "f14tomcatirani": "f-14-irn",
+  "f14": "f-14-irn",
+  "tomcat": "f-14-irn",
+  "f14irani": "f-14-irn",
+  "tomcatirani": "f-14-irn",
+  "f15eagleexsaijkcazapesado": "f-15",
+  "f15eagle": "f-15",
+  "eagle": "f-15",
+  "strikeeagle": "f-15",
+  "f15e": "f-15",
+  "f15ex": "f-15",
+  "f15i": "f-15",
+  "f15iraam": "f-15",
+  "raam": "f-15",
+  "f15sa": "f-15",
+  "f15k": "f-15",
+  "f15j": "f-15",
+  "f16block70vipercazapolivalente": "f-16",
+  "f16block70viper": "f-16",
+  "viper": "f-16",
+  "fightingfalcon": "f-16",
+  "f16v": "f-16",
+  "halcon": "f-16",
+  "f16isufacazadeataque": "f-16i",
+  "f16isufa": "f-16i",
+  "sufa": "f-16i",
+  "f16sufa": "f-16i",
+  "fa18efsuperhornetcazaembarcado": "fa-18",
+  "fa18efsuperhornet": "fa-18",
+  "f18": "fa-18",
+  "superhornet": "fa-18",
+  "hornet": "fa-18",
+  "f22raptorcazafurtivo": "f-22",
+  "f22raptor": "f-22",
+  "raptor": "f-22",
+  "rafalecazapolivalente": "rafale",
+  "dassaultrafale": "rafale",
+  "eurofightertyphooncazapolivalente": "typhoon",
+  "eurofightertyphoon": "typhoon",
+  "eurofighter": "typhoon",
+  "ef2000": "typhoon",
+  "jas39gripenecazaligero": "gripen",
+  "jas39gripene": "gripen",
+  "jas39": "gripen",
+  "gripene": "gripen",
+  "kf21boramaecaza45gen": "kf-21",
+  "kf21boramae": "kf-21",
+  "boramae": "kf-21",
+  "tfkaancazafurtivo": "kaan",
+  "tfkaan": "kaan",
+  "tfx": "kaan",
+  "cazaturco": "kaan",
+  "mitsubishif2cazadeataque": "f-2",
+  "mitsubishif2": "f-2",
+  "b2spiritbombarderofurtivo": "b-2",
+  "b2spirit": "b-2",
+  "spirit": "b-2",
+  "bombarderofurtivo": "b-2",
+  "b21raiderbombarderofurtivo": "b-21",
+  "b21raider": "b-21",
+  "raider": "b-21",
+  "kc46pegasusavioncisterna": "kc-46",
+  "kc46pegasus": "kc-46",
+  "pegasus": "kc-46",
+  "avioncisterna": "kc-46",
+  "tankeraircraft": "kc-46",
+  "e7wedgetailalertatemprana": "e-7",
+  "e7wedgetail": "e-7",
+  "wedgetail": "e-7",
+  "awacs": "e-7",
+  "torredetokio": "tokyo-tower",
+  "skytree": "tokyo-skytree",
+  "palacioimperialnijubashi": "palacio-imperial-tokio",
+  "palacioimperial": "palacio-imperial-tokio",
+  "imperialpalace": "palacio-imperial-tokio",
+  "nijubashi": "palacio-imperial-tokio",
+  "torredelaperlaoriental": "perla-oriental",
+  "orientalpearl": "perla-oriental",
+  "pinganfinancecenter": "ping-an",
+  "pinganfinancecentre": "ping-an",
+  "sededelacctv": "cctv-pekin",
+  "cctv": "cctv-pekin",
+  "cctvheadquarters": "cctv-pekin",
+  "tiananmenciudadprohibida": "ciudad-prohibida-tiananmen",
+  "tiananmen": "ciudad-prohibida-tiananmen",
+  "ciudadprohibida": "ciudad-prohibida-tiananmen",
+  "forbiddencity": "ciudad-prohibida-tiananmen",
+  "bankofchinatower": "bank-of-china",
+  "bancodechina": "bank-of-china",
+  "hotelryugyong": "ryugyong",
+  "ryugyonghotel": "ryugyong",
+  "torrespetronas": "petronas",
+  "petronastowers": "petronas",
+  "burj": "burj-khalifa",
+  "khalifa": "burj-khalifa",
+  "kingdomtower": "kingdom-centre",
+  "kingdomcenter": "kingdom-centre",
+  "azadi": "torre-azadi",
+  "azaditower": "torre-azadi",
+  "milad": "torre-milad",
+  "miladtower": "torre-milad",
+  "domeoftherock": "cupula-de-la-roca",
+  "qubbatalsakhra": "cupula-de-la-roca",
+  "explanadadelasmezquitas": "cupula-de-la-roca",
+  "hagiasophia": "santa-sofia",
+  "ayasofya": "santa-sofia",
+  "hagiasofia": "santa-sofia",
+  "piramidesdeguiza": "piramides-giza",
+  "piramides": "piramides-giza",
+  "giza": "piramides-giza",
+  "granpiramide": "piramides-giza",
+  "pyramids": "piramides-giza",
+  "keops": "piramides-giza",
+  "pyramidsofgiza": "piramides-giza",
+  "taj": "taj-mahal",
+  "indiagate": "puerta-de-la-india",
+  "operadesidney": "opera-sidney",
+  "sydneyoperahouse": "opera-sidney",
+  "puentedelabahia": "puente-bahia-sidney",
+  "harbourbridge": "puente-bahia-sidney",
+  "sydneyharbourbridge": "puente-bahia-sidney",
+  "skylineurbano": "skyline",
+  "centrodedatos": "centro-datos",
+  "fabricadechips": "fabrica-chips",
+  "satelitedeinternet": "satelite-internet",
+  "constelaciondesatelites": "constelacion",
+  "cohetereutilizable": "cohete",
+  "primeraetapaaterrizada": "cohete-aterrizado",
+  "silosdegrano": "silos",
+  "minaacieloabierto": "mina",
+  "presahidroelectrica": "represa",
+  "centraltermicadecarbon": "central-termica",
+  "plantasolarfotovoltaica": "planta-solar",
+  "terminaldegnl": "terminal-gnl",
+  "metanerognl": "metanero",
+  "esferasdegas": "tanques-esfericos",
+  "gasoductocompresion": "gasoducto",
+  "lineadealtatension": "torre-alta-tension",
+  "camiondecarga53pies": "camion-carga",
+  "camiondecarga": "camion-carga",
+  "trendemercancias": "tren-mercancias",
+  "trendealtavelocidad": "tren-alta-velocidad",
+  "aviondepasajeros": "avion-pasajeros",
+  "aviondepasajerosentierra": "avion-pasajeros-tierra",
+  "aviondecarga": "avion-carga",
+  "gruaporticosts": "grua-portico",
+  "terminaldecontenedores": "terminal-contenedores",
+  "metanerognlmoss": "metanero-moss",
+  "autobuselectrico": "autobus",
+  "superheavyprimeraetapa": "super-heavy",
+  "booster": "super-heavy",
+  "starshipnave": "starship",
+  "starshipsuperheavy": "starship-completo",
+  "cohetestarship": "starship-completo",
+  "spacex": "starship-completo",
+  "torredelanzamientomechazilla": "torre-lanzamiento",
+  "torredelanzamiento": "torre-lanzamiento",
+  "mechazilla": "torre-lanzamiento",
+  "torrestarbase": "torre-lanzamiento",
+  "cupuladehierrolanzador": "cupula-lanzador",
+  "cupuladehierro": "cupula-lanzador",
+  "irondome": "cupula-lanzador",
+  "cupula": "cupula-lanzador",
+  "kipatbarzel": "cupula-lanzador",
+  "cupuladehierroradarelm2084": "cupula-radar",
+  "elm2084": "cupula-radar",
+  "radarcupula": "cupula-radar",
+  "interceptortamircupuladehierro": "tamir",
+  "interceptortamir": "tamir",
+  "interceptor": "tamir",
+  "tamirinterceptor": "tamir",
+  "portaavionesclasenimitz": "portaaviones",
+  "nimitz": "portaaviones",
+  "geraldford": "portaaviones",
+  "ford": "portaaviones",
+  "carrier": "portaaviones",
+  "aircraftcarrier": "portaaviones",
+  "destructorclasearleighburke": "destructor",
+  "arleighburke": "destructor",
+  "burke": "destructor",
+  "ddg51": "destructor",
+  "destroyer": "destructor",
+  "buquedeguerragenericodestructor": "barco",
+  "buquedeguerragenerico": "barco",
+  "buque": "barco",
+  "buquedeguerra": "barco",
+  "warship": "barco",
+  "fragata": "barco",
+  "submarinoclasevirginia": "submarino",
+  "virginia": "submarino",
+  "clasevirginia": "submarino",
+  "submarine": "submarino",
+  "petrolerovlcc": "petrolero",
+  "tanker": "petrolero",
+  "vlcc": "petrolero",
+  "tanquero": "petrolero",
+  "containership": "portacontenedores",
+  "contenedores": "portacontenedores",
+  "graneleropanamax": "granelero",
+  "bulkcarrier": "granelero",
+  "carguero": "granelero",
+  "mercante": "granelero",
+  "carrodecombatetipom1a2abrams": "tanque",
+  "carrodecombate": "tanque",
+  "abrams": "tanque",
+  "m1a2": "tanque",
+  "m1abrams": "tanque",
+  "carro": "tanque",
+  "tank": "tanque",
+  "carrodecombateabramssinkiturbano": "tanque-sep",
+  "cazafurtivotipof35": "avion",
+  "cazafurtivo": "avion",
+  "f35": "avion",
+  "f35a": "avion",
+  "f35i": "avion",
+  "adir": "avion",
+  "f35adir": "avion",
+  "lightningii": "avion",
+  "caza": "avion",
+  "fighter": "avion",
+  "helicopterodeataquetipoah64apache": "helicoptero",
+  "helicopterodeataque": "helicoptero",
+  "apache": "helicoptero",
+  "ah64": "helicoptero",
+  "ah64apache": "helicoptero",
+  "helicopter": "helicoptero",
+  "dronmq9reaper": "dron-ala",
+  "mq9": "dron-ala",
+  "reaper": "dron-ala",
+  "mq9reaper": "dron-ala",
+  "predator": "dron-ala",
+  "dronkamikazeshahed136geran2": "shahed",
+  "dronkamikazeshahed136": "shahed",
+  "shahed136": "shahed",
+  "geran": "shahed",
+  "geran2": "shahed",
+  "dronkamikaze": "shahed",
+  "kamikaze": "shahed",
+  "dronirani": "shahed",
+  "misildecrucerogenericotipotomahawk": "misil",
+  "misildecrucerogenerico": "misil",
+  "cruisemissile": "misil",
+  "misildecrucero": "misil",
+  "missile": "misil",
+  "cuadricopterodronpequeno": "dron",
+  "cuadricoptero": "dron",
+  "quadcopter": "dron",
+  "fpv": "dron",
+  "drone": "dron"
+ },
+ "paises": {
+  "USA": [
+   "Estados Unidos",
+   "EE. UU.",
+   "EEUU",
+   "United States",
+   "USA",
+   "US",
+   "americano",
+   "estadounidense"
+  ],
+  "RUS": [
+   "Rusia",
+   "Russia",
+   "ruso",
+   "rusa"
+  ],
+  "CHN": [
+   "China",
+   "chino",
+   "china popular"
+  ],
+  "IRN": [
+   "Irán",
+   "Iran",
+   "iraní",
+   "persa"
+  ],
+  "ISR": [
+   "Israel",
+   "israelí",
+   "israeli"
+  ],
+  "PRK": [
+   "Corea del Norte",
+   "North Korea",
+   "norcoreano"
+  ],
+  "KOR": [
+   "Corea del Sur",
+   "South Korea",
+   "surcoreano"
+  ],
+  "IND": [
+   "India",
+   "indio"
+  ],
+  "PAK": [
+   "Pakistán",
+   "Pakistan",
+   "pakistaní"
+  ],
+  "TUR": [
+   "Turquía",
+   "Turkey",
+   "Türkiye",
+   "turco"
+  ],
+  "GBR": [
+   "Reino Unido",
+   "United Kingdom",
+   "UK",
+   "británico",
+   "Gran Bretaña"
+  ],
+  "FRA": [
+   "Francia",
+   "France",
+   "francés"
+  ],
+  "DEU": [
+   "Alemania",
+   "Germany",
+   "alemán"
+  ],
+  "JPN": [
+   "Japón",
+   "Japan",
+   "japonés"
+  ],
+  "UKR": [
+   "Ucrania",
+   "Ukraine",
+   "ucraniano"
+  ],
+  "SAU": [
+   "Arabia Saudí",
+   "Arabia Saudita",
+   "Saudi Arabia",
+   "saudí"
+  ],
+  "ARE": [
+   "Emiratos Árabes Unidos",
+   "EAU",
+   "UAE",
+   "emiratí"
+  ],
+  "EGY": [
+   "Egipto",
+   "Egypt",
+   "egipcio"
+  ],
+  "SYR": [
+   "Siria",
+   "Syria",
+   "sirio"
+  ],
+  "IRQ": [
+   "Irak",
+   "Iraq",
+   "iraquí"
+  ],
+  "YEM": [
+   "Yemen",
+   "hutíes",
+   "houthis"
+  ],
+  "LBN": [
+   "Líbano",
+   "Lebanon",
+   "Hezbolá"
+  ],
+  "QAT": [
+   "Catar",
+   "Qatar"
+  ],
+  "KWT": [
+   "Kuwait"
+  ],
+  "BHR": [
+   "Baréin",
+   "Bahrain"
+  ],
+  "JOR": [
+   "Jordania",
+   "Jordan"
+  ],
+  "POL": [
+   "Polonia",
+   "Poland",
+   "polaco"
+  ],
+  "ESP": [
+   "España",
+   "Spain",
+   "español"
+  ],
+  "ITA": [
+   "Italia",
+   "Italy",
+   "italiano"
+  ],
+  "NLD": [
+   "Países Bajos",
+   "Holanda",
+   "Netherlands"
+  ],
+  "GRC": [
+   "Grecia",
+   "Greece"
+  ],
+  "TWN": [
+   "Taiwán",
+   "Taiwan",
+   "taiwanés"
+  ],
+  "AUS": [
+   "Australia",
+   "australiano"
+  ],
+  "CAN": [
+   "Canadá",
+   "Canada"
+  ],
+  "VNM": [
+   "Vietnam"
+  ],
+  "IDN": [
+   "Indonesia"
+  ],
+  "MYS": [
+   "Malasia",
+   "Malaysia"
+  ],
+  "SGP": [
+   "Singapur",
+   "Singapore"
+  ],
+  "PHL": [
+   "Filipinas",
+   "Philippines"
+  ],
+  "BLR": [
+   "Bielorrusia",
+   "Belarus"
+  ],
+  "DZA": [
+   "Argelia",
+   "Algeria"
+  ],
+  "MAR": [
+   "Marruecos",
+   "Morocco"
+  ],
+  "SWE": [
+   "Suecia",
+   "Sweden"
+  ],
+  "FIN": [
+   "Finlandia",
+   "Finland"
+  ],
+  "NOR": [
+   "Noruega",
+   "Norway"
+  ],
+  "DNK": [
+   "Dinamarca",
+   "Denmark"
+  ],
+  "ROU": [
+   "Rumanía",
+   "Romania"
+  ],
+  "HUN": [
+   "Hungría",
+   "Hungary"
+  ],
+  "EST": [
+   "Estonia"
+  ],
+  "LTU": [
+   "Lituania",
+   "Lithuania"
+  ],
+  "LVA": [
+   "Letonia",
+   "Latvia"
+  ],
+  "ARM": [
+   "Armenia"
+  ],
+  "AZE": [
+   "Azerbaiyán",
+   "Azerbaijan"
+  ],
+  "KAZ": [
+   "Kazajistán",
+   "Kazakhstan"
+  ],
+  "TKM": [
+   "Turkmenistán"
+  ],
+  "UZB": [
+   "Uzbekistán"
+  ],
+  "VEN": [
+   "Venezuela"
+  ],
+  "MMR": [
+   "Myanmar",
+   "Birmania"
+  ],
+  "NGA": [
+   "Nigeria"
+  ],
+  "SRB": [
+   "Serbia"
+  ],
+  "PER": [
+   "Perú",
+   "Peru"
+  ],
+  "CYP": [
+   "Chipre",
+   "Cyprus"
+  ],
+  "HRV": [
+   "Croacia",
+   "Croatia"
+  ],
+  "BEL": [
+   "Bélgica",
+   "Belgium"
+  ],
+  "CHE": [
+   "Suiza",
+   "Switzerland"
+  ],
+  "CZE": [
+   "Chequia",
+   "República Checa"
+  ]
+ },
+ "legado": {
+  "soldado": "",
+  "infante": "",
+  "tanques": "tanque",
+  "blindado": "tanque",
+  "flota": "barco",
+  "buque": "barco",
+  "armada": "barco",
+  "portaaviones": "portaaviones",
+  "destructor": "destructor",
+  "granelero": "granelero",
+  "mercante": "granelero",
+  "fragata": "barco",
+  "avion": "avion",
+  "caza": "avion",
+  "aviacion": "avion",
+  "misiles": "misil",
+  "drones": "dron",
+  "cuadricoptero": "dron",
+  "bayraktar": "dron-ala",
+  "reaper": "dron-ala",
+  "kamikaze": "shahed",
+  "geran": "shahed",
+  "shahed-136": "shahed",
+  "submarinos": "submarino",
+  "helicoptero": "helicoptero",
+  "tanquero": "petrolero",
+  "petroleros": "petrolero",
+  "carguero": "granelero",
+  "graneleros": "granelero",
+  "contenedores": "portacontenedores",
+  "portacontenedores": "portacontenedores",
+  "cupula de hierro": "cupula-lanzador",
+  "iron dome": "cupula-lanzador",
+  "cupula": "cupula-lanzador",
+  "lanzador": "cupula-lanzador",
+  "el/m-2084": "cupula-radar",
+  "elm-2084": "cupula-radar",
+  "radar cupula": "cupula-radar",
+  "interceptor": "tamir",
+  "cohete starship": "starship-completo",
+  "starship completo": "starship-completo",
+  "super heavy": "super-heavy",
+  "superheavy": "super-heavy",
+  "torre de lanzamiento": "torre-lanzamiento",
+  "mechazilla": "torre-lanzamiento",
+  "🚢": "barco",
+  "⛴️": "barco",
+  "🛳️": "barco",
+  "✈️": "avion",
+  "✈": "avion",
+  "🛩️": "avion",
+  "🚀": "misil",
+  "🚁": "helicoptero"
+ }
+}

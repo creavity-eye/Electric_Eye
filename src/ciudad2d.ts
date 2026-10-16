@@ -1,0 +1,418 @@
+import type {ExpressionSpecification, LayerSpecification} from 'maplibre-gl';
+
+/**
+ * Plano de ciudad en 2D sobre el atlas: calles por jerarquía (con borde), vías de tren, agua, parques, usos del suelo,
+ * huellas de edificios planas, puentes resaltados y nombres de calles, barrios y lugares. Sale de las teselas
+ * vectoriales de OpenFreeMap (esquema OpenMapTiles, datos de OpenStreetMap), las mismas que usa el estilo 'calles'.
+ *
+ * No es un estilo aparte: es una capa que se superpone al estilo activo (atlas, documental…) cuando la opción
+ * `ciudad` está encendida y aparece sola al acercarse (zoom ≥ ~10,5, del todo a 11). A escala de país no cambia nada
+ * y no descarga nada (MapLibre no pide teselas de una capa por debajo de su minzoom); al bajar a una ciudad, la tierra
+ * y el agua de Natural Earth (tosca a esa escala) dan paso a la costa, los ríos y las calles reales de OSM con los
+ * mismos colores del atlas. Así una pieza puede volar de un mapa del mundo a una calle sin cambiar de estilo.
+ *
+ * Convive con la ciudad 3D (src/ciudad3d.ts, opción `ciudad3d`): las dos leen la MISMA fuente vectorial
+ * (FUENTE_CIUDAD de ciudad3d.ts: una sola descarga de teselas). Con las dos encendidas, el plano 2D va debajo de las
+ * capas 3D (integrarCiudad lo pone antes de la primera 'ee-ciudad-…'): se ve entre z11 y ~z12,5 y el suelo de la
+ * ciudad 3D lo tapa con un fundido al acercarse; los nombres de calles, barrios y lugares siguen encima (la 3D no
+ * lleva rótulos). Así «Tokio en 3D» vuela del atlas al plano y del plano a los edificios sin saltos.
+ * Esquema de campos: https://openmaptiles.org/schema/ (layers/<capa>/<capa>.yaml en GitHub).
+ */
+import {ATRIBUCION_CIUDAD, FUENTE_CIUDAD, PREFIJO_CIUDAD as PREFIJO_3D} from './ciudad3d';
+
+export {ATRIBUCION_CIUDAD};
+/** Crédito corto para la línea de fuente del vídeo. */
+export const CREDITO_CIUDAD = '© OpenStreetMap contributors';
+/** Zoom desde el que el plano de ciudad está del todo (empieza a aparecer 0,6 niveles antes). */
+export const ZOOM_PLANO = 11;
+const ZOOM_CIUDAD = ZOOM_PLANO;
+const Z0 = ZOOM_CIUDAD - 0.6;
+/** Huellas planas de los edificios (debajo de la ciudad 3D cuando va encendida). */
+export const CAPA_EDIFICIOS_2D = 'plano-edificios';
+/** Prefijo de todas las capas de este módulo. */
+export const PREFIJO_PLANO = 'plano-';
+
+// ── Color ────────────────────────────────────────────────────────────────────────────────────────────────────────
+const rgb = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+const hex = (v: number[]) => `#${v.map((x) => Math.max(0, Math.min(255, Math.round(x))).toString(16).padStart(2, '0')).join('').toUpperCase()}`;
+const mezcla = (a: string, b: string, k: number) => {
+  const [x, y] = [rgb(a), rgb(b)];
+  return hex(x.map((v, i) => v + (y[i] - v) * k));
+};
+const por = (a: string, k: number) => hex(rgb(a).map((v) => v * k));
+const luminancia = (a: string) => {
+  const [r, g, b] = rgb(a);
+  return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+};
+const esHex = (s: string) => /^#[0-9a-f]{6}$/i.test(s);
+
+export type ParamsCiudad = {
+  /** Color de la tierra del estilo (hex). */
+  tierra: string;
+  /** Agua: la orilla del mar del atlas o el color de lagos del estilo (hex). */
+  agua: string;
+  /** Agua profunda del estilo (fondo del atlas), para dar al agua de ciudad un azul algo más vivo. */
+  aguaFondo?: string;
+  /** Tinta de los rótulos (hex). */
+  tinta: string;
+  idioma: 'es' | 'en';
+  /** Juegos de letra (pilas de glifos locales de public/fonts). */
+  letra: {recta: string[]; media: string[]; cursiva: string[]; serifa: string[]};
+  /** Escala de los rótulos (escalaPuntos: 1 en 16:9, menos en vertical). */
+  esc?: number;
+};
+
+/**
+ * Colores del plano a partir de la tierra y el agua del estilo: el mismo beige y el mismo azul del atlas, con las
+ * calles en claro sobre manzanas un punto más oscuras (como un plano de atlas impreso). En estilos oscuros (noche,
+ * luces) se invierte: calles algo más claras que el suelo.
+ */
+export const coloresCiudad = (p: ParamsCiudad) => {
+  const tierra = esHex(p.tierra) ? p.tierra : '#F5E2D1';
+  const agua0 = esHex(p.agua) ? p.agua : '#C6D1CB';
+  const oscuro = luminancia(tierra) < 0.4;
+  // El agua de la orilla del atlas es casi gris; a escala de ciudad, un poco hacia el fondo para que ríos y puertos
+  // se lean azules sin salirse de la gama del atlas.
+  const agua = p.aguaFondo && esHex(p.aguaFondo) ? mezcla(agua0, p.aguaFondo, 0.32) : agua0;
+  const verde = oscuro ? mezcla(tierra, '#3E5A3A', 0.5) : mezcla(tierra, '#A9BE8C', 0.5);
+  const claro = oscuro ? mezcla(tierra, '#FFFFFF', 0.22) : mezcla(tierra, '#FFFFFF', 0.82);
+  return {
+    oscuro,
+    suelo: tierra,
+    urbano: oscuro ? mezcla(tierra, '#FFFFFF', 0.04) : por(tierra, 0.975),
+    industria: oscuro ? mezcla(tierra, '#FFFFFF', 0.06) : mezcla(por(tierra, 0.95), '#B9B4B0', 0.25),
+    verde,
+    bosque: oscuro ? mezcla(verde, '#000000', 0.15) : mezcla(verde, '#6F8F5E', 0.3),
+    arena: mezcla(tierra, oscuro ? '#6B604A' : '#F3E6B9', 0.5),
+    agua,
+    orillaAgua: oscuro ? mezcla(agua, '#FFFFFF', 0.1) : por(agua, 0.9),
+    edificio: oscuro ? mezcla(tierra, '#FFFFFF', 0.1) : por(tierra, 0.87),
+    edificioBorde: oscuro ? mezcla(tierra, '#FFFFFF', 0.18) : por(tierra, 0.74),
+    calle: claro,
+    calleBorde: oscuro ? mezcla(tierra, '#000000', 0.3) : por(tierra, 0.64),
+    principal: oscuro ? mezcla(tierra, '#E9D9B5', 0.35) : mezcla(claro, '#FFE6B8', 0.55),
+    principalBorde: oscuro ? mezcla(tierra, '#000000', 0.35) : por(tierra, 0.6),
+    autopista: oscuro ? mezcla(tierra, '#E2A35E', 0.45) : '#F2C48B',
+    autopistaBorde: oscuro ? mezcla(tierra, '#000000', 0.4) : '#B98654',
+    puenteBorde: oscuro ? '#0A0A08' : '#4A3A2C',
+    tren: oscuro ? mezcla(tierra, '#FFFFFF', 0.35) : '#8E8174',
+    pista: oscuro ? mezcla(tierra, '#FFFFFF', 0.12) : por(tierra, 0.86),
+    camino: oscuro ? mezcla(tierra, '#FFFFFF', 0.2) : por(tierra, 0.72),
+    tinta: p.tinta,
+    tintaSuave: oscuro ? mezcla(p.tinta, tierra, 0.25) : mezcla(p.tinta, tierra, 0.3),
+    tintaAgua: oscuro ? mezcla(agua, '#FFFFFF', 0.55) : por(agua, 0.45),
+    tintaVerde: oscuro ? mezcla(verde, '#FFFFFF', 0.55) : por(verde, 0.42),
+    halo: oscuro ? por(tierra, 0.8) : mezcla(tierra, '#FFFFFF', 0.35),
+  };
+};
+
+// ── Expresiones ──────────────────────────────────────────────────────────────────────────────────────────────────
+const e = (x: unknown) => x as ExpressionSpecification;
+/**
+ * Nombre en el idioma del proyecto. Nunca el campo `name` a secas: puede venir en alfabeto cirílico, chino o árabe y
+ * los glifos locales (public/fonts) solo cubren el latino, el griego y los signos; `name:latin` es la transcripción
+ * que OpenMapTiles da siempre que hay nombre.
+ */
+const nombreOsm = (idioma: 'es' | 'en') => e(idioma === 'es'
+  ? ['coalesce', ['get', 'name:es'], ['get', 'name:latin'], ['get', 'name_en'], '']
+  : ['coalesce', ['get', 'name:en'], ['get', 'name_en'], ['get', 'name:latin'], '']);
+/** Aparece entre Z0 y ZOOM_CIUDAD (de 0 a `max`). */
+const entrada = (max = 1) => e(['interpolate', ['linear'], ['zoom'], Z0, 0, ZOOM_CIUDAD, max]);
+/** Ancho de línea en metros reales a partir de z, como en los planos impresos: se dobla en cada nivel de zoom. */
+const ancho = (pares: [number, number][]) => e(['interpolate', ['exponential', 1.6], ['zoom'], ...pares.flat()]);
+const clase = (...c: string[]) => e(['in', ['get', 'class'], ['literal', c]]);
+const sinTunel = e(['!=', ['get', 'brunnel'], 'tunnel']);
+const esPuente = e(['==', ['get', 'brunnel'], 'bridge']);
+const esTunel = e(['==', ['get', 'brunnel'], 'tunnel']);
+const linea = e(['==', ['geometry-type'], 'LineString']);
+const poligono = e(['==', ['geometry-type'], 'Polygon']);
+
+const S = FUENTE_CIUDAD;
+type Capa = LayerSpecification;
+
+/** Jerarquía de calles: clase, anchos (zoom → px) del relleno, colores. De menos a más importante (orden de pintado). */
+const JERARQUIA = (k: ReturnType<typeof coloresCiudad>) => [
+  {id: 'servicio', clases: ['service', 'track'], min: 14, w: [[14, 0.6], [16, 2.5], [18, 8]] as [number, number][],
+    fill: k.calle, borde: k.calleBorde},
+  {id: 'menor', clases: ['minor'], min: 12.5, w: [[12.5, 0.5], [14, 1.8], [16, 6.5], [18, 22]] as [number, number][],
+    fill: k.calle, borde: k.calleBorde},
+  {id: 'secundaria', clases: ['secondary', 'tertiary'], min: 11, w: [[11, 0.6], [13, 1.6], [15, 4.5], [17, 12], [18, 20]] as [number, number][],
+    fill: k.principal, borde: k.principalBorde},
+  {id: 'principal', clases: ['primary'], min: 10, w: [[10, 0.8], [12, 1.6], [14, 4], [16, 10], [18, 26]] as [number, number][],
+    fill: k.principal, borde: k.principalBorde},
+  {id: 'troncal', clases: ['trunk', 'motorway'], min: 9, w: [[9, 0.9], [11, 1.8], [13, 3.6], [15, 8], [17, 18], [18, 30]] as [number, number][],
+    fill: k.autopista, borde: k.autopistaBorde},
+];
+
+/** Suelo: tierra de OSM, usos del suelo, parques. Va justo encima de la tierra de Natural Earth. */
+export const capasCiudadSuelo = (p: ParamsCiudad): Capa[] => {
+  const k = coloresCiudad(p);
+  return [
+    // La tierra de Natural Earth es tosca a escala de calle (su costa yerra cientos de metros): aquí se tapa con un
+    // fondo de tierra y la costa la da el agua de OSM (capa 'water', con el mar incluido).
+    {id: 'plano-suelo', type: 'background', minzoom: Z0, paint: {'background-color': k.suelo, 'background-opacity': entrada()}},
+    {id: 'plano-usos', type: 'fill', source: S, 'source-layer': 'landuse', minzoom: Z0,
+      filter: clase('residential', 'commercial', 'retail', 'industrial', 'railway', 'garages', 'school', 'university',
+        'college', 'hospital', 'stadium', 'cemetery', 'military', 'quarry'),
+      paint: {'fill-color': e(['match', ['get', 'class'],
+        ['industrial', 'railway', 'garages', 'quarry'], k.industria,
+        ['cemetery'], mezcla(k.verde, k.urbano, 0.5),
+        ['military'], mezcla(k.industria, '#C9A9A0', 0.25),
+        ['school', 'university', 'college', 'hospital', 'stadium'], mezcla(k.urbano, '#E9D3B4', 0.35),
+        k.urbano]), 'fill-opacity': entrada()}},
+    {id: 'plano-cobertura', type: 'fill', source: S, 'source-layer': 'landcover', minzoom: Z0,
+      filter: clase('grass', 'wood', 'farmland', 'sand', 'wetland'),
+      paint: {'fill-color': e(['match', ['get', 'class'], 'wood', k.bosque, 'sand', k.arena, 'farmland', mezcla(k.suelo, k.verde, 0.35), k.verde]),
+        'fill-opacity': entrada(0.9)}},
+    {id: 'plano-parques', type: 'fill', source: S, 'source-layer': 'park', minzoom: Z0,
+      paint: {'fill-color': k.verde, 'fill-opacity': entrada(0.85)}},
+    {id: 'plano-aeropuertos', type: 'fill', source: S, 'source-layer': 'aeroway', minzoom: Z0, filter: poligono,
+      paint: {'fill-color': k.pista, 'fill-opacity': entrada(0.8)}},
+  ];
+};
+
+/** Agua: mar, ríos, lagos y canales de OSM. Va encima del mar de Natural Earth (que se desvanece). */
+export const capasCiudadAgua = (p: ParamsCiudad): Capa[] => {
+  const k = coloresCiudad(p);
+  return [
+    {id: 'plano-agua', type: 'fill', source: S, 'source-layer': 'water', minzoom: Z0,
+      filter: e(['all', sinTunel, ['!=', ['get', 'class'], 'swimming_pool']]),
+      paint: {'fill-color': k.agua, 'fill-opacity': entrada(), 'fill-antialias': true}},
+    // Orilla: un filo un punto más oscuro, como el trazo de costa de un plano impreso.
+    {id: 'plano-agua-orilla', type: 'line', source: S, 'source-layer': 'water', minzoom: 13,
+      filter: e(['all', sinTunel, ['!=', ['get', 'class'], 'swimming_pool']]),
+      paint: {'line-color': k.orillaAgua, 'line-width': ancho([[13, 0.4], [17, 1.2]]), 'line-opacity': 0.8}},
+    {id: 'plano-cauces', type: 'line', source: S, 'source-layer': 'waterway', minzoom: Z0, filter: sinTunel,
+      layout: {'line-cap': 'round', 'line-join': 'round'},
+      paint: {'line-color': k.agua, 'line-opacity': entrada(),
+        'line-width': e(['interpolate', ['exponential', 1.5], ['zoom'],
+          Z0, ['match', ['get', 'class'], 'river', 1.2, 'canal', 0.8, 0.3],
+          14, ['match', ['get', 'class'], 'river', 4, 'canal', 2.5, 1],
+          18, ['match', ['get', 'class'], 'river', 18, 'canal', 10, 3]])}},
+  ];
+};
+
+/**
+ * Trazado: pistas, edificios planos, vías de tren y calles con borde (túneles debajo, puentes encima con su
+ * propio filo oscuro). Va encima del relieve y de las fronteras, debajo de las anotaciones de la pieza.
+ */
+export const capasCiudadTrazado = (p: ParamsCiudad): Capa[] => {
+  const k = coloresCiudad(p);
+  const J = JERARQUIA(k);
+  const capas: Capa[] = [
+    {id: 'plano-pistas', type: 'line', source: S, 'source-layer': 'aeroway', minzoom: 11, filter: e(['all', linea, clase('runway', 'taxiway')]),
+      paint: {'line-color': k.pista, 'line-width': e(['interpolate', ['exponential', 1.6], ['zoom'], 11,
+        ['match', ['get', 'class'], 'runway', 2, 0.5], 17, ['match', ['get', 'class'], 'runway', 70, 18]])}},
+    {id: CAPA_EDIFICIOS_2D, type: 'fill', source: S, 'source-layer': 'building', minzoom: 13.5,
+      paint: {'fill-color': k.edificio, 'fill-opacity': e(['interpolate', ['linear'], ['zoom'], 13.5, 0, 14.5, 1]),
+        'fill-outline-color': k.edificioBorde}},
+  ];
+  // Túneles: solo el borde discontinuo y un relleno pálido (se adivinan, no compiten con la calle de arriba).
+  for (const c of J) {
+    capas.push({id: `plano-tunel-${c.id}`, type: 'line', source: S, 'source-layer': 'transportation', minzoom: Math.max(c.min, 13),
+      filter: e(['all', esTunel, clase(...c.clases)]),
+      paint: {'line-color': c.borde, 'line-opacity': 0.45, 'line-dasharray': [1.5, 1], 'line-width': ancho(c.w)}});
+  }
+  // Calles a ras de suelo: primero todos los bordes, luego todos los rellenos (los cruces quedan limpios).
+  const suelo = e(['all', ['!', ['in', ['get', 'brunnel'], ['literal', ['bridge', 'tunnel']]]]]);
+  for (const c of J) {
+    capas.push({id: `plano-borde-${c.id}`, type: 'line', source: S, 'source-layer': 'transportation', minzoom: Math.max(c.min, 12),
+      filter: e(['all', suelo, clase(...c.clases)]), layout: {'line-cap': 'butt', 'line-join': 'round'},
+      paint: {'line-color': c.borde, 'line-width': e(['interpolate', ['exponential', 1.6], ['zoom'],
+        ...c.w.flatMap(([z, w]) => [z, w * 1.45 + (z >= 14 ? 0.8 : 0.4)])])}});
+  }
+  for (const c of J) {
+    capas.push({id: `plano-calle-${c.id}`, type: 'line', source: S, 'source-layer': 'transportation', minzoom: Math.max(c.min, Z0),
+      filter: e(['all', suelo, clase(...c.clases)]), layout: {'line-cap': 'round', 'line-join': 'round'},
+      paint: {'line-color': c.fill, 'line-width': ancho(c.w), 'line-opacity': entrada()}});
+  }
+  // Caminos y peatonales.
+  capas.push({id: 'plano-caminos', type: 'line', source: S, 'source-layer': 'transportation', minzoom: 15,
+    filter: e(['all', sinTunel, clase('path')]),
+    paint: {'line-color': k.camino, 'line-width': ancho([[15, 0.6], [18, 2]]), 'line-dasharray': [2, 1.2]}});
+  // Tren: línea gris con traviesas claras a partir de z14 (como en los planos impresos). Metro en túnel, fuera.
+  const tren = e(['all', sinTunel, ['in', ['get', 'class'], ['literal', ['rail', 'transit']]]]);
+  capas.push(
+    {id: 'plano-tren', type: 'line', source: S, 'source-layer': 'transportation', minzoom: 11, filter: tren,
+      paint: {'line-color': k.tren, 'line-opacity': entrada(),
+        'line-width': ancho([[11, e(['match', ['get', 'subclass'], 'rail', 0.8, 0.5]) as unknown as number], [15, 2.2], [18, 4]])}},
+    {id: 'plano-tren-traviesas', type: 'line', source: S, 'source-layer': 'transportation', minzoom: 14,
+      filter: e(['all', tren, ['==', ['get', 'subclass'], 'rail']]),
+      paint: {'line-color': k.calle, 'line-width': ancho([[14, 0.8], [18, 2.4]]), 'line-dasharray': [3, 3]}},
+  );
+  // Puentes: sombra desplazada, filo oscuro marcado y relleno: se leen sobre el agua y sobre otras calles.
+  const puenteCalle = e(['all', esPuente, clase(...J.flatMap((c) => c.clases))]);
+  const mas = (extra: number, factor: number) => e(['interpolate', ['exponential', 1.6], ['zoom'],
+    11, ['+', extra, ['*', factor, ['match', ['get', 'class'], ['motorway', 'trunk'], 1.8, 'primary', 1.6, ['secondary', 'tertiary'], 1.2, 0.8]]],
+    14, ['+', extra, ['*', factor, ['match', ['get', 'class'], ['motorway', 'trunk'], 6, 'primary', 5.5, ['secondary', 'tertiary'], 4.5, 2.5]]],
+    16, ['+', extra, ['*', factor, ['match', ['get', 'class'], ['motorway', 'trunk'], 14, 'primary', 13, ['secondary', 'tertiary'], 10, 6]]],
+    18, ['+', extra, ['*', factor, ['match', ['get', 'class'], ['motorway', 'trunk'], 40, 'primary', 34, ['secondary', 'tertiary'], 28, 18]]]]);
+  capas.push(
+    {id: 'plano-puente-sombra', type: 'line', source: S, 'source-layer': 'transportation', minzoom: 12, filter: puenteCalle,
+      layout: {'line-cap': 'butt', 'line-join': 'round'},
+      paint: {'line-color': '#000000', 'line-opacity': k.oscuro ? 0.5 : 0.22, 'line-blur': 2, 'line-width': mas(2, 1.5),
+        'line-translate': [1.5, 2.5], 'line-translate-anchor': 'viewport'}},
+    {id: 'plano-puente-borde', type: 'line', source: S, 'source-layer': 'transportation', minzoom: 11, filter: puenteCalle,
+      layout: {'line-cap': 'butt', 'line-join': 'round'},
+      paint: {'line-color': k.puenteBorde, 'line-opacity': entrada(), 'line-width': mas(1.6, 1.35)}},
+    {id: 'plano-puente', type: 'line', source: S, 'source-layer': 'transportation', minzoom: 11, filter: puenteCalle,
+      layout: {'line-cap': 'butt', 'line-join': 'round'},
+      paint: {'line-color': e(['match', ['get', 'class'], ['motorway', 'trunk'], k.autopista, ['primary', 'secondary', 'tertiary'], k.principal, k.calle]),
+        'line-opacity': entrada(), 'line-width': mas(0, 1)}},
+    // Puentes de tren: el mismo filo oscuro.
+    {id: 'plano-puente-tren', type: 'line', source: S, 'source-layer': 'transportation', minzoom: 12,
+      filter: e(['all', esPuente, ['in', ['get', 'class'], ['literal', ['rail', 'transit']]]]),
+      paint: {'line-color': k.puenteBorde, 'line-width': ancho([[12, 2], [15, 5], [18, 9]])}},
+  );
+  return capas;
+};
+
+/** Rótulos: ríos, parques, calles, barrios y lugares de interés. Van debajo de los rótulos y textos de la pieza. */
+export const capasCiudadRotulos = (p: ParamsCiudad): Capa[] => {
+  const k = coloresCiudad(p);
+  const esc = p.esc ?? 1;
+  const n = nombreOsm(p.idioma);
+  const halo = {'text-halo-color': k.halo, 'text-halo-width': 1.4, 'text-halo-blur': 0.4};
+  return [
+    // Nombres de mares, lagos y bahías: punto en los lagos pequeños, a lo largo de la línea en los grandes.
+    ...(['Point', 'LineString'] as const).map((g): Capa => ({id: `plano-rotulo-agua${g === 'Point' ? '' : '-linea'}`, type: 'symbol',
+      source: S, 'source-layer': 'water_name', minzoom: 11, filter: e(['==', ['geometry-type'], g]),
+      layout: {'text-field': n, 'text-font': p.letra.cursiva, 'text-size': 14 * esc, 'text-letter-spacing': 0.12,
+        'text-max-width': 6, 'symbol-placement': g === 'Point' ? 'point' : 'line'},
+      paint: {'text-color': k.tintaAgua, ...halo}})),
+    {id: 'plano-rotulo-rio', type: 'symbol', source: S, 'source-layer': 'waterway', minzoom: 12,
+      filter: clase('river', 'canal'),
+      layout: {'text-field': n, 'text-font': p.letra.cursiva, 'symbol-placement': 'line', 'symbol-spacing': 420,
+        'text-size': e(['interpolate', ['linear'], ['zoom'], 12, 12 * esc, 16, 16 * esc]), 'text-letter-spacing': 0.15},
+      paint: {'text-color': k.tintaAgua, ...halo}},
+    {id: 'plano-rotulo-parque', type: 'symbol', source: S, 'source-layer': 'park', minzoom: 13.5,
+      filter: e(['all', ['has', 'name'], ['<=', ['coalesce', ['get', 'rank'], 99], 30]]),
+      layout: {'text-field': n, 'text-font': p.letra.cursiva, 'text-size': 12 * esc, 'text-max-width': 7,
+        'symbol-placement': 'point'},
+      paint: {'text-color': k.tintaVerde, ...halo}},
+    {id: 'plano-rotulo-calle', type: 'symbol', source: S, 'source-layer': 'transportation_name', minzoom: 13,
+      filter: clase('motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'minor'),
+      layout: {'text-field': n, 'symbol-placement': 'line', 'text-rotation-alignment': 'map', 'text-pitch-alignment': 'viewport',
+        'text-font': e(['match', ['get', 'class'], ['motorway', 'trunk', 'primary'], ['literal', p.letra.media], ['literal', p.letra.recta]]),
+        'text-size': e(['interpolate', ['linear'], ['zoom'],
+          13, ['match', ['get', 'class'], ['motorway', 'trunk', 'primary'], 11 * esc, 10 * esc],
+          17, ['match', ['get', 'class'], ['motorway', 'trunk', 'primary'], 15 * esc, 13 * esc]]),
+        'symbol-sort-key': e(['match', ['get', 'class'], 'motorway', 0, 'trunk', 1, 'primary', 2, 'secondary', 3, 'tertiary', 4, 5]),
+        'symbol-spacing': 320, 'text-max-angle': 30},
+      paint: {'text-color': k.tintaSuave, ...halo}},
+    {id: 'plano-rotulo-barrio', type: 'symbol', source: S, 'source-layer': 'place', minzoom: 11.5, maxzoom: 16,
+      filter: clase('suburb', 'quarter', 'neighbourhood'),
+      layout: {'text-field': e(['upcase', n]), 'text-font': p.letra.serifa, 'text-letter-spacing': 0.18, 'text-max-width': 8,
+        'text-size': e(['interpolate', ['linear'], ['zoom'], 11.5, ['match', ['get', 'class'], 'suburb', 12 * esc, 10 * esc],
+          15, ['match', ['get', 'class'], 'suburb', 16 * esc, 13 * esc]]),
+        'symbol-sort-key': e(['match', ['get', 'class'], 'suburb', 0, 'quarter', 1, 2])},
+      paint: {'text-color': k.tintaSuave, 'text-opacity': 0.85, ...halo}},
+    // Lugares de interés: solo los de rango alto (monumentos, museos, estaciones…), punto y nombre. Sin iconos: el
+    // estilo no lleva sprite, y los monumentos con modelo 3D los pone la pieza.
+    {id: 'plano-poi-punto', type: 'circle', source: S, 'source-layer': 'poi', minzoom: 14.5,
+      filter: e(['all', ['<=', ['coalesce', ['get', 'rank'], 99], 12], ['has', 'name']]),
+      paint: {'circle-radius': 2.6 * esc, 'circle-color': k.tinta, 'circle-stroke-color': k.halo, 'circle-stroke-width': 1,
+        'circle-pitch-alignment': 'map'}},
+    {id: 'plano-poi', type: 'symbol', source: S, 'source-layer': 'poi', minzoom: 14.5,
+      filter: e(['all', ['<=', ['coalesce', ['get', 'rank'], 99], 12], ['has', 'name']]),
+      layout: {'text-field': n, 'text-font': p.letra.media, 'text-size': 11 * esc, 'text-anchor': 'left', 'text-offset': [0.6, 0],
+        'text-max-width': 9, 'symbol-sort-key': e(['coalesce', ['get', 'rank'], 99])},
+      paint: {'text-color': k.tinta, ...halo}},
+  ];
+};
+
+/** Capas de Natural Earth que a escala de ciudad sobran (costa y ríos toscos): se desvanecen al entrar el plano. */
+const BASE_QUE_SE_VA: Record<string, 'fill-opacity' | 'line-opacity'> = {
+  'mar-encima': 'fill-opacity', 'mar-terrazas': 'fill-opacity', 'lagos-encima': 'fill-opacity', lagos: 'fill-opacity',
+  rios: 'line-opacity',
+};
+
+/**
+ * Relieve que a escala de calle se atenúa (factor sobre su valor de zoom ~10): el modelo de elevación a z12–15 sobre
+ * un plano de calles sale en manchas pardas que ensucian el trazado; queda un susurro para las colinas.
+ */
+const RELIEVE_QUE_SE_ATENUA: Record<string, [string, number]> = {
+  'relieve-detalle': ['hillshade-exaggeration', 0.25],
+  relieve: ['raster-opacity', 0.3],
+};
+/** Valor (número o interpolación por zoom) con dos paradas más: igual hasta Z0 y × factor en ZOOM_CIUDAD. */
+const atenuarHasta = (v: unknown, factor: number): unknown => {
+  if (typeof v === 'number') return ['interpolate', ['linear'], ['zoom'], Z0, v, ZOOM_CIUDAD, v * factor];
+  if (Array.isArray(v) && v[0] === 'interpolate' && Array.isArray(v[2]) && v[2][0] === 'zoom') {
+    const pares: [number, unknown][] = [];
+    for (let i = 3; i + 1 < v.length; i += 2) pares.push([v[i] as number, v[i + 1]]);
+    const antes = pares.filter(([z]) => z < Z0);
+    const ultimo = (pares.filter(([z]) => z <= Z0).at(-1) ?? pares[0])[1];
+    if (typeof ultimo !== 'number') return v;
+    return [v[0], v[1], v[2], ...[...antes, [Z0, ultimo], [ZOOM_CIUDAD, ultimo * factor]].flat()];
+  }
+  return v;
+};
+
+/** Zoom al que la ciudad 3D empieza a tapar el plano 2D cuando van juntos (sus edificios empiezan en z13). */
+export const ZOOM_RELEVO_3D = 12.4;
+/**
+ * Con la ciudad 3D encendida, su suelo, agua y calles entraban ya a z11,5–12,6 y tapaban el plano 2D casi en cuanto
+ * aparece. Aquí sus fundidos de entrada que empiezan antes de ZOOM_RELEVO_3D se retrasan a ese zoom (mínimo 0,8 de
+ * recorrido): de z11 a ~12,4 se ve el plano 2D entero y de 12,4 a 13,2 la ciudad 3D lo releva, justo cuando salen sus
+ * edificios (z13). Solo toca opacidades del tipo ['interpolate', ['linear'], ['zoom'], a, 0, b, v] y el minzoom.
+ */
+const relevar3d = (capas: LayerSpecification[]) => {
+  for (const l of capas) {
+    if (!l.id.startsWith(PREFIJO_3D)) continue;
+    const capa = l as {minzoom?: number; paint?: Record<string, unknown>};
+    if ((capa.minzoom ?? 0) < ZOOM_RELEVO_3D) capa.minzoom = ZOOM_RELEVO_3D;
+    for (const [k, v] of Object.entries(capa.paint ?? {})) {
+      if (!k.endsWith('-opacity') || !Array.isArray(v) || v[0] !== 'interpolate' || v.length !== 7) continue;
+      const [, , z, a, v0, b, v1] = v as [string, unknown, unknown, number, unknown, number, unknown];
+      if (!Array.isArray(z) || z[0] !== 'zoom' || v0 !== 0 || typeof a !== 'number' || a >= ZOOM_RELEVO_3D) continue;
+      const a2 = ZOOM_RELEVO_3D;
+      capa.paint![k] = [v[0], v[1], z, a2, 0, Math.max(b, a2 + 0.8), v1];
+    }
+  }
+};
+
+/**
+ * Mete el plano de ciudad en la lista de capas de construirEstilo, en su sitio:
+ *   · suelo (tierra OSM, usos, parques) justo encima de la tierra de Natural Earth, debajo de los países resaltados;
+ *   · agua de OSM encima del mar de Natural Earth (que se desvanece);
+ *   · trazado (calles, tren, puentes, edificios) debajo de las anotaciones de la pieza;
+ *   · rótulos de calle debajo de los rótulos del atlas y de los textos de la pieza.
+ * Cambia la lista en su sitio; si falta alguna capa de referencia (otro estilo), pone el grupo en el sitio más
+ * parecido.
+ */
+export const integrarCiudad = (capas: LayerSpecification[], p: ParamsCiudad) => {
+  const idx = (id: string) => capas.findIndex((l) => l.id === id);
+  for (const l of capas) {
+    const prop = BASE_QUE_SE_VA[l.id];
+    if (!prop) continue;
+    const paint = ((l as {paint?: Record<string, unknown>}).paint ??= {});
+    const antes = typeof paint[prop] === 'number' ? (paint[prop] as number) : 1;
+    paint[prop] = ['interpolate', ['linear'], ['zoom'], Z0, antes, ZOOM_CIUDAD, 0];
+  }
+  for (const l of capas) {
+    const r = RELIEVE_QUE_SE_ATENUA[l.id];
+    const paint = (l as {paint?: Record<string, unknown>}).paint;
+    if (!r || !paint) continue;
+    paint[r[0]] = atenuarHasta(paint[r[0]] ?? (r[0] === 'raster-opacity' ? 1 : 0.5), r[1]);
+    // Y del todo fuera a escala de barrio: de cerca, el sombreado del modelo de elevación sale en manchas.
+    (l as {maxzoom?: number}).maxzoom = Math.min((l as {maxzoom?: number}).maxzoom ?? 24, ZOOM_CIUDAD + 1.5);
+  }
+  // Suelo: antes del primer resaltado de país (o de las fronteras).
+  const iSuelo = [idx('mm-pais-sombra'), idx('mm-pais-relleno'), idx('fronteras')].filter((i) => i >= 0)[0] ?? 0;
+  capas.splice(iSuelo, 0, ...capasCiudadSuelo(p));
+  // Agua: tras el último mar/lago de Natural Earth (o tras el relieve).
+  const iAgua = Math.max(...['lagos-encima', 'mar-terrazas', 'mar-encima', 'lagos', 'relieve-detalle', 'relieve', 'mm-territorio'].map(idx)) + 1;
+  capas.splice(iAgua, 0, ...capasCiudadAgua(p));
+  // Trazado: justo antes de las anotaciones (velo de foco). Con la ciudad 3D encendida, debajo de su primera capa:
+  // las líneas planas no tienen profundidad y, encima, cruzarían por delante de los edificios extruidos.
+  const i3d = capas.findIndex((l) => l.id.startsWith(PREFIJO_3D));
+  if (i3d >= 0) relevar3d(capas);
+  const iFoco = idx('mm-foco');
+  const iTrazo = i3d >= 0 ? i3d : iFoco >= 0 ? iFoco : capas.length;
+  capas.splice(iTrazo, 0, ...capasCiudadTrazado(p));
+  // Rótulos: tras la última anotación (pines), antes de los rótulos del atlas.
+  const iRot = idx('mm-pins-punto');
+  capas.splice(iRot >= 0 ? iRot + 1 : capas.length, 0, ...capasCiudadRotulos(p));
+  return capas;
+};

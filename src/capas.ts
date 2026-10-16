@@ -8,10 +8,9 @@ import {cargarFuentesLider, crearFichaLider, dibujarFichaEmblema, dibujarFichaLi
 import {cortesDe, desfaseZoom, planoEn, planosDe, vistaEn} from './camara';
 import {pintarEncima, relevoDe, vidaEnPlanos, visibilidadConCortes} from './geo';
 import {ANCLAS_PAIS, CORTOS_ES, ESPACIADO_PAIS, filtroSinOcultos, tamanoPaisPx} from './estilos';
-import {fijarModelos, liberarCara, modeloPara, type Modelo3d} from './modelos3d';
+import {fijarModelos, liberarCara, modeloPara, tamanoDe, type Modelo3d} from './modelos3d';
 import {fijarHitos} from './hitos3d';
 import {type Ataque3d, fijarAtaques} from './capa-ataques';
-import {TAMANO_RELATIVO} from './modelos-reales';
 import {aplicarTematicas, olvidarTematicas} from './tematicas';
 import {cajaCifra, MARGEN_VERTICAL} from './overlay';
 import {aniosEpoca, aplicarEpocas, conCreditosEpocas, contornoEntidadEpoca, factorModerno, luminanciaHex, ocultarVariantesEpoca, rotulosEpocaVisibles} from './epocas';
@@ -551,7 +550,7 @@ const lienzo = (w: number, h: number, dibujar: (c: CanvasRenderingContext2D) => 
 
 /** Eslora en km de un modelo 3D en movimiento (mide 70 px × tam × su tamaño relativo, como en modelos3d.ts). */
 const esloraKm = (modelo: string, tam: number, lat: number, zoom: number) =>
-  (70 * tam * (TAMANO_RELATIVO[modelo] ?? 1) * 40075 * Math.cos((lat * Math.PI) / 180)) / (512 * Math.pow(2, zoom));
+  (70 * tam * tamanoDe(modelo) * 40075 * Math.cos((lat * Math.PI) / 180)) / (512 * Math.pow(2, zoom));
 
 /** Quita los últimos km de una polilínea. */
 const acortarKm = (linea: LonLat[], km: number): LonLat[] => {
@@ -1900,7 +1899,7 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
           const llegada = t - e.desde - e.trazo;
           const velocidad = e.trazo > 0 ? (llegada < 0 ? 1 : Math.max(0.2, 1 - llegada / 2)) : 0.2;
           modelos.push({modelo: modeloMovil, en: linea[linea.length - 1] as [number, number], rumbo: rumboFinal(linea),
-            color: e.color, op, tam: e.tamanoMovil ?? 1, velocidad});
+            color: e.color, op, tam: e.tamanoMovil ?? 1, velocidad, ...(e.paisMovil ? {pais: e.paisMovil} : {})});
         } else if (e.movil) {
           // La unidad va en la cabeza de la ruta, orientada hacia donde avanza (los barcos no giran: se ven de lado).
           const id = `movil|${encodeURIComponent(e.movil)}`;
@@ -1936,7 +1935,9 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
           if (forma !== 'unidad' || modeloUnidad) {
             const base = {en: e.en as [number, number], color: e.color, op, tam: tamFicha};
             // Unidad quieta: parada, sin estela (con una estela leve parecía que navegaba). El rumbo solo la orienta.
-            if (modeloUnidad) modelos.push({...base, modelo: modeloUnidad, rumbo: e.rumbo ?? 0, tam: e.tamano ?? 1, velocidad: 0});
+            if (modeloUnidad) {
+              modelos.push({...base, modelo: modeloUnidad, rumbo: e.rumbo ?? 0, tam: e.tamano ?? 1, velocidad: 0, ...(e.pais ? {pais: e.pais} : {})});
+            }
             else {
               const rumbo = e.rumbo ?? vistaEn(p.camara, e.desde, 960)?.rumbo ?? map.getBearing();
               modelos.push({...base, modelo: forma === 'peana' ? 'peana' : 'ficha', rumbo, ...caraDe(e)});
@@ -2069,7 +2070,8 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
           const enCupo = Math.max(0, Math.min(1, cupo - k));
           if (enCupo <= 0) continue;
           modelos.push({modelo, en: pos.en, rumbo: (pos.rumbo + (vuelta ? 180 : 0)) % 360, color: e.color,
-            op: op * borde * enCupo, tam: e.tamano * (0.85 + azar(k + 3) * 0.3), velocidad: 0.75 + azar(k + 21) * 0.25});
+            op: op * borde * enCupo, tam: e.tamano * (0.85 + azar(k + 3) * 0.3), velocidad: 0.75 + azar(k + 21) * 0.25,
+            ...(e.pais ? {pais: e.pais} : {})});
           // La estela la pinta cada buque 3D (src/estelas.ts): espuma en V animada con t.
         }
         break;

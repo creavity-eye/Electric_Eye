@@ -114,9 +114,19 @@ registro de CaspianReport). Los valores de esta guía están medidos en 263 foto
   realidad**: `portaaviones` solo para países que los tienen y donde están (EE. UU., Francia, Reino Unido, China,
   India…; Irán y Venezuela no); `destructor` para buques de guerra de escolta; `petrolero` y `portacontenedores` solo
   para comercio; tanques en tierra, nunca en el mar; aviones de combate desde bases o portaaviones reales. Si dudas de
-  si una unidad corresponde a la realidad, no la pongas y pregúntalo. Modelos: `tanque`, `barco`, `portaaviones`,
-  `submarino`, `petrolero`, `portacontenedores`, `avion`, `helicoptero`, `dron`, `dron-ala`, `shahed`, `enjambre`,
-  `misil`; las unidades (`forma: "unidad"`) apuntan a su `rumbo` (0 = norte).
+  si una unidad corresponde a la realidad, no la pongas y pregúntalo. Modelos genéricos (color del bando): `tanque`,
+  `barco`, `portaaviones`, `submarino`, `petrolero`, `portacontenedores`, `avion`, `helicoptero`, `dron`, `dron-ala`,
+  `shahed`, `enjambre`, `misil`; las unidades (`forma: "unidad"`) apuntan a su `rumbo` (0 = norte).
+- **Catálogo 3D** (`buscar_modelos_3d`): ~185 piezas con medidas reales. Arsenal por país con la **pintura del país**
+  (`pais`, ISO-3): aviones (`su-35`, `su-57`, `j-20`, `f-14-irn`, `f-15`, `f-16i`, `f-22`, `rafale`…), blindados (`merkava-4`, `t-90m`, `leopard-2a7`…),
+  buques y submarinos (`type-055`, `fujian`, `jamaran`, `saar-6`, `kilo`…), misiles (`fateh-110` —también Kheibar
+  Shekan—, `kalibr`, `tomahawk`, `df-21d`…), defensa antiaérea (`s-400`, `patriot`, `arrow-3`, `cupula-lanzador`) y
+  lanzadores (`iskander`, `himars`, `shahab-3-tel`); civiles (energía, transporte, ciudad) y monumentos con su posición
+  real. **Usa el armamento real del país que actúa**: Irán → `shahed`, `fateh-110`, `shahab-3-tel`; Israel → `avion`
+  (F-35I), `cupula-lanzador` + `cupula-radar`, `arrow-3`, `merkava-4`. Elemento `modelo`: `{"tipo": "modelo", "modelo":
+  "fateh-110-tel", "pais": "IRN", "lugar": "Tabriz", "rumbo": 250}`; un monumento sin `en` ni `lugar` va a su sitio. El
+  tamaño en el mapa sale de las medidas reales (un portaaviones mayor que un caza); `tamano` lo multiplica. Un modelo que
+  no existe da error con las piezas parecidas; si el país no usa la pieza, un aviso.
 
 ## Líderes y emblemas
 
@@ -147,7 +157,8 @@ registro de CaspianReport). Los valores de esta guía están medidos en 263 foto
 - Rutas: `ruta` con `lugares` o `puntos`; discontinuas para rutas marítimas o de suministro. Una ruta marítima nunca
   cruza tierra: si rodea una isla o costa, añade puntos intermedios en el mar. `trazo` 1,5–3 s.
 - Unidades en movimiento: añade `"movil"` a una ruta y la unidad viaja por ella mientras se dibuja, vista desde
-  arriba: `dron`, `dron-ala`, `shahed`, `enjambre`, `avion`, `misil`, `helicoptero`, `barco`. `tamanoMovil` la agranda.
+  arriba: `dron`, `dron-ala`, `shahed`, `enjambre`, `avion`, `misil`, `helicoptero`, `barco` o cualquier pieza del
+  catálogo (`su-35`, `type-055`…) con su `paisMovil`. `tamanoMovil` la agranda.
 - Flecha de ataque (`"estilo": "ataque"`, `anchoKm` 30–120): solo si no hay otra forma de contarlo (ver arriba).
 - **Ataques 3D** (`ataque`): el misil vuela de `origen` a `destino` con su estela (fuego naranja que se apaga, humo que se
   abre y deriva), la traza discontinua en el suelo del color del bando que dispara y el impacto (destello, onda de choque,
@@ -156,7 +167,8 @@ registro de CaspianReport). Los valores de esta guía están medidos en 263 foto
   destino— y lo destruye en el aire: estallido blanco con filo cian), `impacto` (solo el estallido en `destino`),
   `lanzamiento` (Starship en `origen` con su torre, penacho, nube y separación en caliente; `destino` da el rumbo) y
   `cupula` (salva de `cantidad` cohetes contra una batería de la Cúpula de Hierro en `defensa`; las que caen en
-  descampado no se interceptan). Colores fijos: atacante naranja, interceptor blanco frío. `duracion` = segundos de
+  descampado no se interceptan). Proyectil real con `modelo` (misil o dron del catálogo: `fateh-110` para Kheibar,
+  `shahed`, `tomahawk`, `kalibr`…) y `pais`; sin él, un cohete genérico. Colores fijos: atacante naranja, interceptor blanco frío. `duracion` = segundos de
   vuelo (por defecto 4–14 s según el alcance; 30 s el lanzamiento). Uno o dos por plano, con la cámara inclinada
   (55–60°) para que se lea la altura. Solo hechos reales: un ataque que no ocurrió no se dibuja.
 - Cifras: `columna` (3D) sobre la capital o el lugar del dato, SIEMPRE con `texto` (qué es: «Hidroituango»), `valor`
@@ -199,6 +211,35 @@ ciudades de Natural Earth brillando según su población. Sin conexión quedan s
 
 ```jsonc
 {"tipo": "apagon", "pais": "Venezuela", "intensidad": 0.85, "desde": 4, "fundido": 2.5}
+```
+
+## Ciudades reales (plano 2D y ciudad 3D)
+
+`ciudad({nombre, modo})` lleva la pieza a una de las 100 ciudades del catálogo (`public/data/ciudades.json`: Tokio,
+Shenzhen, Pekín, París, Londres, Nueva York, Washington, El Cairo, São Paulo…). `nombre` vale también el pedido tal
+cual: «plano de París», «Tokio en 3D».
+- **modo `2d`** (por defecto): opción `ciudad` del estilo. Al acercarse (zoom ≥ ~10,5, entero a 11) la tierra y el agua
+  de Natural Earth dan paso a OpenStreetMap con los mismos colores del atlas: calles por jerarquía con borde,
+  autopistas, vías de tren, ríos y costa, parques, huellas de edificios, **puentes resaltados** y nombres de calles,
+  barrios y lugares. A escala de país no cambia nada. Encuadre de ciudad (zoom ~12).
+- **modo `3d`**: además `ciudad3d` (edificios de OSM con su altura, monumentos 3D en su sitio, los que tengan modelo;
+  `noche: true` = `ciudadNoche`). Encuadre de calle: zoom 15 y 60° sobre el monumento principal (`encuadre3d`). El
+  plano 2D queda debajo: se ve de z11 a ~12,4 y la ciudad 3D lo releva de 12,4 a 13,2, cuando salen los edificios; los
+  nombres de calles siguen encima. No la uses en planos de país.
+- Devuelve los hitos con `[lon, lat]`, su clave de modelo (`registro_3d` si el monumento está en `src/hitos3d.ts`), su
+  altura y su **incertidumbre en metros** (coordenadas de referencia, sin verificar en línea; en China continental
+  ≥ 800 m por el posible desfase GCJ-02); ríos y puentes principales; población con año (~2015) y margen (±25 %).
+- Un hito que la historia nombra: `pin` en su `en`. En 3D, si tiene `registro_3d`, el monumento ya sale: no le pongas
+  otro modelo. No pongas textos con nombres de calles o ríos: ya salen.
+- Encuadre: zoom 12–13,5 para el centro, 14–16 para un barrio o un puente, con la inclinación del atlas.
+- La línea de fuente lleva «© OpenStreetMap contributors» (la herramienta la añade una vez). Todo necesita internet en
+  el PC: sin conexión se ve el mapa base.
+- Otra ciudad fuera del catálogo: `buscar_lugar` + `configurar_estilo({opciones: {ciudad: true}})` (o `ciudad3d: true`)
+  y cámara a zoom ≥ 12 (≥ 14 en 3D).
+
+```jsonc
+{"nombre": "Washington", "estilo": "atlas"}
+{"nombre": "Tokio en 3D"}   // = {"nombre": "Tokio", "modo": "3d"}
 ```
 
 ## Cámara

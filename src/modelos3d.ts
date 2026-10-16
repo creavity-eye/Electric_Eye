@@ -10,6 +10,7 @@ import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {desfaseZoom} from './camara';
 import {REALES, TAMANO_RELATIVO} from './modelos-reales';
 import {NUEVOS, TAMANO_NUEVOS} from './modelos-nuevos';
+import {catalogo3d, piezaPorClave, resolverPieza, SINONIMOS_LEGADO as SINONIMOS} from './catalogo3d';
 import {animarEstela, crearEstela, crearSombra, POS_SOL, ponerSombra, siluetaSombra, SOL_AZIMUT} from './estelas';
 
 export type Modelo3d = {
@@ -34,31 +35,37 @@ export type Modelo3d = {
   canto?: string;
   /** Buques: marcha de 0 (parado, solo una estela leve si tiene rumbo) a 1 (a toda máquina). Pinta la estela. */
   velocidad?: number;
+  /** Piezas del arsenal por país (src/catalogo3d.ts): ISO-3 cuya pintura lleva (camuflaje, escarapela, número). */
+  pais?: string;
 };
 
-const SINONIMOS: Record<string, string> = {
-  soldado: '', infante: '', tanques: 'tanque', blindado: 'tanque', flota: 'barco', buque: 'barco', armada: 'barco',
-  portaaviones: 'portaaviones', destructor: 'destructor', granelero: 'granelero', mercante: 'granelero', fragata: 'barco', avion: 'avion', caza: 'avion', aviacion: 'avion',
-  misiles: 'misil', drones: 'dron', cuadricoptero: 'dron', bayraktar: 'dron-ala', reaper: 'dron-ala',
-  kamikaze: 'shahed', geran: 'shahed', 'shahed-136': 'shahed', submarinos: 'submarino', helicoptero: 'helicoptero',
-  tanquero: 'petrolero', petroleros: 'petrolero', carguero: 'granelero', graneleros: 'granelero',
-  contenedores: 'portacontenedores', portacontenedores: 'portacontenedores',
-  // Piezas nuevas (src/modelos-nuevos.ts).
-  'cupula de hierro': 'cupula-lanzador', 'iron dome': 'cupula-lanzador', 'cupula': 'cupula-lanzador', lanzador: 'cupula-lanzador',
-  'el/m-2084': 'cupula-radar', 'elm-2084': 'cupula-radar', 'radar cupula': 'cupula-radar', interceptor: 'tamir',
-  cohete: 'starship-completo', 'starship completo': 'starship-completo', 'super heavy': 'super-heavy', superheavy: 'super-heavy',
-  'torre de lanzamiento': 'torre-lanzamiento', mechazilla: 'torre-lanzamiento',
-  '🚢': 'barco', '⛴️': 'barco', '🛳️': 'barco', '✈️': 'avion', '✈': 'avion', '🛩️': 'avion', '🚀': 'misil', '🚁': 'helicoptero',
-};
 
 const limpiar = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
 
 /** Nombre del modelo 3D para un icono, o null si no hay modelo (se queda la figura plana). */
 export const modeloPara = (icono: string | undefined): string | null => {
   if (!icono) return null;
-  const n = SINONIMOS[icono] ?? SINONIMOS[icono.replace(/️/g, '')] ?? SINONIMOS[limpiar(icono)] ?? limpiar(icono);
-  return CONSTRUCTORES[n] || externos.has(n) ? n : null;
+  // La clave exacta de una pieza del catálogo manda (p. ej. «cohete», el civil; la pila de Starship es «starship-completo»).
+  if (piezaPorClave(icono) && CONSTRUCTORES[icono]) return icono;
+  const legado = SINONIMOS[icono] ?? SINONIMOS[icono.replace(/️/g, '')] ?? SINONIMOS[limpiar(icono)];
+  const n = legado ?? limpiar(icono);
+  if (CONSTRUCTORES[n] || externos.has(n)) return n;
+  // Catálogo 3D (src/catalogo3d.ts): clave, nombre o sinónimo («F-35I», «Kheibar», «Cúpula de Hierro», «Burj Khalifa»).
+  // Un sinónimo antiguo vacío (soldado, infante) quiere decir «sin modelo»: no se busca más.
+  if (legado === undefined) {
+    const c = resolverPieza(icono);
+    if (c && CONSTRUCTORES[c]) return c;
+    if (!avisados.has(icono)) {
+      avisados.add(icono);
+      console.warn(`[modelos 3D] «${icono}» no es ninguna pieza del catálogo: se queda la figura plana.`);
+    }
+  }
+  return null;
 };
+const avisados = new Set<string>();
+
+/** Tamaño relativo con que se ve un modelo en el mapa (1 ≈ 70 px de largo). */
+export const tamanoDe = (modelo: string) => TAMANO_RELATIVO[modelo] ?? TAMANO_NUEVOS[modelo] ?? piezaPorClave(modelo)?.tam ?? 1;
 
 // ── Piezas ─────────────────────────────────────────────────────────────────────────
 // Ejes del modelo: x = derecha, y = morro (adelante), z = arriba. Largo total ≈ 1.
@@ -342,6 +349,30 @@ const CONSTRUCTORES: Record<string, (m: Mats, d?: Modelo3d) => THREE.Group> = {
 for (const [nombre, f] of Object.entries(REALES)) CONSTRUCTORES[nombre] = (m, d) => f({bando: d?.color ?? '#C74227'});
 // Piezas nuevas (src/modelos-nuevos.ts): Starship, Super Heavy, torre, lanzador y radar de la Cúpula de Hierro, Tamir.
 for (const [nombre, f] of Object.entries(NUEVOS)) CONSTRUCTORES[nombre] = () => f();
+// Todo el catálogo 3D (src/catalogo3d.ts): arsenal por país (con la pintura de d.pais), monumentos y piezas civiles.
+// Cada pieza se construye una vez por país y color (plantilla) y las copias la clonan con materiales propios (la capa
+// funde cada copia cambiando la opacidad de los suyos); geometrías y texturas se comparten.
+const plantillas = new Map<string, THREE.Group>();
+const clonar = (g: THREE.Group) => {
+  const c = g.clone(true);
+  c.traverse((o) => {
+    const m = o as THREE.Mesh;
+    if (m.material) m.material = Array.isArray(m.material) ? m.material.map((x) => x.clone()) : m.material.clone();
+  });
+  return c;
+};
+for (const p of catalogo3d()) {
+  if (CONSTRUCTORES[p.clave]) continue;
+  CONSTRUCTORES[p.clave] = (_m, d) => {
+    const k = `${p.clave}|${p.pintura ? (d?.pais ?? '') : ''}`;
+    let g = plantillas.get(k);
+    if (!g) {
+      g = p.crear(d?.pais || undefined, d?.color);
+      plantillas.set(k, g);
+    }
+    return clonar(g);
+  };
+}
 CONSTRUCTORES.enjambre = (_m, d) => {
   const g = new THREE.Group();
   for (const [x, y] of [[0, 0.3], [-0.3, 0.05], [0.3, 0.05], [-0.15, -0.25], [0.15, -0.25]]) {
@@ -351,6 +382,16 @@ CONSTRUCTORES.enjambre = (_m, d) => {
     g.add(s);
   }
   return g;
+};
+
+/**
+ * Pieza 3D suelta por nombre (clave, nombre o sinónimo del catálogo), con la pintura de `pais` y el color del bando:
+ * para usarla fuera de esta capa (el proyectil de un ataque, src/capa-ataques.ts). Null si no existe.
+ */
+export const crearPieza = (nombre: string, pais?: string, color = '#C74227'): THREE.Group | null => {
+  const c = modeloPara(nombre);
+  if (!c || c === 'ficha' || c === 'peana' || !CONSTRUCTORES[c]) return null;
+  return CONSTRUCTORES[c](null as unknown as Mats, {modelo: c, en: [0, 0], rumbo: 0, color, op: 1, tam: 1, ...(pais ? {pais} : {})});
 };
 
 // Azimut del sol, fijo en el mundo (135°: sureste; src/estelas.ts). La sombra de las fichas cae al lado contrario
@@ -368,6 +409,8 @@ const FICHA_MIN_PX = 12;
 
 /** A qué altura vuela cada modelo (en largos del modelo); los que van por tierra o mar, en 0. */
 const ALTURA: Record<string, number> = {ficha: 0, peana: 0, avion: 0.75, 'dron-ala': 0.6, shahed: 0.5, enjambre: 0.5, dron: 0.45, misil: 0.55, helicoptero: 0.4};
+/** Altura de vuelo de un modelo: la de arriba o la de su pieza del catálogo (aviones, misiles, satélites…). */
+const alturaDe = (modelo: string) => ALTURA[modelo] ?? piezaPorClave(modelo)?.altura ?? 0;
 
 // ── Modelos externos (.glb) ─────────────────────────────────────────────────────────
 
@@ -446,6 +489,10 @@ export const crearContacto = (manga: number) => {
  */
 const MERCANTES_3D = new Set(['petrolero', 'portacontenedores', 'granelero']);
 const NAVALES_3D = new Set([...MERCANTES_3D, 'portaaviones', 'destructor', 'barco', 'submarino']);
+/** Buques (genéricos o del catálogo: destructores, portaaviones y submarinos por país, metaneros, plataformas…). */
+const esNaval = (modelo: string) => NAVALES_3D.has(modelo) || Boolean(piezaPorClave(modelo)?.naval);
+/** Lo que no lleva la marca del bando bajo el casco: mercantes y piezas civiles. */
+const esNeutral = (modelo: string) => MERCANTES_3D.has(modelo) || piezaPorClave(modelo)?.familia === 'civil';
 const crearMarca = (manga: number, color: string) => {
   const a = Math.max(0.05, manga * 1.4);
   const b = 0.55;
@@ -608,8 +655,8 @@ class Capa3d implements CustomLayerInterface {
     const naval = !pieza && Boolean(modelo.userData.naval);
     const manga = (modelo.userData.manga as number | undefined) ?? 0.06;
     // El carro también: sin ella, entre las cadenas y el suelo quedaba una rendija de luz (parecía levitar).
-    const contacto = naval || d.modelo === 'tanque' ? crearContacto(manga) : null;
-    const marca = naval && !MERCANTES_3D.has(d.modelo) ? crearMarca(manga, d.color) : null;
+    const contacto = naval || d.modelo === 'tanque' || piezaPorClave(d.modelo)?.tipo === 'blindado' ? crearContacto(manga) : null;
+    const marca = naval && !esNeutral(d.modelo) ? crearMarca(manga, d.color) : null;
     if (contacto) giro.add(contacto);
     if (marca) giro.add(marca);
     const raiz = new THREE.Group();
@@ -647,7 +694,7 @@ class Capa3d implements CustomLayerInterface {
     const piezas = visibles.filter((d) => d.modelo === 'ficha' || d.modelo === 'peana').length;
     const pasoSombra = (51 * Math.pow(1.86, zRef - 7.6)) / (512 * Math.pow(2, zRef)) / 2000;
     let nSombra = 0;
-    const hayBuques = visibles.some((d) => NAVALES_3D.has(d.modelo));
+    const hayBuques = visibles.some((d) => esNaval(d.modelo));
     // En planos generales (zoom de referencia < 5) las unidades encogen hasta el 55 % a z 3: con 70 px fijos, un mercante
     // salía más grande que Gabón en un plano de África entera y montaba sobre la costa.
     const reduccionGeneral = Math.min(1, Math.max(0.55, 0.55 + 0.225 * (zRef - 3)));
@@ -662,13 +709,14 @@ class Capa3d implements CustomLayerInterface {
       // referencia (540 px de alto): así no dependen del tamaño de la ventana ni del formato (9:16). Las unidades
       // siguen con su tamaño en pantalla (~70 px de largo, según el tipo).
       // Unidades de tierra junto a buques: a la mitad (un tanque tan largo como un mercante de 300 m no se creía).
-      const tierra = !pieza && hayBuques && (ALTURA[d.modelo] ?? 0) === 0 && !NAVALES_3D.has(d.modelo) ? 0.5 : 1;
+      const tierra = !pieza && hayBuques && alturaDe(d.modelo) === 0 && !esNaval(d.modelo) && piezaPorClave(d.modelo)?.familia !== 'monumento'
+        ? 0.5 : 1;
       // Con un suelo de FICHA_MIN_PX: a zoom 4 la escala de mundo las dejaba en 5 px (un punto, sin hexágono que leer).
       const largo = pieza
         ? (Math.max(FICHA_MIN_PX, 51 * Math.pow(1.86, zRef - 7.6)) * d.tam) / (512 * Math.pow(2, zRef))
-        : (70 * d.tam * tierra * (TAMANO_RELATIVO[d.modelo] ?? TAMANO_NUEVOS[d.modelo] ?? 1) * reduccionGeneral) / mundo;
+        : (70 * d.tam * tierra * tamanoDe(d.modelo) * reduccionGeneral) / mundo;
       const c = MercatorCoordinate.fromLngLat({lng: d.en[0], lat: d.en[1]}, 0);
-      const altura = ALTURA[d.modelo] ?? 0;
+      const altura = alturaDe(d.modelo);
       i.raiz.position.set(c.x - o.x, -(c.y - o.y), 0);
       i.raiz.scale.setScalar(largo);
       const giro = i.giro;
@@ -689,7 +737,7 @@ class Capa3d implements CustomLayerInterface {
         (i.sombra.material as THREE.MeshBasicMaterial).opacity = (altura > 0 ? 0.2 / (1 + altura) : 0.3) * d.op;
         // Mancha de contacto corrida hacia donde cae la sombra (sol fijo en el mundo; el giro la llevaría con el casco).
         if (i.contacto) {
-          const naval3d = NAVALES_3D.has(d.modelo);
+          const naval3d = esNaval(d.modelo);
           const az = ((SOL_AZIMUT + 180) * Math.PI) / 180;
           const r = (d.rumbo * Math.PI) / 180;
           const [wx, wy] = [Math.sin(az) * 0.012, Math.cos(az) * 0.012];
@@ -702,6 +750,7 @@ class Capa3d implements CustomLayerInterface {
           (filo.material as THREE.MeshBasicMaterial).opacity = 0.55 * d.op;
         }
         if (i.estela) animarEstela(i.estela, this.tiempo, d.velocidad ?? 0, d.op);
+        piezaPorClave(d.modelo)?.animar?.(i.modelo, this.tiempo);
         if (i.estela) i.estela.visible = (d.velocidad ?? 0) > 0;
       }
       for (const x of i.mats) {
@@ -756,7 +805,7 @@ export const liberarCara = (cv: HTMLCanvasElement) => {
   texturas.delete(cv);
 };
 
-const claveDe = (d: Modelo3d) => `${d.modelo}|${d.color}|${d.clave ?? ''}`;
+const claveDe = (d: Modelo3d) => `${d.modelo}|${d.color}|${d.clave ?? ''}|${d.pais ?? ''}`;
 
 const capas = new WeakMap<MapLibre, Capa3d>();
 
