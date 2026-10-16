@@ -6,6 +6,7 @@ import type {CustomLayerInterface, Map as MapLibre} from 'maplibre-gl';
 import {MercatorCoordinate} from 'maplibre-gl';
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {desfaseZoom} from './camara';
 import {REALES, TAMANO_RELATIVO} from './modelos-reales';
 import {NUEVOS} from './modelos-nuevos';
@@ -412,7 +413,7 @@ export const precargarModelos = () => {
  * oscura (manga ×2,6, 0,35) sobresalía casi una manga por cada lado y, sumada a la sombra proyectada, la doblaba.
  */
 let texContacto: THREE.CanvasTexture | null = null;
-const crearContacto = (manga: number) => {
+export const crearContacto = (manga: number) => {
   if (!texContacto) {
     const cv = document.createElement('canvas');
     cv.width = cv.height = 64;
@@ -467,6 +468,52 @@ const crearMarca = (manga: number, color: string) => {
   return g;
 };
 
+/**
+ * Luz de las unidades 3D (la usan el mapa y la hoja de catálogo de scripts/catalogo-3d): luz de estudio de tres puntos
+ * sobre el sol fijo que proyecta las sombras. Clave cálida desde el sol, relleno frío y suave del lado contrario (las
+ * caras en sombra se siguen leyendo, azuladas como bajo cielo abierto) y un contraluz rasante que despega el perfil de
+ * la pieza del mapa. Con `renderer`, además, el reflejo de un estudio (RoomEnvironment prefiltrado) para que la pintura
+ * satinada, los cristales y los metales brillen en los cantos, y tone mapping neutro (sin el virado al amarillo de ACES).
+ * En el mapa el entorno se crea en el primer render (ver Capa3d.render), no aquí: onAdd corre dentro del ciclo de
+ * MapLibre y la generación del PMREM cambia el estado del contexto.
+ */
+export const iluminar = (escena: THREE.Scene, renderer?: THREE.WebGLRenderer) => {
+  escena.add(new THREE.HemisphereLight('#E9F1FF', '#9A8F82', 0.85));
+  const sol = new THREE.DirectionalLight('#FFF1DC', 2.6);
+  sol.position.copy(POS_SOL); // ejes del mundo: x este, y norte, z arriba
+  const relleno = new THREE.DirectionalLight('#BFD4F2', 0.75);
+  relleno.position.set(-POS_SOL.x, -POS_SOL.y, 0.7);
+  const contra = new THREE.DirectionalLight('#FFFFFF', 0.9);
+  contra.position.set(-POS_SOL.y, POS_SOL.x, 0.35);
+  escena.add(sol, sol.target, relleno, relleno.target, contra, contra.target);
+  if (renderer) ponerEntorno(escena, renderer);
+};
+
+const entornos = new WeakMap<THREE.WebGLRenderer, THREE.Texture>();
+/** Reflejo de estudio (uno por renderer) y tone mapping. Llamar con el contexto en manos de Three.js. */
+export const ponerEntorno = (escena: THREE.Scene, renderer: THREE.WebGLRenderer) => {
+  let t = entornos.get(renderer);
+  if (!t) {
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    t = pmrem.fromScene(new RoomEnvironment(), 0.04, 0.1, 100, {size: 64}).texture;
+    pmrem.dispose();
+    entornos.set(renderer, t);
+  }
+  escena.environment = t;
+  escena.environmentIntensity = 0.45;
+  renderer.toneMapping = THREE.NeutralToneMapping;
+  renderer.toneMappingExposure = 0.92;
+};
+
+/**
+ * Lo que no es una pieza sombreada (caras de ficha, sombras, marcas, luces de posición) queda fuera del tone mapping:
+ * conserva los colores calibrados contra la referencia.
+ */
+export const fueraDeTonos = (o: THREE.Object3D) => o.traverse((x) => {
+  const mm = (x as THREE.Mesh).material;
+  if (mm) for (const m of Array.isArray(mm) ? mm : [mm]) if (!(m as THREE.MeshStandardMaterial).isMeshStandardMaterial) m.toneMapped = false;
+});
+
 type Instancia = {raiz: THREE.Object3D; giro: THREE.Object3D; modelo: THREE.Object3D; mats: THREE.Material[]; sombra: THREE.Mesh;
   estela: THREE.Mesh | null; contacto: THREE.Mesh | null; marca: THREE.Group | null};
 
@@ -504,10 +551,7 @@ class Capa3d implements CustomLayerInterface {
     // las caras en sombra sigan leyéndose (maqueta bajo luz de estudio, no contraluz). Una sola vez: la escena se
     // conserva entre recargas y cada onAdd sumaba otro juego de luces (las piezas salían cada vez más claras).
     if (!this.luces) {
-      this.escena.add(new THREE.HemisphereLight('#FFFFFF', '#A39C93', 1.7));
-      const sol = new THREE.DirectionalLight('#FFF8EE', 2.1);
-      sol.position.copy(POS_SOL); // ejes del mundo: x este, y norte, z arriba
-      this.escena.add(sol, sol.target);
+      iluminar(this.escena, this.renderer);
       this.luces = true;
     }
   }
@@ -558,13 +602,15 @@ class Capa3d implements CustomLayerInterface {
     // parecían flotar sobre el mapa.
     const naval = !pieza && Boolean(modelo.userData.naval);
     const manga = (modelo.userData.manga as number | undefined) ?? 0.06;
-    const contacto = naval ? crearContacto(manga) : null;
+    // El carro también: sin ella, entre las cadenas y el suelo quedaba una rendija de luz (parecía levitar).
+    const contacto = naval || d.modelo === 'tanque' ? crearContacto(manga) : null;
     const marca = naval && !MERCANTES_3D.has(d.modelo) ? crearMarca(manga, d.color) : null;
     if (contacto) giro.add(contacto);
     if (marca) giro.add(marca);
     const raiz = new THREE.Group();
     raiz.add(giro, sombra);
     raiz.visible = false;
+    fueraDeTonos(raiz);
     const mats: THREE.Material[] = [];
     raiz.traverse((o) => {
       const mm = (o as THREE.Mesh).material;
@@ -638,11 +684,12 @@ class Capa3d implements CustomLayerInterface {
         (i.sombra.material as THREE.MeshBasicMaterial).opacity = (altura > 0 ? 0.2 / (1 + altura) : 0.3) * d.op;
         // Mancha de contacto corrida hacia donde cae la sombra (sol fijo en el mundo; el giro la llevaría con el casco).
         if (i.contacto) {
+          const naval3d = NAVALES_3D.has(d.modelo);
           const az = ((SOL_AZIMUT + 180) * Math.PI) / 180;
           const r = (d.rumbo * Math.PI) / 180;
           const [wx, wy] = [Math.sin(az) * 0.012, Math.cos(az) * 0.012];
           i.contacto.position.set(wx * Math.cos(r) - wy * Math.sin(r), wx * Math.sin(r) + wy * Math.cos(r), 0.001);
-          (i.contacto.material as THREE.MeshBasicMaterial).opacity = 0.2 * d.op;
+          (i.contacto.material as THREE.MeshBasicMaterial).opacity = (naval3d ? 0.2 : 0.34) * d.op;
         }
         if (i.marca) {
           const [relleno, filo] = i.marca.children as THREE.Mesh[];
@@ -669,6 +716,8 @@ class Capa3d implements CustomLayerInterface {
       for (const c of viejas.slice(0, this.cache.size - MAX_CLAVES_3D)) this.soltar(c);
     }
     this.renderer.resetState();
+    // El reflejo de estudio se prefiltra una sola vez, aquí y no en onAdd: con el contexto ya en manos de Three.js.
+    if (!this.escena.environment) ponerEntorno(this.escena, this.renderer);
     this.renderer.render(this.escena, this.camara);
     // Deja el contexto en el estado de fábrica (caras, mezcla, profundidad, viewport, programa): MapLibre vuelve a
     // fijar el suyo tras la capa, pero así ningún estado de Three.js (FRONT_FACE, CULL_FACE…) se cuela al siguiente pase.
