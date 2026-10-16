@@ -103,7 +103,7 @@ const LISTAS: Partial<Record<string, [string, string?, number?][]>> = {
   agua: [['rio-malecon', undefined, 0.35], ['puente-viga', undefined, 1.15], ['puente-arco', undefined, 1.15], ['puente-colgante', undefined, 1.2],
     ['puente-basculante', undefined, 1.0], ['boca-tunel', undefined, 0.35], ['esclusa', undefined, 1.3], ['muelle-fluvial', undefined, Math.PI + 0.35]],
   trafico: [['coche', 'berlina', 2.6], ['coche', 'compacto', 2.6], ['coche', 'suv', 2.6], ['coche', 'policia', 2.6],
-    ['taxi-nueva-york', undefined, 2.6], ['taxi-londres', undefined, 2.6], ['autobus', 'urbano', -1.8], ['autobus', 'dos-pisos', -1.8], ['tranvia', undefined, -0.5], ['metro-elevado', undefined, -0.4],
+    ['taxi-nueva-york', undefined, 2.6], ['taxi-londres', undefined, 2.6], ['autobus-urbano', 'urbano', -1.8], ['autobus-urbano', 'dos-pisos', -1.8], ['tranvia', undefined, -0.5], ['metro-elevado', undefined, -0.4],
     ['bicicleta', undefined, -0.6], ['bicicleta', 'ciclista', -0.6], ['peatones']],
 };
 
@@ -224,7 +224,7 @@ const rejilla = (items: [string, string?, number?][], cab: string, sub: string, 
 };
 
 /** Giro de las piezas que se leen mejor de lado o de frente (vehículos, puentes, muelle). */
-const GIRO_RESUMEN: Record<string, number> = {'taxi-nueva-york': 2.6, 'taxi-londres': 2.6, autobus: -1.8, tranvia: -0.5, 'metro-elevado': -0.4,
+const GIRO_RESUMEN: Record<string, number> = {'taxi-nueva-york': 2.6, 'taxi-londres': 2.6, 'autobus-urbano': -1.8, tranvia: -0.5, 'metro-elevado': -0.4,
   bicicleta: -0.6, 'puente-viga': 1.15, 'puente-arco': 1.15, 'puente-colgante': 1.2, 'puente-basculante': 1.0, esclusa: 1.3,
   'muelle-fluvial': Math.PI + 0.35};
 
@@ -261,7 +261,7 @@ const escenaCalle = () => {
   poner('taxi-londres', undefined, -14, -1.7, -Math.PI / 2);
   poner('coche', 'compacto', 22, 1.7, Math.PI / 2);
   poner('bicicleta', 'ciclista', 4.4, -30, 0);
-  poner('autobus', 'urbano', 1.8, -40, 0);
+  poner('autobus-urbano', 'urbano', 1.8, -40, 0);
   poner('peatones', undefined, 11, -9, 0.3);
   poner('peatones', undefined, -11, 10, 2.2);
   poner('parada-autobus', undefined, 9.5, -30, Math.PI / 2);

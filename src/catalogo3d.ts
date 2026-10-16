@@ -32,8 +32,8 @@ import {CIVILES_TRANSPORTE, MEDIDAS_CIVIL, NOMBRES_CIVIL, TAMANO_RELATIVO_CIVIL}
 import {NUEVOS, TAMANO_NUEVOS} from './modelos-nuevos';
 import {REALES, TAMANO_RELATIVO} from './modelos-reales';
 import {claveHito, HITOS} from './hitos-registro';
+import {KIT_URBANO} from './kit-urbano';
 // Familias que están terminando otros equipos: descomentar el import y su línea en FAMILIAS.
-// import {KIT_URBANO} from './kit-urbano';
 
 export type TipoArma = 'avion' | 'helicoptero' | 'blindado' | 'buque' | 'submarino' | 'misil' | 'defensa' | 'lanzador' | 'dron';
 export type Familia = 'militar' | 'civil' | 'monumento';
@@ -329,7 +329,9 @@ const FAMILIAS = (): Pieza3d[][] => [
   civiles(CIVILES_CIUDAD, 'Ciudad, tecnología y espacio', {nombres: NOMBRES_CIVIL_CIUDAD, tamanos: TAMANO_CIVIL_CIUDAD, alturas: ALTURA_CIVIL_CIUDAD, tipo: 'ciudad'}),
   civiles(ENERGIA, 'Energía e infraestructura', {nombres: NOMBRES_ENERGIA, tamanos: TAMANO_RELATIVO_ENERGIA, marinas: MARINAS_ENERGIA, animar: animarEnergia, tipo: 'energia'}),
   civiles(CIVILES_TRANSPORTE, 'Transporte', {nombres: NOMBRES_CIVIL, tamanos: TAMANO_RELATIVO_CIVIL, medidas: MEDIDAS_CIVIL, tipo: 'transporte'}),
-  // civiles(KIT_URBANO, 'Kit urbano', {tipo: 'urbano'}),
+  // Kit urbano: sus metros son [ancho x, fondo y, alto z]; aquí van como [largo, ancho, alto] (largo = el mayor en planta).
+  civiles(Object.fromEntries(Object.entries(KIT_URBANO).map(([k, f]) => [k, {nombre: f.nombre, crear: () => f.crear(),
+    metros: [Math.max(f.metros[0], f.metros[1]), Math.min(f.metros[0], f.metros[1]), f.metros[2]] as [number, number, number]}])), 'Kit urbano', {tipo: 'urbano'}),
   nuevos(),
   genericas(),
 ];

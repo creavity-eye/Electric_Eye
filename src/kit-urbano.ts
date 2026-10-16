@@ -5649,7 +5649,7 @@ export const KIT_URBANO: Record<string, FichaUrbana> = {
   coche: ficha('Coche', 'trafico', [2.2, 4.8, 1.5], pCoche, ['berlina', 'compacto', 'suv', 'policia']),
   'taxi-nueva-york': ficha('Taxi amarillo de Nueva York', 'trafico', [2.2, 4.8, 1.8], pTaxiNY),
   'taxi-londres': ficha('Taxi negro de Londres', 'trafico', [2.1, 4.7, 2], pTaxiLondres),
-  autobus: ficha('Autobús', 'trafico', [3.2, 12.5, 3.2], pAutobus, ['urbano', 'dos-pisos']),
+  'autobus-urbano': ficha('Autobús urbano', 'trafico', [3.2, 12.5, 3.2], pAutobus, ['urbano', 'dos-pisos']),
   tranvia: ficha('Tranvía', 'trafico', [2.5, 32.2, 5.4], pTranvia),
   'metro-elevado': ficha('Metro elevado', 'trafico', [9.8, 61.4, 13.1], pMetroElevado),
   bicicleta: ficha('Bicicleta', 'trafico', [0.6, 1.9, 1.1], pBicicleta, ['urbana', 'ciclista']),
