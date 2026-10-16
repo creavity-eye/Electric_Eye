@@ -3,6 +3,38 @@
 Electric Eye se actualiza solo (el icono hace `git pull` al abrirse). Aquí está lo que ha ido cambiando, de lo más
 reciente a lo más antiguo.
 
+## 2026-10-15/16 · Foco, rótulos estables, Guerra Fría en rojo y azul, encargos más rápidos
+
+**Foco y estabilidad (nada aparece de golpe)**
+- Los nombres de los países vecinos se deciden **una vez por plano** y quedan fijos: ya no «bailan» con la cámara.
+- Nombres, vecinos y ciudades **entran y salen fundiéndose** (0,45 s); en un corte de cámara cambian con el corte.
+- **Ciudades con foco:** solo las capitales de los países de la historia, si caben enteras todo el plano y no pisan su
+  nombre. Nada de capitales sueltas por el borde.
+- **Franja nítida:** ningún nombre en la zona desenfocada de arriba o abajo; en 9:16 respeta la zona de botones.
+- **Nombres dentro de su país** (GUATEMALA ya no cruza sobre Belice ni Honduras); si no cabe, más pequeño, abreviado
+  (EAU) o sin nombre ese plano.
+- **Cambio de color sin destello:** el color viejo se funde con el nuevo (URSS → repúblicas independientes).
+- **Épocas:** un solo punto de nombre por país (RUSIA salía dos veces), nombres que no se pisan ni se cortan, nombre
+  en crema sobre rellenos oscuros.
+
+**Colores de bloque**
+- Bandos nuevos: `comunista`, `comunista_aliado`, `comunista_esfera` (carmesí profundo, carmesí medio, rosa
+  empolvado) y `occidente`, `occidente_aliado`, `occidente_esfera` (azul marino, medio y claro). China siempre en rojo.
+- Aplicados a las 13 piezas de la galería.
+
+**Galería**
+- Dos escenarios nuevos: **La Guerra Fría, 1991** y **La Unión Soviética, 1991** (16:9 y 9:16).
+- Europa 1945 sin nombres de zona repetidos.
+
+**Chat y revisor**
+- Territorios reclamados reales (capa «Territorios en disputa», búsqueda en español e inglés), nunca un círculo.
+- Lo prometido en el plan tiene que salir en pantalla o explicarse.
+- **Nota de dirección de 0 a 10** y 3 «deberes» por versión; la siguiente versión debe atacarlos.
+- **Encargos más rápidos:** `esperar_render` (sin consultas en bucle), vistas previas en lote, entrega en la 2.ª
+  versión si ya cumple (nota ≥ 8, sin fallos) y **modo rápido** («hazlo rápido», «borrador»: una sola versión).
+- Auditoría: fundidos atascados al repintar el mismo segundo, cachés que sobrevivían a un cambio de estilo, render
+  fallido que dejaba al chat sin salida, búsquedas por subcadena demasiado amplias.
+
 ## 2026-10-14 · Épocas y frentes con datos
 
 - **Fronteras por época** (1914, 1920, 1938, 1945, 1956, 1960, 1994) con nombres en español: elemento `epoca`, `epoca` en
