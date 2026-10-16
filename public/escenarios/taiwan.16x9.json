@@ -261,7 +261,7 @@
    "tipo": "pais",
    "nombre": "Taiwán",
    "iso": "TWN",
-   "color": "#679759",
+   "color": "#4F7DBA",
    "opacidad": 1,
    "borde": true,
    "pulso": false,
@@ -276,7 +276,7 @@
    "tipo": "pais",
    "nombre": "China",
    "iso": "CHN",
-   "color": "#E29D64",
+   "color": "#9E1B32",
    "opacidad": 1,
    "borde": true,
    "pulso": false,
@@ -340,7 +340,7 @@
     24.45
    ],
    "texto": "Kinmen (Taiwán)",
-   "color": "#679759",
+   "color": "#4F7DBA",
    "estilo": "punto",
    "etiqueta": "papel",
    "fundido": 0.3
@@ -357,7 +357,7 @@
     26.16
    ],
    "texto": "Matsu (Taiwán)",
-   "color": "#679759",
+   "color": "#4F7DBA",
    "estilo": "punto",
    "etiqueta": "papel",
    "fundido": 0.3
@@ -396,7 +396,7 @@
     24.6
    ],
    "radioKm": 45,
-   "color": "#E29D64",
+   "color": "#9E1B32",
    "discontinua": false,
    "estilo": "area",
    "fundido": 0.5
@@ -413,7 +413,7 @@
     26
    ],
    "radioKm": 45,
-   "color": "#E29D64",
+   "color": "#9E1B32",
    "discontinua": false,
    "estilo": "area",
    "fundido": 0.5
@@ -430,7 +430,7 @@
     23.2
    ],
    "radioKm": 45,
-   "color": "#E29D64",
+   "color": "#9E1B32",
    "discontinua": false,
    "estilo": "area",
    "fundido": 0.5
@@ -447,7 +447,7 @@
     21.4
    ],
    "radioKm": 45,
-   "color": "#E29D64",
+   "color": "#9E1B32",
    "discontinua": false,
    "estilo": "area",
    "fundido": 0.5
@@ -464,7 +464,7 @@
     22.6
    ],
    "radioKm": 45,
-   "color": "#E29D64",
+   "color": "#9E1B32",
    "discontinua": false,
    "estilo": "area",
    "fundido": 0.5
@@ -481,7 +481,7 @@
     24
    ],
    "texto": "",
-   "color": "#E29D64",
+   "color": "#9E1B32",
    "estilo": "ficha",
    "etiqueta": "ninguna",
    "icono": "destructor",
@@ -504,7 +504,7 @@
     26.3
    ],
    "texto": "",
-   "color": "#E29D64",
+   "color": "#9E1B32",
    "estilo": "ficha",
    "etiqueta": "ninguna",
    "icono": "destructor",
@@ -527,7 +527,7 @@
     23.7
    ],
    "texto": "",
-   "color": "#E29D64",
+   "color": "#9E1B32",
    "estilo": "ficha",
    "etiqueta": "ninguna",
    "icono": "destructor",
@@ -550,7 +550,7 @@
     21.3
    ],
    "texto": "",
-   "color": "#E29D64",
+   "color": "#9E1B32",
    "estilo": "ficha",
    "etiqueta": "ninguna",
    "icono": "destructor",
@@ -573,7 +573,7 @@
     22.3
    ],
    "texto": "",
-   "color": "#E29D64",
+   "color": "#9E1B32",
    "estilo": "ficha",
    "etiqueta": "ninguna",
    "icono": "portaaviones",
@@ -660,7 +660,7 @@
    "tipo": "pais",
    "nombre": "Japón",
    "iso": "JPN",
-   "color": "#679759",
+   "color": "#4F7DBA",
    "opacidad": 1,
    "borde": true,
    "pulso": false,
@@ -675,7 +675,7 @@
    "tipo": "pais",
    "nombre": "Filipinas",
    "iso": "PHL",
-   "color": "#679759",
+   "color": "#4F7DBA",
    "opacidad": 1,
    "borde": true,
    "pulso": false,
@@ -720,7 +720,7 @@
     24.47
    ],
    "texto": "Yonaguni · ≈ 110 km",
-   "color": "#679759",
+   "color": "#4F7DBA",
    "estilo": "punto",
    "etiqueta": "papel",
    "fundido": 0.3
@@ -737,7 +737,7 @@
     26.35
    ],
    "texto": "",
-   "color": "#679759",
+   "color": "#1F4B8E",
    "estilo": "ficha",
    "etiqueta": "ninguna",
    "icono": "avion",

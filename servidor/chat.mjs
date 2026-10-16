@@ -66,6 +66,8 @@ const INSTRUCCIONES = [
   'Colores: países comunistas en rojo intenso y Occidente en azul (bandos comunista, comunista_aliado, comunista_esfera,',
   'occidente, occidente_aliado, occidente_esfera: tres intensidades para distinguir la potencia, sus aliados y su esfera).',
   'Siempre colores atractivos y llamativos, pero sobrios: tonos de la paleta de bandos, nunca colores puros de pantalla.',
+  'China (gobernada por el Partido Comunista) va siempre en rojo comunista, también en piezas de hoy; Cuba, Corea del Norte,',
+  'Vietnam y Laos, en comunista_aliado. Rusia de hoy no es comunista: su color es el de su papel en la historia.',
   'Mapas siempre en el registro de CaspianReport: atlas, un protagonista por plano, piezas 3D solo cuando explican algo',
   'y fieles a la realidad (un portaaviones solo si ese país lo tiene). Nada de cifras ni hechos inventados.',
   'Antes de exportar_video llama a estimar_render. NUNCA pares a pedir permiso para renderizar: el encargo incluye el vídeo.',

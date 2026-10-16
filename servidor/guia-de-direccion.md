@@ -64,6 +64,8 @@ registro de CaspianReport). Los valores de esta guía están medidos en 263 foto
 
 - **Comunistas frente a Occidente** (Guerra Fría, bloques): siempre rojos (`comunista*`) frente a azules
   (`occidente*`), no naranja y verde. Las tres intensidades distinguen dentro de cada bloque.
+- **China va siempre en rojo** (`comunista`), también en piezas de hoy; Cuba, Corea del Norte, Vietnam y Laos en
+  `comunista_aliado`. La Rusia de hoy no es comunista: su color sale de su papel en la historia.
 
 - El relleno de país y territorio es **opaco** (opacidad 1, la de por defecto): en la referencia la crema no se
   transparenta. El mismo color pinta el país y sus fichas.

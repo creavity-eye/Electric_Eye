@@ -5,13 +5,15 @@
  "subtitulo": "La batalla por el Pacífico occidental",
  "tesis": "China necesita salir de la primera cadena de islas; EE. UU. y sus aliados necesitan mantenerla cerrada.",
  "paleta": {
-  "adversario": "China",
-  "aliado": "EE. UU. y aliados de tratado",
+  "comunista": "China",
+  "occidente": "EE. UU.",
+  "occidente_aliado": "Aliados de tratado de EE. UU.",
   "bloque": "Primera cadena de islas"
  },
  "colores": {
-  "adversario": "#E29D64",
-  "aliado": "#679759",
+  "comunista": "#9E1B32",
+  "occidente": "#1F4B8E",
+  "occidente_aliado": "#4F7DBA",
   "bloque": "#DD2736"
  },
  "fuente": "Natural Earth · Gasto militar: SIPRI (2025) · Bases: posición aprox.",
@@ -48,7 +50,7 @@
      "0.4 s · titulo: China contra EE. UU.",
      "4.2 s · fecha: 2026",
      "1.2 s · leyenda: ",
-     "0.9 s · pais (adversario): China — China"
+     "0.9 s · pais (comunista): China — China"
     ]
    },
    {
@@ -75,9 +77,9 @@
      "corte": true
     },
     "elementos": [
-     "6.5 s · pais (aliado): Japón — EE. UU. y aliados",
-     "6.8 s · pais (aliado): Taiwán — EE. UU. y aliados",
-     "7.1 s · pais (aliado): Filipinas — EE. UU. y aliados",
+     "6.5 s · pais (occidente_aliado): Japón — EE. UU. y aliados",
+     "6.8 s · pais (occidente_aliado): Taiwán — EE. UU. y aliados",
+     "7.1 s · pais (occidente_aliado): Filipinas — EE. UU. y aliados",
      "7.4 s · ruta (bloque): Primera cadena de islas",
      "8.6 s · texto: Primera cadena de islas"
     ]
@@ -106,12 +108,12 @@
      "corte": true
     },
     "elementos": [
-     "12.3 s · pais (aliado): Corea del Sur — EE. UU. y aliados",
-     "12.6 s · ficha (aliado): ancla [USA]",
-     "12.9 s · ficha (aliado): avion [USA]",
-     "13.2 s · ficha (aliado): soldado [USA]",
-     "13.5 s · ficha (aliado): avion [USA]",
-     "13.9 s · unidad (aliado): portaaviones [USA]",
+     "12.3 s · pais (occidente_aliado): Corea del Sur — EE. UU. y aliados",
+     "12.6 s · ficha (occidente): ancla [USA]",
+     "12.9 s · ficha (occidente): avion [USA]",
+     "13.2 s · ficha (occidente): soldado [USA]",
+     "13.5 s · ficha (occidente): avion [USA]",
+     "13.9 s · unidad (occidente): portaaviones [USA]",
      "13.7 s · texto: Guam",
      "13.2 s · texto: Okinawa",
      "14.3 s · texto: VII Flota"
@@ -141,12 +143,12 @@
      "corte": true
     },
     "elementos": [
-     "18.4 s · zona (adversario): ",
-     "19.0 s · ficha (adversario): avion [CHN]",
-     "19.3 s · ficha (adversario): avion [CHN]",
-     "19.6 s · ficha (adversario): ancla [CHN]",
-     "19.9 s · unidad (adversario): destructor [CHN]",
-     "20.2 s · unidad (adversario): destructor [CHN]",
+     "18.4 s · zona (comunista): ",
+     "19.0 s · ficha (comunista): avion [CHN]",
+     "19.3 s · ficha (comunista): avion [CHN]",
+     "19.6 s · ficha (comunista): ancla [CHN]",
+     "19.9 s · unidad (comunista): destructor [CHN]",
+     "20.2 s · unidad (comunista): destructor [CHN]",
      "19.0 s · texto: Islas Spratly"
     ]
    },
@@ -177,7 +179,7 @@
      "24.2 s · capa: rutas-maritimas",
      "24.4 s · trafico: ",
      "25.0 s · texto: Estrecho de Malaca",
-     "24.6 s · situacion (adversario): "
+     "24.6 s · situacion (comunista): "
     ]
    },
    {
@@ -204,8 +206,8 @@
      "corte": true
     },
     "elementos": [
-     "30.4 s · ficha (adversario): ancla [CHN]",
-     "30.9 s · ficha (aliado): avion [USA]",
+     "30.4 s · ficha (comunista): ancla [CHN]",
+     "30.9 s · ficha (occidente): avion [USA]",
      "31.0 s · texto: Base china (2017)",
      "31.4 s · texto: Camp Lemonnier (EE. UU.)"
     ]
@@ -273,7 +275,7 @@
      "0.4 s · titulo: China contra EE. UU.",
      "4.2 s · fecha: 2026",
      "1.2 s · leyenda: ",
-     "0.9 s · pais (adversario): China — China"
+     "0.9 s · pais (comunista): China — China"
     ]
    },
    {
@@ -300,9 +302,9 @@
      "corte": true
     },
     "elementos": [
-     "6.5 s · pais (aliado): Japón — EE. UU. y aliados",
-     "6.8 s · pais (aliado): Taiwán — EE. UU. y aliados",
-     "7.1 s · pais (aliado): Filipinas — EE. UU. y aliados",
+     "6.5 s · pais (occidente_aliado): Japón — EE. UU. y aliados",
+     "6.8 s · pais (occidente_aliado): Taiwán — EE. UU. y aliados",
+     "7.1 s · pais (occidente_aliado): Filipinas — EE. UU. y aliados",
      "7.4 s · ruta (bloque): Primera cadena de islas",
      "8.6 s · texto: Primera cadena de islas"
     ]
@@ -331,12 +333,12 @@
      "corte": true
     },
     "elementos": [
-     "12.3 s · pais (aliado): Corea del Sur — EE. UU. y aliados",
-     "12.6 s · ficha (aliado): ancla [USA]",
-     "12.9 s · ficha (aliado): avion [USA]",
-     "13.2 s · ficha (aliado): soldado [USA]",
-     "13.5 s · ficha (aliado): avion [USA]",
-     "13.9 s · unidad (aliado): portaaviones [USA]",
+     "12.3 s · pais (occidente_aliado): Corea del Sur — EE. UU. y aliados",
+     "12.6 s · ficha (occidente): ancla [USA]",
+     "12.9 s · ficha (occidente): avion [USA]",
+     "13.2 s · ficha (occidente): soldado [USA]",
+     "13.5 s · ficha (occidente): avion [USA]",
+     "13.9 s · unidad (occidente): portaaviones [USA]",
      "13.7 s · texto: Guam",
      "13.2 s · texto: Okinawa",
      "14.3 s · texto: VII Flota"
@@ -366,12 +368,12 @@
      "corte": true
     },
     "elementos": [
-     "18.4 s · zona (adversario): ",
-     "19.0 s · ficha (adversario): avion [CHN]",
-     "19.3 s · ficha (adversario): avion [CHN]",
-     "19.6 s · ficha (adversario): ancla [CHN]",
-     "19.9 s · unidad (adversario): destructor [CHN]",
-     "20.2 s · unidad (adversario): destructor [CHN]",
+     "18.4 s · zona (comunista): ",
+     "19.0 s · ficha (comunista): avion [CHN]",
+     "19.3 s · ficha (comunista): avion [CHN]",
+     "19.6 s · ficha (comunista): ancla [CHN]",
+     "19.9 s · unidad (comunista): destructor [CHN]",
+     "20.2 s · unidad (comunista): destructor [CHN]",
      "19.0 s · texto: Islas Spratly"
     ]
    },
@@ -428,8 +430,8 @@
      "corte": true
     },
     "elementos": [
-     "30.4 s · ficha (adversario): ancla [CHN]",
-     "30.9 s · ficha (aliado): avion [USA]",
+     "30.4 s · ficha (comunista): ancla [CHN]",
+     "30.9 s · ficha (occidente): avion [USA]",
      "31.0 s · texto: Base china (2017)",
      "31.4 s · texto: Camp Lemonnier (EE. UU.)"
     ]

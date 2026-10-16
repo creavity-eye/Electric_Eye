@@ -5,13 +5,15 @@
  "subtitulo": "130 kilómetros de agua",
  "tesis": "Un estrecho de unos 130 km separa a Taiwán de China, y de esa franja de agua depende el equilibrio del Pacífico.",
  "paleta": {
-  "adversario": "China",
-  "aliado": "Taiwán, Japón, Filipinas",
+  "comunista": "China",
+  "occidente_aliado": "Taiwán, Japón, Filipinas",
+  "occidente": "EE. UU.",
   "bloque": "Estrecho"
  },
  "colores": {
-  "adversario": "#E29D64",
-  "aliado": "#679759",
+  "comunista": "#9E1B32",
+  "occidente_aliado": "#4F7DBA",
+  "occidente": "#1F4B8E",
   "bloque": "#DD2736"
  },
  "fuente": "Natural Earth · Maniobras y buques: esquema",
@@ -48,8 +50,8 @@
      "0.4 s · titulo: Taiwán",
      "4.2 s · fecha: 2026",
      "1.2 s · leyenda: ",
-     "0.8 s · pais (aliado): Taiwán — Taiwán y vecinos",
-     "1.7 s · pais (adversario): China — China"
+     "0.8 s · pais (occidente_aliado): Taiwán — Taiwán y vecinos",
+     "1.7 s · pais (comunista): China — China"
     ]
    },
    {
@@ -78,8 +80,8 @@
     "elementos": [
      "6.4 s · ruta (bloque): ",
      "7.4 s · texto: ≈ 130 km",
-     "7.8 s · pin (aliado): Kinmen (Taiwán)",
-     "8.2 s · pin (aliado): Matsu (Taiwán)"
+     "7.8 s · pin (occidente_aliado): Kinmen (Taiwán)",
+     "8.2 s · pin (occidente_aliado): Matsu (Taiwán)"
     ]
    },
    {
@@ -133,16 +135,16 @@
      "corte": true
     },
     "elementos": [
-     "16.6 s · zona (adversario): ",
-     "16.9 s · zona (adversario): ",
-     "17.1 s · zona (adversario): ",
-     "17.4 s · zona (adversario): ",
-     "17.6 s · zona (adversario): ",
-     "17.4 s · unidad (adversario): destructor [CHN]",
-     "17.7 s · unidad (adversario): destructor [CHN]",
-     "18.0 s · unidad (adversario): destructor [CHN]",
-     "18.3 s · unidad (adversario): destructor [CHN]",
-     "18.6 s · unidad (adversario): portaaviones [CHN]",
+     "16.6 s · zona (comunista): ",
+     "16.9 s · zona (comunista): ",
+     "17.1 s · zona (comunista): ",
+     "17.4 s · zona (comunista): ",
+     "17.6 s · zona (comunista): ",
+     "17.4 s · unidad (comunista): destructor [CHN]",
+     "17.7 s · unidad (comunista): destructor [CHN]",
+     "18.0 s · unidad (comunista): destructor [CHN]",
+     "18.3 s · unidad (comunista): destructor [CHN]",
+     "18.6 s · unidad (comunista): portaaviones [CHN]",
      "18.4 s · texto: Maniobras del EPL (esquema)"
     ]
    },
@@ -198,11 +200,11 @@
      "corte": true
     },
     "elementos": [
-     "29.2 s · pais (aliado): Japón — Taiwán y vecinos",
-     "29.5 s · pais (aliado): Filipinas — Taiwán y vecinos",
+     "29.2 s · pais (occidente_aliado): Japón — Taiwán y vecinos",
+     "29.5 s · pais (occidente_aliado): Filipinas — Taiwán y vecinos",
      "29.6 s · ruta (bloque): ",
-     "29.8 s · pin (aliado): Yonaguni · ≈ 110 km",
-     "30.4 s · ficha (aliado): avion [USA]"
+     "29.8 s · pin (occidente_aliado): Yonaguni · ≈ 110 km",
+     "30.4 s · ficha (occidente): avion [USA]"
     ]
    },
    {
@@ -268,9 +270,9 @@
      "0.4 s · titulo: Taiwán",
      "4.2 s · fecha: 2026",
      "1.2 s · leyenda: ",
-     "0.8 s · pais (aliado): Taiwán — Taiwán y vecinos",
+     "0.8 s · pais (occidente_aliado): Taiwán — Taiwán y vecinos",
      "1.2 s · texto: TAIWÁN",
-     "1.7 s · pais (adversario): China — China"
+     "1.7 s · pais (comunista): China — China"
     ]
    },
    {
@@ -299,8 +301,8 @@
     "elementos": [
      "6.4 s · ruta (bloque): ",
      "7.4 s · texto: ≈ 130 km",
-     "7.8 s · pin (aliado): Kinmen",
-     "8.2 s · pin (aliado): Matsu (Taiwán)"
+     "7.8 s · pin (occidente_aliado): Kinmen",
+     "8.2 s · pin (occidente_aliado): Matsu (Taiwán)"
     ]
    },
    {
@@ -354,16 +356,16 @@
      "corte": true
     },
     "elementos": [
-     "16.6 s · zona (adversario): ",
-     "16.9 s · zona (adversario): ",
-     "17.1 s · zona (adversario): ",
-     "17.4 s · zona (adversario): ",
-     "17.6 s · zona (adversario): ",
-     "17.4 s · unidad (adversario): destructor [CHN]",
-     "17.7 s · unidad (adversario): destructor [CHN]",
-     "18.0 s · unidad (adversario): destructor [CHN]",
-     "18.3 s · unidad (adversario): destructor [CHN]",
-     "18.6 s · unidad (adversario): portaaviones [CHN]",
+     "16.6 s · zona (comunista): ",
+     "16.9 s · zona (comunista): ",
+     "17.1 s · zona (comunista): ",
+     "17.4 s · zona (comunista): ",
+     "17.6 s · zona (comunista): ",
+     "17.4 s · unidad (comunista): destructor [CHN]",
+     "17.7 s · unidad (comunista): destructor [CHN]",
+     "18.0 s · unidad (comunista): destructor [CHN]",
+     "18.3 s · unidad (comunista): destructor [CHN]",
+     "18.6 s · unidad (comunista): portaaviones [CHN]",
      "18.4 s · texto: Maniobras (esquema)"
     ]
    },
@@ -419,11 +421,11 @@
      "corte": true
     },
     "elementos": [
-     "29.2 s · pais (aliado): Japón — Taiwán y vecinos",
-     "29.5 s · pais (aliado): Filipinas — Taiwán y vecinos",
+     "29.2 s · pais (occidente_aliado): Japón — Taiwán y vecinos",
+     "29.5 s · pais (occidente_aliado): Filipinas — Taiwán y vecinos",
      "29.6 s · ruta (bloque): ",
-     "29.8 s · pin (aliado): Yonaguni · ≈ 110 km",
-     "30.4 s · ficha (aliado): avion [USA]"
+     "29.8 s · pin (occidente_aliado): Yonaguni · ≈ 110 km",
+     "30.4 s · ficha (occidente): avion [USA]"
     ]
    },
    {

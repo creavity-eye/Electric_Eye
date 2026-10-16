@@ -261,7 +261,7 @@
    "tipo": "pais",
    "nombre": "China",
    "iso": "CHN",
-   "color": "#E29D64",
+   "color": "#9E1B32",
    "opacidad": 1,
    "borde": true,
    "pulso": false,
@@ -276,7 +276,7 @@
    "tipo": "pais",
    "nombre": "Japón",
    "iso": "JPN",
-   "color": "#679759",
+   "color": "#4F7DBA",
    "opacidad": 1,
    "borde": true,
    "pulso": false,
@@ -291,7 +291,7 @@
    "tipo": "pais",
    "nombre": "Taiwán",
    "iso": "TWN",
-   "color": "#679759",
+   "color": "#4F7DBA",
    "opacidad": 1,
    "borde": true,
    "pulso": false,
@@ -306,7 +306,7 @@
    "tipo": "pais",
    "nombre": "Filipinas",
    "iso": "PHL",
-   "color": "#679759",
+   "color": "#4F7DBA",
    "opacidad": 1,
    "borde": true,
    "pulso": false,
@@ -390,7 +390,7 @@
    "tipo": "pais",
    "nombre": "Corea del Sur",
    "iso": "KOR",
-   "color": "#679759",
+   "color": "#4F7DBA",
    "opacidad": 1,
    "borde": true,
    "pulso": false,
@@ -409,7 +409,7 @@
     35.28
    ],
    "texto": "",
-   "color": "#679759",
+   "color": "#1F4B8E",
    "estilo": "ficha",
    "etiqueta": "ninguna",
    "icono": "ancla",
@@ -431,7 +431,7 @@
     26.35
    ],
    "texto": "",
-   "color": "#679759",
+   "color": "#1F4B8E",
    "estilo": "ficha",
    "etiqueta": "ninguna",
    "icono": "avion",
@@ -453,7 +453,7 @@
     36.96
    ],
    "texto": "",
-   "color": "#679759",
+   "color": "#1F4B8E",
    "estilo": "ficha",
    "etiqueta": "ninguna",
    "icono": "soldado",
@@ -475,7 +475,7 @@
     13.58
    ],
    "texto": "",
-   "color": "#679759",
+   "color": "#1F4B8E",
    "estilo": "ficha",
    "etiqueta": "ninguna",
    "icono": "avion",
@@ -497,7 +497,7 @@
     31.6
    ],
    "texto": "",
-   "color": "#679759",
+   "color": "#1F4B8E",
    "estilo": "ficha",
    "etiqueta": "ninguna",
    "icono": "portaaviones",
@@ -577,12 +577,12 @@
     10
    ],
    "radioKm": 260,
-   "color": "#E29D64",
+   "color": "#9E1B32",
    "discontinua": false,
    "estilo": "area",
    "fundido": 0.5,
    "trama": true,
-   "color2": "#679759"
+   "color2": "#4F7DBA"
   },
   {
    "id": "e008m",
@@ -596,7 +596,7 @@
     9.55
    ],
    "texto": "",
-   "color": "#E29D64",
+   "color": "#9E1B32",
    "estilo": "ficha",
    "etiqueta": "ninguna",
    "icono": "avion",
@@ -618,7 +618,7 @@
     10.92
    ],
    "texto": "",
-   "color": "#E29D64",
+   "color": "#9E1B32",
    "estilo": "ficha",
    "etiqueta": "ninguna",
    "icono": "avion",
@@ -640,7 +640,7 @@
     9.9
    ],
    "texto": "",
-   "color": "#E29D64",
+   "color": "#9E1B32",
    "estilo": "ficha",
    "etiqueta": "ninguna",
    "icono": "ancla",
@@ -662,7 +662,7 @@
     12.2
    ],
    "texto": "",
-   "color": "#E29D64",
+   "color": "#9E1B32",
    "estilo": "ficha",
    "etiqueta": "ninguna",
    "icono": "destructor",
@@ -685,7 +685,7 @@
     11.6
    ],
    "texto": "",
-   "color": "#E29D64",
+   "color": "#9E1B32",
    "estilo": "ficha",
    "etiqueta": "ninguna",
    "icono": "destructor",
@@ -826,7 +826,7 @@
     11.59
    ],
    "texto": "",
-   "color": "#E29D64",
+   "color": "#9E1B32",
    "estilo": "ficha",
    "etiqueta": "ninguna",
    "icono": "ancla",
@@ -848,7 +848,7 @@
     11.547
    ],
    "texto": "",
-   "color": "#679759",
+   "color": "#1F4B8E",
    "estilo": "ficha",
    "etiqueta": "ninguna",
    "icono": "avion",
@@ -909,12 +909,12 @@
     {
      "etiqueta": "EE. UU.",
      "valor": 997,
-     "color": "#679759"
+     "color": "#1F4B8E"
     },
     {
      "etiqueta": "China (estimación)",
      "valor": 314,
-     "color": "#E29D64"
+     "color": "#9E1B32"
     }
    ],
    "posicion": "centro",
