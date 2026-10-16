@@ -2,26 +2,24 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Catálogo civil: transporte</title>
+<title>Catálogo civil: transporte y logística</title>
 <style>
-  html, body { margin: 0; height: 100%; background: #d9cfb8; overflow: hidden; }
+  html, body { margin: 0; background: #1E2124; }
+  #hoja { position: relative; }
   canvas { display: block; }
-  #rotulos { position: absolute; inset: 0; pointer-events: none; }
-  .rotulo { position: absolute; transform: translate(-50%, 0); white-space: nowrap; font: 600 15px/1.15 "Helvetica Neue", Arial, sans-serif;
-    letter-spacing: .04em; text-transform: uppercase; color: #2b2a27;
-    text-shadow: 0 0 3px #f6f1e4, 0 0 3px #f6f1e4, 0 0 6px #f6f1e4; }
-  .rotulo small { display: block; font-weight: 400; font-size: 11.5px; letter-spacing: .02em; text-transform: none; color: #55524b; text-align: center; }
-  .mar { color: #183650; text-shadow: 0 0 3px #e7f2fa, 0 0 3px #e7f2fa, 0 0 6px #e7f2fa; }
-  .mar small { color: #2c4a63; }
-  #titulo { position: absolute; left: 28px; top: 20px; font: 700 26px/1.1 "Helvetica Neue", Arial, sans-serif; letter-spacing: .06em;
-    text-transform: uppercase; color: #22303c; text-shadow: 0 0 6px #eaf3f8; }
-  #titulo small { display: block; font-weight: 400; font-size: 14px; letter-spacing: .03em; text-transform: none; color: #3b4d5c; margin-top: 4px; }
+  .rotulo { position: absolute; display: flex; align-items: center; justify-content: center; background: #F3EEE2; color: #2B2D30;
+    font: 600 18px/1 "Segoe UI", "Helvetica Neue", Arial, sans-serif; letter-spacing: 0.01em; border-top: 1px solid #D6CDB8;
+    box-sizing: border-box; border-right: 1px solid #D6CDB8; }
+  .rotulo small { font-weight: 400; color: #6B675E; margin-left: 10px; font-size: 14px; }
+  .cartela { position: absolute; display: flex; flex-direction: column; justify-content: center; padding: 0 56px; box-sizing: border-box;
+    background: #23313E; color: #F3EEE2; font: 700 44px/1.12 "Segoe UI", "Helvetica Neue", Arial, sans-serif; letter-spacing: 0.04em;
+    text-transform: uppercase; }
+  .cartela small { margin-top: 18px; font: 400 18px/1.3 "Segoe UI", "Helvetica Neue", Arial, sans-serif; text-transform: none;
+    letter-spacing: 0.01em; color: #B9C7D3; }
 </style>
 </head>
 <body>
-<div id="rotulos"></div>
-<div id="titulo">Economía civil · Transporte y logística<small>Piezas 3D procedimentales con proporciones reales (Electric Eye)</small></div>
+<div id="hoja"></div>
 <script type="module" src="./main.ts"></script>
 </body>
 </html>
