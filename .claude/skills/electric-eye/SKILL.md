@@ -15,8 +15,8 @@ cambies de programa por tu cuenta.
 2. `buscar_lugar` para cada sitio (coordenadas reales; nunca de memoria).
 3. `nuevo_proyecto` → `poner_camara` → `anadir_elementos`. Para contexto con datos reales (ríos, población, comercio
    marítimo, bosques…): `listar_capas` y `anadir_capa`, con filtro para que cuente solo la historia.
-4. `vista_previa` en 2–3 momentos clave. Mira la imagen y corrige antes de seguir.
-5. `exportar_video` y consulta `estado_exportacion` hasta que la fase sea "listo". Da la ruta del MP4.
+4. `vista_previa({tiempos: [...]})` con 2–4 momentos clave en una sola llamada (un mapa para todos). Mira la imagen y corrige antes de seguir.
+5. `exportar_video` y `esperar_render` (vuelve sola cuando la fase es "listo"; si tu cliente corta las herramientas largas, pásale `maxMin`). Da la ruta del MP4.
 
 Reglas de casa (ver `macrowise`): ninguna cifra en pantalla sin fuente verificada; la fuente va en `configurar_estilo({fuente})`.
 

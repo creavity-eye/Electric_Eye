@@ -109,8 +109,8 @@ Para no ocupar el disco C, pon también la carpeta de Electric Eye en D: (por ej
 | `poner_camara` | Keyframes de cámara por lugar o coordenadas |
 | `anadir_elementos` / `editar_elemento` / `borrar_elementos` | País, frente, ficha 3D, peana, unidad, pin, ruta, texto, zona, trama, foco, tráfico, título, columna 3D, recorte, gráfico |
 | `ver_estado` | Lo que hay ahora en el editor |
-| `vista_previa` | Renderiza un fotograma y se lo enseña a Claude |
-| `exportar_png` / `exportar_video` / `estado_exportacion` | Archivos finales en `salidas/` |
+| `vista_previa` | Renderiza un fotograma (o varios con `tiempos`, en un solo mapa) y se lo enseña a Claude |
+| `exportar_png` / `exportar_video` / `estado_exportacion` / `esperar_render` | Archivos finales en `salidas/`; `esperar_render` vuelve cuando el vídeo está listo |
 | `cola_de_render` | Vídeos encargados: en marcha, en cola (cuándo empiezan) y terminados |
 | `guardar_proyecto` / `abrir_proyecto` | Proyectos `.mapa.json` |
 | `carpeta_de_salida` | Consulta o cambia dónde se guardan los archivos |
