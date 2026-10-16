@@ -1941,6 +1941,168 @@ const taurus = () => {
   return normalizar(g, {tipo: 'misil', vuela: true});
 };
 
+// ── Misiles añadidos: Kheibar Shekan, Hwasong-18 y DF-26 ─────────────────────────
+
+/**
+ * Kheibar Shekan (Irán, presentado en febrero de 2022; 1 450 km según el CGRI): ≈ 10,5 m × Ø ≈ 0,8 m, estimados por
+ * fotografía (Irán no publica cotas; ±0,5 m de largo). Propulsante sólido, cuerpo esbelto sin aletas de cola (control
+ * por tobera) y cabeza bicónica maniobrable con cuatro aletas pequeñas en su base; gris con la cabeza oscura.
+ */
+const misilKheibar = (g: THREE.Object3D) => {
+  const L = 10.5;
+  const r = 0.4;
+  const t = texMisil('kheibar', L, '#BDBDB3', [[6.8, 10.5, '#3B4239'], [0, 0.3, '#4A4D49'], [3.35, 3.45, '#3B4239']], [0.3, 3.4, 6.8, 8.1],
+    ['IRN', 4.9]);
+  tornoY(g, pinturaMisil(t), [[0, 0.35], [0.3, r], [6.8, r], [7.1, 0.385], [8.1, 0.31], [9.6, 0.15], [10.35, 0.05], [L, 0.001]], 36);
+  conducto(g, std('#8E8F88', 0.5, 0.2), 0.6, 6.6, r, Math.PI / 2, 0.07);
+  for (let k = 0; k < 4; k++) {
+    aleta(g, std('#34392F', 0.5, 0.2), [[0.37, 7.1], [0.62, 7.22], [0.62, 7.42], [0.34, 7.85]], 0.035, Math.PI / 4 + k * Math.PI / 2);
+  }
+  tobera(g, 0.27, 0.14);
+};
+
+const kheibarSuelto = () => {
+  const g = new THREE.Group();
+  misilKheibar(g);
+  llama(g, [[-4.2, 0], [-2.0, 0.42], [-0.14, 0.26]], '#FF7A28');
+  llama(g, [[-2.2, 0], [-1.0, 0.22], [-0.14, 0.2]], '#FFE6B0');
+  return normalizar(g, {tipo: 'misil', vuela: true});
+};
+
+/**
+ * Kheibar Shekan: lanzador sobre camión 6×6 de cabina adelantada con el misil en su raíl, alzado a 55° sobre el pivote
+ * trasero (como en el vídeo de presentación). ≈ 10,8 m de largo con el raíl alzado (estimado).
+ */
+const kheibarTel = () => {
+  const g = new THREE.Group();
+  const zb = camionCabover(g, 5.6, [4.4, 0.1, -1.25]);
+  plataforma(g, 2.5, -4.3, 3.1, zb + 0.32);
+  modulo(g, 2.4, 1.1, 1.1, 0, 2.5, zb + 0.52);
+  const b = brazo(g, -4.1, zb + 0.95, 0.96);
+  for (const s of [-1, 1]) cajaS(b, camo(), 0.14, 9.6, 0.28, s * 0.3, 4.8, 0, 0, 0.15);
+  for (const y of [0.4, 3.0, 5.6, 8.4]) {
+    caja(b, camo(), 0.74, 0.16, 0.14, 0, y, 0.1);
+    for (const s of [-1, 1]) barra(b, camo(), V(s * 0.3, y, 0.22), V(s * 0.4, y, 0.62), 0.045, 6);
+  }
+  const m = new THREE.Group();
+  m.position.set(0, 0.25, 0.78);
+  b.add(m);
+  misilKheibar(m);
+  for (const s of [-1, 1]) piston(g, V(s * 0.45, 0.6, zb + 0.55), enBrazo(b, s * 0.35, 3.4, 0.0), 0.12);
+  for (const s of [-1, 1]) gato(g, s * 1.42, -3.8, zb + 0.4, s * 0.15);
+  // Deflector de chorro bajo la cola del misil.
+  cajaS(g, oscuro(), 1.4, 0.6, 0.12, 0, -4.7, 0.02, 0, 0.2);
+  return normalizar(g, {tipo: 'lanzador'});
+};
+
+/**
+ * Hwasong-18 (Corea del Norte, primer ensayo en abril de 2023): misil intercontinental de tres etapas de propulsante
+ * sólido y lanzamiento en frío desde su contenedor. ≈ 24 m × Ø ≈ 2,0 m (estimaciones por fotografía de los desfiles de
+ * 2023: entre 20 y 25 m según el análisis); tobera única por etapa, cabeza ojival, gris oscuro con la bandera pintada.
+ */
+const misilHwasong18 = (g: THREE.Object3D) => {
+  const L = 24;
+  const r = 1.0;
+  const t = texMisil('hwasong18', L, '#33373A', [[0, 0.5, '#26282A'], [11.1, 11.3, '#D9D6CB'], [17.4, 17.6, '#D9D6CB']], [0.5, 5.8, 11.2, 14.4, 17.5,
+    20.4], ['PRK', 8.2]);
+  tornoY(g, pinturaMisil(t), [[0, 0.92], [0.4, r], [17.5, r], [17.6, 0.95], [20.4, 0.95], ...ojiva(20.4, L, 0.95, 16)], 44);
+  for (const s of [-1, 1]) poner(g, geoCilY(0.06, 10.5, 8), std('#2A2D30', 0.5, 0.3), s * r * 0.98, 6.0, r * 0.22);
+  tobera(g, 0.72, 0.6);
+};
+
+const hwasong18Suelto = () => {
+  const g = new THREE.Group();
+  misilHwasong18(g);
+  llama(g, [[-14, 0], [-6.5, 1.5], [-0.6, 0.72]], '#FF7A28');
+  llama(g, [[-7, 0], [-3.2, 0.8], [-0.6, 0.6]], '#FFE6B0');
+  return normalizar(g, {tipo: 'misil', vuela: true});
+};
+
+/**
+ * Hwasong-18: TEL de nueve ejes (18 ruedas) con el contenedor de lanzamiento en frío en posición de marcha: ≈ 24,5 ×
+ * 3,5 m; contenedor de ≈ 22,5 m × Ø ≈ 2,3 m con aros de refuerzo y la tapa de proa. Cotas estimadas por fotografía de
+ * los desfiles de febrero y julio de 2023 (±1 m de largo).
+ */
+const hwasong18Tel = () => {
+  const g = new THREE.Group();
+  const R = 0.7;
+  const ejes = [10.3, 8.75, 5.5, 3.95, 0.7, -0.85, -4.6, -6.15, -7.7];
+  bastidor(g, -10.8, 11.4, 0.92, 0.6);
+  tren(g, {ejes, R, ar: 0.58, via: 1.42, lados: 18}, [10.3]);
+  cabina(g, {yF: 12.0, largo: 3.3, ancho: 3.45, z0: 1.05, alto: 2.0, hMorro: 0.95, ret: 0.3, incl: 0.55, panos: 2, filas: 2,
+    arco: [10.3, R, R + 0.1]});
+  plataforma(g, 3.3, -10.8, 8.5, 1.46, 0.2);
+  for (const s of [-1, 1]) {
+    modulo(g, 0.55, 1.8, 0.9, s * 1.42, 7.1, 1.68);
+    modulo(g, 0.55, 2.2, 0.9, s * 1.42, 2.3, 1.68);
+    modulo(g, 0.55, 2.1, 0.9, s * 1.42, -2.7, 1.68);
+  }
+  modulo(g, 3.2, 1.2, 1.35, 0, 8.0, 1.66);
+  // Contenedor tumbado en su cuna, con el erector plegado y los gatos de nivelación.
+  const b = brazo(g, -12.3, 3.05, 0);
+  contenedor(b, pinturaContenedor(), 1.15, 22.5, 7, 0, 0, 28);
+  for (const y of [2.0, 8.0, 14.0, 19.5]) abrazadera(b, 1.2, y, 0.38);
+  for (const s of [-1, 1]) {
+    cajaS(g, camo(), 0.4, 18.0, 0.45, s * 0.82, -1.6, 1.66, 0, 0.15);
+    piston(g, V(s * 0.82, 6.6, 2.15), V(s * 0.82, 0.2, 2.2), 0.24);
+    for (const y of [-9.6, 9.0]) gato(g, s * 1.72, y, 1.45, s * 0.25);
+  }
+  // Mesa de lanzamiento plegada bajo la cola del contenedor.
+  cilindro(g, oscuro(), 1.1, 1.1, 0.25, 0, -11.6, 1.15, 24);
+  return normalizar(g, {tipo: 'lanzador'});
+};
+
+/**
+ * DF-26 (CSS-18, China): misil balístico de alcance intermedio de dos etapas sólidas, 14 m × Ø 1,4 m (CSIS Missile
+ * Threat). Cuerpo verde oliva con la cabeza clara y cuatro aletas pequeñas en la cola de la cabeza.
+ */
+const misilDf26 = (g: THREE.Object3D) => {
+  const L = 14;
+  const r = 0.7;
+  const t = texMisil('df26', L, '#5A6450', [[9.6, 14, '#E2E1DA'], [6.2, 6.35, '#E2E1DA'], [0, 0.4, '#3C4237']], [0.4, 6.3, 9.6, 11.2]);
+  tornoY(g, pinturaMisil(t), [[0, 0.62], [0.4, r], [6.3, r], [6.35, 0.68], [9.6, 0.68], [11.2, 0.5], [12.9, 0.22], [13.7, 0.08], [L, 0.001]], 40);
+  conducto(g, std('#4A5342', 0.5, 0.2), 0.5, 6.2, r, Math.PI / 2, 0.09);
+  for (let k = 0; k < 4; k++) aleta(g, std('#CFCEC6', 0.5, 0.2), [[0.62, 9.7], [0.95, 9.85], [0.95, 10.15], [0.55, 10.7]], 0.05, Math.PI / 4 + k * Math.PI / 2);
+  tobera(g, 0.5, 0.25);
+};
+
+const df26Suelto = () => {
+  const g = new THREE.Group();
+  misilDf26(g);
+  llama(g, [[-6, 0], [-2.8, 0.75], [-0.25, 0.48]], '#FF7A28');
+  llama(g, [[-3, 0], [-1.4, 0.4], [-0.25, 0.36]], '#FFE6B0');
+  return normalizar(g, {tipo: 'misil', vuela: true});
+};
+
+/**
+ * DF-26: TEL de seis ejes (12×12, chasis tipo HTF5680) con el contenedor de ≈ 15,5 m × Ø ≈ 1,75 m en marcha;
+ * ≈ 18,5 × 3,3 m (estimado por fotografía del desfile de 2015; ±0,5 m).
+ */
+const df26Tel = () => {
+  const g = new THREE.Group();
+  const R = 0.68;
+  const ejes = [7.4, 5.9, 2.7, 1.2, -4.0, -5.5];
+  bastidor(g, -8.4, 8.4, 0.92, 0.58);
+  tren(g, {ejes, R, ar: 0.55, via: 1.34, lados: 18}, [7.4]);
+  cabina(g, {yF: 9.15, largo: 3.2, ancho: 3.25, z0: 1.05, alto: 1.9, hMorro: 0.9, ret: 0.35, incl: 0.5, panos: 2, filas: 2,
+    arco: [7.4, R, R + 0.1]});
+  plataforma(g, 3.05, -8.4, 5.7, 1.44, 0.2);
+  for (const s of [-1, 1]) {
+    modulo(g, 0.55, 1.6, 0.85, s * 1.32, -1.4, 1.64);
+    poner(g, geoCilY(0.27, 1.4, 16), camo(), s * 1.28, 4.3, 1.1);
+  }
+  modulo(g, 3.0, 1.2, 1.35, 0, 5.0, 1.64);
+  const b = brazo(g, -9.6, 2.9, 0);
+  contenedor(b, pinturaContenedor(), 0.88, 15.5, 5, 0, 0, 24);
+  for (const y of [2.0, 7.5, 13.0]) abrazadera(b, 0.93, y, 0.32);
+  for (const s of [-1, 1]) {
+    cajaS(g, camo(), 0.32, 12.5, 0.4, s * 0.65, -2.4, 1.64, 0, 0.15);
+    piston(g, V(s * 0.65, 3.6, 1.95), V(s * 0.65, -1.6, 2.05), 0.18);
+    gato(g, s * 1.62, -7.6, 1.42, s * 0.25);
+  }
+  return normalizar(g, {tipo: 'lanzador'});
+};
+
 // ── Catálogo ─────────────────────────────────────────────────────────────────────
 
 /** Semilla corta de una cadena (números tácticos). */
@@ -2010,6 +2172,12 @@ export const ARMAS_MISILES: Record<string, Arma> = Object.fromEntries([
   pieza('fateh-110', {nombre: 'Fateh-110 (misil balístico)', tipo: 'misil', origen: 'IRN', paises: ['IRN', 'SYR'], metros: [8.98, 1.56, 1.56]}, fatehSuelto),
   pieza('hwasong-17', {nombre: 'Hwasong-17 (misil intercontinental)', tipo: 'misil', origen: 'PRK', paises: ['PRK'], metros: [24.9, 2.5, 2.5]}, hwasongSuelto),
   pieza('brahmos', {nombre: 'BrahMos (misil de crucero supersónico)', tipo: 'misil', origen: 'IND', paises: ['IND', 'RUS', 'PHL'], metros: [8.68, 1.5, 1.5]}, brahmos),
+  pieza('kheibar-shekan', {nombre: 'Kheibar Shekan (misil balístico)', tipo: 'misil', origen: 'IRN', paises: ['IRN'], metros: [10.6, 0.89, 0.89]}, kheibarSuelto),
+  pieza('kheibar-shekan-tel', {nombre: 'Kheibar Shekan (lanzador)', tipo: 'lanzador', origen: 'IRN', paises: ['IRN'], metros: [10.8, 3.48, 10.9]}, kheibarTel),
+  pieza('hwasong-18', {nombre: 'Hwasong-18 (misil intercontinental)', tipo: 'misil', origen: 'PRK', paises: ['PRK'], metros: [24.6, 2.08, 2.0]}, hwasong18Suelto),
+  pieza('hwasong-18-tel', {nombre: 'Hwasong-18 (lanzador de 9 ejes)', tipo: 'lanzador', origen: 'PRK', paises: ['PRK'], metros: [24.9, 4.23, 5.45]}, hwasong18Tel),
+  pieza('df-26', {nombre: 'DF-26 (misil balístico de alcance intermedio)', tipo: 'misil', origen: 'CHN', paises: ['CHN'], metros: [14.3, 1.4, 1.43]}, df26Suelto),
+  pieza('df-26-tel', {nombre: 'DF-26 (lanzador 12×12)', tipo: 'lanzador', origen: 'CHN', paises: ['CHN'], metros: [19.0, 4.03, 5.35]}, df26Tel),
   pieza('taurus', {nombre: 'Taurus KEPD 350 (misil de crucero)', tipo: 'misil', origen: 'DEU', paises: ['DEU', 'ESP', 'KOR'], metros: [5.17, 2.06, 0.75]}, taurus),
 ]);
 

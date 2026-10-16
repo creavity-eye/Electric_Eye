@@ -17,8 +17,7 @@
 // sale del registro de la ciudad 3D (src/hitos-registro.ts: añádelo allí si falta) o de su campo `en`. Las claves deben ser únicas en todo el catálogo: si una nueva
 // coincide con otra ya registrada, la primera manda y la consola lo avisa (y el generador falla).
 // Prioridad de nombres: clave exacta > nombres y sinónimos de piezas de país > los de las genéricas (color del bando).
-// Así, al llegar un F-35 propio (ARMAS_AVIONES_OCCIDENTE), basta darle en SINONIMOS los nombres 'f-35', 'f-35i', 'adir'
-// para que ganen al caza genérico `avion`, que hoy los atiende.
+// Así el F-35 propio (ARMAS_AVIONES_OCCIDENTE, con 'f-35', 'f-35i', 'adir'… en SINONIMOS) gana al caza genérico `avion`.
 import type * as THREE from 'three';
 import {ARMAS_MISILES} from './armas-misiles';
 import {ARMAS_BLINDADOS} from './armas-blindados';
@@ -33,8 +32,8 @@ import {CIVILES_TRANSPORTE, MEDIDAS_CIVIL, NOMBRES_CIVIL, TAMANO_RELATIVO_CIVIL}
 import {NUEVOS, TAMANO_NUEVOS} from './modelos-nuevos';
 import {REALES, TAMANO_RELATIVO} from './modelos-reales';
 import {claveHito, HITOS} from './hitos-registro';
+import {KIT_URBANO} from './kit-urbano';
 // Familias que están terminando otros equipos: descomentar el import y su línea en FAMILIAS.
-// import {KIT_URBANO} from './kit-urbano';
 
 export type TipoArma = 'avion' | 'helicoptero' | 'blindado' | 'buque' | 'submarino' | 'misil' | 'defensa' | 'lanzador' | 'dron';
 export type Familia = 'militar' | 'civil' | 'monumento';
@@ -67,7 +66,7 @@ export type Pieza3d = {
   en?: [number, number];
   ciudad?: string;
   rumbo?: number;
-  /** Aclaración que el chat debe conocer (p. ej. «Kheibar usa el modelo del Fateh-110»). */
+  /** Aclaración que el chat debe conocer (p. ej. «Haj Qasem usa el modelo del Fateh-110»). */
   nota?: string;
   sinonimos: string[];
   crear: (pais?: string, color?: string) => THREE.Group;
@@ -251,8 +250,14 @@ export const SINONIMOS: Record<string, string[]> = {
   'hwasong-17-tel': ['lanzador hwasong'], 'shahab-3-tel': ['shahab', 'shahab-3', 'shahab 3', 'ghadr', 'emad', 'lanzador shahab'],
   'fateh-110-tel': ['lanzador fateh'], himars: ['m142', 'm-142'], tomahawk: ['bgm-109', 'tlam'],
   kalibr: ['3m-14', 'calibr', 'kalibr-nk', 'ss-n-30'], kinzhal: ['kh-47m2', 'kh-47', 'daga'], 'df-21d': ['df-21', 'dongfeng-21', 'asesino de portaaviones', 'carrier killer'],
-  'fateh-110': ['fateh', 'kheibar', 'kheibar shekan', 'kheibar-shekan', 'kheybar', 'kheybar shekan', 'khaibar', 'jeibar', 'jeibar shekan', 'haj qasem', 'zolfaghar', 'zulfiqar misil', 'misil iraní', 'misil balistico irani'],
-  'hwasong-17': ['hwasong', 'icbm norcoreano', 'misil intercontinental norcoreano'], brahmos: ['brah mos'], taurus: ['kepd 350', 'kepd-350'],
+  'fateh-110': ['fateh', 'haj qasem', 'zolfaghar', 'zulfiqar misil', 'misil iraní', 'misil balistico irani'],
+  'kheibar-shekan': ['kheibar', 'kheibar shekan', 'khaibar shekan', 'kheybar', 'kheybar shekan', 'khaibar', 'jeibar', 'jeibar shekan', 'خیبرشکن', 'خیبر شکن'],
+  'kheibar-shekan-tel': ['lanzador kheibar', 'lanzador kheibar shekan'],
+  'hwasong-17': ['hwasong', 'icbm norcoreano', 'misil intercontinental norcoreano'],
+  'hwasong-18': ['hwasong-18', 'hwasong 18', 'hs-18', 'icbm solido norcoreano', '화성-18', '화성18'],
+  'hwasong-18-tel': ['lanzador hwasong-18', 'lanzador hwasong 18'],
+  'df-26': ['dongfeng-26', 'dongfeng 26', 'df26', 'css-18', 'guam killer', 'asesino de guam'],
+  'df-26-tel': ['lanzador df-26', 'lanzador dongfeng-26'], brahmos: ['brah mos'], taurus: ['kepd 350', 'kepd-350'],
   // Blindados
   'leopard-2a7': ['leopard', 'leopard 2', 'leopard-2', 'leo 2'], 't-90m': ['t-90', 't90', 'proryv'], 't-14': ['armata', 't14'],
   't-72b3': ['t-72', 't72'], 'type-99a': ['type 99', 'tipo 99', 'ztz-99', 'ztz99'], k2: ['black panther', 'k2 black panther', 'pantera negra'],
@@ -280,12 +285,13 @@ export const SINONIMOS: Record<string, string[]> = {
   'fa-18': ['f/a-18', 'f-18', 'f18', 'super hornet', 'hornet'], 'f-22': ['f22', 'raptor'], rafale: ['dassault rafale'],
   typhoon: ['eurofighter', 'eurofighter typhoon', 'ef-2000'], gripen: ['jas 39', 'jas-39', 'gripen e'], 'kf-21': ['kf21', 'boramae'],
   kaan: ['tf kaan', 'tf-x', 'caza turco'], 'f-2': ['mitsubishi f-2', 'f2'], 'b-2': ['b2', 'spirit', 'bombardero furtivo'],
+  'f-35': ['f-35', 'f35', 'f-35a', 'f-35i', 'adir', 'f-35 adir', 'f-35i adir', 'lightning ii', 'lightning 2', 'jsf'],
   'b-21': ['b21', 'raider'], 'kc-46': ['kc46', 'pegasus', 'avion cisterna', 'tanker aircraft'], 'e-7': ['e7', 'wedgetail', 'awacs'],
   // Genéricas (pierden ante una pieza de país con el mismo nombre)
   portaaviones: ['nimitz', 'gerald ford', 'ford', 'carrier', 'aircraft carrier'], destructor: ['arleigh burke', 'burke', 'ddg-51', 'destroyer'],
   barco: ['buque', 'buque de guerra', 'warship', 'fragata'], submarino: ['virginia', 'clase virginia', 'submarine'],
   petrolero: ['tanker', 'vlcc', 'tanquero'], portacontenedores: ['container ship', 'contenedores'], granelero: ['bulk carrier', 'carguero', 'mercante'],
-  tanque: ['abrams', 'm1a2', 'm1 abrams', 'carro', 'tank'], avion: ['f-35', 'f35', 'f-35a', 'f-35i', 'adir', 'f-35 adir', 'lightning ii', 'caza furtivo', 'caza', 'fighter'],
+  tanque: ['abrams', 'm1a2', 'm1 abrams', 'carro', 'tank'], avion: ['caza furtivo', 'caza', 'fighter'],
   helicoptero: ['apache', 'ah-64', 'ah-64 apache', 'helicopter'], 'dron-ala': ['mq-9', 'reaper', 'mq-9 reaper', 'predator'],
   shahed: ['shahed-136', 'shahed 136', 'geran', 'geran-2', 'dron kamikaze', 'kamikaze', 'dron iraní'], misil: ['cruise missile', 'misil de crucero', 'missile'],
   dron: ['cuadricoptero', 'quadcopter', 'fpv', 'drone'],
@@ -306,8 +312,8 @@ export const SINONIMOS: Record<string, string[]> = {
 
 /** Aclaraciones para el chat (lo que no es exactamente lo que se pide). */
 const NOTAS: Record<string, string> = {
-  'fateh-110': 'Kheibar Shekan, Haj Qasem y Zolfaghar usan este modelo (misiles iraníes de combustible sólido de la familia Fateh).',
-  avion: 'Proporciones de un F-35A; con el color del bando sirve de F-35I israelí mientras no haya pieza propia.',
+  'fateh-110': 'Haj Qasem y Zolfaghar usan este modelo (misiles iraníes de combustible sólido de la familia Fateh); Kheibar Shekan tiene pieza propia.',
+  avion: 'Caza genérico (proporciones de un F-35A) para cuando no importa el modelo; el F-35 con pintura por país es la pieza f-35.',
   'f-14-irn': 'F-14 Tomcat de la fuerza aérea iraní (los únicos en servicio).',
 };
 
@@ -323,15 +329,20 @@ const FAMILIAS = (): Pieza3d[][] => [
   civiles(CIVILES_CIUDAD, 'Ciudad, tecnología y espacio', {nombres: NOMBRES_CIVIL_CIUDAD, tamanos: TAMANO_CIVIL_CIUDAD, alturas: ALTURA_CIVIL_CIUDAD, tipo: 'ciudad'}),
   civiles(ENERGIA, 'Energía e infraestructura', {nombres: NOMBRES_ENERGIA, tamanos: TAMANO_RELATIVO_ENERGIA, marinas: MARINAS_ENERGIA, animar: animarEnergia, tipo: 'energia'}),
   civiles(CIVILES_TRANSPORTE, 'Transporte', {nombres: NOMBRES_CIVIL, tamanos: TAMANO_RELATIVO_CIVIL, medidas: MEDIDAS_CIVIL, tipo: 'transporte'}),
-  // civiles(KIT_URBANO, 'Kit urbano', {tipo: 'urbano'}),
+  // Kit urbano: sus metros son [ancho x, fondo y, alto z]; aquí van como [largo, ancho, alto] (largo = el mayor en planta).
+  civiles(Object.fromEntries(Object.entries(KIT_URBANO).map(([k, f]) => [k, {nombre: f.nombre, crear: () => f.crear(),
+    metros: [Math.max(f.metros[0], f.metros[1]), Math.min(f.metros[0], f.metros[1]), f.metros[2]] as [number, number, number]}])), 'Kit urbano', {tipo: 'urbano'}),
   nuevos(),
   genericas(),
 ];
 
 // ── Índice ───────────────────────────────────────────────────────────────────────────
 
-/** Forma canónica de un nombre: sin acentos, minúsculas y solo letras y cifras («F-35I» = «f35i» = «F 35 I»). */
-export const normalizarNombre = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+/**
+ * Forma canónica de un nombre: sin acentos, minúsculas y solo letras y cifras («F-35I» = «f35i» = «F 35 I»). Las letras
+ * de otras escrituras se conservan (persa «خیبرشکن», coreano «화성-18»): antes quedaban en nada y chocaban entre sí.
+ */
+export const normalizarNombre = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
 
 /** Nombres que se derivan del rótulo: el nombre entero y lo que va antes del paréntesis. */
 const derivados = (nombre: string) => {

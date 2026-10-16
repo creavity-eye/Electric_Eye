@@ -14,7 +14,7 @@
 // - Intercepción: destello blanco con filo cian y chispas naranjas (los restos del atacante).
 // - Traza en el suelo (proyección del vuelo): discontinua, en el color del bloque del que dispara.
 import * as THREE from 'three';
-import {ALTO_MESA, ALTO_SUPER_HEAVY, lanzadorCupula, MOTORES_SUPER_HEAVY, pilaStarship, radarCupula, tamir,
+import {ALTO_MESA, ALTO_STARSHIP, ALTO_SUPER_HEAVY, lanzadorCupula, MOTORES_SUPER_HEAVY, pilaStarship, radarCupula, tamir,
   torreLanzamiento} from './modelos-nuevos';
 
 export const PALETA_ATAQUE = {
@@ -889,6 +889,12 @@ export const LANZAMIENTO = {despegue: 2.2, separacion: 24, fin: 40};
  * debajo de la mesa), despegue (penacho largo con diamantes de choque, la nube rueda por el suelo), ascenso con giro
  * de cabeceo y estela de humo, y separación en caliente (destello en el anillo; la nave enciende sus 6 motores y el
  * propulsor gira para volver). Trayectoria estilizada: altitud 5 t² m y alcance 0,1 t^3,2 m (t desde el despegue).
+ *
+ * Lectura a escala de mapa (con PANTALLA activa): aun exagerado ×35, en un plano de región el cohete medía 15–20 px,
+ * el penacho 1–2 px de ancho, la estela una raya de medio píxel y la nube un puñado de motas. Ahora cada parte tiene
+ * un mínimo en píxeles: el cohete y la torre ≥ 46 px de alto, la columna de escape ≥ 7 px de ancho y ≥ 80 px de largo
+ * al despegar, la nube de lanzamiento ≥ 75 px de radio con bocanadas de ≥ 22 px, la estela de humo ≥ 9 px de ancho
+ * (con el núcleo de fuego ≥ 3 px) y el resplandor del suelo ≥ 60 px. En primer plano (sin PANTALLA) nada cambia.
  */
 export const lanzamientoStarship = (o: OpcionesLanzamiento): Efecto => {
   const grupo = new THREE.Group();
@@ -899,8 +905,9 @@ export const lanzamientoStarship = (o: OpcionesLanzamiento): Efecto => {
   local.scale.setScalar(k);
   grupo.add(local);
   const sep = o.separacion === undefined ? LANZAMIENTO.separacion : o.separacion;
+  let torre: THREE.Object3D | null = null;
   if (o.torre !== false) {
-    const torre = torreLanzamiento();
+    torre = torreLanzamiento();
     torre.rotation.z = Math.PI; // al oeste del cohete: el cohete sube hacia el mar
     local.add(torre);
   }
@@ -908,11 +915,13 @@ export const lanzamientoStarship = (o: OpcionesLanzamiento): Efecto => {
   const booster = pila.userData.booster as THREE.Group;
   const nave = pila.userData.nave as THREE.Group;
   local.add(pila);
+  /** Factor de lectura del cohete y la torre (≥ 1): lo fija actualizar() según los metros por píxel. */
+  let fp = 1;
   const base = ALTO_MESA;
-  /** Posición de la base del propulsor (m) τ s después del despegue. */
+  /** Posición de la base del propulsor (m) τ s después del despegue (la mesa sube con el factor de lectura). */
   const tray = (tau: number) => {
     const t = Math.max(0, tau);
-    return new THREE.Vector3(0.1 * Math.pow(t, 3.2), 0, base + 5 * t * t);
+    return new THREE.Vector3(0.1 * Math.pow(t, 3.2), 0, base * fp + 5 * t * t);
   };
   const vel = (tau: number) => {
     const t = Math.max(0.05, tau);
@@ -925,6 +934,8 @@ export const lanzamientoStarship = (o: OpcionesLanzamiento): Efecto => {
   booster.add(pBooster.grupo);
   nave.add(pNave.grupo);
   booster.add(pVuelta.grupo);
+  // La columna de escape se pinta después de la nube (luz encima del humo): si no, a escala de mapa la tapaba entera.
+  for (const p of [pBooster, pNave, pVuelta]) p.grupo.traverse((o) => (o.renderOrder = 3));
   // Disco de los 33 motores encendidos y halo bajo la base.
   const disco = new THREE.Mesh(new THREE.CircleGeometry(4.6, 40).rotateX(Math.PI), new THREE.MeshBasicMaterial({map: texMotores(),
     blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, side: THREE.DoubleSide}));
@@ -949,10 +960,13 @@ export const lanzamientoStarship = (o: OpcionesLanzamiento): Efecto => {
     return tray(tau).addScaledVector(vel(tau), offNave(tau));
   };
   const geo = geoEstela(trayEstela, 260, 12);
-  const estelaHumo = new THREE.Mesh(geo, matEstela({color: '#FBF7F0', colorViejo: '#D9D4CC', op: 0.75, r0: 7, crece: 7, vida: 28,
-    entrada: 0.4, borde: 1.4, luz: 1, viento: new THREE.Vector3(-1.2, 0.8, 0), dur: fin}));
+  // Humo algo gris y con la parte vieja más oscura: el blanco puro se perdía sobre la tierra clara del atlas. El mínimo
+  // en píxeles del sombreador sale en unidades del grupo del efecto: el tubo vive en el marco local (×k), se divide.
+  const estelaHumo = new THREE.Mesh(geo, matEstela({color: '#F7F4EE', colorViejo: '#C4BDB3', op: 0.8, r0: 7, crece: 7, vida: 28,
+    entrada: 0.4, borde: 1.1, luz: 1, viento: new THREE.Vector3(-1.2, 0.8, 0), dur: fin, minPx: 6 / k}));
+  estelaHumo.renderOrder = 1;
   const estelaFuego = new THREE.Mesh(geo, matEstela({color: '#FFE2A8', colorViejo: '#FF8A3D', op: 0.8, r0: 4, crece: 3, vida: 0.6,
-    aditiva: true, borde: 0.8, dur: fin}));
+    aditiva: true, borde: 0.8, dur: fin, minPx: 1.5 / k}));
   for (const m of [estelaHumo, estelaFuego]) {
     m.frustumCulled = false;
     local.add(m);
@@ -970,6 +984,13 @@ export const lanzamientoStarship = (o: OpcionesLanzamiento): Efecto => {
   const actualizar = (t: number) => {
     const s = t - o.inicio; // desde el encendido
     grupo.visible = true;
+    // Metros (del marco local, sin exagerar) por píxel en la plataforma; 0 sin PANTALLA (primer plano: sin mínimos).
+    const mpp = unidadesPorPx(grupo, new THREE.Vector3()) / k;
+    fp = mpp > 0 ? THREE.MathUtils.clamp((46 * mpp) / (ALTO_SUPER_HEAVY + ALTO_STARSHIP), 1, 8) : 1;
+    booster.scale.setScalar(fp);
+    nave.scale.setScalar(fp);
+    if (torre) torre.scale.setScalar(fp);
+    const fNube = mpp > 0 ? THREE.MathUtils.clamp((75 * mpp) / 220, 1, 12) : 1;
     const tau = s - LANZAMIENTO.despegue; // desde el despegue
     const empuje = suave(0, 1.2, s); // los motores suben a pleno empuje en ~1 s
     const separado = sep != null && tau >= sep;
@@ -981,14 +1002,14 @@ export const lanzamientoStarship = (o: OpcionesLanzamiento): Efecto => {
       pila.quaternion.copy(q.setFromUnitVectors(Z, tau > 0 ? dB : Z)).multiply(alabeo);
       booster.position.set(0, 0, 0);
       booster.quaternion.identity();
-      nave.position.set(0, 0, ALTO_SUPER_HEAVY);
+      nave.position.set(0, 0, ALTO_SUPER_HEAVY * fp);
       nave.quaternion.identity();
     } else {
       const ds = tau - sep;
       // La nave sigue la trayectoria nominal; el propulsor sigue por inercia, frena y gira 180° para volver.
       pila.position.set(0, 0, 0);
       pila.quaternion.identity();
-      const pN = tray(tau).addScaledVector(dB, ALTO_SUPER_HEAVY);
+      const pN = tray(tau).addScaledVector(dB, ALTO_SUPER_HEAVY * fp);
       nave.position.copy(pN);
       nave.quaternion.copy(q.setFromUnitVectors(Z, dB)).multiply(alabeo);
       const p0 = tray(sep);
@@ -999,31 +1020,37 @@ export const lanzamientoStarship = (o: OpcionesLanzamiento): Efecto => {
       booster.quaternion.copy(q.setFromUnitVectors(Z, d0)).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), -giro));
     }
     // Penacho del propulsor: corto al encender, largo al despegar; se abre con la altura (menos presión fuera).
-    const alt = Math.max(0, pB.z - base);
+    const alt = Math.max(0, pB.z - base * fp);
     const apertura = 1 + Math.min(2.2, alt / 900);
     const enciende = separado ? 0 : empuje;
     const parp = 0.94 + 0.06 * Math.sin(t * 47) * Math.sin(t * 29);
-    pBooster.fijar(t, 4.3, (30 + 150 * suave(0.5, 3.5, s) + Math.min(120, alt * 0.05)) * parp, apertura, enciende);
+    // Columna de escape: en el marco del propulsor (escalado por fp), con ≥ 3,5 px de radio y ≥ 80 px de largo.
+    const rMin = (3.5 * mpp) / fp;
+    const largoMin = ((14 + 66 * suave(0.5, 3.5, s)) * mpp) / fp;
+    pBooster.fijar(t, Math.max(4.3, rMin), Math.max((30 + 150 * suave(0.5, 3.5, s) + Math.min(120, alt * 0.05)) * parp, largoMin), apertura,
+      enciende);
     (disco.material as THREE.MeshBasicMaterial).opacity = enciende;
-    haloBase.fijar(new THREE.Vector3(0, 0, -6), 40 * k * parp, 0.7 * enciende);
+    haloBase.fijar(new THREE.Vector3(0, 0, -6), Math.max(40 * k, 34 * mpp * k) * parp, 0.7 * enciende);
     // Encendido de vuelta del propulsor (boostback), ya girado.
     const ds = separado ? tau - (sep as number) : -1;
     const vuelta = separado ? suave(3.2, 4.2, ds) : 0;
     pVuelta.fijar(t, 3.2, 70 * parp, 1.6, vuelta);
     // Nave: enciende al separarse (separación en caliente: un instante antes de soltar).
     const enNave = sep != null ? suave(sep - 0.6, sep, tau) : 0;
-    pNave.fijar(t, 3.6, (40 + 60 * suave(sep ?? 0, (sep ?? 0) + 2, tau)) * parp, 1.4 + Math.min(1.5, alt / 1500), enNave);
-    haloNave.fijar(new THREE.Vector3(0, 0, -5), 30 * k, 0.7 * enNave);
+    pNave.fijar(t, Math.max(3.6, rMin * 0.8), Math.max((40 + 60 * suave(sep ?? 0, (sep ?? 0) + 2, tau)) * parp, (40 * mpp) / fp),
+      1.4 + Math.min(1.5, alt / 1500), enNave);
+    haloNave.fijar(new THREE.Vector3(0, 0, -5), Math.max(30 * k, 26 * mpp * k), 0.7 * enNave);
     // Destello del anillo caliente al separarse.
     if (sep != null) {
       const dsep = tau - sep + 0.6;
       const a = dsep < 0 ? 0 : dsep < 0.2 ? dsep / 0.2 : Math.exp(-(dsep - 0.2) / 1.2);
       // Entre las dos etapas: en la base de la nave (que, separada, va en el marco local).
       const en = separado ? nave.position.clone().addScaledVector(vel(tau), -8) : tray(tau).addScaledVector(vel(tau), ALTO_SUPER_HEAVY);
-      haloSep.fijar(en, (50 + 40 * clamp01(dsep)) * k, a);
+      haloSep.fijar(en, Math.max(50 + 40 * clamp01(dsep), 40 * mpp) * k, a);
     } else haloSep.fijar(null, 0, 0);
     // Resplandor del suelo: fuerte con el cohete en la mesa, se apaga al subir.
-    (suelo.material as THREE.MeshBasicMaterial).opacity = 0.55 * empuje * Math.exp(-alt / 250);
+    suelo.scale.setScalar(Math.max(1, (60 * mpp) / 90));
+    (suelo.material as THREE.MeshBasicMaterial).opacity = 0.55 * empuje * Math.exp(-alt / (250 * fp));
     suelo.visible = s > 0;
     // Estela.
     for (const m of [estelaHumo, estelaFuego]) {
@@ -1041,18 +1068,18 @@ export const lanzamientoStarship = (o: OpcionesLanzamiento): Efecto => {
       const az = azar(i, 2) * Math.PI * 2;
       const rMax = 70 + 150 * Math.pow(azar(i, 3), 0.7);
       const tauR = 1.8 + 2.4 * azar(i, 4);
-      const r = 8 + rMax * (1 - Math.exp(-e / tauR));
-      const sube = (2 + 5 * azar(i, 5)) * e + 18 * Math.pow(azar(i, 6), 2) * (1 - Math.exp(-e / 3));
+      const r = (8 + rMax * (1 - Math.exp(-e / tauR))) * fNube;
+      const sube = ((2 + 5 * azar(i, 5)) * e + 18 * Math.pow(azar(i, 6), 2) * (1 - Math.exp(-e / 3))) * Math.sqrt(fNube);
       pos.set(Math.cos(az) * r, Math.sin(az) * r, 4 + sube + 6 * azar(i, 7));
       // Deriva con el viento del golfo (hacia el noroeste).
       pos.x -= 0.8 * e;
       pos.y += 0.6 * e;
       p.p.copy(pos);
-      p.tam = Math.min(70, 12 + 5 * e + 14 * azar(i, 8)) * k;
+      p.tam = Math.max(Math.min(70, 12 + 5 * e + 14 * azar(i, 8)) * fNube, (22 + 10 * azar(i, 8)) * mpp) * k;
       const g = 0.86 + 0.1 * azar(i, 9);
       p.c.setRGB(g, g * 0.985, g * 0.96);
       // Teñida de naranja por el chorro mientras está cerca y los motores están cerca del suelo.
-      const tinte = enciende * Math.exp(-r / 60) * Math.exp(-alt / 150);
+      const tinte = enciende * Math.exp(-r / (60 * fNube)) * Math.exp(-alt / (150 * fp));
       p.c.lerp(naranja, 0.7 * tinte);
       p.a = 0.8 * suave(0, 0.4, e) * Math.exp(-e / 45);
     });

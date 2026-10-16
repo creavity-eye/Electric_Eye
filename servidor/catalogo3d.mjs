@@ -46,7 +46,7 @@ const LEGADO = C.legado ?? {};
 
 const sinAcentos = (s) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
 /** Igual que normalizarNombre de src/catalogo3d.ts: sin acentos, minúsculas, solo letras y cifras. */
-export const normalizarNombre = (s) => sinAcentos(s).replace(/[^a-z0-9]/g, '');
+export const normalizarNombre = (s) => sinAcentos(s).replace(/[^\p{L}\p{N}]/gu, '');
 
 export const piezaPorClave = (clave) => POR_CLAVE.get(clave);
 

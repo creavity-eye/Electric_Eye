@@ -15,6 +15,7 @@
 import * as THREE from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {mergeGeometries, mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js';
+import {CIVILES_TRANSPORTE} from './modelos-civiles-transporte';
 
 // ── Materiales ───────────────────────────────────────────────────────────────────
 
@@ -1343,6 +1344,56 @@ const texHelipuerto = () => lienzo('helipuerto', 256, 256, (c, w) => {
  * perforación de ~64 m, helipuerto octogonal de ~22 m volado sobre la habilitación, dos grúas, botes salvavidas y
  * pluma de quemado de pruebas con llama.
  */
+/** Ventanas de habilitación (mosaico de 3 m × una cubierta de 3 m): ventana con marco y cielo, junta de cubierta. */
+const texVentanasHab = () => repetir(lienzo('ventanas-hab', 128, 128, (c, w, h) => {
+  c.fillStyle = '#F6F6F3';
+  c.fillRect(0, 0, w, h);
+  const [x0, x1, y0, y1] = [w * 0.3, w * 0.7, h * 0.3, h * 0.62];
+  c.fillStyle = '#B7BCC0';
+  c.fillRect(x0 - 3, y0 - 3, x1 - x0 + 6, y1 - y0 + 6);
+  const gv = c.createLinearGradient(0, y0, 0, y1);
+  gv.addColorStop(0, '#7E95A6');
+  gv.addColorStop(0.5, '#33475A');
+  gv.addColorStop(1, '#1C2731');
+  c.fillStyle = gv;
+  c.fillRect(x0, y0, x1 - x0, y1 - y0);
+  c.fillStyle = 'rgba(60,60,60,0.4)';
+  c.fillRect(0, h - 3, w, 3);
+  const gr = c.createLinearGradient(0, y1, 0, h);
+  gr.addColorStop(0, 'rgba(140,90,50,0.15)');
+  gr.addColorStop(1, 'rgba(140,90,50,0)');
+  c.fillStyle = gr;
+  c.fillRect(x0 + 6, y1, 3, h - y1);
+}), 3);
+
+/** Bote salvavidas cerrado (cápsula con la cubierta abombada), a lo largo de y; base en z = 0. */
+const gBoteSalvavidas = (l: number, b: number) => memo(`bote${l}|${b}`, () =>
+  new THREE.CapsuleGeometry(b / 2, l - b, 4, 12).scale(1, 1, 0.85).translate(0, 0, b * 0.42));
+
+/** Grúa de pedestal: fuste, corona de giro, caseta con ventanas, castillete en A, pluma de celosía y gancho. */
+const gruaPedestal = (g: THREE.Object3D, x: number, y: number, z: number, giro: number, alzada = 1.1) => {
+  const amarillo = pinturaInd(AMARILLO);
+  cil(g, amarillo, 2.2, 1.8, 10, x, y, z, 18);
+  cil(g, pinturaInd(OSCURO, 0.5), 2.6, 2.6, 0.8, x, y, z + 10, 20);
+  const gr = new THREE.Group();
+  gr.position.set(x, y, z + 10.8);
+  gr.rotation.z = giro;
+  g.add(gr);
+  poner(gr, gCajaRedonda(5, 6, 3.6, 0.5), amarillo, 0, -0.6, 0);
+  caja(gr, vidrio(), 5.1, 2.0, 1.2, 0, 1.5, 1.8);
+  caja(gr, vidrio(), 2.2, 6.1, 1.0, 1.0, -0.6, 2.0);
+  for (const s of [-1, 1]) poner(gr, barra(v3(s * 1.6, -3, 3.6), v3(s * 0.4, -1.0, 9.5), 0.4), amarillo);
+  poner(gr, barra(v3(-0.5, -1.0, 9.5), v3(0.5, -1.0, 9.5), 0.5), amarillo);
+  const pl = poner(gr, memo('pluma-grua', () => conAO(celosia(2.4, 1.2, 40, 6, 0.35), 4)), amarillo);
+  pl.rotation.x = -alzada;
+  pl.position.set(0, 2.4, 1.6);
+  // Cable del castillete a la punta y gancho colgando.
+  const punta = v3(0, 2.4 + Math.sin(alzada) * 40, 1.6 + Math.cos(alzada) * 40);
+  poner(gr, barra(v3(0, -1.0, 9.5), punta, 0.12), acero());
+  poner(gr, barra(punta, v3(punta.x, punta.y, punta.z - 22), 0.08), acero());
+  poner(gr, gCajaRedonda(0.9, 0.9, 1.3, 0.2), pinturaInd(NARANJA), punta.x, punta.y, punta.z - 23.3);
+};
+
 const plataformaPetrolera = () => {
   const g = new THREE.Group();
   const casco = pinturaInd('#C2462F', 0.55);
@@ -1354,23 +1405,69 @@ const plataformaPetrolera = () => {
   // Riostras horizontales entre columnas (sobre el agua, como en las de última generación).
   const ri: THREE.BufferGeometry[] = [barra(v3(-28, -26, 6), v3(28, -26, 6), 3, 12), barra(v3(-28, 26, 6), v3(28, 26, 6), 3, 12)];
   poner(g, memo('riostras', () => conAO(fundir(ri), 4)), casco, 0, 0, 0);
-  // Cubierta-cajón.
-  caja(g, pinturaInd('#D9DAD5', 0.6), 78, 74, 9, 0, 0, zc);
-  caja(g, mat('#6E7468', {rug: 0.75}), 77, 73, 0.4, 0, 0, zc + 9);
-  // Piso de perforación y torre.
-  caja(g, pinturaInd('#B9BDB8', 0.6), 20, 20, 8, 0, 4, zc + 9);
+  // Cubierta-cajón (chapa con refuerzos y mugre), su cubierta y la barandilla perimetral.
+  poner(g, gCajaRedonda(78, 74, 9, 0.8), chapa('#D9DAD5'), 0, 0, zc);
+  caja(g, mat('#6E7468', {rug: 0.75, mapa: texMugre()}), 77, 73, 0.4, 0, 0, zc + 9);
+  const baranda = pinturaInd(AMARILLO, 0.5);
+  const bar: THREE.BufferGeometry[] = [];
+  for (const [a, b, c, d] of [[-38.5, -36.5, 38.5, -36.5], [38.5, -36.5, 38.5, 36.5], [38.5, 36.5, -38.5, 36.5], [-38.5, 36.5, -38.5, -36.5]]) {
+    bar.push(barra(v3(a, b, 10.5), v3(c, d, 10.5), 0.12, 4));
+    const n = Math.round(Math.hypot(c - a, d - b) / 3);
+    for (let i = 0; i <= n; i++) bar.push(barra(v3(a + ((c - a) * i) / n, b + ((d - b) * i) / n, 9.4), v3(a + ((c - a) * i) / n, b + ((d - b) * i) / n, 10.5), 0.08, 4));
+  }
+  poner(g, memo('baranda-plataforma', () => conAO(fundir(bar), 2)), baranda, 0, 0, zc);
+  // Subestructura de perforación: cuatro pilares cajón con cruces, piso de perforación, caseta del perforador y la
+  // torre de celosía encima.
+  const gris = pinturaInd('#B9BDB8', 0.6);
+  const sub: THREE.BufferGeometry[] = [];
+  for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) sub.push(en(new THREE.BoxGeometry(2.2, 2.2, 8).translate(0, 0, 4), a * 8.5, 4 + b * 8.5, 0));
+  for (const s of [-1, 1]) {
+    sub.push(barra(v3(-8.5, 4 + s * 8.5, 0.5), v3(8.5, 4 + s * 8.5, 7.5), 0.6), barra(v3(8.5, 4 + s * 8.5, 0.5), v3(-8.5, 4 + s * 8.5, 7.5), 0.6));
+    sub.push(barra(v3(s * 8.5, -4.5, 0.5), v3(s * 8.5, 12.5, 7.5), 0.6), barra(v3(s * 8.5, 12.5, 0.5), v3(s * 8.5, -4.5, 7.5), 0.6));
+  }
+  poner(g, memo('subestructura', () => conAO(fundir(sub), 8)), gris, 0, 0, zc + 9.4);
+  caja(g, gris, 21, 21, 1.0, 0, 4, zc + 17.4);
+  poner(g, gCajaRedonda(5, 4, 3.2, 0.3), pinturaInd('#E8E6DF'), -7, -5, zc + 18.4);
+  caja(g, vidrio(), 5.1, 3.0, 1.1, -7, -5, zc + 20.0);
   const torre = memo('torre-perf', () => conAO(celosia(14, 4, 62, 8, 0.8), 20, 0.7));
-  poner(g, torre, pinturaInd('#E2E0D8', 0.5), 0, 4, zc + 17);
-  caja(g, pinturaInd(ROJO_AVISO, 0.5), 4.5, 4.5, 3, 0, 4, zc + 79);
-  luzAviso(g, 0, 4, zc + 84, 0.7);
-  // Estantería de tubos y almacenes.
-  for (let i = 0; i < 4; i++) cil(g, mat('#6A5B4C', {rug: 0.7, metal: 0.3}), 0.8, 0.8, 1, -24, -14 + i * 2, zc + 9.4).rotation.y = Math.PI / 2;
-  caja(g, mat('#7A6550', {rug: 0.8}), 24, 10, 2.6, -24, -12, zc + 9.4);
-  caja(g, pinturaInd('#E8E6DF'), 16, 12, 6, 24, -10, zc + 9.4);
-  // Habilitación (5 pisos) en la proa, con helipuerto volado encima.
-  const hab = pinturaInd('#F0EFE8', 0.55);
-  caja(g, hab, 60, 16, 15, 0, 29, zc + 9.4);
-  for (let p = 0; p < 4; p++) caja(g, vidrio(), 58, 16.3, 1, 0, 29, zc + 12 + p * 3.2);
+  poner(g, torre, pinturaInd('#E2E0D8', 0.5), 0, 4, zc + 18.4);
+  caja(g, pinturaInd(ROJO_AVISO, 0.5), 4.5, 4.5, 3, 0, 4, zc + 80.4);
+  luzAviso(g, 0, 4, zc + 85.4, 0.7);
+  // Parque de tubos: tubos de perforación apilados sobre durmientes (una geometría) y la pasarela de tubos.
+  const tubos: THREE.BufferGeometry[] = [];
+  for (let fila = 0; fila < 3; fila++) for (let i = 0; i < 9 - fila; i++) {
+    tubos.push(new THREE.CylinderGeometry(0.28, 0.28, 22, 10).rotateZ(Math.PI / 2).translate(-24, -16 + i * 0.6 + fila * 0.3, zc + 10.3 + fila * 0.52));
+  }
+  poner(g, memo('parque-tubos', () => conAO(fundir(tubos), 2, 0.75)), mat('#6A5B4C', {rug: 0.6, metal: 0.4}));
+  for (const dx of [-32, -24, -16]) caja(g, mat('#5A4A3C', {rug: 0.85}), 0.6, 7, 0.6, dx, -14, zc + 9.4);
+  caja(g, pinturaInd(AMARILLO), 18, 1.6, 1.2, -8, -10, zc + 9.4); // rampa de tubos al piso de perforación
+  // Módulo de lodos y bombas: nave de chapa con puertas, rejillas, tanques y venteos en el techo.
+  poner(g, gCajaRedonda(16, 12, 6, 0.3), chapa('#E8E6DF'), 24, -10, zc + 9.4);
+  caja(g, mat('#FFFFFF', {rug: 0.6, metal: 0.3, mapa: texRejilla()}), 0.3, 5, 2.2, 32.1, -10, zc + 11.4);
+  caja(g, pinturaInd('#7E858A', 0.6), 3, 0.3, 3.4, 20, -16.1, zc + 9.4);
+  for (const [dx, dy] of [[-4, -2], [0, -2], [4, -2]]) cil(g, pinturaInd('#9AA3A8'), 1.6, 1.6, 2.8, 24 + dx, -10 + dy, zc + 15.4, 14);
+  for (const dx of [-5, 5]) cil(g, acero(), 0.3, 0.3, 3.2, 24 + dx, -6, zc + 15.4, 8);
+  // Habilitación de cuatro cubiertas (ventanas, aleros por cubierta) con escaleras exteriores en los testeros, botes
+  // salvavidas cerrados en sus pescantes y el helipuerto volado encima.
+  const hab = mat('#FFFFFF', {rug: 0.5, mapa: texVentanasHab()});
+  const blanco = pinturaInd('#F0EFE8', 0.55);
+  poner(g, gCajaRedonda(58, 15, 12, 0.6), hab, 0, 29, zc + 9.4);
+  for (let p = 1; p <= 4; p++) caja(g, blanco, 59, 16, 0.3, 0, 29, zc + 9.4 + p * 3 - 0.3);
+  poner(g, gCajaRedonda(30, 10, 3, 0.5), hab, 8, 30, zc + 21.4);
+  caja(g, blanco, 31, 11, 0.3, 8, 30, zc + 24.4);
+  for (const s of [-1, 1]) {
+    const esc: THREE.BufferGeometry[] = [];
+    for (let k = 0; k < 4; k++) {
+      const z0 = k * 3;
+      esc.push(barra(v3(s * 30, 22 + (k % 2) * 4, z0), v3(s * 30, 26 - (k % 2) * 4, z0 + 3), 0.3), en(new THREE.BoxGeometry(1.2, 1.2, 0.15), s * 30,
+        k % 2 ? 21.5 : 26.5, z0 + 3));
+    }
+    poner(g, memo(`escalera-hab${s}`, () => conAO(fundir(esc), 3)), baranda, 0, 0, zc + 9.4);
+    for (const y of [24, 33]) {
+      poner(g, gBoteSalvavidas(8.5, 3), pinturaInd(NARANJA, 0.45), s * 33.5, y, zc + 10.6);
+      for (const dy of [-3, 3]) poner(g, barra(v3(s * 31.5, y + dy, zc + 9.4), v3(s * 33.8, y + dy, zc + 15.2), 0.35), blanco);
+    }
+  }
   const hel = new THREE.Group();
   hel.position.set(-18, 36, zc + 26);
   const oct = memo('octogono', () => {
@@ -1392,20 +1489,9 @@ const plataformaPetrolera = () => {
   for (const [a, b] of [[-8, -8], [8, -8], [-8, 6], [8, 6]]) pat.push(barra(v3(a, b, -2), v3(a * 0.4, b - 4, -9), 0.6));
   poner(hel, memo('patas-hel', () => conAO(fundir(pat), 3)), acero());
   g.add(hel);
-  // Grúas de pedestal (pluma de celosía amarilla).
-  for (const [x, y, a] of [[34, -30, 2.2], [-34, -30, 0.9]] as const) {
-    cil(g, pinturaInd(AMARILLO), 2, 2, 10, x, y, zc + 9.4, 12);
-    const gr = new THREE.Group();
-    gr.position.set(x, y, zc + 19.4);
-    gr.rotation.z = a;
-    caja(gr, pinturaInd(AMARILLO), 5, 6, 4, 0, 0, 0);
-    const pl = poner(gr, memo('pluma-grua', () => conAO(celosia(2.4, 1.2, 40, 6, 0.35), 4)), pinturaInd(AMARILLO));
-    pl.rotation.x = -1.1;
-    pl.position.z = 2;
-    g.add(gr);
-  }
-  // Botes salvavidas (naranja) a los lados de la habilitación.
-  for (const x of [-34, 34]) for (const y of [24, 32]) poner(g, gCajaRedonda(3, 8, 3, 1.2), pinturaInd(NARANJA, 0.5), x + (x > 0 ? 3 : -3), y, zc + 10);
+  // Grúas de pedestal (caseta con ventanas, castillete en A, pluma de celosía amarilla y gancho).
+  gruaPedestal(g, 34, -30, zc + 9.4, 2.2);
+  gruaPedestal(g, -34, -30, zc + 9.4, 0.9, 1.0);
   // Pluma de quemado (pruebas de pozo) con llama.
   const pq = memo('pluma-quemado', () => conAO(celosia(2.2, 1.4, 30, 5, 0.35), 3));
   const dir = v3(0.78, -0.12, 0.6).normalize();
@@ -1417,49 +1503,18 @@ const plataformaPetrolera = () => {
 
 // ── Terminal de GNL, metanero, esferas ───────────────────────────────────────────
 
-/** Casco de buque (planta extruida) con franja de flotación. */
-const casco = (g: THREE.Object3D, eslora: number, manga: number, puntal: number, colorCasco: string, cubierta: string) => {
-  // Media planta de estribor desde la roda: afinado de proa (18 % de la eslora), costado recto y espejo.
-  const est: [number, number][] = [];
-  const lb = eslora * 0.18;
-  for (let i = 0; i <= 8; i++) {
-    const u = i / 8;
-    est.push([(manga / 2) * Math.sqrt(1 - (1 - u) ** 2), eslora / 2 - lb * u]);
-  }
-  est.push([manga / 2, -eslora / 2 + 8], [manga / 2 - 5, -eslora / 2]);
-  const forma = [...est, ...est.slice(1).reverse().map(([x, y]) => [-x, y] as [number, number])];
-  const geo = memo(`casco${eslora}|${manga}|${puntal}`, () => {
-    const s = new THREE.Shape(forma.map(([x, y]) => new THREE.Vector2(x, y)));
-    return new THREE.ExtrudeGeometry(s, {depth: puntal, bevelEnabled: false, curveSegments: 4}).translate(0, 0, -2);
-  });
-  pintarVertices(geo, (_x, _y, z) => z < 0.5 ? [0.75, 0.22, 0.18] : [1, 1, 1]);
-  poner(g, geo, pinturaInd(colorCasco, 0.55));
-  const cub = memo(`cubierta${eslora}|${manga}`, () => {
-    const s = new THREE.Shape(forma.map(([x, y]) => new THREE.Vector2(x * 0.98, y * 0.995)));
-    return new THREE.ShapeGeometry(s, 4);
-  });
-  poner(g, cub, mat(cubierta, {rug: 0.8}), 0, 0, puntal - 2 + 0.05);
-};
-
 /**
- * Metanero tipo Moss: 288 m de eslora, 49 m de manga, cuatro esferas de ~40 m de diámetro con sus cúpulas
- * protectoras (la mitad superior asoma sobre la cubierta), habilitación a popa.
+ * Metanero tipo Moss: el de src/modelos-civiles-transporte.ts (288 × 49 m, casco por secciones, cinco esferas con sus
+ * domos, tuberías sobre caballetes y la habilitación a popa con puente, alerones, mástil y bote de caída libre), de
+ * vuelta a metros y colocado en (x, y) con rumbo rz. Una sola pieza para los dos catálogos: la de aquí era una caja.
  */
 const metaneroEn = (g: THREE.Object3D, x: number, y: number, rz: number) => {
   const b = new THREE.Group();
   b.position.set(x, y, 0);
   b.rotation.z = rz;
-  casco(b, 288, 49, 16, '#2E3B4C', '#8C6F5A');
-  for (let i = 0; i < 4; i++) {
-    const yc = 95 - i * 50;
-    poner(b, gCupula(21, 21, 36), pinturaInd('#E6DDCB', 0.5), 0, yc, 13.5);
-    poner(b, gCil(21.5, 21.5, 3, 36), pinturaInd('#8F857A'), 0, yc, 12);
-  }
-  caja(b, pinturaInd('#6D7276'), 6, 200, 2, 0, -10, 14); // pasillo de tuberías
-  caja(b, pinturaInd(BLANCO, 0.55), 36, 18, 20, 0, -122, 14);
-  caja(b, vidrio(), 36.3, 18.3, 2, 0, -122, 30);
-  caja(b, pinturaInd(BLANCO, 0.55), 44, 6, 2, 0, -116, 34);
-  cil(b, pinturaInd('#C24A2E'), 4, 3.6, 12, 0, -134, 14, 12);
+  const buque = CIVILES_TRANSPORTE['metanero-moss']();
+  buque.scale.setScalar(buque.userData.largoReal as number);
+  b.add(buque);
   g.add(b);
   return b;
 };
