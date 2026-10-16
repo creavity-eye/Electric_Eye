@@ -3,6 +3,21 @@
 Electric Eye se actualiza solo (el icono hace `git pull` al abrirse). Aquí está lo que ha ido cambiando, de lo más
 reciente a lo más antiguo.
 
+## 2026-10-16 · Ciudades reales en 2D
+
+- **Catálogo de 100 ciudades** (`public/data/ciudades.json`, `src/ciudades.ts`): Tokio, Shenzhen, Pekín, París, Nueva
+  York, Washington, El Cairo, São Paulo…, con encuadre recomendado (centro, zoom, rumbo, inclinación), 452 hitos con
+  coordenadas y clave de modelo 3D (`torre-eiffel`, `empire-state`, `capitolio`, `tokyo-skytree`, `ping-an`…), altura
+  e incertidumbre en metros, ríos y 95 puentes, y población de Natural Earth con año (~2015) y margen (±25 %). Mapa de
+  las 100 en `docs/img/ciudades-mapa-mundo.jpg`.
+- **Plano de ciudad** (opción «Plano de ciudad» del estilo, `src/ciudad2d.ts`): al acercarse a zoom ~11 el atlas pasa
+  a calles reales de OpenStreetMap (teselas de OpenFreeMap) con sus mismos colores: calles por jerarquía con borde,
+  autopistas, tren, ríos y costa, parques, edificios planos, puentes resaltados y nombres de calles, barrios y lugares.
+  A escala de país no cambia nada. Necesita internet.
+- Selector **Ciudad** en el editor y herramienta **`ciudad({nombre, estilo})`** para Claude: enciende el plano, monta
+  el plano de establecimiento y devuelve los hitos; la línea de fuente lleva «© OpenStreetMap» (y `revisar_proyecto`
+  lo exige cuando hay calles de OSM).
+
 ## 2026-10-16 · Juegos de letra por tema
 
 - **Letra de los rótulos de la pieza según el tema** (`configurar_estilo({tipografia})` o el selector «Letra» del

@@ -95,6 +95,11 @@ const INSTRUCCIONES = [
   'Ataques (misil, cohete, dron que estalla, intercepción, Starship, Cúpula de Hierro): un elemento ataque (modo balistico,',
   'crucero, interceptado, impacto, lanzamiento o cupula, con origen y destino reales y el color del bando que dispara), no una',
   'ruta con flecha; uno o dos por plano, y que el vuelo termine dentro de la pieza.',
+  'Ciudades (una calle, un barrio, un puente, un monumento, «el mapa de Tokio»): la herramienta ciudad({nombre, estilo}) con',
+  'una de las 100 del catálogo: enciende el plano real de OpenStreetMap (calles, ríos, puentes, edificios) con los colores',
+  'del atlas y monta el plano de establecimiento; los hitos vuelven con su [lon, lat] exacto: ponlos con pin ahí, nunca a ojo.',
+  'Las calles, ríos y barrios ya llevan su nombre: no los repitas con textos. Población solo con su año y margen. El plano',
+  'necesita internet en el PC: si vista_previa lo enseña sin calles, dilo en una línea y sigue a escala de ciudad sin él.',
   'Nunca te quedes en bucle: si vista_previa sale con el mapa en blanco o vacío, o llevas 3 ajustes de estilo seguidos sin',
   'mejora, deshaz las últimas opciones de estilo (vuelve a las del principio) y sigue con el encargo; si aun así no sale, para',
   'y dile al usuario en una frase qué falla. Mira el mapa en blanco como fallo, no lo arregles a ciegas.',
@@ -178,7 +183,7 @@ const NOMBRES = {
   estado_exportacion: 'Comprobando la exportación', revisar_video: 'Revisando el vídeo fotograma a fotograma', revisar_proyecto: 'Revisando la claridad del proyecto', cola_de_render: 'Mirando la cola de render', guardar_proyecto: 'Guardando el proyecto',
   abrir_proyecto: 'Abriendo proyecto', hoja_de_contactos: 'Mirando la pieza entera', ver_encargo: 'Releyendo el encargo', ver_estado: 'Mirando el editor', carpeta_de_salida: 'Carpeta de salida',
   ficha_lider: 'Poniendo la ficha de un líder', ficha_emblema: 'Poniendo una ficha de emblema', hoja_lideres: 'Comprobando quién gobierna', medir: 'Midiendo distancias',
-  listar_capas: 'Mirando las capas de datos', anadir_capa: 'Añadiendo una capa de datos',
+  listar_capas: 'Mirando las capas de datos', anadir_capa: 'Añadiendo una capa de datos', ciudad: 'Abriendo el plano de la ciudad',
 };
 
 // Pasos del encargo que ve el usuario («Paso 2 de 5 · Montando el mapa»). Solo avanzan.
@@ -190,7 +195,7 @@ const FASE_DE = {escribir_plan: 1, revisar_proyecto: 3, estimar_render: 4, expor
 const PIDE_RAPIDO = /modo\s+r[aá]pido|versi[oó]n\s+r[aá]pida|hazlo\s+r[aá]pido|(?:^|[\s(«"])r[aá]pido\s*(?:[,.)!»"]|por favor|$)|\bborrador\b|una\s+sola\s+versi[oó]n|\b1\s+versi[oó]n\b|sin\s+equipo/i;
 export const esModoRapido = (mensaje) => PIDE_RAPIDO.test(String(mensaje ?? ''));
 const MODIFICAN = new Set(['nuevo_proyecto', 'configurar_estilo', 'cambiar_formato', 'poner_camara', 'planos_de_camara', 'anadir_elementos',
-  'editar_elemento', 'borrar_elementos', 'abrir_proyecto', 'ficha_lider', 'ficha_emblema', 'anadir_capa']);
+  'editar_elemento', 'borrar_elementos', 'abrir_proyecto', 'ficha_lider', 'ficha_emblema', 'anadir_capa', 'ciudad']);
 
 export const reiniciarChat = () => {
   matar(enCurso);

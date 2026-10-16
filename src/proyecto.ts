@@ -442,6 +442,11 @@ export type OpcionesEstilo = {
   /** Atlas: textos de la pieza en placa oscura con letra clara (por defecto) o, con false, tumbados con halo. */
   textosPlaca?: boolean;
   idioma: 'es' | 'en';
+  /**
+   * Plano de ciudad (src/ciudad2d.ts): al acercarse a zoom ~11, calles, agua, parques, edificios planos, puentes y
+   * nombres de OpenStreetMap con los colores del estilo. Necesita internet (teselas de OpenFreeMap).
+   */
+  ciudad?: boolean;
 };
 
 /**

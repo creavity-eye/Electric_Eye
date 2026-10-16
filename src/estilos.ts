@@ -7,6 +7,7 @@ import type {
 } from 'maplibre-gl';
 import type {EstiloId, OpcionesEstilo, PresetEstilo} from './proyecto';
 import {ALTO_REFERENCIA, anchoReferencia} from './camara';
+import {FUENTE_CIUDAD, fuenteCiudad, integrarCiudad, type ParamsCiudad} from './ciudad2d';
 
 // ── Fuentes externas (gratuitas, sin clave). Cada una con su atribución. ──────────
 export const FUENTES = {
@@ -963,6 +964,21 @@ let estiloCallesCache: StyleSpecification | null = null;
  */
 export const escalaPuntos = (ancho: number, alto: number) => Math.min(1, Math.min(anchoReferencia(ancho, alto), ALTO_REFERENCIA) / ALTO_REFERENCIA);
 
+/** Estilos sobre los que se superpone el plano de ciudad ('calles' ya es OSM; el satélite lleva su foto). */
+export const admitePlanoCiudad = (id: EstiloId) => id !== 'calles' && id !== 'satelite';
+/** Colores y letra del plano de ciudad: la tierra y el agua del juego activo, rótulos con la letra del estilo. */
+const paramsCiudad = (id: EstiloId, c: Paleta, o: OpcionesEstilo, esc: number): ParamsCiudad => ({
+  tierra: c.tierra,
+  agua: id === 'atlas' ? juegoAtlas.orilla : c.lago,
+  aguaFondo: id === 'atlas' ? juegoAtlas.fondo : undefined,
+  tinta: c.ciudadTexto.startsWith('#') && c.ciudadTexto.length === 7 ? c.ciudadTexto : '#333333',
+  idioma: o.idioma,
+  letra: id === 'atlas' || id === 'documental'
+    ? {recta: FUENTE_REGULAR, media: FUENTE_MEDIA, cursiva: FUENTE_SERIFA_CURSIVA, serifa: FUENTE_TIMES}
+    : {recta: FUENTE_REGULAR, media: FUENTE_MEDIA, cursiva: FUENTE_CURSIVA, serifa: FUENTE_MEDIA},
+  esc,
+});
+
 export const construirEstilo = async (id: EstiloId, o: OpcionesEstilo, preset?: PresetEstilo | null, escPuntos = 1): Promise<StyleSpecification> => {
   let c = paletaDe(id, preset);
   if (id === 'atlas') {
@@ -1012,6 +1028,13 @@ export const construirEstilo = async (id: EstiloId, o: OpcionesEstilo, preset?: 
     ...capasEtiquetas(id, c, o, propio?.rotulos, escPuntos),
     ...capasTextoProyecto(id === 'atlas' || id === 'documental', id === 'atlas', tipografiaDe(o), id === 'atlas' && o.textosPlaca !== false),
   ];
+
+  // ── Plano de ciudad 2D (src/ciudad2d.ts): calles, agua, parques y edificios de OSM a partir de zoom ~11. ──────
+  if (o.ciudad && admitePlanoCiudad(id)) {
+    sources[FUENTE_CIUDAD] = fuenteCiudad();
+    integrarCiudad(capas, paramsCiudad(id, c, o, escPuntos));
+  }
+  // ── fin del plano de ciudad ──────────────────────────────────────────────────────────────────────────────────
 
   const estilo: StyleSpecification = {
     version: 8,

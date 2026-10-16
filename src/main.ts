@@ -5,10 +5,12 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import './style.css';
 import * as maplibregl from 'maplibre-gl';
 import {buscar, ciudadCercana} from './buscador';
+import {cargarCiudades, textoPoblacion, vistaCiudad} from './ciudades';
+import {CREDITO_CIUDAD} from './ciudad2d';
 import {ALTO_REFERENCIA, anchoReferencia, CAMPO_VERTICAL, desfaseZoom, INCLINACION_MAXIMA, INCLINACION_POR_DEFECTO, ordenar, vistaEn} from './camara';
 import {precargarModelos} from './modelos3d';
 import {aplicarElementos, borrador, olvidarEstado, precargarGeometrias, precargarImagenes, registrarImagenes} from './capas';
-import {ATRIBUCION, BANDOS, construirEstilo, escalaPuntos, fijarDetalleRelieve, NOMBRES_ESTILO, paletaDe, PALETAS, PALETAS_ATLAS, TIPOGRAFIAS} from './estilos';
+import {admitePlanoCiudad, ATRIBUCION, BANDOS, construirEstilo, escalaPuntos, fijarDetalleRelieve, NOMBRES_ESTILO, paletaDe, PALETAS, PALETAS_ATLAS, TIPOGRAFIAS} from './estilos';
 import {capturarHoja, capturarPNG, datosEnMapa, diagnosticar, exportarVideo, planosAmplios} from './exportar';
 import {aplicarOpticaPrevia, cargarFuentes, pintarDesenfoquePrevia, pintarOverlay} from './overlay';
 import {iniciarChat, verPestaña} from './chat';
@@ -184,7 +186,7 @@ const atribucionDe = (id: EstiloId, o: OpcionesEstilo) => {
   if (o.relieve || o.terreno3d || id === 'realista') a.push(ATRIBUCION.terreno);
   if (id === 'satelite') a.push(ATRIBUCION.satelite);
   if (id === 'luces') a.push(ATRIBUCION.luces);
-  if (id === 'calles') a.push(ATRIBUCION.calles);
+  if (id === 'calles' || (o.ciudad && admitePlanoCiudad(id))) a.push(ATRIBUCION.calles);
   return 'Datos: ' + a.join(' · ');
 };
 
@@ -1105,6 +1107,7 @@ function renderOpciones() {
     chk('Desenfoque de movimiento (render ×3)', 'desenfoqueMovimiento'),
     chk('Piezas en 3D (unidades, fichas, peanas)', 'modelos3d', false),
     chk('Ciudades', 'ciudades'),
+    chk('Plano de ciudad (calles OSM al acercarse)', 'ciudad'),
     chk('Ríos', 'rios'),
     chk('Mares', 'mares'),
     chk('Provincias', 'provincias'),
@@ -1362,6 +1365,35 @@ inpBuscar.addEventListener('input', async () => {
 });
 inpBuscar.addEventListener('keydown', (e) => {
   if (e.key === 'Enter') ($('resultados').firstElementChild as HTMLElement | null)?.click();
+});
+
+// ── Ciudad: catálogo de 100 ciudades (src/ciudades.ts) ──────────────────────────────
+// Elegir una enciende el plano de ciudad (src/ciudad2d.ts) y vuela a su encuadre recomendado. Al estilo 'calles' y al
+// satélite no se les superpone nada: ya llevan calles o foto, así que solo se vuela.
+const selCiudad = $<HTMLSelectElement>('ciudad-sel');
+void cargarCiudades().then((cs) => {
+  for (const c of [...cs].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'))) {
+    selCiudad.append(el('option', {value: c.id, textContent: c.nombre}));
+  }
+}).catch(() => {
+  selCiudad.disabled = true;
+  $('ciudad-info').textContent = 'No pude cargar el catálogo de ciudades.';
+});
+selCiudad.addEventListener('change', async () => {
+  const c = (await cargarCiudades()).find((x) => x.id === selCiudad.value);
+  if (!c) return;
+  if (admitePlanoCiudad(p.estilo) && !p.opciones.ciudad) {
+    cambio(() => {
+      p.opciones.ciudad = true;
+      // Los datos de OpenStreetMap piden atribución también en el vídeo.
+      if (!/openstreetmap/i.test(p.fuente ?? '')) p.fuente = [p.fuente, CREDITO_CIUDAD].filter(Boolean).join(' · ');
+    });
+    renderOpciones();
+    recargarEstilo();
+  }
+  const v = vistaCiudad(c);
+  map.flyTo({center: v.centro, zoom: v.zoom + desfase(), bearing: v.rumbo, pitch: v.inclinacion, speed: 1.4, essential: true});
+  $('ciudad-info').textContent = [textoPoblacion(c.poblacion), `Hitos: ${c.hitos.map((h) => h.nombre).join(', ')}`].filter(Boolean).join(' · ');
 });
 
 // ── Proyecto: nuevo, abrir, guardar, formato ──────────────────────────────────────

@@ -201,6 +201,25 @@ ciudades de Natural Earth brillando según su población. Sin conexión quedan s
 {"tipo": "apagon", "pais": "Venezuela", "intensidad": 0.85, "desde": 4, "fundido": 2.5}
 ```
 
+## Ciudades reales (plano de ciudad)
+
+`ciudad({nombre, estilo})` lleva la pieza a una de las 100 ciudades del catálogo (`public/data/ciudades.json`: Tokio,
+Shenzhen, Pekín, París, Londres, Nueva York, Washington, El Cairo, São Paulo…). Enciende la opción `ciudad` del estilo:
+al acercarse (zoom ≥ ~10,5, entero a 11) la tierra y el agua de Natural Earth dan paso a OpenStreetMap con los mismos
+colores del atlas: calles por jerarquía con borde, autopistas, vías de tren, ríos y costa, parques, huellas de
+edificios, **puentes resaltados** y nombres de calles, barrios y lugares. A escala de país no cambia nada.
+- Devuelve los hitos con `[lon, lat]` exactos, su clave de modelo 3D (`torre-eiffel`, `empire-state`, `capitolio`,
+  `tokyo-skytree`, `ping-an`…) y su altura; ríos y puentes principales; población con año (~2015) y margen (±25 %).
+- Un hito que la historia nombra: `pin` en su `en` exacto. No pongas textos con nombres de calles o ríos: ya salen.
+- Encuadre: zoom 12–13,5 para el centro, 14–16 para un barrio o un puente, con la inclinación del atlas.
+- La línea de fuente lleva «© OpenStreetMap» (la herramienta la añade). El plano necesita internet: sin conexión se
+  ve el mapa base.
+- Otra ciudad fuera del catálogo: `buscar_lugar` + `configurar_estilo({opciones: {ciudad: true}})` y cámara a zoom ≥ 12.
+
+```jsonc
+{"nombre": "Washington", "estilo": "atlas"}
+```
+
 ## Cámara
 
 La cámara de CaspianReport **nunca está quieta, va a velocidad constante dentro de cada plano y no cambia de
