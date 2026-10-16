@@ -12,7 +12,7 @@ import {fijarModelos, liberarCara, modeloPara, type Modelo3d} from './modelos3d'
 import {TAMANO_RELATIVO} from './modelos-reales';
 import {aplicarTematicas, olvidarTematicas} from './tematicas';
 import {cajaCifra, MARGEN_VERTICAL} from './overlay';
-import {aplicarEpocas, conCreditosEpocas, contornoEntidadEpoca, factorModerno, ocultarVariantesEpoca, rotulosEpocaVisibles} from './epocas';
+import {aniosEpoca, aplicarEpocas, conCreditosEpocas, contornoEntidadEpoca, factorModerno, ocultarVariantesEpoca, rotulosEpocaVisibles} from './epocas';
 import type {ElemCapa, ElemCifra, ElemPin, ElemZona, Elemento, LonLat, Proyecto} from './proyecto';
 
 // ── Imágenes subidas (retratos de fichas, logo) ────────────────────────────────────
@@ -824,10 +824,17 @@ const fijarCapaVecinos = (map: MapLibre, p: Proyecto) => {
   const foco = fijar && p.opciones.soloHistoria !== false;
   for (const id of ['ciudades-texto-a', 'ciudades-texto-b']) {
     const solapa = foco || id === 'ciudades-texto-a';
-    if (!map.getLayer(id) || Boolean(map.getLayoutProperty(id, 'text-allow-overlap')) === solapa) continue;
-    map.setLayoutProperty(id, 'text-allow-overlap', solapa);
-    map.setLayoutProperty(id, 'icon-allow-overlap', solapa);
-    map.setLayerZoomRange(id, foco ? 0 : id === 'ciudades-texto-a' ? 2.5 : 5, 24);
+    const capa = map.getLayer(id);
+    if (!capa) continue;
+    if (Boolean(map.getLayoutProperty(id, 'text-allow-overlap')) !== solapa) {
+      map.setLayoutProperty(id, 'text-allow-overlap', solapa);
+      map.setLayoutProperty(id, 'icon-allow-overlap', solapa);
+    }
+    // El zoom mínimo se mira aparte: la capa de capitales ('a') ya solapa de serie y, si no, se quedaba con su mínimo 2,5
+    // también con foco (la capital elegida para el plano aparecía de golpe al pasar el zoom 2,5). Solo en el atlas: los
+    // demás estilos tienen otros mínimos (estilos.ts).
+    const minimo = foco ? 0 : id === 'ciudades-texto-a' ? 2.5 : 5;
+    if (p.estilo === 'atlas' && capa.minzoom !== minimo) map.setLayerZoomRange(id, minimo, 24);
   }
   // Se mira la capa y no un recuerdo: al recargar el estilo la capa vuelve a nacer con sus anclas variables. Igual las
   // copias de una época (mm-epoca-N-rotulos-vecinos).
@@ -1087,13 +1094,20 @@ const epocaCabeEnPlano = (map: MapLibre, p: Proyecto, t: number, fuente: string,
     const i = planoEn(cortesDe(p.camara), t);
     const t0 = i === 0 ? 0 : planos[i][0].t;
     const t1 = i + 1 < planos.length ? planos[i + 1][0].t : Math.max(t0 + 0.1, p.duracion);
-    epocaPlanoFotograma.set(map, (f = {n, W, H, clave: JSON.stringify([i, planos[i], t0, t1, W, H]), t0, t1}));
+    // Con el año de cada hueco: si la época cambia dentro del mismo plano (o se edita su año en el editor), los mismos
+    // ids tienen otro punto de rótulo y la decisión del año anterior ya no vale.
+    epocaPlanoFotograma.set(map, (f = {n, W, H, clave: JSON.stringify([i, planos[i], t0, t1, W, H, aniosEpoca(map)]), t0, t1}));
   }
   const {clave, t0, t1} = f;
   let c = epocaPlanoCache.get(map);
   if (c?.clave !== clave) epocaPlanoCache.set(map, (c = {clave, v: new Map(), ocultas: new Set()}));
   const k = `${fuente}|${id}|${q.dup ?? 0}|${pleno ? 1 : 0}`;
   if (!c.v.has(k)) {
+    // Se decide todo de nuevo (p. ej. un país que entra en la historia a mitad del plano): sin arrastrar las variantes
+    // ocultas de la decisión anterior. Si no, la que antes se ocultaba y ahora es la elegida seguía en «ocultas» junto a
+    // la otra, rotulosAlBorde se saltaba las dos y el nombre se quedaba con el estado de antes.
+    c.v.clear();
+    c.ocultas.clear();
     // Todos los rótulos de la época de una vez: los de la historia primero y después por importancia (rango); cada uno
     // entra si cabe entero y en la franja nítida en los tres momentos y no pisa a uno ya aceptado (UZBEKISTÁN salía
     // encima de TURKMENISTÁN en el plano de la URSS).

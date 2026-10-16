@@ -700,6 +700,9 @@ export const contornoEntidadEpoca = (map: MapLibre, fuente: string, id: string):
   return pts.filter((_, i) => i % paso === 0);
 };
 
+/** Año de cada hueco de época (null si está libre): capas.ts lo usa en la clave de sus decisiones por plano. */
+export const aniosEpoca = (map: MapLibre): (number | null)[] => [...(estados.get(map)?.anios ?? [])];
+
 export const rotulosEpocaVisibles = (map: MapLibre) => {
   const est = estados.get(map);
   const out: {fuente: string; id: string; en: [number, number]; q: Record<string, unknown>; pleno: boolean}[] = [];
