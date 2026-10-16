@@ -396,7 +396,7 @@
    "tipo": "pais",
    "nombre": "URSS",
    "iso": "URSS",
-   "color": "#9A9084",
+   "color": "#E3A1A3",
    "opacidad": 1,
    "borde": true,
    "pulso": false,
@@ -412,13 +412,13 @@
    "tipo": "pais",
    "nombre": "Reino Unido",
    "iso": "Reino Unido",
-   "color": "#679759",
+   "color": "#4F7DBA",
    "opacidad": 1,
    "borde": true,
    "pulso": false,
    "fundido": 0.6,
    "epoca": 1938,
-   "bando": "Aliados"
+   "bando": "Aliados occidentales"
   },
   {
    "id": "e00ic",
@@ -428,13 +428,13 @@
    "tipo": "pais",
    "nombre": "Francia",
    "iso": "Francia",
-   "color": "#679759",
+   "color": "#4F7DBA",
    "opacidad": 1,
    "borde": true,
    "pulso": false,
    "fundido": 0.6,
    "epoca": 1938,
-   "bando": "Aliados"
+   "bando": "Aliados occidentales"
   },
   {
    "id": "e00id",
@@ -444,13 +444,13 @@
    "tipo": "pais",
    "nombre": "Reino Unido",
    "iso": "Reino Unido",
-   "color": "#679759",
+   "color": "#4F7DBA",
    "opacidad": 1,
    "borde": true,
    "pulso": false,
    "fundido": 0,
    "epoca": 1938,
-   "bando": "Aliados"
+   "bando": "Aliados occidentales"
   },
   {
    "id": "e00ie",
@@ -836,13 +836,13 @@
    "tipo": "pais",
    "nombre": "URSS",
    "iso": "URSS",
-   "color": "#679759",
+   "color": "#9E1B32",
    "opacidad": 1,
    "borde": true,
    "pulso": false,
    "fundido": 0.6,
    "epoca": 1938,
-   "bando": "Aliados"
+   "bando": "URSS (aliada desde 1941)"
   },
   {
    "id": "e00im",
@@ -852,13 +852,13 @@
    "tipo": "pais",
    "nombre": "Estonia",
    "iso": "Estonia",
-   "color": "#679759",
+   "color": "#9E1B32",
    "opacidad": 1,
    "borde": true,
    "pulso": false,
    "fundido": 0.6,
    "epoca": 1938,
-   "bando": "Aliados"
+   "bando": "URSS (aliada desde 1941)"
   },
   {
    "id": "e00in",
@@ -868,13 +868,13 @@
    "tipo": "pais",
    "nombre": "Letonia",
    "iso": "Letonia",
-   "color": "#679759",
+   "color": "#9E1B32",
    "opacidad": 1,
    "borde": true,
    "pulso": false,
    "fundido": 0.6,
    "epoca": 1938,
-   "bando": "Aliados"
+   "bando": "URSS (aliada desde 1941)"
   },
   {
    "id": "e00io",
@@ -884,13 +884,13 @@
    "tipo": "pais",
    "nombre": "Lituania",
    "iso": "Lituania",
-   "color": "#679759",
+   "color": "#9E1B32",
    "opacidad": 1,
    "borde": true,
    "pulso": false,
    "fundido": 0.6,
    "epoca": 1938,
-   "bando": "Aliados"
+   "bando": "URSS (aliada desde 1941)"
   },
   {
    "id": "e00ip",
@@ -900,14 +900,14 @@
    "tipo": "territorio",
    "nombre": "Este de Polonia, soviético desde 1939 (aprox.)",
    "iso": "Polonia",
-   "color": "#679759",
+   "color": "#4F7DBA",
    "opacidad": 1,
    "direccion": 270,
    "avance": 0,
    "hasta_fraccion": 1,
    "fundido": 0.3,
    "epoca": 1938,
-   "bando": "Aliados",
+   "bando": "Aliados occidentales",
    "limite": [
     [
      21.85,
@@ -1215,7 +1215,7 @@
      48.72
     ]
    ],
-   "color": "#679759",
+   "color": "#4F7DBA",
    "grosor": 4,
    "discontinua": true,
    "flecha": true,
@@ -1246,7 +1246,7 @@
      48.65
     ]
    ],
-   "color": "#679759",
+   "color": "#4F7DBA",
    "grosor": 4,
    "discontinua": true,
    "flecha": true,
@@ -1292,7 +1292,7 @@
      49.42
     ]
    ],
-   "color": "#679759",
+   "color": "#4F7DBA",
    "grosor": 4,
    "discontinua": true,
    "flecha": true,
@@ -1320,7 +1320,7 @@
      49.37
     ]
    ],
-   "color": "#679759",
+   "color": "#4F7DBA",
    "grosor": 4,
    "discontinua": true,
    "flecha": true,
@@ -1348,7 +1348,7 @@
      49.34
     ]
    ],
-   "color": "#679759",
+   "color": "#4F7DBA",
    "grosor": 4,
    "discontinua": true,
    "flecha": true,
@@ -1376,7 +1376,7 @@
      49.33
     ]
    ],
-   "color": "#679759",
+   "color": "#4F7DBA",
    "grosor": 4,
    "discontinua": true,
    "flecha": true,
@@ -1404,7 +1404,7 @@
      49.3
     ]
    ],
-   "color": "#679759",
+   "color": "#4F7DBA",
    "grosor": 4,
    "discontinua": true,
    "flecha": true,
@@ -1427,7 +1427,7 @@
     49.39
    ],
    "texto": "",
-   "color": "#679759",
+   "color": "#4F7DBA",
    "estilo": "ficha",
    "etiqueta": "ninguna",
    "icono": "soldado",
@@ -1449,7 +1449,7 @@
     49.34
    ],
    "texto": "",
-   "color": "#679759",
+   "color": "#4F7DBA",
    "estilo": "ficha",
    "etiqueta": "ninguna",
    "icono": "soldado",
@@ -1471,7 +1471,7 @@
     49.31
    ],
    "texto": "",
-   "color": "#679759",
+   "color": "#4F7DBA",
    "estilo": "ficha",
    "etiqueta": "ninguna",
    "icono": "soldado",
@@ -1493,7 +1493,7 @@
     49.3
    ],
    "texto": "",
-   "color": "#679759",
+   "color": "#4F7DBA",
    "estilo": "ficha",
    "etiqueta": "ninguna",
    "icono": "soldado",
@@ -1515,7 +1515,7 @@
     49.27
    ],
    "texto": "",
-   "color": "#679759",
+   "color": "#4F7DBA",
    "estilo": "ficha",
    "etiqueta": "ninguna",
    "icono": "soldado",
@@ -1552,13 +1552,13 @@
    "tipo": "pais",
    "nombre": "URSS",
    "iso": "URSS",
-   "color": "#679759",
+   "color": "#9E1B32",
    "opacidad": 1,
    "borde": true,
    "pulso": false,
    "fundido": 0.6,
    "epoca": 1945,
-   "bando": "Aliados"
+   "bando": "URSS (aliada desde 1941)"
   },
   {
    "id": "e00jc",
@@ -1568,13 +1568,13 @@
    "tipo": "pais",
    "nombre": "Reino Unido",
    "iso": "Reino Unido",
-   "color": "#679759",
+   "color": "#4F7DBA",
    "opacidad": 1,
    "borde": true,
    "pulso": false,
    "fundido": 0.6,
    "epoca": 1945,
-   "bando": "Aliados"
+   "bando": "Aliados occidentales"
   },
   {
    "id": "e00jd",
@@ -1584,13 +1584,13 @@
    "tipo": "pais",
    "nombre": "Francia",
    "iso": "Francia",
-   "color": "#679759",
+   "color": "#4F7DBA",
    "opacidad": 1,
    "borde": true,
    "pulso": false,
    "fundido": 0.6,
    "epoca": 1945,
-   "bando": "Aliados"
+   "bando": "Aliados occidentales"
   },
   {
    "id": "e00je",
@@ -1629,7 +1629,7 @@
      52.1
     ]
    ],
-   "color": "#679759",
+   "color": "#4F7DBA",
    "grosor": 4,
    "discontinua": true,
    "flecha": true,
@@ -1660,7 +1660,7 @@
      52.52
     ]
    ],
-   "color": "#679759",
+   "color": "#4F7DBA",
    "grosor": 4,
    "discontinua": true,
    "flecha": true,

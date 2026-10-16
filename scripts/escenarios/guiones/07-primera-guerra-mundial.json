@@ -6,13 +6,15 @@
  "tesis": "Un asesinato en Sarajevo activó dos bloques de alianzas y en cuatro meses Europa quedó partida por una línea de trincheras de unos 700 km.",
  "paleta": {
   "adversario": "Potencias Centrales",
-  "aliado": "Entente",
+  "occidente_aliado": "Entente",
+  "occidente": "Estados Unidos",
   "neutral": "Neutrales",
   "bloque": "Frente y batallas"
  },
  "colores": {
   "adversario": "#E29D64",
-  "aliado": "#679759",
+  "occidente_aliado": "#4F7DBA",
+  "occidente": "#1F4B8E",
   "neutral": "#D2C3B4",
   "bloque": "#DD2736"
  },
@@ -82,12 +84,12 @@
      "5.4 s · leyenda: ",
      "5.4 s · pais (adversario): Imperio alemán — Potencias Centrales",
      "5.5 s · pais (adversario): Austria-Hungría — Potencias Centrales",
-     "6.4 s · pais (aliado): Francia — Entente",
-     "6.5 s · pais (aliado): Reino Unido — Entente",
-     "6.6 s · pais (aliado): Imperio ruso — Entente",
-     "6.6 s · pais (aliado): Serbia — Entente",
-     "6.7 s · pais (aliado): Montenegro — Entente",
-     "6.8 s · pais (aliado): Bélgica — Entente",
+     "6.4 s · pais (occidente_aliado): Francia — Entente",
+     "6.5 s · pais (occidente_aliado): Reino Unido — Entente",
+     "6.6 s · pais (occidente_aliado): Imperio ruso — Entente",
+     "6.6 s · pais (occidente_aliado): Serbia — Entente",
+     "6.7 s · pais (occidente_aliado): Montenegro — Entente",
+     "6.8 s · pais (occidente_aliado): Bélgica — Entente",
      "7.4 s · pais (neutral): España — Neutrales",
      "7.5 s · pais (neutral): Suiza — Neutrales",
      "7.5 s · pais (neutral): Países Bajos — Neutrales",
@@ -96,7 +98,7 @@
      "7.7 s · pais (neutral): Suecia — Neutrales",
      "8.4 s · pais (adversario): Imperio otomano — Potencias Centrales",
      "8.6 s · texto: Desde nov. 1914",
-     "9.4 s · pais (aliado): Reino de Italia — Entente",
+     "9.4 s · pais (occidente_aliado): Reino de Italia — Entente",
      "9.6 s · texto: Desde 1915"
     ]
    },
@@ -157,7 +159,7 @@
      "17.0 s · fecha: DIC 1914",
      "17.0 s · territorio (adversario): Bélgica ocupada — Potencias Centrales",
      "17.4 s · ruta (bloque): Frente occidental",
-     "18.4 s · hilera (aliado): soldado [FRA]",
+     "18.4 s · hilera (occidente_aliado): soldado [FRA]",
      "18.9 s · hilera (adversario): soldado",
      "19.6 s · texto: Frente occidental"
     ]
@@ -217,8 +219,8 @@
     "elementos": [
      "28.0 s · fecha: 1915",
      "28.4 s · pais (adversario): Bulgaria — Potencias Centrales",
-     "28.5 s · ruta (aliado): ",
-     "28.9 s · ruta (aliado): ",
+     "28.5 s · ruta (occidente_aliado): ",
+     "28.9 s · ruta (occidente_aliado): ",
      "29.0 s · texto: Galípoli · 1915–1916"
     ]
    },
@@ -247,8 +249,8 @@
     },
     "elementos": [
      "33.0 s · fecha: 1917–1918",
-     "33.4 s · pais (aliado): Estados Unidos — Entente",
-     "33.8 s · ruta (aliado): ",
+     "33.4 s · pais (occidente): Estados Unidos — Entente",
+     "33.8 s · ruta (occidente_aliado): ",
      "34.6 s · texto: Abril de 1917: entra EE. UU.",
      "37.8 s · titulo: 11 de noviembre de 1918"
     ]
@@ -321,12 +323,12 @@
      "5.4 s · leyenda: ",
      "5.4 s · pais (adversario): Imperio alemán — Potencias Centrales",
      "5.5 s · pais (adversario): Austria-Hungría — Potencias Centrales",
-     "6.4 s · pais (aliado): Francia — Entente",
-     "6.5 s · pais (aliado): Reino Unido — Entente",
-     "6.6 s · pais (aliado): Imperio ruso — Entente",
-     "6.6 s · pais (aliado): Serbia — Entente",
-     "6.7 s · pais (aliado): Montenegro — Entente",
-     "6.8 s · pais (aliado): Bélgica — Entente",
+     "6.4 s · pais (occidente_aliado): Francia — Entente",
+     "6.5 s · pais (occidente_aliado): Reino Unido — Entente",
+     "6.6 s · pais (occidente_aliado): Imperio ruso — Entente",
+     "6.6 s · pais (occidente_aliado): Serbia — Entente",
+     "6.7 s · pais (occidente_aliado): Montenegro — Entente",
+     "6.8 s · pais (occidente_aliado): Bélgica — Entente",
      "7.4 s · pais (neutral): España — Neutrales",
      "7.5 s · pais (neutral): Suiza — Neutrales",
      "7.5 s · pais (neutral): Países Bajos — Neutrales",
@@ -334,7 +336,7 @@
      "7.6 s · pais (neutral): Noruega — Neutrales",
      "7.7 s · pais (neutral): Suecia — Neutrales",
      "8.4 s · pais (adversario): Imperio otomano — Potencias Centrales",
-     "9.4 s · pais (aliado): Reino de Italia — Entente",
+     "9.4 s · pais (occidente_aliado): Reino de Italia — Entente",
      "9.6 s · texto: 1915"
     ]
    },
@@ -395,7 +397,7 @@
      "17.0 s · fecha: DIC 1914",
      "17.0 s · territorio (adversario): Bélgica ocupada — Potencias Centrales",
      "17.4 s · ruta (bloque): Frente occidental",
-     "18.4 s · hilera (aliado): soldado [FRA]",
+     "18.4 s · hilera (occidente_aliado): soldado [FRA]",
      "18.9 s · hilera (adversario): soldado",
      "19.6 s · texto: Frente occidental"
     ]
@@ -455,8 +457,8 @@
     "elementos": [
      "28.0 s · fecha: 1915",
      "28.4 s · pais (adversario): Bulgaria — Potencias Centrales",
-     "28.5 s · ruta (aliado): ",
-     "28.9 s · ruta (aliado): ",
+     "28.5 s · ruta (occidente_aliado): ",
+     "28.9 s · ruta (occidente_aliado): ",
      "29.0 s · texto: Galípoli · 1915–1916"
     ]
    },
@@ -485,8 +487,8 @@
     },
     "elementos": [
      "33.0 s · fecha: 1917–1918",
-     "33.4 s · pais (aliado): Estados Unidos — Entente",
-     "33.8 s · ruta (aliado): ",
+     "33.4 s · pais (occidente): Estados Unidos — Entente",
+     "33.8 s · ruta (occidente_aliado): ",
      "34.6 s · texto: Abril de 1917",
      "37.8 s · titulo: 11 de noviembre de 1918"
     ]

@@ -275,7 +275,7 @@
    "tipo": "pais",
    "nombre": "Ucrania",
    "iso": "UKR",
-   "color": "#679759",
+   "color": "#4F7DBA",
    "opacidad": 1,
    "borde": true,
    "pulso": false,
@@ -309,7 +309,7 @@
    "tipo": "pais",
    "nombre": "Ucrania (con Crimea)",
    "iso": "UKR",
-   "color": "#679759",
+   "color": "#4F7DBA",
    "opacidad": 1,
    "borde": true,
    "pulso": false,
@@ -643,7 +643,7 @@
     48.338
    ],
    "texto": "",
-   "color": "#679759",
+   "color": "#4F7DBA",
    "estilo": "ficha",
    "etiqueta": "ninguna",
    "icono": "soldado",
@@ -666,7 +666,7 @@
     48.39297
    ],
    "texto": "",
-   "color": "#679759",
+   "color": "#4F7DBA",
    "estilo": "ficha",
    "etiqueta": "ninguna",
    "icono": "soldado",
@@ -689,7 +689,7 @@
     48.41996
    ],
    "texto": "",
-   "color": "#679759",
+   "color": "#4F7DBA",
    "estilo": "ficha",
    "etiqueta": "ninguna",
    "icono": "soldado",
@@ -712,7 +712,7 @@
     48.44706
    ],
    "texto": "",
-   "color": "#679759",
+   "color": "#4F7DBA",
    "estilo": "ficha",
    "etiqueta": "ninguna",
    "icono": "soldado",
@@ -735,7 +735,7 @@
     48.4806
    ],
    "texto": "",
-   "color": "#679759",
+   "color": "#4F7DBA",
    "estilo": "ficha",
    "etiqueta": "ninguna",
    "icono": "soldado",
@@ -758,7 +758,7 @@
     48.55326
    ],
    "texto": "",
-   "color": "#679759",
+   "color": "#4F7DBA",
    "estilo": "ficha",
    "etiqueta": "ninguna",
    "icono": "soldado",
@@ -781,7 +781,7 @@
     48.63496
    ],
    "texto": "",
-   "color": "#679759",
+   "color": "#4F7DBA",
    "estilo": "ficha",
    "etiqueta": "ninguna",
    "icono": "soldado",
@@ -804,7 +804,7 @@
     48.73036
    ],
    "texto": "",
-   "color": "#679759",
+   "color": "#4F7DBA",
    "estilo": "ficha",
    "etiqueta": "ninguna",
    "icono": "soldado",
@@ -827,7 +827,7 @@
     48.8217
    ],
    "texto": "",
-   "color": "#679759",
+   "color": "#4F7DBA",
    "estilo": "ficha",
    "etiqueta": "ninguna",
    "icono": "soldado",
@@ -850,7 +850,7 @@
     48.907
    ],
    "texto": "",
-   "color": "#679759",
+   "color": "#4F7DBA",
    "estilo": "ficha",
    "etiqueta": "ninguna",
    "icono": "soldado",
@@ -873,7 +873,7 @@
     48.72
    ],
    "texto": "Kramatorsk",
-   "color": "#679759",
+   "color": "#4F7DBA",
    "estilo": "punto",
    "etiqueta": "ninguna",
    "fundido": 0.3
@@ -998,7 +998,7 @@
      50.62
     ]
    ],
-   "color": "#679759",
+   "color": "#4F7DBA",
    "grosor": 4,
    "discontinua": true,
    "flecha": false,
@@ -1026,7 +1026,7 @@
      51.7
     ]
    ],
-   "color": "#679759",
+   "color": "#4F7DBA",
    "grosor": 4,
    "discontinua": true,
    "flecha": false,
@@ -1230,7 +1230,7 @@
    "tipo": "pais",
    "nombre": "Polonia",
    "iso": "POL",
-   "color": "#679759",
+   "color": "#A9C2E3",
    "opacidad": 0.55,
    "borde": true,
    "pulso": false,
@@ -1245,7 +1245,7 @@
    "tipo": "pais",
    "nombre": "Eslovaquia",
    "iso": "SVK",
-   "color": "#679759",
+   "color": "#A9C2E3",
    "opacidad": 0.55,
    "borde": true,
    "pulso": false,
@@ -1260,7 +1260,7 @@
    "tipo": "pais",
    "nombre": "Hungría",
    "iso": "HUN",
-   "color": "#679759",
+   "color": "#A9C2E3",
    "opacidad": 0.55,
    "borde": true,
    "pulso": false,
@@ -1275,7 +1275,7 @@
    "tipo": "pais",
    "nombre": "Rumania",
    "iso": "ROU",
-   "color": "#679759",
+   "color": "#A9C2E3",
    "opacidad": 0.55,
    "borde": true,
    "pulso": false,
@@ -1294,7 +1294,7 @@
     50.11
    ],
    "texto": "",
-   "color": "#679759",
+   "color": "#4F7DBA",
    "estilo": "ficha",
    "etiqueta": "ninguna",
    "icono": "avion",

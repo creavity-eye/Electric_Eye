@@ -6,12 +6,14 @@
  "tesis": "Irán se protegía con aliados armados y con la amenaza sobre Ormuz; entre 2024 y 2025 ese escudo se resquebrajó.",
  "paleta": {
   "adversario": "Irán y su red de aliados",
-  "aliado": "Israel, EE. UU. y bases del Golfo",
+  "occidente_aliado": "Israel, EE. UU. y bases del Golfo",
+  "occidente": "EE. UU.",
   "bloque": "Instalaciones atacadas"
  },
  "colores": {
   "adversario": "#E29D64",
-  "aliado": "#679759",
+  "occidente_aliado": "#4F7DBA",
+  "occidente": "#1F4B8E",
   "bloque": "#DD2736"
  },
  "fuente": "Natural Earth · Petróleo: EIA (2025) · Ataques y buques: esquema",
@@ -174,9 +176,9 @@
     },
     "elementos": [
      "25.0 s · fecha: JUN 2025",
-     "25.4 s · pais (aliado): Israel — Israel, EE. UU. y bases del Golfo",
-     "26.0 s · ruta (aliado): ",
-     "26.4 s · ruta (aliado): ",
+     "25.4 s · pais (occidente_aliado): Israel — Israel, EE. UU. y bases del Golfo",
+     "26.0 s · ruta (occidente_aliado): ",
+     "26.4 s · ruta (occidente_aliado): ",
      "26.6 s · texto: Guerra de los doce días"
     ]
    },
@@ -205,10 +207,10 @@
     },
     "elementos": [
      "31.0 s · fecha: 23 JUN 2025",
-     "31.4 s · ficha (aliado): avion [USA]",
-     "31.8 s · ficha (aliado): ancla [USA]",
-     "32.2 s · unidad (aliado): portaaviones [USA]",
-     "32.5 s · unidad (aliado): destructor [USA]",
+     "31.4 s · ficha (occidente): avion [USA]",
+     "31.8 s · ficha (occidente): ancla [USA]",
+     "32.2 s · unidad (occidente): portaaviones [USA]",
+     "32.5 s · unidad (occidente): destructor [USA]",
      "32.6 s · ruta (adversario): ",
      "34.0 s · zona: ",
      "31.6 s · texto: Al Udeid",
@@ -404,9 +406,9 @@
     },
     "elementos": [
      "25.0 s · fecha: JUN 2025",
-     "25.4 s · pais (aliado): Israel — Israel, EE. UU. y bases del Golfo",
-     "26.0 s · ruta (aliado): ",
-     "26.4 s · ruta (aliado): ",
+     "25.4 s · pais (occidente_aliado): Israel — Israel, EE. UU. y bases del Golfo",
+     "26.0 s · ruta (occidente_aliado): ",
+     "26.4 s · ruta (occidente_aliado): ",
      "26.6 s · texto: Junio de 2025"
     ]
    },
@@ -435,10 +437,10 @@
     },
     "elementos": [
      "31.0 s · fecha: 23 JUN 2025",
-     "31.4 s · ficha (aliado): avion [USA]",
-     "31.8 s · ficha (aliado): ancla [USA]",
-     "32.2 s · unidad (aliado): portaaviones [USA]",
-     "32.5 s · unidad (aliado): destructor [USA]",
+     "31.4 s · ficha (occidente): avion [USA]",
+     "31.8 s · ficha (occidente): ancla [USA]",
+     "32.2 s · unidad (occidente): portaaviones [USA]",
+     "32.5 s · unidad (occidente): destructor [USA]",
      "32.6 s · ruta (adversario): ",
      "34.0 s · zona: ",
      "31.6 s · texto: Al Udeid",

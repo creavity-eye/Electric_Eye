@@ -6,14 +6,16 @@
  "tesis": "La Segunda Guerra Mundial en Europa se decidió en el frente oriental y terminó con dos ejércitos encontrándose en el corazón de Alemania.",
  "paleta": {
   "adversario": "Eje",
-  "aliado": "Aliados (occidentales y, desde 1941, la URSS)",
-  "neutro": "URSS (1939–1941, pacto con Alemania)",
+  "occidente_aliado": "Aliados occidentales",
+  "comunista": "URSS (aliada desde 1941)",
+  "comunista_esfera": "URSS (1939–1941, pacto con Alemania)",
   "bloque": "Dianas"
  },
  "colores": {
   "adversario": "#E29D64",
-  "aliado": "#679759",
-  "neutro": "#9A9084",
+  "occidente_aliado": "#4F7DBA",
+  "comunista": "#9E1B32",
+  "comunista_esfera": "#E3A1A3",
   "bloque": "#DD2736"
  },
  "fuente": "Natural Earth · Avances: esquema",
@@ -55,9 +57,9 @@
      "1.4 s · pais (adversario): Italia — Eje y territorio que controla",
      "1.6 s · pais (adversario): Checoslovaquia — Eje y territorio que controla",
      "1.9 s · pais (adversario): Albania — Eje y territorio que controla",
-     "3.0 s · pais (neutro): URSS — URSS (pacto con Alemania)",
-     "3.4 s · pais (aliado): Reino Unido — Aliados",
-     "3.6 s · pais (aliado): Francia — Aliados"
+     "3.0 s · pais (comunista_esfera): URSS — URSS (pacto con Alemania)",
+     "3.4 s · pais (occidente_aliado): Reino Unido — Aliados occidentales",
+     "3.6 s · pais (occidente_aliado): Francia — Aliados occidentales"
     ]
    },
    {
@@ -114,7 +116,7 @@
     },
     "elementos": [
      "10.0 s · fecha: MAY–JUN 1940",
-     "12.4 s · pais (aliado): Reino Unido — Aliados",
+     "12.4 s · pais (occidente_aliado): Reino Unido — Aliados occidentales",
      "10.4 s · ruta (adversario): ",
      "12.0 s · territorio (adversario): Francia ocupada (aprox.) — Eje y territorio que controla",
      "12.4 s · pais (neutral): Francia — Francia de Vichy",
@@ -146,11 +148,11 @@
     },
     "elementos": [
      "16.0 s · fecha: 22 JUN 1941",
-     "16.4 s · pais (aliado): URSS — Aliados",
-     "16.4 s · pais (aliado): Estonia — Aliados",
-     "16.5 s · pais (aliado): Letonia — Aliados",
-     "16.6 s · pais (aliado): Lituania — Aliados",
-     "16.4 s · territorio (aliado): Este de Polonia, soviético desde 1939 (aprox.) — Aliados",
+     "16.4 s · pais (comunista): URSS — URSS (aliada desde 1941)",
+     "16.4 s · pais (comunista): Estonia — URSS (aliada desde 1941)",
+     "16.5 s · pais (comunista): Letonia — URSS (aliada desde 1941)",
+     "16.6 s · pais (comunista): Lituania — URSS (aliada desde 1941)",
+     "16.4 s · territorio (occidente_aliado): Este de Polonia, soviético desde 1939 (aprox.) — Aliados occidentales",
      "16.6 s · pais (adversario): Rumania — Eje y territorio que controla",
      "16.7 s · pais (adversario): Hungría — Eje y territorio que controla",
      "16.8 s · pais (adversario): Bulgaria — Eje y territorio que controla",
@@ -185,8 +187,8 @@
     "elementos": [
      "22.0 s · fecha: NOV 1942",
      "22.4 s · zona (adversario): ",
-     "23.0 s · ruta (aliado): ",
-     "23.3 s · ruta (aliado): ",
+     "23.0 s · ruta (occidente_aliado): ",
+     "23.3 s · ruta (occidente_aliado): ",
      "23.8 s · texto: Stalingrado · nov. 1942"
     ]
    },
@@ -215,16 +217,16 @@
     },
     "elementos": [
      "28.0 s · fecha: 6 JUN 1944",
-     "28.6 s · ruta (aliado): ",
-     "28.8 s · ruta (aliado): ",
-     "29.0 s · ruta (aliado): ",
-     "29.2 s · ruta (aliado): ",
-     "29.4 s · ruta (aliado): ",
-     "30.6 s · ficha (aliado): soldado [USA]",
-     "30.8 s · ficha (aliado): soldado [USA]",
-     "30.9 s · ficha (aliado): soldado [GBR]",
-     "31.1 s · ficha (aliado): soldado [CAN]",
-     "31.2 s · ficha (aliado): soldado [GBR]",
+     "28.6 s · ruta (occidente_aliado): ",
+     "28.8 s · ruta (occidente_aliado): ",
+     "29.0 s · ruta (occidente_aliado): ",
+     "29.2 s · ruta (occidente_aliado): ",
+     "29.4 s · ruta (occidente_aliado): ",
+     "30.6 s · ficha (occidente_aliado): soldado [USA]",
+     "30.8 s · ficha (occidente_aliado): soldado [USA]",
+     "30.9 s · ficha (occidente_aliado): soldado [GBR]",
+     "31.1 s · ficha (occidente_aliado): soldado [CAN]",
+     "31.2 s · ficha (occidente_aliado): soldado [GBR]",
      "29.2 s · texto: 6 de junio de 1944"
     ]
    },
@@ -254,12 +256,12 @@
     "elementos": [
      "34.6 s · epoca: 1945",
      "34.0 s · fecha: MAY 1945",
-     "34.6 s · pais (aliado): URSS — Aliados",
-     "34.6 s · pais (aliado): Reino Unido — Aliados",
-     "34.6 s · pais (aliado): Francia — Aliados",
+     "34.6 s · pais (comunista): URSS — URSS (aliada desde 1941)",
+     "34.6 s · pais (occidente_aliado): Reino Unido — Aliados occidentales",
+     "34.6 s · pais (occidente_aliado): Francia — Aliados occidentales",
      "36.2 s · pais (neutral): Alemania (zonas de ocupación) — Alemania vencida (1945)",
-     "34.8 s · ruta (aliado): ",
-     "35.2 s · ruta (aliado): ",
+     "34.8 s · ruta (occidente_aliado): ",
+     "35.2 s · ruta (occidente_aliado): ",
      "38.0 s · titulo: 8 de mayo de 1945"
     ]
    }
@@ -304,9 +306,9 @@
      "1.4 s · pais (adversario): Italia — Eje y territorio que controla",
      "1.6 s · pais (adversario): Checoslovaquia — Eje y territorio que controla",
      "1.9 s · pais (adversario): Albania — Eje y territorio que controla",
-     "3.0 s · pais (neutro): URSS — URSS (pacto con Alemania)",
-     "3.4 s · pais (aliado): Reino Unido — Aliados",
-     "3.6 s · pais (aliado): Francia — Aliados"
+     "3.0 s · pais (comunista_esfera): URSS — URSS (pacto con Alemania)",
+     "3.4 s · pais (occidente_aliado): Reino Unido — Aliados occidentales",
+     "3.6 s · pais (occidente_aliado): Francia — Aliados occidentales"
     ]
    },
    {
@@ -363,7 +365,7 @@
     },
     "elementos": [
      "10.0 s · fecha: MAY–JUN 1940",
-     "12.4 s · pais (aliado): Reino Unido — Aliados",
+     "12.4 s · pais (occidente_aliado): Reino Unido — Aliados occidentales",
      "10.4 s · ruta (adversario): ",
      "12.0 s · territorio (adversario): Francia ocupada (aprox.) — Eje y territorio que controla",
      "12.4 s · pais (neutral): Francia — Francia de Vichy",
@@ -395,11 +397,11 @@
     },
     "elementos": [
      "16.0 s · fecha: 22 JUN 1941",
-     "16.4 s · pais (aliado): URSS — Aliados",
-     "16.4 s · pais (aliado): Estonia — Aliados",
-     "16.5 s · pais (aliado): Letonia — Aliados",
-     "16.6 s · pais (aliado): Lituania — Aliados",
-     "16.4 s · territorio (aliado): Este de Polonia, soviético desde 1939 (aprox.) — Aliados",
+     "16.4 s · pais (comunista): URSS — URSS (aliada desde 1941)",
+     "16.4 s · pais (comunista): Estonia — URSS (aliada desde 1941)",
+     "16.5 s · pais (comunista): Letonia — URSS (aliada desde 1941)",
+     "16.6 s · pais (comunista): Lituania — URSS (aliada desde 1941)",
+     "16.4 s · territorio (occidente_aliado): Este de Polonia, soviético desde 1939 (aprox.) — Aliados occidentales",
      "16.6 s · pais (adversario): Rumania — Eje y territorio que controla",
      "16.7 s · pais (adversario): Hungría — Eje y territorio que controla",
      "16.8 s · pais (adversario): Bulgaria — Eje y territorio que controla",
@@ -434,8 +436,8 @@
     "elementos": [
      "22.0 s · fecha: NOV 1942",
      "22.4 s · zona (adversario): ",
-     "23.0 s · ruta (aliado): ",
-     "23.3 s · ruta (aliado): ",
+     "23.0 s · ruta (occidente_aliado): ",
+     "23.3 s · ruta (occidente_aliado): ",
      "23.8 s · texto: Stalingrado · 1942"
     ]
    },
@@ -464,16 +466,16 @@
     },
     "elementos": [
      "28.0 s · fecha: 6 JUN 1944",
-     "28.6 s · ruta (aliado): ",
-     "28.8 s · ruta (aliado): ",
-     "29.0 s · ruta (aliado): ",
-     "29.2 s · ruta (aliado): ",
-     "29.4 s · ruta (aliado): ",
-     "30.6 s · ficha (aliado): soldado [USA]",
-     "30.8 s · ficha (aliado): soldado [USA]",
-     "30.9 s · ficha (aliado): soldado [GBR]",
-     "31.1 s · ficha (aliado): soldado [CAN]",
-     "31.2 s · ficha (aliado): soldado [GBR]",
+     "28.6 s · ruta (occidente_aliado): ",
+     "28.8 s · ruta (occidente_aliado): ",
+     "29.0 s · ruta (occidente_aliado): ",
+     "29.2 s · ruta (occidente_aliado): ",
+     "29.4 s · ruta (occidente_aliado): ",
+     "30.6 s · ficha (occidente_aliado): soldado [USA]",
+     "30.8 s · ficha (occidente_aliado): soldado [USA]",
+     "30.9 s · ficha (occidente_aliado): soldado [GBR]",
+     "31.1 s · ficha (occidente_aliado): soldado [CAN]",
+     "31.2 s · ficha (occidente_aliado): soldado [GBR]",
      "29.2 s · texto: 6 de junio de 1944"
     ]
    },
@@ -503,12 +505,12 @@
     "elementos": [
      "34.6 s · epoca: 1945",
      "34.0 s · fecha: MAY 1945",
-     "34.6 s · pais (aliado): URSS — Aliados",
-     "34.6 s · pais (aliado): Reino Unido — Aliados",
-     "34.6 s · pais (aliado): Francia — Aliados",
+     "34.6 s · pais (comunista): URSS — URSS (aliada desde 1941)",
+     "34.6 s · pais (occidente_aliado): Reino Unido — Aliados occidentales",
+     "34.6 s · pais (occidente_aliado): Francia — Aliados occidentales",
      "36.2 s · pais (neutral): Alemania (zonas de ocupación) — Alemania vencida (1945)",
-     "34.8 s · ruta (aliado): ",
-     "35.2 s · ruta (aliado): ",
+     "34.8 s · ruta (occidente_aliado): ",
+     "35.2 s · ruta (occidente_aliado): ",
      "38.0 s · titulo: 8 de mayo de 1945"
     ]
    }

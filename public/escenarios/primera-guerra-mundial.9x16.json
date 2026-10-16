@@ -400,7 +400,7 @@
    "tipo": "pais",
    "nombre": "Francia",
    "iso": "Francia",
-   "color": "#679759",
+   "color": "#4F7DBA",
    "opacidad": 1,
    "borde": true,
    "pulso": false,
@@ -416,7 +416,7 @@
    "tipo": "pais",
    "nombre": "Reino Unido",
    "iso": "Reino Unido",
-   "color": "#679759",
+   "color": "#4F7DBA",
    "opacidad": 1,
    "borde": true,
    "pulso": false,
@@ -432,7 +432,7 @@
    "tipo": "pais",
    "nombre": "Imperio ruso",
    "iso": "Imperio ruso",
-   "color": "#679759",
+   "color": "#4F7DBA",
    "opacidad": 1,
    "borde": true,
    "pulso": false,
@@ -448,7 +448,7 @@
    "tipo": "pais",
    "nombre": "Serbia",
    "iso": "Serbia",
-   "color": "#679759",
+   "color": "#4F7DBA",
    "opacidad": 1,
    "borde": true,
    "pulso": false,
@@ -464,7 +464,7 @@
    "tipo": "pais",
    "nombre": "Montenegro",
    "iso": "Montenegro",
-   "color": "#679759",
+   "color": "#4F7DBA",
    "opacidad": 1,
    "borde": true,
    "pulso": false,
@@ -480,7 +480,7 @@
    "tipo": "pais",
    "nombre": "Bélgica",
    "iso": "Bélgica",
-   "color": "#679759",
+   "color": "#4F7DBA",
    "opacidad": 1,
    "borde": true,
    "pulso": false,
@@ -608,7 +608,7 @@
    "tipo": "pais",
    "nombre": "Reino de Italia",
    "iso": "Reino de Italia",
-   "color": "#679759",
+   "color": "#4F7DBA",
    "opacidad": 1,
    "borde": true,
    "pulso": false,
@@ -801,7 +801,7 @@
     51.05
    ],
    "texto": "",
-   "color": "#679759",
+   "color": "#4F7DBA",
    "estilo": "ficha",
    "etiqueta": "ninguna",
    "icono": "soldado",
@@ -824,7 +824,7 @@
     50.88527
    ],
    "texto": "",
-   "color": "#679759",
+   "color": "#4F7DBA",
    "estilo": "ficha",
    "etiqueta": "ninguna",
    "icono": "soldado",
@@ -847,7 +847,7 @@
     50.71996
    ],
    "texto": "",
-   "color": "#679759",
+   "color": "#4F7DBA",
    "estilo": "ficha",
    "etiqueta": "ninguna",
    "icono": "soldado",
@@ -870,7 +870,7 @@
     50.55407
    ],
    "texto": "",
-   "color": "#679759",
+   "color": "#4F7DBA",
    "estilo": "ficha",
    "etiqueta": "ninguna",
    "icono": "soldado",
@@ -893,7 +893,7 @@
     50.38758
    ],
    "texto": "",
-   "color": "#679759",
+   "color": "#4F7DBA",
    "estilo": "ficha",
    "etiqueta": "ninguna",
    "icono": "soldado",
@@ -916,7 +916,7 @@
     50.22159
    ],
    "texto": "",
-   "color": "#679759",
+   "color": "#4F7DBA",
    "estilo": "ficha",
    "etiqueta": "ninguna",
    "icono": "soldado",
@@ -939,7 +939,7 @@
     50.05621
    ],
    "texto": "",
-   "color": "#679759",
+   "color": "#4F7DBA",
    "estilo": "ficha",
    "etiqueta": "ninguna",
    "icono": "soldado",
@@ -962,7 +962,7 @@
     49.89026
    ],
    "texto": "",
-   "color": "#679759",
+   "color": "#4F7DBA",
    "estilo": "ficha",
    "etiqueta": "ninguna",
    "icono": "soldado",
@@ -985,7 +985,7 @@
     49.72374
    ],
    "texto": "",
-   "color": "#679759",
+   "color": "#4F7DBA",
    "estilo": "ficha",
    "etiqueta": "ninguna",
    "icono": "soldado",
@@ -1008,7 +1008,7 @@
     49.55664
    ],
    "texto": "",
-   "color": "#679759",
+   "color": "#4F7DBA",
    "estilo": "ficha",
    "etiqueta": "ninguna",
    "icono": "soldado",
@@ -1031,7 +1031,7 @@
     49.46321
    ],
    "texto": "",
-   "color": "#679759",
+   "color": "#4F7DBA",
    "estilo": "ficha",
    "etiqueta": "ninguna",
    "icono": "soldado",
@@ -1054,7 +1054,7 @@
     49.37267
    ],
    "texto": "",
-   "color": "#679759",
+   "color": "#4F7DBA",
    "estilo": "ficha",
    "etiqueta": "ninguna",
    "icono": "soldado",
@@ -1077,7 +1077,7 @@
     49.28196
    ],
    "texto": "",
-   "color": "#679759",
+   "color": "#4F7DBA",
    "estilo": "ficha",
    "etiqueta": "ninguna",
    "icono": "soldado",
@@ -1100,7 +1100,7 @@
     49.19108
    ],
    "texto": "",
-   "color": "#679759",
+   "color": "#4F7DBA",
    "estilo": "ficha",
    "etiqueta": "ninguna",
    "icono": "soldado",
@@ -1123,7 +1123,7 @@
     49.10003
    ],
    "texto": "",
-   "color": "#679759",
+   "color": "#4F7DBA",
    "estilo": "ficha",
    "etiqueta": "ninguna",
    "icono": "soldado",
@@ -1146,7 +1146,7 @@
     49.08002
    ],
    "texto": "",
-   "color": "#679759",
+   "color": "#4F7DBA",
    "estilo": "ficha",
    "etiqueta": "ninguna",
    "icono": "soldado",
@@ -1169,7 +1169,7 @@
     49.06003
    ],
    "texto": "",
-   "color": "#679759",
+   "color": "#4F7DBA",
    "estilo": "ficha",
    "etiqueta": "ninguna",
    "icono": "soldado",
@@ -1192,7 +1192,7 @@
     49.04003
    ],
    "texto": "",
-   "color": "#679759",
+   "color": "#4F7DBA",
    "estilo": "ficha",
    "etiqueta": "ninguna",
    "icono": "soldado",
@@ -1215,7 +1215,7 @@
     49.02002
    ],
    "texto": "",
-   "color": "#679759",
+   "color": "#4F7DBA",
    "estilo": "ficha",
    "etiqueta": "ninguna",
    "icono": "soldado",
@@ -1238,7 +1238,7 @@
     49
    ],
    "texto": "",
-   "color": "#679759",
+   "color": "#4F7DBA",
    "estilo": "ficha",
    "etiqueta": "ninguna",
    "icono": "soldado",
@@ -1777,7 +1777,7 @@
      40.05
     ]
    ],
-   "color": "#679759",
+   "color": "#4F7DBA",
    "grosor": 4,
    "discontinua": true,
    "flecha": true,
@@ -1805,7 +1805,7 @@
      40.24
     ]
    ],
-   "color": "#679759",
+   "color": "#4F7DBA",
    "grosor": 4,
    "discontinua": true,
    "flecha": true,
@@ -1843,7 +1843,7 @@
    "tipo": "pais",
    "nombre": "Estados Unidos",
    "iso": "Estados Unidos",
-   "color": "#679759",
+   "color": "#1F4B8E",
    "opacidad": 1,
    "borde": true,
    "pulso": false,
@@ -1868,7 +1868,7 @@
      48.3
     ]
    ],
-   "color": "#679759",
+   "color": "#4F7DBA",
    "grosor": 4,
    "discontinua": true,
    "flecha": true,
