@@ -34,6 +34,43 @@ const ALIAS_3D = Object.fromEntries([...bloqueAlias.matchAll(/'?([a-z0-9-]+)'?: 
 const clave3d = (k) => (REGISTRO.has(k) ? k : REGISTRO.has(ALIAS_3D[k]) ? ALIAS_3D[k] : null);
 if (REGISTRO.size < 20) throw new Error(`Solo leí ${REGISTRO.size} monumentos de src/hitos-registro.ts: ¿ha cambiado su formato?`);
 
+
+// País (nombre en español), continente para la galería de ciudades (src/galeria-ciudades.ts) y aspecto de la ciudad 3D
+// (paleta de fachadas, tejados y arbolado de src/ciudad3d.ts): paris (caliza y zinc), europa (piedra, ladrillo y pizarra),
+// mediterranea (estuco claro y teja), norteamerica (ladrillo, hormigón y vidrio), asia (hormigón blanco y vidrio),
+// arido (adobe, arenisca y encalado) y tropical (estuco de colores y chapa).
+const PAISES = {
+  JPN: ['Japón', 'Asia', 'asia'], KOR: ['Corea del Sur', 'Asia', 'asia'], PRK: ['Corea del Norte', 'Asia', 'asia'],
+  CHN: ['China', 'Asia', 'asia'], HKG: ['Hong Kong (China)', 'Asia', 'asia'], TWN: ['Taiwán', 'Asia', 'asia'],
+  SGP: ['Singapur', 'Asia', 'asia'], IDN: ['Indonesia', 'Asia', 'tropical'], THA: ['Tailandia', 'Asia', 'tropical'],
+  PHL: ['Filipinas', 'Asia', 'tropical'], MYS: ['Malasia', 'Asia', 'asia'], VNM: ['Vietnam', 'Asia', 'tropical'],
+  IND: ['India', 'Asia', 'tropical'], PAK: ['Pakistán', 'Asia', 'arido'], BGD: ['Bangladés', 'Asia', 'tropical'],
+  AFG: ['Afganistán', 'Asia', 'arido'], UZB: ['Uzbekistán', 'Asia', 'arido'], AZE: ['Azerbaiyán', 'Asia', 'arido'],
+  IRN: ['Irán', 'Oriente Medio', 'arido'], IRQ: ['Irak', 'Oriente Medio', 'arido'], SAU: ['Arabia Saudí', 'Oriente Medio', 'arido'],
+  ARE: ['Emiratos Árabes Unidos', 'Oriente Medio', 'arido'], QAT: ['Catar', 'Oriente Medio', 'arido'], KWT: ['Kuwait', 'Oriente Medio', 'arido'],
+  ISR: ['Israel', 'Oriente Medio', 'mediterranea'], LBN: ['Líbano', 'Oriente Medio', 'mediterranea'], SYR: ['Siria', 'Oriente Medio', 'arido'],
+  JOR: ['Jordania', 'Oriente Medio', 'arido'], TUR: ['Turquía', 'Oriente Medio', 'mediterranea'],
+  RUS: ['Rusia', 'Europa', 'europa'], UKR: ['Ucrania', 'Europa', 'europa'], BLR: ['Bielorrusia', 'Europa', 'europa'],
+  POL: ['Polonia', 'Europa', 'europa'], DEU: ['Alemania', 'Europa', 'europa'], CZE: ['Chequia', 'Europa', 'europa'],
+  AUT: ['Austria', 'Europa', 'europa'], HUN: ['Hungría', 'Europa', 'europa'], ROU: ['Rumanía', 'Europa', 'europa'],
+  SRB: ['Serbia', 'Europa', 'europa'], GRC: ['Grecia', 'Europa', 'mediterranea'], ITA: ['Italia', 'Europa', 'mediterranea'],
+  FRA: ['Francia', 'Europa', 'europa'], GBR: ['Reino Unido', 'Europa', 'europa'], IRL: ['Irlanda', 'Europa', 'europa'],
+  NLD: ['Países Bajos', 'Europa', 'europa'], BEL: ['Bélgica', 'Europa', 'europa'], CHE: ['Suiza', 'Europa', 'europa'],
+  ESP: ['España', 'Europa', 'mediterranea'], PRT: ['Portugal', 'Europa', 'mediterranea'], SWE: ['Suecia', 'Europa', 'europa'],
+  DNK: ['Dinamarca', 'Europa', 'europa'], FIN: ['Finlandia', 'Europa', 'europa'],
+  EGY: ['Egipto', 'África', 'arido'], NGA: ['Nigeria', 'África', 'tropical'], COD: ['R. D. del Congo', 'África', 'tropical'],
+  ZAF: ['Sudáfrica', 'África', 'norteamerica'], KEN: ['Kenia', 'África', 'tropical'], ETH: ['Etiopía', 'África', 'tropical'],
+  MAR: ['Marruecos', 'África', 'arido'], DZA: ['Argelia', 'África', 'mediterranea'], SDN: ['Sudán', 'África', 'arido'],
+  SEN: ['Senegal', 'África', 'tropical'],
+  USA: ['Estados Unidos', 'América del Norte', 'norteamerica'], CAN: ['Canadá', 'América del Norte', 'norteamerica'],
+  MEX: ['México', 'América Latina', 'tropical'], CUB: ['Cuba', 'América Latina', 'tropical'], COL: ['Colombia', 'América Latina', 'tropical'],
+  PER: ['Perú', 'América Latina', 'tropical'], VEN: ['Venezuela', 'América Latina', 'tropical'], CHL: ['Chile', 'América Latina', 'mediterranea'],
+  ARG: ['Argentina', 'América Latina', 'mediterranea'], BRA: ['Brasil', 'América Latina', 'tropical'],
+  AUS: ['Australia', 'Oceanía', 'norteamerica'], NZL: ['Nueva Zelanda', 'Oceanía', 'norteamerica'],
+};
+// Ciudades con aspecto propio (más reconocible que el de su país).
+const ASPECTO_CIUDAD = {paris: 'paris'};
+
 const errores = [];
 const avisos = [];
 const filas = [];
@@ -92,8 +129,13 @@ const salida = CIUDADES.map((c0) => {
   // monumento que identifica la ciudad); si no, sobre el centro. Inclinación 60° (el rango de la ciudad 3D, 55–65°).
   const foco = hitos.find((h) => h.clave3d && km(h.en, c.centro) < 4);
   const encuadre3d = {centro: foco ? foco.en : c.centro, zoom: 15, rumbo: c.rumbo, inclinacion: 60, foco: foco?.nombre ?? null};
+  const pais = PAISES[c.pais];
+  if (!pais) errores.push(`${c.nombre}: país ${c.pais} sin nombre ni continente en PAISES`);
   return {
     ...c,
+    pais_nombre: pais?.[0] ?? c.pais,
+    continente: pais?.[1] ?? 'Otros',
+    aspecto: ASPECTO_CIUDAD[c.id] ?? pais?.[2] ?? 'europa',
     hitos,
     encuadre3d,
     poblacion: f ? {valor: f.properties.pob, ambito: 'aglomeración urbana', fuente: 'Natural Earth 10m populated places (POP_MAX)',

@@ -12,6 +12,7 @@ import {modeloPara, precargarModelos} from './modelos3d';
 import {buscarPiezas, catalogo3d, piezaPorClave, type Pieza3d} from './catalogo3d';
 import {aplicarElementos, borrador, olvidarEstado, precargarGeometrias, precargarImagenes, registrarImagenes} from './capas';
 import {ATRIBUCION_CIUDAD, prepararCiudad3d} from './ciudad3d';
+import {capturarMiniaturaCiudad, iniciarGaleriaCiudades} from './galeria-ciudades';
 import {admitePlanoCiudad, ATRIBUCION, BANDOS, construirEstilo, escalaPuntos, fijarDetalleRelieve, NOMBRES_ESTILO, paletaDe, PALETAS, PALETAS_ATLAS, TIPOGRAFIAS} from './estilos';
 import {capturarHoja, capturarPNG, datosEnMapa, diagnosticar, exportarVideo, planosAmplios} from './exportar';
 import {aplicarOpticaPrevia, cargarFuentes, pintarDesenfoquePrevia, pintarOverlay} from './overlay';
@@ -147,7 +148,7 @@ map.addControl(new maplibregl.ScaleControl({unit: 'metric'}), 'top-left');
 // Profundidad de campo: se pinta en cada fotograma del mapa, justo después de dibujarlo (el búfer WebGL aún vale).
 const dof = $<HTMLCanvasElement>('dof');
 let ultimaDof = ''; // óptica con la que se pintó (pintarPrevia pide fotograma si cambia)
-map.on('render', () => pintarDesenfoquePrevia(dof, map.getCanvas(), p.opciones, p.estilo));
+map.on('render', () => pintarDesenfoquePrevia(dof, map.getCanvas(), p.opciones, p.estilo, {zoom: map.getZoom(), inclinacion: map.getPitch()}));
 
 let estiloCargando = Promise.resolve();
 // Número de la última recarga pedida: si llegan dos seguidas (dos casillas rápidas, o el estilo «luces», que espera a
@@ -1526,16 +1527,23 @@ void cargarCiudades().then((cs) => {
   selCiudad.disabled = true;
   $('ciudad-info').textContent = 'No pude cargar el catálogo de ciudades.';
 });
-/** Lleva el editor a la ciudad en el modo pedido: opciones del estilo, atribución de OSM y vuelo al encuadre. */
-const irACiudad = (c: Ciudad, modo: ModoCiudad) => {
+/**
+ * Lleva el editor a la ciudad en el modo pedido: opciones del estilo (con la paleta de la ciudad y, si se pide, de
+ * noche), atribución de OSM y vuelo al encuadre. La primera vez, guarda su miniatura para la pestaña Ciudades.
+ */
+const irACiudad = (c: Ciudad, modo: ModoCiudad, noche?: boolean) => {
   marcarModo(modo);
   selCiudad.value = c.id;
   const tres = modo === '3d';
   const plano = admitePlanoCiudad(p.estilo);
-  if (Boolean(p.opciones.ciudad3d) !== tres || (plano && !p.opciones.ciudad)) {
+  const nocheNueva = tres && noche !== undefined && Boolean(p.opciones.ciudadNoche) !== noche;
+  if (Boolean(p.opciones.ciudad3d) !== tres || (plano && !p.opciones.ciudad) || nocheNueva ||
+    (tres && c.aspecto && p.opciones.ciudadAspecto !== c.aspecto)) {
     cambio(() => {
       if (plano) p.opciones.ciudad = true;
       p.opciones.ciudad3d = tres;
+      if (c.aspecto) p.opciones.ciudadAspecto = c.aspecto;
+      if (tres && noche !== undefined) p.opciones.ciudadNoche = noche;
       // Los datos de OpenStreetMap piden atribución también en el vídeo.
       if (!/openstreetmap/i.test(p.fuente ?? '')) p.fuente = [p.fuente, CREDITO_CIUDAD].filter(Boolean).join(' · ');
     });
@@ -1544,6 +1552,7 @@ const irACiudad = (c: Ciudad, modo: ModoCiudad) => {
   }
   const v = vistaCiudad(c, modo);
   map.flyTo({center: v.centro, zoom: v.zoom + desfase(), bearing: v.rumbo, pitch: v.inclinacion, speed: 1.4, essential: true});
+  capturarMiniaturaCiudad(map, c, tres ? (p.opciones.ciudadNoche ? 'noche' : '3d') : '2d', v.centro);
   mostrarCiudad(c, modo);
 };
 /** Ciudad que pide quien carga el proyecto (el chat): manda sobre la que se deduce de la cámara. */
@@ -1956,11 +1965,16 @@ estiloCargando.then(() => irA(0));
 void asegurarRecursos();
 confirmar();
 // Pantalla de inicio: galería de escenarios y cola de renders (pestañas Escenarios | Editor | Renders).
-iniciarGaleria({abrir: (np, momento) => {
+const galeria = iniciarGaleria({abrir: (np, momento) => {
   // cargarProyecto conserva el cabezal (acotado a la duración): fijarlo antes deja la vista en ese segundo.
   if (momento != null) t = momento;
   cargarProyecto(np);
 }, avisar});
+// Pestaña Ciudades: cada tarjeta abre la ciudad en el editor como el selector de ciudad (irACiudad).
+iniciarGaleriaCiudades({abrir: (c, modo, noche) => {
+  galeria.mostrar('editor');
+  irACiudad(c, modo, noche);
+}});
 
 // ── Conexión con el chat de Claude (servidor local + conector MCP) ────────────────
 const reducirPNG = async (b: Blob, maxAncho: number) => {

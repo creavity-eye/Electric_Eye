@@ -1,0 +1,42 @@
+/* Pestaña «Ciudades» (src/galeria-ciudades.ts): tarjetas con el mismo papel, bordes y chips que los escenarios
+   (src/galeria.css), más la banderita, la población, los monumentos con insignia 3D y tres botones. */
+.ciu-buscar { width: 280px; max-width: 100%; padding: 7px 12px; border-radius: 99px; border: 1px solid var(--borde); background: var(--campo); color: var(--texto); font-size: 14px; }
+.ciu-buscar:focus { outline: 2px solid color-mix(in srgb, var(--acento) 45%, transparent); outline-offset: 1px; }
+.ciu-cuenta { font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ciu-filtros { display: flex; flex-wrap: wrap; gap: 6px; margin: -4px 0 18px; }
+.ciu-rejilla { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+
+/* Portada sin foto: retícula del atlas, banderita, nombre en serifa y coordenadas. */
+.ciu-mini { display: block; }
+.ciu-mini .ciu-bandera-grande { position: absolute; left: 50%; top: 22%; width: 34px; height: 34px; transform: translateX(-50%); }
+.ciu-portada-nombre {
+  position: absolute; left: 10%; right: 10%; top: 50%; text-align: center; font-family: Georgia, "Times New Roman", serif;
+  font-size: 22px; font-style: italic; color: color-mix(in srgb, var(--texto) 62%, transparent); line-height: 1.1;
+}
+.ciu-portada-coord {
+  position: absolute; left: 0; right: 0; bottom: 12px; text-align: center; font-size: 11px; letter-spacing: .08em;
+  color: color-mix(in srgb, var(--texto) 45%, transparent); font-variant-numeric: tabular-nums;
+}
+.ciu-mini:not(.sin-foto) .ciu-bandera-grande, .ciu-mini:not(.sin-foto) .ciu-portada-nombre, .ciu-mini:not(.sin-foto) .ciu-portada-coord { display: none; }
+.ciu-mini img[hidden] { display: none; }
+
+.ciu-pais { display: flex; align-items: center; gap: 7px; font-size: 13px; color: var(--texto); min-width: 0; }
+.ciu-pais span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ciu-bandera { width: 16px; height: 16px; flex: none; }
+.ciu-continente { color: var(--tenue); }
+.ciu-continente::before { content: "·"; margin-right: 7px; }
+.ciu-poblacion { margin: 0; font-size: 12px; color: var(--tenue); font-variant-numeric: tabular-nums; }
+.ciu-hitos { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
+.ciu-hito {
+  font-size: 11px; padding: 2px 8px; border-radius: 99px; border: 1px solid var(--borde); background: var(--panel2);
+  color: var(--tenue); white-space: nowrap; display: inline-flex; align-items: center; gap: 5px; max-width: 100%;
+  overflow: hidden; text-overflow: ellipsis;
+}
+.ciu-hito.con-3d { color: var(--texto); border-color: color-mix(in srgb, var(--acento) 45%, var(--borde)); background: color-mix(in srgb, var(--acento) 8%, var(--panel)); }
+.ciu-hito b { font-size: 9px; font-weight: 800; letter-spacing: .04em; color: #fff; background: var(--acento); border-radius: 3px; padding: 0 3px; line-height: 13px; }
+.ciu-acciones { gap: 6px; }
+.ciu-acciones button { padding: 7px 6px; font-size: 13px; }
+.ciu-noche { background: #1C2230; color: #F1E6CF; border-color: #1C2230; }
+.ciu-noche:hover { background: #283146; border-color: #283146; color: #FFF3DC; }
+.ciu-pie { margin: 22px 0 0; font-size: 12px; }
+@media (max-width: 900px) { .ciu-buscar { width: 100%; } }

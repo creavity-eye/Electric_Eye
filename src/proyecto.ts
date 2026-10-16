@@ -461,6 +461,13 @@ export type OpcionesEstilo = {
   ciudad3d?: boolean;
   /** Ciudad 3D de noche (ventanas encendidas, alumbrado). Sin él, de noche solo en los estilos «noche» y «luces». */
   ciudadNoche?: boolean;
+  /**
+   * Paleta de la ciudad 3D por región (src/ciudad3d.ts, AspectoCiudad): 'paris' (caliza y zinc), 'europa', 'mediterranea',
+   * 'norteamerica', 'asia', 'arido' o 'tropical'. La pone el catálogo al abrir una ciudad; sin él, 'europa'.
+   */
+  ciudadAspecto?: string;
+  /** Árboles 3D en parques y avenidas de la ciudad 3D (src/arboles3d.ts; por defecto, sí). */
+  arboles3d?: boolean;
   /** Monumentos 3D sobre la ciudad (por defecto, sí, los que tengan modelo). */
   hitos3d?: boolean;
   /** Monumentos que no se ponen (claves de src/hitos3d.ts, p. ej. ['torre-eiffel']): queda el edificio de OSM. */

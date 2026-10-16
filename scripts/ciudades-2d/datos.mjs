@@ -25,7 +25,7 @@ export const CIUDADES = [
   C('tokio', 'Tokio', 'Tokyo', 'JPN', [139.7671, 35.6812], 12, 0, 55, [
     H('tokyo-skytree', 'Tokyo Skytree', 139.8107, 35.7101, 634),
     H('torre-tokio', 'Torre de Tokio', 139.7454, 35.6586, 333),
-    H('palacio-imperial-tokio', 'Palacio Imperial', 139.7528, 35.6852),
+    H('palacio-imperial-tokio', 'Palacio Imperial (Nijūbashi)', 139.7505, 35.6800, null, 80), // el puente Nijūbashi, el mismo punto que src/hitos-registro.ts
     H('cruce-shibuya', 'Cruce de Shibuya', 139.7005, 35.6595),
     H('senso-ji', 'Templo Sensō-ji', 139.7967, 35.7148),
     H('gobierno-metropolitano-tokio', 'Edificio del Gobierno Metropolitano', 139.6917, 35.6896, 243),

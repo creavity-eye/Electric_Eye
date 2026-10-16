@@ -114,6 +114,35 @@ const lenteAtlas = (ctx: CanvasRenderingContext2D, w: number, h: number, s: numb
  * `serie`: prefijo de los lienzos de trabajo (la vista previa y el vídeo tienen tamaños distintos y no se los quitan).
  * Los bordes se amplían repitiendo la última fila y columna: nada de reflejos ni de mezcla con transparente.
  */
+/** Encuadre del mapa en el fotograma (para la óptica de la ciudad 3D). */
+export type VistaOptica = {zoom: number; inclinacion: number; ciudad3d?: boolean};
+
+/**
+ * Óptica a escala de calle: con la ciudad 3D a partir de z12,5 la profundidad de campo del atlas baja al 30 % (a escala
+ * de país es la firma del estilo; sobre una ciudad hace de «maqueta» y lava el primer plano) y, con la cámara muy
+ * inclinada, una bruma de lejanía suave solo arriba, en el horizonte. Devuelve el factor de la profundidad de campo.
+ */
+const factorCiudad = (o: OpcionesEstilo, v?: VistaOptica) => {
+  if (!v || !(v.ciudad3d ?? o.ciudad3d)) return 1;
+  const k = Math.min(1, Math.max(0, (v.zoom - 12.5) / 1.2));
+  return 1 - 0.7 * k;
+};
+const brumaCiudad = (ctx: CanvasRenderingContext2D, w: number, h: number, o: OpcionesEstilo, v?: VistaOptica, estilo?: EstiloId) => {
+  if (!v || !(v.ciudad3d ?? o.ciudad3d) || v.zoom < 12.5) return;
+  const fuerza = Math.min(1, Math.max(0, (v.inclinacion - 52) / 22)) * Math.min(1, (v.zoom - 12.5) / 1.2);
+  if (fuerza <= 0) return;
+  const noche = o.ciudadNoche ?? (estilo === 'noche' || estilo === 'luces');
+  const [r, g, b] = noche ? [14, 18, 28] : [232, 228, 220];
+  const grad = ctx.createLinearGradient(0, 0, 0, h * 0.3);
+  grad.addColorStop(0, `rgba(${r},${g},${b},${0.42 * fuerza})`);
+  grad.addColorStop(0.45, `rgba(${r},${g},${b},${0.14 * fuerza})`);
+  grad.addColorStop(1, `rgba(${r},${g},${b},0)`);
+  ctx.save();
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, w, h * 0.3);
+  ctx.restore();
+};
+
 const profundidadDeCampo = (ctx: CanvasRenderingContext2D, w: number, h: number, d: number, estilo?: EstiloId,
   src: CanvasImageSource = ctx.canvas, serie = '') => {
   if (d <= 0) return;
@@ -150,6 +179,7 @@ const profundidadDeCampo = (ctx: CanvasRenderingContext2D, w: number, h: number,
  */
 export const componerMapa = (
   ctx: CanvasRenderingContext2D, fuente: CanvasImageSource, w: number, h: number, o: OpcionesEstilo, estilo?: EstiloId,
+  vista?: VistaOptica,
 ) => {
   const e = o.etalonaje ?? 0;
   ctx.save();
@@ -159,7 +189,8 @@ export const componerMapa = (
   ctx.imageSmoothingQuality = 'high'; // el mapa puede venir al doble de resolución (supermuestreo)
   ctx.drawImage(fuente, 0, 0, w, h);
   ctx.restore();
-  profundidadDeCampo(ctx, w, h, o.desenfoque ?? 0, estilo);
+  profundidadDeCampo(ctx, w, h, (o.desenfoque ?? 0) * factorCiudad(o, vista), estilo);
+  brumaCiudad(ctx, w, h, o, vista, estilo);
   if (e > 0) {
     ctx.save();
     ctx.globalCompositeOperation = 'screen';
@@ -194,9 +225,11 @@ const MAX_PX_DOF_PREVIA = 1.2e6;
  * del mapa a partir de su lienzo WebGL. Hay que llamarla en el evento 'render' del mapa (el búfer aún es válido).
  * El lienzo solo lleva las capas desenfocadas (transparente donde el mapa está nítido).
  */
-export const pintarDesenfoquePrevia = (dof: HTMLCanvasElement, fuente: HTMLCanvasElement, o: OpcionesEstilo, estilo?: EstiloId) => {
-  const d = o.desenfoque ?? 0;
-  if (d <= 0 || !fuente.width || !fuente.height) {
+export const pintarDesenfoquePrevia = (dof: HTMLCanvasElement, fuente: HTMLCanvasElement, o: OpcionesEstilo, estilo?: EstiloId,
+  vista?: VistaOptica) => {
+  const d = (o.desenfoque ?? 0) * factorCiudad(o, vista);
+  const bruma = Boolean(vista && (vista.ciudad3d ?? o.ciudad3d) && vista.zoom >= 12.5 && vista.inclinacion > 52);
+  if ((d <= 0 && !bruma) || !fuente.width || !fuente.height) {
     if (dof.width) dof.width = 0; // libera la memoria y no tapa nada
     return;
   }
@@ -210,6 +243,7 @@ export const pintarDesenfoquePrevia = (dof: HTMLCanvasElement, fuente: HTMLCanva
   const ctx = dof.getContext('2d')!;
   ctx.clearRect(0, 0, w, h);
   profundidadDeCampo(ctx, w, h, d, estilo, fuente, 'previa-');
+  brumaCiudad(ctx, w, h, o, vista, estilo);
 };
 
 /**
