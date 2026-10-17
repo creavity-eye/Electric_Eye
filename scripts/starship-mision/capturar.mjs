@@ -56,21 +56,21 @@ const HOJAS = {
     {t: 1.6, sigue: 'pad', hmira: 2.6, z: 11.3, r: -25, i: 72, tit: '1 · Encendido', sub: 'T−0:01 · 33 Raptor, resplandor en el suelo; la nube sale bajo la mesa'},
     {t: 6.2, sigue: 'pad', hmira: 7.5, z: 10.5, r: -25, i: 70, tit: '2 · Despegue', sub: 'T+0:18 · núcleo blanco, llama y diamantes; la nube rueda con el viento'},
   ]},
-  // A 70 km de altura la cámara del mapa (que mira al suelo desde 1,5 pantallas) no puede acercarse: la separación y el
-  // reingreso salen del banco 3D (mismo efecto, cielo pintado); lo demás, del editor.
-  separacion: {titulo: 'Starship · Max-Q (editor) y separación en caliente (banco 3D)', paneles: [
-    {t: 9.3, sigue: 'nave', z: 9.4, r: -20, i: 58, tit: '1 · Max-Q', sub: 'T+1:03 · ~13 km · cono de condensación alrededor de la pila'},
-    {banco: '?vista=cerca&t=17.35&mira=anillo&d=30000&az=-65&el=6&cielo=alto&w=1920&h=1080', tit: '2 · Separación en caliente',
-      sub: 'T+2:46 · ~67 km · destello y anillo de humo; el propulsor gira para volver'},
+  // A 70 km de altura, la cámara de seguimiento del editor (seguir: la toma mira al vehículo a su altitud, src/camara.ts):
+  // la separación, el regreso y el reingreso salen del editor real con el mapa debajo, no del banco.
+  separacion: {titulo: 'Starship · Max-Q, separación en caliente y regreso del propulsor (editor; 2 y 3 con la cámara de seguimiento)', paneles: [
+    {t: 9.3, sigue: 'nave', z: 9.4, r: -20, i: 58, tit: '1 · Max-Q', sub: 'T+1:03 · ~13 km · cono de condensación'},
+    {t: 17.25, seguir: 'starship', z: 11.75, r: -30, i: 62, tit: '2 · Separación en caliente', sub: 'T+2:46 · ~67 km · el anillo brilla; destello'},
+    {t: 20.4, seguir: 'propulsor', z: 11.6, r: -45, i: 60, tit: '3 · Encendido de vuelta', sub: 'T+3:02 · ~76 km · Super Heavy enciende hacia la costa'},
   ]},
   captura: {titulo: 'Super Heavy · regreso y captura por la torre (editor, primer plano)', paneles: [
     {t: 29.6, sigue: 'pad', hmira: 3.2, z: 11.0, r: -30, i: 72, tit: '1 · Encendido de aterrizaje', sub: 'T+6:38 · cae de cola hacia la torre; los palillos esperan abiertos'},
     {t: 31.9, sigue: 'pad', hmira: 2.8, z: 11.4, r: -30, i: 72, tit: '2 · Captura', sub: 'T+6:50 · los palillos se cierran bajo las aletas de rejilla'},
   ]},
-  reingreso: {titulo: 'Starship · reingreso con plasma (banco 3D) y amerizaje en el Índico (editor)', paneles: [
-    {banco: '?vista=cerca&t=48&mira=nave&d=15000&az=25&el=12&cielo=espacio&mar=1&w=1920&h=1080', tit: '1 · Reingreso',
-      sub: 'T+52 min · ~74 km · de panza, plasma rosa y estela ionizada'},
-    {t: 60.3, sigue: 'nave', sinLift: true, z: 10.6, r: 10, i: 65, tit: '2 · Amerizaje', sub: 'T+1:05:40 · salpicadura, anillo de espuma y explosión al volcar'},
+  reingreso: {titulo: 'Starship · reingreso con plasma y amerizaje en el Índico (editor; 1 y 2 con la cámara de seguimiento)', paneles: [
+    {t: 48, seguir: 'starship', z: 12.3, r: 40, i: 60, tit: '1 · Reingreso', sub: 'T+52 min · ~70 km · de panza, plasma y estela ionizada'},
+    {t: 55.8, seguir: 'starship', z: 12.3, r: 25, i: 58, tit: '2 · Giro y encendido', sub: 'T+1:04:43 · de panza a vertical; enciende 3 Raptor'},
+    {t: 60.3, sigue: 'nave', sinLift: true, z: 10.6, r: 10, i: 65, tit: '3 · Amerizaje', sub: 'T+1:05:40 · salpicadura y explosión al volcar'},
   ]},
 };
 
@@ -88,7 +88,7 @@ const fotografiar = async (paneles, prefijo) => {
       fotos.push({...p, archivo});
       continue;
     }
-    const c = p.centro ?? await pag.evaluate(async ([p, origen]) => {
+    const c = p.seguir ? [0, 0] : p.centro ?? await pag.evaluate(async ([p, origen]) => {
       const m = await import('/src/mision-starship.ts');
       const pos = m.posicionMision(origen, 97.6, p.t);
       const [lon, lat, alt] = p.sigue === 'pad' ? [origen[0], origen[1], p.hmira ?? 0] : pos[p.sigue];
@@ -106,7 +106,7 @@ const fotografiar = async (paneles, prefijo) => {
     }, [p, STARBASE]);
     // Sin desenfoque de profundidad: en estas hojas se juzga la lectura de placas y rótulos en todo el cuadro.
     const proyecto = {nombre: 'Misión Starship', ancho: 1920, alto: 1080, fps: 30, duracion: 66, estilo: 'atlas', opciones: {desenfoque: 0},
-      camara: [{t: 0, centro: c, zoom: p.z, rumbo: p.r, inclinacion: p.i}],
+      camara: [{t: 0, centro: c, zoom: p.z, rumbo: p.r, inclinacion: p.i, ...(p.seguir ? {seguir: p.seguir} : {})}],
       elementos: [{tipo: 'lanzamiento', modelo: 'starship', origen: STARBASE, desde: 0}]};
     const t0 = Date.now();
     const d = await pag.evaluate(async ([pr, t]) => {
@@ -172,7 +172,8 @@ if (modo === 'cerca') {
   const solo = process.argv[3]?.split(',');
   for (const [k, h] of Object.entries(HOJAS)) {
     if (solo && !solo.includes(k)) continue;
-    await componer(await fotografiar(h.paneles, `cerca-${k}`), 2, 960, 540, h.titulo, `docs/img/starship-mision-${k}.jpg`);
+    const cols = h.paneles.length;
+    await componer(await fotografiar(h.paneles, `cerca-${k}`), cols, 960, 540, h.titulo, `docs/img/starship-mision-${k}.jpg`);
   }
 } else if (modo === 'modelo') {
   // Hoja de detalle de los modelos (scripts/starship-mision/modelo.ts).

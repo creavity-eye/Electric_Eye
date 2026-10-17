@@ -44,7 +44,7 @@ vistas previas, la exporta en segundo plano y pasa un control de calidad al víd
 - **100 ciudades en 2D y 3D** y pestaña **Ciudades**: «plano de París» o «Tokio en 3D» bajan del atlas a las calles
   reales, con la ciudad 3D profesional (fachadas por región, árboles, muelles y monumentos) ([Ciudades](#ciudades)).
 - **Misión de Starship completa** a escala de mapa: despegue, separación en caliente, captura por la torre, reingreso y
-  amerizaje ([Starship](#starship)).
+  amerizaje, con **cámara de seguimiento** a la altitud del vehículo y un vídeo de 30 s ([Starship](#starship)).
 - **Ataques e interceptación**: balístico, crucero, impacto y Cúpula de Hierro con sus Tamir, con un vídeo nuevo del
   ataque de Irán a Israel renderizado por el propio motor ([Ataques e interceptación](#ataques-e-interceptación)).
 - **13 escenarios listos para abrir**, en 16:9 y 9:16, con dos nuevos: *La Guerra Fría, 1991* y *La Unión Soviética,
@@ -471,28 +471,25 @@ cualquier `.glb` (ver [Modelos propios](#modelos-3d-propios)).
 
 Elemento **`lanzamiento`**: la misión completa de Starship a escala de mapa, con fases que se pueden quitar o mover
 (despegue, Max-Q, separación en caliente, captura del propulsor por la torre, órbita, reingreso y amerizaje) y
-telemetría junto a cada vehículo.
+telemetría junto a cada vehículo. Con la **cámara de seguimiento** (`seguir: 'starship' | 'propulsor'` en una toma, o el
+plano `seguir_vehiculo` desde el chat) la cámara va con el vehículo a su altitud y el mapa queda debajo: la separación a
+67 km y el reingreso a 70 km se ven de cerca en el propio editor y en el vídeo.
+
+<img src="docs/img/starship-mision.gif" alt="Misión de Starship en 30 s: despegue, Max-Q, separación, captura, órbita, reingreso y amerizaje" width="100%">
+
+<sub>30 s a 1280 × 720 con el motor del render ([MP4](docs/video/starship-mision.mp4); `node scripts/starship-mision/video.mjs`).</sub>
 
 <img src="docs/img/starship-mision-mapa.jpg" alt="Misión de Starship a escala de mapa en nueve planos" width="100%">
 
-<table>
-<tr>
-<td width="50%"><img src="docs/img/starship-mision-despegue.jpg" alt="Despegue de Starship"></td>
-<td width="50%"><img src="docs/img/starship-mision-captura.jpg" alt="Captura de Super Heavy por la torre"></td>
-</tr>
-<tr>
-<td align="center"><sub>Encendido y despegue: nube de lanzamiento y torre con palillos</sub></td>
-<td align="center"><sub>Super Heavy vuelve y la torre lo atrapa</sub></td>
-</tr>
-<tr>
-<td><img src="docs/img/starship-mision-separacion.jpg" alt="Max-Q y separación en caliente"></td>
-<td><img src="docs/img/starship-mision-reingreso.jpg" alt="Reingreso y amerizaje"></td>
-</tr>
-<tr>
-<td align="center"><sub>Max-Q y separación en caliente</sub></td>
-<td align="center"><sub>Reingreso con plasma y amerizaje en el Índico</sub></td>
-</tr>
-</table>
+<img src="docs/img/starship-mision-despegue.jpg" alt="Despegue de Starship: la llama sale de la nube" width="100%">
+<img src="docs/img/starship-mision-separacion.jpg" alt="Max-Q, separación en caliente y encendido de vuelta con la cámara de seguimiento" width="100%">
+<img src="docs/img/starship-mision-captura.jpg" alt="Super Heavy vuelve y la torre lo atrapa" width="100%">
+<img src="docs/img/starship-mision-reingreso.jpg" alt="Reingreso con plasma, giro final y amerizaje en el Índico" width="100%">
+
+<sub>Todos los planos salen del editor real. Detalle de los modelos (losetas hexagonales, alerones con bisagra, 33 Raptor
+con faldón y copas, aletas de rejilla, anillo de separación en caliente con ventanas, palillos con raíles):</sub>
+
+<img src="docs/img/starship-mision-modelos.jpg" alt="Detalle de Starship, Super Heavy y la torre de lanzamiento" width="100%">
 
 ### Ciudades
 

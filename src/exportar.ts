@@ -114,7 +114,10 @@ const fijarNivelDeDetalle = (estilo: maplibregl.StyleSpecification, p: Proyecto,
   const zMax = Math.max(...rangos.map((r) => r[1])) + desfase;
   const limite = (atras: number, tope: number) => Math.max(0, Math.min(tope, Math.max(Math.floor(zMin), Math.floor(zMax) - atras)));
   if (fuentes['relieve-fijo']) fuentes['relieve-fijo'].maxzoom = limite(2, 7);
-  for (const id of ['ne-paises', 'ne-batimetria', 'ne-fronteras']) {
+  // Con la cámara de seguimiento el mar también: a 70 km de altura el agua se ve de lejos, con cientos de teselas
+  // pequeñas del nivel del vehículo, y se veían las juntas de sus rellenos (una cuadrícula sobre el océano).
+  const seguidas = p.camara.some((k) => k.seguir);
+  for (const id of ['ne-paises', 'ne-batimetria', 'ne-fronteras', ...(seguidas ? ['ne-oceano', 'ne-terrazas', 'ne-lagos'] : [])]) {
     if (fuentes[id]) fuentes[id].maxzoom = limite(3, 14);
   }
   if (!det) return null;

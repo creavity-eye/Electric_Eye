@@ -3,6 +3,33 @@
 Electric Eye se actualiza solo (el icono hace `git pull` al abrirse). Aquí está lo que ha ido cambiando, de lo más
 reciente a lo más antiguo.
 
+## 2026-10-17 · Starship terminada: cámara de seguimiento, primeros planos en el editor y vídeo
+
+- **Cámara de seguimiento** («chase cam», `src/camara.ts`): una toma con `seguir: 'starship' | 'propulsor'` (o
+  `camara: 'seguir', objetivo: …`; en el inspector, «Cámara: sigue a Starship / a Super Heavy») hace que todo su plano
+  mire al vehículo a su altitud, con el zoom, el rumbo y la inclinación de las tomas. Usa la elevación del centro de
+  MapLibre (el centro deja de pegarse al suelo), es una función del tiempo (vista previa y vídeo, el mismo fotograma) y
+  el nivel de detalle del relieve se fija con el zoom del suelo, no con el del vehículo (sin juntas de teselas). En el
+  chat: plano `seguir_vehiculo` de `planos_de_camara` o `seguir` en `poner_camara`; `revisar_proyecto` avisa de una
+  cámara que sigue a un lanzamiento que no existe y cuenta el reingreso seguido de cerca como plano del Índico.
+- **Primeros planos desde el editor real**: separación en caliente (~67 km), encendido de vuelta del propulsor,
+  reingreso con plasma (~70 km) y giro final, con el mapa debajo (antes salían del banco 3D sin mapa). Hojas
+  `docs/img/starship-mision-{despegue,separacion,captura,reingreso}.jpg`.
+- **Despegue**: la nube se abre alrededor del chorro (hueco que crece hacia abajo, del largo de la llama) y su borde se
+  tiñe del fuego: la llama se ve salir de la nube en vez de perderse en ella.
+- **Lectura**: placas de telemetría junto a la silueta del vehículo (no encima) en los primeros planos; placas e hitos
+  siempre dentro del cuadro y fuera de la franja de abajo (la de los textos del proyecto). De cerca no se pinta la
+  franja de plasma de escala de mapa y la estela ionizada arranca sin aro; el filo de la cáscara de plasma se difumina.
+- **Modelos** (`src/modelos-nuevos.ts`, hoja `docs/img/starship-mision-modelos.jpg`): Raptor con labio, interior
+  tostado y bota térmica en los 13 centrales; los 20 exteriores en sus copas; faldón con largueros, labio y rejillas;
+  escudo de motores con juntas; aletas de rejilla en celosía de chapas cruzadas con su actuador; anillo de separación en
+  caliente con 24 montantes y ventanas huecas que brillan durante la separación; pernos de captura; alerones con
+  bisagra, carenado, herrajes y losetas hexagonales, que se mueven en el reingreso y se pliegan en el giro final; torre
+  con raíles del carro, cabrestantes y cables, raíles de captura con carros amortiguadores y cilindros hidráulicos en
+  los palillos.
+- **Vídeo de 30 s** de la misión completa con el motor del render (`scripts/starship-mision/video.mjs`):
+  `docs/video/starship-mision.mp4` y `docs/img/starship-mision.gif` en el README.
+
 ## 2026-10-17 · Prueba de todo el catálogo en el editor
 
 - **Las 427 piezas, una a una en el editor** (`scripts/qa-catalogo/`): construcción sin errores ni NaN, tamaño frente a

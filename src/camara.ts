@@ -53,8 +53,11 @@ export const zoomSuelo = (v: Vista) => {
   if (!v.elevacion) return v.zoom;
   const mpp = (40075016.686 * Math.cos((v.centro[1] * Math.PI) / 180)) / (512 * 2 ** v.zoom);
   const D = (0.5 / Math.tan((CAMPO_VERTICAL * Math.PI) / 360)) * ALTO_REFERENCIA * mpp;
-  const suelo = D + v.elevacion / Math.max(0.25, Math.cos((v.inclinacion * Math.PI) / 180));
-  return v.zoom - Math.log2(suelo / D);
+  // El suelo del borde de arriba del cuadro (el rayo más tendido), no el del centro: el render pide un solo nivel de
+  // relieve para todo el cuadro, y con el del centro las teselas del fondo salían diminutas y se veían sus juntas.
+  const rayo = Math.min(80, v.inclinacion + CAMPO_VERTICAL / 2);
+  const suelo = D + v.elevacion / Math.max(0.17, Math.cos((rayo * Math.PI) / 180));
+  return v.zoom - Math.log2(suelo / D) - 0.5;
 };
 
 /** Inclinación de los planos de CaspianReport (elipse de los puntos de ciudad: 56–61°). */

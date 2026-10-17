@@ -786,7 +786,12 @@ function renderInspector() {
       fila(cNum('Rumbo', k.rumbo, (n) => (k.rumbo = n), {paso: 1}), cSelect('Curva hacia aquí', k.curva, [['suave', 'Suave'], ['crucero', 'Crucero (ritmo fijo)'], ['lineal', 'Lineal'], ['entrada', 'Acelera'], ['salida', 'Frena']], (v) => (k.curva = v))),
       cCheck('Vuelo: alejar a mitad de trayecto', k.vuelo, (b) => (k.vuelo = b)),
       cCheck('Corte: empieza un plano nuevo (salta aquí sin viajar)', Boolean(k.corte), (b) => (k.corte = b || undefined)),
-      el('p', {className: 'ayuda', textContent: `Centro: ${k.centro[0].toFixed(4)}, ${k.centro[1].toFixed(4)}`}),
+      // Cámara de seguimiento (src/camara.ts): en la primera toma del plano, todo el plano mira al vehículo a su altitud.
+      ...(p.elementos.some((e) => e.tipo === 'ataque' && e.modo === 'lanzamiento') ? [cSelect('Cámara', k.seguir ?? 'libre',
+        [['libre', 'Libre (centro de la toma)'], ['starship', 'Sigue a Starship'], ['propulsor', 'Sigue a Super Heavy']],
+        (v) => (k.seguir = v === 'libre' ? undefined : v))] : []),
+      el('p', {className: 'ayuda', textContent: k.seguir ? 'Centro: el del vehículo (a su altitud), en todo el plano.'
+        : `Centro: ${k.centro[0].toFixed(4)}, ${k.centro[1].toFixed(4)}`}),
     );
     const aviso = avisoPlanos();
     if (aviso) ins.append(el('p', {className: 'ayuda aviso-plano', textContent: `⚠ ${aviso}`}));
