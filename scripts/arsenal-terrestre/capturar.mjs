@@ -12,7 +12,7 @@ const img = (n) => join(raiz, 'docs', 'img', n);
 const trabajos = process.argv[2] ? [[process.argv[2], process.argv[3] ?? join(raiz, '.tmp', 'prueba.jpg')]] : [
   ['vista=catalogo', img('arsenal-terrestre-paises.jpg')],
   ['vista=detalle&piezas=archer,krab&paises=SWE,POL&giro=-2.25&dist=0.95', img('arsenal-terrestre-paises-detalle-obuses.jpg')],
-  ['vista=detalle&piezas=chunmoo,tos-1a&paises=KOR,RUS&giro=-2.25&dist=1.0', img('arsenal-terrestre-paises-detalle-lanzacohetes.jpg')],
+  ['vista=detalle&piezas=chunmoo,tos-1a&paises=KOR,RUS&giro=0.75&dist=1.0', img('arsenal-terrestre-paises-detalle-lanzacohetes.jpg')],
   ['vista=detalle&piezas=vt-4,cv90&paises=THA,SWE&giro=-2.0&dist=0.95', img('arsenal-terrestre-paises-detalle-vt4-cv90.jpg')],
 ];
 
