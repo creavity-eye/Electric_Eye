@@ -32,9 +32,9 @@ Orden = prioridad. `qa-catalogo` siempre la última.
 | `combate-ciudad` | Efectos de combate en ciudades 3D | ✅ | | b6cca55 combate urbano: impacto en fachada, incendio, humo con viento, salvas Cúpula/Patriot |
 | `bases-militares` | Bases militares reales con fuente | ✅ | | 59945aa (1 806 bases Wikidata CC0, iconos por tipo y bandera del operador, buscar_bases) |
 | `monumentos-mas` | Un monumento 3D por cada una de las 100 ciudades | 🔄 | a58cb36cf1a3e2faf | adelantada (sonnet) |
-| `exportar-4k-reel` | 4K/60 fps y formatos de reel vertical | 🔄 | aeafa3fd806c5d8ab | adelantada (sonnet) |
+| `exportar-4k-reel` | 4K/60 fps y formatos de reel vertical | ✅ | | dcfb226 (4K/60 con nivel AVC 5.2, reel 9:16 4K, zonas seguras, leyenda fuera del foco en vertical) |
 | `rutas-infra` | Rutas marítimas, oleoductos y cables submarinos | ✅ | | 91fb638 (510 cables, 1 813 ductos, 9 estrechos, buscar_infraestructura; cables sustituidos por OSM/ODbL en fuentes-libres) |
-| `frente-ucrania` | Frente de Ucrania: recuperar (DeepStateMap, decisión del usuario) y búsqueda exhaustiva de fuente libre | ⏳ | | en cuanto se libere un hueco (agente propio) |
+| `frente-ucrania` | Frente de Ucrania: recuperar (DeepStateMap, decisión del usuario) y búsqueda exhaustiva de fuente libre | 🔄 | abcc64c2b47fc0659 | agente propio (sonnet) |
 | `qa-catalogo-2` | Repetir la prueba final del catálogo + README con lo nuevo | ⏳ | | siempre la última |
 
 
