@@ -30,8 +30,10 @@ vistas previas, la exporta en segundo plano y pasa un control de calidad al víd
 - **Catálogo 3D único de 274 piezas**: arsenal por país (aviones, blindados, buques, misiles y defensas con la pintura
   de quien los usa), 60 monumentos en su sitio, economía civil y un kit urbano de 49 piezas. Se piden por su nombre en
   el chat ([Catálogo 3D](#catálogo-3d) · [cuadro completo](docs/CATALOGO-3D.md)).
-- **100 ciudades en 2D y 3D**: «plano de París» o «Tokio en 3D» bajan del atlas a las calles reales
-  ([Ciudades](#ciudades)).
+- **100 ciudades en 2D y 3D** y pestaña **Ciudades**: «plano de París» o «Tokio en 3D» bajan del atlas a las calles
+  reales, con la ciudad 3D profesional (fachadas por región, árboles, muelles y monumentos) ([Ciudades](#ciudades)).
+- **Misión de Starship completa** a escala de mapa: despegue, separación en caliente, captura por la torre, reingreso y
+  amerizaje ([Starship](#starship)).
 - **Ataques e interceptación**: balístico, crucero, impacto y Cúpula de Hierro con sus Tamir, con un vídeo nuevo del
   ataque de Irán a Israel renderizado por el propio motor ([Ataques e interceptación](#ataques-e-interceptación)).
 - **13 escenarios listos para abrir**, en 16:9 y 9:16, con dos nuevos: *La Guerra Fría, 1991* y *La Unión Soviética,
@@ -368,6 +370,33 @@ cualquier `.glb` (ver [Modelos propios](#modelos-3d-propios)).
 </tr>
 </table>
 
+### Starship
+
+Elemento **`lanzamiento`**: la misión completa de Starship a escala de mapa, con fases que se pueden quitar o mover
+(despegue, Max-Q, separación en caliente, captura del propulsor por la torre, órbita, reingreso y amerizaje) y
+telemetría junto a cada vehículo.
+
+<img src="docs/img/starship-mision-mapa.jpg" alt="Misión de Starship a escala de mapa en nueve planos" width="100%">
+
+<table>
+<tr>
+<td width="50%"><img src="docs/img/starship-mision-despegue.jpg" alt="Despegue de Starship"></td>
+<td width="50%"><img src="docs/img/starship-mision-captura.jpg" alt="Captura de Super Heavy por la torre"></td>
+</tr>
+<tr>
+<td align="center"><sub>Encendido y despegue: nube de lanzamiento y torre con palillos</sub></td>
+<td align="center"><sub>Super Heavy vuelve y la torre lo atrapa</sub></td>
+</tr>
+<tr>
+<td><img src="docs/img/starship-mision-separacion.jpg" alt="Max-Q y separación en caliente"></td>
+<td><img src="docs/img/starship-mision-reingreso.jpg" alt="Reingreso y amerizaje"></td>
+</tr>
+<tr>
+<td align="center"><sub>Max-Q y separación en caliente</sub></td>
+<td align="center"><sub>Reingreso con plasma y amerizaje en el Índico</sub></td>
+</tr>
+</table>
+
 ### Ciudades
 
 **100 ciudades** con encuadre recomendado, 452 hitos y sus puentes. «Plano de París» pasa del atlas a las calles
@@ -387,17 +416,33 @@ de calle.
 <td align="center"><sub>Plano 2D: calles, río, parques y puentes</sub></td>
 <td align="center"><sub>Plano 2D de noche</sub></td>
 </tr>
+</table>
+
+**Ciudad 3D profesional**: fachadas, tejados y alturas con la paleta de cada región, calles con acera y marcas,
+plazas, agua con muelles, árboles en parques y avenidas, y monumentos con su halo de luz.
+
+<table>
 <tr>
-<td><img src="docs/img/ciudades-3d-dia.jpg" alt="Ciudad 3D de día"></td>
-<td><img src="docs/img/ciudades-3d-noche.jpg" alt="Ciudad 3D de noche"></td>
-<td><img src="docs/img/ciudades-2d-3d-z15.jpg" alt="Plano 2D y ciudad 3D juntos"></td>
+<td width="50%"><img src="docs/img/ciudad-pro-antes-paris.jpg" alt="París en 3D, antes"></td>
+<td width="50%"><img src="docs/img/ciudad-pro-paris.jpg" alt="París en 3D, ahora"></td>
 </tr>
 <tr>
-<td align="center"><sub>Ciudad 3D de día</sub></td>
-<td align="center"><sub>Ciudad 3D de noche</sub></td>
-<td align="center"><sub>Plano 2D y ciudad 3D a escala de calle</sub></td>
+<td align="center"><sub>París, antes: bloques lisos</sub></td>
+<td align="center"><sub>París, ahora: tejados de zinc, árboles, Campo de Marte y Torre Eiffel</sub></td>
+</tr>
+<tr>
+<td><img src="docs/img/ciudad-pro-florencia.jpg" alt="Florencia en 3D"></td>
+<td><img src="docs/img/ciudad-pro-paris-noche.jpg" alt="París en 3D de noche"></td>
+</tr>
+<tr>
+<td align="center"><sub>Florencia: tejas, el Arno y sus puentes</sub></td>
+<td align="center"><sub>París de noche</sub></td>
 </tr>
 </table>
+
+<img src="docs/img/ciudad-pro-galeria.jpg" alt="Pestaña Ciudades del editor" width="100%">
+
+<p align="center"><sub>Pestaña <b>Ciudades</b>: las 100 ciudades con bandera, población y monumentos; cada una se abre en Plano 2D, 3D o 3D de noche.</sub></p>
 
 **60 monumentos** en su posición real, que se encienden con la ciudad 3D:
 

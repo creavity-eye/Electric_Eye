@@ -16,15 +16,46 @@ reciente a lo más antiguo.
   encienden con la ciudad 3D.
 - **Kit urbano**: 49 piezas para escenas a pie de calle (viviendas por región, calles, cruces, puentes, mobiliario,
   equipamientos y tráfico ligero), con imágenes de día y de noche.
-- **Ciudades en 2D y 3D**: 100 ciudades con plano de calles de OpenStreetMap y ciudad 3D con sus monumentos.
+- **Ciudades en 2D y 3D**: 100 ciudades con plano de calles de OpenStreetMap y ciudad 3D con sus monumentos; en el
+  README, la ciudad 3D profesional (Florencia, París, Nueva York, de día y de noche) y la pestaña Ciudades.
 - **Piezas básicas mejoradas**: crucero, terminal de contenedores, grúa pórtico, plataforma petrolera, locomotora,
   metanero, silos, ambulancia y lanzamiento de Starship, con el detalle que se ve al acercar la cámara.
 - **README visual**: sección *Catálogo 3D* con rejillas de imágenes (arsenal, ataques e interceptación, economía
-  civil, ciudades, monumentos y kit urbano), un GIF con el giro de seis piezas emblemáticas
-  (`scripts/catalogo-3d/giro.mjs`) y el vídeo del ejemplo Irán–Israel renderizado con el motor del proyecto sin
-  tarjeta gráfica (`scripts/catalogo-3d/video-iran-israel.mjs`): 15 s a 1280 × 720 en
+  civil, Starship, ciudades con la ciudad 3D profesional, monumentos y kit urbano), un GIF con el giro de seis piezas
+  emblemáticas (`scripts/catalogo-3d/giro.mjs`) y el vídeo del ejemplo Irán–Israel renderizado con el motor del
+  proyecto sin tarjeta gráfica (`scripts/catalogo-3d/video-iran-israel.mjs`): 15 s a 1280 × 720 en
   `docs/video/catalogo-3d-iran-israel.mp4` (añadido con `git add -f`, porque `*.mp4` está en `.gitignore`) y GIF de
   600 px y 5,4 MB para el README.
+
+## 2026-10-16 · Starship, segunda pasada
+
+- Telemetría y hitos en **placa del atlas** (tinta oscura con filo claro y letra crema, como `mm-placa`), legibles en
+  1080p (dato a 26 px, hitos a 22 px), una placa por vehículo, sin solaparse entre ellas ni salirse del cuadro.
+- La nave sola tiene su propio mínimo (≥ 72 px de alto) desde la separación: en órbita, reingreso y amerizaje se ve la
+  nave, no un punto. Halo de plasma (≥ 150 px), estela ionizada y franja más anchos; salpicadura con **anillo de
+  espuma** y bola de fuego con mínimos en píxeles (en la vista del mundo entero, sólo la marca del hito).
+- En planos amplios (zoom < 5) con una misión en curso se apagan las ciudades del mapa base: quedan la traza y los hitos.
+- Cono de condensación del Max-Q más visible (sombreado gris azulado sobre el mar claro).
+- Primeros planos de despegue, Max-Q, captura y amerizaje con el **editor real**; la separación (~67 km) y el reingreso
+  (~74 km) siguen en el banco 3D, porque la cámara del mapa no puede acercarse a esa altura.
+
+## 2026-10-16 · Misión de Starship completa
+
+- **Nuevo elemento `lanzamiento`** (`{tipo: 'lanzamiento', modelo: 'starship', origen, fases, desde}`, o `ataque` con
+  `modo: 'lanzamiento'`; `src/mision-starship.ts`): despegue, Max-Q, separación en caliente, regreso del propulsor
+  (captura por los palillos de la torre o amerizaje con explosión), nave a órbita, reingreso y amerizaje en el Índico.
+  Cada fase se puede quitar o mover a su segundo de vídeo (`{fase, en}`); el resto se recoloca solo.
+- **Más detalle**: nube de lanzamiento volumétrica (1.400 bocanadas instanciadas, ordenadas por profundidad y con luz
+  y sombra del sol, lóbulos, polvo y deriva con el viento), columna de escape en tres capas (núcleo blanco con
+  diamantes de choque, llama naranja y halo) y 33 llamas en primer plano, estela de grosor variable que se abre con la
+  altura y se retuerce con el viento, cono de condensación en el Max-Q, chorros por el anillo de separación en
+  caliente con destello y anillo de humo, palillos que se cierran sobre el propulsor, plasma rosa y naranja en la panza
+  con estela ionizada, giro final con encendido, salpicadura y explosión.
+- **Escala de mapa**: trayectoria real aproximada (vuelos 5 y 6) sobre la Tierra que gira; traza en el suelo punteada
+  en pantalla con los hitos (Max-Q, MECO, separación, captura, SECO, reingreso, amerizaje), recorrido del propulsor en
+  ámbar, plomada de la nave al suelo y telemetría (velocidad, altitud, reloj T+) junto a cada vehículo. Mínimos en
+  píxeles para planos de 120 a 700 km. Tira en `docs/img/starship-mision-mapa.jpg` y primeros planos en
+  `docs/img/starship-mision-{despegue,separacion,captura,reingreso}.jpg` (banco en `scripts/starship-mision/`).
 
 ## 2026-10-16 · Ciudades reales en 2D
 

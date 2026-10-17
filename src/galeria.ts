@@ -14,7 +14,7 @@ import {reloj, type Trabajo} from './encargos';
 import {normalizar, nuevoId, type Proyecto} from './proyecto';
 
 export type Formato = 'h' | 'v';
-export type Vista = 'escenarios' | 'editor' | 'renders';
+export type Vista = 'escenarios' | 'ciudades' | 'editor' | 'renders';
 
 export interface Escenario {
   id: string; numero: number; titulo: string; subtitulo?: string; tesis: string; duracion: number;
@@ -131,6 +131,8 @@ export const iniciarGaleria = (o: Opciones) => {
     document.body.dataset.vista = v;
     capaGaleria.hidden = v !== 'escenarios';
     capaRenders.hidden = v !== 'renders';
+    const capaCiudades = document.getElementById('ciudades');
+    if (capaCiudades) capaCiudades.hidden = v !== 'ciudades';
     for (const b of pestanas) b.setAttribute('aria-selected', String(b.dataset.vista === v));
     try {
       sessionStorage.setItem(CLAVE_VISTA, v);
@@ -138,6 +140,8 @@ export const iniciarGaleria = (o: Opciones) => {
       /* sin almacenamiento */
     }
     if (v === 'renders') void refrescarCola();
+    // La galería de ciudades (src/galeria-ciudades.ts) se monta la primera vez que se enseña.
+    document.dispatchEvent(new CustomEvent('ee-vista', {detail: v}));
     // El mapa no cambia de tamaño (la galería solo lo tapa), pero por si la ventana cambió mientras tanto:
     if (v === 'editor') window.dispatchEvent(new Event('resize'));
   };
@@ -591,7 +595,7 @@ export const iniciarGaleria = (o: Opciones) => {
   try {
     // Tras recargar la pestaña (F5 o versión nueva) se vuelve a la misma pestaña; al abrir la app, a la galería.
     const v = sessionStorage.getItem(CLAVE_VISTA);
-    if (v === 'editor' || v === 'renders' || v === 'escenarios') inicial = v;
+    if (v === 'editor' || v === 'renders' || v === 'escenarios' || v === 'ciudades') inicial = v;
   } catch {
     /* sin almacenamiento */
   }

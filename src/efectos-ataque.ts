@@ -34,6 +34,9 @@ export const fijarFoco = (camara: THREE.Camera, altoPx: number) => {
   FOCO_PARTICULAS.value = (altoPx / 2) * camara.projectionMatrix.elements[5];
 };
 
+/** Tamaño del búfer de dibujo en píxeles (rótulos y partículas en cuadros, que se abren en espacio de recorte). */
+export const RESOLUCION = {value: new THREE.Vector2(1920, 1080)};
+
 export type Efecto = {grupo: THREE.Group; actualizar: (t: number) => void; liberar: () => void};
 
 /**
@@ -44,7 +47,7 @@ export type Efecto = {grupo: THREE.Group; actualizar: (t: number) => void; liber
 export const PANTALLA = {matriz: new THREE.Matrix4(), activa: false};
 const _v4 = new THREE.Vector4();
 /** Unidades locales de `grupo` por píxel en el punto p (local), o 0 sin PANTALLA. */
-const unidadesPorPx = (grupo: THREE.Object3D, p: THREE.Vector3) => {
+export const unidadesPorPx = (grupo: THREE.Object3D, p: THREE.Vector3) => {
   if (!PANTALLA.activa) return 0;
   grupo.updateWorldMatrix(true, false);
   _v4.set(p.x, p.y, p.z, 1).applyMatrix4(grupo.matrixWorld).applyMatrix4(PANTALLA.matriz);
@@ -53,26 +56,26 @@ const unidadesPorPx = (grupo: THREE.Object3D, p: THREE.Vector3) => {
 
 // ── Utilidades ──────────────────────────────────────────────────────────────────
 
-const lin = (hex: string) => new THREE.Color(hex);
+export const lin = (hex: string) => new THREE.Color(hex);
 /** El mismo tono, más saturado y algo más oscuro: los colores de bloque pastel se perdían sobre el beis del atlas. */
 const intenso = (hex: string) => {
   const hsl = {h: 0, s: 0, l: 0};
   new THREE.Color(hex).getHSL(hsl);
   return '#' + new THREE.Color().setHSL(hsl.h, Math.min(1, hsl.s * 1.25 + 0.1), hsl.l * 0.8).getHexString();
 };
-const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
-const suave = (a: number, b: number, x: number) => {
+export const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
+export const suave = (a: number, b: number, x: number) => {
   const k = clamp01((x - a) / (b - a));
   return k * k * (3 - 2 * k);
 };
 /** Azar reproducible por índice (el mismo fotograma, las mismas partículas). */
-const azar = (i: number, k = 0) => {
+export const azar = (i: number, k = 0) => {
   const s = Math.sin(i * 127.1 + k * 311.7) * 43758.5453;
   return s - Math.floor(s);
 };
 
 const texturas = new Map<string, THREE.Texture>();
-const lienzo = (clave: string, n: number, dibujar: (c: CanvasRenderingContext2D, n: number) => void) => {
+export const lienzo = (clave: string, n: number, dibujar: (c: CanvasRenderingContext2D, n: number) => void) => {
   let t = texturas.get(clave);
   if (!t) {
     const cv = document.createElement('canvas');
@@ -85,7 +88,7 @@ const lienzo = (clave: string, n: number, dibujar: (c: CanvasRenderingContext2D,
 };
 
 /** Halo blanco de caída suave (destellos, brillo de toberas). */
-const texHalo = () => lienzo('halo', 128, (c, n) => {
+export const texHalo = () => lienzo('halo', 128, (c, n) => {
   const g = c.createRadialGradient(n / 2, n / 2, 0, n / 2, n / 2, n / 2);
   g.addColorStop(0, 'rgba(255,255,255,1)');
   g.addColorStop(0.15, 'rgba(255,255,255,0.8)');
@@ -96,7 +99,7 @@ const texHalo = () => lienzo('halo', 128, (c, n) => {
 });
 
 /** Bocanada de humo: borde irregular y luz cocida desde arriba a la izquierda (el sol del atlas). */
-const texBocanada = () => lienzo('bocanada', 128, (c, n) => {
+export const texBocanada = () => lienzo('bocanada', 128, (c, n) => {
   for (let k = 0; k < 9; k++) {
     const a = (k / 9) * Math.PI * 2;
     const r = n * (0.12 + 0.06 * azar(k, 3));
@@ -141,7 +144,7 @@ const texEstrella = () => lienzo('estrella', 128, (c, n) => {
 });
 
 /** Anillo (onda de choque vista de frente en el aire). */
-const texAnillo = () => lienzo('anillo', 128, (c, n) => {
+export const texAnillo = () => lienzo('anillo', 128, (c, n) => {
   const g = c.createRadialGradient(n / 2, n / 2, n * 0.3, n / 2, n / 2, n / 2);
   g.addColorStop(0, 'rgba(255,255,255,0)');
   g.addColorStop(0.6, 'rgba(255,255,255,0.9)');
@@ -152,7 +155,7 @@ const texAnillo = () => lienzo('anillo', 128, (c, n) => {
 });
 
 /** Disco de los 33 Raptor encendidos vistos desde abajo (blanco azulado en la boca, halo naranja). */
-const texMotores = () => lienzo('motores-33', 256, (c, n) => {
+export const texMotores = () => lienzo('motores-33', 256, (c, n) => {
   c.clearRect(0, 0, n, n);
   const k = n / 2 / 4.6;
   for (const [x, y] of MOTORES_SUPER_HEAVY) {
@@ -294,7 +297,7 @@ void main() {
  * Mezcla de «luz propia»: el sombreador da el color ya multiplicado por su alfa y una opacidad menor que ese peso, de
  * modo que suma luz y sólo tapa un poco el fondo. Se lee igual de día (naranja sobre beis) que de noche (resplandor).
  */
-const MEZCLA_LUZ = {blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
+export const MEZCLA_LUZ = {blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
   blendEquation: THREE.AddEquation} as const;
 
 /**
@@ -365,7 +368,7 @@ const matEstela = (o: OpcionesEstela) => new THREE.ShaderMaterial({
 
 /** Sistema de partículas calculado en la CPU (pocos cientos): cada una es función de su índice y del tiempo. */
 type Particula = {p: THREE.Vector3; tam: number; c: THREE.Color; a: number};
-const particulas = (n: number, textura: THREE.Texture, luz: boolean) => {
+export const particulas = (n: number, textura: THREE.Texture, luz: boolean) => {
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(n * 3), 3));
   geo.setAttribute('aTam', new THREE.Float32BufferAttribute(new Float32Array(n), 1));
@@ -399,7 +402,7 @@ const particulas = (n: number, textura: THREE.Texture, luz: boolean) => {
  * Destello: una sola partícula de luz propia (halo o anillo) que mira siempre a la cámara. fijar(posición en el marco
  * de su grupo, diámetro en unidades de mundo, opacidad). Con luz = false se mezcla normal (tiñe el fondo claro).
  */
-const destello = (color: string, textura: THREE.Texture = texHalo(), sinProfundidad = false, luz = true) => {
+export const destello = (color: string, textura: THREE.Texture = texHalo(), sinProfundidad = false, luz = true) => {
   const p = particulas(1, textura, luz);
   // Pegado al suelo, el halo se cortaba en recta contra el plano del mapa: sin prueba de profundidad es luz encima.
   if (sinProfundidad) (p.puntos.material as THREE.Material).depthTest = false;
@@ -422,7 +425,7 @@ const destello = (color: string, textura: THREE.Texture = texHalo(), sinProfundi
 };
 
 /** Penacho de escape: dos conos aditivos (núcleo blanco corto y llama naranja larga), de z = 0 a z = −1. */
-const penacho = (caliente: string, tibio: string, diamantes = 0.35) => {
+export const penacho = (caliente: string, tibio: string, diamantes = 0.35) => {
   const g = new THREE.Group();
   const capas: THREE.ShaderMaterial[] = [];
   for (const [rBoca, rFin, largo, op] of [[1, 2.4, 1, 0.75], [0.7, 1.1, 0.45, 1.0]] as const) {
@@ -1176,7 +1179,7 @@ const wrap = (o: THREE.Object3D, k: number) => {
 };
 
 /** Libera en la GPU geometrías y materiales del efecto (las texturas compartidas se quedan en su caché). */
-const liberar = (o: THREE.Object3D) => {
+export const liberar = (o: THREE.Object3D) => {
   o.traverse((x) => {
     const m = x as THREE.Mesh;
     m.geometry?.dispose();
