@@ -1,0 +1,2 @@
+# exportar-4k-reel · 4K/60 fps y formatos de reel
+Exportación 3840×2160 y 60 fps (además de 1080p/30) con control de memoria y tiempo; presets de formato para reel vertical 9:16 (TikTok, Reels, Shorts) con zonas seguras oficiales (cita la fuente y la fecha; no inventes márgenes) y reencuadre automático de los planos; selector en el editor y parámetro en el MCP/chat. Prueba: renderiza un clip corto de un escenario en 4K y en 9:16 y revisa los fotogramas.

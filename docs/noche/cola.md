@@ -22,9 +22,19 @@ Orden = prioridad. `qa-catalogo` siempre la última.
 | `ciudad-pulido` | Ciudad 3D: barra del Arno, coches estables, puentes en volumen, edificios con relieve, tejados | 🔄 | aa112f86d7af20b0e | ronda 5 (17-10) |
 | `arsenal-huecos` | Sistemas propios de los países con menos cobertura | ✅ | | 2f307f2 (40 piezas con m1-abrams por país, 2 pasadas; 467 en total) |
 | `rendimiento-3d` | Draw calls, LOD y medida de fluidez | ✅ | | 11c1dd4 (draw calls de piezas 33 989 → 9 311; Florencia z15 9,6 M → 4,7 M triángulos; `npm run medir-3d -- --ab` en tu PC) |
-| `pulido-menor` | Starship T+0, Chunmoo, Halifax, ascensores, banderas, pendientes de informes | 🔄 | a8a66dc504984f4ba | ronda 5 |
+| `pulido-menor` | Chunmoo, Halifax, ascensores, banderas, pendientes de informes | ✅ | | 16e0df2 (Starship pasó a starship-final; plantación por partes de la vida de calle pasó a ciudad-pulido) |
+| `plantillas-chat` | Plantillas de pedido en el chat y el editor | 🔄 | a59b4af2e5d39f91f | adelantada (sonnet) |
+| `escenarios-muestra` | Escenarios de galería con el arsenal nuevo | ⏳ | | tanda 4 |
+| `movimiento-unidades` | Polvo, estelas y columnas en movimiento | ⏳ | | tanda 5 |
+| `combate-ciudad` | Efectos de combate en ciudades 3D | ⏳ | | MVP lunes 19-10 (tandas 7–8) |
+| `bases-militares` | Bases militares reales con fuente | ⏳ | | MVP lunes 19-10 (tandas 7–8) |
+| `monumentos-mas` | Un monumento 3D por cada una de las 100 ciudades | ⏳ | | MVP lunes 19-10 (tandas 7–8) |
+| `exportar-4k-reel` | 4K/60 fps y formatos de reel vertical | ⏳ | | MVP lunes 19-10 (tandas 7–8) |
+| `rutas-infra` | Rutas marítimas, oleoductos y cables submarinos | ⏳ | | MVP lunes 19-10 (tandas 7–8) |
 | `qa-catalogo-2` | Repetir la prueba final del catálogo + README con lo nuevo | ⏳ | | siempre la última |
 
+
+Plan de la jornada (por tandas, según los límites de uso): docs/noche/plan-jornada.md
 
 ## Modo
 - **A (día, por defecto):** máximo 3 agentes a la vez; al terminar uno, entra el siguiente de la cola.
