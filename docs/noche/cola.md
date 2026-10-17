@@ -32,7 +32,7 @@ Orden = prioridad. `qa-catalogo` siempre la última.
 | `combate-ciudad` | Efectos de combate en ciudades 3D | ✅ | | b6cca55 combate urbano: impacto en fachada, incendio, humo con viento, salvas Cúpula/Patriot |
 | `bases-militares` | Bases militares reales con fuente | ✅ | | 59945aa (1 806 bases Wikidata CC0, iconos por tipo y bandera del operador, buscar_bases) |
 | `monumentos-mas` | Un monumento 3D por cada una de las 100 ciudades | ⏳ | | MVP lunes 19-10 (tandas 7–8) |
-| `exportar-4k-reel` | 4K/60 fps y formatos de reel vertical | ⏳ | | MVP lunes 19-10 (tandas 7–8) |
+| `exportar-4k-reel` | 4K/60 fps y formatos de reel vertical | 🔄 | aeafa3fd806c5d8ab | adelantada (sonnet) |
 | `rutas-infra` | Rutas marítimas, oleoductos y cables submarinos | ✅ | | 91fb638 (510 cables, 1 813 ductos, 9 estrechos, buscar_infraestructura; cables sustituidos por OSM/ODbL en fuentes-libres) |
 | `qa-catalogo-2` | Repetir la prueba final del catálogo + README con lo nuevo | ⏳ | | siempre la última |
 
