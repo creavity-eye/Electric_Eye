@@ -3,6 +3,18 @@
 Electric Eye se actualiza solo (el icono hace `git pull` al abrirse). Aquí está lo que ha ido cambiando, de lo más
 reciente a lo más antiguo.
 
+## 2026-10-17 · Rutas e infraestructura: cables submarinos, oleoductos, gasoductos y estrechos
+
+- **Cuatro capas nuevas** del catálogo (`anadir_capa`): `cables-submarinos` (510 sistemas, TeleGeography, abril de 2022; **uso no
+  comercial**, CC BY-NC-SA 3.0), `gasoductos` y `oleoductos` (trazados de Global Energy Monitor, CC BY 4.0; por defecto solo los
+  «principal»: Nord Stream, TurkStream, Fuerza de Siberia, TANAP, TAP, BTC, CPC, ESPO, Petroline, Trans-Alaska…, el resto como
+  «red») y `estrechos` (Ormuz, Malaca, Suez, Bab el-Mandeb, Panamá, Taiwán, Gibraltar, Bósforo, Mancha). Tintas propias y luz
+  que corre por las líneas. Los ductos no traen estado ni capacidad y se dice en sus notas.
+- **Chat y MCP**: `buscar_infraestructura({tipo, zona})` (cuántos cables cruzan el mar Rojo, nombres, km, propietarios) y
+  `anadir_capa({capa, zona})` con zonas por nombre («mar rojo», «golfo pérsico», «mediterráneo»…).
+- `scripts/preparar-tematicas.mjs` clona los repos fijando el commit; `scripts/rutas-infra/ejemplos.mjs` rehace las imágenes de
+  `docs/img/rutas-*.jpg`.
+
 ## 2026-10-17 · Escenarios de muestra con el arsenal 3D
 
 - **Cinco escenarios nuevos** en la galería (14–18), cada uno en 16:9 y 9:16: *Bloqueo de Taiwán* (Type 055, Fujian, J-20,

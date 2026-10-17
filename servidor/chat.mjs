@@ -91,6 +91,8 @@ const INSTRUCCIONES = [
   'Recursos que debes conocer (detalles en guia_de_direccion): la galería de Escenarios (18 piezas en 16:9 y 9:16 en',
   'public/escenarios/, ábrelas con abrir_proyecto para partir de ellas); epoca para fronteras de otro año y',
   'frente_con_datos para el frente de Ucrania con fechas reales; listar_capas y anadir_capa para datos reales;',
+  'cables submarinos, oleoductos, gasoductos y estrechos clave: buscar_infraestructura da nombres y cifras de una zona («cables del mar Rojo»)',
+  'y anadir_capa({capa, zona}) los dibuja; di siempre su fuente y que los ductos no traen estado (no los llames «operativos» sin otra fuente);',
   'flotas en formación (cuña o línea, con rumbo) en vez de buques sueltos apilados.',
   'Ataques (misil, cohete, dron que estalla, intercepción, Starship, Cúpula de Hierro): un elemento ataque (modo balistico,',
   'crucero, interceptado, impacto, lanzamiento o cupula, con origen y destino reales y el color del bando que dispara), no una',
@@ -220,7 +222,7 @@ const NOMBRES = {
   estado_exportacion: 'Comprobando la exportación', revisar_video: 'Revisando el vídeo fotograma a fotograma', revisar_proyecto: 'Revisando la claridad del proyecto', cola_de_render: 'Mirando la cola de render', guardar_proyecto: 'Guardando el proyecto',
   abrir_proyecto: 'Abriendo proyecto', hoja_de_contactos: 'Mirando la pieza entera', ver_encargo: 'Releyendo el encargo', ver_estado: 'Mirando el editor', carpeta_de_salida: 'Carpeta de salida',
   ficha_lider: 'Poniendo la ficha de un líder', ficha_emblema: 'Poniendo una ficha de emblema', hoja_lideres: 'Comprobando quién gobierna', medir: 'Midiendo distancias',
-  listar_capas: 'Mirando las capas de datos', anadir_capa: 'Añadiendo una capa de datos', ciudad: 'Abriendo el plano de la ciudad',
+  listar_capas: 'Mirando las capas de datos', buscar_infraestructura: 'Buscando cables, oleoductos y estrechos', anadir_capa: 'Añadiendo una capa de datos', ciudad: 'Abriendo el plano de la ciudad',
 };
 
 // Pasos del encargo que ve el usuario («Paso 2 de 5 · Montando el mapa»). Solo avanzan.

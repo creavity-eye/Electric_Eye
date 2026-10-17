@@ -1,0 +1,99 @@
+{
+ "version": 1,
+ "esquema": 2,
+ "id": "rutas-estrechos-mundo",
+ "creado": "2026-10-14T03:00:00.000Z",
+ "nombre": "estrechos-mundo",
+ "ancho": 1280,
+ "alto": 720,
+ "fps": 30,
+ "duracion": 6,
+ "estilo": "atlas",
+ "opciones": {
+  "relieve": true,
+  "terreno3d": false,
+  "exageracion": 1.4,
+  "globo": false,
+  "etiquetasPaises": true,
+  "soloHistoria": true,
+  "modelos3d": true,
+  "ciudades": false,
+  "rios": false,
+  "provincias": false,
+  "mares": true,
+  "colorearPaises": false,
+  "grano": 0,
+  "vineta": 0.3,
+  "desenfoque": 0,
+  "etalonaje": 0,
+  "idioma": "es",
+  "ocultarRotulos": []
+ },
+ "fuente": "Rutas: P. Benden (CC BY 4.0)",
+ "preset": null,
+ "marca": null,
+ "camara": [
+  {
+   "id": "k0",
+   "t": 0,
+   "centro": [
+    58,
+    32
+   ],
+   "zoom": 2,
+   "rumbo": 0,
+   "inclinacion": 0,
+   "curva": "lineal",
+   "vuelo": false
+  }
+ ],
+ "elementos": [
+  {
+   "id": "t13",
+   "desde": 0,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "titulo",
+   "nombre": "Título",
+   "texto": "Los pasos que sostienen el comercio",
+   "subtitulo": "Estrechos y canales clave de Eurasia y África",
+   "posicion": "arriba",
+   "fundido": 0
+  },
+  {
+   "id": "c14",
+   "desde": 0,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "capa",
+   "nombre": "Rutas marítimas",
+   "capa": "rutas-maritimas",
+   "color": "",
+   "opacidad": 1,
+   "estilo": {},
+   "revela": 0,
+   "direccion": 90,
+   "credito": "",
+   "fundido": 0
+  },
+  {
+   "id": "c15",
+   "desde": 0,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "capa",
+   "nombre": "Estrechos clave",
+   "capa": "estrechos",
+   "color": "",
+   "opacidad": 1,
+   "estilo": {
+    "rotulos": 9,
+    "radio": 12
+   },
+   "revela": 0,
+   "direccion": 90,
+   "credito": "",
+   "fundido": 0
+  }
+ ]
+}

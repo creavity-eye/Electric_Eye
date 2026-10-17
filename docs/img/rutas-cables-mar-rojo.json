@@ -1,0 +1,115 @@
+{
+ "version": 1,
+ "esquema": 2,
+ "id": "rutas-cables-mar-rojo",
+ "creado": "2026-10-14T03:00:00.000Z",
+ "nombre": "cables-mar-rojo",
+ "ancho": 1280,
+ "alto": 720,
+ "fps": 30,
+ "duracion": 6,
+ "estilo": "atlas",
+ "opciones": {
+  "relieve": true,
+  "terreno3d": false,
+  "exageracion": 1.4,
+  "globo": false,
+  "etiquetasPaises": true,
+  "soloHistoria": true,
+  "modelos3d": true,
+  "ciudades": false,
+  "rios": false,
+  "provincias": false,
+  "mares": true,
+  "colorearPaises": false,
+  "grano": 0,
+  "vineta": 0.3,
+  "desenfoque": 0,
+  "etalonaje": 0,
+  "idioma": "es",
+  "ocultarRotulos": []
+ },
+ "fuente": "Cables submarinos: TeleGeography (CC BY-NC-SA 3.0)",
+ "preset": null,
+ "marca": null,
+ "camara": [
+  {
+   "id": "k0",
+   "t": 0,
+   "centro": [
+    39,
+    19.5
+   ],
+   "zoom": 3.8,
+   "rumbo": 0,
+   "inclinacion": 0,
+   "curva": "lineal",
+   "vuelo": false
+  }
+ ],
+ "elementos": [
+  {
+   "id": "t1",
+   "desde": 0,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "titulo",
+   "nombre": "Título",
+   "texto": "Cables submarinos del mar Rojo",
+   "subtitulo": "Por aquí pasa buena parte de los datos entre Europa y Asia",
+   "posicion": "arriba",
+   "fundido": 0
+  },
+  {
+   "id": "c2",
+   "desde": 0,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "capa",
+   "nombre": "Cables submarinos",
+   "capa": "cables-submarinos",
+   "color": "",
+   "opacidad": 1,
+   "estilo": {
+    "grosor": 2.4
+   },
+   "revela": 0,
+   "direccion": 90,
+   "credito": "",
+   "fundido": 0,
+   "filtro": {
+    "caja": [
+     32,
+     11,
+     45,
+     30
+    ]
+   }
+  },
+  {
+   "id": "c3",
+   "desde": 0,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "capa",
+   "nombre": "Estrechos clave",
+   "capa": "estrechos",
+   "color": "",
+   "opacidad": 1,
+   "estilo": {
+    "rotulos": 6,
+    "radio": 14
+   },
+   "revela": 0,
+   "direccion": 90,
+   "credito": "",
+   "fundido": 0,
+   "filtro": {
+    "categorias": [
+     "estrecho",
+     "canal"
+    ]
+   }
+  }
+ ]
+}

@@ -329,6 +329,14 @@ Cuándo usar cada una:
 - **Flujos** (rutas marítimas, comercio): de qué depende un país, estrechos y bloqueos (Ormuz, Malaca, Suez, Panamá).
   Guiones que avanzan por defecto; `categorias: ["principal"]` para quedarte con las grandes rutas. Las rutas que se
   ven son las del dato: no las uses como si fueran un trayecto concreto.
+- **Cables submarinos, oleoductos, gasoductos y estrechos** (grupo infraestructura y economía): para las historias de energía y
+  datos («cables submarinos del mar Rojo», «los gasoductos que unen Rusia con Europa», «Ormuz y sus alternativas»).
+  `buscar_infraestructura({tipo, zona})` da nombres y cifras verificables (cuántos cables cruzan el mar Rojo, km de un gasoducto,
+  ancho de un estrecho) y `anadir_capa({capa, zona})` los dibuja (`zona`: «mar rojo», «golfo pérsico», «mediterráneo»…). Líneas con
+  luz que corre por ellas; ductos: solo los «principal» por defecto. Avisos que van a pantalla: los cables son de TeleGeography
+  (abril de 2022, de uso **no comercial**, CC BY-NC-SA) y esquemáticos; los ductos son de Global Energy Monitor y **no traen
+  estado ni capacidad** (hay tramos cancelados o dañados, como Nord Stream), así que no digas «operativo» ni des barriles sin otra
+  fuente. Las rutas marítimas no entran en el golfo Pérsico: junto a `estrechos` sirven para Ormuz, Malaca, Suez, Bab el-Mandeb y Panamá.
 - **Burbujas** (ciudades, puertos, aeropuertos): dónde vive la gente o dónde está la infraestructura. Área proporcional
   al valor; `rotulos: 5–8` para nombrar solo las mayores; `pulso` solo si el plano es largo y está quieto.
 - **Áreas** (bosques, cultivos, manglares, regiones físicas, clima): la Amazonía, el granero de un país, el desierto que

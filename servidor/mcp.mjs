@@ -1355,9 +1355,12 @@ servidor.registerTool('anadir_capa', {
     'Territorios en disputa (capa «disputados»): filtro categorias acepta la categoría, el nombre en español o inglés o el ' +
     'país que lo reclama o administra («Belice», «Guatemala» → «Belize», «Sapodilla Cayes»); con estilo {trama: true}. Para ' +
     'un reclamo es esto (o el país entero con trama), nunca una zona circular. ' +
+    'Cables submarinos, oleoductos, gasoductos y estrechos (infraestructura): usa «zona» (p. ej. "mar rojo") o filtro.caja; los ductos ' +
+    'enseñan solo los «principal» salvo que pidas categorias ["red"]; los cables son de uso NO comercial (CC BY-NC-SA) y de abril de 2022. ' +
     'Color: hex o bando; vacío = el sobrio de su tipo.',
   inputSchema: {
     capa: z.string().describe('id del catálogo'), nombre: z.string().optional(), color: z.string().optional(),
+    zona: z.string().optional().describe('atajo de filtro.caja con una zona por nombre: «mar rojo», «golfo pérsico», «mediterráneo», «mar de china meridional»… (buscar_infraestructura({tipo, zona: "lista"}) las da todas)'),
     opacidad: z.number().min(0).max(1).optional(), como: z.enum(['lineas', 'areas', 'puntos', 'flujos', 'calor']).optional(),
     filtro: z.object({paises: z.array(z.string()).optional(), categorias: z.array(z.string()).optional(),
       caja: z.array(z.number()).length(4).optional(), minimo: z.number().optional(),
@@ -1371,8 +1374,10 @@ servidor.registerTool('anadir_capa', {
     revela: z.number().min(0).optional().describe('segundos del revelado (por defecto 2; 0 = de golpe)'),
     direccion: z.number().optional().describe('hacia dónde avanza el barrido, grados (0 = norte, 90 = este)'),
   },
-}, async (a) => {
+}, async ({zona, ...a}) => {
   const p = await proyectoActual();
+  // «zona» es un atajo de filtro.caja (la caja explícita manda).
+  if (zona && !a.filtro?.caja) a = {...a, filtro: {...(a.filtro ?? {}), caja: zonaInfra(zona).caja}};
   const r = respuestaElementos(await anadir(p, [{...a, tipo: 'capa'}]), p);
   // ¿Hay datos de esta capa donde mira la pieza? Sin esto, Claude buscaba rutas junto a Córcega durante minutos (no hay).
   const n = datosEnZona(a.capa, a.filtro?.caja ?? cajaDeCamara(p));
@@ -1380,6 +1385,96 @@ servidor.registerTool('anadir_capa', {
     '(ni ampliando categorías). No se verá nada: quítala con borrar_elementos y no la busques más. Si la historia lo necesita, ' +
     'dibuja tú una ruta o un texto marcado como esquema («trazado aproximado») o di al usuario que ese dato no está disponible.'});
   return r;
+});
+
+
+// ── Rutas e infraestructura: zonas del mundo, cables submarinos, oleoductos, gasoductos y estrechos ─────────────────────
+/** Zonas marítimas y regiones de uso común, como caja [oeste, sur, este, norte] (para filtro.caja o la palabra «zona»). */
+const ZONAS_INFRA = {
+  'mar rojo': [32, 11, 45, 30], 'golfo persico': [47, 23, 58, 31], 'estrecho de ormuz': [54, 24, 58.5, 28], 'golfo de oman': [56, 22, 62, 27],
+  'golfo de aden': [42, 10, 52, 15], 'mediterraneo': [-6, 30, 36, 46], 'mediterraneo oriental': [20, 30, 36, 38], 'mar negro': [27, 40, 42, 47.5],
+  'mar baltico': [9, 53, 30, 66], 'mar del norte': [-4, 51, 9, 62], 'canal de la mancha': [-6, 48, 3, 52], 'atlantico norte': [-60, 35, 0, 62],
+  'mar de china meridional': [105, 1, 122, 24], 'estrecho de malaca': [95, -1, 106, 8], 'estrecho de taiwan': [117, 21, 123, 27],
+  'mar de japon': [127, 33, 142, 52], 'mar caspio': [46, 36, 55, 48], 'caribe': [-90, 8, -58, 26], 'golfo de mexico': [-98, 18, -80, 31],
+  'canal de panama': [-82, 7, -77, 10.5], 'golfo de guinea': [-10, -5, 12, 8], 'oceano indico': [30, -40, 110, 25], 'africa oriental': [30, -27, 52, 14],
+  'europa': [-12, 35, 40, 70], 'oriente medio': [30, 12, 65, 42], 'asia central': [46, 35, 90, 56],
+};
+const zonaInfra = (q) => {
+  const c = limpiar(q).replace(/^(el|la|los|las)\s+/, '').replace(/^(mar|golfo|estrecho|canal)\s+de\s+(el|la)\s+/, '$1 de ');
+  const clave = Object.keys(ZONAS_INFRA).find((k) => k === c) ?? Object.keys(ZONAS_INFRA).find((k) => k.includes(c) || (c.length >= 5 && c.includes(k)));
+  if (!clave) throw new Error(`Zona desconocida: «${q}». Zonas: ${Object.keys(ZONAS_INFRA).join(', ')}. O pasa filtro.caja [oeste, sur, este, norte].`);
+  return {nombre: clave, caja: ZONAS_INFRA[clave]};
+};
+const TIPOS_INFRA = {cables: 'cables-submarinos', gasoductos: 'gasoductos', oleoductos: 'oleoductos', estrechos: 'estrechos'};
+/** ¿Pasa la geometría (puntos o líneas, muestreadas cada ≤ 0,5°) por dentro de la caja [oeste, sur, este, norte]? (La caja de un cable que cruza el Pacífico lo abarca todo.) */
+const geometriaToca = (g, [o, s, e, n]) => {
+  const dentro = (x, y) => x >= o && x <= e && y >= s && y <= n;
+  const linea = (l) => {
+    for (let i = 0; i < l.length; i++) {
+      if (dentro(l[i][0], l[i][1])) return true;
+      const b = l[i + 1];
+      if (!b) break;
+      const pasos = Math.ceil(Math.max(Math.abs(b[0] - l[i][0]), Math.abs(b[1] - l[i][1])) / 0.5);
+      for (let k = 1; k < pasos; k++) if (dentro(l[i][0] + ((b[0] - l[i][0]) * k) / pasos, l[i][1] + ((b[1] - l[i][1]) * k) / pasos)) return true;
+    }
+    return false;
+  };
+  if (g?.type === 'Point') return dentro(g.coordinates[0], g.coordinates[1]);
+  if (g?.type === 'LineString') return linea(g.coordinates);
+  if (g?.type === 'MultiLineString') return g.coordinates.some(linea);
+  return false;
+};
+
+servidor.registerTool('buscar_infraestructura', {
+  title: 'Buscar cables, oleoductos, gasoductos y estrechos',
+  description: 'Busca en los datos reales de infraestructura de Electric Eye y devuelve nombres y cifras verificables: cables ' +
+    'submarinos (TeleGeography: longitud, año de entrada en servicio, propietarios, países de sus estaciones), oleoductos y ' +
+    'gasoductos (Global Energy Monitor: nombre, km medidos sobre el trazado, ID de proyecto) y estrechos y canales clave ' +
+    '(ancho o largo). «cables submarinos del Mar Rojo» → buscar_infraestructura({tipo: "cables", zona: "mar rojo"}) y luego ' +
+    'anadir_capa({capa: "cables-submarinos", zona: "mar rojo"}). Con zona (nombre o caja) da lo que cruza esa zona; con ' +
+    'buscar, por nombre, propietario o país («Egipto», «Nord Stream», «Meta»). Úsalo para dar cifras en pantalla («24 sistemas ' +
+    'cruzan el mar Rojo») con su fuente. Los cables son de abril de 2022 y de uso NO comercial (CC BY-NC-SA); los ductos no traen ' +
+    'estado (operativo, cancelado…) ni capacidad: no los des por operativos sin otra fuente.',
+  inputSchema: {
+    tipo: z.enum(['cables', 'gasoductos', 'oleoductos', 'estrechos']),
+    zona: z.string().optional().describe(`nombre de una zona (${Object.keys(ZONAS_INFRA).slice(0, 8).join(', ')}…) o «lista» para verlas todas`),
+    caja: z.array(z.number()).length(4).optional().describe('[oeste, sur, este, norte]'),
+    buscar: z.string().optional().describe('nombre, propietario o país (español o inglés)'),
+    categoria: z.string().optional().describe('cables: operativo | en-proyecto · ductos: principal | red · estrechos: estrecho | canal'),
+    limite: z.number().int().min(1).max(100).default(30),
+  },
+}, async ({tipo, zona, caja, buscar: consulta, categoria, limite}) => {
+  if (zona && limpiar(zona) === 'lista') return texto({zonas: Object.fromEntries(Object.entries(ZONAS_INFRA).map(([k, v]) => [k, v]))});
+  const id = TIPOS_INFRA[tipo];
+  const c = catalogoCapas().find((x) => x.id === id);
+  if (!c) throw new Error(`La capa "${id}" no está en el catálogo (node scripts/preparar-tematicas.mjs ${id}).`);
+  const d = leerCapa(c);
+  if (!d) throw new Error(`No se pudo leer ${c.archivo}.`);
+  const z = zona ? zonaInfra(zona) : null;
+  const cajaBuscada = caja ?? z?.caja ?? null;
+  const nombresPais = consulta ? nombresDePais(consulta) : [];
+  const q = consulta ? limpiar(consulta) : '';
+  const hay = (txt) => limpiar(txt).includes(q) || nombresPais.some((n) => limpiar(txt).includes(n));
+  let lista = d.features.filter((f) => f.geometry && (!cajaBuscada || geometriaToca(f.geometry, cajaBuscada)));
+  if (categoria) lista = lista.filter((f) => f.properties.categoria === categoria);
+  // Sin categoría, los ductos se limitan a los principales (la «red» son miles de tramos).
+  else if (tipo === 'gasoductos' || tipo === 'oleoductos') lista = lista.filter((f) => f.properties.categoria === 'principal');
+  if (consulta) lista = lista.filter((f) => hay(`${f.properties.nombre ?? ''} ${f.properties.owners ?? ''} ${f.properties.paises ?? ''} ${f.properties.proyecto ?? ''} ${f.properties.nota ?? ''}`));
+  lista.sort((a, b) => (b.properties.importancia ?? 0) - (a.properties.importancia ?? 0) || (b.properties.km ?? 0) - (a.properties.km ?? 0));
+  const salida = lista.slice(0, limite).map((f) => {
+    const p = f.properties;
+    return {nombre: p.nombre ?? '(sin nombre en los datos)', ...(p.km != null ? {km: p.km} : {}), ...(p.listo ? {en_servicio: p.listo} : {}),
+      ...(p.categoria ? {categoria: p.categoria} : {}), ...(p.paises ? {paises: p.paises} : {}), ...(p.owners ? {propietarios: p.owners} : {}),
+      ...(p.proyecto ? {proyecto_gem: p.proyecto} : {}), ...(p.nota ? {nota: p.nota} : {})};
+  });
+  const aviso = avisoLicencia(c);
+  return texto({
+    capa: id, ...(z ? {zona: z.nombre} : {}), ...(cajaBuscada ? {caja: cajaBuscada} : {}), encontrados: lista.length, mostrados: salida.length, resultados: salida,
+    fuente: creditoCapa(c), ...(aviso ? {aviso} : {}),
+    ...(tipo === 'cables' ? {nota: 'Datos de TeleGeography de abril de 2022: «en-proyecto» es lo que estaba planificado entonces (varios ya funcionan). Los trazados son esquemáticos y un cable que cruza la zona se dibuja entero.'} : {}),
+    ...(tipo === 'gasoductos' || tipo === 'oleoductos' ? {nota: 'Global Energy Monitor: trazados sin estado ni capacidad (incluyen tramos operativos, en construcción, propuestos o cancelados). Con categoria "red" salen también los tramos sin nombre ≥ 150 km.'} : {}),
+    como_usarlo: `anadir_capa({capa: "${id}"${z ? `, zona: "${z.nombre}"` : cajaBuscada ? `, filtro: {caja: [${cajaBuscada.join(', ')}]}` : ''}})`,
+  });
 });
 
 // ── Épocas y frentes con datos (src/epocas.ts, public/data/historico) ─────────────────────
