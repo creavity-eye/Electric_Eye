@@ -25,7 +25,7 @@ Orden = prioridad. `qa-catalogo` siempre la última.
 | `pulido-menor` | Chunmoo, Halifax, ascensores, banderas, pendientes de informes | ✅ | | 16e0df2 (Starship pasó a starship-final; plantación por partes de la vida de calle pasó a ciudad-pulido) |
 | `starship-final` | Starship: llama visible, cámara de seguimiento, modelos, vídeo | ✅ | | 84cd29d (cámara de seguimiento en el editor, llama visible, modelos detallados, vídeo 30 s MP4+GIF) |
 | `plantillas-chat` | Plantillas de pedido en el chat y el editor | ✅ | | eab370e (5 plantillas; prueba 5/5 sin fallos, notas 9,2–10) |
-| `escenarios-muestra` | Escenarios de galería con el arsenal nuevo | 🔄 | af5a1b64a8fb8000c | adelantada (sonnet) |
+| `escenarios-muestra` | Escenarios de galería con el arsenal nuevo | ✅ | | de4d613 (5 escenarios ×2 formatos: Taiwán, Ormuz, Ucrania, Corea, mar de China Meridional; nota 10) |
 | `movimiento-unidades` | Polvo, estelas y columnas en movimiento | ⏳ | | tanda 5 |
 | `combate-ciudad` | Efectos de combate en ciudades 3D | ⏳ | | MVP lunes 19-10 (tandas 7–8) |
 | `bases-militares` | Bases militares reales con fuente | ⏳ | | MVP lunes 19-10 (tandas 7–8) |
