@@ -28,7 +28,7 @@ Orden = prioridad. `qa-catalogo` siempre la última.
 | `plantillas-chat` | Plantillas de pedido en el chat y el editor | ✅ | | eab370e (5 plantillas; prueba 5/5 sin fallos, notas 9,2–10) |
 | `escenarios-muestra` | Escenarios de galería con el arsenal nuevo | ✅ | | de4d613 (5 escenarios ×2 formatos: Taiwán, Ormuz, Ucrania, Corea, mar de China Meridional; nota 10) |
 | `movimiento-unidades` | Polvo, estelas y columnas en movimiento | ✅ | | 22e0e9b (polvo y cabeceo en blindados, estelas y postquemador en aviones, columnas en ruta) |
-| `fuentes-libres` | Solo fuentes exactas y de uso libre (quitar cables NC, DeepStateMap, nombres inferidos) | 🔄 | af1892ea2678eec30 | regla del usuario 17-10 (sonnet) |
+| `fuentes-libres` | Solo fuentes exactas y de uso libre (quitar cables NC, DeepStateMap, nombres inferidos) | ✅ | | b2cbcb3 (cables OSM ODbL, sin DeepStateMap, nombres solo de fuente, cifras EIA/CIA, puerta «Licencias») |
 | `combate-ciudad` | Efectos de combate en ciudades 3D | 🔄 | aafdc2e4c3b8a4850 | adelantada (sonnet) |
 | `bases-militares` | Bases militares reales con fuente | ✅ | | 59945aa (1 806 bases Wikidata CC0, iconos por tipo y bandera del operador, buscar_bases) |
 | `monumentos-mas` | Un monumento 3D por cada una de las 100 ciudades | ⏳ | | MVP lunes 19-10 (tandas 7–8) |
