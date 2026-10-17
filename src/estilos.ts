@@ -251,7 +251,9 @@ const nombreCorto = (o: OpcionesEstilo): ExpressionSpecification => o.idioma ===
 const fuentesBase = (): Record<string, SourceSpecification> => ({
   'ne-paises': {type: 'geojson', data: abs('data/paises.geojson'), promoteId: 'iso', tolerance: 0.1},
   // Mar en terrazas por profundidad (scripts/preparar-batimetria.py) y fronteras solo en tierra (sin costa).
-  'ne-batimetria': {type: 'geojson', data: abs('data/batimetria.geojson'), tolerance: 0.4},
+  // Tolerancia 0,1: con 0,4 la simplificación de la tesela hacía que islas-agujero cruzaran su costa (z3 en el Caribe)
+  // y earcut pintaba terrazas falsas. Los datos ya vienen simplificados (~5 km) y en celdas de 5°: apenas pesa más.
+  'ne-batimetria': {type: 'geojson', data: abs('data/batimetria.geojson'), tolerance: 0.1},
   'ne-fronteras': {type: 'geojson', data: abs('data/fronteras-tierra.geojson'), tolerance: 0.3},
   // Relieve fijo (scripts/generar-relieve.py): una imagen de atlas que solo se escala. El sombreado en vivo cambiaba
   // de nivel de detalle al acercar la cámara y la tierra "hervía".
@@ -1000,8 +1002,9 @@ export const construirEstilo = async (id: EstiloId, o: OpcionesEstilo, preset?: 
   if (o.relieve || o.terreno3d || id === 'realista' || id === 'atlas') Object.assign(sources, fuentesRelieve());
   if (id === 'atlas') {
     // Misma tolerancia de simplificación que 'ne-paises': así la costa del mar y la del país se simplifican igual.
-    // 0,1 y no 0,3: con 0,3 la costa simplificada se cruzaba consigo misma en alguna tesela y la triangulación del mar
-    // (un polígono con miles de agujeros) dejaba una astilla de agua de lado a lado de la India hacia los 23° N.
+    // El mar y las terrazas vienen partidos en celdas de 5° (scripts/rejilla-poligonos.mjs): de una pieza (un polígono
+    // con miles de agujeros), earcut fallaba a zoom bajo y pintaba caras planas (un triángulo de mar sobre Brasil a
+    // zoom 2, una astilla de agua de lado a lado de la India). Comprobación: scripts/comprobar-teselas.mjs.
     sources['ne-oceano'] = {type: 'geojson', data: abs('data/oceano.geojson'), tolerance: 0.1};
     sources['ne-terrazas'] = {type: 'geojson', data: abs('data/terrazas.geojson'), tolerance: 0.3};
   }

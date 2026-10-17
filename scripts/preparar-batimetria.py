@@ -4,10 +4,13 @@
 Fuente: Natural Earth 10m bathymetry (dominio público), capas ne_10m_bathymetry_{L_0,K_200,…,E_6000}.geojson de
 https://github.com/nvkelso/natural-earth-vector. Se simplifica (Douglas–Peucker, ~2 km) y se quitan islas de
 profundidad diminutas: son polígonos fijos, así que el mar no "hierve" al mover la cámara.
-Uso: python3 scripts/preparar-batimetria.py <carpeta con las capas>
+Al final se parte en celdas de 5° con scripts/rejilla-poligonos.mjs (necesita node): cada nivel era un polígono del
+tamaño del mundo con miles de agujeros y MapLibre lo triangulaba mal a zoom bajo (terrazas falsas de aristas rectas).
+Uso: python3 scripts/preparar-batimetria.py <carpeta con las capas>   (y después node scripts/preparar-oceano.mjs)
 """
 import json
 import os
+import subprocess
 import sys
 
 CAPAS = [('L_0', 0), ('K_200', 200), ('J_1000', 1000), ('I_2000', 2000), ('H_3000', 3000), ('G_4000', 4000),
@@ -76,6 +79,8 @@ def main():
         print(nombre, len(polis), 'polígonos')
     destino = os.path.join(os.path.dirname(__file__), '..', 'public', 'data', 'batimetria.geojson')
     json.dump({'type': 'FeatureCollection', 'features': salida}, open(destino, 'w'), separators=(',', ':'))
+    rejilla = os.path.join(os.path.dirname(__file__), 'rejilla-poligonos.mjs')
+    subprocess.run(['node', '--max-old-space-size=6000', rejilla, destino], check=True)
     print('→', destino, os.path.getsize(destino) // 1024, 'KB')
 
 
