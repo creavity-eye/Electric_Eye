@@ -2,7 +2,7 @@
 
 <!-- Generado por scripts/generar-tabla-catalogo3d.mjs desde servidor/catalogo3d.json: no editar a mano. -->
 
-Las **466 piezas 3D** de Electric Eye, una tabla por familia. Todas se construyen en el navegador
+Las **467 piezas 3D** de Electric Eye, una tabla por familia. Todas se construyen en el navegador
 (Three.js, sin archivos de modelo) a partir de las medidas públicas de cada clase. **Medidas** es largo × ancho × alto
 en metros (en los aviones, largo × envergadura × alto; en los monumentos, la planta y la altura). **Usuarios** son los
 países que la usan: al pedirla con un país, sale con su camuflaje, escarapelas y bandera (salvo las piezas sin marcas
@@ -19,7 +19,7 @@ Eiffel»). Herramientas del MCP: `buscar_modelos_3d` y `anadir_elementos` (ver l
 | [Aviones](#aviones) | 32 |
 | [Helicópteros](#helicópteros) | 12 |
 | [Drones](#drones) | 12 |
-| [Blindados y carros](#blindados-y-carros) | 67 |
+| [Blindados y carros](#blindados-y-carros) | 68 |
 | [Buques](#buques) | 49 |
 | [Submarinos](#submarinos) | 20 |
 | [Lanzadores de misiles](#lanzadores-de-misiles) | 27 |
@@ -34,7 +34,7 @@ Eiffel»). Herramientas del MCP: `buscar_modelos_3d` y `anadir_elementos` (ver l
 | [Kit urbano](#kit-urbano) | 49 |
 | [Monumentos de América y Europa](#monumentos-de-américa-y-europa) | 33 |
 | [Monumentos de Asia, Oriente Medio, África y Oceanía](#monumentos-de-asia-oriente-medio-áfrica-y-oceanía) | 27 |
-| **Total** | **466** |
+| **Total** | **467** |
 
 ## Aviones
 
@@ -123,7 +123,7 @@ Drones armados y de vigilancia, municiones merodeadoras y el dron naval Sea Baby
 
 <p align="center"><img src="img/arsenal-blindados.jpg" alt="Blindados y carros" width="49%"> <img src="img/arsenal-terrestre-paises.jpg" alt="Blindados y carros" width="49%"> <img src="img/arsenal-huecos-detalle-artilleria.jpg" alt="Blindados y carros" width="49%"></p>
 
-Carros de combate, vehículos de combate de infantería y artillería autopropulsada. 67 piezas.
+Carros de combate, vehículos de combate de infantería y artillería autopropulsada. 68 piezas.
 
 | Pieza | Clave | País de origen | Usuarios | Medidas (m) |
 |---|---|---|---|---|
@@ -194,6 +194,7 @@ Carros de combate, vehículos de combate de infantería y artillería autopropul
 | Hawkei (vehículo ligero protegido 4×4) | `hawkei` | Australia | Australia | 5,7 × 2,5 × 2,3 |
 | Fahd (transporte blindado 4×4) | `fahd` | Egipto | Egipto, Argelia, Kuwait, Sudán | 6 × 2,45 × 2,1 |
 | CAESAR (obús sobre camión) | `caesar` | Francia | Francia, Arabia Saudí, Indonesia, Tailandia, Dinamarca, Chequia, Bélgica, Lituania, Ucrania, Marruecos, Estonia, Armenia | 10 × 2,55 × 3,7 |
+| M1 Abrams (carro de combate) | `m1-abrams` | Estados Unidos | Estados Unidos, Arabia Saudí, Egipto, Kuwait, Irak, Australia, Polonia, Marruecos, Taiwán, Ucrania | 9,77 × 3,66 × 2,44 |
 
 ## Buques
 
