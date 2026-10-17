@@ -27,8 +27,8 @@ const EJEMPLOS = {
       capa('estrechos', 'Estrechos clave', {filtro: {categorias: ['estrecho', 'canal']}, estilo: {rotulos: 6, radio: 14}})],
   },
   'cables-mundo': {
-    camara: {centro: [15, 22], zoom: 1.75}, fuente: 'Cables submarinos: © colaboradores de OpenStreetMap (ODbL)',
-    elementos: [titulo('Cables submarinos nombrados en OpenStreetMap', 'Cobertura parcial'), capa('cables-submarinos', 'Cables submarinos', {estilo: {grosor: 3}})],
+    camara: {centro: [-8, 38], zoom: 2.4}, fuente: 'Cables submarinos: © colaboradores de OpenStreetMap (ODbL)',
+    elementos: [{...titulo('Cables submarinos nombrados en OpenStreetMap', 'Cobertura parcial'), posicion: 'abajo'}, capa('cables-submarinos', 'Cables submarinos', {estilo: {grosor: 3}})],
   },
   'ductos-eurasia': {
     camara: {centro: [62, 53], zoom: 2.7}, fuente: 'Oleoductos y gasoductos: Global Energy Monitor (CC BY 4.0)',
