@@ -22,6 +22,7 @@ import {FUENTE_CIUDAD, prepararCiudad3d} from '../../src/ciudad3d';
 import {fijarHitos, HITOS, registrarMonumentos} from '../../src/hitos3d';
 import {fijarArboles} from '../../src/arboles3d';
 import {capaEdificios, fijarEdificios3d} from '../../src/ciudad-edificios3d';
+import {depurarCamara, depurarVida, estadoVida, fijarVida} from '../../src/ciudad-vida3d';
 import {registrarImagenes} from '../../src/capas';
 import {componerMapa} from '../../src/overlay';
 import {generarParis} from './paris';
@@ -207,6 +208,19 @@ if (ciudad === 'florencia') {
   Object.assign(capas, (await r.json()).capas);
 }
 edificios ||= capas.building.length;
+// París sintético: cafés, restaurantes y tiendas en la esquina de uno de cada ~18 inmuebles (capa poi de OpenMapTiles), para
+// las terrazas y la gente de la acera (src/ciudad-vida3d.ts). Las teselas reales los traen de OSM.
+if (ciudad === 'paris' && !capas.poi) {
+  capas.poi = [];
+  const clases = ['cafe', 'restaurant', 'cafe', 'shop', 'bakery', 'bar', 'shop'];
+  capas.building.forEach((f, i) => {
+    const r = ((i * 2654435761) >>> 0) / 4294967296;
+    if (r > 0.055 || f.geometry.type !== 'Polygon') return;
+    const [lon, lat] = (f.geometry as GeoJSON.Polygon).coordinates[0][0];
+    capas.poi.push({type: 'Feature', id: 900000 + i, properties: {class: clases[Math.floor(r * 1000) % clases.length]},
+      geometry: {type: 'Point', coordinates: [lon, lat]}});
+  });
+}
 
 // ── Teselas MVT (esquema OpenMapTiles) ──────────────────────────────────────────────
 const indices = Object.fromEntries(Object.entries(capas).map(([k, fs]) =>
@@ -268,6 +282,10 @@ const camaras: Record<string, {center: [number, number]; zoom: number; pitch: nu
   // Florencia: el Duomo, el Arno y el Ponte Vecchio con el mismo zoom, rumbo e inclinación.
   florencia: {center: [11.2545, 43.7705], zoom: 15, pitch: 60, bearing: -20},
   'florencia-cerca': {center: [11.2540, 43.7695], zoom: 16.5, pitch: 62, bearing: 20},
+  // Vida de calle (src/ciudad-vida3d.ts): un cruce y el Sena de cerca, y el Arno en el Ponte Vecchio.
+  'vida-cerca': {center: [2.2912, 48.8562], zoom: 16.5, pitch: 60, bearing: 35},
+  'vida-florencia': {center: [11.2530, 43.7683], zoom: 16.5, pitch: 60, bearing: -30},
+  'vida-calle': {center: [2.2905, 48.8545], zoom: 17.8, pitch: 62, bearing: 35},
 };
 const vistaPorDefecto = ciudad === 'paris' ? 'usuario' : ciudad === 'florencia' ? 'florencia' : 'dia';
 // Aspecto (paleta regional) como lo pondría el catálogo: París, Florencia mediterránea, Nueva York norteamericana.
@@ -275,7 +293,8 @@ const ASPECTO_BANCO: Record<string, string> = {paris: 'paris', florencia: 'medit
 const opciones: OpcionesEstilo = {...OPCIONES_POR_DEFECTO, ...OPCIONES_DE_ESTILO.atlas, ciudad3d: true, ciudadNoche: noche,
   ciudadAspecto: q.get('aspecto') ?? ASPECTO_BANCO[ciudad], ...(q.get('arboles') === '0' ? {arboles3d: false} : {}),
   // Sol: ?hora=16 (hora solar) o ?dorada=1 (hora dorada).
-  ...(q.get('hora') ? {ciudadHora: Number(q.get('hora'))} : {}), ...(q.get('dorada') === '1' ? {ciudadHoraDorada: true} : {})};
+  ...(q.get('hora') ? {ciudadHora: Number(q.get('hora'))} : {}), ...(q.get('dorada') === '1' ? {ciudadHoraDorada: true} : {}),
+  ...(q.get('vida') === '0' ? {vida3d: false} : {})};
 const estilo = await construirEstilo('atlas', opciones);
 estilo.sources[FUENTE_CIUDAD] = {type: 'vector', tiles: ['sintetico://{z}/{x}/{y}'], minzoom: 0, maxzoom: 14,
   attribution: '© OpenStreetMap contributors (datos sintéticos de prueba)'};
@@ -287,11 +306,15 @@ map.setVerticalFieldOfView(CAMPO_VERTICAL);
 window.mapa = map; // para depurar desde la consola
 (window as unknown as {informeEdificios: () => unknown}).informeEdificios = () => capaEdificios(map)?.informe;
 (window as unknown as {capaEdificios: () => unknown}).capaEdificios = () => capaEdificios(map);
+(window as unknown as {depurarCamara: () => unknown}).depurarCamara = () => depurarCamara(map);
 registrarImagenes(map); // las del editor (punto de ciudad…): comprueba que conviven con las fachadas de noche
 prepararCiudad3d(map);
+/** Tiempo del vídeo (s) para la vida de la ciudad: ?t=12.5 (por defecto 0). */
+const tiempo = Number(q.get('t') ?? 0);
 map.on('styledata', () => {
   fijarEdificios3d(map);
   fijarArboles(map);
+  fijarVida(map, tiempo);
   fijarHitos(map);
 });
 map.on('error', (e) => console.warn('[banco]', e.error?.message ?? e));
@@ -321,6 +344,7 @@ const ponerOptica = () => {
 map.once('idle', () => {
   fijarEdificios3d(map);
   fijarArboles(map);
+  fijarVida(map, tiempo);
   fijarHitos(map);
   map.triggerRepaint();
   map.once('idle', () => {
@@ -341,6 +365,8 @@ map.once('idle', () => {
       hide3dVisibles: map.queryRenderedFeatures({layers: ['ee-ciudad-edificios']}).filter((f) => f.properties.hide_3d).length,
       // Edificios Three.js (src/ciudad-edificios3d.ts): teselas, edificios, triángulos y tiempos del último fotograma.
       edificios3d: capaEdificios(map)?.informe,
+      vida: {...estadoVida},
+      teselasVida: q.get('depurar') ? depurarVida(map) : undefined,
     };
     if (optica) ponerOptica();
     window.listo = true;

@@ -3,7 +3,7 @@
  "descripcion": "Catálogo de ciudades de Electric Eye: encuadre recomendado, hitos con clave de modelo 3D, ríos y puentes.",
  "coordenadas": "[lon, lat] WGS84",
  "fuentes": {
-  "coordenadas": "Wikipedia/Wikidata y OpenStreetMap (valores de referencia; sin verificar en línea desde el servidor de desarrollo). inc_m = incertidumbre estimada en metros.",
+  "coordenadas": "Valores de referencia de memoria; los hitos con `verificacion` se contrastaron con OpenStreetMap (Overpass, 2026-09-27, © OpenStreetMap contributors, ODbL) y Wikidata P625 (CC0), extraídos de github.com/bendyline/molen (ver scripts/ciudades-2d/referencias/ y docs/diagnosticos/coordenadas-ciudades.md). inc_m = incertidumbre estimada en metros.",
   "poblacion": "Natural Earth 10m populated places, POP_MAX (aglomeración urbana; estimaciones de la ONU de hacia 2010–2015). anio = año aproximado; margen = ±25 % (depende del límite de la aglomeración).",
   "centro": "Elegido para encuadrar el centro reconocible de la ciudad; distancia al punto de Natural Earth en natural_earth.distancia_km."
  },
@@ -158,11 +158,16 @@
      "modelo": "umeda-sky",
      "nombre": "Umeda Sky Building",
      "en": [
-      135.4906,
-      34.7053
+      135.489722,
+      34.705278
      ],
      "altura_m": 173,
-     "inc_m": 60
+     "inc_m": 30,
+     "verificacion": {
+      "estado": "sustituido",
+      "fuente": "Wikidata P625 (Q1151808)",
+      "distancia_m": 0
+     }
     },
     {
      "modelo": "tsutenkaku",
@@ -182,7 +187,12 @@
       34.6459
      ],
      "altura_m": 300,
-     "inc_m": 60
+     "inc_m": 60,
+     "verificacion": {
+      "estado": "confirmado",
+      "fuente": "OSM way/187296989 (Q16318627)",
+      "distancia_m": 64
+     }
     }
    ],
    "rios": [
@@ -253,7 +263,12 @@
       126.977,
       37.5796
      ],
-     "inc_m": 60
+     "inc_m": 45,
+     "verificacion": {
+      "estado": "confirmado",
+      "fuente": "OSM relation/5501517 (Q482485)",
+      "distancia_m": 20
+     }
     },
     {
      "modelo": "n-seoul-tower",
@@ -274,7 +289,12 @@
       37.5126
      ],
      "altura_m": 555,
-     "inc_m": 60,
+     "inc_m": 45,
+     "verificacion": {
+      "estado": "confirmado",
+      "fuente": "OSM node/5162137574 (Q494895)",
+      "distancia_m": 20
+     },
      "clave3d": "lotte-world-tower"
     },
     {
@@ -375,7 +395,12 @@
       39.0365
      ],
      "altura_m": 330,
-     "inc_m": 120
+     "inc_m": 44,
+     "verificacion": {
+      "estado": "confirmado",
+      "fuente": "OSM way/407995274 (Q29272)",
+      "distancia_m": 19
+     }
     },
     {
      "modelo": "torre-juche",
@@ -483,10 +508,15 @@
      "modelo": "ciudad-prohibida",
      "nombre": "Ciudad Prohibida",
      "en": [
-      116.3972,
-      39.9169
+      116.390958,
+      39.915499
      ],
-     "inc_m": 800
+     "inc_m": 127,
+     "verificacion": {
+      "estado": "gcj02",
+      "fuente": "OSM relation/9511883 (Q80290)",
+      "distancia_m": 102
+     }
     },
     {
      "modelo": "plaza-tiananmen",
@@ -504,42 +534,62 @@
       116.4066,
       39.8822
      ],
-     "inc_m": 800
+     "inc_m": 60,
+     "verificacion": {
+      "estado": "referencia-dudosa",
+      "fuente": "OSM way/24824550 (Q125445)",
+      "distancia_m": 269
+     }
     },
     {
      "modelo": "cctv",
      "nombre": "Sede de la CCTV",
      "en": [
-      116.4636,
-      39.9149
+      116.457442,
+      39.913561
      ],
      "altura_m": 234,
-     "inc_m": 800,
+     "inc_m": 78,
+     "verificacion": {
+      "estado": "gcj02",
+      "fuente": "OSM relation/7820447 (Q754321)",
+      "distancia_m": 53
+     },
      "clave3d": "cctv"
     },
     {
      "modelo": "china-zun",
      "nombre": "CITIC Tower (China Zun)",
      "en": [
-      116.46,
-      39.913
+      116.460278,
+      39.911389
      ],
      "altura_m": 528,
-     "inc_m": 800
+     "inc_m": 30,
+     "verificacion": {
+      "estado": "sustituido",
+      "fuente": "Wikidata P625 (Q197833)",
+      "distancia_m": 0
+     }
     },
     {
      "modelo": "estadio-nido",
      "nombre": "Estadio Nacional (Nido de Pájaro)",
      "en": [
-      116.3966,
-      39.9929
+      116.390349,
+      39.991496
      ],
-     "inc_m": 800
+     "inc_m": 36,
+     "verificacion": {
+      "estado": "gcj02",
+      "fuente": "OSM way/152301551 (Q133525)",
+      "distancia_m": 11
+     }
     }
    ],
    "rios": [],
    "puentes": [],
-   "aviso_coordenadas": "China continental: puntos de memoria posiblemente en GCJ-02 (desplazados 300–700 m de WGS84/OSM); sin verificar. Comprueba en vista previa que cada pin cae en su edificio.",
+   "aviso_coordenadas": "China continental: 4 de 6 hitos contrastados con OSM/Wikidata (WGS84), 3 convertidos de GCJ-02; el resto, de memoria y posiblemente en GCJ-02 (300–700 m de OSM): incertidumbre 800 m. Con teselas reales se ajustan solos a OSM (src/hitos-ajuste.ts).",
    "pais_nombre": "China",
    "continente": "Asia",
    "aspecto": "asia",
@@ -588,44 +638,64 @@
      "modelo": "shanghai-tower",
      "nombre": "Torre de Shanghái",
      "en": [
-      121.5055,
-      31.2335
+      121.501072,
+      31.23552
      ],
      "altura_m": 632,
-     "inc_m": 800,
+     "inc_m": 32,
+     "verificacion": {
+      "estado": "gcj02",
+      "fuente": "Wikidata P625 (Q18547)",
+      "distancia_m": 7
+     },
      "clave3d": "shanghai-tower"
     },
     {
      "modelo": "perla-oriente",
      "nombre": "Torre Perla Oriental",
      "en": [
-      121.4997,
-      31.2397
+      121.495251,
+      31.241699
      ],
      "altura_m": 468,
-     "inc_m": 800,
+     "inc_m": 47,
+     "verificacion": {
+      "estado": "gcj02",
+      "fuente": "OSM way/40778038 (Q223207)",
+      "distancia_m": 22
+     },
      "clave3d": "perla-oriente"
     },
     {
      "modelo": "swfc",
      "nombre": "Shanghai World Financial Center",
      "en": [
-      121.5076,
-      31.2346
+      121.50318,
+      31.236626
      ],
      "altura_m": 492,
-     "inc_m": 800,
+     "inc_m": 39,
+     "verificacion": {
+      "estado": "gcj02",
+      "fuente": "OSM way/10691100 (Q80852)",
+      "distancia_m": 14
+     },
      "clave3d": "swfc"
     },
     {
      "modelo": "jin-mao",
      "nombre": "Torre Jin Mao",
      "en": [
-      121.5055,
-      31.237
+      121.501406,
+      31.237251
      ],
      "altura_m": 421,
-     "inc_m": 800,
+     "inc_m": 33,
+     "verificacion": {
+      "estado": "sustituido",
+      "fuente": "OSM way/376075961 (Q80813)",
+      "distancia_m": 0
+     },
      "clave3d": "jin-mao"
     },
     {
@@ -665,14 +735,14 @@
      "inc_m": 800
     }
    ],
-   "aviso_coordenadas": "China continental: puntos de memoria posiblemente en GCJ-02 (desplazados 300–700 m de WGS84/OSM); sin verificar. Comprueba en vista previa que cada pin cae en su edificio.",
+   "aviso_coordenadas": "China continental: 4 de 5 hitos contrastados con OSM/Wikidata (WGS84), 3 convertidos de GCJ-02; el resto, de memoria y posiblemente en GCJ-02 (300–700 m de OSM): incertidumbre 800 m. Con teselas reales se ajustan solos a OSM (src/hitos-ajuste.ts).",
    "pais_nombre": "China",
    "continente": "Asia",
    "aspecto": "asia",
    "encuadre3d": {
     "centro": [
-     121.5055,
-     31.2335
+     121.501072,
+     31.23552
     ],
     "zoom": 15,
     "rumbo": -30,
@@ -714,22 +784,32 @@
      "modelo": "ping-an",
      "nombre": "Ping An Finance Center",
      "en": [
-      114.0555,
-      22.5333
+      114.050396,
+      22.536032
      ],
      "altura_m": 599,
-     "inc_m": 800,
+     "inc_m": 93,
+     "verificacion": {
+      "estado": "gcj02",
+      "fuente": "OSM way/535860513 (Q1077308)",
+      "distancia_m": 68
+     },
      "clave3d": "ping-an"
     },
     {
      "modelo": "kk100",
      "nombre": "KK100",
      "en": [
-      114.1092,
-      22.5422
+      114.101581,
+      22.545706
      ],
      "altura_m": 442,
-     "inc_m": 800
+     "inc_m": 30,
+     "verificacion": {
+      "estado": "sustituido",
+      "fuente": "OSM way/164033632 (Q1470046)",
+      "distancia_m": 0
+     }
     },
     {
      "modelo": "centro-civico-shenzhen",
@@ -770,14 +850,14 @@
      "inc_m": 800
     }
    ],
-   "aviso_coordenadas": "China continental: puntos de memoria posiblemente en GCJ-02 (desplazados 300–700 m de WGS84/OSM); sin verificar. Comprueba en vista previa que cada pin cae en su edificio.",
+   "aviso_coordenadas": "China continental: 2 de 4 hitos contrastados con OSM/Wikidata (WGS84), 1 convertidos de GCJ-02; el resto, de memoria y posiblemente en GCJ-02 (300–700 m de OSM): incertidumbre 800 m. Con teselas reales se ajustan solos a OSM (src/hitos-ajuste.ts).",
    "pais_nombre": "China",
    "continente": "Asia",
    "aspecto": "asia",
    "encuadre3d": {
     "centro": [
-     114.0555,
-     22.5333
+     114.050396,
+     22.536032
     ],
     "zoom": 15,
     "rumbo": 0,
@@ -823,7 +903,12 @@
       22.3033
      ],
      "altura_m": 484,
-     "inc_m": 60
+     "inc_m": 37,
+     "verificacion": {
+      "estado": "confirmado",
+      "fuente": "OSM way/25590249 (Q317034)",
+      "distancia_m": 12
+     }
     },
     {
      "modelo": "ifc2",
@@ -843,7 +928,12 @@
       22.2793
      ],
      "altura_m": 367,
-     "inc_m": 60
+     "inc_m": 43,
+     "verificacion": {
+      "estado": "confirmado",
+      "fuente": "OSM way/25604760 (Q214855)",
+      "distancia_m": 18
+     }
     },
     {
      "modelo": "pico-victoria",
@@ -941,21 +1031,31 @@
      "modelo": "ctf-guangzhou",
      "nombre": "CTF Finance Centre",
      "en": [
-      113.325,
-      23.1206
+      113.320556,
+      23.120278
      ],
      "altura_m": 530,
-     "inc_m": 800
+     "inc_m": 30,
+     "verificacion": {
+      "estado": "sustituido",
+      "fuente": "Wikidata P625 (Q168575)",
+      "distancia_m": 0
+     }
     },
     {
      "modelo": "ifc-guangzhou",
      "nombre": "Guangzhou IFC",
      "en": [
-      113.3234,
-      23.117
+      113.317991,
+      23.119609
      ],
      "altura_m": 440,
-     "inc_m": 800
+     "inc_m": 99,
+     "verificacion": {
+      "estado": "gcj02",
+      "fuente": "OSM way/184738716 (Q1043438)",
+      "distancia_m": 74
+     }
     },
     {
      "modelo": "opera-canton",
@@ -986,7 +1086,7 @@
      "inc_m": 800
     }
    ],
-   "aviso_coordenadas": "China continental: puntos de memoria posiblemente en GCJ-02 (desplazados 300–700 m de WGS84/OSM); sin verificar. Comprueba en vista previa que cada pin cae en su edificio.",
+   "aviso_coordenadas": "China continental: 2 de 4 hitos contrastados con OSM/Wikidata (WGS84), 1 convertidos de GCJ-02; el resto, de memoria y posiblemente en GCJ-02 (300–700 m de OSM): incertidumbre 800 m. Con teselas reales se ajustan solos a OSM (src/hitos-ajuste.ts).",
    "pais_nombre": "China",
    "continente": "Asia",
    "aspecto": "asia",
@@ -1086,7 +1186,7 @@
      "inc_m": 800
     }
    ],
-   "aviso_coordenadas": "China continental: puntos de memoria posiblemente en GCJ-02 (desplazados 300–700 m de WGS84/OSM); sin verificar. Comprueba en vista previa que cada pin cae en su edificio.",
+   "aviso_coordenadas": "China continental: 0 de 3 hitos contrastados con OSM/Wikidata (WGS84); el resto, de memoria y posiblemente en GCJ-02 (300–700 m de OSM): incertidumbre 800 m. Con teselas reales se ajustan solos a OSM (src/hitos-ajuste.ts).",
    "pais_nombre": "China",
    "continente": "Asia",
    "aspecto": "asia",
@@ -1140,6 +1240,11 @@
      ],
      "altura_m": 508,
      "inc_m": 60,
+     "verificacion": {
+      "estado": "confirmado",
+      "fuente": "Wikidata P625 (Q83101)",
+      "distancia_m": 49
+     },
      "clave3d": "taipei-101"
     },
     {
@@ -1149,7 +1254,12 @@
       121.5219,
       25.0349
      ],
-     "inc_m": 60
+     "inc_m": 55,
+     "verificacion": {
+      "estado": "confirmado",
+      "fuente": "OSM way/1052759757 (Q540794)",
+      "distancia_m": 30
+     }
     },
     {
      "modelo": "palacio-presidencial-taipei",
@@ -1377,7 +1487,12 @@
       106.8311,
       -6.1702
      ],
-     "inc_m": 60
+     "inc_m": 38,
+     "verificacion": {
+      "estado": "confirmado",
+      "fuente": "OSM relation/9627236 (Q475379)",
+      "distancia_m": 13
+     }
     },
     {
      "modelo": "catedral-yakarta",
@@ -1696,7 +1811,12 @@
       3.1579
      ],
      "altura_m": 452,
-     "inc_m": 60,
+     "inc_m": 54,
+     "verificacion": {
+      "estado": "confirmado",
+      "fuente": "Wikidata P625 (Q83063)",
+      "distancia_m": 29
+     },
      "clave3d": "petronas"
     },
     {
@@ -1707,7 +1827,12 @@
       3.1528
      ],
      "altura_m": 421,
-     "inc_m": 60
+     "inc_m": 33,
+     "verificacion": {
+      "estado": "confirmado",
+      "fuente": "OSM way/589740576 (Q745016)",
+      "distancia_m": 8
+     }
     },
     {
      "modelo": "merdeka-118",
@@ -1717,7 +1842,12 @@
       3.1414
      ],
      "altura_m": 679,
-     "inc_m": 100
+     "inc_m": 64,
+     "verificacion": {
+      "estado": "confirmado",
+      "fuente": "OSM way/645604854 (Q7969454)",
+      "distancia_m": 39
+     }
     },
     {
      "modelo": "plaza-merdeka",
@@ -1735,7 +1865,12 @@
       101.6956,
       3.1489
      ],
-     "inc_m": 60
+     "inc_m": 37,
+     "verificacion": {
+      "estado": "confirmado",
+      "fuente": "OSM way/480717734 (Q1143296)",
+      "distancia_m": 12
+     }
     }
    ],
    "rios": [
@@ -1808,7 +1943,12 @@
       105.8346,
       21.0368
      ],
-     "inc_m": 60
+     "inc_m": 35,
+     "verificacion": {
+      "estado": "confirmado",
+      "fuente": "OSM way/37625751 (Q874234)",
+      "distancia_m": 10
+     }
     },
     {
      "modelo": "templo-literatura",
@@ -1836,7 +1976,12 @@
       21.017
      ],
      "altura_m": 336,
-     "inc_m": 150
+     "inc_m": 69,
+     "verificacion": {
+      "estado": "confirmado",
+      "fuente": "Wikidata P625 (Q609140)",
+      "distancia_m": 44
+     }
     }
    ],
    "rios": [
@@ -1918,7 +2063,12 @@
       10.7949
      ],
      "altura_m": 461,
-     "inc_m": 100
+     "inc_m": 33,
+     "verificacion": {
+      "estado": "confirmado",
+      "fuente": "OSM way/622296615 (Q18640924)",
+      "distancia_m": 8
+     }
     },
     {
      "modelo": "bitexco",
@@ -1928,7 +2078,12 @@
       10.7716
      ],
      "altura_m": 262,
-     "inc_m": 60
+     "inc_m": 54,
+     "verificacion": {
+      "estado": "confirmado",
+      "fuente": "OSM way/804073951 (Q638512)",
+      "distancia_m": 29
+     }
     },
     {
      "modelo": "palacio-reunificacion",
@@ -1946,7 +2101,12 @@
       106.699,
       10.7798
      ],
-     "inc_m": 60
+     "inc_m": 30,
+     "verificacion": {
+      "estado": "confirmado",
+      "fuente": "OSM way/801950766 (Q428129)",
+      "distancia_m": 4
+     }
     },
     {
      "modelo": "correos-saigon",
@@ -2185,7 +2345,12 @@
       77.2334,
       28.6507
      ],
-     "inc_m": 60
+     "inc_m": 32,
+     "verificacion": {
+      "estado": "confirmado",
+      "fuente": "OSM relation/3926057 (Q233678)",
+      "distancia_m": 7
+     }
     }
    ],
    "rios": [
@@ -2341,7 +2506,12 @@
       88.3426,
       22.5448
      ],
-     "inc_m": 60
+     "inc_m": 40,
+     "verificacion": {
+      "estado": "confirmado",
+      "fuente": "Wikidata P625 (Q1356352)",
+      "distancia_m": 15
+     }
     },
     {
      "modelo": "templo-dakshineswar",
@@ -2350,7 +2520,12 @@
       88.3576,
       22.655
      ],
-     "inc_m": 120
+     "inc_m": 41,
+     "verificacion": {
+      "estado": "confirmado",
+      "fuente": "OSM way/291865633 (Q1157765)",
+      "distancia_m": 16
+     }
     },
     {
      "modelo": "edificio-escritores",
@@ -2450,7 +2625,12 @@
       67.041,
       24.8754
      ],
-     "inc_m": 100
+     "inc_m": 47,
+     "verificacion": {
+      "estado": "confirmado",
+      "fuente": "Wikidata P625 (Q2571455)",
+      "distancia_m": 22
+     }
     },
     {
      "modelo": "frere-hall",
@@ -2533,7 +2713,12 @@
       73.0379,
       33.7295
      ],
-     "inc_m": 60
+     "inc_m": 60,
+     "verificacion": {
+      "estado": "confirmado",
+      "fuente": "OSM relation/12715128 (Q500983)",
+      "distancia_m": 52
+     }
     },
     {
      "modelo": "monumento-pakistan",
@@ -2542,7 +2727,12 @@
       73.0686,
       33.6932
      ],
-     "inc_m": 60
+     "inc_m": 60,
+     "verificacion": {
+      "estado": "confirmado",
+      "fuente": "OSM node/4662888047 (Q3695640)",
+      "distancia_m": 35
+     }
     },
     {
      "modelo": "parlamento-pakistan",
@@ -2704,10 +2894,15 @@
      "modelo": "palacio-darul-aman",
      "nombre": "Palacio Darul Aman",
      "en": [
-      69.1206,
-      34.4648
+      69.108944,
+      34.464799
      ],
-     "inc_m": 120
+     "inc_m": 30,
+     "verificacion": {
+      "estado": "sustituido",
+      "fuente": "Wikidata P625 (Q902222)",
+      "distancia_m": 0
+     }
     },
     {
      "modelo": "arg-kabul",
@@ -2790,7 +2985,12 @@
       35.6997
      ],
      "altura_m": 45,
-     "inc_m": 60,
+     "inc_m": 32,
+     "verificacion": {
+      "estado": "confirmado",
+      "fuente": "OSM node/12949824719 (Q1140026)",
+      "distancia_m": 7
+     },
      "clave3d": "torre-azadi"
     },
     {
@@ -2811,7 +3011,12 @@
       51.4205,
       35.68
      ],
-     "inc_m": 60
+     "inc_m": 60,
+     "verificacion": {
+      "estado": "confirmado",
+      "fuente": "OSM way/312398800 (Q210610)",
+      "distancia_m": 51
+     }
     },
     {
      "modelo": "gran-bazar-teheran",
@@ -2903,7 +3108,12 @@
       44.3381,
       33.38
      ],
-     "inc_m": 150
+     "inc_m": 51,
+     "verificacion": {
+      "estado": "confirmado",
+      "fuente": "OSM way/1245988816 (Q154116)",
+      "distancia_m": 26
+     }
     },
     {
      "modelo": "zona-verde",
@@ -2994,7 +3204,12 @@
       24.7113
      ],
      "altura_m": 302,
-     "inc_m": 60,
+     "inc_m": 57,
+     "verificacion": {
+      "estado": "confirmado",
+      "fuente": "OSM way/264745922 (Q656743)",
+      "distancia_m": 32
+     },
      "clave3d": "kingdom-centre"
     },
     {
@@ -3090,7 +3305,12 @@
       25.1972
      ],
      "altura_m": 828,
-     "inc_m": 60,
+     "inc_m": 49,
+     "verificacion": {
+      "estado": "confirmado",
+      "fuente": "Wikidata P625 (Q12495)",
+      "distancia_m": 24
+     },
      "clave3d": "burj-khalifa"
     },
     {
@@ -3194,7 +3414,12 @@
       54.4747,
       24.4128
      ],
-     "inc_m": 60
+     "inc_m": 60,
+     "verificacion": {
+      "estado": "referencia-dudosa",
+      "fuente": "OSM way/100596043 (Q695604)",
+      "distancia_m": 13990
+     }
     },
     {
      "modelo": "palacio-emirates",
@@ -3314,7 +3539,12 @@
       51.4904,
       25.4207
      ],
-     "inc_m": 200
+     "inc_m": 35,
+     "verificacion": {
+      "estado": "confirmado",
+      "fuente": "OSM way/684020896 (Q1186333)",
+      "distancia_m": 10
+     }
     }
    ],
    "rios": [],
@@ -3391,7 +3621,12 @@
       29.379
      ],
      "altura_m": 413,
-     "inc_m": 300
+     "inc_m": 64,
+     "verificacion": {
+      "estado": "confirmado",
+      "fuente": "OSM way/188381326 (Q557933)",
+      "distancia_m": 39
+     }
     },
     {
      "modelo": "gran-mezquita-kuwait",
@@ -3456,7 +3691,12 @@
       35.2354,
       31.778
      ],
-     "inc_m": 60
+     "inc_m": 38,
+     "verificacion": {
+      "estado": "confirmado",
+      "fuente": "Wikidata P625 (Q172077)",
+      "distancia_m": 13
+     }
     },
     {
      "modelo": "muro-lamentaciones",
@@ -3483,7 +3723,12 @@
       35.228,
       31.7762
      ],
-     "inc_m": 60
+     "inc_m": 48,
+     "verificacion": {
+      "estado": "confirmado",
+      "fuente": "Wikidata P625 (Q1177765)",
+      "distancia_m": 23
+     }
     },
     {
      "modelo": "knesset",
@@ -3655,10 +3900,15 @@
      "modelo": "mezquita-mohammad-al-amin",
      "nombre": "Mezquita Mohammad al-Amin",
      "en": [
-      35.506,
-      33.8955
+      35.506369,
+      33.894969
      ],
-     "inc_m": 60
+     "inc_m": 30,
+     "verificacion": {
+      "estado": "sustituido",
+      "fuente": "Wikidata P625 (Q1942724)",
+      "distancia_m": 0
+     }
     },
     {
      "modelo": "roca-paloma",
@@ -3897,7 +4147,12 @@
       28.9802,
       41.0086
      ],
-     "inc_m": 60,
+     "inc_m": 45,
+     "verificacion": {
+      "estado": "confirmado",
+      "fuente": "OSM way/109862851 (Q12506)",
+      "distancia_m": 20
+     },
      "clave3d": "santa-sofia"
     },
     {
@@ -3907,7 +4162,12 @@
       28.9768,
       41.0054
      ],
-     "inc_m": 60,
+     "inc_m": 38,
+     "verificacion": {
+      "estado": "confirmado",
+      "fuente": "OSM relation/18055570 (Q80541)",
+      "distancia_m": 13
+     },
      "clave3d": "mezquita-azul"
     },
     {
@@ -3917,7 +4177,12 @@
       28.9834,
       41.0115
      ],
-     "inc_m": 60
+     "inc_m": 60,
+     "verificacion": {
+      "estado": "referencia-dudosa",
+      "fuente": "OSM node/10284696709 (Q170495)",
+      "distancia_m": 24
+     }
     },
     {
      "modelo": "torre-galata",
@@ -3927,7 +4192,12 @@
       41.0256
      ],
      "altura_m": 67,
-     "inc_m": 60
+     "inc_m": 35,
+     "verificacion": {
+      "estado": "confirmado",
+      "fuente": "OSM way/23236783 (Q91274)",
+      "distancia_m": 10
+     }
     },
     {
      "modelo": "palacio-dolmabahce",
@@ -3936,7 +4206,12 @@
       29.0006,
       41.0391
      ],
-     "inc_m": 60
+     "inc_m": 60,
+     "verificacion": {
+      "estado": "referencia-dudosa",
+      "fuente": "OSM way/24826707 (Q274141)",
+      "distancia_m": 66
+     }
     }
    ],
    "rios": [
@@ -4041,16 +4316,26 @@
       32.8606,
       39.9165
      ],
-     "inc_m": 60
+     "inc_m": 52,
+     "verificacion": {
+      "estado": "confirmado",
+      "fuente": "OSM relation/6276462 (Q853935)",
+      "distancia_m": 27
+     }
     },
     {
      "modelo": "castillo-ankara",
      "nombre": "Castillo de Ankara",
      "en": [
-      32.864,
-      39.941
+      32.865,
+      39.941667
      ],
-     "inc_m": 60
+     "inc_m": 30,
+     "verificacion": {
+      "estado": "sustituido",
+      "fuente": "Wikidata P625 (Q206225)",
+      "distancia_m": 0
+     }
     },
     {
      "modelo": "atakule",
@@ -4122,11 +4407,16 @@
      "modelo": "flame-towers",
      "nombre": "Flame Towers",
      "en": [
-      49.8293,
-      40.3594
+      49.826458,
+      40.35992
      ],
      "altura_m": 182,
-     "inc_m": 60
+     "inc_m": 84,
+     "verificacion": {
+      "estado": "sustituido",
+      "fuente": "OSM way/340060268 (Q80499)",
+      "distancia_m": 0
+     }
     },
     {
      "modelo": "torre-doncella",
@@ -4431,7 +4721,12 @@
       30.3146,
       59.9398
      ],
-     "inc_m": 60
+     "inc_m": 60,
+     "verificacion": {
+      "estado": "confirmado",
+      "fuente": "OSM relation/8092294 (Q132783)",
+      "distancia_m": 169
+     }
     },
     {
      "modelo": "catedral-san-isaac",
@@ -4440,7 +4735,12 @@
       30.3061,
       59.9341
      ],
-     "inc_m": 60
+     "inc_m": 30,
+     "verificacion": {
+      "estado": "confirmado",
+      "fuente": "OSM relation/3229838 (Q215423)",
+      "distancia_m": 4
+     }
     },
     {
      "modelo": "fortaleza-pedro-pablo",
@@ -4468,7 +4768,12 @@
       59.9871
      ],
      "altura_m": 462,
-     "inc_m": 60
+     "inc_m": 36,
+     "verificacion": {
+      "estado": "confirmado",
+      "fuente": "OSM relation/18102137 (Q4255374)",
+      "distancia_m": 11
+     }
     }
    ],
    "rios": [
@@ -5089,7 +5394,12 @@
       16.3656,
       48.2066
      ],
-     "inc_m": 60
+     "inc_m": 58,
+     "verificacion": {
+      "estado": "confirmado",
+      "fuente": "OSM relation/3898175 (Q46242)",
+      "distancia_m": 33
+     }
     },
     {
      "modelo": "noria-prater",
@@ -5107,7 +5417,12 @@
       16.3809,
       48.1915
      ],
-     "inc_m": 60
+     "inc_m": 60,
+     "verificacion": {
+      "estado": "confirmado",
+      "fuente": "OSM way/546340540 (Q211818)",
+      "distancia_m": 188
+     }
     }
    ],
    "rios": [
@@ -5205,7 +5520,12 @@
       19.0396,
       47.4962
      ],
-     "inc_m": 60
+     "inc_m": 49,
+     "verificacion": {
+      "estado": "confirmado",
+      "fuente": "OSM relation/6486918 (Q46313)",
+      "distancia_m": 24
+     }
     },
     {
      "modelo": "plaza-heroes",
@@ -5611,7 +5931,12 @@
       12.4922,
       41.8902
      ],
-     "inc_m": 60,
+     "inc_m": 34,
+     "verificacion": {
+      "estado": "confirmado",
+      "fuente": "Wikidata P625 (Q10285)",
+      "distancia_m": 9
+     },
      "clave3d": "coliseo"
     },
     {
@@ -5658,7 +5983,12 @@
       12.4663,
       41.9031
      ],
-     "inc_m": 60
+     "inc_m": 30,
+     "verificacion": {
+      "estado": "confirmado",
+      "fuente": "OSM way/8035487 (Q486382)",
+      "distancia_m": 5
+     }
     }
    ],
    "rios": [
@@ -5772,6 +6102,11 @@
       48.8606
      ],
      "inc_m": 60,
+     "verificacion": {
+      "estado": "confirmado",
+      "fuente": "OSM relation/3262297 (Q1075988)",
+      "distancia_m": 133
+     },
      "clave3d": "louvre-piramide"
     },
     {
@@ -5792,7 +6127,12 @@
       48.8421
      ],
      "altura_m": 210,
-     "inc_m": 60
+     "inc_m": 30,
+     "verificacion": {
+      "estado": "confirmado",
+      "fuente": "OSM way/16406633 (Q323767)",
+      "distancia_m": 2
+     }
     }
    ],
    "rios": [
@@ -5913,7 +6253,12 @@
       51.5045
      ],
      "altura_m": 310,
-     "inc_m": 60,
+     "inc_m": 36,
+     "verificacion": {
+      "estado": "confirmado",
+      "fuente": "OSM way/31110737 (Q18536)",
+      "distancia_m": 11
+     },
      "clave3d": "the-shard"
     },
     {
@@ -6040,7 +6385,12 @@
       53.3498
      ],
      "altura_m": 120,
-     "inc_m": 60
+     "inc_m": 30,
+     "verificacion": {
+      "estado": "confirmado",
+      "fuente": "OSM way/96578181 (Q1134365)",
+      "distancia_m": 3
+     }
     },
     {
      "modelo": "castillo-dublin",
@@ -6049,7 +6399,12 @@
       -6.2675,
       53.3429
      ],
-     "inc_m": 60
+     "inc_m": 60,
+     "verificacion": {
+      "estado": "confirmado",
+      "fuente": "OSM way/350242806 (Q742767)",
+      "distancia_m": 41
+     }
     },
     {
      "modelo": "catedral-san-patricio",
@@ -6183,7 +6538,12 @@
       4.9003,
       52.3791
      ],
-     "inc_m": 60
+     "inc_m": 42,
+     "verificacion": {
+      "estado": "confirmado",
+      "fuente": "OSM way/57856845 (Q50719)",
+      "distancia_m": 17
+     }
     }
    ],
    "rios": [
@@ -6464,7 +6824,12 @@
       -3.7143,
       40.4179
      ],
-     "inc_m": 60,
+     "inc_m": 35,
+     "verificacion": {
+      "estado": "confirmado",
+      "fuente": "OSM relation/30399 (Q171517)",
+      "distancia_m": 10
+     },
      "clave3d": "palacio-real-madrid"
     },
     {
@@ -6503,7 +6868,12 @@
       -3.6883,
       40.4531
      ],
-     "inc_m": 60
+     "inc_m": 30,
+     "verificacion": {
+      "estado": "confirmado",
+      "fuente": "OSM way/1507411898 (Q164027)",
+      "distancia_m": 5
+     }
     }
    ],
    "rios": [
@@ -6614,7 +6984,12 @@
       41.4036
      ],
      "altura_m": 144,
-     "inc_m": 60
+     "inc_m": 43,
+     "verificacion": {
+      "estado": "confirmado",
+      "fuente": "OSM way/44213122 (Q336246)",
+      "distancia_m": 18
+     }
     },
     {
      "modelo": "camp-nou",
@@ -6716,7 +7091,12 @@
       -9.1334,
       38.7139
      ],
-     "inc_m": 60
+     "inc_m": 31,
+     "verificacion": {
+      "estado": "confirmado",
+      "fuente": "OSM way/1382432568 (Q636780)",
+      "distancia_m": 6
+     }
     },
     {
      "modelo": "cristo-rei",
@@ -6931,10 +7311,15 @@
      "modelo": "christiansborg",
      "nombre": "Palacio de Christiansborg",
      "en": [
-      12.5799,
-      55.6761
+      12.579053,
+      55.675716
      ],
-     "inc_m": 60
+     "inc_m": 68,
+     "verificacion": {
+      "estado": "sustituido",
+      "fuente": "OSM way/25992657 (Q940733)",
+      "distancia_m": 0
+     }
     }
    ],
    "rios": [
@@ -7016,7 +7401,12 @@
       24.96,
       60.1685
      ],
-     "inc_m": 60
+     "inc_m": 30,
+     "verificacion": {
+      "estado": "confirmado",
+      "fuente": "OSM way/15242921 (Q1355001)",
+      "distancia_m": 4
+     }
     },
     {
      "modelo": "suomenlinna",
@@ -7763,7 +8153,12 @@
       33.6083
      ],
      "altura_m": 210,
-     "inc_m": 60
+     "inc_m": 54,
+     "verificacion": {
+      "estado": "confirmado",
+      "fuente": "OSM relation/6002963 (Q41346)",
+      "distancia_m": 29
+     }
     },
     {
      "modelo": "twin-center",
@@ -8106,7 +8501,12 @@
       40.7484
      ],
      "altura_m": 443,
-     "inc_m": 60,
+     "inc_m": 39,
+     "verificacion": {
+      "estado": "confirmado",
+      "fuente": "Wikidata P625 (Q9188)",
+      "distancia_m": 14
+     },
      "clave3d": "empire-state"
     },
     {
@@ -8128,7 +8528,12 @@
       40.7127
      ],
      "altura_m": 541,
-     "inc_m": 60,
+     "inc_m": 59,
+     "verificacion": {
+      "estado": "confirmado",
+      "fuente": "Wikidata P625 (Q11245)",
+      "distancia_m": 34
+     },
      "clave3d": "one-world-trade"
     },
     {
@@ -8139,7 +8544,12 @@
       40.7516
      ],
      "altura_m": 319,
-     "inc_m": 60,
+     "inc_m": 51,
+     "verificacion": {
+      "estado": "confirmado",
+      "fuente": "Wikidata P625 (Q11274)",
+      "distancia_m": 26
+     },
      "clave3d": "chrysler"
     },
     {
@@ -8416,7 +8826,12 @@
       34.0511
      ],
      "altura_m": 310,
-     "inc_m": 60
+     "inc_m": 55,
+     "verificacion": {
+      "estado": "confirmado",
+      "fuente": "OSM way/23973401 (Q57900)",
+      "distancia_m": 30
+     }
     },
     {
      "modelo": "walt-disney-concert-hall",
@@ -8508,7 +8923,12 @@
       41.8789
      ],
      "altura_m": 442,
-     "inc_m": 60,
+     "inc_m": 44,
+     "verificacion": {
+      "estado": "confirmado",
+      "fuente": "OSM way/380868216 (Q29294)",
+      "distancia_m": 19
+     },
      "clave3d": "willis-tower"
     },
     {
@@ -8537,7 +8957,12 @@
       41.8889
      ],
      "altura_m": 423,
-     "inc_m": 60
+     "inc_m": 45,
+     "verificacion": {
+      "estado": "confirmado",
+      "fuente": "OSM way/64594680 (Q546221)",
+      "distancia_m": 20
+     }
     },
     {
      "modelo": "875-north-michigan",
@@ -8547,7 +8972,12 @@
       41.8988
      ],
      "altura_m": 344,
-     "inc_m": 60
+     "inc_m": 34,
+     "verificacion": {
+      "estado": "confirmado",
+      "fuente": "OSM way/31064573 (Q217727)",
+      "distancia_m": 9
+     }
     }
    ],
    "rios": [
@@ -8651,7 +9081,12 @@
       37.7952
      ],
      "altura_m": 260,
-     "inc_m": 60,
+     "inc_m": 34,
+     "verificacion": {
+      "estado": "confirmado",
+      "fuente": "Wikidata P625 (Q216865)",
+      "distancia_m": 9
+     },
      "clave3d": "transamerica"
     },
     {
@@ -8739,11 +9174,16 @@
      "modelo": "jpmorgan-chase-tower",
      "nombre": "JPMorgan Chase Tower",
      "en": [
-      -95.364,
-      29.759
+      -95.363889,
+      29.760556
      ],
      "altura_m": 305,
-     "inc_m": 120
+     "inc_m": 30,
+     "verificacion": {
+      "estado": "sustituido",
+      "fuente": "Wikidata P625 (Q935919)",
+      "distancia_m": 0
+     }
     },
     {
      "modelo": "astrodome",
@@ -8962,7 +9402,12 @@
       43.6487
      ],
      "altura_m": 298,
-     "inc_m": 60
+     "inc_m": 32,
+     "verificacion": {
+      "estado": "confirmado",
+      "fuente": "OSM way/27767627 (Q1052475)",
+      "distancia_m": 7
+     }
     }
    ],
    "rios": [
@@ -9161,7 +9606,12 @@
       19.427
      ],
      "altura_m": 45,
-     "inc_m": 60,
+     "inc_m": 30,
+     "verificacion": {
+      "estado": "confirmado",
+      "fuente": "Wikidata P625 (Q928541)",
+      "distancia_m": 1
+     },
      "clave3d": "angel-independencia"
     },
     {
@@ -9182,7 +9632,12 @@
       -99.1815,
       19.4204
      ],
-     "inc_m": 60
+     "inc_m": 50,
+     "verificacion": {
+      "estado": "confirmado",
+      "fuente": "Wikidata P625 (Q1072510)",
+      "distancia_m": 25
+     }
     },
     {
      "modelo": "torre-reforma",
@@ -9275,7 +9730,12 @@
       -82.3518,
       23.1415
      ],
-     "inc_m": 60
+     "inc_m": 43,
+     "verificacion": {
+      "estado": "confirmado",
+      "fuente": "OSM way/23870813 (Q15043487)",
+      "distancia_m": 18
+     }
     },
     {
      "modelo": "malecon",
@@ -9625,7 +10085,12 @@
       -33.417
      ],
      "altura_m": 300,
-     "inc_m": 60
+     "inc_m": 60,
+     "verificacion": {
+      "estado": "confirmado",
+      "fuente": "OSM way/1179710949 (Q1542408)",
+      "distancia_m": 37
+     }
     },
     {
      "modelo": "plaza-armas-santiago",
@@ -9837,7 +10302,12 @@
       -23.5455
      ],
      "altura_m": 168,
-     "inc_m": 60
+     "inc_m": 30,
+     "verificacion": {
+      "estado": "confirmado",
+      "fuente": "OSM way/251211619 (Q170610)",
+      "distancia_m": 4
+     }
     },
     {
      "modelo": "edificio-copan",
@@ -9846,7 +10316,12 @@
       -46.6445,
       -23.5465
      ],
-     "inc_m": 60
+     "inc_m": 34,
+     "verificacion": {
+      "estado": "confirmado",
+      "fuente": "OSM way/8100248 (Q632566)",
+      "distancia_m": 9
+     }
     },
     {
      "modelo": "parque-ibirapuera",
@@ -9936,7 +10411,12 @@
       -22.9519
      ],
      "altura_m": 38,
-     "inc_m": 60,
+     "inc_m": 30,
+     "verificacion": {
+      "estado": "confirmado",
+      "fuente": "OSM node/4919986733 (Q79961)",
+      "distancia_m": 5
+     },
      "clave3d": "cristo-redentor"
     },
     {
@@ -9955,7 +10435,12 @@
       -43.2302,
       -22.9122
      ],
-     "inc_m": 60
+     "inc_m": 30,
+     "verificacion": {
+      "estado": "confirmado",
+      "fuente": "OSM relation/4587734 (Q155174)",
+      "distancia_m": 5
+     }
     },
     {
      "modelo": "copacabana",
@@ -10064,16 +10549,26 @@
       -47.8609,
       -15.799
      ],
-     "inc_m": 60
+     "inc_m": 41,
+     "verificacion": {
+      "estado": "confirmado",
+      "fuente": "OSM way/45817748 (Q496950)",
+      "distancia_m": 16
+     }
     },
     {
      "modelo": "palacio-alvorada",
      "nombre": "Palacio de la Alvorada",
      "en": [
-      -47.8256,
-      -15.7932
+      -47.822175,
+      -15.792772
      ],
-     "inc_m": 120
+     "inc_m": 30,
+     "verificacion": {
+      "estado": "sustituido",
+      "fuente": "Wikidata P625 (Q2330391)",
+      "distancia_m": 0
+     }
     },
     {
      "modelo": "torre-tv-brasilia",
@@ -10287,7 +10782,12 @@
       144.9834,
       -37.82
      ],
-     "inc_m": 60
+     "inc_m": 43,
+     "verificacion": {
+      "estado": "confirmado",
+      "fuente": "OSM way/210337258 (Q330136)",
+      "distancia_m": 18
+     }
     },
     {
      "modelo": "flinders-street",
@@ -10296,7 +10796,12 @@
       144.9671,
       -37.8183
      ],
-     "inc_m": 60
+     "inc_m": 60,
+     "verificacion": {
+      "estado": "confirmado",
+      "fuente": "Wikidata P625 (Q260986)",
+      "distancia_m": 35
+     }
     }
    ],
    "rios": [

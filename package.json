@@ -9,7 +9,7 @@
     "iniciar": "node servidor/iniciar.mjs",
     "puente": "node servidor/puente.mjs",
     "mcp": "node servidor/mcp.mjs",
-    "build": "node scripts/generar-catalogo3d.mjs && tsc --noEmit && vite build",
+    "build": "node scripts/generar-catalogo3d.mjs && node scripts/generar-tabla-catalogo3d.mjs && tsc --noEmit && vite build",
     "catalogo3d": "node scripts/generar-catalogo3d.mjs",
     "preview": "vite preview",
     "datos": "python3 scripts/preparar-datos.py",
@@ -22,10 +22,12 @@
     "traer-salidas": "node scripts/traer-salidas.mjs"
   },
   "dependencies": {
+    "@mapbox/vector-tile": "^3.0.0",
     "@modelcontextprotocol/sdk": "^1.32.1",
     "@types/three": "0.186.0",
     "maplibre-gl": "6.13.0",
     "mediabunny": "1.61.3",
+    "pbf": "^5.1.2",
     "playwright-core": "1.63.0",
     "polygon-clipping": "^0.15.7",
     "three": "0.186.1",

@@ -5697,3 +5697,9 @@ export const triangulosUrbano = (pieza: THREE.Object3D) => {
   });
   return Math.round(n);
 };
+
+/**
+ * Coche de fondo en una sola geometría (carrocería blanca para teñir por instancia; cristales, ruedas y luces en el
+ * color de vértice), en metros, frente a +y: el tráfico instanciado de la ciudad 3D (src/ciudad-vida3d.ts).
+ */
+export const geometriaCocheSimple = () => geoCocheSimple();

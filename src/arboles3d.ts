@@ -1,22 +1,29 @@
 // Árboles de la ciudad 3D (src/ciudad3d.ts): las teselas de OpenMapTiles no traen árboles sueltos, así que se plantan
-// aquí a partir de lo que sí traen, con una capa Three.js instanciada (dos mallas: copas y troncos, más una de sombras):
+// aquí a partir de lo que sí traen, con una capa Three.js instanciada:
 //   · parques, jardines y bosques (landcover: subclass park, garden, wood, forest…): arbolado con claros, más denso en
 //     el bosque, sin pisar el césped de los parterres (subclass grass/meadow, que OSM dibuja dentro del parque) ni los
 //     edificios;
 //   · alineaciones en las avenidas (transportation class trunk/primary/secondary/tertiary a nivel): una fila a cada lado,
-//     en la acera, cada ~9 m. Cuánto se arbolan las calles depende del aspecto de la ciudad (París, casi todas).
+//     en la acera, cada ~9 m, con su alcorque. Cuánto se arbolan las calles depende del aspecto de la ciudad.
+// Especies por región (aspecto de la ciudad) y por sitio: plátano de sombra en los bulevares (copa ancha y clara),
+// frondosas redondeadas (tilo, roble, encina), coníferas en los bosques del norte, pino piñonero y ciprés en la región
+// mediterránea, palmeras en la tropical y la árida. Cada copa es un racimo de bolas deformadas con oclusión en el color
+// de vértice (oscura abajo y dentro, clara arriba), con tono, tamaño, giro y proporciones variables por árbol; reciben
+// el sol de la ciudad y la sombra de los edificios (si un edificio tapa el sol a la altura de la copa, la copa sale en
+// sombra) y proyectan una sombra alargada en la dirección del sol, además de la de contacto al pie.
 // Las posiciones salen de una rejilla fija en el mundo con desplazamiento pseudoaleatorio por celda: el mismo árbol en el
 // mismo sitio en la vista previa y en el vídeo, fotograma a fotograma. Se replantan al cargar teselas nuevas o al salir
-// la cámara de la zona plantada, nunca en cada fotograma (durante la reproducción no se recalcula nada si no llegan
-// teselas). Barato: ≈ 100 triángulos por árbol en una sola llamada de dibujo, tope de 24 000 árboles.
+// la cámara de la zona plantada, nunca en cada fotograma. Tope de 24 000 árboles; ≈ 150–400 triángulos por copa.
 import type {CustomLayerInterface, GeoJSONFeature, Map as MapLibre} from 'maplibre-gl';
 import {MercatorCoordinate} from 'maplibre-gl';
 import * as THREE from 'three';
-import {SOL_AZIMUT, SOMBRA_POR_ALTURA} from './estelas';
+import {mergeGeometries, mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js';
+import {solCiudad} from './sol-ciudad';
 import {FUENTE_CIUDAD, PREFIJO_CIUDAD} from './ciudad3d';
+import {geoAlcorque} from './ciudad-vida-piezas';
 
 /** Cuánto arbolado lleva cada aspecto de ciudad (src/ciudad3d.ts): densidad en parques y en avenidas, y su verde. */
-export type ConfigArboles = {activo: boolean; noche: boolean; calles: number; parques: number; verdes: string[]};
+export type ConfigArboles = {activo: boolean; noche: boolean; calles: number; parques: number; verdes: string[]; aspecto?: string};
 const POR_DEFECTO: ConfigArboles = {activo: false, noche: false, calles: 0.6, parques: 1, verdes: ['#6E8A52', '#7C9659', '#62804C', '#88A062']};
 let config: ConfigArboles = POR_DEFECTO;
 /** Lo fija construirEstilo con la ciudad 3D (src/estilos.ts). */
@@ -31,6 +38,45 @@ const VERDE_PARQUE = ['park', 'garden', 'wood', 'forest', 'recreation_ground', '
 const CESPED = ['grass', 'meadow', 'golf_course', 'allotments', 'flowerbed'];
 /** Semiancho de calzada (m) por clase, como en src/ciudad3d.ts (ANCHO_VIA) más la acera hasta la fila de árboles. */
 const SEMIANCHO: Record<string, number> = {trunk: 10, primary: 8.5, secondary: 7, tertiary: 6};
+
+// ── Especies ────────────────────────────────────────────────────────────────────────────────────────────────────
+type Especie = 'redonda' | 'platano' | 'conifera' | 'pino' | 'cipres' | 'palmera';
+const ESPECIES: Especie[] = ['redonda', 'platano', 'conifera', 'pino', 'cipres', 'palmera'];
+type Mezcla = [Especie, number][];
+/** Qué se planta en cada aspecto: en las aceras, en los parques y en los bosques. */
+const FLORA: Record<string, {calle: Mezcla; parque: Mezcla; bosque: Mezcla}> = {
+  paris: {calle: [['platano', 0.85], ['redonda', 0.15]], parque: [['redonda', 0.55], ['platano', 0.3], ['conifera', 0.15]],
+    bosque: [['redonda', 0.7], ['conifera', 0.3]]},
+  europa: {calle: [['platano', 0.5], ['redonda', 0.5]], parque: [['redonda', 0.6], ['conifera', 0.25], ['platano', 0.15]],
+    bosque: [['redonda', 0.55], ['conifera', 0.45]]},
+  mediterranea: {calle: [['platano', 0.55], ['redonda', 0.2], ['pino', 0.15], ['palmera', 0.1]],
+    parque: [['pino', 0.32], ['cipres', 0.22], ['redonda', 0.36], ['palmera', 0.1]], bosque: [['pino', 0.45], ['redonda', 0.4], ['cipres', 0.15]]},
+  norteamerica: {calle: [['redonda', 0.7], ['platano', 0.3]], parque: [['redonda', 0.65], ['conifera', 0.25], ['platano', 0.1]],
+    bosque: [['redonda', 0.5], ['conifera', 0.5]]},
+  asia: {calle: [['redonda', 0.55], ['platano', 0.45]], parque: [['redonda', 0.6], ['pino', 0.2], ['conifera', 0.2]],
+    bosque: [['redonda', 0.6], ['conifera', 0.4]]},
+  arido: {calle: [['palmera', 0.7], ['redonda', 0.3]], parque: [['palmera', 0.5], ['redonda', 0.3], ['cipres', 0.2]],
+    bosque: [['redonda', 0.6], ['pino', 0.4]]},
+  tropical: {calle: [['palmera', 0.55], ['redonda', 0.45]], parque: [['redonda', 0.55], ['palmera', 0.45]],
+    bosque: [['redonda', 0.85], ['palmera', 0.15]]},
+};
+const elegir = (m: Mezcla, r: number): Especie => {
+  let a = 0;
+  for (const [e, p] of m) {
+    a += p;
+    if (r < a) return e;
+  }
+  return m[m.length - 1][0];
+};
+/** Tamaño de cada especie: radio de copa [min, máx] y altura total [min, máx], en metros (medias de árboles urbanos). */
+const TAMAÑO: Record<Especie, {r: [number, number]; h: [number, number]; verde?: string}> = {
+  redonda: {r: [3, 5], h: [9, 15]},
+  platano: {r: [4.6, 6.6], h: [15, 23], verde: '#86A05A'}, // Platanus × hispanica: 20–30 m en los bulevares
+  conifera: {r: [2.2, 3.4], h: [13, 21], verde: '#4C6A45'},
+  pino: {r: [4.2, 6.2], h: [12, 18], verde: '#5F7A48'}, // Pinus pinea: copa en parasol a 10–15 m
+  cipres: {r: [1.0, 1.5], h: [11, 18], verde: '#3E5A3A'}, // Cupressus sempervirens: columna de 1–3 m de ancho
+  palmera: {r: [3.4, 4.6], h: [9, 16], verde: '#6E9150'},
+};
 
 /** Hash entero → [0, 1) (determinista: el mismo árbol en cada fotograma y en cada equipo). */
 const hash = (a: number, b: number, s = 0) => {
@@ -47,8 +93,122 @@ const ruido = (x: number, y: number) => {
   return a + (b - a) * s(fx) + (c - a) * s(fy) + (a - b - c + d) * s(fx) * s(fy);
 };
 
+// ── Geometrías (copa de radio ~1 centrada en z = 0; tronco de alto 1) ───────────────────────────────────────────────
+/** Pone color de vértice: oscuro abajo y hacia el eje (oclusión), claro arriba, con motas de hojas. */
+const colorear = (g: THREE.BufferGeometry, semilla: number, oscuro = 0.5) => {
+  g.computeBoundingBox();
+  const bb = g.boundingBox!;
+  const p = g.getAttribute('position');
+  const c = new Float32Array(p.count * 3);
+  for (let i = 0; i < p.count; i++) {
+    const [x, y, z] = [p.getX(i), p.getY(i), p.getZ(i)];
+    const t = (z - bb.min.z) / Math.max(1e-3, bb.max.z - bb.min.z);
+    const radial = Math.min(1, Math.hypot(x, y) / Math.max(1e-3, (bb.max.x - bb.min.x) / 2));
+    const motas = 0.92 + 0.16 * Math.sin(x * 5.3 + semilla) * Math.sin(y * 4.7 - semilla) * Math.sin(z * 6.1 + semilla * 0.5);
+    const k = (oscuro + (1 - oscuro) * (0.35 + 0.65 * t) * (0.75 + 0.25 * radial)) * motas * (0.9 + 0.25 * t * t);
+    c.set([k, k, k], i * 3);
+  }
+  g.setAttribute('color', new THREE.BufferAttribute(c, 3));
+  return g;
+};
+/** Bola deformada (icosaedro subdividido con ruido): una mata de la copa. */
+const bola = (cx: number, cy: number, cz: number, r: number, sz: number, semilla: number, detalle = 1) => {
+  const g = new THREE.IcosahedronGeometry(r, detalle);
+  const p = g.getAttribute('position');
+  for (let i = 0; i < p.count; i++) {
+    const [x, y, z] = [p.getX(i), p.getY(i), p.getZ(i)];
+    const k = 1 + 0.18 * Math.sin(x / r * 3.3 + semilla) * Math.cos(y / r * 2.9 - semilla) + 0.1 * Math.sin(z / r * 4.7 + semilla * 2);
+    p.setXYZ(i, cx + x * k, cy + y * k, cz + z * k * sz);
+  }
+  g.deleteAttribute('uv');
+  g.deleteAttribute('normal');
+  const m = mergeVertices(g);
+  m.computeVertexNormals();
+  return m.toNonIndexed();
+};
+const racimo = (matas: [number, number, number, number][], sz: number, semilla: number, oscuro = 0.5) => {
+  const g = mergeGeometries(matas.map(([x, y, z, r], i) => bola(x, y, z, r, sz, semilla + i * 1.7)))!;
+  return colorear(g, semilla, oscuro);
+};
+const geometrias = (): Record<Especie, THREE.BufferGeometry[]> => {
+  // Frondosa redondeada: una mata central y cinco alrededor, algo más bajas; dos variantes.
+  const redonda = [0, 1].map((v) => racimo(([[0, 0, 0.12, 0.72], [0.42, 0.12, -0.08, 0.55], [-0.38, 0.28, -0.05, 0.52],
+    [0.05, -0.45, -0.1, 0.55], [-0.25, -0.2, 0.32, 0.45], [0.3, 0.35, 0.3, 0.42 + v * 0.08]] as [number, number, number, number][])
+    .map(([x, y, z, r]) => [x * (v ? 0.9 : 1), y, z, r] as [number, number, number, number]), 0.92, 3 + v * 5));
+  // Plátano: copa ancha y alta, en cúpula con matas sueltas (luz entre ellas).
+  const platano = [0, 1].map((v) => racimo([[0, 0, 0.18, 0.62], [0.5, 0.1, 0, 0.5], [-0.48, 0.18, 0.04, 0.48], [0.12, -0.52, -0.02, 0.5],
+    [-0.2, 0.5, 0.05, 0.47], [0.35, -0.28, 0.4, 0.4], [-0.32, -0.3, 0.36, 0.38], [0.1, 0.25, 0.52, 0.36 + v * 0.06]], 0.95, 11 + v * 3, 0.55));
+  // Conífera: tres conos apilados (z de −1 a 1).
+  const conifera = [0, 1].map((v) => {
+    const partes = [[0.95, -1, 0.95], [0.72, -0.35, 0.85], [0.48, 0.25, 0.8]].map(([r, z0, h], i) => {
+      const g = new THREE.ConeGeometry(r, h, 8, 2).rotateX(Math.PI / 2).translate(0, 0, z0 + h / 2);
+      const p = g.getAttribute('position');
+      for (let k = 0; k < p.count; k++) {
+        const a = Math.atan2(p.getY(k), p.getX(k));
+        const f = 1 + 0.12 * Math.sin(a * 5 + i + v * 2);
+        p.setXY(k, p.getX(k) * f, p.getY(k) * f);
+      }
+      g.deleteAttribute('uv');
+      g.deleteAttribute('normal');
+      return g.toNonIndexed();
+    });
+    const g = mergeGeometries(partes)!;
+    g.computeVertexNormals();
+    return colorear(g, 21 + v, 0.45);
+  });
+  // Pino piñonero: parasol aplanado de matas en corona.
+  const pino = [0, 1].map((v) => racimo([[0, 0, 0.05, 0.55], [0.55, 0.1, 0, 0.45], [-0.5, 0.2, -0.02, 0.45], [0.1, -0.55, 0, 0.45],
+    [-0.15, 0.55, 0.02, 0.42], [0.42, -0.42, -0.04, 0.38], [-0.45, -0.38, 0.0, 0.4 + v * 0.05]], 0.42, 31 + v * 2, 0.45));
+  // Ciprés: huso de revolución (z de −1 a 1) con ondulación.
+  const cipres = [0, 1].map((v) => {
+    const perfil = Array.from({length: 11}, (_, i) => {
+      const t = i / 10;
+      return new THREE.Vector2(Math.max(0.02, Math.sin(Math.PI * Math.pow(t, 0.8)) * (1 - 0.3 * t) * (0.95 + 0.08 * Math.sin(t * 17 + v))), -1 + 2 * t);
+    });
+    const g = new THREE.LatheGeometry(perfil, 9).rotateX(Math.PI / 2);
+    g.deleteAttribute('uv');
+    g.deleteAttribute('normal');
+    const n = g.toNonIndexed();
+    n.computeVertexNormals();
+    return colorear(n, 41 + v, 0.5);
+  });
+  // Palmera: corona de 10 hojas arqueadas (cintas que caen) y un penacho central.
+  const palmera = [0, 1].map((v) => {
+    const hojas: THREE.BufferGeometry[] = [];
+    const N = 10;
+    for (let k = 0; k < N; k++) {
+      const a = (k / N) * Math.PI * 2 + v * 0.3;
+      const pts: number[] = [];
+      const seg = 5;
+      for (let i = 0; i <= seg; i++) {
+        const t = i / seg;
+        const z = 0.25 + 0.35 * Math.sin(t * Math.PI * 0.7) - 0.75 * t * t * (0.8 + 0.15 * (k % 3));
+        const w = 0.2 * Math.sin(Math.PI * Math.min(1, t * 1.15)) + 0.02;
+        const [cx, cy] = [Math.cos(a) * t, Math.sin(a) * t];
+        const [nx, ny] = [-Math.sin(a) * w, Math.cos(a) * w];
+        pts.push(cx + nx, cy + ny, z, cx - nx, cy - ny, z - 0.03);
+      }
+      const pos: number[] = [];
+      for (let i = 0; i < seg; i++) {
+        const [a0, a1, b0, b1] = [i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 3].map((j) => pts.slice(j * 3, j * 3 + 3));
+        pos.push(...a0, ...b0, ...b1, ...a0, ...b1, ...a1);
+      }
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      g.computeVertexNormals();
+      hojas.push(g);
+    }
+    const penacho = bola(0, 0, 0.2, 0.22, 1, 51 + v, 0);
+    penacho.deleteAttribute('uv');
+    hojas.push(penacho);
+    const g = mergeGeometries(hojas)!;
+    return colorear(g, 61 + v, 0.6);
+  });
+  return {redonda, platano, conifera, pino, cipres, palmera};
+};
+
 type Anillo = [number, number][];
-type Poli = {anillos: Anillo[]; caja: [number, number, number, number]};
+type Poli = {anillos: Anillo[]; caja: [number, number, number, number]; h: number};
 const dentro = (x: number, y: number, p: Poli) => {
   const [x0, y0, x1, y1] = p.caja;
   if (x < x0 || x > x1 || y < y0 || y > y1) return false;
@@ -79,9 +239,15 @@ class Rejilla {
     for (const p of this.celdas.get(this.clave(Math.floor(x / 80), Math.floor(y / 80))) ?? []) if (dentro(x, y, p)) return true;
     return false;
   }
+  /** Altura del edificio más alto en (x, y), 0 si no hay. */
+  altura(x: number, y: number) {
+    let h = 0;
+    for (const p of this.celdas.get(this.clave(Math.floor(x / 80), Math.floor(y / 80))) ?? []) if (p.h > h && dentro(x, y, p)) h = p.h;
+    return h;
+  }
 }
 
-type Arbol = {x: number; y: number; r: number; h: number; tono: number};
+type Arbol = {x: number; y: number; r: number; h: number; tono: number; esp: Especie; calle: boolean; giro: number; sombra: number};
 
 class CapaArboles implements CustomLayerInterface {
   id = PREFIJO_CIUDAD + 'arboles';
@@ -93,13 +259,17 @@ class CapaArboles implements CustomLayerInterface {
   private camara = new THREE.Camera();
   private escena = new THREE.Scene();
   private raiz = new THREE.Group();
-  private copas: THREE.InstancedMesh;
+  /** Copas: una malla instanciada por especie y variante. */
+  private copas = new Map<string, THREE.InstancedMesh>();
   private troncos: THREE.InstancedMesh;
+  private estipites: THREE.InstancedMesh;
   private sombras: THREE.InstancedMesh;
-  private matCopa = new THREE.MeshLambertMaterial({color: '#FFFFFF'});
-  private matTronco = new THREE.MeshLambertMaterial({color: '#5B4A3A'});
-  private sol = new THREE.DirectionalLight('#FFF1DC', 2.2);
-  private cielo = new THREE.HemisphereLight('#EEF3FF', '#6B604F', 1.25);
+  private alcorques: THREE.InstancedMesh;
+  private matCopa = new THREE.MeshLambertMaterial({color: '#FFFFFF', vertexColors: true});
+  private matTronco = new THREE.MeshLambertMaterial({color: '#6A5A48'});
+  private matEstipite = new THREE.MeshLambertMaterial({color: '#8A7A64', vertexColors: true});
+  private sol = new THREE.DirectionalLight('#FFF1DC', 2.3);
+  private cielo = new THREE.HemisphereLight('#EEF3FF', '#6B604F', 1.15);
   /** Origen de la plantación (lon, lat) y zona plantada en metros locales. */
   private origen: {lng: number; lat: number; kx: number; ky: number} | null = null;
   private zona: [number, number, number, number] | null = null;
@@ -109,47 +279,71 @@ class CapaArboles implements CustomLayerInterface {
   private quitarEventos: (() => void) | null = null;
 
   constructor() {
-    // Copa: icosaedro subdividido algo achatado (plátano de sombra, tilo); tronco: prisma de 5 caras.
-    const copa = new THREE.IcosahedronGeometry(1, 1);
-    copa.scale(1, 1, 0.86);
-    this.copas = new THREE.InstancedMesh(copa, this.matCopa, MAX);
-    const tronco = new THREE.CylinderGeometry(0.12, 0.17, 1, 5);
+    const geos = geometrias();
+    for (const e of ESPECIES) {
+      geos[e].forEach((g, v) => {
+        const m = new THREE.InstancedMesh(g, this.matCopa, MAX);
+        m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(MAX * 3), 3);
+        this.copas.set(`${e}${v}`, m);
+      });
+    }
+    // Tronco: prisma de 6 caras algo cónico; estípite de palmera: más fino, con anillos en el color de vértice.
+    const tronco = new THREE.CylinderGeometry(0.11, 0.17, 1, 6);
     tronco.rotateX(Math.PI / 2);
     tronco.translate(0, 0, 0.5);
     this.troncos = new THREE.InstancedMesh(tronco, this.matTronco, MAX);
-    // Sombra: mancha difusa en el suelo, desplazada hacia donde cae la sombra del sol de la ciudad.
+    const estipite = new THREE.CylinderGeometry(0.06, 0.08, 1, 6, 8).rotateX(Math.PI / 2).translate(0, 0, 0.5).toNonIndexed();
+    {
+      const p = estipite.getAttribute('position');
+      const c = new Float32Array(p.count * 3);
+      for (let i = 0; i < p.count; i++) {
+        const k = 0.8 + 0.2 * Math.abs(Math.sin(p.getZ(i) * 40));
+        c.set([k, k, k], i * 3);
+      }
+      estipite.setAttribute('color', new THREE.BufferAttribute(c, 3));
+    }
+    this.estipites = new THREE.InstancedMesh(estipite, this.matEstipite, MAX);
+    // Sombra: mancha difusa en el suelo (la de la copa, alargada hacia donde cae, y la de contacto al pie).
     const cv = document.createElement('canvas');
     cv.width = cv.height = 64;
     const g = cv.getContext('2d')!;
-    const grad = g.createRadialGradient(32, 32, 4, 32, 32, 32);
-    grad.addColorStop(0, 'rgba(30,26,18,0.62)');
-    grad.addColorStop(0.55, 'rgba(30,26,18,0.4)');
+    const grad = g.createRadialGradient(32, 32, 3, 32, 32, 32);
+    grad.addColorStop(0, 'rgba(30,26,18,0.66)');
+    grad.addColorStop(0.55, 'rgba(30,26,18,0.42)');
     grad.addColorStop(1, 'rgba(30,26,18,0)');
     g.fillStyle = grad;
     g.fillRect(0, 0, 64, 64);
     const tex = new THREE.CanvasTexture(cv);
     this.sombras = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1),
-      new THREE.MeshBasicMaterial({map: tex, transparent: true, depthWrite: false, toneMapped: false}), MAX);
+      new THREE.MeshBasicMaterial({map: tex, transparent: true, depthWrite: false, toneMapped: false}), MAX * 2);
     this.sombras.renderOrder = -1;
-    for (const m of [this.copas, this.troncos, this.sombras]) {
+    this.alcorques = new THREE.InstancedMesh(geoAlcorque(), new THREE.MeshLambertMaterial({color: '#FFFFFF', vertexColors: true}), MAX);
+    for (const m of [...this.copas.values(), this.troncos, this.estipites, this.sombras, this.alcorques]) {
       m.count = 0;
       m.frustumCulled = false;
       this.raiz.add(m);
     }
-    this.copas.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(MAX * 3), 3);
-    // Sol de la ciudad (ancla mapa, src/ciudad3d.ts luzCiudad): azimut 135°, a 29° del cénit.
-    const az = (SOL_AZIMUT * Math.PI) / 180;
-    const el = Math.PI / 2 - Math.atan(SOMBRA_POR_ALTURA);
+    // Sol de la ciudad (src/sol-ciudad.ts, el de los edificios): se vuelve a leer en reconfigurar().
+    const az = (solCiudad.azimut * Math.PI) / 180;
+    const el = (solCiudad.elevacion * Math.PI) / 180;
     this.sol.position.set(Math.sin(az) * Math.cos(el), Math.cos(az) * Math.cos(el), Math.sin(el));
-    this.escena.add(this.raiz, this.sol, this.sol.target, this.cielo);
+    this.raiz.add(this.sol, this.sol.target, this.cielo);
+    this.escena.add(this.raiz);
     this.reconfigurar();
   }
 
   reconfigurar() {
-    this.sol.intensity = config.noche ? 0.25 : 2.2;
-    this.cielo.intensity = config.noche ? 0.35 : 1.25;
+    {
+      const az = (solCiudad.azimut * Math.PI) / 180, el = (solCiudad.elevacion * Math.PI) / 180;
+      this.sol.position.set(Math.sin(az) * Math.cos(el), Math.cos(az) * Math.cos(el), Math.sin(el));
+    }
+    this.sol.intensity = config.noche ? 0.25 : 2.3;
+    this.cielo.intensity = config.noche ? 0.35 : 1.15;
     this.cielo.color.set(config.noche ? '#3A4870' : '#EEF3FF');
     (this.sombras.material as THREE.MeshBasicMaterial).opacity = config.noche ? 0.25 : 1;
+    this.matTronco.color.set(config.noche ? '#2A241D' : '#6A5A48');
+    this.matEstipite.color.set(config.noche ? '#35302A' : '#8A7A64');
+    (this.alcorques.material as THREE.MeshLambertMaterial).color.setScalar(config.noche ? 0.3 : 1);
     this.sucio = true;
     this.map?.triggerRepaint();
   }
@@ -186,9 +380,12 @@ class CapaArboles implements CustomLayerInterface {
   private plantar() {
     const map = this.map;
     const c = map.getCenter();
-    // El origen se mantiene mientras la cámara siga cerca: así la rejilla de árboles no se mueve con ella.
+    // El origen se mantiene mientras la cámara siga cerca: así la rejilla de árboles no se mueve con ella. Escalas de
+    // Mercator en el origen (en y, los 111 319 m por grado del ecuador: así el árbol cae justo donde MapLibre pinta la
+    // acera; con los 110 950 del elipsoide se desviaba 10 m a 3 km).
     if (!this.origen || Math.abs(c.lng - this.origen.lng) * this.origen.kx > 15000 || Math.abs(c.lat - this.origen.lat) * this.origen.ky > 15000) {
-      this.origen = {lng: c.lng, lat: c.lat, kx: 111320 * Math.cos((c.lat * Math.PI) / 180), ky: 110950};
+      const ky = 40075016.686 / 360;
+      this.origen = {lng: c.lng, lat: c.lat, kx: ky * Math.cos((c.lat * Math.PI) / 180), ky};
     }
     // Zona: lo que se ve más un margen (y no más de 6 km de lado: a 60° de inclinación el horizonte queda lejos).
     const b = map.getBounds();
@@ -202,13 +399,13 @@ class CapaArboles implements CustomLayerInterface {
     this.zona = zona;
     const enZona = (x: number, y: number) => x >= zona[0] && x <= zona[2] && y >= zona[1] && y <= zona[3];
 
-    const poli = (f: GeoJSONFeature): Poli[] => {
+    const poli = (f: GeoJSONFeature, h = 0): Poli[] => {
       const g = f.geometry;
       const ps = g.type === 'Polygon' ? [g.coordinates] : g.type === 'MultiPolygon' ? g.coordinates : [];
       return ps.map((anillos) => {
         const a = anillos.map((r) => r.map(([lng, lat]) => this.local(lng, lat)));
         const xs = a[0].map((p) => p[0]), ys = a[0].map((p) => p[1]);
-        return {anillos: a, caja: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] as [number, number, number, number]};
+        return {anillos: a, caja: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] as [number, number, number, number], h};
       });
     };
     const leer = (capa: string) => {
@@ -219,18 +416,25 @@ class CapaArboles implements CustomLayerInterface {
       }
     };
     const edificios = new Rejilla();
-    for (const f of leer('building')) for (const p of poli(f)) if (p.caja[2] > zona[0] && p.caja[0] < zona[2] && p.caja[3] > zona[1] && p.caja[1] < zona[3]) edificios.add(p);
+    for (const f of leer('building')) {
+      if (f.properties.hide_3d === true) continue;
+      const h = Number(f.properties.render_height ?? 8) || 8;
+      for (const p of poli(f, h)) {
+        if (p.caja[2] > zona[0] - 80 && p.caja[0] < zona[2] + 80 && p.caja[3] > zona[1] - 80 && p.caja[1] < zona[3] + 80) edificios.add(p);
+      }
+    }
     const cesped = new Rejilla();
-    const parques: {p: Poli; paso: number}[] = [];
+    const parques: {p: Poli; paso: number; bosque: boolean}[] = [];
     for (const f of leer('landcover')) {
       const sub = String(f.properties.subclass ?? '');
       const cls = String(f.properties.class ?? '');
       for (const p of poli(f)) {
         if (p.caja[2] < zona[0] || p.caja[0] > zona[2] || p.caja[3] < zona[1] || p.caja[1] > zona[3]) continue;
         if (CESPED.includes(sub) && cls !== 'wood') cesped.add(p);
-        else if (cls === 'wood' || VERDE_PARQUE.includes(sub)) parques.push({p, paso: cls === 'wood' ? 7 : 10});
+        else if (cls === 'wood' || VERDE_PARQUE.includes(sub)) parques.push({p, paso: cls === 'wood' ? 7 : 10, bosque: cls === 'wood'});
       }
     }
+    const flora = FLORA[config.aspecto ?? ''] ?? FLORA.europa;
     const arboles: Arbol[] = [];
     const ocupado = new Set<number>();
     const celda = (x: number, y: number) => Math.round(x / 5) * 100003 + Math.round(y / 5);
@@ -239,13 +443,14 @@ class CapaArboles implements CustomLayerInterface {
       for (let di = -1; di <= 1; di++) for (let dj = -1; dj <= 1; dj++) if (ocupado.has((i + di) * 100003 + j + dj)) return false;
       return true;
     };
-    const poner = (x: number, y: number, r: number, h: number, tono: number) => {
+    const poner = (x: number, y: number, esp: Especie, ra: number, rb: number, tono: number, calle: boolean) => {
       ocupado.add(celda(x, y));
-      arboles.push({x, y, r, h, tono});
+      const t = TAMAÑO[esp];
+      arboles.push({x, y, r: t.r[0] + (t.r[1] - t.r[0]) * ra, h: t.h[0] + (t.h[1] - t.h[0]) * rb, tono, esp, calle, giro: tono * 6.283, sombra: 1});
     };
     // Parques: rejilla del mundo (anclada a la longitud/latitud, no al origen) con desplazamiento por celda.
     const o = this.origen;
-    for (const {p, paso} of parques) {
+    for (const {p, paso, bosque} of parques) {
       if (config.parques <= 0) break;
       const gx0 = Math.floor((p.caja[0] + o.lng * o.kx) / paso), gx1 = Math.ceil((p.caja[2] + o.lng * o.kx) / paso);
       const gy0 = Math.floor((p.caja[1] + o.lat * o.ky) / paso), gy1 = Math.ceil((p.caja[3] + o.lat * o.ky) / paso);
@@ -257,11 +462,13 @@ class CapaArboles implements CustomLayerInterface {
           // Claros: el ruido deja sin árboles un tercio del parque (más en parques que en bosques).
           if (ruido(x + o.lng * o.kx, y + o.lat * o.ky) < (paso < 9 ? 0.18 : 0.38) || hash(i, j, 3) > config.parques) continue;
           if (cesped.toca(x, y) || edificios.toca(x, y) || !libre(x, y)) continue;
-          poner(x, y, 3.4 + hash(i, j, 4) * 2.6, 10 + hash(i, j, 5) * 8, hash(i, j, 6));
+          // Especie por bosquetes (celdas de 40 m): los árboles de una misma especie se agrupan, como en un parque real.
+          const r = hash(Math.floor((x + o.lng * o.kx) / 40), Math.floor((y + o.lat * o.ky) / 40), 8) * 0.7 + hash(i, j, 9) * 0.3;
+          poner(x, y, elegir(bosque ? flora.bosque : flora.parque, r), hash(i, j, 4), hash(i, j, 5), hash(i, j, 6), false);
         }
       }
     }
-    // Avenidas: filas a ambos lados en la acera.
+    // Avenidas: filas a ambos lados en la acera, de una especie por tramo (las alineaciones son de una sola especie).
     if (config.calles > 0) {
       for (const f of leer('transportation')) {
         const cls = String(f.properties.class ?? '');
@@ -277,6 +484,7 @@ class CapaArboles implements CustomLayerInterface {
             if (L < 12) continue;
             const t = [(b2[0] - a[0]) / L, (b2[1] - a[1]) / L];
             const n = [-t[1], t[0]];
+            const esp = elegir(flora.calle, hash(Math.round((a[0] + o.lng * o.kx) / 50), Math.round((a[1] + o.lat * o.ky) / 50), 10));
             // Paso anclado a la longitud recorrida desde el vértice: sin árboles en los 7 m de cada cruce.
             for (let s = 7; s < L - 7; s += 9) {
               for (const lado of [-1, 1]) {
@@ -284,50 +492,109 @@ class CapaArboles implements CustomLayerInterface {
                 if (!enZona(x, y)) continue;
                 const [hi, hj] = [Math.round(x + o.lng * o.kx), Math.round(y + o.lat * o.ky)];
                 if (hash(hi, hj, 9) > config.calles || !libre(x, y) || edificios.toca(x, y)) continue;
-                poner(x, y, 3.6 + hash(hi, hj, 4) * 1.6, 12 + hash(hi, hj, 5) * 5, hash(hi, hj, 6));
+                // En la acera, la copa no pasa mucho de la anchura de la acera: los plátanos de bulevar, podados.
+                poner(x, y, esp, 0.2 + hash(hi, hj, 4) * 0.4, 0.3 + hash(hi, hj, 5) * 0.5, hash(hi, hj, 6), true);
               }
             }
           }
         }
       }
     }
+    // Sombra de los edificios sobre las copas: si al ir hacia el sol algún edificio pasa por encima del rayo que sale de
+    // la copa (sube 1/0,55 m por metro), la copa queda en sombra.
+    const az = (solCiudad.azimut * Math.PI) / 180;
+    const [sx, sy] = [Math.sin(az), Math.cos(az)];
+    for (const a of arboles) {
+      const zc = a.h - a.r * 0.9;
+      for (let d = 3; d < 80; d += 4) {
+        const hb = edificios.altura(a.x + sx * d, a.y + sy * d);
+        if (hb > zc + d / solCiudad.porAltura) {
+          a.sombra = 0.6;
+          break;
+        }
+      }
+    }
     this.volcar(arboles);
   }
 
-  /** Pasa los árboles a las tres mallas instanciadas. */
+  /** Pasa los árboles a las mallas instanciadas. */
   private volcar(arboles: Arbol[]) {
     const m = new THREE.Matrix4();
     const q = new THREE.Quaternion();
     const v = new THREE.Vector3();
     const e = new THREE.Vector3();
+    const eje = new THREE.Vector3(0, 0, 1);
     const color = new THREE.Color();
-    const az = ((SOL_AZIMUT + 180) * Math.PI) / 180;
+    const sombraAz = ((solCiudad.azimut + 180) * Math.PI) / 180;
+    const [dx, dy] = [Math.sin(sombraAz), Math.cos(sombraAz)];
+    const qSombra = new THREE.Quaternion().setFromAxisAngle(eje, Math.atan2(dy, dx) - Math.PI / 2);
     const verdes = config.verdes.map((c) => new THREE.Color(c));
+    const verdeEsp = Object.fromEntries(ESPECIES.map((k) => [k, TAMAÑO[k].verde ? new THREE.Color(TAMAÑO[k].verde) : null]));
+    const cuenta = new Map<string, number>();
+    let [nt, ne, ns, na] = [0, 0, 0, 0];
     const n = Math.min(MAX, arboles.length);
     for (let i = 0; i < n; i++) {
       const a = arboles[i];
-      const fuste = Math.max(2.5, a.h - a.r * 1.75); // altura del tronco hasta el arranque de la copa
-      // Copa
-      m.compose(v.set(a.x, a.y, fuste + a.r * 0.82), q, e.set(a.r, a.r, a.r));
-      this.copas.setMatrixAt(i, m);
-      color.copy(verdes[Math.floor(a.tono * verdes.length) % verdes.length]);
-      color.offsetHSL((a.tono - 0.5) * 0.03, 0, 0.04 + (a.tono - 0.5) * 0.08);
+      const clave = `${a.esp}${a.tono < 0.5 ? 0 : 1}`;
+      const malla = this.copas.get(clave)!;
+      const k = cuenta.get(clave) ?? 0;
+      cuenta.set(clave, k + 1);
+      q.setFromAxisAngle(eje, a.giro);
+      // Copa: centro y semiejes por especie (el ciprés, una columna; el pino, un parasol en lo alto).
+      // Frondosas: copa algo más alta que ancha y fuste de 3–6 m (el plátano, la copa alta y ancha de los bulevares).
+      let [rx, rz, zc] = [a.r, a.r * 1.05, a.h - a.r * 1.0];
+      if (a.esp === 'conifera') [rx, rz, zc] = [a.r, (a.h - 1.5) / 2, 1.5 + (a.h - 1.5) / 2];
+      else if (a.esp === 'cipres') [rx, rz, zc] = [a.r, (a.h - 0.6) / 2, 0.6 + (a.h - 0.6) / 2];
+      else if (a.esp === 'pino') [rx, rz, zc] = [a.r, a.r * 0.9, a.h - a.r * 0.35];
+      else if (a.esp === 'palmera') [rx, rz, zc] = [a.r, a.r, a.h - 0.4];
+      else if (a.esp === 'platano') [rz, zc] = [a.r * 1.3, a.h - a.r * 1.25];
+      const ex = 0.9 + 0.2 * a.tono;
+      color.copy(verdeEsp[a.esp] ?? verdes[Math.floor(a.tono * verdes.length) % verdes.length]);
+      color.offsetHSL((a.tono - 0.5) * 0.05, (a.tono - 0.5) * 0.1, (a.tono - 0.5) * 0.08);
+      if (a.sombra < 1) color.multiplyScalar(a.sombra).offsetHSL(0.02, -0.05, 0);
       if (config.noche) color.multiplyScalar(0.32);
-      this.copas.setColorAt(i, color);
-      // Tronco
-      m.compose(v.set(a.x, a.y, 0), q, e.set(a.r * 1.4, a.r * 1.4, Math.max(1.5, fuste + a.r * 0.5)));
-      this.troncos.setMatrixAt(i, m);
-      // Sombra: la de la copa, desplazada su altura por la pendiente del sol.
-      const d = (fuste + a.r * 0.6) * SOMBRA_POR_ALTURA;
-      m.compose(v.set(a.x + Math.sin(az) * d, a.y + Math.cos(az) * d, 0.2), q, e.set(a.r * 2.6, a.r * 2.6, 1));
-      this.sombras.setMatrixAt(i, m);
+      malla.setColorAt(k, color);
+      // Tronco hasta dentro de la copa (la palmera: estípite hasta la corona, algo inclinado).
+      if (a.esp === 'palmera') {
+        const fuste = a.h - 0.3;
+        const incl = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(Math.cos(a.giro), Math.sin(a.giro), 0), 0.06 + a.tono * 0.08);
+        m.compose(v.set(a.x, a.y, 0), incl, e.set(3.2, 3.2, fuste));
+        this.estipites.setMatrixAt(ne++, m);
+        const off = new THREE.Vector3(0, 0, fuste).applyQuaternion(incl);
+        m.compose(v.set(a.x + off.x, a.y + off.y, off.z), q, e.set(rx, rx, rz));
+      } else {
+        const fuste = a.esp === 'conifera' || a.esp === 'cipres' ? Math.min(3, a.h * 0.25) : zc - rz * 0.3;
+        const grosor = (a.esp === 'platano' ? 2.2 : a.esp === 'pino' ? 1.9 : 1.6) * (0.8 + a.r * 0.08);
+        m.compose(v.set(a.x, a.y, 0), q, e.set(grosor, grosor, Math.max(1.5, fuste)));
+        this.troncos.setMatrixAt(nt++, m);
+        m.compose(v.set(a.x, a.y, zc), q, e.set(rx * ex, rx * (2 - ex), rz));
+      }
+      malla.setMatrixAt(k, m);
+      // Sombra de la copa, desplazada y alargada hacia donde cae, y la de contacto al pie.
+      const d = zc * solCiudad.porAltura;
+      const largo = rx * 2.1 + rz * 2 * solCiudad.porAltura * 0.9;
+      m.compose(v.set(a.x + dx * d, a.y + dy * d, 0.2), qSombra, e.set(rx * 2.2, largo, 1));
+      this.sombras.setMatrixAt(ns++, m);
+      m.compose(v.set(a.x, a.y, 0.22), q, e.set(rx * 0.9, rx * 0.9, 1));
+      this.sombras.setMatrixAt(ns++, m);
+      if (a.calle) {
+        m.compose(v.set(a.x, a.y, 0.02), q, e.set(1, 1, 1));
+        this.alcorques.setMatrixAt(na++, m);
+      }
     }
-    for (const malla of [this.copas, this.troncos, this.sombras]) {
-      malla.count = n;
+    for (const [clave, malla] of this.copas) {
+      malla.count = cuenta.get(clave) ?? 0;
       malla.instanceMatrix.needsUpdate = true;
+      if (malla.instanceColor) malla.instanceColor.needsUpdate = true;
     }
-    if (this.copas.instanceColor) this.copas.instanceColor.needsUpdate = true;
+    this.troncos.count = nt;
+    this.estipites.count = ne;
+    this.sombras.count = ns;
+    this.alcorques.count = na;
+    for (const x of [this.troncos, this.estipites, this.sombras, this.alcorques]) x.instanceMatrix.needsUpdate = true;
+    this.plantados = n;
   }
+  plantados = 0;
 
   /** ¿Hay que replantar? Al llegar teselas o si la cámara sale de la zona plantada. */
   private revisar() {
@@ -362,14 +629,17 @@ class CapaArboles implements CustomLayerInterface {
     const z = this.map.getZoom();
     if (!config.activo || z < ZOOM_MIN || !this.renderer) return;
     this.revisar();
-    if (!this.origen || !this.copas.count) return;
+    if (!this.origen || !this.plantados) return;
     const o = MercatorCoordinate.fromLngLat({lng: this.origen.lng, lat: this.origen.lat}, 0);
+    // El giro de la y (norte en metros, sur en Mercator) va en la escala de la raíz y no en la proyección: así Three.js
+    // sabe que el modelo está espejado y no descarta las caras de delante (antes se veía el revés de las copas).
     this.camara.projectionMatrix = new THREE.Matrix4().fromArray(Array.from(opciones.defaultProjectionData.mainMatrix))
-      .multiply(new THREE.Matrix4().makeTranslation(o.x, o.y, 0).scale(new THREE.Vector3(1, -1, 1)));
+      .multiply(new THREE.Matrix4().makeTranslation(o.x, o.y, 0));
     // Brotan como los edificios (src/ciudad3d.ts), de ZOOM_MIN a ZOOM_MIN + 0,8.
     const crecer = Math.min(1, Math.max(0.05, (z - ZOOM_MIN) / 0.8));
     const k = o.meterInMercatorCoordinateUnits();
-    this.raiz.scale.set(k, k, k * crecer);
+    this.raiz.scale.set(k, -k, k * crecer);
+    this.alcorques.visible = z >= 15.5;
     this.renderer.resetState();
     this.renderer.render(this.escena, this.camara);
     this.renderer.resetState();

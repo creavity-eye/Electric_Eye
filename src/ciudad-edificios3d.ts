@@ -20,6 +20,7 @@ import type {CustomLayerInterface, Map as MapLibre} from 'maplibre-gl';
 import {MercatorCoordinate} from 'maplibre-gl';
 import * as THREE from 'three';
 import {FUENTE_CIUDAD, PREFIJO_CIUDAD, RELEVO_EDIFICIOS, type ZonaOculta} from './ciudad3d';
+import {fijarSolCiudad} from './sol-ciudad';
 import {construirTesela, type AspectoEdificios, type EntradaEdificio, type EntradaTesela, type SalidaTesela} from './edificios-geometria';
 
 /** Zoom a partir del cual estos edificios empiezan a sustituir a las extrusiones de MapLibre (fundido hasta RELEVO[1]). */
@@ -35,6 +36,8 @@ export type ConfigEdificios = {
   hora?: number;
   /** Sol bajo de última hora de la tarde, cálido, con sombras largas. */
   horaDorada?: boolean;
+  /** Latitud aproximada (para la posición del sol a una hora); la capa la afina con la del encuadre. */
+  lat?: number;
 };
 let config: ConfigEdificios = {activo: false, noche: false};
 let version = 0;
@@ -42,6 +45,8 @@ const capas = new Set<CapaEdificios>();
 export const configurarEdificios = (c: ConfigEdificios) => {
   const antes = JSON.stringify({a: config.aspecto, o: config.ocultas, n: config.noche});
   config = {...c};
+  // El sol que comparten árboles y vida de calle (src/sol-ciudad.ts); la capa lo afina con la latitud del encuadre.
+  fijarSolCiudad(...solCiudad(c.lat ?? 45).valores);
   // La geometría depende del aspecto y de las zonas ocultas; la luz se recalcula sola en cada fotograma.
   if (antes !== JSON.stringify({a: config.aspecto, o: config.ocultas, n: config.noche})) version++;
   for (const capa of capas) capa.repintar();
@@ -76,7 +81,8 @@ export const SOL_POR_DEFECTO = {azimut: 218, elevacion: 38};
 export const solCiudad = (lat = 45) => {
   const s = solDe(lat);
   const az = (Math.atan2(s.dir.x, s.dir.y) * 180) / Math.PI;
-  return {azimut: (az + 360) % 360, elevacion: (Math.asin(s.dir.z) * 180) / Math.PI};
+  const r = {azimut: (az + 360) % 360, elevacion: (Math.asin(s.dir.z) * 180) / Math.PI};
+  return {...r, valores: [r.azimut, r.elevacion] as [number, number]};
 };
 
 const solDe = (lat: number): Sol => {
@@ -855,6 +861,10 @@ class CapaEdificios implements CustomLayerInterface {
 
     // Luz, sombras y bruma.
     const sol = solDe(o.lat);
+    {
+      const {valores} = solCiudad(o.lat);
+      fijarSolCiudad(...valores);
+    }
     const noche = config.noche;
     uniformes.uNoche.value = noche ? 1 : 0;
     uniformes.uDorada.value = sol.dorada;

@@ -987,8 +987,8 @@ type Banda = [number, number, string]; // de y0 a y1 (metros desde la cola), col
  * Cuerpo de misil: color base con bandas, costuras de los tramos, filas de remaches, rótulos de servicio sin texto
  * (rectángulos de plantilla) y, si se pide, una bandera pintada (Corea del Norte e Irán la pintan en sus misiles).
  */
-const texMisil = (clave: string, L: number, base: string, bandas: Banda[], costuras: number[], bandera?: [string, number]) =>
-  lienzo(`misil|${clave}`, 512, 1024, (c, w, h) => {
+const texMisil = (clave: string, L: number, base: string, bandas: Banda[], costuras: number[], bandera?: [string, number, number?, boolean?]) =>
+  lienzo(`misil|${clave}|${bandera?.[3] ? 'erguido' : ''}`, 512, 1024, (c, w, h) => {
     const r = azar(clave.length * 131 + L * 7);
     const vy = (y: number) => (1 - y / L) * h;
     c.fillStyle = base;
@@ -1022,11 +1022,32 @@ const texMisil = (clave: string, L: number, base: string, bandas: Banda[], costu
       for (let j = 0; j < 3; j++) c.fillRect(x0, vy(y) + j * 9, 30 + r() * 50, 4);
     }
     if (bandera) {
-      const [pais, y] = bandera;
+      // Bandera pintada a lo largo del misil: se lee con el misil tumbado (la vaina hacia la cola, el borde superior
+      // hacia arriba), así que sus franjas «horizontales» corren paralelas al eje. Tamaño en metros (alto ≈ 0,85 radios,
+      // proporción 3:2) pasado a píxeles de la textura, que no tiene la misma escala a lo largo que alrededor.
+      const [pais, y, radio, erguido] = bandera;
+      const r = radio ?? L / 26;
+      const alto = Math.min(0.95, Math.max(0.16, r * 0.85));
+      const pxLargo = ((alto * 1.5) / L) * h;
+      const pxAlto = (alto / (2 * Math.PI * r)) * w;
       for (const u of [0.25, 0.75]) {
         c.save();
-        c.translate(u * w - 40, vy(y) - 26);
-        (BANDERAS[pais] ?? fH('#555'))(c, 80, 52);
+        c.translate(u * w, vy(y));
+        // En la cara +x el giro de −90° deja la bandera derecha; en la −x (vista desde el otro lado) hace falta +90°.
+        if (erguido) {
+          // Misil que se muestra de pie en su lanzador: la bandera se lee con el misil vertical (franjas perpendiculares
+          // al eje), derecha en las dos caras.
+          const pxAncho = ((alto * 1.5) / (2 * Math.PI * r)) * w;
+          const pxAlto2 = (alto / L) * h;
+          if (u > 0.5) c.rotate(Math.PI);
+          c.translate(-pxAncho / 2, -pxAlto2 / 2);
+          (BANDERAS[pais] ?? fH('#555'))(c, pxAncho, pxAlto2);
+          c.restore();
+          continue;
+        }
+        c.rotate(u < 0.5 ? -Math.PI / 2 : Math.PI / 2);
+        c.translate(-pxLargo / 2, -pxAlto / 2);
+        (BANDERAS[pais] ?? fH('#555'))(c, pxLargo, pxAlto);
         c.restore();
       }
     }
@@ -1100,10 +1121,10 @@ const misil9M723 = (g: THREE.Object3D) => {
 };
 
 /** Fateh-110: 8,86 m, Ø 0,61 m; ojiva cónica, cuatro canards en la sección de guía y cuatro aletas de cola en delta truncado. */
-const misilFateh = (g: THREE.Object3D, bandera = true) => {
+const misilFateh = (g: THREE.Object3D, bandera = true, erguido = false) => {
   const L = 8.86;
   const r = 0.305;
-  const t = texMisil('fateh', L, '#C9C8BE', [[6.7, 8.86, '#3F4A3A'], [0, 0.35, '#4A4D49']], [2.6, 4.9, 6.7, 7.6], bandera ? ['IRN', 5.6] : undefined);
+  const t = texMisil(erguido ? 'fateh-erguido' : 'fateh', L, '#C9C8BE', [[6.7, 8.86, '#3F4A3A'], [0, 0.35, '#4A4D49']], [2.6, 4.9, 6.7, 7.6], bandera ? ['IRN', 5.6, 0.305, erguido] : undefined);
   tornoY(g, pinturaMisil(t), [[0, 0.27], [0.25, r], [6.7, r], ...ojiva(6.7, L, r)], 32);
   conducto(g, std('#8E8F88', 0.5, 0.2), 1.3, 6.6, r, Math.PI / 2, 0.06);
   for (let k = 0; k < 4; k++) {
@@ -1121,7 +1142,7 @@ const misilFateh = (g: THREE.Object3D, bandera = true) => {
 const misilShahab = (g: THREE.Object3D) => {
   const L = 16;
   const r = 0.63;
-  const t = texMisil('shahab3', L, '#C4C2B3', [[12.2, 12.4, '#2A2D2A'], [13.4, 16, '#3E4838'], [0, 1.2, '#585D53']], [1.2, 5.5, 9.4, 12.3, 13.4], ['IRN', 10.5]);
+  const t = texMisil('shahab3', L, '#C4C2B3', [[12.2, 12.4, '#2A2D2A'], [13.4, 16, '#3E4838'], [0, 1.2, '#585D53']], [1.2, 5.5, 9.4, 12.3, 13.4], ['IRN', 10.5, 0.63, true]);
   tornoY(g, pinturaMisil(t), [[0, 0.56], [0.3, r], [12.3, r], ...ojiva(12.3, L, r, 14)], 40);
   conducto(g, std('#8E8F88', 0.5, 0.2), 2.4, 12.2, r, Math.PI / 2, 0.1);
   for (let k = 0; k < 4; k++) aleta(g, std('#5B6056', 0.5, 0.2), [[r - 0.03, 0.05], [1.5, 0.1], [1.5, 0.75], [r - 0.03, 2.3]], 0.07, k * Math.PI / 2);
@@ -1135,7 +1156,7 @@ const misilShahab = (g: THREE.Object3D) => {
 const misilHwasong17 = (g: THREE.Object3D) => {
   const L = 24.4;
   const r = 1.24;
-  const t = texMisil('hwasong17', L, '#3E4245', [[0, 0.6, '#2B2D2F'], [14.6, 14.9, '#D9D6CB'], [20.8, 21.0, '#D9D6CB']], [0.6, 6.0, 11.2, 14.75, 18.0, 20.9], ['PRK', 9.0]);
+  const t = texMisil('hwasong17', L, '#3E4245', [[0, 0.6, '#2B2D2F'], [14.6, 14.9, '#D9D6CB'], [20.8, 21.0, '#D9D6CB']], [0.6, 6.0, 11.2, 14.75, 18.0, 20.9], ['PRK', 9.0, 1.24]);
   tornoY(g, pinturaMisil(t), [[0, 1.12], [0.3, r], [14.7, r], [14.8, 1.2], [20.9, 1.2], ...ojiva(20.9, L, 1.2, 16)], 48);
   for (let k = 0; k < 4; k++) {
     const a = Math.PI / 4 + k * Math.PI / 2;
@@ -1753,7 +1774,7 @@ const fatehTel = () => {
   const m = new THREE.Group();
   m.position.set(0, 0.2, 0.62);
   b.add(m);
-  misilFateh(m);
+  misilFateh(m, true, true);
   for (const s of [-1, 1]) piston(g, V(s * 0.4, 0.2, zb + 0.55), enBrazo(b, s * 0.3, 3.0, 0.0), 0.11);
   for (const s of [-1, 1]) gato(g, s * 1.42, -3.0, zb + 0.4, s * 0.15);
   return normalizar(g, {tipo: 'lanzador'});
@@ -1948,11 +1969,11 @@ const taurus = () => {
  * fotografía (Irán no publica cotas; ±0,5 m de largo). Propulsante sólido, cuerpo esbelto sin aletas de cola (control
  * por tobera) y cabeza bicónica maniobrable con cuatro aletas pequeñas en su base; gris con la cabeza oscura.
  */
-const misilKheibar = (g: THREE.Object3D) => {
+const misilKheibar = (g: THREE.Object3D, erguido = false) => {
   const L = 10.5;
   const r = 0.4;
-  const t = texMisil('kheibar', L, '#BDBDB3', [[6.8, 10.5, '#3B4239'], [0, 0.3, '#4A4D49'], [3.35, 3.45, '#3B4239']], [0.3, 3.4, 6.8, 8.1],
-    ['IRN', 4.9]);
+  const t = texMisil(erguido ? 'kheibar-erguido' : 'kheibar', L, '#BDBDB3', [[6.8, 10.5, '#3B4239'], [0, 0.3, '#4A4D49'], [3.35, 3.45, '#3B4239']], [0.3, 3.4, 6.8, 8.1],
+    ['IRN', 4.9, 0.4, erguido]);
   tornoY(g, pinturaMisil(t), [[0, 0.35], [0.3, r], [6.8, r], [7.1, 0.385], [8.1, 0.31], [9.6, 0.15], [10.35, 0.05], [L, 0.001]], 36);
   conducto(g, std('#8E8F88', 0.5, 0.2), 0.6, 6.6, r, Math.PI / 2, 0.07);
   for (let k = 0; k < 4; k++) {
@@ -1987,7 +2008,7 @@ const kheibarTel = () => {
   const m = new THREE.Group();
   m.position.set(0, 0.25, 0.78);
   b.add(m);
-  misilKheibar(m);
+  misilKheibar(m, true);
   for (const s of [-1, 1]) piston(g, V(s * 0.45, 0.6, zb + 0.55), enBrazo(b, s * 0.35, 3.4, 0.0), 0.12);
   for (const s of [-1, 1]) gato(g, s * 1.42, -3.8, zb + 0.4, s * 0.15);
   // Deflector de chorro bajo la cola del misil.
@@ -2004,7 +2025,7 @@ const misilHwasong18 = (g: THREE.Object3D) => {
   const L = 24;
   const r = 1.0;
   const t = texMisil('hwasong18', L, '#33373A', [[0, 0.5, '#26282A'], [11.1, 11.3, '#D9D6CB'], [17.4, 17.6, '#D9D6CB']], [0.5, 5.8, 11.2, 14.4, 17.5,
-    20.4], ['PRK', 8.2]);
+    20.4], ['PRK', 8.2, 1.0]);
   tornoY(g, pinturaMisil(t), [[0, 0.92], [0.4, r], [17.5, r], [17.6, 0.95], [20.4, 0.95], ...ojiva(20.4, L, 0.95, 16)], 44);
   for (const s of [-1, 1]) poner(g, geoCilY(0.06, 10.5, 8), std('#2A2D30', 0.5, 0.3), s * r * 0.98, 6.0, r * 0.22);
   tobera(g, 0.72, 0.6);
@@ -2168,7 +2189,9 @@ export const ARMAS_MISILES: Record<string, Arma> = Object.fromEntries([
   pieza('tomahawk', {nombre: 'Tomahawk (misil de crucero)', tipo: 'misil', origen: 'USA', paises: ['USA', 'GBR', 'AUS', 'JPN', 'NLD'], metros: [5.64, 2.67, 0.6]}, tomahawk),
   pieza('kalibr', {nombre: 'Kalibr 3M-14 (misil de crucero)', tipo: 'misil', origen: 'RUS', paises: ['RUS'], metros: [6.26, 3.08, 0.62]}, kalibr),
   pieza('kinzhal', {nombre: 'Kh-47M2 Kinzhal (misil hipersónico)', tipo: 'misil', origen: 'RUS', paises: ['RUS'], metros: [7.32, 1.7, 1.7]}, kinzhal),
-  pieza('df-21d', {nombre: 'DF-21D (balístico antibuque)', tipo: 'misil', origen: 'CHN', paises: ['CHN'], metros: [10.9, 1.56, 1.56]}, df21d),
+  // SAU: Arabia Saudí compró DF-21 (versión convencional, no la antibuque D) según fuentes abiertas (Newsweek 2014,
+  // CSIS); sin confirmación oficial: incertidumbre alta.
+  pieza('df-21d', {nombre: 'DF-21D (balístico antibuque)', tipo: 'misil', origen: 'CHN', paises: ['CHN', 'SAU'], metros: [10.9, 1.56, 1.56]}, df21d),
   pieza('fateh-110', {nombre: 'Fateh-110 (misil balístico)', tipo: 'misil', origen: 'IRN', paises: ['IRN', 'SYR'], metros: [8.98, 1.56, 1.56]}, fatehSuelto),
   pieza('hwasong-17', {nombre: 'Hwasong-17 (misil intercontinental)', tipo: 'misil', origen: 'PRK', paises: ['PRK'], metros: [24.9, 2.5, 2.5]}, hwasongSuelto),
   pieza('brahmos', {nombre: 'BrahMos (misil de crucero supersónico)', tipo: 'misil', origen: 'IND', paises: ['IND', 'RUS', 'PHL'], metros: [8.68, 1.5, 1.5]}, brahmos),

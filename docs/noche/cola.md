@@ -10,15 +10,15 @@ Orden = prioridad. `qa-catalogo` siempre la última.
 | Rama | Tarea | Estado | Agente (sesión actual) | Commit en main / nota |
 |---|---|---|---|---|
 | `ciudad-edificios` | Edificios 3D con sombras, fachadas y tejados | 🔄 | aa6e498c9f526f635 | |
-| `ciudad-vida` | Vida de calle, suelo, agua y árboles | 🔄 | ab201e94719166ba0 | |
+| `ciudad-vida` | Vida de calle, suelo, agua y árboles | ✅ | | c548d2e (determinista; probado con OSM real de Florencia) |
 | `starship-mision` | Starship: misión completa y profesional | ✅ | | 36f71c5 (2 pasadas) |
-| `arsenal-aereo` | Helicópteros, drones y defensa antiaérea | 🔄 | a59d7e791d7aef424 | reanudado en modo D (17-10, 04:19 UTC) |
-| `arsenal-naval` | Armadas por país | 🔄 | a71f05900a52ac33d | reanudado en modo D (17-10, 04:19 UTC) |
-| `hitos-ajuste` | Coordenadas exactas (GCJ-02 y auto-ajuste OSM) | 🔄 | a3d1ea9ecebc03a7a | reanudado en modo D (17-10, 04:19 UTC) |
-| `arsenal-terrestre` | Fuerzas terrestres por país | 🔄 | a1b6717c8ac7f1cfc | reanudado en modo D (17-10, 04:19 UTC) |
-| `arsenal-misiles2` | Misiles por país (2.ª tanda) | 🔄 | a8a9e7cd598e99e99 | reanudado en modo D (17-10, 04:19 UTC) |
-| `readme-final` | README visual, cuadro comparativo y vídeos | 🔄 | a552218f232632109 | reanudado en modo D (17-10, 04:19 UTC) |
-| `qa-catalogo` | Prueba final de todo el catálogo en el editor | ⏳ | | después de todas las demás |
+| `arsenal-aereo` | Helicópteros, drones y defensa antiaérea | ✅ | | 2d7972d (35 piezas, 2 pasadas; giro de rotores a comprobar en qa-catalogo) |
+| `arsenal-naval` | Armadas por país | 🔄 3.ª pasada | a71f05900a52ac33d | 2.ª en main (23eda97); 3.ª: silueta del Arleigh Burke |
+| `hitos-ajuste` | Coordenadas exactas (GCJ-02 y auto-ajuste OSM) | ✅ | | b1e26fd (129 contrastados, 11 GCJ-02 convertidos, 14 sustituidos; pruebas 12/12, 13/13, MCP 7/7) |
+| `arsenal-terrestre` | Fuerzas terrestres por país | ✅ | | e89ff2b (40 piezas, 2 pasadas) |
+| `arsenal-misiles2` | Misiles por país (2.ª tanda) | ✅ | | 23cb395 (45 piezas, 2 pasadas) |
+| `readme-final` | README visual, cuadro comparativo y vídeos | ✅ | | 31db780 (falta refrescar con las imágenes de las ramas de esta noche: lo hace qa-catalogo) |
+| `qa-catalogo` | Prueba final de todo el catálogo en el editor | 🔄 | abd57f53b739cb045 | lanzada en paralelo; recoge ciudad-edificios y el Burke al cerrar |
 
 ## Modo
 - **A (día, por defecto):** máximo 3 agentes a la vez; al terminar uno, entra el siguiente de la cola.
