@@ -371,6 +371,27 @@ const ESQUEMAS: Record<string, Esquema> = {
   TKM: {base: '#B7A37C', manchas: ['#7F6A49'], patron: 'otan'},
   CYP: {base: '#56603F', manchas: ['#6A5A3E'], patron: 'otan'},
   SYR: {base: '#9C9064', manchas: [], patron: 'liso'},
+  // Usuarios de src/armas-terrestres-paises.ts (Al-Khalid, Guarani, Ariete, CM-34, VT-4…).
+  PAK: {base: '#5A5E3E', manchas: ['#7A6644', '#2C2C22'], patron: 'otan'},
+  BRA: {base: '#4E5638', manchas: ['#2B2C22', '#5F4B33'], patron: 'otan'},
+  ITA: {base: '#4F5739', manchas: ['#5B4A36', '#232320'], patron: 'otan'},
+  TWN: {base: '#55603F', manchas: ['#2A2D24', '#76694A', '#3E4A30'], patron: 'otan'},
+  THA: {base: '#5A6342', manchas: ['#2B2C22', '#7B6847', '#3A4A2E'], patron: 'otan'},
+  NGA: {base: '#6B6A48', manchas: ['#8C7752', '#3B3D2C'], patron: 'otan'},
+  ARG: {base: '#525B3C', manchas: ['#2B2C22', '#6A5A3E'], patron: 'otan'},
+  PHL: {base: '#4E5A3A', manchas: ['#2B2C23', '#6B5A3D'], patron: 'otan'},
+  MYS: {base: '#4E5A3A', manchas: ['#2A2B22', '#5E4C35'], patron: 'otan'},
+  AUT: {base: '#4F5A3B', manchas: [], patron: 'liso'},
+  CHE: {base: '#535C3D', manchas: ['#2B2C23', '#6A5A3E'], patron: 'otan'},
+  CZE: {base: '#4E5838', manchas: ['#2A2B22', '#6B5A3D'], patron: 'otan'},
+  SVK: {base: '#4E5838', manchas: ['#2A2B22', '#6B5A3D'], patron: 'otan'},
+  KAZ: {base: '#56603F', manchas: ['#2B2C22', '#8A8160'], patron: 'otan'},
+  ARM: {base: '#56603F', manchas: ['#6A5A3E', '#2B2C22'], patron: 'otan'},
+  BGD: {base: '#4F5A3A', manchas: ['#2B2C22', '#6A5A3E'], patron: 'otan'},
+  ETH: {base: '#9E9068', manchas: ['#5C5A3E'], patron: 'otan'},
+  GEO: {base: '#4F5A3A', manchas: ['#2B2C22'], patron: 'otan'},
+  MAR: {base: '#BBA57E', manchas: ['#8E7653'], patron: 'otan'},
+  LVA: {base: '#545E3E', manchas: ['#2A2B22', '#695A40'], patron: 'otan'},
 };
 const ESQUEMA_DEFECTO: Esquema = {base: '#4F5A3A', manchas: ['#2B2C23', '#6A5A3E'], patron: 'otan'};
 const esquema = (pais: string) => ESQUEMAS[pais] ?? ESQUEMA_DEFECTO;
@@ -748,9 +769,17 @@ const tren = (g: THREE.Object3D, M: Mats, cfg: Rodaje) => {
   const rec = recorrido(circ);
   const n = Math.round(rec.total / paso);
   const p = rec.total / n;
+  // Caras que nunca se ven (las testas de cada teja, pegadas a la vecina, y el fondo de la guía, apoyado en la teja)
+  // fuera: 8 triángulos por teja en vez de 12 y 10 por guía en vez de 12, con el mismo aspecto y las mismas UV.
+  const sinCaras = (geo: THREE.BoxGeometry, quitar: number[]) => {
+    const idx = Array.from(geo.index!.array);
+    geo.setIndex(idx.filter((_, i) => !quitar.includes(Math.floor(i / 6))));
+    geo.clearGroups();
+    return geo;
+  };
   const teja = memo(`teja${A}|${p}|${grosor}`, () => {
     // Placa con tacos y conectores pintados; la guía central, solo en una de cada dos tejas (ver abajo).
-    return new THREE.BoxGeometry(A, p * 0.96, grosor);
+    return sinCaras(new THREE.BoxGeometry(A, p * 0.96, grosor), [2, 3]);
   });
   const mTeja = mat('teja', () => new THREE.MeshStandardMaterial({map: texTeja(), roughness: 0.8, metalness: 0.45, vertexColors: true}));
   const huecoGuia = A * 0.14;
@@ -763,7 +792,7 @@ const tren = (g: THREE.Object3D, M: Mats, cfg: Rodaje) => {
       tejas.push([x, y, z, 0, ang]);
     }
     repetir(g, teja, mTeja, tejas);
-    repetir(g, memo(`guia${A}|${grosor}`, () => new THREE.BoxGeometry(A * 0.09, p * 0.5, grosor * 1.2).translate(0, 0, grosor)), mTeja,
+    repetir(g, memo(`guia${A}|${grosor}`, () => sinCaras(new THREE.BoxGeometry(A * 0.09, p * 0.5, grosor * 1.2), [5]).translate(0, 0, grosor)), mTeja,
       tejas.filter((_, i) => i % 2 === 0));
     // Ruedas de rodaje: dos platos por estación (o uno), banda de goma, plato y tapacubos (instancias por radio).
     const xs = doble ? [x - s * (huecoGuia / 2 + aR / 2), x + s * (huecoGuia / 2 + aR / 2)] : [x];
@@ -2153,7 +2182,7 @@ export const ARMAS_BLINDADOS: Record<string, Arma> = {
   boxer: {nombre: 'Boxer 8×8 (blindado de ruedas)', tipo: 'blindado', origen: 'DEU', paises: ['DEU', 'NLD', 'LTU', 'AUS', 'GBR'],
     metros: [7.93, 2.99, 2.37], crear: nueva(boxer, 'DEU')},
   'k9-thunder': {nombre: 'K9 Thunder (obús autopropulsado)', tipo: 'blindado', origen: 'KOR',
-    paises: ['KOR', 'POL', 'IND', 'TUR', 'FIN', 'NOR', 'EST', 'EGY', 'AUS', 'ROU'], metros: [12.0, 3.4, 2.73], crear: nueva(k9, 'KOR')},
+    paises: ['KOR', 'POL', 'IND', 'TUR', 'FIN', 'NOR', 'EST', 'EGY', 'AUS', 'ROU', 'VNM'], metros: [12.0, 3.4, 2.73], crear: nueva(k9, 'KOR')},
 };
 
 /** Triángulos de una pieza (contando instancias). */
@@ -2168,3 +2197,13 @@ export const triangulosBlindado = (pieza: THREE.Object3D) => {
   });
   return Math.round(n);
 };
+
+/**
+ * Herramientas de construcción compartidas con src/armas-terrestres-paises.ts: la misma pintura por país, el mismo tren
+ * de rodaje, cañones, ruedas y acabados (y el mismo `nueva`, que estrena materiales por pieza).
+ */
+export const KIT_BLINDADOS = {azar, hash, memo, mat, lienzo, acabar, poner, sub, cajaP, caja, perfil, placa, sim, loft, encoger, tuboY,
+  tornoX, cilZ, cilX, cilY, barra, V, repetir, normalizar, materiales, esquema, marca, tren, canon, visor, panoramico, lanzahumos, rws,
+  escotilla, cesta, losetas, antena, faros, pilotos, cable, bidon, ruedaReal, nueva, numero, guardabarros, rejillasMotor, faldones, cunas,
+  ovalo, glacis, ametralladora, bota, cascoSovietico, cascoOccidental};
+export type MatsBlindado = Mats;

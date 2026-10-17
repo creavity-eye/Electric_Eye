@@ -1,0 +1,84 @@
+// Giro de piezas del catálogo 3D (src/catalogo3d.ts) sobre suelo de atlas, para docs/img/catalogo-3d-giro.gif.
+// Lo abre y fotografía scripts/catalogo-3d/giro.mjs: window.foto(clave, pais, azimut, elevación, distancia en radios).
+import * as THREE from 'three';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {piezaPorClave} from '../../src/catalogo3d';
+
+const W = 1280, H = 720;
+const renderer = new THREE.WebGLRenderer({antialias: true, preserveDrawingBuffer: true});
+renderer.setPixelRatio(1);
+renderer.setSize(W, H);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 0.8;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.getElementById('lienzo')!.appendChild(renderer.domElement);
+const escena = new THREE.Scene();
+const pmrem = new THREE.PMREMGenerator(renderer);
+escena.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+escena.environmentIntensity = 0.42;
+escena.background = new THREE.Color('#D3C9B5');
+escena.fog = new THREE.Fog('#D3C9B5', 1, 2);
+const suelo = new THREE.Mesh(new THREE.PlaneGeometry(5000, 5000), new THREE.MeshStandardMaterial({color: '#D8CEBA', roughness: 0.95}));
+suelo.receiveShadow = true;
+escena.add(suelo);
+const sol = new THREE.DirectionalLight('#FFDDB0', 3.4);
+sol.castShadow = true;
+sol.shadow.mapSize.set(2048, 2048);
+sol.shadow.radius = 3;
+sol.shadow.bias = -0.0004;
+sol.shadow.normalBias = 0.01;
+escena.add(sol, sol.target);
+const relleno = new THREE.DirectionalLight('#BFD6FF', 0.45);
+relleno.position.set(8, 6, 5);
+const contraluz = new THREE.DirectionalLight('#CFE0FF', 1.6);
+contraluz.position.set(3, 12, 3);
+escena.add(relleno, contraluz, new THREE.HemisphereLight('#EAF2FF', '#8C7E66', 0.25));
+const cam = new THREE.PerspectiveCamera(26, W / H, 0.01, 500);
+cam.up.set(0, 0, 1);
+
+let actual: {clave: string; giro: THREE.Group; c: THREE.Vector3; r: number} | null = null;
+const preparar = (clave: string, pais?: string) => {
+  if (actual?.clave === clave + pais) return;
+  if (actual) escena.remove(actual.giro);
+  const p = piezaPorClave(clave);
+  if (!p) throw new Error('sin pieza ' + clave);
+  const m = p.crear(pais);
+  m.traverse((o) => { if ((o as THREE.Mesh).isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  const giro = new THREE.Group();
+  giro.add(m);
+  escena.add(giro);
+  const caja = new THREE.Box3().setFromObject(giro);
+  giro.position.z = -caja.min.z + (p.vuela ? (caja.max.x - caja.min.x) * 0.12 : 0);
+  const caja2 = new THREE.Box3();
+  giro.updateMatrixWorld(true);
+  giro.traverse((o) => {
+    const m = o as THREE.Mesh;
+    if (!m.isMesh || !m.visible) return;
+    const mat = (Array.isArray(m.material) ? m.material[0] : m.material) as THREE.Material;
+    if (mat.transparent && mat.opacity < 0.5) return;
+    caja2.expandByObject(m);
+  });
+  const esfera = caja2.getBoundingSphere(new THREE.Sphere());
+  actual = {clave: clave + pais, giro, c: esfera.center, r: esfera.radius};
+  const s = esfera.radius * 4;
+  sol.position.set(esfera.center.x - s * 0.7, esfera.center.y - s * 0.6, s * 0.9);
+  sol.target.position.copy(esfera.center);
+  const cs = sol.shadow.camera as THREE.OrthographicCamera;
+  cs.left = cs.bottom = -esfera.radius * 1.6;
+  cs.right = cs.top = esfera.radius * 1.6;
+  cs.near = 0.01; cs.far = s * 4;
+  cs.updateProjectionMatrix();
+};
+(window as unknown as Record<string, unknown>).foto = (clave: string, pais: string | undefined, az: number, el = 24, dist = 2.5, rumbo = 0) => {
+  preparar(clave, pais);
+  const a = actual!;
+  a.giro.rotation.z = (rumbo * Math.PI) / 180;
+  const e = (el * Math.PI) / 180, z = (az * Math.PI) / 180, d = dist * a.r;
+  cam.position.set(a.c.x + Math.sin(z) * Math.cos(e) * d, a.c.y - Math.cos(z) * Math.cos(e) * d, a.c.z + Math.sin(e) * d);
+  const f = escena.fog as THREE.Fog; f.near = d * 1.2; f.far = d * 3.5;
+  cam.lookAt(a.c.x, a.c.y, a.c.z * 0.9);
+  renderer.render(escena, cam);
+  return renderer.domElement.toDataURL('image/png');
+};
+(window as unknown as Record<string, unknown>).listo = true;
