@@ -367,12 +367,12 @@
    "hasta": 18,
    "oculto": false,
    "tipo": "texto",
-   "nombre": "Donetsk y Lugansk · en disputa desde 2014",
+   "nombre": "Donetsk y Lugansk",
    "en": [
     38.6,
     48.1
    ],
-   "texto": "Donetsk y Lugansk · en disputa desde 2014",
+   "texto": "Donetsk y Lugansk",
    "tamano": 16,
    "color": "#3E362F",
    "mayusculas": true,
@@ -669,12 +669,12 @@
    "hasta": 36,
    "oculto": false,
    "tipo": "texto",
-   "nombre": "Salida marítima de Ucrania",
+   "nombre": "Mar Negro",
    "en": [
     31.6,
     44
    ],
-   "texto": "Salida marítima de Ucrania",
+   "texto": "Mar Negro",
    "tamano": 18,
    "color": "#3E362F",
    "mayusculas": true,

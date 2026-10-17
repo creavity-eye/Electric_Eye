@@ -110,7 +110,7 @@
      "corte": true
     },
     "elementos": [
-     "12.6 s · texto: Donetsk y Lugansk · en disputa desde 2014"
+     "12.6 s · texto: Donetsk y Lugansk"
     ]
    },
    {
@@ -200,7 +200,7 @@
     },
     "elementos": [
      "30.4 s · trafico: ",
-     "31.0 s · texto: Salida marítima de Ucrania",
+     "31.0 s · texto: Mar Negro",
      "31.6 s · unidad (adversario): destructor [RUS]",
      "31.8 s · texto: Novorosíisk"
     ]
@@ -332,7 +332,7 @@
      "corte": true
     },
     "elementos": [
-     "12.6 s · texto: Donbás · 2014"
+     "12.6 s · texto: Donbás"
     ]
    },
    {
@@ -422,7 +422,7 @@
     },
     "elementos": [
      "30.4 s · trafico: ",
-     "31.0 s · texto: Salida marítima de Ucrania",
+     "31.0 s · texto: Mar Negro",
      "31.6 s · unidad (adversario): destructor [RUS]",
      "31.8 s · texto: Novorosíisk"
     ]
@@ -464,7 +464,7 @@
  },
  "diferencias_9x16": [
   "Ucrania es horizontal: plano 1 centrado en Dnipró, Leópolis fuera de cuadro.",
-  "El Donbás (plano 3) encaja en vertical con el rótulo corto «Donbás · 2014».",
+  "El Donbás (plano 3) encaja en vertical con el rótulo corto «Donbás».",
   "Mar Negro: la deriva hacia el sur (200°) sigue a los barcos hasta el Bósforo."
  ],
  "hechos_inciertos": [

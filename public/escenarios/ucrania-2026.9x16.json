@@ -387,12 +387,12 @@
    "hasta": 18,
    "oculto": false,
    "tipo": "texto",
-   "nombre": "Donbás · 2014",
+   "nombre": "Donbás",
    "en": [
-    38.3,
-    48.9
+    37.6,
+    49.1
    ],
-   "texto": "Donbás · 2014",
+   "texto": "Donbás",
    "tamano": 11,
    "color": "#3E362F",
    "mayusculas": true,
@@ -689,12 +689,12 @@
    "hasta": 36,
    "oculto": false,
    "tipo": "texto",
-   "nombre": "Salida marítima de Ucrania",
+   "nombre": "Mar Negro",
    "en": [
     32.4,
     44
    ],
-   "texto": "Salida marítima de Ucrania",
+   "texto": "Mar Negro",
    "tamano": 12,
    "color": "#3E362F",
    "mayusculas": true,
