@@ -762,7 +762,8 @@ const placa = (ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h
 
 /** Gancho de overlay.ts: rótulo de fecha y leyenda de bandos (debajo de los títulos). */
 export const pintarEpocas = (ctx: CanvasRenderingContext2D, w: number, h: number, p: Proyecto, t: number,
-  margen: {arriba: number; abajo: number; derecha: number}) => {
+  margen: {arriba: number; abajo: number; derecha: number},
+  apoyo: {focoEn?: (x0: number, y0: number, x1: number, y1: number) => number; memoria?: Map<string, string>} = {}) => {
   const u = Math.min(w, h) / 1080;
   const vertical = h > w;
   // Rótulo de fecha: una placa de papel con el año (o la fecha) en la Times del atlas.
@@ -860,8 +861,34 @@ export const pintarEpocas = (ctx: CanvasRenderingContext2D, w: number, h: number
   const logo = Boolean(p.marca?.imagen);
   // En vertical, por encima de la línea de fuente (que va en el borde de la zona segura de abajo y puede ir en dos líneas).
   const base = vertical ? h - (margen.abajo + 96) * u : h - (logo ? 54 + 0.154 * 1080 + 24 : 44) * u;
-  const x0 = 44 * u;
-  const y0 = base - alto;
+  let x0 = 44 * u;
+  let y0 = base - alto;
+  // En vertical el país del foco llena el cuadro y la esquina de siempre puede caer justo encima de lo que se cuenta
+  // (bloqueo-taiwan 9:16: la leyenda tapaba la punta sur de la isla). Se prueban huecos de la mitad de abajo, a izquierda
+  // y a derecha (fuera de la columna de botones), y se elige el que menos foco cubre; el de siempre gana los empates.
+  // La elección se recuerda por plano: no salta dentro de un plano y el cambio cae en el corte.
+  if (vertical && apoyo.focoEn) {
+    const cortes = cortesDe(p.camara);
+    const clave = `leyenda-bandos-${cortes.filter((c) => c <= t).length}`;
+    let elegido = apoyo.memoria?.get(clave);
+    if (!elegido) {
+      const huecos: [number, number][] = [];
+      const xs = [x0, w - margen.derecha * u - ancho];
+      for (let k = 0; ; k++) {
+        const y = base - alto - k * (alto + 12 * u);
+        if (y < h * 0.42) break;
+        for (const x of xs) huecos.push([x, y]);
+      }
+      let mejor = Infinity;
+      huecos.forEach(([x, y], i) => {
+        const c = apoyo.focoEn!(Math.max(0, (x - 10 * u) / w), Math.max(0, (y - 10 * u) / h), Math.min(1, (x + ancho + 10 * u) / w), Math.min(1, (y + alto + 10 * u) / h))
+          + 0.01 * i;
+        if (c < mejor) [mejor, elegido] = [c, `${x}|${y}`];
+      });
+      apoyo.memoria?.set(clave, elegido!);
+    }
+    if (elegido) [x0, y0] = elegido.split('|').map(Number);
+  }
   ctx.globalAlpha = opLey;
   ctx.fillStyle = 'rgba(19,20,23,0.8)';
   ctx.beginPath();

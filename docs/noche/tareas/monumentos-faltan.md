@@ -1,0 +1,2 @@
+# monumentos-faltan · Los 4 monumentos que faltan
+Manila, Jartum, Dakar y Miami: un monumento 3D reconocible cada una, con el mismo kit y registro que monumentos-mas (src/monumentos-mas-*.ts, src/hitos-registro.ts), posición contrastada con OSM/Wikidata. Revisar además a la vista las piezas que usan extruirG (Puerta de la India, Tiananmén…), cuya orientación de caras se corrigió en monumentos-mas.

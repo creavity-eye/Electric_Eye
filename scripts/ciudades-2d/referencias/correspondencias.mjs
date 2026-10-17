@@ -77,4 +77,12 @@ export const CORRESPONDENCIAS = {
   'registro:swfc': 'Q80852', 'registro:jin-mao': 'Q80813', 'registro:perla-oriente': 'Q223207', 'registro:cctv': 'Q754321',
   'registro:lotte-world-tower': 'Q494895', 'registro:taipei-101': 'Q83101', 'registro:petronas': 'Q83063',
   'registro:bank-of-china': 'Q214855', 'registro:ryugyong': 'Q29272', 'registro:cupula-de-la-roca': 'Q172077',
+  // Un icono por ciudad (src/monumentos-mas-*.ts): los mismos elementos de los hitos del catálogo que ya se contrastaron.
+  'registro:templo-cielo': 'Q125445', 'registro:mausoleo-ho-chi-minh': 'Q874234', 'registro:landmark-81': 'Q18640924',
+  'registro:catedral-notre-dame-saigon': 'Q428129', 'registro:mazar-e-quaid': 'Q2571455', 'registro:mezquita-faisal': 'Q500983',
+  'registro:victoria-memorial': 'Q1356352', 'registro:mezquita-kadhimiya': 'Q154116', 'registro:mezquita-sheikh-zayed': 'Q695604',
+  'registro:mezquita-mohammad-al-amin': 'Q1942724', 'registro:flame-towers': 'Q80499', 'registro:hermitage': 'Q132783',
+  'registro:lakhta-center': 'Q4255374', 'registro:spire-dublin': 'Q1134365', 'registro:mezquita-hassan-ii': 'Q41346',
+  'registro:us-bank-tower': 'Q57900', 'registro:jpmorgan-chase-tower': 'Q935919', 'registro:gran-torre-santiago': 'Q1542408',
+  'registro:edificio-copan': 'Q632566',
 };

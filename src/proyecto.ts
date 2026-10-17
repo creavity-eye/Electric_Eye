@@ -1,6 +1,7 @@
 // El proyecto entero es un JSON: se guarda, se carga y se versiona.
 // Tiempos en segundos. Coordenadas [longitud, latitud].
 
+import {deltaZoomFormato} from './formatos';
 import type {FaseOpcion} from './mision-starship';
 
 export type LonLat = [number, number];
@@ -573,6 +574,8 @@ export type Proyecto = {
   ancho: number;
   alto: number;
   fps: number;
+  /** Zona segura del vídeo vertical (id de ZONAS_SEGURAS en formatos.ts); sin ella, «estandar». */
+  zonaSegura?: string;
   duracion: number;
   estilo: EstiloId;
   opciones: OpcionesEstilo;
@@ -687,13 +690,17 @@ export const DELTA_INCLINACION_ORIENTACION = 4;
 export const cambiarFormato = (p: Proyecto, ancho: number, alto: number, adaptarCamara = true) => {
   const antesVertical = p.alto > p.ancho;
   const ahoraVertical = alto > ancho;
+  // Reencuadre de TODOS los planos según el cambio de proporción (deltaZoomFormato en formatos.ts): ∓0,8 entre 16:9 y
+  // 9:16, la mitad del cambio de ancho en los demás pares (4:5, 1:1, 4:3) y 0 entre 1080p y 4K (misma proporción).
+  const zoom = adaptarCamara ? deltaZoomFormato(p.ancho, p.alto, ancho, alto) : 0;
   p.ancho = ancho;
   p.alto = alto;
-  if (!adaptarCamara || antesVertical === ahoraVertical) return {zoom: 0, inclinacion: 0};
-  const zoom = ahoraVertical ? -DELTA_ZOOM_ORIENTACION : DELTA_ZOOM_ORIENTACION;
-  const inclinacion = p.estilo === 'atlas' ? (ahoraVertical ? DELTA_INCLINACION_ORIENTACION : -DELTA_INCLINACION_ORIENTACION) : 0;
+  if (!adaptarCamara) return {zoom: 0, inclinacion: 0};
+  const cambiaOrientacion = antesVertical !== ahoraVertical;
+  const inclinacion = p.estilo === 'atlas' && cambiaOrientacion ? (ahoraVertical ? DELTA_INCLINACION_ORIENTACION : -DELTA_INCLINACION_ORIENTACION) : 0;
+  if (!zoom && !inclinacion) return {zoom: 0, inclinacion: 0};
   for (const k of p.camara) {
-    k.zoom = Math.max(0, +(k.zoom + zoom).toFixed(3));
+    if (zoom) k.zoom = Math.max(0, +(k.zoom + zoom).toFixed(3));
     if (inclinacion) {
       k.inclinacion = ahoraVertical ? Math.min(65, Math.max(60, k.inclinacion + inclinacion))
         : Math.min(60, Math.max(52, k.inclinacion + inclinacion));

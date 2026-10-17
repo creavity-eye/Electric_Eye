@@ -15,8 +15,9 @@ import {aplicarElementos, borrador, olvidarEstado, precargarGeometrias, precarga
 import {ATRIBUCION_CIUDAD, prepararCiudad3d} from './ciudad3d';
 import {capturarMiniaturaCiudad, iniciarGaleriaCiudades} from './galeria-ciudades';
 import {admitePlanoCiudad, ATRIBUCION, BANDOS, construirEstilo, escalaPuntos, fijarDetalleRelieve, NOMBRES_ESTILO, paletaDe, PALETAS, PALETAS_ATLAS, TIPOGRAFIAS} from './estilos';
-import {capturarHoja, capturarPNG, datosEnMapa, diagnosticar, exportarVideo, planosAmplios} from './exportar';
-import {aplicarOpticaPrevia, cargarFuentes, pintarDesenfoquePrevia, pintarOverlay} from './overlay';
+import {capturarHoja, capturarPNG, datosEnMapa, diagnosticar, focoEnMapa, exportarVideo, planosAmplios} from './exportar';
+import {aplicarOpticaPrevia, cargarFuentes, fijarZonaSegura, pintarDesenfoquePrevia, pintarOverlay} from './overlay';
+import {planExportacion, zonaSeguraDe, ZONAS_SEGURAS} from './formatos';
 import {iniciarChat, verPestaña} from './chat';
 import {iniciarGaleria} from './galeria';
 import {confirmarDuracion, encargarVideo, estadoVideo, estimarVideo, faseSimple, seguirVideo, textoTiempo} from './encargos';
@@ -271,7 +272,7 @@ function pintarPrevia() {
   }
   const ctx = overlay.getContext('2d')!;
   ctx.clearRect(0, 0, overlay.width, overlay.height);
-  pintarOverlay(ctx, overlay.width, overlay.height, p, t, {datosEn: datosEnMapa(map), memoria: memoriaOverlay});
+  pintarOverlay(ctx, overlay.width, overlay.height, p, t, {datosEn: datosEnMapa(map), focoEn: focoEnMapa(map), memoria: memoriaOverlay});
 }
 
 const fmt = (s: number) => {
@@ -1694,6 +1695,12 @@ function sincronizarCabecera() {
   $<HTMLInputElement>('duracion').value = String(p.duracion);
   $<HTMLInputElement>('fuente').value = p.fuente;
   $<HTMLSelectElement>('fps').value = String(p.fps);
+  $<HTMLSelectElement>('zona-segura').value = zonaSeguraDe(p.zonaSegura).id;
+  fijarZonaSegura(p.zonaSegura);
+  { // la guía discontinua del marco vertical sigue la zona elegida (en % del cuadro de 1080×1920)
+    const z = zonaSeguraDe(p.zonaSegura);
+    marco.style.setProperty('--guia', `${(z.arriba / 19.2).toFixed(1)}% ${(z.derecha / 10.8).toFixed(1)}% ${(z.abajo / 19.2).toFixed(1)}% ${(z.izquierda / 10.8).toFixed(1)}%`);
+  }
   const fs = $<HTMLSelectElement>('formato');
   const v = `${p.ancho}x${p.alto}`;
   if (![...fs.options].some((o) => o.value === v)) fs.append(el('option', {value: v, textContent: v}));
@@ -1744,6 +1751,15 @@ const aplicarFormato = (w: number, h: number) => {
   const signo = (n: number) => `${n > 0 ? '+' : ''}${n}`;
   if (d.zoom) avisar(`Formato ${w}×${h} · cámara adaptada (zoom ${signo(d.zoom)}${d.inclinacion ? `, inclinación ${signo(d.inclinacion)}°` : ''})`);
 };
+// Zona segura del vídeo vertical: lista con sus fuentes en el título; al elegir otra, se guarda en el proyecto.
+for (const z of ZONAS_SEGURAS) {
+  $('zona-segura').append(el('option', {value: z.id, textContent: z.etiqueta, title: `${z.fuente}${z.verificado ? '' : ' (no verificada en la página oficial)'}`}));
+}
+$('zona-segura').addEventListener('change', () => {
+  cambio(() => (p.zonaSegura = $<HTMLSelectElement>('zona-segura').value));
+  fijarZonaSegura(p.zonaSegura);
+  aplicar(true);
+});
 $('formato').addEventListener('change', () => {
   const [w, h] = $<HTMLSelectElement>('formato').value.split('x').map(Number);
   aplicarFormato(w, h);
@@ -1901,6 +1917,7 @@ $('b-exportar').addEventListener('click', async () => {
   inicioExport = performance.now();
   inicioFotogramas = 0;
   modal.hidden = false;
+  for (const a of planExportacion(p).avisos) avisar(a);
   $('modal-titulo').textContent = `Exportando ${p.ancho}×${p.alto} · ${p.fps} fps`;
   const inicio = performance.now();
   try {

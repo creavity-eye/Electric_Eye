@@ -6,10 +6,10 @@
   <title>Electric Eye</title>
   <link rel="icon" id="favicon" type="image/svg+xml" href="marca/logo.svg" />
   <link rel="apple-touch-icon" href="marca/apple-touch-icon.png" />
-  <script type="module" crossorigin src="./assets/editor-B0xCytLW.js"></script>
-  <link rel="modulepreload" crossorigin href="./assets/exportar-_Df4hIM8.js">
+  <script type="module" crossorigin src="./assets/editor-DgBMSb6F.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/exportar-gh4GaooA.js">
   <link rel="stylesheet" crossorigin href="./assets/exportar-RZO-t2LB.css">
-  <link rel="stylesheet" crossorigin href="./assets/editor-BlU6OP4s.css">
+  <link rel="stylesheet" crossorigin href="./assets/editor-2H3flPLM.css">
 </head>
 <body>
   <header class="barra">
@@ -40,10 +40,14 @@
           <option value="1920x1080">16:9 · 1080p</option>
           <option value="3840x2160">16:9 · 4K</option>
           <option value="1080x1920">9:16 · Reel</option>
+          <option value="2160x3840">9:16 · Reel 4K</option>
           <option value="1080x1350">4:5 · Feed</option>
           <option value="1080x1080">1:1</option>
           <option value="1440x1080">4:3 · Inserto</option>
         </select>
+      </label>
+      <label class="mini" title="Márgenes del vídeo vertical que no deben llevar texto (los tapa la interfaz de Reels/TikTok/Shorts). Fuentes y estado de verificación en src/formatos.ts">Zona segura
+        <select id="zona-segura"></select>
       </label>
       <label class="mini">FPS
         <select id="fps"><option>24</option><option>25</option><option selected>30</option><option>50</option><option>60</option></select>

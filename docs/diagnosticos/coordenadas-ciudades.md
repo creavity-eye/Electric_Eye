@@ -28,8 +28,8 @@ así que una referencia solo de Wikidata vale también allí.
 
 ## Resumen
 
-- Puntos contrastados: 129 (catálogo de ciudades y registro 3D).
-- Confirmados: 100 · convertidos de GCJ-02: 11 · sustituidos por la referencia: 14 · referencia dudosa (sin tocar): 4.
+- Puntos contrastados: 148 (catálogo de ciudades y registro 3D).
+- Confirmados: 117 · convertidos de GCJ-02: 11 · sustituidos por la referencia: 14 · referencia dudosa (sin tocar): 6.
 - Movidos: 25; desplazamiento mediano 477 m, máximo 1069 m.
 - Hitos de China continental sin referencia (siguen con 800 m y los ajusta el auto-ajuste en el PC): 9.
 
@@ -95,6 +95,25 @@ así que una referencia solo de Wikidata vale también allí.
 | `registro:bank-of-china` | confirmado | 114.161389, 22.279167 | 114.161389, 22.279167 | 0 | 22 → 22 | 100 → 47 | OSM way/25604760 · Q214855 «Bank of China Tower» | a 22 m de la referencia (incertidumbre 100 m) |
 | `registro:ryugyong` | confirmado | 125.730833, 39.036667 | 125.730833, 39.036667 | 0 | 10 → 10 | 100 → 35 | OSM way/407995274 · Q29272 «Ryugyong Hotel» | a 10 m de la referencia (incertidumbre 100 m; recinto de ±115 m) |
 | `registro:cupula-de-la-roca` | confirmado | 35.235278, 31.778056 | 35.235278, 31.778056 | 0 | 0 → 0 | 100 → 30 | Wikidata P625 · Q172077 «Dome of the Rock» | a 0 m de la referencia (incertidumbre 100 m) |
+| `registro:templo-cielo` | referencia-dudosa | 116.406600, 39.882200 | 116.406600, 39.882200 | 0 | 269 → 269 | 100 → 100 | OSM way/24824550 · Q125445 «Temple of Heaven» | OSM y Wikidata se separan 269 m: no se toca |
+| `registro:mausoleo-ho-chi-minh` | confirmado | 105.834600, 21.036800 | 105.834600, 21.036800 | 0 | 10 → 10 | 100 → 35 | OSM way/37625751 · Q874234 «Ho Chi Minh Mausoleum» | a 10 m de la referencia (incertidumbre 100 m) |
+| `registro:landmark-81` | confirmado | 106.721800, 10.794900 | 106.721800, 10.794900 | 0 | 8 → 8 | 100 → 33 | OSM way/622296615 · Q18640924 «Landmark 81» | a 8 m de la referencia (incertidumbre 100 m) |
+| `registro:catedral-notre-dame-saigon` | confirmado | 106.699000, 10.779896 | 106.699000, 10.779896 | 0 | 12 → 12 | 100 → 37 | OSM way/801950766 · Q428129 «Saigon Notre-Dame Basilica» | a 12 m de la referencia (incertidumbre 100 m) |
+| `registro:victoria-memorial` | confirmado | 88.342600, 22.544845 | 88.342600, 22.544845 | 0 | 12 → 12 | 100 → 37 | Wikidata P625 · Q1356352 «Victoria Memorial» | a 12 m de la referencia (incertidumbre 100 m) |
+| `registro:mazar-e-quaid` | confirmado | 67.041000, 24.875400 | 67.041000, 24.875400 | 0 | 22 → 22 | 100 → 47 | Wikidata P625 · Q2571455 «Mazar-e-Quaid» | a 22 m de la referencia (incertidumbre 100 m) |
+| `registro:mezquita-faisal` | confirmado | 73.037900, 33.729500 | 73.037900, 33.729500 | 0 | 52 → 52 | 100 → 77 | OSM relation/12715128 · Q500983 «Faisal Mosque» | a 52 m de la referencia (incertidumbre 100 m; recinto de ±120 m) |
+| `registro:mezquita-kadhimiya` | confirmado | 44.338100, 33.380000 | 44.338100, 33.380000 | 0 | 26 → 26 | 100 → 51 | OSM way/1245988816 · Q154116 «Al-Kadhimiya Mosque» | a 26 m de la referencia (incertidumbre 100 m) |
+| `registro:mezquita-sheikh-zayed` | referencia-dudosa | 54.474700, 24.412800 | 54.474700, 24.412800 | 0 | 13990 → 13990 | 100 → 100 | OSM way/100596043 · Q695604 «Sheikh Zayed Mosque» | OSM y Wikidata se separan 13980 m: no se toca |
+| `registro:mezquita-mohammad-al-amin` | confirmado | 35.506369, 33.894969 | 35.506369, 33.894969 | 0 | 0 → 0 | 100 → 30 | Wikidata P625 · Q1942724 «Mohammad Al-Amin Mosque» | a 0 m de la referencia (incertidumbre 100 m) |
+| `registro:flame-towers` | confirmado | 49.826458, 40.359956 | 49.826458, 40.359956 | 0 | 4 → 4 | 100 → 30 | OSM way/340060268 · Q80499 «Flame Towers» | a 4 m de la referencia (incertidumbre 100 m) |
+| `registro:lakhta-center` | confirmado | 30.178200, 59.987100 | 30.178200, 59.987100 | 0 | 11 → 11 | 100 → 36 | OSM relation/18102137 · Q4255374 «Lakhta Centre» | a 11 m de la referencia (incertidumbre 100 m) |
+| `registro:hermitage` | confirmado | 30.314600, 59.939692 | 30.314600, 59.939692 | 0 | 180 → 180 | 100 → 100 | OSM relation/8092294 · Q132783 «Hermitage Museum» | a 180 m de la referencia (incertidumbre 100 m; recinto de ±229 m) |
+| `registro:spire-dublin` | confirmado | -6.260300, 53.349800 | -6.260300, 53.349800 | 0 | 3 → 3 | 100 → 30 | OSM way/96578181 · Q1134365 «Spire of Dublin» | a 3 m de la referencia (incertidumbre 100 m) |
+| `registro:mezquita-hassan-ii` | confirmado | -7.632700, 33.608300 | -7.632700, 33.608300 | 0 | 29 → 29 | 100 → 54 | OSM relation/6002963 · Q41346 «Hassan II Mosque» | a 29 m de la referencia (incertidumbre 100 m; recinto de ±111 m) |
+| `registro:us-bank-tower` | confirmado | -118.254100, 34.051100 | -118.254100, 34.051100 | 0 | 30 → 30 | 100 → 55 | OSM way/23973401 · Q57900 «U.S. Bank Tower» | a 30 m de la referencia (incertidumbre 100 m) |
+| `registro:jpmorgan-chase-tower` | confirmado | -95.363889, 29.760556 | -95.363889, 29.760556 | 0 | 0 → 0 | 100 → 30 | Wikidata P625 · Q935919 «JPMorgan Chase Tower» | a 0 m de la referencia (incertidumbre 100 m) |
+| `registro:gran-torre-santiago` | confirmado | -70.606400, -33.417000 | -70.606400, -33.417000 | 0 | 37 → 37 | 100 → 62 | OSM way/1179710949 · Q1542408 «Gran Torre Costanera» | a 37 m de la referencia (incertidumbre 100 m) |
+| `registro:edificio-copan` | confirmado | -46.644500, -23.546500 | -46.644500, -23.546500 | 0 | 9 → 9 | 100 → 34 | OSM way/8100248 · Q632566 «Edifício Copan» | a 9 m de la referencia (incertidumbre 100 m) |
 | `osaka:umeda-sky` | sustituido | 135.490600, 34.705300 | 135.489722, 34.705278 | 80 | 80 → 0 | 60 → 30 | Wikidata P625 · Q1151808 «Umeda Sky Building» | a 80 m de la referencia, fuera de su incertidumbre (60 m) |
 | `osaka:abeno-harukas` | confirmado | 135.513600, 34.645900 | 135.513600, 34.645900 | 0 | 64 → 64 | 60 → 60 | OSM way/187296989 · Q16318627 «Abeno Harukas» | a 64 m de la referencia (incertidumbre 60 m; recinto de ±69 m) |
 | `seul:gyeongbokgung` | confirmado | 126.977000, 37.579600 | 126.977000, 37.579600 | 0 | 20 → 20 | 60 → 45 | OSM relation/5501517 · Q482485 «Gyeongbokgung» | a 20 m de la referencia (incertidumbre 60 m; recinto de ±347 m) |

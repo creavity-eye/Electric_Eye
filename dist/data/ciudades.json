@@ -152,7 +152,8 @@
       135.5259,
       34.6873
      ],
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "castillo-osaka"
     },
     {
      "modelo": "umeda-sky",
@@ -217,13 +218,13 @@
    "aspecto": "asia",
    "encuadre3d": {
     "centro": [
-     135.5,
-     34.69
+     135.5259,
+     34.6873
     ],
     "zoom": 15,
     "rumbo": 0,
     "inclinacion": 60,
-    "foco": null
+    "foco": "Castillo de Osaka"
    },
    "poblacion": {
     "valor": 11294000,
@@ -400,7 +401,8 @@
       "estado": "confirmado",
       "fuente": "OSM way/407995274 (Q29272)",
       "distancia_m": 19
-     }
+     },
+     "clave3d": "ryugyong"
     },
     {
      "modelo": "torre-juche",
@@ -410,7 +412,8 @@
       39.0175
      ],
      "altura_m": 170,
-     "inc_m": 100
+     "inc_m": 100,
+     "clave3d": "torre-juche"
     },
     {
      "modelo": "plaza-kim-il-sung",
@@ -429,7 +432,8 @@
       39.043
      ],
      "altura_m": 60,
-     "inc_m": 150
+     "inc_m": 150,
+     "clave3d": "arco-triunfo-pionyang"
     },
     {
      "modelo": "estadio-rungrado",
@@ -465,13 +469,13 @@
    "aspecto": "asia",
    "encuadre3d": {
     "centro": [
-     125.754,
-     39.019
+     125.7306,
+     39.0365
     ],
     "zoom": 15,
     "rumbo": 0,
     "inclinacion": 60,
-    "foco": null
+    "foco": "Hotel Ryugyong"
    },
    "poblacion": {
     "valor": 3300000,
@@ -539,7 +543,8 @@
       "estado": "referencia-dudosa",
       "fuente": "OSM way/24824550 (Q125445)",
       "distancia_m": 269
-     }
+     },
+     "clave3d": "templo-cielo"
     },
     {
      "modelo": "cctv",
@@ -595,13 +600,13 @@
    "aspecto": "asia",
    "encuadre3d": {
     "centro": [
-     116.3975,
-     39.9087
+     116.4066,
+     39.8822
     ],
     "zoom": 15,
     "rumbo": 0,
     "inclinacion": 60,
-    "foco": null
+    "foco": "Templo del Cielo"
    },
    "poblacion": {
     "valor": 11106000,
@@ -933,7 +938,8 @@
       "estado": "confirmado",
       "fuente": "OSM way/25604760 (Q214855)",
       "distancia_m": 18
-     }
+     },
+     "clave3d": "bank-of-china"
     },
     {
      "modelo": "pico-victoria",
@@ -978,13 +984,13 @@
    "aspecto": "asia",
    "encuadre3d": {
     "centro": [
-     114.165,
-     22.285
+     114.1614,
+     22.2793
     ],
     "zoom": 15,
     "rumbo": 0,
     "inclinacion": 60,
-    "foco": null
+    "foco": "Torre del Banco de China"
    },
    "poblacion": {
     "valor": 7206000,
@@ -1025,7 +1031,8 @@
       23.1064
      ],
      "altura_m": 600,
-     "inc_m": 800
+     "inc_m": 800,
+     "clave3d": "torre-canton"
     },
     {
      "modelo": "ctf-guangzhou",
@@ -1093,12 +1100,12 @@
    "encuadre3d": {
     "centro": [
      113.3245,
-     23.12
+     23.1064
     ],
     "zoom": 15,
     "rumbo": 0,
     "inclinacion": 60,
-    "foco": null
+    "foco": "Torre de Cantón"
    },
    "poblacion": {
     "valor": 8829000,
@@ -1139,7 +1146,8 @@
       30.5466
      ],
      "altura_m": 51,
-     "inc_m": 800
+     "inc_m": 800,
+     "clave3d": "torre-grulla-amarilla"
     },
     {
      "modelo": "lago-este-wuhan",
@@ -1478,7 +1486,8 @@
       -6.1754
      ],
      "altura_m": 132,
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "monas"
     },
     {
      "modelo": "mezquita-istiqlal",
@@ -1544,7 +1553,7 @@
     "zoom": 15,
     "rumbo": 0,
     "inclinacion": 60,
-    "foco": null
+    "foco": "Monumento Nacional (Monas)"
    },
    "poblacion": {
     "valor": 9125000,
@@ -1593,7 +1602,8 @@
       100.4889,
       13.7437
      ],
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "wat-arun"
     },
     {
      "modelo": "wat-pho",
@@ -1656,13 +1666,13 @@
    "aspecto": "tropical",
    "encuadre3d": {
     "centro": [
-     100.5018,
-     13.7563
+     100.4889,
+     13.7437
     ],
     "zoom": 15,
     "rumbo": 0,
     "inclinacion": 60,
-    "foco": null
+    "foco": "Wat Arun"
    },
    "poblacion": {
     "valor": 6704000,
@@ -1948,7 +1958,8 @@
       "estado": "confirmado",
       "fuente": "OSM way/37625751 (Q874234)",
       "distancia_m": 10
-     }
+     },
+     "clave3d": "mausoleo-ho-chi-minh"
     },
     {
      "modelo": "templo-literatura",
@@ -2016,13 +2027,13 @@
    "aspecto": "tropical",
    "encuadre3d": {
     "centro": [
-     105.8542,
-     21.0285
+     105.8346,
+     21.0368
     ],
     "zoom": 15,
     "rumbo": 0,
     "inclinacion": 60,
-    "foco": null
+    "foco": "Mausoleo de Ho Chi Minh"
    },
    "poblacion": {
     "valor": 4378000,
@@ -2068,7 +2079,8 @@
       "estado": "confirmado",
       "fuente": "OSM way/622296615 (Q18640924)",
       "distancia_m": 8
-     }
+     },
+     "clave3d": "landmark-81"
     },
     {
      "modelo": "bitexco",
@@ -2106,7 +2118,8 @@
       "estado": "confirmado",
       "fuente": "OSM way/801950766 (Q428129)",
       "distancia_m": 4
-     }
+     },
+     "clave3d": "catedral-notre-dame-saigon"
     },
     {
      "modelo": "correos-saigon",
@@ -2142,13 +2155,13 @@
    "aspecto": "tropical",
    "encuadre3d": {
     "centro": [
-     106.7009,
-     10.7769
+     106.7218,
+     10.7949
     ],
     "zoom": 15,
     "rumbo": 0,
     "inclinacion": 60,
-    "foco": null
+    "foco": "Landmark 81"
    },
    "poblacion": {
     "valor": 5314000,
@@ -2188,7 +2201,8 @@
       72.8347,
       18.922
      ],
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "puerta-india-bombay"
     },
     {
      "modelo": "csmt",
@@ -2253,13 +2267,13 @@
    "aspecto": "tropical",
    "encuadre3d": {
     "centro": [
-     72.834,
-     18.94
+     72.8347,
+     18.922
     ],
     "zoom": 15,
     "rumbo": 0,
     "inclinacion": 60,
-    "foco": null
+    "foco": "Puerta de la India"
    },
    "poblacion": {
     "valor": 18978000,
@@ -2299,7 +2313,8 @@
       77.2295,
       28.6129
      ],
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "india-gate"
     },
     {
      "modelo": "fuerte-rojo",
@@ -2318,7 +2333,8 @@
       28.5245
      ],
      "altura_m": 73,
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "qutub-minar"
     },
     {
      "modelo": "templo-loto",
@@ -2377,13 +2393,13 @@
    "aspecto": "tropical",
    "encuadre3d": {
     "centro": [
-     77.2195,
-     28.625
+     77.2295,
+     28.6129
     ],
     "zoom": 15,
     "rumbo": 0,
     "inclinacion": 60,
-    "foco": null
+    "foco": "Puerta de la India"
    },
    "poblacion": {
     "valor": 15926000,
@@ -2423,7 +2439,8 @@
       77.5907,
       12.9791
      ],
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "vidhana-soudha"
     },
     {
      "modelo": "palacio-bangalore",
@@ -2460,13 +2477,13 @@
    "aspecto": "tropical",
    "encuadre3d": {
     "centro": [
-     77.5946,
-     12.9716
+     77.5907,
+     12.9791
     ],
     "zoom": 15,
     "rumbo": 0,
     "inclinacion": 60,
-    "foco": null
+    "foco": "Vidhana Soudha"
    },
    "poblacion": {
     "valor": 6787000,
@@ -2511,7 +2528,8 @@
       "estado": "confirmado",
       "fuente": "Wikidata P625 (Q1356352)",
       "distancia_m": 15
-     }
+     },
+     "clave3d": "victoria-memorial"
     },
     {
      "modelo": "templo-dakshineswar",
@@ -2579,13 +2597,13 @@
    "aspecto": "tropical",
    "encuadre3d": {
     "centro": [
-     88.35,
-     22.57
+     88.3426,
+     22.5448
     ],
     "zoom": 15,
     "rumbo": 0,
     "inclinacion": 60,
-    "foco": null
+    "foco": "Victoria Memorial"
    },
    "poblacion": {
     "valor": 14787000,
@@ -2630,7 +2648,8 @@
       "estado": "confirmado",
       "fuente": "Wikidata P625 (Q2571455)",
       "distancia_m": 22
-     }
+     },
+     "clave3d": "mazar-e-quaid"
     },
     {
      "modelo": "frere-hall",
@@ -2667,13 +2686,13 @@
    "aspecto": "arido",
    "encuadre3d": {
     "centro": [
-     67.03,
-     24.86
+     67.041,
+     24.8754
     ],
     "zoom": 15,
     "rumbo": 0,
     "inclinacion": 60,
-    "foco": null
+    "foco": "Mazar-e-Quaid"
    },
    "poblacion": {
     "valor": 12130000,
@@ -2718,7 +2737,8 @@
       "estado": "confirmado",
       "fuente": "OSM relation/12715128 (Q500983)",
       "distancia_m": 52
-     }
+     },
+     "clave3d": "mezquita-faisal"
     },
     {
      "modelo": "monumento-pakistan",
@@ -2760,13 +2780,13 @@
    "aspecto": "arido",
    "encuadre3d": {
     "centro": [
-     73.07,
-     33.71
+     73.0379,
+     33.7295
     ],
     "zoom": 15,
     "rumbo": 0,
     "inclinacion": 60,
-    "foco": null
+    "foco": "Mezquita Faisal"
    },
    "poblacion": {
     "valor": 780000,
@@ -2806,7 +2826,8 @@
       90.3786,
       23.7626
      ],
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "jatiya-sangsad-bhaban"
     },
     {
      "modelo": "fuerte-lalbagh",
@@ -2851,13 +2872,13 @@
    "aspecto": "tropical",
    "encuadre3d": {
     "centro": [
-     90.4,
-     23.74
+     90.3786,
+     23.7626
     ],
     "zoom": 15,
     "rumbo": 0,
     "inclinacion": 60,
-    "foco": null
+    "foco": "Jatiya Sangsad Bhaban (Parlamento)"
    },
    "poblacion": {
     "valor": 12797394,
@@ -2902,7 +2923,8 @@
       "estado": "sustituido",
       "fuente": "Wikidata P625 (Q902222)",
       "distancia_m": 0
-     }
+     },
+     "clave3d": "palacio-darul-aman"
     },
     {
      "modelo": "arg-kabul",
@@ -3090,7 +3112,8 @@
       44.4404,
       33.3438
      ],
-     "inc_m": 150
+     "inc_m": 150,
+     "clave3d": "monumento-martir-bagdad"
     },
     {
      "modelo": "espadas-qadisiya",
@@ -3113,7 +3136,8 @@
       "estado": "confirmado",
       "fuente": "OSM way/1245988816 (Q154116)",
       "distancia_m": 26
-     }
+     },
+     "clave3d": "mezquita-kadhimiya"
     },
     {
      "modelo": "zona-verde",
@@ -3419,7 +3443,8 @@
       "estado": "referencia-dudosa",
       "fuente": "OSM way/100596043 (Q695604)",
       "distancia_m": 13990
-     }
+     },
+     "clave3d": "mezquita-sheikh-zayed"
     },
     {
      "modelo": "palacio-emirates",
@@ -3530,7 +3555,8 @@
       25.322
      ],
      "altura_m": 238,
-     "inc_m": 400
+     "inc_m": 400,
+     "clave3d": "torre-doha"
     },
     {
      "modelo": "estadio-lusail",
@@ -3601,7 +3627,8 @@
       29.3895
      ],
      "altura_m": 187,
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "torres-kuwait"
     },
     {
      "modelo": "torre-liberacion",
@@ -3645,13 +3672,13 @@
    "aspecto": "arido",
    "encuadre3d": {
     "centro": [
-     47.9783,
-     29.3759
+     48.0026,
+     29.3895
     ],
     "zoom": 15,
     "rumbo": 0,
     "inclinacion": 60,
-    "foco": null
+    "foco": "Torres de Kuwait"
    },
    "poblacion": {
     "valor": 2063000,
@@ -3696,7 +3723,8 @@
       "estado": "confirmado",
       "fuente": "Wikidata P625 (Q172077)",
       "distancia_m": 13
-     }
+     },
+     "clave3d": "cupula-de-la-roca"
     },
     {
      "modelo": "muro-lamentaciones",
@@ -3748,13 +3776,13 @@
    "aspecto": "mediterranea",
    "encuadre3d": {
     "centro": [
-     35.2345,
-     31.7767
+     35.2354,
+     31.778
     ],
     "zoom": 15,
     "rumbo": 0,
     "inclinacion": 60,
-    "foco": null
+    "foco": "Cúpula de la Roca"
    },
    "poblacion": {
     "valor": 1029300,
@@ -3794,7 +3822,8 @@
       34.792,
       32.0745
      ],
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "torres-azrieli"
     },
     {
      "modelo": "torre-reloj-jaffa",
@@ -3839,13 +3868,13 @@
    "aspecto": "mediterranea",
    "encuadre3d": {
     "centro": [
-     34.7818,
-     32.0853
+     34.792,
+     32.0745
     ],
     "zoom": 15,
     "rumbo": 0,
     "inclinacion": 60,
-    "foco": null
+    "foco": "Torres Azrieli"
    },
    "poblacion": {
     "valor": 3112000,
@@ -3908,7 +3937,8 @@
       "estado": "sustituido",
       "fuente": "Wikidata P625 (Q1942724)",
       "distancia_m": 0
-     }
+     },
+     "clave3d": "mezquita-mohammad-al-amin"
     },
     {
      "modelo": "roca-paloma",
@@ -3927,13 +3957,13 @@
    "aspecto": "mediterranea",
    "encuadre3d": {
     "centro": [
-     35.5018,
-     33.8938
+     35.506369,
+     33.894969
     ],
     "zoom": 15,
     "rumbo": 0,
     "inclinacion": 60,
-    "foco": null
+    "foco": "Mezquita Mohammad al-Amin"
    },
    "poblacion": {
     "valor": 1846000,
@@ -3973,7 +4003,8 @@
       36.3066,
       33.5116
      ],
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "mezquita-omeya"
     },
     {
      "modelo": "ciudadela-damasco",
@@ -4018,13 +4049,13 @@
    "aspecto": "arido",
    "encuadre3d": {
     "centro": [
-     36.29,
-     33.513
+     36.3066,
+     33.5116
     ],
     "zoom": 15,
     "rumbo": 0,
     "inclinacion": 60,
-    "foco": null
+    "foco": "Mezquita de los Omeyas"
    },
    "poblacion": {
     "valor": 2466000,
@@ -4073,7 +4104,8 @@
       35.9395,
       31.9517
      ],
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "teatro-romano-amman"
     },
     {
      "modelo": "mezquita-rey-abdala",
@@ -4101,13 +4133,13 @@
    "aspecto": "arido",
    "encuadre3d": {
     "centro": [
-     35.93,
-     31.954
+     35.9395,
+     31.9517
     ],
     "zoom": 15,
     "rumbo": 0,
     "inclinacion": 60,
-    "foco": null
+    "foco": "Teatro romano"
    },
    "poblacion": {
     "valor": 1060000,
@@ -4345,7 +4377,8 @@
       39.886
      ],
      "altura_m": 125,
-     "inc_m": 120
+     "inc_m": 120,
+     "clave3d": "atakule"
     },
     {
      "modelo": "gran-asamblea-turquia",
@@ -4416,7 +4449,8 @@
       "estado": "sustituido",
       "fuente": "OSM way/340060268 (Q80499)",
       "distancia_m": 0
-     }
+     },
+     "clave3d": "flame-towers"
     },
     {
      "modelo": "torre-doncella",
@@ -4453,13 +4487,13 @@
    "aspecto": "arido",
    "encuadre3d": {
     "centro": [
-     49.85,
-     40.38
+     49.826458,
+     40.35992
     ],
     "zoom": 15,
     "rumbo": 0,
     "inclinacion": 60,
-    "foco": null
+    "foco": "Flame Towers"
    },
    "poblacion": {
     "valor": 2122300,
@@ -4509,7 +4543,8 @@
       41.346
      ],
      "altura_m": 375,
-     "inc_m": 150
+     "inc_m": 150,
+     "clave3d": "torre-tv-tashkent"
     },
     {
      "modelo": "hast-imam",
@@ -4537,13 +4572,13 @@
    "aspecto": "arido",
    "encuadre3d": {
     "centro": [
-     69.279,
-     41.311
+     69.285,
+     41.346
     ],
     "zoom": 15,
     "rumbo": 0,
     "inclinacion": 60,
-    "foco": null
+    "foco": "Torre de televisión"
    },
    "poblacion": {
     "valor": 2184000,
@@ -4726,7 +4761,8 @@
       "estado": "confirmado",
       "fuente": "OSM relation/8092294 (Q132783)",
       "distancia_m": 169
-     }
+     },
+     "clave3d": "hermitage"
     },
     {
      "modelo": "catedral-san-isaac",
@@ -4758,7 +4794,8 @@
       30.3289,
       59.94
      ],
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "salvador-sangre-derramada"
     },
     {
      "modelo": "lakhta-center",
@@ -4773,7 +4810,8 @@
       "estado": "confirmado",
       "fuente": "OSM relation/18102137 (Q4255374)",
       "distancia_m": 11
-     }
+     },
+     "clave3d": "lakhta-center"
     }
    ],
    "rios": [
@@ -4808,13 +4846,13 @@
    "aspecto": "europa",
    "encuadre3d": {
     "centro": [
-     30.3141,
-     59.9386
+     30.3146,
+     59.9398
     ],
     "zoom": 15,
     "rumbo": 0,
     "inclinacion": 60,
-    "foco": null
+    "foco": "Palacio de Invierno (Hermitage)"
    },
    "poblacion": {
     "valor": 4553000,
@@ -4863,7 +4901,8 @@
       30.5144,
       50.4529
      ],
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "santa-sofia-kiev"
     },
     {
      "modelo": "lavra-pechersk",
@@ -4882,7 +4921,8 @@
       50.4265
      ],
      "altura_m": 102,
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "madre-patria"
     },
     {
      "modelo": "rada-suprema",
@@ -4926,13 +4966,13 @@
    "aspecto": "europa",
    "encuadre3d": {
     "centro": [
-     30.5241,
-     50.4501
+     30.5144,
+     50.4529
     ],
     "zoom": 15,
     "rumbo": 0,
     "inclinacion": 60,
-    "foco": null
+    "foco": "Catedral de Santa Sofía"
    },
    "poblacion": {
     "valor": 2709000,
@@ -4981,7 +5021,8 @@
       27.646,
       53.931
      ],
-     "inc_m": 150
+     "inc_m": 150,
+     "clave3d": "biblioteca-nacional-bielorrusia"
     },
     {
      "modelo": "isla-lagrimas",
@@ -5055,7 +5096,8 @@
       52.2318
      ],
      "altura_m": 237,
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "palacio-cultura"
     },
     {
      "modelo": "castillo-real-varsovia",
@@ -5117,13 +5159,13 @@
    "aspecto": "europa",
    "encuadre3d": {
     "centro": [
-     21.0122,
-     52.2297
+     21.0067,
+     52.2318
     ],
     "zoom": 15,
     "rumbo": 0,
     "inclinacion": 60,
-    "foco": null
+    "foco": "Palacio de la Cultura y la Ciencia"
    },
    "poblacion": {
     "valor": 1707000,
@@ -5303,7 +5345,8 @@
       14.4114,
       50.0865
      ],
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "puente-carlos"
     }
    ],
    "rios": [
@@ -5330,13 +5373,13 @@
    "aspecto": "europa",
    "encuadre3d": {
     "centro": [
-     14.4213,
-     50.0875
+     14.4114,
+     50.0865
     ],
     "zoom": 15,
     "rumbo": 0,
     "inclinacion": 60,
-    "foco": null
+    "foco": "Puente de Carlos"
    },
    "poblacion": {
     "valor": 1162000,
@@ -5376,7 +5419,8 @@
       16.3731,
       48.2085
      ],
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "catedral-san-esteban"
     },
     {
      "modelo": "palacio-schonbrunn",
@@ -5408,7 +5452,8 @@
       16.3958,
       48.2166
      ],
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "noria-prater"
     },
     {
      "modelo": "palacio-belvedere",
@@ -5456,13 +5501,13 @@
    "aspecto": "europa",
    "encuadre3d": {
     "centro": [
-     16.3738,
-     48.2082
+     16.3731,
+     48.2085
     ],
     "zoom": 15,
     "rumbo": 0,
     "inclinacion": 60,
-    "foco": null
+    "foco": "Catedral de San Esteban"
    },
    "poblacion": {
     "valor": 2400000,
@@ -5502,7 +5547,8 @@
       19.0457,
       47.5071
      ],
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "parlamento-budapest"
     },
     {
      "modelo": "bastion-pescadores",
@@ -5586,13 +5632,13 @@
    "aspecto": "europa",
    "encuadre3d": {
     "centro": [
-     19.0402,
-     47.4979
+     19.0457,
+     47.5071
     ],
     "zoom": 15,
     "rumbo": 0,
     "inclinacion": 60,
-    "foco": null
+    "foco": "Parlamento"
    },
    "poblacion": {
     "valor": 1679000,
@@ -5632,7 +5678,8 @@
       26.0875,
       44.4275
      ],
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "palacio-parlamento-bucarest"
     },
     {
      "modelo": "ateneo-rumano",
@@ -5677,13 +5724,13 @@
    "aspecto": "europa",
    "encuadre3d": {
     "centro": [
-     26.1025,
-     44.4268
+     26.0875,
+     44.4275
     ],
     "zoom": 15,
     "rumbo": 0,
     "inclinacion": 60,
-    "foco": null
+    "foco": "Palacio del Parlamento"
    },
    "poblacion": {
     "valor": 1942000,
@@ -5732,7 +5779,8 @@
       20.4686,
       44.7981
      ],
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "templo-san-sava"
     },
     {
      "modelo": "asamblea-nacional-serbia",
@@ -5793,13 +5841,13 @@
    "aspecto": "europa",
    "encuadre3d": {
     "centro": [
-     20.457,
-     44.8125
+     20.4686,
+     44.7981
     ],
     "zoom": 15,
     "rumbo": 0,
     "inclinacion": 60,
-    "foco": null
+    "foco": "Templo de San Sava"
    },
    "poblacion": {
     "valor": 1099000,
@@ -5839,7 +5887,8 @@
       23.7265,
       37.9715
      ],
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "acropolis-partenon"
     },
     {
      "modelo": "parlamento-grecia",
@@ -5885,13 +5934,13 @@
    "aspecto": "mediterranea",
    "encuadre3d": {
     "centro": [
-     23.7275,
-     37.98
+     23.7265,
+     37.9715
     ],
     "zoom": 15,
     "rumbo": 0,
     "inclinacion": 60,
-    "foco": null
+    "foco": "Partenón (Acrópolis)"
    },
    "poblacion": {
     "valor": 3242000,
@@ -6390,7 +6439,8 @@
       "estado": "confirmado",
       "fuente": "OSM way/96578181 (Q1134365)",
       "distancia_m": 3
-     }
+     },
+     "clave3d": "spire-dublin"
     },
     {
      "modelo": "castillo-dublin",
@@ -6466,12 +6516,12 @@
    "encuadre3d": {
     "centro": [
      -6.2603,
-     53.348
+     53.3498
     ],
     "zoom": 15,
     "rumbo": 0,
     "inclinacion": 60,
-    "foco": null
+    "foco": "The Spire"
    },
    "poblacion": {
     "valor": 1059000,
@@ -6520,7 +6570,8 @@
       4.8852,
       52.36
      ],
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "rijksmuseum"
     },
     {
      "modelo": "casa-ana-frank",
@@ -6577,13 +6628,13 @@
    "aspecto": "europa",
    "encuadre3d": {
     "centro": [
-     4.895,
-     52.37
+     4.8852,
+     52.36
     ],
     "zoom": 15,
     "rumbo": 0,
     "inclinacion": 60,
-    "foco": null
+    "foco": "Rijksmuseum"
    },
    "poblacion": {
     "valor": 1031000,
@@ -6717,7 +6768,8 @@
       6.1557,
       46.2073
      ],
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "jet-eau"
     },
     {
      "modelo": "palacio-naciones",
@@ -6778,13 +6830,13 @@
    "aspecto": "europa",
    "encuadre3d": {
     "centro": [
-     6.145,
-     46.205
+     6.1557,
+     46.2073
     ],
     "zoom": 15,
     "rumbo": 0,
     "inclinacion": 60,
-    "foco": null
+    "foco": "Jet d'Eau"
    },
    "poblacion": {
     "valor": 1240000,
@@ -7064,7 +7116,8 @@
       -9.2159,
       38.6916
      ],
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "torre-belem"
     },
     {
      "modelo": "monasterio-jeronimos",
@@ -7106,7 +7159,8 @@
       38.6786
      ],
      "altura_m": 110,
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "cristo-rei"
     }
    ],
    "rios": [
@@ -7196,7 +7250,8 @@
       18.0548,
       59.3275
      ],
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "ayuntamiento-estocolmo"
     },
     {
      "modelo": "museo-vasa",
@@ -7232,13 +7287,13 @@
    "aspecto": "europa",
    "encuadre3d": {
     "centro": [
-     18.0686,
-     59.3293
+     18.0548,
+     59.3275
     ],
     "zoom": 15,
     "rumbo": 0,
     "inclinacion": 60,
-    "foco": null
+    "foco": "Ayuntamiento"
    },
    "poblacion": {
     "valor": 1264000,
@@ -7319,7 +7374,8 @@
       "estado": "sustituido",
       "fuente": "OSM way/25992657 (Q940733)",
       "distancia_m": 0
-     }
+     },
+     "clave3d": "christiansborg"
     }
    ],
    "rios": [
@@ -7346,13 +7402,13 @@
    "aspecto": "europa",
    "encuadre3d": {
     "centro": [
-     12.5683,
-     55.6761
+     12.579053,
+     55.675716
     ],
     "zoom": 15,
     "rumbo": 0,
     "inclinacion": 60,
-    "foco": null
+    "foco": "Palacio de Christiansborg"
    },
    "poblacion": {
     "valor": 1085000,
@@ -7392,7 +7448,8 @@
       24.9522,
       60.1704
      ],
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "catedral-helsinki"
     },
     {
      "modelo": "catedral-uspenski",
@@ -7434,13 +7491,13 @@
    "aspecto": "europa",
    "encuadre3d": {
     "centro": [
-     24.9384,
-     60.1699
+     24.9522,
+     60.1704
     ],
     "zoom": 15,
     "rumbo": 0,
     "inclinacion": 60,
-    "foco": null
+    "foco": "Catedral de Helsinki"
    },
    "poblacion": {
     "valor": 1115000,
@@ -7609,7 +7666,8 @@
       3.377,
       6.476
      ],
-     "inc_m": 200
+     "inc_m": 200,
+     "clave3d": "teatro-nacional-lagos"
     },
     {
      "modelo": "eko-atlantic",
@@ -7670,13 +7728,13 @@
    "aspecto": "tropical",
    "encuadre3d": {
     "centro": [
-     3.3958,
-     6.455
+     3.377,
+     6.476
     ],
     "zoom": 15,
     "rumbo": 0,
     "inclinacion": 60,
-    "foco": null
+    "foco": "Teatro Nacional"
    },
    "poblacion": {
     "valor": 9466000,
@@ -7744,7 +7802,8 @@
       -4.36
      ],
      "altura_m": 210,
-     "inc_m": 600
+     "inc_m": 600,
+     "clave3d": "torre-limete"
     }
    ],
    "rios": [
@@ -7819,7 +7878,8 @@
       -26.1906
      ],
      "altura_m": 269,
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "torre-hillbrow"
     },
     {
      "modelo": "constitution-hill",
@@ -7856,13 +7916,13 @@
    "aspecto": "norteamerica",
    "encuadre3d": {
     "centro": [
-     28.0473,
-     -26.2041
+     28.049,
+     -26.1906
     ],
     "zoom": 15,
     "rumbo": 0,
     "inclinacion": 60,
-    "foco": null
+    "foco": "Torre Hillbrow"
    },
    "poblacion": {
     "valor": 3435000,
@@ -7929,7 +7989,8 @@
       18.4276,
       -33.9258
      ],
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "castillo-buena-esperanza"
     },
     {
      "modelo": "estadio-ciudad-cabo",
@@ -7948,13 +8009,13 @@
    "aspecto": "norteamerica",
    "encuadre3d": {
     "centro": [
-     18.4241,
-     -33.9249
+     18.4276,
+     -33.9258
     ],
     "zoom": 15,
     "rumbo": 0,
     "inclinacion": 60,
-    "foco": null
+    "foco": "Castillo de Buena Esperanza"
    },
    "poblacion": {
     "valor": 3215000,
@@ -7994,7 +8055,8 @@
       36.8231,
       -1.2889
      ],
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "kicc"
     },
     {
      "modelo": "parlamento-kenia",
@@ -8032,13 +8094,13 @@
    "aspecto": "tropical",
    "encuadre3d": {
     "centro": [
-     36.8219,
-     -1.2921
+     36.8231,
+     -1.2889
     ],
     "zoom": 15,
     "rumbo": 0,
     "inclinacion": 60,
-    "foco": null
+    "foco": "Centro Internacional de Conferencias Kenyatta"
    },
    "poblacion": {
     "valor": 3010000,
@@ -8096,7 +8158,8 @@
       38.7449,
       9.0049
      ],
-     "inc_m": 150
+     "inc_m": 150,
+     "clave3d": "sede-union-africana"
     }
    ],
    "rios": [],
@@ -8106,13 +8169,13 @@
    "aspecto": "tropical",
    "encuadre3d": {
     "centro": [
-     38.7578,
-     9.02
+     38.7449,
+     9.0049
     ],
     "zoom": 15,
     "rumbo": 0,
     "inclinacion": 60,
-    "foco": null
+    "foco": "Sede de la Unión Africana"
    },
    "poblacion": {
     "valor": 3100000,
@@ -8158,7 +8221,8 @@
       "estado": "confirmado",
       "fuente": "OSM relation/6002963 (Q41346)",
       "distancia_m": 29
-     }
+     },
+     "clave3d": "mezquita-hassan-ii"
     },
     {
      "modelo": "twin-center",
@@ -8196,13 +8260,13 @@
    "aspecto": "arido",
    "encuadre3d": {
     "centro": [
-     -7.61,
-     33.59
+     -7.6327,
+     33.6083
     ],
     "zoom": 15,
     "rumbo": 0,
     "inclinacion": 60,
-    "foco": null
+    "foco": "Mezquita Hassan II"
    },
    "poblacion": {
     "valor": 3181000,
@@ -8243,7 +8307,8 @@
       36.746
      ],
      "altura_m": 92,
-     "inc_m": 300
+     "inc_m": 300,
+     "clave3d": "maqam-echahid"
     },
     {
      "modelo": "gran-mezquita-argel",
@@ -8253,7 +8318,8 @@
       36.734
      ],
      "altura_m": 265,
-     "inc_m": 300
+     "inc_m": 300,
+     "clave3d": "gran-mezquita-argel"
     },
     {
      "modelo": "casba-argel",
@@ -8281,13 +8347,13 @@
    "aspecto": "mediterranea",
    "encuadre3d": {
     "centro": [
-     3.0588,
-     36.7538
+     3.07,
+     36.746
     ],
     "zoom": 15,
     "rumbo": 0,
     "inclinacion": 60,
-    "foco": null
+    "foco": "Monumento a los Mártires (Maqam Echahid)"
    },
    "poblacion": {
     "valor": 3354000,
@@ -8797,7 +8863,8 @@
       -118.3217,
       34.1341
      ],
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "letrero-hollywood"
     },
     {
      "modelo": "observatorio-griffith",
@@ -8831,7 +8898,8 @@
       "estado": "confirmado",
       "fuente": "OSM way/23973401 (Q57900)",
       "distancia_m": 30
-     }
+     },
+     "clave3d": "us-bank-tower"
     },
     {
      "modelo": "walt-disney-concert-hall",
@@ -8876,13 +8944,13 @@
    "aspecto": "norteamerica",
    "encuadre3d": {
     "centro": [
-     -118.25,
-     34.05
+     -118.2541,
+     34.0511
     ],
     "zoom": 15,
     "rumbo": 0,
     "inclinacion": 60,
-    "foco": null
+    "foco": "U.S. Bank Tower"
    },
    "poblacion": {
     "valor": 12500000,
@@ -9183,7 +9251,8 @@
       "estado": "sustituido",
       "fuente": "Wikidata P625 (Q935919)",
       "distancia_m": 0
-     }
+     },
+     "clave3d": "jpmorgan-chase-tower"
     },
     {
      "modelo": "astrodome",
@@ -9219,13 +9288,13 @@
    "aspecto": "norteamerica",
    "encuadre3d": {
     "centro": [
-     -95.3698,
-     29.7604
+     -95.363889,
+     29.760556
     ],
     "zoom": 15,
     "rumbo": 0,
     "inclinacion": 60,
-    "foco": null
+    "foco": "JPMorgan Chase Tower"
    },
    "poblacion": {
     "valor": 4459000,
@@ -9480,7 +9549,8 @@
       -123.111,
       49.2888
      ],
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "canada-place"
     },
     {
      "modelo": "harbour-centre",
@@ -9541,13 +9611,13 @@
    "aspecto": "norteamerica",
    "encuadre3d": {
     "centro": [
-     -123.1207,
-     49.2827
+     -123.111,
+     49.2888
     ],
     "zoom": 15,
     "rumbo": 0,
     "inclinacion": 60,
-    "foco": null
+    "foco": "Canada Place"
    },
    "poblacion": {
     "valor": 2313328,
@@ -9703,7 +9773,8 @@
       -82.3594,
       23.1352
      ],
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "capitolio-habana"
     },
     {
      "modelo": "castillo-morro-habana",
@@ -9762,13 +9833,13 @@
    "aspecto": "tropical",
    "encuadre3d": {
     "centro": [
-     -82.36,
-     23.135
+     -82.3594,
+     23.1352
     ],
     "zoom": 15,
     "rumbo": 0,
     "inclinacion": 60,
-    "foco": null
+    "foco": "Capitolio"
    },
    "poblacion": {
     "valor": 2174000,
@@ -9827,7 +9898,8 @@
       4.6113
      ],
      "altura_m": 196,
-     "inc_m": 120
+     "inc_m": 120,
+     "clave3d": "torre-colpatria"
     },
     {
      "modelo": "museo-oro",
@@ -9846,13 +9918,13 @@
    "aspecto": "tropical",
    "encuadre3d": {
     "centro": [
-     -74.072,
-     4.61
+     -74.07,
+     4.6113
     ],
     "zoom": 15,
     "rumbo": 0,
     "inclinacion": 60,
-    "foco": null
+    "foco": "Torre Colpatria"
    },
    "poblacion": {
     "valor": 7772000,
@@ -9910,7 +9982,8 @@
       -77.0337,
       -12.1109
      ],
-     "inc_m": 120
+     "inc_m": 120,
+     "clave3d": "huaca-pucllana"
     },
     {
      "modelo": "larcomar",
@@ -10002,7 +10075,8 @@
       10.5
      ],
      "altura_m": 225,
-     "inc_m": 400
+     "inc_m": 400,
+     "clave3d": "torres-parque-central"
     },
     {
      "modelo": "cuartel-montana",
@@ -10029,13 +10103,13 @@
    "aspecto": "tropical",
    "encuadre3d": {
     "centro": [
-     -66.91,
+     -66.9,
      10.5
     ],
     "zoom": 15,
     "rumbo": 0,
     "inclinacion": 60,
-    "foco": null
+    "foco": "Torres de Parque Central"
    },
    "poblacion": {
     "valor": 2985000,
@@ -10090,7 +10164,8 @@
       "estado": "confirmado",
       "fuente": "OSM way/1179710949 (Q1542408)",
       "distancia_m": 37
-     }
+     },
+     "clave3d": "gran-torre-santiago"
     },
     {
      "modelo": "plaza-armas-santiago",
@@ -10283,7 +10358,8 @@
       -46.6559,
       -23.5614
      ],
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "masp"
     },
     {
      "modelo": "catedral-se",
@@ -10321,7 +10397,8 @@
       "estado": "confirmado",
       "fuente": "OSM way/8100248 (Q632566)",
       "distancia_m": 9
-     }
+     },
+     "clave3d": "edificio-copan"
     },
     {
      "modelo": "parque-ibirapuera",
@@ -10364,13 +10441,13 @@
    "aspecto": "tropical",
    "encuadre3d": {
     "centro": [
-     -46.64,
-     -23.555
+     -46.6559,
+     -23.5614
     ],
     "zoom": 15,
     "rumbo": 0,
     "inclinacion": 60,
-    "foco": null
+    "foco": "MASP (Avenida Paulista)"
    },
    "poblacion": {
     "valor": 18845000,
@@ -10531,7 +10608,8 @@
       -47.8641,
       -15.7998
      ],
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "congreso-nacional-brasil"
     },
     {
      "modelo": "catedral-brasilia",
@@ -10540,7 +10618,8 @@
       -47.8756,
       -15.7983
      ],
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "catedral-brasilia"
     },
     {
      "modelo": "palacio-planalto",
@@ -10605,13 +10684,13 @@
    "aspecto": "tropical",
    "encuadre3d": {
     "centro": [
-     -47.88,
-     -15.795
+     -47.8641,
+     -15.7998
     ],
     "zoom": 15,
     "rumbo": 0,
     "inclinacion": 60,
-    "foco": null
+    "foco": "Congreso Nacional"
    },
    "poblacion": {
     "valor": 3716996,
@@ -10773,7 +10852,8 @@
       -37.8215
      ],
      "altura_m": 297,
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "eureka-tower"
     },
     {
      "modelo": "mcg",
@@ -10836,13 +10916,13 @@
    "aspecto": "norteamerica",
    "encuadre3d": {
     "centro": [
-     144.9631,
-     -37.8136
+     144.9645,
+     -37.8215
     ],
     "zoom": 15,
     "rumbo": 0,
     "inclinacion": 60,
-    "foco": null
+    "foco": "Eureka Tower"
    },
    "poblacion": {
     "valor": 4170000,
@@ -10883,7 +10963,8 @@
       -36.8484
      ],
      "altura_m": 328,
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "sky-tower"
     },
     {
      "modelo": "monte-eden",
@@ -10928,13 +11009,13 @@
    "aspecto": "norteamerica",
    "encuadre3d": {
     "centro": [
-     174.7633,
-     -36.8485
+     174.7622,
+     -36.8484
     ],
     "zoom": 15,
     "rumbo": 0,
     "inclinacion": 60,
-    "foco": null
+    "foco": "Sky Tower"
    },
    "poblacion": {
     "valor": 1377200,

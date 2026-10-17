@@ -19,7 +19,8 @@ import {precargarEpocas} from './epocas';
 import {construirEstilo, escalaPuntos, fijarDetalleRelieve, paletaDe} from './estilos';
 import {prepararCiudad3d} from './ciudad3d';
 import {congelarAjustes, prepararAjustesRender} from './hitos-ajuste';
-import {cargarFuentes, componerMapa, pintarOverlay} from './overlay';
+import {cargarFuentes, componerMapa, fijarZonaSegura, pintarOverlay} from './overlay';
+import {planExportacion} from './formatos';
 import {esReflejo, medirReflejo} from './reflejo';
 import type {Proyecto} from './proyecto';
 import {anotar, medir, medirAsync, perfilActivo, sincronizar} from './perfil';
@@ -174,6 +175,29 @@ export const datosEnMapa = (map: maplibregl.Map) => (x0: number, y0: number, x1:
   return n;
 };
 
+/**
+ * Cuánto del foco cubre una caja (fracciones 0–1 del cuadro), de 0 a 1: se muestrea una rejilla de puntos y cada uno
+ * pesa 1 sobre un país o zona resaltados y 4 sobre una pieza o rótulo de la pieza (pines, fichas, textos, rutas). Sirve para
+ * que la leyenda y los créditos de un reel busquen un hueco que no pise lo que se cuenta (epocas.ts).
+ */
+export const focoEnMapa = (map: maplibregl.Map) => (x0: number, y0: number, x1: number, y1: number) => {
+  const c = map.getContainer();
+  const [W, H] = [c.clientWidth, c.clientHeight];
+  const existen = (ids: string[]) => ids.filter((id) => map.getLayer(id));
+  const suave = existen(['mm-pais-relleno', 'mm-territorio', 'mm-zonas-relleno']);
+  const duro = existen(['mm-pins-papel', 'mm-fichas', 'mm-textos', 'mm-rotulos-chip', 'mm-rutas', 'mm-columnas', 'mm-pins-punto']);
+  const [nx, ny] = [8, 4];
+  let suma = 0;
+  for (let i = 0; i < nx; i++) {
+    for (let j = 0; j < ny; j++) {
+      const pt: [number, number] = [(x0 + ((i + 0.5) / nx) * (x1 - x0)) * W, (y0 + ((j + 0.5) / ny) * (y1 - y0)) * H];
+      if (duro.length && map.queryRenderedFeatures(pt, {layers: duro}).length) suma += 4;
+      else if (suave.length && map.queryRenderedFeatures(pt, {layers: suave}).length) suma += 1;
+    }
+  }
+  return suma / (nx * ny * 4);
+};
+
 class Renderizador {
   private map!: maplibregl.Map;
   get mapa() {
@@ -201,6 +225,7 @@ class Renderizador {
    */
   constructor(private p: Proyecto, _anchoPedido: number, private vistaFija: Vista | null = null) {
     this.anchoCss = anchoReferencia(p.ancho, p.alto);
+    fijarZonaSegura(p.zonaSegura); // márgenes del vídeo vertical que eligió el proyecto
     const anchoCss = this.anchoCss;
     this.cortes = cortesDe(p.camara);
     this.cont = document.createElement('div');
@@ -230,7 +255,9 @@ class Renderizador {
     // Así el detalle fino (relieve, costas) no centellea al moverse la cámara. Sin GPU costaría 4 veces más.
     const q = new URLSearchParams(location.search);
     const forzado = q.get('antes') === '1' ? 1 : Number(q.get('ss'));
-    this.ss = forzado === 1 || forzado === 2 ? forzado : conGpu() ? 2 : 1;
+    // A 4K el tope de memoria (planExportacion) puede bajar el supermuestreo a ×1 para que no se agote la memoria.
+    const tope = planExportacion(this.p).ssMax;
+    this.ss = forzado === 1 || forzado === 2 ? forzado : conGpu() ? tope : 1;
     if (q.get('antes') !== '1') this.relieve = fijarNivelDeDetalle(estilo, this.p, this.anchoCss, this.vistaFija);
     // Sin transiciones de pintura. MapLibre anima 300 ms (de reloj, no del vídeo) cada setPaintProperty: fundidos de
     // épocas y capas temáticas cambian opacidades en cada fotograma, y el mapa seguía repintando hasta acabar la transición
@@ -398,7 +425,7 @@ class Renderizador {
     medir('componerMapa', () => componerMapa(ctx, this.map.getCanvas(), lienzo.width, lienzo.height, this.p.opciones, this.p.estilo,
       {zoom: this.map.getZoom(), inclinacion: this.map.getPitch()}));
     sincronizar('gpu.componerMapa', lienzo);
-    medir('pintarOverlay', () => pintarOverlay(ctx, lienzo.width, lienzo.height, this.p, t, {datosEn: datosEnMapa(this.map), memoria: this.memoriaOverlay}));
+    medir('pintarOverlay', () => pintarOverlay(ctx, lienzo.width, lienzo.height, this.p, t, {datosEn: datosEnMapa(this.map), focoEn: focoEnMapa(this.map), memoria: this.memoriaOverlay}));
     sincronizar('gpu.overlay', lienzo);
   }
 
@@ -636,15 +663,18 @@ export const exportarVideo = async (
     }
     if (!codec) throw new Error('Este navegador no puede codificar vídeo. Usa Chrome o Edge actualizados.');
 
+    const plan = planExportacion(p);
+    for (const a of plan.avisos) console.warn('[exportar]', a);
     const output = new Output({format: formato, target: new BufferTarget()});
     // Codificador de vídeo de la tarjeta gráfica (NVENC, Quick Sync, AMF…) si el navegador lo ofrece.
     let aceleracion: 'prefer-hardware' | 'no-preference' = 'no-preference';
     if (codec === 'avc' && typeof VideoEncoder !== 'undefined') {
-      const prueba = await VideoEncoder.isConfigSupported({codec: 'avc1.640033', width: p.ancho, height: p.alto,
+      // Nivel según tamaño y fps: el 5.1 (avc1.640033) no llega a 4K/60 (hace falta el 5.2).
+      const prueba = await VideoEncoder.isConfigSupported({codec: plan.avc, width: p.ancho, height: p.alto, framerate: p.fps,
         hardwareAcceleration: 'prefer-hardware'}).catch(() => null);
       if (prueba?.supported) aceleracion = 'prefer-hardware';
     }
-    const fuente = new CanvasSource(r.lienzo, {codec, bitrate: QUALITY_VERY_HIGH, keyFrameInterval: 2, hardwareAcceleration: aceleracion});
+    const fuente = new CanvasSource(r.lienzo, {codec, bitrate: plan.bitrate ?? QUALITY_VERY_HIGH, keyFrameInterval: 2, hardwareAcceleration: aceleracion});
     const tarjeta = r.tarjeta();
     console.log(`[exportar] tarjeta: ${tarjeta} · codificador: ${aceleracion === 'prefer-hardware' ? 'hardware' : 'automático'}`);
     output.addVideoTrack(fuente, {frameRate: p.fps});

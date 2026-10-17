@@ -2,7 +2,7 @@
 
 <!-- Generado por scripts/generar-tabla-catalogo3d.mjs desde servidor/catalogo3d.json: no editar a mano. -->
 
-Las **467 piezas 3D** de Electric Eye, una tabla por familia. Todas se construyen en el navegador
+Las **543 piezas 3D** de Electric Eye, una tabla por familia. Todas se construyen en el navegador
 (Three.js, sin archivos de modelo) a partir de las medidas públicas de cada clase. **Medidas** es largo × ancho × alto
 en metros (en los aviones, largo × envergadura × alto; en los monumentos, la planta y la altura). **Usuarios** son los
 países que la usan: al pedirla con un país, sale con su camuflaje, escarapelas y bandera (salvo las piezas sin marcas
@@ -34,7 +34,11 @@ Eiffel»). Herramientas del MCP: `buscar_modelos_3d` y `anadir_elementos` (ver l
 | [Kit urbano](#kit-urbano) | 49 |
 | [Monumentos de América y Europa](#monumentos-de-américa-y-europa) | 33 |
 | [Monumentos de Asia, Oriente Medio, África y Oceanía](#monumentos-de-asia-oriente-medio-áfrica-y-oceanía) | 27 |
-| **Total** | **467** |
+| [Un icono por ciudad: Asia](#un-icono-por-ciudad-asia) | 18 |
+| [Un icono por ciudad: Oriente Medio y África](#un-icono-por-ciudad-oriente-medio-y-áfrica) | 22 |
+| [Un icono por ciudad: Europa](#un-icono-por-ciudad-europa) | 21 |
+| [Un icono por ciudad: América y Oceanía](#un-icono-por-ciudad-américa-y-oceanía) | 15 |
+| **Total** | **543** |
 
 ## Aviones
 
@@ -664,6 +668,118 @@ En su posición real; se encienden con la ciudad 3D. 27 piezas.
 | Puerta de la India | `puerta-de-la-india` | India | Nueva Delhi | 53 × 57 × 42 |
 | Ópera de Sídney | `opera-sidney` | Australia | Sídney | 187 × 237 × 67 |
 | Puente de la Bahía | `puente-bahia-sidney` | Australia | Sídney | 180 × 1150 × 134 |
+
+## Un icono por ciudad: Asia
+
+<p align="center"><img src="img/monumentos-mas-asia.jpg" alt="Un icono por ciudad: Asia" width="100%"></p>
+
+El monumento más reconocible de ciudades de Asia que no tenían ninguno (castillos, torres, mezquitas, mausoleos); medidas con su fuente e incertidumbre en el código. 18 piezas.
+
+| Pieza | Clave | País | Ciudad | Medidas (m) |
+|---|---|---|---|---|
+| Castillo de Osaka | `castillo-osaka` | Japón | Osaka | 44 × 38 × 57 |
+| Torre Juche | `torre-juche` | Corea del Norte | Pionyang | 52 × 52 × 170 |
+| Arco del Triunfo de Pionyang | `arco-triunfo-pionyang` | Corea del Norte | Pionyang | 54 × 35 × 61 |
+| Templo del Cielo (Salón de las Oraciones) | `templo-cielo` | China | Pekín | 92 × 92 × 44 |
+| Torre de Cantón | `torre-canton` | China | Cantón | 92 × 92 × 601 |
+| Torre de la Grulla Amarilla | `torre-grulla-amarilla` | China | Wuhan | 48 × 48 × 59 |
+| Monumento Nacional (Monas) | `monas` | Indonesia | Yakarta | 80 × 80 × 132 |
+| Wat Arun | `wat-arun` | Tailandia | Bangkok | 78 × 78 × 70 |
+| Qutb Minar | `qutub-minar` | India | Delhi | 32 × 32 × 74 |
+| Victoria Memorial | `victoria-memorial` | India | Calcuta | 120 × 96 × 60 |
+| Mazar-e-Quaid | `mazar-e-quaid` | Pakistán | Karachi | 96 × 96 × 43 |
+| Mezquita Faisal | `mezquita-faisal` | Pakistán | Islamabad | 210 × 210 × 83 |
+| Mausoleo de Ho Chi Minh | `mausoleo-ho-chi-minh` | Vietnam | Hanói | 90 × 80 × 29 |
+| Landmark 81 | `landmark-81` | Vietnam | Ciudad Ho Chi Minh | 80 × 64 × 480 |
+| Catedral de Notre-Dame de Saigón | `catedral-notre-dame-saigon` | Vietnam | Ciudad Ho Chi Minh | 60 × 139 × 61 |
+| Vidhana Soudha | `vidhana-soudha` | India | Bangalore | 250 × 150 × 50 |
+| Jatiya Sangsad Bhaban (Parlamento) | `jatiya-sangsad-bhaban` | Bangladés | Daca | 300 × 260 × 33 |
+| Puerta de la India (Bombay) | `puerta-india-bombay` | India | Bombay | 60 × 34 × 30 |
+
+## Un icono por ciudad: Oriente Medio y África
+
+<p align="center"><img src="img/monumentos-mas-oriente-africa.jpg" alt="Un icono por ciudad: Oriente Medio y África" width="100%"></p>
+
+Mezquitas, torres y monumentos de ciudades de Oriente Medio y África; se encienden con la ciudad 3D. 22 piezas.
+
+| Pieza | Clave | País | Ciudad | Medidas (m) |
+|---|---|---|---|---|
+| Palacio Darul Aman | `palacio-darul-aman` | AFG | Kabul | 160 × 100 × 55 |
+| Gran Mezquita de los Omeyas | `mezquita-omeya` | Siria | Damasco | 200 × 150 × 80 |
+| Teatro romano de Ammán | `teatro-romano-amman` | Jordania | Ammán | 140 × 110 × 17 |
+| Teatro Nacional de Nigeria | `teatro-nacional-lagos` | Nigeria | Lagos | 200 × 170 × 31 |
+| Torre de Limete | `torre-limete` | COD | Kinsasa | 52 × 52 × 213 |
+| Castillo de Buena Esperanza | `castillo-buena-esperanza` | Sudáfrica | Ciudad del Cabo | 230 × 230 × 22 |
+| Centro de Conferencias de la Unión Africana | `sede-union-africana` | Etiopía | Adís Abeba | 210 × 150 × 102 |
+| Gran Mezquita Sheikh Zayed | `mezquita-sheikh-zayed` | Emiratos Árabes Unidos | Abu Dabi | 260 × 230 × 118 |
+| Mezquita de Al-Kadhimiya | `mezquita-kadhimiya` | Irak | Bagdad | 120 × 100 × 45 |
+| Monumento al Mártir (Al-Shaheed) | `monumento-martir-bagdad` | Irak | Bagdad | 120 × 120 × 42 |
+| Torres de Kuwait | `torres-kuwait` | Kuwait | Kuwait | 210 × 90 × 188 |
+| Torre Doha | `torre-doha` | Catar | Doha | 68 × 68 × 239 |
+| Torres Azrieli | `torres-azrieli` | Israel | Tel Aviv | 190 × 90 × 190 |
+| Mezquita Mohammad al-Amin | `mezquita-mohammad-al-amin` | Líbano | Beirut | 130 × 130 × 79 |
+| Flame Towers | `flame-towers` | Azerbaiyán | Bakú | 190 × 90 × 182 |
+| Atakule | `atakule` | Turquía | Ankara | 60 × 60 × 126 |
+| Torre de televisión de Taskent | `torre-tv-tashkent` | Uzbekistán | Taskent | 68 × 68 × 377 |
+| Centro Internacional de Conferencias Kenyatta | `kicc` | KEN | Nairobi | 130 × 100 × 107 |
+| Torre Hillbrow | `torre-hillbrow` | Sudáfrica | Johannesburgo | 60 × 60 × 270 |
+| Mezquita Hassan II | `mezquita-hassan-ii` | Marruecos | Casablanca | 260 × 190 × 212 |
+| Monumento a los Mártires (Maqam Echahid) | `maqam-echahid` | Argelia | Argel | 110 × 110 × 93 |
+| Gran Mezquita de Argel | `gran-mezquita-argel` | Argelia | Argel | 360 × 260 × 267 |
+
+## Un icono por ciudad: Europa
+
+<p align="center"><img src="img/monumentos-mas-europa.jpg" alt="Un icono por ciudad: Europa" width="100%"></p>
+
+Catedrales, palacios, torres y puentes de capitales y ciudades de Europa; se encienden con la ciudad 3D. 21 piezas.
+
+| Pieza | Clave | País | Ciudad | Medidas (m) |
+|---|---|---|---|---|
+| Catedral de Santa Sofía | `santa-sofia-kiev` | Ucrania | Kiev | 130 × 70 × 76 |
+| Monumento Madre Patria | `madre-patria` | Ucrania | Kiev | 110 × 90 × 103 |
+| Palacio de la Cultura y la Ciencia | `palacio-cultura` | Polonia | Varsovia | 190 × 160 × 238 |
+| Biblioteca Nacional de Bielorrusia | `biblioteca-nacional-bielorrusia` | Bielorrusia | Minsk | 180 × 140 × 88 |
+| Lakhta Center | `lakhta-center` | Rusia | San Petersburgo | 104 × 104 × 463 |
+| Iglesia del Salvador sobre la Sangre Derramada | `salvador-sangre-derramada` | Rusia | San Petersburgo | 100 × 70 × 53 |
+| Palacio de Invierno (Hermitage) | `hermitage` | Rusia | San Petersburgo | 280 × 264 × 46 |
+| Parlamento de Hungría | `parlamento-budapest` | Hungría | Budapest | 320 × 190 × 103 |
+| Noria del Prater (Riesenrad) | `noria-prater` | Austria | Viena | 100 × 70 × 65 |
+| Catedral de San Esteban | `catedral-san-esteban` | Austria | Viena | 152 × 90 × 139 |
+| Templo de San Sava | `templo-san-sava` | Serbia | Belgrado | 150 × 150 × 82 |
+| Palacio del Parlamento | `palacio-parlamento-bucarest` | Rumanía | Bucarest | 330 × 310 × 85 |
+| The Spire | `spire-dublin` | IRL | Dublín | 40 × 40 × 121 |
+| Jet d'Eau | `jet-eau` | Suiza | Ginebra | 210 × 90 × 142 |
+| Torre de Belém | `torre-belem` | Portugal | Lisboa | 70 × 60 × 43 |
+| Cristo Rei | `cristo-rei` | Portugal | Lisboa | 80 × 80 × 119 |
+| Ayuntamiento de Estocolmo | `ayuntamiento-estocolmo` | Suecia | Estocolmo | 170 × 133 × 106 |
+| Rijksmuseum | `rijksmuseum` | Países Bajos | Ámsterdam | 170 × 140 × 50 |
+| Palacio de Christiansborg | `christiansborg` | Dinamarca | Copenhague | 200 × 150 × 107 |
+| Catedral de Helsinki | `catedral-helsinki` | Finlandia | Helsinki | 130 × 130 × 60 |
+| Puente de Carlos | `puente-carlos` | Chequia | Praga | 580 × 90 × 52 |
+
+## Un icono por ciudad: América y Oceanía
+
+<p align="center"><img src="img/monumentos-mas-america.jpg" alt="Un icono por ciudad: América y Oceanía" width="100%"></p>
+
+Rascacielos, templos y obras de ciudades de América y Oceanía; se encienden con la ciudad 3D. 15 piezas.
+
+| Pieza | Clave | País | Ciudad | Medidas (m) |
+|---|---|---|---|---|
+| Letrero de Hollywood | `letrero-hollywood` | Estados Unidos | Los Ángeles | 160 × 48 × 23 |
+| U.S. Bank Tower | `us-bank-tower` | Estados Unidos | Los Ángeles | 80 × 80 × 317 |
+| JPMorgan Chase Tower | `jpmorgan-chase-tower` | Estados Unidos | Houston | 130 × 130 × 308 |
+| Canada Place | `canada-place` | Canadá | Vancouver | 480 × 140 × 93 |
+| Capitolio de La Habana | `capitolio-habana` | CUB | La Habana | 230 × 150 × 92 |
+| Huaca Pucllana | `huaca-pucllana` | Perú | Lima | 220 × 166 × 25 |
+| Torre Colpatria | `torre-colpatria` | Colombia | Bogotá | 80 × 60 × 215 |
+| Torres de Parque Central | `torres-parque-central` | Venezuela | Caracas | 250 × 120 × 228 |
+| Gran Torre Santiago | `gran-torre-santiago` | — | Santiago | 160 × 120 × 302 |
+| MASP | `masp` | Brasil | São Paulo | 110 × 80 × 16 |
+| Edificio Copan | `edificio-copan` | Brasil | São Paulo | 190 × 94 × 116 |
+| Catedral de Brasilia | `catedral-brasilia` | Brasil | Brasilia | 160 × 160 × 44 |
+| Congreso Nacional | `congreso-nacional-brasil` | Brasil | Brasilia | 300 × 178 × 102 |
+| Eureka Tower | `eureka-tower` | Australia | Melbourne | 70 × 70 × 317 |
+| Sky Tower | `sky-tower` | Nueva Zelanda | Auckland | 80 × 70 × 329 |
 
 ---
 
