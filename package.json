@@ -19,7 +19,8 @@
     "diagnostico-hervor": "node scripts/diagnostico-hervor.mjs",
     "escenarios": "node scripts/escenarios/generar.mjs",
     "miniaturas": "node scripts/miniaturas-escenarios.mjs",
-    "traer-salidas": "node scripts/traer-salidas.mjs"
+    "traer-salidas": "node scripts/traer-salidas.mjs",
+    "medir-3d": "node scripts/rendimiento-3d/medir.mjs"
   },
   "dependencies": {
     "@mapbox/vector-tile": "^3.0.0",
