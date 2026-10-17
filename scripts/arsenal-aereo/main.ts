@@ -123,10 +123,20 @@ if (vista === 'hoja') {
   camara.position.set(0, -5.6, 4.6);
   objetivo = new THREE.Vector3(0, 0.1, 0.2);
 } else {
+  // Grupo: rejilla de piezas (2 × 2 para cuatro; más columnas si hay más), vistas desde delante y algo de lado.
   const cs2 = (params.get('claves') ?? 'ka-52,tor-m2').split(',');
-  sitios = cs2.map((clave, i) => ({clave, x: ((i % 2) - 0.5) * 2.9, y: i < 2 ? 1.1 : -1.1, esc: tamano(clave, ARMAS[clave].tipo === 'dron' ? 0.85 : 1.25), giro: GIRO, rotulo: 'hoja'}));
-  camara.position.set(0, -5.4, 4.4);
-  objetivo = new THREE.Vector3(0, 0.1, 0.25);
+  const cols = cs2.length <= 4 ? 2 : Math.ceil(cs2.length / 3);
+  const filas = Math.ceil(cs2.length / cols);
+  const k = cs2.length <= 4 ? 1 : 1.35;
+  cs2.forEach((clave, i) => {
+    const f = Math.floor(i / cols);
+    const enFila = Math.min(cols, cs2.length - f * cols);
+    sitios.push({clave, x: ((i % cols) - (enFila - 1) / 2) * (cs2.length <= 4 ? 2.9 : 3.0), y: ((filas - 1) / 2 - f) * (cs2.length <= 4 ? 2.25 : 3.0),
+      esc: tamano(clave, (ARMAS[clave].tipo === 'dron' ? 0.85 : 1.25) * k), giro: GIRO, rotulo: 'hoja'});
+  });
+  const d = cs2.length <= 4 ? 1 : 0.53 * cols;
+  camara.position.set(0, -5.4 * d, 4.4 * d);
+  objetivo = new THREE.Vector3(0, 0.1 - (d - 1) * 0.45, 0.25);
 }
 camara.lookAt(objetivo);
 camara.updateProjectionMatrix();
