@@ -696,13 +696,24 @@ export const completar = async (e, ctx = {p: {camara: [], estilo: 'atlas'}, avis
       // Vuelo por defecto: más largo cuanto más lejos (un Qassam a 20 km, ~5 s; un balístico a 1.500 km, ~12 s). La misión
       // de Starship dura hasta el final de su última fase.
       const mision = modo === 'lanzamiento' ? planMision(e.fases) : null;
-      const duracion = e.duracion ?? (mision ? mision.fin : modo === 'impacto' ? 2 : Math.min(14, Math.max(4, 3 + km / 150)));
+      // Combate urbano (ciudad: true): el vuelo es solo la aproximación final sobre la ciudad (unos 7 s).
+      const urbano = e.ciudad === true || e.urbano === true;
+      const duracion = e.duracion ?? (mision ? mision.fin : modo === 'impacto' ? 2 : urbano ? 7 : Math.min(14, Math.max(4, 3 + km / 150)));
+      if (urbano && modo === 'lanzamiento') throw new Error('ciudad: true no vale con lanzamiento (el combate urbano es de misiles: balistico, crucero, interceptado, impacto o cupula).');
+      if (urbano && !ctx.p?.opciones?.ciudad3d) {
+        ctx.avisos.push('Combate urbano: la ciudad 3D está apagada en las opciones del proyecto; se verán fuego y humo pero no el daño en los edificios (activa «ciudad3d» o usa un estilo con ciudad).');
+      }
+      const sistema = limpiar(String(e.sistema ?? 'cupula')).replace(/[^a-z]/g, '');
+      if (urbano && modo === 'cupula' && !['cupula', 'patriot'].includes(sistema)) throw new Error('sistema: cupula (Cúpula de Hierro) o patriot (Patriot PAC-3).');
       return {...base, tipo: 'ataque', nombre: e.nombre ?? (mision ? 'Misión Starship' : `Ataque (${modo})`), modo, origen, destino: dest,
         color: color(e.color ?? e.bando, BANDOS.bloque), duracion, tamano: e.tamano ?? 1, fundido: e.fundido ?? 0.5,
         ...(e.apogeoKm != null ? {apogeoKm: Number(e.apogeoKm)} : {}),
         ...(Array.isArray(e.paso) ? {paso: e.paso.map((q) => punto(q))} : {}),
         ...(e.defensa ? {defensa: punto(e.defensa)} : {}),
         ...(modo === 'cupula' ? {cantidad: Math.min(12, Math.max(1, Math.round(e.cantidad ?? 6)))} : {}),
+        ...(urbano ? {ciudad: true, ...(e.radio != null ? {radio: Math.min(200, Math.max(6, Number(e.radio)))} : {}),
+          ...(e.viento != null ? {viento: ((Number(e.viento) % 360) + 360) % 360} : {}),
+          ...(modo === 'cupula' ? {sistema} : {})} : {}),
         ...(mision ? {fases: mision.fases, regreso: e.regreso === 'amerizaje' ? 'amerizaje' : 'torre',
           telemetria: e.telemetria !== false, hitos: e.hitos !== false} : {}),
         ...(e.modelo && !mision ? proyectilDe(e, modo, ctx) : {})};
@@ -766,6 +777,13 @@ const elemento = z.object({
 }).passthrough().describe('Elemento. Campos según tipo (ver guia_de_direccion). Lugares por nombre ("lugar") o [lon, lat] ("en"). ' +
   'ataque: modo balistico|crucero|interceptado|impacto|lanzamiento|cupula, origen y destino ([lon, lat] o lugar), color/bando ' +
   'del que dispara, duracion (s de vuelo), opcionales apogeoKm, paso (crucero), defensa (interceptado, cupula), cantidad (cupula). ' +
+  'Combate urbano («impacto en Kiev con un Iskander»): ciudad true en balistico, crucero, interceptado, impacto o cupula, con el ' +
+  'plano a escala de calle (zoom 15,5–17, ciudad 3D activa): medidas reales en metros (el vuelo es solo la aproximación final, ' +
+  'duracion ~7 s), el impacto se ajusta al edificio más cercano al destino (hueco en la fachada, hollín, incendio que de noche ' +
+  'ilumina las fachadas), onda de choque, escombros y humo persistente que deriva con el viento (viento: grados desde el norte ' +
+  'hacia donde sopla, 70 por defecto; radio: m de la explosión, 28 por defecto). Con modo cupula + ciudad es una salva de ' +
+  'cantidad cohetes contra una batería (defensa) con varias intercepciones casi simultáneas y estelas cruzadas, y sistema ' +
+  '"cupula" (Cúpula de Hierro, por defecto) o "patriot" (Patriot PAC-3); uno de cada cinco cae sobre la ciudad. ' +
   'lanzamiento (misión de Starship completa, o ataque con modo lanzamiento): modelo "starship", origen (plataforma; Starbase ' +
   '[-97.157, 25.997]), destino opcional (sólo el rumbo de salida; por defecto ~97°, el de los vuelos de prueba), desde, ' +
   'fases (por defecto todas: despegue, maxq, separacion, regreso, orbita, reingreso, amerizaje; cada una puede ser {fase, en} ' +
@@ -1933,6 +1951,7 @@ export const revisarProyecto = (p, ajustesHitos = null) => {
         fallos.push(`${n}: el ataque termina en ${fin.toFixed(1)} s y la pieza dura ${p.duracion} s: no se ve llegar (adelanta "desde" o acorta "duracion").`);
       }
       if (p.opciones?.modelos3d === false) fallos.push(`${n}: los modelos 3D están apagados en Opciones: el ataque no se pinta.`);
+      if (e.ciudad && !p.opciones?.ciudad3d) fallos.push(`${n}: combate urbano con la ciudad 3D apagada en Opciones: no se verá el daño en los edificios.`);
     }
     // Piezas 3D: un nombre que no está en el catálogo se ve como figura plana o no se ve (src/modelos3d.ts).
     const modelos = [

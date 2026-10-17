@@ -24,6 +24,7 @@ import {fijarSolCiudad} from './sol-ciudad';
 import {elevacion, elevacionMerc, hayTerreno, versionTerreno} from './terreno-ciudad';
 import {construirTesela, type AspectoEdificios, type EntradaEdificio, type EntradaTesela, type SalidaTesela} from './edificios-geometria';
 import {OPTIMIZAR_3D} from './optimizar3d';
+import {COMBATE, fuegoDe, MAX_GOLPES} from './dano-ciudad';
 
 /** Zoom a partir del cual estos edificios empiezan a sustituir a las extrusiones de MapLibre (fundido hasta RELEVO[1]). */
 export const ZOOM_EDIFICIOS_3D = RELEVO_EDIFICIOS[0];
@@ -47,6 +48,7 @@ const capas = new Set<CapaEdificios>();
 export const configurarEdificios = (c: ConfigEdificios) => {
   const antes = JSON.stringify({a: config.aspecto, o: config.ocultas, n: config.noche});
   config = {...c};
+  COMBATE.noche = !!c.noche; // el fuego de los impactos (src/dano-ciudad.ts) se ve distinto de noche
   // El sol que comparten árboles y vida de calle (src/sol-ciudad.ts); la capa lo afina con la latitud del encuadre.
   fijarSolCiudad(...solCiudad(c.lat ?? 45).valores);
   // La geometría depende del aspecto y de las zonas ocultas; la luz se recalcula sola en cada fotograma.
@@ -137,6 +139,9 @@ const uniformes = {
   uSueloRef: {value: new THREE.Color('#6B6458')},
   uNiebla: {value: new THREE.Color('#E8DCCB')},
   uNieblaD: {value: new THREE.Vector2(3000, 9000)},
+  // Impactos de combate (src/dano-ciudad.ts): A = centro en el mundo (m) y radio (0 = sin impacto); B = edad (s), semilla, fuego.
+  uGolpeA: {value: Array.from({length: MAX_GOLPES}, () => new THREE.Vector4())},
+  uGolpeB: {value: Array.from({length: MAX_GOLPES}, () => new THREE.Vector4())},
 };
 
 const VERT_DECL = /* glsl */ `
@@ -174,6 +179,8 @@ uniform vec3 uHorizonte;
 uniform vec3 uSueloRef;
 uniform vec3 uNiebla;
 uniform vec2 uNieblaD;
+uniform vec4 uGolpeA[${MAX_GOLPES}];
+uniform vec4 uGolpeB[${MAX_GOLPES}];
 
 // Matriz de Bayer 4×4: fundido de entrada por tramas (relevo de las extrusiones), estable y sin ordenar transparencias.
 float bayer4(vec2 p) {
@@ -369,6 +376,49 @@ void fachada(int cl, vec3 V, vec3 N) {
   gAlb = alb; gRug = rug; gEmi += emi; gNp += np;
 }
 
+// Daño de combate (src/dano-ciudad.ts): hueco con las losas de los forjados al aire, anillo de hormigón saltado, hollín que
+// sube por la fachada y brasas; de noche, el incendio ilumina las fachadas de alrededor. Todo sale de la distancia al
+// centro del impacto (con ruido para que el borde sea irregular) y de los segundos desde que estalló.
+void dano(vec3 N) {
+  float fh = max(vInfo.z / 20.0, 1.0);
+  for (int i = 0; i < ${MAX_GOLPES}; i++) {
+    float R = uGolpeA[i].w;
+    float edad = uGolpeB[i].x;
+    if (R <= 0.0 || edad < 0.0) continue;
+    float sem = uGolpeB[i].y;
+    float fuego = uGolpeB[i].z;
+    vec3 d = vMundo - uGolpeA[i].xyz;
+    float dist = length(d);
+    // El frente de la explosión barre la fachada en una fracción de segundo.
+    float frente = R * 2.6 * (1.0 - exp(-edad / 0.1));
+    float alcanzado = 1.0 - smoothstep(frente * 0.85, frente + 0.01, dist);
+    float n1 = ruido(vec2(d.x + d.y * 0.7, d.z) * (2.4 / R) + sem);
+    float n2 = ruido(vec2(d.x - d.y * 0.6, d.z) * (7.5 / R) + sem * 1.7);
+    // Distancia deformada: el hollín sube más que baja y el contorno del hueco queda mordido.
+    float rs = length(vec3(d.xy, d.z * (d.z > 0.0 ? 0.55 : 1.0))) / R * (0.78 + 0.5 * n1 + 0.2 * n2);
+    float estela = ruido(vec2((d.x + d.y) * (1.3 / R) + sem, d.z * (0.3 / R)));
+    float hueco = (1.0 - smoothstep(0.36, 0.46, rs)) * alcanzado;
+    float borde = (1.0 - smoothstep(0.46, 0.64, rs)) * alcanzado - hueco;
+    float hollin = (1.0 - smoothstep(0.5, 1.9, rs * (1.25 - 0.5 * estela))) * alcanzado;
+    gAlb = mix(gAlb, gAlb * vec3(0.17, 0.15, 0.14), hollin * 0.92);
+    gRug = mix(gRug, 0.98, hollin);
+    vec3 hormigon = vec3(0.5, 0.48, 0.44) * (0.55 + 0.6 * ruido(vMundo.xy * 2.6 + vMundo.z * 2.2)) * (1.0 - 0.6 * hollin);
+    gAlb = mix(gAlb, hormigon, borde * 0.9);
+    float losa = tramo(fract(vZ / fh), 0.0, 0.14, 0.02);
+    gAlb = mix(gAlb, mix(vec3(0.012, 0.01, 0.01), vec3(0.11, 0.105, 0.1), losa), hueco);
+    gRug = mix(gRug, 0.92, max(hueco, borde));
+    gNp *= 1.0 - max(hueco, borde);
+    // Fuego: brasas en el hueco y en el borde, y destello de la explosión.
+    float llama = fuego * (0.6 + 0.4 * ruido(vec2(edad * 6.0 + sem, d.z * 0.35 + d.x * 0.25)));
+    float brasa = (hueco * (0.3 + 0.7 * ruido(vMundo.xy * 1.6 + vMundo.z * 2.0 + edad * 2.5)) + borde * 0.3) * llama;
+    gEmi += vec3(1.0, 0.4, 0.09) * brasa * (1.5 + 2.4 * uNoche);
+    gEmi += vec3(1.0, 0.78, 0.45) * exp(-edad / 0.22) * (1.0 - smoothstep(0.0, 2.4, dist / R)) * 3.0;
+    // Luz del incendio sobre lo que mira al fuego (el humo de arriba y la calle no cuentan: solo las fachadas cercanas).
+    float cara = clamp(dot(N, normalize(-d + vec3(0.0, 0.0, 0.001))) * 0.7 + 0.35, 0.0, 1.0);
+    gEmi += gAlb * vec3(1.0, 0.5, 0.18) * llama * exp(-dist / (R * 3.4)) * cara * (0.7 + 3.4 * uNoche);
+  }
+}
+
 void superficie(vec3 V) {
   int cl = int(vInfo.x + 0.5);
   vec3 N = normalize(vNMundo);
@@ -449,6 +499,7 @@ void superficie(vec3 V) {
   }
   // Oclusión ambiental horneada.
   gAlb *= vFac.w;
+  dano(N);
 }
 `;
 
@@ -493,7 +544,7 @@ const crearMaterial = () => {
           gl_FragColor.rgb = mix(gl_FragColor.rgb, uNiebla, kn * 0.85);
         }`);
   };
-  mat.customProgramCacheKey = () => 'ee-edificios-v9';
+  mat.customProgramCacheKey = () => 'ee-edificios-v10';
   return mat;
 };
 
@@ -919,6 +970,8 @@ class CapaEdificios implements CustomLayerInterface {
     this.camara.projectionMatrix.copy(total).multiply(this.camara.matrixWorld);
     this.camara.projectionMatrixInverse.copy(this.camara.projectionMatrix).invert();
 
+    this.ponerGolpes(o);
+
     // Teselas: las que están a la vista, construidas (con presupuesto mientras se mueve el mapa).
     const visibles = this.teselasVisibles();
     let pendientes = 0;
@@ -1071,6 +1124,28 @@ class CapaEdificios implements CustomLayerInterface {
       (this.map as unknown as {_sourcesDirty: boolean})._sourcesDirty = true;
       this.map.triggerRepaint();
     }
+  }
+
+  /**
+   * Impactos de combate (src/dano-ciudad.ts) al sombreador: los MAX_GOLPES más cercanos al centro de la vista de los que ya
+   * han estallado, en el marco local de los edificios (metros). Con edad y fuego del tiempo del proyecto, no del reloj.
+   */
+  private ponerGolpes(o: {mx: number; my: number; k: number}) {
+    const A = uniformes.uGolpeA.value, B = uniformes.uGolpeB.value;
+    for (let i = 0; i < MAX_GOLPES; i++) A[i].set(0, 0, 0, 0);
+    const t = COMBATE.t;
+    const centro = MercatorCoordinate.fromLngLat(this.map.getCenter());
+    const vivos = COMBATE.golpes.filter((g) => t - g.t0 >= 0 && t - g.t0 < 600);
+    if (!vivos.length) return;
+    const pos = vivos.map((g) => {
+      const m = MercatorCoordinate.fromLngLat({lng: g.lng, lat: g.lat}, 0);
+      return {g, x: (m.x - o.mx) / o.k, y: -(m.y - o.my) / o.k, d: Math.hypot(m.x - centro.x, m.y - centro.y)};
+    }).sort((a, b) => a.d - b.d).slice(0, MAX_GOLPES);
+    pos.forEach(({g, x, y}, i) => {
+      const edad = t - g.t0;
+      A[i].set(x, y, g.alto, g.radio);
+      B[i].set(edad, g.semilla * 97.3, fuegoDe(edad), 0);
+    });
   }
 
   /** Sube cada edificio de la tesela al terreno (lo más bajo de su planta) o al tablero del puente que lo lleva. */
