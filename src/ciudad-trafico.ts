@@ -18,6 +18,7 @@
 //     coches que sobran aparecen o se van con un fundido por tramas, sin cambiar de tamaño.
 // Los coches de un pelotón conservan su puesto j de un carril al siguiente: el color y el tipo (taxi) salen de j.
 // Datos © OpenStreetMap contributors · OpenMapTiles · OpenFreeMap.
+import {toca} from './trozos';
 
 /** Hash entero → [0, 1) (determinista: igual en cada fotograma y en cada equipo). */
 export const hash = (a: number, b: number, s = 0) => {
@@ -204,10 +205,11 @@ const modC = (x: number) => ((x % CICLO) + CICLO) % CICLO;
  * Carriles con su emparejamiento, sus fases y los semáforos de los cruces. Solo depende de los tramos: el mismo
  * resultado en la vista previa y en el render, y lo de un nudo, el mismo mientras sus calles sigan plantadas.
  */
-export const planificarTrafico = (tramos: Tramo[], o: Opciones) => {
+export function* planificarTrafico(tramos: Tramo[], o: Opciones): Generator<void, {carriles: Carril[]; semaforos: Semaforo[]}> {
   const carriles: Carril[] = [];
   const p = [0, 0, 0, 0];
   for (const t of tramos) {
+    if (toca()) yield;
     const lo = t.a0 > 0 ? t.a0 + 3.8 : 1.5, hi = t.L - (t.a1 > 0 ? t.a1 + 3.8 : 1.5);
     const [a, b] = hi - lo >= 0.5 ? [lo, hi] : [t.L / 2 - 0.25, t.L / 2 + 0.25];
     const lista = o.carriles(t);
@@ -231,6 +233,7 @@ export const planificarTrafico = (tramos: Tramo[], o: Opciones) => {
     return n;
   };
   for (const c of carriles) {
+    if (toca()) yield;
     nudo(c.nFin).llegan.push(c);
     nudo(c.nIni).salen.push(c);
     nudo(c.nFin).tramos.add(c.t);
@@ -239,6 +242,7 @@ export const planificarTrafico = (tramos: Tramo[], o: Opciones) => {
   const semaforos: Semaforo[] = [];
   const verdeDe = new Map<Carril, number>();
   for (const [clave, n] of nudos) {
+    if (toca()) yield; // plantación por trozos (src/trozos.ts)
     const kn = Math.floor(clave / 4096) ^ (clave % 2147483647);
     // Rumbos de llegada y salida.
     const rumbo = (c: Carril, s: number) => {
@@ -319,6 +323,7 @@ export const planificarTrafico = (tramos: Tramo[], o: Opciones) => {
   }
   // Fases. Carril que no empareja a la salida: sus coches se van (fundido); a la entrada: aparecen.
   for (const c of carriles) {
+    if (toca()) yield;
     if (!c.sig) c.desaparece = true;
     if (!c.prev) c.aparece = true;
   }
@@ -351,6 +356,7 @@ export const planificarTrafico = (tramos: Tramo[], o: Opciones) => {
   };
   for (const c of carriles) fase0(c, 0);
   for (const c of carriles) {
+    if (toca()) yield;
     const verde = verdeDe.get(c);
     const libre = c.Ld / c.v;
     c.vc = c.v;
@@ -399,6 +405,7 @@ export const planificarTrafico = (tramos: Tramo[], o: Opciones) => {
   // Se rehace la fase de entrada de los siguientes de los que cambiaron (una pasada basta: solo cambian los que no
   // pudieron esperar, y su siguiente toma su nueva salida; si eso descuadra otro semáforo, ese siguiente sigue sin parar).
   for (const c of carriles) {
+    if (toca()) yield;
     const s = c.sig;
     if (!s || c.desaparece || s.aparece) continue;
     const llega = modC(c.fase1 + (c.conector?.tiempo ?? 0));
@@ -409,7 +416,7 @@ export const planificarTrafico = (tramos: Tramo[], o: Opciones) => {
     }
   }
   return {carriles, semaforos};
-};
+}
 
 /**
  * Recorrido del coche j de un pelotón desde que entra al carril (tau = 0) hasta la línea de detención (tau = delta):

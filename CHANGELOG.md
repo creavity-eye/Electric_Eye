@@ -3,6 +3,23 @@
 Electric Eye se actualiza solo (el icono hace `git pull` al abrirse). Aquí está lo que ha ido cambiando, de lo más
 reciente a lo más antiguo.
 
+## 2026-10-17 · Ciudad 3D pulida: puentes, tráfico, relieve y tejados
+
+- **Sin barra azul sobre el Arno**: los arroyos y desagües que OSM lleva hasta el eje del río van ahora bajo el agua.
+- **Tráfico continuo**: los coches pasan de un tramo al siguiente por el cruce (recto, giros, vuelta en los fondos de
+  saco) sin crecer ni menguar; pelotones que esperan en rojo y salen en verde, con **semáforos** del kit urbano en los
+  cruces y su foco según la fase.
+- **Puentes en volumen** (`src/ciudad-puentes.ts`): tablero con grosor, rampas, pretiles y pilas con tajamares; de piedra
+  en arcos en los centros históricos, de viga o atirantado si es largo; el **Ponte Vecchio** con sus tiendas encima.
+- **Ciudad sobre el relieve 3D**: edificios Three.js, puentes, árboles y vida de calle se apoyan en el terreno; ya no
+  vuelven las extrusiones planas de MapLibre al activar el relieve.
+- **Tejados**: las huellas enrevesadas llevan tejado a aguas sobre su caja orientada (en la tesela del Duomo, de 129
+  azoteas con dibujo de teja a 1).
+- **Sombra de los edificios** sobre coches, autobuses, peatones y copas de árbol.
+- **Sin tirones al entrar en una ciudad**: la vida de calle y los árboles se plantan por trozos de ~16 ms por fotograma
+  (`src/trozos.ts`); en el vídeo, de una vez antes del fotograma, con el mismo resultado.
+- Capturas antes/después en `docs/img/ciudad-pulido-*.jpg`.
+
 ## 2026-10-17 · Prueba de todo el catálogo en el editor
 
 - **Las 427 piezas, una a una en el editor** (`scripts/qa-catalogo/`): construcción sin errores ni NaN, tamaño frente a

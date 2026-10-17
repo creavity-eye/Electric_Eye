@@ -22,6 +22,7 @@ import {FUENTE_CIUDAD, prepararCiudad3d} from '../../src/ciudad3d';
 import {fijarHitos, HITOS, registrarMonumentos} from '../../src/hitos3d';
 import {fijarArboles} from '../../src/arboles3d';
 import {capaEdificios, fijarEdificios3d} from '../../src/ciudad-edificios3d';
+import {fijarPresupuestoTrozos} from '../../src/trozos';
 import {depurarCamara, depurarPeatones, depurarTrafico, depurarVida, estadoVida, fijarVida} from '../../src/ciudad-vida3d';
 import {registrarImagenes} from '../../src/capas';
 import {componerMapa} from '../../src/overlay';
@@ -355,6 +356,9 @@ const ponerOptica = () => {
   document.body.append(c);
 };
 
+// Plantación de la vida de calle: de una vez, como en el vídeo (con SwiftShader cada fotograma tarda segundos); ?trozos=16
+// la reparte en trozos de 16 ms como en el editor (src/trozos.ts), para comprobar que sale lo mismo.
+fijarPresupuestoTrozos(Number(q.get('trozos') ?? Infinity));
 map.once('idle', () => {
   fijarEdificios3d(map);
   fijarArboles(map);
