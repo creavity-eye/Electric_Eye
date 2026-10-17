@@ -15,8 +15,8 @@
    "v": "escenarios/mundo-2026.9x16.json"
   },
   "momento": 10,
-  "fuentes": "Natural Earth · OTAN: nato.int · Rutas: P. Benden (CC BY 4.0) · Población: GHS-POP 2025 (JRC, CC BY 4.0) · OTAN: 32 miembros (Suecia, 7-3-2024): nato.int · Member countries · Más del 80 % del volumen del comercio internacional de mercancías va por mar: UNCTAD, Review of Maritime Transport 2024 (https://unctad.org/meeting/launch-review-maritime-transport-2024) · Población: GHS-POP R2023A, estimación 2025: JRC, Comisión Europea (CC BY 4.0)",
-  "avisos": "El rótulo «Guerra en Ucrania» supone que la guerra sigue activa: revisarlo antes de publicar (no hay línea de frente con licencia libre, por eso no se dibuja). · Ataques hutíes en Bab el-Mandeb: activos en 2024–2025; el rótulo solo nombra el estrecho. · BRICS ampliados: pertenencia de Arabia Saudí no confirmada, por eso NO se colorean los BRICS."
+  "fuentes": "Natural Earth · OTAN: nato.int · Rutas: P. Benden (CC BY 4.0) · Población: GHS-POP 2025 (JRC, CC BY 4.0) · Frente: DeepStateMap (17-10-2026) · OTAN: 32 miembros (Suecia, 7-3-2024): nato.int · Member countries · Población: GHS-POP R2023A, estimación 2025: JRC, Comisión Europea (CC BY 4.0) · Territorio ocupado de Ucrania al 17-10-2026: DeepStateMap vía cyterat/deepstate-map-data (GPL-3.0); términos de uso: deepstatemap.live/license-en.html",
+  "avisos": "La guerra de Ucrania sigue activa según los datos: DeepStateMap publicó la línea de frente del 17-10-2026. Si hubiera alto el fuego, cambiar el rótulo «Guerra en Ucrania». · Ataques hutíes en Bab el-Mandeb: activos en 2024–2025; el rótulo solo nombra el estrecho. · BRICS ampliados: pertenencia de Arabia Saudí no confirmada, por eso NO se colorean los BRICS."
  },
  {
   "id": "urss-vs-eeuu",
@@ -130,7 +130,7 @@
   },
   "momento": 9,
   "fuentes": "Natural Earth · Frente de 1914: trazado aproximado · Fronteras: historical-basemaps (GPL-3.0) · Atentado de Sarajevo: 28-6-1914: Imperial War Museums · Imperio otomano en guerra: nov. 1914; Italia: 23-5-1915; Bulgaria: oct. 1915: Imperial War Museums · EE. UU. declara la guerra: 6-4-1917: National Archives (EE. UU.) · Armisticio: 11-11-1918: Imperial War Museums · Verdún: 21-2 a 18-12-1916: Mémorial de Verdun",
-  "avisos": "Fronteras de 1914 de historical-basemaps (escala mundial): bordes aproximados. · Trazado del frente de finales de 1914: 12 puntos aproximados. · EE. UU. entró como «potencia asociada», no como miembro de la Entente; la leyenda lo simplifica. · Fichas alemanas sin bandera (la actual sería anacrónica)."
+  "avisos": "Fronteras de 1914 de historical-basemaps (escala mundial): bordes aproximados. · Longitud del frente occidental «unos 700 km» (tesis): cifra habitual (≈ 440 millas); confirmar fuente si se locuta. · Trazado del frente de finales de 1914: 12 puntos aproximados. · EE. UU. entró como «potencia asociada», no como miembro de la Entente; la leyenda lo simplifica. · Fichas alemanas sin bandera (la actual sería anacrónica)."
  },
  {
   "id": "segunda-guerra-mundial",
@@ -193,8 +193,8 @@
   "id": "ucrania-2026",
   "numero": 11,
   "titulo": "Ucrania, 2026",
-  "subtitulo": "Drones, energía y el mar Negro",
-  "tesis": "Desde la invasión a gran escala de febrero de 2022, la guerra se libra también con drones, sobre la energía y en el mar Negro.",
+  "subtitulo": "Una guerra por kilómetros",
+  "tesis": "Más de cuatro años y medio después de la invasión a gran escala, la guerra se libra por kilómetros en el Donbás y por la energía en todo el país.",
   "duracion": 43,
   "miniatura": {
    "h": "escenarios/mini/ucrania-2026-h.jpg",
@@ -205,8 +205,8 @@
    "v": "escenarios/ucrania-2026.9x16.json"
   },
   "momento": 11,
-  "fuentes": "Natural Earth · Drones: trayectorias esquemáticas · Natural Earth 10m · Crimea, Donetsk y Lugansk como territorios en disputa: Natural Earth 10m, áreas en disputa (dominio público) · Destrucción de la presa de Kajovka: 6-6-2023: ONU / OIEA · Central de Zaporiyia ocupada desde marzo de 2022: OIEA",
-  "avisos": "No hay línea de frente ni territorio ocupado actual: no existe un dataset con licencia libre comprobada (DeepStateMap limita el uso de sus datos), así que solo se dibujan los territorios en disputa de Natural Earth, que son los de c. 2014-2022. · Estado de la guerra: la locución habla de la guerra en presente; revisarla antes de publicar. · Plano 1 (febrero de 2022): Crimea sale con Rusia (ocupada desde 2014); la parte del Donbás ocupada desde 2014 no se distingue. · Rutas de drones y posición del buque ruso: esquemáticas."
+  "fuentes": "Natural Earth · Drones: trayectorias esquemáticas · Frente: DeepStateMap (17-10-2026) · Territorio ocupado: 8-7-2024, 2-1-2025, 1-1-2026 y 17-10-2026: DeepStateMap vía cyterat/deepstate-map-data (GPL-3.0) · Kramatorsk, bajo control ucraniano el 17-10-2026: DeepStateMap · Destrucción de la presa de Kajovka: 6-6-2023: ONU / OIEA · Central de Zaporiyia ocupada desde marzo de 2022: OIEA",
+  "avisos": "Territorio ocupado y línea de frente: DeepStateMap (17-10-2026), uso decidido por el usuario el 17-10-2026 (términos: deepstatemap.live/license-en.html); no es un dato oficial. · «≈ 19 %» sale de dividir el área ocupada que cae dentro de Ucrania el 17-10-2026 (unos 114 900 km²) entre la de Ucrania con Crimea de Natural Earth (unos 597 200 km²), medidas sobre los polígonos simplificados: aproximado (otras fuentes dan 18–20 %). · Estado de la guerra: la línea de frente del 17-10-2026 indica combates activos; revisar la locución en presente antes de publicar. · Plano 1 (febrero de 2022): Crimea sale con Rusia (ocupada desde 2014); la parte del Donbás ocupada desde 2014 no se distingue. · Rutas de drones y posición del buque ruso: esquemáticas."
  },
  {
   "id": "guerra-fria-1991",
@@ -285,8 +285,27 @@
   "avisos": "Ancho del paso: 21 millas ≈ 34 km en su punto más estrecho según la EIA (https://www.eia.gov/todayinenergy/detail.php?id=32352); las rutas de tráfico son dos carriles de unos 3 km. · EIA: unos 20 millones de barriles diarios por Ormuz en 2024, en torno a una quinta parte del consumo mundial de líquidos petrolíferos. · Posición del enjambre del CGRI, de los lanzadores y de la flota de EE. UU.: ilustrativa. Ni Irán ni EE. UU. publican despliegues en tiempo real. · La flota de EE. UU. (destructor y portaaviones clase Ford) es ilustrativa y se rotula como esquema: no representa un despliegue real. · Alcance de Shahed y Kheibar Shekan: no se dibuja ningún radio porque no hay una cifra pública fiable."
  },
  {
-  "id": "corea-fuego",
+  "id": "frente-ucrania",
   "numero": 16,
+  "titulo": "El frente de Ucrania",
+  "subtitulo": "Carros, artillería y drones en el Donbás",
+  "tesis": "En el Donbás, a octubre de 2026, el frente se sostiene con carros y artillería occidentales de un lado, y con carros rusos, lanzacohetes y drones merodeadores del otro.",
+  "duracion": 35,
+  "miniatura": {
+   "h": "escenarios/mini/frente-ucrania-h.jpg",
+   "v": "escenarios/mini/frente-ucrania-v.jpg"
+  },
+  "proyectos": {
+   "h": "escenarios/frente-ucrania.16x9.json",
+   "v": "escenarios/frente-ucrania.9x16.json"
+  },
+  "momento": 9,
+  "fuentes": "Natural Earth · Frente: DeepStateMap (17-10-2026) · Piezas y posiciones: esquema · Territorio ocupado: 17-10-2026: DeepStateMap vía cyterat/deepstate-map-data (GPL-3.0) · HIMARS, Bradley, Bohdana y Leopard 2 en servicio en Ucrania: Oryx / Ministerio de Defensa de Ucrania · T-90M, TOS-1A, Iskander-M y Lancet en uso por Rusia: Oryx / Ministerio de Defensa de Rusia",
+  "avisos": "Línea de frente y territorio ocupado: DeepStateMap (17-10-2026); uso decidido por el usuario el 17-10-2026 (términos: deepstatemap.live/license-en.html). · Posiciones de carros, artillería y lanzadores: esquemáticas (a unos 9–22 km de la línea); no son despliegues reales. · Leopard 2: Ucrania opera Leopard 2A4, 2A5 y 2A6; la pieza 3D del catálogo es la 2A7, de la misma familia. HIMARS, Bradley y Bohdana: en servicio en Ucrania. · T-90M, TOS-1A, Iskander-M y Lancet: en servicio en Rusia y usados en la guerra; trayectorias de los Lancet y alcance de los Iskander, esquemáticos. · Estado de la guerra: la línea del 17-10-2026 indica combates activos; revisar la locución en presente antes de publicar. · Longitud del frente: ≈ 1 200 km, medida sobre la línea de DeepStateMap del 17-10-2026 (el archivo da 1 181 km, sin los tramos de frontera y costa); varía cada día."
+ },
+ {
+  "id": "corea-fuego",
+  "numero": 17,
   "titulo": "Corea",
   "subtitulo": "Misiles al norte, carros y artillería al sur",
   "tesis": "A unos 40 km de la frontera está Seúl: el Norte la amenaza con misiles balísticos y el Sur responde con carros, artillería y defensa antiaérea propios.",
@@ -305,7 +324,7 @@
  },
  {
   "id": "mar-china-meridional",
-  "numero": 17,
+  "numero": 18,
   "titulo": "Mar de China Meridional",
   "subtitulo": "Arrecifes, bases y buques en disputa",
   "tesis": "En el mar de China Meridional, China, Filipinas y Vietnam se disputan arrecifes y bancos a cientos de kilómetros de sus costas, con buques, aviones y misiles de cada bando alrededor.",

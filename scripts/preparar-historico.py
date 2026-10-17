@@ -263,6 +263,7 @@ indice['entidades'][1956] = sorted({f['properties']['es'] for f in fc['features'
 # Datos que se copian tal cual (pequeños).
 copias = {
     'ucrania/ucrania-1945.geojson': 'ucrania-1945.geojson', 'ucrania/ucrania-dejure.geojson': 'ucrania-dejure.geojson',
+    # ocupado-serie y frente-<fecha> (DeepStateMap): los genera scripts/frente-ucrania/preparar.py (no se copian de ORIGEN).
     'vietnam/vietnam-1956.geojson': 'vietnam-1956.geojson', 'listas/bloques.json': 'bloques.json',
     'listas/bases-y-cadenas.geojson': 'bases-y-cadenas.geojson',
     'licencias/historical-basemaps-GPL-3.0.txt': 'LICENCIA-historical-basemaps-GPL-3.0.txt',

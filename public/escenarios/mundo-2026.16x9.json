@@ -747,6 +747,27 @@
   },
   {
    "id": "e0011",
+   "desde": 8.2,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "frente",
+   "nombre": "Frente (ocupado-serie)",
+   "datos": "ocupado-serie",
+   "fechas": [
+    "2026-10-17"
+   ],
+   "avance": 0,
+   "color": "#E29D64",
+   "opacidad": 1,
+   "linea": true,
+   "dentado": true,
+   "pais": "UKR",
+   "bando": "Rusia e Irán",
+   "rotuloFecha": false,
+   "fundido": 0.6
+  },
+  {
+   "id": "e0012",
    "desde": 9,
    "hasta": 12,
    "oculto": false,
@@ -765,7 +786,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e0012",
+   "id": "e0013",
    "desde": 12.4,
    "hasta": null,
    "oculto": false,
@@ -780,7 +801,7 @@
    "bando": "Rusia e Irán"
   },
   {
-   "id": "e0013",
+   "id": "e0014",
    "desde": 12.8,
    "hasta": null,
    "oculto": false,
@@ -797,7 +818,7 @@
    "fundido": 0.5
   },
   {
-   "id": "e0014",
+   "id": "e0015",
    "desde": 13.4,
    "hasta": null,
    "oculto": false,
@@ -814,7 +835,7 @@
    "fundido": 0.5
   },
   {
-   "id": "e0015",
+   "id": "e0016",
    "desde": 14,
    "hasta": null,
    "oculto": false,
@@ -831,7 +852,7 @@
    "fundido": 0.5
   },
   {
-   "id": "e0016",
+   "id": "e0017",
    "desde": 13,
    "hasta": 16.8,
    "oculto": false,
@@ -850,7 +871,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e0017",
+   "id": "e0018",
    "desde": 13.6,
    "hasta": 18,
    "oculto": false,
@@ -869,7 +890,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e0018",
+   "id": "e0019",
    "desde": 14.2,
    "hasta": 18,
    "oculto": false,
@@ -888,7 +909,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e0019",
+   "id": "e001a",
    "desde": 18.4,
    "hasta": null,
    "oculto": false,
@@ -903,7 +924,7 @@
    "bando": "China"
   },
   {
-   "id": "e001a",
+   "id": "e001b",
    "desde": 19,
    "hasta": null,
    "oculto": false,
@@ -918,7 +939,7 @@
    "bando": "Aliados de EE. UU. en Asia"
   },
   {
-   "id": "e001b",
+   "id": "e001c",
    "desde": 19.15,
    "hasta": null,
    "oculto": false,
@@ -933,7 +954,7 @@
    "bando": "Aliados de EE. UU. en Asia"
   },
   {
-   "id": "e001c",
+   "id": "e001d",
    "desde": 19.3,
    "hasta": null,
    "oculto": false,
@@ -948,7 +969,7 @@
    "bando": "Aliados de EE. UU. en Asia"
   },
   {
-   "id": "e001d",
+   "id": "e001e",
    "desde": 19.45,
    "hasta": null,
    "oculto": false,
@@ -963,7 +984,7 @@
    "bando": "Aliados de EE. UU. en Asia"
   },
   {
-   "id": "e001e",
+   "id": "e001f",
    "desde": 19.6,
    "hasta": null,
    "oculto": false,
@@ -978,7 +999,7 @@
    "bando": "Aliados de EE. UU. en Asia"
   },
   {
-   "id": "e001f",
+   "id": "e001g",
    "desde": 20.2,
    "hasta": null,
    "oculto": false,
@@ -995,7 +1016,7 @@
    "fundido": 0.5
   },
   {
-   "id": "e001g",
+   "id": "e001h",
    "desde": 20.8,
    "hasta": null,
    "oculto": false,
@@ -1012,7 +1033,7 @@
    "fundido": 0.5
   },
   {
-   "id": "e001h",
+   "id": "e001i",
    "desde": 20.4,
    "hasta": 24,
    "oculto": false,
@@ -1031,7 +1052,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e001i",
+   "id": "e001j",
    "desde": 21,
    "hasta": 24,
    "oculto": false,
@@ -1050,7 +1071,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e001j",
+   "id": "e001k",
    "desde": 24.4,
    "hasta": null,
    "oculto": false,
@@ -1067,7 +1088,7 @@
    "fundido": 0.5
   },
   {
-   "id": "e001k",
+   "id": "e001l",
    "desde": 24.7,
    "hasta": 29,
    "oculto": false,
@@ -1086,7 +1107,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e001l",
+   "id": "e001m",
    "desde": 29.6,
    "hasta": null,
    "oculto": false,
@@ -1105,7 +1126,7 @@
    "fundido": 0.6
   },
   {
-   "id": "e001m",
+   "id": "e001n",
    "desde": 31,
    "hasta": 35.6,
    "oculto": false,

@@ -181,7 +181,7 @@ export type ElemEpoca = Base & {
 /** Frente con datos: territorio ocupado en varias fechas (serie) que se funde de una a otra, con su línea de frente. */
 export type ElemFrente = Base & {
   tipo: 'frente';
-  /** Serie de polígonos con 'fecha' en data/historico (sin .geojson): (ninguna incluida: no hay series con licencia libre). */
+  /** Serie de polígonos con 'fecha' en data/historico (sin .geojson): 'ocupado-serie'. */
   datos: string;
   /** Fechas (AAAA-MM-DD) que se recorren, en orden; vacías = todas las de la serie. */
   fechas?: string[];
@@ -755,9 +755,9 @@ const DEFECTOS: {[T in TipoElemento]: Omit<Partial<Extract<Elemento, {tipo: T}>>
   cifra: {valor: 0, prefijo: '', sufijo: '', etiqueta: '', decimales: 0, posicion: 'derecha', crece: 1.5, color: '#C74227', fundido: 0.4},
   apagon: {intensidad: 0.9, fundido: 2},
   capa: {fundido: 0.6}, // las capas temáticas se completan en normalizarCapa
-  // Épocas (src/epocas.ts): los mismos valores que ponen las herramientas 'epoca' de servidor/mcp.mjs.
+  // Épocas (src/epocas.ts): los mismos valores que ponen las herramientas 'epoca' y 'frente_con_datos' de servidor/mcp.mjs.
   epoca: {fundido: 1.5},
-  frente: {datos: '', avance: 6, color: '#E29D64', opacidad: 1, linea: true, dentado: true, fundido: 0.6},
+  frente: {datos: 'ocupado-serie', avance: 6, color: '#E29D64', opacidad: 1, linea: true, dentado: true, fundido: 0.6},
   fecha: {texto: '', fundido: 0.4},
   leyenda: {fundido: 0.5},
   ataque: {modo: 'balistico', color: '#C74227', duracion: 8, tamano: 1, fundido: 0.5},

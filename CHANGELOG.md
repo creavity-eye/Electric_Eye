@@ -3,6 +3,23 @@
 Electric Eye se actualiza solo (el icono hace `git pull` al abrirse). Aquí está lo que ha ido cambiando, de lo más
 reciente a lo más antiguo.
 
+## 2026-10-17 · El frente de Ucrania vuelve (decisión del usuario) y búsqueda de fuente libre
+
+Decisión del usuario: «usa esa información de todas maneras; eso debe estar en alguna parte, no buscaste bien».
+
+- **Vuelve DeepStateMap**, actualizado al **17-10-2026**: `ocupado-serie` (2024-07-08, 2025-01-02, 2026-01-01 y 2026-10-17), `frente-2026-10-17`
+  (1 181 km de línea), la herramienta `frente_con_datos`, la plantilla del chat y el escenario **El frente de Ucrania** (la galería vuelve a 18).
+  Atribución visible «Frente: DeepStateMap (17-10-2026)». Excepción documentada en `public/ATRIBUCIONES.md` (uso decidido por el usuario
+  el 17-10-2026; términos: deepstatemap.live/license-en.html). Datos y método: `scripts/frente-ucrania/preparar.py`.
+- **Fuente libre encontrada: el Perelik oficial de Ucrania** (orden n.º 376/2025 del Ministerio de Desarrollo, redacción de 26-05-2026 con
+  cambios hasta el 16-07-2026) con el gazetteer de OCHA (CC BY-IGO): estado de 4 009 localidades ocupadas con fechas de inicio y fin. Serie
+  `ocupado-oficial` y línea `frente-oficial-2026-07-16` (`scripts/frente-ucrania/preparar-oficial.py`); seleccionable con
+  `frente_con_datos({datos: 'ocupado-oficial'})`. Coincide al 95–97 % con DeepStateMap pero tiene retraso (16-07-2026) y menos resolución
+  (la línea se desvía hasta 15–25 km en algunos tramos): queda de contraste y no sustituye a DeepStateMap en el escenario.
+- **Mejor pista libre aún por bajar: VIINA 2.0** (Univ. de Michigan, ODbL), control territorial diario por localidad; sus datos están en
+  Git LFS y no se pudieron bajar desde la sesión. Toda la búsqueda (23 fuentes, con URL y licencia): `docs/FUENTES-FRENTE-UCRANIA.md`.
+- Escenarios *Mundo 2026*, *Ucrania 2026* y *El frente de Ucrania* regenerados con el frente (36 proyectos) y sus miniaturas rehechas.
+
 ## 2026-10-17 · Solo fuentes libres
 
 Regla: solo datos exactos y de uso libre (dominio público, CC0, CC BY, CC BY-SA, ODbL, GPL/MIT/OFL); fuera lo que cobra, limita el uso o no publica licencia.

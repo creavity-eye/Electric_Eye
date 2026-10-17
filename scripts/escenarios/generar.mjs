@@ -31,7 +31,7 @@ const CATALOGO = leer('public', 'data', 'tematicas', 'catalogo.json');
 const HISTORICO = leer('public', 'data', 'historico', 'indice.json');
 const ANIOS = HISTORICO.anios;
 const anioConDatos = (a) => ANIOS.filter((x) => x <= a).pop() ?? ANIOS[0];
-const SERIES = {}; // no hay series de frente con licencia libre
+const SERIES = Object.fromEntries(['ocupado-serie', 'ocupado-oficial'].map((n) => [n, leer('public', 'data', 'historico', `${n}.geojson`).features.map((f) => f.properties.fecha).sort()]));
 
 // Geometrías de las entidades de cada época (para los barridos con época).
 const ENTIDADES = new Map(); // `${año}|${nombre}` → MultiPolygon
@@ -258,6 +258,7 @@ const fuenteFinal = (p) => {
   const creditos = [];
   const usaEpoca = p.elementos.some((e) => e.tipo === 'epoca' || ((e.tipo === 'pais' || e.tipo === 'territorio') && e.epoca));
   if (usaEpoca && !/historical-basemaps/i.test(p.fuente)) creditos.push('Fronteras: historical-basemaps (GPL-3.0)');
+  if (p.elementos.some((e) => e.tipo === 'frente' && !/oficial/.test(e.datos)) && !/deepstate/i.test(p.fuente)) creditos.push('Frente: DeepStateMap (17-10-2026)');
   return [p.fuente, ...creditos].filter(Boolean).join(' · ');
 };
 // Caracteres que caben en la línea de fuente (cursiva de 32 px a 1080 de lado corto). src/overlay.ts la encoge hasta el

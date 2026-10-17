@@ -227,7 +227,7 @@
  ],
  "elementos": [
   {
-   "id": "e00zt",
+   "id": "e0106",
    "desde": 0.4,
    "hasta": 4,
    "oculto": false,
@@ -239,7 +239,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00zu",
+   "id": "e0107",
    "desde": 4.2,
    "hasta": null,
    "oculto": false,
@@ -249,7 +249,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00zv",
+   "id": "e0108",
    "desde": 1.2,
    "hasta": 36,
    "oculto": false,
@@ -258,7 +258,7 @@
    "fundido": 0.5
   },
   {
-   "id": "e00zw",
+   "id": "e0109",
    "desde": 0.8,
    "hasta": null,
    "oculto": false,
@@ -273,7 +273,7 @@
    "bando": "Irán (CGRI)"
   },
   {
-   "id": "e00zx",
+   "id": "e010a",
    "desde": 1.4,
    "hasta": null,
    "oculto": false,
@@ -288,7 +288,7 @@
    "bando": "Estados del Golfo"
   },
   {
-   "id": "e00zy",
+   "id": "e010b",
    "desde": 1.6,
    "hasta": null,
    "oculto": false,
@@ -303,7 +303,7 @@
    "bando": "Estados del Golfo"
   },
   {
-   "id": "e00zz",
+   "id": "e010c",
    "desde": 1.8,
    "hasta": null,
    "oculto": false,
@@ -318,7 +318,7 @@
    "bando": "Estados del Golfo"
   },
   {
-   "id": "e0100",
+   "id": "e010d",
    "desde": 2,
    "hasta": null,
    "oculto": false,
@@ -333,7 +333,7 @@
    "bando": "Estados del Golfo"
   },
   {
-   "id": "e0101",
+   "id": "e010e",
    "desde": 2.2,
    "hasta": null,
    "oculto": false,
@@ -348,7 +348,7 @@
    "bando": "Estados del Golfo"
   },
   {
-   "id": "e0102",
+   "id": "e010f",
    "desde": 2.4,
    "hasta": null,
    "oculto": false,
@@ -363,7 +363,7 @@
    "bando": "Estados del Golfo"
   },
   {
-   "id": "e0103",
+   "id": "e010g",
    "desde": 6.4,
    "hasta": 36,
    "oculto": false,
@@ -410,7 +410,7 @@
    "fundido": 0.8
   },
   {
-   "id": "e0104",
+   "id": "e010h",
    "desde": 6.8,
    "hasta": 11.5,
    "oculto": false,
@@ -429,7 +429,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e0105",
+   "id": "e010i",
    "desde": 7.4,
    "hasta": 11.2,
    "oculto": false,
@@ -446,7 +446,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e0106",
+   "id": "e010j",
    "desde": 12,
    "hasta": 17.2,
    "oculto": false,
@@ -470,7 +470,7 @@
    "pais": "IRN"
   },
   {
-   "id": "e0107",
+   "id": "e010k",
    "desde": 12.6,
    "hasta": 17.2,
    "oculto": false,
@@ -489,7 +489,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e0108",
+   "id": "e010l",
    "desde": 12.8,
    "hasta": 17.2,
    "oculto": false,
@@ -508,7 +508,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e0109",
+   "id": "e010m",
    "desde": 17.8,
    "hasta": 22.5,
    "oculto": false,
@@ -532,7 +532,7 @@
    "pais": "IRN"
   },
   {
-   "id": "e010a",
+   "id": "e010n",
    "desde": 18,
    "hasta": 22.5,
    "oculto": false,
@@ -560,7 +560,7 @@
    "tamanoMovil": 0.61
   },
   {
-   "id": "e010b",
+   "id": "e010o",
    "desde": 18.5,
    "hasta": 22.5,
    "oculto": false,
@@ -588,7 +588,7 @@
    "tamanoMovil": 0.61
   },
   {
-   "id": "e010c",
+   "id": "e010p",
    "desde": 18.4,
    "hasta": 22.5,
    "oculto": false,
@@ -607,7 +607,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e010d",
+   "id": "e010q",
    "desde": 18.6,
    "hasta": 22.5,
    "oculto": false,
@@ -626,7 +626,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e010e",
+   "id": "e010r",
    "desde": 23.6,
    "hasta": 28.5,
    "oculto": false,
@@ -650,7 +650,7 @@
    "pais": "USA"
   },
   {
-   "id": "e010f",
+   "id": "e010s",
    "desde": 24,
    "hasta": 28.5,
    "oculto": false,
@@ -674,7 +674,7 @@
    "pais": "USA"
   },
   {
-   "id": "e010g",
+   "id": "e010t",
    "desde": 24.4,
    "hasta": 28.5,
    "oculto": false,
@@ -693,7 +693,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e010h",
+   "id": "e010u",
    "desde": 29.2,
    "hasta": 34,
    "oculto": false,
@@ -712,7 +712,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e010i",
+   "id": "e010v",
    "desde": 34.3,
    "hasta": null,
    "oculto": false,
@@ -729,7 +729,7 @@
    "fundido": 0.5
   },
   {
-   "id": "e010j",
+   "id": "e010w",
    "desde": 36,
    "hasta": 39.8,
    "oculto": false,
