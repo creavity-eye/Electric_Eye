@@ -165,8 +165,14 @@ export const alLlegarDatos = (fn: () => void) => (avisarListo = fn);
 // atlas ya rotula no se rotula otra vez, y los nombres en inglés de los datos (Baghdad, Muscat) pasan al español.
 type CiudadAtlas = {en: LonLat; nombre: string; es: string; ingles: string; local: string; rank: number; capital: boolean};
 let ciudadesAtlas: CiudadAtlas[] | null = null;
+/** Rótulos de país del atlas (centro y nombre): las bases evitan escribir su nombre encima. */
+let paisesAtlas: {en: LonLat; nombre: string; minLabel: number}[] = [];
 let cargaCiudades: Promise<unknown> | null = null;
 const cargarCiudades = () => {
+  void fetch(abs('data/paises-etiquetas.geojson')).then((r) => (r.ok ? r.json() : null)).then((j: FC | null) => {
+    paisesAtlas = (j?.features ?? []).map((f) => ({en: (f.geometry as GeoJSON.Point).coordinates as LonLat, nombre: String(f.properties?.nombre ?? ''),
+      minLabel: Number(f.properties?.min_label ?? 5)}));
+  }).catch(() => undefined);
   cargaCiudades ??= fetch(abs('data/ciudades.geojson')).then((r) => (r.ok ? r.json() : null)).then((j: FC | null) => {
     ciudadesAtlas = (j?.features ?? []).filter((f) => f.geometry?.type === 'Point').map((f) => {
       const q = f.properties ?? {};
@@ -351,6 +357,53 @@ const alMar = (q: number[], enTierra: (x: number, y: number) => boolean): number
 
 /** Km por píxel (a 960 de ancho) a ese zoom y latitud. */
 const kmPorPx = (zoom: number, lat: number) => (40075 * Math.cos((lat * Math.PI) / 180)) / (512 * Math.pow(2, zoom));
+
+/**
+ * Nombres de las bases sin pisar los rótulos de país ni de ciudad del atlas, ni otros nombres ni símbolos: cada nombre prueba a la derecha, a la
+ * izquierda, arriba y abajo de su símbolo y se queda con el primer sitio libre (propiedad `anc`: ancla del texto); si no hay, se queda sin nombre.
+ * Todo en píxeles a 960 de ancho y con medidas aproximadas (con margen). El atlas coloca sus rótulos de país sin colisión, por eso se evitan aquí.
+ */
+const colocarRotulosBases = (features: {properties: Record<string, unknown>; geometry: GeoJSON.Geometry}[], n: number, plano: Plano) => {
+  const z = plano.zoom;
+  const ancho = 512 * 2 ** z;
+  const mercY = (lat: number) => Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360));
+  const px = (en: LonLat): [number, number] => [((en[0] - plano.centro[0]) * ancho) / 360, -((mercY(en[1]) - mercY(plano.centro[1])) * ancho) / (2 * Math.PI)];
+  type Caja = [number, number, number, number];
+  const choca = (a: Caja, b: Caja) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
+  const fsPais = Math.min(40, Math.max(11, 13 * Math.pow(40 / 13, (z - 4) / 4))) * 0.9;
+  const fsCiudad = 13;
+  const fsBase = 11 * Math.pow(26 / 11, (z - 3) / 5);
+  const caja = (c: [number, number], w: number, h: number): Caja => [c[0] - w / 2, c[1] - h / 2, c[0] + w / 2, c[1] + h / 2];
+  const ocupado: Caja[] = [];
+  for (const p of paisesAtlas) if (p.minLabel <= z + 0.25) ocupado.push(caja(px(p.en), p.nombre.length * fsPais * 0.78 + 8, fsPais * 1.5));
+  for (const c of ciudadesAtlas ?? []) {
+    if (c.rank > 3 || plano.sinCiudades || (plano.soloCapitales && !c.capital) || z < (c.rank <= 1 ? 2.5 : 5)) continue;
+    const [x, y] = px(c.en);
+    ocupado.push([x - 6, y - fsCiudad, x + c.es.length * fsCiudad * 0.55 + 8, y + 4]);
+  }
+  const R = 14;
+  const simbolos = features.map((f) => (f.geometry.type === 'Point' ? px(f.geometry.coordinates as LonLat) : null));
+  simbolos.forEach((s) => s && ocupado.push([s[0] - R, s[1] - R, s[0] + R, s[1] + R]));
+  const rotuladas = features.map((f, i) => ({f, i})).filter(({f}) => Number(f.properties.puestoRotulo) < n)
+    .sort((a, b) => Number(a.f.properties.puestoRotulo) - Number(b.f.properties.puestoRotulo));
+  for (const {f, i} of rotuladas) {
+    const s = simbolos[i];
+    const nombre = String(f.properties.nombre ?? '');
+    if (!s || !nombre) continue;
+    const w = Math.min(nombre.length * 0.5, 10) * fsBase + 4;
+    const h = Math.ceil((nombre.length * 0.5) / 10) * 1.25 * fsBase + 2;
+    const propio = ocupado.findIndex((o) => o[0] === s[0] - R && o[1] === s[1] - R);
+    const intentos: [string, Caja][] = [
+      ['left', [s[0] + R, s[1] - h / 2, s[0] + R + w, s[1] + h / 2]], ['right', [s[0] - R - w, s[1] - h / 2, s[0] - R, s[1] + h / 2]],
+      ['bottom', [s[0] - w / 2, s[1] - R - h, s[0] + w / 2, s[1] - R]], ['top', [s[0] - w / 2, s[1] + R, s[0] + w / 2, s[1] + R + h]],
+    ];
+    const libre = intentos.find(([, b]) => !ocupado.some((o, k) => k !== propio && choca(b, o)));
+    if (libre) {
+      f.properties.anc = libre[0];
+      ocupado.push(libre[1]);
+    } else f.properties.puestoRotulo = 1e6;
+  }
+};
 
 const preparar = (e: ElemCapa, c: EntradaCatalogo, fc: FC, forma: FormaCapa, geometrias: Map<string, MultiPolygon>,
   plano: Plano | null): Preparada | null => {
@@ -547,6 +600,7 @@ const preparar = (e: ElemCapa, c: EntradaCatalogo, fc: FC, forma: FormaCapa, geo
     const fuera = x.properties.repetido || (plano?.atlas && x.properties.capital);
     (x.properties as Record<string, number | string>).puestoRotulo = fuera ? 1e6 : pr++;
   }
+  if (esBases(c) && plano) colocarRotulosBases(features, Math.max(0, Math.round(e.estilo?.rotulos ?? 0)), plano);
   // Las burbujas grandes debajo de las pequeñas; las áreas de menor a mayor nivel (las anidadas, encima).
   features.sort((a, b) => (forma === 'puntos' ? b.properties.v - a.properties.v : a.properties.v - b.properties.v));
   // Regiones con nombre: un punto de rótulo por región, y el puesto entre las que caen en el plano (no en el mundo).
@@ -1320,6 +1374,14 @@ export const aplicarTematicas = (map: MapLibre, p: Proyecto, t: number, geometri
               ['+', 0.36, ['*', 0.26, ['get', 'v']]], 0.17];
           if (map.getLayer(`${src}-icono`) && JSON.stringify(map.getLayoutProperty(`${src}-icono`, 'icon-size')) !== JSON.stringify(tamIcono)) {
             map.setLayoutProperty(`${src}-icono`, 'icon-size', tamIcono as ExpressionSpecification);
+          }
+          if (esBases(c) && map.getLayer(`${src}-icono`) && map.getLayoutProperty(`${src}-icono`, 'text-anchor') === undefined) {
+            // Ancla del nombre elegida al preparar (evita los rótulos de país y de ciudad): el atlas no los pone en colisión.
+            map.setLayoutProperty(`${src}-icono`, 'text-variable-anchor', undefined);
+            map.setLayoutProperty(`${src}-icono`, 'text-radial-offset', undefined);
+            map.setLayoutProperty(`${src}-icono`, 'text-anchor', ['coalesce', ['get', 'anc'], 'left'] as ExpressionSpecification);
+            map.setLayoutProperty(`${src}-icono`, 'text-offset', ['match', ['coalesce', ['get', 'anc'], 'left'], 'left', ['literal', [0.9, 0]],
+              'right', ['literal', [-0.9, 0]], 'bottom', ['literal', [0, -1.1]], ['literal', [0, 1.1]]] as ExpressionSpecification);
           }
           pintar(map, `${src}-icono`, 'text-color', '#231E19');
           pintar(map, `${src}-icono`, 'text-opacity', ['*', op, ['step', alfa, 0, 0.98, 1]]);

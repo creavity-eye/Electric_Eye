@@ -26,13 +26,13 @@ const EJEMPLOS = {
       capa('bases-militares', 'Bases de EE. UU.', {filtro: {caja: [44, 21, 60, 32], operadores: ['USA'], minimo: 1}, estilo: {rotulos: 7}})],
   },
   'mar-de-china': {
-    camara: {centro: [117, 13], zoom: 3.9}, fuente: 'Bases militares: Wikidata (CC0)',
-    elementos: [titulo('Bases en torno al mar de China Meridional', 'Selección por relevancia, no un censo'),
+    camara: {centro: [117, 16], zoom: 3.9}, fuente: 'Bases militares: Wikidata (CC0)',
+    elementos: [{...titulo('Bases en torno al mar de China Meridional', 'Selección por relevancia, no un censo'), posicion: 'abajo'},
       capa('bases-militares', 'Bases militares', {filtro: {caja: [100, 0, 135, 35], minimo: 2}, estilo: {rotulos: 9}})],
   },
   'europa-del-este': {
-    camara: {centro: [27, 51], zoom: 4.3}, fuente: 'Bases militares: Wikidata (CC0)',
-    elementos: [titulo('Bases militares de Europa del Este', 'Aéreas, navales, de misiles y terrestres'),
+    camara: {centro: [28, 51.5], zoom: 4.3}, fuente: 'Bases militares: Wikidata (CC0)',
+    elementos: [{...titulo('Bases militares de Europa del Este', 'Aéreas, navales, de misiles y terrestres'), posicion: 'abajo'},
       capa('bases-militares', 'Bases militares', {filtro: {caja: [14, 43, 45, 60], minimo: 2}, estilo: {rotulos: 10}})],
   },
 };

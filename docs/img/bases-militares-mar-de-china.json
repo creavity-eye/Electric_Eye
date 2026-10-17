@@ -38,7 +38,7 @@
    "t": 0,
    "centro": [
     117,
-    13
+    16
    ],
    "zoom": 3.9,
    "rumbo": 0,
@@ -57,7 +57,7 @@
    "nombre": "Título",
    "texto": "Bases en torno al mar de China Meridional",
    "subtitulo": "Selección por relevancia, no un censo",
-   "posicion": "arriba",
+   "posicion": "abajo",
    "fundido": 0
   },
   {

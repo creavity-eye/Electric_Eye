@@ -34,6 +34,28 @@ const EXCLUIR = /Stalag|Oflag|museum|Camp Century|Subic Bay|Dĩ An|Kohima Camp|L
 // disputados o soberanía especial y se deja lo que dice Wikidata.
 const PARES_DISPUTADOS = new Set(['UKR>RUS', 'GBR>CYP', 'KOR>PRK', 'XKS>KOS', 'CYP>CYN', 'MUS>IOT', 'GBR>IOT', 'CHN>HKG', 'DNK>GRL']);
 const MILITAR = /air force|navy|naval|army|marine|armed forces|military|defen[cs]e|aviation|luftwaffe|air defen|coast guard|air arm|garrison/i;
+// Nombre en español: la etiqueta «es» de Wikidata; si no existe, solo se traduce el TIPO de instalación con estas reglas fijas y el nombre
+// propio se deja tal cual (nada se inventa).
+const REGLAS_TIPO = [
+  [/^Royal Air Force Station (.+)$/i, 'Estación de la Real Fuerza Aérea $1'], [/^Royal Naval Air Station (.+)$/i, 'Estación aeronaval real de $1'],
+  [/^(?:RAAF|PAF) Base (.+)$/i, 'Base aérea de $1'], [/^Canadian Forces Base (.+)$/i, 'Base de las Fuerzas Canadienses de $1'],
+  [/^Joint Base (.+)$/i, 'Base conjunta $1'], [/^Naval Submarine Base (.+)$/i, 'Base naval de submarinos de $1'], [/^Naval Air Engineering Station (.+)$/i, 'Estación de ingeniería aeronaval de $1'],
+  [/^(.+?) (?:Space Force Base)$/i, 'Base de la Fuerza Espacial $1'], [/^(.+?) Naval Station$/i, 'Estación naval de $1'], [/^(.+?) Naval Shipyard$/i, 'Astillero naval de $1'],
+  [/^(.+?) Air Force Station$/i, 'Estación de la Fuerza Aérea de $1'], [/^(.+?) Barracks$/i, 'Cuartel $1'],
+  [/^Naval Support Activity (.+)$/i, 'Base de apoyo naval de $1'], [/^Naval Support Facility (.+)$/i, 'Instalación de apoyo naval de $1'],
+  [/^Naval Air Station (.+)$/i, 'Estación aeronaval de $1'], [/^Naval Station (.+)$/i, 'Estación naval de $1'], [/^Naval Base (.+)$/i, 'Base naval de $1'],
+  [/^Marine Corps Air Station (.+)$/i, 'Estación aérea del Cuerpo de Marines de $1'], [/^Marine Corps Base (.+)$/i, 'Base del Cuerpo de Marines de $1'],
+  [/^United States Fleet Activities (.+)$/i, 'Actividades de la Flota de EE. UU. en $1'],
+  [/^(.+?) (?:Air Force Base|Air Base|Airbase)$/i, 'Base aérea de $1'], [/^(.+?) Air Station$/i, 'Estación aérea de $1'],
+  [/^(.+?) (?:Airfield|Airfield Airport)$/i, 'Aeródromo de $1'], [/^(.+?) Airport$/i, 'Aeropuerto de $1'], [/^(.+?) Naval Base$/i, 'Base naval de $1'],
+  [/^(.+?) Military Base$/i, 'Base militar de $1'], [/^(.+?) Garrison$/i, 'Guarnición de $1'], [/^(.+?) Kaserne$/i, 'Cuartel $1'],
+];
+const enEspanol = (es, en) => {
+  if (es && es !== en) return es.charAt(0).toUpperCase() + es.slice(1);
+  const n = en ?? es;
+  for (const [re, plantilla] of REGLAS_TIPO) if (re.test(n)) return n.replace(re, plantilla);
+  return n;
+};
 const MINIMO_ENLACES = 3; // páginas de Wikipedia: criterio de relevancia (las bases con 0–2 son casi todas históricas o menores)
 const SPARQL = `SELECT ?b ?bEs ?bEn ?coord ?pais ?sl ?inicio ?fin
   (GROUP_CONCAT(DISTINCT STRAFTER(STR(?t), "entity/"); separator=",") AS ?tipos)
@@ -87,7 +109,7 @@ for (const r of filas) {
   if (!cat) continue;
   const civil = Boolean(v(r, 'civiles'));
   const ops = (v(r, 'ops') ?? '').split('|').filter(Boolean).map((s) => s.split('~')).map(([q, et, i]) => ({q, et, iso: i}));
-  const f = {id, nombre: v(r, 'bEs') || v(r, 'bEn'), en: v(r, 'bEn'), lon: +(+m[1]).toFixed(4), lat: +(+m[2]).toFixed(4), pais: iso, cat,
+  const f = {id, nombre: enEspanol(v(r, 'bEs'), v(r, 'bEn')), en: v(r, 'bEn'), lon: +(+m[1]).toFixed(4), lat: +(+m[2]).toFixed(4), pais: iso, cat,
     civil, sl: +v(r, 'sl'), okinawa: v(r, 'tipos').includes('Q85881832'), desde: v(r, 'inicio') ? +v(r, 'inicio').slice(0, 4) : undefined, ops};
   // Aeropuerto civil (Wikidata también lo tipa como aeropuerto): solo entra si un operador declarado es militar (p. ej. «Russian Naval Aviation»).
   if (f.civil && !f.ops.some((o) => MILITAR.test(o.et ?? ''))) continue;
