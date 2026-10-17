@@ -362,6 +362,19 @@ export type ElemAtaque = Base & {
   telemetria?: boolean;
   /** Lanzamiento: traza en el suelo punteada con los hitos (MECO, separación, SECO…) (por defecto, sí). */
   hitos?: boolean;
+  /**
+   * Combate urbano (src/efectos-combate.ts): el ataque cae sobre una ciudad 3D. Medidas reales en metros (el vuelo es solo el
+   * tramo final de la aproximación, de `duracion` s, desde el rumbo del origen), el impacto se ajusta al edificio más cercano al
+   * destino (fachada rota, hollín, incendio nocturno) y deja humo persistente. Vale en balistico, crucero, interceptado, impacto
+   * y cupula (salva contra una batería: los que no se interceptan caen sobre la ciudad).
+   */
+  ciudad?: boolean;
+  /** Ciudad: radio de la explosión en metros (por defecto 28; el hueco ocupa ≈ 0,4 de él y el hollín ≈ 1,6). */
+  radio?: number;
+  /** Ciudad: hacia dónde sopla el viento que lleva el humo, en grados desde el norte (por defecto 70, al este-noreste). */
+  viento?: number;
+  /** Ciudad, modo cupula: batería que defiende ('cupula' = Cúpula de Hierro, por defecto; 'patriot' = Patriot PAC-3). */
+  sistema?: 'cupula' | 'patriot';
 };
 
 /** Apagón: las luces de un país (estilo Tierra de noche) se apagan con su fundido; con 'hasta', vuelven. */

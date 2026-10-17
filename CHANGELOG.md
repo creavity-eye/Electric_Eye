@@ -14,6 +14,21 @@ Regla: solo datos exactos y de uso libre (dominio público, CC0, CC BY, CC BY-SA
 - **Escenarios**: quitadas las frases «confirmar antes de publicar» o sin fuente (90 % del referéndum ucraniano, 700 km del frente occidental, superficie del mar de China, «frontera más vigilada»…); las cifras que quedan llevan fuente (CIA, EIA, UNCTAD) o dicen «medido sobre el mapa».
 - `scripts/noche/verificar.mjs` tiene una comprobación nueva, «Licencias»: falla si el catálogo o ATRIBUCIONES.md citan NC, ND, «no comercial», «sin licencia», DeepStateMap o TeleGeography.
 
+## 2026-10-17 · Combate en ciudades 3D
+
+- **Elemento `ataque` con `ciudad: true`** («impacto en Kiev con un Iskander»; modos balístico, crucero, interceptado, impacto y
+  cúpula): medidas reales en metros (el vuelo es la aproximación final, ~7 s, desde el rumbo del origen), impacto ajustado a la
+  fachada del edificio más cercano al destino (capa `building` de las teselas, a menos de 120 m) y a una altura según su alto.
+  Opciones: `radio` (m, 28), `viento` (° desde el norte, 70) y, en cúpula, `sistema` `cupula` o `patriot`.
+- **Daño en los edificios** (`src/ciudad-edificios3d.ts`, `src/dano-ciudad.ts`): hueco con losas de forjado, anillo de hormigón
+  saltado, hollín que sube por la fachada, brasas y, de noche, la luz del incendio sobre las fachadas cercanas. Es función del
+  tiempo del proyecto (determinista en vídeo) y admite hasta 6 impactos a la vez.
+- **Efectos** (`src/efectos-combate.ts`): bola de fuego en la fachada, onda de choque, escombros en parábola, polvo, llamas y una
+  columna de humo de ~60 s que sube y se tuerce con el viento; LOD por tamaño en pantalla. Salvas contra una batería (Cúpula de
+  Hierro o Patriot) con varias intercepciones casi simultáneas y estelas cruzadas; uno de cada cinco cohetes cae en la ciudad.
+- Editor (inspector del ataque), chat/MCP (`ciudad`, `radio`, `viento`, `sistema`) y revisor (avisa si la ciudad 3D está apagada).
+- Banco: `scripts/ciudades-3d` con `?lugar=kiev|telaviv|teheran&combate=…` (datos sintéticos) y `scripts/combate-ciudad/capturar.mjs`.
+  Sin recursos externos: todo procedural, sin texturas ni sonidos de terceros.
 ## 2026-10-17 · Bases militares reales
 
 - **Capa `bases-militares`** (grupo Defensa): 1.806 bases de Wikidata (CC0) con coordenadas, país, tipo y operador tal como los declara

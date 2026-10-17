@@ -436,6 +436,17 @@ cualquier `.glb` (ver [Modelos propios](#modelos-3d-propios)).
 </tr>
 </table>
 
+#### Combate en la ciudad
+
+Con `ciudad: true` un ataque (balístico, crucero, interceptado, impacto o salva de cúpula) cae sobre la ciudad 3D a escala de
+calle: el impacto se ajusta a la fachada del edificio más cercano al destino y deja un hueco, hollín, fuego que de noche ilumina
+las fachadas y una columna de humo que deriva con el viento (`radio`, `viento`; en las salvas, `sistema` `cupula` o `patriot`).
+Probado con datos sintéticos de Kiev, Teherán y Tel Aviv (con las teselas reales sale en el PC del usuario).
+
+<p align="center"><img src="docs/img/combate-ciudad-impacto-kiev.gif" alt="Impacto en Kiev de noche" width="49%"> <img src="docs/img/combate-ciudad-salva-tel-aviv.gif" alt="Salva y varias intercepciones sobre Tel Aviv" width="49%"></p>
+
+<p align="center"><img src="docs/img/combate-ciudad-teheran-dia-t14.jpg" alt="Impacto de crucero en Teherán de día" width="49%"> <img src="docs/img/combate-ciudad-kiev-noche-t14.jpg" alt="Incendio nocturno en Kiev" width="49%"></p>
+
 <img src="docs/img/catalogo-3d-iran-israel.jpg" alt="Cuatro planos del ejemplo Irán–Israel" width="100%">
 
 <p align="center"><sub>Los cuatro planos del ejemplo: Kheibar y Shahed desde Irán, lanzadores iraníes, defensas de Israel y respuesta de los F-35I.</sub></p>

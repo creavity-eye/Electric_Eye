@@ -910,6 +910,17 @@ function renderInspector() {
           }, {vacio: 'Cohete genérico', filtro: (x) => x.vuela && (x.tipo === 'misil' || x.tipo === 'dron')}),
           ...(e.modelo && piezaPorClave(modeloPara(e.modelo))?.pintura ? [cPais('País de la pintura (ISO-3)', e.pais, (s) => (e.pais = s))] : []),
         ] : []),
+        ...(e.modo !== 'lanzamiento' ? [
+          cCheck('Combate urbano (daño en los edificios)', !!e.ciudad, (b) => (e.ciudad = b)),
+          ...(e.ciudad ? [
+            fila(cNum('Radio (m)', e.radio ?? 28, (n) => (e.radio = Math.min(200, Math.max(6, n))), {min: 6, paso: 2}),
+              cNum('Viento (° desde el norte)', e.viento ?? 70, (n) => (e.viento = ((n % 360) + 360) % 360), {min: 0, paso: 10})),
+            ...(e.modo === 'cupula' ? [cSelect('Batería', e.sistema ?? 'cupula', [['cupula', 'Cúpula de Hierro'], ['patriot', 'Patriot PAC-3']],
+              (v) => (e.sistema = v as 'cupula' | 'patriot'))] : []),
+            el('p', {className: 'ayuda', textContent: 'A escala de calle (zoom 15,5–17, ciudad 3D activa): el vuelo es la aproximación final, ' +
+              'el impacto se ajusta al edificio más cercano al destino y deja hollín, fuego y humo persistente.'}),
+          ] : []),
+        ] : []),
         ...(e.modo === 'lanzamiento' ? [
           cSelect('Propulsor', e.regreso ?? 'torre', [['torre', 'Captura en la torre'], ['amerizaje', 'Amerizaje y explosión']],
             (v) => (e.regreso = v as 'torre' | 'amerizaje')),

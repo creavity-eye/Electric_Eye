@@ -27,6 +27,9 @@ import {depurarCamara, depurarPeatones, depurarTrafico, depurarVida, estadoVida,
 import {registrarImagenes} from '../../src/capas';
 import {componerMapa} from '../../src/overlay';
 import {generarParis} from './paris';
+import {fijarAtaques} from '../../src/capa-ataques';
+import {COMBATE} from '../../src/dano-ciudad';
+import type {ElemAtaque, LonLat} from '../../src/proyecto';
 
 declare global {
   interface Window { listo?: boolean; informe?: unknown; mapa?: maplibregl.Map }
@@ -43,7 +46,15 @@ const optica = q.get('optica') === '1';
 if (noche) document.body.classList.add('noche');
 
 // ── Marco local en metros ───────────────────────────────────────────────────────────
-const [LON_ESB, LAT_ESB] = HITOS['empire-state'].en;
+// ?lugar=kiev|telaviv|teheran: la misma ciudad sintética de Midtown trasladada al centro de otra (combate-ciudad: datos
+// sintéticos; en el PC del usuario salen las teselas reales de OpenFreeMap). Con él, el aspecto regional cambia.
+const LUGARES: Record<string, {centro: [number, number]; aspecto: string; origen: LonLat}> = {
+  kiev: {centro: [30.5234, 50.4501], aspecto: 'europa', origen: [31.55, 51.05]},
+  telaviv: {centro: [34.7818, 32.0853], aspecto: 'mediterranea', origen: [34.45, 31.5]},
+  teheran: {centro: [51.3890, 35.6892], aspecto: 'arido', origen: [50.35, 35.3]},
+};
+const lugar = LUGARES[q.get('lugar') ?? ''];
+const [LON_ESB, LAT_ESB] = lugar ? lugar.centro : HITOS['empire-state'].en;
 const KM_LON = 111320 * Math.cos((LAT_ESB * Math.PI) / 180);
 const KM_LAT = 110540;
 const RUMBO = (29 * Math.PI) / 180; // avenidas de Manhattan
@@ -299,7 +310,7 @@ const vistaPorDefecto = ciudad === 'paris' ? 'usuario' : ciudad === 'florencia' 
 // Aspecto (paleta regional) como lo pondría el catálogo: París, Florencia mediterránea, Nueva York norteamericana.
 const ASPECTO_BANCO: Record<string, string> = {paris: 'paris', florencia: 'mediterranea', 'nueva-york': 'norteamerica'};
 const opciones: OpcionesEstilo = {...OPCIONES_POR_DEFECTO, ...OPCIONES_DE_ESTILO.atlas, ciudad3d: true, ciudadNoche: noche,
-  ciudadAspecto: q.get('aspecto') ?? ASPECTO_BANCO[ciudad], ...(q.get('arboles') === '0' ? {arboles3d: false} : {}),
+  ciudadAspecto: q.get('aspecto') ?? lugar?.aspecto ?? ASPECTO_BANCO[ciudad], ...(q.get('arboles') === '0' ? {arboles3d: false} : {}),
   // Sol: ?hora=16 (hora solar) o ?dorada=1 (hora dorada).
   ...(q.get('hora') ? {ciudadHora: Number(q.get('hora'))} : {}), ...(q.get('dorada') === '1' ? {ciudadHoraDorada: true} : {}),
   ...(q.get('vida') === '0' ? {vida3d: false} : {}),
@@ -313,8 +324,21 @@ for (const f of Object.values(estilo.sources)) {
   const t = (f as {tiles?: string[]}).tiles;
   if (t?.[0]?.includes('elevation-tiles')) (f as {tiles: string[]}).tiles = [location.origin + '/.tmp/dem/{z}/{x}/{y}.png'];
 }
+// Combate (?combate=impacto|balistico|crucero|interceptado|cupula|patriot, ?t=segundo): un ataque de combate urbano sobre el
+// blanco (el centro del encuadre), con el origen en la dirección del lugar. ?viento=grados ?radio=m ?cantidad=n.
+const combate = q.get('combate');
+const blanco = p(380, -420);
+const ataque = combate ? {
+  id: 'combate', tipo: 'ataque', nombre: 'Combate', oculto: false, desde: Number(q.get('desde') ?? 0), hasta: null, fundido: 0,
+  modo: combate === 'patriot' ? 'cupula' : combate, sistema: combate === 'patriot' ? 'patriot' : 'cupula',
+  origen: lugar?.origen ?? [LON_ESB + 0.4, LAT_ESB + 0.3], destino: blanco, color: '#C74227', duracion: Number(q.get('duracion') ?? 8),
+  tamano: Number(q.get('tamano') ?? 1), ciudad: true, ...(q.get('radio') ? {radio: Number(q.get('radio'))} : {}),
+  ...(q.get('viento') ? {viento: Number(q.get('viento'))} : {}), ...(q.get('cantidad') ? {cantidad: Number(q.get('cantidad'))} : {}),
+} as unknown as ElemAtaque : null;
+const camaraCombate = {center: blanco, zoom: Number(q.get('zoom') ?? 16.3), pitch: Number(q.get('pitch') ?? 62),
+  bearing: Number(q.get('bearing') ?? 60)};
 const map = new maplibregl.Map({
-  container: 'mapa', style: estilo, ...camaras[vista] ?? camaras[vistaPorDefecto], attributionControl: false, maxPitch: 80,
+  container: 'mapa', style: estilo, ...camaras[vista] ?? camaras[vistaPorDefecto], ...(combate ? camaraCombate : {}), attributionControl: false, maxPitch: 80,
   canvasContextAttributes: {antialias: true, preserveDrawingBuffer: true},
 });
 map.setVerticalFieldOfView(CAMPO_VERTICAL);
@@ -326,7 +350,11 @@ registrarImagenes(map); // las del editor (punto de ciudad…): comprueba que co
 prepararCiudad3d(map);
 /** Tiempo del vídeo (s) para la vida de la ciudad: ?t=12.5 (por defecto 0). */
 const tiempo = Number(q.get('t') ?? 0);
+const ponerCombate = (t: number) => {
+  if (ataque) fijarAtaques(map, [{e: ataque, op: 1}], t);
+};
 map.on('styledata', () => {
+  ponerCombate(tiempo);
   fijarEdificios3d(map);
   fijarArboles(map);
   fijarVida(map, tiempo);
@@ -360,6 +388,7 @@ const ponerOptica = () => {
 // la reparte en trozos de 16 ms como en el editor (src/trozos.ts), para comprobar que sale lo mismo.
 fijarPresupuestoTrozos(Number(q.get('trozos') ?? Infinity));
 map.once('idle', () => {
+  ponerCombate(tiempo);
   fijarEdificios3d(map);
   fijarArboles(map);
   fijarVida(map, tiempo);
@@ -390,6 +419,13 @@ map.once('idle', () => {
       peatonesEnAgua: depurarPeatones(map),
     };
     if (optica) ponerOptica();
+    // Para los GIF: cambia el segundo del combate y espera a que el mapa pinte (window.avanzar(t) → promesa).
+    (window as unknown as {avanzar: (t: number) => Promise<void>}).avanzar = (t) => new Promise((ok) => {
+      ponerCombate(t);
+      map.once('render', () => requestAnimationFrame(() => ok()));
+      map.triggerRepaint();
+    });
+    (window as unknown as {combate: unknown}).combate = () => ({golpes: COMBATE.golpes, t: COMBATE.t, noche: COMBATE.noche});
     window.listo = true;
   });
 });
