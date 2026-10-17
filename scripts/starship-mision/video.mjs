@@ -28,8 +28,9 @@ export const CAMARA = [
   s(7.6, 'starship', 11.7, -32, 62, {corte: true}), s(12.2, 'starship', 11.8, -26, 62),
   s(12.2, 'propulsor', 11.2, -40, 62, {corte: true}), s(17.8, 'propulsor', 11.45, -34, 64),
   {t: 17.8, centro: [-82, 23.5], zoom: 3.6, rumbo: 0, inclinacion: 42, curva: 'lineal', corte: true},
-  {t: 21.1, centro: [-80, 23], zoom: 3.75, rumbo: 3, inclinacion: 42, curva: 'lineal'},
-  s(21.1, 'starship', 12.6, 40, 60, {corte: true}), s(25.2, 'starship', 12.7, 36, 60),
+  {t: 22.2, centro: [-79.5, 22.9], zoom: 3.8, rumbo: 3.5, inclinacion: 42, curva: 'lineal'},
+  // El reingreso empieza por debajo de ~110 km: más arriba el suelo queda tan lejos que MapLibre no lo pinta entero.
+  s(22.2, 'starship', 12.6, 40, 60, {corte: true}), s(25.2, 'starship', 12.7, 36, 60),
   s(25.2, 'starship', 12.0, 12, 58, {corte: true}), s(30, 'starship', 11.8, 16, 58),
 ];
 export const PROYECTO = {nombre: 'Misión Starship', ancho: 1280, alto: 720, fps: 15, duracion: 30, estilo: 'atlas',

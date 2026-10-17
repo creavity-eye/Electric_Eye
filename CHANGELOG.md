@@ -29,6 +29,7 @@ reciente a lo más antiguo.
   los palillos.
 - **Vídeo de 30 s** de la misión completa con el motor del render (`scripts/starship-mision/video.mjs`):
   `docs/video/starship-mision.mp4` y `docs/img/starship-mision.gif` en el README.
+
 ## 2026-10-17 · Pulido menor del arsenal
 
 - **Lanzacohetes de camión** (Chunmoo, Homar-K, Pinaka, ASTROS II, PHL-16): las bocas de los contenedores, a ras del
