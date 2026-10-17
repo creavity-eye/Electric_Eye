@@ -1239,7 +1239,7 @@ function renderOpciones() {
   const sol = el('label');
   const ss = el('select');
   const valorSol = o.ciudadHoraDorada ? 'dorada' : o.ciudadHora !== undefined ? String(o.ciudadHora) : '';
-  for (const [v, t] of [['', 'Sol de la ciudad: fijo'], ['9', 'Sol: 9:00'], ['11', 'Sol: 11:00'], ['13', 'Sol: 13:00'],
+  for (const [v, t] of [['', 'Sol de la ciudad: media tarde'], ['9', 'Sol: 9:00'], ['11', 'Sol: 11:00'], ['13', 'Sol: 13:00'],
     ['15', 'Sol: 15:00'], ['17', 'Sol: 17:00'], ['dorada', 'Sol: hora dorada']]) {
     ss.append(el('option', {value: v, textContent: t, selected: v === valorSol}));
   }

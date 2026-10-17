@@ -21,7 +21,6 @@ import {MercatorCoordinate} from 'maplibre-gl';
 import * as THREE from 'three';
 import {FUENTE_CIUDAD, PREFIJO_CIUDAD, RELEVO_EDIFICIOS, type ZonaOculta} from './ciudad3d';
 import {construirTesela, type AspectoEdificios, type EntradaEdificio, type EntradaTesela, type SalidaTesela} from './edificios-geometria';
-import {SOL_AZIMUT} from './estelas';
 
 /** Zoom a partir del cual estos edificios empiezan a sustituir a las extrusiones de MapLibre (fundido hasta RELEVO[1]). */
 export const ZOOM_EDIFICIOS_3D = RELEVO_EDIFICIOS[0];
@@ -32,7 +31,7 @@ export type ConfigEdificios = {
   noche: boolean;
   aspecto?: string;
   ocultas?: ZonaOculta[];
-  /** Hora solar local (0–24). Sin ella, el sol fijo de la ciudad (sureste, como árboles y piezas). */
+  /** Hora solar local (0–24). Sin ella, el sol de media tarde de SOL_POR_DEFECTO. */
   hora?: number;
   /** Sol bajo de última hora de la tarde, cálido, con sombras largas. */
   horaDorada?: boolean;
@@ -66,8 +65,22 @@ export const posicionSolar = (lat: number, hora: number, dia = 145) => {
   return {azimut: ((az / rad) + 360) % 360, elevacion: el / rad};
 };
 
+/**
+ * Sol por defecto: media tarde (suroeste, 38° de altura). Con el sol fijo de las piezas (sureste, 61°) y los encuadres
+ * típicos mirando al norte, el sol quedaba detrás de la cámara: las sombras caían detrás de los edificios y la ciudad se
+ * veía plana. De lado y más bajo, cada fachada y cada calle tiene su sombra (como en las vistas aéreas de referencia).
+ */
+export const SOL_POR_DEFECTO = {azimut: 218, elevacion: 38};
+
+/** Dirección del sol de la ciudad (azimut desde el norte y elevación, en grados), para quien quiera seguirla. */
+export const solCiudad = (lat = 45) => {
+  const s = solDe(lat);
+  const az = (Math.atan2(s.dir.x, s.dir.y) * 180) / Math.PI;
+  return {azimut: (az + 360) % 360, elevacion: (Math.asin(s.dir.z) * 180) / Math.PI};
+};
+
 const solDe = (lat: number): Sol => {
-  let az = SOL_AZIMUT, el = 50, dorada = 0;
+  let az = SOL_POR_DEFECTO.azimut, el = SOL_POR_DEFECTO.elevacion, dorada = 0;
   if (config.horaDorada) {
     // La hora de la tarde en que el sol está a 14° sobre el horizonte (luz rasante y cálida, sombras de ~4 alturas).
     let h = 17;
@@ -94,10 +107,10 @@ const solDe = (lat: number): Sol => {
     intensidad: 2.75 + k * 0.6,
     cielo: new THREE.Color('#DCE6F5').lerp(new THREE.Color('#A9B3DE'), k),
     suelo: new THREE.Color('#CDC2AE').lerp(new THREE.Color('#B48C72'), k),
-    hemi: 1.5 - k * 0.2,
+    hemi: 1.35 - k * 0.1,
     horizonte: new THREE.Color('#E9EEF2').lerp(new THREE.Color('#F6C995'), k),
     cenit: new THREE.Color('#7FA3CF').lerp(new THREE.Color('#5E6E9E'), k),
-    sombra: 0.5 + k * 0.08,
+    sombra: 0.58 + k * 0.06,
     dorada: k,
     tinteSombra: new THREE.Color('#1B2A48').lerp(new THREE.Color('#2A1E44'), k),
   };
@@ -426,22 +439,23 @@ void superficie(vec3 V) {
 `;
 
 /**
- * MapLibre pinta las capas 3D con gl.depthRange(0, ~0,995): el mapa de sombras sale comprimido en ese rango y la
- * profundidad con que se compara no. Sin corregirla, todo lo que estaba a menos de ~0,5 % de la profundidad del sol
- * detrás de lo que le tapa quedaba iluminado (con el sol bajo, decenas de metros: sin sombras en las calles).
+ * Profundidad: MapLibre pinta las capas 3D con gl.depthRange(0, x), x ≈ 0,98–0,995 según cuántas capas haya. Aquí se
+ * pinta todo con depthRange(0, 1) —el mapa de sombras sale entero y se compara sin sorpresas— y en el paso principal
+ * cada material lleva su profundidad al rango de MapLibre en el sombreador de vértices, para que árboles, monumentos y
+ * el resto de capas 3D se ocluyan bien con los edificios.
  */
-const parchearSombras = (s: {fragmentShader: string; uniforms: Record<string, unknown>}) => {
+const parchearProfundidad = (s: {vertexShader: string; uniforms: Record<string, unknown>}) => {
   s.uniforms.uRangoProf = uniformes.uRangoProf;
-  s.fragmentShader = s.fragmentShader.replace('#include <shadowmap_pars_fragment>', 'uniform vec2 uRangoProf;\n' +
-    THREE.ShaderChunk.shadowmap_pars_fragment.replaceAll('shadowCoord.z += shadowBias;',
-      'shadowCoord.z = uRangoProf.x + shadowCoord.z * ( uRangoProf.y - uRangoProf.x ) + shadowBias;'));
+  s.vertexShader = s.vertexShader
+    .replace('#include <common>', '#include <common>\nuniform vec2 uRangoProf;')
+    .replace(/}\s*$/, '  gl_Position.z = (2.0 * uRangoProf.x - 1.0) * gl_Position.w + (uRangoProf.y - uRangoProf.x) * (gl_Position.z + gl_Position.w);\n}');
 };
 
 const crearMaterial = () => {
   const mat = new THREE.MeshStandardMaterial({vertexColors: true, roughness: 0.9, metalness: 0});
   mat.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, uniformes);
-    parchearSombras(s);
+    parchearProfundidad(s);
     s.vertexShader = s.vertexShader
       .replace('#include <common>', `#include <common>\n${VERT_DECL}`)
       .replace('#include <project_vertex>', `#include <project_vertex>\n${VERT_MAIN}`);
@@ -464,7 +478,7 @@ const crearMaterial = () => {
           gl_FragColor.rgb = mix(gl_FragColor.rgb, uNiebla, kn * 0.85);
         }`);
   };
-  mat.customProgramCacheKey = () => 'ee-edificios-v7';
+  mat.customProgramCacheKey = () => 'ee-edificios-v8';
   return mat;
 };
 
@@ -582,13 +596,17 @@ class CapaEdificios implements CustomLayerInterface {
     sc.up.set(0, 0, 1);
     this.escena.add(this.raiz, this.sol, this.sol.target, this.hemi);
     const matSombra = new THREE.ShadowMaterial({color: '#1D2B45', opacity: 0.42, depthWrite: false, toneMapped: false});
-    matSombra.onBeforeCompile = parchearSombras;
-    matSombra.customProgramCacheKey = () => 'ee-sombra-suelo-v1';
+    matSombra.onBeforeCompile = parchearProfundidad;
+    matSombra.customProgramCacheKey = () => 'ee-sombra-suelo-v2';
     this.planoSombra = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), matSombra);
     // Luz cálida del sol bajo sobre el suelo de MapLibre (hora dorada): un velo que multiplica, debajo de la sombra.
     this.veloSol = new THREE.Mesh(this.planoSombra.geometry, new THREE.MeshBasicMaterial({color: '#FFFFFF', transparent: true,
       blending: THREE.MultiplyBlending, premultipliedAlpha: true, depthWrite: false, toneMapped: false}));
     this.veloSol.renderOrder = 1.5;
+    for (const [m, k] of [[this.veloSol.material, 'velo'], [this.matHalo, 'halo']] as [THREE.Material, string][]) {
+      m.onBeforeCompile = parchearProfundidad;
+      m.customProgramCacheKey = () => 'ee-edificios-' + k + '-v1';
+    }
     this.veloSol.frustumCulled = false;
     this.escena.add(this.veloSol);
     this.planoSombra.receiveShadow = true;
@@ -877,9 +895,11 @@ class CapaEdificios implements CustomLayerInterface {
     if (rango) uniformes.uRangoProf.value.set(rango[0], rango[1]);
     const r = this.renderer;
     r.resetState();
+    gl.depthRange(0, 1);
     r.setViewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
     r.render(this.escena, this.camara);
     r.resetState();
+    if (rango) gl.depthRange(rango[0], rango[1]);
 
     this.informe = {teselas: usar.length, construidas, edificios: usar.reduce((a, e) => a + e.edificios, 0),
       ocultos: usar.reduce((a, e) => a + e.ocultos, 0),

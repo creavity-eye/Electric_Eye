@@ -481,7 +481,7 @@ export type OpcionesEstilo = {
   ciudadAspecto?: string;
   /**
    * Hora solar de la ciudad 3D (0–24, posición del sol real en su latitud): sombras y luz de los edificios a escala de
-   * calle (src/ciudad-edificios3d.ts). Sin ella, el sol fijo del sureste de las piezas y los árboles.
+   * calle (src/ciudad-edificios3d.ts). Sin ella, sol de media tarde (suroeste, 38°).
    */
   ciudadHora?: number;
   /** Ciudad 3D en «hora dorada»: sol bajo y cálido de última hora de la tarde, sombras largas. */

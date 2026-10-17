@@ -261,9 +261,13 @@ const camaras: Record<string, {center: [number, number]; zoom: number; pitch: nu
   paris: {center: [2.2955, 48.8566], zoom: 16.2, pitch: 62, bearing: -38},
   'paris-alto': {center: [2.2985, 48.8545], zoom: 14.2, pitch: 55, bearing: -25},
   'paris-calle': {center: [2.2985, 48.8590], zoom: 17.2, pitch: 64, bearing: 15},
+  // Primer plano del mismo encuadre del usuario (z16,5) y una calle haussmanniana de cerca.
+  'paris-cerca': {center: [2.2985, 48.8590], zoom: 16.5, pitch: 60, bearing: -20},
+  'paris-manzanas': {center: [2.3005, 48.8575], zoom: 17.4, pitch: 65, bearing: 40},
+  'nueva-york-cerca': {center: [-73.9880, 40.7470], zoom: 16.6, pitch: 62, bearing: 60},
   // Florencia: el Duomo, el Arno y el Ponte Vecchio con el mismo zoom, rumbo e inclinación.
   florencia: {center: [11.2545, 43.7705], zoom: 15, pitch: 60, bearing: -20},
-  'florencia-cerca': {center: [11.2540, 43.7695], zoom: 16.4, pitch: 62, bearing: 20},
+  'florencia-cerca': {center: [11.2540, 43.7695], zoom: 16.5, pitch: 62, bearing: 20},
 };
 const vistaPorDefecto = ciudad === 'paris' ? 'usuario' : ciudad === 'florencia' ? 'florencia' : 'dia';
 // Aspecto (paleta regional) como lo pondría el catálogo: París, Florencia mediterránea, Nueva York norteamericana.
