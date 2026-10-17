@@ -11,9 +11,12 @@ const puerto = process.env.PUERTO ?? '5961';
 const img = (n) => join(raiz, 'docs', 'img', n);
 const trabajos = process.argv[2] ? [[process.argv[2], process.argv[3] ?? join(raiz, '.tmp', 'prueba.jpg')]] : [
   ['vista=catalogo', img('arsenal-huecos.jpg')],
-  ['vista=detalle&piezas=type-45,type-26&paises=GBR,GBR&giro=-2.0&dist=0.9&sep=2.1', img('arsenal-huecos-detalle-type45-type26.jpg')],
-  ['vista=detalle&piezas=pzh-2000,caesar,puma&paises=DEU,FRA,DEU&giro=-2.25&dist=1.1&sep=2.1', img('arsenal-huecos-detalle-artilleria.jpg')],
-  ['vista=detalle&piezas=kc-390,a-29,fa-50&paises=BRA,BRA,KOR&giro=-2.4&dist=1.35&sep=2.3&elev=2.6', img('arsenal-huecos-detalle-aviones.jpg')],
+  ['vista=detalle&piezas=type-45,type-26&paises=GBR,GBR&giro=-2.0&dist=0.78&sep=1.6', img('arsenal-huecos-detalle-type45-type26.jpg')],
+  ['vista=detalle&piezas=pzh-2000,caesar,puma&paises=DEU,FRA,DEU&giro=-2.25&dist=1.05&sep=1.85', img('arsenal-huecos-detalle-artilleria.jpg')],
+  ['vista=detalle&piezas=kc-390,a-29,fa-50&paises=BRA,BRA,KOR&giro=-2.4&dist=1.0&sep=2.3&elev=2.6', img('arsenal-huecos-detalle-aviones.jpg')],
+  ['vista=detalle&piezas=caesar,sky-sabre,poprad&paises=FRA,GBR,POL&giro=-2.5&dist=1.05&sep=1.85', img('arsenal-huecos-detalle-camiones.jpg')],
+  ['vista=detalle&piezas=freccia,vbci,bushmaster&paises=ITA,FRA,AUS&giro=-2.45&dist=1.05&sep=1.85', img('arsenal-huecos-detalle-ruedas.jpg')],
+  ['vista=paises&pieza=m1-abrams&paises=SAU,EGY,POL,AUS&giro=-2.45&dist=1.1&sep=1.6', img('arsenal-huecos-detalle-abrams.jpg')],
 ];
 
 const navegador = await chromium.launch({

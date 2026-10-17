@@ -17,7 +17,8 @@
 // lo propio —el Al-Masmak saudí, el DTI-1 tailandés, el Nimr argelino— es menor o una licencia). Revisado en el banco
 // (scripts/arsenal-huecos, vista «detalle» con su país): F-15, Typhoon, Bradley, CAESAR y LAV saudíes salen con arena
 // y escarapela verde; F-16, Gripen, VT-4 y Stryker tailandeses, con su escarapela y bandera; Su-30, T-90M, BMP-3 y Fahd
-// argelinos, con arena y su escarapela. El Abrams saudí es la genérica `tanque` (color del bando, sin pintura de país).
+// argelinos, con arena y su escarapela. El Abrams (M1A2S saudí, M1A1 egipcio, kuwaití, iraquí y marroquí, M1A1 AIM
+// australiano, M1A2 SEPv3 polaco, M1A2T taiwanés) es la pieza m1-abrams: la geometría de `tanque` con su pintura y bandera.
 // Medidas: ficha pública del fabricante o de la fuerza armada (y su resumen en Wikipedia / Army Recognition / Naval
 // Technology). Lo que no se publica o varía entre fuentes va marcado «≈» o «estimado» en el comentario de cada pieza.
 import * as THREE from 'three';
@@ -26,6 +27,7 @@ import {KIT_TERRESTRE} from './armas-terrestres-paises';
 import {KIT_NAVAL, type CascoNaval, type KitNaval} from './armas-navales-paises';
 import {KIT_AVIONES, type SecAvion as Sec, type SecAlaAvion as SecAla} from './armas-aviones-occidente';
 import {animarRotores, KIT_AEREO, type PinturasAereo} from './armas-aereo-defensa';
+import {REALES} from './modelos-reales';
 
 export type ArmaHueco = {
   nombre: string;
@@ -47,7 +49,7 @@ const {memo, mat, poner, sub, cajaP, caja, perfil, sim, loft, encoger, tuboY, ci
   marca, tren, canon, visor, panoramico, lanzahumos, rws, escotilla, cesta, losetas, antena, faros, pilotos, cable, nueva, numero,
   guardabarros, rejillasMotor, faldones, ovalo, glacis, ametralladora, bota, cascoSovietico, bidon} = KIT_BLINDADOS;
 const {cuerpo, ejes, faldillas, trampilla, ventana, periscopios, autocanon, modulo, radarPlano, cabina, bastidor, guardabarrosEjes, tras, gato,
-  obusMontado, pala, torreVCI, detallesRuedas, camionLanzador} = KIT_TERRESTRE;
+  obusMontado, pala, torreVCI, detallesRuedas, camionLanzador, cromado} = KIT_TERRESTRE;
 
 /** Casco de cadenas «occidental» de VCI: inferior en cuña y superior con glacis; devuelve la cota del techo. */
 const cascoCadenas = (g: THREE.Object3D, M: Mats, clave: string, o: {yr: number; yf: number; cub: number; anchoInf: number; ancho: number;
@@ -68,6 +70,185 @@ const puertaTrasera = (g: THREE.Object3D, M: Mats, y: number, z0: number, w: num
   caja(g, M.pavon, 0.04, 0.06, 0.22, -w * 0.3, y - 0.07, z0 + h * 0.5);
 };
 
+// ── Detalle de segunda pasada: lo que separa una caja lisa de un blindado de verdad ──────────
+// Escotillas con bisagra y asa, periscopios, cofres atornillados, rejillas enmarcadas, ganchos de remolque, placas de
+// blindaje añadido, bocachas ranuradas y extractores de humos, llantas en las ruedas de rodaje; y para los de ruedas
+// y camiones, faros con aro, retrovisores en brazo, peldaños y patas de anclaje. Geometrías compartidas (memo) y los
+// materiales de la pieza: optimizar3d.ts los funde por material sin que cambie nada aquí.
+
+/** Gancho de remolque: orejeta atornillada y gancho en U con su pasador; `dir` = +1 a proa, −1 a popa. */
+const ganchos = (g: THREE.Object3D, M: Mats, x: number, y: number, z: number, dir: number) => {
+  const u = memo('ph-gancho', () => new THREE.TorusGeometry(0.075, 0.026, 6, 12, Math.PI).rotateY(Math.PI / 2));
+  for (const s of [-1, 1]) {
+    cajaP(g, M.pavon, 0.18, 0.12, 0.22, s * x, y, z - 0.11, 0, 0.2);
+    poner(g, u, M.acero, s * x, y + dir * 0.06, z - 0.02).rotation.z = dir > 0 ? 0 : Math.PI;
+    poner(g, cilX(0.022, 0.24, 6), M.acero, s * x, y + dir * 0.04, z - 0.02);
+  }
+};
+
+/** Cofre de equipo atornillado: caja con la tapa que vuela, bisagras por dentro y dos cierres de palanca por fuera. */
+const cofre = (g: THREE.Object3D, M: Mats, w: number, l: number, h: number, x: number, y: number, z: number, frente = false) => {
+  cajaP(g, M.pintura, w, l, h, x, y, z, 0, 0.08);
+  cajaP(g, M.pintura, w + 0.04, l + 0.04, 0.05, x, y, z + h, 0, 0.3);
+  const s = Math.sign(x) || 1;
+  for (const d of [-0.3, 0.3]) {
+    if (frente) {
+      caja(g, M.acero, 0.06, 0.03, 0.1, x + d * w, y + l / 2 + 0.012, z + h - 0.14);
+    } else {
+      caja(g, M.acero, 0.03, 0.06, 0.1, x + s * (w / 2 + 0.012), y + d * l, z + h - 0.14);
+      caja(g, M.pavon, 0.03, 0.12, 0.04, x - s * (w / 2 + 0.01), y + d * l, z + h - 0.02);
+    }
+  }
+};
+
+/** Rejilla de motor enmarcada: bastidor de pletina, lamas, travesaños y dos asas para levantarla. */
+const rejillaMarco = (g: THREE.Object3D, M: Mats, w: number, l: number, x: number, y: number, z: number) => {
+  cajaP(g, M.pavon, w + 0.08, l + 0.08, 0.03, x, y, z, 0, 0.2);
+  caja(g, M.rejilla, w, l, 0.02, x, y, z + 0.025);
+  for (let k = 1; k < 4; k++) caja(g, M.pavon, w, 0.025, 0.022, x, y - l / 2 + (k * l) / 4, z + 0.035);
+  for (const d of [-1, 1]) {
+    barra(g, M.acero, V(x - w * 0.18, y + d * l * 0.4, z + 0.07), V(x + w * 0.18, y + d * l * 0.4, z + 0.07), 0.012, 5);
+    for (const e of [-1, 1]) barra(g, M.acero, V(x + e * w * 0.18, y + d * l * 0.4, z + 0.03), V(x + e * w * 0.18, y + d * l * 0.4, z + 0.075), 0.012, 4);
+  }
+};
+
+/** Escotilla rectangular de techo: tapa con nervio, dos bisagras, asa y cerrojo. */
+const escotillaR = (g: THREE.Object3D, M: Mats, w: number, l: number, x: number, y: number, z: number) => {
+  cajaP(g, M.pintura, w + 0.08, l + 0.08, 0.04, x, y, z, 0, 0.25);
+  trampilla(g, M, w, l, x, y, z + 0.04);
+  caja(g, M.liso, w * 0.8, 0.05, 0.03, x, y, z + 0.09);
+  barra(g, M.acero, V(x - w * 0.15, y + l * 0.35, z + 0.14), V(x + w * 0.15, y + l * 0.35, z + 0.14), 0.013, 5);
+  caja(g, M.acero, 0.08, 0.05, 0.05, x + w * 0.38, y + l * 0.35, z + 0.09);
+};
+
+/** Periscopios en abanico delante de una escotilla (conductor): bloques de visión que miran a proa (`giro` = guiñada). */
+const periscopiosFrente = (g: THREE.Object3D, M: Mats, x: number, y: number, z: number, n = 3, giro = 0) => {
+  for (let i = 0; i < n; i++) {
+    const a = giro + (i - (n - 1) / 2) * 0.42;
+    const p = sub(g, x + Math.sin(-a) * 0.36, y + Math.cos(a) * 0.36, z, 0, 0, a);
+    cajaP(p, M.liso, 0.2, 0.12, 0.11, 0, 0, 0, 0, 0.2);
+    caja(p, M.vidrio, 0.15, 0.02, 0.055, 0, 0.065, 0.035);
+    caja(p, M.pavon, 0.22, 0.05, 0.02, 0, 0.05, 0.11);
+  }
+};
+
+/** Placa de blindaje añadido sobre una cara lateral (±x): placa gruesa con su marco de pernos (4 × 2). */
+const placaAdd = (g: THREE.Object3D, M: Mats, gr: number, l: number, h: number, x: number, y: number, z: number) => {
+  modulo(g, M, gr, l, h, x, y, z);
+  const s = Math.sign(x) || 1;
+  repetir(g, memo('ph-perno', () => cilX(0.02, 0.022, 6)), M.acero, [-0.12, 0.12].flatMap((a) => [-1, 1].map((b) =>
+    [x + s * (gr / 2 + 0.005), y + a * l, z + h / 2 + b * h * 0.36])));
+};
+
+/** Placa de blindaje de techo (MEXAS y similares): losa fina con cuatro pernos de cabeza grande. */
+const placaTecho = (g: THREE.Object3D, M: Mats, w: number, l: number, x: number, y: number, z: number) => {
+  cajaP(g, M.pintura, w, l, 0.06, x, y, z, 0, 0.3);
+  repetir(g, memo('ph-pernoT', () => cilZ(0.03, 0.028, 0.03, 6)), M.acero, [-1, 1].flatMap((a) => [-1, 1].map((b) =>
+    [x + a * w * 0.4, y + b * l * 0.4, z + 0.06])));
+};
+
+/** Bocacha ranurada (freno de boca) al final de un tubo de radio r a lo largo de y: manguito y tres lumbreras por lado. */
+const bocacha = (g: THREE.Object3D, M: Mats, y: number, r: number, largo = r * 7) => {
+  poner(g, tuboY(`ph-bocacha${r}|${largo}`, [[0, r * 1.05], [0.01, r * 1.7], [largo, r * 1.7], [largo + 0.01, r * 1.25], [largo + 0.02, r * 0.7]], 14),
+    M.acero, 0, y, 0);
+  const lum: number[][] = [];
+  for (let k = 0; k < 3; k++) for (const s of [-1, 1]) lum.push([s * r * 1.62, y + largo * (0.22 + k * 0.26), 0]);
+  repetir(g, memo(`ph-lumbrera${r}|${largo}`, () => new THREE.BoxGeometry(r * 0.5, largo * 0.15, r * 1.6)), M.negro, lum);
+};
+
+/** Extractor de humos (evacuador): manguito abombado en el tubo, de y a y + largo. */
+const extractor = (g: THREE.Object3D, M: Mats, y: number, r: number, largo: number, m?: THREE.Material) =>
+  poner(g, tuboY(`ph-extractor${r}|${largo}`, [[0, r * 1.02], [largo * 0.18, r * 1.65], [largo * 0.82, r * 1.65], [largo, r * 1.02]], 16),
+    m ?? M.liso, 0, y, 0);
+
+/**
+ * Boca de un cañón automático (`largo`, radio r, a lo largo de y desde el muñón): freno de boca ranurado al final y
+ * manguito abombado hacia la mitad (el evacuador de humos de los de tubo largo; en el Mk44 y el MK30-2, el anillo de
+ * la espoleta programable, que se ve igual).
+ */
+const bocaVCI = (c: THREE.Object3D, M: Mats, largo: number, r: number) => {
+  bocacha(c, M, largo - 0.3, r, 0.3);
+  extractor(c, M, largo * 0.52, r * 1.05, 0.34, M.pavon);
+};
+
+/** Pernos de las losas de blindaje añadido que ya están puestas (cara exterior en x, centradas en y, de z0 a z1). */
+const pernosLosa = (g: THREE.Object3D, M: Mats, x: number, ys: number[], l: number, z0: number, z1: number) => {
+  const s = Math.sign(x) || 1;
+  const p: number[][] = [];
+  for (const y of ys) for (const a of [-0.4, 0, 0.4]) for (const z of [z0 + 0.1, z1 - 0.1]) p.push([x + s * 0.008, y + a * l, z]);
+  repetir(g, memo('ph-pernoL', () => cilX(0.028, 0.03, 6)), M.acero, p);
+};
+
+/** Lumbreras del freno de boca de doble deflector del kit (canon con freno): huecos negros entre los deflectores. */
+const lumbreras = (c: THREE.Object3D, M: Mats, largo: number, r: number) => {
+  for (const s of [-1, 1]) caja(c, M.negro, r * 0.3, 0.11, r * 2.0, s * r * 1.62, largo - 0.42, -r);
+};
+
+/**
+ * Tren de cadenas con llantas: el tren del kit (banda de goma, plato y buje en cada rueda) y, además, el aro de acero
+ * de la llanta en la cara exterior de cada rueda de rodaje y la corona de tornillos del cubo.
+ */
+const trenLlantas = (g: THREE.Object3D, M: Mats, cfg: Parameters<typeof tren>[2]) => {
+  tren(g, M, cfg);
+  const aros: number[][] = [];
+  const tuercas: number[][] = [];
+  for (const s of [-1, 1]) for (const [y, z, r] of cfg.ruedas) {
+    const x = s * (cfg.x + cfg.ancho / 2 + 0.006);
+    aros.push([x, y, z, 0, 0, r]);
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2;
+      tuercas.push([x + s * 0.01, y + Math.cos(a) * r * 0.36, z + Math.sin(a) * r * 0.36]);
+    }
+  }
+  repetir(g, memo('ph-llanta', () => new THREE.TorusGeometry(0.84, 0.05, 5, 24).rotateY(Math.PI / 2)), M.acero, aros);
+  repetir(g, memo('ph-tuercaR', () => cilX(0.022, 0.04, 6)), M.acero, tuercas);
+};
+
+/** Faro con aro: carcasa, aro cromado, vidrio y rejilla de protección, mirando a +y (o −y si `atras`). */
+const faroAro = (g: THREE.Object3D, M: Mats, x: number, y: number, z: number, r = 0.1) => {
+  poner(g, cilY(r * 1.25, 0.1, 16), M.pavon, x, y, z);
+  poner(g, memo(`ph-aroFaro${r}`, () => new THREE.TorusGeometry(r * 1.1, r * 0.16, 6, 18).rotateX(Math.PI / 2)), cromado(), x, y + 0.05, z);
+  poner(g, cilY(r * 0.95, 0.03, 16), M.faro, x, y + 0.05, z);
+  for (const dx of [-0.5, 0, 0.5]) caja(g, M.negro, 0.012, 0.012, r * 2.2, x + dx * r, y + 0.085, z - r * 1.1);
+};
+
+/** Retrovisor de camión: brazo tubular desde el montante y espejo grande con el pequeño debajo. `s` = lado (±1). */
+const espejo = (g: THREE.Object3D, M: Mats, s: number, x: number, y: number, z: number) => {
+  const b = V(x + s * 0.32, y + 0.08, z + 0.05);
+  barra(g, M.negro, V(x, y, z), b, 0.016, 5);
+  barra(g, M.negro, V(x, y, z - 0.35), V(b.x, b.y, b.z - 0.38), 0.014, 5);
+  cajaP(g, M.negro, 0.07, 0.12, 0.34, b.x + s * 0.03, b.y, b.z - 0.36, 0, 0.2);
+  caja(g, M.vidrio, 0.008, 0.09, 0.28, b.x + s * 0.03, b.y - 0.062, b.z - 0.33);
+  cajaP(g, M.negro, 0.06, 0.12, 0.14, b.x + s * 0.04, b.y, b.z - 0.56, 0, 0.2);
+};
+
+/** Peldaños de acceso (chapa estriada en dos alturas con su larguero) y asidero vertical al lado. */
+const peldanos = (g: THREE.Object3D, M: Mats, x: number, y: number, z: number, n = 2, asidero = 0.7) => {
+  const s = Math.sign(x) || 1;
+  for (let k = 0; k < n; k++) cajaP(g, M.acero, 0.26, 0.38, 0.03, x, y, z - 0.08 - k * 0.32, 0, 0.2);
+  for (const d of [-0.2, 0.2]) caja(g, M.pavon, 0.24, 0.025, n * 0.32 + 0.05, x, y + d, z - 0.08 - (n - 0.6) * 0.32);
+  if (asidero) barra(g, M.acero, V(x + s * 0.13, y + 0.26, z + 0.15), V(x + s * 0.13, y + 0.26, z + 0.15 + asidero), 0.015, 6);
+};
+
+/** Pata de anclaje plegada (estabilizador recogido): cilindro con su vástago y la zapata, atornillado al costado. */
+const pataPlegada = (g: THREE.Object3D, M: Mats, x: number, y: number, z: number, alto = 0.75) => {
+  const s = Math.sign(x) || 1;
+  cajaP(g, M.pavon, 0.16, 0.3, 0.2, x - s * 0.08, y, z - 0.1, 0, 0.15);
+  poner(g, cilZ(0.075, 0.075, alto, 12), M.liso, x, y, z - alto);
+  poner(g, cilZ(0.045, 0.045, 0.22, 10), cromado(), x, y, z - alto - 0.18);
+  poner(g, cilZ(0.17, 0.15, 0.06, 14), M.pavon, x, y, z - alto - 0.24);
+  for (const d of [-0.04, 0.04]) barra(g, M.negro, V(x + s * 0.06, y + d, z - 0.15), V(x + s * 0.08, y + d, z - alto + 0.1), 0.01, 4);
+};
+
+/** Válvula de inflado central (CTIS) en el cubo de cada rueda: racor giratorio y latiguillo hacia el casco. */
+const ctis = (g: THREE.Object3D, M: Mats, ys: number[], R: number, via: number, ancho: number) => {
+  for (const y of ys) for (const s of [-1, 1]) {
+    const x = s * (via + ancho * 0.5 + 0.02);
+    poner(g, cilX(0.05, 0.06, 8), M.acero, x, y, R);
+    barra(g, M.negro, V(x, y, R), V(x - s * 0.05, y + 0.12, R + R * 0.62), 0.012, 4);
+  }
+};
+
 /**
  * Ajax (General Dynamics UK), vehículo de exploración del Ejército británico sobre casco ASCOD 2. ≈ 7,62 m, ≈ 3,35 m de
  * ancho, ≈ 3,0 m de alto (GDUK; redondeado: 38–42 t). Siete ruedas de rodaje y motriz delante, casco alto con módulos
@@ -77,19 +258,27 @@ const puertaTrasera = (g: THREE.Object3D, M: Mats, y: number, z0: number, w: num
 const ajax = (pais: string) => {
   const g = new THREE.Group();
   const M = materiales(pais);
-  tren(g, M, {x: 1.38, ancho: 0.55, ruedas: Array.from({length: 7}, (_, i) => [-2.55 + i * 0.8, 0.42, 0.32] as Rueda3),
+  trenLlantas(g, M, {x: 1.38, ancho: 0.55, ruedas: Array.from({length: 7}, (_, i) => [-2.55 + i * 0.8, 0.42, 0.32] as Rueda3),
     motriz: [3.05, 0.78, 0.29], tensora: [-3.25, 0.66, 0.29], rodillos: [[-1.8, 1.0, 0.07], [0.1, 1.02, 0.07], [2.0, 1.0, 0.07]], paso: 0.15});
   const cub = cascoCadenas(g, M, 'ajax', {yr: -3.55, yf: 3.6, cub: 2.12, anchoInf: 2.2, ancho: 3.2, zg: 1.12, yg: 1.85, nariz: 1.36});
   faldones(g, M, {x: 1.64, y0: -3.45, y1: 3.4, z0: 0.6, z1: 1.45, n: 7, pesados: 7, grueso: 0.09, tornillos: true});
-  rejillasMotor(g, M, 2.15, 2.95, 1.85, 1.6, 1);
-  escotilla(g, M, -0.75, 2.05, 1.95, 0.27, 3);
+  // Glacis: rejillas del motor (delante a la derecha), escotilla del conductor a la izquierda con sus periscopios;
+  // ganchos, escotilla de techo trasera y la puerta trasera.
+  const gl = glacis(g, 3.64, 1.36, 1.85, 2.12);
+  rejillaMarco(gl.s, M, 1.0, 0.9, 0.72, 0.2, 0.0);
+  rejillaMarco(gl.s, M, 0.5, 0.4, 0.72, -0.55, 0.0);
+  periscopiosFrente(gl.s, M, -0.75, -0.6, 0.02, 3);
+  escotilla(g, M, -0.75, 2.05, 1.95, 0.27, 0);
+  ganchos(g, M, 0.85, 3.65, 1.08, 1);
+  ganchos(g, M, 0.85, -3.58, 0.85, -1);
+  escotillaR(g, M, 0.7, 0.7, 0, -2.75, 2.12);
   puertaTrasera(g, M, -3.56, 0.6, 1.25, 1.2);
   faros(g, M, 1.2, 3.58, 1.25);
   pilotos(g, M, 1.4, -3.57, 1.85);
   guardabarros(g, M, 1.38, 3.42, 1.15, 0.56, 0.42, 0.4);
   for (const s of [-1, 1]) {
     cable(g, M, s * 1.5, -3.0, -0.8, cub + 0.02);
-    cajaP(g, M.pintura, 0.36, 1.6, 0.42, s * 1.42, -2.55, cub, 0, 0.1);
+    cofre(g, M, 0.36, 1.6, 0.42, s * 1.42, -2.55, cub);
     marca(g, pais, numero('ajax', pais), s, s * 1.69, -2.4, 1.2, 0.2);
   }
   const t = torreVCI(g, M, 'ajax', {y: -0.45, z: cub, yf: 1.25, yr: -1.55, w: 1.28, h: 0.82, cuna: 0.42, largo: 2.85, r: 0.052, freno: false,
@@ -97,6 +286,10 @@ const ajax = (pais: string) => {
   // CT40: camisa gruesa hasta media caña (el cañón telescópico es de calibre grueso y sin freno).
   const cam = sub(t, 0, 1.2, 0.36);
   poner(cam, tuboY('ph-ct40', [[0.1, 0.12], [1.15, 0.11], [1.2, 0.075], [2.6, 0.07], [2.62, 0.082], [2.85, 0.08], [2.86, 0.05]], 14), M.pavon);
+  // Manguito de boca y anillo del tubo (el CT40 no lleva freno de boca de lumbreras grandes: lo marca el manguito).
+  bocacha(cam, M, 2.6, 0.05, 0.26);
+  extractor(cam, M, 1.7, 0.072, 0.32, M.pavon);
+  placaTecho(t, M, 1.2, 0.7, 0, -0.95, 0.82);
   // Visor Orion del tirador: caja alta a la derecha, con dos ventanas y capuchón.
   visor(t, M, 0.62, 0.62, 0.52, 0.62, 0.35, 0.8, 2);
   cajaP(t, M.pintura, 1.6, 0.5, 0.3, 0, -1.7, 0.2, 0, 0.1);
@@ -115,7 +308,7 @@ const ajax = (pais: string) => {
 const puma = (pais: string) => {
   const g = new THREE.Group();
   const M = materiales(pais);
-  tren(g, M, {x: 1.42, ancho: 0.52, ruedas: Array.from({length: 6}, (_, i) => [-2.25 + i * 0.9, 0.45, 0.35] as Rueda3),
+  trenLlantas(g, M, {x: 1.42, ancho: 0.52, ruedas: Array.from({length: 6}, (_, i) => [-2.25 + i * 0.9, 0.45, 0.35] as Rueda3),
     motriz: [2.85, 0.84, 0.3], tensora: [-3.0, 0.7, 0.3], rodillos: [[-1.6, 1.04, 0.07], [0.2, 1.06, 0.07], [1.9, 1.04, 0.07]], paso: 0.11,
     grosor: 0.07});
   const cub = cascoCadenas(g, M, 'puma', {yr: -3.4, yf: 3.35, cub: 2.2, anchoInf: 2.3, ancho: 3.0, zg: 1.18, yg: 1.55, nariz: 1.45});
@@ -127,8 +320,20 @@ const puma = (pais: string) => {
     marca(g, pais, numero('puma', pais), s, s * 1.945, -1.4, 1.2, 0.24);
   }
   cajaP(g, M.pintura, 3.5, 0.6, 0.42, 0, 3.0, 1.2, 1.2, 0.08);
-  rejillasMotor(g, M, 1.9, 2.8, 2.05, 1.5, 1);
-  escotilla(g, M, -0.8, 2.0, 2.0, 0.27, 3);
+  for (const s of [-1, 1]) pernosLosa(g, M, s * 1.94, [2.4, 0.75, -0.9, -2.55], 1.6, 0.62, 1.6);
+  // Glacis: rejillas del motor (delante a la derecha) y la escotilla del conductor a la izquierda con sus periscopios;
+  // ganchos a proa y popa, escotillas de techo y cofres en la popa.
+  const gl = glacis(g, 3.39, 1.45, 1.55, 2.2);
+  rejillaMarco(gl.s, M, 1.0, 0.9, 0.72, 0.15, 0.0);
+  rejillaMarco(gl.s, M, 0.5, 0.35, 0.72, -0.55, 0.0);
+  periscopiosFrente(gl.s, M, -0.8, -0.55, 0.02, 3);
+  escotilla(g, M, -0.8, 2.0, 2.0, 0.27, 0);
+  ganchos(g, M, 0.9, 3.42, 1.15, 1);
+  ganchos(g, M, 0.9, -3.43, 0.88, -1);
+  for (const s of [-1, 1]) {
+    escotillaR(g, M, 0.6, 0.8, s * 0.6, -2.55, cub);
+    cofre(g, M, 0.5, 0.32, 0.3, s * 1.15, -3.2, cub, true);
+  }
   puertaTrasera(g, M, -3.41, 0.62, 1.3, 1.3);
   faros(g, M, 1.4, 3.32, 1.4);
   pilotos(g, M, 1.5, -3.42, 1.9);
@@ -139,6 +344,8 @@ const puma = (pais: string) => {
   const c = sub(t, 0, 0.95, 0.24);
   cajaP(c, M.pintura, 0.46, 0.8, 0.36, 0, -0.1, -0.18, 0, 0.1);
   autocanon(c, M, 'puma', 3.2, 0.036, true);
+  bocaVCI(c, M, 3.2, 0.036);
+  placaTecho(t, M, 1.3, 0.6, 0, -0.95, 0.5);
   const sp = sub(t, -1.12, -0.35, 0.3);
   cajaP(sp, M.pintura, 0.36, 1.5, 0.44, 0, 0, 0, 0, 0.1);
   for (const dz of [0.11, 0.33]) poner(sp, cilY(0.065, 0.02, 12), M.negro, 0, 0.76, dz);
@@ -161,13 +368,23 @@ const puma = (pais: string) => {
 const pzh2000 = (pais: string) => {
   const g = new THREE.Group();
   const M = materiales(pais);
-  tren(g, M, {x: 1.45, ancho: 0.55, ruedas: Array.from({length: 7}, (_, i) => [-2.95 + i * 0.93, 0.44, 0.33] as Rueda3),
+  trenLlantas(g, M, {x: 1.45, ancho: 0.55, ruedas: Array.from({length: 7}, (_, i) => [-2.95 + i * 0.93, 0.44, 0.33] as Rueda3),
     motriz: [3.5, 0.8, 0.3], tensora: [-3.7, 0.66, 0.3], rodillos: [[-2.2, 1.0, 0.075], [0.0, 1.02, 0.075], [2.2, 1.0, 0.075]], paso: 0.16});
   cascoCadenas(g, M, 'pzh', {yr: -3.95, yf: 3.92, cub: 1.62, anchoInf: 2.3, ancho: 3.3, zg: 1.1, yg: 2.5, nariz: 1.25});
   faldones(g, M, {x: 1.7, y0: -3.85, y1: 3.75, z0: 0.62, z1: 1.38, n: 7, pesados: 0, fino: 0.05});
-  rejillasMotor(g, M, 2.35, 3.3, 1.5, 1.8, 1);
-  escotilla(g, M, 0.8, 2.75, 1.45, 0.28, 3);
+  // Glacis: rejillas del motor (delante a la izquierda) enmarcadas, escotilla del conductor a la derecha con sus tres
+  // periscopios, ganchos de remolque a proa y popa, pilotos y la puerta trasera de la tripulación bajo el voladizo.
+  const gl = glacis(g, 3.96, 1.25, 2.5, 1.62);
+  rejillaMarco(gl.s, M, 1.1, 0.75, -0.62, 0.05, 0.0);
+  rejillaMarco(gl.s, M, 0.5, 0.4, -0.62, -0.62, 0.0);
+  periscopiosFrente(gl.s, M, 0.8, -0.5, 0.02, 3);
+  escotilla(g, M, 0.8, 2.75, 1.45, 0.28, 0);
   faros(g, M, 1.25, 3.9, 1.18);
+  ganchos(g, M, 0.95, 3.97, 0.98, 1);
+  ganchos(g, M, 0.95, -3.98, 0.82, -1);
+  pilotos(g, M, 1.4, -3.97, 1.3);
+  puertaTrasera(g, M, -3.97, 0.7, 1.0, 0.75);
+  for (const s of [-1, 1]) cable(g, M, s * 1.66, -3.2, 1.6, 1.25);
   guardabarros(g, M, 1.45, 3.75, 1.15, 0.58, 0.42, 0.42);
   // Soporte de viaje del tubo, abatido sobre el glacis.
   for (const s of [-1, 1]) barra(g, M.liso, V(s * 0.4, 3.05, 1.35), V(s * 0.13, 3.35, 1.86), 0.05);
@@ -178,8 +395,20 @@ const pzh2000 = (pais: string) => {
   const r1 = sim([[0, 1.45], [1.42, 1.45], [1.55, 1.2], [1.58, -2.5], [1.45, -2.68], [0, -2.68]]);
   poner(t, loft('ph-pzh-torre', [encoger(r0, 0.97, 0.98), r0, r1], [0, 0.14, 1.58]), M.pintura);
   for (const s of [-1, 1]) {
-    cajaP(t, M.pintura, 0.24, 1.6, 0.42, s * 1.74, -1.4, 0.75, 0, 0.12);
+    cofre(t, M, 0.24, 1.6, 0.42, s * 1.74, -1.4, 0.75);
     caja(t, M.liso, 0.03, 0.9, 0.85, s * 1.635, 0.3, 0.3);
+    // Puerta lateral de la torre: bisagras y manilla; placas de blindaje de techo con sus pernos.
+    for (const z of [0.42, 0.98]) cajaP(t, M.pavon, 0.05, 0.1, 0.12, s * 1.655, 0.72, z, 0, 0.2);
+    caja(t, M.acero, 0.03, 0.14, 0.04, s * 1.66, -0.05, 0.7);
+    placaTecho(t, M, 1.0, 0.62, s * 0.78, 0.48, 1.58);
+    placaTecho(t, M, 1.0, 1.0, s * 0.75, -1.8, 1.58);
+    // Asideros a lo largo de los costados y del frente de la torre, y el cofre de herramientas en la mejilla.
+    for (const y of [-0.5, -2.2]) {
+      barra(t, M.acero, V(s * 1.64, y - 0.3, 1.32), V(s * 1.64, y + 0.3, 1.32), 0.016, 5);
+      for (const d of [-0.3, 0.3]) barra(t, M.acero, V(s * 1.6, y + d, 1.32), V(s * 1.645, y + d, 1.32), 0.016, 4);
+    }
+    barra(t, M.acero, V(s * 0.9, 1.53, 1.25), V(s * 1.3, 1.53, 1.25), 0.016, 5);
+    cofre(t, M, 0.55, 0.3, 0.38, s * 1.05, 2.15, 0.02, true);
     lanzahumos(t, M, s * 1.45, 1.85, 1.15, 4, s * -0.1, s * -0.6, 0.4);
     marca(t, pais, numero('pzh2000', pais), s, s * 1.645, -0.8, 0.7, 0.26);
   }
@@ -215,7 +444,7 @@ const pzh2000 = (pais: string) => {
 const k21 = (pais: string) => {
   const g = new THREE.Group();
   const M = materiales(pais);
-  tren(g, M, {x: 1.35, ancho: 0.5, ruedas: Array.from({length: 6}, (_, i) => [-2.2 + i * 0.86, 0.42, 0.32] as Rueda3),
+  trenLlantas(g, M, {x: 1.35, ancho: 0.5, ruedas: Array.from({length: 6}, (_, i) => [-2.2 + i * 0.86, 0.42, 0.32] as Rueda3),
     motriz: [2.75, 0.78, 0.28], tensora: [-2.95, 0.64, 0.28], rodillos: [[-1.5, 0.98, 0.07], [0.1, 1.0, 0.07], [1.7, 0.98, 0.07]], paso: 0.15});
   const cub = cascoCadenas(g, M, 'k21', {yr: -3.3, yf: 3.3, cub: 1.9, anchoInf: 2.15, ancho: 3.1, zg: 1.1, yg: 1.6, nariz: 1.3});
   // Flotadores: faldones gruesos y lisos a toda la longitud.
@@ -223,8 +452,11 @@ const k21 = (pais: string) => {
     cajaP(g, M.pintura, 0.2, 6.3, 0.78, s * 1.62, -0.05, 0.62, 1.3, 0.25);
     marca(g, pais, numero('k21', pais), s, s * 1.725, -1.6, 1.0, 0.22);
   }
-  rejillasMotor(g, M, 2.0, 2.8, 1.72, 1.4, 1);
+  rejillaMarco(g, M, 0.85, 0.7, 0.85, 1.15, 1.9);
   escotilla(g, M, -0.75, 1.95, 1.75, 0.27, 3);
+  ganchos(g, M, 0.85, 3.34, 1.02, 1);
+  ganchos(g, M, 0.85, -3.33, 0.82, -1);
+  for (const s of [-1, 1]) cofre(g, M, 0.4, 0.9, 0.3, s * 1.25, -1.75, 1.9);
   puertaTrasera(g, M, -3.31, 0.6, 1.25, 1.1);
   for (const s of [-1, 1]) trampilla(g, M, 0.6, 0.9, s * 0.45, -2.5, cub);
   faros(g, M, 1.15, 3.3, 1.22);
@@ -233,6 +465,8 @@ const k21 = (pais: string) => {
   const gl = glacis(g, 3.25, 1.3, 1.65, 1.88);
   cajaP(gl.s, M.pintura, 2.6, gl.largo * 0.8, 0.06, 0, 0.0, 0.04, 0, 0.1);
   const t = torreVCI(g, M, 'k21', {y: -0.4, z: cub, yf: 1.1, yr: -1.4, w: 1.08, h: 0.72, cuna: 0.38, largo: 3.0, r: 0.045, humos: 4});
+  bocaVCI(sub(t, 0, 1.04, 0.324), M, 3.0, 0.045);
+  for (const s of [-1, 1]) placaAdd(t, M, 0.06, 0.8, 0.4, s * 1.1, -0.2, 0.12);
   const cam = sub(t, 0, 1.0, 0.32);
   poner(cam, tuboY('ph-k21-camisa', [[0.4, 0.095], [1.75, 0.095], [1.77, 0.065]], 14), M.pavon);
   const ml = sub(t, 1.2, -0.5, 0.25);
@@ -251,14 +485,20 @@ const k21 = (pais: string) => {
 const borsuk = (pais: string) => {
   const g = new THREE.Group();
   const M = materiales(pais);
-  tren(g, M, {x: 1.42, ancho: 0.53, ruedas: Array.from({length: 6}, (_, i) => [-2.45 + i * 0.94, 0.44, 0.34] as Rueda3),
+  trenLlantas(g, M, {x: 1.42, ancho: 0.53, ruedas: Array.from({length: 6}, (_, i) => [-2.45 + i * 0.94, 0.44, 0.34] as Rueda3),
     motriz: [3.05, 0.82, 0.3], tensora: [-3.25, 0.68, 0.3], rodillos: [[-1.7, 1.02, 0.07], [0.2, 1.04, 0.07], [2.0, 1.02, 0.07]], paso: 0.15});
   const cub = cascoCadenas(g, M, 'borsuk', {yr: -3.7, yf: 3.7, cub: 2.22, anchoInf: 2.25, ancho: 3.35, zg: 1.2, yg: 1.95, nariz: 1.42});
   faldones(g, M, {x: 1.7, y0: -3.6, y1: 3.5, z0: 0.62, z1: 1.5, n: 6, pesados: 6, grueso: 0.1});
   const gl = glacis(g, 3.72, 1.42, 1.95, 2.22);
   cajaP(gl.s, M.pintura, 2.9, gl.largo * 0.85, 0.06, 0, 0.02, 0.04, 0, 0.1);
-  rejillasMotor(g, M, 2.25, 3.1, 1.95, 1.4, 1);
+  rejillaMarco(g, M, 0.9, 1.0, 0.9, 1.25, 2.22);
   escotilla(g, M, -0.8, 2.15, 2.05, 0.27, 3);
+  ganchos(g, M, 0.9, 3.74, 1.1, 1);
+  ganchos(g, M, 0.9, -3.73, 0.88, -1);
+  for (const s of [-1, 1]) {
+    escotillaR(g, M, 0.6, 0.75, s * 0.6, -2.7, 2.22);
+    cofre(g, M, 0.45, 0.32, 0.3, s * 1.2, -3.35, 2.22, true);
+  }
   puertaTrasera(g, M, -3.71, 0.62, 1.35, 1.3);
   faros(g, M, 1.25, 3.68, 1.3);
   pilotos(g, M, 1.45, -3.72, 1.95);
@@ -274,6 +514,8 @@ const borsuk = (pais: string) => {
   const c = sub(t, 0, 0.9, 0.28);
   cajaP(c, M.pintura, 0.4, 0.3, 0.3, 0, 0.05, -0.15, 0, 0.12);
   autocanon(c, M, 'borsuk', 3.1, 0.036, true);
+  bocaVCI(c, M, 3.1, 0.036);
+  placaTecho(t, M, 1.1, 0.6, 0, -0.75, 0.52);
   const sp = sub(t, -0.95, -0.2, 0.25);
   cajaP(sp, M.pintura, 0.34, 1.3, 0.4, 0, 0, 0, 0, 0.1);
   for (const dz of [0.1, 0.3]) poner(sp, cilY(0.06, 0.02, 12), M.negro, 0, 0.66, dz);
@@ -293,12 +535,16 @@ const borsuk = (pais: string) => {
 const bionix = (pais: string) => {
   const g = new THREE.Group();
   const M = materiales(pais);
-  tren(g, M, {x: 1.12, ancho: 0.46, ruedas: Array.from({length: 5}, (_, i) => [-2.15 + i * 1.03, 0.4, 0.33] as Rueda3),
+  trenLlantas(g, M, {x: 1.12, ancho: 0.46, ruedas: Array.from({length: 5}, (_, i) => [-2.15 + i * 1.03, 0.4, 0.33] as Rueda3),
     motriz: [2.7, 0.74, 0.27], tensora: [-2.95, 0.62, 0.27], rodillos: [[-1.2, 0.96, 0.07], [1.2, 0.96, 0.07]], paso: 0.15});
   const cub = cascoCadenas(g, M, 'bionix', {yr: -3.25, yf: 3.3, cub: 1.72, anchoInf: 1.8, ancho: 2.62, zg: 1.02, yg: 1.85, nariz: 1.2});
   for (const s of [-1, 1]) for (let k = 0; k < 5; k++) modulo(g, M, 0.08, 1.2, 0.62, s * 1.35, 2.5 - k * 1.25, 0.6);
-  rejillasMotor(g, M, 2.0, 2.85, 1.55, 1.2, 1);
-  escotilla(g, M, -0.6, 2.2, 1.55, 0.26, 3);
+  const gl = glacis(g, 3.34, 1.2, 1.85, 1.72);
+  rejillaMarco(gl.s, M, 0.8, 0.8, 0.6, 0.1, 0.0);
+  periscopiosFrente(gl.s, M, -0.6, -0.45, 0.02, 3);
+  escotilla(g, M, -0.6, 2.2, 1.55, 0.26, 0);
+  ganchos(g, M, 0.75, 3.35, 0.95, 1);
+  ganchos(g, M, 0.75, -3.27, 0.8, -1);
   puertaTrasera(g, M, -3.26, 0.6, 1.1, 1.0);
   for (const s of [-1, 1]) trampilla(g, M, 0.55, 0.85, s * 0.42, -2.45, cub);
   faros(g, M, 1.0, 3.28, 1.12);
@@ -306,6 +552,8 @@ const bionix = (pais: string) => {
   guardabarros(g, M, 1.12, 3.15, 1.05, 0.48, 0.38, 0.4);
   const t = torreVCI(g, M, 'bionix', {y: -0.3, z: cub, yf: 0.95, yr: -1.25, w: 0.98, h: 0.68, cuna: 0.35, largo: 2.6, r: 0.034, humos: 4});
   cesta(t, M, 1.4, 0.3, 0.25, 0, -1.4, 0.2, 51);
+  bocaVCI(sub(t, 0, 0.89, 0.306), M, 2.6, 0.034);
+  for (const s of [-1, 1]) placaAdd(t, M, 0.06, 0.7, 0.36, s * 1.0, -0.3, 0.12);
   for (const s of [-1, 1]) marca(g, pais, numero('bionix', pais), s, s * 1.4, -1.9, 1.0, 0.2);
   antena(g, M, 1.05, -2.9, cub, 2.0);
   return normalizar(g, {torre: true});
@@ -320,13 +568,19 @@ const bionix = (pais: string) => {
 const hunterAfv = (pais: string) => {
   const g = new THREE.Group();
   const M = materiales(pais);
-  tren(g, M, {x: 1.32, ancho: 0.5, ruedas: Array.from({length: 6}, (_, i) => [-2.25 + i * 0.86, 0.43, 0.33] as Rueda3),
+  trenLlantas(g, M, {x: 1.32, ancho: 0.5, ruedas: Array.from({length: 6}, (_, i) => [-2.25 + i * 0.86, 0.43, 0.33] as Rueda3),
     motriz: [2.8, 0.8, 0.29], tensora: [-2.95, 0.66, 0.29], rodillos: [[-1.5, 1.0, 0.07], [0.2, 1.02, 0.07], [1.85, 1.0, 0.07]], paso: 0.11,
     grosor: 0.07});
   const cub = cascoCadenas(g, M, 'hunterafv', {yr: -3.35, yf: 3.4, cub: 2.15, anchoInf: 2.1, ancho: 3.1, zg: 1.15, yg: 1.7, nariz: 1.42});
   for (const s of [-1, 1]) for (let k = 0; k < 5; k++) modulo(g, M, 0.1, 1.25, 0.88, s * 1.6, 2.55 - k * 1.3, 0.6);
-  rejillasMotor(g, M, 1.9, 2.75, 1.95, 1.4, 1);
-  escotilla(g, M, -0.75, 1.95, 2.0, 0.27, 3);
+  const gl = glacis(g, 3.44, 1.42, 1.7, 2.15);
+  rejillaMarco(gl.s, M, 0.95, 0.85, 0.7, 0.15, 0.0);
+  rejillaMarco(gl.s, M, 0.5, 0.35, 0.7, -0.6, 0.0);
+  periscopiosFrente(gl.s, M, -0.75, -0.55, 0.02, 3);
+  escotilla(g, M, -0.75, 1.95, 2.0, 0.27, 0);
+  ganchos(g, M, 0.85, 3.45, 1.1, 1);
+  ganchos(g, M, 0.85, -3.38, 0.86, -1);
+  for (const s of [-1, 1]) escotillaR(g, M, 0.6, 0.75, s * 0.6, -2.6, cub);
   puertaTrasera(g, M, -3.36, 0.62, 1.3, 1.3);
   faros(g, M, 1.2, 3.38, 1.32);
   pilotos(g, M, 1.4, -3.37, 1.9);
@@ -336,6 +590,8 @@ const hunterAfv = (pais: string) => {
   const c = sub(t, 0, 0.85, 0.27);
   cajaP(c, M.pintura, 0.4, 0.32, 0.3, 0, 0.05, -0.15, 0, 0.12);
   autocanon(c, M, 'ut30', 3.0, 0.036, true);
+  bocaVCI(c, M, 3.0, 0.036);
+  placaTecho(t, M, 1.0, 0.55, 0, -0.75, 0.5);
   for (const s of [-1, 1]) {
     const sp = sub(t, s * 0.95, -0.25, 0.22);
     cajaP(sp, M.pintura, 0.24, 1.3, 0.26, 0, 0, 0, 0, 0.1);
@@ -358,12 +614,19 @@ const hunterAfv = (pais: string) => {
 const ramses2 = (pais: string) => {
   const g = new THREE.Group();
   const M = materiales(pais);
-  tren(g, M, {x: 1.32, ancho: 0.58, ruedas: Array.from({length: 6}, (_, i) => [-2.25 + i * 0.84, 0.42, 0.33] as Rueda3),
+  trenLlantas(g, M, {x: 1.32, ancho: 0.58, ruedas: Array.from({length: 6}, (_, i) => [-2.25 + i * 0.84, 0.42, 0.33] as Rueda3),
     motriz: [-3.05, 0.68, 0.3], tensora: [2.9, 0.58, 0.28], rodillos: [[-1.7, 0.95, 0.075], [0.0, 0.97, 0.075], [1.7, 0.95, 0.075]],
     paso: 0.16});
   cascoSovietico(g, M, 'ramses', -3.25, 3.25, 1.4);
   faldones(g, M, {x: 1.6, y0: -3.1, y1: 3.0, z0: 0.66, z1: 1.08, n: 6, pesados: 0, fino: 0.04});
   for (const s of [-1, 1]) bidon(g, M, s * 0.55, -3.5, 1.15);
+  // Escotilla del conductor con su periscopio en el glacis, ganchos de remolque y cable en el costado.
+  const gl = glacis(g, 3.27, 0.92, 1.7, 1.4);
+  escotilla(gl.s, M, 0, -0.45, 0.0, 0.26, 0);
+  periscopiosFrente(gl.s, M, 0, -0.45, 0.02, 1);
+  ganchos(g, M, 0.75, 3.28, 0.8, 1);
+  ganchos(g, M, 0.75, -3.27, 0.7, -1);
+  cable(g, M, 1.17, -2.2, 1.2, 1.2);
   // Torre de fundición en cúpula (la del T-54).
   const t = sub(g, 0, 0.55, 1.4);
   const an = [ovalo(28, 1.05, 1.12, 1.08, 2.3), ovalo(28, 1.1, 1.18, 1.14, 2.3), ovalo(28, 1.02, 1.08, 1.1, 2.2), ovalo(28, 0.82, 0.86, 0.95, 2.1),
@@ -378,7 +641,12 @@ const ramses2 = (pais: string) => {
   escotilla(t, M, -0.42, -0.1, 0.74, 0.34, 3);
   ametralladora(t, M, -0.42, -0.2, 0.88, 0.1);
   escotilla(t, M, 0.4, -0.35, 0.72, 0.28, 0);
-  cajaP(t, M.pintura, 1.4, 0.3, 0.32, 0, -1.08, 0.2, 0, 0.12);
+  cofre(t, M, 1.4, 0.3, 0.32, 0, -1.08, 0.2, true);
+  // Asideros a los lados de la cúpula y placas de blindaje añadido en los frentes de la torre.
+  for (const s of [-1, 1]) {
+    barra(t, M.acero, V(s * 0.95, -0.4, 0.45), V(s * 0.95, 0.3, 0.45), 0.016, 5);
+    placaAdd(t, M, 0.08, 0.5, 0.3, s * 0.92, 0.55, 0.15);
+  }
   antena(t, M, -0.7, -0.75, 0.74, 2.0);
   for (const s of [-1, 1]) marca(t, pais, numero('ramses', pais), s, s * 1.1, -0.2, 0.38, 0.2);
   return normalizar(g, {torre: true});
@@ -401,20 +669,28 @@ const type16 = (pais: string) => {
   cuerpo(g, M, 'ph-type16', [{z: 0.48, yF: 2.75, yR: -2.75, w: 0.85}, {z: 1.0, yF: 3.25, yR: -3.2, w: 1.24, cf: 0.4}, {z: 1.55, yF: 3.05,
     yR: -3.2, w: 1.42, cf: 0.25}, {z: 1.85, yF: 2.0, yR: -3.15, w: 1.36, cf: 0.2}]);
   faldillas(g, M, ys, R, 1.13);
-  caja(g, M.rejilla, 0.9, 0.9, 0.02, 0.55, 2.05, 1.85);
+  rejillaMarco(g, M, 0.8, 0.8, 0.55, 2.3, 1.85);
   detallesRuedas(g, M, {yf: 3.27, yr: -3.22, zf: 1.15, zr: 1.6, w: 1.24, techo: 1.89, conductor: [-0.6, 2.2], rampa: false});
+  ctis(g, M, ys, R, 1.13, 0.36);
+  ganchos(g, M, 0.7, -3.24, 1.05, -1);
+  for (const s of [-1, 1]) {
+    cofre(g, M, 0.34, 1.0, 0.3, s * 1.05, -2.55, 1.85);
+    espejo(g, M, s, s * 1.32, 2.75, 1.75);
+  }
   caja(g, M.liso, 0.8, 0.05, 0.85, 0, -3.23, 0.85);
   const t = sub(g, 0, -0.55, 1.85);
   const base = sim([[0, 1.45], [0.35, 1.45], [1.15, 0.75], [1.28, 0.1], [1.28, -1.4], [1.15, -1.75], [0, -1.8]]);
   poner(t, loft('ph-type16-torre', [encoger(base, 0.96, 0.97), base, encoger(base, 0.86, 0.88, -1.8)], [-0.02, 0.1, 0.72]), M.pintura);
   for (const s of [-1, 1]) {
-    cajaP(t, M.pintura, 0.22, 1.5, 0.4, s * 1.36, -0.75, 0.15, 0, 0.1);
+    cofre(t, M, 0.22, 1.5, 0.4, s * 1.36, -0.75, 0.15);
+    placaAdd(t, M, 0.06, 0.7, 0.34, s * 1.27, 0.35, 0.18);
     lanzahumos(t, M, s * 1.15, 0.55, 0.52, 4, s * -0.2, s * -0.8, 0.45);
     marca(g, pais, numero('type16', pais), s, s * 1.43, -1.5, 1.3, 0.2);
   }
   const c = sub(t, 0, 1.35, 0.42);
   cajaP(c, M.pintura, 0.58, 0.42, 0.44, 0, 0.15, -0.22, 0, 0.1);
   canon(c, M, 'ph-type16', 4.75, 0.07, [1.9, 2.4], {manguito: 0.5, freno: true});
+  lumbreras(c, M, 4.75, 0.07);
   visor(t, M, 0.4, 0.42, 0.3, -0.6, 0.45, 0.7, 2);
   panoramico(t, M, 0.6, -0.35, 0.72, 0.5, 0.16);
   escotilla(t, M, 0.6, -0.95, 0.72, 0.3, 2);
@@ -438,8 +714,16 @@ const freccia = (pais: string) => {
   cuerpo(g, M, 'ph-freccia', [{z: 0.5, yF: 3.5, yR: -3.85, w: 0.88}, {z: 1.1, yF: 4.25, yR: -4.2, w: 1.28, cf: 0.45}, {z: 1.75, yF: 4.0,
     yR: -4.2, w: 1.45, cf: 0.28}, {z: 2.25, yF: 2.7, yR: -4.15, w: 1.32, cf: 0.2}]);
   faldillas(g, M, ys, R, 1.17);
-  caja(g, M.rejilla, 1.0, 1.0, 0.02, -0.6, 2.85, 2.25);
+  const glF = glacis(g, 4.0, 1.75, 2.7, 2.25);
+  rejillaMarco(glF.s, M, 0.9, 0.8, -0.6, 0.05, 0.0);
   detallesRuedas(g, M, {yf: 4.28, yr: -4.22, zf: 1.25, zr: 1.95, w: 1.28, techo: 2.29, conductor: [0.62, 2.6]});
+  ctis(g, M, ys, R, 1.17, 0.38);
+  ganchos(g, M, 0.7, -4.24, 1.15, -1);
+  for (const s of [-1, 1]) {
+    for (const y of [2.2, -1.9, -3.4]) placaAdd(g, M, 0.07, 0.9, 0.42, s * 1.47, y, 1.22);
+    espejo(g, M, s, s * 1.42, 3.4, 2.0);
+    escotillaR(g, M, 0.55, 0.7, s * 0.6, -2.3, 2.25);
+  }
   for (const s of [-1, 1]) {
     periscopios(g, M, s * 1.32, [-1.4, -2.3, -3.2], 2.2);
     for (const y of [2.15, -1.9]) caja(g, M.sombra, 0.06, 0.6, 0.35, s * 1.4, y, 0.85);
@@ -452,6 +736,7 @@ const freccia = (pais: string) => {
   const c = sub(t, 0, 0.95, 0.3);
   cajaP(c, M.pintura, 0.46, 0.32, 0.34, 0, 0.05, -0.17, 0, 0.12);
   autocanon(c, M, 'hitfist', 2.8, 0.032, true);
+  bocaVCI(c, M, 2.8, 0.032);
   for (const s of [-1, 1]) {
     const sp = sub(t, s * 1.08, -0.3, 0.3);
     cajaP(sp, M.pintura, 0.26, 1.3, 0.28, 0, 0, 0, 0, 0.1);
@@ -480,8 +765,16 @@ const vbci = (pais: string) => {
   cuerpo(g, M, 'ph-vbci', [{z: 0.5, yF: 3.2, yR: -3.45, w: 0.88}, {z: 1.05, yF: 3.8, yR: -3.8, w: 1.3, cf: 0.4}, {z: 1.85, yF: 3.6,
     yR: -3.8, w: 1.42, cf: 0.25}, {z: 2.32, yF: 2.35, yR: -3.75, w: 1.33, cf: 0.18}]);
   faldillas(g, M, ys, R, 1.15);
-  caja(g, M.rejilla, 0.9, 1.0, 0.02, 0.6, 2.4, 2.32);
+  const glV = glacis(g, 3.6, 1.85, 2.35, 2.32);
+  rejillaMarco(glV.s, M, 0.9, 0.85, 0.6, 0.0, 0.0);
   detallesRuedas(g, M, {yf: 3.83, yr: -3.83, zf: 1.2, zr: 2.0, w: 1.3, techo: 2.36, conductor: [-0.62, 2.35]});
+  ctis(g, M, ys, R, 1.15, 0.38);
+  ganchos(g, M, 0.7, -3.85, 1.15, -1);
+  for (const s of [-1, 1]) {
+    espejo(g, M, s, s * 1.4, 3.1, 2.1);
+    escotillaR(g, M, 0.55, 0.7, s * 0.6, -2.0, 2.32);
+    cofre(g, M, 0.3, 0.32, 0.28, s * 1.0, -3.55, 2.32, true);
+  }
   for (const s of [-1, 1]) {
     cajaP(g, M.pintura, 0.2, 2.3, 0.45, s * 1.48, -1.85, 1.75, 0, 0.1);
     periscopios(g, M, s * 1.33, [-1.0, -2.0, -3.0], 2.28);
@@ -495,6 +788,8 @@ const vbci = (pais: string) => {
   const c = sub(t, 0, 0.8, 0.32);
   cajaP(c, M.pintura, 0.42, 0.3, 0.32, 0, 0.05, -0.16, 0, 0.12);
   autocanon(c, M, 'm811', 2.75, 0.032, false);
+  bocaVCI(c, M, 2.75, 0.032);
+  for (const s of [-1, 1]) placaAdd(t, M, 0.05, 0.6, 0.3, s * 0.86, -0.3, 0.12);
   visor(t, M, 0.34, 0.36, 0.3, -0.42, 0.35, 0.62, 1);
   escotilla(t, M, 0.38, -0.45, 0.62, 0.28, 2);
   for (const s of [-1, 1]) lanzahumos(t, M, s * 0.78, 0.35, 0.42, 3, s * -0.2, s * -0.8, 0.45);
@@ -533,6 +828,17 @@ const griffon = (pais: string) => {
   }
   caja(g, M.rejilla, 0.7, 0.04, 0.5, 0, 3.86, 1.35);
   detallesRuedas(g, M, {yf: 3.88, yr: -3.88, zf: 1.3, zr: 2.2, w: 1.2, techo: 2.76, conductor: [-0.45, 1.9], rampa: false});
+  ctis(g, M, ys, R, 1.0, 0.4);
+  ganchos(g, M, 0.6, -3.9, 0.95, -1);
+  for (const s of [-1, 1]) {
+    faroAro(g, M, s * 0.62, 3.88, 1.55, 0.08);
+    espejo(g, M, s, s * 1.22, 2.75, 2.45);
+    peldanos(g, M, s * 1.05, -3.6, 0.95, 2, 0);
+    // Placas de blindaje añadido de la caja de tropa y la puerta lateral del jefe de pieza.
+    for (const y of [-0.5, -2.0]) placaAdd(g, M, 0.06, 1.2, 0.5, s * 1.27, y, 1.2);
+  }
+  for (const s of [-1, 1]) cofre(g, M, 0.5, 0.35, 0.3, s * 0.65, -3.5, 2.72, true);
+  rejillaMarco(g, M, 0.7, 0.6, 0.55, 1.6, 2.72);
   caja(g, M.liso, 1.1, 0.05, 1.6, 0, -3.89, 0.95);
   caja(g, M.vidrio, 0.2, 0.02, 0.14, 0.3, -3.92, 2.2);
   rws(g, M, 0.2, -0.3, 2.72, 1.0);
@@ -542,6 +848,37 @@ const griffon = (pais: string) => {
   for (const s of [-1, 1]) lanzahumos(g, M, s * 0.95, 1.9, 2.72, 3, s * -0.2, s * -0.7, 0.45);
   antena(g, M, 1.0, -3.5, 2.72, 2.0);
   return normalizar(g, {ruedas: true});
+};
+
+/**
+ * Detalle de carrocería de un 4×4 protegido (MRAP): faros con aro, juntas de puertas con bisagras y manillas,
+ * peldaños bajo cada puerta, retrovisores en brazo, ganchos a proa y popa, barandilla de techo y bisagras de la
+ * puerta trasera. `hw`: semiancho del costado a la altura de las puertas.
+ */
+const detalleMRAP = (g: THREE.Object3D, M: Mats, o: {hw: number; yF: number; yR: number; faros: P2; espejo: P2; puertas: number[]; lp: number;
+  zp0: number; zp1: number; ganchos: [number, number, number]; techo?: [number, number, number, number]}) => {
+  for (const s of [-1, 1]) {
+    faroAro(g, M, s * o.faros[0], o.yF, o.faros[1], 0.09);
+    const xc = s * (o.hw + 0.006);
+    for (const y1 of o.puertas) {
+      const y0 = y1 - o.lp;
+      for (const y of [y0, y1]) caja(g, M.negro, 0.012, 0.022, o.zp1 - o.zp0, xc, y, o.zp0);
+      caja(g, M.negro, 0.012, o.lp, 0.022, xc, (y0 + y1) / 2, o.zp1);
+      for (const z of [o.zp0 + 0.2, o.zp1 - 0.25]) cajaP(g, M.pavon, 0.05, 0.1, 0.14, xc + s * 0.012, y1 - 0.04, z, 0, 0.2);
+      caja(g, M.acero, 0.035, 0.16, 0.04, xc + s * 0.015, y0 + 0.2, (o.zp0 + o.zp1) / 2);
+      peldanos(g, M, s * (o.hw - 0.08), (y0 + y1) / 2, o.zp0, 1, 0);
+    }
+    espejo(g, M, s, s * o.hw, o.espejo[0], o.espejo[1]);
+  }
+  ganchos(g, M, o.ganchos[0], o.yF + 0.02, o.ganchos[1], 1);
+  ganchos(g, M, o.ganchos[0], o.yR - 0.02, o.ganchos[2], -1);
+  if (o.techo) {
+    const [w, y0, y1, z] = o.techo;
+    for (const s of [-1, 1]) {
+      barra(g, M.pavon, V(s * w, y0, z + 0.12), V(s * w, y1, z + 0.12), 0.02, 6);
+      for (const y of [y0, (y0 + y1) / 2, y1]) barra(g, M.pavon, V(s * w, y, z), V(s * w, y, z + 0.12), 0.02, 5);
+    }
+  }
 };
 
 /**
@@ -573,8 +910,11 @@ const bushmaster = (pais: string) => {
     caja(g, M.liso, 0.3, 1.6, 0.36, s * 1.2, -0.3, 0.98);
   }
   caja(g, M.rejilla, 1.1, 0.04, 0.32, 0, 3.6, 1.2);
-  faros(g, M, 0.9, 3.55, 1.38);
   pilotos(g, M, 1.1, -3.6, 1.6);
+  detalleMRAP(g, M, {hw: 1.24, yF: 3.57, yR: -3.6, faros: [0.88, 1.36], espejo: [2.0, 2.4], puertas: [1.75], lp: 1.0, zp0: 1.0, zp1: 2.5,
+    ganchos: [0.6, 0.95, 0.95], techo: [1.0, -3.3, 1.5, 2.6]});
+  ctis(g, M, ys, R, 0.95, 0.42);
+  for (const s of [-1, 1]) cofre(g, M, 0.32, 1.1, 0.4, s * 1.4, -1.0, 0.95);
   cajaP(g, M.pavon, 2.4, 0.2, 0.24, 0, 3.62, 0.85, 0, 0.2);
   caja(g, M.liso, 1.0, 0.05, 1.45, 0, -3.62, 1.0);
   caja(g, M.vidrio, 0.36, 0.02, 0.3, 0, -3.65, 1.95);
@@ -609,7 +949,9 @@ const hawkei = (pais: string) => {
     marca(g, pais, numero('hawkei', pais), s, s * 1.215, 0.1, 1.15, 0.18);
   }
   caja(g, M.rejilla, 1.2, 0.04, 0.3, 0, 2.89, 1.15);
-  faros(g, M, 0.9, 2.84, 1.28);
+  detalleMRAP(g, M, {hw: 1.21, yF: 2.87, yR: -2.86, faros: [0.88, 1.26], espejo: [1.3, 2.05], puertas: [1.0, -0.05], lp: 0.95, zp0: 0.95,
+    zp1: 2.2, ganchos: [0.6, 0.92, 0.95], techo: [0.9, -0.85, 0.85, 2.3]});
+  ctis(g, M, ys, R, 0.95, 0.4);
   pilotos(g, M, 1.05, -2.86, 1.25);
   cajaP(g, M.pavon, 2.4, 0.2, 0.22, 0, 2.92, 0.8, 0, 0.2);
   caja(g, M.liso, 1.0, 1.6, 0.35, 0, -1.9, 1.42);
@@ -646,6 +988,18 @@ const fahd = (pais: string) => {
   }
   caja(g, M.rejilla, 0.6, 0.6, 0.02, 0, 2.35, 1.72);
   detallesRuedas(g, M, {yf: 3.02, yr: -3.02, zf: 1.05, zr: 1.75, w: 1.18, techo: 2.12, conductor: [-0.45, 1.2], rampa: false});
+  ctis(g, M, ys, R, 0.92, 0.36);
+  ganchos(g, M, 0.55, -3.04, 0.85, -1);
+  for (const s of [-1, 1]) {
+    espejo(g, M, s, s * 1.2, 2.3, 1.85);
+    peldanos(g, M, s * 1.02, -2.7, 0.92, 1, 0);
+    // Puerta lateral con su ventanilla de tirador, bisagras y manilla; cofre de equipo.
+    caja(g, M.negro, 0.012, 0.022, 0.95, s * 1.215, 0.0, 0.98);
+    caja(g, M.negro, 0.012, 0.022, 0.95, s * 1.215, 0.9, 0.98);
+    for (const z of [1.15, 1.7]) cajaP(g, M.pavon, 0.05, 0.08, 0.12, s * 1.225, 0.88, z, 0, 0.2);
+    cofre(g, M, 0.3, 0.9, 0.35, s * 1.32, -2.0, 0.6);
+  }
+  rejillaMarco(g, M, 0.6, 0.5, 0.45, -2.3, 2.08);
   for (const s of [-1, 1]) caja(g, M.liso, 0.75, 0.05, 1.15, s * 0.42, -3.03, 0.8);
   for (const y of [-0.5, -1.7]) escotilla(g, M, 0, y, 2.08, 0.32, 0);
   antena(g, M, 0.95, -2.6, 2.08, 2.0);
@@ -664,16 +1018,18 @@ const caesar = (pais: string) => {
   const R = 0.58;
   const ys = [3.0, -0.6, -2.0];
   ejes(g, M, ys, R, 0.45, 1.0);
+  ctis(g, M, ys, R, 1.0, 0.45);
   bastidor(g, M, -3.6, 3.9, R + 0.18, 0.46, 0.32);
   guardabarrosEjes(g, M, 'ph-caesar', ys, R, 0.45, 1.0, [3.0]);
-  const zT = cabina(g, M, 'ph-caesar', {yF: 4.15, largo: 2.3, ancho: 2.45, z0: 1.15, alto: 1.42, hMorro: 0.9, ret: 0.2, incl: 0.45,
-    blindada: true, filas: 1});
+  const zT = cabinaSherpa(g, M);
   tras(g, M, 1.7, R + 0.45, 2.45);
-  // Cama con cofres de munición a los costados.
+  // Cama con cofres de munición a los costados (tapas con cierres), bidones y la caja de herramientas.
   cajaP(g, M.pintura, 2.45, 2.6, 0.32, 0, -0.9, R + 0.45, 1.2, 0.08);
   for (const s of [-1, 1]) {
-    cajaP(g, M.pintura, 0.55, 1.6, 0.75, s * 0.92, -0.5, R + 0.77, 1.0, 0.1);
+    cofre(g, M, 0.55, 1.6, 0.75, s * 0.92, -0.5, R + 0.77);
     marca(g, pais, numero('caesar', pais), s, s * 1.2, -0.5, R + 1.15, 0.22);
+    // Peldaños de subida a la cama y asidero.
+    peldanos(g, M, s * 1.12, -1.55, R + 0.72, 2, 0.6);
   }
   // Afuste abierto en la popa: muñones sobre dos gualderas, cuna con los recuperadores y el tubo hacia la cabina.
   const yA = -2.45;
@@ -681,6 +1037,9 @@ const caesar = (pais: string) => {
   for (const s of [-1, 1]) {
     poner(g, perfil(`ph-caesar-gual${s}`, [[yA - 0.8, R + 0.45], [yA + 0.9, R + 0.45], [yA + 0.3, zA + 0.15], [yA - 0.35, zA + 0.15]], 0.12, 0.02,
       0), M.pintura, s * 0.5, 0, 0);
+    // Nervios y aligeramientos de la gualdera, y el sector de puntería.
+    caja(g, M.sombra, 0.02, 0.5, 0.5, s * 0.565, yA + 0.1, R + 0.85);
+    poner(g, cilX(0.2, 0.05, 18), M.pavon, s * 0.58, yA, zA);
   }
   const c = sub(g, 0, yA, zA, 0.02);
   poner(c, cilX(0.16, 1.1, 14), M.pavon);
@@ -688,15 +1047,88 @@ const caesar = (pais: string) => {
   for (const s of [-1, 1]) poner(c, cilY(0.1, 2.0, 12), M.liso, s * 0.24, 0.2, 0.18);
   cajaP(c, M.pavon, 0.5, 0.9, 0.48, 0, -1.25, -0.24, 0, 0.1);
   canon(c, M, 'ph-caesar', 8.4, 0.095, [3.8, 4.6], {freno: true, funda: false, sensor: false, manguito: 0.9});
+  // Freno de boca de doble deflector con sus lumbreras y radar de velocidad inicial sobre la cuna.
+  for (const s of [-1, 1]) caja(c, M.negro, 0.02, 0.24, 0.12, s * 0.168, 7.76, -0.06);
+  cajaP(c, M.pintura, 0.24, 0.3, 0.2, 0.32, 0.6, 0.12, 0, 0.15);
+  caja(c, M.vidrio, 0.16, 0.02, 0.1, 0.32, 0.76, 0.18);
   // Apoyo del tubo en marcha, sobre el techo de la cabina.
   for (const s of [-1, 1]) barra(g, M.liso, V(s * 0.38, 3.2, zT), V(s * 0.12, 3.2, zA - 0.06), 0.04);
   cajaP(g, M.liso, 0.4, 0.14, 0.08, 0, 3.2, zA - 0.1, 0, 0.2);
-  // Pala de anclaje grande, recogida en la popa con sus dos cilindros.
+  // Pata de anclaje: la pala trasera grande (es lo que ancla el CAESAR al disparar: no lleva gatos), recogida en la
+  // popa con sus dos cilindros hidráulicos, los dientes y la articulación.
   const p = sub(g, 0, -3.65, R + 0.55, 0.55);
   cajaP(p, M.pintura, 2.2, 0.1, 1.0, 0, 0, -0.95, 0, 0.08);
   for (const k of [-0.6, 0, 0.6]) caja(p, M.liso, 0.06, 0.14, 0.9, k, 0.07, -0.9);
-  for (const s of [-1, 1]) barra(g, M.liso, V(s * 0.75, -3.0, R + 0.62), V(s * 0.75, -3.62, R + 0.0), 0.06);
+  const dientes: number[][] = [];
+  for (let i = 0; i < 7; i++) dientes.push([-0.9 + i * 0.3, 0, -1.02, 0, 0]);
+  repetir(p, memo('ph-diente', () => new THREE.ConeGeometry(0.07, 0.16, 4).rotateX(Math.PI)), M.acero, dientes);
+  poner(p, cilX(0.08, 2.0, 12), M.pavon, 0, 0.05, 0.02);
+  for (const s of [-1, 1]) {
+    barra(g, M.liso, V(s * 0.75, -3.0, R + 0.62), V(s * 0.75, -3.4, R + 0.25), 0.07);
+    barra(g, cromado(), V(s * 0.75, -3.4, R + 0.25), V(s * 0.75, -3.62, R + 0.0), 0.04);
+  }
+  pilotos(g, M, 1.05, -3.6, R + 0.3);
+  ganchos(g, M, 0.7, -3.62, R + 0.25, -1);
   return normalizar(g, {artilleria: true, ruedas: true});
+};
+
+/**
+ * Cabina blindada del Sherpa 5 del CAESAR (Arquus): cabina adelantada de costados que se recogen al subir, frente casi
+ * vertical con la rejilla y el parachoques, parabrisas blindado de dos hojas muy inclinado con su marco y limpias,
+ * puertas con ventanilla pequeña, retrovisores en brazo, peldaños, faros con aro, escotilla y equipo de aire en el
+ * techo. Cotas sobre fotos (estimadas). Devuelve la altura del techo.
+ */
+const cabinaSherpa = (g: THREE.Object3D, M: Mats) => {
+  const z0 = 1.15;
+  const zP = 2.02;
+  const zT = 2.57;
+  const yF = 4.16;
+  const yR = 1.85;
+  cuerpo(g, M, 'ph-sherpa', [{z: z0, yF: yF - 0.04, yR, w: 1.2, cf: 0.12, cr: 0.08}, {z: 1.7, yF: yF + 0.04, yR, w: 1.24, cf: 0.16, cr: 0.08},
+    {z: zP, yF, yR, w: 1.24, cf: 0.18, cr: 0.08}, {z: zT, yF: 3.72, yR: yR + 0.02, w: 1.1, cf: 0.22, cr: 0.1}]);
+  // Parabrisas: marco y dos hojas en el plano inclinado, con su montante central y los limpias.
+  const gl = glacis(g, yF + 0.01, zP + 0.03, 3.74, zT - 0.03);
+  caja(gl.s, M.pavon, 2.0, gl.largo * 0.86, 0.03, 0, 0, 0.01);
+  for (const s of [-1, 1]) {
+    caja(gl.s, M.vidrio, 0.9, gl.largo * 0.7, 0.02, s * 0.5, 0.02, 0.035);
+    barra(gl.s, M.negro, V(s * 0.75, -gl.largo * 0.32, 0.06), V(s * 0.45, gl.largo * 0.1, 0.06), 0.008, 4);
+  }
+  caja(gl.s, M.pintura, 0.1, gl.largo * 0.86, 0.05, 0, 0, 0.02);
+  // Frente: rejilla de lamas enmarcada, parachoques con argollas, faros con aro, intermitentes y ganchos.
+  cajaP(g, M.pavon, 1.25, 0.04, 0.5, 0, yF + 0.05, 1.22, 0, 0.2);
+  const lamas: number[][] = [];
+  for (let k = 0; k < 6; k++) lamas.push([0, yF + 0.08, 1.28 + k * 0.07]);
+  repetir(g, memo('ph-lamaSherpa', () => new THREE.BoxGeometry(1.15, 0.03, 0.025).rotateX(-0.5)), M.negro, lamas);
+  cajaP(g, M.pavon, 2.5, 0.26, 0.3, 0, yF + 0.14, 0.86, 0, 0.2);
+  for (const s of [-1, 1]) {
+    faroAro(g, M, s * 0.9, yF + 0.06, 1.42, 0.1);
+    caja(g, M.faro, 0.12, 0.03, 0.06, s * 0.9, yF + 0.07, 1.62);
+    caja(g, mat('ph-ambar', () => new THREE.MeshPhysicalMaterial({color: '#E88A1A', emissive: '#7A3A00', emissiveIntensity: 0.4, roughness: 0.15,
+      clearcoat: 1, vertexColors: true})), 0.12, 0.03, 0.06, s * 1.1, yF + 0.27, 1.06);
+  }
+  ganchos(g, M, 0.55, yF + 0.28, 0.98, 1);
+  // Costados: puertas (junta, bisagras y manilla), ventanilla blindada, peldaños, asideros y retrovisores.
+  for (const s of [-1, 1]) {
+    const xc = s * 1.245;
+    for (const y of [3.72, 2.62]) caja(g, M.negro, 0.012, 0.022, 1.0, xc, y, z0 + 0.1);
+    caja(g, M.negro, 0.012, 1.1, 0.022, xc, 3.17, z0 + 1.1);
+    for (const z of [1.4, 1.95]) cajaP(g, M.pavon, 0.04, 0.1, 0.12, xc + s * 0.01, 3.7, z, 0, 0.2);
+    caja(g, M.acero, 0.03, 0.16, 0.04, xc + s * 0.015, 2.82, 1.62);
+    ventana(g, M, 0.52, 0.34, s * 1.205, 3.12, 2.08);
+    peldanos(g, M, s * 1.08, 3.17, z0 - 0.02, 2, 0);
+    barra(g, M.acero, V(s * 1.29, 2.55, 1.35), V(s * 1.29, 2.55, 2.2), 0.016, 6);
+    espejo(g, M, s, s * 1.2, 3.86, 2.35);
+  }
+  // Techo: escotilla del jefe con su ametralladora, equipo de aire acondicionado con rejilla, gálibos y antena.
+  escotilla(g, M, -0.42, 2.7, zT, 0.3, 0);
+  cajaP(g, M.pintura, 0.8, 0.55, 0.22, 0.4, 2.25, zT, 0, 0.15);
+  caja(g, M.rejilla, 0.62, 0.02, 0.14, 0.4, 1.97, zT + 0.04);
+  for (const s of [-1, 1]) caja(g, mat('ph-ambar', () => new THREE.MeshPhysicalMaterial({color: '#E88A1A'})), 0.08, 0.04, 0.05, s * 0.9, 3.55, zT);
+  antena(g, M, 0.95, 2.0, zT, 2.0);
+  // Ventana trasera.
+  caja(g, M.pavon, 0.9, 0.02, 0.34, 0, yR - 0.012, zT - 0.6);
+  caja(g, M.vidrio, 0.8, 0.02, 0.26, 0, yR - 0.02, zT - 0.56);
+  return zT;
 };
 
 /**
@@ -728,6 +1160,18 @@ const skySabre = (pais: string) => {
     for (const z of [0.8, 1.8, 2.8]) caja(b, M.liso, 0.42, 0.42, 0.05, x, y, z);
   }
   cajaP(b, M.pintura, 1.0, 0.6, 0.6, 0, 0.75, 0.2, 0, 0.1);
+  // Caja de equipos: puertas de registro con cierres, rejilla del grupo electrógeno y escalerilla.
+  for (const s of [-1, 1]) {
+    for (const y of [1.5, 0.9]) {
+      caja(g, M.negro, 0.012, 0.54, 0.86, s * 1.156, y, zb + 0.52);
+      caja(g, M.acero, 0.03, 0.05, 0.12, s * 1.165, y - 0.2, zb + 0.95);
+    }
+    cofre(g, M, 0.3, 1.1, 0.42, s * 1.12, -0.65, zb - 0.45);
+  }
+  rejillaMarco(g, M, 0.9, 0.5, 0, 1.2, zb + 1.5);
+  peldanos(g, M, 1.18, 0.38, zb + 0.15, 2, 0.9);
+  ctis(g, M, [3.75, 2.3, -1.85, -3.25], R, 1.0, 0.46);
+  ganchos(g, M, 0.6, -4.42, zb - 0.1, -1);
   for (const s of [-1, 1]) {
     gato(g, M, s * 1.2, -4.0, zb + 0.2);
     gato(g, M, s * 1.2, 0.3, zb + 0.2);
@@ -760,8 +1204,17 @@ const poprad = (pais: string) => {
     marca(g, pais, numero('poprad', pais), s, s * 1.255, -1.9, 1.55, 0.2);
   }
   caja(g, M.rejilla, 1.1, 0.04, 0.32, 0, 3.47, 1.25);
-  faros(g, M, 0.9, 3.42, 1.38);
   pilotos(g, M, 1.1, -3.44, 1.6);
+  detalleMRAP(g, M, {hw: 1.25, yF: 3.43, yR: -3.45, faros: [0.88, 1.36], espejo: [1.9, 2.3], puertas: [1.42, 0.32], lp: 1.04, zp0: 1.02,
+    zp1: 2.36, ganchos: [0.62, 0.98, 0.98], techo: [1.0, -3.1, 0.7, 2.6]});
+  ctis(g, M, ys, R, 0.98, 0.42);
+  // Patas de anclaje recogidas en las cuatro esquinas (bajan para nivelar la torreta; posición estimada sobre fotos)
+  // y cofres de equipo en la popa.
+  for (const s of [-1, 1]) {
+    for (const y of [2.95, -3.0]) pataPlegada(g, M, s * 1.3, y, 1.25, 0.55);
+    cofre(g, M, 0.28, 1.0, 0.45, s * 1.39, -2.45, 1.12);
+    escotillaR(g, M, 0.55, 0.6, s * 0.55, 0.9, 2.56);
+  }
   cajaP(g, M.pavon, 2.4, 0.2, 0.24, 0, 3.5, 0.85, 0, 0.2);
   caja(g, M.liso, 1.0, 0.05, 1.4, 0, -3.46, 1.0);
   // Torreta: pedestal giratorio, cabeza optrónica en el centro y dos lanzadores dobles de Piorun a los lados.
@@ -781,6 +1234,60 @@ const poprad = (pais: string) => {
   }
   antena(g, M, 1.0, -3.0, 2.6, 2.0);
   return normalizar(g, {tipo: 'defensa', ruedas: true});
+};
+
+/** Color dominante de la bandera: el gallardete de la antena trasera del Abrams. */
+const GALLARDETE: Record<string, string> = {USA: '#3C3B6E', SAU: '#006C35', EGY: '#CE1126', KWT: '#007A3D', IRQ: '#CE1126', AUS: '#012169',
+  POL: '#DC143C', MAR: '#C1272D', TWN: '#000095', UKR: '#0057B7'};
+/** Los cuatro camuflajes de `tanque` (src/modelos-reales.ts) y el tono con que se repinta cada uno con la pintura del país. */
+const TONOS_M1: Record<string, string> = {'6b7350': '#FFFFFF', '646a4b': '#F0F0EC', '6e6c52': '#E6DFCB', '4a4f36': '#C6C6BE'};
+
+/**
+ * M1 Abrams con pintura de país (M1A2 SEP con TUSK: 9,77 m con el cañón, 3,66 m de ancho, 2,44 m de alto; US Army /
+ * General Dynamics). Es la MISMA geometría de la pieza genérica `tanque` de src/modelos-reales.ts (oruga de eslabones,
+ * siete ruedas dobles, losetas ARAT, torre con mejillas en cuña, CITV, cesta), sin tocarla: se toma ya fundida y solo
+ * se cambian sus cuatro camuflajes por el lienzo del país del kit de blindados (arena lisa saudí, egipcia, kuwaití e
+ * iraquí; el verde OTAN polaco y australiano; el CARC tostado de EE. UU.), con la banderita y el número táctico en los
+ * cajones de la torre y el gallardete del color de la bandera.
+ */
+const m1Abrams = (pais: string) => {
+  const base = REALES.tanque({bando: GALLARDETE[pais] ?? '#3C3B6E'});
+  const cuerpo = base.children[0];
+  cuerpo.scale.setScalar(1);
+  base.remove(cuerpo);
+  const g = new THREE.Group();
+  g.add(cuerpo);
+  const M = materiales(pais);
+  const pint = M.pintura as THREE.MeshPhysicalMaterial;
+  cuerpo.traverse((o) => {
+    const m = o as THREE.Mesh;
+    if (!m.isMesh) return;
+    // Antenas y gallardete fuera de la caja de medidas (como en el resto del arsenal).
+    if (m.userData.sinSombra) m.userData.fuera = true;
+    m.castShadow = !m.userData.sinSombra;
+    m.receiveShadow = true;
+    if (Array.isArray(m.material)) return;
+    const mt = m.material as THREE.MeshStandardMaterial;
+    const tono = mt.map && TONOS_M1[mt.color.getHexString()];
+    if (!tono) return;
+    // Las uv de la pieza fundida van en metros / paso (userData.uvMundo); el lienzo del país, en metros / 6.
+    const paso = (mt.userData.uvMundo as number | undefined) ?? 3.2;
+    const nuevo = mat(`m1|${pais}|${tono}|${paso}`, () => {
+      const c = pint.clone();
+      c.map = pint.map!.clone();
+      c.map.repeat.set(paso / 6, paso / 6);
+      c.map.needsUpdate = true;
+      c.color.set(tono);
+      return c;
+    });
+    m.material = nuevo;
+  });
+  // Banderita y número en las caras exteriores de los cajones laterales de la torre (x = ±1,98 m).
+  for (const s of [-1, 1]) marca(cuerpo, pais, numero('m1-abrams', pais), s, s * 1.985, -1.2, 1.72, 0.26);
+  // `tanque` está modelado en unidades de 12,35 de largo con el cañón: a metros (9,77 m), para que userData.metros
+  // diga la verdad (el alto queda en 2,44 m, el publicado).
+  cuerpo.scale.setScalar(9.77 / 12.35);
+  return normalizar(g, {torre: true});
 };
 
 const terrestre = (clave: string, a: Omit<ArmaHueco, 'crear'>, f: (pais: string) => THREE.Group): [string, ArmaHueco] =>
@@ -832,6 +1339,68 @@ const cascoBuque = (g: THREE.Object3D, k: KitNaval, L: number, M: number, numero
   N.escoben(g, c, L / 2 - L * 0.07, o.francobordo - 0.5, 0.6);
   N.numeroCasco(g, c, numero, k.e, o.yNum ?? L / 2 - L * 0.12, o.altoNum ?? 3.4);
   return c;
+};
+
+// ── Detalle de segunda pasada (al nivel del Arleigh Burke): rompeolas, puertas estancas, portillos, rejillas de
+// ventilación, balsas salvavidas en sus bastidores, radomos SATCOM, vergas con antenas y látigos en la borda. ──
+
+/** Rompeolas en V delante del cañón (castillo). */
+const rompeolas = (g: THREE.Object3D, k: KitNaval, c: CascoNaval, y: number, manga: number) => {
+  for (const s of [-1, 1]) N.caja(g, k.sup2, 0.3, manga * 0.33, 1.0, s * manga * 0.13, y, c.altura(y) - 0.1).rotation.z = s * 0.7;
+};
+
+/**
+ * Costados de una superestructura de losa (semiancho w en la base, techo escalado kk, alto h desde z0): puertas
+ * estancas a ambas bandas, filas de portillos y rejillas de ventilación, siguiendo la inclinación del costado.
+ */
+const costados = (g: THREE.Object3D, k: KitNaval, w: number, kk: number, h: number, z0: number, o: {puertas?: number[]; portillos?: [number, number, number];
+  rejillas?: number[]}) => {
+  const lado = (f: number, s: number) => ({x: s * (w * (1 - (1 - kk) * f) + 0.02), n: V(s, 0, ((1 - kk) * w) / h).normalize()});
+  const oscuro = N.std('#2A2E31', 0.7, 0.2);
+  const rejilla = N.std('#3B4044', 0.85, 0.25);
+  for (const s of [-1, 1]) {
+    for (const y of o.puertas ?? []) {
+      const {x, n} = lado(1.15 / h, s);
+      N.puerta(g, 1.0, 1.9, V(x, y, z0 + 1.15), n, k.e.sup);
+    }
+    if (o.portillos) {
+      const [y0, y1, m] = o.portillos;
+      const {x, n} = lado(0.62, s);
+      for (let i = 0; i < m; i++) N.panel(g, oscuro, 0.5, 0.5, 0.05, V(x, y0 + ((y1 - y0) * i) / Math.max(1, m - 1), z0 + h * 0.62), n, 0.12);
+    }
+    for (const y of o.rejillas ?? []) {
+      const {x, n} = lado(0.35, s);
+      N.panel(g, rejilla, 1.8, 1.0, 0.06, V(x, y, z0 + h * 0.35), n);
+      for (let j = 0; j < 4; j++) N.panel(g, oscuro, 1.6, 0.06, 0.08, V(x, y, z0 + h * 0.35 - 0.36 + j * 0.24), n);
+    }
+  }
+};
+
+/** Bastidor de balsas salvavidas (contenedores blancos tumbados, de dos en dos) a lo largo de y, en x. */
+const balsas = (g: THREE.Object3D, x: number, y0: number, y1: number, z: number) => {
+  const geo = N.memo('ph-balsa', () => new THREE.CapsuleGeometry(0.32, 0.8, 4, 10).rotateZ(Math.PI / 2));
+  const blanco = N.std('#E6E7E2', 0.6, 0.05);
+  const n = Math.max(1, Math.round((y1 - y0) / 0.9));
+  for (let i = 0; i < n; i++) for (const dz of [0.35, 1.0]) N.poner(g, geo, blanco, x, y0 + ((y1 - y0) * (i + 0.5)) / n, z + dz);
+  N.caja(g, N.std('#55595C', 0.6, 0.4), 1.6, y1 - y0, 0.08, x, (y0 + y1) / 2, z);
+};
+
+/** Radomo SATCOM sobre su pedestal. */
+const satcom = (g: THREE.Object3D, k: KitNaval, x: number, y: number, z: number, r = 1.0) => {
+  N.cilindro(g, k.sup, r * 0.5, r * 0.55, r * 0.8, x, y, z, 10);
+  N.esfera(g, k.blanco, r, x, y, z + r * 1.6, 1, 1, 1, 14);
+};
+
+/** Verga con antenas colgadas y látigos, cruzada en un mástil (x, y, z). */
+const verga = (g: THREE.Object3D, k: KitNaval, x: number, y: number, z: number, ancho: number) => {
+  N.fina(N.caja(g, k.sup, ancho, 0.25, 0.25, x, y, z));
+  for (const d of [-0.42, -0.2, 0.2, 0.42]) N.fina(N.cilindro(g, k.metal, 0.06, 0.04, 1.4, x + d * ancho, y, z - 1.4, 4));
+  for (const d of [-0.5, 0.5]) N.fina(N.cilindro(g, k.metal, 0.05, 0.02, 2.4, x + d * ancho, y, z + 0.25, 4));
+};
+
+/** Látigos de radio en la borda (pares a ambas bandas en las y dadas). */
+const latigos = (g: THREE.Object3D, k: KitNaval, c: CascoNaval, ys: number[], alto = 7) => {
+  for (const y of ys) for (const s of [-1, 1]) N.fina(N.cilindro(g, k.metal, 0.09, 0.03, alto, s * (c.media(y) - 0.4), y, c.altura(y), 4));
 };
 
 /** Planta de 6 puntos de un bloque o puente (proa en punta roma), para N.losa / N.puente. */
@@ -889,6 +1458,12 @@ const type45 = (pais: string, numero: string) => {
   N.mastilFino(g, k.sup, 0, -26.5, zp + 9.5, 4, 2);
   const zh = N.hangar(g, k, c, 15.5, -47, -31, 6.0);
   N.cupula(g, k.blanco, 1.1, 0, -36, zh, 12);
+  rompeolas(g, k, c, 61, M);
+  costados(g, k, 8.1, 0.9, 7.6, z0, {puertas: [12, 30], portillos: [18, 32, 6], rejillas: [24]});
+  for (const s of [-1, 1]) balsas(g, s * 6.3, -24, -14, c.altura(-11) + 3.0);
+  for (const s of [-1, 1]) satcom(g, k, s * 4.2, -26.5, zp + 9.5, 1.0);
+  verga(g, k, 0, 24, zs + 5.0, 6.5);
+  latigos(g, k, c, [36, -36]);
   N.popa(g, c, pais, -47, 47, 2.6);
   return N.normalizar(g, L, {naval: true, manga: M / 2 / L, proa: 0.5, popa: -0.5, metros: [L, M, 40]});
 };
@@ -946,6 +1521,12 @@ const type26 = (pais: string, numero: string, variante: 'gbr' | 'aus') => {
   N.botes(g, k, c, 0, c.altura(0) + 3.6, 8);
   const zh = N.hangar(g, k, c, 16, -50, -34, 6.6);
   N.mastilFino(g, k.sup, 0, -36, zh, 5, 2);
+  rompeolas(g, k, c, 62, M);
+  costados(g, k, 8.7, 0.9, 7.8, z0, {puertas: [8, 28], portillos: [14, 32, 7], rejillas: [20]});
+  for (const s of [-1, 1]) balsas(g, s * 7.0, -28, -18, c.altura(-9) + 3.2);
+  for (const s of [-1, 1]) satcom(g, k, s * 4.6, -4, c.altura(-9) + 3.2, 1.1);
+  verga(g, k, 0, variante === 'gbr' ? 20.6 : 24, zm + (variante === 'gbr' ? 15.5 : 15), 6.5);
+  latigos(g, k, c, [38, -38]);
   N.popa(g, c, pais, -50, 47, 2.6);
   return N.normalizar(g, L, {naval: true, manga: M / 2 / L, proa: 0.5, popa: -0.5, metros: [L, M, 40]});
 };
@@ -990,6 +1571,12 @@ const horizon = (pais: string, numero: string) => {
   N.botes(g, k, c, -8, c.altura(-8) + 3.4, 7);
   const zh = N.hangar(g, k, c, 15, -50, -32, 6.2);
   N.mastilFino(g, k.sup, 0, -35, zh, 4, 2);
+  rompeolas(g, k, c, 60, M);
+  costados(g, k, 8.5, 0.92, 8.2, z0, {puertas: [6, 26], portillos: [12, 30, 7], rejillas: [18]});
+  for (const s of [-1, 1]) balsas(g, s * 6.4, -28, -20, c.altura(-10) + 3.0);
+  for (const s of [-1, 1]) satcom(g, k, s * 3.6, -18, zp + 10, 0.9);
+  verga(g, k, 0, 19.4, zm + 20.5, 6);
+  latigos(g, k, c, [40, -38]);
   N.popa(g, c, pais, -50, 49, 2.6);
   return N.normalizar(g, L, {naval: true, manga: M / 2 / L, proa: 0.5, popa: -0.5, metros: [L, M, 42]});
 };
@@ -1041,6 +1628,12 @@ const f125 = (pais: string, numero: string) => {
   N.cupula(g, k.blanco, 1.0, 0, -15.3, zi + 14.9, 10);
   const zh = N.hangar(g, k, c, 16.2, -50, -31, 6.4, 2);
   N.ciws(g, k.sup, 0, -33.5, zh, 'ram', Math.PI);
+  rompeolas(g, k, c, 60, M);
+  costados(g, k, 8.0, 0.92, 7.6, z0, {puertas: [16, 34], portillos: [20, 36, 6], rejillas: [26]});
+  costados(g, k, 7.4, 0.92, 6.4, zi, {puertas: [-14], rejillas: [-24]});
+  for (const s of [-1, 1]) satcom(g, k, s * 3.2, -27, zi + 6.4, 1.0);
+  verga(g, k, 0, 26, zm + 15.5, 6.5);
+  latigos(g, k, c, [36, -38]);
   N.popa(g, c, pais, -50, 47, 2.6);
   return N.normalizar(g, L, {naval: true, manga: M / 2 / L, proa: 0.5, popa: -0.5, metros: [L, M, 40]});
 };
@@ -1074,6 +1667,11 @@ const mogami = (pais: string, numero: string) => {
   N.botes(g, k, c, -2, c.altura(-2) + 3.0, 7);
   const zh = N.hangar(g, k, c, 13.2, -42, -14, 6.4);
   N.ciws(g, k.sup, 0, -17, zh, 'ram', Math.PI);
+  rompeolas(g, k, c, 54, M);
+  costados(g, k, 7.6, 0.92, 6.8, z0, {puertas: [24, -8], portillos: [8, 26, 6], rejillas: [14, 0]});
+  for (const s of [-1, 1]) balsas(g, s * 6.6, -12, -4, z0 + 6.8);
+  satcom(g, k, 0, 9, z0 + 6.8, 0.9);
+  latigos(g, k, c, [30, -32]);
   N.popa(g, c, pais, -42, 40, 2.4);
   return N.normalizar(g, L, {naval: true, manga: M / 2 / L, proa: 0.5, popa: -0.5, metros: [L, M, 34]});
 };
@@ -1109,6 +1707,12 @@ const formidable = (pais: string, numero: string) => {
   N.botes(g, k, c, 2, c.altura(2) + 3.0, 6.5);
   const zh = N.hangar(g, k, c, 13, -38, -16, 6.0);
   N.mastilFino(g, k.sup, 0, -19, zh, 4, 1.8);
+  rompeolas(g, k, c, 46, M);
+  costados(g, k, 7.0, 0.88, 6.6, z0, {puertas: [20, -2], portillos: [6, 22, 5], rejillas: [12]});
+  for (const s of [-1, 1]) balsas(g, s * 5.9, -4, 4, z0 + 6.6);
+  for (const s of [-1, 1]) satcom(g, k, s * 3.0, 6, zb, 0.8);
+  verga(g, k, 0, 14, zm + 16, 5);
+  latigos(g, k, c, [28, -30]);
   N.popa(g, c, pais, -38, 34, 2.2);
   return N.normalizar(g, L, {naval: true, manga: M / 2 / L, proa: 0.5, popa: -0.5, metros: [L, M, 32]});
 };
@@ -1153,6 +1757,10 @@ const molniya = (pais: string, numero: string) => {
   N.barandilla(g, c, -L / 2 + 0.6, -19);
   N.barandilla(g, c, 13, 26);
   N.herrajes(g, c, [23, -24]);
+  costados(g, k, 4.2, 0.9, 3.2, z0, {puertas: [8, -1], portillos: [1, 10, 4]});
+  for (const s of [-1, 1]) balsas(g, s * 3.6, -12.5, -10.5, c.altura(-11) + 0.1);
+  verga(g, k, 0, tope.y, tope.z - 0.5, 3.4);
+  latigos(g, k, c, [10, -20], 4.5);
   N.ensena(g, pais, 0, -L / 2 + 0.4, c.altura(-L / 2 + 0.4), 1.4);
   return N.normalizar(g, L, {naval: true, manga: M / 2 / L, proa: 0.5, popa: -0.5, metros: [L, M, 20]});
 };
@@ -1187,6 +1795,10 @@ const kcr60 = (pais: string, numero: string) => {
   N.barandilla(g, c, -L / 2 + 0.6, -6);
   N.barandilla(g, c, 13, 27);
   N.herrajes(g, c, [24, -25]);
+  costados(g, k, 3.5, 0.9, 3.0, z0, {puertas: [8, -3], portillos: [-2, 10, 5]});
+  for (const s of [-1, 1]) balsas(g, s * 2.9, -4.5, -2.8, z0 + 3.0);
+  satcom(g, k, 0, -3, z0 + 3.0, 0.7);
+  latigos(g, k, c, [12, -18], 4.5);
   N.ensena(g, pais, 0, -L / 2 + 0.4, c.altura(-L / 2 + 0.4), 1.3);
   return N.normalizar(g, L, {naval: true, manga: M / 2 / L, proa: 0.5, popa: -0.5, metros: [L, M, 17]});
 };
@@ -1235,6 +1847,10 @@ const trieste = (pais: string, numero: string) => {
   for (const [x, y, r] of [[8, 70, 2.4], [8, 56, 2.4], [-10, 44, 2.4]] as const) N.avion(g, 'f35', x, y, zc, r, '#6E757A');
   N.avion(g, 'harrier', -10, 4, zc, 0.2, '#7D868C');
   for (const [x, y, r] of [[-5, -100, 0], [-5, -69, 0], [8, -88, 1.6]] as const) N.avion(g, 'helo', x, y, zc, r, '#6E7A70');
+  // Balsas salvavidas en las bandas bajo la cubierta de vuelo, SATCOM y vergas de las islas, látigos.
+  for (const s of [-1, 1]) for (const y of [40, -10, -60]) balsas(g, s * 17.2, y - 5, y + 5, zc - 3.2);
+  for (const y of [20, 46]) satcom(g, k, xi, y, zt1, 1.2);
+  verga(g, k, xi, 40, zt1 + 13, 6);
   N.ensena(g, pais, 0, -120, zc - 3, 2.8);
   return N.normalizar(g, 245, {naval: true, manga: 18 / 245, proa: 0.5, popa: -0.5, metros: [245, 36, 50]});
 };
@@ -1286,6 +1902,9 @@ const izumo = (pais: string, numero: string) => {
   }
   for (const [x, y, r] of [[-4, -95, 0], [-4, -53, 0], [-4, -11, 0], [10, 70, 1.6]] as const) N.avion(g, 'helo', x, y, zc, r, '#7C868D');
   N.avion(g, 'helo', 10, 84, zc, 1.6, '#5E6A70');
+  for (const s of [-1, 1]) for (const y of [50, 0, -60]) balsas(g, s * 19.6, y - 5, y + 5, zc - 3.2);
+  for (const y of [-14, 20]) satcom(g, k, xi, y, zc + 9, 1.2);
+  verga(g, k, xi, 12, zc + 30, 7);
   N.ensena(g, pais, 0, -121, c.altura(-120) - 1, 2.8);
   return N.normalizar(g, 248, {naval: true, manga: 19 / 248, proa: 0.5, popa: -0.5, metros: [248, 38, 48]});
 };
@@ -1309,6 +1928,99 @@ Object.assign(A.ESQUEMAS, {
   // M-346 de la Aeronautica Militare: gris claro.
   'gris-m346': {base: '#8E959B', bajo: '#9EA5AA', dibujo: 'liso'},
 } satisfies Record<string, unknown>);
+
+// ── Detalle de segunda pasada (al nivel del F-35 y los cazas aprobados): juntas de los mandos (alerones, flaps,
+// timones), paneles de registro y remaches calcados sobre la chapa, antenas de cuchilla, balizas anticolisión, sonda
+// pitot y pilones. Las juntas se sacan de las propias secciones de cada superficie (borde de salida = ataque − cuerda).
+
+/** Junta de mando: contorno oscuro con la línea de la bisagra (calco con recorte alfa). */
+const texMando = () => A.lienzo('ph-mando', 128, 128, (c, w, h) => {
+  c.clearRect(0, 0, w, h);
+  c.strokeStyle = '#262A2E';
+  c.lineWidth = 5;
+  c.strokeRect(3, 3, w - 6, h - 6);
+  c.lineWidth = 3;
+  c.setLineDash([10, 8]);
+  c.beginPath();
+  c.moveTo(3, 14);
+  c.lineTo(w - 3, 14);
+  c.stroke();
+});
+/** Paneles de registro y filas de remaches (calco con recorte alfa). */
+const texPaneles = () => A.lienzo('ph-paneles', 256, 256, (c, w, h) => {
+  c.clearRect(0, 0, w, h);
+  c.strokeStyle = '#2C3035';
+  c.lineWidth = 3;
+  for (const [x, y, a, b] of [[20, 24, 90, 70], [140, 30, 90, 50], [40, 130, 70, 90], [150, 120, 80, 110], [8, 6, 240, 244]]) c.strokeRect(x, y, a, b);
+  c.fillStyle = '#2C3035';
+  for (let y = 12; y < h; y += 10) for (const x of [6, w - 8]) c.fillRect(x, y, 3, 3);
+  for (let x = 12; x < w; x += 10) c.fillRect(x, 112, 3, 3);
+});
+
+/** Estación de una superficie (secciones [x, y ataque, z, cuerda, espesor]) a la fracción f de su envergadura. */
+const enSuperficie = (secs: SecAla[], f: number) => {
+  const d = [0];
+  for (let i = 1; i < secs.length; i++) d.push(d[i - 1] + Math.hypot(secs[i][0] - secs[i - 1][0], secs[i][2] - secs[i - 1][2]));
+  const t = f * d[d.length - 1];
+  let i = 1;
+  while (i < secs.length - 1 && d[i] < t) i++;
+  const k = (t - d[i - 1]) / Math.max(1e-6, d[i] - d[i - 1]);
+  return secs[i - 1].map((v, j) => v + (secs[i][j] - v) * k);
+};
+
+/**
+ * Mando de vuelo calcado en una superficie: de la fracción f0 a f1 de la envergadura, `prof` de la cuerda desde el
+ * borde de salida. Horizontal (alas, planos): por arriba y a las dos bandas; vertical (deriva): por los dos costados.
+ */
+const mando = (g: THREE.Group, secs: SecAla[], f0: number, f1: number, prof: number, espejo = true) => {
+  const m = A.matCalco(texMando(), 'ph-mando');
+  const a = enSuperficie(secs, f0), b = enSuperficie(secs, f1), c = enSuperficie(secs, (f0 + f1) / 2);
+  const cuerda = c[3] * prof;
+  const yc = c[1] - c[3] + cuerda / 2 + 0.02;
+  if (Math.abs(b[2] - a[2]) > Math.abs(b[0] - a[0])) {
+    for (const s of [-1, 1]) A.calcar(g, m, cuerda, Math.abs(b[2] - a[2]), [c[0] + s * 30, yc, c[2]], [-s, 0, 0], [0, 0, 1]);
+  } else {
+    for (const s of espejo ? [-1, 1] : [1]) A.calcar(g, m, Math.abs(b[0] - a[0]), cuerda, [s * c[0], yc, 30], [0, 0, -1], [0, 1, 0]);
+  }
+};
+
+/**
+ * Detalle común de un avión: paneles de registro sobre el lomo (`paneles`, y de cada calco y su ancho), antenas de
+ * cuchilla en el lomo y el vientre, baliza roja anticolisión arriba y abajo, sonda pitot en el morro y pilones bajo el
+ * ala (x de cada uno, mirrored), colgados del intradós.
+ */
+const aderezoAvion = (g: THREE.Group, fus: Sec[], o: {paneles?: [number, number][]; lomo?: number[]; vientre?: number[]; baliza?: number;
+  pitot?: [number, number, number, number]; pilones?: {ala: SecAla[]; xs: number[]; largo: number}}) => {
+  const mp = A.matCalco(texPaneles(), 'ph-paneles');
+  for (const [y, w] of o.paneles ?? []) A.calcar(g, mp, w, w * 1.1, [0, y, 30], [0, 0, -1], [0, 1, 0]);
+  const gris = A.std('#3A3F44', 0.5, 0.4);
+  const cuchilla = A.memo('ph-antena', () => A.conAO(new THREE.BoxGeometry(0.035, 0.26, 0.2).translate(0, 0, 0.1)
+    .applyMatrix4(new THREE.Matrix4().makeShear(0, 0, 0, 0, -0.6, 0)), 1));
+  for (const y of o.lomo ?? []) A.poner(g, cuchilla, gris, 0, y, A.seccionEn(fus, y)[2] - 0.01);
+  for (const y of o.vientre ?? []) A.poner(g, cuchilla, gris, 0, y, A.seccionEn(fus, y)[3] + 0.01).rotation.y = Math.PI;
+  if (o.baliza !== undefined) {
+    const sec = A.seccionEn(fus, o.baliza);
+    const geo = A.memo('ph-baliza', () => new THREE.SphereGeometry(0.06, 10, 6));
+    for (const z of [sec[2] + 0.03, sec[3] - 0.03]) A.poner(g, geo, A.luz('#FF2A1F', 1.6), 0, o.baliza, z).castShadow = false;
+  }
+  if (o.pitot) {
+    const [x, y, z, l] = o.pitot;
+    A.barra(g, A.std('#9AA0A5', 0.3, 0.8), [x, y, z], [x, y + l, z], 0.015);
+  }
+  if (o.pilones) {
+    const {ala, xs, largo} = o.pilones;
+    for (const x of xs) {
+      const f = (x - ala[0][0]) / (ala[ala.length - 1][0] - ala[0][0]);
+      const sec = enSuperficie(ala, Math.min(1, Math.max(0, f)));
+      const yc = sec[1] - sec[3] * 0.45;
+      for (const s of [-1, 1]) {
+        const p = A.poner(g, A.memo(`ph-pilon${largo}`, () => A.conAO(new THREE.BoxGeometry(0.07, largo, largo * 0.22).translate(0, 0, -largo * 0.11), 0.8)),
+          A.std('#5D6268', 0.6, 0.3), s * x, yc, sec[2] - sec[4] * 0.3);
+        p.castShadow = true;
+      }
+    }
+  }
+};
 
 /** Hélice tractora o propulsora (eje y): cono, palas y disco del giro, en un pivote «rotor» que anima animarRotores. */
 const heliceAvion = (g: THREE.Object3D, y: number, z: number, R: number, palas: number, cuerda: number, color = '#2A2C2E') => {
@@ -1342,12 +2054,13 @@ const heliceAvion = (g: THREE.Object3D, y: number, z: number, R: number, palas: 
  * aire laterales, ala media de poca flecha con raíles en las puntas, una deriva y planos de cola enterizos, dos
  * toberas juntas. Italia, Israel (Lavi), Singapur, Polonia, Grecia, Qatar, Azerbaiyán, Turkmenistán y Nigeria.
  */
+const M346_FUS: Sec[] = [[11.49, 0.02, 0.1, 0.02, 0.06], [10.9, 0.28, 0.36, -0.2, 0.06], [10.0, 0.42, 0.56, -0.36, 0.04, 2.2, 2.4],
+  [8.8, 0.48, 0.66, -0.44, 0.0, 2.3, 2.5], [7.5, 0.56, 0.7, -0.5, 0.0, 2.5, 2.6], [6.0, 0.86, 0.66, -0.55, 0.0, 3, 2.6],
+  [4.0, 0.9, 0.58, -0.55, 0.0, 3.2, 2.6], [2.0, 0.82, 0.5, -0.5, 0.0, 3, 2.6], [0.6, 0.72, 0.42, -0.42, 0.0, 2.6, 2.4]];
 const m346 = (pais?: string) => {
   const P = A.pintura(A.esquema('gris-m346', {ISR: 'gris-otan', POL: 'gris-dos-tonos', QAT: 'gris-dos-tonos'}, pais));
   const g = new THREE.Group();
-  A.fuselaje(g, P, 'ph-m346', [[11.49, 0.02, 0.1, 0.02, 0.06], [10.9, 0.28, 0.36, -0.2, 0.06], [10.0, 0.42, 0.56, -0.36, 0.04, 2.2, 2.4],
-    [8.8, 0.48, 0.66, -0.44, 0.0, 2.3, 2.5], [7.5, 0.56, 0.7, -0.5, 0.0, 2.5, 2.6], [6.0, 0.86, 0.66, -0.55, 0.0, 3, 2.6],
-    [4.0, 0.9, 0.58, -0.55, 0.0, 3.2, 2.6], [2.0, 0.82, 0.5, -0.5, 0.0, 3, 2.6], [0.6, 0.72, 0.42, -0.42, 0.0, 2.6, 2.4]], 32);
+  A.fuselaje(g, P, 'ph-m346', M346_FUS, 32);
   A.toma(g, P, 'ph-m346', [[7.4, 0.3, 0.1, -0.56, -0.22, 2, 2, 0.84], [6.6, 0.32, 0.1, -0.58, -0.22, 2.2, 2.2, 0.86],
     [5.2, 0.26, 0.06, -0.5, -0.2, 2.4, 2.2, 0.82], [4.2, 0.1, 0.0, -0.36, -0.15, 2, 2, 0.72]], true);
   A.superficie(g, P, 'ph-m346lex', [[0.5, 9.0, 0.06, 4.2, 0.08], [1.25, 5.4, 0.04, 0.45, 0.03]]);
@@ -1361,6 +2074,13 @@ const m346 = (pais?: string) => {
   for (const s of [-1, 1]) A.barra(g, A.std('#5A6066', 0.6, 0.3), [s * 4.9, 3.0, 0.0], [s * 4.9, 4.6, 0.0], 0.04);
   A.lucesPunta(g, 4.9, 3.6, 0.06);
   A.insignias(g, pais ?? 'ITA', [3.0, 4.4], 0.7, [0, 4.8, 0.2], [0, 1.6, 2.0]);
+  // Mandos: alerones y flaps, timones de profundidad (planos enterizos: solo la junta del borde), timón de dirección.
+  const ala: SecAla[] = [[0.8, 5.4, -0.05, 3.1, 0.24], [4.86, 3.35, 0.0, 1.2, 0.06]];
+  mando(g, ala, 0.55, 0.92, 0.28);
+  mando(g, ala, 0.08, 0.52, 0.3);
+  mando(g, A.derivaSecs(0, 0.45, 0, [[0, 3.3, 2.7, 0.16], [2.35, 1.05, 1.0, 0.06]]), 0.15, 0.85, 0.3);
+  aderezoAvion(g, M346_FUS, {paneles: [[6.6, 0.7], [4.6, 0.8], [2.6, 0.7]], lomo: [6.0, 3.5], vientre: [7.0, 4.0], baliza: 5.2,
+    pilones: {ala, xs: [1.6, 2.6, 3.6], largo: 1.0}});
   return A.normalizar(g, {modelo: 'M-346'});
 };
 
@@ -1370,13 +2090,14 @@ const m346 = (pais?: string) => {
  * laterales bajo las LEX, ala trapezoidal con raíles y AIM-9 en las puntas, una deriva, un motor F404 y su tobera.
  * Corea del Sur, Polonia, Filipinas, Irak, Indonesia (T-50i), Tailandia (T-50TH) y Malasia.
  */
+const FA50_FUS: Sec[] = [[13.14, 0.02, 0.12, 0.02, 0.07], [12.5, 0.3, 0.4, -0.2, 0.08], [11.5, 0.45, 0.62, -0.36, 0.06, 2.2, 2.4],
+  [10.2, 0.52, 0.74, -0.44, 0.02, 2.3, 2.5], [8.8, 0.58, 0.78, -0.5, 0.0, 2.5, 2.6], [7.0, 0.86, 0.72, -0.55, 0.0, 3, 2.6],
+  [5.0, 0.86, 0.66, -0.55, 0.0, 3.2, 2.6], [3.0, 0.7, 0.6, -0.48, 0.0, 3, 2.6], [1.2, 0.55, 0.52, -0.4, 0.0, 2.6, 2.4],
+  [0.6, 0.48, 0.48, -0.36, 0.0, 2.2, 2.2]];
 const fa50 = (pais?: string) => {
   const P = A.pintura(A.esquema('gris-dos-tonos', {POL: 'gris-otan', IDN: 'gris-otan', THA: 'gris-claro'}, pais));
   const g = new THREE.Group();
-  A.fuselaje(g, P, 'ph-fa50', [[13.14, 0.02, 0.12, 0.02, 0.07], [12.5, 0.3, 0.4, -0.2, 0.08], [11.5, 0.45, 0.62, -0.36, 0.06, 2.2, 2.4],
-    [10.2, 0.52, 0.74, -0.44, 0.02, 2.3, 2.5], [8.8, 0.58, 0.78, -0.5, 0.0, 2.5, 2.6], [7.0, 0.86, 0.72, -0.55, 0.0, 3, 2.6],
-    [5.0, 0.86, 0.66, -0.55, 0.0, 3.2, 2.6], [3.0, 0.7, 0.6, -0.48, 0.0, 3, 2.6], [1.2, 0.55, 0.52, -0.4, 0.0, 2.6, 2.4],
-    [0.6, 0.48, 0.48, -0.36, 0.0, 2.2, 2.2]], 32);
+  A.fuselaje(g, P, 'ph-fa50', FA50_FUS, 32);
   A.toma(g, P, 'ph-fa50', [[8.5, 0.31, 0.1, -0.6, -0.25, 2, 2, 0.84], [7.6, 0.33, 0.1, -0.62, -0.25, 2.2, 2.2, 0.86],
     [6.0, 0.27, 0.06, -0.55, -0.22, 2.4, 2.2, 0.82], [4.6, 0.1, 0.0, -0.38, -0.15, 2, 2, 0.7]], true);
   A.superficie(g, P, 'ph-fa50lex', [[0.55, 10.3, 0.08, 4.5, 0.08], [1.3, 6.6, 0.06, 0.5, 0.03]]);
@@ -1390,6 +2111,15 @@ const fa50 = (pais?: string) => {
   for (const s of [-1, 1]) A.misil(g, s * 4.7, 4.45, 0.02, 2.87, 0.064);
   A.lucesPunta(g, 4.55, 4.4, 0.1);
   A.insignias(g, pais ?? 'KOR', [2.9, 5.6], 0.75, [0, 5.4, 0.2], [0, 2.0, 2.2]);
+  const ala: SecAla[] = [[0.8, 6.65, 0.0, 3.85, 0.24], [4.6, 3.95, 0.02, 1.15, 0.05]];
+  mando(g, ala, 0.5, 0.9, 0.3);
+  mando(g, ala, 0.1, 0.48, 0.28);
+  mando(g, [[0.6, 1.75, -0.05, 1.95, 0.1], [2.65, 0.5, -0.12, 0.9, 0.04]], 0.1, 0.9, 0.35);
+  mando(g, A.derivaSecs(0, 0.5, 0, [[0, 3.95, 3.05, 0.18], [2.65, 1.6, 1.1, 0.06]]), 0.12, 0.8, 0.3);
+  // Cañón M197 en la raíz izquierda (boca oscura) y pilones con depósito central.
+  A.poner(g, A.memo('ph-fa50boca', () => new THREE.CylinderGeometry(0.05, 0.05, 0.08, 10)), A.boca(), -0.58, 10.2, 0.05);
+  aderezoAvion(g, FA50_FUS, {paneles: [[7.6, 0.8], [5.4, 0.85], [3.2, 0.75]], lomo: [6.6, 4.0], vientre: [8.0, 4.5], baliza: 5.6,
+    pilones: {ala, xs: [1.7, 2.8, 3.7], largo: 1.1}});
   return A.normalizar(g, {modelo: 'FA-50'});
 };
 
@@ -1399,13 +2129,13 @@ const fa50 = (pais?: string) => {
  * rampa trasera bajo la cola levantada, cestas de reabastecimiento bajo las alas y la cabina con su parabrisas.
  * Brasil, Portugal, Hungría, Países Bajos, Austria, Suecia, Chequia, Eslovaquia y Corea del Sur.
  */
+const KC390_FUS: Sec[] = [[35.2, 0.05, 0.0, -0.45, -0.25], [34.7, 0.8, 0.6, -1.05, -0.25], [33.8, 1.5, 1.4, -1.65, -0.12],
+  [32.3, 1.98, 1.98, -1.98, 0.0], [30.0, 2.08, 2.08, -2.08, 0.0, 2.2, 2.6], [12.0, 2.08, 2.08, -2.08, 0.0, 2.2, 2.6],
+  [8.0, 1.8, 2.02, -1.1, 0.35, 2.2, 2.4], [4.0, 1.0, 1.92, 0.25, 1.05], [1.0, 0.4, 1.82, 1.0, 1.4], [0.3, 0.12, 1.72, 1.3, 1.5]];
 const kc390 = (pais?: string) => {
   const P = A.pintura(A.esquema('gris-cisterna', {}, pais));
   const g = new THREE.Group();
-  const secs: Sec[] = [[35.2, 0.05, 0.0, -0.45, -0.25], [34.7, 0.8, 0.6, -1.05, -0.25], [33.8, 1.5, 1.4, -1.65, -0.12],
-    [32.3, 1.98, 1.98, -1.98, 0.0], [30.0, 2.08, 2.08, -2.08, 0.0, 2.2, 2.6], [12.0, 2.08, 2.08, -2.08, 0.0, 2.2, 2.6],
-    [8.0, 1.8, 2.02, -1.1, 0.35, 2.2, 2.4], [4.0, 1.0, 1.92, 0.25, 1.05], [1.0, 0.4, 1.82, 1.0, 1.4], [0.3, 0.12, 1.72, 1.3, 1.5]];
-  A.fuselaje(g, P, 'ph-kc390', secs, 36, 3);
+  A.fuselaje(g, P, 'ph-kc390', KC390_FUS, 36, 3);
   // Parabrisas: seis paños oscuros con su marco, cada uno calcado sobre el morro con un rayo hacia el eje (así siguen
   // la curva de la chapa).
   const pano = A.lienzo('ph-pano', 64, 64, (cx, w, h) => {
@@ -1441,6 +2171,25 @@ const kc390 = (pais?: string) => {
   A.poner(g, A.memo('ph-rampa', () => A.conAO(new THREE.BoxGeometry(3.2, 6.0, 0.04).rotateX(-0.32))), A.std('#4A5056', 0.7, 0.2), 0, 7.5, -0.42);
   A.lucesPunta(g, 17.4, 17.4, 1.75);
   A.insignias(g, pais ?? 'BRA', [12.0, 19.2], 1.6, [0, 28.5, 0.3], [0, 4.4, 6.0]);
+  // Mandos (alerones, flaps de dos tramos, timón y profundidad), carenados de los rieles de flap bajo el ala, sonda
+  // de reabastecimiento sobre la cabina, puertas de paracaidistas y antenas.
+  const ala: SecAla[] = [[0.6, 22.0, 1.95, 5.4, 0.72], [7.5, 20.6, 1.95, 4.0, 0.5], [17.5, 18.6, 1.7, 1.75, 0.2]];
+  mando(g, ala, 0.66, 0.95, 0.3);
+  mando(g, ala, 0.1, 0.36, 0.3);
+  mando(g, ala, 0.38, 0.64, 0.3);
+  mando(g, [[0.12, 5.2, 8.25, 3.5, 0.3], [6.4, 3.2, 8.45, 1.7, 0.12]], 0.05, 0.95, 0.35);
+  mando(g, A.derivaSecs(0, 2.0, 0, [[0, 8.4, 6.2, 0.6], [5.0, 5.0, 3.6, 0.36], [6.3, 4.3, 3.0, 0.3]]), 0.1, 0.85, 0.32);
+  for (const x of [4.5, 9.5, 14.0]) for (const s of [-1, 1]) {
+    const e = enSuperficie(ala, (x - 0.6) / 16.9);
+    A.poner(g, A.memo('ph-canoa', () => A.conAO(new THREE.CapsuleGeometry(0.16, 1.6, 4, 8).rotateX(Math.PI / 2).scale(1, 1, 1.6), 0.8)), P[1],
+      s * x, e[1] - e[3] * 0.85, e[2] - 0.22);
+  }
+  A.barra(g, A.std('#5A6066', 0.5, 0.4), [0.75, 32.6, 1.85], [0.75, 35.0, 1.6], 0.06);
+  const puertaM = A.matCalco(texMando(), 'ph-mando');
+  for (const s of [-1, 1]) A.calcar(g, puertaM, 1.0, 1.8, [s * 30, 9.6, 0.2], [-s, 0, 0], [0, 0, 1]);
+  A.calcar(g, puertaM, 1.0, 1.7, [30, 30.4, 0.3], [-1, 0, 0], [0, 0, 1]);
+  aderezoAvion(g, KC390_FUS, {paneles: [[28.0, 1.8], [12.5, 1.8], [6.5, 1.6]], lomo: [26.0, 24.5, 10.0], vientre: [27.0, 22.0, 10.0], baliza: 13.0,
+    pitot: [1.6, 33.2, 0.4, 0.45]});
   return A.normalizar(g, {modelo: 'KC-390'});
 };
 
@@ -1450,12 +2199,13 @@ const kc390 = (pais?: string) => {
  * con la burbuja de dos piezas, ala baja recta con las ametralladoras de 12,7 mm en el borde de ataque y cola
  * convencional. Pintura verde y gris de la Fuerza Aérea Brasileña (gris en la mayoría de los exportados).
  */
+const A29_FUS: Sec[] = [[11.05, 0.36, 0.36, -0.36, 0.0, 2, 2], [10.4, 0.48, 0.5, -0.48, 0.0, 2.2, 2.2], [9.0, 0.54, 0.6, -0.6, 0.0, 2.4, 2.4],
+  [7.2, 0.55, 0.66, -0.62, 0.0, 2.6, 2.4], [5.2, 0.5, 0.62, -0.55, 0.02, 2.4, 2.4], [3.2, 0.32, 0.5, -0.3, 0.1, 2.2, 2.2],
+  [1.2, 0.16, 0.42, 0.0, 0.2, 2, 2], [0.2, 0.08, 0.38, 0.1, 0.22, 2, 2]];
 const a29 = (pais?: string) => {
   const P = A.pintura(A.esquema('gris-dos-tonos', {BRA: 'verde-tucano', COL: 'verde-tucano', ECU: 'verde-tucano'}, pais));
   const g = new THREE.Group();
-  A.fuselaje(g, P, 'ph-a29', [[11.05, 0.36, 0.36, -0.36, 0.0, 2, 2], [10.4, 0.48, 0.5, -0.48, 0.0, 2.2, 2.2], [9.0, 0.54, 0.6, -0.6, 0.0, 2.4, 2.4],
-    [7.2, 0.55, 0.66, -0.62, 0.0, 2.6, 2.4], [5.2, 0.5, 0.62, -0.55, 0.02, 2.4, 2.4], [3.2, 0.32, 0.5, -0.3, 0.1, 2.2, 2.2],
-    [1.2, 0.16, 0.42, 0.0, 0.2, 2, 2], [0.2, 0.08, 0.38, 0.1, 0.22, 2, 2]], 30);
+  A.fuselaje(g, P, 'ph-a29', A29_FUS, 30);
   // Cono de la hélice y la hélice de cinco palas (2,38 m de diámetro).
   A.poner(g, A.memo('ph-a29cono', () => A.conAO(new THREE.LatheGeometry([[0.001, 0.42], [0.14, 0.34], [0.26, 0.15], [0.31, 0.0]]
     .map(([a, b]) => new THREE.Vector2(a, b)), 18), 0.85)), A.std('#2E3134', 0.4, 0.4), 0, 11.0, 0);
@@ -1472,6 +2222,13 @@ const a29 = (pais?: string) => {
   for (const s of [-1, 1]) A.barra(g, A.std('#2E3134', 0.4, 0.6), [s * 1.6, 6.6, -0.38], [s * 1.6, 7.25, -0.38], 0.025);
   A.lucesPunta(g, 5.5, 5.6, -0.1);
   A.insignias(g, pais ?? 'BRA', [3.6, 5.6], 0.7, [0, 2.4, 0.25], [0, 0.9, 1.4]);
+  const ala: SecAla[] = [[0.5, 6.7, -0.45, 2.35, 0.32], [5.57, 6.0, -0.15, 1.1, 0.12]];
+  mando(g, ala, 0.55, 0.92, 0.28);
+  mando(g, ala, 0.08, 0.52, 0.28);
+  mando(g, [[0.2, 1.35, 0.25, 1.35, 0.12], [2.3, 0.85, 0.32, 0.7, 0.06]], 0.08, 0.92, 0.4);
+  mando(g, A.derivaSecs(0, 0.35, 0, [[0, 2.05, 1.95, 0.16], [1.65, 0.6, 0.9, 0.08]]), 0.1, 0.85, 0.38);
+  aderezoAvion(g, A29_FUS, {paneles: [[9.6, 0.8], [8.2, 0.85], [2.6, 0.5]], lomo: [4.0], vientre: [6.5, 3.6], baliza: 3.6,
+    pilones: {ala, xs: [1.6, 2.6, 3.6], largo: 0.9}});
   return A.normalizar(g, {modelo: 'A-29'});
 };
 
@@ -1481,12 +2238,13 @@ const a29 = (pais?: string) => {
  * intercambiable sin cabina, tomas de aire a los costados, ala en flecha, dos derivas inclinadas hacia fuera y una
  * tobera. La posición exacta de las tomas es una lectura de fotos.
  */
+const MQ28_FUS: Sec[] = [[11.7, 0.02, 0.05, 0.0, 0.02, 1.4, 1.4], [10.8, 0.45, 0.32, -0.2, 0.04, 1.4, 1.5],
+  [9.4, 0.7, 0.48, -0.32, 0.04, 1.5, 1.6], [7.5, 0.95, 0.56, -0.38, 0.03, 1.7, 1.8], [5.0, 1.0, 0.5, -0.38, 0.02, 1.8, 1.8],
+  [2.5, 0.85, 0.4, -0.32, 0.02, 1.7, 1.7], [0.6, 0.55, 0.3, -0.25, 0.02, 1.6, 1.6]];
 const mq28 = (pais?: string) => {
   const P = A.pintura(A.esquema('gris-ghost-bat', {}, pais));
   const g = new THREE.Group();
-  A.fuselaje(g, P, 'ph-mq28', [[11.7, 0.02, 0.05, 0.0, 0.02, 1.4, 1.4], [10.8, 0.45, 0.32, -0.2, 0.04, 1.4, 1.5],
-    [9.4, 0.7, 0.48, -0.32, 0.04, 1.5, 1.6], [7.5, 0.95, 0.56, -0.38, 0.03, 1.7, 1.8], [5.0, 1.0, 0.5, -0.38, 0.02, 1.8, 1.8],
-    [2.5, 0.85, 0.4, -0.32, 0.02, 1.7, 1.7], [0.6, 0.55, 0.3, -0.25, 0.02, 1.6, 1.6]], 30);
+  A.fuselaje(g, P, 'ph-mq28', MQ28_FUS, 30);
   A.toma(g, P, 'ph-mq28', [[8.3, 0.22, 0.28, -0.22, 0.03, 1.6, 1.6, 0.98], [7.5, 0.24, 0.3, -0.24, 0.03, 1.8, 1.8, 1.0],
     [6.0, 0.18, 0.24, -0.2, 0.02, 2, 2, 0.95], [4.8, 0.06, 0.1, -0.06, 0.02, 2, 2, 0.85]], true);
   A.superficie(g, P, 'ph-mq28ala', [[0.9, 6.5, -0.05, 4.1, 0.22], [3.65, 3.25, -0.02, 1.4, 0.06]]);
@@ -1497,6 +2255,10 @@ const mq28 = (pais?: string) => {
     A.cristal(true), 0, 10.4, -0.2);
   A.lucesPunta(g, 3.6, 2.6, 0.0);
   A.insignias(g, pais ?? 'AUS', [2.2, 4.4], 0.5, undefined, undefined);
+  const ala: SecAla[] = [[0.9, 6.5, -0.05, 4.1, 0.22], [3.65, 3.25, -0.02, 1.4, 0.06]];
+  mando(g, ala, 0.45, 0.95, 0.25);
+  mando(g, ala, 0.05, 0.42, 0.2);
+  aderezoAvion(g, MQ28_FUS, {paneles: [[8.6, 0.9], [6.6, 1.2], [4.2, 1.1], [2.2, 0.9]], lomo: [5.6, 3.0], vientre: [7.0, 3.8], baliza: 4.4});
   return A.normalizar(g, {modelo: 'MQ-28'});
 };
 
@@ -1538,6 +2300,21 @@ const a129 = () => {
     cola_rueda: {x: 0, y: -5.3, z: -0.08, R: 0.14},
     insignia: [-3.8, 0.42, 0.42],
   });
+  // Cortacables arriba (sobre la cabina) y abajo (bajo la barbilla), sensores de alerta radar a los lados del morro y de
+  // la cola, peldaños y asideros de las cabinas, antenas de cuchilla, baliza anticolisión y la sonda pitot doble.
+  H.cuchilla(g, 0, 3.75, 1.36, 0.42);
+  H.cuchilla(g, 0, 4.75, -0.7, 0.32, true);
+  const gris = H.std('#3A3E42', 0.5, 0.3);
+  for (const s of [-1, 1]) {
+    H.caja(g, gris, 0.08, 0.14, 0.12, s * 0.36, 5.55, 0.02);
+    H.caja(g, gris, 0.08, 0.14, 0.12, s * 0.17, -5.75, 0.62);
+    for (const [y, z] of [[3.0, -0.55], [2.0, -0.4]] as const) H.caja(g, H.acero(), 0.08, 0.2, 0.03, s * 0.6, y, z);
+    H.barra(g, H.acero(), H.V(s * 0.47, 4.4, 0.9), H.V(s * 0.47, 3.7, 1.1), 0.014, 5);
+    H.barra(g, H.std('#9AA0A5', 0.3, 0.8), H.V(s * 0.12, 6.2, -0.05), H.V(s * 0.12, 6.75, -0.05), 0.012, 5);
+  }
+  for (const y of [-1.4, -2.6]) H.caja(g, gris, 0.03, 0.22, 0.16, 0, y, 1.0 + (y + 1.4) * -0.15);
+  H.caja(g, gris, 0.03, 0.22, 0.14, 0, 1.0, -0.84);
+  H.poner(g, H.memo('ph-balizaH', () => new THREE.SphereGeometry(0.05, 10, 6)), H.luz('#FF2A1F'), 0, -4.4, 0.78).castShadow = false;
   return H.normalizar(g, {vuela: true, modelo: 'A129 Mangusta'});
 };
 
@@ -1567,6 +2344,13 @@ const watchkeeper = () => {
     H.ruedaAero(g, 0.1, 0.06, s * 0.62, 0.15, -0.62);
     H.barra(g, H.std('#5A5E62', 0.45, 0.5), H.V(s * 0.6, 0.15, -0.6), H.V(s * 0.18, 0.25, -0.22), 0.022, 6);
   }
+  // Antenas del enlace de datos sobre la joroba y bajo el vientre, baliza, sonda pitot y bandas de los alerones.
+  const gris = H.std('#3A3E42', 0.5, 0.3);
+  for (const y of [1.4, 0.2]) H.caja(g, gris, 0.02, 0.14, 0.14, 0, y, 0.46);
+  H.caja(g, gris, 0.02, 0.14, 0.12, 0, -1.0, -0.24);
+  H.poner(g, H.memo('ph-balizaW', () => new THREE.SphereGeometry(0.03, 8, 6)), H.luz('#FF2A1F'), 0, -0.6, 0.39).castShadow = false;
+  H.barra(g, H.std('#9AA0A5', 0.3, 0.8), H.V(0.18, 3.0, -0.05), H.V(0.18, 3.45, -0.05), 0.008, 5);
+  for (const s of [-1, 1]) H.caja(g, H.std('#5C6166', 0.6, 0.2), 2.2, 0.02, 0.012, s * 4.1, 0.13, 0.555);
   return H.normalizar(g, {vuela: true, modelo: 'Watchkeeper'});
 };
 
@@ -1604,6 +2388,9 @@ export const ARMAS_PAISES_HUECOS: Record<string, ArmaHueco> = Object.fromEntries
   terrestre('fahd', {nombre: 'Fahd (transporte blindado 4×4)', tipo: 'blindado', origen: 'EGY', paises: ['EGY', 'DZA', 'KWT', 'SDN'], metros: [6.0, 2.45, 2.1]}, fahd),
   terrestre('caesar', {nombre: 'CAESAR (obús sobre camión)', tipo: 'blindado', origen: 'FRA', paises: ['FRA', 'SAU', 'IDN', 'THA', 'DNK', 'CZE', 'BEL', 'LTU', 'UKR', 'MAR', 'EST', 'ARM'], metros: [10.0, 2.55, 3.7]}, caesar),
   terrestre('sky-sabre', {nombre: 'Sky Sabre / Land Ceptor (lanzador de CAMM)', tipo: 'defensa', origen: 'GBR', paises: ['GBR'], metros: [10.2, 2.55, 4.6]}, skySabre),
+  terrestre('m1-abrams', {nombre: 'M1 Abrams (carro de combate)', tipo: 'blindado', origen: 'USA',
+    paises: ['USA', 'SAU', 'EGY', 'KWT', 'IRQ', 'AUS', 'POL', 'MAR', 'TWN', 'UKR'], metros: [9.77, 3.66, 2.44],
+    sinonimos: ['abrams', 'm1a2', 'm1a2s', 'm1 abrams', 'm1a1', 'm1a2 sep', 'm1a2 sepv3', 'm1a2t', 'abrams saudi']}, m1Abrams),
   terrestre('poprad', {nombre: 'Poprad con misiles Piorun (defensa antiaérea)', tipo: 'defensa', origen: 'POL', paises: ['POL'], metros: [6.9, 2.5, 3.5]}, poprad),
   // Buques y submarinos (números de costado: el del primer buque de la clase; Hunter, ilustrativo)
   naval('type-45', {nombre: 'Type 45 Daring (destructor)', tipo: 'buque', origen: 'GBR', paises: ['GBR'], metros: [152.4, 21.2, 40]},

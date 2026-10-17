@@ -431,7 +431,7 @@ export const SINONIMOS: Record<string, string[]> = {
   portaaviones: ['nimitz', 'gerald ford', 'ford', 'carrier', 'aircraft carrier'], destructor: ['arleigh burke', 'burke', 'ddg-51', 'destroyer'],
   barco: ['buque', 'buque de guerra', 'warship', 'fragata'], submarino: ['virginia', 'clase virginia', 'submarine'],
   petrolero: ['tanker', 'vlcc', 'tanquero'], portacontenedores: ['container ship', 'contenedores'], granelero: ['bulk carrier', 'carguero', 'mercante'],
-  tanque: ['abrams', 'm1a2', 'm1 abrams', 'carro', 'tank'], avion: ['caza furtivo', 'caza', 'fighter'],
+  tanque: ['carro', 'tank'], avion: ['caza furtivo', 'caza', 'fighter'],
   helicoptero: ['apache', 'ah-64', 'ah-64 apache', 'helicopter'], 'dron-ala': ['mq-9', 'reaper', 'mq-9 reaper', 'predator'],
   shahed: ['shahed-136', 'shahed 136', 'geran', 'geran-2', 'dron kamikaze', 'kamikaze', 'dron iraní'], misil: ['cruise missile', 'misil de crucero', 'missile'],
   dron: ['cuadricoptero', 'quadcopter', 'fpv', 'drone'],
