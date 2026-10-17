@@ -2,7 +2,7 @@
 
 <!-- Generado por scripts/generar-tabla-catalogo3d.mjs desde servidor/catalogo3d.json: no editar a mano. -->
 
-Las **274 piezas 3D** de Electric Eye, una tabla por familia. Todas se construyen en el navegador
+Las **314 piezas 3D** de Electric Eye, una tabla por familia. Todas se construyen en el navegador
 (Three.js, sin archivos de modelo) a partir de las medidas públicas de cada clase. **Medidas** es largo × ancho × alto
 en metros (en los aviones, largo × envergadura × alto; en los monumentos, la planta y la altura). **Usuarios** son los
 países con pintura propia: al pedir la pieza con un país, sale con su camuflaje, escarapelas y bandera.
@@ -13,10 +13,10 @@ Eiffel»). Herramientas del MCP: `buscar_modelos_3d` y `anadir_elementos` (ver l
 | Familia | Piezas |
 |---|---:|
 | [Aviones](#aviones) | 28 |
-| [Blindados y carros](#blindados-y-carros) | 18 |
+| [Blindados y carros](#blindados-y-carros) | 51 |
 | [Buques](#buques) | 16 |
 | [Submarinos](#submarinos) | 5 |
-| [Lanzadores de misiles](#lanzadores-de-misiles) | 9 |
+| [Lanzadores de misiles](#lanzadores-de-misiles) | 16 |
 | [Misiles](#misiles) | 12 |
 | [Defensa antiaérea](#defensa-antiaérea) | 9 |
 | [Genéricas (color del bando)](#genéricas-color-del-bando) | 12 |
@@ -28,7 +28,7 @@ Eiffel»). Herramientas del MCP: `buscar_modelos_3d` y `anadir_elementos` (ver l
 | [Kit urbano](#kit-urbano) | 49 |
 | [Monumentos de América y Europa](#monumentos-de-américa-y-europa) | 33 |
 | [Monumentos de Asia, Oriente Medio, África y Oceanía](#monumentos-de-asia-oriente-medio-áfrica-y-oceanía) | 27 |
-| **Total** | **274** |
+| **Total** | **314** |
 
 ## Aviones
 
@@ -71,7 +71,7 @@ Cazas, bombarderos y apoyo, con la pintura de cada fuerza aérea. 28 piezas.
 
 <p align="center"><img src="img/arsenal-blindados.jpg" alt="Blindados y carros" width="100%"></p>
 
-Carros de combate, vehículos de combate de infantería y artillería autopropulsada. 18 piezas.
+Carros de combate, vehículos de combate de infantería y artillería autopropulsada. 51 piezas.
 
 | Pieza | Clave | País de origen | Usuarios | Medidas (m) |
 |---|---|---|---|---|
@@ -92,7 +92,40 @@ Carros de combate, vehículos de combate de infantería y artillería autopropul
 | M2A3 Bradley (vehículo de combate de infantería) | `m2-bradley` | Estados Unidos | Estados Unidos, Arabia Saudí, Ucrania, Croacia, Líbano | 6,55 × 3,61 × 2,98 |
 | BMP-3 (vehículo de combate de infantería) | `bmp-3` | Rusia | Rusia, Emiratos Árabes Unidos, Kuwait, Indonesia, Argelia, Venezuela, Azerbaiyán, Turkmenistán, Chipre | 7,14 × 3,15 × 2,3 |
 | Boxer 8×8 (blindado de ruedas) | `boxer` | Alemania | Alemania, Países Bajos, Lituania, Australia, Reino Unido | 7,93 × 2,99 × 2,37 |
-| K9 Thunder (obús autopropulsado) | `k9-thunder` | Corea del Sur | Corea del Sur, Polonia, India, Turquía, Finlandia, Noruega, Estonia, Egipto, Australia, Rumanía | 12 × 3,4 × 2,73 |
+| K9 Thunder (obús autopropulsado) | `k9-thunder` | Corea del Sur | Corea del Sur, Polonia, India, Turquía, Finlandia, Noruega, Estonia, Egipto, Australia, Rumanía, Vietnam | 12 × 3,4 × 2,73 |
+| Al-Khalid (carro de combate) | `al-khalid` | Pakistán | Pakistán | 10,07 × 3,5 × 2,3 |
+| VT-4 (carro de combate) | `vt-4` | China | Tailandia, Pakistán, Nigeria | 10,1 × 3,5 × 2,3 |
+| Karrar (carro de combate) | `karrar` | Irán | Irán | 9,6 × 3,7 × 2,3 |
+| C1 Ariete (carro de combate) | `ariete` | Italia | Italia | 9,67 × 3,6 × 2,5 |
+| ZTZ-15 / Type 15 (carro ligero) | `ztz-15` | China | China, Bangladés | 9,2 × 3,3 × 2,5 |
+| Kaplan MT / Harimau (carro medio) | `kaplan-mt` | Turquía | Turquía, Indonesia | 9,2 × 3,2 × 2,7 |
+| M10 Booker (carro de apoyo) | `m10-booker` | Estados Unidos | Estados Unidos | 9,4 × 3,4 × 2,9 |
+| Centauro II (cazacarros 8×8) | `centauro-ii` | Italia | Italia, Brasil | 9,9 × 3,12 × 2,7 |
+| CV90 (vehículo de combate de infantería) | `cv90` | Suecia | Suecia, Noruega, Dinamarca, Finlandia, Países Bajos, Estonia, Suiza, Chequia, Eslovaquia, Lituania, Ucrania | 6,55 × 3,1 × 2,7 |
+| Pizarro / ASCOD (vehículo de combate de infantería) | `pizarro` | España | España, Austria | 6,83 × 3,15 × 2,65 |
+| AS21 Redback (vehículo de combate de infantería) | `redback` | Corea del Sur | Australia | 7,4 × 3,6 × 3,3 |
+| ZBD-04A (vehículo de combate de infantería) | `zbd-04a` | China | China | 7,2 × 3,2 × 2,5 |
+| AMPV M1283 (transporte blindado) | `ampv` | Estados Unidos | Estados Unidos | 6,9 × 3,6 × 2,9 |
+| Namer (transporte blindado pesado) | `namer` | Israel | Israel | 7,45 × 3,75 × 2,7 |
+| ACV-15 (vehículo de combate de infantería) | `acv-15` | Turquía | Turquía, Malasia, Filipinas, Emiratos Árabes Unidos, Jordania | 5,26 × 2,82 × 2,62 |
+| BMPT Terminator (vehículo de apoyo a carros) | `bmpt` | Rusia | Rusia, Argelia, Kazajistán | 7,2 × 3,46 × 3,37 |
+| KTO Rosomak (blindado 8×8) | `rosomak` | Polonia | Polonia | 7,7 × 2,8 × 2,9 |
+| VBTP-MR Guarani (blindado 6×6) | `guarani` | Brasil | Brasil, Argentina, Filipinas | 6,91 × 2,7 × 2,34 |
+| Pindad Anoa (blindado 6×6) | `anoa` | Indonesia | Indonesia | 6 × 2,5 × 2,2 |
+| LAV 6.0 (blindado 8×8) | `lav-6` | Canadá | Canadá, Arabia Saudí | 7 × 2,8 × 3 |
+| CM-34 Yunpao (blindado 8×8) | `cm-34` | Taiwán | Taiwán | 7 × 2,7 × 3 |
+| M1126 Stryker (blindado 8×8) | `stryker` | Estados Unidos | Estados Unidos, Tailandia, Ucrania | 6,95 × 2,72 × 2,64 |
+| Eitan (blindado 8×8) | `eitan` | Israel | Israel | 8 × 3 × 2,8 |
+| BTR-82A (blindado 8×8) | `btr-82a` | Rusia | Rusia, Bielorrusia, Kazajistán, Siria | 7,65 × 2,9 × 2,8 |
+| Kozak-2 (blindado MRAP 4×4) | `kozak-2` | Ucrania | Ucrania | 6 × 2,5 × 2,7 |
+| AHS Krab (obús autopropulsado) | `krab` | Polonia | Polonia, Ucrania | 12,05 × 3,58 × 3,1 |
+| 2S19 Msta-S (obús autopropulsado) | `msta-s` | Rusia | Rusia, Bielorrusia, Ucrania, Venezuela, Georgia, Etiopía, Azerbaiyán | 11,92 × 3,58 × 2,99 |
+| M109A7 Paladin (obús autopropulsado, familia M109) | `m109a7` | Estados Unidos | Estados Unidos, Arabia Saudí, Egipto, Taiwán, Tailandia, Brasil, Grecia | 9,7 × 3,6 × 3,3 |
+| T-155 Fırtına (obús autopropulsado) | `t-155-firtina` | Turquía | Turquía, Azerbaiyán | 12 × 3,4 × 2,73 |
+| M1989 Koksan (cañón autopropulsado de 170 mm) | `koksan` | Corea del Norte | Corea del Norte, Irán | 12,5 × 3,3 × 3 |
+| Archer FH77BW L52 (obús sobre ruedas) | `archer` | Suecia | Suecia, Reino Unido, Ucrania | 14,1 × 3 × 3,3 |
+| 2S22 Bohdana (obús sobre ruedas) | `bohdana` | Ucrania | Ucrania | 12 × 2,6 × 3,4 |
+| PCL-181 (obús sobre ruedas) | `pcl-181` | China | China, Pakistán, Etiopía | 10,5 × 2,55 × 3,4 |
 
 ## Buques
 
@@ -137,7 +170,7 @@ Submarinos nucleares y convencionales. 5 piezas.
 
 <p align="center"><img src="img/arsenal-misiles-detalle-hwasong.jpg" alt="Lanzadores de misiles" width="100%"></p>
 
-Lanzadores móviles (TEL) de misiles balísticos y cohetes. 9 piezas.
+Lanzadores móviles (TEL) de misiles balísticos y cohetes. 16 piezas.
 
 | Pieza | Clave | País de origen | Usuarios | Medidas (m) |
 |---|---|---|---|---|
@@ -150,6 +183,13 @@ Lanzadores móviles (TEL) de misiles balísticos y cohetes. 9 piezas.
 | Kheibar Shekan (lanzador) | `kheibar-shekan-tel` | Irán | Irán | 10,8 × 3,48 × 10,9 |
 | Hwasong-18 (lanzador de 9 ejes) | `hwasong-18-tel` | Corea del Norte | Corea del Norte | 24,9 × 4,23 × 5,45 |
 | DF-26 (lanzador 12×12) | `df-26-tel` | China | China | 19 × 4,03 × 5,35 |
+| TOS-1A Solntsepyok (lanzacohetes termobárico) | `tos-1a` | Rusia | Rusia, Argelia, Arabia Saudí, Irak, Azerbaiyán, Kazajistán, Armenia | 9,5 × 3,6 × 2,6 |
+| K239 Chunmoo (lanzacohetes múltiple) | `chunmoo` | Corea del Sur | Corea del Sur, Emiratos Árabes Unidos, Arabia Saudí, Noruega | 11 × 2,9 × 3,3 |
+| Homar-K (lanzacohetes múltiple) | `homar-k` | Polonia | Polonia | 11,2 × 2,55 × 3,4 |
+| Pinaka (lanzacohetes múltiple) | `pinaka` | India | India, Armenia | 12 × 2,9 × 3,3 |
+| ASTROS II (lanzacohetes múltiple) | `astros-ii` | Brasil | Brasil, Arabia Saudí, Irak, Malasia, Indonesia | 9,5 × 2,9 × 3,3 |
+| PHL-16 (lanzacohetes de gran calibre) | `phl-16` | China | China | 12 × 3 × 3,4 |
+| KN-25 (lanzacohetes de 600 mm) | `kn-25` | Corea del Norte | Corea del Norte | 12,5 × 2,9 × 3,6 |
 
 ## Misiles
 
