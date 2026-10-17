@@ -28,22 +28,22 @@ const sector = (a: number, n: number) => {
 const castilloOsaka = () => {
   const g = new THREE.Group();
   const t = new Taller({
-    piedra: silleria('osaka-ish', '#8E8A7F', 12, 5, '#5C594F', [10, 6], 0.55, 2.2),
+    piedra: silleria('osaka-ish', '#A9A598', 12, 5, '#6F6C61', [10, 6], 0.55, 2.2),
     enlucido: grano('osaka-enl', '#F1EFE7', 'rgba(90,85,75,A)', [6, 6], 0.8),
     negro: grano('osaka-neg', '#2A2522', 'rgba(255,255,255,A)', [5, 5], 0.45),
     teja: teja('osaka', '#4F8F78', [3, 5]), oro: oro(), madera: std('#3C2F27', 0.7), losa: grano('osaka-losa', '#B7B0A0'),
   });
-  const A0 = 20.7;
-  const B0 = 17.3;
-  const ZB = 14;
+  const A0 = 19.2;
+  const B0 = 16.2;
+  const ZB = 13;
   const base: Anillo[] = [];
   for (let k = 0; k <= 6; k++) {
     const u = k / 6;
-    const ins = 5.6 * Math.sin((Math.PI / 2) * u);
+    const ins = 4.4 * Math.sin((Math.PI / 2) * u);
     base.push(anilloRect(-(A0 - ins), A0 - ins, -(B0 - ins), B0 - ins, ZB * u, 6));
   }
   t.pieza('piedra', loftG(base), {uv: 'propia', pliegue: 0.4, ao: 0.8, rampa: 6});
-  t.pieza('losa', cajaG(46, 40, 0.5), {matriz: M(0, 0, -0.5)});
+  t.pieza('losa', cajaG(44, 38, 0.5), {matriz: M(0, 0, -0.5)});
   const pisos: [number, number, number][] = [[14.6, 11.2, 5.6], [12.7, 9.5, 5.4], [10.9, 8, 5.2], [9.2, 6.6, 5], [7.6, 5.4, 5.4]];
   let z = ZB - 0.3;
   pisos.forEach(([a, b, h], i) => {
@@ -173,37 +173,33 @@ const temploCielo = () => {
     zt += h;
   });
   const z0 = zt;
-  // Muro y columnas.
-  t.pieza('rojo', cilG(11.4, 11.4, 8.2, 40), {matriz: M(0, 0, z0), pliegue: 0.6, ao: 0.8});
-  for (let i = 0; i < 24; i++) {
-    const a = (i / 24) * Math.PI * 2;
-    t.pieza('rojo', cilG(0.55, 0.5, 8.0, 10), {matriz: M(Math.cos(a) * 13.2, Math.sin(a) * 13.2, z0), pliegue: 0.6});
+  // Muro y columnas (el cuerpo del salón, de Ø ≈ 24 m, con la columnata exterior de 12 pilares).
+  t.pieza('rojo', cilG(10.6, 10.6, 9.4, 40), {matriz: M(0, 0, z0), pliegue: 0.6, ao: 0.8});
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2;
+    t.pieza('rojo', cilG(0.6, 0.55, 9.2, 10), {matriz: M(Math.cos(a) * 12.4, Math.sin(a) * 12.4, z0), pliegue: 0.6});
   }
-  t.pieza('azulejo', cilG(13.7, 13.7, 1.0, 48), {matriz: M(0, 0, z0 + 7.2), pliegue: 0.6});
-  // Tres tejados: perfil de revolución de la cumbre al alero y vuelta por el intradós, con el alero levantado.
+  t.pieza('azulejo', cilG(13.2, 13.2, 1.0, 48), {matriz: M(0, 0, z0 + 8.6), pliegue: 0.6});
+  // Tres tejados cónicos de teja azul con el alero levantado; entre ellos, muros rojos y frisos dorados.
   const tejado = (clave: string, R: number, r: number, zE: number, h: number) => {
     const p: P2[] = [];
     for (let i = 0; i <= 14; i++) {
       const u = i / 14; // 0 = alero, 1 = cumbre
-      p.push([R - (R - r) * u, zE + 0.45 * (1 - u) ** 3 * 2 + h * Math.pow(u, 1.5)]);
+      p.push([R - (R - r) * u, zE + 0.7 * (1 - u) ** 3 * 2 + h * Math.pow(u, 1.35)]);
     }
-    p.reverse();
-    const bajo: P2[] = [[R - 0.5, zE - 0.5], [r + 0.4, zE - 0.35]];
+    const bajo: P2[] = [[R - 0.6, zE - 0.6], [r + 0.5, zE - 0.4]];
     return tornoG(clave, [...bajo.slice().reverse(), ...p.slice().reverse()].reverse(), 56);
   };
-  const tejados: [number, number, number, number, number][] = [[19.5, 14.2, z0 + 8.2, 5.4, 0], [16.6, 11.6, z0 + 14.5, 5.3, 0], [13.6, 0.8, z0 + 20.2, 6.2, 0]];
+  const tejados: [number, number, number, number][] = [[16.4, 11.4, z0 + 9.6, 6.6], [14, 9.4, z0 + 17.8, 6.4], [11.8, 0.8, z0 + 25.6, 8.4]];
   tejados.forEach(([R, r, zE, h], i) => {
     t.pieza('azul', tejado(`mas-cielo-t${i}`, R, r, zE, h), {uv: 'unidad', rep: [28, 3], pliegue: 0.8, ao: 1});
     if (i < 2) {
-      t.pieza('rojo', cilG(r - 0.2, r - 0.2, 3.4, 40), {matriz: M(0, 0, zE + h - 0.4), pliegue: 0.6});
-      for (let k = 0; k < 16; k++) {
-        const a = (k / 16) * Math.PI * 2;
-        t.pieza('dorado', cajaG(0.9, 0.9, 1.0), {matriz: M(Math.cos(a) * (r + 0.2), Math.sin(a) * (r + 0.2), zE + h + 0.6, a)});
-      }
+      t.pieza('rojo', cilG(r - 0.3, r - 0.3, i === 0 ? 2.2 : 2.0, 40), {matriz: M(0, 0, zE + h - 0.4), pliegue: 0.6});
+      t.pieza('dorado', cilG(r + 0.1, r + 0.1, 0.5, 40), {matriz: M(0, 0, zE + h + 1.2), pliegue: 0.6});
     }
   });
-  t.pieza('oro', esferaG(1.1, 16, 12), {matriz: M(0, 0, z0 + 20.2 + 6.2 + 0.5)});
-  t.pieza('oro', cilG(0.5, 0.06, 2.4, 8), {matriz: M(0, 0, z0 + 20.2 + 7.4)});
+  t.pieza('oro', esferaG(1.3, 16, 12), {matriz: M(0, 0, z0 + 25.6 + 8.4 + 0.6)});
+  t.pieza('oro', cilG(0.45, 0.06, 2.4, 8), {matriz: M(0, 0, z0 + 25.6 + 9.6)});
   return normalizar(t.volcar(g), {tipo: 'monumento'});
 };
 
@@ -737,11 +733,12 @@ const puertaBombay = () => {
   const W = 12.5;
   const contorno: P2[] = [[W, 0], [W, 18], [-W, 18], [-W, 0], ...arcoPts(5.6, 11, 15.4, 0).reverse()];
   t.pieza('basalto', extruirG('mas-bombay-c', contorno, 20, 0.2), {ao: 0.8, rampa: 6, uv: 'caja'});
-  // Pabellones laterales bajos con arco menor (los zaguanes) y escaleras al embarcadero.
+  // Zaguanes laterales: dos cuerpos bajos con su arco menor a cada lado.
   for (const s of [-1, 1]) {
-    const lado: P2[] = [[6, 0], [6, 9], [-6, 9], [-6, 0], ...arcoPts(2.4, 5.4, 7.2, 0).reverse()];
-    t.pieza('basalto', extruirG('mas-bombay-l', lado, 14, 0.15), {matriz: M(s * 18.8, 0, 0), ao: 0.8, uv: 'caja'});
-    t.pieza('basalto', cajaG(12.4, 14.4, 0.5), {matriz: M(s * 18.8, 0, 9)});
+    t.pieza('basalto', cajaG(9, 20, 9), {matriz: M(s * 17, 0, 0), ao: 0.8, uv: 'caja'});
+    t.pieza('basalto', cajaG(9.6, 20.6, 0.5), {matriz: M(s * 17, 0, 9)});
+    t.pieza('sombra', vanoG('mas-bombay-l', 1.8, 4.4, 6, 0.4, 0), {matriz: M(s * 17, -10.1, 0), color: '#4A3C2A'});
+    t.pieza('sombra', vanoG('mas-bombay-l', 1.8, 4.4, 6, 0.4, 0), {matriz: M(s * 17, 10.1, 0), color: '#4A3C2A'});
   }
   // Cornisa, ático y cúpula central con cuatro torretas.
   t.pieza('basalto', cajaG(2 * W + 0.8, 20.8, 1), {matriz: M(0, 0, 18)});
@@ -771,20 +768,20 @@ const puertaBombay = () => {
 };
 
 export const MONUMENTOS_MAS_ASIA: Record<string, {nombre: string; ciudad: string; metros: [number, number, number]; crear: () => THREE.Group}> = {
-  'castillo-osaka': {nombre: 'Castillo de Osaka', ciudad: 'Osaka', metros: [41, 35, 55], crear: nueva(castilloOsaka)},
+  'castillo-osaka': {nombre: 'Castillo de Osaka', ciudad: 'Osaka', metros: [44, 38, 57], crear: nueva(castilloOsaka)},
   'torre-juche': {nombre: 'Torre Juche', ciudad: 'Pionyang', metros: [52, 52, 170], crear: nueva(torreJuche)},
-  'arco-triunfo-pionyang': {nombre: 'Arco del Triunfo de Pionyang', ciudad: 'Pionyang', metros: [53, 35, 60], crear: nueva(arcoPionyang)},
-  'templo-cielo': {nombre: 'Templo del Cielo (Salón de las Oraciones)', ciudad: 'Pekín', metros: [90, 90, 38], crear: nueva(temploCielo)},
-  'torre-canton': {nombre: 'Torre de Cantón', ciudad: 'Cantón', metros: [80, 60, 600], crear: nueva(torreCanton)},
-  'torre-grulla-amarilla': {nombre: 'Torre de la Grulla Amarilla', ciudad: 'Wuhan', metros: [48, 48, 51], crear: nueva(torreGrulla)},
-  monas: {nombre: 'Monumento Nacional (Monas)', ciudad: 'Yakarta', metros: [60, 60, 132], crear: nueva(monas)},
+  'arco-triunfo-pionyang': {nombre: 'Arco del Triunfo de Pionyang', ciudad: 'Pionyang', metros: [54, 35, 61], crear: nueva(arcoPionyang)},
+  'templo-cielo': {nombre: 'Templo del Cielo (Salón de las Oraciones)', ciudad: 'Pekín', metros: [92, 92, 44], crear: nueva(temploCielo)},
+  'torre-canton': {nombre: 'Torre de Cantón', ciudad: 'Cantón', metros: [92, 92, 601], crear: nueva(torreCanton)},
+  'torre-grulla-amarilla': {nombre: 'Torre de la Grulla Amarilla', ciudad: 'Wuhan', metros: [48, 48, 59], crear: nueva(torreGrulla)},
+  monas: {nombre: 'Monumento Nacional (Monas)', ciudad: 'Yakarta', metros: [80, 80, 132], crear: nueva(monas)},
   'wat-arun': {nombre: 'Wat Arun', ciudad: 'Bangkok', metros: [78, 78, 70], crear: nueva(wasArun)},
-  'qutb-minar': {nombre: 'Qutb Minar', ciudad: 'Delhi', metros: [32, 32, 73], crear: nueva(qutubMinar)},
-  'victoria-memorial': {nombre: 'Victoria Memorial', ciudad: 'Calcuta', metros: [106, 72, 59], crear: nueva(victoriaMemorial)},
-  'mazar-e-quaid': {nombre: 'Mazar-e-Quaid', ciudad: 'Karachi', metros: [75, 75, 43], crear: nueva(mazarQuaid)},
-  'mezquita-faisal': {nombre: 'Mezquita Faisal', ciudad: 'Islamabad', metros: [160, 160, 79], crear: nueva(mezquitaFaisal)},
-  'mausoleo-ho-chi-minh': {nombre: 'Mausoleo de Ho Chi Minh', ciudad: 'Hanói', metros: [48, 60, 22], crear: nueva(mausoleoHoChiMinh)},
-  'landmark-81': {nombre: 'Landmark 81', ciudad: 'Ciudad Ho Chi Minh', metros: [80, 64, 461], crear: nueva(landmark81)},
-  'catedral-saigon': {nombre: 'Catedral de Notre-Dame de Saigón', ciudad: 'Ciudad Ho Chi Minh', metros: [30, 90, 59], crear: nueva(catedralSaigon)},
-  'puerta-india-bombay': {nombre: 'Puerta de la India (Bombay)', ciudad: 'Bombay', metros: [48, 20, 28], crear: nueva(puertaBombay)},
+  'qutub-minar': {nombre: 'Qutb Minar', ciudad: 'Delhi', metros: [32, 32, 74], crear: nueva(qutubMinar)},
+  'victoria-memorial': {nombre: 'Victoria Memorial', ciudad: 'Calcuta', metros: [120, 96, 60], crear: nueva(victoriaMemorial)},
+  'mazar-e-quaid': {nombre: 'Mazar-e-Quaid', ciudad: 'Karachi', metros: [96, 96, 43], crear: nueva(mazarQuaid)},
+  'mezquita-faisal': {nombre: 'Mezquita Faisal', ciudad: 'Islamabad', metros: [210, 210, 83], crear: nueva(mezquitaFaisal)},
+  'mausoleo-ho-chi-minh': {nombre: 'Mausoleo de Ho Chi Minh', ciudad: 'Hanói', metros: [90, 80, 29], crear: nueva(mausoleoHoChiMinh)},
+  'landmark-81': {nombre: 'Landmark 81', ciudad: 'Ciudad Ho Chi Minh', metros: [80, 64, 480], crear: nueva(landmark81)},
+  'catedral-notre-dame-saigon': {nombre: 'Catedral de Notre-Dame de Saigón', ciudad: 'Ciudad Ho Chi Minh', metros: [60, 139, 61], crear: nueva(catedralSaigon)},
+  'puerta-india-bombay': {nombre: 'Puerta de la India (Bombay)', ciudad: 'Bombay', metros: [60, 34, 30], crear: nueva(puertaBombay)},
 };

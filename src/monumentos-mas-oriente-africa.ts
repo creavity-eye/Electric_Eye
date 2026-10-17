@@ -309,24 +309,21 @@ const torresLlamas = () => {
   const N = 96;
   const torre = (k: string, x: number, y: number, rot: number, H: number, A: number, B: number) => {
     const an: Anillo[] = [];
-    const Z = 16;
+    const Z = 20;
     for (let i = 0; i <= Z; i++) {
       const u = i / Z;
       const z = 4 + (H - 4) * u;
-      const ancho = Math.pow(Math.sin(Math.PI * Math.min(1, 0.18 + 0.82 * Math.pow(u, 0.7)) * 0.5 + 0.0001), 0.8);
-      const e = Math.max(0.05, 1 - 0.95 * Math.pow(u, 2.4)) * (0.9 + 0.1 * ancho);
-      const punta = 0.1 + 1.0 * Math.pow(u, 1.6);
-      const f: Polar = (th) => {
-        const el = (A * B) / Math.hypot(B * Math.cos(th), A * Math.sin(th));
-        return el * (1 + punta * Math.pow(Math.max(0, Math.cos(th - Math.PI / 2)), 7));
-      };
-      an.push(anillo(radios(f, N), z, e, 0, 0, -u * u * 0.18 * A * 1.8));
+      // Perfil de llama visto de frente: el ancho se cierra en una cúspide que se inclina hacia un lado.
+      const a = A * Math.pow(Math.max(0.0004, 1 - Math.pow(u, 2.1)), 0.55);
+      const b = B * Math.pow(Math.max(0.0004, 1 - Math.pow(u, 1.7)), 0.6);
+      const f: Polar = (th) => (a * b) / Math.hypot(b * Math.cos(th), a * Math.sin(th));
+      an.push(anillo(radios(f, N), z, 1, 0, 0.95 * A * Math.pow(u, 2.2), 0));
     }
     t.pieza(k, loftG(an), {matriz: M(x, y, 0, rot), uv: 'propia', pliegue: 0.5, ao: 0.82, rampa: 14});
   };
-  torre('a', -62, -14, 0.5, 182, 20, 14);
-  torre('b', 0, 24, 0.5, 165, 18, 14);
-  torre('c', 62, -12, 0.5, 161, 18, 13);
+  torre('a', -62, -14, 0.5, 182, 21, 14);
+  torre('b', 0, 24, 0.5, 165, 19, 14);
+  torre('c', 62, -12, 0.5, 161, 19, 13);
   t.pieza('podio', cajaG(190, 90, 4), {matriz: M(0, 4, -0.1), ao: 0.8});
   return normalizar(t.volcar(g), {tipo: 'rascacielos'});
 };
@@ -492,9 +489,9 @@ const maqamEchahid = () => {
     for (let i = 0; i <= 18; i++) {
       const u = i / 18;
       const z = 6.4 + (H - 6.4) * u;
-      const rho = 21 * Math.pow(1 - u, 1.15) + 1.2;
-      const a = 9.2 * Math.pow(1 - u, 0.55) + 0.25;
-      const b = 1.6 + 0.4 * (1 - u);
+      const rho = 17 * Math.pow(1 - u, 1.05) + 1.0;
+      const a = 13 * Math.pow(1 - u, 0.5) + 0.25;
+      const b = 2.4 + 0.6 * (1 - u);
       an.push(anillo(radios(superelipse(a, b, 2), N), z, 1, fi + Math.PI / 2, Math.cos(fi) * rho, Math.sin(fi) * rho));
     }
     t.pieza('hormigon', loftG(an), {uv: 'propia', pliegue: 0.5, ao: 0.85, rampa: 20});
@@ -552,19 +549,19 @@ const granMezquitaArgel = () => {
 };
 
 export const MONUMENTOS_MAS_ORIENTE_AFRICA: Record<string, {nombre: string; ciudad: string; metros: [number, number, number]; crear: () => THREE.Group}> = {
-  'mezquita-sheikh-zayed': {nombre: 'Gran Mezquita Sheikh Zayed', ciudad: 'Abu Dabi', metros: [260, 230, 107], crear: nueva(mezquitaZayed)},
-  'mezquita-kadhimiya': {nombre: 'Mezquita de Al-Kadhimiya', ciudad: 'Bagdad', metros: [120, 100, 42], crear: nueva(mezquitaKadhimiya)},
-  'monumento-martir-bagdad': {nombre: 'Monumento al Mártir (Al-Shaheed)', ciudad: 'Bagdad', metros: [120, 120, 40], crear: nueva(monumentoMartir)},
-  'torres-kuwait': {nombre: 'Torres de Kuwait', ciudad: 'Kuwait', metros: [210, 90, 187], crear: nueva(torresKuwait)},
+  'mezquita-sheikh-zayed': {nombre: 'Gran Mezquita Sheikh Zayed', ciudad: 'Abu Dabi', metros: [260, 230, 118], crear: nueva(mezquitaZayed)},
+  'mezquita-kadhimiya': {nombre: 'Mezquita de Al-Kadhimiya', ciudad: 'Bagdad', metros: [120, 100, 45], crear: nueva(mezquitaKadhimiya)},
+  'monumento-martir-bagdad': {nombre: 'Monumento al Mártir (Al-Shaheed)', ciudad: 'Bagdad', metros: [120, 120, 42], crear: nueva(monumentoMartir)},
+  'torres-kuwait': {nombre: 'Torres de Kuwait', ciudad: 'Kuwait', metros: [210, 90, 188], crear: nueva(torresKuwait)},
   'torre-doha': {nombre: 'Torre Doha', ciudad: 'Doha', metros: [68, 68, 239], crear: nueva(torreDoha)},
-  'torres-azrieli': {nombre: 'Torres Azrieli', ciudad: 'Tel Aviv', metros: [190, 90, 187], crear: nueva(torresAzrieli)},
-  'mezquita-mohammad-al-amin': {nombre: 'Mezquita Mohammad al-Amin', ciudad: 'Beirut', metros: [130, 130, 72], crear: nueva(mezquitaAlAmin)},
+  'torres-azrieli': {nombre: 'Torres Azrieli', ciudad: 'Tel Aviv', metros: [190, 90, 190], crear: nueva(torresAzrieli)},
+  'mezquita-mohammad-al-amin': {nombre: 'Mezquita Mohammad al-Amin', ciudad: 'Beirut', metros: [130, 130, 79], crear: nueva(mezquitaAlAmin)},
   'flame-towers': {nombre: 'Flame Towers', ciudad: 'Bakú', metros: [190, 90, 182], crear: nueva(torresLlamas)},
-  atakule: {nombre: 'Atakule', ciudad: 'Ankara', metros: [60, 60, 125], crear: nueva(atakule)},
-  'torre-tv-tashkent': {nombre: 'Torre de televisión de Taskent', ciudad: 'Taskent', metros: [68, 68, 375], crear: nueva(torreTvTaskent)},
-  kicc: {nombre: 'Centro Internacional de Conferencias Kenyatta', ciudad: 'Nairobi', metros: [130, 100, 105], crear: nueva(kicc)},
-  'torre-hillbrow': {nombre: 'Torre Hillbrow', ciudad: 'Johannesburgo', metros: [60, 60, 269], crear: nueva(torreHillbrow)},
-  'mezquita-hassan-ii': {nombre: 'Mezquita Hassan II', ciudad: 'Casablanca', metros: [260, 190, 210], crear: nueva(mezquitaHassanII)},
-  'maqam-echahid': {nombre: 'Monumento a los Mártires (Maqam Echahid)', ciudad: 'Argel', metros: [110, 110, 92], crear: nueva(maqamEchahid)},
-  'gran-mezquita-argel': {nombre: 'Gran Mezquita de Argel', ciudad: 'Argel', metros: [360, 260, 265], crear: nueva(granMezquitaArgel)},
+  atakule: {nombre: 'Atakule', ciudad: 'Ankara', metros: [60, 60, 126], crear: nueva(atakule)},
+  'torre-tv-tashkent': {nombre: 'Torre de televisión de Taskent', ciudad: 'Taskent', metros: [68, 68, 377], crear: nueva(torreTvTaskent)},
+  kicc: {nombre: 'Centro Internacional de Conferencias Kenyatta', ciudad: 'Nairobi', metros: [130, 100, 107], crear: nueva(kicc)},
+  'torre-hillbrow': {nombre: 'Torre Hillbrow', ciudad: 'Johannesburgo', metros: [60, 60, 270], crear: nueva(torreHillbrow)},
+  'mezquita-hassan-ii': {nombre: 'Mezquita Hassan II', ciudad: 'Casablanca', metros: [260, 190, 212], crear: nueva(mezquitaHassanII)},
+  'maqam-echahid': {nombre: 'Monumento a los Mártires (Maqam Echahid)', ciudad: 'Argel', metros: [110, 110, 93], crear: nueva(maqamEchahid)},
+  'gran-mezquita-argel': {nombre: 'Gran Mezquita de Argel', ciudad: 'Argel', metros: [360, 260, 267], crear: nueva(granMezquitaArgel)},
 };

@@ -5,6 +5,7 @@
 import {chromium} from 'playwright-core';
 import {fileURLToPath} from 'node:url';
 import {dirname, join} from 'node:path';
+import {mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 
 const raiz = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const puerto = process.env.PUERTO ?? '5861';
@@ -29,6 +30,10 @@ try {
     await pagina.goto(`http://localhost:${puerto}/scripts/monumentos-mas/index.html?${q}`, {waitUntil: 'commit', timeout: 600000});
     await pagina.waitForFunction(() => window.listo === true, null, {timeout: 600000});
     const informe = await pagina.evaluate(() => window.informe);
+    // Acumula el informe de todas las vistas en .tmp/informe-mas.json (medidas y origen de cada pieza).
+    mkdirSync(join(raiz, '.tmp'), {recursive: true});
+    const acumulado = (() => { try { return JSON.parse(readFileSync(join(raiz, '.tmp', 'informe-mas.json'), 'utf8')); } catch { return {}; } })();
+    writeFileSync(join(raiz, '.tmp', 'informe-mas.json'), JSON.stringify({...acumulado, ...informe}, null, 1));
     for (const [k, i] of Object.entries(informe)) console.log(`${k.padEnd(28)} ${String(i.triangulos).padStart(7)} tri ${String(i.mallas).padStart(3)} mallas ${String(i.ms).padStart(5)} ms  medido ${i.metros.join(' × ')}  declarado ${i.declarados.join(' × ')}`);
     const nombre = vista === 'catalogo' ? 'monumentos-mas.jpg' : vista === 'lista' ? `lista-${clave.split(',')[0]}.jpg` : vista === 'pieza' ? `pieza-${clave}${az ? '-' + az : ''}.jpg` : `monumentos-mas-${vista}.jpg`;
     await pagina.screenshot({path: join(destino, nombre), type: 'jpeg', quality: 88});

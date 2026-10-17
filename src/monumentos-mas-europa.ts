@@ -94,21 +94,19 @@ const madrePatria = () => {
   t.pieza('granito', loftG([anilloRect(-20, 20, -16, 16, 9, 4), anilloRect(-16, 16, -13, 13, 28, 4)]), {uv: 'propia', pliegue: 0.3, ao: 0.85});
   t.pieza('sombra', cajaG(20, 0.4, 5), {matriz: M(0, -26.1, 3)});
   t.pieza('granito', cilG(13, 10, 12, 24), {matriz: M(0, 0, 28), pliegue: 0.6});
-  // Estatua: falda/manto cónico, torso, cabeza, brazo con la espada y brazo con el escudo (el rostro mira al sur-este).
+  // Estatua de 62 m con la espada: manto, torso con hombros anchos, cabeza, brazo derecho alzado con la espada de 16 m y
+  // brazo izquierdo con el escudo (visto de frente, el rostro mira al sur).
   const z0 = 40;
-  t.pieza('acero', tornoG('mas-madre-manto', [[9.6, 0], [9.0, 4], [7.2, 12], [5.4, 22], [4.4, 28], [3.8, 32], [3.9, 38], [3.2, 46], [2.4, 52]], 24), {matriz: M(0, 0, z0), pliegue: 0.6, ao: 0.9});
-  t.pieza('acero', tornoG('mas-madre-torso', [[2.4, 52], [3.0, 54], [3.4, 56.5], [2.8, 58.6], [1.8, 59.6]], 16), {matriz: M(0, 0, z0), pliegue: 0.6});
-  t.pieza('acero', esferaG(2.3, 14, 10), {matriz: M(0, 0, z0 + 60.6), pliegue: 0.6});
-  // Brazo derecho alzado con la espada (hacia +x y arriba) y escudo a la izquierda.
-  t.pieza('acero', cajaG(1.8, 1.8, 12), {matriz: M(3.4, 0, z0 + 52, 0, 1, 1, 1).clone().multiply(new THREE.Matrix4().makeRotationY(-0.55)), pliegue: 0});
-  t.pieza('acero', cajaG(1.3, 0.5, 20), {matriz: M(8.2, 0, z0 + 61).clone().multiply(new THREE.Matrix4().makeRotationY(-0.2))});
-  t.pieza('acero', cajaG(5, 0.7, 0.5), {matriz: M(8.8, 0, z0 + 60.5)});
-  t.pieza('acero', cajaG(0.5, 0.3, 17), {matriz: M(10.1, 0, z0 + 62)});
-  t.pieza('acero', cajaG(0.4, 0.9, 17), {matriz: M(10.1, 0, z0 + 62)});
-  t.pieza('acero', cilG(0.7, 0.7, 1.1, 8), {matriz: M(8.4, 0, z0 + 59.6)});
-  t.pieza('acero', cajaG(1.7, 1.7, 9), {matriz: M(-3.6, 0, z0 + 47).clone().multiply(new THREE.Matrix4().makeRotationY(0.45))});
-  t.pieza('acero', cilG(5.2, 5.2, 0.8, 24), {matriz: M(-8.2, 0.6, z0 + 53).clone().multiply(new THREE.Matrix4().makeRotationX(Math.PI / 2)), pliegue: 0.6});
-  t.pieza('rojo', cilG(3.2, 3.2, 0.3, 20), {matriz: M(-8.2, 0.2, z0 + 53).clone().multiply(new THREE.Matrix4().makeRotationX(Math.PI / 2))});
+  t.pieza('acero', tornoG('mas-madre-manto', [[8.2, 0], [7.6, 3], [6, 10], [4.8, 18], [4.2, 26], [3.8, 33], [3.6, 36]], 24), {matriz: M(0, 0, z0), pliegue: 0.6, ao: 0.9});
+  t.pieza('acero', tornoG('mas-madre-torso', [[3.6, 36], [4.4, 38.4], [4.8, 41], [3.9, 43.6], [2.2, 45]], 18), {matriz: M(0, 0, z0), pliegue: 0.6});
+  t.pieza('acero', cajaG(10.4, 3.4, 2.4), {matriz: M(0, 0, z0 + 40.2), pliegue: 0});
+  t.pieza('acero', esferaG(2.6, 14, 10), {matriz: M(0, 0, z0 + 46.4), pliegue: 0.6});
+  barras(t, 'acero', [[[4.6, 0, z0 + 41], [8.2, 0, z0 + 47.5], 1.5], [[-4.6, 0, z0 + 41], [-8, -0.6, z0 + 37], 1.4]], 8);
+  t.pieza('acero', cajaG(1.0, 0.4, 16), {matriz: M(8.3, 0, z0 + 46)});
+  t.pieza('acero', cajaG(5, 0.9, 0.8), {matriz: M(8.3, 0, z0 + 47.2)});
+  t.pieza('acero', cilG(0.8, 0.8, 1.4, 8), {matriz: M(8.3, 0, z0 + 46.2)});
+  t.pieza('acero', cilG(5.4, 5.4, 0.9, 28), {matriz: M(-8.6, -1.2, z0 + 33).clone().multiply(new THREE.Matrix4().makeRotationX(Math.PI / 2)), pliegue: 0.6});
+  t.pieza('rojo', cilG(3.6, 3.6, 0.3, 24), {matriz: M(-8.6, -1.8, z0 + 33).clone().multiply(new THREE.Matrix4().makeRotationX(Math.PI / 2))});
   return normalizar(t.volcar(g), {tipo: 'monumento'});
 };
 
@@ -352,8 +350,9 @@ const parlamentoBudapest = () => {
   t.pieza('piedra', cajaG(268, 50, 27), {matriz: M(0, -28, 0), ao: 0.78, rampa: 8});
   t.pieza('piedra', cajaG(46, 110, 27), {matriz: M(0, 22, 0), ao: 0.8});
   for (const s of [-1, 1]) t.pieza('piedra', cajaG(50, 78, 25), {matriz: M(s * 88, 22, 0), ao: 0.8});
-  t.pieza('techo', extruirG('mas-hun-cub', [[-134, 0], [134, 0], [128, 12], [-128, 12]], 52, 0), {matriz: M(0, -28, 27, Math.PI / 2, 1, 1, 1), uv: 'caja'});
-  t.pieza('techo', extruirG('mas-hun-cub2', [[-55, 0], [55, 0], [50, 10], [-50, 10]], 48, 0), {matriz: M(0, 22, 27), uv: 'caja'});
+  t.pieza('techo', loftG([anilloRect(-135, 135, -54, -2, 27, 4), anilloRect(-123, 123, -46, -10, 41, 4), anilloRect(-123, 123, -30, -26, 41.5, 4)], true, true), {uv: 'propia', pliegue: 0.2});
+  t.pieza('techo', loftG([anilloRect(-24, 24, -34, 78, 27, 4), anilloRect(-20, 20, -28, 70, 40, 4), anilloRect(-4, 4, 5, 39, 40.5, 4)], true, true), {uv: 'propia', pliegue: 0.2});
+  for (const s of [-1, 1]) t.pieza('techo', loftG([anilloRect(s * 88 - 26, s * 88 + 26, -18, 62, 25, 4), anilloRect(s * 88 - 20, s * 88 + 20, -10, 54, 35, 4), anilloRect(s * 88 - 4, s * 88 + 4, 12, 32, 35.4, 4)], true, true), {uv: 'propia', pliegue: 0.2});
   // Arquerías apuntadas de la fachada del Danubio (norte/y−) y pináculos a lo largo de la cornisa.
   for (let i = 0; i < 44; i++) {
     const x = -127 + i * 6;
@@ -374,16 +373,18 @@ const parlamentoBudapest = () => {
     t.pieza('piedra', cajaG(11, 11, 40), {matriz: M(s * 122, 20, 0), ao: 0.8});
     t.pieza('techo', tornoG('mas-hun-torre', [[7, 40], [5, 44], [3, 50], [0.3, 62]], 8), {matriz: M(s * 122, 20, 0, Math.PI / 8), pliegue: 0.3});
   }
-  const dom: Anillo[] = [];
+  // Tambor de 16 lados con contrafuertes y pináculos, y cúpula de crucería con aguja (≈ 96 m).
   const f16 = radios(poligono(16, 14.5, 0), 64);
-  const zs = [27, 41, 43, 52, 63, 74, 83, 90, 96];
-  const es = [1.25, 1.2, 1.06, 1, 0.9, 0.74, 0.5, 0.2, 0.03];
+  const dom: Anillo[] = [];
+  const zs = [27, 52, 54.4, 58, 66, 74, 81, 87, 91.5, 96];
+  const es = [1.12, 1.12, 1.18, 1, 0.9, 0.74, 0.5, 0.28, 0.12, 0.02];
   zs.forEach((z, i) => dom.push(anillo(f16, z, es[i])));
   t.pieza('cupula', loftG(dom, true, true), {matriz: M(0, 22, 0), uv: 'propia', pliegue: 0.3, ao: 0.9, rampa: 12});
   for (let i = 0; i < 16; i++) {
     const a = (i / 16) * Math.PI * 2 + Math.PI / 16;
-    t.pieza('piedra', cajaG(1.1, 1.1, 13), {matriz: M(Math.cos(a) * 17.5, 22 + Math.sin(a) * 17.5, 27)});
-    t.pieza('sombra', vanoG('mas-hun-d', 0.7, 4, 6, 0.3, 0), {matriz: M(Math.cos(a) * 14.3 * Math.cos(Math.PI / 16) * 1.0, 22 + Math.sin(a) * 14.3 * Math.cos(Math.PI / 16), 31, a + Math.PI / 2), color: '#3B352B'});
+    t.pieza('piedra', cajaG(1.3, 1.3, 30), {matriz: M(Math.cos(a) * 17.2, 22 + Math.sin(a) * 17.2, 27), ao: 0.9});
+    t.pieza('piedra', tornoG('mas-hun-pin', [[0.6, 0], [0.4, 3], [0.04, 6.5]], 6), {matriz: M(Math.cos(a) * 17.2, 22 + Math.sin(a) * 17.2, 57), pliegue: 0.3});
+    t.pieza('sombra', vanoG('mas-hun-d', 1.0, 6, 9, 0.3, 0), {matriz: M(Math.cos(a + Math.PI / 16) * 14.2, 22 + Math.sin(a + Math.PI / 16) * 14.2, 36, a + Math.PI / 16 + Math.PI / 2), color: '#3B352B'});
   }
   t.pieza('oro', cilG(0.25, 0.04, 6, 6), {matriz: M(0, 22, 96)});
   return normalizar(t.volcar(g), {tipo: 'monumento'});
@@ -635,7 +636,7 @@ const jetEau = () => {
   const t = new Taller({
     lago: agua(), piedra: grano('jet-pie', '#BDB6A6'), blanco: std('#F4F6F8', 0.3), chorro: std('#F2F6FA', 0.4), roja: luz('#FF2A1A', 2.4), faro: std('#EDEAE0', 0.5),
   });
-  t.pieza('lago', cajaG(260, 140, 0.4), {matriz: M(0, 0, -0.5)});
+  t.pieza('lago', cajaG(200, 90, 0.4), {matriz: M(-40, 0, -0.5)});
   const mat = t.mats.chorro as THREE.MeshStandardMaterial;
   mat.transparent = true;
   mat.opacity = 0.62;
@@ -646,8 +647,8 @@ const jetEau = () => {
   t.pieza('faro', cilG(1.4, 1, 8, 12), {matriz: M(-62, 0, 1.8), pliegue: 0.6});
   t.pieza('roja', cilG(1.1, 1.1, 1.2, 12), {matriz: M(-62, 0, 9.8)});
   // Chorro: fuste que se ensancha hacia arriba y penacho de gotas (flecha de 140 m, ancho ≈ 3 m medio).
-  t.pieza('chorro', tornoG('mas-jet-fuste', [[0.55, 0.5], [0.5, 20], [0.6, 60], [0.9, 100], [1.6, 124], [2.8, 134], [1.6, 140]], 12), {matriz: M(0, 0, 0), pliegue: 0.6, ao: 1});
-  t.pieza('chorro', tornoG('mas-jet-nube', [[0.2, 118], [3, 124], [5.5, 132], [4.4, 138], [0.8, 140]], 14), {matriz: M(0, 0, 0), pliegue: 0.6, ao: 1});
+  t.pieza('chorro', tornoG('mas-jet-fuste', [[1.1, 0.5], [1.0, 20], [1.2, 60], [1.8, 100], [3.2, 124], [5.6, 134], [3.2, 140]], 12), {matriz: M(0, 0, 0), pliegue: 0.6, ao: 1});
+  t.pieza('chorro', tornoG('mas-jet-nube', [[0.4, 112], [6, 122], [11, 131], [8.8, 138], [1.6, 141]], 14), {matriz: M(0, 0, 0), pliegue: 0.6, ao: 1});
   t.pieza('blanco', tornoG('mas-jet-espuma', [[0.2, 0.2], [5, 0.6], [4.4, 2.2], [1.4, 4.4], [0.9, 5]], 14), {matriz: M(0, 0, 0)});
   return normalizar(t.volcar(g), {tipo: 'monumento'});
 };
@@ -873,21 +874,21 @@ const puenteCarlos = () => {
 export const MONUMENTOS_MAS_EUROPA: Record<string, {nombre: string; ciudad: string; metros: [number, number, number]; crear: () => THREE.Group}> = {
   'santa-sofia-kiev': {nombre: 'Catedral de Santa Sofía', ciudad: 'Kiev', metros: [130, 70, 76], crear: nueva(santaSofiaKiev)},
   'madre-patria': {nombre: 'Monumento Madre Patria', ciudad: 'Kiev', metros: [110, 90, 103], crear: nueva(madrePatria)},
-  'palacio-cultura': {nombre: 'Palacio de la Cultura y la Ciencia', ciudad: 'Varsovia', metros: [190, 160, 237], crear: nueva(palacioCultura)},
-  'biblioteca-nacional-bielorrusia': {nombre: 'Biblioteca Nacional de Bielorrusia', ciudad: 'Minsk', metros: [180, 140, 87], crear: nueva(bibliotecaMinsk)},
-  'lakhta-center': {nombre: 'Lakhta Center', ciudad: 'San Petersburgo', metros: [66, 66, 462], crear: nueva(lakhtaCenter)},
-  'salvador-sangre-derramada': {nombre: 'Iglesia del Salvador sobre la Sangre Derramada', ciudad: 'San Petersburgo', metros: [100, 70, 81], crear: nueva(salvadorSangre)},
-  hermitage: {nombre: 'Palacio de Invierno (Hermitage)', ciudad: 'San Petersburgo', metros: [280, 240, 47], crear: nueva(palacioInvierno)},
-  'parlamento-budapest': {nombre: 'Parlamento de Hungría', ciudad: 'Budapest', metros: [320, 190, 96], crear: nueva(parlamentoBudapest)},
-  'noria-prater': {nombre: 'Noria del Prater (Riesenrad)', ciudad: 'Viena', metros: [30, 70, 65], crear: nueva(riesenrad)},
-  'catedral-san-esteban': {nombre: 'Catedral de San Esteban', ciudad: 'Viena', metros: [150, 90, 136], crear: nueva(catedralVienaSanEsteban)},
+  'palacio-cultura': {nombre: 'Palacio de la Cultura y la Ciencia', ciudad: 'Varsovia', metros: [190, 160, 238], crear: nueva(palacioCultura)},
+  'biblioteca-nacional-bielorrusia': {nombre: 'Biblioteca Nacional de Bielorrusia', ciudad: 'Minsk', metros: [180, 140, 88], crear: nueva(bibliotecaMinsk)},
+  'lakhta-center': {nombre: 'Lakhta Center', ciudad: 'San Petersburgo', metros: [104, 104, 463], crear: nueva(lakhtaCenter)},
+  'salvador-sangre-derramada': {nombre: 'Iglesia del Salvador sobre la Sangre Derramada', ciudad: 'San Petersburgo', metros: [100, 70, 53], crear: nueva(salvadorSangre)},
+  hermitage: {nombre: 'Palacio de Invierno (Hermitage)', ciudad: 'San Petersburgo', metros: [280, 264, 46], crear: nueva(palacioInvierno)},
+  'parlamento-budapest': {nombre: 'Parlamento de Hungría', ciudad: 'Budapest', metros: [320, 190, 103], crear: nueva(parlamentoBudapest)},
+  'noria-prater': {nombre: 'Noria del Prater (Riesenrad)', ciudad: 'Viena', metros: [100, 70, 65], crear: nueva(riesenrad)},
+  'catedral-san-esteban': {nombre: 'Catedral de San Esteban', ciudad: 'Viena', metros: [152, 90, 139], crear: nueva(catedralVienaSanEsteban)},
   'templo-san-sava': {nombre: 'Templo de San Sava', ciudad: 'Belgrado', metros: [150, 150, 82], crear: nueva(temploSanSava)},
-  'palacio-parlamento-bucarest': {nombre: 'Palacio del Parlamento', ciudad: 'Bucarest', metros: [330, 310, 84], crear: nueva(palacioParlamentoBucarest)},
-  'spire-dublin': {nombre: 'The Spire', ciudad: 'Dublín', metros: [40, 40, 120], crear: nueva(spireDublin)},
-  'jet-eau': {nombre: "Jet d'Eau", ciudad: 'Ginebra', metros: [260, 140, 140], crear: nueva(jetEau)},
-  'torre-belem': {nombre: 'Torre de Belém', ciudad: 'Lisboa', metros: [70, 60, 35], crear: nueva(torreBelem)},
-  'cristo-rei': {nombre: 'Cristo Rei', ciudad: 'Lisboa', metros: [80, 80, 110], crear: nueva(cristoRei)},
-  'ayuntamiento-estocolmo': {nombre: 'Ayuntamiento de Estocolmo', ciudad: 'Estocolmo', metros: [170, 100, 106], crear: nueva(ayuntamientoEstocolmo)},
-  'catedral-helsinki': {nombre: 'Catedral de Helsinki', ciudad: 'Helsinki', metros: [130, 130, 58], crear: nueva(catedralHelsinki)},
-  'puente-carlos': {nombre: 'Puente de Carlos', ciudad: 'Praga', metros: [580, 90, 49], crear: nueva(puenteCarlos)},
+  'palacio-parlamento-bucarest': {nombre: 'Palacio del Parlamento', ciudad: 'Bucarest', metros: [330, 310, 85], crear: nueva(palacioParlamentoBucarest)},
+  'spire-dublin': {nombre: 'The Spire', ciudad: 'Dublín', metros: [40, 40, 121], crear: nueva(spireDublin)},
+  'jet-eau': {nombre: "Jet d'Eau", ciudad: 'Ginebra', metros: [210, 90, 142], crear: nueva(jetEau)},
+  'torre-belem': {nombre: 'Torre de Belém', ciudad: 'Lisboa', metros: [70, 60, 43], crear: nueva(torreBelem)},
+  'cristo-rei': {nombre: 'Cristo Rei', ciudad: 'Lisboa', metros: [80, 80, 119], crear: nueva(cristoRei)},
+  'ayuntamiento-estocolmo': {nombre: 'Ayuntamiento de Estocolmo', ciudad: 'Estocolmo', metros: [170, 133, 106], crear: nueva(ayuntamientoEstocolmo)},
+  'catedral-helsinki': {nombre: 'Catedral de Helsinki', ciudad: 'Helsinki', metros: [130, 130, 60], crear: nueva(catedralHelsinki)},
+  'puente-carlos': {nombre: 'Puente de Carlos', ciudad: 'Praga', metros: [580, 90, 52], crear: nueva(puenteCarlos)},
 };

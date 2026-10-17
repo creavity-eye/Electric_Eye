@@ -168,6 +168,16 @@ export const extruirG = (clave: string, puntos: P2[], fondo: number, bisel = 0, 
     bevelSegments: 2, curveSegments: 24});
   // (sx, sy, sz) → (x = sx, y = sz, z = sy).
   g.applyMatrix4(new THREE.Matrix4().set(1, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 1)).translate(0, -d / 2, 0);
+  // El intercambio y ↔ z es un espejo: invierte el orden de los vértices y las caras quedarían del revés (se vería el
+  // interior de la pieza y no su exterior). Se restituye el orden de cada triángulo intercambiando el 2.º y el 3.º vértice.
+  for (const a of Object.values(g.attributes)) {
+    const n = a.itemSize;
+    for (let i = 0; i + 2 < a.count; i += 3) for (let k = 0; k < n; k++) {
+      const v = a.array[(i + 1) * n + k];
+      a.array[(i + 1) * n + k] = a.array[(i + 2) * n + k];
+      a.array[(i + 2) * n + k] = v;
+    }
+  }
   return g;
 });
 
@@ -576,7 +586,11 @@ export const luz = (color: string, k = 2) => mat(`l${color}|${k}`, () => {
 export const agua = () => mat('agua', () => new THREE.MeshPhysicalMaterial({color: '#3F7F9C', roughness: 0.08, metalness: 0.1, clearcoat: 1,
   vertexColors: true}));
 
-/** Normaliza a dimensión mayor = 1, base en z = 0 y planta centrada. Guarda las medidas reales en userData. */
+/**
+ * Normaliza a dimensión mayor = 1, base en z = 0 y planta centrada. Guarda las medidas reales en userData.metros y, en
+ * userData.origen, dónde cae el centro de la caja respecto al origen de la pieza [este, norte] en metros (para colocar en el
+ * mapa el punto real del monumento: posición del centro = punto + origen, girado por el rumbo).
+ */
 export const normalizar = (g: THREE.Group, datos: Record<string, unknown> = {}) => {
   g.updateMatrixWorld(true);
   const bb = new THREE.Box3().setFromObject(g);
@@ -589,7 +603,7 @@ export const normalizar = (g: THREE.Group, datos: Record<string, unknown> = {}) 
   esc.scale.setScalar(1 / mayor);
   esc.add(g);
   n.add(esc);
-  Object.assign(n.userData, {metros: [+t.x.toFixed(1), +t.y.toFixed(1), +t.z.toFixed(1)], ...datos});
+  Object.assign(n.userData, {metros: [+t.x.toFixed(1), +t.y.toFixed(1), +t.z.toFixed(1)], origen: [+c.x.toFixed(1), +c.y.toFixed(1)], ...datos});
   return n;
 };
 

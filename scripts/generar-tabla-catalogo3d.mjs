@@ -35,6 +35,10 @@ const FAMILIAS = [
   ['Kit urbano', ['kit-urbano.jpg'], 'Viviendas por región, calles, puentes, mobiliario, equipamientos y tráfico ligero para escenas a pie de calle.'],
   ['Monumentos de América y Europa', ['monumentos-america-europa.jpg'], 'En su posición real; se encienden con la ciudad 3D.'],
   ['Monumentos de Asia, Oriente Medio, África y Oceanía', ['monumentos-asia-africa.jpg'], 'En su posición real; se encienden con la ciudad 3D.'],
+  ['Un icono por ciudad: Asia', ['monumentos-mas-asia.jpg'], 'El monumento más reconocible de ciudades de Asia que no tenían ninguno (castillos, torres, mezquitas, mausoleos); medidas con su fuente e incertidumbre en el código.'],
+  ['Un icono por ciudad: Oriente Medio y África', ['monumentos-mas-oriente-africa.jpg'], 'Mezquitas, torres y monumentos de ciudades de Oriente Medio y África; se encienden con la ciudad 3D.'],
+  ['Un icono por ciudad: Europa', ['monumentos-mas-europa.jpg'], 'Catedrales, palacios, torres y puentes de capitales y ciudades de Europa; se encienden con la ciudad 3D.'],
+  ['Un icono por ciudad: América y Oceanía', ['monumentos-mas-america.jpg'], 'Rascacielos, templos y obras de ciudades de América y Oceanía; se encienden con la ciudad 3D.'],
 ];
 
 const num = (x) => (Number.isInteger(x) ? String(x) : x.toLocaleString('es-ES', {maximumFractionDigits: 2}));

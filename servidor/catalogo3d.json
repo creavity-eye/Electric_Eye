@@ -10142,6 +10142,1607 @@
    ]
   },
   {
+   "clave": "castillo-osaka",
+   "nombre": "Castillo de Osaka",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Un icono por ciudad: Asia",
+   "origen": "JPN",
+   "paises": [],
+   "metros": [
+    44,
+    38,
+    57
+   ],
+   "tam": 0.73,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    135.5259,
+    34.6873
+   ],
+   "ciudad": "Osaka",
+   "sinonimos": []
+  },
+  {
+   "clave": "torre-juche",
+   "nombre": "Torre Juche",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Un icono por ciudad: Asia",
+   "origen": "PRK",
+   "paises": [],
+   "metros": [
+    52,
+    52,
+    170
+   ],
+   "tam": 1.07,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    125.7677,
+    39.0175
+   ],
+   "ciudad": "Pionyang",
+   "sinonimos": []
+  },
+  {
+   "clave": "arco-triunfo-pionyang",
+   "nombre": "Arco del Triunfo de Pionyang",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Un icono por ciudad: Asia",
+   "origen": "PRK",
+   "paises": [],
+   "metros": [
+    54,
+    35,
+    61
+   ],
+   "tam": 0.74,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    125.7543,
+    39.043
+   ],
+   "ciudad": "Pionyang",
+   "sinonimos": []
+  },
+  {
+   "clave": "templo-cielo",
+   "nombre": "Templo del Cielo (Salón de las Oraciones)",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Un icono por ciudad: Asia",
+   "origen": "CHN",
+   "paises": [],
+   "metros": [
+    92,
+    92,
+    44
+   ],
+   "tam": 0.86,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    116.4066,
+    39.8822
+   ],
+   "ciudad": "Pekín",
+   "sinonimos": []
+  },
+  {
+   "clave": "torre-canton",
+   "nombre": "Torre de Cantón",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Un icono por ciudad: Asia",
+   "origen": "CHN",
+   "paises": [],
+   "metros": [
+    92,
+    92,
+    601
+   ],
+   "tam": 1.66,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    113.3245,
+    23.1064
+   ],
+   "ciudad": "Cantón",
+   "sinonimos": []
+  },
+  {
+   "clave": "torre-grulla-amarilla",
+   "nombre": "Torre de la Grulla Amarilla",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Un icono por ciudad: Asia",
+   "origen": "CHN",
+   "paises": [],
+   "metros": [
+    48,
+    48,
+    59
+   ],
+   "tam": 0.74,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    114.302,
+    30.5466
+   ],
+   "ciudad": "Wuhan",
+   "sinonimos": []
+  },
+  {
+   "clave": "monas",
+   "nombre": "Monumento Nacional (Monas)",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Un icono por ciudad: Asia",
+   "origen": "IDN",
+   "paises": [],
+   "metros": [
+    80,
+    80,
+    132
+   ],
+   "tam": 0.98,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    106.8272,
+    -6.1754
+   ],
+   "ciudad": "Yakarta",
+   "sinonimos": []
+  },
+  {
+   "clave": "wat-arun",
+   "nombre": "Wat Arun",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Un icono por ciudad: Asia",
+   "origen": "THA",
+   "paises": [],
+   "metros": [
+    78,
+    78,
+    70
+   ],
+   "tam": 0.81,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    100.4889,
+    13.7437
+   ],
+   "ciudad": "Bangkok",
+   "sinonimos": []
+  },
+  {
+   "clave": "qutub-minar",
+   "nombre": "Qutb Minar",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Un icono por ciudad: Asia",
+   "origen": "IND",
+   "paises": [],
+   "metros": [
+    32,
+    32,
+    74
+   ],
+   "tam": 0.8,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    77.1855,
+    28.5245
+   ],
+   "ciudad": "Delhi",
+   "sinonimos": []
+  },
+  {
+   "clave": "victoria-memorial",
+   "nombre": "Victoria Memorial",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Un icono por ciudad: Asia",
+   "origen": "IND",
+   "paises": [],
+   "metros": [
+    120,
+    96,
+    60
+   ],
+   "tam": 0.94,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    88.3426,
+    22.544845
+   ],
+   "ciudad": "Calcuta",
+   "sinonimos": []
+  },
+  {
+   "clave": "mazar-e-quaid",
+   "nombre": "Mazar-e-Quaid",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Un icono por ciudad: Asia",
+   "origen": "PAK",
+   "paises": [],
+   "metros": [
+    96,
+    96,
+    43
+   ],
+   "tam": 0.87,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    67.041,
+    24.8754
+   ],
+   "ciudad": "Karachi",
+   "sinonimos": []
+  },
+  {
+   "clave": "mezquita-faisal",
+   "nombre": "Mezquita Faisal",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Un icono por ciudad: Asia",
+   "origen": "PAK",
+   "paises": [],
+   "metros": [
+    210,
+    210,
+    83
+   ],
+   "tam": 1.15,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    73.0379,
+    33.7295
+   ],
+   "ciudad": "Islamabad",
+   "sinonimos": []
+  },
+  {
+   "clave": "mausoleo-ho-chi-minh",
+   "nombre": "Mausoleo de Ho Chi Minh",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Un icono por ciudad: Asia",
+   "origen": "VNM",
+   "paises": [],
+   "metros": [
+    90,
+    80,
+    29
+   ],
+   "tam": 0.85,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    105.8346,
+    21.0368
+   ],
+   "ciudad": "Hanói",
+   "sinonimos": []
+  },
+  {
+   "clave": "landmark-81",
+   "nombre": "Landmark 81",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Un icono por ciudad: Asia",
+   "origen": "VNM",
+   "paises": [],
+   "metros": [
+    80,
+    64,
+    480
+   ],
+   "tam": 1.53,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    106.7218,
+    10.7949
+   ],
+   "ciudad": "Ciudad Ho Chi Minh",
+   "sinonimos": []
+  },
+  {
+   "clave": "catedral-notre-dame-saigon",
+   "nombre": "Catedral de Notre-Dame de Saigón",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Un icono por ciudad: Asia",
+   "origen": "VNM",
+   "paises": [],
+   "metros": [
+    60,
+    139,
+    61
+   ],
+   "tam": 0.99,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    106.699,
+    10.779896
+   ],
+   "ciudad": "Ciudad Ho Chi Minh",
+   "sinonimos": []
+  },
+  {
+   "clave": "puerta-india-bombay",
+   "nombre": "Puerta de la India (Bombay)",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Un icono por ciudad: Asia",
+   "origen": "IND",
+   "paises": [],
+   "metros": [
+    60,
+    34,
+    30
+   ],
+   "tam": 0.74,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    72.8347,
+    18.922
+   ],
+   "ciudad": "Bombay",
+   "sinonimos": []
+  },
+  {
+   "clave": "mezquita-sheikh-zayed",
+   "nombre": "Gran Mezquita Sheikh Zayed",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Un icono por ciudad: Oriente Medio y África",
+   "origen": "ARE",
+   "paises": [],
+   "metros": [
+    260,
+    230,
+    118
+   ],
+   "tam": 1.24,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    54.4747,
+    24.4128
+   ],
+   "ciudad": "Abu Dabi",
+   "sinonimos": []
+  },
+  {
+   "clave": "mezquita-kadhimiya",
+   "nombre": "Mezquita de Al-Kadhimiya",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Un icono por ciudad: Oriente Medio y África",
+   "origen": "IRQ",
+   "paises": [],
+   "metros": [
+    120,
+    100,
+    45
+   ],
+   "tam": 0.94,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    44.3381,
+    33.38
+   ],
+   "ciudad": "Bagdad",
+   "sinonimos": []
+  },
+  {
+   "clave": "monumento-martir-bagdad",
+   "nombre": "Monumento al Mártir (Al-Shaheed)",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Un icono por ciudad: Oriente Medio y África",
+   "origen": "IRQ",
+   "paises": [],
+   "metros": [
+    120,
+    120,
+    42
+   ],
+   "tam": 0.94,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    44.4404,
+    33.3438
+   ],
+   "ciudad": "Bagdad",
+   "sinonimos": []
+  },
+  {
+   "clave": "torres-kuwait",
+   "nombre": "Torres de Kuwait",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Un icono por ciudad: Oriente Medio y África",
+   "origen": "KWT",
+   "paises": [],
+   "metros": [
+    210,
+    90,
+    188
+   ],
+   "tam": 1.15,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    48.0026,
+    29.3895
+   ],
+   "ciudad": "Kuwait",
+   "sinonimos": []
+  },
+  {
+   "clave": "torre-doha",
+   "nombre": "Torre Doha",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Un icono por ciudad: Oriente Medio y África",
+   "origen": "QAT",
+   "paises": [],
+   "metros": [
+    68,
+    68,
+    239
+   ],
+   "tam": 1.2,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    51.531,
+    25.322
+   ],
+   "ciudad": "Doha",
+   "sinonimos": []
+  },
+  {
+   "clave": "torres-azrieli",
+   "nombre": "Torres Azrieli",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Un icono por ciudad: Oriente Medio y África",
+   "origen": "ISR",
+   "paises": [],
+   "metros": [
+    190,
+    90,
+    190
+   ],
+   "tam": 1.11,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    34.792,
+    32.0745
+   ],
+   "ciudad": "Tel Aviv",
+   "sinonimos": []
+  },
+  {
+   "clave": "mezquita-mohammad-al-amin",
+   "nombre": "Mezquita Mohammad al-Amin",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Un icono por ciudad: Oriente Medio y África",
+   "origen": "LBN",
+   "paises": [],
+   "metros": [
+    130,
+    130,
+    79
+   ],
+   "tam": 0.97,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    35.506369,
+    33.894969
+   ],
+   "ciudad": "Beirut",
+   "sinonimos": []
+  },
+  {
+   "clave": "flame-towers",
+   "nombre": "Flame Towers",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Un icono por ciudad: Oriente Medio y África",
+   "origen": "AZE",
+   "paises": [],
+   "metros": [
+    190,
+    90,
+    182
+   ],
+   "tam": 1.11,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    49.826458,
+    40.359956
+   ],
+   "ciudad": "Bakú",
+   "sinonimos": []
+  },
+  {
+   "clave": "atakule",
+   "nombre": "Atakule",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Un icono por ciudad: Oriente Medio y África",
+   "origen": "TUR",
+   "paises": [],
+   "metros": [
+    60,
+    60,
+    126
+   ],
+   "tam": 0.96,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    32.857,
+    39.886
+   ],
+   "ciudad": "Ankara",
+   "sinonimos": []
+  },
+  {
+   "clave": "torre-tv-tashkent",
+   "nombre": "Torre de televisión de Taskent",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Un icono por ciudad: Oriente Medio y África",
+   "origen": "UZB",
+   "paises": [],
+   "metros": [
+    68,
+    68,
+    377
+   ],
+   "tam": 1.41,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    69.285,
+    41.346
+   ],
+   "ciudad": "Taskent",
+   "sinonimos": []
+  },
+  {
+   "clave": "kicc",
+   "nombre": "Centro Internacional de Conferencias Kenyatta",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Un icono por ciudad: Oriente Medio y África",
+   "origen": "KEN",
+   "paises": [],
+   "metros": [
+    130,
+    100,
+    107
+   ],
+   "tam": 0.97,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    36.8231,
+    -1.2889
+   ],
+   "ciudad": "Nairobi",
+   "sinonimos": []
+  },
+  {
+   "clave": "torre-hillbrow",
+   "nombre": "Torre Hillbrow",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Un icono por ciudad: Oriente Medio y África",
+   "origen": "ZAF",
+   "paises": [],
+   "metros": [
+    60,
+    60,
+    270
+   ],
+   "tam": 1.25,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    28.049,
+    -26.1906
+   ],
+   "ciudad": "Johannesburgo",
+   "sinonimos": []
+  },
+  {
+   "clave": "mezquita-hassan-ii",
+   "nombre": "Mezquita Hassan II",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Un icono por ciudad: Oriente Medio y África",
+   "origen": "MAR",
+   "paises": [],
+   "metros": [
+    260,
+    190,
+    212
+   ],
+   "tam": 1.24,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    -7.6327,
+    33.6083
+   ],
+   "ciudad": "Casablanca",
+   "sinonimos": []
+  },
+  {
+   "clave": "maqam-echahid",
+   "nombre": "Monumento a los Mártires (Maqam Echahid)",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Un icono por ciudad: Oriente Medio y África",
+   "origen": "DZA",
+   "paises": [],
+   "metros": [
+    110,
+    110,
+    93
+   ],
+   "tam": 0.92,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    3.07,
+    36.746
+   ],
+   "ciudad": "Argel",
+   "sinonimos": []
+  },
+  {
+   "clave": "gran-mezquita-argel",
+   "nombre": "Gran Mezquita de Argel",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Un icono por ciudad: Oriente Medio y África",
+   "origen": "DZA",
+   "paises": [],
+   "metros": [
+    360,
+    260,
+    267
+   ],
+   "tam": 1.39,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    3.138,
+    36.734
+   ],
+   "ciudad": "Argel",
+   "sinonimos": []
+  },
+  {
+   "clave": "santa-sofia-kiev",
+   "nombre": "Catedral de Santa Sofía",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Un icono por ciudad: Europa",
+   "origen": "UKR",
+   "paises": [],
+   "metros": [
+    130,
+    70,
+    76
+   ],
+   "tam": 0.97,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    30.5144,
+    50.4529
+   ],
+   "ciudad": "Kiev",
+   "sinonimos": []
+  },
+  {
+   "clave": "madre-patria",
+   "nombre": "Monumento Madre Patria",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Un icono por ciudad: Europa",
+   "origen": "UKR",
+   "paises": [],
+   "metros": [
+    110,
+    90,
+    103
+   ],
+   "tam": 0.92,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    30.5631,
+    50.4265
+   ],
+   "ciudad": "Kiev",
+   "sinonimos": []
+  },
+  {
+   "clave": "palacio-cultura",
+   "nombre": "Palacio de la Cultura y la Ciencia",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Un icono por ciudad: Europa",
+   "origen": "POL",
+   "paises": [],
+   "metros": [
+    190,
+    160,
+    238
+   ],
+   "tam": 1.2,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    21.0067,
+    52.2318
+   ],
+   "ciudad": "Varsovia",
+   "sinonimos": []
+  },
+  {
+   "clave": "biblioteca-nacional-bielorrusia",
+   "nombre": "Biblioteca Nacional de Bielorrusia",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Un icono por ciudad: Europa",
+   "origen": "BLR",
+   "paises": [],
+   "metros": [
+    180,
+    140,
+    88
+   ],
+   "tam": 1.09,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    27.646,
+    53.931
+   ],
+   "ciudad": "Minsk",
+   "sinonimos": []
+  },
+  {
+   "clave": "lakhta-center",
+   "nombre": "Lakhta Center",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Un icono por ciudad: Europa",
+   "origen": "RUS",
+   "paises": [],
+   "metros": [
+    104,
+    104,
+    463
+   ],
+   "tam": 1.51,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    30.1782,
+    59.9871
+   ],
+   "ciudad": "San Petersburgo",
+   "sinonimos": []
+  },
+  {
+   "clave": "salvador-sangre-derramada",
+   "nombre": "Iglesia del Salvador sobre la Sangre Derramada",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Un icono por ciudad: Europa",
+   "origen": "RUS",
+   "paises": [],
+   "metros": [
+    100,
+    70,
+    53
+   ],
+   "tam": 0.89,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    30.3289,
+    59.94
+   ],
+   "ciudad": "San Petersburgo",
+   "sinonimos": []
+  },
+  {
+   "clave": "hermitage",
+   "nombre": "Palacio de Invierno (Hermitage)",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Un icono por ciudad: Europa",
+   "origen": "RUS",
+   "paises": [],
+   "metros": [
+    280,
+    264,
+    46
+   ],
+   "tam": 1.27,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    30.3146,
+    59.939692
+   ],
+   "ciudad": "San Petersburgo",
+   "sinonimos": []
+  },
+  {
+   "clave": "parlamento-budapest",
+   "nombre": "Parlamento de Hungría",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Un icono por ciudad: Europa",
+   "origen": "HUN",
+   "paises": [],
+   "metros": [
+    320,
+    190,
+    103
+   ],
+   "tam": 1.33,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    19.0457,
+    47.5071
+   ],
+   "ciudad": "Budapest",
+   "rumbo": 270,
+   "sinonimos": []
+  },
+  {
+   "clave": "noria-prater",
+   "nombre": "Noria del Prater (Riesenrad)",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Un icono por ciudad: Europa",
+   "origen": "AUT",
+   "paises": [],
+   "metros": [
+    100,
+    70,
+    65
+   ],
+   "tam": 0.89,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    16.3958,
+    48.2166
+   ],
+   "ciudad": "Viena",
+   "sinonimos": []
+  },
+  {
+   "clave": "catedral-san-esteban",
+   "nombre": "Catedral de San Esteban",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Un icono por ciudad: Europa",
+   "origen": "AUT",
+   "paises": [],
+   "metros": [
+    152,
+    90,
+    139
+   ],
+   "tam": 1.02,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    16.373116,
+    48.2085
+   ],
+   "ciudad": "Viena",
+   "sinonimos": []
+  },
+  {
+   "clave": "templo-san-sava",
+   "nombre": "Templo de San Sava",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Un icono por ciudad: Europa",
+   "origen": "SRB",
+   "paises": [],
+   "metros": [
+    150,
+    150,
+    82
+   ],
+   "tam": 1.02,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    20.4686,
+    44.7981
+   ],
+   "ciudad": "Belgrado",
+   "sinonimos": []
+  },
+  {
+   "clave": "palacio-parlamento-bucarest",
+   "nombre": "Palacio del Parlamento",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Un icono por ciudad: Europa",
+   "origen": "ROU",
+   "paises": [],
+   "metros": [
+    330,
+    310,
+    85
+   ],
+   "tam": 1.34,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    26.0875,
+    44.4275
+   ],
+   "ciudad": "Bucarest",
+   "sinonimos": []
+  },
+  {
+   "clave": "spire-dublin",
+   "nombre": "The Spire",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Un icono por ciudad: Europa",
+   "origen": "IRL",
+   "paises": [],
+   "metros": [
+    40,
+    40,
+    121
+   ],
+   "tam": 0.95,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    -6.2603,
+    53.3498
+   ],
+   "ciudad": "Dublín",
+   "sinonimos": []
+  },
+  {
+   "clave": "jet-eau",
+   "nombre": "Jet d'Eau",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Un icono por ciudad: Europa",
+   "origen": "CHE",
+   "paises": [],
+   "metros": [
+    210,
+    90,
+    142
+   ],
+   "tam": 1.15,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    6.155287,
+    46.207014
+   ],
+   "ciudad": "Ginebra",
+   "rumbo": 315,
+   "sinonimos": []
+  },
+  {
+   "clave": "torre-belem",
+   "nombre": "Torre de Belém",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Un icono por ciudad: Europa",
+   "origen": "PRT",
+   "paises": [],
+   "metros": [
+    70,
+    60,
+    43
+   ],
+   "tam": 0.78,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    -9.2159,
+    38.6916
+   ],
+   "ciudad": "Lisboa",
+   "sinonimos": []
+  },
+  {
+   "clave": "cristo-rei",
+   "nombre": "Cristo Rei",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Un icono por ciudad: Europa",
+   "origen": "PRT",
+   "paises": [],
+   "metros": [
+    80,
+    80,
+    119
+   ],
+   "tam": 0.94,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    -9.1711,
+    38.6786
+   ],
+   "ciudad": "Lisboa",
+   "sinonimos": []
+  },
+  {
+   "clave": "ayuntamiento-estocolmo",
+   "nombre": "Ayuntamiento de Estocolmo",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Un icono por ciudad: Europa",
+   "origen": "SWE",
+   "paises": [],
+   "metros": [
+    170,
+    133,
+    106
+   ],
+   "tam": 1.07,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    18.0548,
+    59.327648
+   ],
+   "ciudad": "Estocolmo",
+   "sinonimos": []
+  },
+  {
+   "clave": "catedral-helsinki",
+   "nombre": "Catedral de Helsinki",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Un icono por ciudad: Europa",
+   "origen": "FIN",
+   "paises": [],
+   "metros": [
+    130,
+    130,
+    60
+   ],
+   "tam": 0.97,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    24.9522,
+    60.1704
+   ],
+   "ciudad": "Helsinki",
+   "sinonimos": []
+  },
+  {
+   "clave": "puente-carlos",
+   "nombre": "Puente de Carlos",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Un icono por ciudad: Europa",
+   "origen": "CZE",
+   "paises": [],
+   "metros": [
+    580,
+    90,
+    52
+   ],
+   "tam": 1.64,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    14.4114,
+    50.0865
+   ],
+   "ciudad": "Praga",
+   "sinonimos": []
+  },
+  {
+   "clave": "letrero-hollywood",
+   "nombre": "Letrero de Hollywood",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Un icono por ciudad: América y Oceanía",
+   "origen": "USA",
+   "paises": [],
+   "metros": [
+    160,
+    48,
+    23
+   ],
+   "tam": 1.04,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    -118.3217,
+    34.134082
+   ],
+   "ciudad": "Los Ángeles",
+   "sinonimos": []
+  },
+  {
+   "clave": "us-bank-tower",
+   "nombre": "U.S. Bank Tower",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Un icono por ciudad: América y Oceanía",
+   "origen": "USA",
+   "paises": [],
+   "metros": [
+    80,
+    80,
+    317
+   ],
+   "tam": 1.33,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    -118.2541,
+    34.0511
+   ],
+   "ciudad": "Los Ángeles",
+   "sinonimos": []
+  },
+  {
+   "clave": "jpmorgan-chase-tower",
+   "nombre": "JPMorgan Chase Tower",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Un icono por ciudad: América y Oceanía",
+   "origen": "USA",
+   "paises": [],
+   "metros": [
+    130,
+    130,
+    308
+   ],
+   "tam": 1.31,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    -95.363889,
+    29.760556
+   ],
+   "ciudad": "Houston",
+   "sinonimos": []
+  },
+  {
+   "clave": "canada-place",
+   "nombre": "Canada Place",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Un icono por ciudad: América y Oceanía",
+   "origen": "CAN",
+   "paises": [],
+   "metros": [
+    480,
+    140,
+    93
+   ],
+   "tam": 1.53,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    -123.110862,
+    49.2888
+   ],
+   "ciudad": "Vancouver",
+   "sinonimos": []
+  },
+  {
+   "clave": "capitolio-habana",
+   "nombre": "Capitolio de La Habana",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Un icono por ciudad: América y Oceanía",
+   "origen": "CUB",
+   "paises": [],
+   "metros": [
+    230,
+    150,
+    92
+   ],
+   "tam": 1.18,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    -82.3594,
+    23.1352
+   ],
+   "ciudad": "La Habana",
+   "sinonimos": []
+  },
+  {
+   "clave": "huaca-pucllana",
+   "nombre": "Huaca Pucllana",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Un icono por ciudad: América y Oceanía",
+   "origen": "PER",
+   "paises": [],
+   "metros": [
+    220,
+    166,
+    25
+   ],
+   "tam": 1.17,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    -77.0337,
+    -12.110927
+   ],
+   "ciudad": "Lima",
+   "sinonimos": []
+  },
+  {
+   "clave": "torres-parque-central",
+   "nombre": "Torres de Parque Central",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Un icono por ciudad: América y Oceanía",
+   "origen": "VEN",
+   "paises": [],
+   "metros": [
+    250,
+    120,
+    228
+   ],
+   "tam": 1.22,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    -66.9,
+    10.5
+   ],
+   "ciudad": "Caracas",
+   "sinonimos": []
+  },
+  {
+   "clave": "gran-torre-santiago",
+   "nombre": "Gran Torre Santiago",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Un icono por ciudad: América y Oceanía",
+   "paises": [],
+   "metros": [
+    160,
+    120,
+    302
+   ],
+   "tam": 1.3,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    -70.6064,
+    -33.417
+   ],
+   "ciudad": "Santiago",
+   "sinonimos": []
+  },
+  {
+   "clave": "masp",
+   "nombre": "MASP",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Un icono por ciudad: América y Oceanía",
+   "origen": "BRA",
+   "paises": [],
+   "metros": [
+    110,
+    80,
+    16
+   ],
+   "tam": 0.92,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    -46.6559,
+    -23.5614
+   ],
+   "ciudad": "São Paulo",
+   "sinonimos": []
+  },
+  {
+   "clave": "edificio-copan",
+   "nombre": "Edificio Copan",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Un icono por ciudad: América y Oceanía",
+   "origen": "BRA",
+   "paises": [],
+   "metros": [
+    190,
+    94,
+    116
+   ],
+   "tam": 1.11,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    -46.6445,
+    -23.5465
+   ],
+   "ciudad": "São Paulo",
+   "sinonimos": []
+  },
+  {
+   "clave": "catedral-brasilia",
+   "nombre": "Catedral de Brasilia",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Un icono por ciudad: América y Oceanía",
+   "origen": "BRA",
+   "paises": [],
+   "metros": [
+    160,
+    160,
+    44
+   ],
+   "tam": 1.04,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    -47.8756,
+    -15.7983
+   ],
+   "ciudad": "Brasilia",
+   "sinonimos": []
+  },
+  {
+   "clave": "congreso-nacional-brasil",
+   "nombre": "Congreso Nacional",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Un icono por ciudad: América y Oceanía",
+   "origen": "BRA",
+   "paises": [],
+   "metros": [
+    300,
+    178,
+    102
+   ],
+   "tam": 1.3,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    -47.8641,
+    -15.799721
+   ],
+   "ciudad": "Brasilia",
+   "sinonimos": []
+  },
+  {
+   "clave": "eureka-tower",
+   "nombre": "Eureka Tower",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Un icono por ciudad: América y Oceanía",
+   "origen": "AUS",
+   "paises": [],
+   "metros": [
+    70,
+    70,
+    317
+   ],
+   "tam": 1.33,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    144.9645,
+    -37.8215
+   ],
+   "ciudad": "Melbourne",
+   "sinonimos": []
+  },
+  {
+   "clave": "sky-tower",
+   "nombre": "Sky Tower",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Un icono por ciudad: América y Oceanía",
+   "origen": "NZL",
+   "paises": [],
+   "metros": [
+    80,
+    70,
+    329
+   ],
+   "tam": 1.34,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    174.7622,
+    -36.8484
+   ],
+   "ciudad": "Auckland",
+   "sinonimos": []
+  },
+  {
    "clave": "skyline",
    "nombre": "Skyline urbano",
    "familia": "civil",
@@ -12769,6 +14370,70 @@
   "moscucity": "moscu-city",
   "acropolispartenon": "acropolis-partenon",
   "torrepisa": "torre-pisa",
+  "castilloosaka": "castillo-osaka",
+  "torrejuche": "torre-juche",
+  "arcotriunfopionyang": "arco-triunfo-pionyang",
+  "templocielo": "templo-cielo",
+  "torrecanton": "torre-canton",
+  "torregrullaamarilla": "torre-grulla-amarilla",
+  "monas": "monas",
+  "watarun": "wat-arun",
+  "qutubminar": "qutub-minar",
+  "victoriamemorial": "victoria-memorial",
+  "mazarequaid": "mazar-e-quaid",
+  "mezquitafaisal": "mezquita-faisal",
+  "mausoleohochiminh": "mausoleo-ho-chi-minh",
+  "landmark81": "landmark-81",
+  "catedralnotredamesaigon": "catedral-notre-dame-saigon",
+  "puertaindiabombay": "puerta-india-bombay",
+  "mezquitasheikhzayed": "mezquita-sheikh-zayed",
+  "mezquitakadhimiya": "mezquita-kadhimiya",
+  "monumentomartirbagdad": "monumento-martir-bagdad",
+  "torreskuwait": "torres-kuwait",
+  "torredoha": "torre-doha",
+  "torresazrieli": "torres-azrieli",
+  "mezquitamohammadalamin": "mezquita-mohammad-al-amin",
+  "flametowers": "flame-towers",
+  "atakule": "atakule",
+  "torretvtashkent": "torre-tv-tashkent",
+  "kicc": "kicc",
+  "torrehillbrow": "torre-hillbrow",
+  "mezquitahassanii": "mezquita-hassan-ii",
+  "maqamechahid": "maqam-echahid",
+  "granmezquitaargel": "gran-mezquita-argel",
+  "santasofiakiev": "santa-sofia-kiev",
+  "madrepatria": "madre-patria",
+  "palaciocultura": "palacio-cultura",
+  "bibliotecanacionalbielorrusia": "biblioteca-nacional-bielorrusia",
+  "lakhtacenter": "lakhta-center",
+  "salvadorsangrederramada": "salvador-sangre-derramada",
+  "hermitage": "hermitage",
+  "parlamentobudapest": "parlamento-budapest",
+  "noriaprater": "noria-prater",
+  "catedralsanesteban": "catedral-san-esteban",
+  "templosansava": "templo-san-sava",
+  "palacioparlamentobucarest": "palacio-parlamento-bucarest",
+  "spiredublin": "spire-dublin",
+  "jeteau": "jet-eau",
+  "torrebelem": "torre-belem",
+  "cristorei": "cristo-rei",
+  "ayuntamientoestocolmo": "ayuntamiento-estocolmo",
+  "catedralhelsinki": "catedral-helsinki",
+  "puentecarlos": "puente-carlos",
+  "letrerohollywood": "letrero-hollywood",
+  "usbanktower": "us-bank-tower",
+  "jpmorganchasetower": "jpmorgan-chase-tower",
+  "canadaplace": "canada-place",
+  "capitoliohabana": "capitolio-habana",
+  "huacapucllana": "huaca-pucllana",
+  "torresparquecentral": "torres-parque-central",
+  "grantorresantiago": "gran-torre-santiago",
+  "masp": "masp",
+  "edificiocopan": "edificio-copan",
+  "catedralbrasilia": "catedral-brasilia",
+  "congresonacionalbrasil": "congreso-nacional-brasil",
+  "eurekatower": "eureka-tower",
+  "skytower": "sky-tower",
   "skyline": "skyline",
   "edificioresidencial": "edificio-residencial",
   "hospital": "hospital",
@@ -14435,6 +16100,52 @@
   "torredepisa": "torre-pisa",
   "torreinclinadadepisa": "torre-pisa",
   "leaningtowerofpisa": "torre-pisa",
+  "castillodeosaka": "castillo-osaka",
+  "arcodeltriunfodepionyang": "arco-triunfo-pionyang",
+  "templodelcielosalondelasoraciones": "templo-cielo",
+  "templodelcielo": "templo-cielo",
+  "torredecanton": "torre-canton",
+  "torredelagrullaamarilla": "torre-grulla-amarilla",
+  "monumentonacionalmonas": "monas",
+  "monumentonacional": "monas",
+  "qutbminar": "qutub-minar",
+  "mausoleodehochiminh": "mausoleo-ho-chi-minh",
+  "catedraldenotredamedesaigon": "catedral-notre-dame-saigon",
+  "puertadelaindiabombay": "puerta-india-bombay",
+  "granmezquitasheikhzayed": "mezquita-sheikh-zayed",
+  "mezquitadealkadhimiya": "mezquita-kadhimiya",
+  "monumentoalmartiralshaheed": "monumento-martir-bagdad",
+  "monumentoalmartir": "monumento-martir-bagdad",
+  "torresdekuwait": "torres-kuwait",
+  "torredetelevisiondetaskent": "torre-tv-tashkent",
+  "centrointernacionaldeconferenciaskenyatta": "kicc",
+  "monumentoalosmartiresmaqamechahid": "maqam-echahid",
+  "monumentoalosmartires": "maqam-echahid",
+  "granmezquitadeargel": "gran-mezquita-argel",
+  "catedraldesantasofia": "santa-sofia-kiev",
+  "monumentomadrepatria": "madre-patria",
+  "palaciodelaculturaylaciencia": "palacio-cultura",
+  "bibliotecanacionaldebielorrusia": "biblioteca-nacional-bielorrusia",
+  "iglesiadelsalvadorsobrelasangrederramada": "salvador-sangre-derramada",
+  "palaciodeinviernohermitage": "hermitage",
+  "palaciodeinvierno": "hermitage",
+  "parlamentodehungria": "parlamento-budapest",
+  "noriadelpraterriesenrad": "noria-prater",
+  "noriadelprater": "noria-prater",
+  "catedraldesanesteban": "catedral-san-esteban",
+  "templodesansava": "templo-san-sava",
+  "palaciodelparlamento": "palacio-parlamento-bucarest",
+  "thespire": "spire-dublin",
+  "jetdeau": "jet-eau",
+  "torredebelem": "torre-belem",
+  "ayuntamientodeestocolmo": "ayuntamiento-estocolmo",
+  "catedraldehelsinki": "catedral-helsinki",
+  "puentedecarlos": "puente-carlos",
+  "letrerodehollywood": "letrero-hollywood",
+  "capitoliodelahabana": "capitolio-habana",
+  "torresdeparquecentral": "torres-parque-central",
+  "catedraldebrasilia": "catedral-brasilia",
+  "congresonacional": "congreso-nacional-brasil",
   "skylineurbano": "skyline",
   "centrodedatos": "centro-datos",
   "fabricadechips": "fabrica-chips",

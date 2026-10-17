@@ -131,7 +131,7 @@ const escalaAuto = (m: number[]) => {
   const mayor = Math.max(x, y, z);
   return Math.min(1.3 / (Math.max(x, y) / mayor), 1.75 / (z / mayor));
 };
-const informe: Record<string, {triangulos: number; mallas: number; metros: number[]; declarados: number[]; ms: number}> = {};
+const informe: Record<string, {triangulos: number; mallas: number; metros: number[]; declarados: number[]; ms: number; origen?: number[]}> = {};
 const piezas: {div?: HTMLDivElement; pieza: THREE.Object3D; s: Sitio}[] = [];
 const caja = new THREE.Box3();
 const mayorReal = auto ? 1 : Math.max(...sitios.map((s) => Math.max(...MONUMENTOS_AA[s.clave].metros)));
@@ -156,7 +156,7 @@ for (const s of sitios) {
     mallas++;
     tri += (me.geometry.index ? me.geometry.index.count : me.geometry.getAttribute('position').count) / 3;
   });
-  informe[s.clave] = {triangulos: Math.round(tri), mallas, metros: m, declarados: def.metros, ms: Math.round(ms)};
+  informe[s.clave] = {triangulos: Math.round(tri), mallas, metros: m, declarados: def.metros, ms: Math.round(ms), origen: pieza.userData.origen as number[]};
   const p: {div?: HTMLDivElement; pieza: THREE.Object3D; s: Sitio} = {pieza, s};
   if (rotulos) {
     const div = document.createElement('div');

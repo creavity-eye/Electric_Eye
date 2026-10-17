@@ -178,6 +178,188 @@ export const HITOS: Record<string, Hito> = {
     nota: 'rumbo de las alas incierto'},
   'torre-milad': {nombre: 'Torre Milad', ciudad: 'Teherán', en: [51.375278, 35.744722], rumbo: 0, radio: 35, alto: 435},
   'cupula-de-la-roca': {nombre: 'Cúpula de la Roca', ciudad: 'Jerusalén', en: [35.235278, 31.778056], rumbo: 0, radio: 40, alto: 36.4},
+  // ── Un icono por ciudad (src/monumentos-mas-*.ts): posición del catálogo de ciudades (public/data/ciudades.json), ajustada al centro de la
+  //    caja del modelo; medidas con su fuente y su incertidumbre en el comentario de cada pieza ──
+  // ── Osaka ──
+  'castillo-osaka': {nombre: 'Castillo de Osaka', ciudad: 'Osaka', en: [135.5259, 34.6873], rumbo: 0, radio: 50, alto: 54.8,
+    nota: 'posición la del catálogo de ciudades, ±60 m; torre del homenaje (reconstrucción de 1931) sobre la base de piedra; rumbo incierto'},
+  // ── Pionyang ──
+  'torre-juche': {nombre: 'Torre Juche', ciudad: 'Pionyang', en: [125.7677, 39.0175], rumbo: 0, radio: 40, alto: 170,
+    nota: 'posición la del catálogo de ciudades, ±100 m; rumbo incierto'},
+  'arco-triunfo-pionyang': {nombre: 'Arco del Triunfo de Pionyang', ciudad: 'Pionyang', en: [125.7543, 39.043], rumbo: 0, radio: 40, alto: 60,
+    nota: 'posición la del catálogo de ciudades, ±150 m; rumbo incierto'},
+  // ── Pekín ──
+  'templo-cielo': {nombre: 'Templo del Cielo (Salón de las Oraciones)', ciudad: 'Pekín', en: [116.4066, 39.8822], rumbo: 0, radio: 55, alto: 38,
+    nota: 'posición la del catálogo de ciudades, ±60 m; Salón de las Oraciones por las Buenas Cosechas con las tres terrazas; rumbo incierto'},
+  // ── Cantón ──
+  'torre-canton': {nombre: 'Torre de Cantón', ciudad: 'Cantón', en: [113.3245, 23.1064], rumbo: 0, radio: 60, alto: 600,
+    nota: 'posición la del catálogo de ciudades, ±800 m; posición ±800 m (posible GCJ-02, sin contrastar): la afina hitos-ajuste en el PC'},
+  // ── Wuhan ──
+  'torre-grulla-amarilla': {nombre: 'Torre de la Grulla Amarilla', ciudad: 'Wuhan', en: [114.302, 30.5466], rumbo: 0, radio: 35, alto: 51.4,
+    nota: 'posición la del catálogo de ciudades, ±800 m; posición ±800 m (posible GCJ-02, sin contrastar); rumbo incierto'},
+  // ── Yakarta ──
+  monas: {nombre: 'Monumento Nacional (Monas)', ciudad: 'Yakarta', en: [106.8272, -6.1754], rumbo: 0, radio: 45, alto: 132,
+    nota: 'posición la del catálogo de ciudades, ±60 m; rumbo incierto'},
+  // ── Bangkok ──
+  'wat-arun': {nombre: 'Wat Arun', ciudad: 'Bangkok', en: [100.4889, 13.7437], rumbo: 0, radio: 45, alto: 70,
+    nota: 'posición la del catálogo de ciudades, ±60 m; prang central de ≈70 m y cuatro menores; rumbo incierto'},
+  // ── Hanói ──
+  'mausoleo-ho-chi-minh': {nombre: 'Mausoleo de Ho Chi Minh', ciudad: 'Hanói', en: [105.8346, 21.0368], rumbo: 0, radio: 35, alto: 29,
+    nota: 'posición contrastada con OSM/Wikidata (OSM way/37625751 (Q874234)); fachada principal al sur (plaza Ba Dinh); rumbo incierto; alto del modelo (29 m medidos; la ficha cita 21.6 m)'},
+  // ── Ciudad Ho Chi Minh ──
+  'landmark-81': {nombre: 'Landmark 81', ciudad: 'Ciudad Ho Chi Minh', en: [106.7218, 10.7949], rumbo: 0, radio: 45, alto: 461.2,
+    nota: 'posición contrastada con OSM/Wikidata (OSM way/622296615 (Q18640924)); rumbo incierto'},
+  'catedral-notre-dame-saigon': {nombre: 'Catedral de Notre-Dame de Saigón', ciudad: 'Ciudad Ho Chi Minh', en: [106.699, 10.779896], rumbo: 0, radio: 45, alto: 58.6,
+    nota: 'posición contrastada con OSM/Wikidata (OSM way/801950766 (Q428129)); centro de la caja del modelo a 11 m del punto del catálogo; fachada de las dos torres al sur (−y del modelo); rumbo incierto ±10°'},
+  // ── Bombay ──
+  'puerta-india-bombay': {nombre: 'Puerta de la India (Bombay)', ciudad: 'Bombay', en: [72.8347, 18.922], rumbo: 0, radio: 25, alto: 26,
+    nota: 'posición la del catálogo de ciudades, ±60 m; el arco central mira al este (el mar); rumbo incierto ±10°'},
+  // ── Delhi ──
+  'qutub-minar': {nombre: 'Qutb Minar', ciudad: 'Delhi', en: [77.1855, 28.5245], rumbo: 0, radio: 18, alto: 72.5,
+    nota: 'posición la del catálogo de ciudades, ±60 m; torre cilíndrica: el rumbo no importa'},
+  // ── Calcuta ──
+  'victoria-memorial': {nombre: 'Victoria Memorial', ciudad: 'Calcuta', en: [88.3426, 22.544845], rumbo: 0, radio: 65, alto: 56.4,
+    nota: 'posición contrastada con OSM/Wikidata (Wikidata P625 (Q1356352)); centro de la caja del modelo a 5 m del punto del catálogo; entrada monumental al norte; rumbo incierto ±5°'},
+  // ── Karachi ──
+  'mazar-e-quaid': {nombre: 'Mazar-e-Quaid', ciudad: 'Karachi', en: [67.041, 24.8754], rumbo: 0, radio: 55, alto: 43,
+    nota: 'posición contrastada con OSM/Wikidata (Wikidata P625 (Q2571455)); rumbo incierto'},
+  // ── Islamabad ──
+  'mezquita-faisal': {nombre: 'Mezquita Faisal', ciudad: 'Islamabad', en: [73.0379, 33.7295], rumbo: 0, radio: 110, alto: 79,
+    nota: 'posición contrastada con OSM/Wikidata (OSM relation/12715128 (Q500983)); sala de tienda beduina y cuatro alminares; rumbo incierto'},
+  // ── Bagdad ──
+  'mezquita-kadhimiya': {nombre: 'Mezquita de Al-Kadhimiya', ciudad: 'Bagdad', en: [44.3381, 33.38], rumbo: 0, radio: 60, alto: 42,
+    nota: 'posición contrastada con OSM/Wikidata (OSM way/1245988816 (Q154116)); rumbo incierto'},
+  'monumento-martir-bagdad': {nombre: 'Monumento al Mártir (Al-Shaheed)', ciudad: 'Bagdad', en: [44.4404, 33.3438], rumbo: 0, radio: 60, alto: 40,
+    nota: 'posición la del catálogo de ciudades, ±150 m; rotación irrelevante'},
+  // ── Abu Dabi ──
+  'mezquita-sheikh-zayed': {nombre: 'Gran Mezquita Sheikh Zayed', ciudad: 'Abu Dabi', en: [54.4747, 24.4128], rumbo: 0, radio: 130, alto: 107,
+    nota: 'posición la del catálogo de ciudades, ±60 m; sala de oraciones al norte del patio; rumbo incierto'},
+  // ── Doha ──
+  'torre-doha': {nombre: 'Torre Doha', ciudad: 'Doha', en: [51.531, 25.322], rumbo: 0, radio: 40, alto: 238,
+    nota: 'posición la del catálogo de ciudades, ±400 m; torre cilíndrica: el rumbo no importa'},
+  // ── Kuwait ──
+  'torres-kuwait': {nombre: 'Torres de Kuwait', ciudad: 'Kuwait', en: [48.0026, 29.3895], rumbo: 0, radio: 100, alto: 187,
+    nota: 'posición la del catálogo de ciudades, ±60 m; torres alineadas de oeste a este; rumbo incierto'},
+  // ── Tel Aviv ──
+  'torres-azrieli': {nombre: 'Torres Azrieli', ciudad: 'Tel Aviv', en: [34.792, 32.0745], rumbo: 0, radio: 90, alto: 187,
+    nota: 'posición la del catálogo de ciudades, ±60 m; orden y rumbo de las tres torres incierto'},
+  // ── Beirut ──
+  'mezquita-mohammad-al-amin': {nombre: 'Mezquita Mohammad al-Amin', ciudad: 'Beirut', en: [35.506369, 33.894969], rumbo: 0, radio: 70, alto: 72,
+    nota: 'posición la del catálogo de ciudades, ±30 m; rumbo incierto'},
+  // ── Ankara ──
+  atakule: {nombre: 'Atakule', ciudad: 'Ankara', en: [32.857, 39.886], rumbo: 0, radio: 30, alto: 125,
+    nota: 'posición la del catálogo de ciudades, ±120 m; torre de fuste cilíndrico: el rumbo no importa'},
+  // ── Bakú ──
+  'flame-towers': {nombre: 'Flame Towers', ciudad: 'Bakú', en: [49.826458, 40.359956], rumbo: 0, radio: 100, alto: 182,
+    nota: 'posición la del catálogo de ciudades, ±84 m; centro de la caja del modelo a 4 m del punto del catálogo; las tres torres se disponen de oeste a este (orden y rumbo estimados)'},
+  // ── Taskent ──
+  'torre-tv-tashkent': {nombre: 'Torre de televisión de Taskent', ciudad: 'Taskent', en: [69.285, 41.346], rumbo: 0, radio: 40, alto: 375,
+    nota: 'posición la del catálogo de ciudades, ±150 m; torre de fuste cilíndrico: el rumbo no importa'},
+  // ── San Petersburgo ──
+  'lakhta-center': {nombre: 'Lakhta Center', ciudad: 'San Petersburgo', en: [30.1782, 59.9871], rumbo: 0, radio: 40, alto: 462,
+    nota: 'posición contrastada con OSM/Wikidata (OSM relation/18102137 (Q4255374)); rumbo incierto'},
+  'salvador-sangre-derramada': {nombre: 'Iglesia del Salvador sobre la Sangre Derramada', ciudad: 'San Petersburgo', en: [30.3289, 59.94], rumbo: 0, radio: 50, alto: 53,
+    nota: 'posición la del catálogo de ciudades, ±60 m; campanario al oeste, ábsides al este; rumbo incierto ±10°; alto del modelo (53 m medidos; la ficha cita 81 m)'},
+  hermitage: {nombre: 'Palacio de Invierno (Hermitage)', ciudad: 'San Petersburgo', en: [30.3146, 59.939692], rumbo: 0, radio: 120, alto: 47.5,
+    nota: 'posición contrastada con OSM/Wikidata (OSM relation/8092294 (Q132783)); centro de la caja del modelo a 12 m del punto del catálogo; fachada principal al sur, a la plaza del Palacio (con la Columna de Alejandro); rumbo incierto ±15°'},
+  // ── Kiev ──
+  'santa-sofia-kiev': {nombre: 'Catedral de Santa Sofía', ciudad: 'Kiev', en: [30.5144, 50.4529], rumbo: 0, radio: 70, alto: 76,
+    nota: 'posición la del catálogo de ciudades, ±60 m; ábsides al este; rumbo incierto ±10°'},
+  'madre-patria': {nombre: 'Monumento Madre Patria', ciudad: 'Kiev', en: [30.5631, 50.4265], rumbo: 0, radio: 40, alto: 102,
+    nota: 'posición la del catálogo de ciudades, ±60 m; estatua de frente al sur; rumbo incierto ±15°'},
+  // ── Minsk ──
+  'biblioteca-nacional-bielorrusia': {nombre: 'Biblioteca Nacional de Bielorrusia', ciudad: 'Minsk', en: [27.646, 53.931], rumbo: 0, radio: 70, alto: 88,
+    nota: 'posición la del catálogo de ciudades, ±150 m; poliedro sobre zócalo; rumbo incierto; alto del modelo (88 m medidos; la ficha cita 72.6 m)'},
+  // ── Varsovia ──
+  'palacio-cultura': {nombre: 'Palacio de la Cultura y la Ciencia', ciudad: 'Varsovia', en: [21.0067, 52.2318], rumbo: 0, radio: 100, alto: 237,
+    nota: 'posición la del catálogo de ciudades, ±60 m; patio de honor abierto al sur; rumbo incierto ±10°'},
+  // ── Praga ──
+  'puente-carlos': {nombre: 'Puente de Carlos', ciudad: 'Praga', en: [14.4114, 50.0865], rumbo: 0, radio: 60, alto: 52,
+    nota: 'posición la del catálogo de ciudades, ±60 m; eje este-oeste con la torre de la Ciudad Vieja a la derecha (+x); rumbo ±5°'},
+  // ── Viena ──
+  'noria-prater': {nombre: 'Noria del Prater (Riesenrad)', ciudad: 'Viena', en: [16.3958, 48.2166], rumbo: 0, radio: 40, alto: 64.75,
+    nota: 'posición la del catálogo de ciudades, ±60 m; plano de la rueda en x-z (eje norte-sur); rumbo incierto'},
+  'catedral-san-esteban': {nombre: 'Catedral de San Esteban', ciudad: 'Viena', en: [16.373116, 48.2085], rumbo: 0, radio: 70, alto: 136.4,
+    nota: 'posición la del catálogo de ciudades, ±60 m; centro de la caja del modelo a 1 m del punto del catálogo; nave al este y fachada al oeste; rumbo incierto ±10°'},
+  // ── Budapest ──
+  'parlamento-budapest': {nombre: 'Parlamento de Hungría', ciudad: 'Budapest', en: [19.0457, 47.5071], rumbo: 270, radio: 150, alto: 96,
+    nota: 'posición la del catálogo de ciudades, ±60 m; fachada del Danubio al este (−y del modelo); rumbo ±5°'},
+  // ── Bucarest ──
+  'palacio-parlamento-bucarest': {nombre: 'Palacio del Parlamento', ciudad: 'Bucarest', en: [26.0875, 44.4275], rumbo: 0, radio: 160, alto: 84,
+    nota: 'posición la del catálogo de ciudades, ±60 m; fachada principal al sur; rumbo incierto ±10°'},
+  // ── Belgrado ──
+  'templo-san-sava': {nombre: 'Templo de San Sava', ciudad: 'Belgrado', en: [20.4686, 44.7981], rumbo: 0, radio: 80, alto: 82,
+    nota: 'posición la del catálogo de ciudades, ±60 m; rumbo incierto'},
+  // ── Dublín ──
+  'spire-dublin': {nombre: 'The Spire', ciudad: 'Dublín', en: [-6.2603, 53.3498], rumbo: 0, radio: 8, alto: 120,
+    nota: 'posición contrastada con OSM/Wikidata (OSM way/96578181 (Q1134365)); aguja: el rumbo no importa'},
+  // ── Ginebra ──
+  'jet-eau': {nombre: 'Jet d’Eau', ciudad: 'Ginebra', en: [6.155287, 46.207014], rumbo: 315, radio: 30, alto: 140,
+    nota: 'posición la del catálogo de ciudades, ±60 m; centro de la caja del modelo a 45 m del punto del catálogo; el chorro cae 45 m al este del centro de la caja; escollera hacia el suroeste (rumbo incierto ±20°)'},
+  // ── Lisboa ──
+  'torre-belem': {nombre: 'Torre de Belém', ciudad: 'Lisboa', en: [-9.2159, 38.6916], rumbo: 0, radio: 30, alto: 43,
+    nota: 'posición la del catálogo de ciudades, ±60 m; baluarte hacia el norte (el río), torre a la orilla; rumbo incierto ±15°; alto del modelo (43 m medidos; la ficha cita 35 m)'},
+  'cristo-rei': {nombre: 'Cristo Rei', ciudad: 'Lisboa', en: [-9.1711, 38.6786], rumbo: 0, radio: 22, alto: 110,
+    nota: 'posición la del catálogo de ciudades, ±60 m; fachada principal al sur; rumbo incierto'},
+  // ── Estocolmo ──
+  'ayuntamiento-estocolmo': {nombre: 'Ayuntamiento de Estocolmo', ciudad: 'Estocolmo', en: [18.0548, 59.327648], rumbo: 0, radio: 90, alto: 106,
+    nota: 'posición la del catálogo de ciudades, ±60 m; centro de la caja del modelo a 17 m del punto del catálogo; patio abierto al lago al sur; rumbo incierto ±10°'},
+  // ── Helsinki ──
+  'catedral-helsinki': {nombre: 'Catedral de Helsinki', ciudad: 'Helsinki', en: [24.9522, 60.1704], rumbo: 0, radio: 60, alto: 62,
+    nota: 'posición la del catálogo de ciudades, ±60 m; escalinata al sur, a la plaza del Senado; altura a la cruz del modelo (la ficha cita 80 m)'},
+  // ── Johannesburgo ──
+  'torre-hillbrow': {nombre: 'Torre Hillbrow', ciudad: 'Johannesburgo', en: [28.049, -26.1906], rumbo: 0, radio: 30, alto: 269,
+    nota: 'posición la del catálogo de ciudades, ±60 m; torre de fuste cilíndrico: el rumbo no importa'},
+  // ── Nairobi ──
+  kicc: {nombre: 'Centro Internacional de Conferencias Kenyatta', ciudad: 'Nairobi', en: [36.8231, -1.2889], rumbo: 0, radio: 60, alto: 105,
+    nota: 'posición la del catálogo de ciudades, ±60 m; torre al oeste y sala cónica al este del conjunto; rumbo incierto'},
+  // ── Casablanca ──
+  'mezquita-hassan-ii': {nombre: 'Mezquita Hassan II', ciudad: 'Casablanca', en: [-7.6327, 33.6083], rumbo: 0, radio: 130, alto: 210,
+    nota: 'posición contrastada con OSM/Wikidata (OSM relation/6002963 (Q41346)); alminar al noroeste de la sala; rumbo incierto'},
+  // ── Argel ──
+  'maqam-echahid': {nombre: 'Monumento a los Mártires (Maqam Echahid)', ciudad: 'Argel', en: [3.07, 36.746], rumbo: 0, radio: 55, alto: 92,
+    nota: 'posición la del catálogo de ciudades, ±300 m; tres hojas a 120°; rumbo incierto'},
+  'gran-mezquita-argel': {nombre: 'Gran Mezquita de Argel', ciudad: 'Argel', en: [3.138, 36.734], rumbo: 0, radio: 180, alto: 265,
+    nota: 'posición la del catálogo de ciudades, ±300 m; alminar al sureste del patio; rumbo incierto'},
+  // ── Los Ángeles ──
+  'letrero-hollywood': {nombre: 'Letrero de Hollywood', ciudad: 'Los Ángeles', en: [-118.3217, 34.134082], rumbo: 0, radio: 30, alto: 23,
+    nota: 'posición la del catálogo de ciudades, ±60 m; centro de la caja del modelo a 2 m del punto del catálogo; letras de cara al sur; rumbo incierto ±10°; sobre el monte Lee (usa el terreno 3D)'},
+  'us-bank-tower': {nombre: 'U.S. Bank Tower', ciudad: 'Los Ángeles', en: [-118.2541, 34.0511], rumbo: 0, radio: 45, alto: 310,
+    nota: 'posición contrastada con OSM/Wikidata (OSM way/23973401 (Q57900)); rumbo incierto'},
+  // ── Houston ──
+  'jpmorgan-chase-tower': {nombre: 'JPMorgan Chase Tower', ciudad: 'Houston', en: [-95.363889, 29.760556], rumbo: 0, radio: 45, alto: 305,
+    nota: 'posición la del catálogo de ciudades, ±30 m; rumbo incierto'},
+  // ── Vancouver ──
+  'canada-place': {nombre: 'Canada Place', ciudad: 'Vancouver', en: [-123.110862, 49.2888], rumbo: 0, radio: 100, alto: 90,
+    nota: 'posición la del catálogo de ciudades, ±60 m; centro de la caja del modelo a 10 m del punto del catálogo; muelle de 400 m hacia el noreste; rumbo incierto ±20°'},
+  // ── La Habana ──
+  'capitolio-habana': {nombre: 'Capitolio de La Habana', ciudad: 'La Habana', en: [-82.3594, 23.1352], rumbo: 0, radio: 120, alto: 92,
+    nota: 'posición la del catálogo de ciudades, ±60 m; fachada y escalinata al sur; rumbo incierto ±10°'},
+  // ── Lima ──
+  'huaca-pucllana': {nombre: 'Huaca Pucllana', ciudad: 'Lima', en: [-77.0337, -12.110927], rumbo: 0, radio: 110, alto: 25,
+    nota: 'posición la del catálogo de ciudades, ±120 m; centro de la caja del modelo a 3 m del punto del catálogo; rampa de acceso al sur; rumbo incierto ±15°'},
+  // ── Caracas ──
+  'torres-parque-central': {nombre: 'Torres de Parque Central', ciudad: 'Caracas', en: [-66.9, 10.5], rumbo: 0, radio: 125, alto: 225,
+    nota: 'posición la del catálogo de ciudades, ±400 m; rumbo incierto'},
+  // ── Santiago de Chile ──
+  'gran-torre-santiago': {nombre: 'Gran Torre Santiago', ciudad: 'Santiago de Chile', en: [-70.6064, -33.417], rumbo: 0, radio: 45, alto: 300,
+    nota: 'posición contrastada con OSM/Wikidata (OSM way/1179710949 (Q1542408)); rumbo incierto'},
+  // ── São Paulo ──
+  masp: {nombre: 'MASP', ciudad: 'São Paulo', en: [-46.6559, -23.5614], rumbo: 0, radio: 55, alto: 14,
+    nota: 'posición la del catálogo de ciudades, ±60 m; vano libre de 74 m a lo largo de la avenida Paulista; rumbo incierto ±10°'},
+  'edificio-copan': {nombre: 'Edificio Copan', ciudad: 'São Paulo', en: [-46.6445, -23.5465], rumbo: 0, radio: 80, alto: 115,
+    nota: 'posición contrastada con OSM/Wikidata (OSM way/8100248 (Q632566)); planta en S; rumbo incierto ±10°'},
+  // ── Brasilia ──
+  'catedral-brasilia': {nombre: 'Catedral de Brasilia', ciudad: 'Brasilia', en: [-47.8756, -15.7983], rumbo: 0, radio: 60, alto: 40,
+    nota: 'posición la del catálogo de ciudades, ±60 m; planta circular: el rumbo no importa'},
+  'congreso-nacional-brasil': {nombre: 'Congreso Nacional', ciudad: 'Brasilia', en: [-47.8641, -15.799721], rumbo: 0, radio: 150, alto: 100,
+    nota: 'posición la del catálogo de ciudades, ±60 m; centro de la caja del modelo a 9 m del punto del catálogo; cúpulas al sur y torres al norte; rumbo incierto ±10°'},
+  // ── Melbourne ──
+  'eureka-tower': {nombre: 'Eureka Tower', ciudad: 'Melbourne', en: [144.9645, -37.8215], rumbo: 0, radio: 40, alto: 297.3,
+    nota: 'posición la del catálogo de ciudades, ±60 m; rumbo incierto'},
+  // ── Auckland ──
+  'sky-tower': {nombre: 'Sky Tower', ciudad: 'Auckland', en: [174.7622, -36.8484], rumbo: 0, radio: 40, alto: 328,
+    nota: 'posición la del catálogo de ciudades, ±60 m; fuste cilíndrico: el rumbo no importa'},
 };
 
 /** Otras formas de llamar a los monumentos (sin acentos, en minúsculas). */
@@ -199,6 +381,9 @@ const ALIAS: Record<string, string> = {
   'big-ben-westminster': 'big-ben', westminster: 'big-ben', 'palacio-westminster': 'big-ben', 'kremlin-san-basilio': 'san-basilio',
   'brooklyn-bridge': 'puente-brooklyn', 'leaning-tower': 'torre-pisa',
   'torre-de-pisa': 'torre-pisa', 'space-needle-seattle': 'space-needle', 'angel-de-la-independencia': 'angel-independencia',
+  // Hitos del catálogo de ciudades con modelo en src/monumentos-asia-africa.ts bajo otra clave.
+  'hotel-ryugyong': 'ryugyong', 'banco-china-hk': 'bank-of-china', 'cupula-roca': 'cupula-de-la-roca', 'puerta-india-delhi': 'india-gate',
+  partenon: 'acropolis-partenon',
 };
 
 export const normalHito = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim().replace(/[\s_]+/g, '-');
