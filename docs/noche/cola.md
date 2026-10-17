@@ -18,7 +18,7 @@ Orden = prioridad. `qa-catalogo` siempre la última.
 | `arsenal-terrestre` | Fuerzas terrestres por país | ✅ | | e89ff2b (40 piezas, 2 pasadas) |
 | `arsenal-misiles2` | Misiles por país (2.ª tanda) | ✅ | | 23cb395 (45 piezas, 2 pasadas) |
 | `readme-final` | README visual, cuadro comparativo y vídeos | ✅ | | 31db780 (falta refrescar con las imágenes de las ramas de esta noche: lo hace qa-catalogo) |
-| `qa-catalogo` | Prueba final de todo el catálogo en el editor | 🔄 | abd57f53b739cb045 | lanzada en paralelo; recoge ciudad-edificios y el Burke al cerrar |
+| `qa-catalogo` | Prueba final de todo el catálogo en el editor | ✅ | | 59fa716 (427 piezas: 381 ok, 46 corregidas, 0 pendientes) |
 
 ## Modo
 - **A (día, por defecto):** máximo 3 agentes a la vez; al terminar uno, entra el siguiente de la cola.
@@ -26,4 +26,4 @@ Orden = prioridad. `qa-catalogo` siempre la última.
   automática tras agotarse los créditos. Ver la skill.
 
 ## Despertador activo
-trig_01NUvPiRicve9sm9p6TiKH7a · cada hora en el minuto :18 · modo D desde el 17-10-2026 04:18 UTC (23:18 en Bogotá)
+(ninguno) — el de la noche del 16→17-10 (trig_01NUvPiRicve9sm9p6TiKH7a) se borró al vaciarse la cola. Informe: docs/diagnosticos/2026-10-17-noche-4.md
