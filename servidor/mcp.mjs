@@ -2149,7 +2149,9 @@ export const revisarProyecto = (p, ajustesHitos = null) => {
   // Planos que no estrenan nada en su primer segundo: tras el corte, un mapa quieto sin protagonista (Sahel, 6 y 21 s).
   // Un corte en el último instante (o pegado al primero) no abre ningún plano que se vea: no cuenta, como en evaluarDireccion.
   for (const c of cortes.slice(1, -1).filter((x) => x > 0.2 && x < (p.duracion ?? 60) - 0.2)) {
-    const estrena = els.some((x) => !['leyenda', 'epoca'].includes(x.tipo) && (x.desde ?? 0) >= c - 0.3 && (x.desde ?? 0) <= c + 1.2);
+    // Una cámara de seguimiento estrena su protagonista con el corte: el vehículo al que sigue, a su altitud.
+    const sigue = (p.camara ?? []).some((k) => k.seguir && Math.abs(k.t - c) < 0.05);
+    const estrena = sigue || els.some((x) => !['leyenda', 'epoca'].includes(x.tipo) && (x.desde ?? 0) >= c - 0.3 && (x.desde ?? 0) <= c + 1.2);
     if (!estrena) {
       fallos.push(`El plano que empieza en el segundo ${+c.toFixed(1)} no estrena nada en su primer segundo (ni texto, ni país, ni ` +
         'ruta, ni pieza): el corte enseña un mapa quieto sin protagonista. Haz que algo entre con el corte.');

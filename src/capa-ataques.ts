@@ -238,8 +238,14 @@ class CapaAtaques implements CustomLayerInterface {
     const m = new THREE.Matrix4().multiplyMatrices(this.camara.projectionMatrix, h.efecto.grupo.matrixWorld);
     const b = (this.map.getBearing() * Math.PI) / 180;
     const L = 1000;
-    const a = new THREE.Vector4(0, 0, 0, 1).applyMatrix4(m);
-    const c = new THREE.Vector4(Math.cos(b) * L, -Math.sin(b) * L, 0, 1).applyMatrix4(m);
+    // Se mide en el centro de la vista (con su elevación), no en el ancla: con la cámara de seguimiento sobre el Índico
+    // el ancla (Starbase) queda a miles de km, casi en el horizonte, y la medida salía absurda (llamas y halos
+    // gigantes); y si quedaba detrás de la cámara, se quedaba la del fotograma anterior.
+    const cen = this.map.getCenter();
+    const mc = MercatorCoordinate.fromLngLat(cen, this.map.getCenterElevation());
+    const p0 = new THREE.Vector3((mc.x - h.ancla.x) / h.metro, -(mc.y - h.ancla.y) / h.metro, mc.z / h.metro);
+    const a = new THREE.Vector4(p0.x, p0.y, p0.z, 1).applyMatrix4(m);
+    const c = new THREE.Vector4(p0.x + Math.cos(b) * L, p0.y - Math.sin(b) * L, p0.z, 1).applyMatrix4(m);
     const gl = this.gl!;
     const dx = (c.x / c.w - a.x / a.w) * gl.drawingBufferWidth / 2;
     const dy = (c.y / c.w - a.y / a.w) * gl.drawingBufferHeight / 2;

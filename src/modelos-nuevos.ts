@@ -538,7 +538,8 @@ export const starship = () => {
     return new THREE.MeshStandardMaterial({map: t, roughness: 0.62, metalness: 0.05});
   });
   const canto = pintura('#3A3C40', 0.7, 0.2);
-  const carenado = matCasco('starship-carenado', {anillos: 6, losetas: true});
+  // Carenados de bisagra y actuador: cubiertos de losetas (negros), como en la nave.
+  const carenado = pintura(LOSETA, 0.62, 0.05, false);
   const aletas: THREE.Group[] = [];
   const aleta = (s: number, z0: number, contorno: [number, number][], grosor: number, xEje: number, yEje: number, proa: boolean) => {
     const alto = Math.max(...contorno.map((p) => p[1]));

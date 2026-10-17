@@ -374,6 +374,7 @@ uniform float uT;
 uniform float uOp;
 uniform float uDiamantes;
 uniform float uCaida;
+uniform float uEntrada; // tramo del arranque en que la llama se enciende (la estela ionizada, más largo: sin aro)
 uniform vec3 uCaliente;
 uniform vec3 uTibio;
 uniform vec3 uFrio;
@@ -388,7 +389,7 @@ void main() {
   i += uDiamantes * pow(abs(sin(y * 30.0)), 14.0) * (1.0 - smoothstep(0.0, 0.42, y));
   vec3 col = mix(uCaliente, uTibio, smoothstep(0.02, 0.38, y));
   col = mix(col, uFrio, smoothstep(0.45, 1.0, y));
-  float a = uOp * i * pow(vF, 0.85) * (1.0 - smoothstep(0.62, 1.0, y)) * smoothstep(0.0, 0.04, y + 0.01);
+  float a = uOp * i * pow(vF, 0.85) * (1.0 - smoothstep(0.62, 1.0, y)) * smoothstep(0.0, uEntrada, y + 0.01);
   gl_FragColor = vec4(linearToOutputTexel(vec4(col, 1.0)).rgb * a, a * 0.75);
 }`;
 
@@ -509,7 +510,7 @@ void main() {
     // Más fuerte en la panza (−y, el escudo térmico, de cara al flujo).
     float panza = 0.3 + 0.7 * smoothstep(-0.3, 0.9, -n.y);
     // El filo de la cáscara se desvanece: sin él, de cerca se veía una elipse dura alrededor de la nave.
-    a = uOp * (0.35 + borde) * panza * vetas * smoothstep(0.02, 0.35, f);
+    a = uOp * (0.35 + borde) * panza * vetas * smoothstep(0.05, 0.6, f);
     col = mix(uA, uB, clamp(borde * 1.2 + 0.2 * sin(uT * 13.0 + vL.z), 0.0, 1.0));
     gl_FragColor = vec4(linearToOutputTexel(vec4(col, 1.0)).rgb * a, a * 0.7);
   }
@@ -646,7 +647,7 @@ const nubeBB = (n: number, luz = false, relieve = 1) => {
 };
 
 /** Llama de tres capas (núcleo blanco con diamantes, llama naranja, halo rojizo ancho), de z = 0 a z = −1. */
-const columna = (colores = {nucleo: '#F4F8FF', llama: '#FFE8B0', tibio: '#FF9A3C', halo: '#FF6A1E'}, diamantes = 0.9) => {
+const columna = (colores = {nucleo: '#F4F8FF', llama: '#FFE8B0', tibio: '#FF9A3C', halo: '#FF6A1E'}, diamantes = 0.9, entrada = 0.04) => {
   const g = new THREE.Group();
   const capas: {m: THREE.Mesh; mat: THREE.ShaderMaterial; r: number; largo: number; abre: number; op: number}[] = [];
   const def: [number, number, number, number, number, string, string, string, number, number][] = [
@@ -659,7 +660,7 @@ const columna = (colores = {nucleo: '#F4F8FF', llama: '#FFE8B0', tibio: '#FF9A3C
     const geo = new THREE.CylinderGeometry(rBoca, rFin, 1, 28, 20, true).rotateX(Math.PI / 2).translate(0, 0, -0.5);
     const mat = new THREE.ShaderMaterial({
       vertexShader: FLAMA_VERT, fragmentShader: FLAMA_FRAG, transparent: true, depthWrite: false, ...MEZCLA_LUZ, side: THREE.DoubleSide,
-      uniforms: {uT: {value: 0}, uOp: {value: op}, uDiamantes: {value: dia}, uCaida: {value: caida}, uCaliente: {value: lin(cal)},
+      uniforms: {uT: {value: 0}, uOp: {value: op}, uDiamantes: {value: dia}, uEntrada: {value: entrada}, uCaida: {value: caida}, uCaliente: {value: lin(cal)},
         uTibio: {value: lin(tib)}, uFrio: {value: lin(fri)}, uOjo: {value: new THREE.Vector3()}},
     });
     const m = new THREE.Mesh(geo, mat);
@@ -998,7 +999,7 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
   // 33 llamas individuales que se funden en la columna (sólo se distinguen en primer plano).
   const geoLlama = new THREE.CylinderGeometry(0.5, 0.95, 1, 12, 8, true).rotateX(Math.PI / 2).translate(0, 0, -0.5);
   const matLlama = new THREE.ShaderMaterial({vertexShader: FLAMA_VERT, fragmentShader: FLAMA_FRAG, transparent: true, depthWrite: false,
-    ...MEZCLA_LUZ, side: THREE.DoubleSide, uniforms: {uT: {value: 0}, uOp: {value: 1}, uDiamantes: {value: 1.1}, uCaida: {value: 2.6},
+    ...MEZCLA_LUZ, side: THREE.DoubleSide, uniforms: {uT: {value: 0}, uOp: {value: 1}, uDiamantes: {value: 1.1}, uEntrada: {value: 0.04}, uCaida: {value: 2.6},
       uCaliente: {value: lin('#EEF5FF')}, uTibio: {value: lin('#FFE3A6')}, uFrio: {value: lin('#FF9A3C')}, uOjo: {value: new THREE.Vector3()}}});
   const llamas = new THREE.InstancedMesh(geoLlama, matLlama, 33);
   {
@@ -1021,7 +1022,7 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
   // Chorros por las rejillas del anillo de separación en caliente (12, radiales, hacia fuera y atrás).
   const chorros = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.7, 2.2, 1, 10, 6, true).rotateX(Math.PI / 2).translate(0, 0, -0.5),
     new THREE.ShaderMaterial({vertexShader: FLAMA_VERT, fragmentShader: FLAMA_FRAG, transparent: true, depthWrite: false, ...MEZCLA_LUZ,
-      side: THREE.DoubleSide, uniforms: {uT: {value: 0}, uOp: {value: 0}, uDiamantes: {value: 0}, uCaida: {value: 2},
+      side: THREE.DoubleSide, uniforms: {uT: {value: 0}, uOp: {value: 0}, uDiamantes: {value: 0}, uEntrada: {value: 0.04}, uCaida: {value: 2},
         uCaliente: {value: lin('#FFF4DA')}, uTibio: {value: lin('#FF9A3C')}, uFrio: {value: lin('#E2541A')}, uOjo: {value: new THREE.Vector3()}}}), 12);
   {
     const m = new THREE.Matrix4();
@@ -1061,14 +1062,15 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
     ...MEZCLA_LUZ, side: THREE.DoubleSide, uniforms: {uT: {value: 0}, uOp: {value: 0}, uModo: {value: 1}, uA: {value: lin('#FF4FA3')},
       uB: {value: lin('#FF9A3C')}, uOjo: {value: new THREE.Vector3()}, uZ: {value: new THREE.Vector2(0, 1)}}});
   const plasma = new THREE.Mesh(new THREE.SphereGeometry(1, 40, 24), plasmaMat);
-  plasma.scale.set(R_COHETE * 1.75, R_COHETE * 1.35, ALTO_STARSHIP * 0.6);
-  plasma.position.set(0, -R_COHETE * 0.7, ALTO_STARSHIP * 0.47);
+  // Envolvente holgada (no ciñe el casco: de cerca, una cáscara justa dejaba un aro naranja pegado a la silueta).
+  plasma.scale.set(R_COHETE * 2.6, R_COHETE * 2.2, ALTO_STARSHIP * 0.66);
+  plasma.position.set(0, -R_COHETE * 1.0, ALTO_STARSHIP * 0.47);
   plasma.frustumCulled = false;
   plasma.renderOrder = 5;
   nave.add(plasma);
   const haloPlasma = destello('#FF6FB4');
   grupo.add(haloPlasma.obj);
-  const estelaIon = columna({nucleo: '#FFE3F2', llama: '#FF7DC0', tibio: '#FF8A3D', halo: '#C43A7A'}, 0);
+  const estelaIon = columna({nucleo: '#FFE3F2', llama: '#FF7DC0', tibio: '#FF8A3D', halo: '#C43A7A'}, 0, 0.3);
   grupo.add(estelaIon.grupo);
 
   // Marcador de la nave a escala de continente (un punto de luz donde la nave ya no se ve).
@@ -1649,7 +1651,8 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
       u.uOffNave.value = offNave * 0.5;
       u.uOjo.value.copy(OJO);
       grupo.worldToLocal(u.uOjo.value);
-      m.visible = act.has('reingreso') && T > 2850 && T < 3900;
+      // La franja es de escala de mapa; de cerca (cámara de seguimiento) basta la estela ionizada de la nave.
+      m.visible = act.has('reingreso') && T > 2850 && T < 3900 && !PANTALLA.seguir;
     }
 
     // ── Amerizajes ──
@@ -1749,6 +1752,11 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
       const rx = RESOLUCION.value.x / 2;
       const ry = RESOLUCION.value.y / 2;
       const m = 24 * esc;
+      // Vehículo fuera del cuadro: sin placa (una placa arrimada al borde de algo que no se ve confunde).
+      if (Math.abs(a[0]) > rx || Math.abs(a[1]) > ry) {
+        tg.obj.visible = false;
+        return;
+      }
       if (PANTALLA.seguir) {
         const pts = [0, 0.5, 1].map((f) => aPantalla(base.clone().addScaledVector(eje, largo * f))).filter((x): x is number[] => Boolean(x));
         const mpp = Math.max(pxEn(base), 1e-9);
