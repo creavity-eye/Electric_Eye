@@ -28,6 +28,7 @@ import {ARMAS_NAVALES_PAISES} from './armas-navales-paises';
 import {ARMAS_AVIONES_ORIENTE} from './armas-aviones-oriente';
 import {ARMAS_AVIONES_OCCIDENTE} from './armas-aviones-occidente';
 import {animarRotores, ARMAS_AEREO_DEFENSA} from './armas-aereo-defensa';
+import {ARMAS_PAISES_HUECOS} from './armas-paises-huecos';
 import {MONUMENTOS_AA} from './monumentos-asia-africa';
 import {MONUMENTOS_AE} from './monumentos-america-europa';
 import {ALTURA_CIVIL_CIUDAD, CIVILES_CIUDAD, NOMBRES_CIVIL_CIUDAD, TAMANO_CIVIL_CIUDAD} from './modelos-civiles-ciudad';
@@ -332,7 +333,7 @@ export const SINONIMOS: Record<string, string[]> = {
   'saar-6': ["sa'ar 6", 'saar 6', 'magen', 'corbeta israeli'], jamaran: ['moudge', 'iris jamaran', 'fragata irani'],
   fujian: ['type 003', 'tipo 003', 'portaaviones chino'], kuznetsov: ['almirante kuznetsov', 'admiral kuznetsov', 'portaaviones ruso'],
   'queen-elizabeth': ['hms queen elizabeth', 'portaaviones britanico'], 'charles-de-gaulle': ['cdg', 'portaaviones frances'],
-  vikrant: ['ins vikrant', 'portaaviones indio'], kaga: ['izumo', 'js kaga'], anadolu: ['tcg anadolu'],
+  vikrant: ['ins vikrant', 'portaaviones indio'], kaga: ['js kaga', 'ddh-184', 'kaga f-35b'], anadolu: ['tcg anadolu'],
   borei: ['borey', 'dolgoruki', 'submarino ruso'], 'type-094': ['jin', 'clase jin', 'tipo 094'], astute: ['clase astute'],
   sinpo: ['clase sinpo', 'gorae'], kilo: ['kilo 636', 'varshavyanka', 'improved kilo'],
   // Arsenal naval por país (src/armas-navales-paises.ts)
@@ -377,7 +378,7 @@ export const SINONIMOS: Record<string, string[]> = {
   'mi-17': ['mi-8', 'mi8', 'mi17', 'mi-171', 'mi-171sh', 'hip', 'Ми-8', 'Ми-17', 'Ми-171'],
   'z-10': ['z10', 'zhi-10', 'thunderbolt', '直-10', '直10'], 'z-20': ['z20', 'zhi-20', '直-20', '直20', 'black hawk chino'],
   'uh-60': ['uh60', 'black hawk', 'blackhawk', 'halcon negro', 's-70', 'uh-60m', 'mh-60', 'yanshuf', 't-70'],
-  'ch-47': ['ch47', 'chinook', 'ch-47f', 'mh-47'], t129: ['t-129', 'atak', 't129 atak', 'mangusta'],
+  'ch-47': ['ch47', 'chinook', 'ch-47f', 'mh-47'], t129: ['t-129', 'atak', 't129 atak'],
   tiger: ['tigre', 'eurocopter tiger', 'tigre had', 'tiger had', 'tiger uht', 'tiger arh', 'ec665'],
   'lch-prachand': ['lch', 'prachand', 'light combat helicopter', 'प्रचंड'],
   'bayraktar-tb2': ['tb2', 'bayraktar', 'bayraktar tb-2', 'байрактар'], akinci: ['akıncı', 'bayraktar akinci', 'bayraktar akıncı'],
@@ -398,6 +399,34 @@ export const SINONIMOS: Record<string, string[]> = {
   'km-sam': ['cheongung', 'm-sam', 'km sam', 'chunkung', 'cheolmae', '천궁', '천궁-2'],
   'sky-bow-3': ['sky bow', 'tien kung', 'tien kung iii', 'tk-3', 'tk-iii', 'tiangong', '天弓', '天弓三型'],
   akash: ['akash ng', 'आकाश'], 'hq-22': ['hq22', 'hongqi-22', 'fk-3', '红旗-22', '紅旗-22'],
+  // Sistemas propios de los países con menos cobertura (src/armas-paises-huecos.ts)
+  ajax: ['ajax scout', 'scout sv', 'ascod 2 britanico', 'blindado britanico'], puma: ['spz puma', 'schützenpanzer puma', 'puma ifv', 'vci aleman'],
+  'pzh-2000': ['pzh2000', 'panzerhaubitze 2000', 'panzerhaubitze', 'obus aleman'], k21: ['k-21', 'k21 kifv', 'vci surcoreano', 'k21 보병전투차'],
+  borsuk: ['ciężki bwp borsuk', 'bwp borsuk', 'tejon', 'vci polaco'], 'bionix-2': ['bionix', 'bionix ii', 'bionix 2', 'vci singapurense'],
+  'hunter-afv': ['hunter armoured fighting vehicle', 'hunter singapur', 'hunter ifv'], 'ramses-ii': ['ramses 2', 'ramsis ii', 'ramses', 't-54 egipcio', 'tanque egipcio'],
+  'type-16-mcv': ['type 16', 'tipo 16', 'mcv', 'maneuver combat vehicle', '16式機動戦闘車'], freccia: ['vbm freccia', 'vbm', 'freccia 8x8'],
+  vbci: ['véhicule blindé de combat d infanterie', 'vbci 8x8', 'vci frances'], griffon: ['vbmr', 'vbmr griffon', 'grifon', 'scorpion griffon'],
+  bushmaster: ['bushmaster pmv', 'protected mobility vehicle', 'mrap australiano'], hawkei: ['hawkei pmv-l', 'pmv-l', 'thales hawkei'],
+  fahd: ['fahd 4x4', 'fahd 240', 'fahd 280', 'apc egipcio', 'فهد'], caesar: ['cesar', 'césar', 'caesar 6x6', 'caesar mk ii', 'obus frances'],
+  'sky-sabre': ['sky sabre', 'land ceptor', 'camm', 'ilauncher', 'sea ceptor terrestre', 'antiaereo britanico'],
+  poprad: ['piorun', 'poprad piorun', 'manpads polaco', 'antiaereo polaco'],
+  'type-45': ['type 45', 'tipo 45', 'clase daring', 'daring', 'hms daring', 'd32', 'destructor britanico'],
+  'type-26': ['type 26', 'tipo 26', 'clase city', 'city class', 'hms glasgow', 'fragata britanica'],
+  hunter: ['clase hunter', 'hunter class', 'hmas hunter', 'fragata australiana'],
+  horizon: ['clase horizon', 'forbin', 'chevalier paul', 'andrea doria', 'fragata horizon', 'fdah', 'fragata francesa'],
+  f125: ['f-125', 'clase baden-württemberg', 'baden-wurttemberg', 'baden württemberg', 'fragata alemana'],
+  mogami: ['clase mogami', 'ffm', '30ffm', 'fragata japonesa', 'もがみ型護衛艦'], izumo: ['js izumo', 'ddh-183', 'clase izumo', 'portahelicopteros japones', 'いずも'],
+  trieste: ['its trieste', 'l9890', 'lhd trieste', 'portaaviones italiano anfibio'], formidable: ['clase formidable', 'rss formidable', 'fragata singapurense'],
+  'kcr-60': ['kcr-60m', 'kcr 60', 'clase sampari', 'sampari', 'lancha lanzamisiles indonesia'],
+  molniya: ['proyecto 12418', 'project 12418', 'tarantul v', 'clase molniya', 'corbeta vietnamita', 'молния'],
+  suffren: ['clase suffren', 'barracuda', 'clase barracuda', 'sna suffren', 'submarino nuclear frances'],
+  'type-212a': ['type 212', 'tipo 212', 'u212a', 'clase todaro', 'submarino aleman'],
+  'invincible-218sg': ['type 218sg', 'tipo 218sg', '218sg', 'clase invincible', 'rss invincible', 'submarino singapurense'],
+  'm-346': ['m346', 'm-346 master', 'lavi', 't-346a', 'aermacchi m-346'], 'fa-50': ['fa50', 'fa-50pl', 't-50', 't50', 'golden eagle', 'fighting eagle'],
+  'kc-390': ['kc390', 'c-390', 'c390', 'millennium', 'embraer c-390', 'transporte brasileño'], 'a-29': ['a29', 'super tucano', 'emb 314', 'emb-314', 'tucano'],
+  'mq-28': ['mq28', 'ghost bat', 'loyal wingman', 'ala leal', 'airpower teaming system', 'ats'],
+  'a129-mangusta': ['a129', 'a-129', 'mangusta', 'aw129', 'aw129d', 'aw249', 'aw-249', 'fenice', 'helicoptero italiano'],
+  watchkeeper: ['watchkeeper wk450', 'wk450', 'dron britanico'],
   // Genéricas (pierden ante una pieza de país con el mismo nombre)
   portaaviones: ['nimitz', 'gerald ford', 'ford', 'carrier', 'aircraft carrier'], destructor: ['arleigh burke', 'burke', 'ddg-51', 'destroyer'],
   barco: ['buque', 'buque de guerra', 'warship', 'fragata'], submarino: ['virginia', 'clase virginia', 'submarine'],
@@ -426,6 +455,9 @@ const NOTAS: Record<string, string> = {
   'fateh-110': 'Haj Qasem y Zolfaghar usan este modelo (misiles iraníes de combustible sólido de la familia Fateh); Kheibar Shekan tiene pieza propia.',
   avion: 'Caza genérico (proporciones de un F-35A) para cuando no importa el modelo; el F-35 con pintura por país es la pieza f-35.',
   'f-14-irn': 'F-14 Tomcat de la fuerza aérea iraní (los únicos en servicio).',
+  'a129-mangusta': 'AW249 Fenice (el sucesor, en entrega desde 2025) usa este modelo del A129/AW129 Mangusta hasta tener pieza propia.',
+  poprad: 'Piorun es el misil (también portátil); la pieza es el vehículo Poprad con cuatro Piorun.',
+  izumo: 'Izumo como portahelicópteros (proa trapezoidal); el Kaga, ya convertido para F-35B, es la pieza kaga.',
 };
 
 // ── Registro de familias: UNA LÍNEA POR FAMILIA ──────────────────────────────────────
@@ -439,6 +471,7 @@ const FAMILIAS = (): Pieza3d[][] => [
   armas(ARMAS_AVIONES_ORIENTE, 'Aviones de Rusia, China y Asia'),
   armas(ARMAS_AVIONES_OCCIDENTE, 'Aviones de EE. UU., Europa y aliados'),
   armas(ARMAS_AEREO_DEFENSA, 'Helicópteros, drones y defensa antiaérea'),
+  armas(ARMAS_PAISES_HUECOS, 'Sistemas propios de los países con menos cobertura'),
   monumentos(MONUMENTOS_AA, 'Monumentos de Asia, Oriente Medio, África y Oceanía'),
   monumentos(MONUMENTOS_AE, 'Monumentos de América y Europa'),
   civiles(CIVILES_CIUDAD, 'Ciudad, tecnología y espacio', {nombres: NOMBRES_CIVIL_CIUDAD, tamanos: TAMANO_CIVIL_CIUDAD, alturas: ALTURA_CIVIL_CIUDAD, tipo: 'ciudad'}),

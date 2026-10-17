@@ -3463,3 +3463,13 @@ export const ARMAS_AEREO_DEFENSA: Record<string, Arma> = Object.fromEntries([
   pieza('akash', {nombre: 'Akash (lanzador)', tipo: 'defensa', origen: 'IND', paises: ['IND', 'ARM'], metros: [7.38, 3.41, 4.58]}, akash),
   pieza('hq-22', {nombre: 'HQ-22 (lanzador)', tipo: 'defensa', origen: 'CHN', paises: ['CHN', 'SRB'], metros: [13.8, 3.94, 8.62]}, hq22),
 ]);
+
+/**
+ * Herramientas de este módulo para src/armas-paises-huecos.ts: el mismo `pieza` (pintura por país y materiales nuevos
+ * por instancia), los helicópteros en tándem, los drones MALE, rotores, hélices, camiones y paquetes de contenedores.
+ */
+export const KIT_AEREO = {pieza, fabricar, tandem, male, cuerpo, plano, cristalera, rotor, mastil, ruedaAero, pata, helice, bolaSensor, gondola,
+  boca, insignias, normalizar, camion, paquete, izado, modulo, plataforma, gato, caraRadar, misilLigero, misilSam, canonMenton, pilon, cuchilla,
+  camo, std, luz, vidrio, oscuro, acero, goma, caja, cajaS, cilindro, barra, V, tornoY, poner, memo, conAO, derivaSecs, seccionEn, perfil, calco,
+  texBandera, liso, manchas, brazo, enBrazo, piston, contenedor, vigasErector, rueda};
+export type PinturasAereo = Pinturas;

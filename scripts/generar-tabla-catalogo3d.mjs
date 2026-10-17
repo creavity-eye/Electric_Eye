@@ -12,16 +12,16 @@ const SALIDA = join(RAIZ, 'docs', 'CATALOGO-3D.md');
 const cat = JSON.parse(readFileSync(join(RAIZ, 'servidor', 'catalogo3d.json'), 'utf8'));
 
 // Países que el catálogo usa y su índice de nombres no trae (solo para rotular la tabla).
-const EXTRA = {THA: 'Tailandia', PHL: 'Filipinas', COL: 'Colombia', CHL: 'Chile', ETH: 'Etiopía', NGA: 'Nigeria', SDN: 'Sudán', VEN: 'Venezuela', KAZ: 'Kazajistán', PER: 'Perú', SVN: 'Eslovenia', BGR: 'Bulgaria', HUN: 'Hungría', JOR: 'Jordania', SYR: 'Siria', SRB: 'Serbia', ARM: 'Armenia', TKM: 'Turkmenistán', UZB: 'Uzbekistán', AUT: 'Austria', OMN: 'Omán', BRA: 'Brasil', ZAF: 'Sudáfrica', MEX: 'México', VAT: 'Ciudad del Vaticano'};
+const EXTRA = {THA: 'Tailandia', PHL: 'Filipinas', COL: 'Colombia', CHL: 'Chile', ETH: 'Etiopía', NGA: 'Nigeria', SDN: 'Sudán', VEN: 'Venezuela', KAZ: 'Kazajistán', PER: 'Perú', SVN: 'Eslovenia', BGR: 'Bulgaria', HUN: 'Hungría', JOR: 'Jordania', SYR: 'Siria', SRB: 'Serbia', ARM: 'Armenia', TKM: 'Turkmenistán', UZB: 'Uzbekistán', AUT: 'Austria', OMN: 'Omán', BRA: 'Brasil', ZAF: 'Sudáfrica', MEX: 'México', VAT: 'Ciudad del Vaticano', ECU: 'Ecuador', NZL: 'Nueva Zelanda', PRT: 'Portugal', FJI: 'Fiyi', DOM: 'República Dominicana', SVK: 'Eslovaquia', LBN: 'Líbano', MYS: 'Malasia', AZE: 'Azerbaiyán'};
 const pais = (iso) => cat.paises[iso]?.[0] ?? EXTRA[iso] ?? iso;
 
 // Imagen de cabecera y texto de cada familia (grupo del catálogo), en el orden en que se muestran.
 const FAMILIAS = [
-  ['Aviones', ['arsenal-aviones-occidente.jpg', 'arsenal-aviones-oriente.jpg'], 'Cazas, bombarderos y apoyo, con la pintura de cada fuerza aérea.'],
+  ['Aviones', ['arsenal-aviones-occidente.jpg', 'arsenal-aviones-oriente.jpg', 'arsenal-huecos-detalle-aviones.jpg'], 'Cazas, bombarderos y apoyo, con la pintura de cada fuerza aérea.'],
   ['Helicópteros', ['arsenal-aereo.jpg', 'arsenal-aereo-detalle-apache.jpg'], 'Helicópteros de ataque, utilitarios y de carga, con la pintura de cada ejército y las insignias en el botalón.'],
   ['Drones', ['arsenal-aereo-detalle-drones.jpg', 'arsenal-aereo-detalle-rusia.jpg'], 'Drones armados y de vigilancia, municiones merodeadoras y el dron naval Sea Baby.'],
-  ['Blindados y carros', ['arsenal-blindados.jpg', 'arsenal-terrestre-paises.jpg'], 'Carros de combate, vehículos de combate de infantería y artillería autopropulsada.'],
-  ['Buques', ['arsenal-naval-paises.jpg', 'arsenal-naval-paises-detalle-arleigh-burke-iii.jpg'], 'Portaaviones, destructores, fragatas y corbetas, con su número de casco y bandera.'],
+  ['Blindados y carros', ['arsenal-blindados.jpg', 'arsenal-terrestre-paises.jpg', 'arsenal-huecos-detalle-artilleria.jpg'], 'Carros de combate, vehículos de combate de infantería y artillería autopropulsada.'],
+  ['Buques', ['arsenal-naval-paises.jpg', 'arsenal-naval-paises-detalle-arleigh-burke-iii.jpg', 'arsenal-huecos-detalle-type45-type26.jpg'], 'Portaaviones, destructores, fragatas y corbetas, con su número de casco y bandera.'],
   ['Submarinos', ['arsenal-naval-paises-detalle-submarinos.jpg'], 'Submarinos nucleares y convencionales.'],
   ['Lanzadores de misiles', ['arsenal-misiles-paises-detalle-tel.jpg', 'arsenal-terrestre-paises-detalle-lanzacohetes.jpg'], 'Lanzadores móviles (TEL) de misiles balísticos y cohetes.'],
   ['Misiles', ['arsenal-misiles-paises.jpg', 'arsenal-misiles-paises-detalle-iran.jpg'], 'Misiles balísticos, de crucero e hipersónicos; vuelan por su ruta orientados al rumbo.'],

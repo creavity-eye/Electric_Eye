@@ -2,7 +2,7 @@
 
 <!-- Generado por scripts/generar-tabla-catalogo3d.mjs desde servidor/catalogo3d.json: no editar a mano. -->
 
-Las **427 piezas 3D** de Electric Eye, una tabla por familia. Todas se construyen en el navegador
+Las **466 piezas 3D** de Electric Eye, una tabla por familia. Todas se construyen en el navegador
 (Three.js, sin archivos de modelo) a partir de las medidas públicas de cada clase. **Medidas** es largo × ancho × alto
 en metros (en los aviones, largo × envergadura × alto; en los monumentos, la planta y la altura). **Usuarios** son los
 países que la usan: al pedirla con un país, sale con su camuflaje, escarapelas y bandera (salvo las piezas sin marcas
@@ -16,15 +16,15 @@ Eiffel»). Herramientas del MCP: `buscar_modelos_3d` y `anadir_elementos` (ver l
 
 | Familia | Piezas |
 |---|---:|
-| [Aviones](#aviones) | 28 |
-| [Helicópteros](#helicópteros) | 11 |
-| [Drones](#drones) | 10 |
-| [Blindados y carros](#blindados-y-carros) | 51 |
-| [Buques](#buques) | 38 |
-| [Submarinos](#submarinos) | 17 |
+| [Aviones](#aviones) | 32 |
+| [Helicópteros](#helicópteros) | 12 |
+| [Drones](#drones) | 12 |
+| [Blindados y carros](#blindados-y-carros) | 67 |
+| [Buques](#buques) | 49 |
+| [Submarinos](#submarinos) | 20 |
 | [Lanzadores de misiles](#lanzadores-de-misiles) | 27 |
 | [Misiles](#misiles) | 46 |
-| [Defensa antiaérea](#defensa-antiaérea) | 22 |
+| [Defensa antiaérea](#defensa-antiaérea) | 24 |
 | [Genéricas (color del bando)](#genéricas-color-del-bando) | 12 |
 | [Barcos mercantes](#barcos-mercantes) | 3 |
 | [Energía e infraestructura](#energía-e-infraestructura) | 16 |
@@ -34,13 +34,13 @@ Eiffel»). Herramientas del MCP: `buscar_modelos_3d` y `anadir_elementos` (ver l
 | [Kit urbano](#kit-urbano) | 49 |
 | [Monumentos de América y Europa](#monumentos-de-américa-y-europa) | 33 |
 | [Monumentos de Asia, Oriente Medio, África y Oceanía](#monumentos-de-asia-oriente-medio-áfrica-y-oceanía) | 27 |
-| **Total** | **427** |
+| **Total** | **466** |
 
 ## Aviones
 
-<p align="center"><img src="img/arsenal-aviones-occidente.jpg" alt="Aviones" width="49%"> <img src="img/arsenal-aviones-oriente.jpg" alt="Aviones" width="49%"></p>
+<p align="center"><img src="img/arsenal-aviones-occidente.jpg" alt="Aviones" width="49%"> <img src="img/arsenal-aviones-oriente.jpg" alt="Aviones" width="49%"> <img src="img/arsenal-huecos-detalle-aviones.jpg" alt="Aviones" width="49%"></p>
 
-Cazas, bombarderos y apoyo, con la pintura de cada fuerza aérea. 28 piezas.
+Cazas, bombarderos y apoyo, con la pintura de cada fuerza aérea. 32 piezas.
 
 | Pieza | Clave | País de origen | Usuarios | Medidas (m) |
 |---|---|---|---|---|
@@ -72,12 +72,16 @@ Cazas, bombarderos y apoyo, con la pintura de cada fuerza aérea. 28 piezas.
 | B-21 Raider (bombardero furtivo) | `b-21` | Estados Unidos | Estados Unidos | 16,5 × 40 × 4 |
 | KC-46 Pegasus (avión cisterna) | `kc-46` | Estados Unidos | Estados Unidos, Japón, Israel | 50,5 × 48,1 × 15,9 |
 | E-7 Wedgetail (alerta temprana) | `e-7` | Estados Unidos | Australia, Corea del Sur, Turquía, Reino Unido | 33,6 × 35,8 × 12,5 |
+| M-346 Master (entrenador y caza ligero) | `m-346` | Italia | Italia, Israel, Singapur, Polonia, Grecia, Catar, Azerbaiyán, Turkmenistán, Nigeria | 11,49 × 9,72 × 4,76 |
+| FA-50 Fighting Eagle (caza ligero) | `fa-50` | Corea del Sur | Corea del Sur, Polonia, Filipinas, Irak, Indonesia, Tailandia, Malasia | 13,14 × 9,45 × 4,82 |
+| KC-390 Millennium (transporte y cisterna) | `kc-390` | Brasil | Brasil, Portugal, Hungría, Países Bajos, Austria, Suecia, Chequia, Eslovaquia, Corea del Sur | 35,2 × 35,05 × 11,84 |
+| A-29 Super Tucano (ataque ligero) | `a-29` | Brasil | Brasil, Colombia, Chile, Ecuador, República Dominicana, Indonesia, Filipinas, Nigeria, Líbano, Portugal | 11,38 × 11,14 × 3,97 |
 
 ## Helicópteros
 
 <p align="center"><img src="img/arsenal-aereo.jpg" alt="Helicópteros" width="49%"> <img src="img/arsenal-aereo-detalle-apache.jpg" alt="Helicópteros" width="49%"></p>
 
-Helicópteros de ataque, utilitarios y de carga, con la pintura de cada ejército y las insignias en el botalón. 11 piezas.
+Helicópteros de ataque, utilitarios y de carga, con la pintura de cada ejército y las insignias en el botalón. 12 piezas.
 
 | Pieza | Clave | País de origen | Usuarios | Medidas (m) |
 |---|---|---|---|---|
@@ -92,12 +96,13 @@ Helicópteros de ataque, utilitarios y de carga, con la pintura de cada ejércit
 | T129 ATAK (helicóptero de ataque) | `t129` | Turquía | Turquía, Pakistán, Filipinas | 13,77 × 11,9 × 4,5 |
 | Tiger (helicóptero de ataque) | `tiger` | Francia | Francia, Alemania, España, Australia | 14,97 × 13 × 4,95 |
 | LCH Prachand (helicóptero de ataque ligero) | `lch-prachand` | India | India | 15,5 × 13,3 × 5,1 |
+| A129 Mangusta (helicóptero de ataque)<br><sub>AW249 Fenice (el sucesor, en entrega desde 2025) usa este modelo del A129/AW129 Mangusta hasta tener pieza propia.</sub> | `a129-mangusta` | Italia | Italia | 14,29 × 11,9 × 3,35 |
 
 ## Drones
 
 <p align="center"><img src="img/arsenal-aereo-detalle-drones.jpg" alt="Drones" width="49%"> <img src="img/arsenal-aereo-detalle-rusia.jpg" alt="Drones" width="49%"></p>
 
-Drones armados y de vigilancia, municiones merodeadoras y el dron naval Sea Baby. 10 piezas.
+Drones armados y de vigilancia, municiones merodeadoras y el dron naval Sea Baby. 12 piezas.
 
 | Pieza | Clave | País de origen | Usuarios | Medidas (m) |
 |---|---|---|---|---|
@@ -111,12 +116,14 @@ Drones armados y de vigilancia, municiones merodeadoras y el dron naval Sea Baby
 | Heron TP / Eitan (dron MALE) | `heron-tp` | Israel | Israel, Alemania, India, Grecia, Marruecos | 13,59 × 26 × 3,41 |
 | Hermes 900 (dron MALE) | `hermes-900` | Israel | Israel, Suiza, Brasil, Chile, Colombia, México, Tailandia, Azerbaiyán, Filipinas | 8,49 × 15 × 1,87 |
 | Switchblade 600 (munición merodeadora) | `switchblade-600` | Estados Unidos | Estados Unidos, Ucrania, Taiwán | 1,34 × 1,04 × 0,29 |
+| MQ-28 Ghost Bat (dron de combate) | `mq-28` | Australia | Australia | 11,7 × 7,3 × 2,5 |
+| Watchkeeper WK450 (dron táctico) | `watchkeeper` | Reino Unido | Reino Unido | 6,5 × 10,95 × 2,2 |
 
 ## Blindados y carros
 
-<p align="center"><img src="img/arsenal-blindados.jpg" alt="Blindados y carros" width="49%"> <img src="img/arsenal-terrestre-paises.jpg" alt="Blindados y carros" width="49%"></p>
+<p align="center"><img src="img/arsenal-blindados.jpg" alt="Blindados y carros" width="49%"> <img src="img/arsenal-terrestre-paises.jpg" alt="Blindados y carros" width="49%"> <img src="img/arsenal-huecos-detalle-artilleria.jpg" alt="Blindados y carros" width="49%"></p>
 
-Carros de combate, vehículos de combate de infantería y artillería autopropulsada. 51 piezas.
+Carros de combate, vehículos de combate de infantería y artillería autopropulsada. 67 piezas.
 
 | Pieza | Clave | País de origen | Usuarios | Medidas (m) |
 |---|---|---|---|---|
@@ -171,12 +178,28 @@ Carros de combate, vehículos de combate de infantería y artillería autopropul
 | Archer FH77BW L52 (obús sobre ruedas) | `archer` | Suecia | Suecia, Reino Unido, Ucrania | 14,1 × 3 × 3,3 |
 | 2S22 Bohdana (obús sobre ruedas) | `bohdana` | Ucrania | Ucrania | 12 × 2,6 × 3,4 |
 | PCL-181 (obús sobre ruedas) | `pcl-181` | China | China, Pakistán, Etiopía | 10,5 × 2,55 × 3,4 |
+| Ajax (vehículo de exploración) | `ajax` | Reino Unido | Reino Unido | 7,62 × 3,35 × 3 |
+| SPz Puma (vehículo de combate de infantería) | `puma` | Alemania | Alemania | 7,6 × 3,9 × 3,6 |
+| PzH 2000 (obús autopropulsado) | `pzh-2000` | Alemania | Alemania, Italia, Países Bajos, Grecia, Lituania, Croacia, Hungría, Ucrania, Catar | 11,67 × 3,58 × 3,4 |
+| K21 (vehículo de combate de infantería) | `k21` | Corea del Sur | Corea del Sur | 6,9 × 3,4 × 2,6 |
+| Borsuk (vehículo de combate de infantería) | `borsuk` | Polonia | Polonia | 7,6 × 3,6 × 3,4 |
+| Bionix II (vehículo de combate de infantería) | `bionix-2` | Singapur | Singapur | 6,9 × 2,7 × 2,6 |
+| Hunter AFV (vehículo de combate de infantería) | `hunter-afv` | Singapur | Singapur | 6,9 × 3,4 × 3,3 |
+| Ramses II (carro de combate) | `ramses-ii` | Egipto | Egipto | 9,2 × 3,3 × 2,4 |
+| Type 16 MCV (cazacarros 8×8) | `type-16-mcv` | Japón | Japón | 8,45 × 2,98 × 2,87 |
+| VBM Freccia (vehículo de combate 8×8) | `freccia` | Italia | Italia | 8,56 × 2,99 × 3,18 |
+| VBCI (vehículo de combate 8×8) | `vbci` | Francia | Francia, Catar | 7,6 × 2,98 × 3 |
+| VBMR Griffon (transporte blindado 6×6) | `griffon` | Francia | Francia, Bélgica | 7,8 × 2,5 × 3,4 |
+| Bushmaster (vehículo protegido 4×4) | `bushmaster` | Australia | Australia, Países Bajos, Reino Unido, Japón, Indonesia, Ucrania, Nueva Zelanda, Fiyi | 7,18 × 2,48 × 2,65 |
+| Hawkei (vehículo ligero protegido 4×4) | `hawkei` | Australia | Australia | 5,7 × 2,5 × 2,3 |
+| Fahd (transporte blindado 4×4) | `fahd` | Egipto | Egipto, Argelia, Kuwait, Sudán | 6 × 2,45 × 2,1 |
+| CAESAR (obús sobre camión) | `caesar` | Francia | Francia, Arabia Saudí, Indonesia, Tailandia, Dinamarca, Chequia, Bélgica, Lituania, Ucrania, Marruecos, Estonia, Armenia | 10 × 2,55 × 3,7 |
 
 ## Buques
 
-<p align="center"><img src="img/arsenal-naval-paises.jpg" alt="Buques" width="49%"> <img src="img/arsenal-naval-paises-detalle-arleigh-burke-iii.jpg" alt="Buques" width="49%"></p>
+<p align="center"><img src="img/arsenal-naval-paises.jpg" alt="Buques" width="49%"> <img src="img/arsenal-naval-paises-detalle-arleigh-burke-iii.jpg" alt="Buques" width="49%"> <img src="img/arsenal-huecos-detalle-type45-type26.jpg" alt="Buques" width="49%"></p>
 
-Portaaviones, destructores, fragatas y corbetas, con su número de casco y bandera. 38 piezas.
+Portaaviones, destructores, fragatas y corbetas, con su número de casco y bandera. 49 piezas.
 
 | Pieza | Clave | País de origen | Usuarios | Medidas (m) |
 |---|---|---|---|---|
@@ -218,12 +241,23 @@ Portaaviones, destructores, fragatas y corbetas, con su número de casco y bande
 | Enjambre de lanchas rápidas del CGRI | `enjambre-irgc` | Irán | Irán | 77 × 56 × 4 |
 | Magura V5 (dron naval) | `magura-v5` | Ucrania | Ucrania | 5,5 × 1,5 × 1,2 |
 | Sea Baby (dron naval) | `sea-baby` | Ucrania | Ucrania | 6,2 × 2,01 × 1,99 |
+| Type 45 Daring (destructor) | `type-45` | Reino Unido | Reino Unido | 152,4 × 21,2 × 40 |
+| Type 26 City (fragata) | `type-26` | Reino Unido | Reino Unido | 149,9 × 20,8 × 40 |
+| Clase Hunter (fragata) | `hunter` | Australia | Australia | 151,4 × 20,8 × 40 |
+| Clase Horizon (fragata antiaérea) | `horizon` | Francia | Francia, Italia | 152,87 × 20,3 × 42 |
+| F125 Baden-Württemberg (fragata) | `f125` | Alemania | Alemania | 149,52 × 18,8 × 40 |
+| Clase Mogami (fragata furtiva) | `mogami` | Japón | Japón | 133 × 16,3 × 34 |
+| Izumo (portahelicópteros)<br><sub>Izumo como portahelicópteros (proa trapezoidal); el Kaga, ya convertido para F-35B, es la pieza kaga.</sub> | `izumo` | Japón | Japón | 248 × 38 × 48 |
+| Trieste (buque de asalto anfibio) | `trieste` | Italia | Italia | 245 × 36 × 50 |
+| Clase Formidable (fragata) | `formidable` | Singapur | Singapur | 114,8 × 16,3 × 32 |
+| KCR-60M Sampari (lancha lanzamisiles) | `kcr-60` | Indonesia | Indonesia | 59,8 × 8,1 × 17 |
+| Molniya, proyecto 12418 (corbeta lanzamisiles) | `molniya` | Rusia | Vietnam, Rusia | 56,9 × 10,2 × 20 |
 
 ## Submarinos
 
 <p align="center"><img src="img/arsenal-naval-paises-detalle-submarinos.jpg" alt="Submarinos" width="100%"></p>
 
-Submarinos nucleares y convencionales. 17 piezas.
+Submarinos nucleares y convencionales. 20 piezas.
 
 | Pieza | Clave | País de origen | Usuarios | Medidas (m) |
 |---|---|---|---|---|
@@ -244,6 +278,9 @@ Submarinos nucleares y convencionales. 17 piezas.
 | KSS-III Dosan Ahn Changho (submarino) | `kss-iii` | Corea del Sur | Corea del Sur | 83,5 × 9,6 × 13 |
 | Clase Dolphin (submarino convencional) | `dolphin` | Alemania | Israel | 68,6 × 6,8 × 11 |
 | Clase Ghadir (minisubmarino) | `submarino-ghadir` | Irán | Irán | 29 × 2,75 × 5,5 |
+| Suffren, clase Barracuda (submarino nuclear de ataque) | `suffren` | Francia | Francia | 99,5 × 8,8 × 13 |
+| Type 212A (submarino AIP) | `type-212a` | Alemania | Alemania, Italia | 56 × 6,8 × 11 |
+| Clase Invincible, Type 218SG (submarino AIP) | `invincible-218sg` | Alemania | Singapur | 70 × 6,3 × 11 |
 
 ## Lanzadores de misiles
 
@@ -308,7 +345,7 @@ Misiles balísticos, de crucero e hipersónicos; vuelan por su ruta orientados a
 | Hsiung Feng III (misil antibuque) | `hsiung-feng-3` | Taiwán | Taiwán | 6,18 × 0,79 × 0,79 |
 | Storm Shadow / SCALP EG (misil de crucero) | `storm-shadow` | Reino Unido | Reino Unido, Francia, Italia, Arabia Saudí, Emiratos Árabes Unidos, Catar, Egipto, Grecia, India, Ucrania | 5,15 × 3 × 0,72 |
 | Exocet MM40 (misil antibuque) | `exocet` | Francia | Francia, Brasil, Argentina, Chile, Perú, Grecia, Egipto, Marruecos, Emiratos Árabes Unidos, Catar, Arabia Saudí, Omán, Indonesia, Malasia, Pakistán, India | 5,86 × 0,81 × 0,81 |
-| NSM (misil antibuque) | `nsm` | Noruega | Noruega, Polonia, Estados Unidos, España, Australia, Alemania, Países Bajos, Reino Unido, Canadá, Letonia, Rumanía, Malasia, Bélgica, Dinamarca, NZL | 4 × 1,4 × 0,6 |
+| NSM (misil antibuque) | `nsm` | Noruega | Noruega, Polonia, Estados Unidos, España, Australia, Alemania, Países Bajos, Reino Unido, Canadá, Letonia, Rumanía, Malasia, Bélgica, Dinamarca, Nueva Zelanda | 4 × 1,4 × 0,6 |
 | Hyunmoo-5 (misil balístico) | `hyunmoo-5` | Corea del Sur | Corea del Sur | 16,32 × 1,6 × 1,63 |
 | Tipo 12 mejorado (misil de crucero) | `type-12-mejorado` | Japón | Japón | 9,1 × 2,8 × 1,2 |
 | Tayfun (misil balístico) | `tayfun` | Turquía | Turquía | 6,62 × 0,98 × 0,98 |
@@ -328,7 +365,7 @@ Misiles balísticos, de crucero e hipersónicos; vuelan por su ruta orientados a
 | ATACMS (misil balístico táctico) | `atacms` | Estados Unidos | Estados Unidos, Ucrania, Polonia, Corea del Sur, Taiwán, Grecia, Turquía, Rumanía, Baréin, Estonia, Marruecos, Emiratos Árabes Unidos | 4,06 × 1 × 1 |
 | PrSM (misil balístico de precisión) | `prsm` | Estados Unidos | Estados Unidos, Australia | 4,02 × 0,6 × 0,6 |
 | JASSM-ER (misil de crucero furtivo) | `jassm-er` | Estados Unidos | Estados Unidos, Australia, Polonia, Finlandia, Japón, Países Bajos, Corea del Sur | 4,31 × 2,4 × 0,92 |
-| AGM-84 Harpoon (misil antibuque) | `harpoon` | Estados Unidos | Estados Unidos, Reino Unido, Japón, Corea del Sur, Australia, Canadá, Arabia Saudí, Egipto, Israel, Turquía, Taiwán, India, Pakistán, España, Alemania, Países Bajos, Grecia, Dinamarca, Singapur, Tailandia, Emiratos Árabes Unidos, Catar, PRT, Chile, Brasil, México | 3,88 × 0,65 × 0,65 |
+| AGM-84 Harpoon (misil antibuque) | `harpoon` | Estados Unidos | Estados Unidos, Reino Unido, Japón, Corea del Sur, Australia, Canadá, Arabia Saudí, Egipto, Israel, Turquía, Taiwán, India, Pakistán, España, Alemania, Países Bajos, Grecia, Dinamarca, Singapur, Tailandia, Emiratos Árabes Unidos, Catar, Portugal, Chile, Brasil, México | 3,88 × 0,65 × 0,65 |
 | SM-6 (misil antiaéreo y antibuque) | `sm-6` | Estados Unidos | Estados Unidos, Japón, Australia, Corea del Sur, Alemania, Países Bajos | 6,65 × 1,12 × 1,12 |
 | DF-17 (misil con planeador hipersónico) | `df-17` | China | China | 11,18 × 1,6 × 0,98 |
 | DF-5C (misil intercontinental pesado) | `df-5c` | China | China | 33,2 × 4 × 4 |
@@ -340,7 +377,7 @@ Misiles balísticos, de crucero e hipersónicos; vuelan por su ruta orientados a
 
 <p align="center"><img src="img/arsenal-aereo-detalle-defensa.jpg" alt="Defensa antiaérea" width="49%"> <img src="img/cupula-de-hierro.jpg" alt="Defensa antiaérea" width="49%"></p>
 
-Lanzadores y radares de defensa antiaérea y antimisil. 22 piezas.
+Lanzadores y radares de defensa antiaérea y antimisil. 24 piezas.
 
 | Pieza | Clave | País de origen | Usuarios | Medidas (m) |
 |---|---|---|---|---|
@@ -364,6 +401,8 @@ Lanzadores y radares de defensa antiaérea y antimisil. 22 piezas.
 | Sky Bow III / Tien Kung III (lanzador) | `sky-bow-3` | Taiwán | Taiwán | 10,85 × 3,48 × 6,35 |
 | Akash (lanzador) | `akash` | India | India, Armenia | 7,38 × 3,41 × 4,58 |
 | HQ-22 (lanzador) | `hq-22` | China | China, Serbia | 13,8 × 3,94 × 8,62 |
+| Sky Sabre / Land Ceptor (lanzador de CAMM) | `sky-sabre` | Reino Unido | Reino Unido | 10,2 × 2,55 × 4,6 |
+| Poprad con misiles Piorun (defensa antiaérea)<br><sub>Piorun es el misil (también portátil); la pieza es el vehículo Poprad con cuatro Piorun.</sub> | `poprad` | Polonia | Polonia | 6,9 × 2,5 × 3,5 |
 | Cúpula de Hierro (lanzador) | `cupula-lanzador` | Israel | Israel, Estados Unidos | — |
 | Cúpula de Hierro (radar EL/M-2084) | `cupula-radar` | Israel | Israel, Estados Unidos | — |
 
