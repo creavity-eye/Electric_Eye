@@ -20,7 +20,7 @@ Orden = prioridad. `qa-catalogo` siempre la última.
 | `readme-final` | README visual, cuadro comparativo y vídeos | ✅ | | 31db780 (falta refrescar con las imágenes de las ramas de esta noche: lo hace qa-catalogo) |
 | `qa-catalogo` | Prueba final de todo el catálogo en el editor | ✅ | | 59fa716 (427 piezas: 381 ok, 46 corregidas, 0 pendientes) |
 | `ciudad-pulido` | Ciudad 3D: barra del Arno, coches estables, puentes en volumen, edificios con relieve, tejados | 🔄 | aa112f86d7af20b0e | ronda 5 (17-10) |
-| `arsenal-huecos` | Sistemas propios de los países con menos cobertura | 🔄 2.ª pasada | abfe87093c7184086 | 1.ª en main (39 piezas, 466 en total); 2.ª: detalle al nivel aprobado + Abrams saudí |
+| `arsenal-huecos` | Sistemas propios de los países con menos cobertura | ✅ | | 2f307f2 (40 piezas con m1-abrams por país, 2 pasadas; 467 en total) |
 | `rendimiento-3d` | Draw calls, LOD y medida de fluidez | ✅ | | 11c1dd4 (draw calls de piezas 33 989 → 9 311; Florencia z15 9,6 M → 4,7 M triángulos; `npm run medir-3d -- --ab` en tu PC) |
 | `pulido-menor` | Starship T+0, Chunmoo, Halifax, ascensores, banderas, pendientes de informes | 🔄 | a8a66dc504984f4ba | ronda 5 |
 | `qa-catalogo-2` | Repetir la prueba final del catálogo + README con lo nuevo | ⏳ | | siempre la última |
