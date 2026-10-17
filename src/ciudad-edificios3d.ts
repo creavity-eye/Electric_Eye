@@ -23,6 +23,7 @@ import {FUENTE_CIUDAD, PREFIJO_CIUDAD, RELEVO_EDIFICIOS, type ZonaOculta} from '
 import {fijarSolCiudad} from './sol-ciudad';
 import {elevacion, elevacionMerc, hayTerreno, versionTerreno} from './terreno-ciudad';
 import {construirTesela, type AspectoEdificios, type EntradaEdificio, type EntradaTesela, type SalidaTesela} from './edificios-geometria';
+import {OPTIMIZAR_3D} from './optimizar3d';
 
 /** Zoom a partir del cual estos edificios empiezan a sustituir a las extrusiones de MapLibre (fundido hasta RELEVO[1]). */
 export const ZOOM_EDIFICIOS_3D = RELEVO_EDIFICIOS[0];
@@ -555,7 +556,19 @@ type Entrada = {canon: Canon; grupo: THREE.Group; usado: number; version: number
   ocultos: number;
   /** Edificio de cada vértice (malla y halo), cajas de los edificios y lo que sube cada uno (terreno, puente). */
   vEd: Uint32Array; haloEd: Uint32Array; refs: Float32Array; escala: number; desp: THREE.BufferAttribute; haloDesp: THREE.BufferAttribute;
-  vDesp: string};
+  vDesp: string; detalle: Detalle};
+type Detalle = EntradaTesela['detalle'];
+
+/**
+ * Nivel de detalle por distancia (src/edificios-geometria.ts): el completo (2: chimeneas, equipos de azotea, toldos) solo
+ * en las teselas donde un metro mide al menos PX_METRO_DETALLE píxeles en su punto más cercano a la cámara; las demás,
+ * el medio (1: mismas cubiertas, medianeras y halo, sin piezas pequeñas). A z15 con 60° la cámara está a más de 1,4 km
+ * de todo y una chimenea mide menos de un píxel: toda la ciudad va en el medio. Con histéresis (vuelve al completo
+ * por encima de PX_METRO_DETALLE y lo deja por debajo de PX_METRO_SIMPLE) para que dentro de un plano no oscile. Ventanas,
+ * marcos, impostas y cornisas no son geometría en ningún nivel: las pinta el sombreador.
+ */
+const PX_METRO_DETALLE = 1.6;
+const PX_METRO_SIMPLE = 1.2;
 
 /** Lado de una tesela en metros (en su latitud central) y su esquina suroeste en coordenadas Mercator. */
 const geoTesela = (c: Canon) => {
@@ -630,6 +643,8 @@ const aGeometria = (s: SalidaTesela) => {
 const MAX_TESELAS = 90;
 /** Presupuesto por fotograma (ms) para leer teselas (y construirlas, si no hay workers) mientras el mapa se mueve. */
 const PRESUPUESTO = 24;
+/** Presupuesto por fotograma con el mapa quieto (antes 400 ms: la página se quedaba bloqueada leyendo teselas). */
+const PRESUPUESTO_QUIETO = 60;
 
 class CapaEdificios implements CustomLayerInterface {
   id = PREFIJO_CIUDAD + 'edificios3d';
@@ -747,8 +762,30 @@ class CapaEdificios implements CustomLayerInterface {
     return lista.filter(({canon: a}) => !lista.some(({canon: b}) => b.z > a.z && (b.x >> (b.z - a.z)) === a.x && (b.y >> (b.z - a.z)) === a.y));
   }
 
+  /** Nivel de detalle que toca a una tesela con la cámara de este fotograma (ver PX_METRO_DETALLE). */
+  private detalleDe(canon: Canon, actual: Detalle | undefined, cam: THREE.Vector3, total: THREE.Matrix4, ancho: number, alto: number): Detalle {
+    const base: Detalle = canon.z >= 14 ? 2 : canon.z === 13 ? 1 : 0;
+    if (!OPTIMIZAR_3D || base < 2) return base;
+    const o = this.origen!;
+    const {mx, my} = geoTesela(canon);
+    const lado = 1 / 2 ** canon.z / o.k;
+    const x0 = (mx - o.mx) / o.k, y0 = -(my - o.my) / o.k;
+    // Punto de la tesela más cercano a la cámara (a ras de suelo o a media altura de los edificios).
+    const p = new THREE.Vector3(Math.min(Math.max(cam.x, x0), x0 + lado), Math.min(Math.max(cam.y, y0), y0 + lado), Math.min(Math.max(cam.z, 0), 30));
+    // Píxeles que mide un metro allí: un segmento perpendicular a la mirada, proyectado.
+    const d = new THREE.Vector3(p.x - cam.x, p.y - cam.y, 0);
+    if (d.lengthSq() < 1e-6) d.set(1, 0, 0);
+    d.normalize();
+    const a = new THREE.Vector4(p.x, p.y, p.z, 1).applyMatrix4(total);
+    const b = new THREE.Vector4(p.x - d.y, p.y + d.x, p.z, 1).applyMatrix4(total);
+    if (a.w <= 0 || b.w <= 0) return 2;
+    const pxm = Math.hypot((b.x / b.w - a.x / a.w) * ancho * 0.5, (b.y / b.w - a.y / a.w) * alto * 0.5);
+    if (actual === 2) return pxm >= PX_METRO_SIMPLE ? 2 : 1;
+    return pxm >= PX_METRO_DETALLE ? 2 : 1;
+  }
+
   /** Lo que necesita el constructor de la malla: edificios de la tesela y monumentos que caen en ella. */
-  private entrada(canon: Canon, tile: unknown): EntradaTesela {
+  private entrada(canon: Canon, tile: unknown, detalle: Detalle): EntradaTesela {
     const {tam} = geoTesela(canon);
     const edificios = leerTesela(tile, canon, tam);
     const n = 2 ** canon.z;
@@ -756,11 +793,11 @@ class CapaEdificios implements CustomLayerInterface {
       const mc = MercatorCoordinate.fromLngLat({lng: o.en[0], lat: o.en[1]});
       return {x: (mc.x * n - canon.x) * tam, y: (1 - (mc.y * n - canon.y)) * tam, r: o.radio};
     }).filter((o) => o.x > -o.r - 50 && o.y > -o.r - 50 && o.x < tam + o.r + 50 && o.y < tam + o.r + 50);
-    return {edificios, tam, detalle: canon.z >= 14 ? 2 : canon.z === 13 ? 1 : 0, aspecto: aspecto(), ocultas};
+    return {edificios, tam, detalle, aspecto: aspecto(), ocultas};
   }
 
   /** Malla de Three.js de una tesela construida (en el worker o aquí). */
-  private montar(canon: Canon, s: SalidaTesela, v: number) {
+  private montar(canon: Canon, s: SalidaTesela, v: number, detalle: Detalle) {
     const {g, h, desp, haloDesp} = aGeometria(s);
     const grupo = new THREE.Group();
     const malla = new THREE.Mesh(g, this.material);
@@ -776,7 +813,7 @@ class CapaEdificios implements CustomLayerInterface {
     const anterior = this.cache.get(canon.key);
     if (anterior) this.liberar(anterior);
     const e: Entrada = {canon, grupo, usado: this.fotograma, version: v, triangulos: s.triangulos, ms: s.ms, edificios: s.edificios,
-      ocultos: s.ocultos, vEd: s.vEd, haloEd: s.haloEd, refs: s.refs, escala: s.escala, desp, haloDesp, vDesp: ''};
+      ocultos: s.ocultos, vEd: s.vEd, haloEd: s.haloEd, refs: s.refs, escala: s.escala, desp, haloDesp, vDesp: '', detalle};
     this.cache.set(canon.key, e);
     this.totales.n++;
     this.totales.ms += s.ms;
@@ -787,7 +824,7 @@ class CapaEdificios implements CustomLayerInterface {
   // ── Workers ──────────────────────────────────────────────────────────────────────
   private trabajadores: {w: Worker; ocupado: number}[] | null = null;
   private sinTrabajadores = false;
-  private enCurso = new Map<string, {version: number; id: number}>();
+  private enCurso = new Map<string, {version: number; id: number; detalle: Detalle}>();
   private siguienteId = 1;
 
   private pool() {
@@ -823,7 +860,7 @@ class CapaEdificios implements CustomLayerInterface {
       this.enCurso.delete(k);
       if (r.s && p.version === version) {
         const [z, x, y] = k.split('/').map(Number);
-        this.montar({z, x, y, key: k}, r.s, p.version);
+        this.montar({z, x, y, key: k}, r.s, p.version, p.detalle);
       } else if (r.error) console.warn('[edificios3d] tesela', k, r.error);
       break;
     }
@@ -831,14 +868,14 @@ class CapaEdificios implements CustomLayerInterface {
   }
 
   /** Encarga una tesela al worker menos ocupado (o la construye aquí si no hay workers). */
-  private encargar(canon: Canon, tile: unknown): Entrada | null {
+  private encargar(canon: Canon, tile: unknown, detalle: Detalle): Entrada | null {
     const pool = this.pool();
-    const ent = this.entrada(canon, tile);
-    if (!pool) return this.montar(canon, construirTesela(ent), version);
+    const ent = this.entrada(canon, tile, detalle);
+    if (!pool) return this.montar(canon, construirTesela(ent), version, detalle);
     const t = pool.reduce((a, b) => (b.ocupado < a.ocupado ? b : a));
     const id = this.siguienteId++;
     t.ocupado++;
-    this.enCurso.set(canon.key, {version, id});
+    this.enCurso.set(canon.key, {version, id, detalle});
     t.w.postMessage({id, entrada: ent});
     return null;
   }
@@ -887,7 +924,10 @@ class CapaEdificios implements CustomLayerInterface {
     let pendientes = 0;
     let gastado = 0;
     let construidas = 0;
-    const presupuesto = this.map.isMoving() ? PRESUPUESTO : 400;
+    // Quieto, más presupuesto (el render de vídeo espera a que esté todo), pero acotado: con 400 ms un fotograma podía
+    // bloquear la página leyendo teselas; ahora se reparte en varios fotogramas seguidos (la capa pide otro mientras falte).
+    const presupuesto = this.map.isMoving() ? PRESUPUESTO : OPTIMIZAR_3D ? PRESUPUESTO_QUIETO : 400;
+    const ancho = gl.drawingBufferWidth, alto = gl.drawingBufferHeight;
     const usar: Entrada[] = [];
     // Primero las más cercanas al centro.
     const centro = MercatorCoordinate.fromLngLat(this.map.getCenter());
@@ -898,22 +938,23 @@ class CapaEdificios implements CustomLayerInterface {
     });
     for (const v of visibles) {
       let e = this.cache.get(v.canon.key);
-      if (!e || e.version !== version) {
+      const detalle = this.detalleDe(v.canon, e?.detalle, cam, total, ancho, alto);
+      if (!e || e.version !== version || e.detalle !== detalle) {
         const encargo = this.enCurso.get(v.canon.key);
-        if (encargo && encargo.version === version) {
+        if (encargo && encargo.version === version && encargo.detalle === detalle) {
           pendientes++;
         } else if (gastado > presupuesto) {
           pendientes++;
         } else {
           const t = performance.now();
-          const hecha = this.encargar(v.canon, v.tile);
+          const hecha = this.encargar(v.canon, v.tile, detalle);
           gastado += performance.now() - t;
           if (hecha) {
             construidas++;
             e = hecha;
           } else pendientes++;
         }
-        if (!e || e.version !== version) {
+        if (!e || e.version !== version || e.detalle !== detalle) {
           if (e) {
             e.usado = this.fotograma;
             usar.push(e); // la versión anterior mientras tanto

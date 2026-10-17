@@ -1,0 +1,2 @@
+# starship-final · Cerrar todo lo de Starship
+Despegue con la llama visible saliendo de la nube; cámara de seguimiento en el editor (planos de separación, captura y reingreso desde el editor real, deterministas en vídeo); escala de mapa legible; detalle del modelo (losetas, aletas, 33 Raptor, rejillas, anillo de separación, brazos de la torre); vídeo de 20–30 s (MP4 + GIF) y README/CHANGELOG. Prueba de chat «lanzamiento de Starship con reingreso» sin fallos.

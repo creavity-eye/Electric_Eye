@@ -1892,3 +1892,11 @@ export const ARMAS_TERRESTRES_PAISES: Record<string, ArmaT> = Object.fromEntries
   pieza('kn-25', {nombre: 'KN-25 (lanzacohetes de 600 mm)', tipo: 'lanzador', origen: 'PRK', paises: ['PRK'], metros: [12.5, 2.9, 3.6],
     sinonimos: ['kn25', 'kn 25', '600 mm', 'super-large mlrs', 'lanzacohetes norcoreano']}, kn25),
 ]);
+
+/**
+ * Herramientas de este módulo para src/armas-paises-huecos.ts (sistemas propios de los países con menos cobertura):
+ * cascos de ruedas lofteados, ejes, cabinas de camión, obuses montados, torres de VCI y cascos K9/ASCOD.
+ */
+export const KIT_TERRESTRE = {anillo, cuerpo, ejes, faldillas, trampilla, ventana, periscopios, autocanon, modulo, radarPlano, cabina, bastidor,
+  guardabarrosEjes, tras, gato, cromado, contenedor, obusMontado, pala, torreVCI, tren6, cascoASCOD, cascoK9, detallesRuedas, camionLanzador,
+  cunaLanzador};

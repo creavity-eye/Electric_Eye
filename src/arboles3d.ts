@@ -13,7 +13,10 @@
 // sombra) y proyectan una sombra alargada en la dirección del sol, además de la de contacto al pie.
 // Las posiciones salen de una rejilla fija en el mundo con desplazamiento pseudoaleatorio por celda: el mismo árbol en el
 // mismo sitio en la vista previa y en el vídeo, fotograma a fotograma. Se replantan al cargar teselas nuevas o al salir
-// la cámara de la zona plantada, nunca en cada fotograma. Tope de 24 000 árboles; ≈ 150–400 triángulos por copa.
+// la cámara de la zona plantada, nunca en cada fotograma. Tope de 24 000 árboles; ≈ 150–600 triángulos por copa de cerca.
+// Nivel de detalle: la copa cuya anchura en pantalla baja de COPA_LEJOS_PX píxeles se dibuja con su versión lejana (las
+// mismas matas con la cuarta parte de caras; conos, husos y hojas con menos lados) y las que caen fuera del encuadre no
+// se dibujan. Se decide en cada fotograma solo con la cámara de ese fotograma: vista previa y vídeo dan lo mismo.
 import type {CustomLayerInterface, GeoJSONFeature, Map as MapLibre} from 'maplibre-gl';
 import {MercatorCoordinate} from 'maplibre-gl';
 import * as THREE from 'three';
@@ -22,6 +25,7 @@ import {solCiudad} from './sol-ciudad';
 import {FUENTE_CIUDAD, PREFIJO_CIUDAD} from './ciudad3d';
 import {geoAlcorque} from './ciudad-vida-piezas';
 import {elevacion, hayTerreno, versionTerreno} from './terreno-ciudad';
+import {OPTIMIZAR_3D} from './optimizar3d';
 
 /** Cuánto arbolado lleva cada aspecto de ciudad (src/ciudad3d.ts): densidad en parques y en avenidas, y su verde. */
 export type ConfigArboles = {activo: boolean; noche: boolean; calles: number; parques: number; verdes: string[]; aspecto?: string};
@@ -95,6 +99,10 @@ const ruido = (x: number, y: number) => {
 };
 
 // ── Geometrías (copa de radio ~1 centrada en z = 0; tronco de alto 1) ───────────────────────────────────────────────
+/** Mientras se construyen las geometrías lejanas (ver geometrias(true)). */
+let lejos = false;
+/** Anchura en pantalla (px del búfer de dibujo) por debajo de la cual una copa usa su versión lejana. */
+const COPA_LEJOS_PX = 14;
 /** Pone color de vértice: oscuro abajo y hacia el eje (oclusión), claro arriba, con motas de hojas. */
 const colorear = (g: THREE.BufferGeometry, semilla: number, oscuro = 0.5) => {
   g.computeBoundingBox();
@@ -113,7 +121,7 @@ const colorear = (g: THREE.BufferGeometry, semilla: number, oscuro = 0.5) => {
   return g;
 };
 /** Bola deformada (icosaedro subdividido con ruido): una mata de la copa. */
-const bola = (cx: number, cy: number, cz: number, r: number, sz: number, semilla: number, detalle = 1) => {
+const bola = (cx: number, cy: number, cz: number, r: number, sz: number, semilla: number, detalle = lejos ? 0 : 1) => {
   const g = new THREE.IcosahedronGeometry(r, detalle);
   const p = g.getAttribute('position');
   for (let i = 0; i < p.count; i++) {
@@ -131,7 +139,15 @@ const racimo = (matas: [number, number, number, number][], sz: number, semilla: 
   const g = mergeGeometries(matas.map(([x, y, z, r], i) => bola(x, y, z, r, sz, semilla + i * 1.7)))!;
   return colorear(g, semilla, oscuro);
 };
-const geometrias = (): Record<Especie, THREE.BufferGeometry[]> => {
+const geometrias = (enLejos = false): Record<Especie, THREE.BufferGeometry[]> => {
+  lejos = enLejos;
+  try {
+    return geometrias2();
+  } finally {
+    lejos = false;
+  }
+};
+const geometrias2 = (): Record<Especie, THREE.BufferGeometry[]> => {
   // Frondosa redondeada: una mata central y cinco alrededor, algo más bajas; dos variantes.
   const redonda = [0, 1].map((v) => racimo(([[0, 0, 0.12, 0.72], [0.42, 0.12, -0.08, 0.55], [-0.38, 0.28, -0.05, 0.52],
     [0.05, -0.45, -0.1, 0.55], [-0.25, -0.2, 0.32, 0.45], [0.3, 0.35, 0.3, 0.42 + v * 0.08]] as [number, number, number, number][])
@@ -142,7 +158,7 @@ const geometrias = (): Record<Especie, THREE.BufferGeometry[]> => {
   // Conífera: tres conos apilados (z de −1 a 1).
   const conifera = [0, 1].map((v) => {
     const partes = [[0.95, -1, 0.95], [0.72, -0.35, 0.85], [0.48, 0.25, 0.8]].map(([r, z0, h], i) => {
-      const g = new THREE.ConeGeometry(r, h, 8, 2).rotateX(Math.PI / 2).translate(0, 0, z0 + h / 2);
+      const g = new THREE.ConeGeometry(r, h, lejos ? 6 : 8, lejos ? 1 : 2).rotateX(Math.PI / 2).translate(0, 0, z0 + h / 2);
       const p = g.getAttribute('position');
       for (let k = 0; k < p.count; k++) {
         const a = Math.atan2(p.getY(k), p.getX(k));
@@ -162,11 +178,12 @@ const geometrias = (): Record<Especie, THREE.BufferGeometry[]> => {
     [-0.15, 0.55, 0.02, 0.42], [0.42, -0.42, -0.04, 0.38], [-0.45, -0.38, 0.0, 0.4 + v * 0.05]], 0.42, 31 + v * 2, 0.45));
   // Ciprés: huso de revolución (z de −1 a 1) con ondulación.
   const cipres = [0, 1].map((v) => {
-    const perfil = Array.from({length: 11}, (_, i) => {
-      const t = i / 10;
+    const np = lejos ? 6 : 11;
+    const perfil = Array.from({length: np}, (_, i) => {
+      const t = i / (np - 1);
       return new THREE.Vector2(Math.max(0.02, Math.sin(Math.PI * Math.pow(t, 0.8)) * (1 - 0.3 * t) * (0.95 + 0.08 * Math.sin(t * 17 + v))), -1 + 2 * t);
     });
-    const g = new THREE.LatheGeometry(perfil, 9).rotateX(Math.PI / 2);
+    const g = new THREE.LatheGeometry(perfil, lejos ? 6 : 9).rotateX(Math.PI / 2);
     g.deleteAttribute('uv');
     g.deleteAttribute('normal');
     const n = g.toNonIndexed();
@@ -180,7 +197,7 @@ const geometrias = (): Record<Especie, THREE.BufferGeometry[]> => {
     for (let k = 0; k < N; k++) {
       const a = (k / N) * Math.PI * 2 + v * 0.3;
       const pts: number[] = [];
-      const seg = 5;
+      const seg = lejos ? 2 : 5;
       for (let i = 0; i <= seg; i++) {
         const t = i / seg;
         const z = 0.25 + 0.35 * Math.sin(t * Math.PI * 0.7) - 0.75 * t * t * (0.8 + 0.15 * (k % 3));
@@ -264,6 +281,12 @@ class CapaArboles implements CustomLayerInterface {
   private raiz = new THREE.Group();
   /** Copas: una malla instanciada por especie y variante. */
   private copas = new Map<string, THREE.InstancedMesh>();
+  /** Las mismas copas con la geometría lejana (ver COPA_LEJOS_PX). */
+  private copasLejos = new Map<string, THREE.InstancedMesh>();
+  /** Copa de cada árbol plantado: malla (especie y variante), matriz, color, centro y radio (para el nivel de detalle). */
+  private copa = {clave: [] as string[], mat: new Float32Array(0), col: new Float32Array(0), cen: new Float32Array(0), rad: new Float32Array(0)};
+  /** Matriz de la cámara con la que se repartieron las copas (se repite solo si cambia). */
+  private repartida: number[] | null = null;
   private troncos: THREE.InstancedMesh;
   private estipites: THREE.InstancedMesh;
   private sombras: THREE.InstancedMesh;
@@ -283,12 +306,15 @@ class CapaArboles implements CustomLayerInterface {
 
   constructor() {
     const geos = geometrias();
+    const geosLejos = geometrias(true);
     for (const e of ESPECIES) {
-      geos[e].forEach((g, v) => {
-        const m = new THREE.InstancedMesh(g, this.matCopa, MAX);
-        m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(MAX * 3), 3);
-        this.copas.set(`${e}${v}`, m);
-      });
+      for (const [mapa, gs] of [[this.copas, geos[e]], [this.copasLejos, geosLejos[e]]] as const) {
+        gs.forEach((g, v) => {
+          const m = new THREE.InstancedMesh(g, this.matCopa, MAX);
+          m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(MAX * 3), 3);
+          mapa.set(`${e}${v}`, m);
+        });
+      }
     }
     // Tronco: prisma de 6 caras algo cónico; estípite de palmera: más fino, con anillos en el color de vértice.
     const tronco = new THREE.CylinderGeometry(0.11, 0.17, 1, 6);
@@ -321,7 +347,7 @@ class CapaArboles implements CustomLayerInterface {
       new THREE.MeshBasicMaterial({map: tex, transparent: true, depthWrite: false, toneMapped: false}), MAX * 2);
     this.sombras.renderOrder = -1;
     this.alcorques = new THREE.InstancedMesh(geoAlcorque(), new THREE.MeshLambertMaterial({color: '#FFFFFF', vertexColors: true}), MAX);
-    for (const m of [...this.copas.values(), this.troncos, this.estipites, this.sombras, this.alcorques]) {
+    for (const m of [...this.copas.values(), ...this.copasLejos.values(), this.troncos, this.estipites, this.sombras, this.alcorques]) {
       m.count = 0;
       m.frustumCulled = false;
       this.raiz.add(m);
@@ -538,15 +564,14 @@ class CapaArboles implements CustomLayerInterface {
     const qSombra = new THREE.Quaternion().setFromAxisAngle(eje, Math.atan2(dy, dx) - Math.PI / 2);
     const verdes = config.verdes.map((c) => new THREE.Color(c));
     const verdeEsp = Object.fromEntries(ESPECIES.map((k) => [k, TAMAÑO[k].verde ? new THREE.Color(TAMAÑO[k].verde) : null]));
-    const cuenta = new Map<string, number>();
     let [nt, ne, ns, na] = [0, 0, 0, 0];
     const n = Math.min(MAX, arboles.length);
+    const copa = {clave: new Array<string>(n), mat: new Float32Array(n * 16), col: new Float32Array(n * 3), cen: new Float32Array(n * 3),
+      rad: new Float32Array(n)};
     for (let i = 0; i < n; i++) {
       const a = arboles[i];
       const clave = `${a.esp}${a.tono < 0.5 ? 0 : 1}`;
-      const malla = this.copas.get(clave)!;
-      const k = cuenta.get(clave) ?? 0;
-      cuenta.set(clave, k + 1);
+      copa.clave[i] = clave;
       q.setFromAxisAngle(eje, a.giro);
       // Copa: centro y semiejes por especie (el ciprés, una columna; el pino, un parasol en lo alto).
       // Frondosas: copa algo más alta que ancha y fuste de 3–6 m (el plátano, la copa alta y ancha de los bulevares).
@@ -561,7 +586,7 @@ class CapaArboles implements CustomLayerInterface {
       color.offsetHSL((a.tono - 0.5) * 0.05, (a.tono - 0.5) * 0.1, (a.tono - 0.5) * 0.08);
       if (a.sombra < 1) color.multiplyScalar(a.sombra).offsetHSL(0.02, -0.05, 0);
       if (config.noche) color.multiplyScalar(0.32);
-      malla.setColorAt(k, color);
+      color.toArray(copa.col, i * 3);
       // Tronco hasta dentro de la copa (la palmera: estípite hasta la corona, algo inclinado).
       if (a.esp === 'palmera') {
         const fuste = a.h - 0.3;
@@ -577,7 +602,9 @@ class CapaArboles implements CustomLayerInterface {
         this.troncos.setMatrixAt(nt++, m);
         m.compose(v.set(a.x, a.y, a.z + zc), q, e.set(rx * ex, rx * (2 - ex), rz));
       }
-      malla.setMatrixAt(k, m);
+      m.toArray(copa.mat, i * 16);
+      v.setFromMatrixPosition(m).toArray(copa.cen, i * 3);
+      copa.rad[i] = Math.max(rx, rz);
       // Sombra de la copa, desplazada y alargada hacia donde cae, y la de contacto al pie.
       const d = zc * solCiudad.porAltura;
       const largo = rx * 2.1 + rz * 2 * solCiudad.porAltura * 0.9;
@@ -590,11 +617,8 @@ class CapaArboles implements CustomLayerInterface {
         this.alcorques.setMatrixAt(na++, m);
       }
     }
-    for (const [clave, malla] of this.copas) {
-      malla.count = cuenta.get(clave) ?? 0;
-      malla.instanceMatrix.needsUpdate = true;
-      if (malla.instanceColor) malla.instanceColor.needsUpdate = true;
-    }
+    this.copa = copa;
+    this.repartida = null;
     this.troncos.count = nt;
     this.estipites.count = ne;
     this.sombras.count = ns;
@@ -635,7 +659,61 @@ class CapaArboles implements CustomLayerInterface {
     this.plantar();
   }
 
-  render(_gl: WebGLRenderingContext | WebGL2RenderingContext, opciones: {defaultProjectionData: {mainMatrix: ArrayLike<number>}}) {
+  /**
+   * Reparte las copas entre las mallas de cerca y de lejos según su anchura en pantalla con la cámara de este fotograma
+   * (`M`: metros locales → recorte), y deja fuera las que no caen en el encuadre.
+   */
+  private repartir(M: THREE.Matrix4, ancho: number, alto: number) {
+    const e = M.elements;
+    if (this.repartida && this.repartida.every((x, i) => x === e[i])) return;
+    this.repartida = [...e];
+    const {clave, mat, col, cen, rad} = this.copa;
+    const cuenta = new Map<string, number>();
+    const cuentaLejos = new Map<string, number>();
+    // Píxeles por metro a profundidad w: K / w. K, con un segmento de 1 m perpendicular a la mirada en el centro del mapa.
+    const v = new THREE.Vector4();
+    const inv = M.clone().invert();
+    const ojo = new THREE.Vector4(0, 0, 1, 0).applyMatrix4(inv);
+    const centro = new THREE.Vector4(0, 0, 0.5, 1).applyMatrix4(inv);
+    const [cx, cy, cz] = [centro.x / centro.w, centro.y / centro.w, centro.z / centro.w];
+    let [dx, dy] = Math.abs(ojo.w) > 1e-12 ? [cx - ojo.x / ojo.w, cy - ojo.y / ojo.w] : [0, 1];
+    const l = Math.hypot(dx, dy) || 1;
+    [dx, dy] = [dx / l, dy / l];
+    v.set(cx, cy, cz, 1).applyMatrix4(M);
+    const [x0, y0, w0] = [v.x / v.w, v.y / v.w, v.w];
+    v.set(cx - dy, cy + dx, cz, 1).applyMatrix4(M);
+    const K = Math.hypot((v.x / v.w - x0) * ancho * 0.5, (v.y / v.w - y0) * alto * 0.5) * w0;
+    for (let i = 0; i < clave.length; i++) {
+      const [x, y, z] = [cen[i * 3], cen[i * 3 + 1], cen[i * 3 + 2]];
+      const w = e[3] * x + e[7] * y + e[11] * z + e[15];
+      const r = rad[i];
+      let deLejos = false;
+      if (OPTIMIZAR_3D) {
+        // Fuera del encuadre (con el margen de la copa): no se dibuja.
+        if (w <= r * 0.05) continue;
+        const px = (2 * r * K) / w;
+        const mx = w * (1.05 + (2 * px) / ancho), my = w * (1.05 + (2 * px) / alto);
+        const xc = e[0] * x + e[4] * y + e[8] * z + e[12], yc = e[1] * x + e[5] * y + e[9] * z + e[13];
+        if (Math.abs(xc) > mx || Math.abs(yc) > my) continue;
+        deLejos = px < COPA_LEJOS_PX;
+      }
+      const mapa = deLejos ? cuentaLejos : cuenta;
+      const malla = (deLejos ? this.copasLejos : this.copas).get(clave[i])!;
+      const k = mapa.get(clave[i]) ?? 0;
+      mapa.set(clave[i], k + 1);
+      malla.instanceMatrix.array.set(mat.subarray(i * 16, i * 16 + 16), k * 16);
+      malla.instanceColor!.array.set(col.subarray(i * 3, i * 3 + 3), k * 3);
+    }
+    for (const [mallas, n] of [[this.copas, cuenta], [this.copasLejos, cuentaLejos]] as const) {
+      for (const [k, malla] of mallas) {
+        malla.count = n.get(k) ?? 0;
+        malla.instanceMatrix.needsUpdate = true;
+        malla.instanceColor!.needsUpdate = true;
+      }
+    }
+  }
+
+  render(gl: WebGLRenderingContext | WebGL2RenderingContext, opciones: {defaultProjectionData: {mainMatrix: ArrayLike<number>}}) {
     const z = this.map.getZoom();
     if (!config.activo || z < ZOOM_MIN || !this.renderer) return;
     this.revisar();
@@ -649,6 +727,10 @@ class CapaArboles implements CustomLayerInterface {
     const crecer = Math.min(1, Math.max(0.05, (z - ZOOM_MIN) / 0.8));
     const k = o.meterInMercatorCoordinateUnits();
     this.raiz.scale.set(k, -k, k * crecer);
+    this.raiz.updateMatrix();
+    // Sin optimizar (?r3d=0), como antes: todas las copas de cerca, también las que no se ven (se reparten una vez).
+    this.repartir(OPTIMIZAR_3D ? this.camara.projectionMatrix.clone().multiply(this.raiz.matrix) : new THREE.Matrix4(),
+      gl.drawingBufferWidth, gl.drawingBufferHeight);
     this.alcorques.visible = z >= 15.5;
     this.renderer.resetState();
     this.renderer.render(this.escena, this.camara);

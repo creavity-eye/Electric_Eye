@@ -876,8 +876,9 @@ export const construirTesela = (ent: EntradaTesela): SalidaTesela => {
           m.clase = clase;
           m.color = muro;
         }
-        // Halo de contacto en el suelo (solo el anillo exterior a ras de suelo y sin vecino).
-        if (ent.detalle > 1 && H0 < 1 && !tap.some((t) => t.t1 - t.t0 > 0.6)) {
+        // Halo de contacto en el suelo (solo el anillo exterior a ras de suelo y sin vecino). También en el detalle medio:
+        // es lo que asienta los edificios lejanos (src/ciudad-edificios3d.ts los pasa a él por distancia).
+        if (ent.detalle >= 1 && H0 < 1 && !tap.some((t) => t.t1 - t.t0 > 0.6)) {
           const ancho = Math.min(4.5, 1.6 + alto * 0.12);
           const al = Math.min(0.42, 0.22 + alto * 0.006);
           const i0 = halo.pos.length / 3;

@@ -745,10 +745,15 @@ const dibujarEnsena = (c: CanvasRenderingContext2D, pais: string, w: number, h: 
       c.fillRect(0, 0, w * 0.42, h * 0.54);
       break;
     default:
-      c.fillStyle = '#9AA0A4';
-      c.fillRect(0, 0, w, h);
+      if (ENSENAS_EXTRA[pais]) ENSENAS_EXTRA[pais](c, w, h);
+      else {
+        c.fillStyle = '#9AA0A4';
+        c.fillRect(0, 0, w, h);
+      }
   }
 };
+/** Enseñas de marinas que añaden otros módulos (src/armas-paises-huecos.ts: Alemania, Singapur, Polonia…). */
+const ENSENAS_EXTRA: Record<string, (c: CanvasRenderingContext2D, w: number, h: number) => void> = {};
 const texEnsena = (pais: string) => lienzo(`ensena|${pais}`, 96, 64, (c, w, h) => dibujarEnsena(c, pais, w, h));
 
 /** Bandera de popa en su asta (pequeña y discreta: la marina ya la dice el gris y el número). */
@@ -3383,3 +3388,18 @@ export const ARMAS_NAVALES_PAISES: Record<string, Arma> = {
   'magura-v5': {nombre: 'Magura V5 (dron naval)', tipo: 'buque', origen: 'UKR', paises: ['UKR'], metros: [5.5, 1.5, 1.2],
     crear: nueva('magura-v5', 'UKR', ['UKR'], (p) => magura(p))},
 };
+
+/**
+ * Herramientas de este módulo para src/armas-paises-huecos.ts: casco por secciones, kit de materiales por marina,
+ * equipos (cañones, VLS, CIWS, radares, mástiles), superestructuras inclinadas, cubiertas de vuelo, submarinos y
+ * `nueva` (materiales nuevos por pieza y fusión de mallas). ESQUEMAS y ENSENAS_EXTRA admiten marinas nuevas.
+ */
+export const KIT_NAVAL = {ESQUEMAS, ENSENAS_EXTRA, esquema, kit, casco, nueva, numero, normalizar, mat, std, luz, memo, poner, fina, caja, bloque,
+  tronco, losa, faldon, caraLosa, cilindro, esfera, cupula, revolucion, barra, V, planta, simetrica, perfil, panel, lienzo, azar, calco, aesa,
+  numeroCasco, barandilla, amurada, escoben, herrajes, canon, vls, ciws, lanzadores, bote, mastilFino, lucesCostado, cristalera, puerta, bocaHumo,
+  helipuerto, ensena, matAESA, radarGiratorio, celosia, rbu, puente, chaflan, prisma, caraPrisma, caseta, chimenea, hangar, botes, popa,
+  cubiertaVuelo, rampa, avion, patrocinador, isla, anchoEn, trazo, rotular, ascensor, tomaHeli, submarinoCfg, texVLS, BLANCO_NAV, ROJO_NAV,
+  VERDE_NAV};
+export type CfgSubNaval = CfgSub;
+export type KitNaval = Kit;
+export type CascoNaval = Casco;

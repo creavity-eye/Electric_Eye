@@ -29,6 +29,7 @@ import {cochesDe, enTramo, estadoSemaforo, hash, planificarTrafico, type Carril,
 import {alturaPuente, geometriaPuentes, unirPuentes, type Puente} from './ciudad-puentes';
 import {ponerPuentesCiudad} from './ciudad-edificios3d';
 import {RejillaTerreno, versionTerreno} from './terreno-ciudad';
+import {OPTIMIZAR_3D} from './optimizar3d';
 
 // ── Configuración ───────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -60,6 +61,8 @@ export const configurarVida = (c: Partial<ConfigVida>) => {
 /** Zoom al que empieza cada cosa (con su fundido de entrada). */
 const Z = {suelo: 13.8, calzada: 14.4, marcas: 14.9, trafico: 14.7, farolas: 15.0, vias: 15.2, peatones: 15.9, barcos: 14.0};
 const RADIO = 3200; // zona plantada: lo visible, hasta RADIO m del centro
+/** Farolas más lejos que esto (m) de la cámara: con la geometría lejana (src/ciudad-vida-piezas.ts, geoFarolaLejos). */
+const FAROLA_LEJOS = 700;
 const RADIO_FONDO = 9000; // el fondo moteado llega más lejos (el horizonte a 60° de inclinación)
 const T_RUIDO = 4096; // periodo (m) del ruido de las texturas: el mismo dibujo con cualquier origen
 
@@ -1056,6 +1059,11 @@ float bayerV(vec2 p) {
   private focos = new THREE.InstancedMesh(P.geoFoco(), new THREE.MeshBasicMaterial({color: '#FFFFFF', toneMapped: false}), MAX.semaforos);
   private busesLejos = this.conColor(new THREE.InstancedMesh(P.geoAutobusLejos(), this.lambert(), MAX.buses));
   private farolas = new THREE.InstancedMesh(P.geoFarola(false), this.lambert(), MAX.farolas);
+  /** Farolas a más de FAROLA_LEJOS m de la cámara, con su geometría lejana (repartirFarolas). */
+  private farolasLejos = new THREE.InstancedMesh(P.geoFarolaLejos(false), this.farolas.material, MAX.farolas);
+  /** Matrices de todas las farolas plantadas y la cámara con que se repartieron entre cerca y lejos. */
+  private farolasM = new Float32Array(0);
+  private farolasCam: number[] | null = null;
   private luminarias = new THREE.InstancedMesh(P.geoLuminaria(), new THREE.MeshBasicMaterial({color: '#B9B6AE', vertexColors: true}), MAX.farolas);
   private cuerpos = new THREE.InstancedMesh(P.geoPeaton(), this.lambert(), MAX.peatones);
   private cabezas = new THREE.InstancedMesh(P.geoCabeza(), this.lambert(), MAX.peatones);
@@ -1146,7 +1154,7 @@ float bayerV(vec2 p) {
     gh.setAttribute('aTam', new THREE.BufferAttribute(this.halosTam, 1));
     this.halos = new THREE.Points(gh, new THREE.ShaderMaterial({vertexShader: VERT_HALO, fragmentShader: FRAG_HALO,
       uniforms: {uAlto: {value: 540}}, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending}));
-    for (const m of [this.coches, this.taxis, this.buses, this.cochesLejos, this.taxisLejos, this.busesLejos, this.farolas, this.luminarias, this.cuerpos, this.cabezas,
+    for (const m of [this.coches, this.taxis, this.buses, this.cochesLejos, this.taxisLejos, this.busesLejos, this.farolas, this.farolasLejos, this.luminarias, this.cuerpos, this.cabezas,
       this.traviesas, this.carriles, this.pretiles, this.sombrillas, this.mouches, this.peniches, this.lanchas, this.estelas, this.sombras, this.haces,
       this.postes, this.focos]) {
       m.count = 0;
@@ -1187,6 +1195,7 @@ float bayerV(vec2 p) {
     this.uNoche.value = noche ? 1 : 0;
     this.paris = config.aspecto === 'paris';
     this.farolas.geometry = P.geoFarola(this.paris);
+    this.farolasLejos.geometry = P.geoFarolaLejos(this.paris);
     this.sol.intensity = noche ? 0.18 : 2.1;
     this.cielo.intensity = noche ? 0.3 : 1.3;
     this.cielo.color.set(noche ? '#3A4870' : '#EEF3FF');
@@ -1800,6 +1809,9 @@ float bayerV(vec2 p) {
       x.count = n;
       x.instanceMatrix.needsUpdate = true;
     }
+    this.farolasM = new Float32Array(this.farolas.instanceMatrix.array.subarray(0, n * 16));
+    this.farolasCam = null;
+    this.farolasLejos.count = 0;
     this.nHalosFijos = nh;
     return luces;
   }
@@ -2233,17 +2245,43 @@ float bayerV(vec2 p) {
     estadoVida.terrazas = n;
   }
 
+  /**
+   * Farolas de cerca y de lejos (a más de FAROLA_LEJOS m de la cámara, la versión de cajas: allí el poste mide menos de
+   * un píxel). Solo con la cámara del fotograma: el mismo plano da siempre lo mismo.
+   */
+  private repartirFarolas(cam: [number, number, number]) {
+    if (this.farolasCam && cam.every((x, i) => x === this.farolasCam![i])) return;
+    this.farolasCam = [...cam];
+    const M = this.farolasM;
+    const n = M.length / 16;
+    if (!OPTIMIZAR_3D) {
+      this.farolasLejos.count = 0;
+      return;
+    }
+    const cerca = this.farolas.instanceMatrix.array as Float32Array, lejos = this.farolasLejos.instanceMatrix.array as Float32Array;
+    let nc = 0, nl = 0;
+    for (let i = 0; i < n; i++) {
+      const d = Math.hypot(M[i * 16 + 12] - cam[0], M[i * 16 + 13] - cam[1], cam[2] - M[i * 16 + 14]);
+      if (d > FAROLA_LEJOS) lejos.set(M.subarray(i * 16, i * 16 + 16), 16 * nl++);
+      else cerca.set(M.subarray(i * 16, i * 16 + 16), 16 * nc++);
+    }
+    this.farolas.count = nc;
+    this.farolasLejos.count = nl;
+    this.farolas.instanceMatrix.needsUpdate = this.farolasLejos.instanceMatrix.needsUpdate = true;
+  }
+
   // ── Cada fotograma: lo que se mueve (función pura del tiempo del vídeo) y el nivel de detalle ──
   private porFotograma(z: number) {
     const ver = (zmin: number) => z >= zmin;
     const trafico = ver(Z.trafico);
     for (const m of [this.coches, this.taxis, this.buses, this.cochesLejos, this.taxisLejos, this.busesLejos, this.sombras]) m.visible = trafico;
     this.haces.visible = trafico && config.noche;
-    this.farolas.visible = this.luminarias.visible = ver(Z.farolas);
+    this.farolas.visible = this.farolasLejos.visible = this.luminarias.visible = ver(Z.farolas);
     this.postes.visible = this.focos.visible = ver(Z.farolas);
     this.traviesas.visible = this.carriles.visible = ver(Z.vias);
     this.cuerpos.visible = this.cabezas.visible = this.sombrillas.visible = ver(Z.peatones);
     const cam = this.camaraLocal();
+    if (this.farolas.visible) this.repartirFarolas(cam);
     const camMovida = Math.hypot(cam[0] - this.camPuesta[0], cam[1] - this.camPuesta[1], cam[2] - this.camPuesta[2]) > 25;
     if (this.tiempo === this.tiempoPuesto && !camMovida) return;
     const t0 = performance.now();
