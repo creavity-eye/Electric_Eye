@@ -223,7 +223,7 @@
  ],
  "elementos": [
   {
-   "id": "e00zc",
+   "id": "e00z1",
    "desde": 0.4,
    "hasta": 4,
    "oculto": false,
@@ -235,7 +235,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00zd",
+   "id": "e00z2",
    "desde": 4.2,
    "hasta": null,
    "oculto": false,
@@ -245,7 +245,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00ze",
+   "id": "e00z3",
    "desde": 1.2,
    "hasta": null,
    "oculto": false,
@@ -254,7 +254,7 @@
    "fundido": 0.5
   },
   {
-   "id": "e00zf",
+   "id": "e00z4",
    "desde": 0.8,
    "hasta": null,
    "oculto": false,
@@ -269,7 +269,7 @@
    "bando": "Irán (CGRI)"
   },
   {
-   "id": "e00zg",
+   "id": "e00z5",
    "desde": 1.4,
    "hasta": null,
    "oculto": false,
@@ -284,7 +284,7 @@
    "bando": "Estados del Golfo"
   },
   {
-   "id": "e00zh",
+   "id": "e00z6",
    "desde": 1.6,
    "hasta": null,
    "oculto": false,
@@ -299,7 +299,7 @@
    "bando": "Estados del Golfo"
   },
   {
-   "id": "e00zi",
+   "id": "e00z7",
    "desde": 1.8,
    "hasta": null,
    "oculto": false,
@@ -314,7 +314,7 @@
    "bando": "Estados del Golfo"
   },
   {
-   "id": "e00zj",
+   "id": "e00z8",
    "desde": 2,
    "hasta": null,
    "oculto": false,
@@ -329,7 +329,7 @@
    "bando": "Estados del Golfo"
   },
   {
-   "id": "e00zk",
+   "id": "e00z9",
    "desde": 2.2,
    "hasta": null,
    "oculto": false,
@@ -344,7 +344,7 @@
    "bando": "Estados del Golfo"
   },
   {
-   "id": "e00zl",
+   "id": "e00za",
    "desde": 2.4,
    "hasta": null,
    "oculto": false,
@@ -359,7 +359,7 @@
    "bando": "Estados del Golfo"
   },
   {
-   "id": "e00zm",
+   "id": "e00zb",
    "desde": 3.4,
    "hasta": 6,
    "oculto": false,
@@ -376,7 +376,7 @@
    "fundido": 0.3
   },
   {
-   "id": "e00zn",
+   "id": "e00zc",
    "desde": 6.4,
    "hasta": 36,
    "oculto": false,
@@ -423,7 +423,7 @@
    "fundido": 0.8
   },
   {
-   "id": "e00zo",
+   "id": "e00zd",
    "desde": 6.8,
    "hasta": 11.5,
    "oculto": false,
@@ -442,7 +442,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00zp",
+   "id": "e00ze",
    "desde": 7.4,
    "hasta": 11.2,
    "oculto": false,
@@ -459,7 +459,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00zq",
+   "id": "e00zf",
    "desde": 12,
    "hasta": 17.2,
    "oculto": false,
@@ -483,7 +483,7 @@
    "pais": "IRN"
   },
   {
-   "id": "e00zr",
+   "id": "e00zg",
    "desde": 12.6,
    "hasta": 17.2,
    "oculto": false,
@@ -502,7 +502,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00zs",
+   "id": "e00zh",
    "desde": 12.8,
    "hasta": 17.2,
    "oculto": false,
@@ -521,7 +521,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00zt",
+   "id": "e00zi",
    "desde": 17.8,
    "hasta": 22.5,
    "oculto": false,
@@ -545,7 +545,7 @@
    "pais": "IRN"
   },
   {
-   "id": "e00zu",
+   "id": "e00zj",
    "desde": 18,
    "hasta": 22.5,
    "oculto": false,
@@ -573,7 +573,7 @@
    "tamanoMovil": 1.1
   },
   {
-   "id": "e00zv",
+   "id": "e00zk",
    "desde": 18.5,
    "hasta": 22.5,
    "oculto": false,
@@ -601,7 +601,7 @@
    "tamanoMovil": 1.1
   },
   {
-   "id": "e00zw",
+   "id": "e00zl",
    "desde": 18.4,
    "hasta": 22.5,
    "oculto": false,
@@ -620,7 +620,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00zx",
+   "id": "e00zm",
    "desde": 18.6,
    "hasta": 22.5,
    "oculto": false,
@@ -639,7 +639,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00zy",
+   "id": "e00zn",
    "desde": 23.6,
    "hasta": 28.5,
    "oculto": false,
@@ -663,7 +663,7 @@
    "pais": "USA"
   },
   {
-   "id": "e00zz",
+   "id": "e00zo",
    "desde": 24,
    "hasta": 28.5,
    "oculto": false,
@@ -687,17 +687,17 @@
    "pais": "USA"
   },
   {
-   "id": "e0100",
+   "id": "e00zp",
    "desde": 24.4,
    "hasta": 28.5,
    "oculto": false,
    "tipo": "texto",
-   "nombre": "Flota de EE. UU.",
+   "nombre": "Flota de EE. UU. (esquema)",
    "en": [
     60,
     25
    ],
-   "texto": "Flota de EE. UU.",
+   "texto": "Flota de EE. UU. (esquema)",
    "tamano": 18,
    "color": "#3E362F",
    "mayusculas": true,
@@ -706,7 +706,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e0101",
+   "id": "e00zq",
    "desde": 29.2,
    "hasta": 34,
    "oculto": false,
@@ -725,7 +725,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e0102",
+   "id": "e00zr",
    "desde": 34.3,
    "hasta": null,
    "oculto": false,
@@ -742,13 +742,13 @@
    "fundido": 0.5
   },
   {
-   "id": "e0103",
+   "id": "e00zs",
    "desde": 36,
    "hasta": 39.8,
    "oculto": false,
    "tipo": "titulo",
    "nombre": "Título",
-   "texto": "33 kilómetros de agua",
+   "texto": "34 kilómetros de agua",
    "subtitulo": "Una quinta parte del petróleo del mundo",
    "posicion": "abajo",
    "fundido": 0.4
