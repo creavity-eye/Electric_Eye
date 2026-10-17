@@ -47,6 +47,6 @@ Plan de la jornada (por tandas, según los límites de uso): docs/noche/plan-jor
   automática tras agotarse los créditos. Ver la skill.
 
 ## Despertador activo
-trig_01Rqk8VA2QLwWS4yFsJ7drYH (cada hora a los :11 UTC, ligado a esta sesión; creado 17-10 19:11 UTC). Quedan además
-«Tanda 6: cierre e informe» (18-10 11:03 UTC) y «Tanda 9: cierre MVP y entrega» (19-10 07:05 UTC). Las tandas 3, 4, 5, 7 y 8
-se borraron: su trabajo se adelantó y lo cubre el despertador horario.
+trig_01Rqk8VA2QLwWS4yFsJ7drYH (cada hora a los :11 UTC) EN PAUSA desde 17-10 22:11 UTC: cola sin trabajo lanzable hasta la
+renovación semanal (consumo 92 %). Lo reactiva trig_01GoYXEgmbH3vGqE7aYEky1u el 18-10 21:05 UTC (lanza qa-catalogo-2).
+Siguen «Tanda 6: cierre e informe» (18-10 11:03 UTC) y «Tanda 9: cierre MVP y entrega» (19-10 07:05 UTC).
