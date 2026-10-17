@@ -10,3 +10,11 @@
 
 Referencia de uso (informe del usuario): 17-10 14:24 UTC · sesión 87 % · semanal 81 %.
 Para calibrar hace falta un segundo informe tras una tanda: % semanal gastado ÷ millones de tokens de esa tanda.
+
+## Uso real leído de los eventos de límite (automático)
+| Hora UTC | 5 h | Semanal | Agentes activos |
+|---|---|---|---|
+| 17-10 14:24 | 87 % | 81 % | 2 (informe del usuario) |
+| 17-10 14:42 | 92 % | 81 % | 2 |
+| 17-10 14:56 | 97 % | 82 % | 2 |
+Calibración: ~2 % semanal/hora con 2 agentes opus.

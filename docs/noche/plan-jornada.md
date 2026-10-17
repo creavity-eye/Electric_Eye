@@ -37,7 +37,18 @@ MVP por tarea: combate-ciudad = impacto con fuego/humo/daño + salvas e intercep
 clave, ~20 oleoductos/gasoductos principales y cables con fuente; 4K/reel = exportación 4K/60 y preset 9:16 con
 zonas seguras; monumentos = icono 3D en las capitales de los 30 países que no lo tengan.
 
-## Medición del consumo (para dejar de estimar)
-En cada tanda se apunta en `docs/noche/consumo.md` los tokens de cada agente (subagent_tokens del aviso de fin)
-y la hora. Con un informe de uso del usuario antes y después de una tanda se calcula «% semanal por millón de
-tokens» y las tandas pasan a medirse en %.
+## Presupuesto automático (sin depender del usuario)
+El coordinador lee el uso real él mismo: `list_events` (servidor claude-code-remote) de esta sesión con
+`kinds: ["rate_limit_event"]` → último evento → `unifiedWindows.five_hour.utilization` y `seven_day.utilization`
+(+ `resetsAt`). Calibración medida el 17-10: 14:24 → 14:56 UTC, semanal 81 % → 82 % con 2 agentes ≈ **2 % semanal
+por hora con 2 agentes** (~1 %/h por agente); se recalcula en cada tanda y se apunta en docs/noche/consumo.md.
+
+Regla en CADA tanda y despertar, antes de lanzar o reanudar agentes:
+1. Línea de presupuesto semanal = lineal desde (17-10 14:24 UTC, 81 %) hasta (18-10 21:00 UTC, 97 %): se deja un
+   3 % de reserva. Tras la renovación del domingo, nueva línea desde (18-10 21:00, 0 %) hasta (19-10 13:00, 60 %).
+2. Si el uso semanal real va **por encima** de la línea: no se lanza nada nuevo; solo se fusiona lo terminado.
+   Si va >4 puntos por encima: se pausan los agentes (TaskStop; su trabajo queda en el worktree y en wip/*).
+3. Si va **por debajo**: se lanza lo siguiente de la cola (máx. 2 agentes; 3 tras la renovación).
+4. Si `five_hour` ≥ 0,95: no se lanza nada; se espera a su `resetsAt` (la siguiente tanda retoma).
+5. Lo que no quepa en el sábado se mueve al tramo del domingo; el MVP del lunes tiene prioridad sobre las
+   sugerencias 1 y 2 (escenarios y movimiento) si hay que recortar.
