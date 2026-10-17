@@ -5,16 +5,18 @@
 // origen; por fotograma solo se recoloca respecto al origen de la capa y se anima con el tiempo del proyecto.
 //
 // Escala: los vuelos van a escala real (alcance y apogeo en km); el humo y las piezas, exagerados en proporción al
-// alcance (≈2 % de él), para que se lean igual en un plano de país que en uno de región. El lanzamiento de Starship
-// se exagera ×35: el cohete mide ~4 km en el mapa y la separación queda a ~100 km de altura (la real, a ~70 km).
+// alcance (≈2 % de él), para que se lean igual en un plano de país que en uno de región. En el lanzamiento de Starship
+// (src/mision-starship.ts) la trayectoria es la real y los vehículos, la torre y la nube se exageran ×35 (con mínimos
+// en píxeles): el cohete mide ~4 km en el mapa.
 import type {CustomLayerInterface, Map as MapLibre} from 'maplibre-gl';
 import {MercatorCoordinate} from 'maplibre-gl';
 import * as THREE from 'three';
 import {
-  type Amenaza, cupulaDeHierro, type Efecto, FOCO_PARTICULAS, impacto, intercepcion, lanzamientoStarship, modeloTamir, PANTALLA,
+  type Amenaza, cupulaDeHierro, type Efecto, FOCO_PARTICULAS, impacto, intercepcion, modeloTamir, PANTALLA, RESOLUCION,
   trayectoriaBalistica, trayectoriaCrucero, trayectoriaInterceptor, vueloMisil,
 } from './efectos-ataque';
 import {POS_SOL} from './estelas';
+import {misionStarship} from './mision-starship';
 import {crearPieza} from './modelos3d';
 import type {ElemAtaque, LonLat} from './proyecto';
 
@@ -92,8 +94,10 @@ const construir = (e: ElemAtaque, ancla: MercatorCoordinate, metro: number): Efe
       break;
     }
     case 'lanzamiento': {
+      // Misión completa (src/mision-starship.ts): la traza sigue la Tierra real desde el origen con el rumbo al destino.
       const rumbo = (Math.atan2(D.x, D.y) * 180) / Math.PI;
-      efectos.push(lanzamientoStarship({en: O, escala: EXAGERACION_LANZAMIENTO * tam, inicio, rumbo}));
+      efectos.push(misionStarship({en: O, escala: EXAGERACION_LANZAMIENTO * tam, inicio, rumbo, fases: e.fases, regreso: e.regreso,
+        telemetria: e.telemetria, hitos: e.hitos, origen: e.origen, aMundo: (p) => local(ancla, metro, p)}));
       break;
     }
     case 'cupula': {
@@ -131,7 +135,7 @@ const construir = (e: ElemAtaque, ancla: MercatorCoordinate, metro: number): Efe
 
 /** Lo que obliga a reconstruir un ataque: su geometría y su tiempo (el color y la opacidad no). */
 const claveDe = (e: ElemAtaque) => JSON.stringify([e.id, e.modo, e.origen, e.destino, e.color, e.duracion, e.apogeoKm, e.paso,
-  e.defensa, e.cantidad, e.tamano, e.desde, e.modelo, e.pais]);
+  e.defensa, e.cantidad, e.tamano, e.desde, e.modelo, e.pais, e.fases, e.regreso, e.telemetria, e.hitos]);
 
 class CapaAtaques implements CustomLayerInterface {
   id = 'mm-ataques-3d';
@@ -212,6 +216,7 @@ class CapaAtaques implements CustomLayerInterface {
     // Primero la medida de la pantalla (foco de las partículas y proyección): los efectos la usan al animarse para
     // dar a la cabeza, la estela y los estallidos un tamaño mínimo en píxeles.
     if (primero) this.fijarFoco(primero);
+    RESOLUCION.value.set(this.gl!.drawingBufferWidth, this.gl!.drawingBufferHeight);
     PANTALLA.matriz.copy(this.camara.projectionMatrix);
     PANTALLA.activa = true;
     for (const [h, d] of activos) {

@@ -494,6 +494,7 @@ export const torreLanzamiento = () => {
   // (perfil que se estrecha hacia la punta), carril de apoyo amarillo y los topes de la punta.
   K.cajaR(g, claro, L + 3.4, L + 3.4, 7.5, cx, 0, 94.5);
   for (const [sx, sy] of esquinas) K.cilindro(g, m, 0.9, 0.9, 1.4, cx + (sx * (L + 3)) / 2, (sy * (L + 3)) / 2, 102, 14);
+  const brazos: THREE.Group[] = [];
   for (const s of [-1, 1]) {
     const brazo = new THREE.Group();
     // Perfil (y, z) del brazo extendido hacia −y; luego se gira para que salga hacia −x.
@@ -501,9 +502,12 @@ export const torreLanzamiento = () => {
     K.caja(brazo, K.std('#E2B52A', 0.5, 0.2), 0.6, 30, 0.25, s * -0.9, -18, 1.25);
     for (let k = 1; k < 8; k++) K.caja(brazo, m, 2.8, 0.25, 3.6 - k * 0.2, 0, -k * 4.2, -1.4 + k * 0.08);
     K.cajaR(brazo, m, 2.2, 2.4, 2.4, 0, -34.5, -1.0);
-    brazo.rotation.z = -Math.PI / 2 + s * 0.3;
+    // Abiertos hacia fuera (la punta se separa del eje del cohete): con apertura > 0 no cruzan la pila.
+    brazo.rotation.z = -Math.PI / 2 - s * 0.3;
     brazo.position.set(cx - L / 2 - 1.5, s * 4.5, 98);
+    brazo.userData.lado = s;
     g.add(brazo);
+    brazos.push(brazo);
   }
   // Brazo de la nave (quick disconnect) a ~117 m: viga con mangueras de propelente y la placa de conexión.
   K.cajaR(g, m, 15, 2.8, 2.6, cx - L / 2 - 7.5, 0, 117);
@@ -545,7 +549,8 @@ export const torreLanzamiento = () => {
     t.position.set(x, -48, 3.2);
     g.add(t);
   }
-  g.userData = {alto: 145, ancho: L};
+  // brazos: los dos palillos (rotation.z = −π/2 − lado · apertura; 0,3 abiertos, ~0,02 cerrados sobre el propulsor).
+  g.userData = {alto: 145, ancho: L, brazos, alturaBrazos: 98};
   return g;
 };
 

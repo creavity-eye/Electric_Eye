@@ -13,6 +13,8 @@ import * as THREE from 'three';
 import {iluminar} from './modelos3d';
 import {FUENTE_CIUDAD, PREFIJO_CIUDAD, type ZonaOculta} from './ciudad3d';
 import {claveHito, HITOS, normalHito as normal} from './hitos-registro';
+// Posición ajustada a OSM en tiempo de ejecución (src/hitos-ajuste.ts): la del registro si no hay ajuste.
+import {posicionHito, vigilarAjustes} from './hitos-ajuste';
 
 // El registro (posición, rumbo, altura y huella de cada monumento, alias y claveHito) vive en src/hitos-registro.ts,
 // sin dependencias de mapa ni de Three.js: lo comparten esta capa, el catálogo 3D (src/catalogo3d.ts) y el servidor.
@@ -67,7 +69,7 @@ export const prepararHitos = async (o: {hitos3d?: boolean; hitosFuera?: string[]
   await cargarMonumentos();
   const fuera = new Set((o.hitosFuera ?? []).map((k) => claveHito(k) ?? k));
   activos = hitosDisponibles().filter((k) => !fuera.has(k));
-  return activos.map((k) => ({en: HITOS[k].en, radio: HITOS[k].radio}));
+  return activos.map((k) => ({en: posicionHito(k), radio: HITOS[k].radio}));
 };
 
 // ── Capa Three.js ───────────────────────────────────────────────────────────────────
@@ -92,7 +94,31 @@ const contacto = () => {
   return m;
 };
 
-type Pieza = {raiz: THREE.Group; modelo: THREE.Object3D; escala: number};
+/**
+ * Halo del monumento: un charco de luz cálida en el suelo alrededor del pie (mezcla aditiva) que lo separa de la trama
+ * de edificios de alrededor; de noche, más fuerte (los focos que lo alumbran). Textura compartida.
+ */
+let texturaHalo: THREE.CanvasTexture | null = null;
+const halo = () => {
+  if (!texturaHalo) {
+    const cv = document.createElement('canvas');
+    cv.width = cv.height = 128;
+    const g = cv.getContext('2d')!;
+    const r = g.createRadialGradient(64, 64, 10, 64, 64, 64);
+    r.addColorStop(0, 'rgba(255,236,200,0.55)');
+    r.addColorStop(0.45, 'rgba(255,226,180,0.28)');
+    r.addColorStop(1, 'rgba(255,220,170,0)');
+    g.fillStyle = r;
+    g.fillRect(0, 0, 128, 128);
+    texturaHalo = new THREE.CanvasTexture(cv);
+  }
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({map: texturaHalo, transparent: true,
+    depthWrite: false, toneMapped: false, blending: THREE.AdditiveBlending, opacity: 0.6}));
+  m.renderOrder = -9;
+  return m;
+};
+
+type Pieza = {raiz: THREE.Group; modelo: THREE.Object3D; escala: number; halo: THREE.Mesh};
 
 class CapaHitos implements CustomLayerInterface {
   id = 'ee-hitos';
@@ -162,9 +188,12 @@ class CapaHitos implements CustomLayerInterface {
     const sombra = contacto();
     sombra.scale.setScalar((h.radio * 2.4) / escala);
     sombra.position.z = 0.02 / escala;
-    raiz.add(sombra, giro);
+    const luz = halo();
+    luz.scale.setScalar((h.radio * 3.4) / escala);
+    luz.position.z = 0.04 / escala;
+    raiz.add(sombra, luz, giro);
     this.escena.add(raiz);
-    p = {raiz, modelo, escala};
+    p = {raiz, modelo, escala, halo: luz};
     this.piezas.set(clave, p);
     return p;
   }
@@ -176,27 +205,31 @@ class CapaHitos implements CustomLayerInterface {
     const b = this.map.getBounds();
     const margen = 0.05;
     const vistos = activos.filter((k) => {
-      const [lon, lat] = HITOS[k].en;
+      const [lon, lat] = posicionHito(k);
       return lon > b.getWest() - margen && lon < b.getEast() + margen && lat > b.getSouth() - margen && lat < b.getNorth() + margen;
     });
     if (!vistos.length) return;
     this.alumbrar();
     // Como los edificios de OSM: brotan entre z13 y z14,2.
     const crecer = Math.min(1, Math.max(0.02, (z - 13) / 1.2));
-    const o = MercatorCoordinate.fromLngLat({lng: HITOS[vistos[0]].en[0], lat: HITOS[vistos[0]].en[1]}, 0);
+    const [lng0, lat0] = posicionHito(vistos[0]);
+    const o = MercatorCoordinate.fromLngLat({lng: lng0, lat: lat0}, 0);
     this.camara.projectionMatrix = new THREE.Matrix4().fromArray(Array.from(opciones.defaultProjectionData.mainMatrix))
       .multiply(new THREE.Matrix4().makeTranslation(o.x, o.y, 0).scale(new THREE.Vector3(1, -1, 1)));
     for (const k of vistos) {
       const p = this.pieza(k);
       if (!p) continue;
-      const [lng, lat] = HITOS[k].en;
-      // Sobre el terreno 3D si lo hay (Corcovado, Montmartre, Namsan).
-      const suelo = this.map.getTerrain() ? this.map.queryTerrainElevation({lng, lat}) ?? 0 : 0;
+      const [lng, lat] = posicionHito(k);
+      // Sobre el terreno 3D si lo hay (Corcovado, Montmartre, Namsan). Un modelo que trae su propia roca (incluyeTerreno,
+      // la Acrópolis) se hunde esa altura: su meseta queda a ras del relieve real del punto.
+      const suelo = this.map.getTerrain()
+        ? (this.map.queryTerrainElevation({lng, lat}) ?? 0) - (HITOS[k].incluyeTerreno ?? 0) * crecer : 0;
       const c = MercatorCoordinate.fromLngLat({lng, lat}, suelo);
       const m = c.meterInMercatorCoordinateUnits() * p.escala;
       p.raiz.position.set(c.x - o.x, -(c.y - o.y), c.z);
       p.raiz.scale.set(m, m, m * crecer);
       p.raiz.visible = true;
+      (p.halo.material as THREE.MeshBasicMaterial).opacity = deNoche ? 0.5 : 0.45;
     }
     this.renderer.resetState();
     this.renderer.render(this.escena, this.camara);
@@ -215,6 +248,7 @@ const capasHitos = new WeakMap<MapLibre, CapaHitos>();
  * fotograma (src/capas.ts, junto a las piezas 3D). Va debajo de las anotaciones de la pieza, encima de los edificios.
  */
 export const fijarHitos = (map: MapLibre) => {
+  vigilarAjustes(map); // auto-ajuste de hitos contra las teselas de OSM (también con solo el plano 2D)
   if (!activos.length || !map.getSource(FUENTE_CIUDAD)) return;
   let capa = capasHitos.get(map);
   if (!capa) {

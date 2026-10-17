@@ -366,11 +366,52 @@ const movilDe = (e, ctx) => {
   return {movil: pz.clave, tamanoMovil: e.tamanoMovil ?? 1, ...(pais ? {paisMovil: pais} : {})};
 };
 
+/**
+ * Fases de la misión de Starship (las mismas que src/mision-starship.ts, TIEMPOS_MISION): segundo de vídeo de cada
+ * una desde «desde». Se aceptan nombres sueltos o {fase, en}; una fase con «en» arrastra a las siguientes.
+ */
+const FASES_MISION = ['despegue', 'maxq', 'separacion', 'regreso', 'orbita', 'reingreso', 'amerizaje'];
+const TIEMPOS_MISION = {despegue: 2.2, maxq: 9, separacion: 17, regreso: 31, orbita: 36, reingreso: 44, amerizaje: 55};
+const COLA_MISION = {despegue: 12, maxq: 6, separacion: 8, regreso: 4, orbita: 6, reingreso: 9, amerizaje: 9};
+const SINONIMOS_FASE = {'max-q': 'maxq', 'separacion en caliente': 'separacion', 'captura': 'regreso', 'boostback': 'regreso',
+  'propulsor': 'regreso', 'seco': 'orbita', 'nave': 'orbita', 'plasma': 'reingreso', 'aterrizaje': 'amerizaje', 'final': 'amerizaje',
+  'flip': 'amerizaje', 'encendido': 'despegue', 'lanzamiento': 'despegue', 'ascenso': 'maxq'};
+export const planMision = (fases) => {
+  const norm = (x) => {
+    const k = limpiar(String(x)).replace(/[^a-z -]/g, '').trim();
+    return FASES_MISION.includes(k.replace(/[ -]/g, '')) ? k.replace(/[ -]/g, '') : SINONIMOS_FASE[k] ?? null;
+  };
+  const lista = (Array.isArray(fases) && fases.length ? fases : FASES_MISION).map((f) => {
+    const fase = norm(typeof f === 'string' ? f : f?.fase);
+    if (!fase) throw new Error(`Fase de misión desconocida: ${JSON.stringify(f)}. Usa ${FASES_MISION.join(', ')}.`);
+    return typeof f === 'object' && Number.isFinite(Number(f.en)) ? {fase, en: Number(f.en)} : fase;
+  });
+  const activas = new Set(lista.map((f) => (typeof f === 'string' ? f : f.fase)));
+  activas.add('despegue');
+  const en = {};
+  let desfase = 0;
+  let previo = -Infinity;
+  for (const f of FASES_MISION) {
+    const dado = lista.find((x) => typeof x === 'object' && x.fase === f)?.en;
+    if (Number.isFinite(dado)) desfase = dado - TIEMPOS_MISION[f];
+    en[f] = Math.max(f === 'despegue' ? 0.8 : previo + 1.5, TIEMPOS_MISION[f] + desfase);
+    if (f === 'regreso') en[f] = Math.max(en[f], en.separacion + 8);
+    previo = en[f];
+  }
+  const ultima = [...FASES_MISION].reverse().find((f) => activas.has(f));
+  return {fases: lista, en, fin: +(en[ultima] + COLA_MISION[ultima]).toFixed(1)};
+};
+
 export const completar = async (e, ctx = {p: {camara: [], estilo: 'atlas'}, avisos: [], creditos: [], notas: []}) => {
   const base = {id: randomUUID().slice(0, 8), desde: e.desde ?? 0, hasta: e.hasta ?? null, oculto: false};
   const atlas = (ctx.p.estilo ?? 'atlas') === 'atlas';
   const extrasFicha = (x) => ({...(x.rumbo != null ? {rumbo: Number(x.rumbo)} : {}),
     ...(x.bandera ? {bandera: resolverIso(x.bandera).iso} : {})});
+  // Misión de Starship como elemento propio: {tipo: 'lanzamiento', modelo: 'starship', origen, fases, regreso…}.
+  if (e.tipo === 'lanzamiento') {
+    const {modelo: _m, ...resto} = e;
+    e = {...resto, tipo: 'ataque', modo: 'lanzamiento'};
+  }
   switch (e.tipo) {
     case 'pais': {
       const r = resolverIso(e.pais ?? e.iso ?? e.nombre);
@@ -643,19 +684,23 @@ export const completar = async (e, ctx = {p: {camara: [], estilo: 'atlas'}, avis
       const origen = punto(e.origen ?? e.desde_lugar ?? e.plataforma, modo === 'impacto' ? destino : null);
       if (!destino && modo !== 'lanzamiento') throw new Error('Un ataque necesita "destino" (blanco: [lon, lat] o lugar).');
       if (!origen) throw new Error('Un ataque necesita "origen" (desde dónde sale: [lon, lat] o lugar).');
-      // Lanzamiento: el destino solo da el rumbo del ascenso; por defecto, al este.
-      const dest = destino ?? [origen[0] + 1, origen[1]];
+      // Lanzamiento: el destino solo da el rumbo de salida; por defecto, el de los vuelos desde Starbase (~97°).
+      const dest = destino ?? [origen[0] + 1, origen[1] - 0.12];
       const kmLon = 111.32 * Math.cos((origen[1] * Math.PI) / 180);
       const km = Math.hypot((dest[0] - origen[0]) * kmLon, (dest[1] - origen[1]) * 111.32);
-      // Vuelo por defecto: más largo cuanto más lejos (un Qassam a 20 km, ~5 s; un balístico a 1.500 km, ~12 s).
-      const duracion = e.duracion ?? (modo === 'lanzamiento' ? 30 : modo === 'impacto' ? 2 : Math.min(14, Math.max(4, 3 + km / 150)));
-      return {...base, tipo: 'ataque', nombre: e.nombre ?? `Ataque (${modo})`, modo, origen, destino: dest,
+      // Vuelo por defecto: más largo cuanto más lejos (un Qassam a 20 km, ~5 s; un balístico a 1.500 km, ~12 s). La misión
+      // de Starship dura hasta el final de su última fase.
+      const mision = modo === 'lanzamiento' ? planMision(e.fases) : null;
+      const duracion = e.duracion ?? (mision ? mision.fin : modo === 'impacto' ? 2 : Math.min(14, Math.max(4, 3 + km / 150)));
+      return {...base, tipo: 'ataque', nombre: e.nombre ?? (mision ? 'Misión Starship' : `Ataque (${modo})`), modo, origen, destino: dest,
         color: color(e.color ?? e.bando, BANDOS.bloque), duracion, tamano: e.tamano ?? 1, fundido: e.fundido ?? 0.5,
         ...(e.apogeoKm != null ? {apogeoKm: Number(e.apogeoKm)} : {}),
         ...(Array.isArray(e.paso) ? {paso: e.paso.map((q) => punto(q))} : {}),
         ...(e.defensa ? {defensa: punto(e.defensa)} : {}),
         ...(modo === 'cupula' ? {cantidad: Math.min(12, Math.max(1, Math.round(e.cantidad ?? 6)))} : {}),
-        ...(e.modelo ? proyectilDe(e, modo, ctx) : {})};
+        ...(mision ? {fases: mision.fases, regreso: e.regreso === 'amerizaje' ? 'amerizaje' : 'torre',
+          telemetria: e.telemetria !== false, hitos: e.hitos !== false} : {}),
+        ...(e.modelo && !mision ? proyectilDe(e, modo, ctx) : {})};
     }
     case 'leyenda':
       // Una sola por pieza: explica cada color con el «bando» de los países resaltados (overlay y epocas.ts).
@@ -669,6 +714,21 @@ export const completar = async (e, ctx = {p: {camara: [], estilo: 'atlas'}, avis
 const FORMATOS = {'16:9': [1920, 1080], '4K': [3840, 2160], '9:16': [1080, 1920], '4:5': [1080, 1350], '1:1': [1080, 1080], '4:3': [1440, 1080]};
 
 const proyectoActual = async () => (await orden('estado')).proyecto;
+/**
+ * Ajustes de hitos a OpenStreetMap que ha hecho el editor con las teselas reales (src/hitos-ajuste.ts): {ajustados:
+ * [{id, nombre, catalogo, osm, metros, por}], sin_coincidencia}. null si el editor no responde o es de otra versión.
+ */
+const ajustesHitosEditor = async () => {
+  try {
+    return (await orden('estado', {}, 20000)).ajustesHitos ?? null;
+  } catch {
+    return null;
+  }
+};
+const metrosEntre = (a, b) => {
+  const r = Math.PI / 180;
+  return Math.hypot((b[0] - a[0]) * r * Math.cos(((a[1] + b[1]) / 2) * r), (b[1] - a[1]) * r) * 6371008.8;
+};
 const cargar = (proyecto) => orden('cargar', {proyecto});
 const texto = (t) => ({content: [{type: 'text', text: typeof t === 'string' ? t : JSON.stringify(t, null, 2)}]});
 
@@ -697,10 +757,15 @@ const servidor = new McpServer({name: 'electric-eye', version: '1.0.0'}, {
 
 const elemento = z.object({
   tipo: z.enum(['pais', 'territorio', 'frente', 'ficha', 'hilera', 'lider', 'emblema', 'pin', 'ruta', 'texto', 'zona', 'titulo', 'columna',
-    'recorte', 'grafico', 'foco', 'trafico', 'situacion', 'cifra', 'apagon', 'capa', 'leyenda', 'ataque', 'modelo']),
+    'recorte', 'grafico', 'foco', 'trafico', 'situacion', 'cifra', 'apagon', 'capa', 'leyenda', 'ataque', 'lanzamiento', 'modelo']),
 }).passthrough().describe('Elemento. Campos según tipo (ver guia_de_direccion). Lugares por nombre ("lugar") o [lon, lat] ("en"). ' +
   'ataque: modo balistico|crucero|interceptado|impacto|lanzamiento|cupula, origen y destino ([lon, lat] o lugar), color/bando ' +
   'del que dispara, duracion (s de vuelo), opcionales apogeoKm, paso (crucero), defensa (interceptado, cupula), cantidad (cupula). ' +
+  'lanzamiento (misión de Starship completa, o ataque con modo lanzamiento): modelo "starship", origen (plataforma; Starbase ' +
+  '[-97.157, 25.997]), destino opcional (sólo el rumbo de salida; por defecto ~97°, el de los vuelos de prueba), desde, ' +
+  'fases (por defecto todas: despegue, maxq, separacion, regreso, orbita, reingreso, amerizaje; cada una puede ser {fase, en} ' +
+  'con su segundo de vídeo desde "desde"), regreso "torre" (captura con los palillos) o "amerizaje" (en el golfo, con explosión), ' +
+  'telemetria (velocidad, altitud y reloj T+, sí por defecto), hitos (traza punteada con MECO, separación, SECO…, sí). ' +
   'leyenda (sin más campos que desde): explica cada color con el "bando" de cada país resaltado; ponla siempre que haya colores. ' +
   'modelo: pieza 3D del catálogo (buscar_modelos_3d): modelo (clave o nombre: "f-35i", "kheibar", "type-055", "burj-khalifa"), ' +
   'pais (ISO-3 o nombre: la pintura del arsenal de ese país), en o lugar (un monumento sin ellos va a su sitio real), rumbo, ' +
@@ -894,7 +959,8 @@ servidor.registerTool('ciudad', {
   if (estilo) p.estilo = estilo;
   const superpone = p.estilo !== 'calles' && p.estilo !== 'satelite';
   // 2D: el plano. 3D: el plano (transición y nombres) y la ciudad 3D. Pedir 2D apaga la 3D que hubiera.
-  const opciones = {...(superpone ? {ciudad: true} : {}), ciudad3d: tres, ...(tres && noche != null ? {ciudadNoche: noche} : {})};
+  const opciones = {...(superpone ? {ciudad: true} : {}), ciudad3d: tres, ...(tres && noche != null ? {ciudadNoche: noche} : {}),
+    ...(c.aspecto ? {ciudadAspecto: c.aspecto} : {})}; // paleta regional de la ciudad 3D (src/ciudad3d.ts)
   Object.assign(p.opciones, opciones);
   if (usaOsm(p)) creditoOsm(p);
   const e = tres ? c.encuadre3d ?? {centro: c.centro, zoom: 15, rumbo: c.rumbo, inclinacion: 60, foco: null} : c;
@@ -928,7 +994,8 @@ servidor.registerTool('ciudad', {
       (p.opciones.ciudadNoche ? '; de noche' : '')} : {}),
     poblacion: poblacionTexto(c.poblacion),
     hitos: c.hitos.map((h) => ({nombre: h.nombre, en: h.en, modelo: h.modelo, ...(h.altura_m ? {altura_m: h.altura_m} : {}),
-      incertidumbre_m: h.inc_m, ...(h.clave3d ? {registro_3d: h.clave3d} : {})})),
+      incertidumbre_m: h.inc_m, ...(h.clave3d ? {registro_3d: h.clave3d} : {}),
+      ...(h.verificacion ? {verificado: `${h.verificacion.estado}: ${h.verificacion.fuente}`} : {})})),
     rios: c.rios.map((r) => ({nombre: r.nombre, en: r.en})),
     puentes: c.puentes.map((b) => ({nombre: b.nombre, en: b.en, incertidumbre_m: b.inc_m})),
     ...(c.aviso_coordenadas ? {aviso_coordenadas: c.aviso_coordenadas} : {}),
@@ -937,7 +1004,8 @@ servidor.registerTool('ciudad', {
     ...(notas.length ? {notas} : {}), ...(avisos.length ? {avisos} : {}),
     recuerda: 'Calles, ríos y edificios salen solos con sus nombres: no los repitas con textos. Los hitos que cuente la ' +
       'historia, con pin en su [lon, lat] (con registro_3d, en 3D ya sale el monumento: no le pongas otro modelo). ' +
-      'La población solo con su año y margen. Las coordenadas son de referencia, con su incertidumbre en metros.',
+      'La población solo con su año y margen. Las coordenadas son de referencia, con su incertidumbre en metros; con las ' +
+      'teselas reales el editor ajusta cada hito a su sitio de OSM y revisar_proyecto dice cuáles movió y cuánto.',
   });
 });
 
@@ -1162,7 +1230,8 @@ servidor.registerTool('anadir_elementos', {
     'trafico (muchos barcos 3D por un corredor), situacion (globo pequeño en una esquina), apagon (estilo luces), cifra ' +
     '(solo con cifras del usuario), recortes de archivo (foto en marco: ruta o url), gráficos de barras y capas temáticas ' +
     '(capa: id del catálogo, como en anadir_capa), ataques 3D (ataque: misil balístico o de crucero con estela, interceptado, ' +
-    'impacto, lanzamiento de Starship, salva contra la Cúpula de Hierro). Colores: hex o ' +
+    'impacto, salva contra la Cúpula de Hierro) y misiones de Starship (lanzamiento: despegue, Max-Q, separación, regreso del ' +
+    'propulsor, órbita, reingreso y amerizaje en el Índico, con fases y tiempos configurables). Colores: hex o ' +
     'bando (adversario, aliado, bloque, neutro, neutral). Devuelve los id.',
   inputSchema: {elementos: z.array(elemento).min(1)},
 }, async ({elementos}) => {
@@ -1797,9 +1866,21 @@ const rotulosChocan = (p, a, b) => {
   return null;
 };
 
-export const revisarProyecto = (p) => {
+export const revisarProyecto = (p, ajustesHitos = null) => {
   const fallos = [];
   const els = (p.elementos ?? []).filter((e) => !e.oculto);
+  // Hitos que el editor ha encontrado en OSM en otro sitio (src/hitos-ajuste.ts): un pin que sigue en el punto del
+  // catálogo cae fuera del edificio.
+  for (const a of ajustesHitos?.ajustados ?? []) {
+    if (!(a.metros >= 40)) continue;
+    for (const e of els) {
+      if (e.tipo !== 'pin' || !Array.isArray(e.en)) continue;
+      if (metrosEntre(e.en, a.catalogo) < 40 && metrosEntre(e.en, a.osm) > 40) {
+        fallos.push(`«${e.nombre ?? e.texto ?? 'pin'}»: está en el punto del catálogo de ${a.nombre}, pero en OpenStreetMap ` +
+          `está a ${a.metros} m (${a.por}): muévelo a [${a.osm.map((x) => +x.toFixed(6)).join(', ')}] con editar_elemento.`);
+      }
+    }
+  }
   // Plano de ciudad, ciudad 3D o estilo calles: datos de OpenStreetMap (ODbL), que piden atribución en la imagen.
   if (usaOsm(p)) {
     if (!/openstreetmap/i.test(p.fuente ?? '')) fallos.push('El mapa usa calles de OpenStreetMap: añade «© OpenStreetMap contributors» a la línea de fuente (configurar_estilo({fuente})).');
@@ -1817,6 +1898,10 @@ export const revisarProyecto = (p) => {
     if (e.tipo === 'ataque') {
       // Un ataque se cuenta en su segundo: si el vuelo se sale de la pieza no se ve llegar.
       const fin = (e.desde ?? 0) + (e.duracion ?? 0) + (e.modo === 'lanzamiento' ? 0 : 1);
+      if (e.modo === 'lanzamiento' && (e.fases?.length ? e.fases : FASES_MISION).some((f) => ['reingreso', 'amerizaje'].includes(typeof f === 'string' ? f : f?.fase)) &&
+        !(p.camara ?? []).some((k) => k.centro && Math.abs(k.centro[0] - e.origen[0]) > 40)) {
+        fallos.push(`${n}: la misión llega al reingreso y al amerizaje (en el Índico si sale de Starbase) pero ningún plano va allí: pon un corte de cámara sobre el amerizaje o quita esas fases.`);
+      }
       if (Number.isFinite(p.duracion) && fin > p.duracion) {
         fallos.push(`${n}: el ataque termina en ${fin.toFixed(1)} s y la pieza dura ${p.duracion} s: no se ve llegar (adelanta "desde" o acorta "duracion").`);
       }
@@ -2367,12 +2452,16 @@ servidor.registerTool('revisar_proyecto', {
     'baja. El usuario no debe ver ningún fallo.',
 }, async () => {
   const p = await proyectoActual();
-  const fallos = [...revisarProyecto(p), ...revisarPlan(planEscrito, p)];
+  const ajustes = await ajustesHitosEditor();
+  const fallos = [...revisarProyecto(p, ajustes), ...revisarPlan(planEscrito, p)];
   const ev = evaluarDireccion(p, {plan: planEscrito, fallos});
   const direccion = {total: ev.total, puntuacion: ev.puntuacion, lo_que_mas_baja: ev.problemas.slice(0, 3)
     .map((x) => `[${x.criterio}] ${x.problema} → ${x.cambio}`)};
-  return texto(fallos.length ? {fallos, que_hacer: 'Corrige cada uno (editar_elemento / borrar_elementos) y vuelve a revisar.', direccion}
-    : {resultado: 'Sin fallos.', direccion});
+  // Informativo (no es un fallo): hitos y monumentos colocados en su sitio de OSM por el auto-ajuste, y cuánto se movieron.
+  const hitos = ajustes?.ajustados?.length ? {hitos_ajustados_osm: ajustes.ajustados.map((a) =>
+    `${a.nombre}: ${a.metros} m (${a.por}${a.origen === 'cache' ? ', de la caché' : ''})`)} : {};
+  return texto(fallos.length ? {fallos, que_hacer: 'Corrige cada uno (editar_elemento / borrar_elementos) y vuelve a revisar.', direccion, ...hitos}
+    : {resultado: 'Sin fallos.', direccion, ...hitos});
 });
 
 servidor.registerTool('revisar_video', {
@@ -2442,7 +2531,7 @@ servidor.registerTool('revisar_video', {
     ];
     try {
       const p = await proyectoActual();
-      const fallosP = revisarProyecto(p);
+      const fallosP = revisarProyecto(p, await ajustesHitosEditor());
       pendientes.push(...fallosP, ...revisarPlan(planEscrito, p));
       const ev = evaluarDireccion(p, {plan: planEscrito, fallos: fallosP, calidad: cal});
       // Los 3 más graves: los del director (ve lo que el código no) por delante a igual gravedad.
