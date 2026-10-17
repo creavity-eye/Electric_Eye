@@ -11,6 +11,7 @@ import {ANCLAS_PAIS, CORTOS_ES, ESPACIADO_PAIS, filtroSinOcultos, tamanoPaisPx} 
 import {fijarModelos, liberarCara, modeloPara, tamanoDe, type Modelo3d} from './modelos3d';
 import {fijarHitos} from './hitos3d';
 import {fijarArboles} from './arboles3d';
+import {fijarEdificios3d} from './ciudad-edificios3d';
 import {fijarVida} from './ciudad-vida3d';
 import {type Ataque3d, fijarAtaques} from './capa-ataques';
 import {aplicarTematicas, olvidarTematicas} from './tematicas';
@@ -2148,6 +2149,7 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
   if (map.getSource('mm-pins')) medir('ae.fijarModelos', () => fijarModelos(map, modelos, t));
   if (map.getSource('mm-pins')) medir('ae.fijarAtaques', () => fijarAtaques(map, ataques3d, t));
   // Monumentos 3D de la ciudad real (solo si el estilo lleva ciudad 3D; src/hitos3d.ts).
+  medir('ae.fijarEdificios3d', () => fijarEdificios3d(map)); // edificios a escala de calle, antes que árboles y monumentos
   medir('ae.fijarArboles', () => fijarArboles(map)); // antes que los monumentos: ellos van encima
   medir('ae.fijarVida', () => fijarVida(map, t)); // tráfico, calzada, agua… (src/ciudad-vida3d.ts), con el tiempo del vídeo
   medir('ae.fijarHitos', () => fijarHitos(map));

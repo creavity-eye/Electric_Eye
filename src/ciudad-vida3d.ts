@@ -22,7 +22,7 @@
 import type {CustomLayerInterface, Map as MapLibre, MapGeoJSONFeature} from 'maplibre-gl';
 import {MercatorCoordinate} from 'maplibre-gl';
 import * as THREE from 'three';
-import {SOL_AZIMUT, SOMBRA_POR_ALTURA} from './estelas';
+import {solCiudad} from './sol-ciudad';
 import {FUENTE_CIUDAD, PREFIJO_CIUDAD} from './ciudad3d';
 import * as P from './ciudad-vida-piezas';
 
@@ -1080,8 +1080,8 @@ class Vida {
     this.halos.frustumCulled = false;
     this.grupoVida.add(this.halos);
     for (const m of [this.sueloMalla, this.aguaMalla, this.calzadaMalla]) m.frustumCulled = false;
-    const az = (SOL_AZIMUT * Math.PI) / 180;
-    const el = Math.PI / 2 - Math.atan(SOMBRA_POR_ALTURA);
+    const az = (solCiudad.azimut * Math.PI) / 180;
+    const el = (solCiudad.elevacion * Math.PI) / 180;
     this.sol.position.set(Math.sin(az) * Math.cos(el), Math.cos(az) * Math.cos(el), Math.sin(el));
     this.grupoVida.add(this.sol, this.sol.target, this.cielo);
     this.reconfigurar();
@@ -1138,8 +1138,9 @@ class Vida {
     const fach = this.paris ? ['#D8CDB8', '#EFE7D8'] : config.aspecto === 'mediterranea' ? ['#D9B795', '#EBDDC4'] : ['#BFB5A8', '#E3DDD3'];
     a.uniforms.uFachadaA.value.set(fach[0]);
     a.uniforms.uFachadaB.value.set(fach[1]);
-    const az = (SOL_AZIMUT * Math.PI) / 180;
-    const el = Math.PI / 2 - Math.atan(SOMBRA_POR_ALTURA);
+    const az = (solCiudad.azimut * Math.PI) / 180;
+    const el = (solCiudad.elevacion * Math.PI) / 180;
+    this.sol.position.set(Math.sin(az) * Math.cos(el), Math.cos(az) * Math.cos(el), Math.sin(el));
     a.uniforms.uSol.value.set(Math.sin(az) * Math.cos(el), Math.cos(az) * Math.cos(el), Math.sin(el));
     (this.luminarias.material as THREE.MeshBasicMaterial).color.set(noche ? '#FFE2B0' : '#A9A79F');
     (this.sombras.material as THREE.MeshBasicMaterial).opacity = noche ? 0.3 : 0.6;
@@ -1954,7 +1955,7 @@ class Vida {
     const m = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), e = new THREE.Vector3(1, 1, 1);
     const eje = new THREE.Vector3(0, 0, 1);
     const p = [0, 0, 0, 0];
-    const sombraAz = ((SOL_AZIMUT + 180) * Math.PI) / 180;
+    const sombraAz = ((solCiudad.azimut + 180) * Math.PI) / 180;
     const [sdx, sdy] = [Math.sin(sombraAz) * 0.35, Math.cos(sombraAz) * 0.35];
     let [nc, nt, nb, ns, nh, nhz] = [0, 0, 0, 0, this.nHalosFijos, 0];
     let [lc, lt, lb] = [0, 0, 0];

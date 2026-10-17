@@ -10,6 +10,7 @@ import {ALTO_REFERENCIA, anchoReferencia} from './camara';
 import {integrarCiudad, type ParamsCiudad} from './ciudad2d';
 import {arbolesDeAspecto, capasCiudad3d, FUENTE_CIUDAD, fuenteCiudad, luzCiudad} from './ciudad3d';
 import {configurarArboles} from './arboles3d';
+import {configurarEdificios} from './ciudad-edificios3d';
 import {configurarVida} from './ciudad-vida3d';
 import {prepararHitos} from './hitos3d';
 
@@ -1030,8 +1031,13 @@ export const construirEstilo = async (id: EstiloId, o: OpcionesEstilo, preset?: 
   if (o.ciudad3d) {
     sources[FUENTE_CIUDAD] = fuenteCiudad();
     const ocultas = await prepararHitos({hitos3d: o.hitos3d, hitosFuera: o.hitosFuera, noche: nocheCiudad});
-    capasCiudad = capasCiudad3d({tierra: c.tierra, agua: c.lago, noche: nocheCiudad, ocultas, aspecto: o.ciudadAspecto});
+    capasCiudad = capasCiudad3d({tierra: c.tierra, agua: c.lago, noche: nocheCiudad, ocultas, aspecto: o.ciudadAspecto,
+      edificios3d: !o.terreno3d});
     // Árboles de parques y avenidas (src/arboles3d.ts), con la densidad y los verdes del aspecto de la ciudad.
+    // Edificios Three.js a escala de calle (src/ciudad-edificios3d.ts): sombras reales, fachadas y cubiertas con forma.
+    // Antes que árboles y vida de calle: fija el sol que comparten (src/sol-ciudad.ts).
+    configurarEdificios({activo: !o.terreno3d, noche: nocheCiudad, aspecto: o.ciudadAspecto, ocultas,
+      hora: o.ciudadHora, horaDorada: o.ciudadHoraDorada});
     configurarArboles({activo: o.arboles3d !== false, noche: nocheCiudad, aspecto: o.ciudadAspecto, ...arbolesDeAspecto(o.ciudadAspecto)});
     // Vida de calle y suelo a escala de calle (src/ciudad-vida3d.ts): tráfico, calzada, agua, peatones…
     configurarVida({activo: o.vida3d !== false, noche: nocheCiudad, aspecto: o.ciudadAspecto ?? 'europa', tierra: c.tierra, agua: c.lago,
@@ -1040,6 +1046,7 @@ export const construirEstilo = async (id: EstiloId, o: OpcionesEstilo, preset?: 
     await prepararHitos({hitos3d: false});
     configurarArboles({activo: false});
     configurarVida({activo: false});
+    configurarEdificios({activo: false, noche: false});
   }
 
   const capas = [

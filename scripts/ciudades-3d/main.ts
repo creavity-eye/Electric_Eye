@@ -21,6 +21,7 @@ import {OPCIONES_DE_ESTILO, OPCIONES_POR_DEFECTO, type OpcionesEstilo} from '../
 import {FUENTE_CIUDAD, prepararCiudad3d} from '../../src/ciudad3d';
 import {fijarHitos, HITOS, registrarMonumentos} from '../../src/hitos3d';
 import {fijarArboles} from '../../src/arboles3d';
+import {capaEdificios, fijarEdificios3d} from '../../src/ciudad-edificios3d';
 import {depurarCamara, depurarVida, estadoVida, fijarVida} from '../../src/ciudad-vida3d';
 import {registrarImagenes} from '../../src/capas';
 import {componerMapa} from '../../src/overlay';
@@ -274,9 +275,13 @@ const camaras: Record<string, {center: [number, number]; zoom: number; pitch: nu
   paris: {center: [2.2955, 48.8566], zoom: 16.2, pitch: 62, bearing: -38},
   'paris-alto': {center: [2.2985, 48.8545], zoom: 14.2, pitch: 55, bearing: -25},
   'paris-calle': {center: [2.2985, 48.8590], zoom: 17.2, pitch: 64, bearing: 15},
+  // Primer plano del mismo encuadre del usuario (z16,5) y una calle haussmanniana de cerca.
+  'paris-cerca': {center: [2.2985, 48.8590], zoom: 16.5, pitch: 60, bearing: -20},
+  'paris-manzanas': {center: [2.3005, 48.8575], zoom: 17.4, pitch: 65, bearing: 40},
+  'nueva-york-cerca': {center: [-73.9880, 40.7470], zoom: 16.6, pitch: 62, bearing: 60},
   // Florencia: el Duomo, el Arno y el Ponte Vecchio con el mismo zoom, rumbo e inclinación.
   florencia: {center: [11.2545, 43.7705], zoom: 15, pitch: 60, bearing: -20},
-  'florencia-cerca': {center: [11.2540, 43.7695], zoom: 16.4, pitch: 62, bearing: 20},
+  'florencia-cerca': {center: [11.2540, 43.7695], zoom: 16.5, pitch: 62, bearing: 20},
   // Vida de calle (src/ciudad-vida3d.ts): un cruce y el Sena de cerca, y el Arno en el Ponte Vecchio.
   'vida-cerca': {center: [2.2912, 48.8562], zoom: 16.5, pitch: 60, bearing: 35},
   'vida-florencia': {center: [11.2530, 43.7683], zoom: 16.5, pitch: 60, bearing: -30},
@@ -287,6 +292,8 @@ const vistaPorDefecto = ciudad === 'paris' ? 'usuario' : ciudad === 'florencia' 
 const ASPECTO_BANCO: Record<string, string> = {paris: 'paris', florencia: 'mediterranea', 'nueva-york': 'norteamerica'};
 const opciones: OpcionesEstilo = {...OPCIONES_POR_DEFECTO, ...OPCIONES_DE_ESTILO.atlas, ciudad3d: true, ciudadNoche: noche,
   ciudadAspecto: q.get('aspecto') ?? ASPECTO_BANCO[ciudad], ...(q.get('arboles') === '0' ? {arboles3d: false} : {}),
+  // Sol: ?hora=16 (hora solar) o ?dorada=1 (hora dorada).
+  ...(q.get('hora') ? {ciudadHora: Number(q.get('hora'))} : {}), ...(q.get('dorada') === '1' ? {ciudadHoraDorada: true} : {}),
   ...(q.get('vida') === '0' ? {vida3d: false} : {})};
 const estilo = await construirEstilo('atlas', opciones);
 estilo.sources[FUENTE_CIUDAD] = {type: 'vector', tiles: ['sintetico://{z}/{x}/{y}'], minzoom: 0, maxzoom: 14,
@@ -297,12 +304,15 @@ const map = new maplibregl.Map({
 });
 map.setVerticalFieldOfView(CAMPO_VERTICAL);
 window.mapa = map; // para depurar desde la consola
+(window as unknown as {informeEdificios: () => unknown}).informeEdificios = () => capaEdificios(map)?.informe;
+(window as unknown as {capaEdificios: () => unknown}).capaEdificios = () => capaEdificios(map);
 (window as unknown as {depurarCamara: () => unknown}).depurarCamara = () => depurarCamara(map);
 registrarImagenes(map); // las del editor (punto de ciudad…): comprueba que conviven con las fachadas de noche
 prepararCiudad3d(map);
 /** Tiempo del vídeo (s) para la vida de la ciudad: ?t=12.5 (por defecto 0). */
 const tiempo = Number(q.get('t') ?? 0);
 map.on('styledata', () => {
+  fijarEdificios3d(map);
   fijarArboles(map);
   fijarVida(map, tiempo);
   fijarHitos(map);
@@ -332,6 +342,7 @@ const ponerOptica = () => {
 };
 
 map.once('idle', () => {
+  fijarEdificios3d(map);
   fijarArboles(map);
   fijarVida(map, tiempo);
   fijarHitos(map);
@@ -352,6 +363,8 @@ map.once('idle', () => {
         return Math.hypot((lon - LON_ESB) * KM_LON, (lat - LAT_ESB) * KM_LAT) < 50;
       }).length,
       hide3dVisibles: map.queryRenderedFeatures({layers: ['ee-ciudad-edificios']}).filter((f) => f.properties.hide_3d).length,
+      // Edificios Three.js (src/ciudad-edificios3d.ts): teselas, edificios, triángulos y tiempos del último fotograma.
+      edificios3d: capaEdificios(map)?.informe,
       vida: {...estadoVida},
       teselasVida: q.get('depurar') ? depurarVida(map) : undefined,
     };

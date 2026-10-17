@@ -18,7 +18,7 @@ import type {CustomLayerInterface, GeoJSONFeature, Map as MapLibre} from 'maplib
 import {MercatorCoordinate} from 'maplibre-gl';
 import * as THREE from 'three';
 import {mergeGeometries, mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js';
-import {SOL_AZIMUT, SOMBRA_POR_ALTURA} from './estelas';
+import {solCiudad} from './sol-ciudad';
 import {FUENTE_CIUDAD, PREFIJO_CIUDAD} from './ciudad3d';
 import {geoAlcorque} from './ciudad-vida-piezas';
 
@@ -323,9 +323,9 @@ class CapaArboles implements CustomLayerInterface {
       m.frustumCulled = false;
       this.raiz.add(m);
     }
-    // Sol de la ciudad (ancla mapa, src/ciudad3d.ts luzCiudad): azimut 135°, a 29° del cénit.
-    const az = (SOL_AZIMUT * Math.PI) / 180;
-    const el = Math.PI / 2 - Math.atan(SOMBRA_POR_ALTURA);
+    // Sol de la ciudad (src/sol-ciudad.ts, el de los edificios): se vuelve a leer en reconfigurar().
+    const az = (solCiudad.azimut * Math.PI) / 180;
+    const el = (solCiudad.elevacion * Math.PI) / 180;
     this.sol.position.set(Math.sin(az) * Math.cos(el), Math.cos(az) * Math.cos(el), Math.sin(el));
     this.raiz.add(this.sol, this.sol.target, this.cielo);
     this.escena.add(this.raiz);
@@ -333,6 +333,10 @@ class CapaArboles implements CustomLayerInterface {
   }
 
   reconfigurar() {
+    {
+      const az = (solCiudad.azimut * Math.PI) / 180, el = (solCiudad.elevacion * Math.PI) / 180;
+      this.sol.position.set(Math.sin(az) * Math.cos(el), Math.cos(az) * Math.cos(el), Math.sin(el));
+    }
     this.sol.intensity = config.noche ? 0.25 : 2.3;
     this.cielo.intensity = config.noche ? 0.35 : 1.15;
     this.cielo.color.set(config.noche ? '#3A4870' : '#EEF3FF');
@@ -498,13 +502,13 @@ class CapaArboles implements CustomLayerInterface {
     }
     // Sombra de los edificios sobre las copas: si al ir hacia el sol algún edificio pasa por encima del rayo que sale de
     // la copa (sube 1/0,55 m por metro), la copa queda en sombra.
-    const az = (SOL_AZIMUT * Math.PI) / 180;
+    const az = (solCiudad.azimut * Math.PI) / 180;
     const [sx, sy] = [Math.sin(az), Math.cos(az)];
     for (const a of arboles) {
       const zc = a.h - a.r * 0.9;
       for (let d = 3; d < 80; d += 4) {
         const hb = edificios.altura(a.x + sx * d, a.y + sy * d);
-        if (hb > zc + d / SOMBRA_POR_ALTURA) {
+        if (hb > zc + d / solCiudad.porAltura) {
           a.sombra = 0.6;
           break;
         }
@@ -521,7 +525,7 @@ class CapaArboles implements CustomLayerInterface {
     const e = new THREE.Vector3();
     const eje = new THREE.Vector3(0, 0, 1);
     const color = new THREE.Color();
-    const sombraAz = ((SOL_AZIMUT + 180) * Math.PI) / 180;
+    const sombraAz = ((solCiudad.azimut + 180) * Math.PI) / 180;
     const [dx, dy] = [Math.sin(sombraAz), Math.cos(sombraAz)];
     const qSombra = new THREE.Quaternion().setFromAxisAngle(eje, Math.atan2(dy, dx) - Math.PI / 2);
     const verdes = config.verdes.map((c) => new THREE.Color(c));
@@ -567,8 +571,8 @@ class CapaArboles implements CustomLayerInterface {
       }
       malla.setMatrixAt(k, m);
       // Sombra de la copa, desplazada y alargada hacia donde cae, y la de contacto al pie.
-      const d = zc * SOMBRA_POR_ALTURA;
-      const largo = rx * 2.1 + rz * 2 * SOMBRA_POR_ALTURA * 0.9;
+      const d = zc * solCiudad.porAltura;
+      const largo = rx * 2.1 + rz * 2 * solCiudad.porAltura * 0.9;
       m.compose(v.set(a.x + dx * d, a.y + dy * d, 0.2), qSombra, e.set(rx * 2.2, largo, 1));
       this.sombras.setMatrixAt(ns++, m);
       m.compose(v.set(a.x, a.y, 0.22), q, e.set(rx * 0.9, rx * 0.9, 1));

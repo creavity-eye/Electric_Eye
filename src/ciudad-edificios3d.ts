@@ -1,0 +1,1033 @@
+// Edificios de la ciudad 3D con Three.js (capa a medida de MapLibre): a escala de calle sustituye a las extrusiones
+// planas de src/ciudad3d.ts, que siguen por debajo para lo lejano; el relevo es un fundido por zoom (RELEVO_EDIFICIOS,
+// z 14,3–14,7: ellas se desvanecen y estos entran por tramas), igual en cada fotograma. Lee los edificios de
+// las teselas de OpenMapTiles ya cargadas por MapLibre (capa building: render_height, render_min_height, hide_3d,
+// colour) y construye por tesela una malla fusionada (src/edificios-geometria.ts) con:
+//   · sombras reales: un sol direccional con mapa de sombras PCF suave, ajustado al encuadre (la cámara de sombra cubre
+//     solo el suelo visible, encajada a la rejilla de texeles para que no tiemble al mover la cámara): los edificios se
+//     sombrean entre sí y sobre la calle (un plano de sombra transparente sobre el suelo de MapLibre);
+//   · hora del día (posición solar real para la latitud) y «hora dorada»; de noche, sin sol y con ventanas encendidas;
+//   · fachadas procedurales en el sombreador (sin texturas): ventanas por planta con marco, vidrio que refleja el cielo
+//     (Fresnel), cortinas y luz encendida o apagada, persianas, balcones de forja, impostas y cornisa, planta baja con
+//     escaparates, rótulos y portales; ladrillo, muro cortina y hormigón; teja, zinc con buhardillas, pizarra y grava.
+//     El dibujo se funde con su tono medio cuando el vano mide menos de unos píxeles (sin centelleo al alejarse);
+//   · oclusión ambiental horneada (pie de fachada, esquinas interiores) y halo de contacto en el suelo.
+// Determinista para el vídeo: todo sale del id de OSM y de la cámara del fotograma; mientras falte alguna tesela por
+// construir, la capa mantiene el mapa «sucio» (MapLibre no da 'idle' y el render espera), así que ningún fotograma
+// grabado sale a medias ni con detalles que aparezcan a mitad de plano. Sin EffectComposer: un solo render de Three.js.
+// Datos © OpenStreetMap contributors · OpenMapTiles · OpenFreeMap.
+import type {CustomLayerInterface, Map as MapLibre} from 'maplibre-gl';
+import {MercatorCoordinate} from 'maplibre-gl';
+import * as THREE from 'three';
+import {FUENTE_CIUDAD, PREFIJO_CIUDAD, RELEVO_EDIFICIOS, type ZonaOculta} from './ciudad3d';
+import {fijarSolCiudad} from './sol-ciudad';
+import {construirTesela, type AspectoEdificios, type EntradaEdificio, type EntradaTesela, type SalidaTesela} from './edificios-geometria';
+
+/** Zoom a partir del cual estos edificios empiezan a sustituir a las extrusiones de MapLibre (fundido hasta RELEVO[1]). */
+export const ZOOM_EDIFICIOS_3D = RELEVO_EDIFICIOS[0];
+
+// ── Configuración (la fija construirEstilo, src/estilos.ts) ─────────────────────────
+export type ConfigEdificios = {
+  activo: boolean;
+  noche: boolean;
+  aspecto?: string;
+  ocultas?: ZonaOculta[];
+  /** Hora solar local (0–24). Sin ella, el sol de media tarde de SOL_POR_DEFECTO. */
+  hora?: number;
+  /** Sol bajo de última hora de la tarde, cálido, con sombras largas. */
+  horaDorada?: boolean;
+  /** Latitud aproximada (para la posición del sol a una hora); la capa la afina con la del encuadre. */
+  lat?: number;
+};
+let config: ConfigEdificios = {activo: false, noche: false};
+let version = 0;
+const capas = new Set<CapaEdificios>();
+export const configurarEdificios = (c: ConfigEdificios) => {
+  const antes = JSON.stringify({a: config.aspecto, o: config.ocultas, n: config.noche});
+  config = {...c};
+  // El sol que comparten árboles y vida de calle (src/sol-ciudad.ts); la capa lo afina con la latitud del encuadre.
+  fijarSolCiudad(...solCiudad(c.lat ?? 45).valores);
+  // La geometría depende del aspecto y de las zonas ocultas; la luz se recalcula sola en cada fotograma.
+  if (antes !== JSON.stringify({a: config.aspecto, o: config.ocultas, n: config.noche})) version++;
+  for (const capa of capas) capa.repintar();
+};
+
+const ASPECTOS: AspectoEdificios[] = ['paris', 'europa', 'mediterranea', 'norteamerica', 'asia', 'arido', 'tropical'];
+const aspecto = (): AspectoEdificios => (ASPECTOS.includes(config.aspecto as AspectoEdificios) ? config.aspecto as AspectoEdificios : 'europa');
+
+// ── Sol ─────────────────────────────────────────────────────────────────────────────
+type Sol = {dir: THREE.Vector3; color: THREE.Color; intensidad: number; cielo: THREE.Color; suelo: THREE.Color;
+  hemi: number; horizonte: THREE.Color; cenit: THREE.Color; sombra: number; dorada: number; tinteSombra: THREE.Color};
+
+/** Posición del sol (azimut desde el norte, elevación) a una hora solar y latitud, un día de finales de mayo. */
+export const posicionSolar = (lat: number, hora: number, dia = 145) => {
+  const rad = Math.PI / 180;
+  const decl = 23.44 * Math.sin((2 * Math.PI * (284 + dia)) / 365) * rad;
+  const H = (hora - 12) * 15 * rad;
+  const phi = lat * rad;
+  const el = Math.asin(Math.sin(phi) * Math.sin(decl) + Math.cos(phi) * Math.cos(decl) * Math.cos(H));
+  const az = Math.atan2(-Math.sin(H), Math.tan(decl) * Math.cos(phi) - Math.sin(phi) * Math.cos(H));
+  return {azimut: ((az / rad) + 360) % 360, elevacion: el / rad};
+};
+
+/**
+ * Sol por defecto: media tarde (suroeste, 38° de altura). Con el sol fijo de las piezas (sureste, 61°) y los encuadres
+ * típicos mirando al norte, el sol quedaba detrás de la cámara: las sombras caían detrás de los edificios y la ciudad se
+ * veía plana. De lado y más bajo, cada fachada y cada calle tiene su sombra (como en las vistas aéreas de referencia).
+ */
+export const SOL_POR_DEFECTO = {azimut: 218, elevacion: 38};
+
+/** Dirección del sol de la ciudad (azimut desde el norte y elevación, en grados), para quien quiera seguirla. */
+export const solCiudad = (lat = 45) => {
+  const s = solDe(lat);
+  const az = (Math.atan2(s.dir.x, s.dir.y) * 180) / Math.PI;
+  const r = {azimut: (az + 360) % 360, elevacion: (Math.asin(s.dir.z) * 180) / Math.PI};
+  return {...r, valores: [r.azimut, r.elevacion] as [number, number]};
+};
+
+const solDe = (lat: number): Sol => {
+  let az = SOL_POR_DEFECTO.azimut, el = SOL_POR_DEFECTO.elevacion, dorada = 0;
+  if (config.horaDorada) {
+    // La hora de la tarde en que el sol está a 14° sobre el horizonte (luz rasante y cálida, sombras de ~4 alturas).
+    let h = 17;
+    for (let x = 12; x < 22; x += 0.05) {
+      if (posicionSolar(lat, x).elevacion < 14) {
+        h = x;
+        break;
+      }
+    }
+    ({azimut: az, elevacion: el} = posicionSolar(lat, h));
+    el = Math.max(el, 10);
+    dorada = 1;
+  } else if (config.hora !== undefined && Number.isFinite(config.hora)) {
+    ({azimut: az, elevacion: el} = posicionSolar(lat, config.hora));
+    el = Math.max(el, 4);
+    dorada = Math.max(0, Math.min(1, (22 - el) / 16)); // la luz se calienta al bajar el sol
+  }
+  const a = (az * Math.PI) / 180, e = (el * Math.PI) / 180;
+  const dir = new THREE.Vector3(Math.sin(a) * Math.cos(e), Math.cos(a) * Math.cos(e), Math.sin(e));
+  const k = dorada;
+  return {
+    dir,
+    color: new THREE.Color('#FFF4E5').lerp(new THREE.Color('#FFBC7C'), k),
+    intensidad: 2.75 + k * 0.6,
+    cielo: new THREE.Color('#DCE6F5').lerp(new THREE.Color('#A9B3DE'), k),
+    suelo: new THREE.Color('#CDC2AE').lerp(new THREE.Color('#B48C72'), k),
+    hemi: 1.35 - k * 0.1,
+    horizonte: new THREE.Color('#E9EEF2').lerp(new THREE.Color('#F6C995'), k),
+    cenit: new THREE.Color('#7FA3CF').lerp(new THREE.Color('#5E6E9E'), k),
+    sombra: 0.78 + k * 0.06,
+    dorada: k,
+    // Multiplicador de la sombra en el suelo: azulado (la luz del cielo) y algo violeta con el sol bajo.
+    tinteSombra: new THREE.Color('#4F5C7E').lerp(new THREE.Color('#5A4A78'), k),
+  };
+};
+
+// ── Material ────────────────────────────────────────────────────────────────────────
+const uniformes = {
+  /** gl.depthRange de MapLibre para las capas 3D: el mapa de sombras se escribe comprimido en ese rango. */
+  uRangoProf: {value: new THREE.Vector2(0, 1)},
+  uFundido: {value: 1},
+  uNoche: {value: 0},
+  uDorada: {value: 0},
+  uCenit: {value: new THREE.Color('#7FA3CF')},
+  uHorizonte: {value: new THREE.Color('#E9EEF2')},
+  uSueloRef: {value: new THREE.Color('#6B6458')},
+  uNiebla: {value: new THREE.Color('#E8DCCB')},
+  uNieblaD: {value: new THREE.Vector2(3000, 9000)},
+};
+
+const VERT_DECL = /* glsl */ `
+attribute float aU;
+attribute vec2 aAlt;
+attribute float aAo;
+attribute vec4 aInfo;
+varying vec4 vFac;
+varying vec4 vInfo;
+varying vec3 vMundo;
+varying vec3 vNMundo;
+`;
+const VERT_MAIN = /* glsl */ `
+vFac = vec4(aU, aAlt * 0.1, aAo);
+vInfo = aInfo;
+vMundo = (modelMatrix * vec4(transformed, 1.0)).xyz;
+vNMundo = normalize(mat3(modelMatrix) * objectNormal);
+`;
+
+const FRAG_DECL = /* glsl */ `
+varying vec4 vFac;
+varying vec4 vInfo;
+varying vec3 vMundo;
+varying vec3 vNMundo;
+uniform float uNoche;
+uniform float uFundido;
+uniform float uDorada;
+uniform vec3 uCenit;
+uniform vec3 uHorizonte;
+uniform vec3 uSueloRef;
+uniform vec3 uNiebla;
+uniform vec2 uNieblaD;
+
+// Matriz de Bayer 4×4: fundido de entrada por tramas (relevo de las extrusiones), estable y sin ordenar transparencias.
+float bayer4(vec2 p) {
+  ivec2 i = ivec2(mod(floor(p), 4.0));
+  const float m[16] = float[16](0., 8., 2., 10., 12., 4., 14., 6., 3., 11., 1., 9., 15., 7., 13., 5.);
+  return (m[i.x + i.y * 4] + 0.5) / 16.0;
+}
+float hs(vec2 p) {
+  vec3 q = fract(vec3(p.xyx) * 0.1031);
+  q += dot(q, q.yzx + 33.33);
+  return fract((q.x + q.y) * q.z);
+}
+float ruido(vec2 p) {
+  vec2 i = floor(p), f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hs(i), hs(i + vec2(1.0, 0.0)), f.x), mix(hs(i + vec2(0.0, 1.0)), hs(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+// 1 dentro de [a, b], con borde suavizado w (antialias).
+float tramo(float x, float a, float b, float w) {
+  return smoothstep(a - w, a + w, x) - smoothstep(b - w, b + w, x);
+}
+vec3 cieloRef(vec3 d) {
+  float e = d.z;
+  if (e >= 0.0) return mix(uHorizonte, uCenit, pow(clamp(e, 0.0, 1.0), 0.6));
+  return mix(uHorizonte * 0.85, uSueloRef, clamp(-e * 5.0, 0.0, 1.0));
+}
+
+// Resultado del sombreado de superficie.
+vec3 gAlb; float gRug; float gMet; vec3 gEmi; vec3 gNp;
+
+// Luz de una ventana encendida de noche (cálida casi siempre, alguna fría) y su probabilidad.
+vec3 luzVentana(float r, float oficina) {
+  vec3 calida = vec3(1.0, 0.70, 0.40);
+  vec3 fria = vec3(0.78, 0.86, 1.0);
+  float esFria = step(1.0 - mix(0.18, 0.7, oficina), fract(r * 7.31));
+  return mix(calida, fria, esFria) * (0.55 + 0.45 * fract(r * 13.7));
+}
+
+void fachada(int cl, vec3 V, vec3 N) {
+  float u = vFac.x, z = vMundo.z, alero = vFac.y, bajos = vFac.z;
+  float fh = max(vInfo.z / 20.0, 1.0), vano = max(vInfo.w / 20.0, 0.8);
+  float sem = vInfo.y;
+  float du = max(fwidth(u), 1e-4), dz = max(fwidth(z), 1e-4);
+  // Nivel de detalle: 1 cerca; 0 cuando el vano o la planta miden menos de ~3 px (se usa el tono medio).
+  float lod = 1.0 - smoothstep(0.16, 0.42, max(du / vano, dz / fh));
+  float lodF = 1.0 - smoothstep(0.05, 0.16, max(du / vano, dz / fh)); // detalle fino (marcos, barrotes)
+  float aaU = du / vano * 0.8 + 0.002, aaV = dz / fh * 0.8 + 0.002;
+  vec3 muro = gAlb;
+  vec3 R = reflect(-V, N);
+  float fres = 0.04 + 0.96 * pow(1.0 - clamp(dot(N, V), 0.0, 1.0), 5.0);
+
+  // Ventanas: tamaño en la celda (vano × planta) por clase.
+  float ww = 0.44, sill = 0.1, wh = 0.64;
+  if (cl == 2) { ww = 0.34; sill = 0.26; wh = 0.5; }
+  if (cl == 3 || cl == 7) { ww = 0.4; sill = 0.27; wh = 0.53; }
+  if (cl == 5) { ww = 0.9; sill = 0.3; wh = 0.46; }
+  if (cl == 4) { ww = 0.96; sill = 0.24; wh = 0.7; }
+  float oficina = (cl == 4 || cl == 5) ? 1.0 : 0.0;
+
+  float cu = fract(u / vano) - 0.5;
+  float bi = floor(u / vano);
+  float zt = (alero - z) / fh; // plantas contadas desde el alero
+  float ft = floor(zt);
+  float cv = 1.0 - fract(zt);
+  float zBase = bajos > 0.5 ? bajos : 0.0;
+  float fb = floor((z - zBase) / fh);
+  float rv = hs(vec2(bi * 1.37 + sem * 0.71, ft * 3.11 + sem));
+
+  vec3 alb = muro;
+  vec3 emi = vec3(0.0);
+  float rug = 0.9;
+  vec3 np = vec3(0.0);
+
+  if (z > alero + 0.02) {
+    // Por encima del alero (pretil de azotea): albardilla clara.
+    alb = mix(muro, vec3(0.86, 0.84, 0.8), 0.25);
+  } else if (z < bajos) {
+    // ── Planta baja comercial ─────────────────────────────────────────────────────
+    vec3 zocalo = cl == 2 ? mix(muro, vec3(0.55, 0.5, 0.43), 0.45) : cl == 3 ? muro * 0.8 : mix(muro, vec3(0.62, 0.6, 0.56), 0.3);
+    if (cl == 4) zocalo = vec3(0.2, 0.22, 0.24);
+    float rb = hs(vec2(bi * 2.17 + sem, 7.0));
+    float puerta = step(rb, 0.16);
+    float esc = tramo(cu, -0.42, 0.42, aaU) * tramo(z, 0.32, bajos - 1.05, dz * 0.8 + 0.01) * (1.0 - puerta);
+    float por = tramo(cu, -0.22, 0.22, aaU) * tramo(z, 0.0, min(2.7, bajos - 0.9), dz * 0.8 + 0.01) * puerta;
+    float rotulo = tramo(z, bajos - 0.95, bajos - 0.45, dz * 0.8 + 0.01) * tramo(cu, -0.46, 0.46, aaU) * step(0.35, rb);
+    esc = mix(0.55, esc, lod); por = mix(0.06, por, lod); rotulo = mix(0.25, rotulo, lod);
+    vec3 interior = mix(vec3(0.07, 0.065, 0.06), vec3(0.22, 0.17, 0.12), fract(rb * 5.3));
+    vec3 rotCol = fract(rb * 3.7) < 0.3 ? vec3(0.1, 0.18, 0.14) : fract(rb * 3.7) < 0.55 ? vec3(0.08, 0.08, 0.09) :
+      fract(rb * 3.7) < 0.75 ? vec3(0.45, 0.1, 0.09) : vec3(0.85, 0.82, 0.74);
+    alb = zocalo;
+    alb = mix(alb, rotCol, rotulo);
+    alb = mix(alb, interior, esc);
+    alb = mix(alb, vec3(0.16, 0.11, 0.08), por);
+    rug = mix(rug, 0.15, esc);
+    emi += cieloRef(R) * fres * esc * 0.55 * (1.0 - uNoche);
+    // De noche, los comercios abiertos dan luz cálida.
+    float abierto = step(0.3, fract(rb * 11.1));
+    emi += vec3(1.0, 0.74, 0.45) * esc * mix(0.7, abierto, lod) * uNoche * 1.6;
+    emi += vec3(1.0, 0.8, 0.55) * rotulo * uNoche * 0.35 * step(0.6, fract(rb * 2.9));
+  } else {
+    // ── Plantas ──────────────────────────────────────────────────────────────────
+    float wx = tramo(cu, -ww * 0.5, ww * 0.5, aaU);
+    float wy = tramo(cv, sill, sill + wh, aaV);
+    float vent = wx * wy;
+    float marco = tramo(cu, -ww * 0.5 - 0.055, ww * 0.5 + 0.055, aaU) * tramo(cv, sill - 0.05, sill + wh + 0.06, aaV) - vent;
+    // Ladrillo: aparejo de hiladas con llagas y tono por pieza.
+    if (cl == 3) {
+      float fila = floor(z / 0.075);
+      float bu = (u + mod(fila, 2.0) * 0.11) / 0.22;
+      float junta = max(1.0 - tramo(fract(z / 0.075), 0.14, 1.0, 0.04), 1.0 - tramo(fract(bu), 0.07, 1.0, 0.04));
+      float pieza = hs(vec2(floor(bu), fila));
+      vec3 lad = muro * (0.88 + 0.24 * pieza);
+      lad = mix(lad, vec3(0.72, 0.68, 0.62), junta * 0.55);
+      float kL = 1.0 - smoothstep(0.012, 0.03, max(du, dz));
+      alb = mix(muro, lad, kL);
+      // Dinteles y alféizares de piedra.
+      float dintel = tramo(cu, -ww * 0.5 - 0.07, ww * 0.5 + 0.07, aaU) * (tramo(cv, sill + wh, sill + wh + 0.09, aaV) + tramo(cv, sill - 0.05, sill, aaV));
+      alb = mix(alb, vec3(0.8, 0.77, 0.7), dintel * lodF);
+      marco *= 0.5;
+    }
+    // Imposta en cada forjado y cornisa bajo el alero (piedra, estuco, ladrillo).
+    if (cl <= 3 || cl == 7) {
+      float imposta = tramo(cv, -0.01, 0.035, aaV) * (cl == 1 ? 1.0 : 0.6);
+      alb = mix(alb, muro * 1.08 + 0.03, imposta * lodF * 0.8);
+      np.z += imposta * lodF * 0.5;
+      float corn = tramo(z, alero - 0.6, alero + 0.1, dz + 0.01);
+      alb = mix(alb, muro * 1.1 + 0.04, corn);
+      np.z += corn * 0.7;
+      float sombraCorn = tramo(z, alero - 0.95, alero - 0.6, dz + 0.01);
+      alb *= 1.0 - sombraCorn * 0.28;
+    }
+    // Hormigón: bandas de antepecho; muro cortina: montantes y antepechos opacos.
+    vec3 vidrioBase = mix(vec3(0.045, 0.055, 0.065), vec3(0.2, 0.17, 0.13), fract(rv * 3.3) * 0.6);
+    if (cl == 4) {
+      vidrioBase = muro * 0.32 + vec3(0.01, 0.015, 0.02);
+      float mont = 1.0 - tramo(fract(u / 1.5) - 0.5, -0.47, 0.47, du / 1.5 + 0.003);
+      alb = mix(muro * 0.55, vec3(0.62, 0.64, 0.66), 0.25);
+      vent = mix(0.72, wy * (1.0 - mont), lod);
+      marco = (1.0 - vent) * 0.0;
+    }
+    if (cl == 5) {
+      float mont = 1.0 - tramo(fract(u / max(vano * 0.5, 1.2)) - 0.5, -0.47, 0.47, du + 0.004);
+      vent *= 1.0 - mont * 0.8;
+    }
+    // Persianas venecianas (estuco): abiertas a los lados de la ventana o cerradas encima.
+    float pers = 0.0, cerrada = 0.0;
+    vec3 colPers = fract(sem * 0.137) < 0.55 ? vec3(0.24, 0.31, 0.22) : fract(sem * 0.137) < 0.8 ? vec3(0.35, 0.24, 0.16) : vec3(0.5, 0.48, 0.42);
+    if (cl == 2) {
+      cerrada = step(rv, 0.28);
+      float lados = tramo(abs(cu), ww * 0.5 + 0.01, ww * 0.5 + ww * 0.47, aaU) * wy * (1.0 - cerrada);
+      pers = max(lados, vent * cerrada);
+      float lamas = 0.82 + 0.18 * step(0.5, fract(z / 0.07));
+      colPers *= mix(1.0, lamas, lodF);
+      marco *= 0.6;
+    }
+    // Vidrio: interior (cortinas, penumbra) + reflejo del cielo por Fresnel.
+    float cort = step(0.55, fract(rv * 5.7));
+    vec3 vidrio = mix(vidrioBase, vec3(0.55, 0.5, 0.42), cort * 0.35 * (1.0 - oficina));
+    float ventM = mix(ww * wh * (cl == 4 ? 1.0 : 0.95), vent, lod);
+    float marcoM = mix(0.08, marco, lod) * lodF + marco * (1.0 - lodF) * 0.4 * lod;
+    float persM = mix(cl == 2 ? ww * wh * 0.75 : 0.0, pers, lod);
+    vec3 colMarco = cl == 4 ? vec3(0.32, 0.34, 0.36) : mix(muro, vec3(0.93, 0.92, 0.88), 0.55);
+    alb = mix(alb, colMarco, marcoM);
+    alb = mix(alb, vidrio, ventM * (1.0 - cerrada));
+    alb = mix(alb, colPers, persM);
+    rug = mix(rug, 0.08, ventM * (1.0 - cerrada));
+    // Reflejo: más en el muro cortina; el reflejo del vidrio no depende de la sombra (es el cielo).
+    float kRef = cl == 4 ? 1.0 : 0.6;
+    vec3 refl = cieloRef(R);
+    if (cl == 4) refl *= mix(vec3(1.0), muro * 1.25, 0.45); // el vidrio tintado tiñe lo que refleja
+    // Muro cortina: más cielo cuanto más alto (refleja menos ciudad y más cielo) y Fresnel.
+    float alto = cl == 4 ? smoothstep(10.0, 160.0, z) : 0.0;
+    emi += refl * (cl == 4 ? 0.3 + alto * 0.2 + fres * 0.7 : 0.04 + fres * 0.85) * ventM * (1.0 - cerrada) * kRef * (1.0 - uNoche * 0.85);
+    // Balcones de forja de París (2.º y último piso corridos; antepechos en los demás).
+    if (cl == 1) {
+      float corrido = (fb == 1.0 || ft == 0.0) ? 1.0 : 0.0;
+      float banda = tramo(cv, sill - 0.01, sill + 0.24, aaV) * (corrido > 0.5 ? 1.0 : wx);
+      float barrotes = mix(0.55, 0.3 + 0.7 * step(0.55, fract(u / 0.13)), lodF);
+      float losa = tramo(cv, sill - 0.06, sill - 0.01, aaV) * corrido;
+      alb = mix(alb, vec3(0.07, 0.07, 0.075), banda * barrotes * mix(0.35, 0.85, lod));
+      alb = mix(alb, muro * 1.05, losa * lodF);
+      np.z += losa * lodF * 0.6;
+    }
+    // Noche: ventanas encendidas al azar (semilla fija).
+    float pEnc = oficina > 0.5 ? 0.55 : 0.42;
+    float enc = step(fract(rv * 17.3), pEnc);
+    float encM = mix(pEnc, enc, lod);
+    vec3 luz = luzVentana(rv, oficina);
+    emi += luz * ventM * (1.0 - cerrada * 0.85) * encM * uNoche * 1.7;
+  }
+  // Luz de las farolas lavando el pie de las fachadas.
+  emi += vec3(1.0, 0.68, 0.36) * uNoche * 0.11 * (1.0 - smoothstep(0.0, 7.0, z)) * gAlb;
+  gAlb = alb; gRug = rug; gEmi += emi; gNp += np;
+}
+
+void superficie(vec3 V) {
+  int cl = int(vInfo.x + 0.5);
+  vec3 N = normalize(vNMundo);
+  float z = vMundo.z;
+  float sem = vInfo.y;
+  vec2 xy = vMundo.xy;
+  float d = max(fwidth(xy.x), fwidth(xy.y));
+  if ((cl >= 1 && cl <= 5) || cl == 7) {
+    fachada(cl, V, N);
+  } else if (cl == 6) {
+    // Medianera: revoco liso con manchas de humedad suaves.
+    float r = ruido(vec2(vFac.x * 0.35, z * 0.25) + sem);
+    gAlb *= 0.9 + 0.1 * r;
+    gRug = 0.95;
+  } else if (cl == 10 || cl == 14) {
+    // Teja (hiladas a lo largo de las curvas de nivel, canales a lo largo del faldón) o pizarra.
+    float paso = cl == 10 ? 0.135 : 0.09;
+    float hil = fract(z / paso);
+    float col = (vFac.x) / (cl == 10 ? 0.24 : 0.3);
+    float k = 1.0 - smoothstep(0.02, 0.07, d);
+    float pieza = hs(vec2(floor(col), floor(z / paso)));
+    float t = mix(1.0, mix(0.72, 1.06, smoothstep(0.0, 0.45, hil)) * (0.9 + 0.2 * pieza), k);
+    if (cl == 10) t *= mix(1.0, 0.9 + 0.1 * sin(fract(col) * 6.2832), k);
+    float manchas = ruido(xy * 0.18 + sem) * 0.6 + ruido(xy * 0.9) * 0.4;
+    gAlb *= t * (0.86 + 0.26 * manchas);
+    if (cl == 10) gAlb = mix(gAlb, vec3(0.38, 0.33, 0.24), smoothstep(0.62, 0.95, ruido(xy * 0.35 + 3.1)) * 0.25);
+    gRug = cl == 10 ? 0.8 : 0.55;
+  } else if (cl == 11) {
+    // Mansarda de zinc: juntas alzadas y buhardillas alineadas con las ventanas de la fachada.
+    float vano = max(vInfo.w / 20.0, 0.8);
+    float u = vFac.x;
+    float du = max(fwidth(u), 1e-4);
+    float lod = 1.0 - smoothstep(0.16, 0.42, du / vano);
+    float cu = fract(u / vano) - 0.5;
+    float zr = z - vFac.y;
+    float junta = 1.0 - tramo(fract(u / 0.55), 0.06, 1.0, du / 0.55 + 0.01);
+    gAlb *= 1.0 - junta * 0.12 * (1.0 - smoothstep(0.03, 0.08, du));
+    float buh = tramo(cu, -0.2, 0.2, du / vano + 0.005) * tramo(zr, 0.35, 2.35, fwidth(zr) + 0.01);
+    float vid = tramo(cu, -0.12, 0.12, du / vano + 0.005) * tramo(zr, 0.6, 2.0, fwidth(zr) + 0.01);
+    float buhM = mix(0.28, buh, lod), vidM = mix(0.13, vid, lod);
+    vec3 piedra = vec3(0.86, 0.83, 0.76);
+    gAlb = mix(gAlb, piedra, buhM);
+    gAlb = mix(gAlb, vec3(0.06, 0.07, 0.08), vidM);
+    // El frente de la buhardilla es vertical: se ilumina como una fachada.
+    vec3 hz = normalize(vec3(N.xy, 0.0001));
+    gNp += (hz - N) * buh * lod;
+    gRug = mix(0.5, 0.15, vidM);
+    vec3 R = reflect(-V, N);
+    gEmi += cieloRef(R) * 0.25 * vidM * (1.0 - uNoche);
+    float rv = hs(vec2(floor(u / vano), sem));
+    gEmi += vec3(1.0, 0.7, 0.42) * vidM * step(0.62, rv) * uNoche * 1.5;
+  } else if (cl == 12) {
+    // Terrasson de zinc: bandas de chapa.
+    float k = 1.0 - smoothstep(0.03, 0.1, d);
+    gAlb *= mix(1.0, 0.9 + 0.1 * step(0.08, fract(xy.x / 0.6)), k) * (0.92 + 0.12 * ruido(xy * 0.3 + sem));
+    gRug = 0.45;
+  } else if (cl == 13) {
+    // Azotea: grava o tela asfáltica con parches.
+    float g = ruido(xy * 2.7) * 0.5 + ruido(xy * 0.4 + sem) * 0.5;
+    gAlb *= 0.84 + 0.3 * g;
+    float parche = step(0.72, ruido(floor(xy / 4.0) + sem));
+    gAlb = mix(gAlb, gAlb * 0.82, parche * 0.6);
+    gRug = 0.95;
+  } else if (cl == 21) {
+    // Toldo: a rayas en la mitad de los comercios.
+    float rayas = step(0.5, fract(vFac.x / 0.45)) * step(0.5, fract(sem * 0.173));
+    gAlb = mix(gAlb, vec3(0.9, 0.88, 0.82), rayas * (1.0 - smoothstep(0.08, 0.2, fwidth(vFac.x))));
+    gRug = 0.9;
+    gEmi += gAlb * uNoche * 0.08;
+  } else if (cl == 22) {
+    // Chimenea: revoco con hollín arriba y, por encima de su «alero», la hilera de cañones de barro.
+    gAlb *= 0.9 + 0.1 * ruido(xy * 3.0);
+    float top = vFac.y;
+    gAlb *= 1.0 - 0.25 * smoothstep(top - 0.6, top, z);
+    float canon = step(top, z);
+    float hueco = step(0.72, fract((xy.x + xy.y) / 0.42));
+    gAlb = mix(gAlb, mix(vec3(0.62, 0.33, 0.21), vec3(0.18, 0.12, 0.1), hueco), canon);
+  }
+  // Oclusión ambiental horneada.
+  gAlb *= vFac.w;
+}
+`;
+
+/**
+ * Profundidad: MapLibre pinta las capas 3D con gl.depthRange(0, x), x ≈ 0,98–0,995 según cuántas capas haya. Aquí se
+ * pinta todo con depthRange(0, 1) —el mapa de sombras sale entero y se compara sin sorpresas— y en el paso principal
+ * cada material lleva su profundidad al rango de MapLibre en el sombreador de vértices, para que árboles, monumentos y
+ * el resto de capas 3D se ocluyan bien con los edificios.
+ */
+const parchearProfundidad = (s: {vertexShader: string; uniforms: Record<string, unknown>}) => {
+  s.uniforms.uRangoProf = uniformes.uRangoProf;
+  s.vertexShader = s.vertexShader
+    .replace('#include <common>', '#include <common>\nuniform vec2 uRangoProf;')
+    .replace(/}\s*$/, '  gl_Position.z = (2.0 * uRangoProf.x - 1.0) * gl_Position.w + (uRangoProf.y - uRangoProf.x) * (gl_Position.z + gl_Position.w);\n}');
+};
+
+const crearMaterial = () => {
+  const mat = new THREE.MeshStandardMaterial({vertexColors: true, roughness: 0.9, metalness: 0});
+  mat.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, uniformes);
+    parchearProfundidad(s);
+    s.vertexShader = s.vertexShader
+      .replace('#include <common>', `#include <common>\n${VERT_DECL}`)
+      .replace('#include <project_vertex>', `#include <project_vertex>\n${VERT_MAIN}`);
+    s.fragmentShader = s.fragmentShader
+      .replace('#include <common>', `#include <common>\n${FRAG_DECL}`)
+      .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
+        if (uFundido < 0.999 && bayer4(gl_FragCoord.xy) > uFundido) discard;`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        gAlb = diffuseColor.rgb; gRug = 0.9; gMet = 0.0; gEmi = vec3(0.0); gNp = vec3(0.0);
+        superficie(normalize(vViewPosition));
+        diffuseColor.rgb = gAlb;`)
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = gRug;')
+      .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor = gMet;')
+      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal = normalize(normal + gNp);')
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += gEmi;')
+      .replace('#include <fog_fragment>', `#include <fog_fragment>
+        {
+          float dist = length(vViewPosition);
+          float kn = smoothstep(uNieblaD.x, uNieblaD.y, dist);
+          gl_FragColor.rgb = mix(gl_FragColor.rgb, uNiebla, kn * 0.85);
+        }`);
+  };
+  mat.customProgramCacheKey = () => 'ee-edificios-v8';
+  return mat;
+};
+
+// ── Teselas ─────────────────────────────────────────────────────────────────────────
+type Canon = {z: number; x: number; y: number; key: string};
+type Entrada = {canon: Canon; grupo: THREE.Group; usado: number; version: number; triangulos: number; ms: number; edificios: number;
+  ocultos: number};
+
+/** Lado de una tesela en metros (en su latitud central) y su esquina suroeste en coordenadas Mercator. */
+const geoTesela = (c: Canon) => {
+  const n = 2 ** c.z;
+  const latC = (Math.atan(Math.sinh(Math.PI * (1 - (2 * (c.y + 0.5)) / n))) * 180) / Math.PI;
+  const tam = (40075016.686 * Math.cos((latC * Math.PI) / 180)) / n;
+  return {tam, mx: c.x / n, my: (c.y + 1) / n, kt: 1 / n / tam};
+};
+
+type VtFeature = {type: number; id?: number; properties: Record<string, unknown>; loadGeometry: () => {x: number; y: number}[][]};
+type VtLayer = {length: number; extent: number; feature: (i: number) => VtFeature};
+
+/** Lee los edificios de la tesela de MapLibre (su índice de entidades ya descodificado). */
+const leerTesela = (tile: unknown, c: Canon, tam: number): EntradaEdificio[] => {
+  const fi = (tile as {latestFeatureIndex?: {rawTileData?: unknown; loadVTLayers?: () => Record<string, VtLayer>}}).latestFeatureIndex;
+  if (!fi?.rawTileData || !fi.loadVTLayers) return [];
+  const capa = fi.loadVTLayers()?.building;
+  if (!capa) return [];
+  const ext = capa.extent || 4096;
+  const sal: EntradaEdificio[] = [];
+  for (let i = 0; i < capa.length; i++) {
+    const f = capa.feature(i);
+    if (f.type !== 3) continue;
+    const p = f.properties;
+    if (p.hide_3d === true || p.hide_3d === 'true') continue;
+    const h = Number(p.render_height ?? p.height ?? 6) || 6;
+    const h0 = Number(p.render_min_height ?? p.min_height ?? 0) || 0;
+    const geom = f.loadGeometry();
+    let actual: EntradaEdificio | null = null;
+    let signoExt = 0;
+    for (const anillo of geom) {
+      if (anillo.length < 4) continue;
+      let A = 0;
+      for (let k = 0, j = anillo.length - 1; k < anillo.length; j = k++) A += anillo[j].x * anillo[k].y - anillo[k].x * anillo[j].y;
+      if (A === 0) continue;
+      if (!signoExt) signoExt = Math.sign(A);
+      const plano: number[] = [];
+      for (const q of anillo) plano.push((q.x / ext) * tam, (1 - q.y / ext) * tam);
+      if (Math.sign(A) === signoExt || !actual) {
+        const id = typeof f.id === 'number' ? f.id : Math.floor(Math.abs(anillo[0].x * 7919 + anillo[0].y * 104729 + c.x * 31 + c.y));
+        actual = {id, anillos: [plano], h, h0, colour: typeof p.colour === 'string' ? p.colour : undefined};
+        sal.push(actual);
+      } else actual.anillos.push(plano);
+    }
+  }
+  return sal;
+};
+
+const aGeometria = (s: SalidaTesela) => {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(s.pos, 3, false));
+  g.setAttribute('normal', new THREE.BufferAttribute(s.nor, 3, true));
+  g.setAttribute('color', new THREE.BufferAttribute(s.col, 3, true));
+  g.setAttribute('aU', new THREE.BufferAttribute(s.u, 1));
+  g.setAttribute('aAlt', new THREE.BufferAttribute(s.alt, 2, false));
+  g.setAttribute('aAo', new THREE.BufferAttribute(s.ao, 1, true));
+  g.setAttribute('aInfo', new THREE.BufferAttribute(s.info, 4, false));
+  g.setIndex(new THREE.BufferAttribute(s.idx, 1));
+  g.computeBoundingSphere();
+  const h = new THREE.BufferGeometry();
+  h.setAttribute('position', new THREE.BufferAttribute(s.haloPos, 3));
+  h.setAttribute('color', new THREE.BufferAttribute(s.haloCol, 4, true));
+  h.setIndex(new THREE.BufferAttribute(s.haloIdx, 1));
+  return {g, h};
+};
+
+// ── Capa ────────────────────────────────────────────────────────────────────────────
+const MAX_TESELAS = 90;
+/** Presupuesto por fotograma (ms) para leer teselas (y construirlas, si no hay workers) mientras el mapa se mueve. */
+const PRESUPUESTO = 24;
+
+class CapaEdificios implements CustomLayerInterface {
+  id = PREFIJO_CIUDAD + 'edificios3d';
+  type = 'custom' as const;
+  renderingMode = '3d' as const;
+  private map!: MapLibre;
+  private renderer: THREE.WebGLRenderer | null = null;
+  private gl: WebGLRenderingContext | WebGL2RenderingContext | null = null;
+  private camara = new THREE.PerspectiveCamera();
+  private escena = new THREE.Scene();
+  private raiz = new THREE.Group();
+  private material = crearMaterial();
+  private matHalo = new THREE.MeshBasicMaterial({vertexColors: true, transparent: true, depthWrite: false, toneMapped: false,
+    polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2});
+  private sol = new THREE.DirectionalLight('#FFF3E2', 2.7);
+  private hemi = new THREE.HemisphereLight('#D6E3F5', '#9C8F7C', 1.05);
+  private planoSombra: THREE.Mesh;
+  private veloSol: THREE.Mesh;
+  private cache = new Map<string, Entrada>();
+  private fotograma = 0;
+  private origen: {lng: number; lat: number; mx: number; my: number; k: number} | null = null;
+  /** Último informe (banco de pruebas, perfil). */
+  informe = {teselas: 0, construidas: 0, edificios: 0, ocultos: 0, triangulos: 0, msConstruccion: 0, msFotograma: 0,
+    pendientes: 0, totalConstruidas: 0, msTotal: 0, msMaxTesela: 0};
+  private totales = {n: 0, ms: 0, max: 0};
+
+  constructor() {
+    this.camara.matrixAutoUpdate = false;
+    this.camara.matrixWorldAutoUpdate = false;
+    this.sol.castShadow = true;
+    this.sol.shadow.mapSize.set(4096, 4096);
+    this.sol.shadow.bias = -0.00025;
+    this.sol.shadow.normalBias = 0.35;
+    this.sol.shadow.radius = 3;
+    this.sol.shadow.blurSamples = 12;
+    this.sol.shadow.autoUpdate = true;
+    const sc = this.sol.shadow.camera;
+    sc.up.set(0, 0, 1);
+    this.escena.add(this.raiz, this.sol, this.sol.target, this.hemi);
+    // Sombra en el suelo por multiplicación (no por mezcla con un color): oscurece en la misma proporción el asfalto
+    // oscuro de la vida de calle (src/ciudad-vida3d.ts) y la acera clara; con mezcla, sobre el asfalto no se veía.
+    const matSombra = new THREE.ShadowMaterial({color: '#5A6684', opacity: 1, depthWrite: false, toneMapped: false,
+      blending: THREE.MultiplyBlending, premultipliedAlpha: true});
+    matSombra.onBeforeCompile = (sh) => {
+      parchearProfundidad(sh);
+      sh.fragmentShader = sh.fragmentShader.replace('gl_FragColor = vec4( color, opacity * ( 1.0 - getShadowMask() ) );',
+        'gl_FragColor = vec4( mix( vec3( 1.0 ), color, opacity * ( 1.0 - getShadowMask() ) ), 1.0 );');
+    };
+    matSombra.customProgramCacheKey = () => 'ee-sombra-suelo-v3';
+    this.planoSombra = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), matSombra);
+    // Luz cálida del sol bajo sobre el suelo de MapLibre (hora dorada): un velo que multiplica, debajo de la sombra.
+    this.veloSol = new THREE.Mesh(this.planoSombra.geometry, new THREE.MeshBasicMaterial({color: '#FFFFFF', transparent: true,
+      blending: THREE.MultiplyBlending, premultipliedAlpha: true, depthWrite: false, toneMapped: false}));
+    this.veloSol.renderOrder = 1.5;
+    for (const [m, k] of [[this.veloSol.material, 'velo'], [this.matHalo, 'halo']] as [THREE.Material, string][]) {
+      m.onBeforeCompile = parchearProfundidad;
+      m.customProgramCacheKey = () => 'ee-edificios-' + k + '-v1';
+    }
+    this.veloSol.frustumCulled = false;
+    this.escena.add(this.veloSol);
+    this.planoSombra.receiveShadow = true;
+    this.planoSombra.renderOrder = 2;
+    this.planoSombra.frustumCulled = false;
+    this.escena.add(this.planoSombra);
+    capas.add(this);
+  }
+
+  repintar() {
+    this.map?.triggerRepaint();
+  }
+
+  onAdd(map: MapLibre, gl: WebGLRenderingContext | WebGL2RenderingContext) {
+    this.map = map;
+    if (!this.renderer || this.gl !== gl) {
+      this.renderer?.dispose();
+      this.renderer = new THREE.WebGLRenderer({canvas: map.getCanvas(), context: gl as WebGL2RenderingContext, antialias: true});
+      this.renderer.autoClear = false;
+      this.renderer.shadowMap.enabled = true;
+      this.renderer.shadowMap.type = THREE.PCFShadowMap;
+      this.renderer.toneMapping = THREE.NeutralToneMapping;
+      this.renderer.toneMappingExposure = 0.95;
+      this.gl = gl;
+      // Las mallas de las teselas se suben de nuevo al contexto nuevo (Three.js las vuelve a crear solo).
+    }
+  }
+
+  onRemove() {
+    /* La caché se conserva entre recargas del estilo (mismo contexto). */
+  }
+
+  /** Teselas de edificios en pantalla (las de MapLibre, sin repetir ni solaparse). */
+  private teselasVisibles(): {canon: Canon; tile: unknown}[] {
+    const tm = (this.map as unknown as {style?: {tileManagers?: Record<string, {getRenderableIds: () => string[];
+      getTileByID: (id: string) => {tileID: {canonical: {z: number; x: number; y: number; key: string}}}}>}}).style?.tileManagers?.[FUENTE_CIUDAD];
+    if (!tm) return [];
+    const vistas = new Map<string, {canon: Canon; tile: unknown}>();
+    for (const id of tm.getRenderableIds()) {
+      const tile = tm.getTileByID(id);
+      const c = tile?.tileID?.canonical;
+      if (!c || c.z < 12) continue;
+      const k = `${c.z}/${c.x}/${c.y}`;
+      if (!vistas.has(k)) vistas.set(k, {canon: {z: c.z, x: c.x, y: c.y, key: k}, tile});
+    }
+    // Si están una tesela y alguna de sus hijas, fuera la madre (habría dos edificios en el mismo sitio).
+    const lista = [...vistas.values()];
+    return lista.filter(({canon: a}) => !lista.some(({canon: b}) => b.z > a.z && (b.x >> (b.z - a.z)) === a.x && (b.y >> (b.z - a.z)) === a.y));
+  }
+
+  /** Lo que necesita el constructor de la malla: edificios de la tesela y monumentos que caen en ella. */
+  private entrada(canon: Canon, tile: unknown): EntradaTesela {
+    const {tam} = geoTesela(canon);
+    const edificios = leerTesela(tile, canon, tam);
+    const n = 2 ** canon.z;
+    const ocultas = (config.ocultas ?? []).map((o) => {
+      const mc = MercatorCoordinate.fromLngLat({lng: o.en[0], lat: o.en[1]});
+      return {x: (mc.x * n - canon.x) * tam, y: (1 - (mc.y * n - canon.y)) * tam, r: o.radio};
+    }).filter((o) => o.x > -o.r - 50 && o.y > -o.r - 50 && o.x < tam + o.r + 50 && o.y < tam + o.r + 50);
+    return {edificios, tam, detalle: canon.z >= 14 ? 2 : canon.z === 13 ? 1 : 0, aspecto: aspecto(), ocultas};
+  }
+
+  /** Malla de Three.js de una tesela construida (en el worker o aquí). */
+  private montar(canon: Canon, s: SalidaTesela, v: number) {
+    const {g, h} = aGeometria(s);
+    const grupo = new THREE.Group();
+    const malla = new THREE.Mesh(g, this.material);
+    malla.scale.setScalar(s.escala);
+    malla.castShadow = true;
+    malla.receiveShadow = true;
+    malla.frustumCulled = false;
+    const halo = new THREE.Mesh(h, this.matHalo);
+    halo.renderOrder = 1;
+    halo.frustumCulled = false;
+    grupo.add(malla, halo);
+    const anterior = this.cache.get(canon.key);
+    if (anterior) this.liberar(anterior);
+    const e: Entrada = {canon, grupo, usado: this.fotograma, version: v, triangulos: s.triangulos, ms: s.ms, edificios: s.edificios,
+      ocultos: s.ocultos};
+    this.cache.set(canon.key, e);
+    this.totales.n++;
+    this.totales.ms += s.ms;
+    this.totales.max = Math.max(this.totales.max, s.ms);
+    return e;
+  }
+
+  // ── Workers ──────────────────────────────────────────────────────────────────────
+  private trabajadores: {w: Worker; ocupado: number}[] | null = null;
+  private sinTrabajadores = false;
+  private enCurso = new Map<string, {version: number; id: number}>();
+  private siguienteId = 1;
+
+  private pool() {
+    if (this.trabajadores || this.sinTrabajadores) return this.trabajadores;
+    try {
+      const n = Math.max(1, Math.min(3, (navigator.hardwareConcurrency || 4) - 2));
+      this.trabajadores = Array.from({length: n}, () => {
+        const w = new Worker(new URL('./edificios-trabajador.ts', import.meta.url), {type: 'module'});
+        const t = {w, ocupado: 0};
+        w.onmessage = (e: MessageEvent<{id: number; s?: SalidaTesela; error?: string}>) => {
+          t.ocupado--;
+          this.recibir(e.data);
+        };
+        w.onerror = (e) => {
+          console.warn('[edificios3d] el worker falló; se construye en el hilo principal', e.message);
+          this.sinTrabajadores = true;
+          this.trabajadores = null;
+          this.enCurso.clear();
+          this.map?.triggerRepaint();
+        };
+        return t;
+      });
+    } catch {
+      this.sinTrabajadores = true;
+      this.trabajadores = null;
+    }
+    return this.trabajadores;
+  }
+
+  private recibir(r: {id: number; s?: SalidaTesela; error?: string}) {
+    for (const [k, p] of this.enCurso) {
+      if (p.id !== r.id) continue;
+      this.enCurso.delete(k);
+      if (r.s && p.version === version) {
+        const [z, x, y] = k.split('/').map(Number);
+        this.montar({z, x, y, key: k}, r.s, p.version);
+      } else if (r.error) console.warn('[edificios3d] tesela', k, r.error);
+      break;
+    }
+    this.map?.triggerRepaint();
+  }
+
+  /** Encarga una tesela al worker menos ocupado (o la construye aquí si no hay workers). */
+  private encargar(canon: Canon, tile: unknown): Entrada | null {
+    const pool = this.pool();
+    const ent = this.entrada(canon, tile);
+    if (!pool) return this.montar(canon, construirTesela(ent), version);
+    const t = pool.reduce((a, b) => (b.ocupado < a.ocupado ? b : a));
+    const id = this.siguienteId++;
+    t.ocupado++;
+    this.enCurso.set(canon.key, {version, id});
+    t.w.postMessage({id, entrada: ent});
+    return null;
+  }
+
+  private liberar(e: Entrada) {
+    this.raiz.remove(e.grupo);
+    e.grupo.traverse((o) => (o as THREE.Mesh).geometry?.dispose());
+  }
+
+  /** Matriz de MapLibre (Mercator → recorte) y metros del marco local (x este, y norte, z arriba) desde el origen. */
+  private matrices(mainMatrix: ArrayLike<number>) {
+    const c = this.map.getCenter();
+    const mc = MercatorCoordinate.fromLngLat(c);
+    // El origen se queda mientras la cámara siga a menos de 4 km: el marco no se mueve con ella.
+    if (!this.origen || Math.hypot(mc.x - this.origen.mx, mc.y - this.origen.my) / this.origen.k > 4000) {
+      this.origen = {lng: c.lng, lat: c.lat, mx: mc.x, my: mc.y, k: mc.meterInMercatorCoordinateUnits()};
+    }
+    const o = this.origen;
+    const total = new THREE.Matrix4().fromArray(Array.from(mainMatrix))
+      .multiply(new THREE.Matrix4().makeTranslation(o.mx, o.my, 0))
+      .multiply(new THREE.Matrix4().makeScale(o.k, -o.k, o.k));
+    return total;
+  }
+
+  render(gl: WebGLRenderingContext | WebGL2RenderingContext, opciones: {defaultProjectionData: {mainMatrix: ArrayLike<number>}}) {
+    const z = this.map.getZoom();
+    if (!config.activo || z < ZOOM_EDIFICIOS_3D || !this.renderer || this.map.getTerrain()) return;
+    const t0 = performance.now();
+    this.fotograma++;
+    const total = this.matrices(opciones.defaultProjectionData.mainMatrix);
+    const o = this.origen!;
+
+    // Cámara: proyección × traslación a su posición (la vista de Three.js queda centrada en ella: reflejos y brillos
+    // especulares bien orientados), con los ejes del mundo.
+    const inv = total.clone().invert();
+    const c4 = new THREE.Vector4(0, 0, 1, 0).applyMatrix4(inv);
+    const cam = Math.abs(c4.w) > 1e-12 ? new THREE.Vector3(c4.x / c4.w, c4.y / c4.w, c4.z / c4.w) : new THREE.Vector3(0, 0, 1000);
+    this.camara.position.copy(cam);
+    this.camara.matrixWorld.makeTranslation(cam.x, cam.y, cam.z);
+    this.camara.matrixWorldInverse.makeTranslation(-cam.x, -cam.y, -cam.z);
+    this.camara.projectionMatrix.copy(total).multiply(this.camara.matrixWorld);
+    this.camara.projectionMatrixInverse.copy(this.camara.projectionMatrix).invert();
+
+    // Teselas: las que están a la vista, construidas (con presupuesto mientras se mueve el mapa).
+    const visibles = this.teselasVisibles();
+    let pendientes = 0;
+    let gastado = 0;
+    let construidas = 0;
+    const presupuesto = this.map.isMoving() ? PRESUPUESTO : 400;
+    const usar: Entrada[] = [];
+    // Primero las más cercanas al centro.
+    const centro = MercatorCoordinate.fromLngLat(this.map.getCenter());
+    visibles.sort((a, b) => {
+      const da = Math.hypot((a.canon.x + 0.5) / 2 ** a.canon.z - centro.x, (a.canon.y + 0.5) / 2 ** a.canon.z - centro.y);
+      const db = Math.hypot((b.canon.x + 0.5) / 2 ** b.canon.z - centro.x, (b.canon.y + 0.5) / 2 ** b.canon.z - centro.y);
+      return da - db;
+    });
+    for (const v of visibles) {
+      let e = this.cache.get(v.canon.key);
+      if (!e || e.version !== version) {
+        const encargo = this.enCurso.get(v.canon.key);
+        if (encargo && encargo.version === version) {
+          pendientes++;
+        } else if (gastado > presupuesto) {
+          pendientes++;
+        } else {
+          const t = performance.now();
+          const hecha = this.encargar(v.canon, v.tile);
+          gastado += performance.now() - t;
+          if (hecha) {
+            construidas++;
+            e = hecha;
+          } else pendientes++;
+        }
+        if (!e || e.version !== version) {
+          if (e) {
+            e.usado = this.fotograma;
+            usar.push(e); // la versión anterior mientras tanto
+          }
+          continue;
+        }
+      }
+      e.usado = this.fotograma;
+      usar.push(e);
+    }
+    // Colocar cada tesela en el marco local; fuera las que no se usan.
+    const enUso = new Set(usar);
+    for (const e of this.cache.values()) {
+      if (!enUso.has(e)) {
+        if (e.grupo.parent) this.raiz.remove(e.grupo);
+        continue;
+      }
+      const {mx, my, kt} = geoTesela(e.canon);
+      e.grupo.position.set((mx - o.mx) / o.k, -(my - o.my) / o.k, 0);
+      e.grupo.scale.setScalar(kt / o.k);
+      if (!e.grupo.parent) this.raiz.add(e.grupo);
+    }
+    if (this.cache.size > MAX_TESELAS) {
+      const viejas = [...this.cache.values()].filter((e) => !enUso.has(e)).sort((a, b) => a.usado - b.usado);
+      for (const e of viejas.slice(0, this.cache.size - MAX_TESELAS)) {
+        this.liberar(e);
+        this.cache.delete(e.canon.key);
+      }
+    }
+
+    // Luz, sombras y bruma.
+    const sol = solDe(o.lat);
+    {
+      const {valores} = solCiudad(o.lat);
+      fijarSolCiudad(...valores);
+    }
+    const noche = config.noche;
+    uniformes.uNoche.value = noche ? 1 : 0;
+    uniformes.uDorada.value = sol.dorada;
+    uniformes.uCenit.value.copy(noche ? new THREE.Color('#141B2C') : sol.cenit);
+    uniformes.uHorizonte.value.copy(noche ? new THREE.Color('#2A3045') : sol.horizonte);
+    uniformes.uSueloRef.value.copy(noche ? new THREE.Color('#0B0C10') : new THREE.Color('#5F584C'));
+    this.hemi.color.copy(noche ? new THREE.Color('#2E3B5C') : sol.cielo);
+    this.hemi.groundColor.copy(noche ? new THREE.Color('#15120F') : sol.suelo);
+    this.hemi.intensity = noche ? 0.5 : sol.hemi;
+    this.sol.color.copy(noche ? new THREE.Color('#9FB2D9') : sol.color);
+    this.sol.intensity = noche ? 0.18 : sol.intensidad;
+    this.sol.castShadow = !noche;
+    // Bruma: la del cielo del estilo (fog-color), para que los edificios lejanos se fundan como el suelo de MapLibre.
+    const niebla = (this.map.getSky() as Record<string, unknown> | undefined)?.['fog-color'];
+    uniformes.uNiebla.value.set('#E8DCCB');
+    if (typeof niebla === 'string') {
+      try {
+        uniformes.uNiebla.value.set(niebla);
+      } catch { /* color no válido: el de por defecto */ }
+    }
+    this.ajustarSombra(sol, cam, total);
+    // Relevo de las extrusiones de MapLibre (src/ciudad3d.ts, RELEVO_EDIFICIOS): entrada por tramas según el zoom.
+    const [r0, r1] = RELEVO_EDIFICIOS;
+    const fundido = Math.min(1, Math.max(0, (z - r0) / (r1 - r0)));
+    uniformes.uFundido.value = fundido;
+    (this.planoSombra.material as THREE.ShadowMaterial).opacity = (noche ? 0 : sol.sombra) * fundido;
+    (this.planoSombra.material as THREE.ShadowMaterial).color.copy(sol.tinteSombra);
+    this.matHalo.opacity = (noche ? 0.55 : 1) * fundido;
+    const velo = this.veloSol.material as THREE.MeshBasicMaterial;
+    velo.color.set('#FFFFFF').lerp(new THREE.Color('#FFE2BE'), noche ? 0 : sol.dorada * fundido);
+    this.veloSol.visible = !noche && sol.dorada > 0.01;
+    this.veloSol.position.copy(this.planoSombra.position).setZ(0.04);
+    this.veloSol.scale.copy(this.planoSombra.scale);
+    if (!noche && sol.dorada > 0) uniformes.uNiebla.value.lerp(new THREE.Color('#F2CDA0'), sol.dorada * 0.55);
+    // De noche la bruma es la oscuridad: con la del estilo (clara) los edificios lejanos salían encendidos.
+    if (noche) uniformes.uNiebla.value.set('#0D121D');
+
+    // Pintar con el contexto de MapLibre: viewport del búfer de dibujo, sin borrar.
+    const rango = gl.getParameter(gl.DEPTH_RANGE) as Float32Array | null;
+    if (rango) uniformes.uRangoProf.value.set(rango[0], rango[1]);
+    const r = this.renderer;
+    r.resetState();
+    gl.depthRange(0, 1);
+    r.setViewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
+    r.render(this.escena, this.camara);
+    r.resetState();
+    if (rango) gl.depthRange(rango[0], rango[1]);
+
+    this.informe = {teselas: usar.length, construidas, edificios: usar.reduce((a, e) => a + e.edificios, 0),
+      ocultos: usar.reduce((a, e) => a + e.ocultos, 0),
+      triangulos: usar.reduce((a, e) => a + e.triangulos, 0), msConstruccion: gastado, msFotograma: performance.now() - t0, pendientes,
+      totalConstruidas: this.totales.n, msTotal: Math.round(this.totales.ms), msMaxTesela: Math.round(this.totales.max)};
+    if (pendientes) {
+      // Faltan teselas: otro fotograma, y el mapa sigue «sucio» para que nadie dé este por terminado (el render de vídeo
+      // espera a 'idle').
+      (this.map as unknown as {_sourcesDirty: boolean})._sourcesDirty = true;
+      this.map.triggerRepaint();
+    }
+  }
+
+  /**
+   * Cámara de sombra ajustada al suelo visible: la huella de la pantalla en el plano z = 0 (hasta 6 km de la cámara),
+   * en coordenadas del sol; lado cuantizado (escalones de ~19 %) y centro encajado a la rejilla de texeles, para que la
+   * sombra no tiemble ni cambie de nitidez a cada fotograma. Un plano de sombra cubre esa misma huella sobre el suelo.
+   */
+  private ajustarSombra(sol: Sol, cam: THREE.Vector3, total: THREE.Matrix4) {
+    const inv = total.clone().invert();
+    const suelo: THREE.Vector3[] = [];
+    const MAX = 6000;
+    const camSuelo = new THREE.Vector3(cam.x, cam.y, 0);
+    for (const [x, y] of [[-1, -1], [1, -1], [1, 1], [-1, 1], [0, 1], [-1, 0], [1, 0]]) {
+      const a = new THREE.Vector4(x, y, -1, 1).applyMatrix4(inv);
+      const b = new THREE.Vector4(x, y, 1, 1).applyMatrix4(inv);
+      const p0 = new THREE.Vector3(a.x / a.w, a.y / a.w, a.z / a.w);
+      const p1 = new THREE.Vector3(b.x / b.w, b.y / b.w, b.z / b.w);
+      const d = p1.clone().sub(p0);
+      let p: THREE.Vector3;
+      if (d.z < -1e-9 && p0.z > 0) {
+        p = p0.clone().addScaledVector(d, -p0.z / d.z);
+      } else {
+        const h = new THREE.Vector3(d.x, d.y, 0).normalize();
+        p = camSuelo.clone().addScaledVector(h, MAX);
+      }
+      const off = p.clone().sub(camSuelo);
+      if (off.length() > MAX) p = camSuelo.clone().addScaledVector(off.normalize(), MAX);
+      suelo.push(p);
+    }
+    // Base del sol: z' = hacia el sol; x', y' perpendiculares.
+    const zl = sol.dir.clone().normalize();
+    const xl = new THREE.Vector3(0, 0, 1).cross(zl);
+    if (xl.lengthSq() < 1e-6) xl.set(1, 0, 0);
+    xl.normalize();
+    const yl = zl.clone().cross(xl).normalize();
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+    for (const p of suelo) {
+      const a = p.dot(xl), b = p.dot(yl), c = p.dot(zl);
+      x0 = Math.min(x0, a); x1 = Math.max(x1, a); y0 = Math.min(y0, b); y1 = Math.max(y1, b); z0 = Math.min(z0, c); z1 = Math.max(z1, c);
+    }
+    const N = this.sol.shadow.mapSize.x;
+    const lado = 2 ** (Math.ceil(Math.log2(Math.max(x1 - x0, y1 - y0, 50) * 1.04) * 4) / 4);
+    const texel = lado / N;
+    const cx = Math.round((x0 + x1) / 2 / texel) * texel, cy = Math.round((y0 + y1) / 2 / texel) * texel;
+    // El sol se pone a 1,5 km por encima de lo más alto del suelo visible (en su dirección): caben las torres.
+    const lejos = z1 + 1500;
+    const centro = xl.clone().multiplyScalar(cx).addScaledVector(yl, cy);
+    this.sol.position.copy(centro).addScaledVector(zl, lejos);
+    this.sol.target.position.copy(centro);
+    this.sol.target.updateMatrixWorld();
+    this.sol.updateMatrixWorld();
+    const sc = this.sol.shadow.camera;
+    sc.up.copy(yl);
+    sc.left = -lado / 2; sc.right = lado / 2; sc.bottom = -lado / 2; sc.top = lado / 2;
+    sc.near = 1;
+    sc.far = lejos - z0 + 50;
+    sc.updateProjectionMatrix();
+    // Desenfoque de la sombra en metros (~0,6 m): el radio PCF va en texeles.
+    this.sol.shadow.radius = Math.max(1, Math.min(4, 0.6 / texel));
+    this.sol.shadow.normalBias = Math.max(0.15, texel * 0.9);
+    // Plano de sombra: la caja de la huella en el suelo.
+    let ax = Infinity, bx = -Infinity, ay = Infinity, by = -Infinity;
+    for (const p of suelo) {
+      ax = Math.min(ax, p.x); bx = Math.max(bx, p.x); ay = Math.min(ay, p.y); by = Math.max(by, p.y);
+    }
+    this.planoSombra.position.set((ax + bx) / 2, (ay + by) / 2, 0.06);
+    this.planoSombra.scale.set(bx - ax + 200, by - ay + 200, 1);
+    this.planoSombra.updateMatrixWorld();
+    const kNiebla = this.map.getPitch() > 40 ? 1 : 0;
+    const dMax = Math.max(...suelo.map((p) => p.distanceTo(cam)));
+    uniformes.uNieblaD.value.set(dMax * 0.5, dMax * (kNiebla ? 1.05 : 2));
+  }
+}
+
+const porMapa = new WeakMap<MapLibre, CapaEdificios>();
+
+/** Capa de un mapa (banco de pruebas: su informe). */
+export const capaEdificios = (map: MapLibre) => porMapa.get(map) ?? null;
+
+/**
+ * Pone la capa de edificios si el estilo lleva la ciudad 3D (sin relieve 3D: ahí siguen las extrusiones, que se apoyan
+ * en el terreno; construirEstilo les quita entonces el relevo). Barata: se puede llamar en cada
+ * fotograma (src/capas.ts, antes que árboles y monumentos). Va justo detrás de las capas de la ciudad y antes de los
+ * árboles (comparten el búfer de profundidad).
+ */
+export const fijarEdificios3d = (map: MapLibre) => {
+  if (!config.activo || !map.getSource(FUENTE_CIUDAD) || map.getTerrain()) return;
+  let capa = porMapa.get(map);
+  if (!capa) {
+    capa = new CapaEdificios();
+    porMapa.set(map, capa);
+  }
+  const orden = map.getLayersOrder();
+  if (!map.getLayer(capa.id)) {
+    const arboles = orden.indexOf(PREFIJO_CIUDAD + 'arboles');
+    let i = orden.length - 1;
+    while (i >= 0 && !orden[i].startsWith(PREFIJO_CIUDAD)) i--;
+    map.addLayer(capa, arboles >= 0 ? orden[arboles] : orden[i + 1]);
+  }
+};

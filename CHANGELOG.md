@@ -27,6 +27,26 @@ reciente a lo más antiguo.
   `docs/video/catalogo-3d-iran-israel.mp4` (añadido con `git add -f`, porque `*.mp4` está en `.gitignore`) y GIF de
   600 px y 5,4 MB para el README.
 
+## 2026-10-17 · Ciudad 3D: edificios de verdad a escala de calle
+
+- **Nuevo renderizador de edificios** (`src/ciudad-edificios3d.ts`, capa Three.js): desde z 14,3–14,7 releva por
+  fundido a las extrusiones planas de MapLibre (que siguen para lo lejano). Lee la capa `building` de las teselas de
+  OpenMapTiles ya cargadas (render_height, render_min_height, hide_3d, colour), respeta el ocultado bajo monumentos y
+  construye una malla fusionada por tesela en un worker (`src/edificios-geometria.ts`, `src/edificios-trabajador.ts`).
+- **Sombras reales**: sol direccional con mapa de sombras PCF suave ajustado al encuadre (encajado a la rejilla de
+  texeles: no tiembla), sobre la calle y entre edificios. Sol de media tarde por defecto; en Opciones, «Sol de la
+  ciudad» con hora (posición solar real para la latitud) u **hora dorada** (velo cálido sobre el suelo, sombras largas).
+- **Fachadas procedurales** en el sombreador: ventanas por planta con marco, vidrio con reflejo del cielo, cortinas,
+  persianas venecianas (Mediterráneo), balcones de forja (París), impostas y cornisa, planta baja con escaparates,
+  rótulos y portales, toldos; ladrillo, sillería, hormigón y muro cortina. Paleta por `ciudadAspecto` y tono propio de
+  cada edificio con semilla fija. Medianeras ciegas donde un edificio asoma sobre su vecino.
+- **Cubiertas con forma** (esqueleto recto truncado): mansardas de zinc con buhardillas y chimeneas (París), tejados de
+  teja a dos y cuatro aguas (aguas cortadas en las medianeras), azoteas con pretil, casetones, máquinas y depósitos de
+  agua (Nueva York), coronación en las torres. Polígono enrevesado: azotea con pretil.
+- **Oclusión ambiental** horneada (pie de fachada, esquinas interiores) y halo de contacto en el suelo.
+- **Noche**: ventanas encendidas al azar con semilla fija, cálidas y frías; comercios iluminados; farolas lavando el pie
+  de las fachadas. Todo determinista para el vídeo: el render espera a que estén todas las teselas.
+
 ## 2026-10-16 · Starship, segunda pasada
 
 - Telemetría y hitos en **placa del atlas** (tinta oscura con filo claro y letra crema, como `mm-placa`), legibles en

@@ -9,7 +9,7 @@ Orden = prioridad. `qa-catalogo` siempre la última.
 
 | Rama | Tarea | Estado | Agente (sesión actual) | Commit en main / nota |
 |---|---|---|---|---|
-| `ciudad-edificios` | Edificios 3D con sombras, fachadas y tejados | 🔄 | aa6e498c9f526f635 | |
+| `ciudad-edificios` | Edificios 3D con sombras, fachadas y tejados | ✅ | | f8e3754 (probado con OSM real de Florencia; fps con GPU sin medir) |
 | `ciudad-vida` | Vida de calle, suelo, agua y árboles | ✅ | | c548d2e (determinista; probado con OSM real de Florencia) |
 | `starship-mision` | Starship: misión completa y profesional | ✅ | | 36f71c5 (2 pasadas) |
 | `arsenal-aereo` | Helicópteros, drones y defensa antiaérea | ✅ | | 2d7972d (35 piezas, 2 pasadas; giro de rotores a comprobar en qa-catalogo) |
