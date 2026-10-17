@@ -237,6 +237,8 @@ export const PAIS_CIUDAD: Record<string, string> = {
   'Berlín': 'DEU', 'Bruselas': 'BEL', 'Moscú': 'RUS', 'Arlington (Washington)': 'USA', 'Ciudad del Vaticano': 'VAT',
   'Atenas': 'GRC', 'Pisa': 'ITA',
   // Un icono por ciudad (src/monumentos-mas-*.ts).
+  'Ammán': 'JOR', 'Adís Abeba': 'ETH', 'Ciudad del Cabo': 'ZAF', 'Damasco': 'SYR', 'Kabul': 'AFG', 'Kinsasa': 'COD', 'Lagos': 'NGA', 'Ámsterdam': 'NLD',
+  'Copenhague': 'DNK', 'Bogotá': 'COL', 'Bangalore': 'IND', 'Daca': 'BGD',
   'Osaka': 'JPN', 'Cantón': 'CHN', 'Wuhan': 'CHN', 'Yakarta': 'IDN', 'Bangkok': 'THA', 'Hanói': 'VNM', 'Ciudad Ho Chi Minh': 'VNM', 'Bombay': 'IND', 'Delhi': 'IND', 'Calcuta': 'IND', 'Karachi': 'PAK', 'Islamabad': 'PAK', 'Bagdad': 'IRQ', 'Abu Dabi': 'ARE', 'Doha': 'QAT', 'Kuwait': 'KWT', 'Tel Aviv': 'ISR', 'Beirut': 'LBN', 'Ankara': 'TUR', 'Bakú': 'AZE', 'Taskent': 'UZB', 'San Petersburgo': 'RUS',
   'Kiev': 'UKR', 'Minsk': 'BLR', 'Varsovia': 'POL', 'Praga': 'CZE', 'Viena': 'AUT', 'Budapest': 'HUN', 'Bucarest': 'ROU', 'Belgrado': 'SRB', 'Dublín': 'IRL', 'Ginebra': 'CHE', 'Lisboa': 'PRT', 'Estocolmo': 'SWE', 'Helsinki': 'FIN', 'Johannesburgo': 'ZAF', 'Nairobi': 'KEN', 'Casablanca': 'MAR', 'Argel': 'DZA', 'Los Ángeles': 'USA', 'Houston': 'USA', 'Vancouver': 'CAN', 'La Habana': 'CUB', 'Lima': 'PER', 'Caracas': 'VEN', 'Santiago de Chile': 'CHL', 'São Paulo': 'BRA', 'Brasilia': 'BRA', 'Melbourne': 'AUS', 'Auckland': 'NZL',
 };

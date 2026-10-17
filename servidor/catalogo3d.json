@@ -10517,6 +10517,56 @@
    "sinonimos": []
   },
   {
+   "clave": "vidhana-soudha",
+   "nombre": "Vidhana Soudha",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Un icono por ciudad: Asia",
+   "origen": "IND",
+   "paises": [],
+   "metros": [
+    250,
+    150,
+    50
+   ],
+   "tam": 1.22,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    77.5907,
+    12.9791
+   ],
+   "ciudad": "Bangalore",
+   "sinonimos": []
+  },
+  {
+   "clave": "jatiya-sangsad-bhaban",
+   "nombre": "Jatiya Sangsad Bhaban (Parlamento)",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Un icono por ciudad: Asia",
+   "origen": "BGD",
+   "paises": [],
+   "metros": [
+    300,
+    260,
+    33
+   ],
+   "tam": 1.3,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    90.3786,
+    23.7626
+   ],
+   "ciudad": "Daca",
+   "sinonimos": []
+  },
+  {
    "clave": "puerta-india-bombay",
    "nombre": "Puerta de la India (Bombay)",
    "familia": "monumento",
@@ -10539,6 +10589,181 @@
     18.922
    ],
    "ciudad": "Bombay",
+   "sinonimos": []
+  },
+  {
+   "clave": "palacio-darul-aman",
+   "nombre": "Palacio Darul Aman",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Un icono por ciudad: Oriente Medio y África",
+   "origen": "AFG",
+   "paises": [],
+   "metros": [
+    160,
+    100,
+    55
+   ],
+   "tam": 1.04,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    69.108944,
+    34.464799
+   ],
+   "ciudad": "Kabul",
+   "sinonimos": []
+  },
+  {
+   "clave": "mezquita-omeya",
+   "nombre": "Gran Mezquita de los Omeyas",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Un icono por ciudad: Oriente Medio y África",
+   "origen": "SYR",
+   "paises": [],
+   "metros": [
+    200,
+    150,
+    80
+   ],
+   "tam": 1.13,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    36.3066,
+    33.5116
+   ],
+   "ciudad": "Damasco",
+   "sinonimos": []
+  },
+  {
+   "clave": "teatro-romano-amman",
+   "nombre": "Teatro romano de Ammán",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Un icono por ciudad: Oriente Medio y África",
+   "origen": "JOR",
+   "paises": [],
+   "metros": [
+    140,
+    110,
+    17
+   ],
+   "tam": 1,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    35.9395,
+    31.951757
+   ],
+   "ciudad": "Ammán",
+   "sinonimos": []
+  },
+  {
+   "clave": "teatro-nacional-lagos",
+   "nombre": "Teatro Nacional de Nigeria",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Un icono por ciudad: Oriente Medio y África",
+   "origen": "NGA",
+   "paises": [],
+   "metros": [
+    200,
+    170,
+    31
+   ],
+   "tam": 1.13,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    3.377,
+    6.476
+   ],
+   "ciudad": "Lagos",
+   "sinonimos": []
+  },
+  {
+   "clave": "torre-limete",
+   "nombre": "Torre de Limete",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Un icono por ciudad: Oriente Medio y África",
+   "origen": "COD",
+   "paises": [],
+   "metros": [
+    52,
+    52,
+    213
+   ],
+   "tam": 1.15,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    15.341,
+    -4.36
+   ],
+   "ciudad": "Kinsasa",
+   "sinonimos": []
+  },
+  {
+   "clave": "castillo-buena-esperanza",
+   "nombre": "Castillo de Buena Esperanza",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Un icono por ciudad: Oriente Medio y África",
+   "origen": "ZAF",
+   "paises": [],
+   "metros": [
+    230,
+    230,
+    22
+   ],
+   "tam": 1.18,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    18.4276,
+    -33.9258
+   ],
+   "ciudad": "Ciudad del Cabo",
+   "sinonimos": []
+  },
+  {
+   "clave": "sede-union-africana",
+   "nombre": "Centro de Conferencias de la Unión Africana",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Un icono por ciudad: Oriente Medio y África",
+   "origen": "ETH",
+   "paises": [],
+   "metros": [
+    210,
+    150,
+    102
+   ],
+   "tam": 1.15,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    38.7449,
+    9.0049
+   ],
+   "ciudad": "Adís Abeba",
    "sinonimos": []
   },
   {
@@ -11344,6 +11569,56 @@
    "sinonimos": []
   },
   {
+   "clave": "rijksmuseum",
+   "nombre": "Rijksmuseum",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Un icono por ciudad: Europa",
+   "origen": "NLD",
+   "paises": [],
+   "metros": [
+    170,
+    140,
+    50
+   ],
+   "tam": 1.07,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    4.8852,
+    52.36
+   ],
+   "ciudad": "Ámsterdam",
+   "sinonimos": []
+  },
+  {
+   "clave": "christiansborg",
+   "nombre": "Palacio de Christiansborg",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Un icono por ciudad: Europa",
+   "origen": "DNK",
+   "paises": [],
+   "metros": [
+    200,
+    150,
+    107
+   ],
+   "tam": 1.13,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    12.579053,
+    55.675716
+   ],
+   "ciudad": "Copenhague",
+   "sinonimos": []
+  },
+  {
    "clave": "catedral-helsinki",
    "nombre": "Catedral de Helsinki",
    "familia": "monumento",
@@ -11541,6 +11816,31 @@
     -12.110927
    ],
    "ciudad": "Lima",
+   "sinonimos": []
+  },
+  {
+   "clave": "torre-colpatria",
+   "nombre": "Torre Colpatria",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Un icono por ciudad: América y Oceanía",
+   "origen": "COL",
+   "paises": [],
+   "metros": [
+    80,
+    60,
+    215
+   ],
+   "tam": 1.16,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    -74.07,
+    4.6113
+   ],
+   "ciudad": "Bogotá",
    "sinonimos": []
   },
   {
@@ -14385,7 +14685,16 @@
   "mausoleohochiminh": "mausoleo-ho-chi-minh",
   "landmark81": "landmark-81",
   "catedralnotredamesaigon": "catedral-notre-dame-saigon",
+  "vidhanasoudha": "vidhana-soudha",
+  "jatiyasangsadbhaban": "jatiya-sangsad-bhaban",
   "puertaindiabombay": "puerta-india-bombay",
+  "palaciodarulaman": "palacio-darul-aman",
+  "mezquitaomeya": "mezquita-omeya",
+  "teatroromanoamman": "teatro-romano-amman",
+  "teatronacionallagos": "teatro-nacional-lagos",
+  "torrelimete": "torre-limete",
+  "castillobuenaesperanza": "castillo-buena-esperanza",
+  "sedeunionafricana": "sede-union-africana",
   "mezquitasheikhzayed": "mezquita-sheikh-zayed",
   "mezquitakadhimiya": "mezquita-kadhimiya",
   "monumentomartirbagdad": "monumento-martir-bagdad",
@@ -14418,6 +14727,8 @@
   "torrebelem": "torre-belem",
   "cristorei": "cristo-rei",
   "ayuntamientoestocolmo": "ayuntamiento-estocolmo",
+  "rijksmuseum": "rijksmuseum",
+  "christiansborg": "christiansborg",
   "catedralhelsinki": "catedral-helsinki",
   "puentecarlos": "puente-carlos",
   "letrerohollywood": "letrero-hollywood",
@@ -14426,6 +14737,7 @@
   "canadaplace": "canada-place",
   "capitoliohabana": "capitolio-habana",
   "huacapucllana": "huaca-pucllana",
+  "torrecolpatria": "torre-colpatria",
   "torresparquecentral": "torres-parque-central",
   "grantorresantiago": "gran-torre-santiago",
   "masp": "masp",
@@ -16111,7 +16423,14 @@
   "qutbminar": "qutub-minar",
   "mausoleodehochiminh": "mausoleo-ho-chi-minh",
   "catedraldenotredamedesaigon": "catedral-notre-dame-saigon",
+  "jatiyasangsadbhabanparlamento": "jatiya-sangsad-bhaban",
   "puertadelaindiabombay": "puerta-india-bombay",
+  "granmezquitadelosomeyas": "mezquita-omeya",
+  "teatroromanodeamman": "teatro-romano-amman",
+  "teatronacionaldenigeria": "teatro-nacional-lagos",
+  "torredelimete": "torre-limete",
+  "castillodebuenaesperanza": "castillo-buena-esperanza",
+  "centrodeconferenciasdelaunionafricana": "sede-union-africana",
   "granmezquitasheikhzayed": "mezquita-sheikh-zayed",
   "mezquitadealkadhimiya": "mezquita-kadhimiya",
   "monumentoalmartiralshaheed": "monumento-martir-bagdad",
@@ -16139,6 +16458,7 @@
   "jetdeau": "jet-eau",
   "torredebelem": "torre-belem",
   "ayuntamientodeestocolmo": "ayuntamiento-estocolmo",
+  "palaciodechristiansborg": "christiansborg",
   "catedraldehelsinki": "catedral-helsinki",
   "puentedecarlos": "puente-carlos",
   "letrerodehollywood": "letrero-hollywood",

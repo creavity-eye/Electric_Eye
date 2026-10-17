@@ -9,6 +9,14 @@ import {Taller, M, cajaG, cilG, esferaG, tornoG, extruirG, loftG, anillo, anillo
 import type {P2, Polar, Anillo, Tramo} from './monumentos-asia-africa';
 import {lienzo, azar} from './kit-vehiculos';
 
+/** Hilera de columnas (fustes) entre dos puntos de un mismo plano z. */
+function hilera(t: Taller, k: string, x0: number, y0: number, x1: number, y1: number, n: number, z: number, h: number, r: number) {
+  for (let i = 0; i < n; i++) {
+    const u = n === 1 ? 0.5 : i / (n - 1);
+    t.pieza(k, cilG(r, r * 0.92, h, 12), {matriz: M(x0 + (x1 - x0) * u, y0 + (y1 - y0) * u, z), pliegue: 0.6, ao: 0.9});
+  }
+}
+
 /** Cúpula de cebolla (estilo marroquí / otomano de punta) de radio de base R, de z = 0 a ≈1,75 R. */
 const cebolla = (R: number, punta = 1.75): P2[] => [[R, 0], [1.03 * R, 0.2 * R], [0.97 * R, 0.55 * R], [0.74 * R, 0.95 * R], [0.42 * R, 1.3 * R],
   [0.14 * R, 1.55 * R], [0.02 * R, punta * R]];
@@ -548,7 +556,228 @@ const granMezquitaArgel = () => {
   return normalizar(t.volcar(g), {tipo: 'monumento'});
 };
 
+// ── Palacio Darul Aman (Kabul) ────────────────────────────────────────────────────
+// 1923-1925 (rey Amanulá Jan; arquitectos alemanes y franceses, Walter Harten). Palacio neoclásico de tres plantas con una torre central, en
+// la colina de Darul Aman, de ≈ 30 m de alto (el bloque) y cubiertas de mansarda; hoy en rehabilitación tras los daños de 1969-1992.
+// Incertidumbre: huella (≈ 110 × 50 m), altura de la torre (≈ 38 m) y reparto de ventanas, estimados de fotos; la posición ±30 m es la
+// de OSM/Wikidata contrastada en el catálogo de ciudades.
+const palacioDarulAman = () => {
+  const g = new THREE.Group();
+  const t = new Taller({
+    muro: grano('dar-muro', '#D8CDB4', 'rgba(100,85,60,A)', [8, 8], 0.8), techo: std('#6C5F55', 0.55), sombra: std('#4D4338', 0.85), blanco: grano('dar-bla', '#EDE6D4'),
+    losa: grano('dar-losa', '#BDB19A'), cobre: std('#7E8A72', 0.5, 0.3), oro: oro(),
+  });
+  t.pieza('losa', cajaG(160, 100, 0.5), {matriz: M(0, 0, -0.5)});
+  t.pieza('muro', cajaG(110, 36, 22), {ao: 0.78, rampa: 8});
+  for (const s of [-1, 1]) t.pieza('muro', cajaG(26, 50, 22), {matriz: M(s * 42, -4, 0), ao: 0.8});
+  t.pieza('blanco', cajaG(112, 38, 1.2), {matriz: M(0, 0, 22)});
+  for (const s of [-1, 1]) for (let i = 0; i < 14; i++) {
+    t.pieza('sombra', vanoG('mas-dar-v', 1.0, 3.4, 4.8, 0.3, 0), {matriz: M(-48 + i * 7.4, s * 18.05, 3), color: '#34291F'});
+    t.pieza('sombra', vanoG('mas-dar-w', 1.0, 3.4, 4.8, 0.3, 0), {matriz: M(-48 + i * 7.4, s * 18.05, 12), color: '#34291F'});
+  }
+  t.pieza('techo', loftG([anilloRect(-56, 56, -19, 19, 23.2, 4), anilloRect(-50, 50, -13, 13, 29, 4), anilloRect(-44, 44, -7, 7, 30, 4)], true, true), {uv: 'propia', pliegue: 0.2});
+  for (const s of [-1, 1]) t.pieza('techo', loftG([anilloRect(s * 42 - 14, s * 42 + 14, -29, 21, 23.2, 4), anilloRect(s * 42 - 9, s * 42 + 9, -23, 15, 29, 4), anilloRect(s * 42 - 4, s * 42 + 4, -14, 6, 30, 4)], true, true), {uv: 'propia', pliegue: 0.2});
+  // Pórtico central y torre con reloj y cúpula de cobre.
+  hilera(t, 'blanco', -12, -21.6, 12, -21.6, 6, 0, 18, 1.0);
+  t.pieza('blanco', cajaG(30, 6, 1.4), {matriz: M(0, -19.4, 18)});
+  t.pieza('muro', cajaG(20, 20, 18), {matriz: M(0, 0, 23.2), ao: 0.9});
+  t.pieza('blanco', cajaG(22, 22, 1.2), {matriz: M(0, 0, 41)});
+  t.pieza('cobre', tornoG('mas-dar-cup', [[8, 42.2], [7.6, 46], [5, 50], [2, 53], [0.3, 54.5]], 16), {pliegue: 0.6});
+  t.pieza('oro', cilG(0.2, 0.05, 3, 5), {matriz: M(0, 0, 54.4)});
+  return normalizar(t.volcar(g), {tipo: 'monumento'});
+};
+
+// ── Gran Mezquita de los Omeyas (Damasco) ─────────────────────────────────────────
+// 705-715 (califa al-Walid I), sobre un templo romano y una basílica de San Juan Bautista. Patio de ≈ 157 × 100 m rodeado de pórticos
+// y sala de oraciones al sur de ≈ 136 × 37 m con tejado a dos aguas y un crucero central con la Cúpula del Águila (≈ 36 m); tres alminares:
+// el de Jesús (sureste, ≈ 77 m), el de la Novia (norte) y el de Qaitbay (oeste, ≈ 61 m); la Cúpula del Tesoro sobre columnas en el patio.
+// Incertidumbre: planta (≈ 157 × 97 m), altura del pórtico y alminares, estimados de planos y fotos.
+const mezquitaOmeya = () => {
+  const g = new THREE.Group();
+  const t = new Taller({
+    piedra: grano('omeya-pie', '#DCD2B8', 'rgba(100,85,60,A)', [8, 8], 0.8), plomo: std('#8A8F91', 0.5, 0.3), sombra: std('#4A4034', 0.85), losa: grano('omeya-losa', '#CFC6AE'),
+    oro: oro(), marmol: grano('omeya-marm', '#EFEBE0'),
+  });
+  t.pieza('losa', cajaG(200, 150, 0.5), {matriz: M(0, 0, -0.5)});
+  t.pieza('losa', cajaG(160, 100, 0.8), {ao: 1});
+  // Sala de oraciones al sur (y −) con su gran techo a dos aguas y crucero con cúpula; pórticos en los otros tres lados.
+  t.pieza('piedra', cajaG(136, 37, 18), {matriz: M(0, -32, 0.8), ao: 0.78, rampa: 6});
+  t.pieza('plomo', extruirG('mas-omeya-cub', [[-18, 0], [18, 0], [0, 10]], 136, 0), {matriz: M(0, -32, 18.8, Math.PI / 2), uv: 'caja'});
+  t.pieza('piedra', cilG(10, 10, 10, 20), {matriz: M(0, -32, 28.8), pliegue: 0.6});
+  t.pieza('plomo', tornoG('mas-omeya-aguila', [[10.4, 38.8], [10, 41], [7.4, 45], [3.4, 48], [0.6, 49.6]], 28), {pliegue: 0.7});
+  for (let i = 0; i < 22; i++) t.pieza('sombra', vanoG('mas-omeya-a', 1.6, 5, 7, 0.4, 0), {matriz: M(-65 + i * 6, -14.05, 3), color: '#33291D'});
+  for (const [cx, cy, w, d] of [[-72, 15, 6, 52], [72, 15, 6, 52], [0, 44, 156, 6]]) {
+    t.pieza('piedra', cajaG(w, d, 9), {matriz: M(cx, cy, 0.8), ao: 0.82});
+    t.pieza('plomo', cajaG(w + 0.6, d + 0.6, 0.6), {matriz: M(cx, cy, 9.8)});
+  }
+  for (let i = 0; i < 24; i++) t.pieza('sombra', vanoG('mas-omeya-p', 1.4, 3.6, 5.2, 0.4, 0), {matriz: M(-68 + i * 6, 41.05, 2.5), color: '#33291D'});
+  // Cúpula del Tesoro (sobre ocho columnas) en el patio, y tres alminares.
+  for (let k = 0; k < 8; k++) t.pieza('marmol', cilG(0.45, 0.4, 5, 8), {matriz: M(-40 + Math.cos(k * Math.PI / 4) * 3, 18 + Math.sin(k * Math.PI / 4) * 3, 0.8), pliegue: 0.6});
+  t.pieza('plomo', cupulaG(3.6, false, 16), {matriz: M(-40, 18, 5.8), pliegue: 0.8});
+  const minarete = (x: number, y: number, h: number, ancho: number) => {
+    t.pieza('piedra', cajaG(ancho, ancho, h * 0.5), {matriz: M(x, y, 0.8), ao: 0.82});
+    t.pieza('marmol', cilG(ancho * 0.36, ancho * 0.3, h * 0.28, 16), {matriz: M(x, y, 0.8 + h * 0.5), pliegue: 0.6});
+    t.pieza('piedra', cilG(ancho * 0.55, ancho * 0.55, 0.8, 16), {matriz: M(x, y, 0.8 + h * 0.78)});
+    t.pieza('marmol', cilG(ancho * 0.28, ancho * 0.24, h * 0.14, 16), {matriz: M(x, y, 0.8 + h * 0.78 + 0.8), pliegue: 0.6});
+    t.pieza('plomo', tornoG(`mas-omeya-m${ancho}`, [[ancho * 0.32, 0], [ancho * 0.3, 0.8], [ancho * 0.12, ancho * 0.6], [0.02, ancho * 0.95]], 12), {matriz: M(x, y, 0.8 + h * 0.92), pliegue: 0.7});
+    t.pieza('oro', cilG(0.12, 0.04, 2, 5), {matriz: M(x, y, 0.8 + h * 0.92 + ancho * 0.9)});
+  };
+  minarete(60, -14, 77, 7);
+  minarete(-12, 44, 70, 6.4);
+  minarete(-72, -12, 61, 6.4);
+  return normalizar(t.volcar(g), {tipo: 'monumento'});
+};
+
+// ── Teatro romano de Ammán (Ammán) ────────────────────────────────────────────────
+// Hacia 169-177 d. C. (Antonino Pío), tallado en la ladera norte del Yebel Yauhar: graderío (cavea) en semicírculo de ≈ 100 m de ancho y 33 filas
+// repartidas en tres sectores, para unos 6 000 espectadores (Wikipedia), y escena (frons scaenae) de ≈ 40 m, hoy en ruinas parciales,
+// con el Odeón al lado. Incertidumbre: radio (≈ 50 m), número de filas y la columnata de la escena (columnas esquemáticas de ≈ 12 m), estimados
+// de planos; el graderío mira al norte y se apoya en la ladera (usa el terreno 3D).
+const teatroAmman = () => {
+  const g = new THREE.Group();
+  const t = new Taller({
+    piedra: grano('amm-pie', '#D3C4A0', 'rgba(100,80,50,A)', [8, 8], 0.9), claro: grano('amm-claro', '#E1D4B0', 'rgba(100,80,50,A)', [8, 8], 0.85), sombra: std('#5A4B38', 0.85),
+    losa: grano('amm-losa', '#BFAF8C'),
+  });
+  t.pieza('losa', cajaG(140, 110, 0.4), {matriz: M(0, 8, -0.4)});
+  // Graderío: 33 filas como semicoronas que suben hacia el sur (y −): la orquesta de Ø 24 m al centro, la escena al norte.
+  const semicorona = (r0: number, r1: number, h: number) => {
+    const s = new THREE.Shape();
+    s.absarc(0, 0, r1, Math.PI, 2 * Math.PI, false);
+    s.absarc(0, 0, r0, 2 * Math.PI, Math.PI, true);
+    return new THREE.ExtrudeGeometry(s, {depth: h, bevelEnabled: false, curveSegments: 40});
+  };
+  const filas = 33;
+  for (let i = 0; i < filas; i++) {
+    const r0 = 14 + i * 1.1;
+    const alto = 0.52 * (i + 1);
+    t.pieza(i % 11 === 10 ? 'claro' : 'piedra', semicorona(r0, r0 + 1.1, alto), {matriz: M(0, 0, 0), uv: 'caja', ao: 0.9, rampa: 3});
+  }
+  t.pieza('claro', semicorona(14, 15, 0.3), {matriz: M(0, 0, 0)});
+  // Dos escaleras radiales entre sectores y los dos vomitoria laterales.
+  for (const a of [-0.5, 0.5]) t.pieza('claro', cajaG(1.4, 22, 14).clone().translate(0, -9, 0), {matriz: M(Math.sin(a) * 8, 0, 0, a), ao: 1});
+  // Escena: fachada de dos pisos con nichos y columnas, sobre un pódium bajo.
+  t.pieza('piedra', cajaG(48, 6, 3), {matriz: M(0, 21, 0), ao: 0.85});
+  t.pieza('piedra', cajaG(46, 4, 11), {matriz: M(0, 23, 3), ao: 0.85});
+  for (let i = 0; i < 9; i++) t.pieza('sombra', vanoG('mas-amm-n', 1.2, 4.5, 6.2, 0.4, 0), {matriz: M(-20 + i * 5, 20.9, 3.4), color: '#40362A'});
+  hilera(t, 'claro', -22, 19, 22, 19, 10, 3, 11, 0.55);
+  t.pieza('claro', cajaG(48, 3, 1), {matriz: M(0, 19, 14)});
+  return normalizar(t.volcar(g), {tipo: 'monumento'});
+};
+
+// ── Teatro Nacional de Nigeria (Lagos) ────────────────────────────────────────────
+// 1973-1976 (Bulgarian Technoexportstroy, Bulgaria). Gran edificio de forma de gorra militar: sala principal de 5 000 plazas bajo una cúpula
+// elíptica rodeada por un anillo ancho (la visera) sobre un cuerpo bajo; ≈ 31 m de alto y ≈ 150 m de diámetro de visera (Wikipedia). Incertidumbre:
+// diámetros del anillo y de la cúpula, y altura (≈ 31 m a la cima de la cúpula), estimados de fotos; los cuerpos anexos no se modelan.
+const teatroNacionalLagos = () => {
+  const g = new THREE.Group();
+  const t = new Taller({
+    horm: grano('lag-horm', '#D9D3C4', 'rgba(80,75,65,A)', [8, 8], 0.7), cupula: grano('lag-cup', '#C7CCD0', 'rgba(60,65,70,A)', [6, 6], 0.5, 3), vidrio: std('#445E70', 0.2, 0.5),
+    losa: grano('lag-losa', '#BDB6A5'), sombra: std('#3F3A33', 0.9),
+  });
+  t.pieza('losa', cajaG(200, 170, 0.5), {matriz: M(0, 0, -0.5)});
+  t.pieza('horm', cilG(48, 52, 9, 56), {pliegue: 0.6, ao: 0.78, rampa: 6});
+  for (let i = 0; i < 40; i++) {
+    const a = (i / 40) * Math.PI * 2;
+    t.pieza('vidrio', cajaG(2.4, 0.4, 5), {matriz: M(Math.cos(a) * 52.05, Math.sin(a) * 52.05, 2, a + Math.PI / 2)});
+  }
+  t.pieza('horm', tornoG('mas-lag-visera', [[30, 9], [44, 9.4], [58, 10.4], [74, 11.4], [76, 12.2], [60, 14], [44, 15.4], [34, 16.4]], 56), {pliegue: 0.6});
+  t.pieza('horm', cilG(32, 32, 6, 56), {matriz: M(0, 0, 10), pliegue: 0.6});
+  t.pieza('cupula', tornoG('mas-lag-cup', [[32, 16], [31, 19], [26, 24], [18, 28], [9, 30.2], [0.5, 31]], 48), {pliegue: 0.8, ao: 0.95});
+  return normalizar(t.volcar(g), {tipo: 'monumento'});
+};
+
+// ── Torre de Limete (Kinsasa) ─────────────────────────────────────────────────────
+// Años 1970 (régimen de Mobutu, «Tour de l'Échangeur de Limete»). Torre de hormigón de unos 210 m (el edificio más alto de la RDC), un fuste de sección
+// circular con un mirador troncocónico en lo alto y una antena. Incertidumbre: altura (≈ 210 m según la ficha del catálogo, ±15 %), perfil del fuste y
+// cota del mirador, estimados de fotos; la posición es la del catálogo de ciudades, ±600 m: sin contrastar con OSM.
+const torreLimete = () => {
+  const g = new THREE.Group();
+  const t = new Taller({
+    horm: grano('lim-horm', '#CFCBC0', 'rgba(70,65,55,A)', [8, 8], 0.7), blanco: std('#E8E5DC', 0.5), vidrio: std('#3F5568', 0.2, 0.5), antena: acero('#C9CED3', 0.3),
+    zocalo: grano('lim-zoc', '#B1AA98'), rojo: std('#B93A2B', 0.5), baliza: luz('#FF2A1A', 3),
+  });
+  t.pieza('zocalo', cilG(26, 26, 2, 36), {matriz: M(0, 0, -0.1)});
+  t.pieza('horm', tornoG('mas-lim-fuste', [[8.4, 2], [6.2, 30], [5.2, 120], [4.8, 168]], 24), {pliegue: 0.6, ao: 0.8, rampa: 24});
+  t.pieza('blanco', tornoG('mas-lim-p1', [[4.8, 166], [10, 170], [16, 174], [17, 176]], 32), {pliegue: 0.7});
+  t.pieza('vidrio', cilG(17, 17, 6, 36), {matriz: M(0, 0, 176), pliegue: 0.6});
+  t.pieza('blanco', tornoG('mas-lim-p2', [[17, 182], [14, 184], [7, 186], [3, 187]], 32), {pliegue: 0.7});
+  t.pieza('horm', cilG(3, 2, 18, 14), {matriz: M(0, 0, 187), pliegue: 0.6});
+  t.pieza('antena', cilG(1.4, 0.15, 8, 8), {matriz: M(0, 0, 205)});
+  for (const z of [192, 200]) t.pieza('rojo', cilG(3.3, 3.3, 3, 14), {matriz: M(0, 0, z), pliegue: 0.6});
+  t.pieza('baliza', esferaG(0.6, 8, 6), {matriz: M(0, 0, 213)});
+  return normalizar(t.volcar(g), {tipo: 'torre'});
+};
+
+// ── Castillo de Buena Esperanza (Ciudad del Cabo) ─────────────────────────────────
+// 1666-1679 (Compañía Neerlandesa de las Indias Orientales). El edificio colonial más antiguo de Sudáfrica: fortaleza pentagonal de estrella con cinco
+// baluartes (Leerdam, Buren, Katzenellenbogen, Nassau y Oranje), ≈ 175 m entre baluartes, muros de ≈ 10 m (Wikipedia: «muros de 10 m»), un patio con edificios
+// blancos al estilo del Cabo y la torre de la campana sobre la puerta (≈ 20 m); foso exterior. Incertidumbre: radio de los baluartes y distribución de los
+// edificios del patio, estimados de planos; el foso y el contrafoso se reducen a una losa.
+const castilloBuenaEsperanza = () => {
+  const g = new THREE.Group();
+  const t = new Taller({
+    muro: grano('cabo-muro', '#A89B84', 'rgba(60,50,35,A)', [10, 10], 0.9), blanco: grano('cabo-bla', '#F1ECDF', 'rgba(90,85,70,A)', [6, 6], 0.8), techo: std('#6E5A4C', 0.6), losa: grano('cabo-losa', '#BDB293'),
+    foso: agua(), sombra: std('#3F362B', 0.85), arco: std('#4A3F31', 0.85),
+  });
+  t.pieza('losa', cajaG(230, 230, 0.5), {matriz: M(0, 0, -0.5)});
+  // Perímetro: pentágono con cinco baluartes en punta de flecha.
+  const P: P2[] = [];
+  for (let i = 0; i < 5; i++) {
+    const a = (i / 5) * Math.PI * 2 + Math.PI / 2;
+    const cx = Math.cos(a) * 62;
+    const cy = Math.sin(a) * 62;
+    const b = a;
+    // Baluarte: rombo hacia afuera (cuatro puntos).
+    P.push([cx + Math.cos(b - 1.55) * 16, cy + Math.sin(b - 1.55) * 16], [cx + Math.cos(b) * 34, cy + Math.sin(b) * 34], [cx + Math.cos(b + 1.55) * 16, cy + Math.sin(b + 1.55) * 16]);
+    const c = a + Math.PI / 5;
+    P.push([Math.cos(c) * 52, Math.sin(c) * 52]);
+  }
+  const forma = new THREE.Shape(P.map(([x, y]) => new THREE.Vector2(x, y)));
+  const hueco = new THREE.Path(P.map(([x, y]) => new THREE.Vector2(x * 0.9, y * 0.9)).reverse());
+  forma.holes.push(hueco);
+  t.pieza('muro', new THREE.ExtrudeGeometry(forma, {depth: 10, bevelEnabled: false}), {uv: 'caja', ao: 0.8, rampa: 6});
+  t.pieza('muro', new THREE.ExtrudeGeometry(new THREE.Shape(P.map(([x, y]) => new THREE.Vector2(x * 0.9, y * 0.9))), {depth: 1, bevelEnabled: false}), {uv: 'caja', ao: 0.85});
+  // Edificios blancos con tejado del patio y torre de la campana sobre la puerta de entrada (norte).
+  for (const [x, y, w, d] of [[-14, -2, 30, 12], [18, 6, 22, 12], [0, 20, 36, 10], [-22, -24, 14, 22]]) {
+    t.pieza('blanco', cajaG(w, d, 6), {matriz: M(x, y, 1), ao: 0.85});
+    t.pieza('techo', extruirG(`mas-cabo-t${w}`, [[-w / 2 - 0.5, 0], [w / 2 + 0.5, 0], [0, 4]], d + 1, 0), {matriz: M(x, y, 7), uv: 'caja'});
+  }
+  t.pieza('blanco', cajaG(8, 8, 14), {matriz: M(0, 58, 0), ao: 0.85});
+  t.pieza('sombra', vanoG('mas-cabo-p', 1.6, 4, 6, 0.5, 0), {matriz: M(0, 62.05, 0), color: '#2A2218'});
+  t.pieza('techo', tornoG('mas-cabo-camp', [[5.6, 14], [4.6, 16], [2.2, 19], [0.3, 21.5]], 8), {matriz: M(0, 58, 0, Math.PI / 8), pliegue: 0.3});
+  return normalizar(t.volcar(g), {tipo: 'monumento'});
+};
+
+// ── Centro de Conferencias de la Unión Africana (Adís Abeba) ──────────────────────
+// 2012 (China Construction Engineering Corporation; regalo de China). Torre de oficinas de 99,9 m y 20 plantas (Wikipedia: «99,9 m»), de planta
+// rectangular y fachada de muro cortina azul, junto a una sala de conferencias de ≈ 2 500 plazas con una cubierta curva de ≈ 100 m de luz.
+// Incertidumbre: planta de la torre (≈ 36 × 24 m), tamaño y forma de la sala, estimados de fotos; los edificios del recinto no se modelan.
+const sedeUnionAfricana = () => {
+  const g = new THREE.Group();
+  const t = new Taller({
+    vidrio: vidrio({clave: 'au', cols: 10, filas: 8, modU: 2.4, modV: 3.6, cielo: '#9FC0D8', suelo: '#2F5A7D', montante: '#C8D3DA', gm: 0.04, brillo: 0.7}),
+    muro: grano('au-muro', '#D8D4C8', 'rgba(70,65,55,A)', [8, 8], 0.7), losa: grano('au-losa', '#BDB6A3'), cubierta: std('#C4CBD0', 0.45, 0.4), banda: acero('#8E979D', 0.4), baliza: luz('#FF2A1A', 3),
+  });
+  t.pieza('losa', cajaG(210, 150, 0.5), {matriz: M(0, 0, -0.5)});
+  t.pieza('vidrio', cajaG(36, 24, 99.9), {matriz: M(-50, 0, 0.8), uv: 'caja', ao: 0.85, rampa: 12});
+  t.pieza('banda', cajaG(37, 25, 1.2), {matriz: M(-50, 0, 99.9)});
+  t.pieza('baliza', esferaG(0.7, 8, 6), {matriz: M(-50, 0, 101.4)});
+  // Sala de conferencias: cuerpo bajo y cubierta de bóveda rebajada.
+  t.pieza('muro', cajaG(80, 60, 14), {matriz: M(36, 0, 0.8), ao: 0.8, rampa: 6});
+  t.pieza('cubierta', extruirG('mas-au-boveda', [[-45, 0], [-38, 8], [-20, 13], [0, 14.5], [20, 13], [38, 8], [45, 0]], 64, 0), {matriz: M(36, 0, 14.8), uv: 'caja', pliegue: 0.3});
+  for (let i = 0; i < 12; i++) t.pieza('vidrio', cajaG(4.6, 0.4, 7), {matriz: M(36 - 33 + i * 6, -30.05, 3)});
+  return normalizar(t.volcar(g), {tipo: 'monumento'});
+};
+
 export const MONUMENTOS_MAS_ORIENTE_AFRICA: Record<string, {nombre: string; ciudad: string; metros: [number, number, number]; crear: () => THREE.Group}> = {
+  'palacio-darul-aman': {nombre: 'Palacio Darul Aman', ciudad: 'Kabul', metros: [160, 100, 55], crear: nueva(palacioDarulAman)},
+  'mezquita-omeya': {nombre: 'Gran Mezquita de los Omeyas', ciudad: 'Damasco', metros: [200, 150, 80], crear: nueva(mezquitaOmeya)},
+  'teatro-romano-amman': {nombre: 'Teatro romano de Ammán', ciudad: 'Ammán', metros: [140, 110, 17], crear: nueva(teatroAmman)},
+  'teatro-nacional-lagos': {nombre: 'Teatro Nacional de Nigeria', ciudad: 'Lagos', metros: [200, 170, 31], crear: nueva(teatroNacionalLagos)},
+  'torre-limete': {nombre: 'Torre de Limete', ciudad: 'Kinsasa', metros: [52, 52, 213], crear: nueva(torreLimete)},
+  'castillo-buena-esperanza': {nombre: 'Castillo de Buena Esperanza', ciudad: 'Ciudad del Cabo', metros: [230, 230, 22], crear: nueva(castilloBuenaEsperanza)},
+  'sede-union-africana': {nombre: 'Centro de Conferencias de la Unión Africana', ciudad: 'Adís Abeba', metros: [210, 150, 102], crear: nueva(sedeUnionAfricana)},
   'mezquita-sheikh-zayed': {nombre: 'Gran Mezquita Sheikh Zayed', ciudad: 'Abu Dabi', metros: [260, 230, 118], crear: nueva(mezquitaZayed)},
   'mezquita-kadhimiya': {nombre: 'Mezquita de Al-Kadhimiya', ciudad: 'Bagdad', metros: [120, 100, 45], crear: nueva(mezquitaKadhimiya)},
   'monumento-martir-bagdad': {nombre: 'Monumento al Mártir (Al-Shaheed)', ciudad: 'Bagdad', metros: [120, 120, 42], crear: nueva(monumentoMartir)},

@@ -8,7 +8,7 @@
 // no llega a la web: las cifras son de memoria y están contrastadas con lo que dicen las fichas citadas (ver informe).
 import * as THREE from 'three';
 import {Taller, M, cajaG, cilG, esferaG, tornoG, extruirG, loftG, anillo, anilloRect, radios, poligono, circulo, pilaG, barras,
-  memo, std, vidrio, acero, oro, grano, silleria, teja, luz, normalizar, nueva, cupulaG, tejadoG, arcoPts, vanoG} from './monumentos-asia-africa';
+  memo, std, vidrio, acero, oro, grano, silleria, teja, luz, normalizar, nueva, cupulaG, tejadoG, arcoPts, vanoG, agua} from './monumentos-asia-africa';
 import type {P2, V3, Anillo, Tramo} from './monumentos-asia-africa';
 import {lienzo, azar} from './kit-vehiculos';
 
@@ -767,6 +767,84 @@ const puertaBombay = () => {
   return normalizar(t.volcar(g), {tipo: 'monumento'});
 };
 
+// ── Vidhana Soudha (Bangalore) ────────────────────────────────────────────────────
+// 1956 (Kengal Hanumanthaiah; arquitecto B. R. Manickam), estilo neo-dravidiano con influencias indosarracenas. Sede de la asamblea y la
+// secretaría de Karnataka: ≈ 213 × 105 m y 46 m de altura a la cúpula central (Wikipedia: «46 m»), granito gris claro con un pórtico de 12
+// columnas monolíticas, un cuerpo central con cúpula escalonada y cuatro pabellones de esquina. Incertidumbre: huella (≈ 213 × 105 m),
+// perfil de la cúpula (escalonada, dravidiana) y altura de los alas (≈ 24 m), estimados de fotos.
+const vidhanaSoudha = () => {
+  const g = new THREE.Group();
+  const t = new Taller({
+    granito: silleria('vidh-gran', '#B8B4AA', 22, 9, '#8D8A82', [16, 26], 0.2, 0.9), claro: grano('vidh-claro', '#D2CEC3', 'rgba(70,65,55,A)', [8, 8], 0.7),
+    sombra: std('#4C4A43', 0.85), oro: oro(), losa: grano('vidh-losa', '#B7B1A2'), escalera: grano('vidh-esc', '#CFCABD', 'rgba(70,65,55,A)', [8, 8], 0.8),
+  });
+  t.pieza('losa', cajaG(250, 150, 0.5), {matriz: M(0, 0, -0.5)});
+  t.pieza('granito', cajaG(213, 78, 24), {matriz: M(0, 0, 3), ao: 0.78, rampa: 8});
+  t.pieza('granito', cajaG(213, 100, 3), {ao: 0.8});
+  t.pieza('claro', cajaG(215, 80, 1.6), {matriz: M(0, 0, 27)});
+  for (let i = 0; i < 30; i++) for (const s of [-1, 1]) if (Math.abs(-102 + i * 7.1) > 34 || s > 0) t.pieza('sombra', vanoG('mas-vidh-v', 1.1, 4.4, 6, 0.3, 0), {matriz: M(-102 + i * 7.1, s * 39.05, 8), color: '#33312B'});
+  // Pórtico central de 12 columnas con escalinata y frontón; cuerpo central con cúpula escalonada.
+  hilera(t, 'claro', -26, -53, 26, -53, 12, 3, 22, 1.5);
+  t.pieza('claro', cajaG(60, 12, 2.2), {matriz: M(0, -50, 25)});
+  t.pieza('granito', cajaG(60, 12, 7), {matriz: M(0, -47, 27.2)});
+  for (let i = 0; i < 10; i++) t.pieza('escalera', cajaG(50, 1.6, 0.3 * (10 - i)), {matriz: M(0, -60 - i * 1.2, 0), ao: 0.9});
+  t.pieza('granito', cajaG(44, 44, 10), {matriz: M(0, 0, 27), ao: 0.9});
+  const cuerpos: [number, number, number][] = [[18, 8, 37], [14, 5, 45], [11, 5, 50], [8, 4, 55]];
+  for (const [r, h, z] of cuerpos) t.pieza('granito', cilG(r, r, h, 24), {matriz: M(0, 0, z - 8), pliegue: 0.5});
+  t.pieza('granito', tornoG('mas-vidh-cup', [[16, 37], [15, 40], [11, 43.6], [6, 46], [1.4, 48.2]], 24), {matriz: M(0, 0, 0), pliegue: 0.6});
+  t.pieza('oro', cilG(0.3, 0.05, 5, 6), {matriz: M(0, 0, 48)});
+  for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
+    t.pieza('granito', cajaG(16, 16, 14), {matriz: M(sx * 98, sy * 28, 27), ao: 0.9});
+    t.pieza('granito', tornoG('mas-vidh-esq', [[9, 41], [7, 43], [4, 46], [1, 49]], 4), {matriz: M(sx * 98, sy * 28, 0, Math.PI / 4), pliegue: 0.3});
+  }
+  return normalizar(t.volcar(g), {tipo: 'monumento'});
+};
+
+/** Hilera de columnas (fustes) entre dos puntos de un mismo plano z. */
+function hilera(t: Taller, k: string, x0: number, y0: number, x1: number, y1: number, n: number, z: number, h: number, r: number) {
+  for (let i = 0; i < n; i++) {
+    const u = n === 1 ? 0.5 : i / (n - 1);
+    t.pieza(k, cilG(r, r * 0.92, h, 12), {matriz: M(x0 + (x1 - x0) * u, y0 + (y1 - y0) * u, z), pliegue: 0.6, ao: 0.9});
+  }
+}
+
+// ── Jatiya Sangsad Bhaban, Parlamento de Bangladés (Daca) ─────────────────────────
+// 1961-1982 (Louis I. Kahn). Complejo de ≈ 84 ha (el edificio, ≈ 200 m): un volumen central octogonal (la sala de la asamblea, ≈ 33 m de
+// alto) rodeado por ocho cuerpos de hormigón y mármol blanco (cilindros, prismas y torres) con enormes aberturas circulares y
+// triangulares, sobre un lago. Incertidumbre: altura de cada cuerpo (≈ 20-33 m), tamaño de las aberturas y orden alrededor del octógono,
+// estimados de fotos y planos publicados; el lago y los jardines se reducen a una losa.
+const jatiyaSangsad = () => {
+  const g = new THREE.Group();
+  const t = new Taller({
+    horm: grano('jat-horm', '#B9B5AA', 'rgba(60,55,45,A)', [8, 8], 0.8), marmol: grano('jat-marm', '#EFEBE0', 'rgba(90,85,75,A)', [6, 6], 0.5), agua: agua(),
+    hueco: std('#2C2A27', 0.9), losa: grano('jat-losa', '#BDB6A5'),
+  });
+  t.pieza('agua', cajaG(300, 260, 0.3), {matriz: M(0, 0, -0.6)});
+  t.pieza('losa', cajaG(210, 190, 1.2), {matriz: M(0, 0, -0.3)});
+  // Sala central octogonal con bandas de mármol.
+  const oct = radios(poligono(8, 24, Math.PI / 8), 64);
+  t.pieza('horm', loftG([anillo(oct, 0.9), anillo(oct, 33)]), {uv: 'propia', pliegue: 0.3, ao: 0.8, rampa: 10});
+  for (const z of [8, 17, 26]) t.pieza('marmol', loftG([anillo(oct, z, 1.01), anillo(oct, z + 1.2, 1.01)], false, false), {uv: 'propia'});
+  t.pieza('horm', loftG([anillo(oct, 33), anillo(oct, 33, 0.82)], false, true), {uv: 'propia'});
+  // Ocho cuerpos periféricos alternando cilindros y prismas, con aberturas circulares y triangulares en sus caras.
+  for (let k = 0; k < 8; k++) {
+    const a = (k / 8) * Math.PI * 2;
+    const x = Math.cos(a) * 50;
+    const y = Math.sin(a) * 50;
+    const alto = k % 2 ? 24 : 30;
+    if (k % 2) {
+      t.pieza('horm', cilG(13, 13, alto, 32), {matriz: M(x, y, 0.9), pliegue: 0.6, ao: 0.8, rampa: 8});
+      t.pieza('marmol', cilG(13.3, 13.3, 1.6, 32), {matriz: M(x, y, 0.9 + alto * 0.5), pliegue: 0.6});
+      t.pieza('hueco', cilG(8.4, 8.4, 0.4, 32).clone().rotateX(Math.PI / 2), {matriz: M(x - Math.cos(a) * 12.9, y - Math.sin(a) * 12.9, 0.9 + alto * 0.5, a + Math.PI / 2), ao: 1});
+    } else {
+      t.pieza('horm', cajaG(24, 18, alto), {matriz: M(x, y, 0.9, a + Math.PI / 2), ao: 0.8, rampa: 8});
+      t.pieza('marmol', cajaG(24.4, 18.4, 1.6), {matriz: M(x, y, 0.9 + alto * 0.55, a + Math.PI / 2)});
+      t.pieza('hueco', cilG(7, 7, 0.4, 28), {matriz: M(x + Math.cos(a) * 9.1, y + Math.sin(a) * 9.1, 0.9 + alto * 0.28, a + Math.PI / 2).clone().multiply(new THREE.Matrix4().makeRotationX(Math.PI / 2)), ao: 1});
+    }
+  }
+  return normalizar(t.volcar(g), {tipo: 'monumento'});
+};
+
 export const MONUMENTOS_MAS_ASIA: Record<string, {nombre: string; ciudad: string; metros: [number, number, number]; crear: () => THREE.Group}> = {
   'castillo-osaka': {nombre: 'Castillo de Osaka', ciudad: 'Osaka', metros: [44, 38, 57], crear: nueva(castilloOsaka)},
   'torre-juche': {nombre: 'Torre Juche', ciudad: 'Pionyang', metros: [52, 52, 170], crear: nueva(torreJuche)},
@@ -783,5 +861,7 @@ export const MONUMENTOS_MAS_ASIA: Record<string, {nombre: string; ciudad: string
   'mausoleo-ho-chi-minh': {nombre: 'Mausoleo de Ho Chi Minh', ciudad: 'Hanói', metros: [90, 80, 29], crear: nueva(mausoleoHoChiMinh)},
   'landmark-81': {nombre: 'Landmark 81', ciudad: 'Ciudad Ho Chi Minh', metros: [80, 64, 480], crear: nueva(landmark81)},
   'catedral-notre-dame-saigon': {nombre: 'Catedral de Notre-Dame de Saigón', ciudad: 'Ciudad Ho Chi Minh', metros: [60, 139, 61], crear: nueva(catedralSaigon)},
+  'vidhana-soudha': {nombre: 'Vidhana Soudha', ciudad: 'Bangalore', metros: [250, 150, 50], crear: nueva(vidhanaSoudha)},
+  'jatiya-sangsad-bhaban': {nombre: 'Jatiya Sangsad Bhaban (Parlamento)', ciudad: 'Daca', metros: [300, 260, 33], crear: nueva(jatiyaSangsad)},
   'puerta-india-bombay': {nombre: 'Puerta de la India (Bombay)', ciudad: 'Bombay', metros: [60, 34, 30], crear: nueva(puertaBombay)},
 };

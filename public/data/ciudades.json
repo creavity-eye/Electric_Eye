@@ -2439,7 +2439,8 @@
       77.5907,
       12.9791
      ],
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "vidhana-soudha"
     },
     {
      "modelo": "palacio-bangalore",
@@ -2476,13 +2477,13 @@
    "aspecto": "tropical",
    "encuadre3d": {
     "centro": [
-     77.5946,
-     12.9716
+     77.5907,
+     12.9791
     ],
     "zoom": 15,
     "rumbo": 0,
     "inclinacion": 60,
-    "foco": null
+    "foco": "Vidhana Soudha"
    },
    "poblacion": {
     "valor": 6787000,
@@ -2825,7 +2826,8 @@
       90.3786,
       23.7626
      ],
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "jatiya-sangsad-bhaban"
     },
     {
      "modelo": "fuerte-lalbagh",
@@ -2870,13 +2872,13 @@
    "aspecto": "tropical",
    "encuadre3d": {
     "centro": [
-     90.4,
-     23.74
+     90.3786,
+     23.7626
     ],
     "zoom": 15,
     "rumbo": 0,
     "inclinacion": 60,
-    "foco": null
+    "foco": "Jatiya Sangsad Bhaban (Parlamento)"
    },
    "poblacion": {
     "valor": 12797394,
@@ -2921,7 +2923,8 @@
       "estado": "sustituido",
       "fuente": "Wikidata P625 (Q902222)",
       "distancia_m": 0
-     }
+     },
+     "clave3d": "palacio-darul-aman"
     },
     {
      "modelo": "arg-kabul",
@@ -4000,7 +4003,8 @@
       36.3066,
       33.5116
      ],
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "mezquita-omeya"
     },
     {
      "modelo": "ciudadela-damasco",
@@ -4045,13 +4049,13 @@
    "aspecto": "arido",
    "encuadre3d": {
     "centro": [
-     36.29,
-     33.513
+     36.3066,
+     33.5116
     ],
     "zoom": 15,
     "rumbo": 0,
     "inclinacion": 60,
-    "foco": null
+    "foco": "Mezquita de los Omeyas"
    },
    "poblacion": {
     "valor": 2466000,
@@ -4100,7 +4104,8 @@
       35.9395,
       31.9517
      ],
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "teatro-romano-amman"
     },
     {
      "modelo": "mezquita-rey-abdala",
@@ -4128,13 +4133,13 @@
    "aspecto": "arido",
    "encuadre3d": {
     "centro": [
-     35.93,
-     31.954
+     35.9395,
+     31.9517
     ],
     "zoom": 15,
     "rumbo": 0,
     "inclinacion": 60,
-    "foco": null
+    "foco": "Teatro romano"
    },
    "poblacion": {
     "valor": 1060000,
@@ -6565,7 +6570,8 @@
       4.8852,
       52.36
      ],
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "rijksmuseum"
     },
     {
      "modelo": "casa-ana-frank",
@@ -6622,13 +6628,13 @@
    "aspecto": "europa",
    "encuadre3d": {
     "centro": [
-     4.895,
-     52.37
+     4.8852,
+     52.36
     ],
     "zoom": 15,
     "rumbo": 0,
     "inclinacion": 60,
-    "foco": null
+    "foco": "Rijksmuseum"
    },
    "poblacion": {
     "valor": 1031000,
@@ -7368,7 +7374,8 @@
       "estado": "sustituido",
       "fuente": "OSM way/25992657 (Q940733)",
       "distancia_m": 0
-     }
+     },
+     "clave3d": "christiansborg"
     }
    ],
    "rios": [
@@ -7395,13 +7402,13 @@
    "aspecto": "europa",
    "encuadre3d": {
     "centro": [
-     12.5683,
-     55.6761
+     12.579053,
+     55.675716
     ],
     "zoom": 15,
     "rumbo": 0,
     "inclinacion": 60,
-    "foco": null
+    "foco": "Palacio de Christiansborg"
    },
    "poblacion": {
     "valor": 1085000,
@@ -7659,7 +7666,8 @@
       3.377,
       6.476
      ],
-     "inc_m": 200
+     "inc_m": 200,
+     "clave3d": "teatro-nacional-lagos"
     },
     {
      "modelo": "eko-atlantic",
@@ -7720,13 +7728,13 @@
    "aspecto": "tropical",
    "encuadre3d": {
     "centro": [
-     3.3958,
-     6.455
+     3.377,
+     6.476
     ],
     "zoom": 15,
     "rumbo": 0,
     "inclinacion": 60,
-    "foco": null
+    "foco": "Teatro Nacional"
    },
    "poblacion": {
     "valor": 9466000,
@@ -7794,7 +7802,8 @@
       -4.36
      ],
      "altura_m": 210,
-     "inc_m": 600
+     "inc_m": 600,
+     "clave3d": "torre-limete"
     }
    ],
    "rios": [
@@ -7980,7 +7989,8 @@
       18.4276,
       -33.9258
      ],
-     "inc_m": 60
+     "inc_m": 60,
+     "clave3d": "castillo-buena-esperanza"
     },
     {
      "modelo": "estadio-ciudad-cabo",
@@ -7999,13 +8009,13 @@
    "aspecto": "norteamerica",
    "encuadre3d": {
     "centro": [
-     18.4241,
-     -33.9249
+     18.4276,
+     -33.9258
     ],
     "zoom": 15,
     "rumbo": 0,
     "inclinacion": 60,
-    "foco": null
+    "foco": "Castillo de Buena Esperanza"
    },
    "poblacion": {
     "valor": 3215000,
@@ -8148,7 +8158,8 @@
       38.7449,
       9.0049
      ],
-     "inc_m": 150
+     "inc_m": 150,
+     "clave3d": "sede-union-africana"
     }
    ],
    "rios": [],
@@ -8158,13 +8169,13 @@
    "aspecto": "tropical",
    "encuadre3d": {
     "centro": [
-     38.7578,
-     9.02
+     38.7449,
+     9.0049
     ],
     "zoom": 15,
     "rumbo": 0,
     "inclinacion": 60,
-    "foco": null
+    "foco": "Sede de la Unión Africana"
    },
    "poblacion": {
     "valor": 3100000,
@@ -9887,7 +9898,8 @@
       4.6113
      ],
      "altura_m": 196,
-     "inc_m": 120
+     "inc_m": 120,
+     "clave3d": "torre-colpatria"
     },
     {
      "modelo": "museo-oro",
@@ -9906,13 +9918,13 @@
    "aspecto": "tropical",
    "encuadre3d": {
     "centro": [
-     -74.072,
-     4.61
+     -74.07,
+     4.6113
     ],
     "zoom": 15,
     "rumbo": 0,
     "inclinacion": 60,
-    "foco": null
+    "foco": "Torre Colpatria"
    },
    "poblacion": {
     "valor": 7772000,

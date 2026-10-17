@@ -217,6 +217,9 @@ export const HITOS: Record<string, Hito> = {
   // ── Delhi ──
   'qutub-minar': {nombre: 'Qutb Minar', ciudad: 'Delhi', en: [77.1855, 28.5245], rumbo: 0, radio: 18, alto: 72.5,
     nota: 'posición la del catálogo de ciudades, ±60 m; torre cilíndrica: el rumbo no importa'},
+  // ── Bangalore ──
+  'vidhana-soudha': {nombre: 'Vidhana Soudha', ciudad: 'Bangalore', en: [77.5907, 12.9791], rumbo: 0, radio: 120, alto: 46,
+    nota: 'posición la del catálogo de ciudades, ±60 m; granito; rumbo incierto'},
   // ── Calcuta ──
   'victoria-memorial': {nombre: 'Victoria Memorial', ciudad: 'Calcuta', en: [88.3426, 22.544845], rumbo: 0, radio: 65, alto: 56.4,
     nota: 'posición contrastada con OSM/Wikidata (Wikidata P625 (Q1356352)); centro de la caja del modelo a 5 m del punto del catálogo; entrada monumental al norte; rumbo incierto ±5°'},
@@ -226,6 +229,12 @@ export const HITOS: Record<string, Hito> = {
   // ── Islamabad ──
   'mezquita-faisal': {nombre: 'Mezquita Faisal', ciudad: 'Islamabad', en: [73.0379, 33.7295], rumbo: 0, radio: 110, alto: 79,
     nota: 'posición contrastada con OSM/Wikidata (OSM relation/12715128 (Q500983)); sala de tienda beduina y cuatro alminares; rumbo incierto'},
+  // ── Daca ──
+  'jatiya-sangsad-bhaban': {nombre: 'Jatiya Sangsad Bhaban (Parlamento)', ciudad: 'Daca', en: [90.3786, 23.7626], rumbo: 0, radio: 100, alto: 33,
+    nota: 'posición la del catálogo de ciudades, ±60 m; rumbo incierto'},
+  // ── Kabul ──
+  'palacio-darul-aman': {nombre: 'Palacio Darul Aman', ciudad: 'Kabul', en: [69.108944, 34.464799], rumbo: 0, radio: 70, alto: 55,
+    nota: 'posición la del catálogo de ciudades, ±30 m; alto del modelo estimado (torre central); rumbo incierto'},
   // ── Bagdad ──
   'mezquita-kadhimiya': {nombre: 'Mezquita de Al-Kadhimiya', ciudad: 'Bagdad', en: [44.3381, 33.38], rumbo: 0, radio: 60, alto: 42,
     nota: 'posición contrastada con OSM/Wikidata (OSM way/1245988816 (Q154116)); rumbo incierto'},
@@ -246,6 +255,12 @@ export const HITOS: Record<string, Hito> = {
   // ── Beirut ──
   'mezquita-mohammad-al-amin': {nombre: 'Mezquita Mohammad al-Amin', ciudad: 'Beirut', en: [35.506369, 33.894969], rumbo: 0, radio: 70, alto: 72,
     nota: 'posición la del catálogo de ciudades, ±30 m; rumbo incierto'},
+  // ── Damasco ──
+  'mezquita-omeya': {nombre: 'Gran Mezquita de los Omeyas', ciudad: 'Damasco', en: [36.3066, 33.5116], rumbo: 0, radio: 100, alto: 80,
+    nota: 'posición la del catálogo de ciudades, ±60 m; sala de oraciones al sur del patio; rumbo incierto'},
+  // ── Ammán ──
+  'teatro-romano-amman': {nombre: 'Teatro romano de Ammán', ciudad: 'Ammán', en: [35.9395, 31.951757], rumbo: 0, radio: 60, alto: 17.6,
+    nota: 'posición la del catálogo de ciudades, ±60 m; centro de la caja del modelo a 6 m del punto del catálogo; graderío hacia el sur sobre la ladera; alto del modelo estimado; rumbo incierto'},
   // ── Ankara ──
   atakule: {nombre: 'Atakule', ciudad: 'Ankara', en: [32.857, 39.886], rumbo: 0, radio: 30, alto: 125,
     nota: 'posición la del catálogo de ciudades, ±120 m; torre de fuste cilíndrico: el rumbo no importa'},
@@ -293,6 +308,9 @@ export const HITOS: Record<string, Hito> = {
   // ── Dublín ──
   'spire-dublin': {nombre: 'The Spire', ciudad: 'Dublín', en: [-6.2603, 53.3498], rumbo: 0, radio: 8, alto: 120,
     nota: 'posición contrastada con OSM/Wikidata (OSM way/96578181 (Q1134365)); aguja: el rumbo no importa'},
+  // ── Ámsterdam ──
+  rijksmuseum: {nombre: 'Rijksmuseum', ciudad: 'Ámsterdam', en: [4.8852, 52.36], rumbo: 0, radio: 100, alto: 49,
+    nota: 'posición la del catálogo de ciudades, ±60 m; fachada principal al sur (jardín); rumbo incierto'},
   // ── Ginebra ──
   'jet-eau': {nombre: 'Jet d’Eau', ciudad: 'Ginebra', en: [6.155287, 46.207014], rumbo: 315, radio: 30, alto: 140,
     nota: 'posición la del catálogo de ciudades, ±60 m; centro de la caja del modelo a 45 m del punto del catálogo; el chorro cae 45 m al este del centro de la caja; escollera hacia el suroeste (rumbo incierto ±20°)'},
@@ -304,15 +322,30 @@ export const HITOS: Record<string, Hito> = {
   // ── Estocolmo ──
   'ayuntamiento-estocolmo': {nombre: 'Ayuntamiento de Estocolmo', ciudad: 'Estocolmo', en: [18.0548, 59.327648], rumbo: 0, radio: 90, alto: 106,
     nota: 'posición la del catálogo de ciudades, ±60 m; centro de la caja del modelo a 17 m del punto del catálogo; patio abierto al lago al sur; rumbo incierto ±10°'},
+  // ── Copenhague ──
+  christiansborg: {nombre: 'Palacio de Christiansborg', ciudad: 'Copenhague', en: [12.579053, 55.675716], rumbo: 0, radio: 100, alto: 106,
+    nota: 'posición la del catálogo de ciudades, ±68 m; rumbo incierto'},
   // ── Helsinki ──
   'catedral-helsinki': {nombre: 'Catedral de Helsinki', ciudad: 'Helsinki', en: [24.9522, 60.1704], rumbo: 0, radio: 60, alto: 62,
     nota: 'posición la del catálogo de ciudades, ±60 m; escalinata al sur, a la plaza del Senado; altura a la cruz del modelo (la ficha cita 80 m)'},
+  // ── Lagos ──
+  'teatro-nacional-lagos': {nombre: 'Teatro Nacional de Nigeria', ciudad: 'Lagos', en: [3.377, 6.476], rumbo: 0, radio: 100, alto: 31,
+    nota: 'posición la del catálogo de ciudades, ±200 m; planta circular: el rumbo no importa'},
+  // ── Kinsasa ──
+  'torre-limete': {nombre: 'Torre de Limete', ciudad: 'Kinsasa', en: [15.341, -4.36], rumbo: 0, radio: 30, alto: 210,
+    nota: 'posición la del catálogo de ciudades, ±600 m; posición ±600 m sin contrastar; torre de fuste cilíndrico'},
   // ── Johannesburgo ──
   'torre-hillbrow': {nombre: 'Torre Hillbrow', ciudad: 'Johannesburgo', en: [28.049, -26.1906], rumbo: 0, radio: 30, alto: 269,
     nota: 'posición la del catálogo de ciudades, ±60 m; torre de fuste cilíndrico: el rumbo no importa'},
+  // ── Ciudad del Cabo ──
+  'castillo-buena-esperanza': {nombre: 'Castillo de Buena Esperanza', ciudad: 'Ciudad del Cabo', en: [18.4276, -33.9258], rumbo: 0, radio: 115, alto: 22,
+    nota: 'posición la del catálogo de ciudades, ±60 m; puerta al norte; alto del modelo (torre de la campana); rumbo incierto'},
   // ── Nairobi ──
   kicc: {nombre: 'Centro Internacional de Conferencias Kenyatta', ciudad: 'Nairobi', en: [36.8231, -1.2889], rumbo: 0, radio: 60, alto: 105,
     nota: 'posición la del catálogo de ciudades, ±60 m; torre al oeste y sala cónica al este del conjunto; rumbo incierto'},
+  // ── Adís Abeba ──
+  'sede-union-africana': {nombre: 'Centro de Conferencias de la Unión Africana', ciudad: 'Adís Abeba', en: [38.7449, 9.0049], rumbo: 0, radio: 100, alto: 99.9,
+    nota: 'posición la del catálogo de ciudades, ±150 m; rumbo incierto'},
   // ── Casablanca ──
   'mezquita-hassan-ii': {nombre: 'Mezquita Hassan II', ciudad: 'Casablanca', en: [-7.6327, 33.6083], rumbo: 0, radio: 130, alto: 210,
     nota: 'posición contrastada con OSM/Wikidata (OSM relation/6002963 (Q41346)); alminar al noroeste de la sala; rumbo incierto'},
@@ -335,6 +368,9 @@ export const HITOS: Record<string, Hito> = {
   // ── La Habana ──
   'capitolio-habana': {nombre: 'Capitolio de La Habana', ciudad: 'La Habana', en: [-82.3594, 23.1352], rumbo: 0, radio: 120, alto: 92,
     nota: 'posición la del catálogo de ciudades, ±60 m; fachada y escalinata al sur; rumbo incierto ±10°'},
+  // ── Bogotá ──
+  'torre-colpatria': {nombre: 'Torre Colpatria', ciudad: 'Bogotá', en: [-74.07, 4.6113], rumbo: 0, radio: 45, alto: 196,
+    nota: 'posición la del catálogo de ciudades, ±120 m; rumbo incierto'},
   // ── Lima ──
   'huaca-pucllana': {nombre: 'Huaca Pucllana', ciudad: 'Lima', en: [-77.0337, -12.110927], rumbo: 0, radio: 110, alto: 25,
     nota: 'posición la del catálogo de ciudades, ±120 m; centro de la caja del modelo a 3 m del punto del catálogo; rampa de acceso al sur; rumbo incierto ±15°'},

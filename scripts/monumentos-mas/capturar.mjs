@@ -24,12 +24,18 @@ try {
     if (az) q.set('az', az);
     if (el) q.set('el', el);
     if (zoom) q.set('zoom', zoom);
-    const pagina = await navegador.newPage({viewport: {width: 1920, height: 1080}});
+    const hoja = vista === 'catalogo' || ['asia', 'oriente-africa', 'europa', 'america'].includes(vista);
+    const [ancho, alto] = hoja ? [2400, 1350] : [1920, 1080];
+    q.set('w', String(ancho));
+    q.set('h', String(alto));
+    const pagina = await navegador.newPage({viewport: {width: ancho, height: alto}});
     pagina.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') console.log(`[${v}] ${m.type()}: ${m.text()}`); });
     pagina.on('pageerror', (e) => console.log(`[${v}] pageerror: ${e.message}`));
     await pagina.goto(`http://localhost:${puerto}/scripts/monumentos-mas/index.html?${q}`, {waitUntil: 'commit', timeout: 600000});
     await pagina.waitForFunction(() => window.listo === true, null, {timeout: 600000});
     const informe = await pagina.evaluate(() => window.informe);
+    const errores = await pagina.evaluate(() => window.errores);
+    if (errores.length) console.log(`ERRORES en ${v}: ${errores.join(' | ')}`);
     // Acumula el informe de todas las vistas en .tmp/informe-mas.json (medidas y origen de cada pieza).
     mkdirSync(join(raiz, '.tmp'), {recursive: true});
     const acumulado = (() => { try { return JSON.parse(readFileSync(join(raiz, '.tmp', 'informe-mas.json'), 'utf8')); } catch { return {}; } })();
