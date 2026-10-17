@@ -2,7 +2,7 @@
 
 <!-- Generado por scripts/generar-tabla-catalogo3d.mjs desde servidor/catalogo3d.json: no editar a mano. -->
 
-Las **359 piezas 3D** de Electric Eye, una tabla por familia. Todas se construyen en el navegador
+Las **392 piezas 3D** de Electric Eye, una tabla por familia. Todas se construyen en el navegador
 (Three.js, sin archivos de modelo) a partir de las medidas públicas de cada clase. **Medidas** es largo × ancho × alto
 en metros (en los aviones, largo × envergadura × alto; en los monumentos, la planta y la altura). **Usuarios** son los
 países con pintura propia: al pedir la pieza con un país, sale con su camuflaje, escarapelas y bandera.
@@ -14,8 +14,8 @@ Eiffel»). Herramientas del MCP: `buscar_modelos_3d` y `anadir_elementos` (ver l
 |---|---:|
 | [Aviones](#aviones) | 28 |
 | [Blindados y carros](#blindados-y-carros) | 51 |
-| [Buques](#buques) | 16 |
-| [Submarinos](#submarinos) | 5 |
+| [Buques](#buques) | 37 |
+| [Submarinos](#submarinos) | 17 |
 | [Lanzadores de misiles](#lanzadores-de-misiles) | 27 |
 | [Misiles](#misiles) | 46 |
 | [Defensa antiaérea](#defensa-antiaérea) | 9 |
@@ -28,7 +28,7 @@ Eiffel»). Herramientas del MCP: `buscar_modelos_3d` y `anadir_elementos` (ver l
 | [Kit urbano](#kit-urbano) | 49 |
 | [Monumentos de América y Europa](#monumentos-de-américa-y-europa) | 33 |
 | [Monumentos de Asia, Oriente Medio, África y Oceanía](#monumentos-de-asia-oriente-medio-áfrica-y-oceanía) | 27 |
-| **Total** | **359** |
+| **Total** | **392** |
 
 ## Aviones
 
@@ -131,7 +131,7 @@ Carros de combate, vehículos de combate de infantería y artillería autopropul
 
 <p align="center"><img src="img/arsenal-buques.jpg" alt="Buques" width="100%"></p>
 
-Portaaviones, destructores, fragatas y corbetas, con su número de casco y bandera. 16 piezas.
+Portaaviones, destructores, fragatas y corbetas, con su número de casco y bandera. 37 piezas.
 
 | Pieza | Clave | País de origen | Usuarios | Medidas (m) |
 |---|---|---|---|---|
@@ -151,12 +151,33 @@ Portaaviones, destructores, fragatas y corbetas, con su número de casco y bande
 | INS Vikrant (portaaviones) | `vikrant` | India | India | 262 × 62 × 52 |
 | Kaga, clase Izumo (portaaviones ligero) | `kaga` | Japón | Japón | 248 × 38 × 48 |
 | TCG Anadolu (buque de asalto) | `anadolu` | Turquía | Turquía | 231 × 32 × 45 |
+| Arleigh Burke Flight III (destructor) | `arleigh-burke-iii` | Estados Unidos | Estados Unidos | 155,3 × 20,1 × 48 |
+| USS Gerald R. Ford (portaaviones) | `ford` | Estados Unidos | Estados Unidos | 337 × 78 × 62 |
+| Visakhapatnam / Kolkata (destructor) | `visakhapatnam` | India | India | 163 × 17,4 × 45 |
+| PNS Tughril, Type 054A/P (fragata) | `tughril` | China | Pakistán | 134,1 × 16 × 38 |
+| Tamandaré, MEKO A-100 (fragata) | `tamandare` | Brasil | Brasil | 107,2 × 15,95 × 32 |
+| Juan Carlos I (buque de proyección estratégica) | `juan-carlos-i` | España | España | 230,8 × 32 × 50 |
+| Álvaro de Bazán F-100 (fragata Aegis) | `alvaro-de-bazan` | España | España | 146,7 × 18,6 × 48 |
+| Cavour (portaaviones) | `cavour` | Italia | Italia | 244 × 39 × 52 |
+| HMAS Canberra (buque de asalto) | `canberra-lhd` | España | Australia | 230,8 × 32 × 50 |
+| Clase Visby (corbeta furtiva) | `visby` | Suecia | Suecia | 72,7 × 10,4 × 17 |
+| Tuo Chiang (corbeta catamarán) | `tuo-chiang` | Taiwán | Taiwán | 60,4 × 14 × 20 |
+| Gamal Abdel Nasser, clase Mistral (buque de asalto) | `gamal-abdel-nasser` | Francia | Egipto, Francia | 199 × 32 × 46 |
+| Al Riyadh, F3000S (fragata) | `al-riyadh` | Francia | Arabia Saudí | 133 × 17,2 × 38 |
+| Clase Ada, MILGEM (corbeta) | `milgem-ada` | Turquía | Turquía, Ucrania | 99,56 × 14,4 × 30 |
+| Clase Halifax (fragata) | `halifax` | Canadá | Canadá | 134,2 × 16,4 × 40 |
+| Gepard 3.9 (fragata) | `gepard-39` | Rusia | Vietnam, Rusia | 102,2 × 13,1 × 30 |
+| Martadinata, SIGMA 10514 (fragata) | `martadinata` | Países Bajos | Indonesia | 105,11 × 14,02 × 31 |
+| HTMS Chakri Naruebet (portaaviones ligero) | `chakri-naruebet` | España | Tailandia | 182,65 × 27,5 × 42 |
+| MEKO A-200AN (fragata) | `meko-a200` | Alemania | Argelia, Egipto | 121 × 16,34 × 34 |
+| Enjambre de lanchas rápidas del CGRI | `enjambre-irgc` | Irán | Irán | 77 × 56 × 4 |
+| Magura V5 (dron naval) | `magura-v5` | Ucrania | Ucrania | 5,5 × 1,5 × 1,2 |
 
 ## Submarinos
 
 <p align="center"><img src="img/3d-detalle-submarino.jpg" alt="Submarinos" width="100%"></p>
 
-Submarinos nucleares y convencionales. 5 piezas.
+Submarinos nucleares y convencionales. 17 piezas.
 
 | Pieza | Clave | País de origen | Usuarios | Medidas (m) |
 |---|---|---|---|---|
@@ -165,6 +186,18 @@ Submarinos nucleares y convencionales. 5 piezas.
 | Clase Astute (submarino nuclear de ataque) | `astute` | Reino Unido | Reino Unido | 97 × 11,3 × 11 |
 | Clase Sinpo (submarino lanzamisiles) | `sinpo` | Corea del Norte | Corea del Norte | 67 × 6,6 × 9 |
 | Clase Kilo 636 (submarino convencional) | `kilo` | Rusia | Rusia, China, India, Irán, Vietnam, Argelia | 73,8 × 9,9 × 12 |
+| Clase Ohio (submarino nuclear lanzamisiles) | `ohio` | Estados Unidos | Estados Unidos | 170,7 × 12,8 × 14 |
+| Clase Columbia (submarino nuclear lanzamisiles) | `columbia` | Estados Unidos | Estados Unidos | 171 × 13,1 × 14 |
+| INS Arihant (submarino nuclear lanzamisiles) | `arihant` | India | India | 111,6 × 11 × 12 |
+| Riachuelo, Scorpène (submarino convencional) | `riachuelo` | Francia | Brasil, India, CHL, Malasia | 71,6 × 6,2 × 11 |
+| S-80 Isaac Peral (submarino convencional) | `s-80` | España | España | 80,8 × 7,3 × 12 |
+| Clase Collins (submarino convencional) | `collins` | Australia | Australia | 77,4 × 7,8 × 12 |
+| Clase Gotland (submarino AIP) | `gotland` | Suecia | Suecia | 60,4 × 6,2 × 10 |
+| Hai Kun (submarino convencional) | `hai-kun` | Taiwán | Taiwán | 70 × 8 × 12 |
+| Clase Taigei (submarino convencional) | `taigei` | Japón | Japón | 84 × 9,1 × 13 |
+| KSS-III Dosan Ahn Changho (submarino) | `kss-iii` | Corea del Sur | Corea del Sur | 83,5 × 9,6 × 13 |
+| Clase Dolphin (submarino convencional) | `dolphin` | Alemania | Israel | 68,6 × 6,8 × 11 |
+| Clase Ghadir (minisubmarino) | `submarino-ghadir` | Irán | Irán | 29 × 2,75 × 5,5 |
 
 ## Lanzadores de misiles
 

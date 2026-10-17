@@ -4364,6 +4364,923 @@
    ]
   },
   {
+   "clave": "arleigh-burke-iii",
+   "nombre": "Arleigh Burke Flight III (destructor)",
+   "familia": "militar",
+   "tipo": "buque",
+   "grupo": "Buques",
+   "origen": "USA",
+   "paises": [
+    "USA"
+   ],
+   "metros": [
+    155.3,
+    20.1,
+    48
+   ],
+   "tam": 1.1,
+   "vuela": false,
+   "naval": true,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "arleigh burke",
+    "burke",
+    "ddg-51",
+    "flight iii",
+    "flight 3",
+    "jack h. lucas",
+    "ddg-125",
+    "destructor estadounidense"
+   ]
+  },
+  {
+   "clave": "ford",
+   "nombre": "USS Gerald R. Ford (portaaviones)",
+   "familia": "militar",
+   "tipo": "buque",
+   "grupo": "Buques",
+   "origen": "USA",
+   "paises": [
+    "USA"
+   ],
+   "metros": [
+    337,
+    78,
+    62
+   ],
+   "tam": 1.55,
+   "vuela": false,
+   "naval": true,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "gerald ford",
+    "gerald r. ford",
+    "uss gerald r. ford",
+    "cvn-78",
+    "clase ford",
+    "ford class",
+    "portaaviones estadounidense"
+   ]
+  },
+  {
+   "clave": "ohio",
+   "nombre": "Clase Ohio (submarino nuclear lanzamisiles)",
+   "familia": "militar",
+   "tipo": "submarino",
+   "grupo": "Submarinos",
+   "origen": "USA",
+   "paises": [
+    "USA"
+   ],
+   "metros": [
+    170.7,
+    12.8,
+    14
+   ],
+   "tam": 1.13,
+   "vuela": false,
+   "naval": true,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "clase ohio",
+    "ohio class",
+    "ssbn ohio",
+    "trident",
+    "submarino nuclear estadounidense"
+   ]
+  },
+  {
+   "clave": "columbia",
+   "nombre": "Clase Columbia (submarino nuclear lanzamisiles)",
+   "familia": "militar",
+   "tipo": "submarino",
+   "grupo": "Submarinos",
+   "origen": "USA",
+   "paises": [
+    "USA"
+   ],
+   "metros": [
+    171,
+    13.1,
+    14
+   ],
+   "tam": 1.14,
+   "vuela": false,
+   "naval": true,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "clase columbia",
+    "columbia class",
+    "ssbn-826"
+   ]
+  },
+  {
+   "clave": "visakhapatnam",
+   "nombre": "Visakhapatnam / Kolkata (destructor)",
+   "familia": "militar",
+   "tipo": "buque",
+   "grupo": "Buques",
+   "origen": "IND",
+   "paises": [
+    "IND"
+   ],
+   "metros": [
+    163,
+    17.4,
+    45
+   ],
+   "tam": 1.13,
+   "vuela": false,
+   "naval": true,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "kolkata",
+    "clase kolkata",
+    "proyecto 15b",
+    "project 15b",
+    "p-15b",
+    "destructor indio"
+   ]
+  },
+  {
+   "clave": "arihant",
+   "nombre": "INS Arihant (submarino nuclear lanzamisiles)",
+   "familia": "militar",
+   "tipo": "submarino",
+   "grupo": "Submarinos",
+   "origen": "IND",
+   "paises": [
+    "IND"
+   ],
+   "metros": [
+    111.6,
+    11,
+    12
+   ],
+   "tam": 0.94,
+   "vuela": false,
+   "naval": true,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "ins arihant",
+    "clase arihant",
+    "ssbn indio",
+    "submarino nuclear indio"
+   ]
+  },
+  {
+   "clave": "tughril",
+   "nombre": "PNS Tughril, Type 054A/P (fragata)",
+   "familia": "militar",
+   "tipo": "buque",
+   "grupo": "Buques",
+   "origen": "CHN",
+   "paises": [
+    "PAK"
+   ],
+   "metros": [
+    134.1,
+    16,
+    38
+   ],
+   "tam": 1.03,
+   "vuela": false,
+   "naval": true,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "pns tughril",
+    "type 054a/p",
+    "054a/p",
+    "tipo 054a",
+    "type 054a",
+    "jiangkai ii",
+    "fragata pakistani"
+   ]
+  },
+  {
+   "clave": "tamandare",
+   "nombre": "Tamandaré, MEKO A-100 (fragata)",
+   "familia": "militar",
+   "tipo": "buque",
+   "grupo": "Buques",
+   "origen": "BRA",
+   "paises": [
+    "BRA"
+   ],
+   "metros": [
+    107.2,
+    15.95,
+    32
+   ],
+   "tam": 0.93,
+   "vuela": false,
+   "naval": true,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "tamandaré",
+    "meko a-100",
+    "clase tamandare",
+    "fragata brasileña"
+   ]
+  },
+  {
+   "clave": "riachuelo",
+   "nombre": "Riachuelo, Scorpène (submarino convencional)",
+   "familia": "militar",
+   "tipo": "submarino",
+   "grupo": "Submarinos",
+   "origen": "FRA",
+   "paises": [
+    "BRA",
+    "IND",
+    "CHL",
+    "MYS"
+   ],
+   "metros": [
+    71.6,
+    6.2,
+    11
+   ],
+   "tam": 0.77,
+   "vuela": false,
+   "naval": true,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "scorpene",
+    "scorpène",
+    "kalvari",
+    "s-br",
+    "submarino brasileño"
+   ]
+  },
+  {
+   "clave": "juan-carlos-i",
+   "nombre": "Juan Carlos I (buque de proyección estratégica)",
+   "familia": "militar",
+   "tipo": "buque",
+   "grupo": "Buques",
+   "origen": "ESP",
+   "paises": [
+    "ESP"
+   ],
+   "metros": [
+    230.8,
+    32,
+    50
+   ],
+   "tam": 1.32,
+   "vuela": false,
+   "naval": true,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "juan carlos i",
+    "juan carlos",
+    "l-61",
+    "l61",
+    "lhd español",
+    "buque de proyeccion estrategica"
+   ]
+  },
+  {
+   "clave": "alvaro-de-bazan",
+   "nombre": "Álvaro de Bazán F-100 (fragata Aegis)",
+   "familia": "militar",
+   "tipo": "buque",
+   "grupo": "Buques",
+   "origen": "ESP",
+   "paises": [
+    "ESP"
+   ],
+   "metros": [
+    146.7,
+    18.6,
+    48
+   ],
+   "tam": 1.07,
+   "vuela": false,
+   "naval": true,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "alvaro de bazan",
+    "f-100",
+    "f100",
+    "f-101",
+    "fragata española"
+   ]
+  },
+  {
+   "clave": "s-80",
+   "nombre": "S-80 Isaac Peral (submarino convencional)",
+   "familia": "militar",
+   "tipo": "submarino",
+   "grupo": "Submarinos",
+   "origen": "ESP",
+   "paises": [
+    "ESP"
+   ],
+   "metros": [
+    80.8,
+    7.3,
+    12
+   ],
+   "tam": 0.81,
+   "vuela": false,
+   "naval": true,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "s80",
+    "isaac peral",
+    "s-81",
+    "s81",
+    "submarino español"
+   ]
+  },
+  {
+   "clave": "cavour",
+   "nombre": "Cavour (portaaviones)",
+   "familia": "militar",
+   "tipo": "buque",
+   "grupo": "Buques",
+   "origen": "ITA",
+   "paises": [
+    "ITA"
+   ],
+   "metros": [
+    244,
+    39,
+    52
+   ],
+   "tam": 1.35,
+   "vuela": false,
+   "naval": true,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "portaaviones cavour",
+    "c 550",
+    "portaaviones italiano"
+   ]
+  },
+  {
+   "clave": "canberra-lhd",
+   "nombre": "HMAS Canberra (buque de asalto)",
+   "familia": "militar",
+   "tipo": "buque",
+   "grupo": "Buques",
+   "origen": "ESP",
+   "paises": [
+    "AUS"
+   ],
+   "metros": [
+    230.8,
+    32,
+    50
+   ],
+   "tam": 1.32,
+   "vuela": false,
+   "naval": true,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "canberra",
+    "hmas canberra",
+    "clase canberra",
+    "l02"
+   ]
+  },
+  {
+   "clave": "collins",
+   "nombre": "Clase Collins (submarino convencional)",
+   "familia": "militar",
+   "tipo": "submarino",
+   "grupo": "Submarinos",
+   "origen": "AUS",
+   "paises": [
+    "AUS"
+   ],
+   "metros": [
+    77.4,
+    7.8,
+    12
+   ],
+   "tam": 0.79,
+   "vuela": false,
+   "naval": true,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "clase collins",
+    "hmas collins",
+    "submarino australiano"
+   ]
+  },
+  {
+   "clave": "visby",
+   "nombre": "Clase Visby (corbeta furtiva)",
+   "familia": "militar",
+   "tipo": "buque",
+   "grupo": "Buques",
+   "origen": "SWE",
+   "paises": [
+    "SWE"
+   ],
+   "metros": [
+    72.7,
+    10.4,
+    17
+   ],
+   "tam": 0.78,
+   "vuela": false,
+   "naval": true,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "corbeta visby",
+    "k31",
+    "corbeta sueca"
+   ]
+  },
+  {
+   "clave": "gotland",
+   "nombre": "Clase Gotland (submarino AIP)",
+   "familia": "militar",
+   "tipo": "submarino",
+   "grupo": "Submarinos",
+   "origen": "SWE",
+   "paises": [
+    "SWE"
+   ],
+   "metros": [
+    60.4,
+    6.2,
+    10
+   ],
+   "tam": 0.71,
+   "vuela": false,
+   "naval": true,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "clase gotland",
+    "hswms gotland",
+    "submarino sueco"
+   ]
+  },
+  {
+   "clave": "hai-kun",
+   "nombre": "Hai Kun (submarino convencional)",
+   "familia": "militar",
+   "tipo": "submarino",
+   "grupo": "Submarinos",
+   "origen": "TWN",
+   "paises": [
+    "TWN"
+   ],
+   "metros": [
+    70,
+    8,
+    12
+   ],
+   "tam": 0.76,
+   "vuela": false,
+   "naval": true,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "haikun",
+    "hai kun",
+    "narwhal",
+    "submarino taiwanes"
+   ]
+  },
+  {
+   "clave": "tuo-chiang",
+   "nombre": "Tuo Chiang (corbeta catamarán)",
+   "familia": "militar",
+   "tipo": "buque",
+   "grupo": "Buques",
+   "origen": "TWN",
+   "paises": [
+    "TWN"
+   ],
+   "metros": [
+    60.4,
+    14,
+    20
+   ],
+   "tam": 0.75,
+   "vuela": false,
+   "naval": true,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "tuo jiang",
+    "pgg-618",
+    "corbeta taiwanesa"
+   ]
+  },
+  {
+   "clave": "gamal-abdel-nasser",
+   "nombre": "Gamal Abdel Nasser, clase Mistral (buque de asalto)",
+   "familia": "militar",
+   "tipo": "buque",
+   "grupo": "Buques",
+   "origen": "FRA",
+   "paises": [
+    "EGY",
+    "FRA"
+   ],
+   "metros": [
+    199,
+    32,
+    46
+   ],
+   "tam": 1.23,
+   "vuela": false,
+   "naval": true,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "clase mistral",
+    "mistral lhd",
+    "buque mistral",
+    "anwar el sadat",
+    "dixmude",
+    "tonnerre",
+    "portahelicopteros egipcio"
+   ]
+  },
+  {
+   "clave": "al-riyadh",
+   "nombre": "Al Riyadh, F3000S (fragata)",
+   "familia": "militar",
+   "tipo": "buque",
+   "grupo": "Buques",
+   "origen": "FRA",
+   "paises": [
+    "SAU"
+   ],
+   "metros": [
+    133,
+    17.2,
+    38
+   ],
+   "tam": 1.03,
+   "vuela": false,
+   "naval": true,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "clase al riyadh",
+    "f3000s",
+    "la fayette saudi",
+    "fragata saudi"
+   ]
+  },
+  {
+   "clave": "milgem-ada",
+   "nombre": "Clase Ada, MILGEM (corbeta)",
+   "familia": "militar",
+   "tipo": "buque",
+   "grupo": "Buques",
+   "origen": "TUR",
+   "paises": [
+    "TUR",
+    "UKR"
+   ],
+   "metros": [
+    99.56,
+    14.4,
+    30
+   ],
+   "tam": 0.9,
+   "vuela": false,
+   "naval": true,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "milgem",
+    "clase ada",
+    "tcg heybeliada",
+    "ada class",
+    "corbeta turca"
+   ]
+  },
+  {
+   "clave": "halifax",
+   "nombre": "Clase Halifax (fragata)",
+   "familia": "militar",
+   "tipo": "buque",
+   "grupo": "Buques",
+   "origen": "CAN",
+   "paises": [
+    "CAN"
+   ],
+   "metros": [
+    134.2,
+    16.4,
+    40
+   ],
+   "tam": 1.03,
+   "vuela": false,
+   "naval": true,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "hmcs halifax",
+    "clase halifax",
+    "fragata canadiense"
+   ]
+  },
+  {
+   "clave": "gepard-39",
+   "nombre": "Gepard 3.9 (fragata)",
+   "familia": "militar",
+   "tipo": "buque",
+   "grupo": "Buques",
+   "origen": "RUS",
+   "paises": [
+    "VNM",
+    "RUS"
+   ],
+   "metros": [
+    102.2,
+    13.1,
+    30
+   ],
+   "tam": 0.91,
+   "vuela": false,
+   "naval": true,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "gepard 3.9",
+    "gepard",
+    "dinh tien hoang",
+    "fragata vietnamita"
+   ]
+  },
+  {
+   "clave": "martadinata",
+   "nombre": "Martadinata, SIGMA 10514 (fragata)",
+   "familia": "militar",
+   "tipo": "buque",
+   "grupo": "Buques",
+   "origen": "NLD",
+   "paises": [
+    "IDN"
+   ],
+   "metros": [
+    105.11,
+    14.02,
+    31
+   ],
+   "tam": 0.92,
+   "vuela": false,
+   "naval": true,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "raden eddy martadinata",
+    "sigma 10514",
+    "fragata indonesia"
+   ]
+  },
+  {
+   "clave": "chakri-naruebet",
+   "nombre": "HTMS Chakri Naruebet (portaaviones ligero)",
+   "familia": "militar",
+   "tipo": "buque",
+   "grupo": "Buques",
+   "origen": "ESP",
+   "paises": [
+    "THA"
+   ],
+   "metros": [
+    182.65,
+    27.5,
+    42
+   ],
+   "tam": 1.18,
+   "vuela": false,
+   "naval": true,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "chakri naruebet",
+    "htms chakri naruebet",
+    "portaaviones tailandes"
+   ]
+  },
+  {
+   "clave": "meko-a200",
+   "nombre": "MEKO A-200AN (fragata)",
+   "familia": "militar",
+   "tipo": "buque",
+   "grupo": "Buques",
+   "origen": "DEU",
+   "paises": [
+    "DZA",
+    "EGY"
+   ],
+   "metros": [
+    121,
+    16.34,
+    34
+   ],
+   "tam": 0.98,
+   "vuela": false,
+   "naval": true,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "meko a-200",
+    "meko a200",
+    "erradii",
+    "meko a-200an",
+    "fragata argelina"
+   ]
+  },
+  {
+   "clave": "taigei",
+   "nombre": "Clase Taigei (submarino convencional)",
+   "familia": "militar",
+   "tipo": "submarino",
+   "grupo": "Submarinos",
+   "origen": "JPN",
+   "paises": [
+    "JPN"
+   ],
+   "metros": [
+    84,
+    9.1,
+    13
+   ],
+   "tam": 0.82,
+   "vuela": false,
+   "naval": true,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "clase taigei",
+    "js taigei",
+    "submarino japones"
+   ]
+  },
+  {
+   "clave": "kss-iii",
+   "nombre": "KSS-III Dosan Ahn Changho (submarino)",
+   "familia": "militar",
+   "tipo": "submarino",
+   "grupo": "Submarinos",
+   "origen": "KOR",
+   "paises": [
+    "KOR"
+   ],
+   "metros": [
+    83.5,
+    9.6,
+    13
+   ],
+   "tam": 0.82,
+   "vuela": false,
+   "naval": true,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "kss-3",
+    "dosan ahn changho",
+    "jangbogo-iii",
+    "submarino surcoreano"
+   ]
+  },
+  {
+   "clave": "dolphin",
+   "nombre": "Clase Dolphin (submarino convencional)",
+   "familia": "militar",
+   "tipo": "submarino",
+   "grupo": "Submarinos",
+   "origen": "DEU",
+   "paises": [
+    "ISR"
+   ],
+   "metros": [
+    68.6,
+    6.8,
+    11
+   ],
+   "tam": 0.75,
+   "vuela": false,
+   "naval": true,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "clase dolphin",
+    "submarino israeli",
+    "dolphin 2"
+   ]
+  },
+  {
+   "clave": "submarino-ghadir",
+   "nombre": "Clase Ghadir (minisubmarino)",
+   "familia": "militar",
+   "tipo": "submarino",
+   "grupo": "Submarinos",
+   "origen": "IRN",
+   "paises": [
+    "IRN"
+   ],
+   "metros": [
+    29,
+    2.75,
+    5.5
+   ],
+   "tam": 0.7,
+   "vuela": false,
+   "naval": true,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "ghadir",
+    "clase ghadir",
+    "minisubmarino irani",
+    "submarino irani"
+   ]
+  },
+  {
+   "clave": "enjambre-irgc",
+   "nombre": "Enjambre de lanchas rápidas del CGRI",
+   "familia": "militar",
+   "tipo": "buque",
+   "grupo": "Buques",
+   "origen": "IRN",
+   "paises": [
+    "IRN"
+   ],
+   "metros": [
+    77,
+    56,
+    4
+   ],
+   "tam": 0.8,
+   "vuela": false,
+   "naval": true,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "lanchas rapidas",
+    "lanchas irgc",
+    "fast attack craft",
+    "fast boats",
+    "swarm boats",
+    "enjambre",
+    "zolfaghar",
+    "peykaap",
+    "lanchas del cgri"
+   ]
+  },
+  {
+   "clave": "magura-v5",
+   "nombre": "Magura V5 (dron naval)",
+   "familia": "militar",
+   "tipo": "buque",
+   "grupo": "Buques",
+   "origen": "UKR",
+   "paises": [
+    "UKR"
+   ],
+   "metros": [
+    5.5,
+    1.5,
+    1.2
+   ],
+   "tam": 0.75,
+   "vuela": false,
+   "naval": true,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "magura",
+    "magura v5",
+    "dron naval",
+    "naval drone",
+    "usv ucraniano",
+    "dron marino"
+   ]
+  },
+  {
    "clave": "su-57",
    "nombre": "Su-57 (caza furtivo)",
    "familia": "militar",
@@ -9301,6 +10218,39 @@
   "astute": "astute",
   "sinpo": "sinpo",
   "kilo": "kilo",
+  "arleighburkeiii": "arleigh-burke-iii",
+  "ford": "ford",
+  "ohio": "ohio",
+  "columbia": "columbia",
+  "visakhapatnam": "visakhapatnam",
+  "arihant": "arihant",
+  "tughril": "tughril",
+  "tamandare": "tamandare",
+  "riachuelo": "riachuelo",
+  "juancarlosi": "juan-carlos-i",
+  "alvarodebazan": "alvaro-de-bazan",
+  "s80": "s-80",
+  "cavour": "cavour",
+  "canberralhd": "canberra-lhd",
+  "collins": "collins",
+  "visby": "visby",
+  "gotland": "gotland",
+  "haikun": "hai-kun",
+  "tuochiang": "tuo-chiang",
+  "gamalabdelnasser": "gamal-abdel-nasser",
+  "alriyadh": "al-riyadh",
+  "milgemada": "milgem-ada",
+  "halifax": "halifax",
+  "gepard39": "gepard-39",
+  "martadinata": "martadinata",
+  "chakrinaruebet": "chakri-naruebet",
+  "mekoa200": "meko-a200",
+  "taigei": "taigei",
+  "kssiii": "kss-iii",
+  "dolphin": "dolphin",
+  "submarinoghadir": "submarino-ghadir",
+  "enjambreirgc": "enjambre-irgc",
+  "magurav5": "magura-v5",
   "su57": "su-57",
   "su35": "su-35",
   "su30": "su-30",
@@ -10224,6 +11174,187 @@
   "kilo636": "kilo",
   "varshavyanka": "kilo",
   "improvedkilo": "kilo",
+  "arleighburkeflightiiidestructor": "arleigh-burke-iii",
+  "arleighburkeflightiii": "arleigh-burke-iii",
+  "arleighburke": "arleigh-burke-iii",
+  "burke": "arleigh-burke-iii",
+  "ddg51": "arleigh-burke-iii",
+  "flightiii": "arleigh-burke-iii",
+  "flight3": "arleigh-burke-iii",
+  "jackhlucas": "arleigh-burke-iii",
+  "ddg125": "arleigh-burke-iii",
+  "destructorestadounidense": "arleigh-burke-iii",
+  "ussgeraldrfordportaaviones": "ford",
+  "ussgeraldrford": "ford",
+  "geraldford": "ford",
+  "geraldrford": "ford",
+  "cvn78": "ford",
+  "claseford": "ford",
+  "fordclass": "ford",
+  "portaavionesestadounidense": "ford",
+  "claseohiosubmarinonuclearlanzamisiles": "ohio",
+  "claseohio": "ohio",
+  "ohioclass": "ohio",
+  "ssbnohio": "ohio",
+  "trident": "ohio",
+  "submarinonuclearestadounidense": "ohio",
+  "clasecolumbiasubmarinonuclearlanzamisiles": "columbia",
+  "clasecolumbia": "columbia",
+  "columbiaclass": "columbia",
+  "ssbn826": "columbia",
+  "visakhapatnamkolkatadestructor": "visakhapatnam",
+  "visakhapatnamkolkata": "visakhapatnam",
+  "kolkata": "visakhapatnam",
+  "clasekolkata": "visakhapatnam",
+  "proyecto15b": "visakhapatnam",
+  "project15b": "visakhapatnam",
+  "p15b": "visakhapatnam",
+  "destructorindio": "visakhapatnam",
+  "insarihantsubmarinonuclearlanzamisiles": "arihant",
+  "insarihant": "arihant",
+  "clasearihant": "arihant",
+  "ssbnindio": "arihant",
+  "submarinonuclearindio": "arihant",
+  "pnstughriltype054apfragata": "tughril",
+  "pnstughriltype054ap": "tughril",
+  "pnstughril": "tughril",
+  "type054ap": "tughril",
+  "054ap": "tughril",
+  "tipo054a": "tughril",
+  "type054a": "tughril",
+  "jiangkaiii": "tughril",
+  "fragatapakistani": "tughril",
+  "tamandaremekoa100fragata": "tamandare",
+  "tamandaremekoa100": "tamandare",
+  "mekoa100": "tamandare",
+  "clasetamandare": "tamandare",
+  "fragatabrasilena": "tamandare",
+  "riachueloscorpenesubmarinoconvencional": "riachuelo",
+  "riachueloscorpene": "riachuelo",
+  "scorpene": "riachuelo",
+  "kalvari": "riachuelo",
+  "sbr": "riachuelo",
+  "submarinobrasileno": "riachuelo",
+  "juancarlosibuquedeproyeccionestrategica": "juan-carlos-i",
+  "juancarlos": "juan-carlos-i",
+  "l61": "juan-carlos-i",
+  "lhdespanol": "juan-carlos-i",
+  "buquedeproyeccionestrategica": "juan-carlos-i",
+  "alvarodebazanf100fragataaegis": "alvaro-de-bazan",
+  "alvarodebazanf100": "alvaro-de-bazan",
+  "f100": "alvaro-de-bazan",
+  "f101": "alvaro-de-bazan",
+  "fragataespanola": "alvaro-de-bazan",
+  "s80isaacperalsubmarinoconvencional": "s-80",
+  "s80isaacperal": "s-80",
+  "isaacperal": "s-80",
+  "s81": "s-80",
+  "submarinoespanol": "s-80",
+  "cavourportaaviones": "cavour",
+  "portaavionescavour": "cavour",
+  "c550": "cavour",
+  "portaavionesitaliano": "cavour",
+  "hmascanberrabuquedeasalto": "canberra-lhd",
+  "hmascanberra": "canberra-lhd",
+  "canberra": "canberra-lhd",
+  "clasecanberra": "canberra-lhd",
+  "l02": "canberra-lhd",
+  "clasecollinssubmarinoconvencional": "collins",
+  "clasecollins": "collins",
+  "hmascollins": "collins",
+  "submarinoaustraliano": "collins",
+  "clasevisbycorbetafurtiva": "visby",
+  "clasevisby": "visby",
+  "corbetavisby": "visby",
+  "k31": "visby",
+  "corbetasueca": "visby",
+  "clasegotlandsubmarinoaip": "gotland",
+  "clasegotland": "gotland",
+  "hswmsgotland": "gotland",
+  "submarinosueco": "gotland",
+  "haikunsubmarinoconvencional": "hai-kun",
+  "narwhal": "hai-kun",
+  "submarinotaiwanes": "hai-kun",
+  "tuochiangcorbetacatamaran": "tuo-chiang",
+  "tuojiang": "tuo-chiang",
+  "pgg618": "tuo-chiang",
+  "corbetataiwanesa": "tuo-chiang",
+  "gamalabdelnasserclasemistralbuquedeasalto": "gamal-abdel-nasser",
+  "gamalabdelnasserclasemistral": "gamal-abdel-nasser",
+  "clasemistral": "gamal-abdel-nasser",
+  "mistrallhd": "gamal-abdel-nasser",
+  "buquemistral": "gamal-abdel-nasser",
+  "anwarelsadat": "gamal-abdel-nasser",
+  "dixmude": "gamal-abdel-nasser",
+  "tonnerre": "gamal-abdel-nasser",
+  "portahelicopterosegipcio": "gamal-abdel-nasser",
+  "alriyadhf3000sfragata": "al-riyadh",
+  "alriyadhf3000s": "al-riyadh",
+  "clasealriyadh": "al-riyadh",
+  "f3000s": "al-riyadh",
+  "lafayettesaudi": "al-riyadh",
+  "fragatasaudi": "al-riyadh",
+  "claseadamilgemcorbeta": "milgem-ada",
+  "claseadamilgem": "milgem-ada",
+  "milgem": "milgem-ada",
+  "claseada": "milgem-ada",
+  "tcgheybeliada": "milgem-ada",
+  "adaclass": "milgem-ada",
+  "corbetaturca": "milgem-ada",
+  "clasehalifaxfragata": "halifax",
+  "clasehalifax": "halifax",
+  "hmcshalifax": "halifax",
+  "fragatacanadiense": "halifax",
+  "gepard39fragata": "gepard-39",
+  "gepard": "gepard-39",
+  "dinhtienhoang": "gepard-39",
+  "fragatavietnamita": "gepard-39",
+  "martadinatasigma10514fragata": "martadinata",
+  "martadinatasigma10514": "martadinata",
+  "radeneddymartadinata": "martadinata",
+  "sigma10514": "martadinata",
+  "fragataindonesia": "martadinata",
+  "htmschakrinaruebetportaavionesligero": "chakri-naruebet",
+  "htmschakrinaruebet": "chakri-naruebet",
+  "portaavionestailandes": "chakri-naruebet",
+  "mekoa200anfragata": "meko-a200",
+  "mekoa200an": "meko-a200",
+  "erradii": "meko-a200",
+  "fragataargelina": "meko-a200",
+  "clasetaigeisubmarinoconvencional": "taigei",
+  "clasetaigei": "taigei",
+  "jstaigei": "taigei",
+  "submarinojapones": "taigei",
+  "kssiiidosanahnchanghosubmarino": "kss-iii",
+  "kssiiidosanahnchangho": "kss-iii",
+  "kss3": "kss-iii",
+  "dosanahnchangho": "kss-iii",
+  "jangbogoiii": "kss-iii",
+  "submarinosurcoreano": "kss-iii",
+  "clasedolphinsubmarinoconvencional": "dolphin",
+  "clasedolphin": "dolphin",
+  "submarinoisraeli": "dolphin",
+  "dolphin2": "dolphin",
+  "claseghadirminisubmarino": "submarino-ghadir",
+  "claseghadir": "submarino-ghadir",
+  "ghadir": "submarino-ghadir",
+  "minisubmarinoirani": "submarino-ghadir",
+  "submarinoirani": "submarino-ghadir",
+  "enjambredelanchasrapidasdelcgri": "enjambre-irgc",
+  "lanchasrapidas": "enjambre-irgc",
+  "lanchasirgc": "enjambre-irgc",
+  "fastattackcraft": "enjambre-irgc",
+  "fastboats": "enjambre-irgc",
+  "swarmboats": "enjambre-irgc",
+  "enjambre": "enjambre-irgc",
+  "peykaap": "enjambre-irgc",
+  "lanchasdelcgri": "enjambre-irgc",
+  "magurav5dronnaval": "magura-v5",
+  "magura": "magura-v5",
+  "dronnaval": "magura-v5",
+  "navaldrone": "magura-v5",
+  "usvucraniano": "magura-v5",
+  "dronmarino": "magura-v5",
   "su57cazafurtivo": "su-57",
   "felon": "su-57",
   "pakfa": "su-57",
@@ -10526,14 +11657,9 @@
   "tamirinterceptor": "tamir",
   "portaavionesclasenimitz": "portaaviones",
   "nimitz": "portaaviones",
-  "geraldford": "portaaviones",
-  "ford": "portaaviones",
   "carrier": "portaaviones",
   "aircraftcarrier": "portaaviones",
   "destructorclasearleighburke": "destructor",
-  "arleighburke": "destructor",
-  "burke": "destructor",
-  "ddg51": "destructor",
   "destroyer": "destructor",
   "buquedeguerragenericodestructor": "barco",
   "buquedeguerragenerico": "barco",
