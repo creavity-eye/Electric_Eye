@@ -304,6 +304,22 @@
     "notas": "Nueve pasos marítimos. importancia: criterio editorial (6 = Ormuz y Malaca). km = ancho mínimo (estrechos) o largo (canales), cifras redondeadas de uso común, no medidas propias. Pensada para ir junto a «rutas-maritimas»; las rutas del catálogo acaban en Ormuz y no entran en el golfo Pérsico. Las posiciones son el centro aproximado del paso (error de unos km), suficientes para un rótulo, no para navegar."
   },
   {
+    "id": "bases-militares",
+    "nombre": "Bases militares",
+    "grupo": "defensa",
+    "tipo": "puntos",
+    "archivo": "data/tematicas/bases-militares.geojson",
+    "campos": {
+      "valor": "importancia",
+      "nombre": "nombre",
+      "categoria": "categoria"
+    },
+    "fuente": "Wikidata (consulta SPARQL de bases militares con coordenadas, país y operador; scripts/bases-militares/preparar.mjs)",
+    "licencia": "CC0 (Wikidata)",
+    "url": "https://www.wikidata.org/wiki/Q245016",
+    "notas": "1930 bases con ≥ 3 páginas de Wikipedia, sin fecha de cierre. categoria: aerea | naval | misiles | terrestre | general (Wikidata solo dice «base militar»). Propiedades: nombre, pais (ISO-3 donde está), operador (ISO-3 del país que la opera, SOLO si Wikidata declara P137; con varios, el primero distinto del anfitrión), operadores, operador_nombre, extranjera (1 si el operador no es el país donde está), desde (año de inicio si consta), enlaces, wikidata (QID) y url (ficha de Wikidata, que cita sus fuentes). INCERTIDUMBRE: es una selección por relevancia, NO un censo; 1005 bases no traen operador en Wikidata y van sin bandera; las coordenadas son las de Wikidata (centro aproximado de la instalación, a veces de un cuartel o una pista); el estado «en servicio» solo significa que Wikidata no la da por cerrada. Crédito: «Bases militares: Wikidata (CC0)»."
+  },
+  {
     "id": "disputados",
     "nombre": "Territorios en disputa",
     "grupo": "conflicto",
