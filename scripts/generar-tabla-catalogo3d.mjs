@@ -12,18 +12,20 @@ const SALIDA = join(RAIZ, 'docs', 'CATALOGO-3D.md');
 const cat = JSON.parse(readFileSync(join(RAIZ, 'servidor', 'catalogo3d.json'), 'utf8'));
 
 // Países que el catálogo usa y su índice de nombres no trae (solo para rotular la tabla).
-const EXTRA = {THA: 'Tailandia', AUT: 'Austria', OMN: 'Omán', BRA: 'Brasil', ZAF: 'Sudáfrica', MEX: 'México', VAT: 'Ciudad del Vaticano'};
+const EXTRA = {THA: 'Tailandia', PHL: 'Filipinas', COL: 'Colombia', CHL: 'Chile', ETH: 'Etiopía', NGA: 'Nigeria', SDN: 'Sudán', VEN: 'Venezuela', KAZ: 'Kazajistán', PER: 'Perú', SVN: 'Eslovenia', BGR: 'Bulgaria', HUN: 'Hungría', JOR: 'Jordania', SYR: 'Siria', SRB: 'Serbia', ARM: 'Armenia', TKM: 'Turkmenistán', UZB: 'Uzbekistán', AUT: 'Austria', OMN: 'Omán', BRA: 'Brasil', ZAF: 'Sudáfrica', MEX: 'México', VAT: 'Ciudad del Vaticano'};
 const pais = (iso) => cat.paises[iso]?.[0] ?? EXTRA[iso] ?? iso;
 
 // Imagen de cabecera y texto de cada familia (grupo del catálogo), en el orden en que se muestran.
 const FAMILIAS = [
   ['Aviones', ['arsenal-aviones-occidente.jpg', 'arsenal-aviones-oriente.jpg'], 'Cazas, bombarderos y apoyo, con la pintura de cada fuerza aérea.'],
+  ['Helicópteros', ['arsenal-aereo-detalle-apache.jpg'], 'Helicópteros de ataque, utilitarios y de carga, con la pintura de cada ejército y las insignias en el botalón.'],
+  ['Drones', ['arsenal-aereo-detalle-drones.jpg'], 'Drones armados y de vigilancia, municiones merodeadoras y el dron naval Sea Baby.'],
   ['Blindados y carros', ['arsenal-blindados.jpg'], 'Carros de combate, vehículos de combate de infantería y artillería autopropulsada.'],
   ['Buques', ['arsenal-buques.jpg'], 'Portaaviones, destructores, fragatas y corbetas, con su número de casco y bandera.'],
   ['Submarinos', ['3d-detalle-submarino.jpg'], 'Submarinos nucleares y convencionales.'],
   ['Lanzadores de misiles', ['arsenal-misiles-detalle-hwasong.jpg'], 'Lanzadores móviles (TEL) de misiles balísticos y cohetes.'],
   ['Misiles', ['piezas-basicas-misiles.jpg'], 'Misiles balísticos, de crucero e hipersónicos; vuelan por su ruta orientados al rumbo.'],
-  ['Defensa antiaérea', ['arsenal-misiles-detalle-patriot.jpg', 'cupula-de-hierro.jpg'], 'Lanzadores y radares de defensa antiaérea y antimisil.'],
+  ['Defensa antiaérea', ['arsenal-misiles-detalle-patriot.jpg', 'arsenal-aereo-detalle-rusia.jpg', 'cupula-de-hierro.jpg'], 'Lanzadores y radares de defensa antiaérea y antimisil.'],
   ['Genéricas (color del bando)', ['catalogo-3d.jpg'], 'Piezas de siempre, pintadas con el color del bando; ceden ante una pieza de país con el mismo nombre.'],
   ['Barcos mercantes', ['3d-detalle-petrolero.jpg'], 'Petroleros, portacontenedores y graneleros del tráfico marítimo.'],
   ['Energía e infraestructura', ['civil-energia.jpg'], 'Centrales, renovables, petróleo y gas, redes y puentes.'],
