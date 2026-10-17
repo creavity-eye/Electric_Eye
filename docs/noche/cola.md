@@ -26,7 +26,7 @@ Orden = prioridad. `qa-catalogo` siempre la última.
 | `starship-final` | Starship: llama visible, cámara de seguimiento, modelos, vídeo | ✅ | | 84cd29d (cámara de seguimiento en el editor, llama visible, modelos detallados, vídeo 30 s MP4+GIF) |
 | `plantillas-chat` | Plantillas de pedido en el chat y el editor | ✅ | | eab370e (5 plantillas; prueba 5/5 sin fallos, notas 9,2–10) |
 | `escenarios-muestra` | Escenarios de galería con el arsenal nuevo | ✅ | | de4d613 (5 escenarios ×2 formatos: Taiwán, Ormuz, Ucrania, Corea, mar de China Meridional; nota 10) |
-| `movimiento-unidades` | Polvo, estelas y columnas en movimiento | 🔄 | a72eaa84eef8a7a35 | adelantada (sonnet) |
+| `movimiento-unidades` | Polvo, estelas y columnas en movimiento | ✅ | | 22e0e9b (polvo y cabeceo en blindados, estelas y postquemador en aviones, columnas en ruta) |
 | `combate-ciudad` | Efectos de combate en ciudades 3D | ⏳ | | MVP lunes 19-10 (tandas 7–8) |
 | `bases-militares` | Bases militares reales con fuente | ⏳ | | MVP lunes 19-10 (tandas 7–8) |
 | `monumentos-mas` | Un monumento 3D por cada una de las 100 ciudades | ⏳ | | MVP lunes 19-10 (tandas 7–8) |
