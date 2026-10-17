@@ -337,6 +337,12 @@ Cuándo usar cada una:
   pantalla: los cables son de OpenStreetMap (ODbL), solo los nombrados y **incompletos** (no son un censo ni traen propietarios ni
   año); los ductos son de Global Energy Monitor y **no traen estado ni capacidad** (hay tramos cancelados o dañados, como Nord Stream), así que no digas «operativo» ni des barriles sin otra
   fuente. Las rutas marítimas no entran en el golfo Pérsico: junto a `estrechos` sirven para Ormuz, Malaca, Suez, Bab el-Mandeb y Panamá.
+- **Bases militares** (grupo defensa, capa `bases-militares`): para «bases de EE. UU. en el Golfo», «bases rusas en Siria», «Mar de China».
+  `buscar_bases({operador, zona, pais, tipo})` da nombre, tipo, país, operador y la ficha de Wikidata; `anadir_capa({capa: "bases-militares", zona,
+  filtro: {operadores: ["EE. UU."]}})` las dibuja con un icono por tipo (avión, ancla, misil, tanque; la estrella si Wikidata solo dice «base militar») y la
+  banderita del país que la opera. Datos de Wikidata (CC0). Avisos que van a pantalla o a la voz: es una **selección por relevancia, no un censo**; el
+  operador solo consta si Wikidata lo declara; «en servicio» = Wikidata no la da por cerrada; no hay cifras de tropas ni aviones. Sin zona ni país solo salen
+  las ~140 de más peso.
 - **Burbujas** (ciudades, puertos, aeropuertos): dónde vive la gente o dónde está la infraestructura. Área proporcional
   al valor; `rotulos: 5–8` para nombrar solo las mayores; `pulso` solo si el plano es largo y está quieto.
 - **Áreas** (bosques, cultivos, manglares, regiones físicas, clima): la Amazonía, el granero de un país, el desierto que

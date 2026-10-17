@@ -14,6 +14,18 @@ Regla: solo datos exactos y de uso libre (dominio público, CC0, CC BY, CC BY-SA
 - **Escenarios**: quitadas las frases «confirmar antes de publicar» o sin fuente (90 % del referéndum ucraniano, 700 km del frente occidental, superficie del mar de China, «frontera más vigilada»…); las cifras que quedan llevan fuente (CIA, EIA, UNCTAD) o dicen «medido sobre el mapa».
 - `scripts/noche/verificar.mjs` tiene una comprobación nueva, «Licencias»: falla si el catálogo o ATRIBUCIONES.md citan NC, ND, «no comercial», «sin licencia», DeepStateMap o TeleGeography.
 
+## 2026-10-17 · Bases militares reales
+
+- **Capa `bases-militares`** (grupo Defensa): 1.806 bases de Wikidata (CC0) con coordenadas, país, tipo y operador tal como los declara
+  Wikidata (aéreas, navales, de misiles, terrestres y «base militar» sin más). Icono por tipo (avión, ancla, misil, tanque, estrella) con la
+  banderita del país que la opera; sin zona ni país solo salen las de más peso. **Es una selección por relevancia, no un censo**; el operador
+  falta en la mitad de las bases y se dice; no trae efectivos.
+- **MCP y chat**: `buscar_bases({operador, zona, pais, tipo, solo_extranjeras})` («bases de EE. UU. en el Golfo», «bases rusas en Siria») y
+  `anadir_capa` con `filtro.operadores`. Más zonas: Europa del Este, Siria, península de Corea, mar de China Oriental.
+- Se quitaron a mano (nunca se añadió nada a mano) campos de la Segunda Guerra Mundial y bases ya cerradas que Wikidata aún da por activas, y las
+  extranjeras con pocas páginas. `scripts/bases-militares/preparar.mjs` rehace la capa; `scripts/bases-militares/ejemplos.mjs`, las imágenes
+  `docs/img/bases-militares-*.jpg`.
+
 ## 2026-10-17 · Rutas e infraestructura: cables submarinos, oleoductos, gasoductos y estrechos
 
 - **Cuatro capas nuevas** del catálogo (`anadir_capa`): `cables-submarinos` (sustituidos después por los de OpenStreetMap, ODbL; ver la entrada de arriba), `gasoductos` y `oleoductos` (trazados de Global Energy Monitor, CC BY 4.0; por defecto solo los

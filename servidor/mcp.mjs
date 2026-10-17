@@ -649,6 +649,7 @@ export const completar = async (e, ctx = {p: {camara: [], estilo: 'atlas'}, avis
       const filtro = {
         ...(f.paises?.length ? {paises: f.paises.map((q) => resolverIso(q).iso)} : {}),
         ...(cats ? {categorias: cats.categorias} : {}),
+        ...(f.operadores?.length ? {operadores: f.operadores.map((q) => isoDe(q))} : {}),
         ...(Array.isArray(f.caja) && f.caja.length === 4 ? {caja: f.caja.map(Number)} : {}),
         ...(f.minimo != null ? {minimo: Number(f.minimo)} : {}),
         ...(f.maximo != null ? {maximo: Math.max(1, Math.round(Number(f.maximo)))} : {}),
@@ -1289,7 +1290,7 @@ servidor.registerTool('listar_capas', {
     'del grupo conflicto («disputados») y devuelve la categoría exacta para el filtro, la nota (quién administra y quién reclama), ' +
     'el área en km² medida sobre el polígono (cifra verificable) y su caja. Búscalo SIEMPRE antes de decir que un ' +
     'territorio en disputa no está.',
-  inputSchema: {grupo: z.enum(['agua', 'poblacion', 'economia', 'naturaleza', 'clima', 'conflicto', 'infraestructura']).optional(),
+  inputSchema: {grupo: z.enum(['agua', 'poblacion', 'economia', 'naturaleza', 'clima', 'conflicto', 'infraestructura', 'defensa']).optional(),
     buscar: z.string().optional().describe('territorio o país (español o inglés) que buscar dentro de las capas')},
 }, async ({grupo, buscar: consulta}) => {
   const cat = catalogoCapas().filter((c) => !grupo || c.grupo === grupo);
@@ -1355,6 +1356,8 @@ servidor.registerTool('anadir_capa', {
     'Territorios en disputa (capa «disputados»): filtro categorias acepta la categoría, el nombre en español o inglés o el ' +
     'país que lo reclama o administra («Belice», «Guatemala» → «Belize», «Sapodilla Cayes»); con estilo {trama: true}. Para ' +
     'un reclamo es esto (o el país entero con trama), nunca una zona circular. ' +
+    'Bases militares (capa «bases-militares», Wikidata CC0): zona o filtro.caja, filtro.operadores ["EE. UU."], categorias ' +
+    '(aerea|naval|misiles|terrestre|general); icono por tipo y bandera del operador; antes busca con buscar_bases. ' +
     'Cables submarinos, oleoductos, gasoductos y estrechos (infraestructura): usa «zona» (p. ej. "mar rojo") o filtro.caja; los ductos ' +
     'enseñan solo los «principal» salvo que pidas categorias ["red"]; los cables son de OpenStreetMap (ODbL) y su cobertura es parcial. ' +
     'Color: hex o bando; vacío = el sobrio de su tipo.',
@@ -1363,6 +1366,7 @@ servidor.registerTool('anadir_capa', {
     zona: z.string().optional().describe('atajo de filtro.caja con una zona por nombre: «mar rojo», «golfo pérsico», «mediterráneo», «mar de china meridional»… (buscar_infraestructura({tipo, zona: "lista"}) las da todas)'),
     opacidad: z.number().min(0).max(1).optional(), como: z.enum(['lineas', 'areas', 'puntos', 'flujos', 'calor']).optional(),
     filtro: z.object({paises: z.array(z.string()).optional(), categorias: z.array(z.string()).optional(),
+      operadores: z.array(z.string()).optional().describe('bases militares: países que las operan («EE. UU.», «Rusia»)'),
       caja: z.array(z.number()).length(4).optional(), minimo: z.number().optional(),
       maximo: z.number().int().optional().describe('solo las N de mayor valor (burbujas: 150 por defecto)')}).optional(),
     estilo: z.object({grosor: z.number().optional(), fluir: z.boolean().optional(), animacion: z.enum(['guiones', 'particulas']).optional(),
@@ -1397,6 +1401,7 @@ const ZONAS_INFRA = {
   'mar de china meridional': [105, 1, 122, 24], 'estrecho de malaca': [95, -1, 106, 8], 'estrecho de taiwan': [117, 21, 123, 27],
   'mar de japon': [127, 33, 142, 52], 'mar caspio': [46, 36, 55, 48], 'caribe': [-90, 8, -58, 26], 'golfo de mexico': [-98, 18, -80, 31],
   'canal de panama': [-82, 7, -77, 10.5], 'golfo de guinea': [-10, -5, 12, 8], 'oceano indico': [30, -40, 110, 25], 'africa oriental': [30, -27, 52, 14],
+  'europa del este': [14, 43, 45, 60], 'siria': [35.5, 32, 42.5, 37.5], 'peninsula coreana': [124, 33, 131.5, 43.5], 'mar de china oriental': [119, 24, 132, 35],
   'europa': [-12, 35, 40, 70], 'oriente medio': [30, 12, 65, 42], 'asia central': [46, 35, 90, 56],
 };
 const zonaInfra = (q) => {
@@ -1476,6 +1481,56 @@ servidor.registerTool('buscar_infraestructura', {
     ...(tipo === 'gasoductos' || tipo === 'oleoductos' ? {nota: 'Global Energy Monitor: trazados sin estado ni capacidad (incluyen tramos operativos, en construcción, propuestos o cancelados). Con categoria "red" salen también los tramos sin nombre ≥ 150 km.'} : {}),
     como_usarlo: `anadir_capa({capa: "${id}"${z ? `, zona: "${z.nombre}"` : cajaBuscada ? `, filtro: {caja: [${cajaBuscada.join(', ')}]}` : ''}})`,
   });
+});
+
+
+// ── Bases militares (capa «bases-militares»: Wikidata, CC0) ─────────────────────────────────────────────────────────────
+const TIPOS_BASE = {aerea: 'base aérea', naval: 'base naval', misiles: 'base de misiles', terrestre: 'base terrestre', general: 'base militar (Wikidata no precisa el tipo)'};
+servidor.registerTool('buscar_bases', {
+  title: 'Buscar bases militares',
+  description: 'Busca en el catálogo de bases militares (Wikidata, CC0: coordenadas, país, tipo y operador tal como los declara Wikidata; ' +
+    'cada base trae el enlace a su ficha). «Bases de EE. UU. en el Golfo» → buscar_bases({operador: "EE. UU.", zona: "golfo persico"}); «bases rusas en Siria» → ' +
+    'buscar_bases({operador: "Rusia", pais: "Siria"}); «bases extranjeras en Japón» → buscar_bases({pais: "Japón", solo_extranjeras: true}). ' +
+    'Luego anadir_capa({capa: "bases-militares", zona, filtro: {operadores: ["EE. UU."]}}) las dibuja con un icono por tipo y la bandera del operador. ' +
+    'INCERTIDUMBRE que debes decir: es una selección por relevancia (bases con páginas de Wikipedia), NO un censo; el operador solo consta si Wikidata lo declara ' +
+    '(si falta, la base no sale al filtrar por operador); «en servicio» solo significa que Wikidata no la da por cerrada; la posición es la de Wikidata (aprox.). ' +
+    'No des cifras de tropas ni aviones: el catálogo no las trae.',
+  inputSchema: {
+    zona: z.string().optional().describe('zona por nombre («golfo persico», «mar de china meridional», «europa del este»…; «lista» las da todas)'),
+    caja: z.array(z.number()).length(4).optional().describe('[oeste, sur, este, norte]'),
+    pais: z.string().optional().describe('país donde está la base («Siria», «Japón»)'),
+    operador: z.string().optional().describe('país que la opera («EE. UU.», «Rusia», «China»)'),
+    tipo: z.enum(['aerea', 'naval', 'misiles', 'terrestre', 'general']).optional(),
+    buscar: z.string().optional().describe('parte del nombre («Ramstein», «Tartus»)'),
+    solo_extranjeras: z.boolean().optional().describe('solo las operadas por un país distinto del que las aloja'),
+    limite: z.number().int().min(1).max(100).default(30),
+  },
+}, async ({zona, caja, pais, operador, tipo, buscar: consulta, solo_extranjeras, limite}) => {
+  if (zona && limpiar(zona) === 'lista') return texto({zonas: ZONAS_INFRA});
+  const c = catalogoCapas().find((x) => x.id === 'bases-militares');
+  const d = c && leerCapa(c);
+  if (!d) throw new Error('La capa "bases-militares" no está (node scripts/bases-militares/preparar.mjs).');
+  const z = zona ? zonaInfra(zona) : null;
+  const cajaB = caja ?? z?.caja ?? null;
+  const isoPais = pais ? isoDe(pais) : null;
+  const isoOp = operador ? isoDe(operador) : null;
+  const q = consulta ? limpiar(consulta) : '';
+  let lista = d.features.filter((f) => {
+    const p = f.properties, [x, y] = f.geometry.coordinates;
+    return (!cajaB || (x >= cajaB[0] && x <= cajaB[2] && y >= cajaB[1] && y <= cajaB[3])) && (!isoPais || p.pais === isoPais)
+      && (!isoOp || (p.operadores ?? '').split(', ').includes(isoOp) || p.operador === isoOp) && (!tipo || p.categoria === tipo)
+      && (!solo_extranjeras || p.extranjera) && (!q || limpiar(p.nombre).includes(q));
+  });
+  lista.sort((a, b) => b.properties.enlaces - a.properties.enlaces);
+  const salida = lista.slice(0, limite).map((f) => {
+    const p = f.properties;
+    return {nombre: p.nombre, tipo: TIPOS_BASE[p.categoria], pais: p.pais, ...(p.operadores ? {operadores: p.operadores} : {operador: 'no consta en Wikidata'}),
+      ...(p.extranjera ? {extranjera: true} : {}), ...(p.desde ? {desde: p.desde} : {}), coordenadas: f.geometry.coordinates, fuente: p.url};
+  });
+  return texto({capa: 'bases-militares', ...(z ? {zona: z.nombre} : {}), encontradas: lista.length, mostradas: salida.length, resultados: salida,
+    fuente: creditoCapa(c),
+    aviso: 'Selección por relevancia, no un censo; operador y tipo según Wikidata (puede faltar o estar desfasado); sin cifras de efectivos.',
+    como_usarlo: `anadir_capa({capa: "bases-militares"${z ? `, zona: "${z.nombre}"` : ''}${cajaB || isoOp ? `, filtro: {${[!z && cajaB ? `caja: [${cajaB.join(', ')}]` : '', isoOp ? `operadores: ["${isoOp}"]` : ''].filter(Boolean).join(', ')}}` : ''}})`});
 });
 
 // ── Épocas y frentes con datos (src/epocas.ts, public/data/historico) ─────────────────────

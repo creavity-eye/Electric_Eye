@@ -8,6 +8,7 @@ import {cortesDe, vistaEn} from './camara';
 import {colorTerrazas, FUENTE_SERIFA_CURSIVA, FUENTE_TIMES_CURSIVA, haloHistoriaAtlas, opacidadHistoriaAtlas, opacidadPaisAtlas} from './estilos';
 import {densificar, vidaEnPlanos, visibilidad} from './geo';
 import {silueta} from './iconos';
+import {dibujarBandera, hayBandera} from './banderas';
 import {COLOR_CAPA, type ElemCapa, type FiltroCapa, type FormaCapa, type LonLat, type Proyecto} from './proyecto';
 
 // ── Catálogo ───────────────────────────────────────────────────────────────────────
@@ -28,7 +29,7 @@ export type EntradaCatalogo = {
 /** Grupos del catálogo, en el orden en que salen en el editor. */
 export const GRUPOS: [string, string][] = [
   ['agua', 'Agua'], ['poblacion', 'Población'], ['economia', 'Economía'], ['naturaleza', 'Naturaleza'], ['clima', 'Clima'],
-  ['conflicto', 'Conflicto'], ['infraestructura', 'Infraestructura'],
+  ['conflicto', 'Conflicto'], ['infraestructura', 'Infraestructura'], ['defensa', 'Defensa'],
 ];
 
 const abs = (ruta: string) => new URL(ruta, document.baseURI).href;
@@ -69,7 +70,19 @@ const LINEAS_DE_RED = new Set(['gasoductos', 'oleoductos']);
 /** Capas que, sin categoría elegida, enseñan solo las «principales» (todas juntas son una maraña). */
 const SOLO_PRINCIPALES = new Set(['carreteras', 'ferrocarriles', 'gasoductos', 'oleoductos']);
 /** Capas cuyos puntos se dibujan con su símbolo (ancla, avión) y no con una burbuja. */
-const ICONO_CAPA: Record<string, string> = {puertos: 'ancla', aeropuertos: 'avion'};
+const ICONO_CAPA: Record<string, string> = {puertos: 'ancla', aeropuertos: 'avion', 'bases-militares': 'mando'};
+/**
+ * Bases militares: cada tipo con su silueta y su tinta (el disco), y la banderita del país que la opera en una esquina.
+ * Las bases que Wikidata describe solo como «base militar» llevan la estrella de mando.
+ */
+const TIPOS_BASE: Record<string, {icono: string; color: string; texto: string}> = {
+  aerea: {icono: 'avion', color: '#3F6F94', texto: 'Base aérea'},
+  naval: {icono: 'ancla', color: '#1F3F63', texto: 'Base naval'},
+  misiles: {icono: 'misil', color: '#A23B2C', texto: 'Base de misiles'},
+  terrestre: {icono: 'tanque', color: '#5E6B2F', texto: 'Base terrestre'},
+  general: {icono: 'mando', color: '#5B5750', texto: 'Base militar'},
+};
+const esBases = (c: EntradaCatalogo) => c.id === 'bases-militares';
 
 /** Color de una capa: el suyo, o la tinta sobria de su capa, de su forma y (en áreas) de su tema. */
 export const colorDeCapa = (e: ElemCapa, forma: FormaCapa): string => {
@@ -152,8 +165,14 @@ export const alLlegarDatos = (fn: () => void) => (avisarListo = fn);
 // atlas ya rotula no se rotula otra vez, y los nombres en inglés de los datos (Baghdad, Muscat) pasan al español.
 type CiudadAtlas = {en: LonLat; nombre: string; es: string; ingles: string; local: string; rank: number; capital: boolean};
 let ciudadesAtlas: CiudadAtlas[] | null = null;
+/** Rótulos de país del atlas (centro y nombre): las bases evitan escribir su nombre encima. */
+let paisesAtlas: {en: LonLat; nombre: string; minLabel: number}[] = [];
 let cargaCiudades: Promise<unknown> | null = null;
 const cargarCiudades = () => {
+  void fetch(abs('data/paises-etiquetas.geojson')).then((r) => (r.ok ? r.json() : null)).then((j: FC | null) => {
+    paisesAtlas = (j?.features ?? []).map((f) => ({en: (f.geometry as GeoJSON.Point).coordinates as LonLat, nombre: String(f.properties?.nombre ?? ''),
+      minLabel: Number(f.properties?.min_label ?? 5)}));
+  }).catch(() => undefined);
   cargaCiudades ??= fetch(abs('data/ciudades.geojson')).then((r) => (r.ok ? r.json() : null)).then((j: FC | null) => {
     ciudadesAtlas = (j?.features ?? []).filter((f) => f.geometry?.type === 'Point').map((f) => {
       const q = f.properties ?? {};
@@ -339,6 +358,53 @@ const alMar = (q: number[], enTierra: (x: number, y: number) => boolean): number
 /** Km por píxel (a 960 de ancho) a ese zoom y latitud. */
 const kmPorPx = (zoom: number, lat: number) => (40075 * Math.cos((lat * Math.PI) / 180)) / (512 * Math.pow(2, zoom));
 
+/**
+ * Nombres de las bases sin pisar los rótulos de país ni de ciudad del atlas, ni otros nombres ni símbolos: cada nombre prueba a la derecha, a la
+ * izquierda, arriba y abajo de su símbolo y se queda con el primer sitio libre (propiedad `anc`: ancla del texto); si no hay, se queda sin nombre.
+ * Todo en píxeles a 960 de ancho y con medidas aproximadas (con margen). El atlas coloca sus rótulos de país sin colisión, por eso se evitan aquí.
+ */
+const colocarRotulosBases = (features: {properties: Record<string, unknown>; geometry: GeoJSON.Geometry}[], n: number, plano: Plano) => {
+  const z = plano.zoom;
+  const ancho = 512 * 2 ** z;
+  const mercY = (lat: number) => Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360));
+  const px = (en: LonLat): [number, number] => [((en[0] - plano.centro[0]) * ancho) / 360, -((mercY(en[1]) - mercY(plano.centro[1])) * ancho) / (2 * Math.PI)];
+  type Caja = [number, number, number, number];
+  const choca = (a: Caja, b: Caja) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
+  const fsPais = Math.min(40, Math.max(11, 13 * Math.pow(40 / 13, (z - 4) / 4))) * 0.9;
+  const fsCiudad = 13;
+  const fsBase = 11 * Math.pow(26 / 11, (z - 3) / 5);
+  const caja = (c: [number, number], w: number, h: number): Caja => [c[0] - w / 2, c[1] - h / 2, c[0] + w / 2, c[1] + h / 2];
+  const ocupado: Caja[] = [];
+  for (const p of paisesAtlas) if (p.minLabel <= z + 0.25) ocupado.push(caja(px(p.en), p.nombre.length * fsPais * 0.78 + 8, fsPais * 1.5));
+  for (const c of ciudadesAtlas ?? []) {
+    if (c.rank > 3 || plano.sinCiudades || (plano.soloCapitales && !c.capital) || z < (c.rank <= 1 ? 2.5 : 5)) continue;
+    const [x, y] = px(c.en);
+    ocupado.push([x - 6, y - fsCiudad, x + c.es.length * fsCiudad * 0.55 + 8, y + 4]);
+  }
+  const R = 14;
+  const simbolos = features.map((f) => (f.geometry.type === 'Point' ? px(f.geometry.coordinates as LonLat) : null));
+  simbolos.forEach((s) => s && ocupado.push([s[0] - R, s[1] - R, s[0] + R, s[1] + R]));
+  const rotuladas = features.map((f, i) => ({f, i})).filter(({f}) => Number(f.properties.puestoRotulo) < n)
+    .sort((a, b) => Number(a.f.properties.puestoRotulo) - Number(b.f.properties.puestoRotulo));
+  for (const {f, i} of rotuladas) {
+    const s = simbolos[i];
+    const nombre = String(f.properties.nombre ?? '');
+    if (!s || !nombre) continue;
+    const w = Math.min(nombre.length * 0.5, 10) * fsBase + 4;
+    const h = Math.ceil((nombre.length * 0.5) / 10) * 1.25 * fsBase + 2;
+    const propio = ocupado.findIndex((o) => o[0] === s[0] - R && o[1] === s[1] - R);
+    const intentos: [string, Caja][] = [
+      ['left', [s[0] + R, s[1] - h / 2, s[0] + R + w, s[1] + h / 2]], ['right', [s[0] - R - w, s[1] - h / 2, s[0] - R, s[1] + h / 2]],
+      ['bottom', [s[0] - w / 2, s[1] - R - h, s[0] + w / 2, s[1] - R]], ['top', [s[0] - w / 2, s[1] + R, s[0] + w / 2, s[1] + R + h]],
+    ];
+    const libre = intentos.find(([, b]) => !ocupado.some((o, k) => k !== propio && choca(b, o)));
+    if (libre) {
+      f.properties.anc = libre[0];
+      ocupado.push(libre[1]);
+    } else f.properties.puestoRotulo = 1e6;
+  }
+};
+
 const preparar = (e: ElemCapa, c: EntradaCatalogo, fc: FC, forma: FormaCapa, geometrias: Map<string, MultiPolygon>,
   plano: Plano | null): Preparada | null => {
   const clave = claveDe(e, forma, plano);
@@ -347,6 +413,8 @@ const preparar = (e: ElemCapa, c: EntradaCatalogo, fc: FC, forma: FormaCapa, geo
   const f: FiltroCapa = {...(e.filtro ?? {})};
   // Carreteras y ferrocarriles: solo los principales si no se pide otra cosa (todos juntos son una maraña).
   if (!f.categorias?.length && SOLO_PRINCIPALES.has(c.id)) f.categorias = ['principal'];
+  // Bases militares: son casi dos mil. Sin zona ni país, solo las de más peso (importancia ≥ 4); con zona o país, desde la 2.
+  if (esBases(c) && f.minimo == null) f.minimo = f.caja || f.paises?.length || f.operadores?.length ? 2 : 4;
   const paises = (f.paises ?? []).map((i) => geometrias.get(i.toUpperCase())).filter((g): g is MultiPolygon => Boolean(g));
   if (f.paises?.length && !paises.length) return null; // las fronteras aún no han llegado: se reintenta
   const cats = f.categorias?.length ? new Set(f.categorias.map(String)) : null;
@@ -364,6 +432,7 @@ const preparar = (e: ElemCapa, c: EntradaCatalogo, fc: FC, forma: FormaCapa, geo
   for (const orig of fc.features) {
     const props = orig.properties ?? {};
     if (cats && !(campoCat && cats.has(String(props[campoCat])))) continue;
+    if (f.operadores?.length && !f.operadores.some((o) => o.toUpperCase() === String(props.operador ?? '').toUpperCase())) continue;
     const val = campoValor != null && Number.isFinite(Number(props[campoValor])) ? Number(props[campoValor]) : 1;
     if (f.minimo != null && val < f.minimo) continue;
     for (let p of piezas(orig)) {
@@ -463,7 +532,7 @@ const preparar = (e: ElemCapa, c: EntradaCatalogo, fc: FC, forma: FormaCapa, geo
     });
   }
   // Solo las N mayores: en burbujas, 40 si no se dice otra cosa (cientos de burbujas no se leen en un plano).
-  const maximo = f.maximo ?? (forma === 'puntos' ? 40 : undefined);
+  const maximo = f.maximo ?? (esBases(c) ? 120 : forma === 'puntos' ? 40 : undefined);
   if (maximo != null && lista.length > maximo) lista = [...lista].sort((a, b) => b.val - a.val).slice(0, Math.max(0, maximo));
   // Valor normalizado (v, 0–1): raíz para las burbujas (área proporcional), logaritmo curvado para el calor, lineal en el resto.
   let min = Infinity;
@@ -513,7 +582,7 @@ const preparar = (e: ElemCapa, c: EntradaCatalogo, fc: FC, forma: FormaCapa, geo
     }
     let nombre = campoNombre ? String(p.properties?.[campoNombre] ?? '') : '';
     if (c.id === 'aeropuertos') nombre = nombreCorto(nombre);
-    if (nombre && p.geometry.type === 'Point') nombre = enEspanol(p.geometry.coordinates as LonLat, nombre);
+    if (nombre && p.geometry.type === 'Point' && !esBases(c)) nombre = enEspanol(p.geometry.coordinates as LonLat, nombre);
     // Lado en px (a 960) en el plano: las manchas pequeñas van sin borde (con él, parecen motas de suciedad).
     const lado = kmPx > 0 ? Math.sqrt(Math.max(0, tam[i])) * KM_GRADO / kmPx : 999;
     const repetido = forma === 'puntos' && p.geometry.type === 'Point' && nombre && repiteCiudad(p.geometry.coordinates as LonLat, nombre, plano);
@@ -521,6 +590,7 @@ const preparar = (e: ElemCapa, c: EntradaCatalogo, fc: FC, forma: FormaCapa, geo
       v: +v.toFixed(4), k: pmax > pmin ? +((proy[i] - pmin) / (pmax - pmin)).toFixed(4) : 0, puesto: puesto[i], valor: val,
       nombre, capital: capital ? 1 : 0, repetido: repetido ? 1 : 0, lado: Math.round(lado),
       ...(p.properties?.atenua != null ? {atenua: p.properties.atenua} : {}),
+      ...(esBases(c) ? {img: imagenBase(String(p.properties?.categoria ?? 'general'), p.properties?.operador as string | undefined)} : {}),
     }};
   });
   // Puesto entre las que se pueden rotular (sin las que repiten una ciudad del atlas, ni, en el atlas, las capitales,
@@ -530,6 +600,7 @@ const preparar = (e: ElemCapa, c: EntradaCatalogo, fc: FC, forma: FormaCapa, geo
     const fuera = x.properties.repetido || (plano?.atlas && x.properties.capital);
     (x.properties as Record<string, number | string>).puestoRotulo = fuera ? 1e6 : pr++;
   }
+  if (esBases(c) && plano) colocarRotulosBases(features, Math.max(0, Math.round(e.estilo?.rotulos ?? 0)), plano);
   // Las burbujas grandes debajo de las pequeñas; las áreas de menor a mayor nivel (las anidadas, encima).
   features.sort((a, b) => (forma === 'puntos' ? b.properties.v - a.properties.v : a.properties.v - b.properties.v));
   // Regiones con nombre: un punto de rótulo por región, y el puesto entre las que caen en el plano (no en el mundo).
@@ -712,6 +783,12 @@ const leyendaTrazos = (e: ElemCapa, c: EntradaCatalogo, forma: FormaCapa, titulo
     if (cats.size > 1) filas.push({tipo: 'flujo', color: base, texto: 'Ruta secundaria', ancho: 1.6});
     return {titulo: cats.size > 1 ? titulo : '', filas};
   }
+  if (esBases(c)) {
+    // Un símbolo por tipo de base que haya en la vista (con su tinta, o la pedida).
+    const hay = new Set((preparadas.get(e.id)?.fc.features ?? []).map((f) => String(f.properties?.img ?? '').split('|')[1]));
+    const filas = Object.entries(TIPOS_BASE).filter(([k]) => hay.has(k)).map(([, t]) => ({tipo: 'icono' as const, color: e.color || t.color, texto: t.texto, icono: t.icono}));
+    return filas.length ? {titulo: '', filas} : null;
+  }
   const icono = ICONO_CAPA[c.id];
   if (icono) return {titulo: '', filas: [{tipo: 'icono', color, texto: titulo, icono}]};
   // Burbujas: dos círculos de referencia (un valor redondo cerca del mayor y otro a un cuarto), al radio del mapa.
@@ -794,6 +871,49 @@ const dibujarIcono = (icono: string, color: string) => {
     c.fillStyle = '#FFF8EE';
     c.fill(s);
     c.restore();
+  }
+  return c.getImageData(0, 0, L, L);
+};
+
+/** Id de la imagen de una base: tipo y bandera (la del operador, solo si hay banderita dibujada). */
+const imagenBase = (cat: string, operador?: string) => `tm-base|${TIPOS_BASE[cat] ? cat : 'general'}|${operador && hayBandera(operador) ? operador.toUpperCase() : ''}`;
+/** Símbolo de una base: disco de la tinta de su tipo (o la pedida) con su silueta, y la banderita en hexágono abajo a la derecha. */
+const dibujarBase = (cat: string, iso: string, tinta?: string) => {
+  const L = 64;
+  const t = TIPOS_BASE[cat] ?? TIPOS_BASE.general;
+  const cv = document.createElement('canvas');
+  cv.width = cv.height = L;
+  const c = cv.getContext('2d')!;
+  c.beginPath();
+  c.arc(L / 2, L / 2, L / 2 - 3, 0, Math.PI * 2);
+  c.fillStyle = tinta || t.color;
+  c.fill();
+  c.lineWidth = 3;
+  c.strokeStyle = '#FFF8EE';
+  c.stroke();
+  const s = silueta(t.icono);
+  if (s) {
+    c.save();
+    c.translate(L / 2, L / 2);
+    c.scale(0.38, 0.38);
+    c.translate(-50, -50);
+    c.fillStyle = '#FFF8EE';
+    c.fill(s);
+    c.restore();
+  }
+  if (iso) {
+    // Filo de papel (hexágono algo mayor, en crema) y la bandera encima.
+    c.save();
+    c.beginPath();
+    for (let i = 0; i < 6; i++) {
+      const a = (Math.PI / 3) * i - Math.PI / 2;
+      c[i ? 'lineTo' : 'moveTo'](46 + 12.5 * Math.cos(a), 46 + 12.5 * Math.sin(a));
+    }
+    c.closePath();
+    c.fillStyle = '#FFF8EE';
+    c.fill();
+    c.restore();
+    dibujarBandera(c, iso, 46, 46, 10.5);
   }
   return c.getImageData(0, 0, L, L);
 };
@@ -1228,10 +1348,18 @@ export const aplicarTematicas = (map: MapLibre, p: Proyecto, t: number, geometri
         pintar(map, `${src}-burbuja`, 'circle-stroke-width', 0.8);
         pintar(map, `${src}-burbuja`, 'circle-stroke-opacity', ['*', op, alfa]);
         if (icono) {
-          const img = idIcono(icono, color);
-          if (!map.hasImage(img)) map.addImage(img, dibujarIcono(icono, color), {pixelRatio: 2});
-          if (map.getLayer(`${src}-icono`) && map.getLayoutProperty(`${src}-icono`, 'icon-image') !== img) {
-            map.setLayoutProperty(`${src}-icono`, 'icon-image', img);
+          const img = esBases(c) ? 'bases' : idIcono(icono, color);
+          if (esBases(c)) {
+            // Una imagen por tipo y bandera presentes en la capa (el id lleva los dos).
+            for (const f of prep.fc.features) {
+              const id = String(f.properties?.img ?? '');
+              const [, cat, iso] = id.split('|');
+              if (id && !map.hasImage(`${id}|${e.color}`)) map.addImage(`${id}|${e.color}`, dibujarBase(cat, iso, e.color || undefined), {pixelRatio: 2});
+            }
+          } else if (!map.hasImage(img)) map.addImage(img, dibujarIcono(icono, color), {pixelRatio: 2});
+          const imgExpr = esBases(c) ? ['concat', ['get', 'img'], `|${e.color}`] : img;
+          if (map.getLayer(`${src}-icono`) && JSON.stringify(map.getLayoutProperty(`${src}-icono`, 'icon-image')) !== JSON.stringify(imgExpr)) {
+            map.setLayoutProperty(`${src}-icono`, 'icon-image', imgExpr as ExpressionSpecification);
           }
           pintar(map, `${src}-icono`, 'icon-opacity', ['*', op, alfa]);
           const nr = Math.max(0, Math.round(est.rotulos ?? 0));
@@ -1241,10 +1369,19 @@ export const aplicarTematicas = (map: MapLibre, p: Proyecto, t: number, geometri
           }
           // Con nombre (o el de una gran ciudad del atlas), el símbolo entero; los demás, un punto pequeño de su tinta:
           // diez anclas sin nombre alrededor de Ormuz no decían nada.
-          const tamIcono = ['case', ['any', ['<', ['get', 'puestoRotulo'], nr], ['==', ['get', 'repetido'], 1]],
-            ['+', 0.36, ['*', 0.26, ['get', 'v']]], 0.17];
+          const tamIcono = esBases(c) ? ['+', 0.7, ['*', 0.35, ['get', 'v']]]
+            : ['case', ['any', ['<', ['get', 'puestoRotulo'], nr], ['==', ['get', 'repetido'], 1]],
+              ['+', 0.36, ['*', 0.26, ['get', 'v']]], 0.17];
           if (map.getLayer(`${src}-icono`) && JSON.stringify(map.getLayoutProperty(`${src}-icono`, 'icon-size')) !== JSON.stringify(tamIcono)) {
             map.setLayoutProperty(`${src}-icono`, 'icon-size', tamIcono as ExpressionSpecification);
+          }
+          if (esBases(c) && map.getLayer(`${src}-icono`) && map.getLayoutProperty(`${src}-icono`, 'text-anchor') === undefined) {
+            // Ancla del nombre elegida al preparar (evita los rótulos de país y de ciudad): el atlas no los pone en colisión.
+            map.setLayoutProperty(`${src}-icono`, 'text-variable-anchor', undefined);
+            map.setLayoutProperty(`${src}-icono`, 'text-radial-offset', undefined);
+            map.setLayoutProperty(`${src}-icono`, 'text-anchor', ['coalesce', ['get', 'anc'], 'left'] as ExpressionSpecification);
+            map.setLayoutProperty(`${src}-icono`, 'text-offset', ['match', ['coalesce', ['get', 'anc'], 'left'], 'left', ['literal', [0.9, 0]],
+              'right', ['literal', [-0.9, 0]], 'bottom', ['literal', [0, -1.1]], ['literal', [0, 1.1]]] as ExpressionSpecification);
           }
           pintar(map, `${src}-icono`, 'text-color', '#231E19');
           pintar(map, `${src}-icono`, 'text-opacity', ['*', op, ['step', alfa, 0, 0.98, 1]]);
