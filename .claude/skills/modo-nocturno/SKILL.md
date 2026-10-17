@@ -47,6 +47,9 @@ una lista de «pendientes que el revisor ya detecta».
      tu rama …». En la cola, la tarea pasa a 🔄 con el id del agente.
 5. Sube la cola (commit «Modo nocturno: arranque») y avisa al usuario en 3 líneas: qué corre y que reanuda solo.
 
+## Presupuesto (leer el uso uno mismo)
+Antes de lanzar o reanudar agentes: `list_events` de esta sesión con `kinds: ["rate_limit_event"]`; el último evento trae `five_hour` y `seven_day` (utilización y `resetsAt`). Aplica la regla de presupuesto de docs/noche/plan-jornada.md (línea lineal hasta la renovación con 3 % de reserva). Apunta cada lectura en docs/noche/consumo.md. Nunca le pidas al usuario un informe de uso.
+
 ## Cada despertar (despertador horario, aviso de agente terminado o reinicio de sesión)
 1. **Respaldo.** `bash scripts/noche/respaldar.sh` (respalda todo lo sin commit en `wip/*`).
 2. **Estado.** `node scripts/noche/estado.mjs` y comprobar los agentes de esta sesión.

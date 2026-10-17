@@ -684,7 +684,9 @@ const ensena = (g: THREE.Object3D, pais: string, x: number, y: number, z: number
     const pos = p.attributes.position as THREE.BufferAttribute;
     for (let i = 0; i < pos.count; i++) pos.setZ(i, Math.sin((pos.getX(i) / tam + 0.5) * Math.PI * 1.6) * tam * 0.06);
     p.computeVertexNormals();
-    return p.rotateX(Math.PI / 2).rotateZ(Math.PI / 2).translate(0, -tam / 2, 0);
+    // Vaina (lado del cantón, u = 0) junto al asta y el paño hacia popa: se ve del derecho por babor y del revés por
+    // estribor, como una bandera de tela (antes la vaina quedaba en el extremo suelto).
+    return p.rotateX(Math.PI / 2).rotateZ(-Math.PI / 2).translate(0, -tam / 2, 0);
   }), m, x, y, z + tam * 0.95));
   o.userData.sinAO = true;
 };

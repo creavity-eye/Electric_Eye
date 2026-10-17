@@ -839,6 +839,39 @@ const texNumero = (texto: string, color: string) => lienzo(`num|${texto}|${color
 });
 
 /**
+ * Deja solo los triángulos del calco que miran hacia el proyector: la caja de DecalGeometry atraviesa derivas y alas
+ * finas y pegaba en la cara opuesta una copia espejada (prueba de banderas, scripts/qa-catalogo/banderas.mjs).
+ */
+const soloDeCara = (geo: THREE.BufferGeometry, normal: V3) => {
+  const pos = geo.getAttribute('position');
+  const nor = geo.getAttribute('normal');
+  const uv = geo.getAttribute('uv');
+  const n = normal.clone().normalize();
+  const quedan: number[] = [];
+  // Normal de cara (orden de los vértices): la de los vértices se promedia en los cantos finos y deja pasar alguno.
+  const tri = new THREE.Triangle();
+  const t = new THREE.Vector3();
+  for (let i = 0; i < pos.count; i += 3) {
+    tri.setFromAttributeAndIndices(pos, i, i + 1, i + 2).getNormal(t);
+    if (t.dot(n) > 0.05) quedan.push(i);
+  }
+  if (quedan.length * 3 === pos.count) return geo;
+  const copia = (a: THREE.BufferAttribute | THREE.InterleavedBufferAttribute) => {
+    const arr = new Float32Array(quedan.length * 3 * a.itemSize);
+    quedan.forEach((i, j) => {
+      for (let k = 0; k < 3; k++) for (let c = 0; c < a.itemSize; c++) arr[(j * 3 + k) * a.itemSize + c] = a.getComponent(i + k, c);
+    });
+    return new THREE.BufferAttribute(arr, a.itemSize);
+  };
+  const r = new THREE.BufferGeometry();
+  r.setAttribute('position', copia(pos));
+  r.setAttribute('normal', copia(nor));
+  r.setAttribute('uv', copia(uv));
+  geo.dispose();
+  return r;
+};
+
+/**
  * Calcomanía proyectada sobre la piel (DecalGeometry): `mallas` son las que recibe, en el sistema del grupo raíz
  * (que aún no está escalado). `normal` mira hacia fuera de la superficie.
  */
@@ -852,7 +885,7 @@ const calcar = (g: THREE.Group, mallas: THREE.Mesh[], tex: THREE.Texture, p: V3,
   const m = mat(`calco|${tex.uuid}`, () => new THREE.MeshStandardMaterial({map: tex, alphaTest: 0.5, roughness: 0.6, metalness: 0.05,
     polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4}));
   for (const malla of mallas) {
-    const geo = new DecalGeometry(malla, p, ayuda.rotation, v(ancho, alto, Math.max(ancho, alto) * 1.2));
+    const geo = soloDeCara(new DecalGeometry(malla, p, ayuda.rotation, v(ancho, alto, Math.max(ancho, alto) * 1.2)), normal);
     if (!geo.getAttribute('position').count) continue;
     const o = new THREE.Mesh(geo, m);
     o.receiveShadow = true;
@@ -860,13 +893,19 @@ const calcar = (g: THREE.Group, mallas: THREE.Mesh[], tex: THREE.Texture, p: V3,
   }
 };
 
-/** Insignia del país a ambos lados (x ±) o sobre las dos alas (normal z). */
+/**
+ * Insignia del país a ambos lados (x ±) o sobre las dos alas (normal z). En las derivas dobles (`aletas`), también en
+ * su cara interior, como en los Flanker y Fulcrum reales; antes solo llegaba ahí, espejada, la que atravesaba la deriva.
+ */
 const insignias = (g: THREE.Group, mallas: THREE.Mesh[], p: Pinturas, x: number, y: number, z: number, tam: number,
-  normal: 'lado' | 'arriba' | 'abajo', inclinacion = 0) => {
+  normal: 'lado' | 'arriba' | 'abajo', inclinacion = 0, interior = false) => {
   const t = texInsignia(p.esq.insignia);
   for (const s of [1, -1]) {
-    if (normal === 'lado') calcar(g, mallas, t, v(s * x, y, z), v(s * Math.cos(inclinacion), 0, Math.sin(inclinacion)), tam, tam);
-    else calcar(g, mallas, t, v(s * x, y, z), v(0, 0, normal === 'arriba' ? 1 : -1), tam, tam);
+    if (normal === 'lado') {
+      const n = v(s * Math.cos(inclinacion), 0, Math.sin(inclinacion));
+      calcar(g, mallas, t, v(s * x, y, z), n, tam, tam);
+      if (interior) calcar(g, mallas, t, v(s * x, y, z), n.clone().negate(), tam, tam);
+    } else calcar(g, mallas, t, v(s * x, y, z), v(0, 0, normal === 'arriba' ? 1 : -1), tam, tam);
   }
 };
 const numeros = (g: THREE.Group, mallas: THREE.Mesh[], p: Pinturas, texto: string, x: number, y: number, z: number, alto: number) => {
@@ -1144,7 +1183,7 @@ const su57 = (pais?: string) => {
   caja(g, std('#3A3F44', 0.6, 0.2), 0.04, 0.5, 0.18, 0, 1.8, 0.98);
   lucesPunta(g, 7.05, -5.0, 0.03);
   // Insignias: estrella en las derivas y sobre las alas; número de costado azul en el morro.
-  insignias(g, aletas, p, 2.32, -6.3, 1.75, 0.9, 'lado', -0.45);
+  insignias(g, aletas, p, 2.32, -6.3, 1.75, 0.9, 'lado', -0.45, true);
   insignias(g, ala.arriba, p, 5.2, -4.4, 0.1, 1.0, 'arriba');
   numeros(g, piel, p, '51', 0.85, 6.6, -0.12, 0.42);
   return normalizar(g, 20.1);
@@ -1263,7 +1302,7 @@ const flanker = (biplaza: boolean) => (pais?: string) => {
   }
   lucesPunta(g, 7.1, -3.9, 0.05);
   const [xi, zi] = enDeriva(2.3, 0.22, 0, 1.9);
-  insignias(g, aletas, p, xi + 0.06, -6.6, zi, 1.0, 'lado');
+  insignias(g, aletas, p, xi + 0.06, -6.6, zi, 1.0, 'lado', 0, true);
   insignias(g, ala.arriba, p, 5.5, -2.6, 0.12, 1.1, 'arriba');
   numeros(g, piel, p, biplaza ? '24' : '07', 0.8, 7.9, -0.1, 0.5);
   return normalizar(g, 21.9);
@@ -1308,7 +1347,7 @@ const mig29 = (pais?: string) => {
   misil(g, 'deposito', 0, 2.0, -0.55, 0.15);
   lucesPunta(g, 5.6, -2.9, -0.06);
   const [xi, zi] = enDeriva(1.55, 0.3, cant, 1.4);
-  insignias(g, aletas, p, xi + 0.08, -4.6, zi, 0.85, 'lado', -cant);
+  insignias(g, aletas, p, xi + 0.08, -4.6, zi, 0.85, 'lado', -cant, true);
   insignias(g, ala.arriba, p, 4.2, -1.6, 0.0, 0.9, 'arriba');
   void lerx;
   numeros(g, piel, p, '33', 0.6, 5.0, -0.12, 0.42);
@@ -1397,7 +1436,7 @@ const j20 = (pais?: string) => {
   esfera(g, vidrio('#3A3020'), 0.16, 0, 8.5, -0.46, 1, 1.6, 0.7);
   lucesPunta(g, 6.45, -5.9, -0.12);
   const [xi, zi] = enDeriva(1.15, 0.55, cant, 1.2);
-  insignias(g, aletas, p, xi + 0.05, -6.6, zi, 0.75, 'lado', -cant);
+  insignias(g, aletas, p, xi + 0.05, -6.6, zi, 0.75, 'lado', -cant, true);
   insignias(g, ala.arriba, p, 4.8, -4.0, 0.0, 0.85, 'arriba');
   numeros(g, piel, p, '78271', 0.75, 6.8, -0.05, 0.3);
   return normalizar(g, 20.4);
@@ -1462,7 +1501,7 @@ const j35 = (pais?: string) => {
   esfera(g, vidrio('#3A3020'), 0.13, 0, 7.0, -0.42, 1, 1.5, 0.7);
   lucesPunta(g, 5.7, -3.4, -0.1);
   const [xi, zi] = enDeriva(1.1, 0.5, cant, 1.2);
-  insignias(g, aletas, p, xi + 0.05, -4.1, zi, 0.7, 'lado', -cant);
+  insignias(g, aletas, p, xi + 0.05, -4.1, zi, 0.7, 'lado', -cant, true);
   insignias(g, ala.arriba, p, 4.2, -1.9, 0.0, 0.8, 'arriba');
   numeros(g, piel, p, '35001', 0.68, 5.6, -0.1, 0.28);
   return normalizar(g, 17.3);
@@ -1607,7 +1646,7 @@ const f14 = (pais?: string) => {
   for (const s of [-1, 1]) misil(g, 'aim9', s * 2.6, 2.4, -0.05, 0.22);
   lucesPunta(g, ...puntaPivotada(3.2, -1.0, 6.6, -1.2 - 0.85, delta), 0.0);
   const [xi, zi] = enDeriva(1.75, 0.32, cant, 1.3);
-  insignias(g, aletas, p, xi + 0.07, -5.5, zi, 0.8, 'lado', -cant);
+  insignias(g, aletas, p, xi + 0.07, -5.5, zi, 0.8, 'lado', -cant, true);
   insignias(g, piel, p, 0.75, 0.6, 0.35, 0.65, 'lado');
   numeros(g, piel, p, '3-6024', 0.7, 6.2, -0.2, 0.3);
   void exterior;

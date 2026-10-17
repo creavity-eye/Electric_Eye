@@ -1678,7 +1678,7 @@ const chunmoo = (pais: string) => {
   const zb = camionLanzador(g, M, 'chunmoo', {ys: [4.4, 3.0, -1.1, -2.5], R, ar: 0.46, via: 1.08, yFin: -4.3,
     cab: {yF: 5.55, largo: 2.5, ancho: 2.75, z0: 1.3, alto: 1.75, hMorro: 0.95, ret: 0.25, incl: 0.45, blindada: true, filas: 2}});
   const cu = cunaLanzador(g, M, -1.9, zb + 0.32, 2.2);
-  for (const s of [-1, 1]) contenedor(cu, M, {filas: 2, cols: 3, cal: 0.239, largo: 4.6, x: s * 0.6, y: -1.4, z: 0, tapas: '#3B3E33'});
+  for (const s of [-1, 1]) contenedor(cu, M, {filas: 2, cols: 3, cal: 0.239, largo: 4.6, x: s * 0.6, y: -0.95, z: 0, tapas: '#3B3E33'});
   for (const s of [-1, 1]) {
     gato(g, M, s * 1.2, -3.9, zb + 0.2);
     marca(g, pais, numero('chunmoo', pais), s, s * 1.39, 4.1, 2.1, 0.2);
@@ -1698,7 +1698,7 @@ const homarK = (pais: string) => {
   const zb = camionLanzador(g, M, 'homark', {ys: [4.5, 3.05, -1.15, -2.55], R, ar: 0.46, via: 1.0, yFin: -4.4,
     cab: {yF: 5.65, largo: 2.45, ancho: 2.5, z0: 1.35, alto: 1.85, hMorro: 1.05, ret: 0.15, incl: 0.25, blindada: true, filas: 1}});
   const cu = cunaLanzador(g, M, -2.0, zb + 0.32, 2.1);
-  for (const s of [-1, 1]) contenedor(cu, M, {filas: 2, cols: 3, cal: 0.239, largo: 4.6, x: s * 0.6, y: -1.4, z: 0, tapas: '#3B3E33'});
+  for (const s of [-1, 1]) contenedor(cu, M, {filas: 2, cols: 3, cal: 0.239, largo: 4.6, x: s * 0.6, y: -0.95, z: 0, tapas: '#3B3E33'});
   for (const s of [-1, 1]) {
     gato(g, M, s * 1.15, -4.0, zb + 0.2);
     marca(g, pais, numero('homark', pais), s, s * 1.265, 4.2, 2.2, 0.2);
@@ -1718,7 +1718,7 @@ const pinaka = (pais: string) => {
   const zb = camionLanzador(g, M, 'pinaka', {ys: [4.7, 3.3, -0.9, -2.3], R, ar: 0.46, via: 1.05, yFin: -4.6,
     cab: {yF: 5.85, largo: 2.25, ancho: 2.5, z0: 1.3, alto: 1.7, hMorro: 0.85, ret: 0.2, incl: 0.32}});
   const cu = cunaLanzador(g, M, -2.0, zb + 0.32, 2.1);
-  for (const s of [-1, 1]) contenedor(cu, M, {filas: 2, cols: 3, cal: 0.214, largo: 5.0, x: s * 0.55, y: -1.6, z: 0, tapas: '#5B5F49'});
+  for (const s of [-1, 1]) contenedor(cu, M, {filas: 2, cols: 3, cal: 0.214, largo: 5.0, x: s * 0.55, y: -1.15, z: 0, tapas: '#5B5F49'});
   for (const s of [-1, 1]) for (const y of [-4.2, 1.2]) gato(g, M, s * 1.2, y, zb + 0.2);
   for (const s of [-1, 1]) marca(g, pais, numero('pinaka', pais), s, s * 1.265, 4.45, 2.1, 0.2);
   return normalizar(g, {tipo: 'lanzador', ruedas: true});
@@ -1736,7 +1736,7 @@ const astros = (pais: string) => {
   const zb = camionLanzador(g, M, 'astros', {ys: [3.35, -1.15, -2.55], R, ar: 0.46, via: 1.05, yFin: -3.9,
     cab: {yF: 4.45, largo: 2.3, ancho: 2.5, z0: 1.3, alto: 1.75, hMorro: 0.9, ret: 0.25, incl: 0.35, blindada: true}});
   const cu = cunaLanzador(g, M, -2.0, zb + 0.32, 2.2);
-  contenedor(cu, M, {filas: 4, cols: 8, cal: 0.127, largo: 3.9, y: -1.2, z: 0, tapas: '#43463A'});
+  contenedor(cu, M, {filas: 4, cols: 8, cal: 0.127, largo: 3.9, y: -0.75, z: 0, tapas: '#43463A'});
   for (const s of [-1, 1]) {
     gato(g, M, s * 1.15, -3.55, zb + 0.2);
     marca(g, pais, numero('astros', pais), s, s * 1.265, 3.95, 2.05, 0.2);
@@ -1756,7 +1756,7 @@ const phl16 = (pais: string) => {
   const zb = camionLanzador(g, M, 'phl16', {ys: [4.85, 3.4, -0.95, -2.35], R, ar: 0.48, via: 1.12, yFin: -4.7,
     cab: {yF: 6.05, largo: 2.75, ancho: 2.95, z0: 1.3, alto: 1.8, hMorro: 0.95, ret: 0.3, incl: 0.5, blindada: true, filas: 2}});
   const cu = cunaLanzador(g, M, -1.8, zb + 0.32, 2.3);
-  for (const s of [-1, 1]) contenedor(cu, M, {filas: 2, cols: 2, cal: 0.37, largo: 5.4, x: s * 0.63, y: -1.7, z: 0, tapas: '#3E4733'});
+  for (const s of [-1, 1]) contenedor(cu, M, {filas: 2, cols: 2, cal: 0.37, largo: 5.4, x: s * 0.63, y: -1.25, z: 0, tapas: '#3E4733'});
   for (const s of [-1, 1]) for (const y of [-4.3, 1.2]) gato(g, M, s * 1.25, y, zb + 0.2);
   for (const s of [-1, 1]) marca(g, pais, numero('phl16', pais), s, s * 1.49, 4.6, 2.1, 0.2);
   return normalizar(g, {tipo: 'lanzador', ruedas: true});

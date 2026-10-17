@@ -1,0 +1,2 @@
+# monumentos-mas · Un icono 3D por ciudad
+Hoy 58 de 452 hitos del catálogo de ciudades tienen modelo 3D. Objetivo: que cada una de las 100 ciudades tenga al menos su monumento icónico en 3D (prioridad a capitales y ciudades de los ~30 países militarmente activos), con medidas reales y fuente, mismo nivel y API que src/monumentos-asia-africa.ts y src/monumentos-america-europa.ts, enganchados en src/hitos-registro.ts y src/catalogo3d.ts. Hoja de imágenes por región.

@@ -766,7 +766,9 @@ const ensena = (g: THREE.Object3D, pais: string, x: number, y: number, z: number
     const pos = p.attributes.position as THREE.BufferAttribute;
     for (let i = 0; i < pos.count; i++) pos.setZ(i, Math.sin((pos.getX(i) / tam + 0.5) * Math.PI * 1.6) * tam * 0.06);
     p.computeVertexNormals();
-    return p.rotateX(Math.PI / 2).rotateZ(Math.PI / 2).translate(0, -tam / 2, 0);
+    // Vaina (lado del cantón, u = 0) junto al asta y el paño hacia popa: se ve del derecho por babor y del revés por
+    // estribor, como una bandera de tela (antes la vaina quedaba en el extremo suelto).
+    return p.rotateX(Math.PI / 2).rotateZ(-Math.PI / 2).translate(0, -tam / 2, 0);
   }), m, x, y, z + tam * 0.95));
   o.userData.sinAO = true;
 };
@@ -2556,7 +2558,10 @@ const halifax = (pais: string, numero: string) => {
   const tope = celosia(g, k.sup, 0, 19.5, zb, 14, 4.4, 1.6, 3, 1.2);
   radarGiratorio(g, k, tope.x, tope.y, tope.z, 4.4, 1.8, 0.6, 0.5);
   mastilFino(g, k.sup, 0, tope.y - 1.4, tope.z, 5, 3);
-  // Combés y chimenea con los Mk 48.
+  // Combés y chimenea con los Mk 48. Chimenea en crujía: se buscó si va desplazada a una banda y no hay prueba clara.
+  // Las fuentes consultadas (naval-technology.com, seaforces.org, naval-encyclopedia.com; 2026-10) ponen los dos Mk 48
+  // «a babor y a estribor de la chimenea», simétricos, y solo citan una neumática en su costado de estribor; ninguna
+  // habla de chimenea descentrada. Incertidumbre abierta: sin planos ni fotos cenitales contrastadas.
   caseta(g, k.sup, 14.6, 42, 2.8, 0, -8, c.altura(-8));
   const zf = c.altura(-4) + 2.8;
   chimenea(g, k, 7.2, 12, 9.5, 0, -4, zf, true);
@@ -2912,8 +2917,10 @@ const bpe = (pais: string, numero: string, variante: 'esp' | 'aus') => {
     trazo(p, [[-3, -110], [-3, 92]], 'rgba(240,240,232,0.8)', 0.5, [6, 4]);
     trazo(p, [[-11, -108], [-11, 92]], 'rgba(240,240,232,0.55)', 0.35);
     for (let i = 0; i < 6; i++) tomaHeli(p, -5, -96 + i * 29, 5.4, String(i + 1));
-    ascensor(p, 4, -48, 14, -34);
-    ascensor(p, -6, -112, 6, -100);
+    // Ascensores (Navantia; losbarcosdeeugenio.com): el de proa a estribor de la senda de vuelo, por delante de la
+    // isla (17 × 11,2 m); el de popa en el extremo, en crujía (13,3 × 13,6 m).
+    ascensor(p, 3, 18, 14.2, 35);
+    ascensor(p, -6.8, -114, 6.8, -100.7);
     rotular(p, corto, -4, 80, 10);
   });
   rampa(g, v, k.sup2, (y) => anchoEn(contorno, y)[0] + 0.3, (y) => anchoEn(contorno, y)[1] - 0.3, 89, 114.5, 5.2, clave);
@@ -3023,10 +3030,12 @@ const chakri = (pais: string, numero: string) => {
     [-11, 83]];
   const v = cubiertaVuelo(g, k, c, 'chakri', contorno, zc, 1.8, (p) => {
     trazo(p, [[-3, -84], [-3, 66]], 'rgba(240,240,232,0.8)', 0.5, [6, 4]);
-    for (let i = 0; i < 5; i++) tomaHeli(p, -4, -74 + i * 30, 5, String(i + 1));
-    ascensor(p, -5, -62, 5, -50);
-    ascensor(p, -5, 24, 5, 36);
-    rotular(p, numero, -3, -82, 7, 'rgba(240,240,232,0.85)', Math.PI);
+    for (let i = 0; i < 5; i++) tomaHeli(p, -4, -66 + i * 28, 5, String(i + 1));
+    // Dos ascensores de 13,5 × 13,5 m (navypedia): uno en crujía por delante de la isla, con la grúa a su estribor
+    // (globalsecurity.org), y el otro en el borde de popa, como en el Príncipe de Asturias del que deriva.
+    ascensor(p, -6.75, 24, 6.75, 37.5);
+    ascensor(p, -6.75, -87.5, 6.75, -74);
+    rotular(p, numero, -3, 58, 7, 'rgba(240,240,232,0.85)', Math.PI);
   });
   rampa(g, v, k.sup2, (y) => anchoEn(contorno, y)[0] + 0.3, (y) => anchoEn(contorno, y)[1] - 0.3, 66, 88.5, 4.4, 'chakri');
   numeroCasco(g, c, numero, e, 72, 4, 7);
@@ -3039,7 +3048,7 @@ const chakri = (pais: string, numero: string) => {
   caseta(g, k.sup, 5, 9, 6, xi + 0.3, -21, zc + 7.5);
   bocaHumo(g, 3.2, 5.2, xi + 0.3, -21.4, zc + 13.5);
   for (const [x, y, r] of [[10, -86, -2.6], [-10, -86, 2.6]] as const) patrocinador(g, k, x, y, zc - 0.4, 'phalanx', r);
-  for (const [x, y, r] of [[5, 54, 2.4], [5, 40, 2.4], [5, 26, 2.4], [-4, 16, 0], [-4, -44, 0], [5, -70, 1.6]] as const) avion(g, 'helo', x, y, zc, r, '#7B8580');
+  for (const [x, y, r] of [[5, 54, 2.4], [5, 40, 2.4], [5, 26, 2.4], [-4, 18, 0], [-4, -38, 0], [6, -60, 1.6]] as const) avion(g, 'helo', x, y, zc, r, '#7B8580');
   ensena(g, pais, 0, -87, zc - 2.5, 2.2);
   return normalizar(g, L, {naval: true, manga: 14 / L, proa: 0.5, popa: -0.5, metros: [L, 27.5, 42]});
 };
@@ -3060,9 +3069,12 @@ const mistral = (pais: string, numero: string) => {
   const contorno: [number, number][] = [[-8, 99.5], [8, 99.5], [13.5, 95], [16, 84], [16, -99], [-16, -99], [-16, 84], [-13.5, 95]];
   cubiertaVuelo(g, k, c, 'mistral', contorno, zc, 1.8, (p) => {
     trazo(p, [[-3, -96], [-3, 92]], 'rgba(240,240,232,0.8)', 0.5, [6, 4]);
-    for (let i = 0; i < 6; i++) tomaHeli(p, -5, -84 + i * 30, 5.6, String(i + 1));
-    ascensor(p, 3, -66, 13, -56);
-    ascensor(p, -5, -96, 5, -88);
+    for (let i = 0; i < 6; i++) tomaHeli(p, -5, -76 + i * 30, 5.6, String(i + 1));
+    // Ascensores (13 t los dos): el principal en la popa, en crujía (≈ 225 m²), y el auxiliar en cubierta justo a
+    // popa de la isla (≈ 120 m²) (seaforces.org, globalsecurity.org); la banda del auxiliar no está clara en las
+    // fuentes: se deja a estribor, en la vertical de la isla.
+    ascensor(p, -7.5, -98.5, 7.5, -84);
+    ascensor(p, 4.5, -11, 15.5, 0);
     rotular(p, numero.replace(/\D/g, ''), -4, 86, 7);
   });
   numeroCasco(g, c, numero, e, 82, 4.2, 9);
@@ -3081,7 +3093,7 @@ const mistral = (pais: string, numero: string) => {
     cilindro(g, k.sup, 0.5, 0.4, 1.3, x, y, zc, 8);
     for (const s of [-1, 1]) revolucion(g, k.blanco, [[-0.9, 0.0001], [-0.88, 0.1], [0.9, 0.1], [0.91, 0.0001]], 8, x + s * 0.45, y, zc + 1.4);
   }
-  for (const [x, y, r] of [[5, 78, 2.4], [5, 64, 2.4], [-5, 6, 0], [-5, -54, 0], [7, -24, 1.6], [7, -40, 1.6], [7, -56, 1.6]] as const) {
+  for (const [x, y, r] of [[5, 78, 2.4], [5, 64, 2.4], [-5, 14, 0], [-5, -46, 0], [7, -24, 1.6], [7, -40, 1.6], [7, -56, 1.6]] as const) {
     avion(g, 'helo', x, y, zc, r, '#7C8578');
   }
   ensena(g, pais, 0, -98, zc - 3, 2.4);
