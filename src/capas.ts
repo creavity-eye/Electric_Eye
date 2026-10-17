@@ -10,6 +10,7 @@ import {pintarEncima, relevoDe, vidaEnPlanos, visibilidadConCortes} from './geo'
 import {ANCLAS_PAIS, CORTOS_ES, ESPACIADO_PAIS, filtroSinOcultos, tamanoPaisPx} from './estilos';
 import {fijarModelos, liberarCara, modeloPara, tamanoDe, type Modelo3d} from './modelos3d';
 import {fijarHitos} from './hitos3d';
+import {fijarArboles} from './arboles3d';
 import {type Ataque3d, fijarAtaques} from './capa-ataques';
 import {aplicarTematicas, olvidarTematicas} from './tematicas';
 import {cajaCifra, MARGEN_VERTICAL} from './overlay';
@@ -1685,9 +1686,13 @@ const ciudadesTapadas = (map: MapLibre, p: Proyecto, textos: GeoJSON.Feature[], 
   // cámara, aparecían puntos de la nada (al entrar por el borde o al crecer el zoom) que no contaban nada.
   const foco = p.estilo === 'atlas' && p.camara.length > 0 && p.opciones.soloHistoria !== false;
   const delPlano = foco ? ciudadesDelPlano(map, p, t) : null;
+  // Misión espacial (src/mision-starship.ts) en un plano amplio: sin las ciudades del mapa base (puntos y nombres
+  // ensuciaban la traza de Starbase al Índico); quedan la traza y sus hitos.
+  const mision = map.getZoom() < 5 && p.elementos.some((e) => e.tipo === 'ataque' && e.modo === 'lanzamiento' && e.hitos !== false &&
+    !e.oculto && t >= e.desde && (e.hasta == null || t <= e.hasta));
   if (ciudadesBase.length) {
     for (const ci of ciudadesBase) {
-      if (delPlano && !delPlano.has(ci.id)) {
+      if (mision || (delPlano && !delPlano.has(ci.id))) {
         nuevas.add(ci.id);
         continue;
       }
@@ -2142,6 +2147,7 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
   if (map.getSource('mm-pins')) medir('ae.fijarModelos', () => fijarModelos(map, modelos, t));
   if (map.getSource('mm-pins')) medir('ae.fijarAtaques', () => fijarAtaques(map, ataques3d, t));
   // Monumentos 3D de la ciudad real (solo si el estilo lleva ciudad 3D; src/hitos3d.ts).
+  medir('ae.fijarArboles', () => fijarArboles(map)); // antes que los monumentos: ellos van encima
   medir('ae.fijarHitos', () => fijarHitos(map));
   medir('ae.podarFichas2d', () => podarFichas2d(map, fichasEnUso));
   if (map.getSource('mm-foco')) medir('ae.fijar:mm-foco', () => fijar(map, 'mm-foco', fc(focos)));
