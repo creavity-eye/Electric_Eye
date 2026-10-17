@@ -17,7 +17,7 @@ const pasos = [
   // o «sin licencia», o series de DeepStateMap / TeleGeography (cuyos términos limitan el uso).
   ['Licencias', 'node', ['--input-type=module', '-e', `
     import {readFileSync} from 'node:fs';
-    const malas = /\\b(CC[ -]?BY-)?(NC|ND)(-SA|-ND)?\\b(?![a-záéíóú])|BY-NC|BY-ND|Non-?Commercial|No-?Derivatives|no comercial|sin licencia|DeepStateMap|TeleGeography/;
+    const malas = /\\b(CC[ -]?BY-)?(NC|ND)(-SA|-ND)?\\b(?![a-záéíóú])|BY-NC|BY-ND|Non-?Commercial|No-?Derivatives|[Nn][Oo] comercial|[Ss]in licencia|DeepStateMap|TeleGeography/;
     let n = 0;
     for (const f of ['public/data/tematicas/catalogo.json', 'public/ATRIBUCIONES.md']) {
       const txt = readFileSync(${JSON.stringify(raiz)} + '/' + f, 'utf8');
