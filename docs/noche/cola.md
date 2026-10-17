@@ -23,8 +23,9 @@ Orden = prioridad. `qa-catalogo` siempre la última.
 | `arsenal-huecos` | Sistemas propios de los países con menos cobertura | ✅ | | 2f307f2 (40 piezas con m1-abrams por país, 2 pasadas; 467 en total) |
 | `rendimiento-3d` | Draw calls, LOD y medida de fluidez | ✅ | | 11c1dd4 (draw calls de piezas 33 989 → 9 311; Florencia z15 9,6 M → 4,7 M triángulos; `npm run medir-3d -- --ab` en tu PC) |
 | `pulido-menor` | Chunmoo, Halifax, ascensores, banderas, pendientes de informes | ✅ | | 16e0df2 (Starship pasó a starship-final; plantación por partes de la vida de calle pasó a ciudad-pulido) |
+| `starship-final` | Starship: llama visible, cámara de seguimiento, modelos, vídeo | ✅ | | 84cd29d (cámara de seguimiento en el editor, llama visible, modelos detallados, vídeo 30 s MP4+GIF) |
 | `plantillas-chat` | Plantillas de pedido en el chat y el editor | ✅ | | eab370e (5 plantillas; prueba 5/5 sin fallos, notas 9,2–10) |
-| `escenarios-muestra` | Escenarios de galería con el arsenal nuevo | ⏳ | | tanda 4 |
+| `escenarios-muestra` | Escenarios de galería con el arsenal nuevo | 🔄 | af5a1b64a8fb8000c | adelantada (sonnet) |
 | `movimiento-unidades` | Polvo, estelas y columnas en movimiento | ⏳ | | tanda 5 |
 | `combate-ciudad` | Efectos de combate en ciudades 3D | ⏳ | | MVP lunes 19-10 (tandas 7–8) |
 | `bases-militares` | Bases militares reales con fuente | ⏳ | | MVP lunes 19-10 (tandas 7–8) |
