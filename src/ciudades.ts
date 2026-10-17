@@ -42,6 +42,11 @@ export type Ciudad = {
   nombre_en: string;
   /** ISO-3 del país. */
   pais: string;
+  /** Nombre del país en español y continente (galería de ciudades, src/galeria-ciudades.ts). */
+  pais_nombre?: string;
+  continente?: string;
+  /** Paleta de la ciudad 3D (AspectoCiudad de src/ciudad3d.ts: paris, europa, mediterranea, norteamerica, asia…). */
+  aspecto?: string;
   centro: LonLat;
   zoom: number;
   rumbo: number;

@@ -8,7 +8,8 @@ import type {
 import type {EstiloId, OpcionesEstilo, PresetEstilo} from './proyecto';
 import {ALTO_REFERENCIA, anchoReferencia} from './camara';
 import {integrarCiudad, type ParamsCiudad} from './ciudad2d';
-import {capasCiudad3d, FUENTE_CIUDAD, fuenteCiudad, luzCiudad} from './ciudad3d';
+import {arbolesDeAspecto, capasCiudad3d, FUENTE_CIUDAD, fuenteCiudad, luzCiudad} from './ciudad3d';
+import {configurarArboles} from './arboles3d';
 import {prepararHitos} from './hitos3d';
 
 // ── Fuentes externas (gratuitas, sin clave). Cada una con su atribución. ──────────
@@ -1028,8 +1029,13 @@ export const construirEstilo = async (id: EstiloId, o: OpcionesEstilo, preset?: 
   if (o.ciudad3d) {
     sources[FUENTE_CIUDAD] = fuenteCiudad();
     const ocultas = await prepararHitos({hitos3d: o.hitos3d, hitosFuera: o.hitosFuera, noche: nocheCiudad});
-    capasCiudad = capasCiudad3d({tierra: c.tierra, agua: c.lago, noche: nocheCiudad, ocultas});
-  } else await prepararHitos({hitos3d: false});
+    capasCiudad = capasCiudad3d({tierra: c.tierra, agua: c.lago, noche: nocheCiudad, ocultas, aspecto: o.ciudadAspecto});
+    // Árboles de parques y avenidas (src/arboles3d.ts), con la densidad y los verdes del aspecto de la ciudad.
+    configurarArboles({activo: o.arboles3d !== false, noche: nocheCiudad, ...arbolesDeAspecto(o.ciudadAspecto)});
+  } else {
+    await prepararHitos({hitos3d: false});
+    configurarArboles({activo: false});
+  }
 
   const capas = [
     ...capasCalles.filter((l) => l.type !== 'symbol'),
@@ -1066,6 +1072,8 @@ export const construirEstilo = async (id: EstiloId, o: OpcionesEstilo, preset?: 
     },
   };
   if (o.terreno3d) estilo.terrain = {source: 'dem-3d', exaggeration: o.exageracion};
+  // Ciudad 3D con relieve: la bruma solo en el horizonte (con 0,8 lavaba la ciudad en primer plano).
+  if (o.ciudad3d && estilo.sky) Object.assign(estilo.sky, {'fog-ground-blend': 0.96, 'horizon-fog-blend': 0.35});
   // La luz de las extrusiones, la misma que la de las piezas 3D (solo con ciudad: las columnas siguen con la suya).
   if (o.ciudad3d) estilo.light = luzCiudad(nocheCiudad);
   if (id === 'calles' && !glyphs.includes('{fontstack}')) estilo.glyphs = abs('fonts/') + '{fontstack}/{range}.pbf';

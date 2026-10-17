@@ -1,15 +1,16 @@
 // Ciudades reales en 3D a partir de OpenStreetMap: las teselas vectoriales de OpenFreeMap (esquema OpenMapTiles, el
 // mismo planeta que ya usa el estilo «Calles») traen la huella y la altura de cada edificio, las calles con su clase, los
 // puentes y túneles, el agua, los parques y los usos del suelo de cualquier ciudad del mundo. Aquí se pintan con capas
-// nativas de MapLibre (fill-extrusion, line, fill: baratas, en la GPU) con una paleta sobria de atlas:
+// nativas de MapLibre (fill-extrusion, line, fill: baratas, en la GPU), con una paleta por región (AspectoCiudad):
 //   · edificios extruidos con render_height / render_min_height (los marcados hide_3d no: son contornos cuyo volumen ya
-//     dan sus building:part), en tonos de piedra y hormigón cálidos, más fríos cuanto más altos, con degradado vertical
-//     (la base oscurece como una oclusión ambiental), un pretil claro en la azotea y sombra proyectada por el mismo sol
-//     fijo de las piezas Three.js (sureste, src/estelas.ts);
-//   · calles como cintas algo más oscuras que el suelo, con bordillo y una sombra corta que las levanta;
-//   · agua con tinte de profundidad (canal más oscuro en el eje de los ríos), parques en verde salvia;
-//   · puentes (brunnel=bridge) como tableros elevados: sombra desplazada sobre el agua, bordillo y tablero claro;
-//   · variante de noche: fachadas oscuras con ventanas encendidas (patrón generado aquí), calles de sodio.
+//     dan sus building:part), apilados en planta baja oscura, fachada, cornisa y cubierta (la mansarda de zinc de París,
+//     la teja mediterránea, la azotea de grava), con tono por edificio, degradado vertical, oclusión al pie y sombra
+//     proyectada por el mismo sol fijo de las piezas Three.js (sureste, src/estelas.ts), con luz de contraste claro;
+//   · calles por jerarquía de ancho y tono (acera clara, bordillo, asfalto, marcas viales de cerca), plazas enlosadas;
+//   · agua con tinte de profundidad, rizado y muelles de piedra con su sombra; parques con césped y borde;
+//   · puentes (brunnel=bridge) como tableros elevados: sombra desplazada sobre el agua, canto, aceras y calzada;
+//   · árboles (src/arboles3d.ts) y monumentos (src/hitos3d.ts), capas Three.js encima;
+//   · variante de noche: fachadas oscuras con ventanas encendidas (patrón generado aquí), comercios y calles de sodio.
 // Todo entra con fundido por zoom a partir de ~z12–13 y por debajo el atlas sigue igual.
 // Esquema de campos: https://github.com/openmaptiles/openmaptiles/tree/master/layers (building, transportation, water,
 // waterway, park, landuse, landcover). Datos © OpenStreetMap contributors · OpenMapTiles · OpenFreeMap.
@@ -41,6 +42,8 @@ export type OpcionesCiudad = {
   noche?: boolean;
   /** Huellas de OSM que se ocultan (monumentos 3D en su sitio; src/hitos3d.ts). */
   ocultas?: ZonaOculta[];
+  /** Paleta regional de fachadas, tejados y arbolado (AspectoCiudad; por defecto 'europa'). */
+  aspecto?: string;
 };
 
 type E = ExpressionSpecification;
@@ -79,21 +82,99 @@ const fundido = (a: number, b: number, max = 1): E => ['interpolate', ['linear']
 /**
  * Luz de las extrusiones, la misma que la de las piezas Three.js (src/modelos3d.ts, iluminar): sol fijo en el mundo
  * (ancla 'map') desde el sureste (azimut 135°) y alto (a 29° del cénit: la sombra mide 0,55 veces la altura), luz cálida
- * #FFF1DC. De noche, luna fría y floja: con poca intensidad MapLibre aplana el sombreado y las ventanas siguen brillando.
+ * #FFF1DC. Intensidad 0,42: MapLibre deja la cara en sombra a (1 − intensidad) de su color y la soleada casi entera, y
+ * el techo, de frente al sol, el que más; con 0,32 techos y fachadas salían del mismo tono y la ciudad se leía plana
+ * («cajas beige»). De noche, luna fría y floja: con poca intensidad MapLibre aplana el sombreado y las ventanas brillan.
  */
 export const luzCiudad = (noche = false): LightSpecification => ({
   anchor: 'map',
   position: [1.15, SOL_AZIMUT, (Math.atan(SOMBRA_POR_ALTURA) * 180) / Math.PI],
-  color: noche ? '#A9B9DA' : '#FFF1DC',
-  intensity: noche ? 0.16 : 0.32,
+  color: noche ? '#A9B9DA' : '#FFF6EA',
+  intensity: noche ? 0.16 : 0.42,
 });
+
+// ── Aspecto de cada ciudad ──────────────────────────────────────────────────────────
+/**
+ * Paleta por región (public/data/ciudades.json, campo `aspecto`): lo que hace reconocible una ciudad desde el aire es el
+ * color de sus fachadas y tejados. paris: caliza crema y mansardas de zinc gris azulado; europa: piedra, revoco y algo de
+ * ladrillo con tejados de pizarra y teja; mediterranea: revoco claro y teja; norteamerica: ladrillo, hormigón y vidrio
+ * con azoteas de grava; asia: hormigón blanco y vidrio azulado; arido: arenisca, adobe y encalado con azotea clara;
+ * tropical: revocos de colores y cubiertas de chapa y teja.
+ */
+export type AspectoCiudad = 'paris' | 'europa' | 'mediterranea' | 'norteamerica' | 'asia' | 'arido' | 'tropical';
+export const ASPECTOS: AspectoCiudad[] = ['paris', 'europa', 'mediterranea', 'norteamerica', 'asia', 'arido', 'tropical'];
+
+type Aspecto = {
+  /** Fachadas (cinco tonos que se reparten por edificio, con mezcla continua entre ellos). */
+  muros: [string, string, string, string, string];
+  /** Tejados o azoteas (tres tonos). */
+  techos: [string, string, string];
+  /** Banda de cubierta en lo alto de la fachada (m): la mansarda de zinc de París, el alero de teja. 0: solo azotea. */
+  banda: number;
+  /** Cornisa oscura bajo la banda (m): el balcón corrido del 5.º piso haussmanniano. */
+  cornisa: number;
+  /** Planta baja (comercios) más oscura, en edificios de 9 m o más. */
+  bajos: string;
+  /** Edificios altos (40–90 m) y rascacielos (vidrio, > 90 m). */
+  alto: string;
+  vidrio: string;
+  /** Arbolado: densidad en avenidas (0–1) y en parques, y sus verdes (src/arboles3d.ts). */
+  arbolesCalle: number;
+  arbolesParque: number;
+  verdes: string[];
+};
+
+const ASPECTO: Record<AspectoCiudad, Aspecto> = {
+  paris: {
+    muros: ['#F3EEE5', '#EEE6D8', '#F6F2EA', '#EAE1D1', '#F1EADF'], techos: ['#8C98A3', '#95A0AA', '#86929D'],
+    banda: 2.8, cornisa: 0.7, bajos: '#CBBFA9', alto: '#E2DED6', vidrio: '#A7B7C2',
+    arbolesCalle: 0.92, arbolesParque: 1, verdes: ['#6F8B55', '#7A9459', '#65824F', '#839C60'],
+  },
+  europa: {
+    muros: ['#E6DDD0', '#DCCDB8', '#CDAE95', '#EAE3D8', '#D6C7B3'], techos: ['#8E9297', '#A2735F', '#7F868D'],
+    banda: 2.2, cornisa: 0, bajos: '#B3A794', alto: '#E1DFDA', vidrio: '#A3B4C0',
+    arbolesCalle: 0.6, arbolesParque: 1, verdes: ['#67854F', '#72905A', '#5E7C4B', '#7E985C'],
+  },
+  mediterranea: {
+    muros: ['#F1E8D7', '#ECDCC0', '#E9D3B0', '#F4EEE3', '#E4CDAA'], techos: ['#B07C66', '#A6735F', '#BA8D78'],
+    banda: 1.4, cornisa: 0, bajos: '#C2B194', alto: '#ECE7DE', vidrio: '#A9BCC4',
+    arbolesCalle: 0.45, arbolesParque: 0.9, verdes: ['#748A4E', '#6B8150', '#81955A', '#5F7848'],
+  },
+  norteamerica: {
+    muros: ['#DCD3C6', '#C9A492', '#D9D6CF', '#BE9F8C', '#E4DED4'], techos: ['#ABA7A0', '#B6B2AA', '#9E9A93'],
+    banda: 0, cornisa: 0, bajos: '#A99C8C', alto: '#D9DCDD', vidrio: '#99B0C0',
+    arbolesCalle: 0.45, arbolesParque: 1, verdes: ['#5F804A', '#6C8B52', '#577743', '#789558'],
+  },
+  asia: {
+    muros: ['#ECEBE7', '#E0DFDA', '#E6E3DA', '#D8DBDC', '#EFECE5'], techos: ['#BBBFC1', '#C8CAC8', '#ABB2B6'],
+    banda: 0, cornisa: 0, bajos: '#B4B1AA', alto: '#E1E5E7', vidrio: '#A5BFC9',
+    arbolesCalle: 0.5, arbolesParque: 1, verdes: ['#5E844F', '#6A9056', '#557A48', '#77985E'],
+  },
+  arido: {
+    muros: ['#EAD9B9', '#DFC8A1', '#F0E5CF', '#DAC197', '#F3EBDC'], techos: ['#EBDFC7', '#DECFB2', '#F2E9D6'],
+    banda: 0, cornisa: 0, bajos: '#BFAA86', alto: '#ECE6DA', vidrio: '#A6BAC0',
+    arbolesCalle: 0.3, arbolesParque: 0.7, verdes: ['#7D8C55', '#6F8150', '#8A9760', '#64784C'],
+  },
+  tropical: {
+    muros: ['#F0E5D2', '#E8D2C3', '#DCE2D2', '#EDDCB4', '#E5E5DF'], techos: ['#B9846C', '#ABA69D', '#A0AAAD'],
+    banda: 0, cornisa: 0, bajos: '#B5A690', alto: '#E3E5E2', vidrio: '#A2BAC2',
+    arbolesCalle: 0.55, arbolesParque: 1, verdes: ['#5A8448', '#669152', '#507A42', '#73995A'],
+  },
+};
+const aspectoDe = (a?: string): Aspecto => ASPECTO[(a && a in ASPECTO ? a : 'europa') as AspectoCiudad];
+
+/** Arbolado del aspecto (lo pasa src/estilos.ts a src/arboles3d.ts). */
+export const arbolesDeAspecto = (a?: string) => {
+  const x = aspectoDe(a);
+  return {calles: x.arbolesCalle, parques: x.arbolesParque, verdes: x.verdes};
+};
 
 // ── Paleta ──────────────────────────────────────────────────────────────────────────
 type PaletaCiudad = {
-  suelo: string; residencial: string; comercial: string; industrial: string; parque: string; bosque: string;
-  agua: string; aguaHonda: string; calle: string; bordillo: string; avenida: string; autopista: string; senda: string;
-  via: string; tablero: string; bordeTablero: string; sombra: string; piedra: string[]; alto: string; rascacielos: string;
-  azotea: string; ao: string;
+  suelo: string; acera: string; plaza: string; residencial: string; comercial: string; industrial: string; parque: string;
+  cesped: string; bosque: string; agua: string; aguaHonda: string; muelle: string; calle: string; bordillo: string;
+  avenida: string; autopista: string; senda: string; marcas: string; via: string; tablero: string; bordeTablero: string;
+  sombra: string; ao: string;
 };
 
 const mezcla = (a: string, b: string, k: number) => {
@@ -105,30 +186,26 @@ const mezcla = (a: string, b: string, k: number) => {
 const paletaCiudad = (o: OpcionesCiudad): PaletaCiudad => {
   if (o.noche) {
     return {
-      suelo: '#14161C', residencial: '#171A21', comercial: '#191B22', industrial: '#16181D', parque: '#121A16',
-      bosque: '#101813', agua: '#0B1320', aguaHonda: '#060B14', calle: '#2B2721', bordillo: '#0E0F12',
-      avenida: '#4A3B26', autopista: '#6A4E26', senda: '#23221F', via: '#3A3D46', tablero: '#5A4A33',
-      bordeTablero: '#0A0B0D', sombra: '#000000', piedra: ['#272B35', '#2A2E37', '#242832', '#2C2F38', '#262A31'],
-      alto: '#222838', rascacielos: '#1D2436', azotea: '#1A1D24', ao: '#000000',
+      suelo: '#14161C', acera: '#1B1D23', plaza: '#1D1F25', residencial: '#171A21', comercial: '#191B22', industrial: '#16181D',
+      parque: '#121A16', cesped: '#131C16', bosque: '#0F1712', agua: '#0B1320', aguaHonda: '#060B14', muelle: '#22252B',
+      calle: '#2B2721', bordillo: '#0E0F12', avenida: '#4A3B26', autopista: '#6A4E26', senda: '#23221F', marcas: '#6B5A3E',
+      via: '#3A3D46', tablero: '#5A4A33', bordeTablero: '#0A0B0D', sombra: '#000000', ao: '#000000',
     };
   }
-  const suelo = o.tierra && /^#[0-9a-f]{6}$/i.test(o.tierra) ? o.tierra : '#F5E2D1';
+  const tierra = o.tierra && /^#[0-9a-f]{6}$/i.test(o.tierra) ? o.tierra : '#F5E2D1';
   const agua = o.agua && /^#[0-9a-f]{6}$/i.test(o.agua) ? o.agua : '#C6D1CB';
+  // Suelo de ciudad: un gris cálido claro (aceras, patios, plazas) con un poco de la crema del atlas, para que encaje
+  // con el mapa de alrededor; el asfalto, claramente más oscuro, dibuja la trama de calles por jerarquía.
+  const suelo = mezcla(tierra, '#DCD7CE', 0.62);
   return {
-    // Suelo de ciudad: la crema del atlas apenas agrisada (el asfalto y las aceras), para que no se lea como campo.
-    suelo: mezcla(suelo, '#D9D2C8', 0.35),
-    residencial: mezcla(suelo, '#D6CCBF', 0.42), comercial: mezcla(suelo, '#D3CBC4', 0.45),
-    industrial: mezcla(suelo, '#C9C5BF', 0.5),
-    // Verde salvia apagado: se lee como parque sin romper la paleta cálida.
-    parque: '#C8D2AE', bosque: '#B5C59A',
-    agua: mezcla(agua, '#AFC6C9', 0.5), aguaHonda: '#8FAEB5',
-    // Calles: cintas de asfalto cálido algo más oscuras que el suelo, con bordillo más oscuro.
-    calle: '#C3B9AD', bordillo: '#A69B8E', avenida: '#BBB0A3', autopista: '#B1A595', senda: '#D8CEC1', via: '#8E867D',
-    tablero: '#CFC5B8', bordeTablero: '#82786C', sombra: '#3A2C20',
-    // Fachadas: caliza, arenisca, hormigón… (se escoge por edificio) y, al subir, hormigón y vidrio más fríos.
-    // Claros: la luz de MapLibre oscurece los muros (un hormigón #BCC3C8 salía gris plomo en las torres).
-    piedra: ['#EFE5D6', '#E8DDCC', '#E3DACE', '#ECE0CE', '#E0D8CD'],
-    alto: '#E9E4DB', rascacielos: '#DDE4E7', azotea: '#F4EEE4', ao: '#2E241B',
+    suelo, acera: mezcla(suelo, '#F4F1EB', 0.45), plaza: mezcla(suelo, '#F1ECE3', 0.55),
+    residencial: suelo, comercial: mezcla(suelo, '#D6D2CC', 0.25), industrial: mezcla(suelo, '#CDCAC4', 0.4),
+    // Verdes de césped y arbolado, apagados pero claramente verdes (con el salvia anterior los parques se perdían).
+    parque: '#C1D19F', cesped: '#B5CB8B', bosque: '#A5BC87',
+    agua: mezcla(agua, '#8EAFBA', 0.72), aguaHonda: '#6F94A3', muelle: '#D9D0C1',
+    // Asfalto: más oscuro cuanto más importante la vía; bordillo de piedra oscura entre la calzada y la acera clara.
+    calle: '#BDB6AC', bordillo: '#9C9488', avenida: '#AFA89F', autopista: '#A39C93', senda: '#E9E3D8', marcas: '#F5F2EB',
+    via: '#857E76', tablero: '#C8C0B4', bordeTablero: '#7C7368', sombra: '#2F2418', ao: '#2A2119',
   };
 };
 
@@ -205,6 +282,33 @@ const fachadaNoche = (tipo: (typeof VENTANAS)[number]) => {
   return g.getImageData(0, 0, n, n);
 };
 
+/**
+ * Rizado del agua: 96×96 px (×2 de densidad), fondo transparente con trazos cortos y suaves, claros (cielo reflejado) y
+ * algo oscuros (seno de la ola), repartidos con semilla fija. Encima del color del agua al 55 %: textura sin ruido.
+ */
+const ondasAgua = () => {
+  const n = 96;
+  const cv = document.createElement('canvas');
+  cv.width = cv.height = n;
+  const g = cv.getContext('2d')!;
+  const r = azar(4242);
+  g.lineCap = 'round';
+  for (let i = 0; i < 70; i++) {
+    const x = r() * n, y = r() * n, l = 4 + r() * 12;
+    const claro = r() < 0.62;
+    g.strokeStyle = claro ? `rgba(255,255,255,${0.16 + r() * 0.22})` : `rgba(20,45,60,${0.08 + r() * 0.1})`;
+    g.lineWidth = 0.8 + r() * 1.1;
+    // Trazos repetidos en los bordes: el patrón casa sin costuras.
+    for (const [dx, dy] of [[0, 0], [-n, 0], [n, 0], [0, -n], [0, n]]) {
+      g.beginPath();
+      g.moveTo(x + dx, y + dy);
+      g.quadraticCurveTo(x + dx + l / 2, y + dy - 1.2, x + dx + l, y + dy);
+      g.stroke();
+    }
+  }
+  return g.getImageData(0, 0, n, n);
+};
+
 const preparados = new WeakSet<MapLibre>();
 /**
  * Pone en el mapa las imágenes de la ciudad (fachadas de noche). Se llama una vez por mapa, al crearlo: cada cambio de
@@ -218,6 +322,7 @@ export const prepararCiudad3d = (map: MapLibre) => {
   const poner = () => {
     try {
       for (const v of VENTANAS) if (!map.hasImage(v)) map.addImage(v, fachadaNoche(v), {pixelRatio: 2});
+      if (!map.hasImage('ee-agua-ondas')) map.addImage('ee-agua-ondas', ondasAgua(), {pixelRatio: 2});
     } catch {
       /* estilo aún sin cargar: llegará otro 'styledata' */
     }
@@ -230,13 +335,21 @@ export const prepararCiudad3d = (map: MapLibre) => {
 type Capa = Record<string, unknown>;
 const fc = FUENTE_CIUDAD;
 const id = (s: string) => PREFIJO_CIUDAD + s;
+const esLinea: E = ['==', ['geometry-type'], 'LineString'];
+const esPoligono: E = ['==', ['geometry-type'], 'Polygon'];
+
+/** Crecimiento de las alturas con el zoom: de 0 en ZOOM_CIUDAD a la real en ZOOM_CIUDAD + 1,2 (los edificios «brotan»). */
+const crecer = (x: E | number): E => ['interpolate', ['linear'], ['zoom'], ZOOM_CIUDAD, 0, ZOOM_CIUDAD + 1.2, x] as E;
 
 /**
- * Capas de la ciudad 3D, de abajo arriba: suelo, usos del suelo, parques, agua, calles, vías, puentes, sombras y
- * edificios. Van encima del mapa base y debajo de las anotaciones de la pieza (frentes, rutas, rótulos).
+ * Capas de la ciudad 3D, de abajo arriba: suelo, usos del suelo, plazas, verde, agua (con muelles), calles (acera,
+ * bordillo, calzada y marcas), vías, puentes, sombras y edificios. Van encima del mapa base y debajo de las anotaciones
+ * de la pieza (frentes, rutas, rótulos). Los árboles (src/arboles3d.ts) y los monumentos (src/hitos3d.ts) son capas
+ * Three.js que se añaden justo encima.
  */
 export const capasCiudad3d = (o: OpcionesCiudad = {}): LayerSpecification[] => {
   const c = paletaCiudad(o);
+  const a = aspectoDe(o.aspecto);
   const noche = Boolean(o.noche);
   const capas: Capa[] = [];
   const edificios = filtroEdificios(o);
@@ -245,7 +358,7 @@ export const capasCiudad3d = (o: OpcionesCiudad = {}): LayerSpecification[] => {
   // error a escala de calle; con el suelo tapado, la orilla la dibuja el agua de OSM (que trae también el océano).
   capas.push({id: id('suelo'), type: 'background', minzoom: 11.5,
     paint: {'background-color': c.suelo, 'background-opacity': fundido(11.5, 12.6)}});
-  // Usos del suelo: manzanas residenciales, comerciales, industriales… apenas tintadas (el barrio se lee sin ruido).
+  // Usos del suelo: apenas tintados (el barrio se lee sin ruido); cementerios y campos de deporte, en verde.
   capas.push({id: id('usos'), type: 'fill', source: fc, 'source-layer': 'landuse', minzoom: 11.5,
     filter: clase('residential', 'commercial', 'retail', 'industrial', 'railway', 'garages', 'cemetery', 'hospital',
       'school', 'university', 'college', 'stadium', 'pitch', 'playground', 'parking', 'quarter', 'neighbourhood'),
@@ -254,144 +367,200 @@ export const capasCiudad3d = (o: OpcionesCiudad = {}): LayerSpecification[] => {
         ['commercial', 'retail', 'parking'], c.comercial, ['industrial', 'railway', 'garages'], c.industrial,
         ['cemetery', 'pitch', 'playground', 'stadium'], c.parque, c.residencial],
       'fill-opacity': fundido(11.5, 12.6, 0.9)}});
-  // Parques, jardines, bosques urbanos (park + landcover grass/wood).
+  // Plazas y calles peatonales de área (transportation, polígonos de class path): enlosado claro.
+  capas.push({id: id('plazas'), type: 'fill', source: fc, 'source-layer': 'transportation', minzoom: 12,
+    filter: ['all', esPoligono, clase('path', 'minor', 'service', 'track')],
+    paint: {'fill-color': c.plaza, 'fill-opacity': fundido(12, 13, 0.95)}});
+  // Verde: parques y jardines (landcover grass, subclass park/garden), césped de parterres, bosques urbanos.
   capas.push({id: id('verde'), type: 'fill', source: fc, 'source-layer': 'landcover', minzoom: 11.5,
-    filter: clase('grass', 'wood', 'farmland'),
-    paint: {'fill-color': ['match', ['get', 'class'], 'wood', c.bosque, c.parque], 'fill-opacity': fundido(11.5, 12.6, 0.85)}});
+    filter: clase('grass', 'wood', 'farmland', 'wetland'),
+    paint: {'fill-color': ['match', ['get', 'class'], 'wood', c.bosque,
+      'grass', ['match', ['get', 'subclass'], ['grass', 'meadow', 'golf_course', 'flowerbed'], c.cesped, c.parque], c.parque],
+    'fill-opacity': fundido(11.5, 12.6, 0.95)}});
   capas.push({id: id('parques'), type: 'fill', source: fc, 'source-layer': 'park', minzoom: 11.5,
-    filter: ['==', ['geometry-type'], 'Polygon'],
-    paint: {'fill-color': c.parque, 'fill-opacity': fundido(11.5, 12.6, 0.95), 'fill-antialias': true}});
+    filter: esPoligono, paint: {'fill-color': c.parque, 'fill-opacity': fundido(11.5, 12.6, 0.6), 'fill-antialias': true}});
+  // Borde de los parques: una línea algo más oscura los separa de las aceras (como un seto o un bordillo).
+  capas.push({id: id('verde-borde'), type: 'line', source: fc, 'source-layer': 'landcover', minzoom: 13.5,
+    filter: clase('grass', 'wood'),
+    paint: {'line-color': noche ? '#0C120E' : mezcla(c.bosque, '#5E7148', 0.35), 'line-width': metrosMin(1.2, 0.6),
+      'line-opacity': fundido(13.5, 14.5, noche ? 0.5 : 0.45)}});
+
   // Agua (ríos, lagos, dársenas, océano), sin los tramos en túnel.
-  capas.push({id: id('agua'), type: 'fill', source: fc, 'source-layer': 'water', minzoom: 11.5,
-    filter: ['!=', ['get', 'brunnel'], 'tunnel'],
+  const sinTunel: E = ['!=', ['get', 'brunnel'], 'tunnel'];
+  capas.push({id: id('agua'), type: 'fill', source: fc, 'source-layer': 'water', minzoom: 11.5, filter: sinTunel,
     paint: {'fill-color': c.agua, 'fill-opacity': fundido(11.5, 12.6), 'fill-antialias': true}});
   // Profundidad: el eje de los ríos (waterway) se oscurece con un trazo ancho y difuminado, más honda el agua en el
-  // centro del cauce y clara en las orillas. Arroyos y canales estrechos, solo una línea de agua.
+  // centro del cauce y clara en las orillas.
   capas.push({id: id('cauce'), type: 'line', source: fc, 'source-layer': 'waterway', minzoom: 11.5,
-    filter: ['all', clase('river'), ['!=', ['get', 'brunnel'], 'tunnel']],
+    filter: ['all', clase('river'), sinTunel],
     layout: {'line-cap': 'round', 'line-join': 'round'},
-    paint: {'line-color': c.aguaHonda, 'line-width': metros(140), 'line-blur': metros(110),
-      'line-opacity': fundido(11.5, 12.6, noche ? 0.7 : 0.55)}});
+    paint: {'line-color': c.aguaHonda, 'line-width': metros(110), 'line-blur': metros(90),
+      'line-opacity': fundido(11.5, 12.6, noche ? 0.7 : 0.6)}});
+  // Rizado del agua: un patrón suave de brillos (ee-agua-ondas, generado aquí) que le quita el aspecto de plástico.
+  capas.push({id: id('agua-ondas'), type: 'fill', source: fc, 'source-layer': 'water', minzoom: 13, filter: sinTunel,
+    paint: {'fill-pattern': 'ee-agua-ondas', 'fill-opacity': fundido(13, 14.5, noche ? 0.25 : 0.55)}});
+  // Muelles: la pared del muelle hace sombra sobre el agua (franja oscura difusa) y su coronación de piedra es clara.
+  capas.push({id: id('muelle-sombra'), type: 'line', source: fc, 'source-layer': 'water', minzoom: 13, filter: sinTunel,
+    paint: {'line-color': noche ? '#000000' : '#1F3540', 'line-width': metros(9), 'line-blur': metros(7),
+      'line-opacity': fundido(13, 14, noche ? 0.5 : 0.3)}});
+  capas.push({id: id('muelle'), type: 'line', source: fc, 'source-layer': 'water', minzoom: 13,
+    filter: ['all', sinTunel, clase('river', 'canal', 'dock', 'lake', 'pond')],
+    paint: {'line-color': c.muelle, 'line-width': metrosMin(2.4, 0.8), 'line-opacity': fundido(13, 14, noche ? 0.6 : 0.95)}});
   capas.push({id: id('arroyos'), type: 'line', source: fc, 'source-layer': 'waterway', minzoom: 12,
-    filter: ['all', clase('stream', 'canal', 'drain', 'ditch'), ['!=', ['get', 'brunnel'], 'tunnel']],
+    filter: ['all', clase('stream', 'canal', 'drain', 'ditch'), sinTunel],
     layout: {'line-cap': 'round', 'line-join': 'round'},
     paint: {'line-color': c.agua, 'line-width': metrosMin(6, 1), 'line-opacity': fundido(12, 13)}});
 
-  // Calles a nivel (sin túneles ni puentes): sombra corta (cinta levantada), bordillo y calzada.
-  const aNivel: E = ['all', clase(...CALLES, 'path'), noTunel, ['!', esPuente]];
-  capas.push({id: id('calles-sombra'), type: 'line', source: fc, 'source-layer': 'transportation', minzoom: 12.5,
-    filter: ['all', clase(...CALLES), noTunel, ['!', esPuente]],
-    layout: {'line-cap': 'butt', 'line-join': 'round'},
-    paint: {'line-color': c.sombra, 'line-width': anchoVia(1, 2), 'line-blur': metros(2.5),
-      'line-translate': desplazamientoSombra(1.2), 'line-translate-anchor': 'map',
-      'line-opacity': fundido(12.5, 13.5, noche ? 0 : 0.14)}});
+  // Calles a nivel (sin túneles ni puentes), por jerarquía de ancho y de tono: acera clara, bordillo, calzada y, de
+  // cerca, la línea discontinua de las avenidas. Las sendas, una cinta clara fina.
+  const aNivel: E = ['all', esLinea, noTunel, ['!', esPuente]];
+  capas.push({id: id('aceras'), type: 'line', source: fc, 'source-layer': 'transportation', minzoom: 13,
+    filter: ['all', aNivel, clase(...CALLES)], layout: {'line-cap': 'round', 'line-join': 'round'},
+    paint: {'line-color': c.acera, 'line-width': anchoVia(1, 7), 'line-opacity': fundido(13, 14, noche ? 0.6 : 1)}});
   capas.push({id: id('calles-bordillo'), type: 'line', source: fc, 'source-layer': 'transportation', minzoom: 12,
-    filter: aNivel, layout: {'line-cap': 'round', 'line-join': 'round'},
-    paint: {'line-color': c.bordillo, 'line-width': anchoVia(1, 2.5), 'line-opacity': fundido(12, 13, noche ? 0.9 : 0.75)}});
+    filter: ['all', aNivel, clase(...CALLES)], layout: {'line-cap': 'round', 'line-join': 'round'},
+    paint: {'line-color': c.bordillo, 'line-width': anchoVia(1, 1.4), 'line-opacity': fundido(12, 13, noche ? 0.9 : 0.85)}});
   capas.push({id: id('calles'), type: 'line', source: fc, 'source-layer': 'transportation', minzoom: 12,
-    filter: aNivel, layout: {'line-cap': 'round', 'line-join': 'round'},
+    filter: ['all', aNivel, clase(...CALLES)], layout: {'line-cap': 'round', 'line-join': 'round'},
     paint: {
-      'line-color': ['match', ['get', 'class'], 'motorway', c.autopista, ['trunk', 'primary'], c.avenida, 'path', c.senda, c.calle],
+      'line-color': ['match', ['get', 'class'], 'motorway', c.autopista, ['trunk', 'primary'], c.avenida,
+        ['secondary', 'tertiary'], mezcla(c.avenida, c.calle, 0.5), c.calle],
       'line-width': anchoVia(), 'line-opacity': fundido(12, 13)}});
+  capas.push({id: id('sendas'), type: 'line', source: fc, 'source-layer': 'transportation', minzoom: 13.5,
+    filter: ['all', aNivel, clase('path')], layout: {'line-cap': 'round', 'line-join': 'round'},
+    paint: {'line-color': c.senda, 'line-width': metrosMin(2.6, 0.7), 'line-opacity': fundido(13.5, 14.5, noche ? 0.4 : 0.95)}});
+  capas.push({id: id('marcas'), type: 'line', source: fc, 'source-layer': 'transportation', minzoom: 15.5,
+    filter: ['all', aNivel, clase('motorway', 'trunk', 'primary', 'secondary')],
+    paint: {'line-color': c.marcas, 'line-width': metrosMin(0.35, 0.6), 'line-dasharray': [6, 9],
+      'line-opacity': fundido(15.5, 16.5, noche ? 0.35 : 0.75)}});
   if (noche) {
     // Alumbrado: halo de sodio sobre las vías principales (se suma al color de la calle).
     capas.push({id: id('alumbrado'), type: 'line', source: fc, 'source-layer': 'transportation', minzoom: 12,
-      filter: ['all', clase('motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'minor'), noTunel],
+      filter: ['all', esLinea, clase('motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'minor'), noTunel],
       layout: {'line-cap': 'round', 'line-join': 'round'},
       paint: {'line-color': '#FFB25A', 'line-width': anchoVia(1.6), 'line-blur': anchoVia(1.2),
         'line-opacity': ['match', ['get', 'class'], ['motorway', 'trunk', 'primary'], 0.55, ['secondary', 'tertiary'], 0.4, 0.22]}});
   }
-  // Vías de tren y metro en superficie: carril oscuro con traviesas.
-  const tren: E = ['all', clase('rail', 'transit'), noTunel];
+  // Vías de tren y metro en superficie: balasto y carril con traviesas.
+  const tren: E = ['all', esLinea, clase('rail', 'transit'), noTunel];
+  capas.push({id: id('tren-balasto'), type: 'line', source: fc, 'source-layer': 'transportation', minzoom: 13,
+    filter: ['all', tren, ['!', esPuente]],
+    paint: {'line-color': noche ? '#1C1D21' : '#C9C1B5', 'line-width': metrosMin(5.5, 1.2), 'line-opacity': fundido(13, 14, 0.9)}});
   capas.push({id: id('tren'), type: 'line', source: fc, 'source-layer': 'transportation', minzoom: 12,
     filter: ['all', tren, ['!', esPuente]],
-    paint: {'line-color': c.via, 'line-width': metrosMin(3.2, 1.2), 'line-opacity': fundido(12, 13, 0.9)}});
+    paint: {'line-color': c.via, 'line-width': metrosMin(2.4, 1), 'line-opacity': fundido(12, 13, 0.9)}});
   capas.push({id: id('tren-traviesas'), type: 'line', source: fc, 'source-layer': 'transportation', minzoom: 14,
     filter: ['all', tren, ['!', esPuente]],
-    paint: {'line-color': c.via, 'line-width': metros(5), 'line-dasharray': [0.2, 1.2], 'line-opacity': fundido(14, 15, 0.7)}});
+    paint: {'line-color': c.via, 'line-width': metros(4), 'line-dasharray': [0.2, 1.2], 'line-opacity': fundido(14, 15, 0.7)}});
 
   // Puentes: tableros elevados. Primero su sombra sobre el agua (desplazada como la de algo a ~16 m), luego el canto
   // oscuro y el tablero claro, por encima de ríos, calles y vías.
+  const puente: E = ['all', esLinea, esPuente];
   capas.push({id: id('puentes-sombra'), type: 'line', source: fc, 'source-layer': 'transportation', minzoom: 12,
-    filter: ['all', esPuente, clase(...CALLES, 'rail', 'transit', 'path')],
+    filter: ['all', puente, clase(...CALLES, 'rail', 'transit', 'path')],
     layout: {'line-cap': 'butt', 'line-join': 'round'},
     paint: {'line-color': c.sombra, 'line-width': anchoVia(1, 4), 'line-blur': metros(4),
-      'line-translate': desplazamientoSombra(16), 'line-translate-anchor': 'map',
-      'line-opacity': fundido(12, 13, noche ? 0.5 : 0.4)}});
+      'line-translate': desplazamientoSombra(14), 'line-translate-anchor': 'map',
+      'line-opacity': fundido(12, 13, noche ? 0.5 : 0.42)}});
   capas.push({id: id('puentes-canto'), type: 'line', source: fc, 'source-layer': 'transportation', minzoom: 12,
-    filter: ['all', esPuente, clase(...CALLES, 'rail', 'transit', 'path')],
+    filter: ['all', puente, clase(...CALLES, 'rail', 'transit', 'path')],
     layout: {'line-cap': 'butt', 'line-join': 'round'},
-    paint: {'line-color': c.bordeTablero, 'line-width': anchoVia(1, 5), 'line-opacity': fundido(12, 13)}});
+    paint: {'line-color': c.bordeTablero, 'line-width': anchoVia(1, 6), 'line-opacity': fundido(12, 13)}});
+  capas.push({id: id('puentes-acera'), type: 'line', source: fc, 'source-layer': 'transportation', minzoom: 12,
+    filter: ['all', puente, clase(...CALLES, 'path')],
+    layout: {'line-cap': 'butt', 'line-join': 'round'},
+    paint: {'line-color': c.acera, 'line-width': anchoVia(1, 4.5), 'line-opacity': fundido(12, 13)}});
   capas.push({id: id('puentes'), type: 'line', source: fc, 'source-layer': 'transportation', minzoom: 12,
-    filter: ['all', esPuente, clase(...CALLES, 'path')],
+    filter: ['all', puente, clase(...CALLES)],
     layout: {'line-cap': 'butt', 'line-join': 'round'},
-    paint: {'line-color': c.tablero, 'line-width': anchoVia(1, 1.5), 'line-opacity': fundido(12, 13)}});
+    paint: {'line-color': mezcla(c.avenida, c.tablero, 0.4), 'line-width': anchoVia(1, 0), 'line-opacity': fundido(12, 13)}});
   capas.push({id: id('puentes-tren'), type: 'line', source: fc, 'source-layer': 'transportation', minzoom: 12,
-    filter: ['all', esPuente, clase('rail', 'transit')],
+    filter: ['all', puente, clase('rail', 'transit')],
     paint: {'line-color': noche ? '#4A4D55' : '#A39A90', 'line-width': metros(7), 'line-opacity': fundido(12, 13)}});
   capas.push({id: id('puentes-carril'), type: 'line', source: fc, 'source-layer': 'transportation', minzoom: 14,
-    filter: ['all', esPuente, clase('rail', 'transit')],
+    filter: ['all', puente, clase('rail', 'transit')],
     paint: {'line-color': c.via, 'line-width': metros(5), 'line-dasharray': [0.2, 1.2], 'line-opacity': fundido(14, 15)}});
   if (noche) {
     capas.push({id: id('puentes-luces'), type: 'line', source: fc, 'source-layer': 'transportation', minzoom: 12,
-      filter: ['all', esPuente, clase(...CALLES)],
+      filter: ['all', puente, clase(...CALLES)],
       paint: {'line-color': '#FFD08A', 'line-width': anchoVia(1.3), 'line-blur': anchoVia(0.8), 'line-opacity': 0.5}});
   }
 
   // Edificios, primero en el suelo: oclusión de contacto (una orla oscura y difusa al pie) y sombra proyectada. La
-  // sombra es la huella desplazada hacia el noroeste: por tramos de altura (un desplazamiento por tramo) y en tres pasos
-  // por tramo, para que vaya pegada al edificio y se difumine al alejarse, como la de un prisma bajo sol alto.
+  // sombra es la huella desplazada hacia el noroeste: por tramos de altura (un desplazamiento por tramo) y en cuatro
+  // pasos por tramo, para que vaya pegada al edificio y se difumine al alejarse, como la de un prisma bajo sol alto.
   capas.push({id: id('contacto'), type: 'line', source: fc, 'source-layer': 'building', minzoom: 14,
-    filter: edificios, paint: {'line-color': c.ao, 'line-width': metros(3), 'line-blur': metros(3),
-      'line-opacity': fundido(14, 15, noche ? 0.4 : 0.22)}});
+    filter: edificios, paint: {'line-color': c.ao, 'line-width': metros(4), 'line-blur': metros(4),
+      'line-opacity': fundido(14, 15, noche ? 0.4 : 0.32)}});
   if (!noche) {
-    // Hasta 110 m de altura de sombra (60 m de largo) y en pasos de un cuarto: con más largo (torres de 260 m, sombra de
-    // 143 m en tres pasos) la huella desplazada se despegaba y salía como un rectángulo suelto sobre el agua.
+    // Hasta 110 m de altura de sombra (60 m de largo): con más largo (torres de 260 m, sombra de 143 m) la huella
+    // desplazada se despegaba y salía como un rectángulo suelto sobre el agua.
     const tramos: [number, number, number][] = [[0, 12, 8], [12, 30, 20], [30, 70, 48], [70, 1e4, 110]];
-    for (const [a, b, rep] of tramos) {
+    for (const [h0, h1, rep] of tramos) {
       for (const k of [0.25, 0.5, 0.75, 1]) {
-        capas.push({id: id(`sombra-${a}-${k}`), type: 'fill', source: fc, 'source-layer': 'building', minzoom: 13.5,
-          filter: ['all', edificios, ['>=', H, a], ['<', H, b]] as FilterSpecification,
+        capas.push({id: id(`sombra-${h0}-${k}`), type: 'fill', source: fc, 'source-layer': 'building', minzoom: 13.5,
+          filter: ['all', edificios, ['>=', H, h0], ['<', H, h1]] as FilterSpecification,
           paint: {'fill-color': c.sombra, 'fill-antialias': false, 'fill-translate': desplazamientoSombra(rep * k),
-            'fill-translate-anchor': 'map', 'fill-opacity': fundido(13.5, 14.5, 0.06)}});
+            'fill-translate-anchor': 'map', 'fill-opacity': fundido(13.5, 14.5, 0.085)}});
       }
     }
   }
 
-  // Volúmenes. Tono por edificio (con el id de OSM y la altura, sin azar: igual en cada fotograma) entre cinco piedras;
-  // por encima de 40 m vira a hormigón y a vidrio frío. Los muros se oscurecen hacia el pie (degradado vertical) y la luz
-  // es la de las piezas 3D. La altura crece de 0 a la real entre z13 y z14,2 (los edificios «brotan» al acercarse).
-  const tono: E = ['%', ['+', ['to-number', ['id'], 0], ['round', ['*', H, 7.3]]], 5];
-  const piedra: E = ['match', tono, 0, c.piedra[0], 1, c.piedra[1], 2, c.piedra[2], 3, c.piedra[3], c.piedra[4]];
-  const altura: E = ['interpolate', ['linear'], ['zoom'], ZOOM_CIUDAD, 0, ZOOM_CIUDAD + 1.2, H];
-  const base: E = ['interpolate', ['linear'], ['zoom'], ZOOM_CIUDAD, 0, ZOOM_CIUDAD + 1.2, H0];
-  const volumen: Capa = {id: id('edificios'), type: 'fill-extrusion', source: fc, 'source-layer': 'building',
-    minzoom: ZOOM_CIUDAD, filter: edificios,
-    paint: {
-      'fill-extrusion-height': altura, 'fill-extrusion-base': base,
-      'fill-extrusion-opacity': fundido(ZOOM_CIUDAD, ZOOM_CIUDAD + 0.8),
-      'fill-extrusion-vertical-gradient': true,
-    }};
+  // ── Volúmenes ─────────────────────────────────────────────────────────────────────
+  // Cada edificio se apila en franjas que no se solapan (sin caras coplanarias entre capas, que parpadearían):
+  //   planta baja (comercios, más oscura) · fachada · cornisa (París) · cubierta (mansarda de zinc, alero de teja o
+  //   pretil de azotea), del color de los techos del aspecto, que al estar de frente al sol sale la más clara.
+  // Tono por edificio con el id de OSM y la altura (sin azar: igual en cada fotograma), en mezcla continua entre los cinco
+  // del aspecto; por encima de 40 m vira a hormigón claro y, pasados 90, a vidrio frío.
+  const semillaTono: E = ['%', ['+', ['*', ['to-number', ['id'], 0], 37], ['round', ['*', H, 13.7]]], 100];
+  const muro: E = ['interpolate', ['linear'], semillaTono, 0, a.muros[0], 25, a.muros[1], 50, a.muros[2], 75, a.muros[3], 100, a.muros[4]];
+  const colorMuro: E = ['interpolate', ['linear'], H, 0, muro, 40, muro, 90,
+    ['match', ['%', semillaTono, 2], 0, a.alto, a.vidrio], 220, a.vidrio];
+  const techo: E = ['interpolate', ['linear'], ['%', ['*', semillaTono, 7], 100], 0, a.techos[0], 50, a.techos[1], 100, a.techos[2]];
+  const conBanda: E = ['all', ['>=', H, 12], ['<', H, 60]];
+  const banda: E = a.banda > 0 ? ['case', conBanda, a.banda, 0] : 0 as unknown as E;
+  const cornisa: E = a.cornisa > 0 ? ['case', conBanda, a.cornisa, 0] : 0 as unknown as E;
+  const conBajos: E = ['all', ['>=', H, 9], ['<', H0, 1]];
+  const BAJOS = 4.2;
+  const topeBajos: E = ['case', conBajos, ['+', H0, BAJOS], H0];
+  const topeMuro: E = ['-', ['-', H, banda], cornisa];
+  const topeCornisa: E = ['-', H, banda];
+  const topeTecho: E = ['+', H, ['case', ['>', banda, 0], 0, 0.7]];
+  const extrusion = (nombre: string, filtro: unknown[], base: E, alto: E, paint: Capa, minzoom = ZOOM_CIUDAD) => capas.push({
+    id: id(nombre), type: 'fill-extrusion', source: fc, 'source-layer': 'building', minzoom,
+    filter: ['all', edificios, ...filtro] as FilterSpecification,
+    paint: {'fill-extrusion-base': crecer(base), 'fill-extrusion-height': crecer(alto),
+      'fill-extrusion-opacity': fundido(minzoom, minzoom + 0.8), ...paint}});
+
+  // Planta baja: escaparates y portales (de noche, comercios encendidos).
+  extrusion('bajos', [conBajos], H0, topeBajos, {
+    'fill-extrusion-color': noche ? ['match', ['%', semillaTono, 3], 0, '#6E5232', 1, '#3B3127', '#58462F'] : a.bajos,
+    'fill-extrusion-vertical-gradient': true});
+  // Fachada.
+  const fachada: Capa = {'fill-extrusion-vertical-gradient': true};
   if (noche) {
     // Fachadas con ventanas: casas (< 15 m), oficinas y torres (> 60 m), con la variante también por edificio.
-    (volumen.paint as Capa)['fill-extrusion-pattern'] = ['step', H,
-      ['image', 'ee-ventanas-casa'], 15, ['match', ['%', tono, 2], 0, ['image', 'ee-ventanas-oficina'], ['image', 'ee-ventanas-casa']],
+    fachada['fill-extrusion-pattern'] = ['step', H,
+      ['image', 'ee-ventanas-casa'], 15, ['match', ['%', semillaTono, 2], 0, ['image', 'ee-ventanas-oficina'], ['image', 'ee-ventanas-casa']],
       30, ['image', 'ee-ventanas-oficina'], 60, ['image', 'ee-ventanas-torre']];
-  } else {
-    (volumen.paint as Capa)['fill-extrusion-color'] = ['interpolate', ['linear'], H,
-      0, piedra, 40, piedra, 90, ['match', ['%', tono, 2], 0, c.alto, c.rascacielos], 220, c.rascacielos];
+  } else fachada['fill-extrusion-color'] = colorMuro;
+  extrusion('edificios', [], topeBajos, topeMuro, fachada);
+  // Cornisa (balcón corrido bajo la mansarda), solo donde la hay.
+  if (a.cornisa > 0) {
+    extrusion('cornisas', [conBanda], topeMuro, topeCornisa, {
+      'fill-extrusion-color': noche ? '#15171C' : mezcla(a.muros[1], '#6F6556', 0.38), 'fill-extrusion-vertical-gradient': false}, 14);
   }
-  capas.push(volumen);
-  // Azotea: un pretil de 0,8 m encima de cada volumen, más claro (grava, terrazas) de día y oscuro de noche (tapa el
-  // patrón de ventanas que MapLibre pondría también en el techo). Desde z13,8, ya opaca a z14,4 (con la opacidad a medias
-  // los techos de noche se veían con ventanas). Duplica los volúmenes, por eso no antes.
-  capas.push({id: id('azoteas'), type: 'fill-extrusion', source: fc, 'source-layer': 'building', minzoom: 13.8,
-    filter: ['all', edificios, ['>', H, 3]] as FilterSpecification,
-    paint: {
-      'fill-extrusion-color': noche ? c.azotea : ['match', ['%', tono, 3], 0, c.azotea, 1, mezcla(c.azotea, '#D9D3CA', 0.5), '#E7E2DA'],
-      'fill-extrusion-height': ['+', H, 0.8], 'fill-extrusion-base': H,
-      'fill-extrusion-opacity': fundido(13.8, 14.4), 'fill-extrusion-vertical-gradient': false,
-    }});
+  // Cubierta: mansarda o alero (banda) y azotea; de noche, oscura (tapa el patrón de ventanas que MapLibre pondría en el
+  // techo de la fachada).
+  extrusion('azoteas', [], topeCornisa, topeTecho, {
+    'fill-extrusion-color': noche ? '#1A1D24' : techo, 'fill-extrusion-vertical-gradient': false});
+  // Con banda (mansarda, alero), la cara de arriba es otra: el plano del tejado, más claro que el faldón (en París, el
+  // zinc al sol sobre la mansarda en sombra). Una lámina de 0,3 m encima.
+  if (a.banda > 0 && !noche) {
+    extrusion('tejados', [conBanda], H, ['+', H, 0.3], {
+      'fill-extrusion-color': ['interpolate', ['linear'], ['%', ['*', semillaTono, 3], 100], 0, mezcla(a.techos[0], '#E6E8EA', 0.42),
+        100, mezcla(a.techos[2], '#E2E2DE', 0.36)], 'fill-extrusion-vertical-gradient': false}, 14);
+  }
   return capas as unknown as LayerSpecification[];
 };
 
