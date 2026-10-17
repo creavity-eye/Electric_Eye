@@ -1,0 +1,9 @@
+# ciudad-pulido · Defectos y límites conocidos de la ciudad 3D
+Lo dejaron listado los agentes de ciudad-edificios y ciudad-vida (ver CHANGELOG y docs/img/ciudad-*). Corrígelo TODO:
+1. **Barra azul clara sobre el Arno** en Florencia (visible en docs/img/ciudad-vida-florencia*.jpg y ciudad-edificios-florencia*.jpg): localiza qué capa la pinta (agua, waterway, puente, reflejo…) y quítala.
+2. **Coches que crecen o menguan** al entrar y salir de cada tramo (src/ciudad-vida3d.ts): que mantengan su tamaño; transición suave entre tramos y giros en los cruces si es viable. Semáforos en los cruces principales (pieza del kit urbano) con su fase coherente con el tráfico, si es viable sin coste grande.
+3. **Puentes como volúmenes**: hoy son líneas (OpenMapTiles no trae su polígono). Construye tablero con grosor, pretiles y pilas en el agua a partir de las líneas `transportation` con `brunnel=bridge` (ancho por clase de vía), con sombra; tipos: piedra en arcos para centros históricos (Ponte Vecchio con tiendas si es posible), viga metálica, atirantado si es largo.
+4. **Edificios con terreno 3D**: hoy, con relieve activo, vuelven las extrusiones de MapLibre. Haz que la capa Three.js de edificios (src/ciudad-edificios3d.ts) y la vida de calle se apoyen en el terreno (map.queryTerrainElevation o muestreo del DEM) para poder usar relieve y ciudad a la vez.
+5. **Tejados de polígonos enrevesados** (Florencia): menos azoteas planas con dibujo de teja; simplifica el polígono (por ejemplo, descomposición convexa o caja orientada) para poder poner tejado a aguas.
+6. **Sombras de edificios sobre copas de árbol y coches**: si es viable sin gran coste, que reciban la sombra del mapa de sombras.
+Prueba con Florencia real (scripts/ciudades-3d/florencia.mjs, PMTiles de Protomaps) y el París sintético; capturas antes/después en docs/img/ciudad-pulido-*.jpg (incluye una con relieve 3D activo y un puente en primer plano). Determinismo de vídeo intacto.

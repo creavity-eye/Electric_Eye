@@ -19,6 +19,12 @@ Orden = prioridad. `qa-catalogo` siempre la última.
 | `arsenal-misiles2` | Misiles por país (2.ª tanda) | ✅ | | 23cb395 (45 piezas, 2 pasadas) |
 | `readme-final` | README visual, cuadro comparativo y vídeos | ✅ | | 31db780 (falta refrescar con las imágenes de las ramas de esta noche: lo hace qa-catalogo) |
 | `qa-catalogo` | Prueba final de todo el catálogo en el editor | ✅ | | 59fa716 (427 piezas: 381 ok, 46 corregidas, 0 pendientes) |
+| `ciudad-pulido` | Ciudad 3D: barra del Arno, coches estables, puentes en volumen, edificios con relieve, tejados | 🔄 | | ronda 5 (17-10) |
+| `arsenal-huecos` | Sistemas propios de los países con menos cobertura | 🔄 | | ronda 5 |
+| `rendimiento-3d` | Draw calls, LOD y medida de fluidez | 🔄 | | ronda 5 |
+| `pulido-menor` | Starship T+0, Chunmoo, Halifax, ascensores, banderas, pendientes de informes | ⏳ | | ronda 5 |
+| `qa-catalogo-2` | Repetir la prueba final del catálogo + README con lo nuevo | ⏳ | | siempre la última |
+
 
 ## Modo
 - **A (día, por defecto):** máximo 3 agentes a la vez; al terminar uno, entra el siguiente de la cola.

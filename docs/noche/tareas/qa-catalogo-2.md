@@ -1,0 +1,2 @@
+# qa-catalogo-2 · Repetir la prueba final tras la ronda 5
+Igual que docs/noche/tareas/qa-catalogo.md (cada pieza del catálogo en el editor, tamaños, pintura, rotores, 3 pedidos de chat de punta a punta, corregir todo), incluyendo las piezas nuevas de arsenal-huecos, los LOD de rendimiento-3d y la ciudad pulida (prueba «Florencia en 3D con relieve» y «París en 3D de noche»). Al final refresca README, docs/CATALOGO-3D.md y CHANGELOG con las imágenes y cifras nuevas.
