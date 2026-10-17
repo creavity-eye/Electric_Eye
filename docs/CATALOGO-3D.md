@@ -2,7 +2,7 @@
 
 <!-- Generado por scripts/generar-tabla-catalogo3d.mjs desde servidor/catalogo3d.json: no editar a mano. -->
 
-Las **274 piezas 3D** de Electric Eye, una tabla por familia. Todas se construyen en el navegador
+Las **319 piezas 3D** de Electric Eye, una tabla por familia. Todas se construyen en el navegador
 (Three.js, sin archivos de modelo) a partir de las medidas públicas de cada clase. **Medidas** es largo × ancho × alto
 en metros (en los aviones, largo × envergadura × alto; en los monumentos, la planta y la altura). **Usuarios** son los
 países con pintura propia: al pedir la pieza con un país, sale con su camuflaje, escarapelas y bandera.
@@ -16,8 +16,8 @@ Eiffel»). Herramientas del MCP: `buscar_modelos_3d` y `anadir_elementos` (ver l
 | [Blindados y carros](#blindados-y-carros) | 18 |
 | [Buques](#buques) | 16 |
 | [Submarinos](#submarinos) | 5 |
-| [Lanzadores de misiles](#lanzadores-de-misiles) | 9 |
-| [Misiles](#misiles) | 12 |
+| [Lanzadores de misiles](#lanzadores-de-misiles) | 20 |
+| [Misiles](#misiles) | 46 |
 | [Defensa antiaérea](#defensa-antiaérea) | 9 |
 | [Genéricas (color del bando)](#genéricas-color-del-bando) | 12 |
 | [Barcos mercantes](#barcos-mercantes) | 3 |
@@ -28,7 +28,7 @@ Eiffel»). Herramientas del MCP: `buscar_modelos_3d` y `anadir_elementos` (ver l
 | [Kit urbano](#kit-urbano) | 49 |
 | [Monumentos de América y Europa](#monumentos-de-américa-y-europa) | 33 |
 | [Monumentos de Asia, Oriente Medio, África y Oceanía](#monumentos-de-asia-oriente-medio-áfrica-y-oceanía) | 27 |
-| **Total** | **274** |
+| **Total** | **319** |
 
 ## Aviones
 
@@ -137,7 +137,7 @@ Submarinos nucleares y convencionales. 5 piezas.
 
 <p align="center"><img src="img/arsenal-misiles-detalle-hwasong.jpg" alt="Lanzadores de misiles" width="100%"></p>
 
-Lanzadores móviles (TEL) de misiles balísticos y cohetes. 9 piezas.
+Lanzadores móviles (TEL) de misiles balísticos y cohetes. 20 piezas.
 
 | Pieza | Clave | País de origen | Usuarios | Medidas (m) |
 |---|---|---|---|---|
@@ -150,19 +150,30 @@ Lanzadores móviles (TEL) de misiles balísticos y cohetes. 9 piezas.
 | Kheibar Shekan (lanzador) | `kheibar-shekan-tel` | Irán | Irán | 10,8 × 3,48 × 10,9 |
 | Hwasong-18 (lanzador de 9 ejes) | `hwasong-18-tel` | Corea del Norte | Corea del Norte | 24,9 × 4,23 × 5,45 |
 | DF-26 (lanzador 12×12) | `df-26-tel` | China | China | 19 × 4,03 × 5,35 |
+| Shaheen-III (lanzador de 8 ejes) | `shaheen-3-tel` | Pakistán | Pakistán | 24,53 × 4,13 × 5,43 |
+| Agni-V (lanzador con contenedor) | `agni-5-tel` | India | India | 30,58 × 4,08 × 5,27 |
+| Neptune (lanzador USPU-360) | `neptune-lanzador` | Ucrania | Ucrania | 12,43 × 3,48 × 5,37 |
+| Hsiung Feng III (lanzador costero) | `hsiung-feng-3-lanzador` | Taiwán | Taiwán | 10,23 × 3,48 × 5,21 |
+| Hyunmoo-5 (lanzador de 9 ejes) | `hyunmoo-5-tel` | Corea del Sur | Corea del Sur | 21,88 × 4,13 × 5,43 |
+| Tayfun (lanzador) | `tayfun-tel` | Turquía | Turquía | 11,9 × 3,48 × 5,74 |
+| Yars (lanzador MZKT-79221) | `yars-tel` | Rusia | Rusia | 23,73 × 4,13 × 5,51 |
+| Minuteman III (lanzamiento desde silo) | `minuteman-3-silo` | Estados Unidos | Estados Unidos | 22 × 15 × 18,5 |
+| Dark Eagle (lanzador) | `dark-eagle-tel` | Estados Unidos | Estados Unidos | 21,68 × 3,54 × 5,27 |
+| DF-17 (lanzador 10×10) | `df-17-tel` | China | China | 15,21 × 3,88 × 5,39 |
+| KN-23 (lanzador 8×8) | `kn-23-tel` | Corea del Norte | Corea del Norte | 11,75 × 3,78 × 5,39 |
 
 ## Misiles
 
 <p align="center"><img src="img/piezas-basicas-misiles.jpg" alt="Misiles" width="100%"></p>
 
-Misiles balísticos, de crucero e hipersónicos; vuelan por su ruta orientados al rumbo. 12 piezas.
+Misiles balísticos, de crucero e hipersónicos; vuelan por su ruta orientados al rumbo. 46 piezas.
 
 | Pieza | Clave | País de origen | Usuarios | Medidas (m) |
 |---|---|---|---|---|
 | Tomahawk (misil de crucero) | `tomahawk` | Estados Unidos | Estados Unidos, Reino Unido, Australia, Japón, Países Bajos | 5,64 × 2,67 × 0,6 |
 | Kalibr 3M-14 (misil de crucero) | `kalibr` | Rusia | Rusia | 6,26 × 3,08 × 0,62 |
 | Kh-47M2 Kinzhal (misil hipersónico) | `kinzhal` | Rusia | Rusia | 7,32 × 1,7 × 1,7 |
-| DF-21D (balístico antibuque) | `df-21d` | China | China | 10,9 × 1,56 × 1,56 |
+| DF-21D (balístico antibuque) | `df-21d` | China | China, Arabia Saudí | 10,9 × 1,56 × 1,56 |
 | Fateh-110 (misil balístico)<br><sub>Haj Qasem y Zolfaghar usan este modelo (misiles iraníes de combustible sólido de la familia Fateh); Kheibar Shekan tiene pieza propia.</sub> | `fateh-110` | Irán | Irán, Siria | 8,98 × 1,56 × 1,56 |
 | Hwasong-17 (misil intercontinental) | `hwasong-17` | Corea del Norte | Corea del Norte | 24,9 × 2,5 × 2,5 |
 | BrahMos (misil de crucero supersónico) | `brahmos` | India | India, Rusia, Filipinas | 8,68 × 1,5 × 1,5 |
@@ -170,6 +181,40 @@ Misiles balísticos, de crucero e hipersónicos; vuelan por su ruta orientados a
 | Hwasong-18 (misil intercontinental) | `hwasong-18` | Corea del Norte | Corea del Norte | 24,6 × 2,08 × 2 |
 | DF-26 (misil balístico de alcance intermedio) | `df-26` | China | China | 14,3 × 1,4 × 1,43 |
 | Taurus KEPD 350 (misil de crucero) | `taurus` | Alemania | Alemania, España, Corea del Sur | 5,17 × 2,06 × 0,75 |
+| Shaheen-III (misil balístico de alcance medio) | `shaheen-3` | Pakistán | Pakistán | 19,6 × 1,61 × 1,61 |
+| Babur (misil de crucero) | `babur` | Pakistán | Pakistán | 6,33 × 2,6 × 0,86 |
+| Agni-V (misil intercontinental) | `agni-5` | India | India | 17,85 × 2 × 2,03 |
+| Prithvi-II (misil balístico) | `prithvi-2` | India | India | 8,78 × 1,79 × 1,79 |
+| R-360 Neptune (misil de crucero) | `neptune` | Ucrania | Ucrania | 5,13 × 0,95 × 0,95 |
+| Hsiung Feng III (misil antibuque) | `hsiung-feng-3` | Taiwán | Taiwán | 6,18 × 0,79 × 0,79 |
+| Storm Shadow / SCALP EG (misil de crucero) | `storm-shadow` | Reino Unido | Reino Unido, Francia, Italia, Arabia Saudí, Emiratos Árabes Unidos, Catar, Egipto, Grecia, India, Ucrania | 5,15 × 3 × 0,72 |
+| Exocet MM40 (misil antibuque) | `exocet` | Francia | Francia, Brasil, ARG, CHL, Perú, Grecia, Egipto, Marruecos, Emiratos Árabes Unidos, Catar, Arabia Saudí, Omán, Indonesia, Malasia, Pakistán, India | 5,86 × 0,81 × 0,81 |
+| NSM (misil antibuque) | `nsm` | Noruega | Noruega, Polonia, Estados Unidos, España, Australia, Alemania, Países Bajos, Reino Unido, Canadá, Letonia, Rumanía, Malasia, Bélgica, Dinamarca, NZL | 4 × 1,4 × 0,6 |
+| Hyunmoo-5 (misil balístico) | `hyunmoo-5` | Corea del Sur | Corea del Sur | 16,32 × 1,6 × 1,63 |
+| Tipo 12 mejorado (misil de crucero) | `type-12-mejorado` | Japón | Japón | 9,1 × 2,8 × 1,2 |
+| Tayfun (misil balístico) | `tayfun` | Turquía | Turquía | 6,62 × 0,98 × 0,98 |
+| Sejjil (misil balístico de alcance medio) | `sejjil` | Irán | Irán | 18,28 × 1,93 × 1,93 |
+| Emad (misil balístico) | `emad` | Irán | Irán | 15,75 × 2,9 × 2,9 |
+| Fattah-1 (misil hipersónico) | `fattah-1` | Irán | Irán | 12,15 × 0,86 × 0,86 |
+| Khorramshahr-4 (misil balístico) | `khorramshahr-4` | Irán | Irán | 13,22 × 1,53 × 1,53 |
+| Paveh (misil de crucero) | `paveh` | Irán | Irán | 7,5 × 3 × 1,32 |
+| Jericho III (misil intercontinental) | `jericho-3` | Israel | Israel | 15,8 × 1,59 × 1,6 |
+| RS-24 Yars (misil intercontinental) | `yars` | Rusia | Rusia | 22,9 × 1,9 × 1,93 |
+| RS-28 Sarmat (misil intercontinental pesado) | `sarmat` | Rusia | Rusia | 36,05 × 3 × 3 |
+| 3M22 Zircon (misil hipersónico) | `zircon` | Rusia | Rusia | 9,1 × 1,44 × 1,44 |
+| Kh-101 (misil de crucero) | `kh-101` | Rusia | Rusia | 7,45 × 3 × 1,17 |
+| Minuteman III (misil intercontinental) | `minuteman-3` | Estados Unidos | Estados Unidos | 18,5 × 1,67 × 1,7 |
+| LGM-35 Sentinel (misil intercontinental) | `sentinel` | Estados Unidos | Estados Unidos | 18,32 × 1,7 × 1,73 |
+| Dark Eagle (misil hipersónico) | `dark-eagle` | Estados Unidos | Estados Unidos | 10,18 × 1,03 × 1,03 |
+| ATACMS (misil balístico táctico) | `atacms` | Estados Unidos | Estados Unidos, Ucrania, Polonia, Corea del Sur, Taiwán, Grecia, Turquía, Rumanía, Baréin, Estonia, Marruecos, Emiratos Árabes Unidos | 4,06 × 1 × 1 |
+| PrSM (misil balístico de precisión) | `prsm` | Estados Unidos | Estados Unidos, Australia | 4,02 × 0,6 × 0,6 |
+| JASSM-ER (misil de crucero furtivo) | `jassm-er` | Estados Unidos | Estados Unidos, Australia, Polonia, Finlandia, Japón, Países Bajos, Corea del Sur | 4,31 × 2,4 × 0,92 |
+| AGM-84 Harpoon (misil antibuque) | `harpoon` | Estados Unidos | Estados Unidos, Reino Unido, Japón, Corea del Sur, Australia, Canadá, Arabia Saudí, Egipto, Israel, Turquía, Taiwán, India, Pakistán, España, Alemania, Países Bajos, Grecia, Dinamarca, Singapur, Tailandia, Emiratos Árabes Unidos, Catar, PRT, CHL, Brasil, México | 3,88 × 0,65 × 0,65 |
+| SM-6 (misil antiaéreo y antibuque) | `sm-6` | Estados Unidos | Estados Unidos, Japón, Australia, Corea del Sur, Alemania, Países Bajos | 6,65 × 1,12 × 1,12 |
+| DF-17 (misil con planeador hipersónico) | `df-17` | China | China | 11,18 × 1,6 × 0,98 |
+| DF-5C (misil intercontinental pesado) | `df-5c` | China | China | 33,2 × 4 × 4 |
+| YJ-21 (misil antibuque hipersónico) | `yj-21` | China | China | 9,14 × 1,12 × 1,12 |
+| KN-23 (misil balístico) | `kn-23` | Corea del Norte | Corea del Norte, Rusia | 7,62 × 1,29 × 1,29 |
 | Interceptor Tamir (Cúpula de Hierro) | `tamir` | Israel | Israel, Estados Unidos | — |
 
 ## Defensa antiaérea
