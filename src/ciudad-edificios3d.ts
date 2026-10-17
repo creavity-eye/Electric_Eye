@@ -116,9 +116,10 @@ const solDe = (lat: number): Sol => {
     hemi: 1.35 - k * 0.1,
     horizonte: new THREE.Color('#E9EEF2').lerp(new THREE.Color('#F6C995'), k),
     cenit: new THREE.Color('#7FA3CF').lerp(new THREE.Color('#5E6E9E'), k),
-    sombra: 0.58 + k * 0.06,
+    sombra: 0.78 + k * 0.06,
     dorada: k,
-    tinteSombra: new THREE.Color('#1B2A48').lerp(new THREE.Color('#2A1E44'), k),
+    // Multiplicador de la sombra en el suelo: azulado (la luz del cielo) y algo violeta con el sol bajo.
+    tinteSombra: new THREE.Color('#4F5C7E').lerp(new THREE.Color('#5A4A78'), k),
   };
 };
 
@@ -601,9 +602,16 @@ class CapaEdificios implements CustomLayerInterface {
     const sc = this.sol.shadow.camera;
     sc.up.set(0, 0, 1);
     this.escena.add(this.raiz, this.sol, this.sol.target, this.hemi);
-    const matSombra = new THREE.ShadowMaterial({color: '#1D2B45', opacity: 0.42, depthWrite: false, toneMapped: false});
-    matSombra.onBeforeCompile = parchearProfundidad;
-    matSombra.customProgramCacheKey = () => 'ee-sombra-suelo-v2';
+    // Sombra en el suelo por multiplicación (no por mezcla con un color): oscurece en la misma proporción el asfalto
+    // oscuro de la vida de calle (src/ciudad-vida3d.ts) y la acera clara; con mezcla, sobre el asfalto no se veía.
+    const matSombra = new THREE.ShadowMaterial({color: '#5A6684', opacity: 1, depthWrite: false, toneMapped: false,
+      blending: THREE.MultiplyBlending, premultipliedAlpha: true});
+    matSombra.onBeforeCompile = (sh) => {
+      parchearProfundidad(sh);
+      sh.fragmentShader = sh.fragmentShader.replace('gl_FragColor = vec4( color, opacity * ( 1.0 - getShadowMask() ) );',
+        'gl_FragColor = vec4( mix( vec3( 1.0 ), color, opacity * ( 1.0 - getShadowMask() ) ), 1.0 );');
+    };
+    matSombra.customProgramCacheKey = () => 'ee-sombra-suelo-v3';
     this.planoSombra = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), matSombra);
     // Luz cálida del sol bajo sobre el suelo de MapLibre (hora dorada): un velo que multiplica, debajo de la sombra.
     this.veloSol = new THREE.Mesh(this.planoSombra.geometry, new THREE.MeshBasicMaterial({color: '#FFFFFF', transparent: true,
