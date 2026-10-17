@@ -229,22 +229,7 @@ maplibregl.addProtocol('sintetico', async (params) => {
   const teselas: Record<string, NonNullable<ReturnType<GeoJSONVT['getTile']>>> = {};
   for (const [k, ix] of Object.entries(indices)) {
     const t = ix.getTile(z, x, y);
-    if (t?.features.length) teselas[k] = t;
-    else if (z > 14 && k === 'poi') {
-      // geojson-vt no baja los puntos de su maxZoom (14): se sacan de la tesela z14 y se pasan a la escala de esta.
-      const d = 2 ** (z - 14);
-      const madre = ix.getTile(14, Math.floor(x / d), Math.floor(y / d));
-      if (!madre) continue;
-      const [ox, oy] = [(x % d) * (4096 / d), (y % d) * (4096 / d)];
-      const features = madre.features.filter((f) => f.type === 1).map((f) => ({...f,
-        geometry: (f.geometry as unknown as number[][]).map(([px, py]) => [Math.round((px - ox) * d), Math.round((py - oy) * d)])}))
-        .filter((f) => f.geometry.every(([px, py]) => px >= -64 && py >= -64 && px <= 4160 && py <= 4160));
-      if (features.length) teselas[k] = {...madre, features} as never;
-      if (!(window as unknown as {nlog?: number}).nlog) {
-        (window as unknown as {nlog?: number}).nlog = 1;
-        console.warn('[poi]', z, madre.features.length, features.length, JSON.stringify(madre.features[0]).slice(0, 200));
-      }
-    }
+    if (t) teselas[k] = t;
   }
   const datos = fromGeojsonVt(teselas as never, {version: 2, extent: 4096});
   return {data: datos.buffer.slice(datos.byteOffset, datos.byteOffset + datos.byteLength) as ArrayBuffer};

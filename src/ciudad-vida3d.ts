@@ -1153,6 +1153,13 @@ class Vida {
     this.tiempo = Number.isFinite(t) ? t : 0;
     if (this.tiempo !== this.tiempoPuesto) map.triggerRepaint();
     if (this.capas.length && this.capas.every((c) => map.getLayer(c.id))) return;
+    // MapLibre, al sobreampliar las teselas pasado su zoom máximo, solo conserva las capas de origen que usa alguna capa
+    // del estilo: sin una capa sobre `poi` (invisible), los cafés y las tiendas desaparecían a partir de z15.
+    const idPoi = `${PREFIJO_CIUDAD}vida-poi`;
+    if (!map.getLayer(idPoi)) {
+      map.addLayer({id: idPoi, type: 'circle', source: FUENTE_CIUDAD, 'source-layer': 'poi', minzoom: 14,
+        paint: {'circle-radius': 0.5, 'circle-opacity': 0, 'circle-stroke-width': 0}});
+    }
     const lista = map.getStyle().layers;
     const ids = lista.map((l) => l.id);
     const despues = (de: string[]) => {
