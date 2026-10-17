@@ -7781,6 +7781,47 @@
    ]
   },
   {
+   "clave": "m1-abrams",
+   "nombre": "M1 Abrams (carro de combate)",
+   "familia": "militar",
+   "tipo": "blindado",
+   "grupo": "Blindados y carros",
+   "origen": "USA",
+   "paises": [
+    "USA",
+    "SAU",
+    "EGY",
+    "KWT",
+    "IRQ",
+    "AUS",
+    "POL",
+    "MAR",
+    "TWN",
+    "UKR"
+   ],
+   "metros": [
+    9.77,
+    3.66,
+    2.44
+   ],
+   "tam": 0.8,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "abrams",
+    "m1a2",
+    "m1a2s",
+    "m1 abrams",
+    "m1a1",
+    "m1a2 sep",
+    "m1a2 sepv3",
+    "m1a2t",
+    "abrams saudi"
+   ]
+  },
+  {
    "clave": "poprad",
    "nombre": "Poprad con misiles Piorun (defensa antiaérea)",
    "familia": "militar",
@@ -12145,9 +12186,6 @@
    "pintura": false,
    "generica": true,
    "sinonimos": [
-    "abrams",
-    "m1a2",
-    "m1 abrams",
     "carro",
     "tank"
    ]
@@ -12648,6 +12686,7 @@
   "fahd": "fahd",
   "caesar": "caesar",
   "skysabre": "sky-sabre",
+  "m1abrams": "m1-abrams",
   "poprad": "poprad",
   "type45": "type-45",
   "type26": "type-26",
@@ -14143,6 +14182,15 @@
   "ilauncher": "sky-sabre",
   "seaceptorterrestre": "sky-sabre",
   "antiaereobritanico": "sky-sabre",
+  "m1abramscarrodecombate": "m1-abrams",
+  "abrams": "m1-abrams",
+  "m1a2": "m1-abrams",
+  "m1a2s": "m1-abrams",
+  "m1a1": "m1-abrams",
+  "m1a2sep": "m1-abrams",
+  "m1a2sepv3": "m1-abrams",
+  "m1a2t": "m1-abrams",
+  "abramssaudi": "m1-abrams",
   "popradconmisilespiorundefensaantiaerea": "poprad",
   "popradconmisilespiorun": "poprad",
   "piorun": "poprad",
@@ -14494,9 +14542,6 @@
   "mercante": "granelero",
   "carrodecombatetipom1a2abrams": "tanque",
   "carrodecombate": "tanque",
-  "abrams": "tanque",
-  "m1a2": "tanque",
-  "m1abrams": "tanque",
   "carro": "tanque",
   "tank": "tanque",
   "carrodecombateabramssinkiturbano": "tanque-sep",
