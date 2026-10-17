@@ -450,7 +450,7 @@ Probado con datos sintéticos de Kiev, Teherán y Tel Aviv (con las teselas real
 
 <p align="center"><img src="docs/img/combate-ciudad-impacto-kiev.gif" alt="Impacto en Kiev de noche" width="49%"> <img src="docs/img/combate-ciudad-salva-tel-aviv.gif" alt="Salva y varias intercepciones sobre Tel Aviv" width="49%"></p>
 
-<p align="center"><img src="docs/img/combate-ciudad-teheran-dia-t12.jpg" alt="Impacto de crucero en Teherán de día" width="49%"> <img src="docs/img/combate-ciudad-kiev-noche-t14.jpg" alt="Incendio nocturno en Kiev" width="49%"></p>
+<p align="center"><img src="docs/img/combate-ciudad-teheran-dia-t14.jpg" alt="Impacto de crucero en Teherán de día" width="49%"> <img src="docs/img/combate-ciudad-kiev-noche-t14.jpg" alt="Incendio nocturno en Kiev" width="49%"></p>
 
 <img src="docs/img/catalogo-3d-iran-israel.jpg" alt="Cuatro planos del ejemplo Irán–Israel" width="100%">
 

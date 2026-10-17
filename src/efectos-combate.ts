@@ -99,6 +99,7 @@ export const impactoUrbano = (g: Golpe, en: THREE.Vector3): Efecto => {
     const fuego = fuegoDe(s);
     const parp = parpadeoFuego(t, g.semilla);
     const noche = COMBATE.noche;
+    const day = !noche;
     // Bola de fuego: esfera de Fibonacci que se abre en 0,2 s y se enfría de blanco a rojo oscuro.
     bola.puntos.visible = s < 3;
     if (s < 3) {
@@ -187,12 +188,15 @@ export const impactoUrbano = (g: Golpe, en: THREE.Vector3): Efecto => {
       const az = azar(i, 2) * Math.PI * 2, rr = R * 0.14 * Math.sqrt(azar(i, 3)) * (1 + e * 0.15);
       q.p.set(Math.cos(az) * rr + wx * deriva, Math.sin(az) * rr + wy * deriva, alto + R * 0.2 + subida);
       q.tam = (R * 1.1 + 4.6 * e * Math.sqrt(R / 28)) * (0.8 + 0.4 * azar(i, 4));
-      // Oscuro de origen (combustible quemando) y más gris al enfriarse; de noche, el pie del humo lo enrojece el fuego.
-      const gris = (noche ? 0.2 : 0.085) + 0.2 * suave(0, HUMO_VIDA, e) + 0.05 * azar(i, 5);
-      q.c.setRGB(gris, gris * 0.97, gris * 0.95);
-      if (noche) q.c.lerp(cFuego, 0.55 * fuegoDe(s) * Math.exp(-e / 3.5));
-      else q.c.lerp(cFuego, 0.18 * Math.exp(-e / 1.6));
-      q.a = 0.85 * suave(0, 1.2, e) * (1 - suave(HUMO_VIDA * 0.55, HUMO_VIDA, e)) * (0.35 + 0.65 * fuegoDe(nace + 3));
+      // Humo de incendio: casi negro y opaco en la base, más gris y translúcido al subir. Cada bocanada tiene su tono (volumen
+      // por superposición). El resplandor del fuego tiñe de naranja solo la parte baja y joven (de noche, más); nunca todo.
+      const alto01 = suave(0, HUMO_VIDA, e);
+      const tono = 0.55 + 0.95 * azar(i, 5);
+      // Valores lineales (el sombreador los pasa a sRGB): 0,012 sale casi negro y 0,12 gris medio.
+      const gris = (0.03 + (noche ? 0.07 : 0.11) * alto01) * tono;
+      q.c.setRGB(gris * 1.04, gris, gris * (day ? 0.9 : 0.97));
+      q.c.lerp(cFuego, (noche ? 0.12 : 0.03) * Math.exp(-e / 1.6) * fuegoDe(s));
+      q.a = (0.92 - 0.45 * alto01) * suave(0, 1.0, e) * (1 - suave(HUMO_VIDA * 0.6, HUMO_VIDA, e)) * (0.4 + 0.6 * fuegoDe(nace + 3));
       // De lejos hay muchos puffs en pocos píxeles: se aclaran para no formar una mancha dura.
       if (lod === 0 && i % 2) q.a = 0;
     });
@@ -284,7 +288,7 @@ export const salvaUrbana = (o: OpcionesSalva): Efecto => {
   const escalaInterceptor = o.escalaMisil * (patriot ? 1.3 : 0.8);
   o.amenazas.forEach((a, i) => {
     efectos.push(vueloMisil({trayectoria: a.trayectoria, inicio: a.inicio, duracion: a.duracion, papel: 'ataque', escala: o.escalaMisil,
-      fin: a.intercepta ?? 1, bloque: o.bloque, vidaHumo: 6}));
+      fin: a.intercepta ?? 1, bloque: o.bloque, vidaHumo: 6, arco: 0.3}));
     if (a.intercepta == null) {
       if (a.golpe && a.en) efectos.push(impactoUrbano(a.golpe, a.en));
       return;

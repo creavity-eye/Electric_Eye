@@ -173,7 +173,7 @@ const construirCiudad = (e: ElemAtaque, ancla: MercatorCoordinate, metro: number
       const largo = Math.min(alcance, (crucero ? 240 : 560) * dur);
       const tr = trayectoriaTerminal(fin, haciaO, largo, crucero ? a.alto + 70 : largo * 0.6, crucero);
       efectos.push(vueloMisil({trayectoria: tr, inicio, duracion: dur, papel: 'ataque', escala: largoMisil, bloque: e.color,
-        vidaHumo: Math.max(5, dur * 0.9), modelo: proyectil(e)}));
+        vidaHumo: Math.max(5, dur * 0.9), modelo: proyectil(e), arco: 0}));
       efectos.push(impactoUrbano(golpe(a, inicio + dur), new THREE.Vector3(a.x, a.y, 0)));
       break;
     }
