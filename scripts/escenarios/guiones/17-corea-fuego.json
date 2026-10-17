@@ -1,0 +1,431 @@
+{
+ "id": "corea-fuego",
+ "numero": 17,
+ "titulo": "Corea",
+ "subtitulo": "Misiles al norte, carros y artillería al sur",
+ "tesis": "A unos 40 km de la frontera está Seúl: el Norte la amenaza con misiles balísticos y el Sur responde con carros, artillería y defensa antiaérea propios.",
+ "paleta": {
+  "comunista_aliado": "Corea del Norte",
+  "occidente_aliado": "Corea del Sur",
+  "bloque": "Seúl y Pionyang"
+ },
+ "colores": {
+  "comunista_aliado": "#C8424F",
+  "occidente_aliado": "#4F7DBA",
+  "bloque": "#DD2736"
+ },
+ "fuente": "Natural Earth · Piezas y posiciones: esquema (no son despliegues reales)",
+ "horizontal": {
+  "formato": "1920x1080",
+  "duracion": 35,
+  "inclinacion": 58,
+  "fuente": "Natural Earth · Piezas y posiciones: esquema (no son despliegues reales)",
+  "planos": [
+   {
+    "n": 1,
+    "desde": 0,
+    "hasta": 6,
+    "tipo": "establecer",
+    "cuenta": "La península: Corea del Norte y Corea del Sur.",
+    "locucion": "Seúl está a unos cuarenta kilómetros de la frontera con el Norte.",
+    "camara": {
+     "centro": [
+      127.2,
+      38.3
+     ],
+     "zoom": [
+      6,
+      6.27
+     ],
+     "rumbo": [
+      -10,
+      -14.49
+     ],
+     "inclinacion": 58,
+     "corte": false
+    },
+    "elementos": [
+     "0.4 s · titulo: Corea",
+     "4.2 s · fecha: ESQUEMA · 2026",
+     "1.2 s · leyenda: ",
+     "0.8 s · pais (comunista_aliado): Corea del Norte — Corea del Norte",
+     "1.6 s · pais (occidente_aliado): Corea del Sur — Corea del Sur",
+     "2.4 s · cifra: "
+    ]
+   },
+   {
+    "n": 2,
+    "desde": 6,
+    "hasta": 11.5,
+    "tipo": "acercar",
+    "cuenta": "El Norte: KN-23 y Hwasong-18.",
+    "locucion": "Al norte, misiles balísticos: el KN-23, de corto alcance, y el Hwasong-18, un intercontinental de combustible sólido.",
+    "camara": {
+     "centro": [
+      125.9,
+      38.65
+     ],
+     "zoom": [
+      7.4,
+      7.699
+     ],
+     "rumbo": [
+      20,
+      15.89
+     ],
+     "inclinacion": 58,
+     "corte": true
+    },
+    "elementos": [
+     "6.4 s · modelo (comunista_aliado): ",
+     "6.8 s · modelo (comunista_aliado): ",
+     "7.2 s · texto: KN-23",
+     "7.6 s · texto: Hwasong-18"
+    ]
+   },
+   {
+    "n": 3,
+    "desde": 11.5,
+    "hasta": 17,
+    "tipo": "orbita",
+    "cuenta": "El Sur: K2 y K9 en la frontera.",
+    "locucion": "Al sur, la respuesta en tierra: carros K2 Black Panther y obuses autopropulsados K9 Thunder.",
+    "camara": {
+     "centro": [
+      127.15,
+      37.95
+     ],
+     "zoom": [
+      7.5,
+      7.665
+     ],
+     "rumbo": [
+      -20,
+      -17.26
+     ],
+     "inclinacion": 58,
+     "corte": true
+    },
+    "elementos": [
+     "12.0 s · modelo (occidente_aliado): ",
+     "12.3 s · modelo (occidente_aliado): ",
+     "12.8 s · texto: K2 Black Panther",
+     "13.2 s · texto: K9 Thunder"
+    ]
+   },
+   {
+    "n": 4,
+    "desde": 17,
+    "hasta": 22.5,
+    "tipo": "establecer",
+    "cuenta": "Seúl: la defensa antiaérea KM-SAM.",
+    "locucion": "Y sobre Seúl, la defensa antiaérea KM-SAM Cheongung.",
+    "camara": {
+     "centro": [
+      127,
+      37.65
+     ],
+     "zoom": [
+      7.7,
+      7.948
+     ],
+     "rumbo": [
+      15,
+      10.89
+     ],
+     "inclinacion": 58,
+     "corte": true
+    },
+    "elementos": [
+     "17.8 s · modelo (occidente_aliado): ",
+     "18.2 s · texto: KM-SAM",
+     "18.4 s · pin (occidente_aliado): Seúl"
+    ]
+   },
+   {
+    "n": 5,
+    "desde": 22.5,
+    "hasta": 28.5,
+    "tipo": "deriva",
+    "cuenta": "De Seúl a Pionyang: unos 190 km.",
+    "locucion": "De una capital a otra hay unos ciento noventa kilómetros: minutos para un misil balístico.",
+    "camara": {
+     "centro": [
+      126.5,
+      37.9
+     ],
+     "zoom": [
+      6.4,
+      6.46
+     ],
+     "rumbo": [
+      -10,
+      -11.8
+     ],
+     "inclinacion": 58,
+     "corte": true
+    },
+    "elementos": [
+     "23.0 s · ruta (bloque): ",
+     "23.6 s · cifra: ",
+     "24.2 s · zona: ",
+     "24.6 s · zona: "
+    ]
+   },
+   {
+    "n": 6,
+    "desde": 28.5,
+    "hasta": 35,
+    "tipo": "alejar",
+    "cuenta": "Cierre.",
+    "locucion": "Dos ejércitos, una línea y una capital a cuarenta kilómetros.",
+    "camara": {
+     "centro": [
+      127.3,
+      38.3
+     ],
+     "zoom": [
+      5.66,
+      5.3
+     ],
+     "rumbo": [
+      5,
+      9.5
+     ],
+     "inclinacion": 58,
+     "corte": true
+    },
+    "elementos": [
+     "28.8 s · pin (comunista_aliado): Pionyang",
+     "29.1 s · pin (occidente_aliado): Seúl",
+     "30.4 s · titulo: Una capital a 40 km"
+    ]
+   }
+  ],
+  "notas_camara": [
+   "alejar en 28.5 s: ir de zoom 5.7 a 5.3 en 6 s iba a 0.07 niveles/s y 0.00 anchos/s (CaspianReport: 0,03–0,06 y ≤ 0,044). Lo monté como corte al plano abierto con un alejamiento lento (5.66 → 5.3). Si hay que ver antes el detalle, pon delante un plano \"establecer\" a zoom 5.7."
+  ],
+  "avisos": []
+ },
+ "vertical": {
+  "formato": "1080x1920",
+  "duracion": 35,
+  "inclinacion": 62,
+  "fuente": "Natural Earth · Posiciones: esquema",
+  "planos": [
+   {
+    "n": 1,
+    "desde": 0,
+    "hasta": 6,
+    "tipo": "establecer",
+    "cuenta": "La península: Corea del Norte y Corea del Sur.",
+    "locucion": "Seúl está a unos cuarenta kilómetros de la frontera con el Norte.",
+    "camara": {
+     "centro": [
+      127.2,
+      38
+     ],
+     "zoom": [
+      5.2,
+      5.47
+     ],
+     "rumbo": [
+      -10,
+      -14.49
+     ],
+     "inclinacion": 62,
+     "corte": false
+    },
+    "elementos": [
+     "0.4 s · titulo: Corea",
+     "4.2 s · fecha: ESQUEMA · 2026",
+     "1.2 s · leyenda: ",
+     "0.8 s · pais (comunista_aliado): Corea del Norte — Corea del Norte",
+     "1.6 s · pais (occidente_aliado): Corea del Sur — Corea del Sur",
+     "2.4 s · cifra: "
+    ]
+   },
+   {
+    "n": 2,
+    "desde": 6,
+    "hasta": 11.5,
+    "tipo": "acercar",
+    "cuenta": "El Norte: KN-23 y Hwasong-18.",
+    "locucion": "Al norte, misiles balísticos: el KN-23, de corto alcance, y el Hwasong-18, un intercontinental de combustible sólido.",
+    "camara": {
+     "centro": [
+      125.9,
+      38.65
+     ],
+     "zoom": [
+      6.8,
+      7.099
+     ],
+     "rumbo": [
+      20,
+      15.89
+     ],
+     "inclinacion": 62,
+     "corte": true
+    },
+    "elementos": [
+     "6.4 s · modelo (comunista_aliado): ",
+     "6.8 s · modelo (comunista_aliado): ",
+     "7.2 s · texto: KN-23",
+     "7.6 s · texto: Hwasong-18"
+    ]
+   },
+   {
+    "n": 3,
+    "desde": 11.5,
+    "hasta": 17,
+    "tipo": "orbita",
+    "cuenta": "El Sur: K2 y K9 en la frontera.",
+    "locucion": "Al sur, la respuesta en tierra: carros K2 Black Panther y obuses autopropulsados K9 Thunder.",
+    "camara": {
+     "centro": [
+      127.15,
+      37.95
+     ],
+     "zoom": [
+      6.7,
+      6.865
+     ],
+     "rumbo": [
+      -20,
+      -17.26
+     ],
+     "inclinacion": 62,
+     "corte": true
+    },
+    "elementos": [
+     "12.0 s · modelo (occidente_aliado): ",
+     "12.3 s · modelo (occidente_aliado): ",
+     "12.8 s · texto: K2",
+     "13.2 s · texto: K9"
+    ]
+   },
+   {
+    "n": 4,
+    "desde": 17,
+    "hasta": 22.5,
+    "tipo": "establecer",
+    "cuenta": "Seúl: la defensa antiaérea KM-SAM.",
+    "locucion": "Y sobre Seúl, la defensa antiaérea KM-SAM Cheongung.",
+    "camara": {
+     "centro": [
+      127,
+      37.65
+     ],
+     "zoom": [
+      6.9,
+      7.148
+     ],
+     "rumbo": [
+      15,
+      10.89
+     ],
+     "inclinacion": 62,
+     "corte": true
+    },
+    "elementos": [
+     "17.8 s · modelo (occidente_aliado): ",
+     "18.2 s · texto: KM-SAM"
+    ]
+   },
+   {
+    "n": 5,
+    "desde": 22.5,
+    "hasta": 28.5,
+    "tipo": "deriva",
+    "cuenta": "De Seúl a Pionyang: unos 190 km.",
+    "locucion": "De una capital a otra hay unos ciento noventa kilómetros: minutos para un misil balístico.",
+    "camara": {
+     "centro": [
+      126.6,
+      38
+     ],
+     "zoom": [
+      5.7,
+      5.76
+     ],
+     "rumbo": [
+      -10,
+      -11.8
+     ],
+     "inclinacion": 62,
+     "corte": true
+    },
+    "elementos": [
+     "23.0 s · ruta (bloque): ",
+     "23.6 s · cifra: ",
+     "24.2 s · zona: ",
+     "24.6 s · zona: "
+    ]
+   },
+   {
+    "n": 6,
+    "desde": 28.5,
+    "hasta": 35,
+    "tipo": "alejar",
+    "cuenta": "Cierre.",
+    "locucion": "Dos ejércitos, una línea y una capital a cuarenta kilómetros.",
+    "camara": {
+     "centro": [
+      127.3,
+      38.3
+     ],
+     "zoom": [
+      4.86,
+      4.5
+     ],
+     "rumbo": [
+      5,
+      9.5
+     ],
+     "inclinacion": 62,
+     "corte": true
+    },
+    "elementos": [
+     "28.8 s · pin (comunista_aliado): ",
+     "29.1 s · pin (occidente_aliado): ",
+     "28.8 s · texto: Pionyang",
+     "29.1 s · texto: Seúl",
+     "30.4 s · titulo: Una capital a 40 km"
+    ]
+   }
+  ],
+  "notas_camara": [
+   "alejar en 28.5 s: ir de zoom 4.9 a 4.5 en 6 s iba a 0.07 niveles/s y 0.00 anchos/s (CaspianReport: 0,03–0,06 y ≤ 0,044). Lo monté como corte al plano abierto con un alejamiento lento (4.86 → 4.5). Si hay que ver antes el detalle, pon delante un plano \"establecer\" a zoom 4.9."
+  ],
+  "avisos": []
+ },
+ "diferencias_9x16": [
+  "La península es vertical y encaja en 9:16; rótulos de pieza sobre cada unidad, a 11–12 px.",
+  "Sin subtítulos en los títulos."
+ ],
+ "hechos_inciertos": [
+  "Hipótesis ilustrativa, no una crónica: ni el Ejército Popular de Corea ni el de la República de Corea publican sus despliegues. Todas las posiciones son esquemáticas.",
+  "KN-23 y Hwasong-18: misiles balísticos norcoreanos probados en vuelo (el Hwasong-18, de combustible sólido, el 13-4-2023 según prensa internacional); las plataformas aparecen en las cercanías de Pionyang como esquema.",
+  "K2, K9 y KM-SAM Cheongung: en servicio en el ejército surcoreano; se colocan junto a la frontera y Seúl solo como ilustración.",
+  "«≈ 38 km» de Seúl a la frontera y «≈ 194 km» de Seúl a Pionyang: medidos sobre Natural Earth (polígonos simplificados); la frontera es la línea de demarcación militar, no una línea recta.",
+  "«Frontera más vigilada de Asia» (título): afirmación editorial; confirmar o reformular antes de publicar."
+ ],
+ "datos_que_faltan": [
+  "Línea de demarcación militar y zona desmilitarizada (DMZ) con su trazado oficial como capa."
+ ],
+ "verificacion": [
+  {
+   "dato": "Hwasong-18: primer lanzamiento, 13-4-2023",
+   "fuente": "Prensa internacional / Estado Mayor Conjunto de Corea del Sur"
+  },
+  {
+   "dato": "K2 Black Panther, K9 Thunder y KM-SAM en servicio en Corea del Sur",
+   "fuente": "Ministerio de Defensa de Corea del Sur / IISS Military Balance"
+  },
+  {
+   "dato": "Distancias Seúl–frontera y Seúl–Pionyang",
+   "fuente": "Medido sobre Natural Earth (public/data/paises-50m.geojson)"
+  }
+ ]
+}

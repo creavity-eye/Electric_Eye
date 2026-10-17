@@ -1,0 +1,443 @@
+{
+ "id": "mar-china-meridional",
+ "numero": 18,
+ "titulo": "Mar de China Meridional",
+ "subtitulo": "Arrecifes, bases y buques en disputa",
+ "tesis": "En el mar de China Meridional, China, Filipinas y Vietnam se disputan arrecifes y bancos a cientos de kilómetros de sus costas, con buques, aviones y misiles de cada bando alrededor.",
+ "paleta": {
+  "comunista": "China",
+  "occidente_aliado": "Filipinas",
+  "neutro": "Vietnam",
+  "occidente": "EE. UU.",
+  "bloque": "Arrecifes en disputa"
+ },
+ "colores": {
+  "comunista": "#9E1B32",
+  "occidente_aliado": "#4F7DBA",
+  "neutro": "#9A9084",
+  "occidente": "#1F4B8E",
+  "bloque": "#DD2736"
+ },
+ "fuente": "Natural Earth · Piezas y posiciones: esquema (no son despliegues reales)",
+ "horizontal": {
+  "formato": "1920x1080",
+  "duracion": 35,
+  "inclinacion": 58,
+  "fuente": "Natural Earth · Piezas y posiciones: esquema (no son despliegues reales)",
+  "planos": [
+   {
+    "n": 1,
+    "desde": 0,
+    "hasta": 6,
+    "tipo": "establecer",
+    "cuenta": "El mar y sus tres vecinos principales.",
+    "locucion": "Un mar de unos tres millones y medio de kilómetros cuadrados rodeado de países que reclaman sus arrecifes.",
+    "camara": {
+     "centro": [
+      114.8,
+      12.6
+     ],
+     "zoom": [
+      5.1,
+      5.37
+     ],
+     "rumbo": [
+      -10,
+      -14.49
+     ],
+     "inclinacion": 58,
+     "corte": false
+    },
+    "elementos": [
+     "0.4 s · titulo: Mar de China Meridional",
+     "4.2 s · fecha: ESQUEMA · 2026",
+     "1.2 s · leyenda: ",
+     "0.8 s · pais (comunista): China — China",
+     "1.6 s · pais (occidente_aliado): Filipinas — Filipinas",
+     "2.2 s · pais (neutro): Vietnam — Vietnam"
+    ]
+   },
+   {
+    "n": 2,
+    "desde": 6,
+    "hasta": 11.5,
+    "tipo": "acercar",
+    "cuenta": "China: bases en arrecifes y destructores.",
+    "locucion": "China convirtió arrecifes como Fiery Cross, Subi y Mischief en bases con pista, a mil kilómetros de su costa.",
+    "camara": {
+     "centro": [
+      112.9,
+      10
+     ],
+     "zoom": [
+      6.87,
+      7.199
+     ],
+     "rumbo": [
+      20,
+      15.89
+     ],
+     "inclinacion": 58,
+     "corte": true
+    },
+    "elementos": [
+     "6.6 s · pin (comunista): Fiery Cross",
+     "6.9 s · pin (comunista): Subi",
+     "7.2 s · pin (comunista): Mischief",
+     "7.6 s · modelo (comunista): ",
+     "8.0 s · cifra: "
+    ]
+   },
+   {
+    "n": 3,
+    "desde": 11.5,
+    "hasta": 17,
+    "tipo": "orbita",
+    "cuenta": "Segundo Thomas (Ayungin): a 200 km de Filipinas.",
+    "locucion": "Segundo Thomas, a unos doscientos kilómetros de Palawan, donde Filipinas mantiene un buque varado desde 1999.",
+    "camara": {
+     "centro": [
+      116,
+      10
+     ],
+     "zoom": [
+      7.4,
+      7.565
+     ],
+     "rumbo": [
+      -15,
+      -12.25
+     ],
+     "inclinacion": 58,
+     "corte": true
+    },
+    "elementos": [
+     "12.0 s · pin (occidente_aliado): Segundo Thomas",
+     "12.3 s · modelo (comunista): ",
+     "13.0 s · cifra: "
+    ]
+   },
+   {
+    "n": 4,
+    "desde": 17,
+    "hasta": 22.5,
+    "tipo": "establecer",
+    "cuenta": "Filipinas: Scarborough, cazas FA-50 y misiles BrahMos.",
+    "locucion": "Filipinas responde con cazas FA-50 y misiles BrahMos, y vigila Scarborough, a 230 kilómetros de su costa.",
+    "camara": {
+     "centro": [
+      119.4,
+      15.4
+     ],
+     "zoom": [
+      7.2,
+      7.448
+     ],
+     "rumbo": [
+      15,
+      10.89
+     ],
+     "inclinacion": 58,
+     "corte": true
+    },
+    "elementos": [
+     "17.8 s · pin (bloque): Scarborough",
+     "18.1 s · modelo (occidente_aliado): ",
+     "18.4 s · modelo (occidente_aliado): ",
+     "18.6 s · texto: FA-50",
+     "18.9 s · texto: BrahMos"
+    ]
+   },
+   {
+    "n": 5,
+    "desde": 22.5,
+    "hasta": 28.5,
+    "tipo": "deriva",
+    "cuenta": "Vietnam y EE. UU.: la fragata Gepard y el destructor.",
+    "locucion": "Vietnam patrulla sus aguas con fragatas Gepard, y Estados Unidos navega por el mar para defender la libertad de navegación.",
+    "camara": {
+     "centro": [
+      111.8,
+      12.2
+     ],
+     "zoom": [
+      6.2,
+      6.26
+     ],
+     "rumbo": [
+      -15,
+      -16.8
+     ],
+     "inclinacion": 58,
+     "corte": true
+    },
+    "elementos": [
+     "23.0 s · modelo (neutro): ",
+     "23.4 s · modelo (occidente): ",
+     "23.6 s · texto: Cam Ranh",
+     "23.9 s · texto: EE. UU. (ilustrativo)"
+    ]
+   },
+   {
+    "n": 6,
+    "desde": 28.5,
+    "hasta": 35,
+    "tipo": "alejar",
+    "cuenta": "Cierre: el laudo de 2016.",
+    "locucion": "En 2016 un tribunal de La Haya dio la razón a Filipinas; China no lo reconoce.",
+    "camara": {
+     "centro": [
+      114.8,
+      12.6
+     ],
+     "zoom": [
+      5.16,
+      4.8
+     ],
+     "rumbo": [
+      5,
+      9.5
+     ],
+     "inclinacion": 58,
+     "corte": true
+    },
+    "elementos": [
+     "29.0 s · zona: ",
+     "30.4 s · titulo: Laudo de La Haya, 2016"
+    ]
+   }
+  ],
+  "notas_camara": [
+   "acercar en 6 s: ir de zoom 6.8 a 7.2 en 5.5 s iba a 0.07 niveles/s y 0.04 anchos/s (CaspianReport: 0,03–0,06 y ≤ 0,044). Lo monté como corte al detalle con un acercamiento lento (6.87 → 7.2). Si hay que ver antes el contexto, pon delante un plano \"establecer\" a zoom 6.8.",
+   "alejar en 28.5 s: ir de zoom 5.2 a 4.8 en 6 s iba a 0.07 niveles/s y 0.00 anchos/s (CaspianReport: 0,03–0,06 y ≤ 0,044). Lo monté como corte al plano abierto con un alejamiento lento (5.16 → 4.8). Si hay que ver antes el detalle, pon delante un plano \"establecer\" a zoom 5.2."
+  ],
+  "avisos": []
+ },
+ "vertical": {
+  "formato": "1080x1920",
+  "duracion": 35,
+  "inclinacion": 62,
+  "fuente": "Natural Earth · Posiciones: esquema",
+  "planos": [
+   {
+    "n": 1,
+    "desde": 0,
+    "hasta": 6,
+    "tipo": "establecer",
+    "cuenta": "El mar y sus tres vecinos principales.",
+    "locucion": "Un mar de unos tres millones y medio de kilómetros cuadrados rodeado de países que reclaman sus arrecifes.",
+    "camara": {
+     "centro": [
+      114.8,
+      12.4
+     ],
+     "zoom": [
+      4.3,
+      4.57
+     ],
+     "rumbo": [
+      -10,
+      -14.49
+     ],
+     "inclinacion": 62,
+     "corte": false
+    },
+    "elementos": [
+     "0.4 s · titulo: Mar de China Meridional",
+     "4.2 s · fecha: ESQUEMA · 2026",
+     "1.2 s · leyenda: ",
+     "0.8 s · pais (comunista): China — China",
+     "1.6 s · pais (occidente_aliado): Filipinas — Filipinas",
+     "2.2 s · pais (neutro): Vietnam — Vietnam"
+    ]
+   },
+   {
+    "n": 2,
+    "desde": 6,
+    "hasta": 11.5,
+    "tipo": "acercar",
+    "cuenta": "China: bases en arrecifes y destructores.",
+    "locucion": "China convirtió arrecifes como Fiery Cross, Subi y Mischief en bases con pista, a mil kilómetros de su costa.",
+    "camara": {
+     "centro": [
+      114.3,
+      10.4
+     ],
+     "zoom": [
+      5,
+      5.2
+     ],
+     "rumbo": [
+      20,
+      15.89
+     ],
+     "inclinacion": 62,
+     "corte": true
+    },
+    "elementos": [
+     "6.6 s · pin (comunista): Fiery Cross",
+     "8.7 s · pin (comunista): Subi",
+     "10.3 s · pin (comunista): Mischief",
+     "7.6 s · modelo (comunista): ",
+     "8.0 s · cifra: "
+    ]
+   },
+   {
+    "n": 3,
+    "desde": 11.5,
+    "hasta": 17,
+    "tipo": "orbita",
+    "cuenta": "Segundo Thomas (Ayungin): a 200 km de Filipinas.",
+    "locucion": "Segundo Thomas, a unos doscientos kilómetros de Palawan, donde Filipinas mantiene un buque varado desde 1999.",
+    "camara": {
+     "centro": [
+      115.6,
+      10.2
+     ],
+     "zoom": [
+      6.5,
+      6.665
+     ],
+     "rumbo": [
+      -15,
+      -12.25
+     ],
+     "inclinacion": 62,
+     "corte": true
+    },
+    "elementos": [
+     "12.0 s · pin (occidente_aliado): Segundo Thomas",
+     "12.3 s · modelo (comunista): ",
+     "13.0 s · cifra: "
+    ]
+   },
+   {
+    "n": 4,
+    "desde": 17,
+    "hasta": 22.5,
+    "tipo": "establecer",
+    "cuenta": "Filipinas: Scarborough, cazas FA-50 y misiles BrahMos.",
+    "locucion": "Filipinas responde con cazas FA-50 y misiles BrahMos, y vigila Scarborough, a 230 kilómetros de su costa.",
+    "camara": {
+     "centro": [
+      120,
+      15.6
+     ],
+     "zoom": [
+      6.2,
+      6.448
+     ],
+     "rumbo": [
+      15,
+      10.89
+     ],
+     "inclinacion": 62,
+     "corte": true
+    },
+    "elementos": [
+     "18.1 s · modelo (occidente_aliado): ",
+     "18.4 s · modelo (occidente_aliado): ",
+     "18.6 s · texto: FA-50",
+     "18.9 s · texto: BrahMos"
+    ]
+   },
+   {
+    "n": 5,
+    "desde": 22.5,
+    "hasta": 28.5,
+    "tipo": "deriva",
+    "cuenta": "Vietnam y EE. UU.: la fragata Gepard y el destructor.",
+    "locucion": "Vietnam patrulla sus aguas con fragatas Gepard, y Estados Unidos navega por el mar para defender la libertad de navegación.",
+    "camara": {
+     "centro": [
+      111.6,
+      12.6
+     ],
+     "zoom": [
+      5,
+      5.06
+     ],
+     "rumbo": [
+      -15,
+      -16.8
+     ],
+     "inclinacion": 62,
+     "corte": true
+    },
+    "elementos": [
+     "23.0 s · modelo (neutro): ",
+     "23.4 s · modelo (occidente): ",
+     "23.6 s · texto: Cam Ranh",
+     "23.9 s · texto: EE. UU."
+    ]
+   },
+   {
+    "n": 6,
+    "desde": 28.5,
+    "hasta": 35,
+    "tipo": "alejar",
+    "cuenta": "Cierre: el laudo de 2016.",
+    "locucion": "En 2016 un tribunal de La Haya dio la razón a Filipinas; China no lo reconoce.",
+    "camara": {
+     "centro": [
+      114.8,
+      12.6
+     ],
+     "zoom": [
+      4.36,
+      4
+     ],
+     "rumbo": [
+      5,
+      9.5
+     ],
+     "inclinacion": 62,
+     "corte": true
+    },
+    "elementos": [
+     "29.0 s · zona: ",
+     "30.4 s · titulo: Laudo de La Haya, 2016"
+    ]
+   }
+  ],
+  "notas_camara": [
+   "alejar en 28.5 s: ir de zoom 4.4 a 4 en 6 s iba a 0.07 niveles/s y 0.00 anchos/s (CaspianReport: 0,03–0,06 y ≤ 0,044). Lo monté como corte al plano abierto con un alejamiento lento (4.36 → 4). Si hay que ver antes el detalle, pon delante un plano \"establecer\" a zoom 4.4."
+  ],
+  "avisos": []
+ },
+ "diferencias_9x16": [
+  "El mar es ancho: en 9:16 cada plano se centra en un grupo de piezas; rótulos a 11–12 px sobre cada una.",
+  "Sin subtítulos en los títulos."
+ ],
+ "hechos_inciertos": [
+  "Hipótesis ilustrativa, no una crónica: las posiciones de buques, aviones y misiles son esquemáticas (ninguna armada publica sus despliegues). Las coordenadas de los arrecifes son reales (±5 km).",
+  "Fiery Cross, Subi y Mischief: bases con pista construidas por China según la Iniciativa de Transparencia Marítima de Asia (AMTI, CSIS).",
+  "Segundo Thomas: el buque BRP Sierra Madre está varado allí desde 1999; no hay modelo 3D, por eso solo se marca el arrecife.",
+  "FA-50: caza en servicio en Filipinas; BrahMos: misil de crucero en servicio con la Infantería de Marina filipina desde 2024 (posición esquemática).",
+  "Gepard 3.9: fragatas de Vietnam; el destructor de EE. UU. es ilustrativo (patrullas de libertad de navegación, sin fecha ni lugar concretos).",
+  "«Unos tres millones y medio de km²» (locución): superficie del mar según la Organización Hidrográfica Internacional (≈ 3,5 millones); confirmar la cifra antes de publicar.",
+  "Laudo del 12-7-2016 (Tribunal Permanente de Arbitraje): China lo rechaza; el mapa no dibuja la línea de los nueve trazos porque no tiene un trazado oficial único.",
+  "«≈ 1 000 km», «≈ 200 km», «≈ 230 km» (Scarborough): medidos sobre Natural Earth (polígonos simplificados)."
+ ],
+ "datos_que_faltan": [
+  "Capa de zonas económicas exclusivas y de la línea de los nueve trazos con su origen y licencia."
+ ],
+ "verificacion": [
+  {
+   "dato": "Laudo de arbitraje: 12-7-2016",
+   "fuente": "Permanent Court of Arbitration (pca-cpa.org), caso 2013-19"
+  },
+  {
+   "dato": "Bases chinas con pista en Fiery Cross, Subi y Mischief",
+   "fuente": "AMTI (CSIS), Asia Maritime Transparency Initiative"
+  },
+  {
+   "dato": "BRP Sierra Madre varado en Segundo Thomas desde 1999",
+   "fuente": "Gobierno de Filipinas / prensa internacional"
+  },
+  {
+   "dato": "Distancias entre arrecifes y costas",
+   "fuente": "Medido sobre Natural Earth (public/data/paises-50m.geojson)"
+  }
+ ]
+}

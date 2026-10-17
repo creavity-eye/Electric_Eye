@@ -428,11 +428,11 @@ Campos comunes: `desde` (s), `hasta` (s o null = hasta el final), `fundido` (s).
 
 ## Escenarios de la galería
 
-- La pestaña **Escenarios** del editor muestra 13 piezas listas, cada una en 16:9 y 9:16 (26 proyectos en
+- La pestaña **Escenarios** del editor muestra 18 piezas listas, cada una en 16:9 y 9:16 (36 proyectos en
   `public/escenarios/<id>.16x9.json` y `<id>.9x16.json`; índice en `public/escenarios/indice.json`). «Abrir» la carga
   en el editor; «Renderizar» la encarga a la cola de render.
 - Si el usuario pide algo parecido a un escenario, parte de él tras el plan: `abrir_proyecto({escenario: "iran",
-  formato: "16:9", nombre: "…"})` (la descripción de la herramienta lista los 13) y adapta textos, cifras y planos. Con
+  formato: "16:9", nombre: "…"})` (la descripción de la herramienta lista los 18) y adapta textos, cifras y planos. Con
   `nombre` queda como pieza nueva: el escenario no se sobrescribe. Ahorra el montaje entero.
 - Los escenarios se generan con `scripts/escenarios/`; un cambio a mano en el JSON se pierde al regenerarlos.
 

@@ -302,5 +302,43 @@
   "momento": 20,
   "fuentes": "Natural Earth · Frente: DeepStateMap (13-10-2026) · Piezas y posiciones: esquema · Territorio ocupado: 13-10-2026: DeepStateMap vía cyterat/deepstate-map-data (GPL-3.0) · HIMARS, Bradley, Bohdana y Leopard 2 en servicio en Ucrania: Oryx / Ministerio de Defensa de Ucrania · T-90M, TOS-1A, Iskander-M y Lancet en uso por Rusia: Oryx / Ministerio de Defensa de Rusia",
   "avisos": "Línea de frente y territorio ocupado: DeepStateMap (13-10-2026), uso informativo. · Posiciones de carros, artillería y lanzadores: esquemáticas (a unos 9–22 km de la línea); no son despliegues reales. · Leopard 2: Ucrania opera Leopard 2A4, 2A5 y 2A6; la pieza 3D del catálogo es la 2A7, de la misma familia. HIMARS, Bradley y Bohdana: en servicio en Ucrania. · T-90M, TOS-1A, Iskander-M y Lancet: en servicio en Rusia y usados en la guerra; trayectorias de los Lancet y alcance de los Iskander, esquemáticos. · Estado de la guerra: la línea del 13-10-2026 indica combates activos; revisar la locución en presente antes de publicar. · Longitud del frente: ≈ 1 300 km, medida sobre la línea de DeepStateMap del 13-10-2026 (el archivo da 1 292 km); varía cada día."
+ },
+ {
+  "id": "corea-fuego",
+  "numero": 17,
+  "titulo": "Corea",
+  "subtitulo": "Misiles al norte, carros y artillería al sur",
+  "tesis": "A unos 40 km de la frontera está Seúl: el Norte la amenaza con misiles balísticos y el Sur responde con carros, artillería y defensa antiaérea propios.",
+  "duracion": 35,
+  "miniatura": {
+   "h": "escenarios/mini/corea-fuego-h.jpg",
+   "v": "escenarios/mini/corea-fuego-v.jpg"
+  },
+  "proyectos": {
+   "h": "escenarios/corea-fuego.16x9.json",
+   "v": "escenarios/corea-fuego.9x16.json"
+  },
+  "momento": 14,
+  "fuentes": "Natural Earth · Piezas y posiciones: esquema (no son despliegues reales) · Hwasong-18: primer lanzamiento, 13-4-2023: Prensa internacional / Estado Mayor Conjunto de Corea del Sur · K2 Black Panther, K9 Thunder y KM-SAM en servicio en Corea del Sur: Ministerio de Defensa de Corea del Sur / IISS Military Balance · Distancias Seúl–frontera y Seúl–Pionyang: Medido sobre Natural Earth (public/data/paises-50m.geojson)",
+  "avisos": "Hipótesis ilustrativa, no una crónica: ni el Ejército Popular de Corea ni el de la República de Corea publican sus despliegues. Todas las posiciones son esquemáticas. · KN-23 y Hwasong-18: misiles balísticos norcoreanos probados en vuelo (el Hwasong-18, de combustible sólido, el 13-4-2023 según prensa internacional); las plataformas aparecen en las cercanías de Pionyang como esquema. · K2, K9 y KM-SAM Cheongung: en servicio en el ejército surcoreano; se colocan junto a la frontera y Seúl solo como ilustración. · «≈ 38 km» de Seúl a la frontera y «≈ 194 km» de Seúl a Pionyang: medidos sobre Natural Earth (polígonos simplificados); la frontera es la línea de demarcación militar, no una línea recta. · «Frontera más vigilada de Asia» (título): afirmación editorial; confirmar o reformular antes de publicar."
+ },
+ {
+  "id": "mar-china-meridional",
+  "numero": 18,
+  "titulo": "Mar de China Meridional",
+  "subtitulo": "Arrecifes, bases y buques en disputa",
+  "tesis": "En el mar de China Meridional, China, Filipinas y Vietnam se disputan arrecifes y bancos a cientos de kilómetros de sus costas, con buques, aviones y misiles de cada bando alrededor.",
+  "duracion": 35,
+  "miniatura": {
+   "h": "escenarios/mini/mar-china-meridional-h.jpg",
+   "v": "escenarios/mini/mar-china-meridional-v.jpg"
+  },
+  "proyectos": {
+   "h": "escenarios/mar-china-meridional.16x9.json",
+   "v": "escenarios/mar-china-meridional.9x16.json"
+  },
+  "momento": 14,
+  "fuentes": "Natural Earth · Piezas y posiciones: esquema (no son despliegues reales) · Laudo de arbitraje: 12-7-2016: Permanent Court of Arbitration (pca-cpa.org), caso 2013-19 · Bases chinas con pista en Fiery Cross, Subi y Mischief: AMTI (CSIS), Asia Maritime Transparency Initiative · BRP Sierra Madre varado en Segundo Thomas desde 1999: Gobierno de Filipinas / prensa internacional · Distancias entre arrecifes y costas: Medido sobre Natural Earth (public/data/paises-50m.geojson)",
+  "avisos": "Hipótesis ilustrativa, no una crónica: las posiciones de buques, aviones y misiles son esquemáticas (ninguna armada publica sus despliegues). Las coordenadas de los arrecifes son reales (±5 km). · Fiery Cross, Subi y Mischief: bases con pista construidas por China según la Iniciativa de Transparencia Marítima de Asia (AMTI, CSIS). · Segundo Thomas: el buque BRP Sierra Madre está varado allí desde 1999; no hay modelo 3D, por eso solo se marca el arrecife. · FA-50: caza en servicio en Filipinas; BrahMos: misil de crucero en servicio con la Infantería de Marina filipina desde 2024 (posición esquemática). · Gepard 3.9: fragatas de Vietnam; el destructor de EE. UU. es ilustrativo (patrullas de libertad de navegación, sin fecha ni lugar concretos). · «Unos tres millones y medio de km²» (locución): superficie del mar según la Organización Hidrográfica Internacional (≈ 3,5 millones); confirmar la cifra antes de publicar. · Laudo del 12-7-2016 (Tribunal Permanente de Arbitraje): China lo rechaza; el mapa no dibuja la línea de los nueve trazos porque no tiene un trazado oficial único. · «≈ 1 000 km», «≈ 200 km», «≈ 230 km» (Scarborough): medidos sobre Natural Earth (polígonos simplificados)."
  }
 ]

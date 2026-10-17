@@ -1,0 +1,642 @@
+{
+ "version": 1,
+ "esquema": 2,
+ "id": "esc-mar-china-meridional-16x9",
+ "creado": "2026-10-14T03:00:00.000Z",
+ "nombre": "Mar de China Meridional · Horizontal",
+ "ancho": 1920,
+ "alto": 1080,
+ "fps": 30,
+ "duracion": 35,
+ "estilo": "atlas",
+ "opciones": {
+  "relieve": true,
+  "terreno3d": false,
+  "exageracion": 1.4,
+  "globo": false,
+  "etiquetasPaises": true,
+  "soloHistoria": true,
+  "modelos3d": true,
+  "ciudades": true,
+  "rios": false,
+  "provincias": false,
+  "mares": true,
+  "colorearPaises": false,
+  "grano": 0,
+  "vineta": 0.45,
+  "desenfoque": 0.6,
+  "etalonaje": 0,
+  "idioma": "es"
+ },
+ "fuente": "Natural Earth · Piezas y posiciones: esquema (no son despliegues reales)",
+ "preset": null,
+ "marca": null,
+ "camara": [
+  {
+   "id": "k0",
+   "t": 0,
+   "centro": [
+    114.8,
+    12.6
+   ],
+   "zoom": 5.1,
+   "rumbo": -10,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false
+  },
+  {
+   "id": "k1",
+   "t": 5.99,
+   "centro": [
+    114.8,
+    12.6
+   ],
+   "zoom": 5.37,
+   "rumbo": -14.49,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false
+  },
+  {
+   "id": "k2",
+   "t": 6,
+   "centro": [
+    112.9,
+    10
+   ],
+   "zoom": 6.87,
+   "rumbo": 20,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false,
+   "corte": true
+  },
+  {
+   "id": "k3",
+   "t": 11.49,
+   "centro": [
+    113.89818,
+    10.19964
+   ],
+   "zoom": 7.199,
+   "rumbo": 15.89,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false
+  },
+  {
+   "id": "k4",
+   "t": 11.5,
+   "centro": [
+    116,
+    10
+   ],
+   "zoom": 7.4,
+   "rumbo": -15,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false,
+   "corte": true
+  },
+  {
+   "id": "k5",
+   "t": 16.99,
+   "centro": [
+    116,
+    10
+   ],
+   "zoom": 7.565,
+   "rumbo": -12.25,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false
+  },
+  {
+   "id": "k6",
+   "t": 17,
+   "centro": [
+    119.4,
+    15.4
+   ],
+   "zoom": 7.2,
+   "rumbo": 15,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false,
+   "corte": true
+  },
+  {
+   "id": "k7",
+   "t": 22.49,
+   "centro": [
+    119.4,
+    15.4
+   ],
+   "zoom": 7.448,
+   "rumbo": 10.89,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false
+  },
+  {
+   "id": "k8",
+   "t": 22.5,
+   "centro": [
+    111.8,
+    12.2
+   ],
+   "zoom": 6.2,
+   "rumbo": -15,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false,
+   "corte": true
+  },
+  {
+   "id": "k9",
+   "t": 28.49,
+   "centro": [
+    111.0852,
+    10.27387
+   ],
+   "zoom": 6.26,
+   "rumbo": -16.8,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false
+  },
+  {
+   "id": "k10",
+   "t": 28.5,
+   "centro": [
+    114.8,
+    12.6
+   ],
+   "zoom": 5.16,
+   "rumbo": 5,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false,
+   "corte": true
+  },
+  {
+   "id": "k11",
+   "t": 34.5,
+   "centro": [
+    114.8,
+    12.6
+   ],
+   "zoom": 4.8,
+   "rumbo": 9.5,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false
+  }
+ ],
+ "elementos": [
+  {
+   "id": "e013u",
+   "desde": 0.4,
+   "hasta": 4,
+   "oculto": false,
+   "tipo": "titulo",
+   "nombre": "Título",
+   "texto": "Mar de China Meridional",
+   "subtitulo": "Arrecifes, bases y buques en disputa",
+   "posicion": "arriba",
+   "fundido": 0.4
+  },
+  {
+   "id": "e013v",
+   "desde": 4.2,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "fecha",
+   "nombre": "Fecha ESQUEMA · 2026",
+   "texto": "ESQUEMA · 2026",
+   "fundido": 0.4
+  },
+  {
+   "id": "e013w",
+   "desde": 1.2,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "leyenda",
+   "nombre": "Leyenda",
+   "fundido": 0.5
+  },
+  {
+   "id": "e013x",
+   "desde": 0.8,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "pais",
+   "nombre": "China",
+   "iso": "CHN",
+   "color": "#9E1B32",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6,
+   "bando": "China"
+  },
+  {
+   "id": "e013y",
+   "desde": 1.6,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "pais",
+   "nombre": "Filipinas",
+   "iso": "PHL",
+   "color": "#4F7DBA",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6,
+   "bando": "Filipinas"
+  },
+  {
+   "id": "e013z",
+   "desde": 2.2,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "pais",
+   "nombre": "Vietnam",
+   "iso": "VNM",
+   "color": "#9A9084",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6,
+   "bando": "Vietnam"
+  },
+  {
+   "id": "e0140",
+   "desde": 6.6,
+   "hasta": 11.5,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Fiery Cross",
+   "en": [
+    112.89,
+    9.55
+   ],
+   "texto": "Fiery Cross",
+   "color": "#9E1B32",
+   "estilo": "punto",
+   "etiqueta": "papel",
+   "fundido": 0.3
+  },
+  {
+   "id": "e0141",
+   "desde": 6.9,
+   "hasta": 11.5,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Subi",
+   "en": [
+    114.08,
+    10.92
+   ],
+   "texto": "Subi",
+   "color": "#9E1B32",
+   "estilo": "punto",
+   "etiqueta": "papel",
+   "fundido": 0.3
+  },
+  {
+   "id": "e0142",
+   "desde": 7.2,
+   "hasta": 11.5,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Mischief",
+   "en": [
+    115.53,
+    9.92
+   ],
+   "texto": "Mischief",
+   "color": "#9E1B32",
+   "estilo": "punto",
+   "etiqueta": "papel",
+   "fundido": 0.3
+  },
+  {
+   "id": "e0143",
+   "desde": 7.6,
+   "hasta": 11.5,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Type 055 Renhai (destructor)",
+   "en": [
+    113.2,
+    10.5
+   ],
+   "texto": "",
+   "color": "#9E1B32",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "type-055",
+   "fondo": "color",
+   "tamano": 1.7,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 330,
+   "bandera": "CHN",
+   "pais": "CHN"
+  },
+  {
+   "id": "e0144",
+   "desde": 8,
+   "hasta": 11.3,
+   "oculto": false,
+   "tipo": "cifra",
+   "nombre": "de Fiery Cross a la costa de China (medido, Natural Earth)",
+   "valor": 1000,
+   "prefijo": "≈ ",
+   "sufijo": " km",
+   "etiqueta": "de Fiery Cross a la costa de China (medido, Natural Earth)",
+   "decimales": 0,
+   "posicion": "izquierda",
+   "crece": 1.5,
+   "color": "#DD2736",
+   "fundido": 0.4
+  },
+  {
+   "id": "e0145",
+   "desde": 12,
+   "hasta": 17,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Segundo Thomas",
+   "en": [
+    115.85,
+    9.73
+   ],
+   "texto": "Segundo Thomas",
+   "color": "#4F7DBA",
+   "estilo": "pulso",
+   "etiqueta": "papel",
+   "fundido": 0.3
+  },
+  {
+   "id": "e0146",
+   "desde": 12.3,
+   "hasta": 17,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Type 052D Luyang III (destructor)",
+   "en": [
+    115,
+    10.6
+   ],
+   "texto": "",
+   "color": "#9E1B32",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "type-052d",
+   "fondo": "color",
+   "tamano": 1.7,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 120,
+   "bandera": "CHN",
+   "pais": "CHN"
+  },
+  {
+   "id": "e0147",
+   "desde": 13,
+   "hasta": 16.8,
+   "oculto": false,
+   "tipo": "cifra",
+   "nombre": "de Segundo Thomas a Filipinas (medido, Natural Earth)",
+   "valor": 200,
+   "prefijo": "≈ ",
+   "sufijo": " km",
+   "etiqueta": "de Segundo Thomas a Filipinas (medido, Natural Earth)",
+   "decimales": 0,
+   "posicion": "derecha",
+   "crece": 1.5,
+   "color": "#DD2736",
+   "fundido": 0.4
+  },
+  {
+   "id": "e0148",
+   "desde": 17.8,
+   "hasta": 22.5,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Scarborough",
+   "en": [
+    117.76,
+    15.19
+   ],
+   "texto": "Scarborough",
+   "color": "#DD2736",
+   "estilo": "pulso",
+   "etiqueta": "papel",
+   "fundido": 0.3
+  },
+  {
+   "id": "e0149",
+   "desde": 18.1,
+   "hasta": 22.5,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "FA-50 Fighting Eagle (caza ligero)",
+   "en": [
+    120.49,
+    15
+   ],
+   "texto": "",
+   "color": "#4F7DBA",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "fa-50",
+   "fondo": "color",
+   "tamano": 2.4,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 270,
+   "bandera": "PHL",
+   "pais": "PHL"
+  },
+  {
+   "id": "e014a",
+   "desde": 18.4,
+   "hasta": 22.5,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "BrahMos (misil de crucero supersónico)",
+   "en": [
+    119.9,
+    15.9
+   ],
+   "texto": "",
+   "color": "#4F7DBA",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "brahmos",
+   "fondo": "color",
+   "tamano": 2.6,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 270,
+   "bandera": "PHL"
+  },
+  {
+   "id": "e014b",
+   "desde": 18.6,
+   "hasta": 22.5,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "FA-50",
+   "en": [
+    121,
+    15.5
+   ],
+   "texto": "FA-50",
+   "tamano": 16,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e014c",
+   "desde": 18.9,
+   "hasta": 22.5,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "BrahMos",
+   "en": [
+    119.2,
+    16.6
+   ],
+   "texto": "BrahMos",
+   "tamano": 16,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e014d",
+   "desde": 23,
+   "hasta": 28.5,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Gepard 3.9 (fragata)",
+   "en": [
+    109.6,
+    11.7
+   ],
+   "texto": "",
+   "color": "#9A9084",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "gepard-39",
+   "fondo": "color",
+   "tamano": 1.8,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 100,
+   "bandera": "VNM",
+   "pais": "VNM"
+  },
+  {
+   "id": "e014e",
+   "desde": 23.4,
+   "hasta": 28.5,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Arleigh Burke Flight III (destructor)",
+   "en": [
+    113,
+    13.5
+   ],
+   "texto": "",
+   "color": "#1F4B8E",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "arleigh-burke-iii",
+   "fondo": "color",
+   "tamano": 1.8,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 250,
+   "bandera": "USA",
+   "pais": "USA"
+  },
+  {
+   "id": "e014f",
+   "desde": 23.6,
+   "hasta": 28.5,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Cam Ranh",
+   "en": [
+    109.2,
+    12.9
+   ],
+   "texto": "Cam Ranh",
+   "tamano": 16,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e014g",
+   "desde": 23.9,
+   "hasta": 28.5,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "EE. UU. (ilustrativo)",
+   "en": [
+    114.5,
+    14.4
+   ],
+   "texto": "EE. UU. (ilustrativo)",
+   "tamano": 16,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e014h",
+   "desde": 29,
+   "hasta": 34.2,
+   "oculto": false,
+   "tipo": "zona",
+   "nombre": "Zona",
+   "en": [
+    115,
+    10.5
+   ],
+   "radioKm": 120,
+   "color": "#DD2736",
+   "discontinua": false,
+   "estilo": "objetivo",
+   "fundido": 0.5
+  },
+  {
+   "id": "e014i",
+   "desde": 30.4,
+   "hasta": 34.2,
+   "oculto": false,
+   "tipo": "titulo",
+   "nombre": "Título",
+   "texto": "Laudo de La Haya, 2016",
+   "subtitulo": "China no lo reconoce",
+   "posicion": "abajo",
+   "fundido": 0.4
+  }
+ ]
+}

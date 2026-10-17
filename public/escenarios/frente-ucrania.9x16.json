@@ -427,8 +427,8 @@
    "tipo": "pin",
    "nombre": "HIMARS M142",
    "en": [
-    37.324,
-    48.765
+    37.054,
+    48.752
    ],
    "texto": "",
    "color": "#4F7DBA",
@@ -436,7 +436,7 @@
    "etiqueta": "ninguna",
    "icono": "himars",
    "fondo": "color",
-   "tamano": 1.23,
+   "tamano": 1.2,
    "fundido": 0.2,
    "forma": "unidad",
    "rumbo": 135,
@@ -475,8 +475,8 @@
    "tipo": "pin",
    "nombre": "TOS-1A Solntsepyok (lanzacohetes termobárico)",
    "en": [
-    37.753,
-    48.403
+    38.019,
+    48.54
    ],
    "texto": "",
    "color": "#E29D64",
@@ -484,7 +484,7 @@
    "etiqueta": "ninguna",
    "icono": "tos-1a",
    "fondo": "color",
-   "tamano": 1.23,
+   "tamano": 1.2,
    "fundido": 0.2,
    "forma": "unidad",
    "rumbo": 315,
@@ -499,8 +499,8 @@
    "tipo": "texto",
    "nombre": "HIMARS",
    "en": [
-    37.224,
-    49.065
+    36.954,
+    49.152
    ],
    "texto": "HIMARS",
    "tamano": 11,
@@ -537,8 +537,8 @@
    "tipo": "texto",
    "nombre": "TOS-1A",
    "en": [
-    37.903,
-    48.103
+    37.819,
+    48.14
    ],
    "texto": "TOS-1A",
    "tamano": 11,
