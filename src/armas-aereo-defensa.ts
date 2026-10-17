@@ -29,6 +29,8 @@ export type Arma = {
   paises: string[];
   metros: [number, number, number];
   crear: (pais?: string) => THREE.Group;
+  /** Giro de rotores y hélices en el instante t (s), para la capa del mapa. */
+  animar?: (o: THREE.Object3D, t: number) => void;
 };
 
 // ── Utilidades ───────────────────────────────────────────────────────────────────
@@ -780,6 +782,9 @@ type Cab = {
   panos?: number; // hojas del parabrisas
   rejilla?: boolean; faros?: boolean; filas?: number; // filas de puertas (cabinas dobles)
   blindada?: boolean; // ventanillas pequeñas
+  capo?: number; // capó delante del parabrisas (camiones de morro: Ural, KrAZ, Astra); 0 = cabina adelantada
+  visera?: boolean; // visera parasol sobre el parabrisas
+  rejas?: boolean; // rejas protectoras de los faros
 };
 
 /**
@@ -792,7 +797,10 @@ const cabina = (g: THREE.Object3D, c: Cab) => {
   const yR = c.yF - c.largo;
   const zT = c.z0 + c.alto;
   const zD = c.z0 + c.hMorro;
-  const yD = c.yF - c.ret;
+  const capo = c.capo ?? 0;
+  const yD = c.yF - capo - c.ret;
+  // Base del parabrisas: sobre el frontal en las cabinas adelantadas; tras el capó, más arriba, en las de morro.
+  const zB = capo > 0 ? c.z0 + c.alto * 0.55 : zD + 0.04;
   const yE = yD - c.incl;
   const zE = zT - 0.14;
   const pts: [number, number][] = [[yR, c.z0 + 0.25], [yR + 0.12, c.z0]];
@@ -810,15 +818,17 @@ const cabina = (g: THREE.Object3D, c: Cab) => {
     }
     if (yFin < c.yF - 0.1) pts.push([yFin, c.z0]);
   }
-  pts.push([c.yF - 0.06, c.z0], [c.yF, c.z0 + 0.06], [c.yF, zD - 0.05], [c.yF - 0.05, zD], [yD, zD + 0.04], [yE, zE],
-    [yE - 0.16, zT], [yR + 0.1, zT], [yR, zT - 0.1]);
+  pts.push([c.yF - 0.06, c.z0], [c.yF, c.z0 + 0.06], [c.yF, zD - 0.05], [c.yF - 0.05, zD]);
+  if (capo > 0) pts.push([c.yF - capo, zD + 0.08], [yD, zB]);
+  else pts.push([yD, zB]);
+  pts.push([yE, zE], [yE - 0.16, zT], [yR + 0.1, zT], [yR, zT - 0.1]);
   const cuerpo = camo();
   poner(g, perfil(pts, c.ancho, 0.07, 1.6), cuerpo, x, 0, 0);
   // El bisel ensancha el contorno del perfil 0,056 m: lo que va pegado al frontal o al parabrisas se adelanta eso.
   const fuera = 0.07 * 0.8 + 0.006;
   // Parabrisas: hojas sobre el plano inclinado, con su marco (la pintura asoma entre las hojas).
   const dy = yE - yD;
-  const dz = zE - (zD + 0.04);
+  const dz = zE - zB;
   const L = Math.hypot(dy, dz);
   const ang = Math.atan2(-dy, dz);
   const nY = dz / L;
@@ -827,21 +837,25 @@ const cabina = (g: THREE.Object3D, c: Cab) => {
   const util = c.ancho - 0.26;
   const wp = (util - 0.08 * (panos - 1)) / panos;
   const hp = (c.blindada ? 0.7 : 0.84) * L;
+  // Marco del parabrisas partido (pavonado), un pelo detrás de las hojas: el parteluz se ve entre las dos.
+  const mc = losa(g, oscuro(), util + 0.1, 0.025, hp + 0.1);
+  mc.position.set(x, (yD + yE) / 2 + nY * (fuera - 0.012), (zB + zE) / 2 + nZ * (fuera - 0.012));
+  mc.rotation.x = ang;
   for (let i = 0; i < panos; i++) {
     const px = x - util / 2 + wp / 2 + i * (wp + 0.08);
     const o = losa(g, vidrio(), wp, 0.03, hp);
-    o.position.set(px, (yD + yE) / 2 + nY * fuera, (zD + 0.04 + zE) / 2 + nZ * fuera);
+    o.position.set(px, (yD + yE) / 2 + nY * fuera, (zB + zE) / 2 + nZ * fuera);
     o.rotation.x = ang;
     // Limpiaparabrisas.
-    const base = V(px - wp * 0.1, yD + nY * (fuera + 0.02) - dy * 0.08, zD + 0.04 + nZ * (fuera + 0.02) + dz * 0.08);
+    const base = V(px - wp * 0.1, yD + nY * (fuera + 0.02) - dy * 0.08, zB + nZ * (fuera + 0.02) + dz * 0.08);
     barra(g, oscuro(), base, base.clone().add(V(wp * 0.3, dy * 0.55, dz * 0.55)), 0.008, 4);
   }
   // Ventanillas laterales (una por fila de puertas) y juntas de puertas.
-  const yAt = (z: number) => yD + ((z - zD - 0.04) / dz) * dy;
-  const zw0 = zD + 0.12;
+  const yAt = (z: number) => yD + ((z - zB) / dz) * dy;
+  const zw0 = zB + 0.08;
   const zw1 = zT - (c.blindada ? 0.3 : 0.2);
   const filas = c.filas ?? 1;
-  const largoPuerta = Math.min(1.05, (c.largo - c.ret - c.incl - 0.25) / filas);
+  const largoPuerta = Math.min(1.05, (c.largo - capo - c.ret - c.incl - 0.25) / filas);
   for (const s of [-1, 1]) {
     const xc = x + s * (c.ancho / 2 + 0.004);
     for (let f = 0; f < filas; f++) {
@@ -855,8 +869,12 @@ const cabina = (g: THREE.Object3D, c: Cab) => {
       const yJ = y1 - largoPuerta;
       caja(g, oscuro(), 0.014, 0.025, zw1 - c.z0 - 0.1, xc, yJ, c.z0 + 0.08);
       caja(g, acero(), 0.03, 0.14, 0.035, xc + s * 0.01, yJ + 0.2, zw0 - 0.18);
-      caja(g, oscuro(), 0.3, 0.5, 0.05, x + s * (c.ancho / 2 - 0.1), (yJ + y1) / 2, c.z0 - 0.38);
-      caja(g, oscuro(), 0.3, 0.5, 0.05, x + s * (c.ancho / 2 - 0.1), (yJ + y1) / 2, c.z0 - 0.75);
+      // Escalerilla de dos peldaños (chapa estriada entre dos largueros) y asidero junto a la puerta.
+      const yp = (yJ + y1) / 2;
+      const xp = x + s * (c.ancho / 2 - 0.12);
+      for (const dz2 of [0.36, 0.74]) caja(g, acero(), 0.3, 0.42, 0.035, xp, yp, c.z0 - dz2);
+      for (const dy2 of [-0.22, 0.22]) caja(g, oscuro(), 0.3, 0.025, 0.46, xp, yp + dy2, c.z0 - 0.78);
+      barra(g, acero(), V(xc + s * 0.05, yJ + 0.06, c.z0 + 0.05), V(xc + s * 0.05, yJ + 0.06, zw0 - 0.05), 0.014, 6);
       // Bandera en la primera puerta; número táctico debajo en los ejércitos que lo pintan.
       if (f === 0) {
         calco(g, texBandera(paisActual), 0.33, 0.22, xc + s * 0.006, (yJ + y1) / 2 + 0.05, zw0 - 0.35, s > 0 ? '+x' : '-x');
@@ -872,19 +890,36 @@ const cabina = (g: THREE.Object3D, c: Cab) => {
     barra(g, oscuro(), b, b.clone().add(V(0, 0, -0.3)), 0.016, 5);
     const esp = caja(g, oscuro(), 0.06, 0.1, 0.32, b.x + s * 0.03, b.y, b.z - 0.34);
     esp.rotation.z = s * 0.2;
+    caja(g, vidrio(), 0.008, 0.08, 0.24, b.x + s * 0.03, b.y - 0.055, b.z - 0.3);
+    const esp2 = caja(g, oscuro(), 0.05, 0.12, 0.14, b.x + s * 0.04, b.y, b.z - 0.52);
+    esp2.rotation.z = s * 0.35;
   }
+  // Visera parasol y ventana trasera.
+  if (c.visera !== false) {
+    const vis = poner(g, memo(`visera${c.ancho}`, () => conAO(new THREE.BoxGeometry(c.ancho - 0.12, 0.32, 0.03), false)), camo(), x, yE + 0.06, zT - 0.03);
+    vis.rotation.x = -0.12;
+  }
+  caja(g, oscuro(), c.ancho * 0.44, 0.02, 0.34, x, yR - 0.012, zT - 0.57);
+  caja(g, vidrio(), c.ancho * 0.4, 0.02, 0.3, x, yR - 0.02, zT - 0.55);
   // Frontal: parachoques, faros con aro, rejilla, luces de gálibo.
   cajaS(g, oscuro(), c.ancho + 0.06, 0.26, 0.3, x, c.yF + 0.1, c.z0 - 0.12, 1.0, 0.2);
   const yFr = c.yF + fuera;
   if (c.faros !== false) for (const s of [-1, 1]) {
     poner(g, geoCilY(0.12, 0.08, 14), oscuro(), x + s * (c.ancho / 2 - 0.3), yFr, c.z0 + 0.38);
-    poner(g, geoCilY(0.085, 0.08, 14), luz('#FFF2D0'), x + s * (c.ancho / 2 - 0.3), yFr + 0.02, c.z0 + 0.38);
-    poner(g, geoCilY(0.04, 0.05, 8), luz('#FFB04A'), x + s * (c.ancho / 2 - 0.1), yFr, c.z0 + 0.38);
+    const xF = x + s * (c.ancho / 2 - 0.3);
+    poner(g, geoCilY(0.085, 0.04, 14), luz('#FFF2D0'), xF, yFr + 0.045, c.z0 + 0.38);
+    poner(g, geoCilY(0.09, 0.012, 14), vidrio(), xF, yFr + 0.07, c.z0 + 0.38);
+    if (c.rejas !== false) {
+      for (const dx of [-0.06, 0, 0.06]) caja(g, oscuro(), 0.012, 0.012, 0.24, xF + dx, yFr + 0.09, c.z0 + 0.26);
+      caja(g, oscuro(), 0.24, 0.012, 0.012, xF, yFr + 0.09, c.z0 + 0.375);
+    }
+    caja(g, luz('#FFB04A'), 0.1, 0.03, 0.06, x + s * (c.ancho / 2 - 0.08), yFr, c.z0 + 0.35);
   }
   if (c.rejilla !== false) {
     const wr = Math.min(1.3, c.ancho * 0.5);
-    caja(g, rejilla(), wr, 0.04, c.hMorro * 0.5, x, yFr - 0.015, c.z0 + c.hMorro * 0.28);
-    caja(g, oscuro(), wr + 0.08, 0.05, 0.05, x, yFr - 0.01, c.z0 + c.hMorro * 0.78);
+    const hr = capo > 0 ? c.hMorro * 0.72 : c.hMorro * 0.5;
+    caja(g, rejilla(), wr, 0.04, hr, x, yFr - 0.015, c.z0 + (capo > 0 ? 0.12 : c.hMorro * 0.28));
+    caja(g, oscuro(), wr + 0.08, 0.05, 0.05, x, yFr - 0.01, c.z0 + (capo > 0 ? 0.12 + hr : c.hMorro * 0.78));
   }
   // Ganchos de remolque.
   for (const s of [-1, 1]) cilindro(g, oscuro(), 0.05, 0.05, 0.16, x + s * c.ancho * 0.28, c.yF + 0.18, c.z0 - 0.08, 8);
@@ -1149,9 +1184,16 @@ const fundir = (raiz: THREE.Group) => {
   const inv = raiz.matrixWorld.clone().invert();
   const porMat = new Map<THREE.Material, THREE.BufferGeometry[]>();
   const m4 = new THREE.Matrix4();
+  // Los rotores y hélices (userData.rotor) se funden aparte, cada uno en su pivote, para que la capa pueda girarlos.
+  const rotores: THREE.Object3D[] = [];
+  raiz.traverse((o) => { if (o !== raiz && o.userData.rotor) rotores.push(o); });
+  const enRotor = (o: THREE.Object3D) => {
+    for (let q: THREE.Object3D | null = o; q && q !== raiz; q = q.parent) if (q.userData.rotor) return true;
+    return false;
+  };
   raiz.traverse((o) => {
     const m = o as THREE.Mesh;
-    if (!m.isMesh) return;
+    if (!m.isMesh || enRotor(m)) return;
     const x = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone();
     x.clearGroups();
     if (!x.getAttribute('uv')) x.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(x.getAttribute('position').count * 2), 2));
@@ -1179,6 +1221,16 @@ const fundir = (raiz: THREE.Group) => {
     malla.receiveShadow = !mm.userData.aditivo;
     if (mm.userData.aditivo) malla.name = 'llama';
     g.add(malla);
+  }
+  for (const r of rotores) {
+    // Pivote con la posición y la orientación del rotor (su eje de giro es la z local) y, dentro, el rotor fundido.
+    const piv = new THREE.Group();
+    m4.multiplyMatrices(inv, r.matrixWorld).decompose(piv.position, piv.quaternion, piv.scale);
+    const giro = fundir(r as THREE.Group);
+    giro.name = 'rotor';
+    giro.userData.rotor = r.userData.rotor;
+    piv.add(giro);
+    g.add(piv);
   }
   return g;
 };
@@ -1528,6 +1580,9 @@ const rotor = (g: THREE.Object3D, o: Rotor) => {
   r.position.set(x, o.y, o.z);
   if (o.eje === 'x') r.rotation.set(0, (x >= 0 ? 1 : -1) * (Math.PI / 2 - (o.cant ?? 0)), 0);
   if (o.eje === 'y') r.rotation.x = -Math.PI / 2;
+  // Velocidad de giro para la capa del mapa (rad/s, lenta a propósito: a 30 imágenes por segundo un rotor real
+  // de 5 vueltas por segundo parecería quieto o girando al revés). Sentido alterno según el eje.
+  r.userData.rotor = {vel: (o.eje === 'x' ? 14 : o.eje === 'y' ? 18 : 7) * ((o.giro ?? 0.35) > 0.6 ? -1 : 1)};
   g.add(r);
   const cubo = o.cubo ?? Math.max(0.04, o.R * 0.055);
   const pala = geoPala(o.r0 ?? cubo * 1.5, o.R, o.c, o.e ?? Math.max(0.025, o.c * 0.13), o.flecha ?? 0.3);
@@ -2745,7 +2800,10 @@ const orugas = (g: THREE.Object3D, o: Orugas) => {
     const aR = o.ancho * 0.4;
     for (const [y, z, r] of o.ruedas) for (const d of [-1, 1]) {
       const xp = x + d * o.ancho * 0.25;
-      poner(g, geoCilX(r, aR, 18), goma(), xp, y, z);
+      // Banda de goma (anillo: deja ver el plato) y plato abombado del color del vehículo.
+      poner(g, memo(`banda${r}|${aR}`, () => conAO(new THREE.LatheGeometry([[-aR / 2, r * 0.74], [-aR / 2, r * 0.95], [-aR / 2 + 0.03, r],
+        [aR / 2 - 0.03, r], [aR / 2, r * 0.95], [aR / 2, r * 0.74]].map(([yy, rr]) => new THREE.Vector2(rr, yy)), 22).rotateZ(Math.PI / 2), false)),
+      goma(), xp, y, z);
       const pl = poner(g, disco(r, aR), camo(), xp, y, z);
       pl.rotation.z = d * s > 0 ? -Math.PI / 2 : Math.PI / 2;
     }
@@ -2792,32 +2850,62 @@ const cascoOrugas = (g: THREE.Object3D, bajo: [number, number][], alto: [number,
   }
 };
 
-type Paquete = {y: number; z: number; ang: number; cols: number; filas: number; L: number; lado: number; redondo?: boolean; x?: number};
+type Paquete = {y: number; z: number; ang: number; cols: number; filas: number; L: number; lado: number; redondo?: boolean; x?: number;
+  /** Alto de cada celda (contenedores rectangulares; por defecto, `lado`). */
+  alto?: number;
+  /** Columnas por módulo: los módulos van separados por un hueco (SAMP/T: dos módulos de 2 × 2). */
+  modulo?: number;
+  /** Cajón cerrado alrededor de los contenedores (KM-SAM): solo se ven las tapas. */
+  cerrado?: boolean;
+  /** Color de las tapas de las bocas. */
+  tapas?: string};
 /**
- * Paquete de contenedores izado en su brazo (pivote en (x, y, z), ángulo `ang` sobre la horizontal hacia atrás si
- * es mayor que π/2): `cols` × `filas` contenedores redondos o cuadrados de lado `lado` y largo `L`, marcos de pletina,
- * vigas del erector y las tapas de las bocas.
+ * Paquete de contenedores izado en su brazo (pivote en (x, y, z), ángulo `ang` sobre la horizontal; mayor que π/2,
+ * inclinado hacia atrás): `cols` × `filas` contenedores redondos, cuadrados o rectangulares de `lado` × `alto` y largo
+ * `L`, en uno o varios módulos, con marcos de pletina o cajón cerrado, vigas del erector y las tapas de las bocas.
  */
 const paquete = (g: THREE.Object3D, p: Paquete) => {
   const b = brazo(g, p.y, p.z, p.ang);
   if (p.x) b.position.x = p.x, b.updateMatrix();
   const m = pinturaContenedor();
-  const W = p.cols * p.lado;
-  const H = p.filas * p.lado;
-  const bocas = texBocas(1, 1, '#8B8670');
+  const h = p.alto ?? p.lado;
+  const mod = p.modulo ?? p.cols;
+  const hueco = 0.32;
+  const nMod = Math.ceil(p.cols / mod);
+  const W = p.cols * p.lado + (nMod - 1) * hueco;
+  const H = p.filas * h;
+  const bocas = texBocas(1, 1, p.tapas ?? '#8B8670');
+  const xCol = (i: number) => -W / 2 + p.lado * (i + 0.5) + Math.floor(i / mod) * hueco;
   for (let i = 0; i < p.cols; i++) for (let j = 0; j < p.filas; j++) {
-    const x = (i - (p.cols - 1) / 2) * p.lado;
-    const z = 0.12 + (j + 0.5) * p.lado;
-    if (p.redondo) contenedor(b, m, p.lado * 0.46, p.L, 3, x, z, 18);
-    else {
-      cajaS(b, m, p.lado * 0.95, p.L, p.lado * 0.95, x, p.L / 2, z - p.lado * 0.475, 0, 0.06);
-      calco(b, bocas, p.lado * 0.86, p.lado * 0.86, x, p.L + 0.004, z, '+y');
+    const x = xCol(i);
+    const z = 0.12 + (j + 0.5) * h;
+    if (p.redondo) {
+      if (!p.cerrado) contenedor(b, m, p.lado * 0.46, p.L, 3, x, z, 18);
+      else poner(b, memo(`tapaR${p.lado}`, () => conAO(new THREE.CircleGeometry(p.lado * 0.4, 20).rotateX(-Math.PI / 2), false)),
+        std(p.tapas ?? '#8B8670', 0.7), x, p.L + 0.012, z);
+    } else {
+      if (!p.cerrado) cajaS(b, m, p.lado * 0.94, p.L, h * 0.94, x, p.L / 2, z - h * 0.47, 0, 0.06);
+      calco(b, bocas, p.lado * 0.84, h * 0.84, x, p.L + 0.006, z, '+y');
     }
   }
-  for (const y of [p.L * 0.12, p.L * 0.5, p.L * 0.88]) {
-    caja(b, camo(), W + 0.12, 0.14, 0.07, 0, y, H + 0.12);
-    caja(b, camo(), W + 0.12, 0.14, 0.07, 0, y, 0.05);
-    for (const s of [-1, 1]) caja(b, camo(), 0.07, 0.14, H + 0.1, s * (W / 2 + 0.04), y, 0.06);
+  if (p.cerrado) {
+    // Cajón con nervios horizontales y la cara superior a ras de las tapas.
+    cajaS(b, m, W + 0.1, p.L, H + 0.1, 0, p.L / 2, 0.07, 0, 0.03);
+    for (let y = 0.4; y < p.L - 0.2; y += 0.9) {
+      caja(b, m, W + 0.16, 0.08, 0.05, 0, y, H + 0.16);
+      for (const s of [-1, 1]) caja(b, m, 0.05, 0.08, H + 0.1, s * (W / 2 + 0.07), y, 0.07);
+    }
+  } else {
+    for (const y of [p.L * 0.12, p.L * 0.5, p.L * 0.88]) {
+      for (let k = 0; k < nMod; k++) {
+        const x0 = xCol(k * mod) - p.lado / 2;
+        const x1 = xCol(Math.min(p.cols, (k + 1) * mod) - 1) + p.lado / 2;
+        const wm = x1 - x0;
+        caja(b, camo(), wm + 0.12, 0.14, 0.07, (x0 + x1) / 2, y, H + 0.12);
+        caja(b, camo(), wm + 0.12, 0.14, 0.07, (x0 + x1) / 2, y, 0.05);
+        for (const s of [x0 - 0.04, x1 + 0.04]) caja(b, camo(), 0.07, 0.14, H + 0.1, s, y, 0.06);
+      }
+    }
   }
   vigasErector(b, p.L + 0.2, Math.max(0.3, W / 2 - 0.15), -0.12, 0.24);
   return b;
@@ -2916,34 +3004,63 @@ const tor = () => {
   const g = new THREE.Group();
   orugas(g, {x: 1.25, ancho: 0.5, ruedas: [-2.4, -1.45, -0.5, 0.45, 1.4, 2.35].map((y) => [y, 0.36, 0.33] as [number, number, number]),
     motriz: [3.3, 0.72, 0.32], tensora: [-3.3, 0.62, 0.3], rodillos: [[-1.9, 1.05, 0.1], [0, 1.08, 0.1], [1.9, 1.08, 0.1]]});
-  cascoOrugas(g, [[-3.6, 0.5], [3.5, 0.5], [3.8, 0.9], [3.8, 1.25], [-3.6, 1.25]], [[-3.75, 1.15], [3.65, 1.15], [3.8, 1.45],
-    [3.1, 1.85], [-3.75, 1.85]], 2.1, 3.3, 3.75, 1.45);
-  // Torre: cajón con el frente inclinado y las tapas de los misiles en el techo.
+  // Casco GM-355: proa en cuña con el glacis inclinado, techo plano, guardabarros sobre las orugas.
+  cascoOrugas(g, [[-3.6, 0.5], [3.3, 0.5], [3.8, 0.95], [3.8, 1.25], [-3.6, 1.25]], [[-3.75, 1.15], [3.75, 1.15], [3.85, 1.35],
+    [3.05, 1.82], [-3.7, 1.82], [-3.8, 1.6]], 2.1, 3.3, 3.8, 1.38);
+  // Escotillas del conductor y del jefe de vehículo en el glacis, con sus periscopios; rejilla del motor detrás.
+  for (const [x, r] of [[-0.75, 0.3], [0.55, 0.26]] as [number, number][]) {
+    cilindro(g, camo(), r, r * 0.95, 0.08, x, 2.65, 1.78, 18);
+    cilindro(g, camo(), r * 0.85, r * 0.8, 0.06, x, 2.65, 1.86, 18);
+    for (const dx of [-0.12, 0.12]) cajaS(g, vidrio(), 0.14, 0.06, 0.08, x + dx, 2.65 + r * 0.9, 1.78, 0, 0.2);
+  }
+  caja(g, rejilla(), 2.2, 0.9, 0.03, 0, -3.15, 1.82);
+  for (const s of [-1, 1]) {
+    cajaS(g, camo(), 0.4, 1.2, 0.35, s * 1.42, -2.8, 1.82, 0, 0.15);
+    // Faldones de goma sobre el ramal superior de la oruga.
+    caja(g, std('#232422', 0.9), 0.04, 6.8, 0.32, s * 1.66, -0.05, 0.9);
+  }
+  // Torre: cuerpo de perfil achaflanado algo retrasado.
   const t = new THREE.Group();
-  t.position.set(0, -0.6, 1.85);
+  t.position.set(0, -0.7, 1.82);
   t.rotation.z = -0.2;
   g.add(t);
-  poner(t, perfil([[-1.5, 0], [1.25, 0], [1.6, 0.5], [1.4, 1.55], [-1.5, 1.55]], 2.6, 0.08, 0), camo(), 0, 0, 0);
-  poner(t, memo('torTapas', () => conAO(new THREE.PlaneGeometry(1.7, 1.0), false)), calcoMat(texBocas(4, 2, '#5E6345')), 0, -0.25, 1.556);
-  // Radar de seguimiento de barrido electrónico en el frente inclinado de la torre.
+  poner(t, perfil([[-1.75, 0], [1.3, 0], [1.75, 0.5], [1.75, 0.95], [1.45, 1.6], [-1.55, 1.6], [-1.75, 1.4]], 2.7, 0.08, 0), camo(), 0, 0, 0);
+  // Radar de seguimiento de fase en el frente: carcasa inclinada con la cara de elementos y, a su lado, el
+  // seguidor de televisión en su cajón acristalado.
   const rs = new THREE.Group();
-  rs.position.set(0, 1.62, 1.05);
-  rs.rotation.x = -0.19;
+  rs.position.set(0.15, 1.95, 1.0);
+  rs.rotation.x = -0.4;
   t.add(rs);
-  caraRadar(rs, 'torS', 1.3, 0.8, '#7E8270');
-  // Radar de exploración desplegado sobre la trasera del techo: soporte, bisagra y antena plana inclinada hacia atrás.
-  for (const s of [-1, 1]) cajaS(t, camo(), 0.18, 0.5, 0.45, s * 0.9, -1.05, 1.55, 0, 0.15);
-  poner(t, geoCilX(0.1, 2.0, 12), oscuro(), 0, -1.05, 1.9);
+  caraRadar(rs, 'torS', 1.45, 0.95, '#7E8270');
+  cajaS(t, camo(), 0.42, 0.55, 0.4, -1.05, 1.75, 0.8, 0, 0.15);
+  caja(t, vidrio(), 0.3, 0.02, 0.22, -1.05, 2.03, 0.9);
+  // Dos módulos verticales de cuatro misiles bajo las tapas del techo (ocho escotillas con sus bisagras).
+  for (const x of [-0.5, 0.5]) {
+    cajaS(t, camo(), 0.9, 1.6, 0.1, x, 0.05, 1.6, 0, 0.1);
+    for (const dx of [-0.22, 0.22]) for (const yy of [-0.35, 0.45]) {
+      cajaS(t, camo(), 0.4, 0.74, 0.05, x + dx, yy, 1.7, 0, 0.2);
+      caja(t, oscuro(), 0.32, 0.05, 0.05, x + dx, yy - 0.37, 1.7);
+    }
+  }
+  // Radar de exploración desplegado en la trasera del techo: horquilla, eje y antena plana inclinada atrás.
+  for (const s of [-1, 1]) {
+    cajaS(t, camo(), 0.2, 0.45, 0.55, s * 1.05, -1.25, 1.6, 0, 0.15);
+    barra(t, camo(), V(s * 1.05, -1.25, 2.1), V(s * 1.05, -1.4, 2.55), 0.07, 8);
+  }
+  poner(t, geoCilX(0.08, 2.2, 12), oscuro(), 0, -1.4, 2.55);
   const ra = new THREE.Group();
-  ra.position.set(0, -1.05, 2.4);
-  ra.rotation.x = -0.32;
+  ra.position.set(0, -1.4, 3.05);
+  ra.rotation.x = -0.35;
   t.add(ra);
-  caraRadar(ra, 'torE', 2.8, 0.9, '#85897A');
-  // Escotilla del jefe de vehículo.
-  cilindro(t, camo(), 0.3, 0.28, 0.08, -0.85, 0.7, 1.55, 16);
-  // Equipos a los costados de la torre (antenas de mando y optrónica).
-  for (const s of [-1, 1]) cajaS(t, camo(), 0.25, 1.4, 0.6, s * 1.42, 0.0, 0.5, 0, 0.15);
-  cajaS(t, camo(), 0.5, 0.4, 0.35, 1.0, 1.0, 1.55, 0, 0.15);
+  caraRadar(ra, 'torE', 2.9, 0.95, '#85897A');
+  for (const x of [-1.0, 0, 1.0]) cajaS(ra, camo(), 0.12, 0.2, 0.95, x, -0.42, -0.5, 0, 0.2);
+  // Armarios a los costados de la torre, antenas de mando y del IFF.
+  for (const s of [-1, 1]) {
+    cajaS(t, camo(), 0.25, 1.6, 0.7, s * 1.42, 0.1, 0.5, 0, 0.15);
+    for (const k of [0.3, 0.75]) caja(t, acero(), 0.03, 0.12, 0.04, s * 1.555, -0.4 + k, 0.85);
+  }
+  barra(t, oscuro(), V(1.2, -1.6, 1.6), V(1.25, -1.7, 3.1), 0.012, 4);
+  cilindro(t, camo(), 0.12, 0.1, 0.35, -1.2, -1.6, 1.6, 10);
   return normalizar(g, {tipo: 'defensa'});
 };
 
@@ -3009,12 +3126,13 @@ const akash = () => {
 };
 
 /**
- * NASAMS (Kongsberg / Raytheon): lanzador LCHR de seis AMRAAM en contenedores cuadrados (2 × 3), girado y elevado,
- * aquí sobre camión 6×6 (los noruegos van en Scania; muchos son remolcados). ≈ 9 × 2,55 m (estimado).
+ * NASAMS (Kongsberg / Raytheon): lanzador LCHR de seis AMRAAM en contenedores cuadrados (2 × 3) sobre una corona
+ * giratoria, poco elevado (≈ 30°), aquí sobre camión 6×6 de cabina adelantada tipo Scania (los noruegos; muchos son
+ * remolcados). ≈ 9 × 2,55 m (estimado).
  */
 const nasams = () => {
   const g = new THREE.Group();
-  const zb = camion(g, 4.6, [3.4, -1.6, -2.95], 0.6, 2.55, {hMorro: 1.15, ret: 0.9, incl: 0.25, largo: 2.6});
+  const zb = camion(g, 4.6, [3.4, -1.6, -2.95], 0.58, 2.55, {largo: 2.2, alto: 2.0, hMorro: 1.15, ret: 0.15, incl: 0.2});
   const zc = zb + 0.57;
   plataforma(g, 2.5, -4.1, 1.6, zb + 0.35);
   modulo(g, 2.3, 0.9, 1.0, 0, 1.1, zc);
@@ -3024,73 +3142,72 @@ const nasams = () => {
   g.add(t);
   cilindro(t, camo(), 0.85, 0.8, 0.3, 0, 0, 0, 24);
   cajaS(t, camo(), 1.6, 1.4, 0.5, 0, 0, 0.3, 0, 0.12);
-  const b = paquete(t, {y: -1.6, z: 0.85, ang: 0.5, cols: 3, filas: 2, L: 4.0, lado: 0.56});
+  const b = paquete(t, {y: -1.6, z: 0.85, ang: 0.5, cols: 3, filas: 2, L: 4.0, lado: 0.56, alto: 0.5, tapas: '#7E7B66'});
   izado(t, b, 0.55, 0.6, 0.8, 1.5);
   for (const s of [-1, 1]) gato(g, s * 1.42, -3.7, zb + 0.3, s * 0.15);
   return normalizar(g, {tipo: 'defensa'});
 };
 
 /**
- * IRIS-T SLM (Diehl): lanzador de ocho misiles IRIS-T SL en contenedores (2 × 4) izados casi en vertical sobre un
- * camión MAN HX 8×8 (≈ 10,5 × 2,55 m; cotas del lanzador estimadas por fotografía).
+ * IRIS-T SLM (Diehl): lanzador de ocho misiles IRIS-T SL en contenedores cuadrados delgados (2 × 4), de pie en un
+ * bastidor abierto sobre camión MAN HX 8×8 de cabina alta adelantada (≈ 10,5 × 2,55 m; cotas estimadas por fotografía).
  */
 const irisT = () => {
   const g = new THREE.Group();
-  const zb = camion(g, 5.3, [4.0, 2.5, -1.9, -3.3], 0.62, 2.55, {hMorro: 1.15, ret: 0.5, incl: 0.35, largo: 2.4, filas: 1});
+  const zb = camion(g, 5.3, [4.0, 2.5, -1.9, -3.3], 0.62, 2.55, {largo: 2.4, alto: 2.05, hMorro: 1.2, ret: 0.3, incl: 0.32});
   const zc = zb + 0.57;
   plataforma(g, 2.5, -4.8, 2.6, zb + 0.35);
   modulo(g, 2.3, 1.2, 1.2, 0, 2.0, zc);
-  const b = paquete(g, {y: -4.6, z: zc + 0.2, ang: 1.45, cols: 4, filas: 2, L: 3.6, lado: 0.42, redondo: true});
-  izado(g, b, 0.6, -1.4, zc + 0.05, 1.4);
+  modulo(g, 1.0, 1.6, 0.9, 0.7, -0.2, zc);
+  const b = paquete(g, {y: -4.6, z: zc + 0.2, ang: Math.PI / 2, cols: 4, filas: 2, L: 3.6, lado: 0.36, tapas: '#9A9682'});
+  izado(g, b, 0.5, -2.0, zc + 0.05, 1.4);
   for (const s of [-1, 1]) gato(g, s * 1.42, -4.3, zb + 0.3, s * 0.15);
   return normalizar(g, {tipo: 'defensa'});
 };
 
 /**
- * SAMP/T (Eurosam): lanzador MLT de ocho Aster 30 en dos módulos de cuatro contenedores, izados en vertical sobre camión
- * 8×8 (Astra / Renault Kerax; ≈ 11 × 2,55 m, estimado).
+ * SAMP/T (Eurosam): lanzador MLT de ocho Aster 30 en dos módulos separados de cuatro contenedores redondos (2 × 2),
+ * izados en vertical sobre camión Astra 8×8 de morro (capó delante de la cabina); ≈ 11 × 2,55 m (estimado).
  */
 const sampt = () => {
   const g = new THREE.Group();
-  const zb = camion(g, 5.6, [4.3, 2.8, -2.0, -3.4], 0.62, 2.55, {hMorro: 1.0, ret: 0.25, incl: 0.4, largo: 2.3});
+  const zb = camion(g, 5.9, [4.0, 2.6, -2.0, -3.4], 0.62, 2.55, {largo: 3.3, capo: 1.25, alto: 1.9, hMorro: 1.0, ret: 0.15, incl: 0.4});
   const zc = zb + 0.57;
-  plataforma(g, 2.5, -5.1, 2.9, zb + 0.35);
-  modulo(g, 2.4, 1.3, 1.35, 0, 2.15, zc);
-  const b = paquete(g, {y: -4.9, z: zc + 0.25, ang: Math.PI / 2, cols: 4, filas: 2, L: 5.6, lado: 0.5, redondo: true});
-  // Cajón del módulo: chapas laterales y superior que cierran los contenedores.
-  for (const s of [-1, 1]) cajaS(b, pinturaContenedor(), 0.06, 5.4, 1.08, s * 1.05, 2.8, 0.06, 0, 0.1);
-  izado(g, b, 0.75, -1.6, zc + 0.05, 2.0);
-  for (const s of [-1, 1]) gato(g, s * 1.42, -4.6, zb + 0.3, s * 0.15);
+  plataforma(g, 2.5, -5.1, 1.7, zb + 0.35);
+  modulo(g, 2.4, 1.0, 1.35, 0, 1.15, zc);
+  const b = paquete(g, {y: -4.9, z: zc + 0.25, ang: Math.PI / 2, cols: 4, filas: 2, L: 5.8, lado: 0.5, redondo: true, modulo: 2});
+  izado(g, b, 0.9, -1.8, zc + 0.05, 2.0);
+  for (const s of [-1, 1]) for (const y of [-4.6, 0.6]) gato(g, s * 1.42, y, zb + 0.3, s * 0.15);
   return normalizar(g, {tipo: 'defensa'});
 };
 
 /**
- * David's Sling / Honda de David (Rafael / Raytheon): lanzador de doce interceptores Stunner en contenedores cuadrados
- * (2 × 6), elevado sobre camión 6×6 (≈ 10 × 2,55 m; cotas estimadas por fotografía).
+ * David's Sling / Honda de David (Rafael / Raytheon): lanzador de doce Stunner en contenedores rectangulares estrechos
+ * (2 × 6), izado a ≈ 70° sobre camión MAN TGS 8×8 de cabina alta y redondeada (≈ 10 × 2,55 m; estimado por fotografía).
  */
 const hondaDavid = () => {
   const g = new THREE.Group();
-  const zb = camion(g, 5.0, [3.8, -1.7, -3.1], 0.6, 2.55, {hMorro: 1.05, ret: 0.3, incl: 0.3, largo: 2.3});
+  const zb = camion(g, 5.2, [3.9, 2.5, -1.8, -3.2], 0.6, 2.55, {largo: 2.3, alto: 2.15, hMorro: 1.25, ret: 0.15, incl: 0.55});
   const zc = zb + 0.57;
-  plataforma(g, 2.5, -4.6, 2.2, zb + 0.35);
-  modulo(g, 2.3, 1.0, 1.1, 0, 1.6, zc);
-  const b = paquete(g, {y: -4.5, z: zc + 0.2, ang: 1.15, cols: 6, filas: 2, L: 4.6, lado: 0.38});
+  plataforma(g, 2.5, -4.6, 2.4, zb + 0.35);
+  modulo(g, 2.3, 1.0, 1.1, 0, 1.8, zc);
+  const b = paquete(g, {y: -4.5, z: zc + 0.2, ang: 1.2, cols: 6, filas: 2, L: 4.6, lado: 0.34, alto: 0.44, tapas: '#B4AE95'});
   izado(g, b, 0.75, -1.4, zc + 0.05, 1.8);
   for (const s of [-1, 1]) gato(g, s * 1.42, -4.2, zb + 0.3, s * 0.15);
   return normalizar(g, {tipo: 'defensa'});
 };
 
 /**
- * Bavar-373 (Irán): lanzador de cuatro misiles Sayyad-4 en contenedores cuadrados (2 × 2) de ≈ 0,8 m de lado, izados
- * en vertical sobre camión 8×8 (cotas estimadas por las fotografías publicadas por Irán).
+ * Bavar-373 (Irán): lanzador de cuatro Sayyad-4 en contenedores cuadrados grandes (2 × 2, ≈ 0,85 m de lado) izados en
+ * vertical sobre camión 8×8 de cabina adelantada cuadrada (cotas estimadas por las fotografías publicadas por Irán).
  */
 const bavar = () => {
   const g = new THREE.Group();
-  const zb = camion(g, 5.8, [4.5, 3.0, -2.2, -3.6], 0.64, 2.6, {hMorro: 1.1, ret: 0.1, incl: 0.15, largo: 2.1});
+  const zb = camion(g, 5.8, [4.5, 3.0, -2.2, -3.6], 0.64, 2.6, {largo: 2.1, alto: 1.95, hMorro: 1.2, ret: 0.05, incl: 0.12, blindada: true});
   const zc = zb + 0.57;
   plataforma(g, 2.55, -5.3, 3.3, zb + 0.35);
   modulo(g, 2.4, 1.6, 1.4, 0, 2.3, zc);
-  const b = paquete(g, {y: -5.1, z: zc + 0.25, ang: Math.PI / 2, cols: 2, filas: 2, L: 7.4, lado: 0.82});
+  const b = paquete(g, {y: -5.1, z: zc + 0.25, ang: Math.PI / 2, cols: 2, filas: 2, L: 7.4, lado: 0.85, tapas: '#A59874'});
   izado(g, b, 0.6, -1.6, zc + 0.05, 2.4);
   for (const s of [-1, 1]) {
     gato(g, s * 1.45, -4.8, zb + 0.3, s * 0.15);
@@ -3100,66 +3217,66 @@ const bavar = () => {
 };
 
 /**
- * Khordad-15 (Irán): TELAR con cuatro misiles Sayyad-3 en contenedores cuadrados (2 × 2) elevados en ángulo y el radar
- * de barrido electrónico plegado tras la cabina, sobre camión 6×6 (cotas estimadas por fotografía).
+ * Khordad-15 (Irán): TELAR con su radar de barrido electrónico de pie tras la cabina y cuatro Sayyad-3 en contenedores
+ * cuadrados (2 × 2) que se izan inclinados hacia atrás desde el pivote delantero, sobre camión 6×6 de morro (cotas
+ * estimadas por fotografía).
  */
 const khordad = () => {
   const g = new THREE.Group();
-  const zb = camion(g, 5.2, [4.0, -1.8, -3.2], 0.62, 2.55, {hMorro: 1.1, ret: 0.1, incl: 0.15, largo: 2.1});
+  const zb = camion(g, 5.6, [4.2, -1.6, -3.0], 0.62, 2.55, {largo: 3.2, capo: 1.35, alto: 1.9, hMorro: 1.05, ret: 0.1, incl: 0.3});
   const zc = zb + 0.57;
-  plataforma(g, 2.5, -4.9, 2.8, zb + 0.35);
+  plataforma(g, 2.5, -4.6, 1.95, zb + 0.35);
+  // Radar del TELAR: mástil corto y antena plana grande, de pie, mirando adelante.
+  cajaS(g, camo(), 1.4, 0.7, 0.5, 0, 1.6, zc, 0, 0.1);
   const r = new THREE.Group();
-  r.position.set(0, 2.2, zc + 0.3);
-  r.rotation.x = -0.35;
+  r.position.set(0, 1.75, zc + 1.95);
+  r.rotation.x = -0.18;
   g.add(r);
-  cajaS(g, camo(), 1.2, 0.8, 0.4, 0, 2.2, zc, 0, 0.1);
-  const ra = new THREE.Group();
-  ra.position.set(0, 0.0, 1.3);
-  r.add(ra);
-  caraRadar(ra, 'khordad', 2.1, 1.1, '#A9A084');
-  const b = paquete(g, {y: -4.7, z: zc + 0.25, ang: 0.85, cols: 2, filas: 2, L: 6.2, lado: 0.62});
-  izado(g, b, 0.55, -1.6, zc + 0.05, 2.0);
-  for (const s of [-1, 1]) gato(g, s * 1.42, -4.4, zb + 0.3, s * 0.15);
+  caraRadar(r, 'khordad', 2.3, 1.5, '#A9A084');
+  cilindro(g, camo(), 0.18, 0.16, 0.9, 0, 1.55, zc + 0.5, 12);
+  const b = paquete(g, {y: 0.8, z: zc + 0.25, ang: Math.PI - 0.95, cols: 2, filas: 2, L: 6.0, lado: 0.62, tapas: '#9C9478'});
+  izado(g, b, 0.55, -2.4, zc + 0.05, 2.2);
+  for (const s of [-1, 1]) gato(g, s * 1.42, -4.3, zb + 0.3, s * 0.15);
   return normalizar(g, {tipo: 'defensa'});
 };
 
 /**
- * KM-SAM / Cheongung (LIG Nex1 / Hanwha): lanzador vertical de ocho misiles (2 × 4) en contenedores redondos sobre camión
- * 8×8 (≈ 10,5 × 2,55 m; cotas estimadas por fotografía).
+ * KM-SAM / Cheongung (LIG Nex1 / Hanwha): lanzador vertical de ocho misiles en un cajón cerrado (2 × 4, solo se ven
+ * las tapas redondas) sobre camión 8×8 de cabina adelantada (≈ 10,5 × 2,55 m; cotas estimadas por fotografía).
  */
 const kmsam = () => {
   const g = new THREE.Group();
-  const zb = camion(g, 5.4, [4.1, 2.6, -1.9, -3.3], 0.62, 2.55, {hMorro: 1.1, ret: 0.4, incl: 0.32, largo: 2.5, filas: 1});
+  const zb = camion(g, 5.4, [4.1, 2.6, -1.9, -3.3], 0.62, 2.55, {largo: 2.5, alto: 1.9, hMorro: 1.05, ret: 0.35, incl: 0.38, filas: 1});
   const zc = zb + 0.57;
   plataforma(g, 2.5, -4.9, 2.6, zb + 0.35);
   modulo(g, 2.3, 1.1, 1.25, 0, 2.0, zc);
-  const b = paquete(g, {y: -4.7, z: zc + 0.25, ang: Math.PI / 2, cols: 4, filas: 2, L: 4.8, lado: 0.46, redondo: true});
-  cajaS(b, pinturaContenedor(), 2.0, 4.6, 0.06, 0, 2.4, 1.06, 0, 0.1);
+  const b = paquete(g, {y: -4.7, z: zc + 0.25, ang: Math.PI / 2, cols: 4, filas: 2, L: 4.9, lado: 0.5, redondo: true, cerrado: true,
+    tapas: '#CFC9B2'});
   izado(g, b, 0.7, -1.5, zc + 0.05, 1.8);
   for (const s of [-1, 1]) gato(g, s * 1.42, -4.4, zb + 0.3, s * 0.15);
   return normalizar(g, {tipo: 'defensa'});
 };
 
 /**
- * Sky Bow III / Tien Kung III (NCSIST, Taiwán): lanzador de cuatro misiles en contenedores cuadrados (2 × 2) elevados,
- * sobre camión 6×6 (cotas estimadas por fotografías de desfiles).
+ * Sky Bow III / Tien Kung III (NCSIST, Taiwán): lanzador de cuatro contenedores rectangulares altos en una sola fila
+ * (1 × 4), elevado ≈ 45°, sobre camión pesado 6×6 de morro largo (cotas estimadas por fotografías de desfiles).
  */
 const tienKung = () => {
   const g = new THREE.Group();
-  const zb = camion(g, 5.0, [3.8, -1.7, -3.1], 0.6, 2.55, {hMorro: 1.15, ret: 0.8, incl: 0.25, largo: 2.6});
+  const zb = camion(g, 5.5, [3.9, -1.7, -3.1], 0.62, 2.55, {largo: 3.4, capo: 1.6, alto: 1.85, hMorro: 1.1, ret: 0.1, incl: 0.25});
   const zc = zb + 0.57;
-  plataforma(g, 2.5, -4.6, 1.9, zb + 0.35);
-  modulo(g, 2.3, 0.9, 1.05, 0, 1.4, zc);
-  const b = paquete(g, {y: -4.4, z: zc + 0.2, ang: 0.95, cols: 2, filas: 2, L: 5.6, lado: 0.68});
-  izado(g, b, 0.55, -1.4, zc + 0.05, 1.8);
+  plataforma(g, 2.5, -4.6, 1.8, zb + 0.35);
+  modulo(g, 2.3, 0.8, 1.0, 0, 1.35, zc);
+  const b = paquete(g, {y: -4.4, z: zc + 0.2, ang: 0.78, cols: 4, filas: 1, L: 5.8, lado: 0.55, alto: 0.95, tapas: '#868A72'});
+  izado(g, b, 0.75, -1.2, zc + 0.05, 2.0);
   for (const s of [-1, 1]) gato(g, s * 1.42, -4.2, zb + 0.3, s * 0.15);
   return normalizar(g, {tipo: 'defensa'});
 };
 
 /**
- * HQ-22 (CASIC; exportación FK-3): TEL de cuatro misiles en contenedores redondos (2 × 2) de ≈ 7 m × Ø ≈ 0,8 m, elevados
- * sobre un Taian 8×8 de cabina doble (cotas estimadas por fotografías del desfile de 2019; el FK-3 declara cuatro
- * misiles por lanzador).
+ * HQ-22 (CASIC; exportación FK-3): TEL de cuatro misiles en contenedores redondos grandes (2 × 2, ≈ 7 m × Ø ≈ 0,8 m)
+ * elevados ≈ 60° sobre un Taian 8×8 de cabina doble muy ancha (cotas estimadas por fotografías del desfile de 2019;
+ * el FK-3 declara cuatro misiles por lanzador).
  */
 const hq22 = () => {
   const g = new THREE.Group();
@@ -3255,7 +3372,8 @@ const fabricar = (clave: string, origen: string, f: () => THREE.Group, pinturas?
 };
 
 const pieza = (clave: string, a: Omit<Arma, 'crear'>, f: () => THREE.Group, pinturas?: Pinturas): [string, Arma] =>
-  [clave, {...a, crear: fabricar(clave, a.origen, f, pinturas)}];
+  [clave, {...a, crear: fabricar(clave, a.origen, f, pinturas), ...(a.tipo === 'helicoptero' || a.tipo === 'dron' ? {animar: (o: THREE.Object3D,
+    t: number) => animarRotores(o, t)} : {})}];
 
 const USUARIOS_MI17 = ['RUS', 'IND', 'CHN', 'PAK', 'IDN', 'VNM', 'EGY', 'KAZ', 'BLR', 'DZA', 'IRQ', 'MEX', 'PER'];
 const USUARIOS_UH60 = ['USA', 'ISR', 'TUR', 'JPN', 'KOR', 'TWN', 'SAU', 'EGY', 'AUS', 'POL', 'BRA', 'COL', 'MEX', 'THA', 'SWE', 'ARE'];
@@ -3266,6 +3384,17 @@ const USUARIOS_AH64 = ['USA', 'ISR', 'GBR', 'JPN', 'KOR', 'IND', 'EGY', 'SAU', '
  * rotores y las envergaduras; los vehículos, con lo izado donde la pieza lo muestra izado). Las cifras publicadas y lo
  * estimado, en el comentario de cada constructor.
  */
+/**
+ * Animación de rotores y hélices (Pieza3d.animar): gira cada pivote marcado con userData.rotor alrededor de su eje.
+ * Sirve para cualquier pieza de este módulo; las que no tienen rotores no hacen nada.
+ */
+export const animarRotores = (o: THREE.Object3D, t: number) => {
+  o.traverse((x) => {
+    const r = x.userData.rotor as {vel: number} | undefined;
+    if (r && x.name === 'rotor') x.rotation.z = (t * r.vel) % (Math.PI * 2);
+  });
+};
+
 export const ARMAS_AEREO_DEFENSA: Record<string, Arma> = Object.fromEntries([
   // Helicópteros
   pieza('ah-64e', {nombre: 'AH-64E Apache Guardian (helicóptero de ataque)', tipo: 'helicoptero', origen: 'USA', paises: USUARIOS_AH64,
@@ -3275,7 +3404,7 @@ export const ARMAS_AEREO_DEFENSA: Record<string, Arma> = Object.fromEntries([
   pieza('mi-28nm', {nombre: 'Mi-28NM Havoc (helicóptero de ataque)', tipo: 'helicoptero', origen: 'RUS', paises: ['RUS', 'DZA', 'IRQ'],
     metros: [20.22, 17.2, 7.01]}, mi28, P_RUSO),
   pieza('mi-17', {nombre: 'Mi-17 / Mi-8 (helicóptero de transporte)', tipo: 'helicoptero', origen: 'RUS', paises: USUARIOS_MI17,
-    metros: [23.49, 21.29, 6.54]}, mi17, P_RUSO),
+    metros: [23.49, 21.29, 6.55]}, mi17, P_RUSO),
   pieza('z-10', {nombre: 'Z-10 (helicóptero de ataque)', tipo: 'helicoptero', origen: 'CHN', paises: ['CHN', 'PAK'],
     metros: [15.58, 13, 5.35]}, z10, P_CHINA),
   pieza('z-20', {nombre: 'Z-20 (helicóptero utilitario)', tipo: 'helicoptero', origen: 'CHN', paises: ['CHN'],
@@ -3315,20 +3444,20 @@ export const ARMAS_AEREO_DEFENSA: Record<string, Arma> = Object.fromEntries([
   pieza('pantsir-s1', {nombre: 'Pantsir-S1 (cañones y misiles antiaéreos)', tipo: 'defensa', origen: 'RUS',
     paises: ['RUS', 'ARE', 'SYR', 'DZA', 'IRQ', 'SRB'], metros: [10.75, 3.8, 5.27]}, pantsir),
   pieza('tor-m2', {nombre: 'Tor-M2 (defensa antiaérea de corto alcance)', tipo: 'defensa', origen: 'RUS', paises: ['RUS', 'BLR', 'EGY', 'IRN', 'CHN'],
-    metros: [7.66, 3.37, 4.87]}, tor),
+    metros: [7.76, 3.52, 5.52]}, tor),
   pieza('buk-m2', {nombre: 'Buk-M2 (lanzador TELAR 9A317)', tipo: 'defensa', origen: 'RUS', paises: ['RUS', 'BLR', 'UKR', 'EGY', 'SYR', 'VNM', 'AZE'],
     metros: [8.96, 3.26, 5.24]}, buk),
   pieza('nasams', {nombre: 'NASAMS (lanzador)', tipo: 'defensa', origen: 'NOR',
-    paises: ['NOR', 'USA', 'FIN', 'ESP', 'NLD', 'LTU', 'IDN', 'AUS', 'UKR', 'QAT', 'TWN', 'HUN', 'OMN', 'EGY'], metros: [9.05, 3.48, 5.25]}, nasams),
+    paises: ['NOR', 'USA', 'FIN', 'ESP', 'NLD', 'LTU', 'IDN', 'AUS', 'UKR', 'QAT', 'TWN', 'HUN', 'OMN', 'EGY'], metros: [8.99, 3.48, 5.28]}, nasams),
   pieza('iris-t-slm', {nombre: 'IRIS-T SLM (lanzador)', tipo: 'defensa', origen: 'DEU', paises: ['DEU', 'UKR', 'EGY', 'SVN', 'EST', 'LVA', 'CHE', 'AUT', 'BGR'],
-    metros: [11.11, 3.48, 5.32]}, irisT),
+    metros: [11.04, 3.48, 5.37]}, irisT),
   pieza('samp-t', {nombre: 'SAMP/T Mamba (lanzador)', tipo: 'defensa', origen: 'FRA', paises: ['FRA', 'ITA', 'UKR', 'SGP', 'DNK'],
-    metros: [11.92, 3.48, 7.39]}, sampt),
-  pieza('davids-sling', {nombre: 'Honda de David (lanzador)', tipo: 'defensa', origen: 'ISR', paises: ['ISR', 'FIN'], metros: [10.52, 3.48, 6.07]}, hondaDavid),
-  pieza('bavar-373', {nombre: 'Bavar-373 (lanzador)', tipo: 'defensa', origen: 'IRN', paises: ['IRN'], metros: [12.96, 3.54, 9.21]}, bavar),
-  pieza('khordad-15', {nombre: 'Khordad-15 (lanzador)', tipo: 'defensa', origen: 'IRN', paises: ['IRN'], metros: [11.13, 3.48, 7.12]}, khordad),
-  pieza('km-sam', {nombre: 'KM-SAM Cheongung (lanzador)', tipo: 'defensa', origen: 'KOR', paises: ['KOR', 'ARE', 'SAU', 'IRQ'], metros: [11.45, 3.48, 6.59]}, kmsam),
-  pieza('sky-bow-3', {nombre: 'Sky Bow III / Tien Kung III (lanzador)', tipo: 'defensa', origen: 'TWN', paises: ['TWN'], metros: [10.8, 3.48, 6.91]}, tienKung),
+    metros: [12.22, 3.48, 7.59]}, sampt),
+  pieza('davids-sling', {nombre: 'Honda de David (lanzador)', tipo: 'defensa', origen: 'ISR', paises: ['ISR', 'FIN'], metros: [10.84, 3.48, 6.16]}, hondaDavid),
+  pieza('bavar-373', {nombre: 'Bavar-373 (lanzador)', tipo: 'defensa', origen: 'IRN', paises: ['IRN'], metros: [13.02, 3.54, 9.21]}, bavar),
+  pieza('khordad-15', {nombre: 'Khordad-15 (lanzador)', tipo: 'defensa', origen: 'IRN', paises: ['IRN'], metros: [10.45, 3.48, 6.69]}, khordad),
+  pieza('km-sam', {nombre: 'KM-SAM Cheongung (lanzador)', tipo: 'defensa', origen: 'KOR', paises: ['KOR', 'ARE', 'SAU', 'IRQ'], metros: [11.54, 3.48, 6.69]}, kmsam),
+  pieza('sky-bow-3', {nombre: 'Sky Bow III / Tien Kung III (lanzador)', tipo: 'defensa', origen: 'TWN', paises: ['TWN'], metros: [10.85, 3.48, 6.35]}, tienKung),
   pieza('akash', {nombre: 'Akash (lanzador)', tipo: 'defensa', origen: 'IND', paises: ['IND', 'ARM'], metros: [7.38, 3.41, 4.58]}, akash),
   pieza('hq-22', {nombre: 'HQ-22 (lanzador)', tipo: 'defensa', origen: 'CHN', paises: ['CHN', 'SRB'], metros: [13.8, 3.94, 8.62]}, hq22),
 ]);

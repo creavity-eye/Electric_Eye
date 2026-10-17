@@ -115,7 +115,7 @@ const GRUPO_ARMA: Record<string, string> = {
 // ── Adaptadores (uno por formato de módulo) ──────────────────────────────────────────
 
 type Arma = {nombre: string; tipo: string; origen: string; paises: string[]; metros: [number, number, number];
-  crear: (pais?: string) => THREE.Group; sinonimos?: string[]};
+  crear: (pais?: string) => THREE.Group; sinonimos?: string[]; animar?: (o: THREE.Object3D, t: number) => void};
 
 /** Arsenal por país (API Arma): la pintura sale de `crear(pais)`. */
 const armas = (lista: Record<string, Arma>, _etiqueta: string): Pieza3d[] => Object.entries(lista).map(([clave, a]): Pieza3d => {
@@ -123,7 +123,7 @@ const armas = (lista: Record<string, Arma>, _etiqueta: string): Pieza3d[] => Obj
   return {clave, nombre: a.nombre, familia: 'militar', tipo: a.tipo, grupo: GRUPO_ARMA[a.tipo] ?? a.tipo, origen: a.origen,
     paises: a.paises, metros: a.metros, tam: tamPorMetros(a.tipo, a.metros), vuela, naval: a.tipo === 'buque' || a.tipo === 'submarino',
     altura: vuela ? ALTURA_TIPO[a.tipo] ?? 0.55 : 0, pintura: true, sinonimos: a.sinonimos ?? [],
-    crear: (pais) => a.crear(pais ?? a.origen)};
+    crear: (pais) => a.crear(pais ?? a.origen), ...(a.animar ? {animar: a.animar} : {})};
 });
 
 type Monumento = {nombre: string; ciudad: string; metros: [number, number, number]; crear: () => THREE.Group;

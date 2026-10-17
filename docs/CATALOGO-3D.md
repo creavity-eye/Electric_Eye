@@ -80,7 +80,7 @@ Helicópteros de ataque, utilitarios y de carga, con la pintura de cada ejércit
 | AH-64E Apache Guardian (helicóptero de ataque) | `ah-64e` | Estados Unidos | Estados Unidos, Israel, Reino Unido, Japón, Corea del Sur, India, Egipto, Arabia Saudí, Países Bajos, Grecia, Taiwán, Catar, Polonia, Emiratos Árabes Unidos, Kuwait, Marruecos, Australia, Indonesia | 17,32 × 14,63 × 5,32 |
 | Ka-52 Alligator (helicóptero de ataque) | `ka-52` | Rusia | Rusia, Egipto | 14,9 × 14,5 × 5,8 |
 | Mi-28NM Havoc (helicóptero de ataque) | `mi-28nm` | Rusia | Rusia, Argelia, Irak | 20,22 × 17,2 × 7,01 |
-| Mi-17 / Mi-8 (helicóptero de transporte) | `mi-17` | Rusia | Rusia, India, China, Pakistán, Indonesia, Vietnam, Egipto, Kazajistán, Bielorrusia, Argelia, Irak, México, Perú | 23,49 × 21,29 × 6,54 |
+| Mi-17 / Mi-8 (helicóptero de transporte) | `mi-17` | Rusia | Rusia, India, China, Pakistán, Indonesia, Vietnam, Egipto, Kazajistán, Bielorrusia, Argelia, Irak, México, Perú | 23,49 × 21,29 × 6,55 |
 | Z-10 (helicóptero de ataque) | `z-10` | China | China, Pakistán | 15,58 × 13 × 5,35 |
 | Z-20 (helicóptero utilitario) | `z-20` | China | China | 18,09 × 16,36 × 5,8 |
 | UH-60 Black Hawk (helicóptero utilitario) | `uh-60` | Estados Unidos | Estados Unidos, Israel, Turquía, Japón, Corea del Sur, Taiwán, Arabia Saudí, Egipto, Australia, Polonia, Brasil, Colombia, México, Tailandia, Suecia, Emiratos Árabes Unidos | 18,05 × 16,36 × 5,8 |
@@ -334,7 +334,7 @@ Misiles balísticos, de crucero e hipersónicos; vuelan por su ruta orientados a
 
 ## Defensa antiaérea
 
-<p align="center"><img src="img/arsenal-misiles-detalle-patriot.jpg" alt="Defensa antiaérea" width="49%"> <img src="img/arsenal-aereo-detalle-rusia.jpg" alt="Defensa antiaérea" width="49%"> <img src="img/cupula-de-hierro.jpg" alt="Defensa antiaérea" width="49%"></p>
+<p align="center"><img src="img/arsenal-misiles-detalle-patriot.jpg" alt="Defensa antiaérea" width="49%"> <img src="img/arsenal-aereo-detalle-defensa.jpg" alt="Defensa antiaérea" width="49%"> <img src="img/cupula-de-hierro.jpg" alt="Defensa antiaérea" width="49%"></p>
 
 Lanzadores y radares de defensa antiaérea y antimisil. 22 piezas.
 
@@ -348,16 +348,16 @@ Lanzadores y radares de defensa antiaérea y antimisil. 22 piezas.
 | THAAD (lanzador) | `thaad` | Estados Unidos | Estados Unidos, Arabia Saudí, Emiratos Árabes Unidos, Corea del Sur | 12,4 × 2,9 × 7,2 |
 | Arrow 3 (lanzador) | `arrow-3` | Israel | Israel, Alemania | 17,6 × 3,1 × 8,9 |
 | Pantsir-S1 (cañones y misiles antiaéreos) | `pantsir-s1` | Rusia | Rusia, Emiratos Árabes Unidos, Siria, Argelia, Irak, Serbia | 10,75 × 3,8 × 5,27 |
-| Tor-M2 (defensa antiaérea de corto alcance) | `tor-m2` | Rusia | Rusia, Bielorrusia, Egipto, Irán, China | 7,66 × 3,37 × 4,87 |
+| Tor-M2 (defensa antiaérea de corto alcance) | `tor-m2` | Rusia | Rusia, Bielorrusia, Egipto, Irán, China | 7,76 × 3,52 × 5,52 |
 | Buk-M2 (lanzador TELAR 9A317) | `buk-m2` | Rusia | Rusia, Bielorrusia, Ucrania, Egipto, Siria, Vietnam, Azerbaiyán | 8,96 × 3,26 × 5,24 |
-| NASAMS (lanzador) | `nasams` | Noruega | Noruega, Estados Unidos, Finlandia, España, Países Bajos, Lituania, Indonesia, Australia, Ucrania, Catar, Taiwán, Hungría, Omán, Egipto | 9,05 × 3,48 × 5,25 |
-| IRIS-T SLM (lanzador) | `iris-t-slm` | Alemania | Alemania, Ucrania, Egipto, Eslovenia, Estonia, Letonia, Suiza, Austria, Bulgaria | 11,11 × 3,48 × 5,32 |
-| SAMP/T Mamba (lanzador) | `samp-t` | Francia | Francia, Italia, Ucrania, Singapur, Dinamarca | 11,92 × 3,48 × 7,39 |
-| Honda de David (lanzador) | `davids-sling` | Israel | Israel, Finlandia | 10,52 × 3,48 × 6,07 |
-| Bavar-373 (lanzador) | `bavar-373` | Irán | Irán | 12,96 × 3,54 × 9,21 |
-| Khordad-15 (lanzador) | `khordad-15` | Irán | Irán | 11,13 × 3,48 × 7,12 |
-| KM-SAM Cheongung (lanzador) | `km-sam` | Corea del Sur | Corea del Sur, Emiratos Árabes Unidos, Arabia Saudí, Irak | 11,45 × 3,48 × 6,59 |
-| Sky Bow III / Tien Kung III (lanzador) | `sky-bow-3` | Taiwán | Taiwán | 10,8 × 3,48 × 6,91 |
+| NASAMS (lanzador) | `nasams` | Noruega | Noruega, Estados Unidos, Finlandia, España, Países Bajos, Lituania, Indonesia, Australia, Ucrania, Catar, Taiwán, Hungría, Omán, Egipto | 8,99 × 3,48 × 5,28 |
+| IRIS-T SLM (lanzador) | `iris-t-slm` | Alemania | Alemania, Ucrania, Egipto, Eslovenia, Estonia, Letonia, Suiza, Austria, Bulgaria | 11,04 × 3,48 × 5,37 |
+| SAMP/T Mamba (lanzador) | `samp-t` | Francia | Francia, Italia, Ucrania, Singapur, Dinamarca | 12,22 × 3,48 × 7,59 |
+| Honda de David (lanzador) | `davids-sling` | Israel | Israel, Finlandia | 10,84 × 3,48 × 6,16 |
+| Bavar-373 (lanzador) | `bavar-373` | Irán | Irán | 13,02 × 3,54 × 9,21 |
+| Khordad-15 (lanzador) | `khordad-15` | Irán | Irán | 10,45 × 3,48 × 6,69 |
+| KM-SAM Cheongung (lanzador) | `km-sam` | Corea del Sur | Corea del Sur, Emiratos Árabes Unidos, Arabia Saudí, Irak | 11,54 × 3,48 × 6,69 |
+| Sky Bow III / Tien Kung III (lanzador) | `sky-bow-3` | Taiwán | Taiwán | 10,85 × 3,48 × 6,35 |
 | Akash (lanzador) | `akash` | India | India, Armenia | 7,38 × 3,41 × 4,58 |
 | HQ-22 (lanzador) | `hq-22` | China | China, Serbia | 13,8 × 3,94 × 8,62 |
 | Cúpula de Hierro (lanzador) | `cupula-lanzador` | Israel | Israel, Estados Unidos | — |
