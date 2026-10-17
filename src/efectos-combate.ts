@@ -193,10 +193,11 @@ export const impactoUrbano = (g: Golpe, en: THREE.Vector3): Efecto => {
       const alto01 = suave(0, HUMO_VIDA, e);
       const tono = 0.55 + 0.95 * azar(i, 5);
       // Valores lineales (el sombreador los pasa a sRGB): 0,012 sale casi negro y 0,12 gris medio.
-      const gris = (0.03 + (noche ? 0.07 : 0.11) * alto01) * tono;
+      // De noche, algo más claro (lo ilumina la ciudad) para que se lea contra el fondo oscuro.
+      const gris = ((noche ? 0.045 : 0.03) + (noche ? 0.08 : 0.11) * alto01) * tono;
       q.c.setRGB(gris * 1.04, gris, gris * (day ? 0.9 : 0.97));
       q.c.lerp(cFuego, (noche ? 0.12 : 0.03) * Math.exp(-e / 1.6) * fuegoDe(s));
-      q.a = (0.92 - 0.45 * alto01) * suave(0, 1.0, e) * (1 - suave(HUMO_VIDA * 0.6, HUMO_VIDA, e)) * (0.4 + 0.6 * fuegoDe(nace + 3));
+      q.a = Math.min(1, (0.92 - 0.45 * alto01) * (noche ? 1.2 : 1)) * suave(0, 1.0, e) * (1 - suave(HUMO_VIDA * 0.6, HUMO_VIDA, e)) * (0.4 + 0.6 * fuegoDe(nace + 3));
       // De lejos hay muchos puffs en pocos píxeles: se aclaran para no formar una mancha dura.
       if (lod === 0 && i % 2) q.a = 0;
     });
