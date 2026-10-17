@@ -17,7 +17,7 @@ Orden = prioridad. `qa-catalogo` siempre la última.
 | `hitos-ajuste` | Coordenadas exactas (GCJ-02 y auto-ajuste OSM) | 🔄 | a3d1ea9ecebc03a7a | reanudado en modo D (17-10, 04:19 UTC) |
 | `arsenal-terrestre` | Fuerzas terrestres por país | 🔄 | a1b6717c8ac7f1cfc | reanudado en modo D (17-10, 04:19 UTC) |
 | `arsenal-misiles2` | Misiles por país (2.ª tanda) | 🔄 | a8a9e7cd598e99e99 | reanudado en modo D (17-10, 04:19 UTC) |
-| `readme-final` | README visual, cuadro comparativo y vídeos | 🔄 | a552218f232632109 | reanudado en modo D (17-10, 04:19 UTC) |
+| `readme-final` | README visual, cuadro comparativo y vídeos | ✅ | | 31db780 (falta refrescar con las imágenes de las ramas de esta noche: lo hace qa-catalogo) |
 | `qa-catalogo` | Prueba final de todo el catálogo en el editor | ⏳ | | después de todas las demás |
 
 ## Modo
