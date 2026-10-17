@@ -12,12 +12,12 @@ Orden = prioridad. `qa-catalogo` siempre la última.
 | `ciudad-edificios` | Edificios 3D con sombras, fachadas y tejados | 🔄 | aa6e498c9f526f635 | |
 | `ciudad-vida` | Vida de calle, suelo, agua y árboles | 🔄 | ab201e94719166ba0 | |
 | `starship-mision` | Starship: misión completa y profesional | ✅ | | 36f71c5 (2 pasadas) |
-| `arsenal-aereo` | Helicópteros, drones y defensa antiaérea | 🔄 | a59d7e791d7aef424 | trabajo a medias en el worktree |
-| `arsenal-naval` | Armadas por país | ⏸ | a71f05900a52ac33d | trabajo a medias en el worktree |
-| `hitos-ajuste` | Coordenadas exactas (GCJ-02 y auto-ajuste OSM) | ⏸ | a3d1ea9ecebc03a7a | trabajo a medias en el worktree |
-| `arsenal-terrestre` | Fuerzas terrestres por país | ⏸ | a1b6717c8ac7f1cfc | trabajo a medias en el worktree |
-| `arsenal-misiles2` | Misiles por país (2.ª tanda) | ⏸ | a8a9e7cd598e99e99 | trabajo a medias en el worktree |
-| `readme-final` | README visual, cuadro comparativo y vídeos | ⏸ | a552218f232632109 | trabajo a medias en el worktree |
+| `arsenal-aereo` | Helicópteros, drones y defensa antiaérea | 🔄 | a59d7e791d7aef424 | reanudado en modo D (17-10, 04:19 UTC) |
+| `arsenal-naval` | Armadas por país | 🔄 | a71f05900a52ac33d | reanudado en modo D (17-10, 04:19 UTC) |
+| `hitos-ajuste` | Coordenadas exactas (GCJ-02 y auto-ajuste OSM) | 🔄 | a3d1ea9ecebc03a7a | reanudado en modo D (17-10, 04:19 UTC) |
+| `arsenal-terrestre` | Fuerzas terrestres por país | 🔄 | a1b6717c8ac7f1cfc | reanudado en modo D (17-10, 04:19 UTC) |
+| `arsenal-misiles2` | Misiles por país (2.ª tanda) | 🔄 | a8a9e7cd598e99e99 | reanudado en modo D (17-10, 04:19 UTC) |
+| `readme-final` | README visual, cuadro comparativo y vídeos | 🔄 | a552218f232632109 | reanudado en modo D (17-10, 04:19 UTC) |
 | `qa-catalogo` | Prueba final de todo el catálogo en el editor | ⏳ | | después de todas las demás |
 
 ## Modo
@@ -26,4 +26,4 @@ Orden = prioridad. `qa-catalogo` siempre la última.
   automática tras agotarse los créditos. Ver la skill.
 
 ## Despertador activo
-(ninguno) <!-- el coordinador escribe aquí el id del despertador horario (trig_…) al activar el modo D y lo borra al terminar -->
+trig_01NUvPiRicve9sm9p6TiKH7a · cada hora en el minuto :18 · modo D desde el 17-10-2026 04:18 UTC (23:18 en Bogotá)
