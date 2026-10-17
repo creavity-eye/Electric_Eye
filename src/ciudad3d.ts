@@ -411,6 +411,12 @@ export const capasCiudad3d = (o: OpcionesCiudad = {}): LayerSpecification[] => {
 
   // Agua (ríos, lagos, dársenas, océano), sin los tramos en túnel.
   const sinTunel: E = ['!=', ['get', 'brunnel'], 'tunnel'];
+  // Arroyos, acequias y desagües (waterway): debajo del agua. Encima, el tramo que OSM dibuja hasta el eje del río (la
+  // boca de un desagüe del Arno, un arroyo que desemboca) salía como una barra azul clara cruzando el cauce.
+  capas.push({id: id('arroyos'), type: 'line', source: fc, 'source-layer': 'waterway', minzoom: 12,
+    filter: ['all', clase('stream', 'canal', 'drain', 'ditch'), sinTunel],
+    layout: {'line-cap': 'round', 'line-join': 'round'},
+    paint: {'line-color': c.agua, 'line-width': metrosMin(6, 1), 'line-opacity': fundido(12, 13)}});
   capas.push({id: id('agua'), type: 'fill', source: fc, 'source-layer': 'water', minzoom: 11.5, filter: sinTunel,
     paint: {'fill-color': c.agua, 'fill-opacity': fundido(11.5, 12.6), 'fill-antialias': true}});
   // Profundidad: el eje de los ríos (waterway) se oscurece con un trazo ancho y difuminado, más honda el agua en el
@@ -430,10 +436,6 @@ export const capasCiudad3d = (o: OpcionesCiudad = {}): LayerSpecification[] => {
   capas.push({id: id('muelle'), type: 'line', source: fc, 'source-layer': 'water', minzoom: 13,
     filter: ['all', sinTunel, clase('river', 'canal', 'dock', 'lake', 'pond')],
     paint: {'line-color': c.muelle, 'line-width': metrosMin(2.4, 0.8), 'line-opacity': fundido(13, 14, noche ? 0.6 : 0.95)}});
-  capas.push({id: id('arroyos'), type: 'line', source: fc, 'source-layer': 'waterway', minzoom: 12,
-    filter: ['all', clase('stream', 'canal', 'drain', 'ditch'), sinTunel],
-    layout: {'line-cap': 'round', 'line-join': 'round'},
-    paint: {'line-color': c.agua, 'line-width': metrosMin(6, 1), 'line-opacity': fundido(12, 13)}});
 
   // Calles a nivel (sin túneles ni puentes), por jerarquía de ancho y de tono: acera clara, bordillo, calzada y, de
   // cerca, la línea discontinua de las avenidas. Las sendas, una cinta clara fina.

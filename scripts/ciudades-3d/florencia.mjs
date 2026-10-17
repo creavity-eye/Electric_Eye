@@ -144,5 +144,35 @@ for (const t of usadas) {
     }
   }
 }
+// Las teselas z15 cortan los polígonos de área (el Arno, los parques) en su borde: con cada trozo por separado, el muelle
+// y el borde del césped salían también a lo largo de esos cortes (líneas rectas cruzando el río). En las teselas reales de
+// OpenFreeMap el río es un solo polígono: aquí se vuelven a unir los trozos con las mismas propiedades.
+for (const capa of ['water', 'landcover', 'landuse', 'park', 'transportation']) {
+  const grupos = new Map();
+  const resto = [];
+  for (const f of salida[capa]) {
+    if (!/Polygon/.test(f.geometry.type)) {
+      resto.push(f);
+      continue;
+    }
+    const k = JSON.stringify(f.properties);
+    if (!grupos.has(k)) grupos.set(k, []);
+    grupos.get(k).push(f);
+  }
+  const unidas = [];
+  for (const fs of grupos.values()) {
+    const geoms = fs.map((f) => (f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates));
+    let u;
+    try {
+      u = polygonClipping.union(...geoms);
+    } catch {
+      unidas.push(...fs);
+      continue;
+    }
+    for (const pol of u) unidas.push({type: 'Feature', id: nId++, properties: fs[0].properties, geometry: {type: 'Polygon', coordinates: pol}});
+  }
+  salida[capa] = [...resto, ...unidas];
+  cuenta[capa] = salida[capa].length;
+}
 writeFileSync(join(tmp, 'florencia.json'), JSON.stringify({zoom: zmax, teselas: usadas.length, capas: salida}));
 console.log(`Florencia: ${usadas.length} teselas z${zmax} →`, cuenta, '→ .tmp/florencia.json');

@@ -286,6 +286,13 @@ const camaras: Record<string, {center: [number, number]; zoom: number; pitch: nu
   'vida-cerca': {center: [2.2912, 48.8562], zoom: 16.5, pitch: 60, bearing: 35},
   'vida-florencia': {center: [11.2530, 43.7683], zoom: 16.5, pitch: 60, bearing: -30},
   'vida-calle': {center: [2.2905, 48.8545], zoom: 17.8, pitch: 62, bearing: 35},
+  // Pulido (ciudad-pulido): el Ponte Vecchio de lado desde el Arno, el Ponte alle Grazie y la Carraia, y Florencia con
+  // relieve 3D (?terreno=1: Oltrarno y San Miniato al fondo).
+  'puente': {center: [11.2518, 43.7681], zoom: 17.6, pitch: 66, bearing: 104},
+  'puentes': {center: [11.2500, 43.7690], zoom: 16.4, pitch: 62, bearing: 112},
+  'cruce': {center: [11.2490, 43.7745], zoom: 17.9, pitch: 60, bearing: 20},
+  'terreno': {center: [11.2600, 43.7660], zoom: 16.0, pitch: 70, bearing: 160},
+  'tejados': {center: [11.2560, 43.7700], zoom: 17.6, pitch: 55, bearing: -20},
 };
 const vistaPorDefecto = ciudad === 'paris' ? 'usuario' : ciudad === 'florencia' ? 'florencia' : 'dia';
 // Aspecto (paleta regional) como lo pondría el catálogo: París, Florencia mediterránea, Nueva York norteamericana.
@@ -294,10 +301,17 @@ const opciones: OpcionesEstilo = {...OPCIONES_POR_DEFECTO, ...OPCIONES_DE_ESTILO
   ciudadAspecto: q.get('aspecto') ?? ASPECTO_BANCO[ciudad], ...(q.get('arboles') === '0' ? {arboles3d: false} : {}),
   // Sol: ?hora=16 (hora solar) o ?dorada=1 (hora dorada).
   ...(q.get('hora') ? {ciudadHora: Number(q.get('hora'))} : {}), ...(q.get('dorada') === '1' ? {ciudadHoraDorada: true} : {}),
-  ...(q.get('vida') === '0' ? {vida3d: false} : {})};
+  ...(q.get('vida') === '0' ? {vida3d: false} : {}),
+  // Relieve 3D (?terreno=1&exageracion=1.5): DEM Terrarium de .tmp/dem (node .tmp/bajar-dem.mjs, sin red en el banco).
+  ...(q.get('terreno') === '1' ? {terreno3d: true, exageracion: Number(q.get('exageracion') ?? 1.5)} : {})};
 const estilo = await construirEstilo('atlas', opciones);
 estilo.sources[FUENTE_CIUDAD] = {type: 'vector', tiles: ['sintetico://{z}/{x}/{y}'], minzoom: 0, maxzoom: 14,
   attribution: '© OpenStreetMap contributors (datos sintéticos de prueba)'};
+// El relieve, de la copia local (.tmp/dem) si la hay: aquí no hay red.
+for (const f of Object.values(estilo.sources)) {
+  const t = (f as {tiles?: string[]}).tiles;
+  if (t?.[0]?.includes('elevation-tiles')) (f as {tiles: string[]}).tiles = [location.origin + '/.tmp/dem/{z}/{x}/{y}.png'];
+}
 const map = new maplibregl.Map({
   container: 'mapa', style: estilo, ...camaras[vista] ?? camaras[vistaPorDefecto], attributionControl: false, maxPitch: 80,
   canvasContextAttributes: {antialias: true, preserveDrawingBuffer: true},
