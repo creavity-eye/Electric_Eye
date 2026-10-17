@@ -886,7 +886,7 @@ export const ESCENARIOS = [
       {tipo: 'cifra', valor: 19.2, decimales: 1, prefijo: '≈ ', sufijo: ' %', etiqueta: 'del país ocupado, Crimea incluida (aprox.)', posicion: 'derecha', desde: 9.4, hasta: 12.2,
         crece: 1.0, v: {posicion: 'centro', etiqueta: 'ocupado, con Crimea (aprox.)'}},
       {tipo: 'texto', en: [35.5, 45.85], texto: 'Crimea · ocupada desde 2014', tamano: 18, desde: 8.6, hasta: 12, v: {tamano: 12, texto: 'Crimea · 2014', en: [36.1, 45.45]}},  // 16:9: más al noreste; en [34,65, 45,45] lo tapaba la leyenda
-      {tipo: 'texto', en: [38.6, 48.1], texto: 'Donetsk y Lugansk · en disputa desde 2014', tamano: 16, desde: 12.6, hasta: 18, v: {tamano: 11, texto: 'Donbás · 2014', en: [38.3, 48.9]}},
+      {tipo: 'texto', en: [38.6, 48.1], texto: 'Donetsk y Lugansk', tamano: 16, desde: 12.6, hasta: 18, v: {tamano: 11, texto: 'Donbás', en: [38.25, 49.2]}},
       {tipo: 'hilera', puntos: paralela(FRENTE_DONBAS, 7), n: 10, color: 'adversario', icono: 'soldado', bandera: 'RUS', desde: 12.4, hasta: 18},
       {tipo: 'hilera', puntos: paralela(FRENTE_DONBAS, -7), n: 10, color: 'occidente_aliado', icono: 'soldado', bandera: 'UKR', desde: 12.8, hasta: 18},
       {tipo: 'pin', en: [37.56, 48.72], texto: 'Kramatorsk', color: 'occidente_aliado', estilo: 'punto', desde: 13.6, hasta: 18, solo: 'h'},
@@ -913,7 +913,7 @@ export const ESCENARIOS = [
       {tipo: 'texto', en: [21.6, 50.55], texto: 'Rzeszów · nodo logístico', tamano: 16, desde: 37.4, hasta: 42, v: {tamano: 11, texto: 'Rzeszów'}},
     ],
     vertical: ['Ucrania es horizontal: plano 1 centrado en Dnipró (el frente), Leópolis fuera de cuadro.',
-      'El Donbás (plano 3) encaja en vertical: las dos hileras siguen el frente real por el tercio central.', 'Mar Negro: la deriva hacia el sur (200°) sigue a los barcos hasta el Bósforo.'],
+      'El Donbás (plano 3) encaja en vertical con el rótulo corto «Donbás»; las dos hileras siguen el frente real por el tercio central.', 'Mar Negro: la deriva hacia el sur (200°) sigue a los barcos hasta el Bósforo.'],
     inciertos: ['Territorio ocupado y línea de frente: DeepStateMap (17-10-2026), uso decidido por el usuario el 17-10-2026 (términos: deepstatemap.live/license-en.html); no es un dato oficial.',
       '«≈ 19 %» sale de dividir el área ocupada que cae dentro de Ucrania el 17-10-2026 (unos 114 900 km²) entre la de Ucrania con Crimea de Natural Earth (unos 597 200 km²), medidas sobre los polígonos simplificados: aproximado (otras fuentes dan 18–20 %).',
       'Estado de la guerra: la línea de frente del 17-10-2026 indica combates activos; revisar la locución en presente antes de publicar.',

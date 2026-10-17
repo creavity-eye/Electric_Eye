@@ -112,7 +112,7 @@
      "corte": true
     },
     "elementos": [
-     "12.6 s · texto: Donetsk y Lugansk · en disputa desde 2014",
+     "12.6 s · texto: Donetsk y Lugansk",
      "12.4 s · hilera (adversario): soldado [RUS]",
      "12.8 s · hilera (occidente_aliado): soldado [UKR]",
      "13.6 s · pin (occidente_aliado): Kramatorsk"
@@ -339,7 +339,7 @@
      "corte": true
     },
     "elementos": [
-     "12.6 s · texto: Donbás · 2014",
+     "12.6 s · texto: Donbás",
      "12.4 s · hilera (adversario): soldado [RUS]",
      "12.8 s · hilera (occidente_aliado): soldado [UKR]",
      "13.6 s · pin (occidente_aliado): ",
@@ -475,7 +475,7 @@
  },
  "diferencias_9x16": [
   "Ucrania es horizontal: plano 1 centrado en Dnipró (el frente), Leópolis fuera de cuadro.",
-  "El Donbás (plano 3) encaja en vertical: las dos hileras siguen el frente real por el tercio central.",
+  "El Donbás (plano 3) encaja en vertical con el rótulo corto «Donbás»; las dos hileras siguen el frente real por el tercio central.",
   "Mar Negro: la deriva hacia el sur (200°) sigue a los barcos hasta el Bósforo."
  ],
  "hechos_inciertos": [

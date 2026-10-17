@@ -407,12 +407,12 @@
    "hasta": 18,
    "oculto": false,
    "tipo": "texto",
-   "nombre": "Donbás · 2014",
+   "nombre": "Donbás",
    "en": [
-    38.3,
-    48.9
+    38.25,
+    49.2
    ],
-   "texto": "Donbás · 2014",
+   "texto": "Donbás",
    "tamano": 11,
    "color": "#3E362F",
    "mayusculas": true,
