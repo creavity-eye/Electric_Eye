@@ -87,20 +87,24 @@ map.on('render', () => {
   }
 });
 
-const esperarIdle = () => new Promise<void>((ok) => map.once('idle', () => ok()));
+// 'idle' con tope (si algo del estilo no termina de cargar sin red, se sigue a los 30 s).
+const esperarIdle = () => new Promise<void>((ok) => {
+  const t = setTimeout(ok, 30000);
+  map.once('idle', () => {
+    clearTimeout(t);
+    ok();
+  });
+  map.triggerRepaint();
+});
 await esperarIdle();
 // Recorrido: cada hito en el centro a z14,6 (su círculo de búsqueda cabe en la vista y las teselas z14 traen los poi).
 for (const h of [...hitosBanco.slice(1), perla]) {
   map.jumpTo({center: h.base, zoom: 14.6});
   await esperarIdle();
-  await esperarIdle().catch(() => undefined);
-  map.triggerRepaint();
+  await esperarIdle(); // el ajuste del primer 'idle' repinta: un segundo para verlo pintado
 }
 (map.getSource('banco-marcas') as maplibregl.GeoJSONSource).setData(marcas());
-await new Promise<void>((ok) => {
-  map.once('idle', () => ok());
-  map.triggerRepaint();
-});
+await esperarIdle();
 
 const inf = informeAjustes();
 const filtro = JSON.stringify(map.getFilter('ee-banco-zona'));
@@ -114,7 +118,11 @@ window.informe = {
   edificio_a_huella_m: +metros(posicion((HITO_EDIFICIO as HitoBanco).id, (HITO_EDIFICIO as HitoBanco).base), EDIFICIO_ALTO as L).toFixed(2),
   lejos_movido: posicion((HITO_LEJOS as HitoBanco).id, (HITO_LEJOS as HitoBanco).base)[0] !== (HITO_LEJOS as HitoBanco).base[0],
   sin_poi_movido: posicion((HITO_SIN_POI as HitoBanco).id, (HITO_SIN_POI as HitoBanco).base)[0] !== (HITO_SIN_POI as HitoBanco).base[0],
-  zona_sigue_al_hito: filtro.includes(String(pPerla[0])) && !filtro.includes(String(perla.base[0])),
+  zona_filtro: filtro,
+  zona_sigue_al_hito: (() => {
+    const c = (JSON.parse(filtro) as [string, [string, {coordinates: L}], number])[1][1].coordinates;
+    return metros(c, pPerla) < 0.01 && metros(c, perla.base) > 400;
+  })(),
   cache: Object.keys(JSON.parse(localStorage.getItem('ee-hitos-ajuste-v1') ?? '{}')),
 };
 document.getElementById('rotulo')!.innerHTML = `Auto-ajuste de hitos · rojo: catálogo · verde: ajustado a OSM · azul: poi` +

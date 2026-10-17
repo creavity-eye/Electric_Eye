@@ -5,6 +5,9 @@
 // cada hito lleva su incertidumbre (inc, en metros): 60 m por defecto (monumentos muy conocidos: el punto cae en el
 // edificio), y 150–800 m donde el dato es menos seguro. El centro de cada ciudad se contrasta con Natural Earth
 // (public/data/ciudades.geojson) en generar-catalogo.mjs, que avisa si se separa más de 8 km.
+// Estos valores se quedan como están (de memoria): generar-catalogo.mjs los contrasta con OSM/Wikidata en WGS84
+// (scripts/ciudades-2d/referencias/), convierte los de China que siguen el patrón GCJ-02 y sustituye los que caen fuera
+// de su incertidumbre; el resultado (y la evidencia) va a ciudades.json y docs/diagnosticos/coordenadas-ciudades.md.
 // Población: POP_MAX de Natural Earth (aglomeración urbana, estimaciones de la ONU de hacia 2010–2015), no se
 // inventa aquí.
 //
