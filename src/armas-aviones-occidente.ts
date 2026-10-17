@@ -1597,6 +1597,6 @@ export const ARMAS_AVIONES_OCCIDENTE: Record<string, Arma> = {
  */
 export const KIT_AVIONES = {arma, pintura, esquema, ESQUEMAS, fuselaje, toma, superficie, derivaSecs, cabina, tobera, misil, lucesPunta, barra,
   insignias, normalizar, ventanasArco, ventanillas, gondola, std, poner, memo, conAO, acabar, geoSecciones, seccionEn, boca, cristal, luz,
-  pintado, bocaToma, calcar, matCalco, texInsignia, lienzo};
+  pintado, bocaToma, calcar, matCalco, texInsignia, lienzo, mat};
 export type SecAvion = Sec;
 export type SecAlaAvion = SecAla;

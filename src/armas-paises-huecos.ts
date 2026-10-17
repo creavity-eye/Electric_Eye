@@ -20,7 +20,7 @@ import {KIT_BLINDADOS, type MatsBlindado as Mats} from './armas-blindados';
 import {KIT_TERRESTRE} from './armas-terrestres-paises';
 import {KIT_NAVAL, type CascoNaval, type KitNaval} from './armas-navales-paises';
 import {KIT_AVIONES, type SecAvion as Sec, type SecAlaAvion as SecAla} from './armas-aviones-occidente';
-import {KIT_AEREO, type PinturasAereo} from './armas-aereo-defensa';
+import {animarRotores, KIT_AEREO, type PinturasAereo} from './armas-aereo-defensa';
 
 export type ArmaHueco = {
   nombre: string;
@@ -1291,6 +1291,294 @@ const submarino = (clave: string, a: Omit<ArmaHueco, 'crear'>, f: (pais: string)
   [clave, {...a, crear: N.nueva(clave, a.origen, a.paises, (p) => N.submarinoCfg(p, f(p)))}];
 const num = (tabla: Record<string, string>, pais: string, defecto: string) => tabla[pais] ?? defecto;
 
+// ══ AVIONES, HELICÓPTERO Y DRONES ══════════════════════════════════════════════════
+
+const A = KIT_AVIONES;
+
+// Esquemas de pintura nuevos en el kit de aviones (a ojo sobre fotos públicas).
+Object.assign(A.ESQUEMAS, {
+  // A-29 de la FAB: verde oscuro y gris en manchas, vientre gris claro.
+  'verde-tucano': {base: '#5A6450', manchas: ['#3F4A3D', '#7D8274'], bajo: '#A3AAAD', dibujo: 'manchas'},
+  // MQ-28: gris oscuro uniforme de baja observabilidad.
+  'gris-ghost-bat': {base: '#5C6267', bajo: '#62686D', dibujo: 'liso', brillo: 0.3},
+  // M-346 de la Aeronautica Militare: gris claro.
+  'gris-m346': {base: '#8E959B', bajo: '#9EA5AA', dibujo: 'liso'},
+} satisfies Record<string, unknown>);
+
+/** Hélice tractora o propulsora (eje y): cono, palas y disco del giro, en un pivote «rotor» que anima animarRotores. */
+const heliceAvion = (g: THREE.Object3D, y: number, z: number, R: number, palas: number, cuerda: number, color = '#2A2C2E') => {
+  const r = new THREE.Group();
+  r.name = 'rotor';
+  r.position.set(0, y, z);
+  r.rotation.x = -Math.PI / 2;
+  r.userData.rotor = {vel: 18};
+  g.add(r);
+  const pala = A.memo(`ph-pala${R}|${cuerda}`, () => {
+    const s = new THREE.Shape([new THREE.Vector2(R * 0.12, -cuerda * 0.35), new THREE.Vector2(R * 0.55, -cuerda * 0.5), new THREE.Vector2(R * 0.97,
+      -cuerda * 0.32), new THREE.Vector2(R, 0), new THREE.Vector2(R * 0.97, cuerda * 0.28), new THREE.Vector2(R * 0.55, cuerda * 0.45),
+    new THREE.Vector2(R * 0.12, cuerda * 0.3)]);
+    return A.conAO(new THREE.ExtrudeGeometry(s, {depth: cuerda * 0.08, bevelEnabled: true, bevelThickness: cuerda * 0.04, bevelSize: cuerda * 0.04,
+      bevelSegments: 1}).translate(0, 0, -cuerda * 0.04), 0.85);
+  });
+  for (let k = 0; k < palas; k++) {
+    const o = A.poner(r, pala, A.std(color, 0.55, 0.3));
+    o.rotation.z = (k * Math.PI * 2) / palas + 0.3;
+    o.rotation.x = 0.25;
+  }
+  const disco = A.poner(r, A.memo(`ph-disco${R}`, () => new THREE.CircleGeometry(R, 40)), A.mat('ph-discoHelice', () => new THREE.MeshBasicMaterial({
+    color: '#2A2C2E', transparent: true, opacity: 0.12, depthWrite: false, side: THREE.DoubleSide})));
+  disco.castShadow = false;
+  return r;
+};
+
+/**
+ * Leonardo M-346 Master (Italia): entrenador avanzado y caza ligero biplaza y bimotor. 11,49 m × 9,72 m × 4,76 m
+ * (Leonardo). Cabina en tándem con la burbuja escalonada, extensiones de raíz (LEX) largas que cubren las tomas de
+ * aire laterales, ala media de poca flecha con raíles en las puntas, una deriva y planos de cola enterizos, dos
+ * toberas juntas. Italia, Israel (Lavi), Singapur, Polonia, Grecia, Qatar, Azerbaiyán, Turkmenistán y Nigeria.
+ */
+const m346 = (pais?: string) => {
+  const P = A.pintura(A.esquema('gris-m346', {ISR: 'gris-otan', POL: 'gris-dos-tonos', QAT: 'gris-dos-tonos'}, pais));
+  const g = new THREE.Group();
+  A.fuselaje(g, P, 'ph-m346', [[11.49, 0.02, 0.1, 0.02, 0.06], [10.9, 0.28, 0.36, -0.2, 0.06], [10.0, 0.42, 0.56, -0.36, 0.04, 2.2, 2.4],
+    [8.8, 0.48, 0.66, -0.44, 0.0, 2.3, 2.5], [7.5, 0.56, 0.7, -0.5, 0.0, 2.5, 2.6], [6.0, 0.86, 0.66, -0.55, 0.0, 3, 2.6],
+    [4.0, 0.9, 0.58, -0.55, 0.0, 3.2, 2.6], [2.0, 0.82, 0.5, -0.5, 0.0, 3, 2.6], [0.6, 0.72, 0.42, -0.42, 0.0, 2.6, 2.4]], 32);
+  A.toma(g, P, 'ph-m346', [[7.4, 0.3, 0.1, -0.56, -0.22, 2, 2, 0.84], [6.6, 0.32, 0.1, -0.58, -0.22, 2.2, 2.2, 0.86],
+    [5.2, 0.26, 0.06, -0.5, -0.2, 2.4, 2.2, 0.82], [4.2, 0.1, 0.0, -0.36, -0.15, 2, 2, 0.72]], true);
+  A.superficie(g, P, 'ph-m346lex', [[0.5, 9.0, 0.06, 4.2, 0.08], [1.25, 5.4, 0.04, 0.45, 0.03]]);
+  A.superficie(g, P, 'ph-m346ala', [[0.8, 5.4, -0.05, 3.1, 0.24], [4.86, 3.35, 0.0, 1.2, 0.06]]);
+  A.superficie(g, P, 'ph-m346plano', [[0.6, 1.4, 0.05, 1.6, 0.1], [2.35, 0.3, 0.05, 0.75, 0.04]]);
+  A.superficie(g, P, 'ph-m346deriva', A.derivaSecs(0, 0.45, 0, [[0, 3.3, 2.7, 0.16], [2.35, 1.05, 1.0, 0.06]]), false);
+  for (const s of [-1, 1]) A.tobera(g, s * 0.36, 0.62, 0.0, 0.3, 0.6);
+  A.cabina(g, P, 'ph-m346', [[9.95, 0.04, 0.62, 0.54, 0.58], [9.5, 0.36, 0.98, 0.5, 0.52], [8.4, 0.44, 1.22, 0.52, 0.52],
+    [6.9, 0.42, 1.2, 0.55, 0.55], [6.2, 0.08, 0.9, 0.62, 0.62]], [9.45, 7.7], false, [8.75, 7.3]);
+  A.barra(g, A.std('#3A3F44', 0.4, 0.6), [0, 11.49, 0.06], [0, 11.85, 0.06], 0.014);
+  for (const s of [-1, 1]) A.barra(g, A.std('#5A6066', 0.6, 0.3), [s * 4.9, 3.0, 0.0], [s * 4.9, 4.6, 0.0], 0.04);
+  A.lucesPunta(g, 4.9, 3.6, 0.06);
+  A.insignias(g, pais ?? 'ITA', [3.0, 4.4], 0.7, [0, 4.8, 0.2], [0, 1.6, 2.0]);
+  return A.normalizar(g, {modelo: 'M-346'});
+};
+
+/**
+ * KAI FA-50 Fighting Eagle (Corea del Sur): caza ligero biplaza derivado del entrenador T-50, con la ayuda de Lockheed
+ * Martin (por eso su aire de F-16 pequeño). 13,14 m × 9,45 m × 4,82 m (KAI). Morro con el radar, tomas de aire
+ * laterales bajo las LEX, ala trapezoidal con raíles y AIM-9 en las puntas, una deriva, un motor F404 y su tobera.
+ * Corea del Sur, Polonia, Filipinas, Irak, Indonesia (T-50i), Tailandia (T-50TH) y Malasia.
+ */
+const fa50 = (pais?: string) => {
+  const P = A.pintura(A.esquema('gris-dos-tonos', {POL: 'gris-otan', IDN: 'gris-otan', THA: 'gris-claro'}, pais));
+  const g = new THREE.Group();
+  A.fuselaje(g, P, 'ph-fa50', [[13.14, 0.02, 0.12, 0.02, 0.07], [12.5, 0.3, 0.4, -0.2, 0.08], [11.5, 0.45, 0.62, -0.36, 0.06, 2.2, 2.4],
+    [10.2, 0.52, 0.74, -0.44, 0.02, 2.3, 2.5], [8.8, 0.58, 0.78, -0.5, 0.0, 2.5, 2.6], [7.0, 0.86, 0.72, -0.55, 0.0, 3, 2.6],
+    [5.0, 0.86, 0.66, -0.55, 0.0, 3.2, 2.6], [3.0, 0.7, 0.6, -0.48, 0.0, 3, 2.6], [1.2, 0.55, 0.52, -0.4, 0.0, 2.6, 2.4],
+    [0.6, 0.48, 0.48, -0.36, 0.0, 2.2, 2.2]], 32);
+  A.toma(g, P, 'ph-fa50', [[8.5, 0.31, 0.1, -0.6, -0.25, 2, 2, 0.84], [7.6, 0.33, 0.1, -0.62, -0.25, 2.2, 2.2, 0.86],
+    [6.0, 0.27, 0.06, -0.55, -0.22, 2.4, 2.2, 0.82], [4.6, 0.1, 0.0, -0.38, -0.15, 2, 2, 0.7]], true);
+  A.superficie(g, P, 'ph-fa50lex', [[0.55, 10.3, 0.08, 4.5, 0.08], [1.3, 6.6, 0.06, 0.5, 0.03]]);
+  A.superficie(g, P, 'ph-fa50ala', [[0.8, 6.65, 0.0, 3.85, 0.24], [4.6, 3.95, 0.02, 1.15, 0.05]]);
+  A.superficie(g, P, 'ph-fa50plano', [[0.6, 1.75, -0.05, 1.95, 0.1], [2.65, 0.5, -0.12, 0.9, 0.04]]);
+  A.superficie(g, P, 'ph-fa50deriva', A.derivaSecs(0, 0.5, 0, [[0, 3.95, 3.05, 0.18], [2.65, 1.6, 1.1, 0.06]]), false);
+  A.tobera(g, 0, 0.62, 0.02, 0.44, 0.85);
+  A.cabina(g, P, 'ph-fa50', [[11.4, 0.04, 0.66, 0.56, 0.6], [10.9, 0.38, 1.04, 0.52, 0.54], [9.8, 0.46, 1.3, 0.54, 0.54],
+    [8.1, 0.44, 1.28, 0.56, 0.56], [7.2, 0.1, 0.9, 0.64, 0.64]], [10.85, 8.95], false, [9.95, 8.55]);
+  A.barra(g, A.std('#3A3F44', 0.4, 0.6), [0, 13.14, 0.07], [0, 13.5, 0.07], 0.016);
+  for (const s of [-1, 1]) A.misil(g, s * 4.7, 4.45, 0.02, 2.87, 0.064);
+  A.lucesPunta(g, 4.55, 4.4, 0.1);
+  A.insignias(g, pais ?? 'KOR', [2.9, 5.6], 0.75, [0, 5.4, 0.2], [0, 2.0, 2.2]);
+  return A.normalizar(g, {modelo: 'FA-50'});
+};
+
+/**
+ * Embraer C-390 / KC-390 Millennium (Brasil): transporte táctico y cisterna. 35,2 m × 35,05 m × 11,84 m (Embraer).
+ * Ala alta, dos turbofanes IAE V2500 bajo el ala, cola en T, carenados del tren principal a los costados del vientre,
+ * rampa trasera bajo la cola levantada, cestas de reabastecimiento bajo las alas y la cabina con su parabrisas.
+ * Brasil, Portugal, Hungría, Países Bajos, Austria, Suecia, Chequia, Eslovaquia y Corea del Sur.
+ */
+const kc390 = (pais?: string) => {
+  const P = A.pintura(A.esquema('gris-cisterna', {}, pais));
+  const g = new THREE.Group();
+  const secs: Sec[] = [[35.2, 0.05, 0.0, -0.45, -0.25], [34.7, 0.8, 0.6, -1.05, -0.25], [33.8, 1.5, 1.4, -1.65, -0.12],
+    [32.3, 1.98, 1.98, -1.98, 0.0], [30.0, 2.08, 2.08, -2.08, 0.0, 2.2, 2.6], [12.0, 2.08, 2.08, -2.08, 0.0, 2.2, 2.6],
+    [8.0, 1.8, 2.02, -1.1, 0.35, 2.2, 2.4], [4.0, 1.0, 1.92, 0.25, 1.05], [1.0, 0.4, 1.82, 1.0, 1.4], [0.3, 0.12, 1.72, 1.3, 1.5]];
+  A.fuselaje(g, P, 'ph-kc390', secs, 36, 3);
+  // Parabrisas: seis paños oscuros con su marco, cada uno calcado sobre el morro con un rayo hacia el eje (así siguen
+  // la curva de la chapa).
+  const pano = A.lienzo('ph-pano', 64, 64, (cx, w, h) => {
+    cx.fillStyle = '#9AA1A6';
+    cx.fillRect(0, 0, w, h);
+    cx.fillStyle = '#26303A';
+    cx.fillRect(6, 6, w - 12, h - 12);
+    cx.fillStyle = 'rgba(170,195,215,0.4)';
+    cx.fillRect(14, 10, 5, h - 20);
+  });
+  for (const a of [-0.78, -0.47, -0.16, 0.16, 0.47, 0.78]) {
+    const d = [-Math.sin(a), -0.28, -Math.cos(a)];
+    const p0 = [2.05 * Math.sin(a), 33.15, 1.75 * Math.cos(a) - 0.1];
+    A.calcar(g, A.matCalco(pano, 'ph-pano'), 0.62, 0.62, p0.map((v, k) => v - d[k] * 8), d, [0, 1, 0]);
+  }
+  A.ventanillas(g, 2.08, 0.5, 30.5, 26.0, 1.4);
+  // Carenados del tren principal.
+  A.fuselaje(g, P, 'ph-kc390spon', [[20.0, 0.1, -0.9, -1.9, -1.4, 2, 2, 1.95], [19.0, 0.6, -0.6, -2.1, -1.35, 2.2, 2.2, 2.1],
+    [13.0, 0.6, -0.6, -2.1, -1.35, 2.2, 2.2, 2.1], [11.8, 0.1, -0.9, -1.8, -1.4, 2, 2, 1.95]], 18, 2, true);
+  A.superficie(g, P, 'ph-kc390ala', [[0.6, 22.0, 1.95, 5.4, 0.72], [7.5, 20.6, 1.95, 4.0, 0.5], [17.5, 18.6, 1.7, 1.75, 0.2]], true, 12);
+  // Carenado del encastre del ala alta sobre el lomo.
+  A.fuselaje(g, P, 'ph-kc390lomo', [[23.5, 0.1, 2.05, 1.6, 1.8, 2, 2], [22.4, 1.2, 2.55, 1.5, 1.9, 2.6, 2], [17.0, 1.2, 2.55, 1.5, 1.9, 2.6, 2],
+    [15.0, 0.1, 2.1, 1.6, 1.8, 2, 2]], 20, 2);
+  A.superficie(g, P, 'ph-kc390deriva', A.derivaSecs(0, 2.0, 0, [[0, 8.4, 6.2, 0.6], [5.0, 5.0, 3.6, 0.36], [6.3, 4.3, 3.0, 0.3]]), false);
+  A.superficie(g, P, 'ph-kc390plano', [[0.12, 5.2, 8.25, 3.5, 0.3], [6.4, 3.2, 8.45, 1.7, 0.12]]);
+  A.gondola(g, P, 'ph-kc390mot', 6.0, 25.2, 0.75, 1.08, 4.6, 1.45);
+  for (const s of [-1, 1]) {
+    A.poner(g, A.memo('ph-warp', () => A.conAO(new THREE.LatheGeometry([[0.001, 1.6], [0.26, 1.05], [0.34, 0.0], [0.3, -1.0], [0.2, -1.3]]
+      .map(([a, b]) => new THREE.Vector2(a, b)), 16), 0.75)), P[1], s * 13.5, 19.6, 1.05);
+    A.poner(g, A.memo('ph-warpPil', () => A.conAO(new THREE.BoxGeometry(0.14, 1.6, 0.5))), P[1], s * 13.5, 19.6, 1.5);
+  }
+  // Rampa y puerta trasera: junta oscura bajo la cola levantada.
+  A.poner(g, A.memo('ph-rampa', () => A.conAO(new THREE.BoxGeometry(3.2, 6.0, 0.04).rotateX(-0.32))), A.std('#4A5056', 0.7, 0.2), 0, 7.5, -0.42);
+  A.lucesPunta(g, 17.4, 17.4, 1.75);
+  A.insignias(g, pais ?? 'BRA', [12.0, 19.2], 1.6, [0, 28.5, 0.3], [0, 4.4, 6.0]);
+  return A.normalizar(g, {modelo: 'KC-390'});
+};
+
+/**
+ * Embraer A-29 Super Tucano (Brasil): avión de ataque ligero y entrenador de turbohélice. 11,38 m × 11,14 m × 3,97 m
+ * (Embraer). Morro largo con el PT6A-68C y su hélice de cinco palas, los dos escapes a los costados, cabina en tándem
+ * con la burbuja de dos piezas, ala baja recta con las ametralladoras de 12,7 mm en el borde de ataque y cola
+ * convencional. Pintura verde y gris de la Fuerza Aérea Brasileña (gris en la mayoría de los exportados).
+ */
+const a29 = (pais?: string) => {
+  const P = A.pintura(A.esquema('gris-dos-tonos', {BRA: 'verde-tucano', COL: 'verde-tucano', ECU: 'verde-tucano'}, pais));
+  const g = new THREE.Group();
+  A.fuselaje(g, P, 'ph-a29', [[11.05, 0.36, 0.36, -0.36, 0.0, 2, 2], [10.4, 0.48, 0.5, -0.48, 0.0, 2.2, 2.2], [9.0, 0.54, 0.6, -0.6, 0.0, 2.4, 2.4],
+    [7.2, 0.55, 0.66, -0.62, 0.0, 2.6, 2.4], [5.2, 0.5, 0.62, -0.55, 0.02, 2.4, 2.4], [3.2, 0.32, 0.5, -0.3, 0.1, 2.2, 2.2],
+    [1.2, 0.16, 0.42, 0.0, 0.2, 2, 2], [0.2, 0.08, 0.38, 0.1, 0.22, 2, 2]], 30);
+  // Cono de la hélice y la hélice de cinco palas (2,38 m de diámetro).
+  A.poner(g, A.memo('ph-a29cono', () => A.conAO(new THREE.LatheGeometry([[0.001, 0.42], [0.14, 0.34], [0.26, 0.15], [0.31, 0.0]]
+    .map(([a, b]) => new THREE.Vector2(a, b)), 18), 0.85)), A.std('#2E3134', 0.4, 0.4), 0, 11.0, 0);
+  heliceAvion(g, 11.15, 0, 1.19, 5, 0.24);
+  for (const s of [-1, 1]) {
+    A.poner(g, A.memo('ph-a29escape', () => A.conAO(new THREE.CylinderGeometry(0.11, 0.13, 0.4, 12).rotateZ(Math.PI / 2))), A.std('#3B3632', 0.5, 0.6),
+      s * 0.58, 9.55, 0.05).rotation.y = s * 0.4;
+  }
+  A.superficie(g, P, 'ph-a29ala', [[0.5, 6.7, -0.45, 2.35, 0.32], [5.57, 6.0, -0.15, 1.1, 0.12]]);
+  A.superficie(g, P, 'ph-a29plano', [[0.2, 1.35, 0.25, 1.35, 0.12], [2.3, 0.85, 0.32, 0.7, 0.06]]);
+  A.superficie(g, P, 'ph-a29deriva', A.derivaSecs(0, 0.35, 0, [[0, 2.05, 1.95, 0.16], [1.65, 0.6, 0.9, 0.08]]), false);
+  A.cabina(g, P, 'ph-a29', [[8.45, 0.04, 0.66, 0.58, 0.62], [8.0, 0.38, 0.98, 0.56, 0.58], [7.0, 0.44, 1.2, 0.58, 0.58],
+    [5.4, 0.42, 1.18, 0.6, 0.6], [4.6, 0.1, 0.82, 0.62, 0.62]], [7.95, 6.2], false, [7.05, 5.9]);
+  for (const s of [-1, 1]) A.barra(g, A.std('#2E3134', 0.4, 0.6), [s * 1.6, 6.6, -0.38], [s * 1.6, 7.25, -0.38], 0.025);
+  A.lucesPunta(g, 5.5, 5.6, -0.1);
+  A.insignias(g, pais ?? 'BRA', [3.6, 5.6], 0.7, [0, 2.4, 0.25], [0, 0.9, 1.4]);
+  return A.normalizar(g, {modelo: 'A-29'});
+};
+
+/**
+ * Boeing MQ-28 Ghost Bat (Australia): dron de combate colaborativo («loyal wingman») de la RAAF. ≈ 11,7 m de largo
+ * (Boeing); envergadura ≈ 7,3 m y alto ≈ 2,5 m estimados sobre fotos. Fuselaje de sigilo con aristas laterales, morro
+ * intercambiable sin cabina, tomas de aire a los costados, ala en flecha, dos derivas inclinadas hacia fuera y una
+ * tobera. La posición exacta de las tomas es una lectura de fotos.
+ */
+const mq28 = (pais?: string) => {
+  const P = A.pintura(A.esquema('gris-ghost-bat', {}, pais));
+  const g = new THREE.Group();
+  A.fuselaje(g, P, 'ph-mq28', [[11.7, 0.02, 0.05, 0.0, 0.02, 1.4, 1.4], [10.8, 0.45, 0.32, -0.2, 0.04, 1.4, 1.5],
+    [9.4, 0.7, 0.48, -0.32, 0.04, 1.5, 1.6], [7.5, 0.95, 0.56, -0.38, 0.03, 1.7, 1.8], [5.0, 1.0, 0.5, -0.38, 0.02, 1.8, 1.8],
+    [2.5, 0.85, 0.4, -0.32, 0.02, 1.7, 1.7], [0.6, 0.55, 0.3, -0.25, 0.02, 1.6, 1.6]], 30);
+  A.toma(g, P, 'ph-mq28', [[8.3, 0.22, 0.28, -0.22, 0.03, 1.6, 1.6, 0.98], [7.5, 0.24, 0.3, -0.24, 0.03, 1.8, 1.8, 1.0],
+    [6.0, 0.18, 0.24, -0.2, 0.02, 2, 2, 0.95], [4.8, 0.06, 0.1, -0.06, 0.02, 2, 2, 0.85]], true);
+  A.superficie(g, P, 'ph-mq28ala', [[0.9, 6.5, -0.05, 4.1, 0.22], [3.65, 3.25, -0.02, 1.4, 0.06]]);
+  A.superficie(g, P, 'ph-mq28deriva', A.derivaSecs(0.6, 0.3, 0.6, [[0, 2.5, 2.1, 0.12], [1.4, 0.95, 0.95, 0.05]]));
+  A.tobera(g, 0, 0.55, 0.02, 0.34, 0.5);
+  // Ventana del sensor en el morro.
+  A.poner(g, A.memo('ph-mq28sensor', () => A.conAO(new THREE.SphereGeometry(0.16, 14, 8, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2))),
+    A.cristal(true), 0, 10.4, -0.2);
+  A.lucesPunta(g, 3.6, 2.6, 0.0);
+  A.insignias(g, pais ?? 'AUS', [2.2, 4.4], 0.5, undefined, undefined);
+  return A.normalizar(g, {modelo: 'MQ-28'});
+};
+
+// ── Helicóptero y dron táctico (kit de src/armas-aereo-defensa.ts) ───────────────────
+
+const H = KIT_AEREO;
+
+/**
+ * Agusta A129 Mangusta (hoy AW129D, Leonardo; Italia): helicóptero de ataque en tándem. Fuselaje de 12,28 m, rotor
+ * cuatripala de 11,9 m, 3,35 m de alto (Leonardo). Cabinas escalonadas de cristal plano, cañón M197 de 20 mm de tres
+ * cañas bajo la barbilla, sensor en el morro, alas cortas con lanzacohetes y misiles Spike, rotor de cola bipala a
+ * babor y rueda de cola. El AW249 Fenice, su sucesor (en entrega desde 2025), es mayor; hasta tener pieza propia
+ * usa este modelo.
+ */
+const a129 = () => {
+  const g = H.tandem({
+    clave: 'ph-a129',
+    fus: [[6.35, 0.07, -0.1, -0.3, -0.2, 2, 2], [5.8, 0.32, 0.2, -0.55, -0.15, 2.6, 2.8], [4.8, 0.44, 0.45, -0.72, -0.1, 3, 3.2],
+      [3.4, 0.5, 0.72, -0.82, -0.05, 3.2, 3.4], [1.8, 0.56, 0.92, -0.82, 0.0, 3.2, 3.4], [0.0, 0.6, 1.0, -0.75, 0.05, 3, 3.2],
+      [-1.5, 0.5, 0.92, -0.5, 0.15, 2.8, 2.6], [-3.0, 0.26, 0.7, -0.08, 0.3, 2.4, 2.3], [-5.6, 0.17, 0.58, 0.12, 0.36, 2.2, 2.2],
+      [-5.95, 0.14, 0.58, 0.2, 0.38, 2.2, 2.2]],
+    cab: [[5.4, 0.06, 0.5, 0.4, 0.45, 2.6, 2], [5.1, 0.38, 0.85, 0.32, 0.44, 2.8, 2], [4.0, 0.43, 1.05, 0.32, 0.48, 2.8, 2],
+      [3.6, 0.44, 1.1, 0.32, 0.5, 2.8, 2], [3.45, 0.45, 1.38, 0.32, 0.55, 2.8, 2], [2.5, 0.46, 1.5, 0.32, 0.6, 2.8, 2],
+      [1.8, 0.4, 1.45, 0.42, 0.65, 2.6, 2], [1.6, 0.1, 1.25, 0.7, 0.85, 2.4, 2]],
+    marcos: [5.05, 4.0, 3.52, 2.55, 1.75],
+    lomo: [[1.8, 0.22, 1.35, 0.9, 1.0, 2.4, 2], [1.2, 0.55, 1.5, 0.8, 1.05, 2.8, 2], [-1.0, 0.56, 1.48, 0.8, 1.05, 2.8, 2],
+      [-2.4, 0.32, 1.18, 0.75, 0.95, 2.4, 2], [-3.0, 0.08, 0.95, 0.75, 0.85, 2.2, 2]],
+    mot: {x: 0.78, y0: 0.9, y1: -2.2, z: 1.1, r: 0.29},
+    mastil: {y: 0.2, z0: 1.5, z1: 2.0},
+    rotor: {y: 0.2, z: 2.1, R: 5.95, palas: 4, c: 0.45, flecha: 0.25},
+    cola: {x: -0.28, y: -5.85, z: 1.75, R: 1.12, palas: 2, c: 0.25},
+    deriva: H.derivaSecs(0, 0.5, 0, [[0, -5.25, 1.0, 0.15], [1.55, -5.95, 0.7, 0.1]]),
+    estab: [[0.15, -5.0, 0.45, 0.55, 0.07], [1.1, -5.1, 0.45, 0.45, 0.05]],
+    ala: [[0.6, 0.4, 0.15, 0.95, 0.13], [1.95, 0.3, 0.08, 0.7, 0.08]],
+    pilones: [[1.15, 'cohetes'], [1.8, 'ligeros']],
+    canon: {y: 4.2, z: -0.85, largo: 1.3, r: 0.035, torreta: 0.22, canas: 3},
+    sensor: {y: 6.25, z: -0.12, r: 0.17},
+    ruedas: [{x: 0.85, y: 2.9, z: -1.25, R: 0.26}],
+    cola_rueda: {x: 0, y: -5.3, z: -0.08, R: 0.14},
+    insignia: [-3.8, 0.42, 0.42],
+  });
+  return H.normalizar(g, {vuela: true, modelo: 'A129 Mangusta'});
+};
+
+/**
+ * Watchkeeper WK450 (Thales UK y Elbit, Reino Unido): dron táctico del Ejército británico derivado del Hermes 450.
+ * ≈ 6,5 m × 10,95 m (Thales); alto ≈ 2,2 m estimado. Fuselaje fino con la joroba del enlace, ala alta recta, cola en
+ * V, hélice propulsora, bola optrónica y el radar I-Master en una góndola bajo el vientre, y tren triciclo fijo.
+ */
+const watchkeeper = () => {
+  const g = H.male({
+    clave: 'ph-wk450',
+    fus: [[3.25, 0.05, 0.1, -0.06, 0.02, 2, 2], [2.95, 0.24, 0.3, -0.2, 0.04, 2.2, 2.2], [2.2, 0.3, 0.44, -0.26, 0.06, 2.4, 2.4],
+      [1.0, 0.3, 0.46, -0.26, 0.06, 2.4, 2.6], [-0.2, 0.27, 0.38, -0.22, 0.06, 2.4, 2.4], [-1.8, 0.16, 0.24, -0.08, 0.08, 2.2, 2.2],
+      [-3.05, 0.08, 0.16, 0.0, 0.08, 2, 2], [-3.2, 0.05, 0.14, 0.03, 0.08, 2, 2]],
+    ala: [[0.28, 0.75, 0.47, 0.75, 0.11], [2.4, 0.7, 0.5, 0.62, 0.08], [5.47, 0.55, 0.56, 0.38, 0.04]],
+    cola: [[0.08, -2.35, 0.22, 0.7, 0.05], [1.25, -2.8, 0.95, 0.38, 0.03]],
+    helice: [-3.25, 0.08, 0.6, 2],
+    bola: [1.9, -0.32, 0.16],
+    insignia: [-1.2, 0.12, 0.25, 3.6, 0.72, 0.4],
+  });
+  // Radar I-Master bajo el vientre y tren triciclo fijo.
+  H.cuerpo(g, 'ph-wk-radar', [[0.9, 0.04, -0.24, -0.3, -0.27, 2, 2], [0.6, 0.15, -0.22, -0.46, -0.32, 2.2, 2.2], [-0.4, 0.15, -0.22, -0.46, -0.32, 2.2, 2.2],
+    [-0.7, 0.04, -0.24, -0.3, -0.27, 2, 2]], {n: 14});
+  H.ruedaAero(g, 0.09, 0.05, 0, 2.5, -0.62);
+  H.pata(g, H.V(0, 2.5, -0.62), H.V(0, 2.45, -0.2), 0.02);
+  for (const s of [-1, 1]) {
+    H.ruedaAero(g, 0.1, 0.06, s * 0.62, 0.15, -0.62);
+    H.barra(g, H.std('#5A5E62', 0.45, 0.5), H.V(s * 0.6, 0.15, -0.6), H.V(s * 0.18, 0.25, -0.22), 0.022, 6);
+  }
+  return H.normalizar(g, {vuela: true, modelo: 'Watchkeeper'});
+};
+
+const P_MANGUSTA: PinturasAereo = {defecto: H.liso('#545B48')};
+const P_WATCHKEEPER: PinturasAereo = {defecto: H.liso('#8E969B')};
+
+const avion = (clave: string, a: Omit<ArmaHueco, 'crear'>, f: (pais?: string) => THREE.Group): [string, ArmaHueco] => {
+  const b = A.arma({...a, tipo: 'avion'}, f);
+  return [clave, {...a, crear: b.crear}];
+};
+/** La hélice del avión gira en el mapa (pivote «rotor», como los helicópteros). */
+const conRotor = ([k, a]: [string, ArmaHueco]): [string, ArmaHueco] => [k, {...a, animar: animarRotores}];
+const aereo = (clave: string, a: Omit<ArmaHueco, 'crear'>, f: () => THREE.Group, p: PinturasAereo): [string, ArmaHueco] => {
+  const [, b] = H.pieza(clave, a as Parameters<typeof H.pieza>[1], f, p);
+  return [clave, {...a, crear: b.crear, ...(b.animar ? {animar: b.animar} : {})}];
+};
+
 // ══ CATÁLOGO ══════════════════════════════════════════════════════════════════════
 
 export const ARMAS_PAISES_HUECOS: Record<string, ArmaHueco> = Object.fromEntries([
@@ -1344,4 +1632,18 @@ export const ARMAS_PAISES_HUECOS: Record<string, ArmaHueco> = Object.fromEntries
   submarino('invincible-218sg', {nombre: 'Clase Invincible, Type 218SG (submarino AIP)', tipo: 'submarino', origen: 'DEU', paises: ['SGP'],
     metros: [70, 6.3, 11]}, () => ({L: 70, R: 3.15, proa: 0.14, popa: 0.29, punta: 0.12, color: '#26292B', rep: [11, 28],
     vela: {y: 15, largo: 10, ancho: 2.4, alto: 5, planos: 2.4}, cola: 'x', propulsor: 'helice', palas: 7, metros: [70, 6.3, 11]})),
+  // Aviones, helicóptero y drones
+  avion('m-346', {nombre: 'M-346 Master (entrenador y caza ligero)', tipo: 'avion', origen: 'ITA',
+    paises: ['ITA', 'ISR', 'SGP', 'POL', 'GRC', 'QAT', 'AZE', 'TKM', 'NGA'], metros: [11.49, 9.72, 4.76]}, m346),
+  avion('fa-50', {nombre: 'FA-50 Fighting Eagle (caza ligero)', tipo: 'avion', origen: 'KOR', paises: ['KOR', 'POL', 'PHL', 'IRQ', 'IDN', 'THA', 'MYS'],
+    metros: [13.14, 9.45, 4.82]}, fa50),
+  avion('kc-390', {nombre: 'KC-390 Millennium (transporte y cisterna)', tipo: 'avion', origen: 'BRA',
+    paises: ['BRA', 'PRT', 'HUN', 'NLD', 'AUT', 'SWE', 'CZE', 'SVK', 'KOR'], metros: [35.2, 35.05, 11.84]}, kc390),
+  conRotor(avion('a-29', {nombre: 'A-29 Super Tucano (ataque ligero)', tipo: 'avion', origen: 'BRA',
+    paises: ['BRA', 'COL', 'CHL', 'ECU', 'DOM', 'IDN', 'PHL', 'NGA', 'LBN', 'PRT'], metros: [11.38, 11.14, 3.97]}, a29)),
+  avion('mq-28', {nombre: 'MQ-28 Ghost Bat (dron de combate)', tipo: 'dron', origen: 'AUS', paises: ['AUS'], metros: [11.7, 7.3, 2.5]}, mq28),
+  aereo('a129-mangusta', {nombre: 'A129 Mangusta (helicóptero de ataque)', tipo: 'helicoptero', origen: 'ITA', paises: ['ITA'],
+    metros: [14.29, 11.9, 3.35]}, a129, P_MANGUSTA),
+  aereo('watchkeeper', {nombre: 'Watchkeeper WK450 (dron táctico)', tipo: 'dron', origen: 'GBR', paises: ['GBR'], metros: [6.5, 10.95, 2.2]},
+    watchkeeper, P_WATCHKEEPER),
 ]);
