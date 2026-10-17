@@ -193,21 +193,22 @@ try {
       {tipo: 'establecer', desde: 5, duracion: 4.5, centro: [-97.157, 25.997], zoom: 8.6, rumbo: 12, inclinacion: 55},
       {tipo: 'establecer', desde: 9.5, duracion: 4, centro: pos.maxq, zoom: 8.4, rumbo: -10, inclinacion: 55},
       {tipo: 'establecer', desde: 13.5, duracion: 4, centro: pos.maxq, zoom: 7.9, rumbo: 14, inclinacion: 50},
-      {tipo: 'establecer', desde: 17.5, duracion: 4.5, centro: pos.regreso, zoom: 7.6, rumbo: -12, inclinacion: 45},
+      // Separación en caliente a ~67 km con la cámara de seguimiento (src/camara.ts): va con la nave, el mapa debajo.
+      {tipo: 'seguir_vehiculo', objetivo: 'starship', desde: 17.5, duracion: 4.5, zoom: 11.6, rumbo: -30, inclinacion: 62},
       {tipo: 'establecer', desde: 22, duracion: 4.5, centro: pos.regreso, zoom: 7.9, rumbo: 10, inclinacion: 45},
       {tipo: 'establecer', desde: 26.5, duracion: 4.5, centro: pos.regreso, zoom: 7.5, rumbo: -20, inclinacion: 45},
       {tipo: 'establecer', desde: 31, duracion: 5.5, centro: [-97.157, 25.997], zoom: 9, rumbo: -8, inclinacion: 55},
       {tipo: 'establecer', desde: 36.5, duracion: 5, centro: pos.orbita, zoom: 6.6, rumbo: -6, inclinacion: 35},
       {tipo: 'establecer', desde: 41.5, duracion: 5.5, centro: pos.orbita, zoom: 6.3, rumbo: 14, inclinacion: 35},
       {tipo: 'establecer', desde: 47, duracion: 5, centro: pos.reingreso, zoom: 6.6, rumbo: 0, inclinacion: 25},
-      {tipo: 'establecer', desde: 52, duracion: 5, centro: pos.reingreso2, zoom: 6.9, rumbo: 18, inclinacion: 25},
+      // Reingreso de cerca: la nave de panza con el plasma, a su altitud, sobre el Índico.
+      {tipo: 'seguir_vehiculo', objetivo: 'starship', desde: 52, duracion: 5, zoom: 12.2, rumbo: 40, inclinacion: 60},
       {tipo: 'establecer', desde: 57, duracion: 4.5, centro: pos.amerizaje, zoom: 8.6, rumbo: 0, inclinacion: 50},
       {tipo: 'establecer', desde: 61.5, duracion: 4.5, centro: pos.amerizaje, zoom: 8.2, rumbo: 16, inclinacion: 50},
     ]});
     await llamar('anadir_elementos', {elementos: [
       {tipo: 'titulo', texto: 'Starship', subtitulo: '≈ 121 m de altura y 33 motores Raptor (SpaceX)', desde: 0.6, hasta: 6},
       {tipo: 'texto', en: [pos.maxq[0], pos.maxq[1] - 0.12], texto: 'Max-Q', tamano: 18, desde: 9.6, hasta: 13.4},
-      {tipo: 'texto', en: [pos.regreso[0], pos.regreso[1] - 0.2], texto: 'Super Heavy regresa', tamano: 18, desde: 17.6, hasta: 21.9},
       {tipo: 'texto', en: [-97.157, 25.9], texto: 'Captura en la torre', tamano: 18, desde: 31.1, hasta: 36},
       {tipo: 'texto', en: [pos.orbita[0], pos.orbita[1] - 0.5], texto: 'Rumbo al Índico', tamano: 18, desde: 36.6, hasta: 41.4},
       {tipo: 'texto', en: [pos.reingreso[0], pos.reingreso[1] - 0.5], texto: 'Reingreso: ≈ 7 km/s', tamano: 18, desde: 47.1, hasta: 51.9},
@@ -217,10 +218,10 @@ try {
       {tipo: 'texto', en: [pos.regreso[0], pos.regreso[1] + 0.2], texto: 'Encendido de regreso', tamano: 18, desde: 22.1, hasta: 26.4},
       {tipo: 'texto', en: [pos.regreso[0] + 0.3, pos.regreso[1]], texto: 'Rumbo a Starbase', tamano: 18, desde: 26.6, hasta: 30.9},
       {tipo: 'texto', en: [pos.orbita[0], pos.orbita[1] + 0.5], texto: 'Fin de motores (SECO)', tamano: 18, desde: 41.6, hasta: 46.9},
-      {tipo: 'texto', en: [pos.reingreso2[0], pos.reingreso2[1] + 0.5], texto: 'Escudo térmico', tamano: 18, desde: 52.1, hasta: 56.9},
+      {tipo: 'titulo', texto: 'Escudo térmico', subtitulo: 'Plasma sobre las losetas hexagonales de la panza', desde: 52.2, hasta: 56.8},
       {tipo: 'texto', en: [pos.amerizaje[0], pos.amerizaje[1] - 0.15], texto: 'Salpicadura', tamano: 18, desde: 61.6, hasta: 66},
     ]});
-    await vista('starship', [4.5, 26, 50.5, 61]);
+    await vista('starship', [4.5, 19, 54, 61]);
     return revisar();
   });
 } finally {

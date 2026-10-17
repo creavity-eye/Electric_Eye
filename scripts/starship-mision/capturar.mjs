@@ -2,6 +2,7 @@
 // Uso: npx vite --port 5871 --strictPort (desde la raíz) y luego:
 //   node scripts/starship-mision/capturar.mjs cerca [hoja,…] → las cuatro hojas de primer plano (editor real)
 //   node scripts/starship-mision/capturar.mjs banco         → las mismas en el banco sin mapa (a .tmp/)
+//   node scripts/starship-mision/capturar.mjs modelo [salida] → detalle de los modelos (docs/img/starship-mision-modelos.jpg)
 //   node scripts/starship-mision/capturar.mjs mapa          → la tira a escala de mapa con el editor real (render.html)
 //   node scripts/starship-mision/capturar.mjs "?vista=cerca&t=5=.tmp/a.jpg"   → tomas sueltas del banco
 //   node scripts/starship-mision/capturar.mjs mapa 3,5      → sólo esos paneles de la tira (a .tmp/)
@@ -172,6 +173,20 @@ if (modo === 'cerca') {
   for (const [k, h] of Object.entries(HOJAS)) {
     if (solo && !solo.includes(k)) continue;
     await componer(await fotografiar(h.paneles, `cerca-${k}`), 2, 960, 540, h.titulo, `docs/img/starship-mision-${k}.jpg`);
+  }
+} else if (modo === 'modelo') {
+  // Hoja de detalle de los modelos (scripts/starship-mision/modelo.ts).
+  const pag = await nav.newPage({viewport: {width: 800, height: 600}});
+  pag.on('pageerror', (e) => console.log('error:', e.message));
+  await pag.goto(`${BASE}/scripts/starship-mision/modelo.html`, {waitUntil: 'commit', timeout: 120000});
+  await pag.waitForFunction(() => window.listo === true || window.error, null, {timeout: 900000});
+  const err = await pag.evaluate(() => window.error);
+  if (err) console.log('FALLO', err);
+  else {
+    const datos = await pag.evaluate(() => document.getElementById('salida').toDataURL('image/jpeg', 0.9));
+    const archivo = process.argv[3] ?? 'docs/img/starship-mision-modelos.jpg';
+    writeFileSync(archivo, Buffer.from(datos.split(',')[1], 'base64'));
+    console.log(archivo);
   }
 } else if (modo === 'banco') {
   // Hojas del banco de pruebas sin mapa (scripts/starship-mision/main.ts), a .tmp/.

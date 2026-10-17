@@ -739,7 +739,7 @@ const resumen = (p) => ({
   nombre: p.nombre, formato: `${p.ancho}x${p.alto}`, fps: p.fps, duracion: p.duracion, estilo: p.estilo,
   opciones: p.opciones, fuente: p.fuente,
   camara: p.camara.map((k) => ({t: k.t, centro: k.centro, zoom: k.zoom, rumbo: k.rumbo, inclinacion: k.inclinacion, curva: k.curva, vuelo: k.vuelo,
-    ...(k.corte ? {corte: true} : {})})),
+    ...(k.corte ? {corte: true} : {}), ...(k.seguir ? {seguir: k.seguir} : {})})),
   elementos: p.elementos.map((e) => ({id: e.id, tipo: e.tipo === 'pin' && e.estilo === 'ficha' ? 'ficha' : e.tipo, nombre: e.nombre,
     desde: e.desde, hasta: e.hasta, ...(e.iso ? {iso: e.iso} : {}), ...(e.en ? {en: e.en} : {}), ...(e.color ? {color: e.color} : {}),
     ...(e.lider ? {lider: e.lider.nombre} : {}), ...(e.rotulo ? {rotulo: e.rotulo} : {}), ...(e.bandera ? {bandera: e.bandera} : {}),
@@ -769,6 +769,8 @@ const elemento = z.object({
   'fases (por defecto todas: despegue, maxq, separacion, regreso, orbita, reingreso, amerizaje; cada una puede ser {fase, en} ' +
   'con su segundo de vídeo desde "desde"), regreso "torre" (captura con los palillos) o "amerizaje" (en el golfo, con explosión), ' +
   'telemetria (velocidad, altitud y reloj T+, sí por defecto), hitos (traza punteada con MECO, separación, SECO…, sí). ' +
+  'Primeros planos a la altura del vehículo (separación a ~67 km, reingreso a ~74 km): plano seguir_vehiculo en ' +
+  'planos_de_camara (objetivo "starship" o "propulsor", zoom 11,5–12,5) o toma con seguir en poner_camara. ' +
   'leyenda (sin más campos que desde): explica cada color con el "bando" de cada país resaltado; ponla siempre que haya colores. ' +
   'modelo: pieza 3D del catálogo (buscar_modelos_3d): modelo (clave o nombre: "f-35i", "kheibar", "type-055", "burj-khalifa"), ' +
   'pais (ISO-3 o nombre: la pintura del arsenal de ese país), en o lugar (un monumento sin ellos va a su sitio real), rumbo, ' +
@@ -1150,19 +1152,23 @@ servidor.registerTool('poner_camara', {
   title: 'Poner cámara', description: 'Sustituye los keyframes de cámara (mejor planos_de_camara). Cada toma: t (s), lugar (nombre) o ' +
     'centro [lon, lat], zoom, rumbo (°, ±60 en el atlas), inclinacion (58° por defecto, 62° en 9:16; 50–68°), curva ' +
     '(suave|lineal|crucero|entrada|salida), vuelo (bool) y corte (bool: la toma empieza un plano nuevo y la cámara salta a ' +
-    'ella sin moverse desde la anterior, como un corte de montaje).',
+    'ella sin moverse desde la anterior, como un corte de montaje). seguir ("starship" o "propulsor"; con elemento, el id ' +
+    'del lanzamiento): cámara de seguimiento; si la primera toma de un plano lo lleva, todo el plano mira al vehículo a su ' +
+    'altitud (sin centro ni lugar; zoom 11,5–12,5).',
   inputSchema: {tomas: z.array(z.object({
     t: z.number(), lugar: z.string().optional(), centro: z.array(z.number()).length(2).optional(), zoom: z.number().optional(),
     rumbo: z.number().default(0), inclinacion: z.number().min(0).max(80).optional(),
     curva: z.enum(['suave', 'lineal', 'crucero', 'entrada', 'salida']).default('suave'), vuelo: z.boolean().default(false),
-    corte: z.boolean().default(false),
+    corte: z.boolean().default(false), seguir: z.enum(['starship', 'propulsor']).optional(), elemento: z.string().optional(),
   })).min(1)},
 }, async ({tomas}) => {
   const p = await proyectoActual();
   p.camara = tomas.map((k) => {
-    const l = k.centro ? null : resolverLugar(k.lugar ?? '');
+    // Cámara de seguimiento: el centro sale del vehículo (src/camara.ts); se guarda uno de relleno.
+    const l = k.centro ? null : k.seguir && !k.lugar ? {centro: [0, 0], zoom: 11.8} : resolverLugar(k.lugar ?? '');
     return {id: randomUUID().slice(0, 8), t: k.t, centro: k.centro ?? l.centro, zoom: k.zoom ?? l.zoom, rumbo: k.rumbo,
-      inclinacion: k.inclinacion ?? inclinacionPorDefecto(p), curva: k.curva, vuelo: k.vuelo, ...(k.corte ? {corte: true} : {})};
+      inclinacion: k.inclinacion ?? inclinacionPorDefecto(p), curva: k.curva, vuelo: k.vuelo, ...(k.corte ? {corte: true} : {}),
+      ...(k.seguir ? {seguir: k.seguir} : {}), ...(k.elemento ? {elemento: k.elemento} : {})};
   });
   p.duracion = Math.max(p.duracion, ...p.camara.map((k) => k.t));
   await cargar(p);
@@ -1178,12 +1184,14 @@ servidor.registerTool('planos_de_camara', {
     'tras un corte no das rumbo o zoom, cambian solos (±25°, ±0,8) para que el corte se lea. Tipos: establecer (plano que ' +
     'respira: acerca y gira despacio), acercar / alejar (espiral lenta hacia hasta_lugar; un cambio grande de zoom se ' +
     'convierte en corte al detalle), orbita (giro de 0,5–1,5°/s, velocidad con signo), deriva (desplazamiento lateral; ' +
-    'direccion en grados del mapa), seguir_ruta (acompaña la punta de una ruta: misma desde y duración que su trazo). ' +
+    'direccion en grados del mapa), seguir_ruta (acompaña la punta de una ruta: misma desde y duración que su trazo), ' +
+    'seguir_vehiculo (cámara de seguimiento de un lanzamiento: objetivo "starship" o "propulsor", a su altitud; zoom ' +
+    '11,5–12,5, giro °/s; sin lugar: el centro lo pone el vehículo; para la separación y el reingreso). ' +
     'Campos: tipo, desde (s), duracion (s, 5 por defecto), lugar o centro, zoom, rumbo (±60°), inclinacion, encadenar; ' +
     'según el tipo hasta_lugar/hasta_centro, zoom_final, rumbo_final, velocidad (orbita °/s; deriva anchos/s), giro ' +
     '(establecer °/s), direccion (deriva), puntos/lugares y girar (seguir_ruta), vuelo (salto largo sin corte). ' +
     'modo: reemplazar (por defecto) o anadir (sustituye solo el tramo de tiempo de los planos).',
-  inputSchema: {planos: z.array(z.object({tipo: z.enum(['establecer', 'acercar', 'alejar', 'orbita', 'deriva', 'seguir_ruta'])}).passthrough()).min(1),
+  inputSchema: {planos: z.array(z.object({tipo: z.enum(['establecer', 'acercar', 'alejar', 'orbita', 'deriva', 'seguir_ruta', 'seguir_vehiculo'])}).passthrough()).min(1),
     modo: z.enum(['reemplazar', 'anadir']).default('reemplazar')},
 }, async ({planos, modo}) => {
   const p = await proyectoActual();
@@ -1893,6 +1901,13 @@ export const revisarProyecto = (p, ajustesHitos = null) => {
   if (usaOsm(p)) {
     if (!/openstreetmap/i.test(p.fuente ?? '')) fallos.push('El mapa usa calles de OpenStreetMap: añade «© OpenStreetMap contributors» a la línea de fuente (configurar_estilo({fuente})).');
   }
+  // Cámara de seguimiento sin vehículo al que seguir: el plano se queda en el centro de relleno (0, 0), en el mar.
+  const seguidas = (p.camara ?? []).filter((k) => k.seguir);
+  if (seguidas.length && !els.some((e) => ((e.tipo === 'ataque' && e.modo === 'lanzamiento') || e.tipo === 'lanzamiento') &&
+    seguidas.every((k) => !k.elemento || k.elemento === e.id))) {
+    fallos.push(`La cámara sigue a un vehículo (${[...new Set(seguidas.map((k) => k.seguir))].join(', ')}) en ${seguidas.map((k) => k.t).join(', ')} s, ` +
+      'pero no hay ningún lanzamiento (o el "elemento" no existe): añade el lanzamiento o quita "seguir".');
+  }
   for (const e of els) {
     const n = `«${e.nombre ?? e.texto ?? e.tipo}»`;
     if (e.tipo === 'columna' && (e.valor == null || !e.unidad)) fallos.push(`${n}: columna sin valor y unidad: no se sabe qué mide.`);
@@ -1907,7 +1922,9 @@ export const revisarProyecto = (p, ajustesHitos = null) => {
       // Un ataque se cuenta en su segundo: si el vuelo se sale de la pieza no se ve llegar.
       const fin = (e.desde ?? 0) + (e.duracion ?? 0) + (e.modo === 'lanzamiento' ? 0 : 1);
       if (e.modo === 'lanzamiento' && (e.fases?.length ? e.fases : FASES_MISION).some((f) => ['reingreso', 'amerizaje'].includes(typeof f === 'string' ? f : f?.fase)) &&
-        !(p.camara ?? []).some((k) => k.centro && Math.abs(k.centro[0] - e.origen[0]) > 40)) {
+        !(p.camara ?? []).some((k) => (k.centro && !k.seguir && Math.abs(k.centro[0] - e.origen[0]) > 40) ||
+          // Una cámara de seguimiento a la nave durante el reingreso también lo enseña.
+          (k.seguir === 'starship' && k.t >= (e.desde ?? 0) + planMision(e.fases).en.reingreso - 3))) {
         fallos.push(`${n}: la misión llega al reingreso y al amerizaje (en el Índico si sale de Starbase) pero ningún plano va allí: pon un corte de cámara sobre el amerizaje o quita esas fases.`);
       }
       if (Number.isFinite(p.duracion) && fin > p.duracion) {

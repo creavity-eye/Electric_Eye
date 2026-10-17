@@ -23,7 +23,8 @@ import {
   suave, texAnillo, texHalo, texMotores, unidadesPorPx,
 } from './efectos-ataque';
 import {ALTO_MESA, ALTO_STARSHIP, ALTO_SUPER_HEAVY, MOTORES_SUPER_HEAVY, pilaStarship, torreLanzamiento} from './modelos-nuevos';
-import type {LonLat} from './proyecto';
+import {registrarSeguimiento, type Seguido} from './camara';
+import type {Elemento, LonLat, ObjetivoSeguido} from './proyecto';
 import {OPTIMIZAR_3D, optimizarPieza} from './optimizar3d';
 
 // ── Fases y reloj ───────────────────────────────────────────────────────────────
@@ -507,7 +508,8 @@ void main() {
     float borde = pow(1.0 - f, 1.1);
     // Más fuerte en la panza (−y, el escudo térmico, de cara al flujo).
     float panza = 0.3 + 0.7 * smoothstep(-0.3, 0.9, -n.y);
-    a = uOp * (0.35 + borde) * panza * vetas;
+    // El filo de la cáscara se desvanece: sin él, de cerca se veía una elipse dura alrededor de la nave.
+    a = uOp * (0.35 + borde) * panza * vetas * smoothstep(0.02, 0.35, f);
     col = mix(uA, uB, clamp(borde * 1.2 + 0.2 * sin(uT * 13.0 + vL.z), 0.0, 1.0));
     gl_FragColor = vec4(linearToOutputTexel(vec4(col, 1.0)).rgb * a, a * 0.7);
   }
@@ -1034,6 +1036,10 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
   chorros.frustumCulled = false;
   chorros.renderOrder = 4;
   booster.add(chorros);
+  // Ventanas del anillo de separación en caliente (brillan con los chorros) y alerones de la nave (se mueven en el
+  // reingreso y se pliegan en el giro final): src/modelos-nuevos.ts.
+  const luzAnillo = booster.userData.luzAnillo as THREE.Mesh | undefined;
+  const aletas = (nave.userData.aletas as THREE.Object3D[] | undefined) ?? [];
 
   // Cono de condensación (Max-Q): alrededor del anillo de unión, abierto hacia atrás.
   const conoMat = new THREE.ShaderMaterial({vertexShader: CASCARA_VERT, fragmentShader: CASCARA_FRAG, transparent: true, depthWrite: false,
@@ -1265,7 +1271,9 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
   };
   const pxEn = (p: THREE.Vector3) => unidadesPorPx(grupo, p);
   /** Factor de lectura de un vehículo: ≥ 80 px la pila entera, hasta ×8. */
-  const factor = (mpp: number) => (mpp > 0 ? THREE.MathUtils.clamp((80 * mpp) / (H_PILA * k), 1, 8) : 1);
+  // Con la cámara de seguimiento (primer plano a la altura del vehículo) no hay mínimos: el vehículo queda donde la
+  // cámara lo busca (objetivoSeguido, al final del archivo, hace las mismas cuentas con factor 1).
+  const factor = (mpp: number) => (mpp > 0 && !PANTALLA.seguir ? THREE.MathUtils.clamp((80 * mpp) / (H_PILA * k), 1, 8) : 1);
   /** Posición de la nave (base) en mundo para T, con la exageración del despegue. */
   const posNave = (T: number, mesa: number, extra: number, offNave: number, out: THREE.Vector3) => {
     naveSuelo(T, out).setZ(naveAlt(T) + (mesa + extra * gLift(T)) * (1 - suave(3700, 3905, T)));
@@ -1308,7 +1316,7 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
     const mppN = pxEn(pN);
     // Tras la separación la nave va sola: mínimo propio (≥ 72 px de alto), que entra poco a poco hasta el SECO para no
     // dar un salto de tamaño; en órbita, reingreso y amerizaje la nave se ve como nave, no como un punto.
-    const fpSola = mppN > 0 ? THREE.MathUtils.clamp((72 * mppN) / (ALTO_STARSHIP * k), 1, 40) : 1;
+    const fpSola = mppN > 0 && !PANTALLA.seguir ? THREE.MathUtils.clamp((72 * mppN) / (ALTO_STARSHIP * k), 1, 40) : 1;
     const fpN = T < T_SEP ? fpPad : Math.max(factor(mppN), THREE.MathUtils.lerp(factor(mppN), fpSola, suave(T_SEP + 20, T_SECO, T)));
     const kN = k * fpN;
     const offNave = ALTO_SUPER_HEAVY * kN;
@@ -1458,6 +1466,25 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
     mCh.uniforms.uT.value = t;
     mCh.uniforms.uOp.value = opCh;
     if (chorros.visible) ojoLocal(chorros, mCh.uniforms.uOjo);
+    // Las ventanas del anillo: brillan con los chorros y se apagan despacio (acero al rojo) tras soltar la nave.
+    if (luzAnillo) {
+      const brasa = sep ? suave(T_SEP - 1.5, T_SEP - 0.9, T) * Math.exp(-Math.max(0, T - T_SEP) / 12) : 0;
+      (luzAnillo.material as THREE.MeshStandardMaterial).emissiveIntensity = 3.2 * Math.max(opCh, 0.6 * brasa);
+    }
+    // Alerones: quietos en el ascenso; en el reingreso, pequeñas correcciones (de 8° a 20°, con su vaivén); en el giro
+    // final, los de popa se pliegan hacia sotavento y los de proa se abren.
+    {
+      const enRe = act.has('reingreso') ? suave(T_REINGRESO - 40, T_REINGRESO + 30, T) : 0;
+      const giro = act.has('amerizaje') ? suave(T_GIRO, T_GIRO + 18, T) : 0;
+      aletas.forEach((a, i) => {
+        const proa = i % 2 === 1;
+        const lado = a.userData.lado as number;
+        const vaiven = 0.06 * Math.sin(t * 1.7 + i * 1.3) + 0.03 * Math.sin(t * 4.1 + i);
+        let th = enRe * ((proa ? 0.14 : 0.25) + vaiven);
+        th = THREE.MathUtils.lerp(th, proa ? -0.1 : 0.85, giro);
+        a.rotation.z = lado * th;
+      });
+    }
 
     // ── Max-Q: cono de condensación (en segundos de vídeo, para que dure lo bastante) ──
     const sq = s - plan.en.maxq;
@@ -1514,6 +1541,12 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
     const sombraCol = lin('#8C95A3');
     const polvo = lin('#B8A486');
     const engOn = !separado ? opB : 0;
+    // La columna de escape en el marco de la nube (metros de cohete): base de la tobera, largo del chorro y radio del
+    // hueco que abre en la nube. El chorro empuja el vapor: dentro de su largo la nube se aparta (hueco que se abre
+    // hacia abajo) y el borde del hueco se tiñe del fuego; así la llama se ve salir de la nube en vez de perderse en ella.
+    const bL = booster.position.clone().divideScalar(k);
+    const largoL = largoB * fpB;
+    const fuego = lin('#FF7E33');
     nube.fijar((i, b) => {
       const tipo = i < NN * 0.58 ? 0 : i < NN * 0.84 ? 1 : 2; // 0: anillo que rueda; 1: columna de vapor; 2: polvo
       const nace = tipo === 1 ? plan.en.despegue + 0.2 + 6 * Math.pow(azar(i, 1), 1.2)
@@ -1569,7 +1602,17 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
       const d = Math.hypot(x, y, z);
       const brillo = engOn * Math.exp(-d / (70 * fNube)) * Math.exp(-altPila / 180);
       b.c.lerp(naranja, 0.75 * brillo);
-      b.a = (tipo === 2 ? 0.55 : 0.85) * suave(0, 0.35, e) * Math.exp(-e / (tipo === 1 ? 26 : 50)) * (1 - suave(90, 330, T));
+      let hueco = 1;
+      if (engOn > 0.02 && z < bL.z + 10 * fpB && z > bL.z - largoL) {
+        const bajoBase = Math.max(0, bL.z - z);
+        const rH = (11 + 0.22 * bajoBase) * fpB;
+        const borde = Math.hypot(x - bL.x, y - bL.y) - 0.42 * (b.tam / k);
+        // Fuera del hueco del todo a 1,4 radios; arriba de la tobera se cierra en 10 m y al final del chorro, también.
+        const dentro = (1 - suave(rH * 0.4, rH * 1.4, borde)) * (1 - suave(0.75, 1, bajoBase / largoL));
+        hueco = 1 - engOn * dentro;
+        b.c.lerp(fuego, 0.45 * engOn * Math.exp(-Math.max(0, borde - rH) / (1.5 * rH)) * Math.exp(-altPila / 500));
+      }
+      b.a = hueco * (tipo === 2 ? 0.55 : 0.85) * suave(0, 0.35, e) * Math.exp(-e / (tipo === 1 ? 26 : 50)) * (1 - suave(90, 330, T));
     }, solLocal);
 
     // ── Estela ──
@@ -1687,6 +1730,42 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
 
     // ── Telemetría ──
     const esc = RESOLUCION.value.y / 1080;
+    const Mp = new THREE.Matrix4().multiplyMatrices(PANTALLA.matriz, grupo.matrixWorld);
+    const aPantalla = (p: THREE.Vector3) => {
+      e4.set(p.x, p.y, p.z, 1).applyMatrix4(Mp);
+      return e4.w > 0 ? [(e4.x / e4.w) * RESOLUCION.value.x / 2, (e4.y / e4.w) * RESOLUCION.value.y / 2] : null;
+    };
+    /**
+     * Coloca la placa de un vehículo: con la cámara de seguimiento el vehículo ocupa media pantalla y la placa va junto
+     * a su silueta (caja en pantalla de la base y la punta, más el radio), no encima de él; y siempre dentro del cuadro,
+     * sin bajar a la franja de abajo (16 %), que es la de los textos y rótulos del proyecto.
+     */
+    const colocar = (tg: ReturnType<typeof rotulo>, base: THREE.Vector3, eje: THREE.Vector3, largo: number, radio: number, izquierda: boolean) => {
+      if (!PANTALLA.activa || !tg.obj.visible) return;
+      const a = aPantalla(base);
+      if (!a) return;
+      const W = tg.uTam.value.x;
+      const Hh = tg.uTam.value.y;
+      const rx = RESOLUCION.value.x / 2;
+      const ry = RESOLUCION.value.y / 2;
+      const m = 24 * esc;
+      if (PANTALLA.seguir) {
+        const pts = [0, 0.5, 1].map((f) => aPantalla(base.clone().addScaledVector(eje, largo * f))).filter((x): x is number[] => Boolean(x));
+        const mpp = Math.max(pxEn(base), 1e-9);
+        const rPx = radio / mpp;
+        const x0 = Math.min(...pts.map((p) => p[0])) - rPx;
+        const x1 = Math.max(...pts.map((p) => p[0])) + rPx;
+        const yc = pts.reduce((s, p) => s + p[1], 0) / pts.length;
+        const der = x1 + 30 * esc;
+        const izq = x0 - 30 * esc - W;
+        const x = izquierda ? (izq > -rx + m ? izq : der) : der + W < rx - m ? der : izq;
+        tg.uDesp.value.set(x - a[0], yc - Hh / 2 - a[1]);
+      }
+      // Dentro del cuadro y fuera de la franja de abajo.
+      const px = THREE.MathUtils.clamp(a[0] + tg.uDesp.value.x, -rx + m, rx - m - W);
+      const py = THREE.MathUtils.clamp(a[1] + tg.uDesp.value.y, -ry + 0.32 * ry, ry - m - Hh);
+      tg.uDesp.value.set(px - a[0], py - a[1]);
+    };
     if (tel && s > 0 && nave.visible) {
       const nombre = 'STARSHIP';
       const vN = Math.round(naveVel(T) / 10) * 10;
@@ -1697,6 +1776,7 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
       tagNave.fijar('nave', [`${nombre} · ${fase}`, `${reloj2(T)} · ${miles(vN)} km/h · ${altTxt} km`],
         nave.position, enMision ? 1 : suave(0, 0.5, s));
       tagNave.uDesp.value.set(26 * esc, 10 * esc);
+      colocar(tagNave, nave.position, Z.clone().applyQuaternion(nave.quaternion), ALTO_STARSHIP * kN, R_COHETE * kN, false);
     } else tagNave.fijar('nave', [''], nave.position, 0);
     if (tel && separado && booster.visible && act.has('regreso')) {
       const TB = Math.min(T, T_CAPTURA);
@@ -1709,6 +1789,8 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
       tagBooster.fijar('propulsor', [`SUPER HEAVY · ${faseB}`, `${miles(vB)} km/h · ${altBk < 10 ? altBk.toFixed(1).replace('.', ',') : miles(altBk)} km`],
         booster.position, suave(0, 0.6, sSep) * (1 - suave(3, 5, s - reloj.video(T_CAPTURA))));
       tagBooster.uDesp.value.set(-tagBooster.uTam.value.x - 26 * esc, 10 * esc);
+      colocar(tagBooster, booster.position, Z.clone().applyQuaternion(booster.quaternion), ALTO_SUPER_HEAVY * booster.scale.x,
+        R_COHETE * booster.scale.x, true);
       // Una placa por vehículo y sin solaparse: si la del propulsor pisa la de la nave, baja.
       if (PANTALLA.activa && tagNave.obj.visible) {
         const M = new THREE.Matrix4().multiplyMatrices(PANTALLA.matriz, grupo.matrixWorld);
@@ -1797,10 +1879,11 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
         const W = h.r.uTam.value.x;
         const H = h.r.uTam.value.y;
         const opciones: [number, number][] = [[10 * esc, -H - 8 * esc], [10 * esc, 8 * esc], [-W - 10 * esc, -H - 8 * esc], [-W - 10 * esc, 8 * esc]];
-        // Dentro del cuadro (un hito cortado por el borde no se lee) y sin pisar otras placas.
-        const rx = RESOLUCION.value.x / 2;
+        // Dentro del cuadro con margen (un hito cortado por el borde no se lee), fuera de la franja de abajo (la de los
+        // textos del proyecto) y sin pisar otras placas.
+        const rx = RESOLUCION.value.x / 2 - 16 * esc;
         const ry = RESOLUCION.value.y / 2;
-        const libre = opciones.find(([dx, dy]) => p[0] + dx > -rx && p[0] + dx + W < rx && p[1] + dy > -ry && p[1] + dy + H < ry &&
+        const libre = opciones.find(([dx, dy]) => p[0] + dx > -rx && p[0] + dx + W < rx && p[1] + dy > -0.68 * ry && p[1] + dy + H < ry - 16 * esc &&
           !usados.some(([x, y, w, hh]) =>
           p[0] + dx < x + w + 4 && p[0] + dx + W + 4 > x && p[1] + dy < y + hh + 4 && p[1] + dy + H + 4 > y));
         if (!libre) {
@@ -1832,3 +1915,131 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
     for (const r of [tagNave, tagBooster, ...hitos.map((h) => h.r)]) r.liberar();
   }};
 };
+
+// ── Cámara de seguimiento ──────────────────────────────────────────────────────
+
+/** Exageración del lanzamiento (metros de mapa por metro de cohete); src/capa-ataques.ts la multiplica por el tamaño. */
+export const EXAGERACION_LANZAMIENTO = 35;
+
+/** Mercator de MapLibre (0–1) y vuelta. */
+const mercX = (lon: number) => (lon + 180) / 360;
+const mercY = (lat: number) => (180 - (180 / Math.PI) * Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360))) / 360;
+const lonDe = (x: number) => x * 360 - 180;
+const latDe = (y: number) => (360 / Math.PI) * Math.atan(Math.exp(((180 - y * 360) * Math.PI) / 180)) - 90;
+
+/** Rumbo de salida (°) de un lanzamiento de `origen` hacia `destino`, en el plano Mercator local (como lo dibuja la capa). */
+export const rumboLanzamiento = (origen: LonLat, destino: LonLat) =>
+  (Math.atan2(mercX(destino[0]) - mercX(origen[0]), -(mercY(destino[1]) - mercY(origen[1]))) * 180) / Math.PI;
+
+const tablas = new Map<string, ReturnType<typeof tablaNave>>();
+const tablaDe = (origen: LonLat, rumbo: number) => {
+  const clave = `${origen[0]},${origen[1]},${rumbo}`;
+  let tb = tablas.get(clave);
+  if (!tb) {
+    if (tablas.size > 8) tablas.clear();
+    tb = tablaNave(origen, rumbo);
+    tablas.set(clave, tb);
+  }
+  return tb;
+};
+
+/**
+ * Dónde dibuja la capa a la nave o al propulsor (su centro) en el segundo `t` del proyecto, con la cámara de
+ * seguimiento: las mismas cuentas que misionStarship con factor de lectura 1 (PANTALLA.seguir), en el plano Mercator
+ * local de la plataforma. Devuelve [lon, lat] y la elevación en metros de MapLibre (la del centro de la vista), o null.
+ */
+export const objetivoSeguido = (e: {origen: LonLat; destino: LonLat; desde: number; tamano?: number; fases?: FaseOpcion[] | null;
+  regreso?: 'torre' | 'amerizaje'}, t: number, objetivo: ObjetivoSeguido): Seguido => {
+  const k = EXAGERACION_LANZAMIENTO * Math.max(0.2, e.tamano || 1);
+  const plan = planMision(e.fases);
+  const s = t - e.desde;
+  const T = relojMision(plan).T(s);
+  const act = plan.activas;
+  const sep = act.has('separacion');
+  const captura = act.has('regreso') && sep && (e.regreso ?? 'torre') === 'torre';
+  const regresoMar = act.has('regreso') && sep && !captura;
+  const origen = e.origen;
+  const rumbo = rumboLanzamiento(origen, e.destino);
+  const tb = tablaDe(origen, rumbo);
+  const x0 = mercX(origen[0]);
+  const y0 = mercY(origen[1]);
+  const cos0 = Math.cos((origen[1] * Math.PI) / 180);
+  // Metros locales (x este, y norte) por unidad Mercator en la plataforma: los de la capa (src/capa-ataques.ts).
+  const M = 2 * Math.PI * 6371008.8 * cos0; // earthCircumference de MapLibre
+  const local = (lon: number, lat: number, z: number, out = new THREE.Vector3()) => out.set((mercX(lon) - x0) * M, -(mercY(lat) - y0) * M, z);
+  const leer = (T: number) => {
+    const Tn = Math.min(Math.max(T, 0), T_AMERIZAJE);
+    let lo = 0;
+    let hi = tb.T.length - 1;
+    while (hi - lo > 1) {
+      const m = (lo + hi) >> 1;
+      if (tb.T[m] > Tn) hi = m;
+      else lo = m;
+    }
+    const f = clamp01((Tn - tb.T[lo]) / (tb.T[hi] - tb.T[lo]));
+    const L = (a: number[]) => a[lo] + (a[hi] - a[lo]) * f;
+    return [L(tb.lon), L(tb.lat), T <= 0 ? 0 : L(tb.alt) * 1000] as const;
+  };
+  const suelo = (T: number) => {
+    const [lo, la] = leer(T);
+    return local(lo, la, 0);
+  };
+  const mesa = ALTO_MESA * k;
+  const extra = H_PILA * k * 1.7 * (1 - 1 / k);
+  const lift = (T: number) => suave(0, 16, T);
+  const pos = (T: number, off: number) => {
+    const [lo, la, alt] = leer(T);
+    const p = local(lo, la, alt + (mesa + extra * lift(T)) * (1 - suave(3700, 3905, T)));
+    if (T > T_SEP && off) {
+      const [a1, b1, c1] = leer(T + 0.3);
+      const [a0, b0, c0] = leer(Math.max(0, T - 0.3));
+      p.addScaledVector(local(a1, b1, c1).sub(local(a0, b0, c0)).normalize(), off * (1 - suave(600, 900, T)));
+    }
+    return p;
+  };
+  const dT = T < 30 ? 0.4 : T < 600 ? 1 : 5;
+  const dir = pos(T + dT, 0).sub(pos(Math.max(0, T - dT), 0));
+  if (T <= 0.2 || dir.lengthSq() < 1e-6) dir.copy(Z);
+  dir.normalize();
+  const rumboH = suelo(T + 10).sub(suelo(Math.max(0, T - 10))).setZ(0);
+  if (rumboH.lengthSq() < 1e-6) rumboH.set(Math.sin((rumbo * Math.PI) / 180), Math.cos((rumbo * Math.PI) / 180), 0);
+  rumboH.normalize();
+  const separado = sep && T >= T_SEP;
+  let c: THREE.Vector3;
+  if (!separado) {
+    const base = pos(T, 0);
+    c = base.addScaledVector(dir, (objetivo === 'propulsor' ? ALTO_SUPER_HEAVY / 2 : ALTO_SUPER_HEAVY + ALTO_STARSHIP / 2) * k);
+  } else if (objetivo === 'starship') {
+    let eje = dir.clone();
+    if (T >= T_REINGRESO - 40) {
+      const gamma = Math.asin(THREE.MathUtils.clamp(-dir.z, -1, 1));
+      const aoa = THREE.MathUtils.degToRad(THREE.MathUtils.lerp(52, 90, suave(3450, 3800, T)));
+      const cab = THREE.MathUtils.lerp(Math.max(0, aoa - gamma), Math.PI / 2, suave(T_GIRO + 4, T_GIRO + 22, T));
+      const morro = rumboH.clone().multiplyScalar(Math.cos(cab)).addScaledVector(Z, Math.sin(cab));
+      eje = eje.lerp(morro, suave(T_REINGRESO - 40, T_REINGRESO + 20, T)).normalize();
+    }
+    c = pos(T, ALTO_SUPER_HEAVY * k).addScaledVector(eje, (ALTO_STARSHIP / 2) * k);
+  } else {
+    const TB = Math.min(T, T_CAPTURA);
+    const dr = TB <= T_SEP ? ASC_DR(TB) : (regresoMar ? REG_DR_MAR : REG_DR_TORRE)(TB);
+    const altB = (TB <= T_SEP ? ASC_ALT(TB) : Math.max(0, REG_ALT(TB))) * 1000;
+    const liftB = THREE.MathUtils.lerp(mesa + extra, (captura ? ALTO_CAPTURA : 0) * k, suave(290, T_CAPTURA - 6, TB));
+    const [lo, la] = destino(origen[0], origen[1], rumbo, dr);
+    const base = local(lo, la, altB + liftB);
+    const dSep = pos(T_SEP + 0.5, 0).sub(pos(T_SEP - 0.5, 0)).normalize();
+    base.addScaledVector(dSep, -ALTO_SUPER_HEAVY * k * 0.7 * suave(T_SEP, T_SEP + 6, T) * (1 - suave(185, 215, T)));
+    const haciaPad = rumboH.clone().multiplyScalar(-1);
+    const bb = haciaPad.clone().multiplyScalar(Math.cos(0.25)).addScaledVector(Z, Math.sin(0.25)).normalize();
+    const cae = Z.clone().addScaledVector(haciaPad, -0.12).normalize();
+    const eje = dSep.clone().lerp(bb, suave(T_SEP + 1.5, T_SEP + 10, T)).normalize()
+      .lerp(cae, suave(216, 255, T)).normalize().lerp(Z, suave(380, 400, T)).normalize();
+    c = base.addScaledVector(eje, (ALTO_SUPER_HEAVY / 2) * k);
+  }
+  const lat = latDe(y0 - c.y / M);
+  return {centro: [lonDe(x0 + c.x / M), lat], elevacion: Math.max(0, c.z) * Math.cos((lat * Math.PI) / 180) / cos0};
+};
+
+registrarSeguimiento((objetivo, id, elementos: readonly Elemento[], t) => {
+  const e = elementos.find((x) => x.tipo === 'ataque' && x.modo === 'lanzamiento' && (!id || x.id === id));
+  return e && e.tipo === 'ataque' ? objetivoSeguido(e, t, objetivo) : null;
+});

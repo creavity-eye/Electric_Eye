@@ -43,8 +43,10 @@ export type Efecto = {grupo: THREE.Group; actualizar: (t: number) => void; liber
  * Proyección del fotograma (de mundo a recorte), para medir cuántos metros mide un píxel donde está cada efecto: así
  * la cabeza del misil mide 26–44 px y los estallidos se leen a cualquier zoom. La fija quien pinta antes de
  * actualizar (src/capa-ataques.ts); sin ella (activa = false) todo va a escala de mundo, como en el banco de pruebas.
+ * `seguir`: la cámara de seguimiento mira a un vehículo a su altitud (primer plano): sin mínimos en píxeles que lo
+ * agranden, para que el vehículo esté justo donde la cámara lo busca.
  */
-export const PANTALLA = {matriz: new THREE.Matrix4(), activa: false};
+export const PANTALLA = {matriz: new THREE.Matrix4(), activa: false, seguir: false};
 const _v4 = new THREE.Vector4();
 /** Unidades locales de `grupo` por píxel en el punto p (local), o 0 sin PANTALLA. */
 export const unidadesPorPx = (grupo: THREE.Object3D, p: THREE.Vector3) => {

@@ -16,14 +16,11 @@ import {
   trayectoriaBalistica, trayectoriaCrucero, trayectoriaInterceptor, vueloMisil,
 } from './efectos-ataque';
 import {POS_SOL} from './estelas';
-import {misionStarship} from './mision-starship';
+import {EXAGERACION_LANZAMIENTO, misionStarship, rumboLanzamiento} from './mision-starship';
 import {crearPieza} from './modelos3d';
 import type {ElemAtaque, LonLat} from './proyecto';
 
 export type Ataque3d = {e: ElemAtaque; op: number};
-
-/** Exageración del lanzamiento de Starship (metros de mapa por metro de cohete). */
-const EXAGERACION_LANZAMIENTO = 35;
 
 type Construido = {clave: string; ancla: MercatorCoordinate; metro: number; efecto: Efecto; usado: number};
 
@@ -95,7 +92,7 @@ const construir = (e: ElemAtaque, ancla: MercatorCoordinate, metro: number): Efe
     }
     case 'lanzamiento': {
       // Misión completa (src/mision-starship.ts): la traza sigue la Tierra real desde el origen con el rumbo al destino.
-      const rumbo = (Math.atan2(D.x, D.y) * 180) / Math.PI;
+      const rumbo = rumboLanzamiento(e.origen, e.destino);
       efectos.push(misionStarship({en: O, escala: EXAGERACION_LANZAMIENTO * tam, inicio, rumbo, fases: e.fases, regreso: e.regreso,
         telemetria: e.telemetria, hitos: e.hitos, origen: e.origen, aMundo: (p) => local(ancla, metro, p)}));
       break;
@@ -219,12 +216,15 @@ class CapaAtaques implements CustomLayerInterface {
     RESOLUCION.value.set(this.gl!.drawingBufferWidth, this.gl!.drawingBufferHeight);
     PANTALLA.matriz.copy(this.camara.projectionMatrix);
     PANTALLA.activa = true;
+    // Cámara de seguimiento (src/camara.ts): mira a un punto en el aire, no al suelo.
+    PANTALLA.seguir = this.map.getCenterElevation() > 50;
     for (const [h, d] of activos) {
       h.efecto.actualizar(this.tiempo);
       // El fundido del elemento: casi fuera, se quita (los efectos ya se encienden y apagan solos en su tiempo).
       h.efecto.grupo.visible = d.op > 0.3;
     }
     PANTALLA.activa = false;
+    PANTALLA.seguir = false;
     this.renderer.resetState();
     this.renderer.render(this.escena, this.camara);
     this.renderer.resetState();

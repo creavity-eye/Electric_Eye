@@ -8,7 +8,7 @@ import {buscar, ciudadCercana} from './buscador';
 import {cargarCiudades, type Ciudad, type ModoCiudad, pedidoCiudad, textoPoblacion, vistaCiudad} from './ciudades';
 import {informeAjustes} from './hitos-ajuste';
 import {CREDITO_CIUDAD} from './ciudad2d';
-import {ALTO_REFERENCIA, anchoReferencia, CAMPO_VERTICAL, desfaseZoom, INCLINACION_MAXIMA, INCLINACION_POR_DEFECTO, ordenar, vistaEn} from './camara';
+import {ALTO_REFERENCIA, anchoReferencia, CAMPO_VERTICAL, desfaseZoom, INCLINACION_MAXIMA, INCLINACION_POR_DEFECTO, ordenar, ponerVista, vistaEn} from './camara';
 import {modeloPara, precargarModelos} from './modelos3d';
 import {buscarPiezas, catalogo3d, piezaPorClave, type Pieza3d} from './catalogo3d';
 import {aplicarElementos, borrador, olvidarEstado, precargarGeometrias, precargarImagenes, registrarImagenes} from './capas';
@@ -250,8 +250,8 @@ const desfase = () => desfaseZoom($('mapa').offsetHeight);
 /** Pone la cámara en la toma del instante t (si «Seguir cámara» está marcado o se reproduce). */
 function seguirCamara() {
   if (!($<HTMLInputElement>('seguir').checked || reproduciendo)) return;
-  const v = vistaEn(p.camara, t, anchoMarco());
-  if (v) map.jumpTo({center: v.centro, zoom: v.zoom + desfase(), bearing: v.rumbo, pitch: v.inclinacion});
+  const v = vistaEn(p.camara, t, anchoMarco(), p.elementos);
+  if (v) ponerVista(map, v, desfase());
 }
 
 function aplicar(moverCamara = true) {

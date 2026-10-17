@@ -304,46 +304,114 @@ const matCasco = (clave: string, o: OpcionesCasco) => {
     bumpMap: t.relieve, bumpScale: 0.8, envMap: entornoAcero(), envMapIntensity: 1.25});
 };
 
-/** Aleta de rejilla (grid fin): marco con celdas huecas. */
-const texRejilla = () => lienzo('rejilla', 128, 64, (c, w, h) => {
-  c.clearRect(0, 0, w, h);
-  c.strokeStyle = '#3C3F43';
-  c.lineWidth = 3;
-  for (let i = -h; i < w + h; i += 12) {
-    c.beginPath();
-    c.moveTo(i, 0);
-    c.lineTo(i + h, h);
-    c.moveTo(i + h, 0);
-    c.lineTo(i, h);
-    c.stroke();
+/**
+ * Aleta de rejilla (grid fin) de Super Heavy: marco en cajón de ~4 × 2,8 m y 0,6 m de canto con la celosía de
+ * chapas cruzadas a ±45° (las celdas, huecas: se ve a través), en una sola geometría. Plano de la aleta: x (hacia
+ * fuera) e y; canto en z.
+ */
+const geoRejilla = (largo: number, ancho: number, canto: number) => {
+  const piezas: THREE.BufferGeometry[] = [];
+  const e = 0.14; // grosor del marco
+  const t = 0.05; // chapa de la celosía
+  // Marco.
+  for (const s of [-1, 1]) {
+    piezas.push(new THREE.BoxGeometry(largo, e, canto).translate(largo / 2, s * (ancho / 2 - e / 2), 0));
+    piezas.push(new THREE.BoxGeometry(e, ancho, canto).translate(largo / 2 + s * (largo / 2 - e / 2), 0, 0));
   }
-  c.lineWidth = 8;
-  c.strokeRect(0, 0, w, h);
-});
+  // Celosía: rectas x ± y = c, recortadas al interior del marco.
+  const paso = 0.32;
+  const x0 = e;
+  const x1 = largo - e;
+  const y0 = -ancho / 2 + e;
+  const y1 = ancho / 2 - e;
+  for (const sg of [1, -1]) {
+    for (let c = -largo - ancho; c < largo + ancho; c += paso) {
+      // Puntos de la recta y = sg·(x − c) dentro de [x0, x1] × [y0, y1].
+      const xa = Math.max(x0, sg > 0 ? c + y0 : c - y1);
+      const xb = Math.min(x1, sg > 0 ? c + y1 : c - y0);
+      if (xb - xa < 0.05) continue;
+      const a = new THREE.Vector3(xa, sg * (xa - c), 0);
+      const b = new THREE.Vector3(xb, sg * (xb - c), 0);
+      const d = b.clone().sub(a);
+      const g = new THREE.BoxGeometry(d.length(), t, canto * 0.92);
+      g.rotateZ(Math.atan2(d.y, d.x));
+      g.translate((a.x + b.x) / 2, (a.y + b.y) / 2, 0);
+      piezas.push(g);
+    }
+  }
+  return K.memo(`rejilla-sh|${largo}|${ancho}|${canto}`, () => fundir(piezas));
+};
 
-/** Celosía del anillo de separación en caliente (rejillas de escape verticales). */
-const texAnillo = () => {
-  const t = lienzo('anillo-caliente', 256, 64, (c, w, h) => {
-    c.fillStyle = '#3A3D41';
+/** Junta geometrías no indexadas (o indexadas) en una. */
+const fundir = (geos: THREE.BufferGeometry[]) => {
+  const pos: number[] = [];
+  const nor: number[] = [];
+  for (const g0 of geos) {
+    const g = g0.index ? g0.toNonIndexed() : g0;
+    g.computeVertexNormals();
+    pos.push(...(g.attributes.position.array as Float32Array));
+    nor.push(...(g.attributes.normal.array as Float32Array));
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  return geo;
+};
+
+/** Losetas hexagonales (flaps): lienzo que se repite, ~0,33 m por loseta, con juntas claras y algún tono distinto. */
+const texLosetas = () => {
+  // 8 columnas y 6 filas de hexágonos de radio 16 px: el lienzo empalma consigo mismo al repetirse.
+  const t = lienzo('losetas-hex', Math.round(8 * Math.sqrt(3) * 16), 144, (c, w, h) => {
+    c.fillStyle = '#4A4D52';
     c.fillRect(0, 0, w, h);
-    c.fillStyle = '#16181A';
-    for (let x = 2; x < w; x += 8) c.fillRect(x, 10, 4, h - 20);
+    const r = 16;
+    let n = 0;
+    for (let fila = -1; fila < 10; fila++) {
+      for (let col = -1; col < 9; col++) {
+        const x = col * r * Math.sqrt(3) * 1.0 + (fila % 2 ? (r * Math.sqrt(3)) / 2 : 0);
+        const y = fila * r * 1.5;
+        const v = 22 + ((n++ * 37) % 11);
+        c.fillStyle = `rgb(${v},${v + 1},${v + 3})`;
+        c.beginPath();
+        for (let k = 0; k < 6; k++) {
+          const a = (k * Math.PI) / 3 + Math.PI / 6;
+          c.lineTo(x + Math.cos(a) * r * 0.9, y + Math.sin(a) * r * 0.9);
+        }
+        c.fill();
+      }
+    }
   });
-  t.wrapS = THREE.RepeatWrapping;
-  t.repeat.set(3, 1);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
   return t;
 };
 
 // ── Motores ─────────────────────────────────────────────────────────────────────
 
-/** Tobera abierta (campana) con la boca en z = 0 y el cuello arriba. */
-const tobera = (g: THREE.Object3D, rBoca: number, alto: number, x: number, y: number, z: number) => {
-  const geo = new THREE.LatheGeometry([0, 0.25, 0.55, 1].map((k) =>
-    new THREE.Vector2(rBoca * (0.38 + 0.62 * Math.pow(1 - k, 1.6)), k * alto)), 12).rotateX(Math.PI / 2);
-  // Doble cara: desde abajo se ve el interior de la campana.
-  const m = pintura('#8A8E94', 0.55, 0.2);
-  m.side = THREE.DoubleSide;
-  return poner(g, geo, m, x, y, z);
+/**
+ * Tobera de Raptor con la boca en z = 0 y el cuello arriba: campana por fuera de acero oscuro con los tubos de
+ * refrigeración (facetas), interior pavonado (cara de dentro, más oscura y tostada por el calor), labio de la boca y
+ * cuello con su bota térmica (la funda flexible que deja moverse a los motores centrales).
+ */
+const tobera = (g: THREE.Object3D, rBoca: number, alto: number, x: number, y: number, z: number, bota = true) => {
+  const perfil = [0, 0.15, 0.35, 0.6, 0.85, 1].map((k) => new THREE.Vector2(rBoca * (0.38 + 0.62 * Math.pow(1 - k, 1.6)), k * alto));
+  const fuera = K.mat('raptor-fuera', () => new THREE.MeshStandardMaterial({color: '#7E838A', roughness: 0.42, metalness: 0.55,
+    flatShading: true, envMap: entornoAcero(), envMapIntensity: 0.8, side: THREE.FrontSide}));
+  const dentro = K.mat('raptor-dentro', () => new THREE.MeshStandardMaterial({color: '#4B3A33', roughness: 0.6, metalness: 0.3,
+    side: THREE.BackSide}));
+  const geo = K.memo(`raptor|${rBoca}|${alto}`, () => new THREE.LatheGeometry(perfil, 24).rotateX(Math.PI / 2));
+  const o = new THREE.Group();
+  o.position.set(x, y, z);
+  poner(o, geo, fuera);
+  poner(o, geo, dentro);
+  // Labio de la boca.
+  poner(o, K.memo(`raptor-labio|${rBoca}`, () => new THREE.TorusGeometry(rBoca * 0.99, rBoca * 0.045, 6, 24)), pintura('#5C6066', 0.5, 0.4));
+  if (bota) {
+    // Bota térmica sobre el cuello (tela de alta temperatura, gris claro mate) y cabezal de turbobombas encima.
+    poner(o, K.memo(`raptor-bota|${rBoca}`, () => new THREE.CylinderGeometry(rBoca * 0.5, rBoca * 0.62, alto * 0.28, 14, 1, true)
+      .rotateX(Math.PI / 2).translate(0, 0, alto * 1.08)), pintura('#B9B6AE', 0.95));
+  }
+  g.add(o);
+  return o;
 };
 
 /** Posiciones de los 33 Raptor de Super Heavy (3 centrales, 10 en el anillo medio, 20 en el exterior), en metros. */
@@ -364,38 +432,76 @@ export const superHeavy = () => {
   const g = new THREE.Group();
   // 64 m de depósitos: escarcha en el de oxígeno (abajo) con los depósitos llenos, hollín sobre el faldón.
   const acero = matCasco('super-heavy', {anillos: 35, hollin: 0.1, escarcha: [0.05, 0.42], hollinArriba: 0.03});
-  // Faldón de motores un pelo más oscuro (hollín del encendido), cuerpo y depósito.
-  // Abierto por abajo: desde debajo se ven las 33 toberas.
-  const faldon = cilindro(g, pintura(HOLLIN, 0.8), R, R, 3.2, 0, 0, 0, 40, true);
+  // Faldón de motores un pelo más oscuro (hollín del encendido), con sus largueros y el labio de abajo; cuerpo y
+  // depósito. Abierto por abajo: desde debajo se ven las 33 toberas.
+  const hollin = pintura(HOLLIN, 0.8);
+  const faldon = cilindro(g, hollin, R, R, 3.2, 0, 0, 0, 40, true);
   (faldon.material as THREE.MeshStandardMaterial).side = THREE.DoubleSide;
+  K.repetir(g, new THREE.BoxGeometry(0.16, 0.22, 3.1).translate(0, 0, 1.55), hollin,
+    Array.from({length: 40}, (_, k) => {
+      const a = ((k + 0.5) / 40) * Math.PI * 2;
+      return [Math.cos(a) * (R + 0.06), Math.sin(a) * (R + 0.06), 0.05, a];
+    }));
+  poner(g, new THREE.TorusGeometry(R + 0.04, 0.12, 6, 48), pintura('#3A3C3F', 0.7, 0.3), 0, 0, 0.08);
+  // Rejillas de ventilación del compartimento de motores (cuatro, a barlovento y sotavento).
+  for (let k = 0; k < 4; k++) {
+    const a = (k * Math.PI) / 2 + 0.4;
+    const v = caja(g, pintura('#2A2C2F', 0.8), 1.4, 0.12, 0.9, Math.cos(a) * (R + 0.02), Math.sin(a) * (R + 0.02), 2.0);
+    v.rotation.z = a + Math.PI / 2;
+  }
   cilindro(g, acero, R, R, 63.8, 0, 0, 3.2, 40);
-  // Anillo de separación en caliente: rejillas de escape oscuras, 4 m, y la cúpula de unión.
-  const anillo = new THREE.MeshStandardMaterial({map: texAnillo(), roughness: 0.7});
-  cilindro(g, anillo, R, R, 4, 0, 0, 67, 40, true);
+  // Anillo de separación en caliente (4 m): bandas de arriba y abajo, 24 montantes con las ventanas de escape entre
+  // ellos (huecas: dentro se ve la cúpula del depósito, hollinada) y el escudo de la cúpula arriba. Las ventanas
+  // brillan durante la separación en caliente (userData.luzAnillo, src/mision-starship.ts).
+  const anilloMat = pintura('#55595E', 0.6, 0.35);
+  cilindro(g, anilloMat, R, R, 0.55, 0, 0, 67, 40, true);
+  cilindro(g, anilloMat, R, R, 0.6, 0, 0, 70.4, 40, true);
+  K.repetir(g, new THREE.BoxGeometry(0.5, 0.42, 2.9).translate(0, 0, 1.45), anilloMat,
+    Array.from({length: 24}, (_, k) => {
+      const a = (k / 24) * Math.PI * 2;
+      return [Math.cos(a) * (R - 0.16), Math.sin(a) * (R - 0.16), 67.53, a];
+    }));
+  const luzAnillo = new THREE.Mesh(new THREE.CylinderGeometry(R - 0.45, R - 0.45, 2.9, 40, 1, true).rotateX(Math.PI / 2)
+    .translate(0, 0, 67.55 + 1.45), new THREE.MeshStandardMaterial({color: '#1A1A1B', roughness: 0.9, emissive: '#FF7A2A',
+    emissiveIntensity: 0, side: THREE.DoubleSide}));
+  g.add(luzAnillo);
+  // Cúpula del depósito de metano asomando por las ventanas, y escudo térmico de la cúpula (placa de arriba).
+  const cupula = poner(g, new THREE.SphereGeometry(R - 0.5, 32, 8, 0, Math.PI * 2, 0, Math.PI / 2).rotateX(Math.PI / 2),
+    pintura('#3A3634', 0.9), 0, 0, 67.2);
+  cupula.scale.z = 0.5;
   poner(g, new THREE.CircleGeometry(R, 40), pintura('#3A3D41', 0.8), 0, 0, 71);
-  // Bandas: piso de motores (sólo se ve desde abajo) con las 33 toberas.
+  // Escudo térmico de los motores (piso, desde abajo) con sus juntas radiales y las 33 toberas: 13 centrales con
+  // bota (se mueven) y 20 fijas en el anillo exterior, cada una en su copa protectora (protección del faldón).
   poner(g, new THREE.CircleGeometry(R * 0.98, 40).rotateX(Math.PI), pintura('#1E2023', 0.9), 0, 0, 1.6);
-  for (const [x, y] of MOTORES_SUPER_HEAVY) tobera(g, 0.62, 1.6, x, y, 0);
-  // Quillas aerodinámicas (chines) a ambos costados.
-  for (const s of [-1, 1]) caja(g, pintura(ACERO_OSCURO, 0.7), 0.5, 0.9, 54, s * (R + 0.2), 0, 6);
-  // Cuatro aletas de rejilla bajo el anillo (en X), sobre un muñón.
-  const rejilla = new THREE.MeshStandardMaterial({map: texRejilla(), transparent: true, alphaTest: 0.4, side: THREE.DoubleSide,
-    roughness: 0.7, color: '#FFFFFF'});
+  K.repetir(g, new THREE.BoxGeometry(R * 0.9, 0.05, 0.04).translate(R * 0.45, 0, 0), pintura('#3B3D40', 0.8),
+    Array.from({length: 10}, (_, k) => [0, 0, 1.58, (k / 10) * Math.PI * 2 + 0.3]));
+  MOTORES_SUPER_HEAVY.forEach(([x, y], i) => tobera(g, 0.62, 1.6, x, y, 0, i < 13));
+  const copa = K.memo('copa-raptor', () => new THREE.CylinderGeometry(0.72, 0.66, 1.1, 16, 1, true).rotateX(Math.PI / 2).translate(0, 0, 0.55));
+  const copaMat = pintura('#33363A', 0.75, 0.3);
+  (copaMat as THREE.MeshStandardMaterial).side = THREE.DoubleSide;
+  K.repetir(g, copa, copaMat, MOTORES_SUPER_HEAVY.slice(13).map(([x, y]) => [x, y, 1.6 - 1.1 + 0.02]));
+  // Quillas aerodinámicas (chines) a ambos costados, con las bandejas de cables encima.
+  for (const s of [-1, 1]) {
+    caja(g, pintura(ACERO_OSCURO, 0.7), 0.5, 0.9, 54, s * (R + 0.2), 0, 6);
+    caja(g, pintura('#6E7378', 0.7, 0.3), 0.35, 0.6, 54, s * (R + 0.5), 0, 6);
+  }
+  // Cuatro aletas de rejilla bajo el anillo (en X): celosía de chapas cruzadas en un marco en cajón, de plano
+  // horizontal (de cara al aire), sobre su actuador carenado en el casco.
+  const rejillaMat = pintura('#43474C', 0.6, 0.45);
   for (let k = 0; k < 4; k++) {
     const a = Math.PI / 4 + (k * Math.PI) / 2;
     const f = new THREE.Group();
-    caja(f, pintura('#3C3F43', 0.7), 0.5, 0.5, 1.2, 0.35, 0, -0.6).rotation.y = Math.PI / 2;
-    const p = poner(f, new THREE.PlaneGeometry(4.2, 2.6), rejilla, 2.6, 0, 0);
-    p.rotation.x = Math.PI / 2 + 0.25;
-    p.rotation.order = 'ZXY';
-    // Marco (las aletas reales tienen un borde grueso).
-    poner(f, new THREE.BoxGeometry(4.3, 0.3, 0.18), pintura('#3C3F43', 0.7), 2.6, 0, 1.3);
-    poner(f, new THREE.BoxGeometry(4.3, 0.3, 0.18), pintura('#3C3F43', 0.7), 2.6, 0, -1.3);
-    f.position.set(Math.cos(a) * R, Math.sin(a) * R, 64.5);
+    // Carenado del actuador (sobre el casco) y eje de la aleta.
+    K.cajaR(f, pintura('#5E6267', 0.6, 0.35), 0.9, 2.2, 2.2, 0.35, 0, -1.3);
+    poner(f, new THREE.CylinderGeometry(0.22, 0.22, 0.9, 10).rotateZ(Math.PI / 2), pintura('#2F3236', 0.6, 0.5), 0.9, 0, 0);
+    poner(f, geoRejilla(3.8, 2.8, 0.6), rejillaMat, 1.25, 0, 0).rotation.x = 0.12;
+    f.position.set(Math.cos(a) * R, Math.sin(a) * R, 64.8);
     f.rotation.z = a;
     g.add(f);
   }
-  g.userData = {alto: ALTO_SUPER_HEAVY, radio: R};
+  // Pernos de captura (los palillos de la torre lo toman por aquí, bajo las aletas).
+  for (const s of [-1, 1]) poner(g, new THREE.CylinderGeometry(0.3, 0.38, 1.0, 10), pintura('#2F3236', 0.6, 0.5), 0, s * (R + 0.45), 62.2);
+  g.userData = {alto: ALTO_SUPER_HEAVY, radio: R, luzAnillo};
   return g;
 };
 
@@ -421,17 +527,47 @@ export const starship = () => {
     tobera(g, 0.62, 1.6, Math.cos(a) * 1.0, Math.sin(a) * 1.0, -0.6);
     tobera(g, 1.15, 2.6, Math.cos(a + Math.PI / 3) * 3.0, Math.sin(a + Math.PI / 3) * 3.0, -1.6);
   }
-  // Alerones: placas negras (losetas) en los costados, un poco hacia barlovento, como en la nave.
-  const negro = pintura(LOSETA, 0.9);
+  // Alerones (flaps): dos de popa y dos de proa en la frontera barlovento/sotavento, cubiertos de losetas por la cara
+  // de barlovento. Cada uno cuelga de su bisagra (eje paralelo al cohete) con su carenado (aerocover), herrajes y el
+  // carenado del actuador; el pivote (userData.aletas) gira alrededor del eje para animarlos.
+  const hex = texLosetas();
+  const losetas = K.mat('flap-losetas', () => {
+    const t = hex.clone();
+    t.needsUpdate = true;
+    t.repeat.set(1 / 2.3, 1 / 1.5);
+    return new THREE.MeshStandardMaterial({map: t, roughness: 0.62, metalness: 0.05});
+  });
+  const canto = pintura('#3A3C40', 0.7, 0.2);
+  const carenado = matCasco('starship-carenado', {anillos: 6, losetas: true});
+  const aletas: THREE.Group[] = [];
+  const aleta = (s: number, z0: number, contorno: [number, number][], grosor: number, xEje: number, yEje: number, proa: boolean) => {
+    const alto = Math.max(...contorno.map((p) => p[1]));
+    const piv = new THREE.Group();
+    piv.position.set(s * xEje, yEje, z0);
+    // Placa (losetas en las dos caras: en la cara de sotavento, acero; aquí se simplifica a losetas) con su canto.
+    const geo = placa(contorno, grosor);
+    const p = poner(piv, geo, [losetas, canto] as unknown as THREE.Material);
+    p.rotation.set(Math.PI / 2, s < 0 ? Math.PI : 0, 0);
+    p.position.x = s * 0.35;
+    // Bisagra: carenado redondeado a lo largo del eje (tapa los herrajes), con sus puntas.
+    const rB = proa ? 0.42 : 0.55;
+    poner(piv, new THREE.CapsuleGeometry(rB, alto - 2 * rB, 4, 16).rotateX(Math.PI / 2).translate(0, 0, alto / 2), carenado);
+    // Herrajes de la bisagra (tres) y carenado del actuador hacia la panza.
+    for (const k of [0.2, 0.5, 0.8]) caja(piv, pintura('#5A5E63', 0.5, 0.5), rB * 2.6, 0.5, 0.35, s * rB * 0.9, 0, alto * k);
+    g.add(piv);
+    const act = poner(g, new THREE.CapsuleGeometry(proa ? 0.5 : 0.75, proa ? 2.2 : 3.4, 4, 12).rotateX(Math.PI / 2), carenado,
+      s * (xEje - 0.55), yEje - (proa ? 0.9 : 1.2), z0 + alto * 0.45);
+    act.scale.x = 0.8;
+    piv.userData.lado = s;
+    aletas.push(piv);
+  };
   for (const s of [-1, 1]) {
-    const popa = poner(g, placa([[0, 0], [3.6, 0.6], [3.6, 10.5], [0, 12.5]], 0.45), negro);
-    popa.rotation.set(Math.PI / 2, s < 0 ? Math.PI : 0, 0);
-    popa.position.set(s * (R - 0.2), -0.8, 1.2);
-    const proa = poner(g, placa([[0, 0], [2.2, 0.9], [1.6, 6.2], [0, 7.6]], 0.35), negro);
-    proa.rotation.set(Math.PI / 2, s < 0 ? Math.PI : 0, 0);
-    proa.position.set(s * (R * 0.78 - 0.1), -1.2, 37);
+    aleta(s, 1.2, [[0, 0], [3.6, 0.6], [3.6, 10.5], [0, 12.5]], 0.45, R + 0.1, -0.6, false);
+    aleta(s, 36.4, [[0, 0], [2.2, 0.9], [1.6, 6.2], [0, 7.6]], 0.35, 4.0, -0.9, true);
+    // Las de proa siguen la ojiva: el eje se inclina hacia dentro con ella (~6°).
+    aletas[aletas.length - 1].rotation.y = -s * 0.11;
   }
-  g.userData = {alto: ALTO_STARSHIP, radio: R};
+  g.userData = {alto: ALTO_STARSHIP, radio: R, aletas};
   return g;
 };
 
@@ -490,18 +626,46 @@ export const torreLanzamiento = () => {
   // Pararrayos y balizas.
   K.cilindro(g, claro, 0.4, 0.12, 10, cx, 0, alto, 10);
   for (const [sx, sy] of esquinas) K.caja(g, K.luz('#FF3B2E', 2), 0.5, 0.5, 0.4, cx + (sx * L) / 2, (sy * L) / 2, alto);
-  // Carro (a ~96 m, donde recoge la nave) con sus poleas y los dos palillos abiertos 35°: brazos en celosía cerrada
-  // (perfil que se estrecha hacia la punta), carril de apoyo amarillo y los topes de la punta.
+  // Raíles del carro: dos carriles verticales en la cara de la torre que mira al cohete, de la base a la corona, con
+  // sus placas de anclaje cada tramo (el carro sube y baja por ellos con los cabrestantes de arriba).
+  const xCara = cx - L / 2 - 0.9;
+  for (const sy of [-1, 1]) {
+    K.caja(g, claro, 0.7, 0.9, alto - 4, xCara, sy * (L / 2 - 1.6), 2);
+    K.caja(g, m, 0.25, 1.6, alto - 4, xCara + 0.45, sy * (L / 2 - 1.6), 2);
+    for (let z = 4; z < alto - 4; z += tramo / 2) K.caja(g, m, 1.1, 1.8, 0.5, xCara + 0.3, sy * (L / 2 - 1.6), z);
+  }
+  // Cabrestantes y poleas de la corona (los cables bajan al carro).
+  for (const sy of [-1, 1]) {
+    K.poner(g, K.geoCilY(1.3, 2.2, 18), claro, cx - L / 2 + 1.5, sy * (L / 2 - 1.6), alto - 3);
+    K.barra(g, K.std('#2A2C2E', 0.6, 0.4), V(cx - L / 2 + 0.3, sy * (L / 2 - 1.6), alto - 4), V(cx - L / 2 + 0.3, sy * (L / 2 - 1.6), 102.5), 0.12, 6);
+  }
+  // Carro (a ~96 m, donde recoge la nave) con sus poleas, las zapatas que abrazan los raíles y los dos palillos
+  // abiertos 35°: brazos en celosía cerrada (perfil que se estrecha hacia la punta) con los dos raíles de captura
+  // encima, los carros amortiguadores amarillos que corren por ellos y los topes de la punta; cilindro hidráulico
+  // de apertura entre el carro y cada brazo.
   K.cajaR(g, claro, L + 3.4, L + 3.4, 7.5, cx, 0, 94.5);
   for (const [sx, sy] of esquinas) K.cilindro(g, m, 0.9, 0.9, 1.4, cx + (sx * (L + 3)) / 2, (sy * (L + 3)) / 2, 102, 14);
+  for (const sy of [-1, 1]) K.cajaR(g, m, 1.6, 2.4, 6.5, xCara - 0.5, sy * (L / 2 - 1.6), 95);
   const brazos: THREE.Group[] = [];
+  const amarillo = K.std('#E2B52A', 0.5, 0.2);
+  const hidraulico = K.std('#B8BCC0', 0.25, 0.85);
   for (const s of [-1, 1]) {
     const brazo = new THREE.Group();
     // Perfil (y, z) del brazo extendido hacia −y; luego se gira para que salga hacia −x.
     K.poner(brazo, K.perfil('palillo', [[0, -1.6], [-35, -0.6], [-35, 1.2], [0, 2.4]], 2.6, 0.12, 0), claro);
-    K.caja(brazo, K.std('#E2B52A', 0.5, 0.2), 0.6, 30, 0.25, s * -0.9, -18, 1.25);
+    // Raíles de captura: dos carriles sobre traviesas a lo largo del brazo y dos carros amortiguadores.
+    // El lomo del brazo baja de 2,4 m (raíz) a 1,2 m (punta): los raíles lo siguen.
+    const lomo = (y: number) => 2.4 + (1.2 / 35) * y;
+    const pend = 1.2 / 35;
+    for (let y = -4; y > -33; y -= 2.5) K.caja(brazo, m, 2.2, 0.3, 0.15, 0, y, lomo(y) - 0.02).rotation.x = pend;
+    for (const dx of [-0.75, 0.75]) K.caja(brazo, m, 0.28, 30, 0.3, dx, -18.5, lomo(-18.5) + 0.1).rotation.x = pend;
+    for (const y of [-14, -25]) K.cajaR(brazo, amarillo, 2.0, 3.2, 0.9, 0, y, lomo(y) + 0.38).rotation.x = pend;
     for (let k = 1; k < 8; k++) K.caja(brazo, m, 2.8, 0.25, 3.6 - k * 0.2, 0, -k * 4.2, -1.4 + k * 0.08);
     K.cajaR(brazo, m, 2.2, 2.4, 2.4, 0, -34.5, -1.0);
+    // Cilindro hidráulico de apertura (camisa y vástago) por el costado de fuera del brazo, de la raíz al primer tercio.
+    K.barra(brazo, hidraulico, V(s * 1.6, -0.6, 0.2), V(s * 1.6, -6.5, 0.4), 0.38, 10);
+    K.barra(brazo, K.std('#E8EAEC', 0.15, 0.9), V(s * 1.6, -6.5, 0.4), V(s * 1.5, -11, 0.5), 0.2, 8);
+    K.caja(brazo, m, 0.9, 1.2, 1.2, s * 1.4, -11, -0.1);
     // Abiertos hacia fuera (la punta se separa del eje del cohete): con apertura > 0 no cruzan la pila.
     brazo.rotation.z = -Math.PI / 2 - s * 0.3;
     brazo.position.set(cx - L / 2 - 1.5, s * 4.5, 98);

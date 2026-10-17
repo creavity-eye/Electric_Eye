@@ -170,7 +170,7 @@ export const generarPlano = (pl, ctx) => {
   let d = Math.max(0.5, pl.duracion ?? C.duracionPlano);
   const lugar = (q) => ctx.resolverLugar(q);
   const c = pl.centro ?? (pl.lugar ? lugar(pl.lugar).centro : null);
-  if (!c && pl.tipo !== 'seguir_ruta') throw new Error(`El plano "${pl.tipo}" necesita lugar o centro.`);
+  if (!c && pl.tipo !== 'seguir_ruta' && pl.tipo !== 'seguir_vehiculo') throw new Error(`El plano "${pl.tipo}" necesita lugar o centro.`);
   const z = pl.zoom ?? (pl.lugar ? lugar(pl.lugar).zoom : 5);
   const r = normAng(pl.rumbo ?? 0);
   const incMin = ctx.atlas ? C.inclinacionMinAtlas : 0;
@@ -182,6 +182,19 @@ export const generarPlano = (pl, ctx) => {
   const inc = encajarInc(pl.inclinacion ?? (ctx.vertical ? C.inclinacionVertical : C.inclinacion), 'inclinación');
   let kfs;
   switch (pl.tipo) {
+    case 'seguir_vehiculo': {
+      // Cámara de seguimiento («chase cam», src/camara.ts): todo el plano mira al vehículo a su altitud. El zoom es
+      // cuánto ocupa (11,5–12,5: la nave llena un tercio o la mitad del cuadro con el ×35 del mapa); rumbo e
+      // inclinación, el ángulo; giro (°/s) lo rodea despacio. El centro de la toma no cuenta (se guarda uno de relleno).
+      const objetivo = /propulsor|super|booster/i.test(String(pl.objetivo ?? pl.seguir ?? '')) ? 'propulsor' : 'starship';
+      const zs = pl.zoom ?? 11.8;
+      const giro = pl.giro ?? C.giro;
+      const extra = {seguir: objetivo, ...(pl.elemento ? {elemento: pl.elemento} : {})};
+      const cc = c ?? [0, 0];
+      kfs = [{...toma(t0, cc, zs, r, inc), ...extra, curva: 'lineal'},
+        {...toma(t0 + d, cc, zs + (pl.zoom_final != null ? pl.zoom_final - zs : 0.02 * d), r + giro * d, inc), ...extra, curva: 'lineal'}];
+      break;
+    }
     case 'establecer': {
       // Plano general que respira: acercamiento de 0,045 niveles/s y giro de 0,75°/s, a ritmo constante.
       const giro = pl.giro ?? -C.giro;
@@ -418,7 +431,8 @@ export const avisosCamara = (camara, {atlas = true, anchoRef = 960, exentos = []
       const dr = difAng(a.rumbo, b.rumbo);
       const dz = Math.abs(b.zoom - a.zoom);
       const dc = anchosEntre(a.centro, b.centro, Math.max(a.zoom, b.zoom), anchoRef);
-      if (dr < C.corteRumboMin && dz < C.corteZoomMin && dc < C.corteCentro) {
+      // Entrar o salir de una cámara de seguimiento ya cambia todo el encuadre (mira a un vehículo en el aire).
+      if (!a.seguir && !b.seguir && dr < C.corteRumboMin && dz < C.corteZoomMin && dc < C.corteCentro) {
         avisos.push(`Corte en ${t0} s casi sin cambio de encuadre (rumbo ${dr.toFixed(0)}°, zoom ${n2(dz)}): se ve como un ` +
           `salto. Cambia el rumbo 15–45° o el zoom 0,5–1,5, o quita el corte (encadenar: true).`);
       }
@@ -440,8 +454,16 @@ export const avisosCamara = (camara, {atlas = true, anchoRef = 960, exentos = []
       const dr = difAng(a.rumbo, b.rumbo);
       const dc = anchosEntre(a.centro, b.centro, Math.max(a.zoom, b.zoom), anchoRef);
       const di = Math.abs(b.inclinacion - a.inclinacion);
-      if (dz > 0.005 || dr > 0.05 || dc > 0.002) quieto = false;
+      if (dz > 0.005 || dr > 0.05 || dc > 0.002 || pl[0].seguir) quieto = false;
       if (b.vuelo || exento(a, b)) continue;
+      if (pl[0].seguir) {
+        // Siguiendo a un vehículo el centro no se mide (lo pone el vehículo): sólo el zoom, el giro y la inclinación.
+        const k = PICO[b.curva] ?? PICO.suave;
+        max.zoom = Math.max(max.zoom, (dz / dt) * k);
+        max.giro = Math.max(max.giro, (dr / dt) * k);
+        max.inc = Math.max(max.inc, (di / dt) * k);
+        continue;
+      }
       const k = PICO[b.curva] ?? PICO.suave;
       max.zoom = Math.max(max.zoom, (dz / dt) * k);
       max.giro = Math.max(max.giro, (dr / dt) * k);

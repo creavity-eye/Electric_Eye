@@ -19,7 +19,19 @@ export type Keyframe = {
   vuelo: boolean;
   /** Corte de montaje: esta toma empieza un plano nuevo y la cámara salta a ella sin interpolar desde la anterior. */
   corte?: boolean;
+  /**
+   * Cámara de seguimiento («chase cam»): si la primera toma de un plano la lleva, en todo el plano la cámara mira al
+   * vehículo a su altitud (centro y elevación salen de él en cada fotograma; `centro` se ignora). El zoom es el del
+   * vehículo (cuánto ocupa) y el rumbo y la inclinación, el ángulo desde el que se le ve. 'starship' es la nave (antes de
+   * la separación, la pila entera) y 'propulsor', Super Heavy. src/camara.ts y src/mision-starship.ts.
+   */
+  seguir?: ObjetivoSeguido;
+  /** Elemento lanzamiento al que se sigue (su id). Por defecto, el primero del proyecto. */
+  elemento?: string;
 };
+
+/** Vehículo al que sigue una cámara de seguimiento. */
+export type ObjetivoSeguido = 'starship' | 'propulsor';
 
 type Base = {
   id: string;
@@ -780,15 +792,34 @@ export const normalizarElemento = (e: Partial<Elemento> & {tipo?: string}): Elem
   return n as Elemento;
 };
 
+/**
+ * Objetivo de una toma de seguimiento: `seguir: 'starship' | 'propulsor'` o, como lo dice el chat,
+ * `camara: 'seguir', objetivo: …` (también 'nave', 'super heavy', 'booster', 'pila'). Null si la toma no sigue a nada.
+ */
+export const objetivoSeguido = (k: Record<string, unknown>): ObjetivoSeguido | undefined => {
+  const crudo = typeof k.seguir === 'string' ? k.seguir : k.seguir === true || k.camara === 'seguir' ? String(k.objetivo ?? 'starship') : null;
+  if (!crudo) return undefined;
+  const x = crudo.toLowerCase().replace(/[^a-z]/g, '');
+  if (['propulsor', 'superheavy', 'booster', 'primeraetapa'].includes(x)) return 'propulsor';
+  if (['starship', 'nave', 'pila', 'cohete', 'ship', 'segundaetapa', 'vehiculo'].includes(x)) return 'starship';
+  return undefined;
+};
+
 /** Completa una toma de cámara guardada; null si no dice dónde mira (sin centro válido). */
 export const normalizarToma = (k: Partial<Keyframe>, estilo: EstiloId): Keyframe | null => {
-  if (!k || typeof k !== 'object' || !esLonLat(k.centro)) return null;
+  if (!k || typeof k !== 'object') return null;
+  const seguir = objetivoSeguido(k as Record<string, unknown>);
+  // Una toma de seguimiento no necesita centro (sale del vehículo); se guarda uno de relleno.
+  if (!esLonLat(k.centro) && !seguir) return null;
+  const centro: LonLat = esLonLat(k.centro) ? [k.centro[0], k.centro[1]] : [0, 0];
   const curvas: Curva[] = ['suave', 'lineal', 'entrada', 'salida', 'crucero'];
+  const {camara: _c, objetivo: _o, seguir: _s, ...resto} = k as Partial<Keyframe> & {camara?: unknown; objetivo?: unknown};
   return {
-    ...k,
+    ...resto,
+    ...(seguir ? {seguir} : {}),
     id: typeof k.id === 'string' && k.id ? k.id : uid(),
     t: Math.max(0, numero(k.t, 0)),
-    centro: [k.centro[0], k.centro[1]],
+    centro,
     zoom: numero(k.zoom, 4),
     rumbo: numero(k.rumbo, 0),
     // 58°: la inclinación de los planos del atlas (INCLINACION_POR_DEFECTO en src/camara.ts); en los demás, en planta.

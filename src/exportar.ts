@@ -11,7 +11,7 @@ import {
   QUALITY_VERY_HIGH,
   WebMOutputFormat,
 } from 'mediabunny';
-import {anchoReferencia, CAMPO_VERTICAL, cortesDe, desfaseZoom, limitarInclinacion, planoEn, planosDe, type Vista, vistaEn} from './camara';
+import {anchoReferencia, CAMPO_VERTICAL, cortesDe, desfaseZoom, limitarInclinacion, planoEn, planosDe, ponerVista, type Vista, vistaEn, zoomSuelo} from './camara';
 import {precargarModelos} from './modelos3d';
 import {aplicarElementos, precargarGeometrias, precargarImagenes, registrarImagenes, registroBajoPanel, registroTapadas} from './capas';
 import {precargarTematicas} from './tematicas';
@@ -55,10 +55,12 @@ const rangoZoom = (p: Proyecto, desde: number, hasta: number, anchoCss: number):
   let zMax = -Infinity;
   const pasos = Math.max(1, Math.ceil((hasta - desde) / 0.1));
   for (let i = 0; i <= pasos; i++) {
-    const v = vistaEn(p.camara, desde + (i * (hasta - desde)) / pasos, anchoCss);
+    const v = vistaEn(p.camara, desde + (i * (hasta - desde)) / pasos, anchoCss, p.elementos);
     if (!v) continue;
-    zMin = Math.min(zMin, v.zoom);
-    zMax = Math.max(zMax, v.zoom);
+    // Con la cámara de seguimiento, el del suelo (que es lo que se tesela), no el del vehículo.
+    const z = zoomSuelo(v);
+    zMin = Math.min(zMin, z);
+    zMax = Math.max(zMax, z);
   }
   return [zMin, zMax];
 };
@@ -363,7 +365,7 @@ class Renderizador {
   async fotograma(t: number) {
     // Sin keyframes, la cámara se queda en la vista del editor.
     const fija = this.vistaFija ? limitarInclinacion(this.vistaFija) : null;
-    const v = vistaEn(this.p.camara, t, this.anchoCss) ?? fija;
+    const v = vistaEn(this.p.camara, t, this.anchoCss, this.p.elementos) ?? fija;
     // Cambio de plano: cambiar la visibilidad de una capa raster-dem pausa su fuente y, al reanudarla en el siguiente
     // pintado, MapLibre la actualiza con su estado de uso anterior. Si la cámara ya ha saltado, la copia saliente pedía
     // sus teselas (de otro nivel) en la posición nueva: ~180 teselas tiradas por corte. Por eso: se ocultan todas y se
@@ -374,7 +376,7 @@ class Renderizador {
       this.verRelieve(null);
       this.dibujarYa(); // con dibujo, como antes: es un repintado por corte y así el asiento es el mismo
     }
-    if (v) medir('jumpTo', () => this.map.jumpTo({center: v.centro, zoom: v.zoom + desfaseZoom((this.anchoCss * this.p.alto) / this.p.ancho), bearing: v.rumbo, pitch: v.inclinacion}));
+    if (v) medir('jumpTo', () => ponerVista(this.map, v, desfaseZoom((this.anchoCss * this.p.alto) / this.p.ancho)));
     if (cambia) {
       this.verRelieve(fuente);
       this.fuenteRelieve = fuente;

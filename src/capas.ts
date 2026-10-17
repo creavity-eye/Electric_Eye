@@ -5,7 +5,7 @@ import {circulo, densificar, flechaGruesa, puntoEnLinea, recortar, rumboFinal, v
 import {dibujarBandera, hayBandera} from './banderas';
 import {cajaTinta, esSoldado, nombreIcono, silueta, soldadoPara} from './iconos';
 import {cargarFuentesLider, crearFichaLider, dibujarFichaEmblema, dibujarFichaLider, FICHA_LIDER, rotuloDe} from './lider';
-import {cortesDe, desfaseZoom, planoEn, planosDe, vistaEn} from './camara';
+import {cortesDe, desfaseZoom, planoEn, planosDe, ponerVista, vistaEn} from './camara';
 import {pintarEncima, relevoDe, vidaEnPlanos, visibilidadConCortes} from './geo';
 import {ANCLAS_PAIS, CORTOS_ES, ESPACIADO_PAIS, filtroSinOcultos, tamanoPaisPx} from './estilos';
 import {fijarModelos, liberarCara, modeloPara, tamanoDe, type Modelo3d} from './modelos3d';
@@ -1204,14 +1204,17 @@ type Vista3 = {tr: {locationToScreenPoint: (l: LngLat) => Point; screenPointToLo
 const conVista = <T>(map: MapLibre, p: Proyecto, t: number, fn: (v: Vista3) => T): T | null => {
   const cont = map.getContainer();
   const [W, H] = [cont.clientWidth, cont.clientHeight];
-  const v = vistaEn(p.camara, t, W);
+  const v = vistaEn(p.camara, t, W, p.elementos);
   if (!v || !W || !H) return null;
-  const antes = {center: map.getCenter(), zoom: map.getZoom(), bearing: map.getBearing(), pitch: map.getPitch()};
-  map.jumpTo({center: v.centro, zoom: v.zoom + desfaseZoom(H), bearing: v.rumbo, pitch: v.inclinacion});
+  const antes = {center: map.getCenter(), zoom: map.getZoom(), bearing: map.getBearing(), pitch: map.getPitch(),
+    elevation: map.getCenterElevation()};
+  const pegado = map.getCenterClampedToGround();
+  ponerVista(map, v, desfaseZoom(H));
   try {
     return fn({tr: {locationToScreenPoint: (l) => map.project(l), screenPointToLocation: (q) => map.unproject(q)}, W, H});
   } finally {
     map.jumpTo(antes);
+    map.setCenterClampedToGround(pegado);
   }
 };
 /** Huella de la vista en el suelo (lon/lat), del contorno de la pantalla. */

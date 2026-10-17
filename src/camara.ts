@@ -1,7 +1,33 @@
-import {MercatorCoordinate} from 'maplibre-gl';
-import type {Curva, Keyframe, LonLat} from './proyecto';
+import {type Map as MapLibre, MercatorCoordinate} from 'maplibre-gl';
+import type {Curva, Elemento, Keyframe, LonLat, ObjetivoSeguido} from './proyecto';
 
-export type Vista = {centro: LonLat; zoom: number; rumbo: number; inclinacion: number};
+/**
+ * Vista de la cámara. `elevacion` (m sobre el mar) levanta el punto al que mira: la cámara de seguimiento mira al
+ * vehículo a su altitud, no al suelo bajo él (MapLibre lo admite en jumpTo).
+ */
+export type Vista = {centro: LonLat; zoom: number; rumbo: number; inclinacion: number; elevacion?: number};
+
+/** Punto que sigue una cámara de seguimiento en el segundo t: [lon, lat] y elevación (m). */
+export type Seguido = {centro: LonLat; elevacion: number};
+type Resolutor = (objetivo: ObjetivoSeguido, elemento: string | undefined, elementos: readonly Elemento[], t: number) => Seguido | null;
+let resolutor: Resolutor | null = null;
+/**
+ * Registra quién sabe dónde está cada vehículo (src/mision-starship.ts, al cargarse). Así este módulo no arrastra Three.js
+ * (scripts/prueba-camara.mjs lo empaqueta para node).
+ */
+export const registrarSeguimiento = (r: Resolutor) => {
+  resolutor = r;
+};
+
+/**
+ * Pone la vista en el mapa (jumpTo) con la elevación del punto mirado (0 = el suelo). Con elevación, el centro deja de
+ * pegarse al suelo: si no, MapLibre la devuelve a 0 en el siguiente pintado (sin relieve) o a la del relieve.
+ */
+export const ponerVista = (map: MapLibre, v: Vista, desfase: number) => {
+  const elevacion = v.elevacion ?? 0;
+  map.setCenterClampedToGround(!(elevacion > 0));
+  map.jumpTo({center: v.centro, zoom: v.zoom + desfase, bearing: v.rumbo, pitch: v.inclinacion, elevation: elevacion});
+};
 
 /**
  * Los zooms del proyecto son "de referencia": los de un encuadre de 540 px CSS de alto.
@@ -18,6 +44,19 @@ export const anchoReferencia = (ancho: number, alto: number) => (ALTO_REFERENCIA
  * 3,3–3,7 veces más grande que lo de arriba; CaspianReport mide 32,2° (focal de 935 px a 540 de alto) y 2,4–3,0.
  */
 export const CAMPO_VERTICAL = 32.4;
+/**
+ * Zoom al que se ve el SUELO en una vista: el de la vista, salvo con la cámara de seguimiento, que mira a un punto
+ * en el aire y tiene el suelo mucho más lejos (a 70 km de altura, 3–4 niveles menos). Para el nivel de detalle de las
+ * teselas (relieve, costas): con el zoom del vehículo se pedían miles de teselas de relieve z12 y se veían sus juntas.
+ */
+export const zoomSuelo = (v: Vista) => {
+  if (!v.elevacion) return v.zoom;
+  const mpp = (40075016.686 * Math.cos((v.centro[1] * Math.PI) / 180)) / (512 * 2 ** v.zoom);
+  const D = (0.5 / Math.tan((CAMPO_VERTICAL * Math.PI) / 360)) * ALTO_REFERENCIA * mpp;
+  const suelo = D + v.elevacion / Math.max(0.25, Math.cos((v.inclinacion * Math.PI) / 180));
+  return v.zoom - Math.log2(suelo / D);
+};
+
 /** Inclinación de los planos de CaspianReport (elipse de los puntos de ciudad: 56–61°). */
 export const INCLINACION_POR_DEFECTO = 58;
 /**
@@ -100,12 +139,20 @@ const sentidoDeriva = (kfs: Keyframe[]) => {
  * lo justo para que origen y destino quepan en pantalla. Los cortes separan planos:
  * nunca se interpola a través de un corte.
  */
-export const vistaEn = (kfsDesordenados: Keyframe[], t: number, anchoPx: number): Vista | null => {
+export const vistaEn = (kfsDesordenados: Keyframe[], t: number, anchoPx: number, elementos?: readonly Elemento[]): Vista | null => {
   const planos = planosDe(kfsDesordenados);
   if (planos.length === 0) return null;
   let i = 0;
   while (i + 1 < planos.length && t >= planos[i + 1][0].t) i++;
-  return limitarInclinacion(vistaEnPlano(planos[i], t, anchoPx));
+  const v = limitarInclinacion(vistaEnPlano(planos[i], t, anchoPx));
+  // Cámara de seguimiento: el plano entero mira al vehículo (centro y elevación), con el zoom, el rumbo y la
+  // inclinación de sus tomas. Sin elementos (estimaciones de zoom) o sin el vehículo, se queda en las tomas.
+  const k0 = planos[i][0];
+  if (k0.seguir && elementos && resolutor) {
+    const s = resolutor(k0.seguir, k0.elemento, elementos, t);
+    if (s) return {...v, centro: s.centro, elevacion: s.elevacion};
+  }
+  return v;
 };
 
 /** La inclinación nunca deja ver el horizonte. */
