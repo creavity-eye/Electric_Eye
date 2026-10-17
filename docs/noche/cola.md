@@ -34,7 +34,7 @@ Orden = prioridad. `qa-catalogo` siempre la última.
 | `monumentos-mas` | Un monumento 3D por cada una de las 100 ciudades | 🔄 | a58cb36cf1a3e2faf | adelantada (sonnet) |
 | `exportar-4k-reel` | 4K/60 fps y formatos de reel vertical | ✅ | | dcfb226 (4K/60 con nivel AVC 5.2, reel 9:16 4K, zonas seguras, leyenda fuera del foco en vertical) |
 | `rutas-infra` | Rutas marítimas, oleoductos y cables submarinos | ✅ | | 91fb638 (510 cables, 1 813 ductos, 9 estrechos, buscar_infraestructura; cables sustituidos por OSM/ODbL en fuentes-libres) |
-| `frente-ucrania` | Frente de Ucrania: recuperar (DeepStateMap, decisión del usuario) y búsqueda exhaustiva de fuente libre | 🔄 | abcc64c2b47fc0659 | agente propio (sonnet) |
+| `frente-ucrania` | Frente de Ucrania: recuperar (DeepStateMap, decisión del usuario) y búsqueda exhaustiva de fuente libre | ⛔ | | rama lista (752c477); bloqueada: falta aprobación del usuario para la lista blanca de DeepStateMap en la puerta «Licencias» (el sistema de permisos la denegó al agente). Parche: scratchpad/verificar-lista-blanca.patch |
 | `qa-catalogo-2` | Repetir la prueba final del catálogo + README con lo nuevo | ⏳ | | siempre la última |
 
 
