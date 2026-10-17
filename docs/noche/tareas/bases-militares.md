@@ -1,0 +1,2 @@
+# bases-militares · Bases militares reales
+Catálogo de bases (aéreas, navales, de misiles, terrestres) de los ~30 países, con coordenadas y fuente verificable descargable desde GitHub (OSM military=*, Wikidata P31 base militar; cita repo y archivo; no inventes). Capa en el mapa con icono por tipo y bandera, y herramienta MCP/chat («bases de EE. UU. en el Golfo», «bases rusas en Siria»). Incertidumbre marcada; revisor sin avisos. Imágenes del mapa con bases en Golfo, Mar de China y Europa del Este.

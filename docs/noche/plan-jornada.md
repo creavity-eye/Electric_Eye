@@ -20,3 +20,13 @@ quedó a medias; entonces se cierra lo abierto. Lo que no quepa pasa a la semana
 monumentos (5), 4K/60 fps y presets de reel (6), rutas marítimas/oleoductos/cables (8).
 Cada tanda la arranca un aviso programado (send_later) en esta sesión; si los créditos están agotados, el aviso falla y
 la siguiente tanda retoma lo pendiente.
+
+## Semana del 19-10 (tras renovarse el límite semanal el 18-10 a las 21:00 UTC)
+Orden: combate-ciudad → bases-militares → rutas-infra → exportar-4k-reel → monumentos-mas (el más largo, por partes).
+Ritmo: 2 agentes por ventana de sesión, ~2 ventanas al día, para repartir el 100 % semanal en 7 días. Cada tanda
+programa la siguiente. Entrega estimada: viernes 23-10 (sin medir aún el consumo real por agente; se ajusta con datos).
+
+## Medición del consumo (para dejar de estimar)
+En cada tanda se apunta en `docs/noche/consumo.md` los tokens de cada agente (el aviso de fin de tarea los trae:
+subagent_tokens) y la hora. Con un solo informe de uso del usuario antes y después de una tanda se calcula
+«% semanal por millón de tokens» y el plan pasa a medirse en %, no en número de agentes.
