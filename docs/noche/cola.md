@@ -29,7 +29,7 @@ Orden = prioridad. `qa-catalogo` siempre la última.
 | `escenarios-muestra` | Escenarios de galería con el arsenal nuevo | ✅ | | de4d613 (5 escenarios ×2 formatos: Taiwán, Ormuz, Ucrania, Corea, mar de China Meridional; nota 10) |
 | `movimiento-unidades` | Polvo, estelas y columnas en movimiento | ✅ | | 22e0e9b (polvo y cabeceo en blindados, estelas y postquemador en aviones, columnas en ruta) |
 | `fuentes-libres` | Solo fuentes exactas y de uso libre (quitar cables NC, DeepStateMap, nombres inferidos) | ✅ | | b2cbcb3 (cables OSM ODbL, sin DeepStateMap, nombres solo de fuente, cifras EIA/CIA, puerta «Licencias») |
-| `combate-ciudad` | Efectos de combate en ciudades 3D | 🔄 | aafdc2e4c3b8a4850 | adelantada (sonnet) |
+| `combate-ciudad` | Efectos de combate en ciudades 3D | ✅ | | combate urbano: impacto en fachada, incendio, humo con viento, salvas Cúpula/Patriot |
 | `bases-militares` | Bases militares reales con fuente | ✅ | | 59945aa (1 806 bases Wikidata CC0, iconos por tipo y bandera del operador, buscar_bases) |
 | `monumentos-mas` | Un monumento 3D por cada una de las 100 ciudades | ⏳ | | MVP lunes 19-10 (tandas 7–8) |
 | `exportar-4k-reel` | 4K/60 fps y formatos de reel vertical | ⏳ | | MVP lunes 19-10 (tandas 7–8) |
