@@ -11,6 +11,7 @@ import type {CustomLayerInterface, Map as MapLibre} from 'maplibre-gl';
 import {MercatorCoordinate} from 'maplibre-gl';
 import * as THREE from 'three';
 import {iluminar} from './modelos3d';
+import {OPTIMIZAR_3D, optimizarPieza} from './optimizar3d';
 import {FUENTE_CIUDAD, PREFIJO_CIUDAD, type ZonaOculta} from './ciudad3d';
 import {claveHito, HITOS, normalHito as normal} from './hitos-registro';
 // Posición ajustada a OSM en tiempo de ejecución (src/hitos-ajuste.ts): la del registro si no hay ajuste.
@@ -172,6 +173,8 @@ class CapaHitos implements CustomLayerInterface {
     let modelo: THREE.Object3D;
     try {
       modelo = f();
+      // Una llamada de dibujo por material (src/optimizar3d.ts): San Pedro pasaba de 127 llamadas a una veintena.
+      if (OPTIMIZAR_3D) optimizarPieza(modelo, {lod: false});
     } catch (e) {
       console.warn('[hitos] el modelo falló', clave, e);
       return null;

@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import {catalogo3d} from '../../src/catalogo3d';
 import * as M from '../../src/modelos3d';
+import {fijarDetalle, optimizarPieza} from '../../src/optimizar3d';
 
 type Api = typeof M & {fijarDetalle?: (o: THREE.Object3D, bajo: boolean) => void};
 const api = M as Api;
@@ -16,6 +17,7 @@ declare global {
     r3dClaves?: () => string[];
     r3dMedir?: (clave: string) => unknown;
     r3dFotos?: (celdas: {clave: string; bajo?: boolean; px?: number; rumbo?: number}[], ancho: number, alto: number, cols: number) => string;
+    r3dProbar?: (clave: string, rejilla: number, umbral: number, px: number) => unknown;
     r3dListo?: boolean;
   }
 }
@@ -128,6 +130,26 @@ window.r3dFotos = (celdas, ancho, alto, cols) => {
     pintar(o, lado, ladoV, x + (ancho - lado) / 2, y + (alto - ladoV) / 2, c.rumbo ?? 62);
   });
   return renderer.domElement.toDataURL('image/png');
+};
+
+/**
+ * Prueba de parámetros del detalle lejano: la pieza recién construida (sin pasar por la plantilla) con otra rejilla y
+ * otro umbral; devuelve los triángulos de cada nivel y una foto [completo | lejano] a `px` de ancho por celda.
+ */
+window.r3dProbar = (clave, rejilla, umbral, px) => {
+  const p = catalogo3d().find((x) => x.clave === clave)!;
+  const g = p.crear(paisDe(clave));
+  const c = optimizarPieza(g, {rejilla, umbral});
+  const alto = Math.round(px * 2 / 3);
+  renderer.setSize(px * 2, alto, false);
+  renderer.setScissorTest(false);
+  renderer.setClearColor('#A9C2CC');
+  renderer.clear();
+  fijarDetalle(g, false);
+  const a = pintar(g, px, alto, 0, 0);
+  fijarDetalle(g, true);
+  const b = pintar(g, px, alto, px, 0);
+  return {clave, alto: a, bajo: b, ms: g.userData.msOptimizar, cuenta: c, foto: renderer.domElement.toDataURL('image/png')};
 };
 
 window.r3dListo = true;
