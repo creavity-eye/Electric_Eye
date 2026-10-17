@@ -1341,6 +1341,68 @@ const cascoBuque = (g: THREE.Object3D, k: KitNaval, L: number, M: number, numero
   return c;
 };
 
+// ── Detalle de segunda pasada (al nivel del Arleigh Burke): rompeolas, puertas estancas, portillos, rejillas de
+// ventilación, balsas salvavidas en sus bastidores, radomos SATCOM, vergas con antenas y látigos en la borda. ──
+
+/** Rompeolas en V delante del cañón (castillo). */
+const rompeolas = (g: THREE.Object3D, k: KitNaval, c: CascoNaval, y: number, manga: number) => {
+  for (const s of [-1, 1]) N.caja(g, k.sup2, 0.3, manga * 0.33, 1.0, s * manga * 0.13, y, c.altura(y) - 0.1).rotation.z = s * 0.7;
+};
+
+/**
+ * Costados de una superestructura de losa (semiancho w en la base, techo escalado kk, alto h desde z0): puertas
+ * estancas a ambas bandas, filas de portillos y rejillas de ventilación, siguiendo la inclinación del costado.
+ */
+const costados = (g: THREE.Object3D, k: KitNaval, w: number, kk: number, h: number, z0: number, o: {puertas?: number[]; portillos?: [number, number, number];
+  rejillas?: number[]}) => {
+  const lado = (f: number, s: number) => ({x: s * (w * (1 - (1 - kk) * f) + 0.02), n: V(s, 0, ((1 - kk) * w) / h).normalize()});
+  const oscuro = N.std('#2A2E31', 0.7, 0.2);
+  const rejilla = N.std('#3B4044', 0.85, 0.25);
+  for (const s of [-1, 1]) {
+    for (const y of o.puertas ?? []) {
+      const {x, n} = lado(1.15 / h, s);
+      N.puerta(g, 1.0, 1.9, V(x, y, z0 + 1.15), n, k.e.sup);
+    }
+    if (o.portillos) {
+      const [y0, y1, m] = o.portillos;
+      const {x, n} = lado(0.62, s);
+      for (let i = 0; i < m; i++) N.panel(g, oscuro, 0.5, 0.5, 0.05, V(x, y0 + ((y1 - y0) * i) / Math.max(1, m - 1), z0 + h * 0.62), n, 0.12);
+    }
+    for (const y of o.rejillas ?? []) {
+      const {x, n} = lado(0.35, s);
+      N.panel(g, rejilla, 1.8, 1.0, 0.06, V(x, y, z0 + h * 0.35), n);
+      for (let j = 0; j < 4; j++) N.panel(g, oscuro, 1.6, 0.06, 0.08, V(x, y, z0 + h * 0.35 - 0.36 + j * 0.24), n);
+    }
+  }
+};
+
+/** Bastidor de balsas salvavidas (contenedores blancos tumbados, de dos en dos) a lo largo de y, en x. */
+const balsas = (g: THREE.Object3D, x: number, y0: number, y1: number, z: number) => {
+  const geo = N.memo('ph-balsa', () => new THREE.CapsuleGeometry(0.32, 0.8, 4, 10).rotateZ(Math.PI / 2));
+  const blanco = N.std('#E6E7E2', 0.6, 0.05);
+  const n = Math.max(1, Math.round((y1 - y0) / 0.9));
+  for (let i = 0; i < n; i++) for (const dz of [0.35, 1.0]) N.poner(g, geo, blanco, x, y0 + ((y1 - y0) * (i + 0.5)) / n, z + dz);
+  N.caja(g, N.std('#55595C', 0.6, 0.4), 1.6, y1 - y0, 0.08, x, (y0 + y1) / 2, z);
+};
+
+/** Radomo SATCOM sobre su pedestal. */
+const satcom = (g: THREE.Object3D, k: KitNaval, x: number, y: number, z: number, r = 1.0) => {
+  N.cilindro(g, k.sup, r * 0.5, r * 0.55, r * 0.8, x, y, z, 10);
+  N.esfera(g, k.blanco, r, x, y, z + r * 1.6, 1, 1, 1, 14);
+};
+
+/** Verga con antenas colgadas y látigos, cruzada en un mástil (x, y, z). */
+const verga = (g: THREE.Object3D, k: KitNaval, x: number, y: number, z: number, ancho: number) => {
+  N.fina(N.caja(g, k.sup, ancho, 0.25, 0.25, x, y, z));
+  for (const d of [-0.42, -0.2, 0.2, 0.42]) N.fina(N.cilindro(g, k.metal, 0.06, 0.04, 1.4, x + d * ancho, y, z - 1.4, 4));
+  for (const d of [-0.5, 0.5]) N.fina(N.cilindro(g, k.metal, 0.05, 0.02, 2.4, x + d * ancho, y, z + 0.25, 4));
+};
+
+/** Látigos de radio en la borda (pares a ambas bandas en las y dadas). */
+const latigos = (g: THREE.Object3D, k: KitNaval, c: CascoNaval, ys: number[], alto = 7) => {
+  for (const y of ys) for (const s of [-1, 1]) N.fina(N.cilindro(g, k.metal, 0.09, 0.03, alto, s * (c.media(y) - 0.4), y, c.altura(y), 4));
+};
+
 /** Planta de 6 puntos de un bloque o puente (proa en punta roma), para N.losa / N.puente. */
 const bloque6 = (w: number, y0: number, y1: number, cf = 2.6): P2[] =>
   [[w / 2 - cf, y1], [w / 2, y1 - cf], [w / 2, y0], [-w / 2, y0], [-w / 2, y1 - cf], [-w / 2 + cf, y1]];
@@ -1396,6 +1458,12 @@ const type45 = (pais: string, numero: string) => {
   N.mastilFino(g, k.sup, 0, -26.5, zp + 9.5, 4, 2);
   const zh = N.hangar(g, k, c, 15.5, -47, -31, 6.0);
   N.cupula(g, k.blanco, 1.1, 0, -36, zh, 12);
+  rompeolas(g, k, c, 61, M);
+  costados(g, k, 8.1, 0.9, 7.6, z0, {puertas: [12, 30], portillos: [18, 32, 6], rejillas: [24]});
+  for (const s of [-1, 1]) balsas(g, s * 6.3, -24, -14, c.altura(-11) + 3.0);
+  for (const s of [-1, 1]) satcom(g, k, s * 4.2, -26.5, zp + 9.5, 1.0);
+  verga(g, k, 0, 24, zs + 5.0, 6.5);
+  latigos(g, k, c, [36, -36]);
   N.popa(g, c, pais, -47, 47, 2.6);
   return N.normalizar(g, L, {naval: true, manga: M / 2 / L, proa: 0.5, popa: -0.5, metros: [L, M, 40]});
 };
@@ -1453,6 +1521,12 @@ const type26 = (pais: string, numero: string, variante: 'gbr' | 'aus') => {
   N.botes(g, k, c, 0, c.altura(0) + 3.6, 8);
   const zh = N.hangar(g, k, c, 16, -50, -34, 6.6);
   N.mastilFino(g, k.sup, 0, -36, zh, 5, 2);
+  rompeolas(g, k, c, 62, M);
+  costados(g, k, 8.7, 0.9, 7.8, z0, {puertas: [8, 28], portillos: [14, 32, 7], rejillas: [20]});
+  for (const s of [-1, 1]) balsas(g, s * 7.0, -28, -18, c.altura(-9) + 3.2);
+  for (const s of [-1, 1]) satcom(g, k, s * 4.6, -4, c.altura(-9) + 3.2, 1.1);
+  verga(g, k, 0, variante === 'gbr' ? 20.6 : 24, zm + (variante === 'gbr' ? 15.5 : 15), 6.5);
+  latigos(g, k, c, [38, -38]);
   N.popa(g, c, pais, -50, 47, 2.6);
   return N.normalizar(g, L, {naval: true, manga: M / 2 / L, proa: 0.5, popa: -0.5, metros: [L, M, 40]});
 };
@@ -1497,6 +1571,12 @@ const horizon = (pais: string, numero: string) => {
   N.botes(g, k, c, -8, c.altura(-8) + 3.4, 7);
   const zh = N.hangar(g, k, c, 15, -50, -32, 6.2);
   N.mastilFino(g, k.sup, 0, -35, zh, 4, 2);
+  rompeolas(g, k, c, 60, M);
+  costados(g, k, 8.5, 0.92, 8.2, z0, {puertas: [6, 26], portillos: [12, 30, 7], rejillas: [18]});
+  for (const s of [-1, 1]) balsas(g, s * 6.4, -28, -20, c.altura(-10) + 3.0);
+  for (const s of [-1, 1]) satcom(g, k, s * 3.6, -18, zp + 10, 0.9);
+  verga(g, k, 0, 19.4, zm + 20.5, 6);
+  latigos(g, k, c, [40, -38]);
   N.popa(g, c, pais, -50, 49, 2.6);
   return N.normalizar(g, L, {naval: true, manga: M / 2 / L, proa: 0.5, popa: -0.5, metros: [L, M, 42]});
 };
@@ -1548,6 +1628,12 @@ const f125 = (pais: string, numero: string) => {
   N.cupula(g, k.blanco, 1.0, 0, -15.3, zi + 14.9, 10);
   const zh = N.hangar(g, k, c, 16.2, -50, -31, 6.4, 2);
   N.ciws(g, k.sup, 0, -33.5, zh, 'ram', Math.PI);
+  rompeolas(g, k, c, 60, M);
+  costados(g, k, 8.0, 0.92, 7.6, z0, {puertas: [16, 34], portillos: [20, 36, 6], rejillas: [26]});
+  costados(g, k, 7.4, 0.92, 6.4, zi, {puertas: [-14], rejillas: [-24]});
+  for (const s of [-1, 1]) satcom(g, k, s * 3.2, -27, zi + 6.4, 1.0);
+  verga(g, k, 0, 26, zm + 15.5, 6.5);
+  latigos(g, k, c, [36, -38]);
   N.popa(g, c, pais, -50, 47, 2.6);
   return N.normalizar(g, L, {naval: true, manga: M / 2 / L, proa: 0.5, popa: -0.5, metros: [L, M, 40]});
 };
@@ -1581,6 +1667,11 @@ const mogami = (pais: string, numero: string) => {
   N.botes(g, k, c, -2, c.altura(-2) + 3.0, 7);
   const zh = N.hangar(g, k, c, 13.2, -42, -14, 6.4);
   N.ciws(g, k.sup, 0, -17, zh, 'ram', Math.PI);
+  rompeolas(g, k, c, 54, M);
+  costados(g, k, 7.6, 0.92, 6.8, z0, {puertas: [24, -8], portillos: [8, 26, 6], rejillas: [14, 0]});
+  for (const s of [-1, 1]) balsas(g, s * 6.6, -12, -4, z0 + 6.8);
+  satcom(g, k, 0, 9, z0 + 6.8, 0.9);
+  latigos(g, k, c, [30, -32]);
   N.popa(g, c, pais, -42, 40, 2.4);
   return N.normalizar(g, L, {naval: true, manga: M / 2 / L, proa: 0.5, popa: -0.5, metros: [L, M, 34]});
 };
@@ -1616,6 +1707,12 @@ const formidable = (pais: string, numero: string) => {
   N.botes(g, k, c, 2, c.altura(2) + 3.0, 6.5);
   const zh = N.hangar(g, k, c, 13, -38, -16, 6.0);
   N.mastilFino(g, k.sup, 0, -19, zh, 4, 1.8);
+  rompeolas(g, k, c, 46, M);
+  costados(g, k, 7.0, 0.88, 6.6, z0, {puertas: [20, -2], portillos: [6, 22, 5], rejillas: [12]});
+  for (const s of [-1, 1]) balsas(g, s * 5.9, -4, 4, z0 + 6.6);
+  for (const s of [-1, 1]) satcom(g, k, s * 3.0, 6, zb, 0.8);
+  verga(g, k, 0, 14, zm + 16, 5);
+  latigos(g, k, c, [28, -30]);
   N.popa(g, c, pais, -38, 34, 2.2);
   return N.normalizar(g, L, {naval: true, manga: M / 2 / L, proa: 0.5, popa: -0.5, metros: [L, M, 32]});
 };
@@ -1660,6 +1757,10 @@ const molniya = (pais: string, numero: string) => {
   N.barandilla(g, c, -L / 2 + 0.6, -19);
   N.barandilla(g, c, 13, 26);
   N.herrajes(g, c, [23, -24]);
+  costados(g, k, 4.2, 0.9, 3.2, z0, {puertas: [8, -1], portillos: [1, 10, 4]});
+  for (const s of [-1, 1]) balsas(g, s * 3.6, -12.5, -10.5, c.altura(-11) + 0.1);
+  verga(g, k, 0, tope.y, tope.z - 0.5, 3.4);
+  latigos(g, k, c, [10, -20], 4.5);
   N.ensena(g, pais, 0, -L / 2 + 0.4, c.altura(-L / 2 + 0.4), 1.4);
   return N.normalizar(g, L, {naval: true, manga: M / 2 / L, proa: 0.5, popa: -0.5, metros: [L, M, 20]});
 };
@@ -1694,6 +1795,10 @@ const kcr60 = (pais: string, numero: string) => {
   N.barandilla(g, c, -L / 2 + 0.6, -6);
   N.barandilla(g, c, 13, 27);
   N.herrajes(g, c, [24, -25]);
+  costados(g, k, 3.5, 0.9, 3.0, z0, {puertas: [8, -3], portillos: [-2, 10, 5]});
+  for (const s of [-1, 1]) balsas(g, s * 2.9, -4.5, -2.8, z0 + 3.0);
+  satcom(g, k, 0, -3, z0 + 3.0, 0.7);
+  latigos(g, k, c, [12, -18], 4.5);
   N.ensena(g, pais, 0, -L / 2 + 0.4, c.altura(-L / 2 + 0.4), 1.3);
   return N.normalizar(g, L, {naval: true, manga: M / 2 / L, proa: 0.5, popa: -0.5, metros: [L, M, 17]});
 };
@@ -1742,6 +1847,10 @@ const trieste = (pais: string, numero: string) => {
   for (const [x, y, r] of [[8, 70, 2.4], [8, 56, 2.4], [-10, 44, 2.4]] as const) N.avion(g, 'f35', x, y, zc, r, '#6E757A');
   N.avion(g, 'harrier', -10, 4, zc, 0.2, '#7D868C');
   for (const [x, y, r] of [[-5, -100, 0], [-5, -69, 0], [8, -88, 1.6]] as const) N.avion(g, 'helo', x, y, zc, r, '#6E7A70');
+  // Balsas salvavidas en las bandas bajo la cubierta de vuelo, SATCOM y vergas de las islas, látigos.
+  for (const s of [-1, 1]) for (const y of [40, -10, -60]) balsas(g, s * 17.2, y - 5, y + 5, zc - 3.2);
+  for (const y of [20, 46]) satcom(g, k, xi, y, zt1, 1.2);
+  verga(g, k, xi, 40, zt1 + 13, 6);
   N.ensena(g, pais, 0, -120, zc - 3, 2.8);
   return N.normalizar(g, 245, {naval: true, manga: 18 / 245, proa: 0.5, popa: -0.5, metros: [245, 36, 50]});
 };
@@ -1793,6 +1902,9 @@ const izumo = (pais: string, numero: string) => {
   }
   for (const [x, y, r] of [[-4, -95, 0], [-4, -53, 0], [-4, -11, 0], [10, 70, 1.6]] as const) N.avion(g, 'helo', x, y, zc, r, '#7C868D');
   N.avion(g, 'helo', 10, 84, zc, 1.6, '#5E6A70');
+  for (const s of [-1, 1]) for (const y of [50, 0, -60]) balsas(g, s * 19.6, y - 5, y + 5, zc - 3.2);
+  for (const y of [-14, 20]) satcom(g, k, xi, y, zc + 9, 1.2);
+  verga(g, k, xi, 12, zc + 30, 7);
   N.ensena(g, pais, 0, -121, c.altura(-120) - 1, 2.8);
   return N.normalizar(g, 248, {naval: true, manga: 19 / 248, proa: 0.5, popa: -0.5, metros: [248, 38, 48]});
 };
@@ -1816,6 +1928,99 @@ Object.assign(A.ESQUEMAS, {
   // M-346 de la Aeronautica Militare: gris claro.
   'gris-m346': {base: '#8E959B', bajo: '#9EA5AA', dibujo: 'liso'},
 } satisfies Record<string, unknown>);
+
+// ── Detalle de segunda pasada (al nivel del F-35 y los cazas aprobados): juntas de los mandos (alerones, flaps,
+// timones), paneles de registro y remaches calcados sobre la chapa, antenas de cuchilla, balizas anticolisión, sonda
+// pitot y pilones. Las juntas se sacan de las propias secciones de cada superficie (borde de salida = ataque − cuerda).
+
+/** Junta de mando: contorno oscuro con la línea de la bisagra (calco con recorte alfa). */
+const texMando = () => A.lienzo('ph-mando', 128, 128, (c, w, h) => {
+  c.clearRect(0, 0, w, h);
+  c.strokeStyle = '#262A2E';
+  c.lineWidth = 5;
+  c.strokeRect(3, 3, w - 6, h - 6);
+  c.lineWidth = 3;
+  c.setLineDash([10, 8]);
+  c.beginPath();
+  c.moveTo(3, 14);
+  c.lineTo(w - 3, 14);
+  c.stroke();
+});
+/** Paneles de registro y filas de remaches (calco con recorte alfa). */
+const texPaneles = () => A.lienzo('ph-paneles', 256, 256, (c, w, h) => {
+  c.clearRect(0, 0, w, h);
+  c.strokeStyle = '#2C3035';
+  c.lineWidth = 3;
+  for (const [x, y, a, b] of [[20, 24, 90, 70], [140, 30, 90, 50], [40, 130, 70, 90], [150, 120, 80, 110], [8, 6, 240, 244]]) c.strokeRect(x, y, a, b);
+  c.fillStyle = '#2C3035';
+  for (let y = 12; y < h; y += 10) for (const x of [6, w - 8]) c.fillRect(x, y, 3, 3);
+  for (let x = 12; x < w; x += 10) c.fillRect(x, 112, 3, 3);
+});
+
+/** Estación de una superficie (secciones [x, y ataque, z, cuerda, espesor]) a la fracción f de su envergadura. */
+const enSuperficie = (secs: SecAla[], f: number) => {
+  const d = [0];
+  for (let i = 1; i < secs.length; i++) d.push(d[i - 1] + Math.hypot(secs[i][0] - secs[i - 1][0], secs[i][2] - secs[i - 1][2]));
+  const t = f * d[d.length - 1];
+  let i = 1;
+  while (i < secs.length - 1 && d[i] < t) i++;
+  const k = (t - d[i - 1]) / Math.max(1e-6, d[i] - d[i - 1]);
+  return secs[i - 1].map((v, j) => v + (secs[i][j] - v) * k);
+};
+
+/**
+ * Mando de vuelo calcado en una superficie: de la fracción f0 a f1 de la envergadura, `prof` de la cuerda desde el
+ * borde de salida. Horizontal (alas, planos): por arriba y a las dos bandas; vertical (deriva): por los dos costados.
+ */
+const mando = (g: THREE.Group, secs: SecAla[], f0: number, f1: number, prof: number, espejo = true) => {
+  const m = A.matCalco(texMando(), 'ph-mando');
+  const a = enSuperficie(secs, f0), b = enSuperficie(secs, f1), c = enSuperficie(secs, (f0 + f1) / 2);
+  const cuerda = c[3] * prof;
+  const yc = c[1] - c[3] + cuerda / 2 + 0.02;
+  if (Math.abs(b[2] - a[2]) > Math.abs(b[0] - a[0])) {
+    for (const s of [-1, 1]) A.calcar(g, m, cuerda, Math.abs(b[2] - a[2]), [c[0] + s * 30, yc, c[2]], [-s, 0, 0], [0, 0, 1]);
+  } else {
+    for (const s of espejo ? [-1, 1] : [1]) A.calcar(g, m, Math.abs(b[0] - a[0]), cuerda, [s * c[0], yc, 30], [0, 0, -1], [0, 1, 0]);
+  }
+};
+
+/**
+ * Detalle común de un avión: paneles de registro sobre el lomo (`paneles`, y de cada calco y su ancho), antenas de
+ * cuchilla en el lomo y el vientre, baliza roja anticolisión arriba y abajo, sonda pitot en el morro y pilones bajo el
+ * ala (x de cada uno, mirrored), colgados del intradós.
+ */
+const aderezoAvion = (g: THREE.Group, fus: Sec[], o: {paneles?: [number, number][]; lomo?: number[]; vientre?: number[]; baliza?: number;
+  pitot?: [number, number, number, number]; pilones?: {ala: SecAla[]; xs: number[]; largo: number}}) => {
+  const mp = A.matCalco(texPaneles(), 'ph-paneles');
+  for (const [y, w] of o.paneles ?? []) A.calcar(g, mp, w, w * 1.1, [0, y, 30], [0, 0, -1], [0, 1, 0]);
+  const gris = A.std('#3A3F44', 0.5, 0.4);
+  const cuchilla = A.memo('ph-antena', () => A.conAO(new THREE.BoxGeometry(0.035, 0.26, 0.2).translate(0, 0, 0.1)
+    .applyMatrix4(new THREE.Matrix4().makeShear(0, 0, 0, 0, -0.6, 0)), 1));
+  for (const y of o.lomo ?? []) A.poner(g, cuchilla, gris, 0, y, A.seccionEn(fus, y)[2] - 0.01);
+  for (const y of o.vientre ?? []) A.poner(g, cuchilla, gris, 0, y, A.seccionEn(fus, y)[3] + 0.01).rotation.y = Math.PI;
+  if (o.baliza !== undefined) {
+    const sec = A.seccionEn(fus, o.baliza);
+    const geo = A.memo('ph-baliza', () => new THREE.SphereGeometry(0.06, 10, 6));
+    for (const z of [sec[2] + 0.03, sec[3] - 0.03]) A.poner(g, geo, A.luz('#FF2A1F', 1.6), 0, o.baliza, z).castShadow = false;
+  }
+  if (o.pitot) {
+    const [x, y, z, l] = o.pitot;
+    A.barra(g, A.std('#9AA0A5', 0.3, 0.8), [x, y, z], [x, y + l, z], 0.015);
+  }
+  if (o.pilones) {
+    const {ala, xs, largo} = o.pilones;
+    for (const x of xs) {
+      const f = (x - ala[0][0]) / (ala[ala.length - 1][0] - ala[0][0]);
+      const sec = enSuperficie(ala, Math.min(1, Math.max(0, f)));
+      const yc = sec[1] - sec[3] * 0.45;
+      for (const s of [-1, 1]) {
+        const p = A.poner(g, A.memo(`ph-pilon${largo}`, () => A.conAO(new THREE.BoxGeometry(0.07, largo, largo * 0.22).translate(0, 0, -largo * 0.11), 0.8)),
+          A.std('#5D6268', 0.6, 0.3), s * x, yc, sec[2] - sec[4] * 0.3);
+        p.castShadow = true;
+      }
+    }
+  }
+};
 
 /** Hélice tractora o propulsora (eje y): cono, palas y disco del giro, en un pivote «rotor» que anima animarRotores. */
 const heliceAvion = (g: THREE.Object3D, y: number, z: number, R: number, palas: number, cuerda: number, color = '#2A2C2E') => {
@@ -1849,12 +2054,13 @@ const heliceAvion = (g: THREE.Object3D, y: number, z: number, R: number, palas: 
  * aire laterales, ala media de poca flecha con raíles en las puntas, una deriva y planos de cola enterizos, dos
  * toberas juntas. Italia, Israel (Lavi), Singapur, Polonia, Grecia, Qatar, Azerbaiyán, Turkmenistán y Nigeria.
  */
+const M346_FUS: Sec[] = [[11.49, 0.02, 0.1, 0.02, 0.06], [10.9, 0.28, 0.36, -0.2, 0.06], [10.0, 0.42, 0.56, -0.36, 0.04, 2.2, 2.4],
+  [8.8, 0.48, 0.66, -0.44, 0.0, 2.3, 2.5], [7.5, 0.56, 0.7, -0.5, 0.0, 2.5, 2.6], [6.0, 0.86, 0.66, -0.55, 0.0, 3, 2.6],
+  [4.0, 0.9, 0.58, -0.55, 0.0, 3.2, 2.6], [2.0, 0.82, 0.5, -0.5, 0.0, 3, 2.6], [0.6, 0.72, 0.42, -0.42, 0.0, 2.6, 2.4]];
 const m346 = (pais?: string) => {
   const P = A.pintura(A.esquema('gris-m346', {ISR: 'gris-otan', POL: 'gris-dos-tonos', QAT: 'gris-dos-tonos'}, pais));
   const g = new THREE.Group();
-  A.fuselaje(g, P, 'ph-m346', [[11.49, 0.02, 0.1, 0.02, 0.06], [10.9, 0.28, 0.36, -0.2, 0.06], [10.0, 0.42, 0.56, -0.36, 0.04, 2.2, 2.4],
-    [8.8, 0.48, 0.66, -0.44, 0.0, 2.3, 2.5], [7.5, 0.56, 0.7, -0.5, 0.0, 2.5, 2.6], [6.0, 0.86, 0.66, -0.55, 0.0, 3, 2.6],
-    [4.0, 0.9, 0.58, -0.55, 0.0, 3.2, 2.6], [2.0, 0.82, 0.5, -0.5, 0.0, 3, 2.6], [0.6, 0.72, 0.42, -0.42, 0.0, 2.6, 2.4]], 32);
+  A.fuselaje(g, P, 'ph-m346', M346_FUS, 32);
   A.toma(g, P, 'ph-m346', [[7.4, 0.3, 0.1, -0.56, -0.22, 2, 2, 0.84], [6.6, 0.32, 0.1, -0.58, -0.22, 2.2, 2.2, 0.86],
     [5.2, 0.26, 0.06, -0.5, -0.2, 2.4, 2.2, 0.82], [4.2, 0.1, 0.0, -0.36, -0.15, 2, 2, 0.72]], true);
   A.superficie(g, P, 'ph-m346lex', [[0.5, 9.0, 0.06, 4.2, 0.08], [1.25, 5.4, 0.04, 0.45, 0.03]]);
@@ -1868,6 +2074,13 @@ const m346 = (pais?: string) => {
   for (const s of [-1, 1]) A.barra(g, A.std('#5A6066', 0.6, 0.3), [s * 4.9, 3.0, 0.0], [s * 4.9, 4.6, 0.0], 0.04);
   A.lucesPunta(g, 4.9, 3.6, 0.06);
   A.insignias(g, pais ?? 'ITA', [3.0, 4.4], 0.7, [0, 4.8, 0.2], [0, 1.6, 2.0]);
+  // Mandos: alerones y flaps, timones de profundidad (planos enterizos: solo la junta del borde), timón de dirección.
+  const ala: SecAla[] = [[0.8, 5.4, -0.05, 3.1, 0.24], [4.86, 3.35, 0.0, 1.2, 0.06]];
+  mando(g, ala, 0.55, 0.92, 0.28);
+  mando(g, ala, 0.08, 0.52, 0.3);
+  mando(g, A.derivaSecs(0, 0.45, 0, [[0, 3.3, 2.7, 0.16], [2.35, 1.05, 1.0, 0.06]]), 0.15, 0.85, 0.3);
+  aderezoAvion(g, M346_FUS, {paneles: [[6.6, 0.7], [4.6, 0.8], [2.6, 0.7]], lomo: [6.0, 3.5], vientre: [7.0, 4.0], baliza: 5.2,
+    pilones: {ala, xs: [1.6, 2.6, 3.6], largo: 1.0}});
   return A.normalizar(g, {modelo: 'M-346'});
 };
 
@@ -1877,13 +2090,14 @@ const m346 = (pais?: string) => {
  * laterales bajo las LEX, ala trapezoidal con raíles y AIM-9 en las puntas, una deriva, un motor F404 y su tobera.
  * Corea del Sur, Polonia, Filipinas, Irak, Indonesia (T-50i), Tailandia (T-50TH) y Malasia.
  */
+const FA50_FUS: Sec[] = [[13.14, 0.02, 0.12, 0.02, 0.07], [12.5, 0.3, 0.4, -0.2, 0.08], [11.5, 0.45, 0.62, -0.36, 0.06, 2.2, 2.4],
+  [10.2, 0.52, 0.74, -0.44, 0.02, 2.3, 2.5], [8.8, 0.58, 0.78, -0.5, 0.0, 2.5, 2.6], [7.0, 0.86, 0.72, -0.55, 0.0, 3, 2.6],
+  [5.0, 0.86, 0.66, -0.55, 0.0, 3.2, 2.6], [3.0, 0.7, 0.6, -0.48, 0.0, 3, 2.6], [1.2, 0.55, 0.52, -0.4, 0.0, 2.6, 2.4],
+  [0.6, 0.48, 0.48, -0.36, 0.0, 2.2, 2.2]];
 const fa50 = (pais?: string) => {
   const P = A.pintura(A.esquema('gris-dos-tonos', {POL: 'gris-otan', IDN: 'gris-otan', THA: 'gris-claro'}, pais));
   const g = new THREE.Group();
-  A.fuselaje(g, P, 'ph-fa50', [[13.14, 0.02, 0.12, 0.02, 0.07], [12.5, 0.3, 0.4, -0.2, 0.08], [11.5, 0.45, 0.62, -0.36, 0.06, 2.2, 2.4],
-    [10.2, 0.52, 0.74, -0.44, 0.02, 2.3, 2.5], [8.8, 0.58, 0.78, -0.5, 0.0, 2.5, 2.6], [7.0, 0.86, 0.72, -0.55, 0.0, 3, 2.6],
-    [5.0, 0.86, 0.66, -0.55, 0.0, 3.2, 2.6], [3.0, 0.7, 0.6, -0.48, 0.0, 3, 2.6], [1.2, 0.55, 0.52, -0.4, 0.0, 2.6, 2.4],
-    [0.6, 0.48, 0.48, -0.36, 0.0, 2.2, 2.2]], 32);
+  A.fuselaje(g, P, 'ph-fa50', FA50_FUS, 32);
   A.toma(g, P, 'ph-fa50', [[8.5, 0.31, 0.1, -0.6, -0.25, 2, 2, 0.84], [7.6, 0.33, 0.1, -0.62, -0.25, 2.2, 2.2, 0.86],
     [6.0, 0.27, 0.06, -0.55, -0.22, 2.4, 2.2, 0.82], [4.6, 0.1, 0.0, -0.38, -0.15, 2, 2, 0.7]], true);
   A.superficie(g, P, 'ph-fa50lex', [[0.55, 10.3, 0.08, 4.5, 0.08], [1.3, 6.6, 0.06, 0.5, 0.03]]);
@@ -1897,6 +2111,15 @@ const fa50 = (pais?: string) => {
   for (const s of [-1, 1]) A.misil(g, s * 4.7, 4.45, 0.02, 2.87, 0.064);
   A.lucesPunta(g, 4.55, 4.4, 0.1);
   A.insignias(g, pais ?? 'KOR', [2.9, 5.6], 0.75, [0, 5.4, 0.2], [0, 2.0, 2.2]);
+  const ala: SecAla[] = [[0.8, 6.65, 0.0, 3.85, 0.24], [4.6, 3.95, 0.02, 1.15, 0.05]];
+  mando(g, ala, 0.5, 0.9, 0.3);
+  mando(g, ala, 0.1, 0.48, 0.28);
+  mando(g, [[0.6, 1.75, -0.05, 1.95, 0.1], [2.65, 0.5, -0.12, 0.9, 0.04]], 0.1, 0.9, 0.35);
+  mando(g, A.derivaSecs(0, 0.5, 0, [[0, 3.95, 3.05, 0.18], [2.65, 1.6, 1.1, 0.06]]), 0.12, 0.8, 0.3);
+  // Cañón M197 en la raíz izquierda (boca oscura) y pilones con depósito central.
+  A.poner(g, A.memo('ph-fa50boca', () => new THREE.CylinderGeometry(0.05, 0.05, 0.08, 10)), A.boca(), -0.58, 10.2, 0.05);
+  aderezoAvion(g, FA50_FUS, {paneles: [[7.6, 0.8], [5.4, 0.85], [3.2, 0.75]], lomo: [6.6, 4.0], vientre: [8.0, 4.5], baliza: 5.6,
+    pilones: {ala, xs: [1.7, 2.8, 3.7], largo: 1.1}});
   return A.normalizar(g, {modelo: 'FA-50'});
 };
 
@@ -1906,13 +2129,13 @@ const fa50 = (pais?: string) => {
  * rampa trasera bajo la cola levantada, cestas de reabastecimiento bajo las alas y la cabina con su parabrisas.
  * Brasil, Portugal, Hungría, Países Bajos, Austria, Suecia, Chequia, Eslovaquia y Corea del Sur.
  */
+const KC390_FUS: Sec[] = [[35.2, 0.05, 0.0, -0.45, -0.25], [34.7, 0.8, 0.6, -1.05, -0.25], [33.8, 1.5, 1.4, -1.65, -0.12],
+  [32.3, 1.98, 1.98, -1.98, 0.0], [30.0, 2.08, 2.08, -2.08, 0.0, 2.2, 2.6], [12.0, 2.08, 2.08, -2.08, 0.0, 2.2, 2.6],
+  [8.0, 1.8, 2.02, -1.1, 0.35, 2.2, 2.4], [4.0, 1.0, 1.92, 0.25, 1.05], [1.0, 0.4, 1.82, 1.0, 1.4], [0.3, 0.12, 1.72, 1.3, 1.5]];
 const kc390 = (pais?: string) => {
   const P = A.pintura(A.esquema('gris-cisterna', {}, pais));
   const g = new THREE.Group();
-  const secs: Sec[] = [[35.2, 0.05, 0.0, -0.45, -0.25], [34.7, 0.8, 0.6, -1.05, -0.25], [33.8, 1.5, 1.4, -1.65, -0.12],
-    [32.3, 1.98, 1.98, -1.98, 0.0], [30.0, 2.08, 2.08, -2.08, 0.0, 2.2, 2.6], [12.0, 2.08, 2.08, -2.08, 0.0, 2.2, 2.6],
-    [8.0, 1.8, 2.02, -1.1, 0.35, 2.2, 2.4], [4.0, 1.0, 1.92, 0.25, 1.05], [1.0, 0.4, 1.82, 1.0, 1.4], [0.3, 0.12, 1.72, 1.3, 1.5]];
-  A.fuselaje(g, P, 'ph-kc390', secs, 36, 3);
+  A.fuselaje(g, P, 'ph-kc390', KC390_FUS, 36, 3);
   // Parabrisas: seis paños oscuros con su marco, cada uno calcado sobre el morro con un rayo hacia el eje (así siguen
   // la curva de la chapa).
   const pano = A.lienzo('ph-pano', 64, 64, (cx, w, h) => {
@@ -1948,6 +2171,25 @@ const kc390 = (pais?: string) => {
   A.poner(g, A.memo('ph-rampa', () => A.conAO(new THREE.BoxGeometry(3.2, 6.0, 0.04).rotateX(-0.32))), A.std('#4A5056', 0.7, 0.2), 0, 7.5, -0.42);
   A.lucesPunta(g, 17.4, 17.4, 1.75);
   A.insignias(g, pais ?? 'BRA', [12.0, 19.2], 1.6, [0, 28.5, 0.3], [0, 4.4, 6.0]);
+  // Mandos (alerones, flaps de dos tramos, timón y profundidad), carenados de los rieles de flap bajo el ala, sonda
+  // de reabastecimiento sobre la cabina, puertas de paracaidistas y antenas.
+  const ala: SecAla[] = [[0.6, 22.0, 1.95, 5.4, 0.72], [7.5, 20.6, 1.95, 4.0, 0.5], [17.5, 18.6, 1.7, 1.75, 0.2]];
+  mando(g, ala, 0.66, 0.95, 0.3);
+  mando(g, ala, 0.1, 0.36, 0.3);
+  mando(g, ala, 0.38, 0.64, 0.3);
+  mando(g, [[0.12, 5.2, 8.25, 3.5, 0.3], [6.4, 3.2, 8.45, 1.7, 0.12]], 0.05, 0.95, 0.35);
+  mando(g, A.derivaSecs(0, 2.0, 0, [[0, 8.4, 6.2, 0.6], [5.0, 5.0, 3.6, 0.36], [6.3, 4.3, 3.0, 0.3]]), 0.1, 0.85, 0.32);
+  for (const x of [4.5, 9.5, 14.0]) for (const s of [-1, 1]) {
+    const e = enSuperficie(ala, (x - 0.6) / 16.9);
+    A.poner(g, A.memo('ph-canoa', () => A.conAO(new THREE.CapsuleGeometry(0.16, 1.6, 4, 8).rotateX(Math.PI / 2).scale(1, 1, 1.6), 0.8)), P[1],
+      s * x, e[1] - e[3] * 0.85, e[2] - 0.22);
+  }
+  A.barra(g, A.std('#5A6066', 0.5, 0.4), [0.75, 32.6, 1.85], [0.75, 35.0, 1.6], 0.06);
+  const puertaM = A.matCalco(texMando(), 'ph-mando');
+  for (const s of [-1, 1]) A.calcar(g, puertaM, 1.0, 1.8, [s * 30, 9.6, 0.2], [-s, 0, 0], [0, 0, 1]);
+  A.calcar(g, puertaM, 1.0, 1.7, [30, 30.4, 0.3], [-1, 0, 0], [0, 0, 1]);
+  aderezoAvion(g, KC390_FUS, {paneles: [[28.0, 1.8], [12.5, 1.8], [6.5, 1.6]], lomo: [26.0, 24.5, 10.0], vientre: [27.0, 22.0, 10.0], baliza: 13.0,
+    pitot: [1.6, 33.2, 0.4, 0.45]});
   return A.normalizar(g, {modelo: 'KC-390'});
 };
 
@@ -1957,12 +2199,13 @@ const kc390 = (pais?: string) => {
  * con la burbuja de dos piezas, ala baja recta con las ametralladoras de 12,7 mm en el borde de ataque y cola
  * convencional. Pintura verde y gris de la Fuerza Aérea Brasileña (gris en la mayoría de los exportados).
  */
+const A29_FUS: Sec[] = [[11.05, 0.36, 0.36, -0.36, 0.0, 2, 2], [10.4, 0.48, 0.5, -0.48, 0.0, 2.2, 2.2], [9.0, 0.54, 0.6, -0.6, 0.0, 2.4, 2.4],
+  [7.2, 0.55, 0.66, -0.62, 0.0, 2.6, 2.4], [5.2, 0.5, 0.62, -0.55, 0.02, 2.4, 2.4], [3.2, 0.32, 0.5, -0.3, 0.1, 2.2, 2.2],
+  [1.2, 0.16, 0.42, 0.0, 0.2, 2, 2], [0.2, 0.08, 0.38, 0.1, 0.22, 2, 2]];
 const a29 = (pais?: string) => {
   const P = A.pintura(A.esquema('gris-dos-tonos', {BRA: 'verde-tucano', COL: 'verde-tucano', ECU: 'verde-tucano'}, pais));
   const g = new THREE.Group();
-  A.fuselaje(g, P, 'ph-a29', [[11.05, 0.36, 0.36, -0.36, 0.0, 2, 2], [10.4, 0.48, 0.5, -0.48, 0.0, 2.2, 2.2], [9.0, 0.54, 0.6, -0.6, 0.0, 2.4, 2.4],
-    [7.2, 0.55, 0.66, -0.62, 0.0, 2.6, 2.4], [5.2, 0.5, 0.62, -0.55, 0.02, 2.4, 2.4], [3.2, 0.32, 0.5, -0.3, 0.1, 2.2, 2.2],
-    [1.2, 0.16, 0.42, 0.0, 0.2, 2, 2], [0.2, 0.08, 0.38, 0.1, 0.22, 2, 2]], 30);
+  A.fuselaje(g, P, 'ph-a29', A29_FUS, 30);
   // Cono de la hélice y la hélice de cinco palas (2,38 m de diámetro).
   A.poner(g, A.memo('ph-a29cono', () => A.conAO(new THREE.LatheGeometry([[0.001, 0.42], [0.14, 0.34], [0.26, 0.15], [0.31, 0.0]]
     .map(([a, b]) => new THREE.Vector2(a, b)), 18), 0.85)), A.std('#2E3134', 0.4, 0.4), 0, 11.0, 0);
@@ -1979,6 +2222,13 @@ const a29 = (pais?: string) => {
   for (const s of [-1, 1]) A.barra(g, A.std('#2E3134', 0.4, 0.6), [s * 1.6, 6.6, -0.38], [s * 1.6, 7.25, -0.38], 0.025);
   A.lucesPunta(g, 5.5, 5.6, -0.1);
   A.insignias(g, pais ?? 'BRA', [3.6, 5.6], 0.7, [0, 2.4, 0.25], [0, 0.9, 1.4]);
+  const ala: SecAla[] = [[0.5, 6.7, -0.45, 2.35, 0.32], [5.57, 6.0, -0.15, 1.1, 0.12]];
+  mando(g, ala, 0.55, 0.92, 0.28);
+  mando(g, ala, 0.08, 0.52, 0.28);
+  mando(g, [[0.2, 1.35, 0.25, 1.35, 0.12], [2.3, 0.85, 0.32, 0.7, 0.06]], 0.08, 0.92, 0.4);
+  mando(g, A.derivaSecs(0, 0.35, 0, [[0, 2.05, 1.95, 0.16], [1.65, 0.6, 0.9, 0.08]]), 0.1, 0.85, 0.38);
+  aderezoAvion(g, A29_FUS, {paneles: [[9.6, 0.8], [8.2, 0.85], [2.6, 0.5]], lomo: [4.0], vientre: [6.5, 3.6], baliza: 3.6,
+    pilones: {ala, xs: [1.6, 2.6, 3.6], largo: 0.9}});
   return A.normalizar(g, {modelo: 'A-29'});
 };
 
@@ -1988,12 +2238,13 @@ const a29 = (pais?: string) => {
  * intercambiable sin cabina, tomas de aire a los costados, ala en flecha, dos derivas inclinadas hacia fuera y una
  * tobera. La posición exacta de las tomas es una lectura de fotos.
  */
+const MQ28_FUS: Sec[] = [[11.7, 0.02, 0.05, 0.0, 0.02, 1.4, 1.4], [10.8, 0.45, 0.32, -0.2, 0.04, 1.4, 1.5],
+  [9.4, 0.7, 0.48, -0.32, 0.04, 1.5, 1.6], [7.5, 0.95, 0.56, -0.38, 0.03, 1.7, 1.8], [5.0, 1.0, 0.5, -0.38, 0.02, 1.8, 1.8],
+  [2.5, 0.85, 0.4, -0.32, 0.02, 1.7, 1.7], [0.6, 0.55, 0.3, -0.25, 0.02, 1.6, 1.6]];
 const mq28 = (pais?: string) => {
   const P = A.pintura(A.esquema('gris-ghost-bat', {}, pais));
   const g = new THREE.Group();
-  A.fuselaje(g, P, 'ph-mq28', [[11.7, 0.02, 0.05, 0.0, 0.02, 1.4, 1.4], [10.8, 0.45, 0.32, -0.2, 0.04, 1.4, 1.5],
-    [9.4, 0.7, 0.48, -0.32, 0.04, 1.5, 1.6], [7.5, 0.95, 0.56, -0.38, 0.03, 1.7, 1.8], [5.0, 1.0, 0.5, -0.38, 0.02, 1.8, 1.8],
-    [2.5, 0.85, 0.4, -0.32, 0.02, 1.7, 1.7], [0.6, 0.55, 0.3, -0.25, 0.02, 1.6, 1.6]], 30);
+  A.fuselaje(g, P, 'ph-mq28', MQ28_FUS, 30);
   A.toma(g, P, 'ph-mq28', [[8.3, 0.22, 0.28, -0.22, 0.03, 1.6, 1.6, 0.98], [7.5, 0.24, 0.3, -0.24, 0.03, 1.8, 1.8, 1.0],
     [6.0, 0.18, 0.24, -0.2, 0.02, 2, 2, 0.95], [4.8, 0.06, 0.1, -0.06, 0.02, 2, 2, 0.85]], true);
   A.superficie(g, P, 'ph-mq28ala', [[0.9, 6.5, -0.05, 4.1, 0.22], [3.65, 3.25, -0.02, 1.4, 0.06]]);
@@ -2004,6 +2255,10 @@ const mq28 = (pais?: string) => {
     A.cristal(true), 0, 10.4, -0.2);
   A.lucesPunta(g, 3.6, 2.6, 0.0);
   A.insignias(g, pais ?? 'AUS', [2.2, 4.4], 0.5, undefined, undefined);
+  const ala: SecAla[] = [[0.9, 6.5, -0.05, 4.1, 0.22], [3.65, 3.25, -0.02, 1.4, 0.06]];
+  mando(g, ala, 0.45, 0.95, 0.25);
+  mando(g, ala, 0.05, 0.42, 0.2);
+  aderezoAvion(g, MQ28_FUS, {paneles: [[8.6, 0.9], [6.6, 1.2], [4.2, 1.1], [2.2, 0.9]], lomo: [5.6, 3.0], vientre: [7.0, 3.8], baliza: 4.4});
   return A.normalizar(g, {modelo: 'MQ-28'});
 };
 
@@ -2045,6 +2300,21 @@ const a129 = () => {
     cola_rueda: {x: 0, y: -5.3, z: -0.08, R: 0.14},
     insignia: [-3.8, 0.42, 0.42],
   });
+  // Cortacables arriba (sobre la cabina) y abajo (bajo la barbilla), sensores de alerta radar a los lados del morro y de
+  // la cola, peldaños y asideros de las cabinas, antenas de cuchilla, baliza anticolisión y la sonda pitot doble.
+  H.cuchilla(g, 0, 3.75, 1.36, 0.42);
+  H.cuchilla(g, 0, 4.75, -0.7, 0.32, true);
+  const gris = H.std('#3A3E42', 0.5, 0.3);
+  for (const s of [-1, 1]) {
+    H.caja(g, gris, 0.08, 0.14, 0.12, s * 0.36, 5.55, 0.02);
+    H.caja(g, gris, 0.08, 0.14, 0.12, s * 0.17, -5.75, 0.62);
+    for (const [y, z] of [[3.0, -0.55], [2.0, -0.4]] as const) H.caja(g, H.acero(), 0.08, 0.2, 0.03, s * 0.6, y, z);
+    H.barra(g, H.acero(), H.V(s * 0.47, 4.4, 0.9), H.V(s * 0.47, 3.7, 1.1), 0.014, 5);
+    H.barra(g, H.std('#9AA0A5', 0.3, 0.8), H.V(s * 0.12, 6.2, -0.05), H.V(s * 0.12, 6.75, -0.05), 0.012, 5);
+  }
+  for (const y of [-1.4, -2.6]) H.caja(g, gris, 0.03, 0.22, 0.16, 0, y, 1.0 + (y + 1.4) * -0.15);
+  H.caja(g, gris, 0.03, 0.22, 0.14, 0, 1.0, -0.84);
+  H.poner(g, H.memo('ph-balizaH', () => new THREE.SphereGeometry(0.05, 10, 6)), H.luz('#FF2A1F'), 0, -4.4, 0.78).castShadow = false;
   return H.normalizar(g, {vuela: true, modelo: 'A129 Mangusta'});
 };
 
@@ -2074,6 +2344,13 @@ const watchkeeper = () => {
     H.ruedaAero(g, 0.1, 0.06, s * 0.62, 0.15, -0.62);
     H.barra(g, H.std('#5A5E62', 0.45, 0.5), H.V(s * 0.6, 0.15, -0.6), H.V(s * 0.18, 0.25, -0.22), 0.022, 6);
   }
+  // Antenas del enlace de datos sobre la joroba y bajo el vientre, baliza, sonda pitot y bandas de los alerones.
+  const gris = H.std('#3A3E42', 0.5, 0.3);
+  for (const y of [1.4, 0.2]) H.caja(g, gris, 0.02, 0.14, 0.14, 0, y, 0.46);
+  H.caja(g, gris, 0.02, 0.14, 0.12, 0, -1.0, -0.24);
+  H.poner(g, H.memo('ph-balizaW', () => new THREE.SphereGeometry(0.03, 8, 6)), H.luz('#FF2A1F'), 0, -0.6, 0.39).castShadow = false;
+  H.barra(g, H.std('#9AA0A5', 0.3, 0.8), H.V(0.18, 3.0, -0.05), H.V(0.18, 3.45, -0.05), 0.008, 5);
+  for (const s of [-1, 1]) H.caja(g, H.std('#5C6166', 0.6, 0.2), 2.2, 0.02, 0.012, s * 4.1, 0.13, 0.555);
   return H.normalizar(g, {vuela: true, modelo: 'Watchkeeper'});
 };
 
