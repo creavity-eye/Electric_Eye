@@ -1,4 +1,5 @@
 import {vidaEnPlanos, visibilidad} from './geo';
+import {zonaSeguraDe} from './formatos';
 import {cortesDe, vistaEn} from './camara';
 import {contornosPaises, imagenCargada} from './capas';
 import {paletaDe} from './estilos';
@@ -458,6 +459,13 @@ export const pintarOverlay = (ctx: CanvasRenderingContext2D, w: number, h: numbe
  * y a la derecha la columna de botones de Reels/TikTok (que cae a media altura).
  */
 export const MARGEN_VERTICAL = {arriba: 220, abajo: 380, derecha: 140};
+/** Aplica una zona segura de src/formatos.ts (la del proyecto) al margen vertical; el render y el editor la leen de aquí. */
+export const fijarZonaSegura = (id?: string | null) => {
+  const z = zonaSeguraDe(id);
+  MARGEN_VERTICAL.arriba = z.arriba;
+  MARGEN_VERTICAL.abajo = z.abajo;
+  MARGEN_VERTICAL.derecha = z.derecha;
+};
 
 // Leyenda de atlas: papel opaco, esquinas rectas, filete de 1 px y sin sombra; títulos en versalitas de la Times del
 // atlas (Tinos), como una cartela impresa y no como una tarjeta de interfaz.
