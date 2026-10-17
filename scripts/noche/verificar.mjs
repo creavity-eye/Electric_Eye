@@ -13,6 +13,7 @@ const pasos = [
   ['Catálogo 3D al día', 'node', ['scripts/generar-catalogo3d.mjs', '--comprobar']],
   ['Sintaxis del servidor', 'node', ['--check', 'servidor/mcp.mjs']],
   ['Sintaxis del chat', 'node', ['--check', 'servidor/chat.mjs']],
+  ['Formatos 4K/60 y zonas seguras', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-formatos.mjs']],
   // Regla del usuario (17-10): solo fuentes de uso libre. Falla si el catálogo o las atribuciones citan licencias NC, ND, «no comercial»
   // o «sin licencia», o series de DeepStateMap / TeleGeography (cuyos términos limitan el uso).
   ['Licencias', 'node', ['--input-type=module', '-e', `

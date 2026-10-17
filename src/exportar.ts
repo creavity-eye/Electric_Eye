@@ -175,6 +175,29 @@ export const datosEnMapa = (map: maplibregl.Map) => (x0: number, y0: number, x1:
   return n;
 };
 
+/**
+ * Cuánto del foco cubre una caja (fracciones 0–1 del cuadro), de 0 a 1: se muestrea una rejilla de puntos y cada uno
+ * pesa 1 sobre un país o zona resaltados y 4 sobre una pieza o rótulo de la pieza (pines, fichas, textos, rutas). Sirve para
+ * que la leyenda y los créditos de un reel busquen un hueco que no pise lo que se cuenta (epocas.ts).
+ */
+export const focoEnMapa = (map: maplibregl.Map) => (x0: number, y0: number, x1: number, y1: number) => {
+  const c = map.getContainer();
+  const [W, H] = [c.clientWidth, c.clientHeight];
+  const existen = (ids: string[]) => ids.filter((id) => map.getLayer(id));
+  const suave = existen(['mm-pais-relleno', 'mm-territorio', 'mm-zonas-relleno']);
+  const duro = existen(['mm-pins-papel', 'mm-fichas', 'mm-textos', 'mm-rotulos-chip', 'mm-rutas', 'mm-columnas', 'mm-pins-punto']);
+  const [nx, ny] = [8, 4];
+  let suma = 0;
+  for (let i = 0; i < nx; i++) {
+    for (let j = 0; j < ny; j++) {
+      const pt: [number, number] = [(x0 + ((i + 0.5) / nx) * (x1 - x0)) * W, (y0 + ((j + 0.5) / ny) * (y1 - y0)) * H];
+      if (duro.length && map.queryRenderedFeatures(pt, {layers: duro}).length) suma += 4;
+      else if (suave.length && map.queryRenderedFeatures(pt, {layers: suave}).length) suma += 1;
+    }
+  }
+  return suma / (nx * ny * 4);
+};
+
 class Renderizador {
   private map!: maplibregl.Map;
   get mapa() {
@@ -402,7 +425,7 @@ class Renderizador {
     medir('componerMapa', () => componerMapa(ctx, this.map.getCanvas(), lienzo.width, lienzo.height, this.p.opciones, this.p.estilo,
       {zoom: this.map.getZoom(), inclinacion: this.map.getPitch()}));
     sincronizar('gpu.componerMapa', lienzo);
-    medir('pintarOverlay', () => pintarOverlay(ctx, lienzo.width, lienzo.height, this.p, t, {datosEn: datosEnMapa(this.map), memoria: this.memoriaOverlay}));
+    medir('pintarOverlay', () => pintarOverlay(ctx, lienzo.width, lienzo.height, this.p, t, {datosEn: datosEnMapa(this.map), focoEn: focoEnMapa(this.map), memoria: this.memoriaOverlay}));
     sincronizar('gpu.overlay', lienzo);
   }
 

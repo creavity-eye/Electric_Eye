@@ -31,6 +31,12 @@ ok(planExportacion({...base, ancho: 1920, alto: 1080, fps: 30}).avc === 'avc1.64
 ok(planExportacion({...base, ancho: 1920, alto: 1080, fps: 30}).bitrate === null, '1080p/30 mantiene el bitrate de la librería');
 ok(p4k60.bitrate > 40e6 && p4k60.bitrate <= 80e6, `bitrate 4K/60 ${p4k60.bitrate}`);
 ok(planExportacion({...base, ancho: 3840, alto: 2160, fps: 60}, 500).ssMax === 1, 'con poca memoria el supermuestreo baja a ×1');
+// Estimación de render del servidor: mismo supermuestreo que el motor.
+const {ssMaxMemoria} = await import('../servidor/render.mjs');
+for (const [a, h, fps, dur, mem] of [[1920, 1080, 30, 20, 3000], [3840, 2160, 60, 20, 3000], [3840, 2160, 60, 20, 500], [2160, 3840, 60, 60, 3000], [3840, 2160, 60, 600, 3000]]) {
+  const q = {ancho: a, alto: h, fps, duracion: dur, ...base};
+  ok(ssMaxMemoria(q, mem) === planExportacion(q, mem).ssMax, `ss del servidor ≠ editor en ${a}x${h}/${fps} ${dur}s ${mem}MB`);
+}
 console.log('4K/60 · 20 s:', JSON.stringify(p4k60));
 console.log(fallos ? `${fallos} fallos` : 'TODO BIEN');
 process.exit(fallos ? 1 : 0);

@@ -315,6 +315,8 @@ const rotulosBajo = (w: number, caja: [number, number, number, number], panel: s
 
 export type ApoyoOverlay = {
   datosEn?: (x0: number, y0: number, x1: number, y1: number) => number;
+  /** Cuánto del foco (países y piezas resaltados, rótulos de la pieza) cubre una caja, de 0 a 1 (fracciones 0–1 del cuadro). */
+  focoEn?: (x0: number, y0: number, x1: number, y1: number) => number;
   /** Esquina elegida para la leyenda: se decide una vez por render y no salta de un fotograma a otro. */
   memoria?: Map<string, string>;
 };
@@ -391,7 +393,7 @@ export const pintarOverlay = (ctx: CanvasRenderingContext2D, w: number, h: numbe
   }
 
   // Épocas: rótulo de fecha y leyenda de bandos (src/epocas.ts).
-  pintarEpocas(ctx, w, h, p, t, MARGEN_VERTICAL);
+  pintarEpocas(ctx, w, h, p, t, MARGEN_VERTICAL, opts);
 
   // Títulos
   for (const e of p.elementos) {
