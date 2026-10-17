@@ -17,7 +17,8 @@
 // lo propio —el Al-Masmak saudí, el DTI-1 tailandés, el Nimr argelino— es menor o una licencia). Revisado en el banco
 // (scripts/arsenal-huecos, vista «detalle» con su país): F-15, Typhoon, Bradley, CAESAR y LAV saudíes salen con arena
 // y escarapela verde; F-16, Gripen, VT-4 y Stryker tailandeses, con su escarapela y bandera; Su-30, T-90M, BMP-3 y Fahd
-// argelinos, con arena y su escarapela. El Abrams saudí es la genérica `tanque` (color del bando, sin pintura de país).
+// argelinos, con arena y su escarapela. El Abrams (M1A2S saudí, M1A1 egipcio, kuwaití, iraquí y marroquí, M1A1 AIM
+// australiano, M1A2 SEPv3 polaco, M1A2T taiwanés) es la pieza m1-abrams: la geometría de `tanque` con su pintura y bandera.
 // Medidas: ficha pública del fabricante o de la fuerza armada (y su resumen en Wikipedia / Army Recognition / Naval
 // Technology). Lo que no se publica o varía entre fuentes va marcado «≈» o «estimado» en el comentario de cada pieza.
 import * as THREE from 'three';
@@ -26,6 +27,7 @@ import {KIT_TERRESTRE} from './armas-terrestres-paises';
 import {KIT_NAVAL, type CascoNaval, type KitNaval} from './armas-navales-paises';
 import {KIT_AVIONES, type SecAvion as Sec, type SecAlaAvion as SecAla} from './armas-aviones-occidente';
 import {animarRotores, KIT_AEREO, type PinturasAereo} from './armas-aereo-defensa';
+import {REALES} from './modelos-reales';
 
 export type ArmaHueco = {
   nombre: string;
@@ -1234,6 +1236,60 @@ const poprad = (pais: string) => {
   return normalizar(g, {tipo: 'defensa', ruedas: true});
 };
 
+/** Color dominante de la bandera: el gallardete de la antena trasera del Abrams. */
+const GALLARDETE: Record<string, string> = {USA: '#3C3B6E', SAU: '#006C35', EGY: '#CE1126', KWT: '#007A3D', IRQ: '#CE1126', AUS: '#012169',
+  POL: '#DC143C', MAR: '#C1272D', TWN: '#000095', UKR: '#0057B7'};
+/** Los cuatro camuflajes de `tanque` (src/modelos-reales.ts) y el tono con que se repinta cada uno con la pintura del país. */
+const TONOS_M1: Record<string, string> = {'6b7350': '#FFFFFF', '646a4b': '#F0F0EC', '6e6c52': '#E6DFCB', '4a4f36': '#C6C6BE'};
+
+/**
+ * M1 Abrams con pintura de país (M1A2 SEP con TUSK: 9,77 m con el cañón, 3,66 m de ancho, 2,44 m de alto; US Army /
+ * General Dynamics). Es la MISMA geometría de la pieza genérica `tanque` de src/modelos-reales.ts (oruga de eslabones,
+ * siete ruedas dobles, losetas ARAT, torre con mejillas en cuña, CITV, cesta), sin tocarla: se toma ya fundida y solo
+ * se cambian sus cuatro camuflajes por el lienzo del país del kit de blindados (arena lisa saudí, egipcia, kuwaití e
+ * iraquí; el verde OTAN polaco y australiano; el CARC tostado de EE. UU.), con la banderita y el número táctico en los
+ * cajones de la torre y el gallardete del color de la bandera.
+ */
+const m1Abrams = (pais: string) => {
+  const base = REALES.tanque({bando: GALLARDETE[pais] ?? '#3C3B6E'});
+  const cuerpo = base.children[0];
+  cuerpo.scale.setScalar(1);
+  base.remove(cuerpo);
+  const g = new THREE.Group();
+  g.add(cuerpo);
+  const M = materiales(pais);
+  const pint = M.pintura as THREE.MeshPhysicalMaterial;
+  cuerpo.traverse((o) => {
+    const m = o as THREE.Mesh;
+    if (!m.isMesh) return;
+    // Antenas y gallardete fuera de la caja de medidas (como en el resto del arsenal).
+    if (m.userData.sinSombra) m.userData.fuera = true;
+    m.castShadow = !m.userData.sinSombra;
+    m.receiveShadow = true;
+    if (Array.isArray(m.material)) return;
+    const mt = m.material as THREE.MeshStandardMaterial;
+    const tono = mt.map && TONOS_M1[mt.color.getHexString()];
+    if (!tono) return;
+    // Las uv de la pieza fundida van en metros / paso (userData.uvMundo); el lienzo del país, en metros / 6.
+    const paso = (mt.userData.uvMundo as number | undefined) ?? 3.2;
+    const nuevo = mat(`m1|${pais}|${tono}|${paso}`, () => {
+      const c = pint.clone();
+      c.map = pint.map!.clone();
+      c.map.repeat.set(paso / 6, paso / 6);
+      c.map.needsUpdate = true;
+      c.color.set(tono);
+      return c;
+    });
+    m.material = nuevo;
+  });
+  // Banderita y número en las caras exteriores de los cajones laterales de la torre (x = ±1,98 m).
+  for (const s of [-1, 1]) marca(cuerpo, pais, numero('m1-abrams', pais), s, s * 1.985, -1.2, 1.72, 0.26);
+  // `tanque` está modelado en unidades de 12,35 de largo con el cañón: a metros (9,77 m), para que userData.metros
+  // diga la verdad (el alto queda en 2,44 m, el publicado).
+  cuerpo.scale.setScalar(9.77 / 12.35);
+  return normalizar(g, {torre: true});
+};
+
 const terrestre = (clave: string, a: Omit<ArmaHueco, 'crear'>, f: (pais: string) => THREE.Group): [string, ArmaHueco] =>
   [clave, {...a, crear: nueva(f, a.origen)}];
 
@@ -2055,6 +2111,9 @@ export const ARMAS_PAISES_HUECOS: Record<string, ArmaHueco> = Object.fromEntries
   terrestre('fahd', {nombre: 'Fahd (transporte blindado 4×4)', tipo: 'blindado', origen: 'EGY', paises: ['EGY', 'DZA', 'KWT', 'SDN'], metros: [6.0, 2.45, 2.1]}, fahd),
   terrestre('caesar', {nombre: 'CAESAR (obús sobre camión)', tipo: 'blindado', origen: 'FRA', paises: ['FRA', 'SAU', 'IDN', 'THA', 'DNK', 'CZE', 'BEL', 'LTU', 'UKR', 'MAR', 'EST', 'ARM'], metros: [10.0, 2.55, 3.7]}, caesar),
   terrestre('sky-sabre', {nombre: 'Sky Sabre / Land Ceptor (lanzador de CAMM)', tipo: 'defensa', origen: 'GBR', paises: ['GBR'], metros: [10.2, 2.55, 4.6]}, skySabre),
+  terrestre('m1-abrams', {nombre: 'M1 Abrams (carro de combate)', tipo: 'blindado', origen: 'USA',
+    paises: ['USA', 'SAU', 'EGY', 'KWT', 'IRQ', 'AUS', 'POL', 'MAR', 'TWN', 'UKR'], metros: [9.77, 3.66, 2.44],
+    sinonimos: ['abrams', 'm1a2', 'm1a2s', 'm1 abrams', 'm1a1', 'm1a2 sep', 'm1a2 sepv3', 'm1a2t', 'abrams saudi']}, m1Abrams),
   terrestre('poprad', {nombre: 'Poprad con misiles Piorun (defensa antiaérea)', tipo: 'defensa', origen: 'POL', paises: ['POL'], metros: [6.9, 2.5, 3.5]}, poprad),
   // Buques y submarinos (números de costado: el del primer buque de la clase; Hunter, ilustrativo)
   naval('type-45', {nombre: 'Type 45 Daring (destructor)', tipo: 'buque', origen: 'GBR', paises: ['GBR'], metros: [152.4, 21.2, 40]},
