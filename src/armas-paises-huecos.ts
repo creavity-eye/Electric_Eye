@@ -47,7 +47,7 @@ const {memo, mat, poner, sub, cajaP, caja, perfil, sim, loft, encoger, tuboY, ci
   marca, tren, canon, visor, panoramico, lanzahumos, rws, escotilla, cesta, losetas, antena, faros, pilotos, cable, nueva, numero,
   guardabarros, rejillasMotor, faldones, ovalo, glacis, ametralladora, bota, cascoSovietico, bidon} = KIT_BLINDADOS;
 const {cuerpo, ejes, faldillas, trampilla, ventana, periscopios, autocanon, modulo, radarPlano, cabina, bastidor, guardabarrosEjes, tras, gato,
-  obusMontado, pala, torreVCI, detallesRuedas, camionLanzador} = KIT_TERRESTRE;
+  obusMontado, pala, torreVCI, detallesRuedas, camionLanzador, cromado} = KIT_TERRESTRE;
 
 /** Casco de cadenas «occidental» de VCI: inferior en cuña y superior con glacis; devuelve la cota del techo. */
 const cascoCadenas = (g: THREE.Object3D, M: Mats, clave: string, o: {yr: number; yf: number; cub: number; anchoInf: number; ancho: number;
@@ -66,6 +66,155 @@ const puertaTrasera = (g: THREE.Object3D, M: Mats, y: number, z0: number, w: num
   for (const s of [-1, 1]) caja(g, M.pavon, 0.1, 0.08, 0.16, s * w * 0.42, y - 0.06, z0 + 0.06);
   caja(g, M.vidrio, 0.18, 0.02, 0.12, w * 0.25, y - 0.065, z0 + h * 0.7);
   caja(g, M.pavon, 0.04, 0.06, 0.22, -w * 0.3, y - 0.07, z0 + h * 0.5);
+};
+
+// ── Detalle de segunda pasada: lo que separa una caja lisa de un blindado de verdad ──────────
+// Escotillas con bisagra y asa, periscopios, cofres atornillados, rejillas enmarcadas, ganchos de remolque, placas de
+// blindaje añadido, bocachas ranuradas y extractores de humos, llantas en las ruedas de rodaje; y para los de ruedas
+// y camiones, faros con aro, retrovisores en brazo, peldaños y patas de anclaje. Geometrías compartidas (memo) y los
+// materiales de la pieza: optimizar3d.ts los funde por material sin que cambie nada aquí.
+
+/** Gancho de remolque: orejeta atornillada y gancho en U con su pasador; `dir` = +1 a proa, −1 a popa. */
+const ganchos = (g: THREE.Object3D, M: Mats, x: number, y: number, z: number, dir: number) => {
+  const u = memo('ph-gancho', () => new THREE.TorusGeometry(0.075, 0.026, 6, 12, Math.PI).rotateY(Math.PI / 2));
+  for (const s of [-1, 1]) {
+    cajaP(g, M.pavon, 0.18, 0.12, 0.22, s * x, y, z - 0.11, 0, 0.2);
+    poner(g, u, M.acero, s * x, y + dir * 0.06, z - 0.02).rotation.z = dir > 0 ? 0 : Math.PI;
+    poner(g, cilX(0.022, 0.24, 6), M.acero, s * x, y + dir * 0.04, z - 0.02);
+  }
+};
+
+/** Cofre de equipo atornillado: caja con la tapa que vuela, bisagras por dentro y dos cierres de palanca por fuera. */
+const cofre = (g: THREE.Object3D, M: Mats, w: number, l: number, h: number, x: number, y: number, z: number, frente = false) => {
+  cajaP(g, M.pintura, w, l, h, x, y, z, 0, 0.08);
+  cajaP(g, M.pintura, w + 0.04, l + 0.04, 0.05, x, y, z + h, 0, 0.3);
+  const s = Math.sign(x) || 1;
+  for (const d of [-0.3, 0.3]) {
+    if (frente) {
+      caja(g, M.acero, 0.06, 0.03, 0.1, x + d * w, y + l / 2 + 0.012, z + h - 0.14);
+    } else {
+      caja(g, M.acero, 0.03, 0.06, 0.1, x + s * (w / 2 + 0.012), y + d * l, z + h - 0.14);
+      caja(g, M.pavon, 0.03, 0.12, 0.04, x - s * (w / 2 + 0.01), y + d * l, z + h - 0.02);
+    }
+  }
+};
+
+/** Rejilla de motor enmarcada: bastidor de pletina, lamas, travesaños y dos asas para levantarla. */
+const rejillaMarco = (g: THREE.Object3D, M: Mats, w: number, l: number, x: number, y: number, z: number) => {
+  cajaP(g, M.pavon, w + 0.08, l + 0.08, 0.03, x, y, z, 0, 0.2);
+  caja(g, M.rejilla, w, l, 0.02, x, y, z + 0.025);
+  for (let k = 1; k < 4; k++) caja(g, M.pavon, w, 0.025, 0.022, x, y - l / 2 + (k * l) / 4, z + 0.035);
+  for (const d of [-1, 1]) {
+    barra(g, M.acero, V(x - w * 0.18, y + d * l * 0.4, z + 0.07), V(x + w * 0.18, y + d * l * 0.4, z + 0.07), 0.012, 5);
+    for (const e of [-1, 1]) barra(g, M.acero, V(x + e * w * 0.18, y + d * l * 0.4, z + 0.03), V(x + e * w * 0.18, y + d * l * 0.4, z + 0.075), 0.012, 4);
+  }
+};
+
+/** Escotilla rectangular de techo: tapa con nervio, dos bisagras, asa y cerrojo. */
+const escotillaR = (g: THREE.Object3D, M: Mats, w: number, l: number, x: number, y: number, z: number) => {
+  cajaP(g, M.pintura, w + 0.08, l + 0.08, 0.04, x, y, z, 0, 0.25);
+  trampilla(g, M, w, l, x, y, z + 0.04);
+  caja(g, M.liso, w * 0.8, 0.05, 0.03, x, y, z + 0.09);
+  barra(g, M.acero, V(x - w * 0.15, y + l * 0.35, z + 0.14), V(x + w * 0.15, y + l * 0.35, z + 0.14), 0.013, 5);
+  caja(g, M.acero, 0.08, 0.05, 0.05, x + w * 0.38, y + l * 0.35, z + 0.09);
+};
+
+/** Periscopios en abanico delante de una escotilla (conductor): bloques de visión que miran a proa (`giro` = guiñada). */
+const periscopiosFrente = (g: THREE.Object3D, M: Mats, x: number, y: number, z: number, n = 3, giro = 0) => {
+  for (let i = 0; i < n; i++) {
+    const a = giro + (i - (n - 1) / 2) * 0.42;
+    const p = sub(g, x + Math.sin(-a) * 0.36, y + Math.cos(a) * 0.36, z, 0, 0, a);
+    cajaP(p, M.liso, 0.2, 0.12, 0.11, 0, 0, 0, 0, 0.2);
+    caja(p, M.vidrio, 0.15, 0.02, 0.055, 0, 0.065, 0.035);
+    caja(p, M.pavon, 0.22, 0.05, 0.02, 0, 0.05, 0.11);
+  }
+};
+
+/** Placa de blindaje añadido sobre una cara lateral (±x): placa gruesa con su marco de pernos (4 × 2). */
+const placaAdd = (g: THREE.Object3D, M: Mats, gr: number, l: number, h: number, x: number, y: number, z: number) => {
+  modulo(g, M, gr, l, h, x, y, z);
+  const s = Math.sign(x) || 1;
+  repetir(g, memo('ph-perno', () => cilX(0.02, 0.022, 6)), M.acero, [-0.12, 0.12].flatMap((a) => [-1, 1].map((b) =>
+    [x + s * (gr / 2 + 0.005), y + a * l, z + h / 2 + b * h * 0.36])));
+};
+
+/** Bocacha ranurada (freno de boca) al final de un tubo de radio r a lo largo de y: manguito y tres lumbreras por lado. */
+const bocacha = (g: THREE.Object3D, M: Mats, y: number, r: number, largo = r * 7) => {
+  poner(g, tuboY(`ph-bocacha${r}|${largo}`, [[0, r * 1.05], [0.01, r * 1.7], [largo, r * 1.7], [largo + 0.01, r * 1.25], [largo + 0.02, r * 0.7]], 14),
+    M.acero, 0, y, 0);
+  const lum: number[][] = [];
+  for (let k = 0; k < 3; k++) for (const s of [-1, 1]) lum.push([s * r * 1.62, y + largo * (0.22 + k * 0.26), 0]);
+  repetir(g, memo(`ph-lumbrera${r}|${largo}`, () => new THREE.BoxGeometry(r * 0.5, largo * 0.15, r * 1.6)), M.negro, lum);
+};
+
+/** Extractor de humos (evacuador): manguito abombado en el tubo, de y a y + largo. */
+const extractor = (g: THREE.Object3D, M: Mats, y: number, r: number, largo: number, m?: THREE.Material) =>
+  poner(g, tuboY(`ph-extractor${r}|${largo}`, [[0, r * 1.02], [largo * 0.18, r * 1.65], [largo * 0.82, r * 1.65], [largo, r * 1.02]], 16),
+    m ?? M.liso, 0, y, 0);
+
+/**
+ * Tren de cadenas con llantas: el tren del kit (banda de goma, plato y buje en cada rueda) y, además, el aro de acero
+ * de la llanta en la cara exterior de cada rueda de rodaje y la corona de tornillos del cubo.
+ */
+const trenLlantas = (g: THREE.Object3D, M: Mats, cfg: Parameters<typeof tren>[2]) => {
+  tren(g, M, cfg);
+  const aros: number[][] = [];
+  const tuercas: number[][] = [];
+  for (const s of [-1, 1]) for (const [y, z, r] of cfg.ruedas) {
+    const x = s * (cfg.x + cfg.ancho / 2 + 0.006);
+    aros.push([x, y, z, 0, 0, r]);
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2;
+      tuercas.push([x + s * 0.01, y + Math.cos(a) * r * 0.36, z + Math.sin(a) * r * 0.36]);
+    }
+  }
+  repetir(g, memo('ph-llanta', () => new THREE.TorusGeometry(0.84, 0.05, 5, 24).rotateY(Math.PI / 2)), M.acero, aros);
+  repetir(g, memo('ph-tuercaR', () => cilX(0.022, 0.04, 6)), M.acero, tuercas);
+};
+
+/** Faro con aro: carcasa, aro cromado, vidrio y rejilla de protección, mirando a +y (o −y si `atras`). */
+const faroAro = (g: THREE.Object3D, M: Mats, x: number, y: number, z: number, r = 0.1) => {
+  poner(g, cilY(r * 1.25, 0.1, 16), M.pavon, x, y, z);
+  poner(g, memo(`ph-aroFaro${r}`, () => new THREE.TorusGeometry(r * 1.1, r * 0.16, 6, 18).rotateX(Math.PI / 2)), cromado(), x, y + 0.05, z);
+  poner(g, cilY(r * 0.95, 0.03, 16), M.faro, x, y + 0.05, z);
+  for (const dx of [-0.5, 0, 0.5]) caja(g, M.negro, 0.012, 0.012, r * 2.2, x + dx * r, y + 0.085, z - r * 1.1);
+};
+
+/** Retrovisor de camión: brazo tubular desde el montante y espejo grande con el pequeño debajo. `s` = lado (±1). */
+const espejo = (g: THREE.Object3D, M: Mats, s: number, x: number, y: number, z: number) => {
+  const b = V(x + s * 0.32, y + 0.08, z + 0.05);
+  barra(g, M.negro, V(x, y, z), b, 0.016, 5);
+  barra(g, M.negro, V(x, y, z - 0.35), V(b.x, b.y, b.z - 0.38), 0.014, 5);
+  cajaP(g, M.negro, 0.07, 0.12, 0.34, b.x + s * 0.03, b.y, b.z - 0.36, 0, 0.2);
+  caja(g, M.vidrio, 0.008, 0.09, 0.28, b.x + s * 0.03, b.y - 0.062, b.z - 0.33);
+  cajaP(g, M.negro, 0.06, 0.12, 0.14, b.x + s * 0.04, b.y, b.z - 0.56, 0, 0.2);
+};
+
+/** Peldaños de acceso (chapa estriada en dos alturas con su larguero) y asidero vertical al lado. */
+const peldanos = (g: THREE.Object3D, M: Mats, x: number, y: number, z: number, n = 2, asidero = 0.7) => {
+  const s = Math.sign(x) || 1;
+  for (let k = 0; k < n; k++) cajaP(g, M.acero, 0.26, 0.38, 0.03, x, y, z - 0.08 - k * 0.32, 0, 0.2);
+  for (const d of [-0.2, 0.2]) caja(g, M.pavon, 0.24, 0.025, n * 0.32 + 0.05, x, y + d, z - 0.08 - (n - 0.6) * 0.32);
+  if (asidero) barra(g, M.acero, V(x + s * 0.13, y + 0.26, z + 0.15), V(x + s * 0.13, y + 0.26, z + 0.15 + asidero), 0.015, 6);
+};
+
+/** Pata de anclaje plegada (estabilizador recogido): cilindro con su vástago y la zapata, atornillado al costado. */
+const pataPlegada = (g: THREE.Object3D, M: Mats, x: number, y: number, z: number, alto = 0.75) => {
+  const s = Math.sign(x) || 1;
+  cajaP(g, M.pavon, 0.16, 0.3, 0.2, x - s * 0.08, y, z - 0.1, 0, 0.15);
+  poner(g, cilZ(0.075, 0.075, alto, 12), M.liso, x, y, z - alto);
+  poner(g, cilZ(0.045, 0.045, 0.22, 10), cromado(), x, y, z - alto - 0.18);
+  poner(g, cilZ(0.17, 0.15, 0.06, 14), M.pavon, x, y, z - alto - 0.24);
+  for (const d of [-0.04, 0.04]) barra(g, M.negro, V(x + s * 0.06, y + d, z - 0.15), V(x + s * 0.08, y + d, z - alto + 0.1), 0.01, 4);
+};
+
+/** Válvula de inflado central (CTIS) en el cubo de cada rueda: racor giratorio y latiguillo hacia el casco. */
+const ctis = (g: THREE.Object3D, M: Mats, ys: number[], R: number, via: number, ancho: number) => {
+  for (const y of ys) for (const s of [-1, 1]) {
+    const x = s * (via + ancho * 0.5 + 0.02);
+    poner(g, cilX(0.05, 0.06, 8), M.acero, x, y, R);
+    barra(g, M.negro, V(x, y, R), V(x - s * 0.05, y + 0.12, R + R * 0.62), 0.012, 4);
+  }
 };
 
 /**
@@ -545,6 +694,37 @@ const griffon = (pais: string) => {
 };
 
 /**
+ * Detalle de carrocería de un 4×4 protegido (MRAP): faros con aro, juntas de puertas con bisagras y manillas,
+ * peldaños bajo cada puerta, retrovisores en brazo, ganchos a proa y popa, barandilla de techo y bisagras de la
+ * puerta trasera. `hw`: semiancho del costado a la altura de las puertas.
+ */
+const detalleMRAP = (g: THREE.Object3D, M: Mats, o: {hw: number; yF: number; yR: number; faros: P2; espejo: P2; puertas: number[]; lp: number;
+  zp0: number; zp1: number; ganchos: [number, number, number]; techo?: [number, number, number, number]}) => {
+  for (const s of [-1, 1]) {
+    faroAro(g, M, s * o.faros[0], o.yF, o.faros[1], 0.09);
+    const xc = s * (o.hw + 0.006);
+    for (const y1 of o.puertas) {
+      const y0 = y1 - o.lp;
+      for (const y of [y0, y1]) caja(g, M.negro, 0.012, 0.022, o.zp1 - o.zp0, xc, y, o.zp0);
+      caja(g, M.negro, 0.012, o.lp, 0.022, xc, (y0 + y1) / 2, o.zp1);
+      for (const z of [o.zp0 + 0.2, o.zp1 - 0.25]) cajaP(g, M.pavon, 0.05, 0.1, 0.14, xc + s * 0.012, y1 - 0.04, z, 0, 0.2);
+      caja(g, M.acero, 0.035, 0.16, 0.04, xc + s * 0.015, y0 + 0.2, (o.zp0 + o.zp1) / 2);
+      peldanos(g, M, s * (o.hw - 0.08), (y0 + y1) / 2, o.zp0, 1, 0);
+    }
+    espejo(g, M, s, s * o.hw, o.espejo[0], o.espejo[1]);
+  }
+  ganchos(g, M, o.ganchos[0], o.yF + 0.02, o.ganchos[1], 1);
+  ganchos(g, M, o.ganchos[0], o.yR - 0.02, o.ganchos[2], -1);
+  if (o.techo) {
+    const [w, y0, y1, z] = o.techo;
+    for (const s of [-1, 1]) {
+      barra(g, M.pavon, V(s * w, y0, z + 0.12), V(s * w, y1, z + 0.12), 0.02, 6);
+      for (const y of [y0, (y0 + y1) / 2, y1]) barra(g, M.pavon, V(s * w, y, z), V(s * w, y, z + 0.12), 0.02, 5);
+    }
+  }
+};
+
+/**
  * Bushmaster PMV (Thales Australia), vehículo protegido 4×4 del Ejército australiano (también en el Reino Unido,
  * Países Bajos, Japón, Indonesia y Ucrania). 7,18 m, 2,48 m de ancho, 2,65 m de alto (Thales). Capó del motor
  * delante, parabrisas de dos hojas, caja de tropa alta en V con ventanas blindadas a los costados, puerta trasera
@@ -664,16 +844,18 @@ const caesar = (pais: string) => {
   const R = 0.58;
   const ys = [3.0, -0.6, -2.0];
   ejes(g, M, ys, R, 0.45, 1.0);
+  ctis(g, M, ys, R, 1.0, 0.45);
   bastidor(g, M, -3.6, 3.9, R + 0.18, 0.46, 0.32);
   guardabarrosEjes(g, M, 'ph-caesar', ys, R, 0.45, 1.0, [3.0]);
-  const zT = cabina(g, M, 'ph-caesar', {yF: 4.15, largo: 2.3, ancho: 2.45, z0: 1.15, alto: 1.42, hMorro: 0.9, ret: 0.2, incl: 0.45,
-    blindada: true, filas: 1});
+  const zT = cabinaSherpa(g, M);
   tras(g, M, 1.7, R + 0.45, 2.45);
-  // Cama con cofres de munición a los costados.
+  // Cama con cofres de munición a los costados (tapas con cierres), bidones y la caja de herramientas.
   cajaP(g, M.pintura, 2.45, 2.6, 0.32, 0, -0.9, R + 0.45, 1.2, 0.08);
   for (const s of [-1, 1]) {
-    cajaP(g, M.pintura, 0.55, 1.6, 0.75, s * 0.92, -0.5, R + 0.77, 1.0, 0.1);
+    cofre(g, M, 0.55, 1.6, 0.75, s * 0.92, -0.5, R + 0.77);
     marca(g, pais, numero('caesar', pais), s, s * 1.2, -0.5, R + 1.15, 0.22);
+    // Peldaños de subida a la cama y asidero.
+    peldanos(g, M, s * 1.12, -1.55, R + 0.72, 2, 0.6);
   }
   // Afuste abierto en la popa: muñones sobre dos gualderas, cuna con los recuperadores y el tubo hacia la cabina.
   const yA = -2.45;
@@ -681,6 +863,9 @@ const caesar = (pais: string) => {
   for (const s of [-1, 1]) {
     poner(g, perfil(`ph-caesar-gual${s}`, [[yA - 0.8, R + 0.45], [yA + 0.9, R + 0.45], [yA + 0.3, zA + 0.15], [yA - 0.35, zA + 0.15]], 0.12, 0.02,
       0), M.pintura, s * 0.5, 0, 0);
+    // Nervios y aligeramientos de la gualdera, y el sector de puntería.
+    caja(g, M.sombra, 0.02, 0.5, 0.5, s * 0.565, yA + 0.1, R + 0.85);
+    poner(g, cilX(0.2, 0.05, 18), M.pavon, s * 0.58, yA, zA);
   }
   const c = sub(g, 0, yA, zA, 0.02);
   poner(c, cilX(0.16, 1.1, 14), M.pavon);
@@ -688,15 +873,88 @@ const caesar = (pais: string) => {
   for (const s of [-1, 1]) poner(c, cilY(0.1, 2.0, 12), M.liso, s * 0.24, 0.2, 0.18);
   cajaP(c, M.pavon, 0.5, 0.9, 0.48, 0, -1.25, -0.24, 0, 0.1);
   canon(c, M, 'ph-caesar', 8.4, 0.095, [3.8, 4.6], {freno: true, funda: false, sensor: false, manguito: 0.9});
+  // Freno de boca de doble deflector con sus lumbreras y radar de velocidad inicial sobre la cuna.
+  for (const s of [-1, 1]) caja(c, M.negro, 0.02, 0.24, 0.12, s * 0.168, 7.76, -0.06);
+  cajaP(c, M.pintura, 0.24, 0.3, 0.2, 0.32, 0.6, 0.12, 0, 0.15);
+  caja(c, M.vidrio, 0.16, 0.02, 0.1, 0.32, 0.76, 0.18);
   // Apoyo del tubo en marcha, sobre el techo de la cabina.
   for (const s of [-1, 1]) barra(g, M.liso, V(s * 0.38, 3.2, zT), V(s * 0.12, 3.2, zA - 0.06), 0.04);
   cajaP(g, M.liso, 0.4, 0.14, 0.08, 0, 3.2, zA - 0.1, 0, 0.2);
-  // Pala de anclaje grande, recogida en la popa con sus dos cilindros.
+  // Pata de anclaje: la pala trasera grande (es lo que ancla el CAESAR al disparar: no lleva gatos), recogida en la
+  // popa con sus dos cilindros hidráulicos, los dientes y la articulación.
   const p = sub(g, 0, -3.65, R + 0.55, 0.55);
   cajaP(p, M.pintura, 2.2, 0.1, 1.0, 0, 0, -0.95, 0, 0.08);
   for (const k of [-0.6, 0, 0.6]) caja(p, M.liso, 0.06, 0.14, 0.9, k, 0.07, -0.9);
-  for (const s of [-1, 1]) barra(g, M.liso, V(s * 0.75, -3.0, R + 0.62), V(s * 0.75, -3.62, R + 0.0), 0.06);
+  const dientes: number[][] = [];
+  for (let i = 0; i < 7; i++) dientes.push([-0.9 + i * 0.3, 0, -1.02, 0, 0]);
+  repetir(p, memo('ph-diente', () => new THREE.ConeGeometry(0.07, 0.16, 4).rotateX(Math.PI)), M.acero, dientes);
+  poner(p, cilX(0.08, 2.0, 12), M.pavon, 0, 0.05, 0.02);
+  for (const s of [-1, 1]) {
+    barra(g, M.liso, V(s * 0.75, -3.0, R + 0.62), V(s * 0.75, -3.4, R + 0.25), 0.07);
+    barra(g, cromado(), V(s * 0.75, -3.4, R + 0.25), V(s * 0.75, -3.62, R + 0.0), 0.04);
+  }
+  pilotos(g, M, 1.05, -3.6, R + 0.3);
+  ganchos(g, M, 0.7, -3.62, R + 0.25, -1);
   return normalizar(g, {artilleria: true, ruedas: true});
+};
+
+/**
+ * Cabina blindada del Sherpa 5 del CAESAR (Arquus): cabina adelantada de costados que se recogen al subir, frente casi
+ * vertical con la rejilla y el parachoques, parabrisas blindado de dos hojas muy inclinado con su marco y limpias,
+ * puertas con ventanilla pequeña, retrovisores en brazo, peldaños, faros con aro, escotilla y equipo de aire en el
+ * techo. Cotas sobre fotos (estimadas). Devuelve la altura del techo.
+ */
+const cabinaSherpa = (g: THREE.Object3D, M: Mats) => {
+  const z0 = 1.15;
+  const zP = 2.02;
+  const zT = 2.57;
+  const yF = 4.16;
+  const yR = 1.85;
+  cuerpo(g, M, 'ph-sherpa', [{z: z0, yF: yF - 0.04, yR, w: 1.2, cf: 0.12, cr: 0.08}, {z: 1.7, yF: yF + 0.04, yR, w: 1.24, cf: 0.16, cr: 0.08},
+    {z: zP, yF, yR, w: 1.24, cf: 0.18, cr: 0.08}, {z: zT, yF: 3.72, yR: yR + 0.02, w: 1.1, cf: 0.22, cr: 0.1}]);
+  // Parabrisas: marco y dos hojas en el plano inclinado, con su montante central y los limpias.
+  const gl = glacis(g, yF + 0.01, zP + 0.03, 3.74, zT - 0.03);
+  caja(gl.s, M.pavon, 2.0, gl.largo * 0.86, 0.03, 0, 0, 0.01);
+  for (const s of [-1, 1]) {
+    caja(gl.s, M.vidrio, 0.9, gl.largo * 0.7, 0.02, s * 0.5, 0.02, 0.035);
+    barra(gl.s, M.negro, V(s * 0.75, -gl.largo * 0.32, 0.06), V(s * 0.45, gl.largo * 0.1, 0.06), 0.008, 4);
+  }
+  caja(gl.s, M.pintura, 0.1, gl.largo * 0.86, 0.05, 0, 0, 0.02);
+  // Frente: rejilla de lamas enmarcada, parachoques con argollas, faros con aro, intermitentes y ganchos.
+  cajaP(g, M.pavon, 1.25, 0.04, 0.5, 0, yF + 0.05, 1.22, 0, 0.2);
+  const lamas: number[][] = [];
+  for (let k = 0; k < 6; k++) lamas.push([0, yF + 0.08, 1.28 + k * 0.07]);
+  repetir(g, memo('ph-lamaSherpa', () => new THREE.BoxGeometry(1.15, 0.03, 0.025).rotateX(-0.5)), M.negro, lamas);
+  cajaP(g, M.pavon, 2.5, 0.26, 0.3, 0, yF + 0.14, 0.86, 0, 0.2);
+  for (const s of [-1, 1]) {
+    faroAro(g, M, s * 0.9, yF + 0.06, 1.42, 0.1);
+    caja(g, M.faro, 0.12, 0.03, 0.06, s * 0.9, yF + 0.07, 1.62);
+    caja(g, mat('ph-ambar', () => new THREE.MeshPhysicalMaterial({color: '#E88A1A', emissive: '#7A3A00', emissiveIntensity: 0.4, roughness: 0.15,
+      clearcoat: 1, vertexColors: true})), 0.12, 0.03, 0.06, s * 1.1, yF + 0.27, 1.06);
+  }
+  ganchos(g, M, 0.55, yF + 0.28, 0.98, 1);
+  // Costados: puertas (junta, bisagras y manilla), ventanilla blindada, peldaños, asideros y retrovisores.
+  for (const s of [-1, 1]) {
+    const xc = s * 1.245;
+    for (const y of [3.72, 2.62]) caja(g, M.negro, 0.012, 0.022, 1.0, xc, y, z0 + 0.1);
+    caja(g, M.negro, 0.012, 1.1, 0.022, xc, 3.17, z0 + 1.1);
+    for (const z of [1.4, 1.95]) cajaP(g, M.pavon, 0.04, 0.1, 0.12, xc + s * 0.01, 3.7, z, 0, 0.2);
+    caja(g, M.acero, 0.03, 0.16, 0.04, xc + s * 0.015, 2.82, 1.62);
+    ventana(g, M, 0.52, 0.34, s * 1.205, 3.12, 2.08);
+    peldanos(g, M, s * 1.08, 3.17, z0 - 0.02, 2, 0);
+    barra(g, M.acero, V(s * 1.29, 2.55, 1.35), V(s * 1.29, 2.55, 2.2), 0.016, 6);
+    espejo(g, M, s, s * 1.2, 3.86, 2.35);
+  }
+  // Techo: escotilla del jefe con su ametralladora, equipo de aire acondicionado con rejilla, gálibos y antena.
+  escotilla(g, M, -0.42, 2.7, zT, 0.3, 0);
+  cajaP(g, M.pintura, 0.8, 0.55, 0.22, 0.4, 2.25, zT, 0, 0.15);
+  caja(g, M.rejilla, 0.62, 0.02, 0.14, 0.4, 1.97, zT + 0.04);
+  for (const s of [-1, 1]) caja(g, mat('ph-ambar', () => new THREE.MeshPhysicalMaterial({color: '#E88A1A'})), 0.08, 0.04, 0.05, s * 0.9, 3.55, zT);
+  antena(g, M, 0.95, 2.0, zT, 2.0);
+  // Ventana trasera.
+  caja(g, M.pavon, 0.9, 0.02, 0.34, 0, yR - 0.012, zT - 0.6);
+  caja(g, M.vidrio, 0.8, 0.02, 0.26, 0, yR - 0.02, zT - 0.56);
+  return zT;
 };
 
 /**
@@ -728,6 +986,18 @@ const skySabre = (pais: string) => {
     for (const z of [0.8, 1.8, 2.8]) caja(b, M.liso, 0.42, 0.42, 0.05, x, y, z);
   }
   cajaP(b, M.pintura, 1.0, 0.6, 0.6, 0, 0.75, 0.2, 0, 0.1);
+  // Caja de equipos: puertas de registro con cierres, rejilla del grupo electrógeno y escalerilla.
+  for (const s of [-1, 1]) {
+    for (const y of [1.5, 0.9]) {
+      caja(g, M.negro, 0.012, 0.54, 0.86, s * 1.156, y, zb + 0.52);
+      caja(g, M.acero, 0.03, 0.05, 0.12, s * 1.165, y - 0.2, zb + 0.95);
+    }
+    cofre(g, M, 0.3, 1.1, 0.42, s * 1.12, -0.65, zb - 0.45);
+  }
+  rejillaMarco(g, M, 0.9, 0.5, 0, 1.2, zb + 1.5);
+  peldanos(g, M, 1.18, 0.38, zb + 0.15, 2, 0.9);
+  ctis(g, M, [3.75, 2.3, -1.85, -3.25], R, 1.0, 0.46);
+  ganchos(g, M, 0.6, -4.42, zb - 0.1, -1);
   for (const s of [-1, 1]) {
     gato(g, M, s * 1.2, -4.0, zb + 0.2);
     gato(g, M, s * 1.2, 0.3, zb + 0.2);
@@ -760,8 +1030,17 @@ const poprad = (pais: string) => {
     marca(g, pais, numero('poprad', pais), s, s * 1.255, -1.9, 1.55, 0.2);
   }
   caja(g, M.rejilla, 1.1, 0.04, 0.32, 0, 3.47, 1.25);
-  faros(g, M, 0.9, 3.42, 1.38);
   pilotos(g, M, 1.1, -3.44, 1.6);
+  detalleMRAP(g, M, {hw: 1.25, yF: 3.43, yR: -3.45, faros: [0.88, 1.36], espejo: [1.9, 2.3], puertas: [1.42, 0.32], lp: 1.04, zp0: 1.02,
+    zp1: 2.36, ganchos: [0.62, 0.98, 0.98], techo: [1.0, -3.1, 0.7, 2.6]});
+  ctis(g, M, ys, R, 0.98, 0.42);
+  // Patas de anclaje recogidas en las cuatro esquinas (bajan para nivelar la torreta; posición estimada sobre fotos)
+  // y cofres de equipo en la popa.
+  for (const s of [-1, 1]) {
+    for (const y of [2.95, -3.0]) pataPlegada(g, M, s * 1.3, y, 1.25, 0.55);
+    cofre(g, M, 0.28, 1.0, 0.45, s * 1.39, -2.45, 1.12);
+    escotillaR(g, M, 0.55, 0.6, s * 0.55, 0.9, 2.56);
+  }
   cajaP(g, M.pavon, 2.4, 0.2, 0.24, 0, 3.5, 0.85, 0, 0.2);
   caja(g, M.liso, 1.0, 0.05, 1.4, 0, -3.46, 1.0);
   // Torreta: pedestal giratorio, cabeza optrónica en el centro y dos lanzadores dobles de Piorun a los lados.
