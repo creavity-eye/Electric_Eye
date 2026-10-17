@@ -3,6 +3,21 @@
 Electric Eye se actualiza solo (el icono hace `git pull` al abrirse). Aquí está lo que ha ido cambiando, de lo más
 reciente a lo más antiguo.
 
+## 2026-10-17 · Pulido menor del arsenal
+
+- **Lanzacohetes de camión** (Chunmoo, Homar-K, Pinaka, ASTROS II, PHL-16): las bocas de los contenedores, a ras del
+  final de la plataforma (quedaban 0,45 m por delante). `docs/img/pulido-menor-chunmoo.jpg`.
+- **Ascensores de cubierta en su sitio real**: Juan Carlos I y Canberra (proa a estribor ante la isla, popa en crujía),
+  Mistral (principal a popa, auxiliar tras la isla) y Chakri Naruebet (en crujía ante la isla y en el borde de popa),
+  con sus medidas y fuentes en el código. `docs/img/pulido-menor-ascensores.jpg`.
+- **Banderas derechas**: las enseñas de popa de los 258 buques y submarinos llevan la vaina y el cantón junto al asta;
+  las insignias de los aviones orientales ya no dejan una copia espejada en la cara opuesta de derivas y alas (el
+  damero polaco salía al revés), y las derivas dobles llevan su insignia interior del derecho. Prueba automática en
+  `scripts/qa-catalogo/banderas.mjs` (2366 calcos en 239 piezas, ninguno de lado ni espejado).
+  `docs/img/pulido-menor-banderas.jpg`.
+- **Fragata Halifax**: la chimenea sigue en crujía; no hay prueba clara de que vaya desplazada y la incertidumbre queda
+  escrita en el código. `docs/img/pulido-menor-halifax.jpg`.
+
 ## 2026-10-17 · Prueba de todo el catálogo en el editor
 
 - **Las 427 piezas, una a una en el editor** (`scripts/qa-catalogo/`): construcción sin errores ni NaN, tamaño frente a
