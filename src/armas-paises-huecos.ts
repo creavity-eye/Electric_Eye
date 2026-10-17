@@ -138,6 +138,13 @@ const placaAdd = (g: THREE.Object3D, M: Mats, gr: number, l: number, h: number, 
     [x + s * (gr / 2 + 0.005), y + a * l, z + h / 2 + b * h * 0.36])));
 };
 
+/** Placa de blindaje de techo (MEXAS y similares): losa fina con cuatro pernos de cabeza grande. */
+const placaTecho = (g: THREE.Object3D, M: Mats, w: number, l: number, x: number, y: number, z: number) => {
+  cajaP(g, M.pintura, w, l, 0.06, x, y, z, 0, 0.3);
+  repetir(g, memo('ph-pernoT', () => cilZ(0.03, 0.028, 0.03, 6)), M.acero, [-1, 1].flatMap((a) => [-1, 1].map((b) =>
+    [x + a * w * 0.4, y + b * l * 0.4, z + 0.06])));
+};
+
 /** Bocacha ranurada (freno de boca) al final de un tubo de radio r a lo largo de y: manguito y tres lumbreras por lado. */
 const bocacha = (g: THREE.Object3D, M: Mats, y: number, r: number, largo = r * 7) => {
   poner(g, tuboY(`ph-bocacha${r}|${largo}`, [[0, r * 1.05], [0.01, r * 1.7], [largo, r * 1.7], [largo + 0.01, r * 1.25], [largo + 0.02, r * 0.7]], 14),
@@ -151,6 +158,29 @@ const bocacha = (g: THREE.Object3D, M: Mats, y: number, r: number, largo = r * 7
 const extractor = (g: THREE.Object3D, M: Mats, y: number, r: number, largo: number, m?: THREE.Material) =>
   poner(g, tuboY(`ph-extractor${r}|${largo}`, [[0, r * 1.02], [largo * 0.18, r * 1.65], [largo * 0.82, r * 1.65], [largo, r * 1.02]], 16),
     m ?? M.liso, 0, y, 0);
+
+/**
+ * Boca de un cañón automático (`largo`, radio r, a lo largo de y desde el muñón): freno de boca ranurado al final y
+ * manguito abombado hacia la mitad (el evacuador de humos de los de tubo largo; en el Mk44 y el MK30-2, el anillo de
+ * la espoleta programable, que se ve igual).
+ */
+const bocaVCI = (c: THREE.Object3D, M: Mats, largo: number, r: number) => {
+  bocacha(c, M, largo - 0.3, r, 0.3);
+  extractor(c, M, largo * 0.52, r * 1.05, 0.34, M.pavon);
+};
+
+/** Pernos de las losas de blindaje añadido que ya están puestas (cara exterior en x, centradas en y, de z0 a z1). */
+const pernosLosa = (g: THREE.Object3D, M: Mats, x: number, ys: number[], l: number, z0: number, z1: number) => {
+  const s = Math.sign(x) || 1;
+  const p: number[][] = [];
+  for (const y of ys) for (const a of [-0.4, 0, 0.4]) for (const z of [z0 + 0.1, z1 - 0.1]) p.push([x + s * 0.008, y + a * l, z]);
+  repetir(g, memo('ph-pernoL', () => cilX(0.028, 0.03, 6)), M.acero, p);
+};
+
+/** Lumbreras del freno de boca de doble deflector del kit (canon con freno): huecos negros entre los deflectores. */
+const lumbreras = (c: THREE.Object3D, M: Mats, largo: number, r: number) => {
+  for (const s of [-1, 1]) caja(c, M.negro, r * 0.3, 0.11, r * 2.0, s * r * 1.62, largo - 0.42, -r);
+};
 
 /**
  * Tren de cadenas con llantas: el tren del kit (banda de goma, plato y buje en cada rueda) y, además, el aro de acero
@@ -226,19 +256,27 @@ const ctis = (g: THREE.Object3D, M: Mats, ys: number[], R: number, via: number, 
 const ajax = (pais: string) => {
   const g = new THREE.Group();
   const M = materiales(pais);
-  tren(g, M, {x: 1.38, ancho: 0.55, ruedas: Array.from({length: 7}, (_, i) => [-2.55 + i * 0.8, 0.42, 0.32] as Rueda3),
+  trenLlantas(g, M, {x: 1.38, ancho: 0.55, ruedas: Array.from({length: 7}, (_, i) => [-2.55 + i * 0.8, 0.42, 0.32] as Rueda3),
     motriz: [3.05, 0.78, 0.29], tensora: [-3.25, 0.66, 0.29], rodillos: [[-1.8, 1.0, 0.07], [0.1, 1.02, 0.07], [2.0, 1.0, 0.07]], paso: 0.15});
   const cub = cascoCadenas(g, M, 'ajax', {yr: -3.55, yf: 3.6, cub: 2.12, anchoInf: 2.2, ancho: 3.2, zg: 1.12, yg: 1.85, nariz: 1.36});
   faldones(g, M, {x: 1.64, y0: -3.45, y1: 3.4, z0: 0.6, z1: 1.45, n: 7, pesados: 7, grueso: 0.09, tornillos: true});
-  rejillasMotor(g, M, 2.15, 2.95, 1.85, 1.6, 1);
-  escotilla(g, M, -0.75, 2.05, 1.95, 0.27, 3);
+  // Glacis: rejillas del motor (delante a la derecha), escotilla del conductor a la izquierda con sus periscopios;
+  // ganchos, escotilla de techo trasera y la puerta trasera.
+  const gl = glacis(g, 3.64, 1.36, 1.85, 2.12);
+  rejillaMarco(gl.s, M, 1.0, 0.9, 0.72, 0.2, 0.0);
+  rejillaMarco(gl.s, M, 0.5, 0.4, 0.72, -0.55, 0.0);
+  periscopiosFrente(gl.s, M, -0.75, -0.6, 0.02, 3);
+  escotilla(g, M, -0.75, 2.05, 1.95, 0.27, 0);
+  ganchos(g, M, 0.85, 3.65, 1.08, 1);
+  ganchos(g, M, 0.85, -3.58, 0.85, -1);
+  escotillaR(g, M, 0.7, 0.7, 0, -2.75, 2.12);
   puertaTrasera(g, M, -3.56, 0.6, 1.25, 1.2);
   faros(g, M, 1.2, 3.58, 1.25);
   pilotos(g, M, 1.4, -3.57, 1.85);
   guardabarros(g, M, 1.38, 3.42, 1.15, 0.56, 0.42, 0.4);
   for (const s of [-1, 1]) {
     cable(g, M, s * 1.5, -3.0, -0.8, cub + 0.02);
-    cajaP(g, M.pintura, 0.36, 1.6, 0.42, s * 1.42, -2.55, cub, 0, 0.1);
+    cofre(g, M, 0.36, 1.6, 0.42, s * 1.42, -2.55, cub);
     marca(g, pais, numero('ajax', pais), s, s * 1.69, -2.4, 1.2, 0.2);
   }
   const t = torreVCI(g, M, 'ajax', {y: -0.45, z: cub, yf: 1.25, yr: -1.55, w: 1.28, h: 0.82, cuna: 0.42, largo: 2.85, r: 0.052, freno: false,
@@ -246,6 +284,10 @@ const ajax = (pais: string) => {
   // CT40: camisa gruesa hasta media caña (el cañón telescópico es de calibre grueso y sin freno).
   const cam = sub(t, 0, 1.2, 0.36);
   poner(cam, tuboY('ph-ct40', [[0.1, 0.12], [1.15, 0.11], [1.2, 0.075], [2.6, 0.07], [2.62, 0.082], [2.85, 0.08], [2.86, 0.05]], 14), M.pavon);
+  // Manguito de boca y anillo del tubo (el CT40 no lleva freno de boca de lumbreras grandes: lo marca el manguito).
+  bocacha(cam, M, 2.6, 0.05, 0.26);
+  extractor(cam, M, 1.7, 0.072, 0.32, M.pavon);
+  placaTecho(t, M, 1.2, 0.7, 0, -0.95, 0.82);
   // Visor Orion del tirador: caja alta a la derecha, con dos ventanas y capuchón.
   visor(t, M, 0.62, 0.62, 0.52, 0.62, 0.35, 0.8, 2);
   cajaP(t, M.pintura, 1.6, 0.5, 0.3, 0, -1.7, 0.2, 0, 0.1);
@@ -264,7 +306,7 @@ const ajax = (pais: string) => {
 const puma = (pais: string) => {
   const g = new THREE.Group();
   const M = materiales(pais);
-  tren(g, M, {x: 1.42, ancho: 0.52, ruedas: Array.from({length: 6}, (_, i) => [-2.25 + i * 0.9, 0.45, 0.35] as Rueda3),
+  trenLlantas(g, M, {x: 1.42, ancho: 0.52, ruedas: Array.from({length: 6}, (_, i) => [-2.25 + i * 0.9, 0.45, 0.35] as Rueda3),
     motriz: [2.85, 0.84, 0.3], tensora: [-3.0, 0.7, 0.3], rodillos: [[-1.6, 1.04, 0.07], [0.2, 1.06, 0.07], [1.9, 1.04, 0.07]], paso: 0.11,
     grosor: 0.07});
   const cub = cascoCadenas(g, M, 'puma', {yr: -3.4, yf: 3.35, cub: 2.2, anchoInf: 2.3, ancho: 3.0, zg: 1.18, yg: 1.55, nariz: 1.45});
@@ -276,8 +318,20 @@ const puma = (pais: string) => {
     marca(g, pais, numero('puma', pais), s, s * 1.945, -1.4, 1.2, 0.24);
   }
   cajaP(g, M.pintura, 3.5, 0.6, 0.42, 0, 3.0, 1.2, 1.2, 0.08);
-  rejillasMotor(g, M, 1.9, 2.8, 2.05, 1.5, 1);
-  escotilla(g, M, -0.8, 2.0, 2.0, 0.27, 3);
+  for (const s of [-1, 1]) pernosLosa(g, M, s * 1.94, [2.4, 0.75, -0.9, -2.55], 1.6, 0.62, 1.6);
+  // Glacis: rejillas del motor (delante a la derecha) y la escotilla del conductor a la izquierda con sus periscopios;
+  // ganchos a proa y popa, escotillas de techo y cofres en la popa.
+  const gl = glacis(g, 3.39, 1.45, 1.55, 2.2);
+  rejillaMarco(gl.s, M, 1.0, 0.9, 0.72, 0.15, 0.0);
+  rejillaMarco(gl.s, M, 0.5, 0.35, 0.72, -0.55, 0.0);
+  periscopiosFrente(gl.s, M, -0.8, -0.55, 0.02, 3);
+  escotilla(g, M, -0.8, 2.0, 2.0, 0.27, 0);
+  ganchos(g, M, 0.9, 3.42, 1.15, 1);
+  ganchos(g, M, 0.9, -3.43, 0.88, -1);
+  for (const s of [-1, 1]) {
+    escotillaR(g, M, 0.6, 0.8, s * 0.6, -2.55, cub);
+    cofre(g, M, 0.5, 0.32, 0.3, s * 1.15, -3.2, cub, true);
+  }
   puertaTrasera(g, M, -3.41, 0.62, 1.3, 1.3);
   faros(g, M, 1.4, 3.32, 1.4);
   pilotos(g, M, 1.5, -3.42, 1.9);
@@ -288,6 +342,8 @@ const puma = (pais: string) => {
   const c = sub(t, 0, 0.95, 0.24);
   cajaP(c, M.pintura, 0.46, 0.8, 0.36, 0, -0.1, -0.18, 0, 0.1);
   autocanon(c, M, 'puma', 3.2, 0.036, true);
+  bocaVCI(c, M, 3.2, 0.036);
+  placaTecho(t, M, 1.3, 0.6, 0, -0.95, 0.5);
   const sp = sub(t, -1.12, -0.35, 0.3);
   cajaP(sp, M.pintura, 0.36, 1.5, 0.44, 0, 0, 0, 0, 0.1);
   for (const dz of [0.11, 0.33]) poner(sp, cilY(0.065, 0.02, 12), M.negro, 0, 0.76, dz);
@@ -310,13 +366,23 @@ const puma = (pais: string) => {
 const pzh2000 = (pais: string) => {
   const g = new THREE.Group();
   const M = materiales(pais);
-  tren(g, M, {x: 1.45, ancho: 0.55, ruedas: Array.from({length: 7}, (_, i) => [-2.95 + i * 0.93, 0.44, 0.33] as Rueda3),
+  trenLlantas(g, M, {x: 1.45, ancho: 0.55, ruedas: Array.from({length: 7}, (_, i) => [-2.95 + i * 0.93, 0.44, 0.33] as Rueda3),
     motriz: [3.5, 0.8, 0.3], tensora: [-3.7, 0.66, 0.3], rodillos: [[-2.2, 1.0, 0.075], [0.0, 1.02, 0.075], [2.2, 1.0, 0.075]], paso: 0.16});
   cascoCadenas(g, M, 'pzh', {yr: -3.95, yf: 3.92, cub: 1.62, anchoInf: 2.3, ancho: 3.3, zg: 1.1, yg: 2.5, nariz: 1.25});
   faldones(g, M, {x: 1.7, y0: -3.85, y1: 3.75, z0: 0.62, z1: 1.38, n: 7, pesados: 0, fino: 0.05});
-  rejillasMotor(g, M, 2.35, 3.3, 1.5, 1.8, 1);
-  escotilla(g, M, 0.8, 2.75, 1.45, 0.28, 3);
+  // Glacis: rejillas del motor (delante a la izquierda) enmarcadas, escotilla del conductor a la derecha con sus tres
+  // periscopios, ganchos de remolque a proa y popa, pilotos y la puerta trasera de la tripulación bajo el voladizo.
+  const gl = glacis(g, 3.96, 1.25, 2.5, 1.62);
+  rejillaMarco(gl.s, M, 1.1, 0.75, -0.62, 0.05, 0.0);
+  rejillaMarco(gl.s, M, 0.5, 0.4, -0.62, -0.62, 0.0);
+  periscopiosFrente(gl.s, M, 0.8, -0.5, 0.02, 3);
+  escotilla(g, M, 0.8, 2.75, 1.45, 0.28, 0);
   faros(g, M, 1.25, 3.9, 1.18);
+  ganchos(g, M, 0.95, 3.97, 0.98, 1);
+  ganchos(g, M, 0.95, -3.98, 0.82, -1);
+  pilotos(g, M, 1.4, -3.97, 1.3);
+  puertaTrasera(g, M, -3.97, 0.7, 1.0, 0.75);
+  for (const s of [-1, 1]) cable(g, M, s * 1.66, -3.2, 1.6, 1.25);
   guardabarros(g, M, 1.45, 3.75, 1.15, 0.58, 0.42, 0.42);
   // Soporte de viaje del tubo, abatido sobre el glacis.
   for (const s of [-1, 1]) barra(g, M.liso, V(s * 0.4, 3.05, 1.35), V(s * 0.13, 3.35, 1.86), 0.05);
@@ -327,8 +393,20 @@ const pzh2000 = (pais: string) => {
   const r1 = sim([[0, 1.45], [1.42, 1.45], [1.55, 1.2], [1.58, -2.5], [1.45, -2.68], [0, -2.68]]);
   poner(t, loft('ph-pzh-torre', [encoger(r0, 0.97, 0.98), r0, r1], [0, 0.14, 1.58]), M.pintura);
   for (const s of [-1, 1]) {
-    cajaP(t, M.pintura, 0.24, 1.6, 0.42, s * 1.74, -1.4, 0.75, 0, 0.12);
+    cofre(t, M, 0.24, 1.6, 0.42, s * 1.74, -1.4, 0.75);
     caja(t, M.liso, 0.03, 0.9, 0.85, s * 1.635, 0.3, 0.3);
+    // Puerta lateral de la torre: bisagras y manilla; placas de blindaje de techo con sus pernos.
+    for (const z of [0.42, 0.98]) cajaP(t, M.pavon, 0.05, 0.1, 0.12, s * 1.655, 0.72, z, 0, 0.2);
+    caja(t, M.acero, 0.03, 0.14, 0.04, s * 1.66, -0.05, 0.7);
+    placaTecho(t, M, 1.0, 0.62, s * 0.78, 0.48, 1.58);
+    placaTecho(t, M, 1.0, 1.0, s * 0.75, -1.8, 1.58);
+    // Asideros a lo largo de los costados y del frente de la torre, y el cofre de herramientas en la mejilla.
+    for (const y of [-0.5, -2.2]) {
+      barra(t, M.acero, V(s * 1.64, y - 0.3, 1.32), V(s * 1.64, y + 0.3, 1.32), 0.016, 5);
+      for (const d of [-0.3, 0.3]) barra(t, M.acero, V(s * 1.6, y + d, 1.32), V(s * 1.645, y + d, 1.32), 0.016, 4);
+    }
+    barra(t, M.acero, V(s * 0.9, 1.53, 1.25), V(s * 1.3, 1.53, 1.25), 0.016, 5);
+    cofre(t, M, 0.55, 0.3, 0.38, s * 1.05, 2.15, 0.02, true);
     lanzahumos(t, M, s * 1.45, 1.85, 1.15, 4, s * -0.1, s * -0.6, 0.4);
     marca(t, pais, numero('pzh2000', pais), s, s * 1.645, -0.8, 0.7, 0.26);
   }
@@ -364,7 +442,7 @@ const pzh2000 = (pais: string) => {
 const k21 = (pais: string) => {
   const g = new THREE.Group();
   const M = materiales(pais);
-  tren(g, M, {x: 1.35, ancho: 0.5, ruedas: Array.from({length: 6}, (_, i) => [-2.2 + i * 0.86, 0.42, 0.32] as Rueda3),
+  trenLlantas(g, M, {x: 1.35, ancho: 0.5, ruedas: Array.from({length: 6}, (_, i) => [-2.2 + i * 0.86, 0.42, 0.32] as Rueda3),
     motriz: [2.75, 0.78, 0.28], tensora: [-2.95, 0.64, 0.28], rodillos: [[-1.5, 0.98, 0.07], [0.1, 1.0, 0.07], [1.7, 0.98, 0.07]], paso: 0.15});
   const cub = cascoCadenas(g, M, 'k21', {yr: -3.3, yf: 3.3, cub: 1.9, anchoInf: 2.15, ancho: 3.1, zg: 1.1, yg: 1.6, nariz: 1.3});
   // Flotadores: faldones gruesos y lisos a toda la longitud.
@@ -372,8 +450,11 @@ const k21 = (pais: string) => {
     cajaP(g, M.pintura, 0.2, 6.3, 0.78, s * 1.62, -0.05, 0.62, 1.3, 0.25);
     marca(g, pais, numero('k21', pais), s, s * 1.725, -1.6, 1.0, 0.22);
   }
-  rejillasMotor(g, M, 2.0, 2.8, 1.72, 1.4, 1);
+  rejillaMarco(g, M, 0.85, 0.7, 0.85, 1.15, 1.9);
   escotilla(g, M, -0.75, 1.95, 1.75, 0.27, 3);
+  ganchos(g, M, 0.85, 3.34, 1.02, 1);
+  ganchos(g, M, 0.85, -3.33, 0.82, -1);
+  for (const s of [-1, 1]) cofre(g, M, 0.4, 0.9, 0.3, s * 1.25, -1.75, 1.9);
   puertaTrasera(g, M, -3.31, 0.6, 1.25, 1.1);
   for (const s of [-1, 1]) trampilla(g, M, 0.6, 0.9, s * 0.45, -2.5, cub);
   faros(g, M, 1.15, 3.3, 1.22);
@@ -382,6 +463,8 @@ const k21 = (pais: string) => {
   const gl = glacis(g, 3.25, 1.3, 1.65, 1.88);
   cajaP(gl.s, M.pintura, 2.6, gl.largo * 0.8, 0.06, 0, 0.0, 0.04, 0, 0.1);
   const t = torreVCI(g, M, 'k21', {y: -0.4, z: cub, yf: 1.1, yr: -1.4, w: 1.08, h: 0.72, cuna: 0.38, largo: 3.0, r: 0.045, humos: 4});
+  bocaVCI(sub(t, 0, 1.04, 0.324), M, 3.0, 0.045);
+  for (const s of [-1, 1]) placaAdd(t, M, 0.06, 0.8, 0.4, s * 1.1, -0.2, 0.12);
   const cam = sub(t, 0, 1.0, 0.32);
   poner(cam, tuboY('ph-k21-camisa', [[0.4, 0.095], [1.75, 0.095], [1.77, 0.065]], 14), M.pavon);
   const ml = sub(t, 1.2, -0.5, 0.25);
@@ -400,14 +483,20 @@ const k21 = (pais: string) => {
 const borsuk = (pais: string) => {
   const g = new THREE.Group();
   const M = materiales(pais);
-  tren(g, M, {x: 1.42, ancho: 0.53, ruedas: Array.from({length: 6}, (_, i) => [-2.45 + i * 0.94, 0.44, 0.34] as Rueda3),
+  trenLlantas(g, M, {x: 1.42, ancho: 0.53, ruedas: Array.from({length: 6}, (_, i) => [-2.45 + i * 0.94, 0.44, 0.34] as Rueda3),
     motriz: [3.05, 0.82, 0.3], tensora: [-3.25, 0.68, 0.3], rodillos: [[-1.7, 1.02, 0.07], [0.2, 1.04, 0.07], [2.0, 1.02, 0.07]], paso: 0.15});
   const cub = cascoCadenas(g, M, 'borsuk', {yr: -3.7, yf: 3.7, cub: 2.22, anchoInf: 2.25, ancho: 3.35, zg: 1.2, yg: 1.95, nariz: 1.42});
   faldones(g, M, {x: 1.7, y0: -3.6, y1: 3.5, z0: 0.62, z1: 1.5, n: 6, pesados: 6, grueso: 0.1});
   const gl = glacis(g, 3.72, 1.42, 1.95, 2.22);
   cajaP(gl.s, M.pintura, 2.9, gl.largo * 0.85, 0.06, 0, 0.02, 0.04, 0, 0.1);
-  rejillasMotor(g, M, 2.25, 3.1, 1.95, 1.4, 1);
+  rejillaMarco(g, M, 0.9, 1.0, 0.9, 1.25, 2.22);
   escotilla(g, M, -0.8, 2.15, 2.05, 0.27, 3);
+  ganchos(g, M, 0.9, 3.74, 1.1, 1);
+  ganchos(g, M, 0.9, -3.73, 0.88, -1);
+  for (const s of [-1, 1]) {
+    escotillaR(g, M, 0.6, 0.75, s * 0.6, -2.7, 2.22);
+    cofre(g, M, 0.45, 0.32, 0.3, s * 1.2, -3.35, 2.22, true);
+  }
   puertaTrasera(g, M, -3.71, 0.62, 1.35, 1.3);
   faros(g, M, 1.25, 3.68, 1.3);
   pilotos(g, M, 1.45, -3.72, 1.95);
@@ -423,6 +512,8 @@ const borsuk = (pais: string) => {
   const c = sub(t, 0, 0.9, 0.28);
   cajaP(c, M.pintura, 0.4, 0.3, 0.3, 0, 0.05, -0.15, 0, 0.12);
   autocanon(c, M, 'borsuk', 3.1, 0.036, true);
+  bocaVCI(c, M, 3.1, 0.036);
+  placaTecho(t, M, 1.1, 0.6, 0, -0.75, 0.52);
   const sp = sub(t, -0.95, -0.2, 0.25);
   cajaP(sp, M.pintura, 0.34, 1.3, 0.4, 0, 0, 0, 0, 0.1);
   for (const dz of [0.1, 0.3]) poner(sp, cilY(0.06, 0.02, 12), M.negro, 0, 0.66, dz);
@@ -442,12 +533,16 @@ const borsuk = (pais: string) => {
 const bionix = (pais: string) => {
   const g = new THREE.Group();
   const M = materiales(pais);
-  tren(g, M, {x: 1.12, ancho: 0.46, ruedas: Array.from({length: 5}, (_, i) => [-2.15 + i * 1.03, 0.4, 0.33] as Rueda3),
+  trenLlantas(g, M, {x: 1.12, ancho: 0.46, ruedas: Array.from({length: 5}, (_, i) => [-2.15 + i * 1.03, 0.4, 0.33] as Rueda3),
     motriz: [2.7, 0.74, 0.27], tensora: [-2.95, 0.62, 0.27], rodillos: [[-1.2, 0.96, 0.07], [1.2, 0.96, 0.07]], paso: 0.15});
   const cub = cascoCadenas(g, M, 'bionix', {yr: -3.25, yf: 3.3, cub: 1.72, anchoInf: 1.8, ancho: 2.62, zg: 1.02, yg: 1.85, nariz: 1.2});
   for (const s of [-1, 1]) for (let k = 0; k < 5; k++) modulo(g, M, 0.08, 1.2, 0.62, s * 1.35, 2.5 - k * 1.25, 0.6);
-  rejillasMotor(g, M, 2.0, 2.85, 1.55, 1.2, 1);
-  escotilla(g, M, -0.6, 2.2, 1.55, 0.26, 3);
+  const gl = glacis(g, 3.34, 1.2, 1.85, 1.72);
+  rejillaMarco(gl.s, M, 0.8, 0.8, 0.6, 0.1, 0.0);
+  periscopiosFrente(gl.s, M, -0.6, -0.45, 0.02, 3);
+  escotilla(g, M, -0.6, 2.2, 1.55, 0.26, 0);
+  ganchos(g, M, 0.75, 3.35, 0.95, 1);
+  ganchos(g, M, 0.75, -3.27, 0.8, -1);
   puertaTrasera(g, M, -3.26, 0.6, 1.1, 1.0);
   for (const s of [-1, 1]) trampilla(g, M, 0.55, 0.85, s * 0.42, -2.45, cub);
   faros(g, M, 1.0, 3.28, 1.12);
@@ -455,6 +550,8 @@ const bionix = (pais: string) => {
   guardabarros(g, M, 1.12, 3.15, 1.05, 0.48, 0.38, 0.4);
   const t = torreVCI(g, M, 'bionix', {y: -0.3, z: cub, yf: 0.95, yr: -1.25, w: 0.98, h: 0.68, cuna: 0.35, largo: 2.6, r: 0.034, humos: 4});
   cesta(t, M, 1.4, 0.3, 0.25, 0, -1.4, 0.2, 51);
+  bocaVCI(sub(t, 0, 0.89, 0.306), M, 2.6, 0.034);
+  for (const s of [-1, 1]) placaAdd(t, M, 0.06, 0.7, 0.36, s * 1.0, -0.3, 0.12);
   for (const s of [-1, 1]) marca(g, pais, numero('bionix', pais), s, s * 1.4, -1.9, 1.0, 0.2);
   antena(g, M, 1.05, -2.9, cub, 2.0);
   return normalizar(g, {torre: true});
@@ -469,13 +566,19 @@ const bionix = (pais: string) => {
 const hunterAfv = (pais: string) => {
   const g = new THREE.Group();
   const M = materiales(pais);
-  tren(g, M, {x: 1.32, ancho: 0.5, ruedas: Array.from({length: 6}, (_, i) => [-2.25 + i * 0.86, 0.43, 0.33] as Rueda3),
+  trenLlantas(g, M, {x: 1.32, ancho: 0.5, ruedas: Array.from({length: 6}, (_, i) => [-2.25 + i * 0.86, 0.43, 0.33] as Rueda3),
     motriz: [2.8, 0.8, 0.29], tensora: [-2.95, 0.66, 0.29], rodillos: [[-1.5, 1.0, 0.07], [0.2, 1.02, 0.07], [1.85, 1.0, 0.07]], paso: 0.11,
     grosor: 0.07});
   const cub = cascoCadenas(g, M, 'hunterafv', {yr: -3.35, yf: 3.4, cub: 2.15, anchoInf: 2.1, ancho: 3.1, zg: 1.15, yg: 1.7, nariz: 1.42});
   for (const s of [-1, 1]) for (let k = 0; k < 5; k++) modulo(g, M, 0.1, 1.25, 0.88, s * 1.6, 2.55 - k * 1.3, 0.6);
-  rejillasMotor(g, M, 1.9, 2.75, 1.95, 1.4, 1);
-  escotilla(g, M, -0.75, 1.95, 2.0, 0.27, 3);
+  const gl = glacis(g, 3.44, 1.42, 1.7, 2.15);
+  rejillaMarco(gl.s, M, 0.95, 0.85, 0.7, 0.15, 0.0);
+  rejillaMarco(gl.s, M, 0.5, 0.35, 0.7, -0.6, 0.0);
+  periscopiosFrente(gl.s, M, -0.75, -0.55, 0.02, 3);
+  escotilla(g, M, -0.75, 1.95, 2.0, 0.27, 0);
+  ganchos(g, M, 0.85, 3.45, 1.1, 1);
+  ganchos(g, M, 0.85, -3.38, 0.86, -1);
+  for (const s of [-1, 1]) escotillaR(g, M, 0.6, 0.75, s * 0.6, -2.6, cub);
   puertaTrasera(g, M, -3.36, 0.62, 1.3, 1.3);
   faros(g, M, 1.2, 3.38, 1.32);
   pilotos(g, M, 1.4, -3.37, 1.9);
@@ -485,6 +588,8 @@ const hunterAfv = (pais: string) => {
   const c = sub(t, 0, 0.85, 0.27);
   cajaP(c, M.pintura, 0.4, 0.32, 0.3, 0, 0.05, -0.15, 0, 0.12);
   autocanon(c, M, 'ut30', 3.0, 0.036, true);
+  bocaVCI(c, M, 3.0, 0.036);
+  placaTecho(t, M, 1.0, 0.55, 0, -0.75, 0.5);
   for (const s of [-1, 1]) {
     const sp = sub(t, s * 0.95, -0.25, 0.22);
     cajaP(sp, M.pintura, 0.24, 1.3, 0.26, 0, 0, 0, 0, 0.1);
@@ -507,12 +612,19 @@ const hunterAfv = (pais: string) => {
 const ramses2 = (pais: string) => {
   const g = new THREE.Group();
   const M = materiales(pais);
-  tren(g, M, {x: 1.32, ancho: 0.58, ruedas: Array.from({length: 6}, (_, i) => [-2.25 + i * 0.84, 0.42, 0.33] as Rueda3),
+  trenLlantas(g, M, {x: 1.32, ancho: 0.58, ruedas: Array.from({length: 6}, (_, i) => [-2.25 + i * 0.84, 0.42, 0.33] as Rueda3),
     motriz: [-3.05, 0.68, 0.3], tensora: [2.9, 0.58, 0.28], rodillos: [[-1.7, 0.95, 0.075], [0.0, 0.97, 0.075], [1.7, 0.95, 0.075]],
     paso: 0.16});
   cascoSovietico(g, M, 'ramses', -3.25, 3.25, 1.4);
   faldones(g, M, {x: 1.6, y0: -3.1, y1: 3.0, z0: 0.66, z1: 1.08, n: 6, pesados: 0, fino: 0.04});
   for (const s of [-1, 1]) bidon(g, M, s * 0.55, -3.5, 1.15);
+  // Escotilla del conductor con su periscopio en el glacis, ganchos de remolque y cable en el costado.
+  const gl = glacis(g, 3.27, 0.92, 1.7, 1.4);
+  escotilla(gl.s, M, 0, -0.45, 0.0, 0.26, 0);
+  periscopiosFrente(gl.s, M, 0, -0.45, 0.02, 1);
+  ganchos(g, M, 0.75, 3.28, 0.8, 1);
+  ganchos(g, M, 0.75, -3.27, 0.7, -1);
+  cable(g, M, 1.17, -2.2, 1.2, 1.2);
   // Torre de fundición en cúpula (la del T-54).
   const t = sub(g, 0, 0.55, 1.4);
   const an = [ovalo(28, 1.05, 1.12, 1.08, 2.3), ovalo(28, 1.1, 1.18, 1.14, 2.3), ovalo(28, 1.02, 1.08, 1.1, 2.2), ovalo(28, 0.82, 0.86, 0.95, 2.1),
@@ -527,7 +639,12 @@ const ramses2 = (pais: string) => {
   escotilla(t, M, -0.42, -0.1, 0.74, 0.34, 3);
   ametralladora(t, M, -0.42, -0.2, 0.88, 0.1);
   escotilla(t, M, 0.4, -0.35, 0.72, 0.28, 0);
-  cajaP(t, M.pintura, 1.4, 0.3, 0.32, 0, -1.08, 0.2, 0, 0.12);
+  cofre(t, M, 1.4, 0.3, 0.32, 0, -1.08, 0.2, true);
+  // Asideros a los lados de la cúpula y placas de blindaje añadido en los frentes de la torre.
+  for (const s of [-1, 1]) {
+    barra(t, M.acero, V(s * 0.95, -0.4, 0.45), V(s * 0.95, 0.3, 0.45), 0.016, 5);
+    placaAdd(t, M, 0.08, 0.5, 0.3, s * 0.92, 0.55, 0.15);
+  }
   antena(t, M, -0.7, -0.75, 0.74, 2.0);
   for (const s of [-1, 1]) marca(t, pais, numero('ramses', pais), s, s * 1.1, -0.2, 0.38, 0.2);
   return normalizar(g, {torre: true});
@@ -550,20 +667,28 @@ const type16 = (pais: string) => {
   cuerpo(g, M, 'ph-type16', [{z: 0.48, yF: 2.75, yR: -2.75, w: 0.85}, {z: 1.0, yF: 3.25, yR: -3.2, w: 1.24, cf: 0.4}, {z: 1.55, yF: 3.05,
     yR: -3.2, w: 1.42, cf: 0.25}, {z: 1.85, yF: 2.0, yR: -3.15, w: 1.36, cf: 0.2}]);
   faldillas(g, M, ys, R, 1.13);
-  caja(g, M.rejilla, 0.9, 0.9, 0.02, 0.55, 2.05, 1.85);
+  rejillaMarco(g, M, 0.8, 0.8, 0.55, 2.3, 1.85);
   detallesRuedas(g, M, {yf: 3.27, yr: -3.22, zf: 1.15, zr: 1.6, w: 1.24, techo: 1.89, conductor: [-0.6, 2.2], rampa: false});
+  ctis(g, M, ys, R, 1.13, 0.36);
+  ganchos(g, M, 0.7, -3.24, 1.05, -1);
+  for (const s of [-1, 1]) {
+    cofre(g, M, 0.34, 1.0, 0.3, s * 1.05, -2.55, 1.85);
+    espejo(g, M, s, s * 1.32, 2.75, 1.75);
+  }
   caja(g, M.liso, 0.8, 0.05, 0.85, 0, -3.23, 0.85);
   const t = sub(g, 0, -0.55, 1.85);
   const base = sim([[0, 1.45], [0.35, 1.45], [1.15, 0.75], [1.28, 0.1], [1.28, -1.4], [1.15, -1.75], [0, -1.8]]);
   poner(t, loft('ph-type16-torre', [encoger(base, 0.96, 0.97), base, encoger(base, 0.86, 0.88, -1.8)], [-0.02, 0.1, 0.72]), M.pintura);
   for (const s of [-1, 1]) {
-    cajaP(t, M.pintura, 0.22, 1.5, 0.4, s * 1.36, -0.75, 0.15, 0, 0.1);
+    cofre(t, M, 0.22, 1.5, 0.4, s * 1.36, -0.75, 0.15);
+    placaAdd(t, M, 0.06, 0.7, 0.34, s * 1.27, 0.35, 0.18);
     lanzahumos(t, M, s * 1.15, 0.55, 0.52, 4, s * -0.2, s * -0.8, 0.45);
     marca(g, pais, numero('type16', pais), s, s * 1.43, -1.5, 1.3, 0.2);
   }
   const c = sub(t, 0, 1.35, 0.42);
   cajaP(c, M.pintura, 0.58, 0.42, 0.44, 0, 0.15, -0.22, 0, 0.1);
   canon(c, M, 'ph-type16', 4.75, 0.07, [1.9, 2.4], {manguito: 0.5, freno: true});
+  lumbreras(c, M, 4.75, 0.07);
   visor(t, M, 0.4, 0.42, 0.3, -0.6, 0.45, 0.7, 2);
   panoramico(t, M, 0.6, -0.35, 0.72, 0.5, 0.16);
   escotilla(t, M, 0.6, -0.95, 0.72, 0.3, 2);
@@ -587,8 +712,16 @@ const freccia = (pais: string) => {
   cuerpo(g, M, 'ph-freccia', [{z: 0.5, yF: 3.5, yR: -3.85, w: 0.88}, {z: 1.1, yF: 4.25, yR: -4.2, w: 1.28, cf: 0.45}, {z: 1.75, yF: 4.0,
     yR: -4.2, w: 1.45, cf: 0.28}, {z: 2.25, yF: 2.7, yR: -4.15, w: 1.32, cf: 0.2}]);
   faldillas(g, M, ys, R, 1.17);
-  caja(g, M.rejilla, 1.0, 1.0, 0.02, -0.6, 2.85, 2.25);
+  const glF = glacis(g, 4.0, 1.75, 2.7, 2.25);
+  rejillaMarco(glF.s, M, 0.9, 0.8, -0.6, 0.05, 0.0);
   detallesRuedas(g, M, {yf: 4.28, yr: -4.22, zf: 1.25, zr: 1.95, w: 1.28, techo: 2.29, conductor: [0.62, 2.6]});
+  ctis(g, M, ys, R, 1.17, 0.38);
+  ganchos(g, M, 0.7, -4.24, 1.15, -1);
+  for (const s of [-1, 1]) {
+    for (const y of [2.2, -1.9, -3.4]) placaAdd(g, M, 0.07, 0.9, 0.42, s * 1.47, y, 1.22);
+    espejo(g, M, s, s * 1.42, 3.4, 2.0);
+    escotillaR(g, M, 0.55, 0.7, s * 0.6, -2.3, 2.25);
+  }
   for (const s of [-1, 1]) {
     periscopios(g, M, s * 1.32, [-1.4, -2.3, -3.2], 2.2);
     for (const y of [2.15, -1.9]) caja(g, M.sombra, 0.06, 0.6, 0.35, s * 1.4, y, 0.85);
@@ -601,6 +734,7 @@ const freccia = (pais: string) => {
   const c = sub(t, 0, 0.95, 0.3);
   cajaP(c, M.pintura, 0.46, 0.32, 0.34, 0, 0.05, -0.17, 0, 0.12);
   autocanon(c, M, 'hitfist', 2.8, 0.032, true);
+  bocaVCI(c, M, 2.8, 0.032);
   for (const s of [-1, 1]) {
     const sp = sub(t, s * 1.08, -0.3, 0.3);
     cajaP(sp, M.pintura, 0.26, 1.3, 0.28, 0, 0, 0, 0, 0.1);
@@ -629,8 +763,16 @@ const vbci = (pais: string) => {
   cuerpo(g, M, 'ph-vbci', [{z: 0.5, yF: 3.2, yR: -3.45, w: 0.88}, {z: 1.05, yF: 3.8, yR: -3.8, w: 1.3, cf: 0.4}, {z: 1.85, yF: 3.6,
     yR: -3.8, w: 1.42, cf: 0.25}, {z: 2.32, yF: 2.35, yR: -3.75, w: 1.33, cf: 0.18}]);
   faldillas(g, M, ys, R, 1.15);
-  caja(g, M.rejilla, 0.9, 1.0, 0.02, 0.6, 2.4, 2.32);
+  const glV = glacis(g, 3.6, 1.85, 2.35, 2.32);
+  rejillaMarco(glV.s, M, 0.9, 0.85, 0.6, 0.0, 0.0);
   detallesRuedas(g, M, {yf: 3.83, yr: -3.83, zf: 1.2, zr: 2.0, w: 1.3, techo: 2.36, conductor: [-0.62, 2.35]});
+  ctis(g, M, ys, R, 1.15, 0.38);
+  ganchos(g, M, 0.7, -3.85, 1.15, -1);
+  for (const s of [-1, 1]) {
+    espejo(g, M, s, s * 1.4, 3.1, 2.1);
+    escotillaR(g, M, 0.55, 0.7, s * 0.6, -2.0, 2.32);
+    cofre(g, M, 0.3, 0.32, 0.28, s * 1.0, -3.55, 2.32, true);
+  }
   for (const s of [-1, 1]) {
     cajaP(g, M.pintura, 0.2, 2.3, 0.45, s * 1.48, -1.85, 1.75, 0, 0.1);
     periscopios(g, M, s * 1.33, [-1.0, -2.0, -3.0], 2.28);
@@ -644,6 +786,8 @@ const vbci = (pais: string) => {
   const c = sub(t, 0, 0.8, 0.32);
   cajaP(c, M.pintura, 0.42, 0.3, 0.32, 0, 0.05, -0.16, 0, 0.12);
   autocanon(c, M, 'm811', 2.75, 0.032, false);
+  bocaVCI(c, M, 2.75, 0.032);
+  for (const s of [-1, 1]) placaAdd(t, M, 0.05, 0.6, 0.3, s * 0.86, -0.3, 0.12);
   visor(t, M, 0.34, 0.36, 0.3, -0.42, 0.35, 0.62, 1);
   escotilla(t, M, 0.38, -0.45, 0.62, 0.28, 2);
   for (const s of [-1, 1]) lanzahumos(t, M, s * 0.78, 0.35, 0.42, 3, s * -0.2, s * -0.8, 0.45);
@@ -682,6 +826,17 @@ const griffon = (pais: string) => {
   }
   caja(g, M.rejilla, 0.7, 0.04, 0.5, 0, 3.86, 1.35);
   detallesRuedas(g, M, {yf: 3.88, yr: -3.88, zf: 1.3, zr: 2.2, w: 1.2, techo: 2.76, conductor: [-0.45, 1.9], rampa: false});
+  ctis(g, M, ys, R, 1.0, 0.4);
+  ganchos(g, M, 0.6, -3.9, 0.95, -1);
+  for (const s of [-1, 1]) {
+    faroAro(g, M, s * 0.62, 3.88, 1.55, 0.08);
+    espejo(g, M, s, s * 1.22, 2.75, 2.45);
+    peldanos(g, M, s * 1.05, -3.6, 0.95, 2, 0);
+    // Placas de blindaje añadido de la caja de tropa y la puerta lateral del jefe de pieza.
+    for (const y of [-0.5, -2.0]) placaAdd(g, M, 0.06, 1.2, 0.5, s * 1.27, y, 1.2);
+  }
+  for (const s of [-1, 1]) cofre(g, M, 0.5, 0.35, 0.3, s * 0.65, -3.5, 2.72, true);
+  rejillaMarco(g, M, 0.7, 0.6, 0.55, 1.6, 2.72);
   caja(g, M.liso, 1.1, 0.05, 1.6, 0, -3.89, 0.95);
   caja(g, M.vidrio, 0.2, 0.02, 0.14, 0.3, -3.92, 2.2);
   rws(g, M, 0.2, -0.3, 2.72, 1.0);
@@ -753,8 +908,11 @@ const bushmaster = (pais: string) => {
     caja(g, M.liso, 0.3, 1.6, 0.36, s * 1.2, -0.3, 0.98);
   }
   caja(g, M.rejilla, 1.1, 0.04, 0.32, 0, 3.6, 1.2);
-  faros(g, M, 0.9, 3.55, 1.38);
   pilotos(g, M, 1.1, -3.6, 1.6);
+  detalleMRAP(g, M, {hw: 1.24, yF: 3.57, yR: -3.6, faros: [0.88, 1.36], espejo: [2.0, 2.4], puertas: [1.75], lp: 1.0, zp0: 1.0, zp1: 2.5,
+    ganchos: [0.6, 0.95, 0.95], techo: [1.0, -3.3, 1.5, 2.6]});
+  ctis(g, M, ys, R, 0.95, 0.42);
+  for (const s of [-1, 1]) cofre(g, M, 0.32, 1.1, 0.4, s * 1.4, -1.0, 0.95);
   cajaP(g, M.pavon, 2.4, 0.2, 0.24, 0, 3.62, 0.85, 0, 0.2);
   caja(g, M.liso, 1.0, 0.05, 1.45, 0, -3.62, 1.0);
   caja(g, M.vidrio, 0.36, 0.02, 0.3, 0, -3.65, 1.95);
@@ -789,7 +947,9 @@ const hawkei = (pais: string) => {
     marca(g, pais, numero('hawkei', pais), s, s * 1.215, 0.1, 1.15, 0.18);
   }
   caja(g, M.rejilla, 1.2, 0.04, 0.3, 0, 2.89, 1.15);
-  faros(g, M, 0.9, 2.84, 1.28);
+  detalleMRAP(g, M, {hw: 1.21, yF: 2.87, yR: -2.86, faros: [0.88, 1.26], espejo: [1.3, 2.05], puertas: [1.0, -0.05], lp: 0.95, zp0: 0.95,
+    zp1: 2.2, ganchos: [0.6, 0.92, 0.95], techo: [0.9, -0.85, 0.85, 2.3]});
+  ctis(g, M, ys, R, 0.95, 0.4);
   pilotos(g, M, 1.05, -2.86, 1.25);
   cajaP(g, M.pavon, 2.4, 0.2, 0.22, 0, 2.92, 0.8, 0, 0.2);
   caja(g, M.liso, 1.0, 1.6, 0.35, 0, -1.9, 1.42);
@@ -826,6 +986,18 @@ const fahd = (pais: string) => {
   }
   caja(g, M.rejilla, 0.6, 0.6, 0.02, 0, 2.35, 1.72);
   detallesRuedas(g, M, {yf: 3.02, yr: -3.02, zf: 1.05, zr: 1.75, w: 1.18, techo: 2.12, conductor: [-0.45, 1.2], rampa: false});
+  ctis(g, M, ys, R, 0.92, 0.36);
+  ganchos(g, M, 0.55, -3.04, 0.85, -1);
+  for (const s of [-1, 1]) {
+    espejo(g, M, s, s * 1.2, 2.3, 1.85);
+    peldanos(g, M, s * 1.02, -2.7, 0.92, 1, 0);
+    // Puerta lateral con su ventanilla de tirador, bisagras y manilla; cofre de equipo.
+    caja(g, M.negro, 0.012, 0.022, 0.95, s * 1.215, 0.0, 0.98);
+    caja(g, M.negro, 0.012, 0.022, 0.95, s * 1.215, 0.9, 0.98);
+    for (const z of [1.15, 1.7]) cajaP(g, M.pavon, 0.05, 0.08, 0.12, s * 1.225, 0.88, z, 0, 0.2);
+    cofre(g, M, 0.3, 0.9, 0.35, s * 1.32, -2.0, 0.6);
+  }
+  rejillaMarco(g, M, 0.6, 0.5, 0.45, -2.3, 2.08);
   for (const s of [-1, 1]) caja(g, M.liso, 0.75, 0.05, 1.15, s * 0.42, -3.03, 0.8);
   for (const y of [-0.5, -1.7]) escotilla(g, M, 0, y, 2.08, 0.32, 0);
   antena(g, M, 0.95, -2.6, 2.08, 2.0);
