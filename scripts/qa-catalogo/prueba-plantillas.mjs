@@ -185,14 +185,12 @@ try {
       {tipo: 'alejar', desde: 15, duracion: 5, centro: [34, 48.5], zoom: 5.4, rumbo: 0},
     ]});
     const {j: km} = await llamar('medir', {puntos: [[36.23, 49.99], [37.8, 48.0]]});
-    const {j} = await llamar('frente_con_datos', {datos: 'ocupado-serie', desde: 0.5, avance: 8});
-    assert.ok(j.fechas.length >= 2, 'sin fechas del frente');
     await llamar('anadir_elementos', {elementos: [
       {tipo: 'pais', pais: 'Rusia', color: 'adversario', bando: 'Rusia', desde: 0.3},
-      {tipo: 'titulo', texto: 'El frente', subtitulo: 'DeepStateMap, fechas reales', desde: 0.6, hasta: 4.6},
+      {tipo: 'titulo', texto: 'El frente', subtitulo: 'Sin línea a ojo: solo datos con fuente', desde: 0.6, hasta: 4.6},
       {tipo: 'texto', en: [37.8, 48.9], texto: 'Donbás', tamano: 18, desde: 5.2, hasta: 10},
       {tipo: 'texto', en: [37.3, 47.4], texto: `${km.texto}: Járkov–Donetsk`, tamano: 18, desde: 10.5, hasta: 15},
-      {tipo: 'titulo', texto: 'Una línea que apenas se mueve', subtitulo: 'Fuente: DeepStateMap', desde: 15.4, hasta: 20},
+      {tipo: 'titulo', texto: 'Una línea que apenas se mueve', subtitulo: 'Fuente: Natural Earth', desde: 15.4, hasta: 20},
     ]});
     await vista('frente', [2, 8, 13, 18]);
     return revisar();

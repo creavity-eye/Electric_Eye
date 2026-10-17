@@ -152,7 +152,7 @@
     "elementos": [
      "17.0 s · fecha: 1 DIC 1991",
      "17.4 s · pais (comunista_esfera): Ucrania — Repúblicas ya independientes",
-     "18.4 s · cifra: "
+     "18.4 s · texto: Referéndum · 1 dic. 1991"
     ]
    },
    {
@@ -396,7 +396,7 @@
     "elementos": [
      "17.0 s · fecha: 1 DIC 1991",
      "17.4 s · pais (comunista_esfera): Ucrania — Repúblicas ya independientes",
-     "18.4 s · cifra: "
+     "18.4 s · texto: Referéndum · 1 dic. 1991"
     ]
    },
    {
@@ -509,7 +509,6 @@
  ],
  "hechos_inciertos": [
   "Fronteras de 1994 de historical-basemaps como fronteras de las repúblicas soviéticas de 1991: coinciden a escala mundial; bordes aproximados.",
-  "«≈ 90 %» del referéndum ucraniano del 1-12-1991: confirmar la cifra exacta (≈ 90,3 %) con la Comisión Electoral Central antes de publicar.",
   "Las repúblicas se pintan «independientes» en el plano en que se cuenta su paso, no en la fecha exacta de su declaración (casi todas la declararon entre agosto y diciembre de 1991).",
   "Coordenadas de Belavezha (Viskuli) aproximadas."
  ],
@@ -526,7 +525,7 @@
    "fuente": "Office of the Historian"
   },
   {
-   "dato": "Referéndum de Ucrania: 1-12-1991, ≈ 90 % sí",
+   "dato": "Referéndum de independencia de Ucrania: 1-12-1991",
    "fuente": "Comisión Electoral Central de Ucrania"
   },
   {

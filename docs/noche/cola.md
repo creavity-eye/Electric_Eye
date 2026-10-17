@@ -31,7 +31,7 @@ Orden = prioridad. `qa-catalogo` siempre la última.
 | `bases-militares` | Bases militares reales con fuente | 🔄 | a235e3cd07ca00569 | adelantada (sonnet) |
 | `monumentos-mas` | Un monumento 3D por cada una de las 100 ciudades | ⏳ | | MVP lunes 19-10 (tandas 7–8) |
 | `exportar-4k-reel` | 4K/60 fps y formatos de reel vertical | ⏳ | | MVP lunes 19-10 (tandas 7–8) |
-| `rutas-infra` | Rutas marítimas, oleoductos y cables submarinos | ✅ | | 91fb638 (510 cables, 1 813 ductos, 9 estrechos, buscar_infraestructura; cables CC BY-NC-SA: solo uso no comercial) |
+| `rutas-infra` | Rutas marítimas, oleoductos y cables submarinos | ✅ | | 91fb638 (510 cables, 1 813 ductos, 9 estrechos, buscar_infraestructura; cables sustituidos por OSM/ODbL en fuentes-libres) |
 | `qa-catalogo-2` | Repetir la prueba final del catálogo + README con lo nuevo | ⏳ | | siempre la última |
 
 

@@ -2,12 +2,12 @@
  "id": "ucrania-2026",
  "numero": 11,
  "titulo": "Ucrania, 2026",
- "subtitulo": "Una guerra por kilómetros",
- "tesis": "Más de cuatro años y medio después de la invasión a gran escala, la guerra se libra por kilómetros en el Donbás y por la energía en todo el país.",
+ "subtitulo": "Drones, energía y el mar Negro",
+ "tesis": "Desde la invasión a gran escala de febrero de 2022, la guerra se libra también con drones, sobre la energía y en el mar Negro.",
  "paleta": {
   "occidente_aliado": "Ucrania",
   "occidente_esfera": "Vecinos de la OTAN",
-  "adversario": "Rusia y territorio ocupado",
+  "adversario": "Rusia y territorios en disputa",
   "neutro": "Bielorrusia",
   "bloque": "Ataques e infraestructura"
  },
@@ -23,7 +23,7 @@
   "formato": "1920x1080",
   "duracion": 43,
   "inclinacion": 58,
-  "fuente": "Natural Earth · Drones: trayectorias esquemáticas · Frente: DeepStateMap",
+  "fuente": "Natural Earth · Drones: trayectorias esquemáticas · Natural Earth 10m",
   "planos": [
    {
     "n": 1,
@@ -62,8 +62,8 @@
     "desde": 6,
     "hasta": 12,
     "tipo": "deriva",
-    "cuenta": "Lo que controla Rusia, de julio de 2024 al 13 de octubre de 2026.",
-    "locucion": "Hoy controla casi una quinta parte del país, Crimea incluida.",
+    "cuenta": "Ucrania con sus fronteras reconocidas y los territorios en disputa desde 2014.",
+    "locucion": "Crimea, Donetsk y Lugansk están en disputa desde 2014; para la comunidad internacional, siguen siendo territorio de Ucrania.",
     "camara": {
      "centro": [
       36.3,
@@ -81,10 +81,8 @@
      "corte": true
     },
     "elementos": [
-     "6.3 s · fecha: ",
      "6.4 s · pais (occidente_aliado): Ucrania — Ucrania",
-     "6.4 s · frente (#A63A2B): ocupado-serie — Ocupado por Rusia",
-     "9.4 s · cifra: ",
+     "6.4 s · capa (adversario): disputados",
      "8.6 s · texto: Crimea · ocupada desde 2014"
     ]
    },
@@ -93,8 +91,8 @@
     "desde": 12,
     "hasta": 18,
     "tipo": "orbita",
-    "cuenta": "El frente del Donbás.",
-    "locucion": "En el Donbás, el frente avanza kilómetro a kilómetro.",
+    "cuenta": "El Donbás: Donetsk y Lugansk.",
+    "locucion": "En el Donbás, las regiones de Donetsk y Lugansk, la guerra empezó en 2014.",
     "camara": {
      "centro": [
       37.6,
@@ -112,9 +110,7 @@
      "corte": true
     },
     "elementos": [
-     "12.4 s · hilera (adversario): soldado [RUS]",
-     "12.8 s · hilera (occidente_aliado): soldado [UKR]",
-     "13.6 s · pin (occidente_aliado): Kramatorsk"
+     "12.6 s · texto: Donetsk y Lugansk · en disputa desde 2014"
     ]
    },
    {
@@ -123,7 +119,7 @@
     "hasta": 24,
     "tipo": "establecer",
     "cuenta": "La guerra de drones.",
-    "locucion": "Y por encima, drones: cada noche, en las dos direcciones.",
+    "locucion": "Y por encima, drones, en las dos direcciones.",
     "camara": {
      "centro": [
       36,
@@ -184,8 +180,8 @@
     "desde": 30,
     "hasta": 36,
     "tipo": "deriva",
-    "cuenta": "Mar Negro: el corredor del grano y la flota rusa replegada.",
-    "locucion": "En el mar Negro, Ucrania reabrió su corredor de exportación y la flota rusa se replegó al este.",
+    "cuenta": "Mar Negro: la salida marítima de Ucrania.",
+    "locucion": "El mar Negro es la salida marítima de Ucrania, con Novorosíisk, la base rusa, al este.",
     "camara": {
      "centro": [
       32.3,
@@ -204,7 +200,7 @@
     },
     "elementos": [
      "30.4 s · trafico: ",
-     "31.0 s · texto: Corredor del grano",
+     "31.0 s · texto: Salida marítima de Ucrania",
      "31.6 s · unidad (adversario): destructor [RUS]",
      "31.8 s · texto: Novorosíisk"
     ]
@@ -214,8 +210,8 @@
     "desde": 36,
     "hasta": 43,
     "tipo": "alejar",
-    "cuenta": "El apoyo occidental entra por Polonia.",
-    "locucion": "Y desde Polonia, la ayuda occidental que sostiene el frente.",
+    "cuenta": "Polonia, vecina de Ucrania y miembro de la OTAN.",
+    "locucion": "Al oeste, Polonia, miembro de la OTAN y vecina de Ucrania.",
     "camara": {
      "centro": [
       27,
@@ -248,7 +244,7 @@
   "formato": "1080x1920",
   "duracion": 43,
   "inclinacion": 62,
-  "fuente": "Natural Earth · Drones: esquema · Frente: DeepStateMap",
+  "fuente": "Natural Earth · Drones: esquema · Natural Earth 10m",
   "planos": [
    {
     "n": 1,
@@ -288,8 +284,8 @@
     "desde": 6,
     "hasta": 12,
     "tipo": "deriva",
-    "cuenta": "Lo que controla Rusia, de julio de 2024 al 13 de octubre de 2026.",
-    "locucion": "Hoy controla casi una quinta parte del país, Crimea incluida.",
+    "cuenta": "Ucrania con sus fronteras reconocidas y los territorios en disputa desde 2014.",
+    "locucion": "Crimea, Donetsk y Lugansk están en disputa desde 2014; para la comunidad internacional, siguen siendo territorio de Ucrania.",
     "camara": {
      "centro": [
       36.3,
@@ -307,10 +303,8 @@
      "corte": true
     },
     "elementos": [
-     "6.3 s · fecha: ",
      "6.4 s · pais (occidente_aliado): Ucrania — Ucrania",
-     "6.4 s · frente (#A63A2B): ocupado-serie — Ocupado por Rusia",
-     "9.4 s · cifra: ",
+     "6.4 s · capa (adversario): disputados",
      "8.6 s · texto: Crimea · 2014"
     ]
    },
@@ -319,8 +313,8 @@
     "desde": 12,
     "hasta": 18,
     "tipo": "orbita",
-    "cuenta": "El frente del Donbás.",
-    "locucion": "En el Donbás, el frente avanza kilómetro a kilómetro.",
+    "cuenta": "El Donbás: Donetsk y Lugansk.",
+    "locucion": "En el Donbás, las regiones de Donetsk y Lugansk, la guerra empezó en 2014.",
     "camara": {
      "centro": [
       37.6,
@@ -338,10 +332,7 @@
      "corte": true
     },
     "elementos": [
-     "12.4 s · hilera (adversario): soldado [RUS]",
-     "12.8 s · hilera (occidente_aliado): soldado [UKR]",
-     "13.6 s · pin (occidente_aliado): ",
-     "13.6 s · texto: Kramatorsk"
+     "12.6 s · texto: Donbás · 2014"
     ]
    },
    {
@@ -350,7 +341,7 @@
     "hasta": 24,
     "tipo": "establecer",
     "cuenta": "La guerra de drones.",
-    "locucion": "Y por encima, drones: cada noche, en las dos direcciones.",
+    "locucion": "Y por encima, drones, en las dos direcciones.",
     "camara": {
      "centro": [
       36,
@@ -411,8 +402,8 @@
     "desde": 30,
     "hasta": 36,
     "tipo": "deriva",
-    "cuenta": "Mar Negro: el corredor del grano y la flota rusa replegada.",
-    "locucion": "En el mar Negro, Ucrania reabrió su corredor de exportación y la flota rusa se replegó al este.",
+    "cuenta": "Mar Negro: la salida marítima de Ucrania.",
+    "locucion": "El mar Negro es la salida marítima de Ucrania, con Novorosíisk, la base rusa, al este.",
     "camara": {
      "centro": [
       35.2,
@@ -431,7 +422,7 @@
     },
     "elementos": [
      "30.4 s · trafico: ",
-     "31.0 s · texto: Corredor del grano",
+     "31.0 s · texto: Salida marítima de Ucrania",
      "31.6 s · unidad (adversario): destructor [RUS]",
      "31.8 s · texto: Novorosíisk"
     ]
@@ -441,8 +432,8 @@
     "desde": 36,
     "hasta": 43,
     "tipo": "alejar",
-    "cuenta": "El apoyo occidental entra por Polonia.",
-    "locucion": "Y desde Polonia, la ayuda occidental que sostiene el frente.",
+    "cuenta": "Polonia, vecina de Ucrania y miembro de la OTAN.",
+    "locucion": "Al oeste, Polonia, miembro de la OTAN y vecina de Ucrania.",
     "camara": {
      "centro": [
       27,
@@ -472,14 +463,13 @@
   "avisos": []
  },
  "diferencias_9x16": [
-  "Ucrania es horizontal: plano 1 centrado en Dnipró (el frente), Leópolis fuera de cuadro.",
-  "El Donbás (plano 3) encaja en vertical: las dos hileras siguen el frente real por el tercio central.",
-  "Corredor del grano: la deriva hacia el sur (200°) sigue a los barcos hasta el Bósforo."
+  "Ucrania es horizontal: plano 1 centrado en Dnipró, Leópolis fuera de cuadro.",
+  "El Donbás (plano 3) encaja en vertical con el rótulo corto «Donbás · 2014».",
+  "Mar Negro: la deriva hacia el sur (200°) sigue a los barcos hasta el Bósforo."
  ],
  "hechos_inciertos": [
-  "Territorio ocupado y línea de frente: DeepStateMap (13-10-2026). Uso informativo: DeepStateMap no publica licencia abierta.",
-  "«≈ 19,6 %» sale de dividir el área ocupada el 13-10-2026 (unos 117 000 km²) entre la de Ucrania con Crimea, medidas sobre los polígonos simplificados: aproximado (otras fuentes dan 18–20 %).",
-  "Estado de la guerra: la línea de frente del 13-10-2026 indica combates activos; revisar la locución en presente antes de publicar.",
+  "No hay línea de frente ni territorio ocupado actual: no existe un dataset con licencia libre comprobada (DeepStateMap limita el uso de sus datos), así que solo se dibujan los territorios en disputa de Natural Earth, que son los de c. 2014-2022.",
+  "Estado de la guerra: la locución habla de la guerra en presente; revisarla antes de publicar.",
   "Plano 1 (febrero de 2022): Crimea sale con Rusia (ocupada desde 2014); la parte del Donbás ocupada desde 2014 no se distingue.",
   "Rutas de drones y posición del buque ruso: esquemáticas."
  ],
@@ -488,12 +478,8 @@
  ],
  "verificacion": [
   {
-   "dato": "Territorio ocupado: 8-7-2024, 2-1-2025, 1-1-2026 y 13-10-2026",
-   "fuente": "DeepStateMap vía cyterat/deepstate-map-data (GPL-3.0)"
-  },
-  {
-   "dato": "Kramatorsk, bajo control ucraniano el 13-10-2026",
-   "fuente": "DeepStateMap"
+   "dato": "Crimea, Donetsk y Lugansk como territorios en disputa",
+   "fuente": "Natural Earth 10m, áreas en disputa (dominio público)"
   },
   {
    "dato": "Destrucción de la presa de Kajovka: 6-6-2023",

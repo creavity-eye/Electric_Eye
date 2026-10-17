@@ -1,6 +1,6 @@
 {
  "id": "corea-fuego",
- "numero": 17,
+ "numero": 16,
  "titulo": "Corea",
  "subtitulo": "Misiles al norte, carros y artillería al sur",
  "tesis": "A unos 40 km de la frontera está Seúl: el Norte la amenaza con misiles balísticos y el Sur responde con carros, artillería y defensa antiaérea propios.",
@@ -408,8 +408,7 @@
   "Hipótesis ilustrativa, no una crónica: ni el Ejército Popular de Corea ni el de la República de Corea publican sus despliegues. Todas las posiciones son esquemáticas.",
   "KN-23 y Hwasong-18: misiles balísticos norcoreanos probados en vuelo (el Hwasong-18, de combustible sólido, el 13-4-2023 según prensa internacional); las plataformas aparecen en las cercanías de Pionyang como esquema.",
   "K2, K9 y KM-SAM Cheongung: en servicio en el ejército surcoreano; se colocan junto a la frontera y Seúl solo como ilustración.",
-  "«≈ 38 km» de Seúl a la frontera y «≈ 194 km» de Seúl a Pionyang: medidos sobre Natural Earth (polígonos simplificados); la frontera es la línea de demarcación militar, no una línea recta.",
-  "«Frontera más vigilada de Asia» (título): afirmación editorial; confirmar o reformular antes de publicar."
+  "«≈ 38 km» de Seúl a la frontera y «≈ 194 km» de Seúl a Pionyang: medidos sobre Natural Earth (polígonos simplificados); la frontera es la línea de demarcación militar, no una línea recta."
  ],
  "datos_que_faltan": [
   "Línea de demarcación militar y zona desmilitarizada (DMZ) con su trazado oficial como capa."

@@ -3,10 +3,20 @@
 Electric Eye se actualiza solo (el icono hace `git pull` al abrirse). Aquí está lo que ha ido cambiando, de lo más
 reciente a lo más antiguo.
 
+## 2026-10-17 · Solo fuentes libres
+
+Regla: solo datos exactos y de uso libre (dominio público, CC0, CC BY, CC BY-SA, ODbL, GPL/MIT/OFL); fuera lo que cobra, limita el uso o no publica licencia.
+
+- **Cables submarinos**: ya no son de TeleGeography (CC BY-NC-SA, solo uso no comercial) sino de **OpenStreetMap (ODbL)**, leídos de Open Infrastructure Map con `scripts/rutas-infra/bajar-cables-osm.py`. Solo los cables con nombre en OSM y que van por el mar (≈ 180): cobertura parcial, sin propietarios ni año; no valen para contar «cuántos cruzan una zona».
+- **Frente de Ucrania**: eliminadas las series de DeepStateMap (`ocupado-serie`, `frente-2026-10-13`: sus términos limitan el uso de los datos) y la herramienta `frente_con_datos`. No existe dataset con licencia libre comprobada: los escenarios *Mundo 2026* y *Ucrania 2026* se rehacen sin línea de frente (Ucrania con sus fronteras y los territorios en disputa de Natural Earth) y se retira el escenario *El frente de Ucrania* (la galería queda en 17).
+- **Ductos**: fuera los 29 nombres deducidos por sus extremos; solo llevan nombre los que lo traen en su propia fuente (GEM/OSM); `principal` = con nombre y ≥ 800 km.
+- **Estrechos**: cifras solo de la EIA y la CIA World Factbook (dominio público), cada una con su fuente en la propiedad `fuente_cifra`; Suez, Taiwán y Gibraltar sin cifra.
+- **Escenarios**: quitadas las frases «confirmar antes de publicar» o sin fuente (90 % del referéndum ucraniano, 700 km del frente occidental, superficie del mar de China, «frontera más vigilada»…); las cifras que quedan llevan fuente (CIA, EIA, UNCTAD) o dicen «medido sobre el mapa».
+- `scripts/noche/verificar.mjs` tiene una comprobación nueva, «Licencias»: falla si el catálogo o ATRIBUCIONES.md citan NC, ND, «no comercial», «sin licencia», DeepStateMap o TeleGeography.
+
 ## 2026-10-17 · Rutas e infraestructura: cables submarinos, oleoductos, gasoductos y estrechos
 
-- **Cuatro capas nuevas** del catálogo (`anadir_capa`): `cables-submarinos` (510 sistemas, TeleGeography, abril de 2022; **uso no
-  comercial**, CC BY-NC-SA 3.0), `gasoductos` y `oleoductos` (trazados de Global Energy Monitor, CC BY 4.0; por defecto solo los
+- **Cuatro capas nuevas** del catálogo (`anadir_capa`): `cables-submarinos` (sustituidos después por los de OpenStreetMap, ODbL; ver la entrada de arriba), `gasoductos` y `oleoductos` (trazados de Global Energy Monitor, CC BY 4.0; por defecto solo los
   «principal»: Nord Stream, TurkStream, Fuerza de Siberia, TANAP, TAP, BTC, CPC, ESPO, Petroline, Trans-Alaska…, el resto como
   «red») y `estrechos` (Ormuz, Malaca, Suez, Bab el-Mandeb, Panamá, Taiwán, Gibraltar, Bósforo, Mancha). Tintas propias y luz
   que corre por las líneas. Los ductos no traen estado ni capacidad y se dice en sus notas.

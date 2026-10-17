@@ -47,12 +47,11 @@ vistas previas, la exporta en segundo plano y pasa un control de calidad al víd
   amerizaje, con **cámara de seguimiento** a la altitud del vehículo y un vídeo de 30 s ([Starship](#starship)).
 - **Ataques e interceptación**: balístico, crucero, impacto y Cúpula de Hierro con sus Tamir, con un vídeo nuevo del
   ataque de Irán a Israel renderizado por el propio motor ([Ataques e interceptación](#ataques-e-interceptación)).
-- **18 escenarios listos para abrir**, en 16:9 y 9:16, con cinco nuevos que usan piezas 3D reales de cada bando:
-  *Bloqueo de Taiwán*, *Ormuz*, *El frente de Ucrania*, *Corea* y *Mar de China Meridional* ([Galería de escenarios](#galería-de-escenarios)).
+- **17 escenarios listos para abrir**, en 16:9 y 9:16, con cuatro nuevos que usan piezas 3D reales de cada bando:
+  *Bloqueo de Taiwán*, *Ormuz*, *Corea* y *Mar de China Meridional* ([Galería de escenarios](#galería-de-escenarios)).
 - **Colores de bloque**: carmesí comunista y azul occidental, con tres tonos cada uno; China siempre en rojo y Rusia
   deja el rojo el 26-12-1991 ([Colores de bloque](#colores-de-bloque)).
-- **Épocas con fronteras históricas** (1914, 1920, 1938, 1945, 1956, 1960, 1994) con transición animada entre años, y
-  frente de Ucrania con datos de DeepStateMap.
+- **Épocas con fronteras históricas** (1914, 1920, 1938, 1945, 1956, 1960, 1994) con transición animada entre años.
 - **Foco y rótulos estables**: los nombres se deciden una vez por plano, entran y salen con fundido, quedan dentro de
   su país y fuera de la zona desenfocada; solo las capitales de la historia.
 - **Render más rápido**: el mapa se pinta una vez por fotograma (4–5 veces menos de tiempo por fotograma sin tarjeta
@@ -97,16 +96,14 @@ renderizar. Cada una trae sus fuentes y sus avisos de verificación
 <td align="center" width="33%"><img src="public/escenarios/mini/ormuz-flota-h.jpg" alt="Ormuz" width="260"><br><sub>15</sub> <b>Ormuz · <i>nuevo</i></b><br><sub>La flota, los drones y el paso del petróleo</sub></td>
 </tr>
 <tr>
-<td align="center" width="33%"><img src="public/escenarios/mini/frente-ucrania-h.jpg" alt="El frente de Ucrania" width="260"><br><sub>16</sub> <b>El frente de Ucrania · <i>nuevo</i></b><br><sub>Carros, artillería y drones en el Donbás</sub></td>
-<td align="center" width="33%"><img src="public/escenarios/mini/corea-fuego-h.jpg" alt="Corea" width="260"><br><sub>17</sub> <b>Corea · <i>nuevo</i></b><br><sub>Misiles al norte, carros y artillería al sur</sub></td>
-<td align="center" width="33%"><img src="public/escenarios/mini/mar-china-meridional-h.jpg" alt="Mar de China Meridional" width="260"><br><sub>18</sub> <b>Mar de China Meridional · <i>nuevo</i></b><br><sub>Arrecifes, bases y buques en disputa</sub></td>
+<td align="center" width="33%"><img src="public/escenarios/mini/corea-fuego-h.jpg" alt="Corea" width="260"><br><sub>16</sub> <b>Corea · <i>nuevo</i></b><br><sub>Misiles al norte, carros y artillería al sur</sub></td>
+<td align="center" width="33%"><img src="public/escenarios/mini/mar-china-meridional-h.jpg" alt="Mar de China Meridional" width="260"><br><sub>17</sub> <b>Mar de China Meridional · <i>nuevo</i></b><br><sub>Arrecifes, bases y buques en disputa</sub></td>
 </tr>
 </table>
 
 <p align="center">
 <img src="public/escenarios/mini/bloqueo-taiwan-v.jpg" alt="Bloqueo de Taiwán (9:16)" width="120">
 <img src="public/escenarios/mini/ormuz-flota-v.jpg" alt="Ormuz (9:16)" width="120">
-<img src="public/escenarios/mini/frente-ucrania-v.jpg" alt="El frente de Ucrania (9:16)" width="120">
 <img src="public/escenarios/mini/corea-fuego-v.jpg" alt="Corea (9:16)" width="120">
 <img src="public/escenarios/mini/mar-china-meridional-v.jpg" alt="Mar de China Meridional (9:16)" width="120">
 <img src="public/escenarios/mini/ucrania-2026-v.jpg" alt="Ucrania, 2026 (9:16)" width="120">
@@ -119,15 +116,13 @@ renderizar. Cada una trae sus fuentes y sus avisos de verificación
 
 ### Escenarios con piezas 3D de cada bando
 
-Cinco piezas nuevas usan el arsenal del catálogo con la **pintura de su país** (Type 055 y Fujian chinos, F-16V y Hai Kun
-taiwaneses, el enjambre de lanchas del CGRI, Leopard 2, Bradley, HIMARS y Bohdana frente a T-90M, TOS-1A, Iskander y
-Lancet, KN-23 y Hwasong-18 frente a K2, K9 y KM-SAM, FA-50 y BrahMos filipinos…). Las posiciones son esquemáticas (ningún
+Cuatro piezas nuevas usan el arsenal del catálogo con la **pintura de su país** (Type 055 y Fujian chinos, F-16V y Hai Kun
+taiwaneses, el enjambre de lanchas del CGRI, KN-23 y Hwasong-18 frente a K2, K9 y KM-SAM, FA-50 y BrahMos filipinos…). Las posiciones son esquemáticas (ningún
 ejército publica sus despliegues) y cada cifra de pantalla está medida sobre los datos del repositorio o lleva su fuente.
-Revisor sin avisos y nota de dirección 10/10 en los 36 proyectos nuevos; fotogramas revisados uno a uno en 16:9 y 9:16:
+Revisor sin avisos y nota de dirección 10/10 en los 34 proyectos nuevos; fotogramas revisados uno a uno en 16:9 y 9:16:
 
 <img src="docs/img/escenarios-muestra-bloqueo-taiwan.jpg" alt="Bloqueo de Taiwán: misiles, cerco naval, J-20 frente a F-16V, Sky Bow y Hai Kun" width="100%">
 <img src="docs/img/escenarios-muestra-ormuz-flota.jpg" alt="Ormuz: tráfico, enjambre del CGRI, Shahed y Kheibar Shekan, flota de EE. UU." width="100%">
-<img src="docs/img/escenarios-muestra-frente-ucrania.jpg" alt="El frente de Ucrania: carros, artillería, Iskander y Lancet" width="100%">
 <img src="docs/img/escenarios-muestra-corea-fuego.jpg" alt="Corea: KN-23 y Hwasong-18, K2 y K9, KM-SAM" width="100%">
 <img src="docs/img/escenarios-muestra-mar-china-meridional.jpg" alt="Mar de China Meridional: arrecifes, Type 055, FA-50 y BrahMos, Gepard y destructor" width="100%">
 
@@ -670,7 +665,7 @@ Más en [docs/AGENTES.md](docs/AGENTES.md).
 | 🧊 **Piezas en 3D** | Fichas, peanas y [274 piezas](docs/CATALOGO-3D.md) con las medidas de sus clases reales y la pintura de cada país, con luz y sombra. Los aviones, drones y misiles vuelan por su ruta orientados al rumbo. |
 | 🏙️ **Ciudades** | 100 ciudades: plano de calles 2D de OpenStreetMap, ciudad 3D con sus monumentos y kit urbano a pie de calle. |
 | 🎥 **Cámara de documental** | Planos encadenados (establecer, acercar, órbita, deriva, seguir ruta, alejar) con límites de velocidad y trayectoria continua; nunca se queda muerta. |
-| ⚔️ **Conflicto** | Países por bando, frentes que barren un país o avanzan con datos reales (DeepStateMap), territorios en disputa reales, flechas de ataque en 3D, objetivos que laten, radares, tramas de zonas en disputa o con guerrilla, foco que oscurece el resto. |
+| ⚔️ **Conflicto** | Países por bando, frentes que barren un país, territorios en disputa reales, flechas de ataque en 3D, objetivos que laten, radares, tramas de zonas en disputa o con guerrilla, foco que oscurece el resto. |
 | 🚢 **Comercio** | Tráfico marítimo: decenas de petroleros, portacontenedores y cargueros 3D circulando por un corredor, cada sentido por su lado. |
 | 📼 **Archivo y datos** | Recortes de foto en marco de televisor antiguo, papel o limpio; gráficos de barras; columnas 3D. |
 | 🎬 **Acabado** | Desenfoque de profundidad, viñeta, etalonaje cálido, resplandor en rutas, desenfoque de movimiento opcional, títulos en Oswald. |

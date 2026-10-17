@@ -65,8 +65,8 @@
     "desde": 6,
     "hasta": 11.5,
     "tipo": "orbita",
-    "cuenta": "El paso: unos 33 km en su punto más estrecho.",
-    "locucion": "En su punto más estrecho mide unos treinta y tres kilómetros, y por ahí pasa una quinta parte del petróleo del mundo.",
+    "cuenta": "El paso: ≈ 34 km (21 millas) en su punto más estrecho.",
+    "locucion": "En su punto más estrecho mide unos treinta y cuatro kilómetros, y por ahí pasa una quinta parte del petróleo del mundo.",
     "camara": {
      "centro": [
       56.4,
@@ -155,7 +155,7 @@
     "hasta": 28.5,
     "tipo": "deriva",
     "cuenta": "La respuesta: destructor Arleigh Burke y portaaviones Ford.",
-    "locucion": "Enfrente, la flota de Estados Unidos: destructores Arleigh Burke y, cuando se despliega, un portaaviones de la clase Ford.",
+    "locucion": "Enfrente, la flota de Estados Unidos, en posiciones ilustrativas: un destructor Arleigh Burke y un portaaviones de la clase Ford.",
     "camara": {
      "centro": [
       58.4,
@@ -175,7 +175,7 @@
     "elementos": [
      "23.6 s · modelo (occidente): ",
      "24.0 s · modelo (occidente): ",
-     "24.4 s · texto: Flota de EE. UU."
+     "24.4 s · texto: Flota de EE. UU. (esquema)"
     ]
    },
    {
@@ -230,7 +230,7 @@
     },
     "elementos": [
      "34.3 s · zona: ",
-     "36.0 s · titulo: 33 kilómetros de agua"
+     "36.0 s · titulo: 34 kilómetros de agua"
     ]
    }
   ],
@@ -286,8 +286,8 @@
     "desde": 6,
     "hasta": 11.5,
     "tipo": "orbita",
-    "cuenta": "El paso: unos 33 km en su punto más estrecho.",
-    "locucion": "En su punto más estrecho mide unos treinta y tres kilómetros, y por ahí pasa una quinta parte del petróleo del mundo.",
+    "cuenta": "El paso: ≈ 34 km (21 millas) en su punto más estrecho.",
+    "locucion": "En su punto más estrecho mide unos treinta y cuatro kilómetros, y por ahí pasa una quinta parte del petróleo del mundo.",
     "camara": {
      "centro": [
       56.4,
@@ -376,7 +376,7 @@
     "hasta": 28.5,
     "tipo": "deriva",
     "cuenta": "La respuesta: destructor Arleigh Burke y portaaviones Ford.",
-    "locucion": "Enfrente, la flota de Estados Unidos: destructores Arleigh Burke y, cuando se despliega, un portaaviones de la clase Ford.",
+    "locucion": "Enfrente, la flota de Estados Unidos, en posiciones ilustrativas: un destructor Arleigh Burke y un portaaviones de la clase Ford.",
     "camara": {
      "centro": [
       57.9,
@@ -451,7 +451,7 @@
     },
     "elementos": [
      "34.3 s · zona: ",
-     "36.0 s · titulo: 33 kilómetros de agua"
+     "36.0 s · titulo: 34 kilómetros de agua"
     ]
    }
   ],
@@ -462,10 +462,10 @@
   "Sin subtítulos en los títulos."
  ],
  "hechos_inciertos": [
-  "Ancho del paso: unos 33 km (21 millas) en su punto más estrecho según la EIA; las rutas de tráfico son dos carriles de unos 3 km.",
+  "Ancho del paso: 21 millas ≈ 34 km en su punto más estrecho según la EIA (https://www.eia.gov/todayinenergy/detail.php?id=32352); las rutas de tráfico son dos carriles de unos 3 km.",
   "EIA: unos 20 millones de barriles diarios por Ormuz en 2024, en torno a una quinta parte del consumo mundial de líquidos petrolíferos.",
   "Posición del enjambre del CGRI, de los lanzadores y de la flota de EE. UU.: ilustrativa. Ni Irán ni EE. UU. publican despliegues en tiempo real.",
-  "Un portaaviones clase Ford en el mar Arábigo es hipotético: los despliegues cambian; confirmar antes de publicar.",
+  "La flota de EE. UU. (destructor y portaaviones clase Ford) es ilustrativa y se rotula como esquema: no representa un despliegue real.",
   "Alcance de Shahed y Kheibar Shekan: no se dibuja ningún radio porque no hay una cifra pública fiable."
  ],
  "datos_que_faltan": [
@@ -473,7 +473,7 @@
  ],
  "verificacion": [
   {
-   "dato": "Ormuz ≈ 20 % del consumo mundial de petróleo (2024), 33 km en el punto más estrecho",
+   "dato": "Ormuz ≈ 20 % del consumo mundial de petróleo (2024), 34 km (21 millas) en el punto más estrecho",
    "fuente": "U.S. Energy Information Administration"
   },
   {

@@ -1356,7 +1356,7 @@ servidor.registerTool('anadir_capa', {
     'país que lo reclama o administra («Belice», «Guatemala» → «Belize», «Sapodilla Cayes»); con estilo {trama: true}. Para ' +
     'un reclamo es esto (o el país entero con trama), nunca una zona circular. ' +
     'Cables submarinos, oleoductos, gasoductos y estrechos (infraestructura): usa «zona» (p. ej. "mar rojo") o filtro.caja; los ductos ' +
-    'enseñan solo los «principal» salvo que pidas categorias ["red"]; los cables son de uso NO comercial (CC BY-NC-SA) y de abril de 2022. ' +
+    'enseñan solo los «principal» salvo que pidas categorias ["red"]; los cables son de OpenStreetMap (ODbL) y su cobertura es parcial. ' +
     'Color: hex o bando; vacío = el sobrio de su tipo.',
   inputSchema: {
     capa: z.string().describe('id del catálogo'), nombre: z.string().optional(), color: z.string().optional(),
@@ -1428,19 +1428,19 @@ const geometriaToca = (g, [o, s, e, n]) => {
 servidor.registerTool('buscar_infraestructura', {
   title: 'Buscar cables, oleoductos, gasoductos y estrechos',
   description: 'Busca en los datos reales de infraestructura de Electric Eye y devuelve nombres y cifras verificables: cables ' +
-    'submarinos (TeleGeography: longitud, año de entrada en servicio, propietarios, países de sus estaciones), oleoductos y ' +
+    'submarinos (OpenStreetMap: nombre y longitud medida; sin propietarios ni año; cobertura parcial), oleoductos y ' +
     'gasoductos (Global Energy Monitor: nombre, km medidos sobre el trazado, ID de proyecto) y estrechos y canales clave ' +
     '(ancho o largo). «cables submarinos del Mar Rojo» → buscar_infraestructura({tipo: "cables", zona: "mar rojo"}) y luego ' +
     'anadir_capa({capa: "cables-submarinos", zona: "mar rojo"}). Con zona (nombre o caja) da lo que cruza esa zona; con ' +
-    'buscar, por nombre, propietario o país («Egipto», «Nord Stream», «Meta»). Úsalo para dar cifras en pantalla («24 sistemas ' +
-    'cruzan el mar Rojo») con su fuente. Los cables son de abril de 2022 y de uso NO comercial (CC BY-NC-SA); los ductos no traen ' +
+    'buscar, por nombre o país («Egipto», «Nord Stream»). Úsalo para dar cifras en pantalla («≈ 1 200 km de trazado») ' +
+    'con su fuente. Los cables son de OpenStreetMap (ODbL) y están incompletos: no los cuentes como censo; los ductos no traen ' +
     'estado (operativo, cancelado…) ni capacidad: no los des por operativos sin otra fuente.',
   inputSchema: {
     tipo: z.enum(['cables', 'gasoductos', 'oleoductos', 'estrechos']),
     zona: z.string().optional().describe(`nombre de una zona (${Object.keys(ZONAS_INFRA).slice(0, 8).join(', ')}…) o «lista» para verlas todas`),
     caja: z.array(z.number()).length(4).optional().describe('[oeste, sur, este, norte]'),
     buscar: z.string().optional().describe('nombre, propietario o país (español o inglés)'),
-    categoria: z.string().optional().describe('cables: operativo | en-proyecto · ductos: principal | red · estrechos: estrecho | canal'),
+    categoria: z.string().optional().describe('ductos: principal | red · estrechos: estrecho | canal (los cables no tienen categoría)'),
     limite: z.number().int().min(1).max(100).default(30),
   },
 }, async ({tipo, zona, caja, buscar: consulta, categoria, limite}) => {
@@ -1465,13 +1465,14 @@ servidor.registerTool('buscar_infraestructura', {
     const p = f.properties;
     return {nombre: p.nombre ?? '(sin nombre en los datos)', ...(p.km != null ? {km: p.km} : {}), ...(p.listo ? {en_servicio: p.listo} : {}),
       ...(p.categoria ? {categoria: p.categoria} : {}), ...(p.paises ? {paises: p.paises} : {}), ...(p.owners ? {propietarios: p.owners} : {}),
-      ...(p.proyecto ? {proyecto_gem: p.proyecto} : {}), ...(p.nota ? {nota: p.nota} : {})};
+      ...(p.proyecto ? {proyecto_gem: p.proyecto} : {}), ...(p.nota ? {nota: p.nota} : {}), ...(p.fuente_cifra ? {fuente_cifra: p.fuente_cifra} : {}),
+      ...(p.osm ? {osm: p.osm} : {})};
   });
   const aviso = avisoLicencia(c);
   return texto({
     capa: id, ...(z ? {zona: z.nombre} : {}), ...(cajaBuscada ? {caja: cajaBuscada} : {}), encontrados: lista.length, mostrados: salida.length, resultados: salida,
     fuente: creditoCapa(c), ...(aviso ? {aviso} : {}),
-    ...(tipo === 'cables' ? {nota: 'Datos de TeleGeography de abril de 2022: «en-proyecto» es lo que estaba planificado entonces (varios ya funcionan). Los trazados son esquemáticos y un cable que cruza la zona se dibuja entero.'} : {}),
+    ...(tipo === 'cables' ? {nota: 'Datos de OpenStreetMap (ODbL): solo los cables que alguien ha trazado y nombrado, así que faltan; no sirve para contar cuántos cruzan una zona. Los trazados son aproximados y un cable que cruza la zona se dibuja entero.'} : {}),
     ...(tipo === 'gasoductos' || tipo === 'oleoductos' ? {nota: 'Global Energy Monitor: trazados sin estado ni capacidad (incluyen tramos operativos, en construcción, propuestos o cancelados). Con categoria "red" salen también los tramos sin nombre ≥ 150 km.'} : {}),
     como_usarlo: `anadir_capa({capa: "${id}"${z ? `, zona: "${z.nombre}"` : cajaBuscada ? `, filtro: {caja: [${cajaBuscada.join(', ')}]}` : ''}})`,
   });
@@ -1550,59 +1551,6 @@ servidor.registerTool('epoca', {
   await cargar(p);
   return texto({elementos: nuevos.map((e) => ({id: e.id, tipo: e.tipo, nombre: e.nombre})), fronteras: anio, fuente: p.fuente,
     ...(avisos.length ? {avisos} : {})});
-});
-
-servidor.registerTool('frente_con_datos', {
-  title: 'Frente con datos (territorio ocupado por fechas)', description: 'Territorio ocupado con datos reales que avanza de ' +
-    'una fecha a otra (lo que no cambia se queda quieto; lo ganado o perdido se funde) y su línea de frente, fina y oscura, ' +
-    'con dentado sutil hacia el otro bando. Serie disponible: "ocupado-serie" (Ucrania: 2024-07-08, 2025-01-02, 2026-01-01 ' +
-    'y 2026-10-13, de DeepStateMap; la línea del 2026-10-13 es la publicada, las demás salen del borde del territorio). ' +
-    'Por defecto pinta Ucrania con Crimea (fronteras reconocidas), añade el rótulo con la fecha que se ve, la leyenda y el ' +
-    'crédito de DeepStateMap a la línea de fuente. Uso informativo: DeepStateMap no publica licencia abierta.',
-  inputSchema: {
-    datos: z.string().default('ocupado-serie'),
-    fechas: z.array(z.string()).optional().describe('fechas AAAA-MM-DD a recorrer, en orden (por defecto, todas)'),
-    avance: z.number().min(0).default(6).describe('segundos para pasar de la primera fecha a la última'),
-    desde: z.number().default(0), hasta: z.number().nullable().optional(), fundido: z.number().min(0).optional(),
-    color: z.string().optional().describe('color del territorio ocupado (hex o bando; por defecto adversario)'),
-    opacidad: z.number().min(0).max(1).optional(),
-    linea: z.boolean().optional(), dentado: z.boolean().optional(),
-    bando: z.string().optional().describe('texto de la leyenda (por defecto "Ocupado por Rusia")'),
-    rotuloFecha: z.boolean().optional(),
-    pais: z.string().optional().describe('ISO-3 del país del frente (por defecto UKR)'),
-    pintarPais: z.boolean().optional().describe('pintar el país entero debajo (Ucrania con Crimea; por defecto sí)'),
-    colorPais: z.string().optional(), bandoPais: z.string().optional(),
-  },
-}, async (a) => {
-  const p = await proyectoActual();
-  let serie;
-  try {
-    serie = leerHistorico(`${a.datos}.geojson`);
-  } catch {
-    throw new Error(`No hay datos "${a.datos}" en public/data/historico (hay: ocupado-serie).`);
-  }
-  const disponibles = serie.features.map((f) => f.properties?.fecha).filter(Boolean).sort();
-  const fechas = (a.fechas ?? []).filter((f) => disponibles.includes(f));
-  const avisos = (a.fechas ?? []).filter((f) => !disponibles.includes(f)).map((f) => `No hay datos del ${f} (hay ${disponibles.join(', ')}).`);
-  const pais = a.pais ?? 'UKR';
-  const nuevos = [];
-  if (a.pintarPais !== false) {
-    nuevos.push({id: randomUUID().slice(0, 8), tipo: 'pais', nombre: pais === 'UKR' ? 'Ucrania (con Crimea)' : pais, iso: pais,
-      color: color(a.colorPais, BANDOS.aliado), opacidad: 1, borde: true, pulso: false, desde: a.desde, hasta: a.hasta ?? null,
-      fundido: a.fundido ?? 0.6, oculto: false, ...(pais === 'UKR' ? {dejure: true} : {}), bando: a.bandoPais ?? (pais === 'UKR' ? 'Ucrania' : undefined)});
-  }
-  nuevos.push({id: randomUUID().slice(0, 8), tipo: 'frente', nombre: `Frente (${a.datos})`, datos: a.datos,
-    ...(fechas.length ? {fechas} : {}), avance: a.avance, color: color(a.color, BANDOS.adversario), opacidad: a.opacidad ?? 1,
-    linea: a.linea !== false, dentado: a.dentado !== false, pais, bando: a.bando ?? 'Ocupado por Rusia',
-    rotuloFecha: a.rotuloFecha !== false, desde: a.desde, hasta: a.hasta ?? null, fundido: a.fundido ?? 0.6, oculto: false});
-  if (!p.elementos.some((e) => e.tipo === 'leyenda')) {
-    nuevos.push({id: randomUUID().slice(0, 8), tipo: 'leyenda', nombre: 'Leyenda', desde: a.desde, hasta: null, fundido: 0.5, oculto: false});
-  }
-  p.elementos.push(...nuevos);
-  anadirCreditos(p, [/ocupado|frente/.test(a.datos) ? `Frente: DeepStateMap (${(fechas.at(-1) ?? disponibles.at(-1) ?? '').split('-').reverse().join('-')})` : '']);
-  await cargar(p);
-  return texto({elementos: nuevos.map((e) => ({id: e.id, tipo: e.tipo, nombre: e.nombre})), fechas: fechas.length ? fechas : disponibles,
-    fuente: p.fuente, ...(avisos.length ? {avisos} : {})});
 });
 
 servidor.registerTool('ficha_lider', {

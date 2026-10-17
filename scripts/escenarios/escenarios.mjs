@@ -10,10 +10,10 @@
 //  · elemento: forma del conector + `v` (cambios en 9:16) + `solo` ('h' | 'v') + `frente` (el generador calcula
 //    hasta_fraccion para que el frente recto pase por ese punto) + `mar` (el generador comprueba que no pise tierra).
 //  · Épocas: {tipo: 'epoca', anio} y países con `epoca` y nombre de entonces (`pais: 'Imperio alemán'`); `bando` es el
-//    texto de la leyenda. Frente con datos: {tipo: 'frente', datos: 'ocupado-serie'}. Rótulo de fecha: {tipo: 'fecha'}.
+//    texto de la leyenda. Rótulo de fecha: {tipo: 'fecha'}.
 //  · {tipo: 'unidad'}: buque o avión 3D (ficha con forma 'unidad'); {tipo: 'lider'}: sin retrato de dominio público
 //    disponible sin conexión, sale como ficha de emblema con el apellido.
-//  · `inciertos`: lo que hay que confirmar antes de publicar. `verificacion`: dato y fuente donde comprobarlo.
+//  · `inciertos`: lo que depende del momento o es esquemático (nunca una cifra sin fuente). `verificacion`: dato y fuente donde comprobarlo.
 //    Ninguna cifra sin fuente: lo aproximado lo dice en pantalla («≈», «aprox.», «esquema»).
 
 const OTAN_2026 = ['USA', 'CAN', 'GBR', 'FRA', 'DEU', 'ITA', 'ESP', 'PRT', 'BEL', 'NLD', 'LUX', 'DNK', 'NOR', 'ISL', 'TUR', 'GRC',
@@ -45,9 +45,6 @@ const paralela = (linea, km) => linea.map((p, i) => {
   return [+(p[0] + ((dy / n) * d) / k).toFixed(3), +(p[1] - (dx / n) * d).toFixed(3)];
 });
 
-// Frente del Donbás el 13-10-2026 (DeepStateMap, public/data/historico/frente-2026-10-13.geojson), de Pokrovsk a Lyman.
-const FRENTE_DONBAS = [[37.1, 48.39], [37.25, 48.456], [37.437, 48.488], [37.64, 48.526], [37.782, 48.628], [37.827, 48.747],
-  [37.88, 48.839], [37.966, 48.938]];
 // Línea germano-soviética del 28-9-1939, trazada a mano y APROXIMADA (±10–15 km): Pisa, Narew hasta el Bug, Bug aguas
 // arriba hasta Krystynopol, de ahí al San y San aguas arriba hasta los Cárpatos. Lugares de paso: Nowogród, Pułtusk,
 // Serock, Brok, Drohiczyn, Brest, Włodawa, Sokal, Krystynopol, Radymno, Przemyśl, Sanok, Lesko.
@@ -65,9 +62,6 @@ const modelo = (clave, pais, en, rumbo, color, desde, hasta, {vk = 0.55, ...extr
   v: {tamano: +((extra.tamano ?? 1) * vk).toFixed(2)}, ...extra});
 /** Punto desplazado (grados) respecto de otro: para rótulos de 9:16 que no deben tapar la pieza a la que nombran. */
 const sobre = (pt, dLat, dLon = 0) => [+(pt[0] + dLon).toFixed(3), +(pt[1] + dLat).toFixed(3)];
-/** Punto del frente del Donbás (índice) desplazado `km` hacia el sureste (positivo, lado ruso) o el noroeste (negativo, lado ucraniano). */
-const lado = (i, km) => paralela(FRENTE_DONBAS, km)[i];
-
 export const ESCENARIOS = [
   // ───────────────────────────────────────────────────────────────────────────── 1
   {
@@ -78,7 +72,7 @@ export const ESCENARIOS = [
     momento: 10,
     fuente: 'Natural Earth · OTAN: nato.int',
     fuenteV: 'Natural Earth',
-    paleta: {occidente_aliado: 'OTAN (32)', occidente_esfera: 'Aliados de EE. UU. en Asia', adversario: 'Rusia e Irán; territorio ocupado de Ucrania', comunista: 'China', bloque: 'Estrechos (dianas)'},
+    paleta: {occidente_aliado: 'OTAN (32)', occidente_esfera: 'Aliados de EE. UU. en Asia', adversario: 'Rusia e Irán', comunista: 'China', bloque: 'Estrechos (dianas)'},
     planos: [
       {tipo: 'establecer', dur: 6, centro: [30, 36], zoom: 2.2, rumbo: 0, cuenta: 'Planeta: entran las rutas marítimas principales.',
         locucion: 'Más del ochenta por ciento del comercio mundial, en volumen, viaja por mar…', v: {centro: [40, 30], zoom: 1.8}},
@@ -104,9 +98,6 @@ export const ESCENARIOS = [
         v: {desde: 4.2}},
       ...paises(OTAN_2026, 'occidente_aliado', 6.3, {bando: 'OTAN (32 países)'}, 0.04),
       {tipo: 'pais', pais: 'RUS', color: 'adversario', bando: 'Rusia e Irán', desde: 7.8},
-      // Territorio de Ucrania ocupado el 13-10-2026 (DeepStateMap): del mismo color que Rusia, con su línea de frente.
-      {tipo: 'frente', datos: 'ocupado-serie', fechas: ['2026-10-13'], avance: 0, color: 'adversario', bando: 'Rusia e Irán',
-        linea: true, dentado: true, pais: 'UKR', rotuloFecha: false, desde: 8.2},
       {tipo: 'texto', en: [33.4, 43.6], texto: 'Guerra en Ucrania', tamano: 18, desde: 9.0, hasta: 12, v: {tamano: 12, en: [31.0, 48.8]}},  // en [35.5, 46.5] salía cortado por la derecha
       {tipo: 'pais', pais: 'IRN', color: 'adversario', bando: 'Rusia e Irán', desde: 12.4},
       {tipo: 'zona', en: [32.35, 30.45], estilo: 'objetivo', radioKm: 120, desde: 12.8},
@@ -131,14 +122,13 @@ export const ESCENARIOS = [
     vertical: ['Globo a zoom 1,8–2,0: en 9:16 entra medio planeta; el plano de cierre se centra en el Índico (Suez, Ormuz y Malaca).',
       'Rótulos de estrecho a 12 px y solo mientras su plano está en pantalla.', 'Título sin subtítulo; el título final sin la lista (no cabe).'],
     inciertos: [
-      'La guerra de Ucrania sigue activa según los datos: DeepStateMap publicó la línea de frente del 13-10-2026. Si hubiera alto el fuego, cambiar el rótulo «Guerra en Ucrania».',
+      'El rótulo «Guerra en Ucrania» supone que la guerra sigue activa: revisarlo antes de publicar (no hay línea de frente con licencia libre, por eso no se dibuja).',
       'Ataques hutíes en Bab el-Mandeb: activos en 2024–2025; el rótulo solo nombra el estrecho.',
-      '«Más del 80 % del comercio por mar, en volumen» (locución): cifra de la UNCTAD (Review of Maritime Transport); citar la edición del año.',
       'BRICS ampliados: pertenencia de Arabia Saudí no confirmada, por eso NO se colorean los BRICS.'],
     datos: ['La capa rutas-maritimas es un trazado de 2012 (CIA World Oceans georreferenciado): vale como contexto, no como tráfico de 2026.'],
     verificacion: [{dato: 'OTAN: 32 miembros (Suecia, 7-3-2024)', fuente: 'nato.int · Member countries'},
-      {dato: 'Población: GHS-POP R2023A, estimación 2025', fuente: 'JRC, Comisión Europea (CC BY 4.0)'},
-      {dato: 'Territorio ocupado de Ucrania al 13-10-2026', fuente: 'DeepStateMap vía cyterat/deepstate-map-data'}],
+      {dato: 'Más del 80 % del volumen del comercio internacional de mercancías va por mar', fuente: 'UNCTAD, Review of Maritime Transport 2024 (https://unctad.org/meeting/launch-review-maritime-transport-2024)'},
+      {dato: 'Población: GHS-POP R2023A, estimación 2025', fuente: 'JRC, Comisión Europea (CC BY 4.0)'}],
   },
 
   // ───────────────────────────────────────────────────────────────────────────── 2
@@ -307,7 +297,7 @@ export const ESCENARIOS = [
     fuenteV: 'Natural Earth · Petróleo: EIA (2025)',
     paleta: {adversario: 'Irán y su red de aliados', occidente_aliado: 'Israel, EE. UU. y bases del Golfo', occidente: 'EE. UU.', bloque: 'Instalaciones atacadas'},
     planos: [
-      {tipo: 'establecer', dur: 6, centro: [53.5, 31.5], zoom: 4.6, rumbo: -10, cuenta: 'Irán, el país.', locucion: 'Irán: unos noventa millones de habitantes entre dos mares.',
+      {tipo: 'establecer', dur: 6, centro: [53.5, 31.5], zoom: 4.6, rumbo: -10, cuenta: 'Irán, el país.', locucion: 'Irán: unos ochenta y nueve millones de habitantes entre dos mares.',
         v: {centro: [53, 31]}},
       // 16:9: más al norte y más abierto: Líbano y Siria caían en la franja borrosa de arriba.
       {tipo: 'deriva', dur: 7, centro: [40.8, 30.4], zoom: 4.0, rumbo: 15, direccion: 160, cuenta: 'El «eje»: Hezbolá, Siria (hasta 2024), milicias de Irak, hutíes.',
@@ -372,18 +362,18 @@ export const ESCENARIOS = [
     inciertos: ['Coordenadas de Isfahán (Centro de Tecnología Nuclear): aproximadas (±10 km). Natanz y Fordo, ±3 km.',
       'EIA: unos 20 millones de barriles diarios por Ormuz en 2024, en torno a una quinta parte del consumo mundial de líquidos petrolíferos («Amid regional conflict, the Strait of Hormuz remains critical», EIA, junio de 2025).',
       'Junio de 2025: Israel ataca desde el 13; EE. UU., el 22 (Fordo, Natanz, Isfahán); Irán contra Al Udeid el 23; alto el fuego el 24.',
-      'Población de Irán «unos noventa millones» (locución): estimación de 2024–2025, confirmar con la del año.',
       'Rutas de ataque y posición de los buques: esquemáticas.'],
     datos: ['Retratos de líderes (Jamenei) solo con licencia válida; no se incluyen.'],
     verificacion: [{dato: 'Caída de Bashar al Asad: 8-12-2024', fuente: 'prensa internacional'},
       {dato: 'Ataques de EE. UU. a Fordo, Natanz e Isfahán: 22-6-2025; respuesta iraní contra Al Udeid: 23-6-2025', fuente: 'Departamento de Defensa de EE. UU. / prensa'},
-      {dato: 'Ormuz ≈ 20 % del consumo mundial de petróleo (2024)', fuente: 'U.S. Energy Information Administration'}],
+      {dato: 'Ormuz ≈ 20 % del consumo mundial de petróleo (2024)', fuente: 'U.S. Energy Information Administration'},
+      {dato: 'Población de Irán: 89 177 357 (est. 2025)', fuente: 'CIA World Factbook (dominio público), https://www.cia.gov/the-world-factbook/countries/iran/'}],
   },
 
   // ───────────────────────────────────────────────────────────────────────────── 5
   {
-    id: 'taiwan', numero: 5, titulo: 'Taiwán', subtitulo: '130 kilómetros de agua',
-    tesis: 'Un estrecho de unos 130 km separa a Taiwán de China, y de esa franja de agua depende el equilibrio del Pacífico.',
+    id: 'taiwan', numero: 5, titulo: 'Taiwán', subtitulo: '≈ 133 km de agua',
+    tesis: 'Un estrecho de ≈ 133 km (medidos sobre el mapa, de Pingtan a Hsinchu) separa a Taiwán de China, y de esa franja de agua depende el equilibrio del Pacífico.',
     momento: 19,
     // En vertical, el rótulo automático TAIWÁN salía enorme y cruzaba las zonas de maniobras: va uno fijo y pequeño.
     opcionesV: {ocultarRotulos: ['TWN']},
@@ -391,9 +381,9 @@ export const ESCENARIOS = [
     paleta: {comunista: 'China', occidente_aliado: 'Taiwán, Japón, Filipinas', occidente: 'EE. UU.', bloque: 'Estrecho'},
     planos: [
       {tipo: 'establecer', dur: 6, centro: [120.6, 24.2], zoom: 5.5, rumbo: -10, cuenta: 'Taiwán frente a la costa de Fujian.',
-        locucion: 'Veintitrés millones de personas en una isla a la vista del continente.', v: {centro: [120.4, 24.4]}},
+        locucion: 'Más de veintitrés millones y medio de personas en una isla a la vista del continente.', v: {centro: [120.4, 24.4]}},
       {tipo: 'acercar', dur: 5, centro: [120.1, 24.9], zoom: 6.7, hasta_centro: [120.3, 24.9], zoom_final: 6.9, rumbo: 20,
-        cuenta: 'El estrecho y las islas de Kinmen y Matsu.', locucion: 'El estrecho mide unos ciento treinta kilómetros en su punto más angosto. Y Kinmen y Matsu, de Taiwán, están pegadas a China.', v: {centro: [119.4, 24.9], hasta_centro: [119.5, 24.9]}},  // con 119,7° E Kinmen salía cortado por la izquierda
+        cuenta: 'El estrecho y las islas de Kinmen y Matsu.', locucion: 'Medido sobre el mapa, el estrecho tiene unos ciento treinta y tres kilómetros de agua. Y Kinmen y Matsu, de Taiwán, están pegadas a China.', v: {centro: [119.4, 24.9], hasta_centro: [119.5, 24.9]}},  // con 119,7° E Kinmen salía cortado por la izquierda
       {tipo: 'orbita', dur: 5, centro: [121.0, 24.8], zoom: 7.6, rumbo: -15, velocidad: 0.8, cuenta: 'Hsinchu: la sede de TSMC.',
         locucion: 'En Hsinchu tiene su sede TSMC, el mayor fabricante de chips por encargo del mundo.'},
       {tipo: 'establecer', dur: 7, centro: [121.0, 23.7], zoom: 5.6, rumbo: 15, cuenta: 'Maniobras del EPL alrededor de la isla.',
@@ -406,7 +396,7 @@ export const ESCENARIOS = [
         locucion: 'Por eso este estrecho es el punto más vigilado del Pacífico.'},
     ],
     elementos: [
-      {tipo: 'titulo', texto: 'Taiwán', subtitulo: '130 kilómetros de agua', desde: 0.4, hasta: 4},
+      {tipo: 'titulo', texto: 'Taiwán', subtitulo: '≈ 133 km de agua', desde: 0.4, hasta: 4},
       {tipo: 'fecha', texto: '2026', desde: 4.2, fundido: 0.4},
       {tipo: 'leyenda', desde: 1.2},
       {tipo: 'pais', pais: 'TWN', color: 'occidente_aliado', bando: 'Taiwán y vecinos', desde: 0.8},
@@ -416,7 +406,7 @@ export const ESCENARIOS = [
       {tipo: 'texto', en: [120.95, 23.55], texto: 'TAIWÁN', tamano: 13, desde: 16.2, hasta: 29.4, solo: 'v'},
       {tipo: 'pais', pais: 'CHN', color: 'comunista', bando: 'China', desde: 1.7},
       {tipo: 'ruta', puntos: [[119.8, 25.43], [120.92, 24.8]], color: 'bloque', discontinua: true, flecha: false, forma: 'recta', trazo: 1.6, desde: 6.4, hasta: 11},
-      {tipo: 'texto', en: [120.55, 25.35], texto: '≈ 130 km', tamano: 22, desde: 7.4, hasta: 11, v: {tamano: 14}},
+      {tipo: 'texto', en: [120.55, 25.35], texto: '≈ 133 km', tamano: 22, desde: 7.4, hasta: 11, v: {tamano: 14}},
       {tipo: 'pin', en: [118.35, 24.45], texto: 'Kinmen (Taiwán)', color: 'occidente_aliado', estilo: 'punto', desde: 7.8, hasta: 11, v: {texto: 'Kinmen', en: [118.5, 24.45]}},
       {tipo: 'pin', en: [119.95, 26.16], texto: 'Matsu (Taiwán)', color: 'occidente_aliado', estilo: 'punto', desde: 8.2, hasta: 11, v: {texto: 'Matsu'}},  // entero pisaba «≈ 130 km»
       {tipo: 'emblema', icono: 'fabrica', rotulo: 'TSMC', en: [121.02, 24.78], tamano: 0.3, desde: 11.6, hasta: 16,
@@ -435,17 +425,18 @@ export const ESCENARIOS = [
       {tipo: 'ficha', en: [127.77, 26.35], icono: 'avion', color: 'occidente', bandera: 'USA', desde: 30.4},
       {tipo: 'zona', en: [120.0, 24.6], estilo: 'objetivo', radioKm: 60, desde: 35.6},
       // Cierre: el plano final no tenía nada que leer más que la diana.
-      {tipo: 'titulo', texto: 'El estrecho más vigilado', subtitulo: 'del Pacífico occidental', posicion: 'abajo', desde: 37.2, hasta: 40.9, v: {subtitulo: ''}},
+      {tipo: 'titulo', texto: 'El estrecho de Taiwán', subtitulo: 'entre la isla y China', posicion: 'abajo', desde: 37.2, hasta: 40.9, v: {subtitulo: ''}},
     ],
     vertical: ['La isla es vertical: encaja de forma natural en 9:16 (Taiwán en el tercio central y Fujian asomando a la izquierda).',
-      'Distancia del estrecho: la línea discontinua queda casi horizontal; el rótulo «≈ 130 km» encima, a 14 px.',
+      'Distancia del estrecho: la línea discontinua queda casi horizontal; el rótulo «≈ 133 km» encima, a 14 px.',
       'Las cinco zonas de maniobras en anillo caben a zoom 4,8 en vertical.'],
-    inciertos: ['Anchura mínima del estrecho: «unos 130 km» (la línea dibujada de Pingtan a la costa de Hsinchu mide 133 km).',
+    inciertos: ['Anchura del estrecho: «≈ 133 km» es la medida de la línea dibujada de Pingtan a la costa de Hsinchu sobre Natural Earth; no se afirma que sea el punto más estrecho.',
       'Zonas de maniobras y buques: esquemáticos (no son los polígonos oficiales de Joint Sword-2024A/B ni Strait Thunder-2025A). La fuente lo dice.',
-      'Yonaguni–Taiwán: unos 110 km (la línea dibujada mide 108 km).', '23 millones de habitantes (locución): confirmar con el dato oficial del año.'],
+      'Yonaguni–Taiwán: unos 110 km (la línea dibujada mide 108 km).'],
     datos: ['Polígonos oficiales de las zonas de maniobras del EPL (Mando del Teatro Oriental) como capa.'],
     verificacion: [{dato: 'Kinmen y Matsu, bajo administración de Taiwán', fuente: 'Gobierno de Taiwán'},
-      {dato: 'Sede de TSMC en el Parque Científico de Hsinchu', fuente: 'tsmc.com'}],
+      {dato: 'Sede de TSMC en el Parque Científico de Hsinchu', fuente: 'tsmc.com'},
+      {dato: 'Población de Taiwán: 23 600 776 (est. 2025)', fuente: 'CIA World Factbook (dominio público), https://www.cia.gov/the-world-factbook/countries/taiwan/'}],
   },
 
   // ───────────────────────────────────────────────────────────────────────────── 6
@@ -531,7 +522,7 @@ export const ESCENARIOS = [
   // ───────────────────────────────────────────────────────────────────────────── 7
   {
     id: 'primera-guerra-mundial', numero: 7, titulo: '1914', subtitulo: 'La guerra que nadie supo parar',
-    tesis: 'Un asesinato en Sarajevo activó dos bloques de alianzas y en cuatro meses Europa quedó partida por una línea de trincheras de unos 700 km.',
+    tesis: 'Un asesinato en Sarajevo activó dos bloques de alianzas y en cuatro meses Europa quedó partida por una línea de trincheras desde el mar del Norte hasta Suiza.',
     opciones: {archivo: 0.55},
     momento: 9,
     fuente: 'Natural Earth · Frente de 1914: trazado aproximado',
@@ -593,7 +584,6 @@ export const ESCENARIOS = [
       'Frente occidental en vertical: la línea va de norte a sur, encaja en 9:16; hileras de 20 fichas a cada lado.',
       'Convoy del Atlántico (plano 7) a zoom 2,0: Nueva York y Brest en diagonal.'],
     inciertos: ['Fronteras de 1914 de historical-basemaps (escala mundial): bordes aproximados.',
-      'Longitud del frente occidental «unos 700 km» (tesis): cifra habitual (≈ 440 millas); confirmar fuente si se locuta.',
       'Trazado del frente de finales de 1914: 12 puntos aproximados.', 'EE. UU. entró como «potencia asociada», no como miembro de la Entente; la leyenda lo simplifica.',
       'Fichas alemanas sin bandera (la actual sería anacrónica).'],
     datos: ['Banderas históricas: Imperio alemán, Austria-Hungría, Imperio otomano, Imperio ruso.'],
@@ -842,8 +832,8 @@ export const ESCENARIOS = [
 
   // ───────────────────────────────────────────────────────────────────────────── 11
   {
-    id: 'ucrania-2026', numero: 11, titulo: 'Ucrania, 2026', subtitulo: 'Una guerra por kilómetros',
-    tesis: 'Más de cuatro años y medio después de la invasión a gran escala, la guerra se libra por kilómetros en el Donbás y por la energía en todo el país.',
+    id: 'ucrania-2026', numero: 11, titulo: 'Ucrania, 2026', subtitulo: 'Drones, energía y el mar Negro',
+    tesis: 'Desde la invasión a gran escala de febrero de 2022, la guerra se libra también con drones, sobre la energía y en el mar Negro.',
     // Moscú no sale en la historia y en el plano de los drones (centro 50,4° N) quedaba cortado en el borde de arriba.
     opciones: {ocultarRotulos: ['Moscú']},
     // En 9:16 el rótulo automático «UCRANIA» caía enorme sobre el territorio ocupado y la fuente: va fijo y más arriba.
@@ -851,47 +841,38 @@ export const ESCENARIOS = [
     momento: 11,
     fuente: 'Natural Earth · Drones: trayectorias esquemáticas',
     fuenteV: 'Natural Earth · Drones: esquema',
-    paleta: {occidente_aliado: 'Ucrania', occidente_esfera: 'Vecinos de la OTAN', adversario: 'Rusia y territorio ocupado', neutro: 'Bielorrusia', bloque: 'Ataques e infraestructura'},
+    paleta: {occidente_aliado: 'Ucrania', occidente_esfera: 'Vecinos de la OTAN', adversario: 'Rusia y territorios en disputa', neutro: 'Bielorrusia', bloque: 'Ataques e infraestructura'},
     planos: [
       {tipo: 'establecer', dur: 6, centro: [33, 48.6], zoom: 4.9, rumbo: -8, cuenta: 'Ucrania frente a Rusia.', locucion: 'Febrero de 2022: Rusia lanza la invasión a gran escala.'},
-      {tipo: 'deriva', dur: 6, centro: [36.3, 47.7], zoom: 5.6, rumbo: 15, cuenta: 'Lo que controla Rusia, de julio de 2024 al 13 de octubre de 2026.',
-        locucion: 'Hoy controla casi una quinta parte del país, Crimea incluida.'},
-      {tipo: 'orbita', dur: 6, centro: [37.6, 48.6], zoom: 7.0, rumbo: -20, velocidad: 0.6, cuenta: 'El frente del Donbás.',
-        locucion: 'En el Donbás, el frente avanza kilómetro a kilómetro.'},
-      {tipo: 'establecer', dur: 6, centro: [36.0, 50.4], zoom: 6.0, rumbo: 10, cuenta: 'La guerra de drones.', locucion: 'Y por encima, drones: cada noche, en las dos direcciones.'},
+      {tipo: 'deriva', dur: 6, centro: [36.3, 47.7], zoom: 5.6, rumbo: 15, cuenta: 'Ucrania con sus fronteras reconocidas y los territorios en disputa desde 2014.',
+        locucion: 'Crimea, Donetsk y Lugansk están en disputa desde 2014; para la comunidad internacional, siguen siendo territorio de Ucrania.'},
+      {tipo: 'orbita', dur: 6, centro: [37.6, 48.6], zoom: 7.0, rumbo: -20, velocidad: 0.6, cuenta: 'El Donbás: Donetsk y Lugansk.',
+        locucion: 'En el Donbás, las regiones de Donetsk y Lugansk, la guerra empezó en 2014.'},
+      {tipo: 'establecer', dur: 6, centro: [36.0, 50.4], zoom: 6.0, rumbo: 10, cuenta: 'La guerra de drones.', locucion: 'Y por encima, drones, en las dos direcciones.'},
       {tipo: 'acercar', dur: 6, centro: [34.2, 47.3], zoom: 6.6, hasta_centro: [34.4, 47.3], zoom_final: 6.9, rumbo: -15,
         cuenta: 'Energía: la central de Zaporiyia (ocupada) y la presa de Kajovka (destruida).', locucion: 'La energía es otro frente: la mayor central nuclear de Europa, ocupada; la presa de Kajovka, destruida.',
         v: {centro: [33.9, 47.2], hasta_centro: [34.0, 47.2]}},  // 9:16: la diana de Kajovka salía cortada por la izquierda
-      {tipo: 'deriva', dur: 6, centro: [32.3, 45.0], zoom: 5.5, rumbo: 20, direccion: 200, cuenta: 'Mar Negro: el corredor del grano y la flota rusa replegada.',
-        locucion: 'En el mar Negro, Ucrania reabrió su corredor de exportación y la flota rusa se replegó al este.', v: {centro: [35.2, 45.0]}},
-      {tipo: 'alejar', dur: 6, centro: [27, 49.5], zoom: 4.6, zoom_final: 4.3, rumbo: -10, cuenta: 'El apoyo occidental entra por Polonia.',
-        locucion: 'Y desde Polonia, la ayuda occidental que sostiene el frente.'},
+      {tipo: 'deriva', dur: 6, centro: [32.3, 45.0], zoom: 5.5, rumbo: 20, direccion: 200, cuenta: 'Mar Negro: la salida marítima de Ucrania.',
+        locucion: 'El mar Negro es la salida marítima de Ucrania, con Novorosíisk, la base rusa, al este.', v: {centro: [35.2, 45.0]}},
+      {tipo: 'alejar', dur: 6, centro: [27, 49.5], zoom: 4.6, zoom_final: 4.3, rumbo: -10, cuenta: 'Polonia, vecina de Ucrania y miembro de la OTAN.',
+        locucion: 'Al oeste, Polonia, miembro de la OTAN y vecina de Ucrania.'},
     ],
     elementos: [
-      {tipo: 'titulo', texto: 'Ucrania, 2026', subtitulo: 'Una guerra por kilómetros', desde: 0.4, hasta: 4, v: {subtitulo: ''}},
+      {tipo: 'titulo', texto: 'Ucrania, 2026', subtitulo: 'Drones, energía y el mar Negro', desde: 0.4, hasta: 4, v: {subtitulo: ''}},
       {tipo: 'fecha', texto: 'FEB 2022', desde: 4.2, hasta: 6.3, fundido: 0.3},
-      // Sin texto: sigue a la fecha del frente que se ve (8 JUL 2024 → 13 OCT 2026).
-      {tipo: 'fecha', texto: '', desde: 6.3, fundido: 0.3},
       {tipo: 'leyenda', desde: 1.2},
-      // Febrero de 2022: Ucrania sin Crimea (ocupada desde 2014; Natural Earth la da a Rusia). Desde que entra el frente con
-      // datos, Ucrania con sus fronteras reconocidas y el territorio ocupado encima.
+      // Febrero de 2022: Ucrania sin Crimea (ocupada desde 2014; Natural Earth la da a Rusia). Después, Ucrania con sus fronteras
+      // reconocidas y encima los territorios en disputa de Natural Earth (dominio público; extensión de c. 2014-2022, no la línea actual).
       {tipo: 'pais', pais: 'UKR', color: 'occidente_aliado', bando: 'Ucrania', desde: 0.8, hasta: 6.4},
       // Solo 9:16: el nombre del país, fijo en el norte de Ucrania (el automático va oculto en vertical: opcionesV).
       {tipo: 'texto', en: [31.2, 50.6], texto: 'UCRANIA', tamano: 14, desde: 0.8, solo: 'v'},
       {tipo: 'pais', pais: 'UKR', dejure: true, nombre: 'Ucrania (con Crimea)', color: 'occidente_aliado', bando: 'Ucrania', desde: 6.4, fundido: 0.3},
       {tipo: 'pais', pais: 'RUS', color: 'adversario', bando: 'Rusia', desde: 1.6},
       {tipo: 'pais', pais: 'BLR', color: 'neutro', bando: 'Bielorrusia', desde: 2.2},
-      {tipo: 'frente', datos: 'ocupado-serie', avance: 4.6, color: '#A63A2B', bando: 'Ocupado por Rusia', linea: true, dentado: true, pais: 'UKR',
-        rotuloFecha: true, desde: 6.4},
-      {tipo: 'cifra', valor: 19.6, decimales: 1, prefijo: '≈ ', sufijo: ' %', etiqueta: 'del país ocupado, Crimea incluida (aprox.)', posicion: 'derecha', desde: 9.4, hasta: 12.2,
-        crece: 1.0, v: {posicion: 'centro', etiqueta: 'ocupado, con Crimea (aprox.)'}},
+      {tipo: 'capa', capa: 'disputados', nombre: 'Territorios en disputa desde 2014', filtro: {categorias: ['Crimea', "Donetsk People's Republic", "Luhansk People's Republic"]},
+        estilo: {trama: true}, color: 'adversario', desde: 6.4, fundido: 0.6},
       {tipo: 'texto', en: [35.5, 45.85], texto: 'Crimea · ocupada desde 2014', tamano: 18, desde: 8.6, hasta: 12, v: {tamano: 12, texto: 'Crimea · 2014', en: [36.1, 45.45]}},  // 16:9: más al noreste; en [34,65, 45,45] lo tapaba la leyenda
-      {tipo: 'hilera', puntos: paralela(FRENTE_DONBAS, 7), n: 10, color: 'adversario', icono: 'soldado', bandera: 'RUS', desde: 12.4, hasta: 18},
-      {tipo: 'hilera', puntos: paralela(FRENTE_DONBAS, -7), n: 10, color: 'occidente_aliado', icono: 'soldado', bandera: 'UKR', desde: 12.8, hasta: 18},
-      {tipo: 'pin', en: [37.56, 48.72], texto: 'Kramatorsk', color: 'occidente_aliado', estilo: 'punto', desde: 13.6, hasta: 18, solo: 'h'},
-      // 9:16: el rótulo bajo el punto quedaba detrás de la hilera ucraniana; va al noroeste, lejos del frente.
-      {tipo: 'pin', nombre: 'Kramatorsk', en: [37.56, 48.72], texto: '', etiqueta: 'ninguna', color: 'occidente_aliado', estilo: 'punto', desde: 13.6, hasta: 18, solo: 'v'},
-      {tipo: 'texto', en: [37.05, 49.12], texto: 'Kramatorsk', tamano: 12, desde: 13.6, hasta: 18, solo: 'v'},
+      {tipo: 'texto', en: [38.6, 48.1], texto: 'Donetsk y Lugansk · en disputa desde 2014', tamano: 16, desde: 12.6, hasta: 18, v: {tamano: 11, texto: 'Donbás · 2014', en: [38.3, 48.9]}},
       ...[[[36.6, 51.3], [36.25, 50.05]], [[37.4, 51.0], [36.5, 50.1]], [[35.6, 51.6], [34.85, 50.95]]].map((puntos, i) => ({tipo: 'ruta', puntos, color: 'adversario',
         discontinua: true, flecha: false, forma: 'arco', trazo: 2.4, movil: 'shahed', desde: +(18.4 + i * 0.35).toFixed(2), hasta: 24})),
       ...[[[35.2, 50.3], [36.6, 50.62]], [[34.9, 50.7], [36.19, 51.70]]].map((puntos, i) => ({tipo: 'ruta', puntos, color: 'occidente_aliado',
@@ -904,23 +885,21 @@ export const ESCENARIOS = [
       {tipo: 'texto', en: [33.1, 46.45], texto: 'Presa de Kajovka · 2023', tamano: 18, desde: 26.2, hasta: 30, v: {tamano: 12, texto: 'Kajovka · 2023', en: [34.25, 46.45]}},
       {tipo: 'trafico', puntos: [[30.85, 46.35], [30.75, 45.9], [30.2, 45.2], [29.7, 44.3], [29.0, 43.3], [28.9, 42.3], [29.1, 41.3]], vuelta: 26, anchoKm: 18,
         modelo: 'mixto', tamano: 0.6, desde: 30.4, hasta: 36, mar: true},
-      {tipo: 'texto', en: [31.6, 44.0], texto: 'Corredor del grano', tamano: 18, cursiva: true, desde: 31.0, hasta: 36, v: {tamano: 12, en: [32.4, 44.0]}},
+      {tipo: 'texto', en: [31.6, 44.0], texto: 'Salida marítima de Ucrania', tamano: 18, cursiva: true, desde: 31.0, hasta: 36, v: {tamano: 12, en: [32.4, 44.0]}},
       {tipo: 'unidad', icono: 'destructor', en: [37.6, 44.4], rumbo: 60, color: 'adversario', bandera: 'RUS', tamano: 0.7, desde: 31.6, hasta: 36},
       {tipo: 'texto', en: [37.9, 44.95], texto: 'Novorosíisk', tamano: 16, desde: 31.8, hasta: 36, v: {tamano: 11, en: [37.2, 44.95]}},
       ...paises(['POL', 'SVK', 'HUN', 'ROU'], 'occidente_esfera', 36.4, {opacidad: 0.55, bando: 'Vecinos de la OTAN'}, 0.15),
       {tipo: 'ficha', en: [22.02, 50.11], icono: 'avion', color: 'occidente_aliado', bandera: 'POL', desde: 37.2},
       {tipo: 'texto', en: [21.6, 50.55], texto: 'Rzeszów · nodo logístico', tamano: 16, desde: 37.4, hasta: 42, v: {tamano: 11, texto: 'Rzeszów'}},
     ],
-    vertical: ['Ucrania es horizontal: plano 1 centrado en Dnipró (el frente), Leópolis fuera de cuadro.',
-      'El Donbás (plano 3) encaja en vertical: las dos hileras siguen el frente real por el tercio central.', 'Corredor del grano: la deriva hacia el sur (200°) sigue a los barcos hasta el Bósforo.'],
-    inciertos: ['Territorio ocupado y línea de frente: DeepStateMap (13-10-2026). Uso informativo: DeepStateMap no publica licencia abierta.',
-      '«≈ 19,6 %» sale de dividir el área ocupada el 13-10-2026 (unos 117 000 km²) entre la de Ucrania con Crimea, medidas sobre los polígonos simplificados: aproximado (otras fuentes dan 18–20 %).',
-      'Estado de la guerra: la línea de frente del 13-10-2026 indica combates activos; revisar la locución en presente antes de publicar.',
+    vertical: ['Ucrania es horizontal: plano 1 centrado en Dnipró, Leópolis fuera de cuadro.',
+      'El Donbás (plano 3) encaja en vertical con el rótulo corto «Donbás · 2014».', 'Mar Negro: la deriva hacia el sur (200°) sigue a los barcos hasta el Bósforo.'],
+    inciertos: ['No hay línea de frente ni territorio ocupado actual: no existe un dataset con licencia libre comprobada (DeepStateMap limita el uso de sus datos), así que solo se dibujan los territorios en disputa de Natural Earth, que son los de c. 2014-2022.',
+      'Estado de la guerra: la locución habla de la guerra en presente; revisarla antes de publicar.',
       'Plano 1 (febrero de 2022): Crimea sale con Rusia (ocupada desde 2014); la parte del Donbás ocupada desde 2014 no se distingue.',
       'Rutas de drones y posición del buque ruso: esquemáticas.'],
     datos: ['Base de lugares con Pokrovsk, Bajmut, Avdiivka, Chasiv Yar (el buscador devuelve Pokrovsk de Yakutia).'],
-    verificacion: [{dato: 'Territorio ocupado: 8-7-2024, 2-1-2025, 1-1-2026 y 13-10-2026', fuente: 'DeepStateMap vía cyterat/deepstate-map-data (GPL-3.0)'},
-      {dato: 'Kramatorsk, bajo control ucraniano el 13-10-2026', fuente: 'DeepStateMap'},
+    verificacion: [{dato: 'Crimea, Donetsk y Lugansk como territorios en disputa', fuente: 'Natural Earth 10m, áreas en disputa (dominio público)'},
       {dato: 'Destrucción de la presa de Kajovka: 6-6-2023', fuente: 'ONU / OIEA'}, {dato: 'Central de Zaporiyia ocupada desde marzo de 2022', fuente: 'OIEA'}],
   },
 
@@ -1035,8 +1014,7 @@ export const ESCENARIOS = [
       ...paises(['Estonia', 'Letonia', 'Lituania'], 'comunista_esfera', 12.4, {epoca: 1994, bando: 'Repúblicas ya independientes'}, 0.15),
       {tipo: 'texto', en: [21.2, 57.6], texto: 'Independencia reconocida', tamano: 18, desde: 13.2, hasta: 17, v: {tamano: 12, texto: 'Independientes', en: [25.2, 57.75]}},  // en 23,8° E salía cortado por la izquierda
       ...paises(['Ucrania'], 'comunista_esfera', 17.4, {epoca: 1994, bando: 'Repúblicas ya independientes'}),
-      {tipo: 'cifra', valor: 90, prefijo: '≈ ', sufijo: ' %', etiqueta: 'votó «sí» a la independencia de Ucrania (1 dic. 1991)', posicion: 'derecha', desde: 18.4, hasta: 22.6,
-        crece: 1.0, v: {posicion: 'centro', etiqueta: 'votó por la independencia'}},
+      {tipo: 'texto', en: [31.2, 49.6], texto: 'Referéndum · 1 dic. 1991', tamano: 18, desde: 18.4, hasta: 22.6, v: {tamano: 12}},
       ...paises(['Bielorrusia'], 'comunista_esfera', 23.4, {epoca: 1994, bando: 'Repúblicas ya independientes'}),
       {tipo: 'pin', en: [23.85, 52.6], texto: 'Belavezha · 8 dic. 1991', color: 'bloque', estilo: 'pulso', desde: 23.8, hasta: 28, v: {texto: 'Belavezha'}},
       {tipo: 'texto', en: [28.6, 52.4], texto: '«La URSS deja de existir»', tamano: 20, cursiva: true, desde: 24.4, hasta: 28,
@@ -1051,13 +1029,12 @@ export const ESCENARIOS = [
     ],
     vertical: ['Plano 1: la URSS es muy ancha; en 9:16 se centra en Kazajistán y Rusia asoma por arriba.', 'Rótulos acortados («Belavezha», «Nace la CEI»).'],
     inciertos: ['Fronteras de 1994 de historical-basemaps como fronteras de las repúblicas soviéticas de 1991: coinciden a escala mundial; bordes aproximados.',
-      '«≈ 90 %» del referéndum ucraniano del 1-12-1991: confirmar la cifra exacta (≈ 90,3 %) con la Comisión Electoral Central antes de publicar.',
       'Las repúblicas se pintan «independientes» en el plano en que se cuenta su paso, no en la fecha exacta de su declaración (casi todas la declararon entre agosto y diciembre de 1991).',
       'Coordenadas de Belavezha (Viskuli) aproximadas.'],
     datos: ['Fechas de declaración de independencia de cada república para un plano por república.'],
     verificacion: [{dato: 'Golpe de agosto: 19–21-8-1991', fuente: 'Office of the Historian (history.state.gov)'},
       {dato: 'Reconocimiento soviético de la independencia báltica: 6-9-1991', fuente: 'Office of the Historian'},
-      {dato: 'Referéndum de Ucrania: 1-12-1991, ≈ 90 % sí', fuente: 'Comisión Electoral Central de Ucrania'},
+      {dato: 'Referéndum de independencia de Ucrania: 1-12-1991', fuente: 'Comisión Electoral Central de Ucrania'},
       {dato: 'Acuerdos de Belavezha: 8-12-1991', fuente: 'Texto del acuerdo (Rusia, Ucrania, Bielorrusia)'},
       {dato: 'Protocolo de Alma-Ata: 21-12-1991, once repúblicas', fuente: 'Texto del protocolo'},
       {dato: 'Disolución de la URSS: 26-12-1991', fuente: 'Declaración 142-N del Sóviet de las Repúblicas'}],
@@ -1092,8 +1069,8 @@ export const ESCENARIOS = [
     elementos: [
       {tipo: 'titulo', texto: 'Bloqueo de Taiwán', subtitulo: 'Cómo se cerraría la isla, pieza a pieza', desde: 0.4, hasta: 4, v: {subtitulo: ''}},
       {tipo: 'fecha', texto: 'ESQUEMA · 2026', desde: 4.2, fundido: 0.4},
-      {tipo: 'cifra', valor: 130, prefijo: '≈ ', sufijo: ' km', etiqueta: 'de agua en el punto más estrecho del estrecho (esquema)', posicion: 'derecha', desde: 2.4, hasta: 5.8,
-        v: {posicion: 'centro', etiqueta: 'de agua en el punto más estrecho'}},
+      {tipo: 'cifra', valor: 133, prefijo: '≈ ', sufijo: ' km', etiqueta: 'de agua de Pingtan a Hsinchu, medidos sobre el mapa', posicion: 'derecha', desde: 2.4, hasta: 5.8,
+        v: {posicion: 'centro', etiqueta: 'de agua, medidos sobre el mapa'}},
       {tipo: 'leyenda', desde: 1.2, entradas: [{color: 'comunista', texto: 'China: piezas del cerco (esquema)'}, {color: 'occidente_aliado', texto: 'Taiwán y su defensa'}]},
       {tipo: 'pais', pais: 'TWN', color: 'occidente_aliado', bando: 'Taiwán y su defensa', desde: 0.8},
       {tipo: 'texto', en: [121.0, 23.7], texto: 'TAIWÁN', tamano: 20, desde: 1.2, hasta: 6, v: {tamano: 13}},
@@ -1146,7 +1123,7 @@ export const ESCENARIOS = [
       'Hai Kun: primer submarino taiwanés de construcción propia, en pruebas de mar desde 2025 y sin entrega confirmada a la Armada; posición ilustrativa en el sur.',
       'Sky Bow III (Tien Kung III): baterías en posiciones esquemáticas (las reales no son públicas). F-16V: base de Chiayi.',
       'Trayectorias de los J-20 y los F-16V, y zonas del cerco: esquemáticas.',
-      '«≈ 130 km»: anchura del estrecho en su punto más estrecho (la galería mide 133 km entre Pingtan y Hsinchu). «≈ 880 km de costa»: perímetro del polígono simplificado de Natural Earth; la costa real es mayor.'],
+      '«≈ 133 km»: distancia medida sobre Natural Earth entre Pingtan y Hsinchu (no se afirma que sea el punto más estrecho). «≈ 880 km de costa»: perímetro del polígono simplificado de Natural Earth; la costa real es mayor.'],
     datos: ['Polígonos oficiales de zonas de maniobras del EPL (Mando del Teatro Oriental) como capa.'],
     verificacion: [{dato: 'Fujian (Type 003) en servicio en noviembre de 2025', fuente: 'Ministerio de Defensa de China / prensa internacional'},
       {dato: 'DF-17 en servicio desde 2020', fuente: 'Departamento de Defensa de EE. UU., China Military Power Report'},
@@ -1166,14 +1143,14 @@ export const ESCENARIOS = [
     planos: [
       {tipo: 'establecer', dur: 6, centro: [54.6, 26.4], zoom: 5.4, rumbo: -10, cuenta: 'El Golfo Pérsico y el estrecho de Ormuz.',
         locucion: 'Ormuz: la única salida marítima del golfo Pérsico.', v: {centro: [55.8, 26.4], zoom: 4.8}},
-      {tipo: 'orbita', dur: 5.5, centro: [56.4, 26.5], zoom: 7.4, rumbo: -20, velocidad: 0.5, cuenta: 'El paso: unos 33 km en su punto más estrecho.',
-        locucion: 'En su punto más estrecho mide unos treinta y tres kilómetros, y por ahí pasa una quinta parte del petróleo del mundo.', v: {zoom: 6.5}},
+      {tipo: 'orbita', dur: 5.5, centro: [56.4, 26.5], zoom: 7.4, rumbo: -20, velocidad: 0.5, cuenta: 'El paso: ≈ 34 km (21 millas) en su punto más estrecho.',
+        locucion: 'En su punto más estrecho mide unos treinta y cuatro kilómetros, y por ahí pasa una quinta parte del petróleo del mundo.', v: {zoom: 6.5}},
       {tipo: 'acercar', dur: 5.5, centro: [56.0, 26.5], zoom: 7.0, hasta_centro: [56.3, 26.6], zoom_final: 7.4, rumbo: 15, cuenta: 'El CGRI: el enjambre de lanchas rápidas.',
         locucion: 'La Guardia Revolucionaria patrulla el paso con enjambres de lanchas rápidas, baratas y difíciles de seguir.', v: {zoom: 6.4, zoom_final: 6.7}},
       {tipo: 'establecer', dur: 5.5, centro: [56.9, 26.7], zoom: 7.0, rumbo: -15, cuenta: 'Shahed y Kheibar Shekan desde la costa iraní.',
         locucion: 'Y desde la costa, drones Shahed y misiles balísticos Kheibar Shekan, con el alcance del golfo entero.', v: {zoom: 6.2}},
       {tipo: 'deriva', dur: 6, centro: [58.4, 25.0], zoom: 6.6, rumbo: 15, direccion: 160, cuenta: 'La respuesta: destructor Arleigh Burke y portaaviones Ford.',
-        locucion: 'Enfrente, la flota de Estados Unidos: destructores Arleigh Burke y, cuando se despliega, un portaaviones de la clase Ford.', v: {centro: [57.9, 25.0], zoom: 5.8}},
+        locucion: 'Enfrente, la flota de Estados Unidos, en posiciones ilustrativas: un destructor Arleigh Burke y un portaaviones de la clase Ford.', v: {centro: [57.9, 25.0], zoom: 5.8}},
       {tipo: 'acercar', dur: 5.5, centro: [55.0, 26.3], zoom: 5.6, hasta_centro: [56.0, 26.4], zoom_final: 5.9, rumbo: -10, cuenta: 'Lo que se juega: el tráfico de petroleros.',
         locucion: 'Cada petrolero que cruza depende de que este equilibrio de fuerzas se mantenga.', v: {zoom: 5.0, zoom_final: 5.3}},
       {tipo: 'alejar', dur: 6, centro: [55.5, 25.8], zoom: 5.0, zoom_final: 4.7, rumbo: 5, cuenta: 'Cierre.',
@@ -1207,109 +1184,27 @@ export const ESCENARIOS = [
       // Plano 5 · la flota de EE. UU. (posiciones ilustrativas).
       modelo('arleigh-burke-iii', 'USA', [57.65, 25.4], 300, 'occidente', 23.6, 28.5, {tamano: 2.0, vk: 0.75}),
       modelo('ford', 'USA', [58.95, 24.35], 320, 'occidente', 24.0, 28.5, {tamano: 1.8, vk: 0.75}),
-      {tipo: 'texto', en: [60.0, 25.0], texto: 'Flota de EE. UU.', tamano: 18, cursiva: true, desde: 24.4, hasta: 28.5, v: {tamano: 12, texto: 'EE. UU.', en: [58.9, 23.85]}},
+      {tipo: 'texto', en: [60.0, 25.0], texto: 'Flota de EE. UU. (esquema)', tamano: 18, cursiva: true, desde: 24.4, hasta: 28.5, v: {tamano: 12, texto: 'EE. UU.', en: [58.9, 23.85]}},
       // Plano 6 · lo que se juega.
       {tipo: 'texto', en: [53.4, 26.75], texto: 'Tráfico de petroleros', tamano: 16, cursiva: true, desde: 29.2, hasta: 34, v: {tamano: 11, en: [54.4, 26.6]}},
       {tipo: 'zona', en: [56.3, 26.6], estilo: 'objetivo', radioKm: 40, desde: 34.3},
-      {tipo: 'titulo', texto: '33 kilómetros de agua', subtitulo: 'Una quinta parte del petróleo del mundo', posicion: 'abajo', desde: 36.0, hasta: 39.8, v: {subtitulo: ''}},
+      {tipo: 'titulo', texto: '34 kilómetros de agua', subtitulo: 'Una quinta parte del petróleo del mundo', posicion: 'abajo', desde: 36.0, hasta: 39.8, v: {subtitulo: ''}},
     ],
     vertical: ['El golfo se ve en vertical con Ormuz en el centro; rótulos acortados a 11–12 px.', 'Sin subtítulos en los títulos.'],
     inciertos: [
-      'Ancho del paso: unos 33 km (21 millas) en su punto más estrecho según la EIA; las rutas de tráfico son dos carriles de unos 3 km.',
+      'Ancho del paso: 21 millas ≈ 34 km en su punto más estrecho según la EIA (https://www.eia.gov/todayinenergy/detail.php?id=32352); las rutas de tráfico son dos carriles de unos 3 km.',
       'EIA: unos 20 millones de barriles diarios por Ormuz en 2024, en torno a una quinta parte del consumo mundial de líquidos petrolíferos.',
       'Posición del enjambre del CGRI, de los lanzadores y de la flota de EE. UU.: ilustrativa. Ni Irán ni EE. UU. publican despliegues en tiempo real.',
-      'Un portaaviones clase Ford en el mar Arábigo es hipotético: los despliegues cambian; confirmar antes de publicar.',
+      'La flota de EE. UU. (destructor y portaaviones clase Ford) es ilustrativa y se rotula como esquema: no representa un despliegue real.',
       'Alcance de Shahed y Kheibar Shekan: no se dibuja ningún radio porque no hay una cifra pública fiable.'],
     datos: ['Posición real de buques en tiempo real (AIS) como capa.'],
-    verificacion: [{dato: 'Ormuz ≈ 20 % del consumo mundial de petróleo (2024), 33 km en el punto más estrecho', fuente: 'U.S. Energy Information Administration'},
+    verificacion: [{dato: 'Ormuz ≈ 20 % del consumo mundial de petróleo (2024), 34 km (21 millas) en el punto más estrecho', fuente: 'U.S. Energy Information Administration'},
       {dato: 'Quinta Flota de EE. UU. con base en Baréin', fuente: 'U.S. Naval Forces Central Command'}],
   },
 
   // ───────────────────────────────────────────────────────────────────────────── 16
   {
-    id: 'frente-ucrania', numero: 16, titulo: 'El frente de Ucrania', subtitulo: 'Carros, artillería y drones en el Donbás',
-    tesis: 'En el Donbás, a octubre de 2026, el frente se sostiene con carros y artillería occidentales de un lado, y con carros rusos, lanzacohetes y drones merodeadores del otro.',
-    momento: 9,
-    opciones: {ocultarRotulos: ['Moscú']},
-    opcionesV: {ocultarRotulos: ['Moscú', 'UKR']},
-    fuente: 'Natural Earth · Frente: DeepStateMap (13-10-2026) · Piezas y posiciones: esquema',
-    fuenteV: 'Natural Earth · Piezas: esquema',
-    paleta: {occidente_aliado: 'Ucrania', adversario: 'Rusia y territorio ocupado', bloque: 'Objetivos'},
-    planos: [
-      {tipo: 'establecer', dur: 6, centro: [36.6, 48.6], zoom: 5.6, rumbo: -8, cuenta: 'Ucrania, Rusia y la línea del frente.',
-        locucion: 'A mediados de octubre de 2026 la guerra se decide en el este, a lo largo de unos mil trescientos kilómetros de frente.', v: {centro: [36.8, 48.5]}},
-      {tipo: 'acercar', dur: 5.5, centro: [37.4, 48.65], zoom: 7.6, hasta_centro: [37.6, 48.6], zoom_final: 8.0, rumbo: -20,
-        cuenta: 'Carros: Leopard 2 y Bradley frente a T-90M.', locucion: 'Del lado ucraniano, carros Leopard y vehículos Bradley. Del ruso, los T-90M.',
-        v: {zoom: 7.0, zoom_final: 7.4}},
-      {tipo: 'orbita', dur: 5.5, centro: [37.5, 48.55], zoom: 7.4, rumbo: 10, velocidad: 0.5, cuenta: 'Artillería: HIMARS y Bohdana frente a TOS-1A.',
-        locucion: 'Detrás de los carros, la artillería: HIMARS y Bohdana contra los lanzacohetes termobáricos TOS-1A.', v: {zoom: 6.6}},
-      {tipo: 'establecer', dur: 5.5, centro: [37.8, 48.4], zoom: 7.0, rumbo: -15, cuenta: 'Iskander y drones Lancet.',
-        locucion: 'Y de largo alcance, los misiles Iskander y los drones Lancet que persiguen a la artillería.', v: {zoom: 6.3}},
-      {tipo: 'deriva', dur: 6, centro: [37.0, 49.15], zoom: 7.0, rumbo: 15, direccion: 160, cuenta: 'La línea de frente, kilómetro a kilómetro.',
-        locucion: 'Una línea que se mueve por kilómetros, no por provincias.', v: {centro: [37.3, 48.85], zoom: 6.4}},
-      {tipo: 'alejar', dur: 6, centro: [35.5, 48.3], zoom: 5.4, zoom_final: 5.0, rumbo: -5, cuenta: 'Cierre.',
-        locucion: 'Cada pieza de esta guerra se ve en el mapa; ninguna decide sola dónde queda el frente.', v: {zoom: 4.7, zoom_final: 4.4}},
-    ],
-    elementos: [
-      {tipo: 'titulo', texto: 'El frente de Ucrania', subtitulo: 'Carros, artillería y drones en el Donbás', desde: 0.4, hasta: 4, v: {subtitulo: ''}},
-      {tipo: 'leyenda', desde: 1.2},
-      {tipo: 'pais', pais: 'UKR', color: 'occidente_aliado', bando: 'Ucrania', desde: 0.8},
-      {tipo: 'texto', en: [35.6, 50.0], texto: 'UCRANIA', tamano: 14, desde: 0.8, hasta: 6, solo: 'v'},
-      {tipo: 'pais', pais: 'RUS', color: 'adversario', bando: 'Rusia y territorio ocupado', desde: 1.6},
-      {tipo: 'frente', datos: 'ocupado-serie', fechas: ['2026-10-13'], avance: 0, color: 'adversario', bando: 'Rusia y territorio ocupado',
-        linea: true, dentado: true, pais: 'UKR', rotuloFecha: true, desde: 2.4},
-      // Plano 2 · carros. Lado ucraniano = noroeste de la línea (negativo); ruso = sureste (positivo).
-      modelo('leopard-2a7', 'UKR', lado(1, -15), 135, 'occidente_aliado', 6.4, 11.5, {tamano: 1.9, vk: 0.65}),
-      modelo('m2-bradley', 'UKR', lado(3, -15), 135, 'occidente_aliado', 6.7, 11.5, {tamano: 1.9, vk: 0.65}),
-      modelo('t-90m', 'RUS', lado(2, 15), 315, 'adversario', 7.0, 11.5, {tamano: 1.9, vk: 0.65}),
-      {tipo: 'texto', en: [37.3, 48.88], texto: 'Leopard 2 · Bradley', tamano: 16, desde: 7.2, hasta: 11.5, solo: 'h'},
-      {tipo: 'texto', en: sobre(lado(1, -15), 0.3, -0.2), texto: 'Leopard 2', tamano: 11, desde: 7.2, hasta: 11.5, solo: 'v'},
-      {tipo: 'texto', en: sobre(lado(3, -15), 0.3, 0.12), texto: 'Bradley', tamano: 11, desde: 7.4, hasta: 11.5, solo: 'v'},
-      {tipo: 'texto', en: [37.8, 48.28], texto: 'T-90M', tamano: 16, desde: 7.6, hasta: 11.5, v: {tamano: 11, en: sobre(lado(2, 15), -0.12, 0.28)}},
-      // Plano 3 · artillería.
-      modelo('himars', 'UKR', lado(2, -32), 135, 'occidente_aliado', 12.0, 17, {tamano: 1.9, v: {tamano: 1.2, en: lado(1, -36)}}),
-      modelo('bohdana', 'UKR', lado(4, -20), 135, 'occidente_aliado', 12.3, 17, {tamano: 1.9, vk: 0.65}),
-      modelo('tos-1a', 'RUS', lado(3, 16), 315, 'adversario', 12.6, 17, {tamano: 1.9, v: {tamano: 1.2, en: lado(4, 20)}}),
-      {tipo: 'texto', en: [37.15, 48.98], texto: 'HIMARS · Bohdana', tamano: 16, desde: 12.8, hasta: 17, solo: 'h'},
-      {tipo: 'texto', en: sobre(lado(1, -36), 0.4, -0.1), texto: 'HIMARS', tamano: 11, desde: 12.8, hasta: 17, solo: 'v'},
-      {tipo: 'texto', en: sobre(lado(4, -20), -0.3, -0.15), texto: 'Bohdana', tamano: 11, desde: 13.0, hasta: 17, solo: 'v'},
-      {tipo: 'texto', en: [38.2, 48.3], texto: 'TOS-1A', tamano: 16, desde: 13.2, hasta: 17, v: {tamano: 11, en: sobre(lado(4, 20), -0.4, -0.2)}},
-      // Plano 4 · largo alcance (esquemas).
-      modelo('iskander', 'RUS', [37.8, 48.15], 300, 'adversario', 17.8, 22.5, {tamano: 1.8, vk: 0.65}),
-      {tipo: 'ruta', puntos: [lado(3, 22), lado(2, -32)], color: 'adversario', discontinua: true, flecha: false, forma: 'arco', trazo: 2.4, movil: 'lancet', paisMovil: 'RUS',
-        tamanoMovil: 3, v: {tamanoMovil: 1.65}, desde: 18.0, hasta: 22.5},
-      {tipo: 'ruta', puntos: [lado(4, 22), lado(4, -20)], color: 'adversario', discontinua: true, flecha: false, forma: 'arco', trazo: 2.4, movil: 'lancet', paisMovil: 'RUS',
-        tamanoMovil: 3, v: {tamanoMovil: 1.65}, desde: 18.6, hasta: 22.5},
-      {tipo: 'texto', en: [38.3, 48.05], texto: 'Iskander', tamano: 16, desde: 18.4, hasta: 22.5, v: {tamano: 11, en: sobre([37.8, 48.15], -0.32, 0.05)}},
-      {tipo: 'texto', en: [36.7, 48.85], texto: 'Lancet', tamano: 16, desde: 18.8, hasta: 22.5, v: {tamano: 11, en: [37.4, 48.82]}},
-      // Plano 5 · la línea.
-      {tipo: 'cifra', valor: 116, prefijo: '≈ ', sufijo: ' mil km²', etiqueta: 'ocupados al 13-10-2026 (DeepStateMap)', posicion: 'derecha', desde: 29.2, hasta: 33.8,
-        v: {posicion: 'centro', etiqueta: 'ocupados al 13-10-2026'}},
-      {tipo: 'cifra', valor: 1300, prefijo: '≈ ', sufijo: ' km', etiqueta: 'de línea de frente (DeepStateMap, 13-10-2026)', posicion: 'derecha', desde: 2.8, hasta: 5.8,
-        v: {posicion: 'centro', etiqueta: 'de línea de frente (DeepStateMap)'}},
-      {tipo: 'hilera', puntos: paralela(FRENTE_DONBAS, 11), n: 9, color: 'adversario', icono: 'soldado', bandera: 'RUS', desde: 23.6, hasta: 28.5},
-      {tipo: 'hilera', puntos: paralela(FRENTE_DONBAS, -11), n: 9, color: 'occidente_aliado', icono: 'soldado', bandera: 'UKR', desde: 24.0, hasta: 28.5},
-      {tipo: 'pin', en: [37.56, 48.72], texto: 'Kramatorsk', color: 'occidente_aliado', estilo: 'punto', desde: 24.4, hasta: 28.5, solo: 'h'},
-      {tipo: 'zona', en: [37.56, 48.72], estilo: 'objetivo', radioKm: 22, desde: 28.6, hasta: 34.4},
-      {tipo: 'texto', en: [39.2, 48.2], texto: 'Donbás', tamano: 20, desde: 28.9, hasta: 34.4, v: {tamano: 13, en: [38.3, 48.2]}},
-      {tipo: 'titulo', texto: 'Kilómetro a kilómetro', subtitulo: 'El frente del Donbás, octubre de 2026', posicion: 'abajo', desde: 30.6, hasta: 34.2, v: {subtitulo: ''}},
-    ],
-    vertical: ['El Donbás es compacto: el frente cruza el tercio central en diagonal.', 'Rótulos a 11 px; sin subtítulos.'],
-    inciertos: [
-      'Línea de frente y territorio ocupado: DeepStateMap (13-10-2026), uso informativo.',
-      'Posiciones de carros, artillería y lanzadores: esquemáticas (a unos 9–22 km de la línea); no son despliegues reales.',
-      'Leopard 2: Ucrania opera Leopard 2A4, 2A5 y 2A6; la pieza 3D del catálogo es la 2A7, de la misma familia. HIMARS, Bradley y Bohdana: en servicio en Ucrania.',
-      'T-90M, TOS-1A, Iskander-M y Lancet: en servicio en Rusia y usados en la guerra; trayectorias de los Lancet y alcance de los Iskander, esquemáticos.',
-      'Estado de la guerra: la línea del 13-10-2026 indica combates activos; revisar la locución en presente antes de publicar.',
-      'Longitud del frente: ≈ 1 300 km, medida sobre la línea de DeepStateMap del 13-10-2026 (el archivo da 1 292 km); varía cada día.'],
-    datos: ['Base de lugares del Donbás con Pokrovsk, Kostiantynivka y Chasiv Yar.'],
-    verificacion: [{dato: 'Territorio ocupado: 13-10-2026', fuente: 'DeepStateMap vía cyterat/deepstate-map-data (GPL-3.0)'},
-      {dato: 'HIMARS, Bradley, Bohdana y Leopard 2 en servicio en Ucrania', fuente: 'Oryx / Ministerio de Defensa de Ucrania'},
-      {dato: 'T-90M, TOS-1A, Iskander-M y Lancet en uso por Rusia', fuente: 'Oryx / Ministerio de Defensa de Rusia'}],
-  },
-  // ───────────────────────────────────────────────────────────────────────────── 17
-  {
-    id: 'corea-fuego', numero: 17, titulo: 'Corea', subtitulo: 'Misiles al norte, carros y artillería al sur',
+    id: 'corea-fuego', numero: 16, titulo: 'Corea', subtitulo: 'Misiles al norte, carros y artillería al sur',
     tesis: 'A unos 40 km de la frontera está Seúl: el Norte la amenaza con misiles balísticos y el Sur responde con carros, artillería y defensa antiaérea propios.',
     momento: 9,
     fuente: 'Natural Earth · Piezas y posiciones: esquema (no son despliegues reales)',
@@ -1364,7 +1259,7 @@ export const ESCENARIOS = [
       {tipo: 'pin', nombre: 'Seúl', en: [126.98, 37.57], texto: '', etiqueta: 'ninguna', color: 'occidente_aliado', estilo: 'punto', desde: 29.1, hasta: 34.2, solo: 'v'},
       {tipo: 'texto', en: sobre([125.75, 39.02], -0.1, -0.85), texto: 'Pionyang', tamano: 11, desde: 28.8, hasta: 34.2, solo: 'v'},
       {tipo: 'texto', en: sobre([126.98, 37.57], 0.1, 1.0), texto: 'Seúl', tamano: 11, desde: 29.1, hasta: 34.2, solo: 'v'},
-      {tipo: 'titulo', texto: 'Una capital a 40 km', subtitulo: 'de la frontera más vigilada de Asia', posicion: 'abajo', desde: 30.4, hasta: 34.2, v: {subtitulo: ''}},
+      {tipo: 'titulo', texto: 'Una capital a 40 km', subtitulo: 'de la zona desmilitarizada', posicion: 'abajo', desde: 30.4, hasta: 34.2, v: {subtitulo: ''}},
     ],
     vertical: ['La península es vertical y encaja en 9:16; rótulos de pieza sobre cada unidad, a 11–12 px.', 'Sin subtítulos en los títulos.'],
     inciertos: [
@@ -1372,15 +1267,15 @@ export const ESCENARIOS = [
       'KN-23 y Hwasong-18: misiles balísticos norcoreanos probados en vuelo (el Hwasong-18, de combustible sólido, el 13-4-2023 según prensa internacional); las plataformas aparecen en las cercanías de Pionyang como esquema.',
       'K2, K9 y KM-SAM Cheongung: en servicio en el ejército surcoreano; se colocan junto a la frontera y Seúl solo como ilustración.',
       '«≈ 38 km» de Seúl a la frontera y «≈ 194 km» de Seúl a Pionyang: medidos sobre Natural Earth (polígonos simplificados); la frontera es la línea de demarcación militar, no una línea recta.',
-      '«Frontera más vigilada de Asia» (título): afirmación editorial; confirmar o reformular antes de publicar.'],
+      ],
     datos: ['Línea de demarcación militar y zona desmilitarizada (DMZ) con su trazado oficial como capa.'],
     verificacion: [{dato: 'Hwasong-18: primer lanzamiento, 13-4-2023', fuente: 'Prensa internacional / Estado Mayor Conjunto de Corea del Sur'},
       {dato: 'K2 Black Panther, K9 Thunder y KM-SAM en servicio en Corea del Sur', fuente: 'Ministerio de Defensa de Corea del Sur / IISS Military Balance'},
       {dato: 'Distancias Seúl–frontera y Seúl–Pionyang', fuente: 'Medido sobre Natural Earth (public/data/paises-50m.geojson)'}],
   },
-  // ───────────────────────────────────────────────────────────────────────────── 18
+  // ───────────────────────────────────────────────────────────────────────────── 17
   {
-    id: 'mar-china-meridional', numero: 18, titulo: 'Mar de China Meridional', subtitulo: 'Arrecifes, bases y buques en disputa',
+    id: 'mar-china-meridional', numero: 17, titulo: 'Mar de China Meridional', subtitulo: 'Arrecifes, bases y buques en disputa',
     tesis: 'En el mar de China Meridional, China, Filipinas y Vietnam se disputan arrecifes y bancos a cientos de kilómetros de sus costas, con buques, aviones y misiles de cada bando alrededor.',
     momento: 20.5,
     fuente: 'Natural Earth · Piezas y posiciones: esquema (no son despliegues reales)',
@@ -1388,7 +1283,7 @@ export const ESCENARIOS = [
     paleta: {comunista: 'China', occidente_aliado: 'Filipinas', neutro: 'Vietnam', occidente: 'EE. UU.', bloque: 'Arrecifes en disputa'},
     planos: [
       {tipo: 'establecer', dur: 6, centro: [114.8, 12.6], zoom: 5.1, rumbo: -10, cuenta: 'El mar y sus tres vecinos principales.',
-        locucion: 'Un mar de unos tres millones y medio de kilómetros cuadrados rodeado de países que reclaman sus arrecifes.', v: {centro: [114.8, 12.4]}},
+        locucion: 'Un mar rodeado de países que reclaman sus arrecifes.', v: {centro: [114.8, 12.4]}},
       {tipo: 'acercar', dur: 5.5, centro: [112.9, 10.0], zoom: 6.8, hasta_centro: [113.9, 10.2], zoom_final: 7.2, rumbo: 20,
         cuenta: 'China: bases en arrecifes y destructores.', locucion: 'China convirtió arrecifes como Fiery Cross, Subi y Mischief en bases con pista, a mil kilómetros de su costa.',
         v: {centro: [114.3, 10.4], hasta_centro: [114.4, 10.4], zoom: 5.0, zoom_final: 5.2}},
@@ -1442,7 +1337,6 @@ export const ESCENARIOS = [
       'Segundo Thomas: el buque BRP Sierra Madre está varado allí desde 1999; no hay modelo 3D, por eso solo se marca el arrecife.',
       'FA-50: caza en servicio en Filipinas; BrahMos: misil de crucero en servicio con la Infantería de Marina filipina desde 2024 (posición esquemática).',
       'Gepard 3.9: fragatas de Vietnam; el destructor de EE. UU. es ilustrativo (patrullas de libertad de navegación, sin fecha ni lugar concretos).',
-      '«Unos tres millones y medio de km²» (locución): superficie del mar según la Organización Hidrográfica Internacional (≈ 3,5 millones); confirmar la cifra antes de publicar.',
       'Laudo del 12-7-2016 (Tribunal Permanente de Arbitraje): China lo rechaza; el mapa no dibuja la línea de los nueve trazos porque no tiene un trazado oficial único.',
       '«≈ 1 000 km», «≈ 200 km», «≈ 230 km» (Scarborough): medidos sobre Natural Earth (polígonos simplificados).'],
     datos: ['Capa de zonas económicas exclusivas y de la línea de los nueve trazos con su origen y licencia.'],

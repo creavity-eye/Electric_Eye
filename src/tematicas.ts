@@ -53,8 +53,8 @@ const TINTA_CAPA: Record<string, string> = {
   // Carretera en pardo claro y ferrocarril en gris carbón con traviesas de papel: juntos se distinguen.
   precipitacion: '#467C53', 'regiones-fisicas': '#6E5636', carreteras: '#A88B6A', ferrocarriles: '#34312E',
   puertos: '#2D4F6C', aeropuertos: '#3A4652',
-  // Rutas e infraestructura de energía y datos: cada una de su tinta (el gas ocre, el crudo pardo oscuro, los cables ciruela).
-  'cables-submarinos': '#6B3E86', gasoductos: '#C98A1B', oleoductos: '#5A3A22', estrechos: '#2D4F6C',
+  // Rutas e infraestructura de energía y datos: cada una de su tinta (el gas ocre, el crudo pardo oscuro).
+  gasoductos: '#C98A1B', oleoductos: '#5A3A22', estrechos: '#2D4F6C',
   // Territorios en disputa: rojo apagado, que no se confunde con los bandos (verde y naranja).
   disputados: '#A23B2C',
 };
@@ -64,8 +64,8 @@ const RAMPA_CAPA: Record<string, string> = {temperatura: 'termica', precipitacio
 const RAMPA_GRUPO: Record<string, string> = {poblacion: 'ambar'};
 /** Capas de infraestructura de transporte terrestre: líneas finas, y en planos generales solo los tramos largos. */
 const esViaTerrestre = (c: EntradaCatalogo) => c.grupo === 'infraestructura' && !LINEAS_DE_RED.has(c.id);
-/** Oleoductos, gasoductos y cables submarinos: líneas con cuerpo (grosor por importancia) y luz que corre por ellas. */
-const LINEAS_DE_RED = new Set(['cables-submarinos', 'gasoductos', 'oleoductos']);
+/** Oleoductos y gasoductos: líneas con cuerpo (grosor por importancia) y luz que corre por ellas. */
+const LINEAS_DE_RED = new Set(['gasoductos', 'oleoductos']);
 /** Capas que, sin categoría elegida, enseñan solo las «principales» (todas juntas son una maraña). */
 const SOLO_PRINCIPALES = new Set(['carreteras', 'ferrocarriles', 'gasoductos', 'oleoductos']);
 /** Capas cuyos puntos se dibujan con su símbolo (ancla, avión) y no con una burbuja. */
