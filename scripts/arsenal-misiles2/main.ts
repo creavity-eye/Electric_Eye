@@ -125,10 +125,10 @@ if (vista === 'catalogo') {
   camara.position.set(0.3, -4.9, 3.0);
   objetivo = new THREE.Vector3(0.0, 0.55, 0.85);
 } else if (vista === 'iran') {
-  const ms: [string, number, number][] = [['sejjil', -1.55, 1.25], ['emad', 0.05, 1.25], ['khorramshahr-4', 1.6, 1.25], ['fattah-1', -0.8, -0.05], ['paveh', 0.9, -0.05]];
-  sitios = ms.map(([clave, x, y]) => ({clave, x, y, esc: 1.05 * Math.pow(ARMAS[clave].metros[0] / 15, 0.5), giro: Math.PI / 2 + 0.3, z: 0.35, rotulo: true}));
-  camara.position.set(0.0, -4.3, 2.7);
-  objetivo = new THREE.Vector3(0, 0.6, 0.35);
+  const ms: [string, number, number][] = [['sejjil', -1.6, 1.55], ['emad', 0.0, 1.55], ['khorramshahr-4', 1.6, 1.55], ['fattah-1', -0.85, -0.25], ['paveh', 0.95, -0.25]];
+  sitios = ms.map(([clave, x, y]) => ({clave, x, y, esc: 1.3 * Math.pow(ARMAS[clave].metros[0] / 15, 0.5), giro: Math.PI / 2 + 0.3, z: 0.4, rotulo: true}));
+  camara.position.set(0.0, -4.1, 2.4);
+  objetivo = new THREE.Vector3(0, 0.55, 0.4);
 } else if (vista === 'revision') {
   // Revisión de cerca: ?vista=revision&claves=a,b,c (rejilla de tres columnas, vista lateral 3/4).
   const cs = (params.get('claves') ?? '').split(',').filter((c) => ARMAS[c]);

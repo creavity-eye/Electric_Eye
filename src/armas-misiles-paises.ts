@@ -2045,8 +2045,26 @@ const minutemanSilo = () => {
   const ys = [-10.7, 10.7];
   for (const x of xs) for (let y = ys[0]; y <= ys[1] + 0.01; y += 2.675) cilindro(g, acero(), 0.05, 0.05, 2.2, x, y, 0.15, 6);
   for (const y of ys) for (let x = xs[0]; x <= xs[1] + 0.01; x += 2.4) cilindro(g, acero(), 0.05, 0.05, 2.2, x, y, 0.15, 6);
-  const malla = mat('malla', () => new THREE.MeshStandardMaterial({color: '#8A8F93', roughness: 0.6, metalness: 0.6, transparent: true,
-    opacity: 0.18, vertexColors: true, side: THREE.DoubleSide}));
+  // Malla de simple torsión: rombos de alambre con transparencia por recorte (proyectada en metros, 1 m por tesela).
+  const malla = mat('malla', () => {
+    const t = lienzo('malla', 128, 128, (c, w, h) => {
+      c.clearRect(0, 0, w, h);
+      c.strokeStyle = 'rgba(150,155,158,1)';
+      c.lineWidth = 2.2;
+      for (let i = -8; i <= 16; i++) {
+        c.beginPath();
+        c.moveTo(i * 16, 0);
+        c.lineTo(i * 16 + h, h);
+        c.moveTo(i * 16, h);
+        c.lineTo(i * 16 + h, 0);
+        c.stroke();
+      }
+    });
+    const m = new THREE.MeshStandardMaterial({map: t, alphaTest: 0.35, roughness: 0.5, metalness: 0.6, vertexColors: true,
+      side: THREE.DoubleSide});
+    m.userData.triplanar = 1;
+    return m;
+  });
   for (const x of xs) caja(g, malla, 0.02, 21.4, 2.0, x, 0, 0.2);
   for (const y of ys) caja(g, malla, 14.4, 0.02, 2.0, 0, y, 0.2);
   return normalizar(g, {tipo: 'lanzador'});
