@@ -9,6 +9,7 @@ Orden = prioridad. `qa-catalogo` siempre la última.
 
 | Rama | Tarea | Estado | Agente (sesión actual) | Commit en main / nota |
 |---|---|---|---|---|
+| `brasil-capas` | URGENTE: capas que no corresponden sobre Brasil | 🔄 | | prioridad máxima (17-10) |
 | `ciudad-edificios` | Edificios 3D con sombras, fachadas y tejados | ✅ | | f8e3754 (probado con OSM real de Florencia; fps con GPU sin medir) |
 | `ciudad-vida` | Vida de calle, suelo, agua y árboles | ✅ | | c548d2e (determinista; probado con OSM real de Florencia) |
 | `starship-mision` | Starship: misión completa y profesional | ✅ | | 36f71c5 (2 pasadas) |
