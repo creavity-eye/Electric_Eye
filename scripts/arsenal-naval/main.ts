@@ -110,8 +110,9 @@ if (vista === 'catalogo') {
   camara.position.set(1.6, -3.1, vista.endsWith(':sinmar') ? 0.15 : 1.25);
   objetivo = new THREE.Vector3(0, 0, 0.1);
 } else if (vista === 'ford') {
+  // Desde la aleta de estribor: la isla, los ascensores de borde y la boca del hangar quedan de cara.
   sitios = [{clave: 'ford', x: 0, y: 0, esc: 3.3, giro: -0.4}];
-  camara.position.set(2.3, -2.5, 1.0);
+  camara.position.set(3.4, 0.1, 1.05);
   objetivo = new THREE.Vector3(0.05, 0.05, 0.1);
 } else if (vista === 'arleigh-burke-iii') {
   sitios = [{clave: 'arleigh-burke-iii', x: 0, y: 0, esc: 3.4, giro: -0.62}];

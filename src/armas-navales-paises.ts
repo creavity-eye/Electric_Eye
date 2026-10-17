@@ -875,7 +875,9 @@ const espuma = (g: THREE.Object3D, ancho: (y: number) => number, y0: number, y1:
         const y = y0 - largo * t;
         const w = espejo * (0.9 + 0.9 * Math.sqrt(t));
         pos.push(-w, y, z, w, y, z);
-        uv.push(0, t, (w * 2) / 14, t);
+        // El lavado empieza ya algo abierto (v = 0,3): pegado al espejo no es una sábana blanca.
+        const v = 0.3 + 0.7 * t;
+        uv.push(0, v, (w * 2) / 14, v);
       }
       for (let i = 0; i < M; i++) {
         const a = base + i * 2;
@@ -2769,7 +2771,20 @@ const isla = (g: THREE.Object3D, k: Kit, xi: number, y0: number, y1: number, anc
   cristalera(g, (b - a) * 0.7, 1.2, pl.add(V(0, 0, z + h1)), nl, 8);
   const {p: pl1, n: nl1} = caraLosa(p1, 4, h1, 0.95, 0.75);
   cristalera(g, (y1 - y0) * 0.5, 1.1, pl1.add(V(0, 0, z)), nl1, 8, '#9FA6AA');
-  return z + h1 + h2;
+  // Detalle de la isla: cristalera también a estribor, cajas de guerra electrónica, radomos de satélite en las
+  // esquinas del techo, pasarela con su barandilla y puertas estancas al pie.
+  const {p: pe, n: ne} = caraLosa(p2, 2, h2, 0.92, 0.66);
+  cristalera(g, (b - a) * 0.5, 1.1, pe.add(V(0, 0, z + h1)), ne, 6);
+  const zt = z + h1 + h2;
+  for (const s of [-1, 1]) {
+    const xs = xi + s * (w2 - 1.6);
+    cilindro(g, k.sup, 0.6, 0.6, 0.8, xs, b - 3.4, zt, 10);
+    esfera(g, k.blanco, 0.95, xs, b - 3.4, zt + 1.6, 1, 1, 1, 12);
+    bloque(g, k.oscuro, 0.5, 2.2, 1.6, xi + s * (w2 - 0.1), (a + b) / 2, z + h1 + h2 * 0.25, 0.08);
+  }
+  bloque(g, k.sup, 2 * w2 + 1.2, 1.4, 0.25, xi, b - 0.6, z + h1 - 0.25, 0.06);
+  for (const yy of [y0 + 3, (y0 + y1) / 2]) puerta(g, 1.2, 2.2, V(xi - w + 0.02, yy, z + 1.2), V(-1, 0, 0), '#8C949A');
+  return zt;
 };
 
 /**
@@ -2894,11 +2909,15 @@ const bpe = (pais: string, numero: string, variante: 'esp' | 'aus') => {
   bocaHumo(g, 4, 5.6, 13.6, -20.4, zc + 15);
   for (const [x, y, r] of [[11, 106, -0.4], [-12, -110, 2.7]] as const) patrocinador(g, k, x, y, zc - 0.5, 'phalanx', r);
   if (variante === 'esp') {
-    for (const [x, y, r] of [[6, 66, 2.4], [6, 52, 2.4], [6, 38, 2.4], [-9, -60, 0.15]] as const) avion(g, 'harrier', x, y, zc, r, '#7D868C');
+    for (const [x, y, r] of [[6, 80, 2.4], [6, 66, 2.4], [6, 52, 2.4], [6, 38, 2.4], [8, -48, 2.4], [8, -62, 2.4], [-9, -60, 0.15]] as const) {
+      avion(g, 'harrier', x, y, zc, r, '#7D868C');
+    }
     avion(g, 'helo', 6, -96, zc, 1.6, '#6E7A70');
     avion(g, 'helo', -5, -38, zc, 0, '#6E7A70');
   } else {
-    for (const [x, y, r] of [[6, 58, 2.4], [6, 40, 2.4], [-5, -9, 0], [-5, -67, 0], [6, -96, 1.6]] as const) avion(g, 'helo', x, y, zc, r, '#6F767A');
+    for (const [x, y, r] of [[6, 74, 2.4], [6, 58, 2.4], [6, 40, 2.4], [-5, -9, 0], [-5, -67, 0], [8, -50, 1.6], [8, -66, 1.6], [6, -96, 1.6]] as const) {
+      avion(g, 'helo', x, y, zc, r, '#6F767A');
+    }
   }
   ensena(g, pais, 0, -113, zc - 3, 2.6);
   return normalizar(g, 231, {naval: true, manga: 16 / 231, proa: 0.5, popa: -0.5, metros: [230.8, 32, 50]});
@@ -2991,7 +3010,7 @@ const chakri = (pais: string, numero: string) => {
   caseta(g, k.sup, 5, 9, 6, xi + 0.3, -21, zc + 7.5);
   bocaHumo(g, 3.2, 5.2, xi + 0.3, -21.4, zc + 13.5);
   for (const [x, y, r] of [[10, -86, -2.6], [-10, -86, 2.6]] as const) patrocinador(g, k, x, y, zc - 0.4, 'phalanx', r);
-  for (const [x, y, r] of [[5, 40, 2.4], [5, 26, 2.4], [-4, -44, 0], [5, -70, 1.6]] as const) avion(g, 'helo', x, y, zc, r, '#7B8580');
+  for (const [x, y, r] of [[5, 54, 2.4], [5, 40, 2.4], [5, 26, 2.4], [-4, 16, 0], [-4, -44, 0], [5, -70, 1.6]] as const) avion(g, 'helo', x, y, zc, r, '#7B8580');
   ensena(g, pais, 0, -87, zc - 2.5, 2.2);
   return normalizar(g, L, {naval: true, manga: 14 / L, proa: 0.5, popa: -0.5, metros: [L, 27.5, 42]});
 };
@@ -3033,7 +3052,9 @@ const mistral = (pais: string, numero: string) => {
     cilindro(g, k.sup, 0.5, 0.4, 1.3, x, y, zc, 8);
     for (const s of [-1, 1]) revolucion(g, k.blanco, [[-0.9, 0.0001], [-0.88, 0.1], [0.9, 0.1], [0.91, 0.0001]], 8, x + s * 0.45, y, zc + 1.4);
   }
-  for (const [x, y, r] of [[5, 64, 2.4], [5, 48, 2.4], [-5, 6, 0], [-5, -54, 0]] as const) avion(g, 'helo', x, y, zc, r, '#7C8578');
+  for (const [x, y, r] of [[5, 78, 2.4], [5, 64, 2.4], [-5, 6, 0], [-5, -54, 0], [7, -24, 1.6], [7, -40, 1.6], [7, -56, 1.6]] as const) {
+    avion(g, 'helo', x, y, zc, r, '#7C8578');
+  }
   ensena(g, pais, 0, -98, zc - 3, 2.4);
   return normalizar(g, L, {naval: true, manga: 16 / L, proa: 0.5, popa: -0.5, metros: [L, 32, 46]});
 };
