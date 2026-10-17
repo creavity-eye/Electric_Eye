@@ -1,0 +1,87 @@
+[
+  {
+    "id": "ataque",
+    "titulo": "Ataque de X a Y",
+    "reconoce": [
+      "ataque de X a Y",
+      "X ataca a Y",
+      "salva de misiles de X contra Y",
+      "X bombardea Y"
+    ],
+    "ejemplo": "Pieza de 15 s en 16:9: ataque de Irán a Israel. Misiles reales de Irán (Kheibar Shekan y Shahed-136), las defensas reales de Israel (Cúpula de Hierro y Arrow-3), impactos y una interceptación. Título: LA SALVA. Revísalo y expórtalo.",
+    "receta": [
+      "Planos (5 s cada uno): 1) establecer sobre la región entera con los dos países y la distancia medida; 2) acercar al país atacante, de donde salen los misiles; 3) órbita sobre el país defendido con las defensas y el resultado.",
+      "Países: los dos con su bando (atacante en adversario, defendido en aliado); leyenda.",
+      "Misiles: elemento ataque con el modelo REAL del país X (Irán: kheibar/fateh-110, shahed; Rusia: iskander, kalibr; China: df-21d; EE. UU.: tomahawk) y ataque.pais; modo balistico o crucero, origen en una base real de X y destino en una ciudad de Y; uno o dos por plano.",
+      "Defensas: piezas del país Y en su sitio real (Israel: cupula-lanzador y cupula-radar, arrow-3; EE. UU.: patriot, thaad; Rusia: s-400; China: hq-9) y un ataque modo cupula o interceptado para la interceptación y modo impacto para lo que pasa.",
+      "Cifra medida con la herramienta medir (distancia origen-destino) pegada a la ruta; cierre con la conclusión en pantalla. Si Y no tiene defensa en el catálogo (buscar_modelos_3d), no se inventa: solo impacto."
+    ]
+  },
+  {
+    "id": "naval",
+    "titulo": "Despliegue naval en Z",
+    "reconoce": [
+      "despliegue naval en Z",
+      "flota en Z",
+      "bloqueo naval de Z",
+      "buques en el mar de Z"
+    ],
+    "ejemplo": "Reel de 15 s: despliegue naval de EE. UU. en el Caribe frente a Venezuela. Un portaaviones con dos destructores en formación de cuña, un submarino y la ruta de los aviones desde Puerto Rico. Título: EL ASEDIO. Revísalo y expórtalo.",
+    "receta": [
+      "Planos: 1) establecer sobre el mar o estrecho Z con los países que lo rodean; 2) acercar a la flota; 3) órbita lenta sobre la formación y cierre alejando.",
+      "Flota: un grupo en formación (cuña o línea, con rumbo) con forma unidad e icono real: portaaviones solo si el país lo tiene (EE. UU., China con fujian, Reino Unido, Francia, India...), destructores del país (destructor, type-055, saar-6...) y submarino; separados 25–40 km, nunca apilados. Pieza suelta: tipo modelo con modelo, pais, en y rumbo.",
+      "Aviones o rutas que salen de bases reales (ruta con movil + paisMovil); países en su bando; mar con su nombre.",
+      "Cifra con medir (distancia de la flota a la costa); sin cifras de buques que no tengas con fuente. Cierre con la conclusión en pantalla."
+    ]
+  },
+  {
+    "id": "frente",
+    "titulo": "Frente en la región R",
+    "reconoce": [
+      "frente en R",
+      "línea del frente de R",
+      "avance en R",
+      "guerra en R"
+    ],
+    "ejemplo": "Mapa horizontal de 20 s del frente en Ucrania: Rusia y Ucrania en sus bandos, la línea del frente avanzando con fechas reales, fichas de tanques y soldados a ambos lados y título EL FRENTE. Revísalo y expórtalo.",
+    "receta": [
+      "Si R es Ucrania: frente_con_datos (DeepStateMap, solo las fechas de la serie; las demás no existen). Otra región: NO hay serie de frente; usa territorio con trama y bando o los polígonos reales de listar_capas (disputados), epoca si es de otro año, y flechas de ataque (elemento ataque) para los avances; nunca una línea de frente dibujada a ojo.",
+      "Planos: 1) el teatro entero; 2) acercar a la línea; 3) órbita sobre el punto caliente; 4) cierre con el balance.",
+      "Fichas de pie (tanque, soldado, dron) a ambos lados de la línea, con el modelo del país que actúa (t-90m de Rusia, etc.); los dos bandos con su color.",
+      "Una cifra con fuente y fecha por plano, o ninguna; la superficie con medir si hay polígono."
+    ]
+  },
+  {
+    "id": "ciudad",
+    "titulo": "Ciudad C de noche / en 3D",
+    "reconoce": [
+      "ciudad C de noche",
+      "C en 3D",
+      "plano de C",
+      "C de noche en 3D"
+    ],
+    "ejemplo": "Tokio en 3D de noche: pieza de 8 s en 16:9 con los edificios de OpenStreetMap, ventanas encendidas y la Torre de Tokio. Título: TOKIO DE NOCHE. Revísalo y expórtalo.",
+    "receta": [
+      "Una sola llamada a la herramienta ciudad({nombre}) con el pedido tal cual («Tokio en 3D de noche»): 3D si piden 3D, edificios o noche; ciudadNoche si dicen «de noche». Si no está entre las 100, buscar_lugar y opciones ciudad3d.",
+      "Montar el plano de establecimiento que devuelve; hitos con pin en su [lon, lat]; no repetir con textos calles, ríos ni barrios.",
+      "Dos o tres planos de 4–5 s: establecer (z ~13), acercar a un monumento (z 15, 60°) y órbita lenta. Título con la población con año y margen o con la fuente (OpenStreetMap).",
+      "Necesita internet; si la vista previa sale sin calles, decirlo en una línea y seguir."
+    ]
+  },
+  {
+    "id": "starship",
+    "titulo": "Lanzamiento de Starship",
+    "reconoce": [
+      "lanzamiento de Starship",
+      "misión de Starship",
+      "despegue de Starship",
+      "reingreso de Starship"
+    ],
+    "ejemplo": "Lanzamiento de Starship con reingreso: 66 s en 16:9 desde Starbase, con el Super Heavy volviendo a la torre y el amerizaje de la nave en el Índico. Título: STARSHIP. Revísalo y expórtalo.",
+    "receta": [
+      "Un elemento lanzamiento {modelo: starship, origen: [-97.157, 25.997], regreso: torre, desde: 0.5} (todas las fases por defecto); duración del proyecto ≈ 66 s.",
+      "Planos sobre lo que pasa: despegue a ~130 km (zoom ~9), Max-Q, separación a ~350 km con 40–45° de inclinación, regreso a la torre, órbita y un corte al Índico para reingreso y amerizaje; la posición de nave y propulsor sale de posicionMision.",
+      "Rótulos cortos de cada fase (Max-Q, Separación, Captura en la torre, Reingreso, Amerizaje) y una cifra con fuente (≈ 121 m de altura, 33 motores Raptor); nada inventado."
+    ]
+  }
+]
