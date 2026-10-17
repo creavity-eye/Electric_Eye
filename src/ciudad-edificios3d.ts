@@ -103,7 +103,7 @@ const solDe = (lat: number): Sol => {
   const k = dorada;
   return {
     dir,
-    color: new THREE.Color('#FFF4E5').lerp(new THREE.Color('#FFB36B'), k),
+    color: new THREE.Color('#FFF4E5').lerp(new THREE.Color('#FFBC7C'), k),
     intensidad: 2.75 + k * 0.6,
     cielo: new THREE.Color('#DCE6F5').lerp(new THREE.Color('#A9B3DE'), k),
     suelo: new THREE.Color('#CDC2AE').lerp(new THREE.Color('#B48C72'), k),
@@ -884,11 +884,13 @@ class CapaEdificios implements CustomLayerInterface {
     (this.planoSombra.material as THREE.ShadowMaterial).color.copy(sol.tinteSombra);
     this.matHalo.opacity = (noche ? 0.55 : 1) * fundido;
     const velo = this.veloSol.material as THREE.MeshBasicMaterial;
-    velo.color.set('#FFFFFF').lerp(new THREE.Color('#FFD9AE'), noche ? 0 : sol.dorada * fundido);
+    velo.color.set('#FFFFFF').lerp(new THREE.Color('#FFE2BE'), noche ? 0 : sol.dorada * fundido);
     this.veloSol.visible = !noche && sol.dorada > 0.01;
     this.veloSol.position.copy(this.planoSombra.position).setZ(0.04);
     this.veloSol.scale.copy(this.planoSombra.scale);
     if (!noche && sol.dorada > 0) uniformes.uNiebla.value.lerp(new THREE.Color('#F2CDA0'), sol.dorada * 0.55);
+    // De noche la bruma es la oscuridad: con la del estilo (clara) los edificios lejanos salían encendidos.
+    if (noche) uniformes.uNiebla.value.set('#0D121D');
 
     // Pintar con el contexto de MapLibre: viewport del búfer de dibujo, sin borrar.
     const rango = gl.getParameter(gl.DEPTH_RANGE) as Float32Array | null;
