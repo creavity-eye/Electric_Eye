@@ -136,6 +136,9 @@ Imágenes: `docs/img/rendimiento-3d-escenas.jpg` (las cuatro escenas antes | des
 - **Milisegundos con GPU**: aquí no hay tarjeta. La medida en tu PC (`npm run medir-3d -- --ab`) es la que dirá cuánto
   se gana en fluidez; lo esperable es que baje más el coste de CPU (llamadas) que el de GPU en Florencia, cuyo coste está
   sobre todo en el sombreado de fachadas píxel a píxel y en el mapa de sombras de 4096².
-- La vida de calle sigue plantando de una vez (`plantar`, 0,8 s en este equipo cargado al entrar en Florencia): hacerlo
-  por partes es un cambio grande en un archivo que otro agente está tocando; queda medido aquí.
+- La vida de calle y los árboles ya plantan por trozos (`src/trozos.ts`, rama ciudad-pulido): presupuesto de 16 ms por
+  fotograma en el editor; en el render de vídeo, de una vez y con el mapa «sucio» mientras falte algo. Florencia (vista
+  `puente` del banco, equipo con carga ~10): ~0,9 s de trabajo en 43 trozos, el mayor de 55 ms (el índice de cortes del
+  grafo de calles y el procesado de una tesela no se parten más); antes, un solo bloque de 0,5–1,4 s. La imagen final,
+  idéntica píxel a píxel a la plantación de una vez (`?trozos=16` frente a sin él).
 - Las piezas pagan la optimización la primera vez que salen (20–300 ms aquí según la pieza; las del arsenal, 20–110 ms).

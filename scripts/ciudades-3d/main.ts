@@ -22,7 +22,8 @@ import {FUENTE_CIUDAD, prepararCiudad3d} from '../../src/ciudad3d';
 import {fijarHitos, HITOS, registrarMonumentos} from '../../src/hitos3d';
 import {fijarArboles} from '../../src/arboles3d';
 import {capaEdificios, fijarEdificios3d} from '../../src/ciudad-edificios3d';
-import {depurarCamara, depurarVida, estadoVida, fijarVida} from '../../src/ciudad-vida3d';
+import {fijarPresupuestoTrozos} from '../../src/trozos';
+import {depurarCamara, depurarPeatones, depurarTrafico, depurarVida, estadoVida, fijarVida} from '../../src/ciudad-vida3d';
 import {registrarImagenes} from '../../src/capas';
 import {componerMapa} from '../../src/overlay';
 import {generarParis} from './paris';
@@ -286,6 +287,13 @@ const camaras: Record<string, {center: [number, number]; zoom: number; pitch: nu
   'vida-cerca': {center: [2.2912, 48.8562], zoom: 16.5, pitch: 60, bearing: 35},
   'vida-florencia': {center: [11.2530, 43.7683], zoom: 16.5, pitch: 60, bearing: -30},
   'vida-calle': {center: [2.2905, 48.8545], zoom: 17.8, pitch: 62, bearing: 35},
+  // Pulido (ciudad-pulido): el Ponte Vecchio de lado desde el Arno, el Ponte alle Grazie y la Carraia, y Florencia con
+  // relieve 3D (?terreno=1: Oltrarno y San Miniato al fondo).
+  'puente': {center: [11.2518, 43.7681], zoom: 17.6, pitch: 66, bearing: 104},
+  'puentes': {center: [11.2500, 43.7690], zoom: 16.4, pitch: 62, bearing: 112},
+  'cruce': {center: [11.2609, 43.7842], zoom: 18.0, pitch: 58, bearing: 30},
+  'terreno': {center: [11.2600, 43.7660], zoom: 16.0, pitch: 70, bearing: 160},
+  'tejados': {center: [11.2560, 43.7700], zoom: 17.6, pitch: 55, bearing: -20},
 };
 const vistaPorDefecto = ciudad === 'paris' ? 'usuario' : ciudad === 'florencia' ? 'florencia' : 'dia';
 // Aspecto (paleta regional) como lo pondría el catálogo: París, Florencia mediterránea, Nueva York norteamericana.
@@ -294,10 +302,17 @@ const opciones: OpcionesEstilo = {...OPCIONES_POR_DEFECTO, ...OPCIONES_DE_ESTILO
   ciudadAspecto: q.get('aspecto') ?? ASPECTO_BANCO[ciudad], ...(q.get('arboles') === '0' ? {arboles3d: false} : {}),
   // Sol: ?hora=16 (hora solar) o ?dorada=1 (hora dorada).
   ...(q.get('hora') ? {ciudadHora: Number(q.get('hora'))} : {}), ...(q.get('dorada') === '1' ? {ciudadHoraDorada: true} : {}),
-  ...(q.get('vida') === '0' ? {vida3d: false} : {})};
+  ...(q.get('vida') === '0' ? {vida3d: false} : {}),
+  // Relieve 3D (?terreno=1&exageracion=1.5): DEM Terrarium de .tmp/dem (node .tmp/bajar-dem.mjs, sin red en el banco).
+  ...(q.get('terreno') === '1' ? {terreno3d: true, exageracion: Number(q.get('exageracion') ?? 1.5)} : {})};
 const estilo = await construirEstilo('atlas', opciones);
 estilo.sources[FUENTE_CIUDAD] = {type: 'vector', tiles: ['sintetico://{z}/{x}/{y}'], minzoom: 0, maxzoom: 14,
   attribution: '© OpenStreetMap contributors (datos sintéticos de prueba)'};
+// El relieve, de la copia local (.tmp/dem) si la hay: aquí no hay red.
+for (const f of Object.values(estilo.sources)) {
+  const t = (f as {tiles?: string[]}).tiles;
+  if (t?.[0]?.includes('elevation-tiles')) (f as {tiles: string[]}).tiles = [location.origin + '/.tmp/dem/{z}/{x}/{y}.png'];
+}
 const map = new maplibregl.Map({
   container: 'mapa', style: estilo, ...camaras[vista] ?? camaras[vistaPorDefecto], attributionControl: false, maxPitch: 80,
   canvasContextAttributes: {antialias: true, preserveDrawingBuffer: true},
@@ -341,6 +356,9 @@ const ponerOptica = () => {
   document.body.append(c);
 };
 
+// Plantación de la vida de calle: de una vez, como en el vídeo (con SwiftShader cada fotograma tarda segundos); ?trozos=16
+// la reparte en trozos de 16 ms como en el editor (src/trozos.ts), para comprobar que sale lo mismo.
+fijarPresupuestoTrozos(Number(q.get('trozos') ?? Infinity));
 map.once('idle', () => {
   fijarEdificios3d(map);
   fijarArboles(map);
@@ -367,6 +385,9 @@ map.once('idle', () => {
       edificios3d: capaEdificios(map)?.informe,
       vida: {...estadoVida},
       teselasVida: q.get('depurar') ? depurarVida(map) : undefined,
+      // Continuidad del tráfico: coches que saltan entre dos instantes seguidos (deben ser 0), fundidos y solapes.
+      trafico: [0.05, 0.1].map((dt) => depurarTrafico(map, tiempo, dt)),
+      peatonesEnAgua: depurarPeatones(map),
     };
     if (optica) ponerOptica();
     window.listo = true;

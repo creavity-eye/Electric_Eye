@@ -256,6 +256,19 @@ cual: «plano de París», «Tokio en 3D».
 {"nombre": "Tokio en 3D"}   // = {"nombre": "Tokio", "modo": "3d"}
 ```
 
+## Plantillas de pedido (chat)
+
+Las recetas están en `public/plantillas-chat.json` (una sola fuente: el desplegable «Plantillas» del editor y las
+instrucciones del chat la leen). Si el pedido encaja, se sigue la receta sin preguntar:
+- **Ataque de X a Y**: misiles REALES del país X (`ataque.modelo` + `ataque.pais`), defensas reales de Y (si el catálogo no
+  trae ninguna, solo impacto), interceptación (`cupula`/`interceptado`) e impacto; 3 planos de 5 s y una distancia con `medir`.
+- **Despliegue naval en Z**: flota en formación (cuña o línea) con los buques reales del país, separados 25–40 km; aviones
+  desde bases reales; portaaviones solo si el país lo tiene.
+- **Frente en la región R**: Ucrania con `frente_con_datos` (solo fechas de la serie); otra región, sin línea a ojo: trama
+  de territorio o polígonos de `listar_capas` («disputados»).
+- **Ciudad C de noche / en 3D**: una llamada a `ciudad({nombre})` con el pedido tal cual.
+- **Lanzamiento de Starship**: un elemento `lanzamiento` con todas las fases y planos sobre lo que pasa.
+
 ## Cámara
 
 La cámara de CaspianReport **nunca está quieta, va a velocidad constante dentro de cada plano y no cambia de

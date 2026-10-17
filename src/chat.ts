@@ -69,6 +69,23 @@ export const iniciarChat = () => {
   $('b-chat').addEventListener('click', () => verPestaña(panel.hidden ? 'claude' : 'inspector', true));
   // Pestaña al arrancar: la última que eligió el usuario; la primera vez, el chat (la forma principal de trabajar).
   verPestaña(leerPreferencia() === 'inspector' ? 'inspector' : 'claude');
+  // Desplegable «Plantillas»: rellena el cuadro con el pedido de ejemplo (editable) de public/plantillas-chat.json.
+  const plantillas = $<HTMLSelectElement>('chat-plantillas');
+  fetch('/plantillas-chat.json')
+    .then((r) => (r.ok ? (r.json() as Promise<{id: string; titulo: string; ejemplo: string}[]>) : []))
+    .then((lista) => {
+      for (const t of lista) plantillas.add(new Option(t.titulo, t.ejemplo));
+      plantillas.addEventListener('change', () => {
+        if (!plantillas.value) return;
+        texto.value = plantillas.value;
+        plantillas.selectedIndex = 0;
+        texto.focus();
+        texto.setSelectionRange(texto.value.length, texto.value.length);
+      });
+    })
+    .catch(() => {
+      plantillas.hidden = true;
+    });
   $('chat-nuevo').addEventListener('click', async () => {
     await fetch('/api/chat/nuevo', {method: 'POST'}).catch(() => undefined);
     lista.replaceChildren();

@@ -17,4 +17,5 @@ Para calibrar hace falta un segundo informe tras una tanda: % semanal gastado ÷
 | 17-10 14:24 | 87 % | 81 % | 2 (informe del usuario) |
 | 17-10 14:42 | 92 % | 81 % | 2 |
 | 17-10 14:56 | 97 % | 82 % | 2 |
+| 17-10 15:48 | 19 % | 84 % | 3 (ciudad-pulido fusionada; por encima de la línea 81,7 % → no se lanza escenarios-muestra) |
 Calibración: ~2 % semanal/hora con 2 agentes opus.

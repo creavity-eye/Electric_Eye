@@ -49,6 +49,13 @@ export type SalidaTesela = {
   edificios: number; triangulos: number; ms: number;
   /** Edificios de OSM no construidos por caer bajo un monumento 3D. */
   ocultos: number;
+  /** Cuántos edificios llevan cada cubierta (informe del banco de pruebas). */
+  cubiertas: Record<string, number>;
+  /**
+   * Edificio de cada vértice (de la malla y del halo) y caja de cada edificio [x0, y0, x1, y1] en metros de la tesela:
+   * con ellos, src/ciudad-edificios3d.ts sube cada edificio al terreno o al tablero de un puente sin reconstruir nada.
+   */
+  vEd: Uint32Array; haloEd: Uint32Array; refs: Float32Array;
 };
 
 /** Clases de superficie (aInfo.x): el sombreador de src/ciudad-edificios3d.ts las pinta. */
@@ -400,6 +407,9 @@ class Malla {
   alt = new Buf(new Uint16Array(2 << 14), (n) => new Uint16Array(n));
   info = new Buf(new Uint8Array(4 << 14), (n) => new Uint8Array(n));
   ao = new Buf(new Uint8Array(1 << 14), (n) => new Uint8Array(n));
+  edB = new Buf(new Uint32Array(1 << 14), (n) => new Uint32Array(n));
+  /** Edificio al que pertenecen los vértices que se van poniendo. */
+  ed = 0;
   idxB = new Buf(new Uint32Array(6 << 14), (n) => new Uint32Array(n));
   nv = 0;
   cap = 1 << 14;
@@ -416,8 +426,9 @@ class Malla {
       const k = this.nv - this.cap + this.cap;
       this.pos.reservar(k * 3 - this.pos.n); this.nor.reservar(k * 3 - this.nor.n); this.col.reservar(k * 3 - this.col.n);
       this.u.reservar(k - this.u.n); this.alt.reservar(k * 2 - this.alt.n); this.info.reservar(k * 4 - this.info.n);
-      this.ao.reservar(k - this.ao.n);
-      this.cap = Math.min(this.pos.a.length / 3, this.u.a.length, this.alt.a.length / 2, this.info.a.length / 4, this.ao.a.length);
+      this.ao.reservar(k - this.ao.n); this.edB.reservar(k - this.edB.n);
+      this.cap = Math.min(this.pos.a.length / 3, this.u.a.length, this.alt.a.length / 2, this.info.a.length / 4, this.ao.a.length,
+        this.edB.a.length);
     }
     const p = this.pos.a, o = i * 3;
     const k = this.kPos;
@@ -432,8 +443,9 @@ class Malla {
     const f = this.info.a, q = i * 4;
     f[q] = this.clase; f[q + 1] = this.semilla; f[q + 2] = Math.min(255, Math.round(this.planta * 20)); f[q + 3] = Math.min(255, Math.round(this.vano * 20));
     this.ao.a[i] = Math.round(Math.min(1, Math.max(0, ao)) * 255);
+    this.edB.a[i] = this.ed;
     this.pos.n = this.nor.n = this.col.n = this.nv * 3;
-    this.u.n = this.ao.n = this.nv;
+    this.u.n = this.ao.n = this.edB.n = this.nv;
     this.alt.n = this.nv * 2;
     this.info.n = this.nv * 4;
     return i;
@@ -580,7 +592,7 @@ export const construirTesela = (ent: EntradaTesela): SalidaTesela => {
   // 0,1 m por unidad hasta teselas de 3,2 km (z13); más grandes, 0,25 m (cabe en int16).
   const escala = ent.tam > 3200 ? 0.25 : 0.1;
   const m = new Malla(1 / escala);
-  const halo = {pos: [] as number[], col: [] as number[], idx: [] as number[]};
+  const halo = {pos: [] as number[], col: [] as number[], idx: [] as number[], ed: [] as number[]};
   const tam = ent.tam;
   const borde = (p: P2) => p[0] < 0.02 || p[1] < 0.02 || p[0] > tam - 0.02 || p[1] > tam - 0.02;
   const enBorde = (a: P2, b: P2) =>
@@ -627,10 +639,19 @@ export const construirTesela = (ent: EntradaTesela): SalidaTesela => {
     for (const ed of eds) base.push(ed.anillos.map((r) => (n += r.length) - r.length));
   }
   const tapados = ent.detalle ? medianeras(eds, base) : [];
+  const cubiertas: Record<string, number> = {};
 
+  const refs = new Float32Array(eds.length * 4);
   for (let e = 0; e < eds.length; e++) {
     const ed = eds[e];
     const sid = ed.id;
+    m.ed = e;
+    {
+      const ext = ed.anillos[0];
+      let [x0, y0, x1, y1] = [Infinity, Infinity, -Infinity, -Infinity];
+      for (const [x, y] of ext) [x0, y0, x1, y1] = [Math.min(x0, x), Math.min(y0, y), Math.max(x1, x), Math.max(y1, y)];
+      refs.set([x0, y0, x1, y1], e * 4);
+    }
     const H = ed.h, H0 = ed.h0;
     const s = (n: number) => hash(sid, n, 7177);
     const alto = H - H0;
@@ -675,9 +696,11 @@ export const construirTesela = (ent: EntradaTesela): SalidaTesela => {
       else if (c === 'plana') tipo = H < 13 && s(9) < 0.5 ? 'teja' : 'plana';
     }
     const nVert = ed.anillos.reduce((a, r) => a + r.length, 0);
+    // Cubierta inclinada que se quería (para el tejado de la caja orientada si los faldones por desplazamiento no salen).
+    const quiere = tipo;
     if (nVert > 120) tipo = 'plana';
-    // Región de tejados: si la cubierta con faldones no sale, la azotea lleva el color y el dibujo de la teja.
-    const tejaPlana = ent.detalle && !torre && !naves && (R.cubierta === 'teja' || R.cubierta === 'mixta') && tipo !== 'plana';
+    // Región de tejados: si ni los faldones ni la caja orientada salen, la azotea lleva el color y el dibujo de la teja.
+    const tejaPlana = ent.detalle && !torre && !naves && (R.cubierta === 'teja' || R.cubierta === 'mixta') && quiere !== 'plana';
     let colTejado = escalar(colorDe(R.tejados, s(10)), 0.84 + s(11) * 0.26);
     // Tejas viejas: algunas cubiertas más pardas y apagadas (líquenes, tejas recuperadas).
     if ((R.cubierta === 'teja' || R.cubierta === 'mixta') && s(16) < 0.22) colTejado = mezclar(colTejado, [118, 96, 80], 0.35);
@@ -738,6 +761,24 @@ export const construirTesela = (ent: EntradaTesela): SalidaTesela => {
       }
     }
     if (!des) tipo = 'plana';
+    // Polígono enrevesado (patios, entrantes, muchos vértices, todo medianeras): los faldones por desplazamiento no salen.
+    // Tejado sobre la caja orientada de la huella (a dos o cuatro aguas, o a un agua contra un vecino más alto), recortado
+    // a la huella, con hastiales donde la cubierta queda por encima del muro. Así no quedan azoteas planas con dibujo de
+    // teja en un casco histórico de tejados.
+    let caja: TejadoCaja | null = null;
+    if (!des && (quiere === 'teja' || quiere === 'pizarra') && ent.detalle && !torre && !naves) {
+      const pendC = quiere === 'pizarra' ? Math.max(R.pendiente, 0.7) : R.pendiente;
+      caja = tejadoCaja(ed.anillos, pesos, pendC, R.cumbrera);
+      if (caja) {
+        alero = Math.max(H0 + 2.5, H - caja.sube);
+        caja.sube = Math.min(caja.sube, H - alero);
+        caja.dR = caja.sube / caja.pend;
+        tope = alero + caja.sube;
+        tipo = quiere;
+        if (caja.sube < 0.4) caja = null;
+      }
+      if (!caja) tipo = 'plana';
+    }
 
     // ── Muros ────────────────────────────────────────────────────────────────────────
     // Altura del alero de las ventanas: en azotea, por debajo del pretil.
@@ -842,6 +883,7 @@ export const construirTesela = (ent: EntradaTesela): SalidaTesela => {
           const al = Math.min(0.42, 0.22 + alto * 0.006);
           const i0 = halo.pos.length / 3;
           halo.pos.push(a[0], a[1], 0, b[0], b[1], 0, b[0] + nx * ancho, b[1] + ny * ancho, 0, a[0] + nx * ancho, a[1] + ny * ancho, 0);
+          halo.ed.push(e, e, e, e);
           const A8 = Math.round(al * 255);
           halo.col.push(18, 14, 10, A8, 18, 14, 10, A8, 18, 14, 10, 0, 18, 14, 10, 0);
           halo.idx.push(i0, i0 + 1, i0 + 2, i0, i0 + 2, i0 + 3);
@@ -853,6 +895,7 @@ export const construirTesela = (ent: EntradaTesela): SalidaTesela => {
             const nx2 = ey / Lc, ny2 = -ex / Lc;
             const j0 = halo.pos.length / 3;
             halo.pos.push(b[0], b[1], 0, b[0] + nx * ancho, b[1] + ny * ancho, 0, b[0] + nx2 * ancho, b[1] + ny2 * ancho, 0);
+            halo.ed.push(e, e, e);
             halo.col.push(18, 14, 10, A8, 18, 14, 10, 0, 18, 14, 10, 0);
             halo.idx.push(j0, j0 + 2, j0 + 1);
           }
@@ -863,7 +906,14 @@ export const construirTesela = (ent: EntradaTesela): SalidaTesela => {
     // ── Cubierta ─────────────────────────────────────────────────────────────────────
     m.alero = alero;
     m.bajos = 0;
-    if (des && tipo !== 'plana') {
+    {
+      const k = caja ? 'caja' : tipo === 'plana' && tejaPlana ? 'tejaPlana' : tipo;
+      cubiertas[k] = (cubiertas[k] ?? 0) + 1;
+    }
+    if (caja) {
+      m.color = colTejado;
+      emitirTejadoCaja(m, ed.anillos, caja, alero, tipo === 'pizarra' ? CLASE.pizarra : CLASE.teja, colTejado, escalar(muro, 0.97));
+    } else if (des && tipo !== 'plana') {
       const claseFaldon = tipo === 'mansarda' ? CLASE.mansarda : tipo === 'pizarra' ? CLASE.pizarra : CLASE.teja;
       m.color = colTejado;
       // Faldones: entre cada arista y su desplazada; las de peso 0 quedan verticales (hastial o medianera).
@@ -1051,8 +1101,180 @@ export const construirTesela = (ent: EntradaTesela): SalidaTesela => {
     pos: m.pos.fin(), escala, nor: m.nor.fin(), col: m.col.fin(), u: m.u.fin(), alt: m.alt.fin(), info: m.info.fin(), ao: m.ao.fin(),
     idx: m.idxB.fin(),
     haloPos: new Float32Array(halo.pos), haloCol: new Uint8Array(halo.col), haloIdx: new Uint32Array(halo.idx),
-    edificios: eds.length, triangulos: (m.idxB.n + halo.idx.length) / 3, ms: performance.now() - t0, ocultos,
+    edificios: eds.length, triangulos: (m.idxB.n + halo.idx.length) / 3, ms: performance.now() - t0, ocultos, cubiertas,
+    vEd: m.edB.fin(), haloEd: new Uint32Array(halo.ed), refs,
   };
+};
+
+// ── Tejado de la caja orientada ─────────────────────────────────────────────────────
+/**
+ * Cubierta de un polígono enrevesado: la caja orientada de la huella (alineada con la dirección dominante de sus
+ * fachadas) da los faldones; cada lado de la caja es alero (faldón) o hastial (sin faldón: medianera, como las aristas de
+ * peso 0 del desplazamiento). Altura del tejado: z = alero + pend · min(d_lado) hasta la cumbrera (truncada en `sube`).
+ * Cada faldón es la región del rectángulo más cercana a su lado (un polígono convexo: semiplanos), así que se recorta la
+ * huella triangulada a cada región y sale plano, sin depender de lo enrevesada que sea la huella.
+ */
+type LadoCaja = {nx: number; ny: number; c: number; tx: number; ty: number};
+type TejadoCaja = {lados: LadoCaja[]; rect: P2[]; pend: number; sube: number; dR: number};
+
+const tejadoCaja = (anillos: P2[][], pesos: number[][], pend: number, cumbrera: number): TejadoCaja | null => {
+  const ext = anillos[0];
+  const n = ext.length;
+  // Dirección dominante (módulo 90°): suma de los vectores de ángulo ×4 pesados por longitud.
+  let C = 0, S = 0;
+  for (let i = 0; i < n; i++) {
+    const a = ext[i], b = ext[(i + 1) % n];
+    const L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    const f = Math.atan2(b[1] - a[1], b[0] - a[0]) * 4;
+    C += Math.cos(f) * L;
+    S += Math.sin(f) * L;
+  }
+  const th = Math.atan2(S, C) / 4;
+  const ux = Math.cos(th), uy = Math.sin(th), vx = -uy, vy = ux;
+  let u0 = Infinity, u1 = -Infinity, v0 = Infinity, v1 = -Infinity;
+  for (const [x, y] of ext) {
+    const pu = x * ux + y * uy, pv = x * vx + y * vy;
+    u0 = Math.min(u0, pu); u1 = Math.max(u1, pu); v0 = Math.min(v0, pv); v1 = Math.max(v1, pv);
+  }
+  const W = u1 - u0, D = v1 - v0;
+  if (W < 2 || D < 2) return null;
+  // Lados (normal hacia dentro, d = n·p − c ≥ 0 dentro): 0 abajo (v0), 1 derecha (u1), 2 arriba (v1), 3 izquierda (u0).
+  const todos: (LadoCaja & {L: number})[] = [
+    {nx: vx, ny: vy, c: v0, tx: ux, ty: uy, L: W},
+    {nx: -ux, ny: -uy, c: -u1, tx: vx, ty: vy, L: D},
+    {nx: -vx, ny: -vy, c: -v1, tx: -ux, ty: -uy, L: W},
+    {nx: ux, ny: uy, c: u0, tx: -vx, ty: -vy, L: D},
+  ];
+  // ¿Hastial? Lo que de la huella va pegado a ese lado es sobre todo medianera (peso 0).
+  const hastial = todos.map((l) => {
+    let m0 = 0, m1 = 0;
+    for (let i = 0; i < n; i++) {
+      const a = ext[i], b = ext[(i + 1) % n];
+      const da = a[0] * l.nx + a[1] * l.ny - l.c, db = b[0] * l.nx + b[1] * l.ny - l.c;
+      if (da > 1.2 || db > 1.2) continue;
+      const L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      if (pesos[0][i] === 0) m0 += L;
+      else m1 += L;
+    }
+    return m0 > m1 && m0 > 0.3 * l.L;
+  });
+  let idx = [0, 1, 2, 3].filter((i) => !hastial[i]);
+  if (!idx.length) idx = W >= D ? [0, 2] : [1, 3]; // todo medianeras: a dos aguas, la cumbrera a lo largo
+  const lados = idx.map((i) => todos[i]);
+  // Distancia hasta la cumbrera: la mitad del ancho entre lados opuestos con faldón; el ancho entero si el opuesto es
+  // hastial (a un agua).
+  let dCap = Infinity;
+  for (const i of idx) {
+    const opuesto = idx.includes((i + 2) % 4);
+    const ancho = i % 2 === 0 ? D : W;
+    dCap = Math.min(dCap, opuesto ? ancho / 2 : ancho);
+  }
+  const sube = Math.min(cumbrera, pend * dCap);
+  const rect: P2[] = [[u0, v0], [u1, v0], [u1, v1], [u0, v1]].map(([pu, pv]) => [pu * ux + pv * vx, pu * uy + pv * vy]);
+  return {lados: lados.map(({nx, ny, c, tx, ty}) => ({nx, ny, c, tx, ty})), rect, pend, sube, dR: sube / pend};
+};
+
+/** Recorta un polígono convexo (o triángulo) por el semiplano a·x + b·y + c ≥ 0. */
+const cortarSemiplano = (pol: P2[], a: number, b: number, c: number): P2[] => {
+  const sal: P2[] = [];
+  for (let i = 0; i < pol.length; i++) {
+    const p = pol[i], q = pol[(i + 1) % pol.length];
+    const fp = a * p[0] + b * p[1] + c, fq = a * q[0] + b * q[1] + c;
+    if (fp >= 0) sal.push(p);
+    if ((fp >= 0) !== (fq >= 0)) {
+      const t = fp / (fp - fq);
+      sal.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]);
+    }
+  }
+  return sal;
+};
+
+const emitirTejadoCaja = (m: Malla, anillos: P2[][], t: TejadoCaja, alero: number, claseFaldon: number, color: RGB, colHastial: RGB) => {
+  const {lados, pend, dR} = t;
+  const d = (l: LadoCaja, p: P2) => p[0] * l.nx + p[1] * l.ny - l.c;
+  const altura = (p: P2) => {
+    let dm = Infinity;
+    for (const l of lados) dm = Math.min(dm, d(l, p));
+    return alero + pend * Math.max(0, Math.min(dm, dR));
+  };
+  // Regiones: un faldón por lado (más cerca de su lado que de los demás, hasta dR) y la meseta de la cumbrera truncada.
+  type Region = {semis: [number, number, number][]; lado: LadoCaja | null};
+  const regiones: Region[] = lados.map((l) => ({lado: l, semis: [
+    ...lados.filter((o) => o !== l).map((o): [number, number, number] => [o.nx - l.nx, o.ny - l.ny, l.c - o.c]),
+    [-l.nx, -l.ny, l.c + dR] as [number, number, number],
+  ]}));
+  regiones.push({lado: null, semis: lados.map((l): [number, number, number] => [l.nx, l.ny, -l.c - dR])});
+  const plano = anillos.flat();
+  const tri = triangular(anillos);
+  m.clase = claseFaldon;
+  for (const r of regiones) {
+    const l = r.lado;
+    // Normal del faldón: gradiente de z = pend · d.
+    let nx = 0, ny = 0, nz = 1;
+    if (l) {
+      const k = Math.hypot(pend, 1);
+      [nx, ny, nz] = [-pend * l.nx / k, -pend * l.ny / k, 1 / k];
+    }
+    for (const [i, j, k] of tri) {
+      let pol: P2[] = [plano[i], plano[j], plano[k]];
+      for (const [a, b, c] of r.semis) {
+        pol = cortarSemiplano(pol, a, b, c);
+        if (pol.length < 3) break;
+      }
+      if (pol.length < 3 || Math.abs(areaAnillo(pol)) < 1e-3) continue;
+      const i0 = m.nv;
+      for (const p of pol) {
+        const dl = l ? d(l, p) : dR;
+        const z = alero + pend * Math.max(0, Math.min(dl, dR));
+        // u a lo largo del alero (las canales de la teja bajan por el faldón); oclusión suave junto al alero.
+        const u = l ? p[0] * l.tx + p[1] * l.ty : p[0] + p[1] * 0.5;
+        m.vertice(p[0], p[1], z, nx, ny, nz, u, l ? 0.86 + 0.14 * Math.min(1, dl / 2) : 1, color);
+      }
+      for (let q = 1; q + 1 < pol.length; q++) m.tri(i0, i0 + q, i0 + q + 1);
+    }
+  }
+  // Hastiales: donde el tejado queda por encima del muro (el alero), un lienzo ciego del muro a la cubierta. Cada arista
+  // se parte donde cambia el faldón que tiene encima (z es lineal a trozos a lo largo de ella).
+  m.clase = CLASE.medianera;
+  for (const r of anillos) {
+    for (let i = 0; i < r.length; i++) {
+      const a = r[i], b = r[(i + 1) % r.length];
+      const L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      if (L < 0.05) continue;
+      const nx = (b[1] - a[1]) / L, ny = -(b[0] - a[0]) / L;
+      const ts = [0, 1];
+      const da = lados.map((l) => d(l, a)), db = lados.map((l) => d(l, b));
+      for (let x = 0; x < lados.length; x++) {
+        // d_x(t) = da + (db − da)·t: cruces con dR y con cada otro lado.
+        const den = db[x] - da[x];
+        if (Math.abs(den) > 1e-9) {
+          const tr = (dR - da[x]) / den;
+          if (tr > 0 && tr < 1) ts.push(tr);
+        }
+        for (let y = x + 1; y < lados.length; y++) {
+          const dd = (db[x] - da[x]) - (db[y] - da[y]);
+          if (Math.abs(dd) < 1e-9) continue;
+          const tc = (da[y] - da[x]) / dd;
+          if (tc > 0 && tc < 1) ts.push(tc);
+        }
+      }
+      ts.sort((x, y) => x - y);
+      for (let k = 0; k + 1 < ts.length; k++) {
+        const p: P2 = [a[0] + (b[0] - a[0]) * ts[k], a[1] + (b[1] - a[1]) * ts[k]];
+        const q: P2 = [a[0] + (b[0] - a[0]) * ts[k + 1], a[1] + (b[1] - a[1]) * ts[k + 1]];
+        const zp = altura(p), zq = altura(q);
+        if (Math.max(zp, zq) < alero + 0.03) continue;
+        const i0 = m.nv;
+        const up = L * ts[k], uq = L * ts[k + 1];
+        m.vertice(p[0], p[1], alero, nx, ny, 0, up, 1, colHastial);
+        m.vertice(q[0], q[1], alero, nx, ny, 0, uq, 1, colHastial);
+        m.vertice(q[0], q[1], zq, nx, ny, 0, uq, 1, colHastial);
+        m.vertice(p[0], p[1], zp, nx, ny, 0, up, 1, colHastial);
+        m.tri(i0, i0 + 1, i0 + 2);
+        m.tri(i0, i0 + 2, i0 + 3);
+      }
+    }
+  }
 };
 
 /** Prisma recto de un anillo (antihorario) de z0 a z1 con tapa. */

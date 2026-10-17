@@ -144,13 +144,28 @@ const INSTRUCCIONES = [
   'que propone; nunca lo dejes sin modelo.',
 ].join(' ');
 
+// Plantillas de pedido (public/plantillas-chat.json): el editor las ofrece en el desplegable «Plantillas» y aquí se
+// añaden a las instrucciones como recetas, para que un pedido reconocible salga rápido y siempre igual.
+const PLANTILLAS = (() => {
+  try {
+    return JSON.parse(readFileSync(join(RAIZ, 'public', 'plantillas-chat.json'), 'utf8'));
+  } catch {
+    return [];
+  }
+})();
+const RECETAS = PLANTILLAS.length
+  ? [`Plantillas de pedido: si el pedido encaja con una de estas (el usuario puede escribirlo de otra forma), usa su receta sin ` +
+      `preguntar y sin salirte de ella; el resto del flujo (plan, revisión, render) es el de siempre.`,
+    ...PLANTILLAS.map((t) => `Plantilla «${t.titulo}» (${t.reconoce.map((r) => `«${r}»`).join(', ')}): ${t.receta.join(' ')}`)].join(' ')
+  : '';
+
 const INSTRUCCIONES_ARCHIVO = join(dirname(CONFIG_MCP), 'instrucciones.txt');
 export const ENCARGO = join(dirname(CONFIG_MCP), 'encargo.json');
 // Equipo de agentes (servidor/agentes.json): cada uno con su papel y solo las herramientas que necesita.
 const AGENTES = join(RAIZ, 'servidor', 'agentes.json');
 const ROLES = {guionista: '🎬 Guionista: escribiendo la escaleta', verificador: '🔍 Verificador: comprobando precisión',
   camarografo: '🎥 Camarógrafo: montando la cámara', 'control-calidad': '✅ Control de calidad: puntuando la pieza'};
-writeFileSync(INSTRUCCIONES_ARCHIVO, INSTRUCCIONES);
+writeFileSync(INSTRUCCIONES_ARCHIVO, `${INSTRUCCIONES} ${RECETAS}`);
 
 /** Ruta del ejecutable de Claude Code. En Windows puede ser claude.exe (instalador) o claude.cmd (npm). */
 const ejecutableClaude = () => {
