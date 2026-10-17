@@ -22,6 +22,7 @@ import type * as THREE from 'three';
 import {ARMAS_MISILES} from './armas-misiles';
 import {ARMAS_MISILES_PAISES} from './armas-misiles-paises';
 import {ARMAS_BLINDADOS} from './armas-blindados';
+import {ARMAS_TERRESTRES_PAISES} from './armas-terrestres-paises';
 import {ARMAS_BUQUES} from './armas-buques';
 import {ARMAS_AVIONES_ORIENTE} from './armas-aviones-oriente';
 import {ARMAS_AVIONES_OCCIDENTE} from './armas-aviones-occidente';
@@ -307,11 +308,11 @@ export const SINONIMOS: Record<string, string[]> = {
   'kn-23-tel': ['lanzador kn-23', 'lanzador hwasong-11'],
   // Blindados
   'leopard-2a7': ['leopard', 'leopard 2', 'leopard-2', 'leo 2'], 't-90m': ['t-90', 't90', 'proryv'], 't-14': ['armata', 't14'],
-  't-72b3': ['t-72', 't72'], 'type-99a': ['type 99', 'tipo 99', 'ztz-99', 'ztz99'], k2: ['black panther', 'k2 black panther', 'pantera negra'],
-  'merkava-4': ['merkava', 'merkava iv', 'merkava mk4', 'merkava mk iv'], leclerc: ['char leclerc'], 'challenger-3': ['challenger', 'challenger 2'],
+  't-72b3': ['t-72', 't72'], 'type-99a': ['type 99', 'tipo 99', 'ztz-99', 'ztz99'], k2: ['black panther', 'k2 black panther', 'pantera negra', 'k2pl', 'k2 pl', 'k2 polaco', 'polish k2'],
+  'merkava-4': ['merkava', 'merkava iv', 'merkava mk4', 'merkava mk iv', 'merkava trophy', 'merkava 4m', 'merkava mk4m', 'windbreaker'], leclerc: ['char leclerc'], 'challenger-3': ['challenger', 'challenger 2'],
   'type-10': ['tipo 10'], altay: ['altay tank'], 'arjun-mk1a': ['arjun'], 'chonma-216': ['chonma', 'chonma-ho', 'pokpung-ho'],
   'zulfiqar-3': ['zulfiqar', 'tanque irani', 'zolfaghar tanque'], 'm2-bradley': ['bradley', 'm2a3'], 'bmp-3': ['bmp', 'bmp3'],
-  boxer: ['boxer 8x8'], 'k9-thunder': ['k9', 'k-9', 'obus k9'],
+  boxer: ['boxer 8x8'], 'k9-thunder': ['k9', 'k-9', 'obus k9', 'k9 vajra', 'k9 vajra-t', 'vajra', 'k9a1', 'k9pl'],
   // Buques
   'type-055': ['renhai', 'tipo 055', 'destructor chino'], 'type-052d': ['luyang iii', 'luyang', 'tipo 052d'],
   gorshkov: ['almirante gorshkov', 'admiral gorshkov', 'fragata rusa'], fremm: ['bergamini', 'aquitaine', 'fragata fremm'],
@@ -369,6 +370,7 @@ const FAMILIAS = (): Pieza3d[][] => [
   armas(ARMAS_MISILES, 'Misiles y defensa antiaérea'),
   armas(ARMAS_MISILES_PAISES, 'Misiles emblemáticos por país'),
   armas(ARMAS_BLINDADOS, 'Blindados'),
+  armas(ARMAS_TERRESTRES_PAISES, 'Armas terrestres por país'),
   armas(ARMAS_BUQUES, 'Buques y submarinos'),
   armas(ARMAS_AVIONES_ORIENTE, 'Aviones de Rusia, China y Asia'),
   armas(ARMAS_AVIONES_OCCIDENTE, 'Aviones de EE. UU., Europa y aliados'),
@@ -482,6 +484,8 @@ export const NOMBRES_PAIS: Record<string, string[]> = {
   ARM: ['Armenia'], AZE: ['Azerbaiyán', 'Azerbaijan'], KAZ: ['Kazajistán', 'Kazakhstan'], TKM: ['Turkmenistán'], UZB: ['Uzbekistán'],
   VEN: ['Venezuela'], MMR: ['Myanmar', 'Birmania'], NGA: ['Nigeria'], SRB: ['Serbia'], PER: ['Perú', 'Peru'], CYP: ['Chipre', 'Cyprus'],
   HRV: ['Croacia', 'Croatia'], BEL: ['Bélgica', 'Belgium'], CHE: ['Suiza', 'Switzerland'], CZE: ['Chequia', 'República Checa'],
+  THA: ['Tailandia', 'Thailand', 'tailandés'], BRA: ['Brasil', 'Brazil', 'brasileño'], ARG: ['Argentina'], ETH: ['Etiopía', 'Ethiopia'],
+  BGD: ['Bangladés', 'Bangladesh'], AUT: ['Austria'], SVK: ['Eslovaquia', 'Slovakia'], GEO: ['Georgia'],
 };
 let indicePais: Map<string, string> | null = null;
 /** ISO-3 de un país por su código o su nombre (español o inglés), o null. */
