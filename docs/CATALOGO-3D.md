@@ -1,0 +1,572 @@
+# Catálogo 3D
+
+<!-- Generado por scripts/generar-tabla-catalogo3d.mjs desde servidor/catalogo3d.json: no editar a mano. -->
+
+Las **392 piezas 3D** de Electric Eye, una tabla por familia. Todas se construyen en el navegador
+(Three.js, sin archivos de modelo) a partir de las medidas públicas de cada clase. **Medidas** es largo × ancho × alto
+en metros (en los aviones, largo × envergadura × alto; en los monumentos, la planta y la altura). **Usuarios** son los
+países con pintura propia: al pedir la pieza con un país, sale con su camuflaje, escarapelas y bandera.
+
+Se piden en el chat por su nombre, su clave o un sinónimo («Kheibar», «Cúpula de Hierro», «F-35 japonés», «Torre
+Eiffel»). Herramientas del MCP: `buscar_modelos_3d` y `anadir_elementos` (ver la [guía de dirección](../servidor/guia-de-direccion.md)).
+
+| Familia | Piezas |
+|---|---:|
+| [Aviones](#aviones) | 28 |
+| [Blindados y carros](#blindados-y-carros) | 51 |
+| [Buques](#buques) | 37 |
+| [Submarinos](#submarinos) | 17 |
+| [Lanzadores de misiles](#lanzadores-de-misiles) | 27 |
+| [Misiles](#misiles) | 46 |
+| [Defensa antiaérea](#defensa-antiaérea) | 9 |
+| [Genéricas (color del bando)](#genéricas-color-del-bando) | 12 |
+| [Barcos mercantes](#barcos-mercantes) | 3 |
+| [Energía e infraestructura](#energía-e-infraestructura) | 16 |
+| [Transporte](#transporte) | 14 |
+| [Ciudad, tecnología y espacio](#ciudad-tecnología-y-espacio) | 19 |
+| [Espacio](#espacio) | 4 |
+| [Kit urbano](#kit-urbano) | 49 |
+| [Monumentos de América y Europa](#monumentos-de-américa-y-europa) | 33 |
+| [Monumentos de Asia, Oriente Medio, África y Oceanía](#monumentos-de-asia-oriente-medio-áfrica-y-oceanía) | 27 |
+| **Total** | **392** |
+
+## Aviones
+
+<p align="center"><img src="img/arsenal-aviones-occidente.jpg" alt="Aviones" width="49%"> <img src="img/arsenal-aviones-oriente.jpg" alt="Aviones" width="49%"></p>
+
+Cazas, bombarderos y apoyo, con la pintura de cada fuerza aérea. 28 piezas.
+
+| Pieza | Clave | País de origen | Usuarios | Medidas (m) |
+|---|---|---|---|---|
+| Su-57 (caza furtivo) | `su-57` | Rusia | Rusia | 20,1 × 14,1 × 4,6 |
+| Su-35 (caza) | `su-35` | Rusia | Rusia, China, Egipto, Irán | 21,9 × 15,3 × 5,9 |
+| Su-30 (caza biplaza) | `su-30` | Rusia | Rusia, India, China, Argelia, Vietnam, Indonesia, Malasia, Kazajistán, Bielorrusia, Venezuela, Myanmar, Armenia | 21,9 × 14,7 × 6,4 |
+| MiG-29 (caza) | `mig-29` | Rusia | Rusia, Corea del Norte, India, Argelia, Polonia, Ucrania, Egipto, Irán, Siria, Serbia, Perú, Kazajistán, Myanmar, Bielorrusia | 17,32 × 11,36 × 4,73 |
+| Tu-160 (bombardero estratégico) | `tu-160` | Rusia | Rusia | 54,1 × 55,7 × 13,1 |
+| J-20 (caza furtivo) | `j-20` | China | China | 20,4 × 13 × 4,45 |
+| J-10C (caza) | `j-10c` | China | China, Pakistán | 16,9 × 9,75 × 5,43 |
+| J-35 (caza furtivo) | `j-35` | China | China, Pakistán | 17,3 × 11,5 × 4,8 |
+| H-6K (bombardero) | `h-6k` | China | China | 34,8 × 33 × 10,36 |
+| JF-17 Thunder (caza) | `jf-17` | Pakistán | Pakistán, Myanmar, Nigeria, Azerbaiyán | 14,93 × 9,45 × 4,77 |
+| HAL Tejas (caza ligero) | `tejas` | India | India | 13,2 × 8,2 × 4,4 |
+| F-14 Tomcat iraní (interceptor)<br><sub>F-14 Tomcat de la fuerza aérea iraní (los únicos en servicio).</sub> | `f-14-irn` | Estados Unidos | Irán | 19,1 × 19,55 × 4,88 |
+| F-15 Eagle (EX/SA/I/J/K, caza pesado) | `f-15` | Estados Unidos | Estados Unidos, Arabia Saudí, Israel, Japón, Corea del Sur, Catar, Singapur, Indonesia | 19,43 × 13,05 × 5,65 |
+| F-16 Block 70 Viper (caza polivalente) | `f-16` | Estados Unidos | Estados Unidos, Israel, Turquía, Egipto, Polonia, Taiwán, Corea del Sur, Indonesia, Tailandia, Pakistán, Grecia, Singapur, Marruecos, Jordania, Ucrania | 15,06 × 9,45 × 4,88 |
+| F-16I Sufa (caza de ataque) | `f-16i` | Estados Unidos | Israel | 15,06 × 9,45 × 5,09 |
+| F-35 Lightning II (caza furtivo) | `f-35` | Estados Unidos | Estados Unidos, Israel, Japón, Corea del Sur, Reino Unido, Italia, Australia, Países Bajos, Noruega, Dinamarca, Polonia, Bélgica, Suiza, Finlandia, Singapur, Alemania, Canadá | 15,7 × 10,7 × 4,38 |
+| F/A-18E/F Super Hornet (caza embarcado) | `fa-18` | Estados Unidos | Estados Unidos, Australia, Kuwait | 18,31 × 13,62 × 4,88 |
+| F-22 Raptor (caza furtivo) | `f-22` | Estados Unidos | Estados Unidos | 18,9 × 13,6 × 5,1 |
+| Rafale (caza polivalente) | `rafale` | Francia | Francia, India, Egipto, Indonesia, Grecia, Catar, Croacia, Emiratos Árabes Unidos, Serbia | 15,27 × 10,9 × 5,34 |
+| Eurofighter Typhoon (caza polivalente) | `typhoon` | Alemania | Alemania, Reino Unido, Italia, España, Arabia Saudí, Austria, Omán, Kuwait, Catar, Turquía | 15,96 × 10,95 × 5,28 |
+| JAS 39 Gripen E (caza ligero) | `gripen` | Suecia | Suecia, Brasil, Tailandia, Hungría, Chequia, Sudáfrica | 15,2 × 8,6 × 4,5 |
+| KF-21 Boramae (caza 4,5 gen.) | `kf-21` | Corea del Sur | Corea del Sur, Indonesia | 16,9 × 11,2 × 4,7 |
+| TF KAAN (caza furtivo) | `kaan` | Turquía | Turquía, Indonesia | 21 × 14 × 6 |
+| Mitsubishi F-2 (caza de ataque) | `f-2` | Japón | Japón | 15,52 × 11,13 × 4,96 |
+| B-2 Spirit (bombardero furtivo) | `b-2` | Estados Unidos | Estados Unidos | 21 × 52,4 × 5,18 |
+| B-21 Raider (bombardero furtivo) | `b-21` | Estados Unidos | Estados Unidos | 16,5 × 40 × 4 |
+| KC-46 Pegasus (avión cisterna) | `kc-46` | Estados Unidos | Estados Unidos, Japón, Israel | 50,5 × 48,1 × 15,9 |
+| E-7 Wedgetail (alerta temprana) | `e-7` | Estados Unidos | Australia, Corea del Sur, Turquía, Reino Unido | 33,6 × 35,8 × 12,5 |
+
+## Blindados y carros
+
+<p align="center"><img src="img/arsenal-blindados.jpg" alt="Blindados y carros" width="100%"></p>
+
+Carros de combate, vehículos de combate de infantería y artillería autopropulsada. 51 piezas.
+
+| Pieza | Clave | País de origen | Usuarios | Medidas (m) |
+|---|---|---|---|---|
+| Leopard 2A7 (carro de combate) | `leopard-2a7` | Alemania | Alemania, España, Polonia, Hungría, Catar, Países Bajos, Dinamarca, Suecia, Finlandia, Noruega, Canadá, Grecia, Turquía, Singapur, Ucrania, Lituania | 10,97 × 3,77 × 3 |
+| T-90M (carro de combate) | `t-90m` | Rusia | Rusia, India, Argelia, Egipto, Azerbaiyán, Vietnam, Irak, Turkmenistán | 9,63 × 3,78 × 2,22 |
+| T-14 Armata (carro de combate) | `t-14` | Rusia | Rusia | 10,8 × 3,5 × 3,3 |
+| T-72B3 (carro de combate) | `t-72b3` | Rusia | Rusia, Bielorrusia, Ucrania | 9,53 × 3,59 × 2,23 |
+| Type 99A (carro de combate) | `type-99a` | China | China | 11 × 3,5 × 2,4 |
+| K2 Black Panther (carro de combate) | `k2` | Corea del Sur | Corea del Sur, Polonia | 10,8 × 3,6 × 2,4 |
+| Merkava Mk IV (carro de combate) | `merkava-4` | Israel | Israel | 9,04 × 3,72 × 2,66 |
+| Leclerc (carro de combate) | `leclerc` | Francia | Francia, Emiratos Árabes Unidos, Jordania | 9,87 × 3,71 × 2,53 |
+| Challenger 3 (carro de combate) | `challenger-3` | Reino Unido | Reino Unido | 11,5 × 3,5 × 2,5 |
+| Type 10 (carro de combate) | `type-10` | Japón | Japón | 9,42 × 3,24 × 2,3 |
+| Altay (carro de combate) | `altay` | Turquía | Turquía | 10,3 × 3,9 × 2,6 |
+| Arjun Mk1A (carro de combate) | `arjun-mk1a` | India | India | 10,64 × 3,86 × 2,32 |
+| Chonma-216 (carro de combate, silueta genérica) | `chonma-216` | Corea del Norte | Corea del Norte | 10 × 3,5 × 2,4 |
+| Zulfiqar-3 (carro de combate) | `zulfiqar-3` | Irán | Irán | 9,6 × 3,6 × 2,5 |
+| M2A3 Bradley (vehículo de combate de infantería) | `m2-bradley` | Estados Unidos | Estados Unidos, Arabia Saudí, Ucrania, Croacia, Líbano | 6,55 × 3,61 × 2,98 |
+| BMP-3 (vehículo de combate de infantería) | `bmp-3` | Rusia | Rusia, Emiratos Árabes Unidos, Kuwait, Indonesia, Argelia, Venezuela, Azerbaiyán, Turkmenistán, Chipre | 7,14 × 3,15 × 2,3 |
+| Boxer 8×8 (blindado de ruedas) | `boxer` | Alemania | Alemania, Países Bajos, Lituania, Australia, Reino Unido | 7,93 × 2,99 × 2,37 |
+| K9 Thunder (obús autopropulsado) | `k9-thunder` | Corea del Sur | Corea del Sur, Polonia, India, Turquía, Finlandia, Noruega, Estonia, Egipto, Australia, Rumanía, Vietnam | 12 × 3,4 × 2,73 |
+| Al-Khalid (carro de combate) | `al-khalid` | Pakistán | Pakistán | 10,07 × 3,5 × 2,3 |
+| VT-4 (carro de combate) | `vt-4` | China | Tailandia, Pakistán, Nigeria | 10,1 × 3,5 × 2,3 |
+| Karrar (carro de combate) | `karrar` | Irán | Irán | 9,6 × 3,7 × 2,3 |
+| C1 Ariete (carro de combate) | `ariete` | Italia | Italia | 9,67 × 3,6 × 2,5 |
+| ZTZ-15 / Type 15 (carro ligero) | `ztz-15` | China | China, Bangladés | 9,2 × 3,3 × 2,5 |
+| Kaplan MT / Harimau (carro medio) | `kaplan-mt` | Turquía | Turquía, Indonesia | 9,2 × 3,2 × 2,7 |
+| M10 Booker (carro de apoyo) | `m10-booker` | Estados Unidos | Estados Unidos | 9,4 × 3,4 × 2,9 |
+| Centauro II (cazacarros 8×8) | `centauro-ii` | Italia | Italia, Brasil | 9,9 × 3,12 × 2,7 |
+| CV90 (vehículo de combate de infantería) | `cv90` | Suecia | Suecia, Noruega, Dinamarca, Finlandia, Países Bajos, Estonia, Suiza, Chequia, Eslovaquia, Lituania, Ucrania | 6,55 × 3,1 × 2,7 |
+| Pizarro / ASCOD (vehículo de combate de infantería) | `pizarro` | España | España, Austria | 6,83 × 3,15 × 2,65 |
+| AS21 Redback (vehículo de combate de infantería) | `redback` | Corea del Sur | Australia | 7,4 × 3,6 × 3,3 |
+| ZBD-04A (vehículo de combate de infantería) | `zbd-04a` | China | China | 7,2 × 3,2 × 2,5 |
+| AMPV M1283 (transporte blindado) | `ampv` | Estados Unidos | Estados Unidos | 6,9 × 3,6 × 2,9 |
+| Namer (transporte blindado pesado) | `namer` | Israel | Israel | 7,45 × 3,75 × 2,7 |
+| ACV-15 (vehículo de combate de infantería) | `acv-15` | Turquía | Turquía, Malasia, Filipinas, Emiratos Árabes Unidos, Jordania | 5,26 × 2,82 × 2,62 |
+| BMPT Terminator (vehículo de apoyo a carros) | `bmpt` | Rusia | Rusia, Argelia, Kazajistán | 7,2 × 3,46 × 3,37 |
+| KTO Rosomak (blindado 8×8) | `rosomak` | Polonia | Polonia | 7,7 × 2,8 × 2,9 |
+| VBTP-MR Guarani (blindado 6×6) | `guarani` | Brasil | Brasil, Argentina, Filipinas | 6,91 × 2,7 × 2,34 |
+| Pindad Anoa (blindado 6×6) | `anoa` | Indonesia | Indonesia | 6 × 2,5 × 2,2 |
+| LAV 6.0 (blindado 8×8) | `lav-6` | Canadá | Canadá, Arabia Saudí | 7 × 2,8 × 3 |
+| CM-34 Yunpao (blindado 8×8) | `cm-34` | Taiwán | Taiwán | 7 × 2,7 × 3 |
+| M1126 Stryker (blindado 8×8) | `stryker` | Estados Unidos | Estados Unidos, Tailandia, Ucrania | 6,95 × 2,72 × 2,64 |
+| Eitan (blindado 8×8) | `eitan` | Israel | Israel | 8 × 3 × 2,8 |
+| BTR-82A (blindado 8×8) | `btr-82a` | Rusia | Rusia, Bielorrusia, Kazajistán, Siria | 7,65 × 2,9 × 2,8 |
+| Kozak-2 (blindado MRAP 4×4) | `kozak-2` | Ucrania | Ucrania | 6 × 2,5 × 2,7 |
+| AHS Krab (obús autopropulsado) | `krab` | Polonia | Polonia, Ucrania | 12,05 × 3,58 × 3,1 |
+| 2S19 Msta-S (obús autopropulsado) | `msta-s` | Rusia | Rusia, Bielorrusia, Ucrania, Venezuela, Georgia, Etiopía, Azerbaiyán | 11,92 × 3,58 × 2,99 |
+| M109A7 Paladin (obús autopropulsado, familia M109) | `m109a7` | Estados Unidos | Estados Unidos, Arabia Saudí, Egipto, Taiwán, Tailandia, Brasil, Grecia | 9,7 × 3,6 × 3,3 |
+| T-155 Fırtına (obús autopropulsado) | `t-155-firtina` | Turquía | Turquía, Azerbaiyán | 12 × 3,4 × 2,73 |
+| M1989 Koksan (cañón autopropulsado de 170 mm) | `koksan` | Corea del Norte | Corea del Norte, Irán | 12,5 × 3,3 × 3 |
+| Archer FH77BW L52 (obús sobre ruedas) | `archer` | Suecia | Suecia, Reino Unido, Ucrania | 14,1 × 3 × 3,3 |
+| 2S22 Bohdana (obús sobre ruedas) | `bohdana` | Ucrania | Ucrania | 12 × 2,6 × 3,4 |
+| PCL-181 (obús sobre ruedas) | `pcl-181` | China | China, Pakistán, Etiopía | 10,5 × 2,55 × 3,4 |
+
+## Buques
+
+<p align="center"><img src="img/arsenal-buques.jpg" alt="Buques" width="100%"></p>
+
+Portaaviones, destructores, fragatas y corbetas, con su número de casco y bandera. 37 piezas.
+
+| Pieza | Clave | País de origen | Usuarios | Medidas (m) |
+|---|---|---|---|---|
+| Type 055 Renhai (destructor) | `type-055` | China | China | 180 × 20 × 42 |
+| Type 052D Luyang III (destructor) | `type-052d` | China | China | 157 × 17 × 38 |
+| Almirante Gorshkov (fragata) | `gorshkov` | Rusia | Rusia | 135 × 16 × 34 |
+| FREMM (fragata) | `fremm` | Francia | Francia, Italia, Egipto, Marruecos, Indonesia | 142 × 19,7 × 36 |
+| Clase Maya (destructor Aegis) | `maya` | Japón | Japón | 170 × 21 × 52 |
+| Sejong el Grande KDX-III (destructor Aegis) | `sejong` | Corea del Sur | Corea del Sur | 165,9 × 21,4 × 54 |
+| Clase Hobart (destructor Aegis) | `hobart` | Australia | Australia | 146,7 × 18,6 × 46 |
+| Sa'ar 6 (corbeta) | `saar-6` | Alemania | Israel | 90 × 13,5 × 26 |
+| IRIS Jamaran (fragata Moudge) | `jamaran` | Irán | Irán | 94 × 11,1 × 25 |
+| Fujian Type 003 (portaaviones) | `fujian` | China | China | 316 × 76 × 60 |
+| Almirante Kuznetsov (portaaviones) | `kuznetsov` | Rusia | Rusia | 305 × 72 × 61 |
+| Queen Elizabeth (portaaviones) | `queen-elizabeth` | Reino Unido | Reino Unido | 284 × 73 × 56 |
+| Charles de Gaulle (portaaviones) | `charles-de-gaulle` | Francia | Francia | 261,5 × 64,4 × 50 |
+| INS Vikrant (portaaviones) | `vikrant` | India | India | 262 × 62 × 52 |
+| Kaga, clase Izumo (portaaviones ligero) | `kaga` | Japón | Japón | 248 × 38 × 48 |
+| TCG Anadolu (buque de asalto) | `anadolu` | Turquía | Turquía | 231 × 32 × 45 |
+| Arleigh Burke Flight III (destructor) | `arleigh-burke-iii` | Estados Unidos | Estados Unidos | 155,3 × 20,1 × 48 |
+| USS Gerald R. Ford (portaaviones) | `ford` | Estados Unidos | Estados Unidos | 337 × 78 × 62 |
+| Visakhapatnam / Kolkata (destructor) | `visakhapatnam` | India | India | 163 × 17,4 × 45 |
+| PNS Tughril, Type 054A/P (fragata) | `tughril` | China | Pakistán | 134,1 × 16 × 38 |
+| Tamandaré, MEKO A-100 (fragata) | `tamandare` | Brasil | Brasil | 107,2 × 15,95 × 32 |
+| Juan Carlos I (buque de proyección estratégica) | `juan-carlos-i` | España | España | 230,8 × 32 × 50 |
+| Álvaro de Bazán F-100 (fragata Aegis) | `alvaro-de-bazan` | España | España | 146,7 × 18,6 × 48 |
+| Cavour (portaaviones) | `cavour` | Italia | Italia | 244 × 39 × 52 |
+| HMAS Canberra (buque de asalto) | `canberra-lhd` | España | Australia | 230,8 × 32 × 50 |
+| Clase Visby (corbeta furtiva) | `visby` | Suecia | Suecia | 72,7 × 10,4 × 17 |
+| Tuo Chiang (corbeta catamarán) | `tuo-chiang` | Taiwán | Taiwán | 60,4 × 14 × 20 |
+| Gamal Abdel Nasser, clase Mistral (buque de asalto) | `gamal-abdel-nasser` | Francia | Egipto, Francia | 199 × 32 × 46 |
+| Al Riyadh, F3000S (fragata) | `al-riyadh` | Francia | Arabia Saudí | 133 × 17,2 × 38 |
+| Clase Ada, MILGEM (corbeta) | `milgem-ada` | Turquía | Turquía, Ucrania | 99,56 × 14,4 × 30 |
+| Clase Halifax (fragata) | `halifax` | Canadá | Canadá | 134,2 × 16,4 × 40 |
+| Gepard 3.9 (fragata) | `gepard-39` | Rusia | Vietnam, Rusia | 102,2 × 13,1 × 30 |
+| Martadinata, SIGMA 10514 (fragata) | `martadinata` | Países Bajos | Indonesia | 105,11 × 14,02 × 31 |
+| HTMS Chakri Naruebet (portaaviones ligero) | `chakri-naruebet` | España | Tailandia | 182,65 × 27,5 × 42 |
+| MEKO A-200AN (fragata) | `meko-a200` | Alemania | Argelia, Egipto | 121 × 16,34 × 34 |
+| Enjambre de lanchas rápidas del CGRI | `enjambre-irgc` | Irán | Irán | 77 × 56 × 4 |
+| Magura V5 (dron naval) | `magura-v5` | Ucrania | Ucrania | 5,5 × 1,5 × 1,2 |
+
+## Submarinos
+
+<p align="center"><img src="img/3d-detalle-submarino.jpg" alt="Submarinos" width="100%"></p>
+
+Submarinos nucleares y convencionales. 17 piezas.
+
+| Pieza | Clave | País de origen | Usuarios | Medidas (m) |
+|---|---|---|---|---|
+| Borei (submarino nuclear lanzamisiles) | `borei` | Rusia | Rusia | 170 × 13,5 × 13 |
+| Type 094 Jin (submarino nuclear lanzamisiles) | `type-094` | China | China | 137 × 11 × 11 |
+| Clase Astute (submarino nuclear de ataque) | `astute` | Reino Unido | Reino Unido | 97 × 11,3 × 11 |
+| Clase Sinpo (submarino lanzamisiles) | `sinpo` | Corea del Norte | Corea del Norte | 67 × 6,6 × 9 |
+| Clase Kilo 636 (submarino convencional) | `kilo` | Rusia | Rusia, China, India, Irán, Vietnam, Argelia | 73,8 × 9,9 × 12 |
+| Clase Ohio (submarino nuclear lanzamisiles) | `ohio` | Estados Unidos | Estados Unidos | 170,7 × 12,8 × 14 |
+| Clase Columbia (submarino nuclear lanzamisiles) | `columbia` | Estados Unidos | Estados Unidos | 171 × 13,1 × 14 |
+| INS Arihant (submarino nuclear lanzamisiles) | `arihant` | India | India | 111,6 × 11 × 12 |
+| Riachuelo, Scorpène (submarino convencional) | `riachuelo` | Francia | Brasil, India, CHL, Malasia | 71,6 × 6,2 × 11 |
+| S-80 Isaac Peral (submarino convencional) | `s-80` | España | España | 80,8 × 7,3 × 12 |
+| Clase Collins (submarino convencional) | `collins` | Australia | Australia | 77,4 × 7,8 × 12 |
+| Clase Gotland (submarino AIP) | `gotland` | Suecia | Suecia | 60,4 × 6,2 × 10 |
+| Hai Kun (submarino convencional) | `hai-kun` | Taiwán | Taiwán | 70 × 8 × 12 |
+| Clase Taigei (submarino convencional) | `taigei` | Japón | Japón | 84 × 9,1 × 13 |
+| KSS-III Dosan Ahn Changho (submarino) | `kss-iii` | Corea del Sur | Corea del Sur | 83,5 × 9,6 × 13 |
+| Clase Dolphin (submarino convencional) | `dolphin` | Alemania | Israel | 68,6 × 6,8 × 11 |
+| Clase Ghadir (minisubmarino) | `submarino-ghadir` | Irán | Irán | 29 × 2,75 × 5,5 |
+
+## Lanzadores de misiles
+
+<p align="center"><img src="img/arsenal-misiles-detalle-hwasong.jpg" alt="Lanzadores de misiles" width="100%"></p>
+
+Lanzadores móviles (TEL) de misiles balísticos y cohetes. 27 piezas.
+
+| Pieza | Clave | País de origen | Usuarios | Medidas (m) |
+|---|---|---|---|---|
+| Iskander-M (lanzador 9P78-1) | `iskander` | Rusia | Rusia, Bielorrusia, Armenia, Argelia | 13,3 × 3,6 × 8,9 |
+| DF-41 (lanzador 16×16) | `df-41` | China | China | 22,3 × 3,3 × 4,4 |
+| Hwasong-17 (lanzador de 11 ejes) | `hwasong-17-tel` | Corea del Norte | Corea del Norte | 28 × 3,6 × 4,6 |
+| Shahab-3 (lanzador) | `shahab-3-tel` | Irán | Irán | 19,4 × 2,9 × 17,9 |
+| Fateh-110 (lanzador) | `fateh-110-tel` | Irán | Irán | 9,8 × 2,9 × 10,2 |
+| HIMARS M142 | `himars` | Estados Unidos | Estados Unidos, Polonia, Ucrania, Australia, Taiwán, Singapur, Rumanía, Estonia, Lituania, Letonia, Marruecos, Italia | 7,2 × 2,9 × 3,4 |
+| Kheibar Shekan (lanzador) | `kheibar-shekan-tel` | Irán | Irán | 10,8 × 3,48 × 10,9 |
+| Hwasong-18 (lanzador de 9 ejes) | `hwasong-18-tel` | Corea del Norte | Corea del Norte | 24,9 × 4,23 × 5,45 |
+| DF-26 (lanzador 12×12) | `df-26-tel` | China | China | 19 × 4,03 × 5,35 |
+| Shaheen-III (lanzador de 8 ejes) | `shaheen-3-tel` | Pakistán | Pakistán | 24,53 × 4,13 × 5,43 |
+| Agni-V (lanzador con contenedor) | `agni-5-tel` | India | India | 30,58 × 4,08 × 5,27 |
+| Neptune (lanzador USPU-360) | `neptune-lanzador` | Ucrania | Ucrania | 12,43 × 3,48 × 5,37 |
+| Hsiung Feng III (lanzador costero) | `hsiung-feng-3-lanzador` | Taiwán | Taiwán | 10,23 × 3,48 × 5,21 |
+| Hyunmoo-5 (lanzador de 9 ejes) | `hyunmoo-5-tel` | Corea del Sur | Corea del Sur | 21,88 × 4,13 × 5,43 |
+| Tayfun (lanzador) | `tayfun-tel` | Turquía | Turquía | 11,9 × 3,48 × 5,74 |
+| Yars (lanzador MZKT-79221) | `yars-tel` | Rusia | Rusia | 23,73 × 4,13 × 5,51 |
+| Minuteman III (lanzamiento desde silo) | `minuteman-3-silo` | Estados Unidos | Estados Unidos | 22 × 15 × 18,5 |
+| Dark Eagle (lanzador) | `dark-eagle-tel` | Estados Unidos | Estados Unidos | 21,68 × 3,54 × 5,27 |
+| DF-17 (lanzador 10×10) | `df-17-tel` | China | China | 15,21 × 3,88 × 5,39 |
+| KN-23 (lanzador 8×8) | `kn-23-tel` | Corea del Norte | Corea del Norte | 11,75 × 3,78 × 5,39 |
+| TOS-1A Solntsepyok (lanzacohetes termobárico) | `tos-1a` | Rusia | Rusia, Argelia, Arabia Saudí, Irak, Azerbaiyán, Kazajistán, Armenia | 9,5 × 3,6 × 2,6 |
+| K239 Chunmoo (lanzacohetes múltiple) | `chunmoo` | Corea del Sur | Corea del Sur, Emiratos Árabes Unidos, Arabia Saudí, Noruega | 11 × 2,9 × 3,3 |
+| Homar-K (lanzacohetes múltiple) | `homar-k` | Polonia | Polonia | 11,2 × 2,55 × 3,4 |
+| Pinaka (lanzacohetes múltiple) | `pinaka` | India | India, Armenia | 12 × 2,9 × 3,3 |
+| ASTROS II (lanzacohetes múltiple) | `astros-ii` | Brasil | Brasil, Arabia Saudí, Irak, Malasia, Indonesia | 9,5 × 2,9 × 3,3 |
+| PHL-16 (lanzacohetes de gran calibre) | `phl-16` | China | China | 12 × 3 × 3,4 |
+| KN-25 (lanzacohetes de 600 mm) | `kn-25` | Corea del Norte | Corea del Norte | 12,5 × 2,9 × 3,6 |
+
+## Misiles
+
+<p align="center"><img src="img/piezas-basicas-misiles.jpg" alt="Misiles" width="100%"></p>
+
+Misiles balísticos, de crucero e hipersónicos; vuelan por su ruta orientados al rumbo. 46 piezas.
+
+| Pieza | Clave | País de origen | Usuarios | Medidas (m) |
+|---|---|---|---|---|
+| Tomahawk (misil de crucero) | `tomahawk` | Estados Unidos | Estados Unidos, Reino Unido, Australia, Japón, Países Bajos | 5,64 × 2,67 × 0,6 |
+| Kalibr 3M-14 (misil de crucero) | `kalibr` | Rusia | Rusia | 6,26 × 3,08 × 0,62 |
+| Kh-47M2 Kinzhal (misil hipersónico) | `kinzhal` | Rusia | Rusia | 7,32 × 1,7 × 1,7 |
+| DF-21D (balístico antibuque) | `df-21d` | China | China, Arabia Saudí | 10,9 × 1,56 × 1,56 |
+| Fateh-110 (misil balístico)<br><sub>Haj Qasem y Zolfaghar usan este modelo (misiles iraníes de combustible sólido de la familia Fateh); Kheibar Shekan tiene pieza propia.</sub> | `fateh-110` | Irán | Irán, Siria | 8,98 × 1,56 × 1,56 |
+| Hwasong-17 (misil intercontinental) | `hwasong-17` | Corea del Norte | Corea del Norte | 24,9 × 2,5 × 2,5 |
+| BrahMos (misil de crucero supersónico) | `brahmos` | India | India, Rusia, Filipinas | 8,68 × 1,5 × 1,5 |
+| Kheibar Shekan (misil balístico) | `kheibar-shekan` | Irán | Irán | 10,6 × 0,89 × 0,89 |
+| Hwasong-18 (misil intercontinental) | `hwasong-18` | Corea del Norte | Corea del Norte | 24,6 × 2,08 × 2 |
+| DF-26 (misil balístico de alcance intermedio) | `df-26` | China | China | 14,3 × 1,4 × 1,43 |
+| Taurus KEPD 350 (misil de crucero) | `taurus` | Alemania | Alemania, España, Corea del Sur | 5,17 × 2,06 × 0,75 |
+| Shaheen-III (misil balístico de alcance medio) | `shaheen-3` | Pakistán | Pakistán | 19,6 × 1,61 × 1,61 |
+| Babur (misil de crucero) | `babur` | Pakistán | Pakistán | 6,33 × 2,6 × 0,86 |
+| Agni-V (misil intercontinental) | `agni-5` | India | India | 17,85 × 2 × 2,03 |
+| Prithvi-II (misil balístico) | `prithvi-2` | India | India | 8,78 × 1,79 × 1,79 |
+| R-360 Neptune (misil de crucero) | `neptune` | Ucrania | Ucrania | 5,13 × 0,95 × 0,95 |
+| Hsiung Feng III (misil antibuque) | `hsiung-feng-3` | Taiwán | Taiwán | 6,18 × 0,79 × 0,79 |
+| Storm Shadow / SCALP EG (misil de crucero) | `storm-shadow` | Reino Unido | Reino Unido, Francia, Italia, Arabia Saudí, Emiratos Árabes Unidos, Catar, Egipto, Grecia, India, Ucrania | 5,15 × 3 × 0,72 |
+| Exocet MM40 (misil antibuque) | `exocet` | Francia | Francia, Brasil, Argentina, CHL, Perú, Grecia, Egipto, Marruecos, Emiratos Árabes Unidos, Catar, Arabia Saudí, Omán, Indonesia, Malasia, Pakistán, India | 5,86 × 0,81 × 0,81 |
+| NSM (misil antibuque) | `nsm` | Noruega | Noruega, Polonia, Estados Unidos, España, Australia, Alemania, Países Bajos, Reino Unido, Canadá, Letonia, Rumanía, Malasia, Bélgica, Dinamarca, NZL | 4 × 1,4 × 0,6 |
+| Hyunmoo-5 (misil balístico) | `hyunmoo-5` | Corea del Sur | Corea del Sur | 16,32 × 1,6 × 1,63 |
+| Tipo 12 mejorado (misil de crucero) | `type-12-mejorado` | Japón | Japón | 9,1 × 2,8 × 1,2 |
+| Tayfun (misil balístico) | `tayfun` | Turquía | Turquía | 6,62 × 0,98 × 0,98 |
+| Sejjil (misil balístico de alcance medio) | `sejjil` | Irán | Irán | 18,28 × 1,93 × 1,93 |
+| Emad (misil balístico) | `emad` | Irán | Irán | 15,75 × 2,9 × 2,9 |
+| Fattah-1 (misil hipersónico) | `fattah-1` | Irán | Irán | 12,15 × 0,86 × 0,86 |
+| Khorramshahr-4 (misil balístico) | `khorramshahr-4` | Irán | Irán | 13,22 × 1,53 × 1,53 |
+| Paveh (misil de crucero) | `paveh` | Irán | Irán | 7,5 × 3 × 1,32 |
+| Jericho III (misil intercontinental) | `jericho-3` | Israel | Israel | 15,8 × 1,59 × 1,6 |
+| RS-24 Yars (misil intercontinental) | `yars` | Rusia | Rusia | 22,9 × 1,9 × 1,93 |
+| RS-28 Sarmat (misil intercontinental pesado) | `sarmat` | Rusia | Rusia | 36,05 × 3 × 3 |
+| 3M22 Zircon (misil hipersónico) | `zircon` | Rusia | Rusia | 9,1 × 1,44 × 1,44 |
+| Kh-101 (misil de crucero) | `kh-101` | Rusia | Rusia | 7,45 × 3 × 1,17 |
+| Minuteman III (misil intercontinental) | `minuteman-3` | Estados Unidos | Estados Unidos | 18,5 × 1,67 × 1,7 |
+| LGM-35 Sentinel (misil intercontinental) | `sentinel` | Estados Unidos | Estados Unidos | 18,32 × 1,7 × 1,73 |
+| Dark Eagle (misil hipersónico) | `dark-eagle` | Estados Unidos | Estados Unidos | 10,18 × 1,03 × 1,03 |
+| ATACMS (misil balístico táctico) | `atacms` | Estados Unidos | Estados Unidos, Ucrania, Polonia, Corea del Sur, Taiwán, Grecia, Turquía, Rumanía, Baréin, Estonia, Marruecos, Emiratos Árabes Unidos | 4,06 × 1 × 1 |
+| PrSM (misil balístico de precisión) | `prsm` | Estados Unidos | Estados Unidos, Australia | 4,02 × 0,6 × 0,6 |
+| JASSM-ER (misil de crucero furtivo) | `jassm-er` | Estados Unidos | Estados Unidos, Australia, Polonia, Finlandia, Japón, Países Bajos, Corea del Sur | 4,31 × 2,4 × 0,92 |
+| AGM-84 Harpoon (misil antibuque) | `harpoon` | Estados Unidos | Estados Unidos, Reino Unido, Japón, Corea del Sur, Australia, Canadá, Arabia Saudí, Egipto, Israel, Turquía, Taiwán, India, Pakistán, España, Alemania, Países Bajos, Grecia, Dinamarca, Singapur, Tailandia, Emiratos Árabes Unidos, Catar, PRT, CHL, Brasil, México | 3,88 × 0,65 × 0,65 |
+| SM-6 (misil antiaéreo y antibuque) | `sm-6` | Estados Unidos | Estados Unidos, Japón, Australia, Corea del Sur, Alemania, Países Bajos | 6,65 × 1,12 × 1,12 |
+| DF-17 (misil con planeador hipersónico) | `df-17` | China | China | 11,18 × 1,6 × 0,98 |
+| DF-5C (misil intercontinental pesado) | `df-5c` | China | China | 33,2 × 4 × 4 |
+| YJ-21 (misil antibuque hipersónico) | `yj-21` | China | China | 9,14 × 1,12 × 1,12 |
+| KN-23 (misil balístico) | `kn-23` | Corea del Norte | Corea del Norte, Rusia | 7,62 × 1,29 × 1,29 |
+| Interceptor Tamir (Cúpula de Hierro) | `tamir` | Israel | Israel, Estados Unidos | — |
+
+## Defensa antiaérea
+
+<p align="center"><img src="img/arsenal-misiles-detalle-patriot.jpg" alt="Defensa antiaérea" width="49%"> <img src="img/cupula-de-hierro.jpg" alt="Defensa antiaérea" width="49%"></p>
+
+Lanzadores y radares de defensa antiaérea y antimisil. 9 piezas.
+
+| Pieza | Clave | País de origen | Usuarios | Medidas (m) |
+|---|---|---|---|---|
+| S-400 Triumf (lanzador 5P85SM2) | `s-400` | Rusia | Rusia, China, India, Turquía, Bielorrusia | 13,2 × 3,6 × 9,4 |
+| Radar 92N6E (S-400) | `radar-92n6` | Rusia | Rusia, China, India, Turquía, Bielorrusia | 13 × 3,6 × 6,7 |
+| HQ-9 (lanzador) | `hq-9` | China | China, Pakistán, Turkmenistán, Uzbekistán | 13,4 × 3,6 × 8,9 |
+| Patriot PAC-3 (lanzador M903) | `patriot` | Estados Unidos | Estados Unidos, Alemania, Japón, Arabia Saudí, Polonia, Israel, Corea del Sur, Taiwán, Ucrania, España, Países Bajos, Grecia, Rumanía, Suecia, Suiza, Emiratos Árabes Unidos, Catar, Kuwait, Baréin | 17,9 × 2,9 × 5,2 |
+| Radar Patriot AN/MPQ-65 | `radar-patriot` | Estados Unidos | Estados Unidos, Alemania, Japón, Arabia Saudí, Polonia, Israel, Corea del Sur, Taiwán, Ucrania, España, Países Bajos, Grecia, Rumanía, Suecia, Suiza, Emiratos Árabes Unidos, Catar, Kuwait, Baréin | 16,3 × 2,9 × 5,6 |
+| THAAD (lanzador) | `thaad` | Estados Unidos | Estados Unidos, Arabia Saudí, Emiratos Árabes Unidos, Corea del Sur | 12,4 × 2,9 × 7,2 |
+| Arrow 3 (lanzador) | `arrow-3` | Israel | Israel, Alemania | 17,6 × 3,1 × 8,9 |
+| Cúpula de Hierro (lanzador) | `cupula-lanzador` | Israel | Israel, Estados Unidos | — |
+| Cúpula de Hierro (radar EL/M-2084) | `cupula-radar` | Israel | Israel, Estados Unidos | — |
+
+## Genéricas (color del bando)
+
+<p align="center"><img src="img/catalogo-3d.jpg" alt="Genéricas (color del bando)" width="100%"></p>
+
+Piezas de siempre, pintadas con el color del bando; ceden ante una pieza de país con el mismo nombre. 12 piezas.
+
+| Pieza | Clave | País de origen | Usuarios | Medidas (m) |
+|---|---|---|---|---|
+| Portaaviones (clase Nimitz) | `portaaviones` | Estados Unidos | Estados Unidos | 333 × 77 × 60 |
+| Destructor (clase Arleigh Burke) | `destructor` | Estados Unidos | Estados Unidos, Japón, Corea del Sur, España, Australia | 155 × 20 × 45 |
+| Buque de guerra genérico (destructor) | `barco` | — | — | 155 × 20 × 45 |
+| Submarino (clase Virginia) | `submarino` | Estados Unidos | Estados Unidos | 115 × 10 × 10 |
+| Carro de combate (tipo M1A2 Abrams) | `tanque` | Estados Unidos | Estados Unidos, Polonia, Australia, Arabia Saudí, Egipto, Irak, Kuwait, Marruecos, Ucrania, Taiwán | 9,8 × 3,7 × 2,4 |
+| Carro de combate (Abrams sin kit urbano) | `tanque-sep` | Estados Unidos | Estados Unidos | 9,8 × 3,7 × 2,4 |
+| Caza furtivo (tipo F-35)<br><sub>Caza genérico (proporciones de un F-35A) para cuando no importa el modelo; el F-35 con pintura por país es la pieza f-35.</sub> | `avion` | Estados Unidos | Estados Unidos, Israel, Reino Unido, Italia, Países Bajos, Noruega, Dinamarca, Australia, Japón, Corea del Sur, Polonia, Bélgica, Finlandia, Suiza, Alemania, Singapur, Chequia | 15,7 × 10,7 × 4,4 |
+| Helicóptero de ataque (tipo AH-64 Apache) | `helicoptero` | Estados Unidos | Estados Unidos, Israel, Reino Unido, Países Bajos, Japón, Corea del Sur, Taiwán, Egipto, Arabia Saudí, Emiratos Árabes Unidos, Catar, India, Grecia, Indonesia, Polonia, Kuwait, Marruecos | 17,7 × 14,6 × 4,6 |
+| Dron MQ-9 Reaper | `dron-ala` | Estados Unidos | Estados Unidos, Reino Unido, Francia, Italia, España, Países Bajos, Polonia, India, Taiwán, Marruecos | 11 × 20 × 3,8 |
+| Dron kamikaze Shahed-136 (Geran-2) | `shahed` | Irán | Irán, Rusia, Yemen | 3,5 × 2,5 × 0,6 |
+| Misil de crucero genérico (tipo Tomahawk) | `misil` | — | — | 5,6 × 2,7 × 0,6 |
+| Cuadricóptero (dron pequeño) | `dron` | — | — | 0,9 × 0,9 × 0,3 |
+
+## Barcos mercantes
+
+<p align="center"><img src="img/3d-detalle-petrolero.jpg" alt="Barcos mercantes" width="100%"></p>
+
+Petroleros, portacontenedores y graneleros del tráfico marítimo. 3 piezas.
+
+| Pieza | Clave | País de origen | Usuarios | Medidas (m) |
+|---|---|---|---|---|
+| Petrolero VLCC | `petrolero` | — | — | 330 × 60 × 30 |
+| Portacontenedores | `portacontenedores` | — | — | 366 × 51 × 40 |
+| Granelero (Panamax) | `granelero` | — | — | 228 × 32 × 30 |
+
+## Energía e infraestructura
+
+<p align="center"><img src="img/civil-energia.jpg" alt="Energía e infraestructura" width="100%"></p>
+
+Centrales, renovables, petróleo y gas, redes y puentes. 16 piezas.
+
+| Pieza | Clave | País de origen | Usuarios | Medidas (m) |
+|---|---|---|---|---|
+| Presa hidroeléctrica | `represa` | — | — | — |
+| Central nuclear | `central-nuclear` | — | — | — |
+| Central térmica de carbón | `central-termica` | — | — | — |
+| Aerogenerador | `aerogenerador` | — | — | — |
+| Aerogenerador marino | `aerogenerador-marino` | — | — | — |
+| Parque eólico marino | `parque-eolico-marino` | — | — | — |
+| Planta solar fotovoltaica | `planta-solar` | — | — | — |
+| Refinería | `refineria` | — | — | — |
+| Plataforma petrolera | `plataforma-petrolera` | — | — | — |
+| Terminal de GNL | `terminal-gnl` | — | — | — |
+| Metanero (GNL) | `metanero` | — | — | — |
+| Esferas de gas | `tanques-esfericos` | — | — | — |
+| Oleoducto | `oleoducto` | — | — | — |
+| Gasoducto (compresión) | `gasoducto` | — | — | — |
+| Línea de alta tensión | `torre-alta-tension` | — | — | — |
+| Puente atirantado | `puente-atirantado` | — | — | — |
+
+## Transporte
+
+<p align="center"><img src="img/civil-transporte.jpg" alt="Transporte" width="100%"></p>
+
+Carretera, ferrocarril, aviación y puertos. 14 piezas.
+
+| Pieza | Clave | País de origen | Usuarios | Medidas (m) |
+|---|---|---|---|---|
+| Camión de carga (53 pies) | `camion-carga` | — | — | 22,2 × 2,6 × 4,1 |
+| Camión cisterna | `camion-cisterna` | — | — | 19,6 × 2,55 × 3,9 |
+| Tren de mercancías | `tren-mercancias` | — | — | 103 × 3,1 × 4,7 |
+| Tren de alta velocidad | `tren-alta-velocidad` | — | — | 80,5 × 3,38 × 3,6 |
+| Avión de pasajeros | `avion-pasajeros` | — | — | 73,9 × 64,8 × 18,5 |
+| Avión de pasajeros (en tierra) | `avion-pasajeros-tierra` | — | — | 73,9 × 64,8 × 18,5 |
+| Avión de carga | `avion-carga` | — | — | 76,3 × 68,4 × 19,4 |
+| Grúa pórtico (STS) | `grua-portico` | — | — | 121 × 30 × 82 |
+| Terminal de contenedores | `terminal-contenedores` | — | — | 300 × 140 × 86 |
+| Metanero GNL (Moss) | `metanero-moss` | — | — | 288 × 49 × 50 |
+| Crucero | `crucero` | — | — | 330 × 42 × 65 |
+| Coche eléctrico | `coche-electrico` | — | — | 4,69 × 1,85 × 1,44 |
+| Pickup eléctrico | `pickup-electrico` | — | — | 5,68 × 2,03 × 1,79 |
+| Autobús eléctrico | `autobus` | — | — | 12 × 2,55 × 3,3 |
+
+## Ciudad, tecnología y espacio
+
+<p align="center"><img src="img/civil-ciudad.jpg" alt="Ciudad, tecnología y espacio" width="100%"></p>
+
+Ciudad, industria tecnológica, satélites, campo y minería. 19 piezas.
+
+| Pieza | Clave | País de origen | Usuarios | Medidas (m) |
+|---|---|---|---|---|
+| Skyline urbano | `skyline` | — | — | — |
+| Edificio residencial | `edificio-residencial` | — | — | — |
+| Hospital | `hospital` | — | — | — |
+| Centro de datos | `centro-datos` | — | — | — |
+| Fábrica de chips | `fabrica-chips` | — | — | — |
+| Gigafábrica | `gigafabrica` | — | — | — |
+| Campus tecnológico | `campus-tecnologico` | — | — | — |
+| Satélite de internet | `satelite-internet` | — | — | — |
+| Satélite GPS | `satelite-gps` | — | — | — |
+| Constelación de satélites | `constelacion` | — | — | — |
+| Estación terrena | `estacion-terrena` | — | — | — |
+| Cohete reutilizable | `cohete` | — | — | — |
+| Primera etapa aterrizada | `cohete-aterrizado` | — | — | — |
+| Silos de grano | `silos` | — | — | — |
+| Tractor | `tractor` | — | — | — |
+| Cosechadora | `cosechadora` | — | — | — |
+| Mina a cielo abierto | `mina` | — | — | — |
+| Camión minero | `camion-minero` | — | — | — |
+| Aeropuerto | `aeropuerto` | — | — | — |
+
+## Espacio
+
+<p align="center"><img src="img/starship-lanzamiento.jpg" alt="Espacio" width="100%"></p>
+
+Starship y Super Heavy con su torre de lanzamiento. 4 piezas.
+
+| Pieza | Clave | País de origen | Usuarios | Medidas (m) |
+|---|---|---|---|---|
+| Super Heavy (primera etapa) | `super-heavy` | Estados Unidos | Estados Unidos | — |
+| Starship (nave) | `starship` | Estados Unidos | Estados Unidos | — |
+| Starship + Super Heavy | `starship-completo` | Estados Unidos | Estados Unidos | — |
+| Torre de lanzamiento (Mechazilla) | `torre-lanzamiento` | Estados Unidos | Estados Unidos | — |
+
+## Kit urbano
+
+<p align="center"><img src="img/kit-urbano.jpg" alt="Kit urbano" width="100%"></p>
+
+Viviendas por región, calles, puentes, mobiliario, equipamientos y tráfico ligero para escenas a pie de calle. 49 piezas.
+
+| Pieza | Clave | País de origen | Usuarios | Medidas (m) |
+|---|---|---|---|---|
+| Casa suburbana (EE. UU.) | `casa-suburbana-eeuu` | — | — | 35 × 31,2 × 10,4 |
+| Casas adosadas europeas | `casa-adosada-europea` | — | — | 22 × 15,3 × 10,5 |
+| Casa mediterránea | `casa-mediterranea` | — | — | 18,2 × 16,2 × 9,7 |
+| Casa japonesa | `casa-japonesa` | — | — | 24,2 × 20,9 × 9,3 |
+| Bloque soviético de paneles | `bloque-paneles` | — | — | 70 × 35,9 × 29,1 |
+| Edificio haussmanniano (París) | `edificio-haussmann` | — | — | 26,7 × 23,8 × 24,2 |
+| Brownstones de Nueva York | `brownstone-nueva-york` | — | — | 23,2 × 19,5 × 16,5 |
+| Torre residencial asiática | `torre-residencial-asia` | — | — | 70 × 64 × 129 |
+| Asentamiento informal | `asentamiento-informal` | — | — | 33,7 × 28 × 9,2 |
+| Villa de Oriente Medio | `villa-oriente-medio` | — | — | 34,6 × 29,5 × 13,3 |
+| Casa en corte con interiores | `casa-corte` | — | — | 17,9 × 13,4 × 8,8 |
+| Puerta (detalle) | `puerta-detalle` | — | — | 4,6 × 3 × 3,9 |
+| Ventana (detalle) | `ventana-detalle` | — | — | 2,8 × 1,2 × 3 |
+| Calle con aceras | `calle` | — | — | 30 × 21,5 × 9 |
+| Cruce con semáforos | `cruce` | — | — | 44 × 44 × 9 |
+| Glorieta | `rotonda` | — | — | 75 × 75 × 14,3 |
+| Enlace de autopista | `enlace-autopista` | — | — | 160 × 140 × 11,5 |
+| Río con malecón | `rio-malecon` | — | — | 80 × 78,6 × 17,2 |
+| Puente de vigas | `puente-viga` | — | — | 100 × 95 × 17,9 |
+| Puente de arcos de piedra | `puente-arco` | — | — | 110 × 98,4 × 17,2 |
+| Puente colgante | `puente-colgante` | — | — | 532,4 × 220 × 99,8 |
+| Puente basculante | `puente-basculante` | — | — | 106,4 × 100 × 37,4 |
+| Boca de túnel | `boca-tunel` | — | — | 110 × 92,1 × 38,7 |
+| Esclusa de canal | `esclusa` | — | — | 160 × 48,5 × 23,4 |
+| Muelle fluvial con gabarra | `muelle-fluvial` | — | — | 71,9 × 51,4 × 16,1 |
+| Farola | `farola` | — | — | 2,4 × 0,5 × 8,4 |
+| Semáforo | `semaforo` | — | — | 6,8 × 0,5 × 6,5 |
+| Señal de tráfico | `senal` | — | — | 0,7 × 0,1 × 3 |
+| Parada de autobús | `parada-autobus` | — | — | 7 × 3,4 × 3,2 |
+| Banco | `banco` | — | — | 1,8 × 0,6 × 0,9 |
+| Árbol | `arbol` | — | — | 10,7 × 9,9 × 13,9 |
+| Boca de metro | `boca-metro` | — | — | 13 × 9 × 8,4 |
+| Quiosco de prensa | `quiosco` | — | — | 5 × 4 × 3,8 |
+| Buzón de correos | `buzon` | — | — | 0,6 × 0,5 × 1,3 |
+| Hidrante | `hidrante` | — | — | 0,4 × 0,4 × 0,9 |
+| Coche | `coche` | — | — | 4,8 × 2,2 × 1,5 |
+| Taxi amarillo de Nueva York | `taxi-nueva-york` | — | — | 4,8 × 2,2 × 1,8 |
+| Taxi negro de Londres | `taxi-londres` | — | — | 4,7 × 2,1 × 2 |
+| Autobús urbano | `autobus-urbano` | — | — | 12,5 × 3,2 × 3,2 |
+| Tranvía | `tranvia` | — | — | 32,2 × 2,5 × 5,4 |
+| Metro elevado | `metro-elevado` | — | — | 61,4 × 9,8 × 13,1 |
+| Bicicleta | `bicicleta` | — | — | 1,9 × 0,6 × 1,1 |
+| Peatones | `peatones` | — | — | 6,7 × 4 × 1,9 |
+| Escuela | `escuela` | — | — | 79,4 × 61,6 × 14,1 |
+| Comisaría | `comisaria` | — | — | 56,9 × 44,6 × 24,7 |
+| Parque de bomberos | `bomberos` | — | — | 50 × 40 × 19,8 |
+| Supermercado | `supermercado` | — | — | 88,6 × 84,8 × 12,6 |
+| Gasolinera | `gasolinera` | — | — | 64,3 × 55,1 × 12,1 |
+| Centro comercial | `centro-comercial` | — | — | 180 × 165 × 18,7 |
+
+## Monumentos de América y Europa
+
+<p align="center"><img src="img/monumentos-america-europa.jpg" alt="Monumentos de América y Europa" width="100%"></p>
+
+En su posición real; se encienden con la ciudad 3D. 33 piezas.
+
+| Pieza | Clave | País | Ciudad | Medidas (m) |
+|---|---|---|---|---|
+| Empire State Building | `empire-state` | Estados Unidos | Nueva York | 130 × 58 × 443,2 |
+| One World Trade Center | `one-wtc` | Estados Unidos | Nueva York | 62 × 62 × 541,3 |
+| Edificio Chrysler | `chrysler` | Estados Unidos | Nueva York | 62 × 51 × 318,9 |
+| Estatua de la Libertad | `estatua-libertad` | Estados Unidos | Nueva York | 93,9 × 93 × 92,9 |
+| Puente de Brooklyn | `puente-brooklyn` | Estados Unidos | Nueva York | 1132,3 × 47 × 84,3 |
+| Capitolio | `capitolio` | Estados Unidos | Washington | 229 × 108 × 88 |
+| Monumento a Washington | `monumento-washington` | Estados Unidos | Washington | 124 × 124 × 169 |
+| Casa Blanca | `casa-blanca` | Estados Unidos | Washington | 188 × 44,8 × 23,6 |
+| Lincoln Memorial | `lincoln-memorial` | Estados Unidos | Washington | 92 × 83,2 × 30 |
+| Pentágono | `pentagono` | Estados Unidos | Arlington (Washington) | 454,7 × 432,4 × 23,5 |
+| Torre Eiffel | `torre-eiffel` | Francia | París | 126,8 × 126,8 × 330 |
+| Arco de Triunfo | `arco-triunfo` | Francia | París | 46,6 × 27,1 × 50 |
+| Notre-Dame | `notre-dame` | Francia | París | 54 × 132,2 × 96 |
+| Louvre y su pirámide | `louvre-piramide` | Francia | París | 254,3 × 174 × 35,8 |
+| Big Ben y Westminster | `big-ben-westminster` | Reino Unido | Londres | 273,5 × 134,9 × 98,5 |
+| Tower Bridge | `tower-bridge` | Reino Unido | Londres | 270,6 × 56 × 65 |
+| London Eye | `london-eye` | Reino Unido | Londres | 130,8 × 129,6 × 135,9 |
+| The Shard | `the-shard` | Reino Unido | Londres | 64 × 58 × 309,6 |
+| Puente Golden Gate | `golden-gate` | Estados Unidos | San Francisco | 2066 × 92 × 227 |
+| Space Needle | `space-needle` | Estados Unidos | Seattle | 68 × 68 × 184,4 |
+| Torre Latinoamericana | `torre-latinoamericana` | México | Ciudad de México | 35,6 × 39,6 × 182 |
+| Ángel de la Independencia | `angel-independencia` | México | Ciudad de México | 44 × 44 × 45,3 |
+| CN Tower | `cn-tower` | Canadá | Toronto | 61,4 × 56,4 × 553,3 |
+| Cristo Redentor | `cristo-redentor` | Brasil | Río de Janeiro | 54 × 46 × 46,7 |
+| Coliseo | `coliseo` | Italia | Roma | 207 × 174 × 48 |
+| San Pedro del Vaticano | `san-pedro` | Ciudad del Vaticano | Ciudad del Vaticano | 276 × 504,9 × 136,6 |
+| Sagrada Família | `sagrada-familia` | España | Barcelona | 65,2 × 117,8 × 172,5 |
+| Puerta de Brandeburgo | `puerta-brandeburgo` | Alemania | Berlín | 66 × 33,6 × 26 |
+| Reichstag | `reichstag` | Alemania | Berlín | 138,4 × 119,2 × 47,2 |
+| Kremlin y San Basilio | `kremlin-san-basilio` | Rusia | Moscú | 205,5 × 222,4 × 80,9 |
+| Moscow City | `moscu-city` | Rusia | Moscú | 340 × 260 × 374 |
+| Acrópolis y Partenón | `acropolis-partenon` | Grecia | Atenas | 382,8 × 191,4 × 88,7 |
+| Torre de Pisa | `torre-pisa` | Italia | Pisa | 44 × 44 × 56,7 |
+
+## Monumentos de Asia, Oriente Medio, África y Oceanía
+
+<p align="center"><img src="img/monumentos-asia-africa.jpg" alt="Monumentos de Asia, Oriente Medio, África y Oceanía" width="100%"></p>
+
+En su posición real; se encienden con la ciudad 3D. 27 piezas.
+
+| Pieza | Clave | País | Ciudad | Medidas (m) |
+|---|---|---|---|---|
+| Torre de Tokio | `tokyo-tower` | Japón | Tokio | 83 × 83 × 332,9 |
+| Tokyo Skytree | `tokyo-skytree` | Japón | Tokio | 72 × 64 × 634 |
+| Palacio Imperial (Nijūbashi) | `palacio-imperial-tokio` | Japón | Tokio | 220 × 113 × 30 |
+| Shanghai Tower | `shanghai-tower` | China | Shanghái | 156 × 104 × 632 |
+| Torre de la Perla Oriental | `perla-oriental` | China | Shanghái | 104 × 104 × 468 |
+| Jin Mao | `jin-mao` | China | Shanghái | 110 × 88 × 420,5 |
+| Ping An Finance Center | `ping-an` | China | Shenzhen | 120 × 90 × 599,1 |
+| Sede de la CCTV | `cctv-pekin` | China | Pekín | 200 × 190 × 234 |
+| Tiananmen (Ciudad Prohibida) | `ciudad-prohibida-tiananmen` | China | Pekín | 150 × 90 × 34,7 |
+| Bank of China Tower | `bank-of-china` | China | Hong Kong | 96 × 80 × 367,4 |
+| Taipei 101 | `taipei-101` | Taiwán | Taipéi | 110 × 110 × 508 |
+| Lotte World Tower | `lotte-world-tower` | Corea del Sur | Seúl | 190 × 145 × 554,5 |
+| Hotel Ryugyong | `ryugyong` | Corea del Norte | Pionyang | 187 × 168 × 330 |
+| Torres Petronas | `petronas` | Malasia | Kuala Lumpur | 192 × 110 × 451,9 |
+| Marina Bay Sands | `marina-bay-sands` | Singapur | Singapur | 120 × 360 × 204 |
+| Burj Khalifa | `burj-khalifa` | Emiratos Árabes Unidos | Dubái | 236 × 236 × 828 |
+| Burj Al Arab | `burj-al-arab` | Emiratos Árabes Unidos | Dubái | 230 × 240 × 321 |
+| Kingdom Centre | `kingdom-centre` | Arabia Saudí | Riad | 210 × 140 × 302,3 |
+| Torre Azadi | `torre-azadi` | Irán | Teherán | 100 × 72 × 45 |
+| Torre Milad | `torre-milad` | Irán | Teherán | 65 × 65 × 435 |
+| Cúpula de la Roca | `cupula-de-la-roca` | Israel | Jerusalén | 90 × 84 × 36,4 |
+| Santa Sofía | `santa-sofia` | Turquía | Estambul | 98 × 82 × 70 |
+| Pirámides de Guiza | `piramides-giza` | Egipto | El Cairo | 1120 × 1200 × 138,5 |
+| Taj Mahal | `taj-mahal` | India | Agra | 120 × 150 × 73 |
+| Puerta de la India | `puerta-de-la-india` | India | Nueva Delhi | 53 × 57 × 42 |
+| Ópera de Sídney | `opera-sidney` | Australia | Sídney | 187 × 237 × 67 |
+| Puente de la Bahía | `puente-bahia-sidney` | Australia | Sídney | 180 × 1150 × 134 |
+
+---
+
+Medidas sin dato (—): piezas de conjunto (una central, un aeropuerto, un tramo de oleoducto) que se dibujan a
+tamaño de mapa y no a escala de una clase concreta.

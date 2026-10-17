@@ -9,7 +9,8 @@ import type {LonLat} from './proyecto';
  *     modelo; el plano 2D va debajo para la transición y los nombres de calles.
  *
  * Coordenadas [lon, lat] WGS84. Cada hito y puente lleva `inc_m`: incertidumbre estimada de su punto en metros (60 m
- * en los monumentos conocidos; más donde el dato es menos seguro). La población es la de Natural Earth (POP_MAX,
+ * en los monumentos conocidos; más donde el dato es menos seguro; menos en los contrastados con OSM/Wikidata, que llevan
+ * `verificacion`). En el PC, con las teselas reales, src/hitos-ajuste.ts los ajusta además a su sitio de OSM. La población es la de Natural Earth (POP_MAX,
  * aglomeración urbana) con su año aproximado y su margen.
  */
 export type HitoCiudad = {
@@ -23,6 +24,12 @@ export type HitoCiudad = {
   inc_m: number;
   /** Clave del registro de monumentos 3D (src/hitos3d.ts) si el hito está en él: allí sale con modelo. */
   clave3d?: string;
+  /**
+   * Contraste con OSM/Wikidata en WGS84 (scripts/ciudades-2d/referencias/; informe en
+   * docs/diagnosticos/coordenadas-ciudades.md): confirmado, convertido de GCJ-02, sustituido por la referencia o
+   * referencia dudosa (sin tocar). distancia_m: del punto final a la referencia.
+   */
+  verificacion?: {estado: 'confirmado' | 'gcj02' | 'sustituido' | 'referencia-dudosa'; fuente: string; distancia_m: number};
 };
 export type PuntoCiudad = {nombre: string; en: LonLat; inc_m?: number};
 export type PoblacionCiudad = {
@@ -42,6 +49,11 @@ export type Ciudad = {
   nombre_en: string;
   /** ISO-3 del país. */
   pais: string;
+  /** Nombre del país en español y continente (galería de ciudades, src/galeria-ciudades.ts). */
+  pais_nombre?: string;
+  continente?: string;
+  /** Paleta de la ciudad 3D (AspectoCiudad de src/ciudad3d.ts: paris, europa, mediterranea, norteamerica, asia…). */
+  aspecto?: string;
   centro: LonLat;
   zoom: number;
   rumbo: number;

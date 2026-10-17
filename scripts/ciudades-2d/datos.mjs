@@ -5,6 +5,9 @@
 // cada hito lleva su incertidumbre (inc, en metros): 60 m por defecto (monumentos muy conocidos: el punto cae en el
 // edificio), y 150–800 m donde el dato es menos seguro. El centro de cada ciudad se contrasta con Natural Earth
 // (public/data/ciudades.geojson) en generar-catalogo.mjs, que avisa si se separa más de 8 km.
+// Estos valores se quedan como están (de memoria): generar-catalogo.mjs los contrasta con OSM/Wikidata en WGS84
+// (scripts/ciudades-2d/referencias/), convierte los de China que siguen el patrón GCJ-02 y sustituye los que caen fuera
+// de su incertidumbre; el resultado (y la evidencia) va a ciudades.json y docs/diagnosticos/coordenadas-ciudades.md.
 // Población: POP_MAX de Natural Earth (aglomeración urbana, estimaciones de la ONU de hacia 2010–2015), no se
 // inventa aquí.
 //
@@ -25,7 +28,7 @@ export const CIUDADES = [
   C('tokio', 'Tokio', 'Tokyo', 'JPN', [139.7671, 35.6812], 12, 0, 55, [
     H('tokyo-skytree', 'Tokyo Skytree', 139.8107, 35.7101, 634),
     H('torre-tokio', 'Torre de Tokio', 139.7454, 35.6586, 333),
-    H('palacio-imperial-tokio', 'Palacio Imperial', 139.7528, 35.6852),
+    H('palacio-imperial-tokio', 'Palacio Imperial (Nijūbashi)', 139.7505, 35.6800, null, 80), // el puente Nijūbashi, el mismo punto que src/hitos-registro.ts
     H('cruce-shibuya', 'Cruce de Shibuya', 139.7005, 35.6595),
     H('senso-ji', 'Templo Sensō-ji', 139.7967, 35.7148),
     H('gobierno-metropolitano-tokio', 'Edificio del Gobierno Metropolitano', 139.6917, 35.6896, 243),

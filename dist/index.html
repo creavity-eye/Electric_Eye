@@ -6,16 +6,17 @@
   <title>Electric Eye</title>
   <link rel="icon" id="favicon" type="image/svg+xml" href="marca/logo.svg" />
   <link rel="apple-touch-icon" href="marca/apple-touch-icon.png" />
-  <script type="module" crossorigin src="./assets/editor-DkF1uPZ1.js"></script>
-  <link rel="modulepreload" crossorigin href="./assets/exportar-DHTVbn2P.js">
+  <script type="module" crossorigin src="./assets/editor-DptgVQhp.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/exportar-A5nK8Ovs.js">
   <link rel="stylesheet" crossorigin href="./assets/exportar-RZO-t2LB.css">
-  <link rel="stylesheet" crossorigin href="./assets/editor-C_uM9WTI.css">
+  <link rel="stylesheet" crossorigin href="./assets/editor-dYMRWGVK.css">
 </head>
 <body>
   <header class="barra">
     <div class="marca"><img id="logo-marca" class="logo-img" src="marca/logo.svg" alt="" />Electric Eye <span id="estado-claude" class="estado-claude" title="Conexión con el chat de Claude">● Claude</span><span id="version" class="version" title="Versión del editor"></span></div>
     <nav id="pestanas" class="vistas" role="tablist" aria-label="Secciones">
       <button type="button" role="tab" data-vista="escenarios" title="Escenarios listos para abrir o renderizar">Escenarios</button>
+      <button type="button" role="tab" data-vista="ciudades" title="Las 100 ciudades del catálogo: plano 2D, 3D o 3D de noche">Ciudades</button>
       <button type="button" role="tab" data-vista="editor" title="Editor del mapa">Editor</button>
       <button type="button" role="tab" data-vista="renders" title="Cola de vídeos">Renders <span id="renders-cuenta" class="cuenta" hidden></span></button>
     </nav>
@@ -184,6 +185,7 @@
   </div>
   <!-- Galería de escenarios y cola de renders (src/galeria.ts): tapan el editor sin desmontarlo. -->
   <section id="galeria" class="capa-vista" aria-label="Escenarios"></section>
+  <section id="ciudades" class="capa-vista" aria-label="Ciudades" hidden></section>
   <section id="renders" class="capa-vista" aria-label="Renders" hidden></section>
   <div class="aviso" id="aviso"></div>
 </body>

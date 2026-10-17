@@ -18,3 +18,6 @@ cache/
 
 # Capas temáticas: iniciar.mjs las sirve de public/data/tematicas (sin duplicar ~30 MB en dist/)
 dist/data/tematicas/
+
+# Temporales de agentes y bancos de pruebas
+.tmp/

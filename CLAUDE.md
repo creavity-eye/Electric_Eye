@@ -1,0 +1,11 @@
+# Electric Eye · instrucciones para Claude
+
+- Cola de trabajo pendiente: `docs/noche/cola.md` (fuente de verdad). Encargos completos en `docs/noche/tareas/`.
+- **Modo nocturno / modo D / «trabaja toda la noche»**: seguir `.claude/skills/modo-nocturno/SKILL.md` al pie de la letra
+  (despertador horario, reanudación automática tras agotarse créditos o reiniciarse la sesión, puerta de calidad, informe).
+- **Modo diurno (A, por defecto)**: máximo 3 agentes en paralelo, en el orden de la cola.
+- Antes de cada push a `main`: `node scripts/noche/verificar.mjs` debe decir «TODO BIEN»; después `npm run build` ya
+  dejó `dist/` al día y se sube con el resto (dist/ está versionado).
+- Nunca `pkill`/`killall`; el puerto 5174 es del servidor principal (`servidor/iniciar.mjs`).
+- Regla del usuario: «corrige todo / déjalo al 100 %» = corregir todo lo detectado en la misma tanda, verificar y subir;
+  sin preguntas ni justificaciones.

@@ -90,6 +90,23 @@ const enviar = (archivo, res) => createReadStream(archivo).on('error', () => {
   if (!res.headersSent) res.writeHead(500);
   res.end();
 }).pipe(res);
+// Caché de 10 min de la versión publicada (git fetch es lento y no hace falta más a menudo).
+let remota = {compilacion: null, hora: 0};
+const versionRemota = () => {
+  if (Date.now() - remota.hora > 10 * 60 * 1000) {
+    remota.hora = Date.now();
+    const raiz = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+    const entorno = {...process.env, GIT_TERMINAL_PROMPT: '0', GCM_INTERACTIVE: 'never'};
+    const git = (a) => execSync(`git ${a}`, {cwd: raiz, env: entorno, timeout: 30000, windowsHide: true, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore']});
+    try {
+      git('fetch -q origin main');
+      remota = {compilacion: JSON.parse(git('show origin/main:dist/version.json')).compilacion ?? null, hora: remota.hora};
+    } catch {
+      /* sin conexión o sin credencial: se queda la última conocida */
+    }
+  }
+  return {compilacion: remota.compilacion};
+};
 const atender = (req, res) => {
   const ruta = decodificar(new URL(req.url ?? '/', url).pathname);
   // Una dirección mal codificada (%E0%A4%A) tumbaba el servidor con URIError: ahora es un 400.
@@ -161,6 +178,9 @@ const atender = (req, res) => {
     void leer().then(async (d) => json(200, (await cancelarRender(d.id)) ?? {fase: 'ninguno'})).catch(fallo);
     return;
   }
+  // Versión publicada en GitHub. Se lee con git (y la credencial guardada en el PC), no con raw.githubusercontent.com:
+  // así funciona también con el repositorio privado. Sin red o sin credencial: {compilacion: null}, sin aviso.
+  if (ruta === '/api/version-remota' && req.method === 'GET') return json(200, versionRemota());
   if (ruta === '/api/abrir-salidas' && req.method === 'POST') {
     // Abre la carpeta del último vídeo (la carpeta de su trabajo) o, si no hay, la de salidas.
     void leer().then(({ruta: rutaVideo}) => fetch(`http://127.0.0.1:${PUERTO}/salud`).then((r) => r.json()).then(({salidas: base}) => {

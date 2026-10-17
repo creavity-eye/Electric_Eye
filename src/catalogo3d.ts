@@ -20,8 +20,11 @@
 // Así el F-35 propio (ARMAS_AVIONES_OCCIDENTE, con 'f-35', 'f-35i', 'adir'… en SINONIMOS) gana al caza genérico `avion`.
 import type * as THREE from 'three';
 import {ARMAS_MISILES} from './armas-misiles';
+import {ARMAS_MISILES_PAISES} from './armas-misiles-paises';
 import {ARMAS_BLINDADOS} from './armas-blindados';
+import {ARMAS_TERRESTRES_PAISES} from './armas-terrestres-paises';
 import {ARMAS_BUQUES} from './armas-buques';
+import {ARMAS_NAVALES_PAISES} from './armas-navales-paises';
 import {ARMAS_AVIONES_ORIENTE} from './armas-aviones-oriente';
 import {ARMAS_AVIONES_OCCIDENTE} from './armas-aviones-occidente';
 import {ARMAS_AEREO_DEFENSA} from './armas-aereo-defensa';
@@ -259,13 +262,59 @@ export const SINONIMOS: Record<string, string[]> = {
   'hwasong-18-tel': ['lanzador hwasong-18', 'lanzador hwasong 18'],
   'df-26': ['dongfeng-26', 'dongfeng 26', 'df26', 'css-18', 'guam killer', 'asesino de guam'],
   'df-26-tel': ['lanzador df-26', 'lanzador dongfeng-26'], brahmos: ['brah mos'], taurus: ['kepd 350', 'kepd-350'],
+  // Misiles emblemáticos por país (src/armas-misiles-paises.ts): español, inglés y alfabeto original.
+  'shaheen-3': ['shaheen iii', 'shaheen 3', 'shaheen', 'hatf-6', 'hatf vi', 'misil pakistani', 'شاہین-3', 'شاہین'],
+  'shaheen-3-tel': ['lanzador shaheen', 'lanzador shaheen-3', 'shaheen launcher'],
+  babur: ['hatf-7', 'hatf vii', 'babur-1a', 'babur cruise missile', 'بابر'],
+  'agni-5': ['agni v', 'agni 5', 'agni', 'misil indio', 'icbm indio', 'अग्नि-5', 'अग्नि'],
+  'agni-5-tel': ['lanzador agni', 'lanzador agni-5', 'agni launcher'],
+  'prithvi-2': ['prithvi ii', 'prithvi 2', 'prithvi', 'पृथ्वी', 'पृथ्वी-2'],
+  neptune: ['r-360', 'r360', 'neptuno', 'neptune missile', 'misil ucraniano', 'нептун', 'р-360'],
+  'neptune-lanzador': ['uspu-360', 'rk-360mc', 'lanzador neptune', 'neptune launcher'],
+  'hsiung-feng-3': ['hf-3', 'hf-iii', 'hsiung feng iii', 'hsiung feng', 'xiong feng', 'misil taiwanes', '雄風三型', '雄風三'],
+  'hsiung-feng-3-lanzador': ['lanzador hsiung feng', 'lanzador hf-3', 'hf-3 launcher'],
+  'storm-shadow': ['scalp', 'scalp eg', 'scalp-eg', 'apache scalp', 'black shaheen', 'misil britanico'],
+  exocet: ['mm40', 'mm40 block 3', 'am39', 'sm39', 'misil frances'],
+  nsm: ['naval strike missile', 'jsm', 'rgm-184', 'misil noruego'],
+  'hyunmoo-5': ['hyunmoo', 'hyunmoo 5', 'hyunmoo v', 'misil surcoreano', '현무-5', '현무'],
+  'hyunmoo-5-tel': ['lanzador hyunmoo', 'lanzador hyunmoo-5'],
+  'type-12-mejorado': ['type 12', 'tipo 12', 'type 12 improved', 'type 12 ssm', 'misil japones', '12式地対艦誘導弾能力向上型', '12式地対艦誘導弾'],
+  tayfun: ['tayfun block-1', 'tayfun block 4', 'misil turco', 'typhoon misil turco'],
+  'tayfun-tel': ['lanzador tayfun', 'tayfun launcher'],
+  sejjil: ['sajjil', 'sejil', 'ashura', 'سجیل', 'سجيل'],
+  emad: ['emad-1', 'عماد'],
+  'fattah-1': ['fattah', 'fatah-1', 'hipersonico irani', 'misil hipersonico irani', 'فتاح', 'فتاح-۱'],
+  'khorramshahr-4': ['khorramshahr', 'khorramshahr 4', 'kheibar khorramshahr', 'khaibar khorramshahr', 'خرمشهر', 'خرمشهر-۴'],
+  paveh: ['pave', 'paveh cruise missile', 'misil de crucero irani', 'پاوه'],
+  'jericho-3': ['jericho iii', 'jericho 3', 'jericho', 'misil israeli', 'icbm israeli', 'יריחו 3', 'יריחו'],
+  yars: ['rs-24', 'rs24', 'ss-29', 'topol', 'topol-m', 'ярс', 'рс-24'],
+  'yars-tel': ['lanzador yars', 'mzkt-79221', 'yars launcher', 'lanzador topol'],
+  sarmat: ['rs-28', 'rs28', 'satan 2', 'satan-2', 'satan ii', 'сармат', 'рс-28'],
+  zircon: ['3m22', 'tsirkon', 'zirkon', 'circon', 'циркон', '3м22'],
+  'kh-101': ['kh101', 'x-101', 'kh-102', 'х-101'],
+  'minuteman-3': ['minuteman', 'minuteman iii', 'lgm-30', 'lgm-30g', 'icbm estadounidense'],
+  'minuteman-3-silo': ['silo', 'silo nuclear', 'silo de misiles', 'missile silo', 'launch facility', 'silo minuteman'],
+  sentinel: ['lgm-35', 'lgm-35a', 'gbsd', 'sentinel icbm'],
+  'dark-eagle': ['lrhw', 'long range hypersonic weapon', 'hipersonico estadounidense', 'c-hgb'],
+  'dark-eagle-tel': ['lanzador dark eagle', 'lanzador lrhw', 'dark eagle launcher'],
+  atacms: ['mgm-140', 'army tactical missile system'],
+  prsm: ['precision strike missile', 'pr sm'],
+  'jassm-er': ['jassm', 'agm-158', 'agm-158b', 'jassm er'],
+  harpoon: ['agm-84', 'rgm-84', 'ugm-84', 'arpon', 'harpoon block ii'],
+  'sm-6': ['rim-174', 'standard missile 6', 'standard sm-6', 'eram'],
+  'df-17': ['dongfeng-17', 'dongfeng 17', 'df17', 'df-zf', 'planeador hipersonico chino', '东风-17', '東風-17'],
+  'df-17-tel': ['lanzador df-17', 'lanzador dongfeng-17'],
+  'df-5c': ['dongfeng-5c', 'dongfeng 5c', 'df-5', 'df5', 'css-4', '东风-5C', '东风-5'],
+  'yj-21': ['yingji-21', 'ying ji 21', 'yj21', 'eagle strike 21', '鹰击-21', '鷹擊-21'],
+  'kn-23': ['kn23', 'hwasong-11', 'hwasong-11ga', 'iskander norcoreano', '화성-11', '화성-11가', '화성포-11가'],
+  'kn-23-tel': ['lanzador kn-23', 'lanzador hwasong-11'],
   // Blindados
   'leopard-2a7': ['leopard', 'leopard 2', 'leopard-2', 'leo 2'], 't-90m': ['t-90', 't90', 'proryv'], 't-14': ['armata', 't14'],
-  't-72b3': ['t-72', 't72'], 'type-99a': ['type 99', 'tipo 99', 'ztz-99', 'ztz99'], k2: ['black panther', 'k2 black panther', 'pantera negra'],
-  'merkava-4': ['merkava', 'merkava iv', 'merkava mk4', 'merkava mk iv'], leclerc: ['char leclerc'], 'challenger-3': ['challenger', 'challenger 2'],
+  't-72b3': ['t-72', 't72'], 'type-99a': ['type 99', 'tipo 99', 'ztz-99', 'ztz99'], k2: ['black panther', 'k2 black panther', 'pantera negra', 'k2pl', 'k2 pl', 'k2 polaco', 'polish k2'],
+  'merkava-4': ['merkava', 'merkava iv', 'merkava mk4', 'merkava mk iv', 'merkava trophy', 'merkava 4m', 'merkava mk4m', 'windbreaker'], leclerc: ['char leclerc'], 'challenger-3': ['challenger', 'challenger 2'],
   'type-10': ['tipo 10'], altay: ['altay tank'], 'arjun-mk1a': ['arjun'], 'chonma-216': ['chonma', 'chonma-ho', 'pokpung-ho'],
   'zulfiqar-3': ['zulfiqar', 'tanque irani', 'zolfaghar tanque'], 'm2-bradley': ['bradley', 'm2a3'], 'bmp-3': ['bmp', 'bmp3'],
-  boxer: ['boxer 8x8'], 'k9-thunder': ['k9', 'k-9', 'obus k9'],
+  boxer: ['boxer 8x8'], 'k9-thunder': ['k9', 'k-9', 'obus k9', 'k9 vajra', 'k9 vajra-t', 'vajra', 'k9a1', 'k9pl'],
   // Buques
   'type-055': ['renhai', 'tipo 055', 'destructor chino'], 'type-052d': ['luyang iii', 'luyang', 'tipo 052d'],
   gorshkov: ['almirante gorshkov', 'admiral gorshkov', 'fragata rusa'], fremm: ['bergamini', 'aquitaine', 'fragata fremm'],
@@ -276,6 +325,29 @@ export const SINONIMOS: Record<string, string[]> = {
   vikrant: ['ins vikrant', 'portaaviones indio'], kaga: ['izumo', 'js kaga'], anadolu: ['tcg anadolu'],
   borei: ['borey', 'dolgoruki', 'submarino ruso'], 'type-094': ['jin', 'clase jin', 'tipo 094'], astute: ['clase astute'],
   sinpo: ['clase sinpo', 'gorae'], kilo: ['kilo 636', 'varshavyanka', 'improved kilo'],
+  // Arsenal naval por país (src/armas-navales-paises.ts)
+  'arleigh-burke-iii': ['arleigh burke', 'burke', 'ddg-51', 'flight iii', 'flight 3', 'jack h. lucas', 'ddg-125', 'destructor estadounidense'],
+  ford: ['gerald ford', 'gerald r. ford', 'uss gerald r. ford', 'cvn-78', 'clase ford', 'ford class', 'portaaviones estadounidense'],
+  ohio: ['clase ohio', 'ohio class', 'ssbn ohio', 'trident', 'submarino nuclear estadounidense'], columbia: ['clase columbia', 'columbia class', 'ssbn-826'],
+  visakhapatnam: ['kolkata', 'clase kolkata', 'proyecto 15b', 'project 15b', 'p-15b', 'destructor indio'],
+  arihant: ['ins arihant', 'clase arihant', 'ssbn indio', 'submarino nuclear indio'],
+  tughril: ['pns tughril', 'type 054a/p', '054a/p', 'tipo 054a', 'type 054a', 'jiangkai ii', 'fragata pakistani'],
+  tamandare: ['tamandaré', 'meko a-100', 'clase tamandare', 'fragata brasileña'], riachuelo: ['scorpene', 'scorpène', 'kalvari', 's-br', 'submarino brasileño'],
+  'juan-carlos-i': ['juan carlos i', 'juan carlos', 'l-61', 'l61', 'lhd español', 'buque de proyeccion estrategica'],
+  'alvaro-de-bazan': ['alvaro de bazan', 'f-100', 'f100', 'f-101', 'fragata española'], 's-80': ['s80', 'isaac peral', 's-81', 's81', 'submarino español'],
+  cavour: ['portaaviones cavour', 'c 550', 'portaaviones italiano'], 'canberra-lhd': ['canberra', 'hmas canberra', 'clase canberra', 'l02'],
+  collins: ['clase collins', 'hmas collins', 'submarino australiano'], visby: ['corbeta visby', 'k31', 'corbeta sueca'],
+  gotland: ['clase gotland', 'hswms gotland', 'submarino sueco'], 'hai-kun': ['haikun', 'hai kun', 'narwhal', 'submarino taiwanes'],
+  'tuo-chiang': ['tuo jiang', 'pgg-618', 'corbeta taiwanesa'],
+  'gamal-abdel-nasser': ['clase mistral', 'mistral lhd', 'buque mistral', 'anwar el sadat', 'dixmude', 'tonnerre', 'portahelicopteros egipcio'],
+  'al-riyadh': ['clase al riyadh', 'f3000s', 'la fayette saudi', 'fragata saudi'], 'milgem-ada': ['milgem', 'clase ada', 'tcg heybeliada', 'ada class', 'corbeta turca'],
+  halifax: ['hmcs halifax', 'clase halifax', 'fragata canadiense'], 'gepard-39': ['gepard 3.9', 'gepard', 'dinh tien hoang', 'fragata vietnamita'],
+  martadinata: ['raden eddy martadinata', 'sigma 10514', 'fragata indonesia'], 'chakri-naruebet': ['chakri naruebet', 'htms chakri naruebet', 'portaaviones tailandes'],
+  'meko-a200': ['meko a-200', 'meko a200', 'erradii', 'meko a-200an', 'fragata argelina'], taigei: ['clase taigei', 'js taigei', 'submarino japones'],
+  'kss-iii': ['kss-3', 'dosan ahn changho', 'jangbogo-iii', 'submarino surcoreano'], dolphin: ['clase dolphin', 'submarino israeli', 'dolphin 2'],
+  'submarino-ghadir': ['ghadir', 'clase ghadir', 'minisubmarino irani', 'submarino irani'],
+  'enjambre-irgc': ['lanchas rapidas', 'lanchas irgc', 'fast attack craft', 'fast boats', 'swarm boats', 'enjambre', 'zolfaghar', 'peykaap', 'lanchas del cgri'],
+  'magura-v5': ['magura', 'magura v5', 'dron naval', 'naval drone', 'usv ucraniano', 'dron marino'],
   // Aviones
   'su-57': ['su57', 'felon', 'pak fa'], 'su-35': ['su35', 'flanker-e', 'su-35s'], 'su-30': ['su30', 'su-30mki', 'su-30sm', 'flanker'],
   'mig-29': ['mig29', 'fulcrum'], 'tu-160': ['tu160', 'blackjack', 'cisne blanco', 'white swan'], 'j-20': ['j20', 'mighty dragon'],
@@ -349,8 +421,11 @@ const NOTAS: Record<string, string> = {
 // ── Registro de familias: UNA LÍNEA POR FAMILIA ──────────────────────────────────────
 const FAMILIAS = (): Pieza3d[][] => [
   armas(ARMAS_MISILES, 'Misiles y defensa antiaérea'),
+  armas(ARMAS_MISILES_PAISES, 'Misiles emblemáticos por país'),
   armas(ARMAS_BLINDADOS, 'Blindados'),
+  armas(ARMAS_TERRESTRES_PAISES, 'Armas terrestres por país'),
   armas(ARMAS_BUQUES, 'Buques y submarinos'),
+  armas(ARMAS_NAVALES_PAISES, 'Buques y submarinos por país'),
   armas(ARMAS_AVIONES_ORIENTE, 'Aviones de Rusia, China y Asia'),
   armas(ARMAS_AVIONES_OCCIDENTE, 'Aviones de EE. UU., Europa y aliados'),
   armas(ARMAS_AEREO_DEFENSA, 'Helicópteros, drones y defensa antiaérea'),
@@ -464,6 +539,8 @@ export const NOMBRES_PAIS: Record<string, string[]> = {
   ARM: ['Armenia'], AZE: ['Azerbaiyán', 'Azerbaijan'], KAZ: ['Kazajistán', 'Kazakhstan'], TKM: ['Turkmenistán'], UZB: ['Uzbekistán'],
   VEN: ['Venezuela'], MMR: ['Myanmar', 'Birmania'], NGA: ['Nigeria'], SRB: ['Serbia'], PER: ['Perú', 'Peru'], CYP: ['Chipre', 'Cyprus'],
   HRV: ['Croacia', 'Croatia'], BEL: ['Bélgica', 'Belgium'], CHE: ['Suiza', 'Switzerland'], CZE: ['Chequia', 'República Checa'],
+  THA: ['Tailandia', 'Thailand', 'tailandés'], BRA: ['Brasil', 'Brazil', 'brasileño'], ARG: ['Argentina'], ETH: ['Etiopía', 'Ethiopia'],
+  BGD: ['Bangladés', 'Bangladesh'], AUT: ['Austria'], SVK: ['Eslovaquia', 'Slovakia'], GEO: ['Georgia'],
 };
 let indicePais: Map<string, string> | null = null;
 /** ISO-3 de un país por su código o su nombre (español o inglés), o null. */

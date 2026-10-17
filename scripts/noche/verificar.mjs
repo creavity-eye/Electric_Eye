@@ -1,0 +1,42 @@
+// Puerta de calidad del modo nocturno (y de cualquier fusión a main). Nada se sube si esto no sale «TODO BIEN».
+// Uso: node scripts/noche/verificar.mjs [raíz del repo o del worktree]   (por defecto, el directorio actual)
+// Comprueba, en orden: tipos (tsc), build de producción (regenera el catálogo 3D), catálogo 3D al día, sintaxis del
+// servidor, y la revisión automática de todos los proyectos de la galería (revisarProyecto de servidor/mcp.mjs).
+// Sale con código 1 si algo falla e imprime qué y por qué.
+import {spawnSync} from 'node:child_process';
+import {resolve} from 'node:path';
+
+const raiz = resolve(process.argv[2] ?? '.');
+const pasos = [
+  ['Tipos (tsc)', 'npx', ['tsc', '--noEmit', '-p', '.']],
+  ['Build de producción', 'npm', ['run', 'build']],
+  ['Catálogo 3D al día', 'node', ['scripts/generar-catalogo3d.mjs', '--comprobar']],
+  ['Sintaxis del servidor', 'node', ['--check', 'servidor/mcp.mjs']],
+  ['Sintaxis del chat', 'node', ['--check', 'servidor/chat.mjs']],
+  ['Revisión de la galería', 'node', ['--input-type=module', '-e', `
+    import {readFileSync, readdirSync} from 'node:fs';
+    const {revisarProyecto} = await import(${JSON.stringify(resolve(raiz, 'servidor/mcp.mjs'))});
+    const dir = ${JSON.stringify(resolve(raiz, 'public/escenarios'))} + '/';
+    let malos = 0;
+    for (const f of readdirSync(dir).filter((f) => /\\.(16x9|9x16)\\.json$/.test(f))) {
+      const r = revisarProyecto(JSON.parse(readFileSync(dir + f, 'utf8'))).filter((x) => /./.test(x));
+      if (r.length) { malos++; console.log(f + '\\n  ' + r.join('\\n  ')); }
+    }
+    console.log(malos ? malos + ' proyectos con avisos' : 'galería sin avisos');
+    process.exit(malos ? 1 : 0);`]],
+];
+
+let fallos = 0;
+for (const [nombre, cmd, args] of pasos) {
+  const t0 = Date.now();
+  const r = spawnSync(cmd, args, {cwd: raiz, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 15 * 60_000});
+  const ok = r.status === 0;
+  const s = ((Date.now() - t0) / 1000).toFixed(0);
+  console.log(`${ok ? 'ok   ' : 'FALLO'} ${nombre} (${s} s)`);
+  if (!ok) {
+    fallos++;
+    console.log(((r.stdout ?? '') + (r.stderr ?? '')).trim().split('\n').slice(-25).map((l) => '      ' + l).join('\n'));
+  }
+}
+console.log(fallos ? `\n${fallos} comprobación(es) fallida(s): NO subir.` : '\nTODO BIEN');
+process.exit(fallos ? 1 : 0);
