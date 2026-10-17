@@ -13,7 +13,7 @@ Orden = prioridad. `qa-catalogo` siempre la última.
 | `ciudad-vida` | Vida de calle, suelo, agua y árboles | 🔄 | ab201e94719166ba0 | |
 | `starship-mision` | Starship: misión completa y profesional | ✅ | | 36f71c5 (2 pasadas) |
 | `arsenal-aereo` | Helicópteros, drones y defensa antiaérea | 🔄 | a59d7e791d7aef424 | reanudado en modo D (17-10, 04:19 UTC) |
-| `arsenal-naval` | Armadas por país | 🔄 | a71f05900a52ac33d | reanudado en modo D (17-10, 04:19 UTC) |
+| `arsenal-naval` | Armadas por país | 🔄 2.ª pasada | a71f05900a52ac33d | 1.ª en main (1fa538c, 33 piezas); 2.ª: fidelidad Burke, fragatas, portaaviones, acabado |
 | `hitos-ajuste` | Coordenadas exactas (GCJ-02 y auto-ajuste OSM) | ✅ | | b1e26fd (129 contrastados, 11 GCJ-02 convertidos, 14 sustituidos; pruebas 12/12, 13/13, MCP 7/7) |
 | `arsenal-terrestre` | Fuerzas terrestres por país | 🔄 2.ª pasada | a1b6717c8ac7f1cfc | 1.ª en main (731d2be, 40 piezas); 2.ª: cabinas de camión y cajas de cohetes |
 | `arsenal-misiles2` | Misiles por país (2.ª tanda) | 🔄 2.ª pasada | a8a9e7cd598e99e99 | 1.ª en main (0c04372, 45 piezas); 2.ª: DF-17, HF-III, banderas iraníes |
