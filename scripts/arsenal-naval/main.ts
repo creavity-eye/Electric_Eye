@@ -109,6 +109,13 @@ if (vista === 'catalogo') {
   sitios = [{clave, pais, x: 0, y: 0, esc: 3, giro: -0.6}];
   camara.position.set(1.6, -3.1, vista.endsWith(':sinmar') ? 0.15 : 1.25);
   objetivo = new THREE.Vector3(0, 0, 0.1);
+} else if (vista.startsWith('cenital:')) {
+  // Cenital casi vertical, proa a la derecha: la cubierta de vuelo con sus ascensores y marcas.
+  const [, clave, pais] = vista.split(':');
+  sitios = [{clave, pais, x: 0, y: 0, esc: 3, giro: 0}];
+  camara.up.set(0, 1, 0);
+  camara.position.set(0, -0.5, 3.9);
+  objetivo = new THREE.Vector3(0, 0, 0);
 } else if (vista === 'ford') {
   // Desde la aleta de estribor: la isla, los ascensores de borde y la boca del hangar quedan de cara.
   sitios = [{clave: 'ford', x: 0, y: 0, esc: 3.3, giro: -0.4}];
