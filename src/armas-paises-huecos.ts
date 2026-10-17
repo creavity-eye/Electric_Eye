@@ -13,6 +13,11 @@
 //   · KIT_AEREO (src/armas-aereo-defensa.ts): helicópteros en tándem, rotores con disco del giro y drones MALE.
 // Ejes como src/modelos-reales.ts: x = derecha (estribor), y = adelante (proa), z = arriba; en metros y normalizado a
 // largo 1 (userData.metros). crear(pais) cambia solo la pintura, el número y las insignias pequeñas.
+// Arabia Saudí, Tailandia y Argelia: sin sistema propio relevante que modelar (sus fuerzas son de material importado;
+// lo propio —el Al-Masmak saudí, el DTI-1 tailandés, el Nimr argelino— es menor o una licencia). Revisado en el banco
+// (scripts/arsenal-huecos, vista «detalle» con su país): F-15, Typhoon, Bradley, CAESAR y LAV saudíes salen con arena
+// y escarapela verde; F-16, Gripen, VT-4 y Stryker tailandeses, con su escarapela y bandera; Su-30, T-90M, BMP-3 y Fahd
+// argelinos, con arena y su escarapela. El Abrams saudí es la genérica `tanque` (color del bando, sin pintura de país).
 // Medidas: ficha pública del fabricante o de la fuerza armada (y su resumen en Wikipedia / Army Recognition / Naval
 // Technology). Lo que no se publica o varía entre fuentes va marcado «≈» o «estimado» en el comentario de cada pieza.
 import * as THREE from 'three';

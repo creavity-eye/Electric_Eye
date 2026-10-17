@@ -12,8 +12,8 @@ const img = (n) => join(raiz, 'docs', 'img', n);
 const trabajos = process.argv[2] ? [[process.argv[2], process.argv[3] ?? join(raiz, '.tmp', 'prueba.jpg')]] : [
   ['vista=catalogo', img('arsenal-huecos.jpg')],
   ['vista=detalle&piezas=type-45,type-26&paises=GBR,GBR&giro=-2.0&dist=0.9&sep=2.1', img('arsenal-huecos-detalle-type45-type26.jpg')],
-  ['vista=detalle&piezas=pzh-2000,caesar,puma&paises=DEU,FRA,DEU&giro=-2.25&dist=0.9', img('arsenal-huecos-detalle-artilleria.jpg')],
-  ['vista=detalle&piezas=kc-390,a-29,fa-50&paises=BRA,BRA,KOR&giro=-2.4&dist=0.95', img('arsenal-huecos-detalle-aviones.jpg')],
+  ['vista=detalle&piezas=pzh-2000,caesar,puma&paises=DEU,FRA,DEU&giro=-2.25&dist=1.1&sep=2.1', img('arsenal-huecos-detalle-artilleria.jpg')],
+  ['vista=detalle&piezas=kc-390,a-29,fa-50&paises=BRA,BRA,KOR&giro=-2.4&dist=1.35&sep=2.3&elev=2.6', img('arsenal-huecos-detalle-aviones.jpg')],
 ];
 
 const navegador = await chromium.launch({

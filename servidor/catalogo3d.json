@@ -4203,8 +4203,9 @@
    "altura": 0,
    "pintura": true,
    "sinonimos": [
-    "izumo",
-    "js kaga"
+    "js kaga",
+    "ddh-184",
+    "kaga f-35b"
    ]
   },
   {
@@ -6451,8 +6452,7 @@
    "sinonimos": [
     "t-129",
     "atak",
-    "t129 atak",
-    "mangusta"
+    "t129 atak"
    ]
   },
   {
@@ -7287,6 +7287,1157 @@
     "fk-3",
     "红旗-22",
     "紅旗-22"
+   ]
+  },
+  {
+   "clave": "ajax",
+   "nombre": "Ajax (vehículo de exploración)",
+   "familia": "militar",
+   "tipo": "blindado",
+   "grupo": "Blindados y carros",
+   "origen": "GBR",
+   "paises": [
+    "GBR"
+   ],
+   "metros": [
+    7.62,
+    3.35,
+    3
+   ],
+   "tam": 0.72,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "ajax scout",
+    "scout sv",
+    "ascod 2 britanico",
+    "blindado britanico"
+   ]
+  },
+  {
+   "clave": "puma",
+   "nombre": "SPz Puma (vehículo de combate de infantería)",
+   "familia": "militar",
+   "tipo": "blindado",
+   "grupo": "Blindados y carros",
+   "origen": "DEU",
+   "paises": [
+    "DEU"
+   ],
+   "metros": [
+    7.6,
+    3.9,
+    3.6
+   ],
+   "tam": 0.72,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "spz puma",
+    "schützenpanzer puma",
+    "puma ifv",
+    "vci aleman"
+   ]
+  },
+  {
+   "clave": "pzh-2000",
+   "nombre": "PzH 2000 (obús autopropulsado)",
+   "familia": "militar",
+   "tipo": "blindado",
+   "grupo": "Blindados y carros",
+   "origen": "DEU",
+   "paises": [
+    "DEU",
+    "ITA",
+    "NLD",
+    "GRC",
+    "LTU",
+    "HRV",
+    "HUN",
+    "UKR",
+    "QAT"
+   ],
+   "metros": [
+    11.67,
+    3.58,
+    3.4
+   ],
+   "tam": 0.86,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "pzh2000",
+    "panzerhaubitze 2000",
+    "panzerhaubitze",
+    "obus aleman"
+   ]
+  },
+  {
+   "clave": "k21",
+   "nombre": "K21 (vehículo de combate de infantería)",
+   "familia": "militar",
+   "tipo": "blindado",
+   "grupo": "Blindados y carros",
+   "origen": "KOR",
+   "paises": [
+    "KOR"
+   ],
+   "metros": [
+    6.9,
+    3.4,
+    2.6
+   ],
+   "tam": 0.7,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "k-21",
+    "k21 kifv",
+    "vci surcoreano",
+    "k21 보병전투차"
+   ]
+  },
+  {
+   "clave": "borsuk",
+   "nombre": "Borsuk (vehículo de combate de infantería)",
+   "familia": "militar",
+   "tipo": "blindado",
+   "grupo": "Blindados y carros",
+   "origen": "POL",
+   "paises": [
+    "POL"
+   ],
+   "metros": [
+    7.6,
+    3.6,
+    3.4
+   ],
+   "tam": 0.72,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "ciężki bwp borsuk",
+    "bwp borsuk",
+    "tejon",
+    "vci polaco"
+   ]
+  },
+  {
+   "clave": "bionix-2",
+   "nombre": "Bionix II (vehículo de combate de infantería)",
+   "familia": "militar",
+   "tipo": "blindado",
+   "grupo": "Blindados y carros",
+   "origen": "SGP",
+   "paises": [
+    "SGP"
+   ],
+   "metros": [
+    6.9,
+    2.7,
+    2.6
+   ],
+   "tam": 0.7,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "bionix",
+    "bionix ii",
+    "bionix 2",
+    "vci singapurense"
+   ]
+  },
+  {
+   "clave": "hunter-afv",
+   "nombre": "Hunter AFV (vehículo de combate de infantería)",
+   "familia": "militar",
+   "tipo": "blindado",
+   "grupo": "Blindados y carros",
+   "origen": "SGP",
+   "paises": [
+    "SGP"
+   ],
+   "metros": [
+    6.9,
+    3.4,
+    3.3
+   ],
+   "tam": 0.7,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "hunter armoured fighting vehicle",
+    "hunter singapur",
+    "hunter ifv"
+   ]
+  },
+  {
+   "clave": "ramses-ii",
+   "nombre": "Ramses II (carro de combate)",
+   "familia": "militar",
+   "tipo": "blindado",
+   "grupo": "Blindados y carros",
+   "origen": "EGY",
+   "paises": [
+    "EGY"
+   ],
+   "metros": [
+    9.2,
+    3.3,
+    2.4
+   ],
+   "tam": 0.78,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "ramses 2",
+    "ramsis ii",
+    "ramses",
+    "t-54 egipcio",
+    "tanque egipcio"
+   ]
+  },
+  {
+   "clave": "type-16-mcv",
+   "nombre": "Type 16 MCV (cazacarros 8×8)",
+   "familia": "militar",
+   "tipo": "blindado",
+   "grupo": "Blindados y carros",
+   "origen": "JPN",
+   "paises": [
+    "JPN"
+   ],
+   "metros": [
+    8.45,
+    2.98,
+    2.87
+   ],
+   "tam": 0.75,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "type 16",
+    "tipo 16",
+    "mcv",
+    "maneuver combat vehicle",
+    "16式機動戦闘車"
+   ]
+  },
+  {
+   "clave": "freccia",
+   "nombre": "VBM Freccia (vehículo de combate 8×8)",
+   "familia": "militar",
+   "tipo": "blindado",
+   "grupo": "Blindados y carros",
+   "origen": "ITA",
+   "paises": [
+    "ITA"
+   ],
+   "metros": [
+    8.56,
+    2.99,
+    3.18
+   ],
+   "tam": 0.76,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "vbm freccia",
+    "vbm",
+    "freccia 8x8"
+   ]
+  },
+  {
+   "clave": "vbci",
+   "nombre": "VBCI (vehículo de combate 8×8)",
+   "familia": "militar",
+   "tipo": "blindado",
+   "grupo": "Blindados y carros",
+   "origen": "FRA",
+   "paises": [
+    "FRA",
+    "QAT"
+   ],
+   "metros": [
+    7.6,
+    2.98,
+    3
+   ],
+   "tam": 0.72,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "véhicule blindé de combat d infanterie",
+    "vbci 8x8",
+    "vci frances"
+   ]
+  },
+  {
+   "clave": "griffon",
+   "nombre": "VBMR Griffon (transporte blindado 6×6)",
+   "familia": "militar",
+   "tipo": "blindado",
+   "grupo": "Blindados y carros",
+   "origen": "FRA",
+   "paises": [
+    "FRA",
+    "BEL"
+   ],
+   "metros": [
+    7.8,
+    2.5,
+    3.4
+   ],
+   "tam": 0.73,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "vbmr",
+    "vbmr griffon",
+    "grifon",
+    "scorpion griffon"
+   ]
+  },
+  {
+   "clave": "bushmaster",
+   "nombre": "Bushmaster (vehículo protegido 4×4)",
+   "familia": "militar",
+   "tipo": "blindado",
+   "grupo": "Blindados y carros",
+   "origen": "AUS",
+   "paises": [
+    "AUS",
+    "NLD",
+    "GBR",
+    "JPN",
+    "IDN",
+    "UKR",
+    "NZL",
+    "FJI"
+   ],
+   "metros": [
+    7.18,
+    2.48,
+    2.65
+   ],
+   "tam": 0.71,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "bushmaster pmv",
+    "protected mobility vehicle",
+    "mrap australiano"
+   ]
+  },
+  {
+   "clave": "hawkei",
+   "nombre": "Hawkei (vehículo ligero protegido 4×4)",
+   "familia": "militar",
+   "tipo": "blindado",
+   "grupo": "Blindados y carros",
+   "origen": "AUS",
+   "paises": [
+    "AUS"
+   ],
+   "metros": [
+    5.7,
+    2.5,
+    2.3
+   ],
+   "tam": 0.64,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "hawkei pmv-l",
+    "pmv-l",
+    "thales hawkei"
+   ]
+  },
+  {
+   "clave": "fahd",
+   "nombre": "Fahd (transporte blindado 4×4)",
+   "familia": "militar",
+   "tipo": "blindado",
+   "grupo": "Blindados y carros",
+   "origen": "EGY",
+   "paises": [
+    "EGY",
+    "DZA",
+    "KWT",
+    "SDN"
+   ],
+   "metros": [
+    6,
+    2.45,
+    2.1
+   ],
+   "tam": 0.66,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "fahd 4x4",
+    "fahd 240",
+    "fahd 280",
+    "apc egipcio",
+    "فهد"
+   ]
+  },
+  {
+   "clave": "caesar",
+   "nombre": "CAESAR (obús sobre camión)",
+   "familia": "militar",
+   "tipo": "blindado",
+   "grupo": "Blindados y carros",
+   "origen": "FRA",
+   "paises": [
+    "FRA",
+    "SAU",
+    "IDN",
+    "THA",
+    "DNK",
+    "CZE",
+    "BEL",
+    "LTU",
+    "UKR",
+    "MAR",
+    "EST",
+    "ARM"
+   ],
+   "metros": [
+    10,
+    2.55,
+    3.7
+   ],
+   "tam": 0.81,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "cesar",
+    "césar",
+    "caesar 6x6",
+    "caesar mk ii",
+    "obus frances"
+   ]
+  },
+  {
+   "clave": "sky-sabre",
+   "nombre": "Sky Sabre / Land Ceptor (lanzador de CAMM)",
+   "familia": "militar",
+   "tipo": "defensa",
+   "grupo": "Defensa antiaérea",
+   "origen": "GBR",
+   "paises": [
+    "GBR"
+   ],
+   "metros": [
+    10.2,
+    2.55,
+    4.6
+   ],
+   "tam": 0.81,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "sky sabre",
+    "land ceptor",
+    "camm",
+    "ilauncher",
+    "sea ceptor terrestre",
+    "antiaereo britanico"
+   ]
+  },
+  {
+   "clave": "poprad",
+   "nombre": "Poprad con misiles Piorun (defensa antiaérea)",
+   "familia": "militar",
+   "tipo": "defensa",
+   "grupo": "Defensa antiaérea",
+   "origen": "POL",
+   "paises": [
+    "POL"
+   ],
+   "metros": [
+    6.9,
+    2.5,
+    3.5
+   ],
+   "tam": 0.69,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": true,
+   "nota": "Piorun es el misil (también portátil); la pieza es el vehículo Poprad con cuatro Piorun.",
+   "sinonimos": [
+    "piorun",
+    "poprad piorun",
+    "manpads polaco",
+    "antiaereo polaco"
+   ]
+  },
+  {
+   "clave": "type-45",
+   "nombre": "Type 45 Daring (destructor)",
+   "familia": "militar",
+   "tipo": "buque",
+   "grupo": "Buques",
+   "origen": "GBR",
+   "paises": [
+    "GBR"
+   ],
+   "metros": [
+    152.4,
+    21.2,
+    40
+   ],
+   "tam": 1.09,
+   "vuela": false,
+   "naval": true,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "type 45",
+    "tipo 45",
+    "clase daring",
+    "daring",
+    "hms daring",
+    "d32",
+    "destructor britanico"
+   ]
+  },
+  {
+   "clave": "type-26",
+   "nombre": "Type 26 City (fragata)",
+   "familia": "militar",
+   "tipo": "buque",
+   "grupo": "Buques",
+   "origen": "GBR",
+   "paises": [
+    "GBR"
+   ],
+   "metros": [
+    149.9,
+    20.8,
+    40
+   ],
+   "tam": 1.08,
+   "vuela": false,
+   "naval": true,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "type 26",
+    "tipo 26",
+    "clase city",
+    "city class",
+    "hms glasgow",
+    "fragata britanica"
+   ]
+  },
+  {
+   "clave": "hunter",
+   "nombre": "Clase Hunter (fragata)",
+   "familia": "militar",
+   "tipo": "buque",
+   "grupo": "Buques",
+   "origen": "AUS",
+   "paises": [
+    "AUS"
+   ],
+   "metros": [
+    151.4,
+    20.8,
+    40
+   ],
+   "tam": 1.09,
+   "vuela": false,
+   "naval": true,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "clase hunter",
+    "hunter class",
+    "hmas hunter",
+    "fragata australiana"
+   ]
+  },
+  {
+   "clave": "horizon",
+   "nombre": "Clase Horizon (fragata antiaérea)",
+   "familia": "militar",
+   "tipo": "buque",
+   "grupo": "Buques",
+   "origen": "FRA",
+   "paises": [
+    "FRA",
+    "ITA"
+   ],
+   "metros": [
+    152.87,
+    20.3,
+    42
+   ],
+   "tam": 1.09,
+   "vuela": false,
+   "naval": true,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "clase horizon",
+    "forbin",
+    "chevalier paul",
+    "andrea doria",
+    "fragata horizon",
+    "fdah",
+    "fragata francesa"
+   ]
+  },
+  {
+   "clave": "f125",
+   "nombre": "F125 Baden-Württemberg (fragata)",
+   "familia": "militar",
+   "tipo": "buque",
+   "grupo": "Buques",
+   "origen": "DEU",
+   "paises": [
+    "DEU"
+   ],
+   "metros": [
+    149.52,
+    18.8,
+    40
+   ],
+   "tam": 1.08,
+   "vuela": false,
+   "naval": true,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "f-125",
+    "clase baden-württemberg",
+    "baden-wurttemberg",
+    "baden württemberg",
+    "fragata alemana"
+   ]
+  },
+  {
+   "clave": "mogami",
+   "nombre": "Clase Mogami (fragata furtiva)",
+   "familia": "militar",
+   "tipo": "buque",
+   "grupo": "Buques",
+   "origen": "JPN",
+   "paises": [
+    "JPN"
+   ],
+   "metros": [
+    133,
+    16.3,
+    34
+   ],
+   "tam": 1.03,
+   "vuela": false,
+   "naval": true,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "clase mogami",
+    "ffm",
+    "30ffm",
+    "fragata japonesa",
+    "もがみ型護衛艦"
+   ]
+  },
+  {
+   "clave": "izumo",
+   "nombre": "Izumo (portahelicópteros)",
+   "familia": "militar",
+   "tipo": "buque",
+   "grupo": "Buques",
+   "origen": "JPN",
+   "paises": [
+    "JPN"
+   ],
+   "metros": [
+    248,
+    38,
+    48
+   ],
+   "tam": 1.36,
+   "vuela": false,
+   "naval": true,
+   "altura": 0,
+   "pintura": true,
+   "nota": "Izumo como portahelicópteros (proa trapezoidal); el Kaga, ya convertido para F-35B, es la pieza kaga.",
+   "sinonimos": [
+    "js izumo",
+    "ddh-183",
+    "clase izumo",
+    "portahelicopteros japones",
+    "いずも"
+   ]
+  },
+  {
+   "clave": "trieste",
+   "nombre": "Trieste (buque de asalto anfibio)",
+   "familia": "militar",
+   "tipo": "buque",
+   "grupo": "Buques",
+   "origen": "ITA",
+   "paises": [
+    "ITA"
+   ],
+   "metros": [
+    245,
+    36,
+    50
+   ],
+   "tam": 1.35,
+   "vuela": false,
+   "naval": true,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "its trieste",
+    "l9890",
+    "lhd trieste",
+    "portaaviones italiano anfibio"
+   ]
+  },
+  {
+   "clave": "formidable",
+   "nombre": "Clase Formidable (fragata)",
+   "familia": "militar",
+   "tipo": "buque",
+   "grupo": "Buques",
+   "origen": "SGP",
+   "paises": [
+    "SGP"
+   ],
+   "metros": [
+    114.8,
+    16.3,
+    32
+   ],
+   "tam": 0.96,
+   "vuela": false,
+   "naval": true,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "clase formidable",
+    "rss formidable",
+    "fragata singapurense"
+   ]
+  },
+  {
+   "clave": "kcr-60",
+   "nombre": "KCR-60M Sampari (lancha lanzamisiles)",
+   "familia": "militar",
+   "tipo": "buque",
+   "grupo": "Buques",
+   "origen": "IDN",
+   "paises": [
+    "IDN"
+   ],
+   "metros": [
+    59.8,
+    8.1,
+    17
+   ],
+   "tam": 0.72,
+   "vuela": false,
+   "naval": true,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "kcr-60m",
+    "kcr 60",
+    "clase sampari",
+    "sampari",
+    "lancha lanzamisiles indonesia"
+   ]
+  },
+  {
+   "clave": "molniya",
+   "nombre": "Molniya, proyecto 12418 (corbeta lanzamisiles)",
+   "familia": "militar",
+   "tipo": "buque",
+   "grupo": "Buques",
+   "origen": "RUS",
+   "paises": [
+    "VNM",
+    "RUS"
+   ],
+   "metros": [
+    56.9,
+    10.2,
+    20
+   ],
+   "tam": 0.7,
+   "vuela": false,
+   "naval": true,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "proyecto 12418",
+    "project 12418",
+    "tarantul v",
+    "clase molniya",
+    "corbeta vietnamita",
+    "молния"
+   ]
+  },
+  {
+   "clave": "suffren",
+   "nombre": "Suffren, clase Barracuda (submarino nuclear de ataque)",
+   "familia": "militar",
+   "tipo": "submarino",
+   "grupo": "Submarinos",
+   "origen": "FRA",
+   "paises": [
+    "FRA"
+   ],
+   "metros": [
+    99.5,
+    8.8,
+    13
+   ],
+   "tam": 0.89,
+   "vuela": false,
+   "naval": true,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "clase suffren",
+    "barracuda",
+    "clase barracuda",
+    "sna suffren",
+    "submarino nuclear frances"
+   ]
+  },
+  {
+   "clave": "type-212a",
+   "nombre": "Type 212A (submarino AIP)",
+   "familia": "militar",
+   "tipo": "submarino",
+   "grupo": "Submarinos",
+   "origen": "DEU",
+   "paises": [
+    "DEU",
+    "ITA"
+   ],
+   "metros": [
+    56,
+    6.8,
+    11
+   ],
+   "tam": 0.7,
+   "vuela": false,
+   "naval": true,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "type 212",
+    "tipo 212",
+    "u212a",
+    "clase todaro",
+    "submarino aleman"
+   ]
+  },
+  {
+   "clave": "invincible-218sg",
+   "nombre": "Clase Invincible, Type 218SG (submarino AIP)",
+   "familia": "militar",
+   "tipo": "submarino",
+   "grupo": "Submarinos",
+   "origen": "DEU",
+   "paises": [
+    "SGP"
+   ],
+   "metros": [
+    70,
+    6.3,
+    11
+   ],
+   "tam": 0.76,
+   "vuela": false,
+   "naval": true,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "type 218sg",
+    "tipo 218sg",
+    "218sg",
+    "clase invincible",
+    "rss invincible",
+    "submarino singapurense"
+   ]
+  },
+  {
+   "clave": "m-346",
+   "nombre": "M-346 Master (entrenador y caza ligero)",
+   "familia": "militar",
+   "tipo": "avion",
+   "grupo": "Aviones",
+   "origen": "ITA",
+   "paises": [
+    "ITA",
+    "ISR",
+    "SGP",
+    "POL",
+    "GRC",
+    "QAT",
+    "AZE",
+    "TKM",
+    "NGA"
+   ],
+   "metros": [
+    11.49,
+    9.72,
+    4.76
+   ],
+   "tam": 0.53,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.75,
+   "pintura": true,
+   "sinonimos": [
+    "m346",
+    "m-346 master",
+    "lavi",
+    "t-346a",
+    "aermacchi m-346"
+   ]
+  },
+  {
+   "clave": "fa-50",
+   "nombre": "FA-50 Fighting Eagle (caza ligero)",
+   "familia": "militar",
+   "tipo": "avion",
+   "grupo": "Aviones",
+   "origen": "KOR",
+   "paises": [
+    "KOR",
+    "POL",
+    "PHL",
+    "IRQ",
+    "IDN",
+    "THA",
+    "MYS"
+   ],
+   "metros": [
+    13.14,
+    9.45,
+    4.82
+   ],
+   "tam": 0.57,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.75,
+   "pintura": true,
+   "sinonimos": [
+    "fa50",
+    "fa-50pl",
+    "t-50",
+    "t50",
+    "golden eagle",
+    "fighting eagle"
+   ]
+  },
+  {
+   "clave": "kc-390",
+   "nombre": "KC-390 Millennium (transporte y cisterna)",
+   "familia": "militar",
+   "tipo": "avion",
+   "grupo": "Aviones",
+   "origen": "BRA",
+   "paises": [
+    "BRA",
+    "PRT",
+    "HUN",
+    "NLD",
+    "AUT",
+    "SWE",
+    "CZE",
+    "SVK",
+    "KOR"
+   ],
+   "metros": [
+    35.2,
+    35.05,
+    11.84
+   ],
+   "tam": 0.93,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.75,
+   "pintura": true,
+   "sinonimos": [
+    "kc390",
+    "c-390",
+    "c390",
+    "millennium",
+    "embraer c-390",
+    "transporte brasileño"
+   ]
+  },
+  {
+   "clave": "a-29",
+   "nombre": "A-29 Super Tucano (ataque ligero)",
+   "familia": "militar",
+   "tipo": "avion",
+   "grupo": "Aviones",
+   "origen": "BRA",
+   "paises": [
+    "BRA",
+    "COL",
+    "CHL",
+    "ECU",
+    "DOM",
+    "IDN",
+    "PHL",
+    "NGA",
+    "LBN",
+    "PRT"
+   ],
+   "metros": [
+    11.38,
+    11.14,
+    3.97
+   ],
+   "tam": 0.53,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.75,
+   "pintura": true,
+   "sinonimos": [
+    "a29",
+    "super tucano",
+    "emb 314",
+    "emb-314",
+    "tucano"
+   ]
+  },
+  {
+   "clave": "mq-28",
+   "nombre": "MQ-28 Ghost Bat (dron de combate)",
+   "familia": "militar",
+   "tipo": "dron",
+   "grupo": "Drones",
+   "origen": "AUS",
+   "paises": [
+    "AUS"
+   ],
+   "metros": [
+    11.7,
+    7.3,
+    2.5
+   ],
+   "tam": 0.51,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.45,
+   "pintura": true,
+   "sinonimos": [
+    "mq28",
+    "ghost bat",
+    "loyal wingman",
+    "ala leal",
+    "airpower teaming system",
+    "ats"
+   ]
+  },
+  {
+   "clave": "a129-mangusta",
+   "nombre": "A129 Mangusta (helicóptero de ataque)",
+   "familia": "militar",
+   "tipo": "helicoptero",
+   "grupo": "Helicópteros",
+   "origen": "ITA",
+   "paises": [
+    "ITA"
+   ],
+   "metros": [
+    14.29,
+    11.9,
+    3.35
+   ],
+   "tam": 0.63,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.4,
+   "pintura": true,
+   "nota": "AW249 Fenice (el sucesor, en entrega desde 2025) usa este modelo del A129/AW129 Mangusta hasta tener pieza propia.",
+   "sinonimos": [
+    "a129",
+    "a-129",
+    "mangusta",
+    "aw129",
+    "aw129d",
+    "aw249",
+    "aw-249",
+    "fenice",
+    "helicoptero italiano"
+   ]
+  },
+  {
+   "clave": "watchkeeper",
+   "nombre": "Watchkeeper WK450 (dron táctico)",
+   "familia": "militar",
+   "tipo": "dron",
+   "grupo": "Drones",
+   "origen": "GBR",
+   "paises": [
+    "GBR"
+   ],
+   "metros": [
+    6.5,
+    10.95,
+    2.2
+   ],
+   "tam": 0.3,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.45,
+   "pintura": true,
+   "sinonimos": [
+    "watchkeeper wk450",
+    "wk450",
+    "dron britanico"
    ]
   },
   {
@@ -11480,6 +12631,45 @@
   "skybow3": "sky-bow-3",
   "akash": "akash",
   "hq22": "hq-22",
+  "ajax": "ajax",
+  "puma": "puma",
+  "pzh2000": "pzh-2000",
+  "k21": "k21",
+  "borsuk": "borsuk",
+  "bionix2": "bionix-2",
+  "hunterafv": "hunter-afv",
+  "ramsesii": "ramses-ii",
+  "type16mcv": "type-16-mcv",
+  "freccia": "freccia",
+  "vbci": "vbci",
+  "griffon": "griffon",
+  "bushmaster": "bushmaster",
+  "hawkei": "hawkei",
+  "fahd": "fahd",
+  "caesar": "caesar",
+  "skysabre": "sky-sabre",
+  "poprad": "poprad",
+  "type45": "type-45",
+  "type26": "type-26",
+  "hunter": "hunter",
+  "horizon": "horizon",
+  "f125": "f125",
+  "mogami": "mogami",
+  "izumo": "izumo",
+  "trieste": "trieste",
+  "formidable": "formidable",
+  "kcr60": "kcr-60",
+  "molniya": "molniya",
+  "suffren": "suffren",
+  "type212a": "type-212a",
+  "invincible218sg": "invincible-218sg",
+  "m346": "m-346",
+  "fa50": "fa-50",
+  "kc390": "kc-390",
+  "a29": "a-29",
+  "mq28": "mq-28",
+  "a129mangusta": "a129-mangusta",
+  "watchkeeper": "watchkeeper",
   "tokyotower": "tokyo-tower",
   "tokyoskytree": "tokyo-skytree",
   "palacioimperialtokio": "palacio-imperial-tokio",
@@ -12352,8 +13542,9 @@
   "portaavionesindio": "vikrant",
   "kagaclaseizumoportaavionesligero": "kaga",
   "kagaclaseizumo": "kaga",
-  "izumo": "kaga",
   "jskaga": "kaga",
+  "ddh184": "kaga",
+  "kagaf35b": "kaga",
   "tcganadolubuquedeasalto": "anadolu",
   "tcganadolu": "anadolu",
   "boreisubmarinonuclearlanzamisiles": "borei",
@@ -12732,7 +13923,6 @@
   "t129atakhelicopterodeataque": "t129",
   "t129atak": "t129",
   "atak": "t129",
-  "mangusta": "t129",
   "tigerhelicopterodeataque": "tiger",
   "eurocoptertiger": "tiger",
   "tigrehad": "tiger",
@@ -12871,6 +14061,224 @@
   "fk3": "hq-22",
   "红旗22": "hq-22",
   "紅旗22": "hq-22",
+  "ajaxvehiculodeexploracion": "ajax",
+  "ajaxscout": "ajax",
+  "scoutsv": "ajax",
+  "ascod2britanico": "ajax",
+  "blindadobritanico": "ajax",
+  "spzpumavehiculodecombatedeinfanteria": "puma",
+  "spzpuma": "puma",
+  "schutzenpanzerpuma": "puma",
+  "pumaifv": "puma",
+  "vcialeman": "puma",
+  "pzh2000obusautopropulsado": "pzh-2000",
+  "panzerhaubitze2000": "pzh-2000",
+  "panzerhaubitze": "pzh-2000",
+  "obusaleman": "pzh-2000",
+  "k21vehiculodecombatedeinfanteria": "k21",
+  "k21kifv": "k21",
+  "vcisurcoreano": "k21",
+  "k21보병전투차": "k21",
+  "borsukvehiculodecombatedeinfanteria": "borsuk",
+  "ciezkibwpborsuk": "borsuk",
+  "bwpborsuk": "borsuk",
+  "tejon": "borsuk",
+  "vcipolaco": "borsuk",
+  "bionixiivehiculodecombatedeinfanteria": "bionix-2",
+  "bionixii": "bionix-2",
+  "bionix": "bionix-2",
+  "vcisingapurense": "bionix-2",
+  "hunterafvvehiculodecombatedeinfanteria": "hunter-afv",
+  "hunterarmouredfightingvehicle": "hunter-afv",
+  "huntersingapur": "hunter-afv",
+  "hunterifv": "hunter-afv",
+  "ramsesiicarrodecombate": "ramses-ii",
+  "ramses2": "ramses-ii",
+  "ramsisii": "ramses-ii",
+  "ramses": "ramses-ii",
+  "t54egipcio": "ramses-ii",
+  "tanqueegipcio": "ramses-ii",
+  "type16mcvcazacarros88": "type-16-mcv",
+  "type16": "type-16-mcv",
+  "tipo16": "type-16-mcv",
+  "mcv": "type-16-mcv",
+  "maneuvercombatvehicle": "type-16-mcv",
+  "16式機動戦闘車": "type-16-mcv",
+  "vbmfrecciavehiculodecombate88": "freccia",
+  "vbmfreccia": "freccia",
+  "vbm": "freccia",
+  "freccia8x8": "freccia",
+  "vbcivehiculodecombate88": "vbci",
+  "vehiculeblindedecombatdinfanterie": "vbci",
+  "vbci8x8": "vbci",
+  "vcifrances": "vbci",
+  "vbmrgriffontransporteblindado66": "griffon",
+  "vbmrgriffon": "griffon",
+  "vbmr": "griffon",
+  "grifon": "griffon",
+  "scorpiongriffon": "griffon",
+  "bushmastervehiculoprotegido44": "bushmaster",
+  "bushmasterpmv": "bushmaster",
+  "protectedmobilityvehicle": "bushmaster",
+  "mrapaustraliano": "bushmaster",
+  "hawkeivehiculoligeroprotegido44": "hawkei",
+  "hawkeipmvl": "hawkei",
+  "pmvl": "hawkei",
+  "thaleshawkei": "hawkei",
+  "fahdtransporteblindado44": "fahd",
+  "fahd4x4": "fahd",
+  "fahd240": "fahd",
+  "fahd280": "fahd",
+  "apcegipcio": "fahd",
+  "فهد": "fahd",
+  "caesarobussobrecamion": "caesar",
+  "cesar": "caesar",
+  "caesar6x6": "caesar",
+  "caesarmkii": "caesar",
+  "obusfrances": "caesar",
+  "skysabrelandceptorlanzadordecamm": "sky-sabre",
+  "skysabrelandceptor": "sky-sabre",
+  "landceptor": "sky-sabre",
+  "camm": "sky-sabre",
+  "ilauncher": "sky-sabre",
+  "seaceptorterrestre": "sky-sabre",
+  "antiaereobritanico": "sky-sabre",
+  "popradconmisilespiorundefensaantiaerea": "poprad",
+  "popradconmisilespiorun": "poprad",
+  "piorun": "poprad",
+  "popradpiorun": "poprad",
+  "manpadspolaco": "poprad",
+  "antiaereopolaco": "poprad",
+  "type45daringdestructor": "type-45",
+  "type45daring": "type-45",
+  "tipo45": "type-45",
+  "clasedaring": "type-45",
+  "daring": "type-45",
+  "hmsdaring": "type-45",
+  "d32": "type-45",
+  "destructorbritanico": "type-45",
+  "type26cityfragata": "type-26",
+  "type26city": "type-26",
+  "tipo26": "type-26",
+  "clasecity": "type-26",
+  "cityclass": "type-26",
+  "hmsglasgow": "type-26",
+  "fragatabritanica": "type-26",
+  "clasehunterfragata": "hunter",
+  "clasehunter": "hunter",
+  "hunterclass": "hunter",
+  "hmashunter": "hunter",
+  "fragataaustraliana": "hunter",
+  "clasehorizonfragataantiaerea": "horizon",
+  "clasehorizon": "horizon",
+  "forbin": "horizon",
+  "chevalierpaul": "horizon",
+  "andreadoria": "horizon",
+  "fragatahorizon": "horizon",
+  "fdah": "horizon",
+  "fragatafrancesa": "horizon",
+  "f125badenwurttembergfragata": "f125",
+  "f125badenwurttemberg": "f125",
+  "clasebadenwurttemberg": "f125",
+  "badenwurttemberg": "f125",
+  "fragataalemana": "f125",
+  "clasemogamifragatafurtiva": "mogami",
+  "clasemogami": "mogami",
+  "ffm": "mogami",
+  "30ffm": "mogami",
+  "fragatajaponesa": "mogami",
+  "もかみ型護衛艦": "mogami",
+  "izumoportahelicopteros": "izumo",
+  "jsizumo": "izumo",
+  "ddh183": "izumo",
+  "claseizumo": "izumo",
+  "portahelicopterosjapones": "izumo",
+  "いすも": "izumo",
+  "triestebuquedeasaltoanfibio": "trieste",
+  "itstrieste": "trieste",
+  "l9890": "trieste",
+  "lhdtrieste": "trieste",
+  "portaavionesitalianoanfibio": "trieste",
+  "claseformidablefragata": "formidable",
+  "claseformidable": "formidable",
+  "rssformidable": "formidable",
+  "fragatasingapurense": "formidable",
+  "kcr60msamparilanchalanzamisiles": "kcr-60",
+  "kcr60msampari": "kcr-60",
+  "kcr60m": "kcr-60",
+  "clasesampari": "kcr-60",
+  "sampari": "kcr-60",
+  "lanchalanzamisilesindonesia": "kcr-60",
+  "molniyaproyecto12418corbetalanzamisiles": "molniya",
+  "molniyaproyecto12418": "molniya",
+  "proyecto12418": "molniya",
+  "project12418": "molniya",
+  "tarantulv": "molniya",
+  "clasemolniya": "molniya",
+  "corbetavietnamita": "molniya",
+  "молния": "molniya",
+  "suffrenclasebarracudasubmarinonucleardeataque": "suffren",
+  "suffrenclasebarracuda": "suffren",
+  "clasesuffren": "suffren",
+  "barracuda": "suffren",
+  "clasebarracuda": "suffren",
+  "snasuffren": "suffren",
+  "submarinonuclearfrances": "suffren",
+  "type212asubmarinoaip": "type-212a",
+  "type212": "type-212a",
+  "tipo212": "type-212a",
+  "u212a": "type-212a",
+  "clasetodaro": "type-212a",
+  "submarinoaleman": "type-212a",
+  "claseinvincibletype218sgsubmarinoaip": "invincible-218sg",
+  "claseinvincibletype218sg": "invincible-218sg",
+  "type218sg": "invincible-218sg",
+  "tipo218sg": "invincible-218sg",
+  "218sg": "invincible-218sg",
+  "claseinvincible": "invincible-218sg",
+  "rssinvincible": "invincible-218sg",
+  "submarinosingapurense": "invincible-218sg",
+  "m346masterentrenadorycazaligero": "m-346",
+  "m346master": "m-346",
+  "lavi": "m-346",
+  "t346a": "m-346",
+  "aermacchim346": "m-346",
+  "fa50fightingeaglecazaligero": "fa-50",
+  "fa50fightingeagle": "fa-50",
+  "fa50pl": "fa-50",
+  "t50": "fa-50",
+  "goldeneagle": "fa-50",
+  "fightingeagle": "fa-50",
+  "kc390millenniumtransporteycisterna": "kc-390",
+  "kc390millennium": "kc-390",
+  "c390": "kc-390",
+  "millennium": "kc-390",
+  "embraerc390": "kc-390",
+  "transportebrasileno": "kc-390",
+  "a29supertucanoataqueligero": "a-29",
+  "a29supertucano": "a-29",
+  "supertucano": "a-29",
+  "emb314": "a-29",
+  "tucano": "a-29",
+  "mq28ghostbatdrondecombate": "mq-28",
+  "mq28ghostbat": "mq-28",
+  "ghostbat": "mq-28",
+  "loyalwingman": "mq-28",
+  "alaleal": "mq-28",
+  "airpowerteamingsystem": "mq-28",
+  "ats": "mq-28",
+  "a129mangustahelicopterodeataque": "a129-mangusta",
+  "a129": "a129-mangusta",
+  "mangusta": "a129-mangusta",
+  "aw129": "a129-mangusta",
+  "aw129d": "a129-mangusta",
+  "aw249": "a129-mangusta",
+  "fenice": "a129-mangusta",
+  "helicopteroitaliano": "a129-mangusta",
+  "watchkeeperwk450drontactico": "watchkeeper",
+  "watchkeeperwk450": "watchkeeper",
+  "wk450": "watchkeeper",
+  "dronbritanico": "watchkeeper",
   "torredetokio": "tokyo-tower",
   "skytree": "tokyo-skytree",
   "palacioimperialnijubashi": "palacio-imperial-tokio",

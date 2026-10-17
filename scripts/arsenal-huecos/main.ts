@@ -118,7 +118,7 @@ if (vista === 'catalogo') {
   const cols = 8;
   const filas = Math.ceil(claves.length / cols);
   const dx = 1.62;
-  const dy = 1.5;
+  const dy = 1.72;
   sitios = claves.map((clave, i) => {
     const f = Math.floor(i / cols);
     const c = i % cols;
@@ -126,8 +126,8 @@ if (vista === 'catalogo') {
     return {clave, x: (c - (cols - 1) / 2) * dx, y: (filas - 1) / 2 * dy - f * dy, esc: aCasilla(a, naval(a.tipo) ? 1.45 : 1.2), giro: -2.3};
   });
   camara.fov = 30;
-  camara.position.set(0.2, -10.6, 12.4);
-  camara.lookAt(0.1, -0.5, 0);
+  camara.position.set(0.2, -8.2, 15.2);
+  camara.lookAt(0.1, -0.35, 0);
 } else if (vista === 'detalle' || vista === 'paises') {
   const ps = vista === 'paises' ? (params.get('paises') ?? '').split(',').map(() => params.get('pieza')!) : claves;
   const pa = (params.get('paises') ?? '').split(',');
@@ -176,7 +176,7 @@ for (const s of sitios) {
   const pieza = arma.crear(s.pais);
   pieza.scale.setScalar(s.esc);
   pieza.rotation.z = s.giro;
-  const alto = vuela(arma.tipo) ? 0.38 * s.esc + 0.15 : 0.002;
+  const alto = vuela(arma.tipo) ? (vista === 'catalogo' ? 0.22 : 0.38) * s.esc + 0.1 : 0.002;
   pieza.position.set(s.x, s.y, alto);
   if (naval(arma.tipo) && !todoMar) parcheMar(s.x, s.y, 1.5, 1.4);
   escena.add(pieza);
@@ -200,8 +200,8 @@ for (const {div, pieza, x, y} of rotulos) {
   pieza.updateMatrixWorld(true);
   const bb = new THREE.Box3().setFromObject(pieza);
   let abajo = -Infinity;
-  for (const bx of [bb.min.x, bb.max.x]) for (const by of [bb.min.y, bb.max.y]) {
-    const v = new THREE.Vector3(bx, by, 0).project(camara);
+  for (const bx of [bb.min.x, bb.max.x]) for (const by of [bb.min.y, bb.max.y]) for (const bz of [bb.min.z, bb.max.z]) {
+    const v = new THREE.Vector3(bx, by, bz).project(camara);
     abajo = Math.max(abajo, ((1 - v.y) / 2) * H);
   }
   const c = new THREE.Vector3(x, y, 0).project(camara);
