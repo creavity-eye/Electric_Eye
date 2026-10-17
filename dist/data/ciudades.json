@@ -1733,6 +1733,17 @@
      "inc_m": 150
     },
     {
+     "modelo": "monumento-rizal",
+     "nombre": "Monumento a Rizal",
+     "en": [
+      120.977,
+      14.5818
+     ],
+     "altura_m": 13,
+     "inc_m": 30,
+     "clave3d": "monumento-rizal"
+    },
+    {
      "modelo": "palacio-malacanan",
      "nombre": "Palacio de Malacañán",
      "en": [
@@ -1774,13 +1785,13 @@
    "aspecto": "tropical",
    "encuadre3d": {
     "centro": [
-     120.9842,
-     14.5995
+     120.977,
+     14.5818
     ],
     "zoom": 15,
     "rumbo": 0,
     "inclinacion": 60,
-    "foco": null
+    "foco": "Monumento a Rizal"
    },
    "poblacion": {
     "valor": 11100000,
@@ -8406,12 +8417,14 @@
     },
     {
      "modelo": "hotel-corinthia-jartum",
-     "nombre": "Hotel Corinthia",
+     "nombre": "Hotel Corinthia (el Huevo)",
      "en": [
-      32.526,
-      15.608
+      32.5135,
+      15.6065
      ],
-     "inc_m": 400
+     "altura_m": 77,
+     "inc_m": 40,
+     "clave3d": "hotel-corinthia-jartum"
     }
    ],
    "rios": [
@@ -8445,13 +8458,13 @@
    "aspecto": "arido",
    "encuadre3d": {
     "centro": [
-     32.533,
-     15.595
+     32.5135,
+     15.6065
     ],
     "zoom": 15,
     "rumbo": 0,
     "inclinacion": 60,
-    "foco": null
+    "foco": "Hotel Corinthia (el Huevo)"
    },
    "poblacion": {
     "valor": 4754000,
@@ -8485,14 +8498,15 @@
    "inclinacion": 55,
    "hitos": [
     {
-     "modelo": "monumento-renacimiento",
+     "modelo": "renacimiento-africano",
      "nombre": "Monumento al Renacimiento Africano",
      "en": [
       -17.495,
-      14.722
+      14.7221
      ],
      "altura_m": 49,
-     "inc_m": 200
+     "inc_m": 40,
+     "clave3d": "renacimiento-africano"
     },
     {
      "modelo": "isla-goree",
@@ -9353,6 +9367,17 @@
       25.7814
      ],
      "inc_m": 150
+    },
+    {
+     "modelo": "freedom-tower",
+     "nombre": "Freedom Tower",
+     "en": [
+      -80.1897,
+      25.7803
+     ],
+     "altura_m": 79,
+     "inc_m": 30,
+     "clave3d": "freedom-tower"
     }
    ],
    "rios": [
@@ -9386,13 +9411,13 @@
    "aspecto": "norteamerica",
    "encuadre3d": {
     "centro": [
-     -80.1918,
-     25.77
+     -80.1897,
+     25.7803
     ],
     "zoom": 15,
     "rumbo": 0,
     "inclinacion": 60,
-    "foco": null
+    "foco": "Freedom Tower"
    },
    "poblacion": {
     "valor": 5585000,
