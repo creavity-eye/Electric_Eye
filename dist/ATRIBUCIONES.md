@@ -60,13 +60,16 @@ fuente y la licencia de cada capa está en `public/data/tematicas/catalogo.json`
 | `bosques`, `cultivos`, `manglares` | ESA WorldCover 10 m 2021 v200 (Zanaga D. et al., 2022, doi:10.5281/zenodo.7254221). Bucket `esa-worldcover` del AWS Open Data Registry | CC BY 4.0 |
 | `temperatura`, `precipitacion` | NASA POWER (NASA Langley Research Center), climatología 2001-2020 sobre el reanálisis MERRA-2. Bucket `nasa-power` del AWS Open Data Registry | CC BY 4.0 |
 | `rutas-maritimas` | [Global Shipping Lanes v1](https://github.com/newzealandpaul/Shipping-Lanes), Paul Benden, georreferenciado del mapa «Map of the World's Oceans» (CIA, 2012) | CC BY 4.0 (la licencia del repositorio excluye expresamente a Statista) |
+| `cables-submarinos` | **TeleGeography, Submarine Cable Map** (trazados y fichas de abril de 2022), en el espejo de GitHub [lintaojlu/submarine_cable_information](https://github.com/lintaojlu/submarine_cable_information) (commit `380d2c7`, carpeta `web/public/api/v3`; el repositorio original de TeleGeography se retiró) | **CC BY-NC-SA 3.0** (`LICENSE` del repositorio y su README): **uso NO comercial**, con atribución y compartir igual. Un vídeo monetizado no puede llevar esta capa sin permiso de TeleGeography |
+| `gasoductos`, `oleoductos` | **Global Energy Monitor**, trackers GGIT y GOIT, repositorio [GlobalEnergyMonitor/goit-ggit-pipeline-routes](https://github.com/GlobalEnergyMonitor/goit-ggit-pipeline-routes) (commit `7485167`, `data/individual-routes`). Solo la geometría: no trae estado ni capacidad. Algunos trazados proceden de OpenStreetMap (© colaboradores de OpenStreetMap, ODbL) | CC BY 4.0 (la que GEM da a sus trackers; el repositorio no incluye archivo de licencia) |
+| `estrechos` | Selección propia (Electric Eye); posiciones aproximadas sobre Natural Earth y anchos de uso común | CC0 |
 
 Las capas raster se han agregado y redibujado (rejillas de 0,1°-0,5°, isolíneas suavizadas): son obras derivadas, no los
 datos originales.
 
 **Texto para créditos:** Datos: Natural Earth; GHS-POP R2023A © European Union, JRC (CC BY 4.0); © ESA WorldCover
 project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium (CC BY 4.0); NASA POWER Project (CC BY 4.0); Shipping
-lanes: Paul Benden (CC BY 4.0).
+lanes: Paul Benden (CC BY 4.0); Cables submarinos: TeleGeography (CC BY-NC-SA 3.0, solo uso no comercial); Oleoductos y gasoductos: Global Energy Monitor (CC BY 4.0).
 
 ## Fronteras por época y frentes con datos (`public/data/historico/`, `src/epocas.ts`)
 
