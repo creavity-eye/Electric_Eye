@@ -10,7 +10,7 @@ Orden = prioridad. `qa-catalogo` siempre la última.
 | Rama | Tarea | Estado | Agente (sesión actual) | Commit en main / nota |
 |---|---|---|---|---|
 | `ciudad-edificios` | Edificios 3D con sombras, fachadas y tejados | 🔄 | aa6e498c9f526f635 | |
-| `ciudad-vida` | Vida de calle, suelo, agua y árboles | 🔄 | ab201e94719166ba0 | |
+| `ciudad-vida` | Vida de calle, suelo, agua y árboles | ✅ | | c548d2e (determinista; probado con OSM real de Florencia) |
 | `starship-mision` | Starship: misión completa y profesional | ✅ | | 36f71c5 (2 pasadas) |
 | `arsenal-aereo` | Helicópteros, drones y defensa antiaérea | 🔄 2.ª pasada | a59d7e791d7aef424 | 1.ª en main (54a24e8, 35 piezas); 2.ª: Tor-M2 y defensas distinguibles |
 | `arsenal-naval` | Armadas por país | 🔄 2.ª pasada | a71f05900a52ac33d | 1.ª en main (1fa538c, 33 piezas); 2.ª: fidelidad Burke, fragatas, portaaviones, acabado |
