@@ -30,7 +30,7 @@ Orden = prioridad. `qa-catalogo` siempre la última.
 | `movimiento-unidades` | Polvo, estelas y columnas en movimiento | ✅ | | 22e0e9b (polvo y cabeceo en blindados, estelas y postquemador en aviones, columnas en ruta) |
 | `fuentes-libres` | Solo fuentes exactas y de uso libre (quitar cables NC, DeepStateMap, nombres inferidos) | 🔄 | af1892ea2678eec30 | regla del usuario 17-10 (sonnet) |
 | `combate-ciudad` | Efectos de combate en ciudades 3D | 🔄 | aafdc2e4c3b8a4850 | adelantada (sonnet) |
-| `bases-militares` | Bases militares reales con fuente | 🔄 | a235e3cd07ca00569 | adelantada (sonnet) |
+| `bases-militares` | Bases militares reales con fuente | ✅ | | 59945aa (1 806 bases Wikidata CC0, iconos por tipo y bandera del operador, buscar_bases) |
 | `monumentos-mas` | Un monumento 3D por cada una de las 100 ciudades | ⏳ | | MVP lunes 19-10 (tandas 7–8) |
 | `exportar-4k-reel` | 4K/60 fps y formatos de reel vertical | ⏳ | | MVP lunes 19-10 (tandas 7–8) |
 | `rutas-infra` | Rutas marítimas, oleoductos y cables submarinos | ✅ | | 91fb638 (510 cables, 1 813 ductos, 9 estrechos, buscar_infraestructura; cables CC BY-NC-SA: solo uso no comercial) |
