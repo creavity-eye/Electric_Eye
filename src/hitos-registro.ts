@@ -19,6 +19,12 @@ export type Hito = {
   radio: number;
   /** Altura real total en metros (escala el modelo por su caja). Sin ella se usa userData.metros del modelo. */
   alto?: number;
+  /**
+   * Metros de terreno que el modelo ya trae debajo (la roca de la Acrópolis: 70 m). Sin terreno 3D el modelo se apoya en
+   * el suelo de la ciudad tal cual; con terreno 3D se hunde esa altura bajo el relieve del punto, para que su meseta
+   * quede a ras del relieve real y la roca del modelo quede enterrada en la del terreno (si no, salía dos rocas apiladas).
+   */
+  incluyeTerreno?: number;
   nota?: string;
 };
 
@@ -99,8 +105,8 @@ export const HITOS: Record<string, Hito> = {
   'torre-pisa': {nombre: 'Torre de Pisa', ciudad: 'Pisa', en: [10.396597, 43.722952], rumbo: 0, radio: 25, alto: 56.7,
     nota: 'inclinada hacia el sur (−y del modelo)'},
   'acropolis-partenon': {nombre: 'Acrópolis y Partenón', ciudad: 'Atenas', en: [23.726144, 37.971685], rumbo: 0, radio: 170,
-    alto: 88.7, nota: 'centro de la caja del modelo, anclado en el Partenón [23,726641, 37,971532]; el modelo incluye la roca ' +
-      '(≈70 m sobre la ciudad: con el terreno 3D queda de más); eje del Partenón ≈ este–oeste (+x), incierto ±5°'},
+    alto: 88.7, incluyeTerreno: 70, nota: 'centro de la caja del modelo, anclado en el Partenón [23,726641, 37,971532]; el modelo ' +
+      'incluye la roca (70 m sobre la ciudad; con el terreno 3D se hunde esos 70 m: incluyeTerreno); eje del Partenón ≈ este–oeste (+x), incierto ±5°'},
   'sagrada-familia': {nombre: 'Sagrada Familia', ciudad: 'Barcelona', en: [2.174356, 41.403629], rumbo: 45, radio: 70, alto: 172.5,
     nota: 'manzana del Eixample (rejilla ≈45°); torre de Jesucristo 172,5 m'},
   'palacio-real-madrid': {nombre: 'Palacio Real', ciudad: 'Madrid', en: [-3.714312, 40.417952], rumbo: 180, radio: 85,
@@ -165,8 +171,8 @@ export const HITOS: Record<string, Hito> = {
   'harbour-bridge': {nombre: 'Harbour Bridge', ciudad: 'Sídney', en: [151.210833, -33.852222], rumbo: 15, radio: 50, alto: 134,
     nota: 'eje ≈15° incierto; el tablero de OSM es una línea y no se oculta'},
   // ── Monumentos de src/monumentos-asia-africa.ts que no estaban (posiciones como en src/catalogo3d.ts) ──
-  'palacio-imperial-tokio': {nombre: 'Palacio Imperial (Nijūbashi)', ciudad: 'Tokio', en: [139.7504, 35.6801], rumbo: 0, radio: 110,
-    alto: 30, nota: 'puente Nijūbashi y la puerta; posición ±50 m'},
+  'palacio-imperial-tokio': {nombre: 'Palacio Imperial (Nijūbashi)', ciudad: 'Tokio', en: [139.7505, 35.68], rumbo: 0, radio: 110,
+    alto: 30, nota: 'puente Nijūbashi y la puerta (35,6800, 139,7505); posición ±80 m, la misma en public/data/ciudades.json'},
   'bank-of-china': {nombre: 'Bank of China Tower', ciudad: 'Hong Kong', en: [114.161389, 22.279167], rumbo: 0, radio: 45, alto: 367.4},
   ryugyong: {nombre: 'Hotel Ryugyong', ciudad: 'Pionyang', en: [125.730833, 39.036667], rumbo: 0, radio: 90, alto: 330,
     nota: 'rumbo de las alas incierto'},

@@ -45,12 +45,12 @@
     },
     {
      "modelo": "palacio-imperial-tokio",
-     "nombre": "Palacio Imperial",
+     "nombre": "Palacio Imperial (Nijūbashi)",
      "en": [
-      139.7528,
-      35.6852
+      139.7505,
+      35.68
      ],
-     "inc_m": 60,
+     "inc_m": 80,
      "clave3d": "palacio-imperial-tokio"
     },
     {
@@ -101,6 +101,9 @@
      "inc_m": 150
     }
    ],
+   "pais_nombre": "Japón",
+   "continente": "Asia",
+   "aspecto": "asia",
    "encuadre3d": {
     "centro": [
      139.7454,
@@ -209,6 +212,9 @@
     }
    ],
    "puentes": [],
+   "pais_nombre": "Japón",
+   "continente": "Asia",
+   "aspecto": "asia",
    "encuadre3d": {
     "centro": [
      135.5,
@@ -337,6 +343,9 @@
      "inc_m": 200
     }
    ],
+   "pais_nombre": "Corea del Sur",
+   "continente": "Asia",
+   "aspecto": "asia",
    "encuadre3d": {
     "centro": [
      126.9882,
@@ -451,6 +460,9 @@
      "inc_m": 400
     }
    ],
+   "pais_nombre": "Corea del Norte",
+   "continente": "Asia",
+   "aspecto": "asia",
    "encuadre3d": {
     "centro": [
      125.754,
@@ -578,6 +590,9 @@
    "rios": [],
    "puentes": [],
    "aviso_coordenadas": "China continental: 4 de 6 hitos contrastados con OSM/Wikidata (WGS84), 3 convertidos de GCJ-02; el resto, de memoria y posiblemente en GCJ-02 (300–700 m de OSM): incertidumbre 800 m. Con teselas reales se ajustan solos a OSM (src/hitos-ajuste.ts).",
+   "pais_nombre": "China",
+   "continente": "Asia",
+   "aspecto": "asia",
    "encuadre3d": {
     "centro": [
      116.3975,
@@ -721,6 +736,9 @@
     }
    ],
    "aviso_coordenadas": "China continental: 4 de 5 hitos contrastados con OSM/Wikidata (WGS84), 3 convertidos de GCJ-02; el resto, de memoria y posiblemente en GCJ-02 (300–700 m de OSM): incertidumbre 800 m. Con teselas reales se ajustan solos a OSM (src/hitos-ajuste.ts).",
+   "pais_nombre": "China",
+   "continente": "Asia",
+   "aspecto": "asia",
    "encuadre3d": {
     "centro": [
      121.501072,
@@ -833,6 +851,9 @@
     }
    ],
    "aviso_coordenadas": "China continental: 2 de 4 hitos contrastados con OSM/Wikidata (WGS84), 1 convertidos de GCJ-02; el resto, de memoria y posiblemente en GCJ-02 (300–700 m de OSM): incertidumbre 800 m. Con teselas reales se ajustan solos a OSM (src/hitos-ajuste.ts).",
+   "pais_nombre": "China",
+   "continente": "Asia",
+   "aspecto": "asia",
    "encuadre3d": {
     "centro": [
      114.050396,
@@ -952,6 +973,9 @@
      "inc_m": 200
     }
    ],
+   "pais_nombre": "Hong Kong (China)",
+   "continente": "Asia",
+   "aspecto": "asia",
    "encuadre3d": {
     "centro": [
      114.165,
@@ -1063,6 +1087,9 @@
     }
    ],
    "aviso_coordenadas": "China continental: 2 de 4 hitos contrastados con OSM/Wikidata (WGS84), 1 convertidos de GCJ-02; el resto, de memoria y posiblemente en GCJ-02 (300–700 m de OSM): incertidumbre 800 m. Con teselas reales se ajustan solos a OSM (src/hitos-ajuste.ts).",
+   "pais_nombre": "China",
+   "continente": "Asia",
+   "aspecto": "asia",
    "encuadre3d": {
     "centro": [
      113.3245,
@@ -1160,6 +1187,9 @@
     }
    ],
    "aviso_coordenadas": "China continental: 0 de 3 hitos contrastados con OSM/Wikidata (WGS84); el resto, de memoria y posiblemente en GCJ-02 (300–700 m de OSM): incertidumbre 800 m. Con teselas reales se ajustan solos a OSM (src/hitos-ajuste.ts).",
+   "pais_nombre": "China",
+   "continente": "Asia",
+   "aspecto": "asia",
    "encuadre3d": {
     "centro": [
      114.3055,
@@ -1276,6 +1306,9 @@
     }
    ],
    "puentes": [],
+   "pais_nombre": "Taiwán",
+   "continente": "Asia",
+   "aspecto": "asia",
    "encuadre3d": {
     "centro": [
      121.5645,
@@ -1393,6 +1426,9 @@
      "inc_m": 80
     }
    ],
+   "pais_nombre": "Singapur",
+   "continente": "Asia",
+   "aspecto": "asia",
    "encuadre3d": {
     "centro": [
      103.8607,
@@ -1497,6 +1533,9 @@
     }
    ],
    "puentes": [],
+   "pais_nombre": "Indonesia",
+   "continente": "Asia",
+   "aspecto": "tropical",
    "encuadre3d": {
     "centro": [
      106.8272,
@@ -1612,6 +1651,9 @@
      "inc_m": 150
     }
    ],
+   "pais_nombre": "Tailandia",
+   "continente": "Asia",
+   "aspecto": "tropical",
    "encuadre3d": {
     "centro": [
      100.5018,
@@ -1717,6 +1759,9 @@
      "inc_m": 200
     }
    ],
+   "pais_nombre": "Filipinas",
+   "continente": "Asia",
+   "aspecto": "tropical",
    "encuadre3d": {
     "centro": [
      120.9842,
@@ -1838,6 +1883,9 @@
     }
    ],
    "puentes": [],
+   "pais_nombre": "Malasia",
+   "continente": "Asia",
+   "aspecto": "asia",
    "encuadre3d": {
     "centro": [
      101.7119,
@@ -1963,6 +2011,9 @@
      "inc_m": 500
     }
    ],
+   "pais_nombre": "Vietnam",
+   "continente": "Asia",
+   "aspecto": "tropical",
    "encuadre3d": {
     "centro": [
      105.8542,
@@ -2086,6 +2137,9 @@
      "inc_m": 300
     }
    ],
+   "pais_nombre": "Vietnam",
+   "continente": "Asia",
+   "aspecto": "tropical",
    "encuadre3d": {
     "centro": [
      106.7009,
@@ -2194,6 +2248,9 @@
     }
    ],
    "nota": "Centro en el sur histórico (Fort/Colaba); Natural Earth sitúa el punto de la aglomeración más al norte.",
+   "pais_nombre": "India",
+   "continente": "Asia",
+   "aspecto": "tropical",
    "encuadre3d": {
     "centro": [
      72.834,
@@ -2315,6 +2372,9 @@
      "inc_m": 200
     }
    ],
+   "pais_nombre": "India",
+   "continente": "Asia",
+   "aspecto": "tropical",
    "encuadre3d": {
     "centro": [
      77.2195,
@@ -2395,6 +2455,9 @@
    ],
    "rios": [],
    "puentes": [],
+   "pais_nombre": "India",
+   "continente": "Asia",
+   "aspecto": "tropical",
    "encuadre3d": {
     "centro": [
      77.5946,
@@ -2511,6 +2574,9 @@
      "inc_m": 150
     }
    ],
+   "pais_nombre": "India",
+   "continente": "Asia",
+   "aspecto": "tropical",
    "encuadre3d": {
     "centro": [
      88.35,
@@ -2596,6 +2662,9 @@
    ],
    "rios": [],
    "puentes": [],
+   "pais_nombre": "Pakistán",
+   "continente": "Asia",
+   "aspecto": "arido",
    "encuadre3d": {
     "centro": [
      67.03,
@@ -2686,6 +2755,9 @@
    ],
    "rios": [],
    "puentes": [],
+   "pais_nombre": "Pakistán",
+   "continente": "Asia",
+   "aspecto": "arido",
    "encuadre3d": {
     "centro": [
      73.07,
@@ -2774,6 +2846,9 @@
     }
    ],
    "puentes": [],
+   "pais_nombre": "Bangladés",
+   "continente": "Asia",
+   "aspecto": "tropical",
    "encuadre3d": {
     "centro": [
      90.4,
@@ -2858,6 +2933,9 @@
     }
    ],
    "puentes": [],
+   "pais_nombre": "Afganistán",
+   "continente": "Asia",
+   "aspecto": "arido",
    "encuadre3d": {
     "centro": [
      69.1723,
@@ -2961,6 +3039,9 @@
      "inc_m": 150
     }
    ],
+   "pais_nombre": "Irán",
+   "continente": "Oriente Medio",
+   "aspecto": "arido",
    "encuadre3d": {
     "centro": [
      51.389,
@@ -3071,6 +3152,9 @@
      "inc_m": 600
     }
    ],
+   "pais_nombre": "Irak",
+   "continente": "Oriente Medio",
+   "aspecto": "arido",
    "encuadre3d": {
     "centro": [
      44.39,
@@ -3169,6 +3253,9 @@
    "rios": [],
    "puentes": [],
    "nota": "Centro en el eje de Olaya (Kingdom Centre); Natural Earth sitúa el punto en el centro histórico, 8 km al sureste.",
+   "pais_nombre": "Arabia Saudí",
+   "continente": "Oriente Medio",
+   "aspecto": "arido",
    "encuadre3d": {
     "centro": [
      46.6741,
@@ -3276,6 +3363,9 @@
     }
    ],
    "puentes": [],
+   "pais_nombre": "Emiratos Árabes Unidos",
+   "continente": "Oriente Medio",
+   "aspecto": "arido",
    "encuadre3d": {
     "centro": [
      55.2744,
@@ -3370,6 +3460,9 @@
      "inc_m": 500
     }
    ],
+   "pais_nombre": "Emiratos Árabes Unidos",
+   "continente": "Oriente Medio",
+   "aspecto": "arido",
    "encuadre3d": {
     "centro": [
      54.3773,
@@ -3456,6 +3549,9 @@
    ],
    "rios": [],
    "puentes": [],
+   "pais_nombre": "Catar",
+   "continente": "Oriente Medio",
+   "aspecto": "arido",
    "encuadre3d": {
     "centro": [
      51.531,
@@ -3544,6 +3640,9 @@
    ],
    "rios": [],
    "puentes": [],
+   "pais_nombre": "Kuwait",
+   "continente": "Oriente Medio",
+   "aspecto": "arido",
    "encuadre3d": {
     "centro": [
      47.9783,
@@ -3644,6 +3743,9 @@
    "rios": [],
    "puentes": [],
    "nota": "Estatus disputado: la Ciudad Vieja está en Jerusalén Este (territorio ocupado según la ONU). ISO-3 ISR solo como referencia práctica.",
+   "pais_nombre": "Israel",
+   "continente": "Oriente Medio",
+   "aspecto": "mediterranea",
    "encuadre3d": {
     "centro": [
      35.2345,
@@ -3732,6 +3834,9 @@
     }
    ],
    "puentes": [],
+   "pais_nombre": "Israel",
+   "continente": "Oriente Medio",
+   "aspecto": "mediterranea",
    "encuadre3d": {
     "centro": [
      34.7818,
@@ -3817,6 +3922,9 @@
    ],
    "rios": [],
    "puentes": [],
+   "pais_nombre": "Líbano",
+   "continente": "Oriente Medio",
+   "aspecto": "mediterranea",
    "encuadre3d": {
     "centro": [
      35.5018,
@@ -3905,6 +4013,9 @@
     }
    ],
    "puentes": [],
+   "pais_nombre": "Siria",
+   "continente": "Oriente Medio",
+   "aspecto": "arido",
    "encuadre3d": {
     "centro": [
      36.29,
@@ -3985,6 +4096,9 @@
    ],
    "rios": [],
    "puentes": [],
+   "pais_nombre": "Jordania",
+   "continente": "Oriente Medio",
+   "aspecto": "arido",
    "encuadre3d": {
     "centro": [
      35.93,
@@ -4142,6 +4256,9 @@
      "inc_m": 200
     }
    ],
+   "pais_nombre": "Turquía",
+   "continente": "Oriente Medio",
+   "aspecto": "mediterranea",
    "encuadre3d": {
     "centro": [
      28.9802,
@@ -4242,6 +4359,9 @@
    ],
    "rios": [],
    "puentes": [],
+   "pais_nombre": "Turquía",
+   "continente": "Oriente Medio",
+   "aspecto": "mediterranea",
    "encuadre3d": {
     "centro": [
      32.8597,
@@ -4328,6 +4448,9 @@
    ],
    "rios": [],
    "puentes": [],
+   "pais_nombre": "Azerbaiyán",
+   "continente": "Asia",
+   "aspecto": "arido",
    "encuadre3d": {
     "centro": [
      49.85,
@@ -4409,6 +4532,9 @@
    ],
    "rios": [],
    "puentes": [],
+   "pais_nombre": "Uzbekistán",
+   "continente": "Asia",
+   "aspecto": "arido",
    "encuadre3d": {
     "centro": [
      69.279,
@@ -4544,6 +4670,9 @@
      "inc_m": 200
     }
    ],
+   "pais_nombre": "Rusia",
+   "continente": "Europa",
+   "aspecto": "europa",
    "encuadre3d": {
     "centro": [
      37.6231,
@@ -4674,6 +4803,9 @@
      "inc_m": 80
     }
    ],
+   "pais_nombre": "Rusia",
+   "continente": "Europa",
+   "aspecto": "europa",
    "encuadre3d": {
     "centro": [
      30.3141,
@@ -4789,6 +4921,9 @@
      "inc_m": 250
     }
    ],
+   "pais_nombre": "Ucrania",
+   "continente": "Europa",
+   "aspecto": "europa",
    "encuadre3d": {
     "centro": [
      30.5241,
@@ -4868,6 +5003,9 @@
     }
    ],
    "puentes": [],
+   "pais_nombre": "Bielorrusia",
+   "continente": "Europa",
+   "aspecto": "europa",
    "encuadre3d": {
     "centro": [
      27.5615,
@@ -4974,6 +5112,9 @@
      "inc_m": 250
     }
    ],
+   "pais_nombre": "Polonia",
+   "continente": "Europa",
+   "aspecto": "europa",
    "encuadre3d": {
     "centro": [
      21.0122,
@@ -5084,6 +5225,9 @@
      "inc_m": 80
     }
    ],
+   "pais_nombre": "Alemania",
+   "continente": "Europa",
+   "aspecto": "europa",
    "encuadre3d": {
     "centro": [
      13.3777,
@@ -5181,6 +5325,9 @@
      "inc_m": 80
     }
    ],
+   "pais_nombre": "Chequia",
+   "continente": "Europa",
+   "aspecto": "europa",
    "encuadre3d": {
     "centro": [
      14.4213,
@@ -5304,6 +5451,9 @@
      "inc_m": 200
     }
    ],
+   "pais_nombre": "Austria",
+   "continente": "Europa",
+   "aspecto": "europa",
    "encuadre3d": {
     "centro": [
      16.3738,
@@ -5431,6 +5581,9 @@
      "inc_m": 80
     }
    ],
+   "pais_nombre": "Hungría",
+   "continente": "Europa",
+   "aspecto": "europa",
    "encuadre3d": {
     "centro": [
      19.0402,
@@ -5519,6 +5672,9 @@
     }
    ],
    "puentes": [],
+   "pais_nombre": "Rumanía",
+   "continente": "Europa",
+   "aspecto": "europa",
    "encuadre3d": {
     "centro": [
      26.1025,
@@ -5632,6 +5788,9 @@
      "inc_m": 300
     }
    ],
+   "pais_nombre": "Serbia",
+   "continente": "Europa",
+   "aspecto": "europa",
    "encuadre3d": {
     "centro": [
      20.457,
@@ -5721,6 +5880,9 @@
    ],
    "rios": [],
    "puentes": [],
+   "pais_nombre": "Grecia",
+   "continente": "Europa",
+   "aspecto": "mediterranea",
    "encuadre3d": {
     "centro": [
      23.7275,
@@ -5856,6 +6018,9 @@
      "inc_m": 80
     }
    ],
+   "pais_nombre": "Italia",
+   "continente": "Europa",
+   "aspecto": "mediterranea",
    "encuadre3d": {
     "centro": [
      12.4922,
@@ -6005,6 +6170,9 @@
      "inc_m": 80
     }
    ],
+   "pais_nombre": "Francia",
+   "continente": "Europa",
+   "aspecto": "paris",
    "encuadre3d": {
     "centro": [
      2.2945,
@@ -6156,6 +6324,9 @@
      "inc_m": 80
     }
    ],
+   "pais_nombre": "Reino Unido",
+   "continente": "Europa",
+   "aspecto": "europa",
    "encuadre3d": {
     "centro": [
      -0.1246,
@@ -6289,6 +6460,9 @@
      "inc_m": 80
     }
    ],
+   "pais_nombre": "Irlanda",
+   "continente": "Europa",
+   "aspecto": "europa",
    "encuadre3d": {
     "centro": [
      -6.2603,
@@ -6398,6 +6572,9 @@
      "inc_m": 80
     }
    ],
+   "pais_nombre": "Países Bajos",
+   "continente": "Europa",
+   "aspecto": "europa",
    "encuadre3d": {
     "centro": [
      4.895,
@@ -6489,6 +6666,9 @@
    ],
    "rios": [],
    "puentes": [],
+   "pais_nombre": "Bélgica",
+   "continente": "Europa",
+   "aspecto": "europa",
    "encuadre3d": {
     "centro": [
      4.36,
@@ -6593,6 +6773,9 @@
      "inc_m": 80
     }
    ],
+   "pais_nombre": "Suiza",
+   "continente": "Europa",
+   "aspecto": "europa",
    "encuadre3d": {
     "centro": [
      6.145,
@@ -6720,6 +6903,9 @@
      "inc_m": 120
     }
    ],
+   "pais_nombre": "España",
+   "continente": "Europa",
+   "aspecto": "mediterranea",
    "encuadre3d": {
     "centro": [
      -3.7143,
@@ -6827,6 +7013,9 @@
    "rios": [],
    "puentes": [],
    "nota": "rumbo −45°: alinea la cuadrícula del Ensanche con la pantalla.",
+   "pais_nombre": "España",
+   "continente": "Europa",
+   "aspecto": "mediterranea",
    "encuadre3d": {
     "centro": [
      2.1744,
@@ -6947,6 +7136,9 @@
      "inc_m": 400
     }
    ],
+   "pais_nombre": "Portugal",
+   "continente": "Europa",
+   "aspecto": "mediterranea",
    "encuadre3d": {
     "centro": [
      -9.1393,
@@ -7035,6 +7227,9 @@
     }
    ],
    "puentes": [],
+   "pais_nombre": "Suecia",
+   "continente": "Europa",
+   "aspecto": "europa",
    "encuadre3d": {
     "centro": [
      18.0686,
@@ -7146,6 +7341,9 @@
      "inc_m": 120
     }
    ],
+   "pais_nombre": "Dinamarca",
+   "continente": "Europa",
+   "aspecto": "europa",
    "encuadre3d": {
     "centro": [
      12.5683,
@@ -7231,6 +7429,9 @@
    ],
    "rios": [],
    "puentes": [],
+   "pais_nombre": "Finlandia",
+   "continente": "Europa",
+   "aspecto": "europa",
    "encuadre3d": {
     "centro": [
      24.9384,
@@ -7357,6 +7558,9 @@
      "inc_m": 250
     }
    ],
+   "pais_nombre": "Egipto",
+   "continente": "África",
+   "aspecto": "arido",
    "encuadre3d": {
     "centro": [
      31.2357,
@@ -7461,6 +7665,9 @@
      "inc_m": 400
     }
    ],
+   "pais_nombre": "Nigeria",
+   "continente": "África",
+   "aspecto": "tropical",
    "encuadre3d": {
     "centro": [
      3.3958,
@@ -7550,6 +7757,9 @@
     }
    ],
    "puentes": [],
+   "pais_nombre": "R. D. del Congo",
+   "continente": "África",
+   "aspecto": "tropical",
    "encuadre3d": {
     "centro": [
      15.307,
@@ -7641,6 +7851,9 @@
      "inc_m": 150
     }
    ],
+   "pais_nombre": "Sudáfrica",
+   "continente": "África",
+   "aspecto": "norteamerica",
    "encuadre3d": {
     "centro": [
      28.0473,
@@ -7730,6 +7943,9 @@
    ],
    "rios": [],
    "puentes": [],
+   "pais_nombre": "Sudáfrica",
+   "continente": "África",
+   "aspecto": "norteamerica",
    "encuadre3d": {
     "centro": [
      18.4241,
@@ -7811,6 +8027,9 @@
    ],
    "rios": [],
    "puentes": [],
+   "pais_nombre": "Kenia",
+   "continente": "África",
+   "aspecto": "tropical",
    "encuadre3d": {
     "centro": [
      36.8219,
@@ -7882,6 +8101,9 @@
    ],
    "rios": [],
    "puentes": [],
+   "pais_nombre": "Etiopía",
+   "continente": "África",
+   "aspecto": "tropical",
    "encuadre3d": {
     "centro": [
      38.7578,
@@ -7969,6 +8191,9 @@
    ],
    "rios": [],
    "puentes": [],
+   "pais_nombre": "Marruecos",
+   "continente": "África",
+   "aspecto": "arido",
    "encuadre3d": {
     "centro": [
      -7.61,
@@ -8051,6 +8276,9 @@
    ],
    "rios": [],
    "puentes": [],
+   "pais_nombre": "Argelia",
+   "continente": "África",
+   "aspecto": "mediterranea",
    "encuadre3d": {
     "centro": [
      3.0588,
@@ -8146,6 +8374,9 @@
      "inc_m": 500
     }
    ],
+   "pais_nombre": "Sudán",
+   "continente": "África",
+   "aspecto": "arido",
    "encuadre3d": {
     "centro": [
      32.533,
@@ -8218,6 +8449,9 @@
    ],
    "rios": [],
    "puentes": [],
+   "pais_nombre": "Senegal",
+   "continente": "África",
+   "aspecto": "tropical",
    "encuadre3d": {
     "centro": [
      -17.45,
@@ -8388,6 +8622,9 @@
     }
    ],
    "nota": "rumbo 29°: alinea la cuadrícula de Manhattan con la pantalla.",
+   "pais_nombre": "Estados Unidos",
+   "continente": "América del Norte",
+   "aspecto": "norteamerica",
    "encuadre3d": {
     "centro": [
      -73.9857,
@@ -8509,6 +8746,9 @@
      "inc_m": 250
     }
    ],
+   "pais_nombre": "Estados Unidos",
+   "continente": "América del Norte",
+   "aspecto": "norteamerica",
    "encuadre3d": {
     "centro": [
      -77.0091,
@@ -8631,6 +8871,9 @@
      "inc_m": 150
     }
    ],
+   "pais_nombre": "Estados Unidos",
+   "continente": "América del Norte",
+   "aspecto": "norteamerica",
    "encuadre3d": {
     "centro": [
      -118.25,
@@ -8756,6 +8999,9 @@
      "inc_m": 80
     }
    ],
+   "pais_nombre": "Estados Unidos",
+   "continente": "América del Norte",
+   "aspecto": "norteamerica",
    "encuadre3d": {
     "centro": [
      -87.6359,
@@ -8880,6 +9126,9 @@
      "inc_m": 150
     }
    ],
+   "pais_nombre": "Estados Unidos",
+   "continente": "América del Norte",
+   "aspecto": "norteamerica",
    "encuadre3d": {
     "centro": [
      -122.4028,
@@ -8965,6 +9214,9 @@
     }
    ],
    "puentes": [],
+   "pais_nombre": "Estados Unidos",
+   "continente": "América del Norte",
+   "aspecto": "norteamerica",
    "encuadre3d": {
     "centro": [
      -95.3698,
@@ -9060,6 +9312,9 @@
      "inc_m": 400
     }
    ],
+   "pais_nombre": "Estados Unidos",
+   "continente": "América del Norte",
+   "aspecto": "norteamerica",
    "encuadre3d": {
     "centro": [
      -80.1918,
@@ -9165,6 +9420,9 @@
     }
    ],
    "puentes": [],
+   "pais_nombre": "Canadá",
+   "continente": "América del Norte",
+   "aspecto": "norteamerica",
    "encuadre3d": {
     "centro": [
      -79.3871,
@@ -9278,6 +9536,9 @@
      "inc_m": 150
     }
    ],
+   "pais_nombre": "Canadá",
+   "continente": "América del Norte",
+   "aspecto": "norteamerica",
    "encuadre3d": {
     "centro": [
      -123.1207,
@@ -9391,6 +9652,9 @@
    ],
    "rios": [],
    "puentes": [],
+   "pais_nombre": "México",
+   "continente": "América Latina",
+   "aspecto": "tropical",
    "encuadre3d": {
     "centro": [
      -99.1677,
@@ -9493,6 +9757,9 @@
     }
    ],
    "puentes": [],
+   "pais_nombre": "Cuba",
+   "continente": "América Latina",
+   "aspecto": "tropical",
    "encuadre3d": {
     "centro": [
      -82.36,
@@ -9574,6 +9841,9 @@
    ],
    "rios": [],
    "puentes": [],
+   "pais_nombre": "Colombia",
+   "continente": "América Latina",
+   "aspecto": "tropical",
    "encuadre3d": {
     "centro": [
      -74.072,
@@ -9662,6 +9932,9 @@
     }
    ],
    "puentes": [],
+   "pais_nombre": "Perú",
+   "continente": "América Latina",
+   "aspecto": "tropical",
    "encuadre3d": {
     "centro": [
      -77.035,
@@ -9751,6 +10024,9 @@
     }
    ],
    "puentes": [],
+   "pais_nombre": "Venezuela",
+   "continente": "América Latina",
+   "aspecto": "tropical",
    "encuadre3d": {
     "centro": [
      -66.91,
@@ -9845,6 +10121,9 @@
     }
    ],
    "puentes": [],
+   "pais_nombre": "Chile",
+   "continente": "América Latina",
+   "aspecto": "mediterranea",
    "encuadre3d": {
     "centro": [
      -70.64,
@@ -9953,6 +10232,9 @@
      "inc_m": 80
     }
    ],
+   "pais_nombre": "Argentina",
+   "continente": "América Latina",
+   "aspecto": "mediterranea",
    "encuadre3d": {
     "centro": [
      -58.3816,
@@ -10077,6 +10359,9 @@
      "inc_m": 150
     }
    ],
+   "pais_nombre": "Brasil",
+   "continente": "América Latina",
+   "aspecto": "tropical",
    "encuadre3d": {
     "centro": [
      -46.64,
@@ -10195,6 +10480,9 @@
      "inc_m": 800
     }
    ],
+   "pais_nombre": "Brasil",
+   "continente": "América Latina",
+   "aspecto": "tropical",
    "encuadre3d": {
     "centro": [
      -43.2105,
@@ -10312,6 +10600,9 @@
      "inc_m": 300
     }
    ],
+   "pais_nombre": "Brasil",
+   "continente": "América Latina",
+   "aspecto": "tropical",
    "encuadre3d": {
     "centro": [
      -47.88,
@@ -10421,6 +10712,9 @@
      "inc_m": 120
     }
    ],
+   "pais_nombre": "Australia",
+   "continente": "Oceanía",
+   "aspecto": "norteamerica",
    "encuadre3d": {
     "centro": [
      151.2153,
@@ -10537,6 +10831,9 @@
      "inc_m": 300
     }
    ],
+   "pais_nombre": "Australia",
+   "continente": "Oceanía",
+   "aspecto": "norteamerica",
    "encuadre3d": {
     "centro": [
      144.9631,
@@ -10626,6 +10923,9 @@
      "inc_m": 200
     }
    ],
+   "pais_nombre": "Nueva Zelanda",
+   "continente": "Oceanía",
+   "aspecto": "norteamerica",
    "encuadre3d": {
     "centro": [
      174.7633,

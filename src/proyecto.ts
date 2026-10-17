@@ -1,6 +1,8 @@
 // El proyecto entero es un JSON: se guarda, se carga y se versiona.
 // Tiempos en segundos. Coordenadas [longitud, latitud].
 
+import type {FaseOpcion} from './mision-starship';
+
 export type LonLat = [number, number];
 
 export type Curva = 'suave' | 'lineal' | 'entrada' | 'salida' | 'crucero';
@@ -304,7 +306,10 @@ export type ElemCifra = Base & {
  * - 'crucero': a ras de suelo por `paso` (puntos intermedios), subida y picado sobre el blanco, e impacto.
  * - 'interceptado': como el balístico, pero un interceptor sale de `defensa` y lo destruye en el aire.
  * - 'impacto': sólo el estallido en `destino` (sin vuelo).
- * - 'lanzamiento': lanzamiento de Starship en `origen`, ascendiendo hacia `destino` (sólo da el rumbo).
+ * - 'lanzamiento': misión de Starship desde `origen` (src/mision-starship.ts), con el rumbo de salida hacia `destino`:
+ *   despegue, Max-Q, separación en caliente, regreso del propulsor, órbita, reingreso y amerizaje (`fases`, con su
+ *   segundo de vídeo si se quiere), `regreso` del propulsor a la torre o al mar, `telemetria` e `hitos` en el mapa.
+ *   También se acepta como `{tipo: 'lanzamiento', modelo: 'starship', origen, fases, desde, hasta}`.
  * - 'cupula': salva de `cantidad` cohetes de origen a destino contra una batería de la Cúpula de Hierro en `defensa`.
  * El vuelo empieza en `desde` y dura `duracion` s; el color (del bando del que dispara) tiñe la traza en el suelo.
  */
@@ -314,7 +319,7 @@ export type ElemAtaque = Base & {
   origen: LonLat;
   destino: LonLat;
   color: string;
-  /** Segundos de vuelo (en 'lanzamiento', de toda la secuencia hasta la separación: ~28). */
+  /** Segundos de vuelo (en 'lanzamiento', de toda la misión: el final de su última fase, ~64 con todas). */
   duracion: number;
   /** Apogeo en km (balístico, interceptado, cúpula). Por defecto, un cuarto del alcance (tope 300 km). */
   apogeoKm?: number;
@@ -331,6 +336,14 @@ export type ElemAtaque = Base & {
   modelo?: string;
   /** País (ISO-3) cuya pintura lleva el proyectil. */
   pais?: string;
+  /** Lanzamiento: fases que se cuentan (todas por defecto), con su segundo de vídeo desde `desde` si se da `en`. */
+  fases?: FaseOpcion[];
+  /** Lanzamiento: el propulsor vuelve a la torre y lo capturan los palillos ('torre', por defecto) o amariza y estalla. */
+  regreso?: 'torre' | 'amerizaje';
+  /** Lanzamiento: velocidad, altitud y reloj de misión junto a los vehículos (por defecto, sí). */
+  telemetria?: boolean;
+  /** Lanzamiento: traza en el suelo punteada con los hitos (MECO, separación, SECO…) (por defecto, sí). */
+  hitos?: boolean;
 };
 
 /** Apagón: las luces de un país (estilo Tierra de noche) se apagan con su fundido; con 'hasta', vuelven. */
@@ -461,6 +474,13 @@ export type OpcionesEstilo = {
   ciudad3d?: boolean;
   /** Ciudad 3D de noche (ventanas encendidas, alumbrado). Sin él, de noche solo en los estilos «noche» y «luces». */
   ciudadNoche?: boolean;
+  /**
+   * Paleta de la ciudad 3D por región (src/ciudad3d.ts, AspectoCiudad): 'paris' (caliza y zinc), 'europa', 'mediterranea',
+   * 'norteamerica', 'asia', 'arido' o 'tropical'. La pone el catálogo al abrir una ciudad; sin él, 'europa'.
+   */
+  ciudadAspecto?: string;
+  /** Árboles 3D en parques y avenidas de la ciudad 3D (src/arboles3d.ts; por defecto, sí). */
+  arboles3d?: boolean;
   /** Monumentos 3D sobre la ciudad (por defecto, sí, los que tengan modelo). */
   hitos3d?: boolean;
   /** Monumentos que no se ponen (claves de src/hitos3d.ts, p. ej. ['torre-eiffel']): queda el edificio de OSM. */
@@ -706,10 +726,22 @@ const numero = (v: unknown, defecto: number) => (typeof v === 'number' && Number
  * que lo sitúa (punto, país o línea).
  */
 export const normalizarElemento = (e: Partial<Elemento> & {tipo?: string}): Elemento | null => {
+  // Misión espacial como elemento propio: {tipo: 'lanzamiento', modelo: 'starship', origen, fases, desde, hasta} es un
+  // ataque en modo lanzamiento (la única pieza de lanzamiento es Starship).
+  if (e && typeof e === 'object' && (e.tipo as string) === 'lanzamiento') {
+    const {modelo: _m, ...resto} = e as Record<string, unknown>;
+    e = {...resto, tipo: 'ataque', modo: 'lanzamiento'} as typeof e;
+  }
   if (!e || typeof e !== 'object' || !e.tipo || !(e.tipo in DEFECTOS)) return null;
   const tipo = e.tipo as TipoElemento;
   if (tipo === 'capa') return normalizarCapa(e as Partial<ElemCapa> & {tipo: 'capa'});
   const q = e as Record<string, unknown>;
+  // Lanzamiento sin destino: sale hacia el este con el rumbo de los vuelos desde Starbase (~97°).
+  if (tipo === 'ataque' && q.modo === 'lanzamiento' && !Number.isFinite(q.duracion)) q.duracion = 64;
+  if (tipo === 'ataque' && q.modo === 'lanzamiento' && esLonLat(q.origen) && !esLonLat(q.destino)) {
+    const [lon, lat] = q.origen as LonLat;
+    q.destino = [lon + 1, lat - 0.12];
+  }
   if (['pin', 'texto', 'zona', 'columna'].includes(tipo) && !esLonLat(q.en)) return null;
   if (['pais', 'territorio', 'apagon'].includes(tipo) && (typeof q.iso !== 'string' || !q.iso)) return null;
   if (['ruta', 'trafico'].includes(tipo) && !(Array.isArray(q.puntos) && q.puntos.filter(esLonLat).length >= 2)) return null;

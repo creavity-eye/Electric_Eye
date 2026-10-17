@@ -94,7 +94,31 @@ const contacto = () => {
   return m;
 };
 
-type Pieza = {raiz: THREE.Group; modelo: THREE.Object3D; escala: number};
+/**
+ * Halo del monumento: un charco de luz cálida en el suelo alrededor del pie (mezcla aditiva) que lo separa de la trama
+ * de edificios de alrededor; de noche, más fuerte (los focos que lo alumbran). Textura compartida.
+ */
+let texturaHalo: THREE.CanvasTexture | null = null;
+const halo = () => {
+  if (!texturaHalo) {
+    const cv = document.createElement('canvas');
+    cv.width = cv.height = 128;
+    const g = cv.getContext('2d')!;
+    const r = g.createRadialGradient(64, 64, 10, 64, 64, 64);
+    r.addColorStop(0, 'rgba(255,236,200,0.55)');
+    r.addColorStop(0.45, 'rgba(255,226,180,0.28)');
+    r.addColorStop(1, 'rgba(255,220,170,0)');
+    g.fillStyle = r;
+    g.fillRect(0, 0, 128, 128);
+    texturaHalo = new THREE.CanvasTexture(cv);
+  }
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({map: texturaHalo, transparent: true,
+    depthWrite: false, toneMapped: false, blending: THREE.AdditiveBlending, opacity: 0.6}));
+  m.renderOrder = -9;
+  return m;
+};
+
+type Pieza = {raiz: THREE.Group; modelo: THREE.Object3D; escala: number; halo: THREE.Mesh};
 
 class CapaHitos implements CustomLayerInterface {
   id = 'ee-hitos';
@@ -164,9 +188,12 @@ class CapaHitos implements CustomLayerInterface {
     const sombra = contacto();
     sombra.scale.setScalar((h.radio * 2.4) / escala);
     sombra.position.z = 0.02 / escala;
-    raiz.add(sombra, giro);
+    const luz = halo();
+    luz.scale.setScalar((h.radio * 3.4) / escala);
+    luz.position.z = 0.04 / escala;
+    raiz.add(sombra, luz, giro);
     this.escena.add(raiz);
-    p = {raiz, modelo, escala};
+    p = {raiz, modelo, escala, halo: luz};
     this.piezas.set(clave, p);
     return p;
   }
@@ -193,13 +220,16 @@ class CapaHitos implements CustomLayerInterface {
       const p = this.pieza(k);
       if (!p) continue;
       const [lng, lat] = posicionHito(k);
-      // Sobre el terreno 3D si lo hay (Corcovado, Montmartre, Namsan).
-      const suelo = this.map.getTerrain() ? this.map.queryTerrainElevation({lng, lat}) ?? 0 : 0;
+      // Sobre el terreno 3D si lo hay (Corcovado, Montmartre, Namsan). Un modelo que trae su propia roca (incluyeTerreno,
+      // la Acrópolis) se hunde esa altura: su meseta queda a ras del relieve real del punto.
+      const suelo = this.map.getTerrain()
+        ? (this.map.queryTerrainElevation({lng, lat}) ?? 0) - (HITOS[k].incluyeTerreno ?? 0) * crecer : 0;
       const c = MercatorCoordinate.fromLngLat({lng, lat}, suelo);
       const m = c.meterInMercatorCoordinateUnits() * p.escala;
       p.raiz.position.set(c.x - o.x, -(c.y - o.y), c.z);
       p.raiz.scale.set(m, m, m * crecer);
       p.raiz.visible = true;
+      (p.halo.material as THREE.MeshBasicMaterial).opacity = deNoche ? 0.5 : 0.45;
     }
     this.renderer.resetState();
     this.renderer.render(this.escena, this.camara);
