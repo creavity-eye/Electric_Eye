@@ -1324,7 +1324,8 @@ const facetado = (g: THREE.Object3D, m: THREE.Material, p: [number, number][], l
   s.scale.set(sx, 1, sz);
   s.position.z = z;
   g.add(s);
-  const c = tornoY(s, m, p, lados);
+  // Normales con pliegue: cada cara plana se ve plana (los cantos vivos del diseño furtivo), la proa sigue redondeada.
+  const c = poner(s, memo(`tf${lados}|${JSON.stringify(p)}`, () => toCreasedNormals(geoTornoY(p, lados).clone(), 0.5)), m);
   c.rotation.y = Math.PI / lados;
   return c;
 };
@@ -2381,59 +2382,59 @@ const USUARIOS_HARPOON = ['USA', 'GBR', 'JPN', 'KOR', 'AUS', 'CAN', 'SAU', 'EGY'
  */
 export const ARMAS_MISILES_PAISES: Record<string, Arma> = Object.fromEntries([
   // Pakistán e India
-  pieza('shaheen-3', {nombre: 'Shaheen-III (misil balístico de alcance medio)', tipo: 'misil', origen: 'PAK', paises: ['PAK'], metros: [19.6, 2.24, 2.24]}, shaheen3),
-  pieza('shaheen-3-tel', {nombre: 'Shaheen-III (lanzador de 8 ejes)', tipo: 'lanzador', origen: 'PAK', paises: ['PAK'], metros: [25.6, 3.95, 4.12]}, shaheen3Tel),
-  pieza('babur', {nombre: 'Babur (misil de crucero)', tipo: 'misil', origen: 'PAK', paises: ['PAK'], metros: [6.33, 2.6, 0.6]}, babur),
-  pieza('agni-5', {nombre: 'Agni-V (misil intercontinental)', tipo: 'misil', origen: 'IND', paises: ['IND'], metros: [17.9, 2.0, 2.0]}, agni5),
-  pieza('agni-5-tel', {nombre: 'Agni-V (lanzador con contenedor)', tipo: 'lanzador', origen: 'IND', paises: ['IND'], metros: [30.4, 3.2, 4.48]}, agni5Tel),
-  pieza('prithvi-2', {nombre: 'Prithvi-II (misil balístico)', tipo: 'misil', origen: 'IND', paises: ['IND'], metros: [8.78, 2.5, 2.5]}, prithvi2),
+  pieza('shaheen-3', {nombre: 'Shaheen-III (misil balístico de alcance medio)', tipo: 'misil', origen: 'PAK', paises: ['PAK'], metros: [19.6, 1.61, 1.61]}, shaheen3),
+  pieza('shaheen-3-tel', {nombre: 'Shaheen-III (lanzador de 8 ejes)', tipo: 'lanzador', origen: 'PAK', paises: ['PAK'], metros: [24.53, 4.13, 5.43]}, shaheen3Tel),
+  pieza('babur', {nombre: 'Babur (misil de crucero)', tipo: 'misil', origen: 'PAK', paises: ['PAK'], metros: [6.33, 2.6, 0.86]}, babur),
+  pieza('agni-5', {nombre: 'Agni-V (misil intercontinental)', tipo: 'misil', origen: 'IND', paises: ['IND'], metros: [17.85, 2, 2.03]}, agni5),
+  pieza('agni-5-tel', {nombre: 'Agni-V (lanzador con contenedor)', tipo: 'lanzador', origen: 'IND', paises: ['IND'], metros: [30.58, 4.08, 5.27]}, agni5Tel),
+  pieza('prithvi-2', {nombre: 'Prithvi-II (misil balístico)', tipo: 'misil', origen: 'IND', paises: ['IND'], metros: [8.78, 1.79, 1.79]}, prithvi2),
   // Ucrania y Taiwán
-  pieza('neptune', {nombre: 'R-360 Neptune (misil de crucero)', tipo: 'misil', origen: 'UKR', paises: ['UKR'], metros: [5.13, 1.33, 1.33]}, neptune),
-  pieza('neptune-lanzador', {nombre: 'Neptune (lanzador USPU-360)', tipo: 'lanzador', origen: 'UKR', paises: ['UKR'], metros: [12.1, 3.0, 3.6]}, neptuneLanzador),
-  pieza('hsiung-feng-3', {nombre: 'Hsiung Feng III (misil antibuque)', tipo: 'misil', origen: 'TWN', paises: ['TWN'], metros: [6.18, 1.1, 1.1]}, hf3),
-  pieza('hsiung-feng-3-lanzador', {nombre: 'Hsiung Feng III (lanzador costero)', tipo: 'lanzador', origen: 'TWN', paises: ['TWN'], metros: [10.8, 2.9, 3.6]}, hf3Lanzador),
+  pieza('neptune', {nombre: 'R-360 Neptune (misil de crucero)', tipo: 'misil', origen: 'UKR', paises: ['UKR'], metros: [5.13, 0.95, 0.95]}, neptune),
+  pieza('neptune-lanzador', {nombre: 'Neptune (lanzador USPU-360)', tipo: 'lanzador', origen: 'UKR', paises: ['UKR'], metros: [12.43, 3.48, 5.37]}, neptuneLanzador),
+  pieza('hsiung-feng-3', {nombre: 'Hsiung Feng III (misil antibuque)', tipo: 'misil', origen: 'TWN', paises: ['TWN'], metros: [6.18, 0.79, 0.79]}, hf3),
+  pieza('hsiung-feng-3-lanzador', {nombre: 'Hsiung Feng III (lanzador costero)', tipo: 'lanzador', origen: 'TWN', paises: ['TWN'], metros: [10.23, 3.48, 5.21]}, hf3Lanzador),
   // Europa
-  pieza('storm-shadow', {nombre: 'Storm Shadow / SCALP EG (misil de crucero)', tipo: 'misil', origen: 'GBR', paises: ['GBR', 'FRA', 'ITA', 'SAU', 'ARE', 'QAT', 'EGY', 'GRC', 'IND', 'UKR'], metros: [5.17, 3.0, 0.6]}, stormShadow),
-  pieza('exocet', {nombre: 'Exocet MM40 (misil antibuque)', tipo: 'misil', origen: 'FRA', paises: USUARIOS_EXOCET, metros: [5.86, 1.14, 1.14]}, exocet),
-  pieza('nsm', {nombre: 'NSM (misil antibuque)', tipo: 'misil', origen: 'NOR', paises: USUARIOS_NSM, metros: [4.0, 1.4, 0.5]}, nsm),
+  pieza('storm-shadow', {nombre: 'Storm Shadow / SCALP EG (misil de crucero)', tipo: 'misil', origen: 'GBR', paises: ['GBR', 'FRA', 'ITA', 'SAU', 'ARE', 'QAT', 'EGY', 'GRC', 'IND', 'UKR'], metros: [5.15, 3, 0.72]}, stormShadow),
+  pieza('exocet', {nombre: 'Exocet MM40 (misil antibuque)', tipo: 'misil', origen: 'FRA', paises: USUARIOS_EXOCET, metros: [5.86, 0.81, 0.81]}, exocet),
+  pieza('nsm', {nombre: 'NSM (misil antibuque)', tipo: 'misil', origen: 'NOR', paises: USUARIOS_NSM, metros: [4, 1.4, 0.6]}, nsm),
   // Asia oriental y Turquía
-  pieza('hyunmoo-5', {nombre: 'Hyunmoo-5 (misil balístico)', tipo: 'misil', origen: 'KOR', paises: ['KOR'], metros: [16.3, 1.6, 1.6]}, hyunmoo5),
-  pieza('hyunmoo-5-tel', {nombre: 'Hyunmoo-5 (lanzador de 9 ejes)', tipo: 'lanzador', origen: 'KOR', paises: ['KOR'], metros: [21.5, 3.45, 4.2]}, hyunmoo5Tel),
+  pieza('hyunmoo-5', {nombre: 'Hyunmoo-5 (misil balístico)', tipo: 'misil', origen: 'KOR', paises: ['KOR'], metros: [16.32, 1.6, 1.63]}, hyunmoo5),
+  pieza('hyunmoo-5-tel', {nombre: 'Hyunmoo-5 (lanzador de 9 ejes)', tipo: 'lanzador', origen: 'KOR', paises: ['KOR'], metros: [21.88, 4.13, 5.43]}, hyunmoo5Tel),
   pieza('type-12-mejorado', {nombre: 'Tipo 12 mejorado (misil de crucero)', tipo: 'misil', origen: 'JPN', paises: ['JPN'], metros: [9.1, 2.8, 1.2]}, type12),
-  pieza('tayfun', {nombre: 'Tayfun (misil balístico)', tipo: 'misil', origen: 'TUR', paises: ['TUR'], metros: [6.62, 1.36, 1.36]}, tayfun),
-  pieza('tayfun-tel', {nombre: 'Tayfun (lanzador)', tipo: 'lanzador', origen: 'TUR', paises: ['TUR'], metros: [11.6, 2.9, 5.6]}, tayfunTel),
+  pieza('tayfun', {nombre: 'Tayfun (misil balístico)', tipo: 'misil', origen: 'TUR', paises: ['TUR'], metros: [6.62, 0.98, 0.98]}, tayfun),
+  pieza('tayfun-tel', {nombre: 'Tayfun (lanzador)', tipo: 'lanzador', origen: 'TUR', paises: ['TUR'], metros: [11.9, 3.48, 5.74]}, tayfunTel),
   // Irán
-  pieza('sejjil', {nombre: 'Sejjil (misil balístico de alcance medio)', tipo: 'misil', origen: 'IRN', paises: ['IRN'], metros: [18.3, 2.7, 2.7]}, sejjil),
-  pieza('emad', {nombre: 'Emad (misil balístico)', tipo: 'misil', origen: 'IRN', paises: ['IRN'], metros: [15.8, 2.9, 2.9]}, emad),
-  pieza('fattah-1', {nombre: 'Fattah-1 (misil hipersónico)', tipo: 'misil', origen: 'IRN', paises: ['IRN'], metros: [12.2, 1.2, 1.2]}, fattah1),
-  pieza('khorramshahr-4', {nombre: 'Khorramshahr-4 (misil balístico)', tipo: 'misil', origen: 'IRN', paises: ['IRN'], metros: [13.2, 1.5, 1.5]}, khorramshahr4),
-  pieza('paveh', {nombre: 'Paveh (misil de crucero)', tipo: 'misil', origen: 'IRN', paises: ['IRN'], metros: [7.5, 3.0, 1.0]}, paveh),
+  pieza('sejjil', {nombre: 'Sejjil (misil balístico de alcance medio)', tipo: 'misil', origen: 'IRN', paises: ['IRN'], metros: [18.28, 1.93, 1.93]}, sejjil),
+  pieza('emad', {nombre: 'Emad (misil balístico)', tipo: 'misil', origen: 'IRN', paises: ['IRN'], metros: [15.75, 2.9, 2.9]}, emad),
+  pieza('fattah-1', {nombre: 'Fattah-1 (misil hipersónico)', tipo: 'misil', origen: 'IRN', paises: ['IRN'], metros: [12.15, 0.86, 0.86]}, fattah1),
+  pieza('khorramshahr-4', {nombre: 'Khorramshahr-4 (misil balístico)', tipo: 'misil', origen: 'IRN', paises: ['IRN'], metros: [13.22, 1.53, 1.53]}, khorramshahr4),
+  pieza('paveh', {nombre: 'Paveh (misil de crucero)', tipo: 'misil', origen: 'IRN', paises: ['IRN'], metros: [7.5, 3, 1.32]}, paveh),
   // Israel
-  pieza('jericho-3', {nombre: 'Jericho III (misil intercontinental)', tipo: 'misil', origen: 'ISR', paises: ['ISR'], metros: [15.8, 1.6, 1.6]}, jericho3),
+  pieza('jericho-3', {nombre: 'Jericho III (misil intercontinental)', tipo: 'misil', origen: 'ISR', paises: ['ISR'], metros: [15.8, 1.59, 1.6]}, jericho3),
   // Rusia
-  pieza('yars', {nombre: 'RS-24 Yars (misil intercontinental)', tipo: 'misil', origen: 'RUS', paises: ['RUS'], metros: [22.9, 1.9, 1.9]}, yars),
-  pieza('yars-tel', {nombre: 'Yars (lanzador MZKT-79221)', tipo: 'lanzador', origen: 'RUS', paises: ['RUS'], metros: [23.0, 3.45, 4.4]}, yarsTel),
-  pieza('sarmat', {nombre: 'RS-28 Sarmat (misil intercontinental pesado)', tipo: 'misil', origen: 'RUS', paises: ['RUS'], metros: [36.1, 3.0, 3.0]}, sarmat),
+  pieza('yars', {nombre: 'RS-24 Yars (misil intercontinental)', tipo: 'misil', origen: 'RUS', paises: ['RUS'], metros: [22.9, 1.9, 1.93]}, yars),
+  pieza('yars-tel', {nombre: 'Yars (lanzador MZKT-79221)', tipo: 'lanzador', origen: 'RUS', paises: ['RUS'], metros: [23.73, 4.13, 5.51]}, yarsTel),
+  pieza('sarmat', {nombre: 'RS-28 Sarmat (misil intercontinental pesado)', tipo: 'misil', origen: 'RUS', paises: ['RUS'], metros: [36.05, 3, 3]}, sarmat),
   pieza('zircon', {nombre: '3M22 Zircon (misil hipersónico)', tipo: 'misil', origen: 'RUS', paises: ['RUS'], metros: [9.1, 1.44, 1.44]}, zircon),
-  pieza('kh-101', {nombre: 'Kh-101 (misil de crucero)', tipo: 'misil', origen: 'RUS', paises: ['RUS'], metros: [7.45, 3.0, 1.0]}, kh101),
+  pieza('kh-101', {nombre: 'Kh-101 (misil de crucero)', tipo: 'misil', origen: 'RUS', paises: ['RUS'], metros: [7.45, 3, 1.17]}, kh101),
   // Estados Unidos
-  pieza('minuteman-3', {nombre: 'Minuteman III (misil intercontinental)', tipo: 'misil', origen: 'USA', paises: ['USA'], metros: [18.5, 1.67, 1.67]}, minuteman3),
-  pieza('minuteman-3-silo', {nombre: 'Minuteman III (lanzamiento desde silo)', tipo: 'lanzador', origen: 'USA', paises: ['USA'], metros: [22.0, 15.0, 18.5]}, minutemanSilo),
-  pieza('sentinel', {nombre: 'LGM-35 Sentinel (misil intercontinental)', tipo: 'misil', origen: 'USA', paises: ['USA'], metros: [18.3, 1.7, 1.7]}, sentinel),
-  pieza('dark-eagle', {nombre: 'Dark Eagle (misil hipersónico)', tipo: 'misil', origen: 'USA', paises: ['USA'], metros: [10.2, 1.44, 1.44]}, darkEagle),
-  pieza('dark-eagle-tel', {nombre: 'Dark Eagle (lanzador)', tipo: 'lanzador', origen: 'USA', paises: ['USA'], metros: [21.1, 2.9, 3.7]}, darkEagleTel),
-  pieza('atacms', {nombre: 'ATACMS (misil balístico táctico)', tipo: 'misil', origen: 'USA', paises: ['USA', 'UKR', 'POL', 'KOR', 'TWN', 'GRC', 'TUR', 'ROU', 'BHR', 'EST', 'MAR', 'ARE'], metros: [4.06, 1.4, 1.4]}, atacms),
-  pieza('prsm', {nombre: 'PrSM (misil balístico de precisión)', tipo: 'misil', origen: 'USA', paises: ['USA', 'AUS'], metros: [4.02, 0.84, 0.84]}, prsm),
-  pieza('jassm-er', {nombre: 'JASSM-ER (misil de crucero furtivo)', tipo: 'misil', origen: 'USA', paises: ['USA', 'AUS', 'POL', 'FIN', 'JPN', 'NLD', 'KOR'], metros: [4.31, 2.4, 0.6]}, jassm),
-  pieza('harpoon', {nombre: 'AGM-84 Harpoon (misil antibuque)', tipo: 'misil', origen: 'USA', paises: USUARIOS_HARPOON, metros: [3.88, 0.91, 0.91]}, harpoon),
-  pieza('sm-6', {nombre: 'SM-6 (misil antiaéreo y antibuque)', tipo: 'misil', origen: 'USA', paises: ['USA', 'JPN', 'AUS', 'KOR', 'DEU', 'NLD'], metros: [6.65, 1.57, 1.57]}, sm6),
+  pieza('minuteman-3', {nombre: 'Minuteman III (misil intercontinental)', tipo: 'misil', origen: 'USA', paises: ['USA'], metros: [18.5, 1.67, 1.7]}, minuteman3),
+  pieza('minuteman-3-silo', {nombre: 'Minuteman III (lanzamiento desde silo)', tipo: 'lanzador', origen: 'USA', paises: ['USA'], metros: [22, 15, 18.5]}, minutemanSilo),
+  pieza('sentinel', {nombre: 'LGM-35 Sentinel (misil intercontinental)', tipo: 'misil', origen: 'USA', paises: ['USA'], metros: [18.32, 1.7, 1.73]}, sentinel),
+  pieza('dark-eagle', {nombre: 'Dark Eagle (misil hipersónico)', tipo: 'misil', origen: 'USA', paises: ['USA'], metros: [10.18, 1.03, 1.03]}, darkEagle),
+  pieza('dark-eagle-tel', {nombre: 'Dark Eagle (lanzador)', tipo: 'lanzador', origen: 'USA', paises: ['USA'], metros: [21.68, 3.54, 5.27]}, darkEagleTel),
+  pieza('atacms', {nombre: 'ATACMS (misil balístico táctico)', tipo: 'misil', origen: 'USA', paises: ['USA', 'UKR', 'POL', 'KOR', 'TWN', 'GRC', 'TUR', 'ROU', 'BHR', 'EST', 'MAR', 'ARE'], metros: [4.06, 1, 1]}, atacms),
+  pieza('prsm', {nombre: 'PrSM (misil balístico de precisión)', tipo: 'misil', origen: 'USA', paises: ['USA', 'AUS'], metros: [4.02, 0.6, 0.6]}, prsm),
+  pieza('jassm-er', {nombre: 'JASSM-ER (misil de crucero furtivo)', tipo: 'misil', origen: 'USA', paises: ['USA', 'AUS', 'POL', 'FIN', 'JPN', 'NLD', 'KOR'], metros: [4.31, 2.4, 0.92]}, jassm),
+  pieza('harpoon', {nombre: 'AGM-84 Harpoon (misil antibuque)', tipo: 'misil', origen: 'USA', paises: USUARIOS_HARPOON, metros: [3.88, 0.65, 0.65]}, harpoon),
+  pieza('sm-6', {nombre: 'SM-6 (misil antiaéreo y antibuque)', tipo: 'misil', origen: 'USA', paises: ['USA', 'JPN', 'AUS', 'KOR', 'DEU', 'NLD'], metros: [6.65, 1.12, 1.12]}, sm6),
   // China y Corea del Norte
-  pieza('df-17', {nombre: 'DF-17 (misil con planeador hipersónico)', tipo: 'misil', origen: 'CHN', paises: ['CHN'], metros: [11.2, 1.7, 1.4]}, df17),
-  pieza('df-17-tel', {nombre: 'DF-17 (lanzador 10×10)', tipo: 'lanzador', origen: 'CHN', paises: ['CHN'], metros: [15.0, 3.6, 3.75]}, df17Tel),
-  pieza('df-5c', {nombre: 'DF-5C (misil intercontinental pesado)', tipo: 'misil', origen: 'CHN', paises: ['CHN'], metros: [33.2, 5.6, 5.6]}, df5c),
-  pieza('yj-21', {nombre: 'YJ-21 (misil antibuque hipersónico)', tipo: 'misil', origen: 'CHN', paises: ['CHN'], metros: [9.14, 1.56, 1.56]}, yj21),
-  pieza('kn-23', {nombre: 'KN-23 (misil balístico)', tipo: 'misil', origen: 'PRK', paises: ['PRK', 'RUS'], metros: [7.62, 1.8, 1.8]}, kn23),
-  pieza('kn-23-tel', {nombre: 'KN-23 (lanzador 8×8)', tipo: 'lanzador', origen: 'PRK', paises: ['PRK'], metros: [11.4, 3.45, 3.3]}, kn23Tel),
+  pieza('df-17', {nombre: 'DF-17 (misil con planeador hipersónico)', tipo: 'misil', origen: 'CHN', paises: ['CHN'], metros: [11.18, 1.6, 0.98]}, df17),
+  pieza('df-17-tel', {nombre: 'DF-17 (lanzador 10×10)', tipo: 'lanzador', origen: 'CHN', paises: ['CHN'], metros: [15.21, 3.88, 5.39]}, df17Tel),
+  pieza('df-5c', {nombre: 'DF-5C (misil intercontinental pesado)', tipo: 'misil', origen: 'CHN', paises: ['CHN'], metros: [33.2, 4, 4]}, df5c),
+  pieza('yj-21', {nombre: 'YJ-21 (misil antibuque hipersónico)', tipo: 'misil', origen: 'CHN', paises: ['CHN'], metros: [9.14, 1.12, 1.12]}, yj21),
+  pieza('kn-23', {nombre: 'KN-23 (misil balístico)', tipo: 'misil', origen: 'PRK', paises: ['PRK', 'RUS'], metros: [7.62, 1.29, 1.29]}, kn23),
+  pieza('kn-23-tel', {nombre: 'KN-23 (lanzador 8×8)', tipo: 'lanzador', origen: 'PRK', paises: ['PRK'], metros: [11.75, 3.78, 5.39]}, kn23Tel),
 ]);
 
 /** Triángulos de una pieza (contando instancias), para el banco de pruebas y los presupuestos. */

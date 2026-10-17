@@ -2168,7 +2168,9 @@ export const ARMAS_MISILES: Record<string, Arma> = Object.fromEntries([
   pieza('tomahawk', {nombre: 'Tomahawk (misil de crucero)', tipo: 'misil', origen: 'USA', paises: ['USA', 'GBR', 'AUS', 'JPN', 'NLD'], metros: [5.64, 2.67, 0.6]}, tomahawk),
   pieza('kalibr', {nombre: 'Kalibr 3M-14 (misil de crucero)', tipo: 'misil', origen: 'RUS', paises: ['RUS'], metros: [6.26, 3.08, 0.62]}, kalibr),
   pieza('kinzhal', {nombre: 'Kh-47M2 Kinzhal (misil hipersónico)', tipo: 'misil', origen: 'RUS', paises: ['RUS'], metros: [7.32, 1.7, 1.7]}, kinzhal),
-  pieza('df-21d', {nombre: 'DF-21D (balístico antibuque)', tipo: 'misil', origen: 'CHN', paises: ['CHN'], metros: [10.9, 1.56, 1.56]}, df21d),
+  // SAU: Arabia Saudí compró DF-21 (versión convencional, no la antibuque D) según fuentes abiertas (Newsweek 2014,
+  // CSIS); sin confirmación oficial: incertidumbre alta.
+  pieza('df-21d', {nombre: 'DF-21D (balístico antibuque)', tipo: 'misil', origen: 'CHN', paises: ['CHN', 'SAU'], metros: [10.9, 1.56, 1.56]}, df21d),
   pieza('fateh-110', {nombre: 'Fateh-110 (misil balístico)', tipo: 'misil', origen: 'IRN', paises: ['IRN', 'SYR'], metros: [8.98, 1.56, 1.56]}, fatehSuelto),
   pieza('hwasong-17', {nombre: 'Hwasong-17 (misil intercontinental)', tipo: 'misil', origen: 'PRK', paises: ['PRK'], metros: [24.9, 2.5, 2.5]}, hwasongSuelto),
   pieza('brahmos', {nombre: 'BrahMos (misil de crucero supersónico)', tipo: 'misil', origen: 'IND', paises: ['IND', 'RUS', 'PHL'], metros: [8.68, 1.5, 1.5]}, brahmos),

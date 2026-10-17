@@ -494,7 +494,8 @@
    "grupo": "Misiles",
    "origen": "CHN",
    "paises": [
-    "CHN"
+    "CHN",
+    "SAU"
    ],
    "metros": [
     10.9,
@@ -787,6 +788,1345 @@
    "sinonimos": [
     "kepd 350",
     "kepd-350"
+   ]
+  },
+  {
+   "clave": "shaheen-3",
+   "nombre": "Shaheen-III (misil balístico de alcance medio)",
+   "familia": "militar",
+   "tipo": "misil",
+   "grupo": "Misiles",
+   "origen": "PAK",
+   "paises": [
+    "PAK"
+   ],
+   "metros": [
+    19.6,
+    1.61,
+    1.61
+   ],
+   "tam": 0.78,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.55,
+   "pintura": true,
+   "sinonimos": [
+    "shaheen iii",
+    "shaheen 3",
+    "shaheen",
+    "hatf-6",
+    "hatf vi",
+    "misil pakistani",
+    "شاہین-3",
+    "شاہین"
+   ]
+  },
+  {
+   "clave": "shaheen-3-tel",
+   "nombre": "Shaheen-III (lanzador de 8 ejes)",
+   "familia": "militar",
+   "tipo": "lanzador",
+   "grupo": "Lanzadores de misiles",
+   "origen": "PAK",
+   "paises": [
+    "PAK"
+   ],
+   "metros": [
+    24.53,
+    4.13,
+    5.43
+   ],
+   "tam": 1.15,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "lanzador shaheen",
+    "lanzador shaheen-3",
+    "shaheen launcher"
+   ]
+  },
+  {
+   "clave": "babur",
+   "nombre": "Babur (misil de crucero)",
+   "familia": "militar",
+   "tipo": "misil",
+   "grupo": "Misiles",
+   "origen": "PAK",
+   "paises": [
+    "PAK"
+   ],
+   "metros": [
+    6.33,
+    2.6,
+    0.86
+   ],
+   "tam": 0.52,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.55,
+   "pintura": true,
+   "sinonimos": [
+    "hatf-7",
+    "hatf vii",
+    "babur-1a",
+    "babur cruise missile",
+    "بابر"
+   ]
+  },
+  {
+   "clave": "agni-5",
+   "nombre": "Agni-V (misil intercontinental)",
+   "familia": "militar",
+   "tipo": "misil",
+   "grupo": "Misiles",
+   "origen": "IND",
+   "paises": [
+    "IND"
+   ],
+   "metros": [
+    17.85,
+    2,
+    2.03
+   ],
+   "tam": 0.75,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.55,
+   "pintura": true,
+   "sinonimos": [
+    "agni v",
+    "agni 5",
+    "agni",
+    "misil indio",
+    "icbm indio",
+    "अग्नि-5",
+    "अग्नि"
+   ]
+  },
+  {
+   "clave": "agni-5-tel",
+   "nombre": "Agni-V (lanzador con contenedor)",
+   "familia": "militar",
+   "tipo": "lanzador",
+   "grupo": "Lanzadores de misiles",
+   "origen": "IND",
+   "paises": [
+    "IND"
+   ],
+   "metros": [
+    30.58,
+    4.08,
+    5.27
+   ],
+   "tam": 1.25,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "lanzador agni",
+    "lanzador agni-5",
+    "agni launcher"
+   ]
+  },
+  {
+   "clave": "prithvi-2",
+   "nombre": "Prithvi-II (misil balístico)",
+   "familia": "militar",
+   "tipo": "misil",
+   "grupo": "Misiles",
+   "origen": "IND",
+   "paises": [
+    "IND"
+   ],
+   "metros": [
+    8.78,
+    1.79,
+    1.79
+   ],
+   "tam": 0.59,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.55,
+   "pintura": true,
+   "sinonimos": [
+    "prithvi ii",
+    "prithvi 2",
+    "prithvi",
+    "पृथ्वी",
+    "पृथ्वी-2"
+   ]
+  },
+  {
+   "clave": "neptune",
+   "nombre": "R-360 Neptune (misil de crucero)",
+   "familia": "militar",
+   "tipo": "misil",
+   "grupo": "Misiles",
+   "origen": "UKR",
+   "paises": [
+    "UKR"
+   ],
+   "metros": [
+    5.13,
+    0.95,
+    0.95
+   ],
+   "tam": 0.48,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.55,
+   "pintura": true,
+   "sinonimos": [
+    "r-360",
+    "r360",
+    "neptuno",
+    "neptune missile",
+    "misil ucraniano",
+    "нептун",
+    "р-360"
+   ]
+  },
+  {
+   "clave": "neptune-lanzador",
+   "nombre": "Neptune (lanzador USPU-360)",
+   "familia": "militar",
+   "tipo": "lanzador",
+   "grupo": "Lanzadores de misiles",
+   "origen": "UKR",
+   "paises": [
+    "UKR"
+   ],
+   "metros": [
+    12.43,
+    3.48,
+    5.37
+   ],
+   "tam": 0.87,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "uspu-360",
+    "rk-360mc",
+    "lanzador neptune",
+    "neptune launcher"
+   ]
+  },
+  {
+   "clave": "hsiung-feng-3",
+   "nombre": "Hsiung Feng III (misil antibuque)",
+   "familia": "militar",
+   "tipo": "misil",
+   "grupo": "Misiles",
+   "origen": "TWN",
+   "paises": [
+    "TWN"
+   ],
+   "metros": [
+    6.18,
+    0.79,
+    0.79
+   ],
+   "tam": 0.52,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.55,
+   "pintura": true,
+   "sinonimos": [
+    "hf-3",
+    "hf-iii",
+    "hsiung feng iii",
+    "hsiung feng",
+    "xiong feng",
+    "misil taiwanes",
+    "雄風三型",
+    "雄風三"
+   ]
+  },
+  {
+   "clave": "hsiung-feng-3-lanzador",
+   "nombre": "Hsiung Feng III (lanzador costero)",
+   "familia": "militar",
+   "tipo": "lanzador",
+   "grupo": "Lanzadores de misiles",
+   "origen": "TWN",
+   "paises": [
+    "TWN"
+   ],
+   "metros": [
+    10.23,
+    3.48,
+    5.21
+   ],
+   "tam": 0.81,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "lanzador hsiung feng",
+    "lanzador hf-3",
+    "hf-3 launcher"
+   ]
+  },
+  {
+   "clave": "storm-shadow",
+   "nombre": "Storm Shadow / SCALP EG (misil de crucero)",
+   "familia": "militar",
+   "tipo": "misil",
+   "grupo": "Misiles",
+   "origen": "GBR",
+   "paises": [
+    "GBR",
+    "FRA",
+    "ITA",
+    "SAU",
+    "ARE",
+    "QAT",
+    "EGY",
+    "GRC",
+    "IND",
+    "UKR"
+   ],
+   "metros": [
+    5.15,
+    3,
+    0.72
+   ],
+   "tam": 0.49,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.55,
+   "pintura": true,
+   "sinonimos": [
+    "scalp",
+    "scalp eg",
+    "scalp-eg",
+    "apache scalp",
+    "black shaheen",
+    "misil britanico"
+   ]
+  },
+  {
+   "clave": "exocet",
+   "nombre": "Exocet MM40 (misil antibuque)",
+   "familia": "militar",
+   "tipo": "misil",
+   "grupo": "Misiles",
+   "origen": "FRA",
+   "paises": [
+    "FRA",
+    "BRA",
+    "ARG",
+    "CHL",
+    "PER",
+    "GRC",
+    "EGY",
+    "MAR",
+    "ARE",
+    "QAT",
+    "SAU",
+    "OMN",
+    "IDN",
+    "MYS",
+    "PAK",
+    "IND"
+   ],
+   "metros": [
+    5.86,
+    0.81,
+    0.81
+   ],
+   "tam": 0.51,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.55,
+   "pintura": true,
+   "sinonimos": [
+    "mm40",
+    "mm40 block 3",
+    "am39",
+    "sm39",
+    "misil frances"
+   ]
+  },
+  {
+   "clave": "nsm",
+   "nombre": "NSM (misil antibuque)",
+   "familia": "militar",
+   "tipo": "misil",
+   "grupo": "Misiles",
+   "origen": "NOR",
+   "paises": [
+    "NOR",
+    "POL",
+    "USA",
+    "ESP",
+    "AUS",
+    "DEU",
+    "NLD",
+    "GBR",
+    "CAN",
+    "LVA",
+    "ROU",
+    "MYS",
+    "BEL",
+    "DNK",
+    "NZL"
+   ],
+   "metros": [
+    4,
+    1.4,
+    0.6
+   ],
+   "tam": 0.44,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.55,
+   "pintura": true,
+   "sinonimos": [
+    "naval strike missile",
+    "jsm",
+    "rgm-184",
+    "misil noruego"
+   ]
+  },
+  {
+   "clave": "hyunmoo-5",
+   "nombre": "Hyunmoo-5 (misil balístico)",
+   "familia": "militar",
+   "tipo": "misil",
+   "grupo": "Misiles",
+   "origen": "KOR",
+   "paises": [
+    "KOR"
+   ],
+   "metros": [
+    16.32,
+    1.6,
+    1.63
+   ],
+   "tam": 0.73,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.55,
+   "pintura": true,
+   "sinonimos": [
+    "hyunmoo",
+    "hyunmoo 5",
+    "hyunmoo v",
+    "misil surcoreano",
+    "현무-5",
+    "현무"
+   ]
+  },
+  {
+   "clave": "hyunmoo-5-tel",
+   "nombre": "Hyunmoo-5 (lanzador de 9 ejes)",
+   "familia": "militar",
+   "tipo": "lanzador",
+   "grupo": "Lanzadores de misiles",
+   "origen": "KOR",
+   "paises": [
+    "KOR"
+   ],
+   "metros": [
+    21.88,
+    4.13,
+    5.43
+   ],
+   "tam": 1.09,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "lanzador hyunmoo",
+    "lanzador hyunmoo-5"
+   ]
+  },
+  {
+   "clave": "type-12-mejorado",
+   "nombre": "Tipo 12 mejorado (misil de crucero)",
+   "familia": "militar",
+   "tipo": "misil",
+   "grupo": "Misiles",
+   "origen": "JPN",
+   "paises": [
+    "JPN"
+   ],
+   "metros": [
+    9.1,
+    2.8,
+    1.2
+   ],
+   "tam": 0.59,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.55,
+   "pintura": true,
+   "sinonimos": [
+    "type 12",
+    "tipo 12",
+    "type 12 improved",
+    "type 12 ssm",
+    "misil japones",
+    "12式地対艦誘導弾能力向上型",
+    "12式地対艦誘導弾"
+   ]
+  },
+  {
+   "clave": "tayfun",
+   "nombre": "Tayfun (misil balístico)",
+   "familia": "militar",
+   "tipo": "misil",
+   "grupo": "Misiles",
+   "origen": "TUR",
+   "paises": [
+    "TUR"
+   ],
+   "metros": [
+    6.62,
+    0.98,
+    0.98
+   ],
+   "tam": 0.53,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.55,
+   "pintura": true,
+   "sinonimos": [
+    "tayfun block-1",
+    "tayfun block 4",
+    "misil turco",
+    "typhoon misil turco"
+   ]
+  },
+  {
+   "clave": "tayfun-tel",
+   "nombre": "Tayfun (lanzador)",
+   "familia": "militar",
+   "tipo": "lanzador",
+   "grupo": "Lanzadores de misiles",
+   "origen": "TUR",
+   "paises": [
+    "TUR"
+   ],
+   "metros": [
+    11.9,
+    3.48,
+    5.74
+   ],
+   "tam": 0.86,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "lanzador tayfun",
+    "tayfun launcher"
+   ]
+  },
+  {
+   "clave": "sejjil",
+   "nombre": "Sejjil (misil balístico de alcance medio)",
+   "familia": "militar",
+   "tipo": "misil",
+   "grupo": "Misiles",
+   "origen": "IRN",
+   "paises": [
+    "IRN"
+   ],
+   "metros": [
+    18.28,
+    1.93,
+    1.93
+   ],
+   "tam": 0.76,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.55,
+   "pintura": true,
+   "sinonimos": [
+    "sajjil",
+    "sejil",
+    "ashura",
+    "سجیل",
+    "سجيل"
+   ]
+  },
+  {
+   "clave": "emad",
+   "nombre": "Emad (misil balístico)",
+   "familia": "militar",
+   "tipo": "misil",
+   "grupo": "Misiles",
+   "origen": "IRN",
+   "paises": [
+    "IRN"
+   ],
+   "metros": [
+    15.75,
+    2.9,
+    2.9
+   ],
+   "tam": 0.72,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.55,
+   "pintura": true,
+   "sinonimos": [
+    "emad-1",
+    "عماد"
+   ]
+  },
+  {
+   "clave": "fattah-1",
+   "nombre": "Fattah-1 (misil hipersónico)",
+   "familia": "militar",
+   "tipo": "misil",
+   "grupo": "Misiles",
+   "origen": "IRN",
+   "paises": [
+    "IRN"
+   ],
+   "metros": [
+    12.15,
+    0.86,
+    0.86
+   ],
+   "tam": 0.66,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.55,
+   "pintura": true,
+   "sinonimos": [
+    "fattah",
+    "fatah-1",
+    "hipersonico irani",
+    "misil hipersonico irani",
+    "فتاح",
+    "فتاح-۱"
+   ]
+  },
+  {
+   "clave": "khorramshahr-4",
+   "nombre": "Khorramshahr-4 (misil balístico)",
+   "familia": "militar",
+   "tipo": "misil",
+   "grupo": "Misiles",
+   "origen": "IRN",
+   "paises": [
+    "IRN"
+   ],
+   "metros": [
+    13.22,
+    1.53,
+    1.53
+   ],
+   "tam": 0.68,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.55,
+   "pintura": true,
+   "sinonimos": [
+    "khorramshahr",
+    "khorramshahr 4",
+    "kheibar khorramshahr",
+    "khaibar khorramshahr",
+    "خرمشهر",
+    "خرمشهر-۴"
+   ]
+  },
+  {
+   "clave": "paveh",
+   "nombre": "Paveh (misil de crucero)",
+   "familia": "militar",
+   "tipo": "misil",
+   "grupo": "Misiles",
+   "origen": "IRN",
+   "paises": [
+    "IRN"
+   ],
+   "metros": [
+    7.5,
+    3,
+    1.32
+   ],
+   "tam": 0.55,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.55,
+   "pintura": true,
+   "sinonimos": [
+    "pave",
+    "paveh cruise missile",
+    "misil de crucero irani",
+    "پاوه"
+   ]
+  },
+  {
+   "clave": "jericho-3",
+   "nombre": "Jericho III (misil intercontinental)",
+   "familia": "militar",
+   "tipo": "misil",
+   "grupo": "Misiles",
+   "origen": "ISR",
+   "paises": [
+    "ISR"
+   ],
+   "metros": [
+    15.8,
+    1.59,
+    1.6
+   ],
+   "tam": 0.72,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.55,
+   "pintura": true,
+   "sinonimos": [
+    "jericho iii",
+    "jericho 3",
+    "jericho",
+    "misil israeli",
+    "icbm israeli",
+    "יריחו 3",
+    "יריחו"
+   ]
+  },
+  {
+   "clave": "yars",
+   "nombre": "RS-24 Yars (misil intercontinental)",
+   "familia": "militar",
+   "tipo": "misil",
+   "grupo": "Misiles",
+   "origen": "RUS",
+   "paises": [
+    "RUS"
+   ],
+   "metros": [
+    22.9,
+    1.9,
+    1.93
+   ],
+   "tam": 0.82,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.55,
+   "pintura": true,
+   "sinonimos": [
+    "rs-24",
+    "rs24",
+    "ss-29",
+    "topol",
+    "topol-m",
+    "ярс",
+    "рс-24"
+   ]
+  },
+  {
+   "clave": "yars-tel",
+   "nombre": "Yars (lanzador MZKT-79221)",
+   "familia": "militar",
+   "tipo": "lanzador",
+   "grupo": "Lanzadores de misiles",
+   "origen": "RUS",
+   "paises": [
+    "RUS"
+   ],
+   "metros": [
+    23.73,
+    4.13,
+    5.51
+   ],
+   "tam": 1.13,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "lanzador yars",
+    "mzkt-79221",
+    "yars launcher",
+    "lanzador topol"
+   ]
+  },
+  {
+   "clave": "sarmat",
+   "nombre": "RS-28 Sarmat (misil intercontinental pesado)",
+   "familia": "militar",
+   "tipo": "misil",
+   "grupo": "Misiles",
+   "origen": "RUS",
+   "paises": [
+    "RUS"
+   ],
+   "metros": [
+    36.05,
+    3,
+    3
+   ],
+   "tam": 0.9,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.55,
+   "pintura": true,
+   "sinonimos": [
+    "rs-28",
+    "rs28",
+    "satan 2",
+    "satan-2",
+    "satan ii",
+    "сармат",
+    "рс-28"
+   ]
+  },
+  {
+   "clave": "zircon",
+   "nombre": "3M22 Zircon (misil hipersónico)",
+   "familia": "militar",
+   "tipo": "misil",
+   "grupo": "Misiles",
+   "origen": "RUS",
+   "paises": [
+    "RUS"
+   ],
+   "metros": [
+    9.1,
+    1.44,
+    1.44
+   ],
+   "tam": 0.59,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.55,
+   "pintura": true,
+   "sinonimos": [
+    "3m22",
+    "tsirkon",
+    "zirkon",
+    "circon",
+    "циркон",
+    "3м22"
+   ]
+  },
+  {
+   "clave": "kh-101",
+   "nombre": "Kh-101 (misil de crucero)",
+   "familia": "militar",
+   "tipo": "misil",
+   "grupo": "Misiles",
+   "origen": "RUS",
+   "paises": [
+    "RUS"
+   ],
+   "metros": [
+    7.45,
+    3,
+    1.17
+   ],
+   "tam": 0.55,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.55,
+   "pintura": true,
+   "sinonimos": [
+    "kh101",
+    "x-101",
+    "kh-102",
+    "х-101"
+   ]
+  },
+  {
+   "clave": "minuteman-3",
+   "nombre": "Minuteman III (misil intercontinental)",
+   "familia": "militar",
+   "tipo": "misil",
+   "grupo": "Misiles",
+   "origen": "USA",
+   "paises": [
+    "USA"
+   ],
+   "metros": [
+    18.5,
+    1.67,
+    1.7
+   ],
+   "tam": 0.76,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.55,
+   "pintura": true,
+   "sinonimos": [
+    "minuteman",
+    "minuteman iii",
+    "lgm-30",
+    "lgm-30g",
+    "icbm estadounidense"
+   ]
+  },
+  {
+   "clave": "minuteman-3-silo",
+   "nombre": "Minuteman III (lanzamiento desde silo)",
+   "familia": "militar",
+   "tipo": "lanzador",
+   "grupo": "Lanzadores de misiles",
+   "origen": "USA",
+   "paises": [
+    "USA"
+   ],
+   "metros": [
+    22,
+    15,
+    18.5
+   ],
+   "tam": 1.1,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "silo",
+    "silo nuclear",
+    "silo de misiles",
+    "missile silo",
+    "launch facility",
+    "silo minuteman"
+   ]
+  },
+  {
+   "clave": "sentinel",
+   "nombre": "LGM-35 Sentinel (misil intercontinental)",
+   "familia": "militar",
+   "tipo": "misil",
+   "grupo": "Misiles",
+   "origen": "USA",
+   "paises": [
+    "USA"
+   ],
+   "metros": [
+    18.32,
+    1.7,
+    1.73
+   ],
+   "tam": 0.76,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.55,
+   "pintura": true,
+   "sinonimos": [
+    "lgm-35",
+    "lgm-35a",
+    "gbsd",
+    "sentinel icbm"
+   ]
+  },
+  {
+   "clave": "dark-eagle",
+   "nombre": "Dark Eagle (misil hipersónico)",
+   "familia": "militar",
+   "tipo": "misil",
+   "grupo": "Misiles",
+   "origen": "USA",
+   "paises": [
+    "USA"
+   ],
+   "metros": [
+    10.18,
+    1.03,
+    1.03
+   ],
+   "tam": 0.62,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.55,
+   "pintura": true,
+   "sinonimos": [
+    "lrhw",
+    "long range hypersonic weapon",
+    "hipersonico estadounidense",
+    "c-hgb"
+   ]
+  },
+  {
+   "clave": "dark-eagle-tel",
+   "nombre": "Dark Eagle (lanzador)",
+   "familia": "militar",
+   "tipo": "lanzador",
+   "grupo": "Lanzadores de misiles",
+   "origen": "USA",
+   "paises": [
+    "USA"
+   ],
+   "metros": [
+    21.68,
+    3.54,
+    5.27
+   ],
+   "tam": 1.09,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "lanzador dark eagle",
+    "lanzador lrhw",
+    "dark eagle launcher"
+   ]
+  },
+  {
+   "clave": "atacms",
+   "nombre": "ATACMS (misil balístico táctico)",
+   "familia": "militar",
+   "tipo": "misil",
+   "grupo": "Misiles",
+   "origen": "USA",
+   "paises": [
+    "USA",
+    "UKR",
+    "POL",
+    "KOR",
+    "TWN",
+    "GRC",
+    "TUR",
+    "ROU",
+    "BHR",
+    "EST",
+    "MAR",
+    "ARE"
+   ],
+   "metros": [
+    4.06,
+    1,
+    1
+   ],
+   "tam": 0.45,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.55,
+   "pintura": true,
+   "sinonimos": [
+    "mgm-140",
+    "army tactical missile system"
+   ]
+  },
+  {
+   "clave": "prsm",
+   "nombre": "PrSM (misil balístico de precisión)",
+   "familia": "militar",
+   "tipo": "misil",
+   "grupo": "Misiles",
+   "origen": "USA",
+   "paises": [
+    "USA",
+    "AUS"
+   ],
+   "metros": [
+    4.02,
+    0.6,
+    0.6
+   ],
+   "tam": 0.45,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.55,
+   "pintura": true,
+   "sinonimos": [
+    "precision strike missile",
+    "pr sm"
+   ]
+  },
+  {
+   "clave": "jassm-er",
+   "nombre": "JASSM-ER (misil de crucero furtivo)",
+   "familia": "militar",
+   "tipo": "misil",
+   "grupo": "Misiles",
+   "origen": "USA",
+   "paises": [
+    "USA",
+    "AUS",
+    "POL",
+    "FIN",
+    "JPN",
+    "NLD",
+    "KOR"
+   ],
+   "metros": [
+    4.31,
+    2.4,
+    0.92
+   ],
+   "tam": 0.46,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.55,
+   "pintura": true,
+   "sinonimos": [
+    "jassm",
+    "agm-158",
+    "agm-158b",
+    "jassm er"
+   ]
+  },
+  {
+   "clave": "harpoon",
+   "nombre": "AGM-84 Harpoon (misil antibuque)",
+   "familia": "militar",
+   "tipo": "misil",
+   "grupo": "Misiles",
+   "origen": "USA",
+   "paises": [
+    "USA",
+    "GBR",
+    "JPN",
+    "KOR",
+    "AUS",
+    "CAN",
+    "SAU",
+    "EGY",
+    "ISR",
+    "TUR",
+    "TWN",
+    "IND",
+    "PAK",
+    "ESP",
+    "DEU",
+    "NLD",
+    "GRC",
+    "DNK",
+    "SGP",
+    "THA",
+    "ARE",
+    "QAT",
+    "PRT",
+    "CHL",
+    "BRA",
+    "MEX"
+   ],
+   "metros": [
+    3.88,
+    0.65,
+    0.65
+   ],
+   "tam": 0.44,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.55,
+   "pintura": true,
+   "sinonimos": [
+    "agm-84",
+    "rgm-84",
+    "ugm-84",
+    "arpon",
+    "harpoon block ii"
+   ]
+  },
+  {
+   "clave": "sm-6",
+   "nombre": "SM-6 (misil antiaéreo y antibuque)",
+   "familia": "militar",
+   "tipo": "misil",
+   "grupo": "Misiles",
+   "origen": "USA",
+   "paises": [
+    "USA",
+    "JPN",
+    "AUS",
+    "KOR",
+    "DEU",
+    "NLD"
+   ],
+   "metros": [
+    6.65,
+    1.12,
+    1.12
+   ],
+   "tam": 0.53,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.55,
+   "pintura": true,
+   "sinonimos": [
+    "rim-174",
+    "standard missile 6",
+    "standard sm-6",
+    "eram"
+   ]
+  },
+  {
+   "clave": "df-17",
+   "nombre": "DF-17 (misil con planeador hipersónico)",
+   "familia": "militar",
+   "tipo": "misil",
+   "grupo": "Misiles",
+   "origen": "CHN",
+   "paises": [
+    "CHN"
+   ],
+   "metros": [
+    11.18,
+    1.6,
+    0.98
+   ],
+   "tam": 0.64,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.55,
+   "pintura": true,
+   "sinonimos": [
+    "dongfeng-17",
+    "dongfeng 17",
+    "df17",
+    "df-zf",
+    "planeador hipersonico chino",
+    "东风-17",
+    "東風-17"
+   ]
+  },
+  {
+   "clave": "df-17-tel",
+   "nombre": "DF-17 (lanzador 10×10)",
+   "familia": "militar",
+   "tipo": "lanzador",
+   "grupo": "Lanzadores de misiles",
+   "origen": "CHN",
+   "paises": [
+    "CHN"
+   ],
+   "metros": [
+    15.21,
+    3.88,
+    5.39
+   ],
+   "tam": 0.95,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "lanzador df-17",
+    "lanzador dongfeng-17"
+   ]
+  },
+  {
+   "clave": "df-5c",
+   "nombre": "DF-5C (misil intercontinental pesado)",
+   "familia": "militar",
+   "tipo": "misil",
+   "grupo": "Misiles",
+   "origen": "CHN",
+   "paises": [
+    "CHN"
+   ],
+   "metros": [
+    33.2,
+    4,
+    4
+   ],
+   "tam": 0.9,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.55,
+   "pintura": true,
+   "sinonimos": [
+    "dongfeng-5c",
+    "dongfeng 5c",
+    "df-5",
+    "df5",
+    "css-4",
+    "东风-5C",
+    "东风-5"
+   ]
+  },
+  {
+   "clave": "yj-21",
+   "nombre": "YJ-21 (misil antibuque hipersónico)",
+   "familia": "militar",
+   "tipo": "misil",
+   "grupo": "Misiles",
+   "origen": "CHN",
+   "paises": [
+    "CHN"
+   ],
+   "metros": [
+    9.14,
+    1.12,
+    1.12
+   ],
+   "tam": 0.59,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.55,
+   "pintura": true,
+   "sinonimos": [
+    "yingji-21",
+    "ying ji 21",
+    "yj21",
+    "eagle strike 21",
+    "鹰击-21",
+    "鷹擊-21"
+   ]
+  },
+  {
+   "clave": "kn-23",
+   "nombre": "KN-23 (misil balístico)",
+   "familia": "militar",
+   "tipo": "misil",
+   "grupo": "Misiles",
+   "origen": "PRK",
+   "paises": [
+    "PRK",
+    "RUS"
+   ],
+   "metros": [
+    7.62,
+    1.29,
+    1.29
+   ],
+   "tam": 0.56,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.55,
+   "pintura": true,
+   "sinonimos": [
+    "kn23",
+    "hwasong-11",
+    "hwasong-11ga",
+    "iskander norcoreano",
+    "화성-11",
+    "화성-11가",
+    "화성포-11가"
+   ]
+  },
+  {
+   "clave": "kn-23-tel",
+   "nombre": "KN-23 (lanzador 8×8)",
+   "familia": "militar",
+   "tipo": "lanzador",
+   "grupo": "Lanzadores de misiles",
+   "origen": "PRK",
+   "paises": [
+    "PRK"
+   ],
+   "metros": [
+    11.75,
+    3.78,
+    5.39
+   ],
+   "tam": 0.85,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "lanzador kn-23",
+    "lanzador hwasong-11"
    ]
   },
   {
@@ -6655,6 +7995,51 @@
   "df26": "df-26",
   "df26tel": "df-26-tel",
   "taurus": "taurus",
+  "shaheen3": "shaheen-3",
+  "shaheen3tel": "shaheen-3-tel",
+  "babur": "babur",
+  "agni5": "agni-5",
+  "agni5tel": "agni-5-tel",
+  "prithvi2": "prithvi-2",
+  "neptune": "neptune",
+  "neptunelanzador": "neptune-lanzador",
+  "hsiungfeng3": "hsiung-feng-3",
+  "hsiungfeng3lanzador": "hsiung-feng-3-lanzador",
+  "stormshadow": "storm-shadow",
+  "exocet": "exocet",
+  "nsm": "nsm",
+  "hyunmoo5": "hyunmoo-5",
+  "hyunmoo5tel": "hyunmoo-5-tel",
+  "type12mejorado": "type-12-mejorado",
+  "tayfun": "tayfun",
+  "tayfuntel": "tayfun-tel",
+  "sejjil": "sejjil",
+  "emad": "emad",
+  "fattah1": "fattah-1",
+  "khorramshahr4": "khorramshahr-4",
+  "paveh": "paveh",
+  "jericho3": "jericho-3",
+  "yars": "yars",
+  "yarstel": "yars-tel",
+  "sarmat": "sarmat",
+  "zircon": "zircon",
+  "kh101": "kh-101",
+  "minuteman3": "minuteman-3",
+  "minuteman3silo": "minuteman-3-silo",
+  "sentinel": "sentinel",
+  "darkeagle": "dark-eagle",
+  "darkeagletel": "dark-eagle-tel",
+  "atacms": "atacms",
+  "prsm": "prsm",
+  "jassmer": "jassm-er",
+  "harpoon": "harpoon",
+  "sm6": "sm-6",
+  "df17": "df-17",
+  "df17tel": "df-17-tel",
+  "df5c": "df-5c",
+  "yj21": "yj-21",
+  "kn23": "kn-23",
+  "kn23tel": "kn-23-tel",
   "leopard2a7": "leopard-2a7",
   "t90m": "t-90m",
   "t14": "t-14",
@@ -6942,7 +8327,6 @@
   "shahab3": "shahab-3-tel",
   "shahab": "shahab-3-tel",
   "ghadr": "shahab-3-tel",
-  "emad": "shahab-3-tel",
   "lanzadorshahab": "shahab-3-tel",
   "fateh110lanzador": "fateh-110-tel",
   "lanzadorfateh": "fateh-110-tel",
@@ -7008,6 +8392,256 @@
   "tauruskepd350misildecrucero": "taurus",
   "tauruskepd350": "taurus",
   "kepd350": "taurus",
+  "shaheeniiimisilbalisticodealcancemedio": "shaheen-3",
+  "shaheeniii": "shaheen-3",
+  "shaheen": "shaheen-3",
+  "hatf6": "shaheen-3",
+  "hatfvi": "shaheen-3",
+  "misilpakistani": "shaheen-3",
+  "شاہین3": "shaheen-3",
+  "شاہین": "shaheen-3",
+  "shaheeniiilanzadorde8ejes": "shaheen-3-tel",
+  "lanzadorshaheen": "shaheen-3-tel",
+  "lanzadorshaheen3": "shaheen-3-tel",
+  "shaheenlauncher": "shaheen-3-tel",
+  "baburmisildecrucero": "babur",
+  "hatf7": "babur",
+  "hatfvii": "babur",
+  "babur1a": "babur",
+  "baburcruisemissile": "babur",
+  "بابر": "babur",
+  "agnivmisilintercontinental": "agni-5",
+  "agniv": "agni-5",
+  "agni": "agni-5",
+  "misilindio": "agni-5",
+  "icbmindio": "agni-5",
+  "अगन5": "agni-5",
+  "अगन": "agni-5",
+  "agnivlanzadorconcontenedor": "agni-5-tel",
+  "lanzadoragni": "agni-5-tel",
+  "lanzadoragni5": "agni-5-tel",
+  "agnilauncher": "agni-5-tel",
+  "prithviiimisilbalistico": "prithvi-2",
+  "prithviii": "prithvi-2",
+  "prithvi": "prithvi-2",
+  "पथव": "prithvi-2",
+  "पथव2": "prithvi-2",
+  "r360neptunemisildecrucero": "neptune",
+  "r360neptune": "neptune",
+  "r360": "neptune",
+  "neptuno": "neptune",
+  "neptunemissile": "neptune",
+  "misilucraniano": "neptune",
+  "нептун": "neptune",
+  "р360": "neptune",
+  "neptunelanzadoruspu360": "neptune-lanzador",
+  "uspu360": "neptune-lanzador",
+  "rk360mc": "neptune-lanzador",
+  "lanzadorneptune": "neptune-lanzador",
+  "neptunelauncher": "neptune-lanzador",
+  "hsiungfengiiimisilantibuque": "hsiung-feng-3",
+  "hsiungfengiii": "hsiung-feng-3",
+  "hf3": "hsiung-feng-3",
+  "hfiii": "hsiung-feng-3",
+  "hsiungfeng": "hsiung-feng-3",
+  "xiongfeng": "hsiung-feng-3",
+  "misiltaiwanes": "hsiung-feng-3",
+  "雄風三型": "hsiung-feng-3",
+  "雄風三": "hsiung-feng-3",
+  "hsiungfengiiilanzadorcostero": "hsiung-feng-3-lanzador",
+  "lanzadorhsiungfeng": "hsiung-feng-3-lanzador",
+  "lanzadorhf3": "hsiung-feng-3-lanzador",
+  "hf3launcher": "hsiung-feng-3-lanzador",
+  "stormshadowscalpegmisildecrucero": "storm-shadow",
+  "stormshadowscalpeg": "storm-shadow",
+  "scalp": "storm-shadow",
+  "scalpeg": "storm-shadow",
+  "apachescalp": "storm-shadow",
+  "blackshaheen": "storm-shadow",
+  "misilbritanico": "storm-shadow",
+  "exocetmm40misilantibuque": "exocet",
+  "exocetmm40": "exocet",
+  "mm40": "exocet",
+  "mm40block3": "exocet",
+  "am39": "exocet",
+  "sm39": "exocet",
+  "misilfrances": "exocet",
+  "nsmmisilantibuque": "nsm",
+  "navalstrikemissile": "nsm",
+  "jsm": "nsm",
+  "rgm184": "nsm",
+  "misilnoruego": "nsm",
+  "hyunmoo5misilbalistico": "hyunmoo-5",
+  "hyunmoo": "hyunmoo-5",
+  "hyunmoov": "hyunmoo-5",
+  "misilsurcoreano": "hyunmoo-5",
+  "현무5": "hyunmoo-5",
+  "현무": "hyunmoo-5",
+  "hyunmoo5lanzadorde9ejes": "hyunmoo-5-tel",
+  "lanzadorhyunmoo": "hyunmoo-5-tel",
+  "lanzadorhyunmoo5": "hyunmoo-5-tel",
+  "tipo12mejoradomisildecrucero": "type-12-mejorado",
+  "tipo12mejorado": "type-12-mejorado",
+  "type12": "type-12-mejorado",
+  "tipo12": "type-12-mejorado",
+  "type12improved": "type-12-mejorado",
+  "type12ssm": "type-12-mejorado",
+  "misiljapones": "type-12-mejorado",
+  "12式地対艦誘導弾能力向上型": "type-12-mejorado",
+  "12式地対艦誘導弾": "type-12-mejorado",
+  "tayfunmisilbalistico": "tayfun",
+  "tayfunblock1": "tayfun",
+  "tayfunblock4": "tayfun",
+  "misilturco": "tayfun",
+  "typhoonmisilturco": "tayfun",
+  "tayfunlanzador": "tayfun-tel",
+  "lanzadortayfun": "tayfun-tel",
+  "tayfunlauncher": "tayfun-tel",
+  "sejjilmisilbalisticodealcancemedio": "sejjil",
+  "sajjil": "sejjil",
+  "sejil": "sejjil",
+  "ashura": "sejjil",
+  "سجیل": "sejjil",
+  "سجيل": "sejjil",
+  "emadmisilbalistico": "emad",
+  "emad1": "emad",
+  "عماد": "emad",
+  "fattah1misilhipersonico": "fattah-1",
+  "fattah": "fattah-1",
+  "fatah1": "fattah-1",
+  "hipersonicoirani": "fattah-1",
+  "misilhipersonicoirani": "fattah-1",
+  "فتاح": "fattah-1",
+  "فتاح۱": "fattah-1",
+  "khorramshahr4misilbalistico": "khorramshahr-4",
+  "khorramshahr": "khorramshahr-4",
+  "kheibarkhorramshahr": "khorramshahr-4",
+  "khaibarkhorramshahr": "khorramshahr-4",
+  "خرمشهر": "khorramshahr-4",
+  "خرمشهر۴": "khorramshahr-4",
+  "pavehmisildecrucero": "paveh",
+  "pave": "paveh",
+  "pavehcruisemissile": "paveh",
+  "misildecruceroirani": "paveh",
+  "پاوه": "paveh",
+  "jerichoiiimisilintercontinental": "jericho-3",
+  "jerichoiii": "jericho-3",
+  "jericho": "jericho-3",
+  "misilisraeli": "jericho-3",
+  "icbmisraeli": "jericho-3",
+  "יריחו3": "jericho-3",
+  "יריחו": "jericho-3",
+  "rs24yarsmisilintercontinental": "yars",
+  "rs24yars": "yars",
+  "rs24": "yars",
+  "ss29": "yars",
+  "topol": "yars",
+  "topolm": "yars",
+  "ярс": "yars",
+  "рс24": "yars",
+  "yarslanzadormzkt79221": "yars-tel",
+  "lanzadoryars": "yars-tel",
+  "mzkt79221": "yars-tel",
+  "yarslauncher": "yars-tel",
+  "lanzadortopol": "yars-tel",
+  "rs28sarmatmisilintercontinentalpesado": "sarmat",
+  "rs28sarmat": "sarmat",
+  "rs28": "sarmat",
+  "satan2": "sarmat",
+  "satanii": "sarmat",
+  "сармат": "sarmat",
+  "рс28": "sarmat",
+  "3m22zirconmisilhipersonico": "zircon",
+  "3m22zircon": "zircon",
+  "3m22": "zircon",
+  "tsirkon": "zircon",
+  "zirkon": "zircon",
+  "circon": "zircon",
+  "циркон": "zircon",
+  "3м22": "zircon",
+  "kh101misildecrucero": "kh-101",
+  "x101": "kh-101",
+  "kh102": "kh-101",
+  "х101": "kh-101",
+  "minutemaniiimisilintercontinental": "minuteman-3",
+  "minutemaniii": "minuteman-3",
+  "minuteman": "minuteman-3",
+  "lgm30": "minuteman-3",
+  "lgm30g": "minuteman-3",
+  "icbmestadounidense": "minuteman-3",
+  "minutemaniiilanzamientodesdesilo": "minuteman-3-silo",
+  "silo": "minuteman-3-silo",
+  "silonuclear": "minuteman-3-silo",
+  "silodemisiles": "minuteman-3-silo",
+  "missilesilo": "minuteman-3-silo",
+  "launchfacility": "minuteman-3-silo",
+  "silominuteman": "minuteman-3-silo",
+  "lgm35sentinelmisilintercontinental": "sentinel",
+  "lgm35sentinel": "sentinel",
+  "lgm35": "sentinel",
+  "lgm35a": "sentinel",
+  "gbsd": "sentinel",
+  "sentinelicbm": "sentinel",
+  "darkeaglemisilhipersonico": "dark-eagle",
+  "lrhw": "dark-eagle",
+  "longrangehypersonicweapon": "dark-eagle",
+  "hipersonicoestadounidense": "dark-eagle",
+  "chgb": "dark-eagle",
+  "darkeaglelanzador": "dark-eagle-tel",
+  "lanzadordarkeagle": "dark-eagle-tel",
+  "lanzadorlrhw": "dark-eagle-tel",
+  "darkeaglelauncher": "dark-eagle-tel",
+  "atacmsmisilbalisticotactico": "atacms",
+  "mgm140": "atacms",
+  "armytacticalmissilesystem": "atacms",
+  "prsmmisilbalisticodeprecision": "prsm",
+  "precisionstrikemissile": "prsm",
+  "jassmermisildecrucerofurtivo": "jassm-er",
+  "jassm": "jassm-er",
+  "agm158": "jassm-er",
+  "agm158b": "jassm-er",
+  "agm84harpoonmisilantibuque": "harpoon",
+  "agm84harpoon": "harpoon",
+  "agm84": "harpoon",
+  "rgm84": "harpoon",
+  "ugm84": "harpoon",
+  "arpon": "harpoon",
+  "harpoonblockii": "harpoon",
+  "sm6misilantiaereoyantibuque": "sm-6",
+  "rim174": "sm-6",
+  "standardmissile6": "sm-6",
+  "standardsm6": "sm-6",
+  "eram": "sm-6",
+  "df17misilconplaneadorhipersonico": "df-17",
+  "dongfeng17": "df-17",
+  "dfzf": "df-17",
+  "planeadorhipersonicochino": "df-17",
+  "东风17": "df-17",
+  "東風17": "df-17",
+  "df17lanzador1010": "df-17-tel",
+  "lanzadordf17": "df-17-tel",
+  "lanzadordongfeng17": "df-17-tel",
+  "df5cmisilintercontinentalpesado": "df-5c",
+  "dongfeng5c": "df-5c",
+  "df5": "df-5c",
+  "css4": "df-5c",
+  "东风5c": "df-5c",
+  "东风5": "df-5c",
+  "yj21misilantibuquehipersonico": "yj-21",
+  "yingji21": "yj-21",
+  "eaglestrike21": "yj-21",
+  "鹰击21": "yj-21",
+  "鷹擊21": "yj-21",
+  "kn23misilbalistico": "kn-23",
+  "hwasong11": "kn-23",
+  "hwasong11ga": "kn-23",
+  "iskandernorcoreano": "kn-23",
+  "화성11": "kn-23",
+  "화성11가": "kn-23",
+  "화성포11가": "kn-23",
+  "kn23lanzador88": "kn-23-tel",
+  "lanzadorkn23": "kn-23-tel",
+  "lanzadorhwasong11": "kn-23-tel",
   "leopard2a7carrodecombate": "leopard-2a7",
   "leopard": "leopard-2a7",
   "leopard2": "leopard-2a7",

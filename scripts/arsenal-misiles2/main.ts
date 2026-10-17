@@ -102,12 +102,12 @@ const fila = (claves: string[], y: number, x0: number, x1: number, o: {esc: (m: 
   });
 
 if (vista === 'catalogo') {
-  const vehiculo = (m: number) => 1.2 * Math.sqrt(m / 14);
+  const vehiculo = (m: number) => 1.5 * Math.sqrt(m / 14);
   const misil = (m: number) => 0.7 * Math.pow(m / 8, 0.42);
   const g = {esc: vehiculo, giro: -Math.PI / 2 - 0.5};
   const gm = (z: number) => ({esc: misil, giro: Math.PI / 2 + 0.5, z});
-  fila(['yars-tel', 'shaheen-3-tel', 'agni-5-tel', 'hyunmoo-5-tel', 'dark-eagle-tel'], 4.5, -6.2, 6.2, g);
-  fila(['minuteman-3-silo', 'df-17-tel', 'kn-23-tel', 'neptune-lanzador', 'hsiung-feng-3-lanzador', 'tayfun-tel'], 2.0, -6.6, 6.6, g);
+  fila(['yars-tel', 'shaheen-3-tel', 'agni-5-tel', 'hyunmoo-5-tel', 'dark-eagle-tel'], 5.3, -6.0, 6.0, g);
+  fila(['minuteman-3-silo', 'df-17-tel', 'kn-23-tel', 'neptune-lanzador', 'hsiung-feng-3-lanzador', 'tayfun-tel'], 2.35, -6.5, 6.5, g);
   fila(['sarmat', 'df-5c', 'yars', 'minuteman-3', 'sentinel', 'shaheen-3', 'sejjil', 'agni-5', 'hyunmoo-5'], -0.2, -6.8, 6.8, gm(0.2));
   fila(['jericho-3', 'emad', 'khorramshahr-4', 'fattah-1', 'df-17', 'dark-eagle', 'zircon', 'yj-21', 'type-12-mejorado'], -1.75, -6.8, 6.8, gm(0.16));
   fila(['prithvi-2', 'kn-23', 'paveh', 'kh-101', 'tayfun', 'sm-6', 'babur', 'hsiung-feng-3'], -3.2, -6.4, 6.4, gm(0.13));
@@ -129,6 +129,13 @@ if (vista === 'catalogo') {
   sitios = ms.map(([clave, x, y]) => ({clave, x, y, esc: 1.05 * Math.pow(ARMAS[clave].metros[0] / 15, 0.5), giro: Math.PI / 2 + 0.3, z: 0.35, rotulo: true}));
   camara.position.set(0.0, -4.3, 2.7);
   objetivo = new THREE.Vector3(0, 0.6, 0.35);
+} else if (vista === 'revision') {
+  // Revisión de cerca: ?vista=revision&claves=a,b,c (rejilla de tres columnas, vista lateral 3/4).
+  const cs = (params.get('claves') ?? '').split(',').filter((c) => ARMAS[c]);
+  cs.forEach((clave, i) => sitios.push({clave, x: ((i % 3) - 1) * 2.3, y: 1.6 - Math.floor(i / 3) * 1.5, esc: 2.0, giro: ARMAS[clave].tipo === 'misil' ? Math.PI / 2 + 0.35 : -Math.PI / 2 - 0.45,
+    z: ARMAS[clave].tipo === 'misil' ? 0.3 : 0, rotulo: true}));
+  camara.position.set(0, -6.2, 3.6);
+  objetivo = new THREE.Vector3(0, 0.6, 0.2);
 } else if (vista === 'paises') {
   const ps = ['NOR', 'POL', 'USA', 'ESP', 'AUS', 'DEU'];
   sitios = ps.map((pais, i) => ({clave: 'neptune-lanzador', x: ((i % 3) - 1) * 1.5, y: i < 3 ? 0.9 : -0.35, esc: 1.1, giro: -Math.PI / 2 - 0.6, pais, rotulo: true}));
