@@ -871,6 +871,72 @@ const puenteCarlos = () => {
   return normalizar(t.volcar(g), {tipo: 'monumento'});
 };
 
+// ── Rijksmuseum (Ámsterdam) ───────────────────────────────────────────────────────
+// 1876-1885 (Pierre Cuypers), neogótico y neorrenacentista holandés de ladrillo con piedra clara; reabierto en 2013 tras diez años de reforma.
+// Cuerpo de ≈ 135 × 70 m y 28 m de alto con dos grandes patios, dos torres de esquina con cubierta cónica, un paso central de 11 m de ancho
+// (el túnel de la bicicleta y los peatones) y tejados de pizarra de fuerte pendiente. Incertidumbre: planta, altura de las torres (≈ 38 m) y número de
+// vanos, estimados de planos y fotos.
+const rijksmuseum = () => {
+  const g = new THREE.Group();
+  const t = new Taller({
+    ladrillo: grano('rijks-lad', '#9B5A41', 'rgba(50,25,15,A)', [8, 6], 0.8), piedra: grano('rijks-pie', '#D8CDB3', 'rgba(90,75,55,A)', [8, 8], 0.8), pizarra: std('#4D5560', 0.55),
+    sombra: std('#3A2E26', 0.85), losa: grano('rijks-losa', '#B8B0A0'), oro: oro(), jardin: std('#6F8E58', 0.95),
+  });
+  t.pieza('losa', cajaG(200, 140, 0.5), {matriz: M(0, 0, -0.5)});
+  t.pieza('jardin', cajaG(160, 22, 0.3), {matriz: M(0, -48, -0.1)});
+  t.pieza('ladrillo', cajaG(60, 70, 24), {matriz: M(-37, 0, 0), ao: 0.78, rampa: 8});
+  t.pieza('ladrillo', cajaG(60, 70, 24), {matriz: M(37, 0, 0), ao: 0.78, rampa: 8});
+  t.pieza('ladrillo', cajaG(16, 70, 14), {matriz: M(0, 0, 0), ao: 0.8});
+  t.pieza('sombra', vanoG('mas-rijks-paso', 4.4, 8, 11, 0.6, 0), {matriz: M(0, -35.05, 0), color: '#1E1713'});
+  t.pieza('sombra', vanoG('mas-rijks-paso', 4.4, 8, 11, 0.6, 0), {matriz: M(0, 35.05, 0), color: '#1E1713'});
+  t.pieza('piedra', cajaG(137, 1.2, 1.2), {matriz: M(0, -35.6, 24)});
+  for (let i = 0; i < 20; i++) for (const s of [-1, 1]) if (Math.abs(-62 + i * 6.5) > 12) {
+    t.pieza('sombra', vanoG('mas-rijks-v', 1.0, 3.6, 5, 0.3, 0), {matriz: M(-62 + i * 6.5, s * 35.05, 3), color: '#2A211A'});
+    t.pieza('sombra', vanoG('mas-rijks-w', 1.0, 3.6, 5, 0.3, 0), {matriz: M(-62 + i * 6.5, s * 35.05, 14), color: '#2A211A'});
+  }
+  // Tejados de pizarra a dos aguas con buhardillas y las torres de esquina.
+  t.pieza('pizarra', extruirG('mas-rijks-c1', [[-35, 0], [35, 0], [0, 14]], 62, 0), {matriz: M(-37, 0, 24, Math.PI / 2), uv: 'caja'});
+  t.pieza('pizarra', extruirG('mas-rijks-c1', [[-35, 0], [35, 0], [0, 14]], 62, 0), {matriz: M(37, 0, 24, Math.PI / 2), uv: 'caja'});
+  t.pieza('pizarra', extruirG('mas-rijks-c2', [[-35, 0], [35, 0], [0, 8]], 18, 0), {matriz: M(0, 0, 14, Math.PI / 2), uv: 'caja'});
+  for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
+    t.pieza('ladrillo', cajaG(10, 10, 32), {matriz: M(sx * 62, sy * 33, 0), ao: 0.8});
+    t.pieza('pizarra', tornoG('mas-rijks-torre', [[7, 32], [6, 36], [3, 41], [0.3, 46]], 8), {matriz: M(sx * 62, sy * 33, 0, Math.PI / 8), pliegue: 0.3});
+    t.pieza('oro', cilG(0.12, 0.04, 2, 5), {matriz: M(sx * 62, sy * 33, 46)});
+  }
+  for (const x of [-18, 18]) t.pieza('ladrillo', cajaG(8, 12, 36), {matriz: M(x, -36, 0), ao: 0.8});
+  for (const x of [-18, 18]) t.pieza('pizarra', tornoG('mas-rijks-torre2', [[5.6, 36], [4.6, 40], [2, 45], [0.3, 49]], 8), {matriz: M(x, -36, 0, Math.PI / 8), pliegue: 0.3});
+  return normalizar(t.volcar(g), {tipo: 'monumento'});
+};
+
+// ── Palacio de Christiansborg (Copenhague) ────────────────────────────────────────
+// 1907-1928 (Thorvald Jørgensen), neobarroco danés de granito, sede del Parlamento, el Gobierno y el Tribunal Supremo (el tercer palacio en el sitio). Torre
+// de 106 m (Wikipedia: «106 m», la más alta de Copenhague) con una linterna de cobre verde y una corona dorada, y un cuerpo de ≈ 100 × 70 m
+// con un cuerpo central de pórtico y los salones. Incertidumbre: huella, alto del cuerpo (≈ 28 m), alturas de la linterna y de la corona, estimados de planos y fotos.
+const christiansborg = () => {
+  const g = new THREE.Group();
+  const t = new Taller({
+    granito: silleria('cbg-gran', '#B7B0A2', 22, 8, '#8F897C', [16, 24], 0.2, 0.9), cobre: std('#5E8E7D', 0.5, 0.3), oro: oro(), sombra: std('#3E382F', 0.85), claro: grano('cbg-claro', '#D8D2C3'),
+    losa: grano('cbg-losa', '#B9B3A2'), agua: agua(),
+  });
+  t.pieza('agua', cajaG(200, 150, 0.2), {matriz: M(0, 0, -1)});
+  t.pieza('losa', cajaG(150, 110, 0.8), {matriz: M(0, 0, -0.8)});
+  t.pieza('granito', cajaG(110, 36, 24), {matriz: M(0, 0, 0), ao: 0.78, rampa: 8});
+  t.pieza('granito', cajaG(36, 70, 24), {matriz: M(-36, 6, 0), ao: 0.8});
+  t.pieza('granito', cajaG(36, 70, 24), {matriz: M(36, 6, 0), ao: 0.8});
+  t.pieza('claro', cajaG(112, 38, 1.4), {matriz: M(0, 0, 24)});
+  t.pieza('cobre', loftG([anilloRect(-55, 55, -18, 18, 25.4, 4), anilloRect(-50, 50, -12, 12, 33, 4), anilloRect(-46, 46, -8, 8, 33.6, 4)], true, true), {uv: 'propia', pliegue: 0.2});
+  for (const s of [-1, 1]) t.pieza('cobre', loftG([anilloRect(s * 36 - 18, s * 36 + 18, -29, 41, 25.4, 4), anilloRect(s * 36 - 13, s * 36 + 13, -23, 35, 33, 4), anilloRect(s * 36 - 9, s * 36 + 9, -14, 26, 33.6, 4)], true, true), {uv: 'propia', pliegue: 0.2});
+  for (let i = 0; i < 14; i++) for (const s of [-1, 1]) t.pieza('sombra', vanoG('mas-cbg-v', 1.2, 4.4, 6, 0.3, 0), {matriz: M(-48 + i * 7.4, s * 18.05, 3), color: '#2A261F'});
+  // Torre central de 106 m: fuste, loggia, linterna con la corona de oro.
+  t.pieza('granito', cajaG(18, 18, 58), {matriz: M(0, 0, 24), ao: 0.85, rampa: 16});
+  for (let k = 0; k < 4; k++) t.pieza('sombra', vanoG('mas-cbg-t', 1.6, 6, 9, 0.4, 0), {matriz: M(Math.sin(k * Math.PI / 2) * 9.05, -Math.cos(k * Math.PI / 2) * 9.05, 66, k * Math.PI / 2), color: '#2A261F'});
+  t.pieza('claro', cajaG(20, 20, 1.4), {matriz: M(0, 0, 82)});
+  t.pieza('granito', cajaG(14, 14, 8), {matriz: M(0, 0, 83.4), ao: 0.9});
+  t.pieza('cobre', tornoG('mas-cbg-lint', [[8, 91.4], [8.6, 93], [6.4, 97], [3.4, 101], [1.6, 104], [0.6, 106]], 8), {matriz: M(0, 0, 0, Math.PI / 8), pliegue: 0.4});
+  t.pieza('oro', tornoG('mas-cbg-corona', [[1.2, 103], [1.6, 104.4], [1.4, 105.4], [0.7, 106.6]], 8), {pliegue: 0.4});
+  return normalizar(t.volcar(g), {tipo: 'monumento'});
+};
+
 export const MONUMENTOS_MAS_EUROPA: Record<string, {nombre: string; ciudad: string; metros: [number, number, number]; crear: () => THREE.Group}> = {
   'santa-sofia-kiev': {nombre: 'Catedral de Santa Sofía', ciudad: 'Kiev', metros: [130, 70, 76], crear: nueva(santaSofiaKiev)},
   'madre-patria': {nombre: 'Monumento Madre Patria', ciudad: 'Kiev', metros: [110, 90, 103], crear: nueva(madrePatria)},
@@ -889,6 +955,8 @@ export const MONUMENTOS_MAS_EUROPA: Record<string, {nombre: string; ciudad: stri
   'torre-belem': {nombre: 'Torre de Belém', ciudad: 'Lisboa', metros: [70, 60, 43], crear: nueva(torreBelem)},
   'cristo-rei': {nombre: 'Cristo Rei', ciudad: 'Lisboa', metros: [80, 80, 119], crear: nueva(cristoRei)},
   'ayuntamiento-estocolmo': {nombre: 'Ayuntamiento de Estocolmo', ciudad: 'Estocolmo', metros: [170, 133, 106], crear: nueva(ayuntamientoEstocolmo)},
+  rijksmuseum: {nombre: 'Rijksmuseum', ciudad: 'Ámsterdam', metros: [170, 140, 50], crear: nueva(rijksmuseum)},
+  christiansborg: {nombre: 'Palacio de Christiansborg', ciudad: 'Copenhague', metros: [200, 150, 107], crear: nueva(christiansborg)},
   'catedral-helsinki': {nombre: 'Catedral de Helsinki', ciudad: 'Helsinki', metros: [130, 130, 60], crear: nueva(catedralHelsinki)},
   'puente-carlos': {nombre: 'Puente de Carlos', ciudad: 'Praga', metros: [580, 90, 52], crear: nueva(puenteCarlos)},
 };

@@ -97,17 +97,18 @@ const fila = (claves: string[], paso = 1.75, y = 0) => claves.map((clave, i) => 
 if (vista === 'catalogo' || REGIONES[vista]) {
   rotulos = true;
   // Las más altas detrás y las más bajas delante (así no se tapan); dentro de cada fila, en el orden del catálogo.
-  const n = Math.max(6, Math.ceil(CLAVES.length / Math.ceil(CLAVES.length / 9)));
+  const filas = CLAVES.length > 14 ? 3 : 2;
+  const n = Math.ceil(CLAVES.length / filas);
   const alto = (k: string) => MONUMENTOS_AA[k].metros[2];
   const orden = [...CLAVES].sort((p, q) => alto(q) - alto(p));
   sitios = [];
   for (let f = 0; f < Math.ceil(orden.length / n); f++) {
     const filaK = CLAVES.filter((k) => orden.slice(f * n, f * n + n).includes(k));
-    filaK.forEach((clave, c) => sitios.push({clave, x: (c - (filaK.length - 1) / 2) * 2.1, y: 3.3 - f * 3.3}));
+    filaK.forEach((clave, c) => sitios.push({clave, x: (c - (filaK.length - 1) / 2) * 2.7, y: 3.6 - f * 3.6}));
   }
   az = -90;
   el = 24;
-  ajuste = 1;
+  ajuste = 1.12;
 } else if (vista === 'escala') {
   auto = false;
   sitios = fila([...CLAVES].sort((p, q) => MONUMENTOS_AA[q].metros[2] - MONUMENTOS_AA[p].metros[2]), 0.5);
@@ -131,6 +132,7 @@ const escalaAuto = (m: number[]) => {
   const mayor = Math.max(x, y, z);
   return Math.min(1.3 / (Math.max(x, y) / mayor), 1.75 / (z / mayor));
 };
+(window as unknown as {errores: string[]}).errores = [];
 const informe: Record<string, {triangulos: number; mallas: number; metros: number[]; declarados: number[]; ms: number; origen?: number[]}> = {};
 const piezas: {div?: HTMLDivElement; pieza: THREE.Object3D; s: Sitio}[] = [];
 const caja = new THREE.Box3();
@@ -138,7 +140,15 @@ const mayorReal = auto ? 1 : Math.max(...sitios.map((s) => Math.max(...MONUMENTO
 for (const s of sitios) {
   const def = MONUMENTOS_AA[s.clave];
   const t0 = performance.now();
-  const pieza = def.crear();
+  let pieza: THREE.Group;
+  try {
+    pieza = def.crear();
+  } catch (e) {
+    // Una pieza rota no debe dejar la página colgada: se anota y se sigue con las demás.
+    console.error(`[${s.clave}] ${(e as Error).message}`);
+    (window as unknown as {errores: string[]}).errores.push(`${s.clave}: ${(e as Error).message}`);
+    continue;
+  }
   const ms = performance.now() - t0;
   const m = pieza.userData.metros as number[];
   const esc = (s.esc ?? 1) * (auto ? escalaAuto(m) : Math.max(...m) / mayorReal);

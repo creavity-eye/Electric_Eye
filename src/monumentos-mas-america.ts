@@ -488,6 +488,27 @@ const skyTower = () => {
   return normalizar(t.volcar(g), {tipo: 'torre'});
 };
 
+// ── Torre Colpatria (Bogotá) ──────────────────────────────────────────────────────
+// 1979 (Obregón & Valenzuela). 196 m, 48 plantas (CTBUH), la torre más alta de Colombia hasta 2016; prisma esbelto de hormigón y vidrio de planta rectangular
+// (≈ 40 × 25 m) con un remate de linterna de cristal y la antena de ≈ 20 m que se ilumina de noche. Incertidumbre: planta, escalones del coronamiento y altura de la
+// linterna, estimados de fotos; la posición es la del catálogo de ciudades, ±120 m.
+const torreColpatria = () => {
+  const g = new THREE.Group();
+  const t = new Taller({
+    vidrio: vidrio({clave: 'colp', cols: 12, filas: 12, modU: 1.4, modV: 3.4, cielo: '#A8B3B9', suelo: '#3A4852', montante: '#B9BFC3', gm: 0.04, brillo: 0.6}),
+    horm: grano('colp-horm', '#C7C2B6', 'rgba(70,65,55,A)', [8, 8], 0.7), podio: grano('colp-pod', '#B2AB9B'), antena: acero('#C9CED3', 0.3), baliza: luz('#FF2A1A', 3), luz: luz('#FFE7A8', 1.2),
+  });
+  t.pieza('podio', cajaG(80, 60, 10), {ao: 0.85});
+  t.pieza('vidrio', cajaG(40, 24, 176), {matriz: M(0, 0, 10), uv: 'caja', ao: 0.85, rampa: 16});
+  for (const sx of [-1, 1]) t.pieza('horm', cajaG(4, 25, 176), {matriz: M(sx * 20, 0, 10), ao: 0.85});
+  t.pieza('horm', cajaG(42, 26, 2), {matriz: M(0, 0, 186)});
+  t.pieza('luz', cajaG(30, 18, 5), {matriz: M(0, 0, 188), uv: 'caja'});
+  t.pieza('horm', cajaG(24, 14, 1.6), {matriz: M(0, 0, 193)});
+  t.pieza('antena', cilG(1.2, 0.2, 20, 8), {matriz: M(0, 0, 194.6)});
+  t.pieza('baliza', esferaG(0.6, 8, 6), {matriz: M(0, 0, 215)});
+  return normalizar(t.volcar(g), {tipo: 'rascacielos'});
+};
+
 export const MONUMENTOS_MAS_AMERICA: Record<string, {nombre: string; ciudad: string; metros: [number, number, number]; crear: () => THREE.Group}> = {
   'letrero-hollywood': {nombre: 'Letrero de Hollywood', ciudad: 'Los Ángeles', metros: [160, 48, 23], crear: nueva(letreroHollywood)},
   'us-bank-tower': {nombre: 'U.S. Bank Tower', ciudad: 'Los Ángeles', metros: [80, 80, 317], crear: nueva(usBankTower)},
@@ -495,6 +516,7 @@ export const MONUMENTOS_MAS_AMERICA: Record<string, {nombre: string; ciudad: str
   'canada-place': {nombre: 'Canada Place', ciudad: 'Vancouver', metros: [480, 140, 93], crear: nueva(canadaPlace)},
   'capitolio-habana': {nombre: 'Capitolio de La Habana', ciudad: 'La Habana', metros: [230, 150, 92], crear: nueva(capitolioHabana)},
   'huaca-pucllana': {nombre: 'Huaca Pucllana', ciudad: 'Lima', metros: [220, 166, 25], crear: nueva(huacaPucllana)},
+  'torre-colpatria': {nombre: 'Torre Colpatria', ciudad: 'Bogotá', metros: [80, 60, 215], crear: nueva(torreColpatria)},
   'torres-parque-central': {nombre: 'Torres de Parque Central', ciudad: 'Caracas', metros: [250, 120, 228], crear: nueva(torresParqueCentral)},
   'gran-torre-santiago': {nombre: 'Gran Torre Santiago', ciudad: 'Santiago', metros: [160, 120, 302], crear: nueva(granTorreSantiago)},
   masp: {nombre: 'MASP', ciudad: 'São Paulo', metros: [110, 80, 16], crear: nueva(masp)},

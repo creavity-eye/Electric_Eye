@@ -30,6 +30,8 @@ try {
     await pagina.goto(`http://localhost:${puerto}/scripts/monumentos-mas/index.html?${q}`, {waitUntil: 'commit', timeout: 600000});
     await pagina.waitForFunction(() => window.listo === true, null, {timeout: 600000});
     const informe = await pagina.evaluate(() => window.informe);
+    const errores = await pagina.evaluate(() => window.errores);
+    if (errores.length) console.log(`ERRORES en ${v}: ${errores.join(' | ')}`);
     // Acumula el informe de todas las vistas en .tmp/informe-mas.json (medidas y origen de cada pieza).
     mkdirSync(join(raiz, '.tmp'), {recursive: true});
     const acumulado = (() => { try { return JSON.parse(readFileSync(join(raiz, '.tmp', 'informe-mas.json'), 'utf8')); } catch { return {}; } })();
