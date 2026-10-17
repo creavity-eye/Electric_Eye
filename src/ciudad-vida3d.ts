@@ -775,7 +775,7 @@ void main() {
     if (uv.x < 0. || uv.y < 0. || uv.x > 1. || uv.y > 1.) break;
     vec4 a = texture2D(uAlturas, uv);
     float hb = a.r * 255.;
-    if (uNoche > .5 && Q.z > 4. && Q.z < 11.) luces = max(luces, a.b);
+    if (uNoche > .5 && Q.z > 6.6 && Q.z < 8.4) luces = max(luces, a.b * a.b);
     if (Q.z < hb) {
       vec3 f = mix(uFachadaA, uFachadaB, a.g) * (.55 + .45 * clamp(Q.z / max(hb, 1.), 0., 1.));
       if (uNoche > .5) {
@@ -793,7 +793,7 @@ void main() {
   vec3 fondo = uFondo * (.9 + .2 * fbm(vW + 7.1, 60.));
   vec3 col = mix(fondo, refl, clamp(.42 + fres * 1.2, 0., .95));
   // De noche, la farola reflejada: una estela que el oleaje rompe (sale de la misma marcha del rayo).
-  col += uNoche > .5 ? vec3(1., .66, .32) * luces * (.35 + fres) * .9 : vec3(1., .97, .9) * pow(max(dot(R, uSol), 0.), 220.) * 1.6;
+  col += uNoche > .5 ? vec3(1., .66, .32) * luces * (.2 + fres) * .8 : vec3(1., .97, .9) * pow(max(dot(R, uSol), 0.), 220.) * 1.6;
   // Espuma y brillos finos entre las olas.
   col += vec3(.06) * smoothstep(.55, .9, h0 * .5 + .5) * (1. - uNoche) * (1. / (1. + dist / 600.));
   gl_FragColor = vec4(col, alfaZona(vL));
