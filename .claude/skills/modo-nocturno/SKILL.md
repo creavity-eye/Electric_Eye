@@ -57,7 +57,7 @@ una lista de «pendientes que el revisor ya detecta».
      continuará desde el worktree o desde `wip/<rama>`. Si los créditos siguen agotados, no hagas nada más y espera al
      siguiente despertar.
    - **Agente terminado con informe:** pasa a «Fusionar».
-4. **Fusionar** (una rama cada vez, en el orden de la cola, en `/home/user/mapas-multimedia` sobre `main` al día):
+4. **Fusionar SIEMPRE con `bash scripts/noche/fusionar.sh <rama> "<mensaje>"`** (merge, catálogo y tabla regenerados, puerta de calidad, rechazo de enlaces simbólicos versionados como node_modules, commit del dist y push; si algo falla deshace y no sube nada). Pasos que automatiza: (una rama cada vez, en el orden de la cola, en `/home/user/mapas-multimedia` sobre `main` al día):
    1. `git merge --no-edit <rama>`. Ante conflictos, resolverlos conservando las dos partes; en `src/catalogo3d.ts` /
       `FAMILIAS`, añadir todas las líneas.
    2. `node scripts/noche/verificar.mjs`. Si falla: corregirlo tú mismo si es pequeño. Si no, devuelve el encargo al

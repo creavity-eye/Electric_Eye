@@ -24,6 +24,7 @@ import {
 } from './efectos-ataque';
 import {ALTO_MESA, ALTO_STARSHIP, ALTO_SUPER_HEAVY, MOTORES_SUPER_HEAVY, pilaStarship, torreLanzamiento} from './modelos-nuevos';
 import type {LonLat} from './proyecto';
+import {OPTIMIZAR_3D, optimizarPieza} from './optimizar3d';
 
 // ── Fases y reloj ───────────────────────────────────────────────────────────────
 
@@ -972,6 +973,8 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
   let brazos: THREE.Object3D[] = [];
   if (torreSi) {
     torre = torreLanzamiento();
+    // Una llamada de dibujo por material (src/optimizar3d.ts); los palillos (userData.lado) siguen siendo pivotes.
+    if (OPTIMIZAR_3D) optimizarPieza(torre, {lod: false});
     torre.rotation.z = Math.PI; // al oeste de la pila: el cohete sube hacia el mar
     brazos = (torre.userData.brazos as THREE.Object3D[]) ?? [];
     grupo.add(torre);
@@ -982,6 +985,7 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
   const booster = pila.userData.booster as THREE.Group;
   const nave = pila.userData.nave as THREE.Group;
   pila.remove(booster, nave);
+  if (OPTIMIZAR_3D) for (const v of [booster, nave]) optimizarPieza(v, {lod: false});
   nave.position.set(0, 0, 0);
   grupo.add(booster, nave);
   const pBooster = columna();

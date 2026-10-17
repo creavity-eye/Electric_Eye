@@ -12,6 +12,7 @@ import {REALES, TAMANO_RELATIVO} from './modelos-reales';
 import {NUEVOS, TAMANO_NUEVOS} from './modelos-nuevos';
 import {catalogo3d, piezaPorClave, resolverPieza, SINONIMOS_LEGADO as SINONIMOS} from './catalogo3d';
 import {animarEstela, crearEstela, crearSombra, POS_SOL, ponerSombra, siluetaSombra, SOL_AZIMUT} from './estelas';
+import {fijarDetalle as fijarDetalleLod, mallasLod, OPTIMIZAR_3D, optimizarPieza, partesCitadas} from './optimizar3d';
 
 export type Modelo3d = {
   /** Nombre del modelo (tanque, barco, avion, dron, dron-ala, shahed, enjambre, misil, helicoptero, submarino). */
@@ -345,44 +346,79 @@ const CONSTRUCTORES: Record<string, (m: Mats, d?: Modelo3d) => THREE.Group> = {
   },
 };
 
-// Las unidades usan los modelos con proporciones reales (src/modelos-reales.ts); las fichas y peanas, los de arriba.
-for (const [nombre, f] of Object.entries(REALES)) CONSTRUCTORES[nombre] = (m, d) => f({bando: d?.color ?? '#C74227'});
-// Piezas nuevas (src/modelos-nuevos.ts): Starship, Super Heavy, torre, lanzador y radar de la Cúpula de Hierro, Tamir.
-for (const [nombre, f] of Object.entries(NUEVOS)) CONSTRUCTORES[nombre] = () => f();
-// Todo el catálogo 3D (src/catalogo3d.ts): arsenal por país (con la pintura de d.pais), monumentos y piezas civiles.
-// Cada pieza se construye una vez por país y color (plantilla) y las copias la clonan con materiales propios (la capa
-// funde cada copia cambiando la opacidad de los suyos); geometrías y texturas se comparten.
+// Cada pieza (salvo fichas y peanas, que llevan su cara) se construye una vez por país o color (plantilla), se funde por
+// material con su detalle lejano (src/optimizar3d.ts) y las copias la clonan: comparten geometrías, materiales y
+// texturas, sin duplicar ningún búfer. La capa solo da materiales propios a una copia cuando la funde (ver
+// Capa3d.privatizar). Con ?r3d=0 en la dirección, como antes: sin plantilla ni fusión (para medir el antes y el después).
 const plantillas = new Map<string, THREE.Group>();
+/** Copia de la plantilla: geometrías y materiales compartidos (sin optimización, materiales propios como antes). */
 const clonar = (g: THREE.Group) => {
   const c = g.clone(true);
-  c.traverse((o) => {
-    const m = o as THREE.Mesh;
-    if (m.material) m.material = Array.isArray(m.material) ? m.material.map((x) => x.clone()) : m.material.clone();
-  });
+  if (!OPTIMIZAR_3D) {
+    c.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (m.material) m.material = Array.isArray(m.material) ? m.material.map((x) => x.clone()) : m.material.clone();
+    });
+  }
   return c;
 };
-for (const p of catalogo3d()) {
-  if (CONSTRUCTORES[p.clave]) continue;
-  CONSTRUCTORES[p.clave] = (_m, d) => {
-    const k = `${p.clave}|${p.pintura ? (d?.pais ?? '') : ''}`;
-    let g = plantillas.get(k);
-    if (!g) {
-      g = p.crear(d?.pais || undefined, d?.color);
-      plantillas.set(k, g);
-    }
-    return clonar(g);
+const plantilla = (k: string, crear: () => THREE.Group) => {
+  let g = plantillas.get(k);
+  if (!g) {
+    g = crear();
+    if (OPTIMIZAR_3D) optimizarPieza(g);
+    plantillas.set(k, g);
+  }
+  // El userData de la raíz va aparte: clone() lo pasaría por JSON (los Vector3 de boca y dirección del lanzador
+  // saldrían planos y las partes citadas, la torre de Starship y sus palillos, se serializarían enteras). Se copia por
+  // referencia y lo que apunta a partes de la plantilla pasa a apuntar a las de la copia (mismo orden de recorrido).
+  const u = g.userData;
+  g.userData = {};
+  const c = clonar(g);
+  g.userData = u;
+  const citadas = partesCitadas(u);
+  if (!citadas.size) c.userData = {...u};
+  else {
+    const a: THREE.Object3D[] = [], b: THREE.Object3D[] = [];
+    g.traverse((x) => a.push(x));
+    c.traverse((x) => b.push(x));
+    const par = new Map(a.map((x, i) => [x, b[i]]));
+    const de = (x: unknown) => ((x as THREE.Object3D)?.isObject3D ? par.get(x as THREE.Object3D) ?? x : x);
+    c.userData = Object.fromEntries(Object.entries(u).map(([k2, v]) => [k2, Array.isArray(v) ? v.map(de) : de(v)]));
+  }
+  return c;
+};
+// Las unidades usan los modelos con proporciones reales (src/modelos-reales.ts); las fichas y peanas, los de arriba.
+for (const [nombre, f] of Object.entries(REALES)) {
+  CONSTRUCTORES[nombre] = (m, d) => {
+    const bando = d?.color ?? '#C74227';
+    return OPTIMIZAR_3D ? plantilla(`${nombre}|${bando}`, () => f({bando})) : f({bando});
   };
 }
-CONSTRUCTORES.enjambre = (_m, d) => {
+// Piezas nuevas (src/modelos-nuevos.ts): Starship, Super Heavy, torre, lanzador y radar de la Cúpula de Hierro, Tamir.
+for (const [nombre, f] of Object.entries(NUEVOS)) CONSTRUCTORES[nombre] = () => (OPTIMIZAR_3D ? plantilla(nombre, () => f()) : f());
+// Todo el catálogo 3D (src/catalogo3d.ts): arsenal por país (con la pintura de d.pais), monumentos y piezas civiles.
+for (const p of catalogo3d()) {
+  if (CONSTRUCTORES[p.clave]) continue;
+  CONSTRUCTORES[p.clave] = (_m, d) => plantilla(`${p.clave}|${p.pintura ? (d?.pais ?? '') : ''}`, () => p.crear(d?.pais || undefined, d?.color));
+}
+const enjambre = (bando: string) => {
   const g = new THREE.Group();
   for (const [x, y] of [[0, 0.3], [-0.3, 0.05], [0.3, 0.05], [-0.15, -0.25], [0.15, -0.25]]) {
-    const s = REALES.shahed({bando: d?.color ?? '#C74227'});
+    const s = REALES.shahed({bando});
     s.scale.setScalar(0.42);
     s.position.set(x, y, (x * 7 + y * 3) % 0.08);
     g.add(s);
   }
   return g;
 };
+CONSTRUCTORES.enjambre = (_m, d) => {
+  const bando = d?.color ?? '#C74227';
+  return OPTIMIZAR_3D ? plantilla(`enjambre|${bando}`, () => enjambre(bando)) : enjambre(bando);
+};
+
+/** Pone una pieza (de crearPieza o de la capa) en su detalle lejano o en el completo; sin detalle lejano, no hace nada. */
+export const fijarDetalle = fijarDetalleLod;
 
 /**
  * Pieza 3D suelta por nombre (clave, nombre o sinónimo del catálogo), con la pintura de `pais` y el color del bando:
@@ -567,7 +603,23 @@ export const fueraDeTonos = (o: THREE.Object3D) => o.traverse((x) => {
 });
 
 type Instancia = {raiz: THREE.Object3D; giro: THREE.Object3D; modelo: THREE.Object3D; mats: THREE.Material[]; sombra: THREE.Mesh;
-  estela: THREE.Mesh | null; contacto: THREE.Mesh | null; marca: THREE.Group | null};
+  estela: THREE.Mesh | null; contacto: THREE.Mesh | null; marca: THREE.Group | null;
+  /** Materiales de la pieza compartidos con las demás copias (hasta que se funde: ver privatizar). */
+  compartidos: boolean;
+  /** Mallas de cada nivel de detalle (vacías si la pieza no tiene detalle lejano) y el nivel puesto. */
+  lod: {alto: THREE.Object3D[]; bajo: THREE.Object3D[]}; lejos: boolean | null};
+
+/**
+ * Nivel de detalle por tamaño en pantalla, con histéresis: por debajo de LOD_LEJOS_PX píxeles (largo de la pieza en el
+ * búfer de dibujo) pasa al detalle lejano y no vuelve al completo hasta superar LOD_CERCA_PX. A esos tamaños lo que
+ * quita el detalle lejano (tornillería, remaches, la curvatura fina de ruedas y tubos) mide menos de 2 píxeles: el
+ * cambio no se ve. Las piezas del mapa miden 50–200 px (a escala de país, siempre en el lejano); los primeros planos
+ * del catálogo y de la misión, cientos: completo. La decisión solo cambia al cruzar el umbral contrario, así que dentro
+ * de un plano no oscila; en el vídeo los fotogramas se pintan en orden (vista previa y render dan lo mismo) y la primera
+ * vez se decide por el punto medio.
+ */
+const LOD_LEJOS_PX = 180;
+const LOD_CERCA_PX = 230;
 
 class Capa3d implements CustomLayerInterface {
   id = 'mm-3d';
@@ -668,13 +720,61 @@ class Capa3d implements CustomLayerInterface {
       const mm = (o as THREE.Mesh).material;
       if (mm) for (const x of Array.isArray(mm) ? mm : [mm]) if (!mats.includes(x) && !x.userData.propio) mats.push(x);
     });
-    i = {raiz, giro, modelo, mats, sombra, estela, contacto, marca};
+    const compartidos = OPTIMIZAR_3D && !externo && !pieza && Boolean(modelo.userData.optimizada);
+    i = {raiz, giro, modelo, mats, sombra, estela, contacto, marca, compartidos, lod: mallasLod(modelo), lejos: null};
     this.escena.add(raiz);
     lista[n] = i;
     return i;
   }
 
-  render(_gl: WebGLRenderingContext | WebGL2RenderingContext, opciones: {defaultProjectionData: {mainMatrix: ArrayLike<number>}}) {
+  /**
+   * Da materiales propios a una copia que comparte los de su plantilla (para fundirla sin tocar a las demás). Solo hace
+   * falta al cambiar su opacidad: con todas opacas, las copias iguales comparten material (menos cambios de estado).
+   */
+  private privatizar(i: Instancia) {
+    const nuevos = new Map<THREE.Material, THREE.Material>();
+    const propio = (x: THREE.Material) => {
+      if (x.userData.propio) return x;
+      let n = nuevos.get(x);
+      if (!n) {
+        n = x.clone();
+        // La opacidad de fábrica (la capa la guarda la primera vez que la toca).
+        if (x.userData.op !== undefined) n.opacity = x.userData.op as number;
+        nuevos.set(x, n);
+      }
+      return n;
+    };
+    i.modelo.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (m.material) m.material = Array.isArray(m.material) ? m.material.map(propio) : propio(m.material);
+    });
+    i.mats = i.mats.map((x) => nuevos.get(x) ?? x);
+    i.compartidos = false;
+  }
+
+  /** Nivel de detalle de una pieza según su largo en píxeles (ver LOD_LEJOS_PX). */
+  private detalle(i: Instancia, largo: number, ancho: number, alto: number) {
+    if (!i.lod.bajo.length) return;
+    const p = i.raiz.position;
+    const z = i.giro.position.z * largo;
+    const v = new THREE.Vector4();
+    const m = this.camara.projectionMatrix;
+    const pantalla = (x: number, y: number) => {
+      v.set(x, y, z, 1).applyMatrix4(m);
+      return [(v.x / v.w) * ancho * 0.5, (v.y / v.w) * alto * 0.5];
+    };
+    const [x0, y0] = pantalla(p.x, p.y);
+    const [x1, y1] = pantalla(p.x + largo, p.y);
+    const [x2, y2] = pantalla(p.x, p.y + largo);
+    const px = Math.max(Math.hypot(x1 - x0, y1 - y0), Math.hypot(x2 - x0, y2 - y0));
+    const lejos = i.lejos === null ? px < (LOD_LEJOS_PX + LOD_CERCA_PX) / 2 : i.lejos ? px < LOD_CERCA_PX : px < LOD_LEJOS_PX;
+    if (lejos === i.lejos) return;
+    i.lejos = lejos;
+    for (const x of i.lod.alto) x.visible = !lejos;
+    for (const x of i.lod.bajo) x.visible = lejos;
+  }
+
+  render(gl: WebGLRenderingContext | WebGL2RenderingContext, opciones: {defaultProjectionData: {mainMatrix: ArrayLike<number>}}) {
     for (const lista of this.cache.values()) for (const i of lista) i.raiz.visible = false;
     const visibles = this.datos.filter((d) => d.op > 0.01);
     if (!visibles.length) return;
@@ -753,6 +853,8 @@ class Capa3d implements CustomLayerInterface {
         piezaPorClave(d.modelo)?.animar?.(i.modelo, this.tiempo);
         if (i.estela) i.estela.visible = (d.velocidad ?? 0) > 0;
       }
+      if (i.compartidos && d.op < 0.99) this.privatizar(i);
+      if (!pieza) this.detalle(i, largo, gl.drawingBufferWidth, gl.drawingBufferHeight);
       for (const x of i.mats) {
         const base = (x.userData.op ??= x.opacity) as number;
         x.transparent = d.op < 0.99 || base < 1;
