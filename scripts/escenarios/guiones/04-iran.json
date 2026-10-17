@@ -29,7 +29,7 @@
     "hasta": 6,
     "tipo": "establecer",
     "cuenta": "Irán, el país.",
-    "locucion": "Irán: unos noventa millones de habitantes entre dos mares.",
+    "locucion": "Irán: unos ochenta y nueve millones de habitantes entre dos mares.",
     "camara": {
      "centro": [
       53.5,
@@ -260,7 +260,7 @@
     "hasta": 6,
     "tipo": "establecer",
     "cuenta": "Irán, el país.",
-    "locucion": "Irán: unos noventa millones de habitantes entre dos mares.",
+    "locucion": "Irán: unos ochenta y nueve millones de habitantes entre dos mares.",
     "camara": {
      "centro": [
       53,
@@ -488,7 +488,6 @@
   "Coordenadas de Isfahán (Centro de Tecnología Nuclear): aproximadas (±10 km). Natanz y Fordo, ±3 km.",
   "EIA: unos 20 millones de barriles diarios por Ormuz en 2024, en torno a una quinta parte del consumo mundial de líquidos petrolíferos («Amid regional conflict, the Strait of Hormuz remains critical», EIA, junio de 2025).",
   "Junio de 2025: Israel ataca desde el 13; EE. UU., el 22 (Fordo, Natanz, Isfahán); Irán contra Al Udeid el 23; alto el fuego el 24.",
-  "Población de Irán «unos noventa millones» (locución): estimación de 2024–2025, confirmar con la del año.",
   "Rutas de ataque y posición de los buques: esquemáticas."
  ],
  "datos_que_faltan": [
@@ -506,6 +505,10 @@
   {
    "dato": "Ormuz ≈ 20 % del consumo mundial de petróleo (2024)",
    "fuente": "U.S. Energy Information Administration"
+  },
+  {
+   "dato": "Población de Irán: 89 177 357 (est. 2025)",
+   "fuente": "CIA World Factbook (dominio público), https://www.cia.gov/the-world-factbook/countries/iran/"
   }
  ]
 }

@@ -649,6 +649,7 @@ export const completar = async (e, ctx = {p: {camara: [], estilo: 'atlas'}, avis
       const filtro = {
         ...(f.paises?.length ? {paises: f.paises.map((q) => resolverIso(q).iso)} : {}),
         ...(cats ? {categorias: cats.categorias} : {}),
+        ...(f.operadores?.length ? {operadores: f.operadores.map((q) => isoDe(q))} : {}),
         ...(Array.isArray(f.caja) && f.caja.length === 4 ? {caja: f.caja.map(Number)} : {}),
         ...(f.minimo != null ? {minimo: Number(f.minimo)} : {}),
         ...(f.maximo != null ? {maximo: Math.max(1, Math.round(Number(f.maximo)))} : {}),
@@ -696,13 +697,24 @@ export const completar = async (e, ctx = {p: {camara: [], estilo: 'atlas'}, avis
       // Vuelo por defecto: más largo cuanto más lejos (un Qassam a 20 km, ~5 s; un balístico a 1.500 km, ~12 s). La misión
       // de Starship dura hasta el final de su última fase.
       const mision = modo === 'lanzamiento' ? planMision(e.fases) : null;
-      const duracion = e.duracion ?? (mision ? mision.fin : modo === 'impacto' ? 2 : Math.min(14, Math.max(4, 3 + km / 150)));
+      // Combate urbano (ciudad: true): el vuelo es solo la aproximación final sobre la ciudad (unos 7 s).
+      const urbano = e.ciudad === true || e.urbano === true;
+      const duracion = e.duracion ?? (mision ? mision.fin : modo === 'impacto' ? 2 : urbano ? 7 : Math.min(14, Math.max(4, 3 + km / 150)));
+      if (urbano && modo === 'lanzamiento') throw new Error('ciudad: true no vale con lanzamiento (el combate urbano es de misiles: balistico, crucero, interceptado, impacto o cupula).');
+      if (urbano && !ctx.p?.opciones?.ciudad3d) {
+        ctx.avisos.push('Combate urbano: la ciudad 3D está apagada en las opciones del proyecto; se verán fuego y humo pero no el daño en los edificios (activa «ciudad3d» o usa un estilo con ciudad).');
+      }
+      const sistema = limpiar(String(e.sistema ?? 'cupula')).replace(/[^a-z]/g, '');
+      if (urbano && modo === 'cupula' && !['cupula', 'patriot'].includes(sistema)) throw new Error('sistema: cupula (Cúpula de Hierro) o patriot (Patriot PAC-3).');
       return {...base, tipo: 'ataque', nombre: e.nombre ?? (mision ? 'Misión Starship' : `Ataque (${modo})`), modo, origen, destino: dest,
         color: color(e.color ?? e.bando, BANDOS.bloque), duracion, tamano: e.tamano ?? 1, fundido: e.fundido ?? 0.5,
         ...(e.apogeoKm != null ? {apogeoKm: Number(e.apogeoKm)} : {}),
         ...(Array.isArray(e.paso) ? {paso: e.paso.map((q) => punto(q))} : {}),
         ...(e.defensa ? {defensa: punto(e.defensa)} : {}),
         ...(modo === 'cupula' ? {cantidad: Math.min(12, Math.max(1, Math.round(e.cantidad ?? 6)))} : {}),
+        ...(urbano ? {ciudad: true, ...(e.radio != null ? {radio: Math.min(200, Math.max(6, Number(e.radio)))} : {}),
+          ...(e.viento != null ? {viento: ((Number(e.viento) % 360) + 360) % 360} : {}),
+          ...(modo === 'cupula' ? {sistema} : {})} : {}),
         ...(mision ? {fases: mision.fases, regreso: e.regreso === 'amerizaje' ? 'amerizaje' : 'torre',
           telemetria: e.telemetria !== false, hitos: e.hitos !== false} : {}),
         ...(e.modelo && !mision ? proyectilDe(e, modo, ctx) : {})};
@@ -766,6 +778,13 @@ const elemento = z.object({
 }).passthrough().describe('Elemento. Campos según tipo (ver guia_de_direccion). Lugares por nombre ("lugar") o [lon, lat] ("en"). ' +
   'ataque: modo balistico|crucero|interceptado|impacto|lanzamiento|cupula, origen y destino ([lon, lat] o lugar), color/bando ' +
   'del que dispara, duracion (s de vuelo), opcionales apogeoKm, paso (crucero), defensa (interceptado, cupula), cantidad (cupula). ' +
+  'Combate urbano («impacto en Kiev con un Iskander»): ciudad true en balistico, crucero, interceptado, impacto o cupula, con el ' +
+  'plano a escala de calle (zoom 15,5–17, ciudad 3D activa): medidas reales en metros (el vuelo es solo la aproximación final, ' +
+  'duracion ~7 s), el impacto se ajusta al edificio más cercano al destino (hueco en la fachada, hollín, incendio que de noche ' +
+  'ilumina las fachadas), onda de choque, escombros y humo persistente que deriva con el viento (viento: grados desde el norte ' +
+  'hacia donde sopla, 70 por defecto; radio: m de la explosión, 28 por defecto). Con modo cupula + ciudad es una salva de ' +
+  'cantidad cohetes contra una batería (defensa) con varias intercepciones casi simultáneas y estelas cruzadas, y sistema ' +
+  '"cupula" (Cúpula de Hierro, por defecto) o "patriot" (Patriot PAC-3); uno de cada cinco cae sobre la ciudad. ' +
   'lanzamiento (misión de Starship completa, o ataque con modo lanzamiento): modelo "starship", origen (plataforma; Starbase ' +
   '[-97.157, 25.997]), destino opcional (sólo el rumbo de salida; por defecto ~97°, el de los vuelos de prueba), desde, ' +
   'fases (por defecto todas: despegue, maxq, separacion, regreso, orbita, reingreso, amerizaje; cada una puede ser {fase, en} ' +
@@ -1289,7 +1308,7 @@ servidor.registerTool('listar_capas', {
     'del grupo conflicto («disputados») y devuelve la categoría exacta para el filtro, la nota (quién administra y quién reclama), ' +
     'el área en km² medida sobre el polígono (cifra verificable) y su caja. Búscalo SIEMPRE antes de decir que un ' +
     'territorio en disputa no está.',
-  inputSchema: {grupo: z.enum(['agua', 'poblacion', 'economia', 'naturaleza', 'clima', 'conflicto', 'infraestructura']).optional(),
+  inputSchema: {grupo: z.enum(['agua', 'poblacion', 'economia', 'naturaleza', 'clima', 'conflicto', 'infraestructura', 'defensa']).optional(),
     buscar: z.string().optional().describe('territorio o país (español o inglés) que buscar dentro de las capas')},
 }, async ({grupo, buscar: consulta}) => {
   const cat = catalogoCapas().filter((c) => !grupo || c.grupo === grupo);
@@ -1355,14 +1374,17 @@ servidor.registerTool('anadir_capa', {
     'Territorios en disputa (capa «disputados»): filtro categorias acepta la categoría, el nombre en español o inglés o el ' +
     'país que lo reclama o administra («Belice», «Guatemala» → «Belize», «Sapodilla Cayes»); con estilo {trama: true}. Para ' +
     'un reclamo es esto (o el país entero con trama), nunca una zona circular. ' +
+    'Bases militares (capa «bases-militares», Wikidata CC0): zona o filtro.caja, filtro.operadores ["EE. UU."], categorias ' +
+    '(aerea|naval|misiles|terrestre|general); icono por tipo y bandera del operador; antes busca con buscar_bases. ' +
     'Cables submarinos, oleoductos, gasoductos y estrechos (infraestructura): usa «zona» (p. ej. "mar rojo") o filtro.caja; los ductos ' +
-    'enseñan solo los «principal» salvo que pidas categorias ["red"]; los cables son de uso NO comercial (CC BY-NC-SA) y de abril de 2022. ' +
+    'enseñan solo los «principal» salvo que pidas categorias ["red"]; los cables son de OpenStreetMap (ODbL) y su cobertura es parcial. ' +
     'Color: hex o bando; vacío = el sobrio de su tipo.',
   inputSchema: {
     capa: z.string().describe('id del catálogo'), nombre: z.string().optional(), color: z.string().optional(),
     zona: z.string().optional().describe('atajo de filtro.caja con una zona por nombre: «mar rojo», «golfo pérsico», «mediterráneo», «mar de china meridional»… (buscar_infraestructura({tipo, zona: "lista"}) las da todas)'),
     opacidad: z.number().min(0).max(1).optional(), como: z.enum(['lineas', 'areas', 'puntos', 'flujos', 'calor']).optional(),
     filtro: z.object({paises: z.array(z.string()).optional(), categorias: z.array(z.string()).optional(),
+      operadores: z.array(z.string()).optional().describe('bases militares: países que las operan («EE. UU.», «Rusia»)'),
       caja: z.array(z.number()).length(4).optional(), minimo: z.number().optional(),
       maximo: z.number().int().optional().describe('solo las N de mayor valor (burbujas: 150 por defecto)')}).optional(),
     estilo: z.object({grosor: z.number().optional(), fluir: z.boolean().optional(), animacion: z.enum(['guiones', 'particulas']).optional(),
@@ -1397,6 +1419,7 @@ const ZONAS_INFRA = {
   'mar de china meridional': [105, 1, 122, 24], 'estrecho de malaca': [95, -1, 106, 8], 'estrecho de taiwan': [117, 21, 123, 27],
   'mar de japon': [127, 33, 142, 52], 'mar caspio': [46, 36, 55, 48], 'caribe': [-90, 8, -58, 26], 'golfo de mexico': [-98, 18, -80, 31],
   'canal de panama': [-82, 7, -77, 10.5], 'golfo de guinea': [-10, -5, 12, 8], 'oceano indico': [30, -40, 110, 25], 'africa oriental': [30, -27, 52, 14],
+  'europa del este': [14, 43, 45, 60], 'siria': [35.5, 32, 42.5, 37.5], 'peninsula coreana': [124, 33, 131.5, 43.5], 'mar de china oriental': [119, 24, 132, 35],
   'europa': [-12, 35, 40, 70], 'oriente medio': [30, 12, 65, 42], 'asia central': [46, 35, 90, 56],
 };
 const zonaInfra = (q) => {
@@ -1428,19 +1451,19 @@ const geometriaToca = (g, [o, s, e, n]) => {
 servidor.registerTool('buscar_infraestructura', {
   title: 'Buscar cables, oleoductos, gasoductos y estrechos',
   description: 'Busca en los datos reales de infraestructura de Electric Eye y devuelve nombres y cifras verificables: cables ' +
-    'submarinos (TeleGeography: longitud, año de entrada en servicio, propietarios, países de sus estaciones), oleoductos y ' +
+    'submarinos (OpenStreetMap: nombre y longitud medida; sin propietarios ni año; cobertura parcial), oleoductos y ' +
     'gasoductos (Global Energy Monitor: nombre, km medidos sobre el trazado, ID de proyecto) y estrechos y canales clave ' +
     '(ancho o largo). «cables submarinos del Mar Rojo» → buscar_infraestructura({tipo: "cables", zona: "mar rojo"}) y luego ' +
     'anadir_capa({capa: "cables-submarinos", zona: "mar rojo"}). Con zona (nombre o caja) da lo que cruza esa zona; con ' +
-    'buscar, por nombre, propietario o país («Egipto», «Nord Stream», «Meta»). Úsalo para dar cifras en pantalla («24 sistemas ' +
-    'cruzan el mar Rojo») con su fuente. Los cables son de abril de 2022 y de uso NO comercial (CC BY-NC-SA); los ductos no traen ' +
+    'buscar, por nombre o país («Egipto», «Nord Stream»). Úsalo para dar cifras en pantalla («≈ 1 200 km de trazado») ' +
+    'con su fuente. Los cables son de OpenStreetMap (ODbL) y están incompletos: no los cuentes como censo; los ductos no traen ' +
     'estado (operativo, cancelado…) ni capacidad: no los des por operativos sin otra fuente.',
   inputSchema: {
     tipo: z.enum(['cables', 'gasoductos', 'oleoductos', 'estrechos']),
     zona: z.string().optional().describe(`nombre de una zona (${Object.keys(ZONAS_INFRA).slice(0, 8).join(', ')}…) o «lista» para verlas todas`),
     caja: z.array(z.number()).length(4).optional().describe('[oeste, sur, este, norte]'),
     buscar: z.string().optional().describe('nombre, propietario o país (español o inglés)'),
-    categoria: z.string().optional().describe('cables: operativo | en-proyecto · ductos: principal | red · estrechos: estrecho | canal'),
+    categoria: z.string().optional().describe('ductos: principal | red · estrechos: estrecho | canal (los cables no tienen categoría)'),
     limite: z.number().int().min(1).max(100).default(30),
   },
 }, async ({tipo, zona, caja, buscar: consulta, categoria, limite}) => {
@@ -1465,16 +1488,67 @@ servidor.registerTool('buscar_infraestructura', {
     const p = f.properties;
     return {nombre: p.nombre ?? '(sin nombre en los datos)', ...(p.km != null ? {km: p.km} : {}), ...(p.listo ? {en_servicio: p.listo} : {}),
       ...(p.categoria ? {categoria: p.categoria} : {}), ...(p.paises ? {paises: p.paises} : {}), ...(p.owners ? {propietarios: p.owners} : {}),
-      ...(p.proyecto ? {proyecto_gem: p.proyecto} : {}), ...(p.nota ? {nota: p.nota} : {})};
+      ...(p.proyecto ? {proyecto_gem: p.proyecto} : {}), ...(p.nota ? {nota: p.nota} : {}), ...(p.fuente_cifra ? {fuente_cifra: p.fuente_cifra} : {}),
+      ...(p.osm ? {osm: p.osm} : {})};
   });
   const aviso = avisoLicencia(c);
   return texto({
     capa: id, ...(z ? {zona: z.nombre} : {}), ...(cajaBuscada ? {caja: cajaBuscada} : {}), encontrados: lista.length, mostrados: salida.length, resultados: salida,
     fuente: creditoCapa(c), ...(aviso ? {aviso} : {}),
-    ...(tipo === 'cables' ? {nota: 'Datos de TeleGeography de abril de 2022: «en-proyecto» es lo que estaba planificado entonces (varios ya funcionan). Los trazados son esquemáticos y un cable que cruza la zona se dibuja entero.'} : {}),
+    ...(tipo === 'cables' ? {nota: 'Datos de OpenStreetMap (ODbL): solo los cables que alguien ha trazado y nombrado, así que faltan; no sirve para contar cuántos cruzan una zona. Los trazados son aproximados y un cable que cruza la zona se dibuja entero.'} : {}),
     ...(tipo === 'gasoductos' || tipo === 'oleoductos' ? {nota: 'Global Energy Monitor: trazados sin estado ni capacidad (incluyen tramos operativos, en construcción, propuestos o cancelados). Con categoria "red" salen también los tramos sin nombre ≥ 150 km.'} : {}),
     como_usarlo: `anadir_capa({capa: "${id}"${z ? `, zona: "${z.nombre}"` : cajaBuscada ? `, filtro: {caja: [${cajaBuscada.join(', ')}]}` : ''}})`,
   });
+});
+
+
+// ── Bases militares (capa «bases-militares»: Wikidata, CC0) ─────────────────────────────────────────────────────────────
+const TIPOS_BASE = {aerea: 'base aérea', naval: 'base naval', misiles: 'base de misiles', terrestre: 'base terrestre', general: 'base militar (Wikidata no precisa el tipo)'};
+servidor.registerTool('buscar_bases', {
+  title: 'Buscar bases militares',
+  description: 'Busca en el catálogo de bases militares (Wikidata, CC0: coordenadas, país, tipo y operador tal como los declara Wikidata; ' +
+    'cada base trae el enlace a su ficha). «Bases de EE. UU. en el Golfo» → buscar_bases({operador: "EE. UU.", zona: "golfo persico"}); «bases rusas en Siria» → ' +
+    'buscar_bases({operador: "Rusia", pais: "Siria"}); «bases extranjeras en Japón» → buscar_bases({pais: "Japón", solo_extranjeras: true}). ' +
+    'Luego anadir_capa({capa: "bases-militares", zona, filtro: {operadores: ["EE. UU."]}}) las dibuja con un icono por tipo y la bandera del operador. ' +
+    'INCERTIDUMBRE que debes decir: es una selección por relevancia (bases con páginas de Wikipedia), NO un censo; el operador solo consta si Wikidata lo declara ' +
+    '(si falta, la base no sale al filtrar por operador); «en servicio» solo significa que Wikidata no la da por cerrada; la posición es la de Wikidata (aprox.). ' +
+    'No des cifras de tropas ni aviones: el catálogo no las trae.',
+  inputSchema: {
+    zona: z.string().optional().describe('zona por nombre («golfo persico», «mar de china meridional», «europa del este»…; «lista» las da todas)'),
+    caja: z.array(z.number()).length(4).optional().describe('[oeste, sur, este, norte]'),
+    pais: z.string().optional().describe('país donde está la base («Siria», «Japón»)'),
+    operador: z.string().optional().describe('país que la opera («EE. UU.», «Rusia», «China»)'),
+    tipo: z.enum(['aerea', 'naval', 'misiles', 'terrestre', 'general']).optional(),
+    buscar: z.string().optional().describe('parte del nombre («Ramstein», «Tartus»)'),
+    solo_extranjeras: z.boolean().optional().describe('solo las operadas por un país distinto del que las aloja'),
+    limite: z.number().int().min(1).max(100).default(30),
+  },
+}, async ({zona, caja, pais, operador, tipo, buscar: consulta, solo_extranjeras, limite}) => {
+  if (zona && limpiar(zona) === 'lista') return texto({zonas: ZONAS_INFRA});
+  const c = catalogoCapas().find((x) => x.id === 'bases-militares');
+  const d = c && leerCapa(c);
+  if (!d) throw new Error('La capa "bases-militares" no está (node scripts/bases-militares/preparar.mjs).');
+  const z = zona ? zonaInfra(zona) : null;
+  const cajaB = caja ?? z?.caja ?? null;
+  const isoPais = pais ? isoDe(pais) : null;
+  const isoOp = operador ? isoDe(operador) : null;
+  const q = consulta ? limpiar(consulta) : '';
+  let lista = d.features.filter((f) => {
+    const p = f.properties, [x, y] = f.geometry.coordinates;
+    return (!cajaB || (x >= cajaB[0] && x <= cajaB[2] && y >= cajaB[1] && y <= cajaB[3])) && (!isoPais || p.pais === isoPais)
+      && (!isoOp || (p.operadores ?? '').split(', ').includes(isoOp) || p.operador === isoOp) && (!tipo || p.categoria === tipo)
+      && (!solo_extranjeras || p.extranjera) && (!q || limpiar(p.nombre).includes(q));
+  });
+  lista.sort((a, b) => b.properties.enlaces - a.properties.enlaces);
+  const salida = lista.slice(0, limite).map((f) => {
+    const p = f.properties;
+    return {nombre: p.nombre, tipo: TIPOS_BASE[p.categoria], pais: p.pais, ...(p.operadores ? {operadores: p.operadores} : {operador: 'no consta en Wikidata'}),
+      ...(p.extranjera ? {extranjera: true} : {}), ...(p.desde ? {desde: p.desde} : {}), coordenadas: f.geometry.coordinates, fuente: p.url};
+  });
+  return texto({capa: 'bases-militares', ...(z ? {zona: z.nombre} : {}), encontradas: lista.length, mostradas: salida.length, resultados: salida,
+    fuente: creditoCapa(c),
+    aviso: 'Selección por relevancia, no un censo; operador y tipo según Wikidata (puede faltar o estar desfasado); sin cifras de efectivos.',
+    como_usarlo: `anadir_capa({capa: "bases-militares"${z ? `, zona: "${z.nombre}"` : ''}${cajaB || isoOp ? `, filtro: {${[!z && cajaB ? `caja: [${cajaB.join(', ')}]` : '', isoOp ? `operadores: ["${isoOp}"]` : ''].filter(Boolean).join(', ')}}` : ''}})`});
 });
 
 // ── Épocas y frentes con datos (src/epocas.ts, public/data/historico) ─────────────────────
@@ -1550,59 +1624,6 @@ servidor.registerTool('epoca', {
   await cargar(p);
   return texto({elementos: nuevos.map((e) => ({id: e.id, tipo: e.tipo, nombre: e.nombre})), fronteras: anio, fuente: p.fuente,
     ...(avisos.length ? {avisos} : {})});
-});
-
-servidor.registerTool('frente_con_datos', {
-  title: 'Frente con datos (territorio ocupado por fechas)', description: 'Territorio ocupado con datos reales que avanza de ' +
-    'una fecha a otra (lo que no cambia se queda quieto; lo ganado o perdido se funde) y su línea de frente, fina y oscura, ' +
-    'con dentado sutil hacia el otro bando. Serie disponible: "ocupado-serie" (Ucrania: 2024-07-08, 2025-01-02, 2026-01-01 ' +
-    'y 2026-10-13, de DeepStateMap; la línea del 2026-10-13 es la publicada, las demás salen del borde del territorio). ' +
-    'Por defecto pinta Ucrania con Crimea (fronteras reconocidas), añade el rótulo con la fecha que se ve, la leyenda y el ' +
-    'crédito de DeepStateMap a la línea de fuente. Uso informativo: DeepStateMap no publica licencia abierta.',
-  inputSchema: {
-    datos: z.string().default('ocupado-serie'),
-    fechas: z.array(z.string()).optional().describe('fechas AAAA-MM-DD a recorrer, en orden (por defecto, todas)'),
-    avance: z.number().min(0).default(6).describe('segundos para pasar de la primera fecha a la última'),
-    desde: z.number().default(0), hasta: z.number().nullable().optional(), fundido: z.number().min(0).optional(),
-    color: z.string().optional().describe('color del territorio ocupado (hex o bando; por defecto adversario)'),
-    opacidad: z.number().min(0).max(1).optional(),
-    linea: z.boolean().optional(), dentado: z.boolean().optional(),
-    bando: z.string().optional().describe('texto de la leyenda (por defecto "Ocupado por Rusia")'),
-    rotuloFecha: z.boolean().optional(),
-    pais: z.string().optional().describe('ISO-3 del país del frente (por defecto UKR)'),
-    pintarPais: z.boolean().optional().describe('pintar el país entero debajo (Ucrania con Crimea; por defecto sí)'),
-    colorPais: z.string().optional(), bandoPais: z.string().optional(),
-  },
-}, async (a) => {
-  const p = await proyectoActual();
-  let serie;
-  try {
-    serie = leerHistorico(`${a.datos}.geojson`);
-  } catch {
-    throw new Error(`No hay datos "${a.datos}" en public/data/historico (hay: ocupado-serie).`);
-  }
-  const disponibles = serie.features.map((f) => f.properties?.fecha).filter(Boolean).sort();
-  const fechas = (a.fechas ?? []).filter((f) => disponibles.includes(f));
-  const avisos = (a.fechas ?? []).filter((f) => !disponibles.includes(f)).map((f) => `No hay datos del ${f} (hay ${disponibles.join(', ')}).`);
-  const pais = a.pais ?? 'UKR';
-  const nuevos = [];
-  if (a.pintarPais !== false) {
-    nuevos.push({id: randomUUID().slice(0, 8), tipo: 'pais', nombre: pais === 'UKR' ? 'Ucrania (con Crimea)' : pais, iso: pais,
-      color: color(a.colorPais, BANDOS.aliado), opacidad: 1, borde: true, pulso: false, desde: a.desde, hasta: a.hasta ?? null,
-      fundido: a.fundido ?? 0.6, oculto: false, ...(pais === 'UKR' ? {dejure: true} : {}), bando: a.bandoPais ?? (pais === 'UKR' ? 'Ucrania' : undefined)});
-  }
-  nuevos.push({id: randomUUID().slice(0, 8), tipo: 'frente', nombre: `Frente (${a.datos})`, datos: a.datos,
-    ...(fechas.length ? {fechas} : {}), avance: a.avance, color: color(a.color, BANDOS.adversario), opacidad: a.opacidad ?? 1,
-    linea: a.linea !== false, dentado: a.dentado !== false, pais, bando: a.bando ?? 'Ocupado por Rusia',
-    rotuloFecha: a.rotuloFecha !== false, desde: a.desde, hasta: a.hasta ?? null, fundido: a.fundido ?? 0.6, oculto: false});
-  if (!p.elementos.some((e) => e.tipo === 'leyenda')) {
-    nuevos.push({id: randomUUID().slice(0, 8), tipo: 'leyenda', nombre: 'Leyenda', desde: a.desde, hasta: null, fundido: 0.5, oculto: false});
-  }
-  p.elementos.push(...nuevos);
-  anadirCreditos(p, [/ocupado|frente/.test(a.datos) ? `Frente: DeepStateMap (${(fechas.at(-1) ?? disponibles.at(-1) ?? '').split('-').reverse().join('-')})` : '']);
-  await cargar(p);
-  return texto({elementos: nuevos.map((e) => ({id: e.id, tipo: e.tipo, nombre: e.nombre})), fechas: fechas.length ? fechas : disponibles,
-    fuente: p.fuente, ...(avisos.length ? {avisos} : {})});
 });
 
 servidor.registerTool('ficha_lider', {
@@ -2028,6 +2049,7 @@ export const revisarProyecto = (p, ajustesHitos = null) => {
         fallos.push(`${n}: el ataque termina en ${fin.toFixed(1)} s y la pieza dura ${p.duracion} s: no se ve llegar (adelanta "desde" o acorta "duracion").`);
       }
       if (p.opciones?.modelos3d === false) fallos.push(`${n}: los modelos 3D están apagados en Opciones: el ataque no se pinta.`);
+      if (e.ciudad && !p.opciones?.ciudad3d) fallos.push(`${n}: combate urbano con la ciudad 3D apagada en Opciones: no se verá el daño en los edificios.`);
     }
     // Piezas 3D: un nombre que no está en el catálogo se ve como figura plana o no se ve (src/modelos3d.ts).
     const modelos = [

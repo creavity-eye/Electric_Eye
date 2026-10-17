@@ -12,9 +12,12 @@ import type {CustomLayerInterface, Map as MapLibre} from 'maplibre-gl';
 import {MercatorCoordinate} from 'maplibre-gl';
 import * as THREE from 'three';
 import {
-  type Amenaza, cupulaDeHierro, type Efecto, FOCO_PARTICULAS, impacto, intercepcion, modeloTamir, PANTALLA, RESOLUCION,
+  type Amenaza, azar, cupulaDeHierro, type Efecto, FOCO_PARTICULAS, impacto, intercepcion, modeloTamir, PANTALLA, RESOLUCION,
   trayectoriaBalistica, trayectoriaCrucero, trayectoriaInterceptor, vueloMisil,
 } from './efectos-ataque';
+import {FUENTE_CIUDAD} from './ciudad3d';
+import {fijarGolpes, type Golpe} from './dano-ciudad';
+import {impactoUrbano, salvaUrbana, trayectoriaTerminal, type AmenazaUrbana} from './efectos-combate';
 import {POS_SOL} from './estelas';
 import {EXAGERACION_LANZAMIENTO, misionStarship, rumboLanzamiento} from './mision-starship';
 import {crearPieza} from './modelos3d';
@@ -22,7 +25,7 @@ import type {ElemAtaque, LonLat} from './proyecto';
 
 export type Ataque3d = {e: ElemAtaque; op: number};
 
-type Construido = {clave: string; ancla: MercatorCoordinate; metro: number; efecto: Efecto; usado: number};
+type Construido = {clave: string; ancla: MercatorCoordinate; metro: number; efecto: Efecto; usado: number; golpes: Golpe[]};
 
 /** Metros (x este, y norte) de un punto respecto al ancla, en su plano Mercator local. */
 const local = (ancla: MercatorCoordinate, metro: number, p: LonLat) => {
@@ -47,6 +50,175 @@ const proyectil = (e: ElemAtaque): THREE.Object3D | undefined => {
   const raiz = new THREE.Group();
   raiz.add(g);
   return raiz;
+};
+
+// ── Combate urbano ──────────────────────────────────────────────────────────────────
+
+/** Aún no hay teselas de edificios en el blanco: se espera a que lleguen (unos fotogramas) antes de construir el ataque. */
+class Espera extends Error {}
+
+type Ajuste = {x: number; y: number; alto: number};
+
+const hashTexto = (s: string) => {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+  return (h >>> 0) / 4294967296;
+};
+
+/** Longitud/latitud de un punto local (metros respecto al ancla). */
+const aLonLat = (ancla: MercatorCoordinate, metro: number, p: THREE.Vector3) =>
+  new MercatorCoordinate(ancla.x + p.x * metro, ancla.y - p.y * metro, 0).toLngLat();
+
+/**
+ * Lleva el blanco al edificio más cercano de las teselas cargadas (capa building de OpenMapTiles, a menos de 120 m): el punto
+ * de la fachada más próximo, con la altura del impacto sobre la calle según el alto del edificio (un tejado bajo, a su borde; una
+ * torre, a ~60 % de su altura). Sin edificios cerca o sin ciudad 3D, el punto tal cual y una altura de 3–4 plantas. Si la fuente
+ * de edificios existe pero aún no tiene datos, lanza Espera.
+ */
+const ajustarAEdificio = (map: MapLibre, ancla: MercatorCoordinate, metro: number, p: THREE.Vector3, semilla: number): Ajuste => {
+  const defecto = {x: p.x, y: p.y, alto: 11 + 9 * semilla};
+  if (!map.getSource(FUENTE_CIUDAD) || map.getZoom() < 12.5) return defecto;
+  const fs = map.querySourceFeatures(FUENTE_CIUDAD, {sourceLayer: 'building'});
+  if (!fs.length) {
+    if (!map.isSourceLoaded(FUENTE_CIUDAD)) throw new Espera();
+    return defecto;
+  }
+  const ll0 = aLonLat(ancla, metro, p);
+  const kx = 111320 * Math.cos((ll0.lat * Math.PI) / 180), ky = 110540;
+  let mejor: {d: number; x: number; y: number; h: number} | null = null;
+  for (const f of fs) {
+    const pr = f.properties as Record<string, unknown>;
+    if (pr.hide_3d === true || pr.hide_3d === 'true') continue;
+    if ((Number(pr.render_min_height ?? pr.min_height ?? 0) || 0) > 2) continue;
+    const h = Number(pr.render_height ?? pr.height ?? 0) || 0;
+    const g = f.geometry as GeoJSON.Polygon | GeoJSON.MultiPolygon;
+    const anillos = g.type === 'Polygon' ? [g.coordinates[0]] : g.type === 'MultiPolygon' ? g.coordinates.map((c) => c[0]) : [];
+    for (const anillo of anillos) {
+      if (!anillo || anillo.length < 4) continue;
+      const q = anillo.map(([lo, la]) => [(lo - ll0.lng) * kx, (la - ll0.lat) * ky]);
+      let minx = Infinity, maxx = -Infinity, miny = Infinity, maxy = -Infinity, cx = 0, cy = 0;
+      for (const [x, y] of q) {
+        minx = Math.min(minx, x); maxx = Math.max(maxx, x); miny = Math.min(miny, y); maxy = Math.max(maxy, y);
+        cx += x; cy += y;
+      }
+      if (minx > 130 || maxx < -130 || miny > 130 || maxy < -130) continue;
+      cx /= q.length; cy /= q.length;
+      let dMin = Infinity, bx = 0, by = 0, dentro = false;
+      for (let i = 0, j = q.length - 1; i < q.length; j = i++) {
+        const [x1, y1] = q[j], [x2, y2] = q[i];
+        if ((y1 > 0) !== (y2 > 0) && x1 + ((0 - y1) * (x2 - x1)) / (y2 - y1) > 0) dentro = !dentro;
+        const dx = x2 - x1, dy = y2 - y1, l2 = dx * dx + dy * dy;
+        const u = l2 > 0 ? Math.max(0, Math.min(1, ((0 - x1) * dx + (0 - y1) * dy) / l2)) : 0;
+        const px = x1 + u * dx, py = y1 + u * dy, d = Math.hypot(px, py);
+        if (d < dMin) {
+          dMin = d; bx = px; by = py;
+        }
+      }
+      // El de menor distancia al blanco (dentro de la huella cuenta como 0); a igualdad, el más alto.
+      const d = dentro ? 0 : dMin;
+      if (d > 120) continue;
+      if (!mejor || d < mejor.d - 4 || (Math.abs(d - mejor.d) <= 4 && h > mejor.h)) {
+        // Punto de la fachada, 0,6 m hacia fuera del centro del edificio.
+        const ox = bx - cx, oy = by - cy, ol = Math.hypot(ox, oy) || 1;
+        mejor = {d, x: bx + (ox / ol) * 0.6, y: by + (oy / ol) * 0.6, h};
+      }
+    }
+  }
+  if (!mejor) return defecto;
+  const h = mejor.h > 0 ? mejor.h : 12;
+  const alto = h <= 14 ? Math.max(3.5, h * 0.72) : Math.min(60, Math.max(8, h * 0.6));
+  // De metros respecto al blanco (ll0) a metros respecto al ancla.
+  return {x: p.x + mejor.x, y: p.y + mejor.y, alto};
+};
+
+/** Construye un ataque de combate urbano (ciudad = true), en metros reales con el ancla en el blanco; null si no aplica. */
+const construirCiudad = (e: ElemAtaque, ancla: MercatorCoordinate, metro: number, ajustar: (p: THREE.Vector3, k: number) => Ajuste,
+  golpes: Golpe[]): Efecto | null => {
+  if (e.modo === 'lanzamiento') return null;
+  const O = local(ancla, metro, e.origen);
+  const D = new THREE.Vector3();
+  const tam = Math.max(0.2, e.tamano || 1);
+  const radio = Math.max(6, e.radio ?? 28 * tam);
+  const viento = (((e.viento ?? 70) % 360) * Math.PI) / 180;
+  const largoMisil = 30 * tam; // 10 m reales, exagerados ×3 para que se lea (como las unidades 3D)
+  const dur = Math.max(1, e.duracion || 7);
+  const inicio = e.desde;
+  const alcance = Math.max(1000, O.distanceTo(D));
+  const haciaO = O.clone().setZ(0);
+  if (haciaO.lengthSq() < 1) haciaO.set(-1, -0.4, 0);
+  haciaO.normalize();
+  const perp = new THREE.Vector3(-haciaO.y, haciaO.x, 0);
+  const efectos: Efecto[] = [];
+  let nGolpe = 0;
+  const golpe = (a: Ajuste, t0: number): Golpe => {
+    const ll = aLonLat(ancla, metro, new THREE.Vector3(a.x, a.y, 0));
+    const g: Golpe = {id: `${e.id}#${nGolpe}`, lng: ll.lng, lat: ll.lat, t0, radio, alto: a.alto, viento,
+      semilla: hashTexto(`${e.id}/${nGolpe}`)};
+    nGolpe++;
+    golpes.push(g);
+    return g;
+  };
+  const defensa = e.defensa ? local(ancla, metro, e.defensa) : D.clone().addScaledVector(perp, 1000).addScaledVector(haciaO, -150);
+  switch (e.modo) {
+    case 'impacto': {
+      const a = ajustar(D, 0);
+      efectos.push(impactoUrbano(golpe(a, inicio), new THREE.Vector3(a.x, a.y, 0)));
+      break;
+    }
+    case 'crucero':
+    case 'balistico': {
+      const crucero = e.modo === 'crucero';
+      const a = ajustar(D, 0);
+      const fin = new THREE.Vector3(a.x, a.y, a.alto);
+      const largo = Math.min(alcance, (crucero ? 240 : 560) * dur);
+      const tr = trayectoriaTerminal(fin, haciaO, largo, crucero ? a.alto + 70 : largo * 0.6, crucero);
+      efectos.push(vueloMisil({trayectoria: tr, inicio, duracion: dur, papel: 'ataque', escala: largoMisil, bloque: e.color,
+        vidaHumo: Math.max(5, dur * 0.9), modelo: proyectil(e), arco: 0}));
+      efectos.push(impactoUrbano(golpe(a, inicio + dur), new THREE.Vector3(a.x, a.y, 0)));
+      break;
+    }
+    case 'interceptado': {
+      const fin = new THREE.Vector3(D.x, D.y, 20);
+      const largo = Math.min(alcance, 560 * dur);
+      const tr = trayectoriaTerminal(fin, haciaO, largo, largo * 0.6, false);
+      const f = 0.62;
+      const enc = tr(f);
+      const vuelo = Math.max(1.5, dur * 0.3);
+      efectos.push(vueloMisil({trayectoria: tr, inicio, duracion: dur, fin: f, papel: 'ataque', escala: largoMisil, bloque: e.color,
+        vidaHumo: Math.max(5, dur * 0.9), modelo: proyectil(e)}));
+      efectos.push(vueloMisil({trayectoria: trayectoriaInterceptor(defensa, new THREE.Vector3(0, 0, 1), enc),
+        inicio: inicio + f * dur - vuelo, duracion: vuelo, papel: 'defensa', escala: largoMisil * 0.8, modelo: modeloTamir(),
+        vidaHumo: 5}));
+      efectos.push(intercepcion(enc, inicio + f * dur, largoMisil * 1.3));
+      break;
+    }
+    default: {
+      // 'cupula': salva de n cohetes en abanico contra una batería; uno de cada cinco se queda sin interceptar y cae en la ciudad.
+      const n = Math.min(12, Math.max(1, Math.round(e.cantidad ?? 6)));
+      const largo = Math.min(alcance, 560 * dur);
+      const amenazas: AmenazaUrbana[] = Array.from({length: n}, (_, i) => {
+        const k = n > 1 ? i / (n - 1) - 0.5 : 0;
+        const objetivo = D.clone().addScaledVector(perp, k * 520 + 55 * Math.sin(i * 1.7)).addScaledVector(haciaO, Math.cos(i * 1.3) * 110);
+        const cae = n >= 4 && i % 5 === 4;
+        const a = cae ? ajustar(objetivo, i + 1) : {x: objetivo.x, y: objetivo.y, alto: 0};
+        const fin = new THREE.Vector3(a.x, a.y, a.alto);
+        // Abanico: los cohetes entran desde rumbos algo distintos (±12°), así los trazos se cruzan sobre la ciudad.
+        const rumbo = haciaO.clone().applyAxisAngle(new THREE.Vector3(0, 0, 1), k * 0.42).normalize();
+        const salida = inicio + (i / n) * dur * 0.25;
+        const d = dur * (0.95 + 0.05 * Math.sin(i * 2.3));
+        const encuentro = inicio + dur * 0.74 + i * 0.1;
+        const l = largo * (0.9 + 0.2 * azar(i, 9));
+        return {trayectoria: trayectoriaTerminal(fin, rumbo, l, l * 0.6, false), inicio: salida, duracion: d,
+          intercepta: cae ? null : Math.min(0.9, (encuentro - salida) / d),
+          ...(cae ? {golpe: golpe(a, salida + d), en: new THREE.Vector3(a.x, a.y, 0)} : {})};
+      });
+      efectos.push(salvaUrbana({sistema: e.sistema === 'patriot' ? 'patriot' : 'cupula', bateria: defensa, amenazas,
+        escalaMisil: largoMisil, bloque: e.color, vueloInterceptor: Math.max(1.5, dur * 0.22)}));
+    }
+  }
+  const grupo = new THREE.Group();
+  for (const x of efectos) grupo.add(x.grupo);
+  return {grupo, actualizar: (t) => efectos.forEach((x) => x.actualizar(t)), liberar: () => efectos.forEach((x) => x.liberar())};
 };
 
 /** Construye el efecto de un ataque en metros, con el origen del ataque en (0, 0, 0). */
@@ -132,7 +304,7 @@ const construir = (e: ElemAtaque, ancla: MercatorCoordinate, metro: number): Efe
 
 /** Lo que obliga a reconstruir un ataque: su geometría y su tiempo (el color y la opacidad no). */
 const claveDe = (e: ElemAtaque) => JSON.stringify([e.id, e.modo, e.origen, e.destino, e.color, e.duracion, e.apogeoKm, e.paso,
-  e.defensa, e.cantidad, e.tamano, e.desde, e.modelo, e.pais, e.fases, e.regreso, e.telemetria, e.hitos]);
+  e.defensa, e.cantidad, e.tamano, e.desde, e.modelo, e.pais, e.fases, e.regreso, e.telemetria, e.hitos, e.ciudad, e.radio, e.viento, e.sistema]);
 
 class CapaAtaques implements CustomLayerInterface {
   id = 'mm-ataques-3d';
@@ -144,6 +316,7 @@ class CapaAtaques implements CustomLayerInterface {
   private camara = new THREE.Camera();
   private escena = new THREE.Scene();
   private hechos = new Map<string, Construido>();
+  private esperas = new Map<string, number>();
   private fotograma = 0;
   datos: Ataque3d[] = [];
   tiempo = 0;
@@ -179,27 +352,79 @@ class CapaAtaques implements CustomLayerInterface {
     this.hechos.delete(clave);
   }
 
+
+  /**
+   * El ataque ya construido (o lo construye). Null mientras esperan las teselas de edificios de un combate urbano. Se llama
+   * también desde fijarAtaques, antes del fotograma: los impactos que leen los edificios (src/dano-ciudad.ts) tienen que estar
+   * al día cuando éstos se pintan, y su capa va antes que la de los ataques.
+   */
+  obtener(d: Ataque3d): Construido | null {
+    const clave = claveDe(d.e);
+    let h = this.hechos.get(clave);
+    if (h) return h;
+    const ref = (e: ElemAtaque) => (e.ciudad && e.modo !== 'lanzamiento' ? e.destino : e.origen);
+    const r = ref(d.e);
+    const ancla = MercatorCoordinate.fromLngLat({lng: r[0], lat: r[1]}, 0);
+    const metro = ancla.meterInMercatorCoordinateUnits();
+    const golpes: Golpe[] = [];
+    let efecto: Efecto | null = null;
+    if (d.e.ciudad && d.e.modo !== 'lanzamiento') {
+      try {
+        efecto = construirCiudad(d.e, ancla, metro, (p, k) => ajustarAEdificio(this.map, ancla, metro, p, hashTexto(`${d.e.id}/${k}`)), golpes);
+        this.esperas.delete(clave);
+      } catch (x) {
+        if (!(x instanceof Espera)) throw x;
+        // Sin edificios cargados todavía: hasta ~600 fotogramas de espera (el mapa se mantiene «sucio» para que el render de
+        // vídeo no dé el fotograma por bueno); pasado el plazo, se construye con las alturas por defecto.
+        const n = (this.esperas.get(clave) ?? 0) + 1;
+        this.esperas.set(clave, n);
+        if (n < 600) {
+          (this.map as unknown as {_sourcesDirty: boolean})._sourcesDirty = true;
+          this.map.triggerRepaint();
+          return null;
+        }
+        golpes.length = 0;
+        efecto = construirCiudad(d.e, ancla, metro, (p, k) => ({x: p.x, y: p.y, alto: 11 + 9 * hashTexto(`${d.e.id}/${k}`)}), golpes);
+      }
+    }
+    h = {clave, ancla, metro, efecto: efecto ?? construir(d.e, ancla, metro), usado: 0, golpes};
+    this.hechos.set(clave, h);
+    this.escena.add(h.efecto.grupo);
+    return h;
+  }
+
+  /** Construye lo que falte y publica los impactos del fotograma (lo llama fijarAtaques antes de pintar). */
+  sincronizar() {
+    if (!this.map) return;
+    const hs: Golpe[] = [];
+    for (const d of this.datos) {
+      if (d.op <= 0.3) continue;
+      const h = this.obtener(d);
+      if (h) hs.push(...h.golpes);
+    }
+    fijarGolpes(hs, this.tiempo);
+  }
+
   render(_gl: WebGLRenderingContext | WebGL2RenderingContext, opciones: {defaultProjectionData: {mainMatrix: ArrayLike<number>}}) {
     if (!this.renderer) return;
     const visibles = this.datos.filter((d) => d.op > 0.01);
     for (const h of this.hechos.values()) h.efecto.grupo.visible = false;
-    if (!visibles.length) return;
+    if (!visibles.length) {
+      fijarGolpes([], this.tiempo);
+      return;
+    }
     this.fotograma++;
-    const o = MercatorCoordinate.fromLngLat({lng: visibles[0].e.origen[0], lat: visibles[0].e.origen[1]}, 0);
+    // Marco común: el origen del primer ataque o, en un combate urbano, su blanco (medidas reales cerca de él).
+    const ref = (e: ElemAtaque) => (e.ciudad && e.modo !== 'lanzamiento' ? e.destino : e.origen);
+    const o = MercatorCoordinate.fromLngLat({lng: ref(visibles[0].e)[0], lat: ref(visibles[0].e)[1]}, 0);
     this.camara.projectionMatrix = new THREE.Matrix4().fromArray(Array.from(opciones.defaultProjectionData.mainMatrix))
       .multiply(new THREE.Matrix4().makeTranslation(o.x, o.y, 0).scale(new THREE.Vector3(1, -1, 1)));
     let primero: Construido | null = null;
     const activos: [Construido, Ataque3d][] = [];
     for (const d of visibles) {
       const clave = claveDe(d.e);
-      let h = this.hechos.get(clave);
-      if (!h) {
-        const ancla = MercatorCoordinate.fromLngLat({lng: d.e.origen[0], lat: d.e.origen[1]}, 0);
-        const metro = ancla.meterInMercatorCoordinateUnits();
-        h = {clave, ancla, metro, efecto: construir(d.e, ancla, metro), usado: 0};
-        this.hechos.set(clave, h);
-        this.escena.add(h.efecto.grupo);
-      }
+      const h = this.obtener(d);
+      if (!h) continue;
       h.usado = this.fotograma;
       const g = h.efecto.grupo;
       g.position.set(h.ancla.x - o.x, -(h.ancla.y - o.y), 0);
@@ -218,6 +443,7 @@ class CapaAtaques implements CustomLayerInterface {
     PANTALLA.activa = true;
     // Cámara de seguimiento (src/camara.ts): mira a un punto en el aire, no al suelo.
     PANTALLA.seguir = this.map.getCenterElevation() > 50;
+    fijarGolpes(activos.flatMap(([h, d]) => (d.op > 0.3 ? h.golpes : [])), this.tiempo);
     for (const [h, d] of activos) {
       h.efecto.actualizar(this.tiempo);
       // El fundido del elemento: casi fuera, se quita (los efectos ya se encienden y apagan solos en su tiempo).
@@ -258,6 +484,7 @@ const capas = new WeakMap<MapLibre, CapaAtaques>();
 
 /** Pone los ataques del fotograma (crea la capa la primera vez, o tras un cambio de estilo). */
 export const fijarAtaques = (map: MapLibre, datos: Ataque3d[], t: number) => {
+  if (!datos.length) fijarGolpes([], t); // sin ataques en pantalla, sin daño en los edificios
   let capa = capas.get(map);
   if (!capa) {
     if (!datos.length) return;
@@ -272,5 +499,6 @@ export const fijarAtaques = (map: MapLibre, datos: Ataque3d[], t: number) => {
   }
   capa.datos = datos;
   capa.tiempo = t;
+  capa.sincronizar();
   map.triggerRepaint();
 };

@@ -21,14 +21,14 @@ const titulo = (texto, subtitulo) => ({id: `t${++n}`, desde: 0, hasta: null, ocu
 
 const EJEMPLOS = {
   'cables-mar-rojo': {
-    camara: {centro: [39, 19.5], zoom: 3.8}, fuente: 'Cables submarinos: TeleGeography (CC BY-NC-SA 3.0)',
-    elementos: [titulo('Cables submarinos del mar Rojo', 'Por aquí pasa buena parte de los datos entre Europa y Asia'),
+    camara: {centro: [39, 19.5], zoom: 3.8}, fuente: 'Cables submarinos: © colaboradores de OpenStreetMap (ODbL)',
+    elementos: [titulo('Cables submarinos del mar Rojo', 'Los que figuran con nombre en OpenStreetMap'),
       capa('cables-submarinos', 'Cables submarinos', {filtro: {caja: [32, 11, 45, 30]}, estilo: {grosor: 2.4}}),
       capa('estrechos', 'Estrechos clave', {filtro: {categorias: ['estrecho', 'canal']}, estilo: {rotulos: 6, radio: 14}})],
   },
   'cables-mundo': {
-    camara: {centro: [15, 22], zoom: 1.75}, fuente: 'Cables submarinos: TeleGeography (CC BY-NC-SA 3.0)',
-    elementos: [titulo('La red submarina del mundo', '510 sistemas de cable, abril de 2022'), capa('cables-submarinos', 'Cables submarinos', {estilo: {grosor: 3}})],
+    camara: {centro: [-8, 38], zoom: 2.4}, fuente: 'Cables submarinos: © colaboradores de OpenStreetMap (ODbL)',
+    elementos: [{...titulo('Cables submarinos nombrados en OpenStreetMap', 'Cobertura parcial'), posicion: 'abajo'}, capa('cables-submarinos', 'Cables submarinos', {estilo: {grosor: 3}})],
   },
   'ductos-eurasia': {
     camara: {centro: [62, 53], zoom: 2.7}, fuente: 'Oleoductos y gasoductos: Global Energy Monitor (CC BY 4.0)',

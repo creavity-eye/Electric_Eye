@@ -2,8 +2,8 @@
  "id": "taiwan",
  "numero": 5,
  "titulo": "Taiwán",
- "subtitulo": "130 kilómetros de agua",
- "tesis": "Un estrecho de unos 130 km separa a Taiwán de China, y de esa franja de agua depende el equilibrio del Pacífico.",
+ "subtitulo": "≈ 133 km de agua",
+ "tesis": "Un estrecho de ≈ 133 km (medidos sobre el mapa, de Pingtan a Hsinchu) separa a Taiwán de China, y de esa franja de agua depende el equilibrio del Pacífico.",
  "paleta": {
   "comunista": "China",
   "occidente_aliado": "Taiwán, Japón, Filipinas",
@@ -29,7 +29,7 @@
     "hasta": 6,
     "tipo": "establecer",
     "cuenta": "Taiwán frente a la costa de Fujian.",
-    "locucion": "Veintitrés millones de personas en una isla a la vista del continente.",
+    "locucion": "Más de veintitrés millones y medio de personas en una isla a la vista del continente.",
     "camara": {
      "centro": [
       120.6,
@@ -60,7 +60,7 @@
     "hasta": 11,
     "tipo": "acercar",
     "cuenta": "El estrecho y las islas de Kinmen y Matsu.",
-    "locucion": "El estrecho mide unos ciento treinta kilómetros en su punto más angosto. Y Kinmen y Matsu, de Taiwán, están pegadas a China.",
+    "locucion": "Medido sobre el mapa, el estrecho tiene unos ciento treinta y tres kilómetros de agua. Y Kinmen y Matsu, de Taiwán, están pegadas a China.",
     "camara": {
      "centro": [
       120.1,
@@ -79,7 +79,7 @@
     },
     "elementos": [
      "6.4 s · ruta (bloque): ",
-     "7.4 s · texto: ≈ 130 km",
+     "7.4 s · texto: ≈ 133 km",
      "7.8 s · pin (occidente_aliado): Kinmen (Taiwán)",
      "8.2 s · pin (occidente_aliado): Matsu (Taiwán)"
     ]
@@ -232,7 +232,7 @@
     },
     "elementos": [
      "35.6 s · zona: ",
-     "37.2 s · titulo: El estrecho más vigilado"
+     "37.2 s · titulo: El estrecho de Taiwán"
     ]
    }
   ],
@@ -250,7 +250,7 @@
     "hasta": 6,
     "tipo": "establecer",
     "cuenta": "Taiwán frente a la costa de Fujian.",
-    "locucion": "Veintitrés millones de personas en una isla a la vista del continente.",
+    "locucion": "Más de veintitrés millones y medio de personas en una isla a la vista del continente.",
     "camara": {
      "centro": [
       120.4,
@@ -282,7 +282,7 @@
     "hasta": 11,
     "tipo": "acercar",
     "cuenta": "El estrecho y las islas de Kinmen y Matsu.",
-    "locucion": "El estrecho mide unos ciento treinta kilómetros en su punto más angosto. Y Kinmen y Matsu, de Taiwán, están pegadas a China.",
+    "locucion": "Medido sobre el mapa, el estrecho tiene unos ciento treinta y tres kilómetros de agua. Y Kinmen y Matsu, de Taiwán, están pegadas a China.",
     "camara": {
      "centro": [
       119.4,
@@ -301,7 +301,7 @@
     },
     "elementos": [
      "6.4 s · ruta (bloque): ",
-     "7.4 s · texto: ≈ 130 km",
+     "7.4 s · texto: ≈ 133 km",
      "7.8 s · pin (occidente_aliado): Kinmen",
      "8.2 s · pin (occidente_aliado): Matsu"
     ]
@@ -455,7 +455,7 @@
     },
     "elementos": [
      "35.6 s · zona: ",
-     "37.2 s · titulo: El estrecho más vigilado"
+     "37.2 s · titulo: El estrecho de Taiwán"
     ]
    }
   ],
@@ -463,14 +463,13 @@
  },
  "diferencias_9x16": [
   "La isla es vertical: encaja de forma natural en 9:16 (Taiwán en el tercio central y Fujian asomando a la izquierda).",
-  "Distancia del estrecho: la línea discontinua queda casi horizontal; el rótulo «≈ 130 km» encima, a 14 px.",
+  "Distancia del estrecho: la línea discontinua queda casi horizontal; el rótulo «≈ 133 km» encima, a 14 px.",
   "Las cinco zonas de maniobras en anillo caben a zoom 4,8 en vertical."
  ],
  "hechos_inciertos": [
-  "Anchura mínima del estrecho: «unos 130 km» (la línea dibujada de Pingtan a la costa de Hsinchu mide 133 km).",
+  "Anchura del estrecho: «≈ 133 km» es la medida de la línea dibujada de Pingtan a la costa de Hsinchu sobre Natural Earth; no se afirma que sea el punto más estrecho.",
   "Zonas de maniobras y buques: esquemáticos (no son los polígonos oficiales de Joint Sword-2024A/B ni Strait Thunder-2025A). La fuente lo dice.",
-  "Yonaguni–Taiwán: unos 110 km (la línea dibujada mide 108 km).",
-  "23 millones de habitantes (locución): confirmar con el dato oficial del año."
+  "Yonaguni–Taiwán: unos 110 km (la línea dibujada mide 108 km)."
  ],
  "datos_que_faltan": [
   "Polígonos oficiales de las zonas de maniobras del EPL (Mando del Teatro Oriental) como capa."
@@ -483,6 +482,10 @@
   {
    "dato": "Sede de TSMC en el Parque Científico de Hsinchu",
    "fuente": "tsmc.com"
+  },
+  {
+   "dato": "Población de Taiwán: 23 600 776 (est. 2025)",
+   "fuente": "CIA World Factbook (dominio público), https://www.cia.gov/the-world-factbook/countries/taiwan/"
   }
  ]
 }

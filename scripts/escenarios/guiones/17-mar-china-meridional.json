@@ -1,6 +1,6 @@
 {
  "id": "mar-china-meridional",
- "numero": 18,
+ "numero": 17,
  "titulo": "Mar de China Meridional",
  "subtitulo": "Arrecifes, bases y buques en disputa",
  "tesis": "En el mar de China Meridional, China, Filipinas y Vietnam se disputan arrecifes y bancos a cientos de kilómetros de sus costas, con buques, aviones y misiles de cada bando alrededor.",
@@ -31,7 +31,7 @@
     "hasta": 6,
     "tipo": "establecer",
     "cuenta": "El mar y sus tres vecinos principales.",
-    "locucion": "Un mar de unos tres millones y medio de kilómetros cuadrados rodeado de países que reclaman sus arrecifes.",
+    "locucion": "Un mar rodeado de países que reclaman sus arrecifes.",
     "camara": {
      "centro": [
       114.8,
@@ -225,7 +225,7 @@
     "hasta": 6,
     "tipo": "establecer",
     "cuenta": "El mar y sus tres vecinos principales.",
-    "locucion": "Un mar de unos tres millones y medio de kilómetros cuadrados rodeado de países que reclaman sus arrecifes.",
+    "locucion": "Un mar rodeado de países que reclaman sus arrecifes.",
     "camara": {
      "centro": [
       114.8,
@@ -415,7 +415,6 @@
   "Segundo Thomas: el buque BRP Sierra Madre está varado allí desde 1999; no hay modelo 3D, por eso solo se marca el arrecife.",
   "FA-50: caza en servicio en Filipinas; BrahMos: misil de crucero en servicio con la Infantería de Marina filipina desde 2024 (posición esquemática).",
   "Gepard 3.9: fragatas de Vietnam; el destructor de EE. UU. es ilustrativo (patrullas de libertad de navegación, sin fecha ni lugar concretos).",
-  "«Unos tres millones y medio de km²» (locución): superficie del mar según la Organización Hidrográfica Internacional (≈ 3,5 millones); confirmar la cifra antes de publicar.",
   "Laudo del 12-7-2016 (Tribunal Permanente de Arbitraje): China lo rechaza; el mapa no dibuja la línea de los nueve trazos porque no tiene un trazado oficial único.",
   "«≈ 1 000 km», «≈ 200 km», «≈ 230 km» (Scarborough): medidos sobre Natural Earth (polígonos simplificados)."
  ],

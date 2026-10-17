@@ -29,7 +29,7 @@
   "idioma": "es",
   "ocultarRotulos": []
  },
- "fuente": "Cables submarinos: TeleGeography (CC BY-NC-SA 3.0)",
+ "fuente": "Cables submarinos: © colaboradores de OpenStreetMap (ODbL)",
  "preset": null,
  "marca": null,
  "camara": [
@@ -37,10 +37,10 @@
    "id": "k0",
    "t": 0,
    "centro": [
-    15,
-    22
+    -8,
+    38
    ],
-   "zoom": 1.75,
+   "zoom": 2.4,
    "rumbo": 0,
    "inclinacion": 0,
    "curva": "lineal",
@@ -55,9 +55,9 @@
    "oculto": false,
    "tipo": "titulo",
    "nombre": "Título",
-   "texto": "La red submarina del mundo",
-   "subtitulo": "510 sistemas de cable, abril de 2022",
-   "posicion": "arriba",
+   "texto": "Cables submarinos nombrados en OpenStreetMap",
+   "subtitulo": "Cobertura parcial",
+   "posicion": "abajo",
    "fundido": 0
   },
   {

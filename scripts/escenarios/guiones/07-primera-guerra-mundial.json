@@ -3,7 +3,7 @@
  "numero": 7,
  "titulo": "1914",
  "subtitulo": "La guerra que nadie supo parar",
- "tesis": "Un asesinato en Sarajevo activó dos bloques de alianzas y en cuatro meses Europa quedó partida por una línea de trincheras de unos 700 km.",
+ "tesis": "Un asesinato en Sarajevo activó dos bloques de alianzas y en cuatro meses Europa quedó partida por una línea de trincheras desde el mar del Norte hasta Suiza.",
  "paleta": {
   "adversario": "Potencias Centrales",
   "occidente_aliado": "Entente",
@@ -503,7 +503,6 @@
  ],
  "hechos_inciertos": [
   "Fronteras de 1914 de historical-basemaps (escala mundial): bordes aproximados.",
-  "Longitud del frente occidental «unos 700 km» (tesis): cifra habitual (≈ 440 millas); confirmar fuente si se locuta.",
   "Trazado del frente de finales de 1914: 12 puntos aproximados.",
   "EE. UU. entró como «potencia asociada», no como miembro de la Entente; la leyenda lo simplifica.",
   "Fichas alemanas sin bandera (la actual sería anacrónica)."

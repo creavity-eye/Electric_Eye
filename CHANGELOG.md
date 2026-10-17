@@ -3,10 +3,47 @@
 Electric Eye se actualiza solo (el icono hace `git pull` al abrirse). Aquí está lo que ha ido cambiando, de lo más
 reciente a lo más antiguo.
 
+## 2026-10-17 · Solo fuentes libres
+
+Regla: solo datos exactos y de uso libre (dominio público, CC0, CC BY, CC BY-SA, ODbL, GPL/MIT/OFL); fuera lo que cobra, limita el uso o no publica licencia.
+
+- **Cables submarinos**: ya no son de TeleGeography (CC BY-NC-SA, solo uso no comercial) sino de **OpenStreetMap (ODbL)**, leídos de Open Infrastructure Map con `scripts/rutas-infra/bajar-cables-osm.py`. Solo los cables con nombre en OSM y que van por el mar (≈ 180): cobertura parcial, sin propietarios ni año; no valen para contar «cuántos cruzan una zona».
+- **Frente de Ucrania**: eliminadas las series de DeepStateMap (`ocupado-serie`, `frente-2026-10-13`: sus términos limitan el uso de los datos) y la herramienta `frente_con_datos`. No existe dataset con licencia libre comprobada: los escenarios *Mundo 2026* y *Ucrania 2026* se rehacen sin línea de frente (Ucrania con sus fronteras y los territorios en disputa de Natural Earth) y se retira el escenario *El frente de Ucrania* (la galería queda en 17).
+- **Ductos**: fuera los 29 nombres deducidos por sus extremos; solo llevan nombre los que lo traen en su propia fuente (GEM/OSM); `principal` = con nombre y ≥ 800 km.
+- **Estrechos**: cifras solo de la EIA y la CIA World Factbook (dominio público), cada una con su fuente en la propiedad `fuente_cifra`; Suez, Taiwán y Gibraltar sin cifra.
+- **Escenarios**: quitadas las frases «confirmar antes de publicar» o sin fuente (90 % del referéndum ucraniano, 700 km del frente occidental, superficie del mar de China, «frontera más vigilada»…); las cifras que quedan llevan fuente (CIA, EIA, UNCTAD) o dicen «medido sobre el mapa».
+- `scripts/noche/verificar.mjs` tiene una comprobación nueva, «Licencias»: falla si el catálogo o ATRIBUCIONES.md citan NC, ND, «no comercial», «sin licencia», DeepStateMap o TeleGeography.
+
+## 2026-10-17 · Combate en ciudades 3D
+
+- **Elemento `ataque` con `ciudad: true`** («impacto en Kiev con un Iskander»; modos balístico, crucero, interceptado, impacto y
+  cúpula): medidas reales en metros (el vuelo es la aproximación final, ~7 s, desde el rumbo del origen), impacto ajustado a la
+  fachada del edificio más cercano al destino (capa `building` de las teselas, a menos de 120 m) y a una altura según su alto.
+  Opciones: `radio` (m, 28), `viento` (° desde el norte, 70) y, en cúpula, `sistema` `cupula` o `patriot`.
+- **Daño en los edificios** (`src/ciudad-edificios3d.ts`, `src/dano-ciudad.ts`): hueco con losas de forjado, anillo de hormigón
+  saltado, hollín que sube por la fachada, brasas y, de noche, la luz del incendio sobre las fachadas cercanas. Es función del
+  tiempo del proyecto (determinista en vídeo) y admite hasta 6 impactos a la vez.
+- **Efectos** (`src/efectos-combate.ts`): bola de fuego en la fachada, onda de choque, escombros en parábola, polvo, llamas y una
+  columna de humo de ~60 s que sube y se tuerce con el viento; LOD por tamaño en pantalla. Salvas contra una batería (Cúpula de
+  Hierro o Patriot) con varias intercepciones casi simultáneas y estelas cruzadas; uno de cada cinco cohetes cae en la ciudad.
+- Editor (inspector del ataque), chat/MCP (`ciudad`, `radio`, `viento`, `sistema`) y revisor (avisa si la ciudad 3D está apagada).
+- Banco: `scripts/ciudades-3d` con `?lugar=kiev|telaviv|teheran&combate=…` (datos sintéticos) y `scripts/combate-ciudad/capturar.mjs`.
+  Sin recursos externos: todo procedural, sin texturas ni sonidos de terceros.
+## 2026-10-17 · Bases militares reales
+
+- **Capa `bases-militares`** (grupo Defensa): 1.806 bases de Wikidata (CC0) con coordenadas, país, tipo y operador tal como los declara
+  Wikidata (aéreas, navales, de misiles, terrestres y «base militar» sin más). Icono por tipo (avión, ancla, misil, tanque, estrella) con la
+  banderita del país que la opera; sin zona ni país solo salen las de más peso. **Es una selección por relevancia, no un censo**; el operador
+  falta en la mitad de las bases y se dice; no trae efectivos.
+- **MCP y chat**: `buscar_bases({operador, zona, pais, tipo, solo_extranjeras})` («bases de EE. UU. en el Golfo», «bases rusas en Siria») y
+  `anadir_capa` con `filtro.operadores`. Más zonas: Europa del Este, Siria, península de Corea, mar de China Oriental.
+- Se quitaron a mano (nunca se añadió nada a mano) campos de la Segunda Guerra Mundial y bases ya cerradas que Wikidata aún da por activas, y las
+  extranjeras con pocas páginas. `scripts/bases-militares/preparar.mjs` rehace la capa; `scripts/bases-militares/ejemplos.mjs`, las imágenes
+  `docs/img/bases-militares-*.jpg`.
+
 ## 2026-10-17 · Rutas e infraestructura: cables submarinos, oleoductos, gasoductos y estrechos
 
-- **Cuatro capas nuevas** del catálogo (`anadir_capa`): `cables-submarinos` (510 sistemas, TeleGeography, abril de 2022; **uso no
-  comercial**, CC BY-NC-SA 3.0), `gasoductos` y `oleoductos` (trazados de Global Energy Monitor, CC BY 4.0; por defecto solo los
+- **Cuatro capas nuevas** del catálogo (`anadir_capa`): `cables-submarinos` (sustituidos después por los de OpenStreetMap, ODbL; ver la entrada de arriba), `gasoductos` y `oleoductos` (trazados de Global Energy Monitor, CC BY 4.0; por defecto solo los
   «principal»: Nord Stream, TurkStream, Fuerza de Siberia, TANAP, TAP, BTC, CPC, ESPO, Petroline, Trans-Alaska…, el resto como
   «red») y `estrechos` (Ormuz, Malaca, Suez, Bab el-Mandeb, Panamá, Taiwán, Gibraltar, Bósforo, Mancha). Tintas propias y luz
   que corre por las líneas. Los ductos no traen estado ni capacidad y se dice en sus notas.

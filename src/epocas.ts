@@ -4,7 +4,6 @@
 // Datos (public/data/historico, scripts/preparar-historico.py):
 //   - mundo_<año>.geojson: fronteras de historical-basemaps (A. Ourednik, GPL-3.0) recortadas a la tierra de Natural Earth,
 //     con nombre en español, fronteras solo en tierra (tipo 'frontera') y un punto de rótulo por entidad (tipo 'rotulo').
-//   - ocupado-serie / frente-2026-10-13: DeepStateMap vía cyterat/deepstate-map-data (GPL-3.0).
 //   - ucrania-dejure: Ucrania con Crimea (Natural Earth, dominio público).
 // Ganchos (pequeños y marcados «Épocas» en cada archivo): capas.ts llama a factorModerno y aplicarEpocas, overlay.ts a
 // pintarEpocas y conCreditosEpocas, exportar.ts y main.ts a precargarEpocas.
@@ -28,10 +27,9 @@ export const anioConDatos = (a: number) => {
 
 /** Créditos cortos para la línea de fuente (la atribución completa, en public/ATRIBUCIONES.md). */
 export const CREDITO_EPOCA = 'Fronteras: historical-basemaps (GPL-3.0)';
-export const CREDITO_FRENTE = 'Frente: DeepStateMap';
 
-/** Líneas de frente publicadas (las de las demás fechas salen del borde del territorio). */
-const LINEAS_FRENTE: Record<string, Record<string, string>> = {'ocupado-serie': {'2026-10-13': 'frente-2026-10-13'}};
+/** Líneas de frente publicadas por serie y fecha (ninguna: no hay series de frente con licencia libre; sale del borde del territorio). */
+const LINEAS_FRENTE: Record<string, Record<string, string>> = {};
 
 // ── Datos ──────────────────────────────────────────────────────────────────────────────
 
@@ -731,9 +729,6 @@ export const conCreditosEpocas = (p: Proyecto): Proyecto => {
   const creditos: string[] = [];
   const fuente = p.fuente ?? '';
   if (usaEpoca(p) && !/historical-basemaps/i.test(fuente)) creditos.push(CREDITO_EPOCA);
-  if (p.elementos.some((e) => e.tipo === 'frente' && /ocupado|deepstate/i.test(e.datos)) && !/deepstate/i.test(fuente)) {
-    creditos.push(CREDITO_FRENTE);
-  }
   return creditos.length ? {...p, fuente: [fuente, ...creditos].filter(Boolean).join(' · ')} : p;
 };
 

@@ -224,7 +224,7 @@
  ],
  "elementos": [
   {
-   "id": "e00i1",
+   "id": "e00hz",
    "desde": 0.4,
    "hasta": 4,
    "oculto": false,
@@ -236,7 +236,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00i2",
+   "id": "e00i0",
    "desde": 0,
    "hasta": 34.6,
    "oculto": false,
@@ -246,7 +246,7 @@
    "fundido": 1.4
   },
   {
-   "id": "e00i3",
+   "id": "e00i1",
    "desde": 34.6,
    "hasta": null,
    "oculto": false,
@@ -256,7 +256,7 @@
    "fundido": 1.4
   },
   {
-   "id": "e00i4",
+   "id": "e00i2",
    "desde": 4.2,
    "hasta": 10,
    "oculto": false,
@@ -266,7 +266,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e00i5",
+   "id": "e00i3",
    "desde": 10,
    "hasta": 16,
    "oculto": false,
@@ -276,7 +276,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e00i6",
+   "id": "e00i4",
    "desde": 16,
    "hasta": 22,
    "oculto": false,
@@ -286,7 +286,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e00i7",
+   "id": "e00i5",
    "desde": 22,
    "hasta": 28,
    "oculto": false,
@@ -296,7 +296,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e00i8",
+   "id": "e00i6",
    "desde": 28,
    "hasta": 34,
    "oculto": false,
@@ -306,7 +306,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e00i9",
+   "id": "e00i7",
    "desde": 34,
    "hasta": 41,
    "oculto": false,
@@ -316,7 +316,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e00ia",
+   "id": "e00i8",
    "desde": 1,
    "hasta": null,
    "oculto": false,
@@ -325,7 +325,7 @@
    "fundido": 0.5
   },
   {
-   "id": "e00ib",
+   "id": "e00i9",
    "desde": 0.8,
    "hasta": 34.6,
    "oculto": false,
@@ -341,7 +341,7 @@
    "bando": "Eje y territorio que controla"
   },
   {
-   "id": "e00ic",
+   "id": "e00ia",
    "desde": 1.4,
    "hasta": 34.6,
    "oculto": false,
@@ -357,7 +357,7 @@
    "bando": "Eje y territorio que controla"
   },
   {
-   "id": "e00id",
+   "id": "e00ib",
    "desde": 1.6,
    "hasta": 34.6,
    "oculto": false,
@@ -373,7 +373,7 @@
    "bando": "Eje y territorio que controla"
   },
   {
-   "id": "e00ie",
+   "id": "e00ic",
    "desde": 1.9,
    "hasta": 34.6,
    "oculto": false,
@@ -389,7 +389,7 @@
    "bando": "Eje y territorio que controla"
   },
   {
-   "id": "e00if",
+   "id": "e00id",
    "desde": 3,
    "hasta": 16.6,
    "oculto": false,
@@ -405,7 +405,7 @@
    "bando": "URSS (pacto con Alemania)"
   },
   {
-   "id": "e00ig",
+   "id": "e00ie",
    "desde": 3.4,
    "hasta": 12.4,
    "oculto": false,
@@ -421,7 +421,7 @@
    "bando": "Aliados occidentales"
   },
   {
-   "id": "e00ih",
+   "id": "e00if",
    "desde": 3.6,
    "hasta": 12.4,
    "oculto": false,
@@ -437,7 +437,7 @@
    "bando": "Aliados occidentales"
   },
   {
-   "id": "e00ii",
+   "id": "e00ig",
    "desde": 12.4,
    "hasta": 34.6,
    "oculto": false,
@@ -453,7 +453,7 @@
    "bando": "Aliados occidentales"
   },
   {
-   "id": "e00ij",
+   "id": "e00ih",
    "desde": 5.4,
    "hasta": 34.6,
    "oculto": false,
@@ -588,7 +588,7 @@
    ]
   },
   {
-   "id": "e00ik",
+   "id": "e00ii",
    "desde": 7.6,
    "hasta": 16.6,
    "oculto": false,
@@ -723,7 +723,7 @@
    ]
   },
   {
-   "id": "e00il",
+   "id": "e00ij",
    "desde": 6,
    "hasta": 10,
    "oculto": false,
@@ -742,7 +742,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00im",
+   "id": "e00ik",
    "desde": 10.4,
    "hasta": 16,
    "oculto": false,
@@ -777,7 +777,7 @@
    "anchoKm": 60
   },
   {
-   "id": "e00in",
+   "id": "e00il",
    "desde": 12,
    "hasta": 34.6,
    "oculto": false,
@@ -794,7 +794,7 @@
    "bando": "Eje y territorio que controla"
   },
   {
-   "id": "e00io",
+   "id": "e00im",
    "desde": 12.4,
    "hasta": 34.6,
    "oculto": false,
@@ -810,7 +810,7 @@
    "bando": "Francia de Vichy"
   },
   {
-   "id": "e00ip",
+   "id": "e00in",
    "desde": 13.8,
    "hasta": 16,
    "oculto": false,
@@ -829,7 +829,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00iq",
+   "id": "e00io",
    "desde": 16.4,
    "hasta": 34.6,
    "oculto": false,
@@ -845,7 +845,7 @@
    "bando": "URSS (aliada desde 1941)"
   },
   {
-   "id": "e00ir",
+   "id": "e00ip",
    "desde": 16.45,
    "hasta": 34.6,
    "oculto": false,
@@ -861,7 +861,7 @@
    "bando": "URSS (aliada desde 1941)"
   },
   {
-   "id": "e00is",
+   "id": "e00iq",
    "desde": 16.5,
    "hasta": 34.6,
    "oculto": false,
@@ -877,7 +877,7 @@
    "bando": "URSS (aliada desde 1941)"
   },
   {
-   "id": "e00it",
+   "id": "e00ir",
    "desde": 16.55,
    "hasta": 34.6,
    "oculto": false,
@@ -893,7 +893,7 @@
    "bando": "URSS (aliada desde 1941)"
   },
   {
-   "id": "e00iu",
+   "id": "e00is",
    "desde": 16.4,
    "hasta": 34.6,
    "oculto": false,
@@ -1028,7 +1028,7 @@
    ]
   },
   {
-   "id": "e00iv",
+   "id": "e00it",
    "desde": 16.6,
    "hasta": 34.6,
    "oculto": false,
@@ -1044,7 +1044,7 @@
    "bando": "Eje y territorio que controla"
   },
   {
-   "id": "e00iw",
+   "id": "e00iu",
    "desde": 16.7,
    "hasta": 34.6,
    "oculto": false,
@@ -1060,7 +1060,7 @@
    "bando": "Eje y territorio que controla"
   },
   {
-   "id": "e00ix",
+   "id": "e00iv",
    "desde": 16.8,
    "hasta": 34.6,
    "oculto": false,
@@ -1076,7 +1076,7 @@
    "bando": "Eje y territorio que controla"
   },
   {
-   "id": "e00iy",
+   "id": "e00iw",
    "desde": 17.2,
    "hasta": 22,
    "oculto": false,
@@ -1111,7 +1111,7 @@
    "anchoKm": 80
   },
   {
-   "id": "e00iz",
+   "id": "e00ix",
    "desde": 17.5,
    "hasta": 22,
    "oculto": false,
@@ -1146,7 +1146,7 @@
    "anchoKm": 90
   },
   {
-   "id": "e00j0",
+   "id": "e00iy",
    "desde": 17.8,
    "hasta": 22,
    "oculto": false,
@@ -1177,7 +1177,7 @@
    "anchoKm": 80
   },
   {
-   "id": "e00j1",
+   "id": "e00iz",
    "desde": 22.4,
    "hasta": 28,
    "oculto": false,
@@ -1195,7 +1195,7 @@
    "trama": true
   },
   {
-   "id": "e00j2",
+   "id": "e00j0",
    "desde": 23,
    "hasta": 28,
    "oculto": false,
@@ -1226,7 +1226,7 @@
    "anchoKm": 40
   },
   {
-   "id": "e00j3",
+   "id": "e00j1",
    "desde": 23.3,
    "hasta": 28,
    "oculto": false,
@@ -1257,7 +1257,7 @@
    "anchoKm": 40
   },
   {
-   "id": "e00j4",
+   "id": "e00j2",
    "desde": 23.8,
    "hasta": 28,
    "oculto": false,
@@ -1276,7 +1276,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00j5",
+   "id": "e00j3",
    "desde": 28.6,
    "hasta": 34,
    "oculto": false,
@@ -1304,7 +1304,7 @@
    "tamanoMovil": 0.8
   },
   {
-   "id": "e00j6",
+   "id": "e00j4",
    "desde": 28.8,
    "hasta": 34,
    "oculto": false,
@@ -1332,7 +1332,7 @@
    "tamanoMovil": 0.8
   },
   {
-   "id": "e00j7",
+   "id": "e00j5",
    "desde": 29,
    "hasta": 34,
    "oculto": false,
@@ -1360,7 +1360,7 @@
    "tamanoMovil": 0.8
   },
   {
-   "id": "e00j8",
+   "id": "e00j6",
    "desde": 29.2,
    "hasta": 34,
    "oculto": false,
@@ -1388,7 +1388,7 @@
    "tamanoMovil": 0.8
   },
   {
-   "id": "e00j9",
+   "id": "e00j7",
    "desde": 29.4,
    "hasta": 34,
    "oculto": false,
@@ -1416,7 +1416,7 @@
    "tamanoMovil": 0.8
   },
   {
-   "id": "e00ja",
+   "id": "e00j8",
    "desde": 30.6,
    "hasta": 34,
    "oculto": false,
@@ -1438,7 +1438,7 @@
    "bandera": "USA"
   },
   {
-   "id": "e00jb",
+   "id": "e00j9",
    "desde": 30.75,
    "hasta": 34,
    "oculto": false,
@@ -1460,7 +1460,7 @@
    "bandera": "USA"
   },
   {
-   "id": "e00jc",
+   "id": "e00ja",
    "desde": 30.9,
    "hasta": 34,
    "oculto": false,
@@ -1482,7 +1482,7 @@
    "bandera": "GBR"
   },
   {
-   "id": "e00jd",
+   "id": "e00jb",
    "desde": 31.05,
    "hasta": 34,
    "oculto": false,
@@ -1504,7 +1504,7 @@
    "bandera": "CAN"
   },
   {
-   "id": "e00je",
+   "id": "e00jc",
    "desde": 31.2,
    "hasta": 34,
    "oculto": false,
@@ -1526,7 +1526,7 @@
    "bandera": "GBR"
   },
   {
-   "id": "e00jf",
+   "id": "e00jd",
    "desde": 29.2,
    "hasta": 34,
    "oculto": false,
@@ -1545,7 +1545,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00jg",
+   "id": "e00je",
    "desde": 34.6,
    "hasta": null,
    "oculto": false,
@@ -1561,7 +1561,7 @@
    "bando": "URSS (aliada desde 1941)"
   },
   {
-   "id": "e00jh",
+   "id": "e00jf",
    "desde": 34.6,
    "hasta": null,
    "oculto": false,
@@ -1577,7 +1577,7 @@
    "bando": "Aliados occidentales"
   },
   {
-   "id": "e00ji",
+   "id": "e00jg",
    "desde": 34.6,
    "hasta": null,
    "oculto": false,
@@ -1593,7 +1593,7 @@
    "bando": "Aliados occidentales"
   },
   {
-   "id": "e00jj",
+   "id": "e00jh",
    "desde": 36.2,
    "hasta": null,
    "oculto": false,
@@ -1609,7 +1609,7 @@
    "bando": "Alemania vencida (1945)"
   },
   {
-   "id": "e00jk",
+   "id": "e00ji",
    "desde": 34.8,
    "hasta": null,
    "oculto": false,
@@ -1640,7 +1640,7 @@
    "anchoKm": 70
   },
   {
-   "id": "e00jl",
+   "id": "e00jj",
    "desde": 35.2,
    "hasta": null,
    "oculto": false,
@@ -1671,7 +1671,7 @@
    "anchoKm": 70
   },
   {
-   "id": "e00jm",
+   "id": "e00jk",
    "desde": 38,
    "hasta": 40.6,
    "oculto": false,

@@ -266,8 +266,8 @@ instrucciones del chat la leen). Si el pedido encaja, se sigue la receta sin pre
   trae ninguna, solo impacto), interceptación (`cupula`/`interceptado`) e impacto; 3 planos de 5 s y una distancia con `medir`.
 - **Despliegue naval en Z**: flota en formación (cuña o línea) con los buques reales del país, separados 25–40 km; aviones
   desde bases reales; portaaviones solo si el país lo tiene.
-- **Frente en la región R**: Ucrania con `frente_con_datos` (solo fechas de la serie); otra región, sin línea a ojo: trama
-  de territorio o polígonos de `listar_capas` («disputados»).
+- **Frente en la región R**: no hay serie de frente con licencia libre, así que nunca una línea a ojo: trama de territorio,
+  polígonos de `listar_capas` («disputados») o flechas de ataque.
 - **Ciudad C de noche / en 3D**: una llamada a `ciudad({nombre})` con el pedido tal cual.
 - **Lanzamiento de Starship**: un elemento `lanzamiento` con todas las fases y planos sobre lo que pasa.
 
@@ -333,10 +333,16 @@ Cuándo usar cada una:
   datos («cables submarinos del mar Rojo», «los gasoductos que unen Rusia con Europa», «Ormuz y sus alternativas»).
   `buscar_infraestructura({tipo, zona})` da nombres y cifras verificables (cuántos cables cruzan el mar Rojo, km de un gasoducto,
   ancho de un estrecho) y `anadir_capa({capa, zona})` los dibuja (`zona`: «mar rojo», «golfo pérsico», «mediterráneo»…). Líneas con
-  luz que corre por ellas; ductos: solo los «principal» por defecto. Avisos que van a pantalla: los cables son de TeleGeography
-  (abril de 2022, de uso **no comercial**, CC BY-NC-SA) y esquemáticos; los ductos son de Global Energy Monitor y **no traen
-  estado ni capacidad** (hay tramos cancelados o dañados, como Nord Stream), así que no digas «operativo» ni des barriles sin otra
+  luz que corre por ellas; ductos: solo los «principal» (los que traen nombre en la propia fuente) por defecto. Avisos que van a
+  pantalla: los cables son de OpenStreetMap (ODbL), solo los nombrados y **incompletos** (no son un censo ni traen propietarios ni
+  año); los ductos son de Global Energy Monitor y **no traen estado ni capacidad** (hay tramos cancelados o dañados, como Nord Stream), así que no digas «operativo» ni des barriles sin otra
   fuente. Las rutas marítimas no entran en el golfo Pérsico: junto a `estrechos` sirven para Ormuz, Malaca, Suez, Bab el-Mandeb y Panamá.
+- **Bases militares** (grupo defensa, capa `bases-militares`): para «bases de EE. UU. en el Golfo», «bases rusas en Siria», «Mar de China».
+  `buscar_bases({operador, zona, pais, tipo})` da nombre, tipo, país, operador y la ficha de Wikidata; `anadir_capa({capa: "bases-militares", zona,
+  filtro: {operadores: ["EE. UU."]}})` las dibuja con un icono por tipo (avión, ancla, misil, tanque; la estrella si Wikidata solo dice «base militar») y la
+  banderita del país que la opera. Datos de Wikidata (CC0). Avisos que van a pantalla o a la voz: es una **selección por relevancia, no un censo**; el
+  operador solo consta si Wikidata lo declara; «en servicio» = Wikidata no la da por cerrada; no hay cifras de tropas ni aviones. Sin zona ni país solo salen
+  las ~140 de más peso.
 - **Burbujas** (ciudades, puertos, aeropuertos): dónde vive la gente o dónde está la infraestructura. Área proporcional
   al valor; `rotulos: 5–8` para nombrar solo las mayores; `pulso` solo si el plano es largo y está quieto.
 - **Áreas** (bosques, cultivos, manglares, regiones físicas, clima): la Amazonía, el granero de un país, el desierto que
@@ -428,17 +434,17 @@ Campos comunes: `desde` (s), `hasta` (s o null = hasta el final), `fundido` (s).
   el país ya existía con ese nombre. Nunca pintes 1914 o 1939 con fronteras actuales.
 - **Transición**: dos llamadas a `epoca` con `hasta` de la primera = `desde` de la segunda y `fundido` 1,5–2 s: fundido
   cruzado de fronteras, rótulos y año. Mejor sobre un plano quieto.
-- **Frente con datos**: `frente_con_datos` (Ucrania, DeepStateMap, 4 fechas): el territorio avanza fecha a fecha, con línea de
-  frente fina y dentado sutil, Ucrania con Crimea y rótulo de fecha. No inventes fechas: solo las de la serie.
+- **Frente con datos**: ya no hay series incluidas (la única, DeepStateMap, no tiene licencia libre). No dibujes una línea de frente a
+  ojo ni inventes fechas: usa `territorio` con trama, los polígonos de «disputados» (Natural Earth) o flechas de ataque.
 - **Borde trazado a mano** en un `territorio`: `limite: [[lon, lat], …]` (polilínea que cruza el país): el territorio es la
   parte que queda detrás de esa línea (al contrario de `direccion`), no detrás de una recta. P. ej. la línea
   germano-soviética de 1939 por el Narew, el Bug y el San. Es aproximado: dilo en el pie o en el nombre («(aprox.)»).
-- `archivo` 0,4–0,6 (sepia suave) solo para épocas antiguas. Los créditos (historical-basemaps GPL-3.0, DeepStateMap) se
+- `archivo` 0,4–0,6 (sepia suave) solo para épocas antiguas. Los créditos (historical-basemaps GPL-3.0) se
   añaden solos a la línea de fuente; los datos son de escala mundial: no hagas zoom de detalle (> 6) sobre una frontera de época.
 
 ## Escenarios de la galería
 
-- La pestaña **Escenarios** del editor muestra 18 piezas listas, cada una en 16:9 y 9:16 (36 proyectos en
+- La pestaña **Escenarios** del editor muestra 17 piezas listas, cada una en 16:9 y 9:16 (34 proyectos en
   `public/escenarios/<id>.16x9.json` y `<id>.9x16.json`; índice en `public/escenarios/indice.json`). «Abrir» la carga
   en el editor; «Renderizar» la encarga a la cola de render.
 - Si el usuario pide algo parecido a un escenario, parte de él tras el plan: `abrir_proyecto({escenario: "iran",

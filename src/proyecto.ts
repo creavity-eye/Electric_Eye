@@ -180,7 +180,7 @@ export type ElemEpoca = Base & {
 /** Frente con datos: territorio ocupado en varias fechas (serie) que se funde de una a otra, con su línea de frente. */
 export type ElemFrente = Base & {
   tipo: 'frente';
-  /** Serie de polígonos con 'fecha' en data/historico (sin .geojson): 'ocupado-serie'. */
+  /** Serie de polígonos con 'fecha' en data/historico (sin .geojson): (ninguna incluida: no hay series con licencia libre). */
   datos: string;
   /** Fechas (AAAA-MM-DD) que se recorren, en orden; vacías = todas las de la serie. */
   fechas?: string[];
@@ -362,6 +362,19 @@ export type ElemAtaque = Base & {
   telemetria?: boolean;
   /** Lanzamiento: traza en el suelo punteada con los hitos (MECO, separación, SECO…) (por defecto, sí). */
   hitos?: boolean;
+  /**
+   * Combate urbano (src/efectos-combate.ts): el ataque cae sobre una ciudad 3D. Medidas reales en metros (el vuelo es solo el
+   * tramo final de la aproximación, de `duracion` s, desde el rumbo del origen), el impacto se ajusta al edificio más cercano al
+   * destino (fachada rota, hollín, incendio nocturno) y deja humo persistente. Vale en balistico, crucero, interceptado, impacto
+   * y cupula (salva contra una batería: los que no se interceptan caen sobre la ciudad).
+   */
+  ciudad?: boolean;
+  /** Ciudad: radio de la explosión en metros (por defecto 28; el hueco ocupa ≈ 0,4 de él y el hollín ≈ 1,6). */
+  radio?: number;
+  /** Ciudad: hacia dónde sopla el viento que lleva el humo, en grados desde el norte (por defecto 70, al este-noreste). */
+  viento?: number;
+  /** Ciudad, modo cupula: batería que defiende ('cupula' = Cúpula de Hierro, por defecto; 'patriot' = Patriot PAC-3). */
+  sistema?: 'cupula' | 'patriot';
 };
 
 /** Apagón: las luces de un país (estilo Tierra de noche) se apagan con su fundido; con 'hasta', vuelven. */
@@ -383,6 +396,8 @@ export type FiltroCapa = {
   caja?: [number, number, number, number];
   /** Países (ISO-3) dentro de los que debe caer cada pieza. */
   paises?: string[];
+  /** Países (ISO-3) que operan la pieza (bases militares: propiedad `operador`, la que declara Wikidata). */
+  operadores?: string[];
   /** Valor mínimo del campo `valor` (p. ej. ciudades de más de 1 000 000). */
   minimo?: number;
   /** Solo las N piezas de mayor valor (en burbujas, 150 si no se dice). */
@@ -733,9 +748,9 @@ const DEFECTOS: {[T in TipoElemento]: Omit<Partial<Extract<Elemento, {tipo: T}>>
   cifra: {valor: 0, prefijo: '', sufijo: '', etiqueta: '', decimales: 0, posicion: 'derecha', crece: 1.5, color: '#C74227', fundido: 0.4},
   apagon: {intensidad: 0.9, fundido: 2},
   capa: {fundido: 0.6}, // las capas temáticas se completan en normalizarCapa
-  // Épocas (src/epocas.ts): los mismos valores que ponen las herramientas 'epoca' y 'frente_con_datos' de servidor/mcp.mjs.
+  // Épocas (src/epocas.ts): los mismos valores que ponen las herramientas 'epoca' de servidor/mcp.mjs.
   epoca: {fundido: 1.5},
-  frente: {datos: 'ocupado-serie', avance: 6, color: '#E29D64', opacidad: 1, linea: true, dentado: true, fundido: 0.6},
+  frente: {datos: '', avance: 6, color: '#E29D64', opacidad: 1, linea: true, dentado: true, fundido: 0.6},
   fecha: {texto: '', fundido: 0.4},
   leyenda: {fundido: 0.5},
   ataque: {modo: 'balistico', color: '#C74227', duracion: 8, tamano: 1, fundido: 0.5},

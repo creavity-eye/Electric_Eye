@@ -9,6 +9,7 @@ Orden = prioridad. `qa-catalogo` siempre la última.
 
 | Rama | Tarea | Estado | Agente (sesión actual) | Commit en main / nota |
 |---|---|---|---|---|
+| `brasil-capas` | URGENTE: capas que no corresponden sobre Brasil | 🔄 | aff76eeaa55594f54 | prioridad máxima (17-10, opus) |
 | `ciudad-edificios` | Edificios 3D con sombras, fachadas y tejados | ✅ | | f8e3754 (probado con OSM real de Florencia; fps con GPU sin medir) |
 | `ciudad-vida` | Vida de calle, suelo, agua y árboles | ✅ | | c548d2e (determinista; probado con OSM real de Florencia) |
 | `starship-mision` | Starship: misión completa y profesional | ✅ | | 36f71c5 (2 pasadas) |
@@ -27,12 +28,13 @@ Orden = prioridad. `qa-catalogo` siempre la última.
 | `plantillas-chat` | Plantillas de pedido en el chat y el editor | ✅ | | eab370e (5 plantillas; prueba 5/5 sin fallos, notas 9,2–10) |
 | `escenarios-muestra` | Escenarios de galería con el arsenal nuevo | ✅ | | de4d613 (5 escenarios ×2 formatos: Taiwán, Ormuz, Ucrania, Corea, mar de China Meridional; nota 10) |
 | `movimiento-unidades` | Polvo, estelas y columnas en movimiento | ✅ | | 22e0e9b (polvo y cabeceo en blindados, estelas y postquemador en aviones, columnas en ruta) |
-| `fuentes-libres` | Solo fuentes exactas y de uso libre (quitar cables NC, DeepStateMap, nombres inferidos) | 🔄 | af1892ea2678eec30 | regla del usuario 17-10 (sonnet) |
-| `combate-ciudad` | Efectos de combate en ciudades 3D | 🔄 | aafdc2e4c3b8a4850 | adelantada (sonnet) |
-| `bases-militares` | Bases militares reales con fuente | 🔄 | a235e3cd07ca00569 | adelantada (sonnet) |
-| `monumentos-mas` | Un monumento 3D por cada una de las 100 ciudades | ⏳ | | MVP lunes 19-10 (tandas 7–8) |
-| `exportar-4k-reel` | 4K/60 fps y formatos de reel vertical | ⏳ | | MVP lunes 19-10 (tandas 7–8) |
-| `rutas-infra` | Rutas marítimas, oleoductos y cables submarinos | ✅ | | 91fb638 (510 cables, 1 813 ductos, 9 estrechos, buscar_infraestructura; cables CC BY-NC-SA: solo uso no comercial) |
+| `fuentes-libres` | Solo fuentes exactas y de uso libre (quitar cables NC, DeepStateMap, nombres inferidos) | ✅ | | b2cbcb3 (cables OSM ODbL, sin DeepStateMap, nombres solo de fuente, cifras EIA/CIA, puerta «Licencias») |
+| `combate-ciudad` | Efectos de combate en ciudades 3D | ✅ | | b6cca55 combate urbano: impacto en fachada, incendio, humo con viento, salvas Cúpula/Patriot |
+| `bases-militares` | Bases militares reales con fuente | ✅ | | 59945aa (1 806 bases Wikidata CC0, iconos por tipo y bandera del operador, buscar_bases) |
+| `monumentos-mas` | Un monumento 3D por cada una de las 100 ciudades | 🔄 | a58cb36cf1a3e2faf | adelantada (sonnet) |
+| `exportar-4k-reel` | 4K/60 fps y formatos de reel vertical | 🔄 | aeafa3fd806c5d8ab | adelantada (sonnet) |
+| `rutas-infra` | Rutas marítimas, oleoductos y cables submarinos | ✅ | | 91fb638 (510 cables, 1 813 ductos, 9 estrechos, buscar_infraestructura; cables sustituidos por OSM/ODbL en fuentes-libres) |
+| `frente-ucrania` | Frente de Ucrania: recuperar (DeepStateMap, decisión del usuario) y búsqueda exhaustiva de fuente libre | ⏳ | | en cuanto se libere un hueco (agente propio) |
 | `qa-catalogo-2` | Repetir la prueba final del catálogo + README con lo nuevo | ⏳ | | siempre la última |
 
 
@@ -44,4 +46,6 @@ Plan de la jornada (por tandas, según los límites de uso): docs/noche/plan-jor
   automática tras agotarse los créditos. Ver la skill.
 
 ## Despertador activo
-(ninguno) — el de la noche del 16→17-10 (trig_01NUvPiRicve9sm9p6TiKH7a) se borró al vaciarse la cola. Informe: docs/diagnosticos/2026-10-17-noche-4.md
+trig_01Rqk8VA2QLwWS4yFsJ7drYH (cada hora a los :11 UTC, ligado a esta sesión; creado 17-10 19:11 UTC). Quedan además
+«Tanda 6: cierre e informe» (18-10 11:03 UTC) y «Tanda 9: cierre MVP y entrega» (19-10 07:05 UTC). Las tandas 3, 4, 5, 7 y 8
+se borraron: su trabajo se adelantó y lo cubre el despertador horario.

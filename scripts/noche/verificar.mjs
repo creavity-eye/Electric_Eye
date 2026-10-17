@@ -13,6 +13,18 @@ const pasos = [
   ['Catálogo 3D al día', 'node', ['scripts/generar-catalogo3d.mjs', '--comprobar']],
   ['Sintaxis del servidor', 'node', ['--check', 'servidor/mcp.mjs']],
   ['Sintaxis del chat', 'node', ['--check', 'servidor/chat.mjs']],
+  // Regla del usuario (17-10): solo fuentes de uso libre. Falla si el catálogo o las atribuciones citan licencias NC, ND, «no comercial»
+  // o «sin licencia», o series de DeepStateMap / TeleGeography (cuyos términos limitan el uso).
+  ['Licencias', 'node', ['--input-type=module', '-e', `
+    import {readFileSync} from 'node:fs';
+    const malas = /\\b(CC[ -]?BY-)?(NC|ND)(-SA|-ND)?\\b(?![a-záéíóú])|BY-NC|BY-ND|Non-?Commercial|No-?Derivatives|[Nn][Oo] comercial|[Ss]in licencia|DeepStateMap|TeleGeography/;
+    let n = 0;
+    for (const f of ['public/data/tematicas/catalogo.json', 'public/ATRIBUCIONES.md']) {
+      const txt = readFileSync(${JSON.stringify(raiz)} + '/' + f, 'utf8');
+      txt.split('\\n').forEach((l, i) => { const m = l.match(malas); if (m) { n++; console.log(f + ':' + (i + 1) + ' «' + m[0] + '» → ' + l.slice(0, 140)); } });
+    }
+    console.log(n ? n + ' líneas con licencias NC/ND, «sin licencia» o fuentes restringidas' : 'licencias libres');
+    process.exit(n ? 1 : 0);`]],
   ['Revisión de la galería', 'node', ['--input-type=module', '-e', `
     import {readFileSync, readdirSync} from 'node:fs';
     const {revisarProyecto} = await import(${JSON.stringify(resolve(raiz, 'servidor/mcp.mjs'))});

@@ -263,11 +263,9 @@ indice['entidades'][1956] = sorted({f['properties']['es'] for f in fc['features'
 # Datos que se copian tal cual (pequeños).
 copias = {
     'ucrania/ucrania-1945.geojson': 'ucrania-1945.geojson', 'ucrania/ucrania-dejure.geojson': 'ucrania-dejure.geojson',
-    'ucrania/ocupado-serie.geojson': 'ocupado-serie.geojson', 'ucrania/frente-2026-10-13.geojson': 'frente-2026-10-13.geojson',
     'vietnam/vietnam-1956.geojson': 'vietnam-1956.geojson', 'listas/bloques.json': 'bloques.json',
     'listas/bases-y-cadenas.geojson': 'bases-y-cadenas.geojson',
     'licencias/historical-basemaps-GPL-3.0.txt': 'LICENCIA-historical-basemaps-GPL-3.0.txt',
-    'licencias/deepstate-map-data-GPL-3.0.txt': 'LICENCIA-deepstate-map-data-GPL-3.0.txt',
 }
 for a, b in copias.items():
     shutil.copy(f'{ORIGEN}/{a}', f'{SALIDA}/{b}')

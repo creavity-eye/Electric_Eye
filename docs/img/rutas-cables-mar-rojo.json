@@ -29,7 +29,7 @@
   "idioma": "es",
   "ocultarRotulos": []
  },
- "fuente": "Cables submarinos: TeleGeography (CC BY-NC-SA 3.0)",
+ "fuente": "Cables submarinos: © colaboradores de OpenStreetMap (ODbL)",
  "preset": null,
  "marca": null,
  "camara": [
@@ -56,7 +56,7 @@
    "tipo": "titulo",
    "nombre": "Título",
    "texto": "Cables submarinos del mar Rojo",
-   "subtitulo": "Por aquí pasa buena parte de los datos entre Europa y Asia",
+   "subtitulo": "Los que figuran con nombre en OpenStreetMap",
    "posicion": "arriba",
    "fundido": 0
   },
