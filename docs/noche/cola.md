@@ -12,7 +12,7 @@ Orden = prioridad. `qa-catalogo` siempre la última.
 | `ciudad-edificios` | Edificios 3D con sombras, fachadas y tejados | 🔄 | aa6e498c9f526f635 | |
 | `ciudad-vida` | Vida de calle, suelo, agua y árboles | 🔄 | ab201e94719166ba0 | |
 | `starship-mision` | Starship: misión completa y profesional | ✅ | | 36f71c5 (2 pasadas) |
-| `arsenal-aereo` | Helicópteros, drones y defensa antiaérea | 🔄 | a59d7e791d7aef424 | reanudado en modo D (17-10, 04:19 UTC) |
+| `arsenal-aereo` | Helicópteros, drones y defensa antiaérea | 🔄 2.ª pasada | a59d7e791d7aef424 | 1.ª en main (54a24e8, 35 piezas); 2.ª: Tor-M2 y defensas distinguibles |
 | `arsenal-naval` | Armadas por país | 🔄 2.ª pasada | a71f05900a52ac33d | 1.ª en main (1fa538c, 33 piezas); 2.ª: fidelidad Burke, fragatas, portaaviones, acabado |
 | `hitos-ajuste` | Coordenadas exactas (GCJ-02 y auto-ajuste OSM) | ✅ | | b1e26fd (129 contrastados, 11 GCJ-02 convertidos, 14 sustituidos; pruebas 12/12, 13/13, MCP 7/7) |
 | `arsenal-terrestre` | Fuerzas terrestres por país | ✅ | | e89ff2b (40 piezas, 2 pasadas) |
