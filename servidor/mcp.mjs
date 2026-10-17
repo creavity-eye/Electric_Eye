@@ -649,6 +649,7 @@ export const completar = async (e, ctx = {p: {camara: [], estilo: 'atlas'}, avis
       const filtro = {
         ...(f.paises?.length ? {paises: f.paises.map((q) => resolverIso(q).iso)} : {}),
         ...(cats ? {categorias: cats.categorias} : {}),
+        ...(f.operadores?.length ? {operadores: f.operadores.map((q) => isoDe(q))} : {}),
         ...(Array.isArray(f.caja) && f.caja.length === 4 ? {caja: f.caja.map(Number)} : {}),
         ...(f.minimo != null ? {minimo: Number(f.minimo)} : {}),
         ...(f.maximo != null ? {maximo: Math.max(1, Math.round(Number(f.maximo)))} : {}),
@@ -1307,7 +1308,7 @@ servidor.registerTool('listar_capas', {
     'del grupo conflicto («disputados») y devuelve la categoría exacta para el filtro, la nota (quién administra y quién reclama), ' +
     'el área en km² medida sobre el polígono (cifra verificable) y su caja. Búscalo SIEMPRE antes de decir que un ' +
     'territorio en disputa no está.',
-  inputSchema: {grupo: z.enum(['agua', 'poblacion', 'economia', 'naturaleza', 'clima', 'conflicto', 'infraestructura']).optional(),
+  inputSchema: {grupo: z.enum(['agua', 'poblacion', 'economia', 'naturaleza', 'clima', 'conflicto', 'infraestructura', 'defensa']).optional(),
     buscar: z.string().optional().describe('territorio o país (español o inglés) que buscar dentro de las capas')},
 }, async ({grupo, buscar: consulta}) => {
   const cat = catalogoCapas().filter((c) => !grupo || c.grupo === grupo);
@@ -1373,11 +1374,17 @@ servidor.registerTool('anadir_capa', {
     'Territorios en disputa (capa «disputados»): filtro categorias acepta la categoría, el nombre en español o inglés o el ' +
     'país que lo reclama o administra («Belice», «Guatemala» → «Belize», «Sapodilla Cayes»); con estilo {trama: true}. Para ' +
     'un reclamo es esto (o el país entero con trama), nunca una zona circular. ' +
+    'Bases militares (capa «bases-militares», Wikidata CC0): zona o filtro.caja, filtro.operadores ["EE. UU."], categorias ' +
+    '(aerea|naval|misiles|terrestre|general); icono por tipo y bandera del operador; antes busca con buscar_bases. ' +
+    'Cables submarinos, oleoductos, gasoductos y estrechos (infraestructura): usa «zona» (p. ej. "mar rojo") o filtro.caja; los ductos ' +
+    'enseñan solo los «principal» salvo que pidas categorias ["red"]; los cables son de uso NO comercial (CC BY-NC-SA) y de abril de 2022. ' +
     'Color: hex o bando; vacío = el sobrio de su tipo.',
   inputSchema: {
     capa: z.string().describe('id del catálogo'), nombre: z.string().optional(), color: z.string().optional(),
+    zona: z.string().optional().describe('atajo de filtro.caja con una zona por nombre: «mar rojo», «golfo pérsico», «mediterráneo», «mar de china meridional»… (buscar_infraestructura({tipo, zona: "lista"}) las da todas)'),
     opacidad: z.number().min(0).max(1).optional(), como: z.enum(['lineas', 'areas', 'puntos', 'flujos', 'calor']).optional(),
     filtro: z.object({paises: z.array(z.string()).optional(), categorias: z.array(z.string()).optional(),
+      operadores: z.array(z.string()).optional().describe('bases militares: países que las operan («EE. UU.», «Rusia»)'),
       caja: z.array(z.number()).length(4).optional(), minimo: z.number().optional(),
       maximo: z.number().int().optional().describe('solo las N de mayor valor (burbujas: 150 por defecto)')}).optional(),
     estilo: z.object({grosor: z.number().optional(), fluir: z.boolean().optional(), animacion: z.enum(['guiones', 'particulas']).optional(),
@@ -1389,8 +1396,10 @@ servidor.registerTool('anadir_capa', {
     revela: z.number().min(0).optional().describe('segundos del revelado (por defecto 2; 0 = de golpe)'),
     direccion: z.number().optional().describe('hacia dónde avanza el barrido, grados (0 = norte, 90 = este)'),
   },
-}, async (a) => {
+}, async ({zona, ...a}) => {
   const p = await proyectoActual();
+  // «zona» es un atajo de filtro.caja (la caja explícita manda).
+  if (zona && !a.filtro?.caja) a = {...a, filtro: {...(a.filtro ?? {}), caja: zonaInfra(zona).caja}};
   const r = respuestaElementos(await anadir(p, [{...a, tipo: 'capa'}]), p);
   // ¿Hay datos de esta capa donde mira la pieza? Sin esto, Claude buscaba rutas junto a Córcega durante minutos (no hay).
   const n = datosEnZona(a.capa, a.filtro?.caja ?? cajaDeCamara(p));
@@ -1398,6 +1407,147 @@ servidor.registerTool('anadir_capa', {
     '(ni ampliando categorías). No se verá nada: quítala con borrar_elementos y no la busques más. Si la historia lo necesita, ' +
     'dibuja tú una ruta o un texto marcado como esquema («trazado aproximado») o di al usuario que ese dato no está disponible.'});
   return r;
+});
+
+
+// ── Rutas e infraestructura: zonas del mundo, cables submarinos, oleoductos, gasoductos y estrechos ─────────────────────
+/** Zonas marítimas y regiones de uso común, como caja [oeste, sur, este, norte] (para filtro.caja o la palabra «zona»). */
+const ZONAS_INFRA = {
+  'mar rojo': [32, 11, 45, 30], 'golfo persico': [47, 23, 58, 31], 'estrecho de ormuz': [54, 24, 58.5, 28], 'golfo de oman': [56, 22, 62, 27],
+  'golfo de aden': [42, 10, 52, 15], 'mediterraneo': [-6, 30, 36, 46], 'mediterraneo oriental': [20, 30, 36, 38], 'mar negro': [27, 40, 42, 47.5],
+  'mar baltico': [9, 53, 30, 66], 'mar del norte': [-4, 51, 9, 62], 'canal de la mancha': [-6, 48, 3, 52], 'atlantico norte': [-60, 35, 0, 62],
+  'mar de china meridional': [105, 1, 122, 24], 'estrecho de malaca': [95, -1, 106, 8], 'estrecho de taiwan': [117, 21, 123, 27],
+  'mar de japon': [127, 33, 142, 52], 'mar caspio': [46, 36, 55, 48], 'caribe': [-90, 8, -58, 26], 'golfo de mexico': [-98, 18, -80, 31],
+  'canal de panama': [-82, 7, -77, 10.5], 'golfo de guinea': [-10, -5, 12, 8], 'oceano indico': [30, -40, 110, 25], 'africa oriental': [30, -27, 52, 14],
+  'europa del este': [14, 43, 45, 60], 'siria': [35.5, 32, 42.5, 37.5], 'peninsula coreana': [124, 33, 131.5, 43.5], 'mar de china oriental': [119, 24, 132, 35],
+  'europa': [-12, 35, 40, 70], 'oriente medio': [30, 12, 65, 42], 'asia central': [46, 35, 90, 56],
+};
+const zonaInfra = (q) => {
+  const c = limpiar(q).replace(/^(el|la|los|las)\s+/, '').replace(/^(mar|golfo|estrecho|canal)\s+de\s+(el|la)\s+/, '$1 de ');
+  const clave = Object.keys(ZONAS_INFRA).find((k) => k === c) ?? Object.keys(ZONAS_INFRA).find((k) => k.includes(c) || (c.length >= 5 && c.includes(k)));
+  if (!clave) throw new Error(`Zona desconocida: «${q}». Zonas: ${Object.keys(ZONAS_INFRA).join(', ')}. O pasa filtro.caja [oeste, sur, este, norte].`);
+  return {nombre: clave, caja: ZONAS_INFRA[clave]};
+};
+const TIPOS_INFRA = {cables: 'cables-submarinos', gasoductos: 'gasoductos', oleoductos: 'oleoductos', estrechos: 'estrechos'};
+/** ¿Pasa la geometría (puntos o líneas, muestreadas cada ≤ 0,5°) por dentro de la caja [oeste, sur, este, norte]? (La caja de un cable que cruza el Pacífico lo abarca todo.) */
+const geometriaToca = (g, [o, s, e, n]) => {
+  const dentro = (x, y) => x >= o && x <= e && y >= s && y <= n;
+  const linea = (l) => {
+    for (let i = 0; i < l.length; i++) {
+      if (dentro(l[i][0], l[i][1])) return true;
+      const b = l[i + 1];
+      if (!b) break;
+      const pasos = Math.ceil(Math.max(Math.abs(b[0] - l[i][0]), Math.abs(b[1] - l[i][1])) / 0.5);
+      for (let k = 1; k < pasos; k++) if (dentro(l[i][0] + ((b[0] - l[i][0]) * k) / pasos, l[i][1] + ((b[1] - l[i][1]) * k) / pasos)) return true;
+    }
+    return false;
+  };
+  if (g?.type === 'Point') return dentro(g.coordinates[0], g.coordinates[1]);
+  if (g?.type === 'LineString') return linea(g.coordinates);
+  if (g?.type === 'MultiLineString') return g.coordinates.some(linea);
+  return false;
+};
+
+servidor.registerTool('buscar_infraestructura', {
+  title: 'Buscar cables, oleoductos, gasoductos y estrechos',
+  description: 'Busca en los datos reales de infraestructura de Electric Eye y devuelve nombres y cifras verificables: cables ' +
+    'submarinos (TeleGeography: longitud, año de entrada en servicio, propietarios, países de sus estaciones), oleoductos y ' +
+    'gasoductos (Global Energy Monitor: nombre, km medidos sobre el trazado, ID de proyecto) y estrechos y canales clave ' +
+    '(ancho o largo). «cables submarinos del Mar Rojo» → buscar_infraestructura({tipo: "cables", zona: "mar rojo"}) y luego ' +
+    'anadir_capa({capa: "cables-submarinos", zona: "mar rojo"}). Con zona (nombre o caja) da lo que cruza esa zona; con ' +
+    'buscar, por nombre, propietario o país («Egipto», «Nord Stream», «Meta»). Úsalo para dar cifras en pantalla («24 sistemas ' +
+    'cruzan el mar Rojo») con su fuente. Los cables son de abril de 2022 y de uso NO comercial (CC BY-NC-SA); los ductos no traen ' +
+    'estado (operativo, cancelado…) ni capacidad: no los des por operativos sin otra fuente.',
+  inputSchema: {
+    tipo: z.enum(['cables', 'gasoductos', 'oleoductos', 'estrechos']),
+    zona: z.string().optional().describe(`nombre de una zona (${Object.keys(ZONAS_INFRA).slice(0, 8).join(', ')}…) o «lista» para verlas todas`),
+    caja: z.array(z.number()).length(4).optional().describe('[oeste, sur, este, norte]'),
+    buscar: z.string().optional().describe('nombre, propietario o país (español o inglés)'),
+    categoria: z.string().optional().describe('cables: operativo | en-proyecto · ductos: principal | red · estrechos: estrecho | canal'),
+    limite: z.number().int().min(1).max(100).default(30),
+  },
+}, async ({tipo, zona, caja, buscar: consulta, categoria, limite}) => {
+  if (zona && limpiar(zona) === 'lista') return texto({zonas: Object.fromEntries(Object.entries(ZONAS_INFRA).map(([k, v]) => [k, v]))});
+  const id = TIPOS_INFRA[tipo];
+  const c = catalogoCapas().find((x) => x.id === id);
+  if (!c) throw new Error(`La capa "${id}" no está en el catálogo (node scripts/preparar-tematicas.mjs ${id}).`);
+  const d = leerCapa(c);
+  if (!d) throw new Error(`No se pudo leer ${c.archivo}.`);
+  const z = zona ? zonaInfra(zona) : null;
+  const cajaBuscada = caja ?? z?.caja ?? null;
+  const nombresPais = consulta ? nombresDePais(consulta) : [];
+  const q = consulta ? limpiar(consulta) : '';
+  const hay = (txt) => limpiar(txt).includes(q) || nombresPais.some((n) => limpiar(txt).includes(n));
+  let lista = d.features.filter((f) => f.geometry && (!cajaBuscada || geometriaToca(f.geometry, cajaBuscada)));
+  if (categoria) lista = lista.filter((f) => f.properties.categoria === categoria);
+  // Sin categoría, los ductos se limitan a los principales (la «red» son miles de tramos).
+  else if (tipo === 'gasoductos' || tipo === 'oleoductos') lista = lista.filter((f) => f.properties.categoria === 'principal');
+  if (consulta) lista = lista.filter((f) => hay(`${f.properties.nombre ?? ''} ${f.properties.owners ?? ''} ${f.properties.paises ?? ''} ${f.properties.proyecto ?? ''} ${f.properties.nota ?? ''}`));
+  lista.sort((a, b) => (b.properties.importancia ?? 0) - (a.properties.importancia ?? 0) || (b.properties.km ?? 0) - (a.properties.km ?? 0));
+  const salida = lista.slice(0, limite).map((f) => {
+    const p = f.properties;
+    return {nombre: p.nombre ?? '(sin nombre en los datos)', ...(p.km != null ? {km: p.km} : {}), ...(p.listo ? {en_servicio: p.listo} : {}),
+      ...(p.categoria ? {categoria: p.categoria} : {}), ...(p.paises ? {paises: p.paises} : {}), ...(p.owners ? {propietarios: p.owners} : {}),
+      ...(p.proyecto ? {proyecto_gem: p.proyecto} : {}), ...(p.nota ? {nota: p.nota} : {})};
+  });
+  const aviso = avisoLicencia(c);
+  return texto({
+    capa: id, ...(z ? {zona: z.nombre} : {}), ...(cajaBuscada ? {caja: cajaBuscada} : {}), encontrados: lista.length, mostrados: salida.length, resultados: salida,
+    fuente: creditoCapa(c), ...(aviso ? {aviso} : {}),
+    ...(tipo === 'cables' ? {nota: 'Datos de TeleGeography de abril de 2022: «en-proyecto» es lo que estaba planificado entonces (varios ya funcionan). Los trazados son esquemáticos y un cable que cruza la zona se dibuja entero.'} : {}),
+    ...(tipo === 'gasoductos' || tipo === 'oleoductos' ? {nota: 'Global Energy Monitor: trazados sin estado ni capacidad (incluyen tramos operativos, en construcción, propuestos o cancelados). Con categoria "red" salen también los tramos sin nombre ≥ 150 km.'} : {}),
+    como_usarlo: `anadir_capa({capa: "${id}"${z ? `, zona: "${z.nombre}"` : cajaBuscada ? `, filtro: {caja: [${cajaBuscada.join(', ')}]}` : ''}})`,
+  });
+});
+
+
+// ── Bases militares (capa «bases-militares»: Wikidata, CC0) ─────────────────────────────────────────────────────────────
+const TIPOS_BASE = {aerea: 'base aérea', naval: 'base naval', misiles: 'base de misiles', terrestre: 'base terrestre', general: 'base militar (Wikidata no precisa el tipo)'};
+servidor.registerTool('buscar_bases', {
+  title: 'Buscar bases militares',
+  description: 'Busca en el catálogo de bases militares (Wikidata, CC0: coordenadas, país, tipo y operador tal como los declara Wikidata; ' +
+    'cada base trae el enlace a su ficha). «Bases de EE. UU. en el Golfo» → buscar_bases({operador: "EE. UU.", zona: "golfo persico"}); «bases rusas en Siria» → ' +
+    'buscar_bases({operador: "Rusia", pais: "Siria"}); «bases extranjeras en Japón» → buscar_bases({pais: "Japón", solo_extranjeras: true}). ' +
+    'Luego anadir_capa({capa: "bases-militares", zona, filtro: {operadores: ["EE. UU."]}}) las dibuja con un icono por tipo y la bandera del operador. ' +
+    'INCERTIDUMBRE que debes decir: es una selección por relevancia (bases con páginas de Wikipedia), NO un censo; el operador solo consta si Wikidata lo declara ' +
+    '(si falta, la base no sale al filtrar por operador); «en servicio» solo significa que Wikidata no la da por cerrada; la posición es la de Wikidata (aprox.). ' +
+    'No des cifras de tropas ni aviones: el catálogo no las trae.',
+  inputSchema: {
+    zona: z.string().optional().describe('zona por nombre («golfo persico», «mar de china meridional», «europa del este»…; «lista» las da todas)'),
+    caja: z.array(z.number()).length(4).optional().describe('[oeste, sur, este, norte]'),
+    pais: z.string().optional().describe('país donde está la base («Siria», «Japón»)'),
+    operador: z.string().optional().describe('país que la opera («EE. UU.», «Rusia», «China»)'),
+    tipo: z.enum(['aerea', 'naval', 'misiles', 'terrestre', 'general']).optional(),
+    buscar: z.string().optional().describe('parte del nombre («Ramstein», «Tartus»)'),
+    solo_extranjeras: z.boolean().optional().describe('solo las operadas por un país distinto del que las aloja'),
+    limite: z.number().int().min(1).max(100).default(30),
+  },
+}, async ({zona, caja, pais, operador, tipo, buscar: consulta, solo_extranjeras, limite}) => {
+  if (zona && limpiar(zona) === 'lista') return texto({zonas: ZONAS_INFRA});
+  const c = catalogoCapas().find((x) => x.id === 'bases-militares');
+  const d = c && leerCapa(c);
+  if (!d) throw new Error('La capa "bases-militares" no está (node scripts/bases-militares/preparar.mjs).');
+  const z = zona ? zonaInfra(zona) : null;
+  const cajaB = caja ?? z?.caja ?? null;
+  const isoPais = pais ? isoDe(pais) : null;
+  const isoOp = operador ? isoDe(operador) : null;
+  const q = consulta ? limpiar(consulta) : '';
+  let lista = d.features.filter((f) => {
+    const p = f.properties, [x, y] = f.geometry.coordinates;
+    return (!cajaB || (x >= cajaB[0] && x <= cajaB[2] && y >= cajaB[1] && y <= cajaB[3])) && (!isoPais || p.pais === isoPais)
+      && (!isoOp || (p.operadores ?? '').split(', ').includes(isoOp) || p.operador === isoOp) && (!tipo || p.categoria === tipo)
+      && (!solo_extranjeras || p.extranjera) && (!q || limpiar(p.nombre).includes(q));
+  });
+  lista.sort((a, b) => b.properties.enlaces - a.properties.enlaces);
+  const salida = lista.slice(0, limite).map((f) => {
+    const p = f.properties;
+    return {nombre: p.nombre, tipo: TIPOS_BASE[p.categoria], pais: p.pais, ...(p.operadores ? {operadores: p.operadores} : {operador: 'no consta en Wikidata'}),
+      ...(p.extranjera ? {extranjera: true} : {}), ...(p.desde ? {desde: p.desde} : {}), coordenadas: f.geometry.coordinates, fuente: p.url};
+  });
+  return texto({capa: 'bases-militares', ...(z ? {zona: z.nombre} : {}), encontradas: lista.length, mostradas: salida.length, resultados: salida,
+    fuente: creditoCapa(c),
+    aviso: 'Selección por relevancia, no un censo; operador y tipo según Wikidata (puede faltar o estar desfasado); sin cifras de efectivos.',
+    como_usarlo: `anadir_capa({capa: "bases-militares"${z ? `, zona: "${z.nombre}"` : ''}${cajaB || isoOp ? `, filtro: {${[!z && cajaB ? `caja: [${cajaB.join(', ')}]` : '', isoOp ? `operadores: ["${isoOp}"]` : ''].filter(Boolean).join(', ')}}` : ''}})`});
 });
 
 // ── Épocas y frentes con datos (src/epocas.ts, public/data/historico) ─────────────────────

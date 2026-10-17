@@ -396,6 +396,8 @@ export type FiltroCapa = {
   caja?: [number, number, number, number];
   /** Países (ISO-3) dentro de los que debe caer cada pieza. */
   paises?: string[];
+  /** Países (ISO-3) que operan la pieza (bases militares: propiedad `operador`, la que declara Wikidata). */
+  operadores?: string[];
   /** Valor mínimo del campo `valor` (p. ej. ciudades de más de 1 000 000). */
   minimo?: number;
   /** Solo las N piezas de mayor valor (en burbujas, 150 si no se dice). */

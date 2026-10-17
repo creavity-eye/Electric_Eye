@@ -18,6 +18,29 @@ reciente a lo más antiguo.
 - Editor (inspector del ataque), chat/MCP (`ciudad`, `radio`, `viento`, `sistema`) y revisor (avisa si la ciudad 3D está apagada).
 - Banco: `scripts/ciudades-3d` con `?lugar=kiev|telaviv|teheran&combate=…` (datos sintéticos) y `scripts/combate-ciudad/capturar.mjs`.
   Sin recursos externos: todo procedural, sin texturas ni sonidos de terceros.
+## 2026-10-17 · Bases militares reales
+
+- **Capa `bases-militares`** (grupo Defensa): 1.806 bases de Wikidata (CC0) con coordenadas, país, tipo y operador tal como los declara
+  Wikidata (aéreas, navales, de misiles, terrestres y «base militar» sin más). Icono por tipo (avión, ancla, misil, tanque, estrella) con la
+  banderita del país que la opera; sin zona ni país solo salen las de más peso. **Es una selección por relevancia, no un censo**; el operador
+  falta en la mitad de las bases y se dice; no trae efectivos.
+- **MCP y chat**: `buscar_bases({operador, zona, pais, tipo, solo_extranjeras})` («bases de EE. UU. en el Golfo», «bases rusas en Siria») y
+  `anadir_capa` con `filtro.operadores`. Más zonas: Europa del Este, Siria, península de Corea, mar de China Oriental.
+- Se quitaron a mano (nunca se añadió nada a mano) campos de la Segunda Guerra Mundial y bases ya cerradas que Wikidata aún da por activas, y las
+  extranjeras con pocas páginas. `scripts/bases-militares/preparar.mjs` rehace la capa; `scripts/bases-militares/ejemplos.mjs`, las imágenes
+  `docs/img/bases-militares-*.jpg`.
+
+## 2026-10-17 · Rutas e infraestructura: cables submarinos, oleoductos, gasoductos y estrechos
+
+- **Cuatro capas nuevas** del catálogo (`anadir_capa`): `cables-submarinos` (510 sistemas, TeleGeography, abril de 2022; **uso no
+  comercial**, CC BY-NC-SA 3.0), `gasoductos` y `oleoductos` (trazados de Global Energy Monitor, CC BY 4.0; por defecto solo los
+  «principal»: Nord Stream, TurkStream, Fuerza de Siberia, TANAP, TAP, BTC, CPC, ESPO, Petroline, Trans-Alaska…, el resto como
+  «red») y `estrechos` (Ormuz, Malaca, Suez, Bab el-Mandeb, Panamá, Taiwán, Gibraltar, Bósforo, Mancha). Tintas propias y luz
+  que corre por las líneas. Los ductos no traen estado ni capacidad y se dice en sus notas.
+- **Chat y MCP**: `buscar_infraestructura({tipo, zona})` (cuántos cables cruzan el mar Rojo, nombres, km, propietarios) y
+  `anadir_capa({capa, zona})` con zonas por nombre («mar rojo», «golfo pérsico», «mediterráneo»…).
+- `scripts/preparar-tematicas.mjs` clona los repos fijando el commit; `scripts/rutas-infra/ejemplos.mjs` rehace las imágenes de
+  `docs/img/rutas-*.jpg`.
 
 ## 2026-10-17 · Escenarios de muestra con el arsenal 3D
 

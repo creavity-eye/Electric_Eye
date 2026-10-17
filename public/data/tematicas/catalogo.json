@@ -240,6 +240,86 @@
     "notas": "categoria: mayor, mayor-militar, mediano, mediano-militar, militar, puerto-espacial."
   },
   {
+    "id": "cables-submarinos",
+    "nombre": "Cables submarinos",
+    "grupo": "infraestructura",
+    "tipo": "lineas",
+    "archivo": "data/tematicas/cables-submarinos.geojson",
+    "campos": {
+      "valor": "importancia",
+      "nombre": "nombre",
+      "categoria": "categoria"
+    },
+    "fuente": "TeleGeography, Submarine Cable Map (datos de abril de 2022; espejo GitHub lintaojlu/submarine_cable_information, web/public/api/v3/cable)",
+    "licencia": "CC BY-NC-SA 3.0 (uso NO comercial)",
+    "url": "https://github.com/lintaojlu/submarine_cable_information",
+    "notas": "categoria: operativo | en-proyecto (los que TeleGeography daba «en proyecto» en abril de 2022: 59; varios ya funcionan, p. ej. 2Africa). Propiedades: nombre, km (longitud), listo (año de entrada en servicio), owners, paises (los de sus estaciones de amarre). Los trazados son los de TeleGeography: esquemáticos (no la ruta exacta por el fondo). Para una zona usa filtro.caja: Mar Rojo [32, 11, 45, 30], golfo Pérsico [47, 23, 58, 31], Mediterráneo [-6, 30, 36, 46], mar de la China Meridional [105, 1, 122, 24]. Un cable que cruza la caja se dibuja entero. CC BY-NC-SA: NO comercial y compartir igual; el crédito va en el vídeo. Crédito: «Cables submarinos: TeleGeography (CC BY-NC-SA 3.0)»."
+  },
+  {
+    "id": "gasoductos",
+    "nombre": "Gasoductos",
+    "grupo": "infraestructura",
+    "tipo": "lineas",
+    "archivo": "data/tematicas/gasoductos.geojson",
+    "campos": {
+      "valor": "importancia",
+      "nombre": "nombre",
+      "categoria": "categoria"
+    },
+    "fuente": "Global Energy Monitor (Global Gas Infrastructure Tracker, rutas de gasoductos), repositorio GlobalEnergyMonitor/goit-ggit-pipeline-routes",
+    "licencia": "CC BY 4.0",
+    "url": "https://github.com/GlobalEnergyMonitor/goit-ggit-pipeline-routes",
+    "notas": "categoria: principal (48: los troncales identificados y los de nombre propio ≥ 800 km) | red (1149: el resto ≥ 150 km; por defecto se pinta solo «principal»). Propiedades: nombre (cuando el trazado lo trae; los troncales conocidos, identificados por sus extremos), proyecto (ID de GEM, P####), km (longitud medida sobre el trazado), importancia 1–5 por longitud. OJO: el repositorio trae solo la geometría, NO el estado ni la capacidad: incluye tramos operativos, en construcción, propuestos o cancelados. Algunos trazados son aproximados (una recta por un mar, p. ej. Blue Stream por el mar Negro) y varios llevan geometría de OpenStreetMap (ODbL, © colaboradores de OpenStreetMap). Nord Stream 1 y 2 están en el trazado aunque su tubería está dañada desde septiembre de 2022; no se dice «operativo» sin otra fuente. Crédito: «Oleoductos y gasoductos: Global Energy Monitor, CC BY 4.0»."
+  },
+  {
+    "id": "oleoductos",
+    "nombre": "Oleoductos",
+    "grupo": "infraestructura",
+    "tipo": "lineas",
+    "archivo": "data/tematicas/oleoductos.geojson",
+    "campos": {
+      "valor": "importancia",
+      "nombre": "nombre",
+      "categoria": "categoria"
+    },
+    "fuente": "Global Energy Monitor (Global Oil Infrastructure Tracker, rutas de oleoductos y de líquidos del gas), repositorio GlobalEnergyMonitor/goit-ggit-pipeline-routes",
+    "licencia": "CC BY 4.0",
+    "url": "https://github.com/GlobalEnergyMonitor/goit-ggit-pipeline-routes",
+    "notas": "categoria: principal (34: los troncales identificados y los de nombre propio ≥ 800 km) | red (582: el resto ≥ 150 km; por defecto se pinta solo «principal»). Propiedades: nombre (cuando el trazado lo trae; los troncales conocidos, identificados por sus extremos), proyecto (ID de GEM, P####), km (longitud medida sobre el trazado), importancia 1–5 por longitud. OJO: el repositorio trae solo la geometría, NO el estado ni la capacidad: incluye tramos operativos, en construcción, propuestos o cancelados. Algunos trazados son aproximados (una recta por un mar, p. ej. Blue Stream por el mar Negro) y varios llevan geometría de OpenStreetMap (ODbL, © colaboradores de OpenStreetMap). Nord Stream 1 y 2 están en el trazado aunque su tubería está dañada desde septiembre de 2022; no se dice «operativo» sin otra fuente. Crédito: «Oleoductos y gasoductos: Global Energy Monitor, CC BY 4.0»."
+  },
+  {
+    "id": "estrechos",
+    "nombre": "Estrechos y canales clave",
+    "grupo": "economia",
+    "tipo": "puntos",
+    "archivo": "data/tematicas/estrechos.geojson",
+    "campos": {
+      "valor": "importancia",
+      "nombre": "nombre",
+      "categoria": "categoria"
+    },
+    "fuente": "Electric Eye (selección editorial; posiciones aproximadas sobre Natural Earth)",
+    "licencia": "CC0 (elaboración propia)",
+    "url": "https://github.com/nvkelso/natural-earth-vector",
+    "notas": "Nueve pasos marítimos. importancia: criterio editorial (6 = Ormuz y Malaca). km = ancho mínimo (estrechos) o largo (canales), cifras redondeadas de uso común, no medidas propias. Pensada para ir junto a «rutas-maritimas»; las rutas del catálogo acaban en Ormuz y no entran en el golfo Pérsico. Las posiciones son el centro aproximado del paso (error de unos km), suficientes para un rótulo, no para navegar."
+  },
+  {
+    "id": "bases-militares",
+    "nombre": "Bases militares",
+    "grupo": "defensa",
+    "tipo": "puntos",
+    "archivo": "data/tematicas/bases-militares.geojson",
+    "campos": {
+      "valor": "importancia",
+      "nombre": "nombre",
+      "categoria": "categoria"
+    },
+    "fuente": "Wikidata (consulta SPARQL de bases militares con coordenadas, país y operador; scripts/bases-militares/preparar.mjs)",
+    "licencia": "CC0 (Wikidata)",
+    "url": "https://www.wikidata.org/wiki/Q245016",
+    "notas": "1806 bases con ≥ 3 páginas de Wikipedia, sin fecha de cierre. categoria: aerea | naval | misiles | terrestre | general (Wikidata solo dice «base militar»). Propiedades: nombre, pais (ISO-3 donde está), operador (ISO-3 del país que la opera, SOLO si Wikidata declara P137; con varios, el primero distinto del anfitrión), operadores, operador_nombre, extranjera (1 si el operador no es el país donde está), desde (año de inicio si consta), enlaces, wikidata (QID) y url (ficha de Wikidata, que cita sus fuentes). INCERTIDUMBRE: es una selección por relevancia, NO un censo; 899 bases no traen operador en Wikidata y van sin bandera; las coordenadas son las de Wikidata (centro aproximado de la instalación, a veces de un cuartel o una pista); el estado «en servicio» solo significa que Wikidata no la da por cerrada. Crédito: «Bases militares: Wikidata (CC0)»."
+  },
+  {
     "id": "disputados",
     "nombre": "Territorios en disputa",
     "grupo": "conflicto",
