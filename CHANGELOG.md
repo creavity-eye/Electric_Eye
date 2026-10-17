@@ -3,6 +3,29 @@
 Electric Eye se actualiza solo (el icono hace `git pull` al abrirse). Aquí está lo que ha ido cambiando, de lo más
 reciente a lo más antiguo.
 
+## 2026-10-16 · Catálogo 3D, arsenal por país y ciudades (README visual)
+
+- **Catálogo 3D único** (`src/catalogo3d.ts` → `servidor/catalogo3d.json`): 274 piezas para el editor, el render y el
+  chat, con país de origen, usuarios, medidas reales y sinónimos. Cuadro comparativo completo, una tabla por familia,
+  en [`docs/CATALOGO-3D.md`](docs/CATALOGO-3D.md), generado por `scripts/generar-tabla-catalogo3d.mjs` (lo llama
+  `npm run build`).
+- **Arsenal por país**: 28 aviones, 18 blindados, 21 buques y submarinos, 12 misiles, 9 lanzadores y 9 defensas
+  antiaéreas, cada uno con la pintura de los países que lo usan (camuflaje, escarapelas, bandera y número de casco).
+  Nuevos Kheibar Shekan, Hwasong-18 y DF-26 con sus lanzadores; el F-35 con la pintura de cada usuario.
+- **Monumentos**: 60 en su posición real (33 de América y Europa, 27 de Asia, Oriente Medio, África y Oceanía), que se
+  encienden con la ciudad 3D.
+- **Kit urbano**: 49 piezas para escenas a pie de calle (viviendas por región, calles, cruces, puentes, mobiliario,
+  equipamientos y tráfico ligero), con imágenes de día y de noche.
+- **Ciudades en 2D y 3D**: 100 ciudades con plano de calles de OpenStreetMap y ciudad 3D con sus monumentos.
+- **Piezas básicas mejoradas**: crucero, terminal de contenedores, grúa pórtico, plataforma petrolera, locomotora,
+  metanero, silos, ambulancia y lanzamiento de Starship, con el detalle que se ve al acercar la cámara.
+- **README visual**: sección *Catálogo 3D* con rejillas de imágenes (arsenal, ataques e interceptación, economía
+  civil, ciudades, monumentos y kit urbano), un GIF con el giro de seis piezas emblemáticas
+  (`scripts/catalogo-3d/giro.mjs`) y el vídeo del ejemplo Irán–Israel renderizado con el motor del proyecto sin
+  tarjeta gráfica (`scripts/catalogo-3d/video-iran-israel.mjs`): 15 s a 1280 × 720 en
+  `docs/video/catalogo-3d-iran-israel.mp4` (añadido con `git add -f`, porque `*.mp4` está en `.gitignore`) y GIF de
+  600 px y 5,4 MB para el README.
+
 ## 2026-10-16 · Ciudades reales en 2D
 
 - **Catálogo de 100 ciudades** (`public/data/ciudades.json`, `src/ciudades.ts`): Tokio, Shenzhen, Pekín, París, Nueva

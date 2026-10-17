@@ -27,6 +27,13 @@ vistas previas, la exporta en segundo plano y pasa un control de calidad al víd
 
 ## Novedades (16-10-2026)
 
+- **Catálogo 3D único de 274 piezas**: arsenal por país (aviones, blindados, buques, misiles y defensas con la pintura
+  de quien los usa), 60 monumentos en su sitio, economía civil y un kit urbano de 49 piezas. Se piden por su nombre en
+  el chat ([Catálogo 3D](#catálogo-3d) · [cuadro completo](docs/CATALOGO-3D.md)).
+- **100 ciudades en 2D y 3D**: «plano de París» o «Tokio en 3D» bajan del atlas a las calles reales
+  ([Ciudades](#ciudades)).
+- **Ataques e interceptación**: balístico, crucero, impacto y Cúpula de Hierro con sus Tamir, con un vídeo nuevo del
+  ataque de Irán a Israel renderizado por el propio motor ([Ataques e interceptación](#ataques-e-interceptación)).
 - **13 escenarios listos para abrir**, en 16:9 y 9:16, con dos nuevos: *La Guerra Fría, 1991* y *La Unión Soviética,
   1991*. Las 13 piezas se revisaron fotograma a fotograma ([Galería de escenarios](#galería-de-escenarios)).
 - **Colores de bloque**: carmesí comunista y azul occidental, con tres tonos cada uno; China siempre en rojo y Rusia
@@ -136,18 +143,6 @@ con Claude** a la derecha. Cada pieza se guarda sola en su carpeta con fecha; el
 
 <img src="docs/img/editor-trabajos.jpg" alt="Panel de trabajos anteriores" width="100%">
 
-### Piezas 3D
-
-<!-- PIEZAS-3D -->
-
-<img src="docs/img/catalogo-3d.jpg" alt="Catálogo de piezas 3D" width="100%">
-
-Portaaviones clase Nimitz (cubierta en ángulo, isla a estribor) · destructor Arleigh Burke · submarino Virginia ·
-petrolero VLCC · portacontenedores · granelero · carro de combate tipo Abrams · caza tipo F-35 · helicóptero tipo
-Apache · MQ-9 Reaper · Shahed-136 · misil. Construidos en metros a partir de las medidas públicas de cada clase, con
-sus colores reales (el bando solo en la bandera). Se usan con criterio: máximo 6 piezas militares a la vez y solo si
-explican algo. Para más detalle se puede añadir cualquier `.glb` (ver [Modelos propios](#modelos-3d-propios)).
-
 ### Tierra de noche
 
 <img src="docs/img/tierra-de-noche.jpg" alt="Venezuela de noche, antes y después de un apagón" width="100%">
@@ -164,6 +159,297 @@ conexión se suma el Black Marble).
 Antes (izquierda), al acercar la cámara el relieve se estiraba en manchas que parecían moverse. Ahora (derecha) se
 usa un relieve fijo del doble de resolución con un solo nivel de detalle en pantalla, verificado fotograma a
 fotograma.
+
+## Catálogo 3D
+
+<!-- PIEZAS-3D -->
+
+<p align="center"><img src="docs/img/catalogo-3d-giro.gif" alt="Giro de piezas del catálogo 3D: F-35, Kheibar Shekan, Merkava, Fujian, Su-57 y Torre Eiffel" width="100%"></p>
+
+**274 piezas 3D** en un solo catálogo (`src/catalogo3d.ts`), el mismo para el editor, el render y el chat: aviones,
+blindados, buques, submarinos, misiles, lanzadores y defensas antiaéreas de cada país, monumentos en su posición real,
+energía, transporte, ciudad y un kit urbano completo. Todas se construyen en el navegador a partir de las medidas
+públicas de cada clase, y las militares llevan la pintura del país que las usa: camuflaje, escarapelas y bandera. El
+cuadro completo, con país de origen, usuarios y medidas reales de cada pieza, está en
+**[docs/CATALOGO-3D.md](docs/CATALOGO-3D.md)**.
+
+| Familia | Piezas | | Familia | Piezas |
+|---|---:|---|---|---:|
+| Aviones | 28 | | Monumentos | 60 |
+| Blindados y carros | 18 | | Kit urbano | 49 |
+| Buques y submarinos | 21 | | Energía e infraestructura | 16 |
+| Misiles y lanzadores | 21 | | Transporte y mercantes | 17 |
+| Defensa antiaérea | 9 | | Ciudad, tecnología y espacio | 23 |
+| Genéricas (color del bando) | 12 | | **Total** | **274** |
+
+**Cómo se piden.** En el chat basta con nombrarlas, en español o en inglés, con el país si importa. Claude las busca
+en el catálogo (`buscar_modelos_3d`) y las coloca con su pintura:
+
+```text
+Ataque de Irán a Israel con Shahed, Kheibar y Cúpula de Hierro; F-35 israelíes respondiendo.
+Tokio en 3D.
+Un portaaviones chino Fujian y dos destructores Type 055 en el estrecho de Taiwán.
+Columna de Leopard 2A7 polacos hacia el este; un HIMARS ucraniano disparando.
+La Torre Eiffel y el Arco del Triunfo en el plano de París.
+```
+
+### Arsenal por país
+
+<table>
+<tr>
+<td width="50%"><img src="docs/img/arsenal-misiles.jpg" alt="Misiles, lanzadores y defensa antiaérea"></td>
+<td width="50%"><img src="docs/img/piezas-basicas-misiles.jpg" alt="Kheibar Shekan, Hwasong-18 y DF-26"></td>
+</tr>
+<tr>
+<td align="center"><sub><b>Misiles y defensa antiaérea</b>: S-400, Patriot, THAAD, Arrow 3, Iskander, HIMARS…</sub></td>
+<td align="center"><sub><b>Nuevos misiles</b>: Kheibar Shekan, Hwasong-18 y DF-26 con sus lanzadores</sub></td>
+</tr>
+</table>
+
+<table>
+<tr>
+<td width="25%"><img src="docs/img/arsenal-misiles-detalle-s400.jpg" alt="S-400"></td>
+<td width="25%"><img src="docs/img/arsenal-misiles-detalle-patriot.jpg" alt="Patriot"></td>
+<td width="25%"><img src="docs/img/arsenal-misiles-detalle-hwasong.jpg" alt="Hwasong-17 y DF-41"></td>
+<td width="25%"><img src="docs/img/arsenal-misiles-detalle-iran.jpg" alt="Shahab-3 y Fateh-110"></td>
+</tr>
+<tr>
+<td align="center"><sub>S-400 y radar 92N6E · Rusia</sub></td>
+<td align="center"><sub>Patriot PAC-3 · EE. UU. y Alemania</sub></td>
+<td align="center"><sub>Hwasong-17 y DF-41</sub></td>
+<td align="center"><sub>Shahab-3 y Fateh-110 · Irán</sub></td>
+</tr>
+</table>
+
+<table>
+<tr>
+<td width="50%"><img src="docs/img/arsenal-blindados.jpg" alt="Carros de combate y blindados"></td>
+<td width="50%"><img src="docs/img/arsenal-buques.jpg" alt="Buques y submarinos"></td>
+</tr>
+<tr>
+<td align="center"><sub><b>18 blindados</b>: Leopard 2A7, T-90M, T-14 Armata, Type 99A, K2, Merkava…</sub></td>
+<td align="center"><sub><b>21 buques y submarinos</b>: Fujian, Kuznetsov, Queen Elizabeth, Type 055, Borei…</sub></td>
+</tr>
+</table>
+
+<table>
+<tr>
+<td width="25%"><img src="docs/img/arsenal-blindados-detalle-merkava.jpg" alt="Merkava Mk IV"></td>
+<td width="25%"><img src="docs/img/arsenal-blindados-detalle-t90m-type99a.jpg" alt="T-90M y Type 99A"></td>
+<td width="25%"><img src="docs/img/arsenal-buques-detalle-type-055.jpg" alt="Type 055"></td>
+<td width="25%"><img src="docs/img/arsenal-buques-detalle-queen-elizabeth.jpg" alt="HMS Queen Elizabeth"></td>
+</tr>
+<tr>
+<td align="center"><sub>Merkava Mk IV · Israel</sub></td>
+<td align="center"><sub>T-90M y Type 99A</sub></td>
+<td align="center"><sub>Destructor Type 055 · China</sub></td>
+<td align="center"><sub>Queen Elizabeth · Reino Unido</sub></td>
+</tr>
+</table>
+
+<table>
+<tr>
+<td width="50%"><img src="docs/img/arsenal-aviones-occidente.jpg" alt="Aviones occidentales y aliados"></td>
+<td width="50%"><img src="docs/img/arsenal-aviones-oriente.jpg" alt="Aviones de Rusia, China y otros"></td>
+</tr>
+<tr>
+<td align="center"><sub><b>Occidente y aliados</b>: F-35, F-22, F-15, Rafale, Typhoon, Gripen, B-21…</sub></td>
+<td align="center"><sub><b>Oriente</b>: Su-57, Su-35, J-20, J-35, Tu-160, H-6K, JF-17…</sub></td>
+</tr>
+</table>
+
+<table>
+<tr>
+<td width="25%"><img src="docs/img/arsenal-aviones-occidente-detalle-f35.jpg" alt="F-35 de EE. UU., Israel y Japón"></td>
+<td width="25%"><img src="docs/img/arsenal-aviones-occidente-detalle-rafale.jpg" alt="Rafale de Francia, India y Egipto"></td>
+<td width="25%"><img src="docs/img/arsenal-aviones-oriente-detalle-su57.jpg" alt="Su-57"></td>
+<td width="25%"><img src="docs/img/arsenal-aviones-oriente-detalle-mig29.jpg" alt="MiG-29 de seis países"></td>
+</tr>
+<tr>
+<td align="center"><sub>F-35 · EE. UU., Israel, Japón</sub></td>
+<td align="center"><sub>Rafale · Francia, India, Egipto</sub></td>
+<td align="center"><sub>Su-57 · Rusia</sub></td>
+<td align="center"><sub>MiG-29 · seis fuerzas aéreas</sub></td>
+</tr>
+</table>
+
+<img src="docs/img/piezas-basicas-f35-paises.jpg" alt="F-35 con la pintura de nueve países" width="100%">
+
+<p align="center"><sub>Un mismo F-35 con la pintura de nueve países: EE. UU., Israel, Japón, Corea del Sur, Reino Unido, Australia, Países Bajos, Canadá y Suiza.</sub></p>
+
+**Más detalle en las piezas de siempre.** El carro, el portaaviones y el caza se rehicieron con las proporciones de
+su clase real (izquierda, antes; derecha, ahora):
+
+<table>
+<tr>
+<td width="33%"><img src="docs/img/3d-comparacion-tanque.jpg" alt="Carro antes y después"></td>
+<td width="33%"><img src="docs/img/3d-comparacion-portaaviones.jpg" alt="Portaaviones antes y después"></td>
+<td width="33%"><img src="docs/img/3d-comparacion-avion.jpg" alt="F-35 antes y después"></td>
+</tr>
+<tr>
+<td><img src="docs/img/3d-detalle-tanque.jpg" alt="Carro tipo Abrams con blindaje TUSK"></td>
+<td><img src="docs/img/3d-detalle-portaaviones-cubierta.jpg" alt="Cubierta e isla del portaaviones"></td>
+<td><img src="docs/img/3d-detalle-avion.jpg" alt="Caza tipo F-35"></td>
+</tr>
+<tr>
+<td align="center"><sub>Carro tipo Abrams con blindaje TUSK</sub></td>
+<td align="center"><sub>Nimitz: cubierta en ángulo, isla y aviones</sub></td>
+<td align="center"><sub>Caza tipo F-35 con tobera y cabina</sub></td>
+</tr>
+</table>
+
+Se usan con criterio: máximo 6 piezas militares a la vez y solo si explican algo. Para más detalle se puede añadir
+cualquier `.glb` (ver [Modelos propios](#modelos-3d-propios)).
+
+### Ataques e interceptación
+
+<p align="center"><img src="docs/img/catalogo-3d-iran-israel.gif" alt="Irán–Israel: Kheibar y Shahed, Cúpula de Hierro y respuesta de los F-35I" width="100%"></p>
+
+<p align="center"><sub>«Ataque de Irán a Israel con Shahed, Kheibar y Cúpula de Hierro», montado con las herramientas del chat y renderizado con el motor del proyecto sin tarjeta gráfica (15 s, 1280 × 720). <a href="docs/video/catalogo-3d-iran-israel.mp4">Vídeo MP4</a>.</sub></p>
+
+<table>
+<tr>
+<td width="50%"><img src="docs/img/ataques-efectos.jpg" alt="Efectos de ataque"></td>
+<td width="50%"><img src="docs/img/cupula-de-hierro.jpg" alt="Cúpula de Hierro"></td>
+</tr>
+<tr>
+<td align="center"><sub><b>Ataques</b>: balístico en arco, crucero rasante, impacto con onda de choque e interceptación</sub></td>
+<td align="center"><sub><b>Cúpula de Hierro</b>: salva entrante, lanzamiento de los Tamir e intercepciones</sub></td>
+</tr>
+</table>
+
+<img src="docs/img/catalogo-3d-iran-israel.jpg" alt="Cuatro planos del ejemplo Irán–Israel" width="100%">
+
+<p align="center"><sub>Los cuatro planos del ejemplo: Kheibar y Shahed desde Irán, lanzadores iraníes, defensas de Israel y respuesta de los F-35I.</sub></p>
+
+### Economía civil
+
+<table>
+<tr>
+<td width="50%"><img src="docs/img/civil-energia.jpg" alt="Energía e infraestructura"></td>
+<td width="50%"><img src="docs/img/civil-transporte.jpg" alt="Transporte y logística"></td>
+</tr>
+<tr>
+<td align="center"><sub><b>Energía</b>: nuclear, térmica, eólica marina, solar, refinería, plataforma, GNL, oleoductos</sub></td>
+<td align="center"><sub><b>Transporte</b>: camiones, trenes, aviones, grúas pórtico, metaneros, crucero, coche eléctrico</sub></td>
+</tr>
+<tr>
+<td><img src="docs/img/civil-ciudad.jpg" alt="Ciudad, tecnología, espacio, campo y minería"></td>
+<td><img src="docs/img/civil-ciudad-detalle-vehiculos.jpg" alt="Cosechadora, camión minero y tractor"></td>
+</tr>
+<tr>
+<td align="center"><sub><b>Ciudad y tecnología</b>: rascacielos, centros de datos, fábricas de chips, satélites, cohetes</sub></td>
+<td align="center"><sub><b>Campo y minería</b>: cosechadora, camión minero y tractor</sub></td>
+</tr>
+</table>
+
+**Piezas básicas mejoradas**, con el detalle que se ve al acercar la cámara:
+
+<table>
+<tr>
+<td width="33%"><img src="docs/img/piezas-basicas-crucero-despues.jpg" alt="Crucero"></td>
+<td width="33%"><img src="docs/img/piezas-basicas-terminal-despues.jpg" alt="Terminal de contenedores"></td>
+<td width="33%"><img src="docs/img/piezas-basicas-plataforma-despues.jpg" alt="Plataforma petrolera"></td>
+</tr>
+<tr>
+<td align="center"><sub>Crucero: proa, puente y castillo</sub></td>
+<td align="center"><sub>Terminal de contenedores con grúas RTG</sub></td>
+<td align="center"><sub>Plataforma petrolera</sub></td>
+</tr>
+<tr>
+<td><img src="docs/img/piezas-basicas-locomotora-despues.jpg" alt="Locomotora diésel-eléctrica"></td>
+<td><img src="docs/img/piezas-basicas-metanero-despues.jpg" alt="Metanero GNL"></td>
+<td><img src="docs/img/piezas-basicas-silos-despues.jpg" alt="Silos de grano"></td>
+</tr>
+<tr>
+<td align="center"><sub>Locomotora diésel-eléctrica</sub></td>
+<td align="center"><sub>Metanero GNL (Moss)</sub></td>
+<td align="center"><sub>Silos, elevador y camión de grano</sub></td>
+</tr>
+</table>
+
+### Ciudades
+
+**100 ciudades** con encuadre recomendado, 452 hitos y sus puentes. «Plano de París» pasa del atlas a las calles
+reales de OpenStreetMap con los mismos colores; «Tokio en 3D» levanta los edificios y los monumentos y vuela a escala
+de calle.
+
+<img src="docs/img/ciudades-mapa-mundo.jpg" alt="Las 100 ciudades del catálogo" width="100%">
+
+<table>
+<tr>
+<td width="33%"><img src="docs/img/ciudades-2d-transicion.jpg" alt="Del atlas al plano"></td>
+<td width="33%"><img src="docs/img/ciudades-2d-documental.jpg" alt="Plano de París"></td>
+<td width="33%"><img src="docs/img/ciudades-2d-noche.jpg" alt="Plano de noche"></td>
+</tr>
+<tr>
+<td align="center"><sub>Del atlas al plano de la ciudad</sub></td>
+<td align="center"><sub>Plano 2D: calles, río, parques y puentes</sub></td>
+<td align="center"><sub>Plano 2D de noche</sub></td>
+</tr>
+<tr>
+<td><img src="docs/img/ciudades-3d-dia.jpg" alt="Ciudad 3D de día"></td>
+<td><img src="docs/img/ciudades-3d-noche.jpg" alt="Ciudad 3D de noche"></td>
+<td><img src="docs/img/ciudades-2d-3d-z15.jpg" alt="Plano 2D y ciudad 3D juntos"></td>
+</tr>
+<tr>
+<td align="center"><sub>Ciudad 3D de día</sub></td>
+<td align="center"><sub>Ciudad 3D de noche</sub></td>
+<td align="center"><sub>Plano 2D y ciudad 3D a escala de calle</sub></td>
+</tr>
+</table>
+
+**60 monumentos** en su posición real, que se encienden con la ciudad 3D:
+
+<table>
+<tr>
+<td width="50%"><img src="docs/img/monumentos-america-europa.jpg" alt="Monumentos de América y Europa"></td>
+<td width="50%"><img src="docs/img/monumentos-asia-africa.jpg" alt="Monumentos de Asia, Oriente Medio, África y Oceanía"></td>
+</tr>
+<tr>
+<td align="center"><sub><b>América y Europa</b>: 33 monumentos</sub></td>
+<td align="center"><sub><b>Asia, Oriente Medio, África y Oceanía</b>: 27 monumentos</sub></td>
+</tr>
+</table>
+
+<table>
+<tr>
+<td width="25%"><img src="docs/img/monumentos-america-europa-paris-londres.jpg" alt="París y Londres"></td>
+<td width="25%"><img src="docs/img/monumentos-america-europa-nueva-york.jpg" alt="Nueva York"></td>
+<td width="25%"><img src="docs/img/monumentos-asia-africa-japon.jpg" alt="Japón, Corea y Taiwán"></td>
+<td width="25%"><img src="docs/img/monumentos-asia-africa-oriente.jpg" alt="Oriente Medio"></td>
+</tr>
+<tr>
+<td align="center"><sub>París y Londres</sub></td>
+<td align="center"><sub>Nueva York</sub></td>
+<td align="center"><sub>Tokio, Seúl, Pionyang y Taipéi</sub></td>
+<td align="center"><sub>Oriente Medio</sub></td>
+</tr>
+</table>
+
+**Kit urbano** de 49 piezas para escenas a pie de calle: viviendas de cada región, calles, cruces y puentes,
+mobiliario, equipamientos y tráfico ligero.
+
+<img src="docs/img/kit-urbano.jpg" alt="Kit urbano completo" width="100%">
+
+<table>
+<tr>
+<td width="50%"><img src="docs/img/kit-urbano-escena-calle.jpg" alt="Escena de calle de día"></td>
+<td width="50%"><img src="docs/img/kit-urbano-escena-noche.jpg" alt="Escena de calle de noche"></td>
+</tr>
+<tr>
+<td align="center"><sub>Escena de calle de día</sub></td>
+<td align="center"><sub>La misma calle de noche</sub></td>
+</tr>
+<tr>
+<td><img src="docs/img/kit-urbano-viviendas.jpg" alt="Viviendas por región"></td>
+<td><img src="docs/img/kit-urbano-casa-corte.jpg" alt="Casa en corte"></td>
+</tr>
+<tr>
+<td align="center"><sub>Viviendas por región</sub></td>
+<td align="center"><sub>Casa en corte con sus interiores</sub></td>
+</tr>
+</table>
 
 ## Un equipo de agentes detrás de cada pieza
 
@@ -190,7 +476,8 @@ Más en [docs/AGENTES.md](docs/AGENTES.md).
 | 🔎 **Foco y rótulos estables** | Nombres fijos por plano y con fundido, dentro de su país (o abreviados), fuera de la franja desenfocada y de la zona de botones del Reel; solo las capitales de la historia. |
 | 🕰️ **Épocas** | Fronteras y nombres de 1914, 1920, 1938, 1945, 1956, 1960 y 1994, con fundido entre años; rótulo de fecha, leyenda de bandos y etalonaje de archivo. |
 | 🟥🟦 **Colores de bloque** | Comunistas en carmesí y Occidente en azul, tres tonos cada uno; el cambio de color se funde sin destello. |
-| 🧊 **Piezas en 3D** | Fichas, peanas y 14 unidades con las proporciones de las clases reales, con luz y sombra. Los aviones, drones y misiles vuelan por su ruta orientados al rumbo. |
+| 🧊 **Piezas en 3D** | Fichas, peanas y [274 piezas](docs/CATALOGO-3D.md) con las medidas de sus clases reales y la pintura de cada país, con luz y sombra. Los aviones, drones y misiles vuelan por su ruta orientados al rumbo. |
+| 🏙️ **Ciudades** | 100 ciudades: plano de calles 2D de OpenStreetMap, ciudad 3D con sus monumentos y kit urbano a pie de calle. |
 | 🎥 **Cámara de documental** | Planos encadenados (establecer, acercar, órbita, deriva, seguir ruta, alejar) con límites de velocidad y trayectoria continua; nunca se queda muerta. |
 | ⚔️ **Conflicto** | Países por bando, frentes que barren un país o avanzan con datos reales (DeepStateMap), territorios en disputa reales, flechas de ataque en 3D, objetivos que laten, radares, tramas de zonas en disputa o con guerrilla, foco que oscurece el resto. |
 | 🚢 **Comercio** | Tráfico marítimo: decenas de petroleros, portacontenedores y cargueros 3D circulando por un corredor, cada sentido por su lado. |
@@ -283,6 +570,7 @@ flowchart LR
 | `servidor/render.mjs` | Render en segundo plano con la tarjeta gráfica (y borradores) |
 | `src/galeria.ts` | Pestañas Escenarios, Editor y Renders; lee `public/escenarios/indice.json` |
 | `src/modelos3d.ts` | Piezas 3D (Three.js en una capa de MapLibre) |
+| `src/catalogo3d.ts` | Catálogo 3D único (274 piezas): nombres, países, medidas; lo copian `servidor/catalogo3d.json` y [docs/CATALOGO-3D.md](docs/CATALOGO-3D.md) |
 | `src/capas.ts` | Proyecto → capas del mapa (países, frentes, rutas, tráfico, tramas, foco) |
 | `src/camara.ts` | Trayectoria de cámara continua (Hermite monótona) |
 | `src/estilos.ts` | Estilos de mapa y paletas medidas |
@@ -296,6 +584,7 @@ flowchart LR
 - [Equipo de agentes](docs/AGENTES.md): quién hace qué y cómo se evalúa cada pieza.
 - [Reproducibilidad](docs/REPRODUCIBILIDAD.md): mismo resultado en otro ordenador.
 - [Guía de dirección](servidor/guia-de-direccion.md): todos los elementos y sus campos.
+- [Catálogo 3D](docs/CATALOGO-3D.md): las 274 piezas con país de origen, usuarios y medidas reales.
 - [Ficha técnica de la referencia](referencias/caspian-report-ficha.md): la ingeniería inversa del estilo Atlas.
 - [Uso avanzado](docs/USO-AVANZADO.md): instalación a mano, conectar la app de Claude, edición a mano, atajos.
 - [Créditos y licencias](docs/CREDITOS.md) · [Cómo contribuir](CONTRIBUTING.md) · [Historial de cambios](CHANGELOG.md)
