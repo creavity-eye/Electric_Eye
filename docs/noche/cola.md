@@ -26,11 +26,11 @@ Orden = prioridad. `qa-catalogo` siempre la última.
 | `plantillas-chat` | Plantillas de pedido en el chat y el editor | ⏳ | | tanda 3 (sonnet) |
 | `escenarios-muestra` | Escenarios de galería con el arsenal nuevo | ⏳ | | tanda 4 |
 | `movimiento-unidades` | Polvo, estelas y columnas en movimiento | ⏳ | | tanda 5 |
-| `combate-ciudad` | Efectos de combate en ciudades 3D | ⏳ | | semana 19-10 |
-| `bases-militares` | Bases militares reales con fuente | ⏳ | | semana 19-10 |
-| `monumentos-mas` | Un monumento 3D por cada una de las 100 ciudades | ⏳ | | semana 19-10 |
-| `exportar-4k-reel` | 4K/60 fps y formatos de reel vertical | ⏳ | | semana 19-10 |
-| `rutas-infra` | Rutas marítimas, oleoductos y cables submarinos | ⏳ | | semana 19-10 |
+| `combate-ciudad` | Efectos de combate en ciudades 3D | ⏳ | | MVP lunes 19-10 (tandas 7–8) |
+| `bases-militares` | Bases militares reales con fuente | ⏳ | | MVP lunes 19-10 (tandas 7–8) |
+| `monumentos-mas` | Un monumento 3D por cada una de las 100 ciudades | ⏳ | | MVP lunes 19-10 (tandas 7–8) |
+| `exportar-4k-reel` | 4K/60 fps y formatos de reel vertical | ⏳ | | MVP lunes 19-10 (tandas 7–8) |
+| `rutas-infra` | Rutas marítimas, oleoductos y cables submarinos | ⏳ | | MVP lunes 19-10 (tandas 7–8) |
 | `qa-catalogo-2` | Repetir la prueba final del catálogo + README con lo nuevo | ⏳ | | siempre la última |
 
 

@@ -21,12 +21,23 @@ monumentos (5), 4K/60 fps y presets de reel (6), rutas marítimas/oleoductos/cab
 Cada tanda la arranca un aviso programado (send_later) en esta sesión; si los créditos están agotados, el aviso falla y
 la siguiente tanda retoma lo pendiente.
 
-## Semana del 19-10 (tras renovarse el límite semanal el 18-10 a las 21:00 UTC)
-Orden: combate-ciudad → bases-militares → rutas-infra → exportar-4k-reel → monumentos-mas (el más largo, por partes).
-Ritmo: 2 agentes por ventana de sesión, ~2 ventanas al día, para repartir el 100 % semanal en 7 días. Cada tanda
-programa la siguiente. Entrega estimada: viernes 23-10 (sin medir aún el consumo real por agente; se ajusta con datos).
+## Tramo 2: MVP completo para el lunes 19-10 (desde la renovación semanal del domingo 21:00 UTC)
+Con el límite semanal renovado (100 %) se trabaja en modo nocturno (despertador horario + reanudación) con
+alcance **MVP** de cada tarea (lo mínimo completo, probado y usable; lo extra, después):
+
+| Tanda | Ventana UTC (Bogotá) | Trabajo |
+|---|---|---|
+| 7 | dom 21:00–02:00 (16:00–21:00) | combate-ciudad, bases-militares, rutas-infra (3 agentes) + despertador horario |
+| 8 | lun 02:00–07:00 (21:00–02:00) | exportar-4k-reel, monumentos-mas (capitales de los 30 países primero) + segundas pasadas |
+| 9 | lun 07:00–12:00 (02:00–07:00) | cierre: fusionar todo, qa-catalogo-3 rápido, README, informe |
+
+**Entrega del MVP completo: lunes 19-10, 08:00 Bogotá (13:00 UTC)**, informe en docs/diagnosticos/2026-10-19-mvp.md.
+MVP por tarea: combate-ciudad = impacto con fuego/humo/daño + salvas e intercepciones, en una ciudad; bases =
+~150 bases principales con fuente en Golfo, Mar de China, Europa del Este, Corea y Mediterráneo; rutas = estrechos
+clave, ~20 oleoductos/gasoductos principales y cables con fuente; 4K/reel = exportación 4K/60 y preset 9:16 con
+zonas seguras; monumentos = icono 3D en las capitales de los 30 países que no lo tengan.
 
 ## Medición del consumo (para dejar de estimar)
-En cada tanda se apunta en `docs/noche/consumo.md` los tokens de cada agente (el aviso de fin de tarea los trae:
-subagent_tokens) y la hora. Con un solo informe de uso del usuario antes y después de una tanda se calcula
-«% semanal por millón de tokens» y el plan pasa a medirse en %, no en número de agentes.
+En cada tanda se apunta en `docs/noche/consumo.md` los tokens de cada agente (subagent_tokens del aviso de fin)
+y la hora. Con un informe de uso del usuario antes y después de una tanda se calcula «% semanal por millón de
+tokens» y las tandas pasan a medirse en %.
