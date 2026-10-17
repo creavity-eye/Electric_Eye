@@ -1,0 +1,484 @@
+{
+ "id": "ormuz-flota",
+ "numero": 15,
+ "titulo": "Ormuz",
+ "subtitulo": "La flota, los drones y el paso del petróleo",
+ "tesis": "Por el estrecho de Ormuz pasa en torno a una quinta parte del petróleo que consume el mundo, y Irán lo vigila con lanchas, drones y misiles frente a las flotas de EE. UU.",
+ "paleta": {
+  "adversario": "Irán (CGRI)",
+  "occidente": "EE. UU. (flota)",
+  "neutro": "Estados del Golfo",
+  "bloque": "Ormuz"
+ },
+ "colores": {
+  "adversario": "#E29D64",
+  "occidente": "#1F4B8E",
+  "neutro": "#9A9084",
+  "bloque": "#DD2736"
+ },
+ "fuente": "Natural Earth · Petróleo: EIA (2024) · Piezas y posiciones: esquema",
+ "horizontal": {
+  "formato": "1920x1080",
+  "duracion": 41,
+  "inclinacion": 58,
+  "fuente": "Natural Earth · Petróleo: EIA (2024) · Piezas y posiciones: esquema",
+  "planos": [
+   {
+    "n": 1,
+    "desde": 0,
+    "hasta": 6,
+    "tipo": "establecer",
+    "cuenta": "El Golfo Pérsico y el estrecho de Ormuz.",
+    "locucion": "Ormuz: la única salida marítima del golfo Pérsico.",
+    "camara": {
+     "centro": [
+      54.6,
+      26.4
+     ],
+     "zoom": [
+      5.4,
+      5.67
+     ],
+     "rumbo": [
+      -10,
+      -14.49
+     ],
+     "inclinacion": 58,
+     "corte": false
+    },
+    "elementos": [
+     "0.4 s · titulo: Ormuz",
+     "4.2 s · fecha: 2026",
+     "1.2 s · leyenda: ",
+     "0.8 s · pais (adversario): Irán — Irán (CGRI)",
+     "1.4 s · pais (neutro): Omán — Estados del Golfo",
+     "1.6 s · pais (neutro): Emiratos Árabes Unidos — Estados del Golfo",
+     "1.8 s · pais (neutro): Arabia Saudita — Estados del Golfo",
+     "2.0 s · pais (neutro): Catar — Estados del Golfo",
+     "2.2 s · pais (neutro): Baréin — Estados del Golfo",
+     "2.4 s · pais (neutro): Kuwait — Estados del Golfo",
+     "3.4 s · pin (bloque): Estrecho de Ormuz"
+    ]
+   },
+   {
+    "n": 2,
+    "desde": 6,
+    "hasta": 11.5,
+    "tipo": "orbita",
+    "cuenta": "El paso: unos 33 km en su punto más estrecho.",
+    "locucion": "En su punto más estrecho mide unos treinta y tres kilómetros, y por ahí pasa una quinta parte del petróleo del mundo.",
+    "camara": {
+     "centro": [
+      56.4,
+      26.5
+     ],
+     "zoom": [
+      7.4,
+      7.565
+     ],
+     "rumbo": [
+      -20,
+      -17.25
+     ],
+     "inclinacion": 58,
+     "corte": true
+    },
+    "elementos": [
+     "6.4 s · trafico: ",
+     "6.8 s · texto: Ormuz",
+     "7.4 s · cifra: "
+    ]
+   },
+   {
+    "n": 3,
+    "desde": 11.5,
+    "hasta": 17,
+    "tipo": "acercar",
+    "cuenta": "El CGRI: el enjambre de lanchas rápidas.",
+    "locucion": "La Guardia Revolucionaria patrulla el paso con enjambres de lanchas rápidas, baratas y difíciles de seguir.",
+    "camara": {
+     "centro": [
+      56,
+      26.5
+     ],
+     "zoom": [
+      7.07,
+      7.399
+     ],
+     "rumbo": [
+      15,
+      10.89
+     ],
+     "inclinacion": 58,
+     "corte": true
+    },
+    "elementos": [
+     "12.0 s · modelo (adversario): ",
+     "12.6 s · texto: Qeshm",
+     "12.8 s · texto: Enjambre del CGRI"
+    ]
+   },
+   {
+    "n": 4,
+    "desde": 17,
+    "hasta": 22.5,
+    "tipo": "establecer",
+    "cuenta": "Shahed y Kheibar Shekan desde la costa iraní.",
+    "locucion": "Y desde la costa, drones Shahed y misiles balísticos Kheibar Shekan, con el alcance del golfo entero.",
+    "camara": {
+     "centro": [
+      56.9,
+      26.7
+     ],
+     "zoom": [
+      7,
+      7.248
+     ],
+     "rumbo": [
+      -15,
+      -19.11
+     ],
+     "inclinacion": 58,
+     "corte": true
+    },
+    "elementos": [
+     "17.8 s · modelo (adversario): ",
+     "18.0 s · ruta (adversario): ",
+     "18.5 s · ruta (adversario): ",
+     "18.4 s · texto: Shahed",
+     "18.6 s · texto: Kheibar Shekan"
+    ]
+   },
+   {
+    "n": 5,
+    "desde": 22.5,
+    "hasta": 28.5,
+    "tipo": "deriva",
+    "cuenta": "La respuesta: destructor Arleigh Burke y portaaviones Ford.",
+    "locucion": "Enfrente, la flota de Estados Unidos: destructores Arleigh Burke y, cuando se despliega, un portaaviones de la clase Ford.",
+    "camara": {
+     "centro": [
+      58.4,
+      25
+     ],
+     "zoom": [
+      6.6,
+      6.66
+     ],
+     "rumbo": [
+      15,
+      13.2
+     ],
+     "inclinacion": 58,
+     "corte": true
+    },
+    "elementos": [
+     "23.6 s · modelo (occidente): ",
+     "24.0 s · modelo (occidente): ",
+     "24.4 s · texto: Flota de EE. UU."
+    ]
+   },
+   {
+    "n": 6,
+    "desde": 28.5,
+    "hasta": 34,
+    "tipo": "acercar",
+    "cuenta": "Lo que se juega: el tráfico de petroleros.",
+    "locucion": "Cada petrolero que cruza depende de que este equilibrio de fuerzas se mantenga.",
+    "camara": {
+     "centro": [
+      55,
+      26.3
+     ],
+     "zoom": [
+      5.6,
+      5.899
+     ],
+     "rumbo": [
+      -10,
+      -14.11
+     ],
+     "inclinacion": 58,
+     "corte": true
+    },
+    "elementos": [
+     "29.2 s · texto: Tráfico de petroleros"
+    ]
+   },
+   {
+    "n": 7,
+    "desde": 34,
+    "hasta": 41,
+    "tipo": "alejar",
+    "cuenta": "Cierre.",
+    "locucion": "Treinta y tres kilómetros de agua que sostienen buena parte de la energía del planeta.",
+    "camara": {
+     "centro": [
+      55.5,
+      25.8
+     ],
+     "zoom": [
+      5,
+      4.7
+     ],
+     "rumbo": [
+      5,
+      9.5
+     ],
+     "inclinacion": 58,
+     "corte": true
+    },
+    "elementos": [
+     "34.3 s · zona: ",
+     "36.0 s · titulo: 33 kilómetros de agua"
+    ]
+   }
+  ],
+  "notas_camara": [
+   "acercar en 11.5 s: ir de zoom 7 a 7.4 en 5.5 s iba a 0.07 niveles/s y 0.01 anchos/s (CaspianReport: 0,03–0,06 y ≤ 0,044). Lo monté como corte al detalle con un acercamiento lento (7.07 → 7.4). Si hay que ver antes el contexto, pon delante un plano \"establecer\" a zoom 7."
+  ],
+  "avisos": []
+ },
+ "vertical": {
+  "formato": "1080x1920",
+  "duracion": 41,
+  "inclinacion": 62,
+  "fuente": "Natural Earth · EIA · Posiciones: esquema",
+  "planos": [
+   {
+    "n": 1,
+    "desde": 0,
+    "hasta": 6,
+    "tipo": "establecer",
+    "cuenta": "El Golfo Pérsico y el estrecho de Ormuz.",
+    "locucion": "Ormuz: la única salida marítima del golfo Pérsico.",
+    "camara": {
+     "centro": [
+      55.8,
+      26.4
+     ],
+     "zoom": [
+      4.8,
+      5.07
+     ],
+     "rumbo": [
+      -10,
+      -14.49
+     ],
+     "inclinacion": 62,
+     "corte": false
+    },
+    "elementos": [
+     "0.4 s · titulo: Ormuz",
+     "4.2 s · fecha: 2026",
+     "1.2 s · leyenda: ",
+     "0.8 s · pais (adversario): Irán — Irán (CGRI)",
+     "1.4 s · pais (neutro): Omán — Estados del Golfo",
+     "1.6 s · pais (neutro): Emiratos Árabes Unidos — Estados del Golfo",
+     "1.8 s · pais (neutro): Arabia Saudita — Estados del Golfo",
+     "2.0 s · pais (neutro): Catar — Estados del Golfo",
+     "2.2 s · pais (neutro): Baréin — Estados del Golfo",
+     "2.4 s · pais (neutro): Kuwait — Estados del Golfo"
+    ]
+   },
+   {
+    "n": 2,
+    "desde": 6,
+    "hasta": 11.5,
+    "tipo": "orbita",
+    "cuenta": "El paso: unos 33 km en su punto más estrecho.",
+    "locucion": "En su punto más estrecho mide unos treinta y tres kilómetros, y por ahí pasa una quinta parte del petróleo del mundo.",
+    "camara": {
+     "centro": [
+      56.4,
+      26.5
+     ],
+     "zoom": [
+      6.5,
+      6.665
+     ],
+     "rumbo": [
+      -20,
+      -17.25
+     ],
+     "inclinacion": 62,
+     "corte": true
+    },
+    "elementos": [
+     "6.4 s · trafico: ",
+     "6.8 s · texto: Ormuz",
+     "7.4 s · cifra: "
+    ]
+   },
+   {
+    "n": 3,
+    "desde": 11.5,
+    "hasta": 17,
+    "tipo": "acercar",
+    "cuenta": "El CGRI: el enjambre de lanchas rápidas.",
+    "locucion": "La Guardia Revolucionaria patrulla el paso con enjambres de lanchas rápidas, baratas y difíciles de seguir.",
+    "camara": {
+     "centro": [
+      56,
+      26.5
+     ],
+     "zoom": [
+      6.4,
+      6.699
+     ],
+     "rumbo": [
+      15,
+      10.89
+     ],
+     "inclinacion": 62,
+     "corte": true
+    },
+    "elementos": [
+     "12.0 s · modelo (adversario): ",
+     "12.6 s · texto: Qeshm",
+     "12.8 s · texto: CGRI"
+    ]
+   },
+   {
+    "n": 4,
+    "desde": 17,
+    "hasta": 22.5,
+    "tipo": "establecer",
+    "cuenta": "Shahed y Kheibar Shekan desde la costa iraní.",
+    "locucion": "Y desde la costa, drones Shahed y misiles balísticos Kheibar Shekan, con el alcance del golfo entero.",
+    "camara": {
+     "centro": [
+      56.9,
+      26.7
+     ],
+     "zoom": [
+      6.2,
+      6.448
+     ],
+     "rumbo": [
+      -15,
+      -19.11
+     ],
+     "inclinacion": 62,
+     "corte": true
+    },
+    "elementos": [
+     "17.8 s · modelo (adversario): ",
+     "18.0 s · ruta (adversario): ",
+     "18.5 s · ruta (adversario): ",
+     "18.4 s · texto: Shahed",
+     "18.6 s · texto: Kheibar Shekan"
+    ]
+   },
+   {
+    "n": 5,
+    "desde": 22.5,
+    "hasta": 28.5,
+    "tipo": "deriva",
+    "cuenta": "La respuesta: destructor Arleigh Burke y portaaviones Ford.",
+    "locucion": "Enfrente, la flota de Estados Unidos: destructores Arleigh Burke y, cuando se despliega, un portaaviones de la clase Ford.",
+    "camara": {
+     "centro": [
+      58.5,
+      25
+     ],
+     "zoom": [
+      5.8,
+      5.86
+     ],
+     "rumbo": [
+      15,
+      13.2
+     ],
+     "inclinacion": 62,
+     "corte": true
+    },
+    "elementos": [
+     "23.6 s · modelo (occidente): ",
+     "24.0 s · modelo (occidente): ",
+     "24.4 s · texto: EE. UU."
+    ]
+   },
+   {
+    "n": 6,
+    "desde": 28.5,
+    "hasta": 34,
+    "tipo": "acercar",
+    "cuenta": "Lo que se juega: el tráfico de petroleros.",
+    "locucion": "Cada petrolero que cruza depende de que este equilibrio de fuerzas se mantenga.",
+    "camara": {
+     "centro": [
+      55,
+      26.3
+     ],
+     "zoom": [
+      5,
+      5.299
+     ],
+     "rumbo": [
+      -10,
+      -14.11
+     ],
+     "inclinacion": 62,
+     "corte": true
+    },
+    "elementos": [
+     "29.2 s · texto: Tráfico de petroleros"
+    ]
+   },
+   {
+    "n": 7,
+    "desde": 34,
+    "hasta": 41,
+    "tipo": "alejar",
+    "cuenta": "Cierre.",
+    "locucion": "Treinta y tres kilómetros de agua que sostienen buena parte de la energía del planeta.",
+    "camara": {
+     "centro": [
+      55.5,
+      25.8
+     ],
+     "zoom": [
+      4.3,
+      4
+     ],
+     "rumbo": [
+      5,
+      9.5
+     ],
+     "inclinacion": 62,
+     "corte": true
+    },
+    "elementos": [
+     "34.3 s · zona: ",
+     "36.0 s · titulo: 33 kilómetros de agua"
+    ]
+   }
+  ],
+  "avisos": []
+ },
+ "diferencias_9x16": [
+  "El golfo se ve en vertical con Ormuz en el centro; rótulos acortados a 11–12 px.",
+  "Sin subtítulos en los títulos."
+ ],
+ "hechos_inciertos": [
+  "Ancho del paso: unos 33 km (21 millas) en su punto más estrecho según la EIA; las rutas de tráfico son dos carriles de unos 3 km.",
+  "EIA: unos 20 millones de barriles diarios por Ormuz en 2024, en torno a una quinta parte del consumo mundial de líquidos petrolíferos.",
+  "Posición del enjambre del CGRI, de los lanzadores y de la flota de EE. UU.: ilustrativa. Ni Irán ni EE. UU. publican despliegues en tiempo real.",
+  "Un portaaviones clase Ford en el mar Arábigo es hipotético: los despliegues cambian; confirmar antes de publicar.",
+  "Alcance de Shahed y Kheibar Shekan: no se dibuja ningún radio porque no hay una cifra pública fiable."
+ ],
+ "datos_que_faltan": [
+  "Posición real de buques en tiempo real (AIS) como capa."
+ ],
+ "verificacion": [
+  {
+   "dato": "Ormuz ≈ 20 % del consumo mundial de petróleo (2024), 33 km en el punto más estrecho",
+   "fuente": "U.S. Energy Information Administration"
+  },
+  {
+   "dato": "Quinta Flota de EE. UU. con base en Baréin",
+   "fuente": "U.S. Naval Forces Central Command"
+  }
+ ]
+}

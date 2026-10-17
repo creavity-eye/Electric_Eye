@@ -1,0 +1,442 @@
+{
+ "id": "frente-ucrania",
+ "numero": 16,
+ "titulo": "El frente de Ucrania",
+ "subtitulo": "Carros, artillería y drones en el Donbás",
+ "tesis": "En el Donbás, a octubre de 2026, el frente se sostiene con carros y artillería occidentales de un lado, y con carros rusos, lanzacohetes y drones merodeadores del otro.",
+ "paleta": {
+  "occidente_aliado": "Ucrania",
+  "adversario": "Rusia y territorio ocupado",
+  "bloque": "Objetivos"
+ },
+ "colores": {
+  "occidente_aliado": "#4F7DBA",
+  "adversario": "#E29D64",
+  "bloque": "#DD2736"
+ },
+ "fuente": "Natural Earth · Frente: DeepStateMap (13-10-2026) · Piezas y posiciones: esquema",
+ "horizontal": {
+  "formato": "1920x1080",
+  "duracion": 35,
+  "inclinacion": 58,
+  "fuente": "Natural Earth · Frente: DeepStateMap (13-10-2026) · Piezas y posiciones: esquema",
+  "planos": [
+   {
+    "n": 1,
+    "desde": 0,
+    "hasta": 6,
+    "tipo": "establecer",
+    "cuenta": "Ucrania, Rusia y la línea del frente.",
+    "locucion": "A mediados de octubre de 2026 la guerra se decide en el este, a lo largo de unos mil trescientos kilómetros de frente.",
+    "camara": {
+     "centro": [
+      36.6,
+      48.6
+     ],
+     "zoom": [
+      5.6,
+      5.87
+     ],
+     "rumbo": [
+      -8,
+      -12.49
+     ],
+     "inclinacion": 58,
+     "corte": false
+    },
+    "elementos": [
+     "0.4 s · titulo: El frente de Ucrania",
+     "1.2 s · leyenda: ",
+     "0.8 s · pais (occidente_aliado): Ucrania — Ucrania",
+     "1.6 s · pais (adversario): Rusia — Rusia y territorio ocupado",
+     "2.4 s · frente (adversario): ocupado-serie — Rusia y territorio ocupado",
+     "2.8 s · cifra: "
+    ]
+   },
+   {
+    "n": 2,
+    "desde": 6,
+    "hasta": 11.5,
+    "tipo": "acercar",
+    "cuenta": "Carros: Leopard 2 y Bradley frente a T-90M.",
+    "locucion": "Del lado ucraniano, carros Leopard y vehículos Bradley. Del ruso, los T-90M.",
+    "camara": {
+     "centro": [
+      37.4,
+      48.65
+     ],
+     "zoom": [
+      7.67,
+      7.999
+     ],
+     "rumbo": [
+      -20,
+      -24.11
+     ],
+     "inclinacion": 58,
+     "corte": true
+    },
+    "elementos": [
+     "6.4 s · modelo (occidente_aliado): ",
+     "6.7 s · modelo (occidente_aliado): ",
+     "7.0 s · modelo (adversario): ",
+     "7.2 s · texto: Leopard 2 · Bradley",
+     "7.6 s · texto: T-90M"
+    ]
+   },
+   {
+    "n": 3,
+    "desde": 11.5,
+    "hasta": 17,
+    "tipo": "orbita",
+    "cuenta": "Artillería: HIMARS y Bohdana frente a TOS-1A.",
+    "locucion": "Detrás de los carros, la artillería: HIMARS y Bohdana contra los lanzacohetes termobáricos TOS-1A.",
+    "camara": {
+     "centro": [
+      37.5,
+      48.55
+     ],
+     "zoom": [
+      7.4,
+      7.565
+     ],
+     "rumbo": [
+      10,
+      12.75
+     ],
+     "inclinacion": 58,
+     "corte": true
+    },
+    "elementos": [
+     "12.0 s · modelo (occidente_aliado): ",
+     "12.3 s · modelo (occidente_aliado): ",
+     "12.6 s · modelo (adversario): ",
+     "12.8 s · texto: HIMARS · Bohdana",
+     "13.2 s · texto: TOS-1A"
+    ]
+   },
+   {
+    "n": 4,
+    "desde": 17,
+    "hasta": 22.5,
+    "tipo": "establecer",
+    "cuenta": "Iskander y drones Lancet.",
+    "locucion": "Y de largo alcance, los misiles Iskander y los drones Lancet que persiguen a la artillería.",
+    "camara": {
+     "centro": [
+      37.8,
+      48.4
+     ],
+     "zoom": [
+      7,
+      7.248
+     ],
+     "rumbo": [
+      -15,
+      -19.11
+     ],
+     "inclinacion": 58,
+     "corte": true
+    },
+    "elementos": [
+     "17.8 s · modelo (adversario): ",
+     "18.0 s · ruta (adversario): ",
+     "18.6 s · ruta (adversario): ",
+     "18.4 s · texto: Iskander",
+     "18.8 s · texto: Lancet"
+    ]
+   },
+   {
+    "n": 5,
+    "desde": 22.5,
+    "hasta": 28.5,
+    "tipo": "deriva",
+    "cuenta": "La línea de frente, kilómetro a kilómetro.",
+    "locucion": "Una línea que se mueve por kilómetros, no por provincias.",
+    "camara": {
+     "centro": [
+      37,
+      49.15
+     ],
+     "zoom": [
+      7,
+      7.06
+     ],
+     "rumbo": [
+      15,
+      13.2
+     ],
+     "inclinacion": 58,
+     "corte": true
+    },
+    "elementos": [
+     "23.6 s · hilera (adversario): soldado [RUS]",
+     "24.0 s · hilera (occidente_aliado): soldado [UKR]",
+     "24.4 s · pin (occidente_aliado): Kramatorsk"
+    ]
+   },
+   {
+    "n": 6,
+    "desde": 28.5,
+    "hasta": 35,
+    "tipo": "alejar",
+    "cuenta": "Cierre.",
+    "locucion": "Cada pieza de esta guerra se ve en el mapa; ninguna decide sola dónde queda el frente.",
+    "camara": {
+     "centro": [
+      35.5,
+      48.3
+     ],
+     "zoom": [
+      5.36,
+      5
+     ],
+     "rumbo": [
+      -5,
+      -0.5
+     ],
+     "inclinacion": 58,
+     "corte": true
+    },
+    "elementos": [
+     "29.2 s · cifra: ",
+     "28.6 s · zona: ",
+     "28.9 s · texto: Donbás",
+     "30.6 s · titulo: Kilómetro a kilómetro"
+    ]
+   }
+  ],
+  "notas_camara": [
+   "acercar en 6 s: ir de zoom 7.6 a 8 en 5.5 s iba a 0.07 niveles/s y 0.01 anchos/s (CaspianReport: 0,03–0,06 y ≤ 0,044). Lo monté como corte al detalle con un acercamiento lento (7.67 → 8). Si hay que ver antes el contexto, pon delante un plano \"establecer\" a zoom 7.6.",
+   "alejar en 28.5 s: ir de zoom 5.4 a 5 en 6 s iba a 0.07 niveles/s y 0.00 anchos/s (CaspianReport: 0,03–0,06 y ≤ 0,044). Lo monté como corte al plano abierto con un alejamiento lento (5.36 → 5). Si hay que ver antes el detalle, pon delante un plano \"establecer\" a zoom 5.4."
+  ],
+  "avisos": []
+ },
+ "vertical": {
+  "formato": "1080x1920",
+  "duracion": 35,
+  "inclinacion": 62,
+  "fuente": "Natural Earth · Piezas: esquema · Frente: DeepStateMap",
+  "planos": [
+   {
+    "n": 1,
+    "desde": 0,
+    "hasta": 6,
+    "tipo": "establecer",
+    "cuenta": "Ucrania, Rusia y la línea del frente.",
+    "locucion": "A mediados de octubre de 2026 la guerra se decide en el este, a lo largo de unos mil trescientos kilómetros de frente.",
+    "camara": {
+     "centro": [
+      36.8,
+      48.5
+     ],
+     "zoom": [
+      4.8,
+      5.07
+     ],
+     "rumbo": [
+      -8,
+      -12.49
+     ],
+     "inclinacion": 62,
+     "corte": false
+    },
+    "elementos": [
+     "0.4 s · titulo: El frente de Ucrania",
+     "1.2 s · leyenda: ",
+     "0.8 s · pais (occidente_aliado): Ucrania — Ucrania",
+     "0.8 s · texto: UCRANIA",
+     "1.6 s · pais (adversario): Rusia — Rusia y territorio ocupado",
+     "2.4 s · frente (adversario): ocupado-serie — Rusia y territorio ocupado",
+     "2.8 s · cifra: "
+    ]
+   },
+   {
+    "n": 2,
+    "desde": 6,
+    "hasta": 11.5,
+    "tipo": "acercar",
+    "cuenta": "Carros: Leopard 2 y Bradley frente a T-90M.",
+    "locucion": "Del lado ucraniano, carros Leopard y vehículos Bradley. Del ruso, los T-90M.",
+    "camara": {
+     "centro": [
+      37.4,
+      48.65
+     ],
+     "zoom": [
+      7.07,
+      7.399
+     ],
+     "rumbo": [
+      -20,
+      -24.11
+     ],
+     "inclinacion": 62,
+     "corte": true
+    },
+    "elementos": [
+     "6.4 s · modelo (occidente_aliado): ",
+     "6.7 s · modelo (occidente_aliado): ",
+     "7.0 s · modelo (adversario): ",
+     "7.2 s · texto: Leopard 2",
+     "7.4 s · texto: Bradley",
+     "7.6 s · texto: T-90M"
+    ]
+   },
+   {
+    "n": 3,
+    "desde": 11.5,
+    "hasta": 17,
+    "tipo": "orbita",
+    "cuenta": "Artillería: HIMARS y Bohdana frente a TOS-1A.",
+    "locucion": "Detrás de los carros, la artillería: HIMARS y Bohdana contra los lanzacohetes termobáricos TOS-1A.",
+    "camara": {
+     "centro": [
+      37.5,
+      48.55
+     ],
+     "zoom": [
+      6.6,
+      6.765
+     ],
+     "rumbo": [
+      10,
+      12.75
+     ],
+     "inclinacion": 62,
+     "corte": true
+    },
+    "elementos": [
+     "12.0 s · modelo (occidente_aliado): ",
+     "12.3 s · modelo (occidente_aliado): ",
+     "12.6 s · modelo (adversario): ",
+     "12.8 s · texto: HIMARS",
+     "13.0 s · texto: Bohdana",
+     "13.2 s · texto: TOS-1A"
+    ]
+   },
+   {
+    "n": 4,
+    "desde": 17,
+    "hasta": 22.5,
+    "tipo": "establecer",
+    "cuenta": "Iskander y drones Lancet.",
+    "locucion": "Y de largo alcance, los misiles Iskander y los drones Lancet que persiguen a la artillería.",
+    "camara": {
+     "centro": [
+      37.8,
+      48.4
+     ],
+     "zoom": [
+      6.3,
+      6.547
+     ],
+     "rumbo": [
+      -15,
+      -19.11
+     ],
+     "inclinacion": 62,
+     "corte": true
+    },
+    "elementos": [
+     "17.8 s · modelo (adversario): ",
+     "18.0 s · ruta (adversario): ",
+     "18.6 s · ruta (adversario): ",
+     "18.4 s · texto: Iskander",
+     "18.8 s · texto: Lancet"
+    ]
+   },
+   {
+    "n": 5,
+    "desde": 22.5,
+    "hasta": 28.5,
+    "tipo": "deriva",
+    "cuenta": "La línea de frente, kilómetro a kilómetro.",
+    "locucion": "Una línea que se mueve por kilómetros, no por provincias.",
+    "camara": {
+     "centro": [
+      37.3,
+      48.85
+     ],
+     "zoom": [
+      6.4,
+      6.46
+     ],
+     "rumbo": [
+      15,
+      13.2
+     ],
+     "inclinacion": 62,
+     "corte": true
+    },
+    "elementos": [
+     "23.6 s · hilera (adversario): soldado [RUS]",
+     "24.0 s · hilera (occidente_aliado): soldado [UKR]"
+    ]
+   },
+   {
+    "n": 6,
+    "desde": 28.5,
+    "hasta": 35,
+    "tipo": "alejar",
+    "cuenta": "Cierre.",
+    "locucion": "Cada pieza de esta guerra se ve en el mapa; ninguna decide sola dónde queda el frente.",
+    "camara": {
+     "centro": [
+      35.5,
+      48.3
+     ],
+     "zoom": [
+      4.7,
+      4.4
+     ],
+     "rumbo": [
+      -5,
+      -0.5
+     ],
+     "inclinacion": 62,
+     "corte": true
+    },
+    "elementos": [
+     "29.2 s · cifra: ",
+     "28.6 s · zona: ",
+     "28.9 s · texto: Donbás",
+     "30.6 s · titulo: Kilómetro a kilómetro"
+    ]
+   }
+  ],
+  "notas_camara": [
+   "acercar en 6 s: ir de zoom 7 a 7.4 en 5.5 s iba a 0.07 niveles/s y 0.03 anchos/s (CaspianReport: 0,03–0,06 y ≤ 0,044). Lo monté como corte al detalle con un acercamiento lento (7.07 → 7.4). Si hay que ver antes el contexto, pon delante un plano \"establecer\" a zoom 7."
+  ],
+  "avisos": []
+ },
+ "diferencias_9x16": [
+  "El Donbás es compacto: el frente cruza el tercio central en diagonal.",
+  "Rótulos a 11 px; sin subtítulos."
+ ],
+ "hechos_inciertos": [
+  "Línea de frente y territorio ocupado: DeepStateMap (13-10-2026), uso informativo.",
+  "Posiciones de carros, artillería y lanzadores: esquemáticas (a unos 9–22 km de la línea); no son despliegues reales.",
+  "Leopard 2: Ucrania opera Leopard 2A4, 2A5 y 2A6; la pieza 3D del catálogo es la 2A7, de la misma familia. HIMARS, Bradley y Bohdana: en servicio en Ucrania.",
+  "T-90M, TOS-1A, Iskander-M y Lancet: en servicio en Rusia y usados en la guerra; trayectorias de los Lancet y alcance de los Iskander, esquemáticos.",
+  "Estado de la guerra: la línea del 13-10-2026 indica combates activos; revisar la locución en presente antes de publicar.",
+  "Longitud del frente: ≈ 1 300 km, medida sobre la línea de DeepStateMap del 13-10-2026 (el archivo da 1 292 km); varía cada día."
+ ],
+ "datos_que_faltan": [
+  "Base de lugares del Donbás con Pokrovsk, Kostiantynivka y Chasiv Yar."
+ ],
+ "verificacion": [
+  {
+   "dato": "Territorio ocupado: 13-10-2026",
+   "fuente": "DeepStateMap vía cyterat/deepstate-map-data (GPL-3.0)"
+  },
+  {
+   "dato": "HIMARS, Bradley, Bohdana y Leopard 2 en servicio en Ucrania",
+   "fuente": "Oryx / Ministerio de Defensa de Ucrania"
+  },
+  {
+   "dato": "T-90M, TOS-1A, Iskander-M y Lancet en uso por Rusia",
+   "fuente": "Oryx / Ministerio de Defensa de Rusia"
+  }
+ ]
+}

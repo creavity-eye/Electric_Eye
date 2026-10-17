@@ -1,0 +1,981 @@
+{
+ "version": 1,
+ "esquema": 2,
+ "id": "esc-bloqueo-taiwan-16x9",
+ "creado": "2026-10-14T03:00:00.000Z",
+ "nombre": "Bloqueo de Taiwán · Horizontal",
+ "ancho": 1920,
+ "alto": 1080,
+ "fps": 30,
+ "duracion": 41,
+ "estilo": "atlas",
+ "opciones": {
+  "relieve": true,
+  "terreno3d": false,
+  "exageracion": 1.4,
+  "globo": false,
+  "etiquetasPaises": true,
+  "soloHistoria": true,
+  "modelos3d": true,
+  "ciudades": true,
+  "rios": false,
+  "provincias": false,
+  "mares": true,
+  "colorearPaises": false,
+  "grano": 0,
+  "vineta": 0.45,
+  "desenfoque": 0.6,
+  "etalonaje": 0,
+  "idioma": "es",
+  "ocultarRotulos": [
+   "TWN"
+  ]
+ },
+ "fuente": "Natural Earth · Piezas y posiciones: esquema (no son despliegues reales) · Rutas: P. Benden (CC BY 4.0)",
+ "preset": null,
+ "marca": null,
+ "camara": [
+  {
+   "id": "k0",
+   "t": 0,
+   "centro": [
+    120.7,
+    24.2
+   ],
+   "zoom": 5.6,
+   "rumbo": -10,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false
+  },
+  {
+   "id": "k1",
+   "t": 5.99,
+   "centro": [
+    120.7,
+    24.2
+   ],
+   "zoom": 5.87,
+   "rumbo": -14.49,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false
+  },
+  {
+   "id": "k2",
+   "t": 6,
+   "centro": [
+    119.2,
+    25.2
+   ],
+   "zoom": 7.2,
+   "rumbo": 25,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false,
+   "corte": true
+  },
+  {
+   "id": "k3",
+   "t": 11.49,
+   "centro": [
+    119.00036,
+    25.2
+   ],
+   "zoom": 7.499,
+   "rumbo": 20.89,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false
+  },
+  {
+   "id": "k4",
+   "t": 11.5,
+   "centro": [
+    122.7,
+    24.6
+   ],
+   "zoom": 6,
+   "rumbo": -20,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false,
+   "corte": true
+  },
+  {
+   "id": "k5",
+   "t": 16.99,
+   "centro": [
+    122.7,
+    24.6
+   ],
+   "zoom": 6.165,
+   "rumbo": -17.26,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false
+  },
+  {
+   "id": "k6",
+   "t": 17,
+   "centro": [
+    120,
+    24.1
+   ],
+   "zoom": 7,
+   "rumbo": 15,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false,
+   "corte": true
+  },
+  {
+   "id": "k7",
+   "t": 22.49,
+   "centro": [
+    120,
+    24.1
+   ],
+   "zoom": 7.248,
+   "rumbo": 10.89,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false
+  },
+  {
+   "id": "k8",
+   "t": 22.5,
+   "centro": [
+    120.7027,
+    23.84334
+   ],
+   "zoom": 7.5,
+   "rumbo": -15,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false,
+   "corte": true
+  },
+  {
+   "id": "k9",
+   "t": 28.49,
+   "centro": [
+    120.35059,
+    23.00141
+   ],
+   "zoom": 7.5,
+   "rumbo": -19.49,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false
+  },
+  {
+   "id": "k10",
+   "t": 28.5,
+   "centro": [
+    121.2,
+    22.6
+   ],
+   "zoom": 5.3,
+   "rumbo": 20,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false,
+   "corte": true
+  },
+  {
+   "id": "k11",
+   "t": 33.99,
+   "centro": [
+    122.42251,
+    25.66476
+   ],
+   "zoom": 5.36,
+   "rumbo": 18.35,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false
+  },
+  {
+   "id": "k12",
+   "t": 34,
+   "centro": [
+    121,
+    24.4
+   ],
+   "zoom": 4.76,
+   "rumbo": -5,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false,
+   "corte": true
+  },
+  {
+   "id": "k13",
+   "t": 40,
+   "centro": [
+    121,
+    24.4
+   ],
+   "zoom": 4.4,
+   "rumbo": -0.5,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false
+  }
+ ],
+ "elementos": [
+  {
+   "id": "e00xe",
+   "desde": 0.4,
+   "hasta": 4,
+   "oculto": false,
+   "tipo": "titulo",
+   "nombre": "Título",
+   "texto": "Bloqueo de Taiwán",
+   "subtitulo": "Cómo se cerraría la isla, pieza a pieza",
+   "posicion": "arriba",
+   "fundido": 0.4
+  },
+  {
+   "id": "e00xf",
+   "desde": 4.2,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "fecha",
+   "nombre": "Fecha ESQUEMA · 2026",
+   "texto": "ESQUEMA · 2026",
+   "fundido": 0.4
+  },
+  {
+   "id": "e00xg",
+   "desde": 2.4,
+   "hasta": 5.8,
+   "oculto": false,
+   "tipo": "cifra",
+   "nombre": "de agua en el punto más estrecho del estrecho (esquema)",
+   "valor": 130,
+   "prefijo": "≈ ",
+   "sufijo": " km",
+   "etiqueta": "de agua en el punto más estrecho del estrecho (esquema)",
+   "decimales": 0,
+   "posicion": "derecha",
+   "crece": 1.5,
+   "color": "#DD2736",
+   "fundido": 0.4
+  },
+  {
+   "id": "e00xh",
+   "desde": 1.2,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "leyenda",
+   "nombre": "Leyenda",
+   "fundido": 0.5,
+   "entradas": [
+    {
+     "color": "#9E1B32",
+     "texto": "China: piezas del cerco (esquema)"
+    },
+    {
+     "color": "#4F7DBA",
+     "texto": "Taiwán y su defensa"
+    }
+   ]
+  },
+  {
+   "id": "e00xi",
+   "desde": 0.8,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "pais",
+   "nombre": "Taiwán",
+   "iso": "TWN",
+   "color": "#4F7DBA",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6,
+   "bando": "Taiwán y su defensa"
+  },
+  {
+   "id": "e00xj",
+   "desde": 1.2,
+   "hasta": 6,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "TAIWÁN",
+   "en": [
+    121,
+    23.7
+   ],
+   "texto": "TAIWÁN",
+   "tamano": 20,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e00xk",
+   "desde": 29,
+   "hasta": 29.9,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "TAIWÁN",
+   "en": [
+    121,
+    23.7
+   ],
+   "texto": "TAIWÁN",
+   "tamano": 20,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e00xl",
+   "desde": 1.7,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "pais",
+   "nombre": "China",
+   "iso": "CHN",
+   "color": "#9E1B32",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6,
+   "bando": "China: piezas del cerco (esquema)"
+  },
+  {
+   "id": "e00xm",
+   "desde": 6.4,
+   "hasta": 11.5,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "DF-17 (lanzador 10×10)",
+   "en": [
+    118.55,
+    25.15
+   ],
+   "texto": "",
+   "color": "#9E1B32",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "df-17-tel",
+   "fondo": "color",
+   "tamano": 2.2,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 95,
+   "bandera": "CHN",
+   "pais": "CHN"
+  },
+  {
+   "id": "e00xn",
+   "desde": 6.8,
+   "hasta": 11.5,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "DF-17 (lanzador 10×10)",
+   "en": [
+    119.05,
+    25.55
+   ],
+   "texto": "",
+   "color": "#9E1B32",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "df-17-tel",
+   "fondo": "color",
+   "tamano": 2.2,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 95,
+   "bandera": "CHN",
+   "pais": "CHN"
+  },
+  {
+   "id": "e00xo",
+   "desde": 7,
+   "hasta": 11.5,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Costa de Fujian",
+   "en": [
+    118.6,
+    26
+   ],
+   "texto": "Costa de Fujian",
+   "tamano": 18,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e00xp",
+   "desde": 7.6,
+   "hasta": 11.5,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "DF-17",
+   "en": [
+    119.2,
+    25
+   ],
+   "texto": "DF-17",
+   "tamano": 18,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e00xq",
+   "desde": 12,
+   "hasta": 17,
+   "oculto": false,
+   "tipo": "zona",
+   "nombre": "Zona",
+   "en": [
+    122.6,
+    24.6
+   ],
+   "radioKm": 50,
+   "color": "#9E1B32",
+   "discontinua": false,
+   "estilo": "area",
+   "fundido": 0.5
+  },
+  {
+   "id": "e00xr",
+   "desde": 12.25,
+   "hasta": 17,
+   "oculto": false,
+   "tipo": "zona",
+   "nombre": "Zona",
+   "en": [
+    121.6,
+    26
+   ],
+   "radioKm": 50,
+   "color": "#9E1B32",
+   "discontinua": false,
+   "estilo": "area",
+   "fundido": 0.5
+  },
+  {
+   "id": "e00xs",
+   "desde": 12.5,
+   "hasta": 17,
+   "oculto": false,
+   "tipo": "zona",
+   "nombre": "Zona",
+   "en": [
+    120.9,
+    21.6
+   ],
+   "radioKm": 50,
+   "color": "#9E1B32",
+   "discontinua": false,
+   "estilo": "area",
+   "fundido": 0.5
+  },
+  {
+   "id": "e00xt",
+   "desde": 12,
+   "hasta": 17,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Type 055 Renhai (destructor)",
+   "en": [
+    122.9,
+    24
+   ],
+   "texto": "",
+   "color": "#9E1B32",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "type-055",
+   "fondo": "color",
+   "tamano": 1.7,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 200,
+   "bandera": "CHN",
+   "pais": "CHN"
+  },
+  {
+   "id": "e00xu",
+   "desde": 12.3,
+   "hasta": 17,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Type 055 Renhai (destructor)",
+   "en": [
+    121.9,
+    26.3
+   ],
+   "texto": "",
+   "color": "#9E1B32",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "type-055",
+   "fondo": "color",
+   "tamano": 1.7,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 250,
+   "bandera": "CHN",
+   "pais": "CHN"
+  },
+  {
+   "id": "e00xv",
+   "desde": 12.6,
+   "hasta": 17,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Fujian Type 003 (portaaviones)",
+   "en": [
+    123.4,
+    22.5
+   ],
+   "texto": "",
+   "color": "#9E1B32",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "fujian",
+   "fondo": "color",
+   "tamano": 1.5,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 330,
+   "bandera": "CHN",
+   "pais": "CHN"
+  },
+  {
+   "id": "e00xw",
+   "desde": 13,
+   "hasta": 17,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Cerco naval",
+   "en": [
+    124.3,
+    23.6
+   ],
+   "texto": "Cerco naval",
+   "tamano": 18,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e00xx",
+   "desde": 17.8,
+   "hasta": 22.5,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "F-16 Block 70 Viper (caza polivalente)",
+   "en": [
+    120.39,
+    23.46
+   ],
+   "texto": "",
+   "color": "#4F7DBA",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "f-16",
+   "fondo": "color",
+   "tamano": 2.4,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 290,
+   "bandera": "TWN",
+   "pais": "TWN"
+  },
+  {
+   "id": "e00xy",
+   "desde": 18.1,
+   "hasta": 22.5,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "F-16 Block 70 Viper (caza polivalente)",
+   "en": [
+    120.55,
+    23.3
+   ],
+   "texto": "",
+   "color": "#4F7DBA",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "f-16",
+   "fondo": "color",
+   "tamano": 2.4,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 290,
+   "bandera": "TWN",
+   "pais": "TWN"
+  },
+  {
+   "id": "e00xz",
+   "desde": 17.8,
+   "hasta": 22.5,
+   "oculto": false,
+   "tipo": "ruta",
+   "nombre": "Ruta",
+   "puntos": [
+    [
+     118.4,
+     24.9
+    ],
+    [
+     119.6,
+     24.2
+    ]
+   ],
+   "color": "#9E1B32",
+   "grosor": 4,
+   "discontinua": true,
+   "flecha": false,
+   "forma": "arco",
+   "trazo": 2.4,
+   "fundido": 0.2,
+   "estilo": "linea",
+   "movil": "j-20",
+   "tamanoMovil": 2.2,
+   "paisMovil": "CHN"
+  },
+  {
+   "id": "e00y0",
+   "desde": 18.3,
+   "hasta": 22.5,
+   "oculto": false,
+   "tipo": "ruta",
+   "nombre": "Ruta",
+   "puntos": [
+    [
+     118.7,
+     25.4
+    ],
+    [
+     119.9,
+     24.5
+    ]
+   ],
+   "color": "#9E1B32",
+   "grosor": 4,
+   "discontinua": true,
+   "flecha": false,
+   "forma": "arco",
+   "trazo": 2.4,
+   "fundido": 0.2,
+   "estilo": "linea",
+   "movil": "j-20",
+   "tamanoMovil": 2.2,
+   "paisMovil": "CHN"
+  },
+  {
+   "id": "e00y1",
+   "desde": 19,
+   "hasta": 22.5,
+   "oculto": false,
+   "tipo": "ruta",
+   "nombre": "Ruta",
+   "puntos": [
+    [
+     120.39,
+     23.46
+    ],
+    [
+     119.5,
+     23.95
+    ]
+   ],
+   "color": "#4F7DBA",
+   "grosor": 4,
+   "discontinua": true,
+   "flecha": false,
+   "forma": "arco",
+   "trazo": 2.4,
+   "fundido": 0.2,
+   "estilo": "linea",
+   "movil": "f-16",
+   "tamanoMovil": 2.2,
+   "paisMovil": "TWN"
+  },
+  {
+   "id": "e00y2",
+   "desde": 18.4,
+   "hasta": 22.5,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Chiayi · F-16V",
+   "en": [
+    120.6,
+    22.95
+   ],
+   "texto": "Chiayi · F-16V",
+   "tamano": 18,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e00y3",
+   "desde": 23.6,
+   "hasta": 28.5,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Sky Bow III / Tien Kung III (lanzador)",
+   "en": [
+    120.9,
+    24.7
+   ],
+   "texto": "",
+   "color": "#4F7DBA",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "sky-bow-3",
+   "fondo": "color",
+   "tamano": 2.4,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 270,
+   "bandera": "TWN",
+   "pais": "TWN"
+  },
+  {
+   "id": "e00y4",
+   "desde": 23.9,
+   "hasta": 28.5,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Sky Bow III / Tien Kung III (lanzador)",
+   "en": [
+    120.75,
+    24.1
+   ],
+   "texto": "",
+   "color": "#4F7DBA",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "sky-bow-3",
+   "fondo": "color",
+   "tamano": 2.4,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 270,
+   "bandera": "TWN",
+   "pais": "TWN"
+  },
+  {
+   "id": "e00y5",
+   "desde": 24.4,
+   "hasta": 28.5,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Hai Kun (submarino convencional)",
+   "en": [
+    120.05,
+    22.45
+   ],
+   "texto": "",
+   "color": "#4F7DBA",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "hai-kun",
+   "fondo": "color",
+   "tamano": 2,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 200,
+   "bandera": "TWN",
+   "pais": "TWN"
+  },
+  {
+   "id": "e00y6",
+   "desde": 26,
+   "hasta": 28.5,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Hai Kun",
+   "en": [
+    119.65,
+    22.85
+   ],
+   "texto": "Hai Kun",
+   "tamano": 18,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e00y7",
+   "desde": 24.4,
+   "hasta": 27,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Sky Bow III",
+   "en": [
+    121.6,
+    24.45
+   ],
+   "texto": "Sky Bow III",
+   "tamano": 18,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e00y8",
+   "desde": 29,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "capa",
+   "nombre": "Rutas marítimas",
+   "capa": "rutas-maritimas",
+   "color": "",
+   "opacidad": 1,
+   "filtro": {
+    "categorias": [
+     "principal",
+     "media"
+    ],
+    "caja": [
+     112,
+     14,
+     132,
+     32
+    ]
+   },
+   "estilo": {
+    "flechas": true
+   },
+   "revela": 2,
+   "direccion": 90,
+   "credito": "Rutas: P. Benden (CC BY 4.0)",
+   "fundido": 0.6
+  },
+  {
+   "id": "e00y9",
+   "desde": 29.4,
+   "hasta": 40,
+   "oculto": false,
+   "tipo": "trafico",
+   "nombre": "Tráfico",
+   "puntos": [
+    [
+     121.7,
+     26.9
+    ],
+    [
+     120.9,
+     25.6
+    ],
+    [
+     120,
+     24.4
+    ],
+    [
+     119.4,
+     23.4
+    ],
+    [
+     118.6,
+     22.4
+    ]
+   ],
+   "barcos": 8,
+   "vuelta": 22,
+   "sentido": "ambos",
+   "color": "#2E6F8E",
+   "anchoKm": 16,
+   "modelo": "portacontenedores",
+   "tamano": 0.5,
+   "carril": true,
+   "fundido": 0.8
+  },
+  {
+   "id": "e00ya",
+   "desde": 30,
+   "hasta": 34,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Tráfico del estrecho",
+   "en": [
+    120.1,
+    23.35
+   ],
+   "texto": "Tráfico del estrecho",
+   "tamano": 16,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": true,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e00yb",
+   "desde": 30.4,
+   "hasta": 34,
+   "oculto": false,
+   "tipo": "cifra",
+   "nombre": "de costa de la isla (Natural Earth, simplificado)",
+   "valor": 880,
+   "prefijo": "≈ ",
+   "sufijo": " km",
+   "etiqueta": "de costa de la isla (Natural Earth, simplificado)",
+   "decimales": 0,
+   "posicion": "derecha",
+   "crece": 1.5,
+   "color": "#DD2736",
+   "fundido": 0.4
+  },
+  {
+   "id": "e00yc",
+   "desde": 34.3,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "zona",
+   "nombre": "Zona",
+   "en": [
+    120,
+    24.6
+   ],
+   "radioKm": 60,
+   "color": "#DD2736",
+   "discontinua": false,
+   "estilo": "objetivo",
+   "fundido": 0.5
+  },
+  {
+   "id": "e00yd",
+   "desde": 35.8,
+   "hasta": 39.4,
+   "oculto": false,
+   "tipo": "titulo",
+   "nombre": "Título",
+   "texto": "El estrecho más vigilado",
+   "subtitulo": "del Pacífico occidental",
+   "posicion": "abajo",
+   "fundido": 0.4
+  }
+ ]
+}

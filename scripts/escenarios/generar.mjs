@@ -11,6 +11,7 @@ import {existsSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {BANDOS, CAMARA, avisosCamara, colorDe, hileraDeFichas, montarPlanos, planosDe, vistaAprox} from '../../servidor/direccion.mjs';
+import {avisoPais, exigirModelo} from '../../servidor/catalogo3d.mjs';
 import {ESCENARIOS} from './escenarios.mjs';
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -123,7 +124,15 @@ const completar = (e, p, avisos) => {
   const ficha = (x) => ({...base, tipo: 'pin', nombre: x.nombre ?? 'Ficha', en: x.en, texto: x.texto ?? '', color: color(x.color, BANDOS.aliado),
     estilo: 'ficha', etiqueta: x.etiqueta ?? (x.texto ? 'papel' : 'ninguna'), icono: x.icono ?? '🪖', fondo: x.fondo ?? 'color',
     tamano: x.tamano ?? 1, fundido: x.fundido ?? 0.2, forma: ['peana', 'unidad'].includes(x.forma) ? x.forma : 'hexagono',
-    ...(x.rumbo != null ? {rumbo: Number(x.rumbo)} : {}), ...(x.bandera ? {bandera: x.bandera} : {}), ...(x.rotulo ? {rotulo: x.rotulo} : {})});
+    ...(x.rumbo != null ? {rumbo: Number(x.rumbo)} : {}), ...(x.bandera ? {bandera: x.bandera} : {}), ...(x.rotulo ? {rotulo: x.rotulo} : {}),
+    ...(x.pais ? {pais: x.pais} : {})});
+  // Pieza 3D del catálogo (servidor/catalogo3d.json): existe, y lleva la pintura del país si la pieza la admite.
+  const pieza = (nombre, pais) => {
+    const pz = exigirModelo(nombre, 'modelo');
+    const aviso = avisoPais(pz, pais);
+    if (aviso) avisos.push(aviso);
+    return {pz, pais: pz.pintura ? (pais ?? pz.origen) : undefined};
+  };
   switch (e.tipo) {
     case 'pais':
       return {...base, tipo: 'pais', nombre: e.nombre ?? NOMBRES.get(e.pais) ?? e.pais, iso: e.pais, color: color(e.color, BANDOS.adversario),
@@ -149,6 +158,11 @@ const completar = (e, p, avisos) => {
       return ficha(e);
     case 'unidad':
       return {...ficha({...e, forma: 'unidad'}), nombre: e.nombre ?? `${e.icono} (${e.bandera ?? ''})`};
+    case 'modelo': {
+      // {tipo: 'modelo', modelo: 'type-055', pais: 'CHN', en, rumbo}: pieza del catálogo con la pintura de su país.
+      const {pz, pais} = pieza(e.modelo, e.pais);
+      return {...ficha({...e, forma: 'unidad', icono: pz.clave, pais, bandera: e.bandera ?? e.pais}), nombre: e.nombre ?? pz.nombre};
+    }
     case 'emblema':
     case 'lider':
       // Sin retrato de dominio público disponible sin conexión, el líder sale como ficha de emblema con su apellido.
@@ -170,7 +184,9 @@ const completar = (e, p, avisos) => {
       return {...base, tipo: 'ruta', nombre: e.nombre ?? 'Ruta', puntos: e.puntos, color: color(e.color, BANDOS.bloque), grosor: e.grosor ?? 4,
         discontinua: e.discontinua ?? true, flecha: e.flecha ?? true, forma: e.forma ?? (e.puntos.length === 2 ? 'arco' : 'recta'),
         trazo: e.trazo ?? 2, fundido: e.fundido ?? 0.2, estilo: e.estilo === 'ataque' ? 'ataque' : 'linea',
-        ...(e.estilo === 'ataque' ? {anchoKm: e.anchoKm ?? 60} : {}), ...(e.movil ? {movil: String(e.movil), tamanoMovil: e.tamanoMovil ?? 1} : {})};
+        ...(e.estilo === 'ataque' ? {anchoKm: e.anchoKm ?? 60} : {}),
+        ...(e.movil ? (/^[a-z0-9-]+$/.test(e.movil) && e.paisMovil !== undefined ? (({pz, pais}) => ({movil: pz.clave, tamanoMovil: e.tamanoMovil ?? 1, ...(pais ? {paisMovil: pais} : {})}))(pieza(e.movil, e.paisMovil))
+          : {movil: String(e.movil), tamanoMovil: e.tamanoMovil ?? 1}) : {})};
     case 'texto':
       return {...base, tipo: 'texto', nombre: e.nombre ?? e.texto ?? 'Texto', en: e.en, texto: e.texto ?? '', tamano: e.tamano ?? 26,
         color: e.color ?? '#3E362F', mayusculas: e.mayusculas ?? true, cursiva: e.cursiva ?? false, espaciado: e.espaciado ?? 0.2, fundido: e.fundido ?? 0.4};
