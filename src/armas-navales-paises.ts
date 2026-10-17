@@ -799,6 +799,120 @@ const aesa = (g: THREE.Object3D, ancho: number, alto: number, p: THREE.Vector3, 
   panel(g, mat('aesa', () => new THREE.MeshStandardMaterial({map: texAESA(), roughness: 0.38, metalness: 0.45})), ancho, alto, grosor, p, n,
     Math.min(0.12, grosor * 0.4));
 
+// ── Espuma y estela ──────────────────────────────────────────────────────────────
+
+/**
+ * Espuma (semilla fija): manchas y filamentos blancos que se desvanecen en v (v = 0 pegado al casco, v = 1 fuera);
+ * en u se repite. Sirve para la orla de la flotación y, girada, para la estela.
+ */
+const texEspuma = () => lienzo('espuma', 256, 128, (c, w, h) => {
+  c.clearRect(0, 0, w, h);
+  const r = azar(61);
+  for (let i = 0; i < 2600; i++) {
+    const v = Math.pow(r(), 1.7);
+    const a = (1 - v) * (0.25 + r() * 0.55);
+    c.fillStyle = `rgba(255,255,255,${a.toFixed(3)})`;
+    const x = r() * w;
+    const y = v * h;
+    c.fillRect(x, y, 2 + r() * (12 - v * 9), 1 + r() * 2.5);
+    if (x > w - 14) c.fillRect(x - w, y, 2 + r() * 6, 1 + r() * 2);
+  }
+  const gr = c.createLinearGradient(0, 0, 0, h * 0.35);
+  gr.addColorStop(0, 'rgba(255,255,255,0.55)');
+  gr.addColorStop(1, 'rgba(255,255,255,0)');
+  c.fillStyle = gr;
+  c.fillRect(0, 0, w, h * 0.35);
+}, true);
+const matEspuma = () => mat('espuma', () => {
+  // Copia propia sin volteo: v = 0 (pegado al casco) es la fila de arriba del lienzo, la densa.
+  const t = texEspuma().clone();
+  t.flipY = false;
+  t.wrapT = THREE.ClampToEdgeWrapping;
+  t.needsUpdate = true;
+  return new THREE.MeshBasicMaterial({map: t, transparent: true, depthWrite: false, opacity: 0.95, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4,
+    polygonOffsetUnits: -4});
+});
+
+/**
+ * Orla de espuma en la flotación (más ancha en la ola de proa y en la aleta de popa) y estela de popa: lavado central
+ * que se abre y se apaga hacia atrás, con dos brazos de Kelvin (≈19°) muy suaves. `ancho(y)`: media manga en la
+ * flotación; `espejo`: media manga del espejo. Todo a ras de agua y sin sombra.
+ */
+const espuma = (g: THREE.Object3D, ancho: (y: number) => number, y0: number, y1: number, velocidad: number, espejo: number) => {
+  const L = y1 - y0;
+  const clave = `esp|${L.toFixed(2)}|${velocidad}|${ancho(0).toFixed(2)}|${ancho(y1 - L * 0.1).toFixed(2)}|${espejo.toFixed(2)}`;
+  const geo = memo(clave, () => {
+    const pos: number[] = [];
+    const uv: number[] = [];
+    const idx: number[] = [];
+    const N = 40;
+    const z = Math.max(0.05, L * 0.0012);
+    const quad = (a: number, b: number, c: number, d: number) => idx.push(a, b, c, a, c, d);
+    // Orla a cada banda y por la proa (cerrando en la roda).
+    for (const s of [1, -1]) {
+      const base = pos.length / 3;
+      for (let i = 0; i <= N; i++) {
+        const y = y0 + (L * i) / N;
+        const x = ancho(y);
+        const proa = THREE.MathUtils.smoothstep(y, y1 - L * 0.22, y1);
+        const w = L * (0.012 + 0.06 * velocidad * proa + 0.02 * velocidad * (1 - THREE.MathUtils.smoothstep(y, y0, y0 + L * 0.2)));
+        pos.push(s * x, y, z, s * (x + w), y + w * 0.6 * proa, z);
+        uv.push(y / 14, 0, y / 14, 1);
+      }
+      for (let i = 0; i < N; i++) {
+        const a = base + i * 2;
+        if (s > 0) quad(a, a + 2, a + 3, a + 1);
+        else quad(a, a + 1, a + 3, a + 2);
+      }
+    }
+    if (velocidad > 0) {
+      // Lavado de popa: de la anchura del espejo a 1,8 veces, en 0,45 esloras; v a lo largo (se apaga al final).
+      const largo = L * 0.45 * velocidad;
+      const base = pos.length / 3;
+      const M = 12;
+      for (let i = 0; i <= M; i++) {
+        const t = i / M;
+        const y = y0 - largo * t;
+        const w = espejo * (0.9 + 0.9 * Math.sqrt(t));
+        pos.push(-w, y, z, w, y, z);
+        uv.push(0, t, (w * 2) / 14, t);
+      }
+      for (let i = 0; i < M; i++) {
+        const a = base + i * 2;
+        quad(a, a + 1, a + 3, a + 2);
+      }
+      // Brazos de Kelvin: tiras finas que salen de la aleta abriéndose ~19°.
+      for (const s of [1, -1]) {
+        const b = pos.length / 3;
+        const t19 = Math.tan((19.5 * Math.PI) / 180);
+        for (let i = 0; i <= M; i++) {
+          const t = i / M;
+          const y = y0 + L * 0.05 - largo * 1.2 * t;
+          const x = s * (espejo + (y0 + L * 0.05 - y) * t19);
+          const w = L * 0.01 * (1 + 2 * t);
+          pos.push(x, y, z, x + s * w, y - w * 0.3, z);
+          uv.push(y / 14, 0.15 + 0.85 * t, y / 14, 1);
+        }
+        for (let i = 0; i < M; i++) {
+          const a = b + i * 2;
+          if (s > 0) quad(a, a + 2, a + 3, a + 1);
+          else quad(a, a + 1, a + 3, a + 2);
+        }
+      }
+    }
+    const out = new THREE.BufferGeometry();
+    out.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    out.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    out.setIndex(idx);
+    out.computeVertexNormals();
+    out.userData.sinAO = true;
+    return out;
+  });
+  const o = fina(poner(g, geo, matEspuma()));
+  o.renderOrder = 1;
+  return o;
+};
+
 // ── Casco por secciones ──────────────────────────────────────────────────────────
 
 type FormaCasco = {
@@ -824,6 +938,10 @@ type FormaCasco = {
   calado?: number;
   /** Ancho del trancanil (borde claro de la cubierta, m). */
   borde?: number;
+  /** Abanico de proa: cuánto se recoge además la flotación en el tercio de proa (0 = nada; 0,3 = muy marcado). */
+  abanico?: number;
+  /** Espuma en la flotación y estela a popa (velocidad relativa 0…1; 0 = parado, sin estela). */
+  espuma?: number;
 };
 type Casco = {
   altura: (y: number) => number;
@@ -833,7 +951,9 @@ type Casco = {
   eslora: number;
 };
 const completa = (f: FormaCasco) => ({arrufo: 0, lanzamiento: 0, proa: 0.35, popa: 0.12, espejo: 0.75, llenado: 2, redondez: 1.2,
-  ensanche: 0.92, franja: 1, calado: 1.5, borde: 0.5, ...f});
+  ensanche: 0.92, franja: 1, calado: 1.5, borde: 0.5, abanico: 0.18, espuma: 0.6, ...f});
+/** 0 en la popa y la maestra, 1 en el tercio de proa (transición suave): dónde actúa el abanico. */
+const enProa = (L: number, y: number) => THREE.MathUtils.smoothstep(y, L / 2 - 0.36 * L, L / 2 - 0.06 * L);
 const mediaManga = (f: ReturnType<typeof completa>, y: number, flotacion: boolean) => {
   const L = f.eslora;
   const yRoda = L / 2 - (flotacion ? f.lanzamiento : 0);
@@ -846,7 +966,7 @@ const mediaManga = (f: ReturnType<typeof completa>, y: number, flotacion: boolea
   }
   const finPopa = -L / 2 + f.popa * L;
   if (y < finPopa) h *= 1 - (1 - f.espejo) * Math.pow((finPopa - y) / (f.popa * L), 1.7);
-  return flotacion ? h * f.ensanche : h;
+  return flotacion ? h * (f.ensanche - f.abanico * enProa(L, y)) : h;
 };
 
 /**
@@ -869,19 +989,20 @@ const casco = (g: THREE.Object3D, forma: FormaCasco, e: Esquema): Casco => {
     const zb = zBajo(y);
     // La franja va a altura fija (no sube por la roda): donde la roda arranca por encima, no hay franja.
     const k = THREE.MathUtils.clamp((f.franja - zb) / Math.max(1e-6, h - zb), 0, 1);
-    return {h, zb, ts: [0, k, k + (1 - k) * 0.2, k + (1 - k) * 0.45, k + (1 - k) * 0.7, k + (1 - k) * 0.88, 1]};
+    return {h, zb, ts: [0, k * 0.45, k, k + (1 - k) * 0.2, k + (1 - k) * 0.45, k + (1 - k) * 0.7, k + (1 - k) * 0.88, 1]};
   };
   const xEn = (y: number, t: number) => {
     const xb = mediaManga(f, y, true);
     const xa = media(y);
-    return xb + (xa - xb) * Math.pow(t, 1.5);
+    // Con abanico la curva del costado se hace cóncava a proa: casi vertical abajo y abierta arriba.
+    return xb + (xa - xb) * Math.pow(t, 1.5 + 1.6 * f.abanico * enProa(L, y));
   };
   const gCostado = memo('casco' + clave, () => {
     const pos: number[] = [];
     const uv: number[] = [];
     const idx: number[] = [];
     const grupos: [number, number, number][] = [];
-    const F = 9; // dos filas bajo el agua + siete sobre ella
+    const F = 10; // dos filas bajo el agua + ocho sobre ella (la primera, antiincrustante rojo)
     const lado = (s: number) => {
       const base = pos.length / 3;
       for (const y of ys) {
@@ -909,7 +1030,7 @@ const casco = (g: THREE.Object3D, forma: FormaCasco, e: Esquema): Casco => {
           tri(a, b, b + 1);
           tri(a, b + 1, a + 1);
         }
-        grupos.push([desde, idx.length - desde, fila <= 2 ? 1 : 0]);
+        grupos.push([desde, idx.length - desde, fila <= 2 ? 2 : fila === 3 ? 1 : 0]);
       }
       return base;
     };
@@ -924,7 +1045,7 @@ const casco = (g: THREE.Object3D, forma: FormaCasco, e: Esquema): Casco => {
       const d = b1 + (i + 1) * F;
       idx.push(a, c, d, a, d, b);
     }
-    grupos.push([desdeF, idx.length - desdeF, 1]);
+    grupos.push([desdeF, idx.length - desdeF, 2]);
     // Espejo de popa (vértices propios: arista viva).
     const yP = ys[0];
     const {h: hP} = filas(yP);
@@ -935,7 +1056,7 @@ const casco = (g: THREE.Object3D, forma: FormaCasco, e: Esquema): Casco => {
     uv.push(0, -0.1, 0.3, -0.1, 0.3, f.franja / hMax, 0, f.franja / hMax, 0.3, 1, 0, 1);
     const desde = idx.length;
     idx.push(b, b + 2, b + 1, b, b + 3, b + 2);
-    grupos.push([desde, 6, 1]);
+    grupos.push([desde, 6, 2]);
     const d2 = idx.length;
     idx.push(b + 3, b + 4, b + 2, b + 3, b + 5, b + 4);
     grupos.push([d2, 6, 0]);
@@ -980,9 +1101,16 @@ const casco = (g: THREE.Object3D, forma: FormaCasco, e: Esquema): Casco => {
   const costadoM = mat(`costado|${e.casco}|${e.oxido}`, () => new THREE.MeshStandardMaterial({color: e.casco, map: texCostado(Math.round(e.oxido * 2) / 2),
     roughness: 0.6, metalness: 0.18, vertexColors: true}));
   const banda = std('#24272A', 0.8, 0.05);
+  // Obra viva con antiincrustante rojo oscuro: asoma una franja fina entre el agua y la banda negra de flotación.
+  const rojo = mat('antiincrustante', () => new THREE.MeshStandardMaterial({color: '#6E2A24', map: texCostado(1), roughness: 0.85, metalness: 0.05,
+    vertexColors: true}));
   const cub = mat(`cub|${e.cubierta}`, () => new THREE.MeshStandardMaterial({color: e.cubierta, map: texCubierta(), roughness: 0.92, metalness: 0.04,
     vertexColors: true}));
-  poner(g, gCostado, [costadoM, banda]);
+  poner(g, gCostado, [costadoM, banda, rojo]);
+  if (f.espuma > 0) {
+    const yR = L / 2 - f.lanzamiento;
+    espuma(g, (y) => mediaManga(f, Math.min(y, yR - 0.01), true), -L / 2, yR, f.espuma, mediaManga(f, -L / 2, true));
+  }
   poner(g, gCubierta, [lisa, cub]);
   const costado = (y: number, z: number) => {
     const {h, zb} = filas(y);
@@ -1894,20 +2022,108 @@ const puente = (g: THREE.Object3D, k: Kit, pts: [number, number][], alto: number
   lucesCostado(g, alerones + 1, yAlerones, z + alto);
 };
 
-/** Chimenea de costados inclinados con su boca (o dos, `doble`) y una rejilla de aspiración a cada banda. */
-const chimenea = (g: THREE.Object3D, k: Kit, w: number, l: number, h: number, x: number, y: number, z: number, doble = false) => {
-  tronco(g, k.sup, w, l, h, x, y, z, w * 0.14, l * 0.2, l * 0.1);
-  for (const s of [-1, 1]) panel(g, std('#3A3F44', 0.8, 0.2), l * 0.5, h * 0.35, 0.08, V(x + s * (w / 2 - w * 0.07), y, z + h * 0.45), V(s, 0, 0.14));
-  const wt = w - w * 0.28;
-  const lt = l - l * 0.3;
-  if (doble) for (const s of [-1, 1]) bocaHumo(g, wt * 0.38, lt * 0.7, x + s * wt * 0.24, y + l * 0.05, z + h);
-  else bocaHumo(g, wt * 0.7, lt * 0.7, x, y + l * 0.05, z + h);
+// ── Superestructuras de planos inclinados ─────────────────────────────────────────
+
+type Planta = [number, number][];
+/** Rectángulo de planta con las cuatro esquinas achaflanadas (c m), centrado en (cx, cy). Caras: 0 amura de estribor,
+ * 1 costado de estribor, 2 aleta de estribor, 3 popa, 4 aleta de babor, 5 costado de babor, 6 amura de babor, 7 proa. */
+const chaflan = (w: number, l: number, c: number, cy = 0, cx = 0): Planta => {
+  const a = w / 2;
+  const b = l / 2;
+  return [[cx + a - c, cy + b], [cx + a, cy + b - c], [cx + a, cy - b + c], [cx + a - c, cy - b], [cx - a + c, cy - b], [cx - a, cy - b + c],
+    [cx - a, cy + b - c], [cx - a + c, cy + b]];
+};
+/**
+ * Prisma entre dos plantas del mismo número de vértices: la base en z y el techo en z + alto. Caras planas (aristas
+ * vivas), cada una inclinada lo que pida el techo: superestructuras de sigilo, chimeneas con caída, hangares.
+ */
+const geoPrisma = (base: Planta, techo: Planta, alto: number) => memo(`pr${JSON.stringify(base)}|${JSON.stringify(techo)}|${alto}`, () => {
+  const cx = base.reduce((a, p) => a + p[0], 0) / base.length;
+  const cy = base.reduce((a, p) => a + p[1], 0) / base.length;
+  const pos: number[] = [];
+  const tri = (p: number[], q: number[], r: number[], fuera: [number, number, number]) => {
+    const n = new THREE.Vector3().crossVectors(new THREE.Vector3(q[0] - p[0], q[1] - p[1], q[2] - p[2]), new THREE.Vector3(r[0] - p[0], r[1] - p[1], r[2] - p[2]));
+    if (n.dot(new THREE.Vector3(...fuera)) < 0) pos.push(...p, ...r, ...q);
+    else pos.push(...p, ...q, ...r);
+  };
+  for (const [a, b, c] of THREE.ShapeUtils.triangulateShape(techo.map(([x, y]) => new THREE.Vector2(x, y)), [])) {
+    tri([...techo[a], alto], [...techo[b], alto], [...techo[c], alto], [0, 0, 1]);
+  }
+  for (let i = 0; i < base.length; i++) {
+    const j = (i + 1) % base.length;
+    const fuera: [number, number, number] = [(base[i][0] + base[j][0]) / 2 - cx, (base[i][1] + base[j][1]) / 2 - cy, 0];
+    tri([...base[i], 0], [...base[j], 0], [...techo[j], alto], fuera);
+    tri([...base[i], 0], [...techo[j], alto], [...techo[i], alto], fuera);
+  }
+  const out = new THREE.BufferGeometry();
+  out.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  out.computeVertexNormals();
+  return out;
+});
+const prisma = (g: THREE.Object3D, m: THREE.Material, base: Planta, techo: Planta, alto: number, z: number) => poner(g, geoPrisma(base, techo, alto), m, 0, 0, z);
+/** Centro (a la altura fraccional fz, ya en z) y normal exterior de la cara i de un prisma; ancho de la cara a esa altura. */
+const caraPrisma = (base: Planta, techo: Planta, i: number, alto: number, z: number, fz = 0.5) => {
+  const cx = base.reduce((a, p) => a + p[0], 0) / base.length;
+  const cy = base.reduce((a, p) => a + p[1], 0) / base.length;
+  const j = (i + 1) % base.length;
+  const b0 = V(base[i][0], base[i][1], z);
+  const b1 = V(base[j][0], base[j][1], z);
+  const t0 = V(techo[i][0], techo[i][1], z + alto);
+  const t1 = V(techo[j][0], techo[j][1], z + alto);
+  const p = b0.clone().add(b1).multiplyScalar(0.5 * (1 - fz)).add(t0.clone().add(t1).multiplyScalar(0.5 * fz));
+  const n = new THREE.Vector3().crossVectors(b1.clone().sub(b0), t0.clone().sub(b0)).normalize();
+  if (n.x * ((b0.x + b1.x) / 2 - cx) + n.y * ((b0.y + b1.y) / 2 - cy) < 0) n.negate();
+  const ancho = b0.distanceTo(b1) * (1 - fz) + t0.distanceTo(t1) * fz;
+  return {p, n, ancho};
+};
+/**
+ * Caseta de planos inclinados: planta w × l achaflanada, costados que se retiran `lado` m al subir, la cara de proa
+ * `proa` m y la de popa `popa` m. Sustituye a las cajas rectas en cubiertas 01, casetas, hangares y bloques.
+ */
+const caseta = (g: THREE.Object3D, m: THREE.Material, w: number, l: number, h: number, x: number, y: number, z: number,
+  lado = h * 0.12, proa = h * 0.22, popa = h * 0.08, c = Math.min(w, l) * 0.14) => {
+  const base = chaflan(w, l, c, y, x);
+  const techo = chaflan(w - 2 * lado, l - proa - popa, c * 0.85, y + (popa - proa) / 2, x);
+  prisma(g, m, base, techo, h, z);
+  return {base, techo};
 };
 
-/** Hangar con su puerta (o dos) mirando a popa, entre y0 (popa) e y1. */
+/**
+ * Chimenea inclinada a popa: planta achaflanada que se estrecha y cae `caida` m hacia popa, rejillas de aspiración en
+ * los costados, banda de hollín y tapa que vuela un poco sobre el tronco, con una boca (o dos, `doble`) y los tubos.
+ */
+const chimenea = (g: THREE.Object3D, k: Kit, w: number, l: number, h: number, x: number, y: number, z: number, doble = false, caida = h * 0.2) => {
+  const base = chaflan(w, l, w * 0.2, y, x);
+  const wt = w * 0.8;
+  const lt = l * 0.74;
+  const yt = y - caida;
+  const techo = chaflan(wt, lt, wt * 0.2, yt, x);
+  prisma(g, k.sup, base, techo, h, z);
+  for (const i of [1, 5]) {
+    const {p, n, ancho} = caraPrisma(base, techo, i, h, z, 0.42);
+    panel(g, std('#3A3F44', 0.8, 0.2), ancho * 0.6, h * 0.3, 0.08, p, n);
+  }
+  // Banda de hollín y tapa.
+  const t2 = chaflan(wt * 0.98, lt * 0.98, wt * 0.2, yt, x);
+  prisma(g, mat('hollinChimenea', () => new THREE.MeshStandardMaterial({color: '#3B3E40', roughness: 0.9, metalness: 0.1, vertexColors: true})),
+    chaflan(wt * 1.01, lt * 1.01, wt * 0.2, yt, x), t2, 0.9, z + h - 0.9);
+  prisma(g, k.sup, chaflan(wt * 1.12, lt * 1.1, wt * 0.22, yt, x), chaflan(wt * 1.1, lt * 1.08, wt * 0.22, yt, x), 0.35, z + h);
+  const zt = z + h + 0.35;
+  if (doble) {
+    for (const s of [-1, 1]) {
+      bocaHumo(g, wt * 0.36, lt * 0.62, x + s * wt * 0.22, yt, zt);
+      cilindro(g, k.negro, wt * 0.08, wt * 0.08, 1.0, x + s * wt * 0.22, yt - lt * 0.2, zt, 10);
+    }
+  } else {
+    bocaHumo(g, wt * 0.66, lt * 0.62, x, yt, zt);
+    for (const dx of [-0.25, 0, 0.25]) cilindro(g, k.negro, wt * 0.07, wt * 0.07, 1.1, x + dx * wt, yt - lt * 0.18, zt, 10);
+  }
+};
+
+/** Hangar de planos inclinados con su puerta (o dos) mirando a popa, entre y0 (popa) e y1. */
 const hangar = (g: THREE.Object3D, k: Kit, c: Casco, ancho: number, y0: number, y1: number, alto: number, puertas = 1) => {
   const zh = c.altura((y0 + y1) / 2);
-  tronco(g, k.sup, ancho, y1 - y0, alto, 0, (y0 + y1) / 2, zh, 0.7, 0.5, 0.12);
+  caseta(g, k.sup, ancho, y1 - y0, alto, 0, (y0 + y1) / 2, zh, 0.75, 0.6, 0, Math.min(ancho, y1 - y0) * 0.1);
   const wp = puertas === 1 ? ancho * 0.55 : ancho * 0.36;
   for (let i = 0; i < puertas; i++) {
     const x = puertas === 1 ? 0 : (i - 0.5) * ancho * 0.44;
@@ -1949,61 +2165,77 @@ const burke3 = (pais: string, numero: string) => {
   const k = kit(pais);
   const e = k.e;
   const L = 155.3;
-  const c = casco(g, {eslora: L, manga: 20.1, francobordo: 7.4, arrufo: 3.6, lanzamiento: 9, proa: 0.45, popa: 0.1, espejo: 0.86,
-    llenado: 1.8, redondez: 1.1, ensanche: 0.84, franja: 1.1}, e);
+  // Casco: proa muy lanzada y abierta (el abanico que se ve en todas las fotos de proa), arrufo marcado.
+  const c = casco(g, {eslora: L, manga: 20.1, francobordo: 7.4, arrufo: 3.8, lanzamiento: 10, proa: 0.46, popa: 0.1, espejo: 0.86,
+    llenado: 1.75, redondez: 1.05, ensanche: 0.86, abanico: 0.34, franja: 1.1, espuma: 0.7}, e);
+  amurada(g, c, k.sup2, 60, 0.9);
   escoben(g, c, 66, 7, 0.65);
   numeroCasco(g, c, numero, e, 59, 3.6);
   for (const s of [-1, 1]) caja(g, k.sup2, 0.3, 7, 1.0, s * 2.8, 56.5, c.altura(56.5) - 0.1).rotation.z = s * 0.7;
   canon(g, k.sup, 0, 49.5, c.altura(49.5), 3.4, 5.0, 2.0, 9.2, 0.14);
   vls(g, 0, 40.5, c.altura(40.5) + 0.35, 4, 8, 1.45);
-  bloque(g, k.sup, 4.2, 4.2, 2.6, 0, 34, c.altura(34), 0.3);
-  ciws(g, k.sup, 0, 34, c.altura(34) + 2.6, 'phalanx');
-  // Superestructura de proa: las dos caras de proa del SPY-6 en los chaflanes y el puente encima.
-  const z0 = c.altura(17);
-  const p1: [number, number][] = [[4.4, 31.5], [8.3, 27.2], [8.3, 2], [-8.3, 2], [-8.3, 27.2], [-4.4, 31.5]];
-  losa(g, k.sup, p1, 7.8, z0, 0.9);
-  for (const i of [0, 4]) {
-    const {p, n} = caraLosa(p1, i, 7.8, 0.9, 0.52);
-    spy6(g, 4.3, p.add(V(0, 0, z0)), n);
+  // Cubierta 01 corrida de punta a punta de la superestructura (una sola pieza, como en el Burke), con chaflanes.
+  const z1 = 7.3;
+  const h1 = 2.9;
+  caseta(g, k.sup, 16.8, 64, h1, 0, -1, z1, 0.35, 0.6, 0.25, 3.2);
+  const z2 = z1 + h1;
+  // Bloque de proa: amuras achaflanadas con las dos caras de proa del SPY-6 (≈4,3 m), frente inclinado hacia popa.
+  const fb = chaflan(16.2, 21.5, 4.4, 16.75);
+  const ft = chaflan(13.8, 19.4, 3.9, 16.0);
+  prisma(g, k.sup, fb, ft, 7.4, z2);
+  for (const i of [0, 6]) {
+    const {p, n} = caraPrisma(fb, ft, i, 7.4, z2, 0.5);
+    spy6(g, 4.3, p, n);
   }
-  const zb = z0 + 7.8;
-  puente(g, k, [[3.4, 28.5], [6.6, 25.6], [6.6, 11], [-6.6, 11], [-6.6, 25.6], [-3.4, 28.5]], 3.4, zb, 7.6, 23);
+  bloque(g, k.sup, 3.4, 2.8, 1.2, 0, 29.4, z2, 0.25);
+  ciws(g, k.sup, 0, 29.4, z2 + 1.2, 'phalanx');
+  // Puente: cristalera en la cara de proa y en las amuras, alerones y luces.
+  const zb = z2 + 7.4;
+  const pb = chaflan(12.6, 12.6, 2.6, 19.6);
+  const pt = chaflan(11.6, 11.2, 2.3, 19.0);
+  prisma(g, k.sup, pb, pt, 3.3, zb);
+  for (const [i, f, m] of [[7, 0.8, 4], [0, 0.75, 2], [6, 0.75, 2]] as const) {
+    const cp = caraPrisma(pb, pt, i, 3.3, zb, 0.6);
+    cristalera(g, cp.ancho * f, 1.25, cp.p, cp.n, m);
+  }
+  for (const s of [-1, 1]) caja(g, k.sup, 2.4, 2.8, 0.3, s * 7.4, 22, zb + 2.6);
+  lucesCostado(g, 8.4, 22, zb + 3.1);
   for (const s of [-1, 1]) {
-    cilindro(g, k.sup, 0.9, 0.9, 1.0, s * 4.2, 13, zb + 3.4, 10);
-    cupula(g, k.blanco, 1.0, s * 4.2, 13, zb + 4.4, 12);
+    cilindro(g, k.sup, 0.9, 0.9, 1.0, s * 4.0, 15.2, zb + 3.3, 10);
+    cupula(g, k.blanco, 1.0, s * 4.0, 15.2, zb + 4.3, 12);
   }
-  // Mástil trípode del Flight III, inclinado a popa, con el SPQ-9B y la verga de antenas.
-  const zm = zb + 3.4;
-  const ym = 15.5;
-  for (const [ax, ay] of [[-2.6, ym + 2.4], [2.6, ym + 2.4], [0, ym - 3.2]] as const) barra(g, k.sup, V(ax, ay, zm), V(0, ym - 2.6, zm + 13.5), 0.24);
-  bloque(g, k.sup, 4.2, 3.6, 0.3, 0, ym - 0.6, zm + 5.5, 0.08);
-  bloque(g, k.sup, 3.0, 2.6, 0.3, 0, ym - 1.6, zm + 9.5, 0.08);
-  fina(caja(g, k.sup, 10, 0.3, 0.3, 0, ym - 2.2, zm + 11.2));
-  const spq = caja(g, k.oscuro, 2.6, 0.4, 1.1, 0, ym - 1.4, zm + 9.8);
+  // Mástil trípode del Flight III, inclinado a popa, con el SPQ-9B, plataformas y la verga de antenas.
+  const zm = zb + 3.3;
+  const ym = 16.5;
+  for (const [ax, ay] of [[-2.8, ym + 2.2], [2.8, ym + 2.2], [0, ym - 3.6]] as const) barra(g, k.sup, V(ax, ay, zm), V(0, ym - 3.0, zm + 14), 0.26);
+  for (const [t, w] of [[0.38, 4.4], [0.68, 3.0]] as const) bloque(g, k.sup, w, w * 0.85, 0.3, 0, ym - 0.4 - t * 2.8, zm + t * 14, 0.08);
+  fina(caja(g, k.sup, 10.5, 0.3, 0.3, 0, ym - 2.4, zm + 11.6));
+  for (const s of [-1, 1]) fina(cilindro(g, k.metal, 0.06, 0.04, 2.2, s * 4.8, ym - 2.4, zm + 11.6, 4));
+  const spq = caja(g, k.oscuro, 2.6, 0.45, 1.1, 0, ym - 1.4, zm + 9.7);
   spq.rotation.z = 0.4;
-  mastilFino(g, k.sup, 0, ym - 2.6, zm + 13.5, 6, 3);
-  // Cubierta 01 corrida entre las dos superestructuras, chimeneas y superestructura de popa con las caras de popa.
-  tronco(g, k.sup, 16.6, 36, 2.6, 0, -14, c.altura(-14), 0.4, 0.4, 0.4);
-  const chimeneaBurke = (y: number, z: number) => {
-    tronco(g, k.sup, 5.4, 8.4, 8.6, 0, y, z, 0.6, 1.7, 0.4);
-    caja(g, k.sup, 4.4, 5.6, 0.5, 0, y - 0.4, z + 8.6);
-    for (const dx of [-1.3, 0, 1.3]) cilindro(g, k.negro, 0.5, 0.5, 1.0, dx, y - 0.6, z + 9.1, 10);
-  };
-  chimeneaBurke(-1.5, c.altura(-1.5) + 2.6);
-  const z3 = c.altura(-22) + 2.6;
-  const p3: [number, number][] = [[7.8, -12], [7.8, -27], [4.4, -31], [-4.4, -31], [-7.8, -27], [-7.8, -12]];
-  losa(g, k.sup, p3, 6.8, z3, 0.9);
-  for (const i of [1, 3]) {
-    const {p, n} = caraLosa(p3, i, 6.8, 0.9, 0.52);
-    spy6(g, 4.3, p.add(V(0, 0, z3)), n);
+  esfera(g, k.blanco, 0.6, 0, ym - 3, zm + 14.4, 1, 1, 1, 10);
+  mastilFino(g, k.sup, 0, ym - 3, zm + 15, 5, 2.2);
+  // Chimenea de proa, botes y tubos lanzatorpedos en el combés de la 01.
+  chimenea(g, k, 5.6, 9.4, 9.4, 0, 0.5, z2, false, 1.8);
+  botes(g, k, c, -6, z2 + 0.6, 7);
+  // Bloque de popa: las dos caras de popa del SPY-6 en las aletas y la chimenea de popa encima.
+  const ab = chaflan(15.6, 21.5, 4.2, -21.6);
+  const at = chaflan(13.4, 19.6, 3.7, -21.0);
+  prisma(g, k.sup, ab, at, 6.6, z2);
+  for (const i of [2, 4]) {
+    const {p, n} = caraPrisma(ab, at, i, 6.6, z2, 0.5);
+    spy6(g, 4.3, p, n);
   }
-  chimeneaBurke(-19.5, z3 + 6.8);
-  botes(g, k, c, -6, c.altura(-6) + 3.6, 7);
+  chimenea(g, k, 5.4, 9.0, 7.8, 0, -16.5, z2 + 6.6, false, 1.6);
+  for (const s of [-1, 1]) {
+    cilindro(g, k.sup, 0.7, 0.7, 0.8, s * 4.2, -26, z2 + 6.6, 10);
+    cupula(g, k.blanco, 0.8, s * 4.2, -26, z2 + 7.4, 10);
+  }
   // Popa: 64 celdas, hangar doble con el Phalanx y la cubierta de vuelo.
   vls(g, 0, -41.5, c.altura(-41.5) + 0.35, 8, 8, 1.45);
-  const zh = hangar(g, k, c, 17, -63, -48, 6, 2);
-  ciws(g, k.sup, 0, -50.5, zh, 'phalanx', Math.PI);
-  popa(g, c, pais, -63, 46, 2.4);
+  const zh = hangar(g, k, c, 17, -63.5, -48.4, 6, 2);
+  ciws(g, k.sup, 0, -51, zh, 'phalanx', Math.PI);
+  popa(g, c, pais, -63.5, 46, 2.4);
   return normalizar(g, L, {naval: true, manga: 20.1 / 2 / L, proa: 0.5, popa: -0.5, metros: [L, 20.1, 48]});
 };
 
@@ -2044,10 +2276,10 @@ const visakhapatnam = (pais: string, numero: string) => {
   esfera(g, k.blanco, 0.9, 0, 9.1, zb + 15.1, 1, 1, 1, 12);
   mastilFino(g, k.sup, 0, 9.1, zb + 16, 5.5, 3.6);
   // Cubierta 01, chimenea ancha de dos bocas y mástil de popa con el LW-08.
-  tronco(g, k.sup, 15, 30, 3, 0, -10, c.altura(-10), 0.5, 0.5, 0.5);
+  caseta(g, k.sup, 15, 30, 3, 0, -10, c.altura(-10));
   chimenea(g, k, 9.4, 11, 7.2, 0, -8, c.altura(-8) + 3, true);
   const za = c.altura(-20.5) + 3;
-  tronco(g, k.sup, 6.4, 5.6, 6.5, 0, -20.5, za, 1.3, 1, 1);
+  caseta(g, k.sup, 6.4, 5.6, 6.5, 0, -20.5, za);
   radarGiratorio(g, k, 0, -20.5, za + 6.5, 7.2, 2.8, 0.6);
   botes(g, k, c, 1.5, c.altura(1.5) + 3.8);
   vls(g, 0, -31, c.altura(-31) + 0.35, 2, 8, 1.4);
@@ -2090,10 +2322,10 @@ const tughril = (pais: string, numero: string) => {
   }
   lanzadores(g, std('#8E959A', 0.6, 0.2), 1.5, c.altura(1.5) + 0.5, 4, 6.5, 0.42);
   // Chimenea y mástil de popa con el SR2410C.
-  tronco(g, k.sup, 13.4, 20, 3, 0, -14, c.altura(-14), 0.5, 0.5, 0.5);
+  caseta(g, k.sup, 13.4, 20, 3, 0, -14, c.altura(-14));
   chimenea(g, k, 10, 9, 6.4, 0, -9.5, c.altura(-9.5) + 3, true);
   const za = c.altura(-19.5) + 3;
-  tronco(g, k.sup, 5.6, 4.6, 5, 0, -19.5, za, 1.2, 0.9, 0.9);
+  caseta(g, k.sup, 5.6, 4.6, 5, 0, -19.5, za);
   radarGiratorio(g, k, 0, -19.5, za + 5, 4.4, 3.6, 0.45, 0.7);
   botes(g, k, c, -3, c.altura(-3) + 2.8);
   const zh = hangar(g, k, c, 14, -45, -24.5, 6);
@@ -2129,7 +2361,7 @@ const tamandare = (pais: string, numero: string) => {
   radarGiratorio(g, k, 0, 8.3, zb + 8, 3.4, 2.5, 0.5, 0.6);
   mastilFino(g, k.sup, 0, 6.2, zb + 8, 5, 2.6);
   lanzadores(g, std('#8E959A', 0.6, 0.2), -3, c.altura(-3) + 0.4, 4, 5.8, 0.4);
-  tronco(g, k.sup, 12, 14, 2.6, 0, -11, c.altura(-11), 0.4, 0.4, 0.4);
+  caseta(g, k.sup, 12, 14, 2.6, 0, -11, c.altura(-11));
   chimenea(g, k, 7, 7, 4.2, 0, -10, c.altura(-10) + 2.6);
   botes(g, k, c, -12, c.altura(-12) + 2.6, 6);
   const zh = hangar(g, k, c, 12.6, -31, -17.5, 5.6);
@@ -2180,7 +2412,7 @@ const f100 = (pais: string, numero: string) => {
   esfera(g, k.blanco, 0.85, 0, 12.7, zm + 12.6, 1, 1, 1, 12);
   mastilFino(g, k.sup, 0, 12.7, zm + 13.4, 5, 3);
   // Combés: chimenea única de dos bocas, botes y Harpoon cruzados.
-  tronco(g, k.sup, M - 4, 30, 3, 0, -14, c.altura(-14), 0.5, 0.5, 0.5);
+  caseta(g, k.sup, M - 4, 30, 3, 0, -14, c.altura(-14));
   chimenea(g, k, 7.4, 11, 8, 0, -8, c.altura(-8) + 3, true);
   botes(g, k, c, -2, c.altura(-2) + 3.4, 7);
   lanzadores(g, std('#8E959A', 0.6, 0.2), -22, c.altura(-22) + 3.3, 4, 5, 0.38);
@@ -2261,7 +2493,7 @@ const ada = (pais: string, numero: string) => {
   }
   radarGiratorio(g, k, 0, 8, zb + 9, 4.4, 1.8, 0.5, 0.5);
   mastilFino(g, k.sup, 0, 6.4, zb + 9, 4.5, 2.6);
-  tronco(g, k.sup, 11.4, 16, 2.6, 0, -9, c.altura(-9), 0.4, 0.4, 0.4);
+  caseta(g, k.sup, 11.4, 16, 2.6, 0, -9, c.altura(-9));
   chimenea(g, k, 7.6, 7, 4.6, 0, -6.5, c.altura(-6.5) + 2.6);
   lanzadores(g, std('#8E959A', 0.6, 0.2), -14.5, c.altura(-14.5) + 2.9, 4, 5, 0.38);
   botes(g, k, c, 0.5, c.altura(0.5) + 2.6, 6);
@@ -2294,7 +2526,7 @@ const halifax = (pais: string, numero: string) => {
   radarGiratorio(g, k, tope.x, tope.y, tope.z, 4.4, 1.8, 0.6, 0.5);
   mastilFino(g, k.sup, 0, tope.y - 1.4, tope.z, 5, 3);
   // Combés y chimenea con los Mk 48.
-  tronco(g, k.sup, 14.6, 42, 2.8, 0, -8, c.altura(-8), 0.4, 0.4, 0.4);
+  caseta(g, k.sup, 14.6, 42, 2.8, 0, -8, c.altura(-8));
   const zf = c.altura(-4) + 2.8;
   chimenea(g, k, 7.2, 12, 9.5, 0, -4, zf, true);
   for (const s of [-1, 1]) {
@@ -2333,12 +2565,12 @@ const gepard = (pais: string, numero: string) => {
   const tope = celosia(g, k.sup, 0, 7.5, zb, 9.5, 3.4, 1.5, 2, 0.6);
   esfera(g, k.blanco, 1.5, tope.x, tope.y, tope.z + 1.2, 1, 1, 0.8, 14);
   mastilFino(g, k.sup, 0, tope.y, tope.z + 2.4, 4, 2.6);
-  tronco(g, k.sup, 10.6, 16, 2.6, 0, -9, c.altura(-9), 0.3, 0.3, 0.3);
+  caseta(g, k.sup, 10.6, 16, 2.6, 0, -9, c.altura(-9));
   chimenea(g, k, 7, 8, 5.4, 0, -6.5, c.altura(-6.5) + 2.6, true);
   lanzadores(g, std('#7E868B', 0.6, 0.25), -15, c.altura(-15) + 2.9, 4, 4.6, 0.36);
   // Caseta de popa con los dos AK-630 y el director de tiro.
   const zp = c.altura(-30);
-  tronco(g, k.sup, 9.2, 10, 3.2, 0, -30, zp, 0.5, 0.6, 0.3);
+  caseta(g, k.sup, 9.2, 10, 3.2, 0, -30, zp);
   for (const s of [-1, 1]) ciws(g, k.sup, s * 2.6, -32, zp + 3.2, 'ak630', Math.PI + s * 0.5);
   cupula(g, k.blanco, 0.9, 0, -27.5, zp + 3.2, 10);
   botes(g, k, c, -2, c.altura(-2) + 2.4, 6);
@@ -2374,7 +2606,7 @@ const martadinata = (pais: string, numero: string) => {
   radarGiratorio(g, k, 0, 9.3, zb + 8.4, 4.4, 1.8, 0.4, 0.5);
   mastilFino(g, k.sup, 0, 7.6, zb + 8.4, 4.5, 2.6);
   lanzadores(g, std('#8E959A', 0.6, 0.2), -4, c.altura(-4) + 0.4, 4, 5.8, 0.4);
-  tronco(g, k.sup, 11.2, 14, 2.6, 0, -15, c.altura(-15), 0.4, 0.4, 0.4);
+  caseta(g, k.sup, 11.2, 14, 2.6, 0, -15, c.altura(-15));
   chimenea(g, k, 6.4, 6.4, 4.4, 0, -12.5, c.altura(-12.5) + 2.6);
   botes(g, k, c, -16, c.altura(-16) + 2.6, 6);
   const zh = hangar(g, k, c, 11.4, -34, -22, 5.4);
@@ -2658,7 +2890,7 @@ const bpe = (pais: string, numero: string, variante: 'esp' | 'aus') => {
     for (const s of [-1, 1]) esfera(g, k.blanco, 0.9, 13.2 + s * 2.4, -2, zt + 0.9, 1, 1, 1, 10);
   }
   // Chimenea de la isla, a popa.
-  tronco(g, k.sup, 6, 9.5, 6, 13.6, -20, zc + 9, 0.8, 1.6, 0.5);
+  caseta(g, k.sup, 6, 9.5, 6, 13.6, -20, zc + 9);
   bocaHumo(g, 4, 5.6, 13.6, -20.4, zc + 15);
   for (const [x, y, r] of [[11, 106, -0.4], [-12, -110, 2.7]] as const) patrocinador(g, k, x, y, zc - 0.5, 'phalanx', r);
   if (variante === 'esp') {
@@ -2705,7 +2937,7 @@ const cavour = (pais: string, numero: string) => {
   radarGiratorio(g, k, tope.x, tope.y, tope.z, 3.4, 2.6, 0.4, 0.7);
   mastilFino(g, k.sup, xi, tope.y - 1.6, tope.z, 5, 3);
   for (const y of [-2, -14]) {
-    tronco(g, k.sup, 5.6, 8, 6.5, xi, y, zc + 8.5, 0.7, 1.4, 0.5);
+    caseta(g, k.sup, 5.6, 8, 6.5, xi, y, zc + 8.5);
     bocaHumo(g, 3.6, 4.4, xi, y - 0.3, zc + 15);
   }
   const zp = zc + 8.5;
@@ -2756,7 +2988,7 @@ const chakri = (pais: string, numero: string) => {
   const tope = celosia(g, k.sup, xi, -2, zt, 8, 3, 1.4, 2, 0.5);
   radarGiratorio(g, k, tope.x, tope.y, tope.z, 4.2, 1.6, 0.5, 0.5);
   mastilFino(g, k.sup, xi, tope.y - 1.2, tope.z, 4.5, 2.8);
-  tronco(g, k.sup, 5, 9, 6, xi + 0.3, -21, zc + 7.5, 0.8, 1.6, 0.5);
+  caseta(g, k.sup, 5, 9, 6, xi + 0.3, -21, zc + 7.5);
   bocaHumo(g, 3.2, 5.2, xi + 0.3, -21.4, zc + 13.5);
   for (const [x, y, r] of [[10, -86, -2.6], [-10, -86, 2.6]] as const) patrocinador(g, k, x, y, zc - 0.4, 'phalanx', r);
   for (const [x, y, r] of [[5, 40, 2.4], [5, 26, 2.4], [-4, -44, 0], [5, -70, 1.6]] as const) avion(g, 'helo', x, y, zc, r, '#7B8580');
@@ -2793,7 +3025,7 @@ const mistral = (pais: string, numero: string) => {
   losa(g, k.sup, pm, 7.5, zt, 0.55);
   radarGiratorio(g, k, 12.4, 34.5, zt + 7.5, 3.6, 2.2, 0.4, 0.6);
   mastilFino(g, k.sup, 12.4, 33, zt + 7.5, 5, 3);
-  tronco(g, k.sup, 5.6, 8, 5, 12.8, 10, zc + 8.5, 0.8, 1.4, 0.5);
+  caseta(g, k.sup, 5.6, 8, 5, 12.8, 10, zc + 8.5);
   bocaHumo(g, 3.6, 4.6, 12.8, 9.6, zc + 13.5);
   // Simbad (dos Mistral antiaéreos) en un patrocinador a proa y otro a popa.
   for (const [x, y] of [[12, 94], [-12, -96]] as const) {
@@ -2850,6 +3082,13 @@ const submarinoCfg = (pais: string, f: CfgSub) => {
   const m = anecoico(f.color, f.rep);
   const perfilC = perfilSub(L, R, f.proa, f.popa, f.punta);
   revolucion(g, m, perfilC, 30, 0, 0, zc);
+  // Espuma donde el casco corta el agua (el eje va medio radio bajo la flotación) y una estela corta.
+  const corte = (y: number) => Math.sqrt(Math.max(0, radioEn(perfilC, y) ** 2 - (R * 0.5) ** 2));
+  let yc0 = -L / 2;
+  while (corte(yc0) < R * 0.25 && yc0 < 0) yc0 += L * 0.01;
+  let yc1 = L / 2;
+  while (corte(yc1) < R * 0.1 && yc1 > 0) yc1 -= L * 0.005;
+  espuma(g, corte, yc0, yc1, 0.35, corte(yc0));
   const zt = zc + R;
   const v = f.vela;
   vela(g, m, v.y, v.largo, v.ancho, zt - 0.8, v.alto + 0.8);
