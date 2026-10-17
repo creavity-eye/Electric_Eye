@@ -466,6 +466,13 @@ export type OpcionesEstilo = {
    * 'norteamerica', 'asia', 'arido' o 'tropical'. La pone el catálogo al abrir una ciudad; sin él, 'europa'.
    */
   ciudadAspecto?: string;
+  /**
+   * Hora solar de la ciudad 3D (0–24, posición del sol real en su latitud): sombras y luz de los edificios a escala de
+   * calle (src/ciudad-edificios3d.ts). Sin ella, el sol fijo del sureste de las piezas y los árboles.
+   */
+  ciudadHora?: number;
+  /** Ciudad 3D en «hora dorada»: sol bajo y cálido de última hora de la tarde, sombras largas. */
+  ciudadHoraDorada?: boolean;
   /** Árboles 3D en parques y avenidas de la ciudad 3D (src/arboles3d.ts; por defecto, sí). */
   arboles3d?: boolean;
   /** Monumentos 3D sobre la ciudad (por defecto, sí, los que tengan modelo). */

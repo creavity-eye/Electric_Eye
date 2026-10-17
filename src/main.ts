@@ -1227,12 +1227,28 @@ function renderOpciones() {
     l.append(etq, i);
     return l;
   };
+  // Sol de la ciudad 3D (edificios a escala de calle, src/ciudad-edificios3d.ts): el fijo, una hora o la hora dorada.
+  const sol = el('label');
+  const ss = el('select');
+  const valorSol = o.ciudadHoraDorada ? 'dorada' : o.ciudadHora !== undefined ? String(o.ciudadHora) : '';
+  for (const [v, t] of [['', 'Sol de la ciudad: fijo'], ['9', 'Sol: 9:00'], ['11', 'Sol: 11:00'], ['13', 'Sol: 13:00'],
+    ['15', 'Sol: 15:00'], ['17', 'Sol: 17:00'], ['dorada', 'Sol: hora dorada']]) {
+    ss.append(el('option', {value: v, textContent: t, selected: v === valorSol}));
+  }
+  ss.addEventListener('change', () => {
+    o.ciudadHoraDorada = ss.value === 'dorada' || undefined;
+    o.ciudadHora = ss.value && ss.value !== 'dorada' ? Number(ss.value) : undefined;
+    confirmar();
+    recargarEstilo();
+  });
+  sol.append(ss);
   c.append(
     chk('Globo 3D', 'globo'),
     chk('Relieve', 'relieve'),
     chk('Terreno 3D', 'terreno3d'),
     chk('Ciudad 3D (edificios OSM, desde z13)', 'ciudad3d'),
     chk('Ciudad de noche', 'ciudadNoche'),
+    sol,
     chk('Colorear países', 'colorearPaises'),
     chk('Nombres de países', 'etiquetasPaises'),
     chk('Solo rótulos de la historia', 'soloHistoria'),

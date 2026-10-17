@@ -10,6 +10,7 @@ import {ALTO_REFERENCIA, anchoReferencia} from './camara';
 import {integrarCiudad, type ParamsCiudad} from './ciudad2d';
 import {arbolesDeAspecto, capasCiudad3d, FUENTE_CIUDAD, fuenteCiudad, luzCiudad} from './ciudad3d';
 import {configurarArboles} from './arboles3d';
+import {configurarEdificios} from './ciudad-edificios3d';
 import {prepararHitos} from './hitos3d';
 
 // ── Fuentes externas (gratuitas, sin clave). Cada una con su atribución. ──────────
@@ -1029,12 +1030,17 @@ export const construirEstilo = async (id: EstiloId, o: OpcionesEstilo, preset?: 
   if (o.ciudad3d) {
     sources[FUENTE_CIUDAD] = fuenteCiudad();
     const ocultas = await prepararHitos({hitos3d: o.hitos3d, hitosFuera: o.hitosFuera, noche: nocheCiudad});
-    capasCiudad = capasCiudad3d({tierra: c.tierra, agua: c.lago, noche: nocheCiudad, ocultas, aspecto: o.ciudadAspecto});
+    capasCiudad = capasCiudad3d({tierra: c.tierra, agua: c.lago, noche: nocheCiudad, ocultas, aspecto: o.ciudadAspecto,
+      edificios3d: !o.terreno3d});
     // Árboles de parques y avenidas (src/arboles3d.ts), con la densidad y los verdes del aspecto de la ciudad.
     configurarArboles({activo: o.arboles3d !== false, noche: nocheCiudad, ...arbolesDeAspecto(o.ciudadAspecto)});
+    // Edificios Three.js a escala de calle (src/ciudad-edificios3d.ts): sombras reales, fachadas y cubiertas con forma.
+    configurarEdificios({activo: !o.terreno3d, noche: nocheCiudad, aspecto: o.ciudadAspecto, ocultas,
+      hora: o.ciudadHora, horaDorada: o.ciudadHoraDorada});
   } else {
     await prepararHitos({hitos3d: false});
     configurarArboles({activo: false});
+    configurarEdificios({activo: false, noche: false});
   }
 
   const capas = [

@@ -18,6 +18,13 @@ import type {ExpressionSpecification, FilterSpecification, LayerSpecification, L
   VectorSourceSpecification} from 'maplibre-gl';
 import {SOL_AZIMUT, SOMBRA_POR_ALTURA} from './estelas';
 
+/**
+ * Relevo de los edificios: entre estos zooms las extrusiones de MapLibre se funden y entran los edificios Three.js de
+ * src/ciudad-edificios3d.ts (sombras reales, fachadas, cubiertas con forma). El relevo depende solo del zoom: igual en
+ * cada fotograma del vídeo.
+ */
+export const RELEVO_EDIFICIOS: [number, number] = [14.3, 14.7];
+
 /** Fuente vectorial de la ciudad (id en el estilo). */
 export const FUENTE_CIUDAD = 'ee-ciudad';
 /** TileJSON del planeta de OpenFreeMap (esquema OpenMapTiles, teselas hasta z14 que se sobreamplían). */
@@ -44,6 +51,11 @@ export type OpcionesCiudad = {
   ocultas?: ZonaOculta[];
   /** Paleta regional de fachadas, tejados y arbolado (AspectoCiudad; por defecto 'europa'). */
   aspecto?: string;
+  /**
+   * Edificios Three.js a escala de calle (src/ciudad-edificios3d.ts): las extrusiones, su contacto y sus sombras planas
+   * se funden en RELEVO_EDIFICIOS y no se pintan por encima.
+   */
+  edificios3d?: boolean;
 };
 
 type E = ExpressionSpecification;
@@ -77,6 +89,16 @@ const desplazamientoSombra = (alto: number): E => {
 };
 /** Fundido de entrada por zoom: 0 en `a`, `max` en `b`. */
 const fundido = (a: number, b: number, max = 1): E => ['interpolate', ['linear'], ['zoom'], a, 0, b, max];
+/** Como fundido(), y con relevo (edificios Three.js) además de salida en RELEVO_EDIFICIOS. */
+const fundidoRelevo = (relevo: boolean, a: number, b: number, max = 1): E => {
+  if (!relevo) return fundido(a, b, max);
+  const [r0, r1] = RELEVO_EDIFICIOS;
+  // Entrada como siempre hasta r0 (o hasta b, si acaba antes) y salida a 0 en r1.
+  const pasos: number[] = [a, 0];
+  if (b < r0) pasos.push(b, max);
+  pasos.push(r0, max * Math.min(1, (r0 - a) / (b - a)), r1, 0);
+  return ['interpolate', ['linear'], ['zoom'], ...pasos] as E;
+};
 
 // ── Luz ─────────────────────────────────────────────────────────────────────────────
 /**
@@ -353,6 +375,8 @@ export const capasCiudad3d = (o: OpcionesCiudad = {}): LayerSpecification[] => {
   const noche = Boolean(o.noche);
   const capas: Capa[] = [];
   const edificios = filtroEdificios(o);
+  const relevo = Boolean(o.edificios3d);
+  const maxRelevo = relevo ? {maxzoom: RELEVO_EDIFICIOS[1]} : {};
 
   // Suelo de ciudad: un fondo que tapa el atlas a partir de z12. La costa de Natural Earth tiene cientos de metros de
   // error a escala de calle; con el suelo tapado, la orilla la dibuja el agua de OSM (que trae también el océano).
@@ -489,9 +513,9 @@ export const capasCiudad3d = (o: OpcionesCiudad = {}): LayerSpecification[] => {
   // Edificios, primero en el suelo: oclusión de contacto (una orla oscura y difusa al pie) y sombra proyectada. La
   // sombra es la huella desplazada hacia el noroeste: por tramos de altura (un desplazamiento por tramo) y en cuatro
   // pasos por tramo, para que vaya pegada al edificio y se difumine al alejarse, como la de un prisma bajo sol alto.
-  capas.push({id: id('contacto'), type: 'line', source: fc, 'source-layer': 'building', minzoom: 14,
+  capas.push({id: id('contacto'), type: 'line', source: fc, 'source-layer': 'building', minzoom: 14, ...maxRelevo,
     filter: edificios, paint: {'line-color': c.ao, 'line-width': metros(4), 'line-blur': metros(4),
-      'line-opacity': fundido(14, 15, noche ? 0.4 : 0.32)}});
+      'line-opacity': fundidoRelevo(relevo, 14, 15, noche ? 0.4 : 0.32)}});
   if (!noche) {
     // Hasta 110 m de altura de sombra (60 m de largo): con más largo (torres de 260 m, sombra de 143 m) la huella
     // desplazada se despegaba y salía como un rectángulo suelto sobre el agua.
@@ -499,9 +523,9 @@ export const capasCiudad3d = (o: OpcionesCiudad = {}): LayerSpecification[] => {
     for (const [h0, h1, rep] of tramos) {
       for (const k of [0.25, 0.5, 0.75, 1]) {
         capas.push({id: id(`sombra-${h0}-${k}`), type: 'fill', source: fc, 'source-layer': 'building', minzoom: 13.5,
-          filter: ['all', edificios, ['>=', H, h0], ['<', H, h1]] as FilterSpecification,
+          ...maxRelevo, filter: ['all', edificios, ['>=', H, h0], ['<', H, h1]] as FilterSpecification,
           paint: {'fill-color': c.sombra, 'fill-antialias': false, 'fill-translate': desplazamientoSombra(rep * k),
-            'fill-translate-anchor': 'map', 'fill-opacity': fundido(13.5, 14.5, 0.085)}});
+            'fill-translate-anchor': 'map', 'fill-opacity': fundidoRelevo(relevo, 13.5, 14.5, 0.085)}});
       }
     }
   }
@@ -527,10 +551,10 @@ export const capasCiudad3d = (o: OpcionesCiudad = {}): LayerSpecification[] => {
   const topeCornisa: E = ['-', H, banda];
   const topeTecho: E = ['+', H, ['case', ['>', banda, 0], 0, 0.7]];
   const extrusion = (nombre: string, filtro: unknown[], base: E, alto: E, paint: Capa, minzoom = ZOOM_CIUDAD) => capas.push({
-    id: id(nombre), type: 'fill-extrusion', source: fc, 'source-layer': 'building', minzoom,
+    id: id(nombre), type: 'fill-extrusion', source: fc, 'source-layer': 'building', minzoom, ...maxRelevo,
     filter: ['all', edificios, ...filtro] as FilterSpecification,
     paint: {'fill-extrusion-base': crecer(base), 'fill-extrusion-height': crecer(alto),
-      'fill-extrusion-opacity': fundido(minzoom, minzoom + 0.8), ...paint}});
+      'fill-extrusion-opacity': fundidoRelevo(relevo, minzoom, minzoom + 0.8), ...paint}});
 
   // Planta baja: escaparates y portales (de noche, comercios encendidos).
   extrusion('bajos', [conBajos], H0, topeBajos, {

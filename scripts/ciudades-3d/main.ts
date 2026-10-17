@@ -21,6 +21,7 @@ import {OPCIONES_DE_ESTILO, OPCIONES_POR_DEFECTO, type OpcionesEstilo} from '../
 import {FUENTE_CIUDAD, prepararCiudad3d} from '../../src/ciudad3d';
 import {fijarHitos, HITOS, registrarMonumentos} from '../../src/hitos3d';
 import {fijarArboles} from '../../src/arboles3d';
+import {capaEdificios, fijarEdificios3d} from '../../src/ciudad-edificios3d';
 import {registrarImagenes} from '../../src/capas';
 import {componerMapa} from '../../src/overlay';
 import {generarParis} from './paris';
@@ -268,7 +269,9 @@ const vistaPorDefecto = ciudad === 'paris' ? 'usuario' : ciudad === 'florencia' 
 // Aspecto (paleta regional) como lo pondría el catálogo: París, Florencia mediterránea, Nueva York norteamericana.
 const ASPECTO_BANCO: Record<string, string> = {paris: 'paris', florencia: 'mediterranea', 'nueva-york': 'norteamerica'};
 const opciones: OpcionesEstilo = {...OPCIONES_POR_DEFECTO, ...OPCIONES_DE_ESTILO.atlas, ciudad3d: true, ciudadNoche: noche,
-  ciudadAspecto: q.get('aspecto') ?? ASPECTO_BANCO[ciudad], ...(q.get('arboles') === '0' ? {arboles3d: false} : {})};
+  ciudadAspecto: q.get('aspecto') ?? ASPECTO_BANCO[ciudad], ...(q.get('arboles') === '0' ? {arboles3d: false} : {}),
+  // Sol: ?hora=16 (hora solar) o ?dorada=1 (hora dorada).
+  ...(q.get('hora') ? {ciudadHora: Number(q.get('hora'))} : {}), ...(q.get('dorada') === '1' ? {ciudadHoraDorada: true} : {})};
 const estilo = await construirEstilo('atlas', opciones);
 estilo.sources[FUENTE_CIUDAD] = {type: 'vector', tiles: ['sintetico://{z}/{x}/{y}'], minzoom: 0, maxzoom: 14,
   attribution: '© OpenStreetMap contributors (datos sintéticos de prueba)'};
@@ -278,9 +281,12 @@ const map = new maplibregl.Map({
 });
 map.setVerticalFieldOfView(CAMPO_VERTICAL);
 window.mapa = map; // para depurar desde la consola
+(window as unknown as {informeEdificios: () => unknown}).informeEdificios = () => capaEdificios(map)?.informe;
+(window as unknown as {capaEdificios: () => unknown}).capaEdificios = () => capaEdificios(map);
 registrarImagenes(map); // las del editor (punto de ciudad…): comprueba que conviven con las fachadas de noche
 prepararCiudad3d(map);
 map.on('styledata', () => {
+  fijarEdificios3d(map);
   fijarArboles(map);
   fijarHitos(map);
 });
@@ -309,6 +315,7 @@ const ponerOptica = () => {
 };
 
 map.once('idle', () => {
+  fijarEdificios3d(map);
   fijarArboles(map);
   fijarHitos(map);
   map.triggerRepaint();
@@ -328,6 +335,8 @@ map.once('idle', () => {
         return Math.hypot((lon - LON_ESB) * KM_LON, (lat - LAT_ESB) * KM_LAT) < 50;
       }).length,
       hide3dVisibles: map.queryRenderedFeatures({layers: ['ee-ciudad-edificios']}).filter((f) => f.properties.hide_3d).length,
+      // Edificios Three.js (src/ciudad-edificios3d.ts): teselas, edificios, triángulos y tiempos del último fotograma.
+      edificios3d: capaEdificios(map)?.informe,
     };
     if (optica) ponerOptica();
     window.listo = true;
