@@ -2924,23 +2924,25 @@ const tor = () => {
   t.rotation.z = -0.2;
   g.add(t);
   poner(t, perfil([[-1.5, 0], [1.25, 0], [1.6, 0.5], [1.4, 1.55], [-1.5, 1.55]], 2.6, 0.08, 0), camo(), 0, 0, 0);
-  calco(t, texBocas(4, 2, '#5E6345'), 1.6, 0.9, 0, -0.3, 1.556, '+y');
-  t.children[t.children.length - 1].rotation.x = -Math.PI / 2;
+  poner(t, memo('torTapas', () => conAO(new THREE.PlaneGeometry(1.7, 1.0), false)), calcoMat(texBocas(4, 2, '#5E6345')), 0, -0.25, 1.556);
+  // Radar de seguimiento de barrido electrónico en el frente inclinado de la torre.
   const rs = new THREE.Group();
-  rs.position.set(0, 1.52, 0.95);
-  rs.rotation.x = -0.35;
+  rs.position.set(0, 1.62, 1.05);
+  rs.rotation.x = -0.19;
   t.add(rs);
   caraRadar(rs, 'torS', 1.3, 0.8, '#7E8270');
-  // Radar de exploración plegado hacia atrás sobre el techo (desplegado, de pie).
-  const re = new THREE.Group();
-  re.position.set(0, -1.2, 1.6);
-  re.rotation.x = -0.25;
-  t.add(re);
-  cilindro(re, camo(), 0.14, 0.14, 0.6, 0, 0, 0, 10);
+  // Radar de exploración desplegado sobre la trasera del techo: soporte, bisagra y antena plana inclinada hacia atrás.
+  for (const s of [-1, 1]) cajaS(t, camo(), 0.18, 0.5, 0.45, s * 0.9, -1.05, 1.55, 0, 0.15);
+  poner(t, geoCilX(0.1, 2.0, 12), oscuro(), 0, -1.05, 1.9);
   const ra = new THREE.Group();
-  ra.position.set(0, 0.1, 1.45);
-  re.add(ra);
+  ra.position.set(0, -1.05, 2.4);
+  ra.rotation.x = -0.32;
+  t.add(ra);
   caraRadar(ra, 'torE', 2.8, 0.9, '#85897A');
+  // Escotilla del jefe de vehículo.
+  cilindro(t, camo(), 0.3, 0.28, 0.08, -0.85, 0.7, 1.55, 16);
+  // Equipos a los costados de la torre (antenas de mando y optrónica).
+  for (const s of [-1, 1]) cajaS(t, camo(), 0.25, 1.4, 0.6, s * 1.42, 0.0, 0.5, 0, 0.15);
   cajaS(t, camo(), 0.5, 0.4, 0.35, 1.0, 1.0, 1.55, 0, 0.15);
   return normalizar(g, {tipo: 'defensa'});
 };
@@ -3267,66 +3269,66 @@ const USUARIOS_AH64 = ['USA', 'ISR', 'GBR', 'JPN', 'KOR', 'IND', 'EGY', 'SAU', '
 export const ARMAS_AEREO_DEFENSA: Record<string, Arma> = Object.fromEntries([
   // Helicópteros
   pieza('ah-64e', {nombre: 'AH-64E Apache Guardian (helicóptero de ataque)', tipo: 'helicoptero', origen: 'USA', paises: USUARIOS_AH64,
-    metros: [17.73, 14.63, 4.95]}, ah64, P_APACHE),
+    metros: [17.32, 14.63, 5.32]}, ah64, P_APACHE),
   pieza('ka-52', {nombre: 'Ka-52 Alligator (helicóptero de ataque)', tipo: 'helicoptero', origen: 'RUS', paises: ['RUS', 'EGY'],
-    metros: [15.96, 14.5, 4.93]}, ka52, P_RUSO),
+    metros: [14.9, 14.5, 5.8]}, ka52, P_RUSO),
   pieza('mi-28nm', {nombre: 'Mi-28NM Havoc (helicóptero de ataque)', tipo: 'helicoptero', origen: 'RUS', paises: ['RUS', 'DZA', 'IRQ'],
-    metros: [21.0, 17.2, 4.7]}, mi28, P_RUSO),
+    metros: [20.22, 17.2, 7.01]}, mi28, P_RUSO),
   pieza('mi-17', {nombre: 'Mi-17 / Mi-8 (helicóptero de transporte)', tipo: 'helicoptero', origen: 'RUS', paises: USUARIOS_MI17,
-    metros: [25.3, 21.29, 5.65]}, mi17, P_RUSO),
+    metros: [23.49, 21.29, 6.54]}, mi17, P_RUSO),
   pieza('z-10', {nombre: 'Z-10 (helicóptero de ataque)', tipo: 'helicoptero', origen: 'CHN', paises: ['CHN', 'PAK'],
-    metros: [16.0, 13.0, 4.3]}, z10, P_CHINA),
+    metros: [15.58, 13, 5.35]}, z10, P_CHINA),
   pieza('z-20', {nombre: 'Z-20 (helicóptero utilitario)', tipo: 'helicoptero', origen: 'CHN', paises: ['CHN'],
-    metros: [19.7, 16.4, 4.9]}, halcon('z20', 5, true), P_Z20),
+    metros: [18.09, 16.36, 5.8]}, halcon('z20', 5, true), P_Z20),
   pieza('uh-60', {nombre: 'UH-60 Black Hawk (helicóptero utilitario)', tipo: 'helicoptero', origen: 'USA', paises: USUARIOS_UH60,
-    metros: [19.76, 16.36, 5.13]}, halcon('uh60', 4, false), P_HALCON),
+    metros: [18.05, 16.36, 5.8]}, halcon('uh60', 4, false), P_HALCON),
   pieza('ch-47', {nombre: 'CH-47F Chinook (helicóptero de carga)', tipo: 'helicoptero', origen: 'USA',
-    paises: ['USA', 'GBR', 'AUS', 'JPN', 'KOR', 'IND', 'NLD', 'ESP', 'EGY', 'SAU', 'TUR', 'ITA', 'CAN', 'GRC'], metros: [30.1, 18.29, 5.68]}, ch47, P_CHINOOK),
+    paises: ['USA', 'GBR', 'AUS', 'JPN', 'KOR', 'IND', 'NLD', 'ESP', 'EGY', 'SAU', 'TUR', 'ITA', 'CAN', 'GRC'], metros: [30.49, 18.31, 6.4]}, ch47, P_CHINOOK),
   pieza('t129', {nombre: 'T129 ATAK (helicóptero de ataque)', tipo: 'helicoptero', origen: 'TUR', paises: ['TUR', 'PAK', 'PHL'],
-    metros: [14.54, 11.9, 3.4]}, t129, P_T129),
+    metros: [13.77, 11.9, 4.5]}, t129, P_T129),
   pieza('tiger', {nombre: 'Tiger (helicóptero de ataque)', tipo: 'helicoptero', origen: 'FRA', paises: ['FRA', 'DEU', 'ESP', 'AUS'],
-    metros: [15.8, 13.0, 3.83]}, tiger, P_TIGER),
+    metros: [14.97, 13, 4.95]}, tiger, P_TIGER),
   pieza('lch-prachand', {nombre: 'LCH Prachand (helicóptero de ataque ligero)', tipo: 'helicoptero', origen: 'IND', paises: ['IND'],
-    metros: [16.6, 13.3, 4.7]}, lch, P_LCH),
+    metros: [15.5, 13.3, 5.1]}, lch, P_LCH),
   // Drones
   pieza('bayraktar-tb2', {nombre: 'Bayraktar TB2 (dron armado)', tipo: 'dron', origen: 'TUR',
-    paises: ['TUR', 'UKR', 'AZE', 'QAT', 'POL', 'MAR', 'PAK', 'ETH', 'NGA', 'KWT', 'IDN'], metros: [6.5, 12, 2.2]}, tb2, P_TB2),
+    paises: ['TUR', 'UKR', 'AZE', 'QAT', 'POL', 'MAR', 'PAK', 'ETH', 'NGA', 'KWT', 'IDN'], metros: [6.5, 12, 1.8]}, tb2, P_TB2),
   pieza('akinci', {nombre: 'Bayraktar Akıncı (dron de ataque pesado)', tipo: 'dron', origen: 'TUR', paises: ['TUR', 'PAK', 'AZE', 'SAU'],
-    metros: [12.2, 20, 4.1]}, akinci, P_GRIS),
+    metros: [12.2, 20.03, 2.79]}, akinci, P_GRIS),
   pieza('wing-loong-2', {nombre: 'Wing Loong II (dron armado)', tipo: 'dron', origen: 'CHN', paises: ['CHN', 'ARE', 'SAU', 'EGY', 'PAK', 'NGA'],
-    metros: [11, 20.5, 4.1]}, wingLoong2, P_CLARO),
+    metros: [11.08, 20.33, 2.72]}, wingLoong2, P_CLARO),
   pieza('ch-4', {nombre: 'CH-4 Caihong (dron armado)', tipo: 'dron', origen: 'CHN', paises: ['CHN', 'IRQ', 'SAU', 'EGY', 'JOR', 'PAK', 'DZA'],
-    metros: [8.5, 18, 3.4]}, ch4, P_CLARO),
+    metros: [8.55, 18, 2.3]}, ch4, P_CLARO),
   pieza('mohajer-6', {nombre: 'Mohajer-6 (dron armado)', tipo: 'dron', origen: 'IRN', paises: ['IRN', 'RUS', 'VEN', 'ETH', 'SDN'],
-    metros: [5.7, 10, 1.4]}, mohajer6, P_GRIS),
+    metros: [5.71, 10, 1.84]}, mohajer6, P_GRIS),
   pieza('orlan-10', {nombre: 'Orlan-10 (dron de reconocimiento)', tipo: 'dron', origen: 'RUS', paises: ['RUS', 'BLR'],
-    metros: [1.8, 3.1, 0.6]}, orlan10, P_ORLAN),
-  pieza('lancet', {nombre: 'Lancet-3 (munición merodeadora)', tipo: 'dron', origen: 'RUS', paises: ['RUS'], metros: [1.65, 1.0, 1.0]}, lancet, P_LANCET),
+    metros: [1.9, 3.1, 0.6]}, orlan10, P_ORLAN),
+  pieza('lancet', {nombre: 'Lancet-3 (munición merodeadora)', tipo: 'dron', origen: 'RUS', paises: ['RUS'], metros: [1.76, 0.72, 0.72]}, lancet, P_LANCET),
   pieza('heron-tp', {nombre: 'Heron TP / Eitan (dron MALE)', tipo: 'dron', origen: 'ISR', paises: ['ISR', 'DEU', 'IND', 'GRC', 'MAR'],
-    metros: [14, 26, 3.7]}, heronTp, P_CLARO),
+    metros: [13.59, 26, 3.41]}, heronTp, P_CLARO),
   pieza('hermes-900', {nombre: 'Hermes 900 (dron MALE)', tipo: 'dron', origen: 'ISR',
-    paises: ['ISR', 'CHE', 'BRA', 'CHL', 'COL', 'MEX', 'THA', 'AZE', 'PHL'], metros: [8.3, 15, 2.6]}, hermes900, P_CLARO),
+    paises: ['ISR', 'CHE', 'BRA', 'CHL', 'COL', 'MEX', 'THA', 'AZE', 'PHL'], metros: [8.49, 15, 1.87]}, hermes900, P_CLARO),
   pieza('switchblade-600', {nombre: 'Switchblade 600 (munición merodeadora)', tipo: 'dron', origen: 'USA', paises: ['USA', 'UKR', 'TWN'],
-    metros: [1.3, 1.05, 0.3]}, switchblade, P_SWITCH),
-  pieza('sea-baby', {nombre: 'Sea Baby (dron naval)', tipo: 'buque', origen: 'UKR', paises: ['UKR'], metros: [6.1, 2.0, 1.4]}, seaBaby, P_SEABABY),
+    metros: [1.34, 1.04, 0.29]}, switchblade, P_SWITCH),
+  pieza('sea-baby', {nombre: 'Sea Baby (dron naval)', tipo: 'buque', origen: 'UKR', paises: ['UKR'], metros: [6.2, 2.01, 1.99]}, seaBaby, P_SEABABY),
   // Defensa antiaérea
   pieza('pantsir-s1', {nombre: 'Pantsir-S1 (cañones y misiles antiaéreos)', tipo: 'defensa', origen: 'RUS',
-    paises: ['RUS', 'ARE', 'SYR', 'DZA', 'IRQ', 'SRB'], metros: [11.8, 2.6, 5.9]}, pantsir),
+    paises: ['RUS', 'ARE', 'SYR', 'DZA', 'IRQ', 'SRB'], metros: [10.75, 3.8, 5.27]}, pantsir),
   pieza('tor-m2', {nombre: 'Tor-M2 (defensa antiaérea de corto alcance)', tipo: 'defensa', origen: 'RUS', paises: ['RUS', 'BLR', 'EGY', 'IRN', 'CHN'],
-    metros: [7.6, 3.4, 5.1]}, tor),
+    metros: [7.66, 3.37, 4.87]}, tor),
   pieza('buk-m2', {nombre: 'Buk-M2 (lanzador TELAR 9A317)', tipo: 'defensa', origen: 'RUS', paises: ['RUS', 'BLR', 'UKR', 'EGY', 'SYR', 'VNM', 'AZE'],
-    metros: [9.3, 3.3, 4.4]}, buk),
+    metros: [8.96, 3.26, 5.24]}, buk),
   pieza('nasams', {nombre: 'NASAMS (lanzador)', tipo: 'defensa', origen: 'NOR',
-    paises: ['NOR', 'USA', 'FIN', 'ESP', 'NLD', 'LTU', 'IDN', 'AUS', 'UKR', 'QAT', 'TWN', 'HUN', 'OMN', 'EGY'], metros: [9.0, 2.6, 4.1]}, nasams),
+    paises: ['NOR', 'USA', 'FIN', 'ESP', 'NLD', 'LTU', 'IDN', 'AUS', 'UKR', 'QAT', 'TWN', 'HUN', 'OMN', 'EGY'], metros: [9.05, 3.48, 5.25]}, nasams),
   pieza('iris-t-slm', {nombre: 'IRIS-T SLM (lanzador)', tipo: 'defensa', origen: 'DEU', paises: ['DEU', 'UKR', 'EGY', 'SVN', 'EST', 'LVA', 'CHE', 'AUT', 'BGR'],
-    metros: [10.5, 2.6, 5.4]}, irisT),
+    metros: [11.11, 3.48, 5.32]}, irisT),
   pieza('samp-t', {nombre: 'SAMP/T Mamba (lanzador)', tipo: 'defensa', origen: 'FRA', paises: ['FRA', 'ITA', 'UKR', 'SGP', 'DNK'],
-    metros: [11.2, 2.6, 7.5]}, sampt),
-  pieza('davids-sling', {nombre: 'Honda de David (lanzador)', tipo: 'defensa', origen: 'ISR', paises: ['ISR', 'FIN'], metros: [10.2, 2.6, 6.0]}, hondaDavid),
-  pieza('bavar-373', {nombre: 'Bavar-373 (lanzador)', tipo: 'defensa', origen: 'IRN', paises: ['IRN'], metros: [11.8, 2.7, 9.6]}, bavar),
-  pieza('khordad-15', {nombre: 'Khordad-15 (lanzador)', tipo: 'defensa', origen: 'IRN', paises: ['IRN'], metros: [10.4, 2.6, 6.6]}, khordad),
-  pieza('km-sam', {nombre: 'KM-SAM Cheongung (lanzador)', tipo: 'defensa', origen: 'KOR', paises: ['KOR', 'ARE', 'SAU', 'IRQ'], metros: [10.6, 2.6, 7.0]}, kmsam),
-  pieza('sky-bow-3', {nombre: 'Sky Bow III / Tien Kung III (lanzador)', tipo: 'defensa', origen: 'TWN', paises: ['TWN'], metros: [10.0, 2.6, 6.4]}, tienKung),
-  pieza('akash', {nombre: 'Akash (lanzador)', tipo: 'defensa', origen: 'IND', paises: ['IND', 'ARM'], metros: [7.3, 3.4, 4.0]}, akash),
-  pieza('hq-22', {nombre: 'HQ-22 (lanzador)', tipo: 'defensa', origen: 'CHN', paises: ['CHN', 'SRB'], metros: [13.0, 3.3, 8.4]}, hq22),
+    metros: [11.92, 3.48, 7.39]}, sampt),
+  pieza('davids-sling', {nombre: 'Honda de David (lanzador)', tipo: 'defensa', origen: 'ISR', paises: ['ISR', 'FIN'], metros: [10.52, 3.48, 6.07]}, hondaDavid),
+  pieza('bavar-373', {nombre: 'Bavar-373 (lanzador)', tipo: 'defensa', origen: 'IRN', paises: ['IRN'], metros: [12.96, 3.54, 9.21]}, bavar),
+  pieza('khordad-15', {nombre: 'Khordad-15 (lanzador)', tipo: 'defensa', origen: 'IRN', paises: ['IRN'], metros: [11.13, 3.48, 7.12]}, khordad),
+  pieza('km-sam', {nombre: 'KM-SAM Cheongung (lanzador)', tipo: 'defensa', origen: 'KOR', paises: ['KOR', 'ARE', 'SAU', 'IRQ'], metros: [11.45, 3.48, 6.59]}, kmsam),
+  pieza('sky-bow-3', {nombre: 'Sky Bow III / Tien Kung III (lanzador)', tipo: 'defensa', origen: 'TWN', paises: ['TWN'], metros: [10.8, 3.48, 6.91]}, tienKung),
+  pieza('akash', {nombre: 'Akash (lanzador)', tipo: 'defensa', origen: 'IND', paises: ['IND', 'ARM'], metros: [7.38, 3.41, 4.58]}, akash),
+  pieza('hq-22', {nombre: 'HQ-22 (lanzador)', tipo: 'defensa', origen: 'CHN', paises: ['CHN', 'SRB'], metros: [13.8, 3.94, 8.62]}, hq22),
 ]);
