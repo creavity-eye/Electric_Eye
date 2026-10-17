@@ -911,13 +911,13 @@ const tos1a = (pais: string) => {
   baseT72(g, M, 'tp-tos1a');
   faldones(g, M, {x: 1.74, y0: -3.25, y1: 3.15, z0: 0.62, z1: 1.12, n: 8, pesados: 0, ligero: M.sombra, fino: 0.03});
   const t = sub(g, 0, -0.4, 1.38);
-  poner(t, cilZ(1.0, 0.95, 0.25, 24), M.pintura);
-  for (const s of [-1, 1]) cajaP(t, M.pintura, 0.2, 1.4, 0.55, s * 0.72, -0.2, 0.2, 0, 0.1);
-  const caj = contenedor(t, M, {filas: 4, cols: 6, cal: 0.22, largo: 4.75, y: -1.75, z: 0.62, elev: 0.06, tapas: '#2E2F2B'});
+  poner(t, cilZ(1.0, 0.95, 0.12, 24), M.pintura);
+  for (const s of [-1, 1]) cajaP(t, M.pintura, 0.2, 1.4, 0.2, s * 0.72, -0.2, 0.1, 0, 0.1);
+  const caj = contenedor(t, M, {filas: 4, cols: 6, cal: 0.22, largo: 5.7, y: -2.85, z: 0.24, elev: 0.04, tapas: '#2E2F2B'});
   // Blindaje lateral y cilindros de elevación.
   for (const s of [-1, 1]) {
-    cajaP(caj, M.pintura, 0.05, 4.4, 1.25, s * 0.9, 2.3, -0.05, 0, 0.06);
-    barra(t, M.liso, V(s * 0.55, 0.5, 0.25), V(s * 0.55, 0.9, 0.62), 0.07, 10);
+    cajaP(caj, M.pintura, 0.05, 5.2, 1.25, s * 0.9, 2.75, -0.05, 0, 0.06);
+    barra(t, M.liso, V(s * 0.55, 0.5, 0.25), V(s * 0.55, 0.85, 0.26), 0.07, 10);
     marca(caj, pais, numero('tos1a', pais), s, s * 0.93, 1.5, 0.7, 0.24);
   }
   visor(g, M, 0.4, 0.4, 0.32, -0.9, 1.1, 1.38, 1);
@@ -1129,11 +1129,11 @@ const koksan = (pais: string) => {
 
 /** Detalles comunes de un 8×8/6×6: faros, pilotos, ganchos, rampa o puertas traseras y escotilla del conductor. */
 const detallesRuedas = (g: THREE.Object3D, M: Mats, o: {yf: number; yr: number; zf: number; zr: number; w: number; techo: number;
-  conductor: P2; rampa?: boolean}) => {
-  faros(g, M, o.w - 0.25, o.yf, o.zf);
+  conductor: P2; rampa?: boolean; xf?: number}) => {
+  faros(g, M, o.xf ?? Math.min(o.w - 0.25, o.w * 0.62), o.yf, o.zf);
   pilotos(g, M, o.w - 0.15, o.yr, o.zr);
   for (const s of [-1, 1]) poner(g, memo('tp-gancho', () => new THREE.TorusGeometry(0.07, 0.025, 6, 10).rotateX(Math.PI / 2)), M.acero,
-    s * 0.6, o.yf + 0.02, o.zf - 0.35);
+    s * 0.45, o.yf + 0.02, o.zf - 0.15);
   escotilla(g, M, o.conductor[0], o.conductor[1], o.techo - 0.04, 0.27, 3);
   if (o.rampa ?? true) {
     caja(g, M.liso, 1.5, 0.05, 1.15, 0, o.yr - 0.02, 0.85);
@@ -1412,7 +1412,7 @@ const btr82a = (pais: string) => {
   const gl = glacis(g, 3.4, 1.6, 1.85, 2.05);
   cajaP(gl.s, M.pintura, 1.9, 0.5, 0.05, 0, -0.1, 0.02, 0, 0.2);
   caja(g, M.rejilla, 1.6, 1.2, 0.02, 0, -2.7, 2.0);
-  detallesRuedas(g, M, {yf: 3.84, yr: -3.84, zf: 1.1, zr: 1.7, w: 1.2, techo: 2.09, conductor: [-0.45, 1.75], rampa: false});
+  detallesRuedas(g, M, {yf: 3.84, yr: -3.84, zf: 1.02, zr: 1.7, w: 1.2, techo: 2.09, conductor: [-0.45, 1.75], rampa: false, xf: 0.4});
   for (const s of [-1, 1]) ventana(g, M, 0.4, 0.3, s * 0.45, 3.2, 1.62, true);
   // BPPU: torreta troncocónica con el 2A72 y la coaxial.
   const t = sub(g, -0.15, 1.0, 2.05);
@@ -1561,9 +1561,12 @@ const camionLanzador = (g: THREE.Object3D, M: Mats, clave: string, o: {ys: numbe
   return zb;
 };
 
-/** Torreta del lanzador: corona giratoria, cuna y pistones de elevación; devuelve el subgrupo de la cuna. */
+/**
+ * Torreta del lanzador: corona giratoria, cuna y pistones de elevación; devuelve el subgrupo de la cuna. En marcha,
+ * como los MLRS reales, las bocas miran atrás (la torreta va girada media vuelta).
+ */
 const cunaLanzador = (g: THREE.Object3D, M: Mats, y: number, z: number, ancho: number, elev = 0.06) => {
-  const t = sub(g, 0, y, z);
+  const t = sub(g, 0, y, z, 0, 0, Math.PI);
   poner(t, cilZ(0.8, 0.75, 0.2, 22), M.pavon);
   cajaP(t, M.pintura, ancho, 1.6, 0.35, 0, -0.3, 0.2, 0, 0.1);
   for (const s of [-1, 1]) barra(t, M.liso, V(s * ancho * 0.3, 0.6, 0.4), V(s * ancho * 0.3, 0.9, 0.62), 0.07, 10);
