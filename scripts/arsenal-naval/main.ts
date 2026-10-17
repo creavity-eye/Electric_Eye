@@ -116,6 +116,13 @@ if (vista === 'catalogo') {
   camara.up.set(0, 1, 0);
   camara.position.set(0, -0.5, 3.9);
   objetivo = new THREE.Vector3(0, 0, 0);
+} else if (vista.startsWith('popa:')) {
+  // Popa desde la aleta de babor, de cerca: la enseña en su asta (vaina junto al asta, paño hacia popa).
+  const [, clave, pais] = vista.split(':');
+  sitios = [{clave, pais, x: 0, y: 0, esc: 3, giro: 0}];
+  camara.fov = 20;
+  camara.position.set(-0.75, 0.95, 0.32);
+  objetivo = new THREE.Vector3(-1.38, 0, 0.1);
 } else if (vista === 'ford') {
   // Desde la aleta de estribor: la isla, los ascensores de borde y la boca del hangar quedan de cara.
   sitios = [{clave: 'ford', x: 0, y: 0, esc: 3.3, giro: -0.4}];
