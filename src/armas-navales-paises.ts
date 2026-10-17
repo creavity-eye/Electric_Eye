@@ -2556,7 +2556,10 @@ const halifax = (pais: string, numero: string) => {
   const tope = celosia(g, k.sup, 0, 19.5, zb, 14, 4.4, 1.6, 3, 1.2);
   radarGiratorio(g, k, tope.x, tope.y, tope.z, 4.4, 1.8, 0.6, 0.5);
   mastilFino(g, k.sup, 0, tope.y - 1.4, tope.z, 5, 3);
-  // Combés y chimenea con los Mk 48.
+  // Combés y chimenea con los Mk 48. Chimenea en crujía: se buscó si va desplazada a una banda y no hay prueba clara.
+  // Las fuentes consultadas (naval-technology.com, seaforces.org, naval-encyclopedia.com; 2026-10) ponen los dos Mk 48
+  // «a babor y a estribor de la chimenea», simétricos, y solo citan una neumática en su costado de estribor; ninguna
+  // habla de chimenea descentrada. Incertidumbre abierta: sin planos ni fotos cenitales contrastadas.
   caseta(g, k.sup, 14.6, 42, 2.8, 0, -8, c.altura(-8));
   const zf = c.altura(-4) + 2.8;
   chimenea(g, k, 7.2, 12, 9.5, 0, -4, zf, true);
