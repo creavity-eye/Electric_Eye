@@ -1003,7 +1003,7 @@ type Banda = [number, number, string]; // de y0 a y1 (metros desde la cola), col
  * Cuerpo de misil: color base con bandas, costuras de los tramos, filas de remaches, rótulos de servicio sin texto
  * (rectángulos de plantilla) y, si se pide, una bandera pintada (Corea del Norte e Irán la pintan en sus misiles).
  */
-const texMisil = (clave: string, L: number, base: string, bandas: Banda[], costuras: number[], bandera?: [string, number]) =>
+const texMisil = (clave: string, L: number, base: string, bandas: Banda[], costuras: number[], bandera?: [string, number, number?]) =>
   lienzo(`misil|${clave}`, 512, 1024, (c, w, h) => {
     const r = azar(clave.length * 131 + L * 7);
     const vy = (y: number) => (1 - y / L) * h;
@@ -1038,11 +1038,21 @@ const texMisil = (clave: string, L: number, base: string, bandas: Banda[], costu
       for (let j = 0; j < 3; j++) c.fillRect(x0, vy(y) + j * 9, 30 + r() * 50, 4);
     }
     if (bandera) {
-      const [pais, y] = bandera;
+      // Bandera pintada a lo largo del misil: se lee con el misil tumbado (la vaina hacia la cola, el borde superior
+      // hacia arriba), así que sus franjas «horizontales» corren paralelas al eje. Tamaño en metros (alto ≈ 0,85 radios,
+      // proporción 3:2) pasado a píxeles de la textura, que no tiene la misma escala a lo largo que alrededor.
+      const [pais, y, radio] = bandera;
+      const r = radio ?? L / 26;
+      const alto = Math.min(0.95, Math.max(0.16, r * 0.85));
+      const pxLargo = ((alto * 1.5) / L) * h;
+      const pxAlto = (alto / (2 * Math.PI * r)) * w;
       for (const u of [0.25, 0.75]) {
         c.save();
-        c.translate(u * w - 40, vy(y) - 26);
-        (BANDERAS[pais] ?? fH('#555'))(c, 80, 52);
+        c.translate(u * w, vy(y));
+        // En la cara +x el giro de −90° deja la bandera derecha; en la −x (vista desde el otro lado) hace falta +90°.
+        c.rotate(u < 0.5 ? -Math.PI / 2 : Math.PI / 2);
+        c.translate(-pxLargo / 2, -pxAlto / 2);
+        (BANDERAS[pais] ?? fH('#555'))(c, pxLargo, pxAlto);
         c.restore();
       }
     }
@@ -1280,8 +1290,11 @@ const abrazadera = (b: THREE.Object3D, r: number, y: number, ancho = 0.25) => {
 
 /** Cuerpo de misil de revolución con su pintura (bandas, costuras, rótulos y bandera); cola en y = 0. */
 const cuerpo = (g: THREE.Object3D, clave: string, L: number, p: [number, number][], base: string, bandas: Banda[] = [],
-  costuras: number[] = [], bandera?: [string, number], lados = 40) =>
-  tornoY(g, pinturaMisil(texMisil(clave, L, base, bandas, costuras, bandera)), p, lados);
+  costuras: number[] = [], bandera?: [string, number], lados = 40) => {
+  // Radio en la cota de la bandera (para pintarla con su proporción real).
+  const rb = bandera ? p.reduce((m, [y, r], i) => (i && p[i - 1][0] <= bandera[1] && y >= bandera[1] ? Math.max(m, r) : m), 0) : 0;
+  return tornoY(g, pinturaMisil(texMisil(clave, L, base, bandas, costuras, bandera && [bandera[0], bandera[1], rb || L / 26])), p, lados);
+};
 
 /** `n` aletas iguales repartidas alrededor del eje; la primera en el ángulo `a0` (π/4 = en X, 0 = en +). */
 const aletas = (g: THREE.Object3D, m: THREE.Material, n: number, pts: [number, number][], grosor: number, a0 = Math.PI / 4) => {
@@ -1334,12 +1347,74 @@ const facetado = (g: THREE.Object3D, m: THREE.Material, p: [number, number][], l
 const buscador = (g: THREE.Object3D, y: number, r: number, z = 0) =>
   tornoY(g, vidrio(), [[y - 0.01, r], [y + r * 0.45, r * 0.85], [y + r * 0.85, r * 0.45], [y + r, 0.001]], 20, 0, 0, z);
 
-/** Cajón de lanzamiento de sección rectangular a lo largo de +y desde y = 0 (centro de la sección en z), con aros y tapa. */
+/**
+ * Tapa frontal de un cajón de lanzamiento: panel embutido con su marco, tornillería perimetral, líneas de rotura de la
+ * tapa frangible en aspa, asas y una plantilla de aviso (rectángulos sin texto).
+ */
+const texTapa = (color: string) => lienzo(`tapa|${color}`, 256, 256, (c, w, h) => {
+  c.fillStyle = color;
+  c.fillRect(0, 0, w, h);
+  c.fillStyle = 'rgba(0,0,0,0.28)';
+  c.fillRect(0, 0, w, 14);
+  c.fillRect(0, h - 14, w, 14);
+  c.fillRect(0, 0, 14, h);
+  c.fillRect(w - 14, 0, 14, h);
+  c.fillStyle = 'rgba(255,255,255,0.12)';
+  c.fillRect(14, 14, w - 28, 3);
+  c.fillRect(14, 14, 3, h - 28);
+  c.fillStyle = 'rgba(0,0,0,0.1)';
+  c.fillRect(30, 30, w - 60, h - 60);
+  c.fillStyle = 'rgba(25,25,25,0.75)';
+  for (let k = 26; k < w - 20; k += 22) for (const [x, y] of [[k, 22], [k, h - 22], [22, k], [w - 22, k]]) {
+    c.beginPath();
+    c.arc(x, y, 3.2, 0, Math.PI * 2);
+    c.fill();
+  }
+  c.strokeStyle = 'rgba(30,30,30,0.45)';
+  c.lineWidth = 2;
+  c.beginPath();
+  c.moveTo(34, 34);
+  c.lineTo(w - 34, h - 34);
+  c.moveTo(w - 34, 34);
+  c.lineTo(34, h - 34);
+  c.stroke();
+  c.fillStyle = 'rgba(240,236,220,0.7)';
+  for (let j = 0; j < 3; j++) c.fillRect(w * 0.3, h * 0.62 + j * 9, w * 0.4 - j * 18, 4);
+});
+
+/**
+ * Cajón de lanzamiento de sección rectangular a lo largo de +y desde y = 0 (centro de la sección en z): cuerpo de chapa,
+ * cercos de refuerzo, marco frontal saliente con la tapa frangible (tornillería y líneas de rotura), tapa trasera con su
+ * cerco, conducto de cables por un costado y orejetas de izado en el techo.
+ */
 const cajon = (g: THREE.Object3D, m: THREE.Material, w: number, h: number, L: number, x = 0, z = 0, aros = 3, bocas = '#6E6B5E') => {
   cajaS(g, m, w, L, h, x, L / 2, z - h / 2, 0, 0.06);
-  for (let i = 0; i <= aros + 1; i++) caja(g, m, w + 0.06, 0.1, h + 0.06, x, 0.08 + ((L - 0.16) * i) / (aros + 1), z - h / 2 - 0.03);
-  calco(g, texBocas(1, 1, bocas), w * 0.9, h * 0.9, x, L + 0.004, z, '+y');
+  for (let i = 1; i <= aros; i++) caja(g, m, w + 0.05, 0.09, h + 0.05, x, (L * i) / (aros + 1), z - h / 2 - 0.025);
+  // Marco frontal: cuatro largueros salientes alrededor de la tapa.
+  const e = 0.07;
+  for (const s of [-1, 1]) {
+    caja(g, m, e, 0.16, h + 0.08, x + s * (w / 2 + 0.005 - e / 2), L - 0.06, z - h / 2 - 0.04);
+    caja(g, m, w + 0.08, 0.16, e, x, L - 0.06, z + s * (h / 2 + 0.005 - e / 2) - e / 2);
+  }
+  calco(g, texTapa(bocas), w - 0.04, h - 0.04, x, L + 0.002, z, '+y');
+  // Tapa trasera con su cerco.
+  caja(g, oscuro(), w + 0.06, 0.12, h + 0.06, x, 0.02, z - h / 2 - 0.03);
+  calco(g, texTapa('#4A4C4A'), w - 0.06, h - 0.06, x, -0.042, z, '-y');
   caja(g, oscuro(), 0.04, L * 0.8, 0.05, x + w / 2 + 0.02, L / 2, z + h * 0.25);
+  for (const y of [L * 0.2, L * 0.8]) caja(g, acero(), 0.1, 0.06, 0.08, x, y, z + h / 2);
+};
+
+/**
+ * Bandas de sujeción de un haz de cajones: fleje de acero que rodea el conjunto (de x0 a x1 y de z0 a z1) en la cota `y`,
+ * con su tensor.
+ */
+const fleje = (g: THREE.Object3D, y: number, x0: number, x1: number, z0: number, z1: number) => {
+  const t = 0.025;
+  const a = 0.12;
+  caja(g, acero(), x1 - x0 + 2 * t, a, t, (x0 + x1) / 2, y, z1);
+  caja(g, acero(), x1 - x0 + 2 * t, a, t, (x0 + x1) / 2, y, z0 - t);
+  for (const x of [x0 - t / 2, x1 + t / 2]) caja(g, acero(), t, a, z1 - z0, x, y, z0);
+  caja(g, oscuro(), 0.08, 0.18, 0.08, x1 + 0.04, y, (z0 + z1) / 2 - 0.04);
 };
 
 type Pesado = {R: number; ejes: number[]; via: number; ancho: number; yF: number; yR: number; cab?: Partial<Cab>; nariz?: boolean};
@@ -1601,8 +1676,11 @@ const hf3Lanzador = () => {
   modulo(g, 2.4, 0.9, 1.4, 0, 1.9, zb + 0.52);
   const b = brazo(g, -4.9, zb + 0.95, 0.06);
   const m = pinturaContenedor();
-  for (const x of [-0.45, 0.45]) for (const zz of [0.45, 1.3]) cajon(b, m, 0.82, 0.82, 6.6, x, zz, 2);
-  vigasErector(b, 6.4, 0.6, -0.15, 0.22);
+  // Cuatro cajones de ≈ 0,8 m de lado separados por sus juntas, atados con tres flejes y apoyados en la cuna.
+  for (const x of [-0.47, 0.47]) for (const zz of [0.47, 1.4]) cajon(b, m, 0.8, 0.8, 6.6, x, zz, 2, '#6F7362');
+  for (const y of [0.9, 3.3, 5.7]) fleje(b, y, -0.89, 0.89, 0.05, 1.82);
+  for (const y of [0.9, 3.3, 5.7]) caja(b, oscuro(), 1.9, 0.2, 0.14, 0, y, -0.08);
+  vigasErector(b, 6.4, 0.6, -0.2, 0.2);
   for (const s of [-1, 1]) gato(g, s * 1.42, -4.2, zb + 0.4, s * 0.15);
   return normalizar(g, {tipo: 'lanzador'});
 };
@@ -1664,7 +1742,10 @@ const nsm = suelto((g) => {
 
 /**
  * Hyunmoo-5 (Corea del Sur): balístico «búnker buster» de cabeza de ≈ 8 t presentado en el desfile del 1 de octubre de
- * 2024. No se han publicado cotas: ≈ 16 m × Ø ≈ 1,6 m (estimado por el contenedor; ±1,5 m). Dos etapas, cabeza ojival.
+ * 2024. Solo se ha visto su contenedor sobre el TEL (desfile) y, de lejos, la salida del contenedor; no hay fotografía
+ * del misil al descubierto ni cotas publicadas: ≈ 16 m × Ø ≈ 1,6 m (estimado por el contenedor; ±1,5 m). FORMA SUPUESTA,
+ * tomada del Hyunmoo-4 del que deriva (fotografías de 2020 de la Agencia de Desarrollo de Defensa): cuerpo blanco sin
+ * aletas, dos etapas sólidas con el anillo de unión oscuro y cabeza ojival.
  */
 const misilHyunmoo5 = (g: THREE.Object3D) => {
   const L = 16;
@@ -1707,9 +1788,12 @@ const hyunmoo5Tel = () => {
 
 /**
  * Tipo 12 mejorado (Japón, 12式地対艦誘導弾能力向上型): misil de crucero antibuque y de contraataque de largo alcance
- * (≈ 1 000 km). Las imágenes del Ministerio de Defensa muestran un cuerpo furtivo de sección achatada, alas largas
- * plegables y cola en X, con acelerador. Cotas no publicadas: ≈ 9 m de largo, cuerpo de ≈ 0,7 × 0,5 m, envergadura
- * ≈ 2,8 m (estimaciones, ±1 m de largo).
+ * (≈ 1 000 km). Coherente con las ilustraciones del Ministerio de Defensa y de ATLA (presupuestos de 2021-2023) y la
+ * maqueta mostrada en DSEI Japan 2023: cuerpo furtivo de sección poligonal achatada, toma de aire ventral, alas largas
+ * en flecha en la parte alta, cola de cuatro aletas y acelerador de cola para el lanzamiento desde tierra. Cotas no
+ * publicadas: ≈ 9 m de largo con el acelerador, cuerpo de ≈ 0,7 × 0,5 m, envergadura ≈ 2,8 m (estimaciones por
+ * proporciones de las ilustraciones; ±1 m de largo, ±0,4 m de envergadura). La disposición exacta de la cola (en X o
+ * en cruz) no se distingue en las ilustraciones: se modela en X.
  */
 const type12 = suelto((g) => {
   const m = lisa('#8E959B', 0.5);
@@ -1858,8 +1942,10 @@ const paveh = suelto((g) => {
 
 /**
  * Jericho III (Israel): balístico intercontinental de tres etapas sólidas, 15,5 m × Ø 1,56 m (CSIS Missile Threat).
- * Israel nunca lo ha mostrado: forma conjetural a partir del lanzador espacial Shavit, del que deriva (cuerpo blanco,
- * faldones entre etapas y cabeza ojival).
+ * FORMA SUPUESTA: Israel nunca ha mostrado el misil; solo hay fotografías lejanas de los ensayos desde Palmachim
+ * (2008-2020), en las que se ve un cuerpo blanco sin aletas saliendo de la nube. Se modela con las proporciones de la
+ * familia Shavit/Jericho (etapas sólidas con faldones claros y cofia ojival), sin aletas ni rótulos. Diámetro y largo:
+ * los de CSIS (±0,5 m según la fuente); el reparto entre etapas es una conjetura.
  */
 const jericho3 = suelto((g) => {
   const L = 15.5;
@@ -2214,6 +2300,31 @@ const sm6 = suelto((g) => {
 // ── China ────────────────────────────────────────────────────────────────────────
 
 /**
+ * Cuña de planeador (waverider): de la sección `base` (polígono [x, z] cerrado, en y = yBase) a la punta [y, z], con
+ * caras planas (normales por cara) y la tapa de la base.
+ */
+const cuna = (base: [number, number][], yBase: number, punta: [number, number]) => memo(`cuna${JSON.stringify(base)}|${yBase}|${punta}`, () => {
+  const v: number[] = [];
+  const n = base.length;
+  for (let i = 0; i < n; i++) {
+    const [x0, z0] = base[i];
+    const [x1, z1] = base[(i + 1) % n];
+    v.push(x0, yBase, z0, x1, yBase, z1, 0, punta[0], punta[1]);
+  }
+  const [cx, cz] = [0, base.reduce((a, b) => a + b[1], 0) / n];
+  for (let i = 0; i < n; i++) {
+    const [x0, z0] = base[i];
+    const [x1, z1] = base[(i + 1) % n];
+    v.push(x1, yBase, z1, x0, yBase, z0, cx, yBase, cz);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(v, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array((v.length / 3) * 2), 2));
+  geo.computeVertexNormals();
+  return conAO(geo, false);
+});
+
+/**
  * DF-17 (China): balístico de alcance medio con planeador hipersónico DF-ZF, 11 m × Ø 0,88 m (CSIS Missile Threat).
  * Primera etapa verde oliva y el planeador en cuña achatada de fondo plano, con dos aletas grandes de cola y dos dorsales.
  */
@@ -2223,18 +2334,19 @@ const misilDf17 = (g: THREE.Object3D) => {
     [2.4, 4.7, 7.0], undefined, 36);
   conducto(g, std('#4A5342', 0.5, 0.2), 0.5, 6.8, r, Math.PI / 2, 0.07);
   aletas(g, std('#4A5342', 0.5, 0.2), 4, [[r - 0.02, 0.05], [0.68, 0.15], [0.68, 0.4], [r - 0.02, 0.8]], 0.035);
-  // Planeador DF-ZF: torno achatado (fondo plano) de 3,7 m.
-  const pl = lisa('#E1E0D8', 0.5);
-  const s = new THREE.Group();
-  s.scale.set(1, 1, 0.62);
-  s.position.z = -0.12;
-  g.add(s);
-  tornoY(s, pl, [[7.3, 0.6], [8.4, 0.5], [10.2, 0.16], [10.85, 0.05], [11.0, 0.001]], 28);
-  cajaS(g, pl, 1.12, 1.6, 0.06, 0, 8.05, -0.48, 0, 0.3);
+  // Planeador DF-ZF en cuña (waverider), según las fotografías del desfile de 2019: planta triangular de ≈ 3,6 m,
+  // vientre plano, lomo facetado (dos caras laterales bajas, dos altas y un lomo estrecho) y la punta algo caída.
+  // Cotas del planeador estimadas (±0,3 m): base de ≈ 1,0 × 0,6 m sobre el adaptador del acelerador.
+  const pl = lisa('#DEDDD5', 0.45);
+  tornoY(g, pl, [[7.25, 0.43], [7.42, 0.41], [7.43, 0.001]], 36);
+  const base: [number, number][] = [[-0.5, -0.3], [-0.33, 0.08], [-0.12, 0.3], [0.12, 0.3], [0.33, 0.08], [0.5, -0.3]];
+  poner(g, cuna(base, 7.42, [10.95, -0.08]), pl);
+  // Borde de ataque oscuro (protección térmica) a lo largo de las aristas inferiores.
+  for (const sg of [-1, 1]) barra(g, std('#3A3C3E', 0.5, 0.3), V(sg * 0.5, 7.45, -0.3), V(0, 10.93, -0.085), 0.018, 5);
+  // Aletas traseras: dos grandes en las aristas del vientre, abiertas hacia abajo, y dos dorsales pequeñas en V.
   for (const sg of [-1, 1]) {
-    const o = aleta(g, pl, [[0.25, 7.3], [0.85, 7.25], [0.85, 7.55], [0.25, 8.3]], 0.04, sg > 0 ? -0.35 : Math.PI + 0.35, 0, 0, -0.18);
-    o.position.x = 0;
-    aleta(g, pl, [[0.25, 7.35], [0.55, 7.35], [0.55, 7.5], [0.25, 7.95]], 0.03, Math.PI / 2 + sg * 0.5, 0, 0, 0.0);
+    aleta(g, pl, [[0.5, 7.42], [1.0, 7.38], [1.0, 7.62], [0.5, 8.45]], 0.04, sg > 0 ? -0.5 : Math.PI + 0.5, 0, 0, -0.04);
+    aleta(g, pl, [[0.26, 7.45], [0.6, 7.43], [0.6, 7.6], [0.26, 8.05]], 0.03, Math.PI / 2 - sg * 0.6, 0, 0, 0.0);
   }
   tobera(g, 0.3, 0.18);
 };
