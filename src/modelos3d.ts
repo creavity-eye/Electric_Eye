@@ -12,7 +12,7 @@ import {REALES, TAMANO_RELATIVO} from './modelos-reales';
 import {NUEVOS, TAMANO_NUEVOS} from './modelos-nuevos';
 import {catalogo3d, piezaPorClave, resolverPieza, SINONIMOS_LEGADO as SINONIMOS} from './catalogo3d';
 import {animarEstela, crearEstela, crearSombra, POS_SOL, ponerSombra, siluetaSombra, SOL_AZIMUT} from './estelas';
-import {fijarDetalle as fijarDetalleLod, mallasLod, OPTIMIZAR_3D, optimizarPieza} from './optimizar3d';
+import {fijarDetalle as fijarDetalleLod, mallasLod, OPTIMIZAR_3D, optimizarPieza, partesCitadas} from './optimizar3d';
 
 export type Modelo3d = {
   /** Nombre del modelo (tanque, barco, avion, dron, dron-ala, shahed, enjambre, misil, helicoptero, submarino). */
@@ -362,24 +362,30 @@ const clonar = (g: THREE.Group) => {
   }
   return c;
 };
-/** Piezas cuyo userData apunta a sus propias partes (la torre de Starship y sus palillos): una nueva cada vez. */
-const sinPlantilla = new Set<string>();
-const conPartes = (u: Record<string, unknown>) =>
-  Object.values(u).some((v) => (v as THREE.Object3D)?.isObject3D || (Array.isArray(v) && v.some((x) => (x as THREE.Object3D)?.isObject3D)));
 const plantilla = (k: string, crear: () => THREE.Group) => {
   let g = plantillas.get(k);
   if (!g) {
     g = crear();
     if (OPTIMIZAR_3D) optimizarPieza(g);
-    if (sinPlantilla.has(k) || conPartes(g.userData)) {
-      sinPlantilla.add(k);
-      return g;
-    }
     plantillas.set(k, g);
   }
+  // El userData de la raíz va aparte: clone() lo pasaría por JSON (los Vector3 de boca y dirección del lanzador
+  // saldrían planos y las partes citadas, la torre de Starship y sus palillos, se serializarían enteras). Se copia por
+  // referencia y lo que apunta a partes de la plantilla pasa a apuntar a las de la copia (mismo orden de recorrido).
+  const u = g.userData;
+  g.userData = {};
   const c = clonar(g);
-  // userData de la raíz por referencia (clone() lo pasa por JSON: los Vector3 de boca y dirección saldrían planos).
-  c.userData = {...g.userData};
+  g.userData = u;
+  const citadas = partesCitadas(u);
+  if (!citadas.size) c.userData = {...u};
+  else {
+    const a: THREE.Object3D[] = [], b: THREE.Object3D[] = [];
+    g.traverse((x) => a.push(x));
+    c.traverse((x) => b.push(x));
+    const par = new Map(a.map((x, i) => [x, b[i]]));
+    const de = (x: unknown) => ((x as THREE.Object3D)?.isObject3D ? par.get(x as THREE.Object3D) ?? x : x);
+    c.userData = Object.fromEntries(Object.entries(u).map(([k2, v]) => [k2, Array.isArray(v) ? v.map(de) : de(v)]));
+  }
   return c;
 };
 // Las unidades usan los modelos con proporciones reales (src/modelos-reales.ts); las fichas y peanas, los de arriba.

@@ -281,6 +281,17 @@ type Opciones = {
   lado: number;
   /** Matriz del marco de la raíz (inversa), para medir en sus unidades. */
   invRaiz: THREE.Matrix4;
+  /** Partes a las que apunta el userData de la raíz (la nave y el propulsor de la pila, los palillos): se conservan. */
+  citadas: Set<THREE.Object3D>;
+};
+
+/** Objetos 3D a los que apunta un userData (directamente o en una lista). */
+export const partesCitadas = (u: Record<string, unknown>) => {
+  const s = new Set<THREE.Object3D>();
+  for (const v of Object.values(u)) {
+    for (const x of Array.isArray(v) ? v : [v]) if ((x as THREE.Object3D)?.isObject3D) s.add(x as THREE.Object3D);
+  }
+  return s;
 };
 
 /** Funde el contenido rígido de un marco (la raíz o un pivote) y sigue por los pivotes que cuelgan de él. */
@@ -295,7 +306,7 @@ const fundirMarco = (marco: THREE.Object3D, op: Opciones, cuenta: {antes: number
   const quitar: THREE.Object3D[] = [];
   const recorrer = (o: THREE.Object3D) => {
     for (const c of [...o.children]) {
-      if (esPivote(c)) {
+      if (esPivote(c) || op.citadas.has(c)) {
         pivotes.push(c);
         continue;
       }
@@ -468,7 +479,7 @@ export const optimizarPieza = (raiz: THREE.Object3D, {lod = true, umbral = UMBRA
   const t = caja.getSize(new THREE.Vector3());
   const lado = lod && triangulos >= MIN_TRIANGULOS_LOD && !caja.isEmpty() ? Math.max(t.x, t.y, t.z) : 0;
   const cuenta = {antes: 0, despues: 0, lejos: 0, triangulos: Math.round(triangulos)};
-  fundirMarco(raiz, {lado, invRaiz, umbral, rejilla}, cuenta);
+  fundirMarco(raiz, {lado, invRaiz, umbral, rejilla, citadas: partesCitadas(raiz.userData)}, cuenta);
   cuenta.lejos = Math.round(cuenta.lejos);
   raiz.userData.msOptimizar = Math.round(performance.now() - t0);
   raiz.userData.optimizada = true;
