@@ -668,6 +668,24 @@ El icono busca actualizaciones cada vez que se abre. Los vídeos quedan en **`D:
 > **Necesitas** Edge o Chrome, y **Claude Code** iniciado con tu cuenta de Claude (el instalador te guía) o una
 > `ANTHROPIC_API_KEY`. Una tarjeta gráfica acelera mucho el render.
 
+## Chat: plantillas de pedido
+
+El desplegable **Plantillas** de la cabecera del chat rellena el cuadro con un pedido de ejemplo que puedes editar
+(cambia el país, la ciudad o la región) antes de enviarlo. Claude reconoce además el pedido escrito a tu manera y sigue
+la receta de la plantilla (planos, piezas 3D del país y estilo), así que sale más rápido y siempre igual.
+
+| Plantilla | Pedidos que reconoce | Qué monta |
+|---|---|---|
+| Ataque de X a Y | «ataque de Irán a Israel», «Rusia ataca a Ucrania» | Misiles reales de X, defensas reales de Y, impacto e interceptación |
+| Despliegue naval en Z | «flota de EE. UU. en el Caribe», «bloqueo naval» | Buques del país en formación, aviones desde sus bases |
+| Frente en la región R | «frente en Ucrania» | Frente con datos reales (Ucrania) o territorio con trama, fichas a ambos lados |
+| Ciudad C de noche / en 3D | «Tokio en 3D de noche», «plano de París» | Ciudad del catálogo con calles y edificios de OpenStreetMap |
+| Lanzamiento de Starship | «lanzamiento de Starship con reingreso» | Misión completa: despegue, Max-Q, separación, regreso, reingreso y amerizaje |
+
+Las recetas viven en `public/plantillas-chat.json`; añade una entrada y aparece sola en el desplegable y en las
+instrucciones del chat. Prueba de punta a punta: `node scripts/qa-catalogo/prueba-plantillas.mjs` (5 pedidos con el
+conector, «Sin fallos» y nota de dirección ≥ 9).
+
 ## Prompts de ejemplo
 
 Los cuatro de las [piezas hechas desde el chat](#piezas-hechas-desde-el-chat), tal cual se escribieron en el chat:
