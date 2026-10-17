@@ -22,7 +22,7 @@ Orden = prioridad. `qa-catalogo` siempre la última.
 | `ciudad-pulido` | Ciudad 3D: barra del Arno, coches estables, puentes en volumen, edificios con relieve, tejados | 🔄 | aa112f86d7af20b0e | ronda 5 (17-10) |
 | `arsenal-huecos` | Sistemas propios de los países con menos cobertura | ✅ | | 2f307f2 (40 piezas con m1-abrams por país, 2 pasadas; 467 en total) |
 | `rendimiento-3d` | Draw calls, LOD y medida de fluidez | ✅ | | 11c1dd4 (draw calls de piezas 33 989 → 9 311; Florencia z15 9,6 M → 4,7 M triángulos; `npm run medir-3d -- --ab` en tu PC) |
-| `pulido-menor` | Starship T+0, Chunmoo, Halifax, ascensores, banderas, pendientes de informes | 🔄 | a8a66dc504984f4ba | ronda 5 |
+| `pulido-menor` | Chunmoo, Halifax, ascensores, banderas, pendientes de informes | ✅ | | 16e0df2 (Starship pasó a starship-final; plantación por partes de la vida de calle pasó a ciudad-pulido) |
 | `qa-catalogo-2` | Repetir la prueba final del catálogo + README con lo nuevo | ⏳ | | siempre la última |
 
 
