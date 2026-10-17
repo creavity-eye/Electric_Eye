@@ -176,27 +176,64 @@ const cabina = (g: THREE.Object3D, M: Mats, clave: string, c: Cab) => {
       const yJ = y1 - lp;
       caja(g, M.negro, 0.012, 0.022, zw1 - c.z0 - 0.08, xc, yJ, c.z0 + 0.06);
       caja(g, M.acero, 0.03, 0.14, 0.035, xc + s * 0.012, yJ + 0.2, zw0 - 0.16);
-      caja(g, M.pavon, 0.32, 0.45, 0.04, x + s * (c.ancho / 2 - 0.1), (yJ + y1) / 2, c.z0 - 0.32);
+      // Escalerilla de dos peldaños (chapa estriada con largueros) y asidero junto a la puerta.
+      const yp = (yJ + y1) / 2;
+      const xp = x + s * (c.ancho / 2 - 0.12);
+      for (const dz of [0.32, 0.68]) cajaP(g, M.acero, 0.3, 0.42, 0.035, xp, yp, c.z0 - dz, 0, 0.2);
+      for (const dy of [-0.22, 0.22]) caja(g, M.pavon, 0.3, 0.025, 0.42, xp, yp + dy, c.z0 - 0.7);
+      barra(g, M.acero, V(xc + s * 0.05, yJ + 0.06, c.z0 + 0.05), V(xc + s * 0.05, yJ + 0.06, zw0 - 0.05), 0.014, 6);
     }
     const a = V(x + s * (c.ancho / 2), yAt(zw1) - 0.05, zw1 - 0.1);
     const b = V(x + s * (c.ancho / 2 + 0.3), yAt(zw1) + 0.1, zw1 - 0.05);
     barra(g, M.negro, a, b, 0.017, 5);
     const esp = caja(g, M.negro, 0.06, 0.1, 0.3, b.x + s * 0.03, b.y, b.z - 0.32);
     esp.rotation.z = s * 0.2;
+    const esp2 = caja(g, M.negro, 0.05, 0.12, 0.14, b.x + s * 0.04, b.y, b.z - 0.5);
+    esp2.rotation.z = s * 0.35;
+    caja(g, M.vidrio, 0.006, 0.08, 0.22, b.x + s * 0.03 - s * 0.034, b.y - 0.03, b.z - 0.28);
   }
-  // Frontal: parachoques, faros con aro, rejilla y ganchos.
+  // Visera parasol sobre el parabrisas.
+  const vis = poner(g, memo(`tp-visera${c.ancho}`, () => new THREE.BoxGeometry(c.ancho - 0.1, 0.32, 0.03)), M.pintura, x, yE + 0.08,
+    zT - 0.04);
+  vis.rotation.x = -0.12;
+  // Frontal: parachoques con argollas, faros con aro, vidrio y rejilla protectora, intermitentes, rejilla de lamas.
   cajaP(g, M.pavon, c.ancho + 0.06, 0.24, 0.28, x, c.yF + 0.1, c.z0 - 0.12, 0, 0.2);
   const yFr = c.yF + fuera;
+  const zF = c.z0 + 0.32;
   for (const s of [-1, 1]) {
-    poner(g, cilY(0.11, 0.08, 14), M.pavon, x + s * (c.ancho / 2 - 0.28), yFr, c.z0 + 0.32);
-    poner(g, cilY(0.08, 0.085, 14), M.faro, x + s * (c.ancho / 2 - 0.28), yFr + 0.01, c.z0 + 0.32);
-    poner(g, cilZ(0.05, 0.05, 0.16, 8), M.pavon, x + s * c.ancho * 0.28, c.yF + 0.2, c.z0 - 0.1);
+    const xF = x + s * (c.ancho / 2 - 0.28);
+    poner(g, cilY(0.12, 0.08, 16), M.pavon, xF, yFr, zF);
+    poner(g, cilY(0.085, 0.03, 16), M.faro, xF, yFr + 0.045, zF);
+    poner(g, cilY(0.09, 0.012, 16), M.vidrio, xF, yFr + 0.062, zF);
+    for (const dx of [-0.06, 0, 0.06]) caja(g, M.negro, 0.012, 0.012, 0.24, xF + dx, yFr + 0.085, zF - 0.12);
+    caja(g, M.negro, 0.24, 0.012, 0.012, xF, yFr + 0.085, zF - 0.003);
+    caja(g, mat('tp-ambar', () => new THREE.MeshPhysicalMaterial({color: '#E88A1A', emissive: '#7A3A00', emissiveIntensity: 0.4, roughness: 0.15,
+      clearcoat: 1, vertexColors: true})), 0.1, 0.03, 0.06, xF - s * 0.2, yFr + 0.02, zF - 0.03);
+    poner(g, memo('tp-argolla', () => new THREE.TorusGeometry(0.06, 0.018, 6, 12).rotateX(Math.PI / 2)), M.acero, x + s * c.ancho * 0.3,
+      c.yF + 0.24, c.z0 - 0.06);
+    poner(g, cilZ(0.04, 0.04, 0.16, 8), M.pavon, x + s * c.ancho * 0.3, c.yF + 0.22, c.z0 - 0.14);
   }
   const wr = Math.min(1.2, c.ancho * 0.45);
-  caja(g, M.rejilla, wr, 0.03, (capo > 0 ? c.hMorro * 0.75 : c.hMorro * 0.45), x, yFr - 0.012, c.z0 + 0.1);
-  // Techo: escotilla, luces de gálibo y antena.
-  poner(g, cilZ(0.3, 0.28, 0.06, 18), M.pintura, x - c.ancho * 0.18, yR + (yE - yR) * 0.45, zT);
-  for (const s of [-1, 1]) caja(g, M.faro, 0.08, 0.04, 0.05, x + s * (c.ancho / 2 - 0.15), yE - 0.15, zT);
+  const hr = capo > 0 ? c.hMorro * 0.75 : c.hMorro * 0.45;
+  cajaP(g, M.pavon, wr + 0.08, 0.04, hr + 0.08, x, yFr - 0.02, c.z0 + 0.06, 0, 0.2);
+  const lamas: number[][] = [];
+  for (let k = 0; k < Math.round(hr / 0.07); k++) lamas.push([x, yFr + 0.005, c.z0 + 0.13 + k * 0.07]);
+  repetir(g, memo(`tp-lama${wr}`, () => new THREE.BoxGeometry(wr, 0.03, 0.025).rotateX(-0.5)), M.negro, lamas);
+  // Techo: aro de escotilla con tapa, luces de gálibo, equipo de aire acondicionado (cabinas blindadas) y antena.
+  const xe = x - c.ancho * 0.18;
+  const ye = yR + (yE - yR) * 0.45;
+  poner(g, cilZ(0.34, 0.32, 0.08, 20), M.pintura, xe, ye, zT);
+  poner(g, cilZ(0.28, 0.27, 0.05, 20), M.liso, xe, ye, zT + 0.08);
+  caja(g, M.acero, 0.06, 0.1, 0.06, xe + 0.3, ye, zT + 0.06);
+  for (const s of [-1, 1]) caja(g, mat('tp-ambar2', () => new THREE.MeshPhysicalMaterial({color: '#E88A1A', emissive: '#7A3A00',
+    emissiveIntensity: 0.6, roughness: 0.15, clearcoat: 1, vertexColors: true})), 0.08, 0.04, 0.05, x + s * (c.ancho / 2 - 0.15), yE - 0.15, zT);
+  if (c.blindada) {
+    cajaP(g, M.pintura, 0.8, 0.6, 0.22, x + c.ancho * 0.18, yR + 0.45, zT, 0, 0.15);
+    caja(g, M.rejilla, 0.6, 0.02, 0.14, x + c.ancho * 0.18, yR + 0.14, zT + 0.04);
+  }
+  // Ventana trasera de la cabina.
+  caja(g, M.pavon, c.ancho * 0.44, 0.02, 0.34, x, yR - 0.012, zT - 0.57);
+  caja(g, M.vidrio, c.ancho * 0.4, 0.02, 0.3, x, yR - 0.02, zT - 0.55);
   antena(g, M, x + c.ancho / 2 - 0.15, yR + 0.25, zT, 2.0);
   return zT;
 };
@@ -245,10 +282,24 @@ const tras = (g: THREE.Object3D, M: Mats, y: number, z: number, ancho: number) =
 
 /** Gato estabilizador desplegado (lanzacohetes y obuses sobre ruedas). */
 const gato = (g: THREE.Object3D, M: Mats, x: number, y: number, zArriba: number) => {
-  cajaP(g, M.pintura, 0.22, 0.22, 0.45, x, y, zArriba - 0.45, 0, 0.15);
-  poner(g, cilZ(0.06, 0.06, Math.max(0.1, zArriba - 0.5), 10), M.acero, x, y, 0.1);
-  poner(g, cilZ(0.3, 0.26, 0.1, 16), M.pavon, x, y, 0);
+  // Brazo desde el larguero, cuerpo del cilindro con su tapa y latiguillos, vástago cromado y zapata con nervios.
+  const s = Math.sign(x) || 1;
+  cajaP(g, M.pintura, Math.abs(x) - 0.45, 0.2, 0.18, s * (0.45 + Math.abs(x)) / 2, y, zArriba - 0.12, 0, 0.15);
+  cajaP(g, M.pintura, 0.26, 0.26, 0.5, x, y, zArriba - 0.45, 0, 0.15);
+  poner(g, cilZ(0.15, 0.15, 0.06, 14), M.pavon, x, y, zArriba + 0.04);
+  for (const d of [-0.05, 0.05]) barra(g, M.negro, V(x + d, y - 0.13, zArriba - 0.1), V(s * 0.45, y - 0.1 + d, zArriba - 0.05), 0.012, 5);
+  poner(g, cilZ(0.075, 0.075, Math.max(0.1, zArriba - 0.55), 12), cromado(), x, y, 0.12);
+  poner(g, cilZ(0.32, 0.27, 0.08, 18), M.pavon, x, y, 0);
+  poner(g, cilZ(0.12, 0.1, 0.08, 12), M.pavon, x, y, 0.07);
+  for (let k = 0; k < 4; k++) {
+    const nervio = caja(g, M.pavon, 0.03, 0.42, 0.06, x, y, 0.07);
+    nervio.rotation.z = (k * Math.PI) / 4;
+  }
 };
+
+/** Cromo de vástagos hidráulicos. */
+const cromado = () => mat('tp-cromo', () => new THREE.MeshStandardMaterial({color: '#D4D7DA', roughness: 0.12, metalness: 1,
+  vertexColors: true}));
 
 /**
  * Contenedor de cohetes: caja de `filas` × `cols` tubos de calibre `cal` (m) y largo `largo`, en un subgrupo con el
@@ -261,20 +312,48 @@ const contenedor = (g: THREE.Object3D, M: Mats, o: {filas: number; cols: number;
   const h = o.filas * paso + 0.14;
   const s = sub(g, o.x ?? 0, o.y, o.z, o.elev ?? 0);
   cajaP(s, o.m ?? M.pintura, w, o.largo, h, 0, o.largo / 2, 0, 0, 0.04);
+  // Zunchos de refuerzo, cantoneras longitudinales, cáncamos de izado y asas.
   for (const k of [0.12, 0.5, 0.88]) cajaP(s, M.liso, w + 0.05, 0.1, h + 0.05, 0, o.largo * k, -0.025, 0, 0.1);
-  caja(s, M.negro, w - 0.06, 0.02, h - 0.06, 0, o.largo + 0.002, 0.03);
+  for (const sx of [-1, 1]) for (const sz of [0, 1]) caja(s, M.liso, 0.06, o.largo - 0.02, 0.06, sx * (w / 2 - 0.01), o.largo / 2, sz * (h - 0.05) - 0.005);
+  const izado = memo('tp-cancamo', () => new THREE.TorusGeometry(0.05, 0.016, 6, 10).rotateY(Math.PI / 2));
+  repetir(s, izado, M.acero, [-1, 1].flatMap((sx) => [0.12, 0.88].map((k) => [sx * (w / 2 - 0.08), o.largo * k + 0.08, h + 0.04])));
+  for (const sx of [-1, 1]) for (const k of [0.3, 0.7]) {
+    barra(s, M.acero, V(sx * (w / 2 + 0.03), o.largo * k - 0.12, h * 0.55), V(sx * (w / 2 + 0.03), o.largo * k + 0.12, h * 0.55), 0.012, 5);
+  }
+  // Boca delantera: placa frontal, ánimas abiertas (oscuras, con fondo) y aro de acero en cada tubo.
+  caja(s, M.pavon, w - 0.04, 0.03, h - 0.04, 0, o.largo + 0.005, 0.02);
   const bocas: number[][] = [];
   for (let f = 0; f < o.filas; f++) for (let c = 0; c < o.cols; c++) {
-    bocas.push([(c - (o.cols - 1) / 2) * paso, o.largo + 0.012, h / 2 + (f - (o.filas - 1) / 2) * paso, 0, Math.PI / 2]);
+    bocas.push([(c - (o.cols - 1) / 2) * paso, o.largo + 0.022, h / 2 + (f - (o.filas - 1) / 2) * paso, 0, Math.PI / 2]);
   }
   const r = o.cal / 2;
-  repetir(s, memo(`tp-boca${r}`, () => new THREE.TorusGeometry(r * 1.02, r * 0.12, 6, 16)), M.acero, bocas);
-  const tapa = mat(`tp-tapa${o.tapas ?? '#3A3B36'}`, () => new THREE.MeshStandardMaterial({color: o.tapas ?? '#3A3B36', roughness: 0.8,
+  repetir(s, memo(`tp-boca${r}`, () => new THREE.TorusGeometry(r * 1.02, r * 0.12, 4, 12)), M.acero, bocas);
+  repetir(s, memo(`tp-anima${r}`, () => mergeAnima(r)), mat('tp-anima', () => new THREE.MeshStandardMaterial({color: '#0B0B0A', roughness: 1})), bocas.map(([bx, by, bz]) => [bx, by, bz]));
+  // Popa: tapas abombadas de cada tubo (las que se rompen al disparar), con su anillo.
+  const tapa = mat(`tp-tapa${o.tapas ?? '#3A3B36'}`, () => new THREE.MeshStandardMaterial({color: o.tapas ?? '#3A3B36', roughness: 0.75,
     vertexColors: true}));
-  repetir(s, memo(`tp-tapa${r}`, () => new THREE.CircleGeometry(r * 0.95, 16)), tapa, bocas.map(([bx, by, bz]) => [bx, by - 0.006, bz, 0,
-    -Math.PI / 2]));
+  caja(s, M.pavon, w - 0.04, 0.03, h - 0.04, 0, -0.03, 0.02);
+  const popa = bocas.map(([bx, , bz]) => [bx, -0.045, bz]);
+  repetir(s, memo(`tp-domo${r}`, () => new THREE.SphereGeometry(r * 0.92, 10, 3, 0, Math.PI * 2, 0, Math.PI / 2).rotateX(Math.PI).scale(1, 0.35, 1)),
+    tapa, popa);
+  repetir(s, memo(`tp-arot${r}`, () => new THREE.TorusGeometry(r * 0.95, r * 0.07, 3, 10).rotateX(Math.PI / 2)), M.acero, popa);
+  // Cable umbilical: del costado de la caja, en catenaria, hacia la cuna.
+  const sx = (o.x ?? 0) >= 0 ? 1 : -1;
+  const p0 = V(sx * (w / 2 + 0.03), 0.25, h * 0.3);
+  const p1 = V(sx * (w / 2 + 0.12), 0.05, -0.15);
+  const p2 = V(sx * (w / 2 - 0.1), 0.2, -0.35);
+  barra(s, M.negro, p0, p1, 0.022, 6);
+  barra(s, M.negro, p1, p2, 0.022, 6);
+  caja(s, M.pavon, 0.08, 0.14, 0.12, p0.x, p0.y, p0.z - 0.06);
+  barra(s, M.negro, V(sx * (w / 2 + 0.025), 0.3, h * 0.82), V(sx * (w / 2 + 0.025), o.largo * 0.9, h * 0.82), 0.015, 5);
   return s;
 };
+
+/**
+ * Ánima de un tubo de cohetes vista desde la boca: disco negro mate con un anillo en sombra (el interior del tubo),
+ * mirando adelante (+y).
+ */
+const mergeAnima = (r: number) => new THREE.RingGeometry(0, r * 0.94, 12, 1).rotateX(-Math.PI / 2);
 
 /**
  * Obús sobre camión: afuste giratorio en la popa con manto y recuperadores, tubo de 155 mm con evacuador y freno de
@@ -1558,6 +1637,20 @@ const camionLanzador = (g: THREE.Object3D, M: Mats, clave: string, o: {ys: numbe
     for (const y of o.ys.filter((y) => y > o.cab.yF - o.cab.largo)) cajaP(g, M.pintura, o.ar + 0.25, 1.5, 0.06, s * o.via, y, o.cab.z0 - 0.02, 0, 0.3);
   }
   tras(g, M, o.cab.yF - o.cab.largo - 0.15, zb + 0.3, o.cab.ancho);
+  // Plataforma: chapa estriada sobre el bastidor (de la cabina a la popa), cofres laterales entre ejes, barra de
+  // pilotos y defensa trasera.
+  const yCab = o.cab.yF - o.cab.largo - 2.0;
+  const largo = yCab - o.yFin;
+  cajaP(g, M.pintura, o.cab.ancho - 0.1, largo, 0.1, 0, (yCab + o.yFin) / 2, zb + 0.3, 1.2, 0.2);
+  caja(g, M.acero, o.cab.ancho - 0.3, largo - 0.2, 0.012, 0, (yCab + o.yFin) / 2, zb + 0.4);
+  const traseros = o.ys.filter((y) => y < o.cab.yF - o.cab.largo).sort((a, b) => b - a);
+  const libre = traseros.length ? traseros[0] + o.R + 0.3 : yCab;
+  if (yCab - libre > 0.6) for (const s of [-1, 1]) {
+    cajaP(g, M.pintura, 0.4, yCab - libre - 0.1, 0.5, s * (o.cab.ancho / 2 - 0.25), (yCab + libre) / 2, zb - 0.2, 1.0, 0.12);
+    for (const k of [0.3, 0.7]) caja(g, M.acero, 0.02, 0.12, 0.04, s * (o.cab.ancho / 2 - 0.04), libre + (yCab - libre) * k, zb + 0.15);
+  }
+  cajaP(g, M.pavon, o.cab.ancho - 0.2, 0.12, 0.16, 0, o.yFin - 0.02, zb - 0.1, 0, 0.2);
+  pilotos(g, M, o.cab.ancho / 2 - 0.25, o.yFin - 0.04, zb + 0.06);
   return zb;
 };
 
@@ -1584,7 +1677,7 @@ const chunmoo = (pais: string) => {
   const R = 0.6;
   const zb = camionLanzador(g, M, 'chunmoo', {ys: [4.4, 3.0, -1.1, -2.5], R, ar: 0.46, via: 1.08, yFin: -4.3,
     cab: {yF: 5.55, largo: 2.5, ancho: 2.75, z0: 1.3, alto: 1.75, hMorro: 0.95, ret: 0.25, incl: 0.45, blindada: true, filas: 2}});
-  const cu = cunaLanzador(g, M, -1.2, zb + 0.32, 2.2);
+  const cu = cunaLanzador(g, M, -1.9, zb + 0.32, 2.2);
   for (const s of [-1, 1]) contenedor(cu, M, {filas: 2, cols: 3, cal: 0.239, largo: 4.6, x: s * 0.6, y: -1.4, z: 0, tapas: '#3B3E33'});
   for (const s of [-1, 1]) {
     gato(g, M, s * 1.2, -3.9, zb + 0.2);
@@ -1604,7 +1697,7 @@ const homarK = (pais: string) => {
   const R = 0.62;
   const zb = camionLanzador(g, M, 'homark', {ys: [4.5, 3.05, -1.15, -2.55], R, ar: 0.46, via: 1.0, yFin: -4.4,
     cab: {yF: 5.65, largo: 2.45, ancho: 2.5, z0: 1.35, alto: 1.85, hMorro: 1.05, ret: 0.15, incl: 0.25, blindada: true, filas: 1}});
-  const cu = cunaLanzador(g, M, -1.25, zb + 0.32, 2.1);
+  const cu = cunaLanzador(g, M, -2.0, zb + 0.32, 2.1);
   for (const s of [-1, 1]) contenedor(cu, M, {filas: 2, cols: 3, cal: 0.239, largo: 4.6, x: s * 0.6, y: -1.4, z: 0, tapas: '#3B3E33'});
   for (const s of [-1, 1]) {
     gato(g, M, s * 1.15, -4.0, zb + 0.2);
@@ -1624,7 +1717,7 @@ const pinaka = (pais: string) => {
   const R = 0.62;
   const zb = camionLanzador(g, M, 'pinaka', {ys: [4.7, 3.3, -0.9, -2.3], R, ar: 0.46, via: 1.05, yFin: -4.6,
     cab: {yF: 5.85, largo: 2.25, ancho: 2.5, z0: 1.3, alto: 1.7, hMorro: 0.85, ret: 0.2, incl: 0.32}});
-  const cu = cunaLanzador(g, M, -1.1, zb + 0.32, 2.1);
+  const cu = cunaLanzador(g, M, -2.0, zb + 0.32, 2.1);
   for (const s of [-1, 1]) contenedor(cu, M, {filas: 2, cols: 3, cal: 0.214, largo: 5.0, x: s * 0.55, y: -1.6, z: 0, tapas: '#5B5F49'});
   for (const s of [-1, 1]) for (const y of [-4.2, 1.2]) gato(g, M, s * 1.2, y, zb + 0.2);
   for (const s of [-1, 1]) marca(g, pais, numero('pinaka', pais), s, s * 1.265, 4.45, 2.1, 0.2);
@@ -1642,7 +1735,7 @@ const astros = (pais: string) => {
   const R = 0.62;
   const zb = camionLanzador(g, M, 'astros', {ys: [3.35, -1.15, -2.55], R, ar: 0.46, via: 1.05, yFin: -3.9,
     cab: {yF: 4.45, largo: 2.3, ancho: 2.5, z0: 1.3, alto: 1.75, hMorro: 0.9, ret: 0.25, incl: 0.35, blindada: true}});
-  const cu = cunaLanzador(g, M, -1.3, zb + 0.32, 2.2);
+  const cu = cunaLanzador(g, M, -2.0, zb + 0.32, 2.2);
   contenedor(cu, M, {filas: 4, cols: 8, cal: 0.127, largo: 3.9, y: -1.2, z: 0, tapas: '#43463A'});
   for (const s of [-1, 1]) {
     gato(g, M, s * 1.15, -3.55, zb + 0.2);
@@ -1662,7 +1755,7 @@ const phl16 = (pais: string) => {
   const R = 0.63;
   const zb = camionLanzador(g, M, 'phl16', {ys: [4.85, 3.4, -0.95, -2.35], R, ar: 0.48, via: 1.12, yFin: -4.7,
     cab: {yF: 6.05, largo: 2.75, ancho: 2.95, z0: 1.3, alto: 1.8, hMorro: 0.95, ret: 0.3, incl: 0.5, blindada: true, filas: 2}});
-  const cu = cunaLanzador(g, M, -1.2, zb + 0.32, 2.3);
+  const cu = cunaLanzador(g, M, -1.8, zb + 0.32, 2.3);
   for (const s of [-1, 1]) contenedor(cu, M, {filas: 2, cols: 2, cal: 0.37, largo: 5.4, x: s * 0.63, y: -1.7, z: 0, tapas: '#3E4733'});
   for (const s of [-1, 1]) for (const y of [-4.3, 1.2]) gato(g, M, s * 1.25, y, zb + 0.2);
   for (const s of [-1, 1]) marca(g, pais, numero('phl16', pais), s, s * 1.49, 4.6, 2.1, 0.2);
@@ -1680,16 +1773,24 @@ const kn25 = (pais: string) => {
   const R = 0.62;
   const zb = camionLanzador(g, M, 'kn25', {ys: [4.8, 3.4, -1.0, -2.4], R, ar: 0.46, via: 1.05, yFin: -4.6,
     cab: {yF: 5.95, largo: 2.3, ancho: 2.5, z0: 1.3, alto: 1.65, hMorro: 0.9, ret: 0.3, incl: 0.4}});
-  const cu = cunaLanzador(g, M, -1.1, zb + 0.32, 2.1, 0.04);
+  const cu = cunaLanzador(g, M, -0.95, zb + 0.32, 2.1, 0.04);
   // Cuatro tubos de 600 mm sueltos, con zunchos y tapas.
   const r = 0.33;
   for (const s of [-1, 1]) for (const f of [0, 1]) {
     const x = s * 0.36;
     const z = r + f * (2 * r + 0.04);
     poner(cu, tuboY('tp-kn25', [[0, r * 0.9], [0.05, r], [6.9, r], [6.95, r * 0.9]], 18), M.liso, x, -2.3, z);
-    poner(cu, cilY(r * 0.9, 0.02, 18), M.pavon, x, 4.66, z);
+    // Boca (atrás en marcha): ánima oscura y aro; culata (hacia la cabina): tapa abombada; zunchos y cables.
+    poner(cu, memo(`tp-anima${r}`, () => mergeAnima(r)), mat('tp-anima', () => new THREE.MeshStandardMaterial({color: '#0B0B0A', roughness: 1})),
+      x, 4.66, z);
+    poner(cu, memo('tp-aro-kn25', () => new THREE.TorusGeometry(r * 0.98, 0.03, 6, 20).rotateX(Math.PI / 2)), M.acero, x, 4.66, z);
+    poner(cu, memo('tp-domo-kn25', () => new THREE.SphereGeometry(r * 0.9, 16, 5, 0, Math.PI * 2, 0, Math.PI / 2).rotateX(Math.PI).scale(1, 0.4, 1)),
+      M.pavon, x, -2.31, z);
     for (const k of [0.4, 2.8, 5.6]) poner(cu, cilY(r * 1.05, 0.12, 18), M.pavon, x, -2.3 + k, z);
+    barra(cu, M.negro, V(x + s * r * 1.02, -2.0, z), V(x + s * r * 1.02, 4.3, z), 0.016, 5);
   }
+  repetir(cu, memo('tp-cancamo', () => new THREE.TorusGeometry(0.05, 0.016, 6, 10).rotateY(Math.PI / 2)), M.acero,
+    [-1, 1].flatMap((sx) => [-1.5, 3.8].map((y) => [sx * 0.36, y, 4 * r + 0.08])));
   for (const s of [-1, 1]) for (const y of [-4.2, 1.2]) gato(g, M, s * 1.2, y, zb + 0.2);
   for (const s of [-1, 1]) marca(g, pais, numero('kn25', pais), s, s * 1.265, 4.6, 2.0, 0.2);
   return normalizar(g, {tipo: 'lanzador', ruedas: true});

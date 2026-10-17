@@ -27,6 +27,7 @@ import {ARMAS_BUQUES} from './armas-buques';
 import {ARMAS_NAVALES_PAISES} from './armas-navales-paises';
 import {ARMAS_AVIONES_ORIENTE} from './armas-aviones-oriente';
 import {ARMAS_AVIONES_OCCIDENTE} from './armas-aviones-occidente';
+import {ARMAS_AEREO_DEFENSA} from './armas-aereo-defensa';
 import {MONUMENTOS_AA} from './monumentos-asia-africa';
 import {MONUMENTOS_AE} from './monumentos-america-europa';
 import {ALTURA_CIVIL_CIUDAD, CIVILES_CIUDAD, NOMBRES_CIVIL_CIUDAD, TAMANO_CIVIL_CIUDAD} from './modelos-civiles-ciudad';
@@ -230,7 +231,7 @@ export const PAIS_CIUDAD: Record<string, string> = {
 export const SINONIMOS_LEGADO: Record<string, string> = {
   soldado: '', infante: '', tanques: 'tanque', blindado: 'tanque', flota: 'barco', buque: 'barco', armada: 'barco',
   portaaviones: 'portaaviones', destructor: 'destructor', granelero: 'granelero', mercante: 'granelero', fragata: 'barco', avion: 'avion', caza: 'avion', aviacion: 'avion',
-  misiles: 'misil', drones: 'dron', cuadricoptero: 'dron', bayraktar: 'dron-ala', reaper: 'dron-ala',
+  misiles: 'misil', drones: 'dron', cuadricoptero: 'dron', bayraktar: 'bayraktar-tb2', reaper: 'dron-ala',
   kamikaze: 'shahed', geran: 'shahed', 'shahed-136': 'shahed', submarinos: 'submarino', helicoptero: 'helicoptero',
   tanquero: 'petrolero', petroleros: 'petrolero', carguero: 'granelero', graneleros: 'granelero',
   contenedores: 'portacontenedores', portacontenedores: 'portacontenedores',
@@ -359,6 +360,34 @@ export const SINONIMOS: Record<string, string[]> = {
   kaan: ['tf kaan', 'tf-x', 'caza turco'], 'f-2': ['mitsubishi f-2', 'f2'], 'b-2': ['b2', 'spirit', 'bombardero furtivo'],
   'f-35': ['f-35', 'f35', 'f-35a', 'f-35i', 'adir', 'f-35 adir', 'f-35i adir', 'lightning ii', 'lightning 2', 'jsf'],
   'b-21': ['b21', 'raider'], 'kc-46': ['kc46', 'pegasus', 'avion cisterna', 'tanker aircraft'], 'e-7': ['e7', 'wedgetail', 'awacs'],
+  // Helicópteros, drones y defensa antiaérea (src/armas-aereo-defensa.ts)
+  'ah-64e': ['apache', 'ah-64', 'ah64', 'apache guardian', 'ah-64d', 'longbow', 'saraf', 'אפאצ\'י', 'アパッチ', '아파치'],
+  'ka-52': ['ka52', 'alligator', 'aligator', 'hokum', 'hokum-b', 'Ка-52', 'аллигатор'],
+  'mi-28nm': ['mi-28', 'mi28', 'mi-28n', 'havoc', 'cazador nocturno', 'night hunter', 'Ми-28', 'Ми-28НМ', 'ночной охотник'],
+  'mi-17': ['mi-8', 'mi8', 'mi17', 'mi-171', 'mi-171sh', 'hip', 'Ми-8', 'Ми-17', 'Ми-171'],
+  'z-10': ['z10', 'zhi-10', 'thunderbolt', '直-10', '直10'], 'z-20': ['z20', 'zhi-20', '直-20', '直20', 'black hawk chino'],
+  'uh-60': ['uh60', 'black hawk', 'blackhawk', 'halcon negro', 's-70', 'uh-60m', 'mh-60', 'yanshuf', 't-70'],
+  'ch-47': ['ch47', 'chinook', 'ch-47f', 'mh-47'], t129: ['t-129', 'atak', 't129 atak', 'mangusta'],
+  tiger: ['tigre', 'eurocopter tiger', 'tigre had', 'tiger had', 'tiger uht', 'tiger arh', 'ec665'],
+  'lch-prachand': ['lch', 'prachand', 'light combat helicopter', 'प्रचंड'],
+  'bayraktar-tb2': ['tb2', 'bayraktar', 'bayraktar tb-2', 'байрактар'], akinci: ['akıncı', 'bayraktar akinci', 'bayraktar akıncı'],
+  'wing-loong-2': ['wing loong', 'wing loong ii', 'wing loong 2', 'pterodactyl', 'gj-2', '翼龙', '翼龙-2', '翼龍'],
+  'ch-4': ['ch4', 'caihong-4', 'caihong 4', 'rainbow 4', '彩虹-4', '彩虹4'],
+  'mohajer-6': ['mohajer', 'mohajer 6', 'mohajer6', 'مهاجر ۶', 'مهاجر-۶', 'مهاجر 6'],
+  'orlan-10': ['orlan', 'orlan10', 'Орлан-10', 'орлан'], lancet: ['lancet-3', 'lancet 3', 'zala lancet', 'Ланцет', 'ланцет-3', 'municion merodeadora rusa'],
+  'heron-tp': ['heron', 'eitan', 'heron tp', 'איתן', 'הרון'], 'hermes-900': ['hermes', 'hermes 900', 'kochav', 'כוכב', 'הרמס 900'],
+  'switchblade-600': ['switchblade', 'switchblade 600', 'loitering munition', 'municion merodeadora'],
+  'sea-baby': ['sea baby', 'seababy', 'dron naval', 'naval drone', 'dron naval ucraniano', 'magura', 'Морський малюк'],
+  'pantsir-s1': ['pantsir', 'pantsir s1', 'pantsir-s', 'sa-22', 'greyhound', 'Панцирь', 'Панцирь-С1'],
+  'tor-m2': ['tor', 'tor m2', 'tor-m1', 'sa-15', 'gauntlet', 'Тор', 'Тор-М2'],
+  'buk-m2': ['buk', 'buk-m3', 'buk m2', 'buk-m1', 'sa-11', 'sa-17', 'grizzly', 'Бук', 'Бук-М2', 'Бук-М3'],
+  nasams: ['nasams 2', 'nasams-3', 'national advanced surface-to-air missile system'],
+  'iris-t-slm': ['iris-t', 'iris t', 'iris-t sl', 'iris t slm'], 'samp-t': ['samp/t', 'sampt', 'mamba', 'aster 30', 'samp t'],
+  'davids-sling': ["david's sling", 'davids sling', 'honda de david', 'stunner', 'kela david', 'קלע דוד'],
+  'bavar-373': ['bavar', 'bavar 373', 'باور ۳۷۳', 'باور-۳۷۳', 'باور 373'], 'khordad-15': ['khordad', 'khordad 15', '3rd khordad', 'خرداد ۱۵', 'خرداد-۱۵', 'خرداد 15'],
+  'km-sam': ['cheongung', 'm-sam', 'km sam', 'chunkung', 'cheolmae', '천궁', '천궁-2'],
+  'sky-bow-3': ['sky bow', 'tien kung', 'tien kung iii', 'tk-3', 'tk-iii', 'tiangong', '天弓', '天弓三型'],
+  akash: ['akash ng', 'आकाश'], 'hq-22': ['hq22', 'hongqi-22', 'fk-3', '红旗-22', '紅旗-22'],
   // Genéricas (pierden ante una pieza de país con el mismo nombre)
   portaaviones: ['nimitz', 'gerald ford', 'ford', 'carrier', 'aircraft carrier'], destructor: ['arleigh burke', 'burke', 'ddg-51', 'destroyer'],
   barco: ['buque', 'buque de guerra', 'warship', 'fragata'], submarino: ['virginia', 'clase virginia', 'submarine'],
@@ -399,6 +428,7 @@ const FAMILIAS = (): Pieza3d[][] => [
   armas(ARMAS_NAVALES_PAISES, 'Buques y submarinos por país'),
   armas(ARMAS_AVIONES_ORIENTE, 'Aviones de Rusia, China y Asia'),
   armas(ARMAS_AVIONES_OCCIDENTE, 'Aviones de EE. UU., Europa y aliados'),
+  armas(ARMAS_AEREO_DEFENSA, 'Helicópteros, drones y defensa antiaérea'),
   monumentos(MONUMENTOS_AA, 'Monumentos de Asia, Oriente Medio, África y Oceanía'),
   monumentos(MONUMENTOS_AE, 'Monumentos de América y Europa'),
   civiles(CIVILES_CIUDAD, 'Ciudad, tecnología y espacio', {nombres: NOMBRES_CIVIL_CIUDAD, tamanos: TAMANO_CIVIL_CIUDAD, alturas: ALTURA_CIVIL_CIUDAD, tipo: 'ciudad'}),

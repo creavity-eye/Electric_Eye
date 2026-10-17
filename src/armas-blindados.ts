@@ -769,9 +769,17 @@ const tren = (g: THREE.Object3D, M: Mats, cfg: Rodaje) => {
   const rec = recorrido(circ);
   const n = Math.round(rec.total / paso);
   const p = rec.total / n;
+  // Caras que nunca se ven (las testas de cada teja, pegadas a la vecina, y el fondo de la guía, apoyado en la teja)
+  // fuera: 8 triángulos por teja en vez de 12 y 10 por guía en vez de 12, con el mismo aspecto y las mismas UV.
+  const sinCaras = (geo: THREE.BoxGeometry, quitar: number[]) => {
+    const idx = Array.from(geo.index!.array);
+    geo.setIndex(idx.filter((_, i) => !quitar.includes(Math.floor(i / 6))));
+    geo.clearGroups();
+    return geo;
+  };
   const teja = memo(`teja${A}|${p}|${grosor}`, () => {
     // Placa con tacos y conectores pintados; la guía central, solo en una de cada dos tejas (ver abajo).
-    return new THREE.BoxGeometry(A, p * 0.96, grosor);
+    return sinCaras(new THREE.BoxGeometry(A, p * 0.96, grosor), [2, 3]);
   });
   const mTeja = mat('teja', () => new THREE.MeshStandardMaterial({map: texTeja(), roughness: 0.8, metalness: 0.45, vertexColors: true}));
   const huecoGuia = A * 0.14;
@@ -784,7 +792,7 @@ const tren = (g: THREE.Object3D, M: Mats, cfg: Rodaje) => {
       tejas.push([x, y, z, 0, ang]);
     }
     repetir(g, teja, mTeja, tejas);
-    repetir(g, memo(`guia${A}|${grosor}`, () => new THREE.BoxGeometry(A * 0.09, p * 0.5, grosor * 1.2).translate(0, 0, grosor)), mTeja,
+    repetir(g, memo(`guia${A}|${grosor}`, () => sinCaras(new THREE.BoxGeometry(A * 0.09, p * 0.5, grosor * 1.2), [5]).translate(0, 0, grosor)), mTeja,
       tejas.filter((_, i) => i % 2 === 0));
     // Ruedas de rodaje: dos platos por estación (o uno), banda de goma, plato y tapacubos (instancias por radio).
     const xs = doble ? [x - s * (huecoGuia / 2 + aR / 2), x + s * (huecoGuia / 2 + aR / 2)] : [x];

@@ -108,6 +108,11 @@ if (vista === 'catalogo') {
   const gm = (z: number) => ({esc: misil, giro: Math.PI / 2 + 0.5, z});
   fila(['yars-tel', 'shaheen-3-tel', 'agni-5-tel', 'hyunmoo-5-tel', 'dark-eagle-tel'], 5.3, -6.0, 6.0, g);
   fila(['minuteman-3-silo', 'df-17-tel', 'kn-23-tel', 'neptune-lanzador', 'hsiung-feng-3-lanzador', 'tayfun-tel'], 2.35, -6.5, 6.5, g);
+  // El silo (22 × 15 m de recinto) a menor escala y algo atrás: su rótulo no debe montarse en la fila de misiles.
+  const silo = sitios.find((s) => s.clave === 'minuteman-3-silo')!;
+  silo.esc = 1.25;
+  silo.y += 0.45;
+  silo.x += 0.3;
   fila(['sarmat', 'df-5c', 'yars', 'minuteman-3', 'sentinel', 'shaheen-3', 'sejjil', 'agni-5', 'hyunmoo-5'], -0.2, -6.8, 6.8, gm(0.2));
   fila(['jericho-3', 'emad', 'khorramshahr-4', 'fattah-1', 'df-17', 'dark-eagle', 'zircon', 'yj-21', 'type-12-mejorado'], -1.75, -6.8, 6.8, gm(0.16));
   fila(['prithvi-2', 'kn-23', 'paveh', 'kh-101', 'tayfun', 'sm-6', 'babur', 'hsiung-feng-3'], -3.2, -6.4, 6.4, gm(0.13));

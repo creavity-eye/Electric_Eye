@@ -481,6 +481,11 @@ export type OpcionesEstilo = {
   ciudadAspecto?: string;
   /** Árboles 3D en parques y avenidas de la ciudad 3D (src/arboles3d.ts; por defecto, sí). */
   arboles3d?: boolean;
+  /**
+   * Vida de calle de la ciudad 3D a escala de calle (src/ciudad-vida3d.ts; por defecto, sí): tráfico que se mueve con el
+   * tiempo del vídeo, calzada con marcas y pasos de cebra, agua con reflejos, barcos, farolas, peatones y suelo texturado.
+   */
+  vida3d?: boolean;
   /** Monumentos 3D sobre la ciudad (por defecto, sí, los que tengan modelo). */
   hitos3d?: boolean;
   /** Monumentos que no se ponen (claves de src/hitos3d.ts, p. ej. ['torre-eiffel']): queda el edificio de OSM. */
