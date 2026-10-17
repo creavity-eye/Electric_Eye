@@ -245,5 +245,100 @@
   "momento": 20,
   "fuentes": "Natural Earth · Fronteras: historical-basemaps (1994) · Referéndum de Ucrania: Comisión Electoral Central (1991) · Golpe de agosto: 19–21-8-1991: Office of the Historian (history.state.gov) · Reconocimiento soviético de la independencia báltica: 6-9-1991: Office of the Historian · Referéndum de Ucrania: 1-12-1991, ≈ 90 % sí: Comisión Electoral Central de Ucrania · Acuerdos de Belavezha: 8-12-1991: Texto del acuerdo (Rusia, Ucrania, Bielorrusia) · Protocolo de Alma-Ata: 21-12-1991, once repúblicas: Texto del protocolo · Disolución de la URSS: 26-12-1991: Declaración 142-N del Sóviet de las Repúblicas",
   "avisos": "Fronteras de 1994 de historical-basemaps como fronteras de las repúblicas soviéticas de 1991: coinciden a escala mundial; bordes aproximados. · «≈ 90 %» del referéndum ucraniano del 1-12-1991: confirmar la cifra exacta (≈ 90,3 %) con la Comisión Electoral Central antes de publicar. · Las repúblicas se pintan «independientes» en el plano en que se cuenta su paso, no en la fecha exacta de su declaración (casi todas la declararon entre agosto y diciembre de 1991). · Coordenadas de Belavezha (Viskuli) aproximadas."
+ },
+ {
+  "id": "bloqueo-taiwan",
+  "numero": 14,
+  "titulo": "Bloqueo de Taiwán",
+  "subtitulo": "Cómo se cerraría la isla, pieza a pieza",
+  "tesis": "Un bloqueo de Taiwán no empezaría con una invasión, sino con un cerco de misiles, buques y aviones al que la isla respondería con su defensa antiaérea, sus cazas y sus submarinos.",
+  "duracion": 41,
+  "miniatura": {
+   "h": "escenarios/mini/bloqueo-taiwan-h.jpg",
+   "v": "escenarios/mini/bloqueo-taiwan-v.jpg"
+  },
+  "proyectos": {
+   "h": "escenarios/bloqueo-taiwan.16x9.json",
+   "v": "escenarios/bloqueo-taiwan.9x16.json"
+  },
+  "momento": 14.5,
+  "fuentes": "Natural Earth · Piezas y posiciones: esquema (no son despliegues reales) · Rutas: P. Benden (CC BY 4.0) · Fujian (Type 003) en servicio en noviembre de 2025: Ministerio de Defensa de China / prensa internacional · DF-17 en servicio desde 2020: Departamento de Defensa de EE. UU., China Military Power Report · F-16V de Taiwán: base de Chiayi: Ministerio de Defensa Nacional de Taiwán · Hai Kun: pruebas de mar iniciadas en 2025: CSBC / Ministerio de Defensa Nacional de Taiwán",
+  "avisos": "Hipótesis, no una crónica: no hay ningún bloqueo en curso. Las piezas están donde ilustran el papel de cada una; el EPL y las Fuerzas Armadas de Taiwán no publican sus despliegues. · Lanzadores DF-17: posición esquemática en la costa de Fujian (el DF-17 está en servicio desde 2020 según el Departamento de Defensa de EE. UU.; las bases exactas no son públicas). · Fujian (Type 003): portaaviones entregado en noviembre de 2025 con base en Sanya; su presencia al este de Taiwán es ilustrativa. · Hai Kun: primer submarino taiwanés de construcción propia, en pruebas de mar desde 2025 y sin entrega confirmada a la Armada; posición ilustrativa en el sur. · Sky Bow III (Tien Kung III): baterías en posiciones esquemáticas (las reales no son públicas). F-16V: base de Chiayi. · Trayectorias de los J-20 y los F-16V, y zonas del cerco: esquemáticas. · «≈ 130 km»: anchura del estrecho en su punto más estrecho (la galería mide 133 km entre Pingtan y Hsinchu). «≈ 880 km de costa»: perímetro del polígono simplificado de Natural Earth; la costa real es mayor."
+ },
+ {
+  "id": "ormuz-flota",
+  "numero": 15,
+  "titulo": "Ormuz",
+  "subtitulo": "La flota, los drones y el paso del petróleo",
+  "tesis": "Por el estrecho de Ormuz pasa en torno a una quinta parte del petróleo que consume el mundo, y Irán lo vigila con lanchas, drones y misiles frente a las flotas de EE. UU.",
+  "duracion": 41,
+  "miniatura": {
+   "h": "escenarios/mini/ormuz-flota-h.jpg",
+   "v": "escenarios/mini/ormuz-flota-v.jpg"
+  },
+  "proyectos": {
+   "h": "escenarios/ormuz-flota.16x9.json",
+   "v": "escenarios/ormuz-flota.9x16.json"
+  },
+  "momento": 14,
+  "fuentes": "Natural Earth · Petróleo: EIA (2024) · Piezas y posiciones: esquema · Ormuz ≈ 20 % del consumo mundial de petróleo (2024), 33 km en el punto más estrecho: U.S. Energy Information Administration · Quinta Flota de EE. UU. con base en Baréin: U.S. Naval Forces Central Command",
+  "avisos": "Ancho del paso: unos 33 km (21 millas) en su punto más estrecho según la EIA; las rutas de tráfico son dos carriles de unos 3 km. · EIA: unos 20 millones de barriles diarios por Ormuz en 2024, en torno a una quinta parte del consumo mundial de líquidos petrolíferos. · Posición del enjambre del CGRI, de los lanzadores y de la flota de EE. UU.: ilustrativa. Ni Irán ni EE. UU. publican despliegues en tiempo real. · Un portaaviones clase Ford en el mar Arábigo es hipotético: los despliegues cambian; confirmar antes de publicar. · Alcance de Shahed y Kheibar Shekan: no se dibuja ningún radio porque no hay una cifra pública fiable."
+ },
+ {
+  "id": "frente-ucrania",
+  "numero": 16,
+  "titulo": "El frente de Ucrania",
+  "subtitulo": "Carros, artillería y drones en el Donbás",
+  "tesis": "En el Donbás, a octubre de 2026, el frente se sostiene con carros y artillería occidentales de un lado, y con carros rusos, lanzacohetes y drones merodeadores del otro.",
+  "duracion": 35,
+  "miniatura": {
+   "h": "escenarios/mini/frente-ucrania-h.jpg",
+   "v": "escenarios/mini/frente-ucrania-v.jpg"
+  },
+  "proyectos": {
+   "h": "escenarios/frente-ucrania.16x9.json",
+   "v": "escenarios/frente-ucrania.9x16.json"
+  },
+  "momento": 9,
+  "fuentes": "Natural Earth · Frente: DeepStateMap (13-10-2026) · Piezas y posiciones: esquema · Territorio ocupado: 13-10-2026: DeepStateMap vía cyterat/deepstate-map-data (GPL-3.0) · HIMARS, Bradley, Bohdana y Leopard 2 en servicio en Ucrania: Oryx / Ministerio de Defensa de Ucrania · T-90M, TOS-1A, Iskander-M y Lancet en uso por Rusia: Oryx / Ministerio de Defensa de Rusia",
+  "avisos": "Línea de frente y territorio ocupado: DeepStateMap (13-10-2026), uso informativo. · Posiciones de carros, artillería y lanzadores: esquemáticas (a unos 9–22 km de la línea); no son despliegues reales. · Leopard 2: Ucrania opera Leopard 2A4, 2A5 y 2A6; la pieza 3D del catálogo es la 2A7, de la misma familia. HIMARS, Bradley y Bohdana: en servicio en Ucrania. · T-90M, TOS-1A, Iskander-M y Lancet: en servicio en Rusia y usados en la guerra; trayectorias de los Lancet y alcance de los Iskander, esquemáticos. · Estado de la guerra: la línea del 13-10-2026 indica combates activos; revisar la locución en presente antes de publicar. · Longitud del frente: ≈ 1 300 km, medida sobre la línea de DeepStateMap del 13-10-2026 (el archivo da 1 292 km); varía cada día."
+ },
+ {
+  "id": "corea-fuego",
+  "numero": 17,
+  "titulo": "Corea",
+  "subtitulo": "Misiles al norte, carros y artillería al sur",
+  "tesis": "A unos 40 km de la frontera está Seúl: el Norte la amenaza con misiles balísticos y el Sur responde con carros, artillería y defensa antiaérea propios.",
+  "duracion": 35,
+  "miniatura": {
+   "h": "escenarios/mini/corea-fuego-h.jpg",
+   "v": "escenarios/mini/corea-fuego-v.jpg"
+  },
+  "proyectos": {
+   "h": "escenarios/corea-fuego.16x9.json",
+   "v": "escenarios/corea-fuego.9x16.json"
+  },
+  "momento": 9,
+  "fuentes": "Natural Earth · Piezas y posiciones: esquema (no son despliegues reales) · Hwasong-18: primer lanzamiento, 13-4-2023: Prensa internacional / Estado Mayor Conjunto de Corea del Sur · K2 Black Panther, K9 Thunder y KM-SAM en servicio en Corea del Sur: Ministerio de Defensa de Corea del Sur / IISS Military Balance · Distancias Seúl–frontera y Seúl–Pionyang: Medido sobre Natural Earth (public/data/paises-50m.geojson)",
+  "avisos": "Hipótesis ilustrativa, no una crónica: ni el Ejército Popular de Corea ni el de la República de Corea publican sus despliegues. Todas las posiciones son esquemáticas. · KN-23 y Hwasong-18: misiles balísticos norcoreanos probados en vuelo (el Hwasong-18, de combustible sólido, el 13-4-2023 según prensa internacional); las plataformas aparecen en las cercanías de Pionyang como esquema. · K2, K9 y KM-SAM Cheongung: en servicio en el ejército surcoreano; se colocan junto a la frontera y Seúl solo como ilustración. · «≈ 38 km» de Seúl a la frontera y «≈ 194 km» de Seúl a Pionyang: medidos sobre Natural Earth (polígonos simplificados); la frontera es la línea de demarcación militar, no una línea recta. · «Frontera más vigilada de Asia» (título): afirmación editorial; confirmar o reformular antes de publicar."
+ },
+ {
+  "id": "mar-china-meridional",
+  "numero": 18,
+  "titulo": "Mar de China Meridional",
+  "subtitulo": "Arrecifes, bases y buques en disputa",
+  "tesis": "En el mar de China Meridional, China, Filipinas y Vietnam se disputan arrecifes y bancos a cientos de kilómetros de sus costas, con buques, aviones y misiles de cada bando alrededor.",
+  "duracion": 35,
+  "miniatura": {
+   "h": "escenarios/mini/mar-china-meridional-h.jpg",
+   "v": "escenarios/mini/mar-china-meridional-v.jpg"
+  },
+  "proyectos": {
+   "h": "escenarios/mar-china-meridional.16x9.json",
+   "v": "escenarios/mar-china-meridional.9x16.json"
+  },
+  "momento": 20.5,
+  "fuentes": "Natural Earth · Piezas y posiciones: esquema (no son despliegues reales) · Laudo de arbitraje: 12-7-2016: Permanent Court of Arbitration (pca-cpa.org), caso 2013-19 · Bases chinas con pista en Fiery Cross, Subi y Mischief: AMTI (CSIS), Asia Maritime Transparency Initiative · BRP Sierra Madre varado en Segundo Thomas desde 1999: Gobierno de Filipinas / prensa internacional · Distancias entre arrecifes y costas: Medido sobre Natural Earth (public/data/paises-50m.geojson)",
+  "avisos": "Hipótesis ilustrativa, no una crónica: las posiciones de buques, aviones y misiles son esquemáticas (ninguna armada publica sus despliegues). Las coordenadas de los arrecifes son reales (±5 km). · Fiery Cross, Subi y Mischief: bases con pista construidas por China según la Iniciativa de Transparencia Marítima de Asia (AMTI, CSIS). · Segundo Thomas: el buque BRP Sierra Madre está varado allí desde 1999; no hay modelo 3D, por eso solo se marca el arrecife. · FA-50: caza en servicio en Filipinas; BrahMos: misil de crucero en servicio con la Infantería de Marina filipina desde 2024 (posición esquemática). · Gepard 3.9: fragatas de Vietnam; el destructor de EE. UU. es ilustrativo (patrullas de libertad de navegación, sin fecha ni lugar concretos). · «Unos tres millones y medio de km²» (locución): superficie del mar según la Organización Hidrográfica Internacional (≈ 3,5 millones); confirmar la cifra antes de publicar. · Laudo del 12-7-2016 (Tribunal Permanente de Arbitraje): China lo rechaza; el mapa no dibuja la línea de los nueve trazos porque no tiene un trazado oficial único. · «≈ 1 000 km», «≈ 200 km», «≈ 230 km» (Scarborough): medidos sobre Natural Earth (polígonos simplificados)."
  }
 ]

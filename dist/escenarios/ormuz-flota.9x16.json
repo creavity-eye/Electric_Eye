@@ -1,0 +1,744 @@
+{
+ "version": 1,
+ "esquema": 2,
+ "id": "esc-ormuz-flota-9x16",
+ "creado": "2026-10-14T03:00:00.000Z",
+ "nombre": "Ormuz · Vertical",
+ "ancho": 1080,
+ "alto": 1920,
+ "fps": 30,
+ "duracion": 41,
+ "estilo": "atlas",
+ "opciones": {
+  "relieve": true,
+  "terreno3d": false,
+  "exageracion": 1.4,
+  "globo": false,
+  "etiquetasPaises": true,
+  "soloHistoria": true,
+  "modelos3d": true,
+  "ciudades": true,
+  "rios": false,
+  "provincias": false,
+  "mares": true,
+  "colorearPaises": false,
+  "grano": 0,
+  "vineta": 0.45,
+  "desenfoque": 0.6,
+  "etalonaje": 0,
+  "idioma": "es",
+  "ocultarRotulos": [
+   "IRN",
+   "OMN"
+  ]
+ },
+ "fuente": "Natural Earth · EIA · Posiciones: esquema",
+ "preset": null,
+ "marca": null,
+ "camara": [
+  {
+   "id": "k0",
+   "t": 0,
+   "centro": [
+    55.8,
+    26.4
+   ],
+   "zoom": 4.8,
+   "rumbo": -10,
+   "inclinacion": 62,
+   "curva": "lineal",
+   "vuelo": false
+  },
+  {
+   "id": "k1",
+   "t": 5.99,
+   "centro": [
+    55.8,
+    26.4
+   ],
+   "zoom": 5.07,
+   "rumbo": -14.49,
+   "inclinacion": 62,
+   "curva": "lineal",
+   "vuelo": false
+  },
+  {
+   "id": "k2",
+   "t": 6,
+   "centro": [
+    56.4,
+    26.5
+   ],
+   "zoom": 6.5,
+   "rumbo": -20,
+   "inclinacion": 62,
+   "curva": "lineal",
+   "vuelo": false,
+   "corte": true
+  },
+  {
+   "id": "k3",
+   "t": 11.49,
+   "centro": [
+    56.4,
+    26.5
+   ],
+   "zoom": 6.665,
+   "rumbo": -17.25,
+   "inclinacion": 62,
+   "curva": "lineal",
+   "vuelo": false
+  },
+  {
+   "id": "k4",
+   "t": 11.5,
+   "centro": [
+    56,
+    26.5
+   ],
+   "zoom": 6.4,
+   "rumbo": 15,
+   "inclinacion": 62,
+   "curva": "lineal",
+   "vuelo": false,
+   "corte": true
+  },
+  {
+   "id": "k5",
+   "t": 16.99,
+   "centro": [
+    56.29945,
+    26.59982
+   ],
+   "zoom": 6.699,
+   "rumbo": 10.89,
+   "inclinacion": 62,
+   "curva": "lineal",
+   "vuelo": false
+  },
+  {
+   "id": "k6",
+   "t": 17,
+   "centro": [
+    56.9,
+    26.7
+   ],
+   "zoom": 6.2,
+   "rumbo": -15,
+   "inclinacion": 62,
+   "curva": "lineal",
+   "vuelo": false,
+   "corte": true
+  },
+  {
+   "id": "k7",
+   "t": 22.49,
+   "centro": [
+    56.9,
+    26.7
+   ],
+   "zoom": 6.448,
+   "rumbo": -19.11,
+   "inclinacion": 62,
+   "curva": "lineal",
+   "vuelo": false
+  },
+  {
+   "id": "k8",
+   "t": 22.5,
+   "centro": [
+    57.9,
+    25
+   ],
+   "zoom": 5.8,
+   "rumbo": 15,
+   "inclinacion": 62,
+   "curva": "lineal",
+   "vuelo": false,
+   "corte": true
+  },
+  {
+   "id": "k9",
+   "t": 28.49,
+   "centro": [
+    58.19842,
+    24.25467
+   ],
+   "zoom": 5.86,
+   "rumbo": 13.2,
+   "inclinacion": 62,
+   "curva": "lineal",
+   "vuelo": false
+  },
+  {
+   "id": "k10",
+   "t": 28.5,
+   "centro": [
+    55,
+    26.3
+   ],
+   "zoom": 5,
+   "rumbo": -10,
+   "inclinacion": 62,
+   "curva": "lineal",
+   "vuelo": false,
+   "corte": true
+  },
+  {
+   "id": "k11",
+   "t": 33.99,
+   "centro": [
+    55.99818,
+    26.39982
+   ],
+   "zoom": 5.299,
+   "rumbo": -14.11,
+   "inclinacion": 62,
+   "curva": "lineal",
+   "vuelo": false
+  },
+  {
+   "id": "k12",
+   "t": 34,
+   "centro": [
+    55.5,
+    25.8
+   ],
+   "zoom": 4.3,
+   "rumbo": 5,
+   "inclinacion": 62,
+   "curva": "lineal",
+   "vuelo": false,
+   "corte": true
+  },
+  {
+   "id": "k13",
+   "t": 40,
+   "centro": [
+    55.5,
+    25.8
+   ],
+   "zoom": 4,
+   "rumbo": 9.5,
+   "inclinacion": 62,
+   "curva": "lineal",
+   "vuelo": false
+  }
+ ],
+ "elementos": [
+  {
+   "id": "e0104",
+   "desde": 0.4,
+   "hasta": 4,
+   "oculto": false,
+   "tipo": "titulo",
+   "nombre": "Título",
+   "texto": "Ormuz",
+   "subtitulo": "",
+   "posicion": "arriba",
+   "fundido": 0.4
+  },
+  {
+   "id": "e0105",
+   "desde": 4.2,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "fecha",
+   "nombre": "Fecha 2026",
+   "texto": "2026",
+   "fundido": 0.4
+  },
+  {
+   "id": "e0106",
+   "desde": 1.2,
+   "hasta": 36,
+   "oculto": false,
+   "tipo": "leyenda",
+   "nombre": "Leyenda",
+   "fundido": 0.5
+  },
+  {
+   "id": "e0107",
+   "desde": 0.8,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "pais",
+   "nombre": "Irán",
+   "iso": "IRN",
+   "color": "#E29D64",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6,
+   "bando": "Irán (CGRI)"
+  },
+  {
+   "id": "e0108",
+   "desde": 1.4,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "pais",
+   "nombre": "Omán",
+   "iso": "OMN",
+   "color": "#9A9084",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6,
+   "bando": "Estados del Golfo"
+  },
+  {
+   "id": "e0109",
+   "desde": 1.6,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "pais",
+   "nombre": "Emiratos Árabes Unidos",
+   "iso": "ARE",
+   "color": "#9A9084",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6,
+   "bando": "Estados del Golfo"
+  },
+  {
+   "id": "e010a",
+   "desde": 1.8,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "pais",
+   "nombre": "Arabia Saudita",
+   "iso": "SAU",
+   "color": "#9A9084",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6,
+   "bando": "Estados del Golfo"
+  },
+  {
+   "id": "e010b",
+   "desde": 2,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "pais",
+   "nombre": "Catar",
+   "iso": "QAT",
+   "color": "#9A9084",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6,
+   "bando": "Estados del Golfo"
+  },
+  {
+   "id": "e010c",
+   "desde": 2.2,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "pais",
+   "nombre": "Baréin",
+   "iso": "BHR",
+   "color": "#9A9084",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6,
+   "bando": "Estados del Golfo"
+  },
+  {
+   "id": "e010d",
+   "desde": 2.4,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "pais",
+   "nombre": "Kuwait",
+   "iso": "KWT",
+   "color": "#9A9084",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6,
+   "bando": "Estados del Golfo"
+  },
+  {
+   "id": "e010e",
+   "desde": 6.4,
+   "hasta": 36,
+   "oculto": false,
+   "tipo": "trafico",
+   "nombre": "Tráfico",
+   "puntos": [
+    [
+     51.8,
+     27
+    ],
+    [
+     54.6,
+     26.3
+    ],
+    [
+     55.6,
+     26.2
+    ],
+    [
+     56.3,
+     26.6
+    ],
+    [
+     56.75,
+     26.35
+    ],
+    [
+     57.3,
+     25.6
+    ],
+    [
+     58.6,
+     24.8
+    ]
+   ],
+   "barcos": 12,
+   "vuelta": 24,
+   "sentido": "ambos",
+   "color": "#2E6F8E",
+   "anchoKm": 14,
+   "modelo": "petrolero",
+   "tamano": 0.45,
+   "carril": true,
+   "fundido": 0.8
+  },
+  {
+   "id": "e010f",
+   "desde": 6.8,
+   "hasta": 11.5,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Ormuz",
+   "en": [
+    57.1,
+    25.95
+   ],
+   "texto": "Ormuz",
+   "tamano": 13,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": true,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e010g",
+   "desde": 7.4,
+   "hasta": 11.2,
+   "oculto": false,
+   "tipo": "cifra",
+   "nombre": "del petróleo mundial (EIA)",
+   "valor": 20,
+   "prefijo": "≈ ",
+   "sufijo": " %",
+   "etiqueta": "del petróleo mundial (EIA)",
+   "decimales": 0,
+   "posicion": "centro",
+   "crece": 1.5,
+   "color": "#DD2736",
+   "fundido": 0.4
+  },
+  {
+   "id": "e010h",
+   "desde": 12,
+   "hasta": 17.2,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Enjambre de lanchas rápidas del CGRI",
+   "en": [
+    56.45,
+    26.62
+   ],
+   "texto": "",
+   "color": "#E29D64",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "enjambre-irgc",
+   "fondo": "color",
+   "tamano": 2.4,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 300,
+   "bandera": "IRN",
+   "pais": "IRN"
+  },
+  {
+   "id": "e010i",
+   "desde": 12.6,
+   "hasta": 17.2,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Qeshm",
+   "en": [
+    55.7,
+    27
+   ],
+   "texto": "Qeshm",
+   "tamano": 11,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e010j",
+   "desde": 12.8,
+   "hasta": 17.2,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "CGRI",
+   "en": [
+    56.85,
+    26.2
+   ],
+   "texto": "CGRI",
+   "tamano": 11,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e010k",
+   "desde": 17.8,
+   "hasta": 22.5,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Kheibar Shekan (lanzador)",
+   "en": [
+    56.35,
+    27.35
+   ],
+   "texto": "",
+   "color": "#E29D64",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "kheibar-shekan-tel",
+   "fondo": "color",
+   "tamano": 1.95,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 180,
+   "bandera": "IRN",
+   "pais": "IRN"
+  },
+  {
+   "id": "e010l",
+   "desde": 18,
+   "hasta": 22.5,
+   "oculto": false,
+   "tipo": "ruta",
+   "nombre": "Ruta",
+   "puntos": [
+    [
+     57,
+     27.2
+    ],
+    [
+     57.2,
+     25.8
+    ]
+   ],
+   "color": "#E29D64",
+   "grosor": 4,
+   "discontinua": true,
+   "flecha": false,
+   "forma": "arco",
+   "trazo": 2.4,
+   "fundido": 0.2,
+   "estilo": "linea",
+   "movil": "shahed",
+   "tamanoMovil": 0.61
+  },
+  {
+   "id": "e010m",
+   "desde": 18.5,
+   "hasta": 22.5,
+   "oculto": false,
+   "tipo": "ruta",
+   "nombre": "Ruta",
+   "puntos": [
+    [
+     57.3,
+     27.1
+    ],
+    [
+     56.9,
+     26
+    ]
+   ],
+   "color": "#E29D64",
+   "grosor": 4,
+   "discontinua": true,
+   "flecha": false,
+   "forma": "arco",
+   "trazo": 2.4,
+   "fundido": 0.2,
+   "estilo": "linea",
+   "movil": "shahed",
+   "tamanoMovil": 0.61
+  },
+  {
+   "id": "e010n",
+   "desde": 18.4,
+   "hasta": 22.5,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Shahed",
+   "en": [
+    57.6,
+    26.55
+   ],
+   "texto": "Shahed",
+   "tamano": 11,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e010o",
+   "desde": 18.6,
+   "hasta": 22.5,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Kheibar Shekan",
+   "en": [
+    57,
+    27.35
+   ],
+   "texto": "Kheibar Shekan",
+   "tamano": 11,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e010p",
+   "desde": 23.6,
+   "hasta": 28.5,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Arleigh Burke Flight III (destructor)",
+   "en": [
+    57.65,
+    25.4
+   ],
+   "texto": "",
+   "color": "#1F4B8E",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "arleigh-burke-iii",
+   "fondo": "color",
+   "tamano": 1.5,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 300,
+   "bandera": "USA",
+   "pais": "USA"
+  },
+  {
+   "id": "e010q",
+   "desde": 24,
+   "hasta": 28.5,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "USS Gerald R. Ford (portaaviones)",
+   "en": [
+    58.95,
+    24.35
+   ],
+   "texto": "",
+   "color": "#1F4B8E",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "ford",
+   "fondo": "color",
+   "tamano": 1.35,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 320,
+   "bandera": "USA",
+   "pais": "USA"
+  },
+  {
+   "id": "e010r",
+   "desde": 24.4,
+   "hasta": 28.5,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "EE. UU.",
+   "en": [
+    58.9,
+    23.85
+   ],
+   "texto": "EE. UU.",
+   "tamano": 12,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": true,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e010s",
+   "desde": 29.2,
+   "hasta": 34,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Tráfico de petroleros",
+   "en": [
+    54.4,
+    26.6
+   ],
+   "texto": "Tráfico de petroleros",
+   "tamano": 11,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": true,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e010t",
+   "desde": 34.3,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "zona",
+   "nombre": "Zona",
+   "en": [
+    56.3,
+    26.6
+   ],
+   "radioKm": 40,
+   "color": "#DD2736",
+   "discontinua": false,
+   "estilo": "objetivo",
+   "fundido": 0.5
+  },
+  {
+   "id": "e010u",
+   "desde": 36,
+   "hasta": 39.8,
+   "oculto": false,
+   "tipo": "titulo",
+   "nombre": "Título",
+   "texto": "33 kilómetros de agua",
+   "subtitulo": "",
+   "posicion": "abajo",
+   "fundido": 0.4
+  }
+ ]
+}

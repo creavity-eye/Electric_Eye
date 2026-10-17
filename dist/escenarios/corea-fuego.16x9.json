@@ -1,0 +1,632 @@
+{
+ "version": 1,
+ "esquema": 2,
+ "id": "esc-corea-fuego-16x9",
+ "creado": "2026-10-14T03:00:00.000Z",
+ "nombre": "Corea · Horizontal",
+ "ancho": 1920,
+ "alto": 1080,
+ "fps": 30,
+ "duracion": 35,
+ "estilo": "atlas",
+ "opciones": {
+  "relieve": true,
+  "terreno3d": false,
+  "exageracion": 1.4,
+  "globo": false,
+  "etiquetasPaises": true,
+  "soloHistoria": true,
+  "modelos3d": true,
+  "ciudades": true,
+  "rios": false,
+  "provincias": false,
+  "mares": true,
+  "colorearPaises": false,
+  "grano": 0,
+  "vineta": 0.45,
+  "desenfoque": 0.6,
+  "etalonaje": 0,
+  "idioma": "es"
+ },
+ "fuente": "Natural Earth · Piezas y posiciones: esquema (no son despliegues reales)",
+ "preset": null,
+ "marca": null,
+ "camara": [
+  {
+   "id": "k0",
+   "t": 0,
+   "centro": [
+    127.2,
+    38.3
+   ],
+   "zoom": 6,
+   "rumbo": -10,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false
+  },
+  {
+   "id": "k1",
+   "t": 5.99,
+   "centro": [
+    127.2,
+    38.3
+   ],
+   "zoom": 6.27,
+   "rumbo": -14.49,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false
+  },
+  {
+   "id": "k2",
+   "t": 6,
+   "centro": [
+    125.9,
+    38.65
+   ],
+   "zoom": 7.4,
+   "rumbo": 20,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false,
+   "corte": true
+  },
+  {
+   "id": "k3",
+   "t": 11.49,
+   "centro": [
+    125.9,
+    38.84964
+   ],
+   "zoom": 7.699,
+   "rumbo": 15.89,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false
+  },
+  {
+   "id": "k4",
+   "t": 11.5,
+   "centro": [
+    127.15,
+    37.95
+   ],
+   "zoom": 7.5,
+   "rumbo": -20,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false,
+   "corte": true
+  },
+  {
+   "id": "k5",
+   "t": 16.99,
+   "centro": [
+    127.15,
+    37.95
+   ],
+   "zoom": 7.665,
+   "rumbo": -17.26,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false
+  },
+  {
+   "id": "k6",
+   "t": 17,
+   "centro": [
+    127,
+    37.65
+   ],
+   "zoom": 7.7,
+   "rumbo": 15,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false,
+   "corte": true
+  },
+  {
+   "id": "k7",
+   "t": 22.49,
+   "centro": [
+    127,
+    37.65
+   ],
+   "zoom": 7.948,
+   "rumbo": 10.89,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false
+  },
+  {
+   "id": "k8",
+   "t": 22.5,
+   "centro": [
+    126.5,
+    37.9
+   ],
+   "zoom": 6.4,
+   "rumbo": -10,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false,
+   "corte": true
+  },
+  {
+   "id": "k9",
+   "t": 28.49,
+   "centro": [
+    126.18407,
+    39.3002
+   ],
+   "zoom": 6.46,
+   "rumbo": -11.8,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false
+  },
+  {
+   "id": "k10",
+   "t": 28.5,
+   "centro": [
+    127.3,
+    38.3
+   ],
+   "zoom": 5.66,
+   "rumbo": 5,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false,
+   "corte": true
+  },
+  {
+   "id": "k11",
+   "t": 34.5,
+   "centro": [
+    127.3,
+    38.3
+   ],
+   "zoom": 5.3,
+   "rumbo": 9.5,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false
+  }
+ ],
+ "elementos": [
+  {
+   "id": "e012h",
+   "desde": 0.4,
+   "hasta": 4,
+   "oculto": false,
+   "tipo": "titulo",
+   "nombre": "Título",
+   "texto": "Corea",
+   "subtitulo": "Misiles al norte, carros y artillería al sur",
+   "posicion": "arriba",
+   "fundido": 0.4
+  },
+  {
+   "id": "e012i",
+   "desde": 4.2,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "fecha",
+   "nombre": "Fecha ESQUEMA · 2026",
+   "texto": "ESQUEMA · 2026",
+   "fundido": 0.4
+  },
+  {
+   "id": "e012j",
+   "desde": 1.2,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "leyenda",
+   "nombre": "Leyenda",
+   "fundido": 0.5
+  },
+  {
+   "id": "e012k",
+   "desde": 0.8,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "pais",
+   "nombre": "Corea del Norte",
+   "iso": "PRK",
+   "color": "#C8424F",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6,
+   "bando": "Corea del Norte"
+  },
+  {
+   "id": "e012l",
+   "desde": 1.6,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "pais",
+   "nombre": "Corea del Sur",
+   "iso": "KOR",
+   "color": "#4F7DBA",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6,
+   "bando": "Corea del Sur"
+  },
+  {
+   "id": "e012m",
+   "desde": 2.4,
+   "hasta": 5.8,
+   "oculto": false,
+   "tipo": "cifra",
+   "nombre": "de Seúl a la frontera (medido, Natural Earth)",
+   "valor": 38,
+   "prefijo": "≈ ",
+   "sufijo": " km",
+   "etiqueta": "de Seúl a la frontera (medido, Natural Earth)",
+   "decimales": 0,
+   "posicion": "derecha",
+   "crece": 1.5,
+   "color": "#DD2736",
+   "fundido": 0.4
+  },
+  {
+   "id": "e012n",
+   "desde": 6.4,
+   "hasta": 11.5,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "KN-23 (lanzador 8×8)",
+   "en": [
+    125.75,
+    38.5
+   ],
+   "texto": "",
+   "color": "#C8424F",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "kn-23-tel",
+   "fondo": "color",
+   "tamano": 2.2,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 200,
+   "bandera": "PRK",
+   "pais": "PRK"
+  },
+  {
+   "id": "e012o",
+   "desde": 6.8,
+   "hasta": 11.5,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Hwasong-18 (lanzador de 9 ejes)",
+   "en": [
+    125.95,
+    39.15
+   ],
+   "texto": "",
+   "color": "#C8424F",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "hwasong-18-tel",
+   "fondo": "color",
+   "tamano": 2.2,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 200,
+   "bandera": "PRK",
+   "pais": "PRK"
+  },
+  {
+   "id": "e012p",
+   "desde": 7.2,
+   "hasta": 11.5,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "KN-23",
+   "en": [
+    126.35,
+    38.55
+   ],
+   "texto": "KN-23",
+   "tamano": 18,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e012q",
+   "desde": 7.6,
+   "hasta": 11.5,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Hwasong-18",
+   "en": [
+    126.6,
+    39.2
+   ],
+   "texto": "Hwasong-18",
+   "tamano": 18,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e012r",
+   "desde": 12,
+   "hasta": 17,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "K2 Black Panther (carro de combate)",
+   "en": [
+    127,
+    37.85
+   ],
+   "texto": "",
+   "color": "#4F7DBA",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "k2",
+   "fondo": "color",
+   "tamano": 1.9,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 20,
+   "bandera": "KOR",
+   "pais": "KOR"
+  },
+  {
+   "id": "e012s",
+   "desde": 12.3,
+   "hasta": 17,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "K9 Thunder (obús autopropulsado)",
+   "en": [
+    127.6,
+    38.08
+   ],
+   "texto": "",
+   "color": "#4F7DBA",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "k9-thunder",
+   "fondo": "color",
+   "tamano": 1.9,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 20,
+   "bandera": "KOR",
+   "pais": "KOR"
+  },
+  {
+   "id": "e012t",
+   "desde": 12.8,
+   "hasta": 17,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "K2 Black Panther",
+   "en": [
+    126.45,
+    37.72
+   ],
+   "texto": "K2 Black Panther",
+   "tamano": 16,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e012u",
+   "desde": 13.2,
+   "hasta": 17,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "K9 Thunder",
+   "en": [
+    128.2,
+    38.15
+   ],
+   "texto": "K9 Thunder",
+   "tamano": 16,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e012v",
+   "desde": 17.8,
+   "hasta": 22.5,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "KM-SAM Cheongung (lanzador)",
+   "en": [
+    127.3,
+    37.5
+   ],
+   "texto": "",
+   "color": "#4F7DBA",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "km-sam",
+   "fondo": "color",
+   "tamano": 2.6,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 0,
+   "bandera": "KOR",
+   "pais": "KOR"
+  },
+  {
+   "id": "e012w",
+   "desde": 18.2,
+   "hasta": 22.5,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "KM-SAM",
+   "en": [
+    127.85,
+    37.7
+   ],
+   "texto": "KM-SAM",
+   "tamano": 18,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e012x",
+   "desde": 18.4,
+   "hasta": 22.5,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Seúl",
+   "en": [
+    126.98,
+    37.57
+   ],
+   "texto": "Seúl",
+   "color": "#4F7DBA",
+   "estilo": "punto",
+   "etiqueta": "papel",
+   "fundido": 0.3
+  },
+  {
+   "id": "e012y",
+   "desde": 23,
+   "hasta": 34.2,
+   "oculto": false,
+   "tipo": "ruta",
+   "nombre": "Ruta",
+   "puntos": [
+    [
+     126.98,
+     37.57
+    ],
+    [
+     125.75,
+     39.02
+    ]
+   ],
+   "color": "#DD2736",
+   "grosor": 4,
+   "discontinua": true,
+   "flecha": false,
+   "forma": "recta",
+   "trazo": 2,
+   "fundido": 0.2,
+   "estilo": "linea"
+  },
+  {
+   "id": "e012z",
+   "desde": 23.6,
+   "hasta": 28.2,
+   "oculto": false,
+   "tipo": "cifra",
+   "nombre": "de Seúl a Pionyang (medido, Natural Earth)",
+   "valor": 194,
+   "prefijo": "≈ ",
+   "sufijo": " km",
+   "etiqueta": "de Seúl a Pionyang (medido, Natural Earth)",
+   "decimales": 0,
+   "posicion": "derecha",
+   "crece": 1.5,
+   "color": "#DD2736",
+   "fundido": 0.4
+  },
+  {
+   "id": "e0130",
+   "desde": 24.2,
+   "hasta": 34.2,
+   "oculto": false,
+   "tipo": "zona",
+   "nombre": "Zona",
+   "en": [
+    125.75,
+    39.02
+   ],
+   "radioKm": 25,
+   "color": "#DD2736",
+   "discontinua": false,
+   "estilo": "objetivo",
+   "fundido": 0.5
+  },
+  {
+   "id": "e0131",
+   "desde": 24.6,
+   "hasta": 34.2,
+   "oculto": false,
+   "tipo": "zona",
+   "nombre": "Zona",
+   "en": [
+    126.98,
+    37.57
+   ],
+   "radioKm": 25,
+   "color": "#DD2736",
+   "discontinua": false,
+   "estilo": "objetivo",
+   "fundido": 0.5
+  },
+  {
+   "id": "e0132",
+   "desde": 28.8,
+   "hasta": 34.2,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Pionyang",
+   "en": [
+    125.75,
+    39.02
+   ],
+   "texto": "Pionyang",
+   "color": "#C8424F",
+   "estilo": "punto",
+   "etiqueta": "papel",
+   "fundido": 0.3
+  },
+  {
+   "id": "e0133",
+   "desde": 29.1,
+   "hasta": 34.2,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Seúl",
+   "en": [
+    126.98,
+    37.57
+   ],
+   "texto": "Seúl",
+   "color": "#4F7DBA",
+   "estilo": "punto",
+   "etiqueta": "papel",
+   "fundido": 0.3
+  },
+  {
+   "id": "e0134",
+   "desde": 30.4,
+   "hasta": 34.2,
+   "oculto": false,
+   "tipo": "titulo",
+   "nombre": "Título",
+   "texto": "Una capital a 40 km",
+   "subtitulo": "de la frontera más vigilada de Asia",
+   "posicion": "abajo",
+   "fundido": 0.4
+  }
+ ]
+}

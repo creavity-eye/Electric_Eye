@@ -1,0 +1,701 @@
+{
+ "version": 1,
+ "esquema": 2,
+ "id": "esc-mar-china-meridional-9x16",
+ "creado": "2026-10-14T03:00:00.000Z",
+ "nombre": "Mar de China Meridional · Vertical",
+ "ancho": 1080,
+ "alto": 1920,
+ "fps": 30,
+ "duracion": 35,
+ "estilo": "atlas",
+ "opciones": {
+  "relieve": true,
+  "terreno3d": false,
+  "exageracion": 1.4,
+  "globo": false,
+  "etiquetasPaises": true,
+  "soloHistoria": true,
+  "modelos3d": true,
+  "ciudades": true,
+  "rios": false,
+  "provincias": false,
+  "mares": true,
+  "colorearPaises": false,
+  "grano": 0,
+  "vineta": 0.45,
+  "desenfoque": 0.6,
+  "etalonaje": 0,
+  "idioma": "es"
+ },
+ "fuente": "Natural Earth · Posiciones: esquema",
+ "preset": null,
+ "marca": null,
+ "camara": [
+  {
+   "id": "k0",
+   "t": 0,
+   "centro": [
+    114.8,
+    12.4
+   ],
+   "zoom": 4.3,
+   "rumbo": -10,
+   "inclinacion": 62,
+   "curva": "lineal",
+   "vuelo": false
+  },
+  {
+   "id": "k1",
+   "t": 5.99,
+   "centro": [
+    114.8,
+    12.4
+   ],
+   "zoom": 4.57,
+   "rumbo": -14.49,
+   "inclinacion": 62,
+   "curva": "lineal",
+   "vuelo": false
+  },
+  {
+   "id": "k2",
+   "t": 6,
+   "centro": [
+    114.3,
+    10.4
+   ],
+   "zoom": 5,
+   "rumbo": 20,
+   "inclinacion": 62,
+   "curva": "lineal",
+   "vuelo": false,
+   "corte": true
+  },
+  {
+   "id": "k3",
+   "t": 11.49,
+   "centro": [
+    114.39982,
+    10.4
+   ],
+   "zoom": 5.2,
+   "rumbo": 15.89,
+   "inclinacion": 62,
+   "curva": "lineal",
+   "vuelo": false
+  },
+  {
+   "id": "k4",
+   "t": 11.5,
+   "centro": [
+    115.6,
+    10.2
+   ],
+   "zoom": 6.5,
+   "rumbo": -15,
+   "inclinacion": 62,
+   "curva": "lineal",
+   "vuelo": false,
+   "corte": true
+  },
+  {
+   "id": "k5",
+   "t": 16.99,
+   "centro": [
+    115.6,
+    10.2
+   ],
+   "zoom": 6.665,
+   "rumbo": -12.25,
+   "inclinacion": 62,
+   "curva": "lineal",
+   "vuelo": false
+  },
+  {
+   "id": "k6",
+   "t": 17,
+   "centro": [
+    120,
+    15.6
+   ],
+   "zoom": 6.2,
+   "rumbo": 15,
+   "inclinacion": 62,
+   "curva": "lineal",
+   "vuelo": false,
+   "corte": true
+  },
+  {
+   "id": "k7",
+   "t": 22.49,
+   "centro": [
+    120,
+    15.6
+   ],
+   "zoom": 6.448,
+   "rumbo": 10.89,
+   "inclinacion": 62,
+   "curva": "lineal",
+   "vuelo": false
+  },
+  {
+   "id": "k8",
+   "t": 22.5,
+   "centro": [
+    111.6,
+    12.6
+   ],
+   "zoom": 5,
+   "rumbo": -15,
+   "inclinacion": 62,
+   "curva": "lineal",
+   "vuelo": false,
+   "corte": true
+  },
+  {
+   "id": "k9",
+   "t": 28.49,
+   "centro": [
+    111.08041,
+    11.20317
+   ],
+   "zoom": 5.06,
+   "rumbo": -16.8,
+   "inclinacion": 62,
+   "curva": "lineal",
+   "vuelo": false
+  },
+  {
+   "id": "k10",
+   "t": 28.5,
+   "centro": [
+    114.8,
+    12.6
+   ],
+   "zoom": 4.36,
+   "rumbo": 5,
+   "inclinacion": 62,
+   "curva": "lineal",
+   "vuelo": false,
+   "corte": true
+  },
+  {
+   "id": "k11",
+   "t": 34.5,
+   "centro": [
+    114.8,
+    12.6
+   ],
+   "zoom": 4,
+   "rumbo": 9.5,
+   "inclinacion": 62,
+   "curva": "lineal",
+   "vuelo": false
+  }
+ ],
+ "elementos": [
+  {
+   "id": "e014j",
+   "desde": 0.4,
+   "hasta": 4,
+   "oculto": false,
+   "tipo": "titulo",
+   "nombre": "Título",
+   "texto": "Mar de China Meridional",
+   "subtitulo": "",
+   "posicion": "arriba",
+   "fundido": 0.4
+  },
+  {
+   "id": "e014k",
+   "desde": 4.2,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "fecha",
+   "nombre": "Fecha ESQUEMA · 2026",
+   "texto": "ESQUEMA · 2026",
+   "fundido": 0.4
+  },
+  {
+   "id": "e014l",
+   "desde": 1.2,
+   "hasta": 30.4,
+   "oculto": false,
+   "tipo": "leyenda",
+   "nombre": "Leyenda",
+   "fundido": 0.5
+  },
+  {
+   "id": "e014m",
+   "desde": 0.8,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "pais",
+   "nombre": "China",
+   "iso": "CHN",
+   "color": "#9E1B32",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6,
+   "bando": "China"
+  },
+  {
+   "id": "e014n",
+   "desde": 1.6,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "pais",
+   "nombre": "Filipinas",
+   "iso": "PHL",
+   "color": "#4F7DBA",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6,
+   "bando": "Filipinas"
+  },
+  {
+   "id": "e014o",
+   "desde": 2.2,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "pais",
+   "nombre": "Vietnam",
+   "iso": "VNM",
+   "color": "#9A9084",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6,
+   "bando": "Vietnam"
+  },
+  {
+   "id": "e014p",
+   "desde": 6.6,
+   "hasta": 8.6,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Fiery Cross",
+   "en": [
+    112.89,
+    9.55
+   ],
+   "texto": "Fiery Cross",
+   "color": "#9E1B32",
+   "estilo": "punto",
+   "etiqueta": "ninguna",
+   "fundido": 0.3
+  },
+  {
+   "id": "e014q",
+   "desde": 6.6,
+   "hasta": 8.6,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Fiery Cross",
+   "en": [
+    112.89,
+    8.914
+   ],
+   "texto": "Fiery Cross",
+   "tamano": 12,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e014r",
+   "desde": 8.7,
+   "hasta": 10.2,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Subi",
+   "en": [
+    114.08,
+    10.92
+   ],
+   "texto": "Subi",
+   "color": "#9E1B32",
+   "estilo": "punto",
+   "etiqueta": "ninguna",
+   "fundido": 0.3
+  },
+  {
+   "id": "e014s",
+   "desde": 8.7,
+   "hasta": 10.2,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Subi",
+   "en": [
+    114.08,
+    10.319
+   ],
+   "texto": "Subi",
+   "tamano": 12,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e014t",
+   "desde": 10.3,
+   "hasta": 11.5,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Mischief",
+   "en": [
+    115.53,
+    9.92
+   ],
+   "texto": "Mischief",
+   "color": "#9E1B32",
+   "estilo": "punto",
+   "etiqueta": "ninguna",
+   "fundido": 0.3
+  },
+  {
+   "id": "e014u",
+   "desde": 10.3,
+   "hasta": 11.5,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Mischief",
+   "en": [
+    115.53,
+    9.341
+   ],
+   "texto": "Mischief",
+   "tamano": 12,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e014v",
+   "desde": 7.6,
+   "hasta": 11.5,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Type 055 Renhai (destructor)",
+   "en": [
+    113.1,
+    9.7
+   ],
+   "texto": "",
+   "color": "#9E1B32",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "type-055",
+   "fondo": "color",
+   "tamano": 1.2,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 330,
+   "bandera": "CHN",
+   "pais": "CHN"
+  },
+  {
+   "id": "e014w",
+   "desde": 8,
+   "hasta": 11.3,
+   "oculto": false,
+   "tipo": "cifra",
+   "nombre": "de Fiery Cross a China (medido)",
+   "valor": 1000,
+   "prefijo": "≈ ",
+   "sufijo": " km",
+   "etiqueta": "de Fiery Cross a China (medido)",
+   "decimales": 0,
+   "posicion": "centro",
+   "crece": 1.5,
+   "color": "#DD2736",
+   "fundido": 0.4
+  },
+  {
+   "id": "e014x",
+   "desde": 12,
+   "hasta": 17,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Segundo Thomas",
+   "en": [
+    115.85,
+    9.73
+   ],
+   "texto": "Segundo Thomas",
+   "color": "#4F7DBA",
+   "estilo": "pulso",
+   "etiqueta": "ninguna",
+   "fundido": 0.3
+  },
+  {
+   "id": "e014y",
+   "desde": 12,
+   "hasta": 17,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Segundo Thomas",
+   "en": [
+    115.85,
+    9.504
+   ],
+   "texto": "Segundo Thomas",
+   "tamano": 12,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e014z",
+   "desde": 12.3,
+   "hasta": 17,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Type 052D Luyang III (destructor)",
+   "en": [
+    115,
+    10.6
+   ],
+   "texto": "",
+   "color": "#9E1B32",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "type-052d",
+   "fondo": "color",
+   "tamano": 1.36,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 120,
+   "bandera": "CHN",
+   "pais": "CHN"
+  },
+  {
+   "id": "e0150",
+   "desde": 13,
+   "hasta": 16.8,
+   "oculto": false,
+   "tipo": "cifra",
+   "nombre": "de Segundo Thomas a Filipinas",
+   "valor": 200,
+   "prefijo": "≈ ",
+   "sufijo": " km",
+   "etiqueta": "de Segundo Thomas a Filipinas",
+   "decimales": 0,
+   "posicion": "centro",
+   "crece": 1.5,
+   "color": "#DD2736",
+   "fundido": 0.4
+  },
+  {
+   "id": "e0151",
+   "desde": 18.1,
+   "hasta": 22.5,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "FA-50 Fighting Eagle (caza ligero)",
+   "en": [
+    120.49,
+    15
+   ],
+   "texto": "",
+   "color": "#4F7DBA",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "fa-50",
+   "fondo": "color",
+   "tamano": 1.68,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 270,
+   "bandera": "PHL",
+   "pais": "PHL"
+  },
+  {
+   "id": "e0152",
+   "desde": 18.4,
+   "hasta": 22.5,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "BrahMos (misil de crucero supersónico)",
+   "en": [
+    119.9,
+    15.9
+   ],
+   "texto": "",
+   "color": "#4F7DBA",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "brahmos",
+   "fondo": "color",
+   "tamano": 1.82,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 270,
+   "bandera": "PHL"
+  },
+  {
+   "id": "e0153",
+   "desde": 18.6,
+   "hasta": 22.5,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "FA-50",
+   "en": [
+    120.34,
+    14.65
+   ],
+   "texto": "FA-50",
+   "tamano": 11,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e0154",
+   "desde": 18.9,
+   "hasta": 22.5,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "BrahMos",
+   "en": [
+    119.95,
+    16.3
+   ],
+   "texto": "BrahMos",
+   "tamano": 11,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e0155",
+   "desde": 23,
+   "hasta": 28.5,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Gepard 3.9 (fragata)",
+   "en": [
+    109.6,
+    11.7
+   ],
+   "texto": "",
+   "color": "#9A9084",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "gepard-39",
+   "fondo": "color",
+   "tamano": 1.44,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 100,
+   "bandera": "VNM",
+   "pais": "VNM"
+  },
+  {
+   "id": "e0156",
+   "desde": 23.4,
+   "hasta": 28.5,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Arleigh Burke Flight III (destructor)",
+   "en": [
+    111.9,
+    13.3
+   ],
+   "texto": "",
+   "color": "#1F4B8E",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "arleigh-burke-iii",
+   "fondo": "color",
+   "tamano": 1.4,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 250,
+   "bandera": "USA",
+   "pais": "USA"
+  },
+  {
+   "id": "e0157",
+   "desde": 23.6,
+   "hasta": 28.5,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Cam Ranh",
+   "en": [
+    110.1,
+    13.2
+   ],
+   "texto": "Cam Ranh",
+   "tamano": 11,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e0158",
+   "desde": 23.9,
+   "hasta": 28.5,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "EE. UU.",
+   "en": [
+    112.8,
+    14.4
+   ],
+   "texto": "EE. UU.",
+   "tamano": 11,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e0159",
+   "desde": 29,
+   "hasta": 34.2,
+   "oculto": false,
+   "tipo": "zona",
+   "nombre": "Zona",
+   "en": [
+    115,
+    10.5
+   ],
+   "radioKm": 120,
+   "color": "#DD2736",
+   "discontinua": false,
+   "estilo": "objetivo",
+   "fundido": 0.5
+  },
+  {
+   "id": "e015a",
+   "desde": 30.4,
+   "hasta": 34.2,
+   "oculto": false,
+   "tipo": "titulo",
+   "nombre": "Título",
+   "texto": "Laudo de La Haya, 2016",
+   "subtitulo": "",
+   "posicion": "abajo",
+   "fundido": 0.4
+  }
+ ]
+}
