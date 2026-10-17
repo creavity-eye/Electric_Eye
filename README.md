@@ -47,8 +47,8 @@ vistas previas, la exporta en segundo plano y pasa un control de calidad al víd
   amerizaje, con **cámara de seguimiento** a la altitud del vehículo y un vídeo de 30 s ([Starship](#starship)).
 - **Ataques e interceptación**: balístico, crucero, impacto y Cúpula de Hierro con sus Tamir, con un vídeo nuevo del
   ataque de Irán a Israel renderizado por el propio motor ([Ataques e interceptación](#ataques-e-interceptación)).
-- **13 escenarios listos para abrir**, en 16:9 y 9:16, con dos nuevos: *La Guerra Fría, 1991* y *La Unión Soviética,
-  1991*. Las 13 piezas se revisaron fotograma a fotograma ([Galería de escenarios](#galería-de-escenarios)).
+- **18 escenarios listos para abrir**, en 16:9 y 9:16, con cinco nuevos que usan piezas 3D reales de cada bando:
+  *Bloqueo de Taiwán*, *Ormuz*, *El frente de Ucrania*, *Corea* y *Mar de China Meridional* ([Galería de escenarios](#galería-de-escenarios)).
 - **Colores de bloque**: carmesí comunista y azul occidental, con tres tonos cada uno; China siempre en rojo y Rusia
   deja el rojo el 26-12-1991 ([Colores de bloque](#colores-de-bloque)).
 - **Épocas con fronteras históricas** (1914, 1920, 1938, 1945, 1956, 1960, 1994) con transición animada entre años, y
@@ -89,16 +89,26 @@ renderizar. Cada una trae sus fuentes y sus avisos de verificación
 <tr>
 <td align="center" width="33%"><img src="public/escenarios/mini/ucrania-1945-h.jpg" alt="Ucrania, 1945" width="260"><br><sub>10</sub> <b>Ucrania, 1945</b><br><sub>Las fronteras que dibujó la guerra</sub></td>
 <td align="center" width="33%"><img src="public/escenarios/mini/ucrania-2026-h.jpg" alt="Ucrania, 2026" width="260"><br><sub>11</sub> <b>Ucrania, 2026</b><br><sub>Una guerra por kilómetros</sub></td>
-<td align="center" width="33%"><img src="public/escenarios/mini/guerra-fria-1991-h.jpg" alt="La Guerra Fría, 1991" width="260"><br><sub>12</sub> <b>La Guerra Fría, 1991 · <i>nuevo</i></b><br><sub>El año en que terminó</sub></td>
+<td align="center" width="33%"><img src="public/escenarios/mini/guerra-fria-1991-h.jpg" alt="La Guerra Fría, 1991" width="260"><br><sub>12</sub> <b>La Guerra Fría, 1991</b><br><sub>El año en que terminó</sub></td>
 </tr>
 <tr>
-<td align="center" width="33%"><img src="public/escenarios/mini/urss-1991-h.jpg" alt="La Unión Soviética, 1991" width="260"><br><sub>13</sub> <b>La Unión Soviética, 1991 · <i>nuevo</i></b><br><sub>Quince repúblicas, un último año</sub></td>
+<td align="center" width="33%"><img src="public/escenarios/mini/urss-1991-h.jpg" alt="La Unión Soviética, 1991" width="260"><br><sub>13</sub> <b>La Unión Soviética, 1991</b><br><sub>Quince repúblicas, un último año</sub></td>
+<td align="center" width="33%"><img src="public/escenarios/mini/bloqueo-taiwan-h.jpg" alt="Bloqueo de Taiwán" width="260"><br><sub>14</sub> <b>Bloqueo de Taiwán · <i>nuevo</i></b><br><sub>Cómo se cerraría la isla, pieza a pieza</sub></td>
+<td align="center" width="33%"><img src="public/escenarios/mini/ormuz-flota-h.jpg" alt="Ormuz" width="260"><br><sub>15</sub> <b>Ormuz · <i>nuevo</i></b><br><sub>La flota, los drones y el paso del petróleo</sub></td>
+</tr>
+<tr>
+<td align="center" width="33%"><img src="public/escenarios/mini/frente-ucrania-h.jpg" alt="El frente de Ucrania" width="260"><br><sub>16</sub> <b>El frente de Ucrania · <i>nuevo</i></b><br><sub>Carros, artillería y drones en el Donbás</sub></td>
+<td align="center" width="33%"><img src="public/escenarios/mini/corea-fuego-h.jpg" alt="Corea" width="260"><br><sub>17</sub> <b>Corea · <i>nuevo</i></b><br><sub>Misiles al norte, carros y artillería al sur</sub></td>
+<td align="center" width="33%"><img src="public/escenarios/mini/mar-china-meridional-h.jpg" alt="Mar de China Meridional" width="260"><br><sub>18</sub> <b>Mar de China Meridional · <i>nuevo</i></b><br><sub>Arrecifes, bases y buques en disputa</sub></td>
 </tr>
 </table>
 
 <p align="center">
-<img src="public/escenarios/mini/guerra-fria-1991-v.jpg" alt="La Guerra Fría, 1991 (9:16)" width="120">
-<img src="public/escenarios/mini/urss-1991-v.jpg" alt="La Unión Soviética, 1991 (9:16)" width="120">
+<img src="public/escenarios/mini/bloqueo-taiwan-v.jpg" alt="Bloqueo de Taiwán (9:16)" width="120">
+<img src="public/escenarios/mini/ormuz-flota-v.jpg" alt="Ormuz (9:16)" width="120">
+<img src="public/escenarios/mini/frente-ucrania-v.jpg" alt="El frente de Ucrania (9:16)" width="120">
+<img src="public/escenarios/mini/corea-fuego-v.jpg" alt="Corea (9:16)" width="120">
+<img src="public/escenarios/mini/mar-china-meridional-v.jpg" alt="Mar de China Meridional (9:16)" width="120">
 <img src="public/escenarios/mini/ucrania-2026-v.jpg" alt="Ucrania, 2026 (9:16)" width="120">
 <img src="public/escenarios/mini/iran-v.jpg" alt="Irán (9:16)" width="120">
 <img src="public/escenarios/mini/taiwan-v.jpg" alt="Taiwán (9:16)" width="120">
@@ -106,6 +116,20 @@ renderizar. Cada una trae sus fuentes y sus avisos de verificación
 </p>
 
 <p align="center"><sub>Algunas versiones verticales (Reel 9:16).</sub></p>
+
+### Escenarios con piezas 3D de cada bando
+
+Cinco piezas nuevas usan el arsenal del catálogo con la **pintura de su país** (Type 055 y Fujian chinos, F-16V y Hai Kun
+taiwaneses, el enjambre de lanchas del CGRI, Leopard 2, Bradley, HIMARS y Bohdana frente a T-90M, TOS-1A, Iskander y
+Lancet, KN-23 y Hwasong-18 frente a K2, K9 y KM-SAM, FA-50 y BrahMos filipinos…). Las posiciones son esquemáticas (ningún
+ejército publica sus despliegues) y cada cifra de pantalla está medida sobre los datos del repositorio o lleva su fuente.
+Revisor sin avisos y nota de dirección 10/10 en los 36 proyectos nuevos; fotogramas revisados uno a uno en 16:9 y 9:16:
+
+<img src="docs/img/escenarios-muestra-bloqueo-taiwan.jpg" alt="Bloqueo de Taiwán: misiles, cerco naval, J-20 frente a F-16V, Sky Bow y Hai Kun" width="100%">
+<img src="docs/img/escenarios-muestra-ormuz-flota.jpg" alt="Ormuz: tráfico, enjambre del CGRI, Shahed y Kheibar Shekan, flota de EE. UU." width="100%">
+<img src="docs/img/escenarios-muestra-frente-ucrania.jpg" alt="El frente de Ucrania: carros, artillería, Iskander y Lancet" width="100%">
+<img src="docs/img/escenarios-muestra-corea-fuego.jpg" alt="Corea: KN-23 y Hwasong-18, K2 y K9, KM-SAM" width="100%">
+<img src="docs/img/escenarios-muestra-mar-china-meridional.jpg" alt="Mar de China Meridional: arrecifes, Type 055, FA-50 y BrahMos, Gepard y destructor" width="100%">
 
 ### La Guerra Fría, 1991
 

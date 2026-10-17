@@ -1102,7 +1102,7 @@ export const ESCENARIOS = [
       // Plano 2 · misiles de la costa de Fujian (posición esquemática: el EPL no publica sus despliegues).
       modelo('df-17-tel', 'CHN', [118.55, 25.15], 95, 'comunista', 6.4, 11.5, {tamano: 2.2}),
       modelo('df-17-tel', 'CHN', [119.05, 25.55], 95, 'comunista', 6.8, 11.5, {tamano: 2.2}),
-      {tipo: 'texto', en: [118.6, 26.0], texto: 'Costa de Fujian', tamano: 18, desde: 7.0, hasta: 11.5, solo: 'h'},
+      {tipo: 'texto', en: [118.5, 26.3], texto: 'Costa de Fujian', tamano: 18, desde: 7.0, hasta: 11.5, solo: 'h'},
       {tipo: 'texto', en: [119.2, 25.0], texto: 'DF-17', tamano: 18, desde: 7.6, hasta: 11.5, v: {tamano: 11, en: [119.0, 25.0]}},
       // Plano 3 · cerco naval (esquema, como las zonas de maniobras de la galería).
       ...[[122.6, 24.6], [121.6, 26.0], [120.9, 21.6]].map((en, i) => ({tipo: 'zona', en, estilo: 'area', radioKm: 50, color: 'comunista',
@@ -1158,7 +1158,7 @@ export const ESCENARIOS = [
   {
     id: 'ormuz-flota', numero: 15, titulo: 'Ormuz', subtitulo: 'La flota, los drones y el paso del petróleo',
     tesis: 'Por el estrecho de Ormuz pasa en torno a una quinta parte del petróleo que consume el mundo, y Irán lo vigila con lanchas, drones y misiles frente a las flotas de EE. UU.',
-    momento: 20,
+    momento: 14,
     opcionesV: {ocultarRotulos: ['IRN', 'OMN']},
     fuente: 'Natural Earth · Petróleo: EIA (2024) · Piezas y posiciones: esquema',
     fuenteV: 'Natural Earth · EIA · Posiciones: esquema',
@@ -1229,7 +1229,7 @@ export const ESCENARIOS = [
   {
     id: 'frente-ucrania', numero: 16, titulo: 'El frente de Ucrania', subtitulo: 'Carros, artillería y drones en el Donbás',
     tesis: 'En el Donbás, a octubre de 2026, el frente se sostiene con carros y artillería occidentales de un lado, y con carros rusos, lanzacohetes y drones merodeadores del otro.',
-    momento: 20,
+    momento: 9,
     opciones: {ocultarRotulos: ['Moscú']},
     opcionesV: {ocultarRotulos: ['Moscú', 'UKR']},
     fuente: 'Natural Earth · Frente: DeepStateMap (13-10-2026) · Piezas y posiciones: esquema',
@@ -1311,7 +1311,7 @@ export const ESCENARIOS = [
   {
     id: 'corea-fuego', numero: 17, titulo: 'Corea', subtitulo: 'Misiles al norte, carros y artillería al sur',
     tesis: 'A unos 40 km de la frontera está Seúl: el Norte la amenaza con misiles balísticos y el Sur responde con carros, artillería y defensa antiaérea propios.',
-    momento: 14,
+    momento: 9,
     fuente: 'Natural Earth · Piezas y posiciones: esquema (no son despliegues reales)',
     fuenteV: 'Natural Earth · Posiciones: esquema',
     paleta: {comunista_aliado: 'Corea del Norte', occidente_aliado: 'Corea del Sur', bloque: 'Seúl y Pionyang'},
@@ -1328,7 +1328,7 @@ export const ESCENARIOS = [
       {tipo: 'deriva', dur: 6, centro: [126.5, 37.9], zoom: 6.4, rumbo: -10, direccion: 350, cuenta: 'De Seúl a Pionyang: unos 190 km.',
         locucion: 'De una capital a otra hay unos ciento noventa kilómetros: minutos para un misil balístico.', v: {centro: [126.6, 38.0], zoom: 5.7}},
       {tipo: 'alejar', dur: 6, centro: [127.3, 38.3], zoom: 5.7, zoom_final: 5.3, rumbo: 5, cuenta: 'Cierre.',
-        locucion: 'Dos ejércitos, una línea y una capital a cuarenta kilómetros.', v: {zoom: 4.9, zoom_final: 4.5}},
+        locucion: 'Dos ejércitos, una línea y una capital a cuarenta kilómetros.', v: {centro: [126.5, 38.3], zoom: 4.9, zoom_final: 4.5}},
     ],
     elementos: [
       {tipo: 'titulo', texto: 'Corea', subtitulo: 'Misiles al norte, carros y artillería al sur', desde: 0.4, hasta: 4, v: {subtitulo: ''}},
@@ -1363,7 +1363,7 @@ export const ESCENARIOS = [
       {tipo: 'pin', nombre: 'Pionyang', en: [125.75, 39.02], texto: '', etiqueta: 'ninguna', color: 'comunista_aliado', estilo: 'punto', desde: 28.8, hasta: 34.2, solo: 'v'},
       {tipo: 'pin', nombre: 'Seúl', en: [126.98, 37.57], texto: '', etiqueta: 'ninguna', color: 'occidente_aliado', estilo: 'punto', desde: 29.1, hasta: 34.2, solo: 'v'},
       {tipo: 'texto', en: sobre([125.75, 39.02], -0.1, -0.85), texto: 'Pionyang', tamano: 11, desde: 28.8, hasta: 34.2, solo: 'v'},
-      {tipo: 'texto', en: sobre([126.98, 37.57], 0.3, -0.75), texto: 'Seúl', tamano: 11, desde: 29.1, hasta: 34.2, solo: 'v'},
+      {tipo: 'texto', en: sobre([126.98, 37.57], 0.1, 1.0), texto: 'Seúl', tamano: 11, desde: 29.1, hasta: 34.2, solo: 'v'},
       {tipo: 'titulo', texto: 'Una capital a 40 km', subtitulo: 'de la frontera más vigilada de Asia', posicion: 'abajo', desde: 30.4, hasta: 34.2, v: {subtitulo: ''}},
     ],
     vertical: ['La península es vertical y encaja en 9:16; rótulos de pieza sobre cada unidad, a 11–12 px.', 'Sin subtítulos en los títulos.'],
@@ -1382,7 +1382,7 @@ export const ESCENARIOS = [
   {
     id: 'mar-china-meridional', numero: 18, titulo: 'Mar de China Meridional', subtitulo: 'Arrecifes, bases y buques en disputa',
     tesis: 'En el mar de China Meridional, China, Filipinas y Vietnam se disputan arrecifes y bancos a cientos de kilómetros de sus costas, con buques, aviones y misiles de cada bando alrededor.',
-    momento: 14,
+    momento: 20.5,
     fuente: 'Natural Earth · Piezas y posiciones: esquema (no son despliegues reales)',
     fuenteV: 'Natural Earth · Posiciones: esquema',
     paleta: {comunista: 'China', occidente_aliado: 'Filipinas', neutro: 'Vietnam', occidente: 'EE. UU.', bloque: 'Arrecifes en disputa'},
@@ -1430,7 +1430,7 @@ export const ESCENARIOS = [
       modelo('gepard-39', 'VNM', [109.6, 11.7], 100, 'neutro', 23.0, 28.5, {tamano: 1.8, vk: 0.8}),
       modelo('arleigh-burke-iii', 'USA', [113.0, 13.5], 250, 'occidente', 23.4, 28.5, {tamano: 1.8, v: {tamano: 1.4, en: [111.9, 13.3]}}),
       {tipo: 'texto', en: [109.2, 12.9], texto: 'Cam Ranh', tamano: 16, desde: 23.6, hasta: 28.5, v: {tamano: 11, en: sobre([109.6, 11.7], 1.5, 0.5)}},
-      {tipo: 'texto', en: [114.5, 14.4], texto: 'EE. UU. (ilustrativo)', tamano: 16, desde: 23.9, hasta: 28.5, v: {tamano: 11, texto: 'EE. UU.', en: sobre([111.9, 13.3], 1.4, 0.3)}},
+      {tipo: 'texto', en: [114.5, 14.4], texto: 'EE. UU. (ilustrativo)', tamano: 16, desde: 23.9, hasta: 28.5, v: {tamano: 11, texto: 'EE. UU.', en: sobre([111.9, 13.3], 1.1, 0.9)}},
       // Plano 6 · el laudo.
       {tipo: 'zona', en: [115.0, 10.5], estilo: 'objetivo', radioKm: 120, desde: 29.0, hasta: 34.2},
       {tipo: 'titulo', texto: 'Laudo de La Haya, 2016', subtitulo: 'China no lo reconoce', posicion: 'abajo', desde: 30.4, hasta: 34.2, v: {subtitulo: ''}},

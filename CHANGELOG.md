@@ -3,6 +3,20 @@
 Electric Eye se actualiza solo (el icono hace `git pull` al abrirse). Aquí está lo que ha ido cambiando, de lo más
 reciente a lo más antiguo.
 
+## 2026-10-17 · Escenarios de muestra con el arsenal 3D
+
+- **Cinco escenarios nuevos** en la galería (14–18), cada uno en 16:9 y 9:16: *Bloqueo de Taiwán* (Type 055, Fujian, J-20,
+  DF-17 frente a F-16V, Hai Kun y Sky Bow III), *Ormuz* (enjambre de lanchas del CGRI, Shahed y Kheibar Shekan frente a
+  Arleigh Burke y Ford), *El frente de Ucrania* (Leopard 2, Bradley, HIMARS y Bohdana frente a T-90M, TOS-1A, Iskander y
+  Lancet, sobre la línea de DeepStateMap del 13-10-2026), *Corea* (KN-23 y Hwasong-18 frente a K2, K9 y KM-SAM) y *Mar de
+  China Meridional* (Type 055/052D, FA-50, BrahMos, Gepard y un destructor de EE. UU.). Piezas con la pintura de su país;
+  posiciones esquemáticas y dichas en pantalla; cifras medidas sobre los datos (distancias entre arrecifes y costas, Seúl a
+  la frontera, longitud del frente) o con su fuente. Revisor sin avisos y nota de dirección 10/10.
+- `scripts/escenarios/generar.mjs`: elemento `{tipo: 'modelo'}` (pieza del catálogo validada, con aviso si el país no la
+  usa) y rutas con móvil del catálogo (`movil` + `paisMovil`).
+- Corrección en *Ucrania, 2026*: las hileras de soldados estaban cambiadas de lado de la línea de frente (la rusa caía en
+  el lado ucraniano y al revés); ahora cada hilera va en su lado.
+
 ## 2026-10-17 · Starship terminada: cámara de seguimiento, primeros planos en el editor y vídeo
 
 - **Cámara de seguimiento** («chase cam», `src/camara.ts`): una toma con `seguir: 'starship' | 'propulsor'` (o
