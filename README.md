@@ -25,11 +25,22 @@ antiguo. Exporta MP4 (16:9 o Reel 9:16) y PNG.
 **Se dirige desde su chat.** Abres Electric Eye, escribes la pieza y Claude la construye delante de ti, la revisa con
 vistas previas, la exporta en segundo plano y pasa un control de calidad al vídeo.
 
+## Novedades (17-10-2026)
+
+- **Catálogo 3D de 427 piezas**: helicópteros, drones y defensas antiaéreas con rotores que giran; armadas, fuerzas
+  terrestres y misiles de cada país (Arleigh Burke Flight III, Ford, Juan Carlos I, K9, VT-4, CV90, silos y TEL…), con
+  la pintura de quien los usa ([Arsenal por país](#arsenal-por-país) · [cuadro completo](docs/CATALOGO-3D.md)).
+- **Ciudad 3D con edificios de verdad**: sombras del sol real, fachadas con ventanas, tejados con forma, hora dorada y
+  noche; y **vida de calle**: tráfico, peatones, suelo, agua y árboles ([Ciudades](#ciudades)).
+- **Prueba de todo el catálogo en el editor**: las 427 piezas colocadas una a una sobre el mapa (construcción, tamaño
+  frente a sus metros, pintura por país y giro de rotores) y tres pedidos de chat de punta a punta sin avisos
+  ([informe](docs/diagnosticos/qa-catalogo.md)).
+
 ## Novedades (16-10-2026)
 
-- **Catálogo 3D único de 274 piezas**: arsenal por país (aviones, blindados, buques, misiles y defensas con la pintura
-  de quien los usa), 60 monumentos en su sitio, economía civil y un kit urbano de 49 piezas. Se piden por su nombre en
-  el chat ([Catálogo 3D](#catálogo-3d) · [cuadro completo](docs/CATALOGO-3D.md)).
+- **Catálogo 3D único** (274 piezas ese día): arsenal por país (aviones, blindados, buques, misiles y defensas con la
+  pintura de quien los usa), 60 monumentos en su sitio, economía civil y un kit urbano de 49 piezas. Se piden por su
+  nombre en el chat ([Catálogo 3D](#catálogo-3d)).
 - **100 ciudades en 2D y 3D** y pestaña **Ciudades**: «plano de París» o «Tokio en 3D» bajan del atlas a las calles
   reales, con la ciudad 3D profesional (fachadas por región, árboles, muelles y monumentos) ([Ciudades](#ciudades)).
 - **Misión de Starship completa** a escala de mapa: despegue, separación en caliente, captura por la torre, reingreso y
@@ -168,8 +179,8 @@ fotograma.
 
 <p align="center"><img src="docs/img/catalogo-3d-giro.gif" alt="Giro de piezas del catálogo 3D: F-35, Kheibar Shekan, Merkava, Fujian, Su-57 y Torre Eiffel" width="100%"></p>
 
-**274 piezas 3D** en un solo catálogo (`src/catalogo3d.ts`), el mismo para el editor, el render y el chat: aviones,
-blindados, buques, submarinos, misiles, lanzadores y defensas antiaéreas de cada país, monumentos en su posición real,
+**427 piezas 3D** en un solo catálogo (`src/catalogo3d.ts`), el mismo para el editor, el render y el chat: aviones,
+helicópteros, drones, blindados, buques, submarinos, misiles, lanzadores y defensas antiaéreas de cada país, monumentos en su posición real,
 energía, transporte, ciudad y un kit urbano completo. Todas se construyen en el navegador a partir de las medidas
 públicas de cada clase, y las militares llevan la pintura del país que las usa: camuflaje, escarapelas y bandera. El
 cuadro completo, con país de origen, usuarios y medidas reales de cada pieza, está en
@@ -178,24 +189,110 @@ cuadro completo, con país de origen, usuarios y medidas reales de cada pieza, e
 | Familia | Piezas | | Familia | Piezas |
 |---|---:|---|---|---:|
 | Aviones | 28 | | Monumentos | 60 |
-| Blindados y carros | 18 | | Kit urbano | 49 |
-| Buques y submarinos | 21 | | Energía e infraestructura | 16 |
-| Misiles y lanzadores | 21 | | Transporte y mercantes | 17 |
-| Defensa antiaérea | 9 | | Ciudad, tecnología y espacio | 23 |
-| Genéricas (color del bando) | 12 | | **Total** | **274** |
+| Helicópteros y drones | 21 | | Kit urbano | 49 |
+| Blindados y carros | 51 | | Energía e infraestructura | 16 |
+| Buques y submarinos | 55 | | Transporte y mercantes | 17 |
+| Misiles y lanzadores | 73 | | Ciudad, tecnología y espacio | 23 |
+| Defensa antiaérea | 22 | | Genéricas (color del bando) | 12 |
+| | | | **Total** | **427** |
+
+Todas se han probado una a una en el editor real: que se construyan sin errores, que su tamaño en el mapa siga a sus
+metros, que la pintura cambie con el país y que los rotores giren
+([informe de la prueba](docs/diagnosticos/qa-catalogo.md)):
+
+<table>
+<tr>
+<td width="50%"><img src="docs/img/qa-catalogo-02.jpg" alt="Hoja de contacto del catálogo en el editor"></td>
+<td width="50%"><img src="docs/img/qa-catalogo-pintura.jpg" alt="La misma pieza con la pintura de cinco países"></td>
+</tr>
+<tr>
+<td align="center"><sub>Hoja de contacto: cada pieza sobre el mapa, con su tamaño medido en píxeles</sub></td>
+<td align="center"><sub>Pintura por país: la misma pieza con cinco países</sub></td>
+</tr>
+</table>
 
 **Cómo se piden.** En el chat basta con nombrarlas, en español o en inglés, con el país si importa. Claude las busca
 en el catálogo (`buscar_modelos_3d`) y las coloca con su pintura:
 
 ```text
 Ataque de Irán a Israel con Shahed, Kheibar y Cúpula de Hierro; F-35 israelíes respondiendo.
-Tokio en 3D.
+Tokio en 3D de noche.
 Un portaaviones chino Fujian y dos destructores Type 055 en el estrecho de Taiwán.
 Columna de Leopard 2A7 polacos hacia el este; un HIMARS ucraniano disparando.
 La Torre Eiffel y el Arco del Triunfo en el plano de París.
 ```
 
 ### Arsenal por país
+
+<table>
+<tr>
+<td width="50%"><img src="docs/img/arsenal-aereo.jpg" alt="Helicópteros, drones y defensa antiaérea"></td>
+<td width="50%"><img src="docs/img/arsenal-naval-paises.jpg" alt="Armadas por país"></td>
+</tr>
+<tr>
+<td align="center"><sub><b>Helicópteros, drones y defensa antiaérea</b>: Apache, Ka-52, Chinook, TB2, Akıncı, Pantsir, Tor, NASAMS… (rotores que giran)</sub></td>
+<td align="center"><sub><b>Armadas por país</b>: Ford, Arleigh Burke III, Juan Carlos I, Cavour, Visby, Ohio, Columbia, Dolphin…</sub></td>
+</tr>
+<tr>
+<td><img src="docs/img/arsenal-terrestre-paises.jpg" alt="Fuerzas terrestres por país"></td>
+<td><img src="docs/img/arsenal-misiles-paises.jpg" alt="Misiles de cada país"></td>
+</tr>
+<tr>
+<td align="center"><sub><b>Fuerzas terrestres por país</b>: carros, vehículos de infantería, obuses y lanzacohetes</sub></td>
+<td align="center"><sub><b>Misiles de cada país</b>: Agni-5, Shaheen-3, Jericho 3, Sarmat, Minuteman III, Fattah-1, Storm Shadow…</sub></td>
+</tr>
+</table>
+
+<table>
+<tr>
+<td width="25%"><img src="docs/img/arsenal-aereo-detalle-apache.jpg" alt="Apache de seis países"></td>
+<td width="25%"><img src="docs/img/arsenal-aereo-detalle-drones.jpg" alt="Drones"></td>
+<td width="25%"><img src="docs/img/arsenal-aereo-detalle-rusia.jpg" alt="Ka-52, Mi-28NM, Pantsir y Tor"></td>
+<td width="25%"><img src="docs/img/arsenal-aereo-detalle-defensa.jpg" alt="Defensa antiaérea"></td>
+</tr>
+<tr>
+<td align="center"><sub>AH-64E Apache · seis países</sub></td>
+<td align="center"><sub>TB2, Akıncı, Wing Loong II, Heron TP</sub></td>
+<td align="center"><sub>Ka-52, Mi-28NM, Pantsir-S1 y Tor-M2 · Rusia</sub></td>
+<td align="center"><sub>Defensa antiaérea de doce países</sub></td>
+</tr>
+<tr>
+<td><img src="docs/img/arsenal-naval-paises-detalle-arleigh-burke-iii.jpg" alt="Arleigh Burke Flight III"></td>
+<td><img src="docs/img/arsenal-naval-paises-detalle-burke-perfil.jpg" alt="Arleigh Burke de perfil"></td>
+<td><img src="docs/img/arsenal-naval-paises-detalle-ford.jpg" alt="Gerald R. Ford"></td>
+<td><img src="docs/img/arsenal-naval-paises-detalle-juan-carlos-i.jpg" alt="Juan Carlos I"></td>
+</tr>
+<tr>
+<td align="center"><sub>Arleigh Burke Flight III · EE. UU.</sub></td>
+<td align="center"><sub>El Burke de perfil: mástil, SPY-6 y VLS</sub></td>
+<td align="center"><sub>Portaaviones Gerald R. Ford</sub></td>
+<td align="center"><sub>Juan Carlos I · España</sub></td>
+</tr>
+<tr>
+<td><img src="docs/img/arsenal-naval-paises-detalle-submarinos.jpg" alt="Submarinos"></td>
+<td><img src="docs/img/arsenal-terrestre-paises-detalle-vt4-cv90.jpg" alt="VT-4 y CV90"></td>
+<td><img src="docs/img/arsenal-terrestre-paises-detalle-obuses.jpg" alt="Obuses"></td>
+<td><img src="docs/img/arsenal-terrestre-paises-detalle-lanzacohetes.jpg" alt="Lanzacohetes"></td>
+</tr>
+<tr>
+<td align="center"><sub>Submarinos: Ohio, Columbia, Arihant, Dolphin…</sub></td>
+<td align="center"><sub>VT-4 y CV90</sub></td>
+<td align="center"><sub>Obuses autopropulsados</sub></td>
+<td align="center"><sub>Lanzacohetes múltiples</sub></td>
+</tr>
+<tr>
+<td><img src="docs/img/arsenal-misiles-paises-detalle-tel.jpg" alt="Lanzadores TEL"></td>
+<td><img src="docs/img/arsenal-misiles-paises-detalle-silo.jpg" alt="Silo de Minuteman III"></td>
+<td><img src="docs/img/arsenal-misiles-paises-detalle-iran.jpg" alt="Misiles de Irán"></td>
+<td><img src="docs/img/catalogo-3d-iran-israel.jpg" alt="Irán–Israel"></td>
+</tr>
+<tr>
+<td align="center"><sub>Lanzadores TEL de misiles intercontinentales</sub></td>
+<td align="center"><sub>Silo de Minuteman III con su lanzador</sub></td>
+<td align="center"><sub>Misiles de Irán en vuelo</sub></td>
+<td align="center"><sub>Las piezas en una escena: Irán–Israel</sub></td>
+</tr>
+</table>
 
 <table>
 <tr>
@@ -229,8 +326,8 @@ La Torre Eiffel y el Arco del Triunfo en el plano de París.
 <td width="50%"><img src="docs/img/arsenal-buques.jpg" alt="Buques y submarinos"></td>
 </tr>
 <tr>
-<td align="center"><sub><b>18 blindados</b>: Leopard 2A7, T-90M, T-14 Armata, Type 99A, K2, Merkava…</sub></td>
-<td align="center"><sub><b>21 buques y submarinos</b>: Fujian, Kuznetsov, Queen Elizabeth, Type 055, Borei…</sub></td>
+<td align="center"><sub><b>Blindados</b>: Leopard 2A7, T-90M, T-14 Armata, Type 99A, K2, Merkava…</sub></td>
+<td align="center"><sub><b>Buques y submarinos</b>: Fujian, Kuznetsov, Queen Elizabeth, Type 055, Borei…</sub></td>
 </tr>
 </table>
 
@@ -400,8 +497,8 @@ telemetría junto a cada vehículo.
 ### Ciudades
 
 **100 ciudades** con encuadre recomendado, 452 hitos y sus puentes. «Plano de París» pasa del atlas a las calles
-reales de OpenStreetMap con los mismos colores; «Tokio en 3D» levanta los edificios y los monumentos y vuela a escala
-de calle.
+reales de OpenStreetMap con los mismos colores; «Tokio en 3D» (o «Tokio en 3D de noche») levanta los edificios y los
+monumentos y vuela a escala de calle.
 
 <img src="docs/img/ciudades-mapa-mundo.jpg" alt="Las 100 ciudades del catálogo" width="100%">
 
@@ -421,22 +518,50 @@ de calle.
 **Ciudad 3D profesional**: fachadas, tejados y alturas con la paleta de cada región, calles con acera y marcas,
 plazas, agua con muelles, árboles en parques y avenidas, y monumentos con su halo de luz.
 
+**Edificios de verdad y vida de calle**: cada edificio de OpenStreetMap con sombra del sol real de su ciudad,
+fachadas con ventanas, tejados con forma (zinc, tejas, azoteas), hora dorada y noche con las ventanas encendidas; a pie
+de calle, tráfico que circula, peatones, suelo, agua y árboles.
+
 <table>
 <tr>
 <td width="50%"><img src="docs/img/ciudad-pro-antes-paris.jpg" alt="París en 3D, antes"></td>
-<td width="50%"><img src="docs/img/ciudad-pro-paris.jpg" alt="París en 3D, ahora"></td>
+<td width="50%"><img src="docs/img/ciudad-edificios-paris-cerca.jpg" alt="París en 3D con edificios"></td>
 </tr>
 <tr>
 <td align="center"><sub>París, antes: bloques lisos</sub></td>
-<td align="center"><sub>París, ahora: tejados de zinc, árboles, Campo de Marte y Torre Eiffel</sub></td>
+<td align="center"><sub>París, ahora: edificios con sombras, fachadas y tejados de zinc; Campo de Marte y Torre Eiffel</sub></td>
 </tr>
 <tr>
-<td><img src="docs/img/ciudad-pro-florencia.jpg" alt="Florencia en 3D"></td>
-<td><img src="docs/img/ciudad-pro-paris-noche.jpg" alt="París en 3D de noche"></td>
+<td><img src="docs/img/ciudad-edificios-florencia-cerca.jpg" alt="Florencia en 3D con edificios"></td>
+<td><img src="docs/img/ciudad-edificios-florencia-dorada.jpg" alt="Florencia a la hora dorada"></td>
 </tr>
 <tr>
 <td align="center"><sub>Florencia: tejas, el Arno y sus puentes</sub></td>
-<td align="center"><sub>París de noche</sub></td>
+<td align="center"><sub>Florencia a la hora dorada</sub></td>
+</tr>
+<tr>
+<td><img src="docs/img/ciudad-edificios-paris-noche.jpg" alt="París de noche con ventanas encendidas"></td>
+<td><img src="docs/img/ciudad-edificios-nueva-york.jpg" alt="Nueva York en 3D"></td>
+</tr>
+<tr>
+<td align="center"><sub>París de noche: ventanas encendidas y alumbrado</sub></td>
+<td align="center"><sub>Nueva York: rascacielos con su altura real</sub></td>
+</tr>
+<tr>
+<td><img src="docs/img/ciudad-vida-antes-cerca.jpg" alt="Calle antes de la vida de calle"></td>
+<td><img src="docs/img/ciudad-vida-cerca.jpg" alt="Calle con vida"></td>
+</tr>
+<tr>
+<td align="center"><sub>A pie de calle, antes</sub></td>
+<td align="center"><sub>A pie de calle, ahora: tráfico, aceras, árboles y agua</sub></td>
+</tr>
+<tr>
+<td><img src="docs/img/ciudad-vida-florencia.jpg" alt="Florencia con vida de calle"></td>
+<td><img src="docs/img/ciudad-vida-noche.jpg" alt="París de noche con vida de calle"></td>
+</tr>
+<tr>
+<td align="center"><sub>Florencia con su suelo, agua y árboles</sub></td>
+<td align="center"><sub>París de noche: tráfico con faros y alumbrado</sub></td>
 </tr>
 </table>
 

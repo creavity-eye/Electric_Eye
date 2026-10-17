@@ -5,7 +5,11 @@
 Las **427 piezas 3D** de Electric Eye, una tabla por familia. Todas se construyen en el navegador
 (Three.js, sin archivos de modelo) a partir de las medidas públicas de cada clase. **Medidas** es largo × ancho × alto
 en metros (en los aviones, largo × envergadura × alto; en los monumentos, la planta y la altura). **Usuarios** son los
-países con pintura propia: al pedir la pieza con un país, sale con su camuflaje, escarapelas y bandera.
+países que la usan: al pedirla con un país, sale con su camuflaje, escarapelas y bandera (salvo las piezas sin marcas
+nacionales en el original, como varios misiles de crucero o la Cúpula de Hierro, iguales para todos: 16 piezas).
+
+Todas se han probado una a una en el editor (construcción, tamaño frente a sus metros, pintura por país y giro de
+rotores): [docs/diagnosticos/qa-catalogo.md](diagnosticos/qa-catalogo.md).
 
 Se piden en el chat por su nombre, su clave o un sinónimo («Kheibar», «Cúpula de Hierro», «F-35 japonés», «Torre
 Eiffel»). Herramientas del MCP: `buscar_modelos_3d` y `anadir_elementos` (ver la [guía de dirección](../servidor/guia-de-direccion.md)).
@@ -71,7 +75,7 @@ Cazas, bombarderos y apoyo, con la pintura de cada fuerza aérea. 28 piezas.
 
 ## Helicópteros
 
-<p align="center"><img src="img/arsenal-aereo-detalle-apache.jpg" alt="Helicópteros" width="100%"></p>
+<p align="center"><img src="img/arsenal-aereo.jpg" alt="Helicópteros" width="49%"> <img src="img/arsenal-aereo-detalle-apache.jpg" alt="Helicópteros" width="49%"></p>
 
 Helicópteros de ataque, utilitarios y de carga, con la pintura de cada ejército y las insignias en el botalón. 11 piezas.
 
@@ -91,7 +95,7 @@ Helicópteros de ataque, utilitarios y de carga, con la pintura de cada ejércit
 
 ## Drones
 
-<p align="center"><img src="img/arsenal-aereo-detalle-drones.jpg" alt="Drones" width="100%"></p>
+<p align="center"><img src="img/arsenal-aereo-detalle-drones.jpg" alt="Drones" width="49%"> <img src="img/arsenal-aereo-detalle-rusia.jpg" alt="Drones" width="49%"></p>
 
 Drones armados y de vigilancia, municiones merodeadoras y el dron naval Sea Baby. 10 piezas.
 
@@ -110,7 +114,7 @@ Drones armados y de vigilancia, municiones merodeadoras y el dron naval Sea Baby
 
 ## Blindados y carros
 
-<p align="center"><img src="img/arsenal-blindados.jpg" alt="Blindados y carros" width="100%"></p>
+<p align="center"><img src="img/arsenal-blindados.jpg" alt="Blindados y carros" width="49%"> <img src="img/arsenal-terrestre-paises.jpg" alt="Blindados y carros" width="49%"></p>
 
 Carros de combate, vehículos de combate de infantería y artillería autopropulsada. 51 piezas.
 
@@ -170,7 +174,7 @@ Carros de combate, vehículos de combate de infantería y artillería autopropul
 
 ## Buques
 
-<p align="center"><img src="img/arsenal-buques.jpg" alt="Buques" width="100%"></p>
+<p align="center"><img src="img/arsenal-naval-paises.jpg" alt="Buques" width="49%"> <img src="img/arsenal-naval-paises-detalle-arleigh-burke-iii.jpg" alt="Buques" width="49%"></p>
 
 Portaaviones, destructores, fragatas y corbetas, con su número de casco y bandera. 38 piezas.
 
@@ -217,7 +221,7 @@ Portaaviones, destructores, fragatas y corbetas, con su número de casco y bande
 
 ## Submarinos
 
-<p align="center"><img src="img/3d-detalle-submarino.jpg" alt="Submarinos" width="100%"></p>
+<p align="center"><img src="img/arsenal-naval-paises-detalle-submarinos.jpg" alt="Submarinos" width="100%"></p>
 
 Submarinos nucleares y convencionales. 17 piezas.
 
@@ -243,7 +247,7 @@ Submarinos nucleares y convencionales. 17 piezas.
 
 ## Lanzadores de misiles
 
-<p align="center"><img src="img/arsenal-misiles-detalle-hwasong.jpg" alt="Lanzadores de misiles" width="100%"></p>
+<p align="center"><img src="img/arsenal-misiles-paises-detalle-tel.jpg" alt="Lanzadores de misiles" width="49%"> <img src="img/arsenal-terrestre-paises-detalle-lanzacohetes.jpg" alt="Lanzadores de misiles" width="49%"></p>
 
 Lanzadores móviles (TEL) de misiles balísticos y cohetes. 27 piezas.
 
@@ -279,7 +283,7 @@ Lanzadores móviles (TEL) de misiles balísticos y cohetes. 27 piezas.
 
 ## Misiles
 
-<p align="center"><img src="img/piezas-basicas-misiles.jpg" alt="Misiles" width="100%"></p>
+<p align="center"><img src="img/arsenal-misiles-paises.jpg" alt="Misiles" width="49%"> <img src="img/arsenal-misiles-paises-detalle-iran.jpg" alt="Misiles" width="49%"></p>
 
 Misiles balísticos, de crucero e hipersónicos; vuelan por su ruta orientados al rumbo. 46 piezas.
 
@@ -334,7 +338,7 @@ Misiles balísticos, de crucero e hipersónicos; vuelan por su ruta orientados a
 
 ## Defensa antiaérea
 
-<p align="center"><img src="img/arsenal-misiles-detalle-patriot.jpg" alt="Defensa antiaérea" width="49%"> <img src="img/arsenal-aereo-detalle-defensa.jpg" alt="Defensa antiaérea" width="49%"> <img src="img/cupula-de-hierro.jpg" alt="Defensa antiaérea" width="49%"></p>
+<p align="center"><img src="img/arsenal-aereo-detalle-defensa.jpg" alt="Defensa antiaérea" width="49%"> <img src="img/cupula-de-hierro.jpg" alt="Defensa antiaérea" width="49%"></p>
 
 Lanzadores y radares de defensa antiaérea y antimisil. 22 piezas.
 
@@ -474,7 +478,7 @@ Ciudad, industria tecnológica, satélites, campo y minería. 19 piezas.
 
 ## Espacio
 
-<p align="center"><img src="img/starship-lanzamiento.jpg" alt="Espacio" width="100%"></p>
+<p align="center"><img src="img/starship-mision-despegue.jpg" alt="Espacio" width="49%"> <img src="img/starship-mision-captura.jpg" alt="Espacio" width="49%"></p>
 
 Starship y Super Heavy con su torre de lanzamiento. 4 piezas.
 

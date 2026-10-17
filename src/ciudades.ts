@@ -117,6 +117,8 @@ export const vistaCiudad = (c: Ciudad, modo: ModoCiudad = '2d') => {
 // «plano de París», «mapa de Tokio en 3D», «Nueva York 3D», «Tokio en tres dimensiones», «vuela a Roma»…
 const PIDE_3D = /\b(?:en\s+)?(?:3\s*d|tres\s+dimensiones|con\s+edificios)\b/g;
 const PIDE_2D = /\b(?:en\s+)?(?:2\s*d|dos\s+dimensiones)\b/g;
+// «Tokio en 3D de noche», «Nueva York por la noche»: ventanas encendidas (la noche solo existe en 3D: la pide).
+const PIDE_NOCHE = /\b(?:(?:de|por\s+la|at|by)\s+)?(?:noche|night|nocturn[oa])\b/g;
 const ENCABEZADO = /^(?:(?:muestra(?:me)?|ensena(?:me)?|pon(?:me)?|abre|quiero|ve|ir|vuela|show|open|go)\s+)?(?:(?:a|al|to)\s+)?(?:(?:el|la|un|una|the|a)\s+)?(?:(?:plano|mapa|callejero|vista|map|plan|city\s+map)\s+(?:de(?:l)?|of)\s+)?(?:(?:la\s+)?ciudad\s+de\s+)?/;
 const RELLENO = /\b(?:el|la|los|las|un|una|del?|en|plano|mapa|ciudad|vista|callejero|calles|a|al|of|map|city|in|the)\b/g;
 /**
@@ -125,17 +127,19 @@ const RELLENO = /\b(?:el|la|los|las|un|una|del?|en|plano|mapa|ciudad|vista|calle
  * tras quitar el encabezado («plano de», «mapa de la ciudad de»…), para no romper «Ciudad de México» o «Los Ángeles»;
  * si no, quitando también las palabras de relleno.
  */
-export const pedidoCiudad = (ciudades: Ciudad[], texto: string): {ciudad: Ciudad; modo: ModoCiudad} | null => {
+export const pedidoCiudad = (ciudades: Ciudad[], texto: string): {ciudad: Ciudad; modo: ModoCiudad; noche?: boolean} | null => {
   const t = limpiar(texto);
-  const modo: ModoCiudad = new RegExp(PIDE_3D.source).test(t) ? '3d' : '2d';
-  const sinModo = t.replace(PIDE_3D, ' ').replace(PIDE_2D, ' ').replace(/\s+/g, ' ').trim();
+  const noche = new RegExp(PIDE_NOCHE.source).test(t);
+  const modo: ModoCiudad = new RegExp(PIDE_3D.source).test(t) || (noche && !new RegExp(PIDE_2D.source).test(t)) ? '3d' : '2d';
+  const sinModo = t.replace(PIDE_3D, ' ').replace(PIDE_2D, ' ').replace(PIDE_NOCHE, ' ').replace(/\s+/g, ' ').trim();
+  const extra = noche ? {noche: true} : {};
   for (const q of [sinModo, sinModo.replace(ENCABEZADO, ''), sinModo.replace(RELLENO, ' ').replace(/\s+/g, ' ').trim()]) {
     const exacta = q ? ciudades.find((x) => [x.id, x.nombre, x.nombre_en].map(limpiar).includes(q)) : undefined;
-    if (exacta) return {ciudad: exacta, modo};
+    if (exacta) return {ciudad: exacta, modo, ...extra};
   }
   const q = sinModo.replace(ENCABEZADO, '');
   const ciudad = (q ? buscarCiudad(ciudades, q) : null) ?? buscarCiudad(ciudades, sinModo.replace(RELLENO, ' ').replace(/\s+/g, ' ').trim());
-  return ciudad ? {ciudad, modo} : null;
+  return ciudad ? {ciudad, modo, ...extra} : null;
 };
 
 /** «≈ 35,7 millones (aglomeración, ~2015, ±25 %)» para una cartela o un informe. */

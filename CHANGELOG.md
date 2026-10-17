@@ -3,6 +3,23 @@
 Electric Eye se actualiza solo (el icono hace `git pull` al abrirse). Aquí está lo que ha ido cambiando, de lo más
 reciente a lo más antiguo.
 
+## 2026-10-17 · Prueba de todo el catálogo en el editor
+
+- **Las 427 piezas, una a una en el editor** (`scripts/qa-catalogo/`): construcción sin errores ni NaN, tamaño frente a
+  sus metros, pintura por país y giro de rotores; hojas de contacto `docs/img/qa-catalogo-*.jpg` e informe pieza a pieza
+  en [`docs/diagnosticos/qa-catalogo.md`](docs/diagnosticos/qa-catalogo.md).
+- **Rotores**: el helicóptero, el cuadricóptero, el MQ-9 y el Shahed genéricos ya giran en el mapa, como los del arsenal.
+- **Tamaño coherente**: alas volantes y drones se escalan por su mayor dimensión en planta (el B-2 salía más ancho que un
+  destructor); las piezas civiles, por la dimensión que normaliza el modelo; los drones navales ya no igualan a una
+  corbeta; carro genérico, cuadricóptero, Shahed y grúa pórtico, a su escala.
+- **Pintura**: los misiles con bandera llevan la del país que los usa; los que no tienen marcas nacionales dejan de
+  prometer una pintura por país.
+- **Chat**: «Tokio en 3D de noche» enciende la ciudad 3D con las ventanas (también en el buscador del editor) y el
+  bando de un país ya no se pierde al añadirlo. Tres pedidos de punta a punta por el MCP, sin avisos.
+- **Vídeo Irán–Israel**: en el plano de Israel las piezas, más grandes, ya no tapan «PALESTINA» ni «ISRAEL».
+- **README** al día: 427 piezas, armadas, fuerzas terrestres, misiles, helicópteros y drones por país, y la ciudad 3D
+  con edificios y vida de calle.
+
 ## 2026-10-16 · Catálogo 3D, arsenal por país y ciudades (README visual)
 
 - **Catálogo 3D único** (`src/catalogo3d.ts` → `servidor/catalogo3d.json`): 274 piezas para el editor, el render y el

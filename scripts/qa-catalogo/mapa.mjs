@@ -176,7 +176,10 @@ const recortes = (u, centros, w, h) => pag.evaluate(async ([u, centros, w, h]) =
     // Recorte de w × h px CSS alrededor de la pieza, ampliado al tamaño de la casilla (236 × 200).
     c.width = 236;
     c.height = 200;
-    c.getContext('2d').drawImage(img, (cx - w / 2) * dpr, (cy - h * 0.62) * dpr, w * dpr, h * dpr, 0, 0, 236, 200);
+    // Dentro de la imagen: junto al borde, el recorte se corre hacia dentro (antes quedaban franjas negras).
+    const x0 = Math.min(Math.max(0, (cx - w / 2) * dpr), img.width - w * dpr);
+    const y0 = Math.min(Math.max(0, (cy - h * 0.62) * dpr), img.height - h * dpr);
+    c.getContext('2d').drawImage(img, x0, y0, w * dpr, h * dpr, 0, 0, 236, 200);
     return c.toDataURL('image/png');
   });
 }, [u, centros, w, h]);
@@ -195,7 +198,7 @@ try {
     const antes = errores.length;
     const cenital = await pintar(proyecto(centro, 0, 0, els));
     const centros = await proyectar(pts);
-    const medidas = await medirCeldas(cenital, vacio, centros, 118);
+    const medidas = await medirCeldas(cenital, vacio, centros, 100);
     // Rotores: dos fotogramas inclinados (de canto se ve girar también la hélice propulsora, que desde arriba no cambia)
     // a 0,12 s de distancia, en las tandas con helicópteros o drones y en la primera (aviones: referencia, sin rotores).
     let giros = null;
@@ -225,8 +228,8 @@ try {
   }
 
   // Pintura por país: la misma pieza con cinco países (los cinco primeros usuarios con pintura distinta).
-  const muestras = [['f-16', null], ['leopard-2a7', null], ['ah-64e', null], ['type-055', null], ['fateh-110', null]]
-    .map(([k]) => catalogo.find((p) => p.clave === k)).filter(Boolean);
+  const muestras = ['f-16', 'leopard-2a7', 'ah-64e', 'bayraktar-tb2', 'fremm']
+    .map((k) => catalogo.find((p) => p.clave === k)).filter((p) => p && new Set([p.origen, ...p.paises]).size >= 5);
   const pintura = [];
   if (!sinHojas) {
     for (const p of muestras) {

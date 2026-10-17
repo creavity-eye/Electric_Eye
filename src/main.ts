@@ -1629,10 +1629,10 @@ inpBuscar.addEventListener('keydown', (e) => {
   if (e.key !== 'Enter' || !catalogoCiudades.length) return;
   const pedido = pedidoCiudad(catalogoCiudades, inpBuscar.value);
   // Solo si el texto pide un plano o 3D: «París» a secas sigue siendo una búsqueda de lugar.
-  if (!pedido || !/\b(?:plano|mapa|callejero|3\s*d|tres\s+dimensiones|edificios)\b/i.test(inpBuscar.value)) return;
+  if (!pedido || !/\b(?:plano|mapa|callejero|3\s*d|tres\s+dimensiones|edificios|noche|nocturn[oa]|night)\b/i.test(inpBuscar.value)) return;
   e.stopImmediatePropagation();
   $('resultados').innerHTML = '';
-  irACiudad(pedido.ciudad, pedido.modo);
+  irACiudad(pedido.ciudad, pedido.modo, pedido.noche);
 }, {capture: true});
 
 // ── Proyecto: nuevo, abrir, guardar, formato ──────────────────────────────────────

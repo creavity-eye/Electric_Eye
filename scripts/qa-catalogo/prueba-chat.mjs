@@ -15,6 +15,11 @@ import {teselaSintetica, TILEJSON_SINTETICO} from '../ciudades-2d/teselas-sintet
 import {RAIZ} from './comun.mjs';
 
 const PUENTE = process.env.EE_PUERTO ?? '5937';
+const teselaDe = (lon, lat, z) => {
+  const n = 2 ** z;
+  const r = (lat * Math.PI) / 180;
+  return [Math.floor(((lon + 180) / 360) * n), Math.floor(((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2) * n)];
+};
 const WEB = process.env.PUERTO ?? '5933';
 
 const cliente = new Client({name: 'qa-catalogo-chat', version: '1.0.0'});
@@ -76,8 +81,17 @@ try {
         body: JSON.stringify(TILEJSON_SINTETICO('https://tiles.openfreemap.org/sint'))});
     }
     const m = /^\/sint\/(\d+)\/(\d+)\/(\d+)\.pbf$/.exec(u.pathname);
-    return m ? ruta.fulfill({status: 200, contentType: 'application/x-protobuf', headers: {'Access-Control-Allow-Origin': '*'},
-      body: Buffer.from(teselaSintetica(+m[1], +m[2], +m[3]))}) : ruta.fulfill({status: 404, body: ''});
+    if (!m) return ruta.fulfill({status: 404, body: ''});
+    // La ciudad sintética está sobre París: en Tokio se sirve la tesela de París que ocupa el mismo sitio respecto al
+    // centro (edificios, calles y agua bajo la Torre de Tokio), para probar edificios y vida de calle sin red.
+    let [z, x, y] = [+m[1], +m[2], +m[3]];
+    if (x > teselaDe(100, 0, z)[0]) {
+      const [tx, ty] = teselaDe(139.745, 35.6586, z);
+      const [px, py] = teselaDe(2.34, 48.858, z);
+      [x, y] = [x - tx + px, y - ty + py];
+    }
+    return ruta.fulfill({status: 200, contentType: 'application/x-protobuf', headers: {'Access-Control-Allow-Origin': '*'},
+      body: Buffer.from(teselaSintetica(z, x, y))});
   });
   const pagina = await contexto.newPage();
   pagina.on('pageerror', (e) => errores.push(`pageerror: ${e.message}`));
@@ -145,7 +159,11 @@ try {
     const estado = JSON.parse(texto(await cliente.callTool({name: 'ver_estado', arguments: {}})));
     assert.equal(estado.opciones.ciudad3d, true, 'sin ciudad 3D');
     assert.equal(estado.opciones.ciudadNoche, true, 'sin noche');
-    await pagina.waitForTimeout(8000);
+    // Edificios (src/ciudad-edificios3d.ts) y vida de calle (src/ciudad-vida3d.ts) van encendidos por defecto.
+    const op = await pagina.evaluate(() => window.mm.p.opciones);
+    assert.notEqual(op.vida3d, false, 'vida de calle apagada');
+    assert.notEqual(op.arboles3d, false, 'sin árboles');
+    await pagina.waitForTimeout(20000);
     await vista('tokio-noche', [1, 6]);
     return revisar();
   });
@@ -167,7 +185,7 @@ try {
       const m = await import('/src/mision-starship.ts');
       const o = [-97.157, 25.997];
       const en = (s, q) => m.posicionMision(o, 97.6, s - 0.5)[q].slice(0, 2).map((v) => +v.toFixed(3));
-      return {maxq: en(10.1, 'nave'), regreso: en(25, 'propulsor'), orbita: en(37.1, 'nave'), reingreso: en(49.5, 'nave'),
+      return {maxq: en(10.1, 'nave'), regreso: en(25, 'propulsor'), orbita: en(37.1, 'nave'), reingreso: en(50.5, 'nave'), reingreso2: en(54.5, 'nave'),
         amerizaje: en(60.2, 'nave')};
     });
     await llamar('planos_de_camara', {planos: [
@@ -181,8 +199,8 @@ try {
       {tipo: 'establecer', desde: 31, duracion: 5.5, centro: [-97.157, 25.997], zoom: 9, rumbo: -8, inclinacion: 55},
       {tipo: 'establecer', desde: 36.5, duracion: 5, centro: pos.orbita, zoom: 6.6, rumbo: -6, inclinacion: 35},
       {tipo: 'establecer', desde: 41.5, duracion: 5.5, centro: pos.orbita, zoom: 6.3, rumbo: 14, inclinacion: 35},
-      {tipo: 'establecer', desde: 47, duracion: 5, centro: pos.reingreso, zoom: 6.6, rumbo: 0, inclinacion: 40},
-      {tipo: 'establecer', desde: 52, duracion: 5, centro: pos.reingreso, zoom: 6.9, rumbo: 18, inclinacion: 40},
+      {tipo: 'establecer', desde: 47, duracion: 5, centro: pos.reingreso, zoom: 6.6, rumbo: 0, inclinacion: 25},
+      {tipo: 'establecer', desde: 52, duracion: 5, centro: pos.reingreso2, zoom: 6.9, rumbo: 18, inclinacion: 25},
       {tipo: 'establecer', desde: 57, duracion: 4.5, centro: pos.amerizaje, zoom: 8.6, rumbo: 0, inclinacion: 50},
       {tipo: 'establecer', desde: 61.5, duracion: 4.5, centro: pos.amerizaje, zoom: 8.2, rumbo: 16, inclinacion: 50},
     ]});
@@ -199,7 +217,7 @@ try {
       {tipo: 'texto', en: [pos.regreso[0], pos.regreso[1] + 0.2], texto: 'Encendido de regreso', tamano: 18, desde: 22.1, hasta: 26.4},
       {tipo: 'texto', en: [pos.regreso[0] + 0.3, pos.regreso[1]], texto: 'Rumbo a Starbase', tamano: 18, desde: 26.6, hasta: 30.9},
       {tipo: 'texto', en: [pos.orbita[0], pos.orbita[1] + 0.5], texto: 'Fin de motores (SECO)', tamano: 18, desde: 41.6, hasta: 46.9},
-      {tipo: 'texto', en: [pos.reingreso[0], pos.reingreso[1] + 0.5], texto: 'Escudo térmico', tamano: 18, desde: 52.1, hasta: 56.9},
+      {tipo: 'texto', en: [pos.reingreso2[0], pos.reingreso2[1] + 0.5], texto: 'Escudo térmico', tamano: 18, desde: 52.1, hasta: 56.9},
       {tipo: 'texto', en: [pos.amerizaje[0], pos.amerizaje[1] - 0.15], texto: 'Salpicadura', tamano: 18, desde: 61.6, hasta: 66},
     ]});
     await vista('starship', [4.5, 26, 50.5, 61]);
