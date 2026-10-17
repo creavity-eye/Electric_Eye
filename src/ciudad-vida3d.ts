@@ -956,9 +956,10 @@ class CapaVida implements CustomLayerInterface {
 
 type Movil = {t: Tramo; u: number; dir: number; s0: number; v: number; lo: number; hi: number; tipo: 0 | 1 | 2; color: THREE.Color};
 type Barco = {t: Tramo; u: number; dir: number; s0: number; v: number; lo: number; hi: number; tipo: 0 | 1 | 2; amarrado: boolean};
-type Peaton = {x: number; y: number; dx: number; dy: number; amp: number; v: number; fase: number; t?: Tramo; u?: number; lo?: number; hi?: number};
+type Peaton = {x: number; y: number; dx: number; dy: number; amp: number; v: number; fase: number; t?: Tramo; u?: number; lo?: number; hi?: number;
+  ropa?: THREE.Color; piel?: THREE.Color};
 
-const MAX = {coches: 9000, taxis: 2500, buses: 260, farolas: 7000, peatones: 14000, traviesas: 60000, carriles: 24000, pretiles: 24000,
+const MAX = {coches: 9000, taxis: 2500, buses: 260, farolas: 7000, peatones: 7000, traviesas: 60000, carriles: 24000, pretiles: 24000,
   barcos: 220, halos: 48000, sombras: 12000, haces: 9000, sombrillas: 4000};
 
 class Vida {
@@ -1117,7 +1118,7 @@ class Vida {
     const tierra = config.tierra && /^#[0-9a-f]{6}$/i.test(config.tierra) ? config.tierra : '#F5E2D1';
     const base = mezcla(tierra, '#D6D2C8', 0.66);
     const s = this.sueloMalla.material as THREE.ShaderMaterial;
-    const cols = [mezcla(base, '#CBCBBE', 0.3), base, mezcla(base, '#D2CFCA', 0.35), mezcla(base, '#C4C3C0', 0.5), '#AEC290', '#7F9A62',
+    const cols = [mezcla(base, '#CBCBBE', 0.3), base, mezcla(base, '#D2CFCA', 0.35), mezcla(base, '#C4C3C0', 0.5), '#AABD90', '#7F9A62',
       '#CFCB9C', '#E6D7B4', mezcla(base, '#EEE9E0', 0.55), '#A9BD98', mezcla(base, '#E3DCCF', 0.3), '#A8BE8C', '#A3C287'];
     const noct = (c: string) => hex(c).multiplyScalar(noche ? 0.32 : 1);
     (s.uniforms.uCol.value as THREE.Color[]).forEach((c, i) => c.copy(noct(cols[i])));
@@ -1799,7 +1800,7 @@ class Vida {
   private colocarPeatones(teselas: Tesela[], o: Marco, tramos: Tramo[], sendas: Tramo[], cx: number, cy: number) {
     this.peatones = [];
     if (!config.peatones) return;
-    const R = 1300;
+    const R = 1000;
     const cerca = (x: number, y: number) => Math.max(Math.abs(x - cx), Math.abs(y - cy)) < R;
     for (const te of teselas) {
       for (const pl of te.plazas) {
@@ -1812,7 +1813,7 @@ class Vida {
           const [wx, wy] = [o.ruido[0], o.ruido[1]];
           for (let gx = Math.floor((x0 + wx) / 6); gx <= Math.ceil((x1 + wx) / 6); gx++) {
             for (let gy = Math.floor((y0 + wy) / 6); gy <= Math.ceil((y1 + wy) / 6); gy++) {
-              if (hash(gx, gy, 41) > 0.32 || this.peatones.length >= MAX.peatones) continue;
+              if (hash(gx, gy, 41) > 0.22 || this.peatones.length >= MAX.peatones) continue;
               const x = gx * 6 - wx + hash(gx, gy, 42) * 6, y = gy * 6 - wy + hash(gx, gy, 43) * 6;
               if (!enTriangulo(x, y, a, b, c)) continue;
               const ang = hash(gx, gy, 44) * Math.PI * 2;
@@ -1843,13 +1844,12 @@ class Vida {
       }
     }
     this.colocarTerrazas(teselas, o, tramos, cerca);
-    const c = new THREE.Color();
+    // Ropa y piel por persona (se ponen cada fotograma con su matriz: los lejanos no se dibujan y el índice cambia).
     this.peatones.forEach((pe, i) => {
       const r = hash(Math.round(pe.fase * 100), i, 60);
-      this.cuerpos.setColorAt(i, c.set(P.COLORES_ROPA[Math.floor(r * P.COLORES_ROPA.length)]).multiplyScalar(config.noche ? 0.3 : 1));
-      this.cabezas.setColorAt(i, c.set(P.COLORES_PIEL[Math.floor(hash(i, 3, 61) * P.COLORES_PIEL.length)]).multiplyScalar(config.noche ? 0.3 : 1));
+      pe.ropa = hex(P.COLORES_ROPA[Math.floor(r * P.COLORES_ROPA.length)]).multiplyScalar(config.noche ? 0.3 : 1);
+      pe.piel = hex(P.COLORES_PIEL[Math.floor(hash(i, 3, 61) * P.COLORES_PIEL.length)]).multiplyScalar(config.noche ? 0.3 : 1);
     });
-    for (const x of [this.cuerpos, this.cabezas]) if (x.instanceColor) x.instanceColor.needsUpdate = true;
   }
 
   /**
@@ -2069,6 +2069,9 @@ class Vida {
     // Peatones (solo si se ven).
     let np = 0;
     for (const pe of this.cuerpos.visible ? this.peatones : []) {
+      // Más allá de 700 m de la cámara un peatón mide menos de un píxel: no se calcula.
+      const [rx, ry] = pe.t ? [pe.t.cx, pe.t.cy] : [pe.x, pe.y];
+      if (Math.hypot(rx - cam[0], ry - cam[1]) - (pe.t ? pe.t.rad : 0) > 700) continue;
       let x: number, y: number, ang: number;
       if (pe.t) {
         const largo = pe.hi! - pe.lo!;
@@ -2090,6 +2093,10 @@ class Vida {
       m.compose(v.set(x, y, paso), q, e.set(1, 1, 1));
       this.cuerpos.setMatrixAt(np, m);
       this.cabezas.setMatrixAt(np, m);
+      if (pe.ropa && pe.piel) {
+        this.cuerpos.setColorAt(np, pe.ropa);
+        this.cabezas.setColorAt(np, pe.piel);
+      }
       np++;
     }
     this.coches.count = nc;
@@ -2105,7 +2112,9 @@ class Vida {
     this.cochesLejos.count = lc;
     this.taxisLejos.count = lt;
     this.busesLejos.count = lb;
-    for (const x of [this.coches, this.taxis, this.cochesLejos, this.taxisLejos]) if (x.instanceColor) x.instanceColor.needsUpdate = true;
+    for (const x of [this.coches, this.taxis, this.cochesLejos, this.taxisLejos, this.cuerpos, this.cabezas]) {
+      if (x.instanceColor) x.instanceColor.needsUpdate = true;
+    }
     for (const x of [this.coches, this.taxis, this.buses, this.cochesLejos, this.taxisLejos, this.busesLejos, this.mouches, this.peniches, this.lanchas, this.estelas, this.sombras, this.haces,
       this.cuerpos, this.cabezas]) x.instanceMatrix.needsUpdate = true;
     const g = this.halos.geometry;
