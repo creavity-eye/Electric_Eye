@@ -39,6 +39,7 @@ const FAMILIAS = [
   ['Un icono por ciudad: Oriente Medio y África', ['monumentos-mas-oriente-africa.jpg'], 'Mezquitas, torres y monumentos de ciudades de Oriente Medio y África; se encienden con la ciudad 3D.'],
   ['Un icono por ciudad: Europa', ['monumentos-mas-europa.jpg'], 'Catedrales, palacios, torres y puentes de capitales y ciudades de Europa; se encienden con la ciudad 3D.'],
   ['Un icono por ciudad: América y Oceanía', ['monumentos-mas-america.jpg'], 'Rascacielos, templos y obras de ciudades de América y Oceanía; se encienden con la ciudad 3D.'],
+  ['Un icono por ciudad: las que faltaban', ['monumentos-mas-faltan.jpg'], 'Manila, Jartum, Dakar y Miami: el monumento más reconocible de cada una, en su posición real; se encienden con la ciudad 3D.'],
 ];
 
 const num = (x) => (Number.isInteger(x) ? String(x) : x.toLocaleString('es-ES', {maximumFractionDigits: 2}));

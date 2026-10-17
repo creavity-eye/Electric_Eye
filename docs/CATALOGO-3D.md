@@ -2,7 +2,7 @@
 
 <!-- Generado por scripts/generar-tabla-catalogo3d.mjs desde servidor/catalogo3d.json: no editar a mano. -->
 
-Las **543 piezas 3D** de Electric Eye, una tabla por familia. Todas se construyen en el navegador
+Las **547 piezas 3D** de Electric Eye, una tabla por familia. Todas se construyen en el navegador
 (Three.js, sin archivos de modelo) a partir de las medidas públicas de cada clase. **Medidas** es largo × ancho × alto
 en metros (en los aviones, largo × envergadura × alto; en los monumentos, la planta y la altura). **Usuarios** son los
 países que la usan: al pedirla con un país, sale con su camuflaje, escarapelas y bandera (salvo las piezas sin marcas
@@ -38,7 +38,8 @@ Eiffel»). Herramientas del MCP: `buscar_modelos_3d` y `anadir_elementos` (ver l
 | [Un icono por ciudad: Oriente Medio y África](#un-icono-por-ciudad-oriente-medio-y-áfrica) | 22 |
 | [Un icono por ciudad: Europa](#un-icono-por-ciudad-europa) | 21 |
 | [Un icono por ciudad: América y Oceanía](#un-icono-por-ciudad-américa-y-oceanía) | 15 |
-| **Total** | **543** |
+| [Un icono por ciudad: las que faltaban](#un-icono-por-ciudad-las-que-faltaban) | 4 |
+| **Total** | **547** |
 
 ## Aviones
 
@@ -780,6 +781,19 @@ Rascacielos, templos y obras de ciudades de América y Oceanía; se encienden co
 | Congreso Nacional | `congreso-nacional-brasil` | Brasil | Brasilia | 300 × 178 × 102 |
 | Eureka Tower | `eureka-tower` | Australia | Melbourne | 70 × 70 × 317 |
 | Sky Tower | `sky-tower` | Nueva Zelanda | Auckland | 80 × 70 × 329 |
+
+## Un icono por ciudad: las que faltaban
+
+<p align="center"><img src="img/monumentos-mas-faltan.jpg" alt="Un icono por ciudad: las que faltaban" width="100%"></p>
+
+Manila, Jartum, Dakar y Miami: el monumento más reconocible de cada una, en su posición real; se encienden con la ciudad 3D. 4 piezas.
+
+| Pieza | Clave | País | Ciudad | Medidas (m) |
+|---|---|---|---|---|
+| Monumento a Rizal | `monumento-rizal` | Filipinas | Manila | 26 × 24 × 13 |
+| Hotel Corinthia (el Huevo) | `hotel-corinthia-jartum` | Sudán | Jartum | 150 × 108 × 78 |
+| Monumento al Renacimiento Africano | `renacimiento-africano` | SEN | Dakar | 96 × 68 × 52 |
+| Freedom Tower | `freedom-tower` | Estados Unidos | Miami | 86 × 62 × 80 |
 
 ---
 

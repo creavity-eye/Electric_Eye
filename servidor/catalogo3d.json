@@ -12043,6 +12043,109 @@
    "sinonimos": []
   },
   {
+   "clave": "monumento-rizal",
+   "nombre": "Monumento a Rizal",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Un icono por ciudad: las que faltaban",
+   "origen": "PHL",
+   "paises": [],
+   "metros": [
+    26,
+    24,
+    13
+   ],
+   "tam": 0.7,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    120.977011,
+    14.581793
+   ],
+   "ciudad": "Manila",
+   "rumbo": 90,
+   "sinonimos": []
+  },
+  {
+   "clave": "hotel-corinthia-jartum",
+   "nombre": "Hotel Corinthia (el Huevo)",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Un icono por ciudad: las que faltaban",
+   "origen": "SDN",
+   "paises": [],
+   "metros": [
+    150,
+    108,
+    78
+   ],
+   "tam": 1.02,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    32.513525,
+    15.606518
+   ],
+   "ciudad": "Jartum",
+   "sinonimos": []
+  },
+  {
+   "clave": "renacimiento-africano",
+   "nombre": "Monumento al Renacimiento Africano",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Un icono por ciudad: las que faltaban",
+   "origen": "SEN",
+   "paises": [],
+   "metros": [
+    96,
+    68,
+    52
+   ],
+   "tam": 0.87,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    -17.494947,
+    14.72214
+   ],
+   "ciudad": "Dakar",
+   "rumbo": 90,
+   "sinonimos": []
+  },
+  {
+   "clave": "freedom-tower",
+   "nombre": "Freedom Tower",
+   "familia": "monumento",
+   "tipo": "monumento",
+   "grupo": "Un icono por ciudad: las que faltaban",
+   "origen": "USA",
+   "paises": [],
+   "metros": [
+    86,
+    62,
+    80
+   ],
+   "tam": 0.84,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "en": [
+    -80.189714,
+    25.780312
+   ],
+   "ciudad": "Miami",
+   "rumbo": 270,
+   "sinonimos": []
+  },
+  {
    "clave": "skyline",
    "nombre": "Skyline urbano",
    "familia": "civil",
@@ -14746,6 +14849,10 @@
   "congresonacionalbrasil": "congreso-nacional-brasil",
   "eurekatower": "eureka-tower",
   "skytower": "sky-tower",
+  "monumentorizal": "monumento-rizal",
+  "hotelcorinthiajartum": "hotel-corinthia-jartum",
+  "renacimientoafricano": "renacimiento-africano",
+  "freedomtower": "freedom-tower",
   "skyline": "skyline",
   "edificioresidencial": "edificio-residencial",
   "hospital": "hospital",
@@ -16357,7 +16464,6 @@
   "sydneyharbourbridge": "puente-bahia-sidney",
   "empirestatebuilding": "empire-state",
   "oneworldtradecenter": "one-wtc",
-  "freedomtower": "one-wtc",
   "torredelalibertad": "one-wtc",
   "edificiochrysler": "chrysler",
   "estatuadelalibertad": "estatua-libertad",
@@ -16466,6 +16572,10 @@
   "torresdeparquecentral": "torres-parque-central",
   "catedraldebrasilia": "catedral-brasilia",
   "congresonacional": "congreso-nacional-brasil",
+  "monumentoarizal": "monumento-rizal",
+  "hotelcorinthiaelhuevo": "hotel-corinthia-jartum",
+  "hotelcorinthia": "hotel-corinthia-jartum",
+  "monumentoalrenacimientoafricano": "renacimiento-africano",
   "skylineurbano": "skyline",
   "centrodedatos": "centro-datos",
   "fabricadechips": "fabrica-chips",

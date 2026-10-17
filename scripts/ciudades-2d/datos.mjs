@@ -125,6 +125,7 @@ export const CIUDADES = [
     H('intramuros', 'Intramuros', 120.9750, 14.5896, null, 200),
     H('fuerte-santiago', 'Fuerte Santiago', 120.9706, 14.5953, null, 100),
     H('parque-rizal', 'Parque Rizal', 120.9796, 14.5826, null, 150),
+    H('monumento-rizal', 'Monumento a Rizal', 120.9770, 14.5818, 13, 30), // pilón: OSM relation/18787903 (Q7339077)
     H('palacio-malacanan', 'Palacio de Malacañán', 120.9947, 14.5939, null, 120),
   ], [R('Pasig', 120.9800, 14.5960)], [P('Puente Jones', 120.9773, 14.5965, 150), P('Puente Quezon', 120.9843, 14.5973, 200)]),
   C('kuala-lumpur', 'Kuala Lumpur', 'Kuala Lumpur', 'MYS', [101.7000, 3.1500], 13, 0, 55, [
@@ -536,10 +537,10 @@ export const CIUDADES = [
   C('jartum', 'Jartum', 'Khartoum', 'SDN', [32.5330, 15.5950], 12, 0, 55, [
     H('al-mogran', 'Confluencia de los Nilos (Al-Mogran)', 32.5050, 15.6100, null, 500),
     H('palacio-presidencial-jartum', 'Palacio Presidencial', 32.5340, 15.6110, null, 400),
-    H('hotel-corinthia-jartum', 'Hotel Corinthia', 32.5260, 15.6080, null, 400),
+    H('hotel-corinthia-jartum', 'Hotel Corinthia (el Huevo)', 32.5135, 15.6065, 77, 40), // OSM node/6010786251; el punto anterior caía a 1,3 km
   ], [R('Nilo Azul', 32.5400, 15.6100), R('Nilo Blanco', 32.4950, 15.5900)], [P('Puente de Tuti', 32.5200, 15.6140, 500)]),
   C('dakar', 'Dakar', 'Dakar', 'SEN', [-17.4500, 14.6928], 12.5, 0, 55, [
-    H('monumento-renacimiento', 'Monumento al Renacimiento Africano', -17.4950, 14.7220, 49, 200),
+    H('renacimiento-africano', 'Monumento al Renacimiento Africano', -17.4950, 14.7221, 49, 40), // OSM way/164457299 (Q470763)
     H('isla-goree', 'Isla de Gorée', -17.3980, 14.6670, null, 200),
     H('palacio-presidencial-dakar', 'Palacio Presidencial', -17.4370, 14.6670, null, 400),
   ]),
@@ -592,6 +593,7 @@ export const CIUDADES = [
     H('south-beach', 'South Beach (Ocean Drive)', -80.1300, 25.7800, null, 400),
     H('puerto-miami', 'Puerto de Miami', -80.1650, 25.7780, null, 400),
     H('kaseya-center', 'Kaseya Center', -80.1870, 25.7814, null, 150),
+    H('freedom-tower', 'Freedom Tower', -80.1897, 25.7803, 79, 30), // OSM way/290629021 (Q1453542)
   ], [R('Bahía Vizcaína', -80.1700, 25.7700), R('Miami', -80.1950, 25.7710)], [P('MacArthur Causeway', -80.1640, 25.7860, 400)]),
   C('toronto', 'Toronto', 'Toronto', 'CAN', [-79.3832, 43.6500], 13, -17, 55, [
     H('cn-tower', 'CN Tower', -79.3871, 43.6426, 553),

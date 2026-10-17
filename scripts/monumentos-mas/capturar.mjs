@@ -24,7 +24,7 @@ try {
     if (az) q.set('az', az);
     if (el) q.set('el', el);
     if (zoom) q.set('zoom', zoom);
-    const hoja = vista === 'catalogo' || ['asia', 'oriente-africa', 'europa', 'america'].includes(vista);
+    const hoja = vista === 'catalogo' || ['asia', 'oriente-africa', 'europa', 'america', 'faltan'].includes(vista);
     const [ancho, alto] = hoja ? [2400, 1350] : [1920, 1080];
     q.set('w', String(ancho));
     q.set('h', String(alto));

@@ -72,6 +72,15 @@ for (const [k, h] of REGISTRO) {
     h.en = r.en;
   } else PRECISION[k] = {inc_m: china ? INC_CHINA : INC_REGISTRO, estado: 'sin-verificar'};
 }
+// Verificados a mano contra OSM (Nominatim, WGS84) sin pasar por la extracción de Wikidata (referencias/wgs84.json es una copia fija):
+// los cuatro monumentos de src/monumentos-mas-faltan.ts; su punto ya es el de OSM, así que solo se anota la fuente y la incertidumbre.
+const VERIFICADO_OSM = {
+  'monumento-rizal': {inc_m: 25, fuente: 'OSM relation/18787903 (Q7339077), Nominatim'},
+  'hotel-corinthia-jartum': {inc_m: 35, fuente: 'OSM node/6010786251, Nominatim'},
+  'renacimiento-africano': {inc_m: 25, fuente: 'OSM way/164457299 (Q470763), Nominatim'},
+  'freedom-tower': {inc_m: 20, fuente: 'OSM way/290629021 (Q1453542), Nominatim'},
+};
+for (const [k, v] of Object.entries(VERIFICADO_OSM)) if (PRECISION[k]) PRECISION[k] = {...v, estado: 'confirmado'};
 // Nombres de OSM de cada hito enlazado (los usa el auto-ajuste en tiempo de ejecución para reconocerlo en las teselas).
 const NOMBRES_OSM = {};
 for (const [clave, q] of Object.entries(CORRESPONDENCIAS)) {

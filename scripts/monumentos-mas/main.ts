@@ -7,6 +7,8 @@ import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+import {MONUMENTOS_AA as BASE_AA} from '../../src/monumentos-asia-africa';
+import {MONUMENTOS_AE as BASE_AE} from '../../src/monumentos-america-europa';
 // Todas las listas de src/monumentos-mas-*.ts (cada módulo exporta un Record<clave, {nombre, ciudad, metros, crear}>).
 const modulos = import.meta.glob<Record<string, Record<string, {nombre: string; ciudad: string; metros: [number, number, number]; crear: () => THREE.Group}>>>(
   '../../src/monumentos-mas-*.ts', {eager: true});
@@ -23,6 +25,9 @@ for (const [ruta, m] of Object.entries(modulos)) {
     }
   }
 }
+
+// Las piezas anteriores (asia-africa y america-europa) solo se ven sueltas (vista=pieza&clave=...), no entran en las hojas por región.
+for (const [k, v] of Object.entries({...BASE_AA, ...BASE_AE})) if (!MONUMENTOS_AA[k]) MONUMENTOS_AA[k] = v;
 
 const params = new URLSearchParams(location.search);
 const vista = params.get('vista') ?? 'catalogo';

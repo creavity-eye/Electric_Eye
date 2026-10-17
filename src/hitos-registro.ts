@@ -396,6 +396,19 @@ export const HITOS: Record<string, Hito> = {
   // ── Auckland ──
   'sky-tower': {nombre: 'Sky Tower', ciudad: 'Auckland', en: [174.7622, -36.8484], rumbo: 0, radio: 40, alto: 328,
     nota: 'posición la del catálogo de ciudades, ±60 m; fuste cilíndrico: el rumbo no importa'},
+  // ── Las que faltaban (src/monumentos-mas-faltan.ts): posiciones contrastadas con OSM (Nominatim, WGS84) ──
+  'monumento-rizal': {nombre: 'Monumento a Rizal', ciudad: 'Manila', en: [120.977011, 14.581793], rumbo: 90, radio: 25, alto: 12.7,
+    nota: 'posición contrastada con OSM (relation/18787903, Q7339077: el pilón en [120,977026, 14,581793]); el centro de la caja del modelo ' +
+      'cae 1,6 m al sur del pilón; fachada con la estatua al oeste (−y del modelo), orientación incierta'},
+  'hotel-corinthia-jartum': {nombre: 'Hotel Corinthia (el Huevo)', ciudad: 'Jartum', en: [32.513525, 15.606518], rumbo: 0, radio: 60, alto: 77,
+    nota: 'posición contrastada con OSM (node/6010786251, el hotel; Wikipedia 15°36′23″N 32°30′49″E), ±30 m; el río queda al norte (+y del modelo), ' +
+      'rumbo incierto ±30°; el zócalo y la marquesina se reducen a una losa'},
+  'renacimiento-africano': {nombre: 'Monumento al Renacimiento Africano', ciudad: 'Dakar', en: [-17.494947, 14.72214], rumbo: 90, radio: 40, alto: 49,
+    incluyeTerreno: 3, nota: 'posición contrastada con OSM (way/164457299, Q470763: el zócalo en [-17,494965, 14,72214]); sobre la colina de ' +
+      'Les Mamelles (≈ 100 m: usa el terreno 3D); mira al oeste, al Atlántico (−y del modelo), rumbo incierto ±20°'},
+  'freedom-tower': {nombre: 'Freedom Tower', ciudad: 'Miami', en: [-80.189714, 25.780312], rumbo: 270, radio: 60, alto: 79,
+    nota: 'posición contrastada con OSM (way/290629021, Q1453542), ±15 m; fachada principal al este, a Biscayne Boulevard (−y del modelo), ' +
+      'rumbo incierto ±5°'},
 };
 
 /** Otras formas de llamar a los monumentos (sin acentos, en minúsculas). */

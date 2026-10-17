@@ -35,6 +35,7 @@ import {MONUMENTOS_MAS_ASIA} from './monumentos-mas-asia';
 import {MONUMENTOS_MAS_ORIENTE_AFRICA} from './monumentos-mas-oriente-africa';
 import {MONUMENTOS_MAS_EUROPA} from './monumentos-mas-europa';
 import {MONUMENTOS_MAS_AMERICA} from './monumentos-mas-america';
+import {MONUMENTOS_MAS_FALTAN} from './monumentos-mas-faltan';
 import {ALTURA_CIVIL_CIUDAD, CIVILES_CIUDAD, NOMBRES_CIVIL_CIUDAD, TAMANO_CIVIL_CIUDAD} from './modelos-civiles-ciudad';
 import {animarEnergia, ENERGIA, MARINAS_ENERGIA, NOMBRES_ENERGIA, TAMANO_RELATIVO_ENERGIA} from './modelos-civiles-energia';
 import {CIVILES_TRANSPORTE, MEDIDAS_CIVIL, NOMBRES_CIVIL, TAMANO_RELATIVO_CIVIL} from './modelos-civiles-transporte';
@@ -239,7 +240,7 @@ export const PAIS_CIUDAD: Record<string, string> = {
   // Un icono por ciudad (src/monumentos-mas-*.ts).
   'Ammán': 'JOR', 'Adís Abeba': 'ETH', 'Ciudad del Cabo': 'ZAF', 'Damasco': 'SYR', 'Kabul': 'AFG', 'Kinsasa': 'COD', 'Lagos': 'NGA', 'Ámsterdam': 'NLD',
   'Copenhague': 'DNK', 'Bogotá': 'COL', 'Bangalore': 'IND', 'Daca': 'BGD',
-  'Osaka': 'JPN', 'Cantón': 'CHN', 'Wuhan': 'CHN', 'Yakarta': 'IDN', 'Bangkok': 'THA', 'Hanói': 'VNM', 'Ciudad Ho Chi Minh': 'VNM', 'Bombay': 'IND', 'Delhi': 'IND', 'Calcuta': 'IND', 'Karachi': 'PAK', 'Islamabad': 'PAK', 'Bagdad': 'IRQ', 'Abu Dabi': 'ARE', 'Doha': 'QAT', 'Kuwait': 'KWT', 'Tel Aviv': 'ISR', 'Beirut': 'LBN', 'Ankara': 'TUR', 'Bakú': 'AZE', 'Taskent': 'UZB', 'San Petersburgo': 'RUS',
+  'Manila': 'PHL', 'Jartum': 'SDN', 'Dakar': 'SEN', 'Miami': 'USA', 'Osaka': 'JPN', 'Cantón': 'CHN', 'Wuhan': 'CHN', 'Yakarta': 'IDN', 'Bangkok': 'THA', 'Hanói': 'VNM', 'Ciudad Ho Chi Minh': 'VNM', 'Bombay': 'IND', 'Delhi': 'IND', 'Calcuta': 'IND', 'Karachi': 'PAK', 'Islamabad': 'PAK', 'Bagdad': 'IRQ', 'Abu Dabi': 'ARE', 'Doha': 'QAT', 'Kuwait': 'KWT', 'Tel Aviv': 'ISR', 'Beirut': 'LBN', 'Ankara': 'TUR', 'Bakú': 'AZE', 'Taskent': 'UZB', 'San Petersburgo': 'RUS',
   'Kiev': 'UKR', 'Minsk': 'BLR', 'Varsovia': 'POL', 'Praga': 'CZE', 'Viena': 'AUT', 'Budapest': 'HUN', 'Bucarest': 'ROU', 'Belgrado': 'SRB', 'Dublín': 'IRL', 'Ginebra': 'CHE', 'Lisboa': 'PRT', 'Estocolmo': 'SWE', 'Helsinki': 'FIN', 'Johannesburgo': 'ZAF', 'Nairobi': 'KEN', 'Casablanca': 'MAR', 'Argel': 'DZA', 'Los Ángeles': 'USA', 'Houston': 'USA', 'Vancouver': 'CAN', 'La Habana': 'CUB', 'Lima': 'PER', 'Caracas': 'VEN', 'Santiago de Chile': 'CHL', 'São Paulo': 'BRA', 'Brasilia': 'BRA', 'Melbourne': 'AUS', 'Auckland': 'NZL',
 };
 
@@ -487,6 +488,7 @@ const FAMILIAS = (): Pieza3d[][] => [
   monumentos(MONUMENTOS_MAS_ORIENTE_AFRICA, 'Un icono por ciudad: Oriente Medio y África'),
   monumentos(MONUMENTOS_MAS_EUROPA, 'Un icono por ciudad: Europa'),
   monumentos(MONUMENTOS_MAS_AMERICA, 'Un icono por ciudad: América y Oceanía'),
+  monumentos(MONUMENTOS_MAS_FALTAN, 'Un icono por ciudad: las que faltaban'),
   civiles(CIVILES_CIUDAD, 'Ciudad, tecnología y espacio', {nombres: NOMBRES_CIVIL_CIUDAD, tamanos: TAMANO_CIVIL_CIUDAD, alturas: ALTURA_CIVIL_CIUDAD, tipo: 'ciudad'}),
   civiles(ENERGIA, 'Energía e infraestructura', {nombres: NOMBRES_ENERGIA, tamanos: TAMANO_RELATIVO_ENERGIA, marinas: MARINAS_ENERGIA, animar: animarEnergia, tipo: 'energia'}),
   civiles(CIVILES_TRANSPORTE, 'Transporte', {nombres: NOMBRES_CIVIL, tamanos: TAMANO_RELATIVO_CIVIL, medidas: MEDIDAS_CIVIL, tipo: 'transporte'}),
