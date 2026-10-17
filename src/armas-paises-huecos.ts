@@ -781,6 +781,516 @@ const poprad = (pais: string) => {
 const terrestre = (clave: string, a: Omit<ArmaHueco, 'crear'>, f: (pais: string) => THREE.Group): [string, ArmaHueco] =>
   [clave, {...a, crear: nueva(f, a.origen)}];
 
+// ══ BUQUES Y SUBMARINOS ════════════════════════════════════════════════════════════
+
+const N = KIT_NAVAL;
+
+// Marinas nuevas en el kit naval (grises a ojo sobre fotos públicas; ningún color es un código oficial).
+Object.assign(N.ESQUEMAS, {
+  DEU: {casco: '#848D93', sup: '#90989E', cubierta: '#50565A', vuelo: '#53585C', num: '#1D2023', sombra: null, oxido: 0.4},
+  SGP: {casco: '#7F8A90', sup: '#8B959B', cubierta: '#4E5559', vuelo: '#51575B', num: '#F4F4F0', sombra: '#1C1F22', oxido: 0.4},
+});
+// Enseñas simplificadas por colores (sin escudos): Alemania, tricolor horizontal; Singapur, rojo y blanco con la
+// media luna y las cinco estrellas en blanco.
+Object.assign(N.ENSENAS_EXTRA, {
+  DEU: (c: CanvasRenderingContext2D, w: number, h: number) => {
+    ['#111111', '#DD0000', '#FFCE00'].forEach((col, i) => {
+      c.fillStyle = col;
+      c.fillRect(0, (h * i) / 3, w, h / 3 + 1);
+    });
+  },
+  SGP: (c: CanvasRenderingContext2D, w: number, h: number) => {
+    c.fillStyle = '#EF3340';
+    c.fillRect(0, 0, w, h / 2);
+    c.fillStyle = '#FFFFFF';
+    c.fillRect(0, h / 2, w, h / 2);
+    c.beginPath();
+    c.arc(w * 0.2, h * 0.25, h * 0.17, 0, Math.PI * 2);
+    c.fill();
+    c.fillStyle = '#EF3340';
+    c.beginPath();
+    c.arc(w * 0.24, h * 0.25, h * 0.16, 0, Math.PI * 2);
+    c.fill();
+    c.fillStyle = '#FFFFFF';
+    for (let i = 0; i < 5; i++) {
+      const a = -Math.PI / 2 + (i * Math.PI * 2) / 5;
+      c.fillRect(w * 0.33 + Math.cos(a) * h * 0.08 - 1.5, h * 0.25 + Math.sin(a) * h * 0.08 - 1.5, 3, 3);
+    }
+  },
+});
+
+/** Casco de fragata o destructor con los rasgos comunes (escobén, número de costado). */
+const cascoBuque = (g: THREE.Object3D, k: KitNaval, L: number, M: number, numero: string, o: {francobordo: number; arrufo?: number;
+  lanzamiento?: number; abanico?: number; yNum?: number; altoNum?: number; espejo?: number}) => {
+  const c = N.casco(g, {eslora: L, manga: M, francobordo: o.francobordo, arrufo: o.arrufo ?? 3, lanzamiento: o.lanzamiento ?? 9, proa: 0.43,
+    popa: 0.1, espejo: o.espejo ?? 0.88, llenado: 1.8, redondez: 1.15, ensanche: 0.87, abanico: o.abanico ?? 0.25, franja: 1.1, espuma: 0.65}, k.e);
+  N.escoben(g, c, L / 2 - L * 0.07, o.francobordo - 0.5, 0.6);
+  N.numeroCasco(g, c, numero, k.e, o.yNum ?? L / 2 - L * 0.12, o.altoNum ?? 3.4);
+  return c;
+};
+
+/** Planta de 6 puntos de un bloque o puente (proa en punta roma), para N.losa / N.puente. */
+const bloque6 = (w: number, y0: number, y1: number, cf = 2.6): P2[] =>
+  [[w / 2 - cf, y1], [w / 2, y1 - cf], [w / 2, y0], [-w / 2, y0], [-w / 2, y1 - cf], [-w / 2 + cf, y1]];
+
+/**
+ * Destructor Type 45 / clase Daring (BAE Systems, Reino Unido): 152,4 m × 21,2 m (Royal Navy). Su silueta es la del
+ * gran mástil piramidal de proa coronado por la esfera del radar SAMPSON (a ≈ 40 m del agua), y la del radar de
+ * vigilancia S1850M girando sobre el mástil de popa. Cañón Mk 8 Mod 1 de 4,5" con escudo facetado, 48 celdas Sylver
+ * A50 del Sea Viper delante del puente, chimenea grande entre los mástiles, Harpoon y Phalanx en el combés, hangar
+ * para un Merlin o un Wildcat y cubierta de vuelo. Alturas estimadas sobre fotos (±10 %).
+ */
+const type45 = (pais: string, numero: string) => {
+  const g = new THREE.Group();
+  const k = N.kit(pais);
+  const L = 152.4;
+  const M = 21.2;
+  const c = cascoBuque(g, k, L, M, numero, {francobordo: 7.6, arrufo: 3.4, lanzamiento: 10, abanico: 0.3, yNum: 56, altoNum: 3.8});
+  N.amurada(g, c, k.sup2, 50, 1.2);
+  N.canon(g, k.sup, 0, 55, c.altura(55), 3.4, 5.0, 2.0, 7.4, 0.13, 'sigilo');
+  N.vls(g, 0, 44, c.altura(44) + 0.35, 6, 8, 1.3);
+  // Superestructura de proa: bloque alto de costados inclinados y el puente encima.
+  const z0 = c.altura(24) - 0.2;
+  N.losa(g, k.sup, bloque6(16.2, 8, 37, 4), 7.6, z0, 0.9);
+  const zb = z0 + 7.6;
+  N.puente(g, k, bloque6(13.6, 20, 35, 3.6), 3.4, zb, 7.6, 31);
+  // Mástil piramidal de proa: tronco de cuatro caras que se estrecha mucho, plataformas y la esfera del SAMPSON.
+  const zm = zb + 3.4;
+  const base = N.chaflan(9.0, 11, 1.4, 25);
+  const techo = N.chaflan(3.4, 3.8, 0.6, 24);
+  N.prisma(g, k.sup, base, techo, 15.5, zm);
+  for (const i of [1, 5]) {
+    const cp = N.caraPrisma(base, techo, i, 15.5, zm, 0.35);
+    N.puerta(g, 1.0, 1.9, cp.p, cp.n, k.e.sup);
+  }
+  const zs = zm + 15.5;
+  N.cilindro(g, k.sup, 1.3, 1.1, 1.2, 0, 24, zs, 14);
+  N.esfera(g, N.std('#E8EAE6', 0.45, 0.08), 2.6, 0, 24, zs + 3.4, 1, 1, 0.95, 20);
+  N.mastilFino(g, k.sup, 0, 24, zs + 5.9, 4.5, 2.6);
+  for (const s of [-1, 1]) {
+    N.cilindro(g, k.sup, 0.7, 0.7, 0.8, s * 4.6, 33.5, zb + 3.4, 10);
+    N.cupula(g, k.blanco, 0.85, s * 4.6, 33.5, zb + 4.2, 12);
+  }
+  // Combés: cubierta 01 larga con la chimenea, Harpoon cruzados, Phalanx y los botes en sus nichos.
+  N.caseta(g, k.sup, 14.5, 42, 3.0, 0, -11, c.altura(-11), 0.4, 0.4, 0.3, 2.6);
+  N.chimenea(g, k, 7.6, 11, 7.5, 0, 1, c.altura(1) + 3.0);
+  N.lanzadores(g, N.std('#8E959A', 0.6, 0.2), 4, c.altura(4) + 3.4, 4, 4.6, 0.36);
+  for (const s of [-1, 1]) N.ciws(g, k.sup, s * 5.4, -6, c.altura(-6) + 3.0, 'phalanx', s * -1.2);
+  N.botes(g, k, c, -12, c.altura(-12) + 3.4, 8);
+  // Mástil de popa con el S1850M (la antena grande que gira) sobre el bloque del hangar.
+  const zp = c.altura(-24) + 3.0;
+  N.losa(g, k.sup, [[3.2, -19], [4.4, -20.2], [4.4, -28], [-4.4, -28], [-4.4, -20.2], [-3.2, -19]], 9.5, zp, 0.62);
+  N.radarGiratorio(g, k, 0, -23.6, zp + 9.5, 7.6, 2.6, 0.7, 0.7);
+  N.mastilFino(g, k.sup, 0, -26.5, zp + 9.5, 4, 2);
+  const zh = N.hangar(g, k, c, 15.5, -47, -31, 6.0);
+  N.cupula(g, k.blanco, 1.1, 0, -36, zh, 12);
+  N.popa(g, c, pais, -47, 47, 2.6);
+  return N.normalizar(g, L, {naval: true, manga: M / 2 / L, proa: 0.5, popa: -0.5, metros: [L, M, 40]});
+};
+
+/**
+ * Fragata Type 26 / clase City (BAE Systems, Reino Unido; la Hunter australiana es la misma plataforma): 149,9 m ×
+ * 20,8 m (Royal Navy). Cañón Mk 45 Mod 4 de 5" con escudo de sigilo, 24 celdas Mk 41 y los silos del Sea Ceptor
+ * (CAMM) delante del puente y en el combés, mástil integrado con el radar Artisan 997 girando en lo alto, chimenea
+ * única, la gran bahía de misiones abierta en el costado de estribor, hangar para un Merlin y cubierta de vuelo.
+ * La variante Hunter cambia el mástil por la torre del radar CEAFAR2 (cuatro caras planas grandes) y lleva 32 celdas.
+ * Alturas estimadas sobre fotos e infografías (±10 %).
+ */
+const type26 = (pais: string, numero: string, variante: 'gbr' | 'aus') => {
+  const g = new THREE.Group();
+  const k = N.kit(pais);
+  const L = variante === 'aus' ? 151.4 : 149.9;
+  const M = 20.8;
+  const c = cascoBuque(g, k, L, M, numero, {francobordo: 7.4, arrufo: 3.2, lanzamiento: 10, abanico: 0.3, yNum: 55, altoNum: 3.6});
+  N.amurada(g, c, k.sup2, 50, 1.2);
+  N.canon(g, k.sup, 0, 56, c.altura(56), 3.4, 5.0, 2.0, 8.8, 0.14, 'sigilo');
+  N.vls(g, 0, 46.5, c.altura(46.5) + 0.35, variante === 'aus' ? 4 : 3, 8, 1.3);
+  // Silos del CAMM: celdas pequeñas y redondas («mushroom farm»).
+  N.vls(g, 0, 39.5, c.altura(39.5) + 0.35, 3, 8, 0.85, 'redonda');
+  const z0 = c.altura(22) - 0.2;
+  N.losa(g, k.sup, bloque6(17.4, 2, 36, 4.2), 7.8, z0, 0.9);
+  const zb = z0 + 7.8;
+  N.puente(g, k, bloque6(14.6, 20, 34, 3.6), 3.4, zb, 8, 30);
+  const zm = zb + 3.4;
+  if (variante === 'gbr') {
+    // Mástil integrado: tronco de caras planas con el Artisan girando arriba.
+    const base = N.chaflan(8.6, 12, 1.6, 23);
+    const techo = N.chaflan(4.6, 6.4, 1.0, 22.4);
+    N.prisma(g, k.sup, base, techo, 11, zm);
+    N.radarGiratorio(g, k, 0, 22.4, zm + 11, 4.6, 2.4, 0.5, 0.6);
+    N.mastilFino(g, k.sup, 0, 20.6, zm + 11, 6, 3);
+  } else {
+    // Torre del CEAFAR2: bloque alto de caras verticales con los cuatro paneles grandes en las esquinas.
+    const base = N.chaflan(11.5, 13.5, 3.6, 24);
+    const techo = N.chaflan(10.6, 12.4, 3.2, 23.8);
+    N.prisma(g, k.sup, base, techo, 10.5, zm);
+    for (const i of [0, 2, 4, 6]) {
+      const cp = N.caraPrisma(base, techo, i, 10.5, zm, 0.58);
+      N.aesa(g, 4.2, 4.6, cp.p, cp.n, 0.3);
+    }
+    N.mastilFino(g, k.sup, 0, 24, zm + 10.5, 7, 3.2);
+  }
+  // Combés: bloque largo con la chimenea, los silos de popa del CAMM y la bahía de misiones abierta a estribor.
+  N.caseta(g, k.sup, 16.5, 46, 3.2, 0, -9, c.altura(-9), 0.4, 0.4, 0.3, 2.6);
+  N.chimenea(g, k, 7.2, 10, 7.0, 0, 6, c.altura(6) + 3.2);
+  N.vls(g, 0, -10, c.altura(-10) + 3.25, 3, 4, 0.85, 'redonda');
+  N.lanzadores(g, N.std('#8E959A', 0.6, 0.2), -19, c.altura(-19) + 3.6, 4, 4.6, 0.36);
+  for (const s of [-1, 1]) N.ciws(g, k.sup, s * 5.8, -26, c.altura(-26) + 3.2, 'phalanx', s * -1.4);
+  const bahia = c.costado(-14, 4.2);
+  N.panel(g, N.std('#2A2D30', 0.8, 0.1), 12, 3.4, 0.06, V(bahia.x + 0.05, -14, 4.2), bahia.n);
+  N.botes(g, k, c, 0, c.altura(0) + 3.6, 8);
+  const zh = N.hangar(g, k, c, 16, -50, -34, 6.6);
+  N.mastilFino(g, k.sup, 0, -36, zh, 5, 2);
+  N.popa(g, c, pais, -50, 47, 2.6);
+  return N.normalizar(g, L, {naval: true, manga: M / 2 / L, proa: 0.5, popa: -0.5, metros: [L, M, 40]});
+};
+
+/**
+ * Fragata clase Horizon (Forbin D620, Francia; Italia tiene la Andrea Doria): 152,87 m × 20,3 m (Marine nationale).
+ * Dos Oto Melara de 76 mm uno junto al otro delante del puente (rasgo poco habitual de las francesas), 48 celdas
+ * Sylver A50 del Aster, superestructura alta y lisa con el mástil de proa cerrado coronado por el radomo del EMPAR,
+ * el radar de vigilancia S1850M en el mástil de popa, Exocet cruzados en el combés, hangar para un NH90 y cubierta
+ * de vuelo. Alturas y la forma del radomo, estimadas sobre fotos (±10 %).
+ */
+const horizon = (pais: string, numero: string) => {
+  const g = new THREE.Group();
+  const k = N.kit(pais);
+  const L = 152.87;
+  const M = 20.3;
+  const c = cascoBuque(g, k, L, M, numero, {francobordo: 7.4, arrufo: 3.0, lanzamiento: 9, abanico: 0.26, yNum: 57, altoNum: 3.6});
+  N.amurada(g, c, k.sup2, 52, 1.0);
+  for (const s of [-1, 1]) N.canon(g, k.sup, s * 3.4, 50, c.altura(50), 3.0, 4.2, 1.9, 4.6, 0.1, 'oto');
+  N.vls(g, 0, 39.5, c.altura(39.5) + 0.35, 6, 8, 1.3);
+  const z0 = c.altura(20) - 0.2;
+  N.losa(g, k.sup, bloque6(17, 0, 34, 4), 8.2, z0, 0.92);
+  const zb = z0 + 8.2;
+  N.puente(g, k, bloque6(14.4, 18, 32, 3.4), 3.4, zb, 7.6, 28);
+  // Mástil de proa cerrado (cuatro caras) con el radomo del EMPAR arriba.
+  const zm = zb + 3.4;
+  const base = N.chaflan(8.4, 10.5, 1.8, 20);
+  const techo = N.chaflan(4.2, 5.0, 0.9, 19.4);
+  N.prisma(g, k.sup, base, techo, 12, zm);
+  N.cilindro(g, k.sup, 1.6, 1.5, 1.0, 0, 19.4, zm + 12, 16);
+  const rad = N.std('#E6E8E3', 0.45, 0.08);
+  N.cilindro(g, rad, 2.6, 2.4, 2.4, 0, 19.4, zm + 13, 20);
+  N.cupula(g, rad, 2.4, 0, 19.4, zm + 15.4, 18);
+  N.mastilFino(g, k.sup, 0, 19.4, zm + 17.6, 4.5, 2.4);
+  // Combés y mástil de popa con el S1850M; chimenea entre ambos.
+  N.caseta(g, k.sup, 15, 44, 3.0, 0, -10, c.altura(-10), 0.4, 0.4, 0.3, 2.6);
+  N.chimenea(g, k, 7.4, 10, 7.2, 0, 2, c.altura(2) + 3.0, true);
+  N.lanzadores(g, N.std('#8E959A', 0.6, 0.2), -10, c.altura(-10) + 3.4, 4, 5.8, 0.4);
+  const zp = c.altura(-20) + 3.0;
+  N.losa(g, k.sup, [[3.0, -15], [4.2, -16.2], [4.2, -24], [-4.2, -24], [-4.2, -16.2], [-3.0, -15]], 10, zp, 0.6);
+  N.radarGiratorio(g, k, 0, -19.6, zp + 10, 7.6, 2.6, 0.3, 0.7);
+  N.botes(g, k, c, -8, c.altura(-8) + 3.4, 7);
+  const zh = N.hangar(g, k, c, 15, -50, -32, 6.2);
+  N.mastilFino(g, k.sup, 0, -35, zh, 4, 2);
+  N.popa(g, c, pais, -50, 49, 2.6);
+  return N.normalizar(g, L, {naval: true, manga: M / 2 / L, proa: 0.5, popa: -0.5, metros: [L, M, 42]});
+};
+
+/**
+ * Fragata F125 / clase Baden-Württemberg (TKMS–Lürssen, Alemania): 149,52 m × 18,8 m (Marina alemana). Dos islas:
+ * la de proa con la torre cuadrada del radar TRS-4D (cuatro caras planas) y el puente, la de popa con el segundo
+ * mástil y la chimenea; cañón Otobreda de 127 mm, dos lanzadores RAM, Harpoon cruzados en el combés, cuatro botes
+ * en nichos de los costados y hangar para dos helicópteros. Alturas estimadas sobre fotos (±10 %).
+ */
+const f125 = (pais: string, numero: string) => {
+  const g = new THREE.Group();
+  const k = N.kit(pais);
+  const L = 149.52;
+  const M = 18.8;
+  const c = cascoBuque(g, k, L, M, numero, {francobordo: 7.6, arrufo: 3.0, lanzamiento: 9, abanico: 0.28, yNum: 55, altoNum: 3.6});
+  N.amurada(g, c, k.sup2, 50, 1.1);
+  N.canon(g, k.sup, 0, 52, c.altura(52), 3.8, 5.4, 2.3, 7.4, 0.14, 'redondo');
+  N.bloque(g, k.sup, 4.2, 4.4, 2.2, 0, 43, c.altura(43), 0.3);
+  N.ciws(g, k.sup, 0, 43, c.altura(43) + 2.2, 'ram');
+  // Isla de proa: bloque, puente y la torre del TRS-4D.
+  const z0 = c.altura(24) - 0.2;
+  N.losa(g, k.sup, bloque6(16, 12, 38, 4), 7.6, z0, 0.92);
+  const zb = z0 + 7.6;
+  N.puente(g, k, bloque6(13.6, 22, 36, 3.4), 3.4, zb, 7.2, 32);
+  const zm = zb + 3.4;
+  const base = N.chaflan(8.6, 9.6, 2.4, 26);
+  const techo = N.chaflan(7.4, 8.4, 2.0, 25.8);
+  N.prisma(g, k.sup, base, techo, 11.5, zm);
+  for (const i of [0, 2, 4, 6]) {
+    const cp = N.caraPrisma(base, techo, i, 11.5, zm, 0.66);
+    N.aesa(g, 2.6, 3.0, cp.p, cp.n, 0.25);
+  }
+  N.mastilFino(g, k.sup, 0, 26, zm + 11.5, 6, 3);
+  // Combés bajo con los botes en sus nichos y los Harpoon; isla de popa con su mástil y la chimenea.
+  N.caseta(g, k.sup, 14.8, 22, 2.8, 0, 1, c.altura(1), 0.4, 0.4, 0.3, 2.4);
+  N.lanzadores(g, N.std('#8E959A', 0.6, 0.2), 1, c.altura(1) + 3.2, 4, 4.6, 0.36);
+  for (const y of [8, -6]) for (const s of [-1, 1]) {
+    const cp = c.costado(y, 4.6);
+    N.panel(g, N.std('#2A2D30', 0.8, 0.1), 9, 2.6, 0.06, V(s * (cp.x + 0.05), y, 4.6), V(s * cp.n.x, cp.n.y, cp.n.z));
+    N.bote(g, 7.5, s * (cp.x - 1.6), y, 4.3);
+  }
+  const zi = c.altura(-20) - 0.2;
+  N.losa(g, k.sup, [[5.5, -10], [7.4, -12], [7.4, -30], [-7.4, -30], [-7.4, -12], [-5.5, -10]], 6.4, zi, 0.92);
+  N.chimenea(g, k, 6.6, 8, 6.0, 0, -24.5, zi + 6.4);
+  const b2 = N.chaflan(5.4, 6, 1.4, -15);
+  N.prisma(g, k.sup, b2, N.chaflan(3.2, 3.6, 0.8, -15.3), 8.5, zi + 6.4);
+  N.mastilFino(g, k.sup, 0, -15.3, zi + 14.9, 5, 2.6);
+  N.cupula(g, k.blanco, 1.0, 0, -15.3, zi + 14.9, 10);
+  const zh = N.hangar(g, k, c, 16.2, -50, -31, 6.4, 2);
+  N.ciws(g, k.sup, 0, -33.5, zh, 'ram', Math.PI);
+  N.popa(g, c, pais, -50, 47, 2.6);
+  return N.normalizar(g, L, {naval: true, manga: M / 2 / L, proa: 0.5, popa: -0.5, metros: [L, M, 40]});
+};
+
+/**
+ * Fragata clase Mogami (FFM, Mitsubishi Heavy Industries, Japón): 133 m × 16,3 m (JMSDF). Diseño de sigilo muy limpio:
+ * costados y superestructura de grandes planos lisos, el mástil integrado UNICORN (un cilindro facetado alto que
+ * encierra las antenas) sobre el puente, cañón Mk 45 de 5" de escudo de sigilo, 16 celdas Mk 41, ocho misiles Type 17
+ * en el combés y SeaRAM sobre el hangar. Alturas estimadas sobre fotos (±10 %).
+ */
+const mogami = (pais: string, numero: string) => {
+  const g = new THREE.Group();
+  const k = N.kit(pais);
+  const L = 133;
+  const M = 16.3;
+  const c = cascoBuque(g, k, L, M, numero, {francobordo: 7.2, arrufo: 2.6, lanzamiento: 8, abanico: 0.3, yNum: 49, altoNum: 3.8});
+  N.amurada(g, c, k.sup2, 40, 1.5);
+  N.canon(g, k.sup, 0, 47, c.altura(47), 3.4, 5.0, 2.0, 8.8, 0.14, 'sigilo');
+  N.vls(g, 0, 38.5, c.altura(38.5) + 0.35, 2, 8, 1.3);
+  // Superestructura única, larga y de planos lisos, del puente al hangar.
+  const z0 = c.altura(10) - 0.2;
+  N.losa(g, k.sup, [[4.6, 33], [7.6, 29], [7.6, -14], [-7.6, -14], [-7.6, 29], [-4.6, 33]], 6.8, z0, 0.92);
+  const zb = z0 + 6.8;
+  N.puente(g, k, bloque6(13, 18, 31, 3.4), 3.2, zb, 6.4, 27);
+  // UNICORN: tronco octogonal alto que se estrecha, con una banda de antenas y el mastelero.
+  const zm = zb + 3.2;
+  N.revolucion(g, k.sup, [[0, 3.6], [11, 2.6], [11.6, 2.2], [11.62, 0.0001]], 8, 0, 22.5, zm).rotation.x = Math.PI / 2;
+  N.cilindro(g, N.std('#7E878D', 0.6, 0.2), 3.15, 3.05, 1.6, 0, 22.5, zm + 5.2, 8);
+  N.mastilFino(g, k.sup, 0, 22.5, zm + 11.6, 4.5, 2.2);
+  N.lanzadores(g, N.std('#8E959A', 0.6, 0.2), 4, c.altura(4) + 0.4 + 6.8, 4, 5.2, 0.38);
+  N.botes(g, k, c, -2, c.altura(-2) + 3.0, 7);
+  const zh = N.hangar(g, k, c, 13.2, -42, -14, 6.4);
+  N.ciws(g, k.sup, 0, -17, zh, 'ram', Math.PI);
+  N.popa(g, c, pais, -42, 40, 2.4);
+  return N.normalizar(g, L, {naval: true, manga: M / 2 / L, proa: 0.5, popa: -0.5, metros: [L, M, 34]});
+};
+
+/**
+ * Fragata clase Formidable (ST Engineering / DCNS, Singapur; derivada de la La Fayette francesa): 114,8 m × 16,3 m
+ * (RSN). Casco y superestructura de sigilo de costados inclinados, mástil piramidal con el radar Herakles, cañón Oto
+ * de 76 mm, 32 celdas Sylver A43 del Aster 15, ocho Harpoon en el combés, chimenea baja y hangar para el S-70B.
+ * Alturas estimadas sobre fotos (±10 %).
+ */
+const formidable = (pais: string, numero: string) => {
+  const g = new THREE.Group();
+  const k = N.kit(pais);
+  const L = 114.8;
+  const M = 16.3;
+  const c = cascoBuque(g, k, L, M, numero, {francobordo: 6.8, arrufo: 2.6, lanzamiento: 7, abanico: 0.3, yNum: 42, altoNum: 3.2});
+  N.amurada(g, c, k.sup2, 34, 1.4);
+  N.canon(g, k.sup, 0, 40, c.altura(40), 3.0, 4.2, 1.9, 4.6, 0.1, 'oto');
+  N.vls(g, 0, 32, c.altura(32) + 0.35, 4, 8, 1.15);
+  const z0 = c.altura(10) - 0.2;
+  N.losa(g, k.sup, [[4.2, 27], [7.0, 24], [7.0, -6], [-7.0, -6], [-7.0, 24], [-4.2, 27]], 6.6, z0, 0.88);
+  const zb = z0 + 6.6;
+  N.puente(g, k, bloque6(12, 13, 25.5, 3), 3.0, zb, 5.8, 22);
+  // Mástil piramidal de sigilo con el Herakles y las antenas.
+  const zm = zb + 3.0;
+  const base = N.chaflan(6.4, 8, 1.2, 15.5);
+  const techo = N.chaflan(2.4, 2.8, 0.5, 15);
+  N.prisma(g, k.sup, base, techo, 10, zm);
+  N.radarGiratorio(g, k, 0, 15, zm + 10, 3.0, 2.0, 0.6, 0.5);
+  N.mastilFino(g, k.sup, 0, 14, zm + 13.4, 3.5, 2);
+  N.chimenea(g, k, 6.4, 8, 3.6, 0, -1, zb);
+  N.lanzadores(g, N.std('#8E959A', 0.6, 0.2), -10, c.altura(-10) + 0.4, 4, 4.6, 0.36);
+  N.botes(g, k, c, 2, c.altura(2) + 3.0, 6.5);
+  const zh = N.hangar(g, k, c, 13, -38, -16, 6.0);
+  N.mastilFino(g, k.sup, 0, -19, zh, 4, 1.8);
+  N.popa(g, c, pais, -38, 34, 2.2);
+  return N.normalizar(g, L, {naval: true, manga: M / 2 / L, proa: 0.5, popa: -0.5, metros: [L, M, 32]});
+};
+
+/**
+ * Corbeta lanzamisiles Molniya (Proyecto 12418, Rusia; Vietnam construyó la mayoría en Ba Son): 56,9 m × 10,2 m
+ * (Almaz). Cañón AK-176M de 76 mm a proa, cuatro lanzadores cuádruples de Kh-35 Uran (dos por banda, en ángulo) en el
+ * combés, superestructura con el mástil del radar Positive-E en su radomo, dos AK-630 a popa y el director de tiro.
+ * Pintura gris de la Armada popular de Vietnam con su número de costado. Alturas estimadas (±10 %).
+ */
+const molniya = (pais: string, numero: string) => {
+  const g = new THREE.Group();
+  const k = N.kit(pais);
+  const L = 56.9;
+  const M = 10.2;
+  const c = N.casco(g, {eslora: L, manga: M, francobordo: 3.8, arrufo: 1.6, lanzamiento: 4.5, proa: 0.45, popa: 0.06, espejo: 0.9, llenado: 1.6,
+    redondez: 1.1, ensanche: 0.88, franja: 0.7, calado: 1.2, borde: 0.3, espuma: 0.75}, k.e);
+  N.escoben(g, c, 24, 3.1, 0.35);
+  N.numeroCasco(g, c, numero, k.e, 18, 1.8);
+  N.canon(g, k.sup, 0, 18.5, c.altura(18.5), 2.2, 3.0, 1.4, 3.6, 0.08, 'redondo');
+  const z0 = c.altura(6);
+  N.losa(g, k.sup, [[2.4, 13], [4.2, 11], [4.2, -3], [-4.2, -3], [-4.2, 11], [-2.4, 13]], 3.2, z0, 0.9);
+  const zb = z0 + 3.2;
+  N.puente(g, k, [[1.9, 11.8], [3.4, 10.2], [3.4, 6], [-3.4, 6], [-3.4, 10.2], [-1.9, 11.8]], 2.2, zb, 3.6, 8.5);
+  // Mástil de celosía con el radomo del Positive-E y antenas.
+  const tope = N.celosia(g, k.sup, 0, 4.2, zb + 2.2, 5.5, 2.2, 1.0, 2, 0.3);
+  N.esfera(g, k.blanco, 1.2, tope.x, tope.y, tope.z + 1.1, 1, 1, 0.85, 14);
+  N.mastilFino(g, k.sup, 0, tope.y - 0.6, tope.z + 2.0, 2.6, 1.4);
+  // Lanzadores cuádruples de Uran: haces inclinados a ambas bandas, dos por banda.
+  const m = N.std('#7E868B', 0.6, 0.25);
+  for (const s of [-1, 1]) for (const y of [-2, -7.5]) {
+    const h = new THREE.Group();
+    h.position.set(s * 2.8, y, c.altura(y) + 0.5);
+    h.rotation.set(0.2, 0, s * 0.35);
+    g.add(h);
+    N.bloque(h, m, 1.6, 4.4, 1.5, 0, 0, 0, 0.1);
+    N.panel(h, N.std('#3A3E42', 0.7, 0.2), 1.4, 1.3, 0.04, V(0, 2.22, 0.75), V(0, 1, 0));
+  }
+  N.caseta(g, k.sup, 6.4, 7, 2.2, 0, -14.5, c.altura(-14.5));
+  for (const s of [-1, 1]) N.ciws(g, k.sup, s * 1.9, -17, c.altura(-17) + 2.2, 'ak630', Math.PI + s * 0.4);
+  N.cupula(g, k.blanco, 0.7, 0, -12.5, c.altura(-12.5) + 2.2, 10);
+  N.barandilla(g, c, -L / 2 + 0.6, -19);
+  N.barandilla(g, c, 13, 26);
+  N.herrajes(g, c, [23, -24]);
+  N.ensena(g, pais, 0, -L / 2 + 0.4, c.altura(-L / 2 + 0.4), 1.4);
+  return N.normalizar(g, L, {naval: true, manga: M / 2 / L, proa: 0.5, popa: -0.5, metros: [L, M, 20]});
+};
+
+/**
+ * Lancha lanzamisiles KCR-60M / clase Sampari (PT PAL, Indonesia): ≈ 59,8 m × 8,1 m (PT PAL; redondeado). Casco de
+ * acero de proa fina, superestructura compacta con el puente y un mástil de radar, cañón Bofors de 57 mm a proa, dos
+ * lanzadores dobles de C-705 a popa y cañón de 20 mm. Alturas estimadas (±15 %).
+ */
+const kcr60 = (pais: string, numero: string) => {
+  const g = new THREE.Group();
+  const k = N.kit(pais);
+  const L = 59.8;
+  const M = 8.1;
+  const c = N.casco(g, {eslora: L, manga: M, francobordo: 3.4, arrufo: 1.5, lanzamiento: 4.5, proa: 0.46, popa: 0.06, espejo: 0.9, llenado: 1.6,
+    redondez: 1.05, ensanche: 0.88, franja: 0.6, calado: 1.0, borde: 0.25, espuma: 0.8}, k.e);
+  N.escoben(g, c, 25, 2.8, 0.3);
+  N.numeroCasco(g, c, numero, k.e, 19, 1.7);
+  N.canon(g, k.sup, 0, 19, c.altura(19), 2.0, 2.8, 1.3, 3.4, 0.07, 'sigilo');
+  const z0 = c.altura(6);
+  N.losa(g, k.sup, [[2.0, 13], [3.5, 11.2], [3.5, -5], [-3.5, -5], [-3.5, 11.2], [-2.0, 13]], 3.0, z0, 0.9);
+  const zb = z0 + 3.0;
+  N.puente(g, k, [[1.6, 12], [2.9, 10.6], [2.9, 6], [-2.9, 6], [-2.9, 10.6], [-1.6, 12]], 2.2, zb, 3.1, 9);
+  const pm: P2[] = [[0.9, 5.6], [1.4, 5.0], [1.4, 2.2], [0.9, 1.6], [-0.9, 1.6], [-1.4, 2.2], [-1.4, 5.0], [-0.9, 5.6]];
+  N.losa(g, k.sup, pm, 4.2, zb + 2.2, 0.55);
+  N.radarGiratorio(g, k, 0, 3.6, zb + 6.4, 2.0, 0.6, 0.5, 0.3);
+  N.mastilFino(g, k.sup, 0, 2.6, zb + 6.4, 2.6, 1.4);
+  N.lanzadores(g, N.std('#8E959A', 0.6, 0.2), -14, c.altura(-14) + 0.3, 2, 4.4, 0.3);
+  N.cilindro(g, k.sup, 0.5, 0.45, 0.8, 0, -21, c.altura(-21), 8);
+  N.barra(g, k.metal, V(0, -21, c.altura(-21) + 0.7), V(0, -19.6, c.altura(-21) + 0.8), 0.05);
+  N.bote(g, 4.5, 0, -7.5, c.altura(-7.5) + 0.4);
+  N.barandilla(g, c, -L / 2 + 0.6, -6);
+  N.barandilla(g, c, 13, 27);
+  N.herrajes(g, c, [24, -25]);
+  N.ensena(g, pais, 0, -L / 2 + 0.4, c.altura(-L / 2 + 0.4), 1.3);
+  return N.normalizar(g, L, {naval: true, manga: M / 2 / L, proa: 0.5, popa: -0.5, metros: [L, M, 17]});
+};
+
+/**
+ * Buque de asalto anfibio Trieste (L9890, Fincantieri, Italia): 245 m de eslora y cubierta de vuelo de ≈ 230 m × 36 m
+ * (Marina Militare). Dos islas separadas a estribor (la de proa con el puente y la de popa con el control de vuelo),
+ * rampa de salto de 12° a proa desplazada a babor, dos ascensores laterales, dique inundable a popa. F-35B, AV-8B y
+ * helicópteros en cubierta. Alturas de las islas y posiciones, estimadas sobre fotos.
+ */
+const trieste = (pais: string, numero: string) => {
+  const g = new THREE.Group();
+  const k = N.kit(pais);
+  const c = N.casco(g, {eslora: 245, manga: 33, francobordo: 15, lanzamiento: 9, proa: 0.3, popa: 0.06, espejo: 0.95, llenado: 2.2,
+    redondez: 1.4, ensanche: 0.95, franja: 1.4, borde: 0}, k.e);
+  const zc = 17.5;
+  const contorno: P2[] = [[-14, 121], [-2, 121], [6, 114], [13, 100], [18, 70], [18, -118], [16, -122], [-17, -122], [-18, -116], [-18, 80], [-17, 104]];
+  const v = N.cubiertaVuelo(g, k, c, 'trieste', contorno, zc, 2.0, (p) => {
+    N.trazo(p, [[-2, -118], [-2, 96]], 'rgba(240,240,232,0.8)', 0.5, [6, 4]);
+    for (let i = 0; i < 6; i++) N.tomaHeli(p, -4, -100 + i * 31, 5.5, String(i + 1));
+    N.ascensor(p, 8, -40, 18, -26);
+    N.ascensor(p, -18, -84, -8, -70);
+    N.rotular(p, numero.replace('L', ''), -3, 78, 9);
+  });
+  // Rampa de 12° desplazada a babor: ocupa solo la mitad izquierda de la proa.
+  N.rampa(g, v, k.sup2, (y) => N.anchoEn(contorno, y)[0] + 0.3, (y) => Math.min(N.anchoEn(contorno, y)[1] - 0.3, 2), 100, 120.5, 5.6, 'trieste');
+  N.numeroCasco(g, c, numero, k.e, 100, 4.6, 8);
+  N.escoben(g, c, 108, 6.6, 0.85);
+  // Isla de proa (puente, mástil con el radar de doble banda) e isla de popa (control de vuelo, chimenea y mástil).
+  const xi = 14.2;
+  const zt1 = N.isla(g, k, xi, 18, 52, 7.2, zc, 8, 6, [34, 50]);
+  const b1 = N.chaflan(5.4, 7, 1.4, 40, xi);
+  const t1 = N.chaflan(4.2, 5.6, 1.1, 40, xi);
+  N.prisma(g, k.sup, b1, t1, 8, zt1);
+  for (const i of [0, 2, 4, 6]) {
+    const cp = N.caraPrisma(b1, t1, i, 8, zt1, 0.6);
+    N.aesa(g, 1.8, 2.4, cp.p, cp.n, 0.22);
+  }
+  N.mastilFino(g, k.sup, xi, 40, zt1 + 8, 6, 3);
+  const zt2 = N.isla(g, k, xi, -46, -10, 7.2, zc, 8, 5, [-24, -12]);
+  N.caseta(g, k.sup, 5, 7.5, 6, xi, -36, zc + 8);
+  N.bocaHumo(g, 3.2, 4.4, xi, -36.4, zc + 14);
+  N.radarGiratorio(g, k, xi, -17, zt2, 5.6, 2.0, 0.8, 0.5);
+  N.mastilFino(g, k.sup, xi, -20, zt2, 6, 2.6);
+  for (const [x, y, r] of [[16.5, 92, -0.6], [-16, -118, 2.6]] as const) N.patrocinador(g, k, x, y, zc - 0.6, 'ram', r);
+  for (const [x, y, r] of [[8, 70, 2.4], [8, 56, 2.4], [-10, 44, 2.4]] as const) N.avion(g, 'f35', x, y, zc, r, '#6E757A');
+  N.avion(g, 'harrier', -10, 4, zc, 0.2, '#7D868C');
+  for (const [x, y, r] of [[-5, -100, 0], [-5, -69, 0], [8, -88, 1.6]] as const) N.avion(g, 'helo', x, y, zc, r, '#6E7A70');
+  N.ensena(g, pais, 0, -120, zc - 3, 2.8);
+  return N.normalizar(g, 245, {naval: true, manga: 18 / 245, proa: 0.5, popa: -0.5, metros: [245, 36, 50]});
+};
+
+/**
+ * Portahelicópteros Izumo (DDH-183, JMSDF) tal como sirve de portahelicópteros: 248 m × 38 m (cifras públicas), con la
+ * proa trapezoidal de cubierta que se estrecha (el Kaga, pieza aparte, ya tiene la proa cuadrada de su conversión para
+ * F-35B). Isla larga a estribor con dos chimeneas y las caras del FCS-3, Phalanx y SeaRAM en los extremos, cinco
+ * tomas numeradas, SH-60K y un MCH-101 en cubierta.
+ */
+const izumo = (pais: string, numero: string) => {
+  const g = new THREE.Group();
+  const k = N.kit(pais);
+  const c = N.casco(g, {eslora: 240, manga: 33, francobordo: 13.5, lanzamiento: 8, proa: 0.34, popa: 0.1, espejo: 0.88, llenado: 2.2,
+    redondez: 1.4, ensanche: 0.93, franja: 1.4, borde: 0}, k.e);
+  const zc = 17;
+  const contorno: P2[] = [[-5, 124], [5, 124], [16, 100], [20, 64], [20, -110], [18, -124], [-18, -124], [-20, -110], [-20, 64], [-16, 100]];
+  N.cubiertaVuelo(g, k, c, 'izumo', contorno, zc, 2.4, (p) => {
+    N.trazo(p, [[-4, -118], [-4, 116]], 'rgba(240,240,232,0.8)', 0.5, [6, 4]);
+    for (let i = 0; i < 5; i++) N.tomaHeli(p, -4, -95 + i * 42, 6.5, String(i + 1));
+    N.trazo(p, [[-14, -118], [-14, 96]], 'rgba(232,196,60,0.65)', 0.35);
+    N.rotular(p, numero, -4, 108, 9);
+    N.ascensor(p, -6, 40, 6, 58);
+    N.ascensor(p, 13, -58, 20, -42);
+  });
+  N.numeroCasco(g, c, numero, k.e, 104, 6, 8.5);
+  N.escoben(g, c, 108, 7, 0.85);
+  const xi = 19;
+  N.losa(g, k.sup, [[xi - 3, 26], [xi + 4, 26], [xi + 5, 22], [xi + 5, -40], [xi - 3, -40], [xi - 4, -36], [xi - 4, 22]], 9, zc, 0.95);
+  const p2: P2[] = [[xi - 2.6, 22], [xi + 3.6, 22], [xi + 4.2, 18], [xi + 4.2, 4], [xi - 3.4, 4], [xi - 3.4, 18]];
+  N.losa(g, k.sup, p2, 6, zc + 9, 0.92);
+  const cv = N.caraLosa(p2, 0, 6, 0.92, 0.6);
+  N.cristalera(g, 6, 1.5, cv.p.add(V(0, 0, zc + 9)), cv.n, 6);
+  const cl = N.caraLosa(p2, 4, 6, 0.92, 0.6);
+  N.cristalera(g, 12, 1.4, cl.p.add(V(0, 0, zc + 9)), cl.n, 8);
+  const pm: P2[] = [[xi - 1.4, 16], [xi + 1.4, 16], [xi + 2.6, 14], [xi + 2.6, 9], [xi - 2.6, 9], [xi - 2.6, 14]];
+  N.losa(g, k.sup, pm, 9, zc + 15, 0.66);
+  for (const i of [0, 2, 3, 4]) {
+    const cp = N.caraLosa(pm, i, 9, 0.66, 0.45);
+    N.aesa(g, 2.2, 2.6, cp.p.add(V(0, 0, zc + 15)), cp.n, 0.25);
+  }
+  N.mastilFino(g, k.sup, xi, 12, zc + 24, 7, 4.5);
+  for (const y of [-6, -26]) {
+    N.tronco(g, k.sup, 6.5, 10, 7, xi + 0.6, y, zc + 9, 0.8, 1.6, 0.6);
+    N.bocaHumo(g, 4, 6, xi + 0.6, y - 0.4, zc + 16);
+  }
+  for (const [x, y, t, r] of [[12, 112, 'phalanx', -0.4], [-12, 112, 'ram', 0.4], [15, -120, 'ram', -2.7], [-15, -120, 'phalanx', 2.7]] as const) {
+    N.patrocinador(g, k, x, y, zc - 0.6, t, r);
+  }
+  for (const [x, y, r] of [[-4, -95, 0], [-4, -53, 0], [-4, -11, 0], [10, 70, 1.6]] as const) N.avion(g, 'helo', x, y, zc, r, '#7C868D');
+  N.avion(g, 'helo', 10, 84, zc, 1.6, '#5E6A70');
+  N.ensena(g, pais, 0, -121, c.altura(-120) - 1, 2.8);
+  return N.normalizar(g, 248, {naval: true, manga: 19 / 248, proa: 0.5, popa: -0.5, metros: [248, 38, 48]});
+};
+
+const naval = (clave: string, a: Omit<ArmaHueco, 'crear'>, f: (pais: string) => THREE.Group): [string, ArmaHueco] =>
+  [clave, {...a, crear: N.nueva(clave, a.origen, a.paises, f)}];
+const submarino = (clave: string, a: Omit<ArmaHueco, 'crear'>, f: (pais: string) => Parameters<typeof N.submarinoCfg>[1]): [string, ArmaHueco] =>
+  [clave, {...a, crear: N.nueva(clave, a.origen, a.paises, (p) => N.submarinoCfg(p, f(p)))}];
+const num = (tabla: Record<string, string>, pais: string, defecto: string) => tabla[pais] ?? defecto;
+
 // ══ CATÁLOGO ══════════════════════════════════════════════════════════════════════
 
 export const ARMAS_PAISES_HUECOS: Record<string, ArmaHueco> = Object.fromEntries([
@@ -802,4 +1312,36 @@ export const ARMAS_PAISES_HUECOS: Record<string, ArmaHueco> = Object.fromEntries
   terrestre('caesar', {nombre: 'CAESAR (obús sobre camión)', tipo: 'blindado', origen: 'FRA', paises: ['FRA', 'SAU', 'IDN', 'THA', 'DNK', 'CZE', 'BEL', 'LTU', 'UKR', 'MAR', 'EST', 'ARM'], metros: [10.0, 2.55, 3.7]}, caesar),
   terrestre('sky-sabre', {nombre: 'Sky Sabre / Land Ceptor (lanzador de CAMM)', tipo: 'defensa', origen: 'GBR', paises: ['GBR'], metros: [10.2, 2.55, 4.6]}, skySabre),
   terrestre('poprad', {nombre: 'Poprad con misiles Piorun (defensa antiaérea)', tipo: 'defensa', origen: 'POL', paises: ['POL'], metros: [6.9, 2.5, 3.5]}, poprad),
+  // Buques y submarinos (números de costado: el del primer buque de la clase; Hunter, ilustrativo)
+  naval('type-45', {nombre: 'Type 45 Daring (destructor)', tipo: 'buque', origen: 'GBR', paises: ['GBR'], metros: [152.4, 21.2, 40]},
+    (p) => type45(p, 'D32')),
+  naval('type-26', {nombre: 'Type 26 City (fragata)', tipo: 'buque', origen: 'GBR', paises: ['GBR'], metros: [149.9, 20.8, 40]},
+    (p) => type26(p, 'F88', 'gbr')),
+  naval('hunter', {nombre: 'Clase Hunter (fragata)', tipo: 'buque', origen: 'AUS', paises: ['AUS'], metros: [151.4, 20.8, 40]},
+    (p) => type26(p, '01', 'aus')),
+  naval('horizon', {nombre: 'Clase Horizon (fragata antiaérea)', tipo: 'buque', origen: 'FRA', paises: ['FRA', 'ITA'], metros: [152.87, 20.3, 42]},
+    (p) => horizon(p, num({ITA: 'D553'}, p, 'D620'))),
+  naval('f125', {nombre: 'F125 Baden-Württemberg (fragata)', tipo: 'buque', origen: 'DEU', paises: ['DEU'], metros: [149.52, 18.8, 40]},
+    (p) => f125(p, 'F222')),
+  naval('mogami', {nombre: 'Clase Mogami (fragata furtiva)', tipo: 'buque', origen: 'JPN', paises: ['JPN'], metros: [133, 16.3, 34]},
+    (p) => mogami(p, '1')),
+  naval('izumo', {nombre: 'Izumo (portahelicópteros)', tipo: 'buque', origen: 'JPN', paises: ['JPN'], metros: [248, 38, 48]},
+    (p) => izumo(p, '183')),
+  naval('trieste', {nombre: 'Trieste (buque de asalto anfibio)', tipo: 'buque', origen: 'ITA', paises: ['ITA'], metros: [245, 36, 50]},
+    (p) => trieste(p, 'L9890')),
+  naval('formidable', {nombre: 'Clase Formidable (fragata)', tipo: 'buque', origen: 'SGP', paises: ['SGP'], metros: [114.8, 16.3, 32]},
+    (p) => formidable(p, '68')),
+  naval('kcr-60', {nombre: 'KCR-60M Sampari (lancha lanzamisiles)', tipo: 'buque', origen: 'IDN', paises: ['IDN'], metros: [59.8, 8.1, 17]},
+    (p) => kcr60(p, '628')),
+  naval('molniya', {nombre: 'Molniya, proyecto 12418 (corbeta lanzamisiles)', tipo: 'buque', origen: 'RUS', paises: ['VNM', 'RUS'],
+    metros: [56.9, 10.2, 20]}, (p) => molniya(p, num({RUS: '991'}, p, '377'))),
+  submarino('suffren', {nombre: 'Suffren, clase Barracuda (submarino nuclear de ataque)', tipo: 'submarino', origen: 'FRA', paises: ['FRA'],
+    metros: [99.5, 8.8, 13]}, () => ({L: 99.5, R: 4.4, proa: 0.12, popa: 0.27, punta: 0.3, color: '#1F2224', rep: [14, 40],
+    vela: {y: 25, largo: 11, ancho: 2.7, alto: 5.6, planos: 0}, planosProa: 3.4, cola: 'x', propulsor: 'tobera', metros: [99.5, 8.8, 13]})),
+  submarino('type-212a', {nombre: 'Type 212A (submarino AIP)', tipo: 'submarino', origen: 'DEU', paises: ['DEU', 'ITA'], metros: [56, 6.8, 11]},
+    () => ({L: 56, R: 3.4, proa: 0.14, popa: 0.3, punta: 0.12, color: '#2A2E30', rep: [10, 24],
+      vela: {y: 11, largo: 9.5, ancho: 2.3, alto: 4.4, planos: 2.4}, cola: 'x', propulsor: 'helice', palas: 7, metros: [56, 6.8, 11]})),
+  submarino('invincible-218sg', {nombre: 'Clase Invincible, Type 218SG (submarino AIP)', tipo: 'submarino', origen: 'DEU', paises: ['SGP'],
+    metros: [70, 6.3, 11]}, () => ({L: 70, R: 3.15, proa: 0.14, popa: 0.29, punta: 0.12, color: '#26292B', rep: [11, 28],
+    vela: {y: 15, largo: 10, ancho: 2.4, alto: 5, planos: 2.4}, cola: 'x', propulsor: 'helice', palas: 7, metros: [70, 6.3, 11]})),
 ]);

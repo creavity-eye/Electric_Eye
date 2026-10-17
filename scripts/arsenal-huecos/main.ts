@@ -162,6 +162,13 @@ const triangulos = (o: THREE.Object3D) => {
   return Math.round(n);
 };
 
+// Primeros planos solo de buques: todo el suelo es mar.
+const todoMar = vista !== 'catalogo' && sitios.every((x) => naval(TODAS[x.clave].tipo));
+if (todoMar) {
+  texMar.repeat.set(8, 8);
+  suelo.material = matMar;
+  escena.background = new THREE.Color('#A9C2CC');
+}
 const informe: Record<string, unknown> = {};
 const rotulos: {div: HTMLDivElement; pieza: THREE.Object3D; x: number; y: number}[] = [];
 for (const s of sitios) {
@@ -171,7 +178,7 @@ for (const s of sitios) {
   pieza.rotation.z = s.giro;
   const alto = vuela(arma.tipo) ? 0.38 * s.esc + 0.15 : 0.002;
   pieza.position.set(s.x, s.y, alto);
-  if (naval(arma.tipo)) parcheMar(s.x, s.y, 1.5, 1.4);
+  if (naval(arma.tipo) && !todoMar) parcheMar(s.x, s.y, 1.5, 1.4);
   escena.add(pieza);
   informe[`${s.clave}|${s.pais ?? ''}`] = {triangulos: triangulos(pieza), metros: pieza.userData.metros};
   if (vista === 'catalogo' || s.rotulo) {
