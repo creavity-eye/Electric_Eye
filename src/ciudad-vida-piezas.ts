@@ -152,6 +152,22 @@ export const geoFarola = (paris: boolean) => {
   }
   return g;
 };
+/**
+ * Farola de lejos (más allá de FAROLA_LEJOS m de la cámara, src/ciudad-vida3d.ts): el mismo poste, brazo y cabeza con
+ * cajas (36 triángulos en vez de 80); allí el poste mide menos de un píxel de ancho y no se distingue del cilindro.
+ */
+const memoFarolaLejos = new Map<string, THREE.BufferGeometry>();
+export const geoFarolaLejos = (paris: boolean) => {
+  const k = paris ? 'p' : 'g';
+  let g = memoFarolaLejos.get(k);
+  if (!g) {
+    const col = paris ? '#2E3B33' : '#6E7378';
+    g = unir([caja(0.2, 0.2, 7.9, 0, 0, 0, col), caja(1.5, 0.08, 0.08, 0.7, 0, 7.75, col),
+      caja(0.55, 0.3, 0.16, 1.35, 0, 7.6, paris ? '#1F2622' : '#4A4F55')]);
+    memoFarolaLejos.set(k, g);
+  }
+  return g;
+};
 /** La luminaria de la farola (en su sitio: x 1,35, z 7,55): blanca para teñir (gris de día, ámbar de noche). */
 let memoLuminaria: THREE.BufferGeometry | null = null;
 export const geoLuminaria = () => (memoLuminaria ??= unir([caja(0.44, 0.24, 0.07, 1.35, 0, 7.53, '#FFFFFF')]));
