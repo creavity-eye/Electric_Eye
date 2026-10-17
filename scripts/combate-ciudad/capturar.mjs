@@ -1,6 +1,6 @@
 // Capturas y GIF del combate en la ciudad 3D (src/efectos-combate.ts, src/dano-ciudad.ts) con Chromium sin GPU (SwiftShader),
 // sobre el banco de la ciudad 3D (scripts/ciudades-3d, datos sintéticos de Midtown trasladados a Kiev, Tel Aviv o Teherán).
-// Uso: npx vite --port 5841 --strictPort (desde la raíz) y luego:
+// Uso: npx vite --port 5851 --strictPort (desde la raíz) y luego:
 //   node scripts/combate-ciudad/capturar.mjs "<nombre>|<consulta>|<t1,t2,…>"   → docs/img/combate-ciudad-<nombre>[-tN].jpg
 //   node scripts/combate-ciudad/capturar.mjs --gif "<nombre>|<consulta>|<t0>:<t1>:<paso>"  → docs/img/combate-ciudad-<nombre>.gif
 // La consulta es la del banco: lugar=kiev|telaviv|teheran, combate=impacto|balistico|crucero|interceptado|cupula|patriot,
@@ -9,7 +9,7 @@ import {mkdirSync, readdirSync, rmSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import {chromium} from 'playwright-core';
 
-const BASE = process.env.BASE ?? 'http://localhost:5841';
+const BASE = process.env.BASE ?? 'http://localhost:5851';
 const args = process.argv.slice(2);
 const gif = args[0] === '--gif';
 const trabajos = gif ? args.slice(1) : args;
@@ -56,7 +56,7 @@ try {
         '-vf', 'split[a][b];[a]palettegen=max_colors=160[p];[b][p]paletteuse=dither=bayer:bayer_scale=3', '-loop', '0', salida]);
       console.log('  →', salida, `${readdirSync(dir).length} fotogramas`);
     }
-    console.log('  info:', JSON.stringify(await pag.evaluate(() => window.combate?.())).slice(0, 400));
+    console.log('  info:', JSON.stringify(await pag.evaluate(() => window.combate?.()) ?? null).slice(0, 400));
     await pag.close();
   }
 } finally {

@@ -40,7 +40,7 @@ export const trayectoriaTerminal = (fin: THREE.Vector3, haciaOrigen: THREE.Vecto
 
 /** Humo persistente: duración de la emisión (s), puffs y vida de cada uno. */
 const HUMO_EMISION = 60;
-const HUMO_N = 150;
+const HUMO_N = 200;
 const HUMO_VIDA = 38;
 
 /**
@@ -105,9 +105,9 @@ export const impactoUrbano = (g: Golpe, en: THREE.Vector3): Efecto => {
       bola.fijar((i, q) => {
         const k = (i + 0.5) / 36;
         const el = Math.asin(1 - 2 * k), az = i * 2.39996;
-        const d = R * (0.2 + 0.5 * azar(i, 1)) * (1 - Math.exp(-s / 0.16)) + R * 0.04 * s;
+        const d = R * (0.3 + 0.7 * azar(i, 1)) * (1 - Math.exp(-s / 0.16)) + R * 0.06 * s;
         q.p.set(Math.cos(az) * Math.cos(el) * d, Math.sin(az) * Math.cos(el) * d, alto + Math.sin(el) * d + s * R * 0.12);
-        q.tam = R * (0.55 + 0.45 * azar(i, 2)) * (0.45 + 0.55 * suave(0, 0.25, s));
+        q.tam = R * (0.8 + 0.6 * azar(i, 2)) * (0.45 + 0.55 * suave(0, 0.25, s));
         q.c.copy(cCaliente).lerp(cFuego, suave(0.04, 0.45, s)).lerp(cBrasa, suave(0.5, 2.2, s));
         q.a = 0.9 * Math.exp(-s / (0.45 + 0.55 * azar(i, 3)));
       });
@@ -181,18 +181,18 @@ export const impactoUrbano = (g: Golpe, en: THREE.Vector3): Efecto => {
       const nace = 0.25 + (i + 0.4 * azar(i, 1)) * (HUMO_EMISION / HUMO_N);
       const e = s - nace;
       if (e <= 0 || e > HUMO_VIDA) return;
-      const subida = R * 16 * (1 - Math.exp(-e / 20));
+      const subida = R * 22 * (1 - Math.exp(-e / 18));
       const cizalla = 1 + 0.9 * Math.min(1, subida / (R * 10));
       const deriva = vViento * e * cizalla;
       const az = azar(i, 2) * Math.PI * 2, rr = R * 0.14 * Math.sqrt(azar(i, 3)) * (1 + e * 0.15);
       q.p.set(Math.cos(az) * rr + wx * deriva, Math.sin(az) * rr + wy * deriva, alto + R * 0.2 + subida);
-      q.tam = (R * 0.42 + 1.55 * e * Math.sqrt(R / 28)) * (0.8 + 0.4 * azar(i, 4));
+      q.tam = (R * 1.1 + 4.6 * e * Math.sqrt(R / 28)) * (0.8 + 0.4 * azar(i, 4));
       // Oscuro de origen (combustible quemando) y más gris al enfriarse; de noche, el pie del humo lo enrojece el fuego.
-      const gris = 0.07 + 0.2 * suave(0, HUMO_VIDA, e) + 0.05 * azar(i, 5);
+      const gris = (noche ? 0.2 : 0.085) + 0.2 * suave(0, HUMO_VIDA, e) + 0.05 * azar(i, 5);
       q.c.setRGB(gris, gris * 0.97, gris * 0.95);
       if (noche) q.c.lerp(cFuego, 0.55 * fuegoDe(s) * Math.exp(-e / 3.5));
       else q.c.lerp(cFuego, 0.18 * Math.exp(-e / 1.6));
-      q.a = 0.62 * suave(0, 1.2, e) * (1 - suave(HUMO_VIDA * 0.55, HUMO_VIDA, e)) * (0.35 + 0.65 * fuegoDe(nace + 3));
+      q.a = 0.85 * suave(0, 1.2, e) * (1 - suave(HUMO_VIDA * 0.55, HUMO_VIDA, e)) * (0.35 + 0.65 * fuegoDe(nace + 3));
       // De lejos hay muchos puffs en pocos píxeles: se aclaran para no formar una mancha dura.
       if (lod === 0 && i % 2) q.a = 0;
     });

@@ -79,7 +79,10 @@ const ajustarAEdificio = (map: MapLibre, ancla: MercatorCoordinate, metro: numbe
   const defecto = {x: p.x, y: p.y, alto: 11 + 9 * semilla};
   if (!map.getSource(FUENTE_CIUDAD) || map.getZoom() < 12.5) return defecto;
   const fs = map.querySourceFeatures(FUENTE_CIUDAD, {sourceLayer: 'building'});
-  if (!fs.length) throw new Espera();
+  if (!fs.length) {
+    if (!map.isSourceLoaded(FUENTE_CIUDAD)) throw new Espera();
+    return defecto;
+  }
   const ll0 = aLonLat(ancla, metro, p);
   const kx = 111320 * Math.cos((ll0.lat * Math.PI) / 180), ky = 110540;
   let mejor: {d: number; x: number; y: number; h: number} | null = null;
@@ -349,6 +352,59 @@ class CapaAtaques implements CustomLayerInterface {
     this.hechos.delete(clave);
   }
 
+
+  /**
+   * El ataque ya construido (o lo construye). Null mientras esperan las teselas de edificios de un combate urbano. Se llama
+   * también desde fijarAtaques, antes del fotograma: los impactos que leen los edificios (src/dano-ciudad.ts) tienen que estar
+   * al día cuando éstos se pintan, y su capa va antes que la de los ataques.
+   */
+  obtener(d: Ataque3d): Construido | null {
+    const clave = claveDe(d.e);
+    let h = this.hechos.get(clave);
+    if (h) return h;
+    const ref = (e: ElemAtaque) => (e.ciudad && e.modo !== 'lanzamiento' ? e.destino : e.origen);
+    const r = ref(d.e);
+    const ancla = MercatorCoordinate.fromLngLat({lng: r[0], lat: r[1]}, 0);
+    const metro = ancla.meterInMercatorCoordinateUnits();
+    const golpes: Golpe[] = [];
+    let efecto: Efecto | null = null;
+    if (d.e.ciudad && d.e.modo !== 'lanzamiento') {
+      try {
+        efecto = construirCiudad(d.e, ancla, metro, (p, k) => ajustarAEdificio(this.map, ancla, metro, p, hashTexto(`${d.e.id}/${k}`)), golpes);
+        this.esperas.delete(clave);
+      } catch (x) {
+        if (!(x instanceof Espera)) throw x;
+        // Sin edificios cargados todavía: hasta ~600 fotogramas de espera (el mapa se mantiene «sucio» para que el render de
+        // vídeo no dé el fotograma por bueno); pasado el plazo, se construye con las alturas por defecto.
+        const n = (this.esperas.get(clave) ?? 0) + 1;
+        this.esperas.set(clave, n);
+        if (n < 600) {
+          (this.map as unknown as {_sourcesDirty: boolean})._sourcesDirty = true;
+          this.map.triggerRepaint();
+          return null;
+        }
+        golpes.length = 0;
+        efecto = construirCiudad(d.e, ancla, metro, (p, k) => ({x: p.x, y: p.y, alto: 11 + 9 * hashTexto(`${d.e.id}/${k}`)}), golpes);
+      }
+    }
+    h = {clave, ancla, metro, efecto: efecto ?? construir(d.e, ancla, metro), usado: 0, golpes};
+    this.hechos.set(clave, h);
+    this.escena.add(h.efecto.grupo);
+    return h;
+  }
+
+  /** Construye lo que falte y publica los impactos del fotograma (lo llama fijarAtaques antes de pintar). */
+  sincronizar() {
+    if (!this.map) return;
+    const hs: Golpe[] = [];
+    for (const d of this.datos) {
+      if (d.op <= 0.3) continue;
+      const h = this.obtener(d);
+      if (h) hs.push(...h.golpes);
+    }
+    fijarGolpes(hs, this.tiempo);
+  }
+
   render(_gl: WebGLRenderingContext | WebGL2RenderingContext, opciones: {defaultProjectionData: {mainMatrix: ArrayLike<number>}}) {
     if (!this.renderer) return;
     const visibles = this.datos.filter((d) => d.op > 0.01);
@@ -367,36 +423,8 @@ class CapaAtaques implements CustomLayerInterface {
     const activos: [Construido, Ataque3d][] = [];
     for (const d of visibles) {
       const clave = claveDe(d.e);
-      let h = this.hechos.get(clave);
-      if (!h) {
-        const r = ref(d.e);
-        const ancla = MercatorCoordinate.fromLngLat({lng: r[0], lat: r[1]}, 0);
-        const metro = ancla.meterInMercatorCoordinateUnits();
-        const golpes: Golpe[] = [];
-        let efecto: Efecto | null = null;
-        if (d.e.ciudad && d.e.modo !== 'lanzamiento') {
-          try {
-            efecto = construirCiudad(d.e, ancla, metro, (p, k) => ajustarAEdificio(this.map, ancla, metro, p, hashTexto(`${d.e.id}/${k}`)), golpes);
-            this.esperas.delete(clave);
-          } catch (x) {
-            if (!(x instanceof Espera)) throw x;
-            // Sin edificios cargados todavía: hasta ~45 fotogramas de espera (el mapa se mantiene «sucio» para que el render de
-            // vídeo no dé el fotograma por bueno); pasado el plazo, se construye con las alturas por defecto.
-            const n = (this.esperas.get(clave) ?? 0) + 1;
-            this.esperas.set(clave, n);
-            if (n < 45) {
-              (this.map as unknown as {_sourcesDirty: boolean})._sourcesDirty = true;
-              this.map.triggerRepaint();
-              continue;
-            }
-            golpes.length = 0;
-            efecto = construirCiudad(d.e, ancla, metro, (p, k) => ({x: p.x, y: p.y, alto: 11 + 9 * hashTexto(`${d.e.id}/${k}`)}), golpes);
-          }
-        }
-        h = {clave, ancla, metro, efecto: efecto ?? construir(d.e, ancla, metro), usado: 0, golpes};
-        this.hechos.set(clave, h);
-        this.escena.add(h.efecto.grupo);
-      }
+      const h = this.obtener(d);
+      if (!h) continue;
       h.usado = this.fotograma;
       const g = h.efecto.grupo;
       g.position.set(h.ancla.x - o.x, -(h.ancla.y - o.y), 0);
@@ -471,5 +499,6 @@ export const fijarAtaques = (map: MapLibre, datos: Ataque3d[], t: number) => {
   }
   capa.datos = datos;
   capa.tiempo = t;
+  capa.sincronizar();
   map.triggerRepaint();
 };
