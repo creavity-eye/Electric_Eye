@@ -416,7 +416,9 @@ const crearCapas = (map: MapLibre, p: Proyecto) => {
   const anchoFrontera = (fronteras?.paint?.['line-width'] ?? 1.2) as number;
   for (let s = 0; s < SLOTS; s++) {
     const src = `mm-epoca-${s}`;
-    map.addSource(src, {type: 'geojson', data: vacio, promoteId: 'id'});
+    // Tolerancia 0,2 (no la de 0,375 por defecto): con ella, a zoom 0 el agujero del lago Míchigan de Estados Unidos (1994)
+    // cruzaba su costa al simplificar y earcut pintaba una cuña (scripts/comprobar-teselas.mjs).
+    map.addSource(src, {type: 'geojson', data: vacio, promoteId: 'id', tolerance: 0.2});
     // Relleno de las entidades de la historia (debajo del relieve, como los países resaltados).
     map.addLayer({id: `${src}-relleno`, type: 'fill', source: src, filter: ['==', ['geometry-type'], 'Polygon'],
       paint: {'fill-color': ['coalesce', ['feature-state', 'color'], '#000000'], 'fill-opacity': 0}}, tras);

@@ -9,6 +9,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
+import { partirColeccion } from './rejilla-poligonos.mjs';
 
 const RAIZ = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const CRUDO = path.join(RAIZ, 'data-raw', 'tematicas');
@@ -82,14 +83,16 @@ const coleccion = (features) => ({ type: 'FeatureCollection', features });
 const limpio = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined && v !== null && v !== ''));
 
 // Pasa una colección por mapshaper (simplificar, reparar, disolver…) y la escribe en public/data/tematicas.
-async function escribir(id, geo, comandos = '', precision = 0.001) {
+// rejilla: las isobandas de medio mundo (clima, bosques, cultivos, densidad) se parten en celdas de 5°
+// (scripts/rejilla-poligonos.mjs); de una pieza, MapLibre las triangulaba mal a zoom bajo (caras planas de aristas rectas).
+async function escribir(id, geo, comandos = '', precision = 0.001, rejilla = false) {
   const salida = await mapshaper.applyCommands(
     `-i entrada.json ${comandos} -o salida.json format=geojson precision=${precision}`,
     { 'entrada.json': JSON.stringify(geo) });
   // Fuera los elementos que la simplificación deja sin geometría (en las rutas, bucles diminutos del original).
   const d = JSON.parse(salida['salida.json'].toString());
   d.features = d.features.filter((f) => f.geometry);
-  fs.writeFileSync(path.join(SALIDA, `${id}.geojson`), JSON.stringify(d));
+  fs.writeFileSync(path.join(SALIDA, `${id}.geojson`), JSON.stringify(rejilla ? partirColeccion(d) : d));
 }
 
 // ---------- capas ----------
@@ -212,7 +215,7 @@ CAPAS['densidad-zonas'] = async () => {
     for (let fx = 0; fx < ANCHO; fx++) dens[fy * ANCHO + fx] = pob[fy * ANCHO + fx] / a;
   }
   const feats = await isobandas(suavizar(dens, ANCHO, ALTO, 1), ANCHO, ALTO, paso, [25, 100, 300], (u) => ({ nivel: u, categoria: u >= 300 ? 'muy-densa' : u >= 100 ? 'densa' : 'habitada' }));
-  await escribir('densidad-zonas', coleccion(feats), '-simplify interval=2500 keep-shapes -filter-slivers min-area=400sqkm', 0.01);
+  await escribir('densidad-zonas', coleccion(feats), '-simplify interval=2500 keep-shapes -filter-slivers min-area=400sqkm', 0.01, true);
   return { nombre: 'Zonas por densidad de población', grupo: 'poblacion', tipo: 'areas', campos: { valor: 'nivel', categoria: 'categoria' },
     fuente: 'GHS-POP R2023A, estimación 2025 (JRC, Comisión Europea)', licencia: 'CC BY 4.0', url: GHS_POP,
     notas: 'Polígonos anidados: ≥25, ≥100 y ≥300 hab/km² (nivel). Pintar de menor a mayor. Rejilla de 0,2° suavizada (≈ gaussiano de 0,4°) para contornos limpios.' };
@@ -286,7 +289,7 @@ CAPAS.temperatura = async () => {
   // Se añade la base (todo el globo, ≥ −∞) para poder pintar también la banda más fría.
   feats.unshift({ type: 'Feature', properties: { minimo: -99, categoria: 'polar' },
     geometry: { type: 'Polygon', coordinates: [[[-180, -90], [180, -90], [180, 90], [-180, 90], [-180, -90]]] } });
-  await escribir('temperatura', coleccion(feats), '-clip bbox=-180,-90,180,90 -simplify interval=8000 keep-shapes -filter-slivers min-area=2000sqkm', 0.01);
+  await escribir('temperatura', coleccion(feats), '-clip bbox=-180,-90,180,90 -simplify interval=8000 keep-shapes -filter-slivers min-area=2000sqkm', 0.01, true);
   return { nombre: 'Temperatura media anual', grupo: 'clima', tipo: 'areas', campos: { valor: 'minimo', categoria: 'categoria' },
     fuente: 'NASA POWER (NASA Langley), climatología 2001-2020 sobre el reanálisis MERRA-2', licencia: 'CC BY 4.0', url: POWER_URL,
     notas: 'Polígonos anidados: temperatura media anual a 2 m ≥ minimo (°C): −99 (todo), −20, −10, 0, 5, 10, 15, 20, 25. Pintar de menor a mayor. Incluye el océano. Crédito: «NASA POWER Project».' };
@@ -300,7 +303,7 @@ CAPAS.precipitacion = async () => {
     : u >= 1000 ? 'subhumedo' : u >= 500 ? 'semiarido' : 'arido' }), MALLA_POWER, 'copia');
   feats.unshift({ type: 'Feature', properties: { minimo: 0, categoria: 'desertico' },
     geometry: { type: 'Polygon', coordinates: [[[-180, -90], [180, -90], [180, 90], [-180, 90], [-180, -90]]] } });
-  await escribir('precipitacion', coleccion(feats), '-clip bbox=-180,-90,180,90 -simplify interval=8000 keep-shapes -filter-slivers min-area=2000sqkm', 0.01);
+  await escribir('precipitacion', coleccion(feats), '-clip bbox=-180,-90,180,90 -simplify interval=8000 keep-shapes -filter-slivers min-area=2000sqkm', 0.01, true);
   return { nombre: 'Precipitación anual', grupo: 'clima', tipo: 'areas', campos: { valor: 'minimo', categoria: 'categoria' },
     fuente: 'NASA POWER (NASA Langley), climatología 2001-2020 sobre MERRA-2 (precipitación corregida)', licencia: 'CC BY 4.0', url: POWER_URL,
     notas: 'Polígonos anidados: lluvia anual ≥ minimo (mm): 0 (todo), 250, 500, 1000, 2000, 3000. <250 mm = desértico. Incluye el océano. Crédito: «NASA POWER Project».' };
@@ -468,7 +471,7 @@ const WC_LIC = 'CC BY 4.0';
 CAPAS.bosques = async () => {
   const { bosque, ANCHO, ALTO, paso } = await rejillaCobertura();
   const feats = await isobandas(suavizar(bosque, ANCHO, ALTO, 1), ANCHO, ALTO, paso, [0.4, 0.7], (u) => ({ nivel: u, categoria: u >= 0.7 ? 'bosque-denso' : 'bosque' }));
-  await escribir('bosques', coleccion(feats), '-simplify interval=1500 keep-shapes -filter-slivers min-area=200sqkm', 0.01);
+  await escribir('bosques', coleccion(feats), '-simplify interval=1500 keep-shapes -filter-slivers min-area=200sqkm', 0.01, true);
   return { nombre: 'Bosques y selvas', grupo: 'naturaleza', tipo: 'areas', campos: { valor: 'nivel', categoria: 'categoria' },
     fuente: WC_FUENTE, licencia: WC_LIC, url: WC_URL,
     notas: 'Zonas donde la cubierta arbórea (incl. manglar) supera el 40 % (bosque) y el 70 % (bosque-denso) de la tierra. Polígonos anidados. Crédito: «© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium».' };
@@ -477,7 +480,7 @@ CAPAS.bosques = async () => {
 CAPAS.cultivos = async () => {
   const { cultivo, ANCHO, ALTO, paso } = await rejillaCobertura();
   const feats = await isobandas(suavizar(cultivo, ANCHO, ALTO, 1), ANCHO, ALTO, paso, [0.35, 0.65], (u) => ({ nivel: u, categoria: u >= 0.65 ? 'intensivo' : 'agricola' }));
-  await escribir('cultivos', coleccion(feats), '-simplify interval=1500 keep-shapes -filter-slivers min-area=200sqkm', 0.01);
+  await escribir('cultivos', coleccion(feats), '-simplify interval=1500 keep-shapes -filter-slivers min-area=200sqkm', 0.01, true);
   return { nombre: 'Tierras de cultivo', grupo: 'economia', tipo: 'areas', campos: { valor: 'nivel', categoria: 'categoria' },
     fuente: WC_FUENTE, licencia: WC_LIC, url: WC_URL,
     notas: 'Zonas donde el cultivo supera el 35 % (agricola) y el 65 % (intensivo) de la tierra. Polígonos anidados. Crédito: «© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium».' };

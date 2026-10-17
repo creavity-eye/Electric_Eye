@@ -1,7 +1,8 @@
 // Puerta de calidad del modo nocturno (y de cualquier fusión a main). Nada se sube si esto no sale «TODO BIEN».
 // Uso: node scripts/noche/verificar.mjs [raíz del repo o del worktree]   (por defecto, el directorio actual)
 // Comprueba, en orden: tipos (tsc), build de producción (regenera el catálogo 3D), catálogo 3D al día, sintaxis del
-// servidor, y la revisión automática de todos los proyectos de la galería (revisarProyecto de servidor/mcp.mjs).
+// servidor, teselas del mar y de las áreas bien trianguladas (scripts/comprobar-teselas.mjs) y la revisión automática
+// de todos los proyectos de la galería (revisarProyecto de servidor/mcp.mjs).
 // Sale con código 1 si algo falla e imprime qué y por qué.
 import {spawnSync} from 'node:child_process';
 import {resolve} from 'node:path';
@@ -13,6 +14,8 @@ const pasos = [
   ['Catálogo 3D al día', 'node', ['scripts/generar-catalogo3d.mjs', '--comprobar']],
   ['Sintaxis del servidor', 'node', ['--check', 'servidor/mcp.mjs']],
   ['Sintaxis del chat', 'node', ['--check', 'servidor/chat.mjs']],
+  // Mar y áreas sin caras planas: la triangulación de MapLibre (geojson-vt + earcut) cuadra en todas las teselas z0–z5.
+  ['Teselas del mar y de las áreas', 'node', ['--max-old-space-size=4000', 'scripts/comprobar-teselas.mjs']],
   // Regla del usuario (17-10): solo fuentes de uso libre. Falla si el catálogo o las atribuciones citan licencias NC, ND, «no comercial»
   // o «sin licencia», o series de DeepStateMap / TeleGeography (cuyos términos limitan el uso).
   ['Licencias', 'node', ['--input-type=module', '-e', `

@@ -16,7 +16,9 @@ const raiz = new URL('../public/data/', import.meta.url).pathname;
 // Tolerancias como en src/estilos.ts y src/tematicas.ts.
 const POR_DEFECTO = ['oceano.geojson:0.1', 'terrazas.geojson:0.3', 'batimetria.geojson:0.1', 'paises.geojson:0.1', 'lagos.geojson:0.375',
   ...['temperatura', 'precipitacion', 'bosques', 'cultivos', 'densidad-zonas', 'manglares', 'regiones-fisicas', 'disputados']
-    .map((t) => `tematicas/${t}.geojson:0.3`)];
+    .map((t) => `tematicas/${t}.geojson:0.3`),
+  // Países que se resaltan (src/capas.ts, 1:50m) y mapas de época (src/epocas.ts).
+  'paises-50m.geojson:0.375', ...[1914, 1920, 1938, 1945, 1956, 1960, 1994].map((a) => `historico/mundo_${a}.geojson:0.2`)];
 const args = process.argv.slice(2);
 const ZMAX = Number(args.find((a) => a.startsWith('--zmax='))?.slice(7) ?? 5);
 const VERBOSO = args.includes('-v');

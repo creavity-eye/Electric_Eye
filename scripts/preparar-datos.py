@@ -26,7 +26,26 @@ def rnd(c, d):
         out = ded
     return out
 
-def convertir(nombre, salida, campos, dec=4, filtro=None, extra=None):
+# Límite de latitud de Mercator con el que se pinta el mapa (el mar de scripts/preparar-oceano.mjs usa el mismo).
+LAT_MAX = 85.06
+
+
+def recortar_lat(g):
+    """Recorta un (Multi)Polygon a ±LAT_MAX. Al teselar, geojson-vt aplasta todo lo que pasa de ~85° contra el borde
+    de la tesela: la Antártida hasta −90° dejaba cientos de vértices sobre la misma línea y earcut pintaba caras falsas
+    (hasta un 40 % de la tesela en la fila de abajo). Lo de fuera no se ve en el mapa."""
+    from shapely.geometry import box, mapping, shape
+    from shapely.validation import make_valid
+    s = shape(g)
+    if -LAT_MAX <= s.bounds[1] and s.bounds[3] <= LAT_MAX:
+        return g
+    r = make_valid(s).intersection(box(-180, -LAT_MAX, 180, LAT_MAX))
+    polys = [p for p in getattr(r, 'geoms', [r]) if p.geom_type in ('Polygon', 'MultiPolygon')]
+    coords = [c for p in polys for c in (mapping(p)['coordinates'] if p.geom_type == 'MultiPolygon' else [mapping(p)['coordinates']])]
+    return {'type': 'MultiPolygon', 'coordinates': [[[list(pt) for pt in anillo] for anillo in pol] for pol in coords]}
+
+
+def convertir(nombre, salida, campos, dec=4, filtro=None, extra=None, recorte=False):
     d = json.load(open(f'{RAW}/{nombre}.geojson'))
     feats = []
     for f in d['features']:
@@ -36,6 +55,8 @@ def convertir(nombre, salida, campos, dec=4, filtro=None, extra=None):
         g = f['geometry']
         if not g:
             continue
+        if recorte:
+            g = recortar_lat(g)
         props = {k2: p.get(k1) for k1, k2 in campos.items() if p.get(k1) not in (None, '')}
         if extra:
             props.update(extra(p))
@@ -57,8 +78,8 @@ NOMBRE_COMUN = {'TWN': 'Taiwán'}
 PAISES = {'NAME': 'nombre_en', 'NAME_ES': 'nombre', 'MAPCOLOR7': 'mc7', 'MAPCOLOR9': 'mc9',
           'MIN_LABEL': 'min_label', 'LABELRANK': 'rank'}
 _extra_pais = lambda p: {'iso': iso(p), **({'nombre': NOMBRE_COMUN[iso(p)]} if iso(p) in NOMBRE_COMUN else {})}
-convertir('ne_10m_admin_0_countries', 'paises', PAISES, 3, extra=_extra_pais)
-convertir('ne_50m_admin_0_countries', 'paises-50m', PAISES, 3, extra=_extra_pais)
+convertir('ne_10m_admin_0_countries', 'paises', PAISES, 3, extra=_extra_pais, recorte=True)
+convertir('ne_50m_admin_0_countries', 'paises-50m', PAISES, 3, extra=_extra_pais, recorte=True)
 
 # Puntos de etiqueta de cada país (Natural Earth trae LABEL_X/LABEL_Y bien colocados).
 d = json.load(open(f'{RAW}/ne_10m_admin_0_countries.geojson'))

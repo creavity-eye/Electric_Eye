@@ -2,7 +2,7 @@
 // Cada elemento 'capa' del proyecto tiene su propia fuente y sus capas de MapLibre (tm-<id>-…), metidas debajo de
 // rótulos, rutas y fichas y encima del relieve y el mar. Todo se anima con el tiempo del proyecto (determinista):
 // el mismo segundo da siempre el mismo fotograma, en el editor y en el vídeo.
-import type {ExpressionSpecification, GeoJSONSource, LayerSpecification, Map as MapLibre} from 'maplibre-gl';
+import type {ExpressionSpecification, GeoJSONSource, LayerSpecification, FilterSpecification, Map as MapLibre} from 'maplibre-gl';
 import polygonClipping, {type MultiPolygon, type Polygon as PolyClip} from 'polygon-clipping';
 import {cortesDe, vistaEn} from './camara';
 import {colorTerrazas, FUENTE_SERIFA_CURSIVA, FUENTE_TIMES_CURSIVA, haloHistoriaAtlas, opacidadHistoriaAtlas, opacidadPaisAtlas} from './estilos';
@@ -251,6 +251,48 @@ const distKm = (a: LonLat, b: LonLat) => {
 };
 
 /** Separa las geometrías múltiples en piezas: cada una entra en el barrido por su cuenta. */
+/** Límite de latitud de la rejilla de los datos (el de Mercator): el borde de arriba y de abajo es corte, no costa. */
+const LAT_REJILLA = 85.06;
+/**
+ * Contorno de un polígono como líneas, sin los tramos que caen sobre una línea de la rejilla de paso `paso` (meridianos
+ * y paralelos múltiplos de `paso`, y ±85,06°): son los cortes entre celdas. Con paso 0 devuelve los anillos enteros.
+ */
+const contornoSinCortes = (pol: number[][][], paso: number): number[][][] => {
+  const enLinea = (v: number, lat: boolean) => (paso > 0 && Math.abs(v / paso - Math.round(v / paso)) < 1e-9)
+    || (lat && paso > 0 && Math.abs(Math.abs(v) - LAT_REJILLA) < 1e-9);
+  const out: number[][][] = [];
+  for (const anillo of pol) {
+    if (!paso) {
+      out.push(anillo);
+      continue;
+    }
+    const n = anillo.length - 1; // cerrado: el último repite el primero
+    const corte = (i: number) => {
+      const a = anillo[i], b = anillo[i + 1];
+      return (a[0] === b[0] && enLinea(a[0], false)) || (a[1] === b[1] && enLinea(a[1], true));
+    };
+    // Empieza justo después de un corte (si lo hay) para no partir en dos un tramo que cruza el inicio del anillo.
+    let ini = 0;
+    for (let i = 0; i < n; i++) if (corte(i)) {
+      ini = (i + 1) % n;
+      break;
+    }
+    let tramo: number[][] = [];
+    for (let k = 0; k < n; k++) {
+      const i = (ini + k) % n;
+      if (corte(i)) {
+        if (tramo.length > 1) out.push(tramo);
+        tramo = [];
+        continue;
+      }
+      if (!tramo.length) tramo.push(anillo[i]);
+      tramo.push(anillo[i + 1]);
+    }
+    if (tramo.length > 1) out.push(tramo);
+  }
+  return out;
+};
+
 const piezas = (f: GeoJSON.Feature): Pieza[] => {
   const g = f.geometry;
   if (!g) return [];
@@ -590,6 +632,7 @@ const preparar = (e: ElemCapa, c: EntradaCatalogo, fc: FC, forma: FormaCapa, geo
       v: +v.toFixed(4), k: pmax > pmin ? +((proy[i] - pmin) / (pmax - pmin)).toFixed(4) : 0, puesto: puesto[i], valor: val,
       nombre, capital: capital ? 1 : 0, repetido: repetido ? 1 : 0, lado: Math.round(lado),
       ...(p.properties?.atenua != null ? {atenua: p.properties.atenua} : {}),
+      ...(Number(p.properties?.rejilla) > 0 ? {rejilla: Number(p.properties!.rejilla)} : {}),
       ...(esBases(c) ? {img: imagenBase(String(p.properties?.categoria ?? 'general'), p.properties?.operador as string | undefined)} : {}),
     }};
   });
@@ -633,7 +676,14 @@ const preparar = (e: ElemCapa, c: EntradaCatalogo, fc: FC, forma: FormaCapa, geo
     const difs = xs.slice(1).map((x, i) => x - xs[i]).filter((d) => d > 1e-4).sort((a, b) => a - b);
     paso = difs.length ? difs[Math.floor(difs.length * 0.25)] : 0;
   }
-  const r: Preparada = {forma, fc: {type: 'FeatureCollection', features}, trazos, clave, rotulos: {type: 'FeatureCollection', features: rotulos},
+  // Áreas: el borde se dibuja con líneas propias, no con el contorno de los polígonos. Las capas de medio mundo vienen
+  // partidas en celdas (scripts/rejilla-poligonos.mjs, propiedad `rejilla`) y el contorno del polígono trazaría la
+  // rejilla; aquí se quitan los tramos que caen sobre sus líneas (cortes de celda, no borde de verdad).
+  const contornos: GeoJSON.Feature[] = forma === 'areas' ? features.flatMap((x) =>
+    x.geometry.type === 'Polygon' ? contornoSinCortes((x.geometry as GeoJSON.Polygon).coordinates, Number(x.properties.rejilla) || 0)
+      .map((coordinates) => ({type: 'Feature' as const, properties: x.properties, geometry: {type: 'LineString' as const, coordinates}})) : []) : [];
+  const r: Preparada = {forma, fc: {type: 'FeatureCollection', features: [...features, ...contornos]}, trazos, clave,
+    rotulos: {type: 'FeatureCollection', features: rotulos},
     niveles: niveles.length, paso};
   preparadas.set(e.id, r);
   return r;
@@ -922,6 +972,9 @@ const dibujarBase = (cat: string, iso: string, tinta?: string) => {
 
 const VACIA: FC = {type: 'FeatureCollection', features: []};
 const UNION = {'line-join': 'round', 'line-cap': 'round'} as const;
+// Las áreas llevan en la misma fuente sus polígonos (relleno) y sus contornos como líneas (borde).
+const SOLO_POLIGONOS = ['in', ['geometry-type'], ['literal', ['Polygon', 'MultiPolygon']]] as unknown as FilterSpecification;
+const SOLO_LINEAS = ['in', ['geometry-type'], ['literal', ['LineString', 'MultiLineString']]] as unknown as FilterSpecification;
 /** Ancho por zoom (×0,6 a z2, ×1 a z5, ×1,7 a z9): las líneas engordan algo al acercarse, sin pasarse. */
 const porZoom = (base: ExpressionSpecification | number): ExpressionSpecification =>
   ['interpolate', ['linear'], ['zoom'], 2, ['*', 0.6, base], 5, base, 9, ['*', 1.7, base]] as ExpressionSpecification;
@@ -974,9 +1027,10 @@ const capasDe = (id: string, forma: FormaCapa, atlas: boolean): LayerSpecificati
       // Sin antialias en los rellenos: con él, la costura entre teselas de un relleno translúcido se veía como una raya
       // (hacia los 23° N en la India). El contorno ya lo dibuja la capa del borde.
       return [
-        {id: `${src}-relleno`, type: 'fill', source: src, paint: {'fill-antialias': false}},
-        {id: `${src}-trama`, type: 'fill', source: src, paint: {'fill-antialias': false}},
-        {id: `${src}-borde`, type: 'line', source: src, layout: UNION, paint: {}},
+        {id: `${src}-relleno`, type: 'fill', source: src, filter: SOLO_POLIGONOS, paint: {'fill-antialias': false}},
+        {id: `${src}-trama`, type: 'fill', source: src, filter: SOLO_POLIGONOS, paint: {'fill-antialias': false}},
+        // El borde, de las líneas de contorno que añade preparar (sin los cortes de la rejilla de los datos).
+        {id: `${src}-borde`, type: 'line', source: src, filter: SOLO_LINEAS, layout: UNION, paint: {}},
         // Nombres de región (regiones físicas): serifa cursiva espaciada, en el punto de rótulo de cada una.
         {id: `${src}-nombre`, type: 'symbol', source: anim, layout: {
           'text-field': ['upcase', ['get', 'nombre']], 'text-font': FUENTE_SERIFA_CURSIVA,
@@ -1291,7 +1345,7 @@ export const aplicarTematicas = (map: MapLibre, p: Proyecto, t: number, geometri
           const n = Math.max(0, Math.round(est.rotulos ?? 10));
           ver(map, `${src}-relleno`, false);
           ver(map, `${src}-trama`, false);
-          map.setFilter(`${src}-borde`, ['<', ['get', 'puesto'], n]);
+          map.setFilter(`${src}-borde`, ['all', SOLO_LINEAS, ['<', ['get', 'puesto'], n]] as unknown as FilterSpecification);
           map.setFilter(`${src}-nombre`, ['<', ['get', 'puesto'], n]);
           pintar(map, `${src}-borde`, 'line-color', color);
           pintar(map, `${src}-borde`, 'line-width', porZoom(1.2));

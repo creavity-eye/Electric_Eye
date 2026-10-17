@@ -17,7 +17,8 @@ import {fileURLToPath} from 'node:url';
 import pc from 'polygon-clipping';
 
 export const PASO = 5;
-const LIM = [-180, -85.06, 180, 85.06];
+/** Límite de la proyección (Mercator): lo de fuera no se ve. Exportado para reconocer ese borde como corte. */
+export const LIM = [-180, -85.06, 180, 85.06];
 
 const caja = (p) => {
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
@@ -109,13 +110,18 @@ export const partirEnRejilla = (mp, paso = PASO) => {
   return limpiar(reparado);
 };
 
-/** Parte en rejilla cada rasgo de un FeatureCollection de (Multi)Polygon y lo devuelve con las mismas propiedades. */
+/**
+ * Parte en rejilla cada rasgo de un FeatureCollection de (Multi)Polygon. Conserva las propiedades y añade `rejilla` (el
+ * paso en grados): quien dibuje el contorno (src/tematicas.ts) sabe así que los tramos sobre esas líneas son cortes de
+ * celda y no borde de verdad.
+ */
 export const partirColeccion = (fc, paso = PASO) => ({
   type: 'FeatureCollection',
   features: fc.features.map((f) => {
     const g = f.geometry;
     const mp = g.type === 'Polygon' ? [g.coordinates] : g.coordinates;
-    return {type: 'Feature', properties: f.properties, geometry: {type: 'MultiPolygon', coordinates: partirEnRejilla(mp, paso)}};
+    return {type: 'Feature', properties: {...f.properties, rejilla: paso},
+      geometry: {type: 'MultiPolygon', coordinates: partirEnRejilla(mp, paso)}};
   }),
 });
 
