@@ -1,0 +1,91 @@
+{
+ "version": 1,
+ "esquema": 2,
+ "id": "bases-militares-mar-de-china",
+ "creado": "2026-10-14T03:00:00.000Z",
+ "nombre": "mar-de-china",
+ "ancho": 1280,
+ "alto": 720,
+ "fps": 30,
+ "duracion": 6,
+ "estilo": "atlas",
+ "opciones": {
+  "relieve": true,
+  "terreno3d": false,
+  "exageracion": 1.4,
+  "globo": false,
+  "etiquetasPaises": true,
+  "soloHistoria": true,
+  "modelos3d": true,
+  "ciudades": false,
+  "rios": false,
+  "provincias": false,
+  "mares": true,
+  "colorearPaises": false,
+  "grano": 0,
+  "vineta": 0.3,
+  "desenfoque": 0,
+  "etalonaje": 0,
+  "idioma": "es",
+  "ocultarRotulos": []
+ },
+ "fuente": "Bases militares: Wikidata (CC0)",
+ "preset": null,
+ "marca": null,
+ "camara": [
+  {
+   "id": "k0",
+   "t": 0,
+   "centro": [
+    117,
+    13
+   ],
+   "zoom": 3.9,
+   "rumbo": 0,
+   "inclinacion": 0,
+   "curva": "lineal",
+   "vuelo": false
+  }
+ ],
+ "elementos": [
+  {
+   "id": "t3",
+   "desde": 0,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "titulo",
+   "nombre": "Título",
+   "texto": "Bases en torno al mar de China Meridional",
+   "subtitulo": "Selección por relevancia, no un censo",
+   "posicion": "arriba",
+   "fundido": 0
+  },
+  {
+   "id": "c4",
+   "desde": 0,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "capa",
+   "nombre": "Bases militares",
+   "capa": "bases-militares",
+   "color": "",
+   "opacidad": 1,
+   "estilo": {
+    "rotulos": 9
+   },
+   "revela": 0,
+   "direccion": 90,
+   "credito": "",
+   "fundido": 0,
+   "filtro": {
+    "caja": [
+     100,
+     0,
+     135,
+     35
+    ],
+    "minimo": 2
+   }
+  }
+ ]
+}

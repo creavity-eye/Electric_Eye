@@ -1315,7 +1315,7 @@ export const aplicarTematicas = (map: MapLibre, p: Proyecto, t: number, geometri
           }
           // Con nombre (o el de una gran ciudad del atlas), el símbolo entero; los demás, un punto pequeño de su tinta:
           // diez anclas sin nombre alrededor de Ormuz no decían nada.
-          const tamIcono = esBases(c) ? ['+', 0.34, ['*', 0.2, ['get', 'v']]]
+          const tamIcono = esBases(c) ? ['+', 0.7, ['*', 0.35, ['get', 'v']]]
             : ['case', ['any', ['<', ['get', 'puestoRotulo'], nr], ['==', ['get', 'repetido'], 1]],
               ['+', 0.36, ['*', 0.26, ['get', 'v']]], 0.17];
           if (map.getLayer(`${src}-icono`) && JSON.stringify(map.getLayoutProperty(`${src}-icono`, 'icon-size')) !== JSON.stringify(tamIcono)) {

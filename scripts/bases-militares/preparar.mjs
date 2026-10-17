@@ -33,14 +33,17 @@ const EXCLUIR = /Stalag|Oflag|museum|Camp Century|Subic Bay|Dĩ An|Kohima Camp|L
 // Un país declarado distinto del que contiene el punto (Natural Earth) se corrige al del mapa, salvo en estos pares, que son territorios
 // disputados o soberanía especial y se deja lo que dice Wikidata.
 const PARES_DISPUTADOS = new Set(['UKR>RUS', 'GBR>CYP', 'KOR>PRK', 'XKS>KOS', 'CYP>CYN', 'MUS>IOT', 'GBR>IOT', 'CHN>HKG', 'DNK>GRL']);
+const MILITAR = /air force|navy|naval|army|marine|armed forces|military|defen[cs]e|aviation|luftwaffe|air defen|coast guard|air arm|garrison/i;
 const MINIMO_ENLACES = 3; // páginas de Wikipedia: criterio de relevancia (las bases con 0–2 son casi todas históricas o menores)
 const SPARQL = `SELECT ?b ?bEs ?bEn ?coord ?pais ?sl ?inicio ?fin
   (GROUP_CONCAT(DISTINCT STRAFTER(STR(?t), "entity/"); separator=",") AS ?tipos)
+  (GROUP_CONCAT(DISTINCT STRAFTER(STR(?tc), "entity/"); separator=",") AS ?civiles)
   (GROUP_CONCAT(DISTINCT CONCAT(STRAFTER(STR(?op), "entity/"), "~", COALESCE(?opEt, ""), "~", COALESCE(?opIso, ?opIso2, "")); separator="|") AS ?ops)
 WHERE {
   { ?b wdt:P31 ?t . ?t wdt:P279* wd:Q245016 . }
   UNION { VALUES ?b { ${Object.keys(EXTRA).map((q) => 'wd:' + q).join(' ')} } ?b wdt:P31 ?t . }
   ?b wdt:P625 ?coord ; wikibase:sitelinks ?sl .
+  OPTIONAL { ?b wdt:P31 ?tc . VALUES ?tc { wd:Q1248784 wd:Q644371 wd:Q1353183 } }
   FILTER(?sl >= ${MINIMO_ENLACES})
   OPTIONAL { ?b wdt:P17 ?p . ?p wdt:P298 ?pais . }
   OPTIONAL { ?b wdt:P576 ?fin }
@@ -82,9 +85,12 @@ for (const r of filas) {
   const cats = v(r, 'tipos').split(',').map((q) => CAT_DE.get(q) ?? (EXTRA[id] && q !== 'Q0' ? EXTRA[id] : undefined)).filter(Boolean);
   const cat = EXTRA[id] && !cats.length ? EXTRA[id] : ORDEN.find((c) => cats.includes(c));
   if (!cat) continue;
+  const civil = Boolean(v(r, 'civiles'));
   const ops = (v(r, 'ops') ?? '').split('|').filter(Boolean).map((s) => s.split('~')).map(([q, et, i]) => ({q, et, iso: i}));
   const f = {id, nombre: v(r, 'bEs') || v(r, 'bEn'), en: v(r, 'bEn'), lon: +(+m[1]).toFixed(4), lat: +(+m[2]).toFixed(4), pais: iso, cat,
-    sl: +v(r, 'sl'), okinawa: v(r, 'tipos').includes('Q85881832'), desde: v(r, 'inicio') ? +v(r, 'inicio').slice(0, 4) : undefined, ops};
+    civil, sl: +v(r, 'sl'), okinawa: v(r, 'tipos').includes('Q85881832'), desde: v(r, 'inicio') ? +v(r, 'inicio').slice(0, 4) : undefined, ops};
+  // Aeropuerto civil (Wikidata también lo tipa como aeropuerto): solo entra si un operador declarado es militar (p. ej. «Russian Naval Aviation»).
+  if (f.civil && !f.ops.some((o) => MILITAR.test(o.et ?? ''))) continue;
   if (!f.nombre || /^Q\d+$/.test(f.nombre) || EXCLUIR.test(`${f.nombre} ${f.en}`)) continue;
   const mapa = paisEn(f.lon, f.lat);
   if (mapa && mapa !== f.pais && !PARES_DISPUTADOS.has(`${f.pais}>${mapa}`)) f.pais = mapa;
