@@ -890,6 +890,17 @@ const enFranjaNitida = (c: [number, number, number, number], W: number, H: numbe
  * la columna de botones de la aplicación tapa el final de los nombres (IRÁN, en el reel vertical de Irán, acababa a
  * 30 px del borde derecho, justo donde van «me gusta» y «comentar»).
  */
+/**
+ * ¿Es el rótulo del propio país que el encuadre vertical tiene delante (un «TAIWÁN» sobre Taiwán)? En vertical el país
+ * llena el cuadro y la placa oscura lo tapaba entero (bloqueo-taiwan 9:16: la caja cubría casi toda la isla, que es lo
+ * que se cuenta). Ese rótulo va sin placa, en tinta con halo claro. En horizontal, y con cualquier otro texto, no cambia.
+ */
+const sinAcentos = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
+const sinPlacaEnVertical = (texto: string, p: Proyecto) => {
+  if (p.alto <= p.ancho) return false;
+  const t = sinAcentos(texto);
+  return (p.elementos as Elemento[]).some((x) => x.tipo === 'pais' && !x.oculto && sinAcentos(x.nombre ?? '') === t);
+};
 const zonaRotulos = (W: number, H: number) => {
   if (H <= W) return {arriba: 0.15 * H, abajo: 0.82 * H, derecha: W};
   const u = W / 1080;
@@ -2001,6 +2012,7 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
           // segunda («· 1979–1989» en un reel).
           texto: (e.mayusculas ? e.texto.toUpperCase() : e.texto).replace(/ ·/g, '\u00A0·'), tamano: e.tamano,
           color: claro ? '#FFFFFF' : e.color, op,
+          ...(sinPlacaEnVertical(e.texto, p) ? {sinPlaca: 1} : {}),
           cursiva: e.cursiva ? 1 : 0, espaciado: e.espaciado, halo: claro ? 'rgba(24,17,12,0.9)' : haloPara(e.color), ...(claro ? {invertido: 1} : {}),
         }});
         break;

@@ -1,4 +1,5 @@
 import {vidaEnPlanos, visibilidad} from './geo';
+import {zonaSeguraDe} from './formatos';
 import {cortesDe, vistaEn} from './camara';
 import {contornosPaises, imagenCargada} from './capas';
 import {paletaDe} from './estilos';
@@ -314,6 +315,8 @@ const rotulosBajo = (w: number, caja: [number, number, number, number], panel: s
 
 export type ApoyoOverlay = {
   datosEn?: (x0: number, y0: number, x1: number, y1: number) => number;
+  /** Cuánto del foco (países y piezas resaltados, rótulos de la pieza) cubre una caja, de 0 a 1 (fracciones 0–1 del cuadro). */
+  focoEn?: (x0: number, y0: number, x1: number, y1: number) => number;
   /** Esquina elegida para la leyenda: se decide una vez por render y no salta de un fotograma a otro. */
   memoria?: Map<string, string>;
 };
@@ -390,7 +393,7 @@ export const pintarOverlay = (ctx: CanvasRenderingContext2D, w: number, h: numbe
   }
 
   // Épocas: rótulo de fecha y leyenda de bandos (src/epocas.ts).
-  pintarEpocas(ctx, w, h, p, t, MARGEN_VERTICAL);
+  pintarEpocas(ctx, w, h, p, t, MARGEN_VERTICAL, opts);
 
   // Títulos
   for (const e of p.elementos) {
@@ -458,6 +461,13 @@ export const pintarOverlay = (ctx: CanvasRenderingContext2D, w: number, h: numbe
  * y a la derecha la columna de botones de Reels/TikTok (que cae a media altura).
  */
 export const MARGEN_VERTICAL = {arriba: 220, abajo: 380, derecha: 140};
+/** Aplica una zona segura de src/formatos.ts (la del proyecto) al margen vertical; el render y el editor la leen de aquí. */
+export const fijarZonaSegura = (id?: string | null) => {
+  const z = zonaSeguraDe(id);
+  MARGEN_VERTICAL.arriba = z.arriba;
+  MARGEN_VERTICAL.abajo = z.abajo;
+  MARGEN_VERTICAL.derecha = z.derecha;
+};
 
 // Leyenda de atlas: papel opaco, esquinas rectas, filete de 1 px y sin sombra; títulos en versalitas de la Times del
 // atlas (Tinos), como una cartela impresa y no como una tarjeta de interfaz.

@@ -23,4 +23,5 @@ Para calibrar hace falta un segundo informe tras una tanda: % semanal gastado ÷
 | 17-10 17:32 | 34 % | 86 % | 2 sonnet (movimiento-unidades: 208 k tokens, <1 punto) |
 | 17-10 18:11 | 44 % | 87 % | 2 sonnet (rutas-infra: 334 k tokens). Disco lleno: se borraron worktrees ya fusionados y temporales viejos (16 → 20 GB libres) |
 | 17-10 19:05 | 62 % | 89 % | brasil-capas (opus) + exportar-4k-reel (sonnet); 9 tareas fusionadas hoy |
+| 17-10 20:11 | 2 % | 91 % | despertar: brasil-capas (opus) y monumentos-mas (sonnet) vivos; frente-ucrania ⛔ esperando al usuario; no se lanza nada (quedan 6 puntos hasta el 97 %) |
 Calibración: ~2 % semanal/hora con 2 agentes opus.

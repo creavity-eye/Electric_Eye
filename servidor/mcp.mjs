@@ -728,7 +728,7 @@ export const completar = async (e, ctx = {p: {camara: [], estilo: 'atlas'}, avis
   }
 };
 
-const FORMATOS = {'16:9': [1920, 1080], '4K': [3840, 2160], '9:16': [1080, 1920], '4:5': [1080, 1350], '1:1': [1080, 1080], '4:3': [1440, 1080]};
+const FORMATOS = {'16:9': [1920, 1080], '4K': [3840, 2160], '9:16': [1080, 1920], '9:16-4K': [2160, 3840], '4:5': [1080, 1350], '1:1': [1080, 1080], '4:3': [1440, 1080]};
 
 const proyectoActual = async () => (await orden('estado')).proyecto;
 /**
@@ -851,9 +851,9 @@ servidor.registerTool('escribir_plan', {
 });
 
 servidor.registerTool('nuevo_proyecto', {
-  title: 'Nuevo proyecto', description: 'Empieza un proyecto vacío. Formatos: 16:9, 4K, 9:16, 4:5, 1:1, 4:3. Estilo por defecto: atlas.',
+  title: 'Nuevo proyecto', description: 'Empieza un proyecto vacío. Formatos: 16:9, 4K, 9:16, 9:16-4K (reel 4K), 4:5, 1:1, 4:3. Estilo por defecto: atlas.',
   inputSchema: {
-    nombre: z.string(), formato: z.enum(['16:9', '4K', '9:16', '4:5', '1:1', '4:3']).default('16:9'),
+    nombre: z.string(), formato: z.enum(['16:9', '4K', '9:16', '9:16-4K', '4:5', '1:1', '4:3']).default('16:9'),
     duracion: z.number().min(1).max(600).default(15), fps: z.number().int().min(12).max(60).default(30),
     estilo: z.enum(['atlas', 'documental', 'geopolitico', 'realista', 'noche', 'luces', 'minimal', 'satelite', 'calles']).default('atlas'),
     fuente: z.string().optional(),
@@ -1040,30 +1040,41 @@ servidor.registerTool('ciudad', {
   });
 });
 
+// Misma regla que deltaZoomFormato (src/formatos.ts); scripts/prueba-formatos.mjs comprueba que dan lo mismo.
+const deltaZoomFormato = (a, h, a2, h2) => {
+  if (Math.abs(a / h - a2 / h2) < 0.005) return 0;
+  const par = (x, y, x2, y2) => Math.abs(x / y - 16 / 9) < 0.01 && Math.abs(x2 / y2 - 9 / 16) < 0.01;
+  if (par(a, h, a2, h2)) return -0.8;
+  if (par(a2, h2, a, h)) return 0.8;
+  return +(0.5 * Math.log2((a2 / h2) / (a / h))).toFixed(2);
+};
+const ZONAS_SEGURAS_IDS = ['estandar', 'meta-reels', 'universal'];
+
 servidor.registerTool('cambiar_formato', {
-  title: 'Cambiar formato', description: 'Pasa la pieza a otro formato: 16:9 (horizontal, YouTube), 9:16 (Reel/TikTok/Shorts), 4:5, 1:1, 4:3 o 4K. Al cambiar de orientación adapta la cámara (−0,8 de zoom al pasar a vertical, +0,8 al volver; en el atlas, inclinación +4° en vertical, entre 60 y 65°, y −4° al volver). Después revisa con vista_previa: títulos y fichas deben quedar dentro de la zona segura.',
-  inputSchema: {formato: z.enum(['16:9', '4K', '9:16', '4:5', '1:1', '4:3']), adaptarCamara: z.boolean().default(true)},
-}, async ({formato, adaptarCamara}) => {
+  title: 'Cambiar formato', description: 'Pasa la pieza a otro formato: 16:9 (horizontal, YouTube), 4K (3840×2160), 9:16 (Reel/TikTok/Shorts, 1080×1920), 9:16-4K (Reel 4K, 2160×3840), 4:5, 1:1 o 4:3. Reencuadra TODOS los planos: ∓0,8 de zoom entre 16:9 y 9:16, la mitad del cambio de ancho en los demás pares y nada entre 1080p y 4K (misma proporción); al cambiar de orientación en el atlas, inclinación +4° en vertical (entre 60 y 65°) y −4° al volver. También fija fps (hasta 60; 4K/60 es ≈ 8 veces más lento que 1080p/30: usa estimar_render) y la zona segura vertical (estandar, meta-reels, universal; ninguna cifra es oficial verificada, ver src/formatos.ts). Después revisa con vista_previa: títulos y fichas deben quedar dentro de la zona segura.',
+  inputSchema: {formato: z.enum(['16:9', '4K', '9:16', '9:16-4K', '4:5', '1:1', '4:3']), adaptarCamara: z.boolean().default(true),
+    fps: z.number().int().min(12).max(60).optional(), zonaSegura: z.enum(ZONAS_SEGURAS_IDS).optional()},
+}, async ({formato, adaptarCamara, fps, zonaSegura}) => {
   const p = await proyectoActual();
   const [ancho, alto] = FORMATOS[formato];
-  // Réplica exacta de cambiarFormato (src/proyecto.ts), la que usan los botones ▭ Horizontal / ▯ Reel del editor.
+  // Réplica de cambiarFormato (src/proyecto.ts), la que usan los botones ▭ Horizontal / ▯ Reel del editor.
   const antesVertical = p.alto > p.ancho;
   const ahoraVertical = alto > ancho;
-  let delta = 0;
-  let inclinacion = 0;
-  if (adaptarCamara && antesVertical !== ahoraVertical) {
-    delta = ahoraVertical ? -0.8 : 0.8;
-    // En vertical el encuadre estrecho pide más inclinación (60–65°): el horizonte del mapa arriba da profundidad.
-    inclinacion = p.estilo === 'atlas' ? (ahoraVertical ? 4 : -4) : 0;
-    for (const k of p.camara) {
-      k.zoom = Math.max(0, +(k.zoom + delta).toFixed(3));
-      if (inclinacion) k.inclinacion = ahoraVertical ? Math.min(65, Math.max(60, k.inclinacion + 4)) : Math.min(60, Math.max(52, k.inclinacion - 4));
-    }
+  const delta = adaptarCamara ? deltaZoomFormato(p.ancho, p.alto, ancho, alto) : 0;
+  // En vertical el encuadre estrecho pide más inclinación (60–65°): el horizonte del mapa arriba da profundidad.
+  const inclinacion = adaptarCamara && antesVertical !== ahoraVertical && p.estilo === 'atlas' ? (ahoraVertical ? 4 : -4) : 0;
+  for (const k of p.camara) {
+    if (delta) k.zoom = Math.max(0, +(k.zoom + delta).toFixed(3));
+    if (inclinacion) k.inclinacion = ahoraVertical ? Math.min(65, Math.max(60, k.inclinacion + 4)) : Math.min(60, Math.max(52, k.inclinacion - 4));
   }
   p.ancho = ancho;
   p.alto = alto;
+  if (fps) p.fps = fps;
+  if (zonaSegura) p.zonaSegura = zonaSegura;
   await cargar(p);
-  return texto({formato: `${ancho}x${alto}`, zoomAdaptado: delta, ...(inclinacion ? {inclinacionAdaptada: inclinacion} : {})});
+  return texto({formato: `${ancho}x${alto}`, fps: p.fps, zonaSegura: p.zonaSegura ?? 'estandar', zoomAdaptado: delta,
+    ...(inclinacion ? {inclinacionAdaptada: inclinacion} : {}),
+    ...(ancho * alto > 1920 * 1080 || p.fps > 30 ? {aviso: 'Resolución o fps altos: llama a estimar_render antes de exportar (4K/60 tarda ≈ 8× 1080p/30 y usa mucha memoria).'} : {})});
 });
 
 

@@ -943,13 +943,17 @@ const capasTextoProyecto = (serifa = false, atlas = false, tipo: Tipografia | nu
     'text-allow-overlap': true, 'text-ignore-placement': true,
     // Placa (16-10): ni el halo crema ni el blanco con halo de tinta se leían sobre relieves cargados. Placa oscura de
     // cara a la cámara con letra clara: se lee igual sobre cualquier fondo, como las cartelas de los documentales.
-    ...(placa ? {'text-pitch-alignment': 'viewport', 'text-rotation-alignment': 'viewport', 'icon-image': 'mm-placa',
+    ...(placa ? {'text-pitch-alignment': 'viewport', 'text-rotation-alignment': 'viewport',
+      // Sin placa (sinPlaca: 1) el rótulo de un país sobre ese mismo país en vertical: la caja tapaba la isla entera (capas.ts).
+      'icon-image': ['case', ['==', ['get', 'sinPlaca'], 1], '', 'mm-placa'],
       'icon-text-fit': 'both', 'icon-text-fit-padding': [5, 11, 4, 11], 'icon-allow-overlap': true, 'icon-ignore-placement': true,
       'icon-pitch-alignment': 'viewport', 'icon-rotation-alignment': 'viewport'} as const
       : atlas ? {'text-pitch-alignment': 'map', 'text-rotation-alignment': 'map'} as const : {'text-pitch-alignment': 'viewport'} as const)},
   // Atlas: halo crema suave para que el rótulo de la pieza se lea sobre el relieve y el mar (sin halo se perdía).
   // Halo más ancho y casi opaco (16-10): sobre relieves intensos («EE. UU. BOMBARDEA» en Irán) el de 1,8 px no despegaba.
-  paint: placa ? {'text-color': '#F7F1E6', 'text-opacity': ['get', 'op'], 'icon-opacity': ['get', 'op']}
+  paint: placa ? {'text-color': ['case', ['==', ['get', 'sinPlaca'], 1], ['get', 'color'], '#F7F1E6'], 'text-opacity': ['get', 'op'], 'icon-opacity': ['get', 'op'],
+    'text-halo-color': ['case', ['==', ['get', 'invertido'], 1], ['get', 'halo'], 'rgba(250,245,236,0.97)'],
+    'text-halo-width': ['case', ['==', ['get', 'sinPlaca'], 1], 2.6, 0]}
     : {'text-color': ['get', 'color'], 'text-opacity': ['get', 'op'], 'text-halo-color': atlas ? ['case', ['==', ['get', 'invertido'], 1], ['get', 'halo'], 'rgba(250,245,236,0.97)'] : ['get', 'halo'],
     'text-halo-width': atlas ? ['case', ['==', ['get', 'invertido'], 1], 3, 2.6] : 1.6, 'text-halo-blur': atlas ? 0.3 : 0}},
   // Borrador mientras se dibuja una ruta.

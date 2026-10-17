@@ -65,7 +65,21 @@ const leerRendimiento = () => {
     return [];
   }
 };
-const ssPrevisto = (gpu, borrador = false) => (borrador ? 1 : Number(process.env.EE_RENDER_SS) || (gpu === false ? 1 : 2));
+/**
+ * Supermuestreo que cabe en memoria (copia de planExportacion en src/formatos.ts; scripts/prueba-formatos.mjs comprueba que
+ * coinciden): el mapa pesa ×3 por píxel (color con antialias, profundidad y copia) y a 4K/60 con el archivo entero en
+ * memoria el ×2 puede no caber en 3000 MB, y entonces el render baja a ×1.
+ */
+export const ssMaxMemoria = (p, memoriaMB = 3000) => {
+  if (!p?.ancho || !p?.alto) return 2;
+  const px = p.ancho * p.alto, mpx = px / 1e6, fps = p.fps ?? 30, dur = p.duracion ?? 0;
+  const grande = px > 1920 * 1080 || fps > 30;
+  const bitrate = grande ? Math.min(80e6, Math.round(Math.max(8e6, px * fps * 0.1))) : Math.max(8e6, px * 30 * 0.1);
+  const archivoMB = Math.round((bitrate * dur) / 8 / 1e6);
+  const lienzos = mpx * 4 * 12 + mpx * 4 * (p.opciones?.desenfoqueMovimiento ? 3 : 2);
+  return lienzos + archivoMB > memoriaMB ? 1 : 2;
+};
+const ssPrevisto = (gpu, borrador = false, p = null) => (borrador ? 1 : Number(process.env.EE_RENDER_SS) || (gpu === false ? 1 : ssMaxMemoria(p)));
 /** Vistas que se dibujan por fotograma: 3 con desenfoque de movimiento (submuestreo), 1 sin él. */
 const vistasPorFotograma = (p) => (p?.opciones?.desenfoqueMovimiento ? 3 : 1);
 const mediana = (xs) => {
@@ -75,7 +89,7 @@ const mediana = (xs) => {
 const guardarRendimiento = (t) => {
   if (SIMULADO || !t.inicioFotogramas || !t.hecho || !t.medida) return;
   const {ancho, alto, fps, vistas} = t.medida;
-  const ss = ssPrevisto(t.gpu, t.borrador);
+  const ss = ssPrevisto(t.gpu, t.borrador, t.proyecto);
   const msFotograma = (t.fin - t.inicioFotogramas) / Math.max(1, t.hecho - 1); // el primero termina al marcar el inicio
   const mpx = (ancho * alto * ss * ss) / 1e6;
   const r = {fecha: new Date().toISOString(), tarjeta: t.tarjeta, gpu: !!t.gpu, ancho, alto, fps, ss, vistas, fotogramas: t.hecho,
@@ -134,7 +148,7 @@ export const estimarRender = (p0, {gpu: gpuSabida, borrador = false} = {}) => {
   const ancho = p?.ancho ?? 1920, alto = p?.alto ?? 1080, fps = p?.fps ?? 30, dur = p?.duracion ?? 0;
   const vistas = vistasPorFotograma(p);
   const calc = (a, h, f, ss, v = vistas) => arranque + dur * f * v * (msPorMpx * (a * h * ss * ss) / 1e6) / 1000;
-  const ss = ssPrevisto(gpu, borrador);
+  const ss = ssPrevisto(gpu, borrador, p);
   const segundos = Math.round(calc(ancho, alto, fps, ss));
   const sugerencias = [];
   if (segundos > LIMITE_AVISO) {

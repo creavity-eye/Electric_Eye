@@ -363,7 +363,17 @@ usan sin más (el crédito va solo); con BY-SA, NC o ND la herramienta avisa y n
 - En 9:16 el encuadre es estrecho: zoom unos 0,8 más lejos que en horizontal e inclinación 60–65° (`cambiar_formato`
   hace las dos cosas en el atlas), la acción en el tercio central, hileras en columna o diagonal y títulos de 2–4
   palabras.
-- Zona segura en 9:16: nada importante en el 14 % de arriba ni en el 22 % de abajo (lo tapa la interfaz de la app).
+- Zona segura en 9:16: el proyecto lleva `zonaSegura` (`cambiar_formato({zonaSegura})`; el editor tiene el desplegable «Zona
+  segura»). Cifras sobre 1080×1920 y sus fuentes (todas con `verificado:false`; la definición está en `ZONAS_SEGURAS`,
+  `src/formatos.ts`, consultada el 17-10-2026):
+  - `estandar` (por defecto): arriba 220 px, abajo 380 px, derecha 140 px, izquierda 40 px. Criterio propio de Electric Eye
+    (overlay.ts), medido sobre capturas de Reels/TikTok; no es una cifra oficial.
+  - `meta-reels`: arriba 269 px (14 %), abajo 672 px (35 %), lados 65 px (6 %). Meta Ads Guide según guías de terceros; la
+    página oficial de Meta Business Help Center (facebook.com/business/help/980593475366490) confirma la regla de bordes
+    libres y el 40 % inferior libre con avisos legales, pero no da cifras.
+  - `universal`: arriba 269 px, abajo 672 px, derecha 242 px, izquierda 122 px. El máximo de lo publicado por terceros para
+    Meta y TikTok; ninguna cifra es oficial verificada. TikTok y YouTube Shorts no publican cifra oficial legible.
+  Con `estandar` nada importante en el 11 % de arriba ni en el 20 % de abajo (lo tapa la interfaz de la app).
 
 ## Formatos de elemento
 
