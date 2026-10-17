@@ -142,9 +142,9 @@
     },
     "elementos": [
      "17.8 s · modelo (occidente_aliado): ",
-     "18.1 s · modelo (occidente_aliado): ",
      "17.8 s · ruta (comunista): ",
      "18.3 s · ruta (comunista): ",
+     "19.5 s · ruta (occidente_aliado): ",
      "19.0 s · ruta (occidente_aliado): ",
      "18.4 s · texto: Chiayi · F-16V"
     ]
@@ -311,7 +311,6 @@
     "elementos": [
      "6.4 s · modelo (comunista): ",
      "6.8 s · modelo (comunista): ",
-     "7.0 s · texto: Costa de Fujian",
      "7.6 s · texto: DF-17"
     ]
    },
@@ -345,7 +344,7 @@
      "12.0 s · modelo (comunista): ",
      "12.3 s · modelo (comunista): ",
      "12.6 s · modelo (comunista): ",
-     "13.0 s · texto: Cerco (esquema)"
+     "13.0 s · texto: Cerco"
     ]
    },
    {
@@ -365,19 +364,18 @@
       6.547
      ],
      "rumbo": [
-      15,
-      10.89
+      35,
+      30.89
      ],
      "inclinacion": 62,
      "corte": true
     },
     "elementos": [
      "17.8 s · modelo (occidente_aliado): ",
-     "18.1 s · modelo (occidente_aliado): ",
      "17.8 s · ruta (comunista): ",
      "18.3 s · ruta (comunista): ",
-     "19.0 s · ruta (occidente_aliado): ",
-     "18.4 s · texto: Chiayi"
+     "19.5 s · ruta (occidente_aliado): ",
+     "19.0 s · ruta (occidente_aliado): "
     ]
    },
    {
@@ -397,8 +395,8 @@
       6.7
      ],
      "rumbo": [
-      -22,
-      -26.49
+      0,
+      -4.49
      ],
      "inclinacion": 62,
      "corte": true

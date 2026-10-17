@@ -605,30 +605,6 @@
   },
   {
    "id": "e00xy",
-   "desde": 18.1,
-   "hasta": 22.5,
-   "oculto": false,
-   "tipo": "pin",
-   "nombre": "F-16 Block 70 Viper (caza polivalente)",
-   "en": [
-    120.55,
-    23.3
-   ],
-   "texto": "",
-   "color": "#4F7DBA",
-   "estilo": "ficha",
-   "etiqueta": "ninguna",
-   "icono": "f-16",
-   "fondo": "color",
-   "tamano": 2.4,
-   "fundido": 0.2,
-   "forma": "unidad",
-   "rumbo": 290,
-   "bandera": "TWN",
-   "pais": "TWN"
-  },
-  {
-   "id": "e00xz",
    "desde": 17.8,
    "hasta": 22.5,
    "oculto": false,
@@ -657,7 +633,7 @@
    "paisMovil": "CHN"
   },
   {
-   "id": "e00y0",
+   "id": "e00xz",
    "desde": 18.3,
    "hasta": 22.5,
    "oculto": false,
@@ -684,6 +660,35 @@
    "movil": "j-20",
    "tamanoMovil": 2.2,
    "paisMovil": "CHN"
+  },
+  {
+   "id": "e00y0",
+   "desde": 19.5,
+   "hasta": 22.5,
+   "oculto": false,
+   "tipo": "ruta",
+   "nombre": "Ruta",
+   "puntos": [
+    [
+     120.45,
+     23.5
+    ],
+    [
+     119.3,
+     24.3
+    ]
+   ],
+   "color": "#4F7DBA",
+   "grosor": 4,
+   "discontinua": true,
+   "flecha": false,
+   "forma": "arco",
+   "trazo": 2.4,
+   "fundido": 0.2,
+   "estilo": "linea",
+   "movil": "f-16",
+   "tamanoMovil": 2.2,
+   "paisMovil": "TWN"
   },
   {
    "id": "e00y1",

@@ -123,7 +123,7 @@
     24
    ],
    "zoom": 6.3,
-   "rumbo": 15,
+   "rumbo": 35,
    "inclinacion": 62,
    "curva": "lineal",
    "vuelo": false,
@@ -137,7 +137,7 @@
     24
    ],
    "zoom": 6.547,
-   "rumbo": 10.89,
+   "rumbo": 30.89,
    "inclinacion": 62,
    "curva": "lineal",
    "vuelo": false
@@ -150,7 +150,7 @@
     23.46908
    ],
    "zoom": 6.7,
-   "rumbo": -22,
+   "rumbo": 0,
    "inclinacion": 62,
    "curva": "lineal",
    "vuelo": false,
@@ -164,7 +164,7 @@
     23.00078
    ],
    "zoom": 6.7,
-   "rumbo": -26.49,
+   "rumbo": -4.49,
    "inclinacion": 62,
    "curva": "lineal",
    "vuelo": false
@@ -368,7 +368,7 @@
    "etiqueta": "ninguna",
    "icono": "df-17-tel",
    "fondo": "color",
-   "tamano": 2.2,
+   "tamano": 1.21,
    "fundido": 0.2,
    "forma": "unidad",
    "rumbo": 95,
@@ -392,7 +392,7 @@
    "etiqueta": "ninguna",
    "icono": "df-17-tel",
    "fondo": "color",
-   "tamano": 2.2,
+   "tamano": 1.21,
    "fundido": 0.2,
    "forma": "unidad",
    "rumbo": 95,
@@ -401,25 +401,6 @@
   },
   {
    "id": "e00yo",
-   "desde": 7,
-   "hasta": 11.5,
-   "oculto": false,
-   "tipo": "texto",
-   "nombre": "Costa de Fujian",
-   "en": [
-    118.95,
-    25.8
-   ],
-   "texto": "Costa de Fujian",
-   "tamano": 12,
-   "color": "#3E362F",
-   "mayusculas": true,
-   "cursiva": false,
-   "espaciado": 0.2,
-   "fundido": 0.4
-  },
-  {
-   "id": "e00yp",
    "desde": 7.6,
    "hasta": 11.5,
    "oculto": false,
@@ -438,7 +419,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00yq",
+   "id": "e00yp",
    "desde": 12,
    "hasta": 17,
    "oculto": false,
@@ -455,7 +436,7 @@
    "fundido": 0.5
   },
   {
-   "id": "e00yr",
+   "id": "e00yq",
    "desde": 12.25,
    "hasta": 17,
    "oculto": false,
@@ -472,7 +453,7 @@
    "fundido": 0.5
   },
   {
-   "id": "e00ys",
+   "id": "e00yr",
    "desde": 12.5,
    "hasta": 17,
    "oculto": false,
@@ -489,7 +470,7 @@
    "fundido": 0.5
   },
   {
-   "id": "e00yt",
+   "id": "e00ys",
    "desde": 12,
    "hasta": 17,
    "oculto": false,
@@ -505,7 +486,7 @@
    "etiqueta": "ninguna",
    "icono": "type-055",
    "fondo": "color",
-   "tamano": 1.7,
+   "tamano": 0.94,
    "fundido": 0.2,
    "forma": "unidad",
    "rumbo": 200,
@@ -513,7 +494,7 @@
    "pais": "CHN"
   },
   {
-   "id": "e00yu",
+   "id": "e00yt",
    "desde": 12.3,
    "hasta": 17,
    "oculto": false,
@@ -529,7 +510,7 @@
    "etiqueta": "ninguna",
    "icono": "type-055",
    "fondo": "color",
-   "tamano": 1.7,
+   "tamano": 0.94,
    "fundido": 0.2,
    "forma": "unidad",
    "rumbo": 250,
@@ -537,7 +518,7 @@
    "pais": "CHN"
   },
   {
-   "id": "e00yv",
+   "id": "e00yu",
    "desde": 12.6,
    "hasta": 17,
    "oculto": false,
@@ -553,7 +534,7 @@
    "etiqueta": "ninguna",
    "icono": "fujian",
    "fondo": "color",
-   "tamano": 1.5,
+   "tamano": 0.83,
    "fundido": 0.2,
    "forma": "unidad",
    "rumbo": 330,
@@ -561,17 +542,17 @@
    "pais": "CHN"
   },
   {
-   "id": "e00yw",
+   "id": "e00yv",
    "desde": 13,
    "hasta": 17,
    "oculto": false,
    "tipo": "texto",
-   "nombre": "Cerco (esquema)",
+   "nombre": "Cerco",
    "en": [
-    122.1,
-    24.9
+    121.6,
+    25
    ],
-   "texto": "Cerco (esquema)",
+   "texto": "Cerco",
    "tamano": 11,
    "color": "#3E362F",
    "mayusculas": true,
@@ -580,7 +561,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00yx",
+   "id": "e00yw",
    "desde": 17.8,
    "hasta": 22.5,
    "oculto": false,
@@ -596,7 +577,7 @@
    "etiqueta": "ninguna",
    "icono": "f-16",
    "fondo": "color",
-   "tamano": 2.4,
+   "tamano": 1.32,
    "fundido": 0.2,
    "forma": "unidad",
    "rumbo": 290,
@@ -604,31 +585,7 @@
    "pais": "TWN"
   },
   {
-   "id": "e00yy",
-   "desde": 18.1,
-   "hasta": 22.5,
-   "oculto": false,
-   "tipo": "pin",
-   "nombre": "F-16 Block 70 Viper (caza polivalente)",
-   "en": [
-    120.55,
-    23.3
-   ],
-   "texto": "",
-   "color": "#4F7DBA",
-   "estilo": "ficha",
-   "etiqueta": "ninguna",
-   "icono": "f-16",
-   "fondo": "color",
-   "tamano": 2.4,
-   "fundido": 0.2,
-   "forma": "unidad",
-   "rumbo": 290,
-   "bandera": "TWN",
-   "pais": "TWN"
-  },
-  {
-   "id": "e00yz",
+   "id": "e00yx",
    "desde": 17.8,
    "hasta": 22.5,
    "oculto": false,
@@ -653,11 +610,11 @@
    "fundido": 0.2,
    "estilo": "linea",
    "movil": "j-20",
-   "tamanoMovil": 2.2,
+   "tamanoMovil": 1.21,
    "paisMovil": "CHN"
   },
   {
-   "id": "e00z0",
+   "id": "e00yy",
    "desde": 18.3,
    "hasta": 22.5,
    "oculto": false,
@@ -682,11 +639,40 @@
    "fundido": 0.2,
    "estilo": "linea",
    "movil": "j-20",
-   "tamanoMovil": 2.2,
+   "tamanoMovil": 1.21,
    "paisMovil": "CHN"
   },
   {
-   "id": "e00z1",
+   "id": "e00yz",
+   "desde": 19.5,
+   "hasta": 22.5,
+   "oculto": false,
+   "tipo": "ruta",
+   "nombre": "Ruta",
+   "puntos": [
+    [
+     120.45,
+     23.5
+    ],
+    [
+     119.3,
+     24.3
+    ]
+   ],
+   "color": "#4F7DBA",
+   "grosor": 4,
+   "discontinua": true,
+   "flecha": false,
+   "forma": "arco",
+   "trazo": 2.4,
+   "fundido": 0.2,
+   "estilo": "linea",
+   "movil": "f-16",
+   "tamanoMovil": 1.21,
+   "paisMovil": "TWN"
+  },
+  {
+   "id": "e00z0",
    "desde": 19,
    "hasta": 22.5,
    "oculto": false,
@@ -711,30 +697,11 @@
    "fundido": 0.2,
    "estilo": "linea",
    "movil": "f-16",
-   "tamanoMovil": 2.2,
+   "tamanoMovil": 1.21,
    "paisMovil": "TWN"
   },
   {
-   "id": "e00z2",
-   "desde": 18.4,
-   "hasta": 22.5,
-   "oculto": false,
-   "tipo": "texto",
-   "nombre": "Chiayi",
-   "en": [
-    120.2,
-    23.8
-   ],
-   "texto": "Chiayi",
-   "tamano": 12,
-   "color": "#3E362F",
-   "mayusculas": true,
-   "cursiva": false,
-   "espaciado": 0.2,
-   "fundido": 0.4
-  },
-  {
-   "id": "e00z3",
+   "id": "e00z1",
    "desde": 23.6,
    "hasta": 28.5,
    "oculto": false,
@@ -750,7 +717,7 @@
    "etiqueta": "ninguna",
    "icono": "sky-bow-3",
    "fondo": "color",
-   "tamano": 2.4,
+   "tamano": 1.32,
    "fundido": 0.2,
    "forma": "unidad",
    "rumbo": 270,
@@ -758,7 +725,7 @@
    "pais": "TWN"
   },
   {
-   "id": "e00z4",
+   "id": "e00z2",
    "desde": 23.9,
    "hasta": 28.5,
    "oculto": false,
@@ -774,7 +741,7 @@
    "etiqueta": "ninguna",
    "icono": "sky-bow-3",
    "fondo": "color",
-   "tamano": 2.4,
+   "tamano": 1.32,
    "fundido": 0.2,
    "forma": "unidad",
    "rumbo": 270,
@@ -782,7 +749,7 @@
    "pais": "TWN"
   },
   {
-   "id": "e00z5",
+   "id": "e00z3",
    "desde": 24.4,
    "hasta": 28.5,
    "oculto": false,
@@ -798,7 +765,7 @@
    "etiqueta": "ninguna",
    "icono": "hai-kun",
    "fondo": "color",
-   "tamano": 2,
+   "tamano": 1.1,
    "fundido": 0.2,
    "forma": "unidad",
    "rumbo": 200,
@@ -806,7 +773,7 @@
    "pais": "TWN"
   },
   {
-   "id": "e00z6",
+   "id": "e00z4",
    "desde": 26,
    "hasta": 28.5,
    "oculto": false,
@@ -825,7 +792,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00z7",
+   "id": "e00z5",
    "desde": 24.4,
    "hasta": 27,
    "oculto": false,
@@ -844,7 +811,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00z8",
+   "id": "e00z6",
    "desde": 29,
    "hasta": null,
    "oculto": false,
@@ -874,7 +841,7 @@
    "fundido": 0.6
   },
   {
-   "id": "e00z9",
+   "id": "e00z7",
    "desde": 29.4,
    "hasta": 40,
    "oculto": false,
@@ -913,7 +880,7 @@
    "fundido": 0.8
   },
   {
-   "id": "e00za",
+   "id": "e00z8",
    "desde": 30,
    "hasta": 34,
    "oculto": false,
@@ -932,7 +899,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00zb",
+   "id": "e00z9",
    "desde": 30.4,
    "hasta": 34,
    "oculto": false,
@@ -949,7 +916,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00zc",
+   "id": "e00za",
    "desde": 34.3,
    "hasta": null,
    "oculto": false,
@@ -966,7 +933,7 @@
    "fundido": 0.5
   },
   {
-   "id": "e00zd",
+   "id": "e00zb",
    "desde": 35.8,
    "hasta": 39.4,
    "oculto": false,

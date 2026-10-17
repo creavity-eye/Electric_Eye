@@ -60,7 +60,11 @@ const LINEA_1939 = [[21.85, 53.5], [21.88, 53.23], [21.57, 53.08], [21.4, 52.88]
 const LINEA_17 = [[107.1378, 17.005], [107.05, 17.0], [106.95, 16.99], [106.85, 16.98], [106.75, 16.99], [106.62, 17.0], [106.4091, 17.0]];
 
 /** Pieza 3D del catálogo con la pintura de su país: {tipo: 'modelo'} (el generador la valida contra servidor/catalogo3d.json). */
-const modelo = (clave, pais, en, rumbo, color, desde, hasta, extra = {}) => ({tipo: 'modelo', modelo: clave, pais, en, rumbo, color, desde, hasta, ...extra});
+// En 9:16 (303 px de ancho de encuadre) las piezas miden la mitad: v.tamano = 0,55 × el de 16:9, salvo que se diga otra cosa.
+const modelo = (clave, pais, en, rumbo, color, desde, hasta, {vk = 0.55, ...extra} = {}) => ({tipo: 'modelo', modelo: clave, pais, en, rumbo, color, desde, hasta,
+  v: {tamano: +((extra.tamano ?? 1) * vk).toFixed(2)}, ...extra});
+/** Punto desplazado (grados) respecto de otro: para rótulos de 9:16 que no deben tapar la pieza a la que nombran. */
+const sobre = (pt, dLat, dLon = 0) => [+(pt[0] + dLon).toFixed(3), +(pt[1] + dLat).toFixed(3)];
 /** Punto del frente del Donbás (índice) desplazado `km` hacia el sureste (positivo, lado ruso) o el noroeste (negativo, lado ucraniano). */
 const lado = (i, km) => paralela(FRENTE_DONBAS, km)[i];
 
@@ -1077,9 +1081,9 @@ export const ESCENARIOS = [
       {tipo: 'orbita', dur: 5.5, centro: [122.7, 24.6], zoom: 6.0, rumbo: -20, velocidad: 0.5, cuenta: 'Segunda pieza: el cerco naval.',
         locucion: 'Después, el mar: destructores Type 055 y el portaaviones Fujian cierran los accesos orientales.', v: {centro: [122.0, 24.4], zoom: 5.3}},
       {tipo: 'establecer', dur: 5.5, centro: [120.0, 24.1], zoom: 7.0, rumbo: 15, cuenta: 'Tercera pieza: el aire; el J-20 frente al F-16V.',
-        locucion: 'Y el aire: cazas furtivos J-20 sobre el estrecho, y los F-16V taiwaneses despegando a su encuentro.', v: {centro: [120.0, 24.0], zoom: 6.3}},
+        locucion: 'Y el aire: cazas furtivos J-20 sobre el estrecho, y los F-16V taiwaneses despegando a su encuentro.', v: {centro: [120.0, 24.0], zoom: 6.3, rumbo: 35}},
       {tipo: 'acercar', dur: 6, centro: [121.0, 24.55], zoom: 7.5, hasta_centro: [120.35, 23.0], zoom_final: 7.5, rumbo: -15, cuenta: 'La respuesta: Sky Bow III y el submarino Hai Kun.',
-        locucion: 'Taiwán responde con defensa antiaérea Sky Bow III y con su primer submarino de fabricación propia, el Hai Kun.', v: {centro: [120.8, 24.15], hasta_centro: [120.35, 23.0], zoom: 6.7, zoom_final: 6.7, rumbo: -22}},
+        locucion: 'Taiwán responde con defensa antiaérea Sky Bow III y con su primer submarino de fabricación propia, el Hai Kun.', v: {centro: [120.8, 24.15], hasta_centro: [120.35, 23.0], zoom: 6.7, zoom_final: 6.7, rumbo: 0}},
       {tipo: 'deriva', dur: 5.5, centro: [121.2, 22.6], zoom: 5.3, rumbo: 20, direccion: 20, cuenta: 'Lo que está en juego: las rutas del Pacífico occidental.',
         locucion: 'Lo que se juega no es solo la isla: es una de las rutas marítimas más transitadas del mundo.'},
       {tipo: 'alejar', dur: 6, centro: [121.0, 24.4], zoom: 4.8, zoom_final: 4.4, rumbo: -5, cuenta: 'Cierre.',
@@ -1098,7 +1102,7 @@ export const ESCENARIOS = [
       // Plano 2 · misiles de la costa de Fujian (posición esquemática: el EPL no publica sus despliegues).
       modelo('df-17-tel', 'CHN', [118.55, 25.15], 95, 'comunista', 6.4, 11.5, {tamano: 2.2}),
       modelo('df-17-tel', 'CHN', [119.05, 25.55], 95, 'comunista', 6.8, 11.5, {tamano: 2.2}),
-      {tipo: 'texto', en: [118.6, 26.0], texto: 'Costa de Fujian', tamano: 18, desde: 7.0, hasta: 11.5, v: {tamano: 12, en: [118.95, 25.8]}},
+      {tipo: 'texto', en: [118.6, 26.0], texto: 'Costa de Fujian', tamano: 18, desde: 7.0, hasta: 11.5, solo: 'h'},
       {tipo: 'texto', en: [119.2, 25.0], texto: 'DF-17', tamano: 18, desde: 7.6, hasta: 11.5, v: {tamano: 11, en: [119.0, 25.0]}},
       // Plano 3 · cerco naval (esquema, como las zonas de maniobras de la galería).
       ...[[122.6, 24.6], [121.6, 26.0], [120.9, 21.6]].map((en, i) => ({tipo: 'zona', en, estilo: 'area', radioKm: 50, color: 'comunista',
@@ -1106,17 +1110,18 @@ export const ESCENARIOS = [
       modelo('type-055', 'CHN', [122.9, 24.0], 200, 'comunista', 12.0, 17, {tamano: 1.7}),
       modelo('type-055', 'CHN', [121.9, 26.3], 250, 'comunista', 12.3, 17, {tamano: 1.7}),
       modelo('fujian', 'CHN', [123.4, 22.5], 330, 'comunista', 12.6, 17, {tamano: 1.5}),
-      {tipo: 'texto', en: [124.3, 23.6], texto: 'Cerco naval', tamano: 18, desde: 13.0, hasta: 17, v: {tamano: 11, texto: 'Cerco (esquema)', en: [122.1, 24.9]}},
+      {tipo: 'texto', en: [124.3, 23.6], texto: 'Cerco naval', tamano: 18, desde: 13.0, hasta: 17, v: {tamano: 11, texto: 'Cerco', en: [121.6, 25.0]}},
       // Plano 4 · aire: J-20 contra F-16V.
       modelo('f-16', 'TWN', [120.39, 23.46], 290, 'occidente_aliado', 17.8, 22.5, {tamano: 2.4}),
-      modelo('f-16', 'TWN', [120.55, 23.3], 290, 'occidente_aliado', 18.1, 22.5, {tamano: 2.4}),
       {tipo: 'ruta', puntos: [[118.4, 24.9], [119.6, 24.2]], color: 'comunista', discontinua: true, flecha: false, forma: 'arco', trazo: 2.4, movil: 'j-20', paisMovil: 'CHN',
-        tamanoMovil: 2.2, desde: 17.8, hasta: 22.5},
+        tamanoMovil: 2.2, v: {tamanoMovil: 1.21}, desde: 17.8, hasta: 22.5},
       {tipo: 'ruta', puntos: [[118.7, 25.4], [119.9, 24.5]], color: 'comunista', discontinua: true, flecha: false, forma: 'arco', trazo: 2.4, movil: 'j-20', paisMovil: 'CHN',
-        tamanoMovil: 2.2, desde: 18.3, hasta: 22.5},
+        tamanoMovil: 2.2, v: {tamanoMovil: 1.21}, desde: 18.3, hasta: 22.5},
+      {tipo: 'ruta', puntos: [[120.45, 23.5], [119.3, 24.3]], color: 'occidente_aliado', discontinua: true, flecha: false, forma: 'arco', trazo: 2.4, movil: 'f-16', paisMovil: 'TWN',
+        tamanoMovil: 2.2, v: {tamanoMovil: 1.21}, desde: 19.5, hasta: 22.5},
       {tipo: 'ruta', puntos: [[120.39, 23.46], [119.5, 23.95]], color: 'occidente_aliado', discontinua: true, flecha: false, forma: 'arco', trazo: 2.4, movil: 'f-16', paisMovil: 'TWN',
-        tamanoMovil: 2.2, desde: 19.0, hasta: 22.5},
-      {tipo: 'texto', en: [120.6, 22.95], texto: 'Chiayi · F-16V', tamano: 18, desde: 18.4, hasta: 22.5, v: {tamano: 12, texto: 'Chiayi', en: [120.2, 23.8]}},
+        tamanoMovil: 2.2, v: {tamanoMovil: 1.21}, desde: 19.0, hasta: 22.5},
+      {tipo: 'texto', en: [120.6, 22.95], texto: 'Chiayi · F-16V', tamano: 18, desde: 18.4, hasta: 22.5, solo: 'h'},
       // Plano 5 · la respuesta de Taiwán.
       modelo('sky-bow-3', 'TWN', [120.9, 24.7], 270, 'occidente_aliado', 23.6, 28.5, {tamano: 2.4}),
       modelo('sky-bow-3', 'TWN', [120.75, 24.1], 270, 'occidente_aliado', 23.9, 28.5, {tamano: 2.4}),
@@ -1168,7 +1173,7 @@ export const ESCENARIOS = [
       {tipo: 'establecer', dur: 5.5, centro: [56.9, 26.7], zoom: 7.0, rumbo: -15, cuenta: 'Shahed y Kheibar Shekan desde la costa iraní.',
         locucion: 'Y desde la costa, drones Shahed y misiles balísticos Kheibar Shekan, con el alcance del golfo entero.', v: {zoom: 6.2}},
       {tipo: 'deriva', dur: 6, centro: [58.4, 25.0], zoom: 6.6, rumbo: 15, direccion: 160, cuenta: 'La respuesta: destructor Arleigh Burke y portaaviones Ford.',
-        locucion: 'Enfrente, la flota de Estados Unidos: destructores Arleigh Burke y, cuando se despliega, un portaaviones de la clase Ford.', v: {centro: [58.5, 25.0], zoom: 5.8}},
+        locucion: 'Enfrente, la flota de Estados Unidos: destructores Arleigh Burke y, cuando se despliega, un portaaviones de la clase Ford.', v: {centro: [58.2, 24.9], zoom: 5.8}},
       {tipo: 'acercar', dur: 5.5, centro: [55.0, 26.3], zoom: 5.6, hasta_centro: [56.0, 26.4], zoom_final: 5.9, rumbo: -10, cuenta: 'Lo que se juega: el tráfico de petroleros.',
         locucion: 'Cada petrolero que cruza depende de que este equilibrio de fuerzas se mantenga.', v: {zoom: 5.0, zoom_final: 5.3}},
       {tipo: 'alejar', dur: 6, centro: [55.5, 25.8], zoom: 5.0, zoom_final: 4.7, rumbo: 5, cuenta: 'Cierre.',
@@ -1188,21 +1193,21 @@ export const ESCENARIOS = [
       {tipo: 'cifra', valor: 20, prefijo: '≈ ', sufijo: ' %', etiqueta: 'del petróleo que consume el mundo (EIA, 2024)', posicion: 'derecha', desde: 7.4, hasta: 11.2,
         v: {posicion: 'centro', etiqueta: 'del petróleo mundial (EIA)'}},
       // Plano 3 · el CGRI.
-      modelo('enjambre-irgc', 'IRN', [56.45, 26.62], 300, 'adversario', 12.0, 17.2, {tamano: 3.2}),
+      modelo('enjambre-irgc', 'IRN', [56.45, 26.62], 300, 'adversario', 12.0, 17.2, {tamano: 3.2, vk: 1}),
       {tipo: 'texto', en: [55.0, 27.15], texto: 'Qeshm', tamano: 16, desde: 12.6, hasta: 17.2, v: {tamano: 11, en: [55.7, 27.0]}},
       {tipo: 'texto', en: [57.6, 26.05], texto: 'Enjambre del CGRI', tamano: 16, desde: 12.8, hasta: 17.2, v: {tamano: 11, texto: 'CGRI', en: [56.85, 26.2]}},
       // Plano 4 · Shahed y Kheibar Shekan (posiciones esquemáticas).
-      modelo('kheibar-shekan-tel', 'IRN', [56.35, 27.35], 180, 'adversario', 17.8, 22.5, {tamano: 2.6}),
+      modelo('kheibar-shekan-tel', 'IRN', [56.35, 27.35], 180, 'adversario', 17.8, 22.5, {tamano: 2.6, vk: 1}),
       {tipo: 'ruta', puntos: [[57.0, 27.2], [57.2, 25.8]], color: 'adversario', discontinua: true, flecha: false, forma: 'arco', trazo: 2.4, movil: 'shahed', paisMovil: 'IRN',
-        tamanoMovil: 1.1, desde: 18.0, hasta: 22.5},
+        tamanoMovil: 1.1, v: {tamanoMovil: 0.61}, desde: 18.0, hasta: 22.5},
       {tipo: 'ruta', puntos: [[57.3, 27.1], [56.9, 26.0]], color: 'adversario', discontinua: true, flecha: false, forma: 'arco', trazo: 2.4, movil: 'shahed', paisMovil: 'IRN',
-        tamanoMovil: 1.1, desde: 18.5, hasta: 22.5},
+        tamanoMovil: 1.1, v: {tamanoMovil: 0.61}, desde: 18.5, hasta: 22.5},
       {tipo: 'texto', en: [57.9, 26.3], texto: 'Shahed', tamano: 18, desde: 18.4, hasta: 22.5, v: {tamano: 11, en: [57.6, 26.55]}},
       {tipo: 'texto', en: [55.5, 27.7], texto: 'Kheibar Shekan', tamano: 16, desde: 18.6, hasta: 22.5, v: {tamano: 11, en: [57.0, 27.35]}},
       // Plano 5 · la flota de EE. UU. (posiciones ilustrativas).
-      modelo('arleigh-burke-iii', 'USA', [57.65, 25.4], 300, 'occidente', 23.6, 28.5, {tamano: 2.0}),
-      modelo('ford', 'USA', [58.95, 24.35], 320, 'occidente', 24.0, 28.5, {tamano: 1.8}),
-      {tipo: 'texto', en: [60.0, 25.0], texto: 'Flota de EE. UU.', tamano: 18, cursiva: true, desde: 24.4, hasta: 28.5, v: {tamano: 12, texto: 'EE. UU.', en: [58.9, 24.2]}},
+      modelo('arleigh-burke-iii', 'USA', [57.65, 25.4], 300, 'occidente', 23.6, 28.5, {tamano: 2.0, vk: 1}),
+      modelo('ford', 'USA', [58.95, 24.35], 320, 'occidente', 24.0, 28.5, {tamano: 1.8, vk: 1}),
+      {tipo: 'texto', en: [60.0, 25.0], texto: 'Flota de EE. UU.', tamano: 18, cursiva: true, desde: 24.4, hasta: 28.5, v: {tamano: 12, texto: 'EE. UU.', en: [58.9, 23.85]}},
       // Plano 6 · lo que se juega.
       {tipo: 'texto', en: [53.4, 26.75], texto: 'Tráfico de petroleros', tamano: 16, cursiva: true, desde: 29.2, hasta: 34, v: {tamano: 11, en: [54.4, 26.6]}},
       {tipo: 'zona', en: [56.3, 26.6], estilo: 'objetivo', radioKm: 40, desde: 34.3},
@@ -1254,28 +1259,28 @@ export const ESCENARIOS = [
       {tipo: 'frente', datos: 'ocupado-serie', fechas: ['2026-10-13'], avance: 0, color: 'adversario', bando: 'Rusia y territorio ocupado',
         linea: true, dentado: true, pais: 'UKR', rotuloFecha: true, desde: 2.4},
       // Plano 2 · carros. Lado ucraniano = noroeste de la línea (negativo); ruso = sureste (positivo).
-      modelo('leopard-2a7', 'UKR', lado(1, -15), 135, 'occidente_aliado', 6.4, 11.5, {tamano: 1.9}),
-      modelo('m2-bradley', 'UKR', lado(3, -15), 135, 'occidente_aliado', 6.7, 11.5, {tamano: 1.9}),
-      modelo('t-90m', 'RUS', lado(2, 15), 315, 'adversario', 7.0, 11.5, {tamano: 1.9}),
+      modelo('leopard-2a7', 'UKR', lado(1, -15), 135, 'occidente_aliado', 6.4, 11.5, {tamano: 1.9, vk: 0.65}),
+      modelo('m2-bradley', 'UKR', lado(3, -15), 135, 'occidente_aliado', 6.7, 11.5, {tamano: 1.9, vk: 0.65}),
+      modelo('t-90m', 'RUS', lado(2, 15), 315, 'adversario', 7.0, 11.5, {tamano: 1.9, vk: 0.65}),
       {tipo: 'texto', en: [37.3, 48.88], texto: 'Leopard 2 · Bradley', tamano: 16, desde: 7.2, hasta: 11.5, solo: 'h'},
-      {tipo: 'texto', en: [37.05, 48.74], texto: 'Leopard 2', tamano: 11, desde: 7.2, hasta: 11.5, solo: 'v'},
-      {tipo: 'texto', en: [37.62, 48.5], texto: 'Bradley', tamano: 11, desde: 7.4, hasta: 11.5, solo: 'v'},
-      {tipo: 'texto', en: [37.8, 48.28], texto: 'T-90M', tamano: 16, desde: 7.6, hasta: 11.5, v: {tamano: 11, en: [37.8, 48.2]}},
+      {tipo: 'texto', en: sobre(lado(1, -15), 0.3, -0.2), texto: 'Leopard 2', tamano: 11, desde: 7.2, hasta: 11.5, solo: 'v'},
+      {tipo: 'texto', en: sobre(lado(3, -15), 0.3, 0.12), texto: 'Bradley', tamano: 11, desde: 7.4, hasta: 11.5, solo: 'v'},
+      {tipo: 'texto', en: [37.8, 48.28], texto: 'T-90M', tamano: 16, desde: 7.6, hasta: 11.5, v: {tamano: 11, en: sobre(lado(2, 15), -0.12, 0.28)}},
       // Plano 3 · artillería.
-      modelo('himars', 'UKR', lado(2, -32), 135, 'occidente_aliado', 12.0, 17, {tamano: 1.9}),
-      modelo('bohdana', 'UKR', lado(4, -20), 135, 'occidente_aliado', 12.3, 17, {tamano: 1.9}),
-      modelo('tos-1a', 'RUS', lado(3, 16), 315, 'adversario', 12.6, 17, {tamano: 1.9}),
+      modelo('himars', 'UKR', lado(2, -32), 135, 'occidente_aliado', 12.0, 17, {tamano: 1.9, vk: 0.65}),
+      modelo('bohdana', 'UKR', lado(4, -20), 135, 'occidente_aliado', 12.3, 17, {tamano: 1.9, vk: 0.65}),
+      modelo('tos-1a', 'RUS', lado(3, 16), 315, 'adversario', 12.6, 17, {tamano: 1.9, vk: 0.65}),
       {tipo: 'texto', en: [37.15, 48.98], texto: 'HIMARS · Bohdana', tamano: 16, desde: 12.8, hasta: 17, solo: 'h'},
-      {tipo: 'texto', en: [37.3, 48.9], texto: 'HIMARS', tamano: 11, desde: 12.8, hasta: 17, solo: 'v'},
-      {tipo: 'texto', en: [37.62, 48.64], texto: 'Bohdana', tamano: 11, desde: 13.0, hasta: 17, solo: 'v'},
-      {tipo: 'texto', en: [38.2, 48.3], texto: 'TOS-1A', tamano: 16, desde: 13.2, hasta: 17, v: {tamano: 11, en: [38.0, 48.4]}},
+      {tipo: 'texto', en: sobre(lado(2, -32), 0.3, -0.1), texto: 'HIMARS', tamano: 11, desde: 12.8, hasta: 17, solo: 'v'},
+      {tipo: 'texto', en: sobre(lado(4, -20), -0.3, -0.15), texto: 'Bohdana', tamano: 11, desde: 13.0, hasta: 17, solo: 'v'},
+      {tipo: 'texto', en: [38.2, 48.3], texto: 'TOS-1A', tamano: 16, desde: 13.2, hasta: 17, v: {tamano: 11, en: sobre(lado(3, 16), -0.3, 0.15)}},
       // Plano 4 · largo alcance (esquemas).
-      modelo('iskander', 'RUS', [37.8, 48.15], 300, 'adversario', 17.8, 22.5, {tamano: 1.8}),
+      modelo('iskander', 'RUS', [37.8, 48.15], 300, 'adversario', 17.8, 22.5, {tamano: 1.8, vk: 0.65}),
       {tipo: 'ruta', puntos: [lado(3, 22), lado(2, -32)], color: 'adversario', discontinua: true, flecha: false, forma: 'arco', trazo: 2.4, movil: 'lancet', paisMovil: 'RUS',
-        tamanoMovil: 3, desde: 18.0, hasta: 22.5},
+        tamanoMovil: 3, v: {tamanoMovil: 1.65}, desde: 18.0, hasta: 22.5},
       {tipo: 'ruta', puntos: [lado(4, 22), lado(4, -20)], color: 'adversario', discontinua: true, flecha: false, forma: 'arco', trazo: 2.4, movil: 'lancet', paisMovil: 'RUS',
-        tamanoMovil: 3, desde: 18.6, hasta: 22.5},
-      {tipo: 'texto', en: [38.3, 48.05], texto: 'Iskander', tamano: 16, desde: 18.4, hasta: 22.5, v: {tamano: 11, en: [37.75, 48.05]}},
+        tamanoMovil: 3, v: {tamanoMovil: 1.65}, desde: 18.6, hasta: 22.5},
+      {tipo: 'texto', en: [38.3, 48.05], texto: 'Iskander', tamano: 16, desde: 18.4, hasta: 22.5, v: {tamano: 11, en: sobre([37.8, 48.15], -0.32, 0.05)}},
       {tipo: 'texto', en: [36.7, 48.85], texto: 'Lancet', tamano: 16, desde: 18.8, hasta: 22.5, v: {tamano: 11, en: [37.4, 48.82]}},
       // Plano 5 · la línea.
       {tipo: 'cifra', valor: 116, prefijo: '≈ ', sufijo: ' mil km²', etiqueta: 'ocupados al 13-10-2026 (DeepStateMap)', posicion: 'derecha', desde: 29.2, hasta: 33.8,
