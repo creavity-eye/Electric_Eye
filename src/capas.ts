@@ -555,6 +555,15 @@ const lienzo = (w: number, h: number, dibujar: (c: CanvasRenderingContext2D) => 
 const esloraKm = (modelo: string, tam: number, lat: number, zoom: number) =>
   (70 * tam * tamanoDe(modelo) * 40075 * Math.cos((lat * Math.PI) / 180)) / (512 * Math.pow(2, zoom));
 
+/** Longitud en km de una polilínea. */
+const kmLinea = (linea: LonLat[]) => {
+  let km = 0;
+  for (let i = 1; i < linea.length; i++) {
+    km += Math.hypot((linea[i][0] - linea[i - 1][0]) * Math.cos((((linea[i][1] + linea[i - 1][1]) / 2) * Math.PI) / 180), linea[i][1] - linea[i - 1][1]) * 111.2;
+  }
+  return km;
+};
+
 /** Quita los últimos km de una polilínea. */
 const acortarKm = (linea: LonLat[], km: number): LonLat[] => {
   const d = (a: LonLat, b: LonLat) => Math.hypot((b[0] - a[0]) * Math.cos((((a[1] + b[1]) / 2) * Math.PI) / 180), b[1] - a[1]) * 111.2;
@@ -1908,8 +1917,20 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
           // Marcha: a toda máquina mientras recorre la ruta; al llegar va frenando (la estela se apaga en ~2 s).
           const llegada = t - e.desde - e.trazo;
           const velocidad = e.trazo > 0 ? (llegada < 0 ? 1 : Math.max(0.2, 1 - llegada / 2)) : 0.2;
-          modelos.push({modelo: modeloMovil, en: linea[linea.length - 1] as [number, number], rumbo: rumboFinal(linea),
-            color: e.color, op, tam: e.tamanoMovil ?? 1, velocidad, ...(e.paisMovil ? {pais: e.paisMovil} : {})});
+          // Columna de n unidades espaciadas a lo largo de la ruta: la cabeza va en el extremo del trazo y las demás,
+          // atrás por la misma ruta; cada una aparece (fundido) al salir del origen.
+          const n = Math.max(1, Math.min(12, Math.round(e.columna ?? 1)));
+          const sepKm = (e.separacion ?? 1.9) * esloraKm(modeloMovil, e.tamanoMovil ?? 1, linea[linea.length - 1][1], map.getZoom());
+          const largoKm = n > 1 ? kmLinea(linea) : 0;
+          for (let k = 0; k < n; k++) {
+            const l = k === 0 ? linea : acortarKm(linea, k * sepKm);
+            if (l.length < 2) continue;
+            const sale = k === 0 ? 1 : Math.min(1, (largoKm - k * sepKm) / Math.max(1e-6, sepKm));
+            if (sale <= 0) continue;
+            modelos.push({modelo: modeloMovil, en: l[l.length - 1] as [number, number], rumbo: rumboFinal(l),
+              color: e.color, op: op * sale, tam: e.tamanoMovil ?? 1, velocidad, semilla: k,
+              ...(e.postquemador ? {postquemador: true} : {}), ...(e.paisMovil ? {pais: e.paisMovil} : {})});
+          }
         } else if (e.movil) {
           // La unidad va en la cabeza de la ruta, orientada hacia donde avanza (los barcos no giran: se ven de lado).
           const id = `movil|${encodeURIComponent(e.movil)}`;

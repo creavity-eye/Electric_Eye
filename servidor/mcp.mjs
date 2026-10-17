@@ -567,7 +567,9 @@ export const completar = async (e, ctx = {p: {camara: [], estilo: 'atlas'}, avis
         discontinua: e.discontinua ?? true, flecha: e.flecha ?? true, forma: e.forma ?? (puntos.length === 2 ? 'arco' : 'recta'),
         trazo: e.trazo ?? 2, fundido: e.fundido ?? 0.2, estilo: e.estilo === 'ataque' ? 'ataque' : 'linea',
         ...(e.estilo === 'ataque' ? {anchoKm: e.anchoKm ?? 60} : {}),
-        ...(e.movil ? movilDe(e, ctx) : {})};
+        ...(e.movil ? movilDe(e, ctx) : {}),
+        ...(e.movil && e.columna > 1 ? {columna: Math.min(12, Math.round(e.columna)), ...(e.separacion ? {separacion: e.separacion} : {})} : {}),
+        ...(e.movil && e.postquemador ? {postquemador: true} : {})};
     }
     case 'texto':
       return {...base, tipo: 'texto', nombre: e.nombre ?? 'Texto', en: coords(e), texto: e.texto ?? '', tamano: e.tamano ?? 26,

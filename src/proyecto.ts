@@ -81,6 +81,12 @@ export type ElemRuta = Base & {
   tamanoMovil?: number;
   /** País (ISO-3) cuya pintura lleva la unidad que viaja, si es del arsenal por país. */
   paisMovil?: string;
+  /** Columna: número de unidades (2–12) que recorren la ruta una tras otra (la cabeza lleva el trazo). */
+  columna?: number;
+  /** Separación entre unidades de la columna, en esloras (por defecto 1,9). */
+  separacion?: number;
+  /** Aviones: llama de postquemador en la cola. */
+  postquemador?: boolean;
 };
 
 export type ElemPin = Base & {

@@ -158,7 +158,9 @@ registro de CaspianReport). Los valores de esta guía están medidos en 263 foto
   cruza tierra: si rodea una isla o costa, añade puntos intermedios en el mar. `trazo` 1,5–3 s.
 - Unidades en movimiento: añade `"movil"` a una ruta y la unidad viaja por ella mientras se dibuja, vista desde
   arriba: `dron`, `dron-ala`, `shahed`, `enjambre`, `avion`, `misil`, `helicoptero`, `barco` o cualquier pieza del
-  catálogo (`su-35`, `type-055`…) con su `paisMovil`. `tamanoMovil` la agranda.
+  catálogo (`su-35`, `type-055`…) con su `paisMovil`. `tamanoMovil` la agranda. Los carros y blindados levantan polvo y
+  cabecean, los aviones dejan estela de condensación (`postquemador: true` añade la llama) y los buques su estela de
+  espuma. `columna: n` (2–12) hace que n unidades recorran la ruta una tras otra (`separacion` en esloras, 1,9 por defecto).
 - Flecha de ataque (`"estilo": "ataque"`, `anchoKm` 30–120): solo si no hay otra forma de contarlo (ver arriba).
 - **Ataques 3D** (`ataque`): el misil vuela de `origen` a `destino` con su estela (fuego naranja que se apaga, humo que se
   abre y deriva), la traza discontinua en el suelo del color del bando que dispara y el impacto (destello, onda de choque,

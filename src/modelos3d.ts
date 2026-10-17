@@ -12,6 +12,7 @@ import {REALES, TAMANO_RELATIVO} from './modelos-reales';
 import {NUEVOS, TAMANO_NUEVOS} from './modelos-nuevos';
 import {catalogo3d, piezaPorClave, resolverPieza, SINONIMOS_LEGADO as SINONIMOS} from './catalogo3d';
 import {animarEstela, crearEstela, crearSombra, POS_SOL, ponerSombra, siluetaSombra, SOL_AZIMUT} from './estelas';
+import {animarMovimiento, crearMovimiento, type Movimiento} from './movimiento-unidades';
 import {fijarDetalle as fijarDetalleLod, mallasLod, OPTIMIZAR_3D, optimizarPieza, partesCitadas} from './optimizar3d';
 
 export type Modelo3d = {
@@ -38,6 +39,10 @@ export type Modelo3d = {
   velocidad?: number;
   /** Piezas del arsenal por país (src/catalogo3d.ts): ISO-3 cuya pintura lleva (camuflaje, escarapela, número). */
   pais?: string;
+  /** Posición en una columna de vehículos (0 = cabeza): desfasa el polvo y el cabeceo de cada unidad. */
+  semilla?: number;
+  /** Aviones: llama de postquemador en la cola. */
+  postquemador?: boolean;
 };
 
 
@@ -446,6 +451,23 @@ const FICHA_MIN_PX = 12;
 /** A qué altura vuela cada modelo (en largos del modelo); los que van por tierra o mar, en 0. */
 const ALTURA: Record<string, number> = {ficha: 0, peana: 0, avion: 0.75, 'dron-ala': 0.6, shahed: 0.5, enjambre: 0.5, dron: 0.45, misil: 0.55, helicoptero: 0.4};
 /** Altura de vuelo de un modelo: la de arriba o la de su pieza del catálogo (aviones, misiles, satélites…). */
+/** Qué movimiento con vida lleva una pieza: polvo en tierra (carros, blindados, lanzadores), condensación en aviones. */
+const claseMovimiento = (modelo: string): {tipo: 'tierra' | 'aire'; orugas?: boolean; motores?: 1 | 2} | null => {
+  if (esNaval(modelo)) return null;
+  const pz = piezaPorClave(modelo);
+  const tipo = pz?.tipo;
+  if (modelo === 'tanque' || modelo === 'tanque-sep' || tipo === 'blindado' || tipo === 'lanzador') {
+    // Ruedas (8×8, camiones lanzadores): sin bandas de rodadura de oruga.
+    const ruedas = /\b\d+\s?[x×]\s?\d+\b|btr|stryker|boxer|centauro|c[eé]sar|rueda|camión|camion|tel\b/i.test(`${pz?.nombre ?? ''} ${modelo}`) || tipo === 'lanzador';
+    return {tipo: 'tierra', orugas: !ruedas};
+  }
+  if (modelo === 'avion' || tipo === 'avion') {
+    const mono = /f-35|f-16|gripen|jas|j-35|j-10|f-22|su-57|mirage/i.test(`${pz?.nombre ?? ''} ${modelo}`) && !/f-22|su-57/i.test(modelo);
+    return {tipo: 'aire', motores: mono ? 1 : 2};
+  }
+  return null;
+};
+
 const alturaDe = (modelo: string) => ALTURA[modelo] ?? piezaPorClave(modelo)?.altura ?? 0;
 
 // ── Modelos externos (.glb) ─────────────────────────────────────────────────────────
@@ -603,7 +625,7 @@ export const fueraDeTonos = (o: THREE.Object3D) => o.traverse((x) => {
 });
 
 type Instancia = {raiz: THREE.Object3D; giro: THREE.Object3D; modelo: THREE.Object3D; mats: THREE.Material[]; sombra: THREE.Mesh;
-  estela: THREE.Mesh | null; contacto: THREE.Mesh | null; marca: THREE.Group | null;
+  estela: THREE.Mesh | null; mov: Movimiento | null; contacto: THREE.Mesh | null; marca: THREE.Group | null;
   /** Materiales de la pieza compartidos con las demás copias (hasta que se funde: ver privatizar). */
   compartidos: boolean;
   /** Mallas de cada nivel de detalle (vacías si la pieza no tiene detalle lejano) y el nivel puesto. */
@@ -702,6 +724,10 @@ class Capa3d implements CustomLayerInterface {
     // Buques: estela de espuma en el marco del casco (gira con él).
     const estela = !pieza && modelo.userData.naval && !externo ? crearEstela(modelo.userData) : null;
     if (estela) giro.add(estela);
+    // Polvo y bandas de rodadura en tierra; estelas de condensación (y postquemador) en los aviones.
+    const clase = pieza || externo ? null : claseMovimiento(d.modelo);
+    const mov = clase ? crearMovimiento(d.modelo, modelo, clase.tipo, clase) : null;
+    if (mov) giro.add(mov.grupo);
     // Buques: sombra de contacto alargada bajo el casco (oscurece el agua pegada a la línea de flotación): sin ella
     // parecían flotar sobre el mapa.
     const naval = !pieza && Boolean(modelo.userData.naval);
@@ -721,7 +747,7 @@ class Capa3d implements CustomLayerInterface {
       if (mm) for (const x of Array.isArray(mm) ? mm : [mm]) if (!mats.includes(x) && !x.userData.propio) mats.push(x);
     });
     const compartidos = OPTIMIZAR_3D && !externo && !pieza && Boolean(modelo.userData.optimizada);
-    i = {raiz, giro, modelo, mats, sombra, estela, contacto, marca, compartidos, lod: mallasLod(modelo), lejos: null};
+    i = {raiz, giro, modelo, mats, sombra, estela, mov, contacto, marca, compartidos, lod: mallasLod(modelo), lejos: null};
     this.escena.add(raiz);
     lista[n] = i;
     return i;
@@ -850,6 +876,10 @@ class Capa3d implements CustomLayerInterface {
           (filo.material as THREE.MeshBasicMaterial).opacity = 0.55 * d.op;
         }
         if (i.estela) animarEstela(i.estela, this.tiempo, d.velocidad ?? 0, d.op);
+        if (i.mov) {
+          animarMovimiento(i.mov, i.giro, {t: this.tiempo, velocidad: d.velocidad ?? 0, op: d.op, px: largo * mundo,
+            res: [gl.drawingBufferWidth, gl.drawingBufferHeight], semilla: d.semilla ?? 0, postquemador: Boolean(d.postquemador)});
+        }
         piezaPorClave(d.modelo)?.animar?.(i.modelo, this.tiempo);
         if (i.estela) i.estela.visible = (d.velocidad ?? 0) > 0;
       }
