@@ -210,6 +210,29 @@ export const geoCarril = () => (memoCarril ??= unir([caja(0.07, 1, 0.15, 0, 0, 0
 let memoPretil: THREE.BufferGeometry | null = null;
 export const geoPretil = () => (memoPretil ??= unir([caja(0.5, 1, 0.85, 0, 0, 0, '#D9D0BF', 0.25), caja(0.62, 1, 0.12, 0, 0, 0.85, '#EDE6D8')]));
 
+let memoSemaforo: THREE.BufferGeometry | null = null;
+/**
+ * Semáforo de columna del kit urbano (3,6 m, cabeza vehicular de tres focos a 2,3–3,25 m mirando a −y y cabeza peatonal
+ * de lado), aplanado. Los focos se pintan apagados: el encendido (geoFoco) va aparte, según la fase del cruce.
+ */
+export const geoSemaforo = () => (memoSemaforo ??= (() => {
+  try {
+    const g = aplanar(KIT_URBANO.semaforo.crear('columna'), 0.05);
+    g.computeBoundingBox();
+    // Al pie, en el centro del poste (normalizar centra la caja de la pieza, que incluye la cabeza peatonal).
+    const b = g.boundingBox!;
+    g.translate(0, 0, -b.min.z);
+    return g;
+  } catch {
+    return unir([cil(0.08, 0.06, 3.3, 0, 0, 0, '#2D3133', 8), caja(0.32, 0.25, 0.95, 0, 0.12, 2.3, '#24282A')]);
+  }
+})());
+/** El foco encendido: un disco de 0,22 m delante de la cabeza (blanco: se tiñe por instancia). */
+let memoFoco: THREE.BufferGeometry | null = null;
+export const geoFoco = () => (memoFoco ??= unir([caja(0.24, 0.05, 0.24, 0, 0, -0.12, '#FFFFFF')]));
+/** Posición de los focos en el poste: y delante de la cabeza, z de cada uno (rojo, ámbar, verde; índice = estado). */
+export const FOCOS_SEMAFORO = {y: -0.04, z: [3.08, 2.78, 2.48]};
+
 /** Alcorque: el cuadrado de tierra con rejilla al pie de los árboles de la acera (1,3 m). */
 let memoAlcorque: THREE.BufferGeometry | null = null;
 export const geoAlcorque = () => (memoAlcorque ??= unir([caja(1.4, 1.4, 0.04, 0, 0, 0, '#8E877C'), caja(1.18, 1.18, 0.05, 0, 0, 0, '#4E4337')]));

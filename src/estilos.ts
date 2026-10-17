@@ -1031,12 +1031,14 @@ export const construirEstilo = async (id: EstiloId, o: OpcionesEstilo, preset?: 
   if (o.ciudad3d) {
     sources[FUENTE_CIUDAD] = fuenteCiudad();
     const ocultas = await prepararHitos({hitos3d: o.hitos3d, hitosFuera: o.hitosFuera, noche: nocheCiudad});
+    // Edificios Three.js también con relieve 3D (se apoyan en el terreno: src/terreno-ciudad.ts); puentes en volumen si
+    // hay vida de calle (la que los planta).
     capasCiudad = capasCiudad3d({tierra: c.tierra, agua: c.lago, noche: nocheCiudad, ocultas, aspecto: o.ciudadAspecto,
-      edificios3d: !o.terreno3d});
+      edificios3d: true, puentes3d: o.vida3d !== false});
     // Árboles de parques y avenidas (src/arboles3d.ts), con la densidad y los verdes del aspecto de la ciudad.
     // Edificios Three.js a escala de calle (src/ciudad-edificios3d.ts): sombras reales, fachadas y cubiertas con forma.
     // Antes que árboles y vida de calle: fija el sol que comparten (src/sol-ciudad.ts).
-    configurarEdificios({activo: !o.terreno3d, noche: nocheCiudad, aspecto: o.ciudadAspecto, ocultas,
+    configurarEdificios({activo: true, noche: nocheCiudad, aspecto: o.ciudadAspecto, ocultas,
       hora: o.ciudadHora, horaDorada: o.ciudadHoraDorada});
     configurarArboles({activo: o.arboles3d !== false, noche: nocheCiudad, aspecto: o.ciudadAspecto, ...arbolesDeAspecto(o.ciudadAspecto)});
     // Vida de calle y suelo a escala de calle (src/ciudad-vida3d.ts): tráfico, calzada, agua, peatones…

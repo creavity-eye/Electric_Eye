@@ -32,7 +32,7 @@ try {
     await pagina.goto(`http://localhost:${puerto}/scripts/ciudades-3d/index.html?${consulta}`, {waitUntil: 'commit', timeout: 600000});
     await pagina.waitForFunction(() => window.listo === true, null, {timeout: 600000, polling: 500});
     console.log(vista, JSON.stringify(await pagina.evaluate(() => window.informe)), `${((Date.now() - t0) / 1000).toFixed(1)} s`);
-    await pagina.screenshot({path: join(raiz, 'docs', 'img', `${nombre}.jpg`), type: 'jpeg', quality: 88});
+    await pagina.screenshot({path: join(raiz, 'docs', 'img', `${nombre}.jpg`), type: 'jpeg', quality: 88, timeout: 600000});
     console.log(`  → docs/img/${nombre}.jpg`);
     await pagina.close();
   }
