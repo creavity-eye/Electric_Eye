@@ -22,7 +22,7 @@ import {FUENTE_CIUDAD, prepararCiudad3d} from '../../src/ciudad3d';
 import {fijarHitos, HITOS, registrarMonumentos} from '../../src/hitos3d';
 import {fijarArboles} from '../../src/arboles3d';
 import {capaEdificios, fijarEdificios3d} from '../../src/ciudad-edificios3d';
-import {depurarCamara, depurarVida, estadoVida, fijarVida} from '../../src/ciudad-vida3d';
+import {depurarCamara, depurarPeatones, depurarTrafico, depurarVida, estadoVida, fijarVida} from '../../src/ciudad-vida3d';
 import {registrarImagenes} from '../../src/capas';
 import {componerMapa} from '../../src/overlay';
 import {generarParis} from './paris';
@@ -290,7 +290,7 @@ const camaras: Record<string, {center: [number, number]; zoom: number; pitch: nu
   // relieve 3D (?terreno=1: Oltrarno y San Miniato al fondo).
   'puente': {center: [11.2518, 43.7681], zoom: 17.6, pitch: 66, bearing: 104},
   'puentes': {center: [11.2500, 43.7690], zoom: 16.4, pitch: 62, bearing: 112},
-  'cruce': {center: [11.2490, 43.7745], zoom: 17.9, pitch: 60, bearing: 20},
+  'cruce': {center: [11.2609, 43.7842], zoom: 18.0, pitch: 58, bearing: 30},
   'terreno': {center: [11.2600, 43.7660], zoom: 16.0, pitch: 70, bearing: 160},
   'tejados': {center: [11.2560, 43.7700], zoom: 17.6, pitch: 55, bearing: -20},
 };
@@ -381,6 +381,9 @@ map.once('idle', () => {
       edificios3d: capaEdificios(map)?.informe,
       vida: {...estadoVida},
       teselasVida: q.get('depurar') ? depurarVida(map) : undefined,
+      // Continuidad del tráfico: coches que saltan entre dos instantes seguidos (deben ser 0), fundidos y solapes.
+      trafico: [0.05, 0.1].map((dt) => depurarTrafico(map, tiempo, dt)),
+      peatonesEnAgua: depurarPeatones(map),
     };
     if (optica) ponerOptica();
     window.listo = true;

@@ -21,6 +21,7 @@ import {MercatorCoordinate} from 'maplibre-gl';
 import * as THREE from 'three';
 import {FUENTE_CIUDAD, PREFIJO_CIUDAD, RELEVO_EDIFICIOS, type ZonaOculta} from './ciudad3d';
 import {fijarSolCiudad} from './sol-ciudad';
+import {elevacion, elevacionMerc, hayTerreno, versionTerreno} from './terreno-ciudad';
 import {construirTesela, type AspectoEdificios, type EntradaEdificio, type EntradaTesela, type SalidaTesela} from './edificios-geometria';
 
 /** Zoom a partir del cual estos edificios empiezan a sustituir a las extrusiones de MapLibre (fundido hasta RELEVO[1]). */
@@ -142,16 +143,20 @@ attribute float aU;
 attribute vec2 aAlt;
 attribute float aAo;
 attribute vec4 aInfo;
+attribute float aDesp;
 varying vec4 vFac;
 varying vec4 vInfo;
 varying vec3 vMundo;
 varying vec3 vNMundo;
+varying float vZ;
 `;
 const VERT_MAIN = /* glsl */ `
 vFac = vec4(aU, aAlt * 0.1, aAo);
 vInfo = aInfo;
 vMundo = (modelMatrix * vec4(transformed, 1.0)).xyz;
 vNMundo = normalize(mat3(modelMatrix) * objectNormal);
+// Altura sobre el pie del edificio (sin lo que lo sube al terreno o al tablero de un puente): plantas, alero, ventanas.
+vZ = (modelMatrix * vec4(transformed.xy, transformed.z - aDesp, 1.0)).z;
 `;
 
 const FRAG_DECL = /* glsl */ `
@@ -159,6 +164,7 @@ varying vec4 vFac;
 varying vec4 vInfo;
 varying vec3 vMundo;
 varying vec3 vNMundo;
+varying float vZ;
 uniform float uNoche;
 uniform float uFundido;
 uniform float uDorada;
@@ -206,7 +212,7 @@ vec3 luzVentana(float r, float oficina) {
 }
 
 void fachada(int cl, vec3 V, vec3 N) {
-  float u = vFac.x, z = vMundo.z, alero = vFac.y, bajos = vFac.z;
+  float u = vFac.x, z = vZ, alero = vFac.y, bajos = vFac.z;
   float fh = max(vInfo.z / 20.0, 1.0), vano = max(vInfo.w / 20.0, 0.8);
   float sem = vInfo.y;
   float du = max(fwidth(u), 1e-4), dz = max(fwidth(z), 1e-4);
@@ -365,7 +371,7 @@ void fachada(int cl, vec3 V, vec3 N) {
 void superficie(vec3 V) {
   int cl = int(vInfo.x + 0.5);
   vec3 N = normalize(vNMundo);
-  float z = vMundo.z;
+  float z = vZ;
   float sem = vInfo.y;
   vec2 xy = vMundo.xy;
   float d = max(fwidth(xy.x), fwidth(xy.y));
@@ -465,6 +471,7 @@ const crearMaterial = () => {
     parchearProfundidad(s);
     s.vertexShader = s.vertexShader
       .replace('#include <common>', `#include <common>\n${VERT_DECL}`)
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed.z += aDesp;')
       .replace('#include <project_vertex>', `#include <project_vertex>\n${VERT_MAIN}`);
     s.fragmentShader = s.fragmentShader
       .replace('#include <common>', `#include <common>\n${FRAG_DECL}`)
@@ -485,14 +492,70 @@ const crearMaterial = () => {
           gl_FragColor.rgb = mix(gl_FragColor.rgb, uNiebla, kn * 0.85);
         }`);
   };
-  mat.customProgramCacheKey = () => 'ee-edificios-v8';
+  mat.customProgramCacheKey = () => 'ee-edificios-v9';
   return mat;
+};
+
+/**
+ * Lo que sube cada vértice (aDesp, en unidades del objeto): al terreno o al tablero de un puente. También en el paso del
+ * mapa de sombras (si no, la sombra saldría del edificio a ras de suelo).
+ */
+const conDesplazamiento = <M extends THREE.Material>(m: M, clave: string) => {
+  const antes = m.onBeforeCompile;
+  m.onBeforeCompile = (sh, r) => {
+    antes?.call(m, sh, r);
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aDesp;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed.z += aDesp;');
+  };
+  m.customProgramCacheKey = () => clave;
+  return m;
+};
+/** Profundidad para el mapa de sombras (se pinta con depthRange(0, 1): sin parche de rango). */
+const materialSombraEdificios = conDesplazamiento(new THREE.MeshDepthMaterial(), 'ee-edificios-sombra-v1');
+
+/** Material de los puentes (src/ciudad-puentes.ts): piedra, acero u hormigón por vértice, con el relevo por tramas. */
+const crearMaterialPuente = () => {
+  const mat = new THREE.MeshStandardMaterial({vertexColors: true, roughness: 0.86, metalness: 0});
+  mat.onBeforeCompile = (s) => {
+    s.uniforms.uFundido = uniformes.uFundido;
+    parchearProfundidad(s);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+uniform float uFundido;
+float bayerP(vec2 p) {
+  ivec2 i = ivec2(mod(floor(p), 4.0));
+  const float m[16] = float[16](0., 8., 2., 10., 12., 4., 14., 6., 3., 11., 1., 9., 15., 7., 13., 5.);
+  return (m[i.x + i.y * 4] + 0.5) / 16.0;
+}`).replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
+      if (uFundido < 0.999 && bayerP(gl_FragCoord.xy) > uFundido) discard;`);
+  };
+  mat.customProgramCacheKey = () => 'ee-puentes-v1';
+  return mat;
+};
+
+// ── Puentes y terreno: lo que pone la vida de calle (src/ciudad-vida3d.ts) ─────────────────────────────────────────
+/**
+ * Puentes en volumen: geometría en metros locales de la vida de calle (origen Mercator ox, oy; s unidades Mercator por
+ * metro; y al norte) y, para los edificios que van encima (el Ponte Vecchio), la altura del tablero en un punto Mercator
+ * (null si no hay puente debajo).
+ */
+export type PuentesCiudad = {geometria: THREE.BufferGeometry; marco: {ox: number; oy: number; s: number};
+  sobrePuente: (mx: number, my: number) => number | null};
+const puentesDe = new WeakMap<MapLibre, {datos: PuentesCiudad; version: number}>();
+let versionPuentes = 0;
+/** La vida de calle entrega aquí sus puentes (y los vuelve a entregar al replantar). */
+export const ponerPuentesCiudad = (map: MapLibre, datos: PuentesCiudad) => {
+  versionPuentes++;
+  puentesDe.set(map, {datos, version: versionPuentes});
+  map.triggerRepaint();
 };
 
 // ── Teselas ─────────────────────────────────────────────────────────────────────────
 type Canon = {z: number; x: number; y: number; key: string};
 type Entrada = {canon: Canon; grupo: THREE.Group; usado: number; version: number; triangulos: number; ms: number; edificios: number;
-  ocultos: number};
+  ocultos: number;
+  /** Edificio de cada vértice (malla y halo), cajas de los edificios y lo que sube cada uno (terreno, puente). */
+  vEd: Uint32Array; haloEd: Uint32Array; refs: Float32Array; escala: number; desp: THREE.BufferAttribute; haloDesp: THREE.BufferAttribute;
+  vDesp: string};
 
 /** Lado de una tesela en metros (en su latitud central) y su esquina suroeste en coordenadas Mercator. */
 const geoTesela = (c: Canon) => {
@@ -552,11 +615,15 @@ const aGeometria = (s: SalidaTesela) => {
   g.setAttribute('aInfo', new THREE.BufferAttribute(s.info, 4, false));
   g.setIndex(new THREE.BufferAttribute(s.idx, 1));
   g.computeBoundingSphere();
+  const desp = new THREE.BufferAttribute(new Float32Array(s.pos.length / 3), 1);
+  g.setAttribute('aDesp', desp);
   const h = new THREE.BufferGeometry();
   h.setAttribute('position', new THREE.BufferAttribute(s.haloPos, 3));
   h.setAttribute('color', new THREE.BufferAttribute(s.haloCol, 4, true));
   h.setIndex(new THREE.BufferAttribute(s.haloIdx, 1));
-  return {g, h};
+  const haloDesp = new THREE.BufferAttribute(new Float32Array(s.haloPos.length / 3), 1);
+  h.setAttribute('aDesp', haloDesp);
+  return {g, h, desp, haloDesp};
 };
 
 // ── Capa ────────────────────────────────────────────────────────────────────────────
@@ -577,6 +644,12 @@ class CapaEdificios implements CustomLayerInterface {
   private material = crearMaterial();
   private matHalo = new THREE.MeshBasicMaterial({vertexColors: true, transparent: true, depthWrite: false, toneMapped: false,
     polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2});
+  /** Puentes (de la vida de calle) y su versión puesta. */
+  private puentes: THREE.Mesh | null = null;
+  private versionPuentesPuesta = -1;
+  private matPuente = crearMaterialPuente();
+  /** Suelo de la sombra sobre el relieve: una rejilla que sigue el terreno (sin relieve, un plano). */
+  private sueloRejilla: THREE.BufferGeometry | null = null;
   private sol = new THREE.DirectionalLight('#FFF3E2', 2.7);
   private hemi = new THREE.HemisphereLight('#D6E3F5', '#9C8F7C', 1.05);
   private planoSombra: THREE.Mesh;
@@ -586,8 +659,10 @@ class CapaEdificios implements CustomLayerInterface {
   private origen: {lng: number; lat: number; mx: number; my: number; k: number} | null = null;
   /** Último informe (banco de pruebas, perfil). */
   informe = {teselas: 0, construidas: 0, edificios: 0, ocultos: 0, triangulos: 0, msConstruccion: 0, msFotograma: 0,
-    pendientes: 0, totalConstruidas: 0, msTotal: 0, msMaxTesela: 0};
+    pendientes: 0, totalConstruidas: 0, msTotal: 0, msMaxTesela: 0, sobrePuente: 0};
   private totales = {n: 0, ms: 0, max: 0};
+  /** Edificios subidos al tablero de un puente (informe). */
+  private sobrePuente = 0;
 
   constructor() {
     this.camara.matrixAutoUpdate = false;
@@ -621,6 +696,7 @@ class CapaEdificios implements CustomLayerInterface {
       m.onBeforeCompile = parchearProfundidad;
       m.customProgramCacheKey = () => 'ee-edificios-' + k + '-v1';
     }
+    conDesplazamiento(this.matHalo, 'ee-edificios-halo-v2');
     this.veloSol.frustumCulled = false;
     this.escena.add(this.veloSol);
     this.planoSombra.receiveShadow = true;
@@ -685,9 +761,10 @@ class CapaEdificios implements CustomLayerInterface {
 
   /** Malla de Three.js de una tesela construida (en el worker o aquí). */
   private montar(canon: Canon, s: SalidaTesela, v: number) {
-    const {g, h} = aGeometria(s);
+    const {g, h, desp, haloDesp} = aGeometria(s);
     const grupo = new THREE.Group();
     const malla = new THREE.Mesh(g, this.material);
+    malla.customDepthMaterial = materialSombraEdificios;
     malla.scale.setScalar(s.escala);
     malla.castShadow = true;
     malla.receiveShadow = true;
@@ -699,7 +776,7 @@ class CapaEdificios implements CustomLayerInterface {
     const anterior = this.cache.get(canon.key);
     if (anterior) this.liberar(anterior);
     const e: Entrada = {canon, grupo, usado: this.fotograma, version: v, triangulos: s.triangulos, ms: s.ms, edificios: s.edificios,
-      ocultos: s.ocultos};
+      ocultos: s.ocultos, vEd: s.vEd, haloEd: s.haloEd, refs: s.refs, escala: s.escala, desp, haloDesp, vDesp: ''};
     this.cache.set(canon.key, e);
     this.totales.n++;
     this.totales.ms += s.ms;
@@ -788,7 +865,7 @@ class CapaEdificios implements CustomLayerInterface {
 
   render(gl: WebGLRenderingContext | WebGL2RenderingContext, opciones: {defaultProjectionData: {mainMatrix: ArrayLike<number>}}) {
     const z = this.map.getZoom();
-    if (!config.activo || z < ZOOM_EDIFICIOS_3D || !this.renderer || this.map.getTerrain()) return;
+    if (!config.activo || z < ZOOM_EDIFICIOS_3D || !this.renderer) return;
     const t0 = performance.now();
     this.fotograma++;
     const total = this.matrices(opciones.defaultProjectionData.mainMatrix);
@@ -859,6 +936,27 @@ class CapaEdificios implements CustomLayerInterface {
       e.grupo.scale.setScalar(kt / o.k);
       if (!e.grupo.parent) this.raiz.add(e.grupo);
     }
+    // Cada edificio, a su altura: el terreno (el punto más bajo de su planta) o el tablero del puente que lo lleva.
+    const claveDesp = `${versionTerreno(this.map)}|${puentesDe.get(this.map)?.version ?? 0}`;
+    for (const e of usar) if (e.vDesp !== claveDesp) this.desplazar(e, claveDesp);
+    // Puentes de la vida de calle, en el marco local de los edificios.
+    const pu = puentesDe.get(this.map);
+    if (pu && pu.version !== this.versionPuentesPuesta) {
+      if (this.puentes) {
+        this.raiz.remove(this.puentes);
+        this.puentes.geometry.dispose();
+      }
+      this.puentes = new THREE.Mesh(pu.datos.geometria, this.matPuente);
+      this.puentes.castShadow = this.puentes.receiveShadow = true;
+      this.puentes.frustumCulled = false;
+      this.raiz.add(this.puentes);
+      this.versionPuentesPuesta = pu.version;
+    }
+    if (this.puentes && pu) {
+      const m = pu.datos.marco;
+      this.puentes.position.set((m.ox - o.mx) / o.k, -(m.oy - o.my) / o.k, 0);
+      this.puentes.scale.setScalar(m.s / o.k);
+    }
     if (this.cache.size > MAX_TESELAS) {
       const viejas = [...this.cache.values()].filter((e) => !enUso.has(e)).sort((a, b) => a.usado - b.usado);
       for (const e of viejas.slice(0, this.cache.size - MAX_TESELAS)) {
@@ -904,7 +1002,7 @@ class CapaEdificios implements CustomLayerInterface {
     const velo = this.veloSol.material as THREE.MeshBasicMaterial;
     velo.color.set('#FFFFFF').lerp(new THREE.Color('#FFE2BE'), noche ? 0 : sol.dorada * fundido);
     this.veloSol.visible = !noche && sol.dorada > 0.01;
-    this.veloSol.position.copy(this.planoSombra.position).setZ(0.04);
+    this.veloSol.position.copy(this.planoSombra.position).setZ(this.sueloRejilla ? -0.02 : 0.04);
     this.veloSol.scale.copy(this.planoSombra.scale);
     if (!noche && sol.dorada > 0) uniformes.uNiebla.value.lerp(new THREE.Color('#F2CDA0'), sol.dorada * 0.55);
     // De noche la bruma es la oscuridad: con la del estilo (clara) los edificios lejanos salían encendidos.
@@ -924,13 +1022,54 @@ class CapaEdificios implements CustomLayerInterface {
     this.informe = {teselas: usar.length, construidas, edificios: usar.reduce((a, e) => a + e.edificios, 0),
       ocultos: usar.reduce((a, e) => a + e.ocultos, 0),
       triangulos: usar.reduce((a, e) => a + e.triangulos, 0), msConstruccion: gastado, msFotograma: performance.now() - t0, pendientes,
-      totalConstruidas: this.totales.n, msTotal: Math.round(this.totales.ms), msMaxTesela: Math.round(this.totales.max)};
+      totalConstruidas: this.totales.n, msTotal: Math.round(this.totales.ms), msMaxTesela: Math.round(this.totales.max),
+      sobrePuente: this.sobrePuente};
     if (pendientes) {
       // Faltan teselas: otro fotograma, y el mapa sigue «sucio» para que nadie dé este por terminado (el render de vídeo
       // espera a 'idle').
       (this.map as unknown as {_sourcesDirty: boolean})._sourcesDirty = true;
       this.map.triggerRepaint();
     }
+  }
+
+  /** Sube cada edificio de la tesela al terreno (lo más bajo de su planta) o al tablero del puente que lo lleva. */
+  private desplazar(e: Entrada, clave: string) {
+    const map = this.map;
+    const n = 2 ** e.canon.z;
+    const {tam} = geoTesela(e.canon);
+    const sobre = puentesDe.get(map)?.datos.sobrePuente;
+    const relieve = hayTerreno(map);
+    const nb = e.refs.length / 4;
+    const d = new Float32Array(nb);
+    const merc = (x: number, y: number): [number, number] => [(e.canon.x + x / tam) / n, (e.canon.y + 1 - y / tam) / n];
+    for (let b = 0; b < nb; b++) {
+      const [x0, y0, x1, y1] = [e.refs[b * 4], e.refs[b * 4 + 1], e.refs[b * 4 + 2], e.refs[b * 4 + 3]];
+      const [cx, cy] = [(x0 + x1) / 2, (y0 + y1) / 2];
+      let z = 0;
+      if (relieve) {
+        z = Infinity;
+        for (const [x, y] of [[cx, cy], [x0, y0], [x1, y0], [x1, y1], [x0, y1]]) z = Math.min(z, elevacionMerc(map, ...merc(x, y)));
+      }
+      if (sobre) {
+        // Sobre un puente: al punto más bajo del tablero bajo su planta (no flota en las rampas de los estribos).
+        const zp = sobre(...merc(cx, cy));
+        if (zp !== null) {
+          z = zp;
+          for (const [x, y] of [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]) {
+            const zq = sobre(...merc(x, y));
+            if (zq !== null) z = Math.min(z, zq);
+          }
+          this.sobrePuente++;
+        }
+      }
+      d[b] = z;
+    }
+    const a = e.desp.array as Float32Array, h = e.haloDesp.array as Float32Array;
+    for (let i = 0; i < a.length; i++) a[i] = d[e.vEd[i]] / e.escala;
+    for (let i = 0; i < h.length; i++) h[i] = d[e.haloEd[i]];
+    e.desp.needsUpdate = true;
+    e.haloDesp.needsUpdate = true;
+    e.vDesp = clave;
   }
 
   /**
@@ -942,7 +1081,11 @@ class CapaEdificios implements CustomLayerInterface {
     const inv = total.clone().invert();
     const suelo: THREE.Vector3[] = [];
     const MAX = 6000;
-    const camSuelo = new THREE.Vector3(cam.x, cam.y, 0);
+    // Con relieve, el suelo de referencia es el del centro de la vista.
+    const relieve = hayTerreno(this.map);
+    const c0 = this.map.getCenter();
+    const z0s = relieve ? elevacion(this.map, c0.lng, c0.lat) : 0;
+    const camSuelo = new THREE.Vector3(cam.x, cam.y, z0s);
     for (const [x, y] of [[-1, -1], [1, -1], [1, 1], [-1, 1], [0, 1], [-1, 0], [1, 0]]) {
       const a = new THREE.Vector4(x, y, -1, 1).applyMatrix4(inv);
       const b = new THREE.Vector4(x, y, 1, 1).applyMatrix4(inv);
@@ -950,8 +1093,8 @@ class CapaEdificios implements CustomLayerInterface {
       const p1 = new THREE.Vector3(b.x / b.w, b.y / b.w, b.z / b.w);
       const d = p1.clone().sub(p0);
       let p: THREE.Vector3;
-      if (d.z < -1e-9 && p0.z > 0) {
-        p = p0.clone().addScaledVector(d, -p0.z / d.z);
+      if (d.z < -1e-9 && p0.z > z0s) {
+        p = p0.clone().addScaledVector(d, -(p0.z - z0s) / d.z);
       } else {
         const h = new THREE.Vector3(d.x, d.y, 0).normalize();
         p = camSuelo.clone().addScaledVector(h, MAX);
@@ -996,8 +1139,37 @@ class CapaEdificios implements CustomLayerInterface {
     for (const p of suelo) {
       ax = Math.min(ax, p.x); bx = Math.max(bx, p.x); ay = Math.min(ay, p.y); by = Math.max(by, p.y);
     }
-    this.planoSombra.position.set((ax + bx) / 2, (ay + by) / 2, 0.06);
-    this.planoSombra.scale.set(bx - ax + 200, by - ay + 200, 1);
+    if (relieve) {
+      // Sobre el relieve: una rejilla de 48 × 48 que sigue el terreno (6 cm por encima).
+      const N = 48;
+      const [gx0, gy0, gw, gh] = [ax - 100, ay - 100, bx - ax + 200, by - ay + 200];
+      if (!this.sueloRejilla) {
+        this.sueloRejilla = new THREE.PlaneGeometry(1, 1, N, N);
+        this.planoSombra.geometry = this.sueloRejilla;
+        this.veloSol.geometry = this.sueloRejilla;
+      }
+      const pos = this.sueloRejilla.getAttribute('position') as THREE.BufferAttribute;
+      const o = this.origen!;
+      for (let j = 0; j <= N; j++) {
+        for (let i = 0; i <= N; i++) {
+          const x = gx0 + (gw * i) / N, y = gy0 + gh * (1 - j / N);
+          const zz = elevacionMerc(this.map, o.mx + x * o.k, o.my - y * o.k) + 0.06;
+          pos.setXYZ(j * (N + 1) + i, x, y, zz);
+        }
+      }
+      pos.needsUpdate = true;
+      this.sueloRejilla.computeBoundingSphere();
+      this.planoSombra.position.set(0, 0, 0);
+      this.planoSombra.scale.set(1, 1, 1);
+    } else {
+      if (this.sueloRejilla) {
+        this.sueloRejilla.dispose();
+        this.sueloRejilla = null;
+        this.planoSombra.geometry = this.veloSol.geometry = new THREE.PlaneGeometry(1, 1);
+      }
+      this.planoSombra.position.set((ax + bx) / 2, (ay + by) / 2, 0.06);
+      this.planoSombra.scale.set(bx - ax + 200, by - ay + 200, 1);
+    }
     this.planoSombra.updateMatrixWorld();
     const kNiebla = this.map.getPitch() > 40 ? 1 : 0;
     const dMax = Math.max(...suelo.map((p) => p.distanceTo(cam)));
@@ -1017,7 +1189,7 @@ export const capaEdificios = (map: MapLibre) => porMapa.get(map) ?? null;
  * árboles (comparten el búfer de profundidad).
  */
 export const fijarEdificios3d = (map: MapLibre) => {
-  if (!config.activo || !map.getSource(FUENTE_CIUDAD) || map.getTerrain()) return;
+  if (!config.activo || !map.getSource(FUENTE_CIUDAD)) return;
   let capa = porMapa.get(map);
   if (!capa) {
     capa = new CapaEdificios();

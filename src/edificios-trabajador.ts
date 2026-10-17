@@ -8,7 +8,8 @@ self.onmessage = (e: MessageEvent<Peticion>) => {
   const {id, entrada} = e.data;
   try {
     const s = construirTesela(entrada);
-    const transferir = [s.pos, s.nor, s.col, s.u, s.alt, s.info, s.ao, s.idx, s.haloPos, s.haloCol, s.haloIdx].map((a) => a.buffer);
+    const transferir = [s.pos, s.nor, s.col, s.u, s.alt, s.info, s.ao, s.idx, s.haloPos, s.haloCol, s.haloIdx, s.vEd, s.haloEd, s.refs]
+      .map((a) => a.buffer);
     (self as unknown as Worker).postMessage({id, s}, transferir);
   } catch (err) {
     (self as unknown as Worker).postMessage({id, error: String(err)});

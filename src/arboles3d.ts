@@ -21,6 +21,7 @@ import {mergeGeometries, mergeVertices} from 'three/addons/utils/BufferGeometryU
 import {solCiudad} from './sol-ciudad';
 import {FUENTE_CIUDAD, PREFIJO_CIUDAD} from './ciudad3d';
 import {geoAlcorque} from './ciudad-vida-piezas';
+import {elevacion, hayTerreno, versionTerreno} from './terreno-ciudad';
 
 /** Cuánto arbolado lleva cada aspecto de ciudad (src/ciudad3d.ts): densidad en parques y en avenidas, y su verde. */
 export type ConfigArboles = {activo: boolean; noche: boolean; calles: number; parques: number; verdes: string[]; aspecto?: string};
@@ -247,7 +248,9 @@ class Rejilla {
   }
 }
 
-type Arbol = {x: number; y: number; r: number; h: number; tono: number; esp: Especie; calle: boolean; giro: number; sombra: number};
+type Arbol = {x: number; y: number; r: number; h: number; tono: number; esp: Especie; calle: boolean; giro: number; sombra: number;
+  /** Altura del suelo (relieve 3D; 0 sin él). */
+  z: number};
 
 class CapaArboles implements CustomLayerInterface {
   id = PREFIJO_CIUDAD + 'arboles';
@@ -446,7 +449,8 @@ class CapaArboles implements CustomLayerInterface {
     const poner = (x: number, y: number, esp: Especie, ra: number, rb: number, tono: number, calle: boolean) => {
       ocupado.add(celda(x, y));
       const t = TAMAÑO[esp];
-      arboles.push({x, y, r: t.r[0] + (t.r[1] - t.r[0]) * ra, h: t.h[0] + (t.h[1] - t.h[0]) * rb, tono, esp, calle, giro: tono * 6.283, sombra: 1});
+      arboles.push({x, y, r: t.r[0] + (t.r[1] - t.r[0]) * ra, h: t.h[0] + (t.h[1] - t.h[0]) * rb, tono, esp, calle, giro: tono * 6.283, sombra: 1,
+        z: 0});
     };
     // Parques: rejilla del mundo (anclada a la longitud/latitud, no al origen) con desplazamiento por celda.
     const o = this.origen;
@@ -514,8 +518,12 @@ class CapaArboles implements CustomLayerInterface {
         }
       }
     }
+    // Relieve 3D: cada árbol, al suelo (src/terreno-ciudad.ts).
+    if (hayTerreno(map)) for (const a of arboles) a.z = elevacion(map, o.lng + a.x / o.kx, o.lat + a.y / o.ky);
+    this.versionTerreno = versionTerreno(map);
     this.volcar(arboles);
   }
+  private versionTerreno = 0;
 
   /** Pasa los árboles a las mallas instanciadas. */
   private volcar(arboles: Arbol[]) {
@@ -558,27 +566,27 @@ class CapaArboles implements CustomLayerInterface {
       if (a.esp === 'palmera') {
         const fuste = a.h - 0.3;
         const incl = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(Math.cos(a.giro), Math.sin(a.giro), 0), 0.06 + a.tono * 0.08);
-        m.compose(v.set(a.x, a.y, 0), incl, e.set(3.2, 3.2, fuste));
+        m.compose(v.set(a.x, a.y, a.z), incl, e.set(3.2, 3.2, fuste));
         this.estipites.setMatrixAt(ne++, m);
         const off = new THREE.Vector3(0, 0, fuste).applyQuaternion(incl);
-        m.compose(v.set(a.x + off.x, a.y + off.y, off.z), q, e.set(rx, rx, rz));
+        m.compose(v.set(a.x + off.x, a.y + off.y, a.z + off.z), q, e.set(rx, rx, rz));
       } else {
         const fuste = a.esp === 'conifera' || a.esp === 'cipres' ? Math.min(3, a.h * 0.25) : zc - rz * 0.3;
         const grosor = (a.esp === 'platano' ? 2.2 : a.esp === 'pino' ? 1.9 : 1.6) * (0.8 + a.r * 0.08);
-        m.compose(v.set(a.x, a.y, 0), q, e.set(grosor, grosor, Math.max(1.5, fuste)));
+        m.compose(v.set(a.x, a.y, a.z), q, e.set(grosor, grosor, Math.max(1.5, fuste)));
         this.troncos.setMatrixAt(nt++, m);
-        m.compose(v.set(a.x, a.y, zc), q, e.set(rx * ex, rx * (2 - ex), rz));
+        m.compose(v.set(a.x, a.y, a.z + zc), q, e.set(rx * ex, rx * (2 - ex), rz));
       }
       malla.setMatrixAt(k, m);
       // Sombra de la copa, desplazada y alargada hacia donde cae, y la de contacto al pie.
       const d = zc * solCiudad.porAltura;
       const largo = rx * 2.1 + rz * 2 * solCiudad.porAltura * 0.9;
-      m.compose(v.set(a.x + dx * d, a.y + dy * d, 0.2), qSombra, e.set(rx * 2.2, largo, 1));
+      m.compose(v.set(a.x + dx * d, a.y + dy * d, a.z + 0.2), qSombra, e.set(rx * 2.2, largo, 1));
       this.sombras.setMatrixAt(ns++, m);
-      m.compose(v.set(a.x, a.y, 0.22), q, e.set(rx * 0.9, rx * 0.9, 1));
+      m.compose(v.set(a.x, a.y, a.z + 0.22), q, e.set(rx * 0.9, rx * 0.9, 1));
       this.sombras.setMatrixAt(ns++, m);
       if (a.calle) {
-        m.compose(v.set(a.x, a.y, 0.02), q, e.set(1, 1, 1));
+        m.compose(v.set(a.x, a.y, a.z + 0.02), q, e.set(1, 1, 1));
         this.alcorques.setMatrixAt(na++, m);
       }
     }
@@ -609,6 +617,8 @@ class CapaArboles implements CustomLayerInterface {
       if (Math.max(x0, cx - 3000) < z[0] - 1 || Math.max(y0, cy - 3000) < z[1] - 1 || Math.min(x1, cx + 3000) > z[2] + 1 ||
         Math.min(y1, cy + 3000) > z[3] + 1) this.sucio = true;
     }
+    // Llegan teselas del relieve: los árboles vuelven a su suelo.
+    if (hayTerreno(map) && versionTerreno(map) !== this.versionTerreno) this.sucio = true;
     if (!this.sucio) return;
     // Con todas las teselas ya cargadas se planta en este mismo fotograma (el vídeo espera a 'idle': así el fotograma
     // que se graba ya lleva sus árboles). Mientras cargan, como mucho cada 0,4 s, con un repintado de recogida.

@@ -56,6 +56,8 @@ export type OpcionesCiudad = {
    * se funden en RELEVO_EDIFICIOS y no se pintan por encima.
    */
   edificios3d?: boolean;
+  /** Puentes en volumen (src/ciudad-puentes.ts): las líneas de los puentes se funden en RELEVO_EDIFICIOS. */
+  puentes3d?: boolean;
 };
 
 type E = ExpressionSpecification;
@@ -482,34 +484,38 @@ export const capasCiudad3d = (o: OpcionesCiudad = {}): LayerSpecification[] => {
   // Puentes: tableros elevados. Primero su sombra sobre el agua (desplazada como la de algo a ~16 m), luego el canto
   // oscuro y el tablero claro, por encima de ríos, calles y vías.
   const puente: E = ['all', esLinea, esPuente];
-  capas.push({id: id('puentes-sombra'), type: 'line', source: fc, 'source-layer': 'transportation', minzoom: 12,
+  // Con los puentes en volumen, sus líneas se funden a escala de calle como las extrusiones.
+  const rp = relevo && Boolean(o.puentes3d);
+  const maxP = rp ? {maxzoom: RELEVO_EDIFICIOS[1]} : {};
+  const fP = (max: number) => fundidoRelevo(rp, 12, 13, max);
+  capas.push({id: id('puentes-sombra'), type: 'line', source: fc, 'source-layer': 'transportation', minzoom: 12, ...maxP,
     filter: ['all', puente, clase(...CALLES, 'rail', 'transit', 'path')],
     layout: {'line-cap': 'butt', 'line-join': 'round'},
     paint: {'line-color': c.sombra, 'line-width': anchoVia(1, 4), 'line-blur': metros(4),
       'line-translate': desplazamientoSombra(14), 'line-translate-anchor': 'map',
-      'line-opacity': fundido(12, 13, noche ? 0.5 : 0.42)}});
-  capas.push({id: id('puentes-canto'), type: 'line', source: fc, 'source-layer': 'transportation', minzoom: 12,
+      'line-opacity': fP(noche ? 0.5 : 0.42)}});
+  capas.push({id: id('puentes-canto'), type: 'line', source: fc, 'source-layer': 'transportation', minzoom: 12, ...maxP,
     filter: ['all', puente, clase(...CALLES, 'rail', 'transit', 'path')],
     layout: {'line-cap': 'butt', 'line-join': 'round'},
-    paint: {'line-color': c.bordeTablero, 'line-width': anchoVia(1, 6), 'line-opacity': fundido(12, 13)}});
-  capas.push({id: id('puentes-acera'), type: 'line', source: fc, 'source-layer': 'transportation', minzoom: 12,
+    paint: {'line-color': c.bordeTablero, 'line-width': anchoVia(1, 6), 'line-opacity': fP(1)}});
+  capas.push({id: id('puentes-acera'), type: 'line', source: fc, 'source-layer': 'transportation', minzoom: 12, ...maxP,
     filter: ['all', puente, clase(...CALLES, 'path')],
     layout: {'line-cap': 'butt', 'line-join': 'round'},
-    paint: {'line-color': c.acera, 'line-width': anchoVia(1, 4.5), 'line-opacity': fundido(12, 13)}});
-  capas.push({id: id('puentes'), type: 'line', source: fc, 'source-layer': 'transportation', minzoom: 12,
+    paint: {'line-color': c.acera, 'line-width': anchoVia(1, 4.5), 'line-opacity': fP(1)}});
+  capas.push({id: id('puentes'), type: 'line', source: fc, 'source-layer': 'transportation', minzoom: 12, ...maxP,
     filter: ['all', puente, clase(...CALLES)],
     layout: {'line-cap': 'butt', 'line-join': 'round'},
-    paint: {'line-color': mezcla(c.avenida, c.tablero, 0.4), 'line-width': anchoVia(1, 0), 'line-opacity': fundido(12, 13)}});
-  capas.push({id: id('puentes-tren'), type: 'line', source: fc, 'source-layer': 'transportation', minzoom: 12,
+    paint: {'line-color': mezcla(c.avenida, c.tablero, 0.4), 'line-width': anchoVia(1, 0), 'line-opacity': fP(1)}});
+  capas.push({id: id('puentes-tren'), type: 'line', source: fc, 'source-layer': 'transportation', minzoom: 12, ...maxP,
     filter: ['all', puente, clase('rail', 'transit')],
-    paint: {'line-color': noche ? '#4A4D55' : '#A39A90', 'line-width': metros(7), 'line-opacity': fundido(12, 13)}});
-  capas.push({id: id('puentes-carril'), type: 'line', source: fc, 'source-layer': 'transportation', minzoom: 14,
+    paint: {'line-color': noche ? '#4A4D55' : '#A39A90', 'line-width': metros(7), 'line-opacity': fP(1)}});
+  capas.push({id: id('puentes-carril'), type: 'line', source: fc, 'source-layer': 'transportation', minzoom: 14, ...maxP,
     filter: ['all', puente, clase('rail', 'transit')],
-    paint: {'line-color': c.via, 'line-width': metros(5), 'line-dasharray': [0.2, 1.2], 'line-opacity': fundido(14, 15)}});
+    paint: {'line-color': c.via, 'line-width': metros(5), 'line-dasharray': [0.2, 1.2], 'line-opacity': rp ? fundidoRelevo(true, 14, 15, 1) : fundido(14, 15)}});
   if (noche) {
-    capas.push({id: id('puentes-luces'), type: 'line', source: fc, 'source-layer': 'transportation', minzoom: 12,
+    capas.push({id: id('puentes-luces'), type: 'line', source: fc, 'source-layer': 'transportation', minzoom: 12, ...maxP,
       filter: ['all', puente, clase(...CALLES)],
-      paint: {'line-color': '#FFD08A', 'line-width': anchoVia(1.3), 'line-blur': anchoVia(0.8), 'line-opacity': 0.5}});
+      paint: {'line-color': '#FFD08A', 'line-width': anchoVia(1.3), 'line-blur': anchoVia(0.8), 'line-opacity': fP(0.5)}});
   }
 
   // Edificios, primero en el suelo: oclusión de contacto (una orla oscura y difusa al pie) y sombra proyectada. La

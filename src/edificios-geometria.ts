@@ -51,6 +51,11 @@ export type SalidaTesela = {
   ocultos: number;
   /** Cuántos edificios llevan cada cubierta (informe del banco de pruebas). */
   cubiertas: Record<string, number>;
+  /**
+   * Edificio de cada vértice (de la malla y del halo) y caja de cada edificio [x0, y0, x1, y1] en metros de la tesela:
+   * con ellos, src/ciudad-edificios3d.ts sube cada edificio al terreno o al tablero de un puente sin reconstruir nada.
+   */
+  vEd: Uint32Array; haloEd: Uint32Array; refs: Float32Array;
 };
 
 /** Clases de superficie (aInfo.x): el sombreador de src/ciudad-edificios3d.ts las pinta. */
@@ -402,6 +407,9 @@ class Malla {
   alt = new Buf(new Uint16Array(2 << 14), (n) => new Uint16Array(n));
   info = new Buf(new Uint8Array(4 << 14), (n) => new Uint8Array(n));
   ao = new Buf(new Uint8Array(1 << 14), (n) => new Uint8Array(n));
+  edB = new Buf(new Uint32Array(1 << 14), (n) => new Uint32Array(n));
+  /** Edificio al que pertenecen los vértices que se van poniendo. */
+  ed = 0;
   idxB = new Buf(new Uint32Array(6 << 14), (n) => new Uint32Array(n));
   nv = 0;
   cap = 1 << 14;
@@ -418,8 +426,9 @@ class Malla {
       const k = this.nv - this.cap + this.cap;
       this.pos.reservar(k * 3 - this.pos.n); this.nor.reservar(k * 3 - this.nor.n); this.col.reservar(k * 3 - this.col.n);
       this.u.reservar(k - this.u.n); this.alt.reservar(k * 2 - this.alt.n); this.info.reservar(k * 4 - this.info.n);
-      this.ao.reservar(k - this.ao.n);
-      this.cap = Math.min(this.pos.a.length / 3, this.u.a.length, this.alt.a.length / 2, this.info.a.length / 4, this.ao.a.length);
+      this.ao.reservar(k - this.ao.n); this.edB.reservar(k - this.edB.n);
+      this.cap = Math.min(this.pos.a.length / 3, this.u.a.length, this.alt.a.length / 2, this.info.a.length / 4, this.ao.a.length,
+        this.edB.a.length);
     }
     const p = this.pos.a, o = i * 3;
     const k = this.kPos;
@@ -434,8 +443,9 @@ class Malla {
     const f = this.info.a, q = i * 4;
     f[q] = this.clase; f[q + 1] = this.semilla; f[q + 2] = Math.min(255, Math.round(this.planta * 20)); f[q + 3] = Math.min(255, Math.round(this.vano * 20));
     this.ao.a[i] = Math.round(Math.min(1, Math.max(0, ao)) * 255);
+    this.edB.a[i] = this.ed;
     this.pos.n = this.nor.n = this.col.n = this.nv * 3;
-    this.u.n = this.ao.n = this.nv;
+    this.u.n = this.ao.n = this.edB.n = this.nv;
     this.alt.n = this.nv * 2;
     this.info.n = this.nv * 4;
     return i;
@@ -582,7 +592,7 @@ export const construirTesela = (ent: EntradaTesela): SalidaTesela => {
   // 0,1 m por unidad hasta teselas de 3,2 km (z13); más grandes, 0,25 m (cabe en int16).
   const escala = ent.tam > 3200 ? 0.25 : 0.1;
   const m = new Malla(1 / escala);
-  const halo = {pos: [] as number[], col: [] as number[], idx: [] as number[]};
+  const halo = {pos: [] as number[], col: [] as number[], idx: [] as number[], ed: [] as number[]};
   const tam = ent.tam;
   const borde = (p: P2) => p[0] < 0.02 || p[1] < 0.02 || p[0] > tam - 0.02 || p[1] > tam - 0.02;
   const enBorde = (a: P2, b: P2) =>
@@ -631,9 +641,17 @@ export const construirTesela = (ent: EntradaTesela): SalidaTesela => {
   const tapados = ent.detalle ? medianeras(eds, base) : [];
   const cubiertas: Record<string, number> = {};
 
+  const refs = new Float32Array(eds.length * 4);
   for (let e = 0; e < eds.length; e++) {
     const ed = eds[e];
     const sid = ed.id;
+    m.ed = e;
+    {
+      const ext = ed.anillos[0];
+      let [x0, y0, x1, y1] = [Infinity, Infinity, -Infinity, -Infinity];
+      for (const [x, y] of ext) [x0, y0, x1, y1] = [Math.min(x0, x), Math.min(y0, y), Math.max(x1, x), Math.max(y1, y)];
+      refs.set([x0, y0, x1, y1], e * 4);
+    }
     const H = ed.h, H0 = ed.h0;
     const s = (n: number) => hash(sid, n, 7177);
     const alto = H - H0;
@@ -864,6 +882,7 @@ export const construirTesela = (ent: EntradaTesela): SalidaTesela => {
           const al = Math.min(0.42, 0.22 + alto * 0.006);
           const i0 = halo.pos.length / 3;
           halo.pos.push(a[0], a[1], 0, b[0], b[1], 0, b[0] + nx * ancho, b[1] + ny * ancho, 0, a[0] + nx * ancho, a[1] + ny * ancho, 0);
+          halo.ed.push(e, e, e, e);
           const A8 = Math.round(al * 255);
           halo.col.push(18, 14, 10, A8, 18, 14, 10, A8, 18, 14, 10, 0, 18, 14, 10, 0);
           halo.idx.push(i0, i0 + 1, i0 + 2, i0, i0 + 2, i0 + 3);
@@ -875,6 +894,7 @@ export const construirTesela = (ent: EntradaTesela): SalidaTesela => {
             const nx2 = ey / Lc, ny2 = -ex / Lc;
             const j0 = halo.pos.length / 3;
             halo.pos.push(b[0], b[1], 0, b[0] + nx * ancho, b[1] + ny * ancho, 0, b[0] + nx2 * ancho, b[1] + ny2 * ancho, 0);
+            halo.ed.push(e, e, e);
             halo.col.push(18, 14, 10, A8, 18, 14, 10, 0, 18, 14, 10, 0);
             halo.idx.push(j0, j0 + 2, j0 + 1);
           }
@@ -1081,6 +1101,7 @@ export const construirTesela = (ent: EntradaTesela): SalidaTesela => {
     idx: m.idxB.fin(),
     haloPos: new Float32Array(halo.pos), haloCol: new Uint8Array(halo.col), haloIdx: new Uint32Array(halo.idx),
     edificios: eds.length, triangulos: (m.idxB.n + halo.idx.length) / 3, ms: performance.now() - t0, ocultos, cubiertas,
+    vEd: m.edB.fin(), haloEd: new Uint32Array(halo.ed), refs,
   };
 };
 
