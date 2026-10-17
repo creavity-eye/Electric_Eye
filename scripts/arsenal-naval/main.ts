@@ -115,9 +115,15 @@ if (vista === 'catalogo') {
   camara.position.set(3.4, 0.1, 1.05);
   objetivo = new THREE.Vector3(0.05, 0.05, 0.1);
 } else if (vista === 'arleigh-burke-iii') {
+  // Desde la amura de babor, a 3/4 y algo elevada.
   sitios = [{clave: 'arleigh-burke-iii', x: 0, y: 0, esc: 3.4, giro: -0.62}];
-  camara.position.set(1.7, -2.6, 1.0);
-  objetivo = new THREE.Vector3(0.1, 0.05, 0.12);
+  camara.position.set(3.3, -0.85, 1.35);
+  objetivo = new THREE.Vector3(0.1, -0.02, 0.14);
+} else if (vista === 'burke-perfil') {
+  // Perfil de babor, casi a ras: la silueta que tiene que leerse como un Burke.
+  sitios = [{clave: 'arleigh-burke-iii', x: 0, y: 0, esc: 3.4, giro: -0.62}];
+  camara.position.set(3.05, 4.3, 0.42);
+  objetivo = new THREE.Vector3(0, 0, 0.2);
 } else if (vista === 'juan-carlos-i') {
   sitios = [{clave: 'juan-carlos-i', x: 0, y: 0, esc: 3.3, giro: -0.4}];
   camara.position.set(2.3, -2.5, 0.8);

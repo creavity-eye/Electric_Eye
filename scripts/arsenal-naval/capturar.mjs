@@ -8,7 +8,7 @@ import {dirname, join} from 'node:path';
 
 const raiz = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const puerto = process.env.PUERTO ?? '5817';
-const vistas = process.argv.slice(2).length ? process.argv.slice(2) : ['catalogo', 'ford', 'arleigh-burke-iii', 'juan-carlos-i', 'submarinos'];
+const vistas = process.argv.slice(2).length ? process.argv.slice(2) : ['catalogo', 'ford', 'arleigh-burke-iii', 'burke-perfil', 'juan-carlos-i', 'submarinos'];
 const destino = (v) => v === 'catalogo' ? join(raiz, 'docs', 'img', 'arsenal-naval-paises.jpg')
   : v.startsWith('pieza:') ? join(process.env.PRUEBAS ?? join(raiz, '.tmp'), `${v.replaceAll(':', '-')}.jpg`)
   : join(raiz, 'docs', 'img', `arsenal-naval-paises-detalle-${v}.jpg`);

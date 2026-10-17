@@ -2157,88 +2157,112 @@ const popa = (g: THREE.Object3D, c: Casco, pais: string, yHangar: number, yProa:
 // ── Buques de superficie ──────────────────────────────────────────────────────────
 
 /**
- * Destructor Arleigh Burke Flight III (USA, DDG-125 Jack H. Lucas): 155,3 m × 20,1 m (US Navy). Lo que lo distingue
- * del Flight IIA: las cuatro caras cuadradas del AN/SPY-6(V)1 (≈4,3 m de lado), dos en las amuras de la
- * superestructura de proa y dos en las aletas de la de popa, y el mástil trípode nuevo, más corto y robusto. Cañón
- * Mk 45 Mod 4, 32 celdas Mk 41 a proa y 64 a popa, dos chimeneas, hangar doble y Phalanx a proa y en el hangar.
+ * Destructor Arleigh Burke Flight III (USA, DDG-125 Jack H. Lucas): 155,3 m × 20,1 m (US Navy). Silueta del Burke:
+ * manga ancha y castillo largo con el Mk 45 Mod 4 muy adelantado y las 32 celdas Mk 41 justo detrás; una sola
+ * superestructura de proa alta y maciza, de paredes inclinadas hacia dentro, con las CUATRO caras del radar en sus
+ * esquinas achaflanadas a 45° (dos a proa, dos a popa: en el Flight III, AN/SPY-6(V)1 de ≈4,3 m de lado, más grandes
+ * que las octogonales SPY-1D); el puente encima con la cristalera corrida y el mástil trípode inclinado a popa que
+ * sale de su techo. Dos chimeneas trapezoidales altas, caídas a popa, con la tapa ancha que oculta los escapes; 64
+ * celdas a popa, hangar doble más bajo que el bloque de proa y cubierta de vuelo. Alturas estimadas sobre fotos
+ * (±10 %); el mástil del Flight III es más robusto que el del IIA y su geometría exacta es aproximada.
  */
 const burke3 = (pais: string, numero: string) => {
   const g = new THREE.Group();
   const k = kit(pais);
   const e = k.e;
   const L = 155.3;
-  // Casco: proa muy lanzada y abierta (el abanico que se ve en todas las fotos de proa), arrufo marcado.
-  const c = casco(g, {eslora: L, manga: 20.1, francobordo: 7.4, arrufo: 3.8, lanzamiento: 10, proa: 0.46, popa: 0.1, espejo: 0.86,
-    llenado: 1.75, redondez: 1.05, ensanche: 0.86, abanico: 0.34, franja: 1.1, espuma: 0.7}, e);
-  amurada(g, c, k.sup2, 60, 0.9);
+  const M = 20.1;
+  // Casco: proa muy lanzada y abierta, arrufo marcado, manga ancha que llega casi a popa.
+  const c = casco(g, {eslora: L, manga: M, francobordo: 7.2, arrufo: 3.6, lanzamiento: 10, proa: 0.44, popa: 0.1, espejo: 0.88,
+    llenado: 1.8, redondez: 1.1, ensanche: 0.87, abanico: 0.32, franja: 1.1, espuma: 0.7}, e);
   escoben(g, c, 66, 7, 0.65);
   numeroCasco(g, c, numero, e, 59, 3.6);
-  for (const s of [-1, 1]) caja(g, k.sup2, 0.3, 7, 1.0, s * 2.8, 56.5, c.altura(56.5) - 0.1).rotation.z = s * 0.7;
-  canon(g, k.sup, 0, 49.5, c.altura(49.5), 3.4, 5.0, 2.0, 9.2, 0.14);
-  vls(g, 0, 40.5, c.altura(40.5) + 0.35, 4, 8, 1.45);
-  // Cubierta 01 corrida de punta a punta de la superestructura (una sola pieza, como en el Burke), con chaflanes.
-  const z1 = 7.3;
-  const h1 = 2.9;
-  caseta(g, k.sup, 16.8, 64, h1, 0, -1, z1, 0.35, 0.6, 0.25, 3.2);
-  const z2 = z1 + h1;
-  // Bloque de proa: amuras achaflanadas con las dos caras de proa del SPY-6 (≈4,3 m), frente inclinado hacia popa.
-  const fb = chaflan(16.2, 21.5, 4.4, 16.75);
-  const ft = chaflan(13.8, 19.4, 3.9, 16.0);
-  prisma(g, k.sup, fb, ft, 7.4, z2);
-  for (const i of [0, 6]) {
-    const {p, n} = caraPrisma(fb, ft, i, 7.4, z2, 0.5);
-    spy6(g, 4.3, p, n);
+  // Castillo: rompeolas en V, cañón adelantado y el VLS de proa justo detrás.
+  for (const s of [-1, 1]) caja(g, k.sup2, 0.3, 7, 1.0, s * 2.8, 57.5, c.altura(57.5) - 0.1).rotation.z = s * 0.7;
+  canon(g, k.sup, 0, 51.5, c.altura(51.5), 3.4, 5.0, 2.0, 9.2, 0.14);
+  vls(g, 0, 42, c.altura(42) + 0.35, 4, 8, 1.45);
+  // Superestructura de proa: un bloque macizo de y = 1 a 31, paredes que se recogen al subir y las esquinas
+  // achaflanadas a 45° donde van las cuatro caras del radar, casi de pie a techo.
+  const z0 = c.altura(16) - 0.3;
+  const H = 10.4;
+  const fb = chaflan(17.6, 30, 6.0, 16);
+  const ft = chaflan(14.2, 26.2, 4.8, 15.9);
+  prisma(g, k.sup, fb, ft, H, z0);
+  for (const i of [0, 6, 2, 4]) {
+    const {p, n} = caraPrisma(fb, ft, i, H, z0, 0.5);
+    panel(g, std('#B2B9BE', 0.55, 0.2), 6.2, 7.2, 0.25, p, n, 0.12);
+    spy6(g, 5.4, p, n);
   }
-  bloque(g, k.sup, 3.4, 2.8, 1.2, 0, 29.4, z2, 0.25);
-  ciws(g, k.sup, 0, 29.4, z2 + 1.2, 'phalanx');
-  // Puente: cristalera en la cara de proa y en las amuras, alerones y luces.
-  const zb = z2 + 7.4;
-  const pb = chaflan(12.6, 12.6, 2.6, 19.6);
-  const pt = chaflan(11.6, 11.2, 2.3, 19.0);
-  prisma(g, k.sup, pb, pt, 3.3, zb);
-  for (const [i, f, m] of [[7, 0.8, 4], [0, 0.75, 2], [6, 0.75, 2]] as const) {
-    const cp = caraPrisma(pb, pt, i, 3.3, zb, 0.6);
-    cristalera(g, cp.ancho * f, 1.25, cp.p, cp.n, m);
-  }
-  for (const s of [-1, 1]) caja(g, k.sup, 2.4, 2.8, 0.3, s * 7.4, 22, zb + 2.6);
-  lucesCostado(g, 8.4, 22, zb + 3.1);
+  // Puerta y portillos en los costados del bloque.
   for (const s of [-1, 1]) {
-    cilindro(g, k.sup, 0.9, 0.9, 1.0, s * 4.0, 15.2, zb + 3.3, 10);
-    cupula(g, k.blanco, 1.0, s * 4.0, 15.2, zb + 4.3, 12);
+    const {p, n} = caraPrisma(fb, ft, s > 0 ? 1 : 5, H, z0, 0.3);
+    puerta(g, 1.2, 2.1, p.clone().add(V(0, -4, 0)), n, e.sup);
   }
-  // Mástil trípode del Flight III, inclinado a popa, con el SPQ-9B, plataformas y la verga de antenas.
-  const zm = zb + 3.3;
-  const ym = 16.5;
-  for (const [ax, ay] of [[-2.8, ym + 2.2], [2.8, ym + 2.2], [0, ym - 3.6]] as const) barra(g, k.sup, V(ax, ay, zm), V(0, ym - 3.0, zm + 14), 0.26);
-  for (const [t, w] of [[0.38, 4.4], [0.68, 3.0]] as const) bloque(g, k.sup, w, w * 0.85, 0.3, 0, ym - 0.4 - t * 2.8, zm + t * 14, 0.08);
-  fina(caja(g, k.sup, 10.5, 0.3, 0.3, 0, ym - 2.4, zm + 11.6));
-  for (const s of [-1, 1]) fina(cilindro(g, k.metal, 0.06, 0.04, 2.2, s * 4.8, ym - 2.4, zm + 11.6, 4));
-  const spq = caja(g, k.oscuro, 2.6, 0.45, 1.1, 0, ym - 1.4, zm + 9.7);
+  // Phalanx de proa en su pedestal, delante del bloque.
+  bloque(g, k.sup, 3.6, 3.6, 2.6, 0, 33.6, c.altura(33.6), 0.3);
+  ciws(g, k.sup, 0, 33.6, c.altura(33.6) + 2.6, 'phalanx');
+  // Puente: casi tan ancho como el techo, cristalera corrida por la proa y las amuras, alerones que vuelan.
+  const zb = z0 + H;
+  const pb = chaflan(13.4, 15.6, 3.4, 21.0);
+  const pt = chaflan(12.6, 14.2, 3.0, 20.4);
+  prisma(g, k.sup, pb, pt, 3.4, zb);
+  for (const [i, f, m] of [[7, 0.92, 6], [0, 0.9, 3], [6, 0.9, 3], [1, 0.55, 3], [5, 0.55, 3]] as const) {
+    const cp = caraPrisma(pb, pt, i, 3.4, zb, 0.62);
+    cristalera(g, cp.ancho * f, 1.3, cp.p, cp.n, m);
+  }
+  bloque(g, k.sup, M - 1.6, 2.4, 0.3, 0, 24, zb + 2.8, 0.08);
+  lucesCostado(g, M / 2 - 1.2, 24, zb + 3.3);
+  // Techo del puente: directores de tiro y radomos.
+  for (const s of [-1, 1]) {
+    cilindro(g, k.sup, 0.8, 0.8, 0.9, s * 4.4, 15.4, zb + 3.4, 10);
+    cupula(g, k.blanco, 0.95, s * 4.4, 15.4, zb + 4.3, 12);
+  }
+  // Mástil trípode que sale del techo del puente y se inclina a popa: dos patas a proa, una a popa, plataformas,
+  // el SPQ-9B, dos vergas con sus antenas y el mastelero.
+  const zm = zb + 3.4;
+  const ym = 19;
+  const top = V(0, ym - 7.5, zm + 15);
+  for (const [ax, ay] of [[-3.0, ym + 1.5], [3.0, ym + 1.5], [0, ym - 4.2]] as const) barra(g, k.sup, V(ax, ay, zm), top, 0.3, 8);
+  const en = (t: number) => V(0, ym - 7.5 * t, zm + 15 * t);
+  for (const [t, w] of [[0.42, 4.6], [0.72, 3.2]] as const) {
+    const q = en(t);
+    bloque(g, k.sup, w, w * 0.8, 0.3, 0, q.y - 0.5, q.z, 0.08);
+  }
+  for (const [t, w] of [[0.62, 9], [0.86, 6.2]] as const) {
+    const q = en(t);
+    fina(caja(g, k.sup, w, 0.3, 0.3, 0, q.y, q.z));
+    for (const s of [-1, 1]) fina(cilindro(g, k.metal, 0.05, 0.04, 1.8, s * (w / 2 - 0.3), q.y, q.z, 4));
+  }
+  const q = en(0.48);
+  const spq = caja(g, k.oscuro, 2.6, 0.45, 1.1, 0, q.y + 1.2, q.z + 0.3);
   spq.rotation.z = 0.4;
-  esfera(g, k.blanco, 0.6, 0, ym - 3, zm + 14.4, 1, 1, 1, 10);
-  mastilFino(g, k.sup, 0, ym - 3, zm + 15, 5, 2.2);
-  // Chimenea de proa, botes y tubos lanzatorpedos en el combés de la 01.
-  chimenea(g, k, 5.6, 9.4, 9.4, 0, 0.5, z2, false, 1.8);
-  botes(g, k, c, -6, z2 + 0.6, 7);
-  // Bloque de popa: las dos caras de popa del SPY-6 en las aletas y la chimenea de popa encima.
-  const ab = chaflan(15.6, 21.5, 4.2, -21.6);
-  const at = chaflan(13.4, 19.6, 3.7, -21.0);
-  prisma(g, k.sup, ab, at, 6.6, z2);
-  for (const i of [2, 4]) {
-    const {p, n} = caraPrisma(ab, at, i, 6.6, z2, 0.5);
-    spy6(g, 4.3, p, n);
-  }
-  chimenea(g, k, 5.4, 9.0, 7.8, 0, -16.5, z2 + 6.6, false, 1.6);
-  for (const s of [-1, 1]) {
-    cilindro(g, k.sup, 0.7, 0.7, 0.8, s * 4.2, -26, z2 + 6.6, 10);
-    cupula(g, k.blanco, 0.8, s * 4.2, -26, z2 + 7.4, 10);
-  }
-  // Popa: 64 celdas, hangar doble con el Phalanx y la cubierta de vuelo.
-  vls(g, 0, -41.5, c.altura(-41.5) + 0.35, 8, 8, 1.45);
-  const zh = hangar(g, k, c, 17, -63.5, -48.4, 6, 2);
-  ciws(g, k.sup, 0, -51, zh, 'phalanx', Math.PI);
-  popa(g, c, pais, -63.5, 46, 2.4);
-  return normalizar(g, L, {naval: true, manga: 20.1 / 2 / L, proa: 0.5, popa: -0.5, metros: [L, 20.1, 48]});
+  esfera(g, k.blanco, 0.6, 0, top.y, top.z + 0.5, 1, 1, 1, 10);
+  mastilFino(g, k.sup, 0, top.y, top.z + 1.1, 5, 2.2);
+  // Combés: cubierta 01 baja entre las chimeneas, botes a las bandas.
+  caseta(g, k.sup, 13.6, 40, 2.7, 0, -15.5, c.altura(-15.5), 0.3, 0.3, 0.3, 2.4);
+  botes(g, k, c, -21, c.altura(-21) + 3.4, 7);
+  // Chimeneas: troncos trapezoidales altos, caídos a popa; tapa ancha que vuela y esconde los escapes.
+  const chimeneaBurke = (y: number, z: number, h: number) => {
+    const base = chaflan(5.8, 9.6, 1.2, y);
+    const caida = 2.4;
+    const techo = chaflan(4.5, 6.6, 0.9, y - caida);
+    prisma(g, k.sup, base, techo, h, z);
+    for (const i of [1, 5]) for (let j = 0; j < 4; j++) {
+      const cp = caraPrisma(base, techo, i, h, z, 0.18 + j * 0.09);
+      panel(g, std('#2E3134', 0.8, 0.15), cp.ancho * 0.55, 0.22, 0.06, cp.p, cp.n);
+    }
+    const zt = z + h;
+    prisma(g, k.sup, chaflan(5.6, 8.0, 1.1, y - caida), chaflan(5.4, 7.8, 1.0, y - caida), 0.55, zt);
+    prisma(g, std('#2A2C2E', 0.9, 0.05), chaflan(5.0, 7.2, 0.9, y - caida), chaflan(4.9, 7.1, 0.9, y - caida), 0.62, zt);
+  };
+  chimeneaBurke(-3, c.altura(-3) + 2.7, 10.5);
+  chimeneaBurke(-29, c.altura(-29) + 2.7, 9.4);
+  // Popa: 64 celdas, hangar doble más bajo con el Phalanx encima y la cubierta de vuelo.
+  vls(g, 0, -43, c.altura(-43) + 0.35, 8, 8, 1.45);
+  const zh = hangar(g, k, c, 16.6, -63.5, -50, 5.6, 2);
+  ciws(g, k.sup, 0, -52.5, zh, 'phalanx', Math.PI);
+  popa(g, c, pais, -63.5, 47, 2.4);
+  return normalizar(g, L, {naval: true, manga: M / 2 / L, proa: 0.5, popa: -0.5, metros: [L, M, 48]});
 };
 
 /**
