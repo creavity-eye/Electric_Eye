@@ -50,7 +50,7 @@ let config: ConfigVida = POR_DEFECTO;
 const vidas = new Set<Vida>();
 /** Cifras del último replantado y del último fotograma (banco de pruebas e informe de rendimiento). */
 export const estadoVida = {plantados: 0, msPlantar: 0, msFotograma: 0, teselas: 0, tramos: 0, coches: 0, aparcados: 0, autobuses: 0,
-  taxis: 0, cochesCerca: 0, terrazas: 0, farolas: 0, carriles: 0, semaforos: 0, conFundido: 0, conSemaforo: 0, puentes: 0, tiposPuente: '', edificiosCercaPuentes: 0, tiempos: {} as Record<string, number>, peatones: 0, barcos: 0, traviesas: 0, pretiles: 0, triSuelo: 0, triAgua: 0, triCalzada: 0};
+  taxis: 0, cochesCerca: 0, terrazas: 0, farolas: 0, carriles: 0, semaforos: 0, conFundido: 0, conSemaforo: 0, puentes: 0, tiposPuente: '', edificiosCercaPuentes: 0, tiempos: {} as Record<string, number>, peatones: 0, barcos: 0, traviesas: 0, pretiles: 0, triSuelo: 0, triAgua: 0, triCalzada: 0, enSombra: 0};
 /** Lo fija construirEstilo con la ciudad 3D (src/estilos.ts). */
 export const configurarVida = (c: Partial<ConfigVida>) => {
   config = {...POR_DEFECTO, ...c};
@@ -979,6 +979,9 @@ type Barco = {t: Tramo; u: number; dir: number; s0: number; v: number; lo: numbe
 type Peaton = {x: number; y: number; dx: number; dy: number; amp: number; v: number; fase: number; t?: Tramo; u?: number; lo?: number; hi?: number;
   ropa?: THREE.Color; piel?: THREE.Color; zPuente?: number};
 
+/** Lo que queda de la luz de un móvil a la sombra de un edificio: sin sol directo, la del cielo (azulada). */
+const TINTE_SOMBRA = new THREE.Color(0.5, 0.55, 0.68);
+const BLANCO = new THREE.Color(1, 1, 1);
 const MAX = {coches: 9000, taxis: 2500, buses: 260, farolas: 7000, peatones: 7000, traviesas: 60000, carriles: 24000, pretiles: 24000,
   barcos: 220, halos: 48000, sombras: 12000, haces: 9000, sombrillas: 4000, semaforos: 3000};
 
@@ -1037,16 +1040,21 @@ float bayerV(vec2 p) {
     geo.setAttribute('aAlfa', new THREE.InstancedBufferAttribute(new Float32Array(n).fill(1), 1));
     return new THREE.InstancedMesh(geo, this.lambertFundido(), n);
   };
+  /** Color por instancia desde el principio (blanco: el de la pieza), para poder sombrearla sin recompilar. */
+  private conColor(m: THREE.InstancedMesh) {
+    m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(m.instanceMatrix.count * 3).fill(1), 3);
+    return m;
+  }
   private coches = this.vehiculos(P.geoCoche(), MAX.coches);
   private taxis = this.vehiculos(P.geoTaxi(), MAX.taxis);
-  private buses = new THREE.InstancedMesh(P.geoAutobus('urbano'), this.lambert(), MAX.buses);
+  private buses = this.conColor(new THREE.InstancedMesh(P.geoAutobus('urbano'), this.lambert(), MAX.buses));
   // De lejos (más de ~320 m de la cámara), las mismas piezas en pocas cajas.
   private cochesLejos = this.vehiculos(P.geoCocheLejos(), MAX.coches);
   private taxisLejos = this.vehiculos(P.geoCocheLejos(), MAX.taxis);
   private postes = new THREE.InstancedMesh(P.geoSemaforo(), this.lambert(), MAX.semaforos);
   /** El foco encendido de cada semáforo (rojo, ámbar o verde según la fase del cruce). */
   private focos = new THREE.InstancedMesh(P.geoFoco(), new THREE.MeshBasicMaterial({color: '#FFFFFF', toneMapped: false}), MAX.semaforos);
-  private busesLejos = new THREE.InstancedMesh(P.geoAutobusLejos(), this.lambert(), MAX.buses);
+  private busesLejos = this.conColor(new THREE.InstancedMesh(P.geoAutobusLejos(), this.lambert(), MAX.buses));
   private farolas = new THREE.InstancedMesh(P.geoFarola(false), this.lambert(), MAX.farolas);
   private luminarias = new THREE.InstancedMesh(P.geoLuminaria(), new THREE.MeshBasicMaterial({color: '#B9B6AE', vertexColors: true}), MAX.farolas);
   private cuerpos = new THREE.InstancedMesh(P.geoPeaton(), this.lambert(), MAX.peatones);
@@ -1070,6 +1078,13 @@ float bayerV(vec2 p) {
   private cielo = new THREE.HemisphereLight('#EEF3FF', '#6B604F', 1.3);
   private grupoVida = new THREE.Group();
   private alturas: THREE.DataTexture | null = null;
+  /**
+   * Alturas de todos los edificios de la zona (m, una celda de ~3 m), para la sombra de los edificios sobre coches,
+   * autobuses y peatones: si al ir hacia el sol algún edificio pasa por encima del rayo, el móvil va en sombra (como las
+   * copas de los árboles, src/arboles3d.ts). Las mallas de la vida no reciben el mapa de sombras de la capa de los
+   * edificios (otra escena); este trazado sobre la rejilla cuesta unas decenas de lecturas por móvil.
+   */
+  private sombraEdif: {h: Uint8Array; x0: number; y0: number; esc: number; n: number} | null = null;
   private paris = false;
   private nuevaYork = false;
   private versionTerreno = -1;
@@ -1799,6 +1814,30 @@ float bayerV(vec2 p) {
     const cv = document.createElement('canvas');
     cv.width = cv.height = N;
     const g = cv.getContext('2d', {willReadFrequently: true})!;
+    // Primero, todos los edificios (la sombra sobre los móviles); luego, sobre el mismo lienzo, solo los reflejables.
+    const pintar = (lista: Edificio[], color: (e: Edificio) => string) => {
+      for (const e of lista) {
+        g.fillStyle = color(e);
+        g.beginPath();
+        for (const r of e.anillos) {
+          for (let k = 0; k < r.length; k += 2) {
+            const [x, y] = local(o, r[k], r[k + 1]);
+            const px = (x - x0) * esc, py = (y - y0) * esc;
+            if (k === 0) g.moveTo(px, py);
+            else g.lineTo(px, py);
+          }
+          g.closePath();
+        }
+        g.fill('evenodd');
+      }
+    };
+    g.fillStyle = '#000';
+    g.fillRect(0, 0, N, N);
+    pintar(teselas.flatMap((t) => t.edificios).sort((a, b) => a.h - b.h), (e) => `rgb(${Math.min(255, Math.round(e.h))},0,0)`);
+    const todos = g.getImageData(0, 0, N, N).data;
+    const hs = new Uint8Array(N * N);
+    for (let i = 0; i < N * N; i++) hs[i] = todos[i * 4];
+    this.sombraEdif = {h: hs, x0, y0, esc, n: N};
     g.fillStyle = '#000';
     g.fillRect(0, 0, N, N);
     // Solo cuentan los edificios que se pueden reflejar: a menos de ~160 m del agua (celdas de 80 m marcadas).
@@ -1819,20 +1858,7 @@ float bayerV(vec2 p) {
       const [x, y] = local(o, e.anillos[0][0], e.anillos[0][1]);
       return cerca.has(Math.floor(x / C) * 100003 + Math.floor(y / C));
     }).sort((a, b) => a.h - b.h);
-    for (const e of orden) {
-      g.fillStyle = `rgb(${Math.min(255, Math.round(e.h))},${Math.round(e.tono * 255)},0)`;
-      g.beginPath();
-      for (const r of e.anillos) {
-        for (let k = 0; k < r.length; k += 2) {
-          const [x, y] = local(o, r[k], r[k + 1]);
-          const px = (x - x0) * esc, py = (y - y0) * esc;
-          if (k === 0) g.moveTo(px, py);
-          else g.lineTo(px, py);
-        }
-        g.closePath();
-      }
-      g.fill('evenodd');
-    }
+    pintar(orden, (e) => `rgb(${Math.min(255, Math.round(e.h))},${Math.round(e.tono * 255)},0)`);
     const datos = g.getImageData(0, 0, N, N);
     if (config.noche && luces.length) {
       const cl = document.createElement('canvas');
@@ -2230,6 +2256,24 @@ float bayerV(vec2 p) {
     const p = [0, 0, 0, 0];
     const sombraAz = ((solCiudad.azimut + 180) * Math.PI) / 180;
     const [sdx, sdy] = [Math.sin(sombraAz) * 0.35, Math.cos(sombraAz) * 0.35];
+    // Sombra de los edificios sobre los móviles: del techo del móvil hacia el sol, por la rejilla de alturas (pasos de
+    // 3 m hasta 90 m); el rayo sube 1/porAltura m por metro. De noche no hay sol.
+    const se = config.noche ? null : this.sombraEdif;
+    const [solX, solY] = [-Math.sin(sombraAz), -Math.cos(sombraAz)];
+    const subida = 1 / solCiudad.porAltura;
+    const enSombra = (x: number, y: number, z: number, alto: number) => {
+      if (!se) return false;
+      for (let d = 2; d < 90; d += 3) {
+        const bx = x + solX * d, by = y + solY * d;
+        const px = Math.floor((bx - se.x0) * se.esc), py = Math.floor((by - se.y0) * se.esc);
+        if (px < 0 || py < 0 || px >= se.n || py >= se.n) return false;
+        const h = se.h[py * se.n + px];
+        if (h && h + this.terreno.en(bx, by) > z + alto + d * subida) return true;
+      }
+      return false;
+    };
+    const somb = new THREE.Color();
+    let nSombra = 0;
     let [nc, nt, nb, ns, nh, nhz] = [0, 0, 0, 0, this.nHalosFijos, 0];
     let [lc, lt, lb] = [0, 0, 0];
     const noche = config.noche;
@@ -2261,6 +2305,10 @@ float bayerV(vec2 p) {
       if (pend) q.multiply(qPend.setFromAxisAngle(ejeX, Math.atan(pend)));
       m.compose(v.set(x, y, z), q, e.set(1, 1, 1));
       const largoV = tipo === 2 ? 12 : 4.7;
+      const tapado = enSombra(x, y, z, tipo === 2 ? 3 : 1.4);
+      if (tapado) nSombra++;
+      if (tapado) color = somb.copy(color).multiply(TINTE_SOMBRA);
+      const colorBus = tapado ? TINTE_SOMBRA : BLANCO;
       if (d > CERCA) {
         if (tipo === 0 && lc < MAX.coches) {
           this.cochesLejos.setColorAt(lc, color);
@@ -2270,7 +2318,10 @@ float bayerV(vec2 p) {
           this.taxisLejos.setColorAt(lt, color);
           alfaTL[lt] = alfa;
           this.taxisLejos.setMatrixAt(lt++, m);
-        } else if (tipo === 2 && lb < MAX.buses) this.busesLejos.setMatrixAt(lb++, m);
+        } else if (tipo === 2 && lb < MAX.buses) {
+          this.busesLejos.setColorAt(lb, colorBus);
+          this.busesLejos.setMatrixAt(lb++, m);
+        }
         else return;
       } else if (tipo === 0 && nc < MAX.coches) {
         this.coches.setColorAt(nc, color);
@@ -2280,7 +2331,10 @@ float bayerV(vec2 p) {
         this.taxis.setColorAt(nt, color);
         alfaT[nt] = alfa;
         this.taxis.setMatrixAt(nt++, m);
-      } else if (tipo === 2 && nb < MAX.buses) this.buses.setMatrixAt(nb++, m);
+      } else if (tipo === 2 && nb < MAX.buses) {
+        this.buses.setColorAt(nb, colorBus);
+        this.buses.setMatrixAt(nb++, m);
+      }
       else return;
       if (alfa > 0.5) sombra(x, y, ang, tipo === 2 ? 3.3 : 2.5, largoV + 0.9, z);
       if (noche && enMarcha && alfa > 0.5) {
@@ -2429,8 +2483,9 @@ float bayerV(vec2 p) {
       this.cuerpos.setMatrixAt(np, m);
       this.cabezas.setMatrixAt(np, m);
       if (pe.ropa && pe.piel) {
-        this.cuerpos.setColorAt(np, pe.ropa);
-        this.cabezas.setColorAt(np, pe.piel);
+        const tapado = enSombra(x, y, zp, 1.6);
+        this.cuerpos.setColorAt(np, tapado ? somb.copy(pe.ropa).multiply(TINTE_SOMBRA) : pe.ropa);
+        this.cabezas.setColorAt(np, tapado ? somb.copy(pe.piel).multiply(TINTE_SOMBRA) : pe.piel);
       }
       np++;
     }
@@ -2447,7 +2502,7 @@ float bayerV(vec2 p) {
     this.cochesLejos.count = lc;
     this.taxisLejos.count = lt;
     this.busesLejos.count = lb;
-    for (const x of [this.coches, this.taxis, this.cochesLejos, this.taxisLejos, this.cuerpos, this.cabezas]) {
+    for (const x of [this.coches, this.taxis, this.buses, this.cochesLejos, this.taxisLejos, this.busesLejos, this.cuerpos, this.cabezas]) {
       if (x.instanceColor) x.instanceColor.needsUpdate = true;
     }
     for (const x of [this.coches, this.taxis, this.cochesLejos, this.taxisLejos]) x.geometry.getAttribute('aAlfa').needsUpdate = true;
@@ -2457,7 +2512,7 @@ float bayerV(vec2 p) {
     g.setDrawRange(0, nh);
     for (const k of ['position', 'aColor', 'aTam']) (g.getAttribute(k) as THREE.BufferAttribute).needsUpdate = true;
     this.halos.visible = noche && nh > 0;
-    Object.assign(estadoVida, {msFotograma: +(performance.now() - t0).toFixed(2), coches: nc + lc, taxis: nt + lt, autobuses: nb + lb,
+    Object.assign(estadoVida, {msFotograma: +(performance.now() - t0).toFixed(2), enSombra: nSombra, coches: nc + lc, taxis: nt + lt, autobuses: nb + lb,
       cochesCerca: nc + nt + nb});
   }
 }
