@@ -25,7 +25,7 @@ const FAMILIAS = [
   ['Submarinos', ['3d-detalle-submarino.jpg'], 'Submarinos nucleares y convencionales.'],
   ['Lanzadores de misiles', ['arsenal-misiles-detalle-hwasong.jpg'], 'Lanzadores móviles (TEL) de misiles balísticos y cohetes.'],
   ['Misiles', ['piezas-basicas-misiles.jpg'], 'Misiles balísticos, de crucero e hipersónicos; vuelan por su ruta orientados al rumbo.'],
-  ['Defensa antiaérea', ['arsenal-misiles-detalle-patriot.jpg', 'arsenal-aereo-detalle-rusia.jpg', 'cupula-de-hierro.jpg'], 'Lanzadores y radares de defensa antiaérea y antimisil.'],
+  ['Defensa antiaérea', ['arsenal-misiles-detalle-patriot.jpg', 'arsenal-aereo-detalle-defensa.jpg', 'cupula-de-hierro.jpg'], 'Lanzadores y radares de defensa antiaérea y antimisil.'],
   ['Genéricas (color del bando)', ['catalogo-3d.jpg'], 'Piezas de siempre, pintadas con el color del bando; ceden ante una pieza de país con el mismo nombre.'],
   ['Barcos mercantes', ['3d-detalle-petrolero.jpg'], 'Petroleros, portacontenedores y graneleros del tráfico marítimo.'],
   ['Energía e infraestructura', ['civil-energia.jpg'], 'Centrales, renovables, petróleo y gas, redes y puentes.'],

@@ -12,6 +12,7 @@ const porDefecto = {
   'arsenal-aereo': 'vista=hoja&w=2400&h=1500',
   'arsenal-aereo-detalle-apache': 'vista=paises&clave=ah-64e&paises=USA,ISR,JPN,EGY,GBR,SAU',
   'arsenal-aereo-detalle-rusia': 'vista=grupo&claves=ka-52,mi-28nm,pantsir-s1,tor-m2',
+  'arsenal-aereo-detalle-defensa': 'vista=grupo&claves=tor-m2,buk-m2,pantsir-s1,akash,nasams,iris-t-slm,samp-t,km-sam,davids-sling,bavar-373,khordad-15,sky-bow-3,hq-22&w=2400&h=1500',
   'arsenal-aereo-detalle-drones': 'vista=grupo&claves=bayraktar-tb2,akinci,heron-tp,wing-loong-2',
 };
 const args = process.argv.slice(2);
