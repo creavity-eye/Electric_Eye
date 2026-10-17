@@ -1590,3 +1590,13 @@ export const ARMAS_AVIONES_OCCIDENTE: Record<string, Arma> = {
   'e-7': arma({nombre: 'E-7 Wedgetail (alerta temprana)', tipo: 'avion', origen: 'USA', paises: ['AUS', 'KOR', 'TUR', 'GBR'],
     metros: [33.6, 35.8, 12.5]}, e7),
 };
+
+/**
+ * Herramientas de este módulo para src/armas-paises-huecos.ts: fuselajes por secciones, superficies NACA, cabinas,
+ * toberas, góndolas, pintura e insignias por país, y `arma` (materiales nuevos por pieza y escala por los metros).
+ */
+export const KIT_AVIONES = {arma, pintura, esquema, ESQUEMAS, fuselaje, toma, superficie, derivaSecs, cabina, tobera, misil, lucesPunta, barra,
+  insignias, normalizar, ventanasArco, ventanillas, gondola, std, poner, memo, conAO, acabar, geoSecciones, seccionEn, boca, cristal, luz,
+  pintado, bocaToma, calcar, matCalco, texInsignia, lienzo};
+export type SecAvion = Sec;
+export type SecAlaAvion = SecAla;
