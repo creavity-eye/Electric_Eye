@@ -74,7 +74,7 @@ const zmax = Math.max(...teselas.map((t) => t.zxy[0]));
 const usadas = teselas.filter((t) => t.zxy[0] === zmax);
 
 // ── Protomaps → OpenMapTiles ────────────────────────────────────────────────────────
-const salida = {building: [], transportation: [], water: [], waterway: [], landcover: [], landuse: [], park: []};
+const salida = {building: [], transportation: [], water: [], waterway: [], landcover: [], landuse: [], park: [], poi: []};
 const CLASE_VIA = {motorway: 'motorway', trunk: 'trunk', primary: 'primary', secondary: 'secondary', tertiary: 'tertiary',
   residential: 'minor', unclassified: 'minor', living_street: 'minor', road: 'minor', service: 'service', track: 'track',
   pedestrian: 'path', footway: 'path', path: 'path', cycleway: 'path', steps: 'path', bridleway: 'path', busway: 'busway'};
@@ -115,7 +115,13 @@ for (const t of usadas) {
         cuenta[capaOmt] = (cuenta[capaOmt] ?? 0) + 1;
       };
       const poligonal = /Polygon/.test(g.geometry.type);
-      if (nombre === 'buildings' && poligonal) {
+      if (nombre === 'pois' && g.geometry.type === 'Point') {
+        // Puntos de interés (capa poi de OpenMapTiles: class restaurant, cafe, bar, fast_food, bus, shop…). Solo los de
+        // dentro de la tesela (el borde de más los repetiría).
+        const [lo, la] = g.geometry.coordinates;
+        const POI = {bus_stop: 'bus', pub: 'bar', clothes: 'shop', shoes: 'shop', jewelry: 'shop', convenience: 'shop', bakery: 'bakery'};
+        if (lo >= lon(x) && lo < lon(x + 1) && la <= lat(y) && la > lat(y + 1)) pon('poi', {class: POI[kind] ?? kind, subclass: kind});
+      } else if (nombre === 'buildings' && poligonal) {
         pon('building', {render_height: Number(pr.height ?? 0) || 8, render_min_height: Number(pr.min_height ?? 0)});
       } else if (nombre === 'roads') {
         const base = String(detalle ?? '').replace(/_link$/, '');

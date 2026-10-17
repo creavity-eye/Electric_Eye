@@ -21,6 +21,7 @@ import {OPCIONES_DE_ESTILO, OPCIONES_POR_DEFECTO, type OpcionesEstilo} from '../
 import {FUENTE_CIUDAD, prepararCiudad3d} from '../../src/ciudad3d';
 import {fijarHitos, HITOS, registrarMonumentos} from '../../src/hitos3d';
 import {fijarArboles} from '../../src/arboles3d';
+import {depurarCamara, depurarVida, estadoVida, fijarVida} from '../../src/ciudad-vida3d';
 import {registrarImagenes} from '../../src/capas';
 import {componerMapa} from '../../src/overlay';
 import {generarParis} from './paris';
@@ -206,6 +207,19 @@ if (ciudad === 'florencia') {
   Object.assign(capas, (await r.json()).capas);
 }
 edificios ||= capas.building.length;
+// París sintético: cafés, restaurantes y tiendas en la esquina de uno de cada ~18 inmuebles (capa poi de OpenMapTiles), para
+// las terrazas y la gente de la acera (src/ciudad-vida3d.ts). Las teselas reales los traen de OSM.
+if (ciudad === 'paris' && !capas.poi) {
+  capas.poi = [];
+  const clases = ['cafe', 'restaurant', 'cafe', 'shop', 'bakery', 'bar', 'shop'];
+  capas.building.forEach((f, i) => {
+    const r = ((i * 2654435761) >>> 0) / 4294967296;
+    if (r > 0.055 || f.geometry.type !== 'Polygon') return;
+    const [lon, lat] = (f.geometry as GeoJSON.Polygon).coordinates[0][0];
+    capas.poi.push({type: 'Feature', id: 900000 + i, properties: {class: clases[Math.floor(r * 1000) % clases.length]},
+      geometry: {type: 'Point', coordinates: [lon, lat]}});
+  });
+}
 
 // ── Teselas MVT (esquema OpenMapTiles) ──────────────────────────────────────────────
 const indices = Object.fromEntries(Object.entries(capas).map(([k, fs]) =>
@@ -215,7 +229,22 @@ maplibregl.addProtocol('sintetico', async (params) => {
   const teselas: Record<string, NonNullable<ReturnType<GeoJSONVT['getTile']>>> = {};
   for (const [k, ix] of Object.entries(indices)) {
     const t = ix.getTile(z, x, y);
-    if (t) teselas[k] = t;
+    if (t?.features.length) teselas[k] = t;
+    else if (z > 14 && k === 'poi') {
+      // geojson-vt no baja los puntos de su maxZoom (14): se sacan de la tesela z14 y se pasan a la escala de esta.
+      const d = 2 ** (z - 14);
+      const madre = ix.getTile(14, Math.floor(x / d), Math.floor(y / d));
+      if (!madre) continue;
+      const [ox, oy] = [(x % d) * (4096 / d), (y % d) * (4096 / d)];
+      const features = madre.features.filter((f) => f.type === 1).map((f) => ({...f,
+        geometry: (f.geometry as unknown as number[][]).map(([px, py]) => [Math.round((px - ox) * d), Math.round((py - oy) * d)])}))
+        .filter((f) => f.geometry.every(([px, py]) => px >= -64 && py >= -64 && px <= 4160 && py <= 4160));
+      if (features.length) teselas[k] = {...madre, features} as never;
+      if (!(window as unknown as {nlog?: number}).nlog) {
+        (window as unknown as {nlog?: number}).nlog = 1;
+        console.warn('[poi]', z, madre.features.length, features.length, JSON.stringify(madre.features[0]).slice(0, 200));
+      }
+    }
   }
   const datos = fromGeojsonVt(teselas as never, {version: 2, extent: 4096});
   return {data: datos.buffer.slice(datos.byteOffset, datos.byteOffset + datos.byteLength) as ArrayBuffer};
@@ -263,12 +292,17 @@ const camaras: Record<string, {center: [number, number]; zoom: number; pitch: nu
   // Florencia: el Duomo, el Arno y el Ponte Vecchio con el mismo zoom, rumbo e inclinación.
   florencia: {center: [11.2545, 43.7705], zoom: 15, pitch: 60, bearing: -20},
   'florencia-cerca': {center: [11.2540, 43.7695], zoom: 16.4, pitch: 62, bearing: 20},
+  // Vida de calle (src/ciudad-vida3d.ts): un cruce y el Sena de cerca, y el Arno en el Ponte Vecchio.
+  'vida-cerca': {center: [2.2912, 48.8562], zoom: 16.5, pitch: 60, bearing: 35},
+  'vida-florencia': {center: [11.2530, 43.7683], zoom: 16.5, pitch: 60, bearing: -30},
+  'vida-calle': {center: [2.2905, 48.8545], zoom: 17.8, pitch: 62, bearing: 35},
 };
 const vistaPorDefecto = ciudad === 'paris' ? 'usuario' : ciudad === 'florencia' ? 'florencia' : 'dia';
 // Aspecto (paleta regional) como lo pondría el catálogo: París, Florencia mediterránea, Nueva York norteamericana.
 const ASPECTO_BANCO: Record<string, string> = {paris: 'paris', florencia: 'mediterranea', 'nueva-york': 'norteamerica'};
 const opciones: OpcionesEstilo = {...OPCIONES_POR_DEFECTO, ...OPCIONES_DE_ESTILO.atlas, ciudad3d: true, ciudadNoche: noche,
-  ciudadAspecto: q.get('aspecto') ?? ASPECTO_BANCO[ciudad], ...(q.get('arboles') === '0' ? {arboles3d: false} : {})};
+  ciudadAspecto: q.get('aspecto') ?? ASPECTO_BANCO[ciudad], ...(q.get('arboles') === '0' ? {arboles3d: false} : {}),
+  ...(q.get('vida') === '0' ? {vida3d: false} : {})};
 const estilo = await construirEstilo('atlas', opciones);
 estilo.sources[FUENTE_CIUDAD] = {type: 'vector', tiles: ['sintetico://{z}/{x}/{y}'], minzoom: 0, maxzoom: 14,
   attribution: '© OpenStreetMap contributors (datos sintéticos de prueba)'};
@@ -278,10 +312,14 @@ const map = new maplibregl.Map({
 });
 map.setVerticalFieldOfView(CAMPO_VERTICAL);
 window.mapa = map; // para depurar desde la consola
+(window as unknown as {depurarCamara: () => unknown}).depurarCamara = () => depurarCamara(map);
 registrarImagenes(map); // las del editor (punto de ciudad…): comprueba que conviven con las fachadas de noche
 prepararCiudad3d(map);
+/** Tiempo del vídeo (s) para la vida de la ciudad: ?t=12.5 (por defecto 0). */
+const tiempo = Number(q.get('t') ?? 0);
 map.on('styledata', () => {
   fijarArboles(map);
+  fijarVida(map, tiempo);
   fijarHitos(map);
 });
 map.on('error', (e) => console.warn('[banco]', e.error?.message ?? e));
@@ -310,6 +348,7 @@ const ponerOptica = () => {
 
 map.once('idle', () => {
   fijarArboles(map);
+  fijarVida(map, tiempo);
   fijarHitos(map);
   map.triggerRepaint();
   map.once('idle', () => {
@@ -328,6 +367,8 @@ map.once('idle', () => {
         return Math.hypot((lon - LON_ESB) * KM_LON, (lat - LAT_ESB) * KM_LAT) < 50;
       }).length,
       hide3dVisibles: map.queryRenderedFeatures({layers: ['ee-ciudad-edificios']}).filter((f) => f.properties.hide_3d).length,
+      vida: {...estadoVida},
+      teselasVida: q.get('depurar') ? depurarVida(map) : undefined,
     };
     if (optica) ponerOptica();
     window.listo = true;

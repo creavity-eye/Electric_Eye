@@ -10,6 +10,7 @@ import {ALTO_REFERENCIA, anchoReferencia} from './camara';
 import {integrarCiudad, type ParamsCiudad} from './ciudad2d';
 import {arbolesDeAspecto, capasCiudad3d, FUENTE_CIUDAD, fuenteCiudad, luzCiudad} from './ciudad3d';
 import {configurarArboles} from './arboles3d';
+import {configurarVida} from './ciudad-vida3d';
 import {prepararHitos} from './hitos3d';
 
 // ── Fuentes externas (gratuitas, sin clave). Cada una con su atribución. ──────────
@@ -1031,10 +1032,14 @@ export const construirEstilo = async (id: EstiloId, o: OpcionesEstilo, preset?: 
     const ocultas = await prepararHitos({hitos3d: o.hitos3d, hitosFuera: o.hitosFuera, noche: nocheCiudad});
     capasCiudad = capasCiudad3d({tierra: c.tierra, agua: c.lago, noche: nocheCiudad, ocultas, aspecto: o.ciudadAspecto});
     // Árboles de parques y avenidas (src/arboles3d.ts), con la densidad y los verdes del aspecto de la ciudad.
-    configurarArboles({activo: o.arboles3d !== false, noche: nocheCiudad, ...arbolesDeAspecto(o.ciudadAspecto)});
+    configurarArboles({activo: o.arboles3d !== false, noche: nocheCiudad, aspecto: o.ciudadAspecto, ...arbolesDeAspecto(o.ciudadAspecto)});
+    // Vida de calle y suelo a escala de calle (src/ciudad-vida3d.ts): tráfico, calzada, agua, peatones…
+    configurarVida({activo: o.vida3d !== false, noche: nocheCiudad, aspecto: o.ciudadAspecto ?? 'europa', tierra: c.tierra, agua: c.lago,
+      trafico: true, movimiento: true, peatones: true});
   } else {
     await prepararHitos({hitos3d: false});
     configurarArboles({activo: false});
+    configurarVida({activo: false});
   }
 
   const capas = [

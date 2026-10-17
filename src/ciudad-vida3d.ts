@@ -1,0 +1,2185 @@
+// Vida de calle y suelo de la ciudad 3D (src/ciudad3d.ts), solo a escala de calle (≥ z14,5–15): lo que hace que una
+// maqueta parezca una ciudad viva y no cajas sobre un fondo liso. Cuatro capas Three.js (custom layers de MapLibre) que
+// comparten datos y un solo WebGLRenderer, intercaladas entre las capas nativas de la ciudad:
+//   · suelo  (sobre los usos del suelo y los parques): tono y textura por landuse/landcover (residencial con jardines,
+//     comercial, industrial con losas, césped segado, bosque, cultivos, arena, humedal), plazas enlosadas y un fondo
+//     moteado que nunca deja el suelo liso alrededor de la ciudad;
+//   · agua   (sobre el agua): reflejo del cielo con fresnel y de los edificios de verdad (trazado de rayos sobre un mapa de
+//     alturas de los edificios), ondas animadas deterministas, destellos del sol y, de noche, las ventanas y las farolas
+//     reflejadas en estelas;
+//   · calzada (sobre las calles): asfalto con grano, rodadas y parches, marcas de carril por clase de vía, pasos de cebra
+//     y líneas de detención en los cruces (calculados en las intersecciones del grafo de calles) y, de noche, la luz de
+//     las farolas en el suelo;
+//   · vida   (encima de los edificios y los árboles, con su profundidad): coches, taxis y autobuses del kit urbano por
+//     carril y sentido, aparcados en las calles con sitio, farolas, traviesas y carriles, pretiles de los muelles, barcos
+//     (bateaux-mouches, péniches, lanchas) con su estela, peatones en plazas y aceras, sombras de contacto y, de noche,
+//     faros, pilotos, luminarias encendidas y halos.
+// Todo sale de las teselas de OpenMapTiles (transportation, water, waterway, landuse, landcover, park, building, poi) y se
+// procesa por tesela (con caché: una tesela no se vuelve a leer si no cambia). Las posiciones salen de hashes de las
+// coordenadas del mundo y el movimiento es una función pura del tiempo del vídeo: el mismo fotograma da siempre la misma
+// imagen (vista previa = render, sin parpadeos), y solo se replanta al llegar teselas o salir la cámara de la zona.
+// Datos © OpenStreetMap contributors · OpenMapTiles · OpenFreeMap.
+import type {CustomLayerInterface, Map as MapLibre, MapGeoJSONFeature} from 'maplibre-gl';
+import {MercatorCoordinate} from 'maplibre-gl';
+import * as THREE from 'three';
+import {SOL_AZIMUT, SOMBRA_POR_ALTURA} from './estelas';
+import {FUENTE_CIUDAD, PREFIJO_CIUDAD} from './ciudad3d';
+import * as P from './ciudad-vida-piezas';
+
+// ── Configuración ───────────────────────────────────────────────────────────────────────────────────────────────
+
+export type ConfigVida = {
+  activo: boolean;
+  noche: boolean;
+  /** Aspecto de la ciudad (AspectoCiudad de src/ciudad3d.ts): farolas de París, palmeras, barcos… */
+  aspecto: string;
+  /** Tierra y agua del estilo (para que el suelo case con el atlas). */
+  tierra?: string;
+  agua?: string;
+  /** Coches, autobuses y barcos (y que se muevan con el tiempo del vídeo). */
+  trafico: boolean;
+  movimiento: boolean;
+  peatones: boolean;
+};
+const POR_DEFECTO: ConfigVida = {activo: false, noche: false, aspecto: 'europa', trafico: true, movimiento: true, peatones: true};
+let config: ConfigVida = POR_DEFECTO;
+const vidas = new Set<Vida>();
+/** Cifras del último replantado y del último fotograma (banco de pruebas e informe de rendimiento). */
+export const estadoVida = {plantados: 0, msPlantar: 0, msFotograma: 0, teselas: 0, tramos: 0, coches: 0, aparcados: 0, autobuses: 0,
+  taxis: 0, cochesCerca: 0, terrazas: 0, farolas: 0, tiempos: {} as Record<string, number>, peatones: 0, barcos: 0, traviesas: 0, pretiles: 0, triSuelo: 0, triAgua: 0, triCalzada: 0};
+/** Lo fija construirEstilo con la ciudad 3D (src/estilos.ts). */
+export const configurarVida = (c: Partial<ConfigVida>) => {
+  config = {...POR_DEFECTO, ...c};
+  for (const v of vidas) v.reconfigurar();
+};
+
+/** Zoom al que empieza cada cosa (con su fundido de entrada). */
+const Z = {suelo: 13.8, calzada: 14.4, marcas: 14.9, trafico: 14.7, farolas: 15.0, vias: 15.2, peatones: 15.9, barcos: 14.0};
+const RADIO = 3200; // zona plantada: lo visible, hasta RADIO m del centro
+const RADIO_FONDO = 9000; // el fondo moteado llega más lejos (el horizonte a 60° de inclinación)
+const T_RUIDO = 4096; // periodo (m) del ruido de las texturas: el mismo dibujo con cualquier origen
+
+// ── Utilidades ──────────────────────────────────────────────────────────────────────────────────────────────────
+
+/** Hash entero → [0, 1) (determinista: igual en cada fotograma y en cada equipo). */
+const hash = (a: number, b: number, s = 0) => {
+  let h = (Math.imul(a | 0, 374761393) + Math.imul(b | 0, 668265263) + Math.imul(s | 0, 2147483647)) | 0;
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+};
+const hex = (s: string) => new THREE.Color(s);
+const mezcla = (a: string, b: string, k: number) => '#' + hex(a).lerp(hex(b), k).getHexString();
+const suave = (a: number, b: number, x: number) => {
+  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+};
+
+/** Marco local: origen en la esquina de la tesela z14 del centro; metros = Mercator / escala del origen; y al norte. */
+type Marco = {ox: number; oy: number; s: number; ruido: [number, number]};
+const marcoEn = (lng: number, lat: number): Marco => {
+  const m = MercatorCoordinate.fromLngLat({lng, lat});
+  const n = 2 ** 14;
+  const ox = Math.floor(m.x * n) / n;
+  const oy = Math.floor(m.y * n) / n;
+  const s = new MercatorCoordinate(ox, oy, 0).meterInMercatorCoordinateUnits();
+  const md = (v: number) => ((v % T_RUIDO) + T_RUIDO) % T_RUIDO;
+  return {ox, oy, s, ruido: [md(ox / s), md(-oy / s)]};
+};
+const local = (o: Marco, mx: number, my: number): [number, number] => [(mx - o.ox) / o.s, -(my - o.oy) / o.s];
+/** Clave de nudo en el mundo (≈ 0,6 m en el ecuador): igual en teselas vecinas y con cualquier origen. */
+const claveMerc = (mx: number, my: number) => Math.round(mx * 2 ** 26) * 134217728 + Math.round(my * 2 ** 26);
+
+// ── Lectura de teselas (con caché) ──────────────────────────────────────────────────────────────────────────────
+
+type Linea = {cls: string; sub: string; oneway: number; puente: boolean; pts: Float64Array};
+type Malla = {codigo: number; v: Float64Array; i: Uint32Array};
+type Agua = {cls: string; v: Float64Array; i: Uint32Array; anillos: Float64Array[]};
+type Edificio = {anillos: Float64Array[]; h: number; tono: number};
+type Punto = {cls: string; x: number; y: number};
+type Tesela = {
+  clave: string; z: number; x: number; y: number;
+  vias: Linea[]; tren: Linea[]; cauces: Linea[]; sendas: Linea[];
+  suelo: Malla[]; plazas: Malla[]; agua: Agua[]; edificios: Edificio[]; pois: Punto[];
+};
+
+/** Clases del suelo (código del sombreador). */
+const SUELO = {fondo: 0, residencial: 1, comercial: 2, industrial: 3, cesped: 4, bosque: 5, cultivo: 6, arena: 7, plaza: 8,
+  humedal: 9, dotacional: 10, cementerio: 11, deporte: 12} as const;
+const USO: Record<string, number> = {
+  residential: 1, quarter: 1, neighbourhood: 1, suburb: 1, commercial: 2, retail: 2, parking: 2, bus_station: 2,
+  industrial: 3, railway: 3, garages: 3, quarry: 3, military: 3, school: 10, university: 10, college: 10, hospital: 10,
+  kindergarten: 10, library: 10, cemetery: 11, stadium: 12, pitch: 12, playground: 4, track: 12, theme_park: 4, zoo: 4,
+};
+const CUBIERTA: Record<string, number> = {grass: 4, wood: 5, farmland: 6, sand: 7, wetland: 9, rock: 7, ice: 7};
+const VIAS = new Set(['motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'minor', 'service', 'busway']);
+const RANGO: Record<string, number> = {service: 0, minor: 1, busway: 2, tertiary: 3, secondary: 4, primary: 5, trunk: 6, motorway: 7};
+/** Ancho de calzada (m) por clase: el de src/ciudad3d.ts (ANCHO_VIA), para que la calzada cubra justo la línea de MapLibre. */
+const ANCHO: Record<string, number> = {motorway: 24, trunk: 20, primary: 17, secondary: 14, tertiary: 12, minor: 9, busway: 9, service: 5};
+
+const anillos = (f: MapGeoJSONFeature): number[][][][] => {
+  const g = f.geometry;
+  return g.type === 'Polygon' ? [g.coordinates] : g.type === 'MultiPolygon' ? g.coordinates : [];
+};
+const lineas = (f: MapGeoJSONFeature): number[][][] => {
+  const g = f.geometry;
+  return g.type === 'LineString' ? [g.coordinates] : g.type === 'MultiLineString' ? g.coordinates : [];
+};
+const merc = (lng: number, lat: number): [number, number] => {
+  const m = MercatorCoordinate.fromLngLat({lng, lat});
+  return [m.x, m.y];
+};
+
+/** Recorta una polilínea (Mercator) a la caja de la tesela: sin el borde de más de las MVT, nada sale dos veces. */
+const recortar = (pts: [number, number][], [x0, y0, x1, y1]: number[]) => {
+  const salida: [number, number][][] = [];
+  let actual: [number, number][] = [];
+  for (let i = 0; i + 1 < pts.length; i++) {
+    const [ax, ay] = pts[i], [bx, by] = pts[i + 1];
+    let t0 = 0, t1 = 1;
+    const dx = bx - ax, dy = by - ay;
+    let fuera = false;
+    for (const [p, q] of [[-dx, ax - x0], [dx, x1 - ax], [-dy, ay - y0], [dy, y1 - ay]]) {
+      if (p === 0) {
+        if (q < 0) fuera = true;
+      } else {
+        const r = q / p;
+        if (p < 0) t0 = Math.max(t0, r);
+        else t1 = Math.min(t1, r);
+      }
+    }
+    if (fuera || t0 > t1) {
+      if (actual.length > 1) salida.push(actual);
+      actual = [];
+      continue;
+    }
+    const a: [number, number] = [ax + dx * t0, ay + dy * t0], b: [number, number] = [ax + dx * t1, ay + dy * t1];
+    if (!actual.length) actual.push(a);
+    actual.push(b);
+    if (t1 < 1) {
+      salida.push(actual);
+      actual = [];
+    }
+  }
+  if (actual.length > 1) salida.push(actual);
+  return salida;
+};
+
+/** Triangula un polígono (anillos en Mercator) en coordenadas de tesela, para que earcut trabaje con números grandes. */
+const triangular = (rs: number[][][], z: number, tx: number, ty: number): {v: Float64Array; i: Uint32Array} | null => {
+  const n = 2 ** z * 4096;
+  const a = (r: number[][]) => {
+    const pts = r.map(([lng, lat]) => {
+      const [mx, my] = merc(lng, lat);
+      return new THREE.Vector2(mx * n - tx * 4096, my * n - ty * 4096);
+    });
+    if (pts.length > 1 && pts[0].equals(pts[pts.length - 1])) pts.pop();
+    return pts;
+  };
+  const contorno = a(rs[0]);
+  if (contorno.length < 3) return null;
+  const huecos = rs.slice(1).map(a).filter((h) => h.length >= 3);
+  let caras: number[][];
+  try {
+    caras = THREE.ShapeUtils.triangulateShape(contorno, huecos);
+  } catch {
+    return null;
+  }
+  const todos = contorno.concat(...huecos);
+  const v = new Float64Array(todos.length * 2);
+  todos.forEach((p, k) => {
+    v[k * 2] = (p.x + tx * 4096) / n;
+    v[k * 2 + 1] = (p.y + ty * 4096) / n;
+  });
+  return {v, i: new Uint32Array(caras.flat())};
+};
+const anilloMerc = (r: number[][]) => {
+  const out = new Float64Array(r.length * 2);
+  r.forEach(([lng, lat], k) => {
+    const [mx, my] = merc(lng, lat);
+    out[k * 2] = mx;
+    out[k * 2 + 1] = my;
+  });
+  return out;
+};
+
+const procesar = (z: number, x: number, y: number, capas: Record<string, MapGeoJSONFeature[]>): Tesela => {
+  const n = 2 ** z;
+  const caja = [x / n, y / n, (x + 1) / n, (y + 1) / n];
+  const t: Tesela = {clave: `${z}/${x}/${y}`, z, x, y, vias: [], tren: [], cauces: [], sendas: [], suelo: [], plazas: [], agua: [],
+    edificios: [], pois: []};
+  const ponerLinea = (lista: Linea[], f: MapGeoJSONFeature, cls: string) => {
+    const p = f.properties ?? {};
+    for (const l of lineas(f)) {
+      for (const tramo of recortar(l.map(([lng, lat]) => merc(lng, lat)), caja)) {
+        lista.push({cls, sub: String(p.subclass ?? ''), oneway: Number(p.oneway ?? 0) || 0, puente: p.brunnel === 'bridge',
+          pts: Float64Array.from(tramo.flat())});
+      }
+    }
+  };
+  for (const f of capas.transportation ?? []) {
+    const p = f.properties ?? {};
+    if (p.brunnel === 'tunnel' || p.indoor) continue;
+    const cls = String(p.class ?? '');
+    const poligono = /Polygon/.test(f.geometry.type);
+    if (poligono) {
+      // Plazas y calles peatonales de área: enlosado.
+      if (['path', 'minor', 'service', 'track'].includes(cls)) {
+        for (const rs of anillos(f)) {
+          const m = triangular(rs, z, x, y);
+          if (m) t.plazas.push({codigo: SUELO.plaza, ...m});
+        }
+      }
+      continue;
+    }
+    if (VIAS.has(cls)) ponerLinea(t.vias, f, cls);
+    else if (cls === 'rail' || cls === 'transit') ponerLinea(t.tren, f, cls);
+    else if (cls === 'path' || cls === 'track') ponerLinea(t.sendas, f, cls);
+  }
+  for (const f of capas.waterway ?? []) {
+    const p = f.properties ?? {};
+    if (p.brunnel === 'tunnel') continue;
+    const cls = String(p.class ?? '');
+    if (cls === 'river' || cls === 'canal') ponerLinea(t.cauces, f, cls);
+  }
+  for (const f of capas.water ?? []) {
+    const p = f.properties ?? {};
+    if (p.brunnel === 'tunnel') continue;
+    for (const rs of anillos(f)) {
+      const m = triangular(rs, z, x, y);
+      if (m) t.agua.push({cls: String(p.class ?? 'lake'), ...m, anillos: rs.map(anilloMerc)});
+    }
+  }
+  const suelo = (f: MapGeoJSONFeature, codigo: number | undefined) => {
+    if (codigo === undefined) return;
+    for (const rs of anillos(f)) {
+      const m = triangular(rs, z, x, y);
+      if (m) t.suelo.push({codigo, ...m});
+    }
+  };
+  for (const f of capas.landuse ?? []) suelo(f, USO[String(f.properties?.class ?? '')]);
+  for (const f of capas.landcover ?? []) {
+    const p = f.properties ?? {};
+    const sub = String(p.subclass ?? '');
+    suelo(f, sub === 'beach' ? SUELO.arena : CUBIERTA[String(p.class ?? '')]);
+  }
+  for (const f of capas.park ?? []) {
+    const cls = String(f.properties?.class ?? '');
+    if (!['national_park', 'nature_reserve', 'protected_area', 'aboriginal_lands'].includes(cls)) suelo(f, SUELO.cesped);
+  }
+  for (const f of capas.building ?? []) {
+    const p = f.properties ?? {};
+    if (p.hide_3d === true) continue;
+    const h = Number(p.render_height ?? 8) || 8;
+    for (const rs of anillos(f)) t.edificios.push({anillos: rs.map(anilloMerc), h, tono: hash(Number(f.id ?? 0), Math.round(h * 10), 5)});
+  }
+  for (const f of capas.poi ?? []) {
+    if (f.geometry.type !== 'Point') continue;
+    const [mx, my] = merc(f.geometry.coordinates[0], f.geometry.coordinates[1]);
+    t.pois.push({cls: String(f.properties?.class ?? ''), x: mx, y: my});
+  }
+  // Orden de pintado del suelo: usos, cubiertas, parques (los parterres encima del parque que los contiene).
+  t.suelo.sort((a, b) => ORDEN_SUELO[a.codigo] - ORDEN_SUELO[b.codigo]);
+  return t;
+};
+const ORDEN_SUELO = [0, 1, 1, 1, 6, 5, 3, 4, 9, 4, 1, 2, 7];
+
+const CAPAS_LEIDAS = ['transportation', 'water', 'waterway', 'landuse', 'landcover', 'park', 'building', 'poi'];
+const cache = new Map<string, {firma: string; t: Tesela}>();
+
+/** Quita las teselas de reserva (la madre que se pinta mientras cargan sus hijas): queda la más detallada. */
+const sinMadres = <T extends {z: number; x: number; y: number}>(ts: T[]) => {
+  const claves = new Set(ts.map((t) => `${t.z}/${t.x}/${t.y}`));
+  return ts.filter((g) => {
+    for (let dz = 1; dz <= 3; dz++) {
+      const m = 2 ** dz;
+      for (let i = 0; i < m; i++) for (let j = 0; j < m; j++) if (claves.has(`${g.z + dz}/${g.x * m + i}/${g.y * m + j}`)) return false;
+    }
+    return true;
+  });
+};
+
+type TeselaML = {tileID?: {canonical: {z: number; x: number; y: number}}; hasData?: () => boolean; latestFeatureIndex?: object;
+  querySourceFeatures: (r: MapGeoJSONFeature[], p: {sourceLayer: string}) => void};
+const porIndice = new WeakMap<object, Tesela>();
+
+/**
+ * Teselas de la ciudad en uso, procesadas, con caché por tesela. Por el gestor de teselas de MapLibre (interno, pero
+ * estable desde la 5): cada tesela se lee solo cuando llegan sus datos (su índice de rasgos cambia) y nunca más. Si ese
+ * camino falla, por querySourceFeatures, que da cada rasgo con su tesela (`tile`): se agrupan por tesela y solo se
+ * procesan las nuevas (la firma, el número de rasgos por capa, detecta una recarga).
+ */
+const leerTeselas = (map: MapLibre): Tesela[] => {
+  try {
+    const st = (map as unknown as {style?: {tileManagers?: Record<string, {getRenderableIds: () => string[]; getTileByID: (id: string) => TeselaML}>}}).style;
+    const tm = st?.tileManagers?.[FUENTE_CIUDAD];
+    if (tm?.getRenderableIds && tm.getTileByID) {
+      const vistos = new Map<string, {t: TeselaML; z: number; x: number; y: number}>();
+      for (const id of tm.getRenderableIds()) {
+        const t = tm.getTileByID(id);
+        const c = t?.tileID?.canonical;
+        if (!c || !t.hasData?.() || !t.latestFeatureIndex) continue;
+        vistos.set(`${c.z}/${c.x}/${c.y}`, {t, z: c.z, x: c.x, y: c.y});
+      }
+      return sinMadres([...vistos.values()]).map(({t, z, x, y}) => {
+        let e = porIndice.get(t.latestFeatureIndex!);
+        if (!e) {
+          const capas: Record<string, MapGeoJSONFeature[]> = {};
+          for (const capa of CAPAS_LEIDAS) {
+            const r: MapGeoJSONFeature[] = [];
+            t.querySourceFeatures(r, {sourceLayer: capa});
+            capas[capa] = r;
+          }
+          e = procesar(z, x, y, capas);
+          porIndice.set(t.latestFeatureIndex!, e);
+        }
+        return e;
+      });
+    }
+  } catch {
+    /* sin acceso al gestor de teselas: por la vía pública */
+  }
+  const grupos = new Map<string, {z: number; x: number; y: number; capas: Record<string, MapGeoJSONFeature[]>}>();
+  for (const capa of CAPAS_LEIDAS) {
+    let fs: MapGeoJSONFeature[] = [];
+    try {
+      fs = map.querySourceFeatures(FUENTE_CIUDAD, {sourceLayer: capa}) as unknown as MapGeoJSONFeature[];
+    } catch {
+      /* fuente sin cargar */
+    }
+    for (const f of fs) {
+      const c = (f as unknown as {tile?: {z: number; x: number; y: number}}).tile;
+      if (!c) continue;
+      const k = `${c.z}/${c.x}/${c.y}`;
+      let g = grupos.get(k);
+      if (!g) grupos.set(k, g = {z: c.z, x: c.x, y: c.y, capas: {}});
+      (g.capas[capa] ??= []).push(f);
+    }
+  }
+  return sinMadres([...grupos.values()]).map((g) => {
+    const k = `${g.z}/${g.x}/${g.y}`;
+    const firma = CAPAS_LEIDAS.map((c) => g.capas[c]?.length ?? 0).join(',');
+    let e = cache.get(k);
+    if (!e || e.firma !== firma) {
+      e = {firma, t: procesar(g.z, g.x, g.y, g.capas)};
+      cache.set(k, e);
+      if (cache.size > 600) cache.delete(cache.keys().next().value!);
+    }
+    return e.t;
+  });
+};
+
+// ── Grafo de calles ─────────────────────────────────────────────────────────────────────────────────────────────
+
+/** Tramo de calle entre cruces (o bordes de tesela), en metros locales. */
+type Tramo = {
+  cls: string; sub: string; sentido: number; puente: boolean;
+  x: Float64Array; y: Float64Array; s: Float64Array; L: number;
+  /** Normales de vértice (inglete) para desplazar a un carril sin saltos en los quiebros. */
+  nx: Float64Array; ny: Float64Array; mi: Float64Array;
+  w: number; ini: number; fin: number; a0: number; a1: number; semilla: number;
+  /** Centro y radio (para descartar de una vez lo que queda lejos de la cámara). */
+  cx: number; cy: number; rad: number;
+};
+
+const semianchoDe = (cls: string, kLat: number) => ((ANCHO[cls] ?? 8) / 2) * kLat;
+
+const hacerTramo = (cls: string, sub: string, sentido: number, puente: boolean, xs: number[], ys: number[], kLat: number,
+  ini: number, fin: number): Tramo | null => {
+  const n = xs.length;
+  if (n < 2) return null;
+  const s = new Float64Array(n);
+  for (let i = 1; i < n; i++) s[i] = s[i - 1] + Math.hypot(xs[i] - xs[i - 1], ys[i] - ys[i - 1]);
+  const L = s[n - 1];
+  if (L < 0.5) return null;
+  const nx = new Float64Array(n), ny = new Float64Array(n), mi = new Float64Array(n);
+  for (let i = 0; i < n; i++) {
+    const a = Math.max(0, i - 1), b = Math.min(n - 1, i + 1);
+    // Normal izquierda de cada tramo contiguo y su media (inglete limitado a 2).
+    const seg = (p: number, q: number) => {
+      const dx = xs[q] - xs[p], dy = ys[q] - ys[p];
+      const l = Math.hypot(dx, dy) || 1;
+      return [-dy / l, dx / l];
+    };
+    const n1 = seg(a, a === i ? b : i), n2 = seg(b === i ? a : i, b);
+    let mx = n1[0] + n2[0], my = n1[1] + n2[1];
+    const l = Math.hypot(mx, my) || 1;
+    mx /= l;
+    my /= l;
+    nx[i] = mx;
+    ny[i] = my;
+    mi[i] = Math.min(2, 1 / Math.max(0.5, mx * n1[0] + my * n1[1]));
+  }
+  const [cx, cy] = [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2];
+  const rad = Math.max(...xs.map((x, i) => Math.hypot(x - cx, ys[i] - cy)));
+  return {cls, sub, sentido, puente, x: Float64Array.from(xs), y: Float64Array.from(ys), s, L, nx, ny, mi,
+    w: semianchoDe(cls, kLat), ini, fin, a0: 0, a1: 0, semilla: hash(ini % 2147483647, fin % 2147483647, RANGO[cls] ?? 9), cx, cy, rad};
+};
+
+/** Punto, rumbo (unitario) del tramo a la distancia `d` y desplazado `u` m a la izquierda, sin saltos en los vértices. */
+const enTramo = (t: Tramo, d: number, u: number, out: number[]) => {
+  const s = t.s;
+  let lo = 0, hi = s.length - 1;
+  while (hi - lo > 1) {
+    const m = (lo + hi) >> 1;
+    if (s[m] <= d) lo = m;
+    else hi = m;
+  }
+  const f = (d - s[lo]) / Math.max(1e-6, s[hi] - s[lo]);
+  const ax = t.x[lo] + t.nx[lo] * u * t.mi[lo], ay = t.y[lo] + t.ny[lo] * u * t.mi[lo];
+  const bx = t.x[hi] + t.nx[hi] * u * t.mi[hi], by = t.y[hi] + t.ny[hi] * u * t.mi[hi];
+  const dx = bx - ax, dy = by - ay;
+  const l = Math.hypot(dx, dy) || 1;
+  out[0] = ax + dx * f;
+  out[1] = ay + dy * f;
+  out[2] = dx / l;
+  out[3] = dy / l;
+  return out;
+};
+
+/**
+ * Grafo de calles de las teselas z14: nudos por posición en el mundo; los tramos se cortan en los cruces (grado ≥ 3),
+ * en los cambios de clase y en el borde de la tesela (así un tramo no cambia al cargar la tesela vecina y el tráfico que
+ * lleva no salta). En cada extremo con cruce queda la distancia del paso de cebra (el semiancho de la calle que cruza más
+ * un metro), donde también se paran las marcas, los coches y las farolas.
+ */
+const grafo = (teselas: Tesela[], o: Marco, kLat: number) => {
+  const grado = new Map<number, Set<number>>();
+  type Pieza = {t: Linea; claves: number[]; xs: number[]; ys: number[]};
+  const piezas: Pieza[] = [];
+  for (const te of teselas) {
+    for (const l of te.vias) {
+      const claves: number[] = [], xs: number[] = [], ys: number[] = [];
+      for (let k = 0; k < l.pts.length; k += 2) {
+        const c = claveMerc(l.pts[k], l.pts[k + 1]);
+        if (claves.length && claves[claves.length - 1] === c) continue;
+        const [lx, ly] = local(o, l.pts[k], l.pts[k + 1]);
+        claves.push(c);
+        xs.push(lx);
+        ys.push(ly);
+      }
+      if (claves.length >= 2) piezas.push({t: l, claves, xs, ys});
+    }
+  }
+  // Cruces sin vértice común: la simplificación de las teselas quita los vértices alineados (el cruce de una avenida
+  // recta) y algunas calles acaban en otra sin compartir nudo. Se buscan los cortes y las «T» y se parte allí.
+  {
+    const CEL = 40;
+    const celdas = new Map<number, [number, number][]>();
+    const clave = (i: number, j: number) => i * 100003 + j;
+    piezas.forEach((p, pi) => {
+      for (let k = 0; k + 1 < p.xs.length; k++) {
+        const [i0, i1] = [Math.floor(Math.min(p.xs[k], p.xs[k + 1]) / CEL), Math.floor(Math.max(p.xs[k], p.xs[k + 1]) / CEL)];
+        const [j0, j1] = [Math.floor(Math.min(p.ys[k], p.ys[k + 1]) / CEL), Math.floor(Math.max(p.ys[k], p.ys[k + 1]) / CEL)];
+        for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) {
+          const c = clave(i, j);
+          const l = celdas.get(c);
+          if (l) l.push([pi, k]);
+          else celdas.set(c, [[pi, k]]);
+        }
+      }
+    });
+    const cortes = new Map<string, {t: number; x: number; y: number; c: number}[]>();
+    const aClave = (x: number, y: number) => claveMerc(o.ox + x * o.s, o.oy - y * o.s);
+    const anotar = (pi: number, k: number, t: number, x: number, y: number, c = aClave(x, y)) => {
+      const id = `${pi}:${k}`;
+      const l = cortes.get(id) ?? [];
+      if (!l.some((e) => Math.hypot(e.x - x, e.y - y) < 0.5)) l.push({t, x, y, c});
+      cortes.set(id, l);
+    };
+    const vistos = new Set<string>();
+    for (const l of celdas.values()) {
+      for (let a = 0; a < l.length; a++) for (let b = a + 1; b < l.length; b++) {
+        const [pa, ka] = l[a], [pb, kb] = l[b];
+        if (pa === pb) continue;
+        const A = piezas[pa], B = piezas[pb];
+        if (A.t.puente !== B.t.puente) continue;
+        const id = pa < pb ? `${pa}:${ka}|${pb}:${kb}` : `${pb}:${kb}|${pa}:${ka}`;
+        if (vistos.has(id)) continue;
+        vistos.add(id);
+        const [ax, ay, bx, by] = [A.xs[ka], A.ys[ka], A.xs[ka + 1], A.ys[ka + 1]];
+        const [cx, cy, dx, dy] = [B.xs[kb], B.ys[kb], B.xs[kb + 1], B.ys[kb + 1]];
+        const rx = bx - ax, ry = by - ay, sx = dx - cx, sy = dy - cy;
+        const den = rx * sy - ry * sx;
+        const la = Math.hypot(rx, ry), lb = Math.hypot(sx, sy);
+        if (Math.abs(den) > 1e-9) {
+          const t = ((cx - ax) * sy - (cy - ay) * sx) / den;
+          const u = ((cx - ax) * ry - (cy - ay) * rx) / den;
+          // Corte propio (no en los extremos de ninguno: eso ya es un nudo común).
+          const ta = 0.6 / la, tb = 0.6 / lb;
+          if (t > ta && t < 1 - ta && u > tb && u < 1 - tb) {
+            const x = ax + rx * t, y = ay + ry * t;
+            anotar(pa, ka, t, x, y);
+            anotar(pb, kb, u, x, y);
+            continue;
+          }
+        }
+        // «T»: un extremo de pieza a menos de 1,5 m del interior de un tramo de la otra.
+        const t1 = (P: Pieza, k: number, Q: Pieza, kq: number, qi: number) => {
+          if (k !== 0 && k !== P.xs.length - 1) return;
+          const [px, py] = [P.xs[k], P.ys[k]];
+          const [qx0, qy0, qx1, qy1] = [Q.xs[kq], Q.ys[kq], Q.xs[kq + 1], Q.ys[kq + 1]];
+          const vx = qx1 - qx0, vy = qy1 - qy0;
+          const L2 = vx * vx + vy * vy;
+          if (L2 < 1e-6) return;
+          const t = ((px - qx0) * vx + (py - qy0) * vy) / L2;
+          const L = Math.sqrt(L2);
+          if (t <= 0.6 / L || t >= 1 - 0.6 / L) return;
+          if (Math.hypot(qx0 + vx * t - px, qy0 + vy * t - py) > 1.5) return;
+          anotar(qi, kq, t, px, py, P.claves[k]);
+        };
+        t1(A, ka, B, kb, pb);
+        t1(A, ka + 1, B, kb, pb);
+        t1(B, kb, A, ka, pa);
+        t1(B, kb + 1, A, ka, pa);
+      }
+    }
+    // Insertar los cortes (con la clave del nudo: la del extremo en una «T», la del punto de corte en un cruce).
+    for (const l of cortes.values()) l.sort((a, b) => a.t - b.t);
+    piezas.forEach((p, pi) => {
+      const xs: number[] = [], ys: number[] = [], claves: number[] = [];
+      for (let k = 0; k < p.xs.length; k++) {
+        xs.push(p.xs[k]);
+        ys.push(p.ys[k]);
+        claves.push(p.claves[k]);
+        for (const e of cortes.get(`${pi}:${k}`) ?? []) {
+          xs.push(e.x);
+          ys.push(e.y);
+          claves.push(e.c);
+        }
+      }
+      p.xs = xs;
+      p.ys = ys;
+      p.claves = claves;
+    });
+  }
+  for (const p of piezas) {
+    if (p.t.cls === 'service') continue; // los accesos de servicio no hacen cruce con paso de cebra
+    for (let k = 0; k + 1 < p.claves.length; k++) {
+      for (const [a, b] of [[p.claves[k], p.claves[k + 1]], [p.claves[k + 1], p.claves[k]]]) {
+        if (a === b) continue;
+        let s = grado.get(a);
+        if (!s) grado.set(a, s = new Set());
+        s.add(b);
+      }
+    }
+  }
+  const esCruce = (c: number) => (grado.get(c)?.size ?? 0) >= 3;
+  const tramos: Tramo[] = [];
+  for (const p of piezas) {
+    let i0 = 0;
+    for (let k = 1; k < p.claves.length; k++) {
+      if (k === p.claves.length - 1 || esCruce(p.claves[k])) {
+        const t = hacerTramo(p.t.cls, p.t.sub, p.t.oneway, p.t.puente, p.xs.slice(i0, k + 1), p.ys.slice(i0, k + 1), kLat,
+          p.claves[i0], p.claves[k]);
+        if (t) tramos.push(t);
+        i0 = k;
+      }
+    }
+  }
+  // Semiancho de las calles que llegan a cada cruce (las dos mayores).
+  const anchos = new Map<number, number[]>();
+  for (const t of tramos) {
+    if (t.cls === 'service') continue;
+    for (const c of [t.ini, t.fin]) {
+      if (!esCruce(c)) continue;
+      const l = anchos.get(c) ?? [];
+      l.push(t.w);
+      anchos.set(c, l);
+    }
+  }
+  const otro = (c: number, w: number) => {
+    const l = (anchos.get(c) ?? []).slice().sort((a, b) => b - a);
+    const i = l.indexOf(w);
+    if (i >= 0) l.splice(i, 1);
+    return l[0] ?? 0;
+  };
+  for (const t of tramos) {
+    if (t.cls === 'service' || t.puente) continue;
+    if (esCruce(t.ini)) t.a0 = otro(t.ini, t.w) + 1.2;
+    if (esCruce(t.fin)) t.a1 = otro(t.fin, t.w) + 1.2;
+  }
+  return tramos;
+};
+
+/** Tramos simples (sin cruces) de una lista de líneas: vías de tren, sendas y cauces. */
+const tramosDe = (teselas: Tesela[], que: 'tren' | 'sendas' | 'cauces', o: Marco) => {
+  const out: Tramo[] = [];
+  for (const te of teselas) {
+    for (const l of te[que]) {
+      const xs: number[] = [], ys: number[] = [];
+      for (let k = 0; k < l.pts.length; k += 2) {
+        const [x, y] = local(o, l.pts[k], l.pts[k + 1]);
+        if (xs.length && Math.hypot(x - xs[xs.length - 1], y - ys[ys.length - 1]) < 0.05) continue;
+        xs.push(x);
+        ys.push(y);
+      }
+      const t = hacerTramo(l.cls, l.sub, l.oneway, l.puente, xs, ys, 1, claveMerc(l.pts[0], l.pts[1]),
+        claveMerc(l.pts[l.pts.length - 2], l.pts[l.pts.length - 1]));
+      if (t) out.push(t);
+    }
+  }
+  return out;
+};
+
+// ── Carriles ────────────────────────────────────────────────────────────────────────────────────────────────────
+
+/** Carriles por sentido (o en total si es de sentido único) y su separación de marcas. */
+const carrilesDe = (t: Tramo) => {
+  const n0: Record<string, number> = {motorway: 3, trunk: 2, primary: 2, secondary: 2, tertiary: 1, minor: 1, busway: 1, service: 1};
+  const conCordon = ['minor', 'tertiary', 'secondary'].includes(t.cls);
+  if (t.sentido !== 0) {
+    // Sentido único: carriles centrados y, si cabe, cordón de aparcamiento a los dos lados.
+    const aparcar = conCordon && 2 * t.w >= 7.2;
+    const libre = aparcar ? 2 * t.w - 4.2 : 2 * t.w;
+    const n = Math.max(1, Math.min(n0[t.cls] ?? 1, Math.floor(libre / 3.1)));
+    return {n, lw: Math.min(3.5, libre / n), aparcar};
+  }
+  const aparcar = conCordon && t.w >= 4.8;
+  const libre = aparcar ? t.w - 2.1 : t.w;
+  const n = Math.max(1, Math.min(n0[t.cls] ?? 1, Math.floor(libre / 3.0)));
+  return {n, lw: Math.min(3.5, libre / n), aparcar};
+};
+/** Tipo de marcas: 0 ninguna, 1 eje discontinuo, 2 carriles + eje continuo, 3 autovía (carriles y bordes). */
+const marcasDe = (cls: string) => (cls === 'motorway' || cls === 'trunk' ? 3 : cls === 'primary' || cls === 'secondary' ? 2 :
+  cls === 'tertiary' ? 1 : 0);
+
+/** ¿Se circula por la izquierda aquí? (Reino Unido e Irlanda, Japón, India y vecinos, Australia, Sudáfrica, Indonesia…) */
+const porLaIzquierda = (lng: number, lat: number) => {
+  const en = (a: number, b: number, c: number, d: number) => lng >= a && lng <= c && lat >= b && lat <= d;
+  return en(-10.7, 49.8, 1.9, 60.9) || en(129, 30, 146, 45.6) || en(68, 6, 92.5, 35.5) || en(112, -44, 154, -10) ||
+    en(166, -47.5, 179, -34) || en(16, -35, 33, -22) || en(95, -11, 141, 6) || en(97.3, 5.5, 105.7, 20.5) ||
+    en(113.8, 22.1, 114.5, 22.6) || en(103.6, 1.15, 104.1, 1.5);
+};
+/** ¿Nueva York? (taxis amarillos) ¿Londres? (autobuses rojos de dos pisos). */
+const enNuevaYork = (lng: number, lat: number) => lng > -74.3 && lng < -73.65 && lat > 40.48 && lat < 40.95;
+const enLondres = (lng: number, lat: number) => lng > -0.55 && lng < 0.3 && lat > 51.28 && lat < 51.7;
+
+// ── Sombreadores ────────────────────────────────────────────────────────────────────────────────────────────────
+
+const GLSL_RUIDO = /* glsl */ `
+float h21(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * .1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
+float vn(vec2 q, float per) {
+  vec2 i = floor(q), f = fract(q); f = f * f * (3. - 2. * f);
+  float a = h21(mod(i, per)), b = h21(mod(i + vec2(1., 0.), per)), c = h21(mod(i + vec2(0., 1.), per)), d = h21(mod(i + 1., per));
+  return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+}
+// Ruido periódico (${T_RUIDO} m) en metros del mundo: el mismo dibujo sea cual sea el origen local.
+float rn(vec2 m, float celda) { return vn(m / celda, ${T_RUIDO.toFixed(1)} / celda); }
+float fbm(vec2 m, float celda) { float a = 0., s = .5; for (int i = 0; i < 4; i++) { a += s * rn(m, celda); celda *= .5; s *= .5; } return a / .9375; }
+`;
+
+const VERT_PLANO = /* glsl */ `
+attribute float aCodigo;
+uniform vec2 uRuido;
+varying vec2 vL; varying vec2 vW; varying float vCodigo;
+void main() {
+  vL = position.xy; vW = position.xy + uRuido; vCodigo = aCodigo;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.);
+}`;
+
+/** Fundido en el borde de la zona plantada (allí sigue la capa nativa de MapLibre, con su bruma). */
+const GLSL_ZONA = /* glsl */ `
+uniform vec4 uZona; uniform float uOpacidad;
+float alfaZona(vec2 p) { float d = max(abs(p.x - uZona.x), abs(p.y - uZona.y)); return uOpacidad * (1. - smoothstep(uZona.z - uZona.w, uZona.z, d)); }
+`;
+
+const FRAG_SUELO = /* glsl */ `
+uniform vec3 uCol[13]; uniform vec3 uJardin; uniform float uNoche;
+varying vec2 vL; varying vec2 vW; varying float vCodigo;
+${GLSL_RUIDO}
+${GLSL_ZONA}
+void main() {
+  int c = int(vCodigo + .5);
+  vec3 col = uCol[c];
+  float n1 = fbm(vW, 96.), g = h21(floor(vW * 3.)), n2 = rn(vW, 7.);
+  // El grano fino se apaga con la distancia (sin centelleo ni moaré): fwidth da cuántos metros mide un píxel.
+  float px = length(fwidth(vW));
+  float fino = 1. - smoothstep(.6, 3., px);
+  if (c == 0 || c == 1 || c == 10) {
+    // Tierra de ciudad y barrios, como una ortofoto suavizada: parcelas de 25–60 m con su tono (patios, solares, huertos),
+    // manchas grandes de jardines y arbolado, y el grano del suelo de cerca.
+    vec2 q = vW / vec2(38., 27.); q.x += step(1., mod(floor(q.y), 2.)) * .5;
+    float parcela = h21(floor(q));
+    float verde = smoothstep(.5, .78, fbm(vW + 31.7, 180.)) * .6 + step(.82, parcela) * .35;
+    col = mix(col, uJardin, verde * (c == 0 ? .42 : .3));
+    col *= .965 + .05 * (parcela - .5) + .05 * (n1 - .5);
+    float matas = smoothstep(.58, .8, rn(vW + 7.3, 6.)) * verde;
+    col = mix(col, uJardin * .78, matas * .35 * fino);
+    col *= 1. + .03 * (g - .5) * fino;
+  } else if (c == 2) {
+    vec2 lo = fract(vW / 6.); float junta = step(.96, max(lo.x, lo.y));
+    col *= (.95 + .08 * n1 + .03 * h21(floor(vW / 6.))) * (1. - junta * .05);
+  } else if (c == 3) {
+    vec2 lo = fract(vW / 8.); float junta = step(.965, max(lo.x, lo.y));
+    col *= (.92 + .12 * n1 + .05 * (h21(floor(vW / 8.)) - .5)) * (1. - junta * .08);
+    col = mix(col, col * .8, smoothstep(.7, .9, fbm(vW + 5., 30.)) * .5); // manchas de aceite y humedad
+  } else if (c == 4 || c == 12 || c == 11) {
+    // Césped: bandas de siega (8 m), matas y calvas.
+    float banda = step(.5, fract(dot(vW, vec2(.7071, .7071)) / 16.));
+    col *= .96 + .04 * banda * (c == 4 ? 1. : .5) * fino + .1 * (n1 - .5) + .05 * (n2 - .5);
+    if (c == 11) col = mix(col, vec3(.72, .71, .68), step(.86, h21(floor(vW / vec2(2.2, 3.2)))) * .6); // lápidas
+  } else if (c == 5) {
+    // Bosque: dosel de copas (manchas de 4–6 m con luz arriba a la izquierda).
+    float copa = rn(vW, 4.5), copa2 = rn(vW + 2.1, 2.3);
+    col *= .78 + .32 * copa + .12 * copa2 + .1 * (n1 - .5);
+  } else if (c == 6) {
+    // Cultivos: parcelas de 60–150 m con su tono y surcos.
+    vec2 cel = floor(vW / vec2(110., 75.));
+    float k = h21(cel);
+    vec3 tonos = k < .33 ? vec3(.80, .76, .55) : k < .66 ? vec3(.66, .72, .48) : vec3(.70, .62, .48);
+    col = mix(col, tonos, .55) * (.95 + .05 * step(.5, fract((k > .5 ? vW.x : vW.y) / 3.)) + .06 * (n1 - .5));
+  } else if (c == 7) {
+    col *= .95 + .06 * n1 + .04 * sin(vW.x * .9 + 3. * n2) + .03 * (g - .5);
+  } else if (c == 8) {
+    // Enlosado: losas de 1,2 × 0,8 m a matajuntas, con tono por losa y juntas oscuras.
+    vec2 q = vW / vec2(1.2, .8); q.x += step(1., mod(floor(q.y), 2.)) * .5;
+    vec2 f = fract(q); float junta = 1. - step(.06, f.x) * step(.08, f.y);
+    col *= (.95 + .07 * h21(floor(q)) + .05 * (n1 - .5)) * (1. - junta * .1);
+  } else if (c == 9) {
+    col *= .9 + .15 * n1;
+  }
+  gl_FragColor = vec4(col * (1. - .55 * uNoche), alfaZona(vL));
+}`;
+
+const FRAG_AGUA = /* glsl */ `
+uniform sampler2D uAlturas; uniform vec4 uRaster; uniform vec3 uCam; uniform float uT; uniform vec3 uSol;
+uniform vec3 uCieloH; uniform vec3 uCieloZ; uniform vec3 uFondo; uniform vec3 uFachadaA; uniform vec3 uFachadaB; uniform float uNoche;
+varying vec2 vL; varying vec2 vW; varying float vCodigo;
+${GLSL_RUIDO}
+${GLSL_ZONA}
+// Oleaje: cuatro trenes de ondas de 2–9 m y un ruido lento que los rompe; todo función del tiempo del vídeo.
+float olas(vec2 p, float t) {
+  float a = sin(dot(p, vec2(.82, .57)) * .85 + t * 1.5) * .5;
+  a += sin(dot(p, vec2(-.43, .9)) * 1.6 + t * 2.1) * .3;
+  a += sin(dot(p, vec2(.97, -.24)) * 2.9 - t * 2.7) * .17;
+  a += sin(dot(p, vec2(.2, .98)) * 4.3 + t * 3.4) * .09;
+  a += (vn(p * .22 + vec2(t * .21, t * .13), 1e5) - .5) * 1.1;
+  return a;
+}
+vec3 cielo(vec3 r) { float k = pow(clamp(r.z, 0., 1.), .55); return mix(uCieloH, uCieloZ, k); }
+void main() {
+  vec3 P = vec3(vL, 0.);
+  vec3 V = normalize(P - uCam);
+  float dist = length(P - uCam);
+  float e = .35, k = .09 / (1. + dist / 350.);
+  float h0 = olas(vL, uT);
+  vec3 N = normalize(vec3(-(olas(vL + vec2(e, 0.), uT) - h0) / e * k, -(olas(vL + vec2(0., e), uT) - h0) / e * k, 1.));
+  if (vCodigo > 1.5) N = normalize(mix(N, vec3(0., 0., 1.), .7)); // piscinas y estanques: casi lisos
+  vec3 R = reflect(V, N); R.z = max(R.z, .015);
+  vec3 refl = cielo(R);
+  // Reflejo de los edificios: el rayo reflejado recorre el mapa de alturas (24 pasos crecientes, hasta ~400 m).
+  float s = 1.2; float luces = 0.;
+  for (int i = 0; i < 26; i++) {
+    vec3 Q = P + R * s;
+    vec2 uv = (Q.xy - uRaster.xy) * uRaster.w;
+    if (uv.x < 0. || uv.y < 0. || uv.x > 1. || uv.y > 1.) break;
+    vec4 a = texture2D(uAlturas, uv);
+    float hb = a.r * 255.;
+    if (uNoche > .5 && Q.z > 4. && Q.z < 11.) luces = max(luces, a.b);
+    if (Q.z < hb) {
+      vec3 f = mix(uFachadaA, uFachadaB, a.g) * (.55 + .45 * clamp(Q.z / max(hb, 1.), 0., 1.));
+      if (uNoche > .5) {
+        vec2 v = vec2(floor((Q.x + Q.y) / 2.4), floor(Q.z / 3.1));
+        float on = step(.55, h21(v + a.g * 91.)) * step(.35, fract(Q.z / 3.1));
+        f = mix(vec3(.03, .035, .05), vec3(1., .72, .4) * (.6 + .4 * h21(v * 1.7)), on * .9);
+      }
+      refl = mix(refl, f * 1.05, .95);
+      break;
+    }
+    s *= 1.2;
+  }
+  float fres = .03 + .97 * pow(1. - max(dot(-V, N), 0.), 5.);
+  // Tinte del agua: manchas lentas de fondo (algas, sedimento, profundidad) que quitan el aspecto de plástico.
+  vec3 fondo = uFondo * (.9 + .2 * fbm(vW + 7.1, 60.));
+  vec3 col = mix(fondo, refl, clamp(.42 + fres * 1.2, 0., .95));
+  // De noche, la farola reflejada: una estela que el oleaje rompe (sale de la misma marcha del rayo).
+  col += uNoche > .5 ? vec3(1., .66, .32) * luces * (.35 + fres) * .9 : vec3(1., .97, .9) * pow(max(dot(R, uSol), 0.), 220.) * 1.6;
+  // Espuma y brillos finos entre las olas.
+  col += vec3(.06) * smoothstep(.55, .9, h0 * .5 + .5) * (1. - uNoche) * (1. / (1. + dist / 600.));
+  gl_FragColor = vec4(col, alfaZona(vL));
+}`;
+
+const VERT_CALZADA = /* glsl */ `
+attribute vec2 aUV; attribute vec4 aDatos; attribute vec4 aClase; attribute float aCarril;
+uniform vec2 uRuido;
+varying vec2 vL; varying vec2 vW; varying vec2 vUV; varying vec4 vDatos; varying vec4 vClase; varying float vCarril;
+void main() {
+  vL = position.xy; vW = position.xy + uRuido; vUV = aUV; vDatos = aDatos; vClase = aClase; vCarril = aCarril;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.);
+}`;
+
+const FRAG_CALZADA = /* glsl */ `
+uniform vec3 uAsfalto[8]; uniform vec3 uPintura; uniform float uNoche; uniform float uMarcas; uniform float uMano;
+varying vec2 vL; varying vec2 vW; varying vec2 vUV; varying vec4 vDatos; varying vec4 vClase; varying float vCarril;
+${GLSL_RUIDO}
+${GLSL_ZONA}
+float banda(float x, float c, float a) { return 1. - smoothstep(a * .5 - .04, a * .5 + .04, abs(x - c)); }
+void main() {
+  float u = vUV.x, v = vUV.y;
+  float w = vDatos.x, L = vDatos.y, a0 = vDatos.z, a1 = vDatos.w;
+  int cls = int(vClase.x + .5); float sentido = vClase.y; float n = vClase.z; float tipo = vClase.w;
+  vec3 col = uAsfalto[cls];
+  // Asfalto: manchas grandes, grano, rodadas más oscuras, parches y la cuneta junto al bordillo.
+  float n1 = fbm(vW, 24.), g = h21(floor(vW * 6.));
+  col *= .93 + .1 * n1 + .05 * (g - .5);
+  bool tramo = v >= 0.;
+  float lw = vCarril;
+  if (tramo) {
+    vec2 cel = floor(vec2((u + 50.) / 2.6, v / 6.5));
+    float parche = step(.93, h21(cel + vClase.x * 13.));
+    col *= 1. - parche * (h21(cel * 1.3) - .4) * .12;
+    float carril = sentido != 0. ? (u + n * lw * .5) / lw : abs(u) / lw;
+    float fc = fract(carril);
+    float rodada = smoothstep(.12, .0, abs(fc - .27)) + smoothstep(.12, .0, abs(fc - .73));
+    col *= 1. - rodada * .06 * (1. - uNoche);
+  }
+  col *= 1. - smoothstep(w - .6, w, abs(u)) * .1;
+  float m = 0.;
+  if (tramo && uMarcas > 0.) {
+    bool libre = v > a0 + 6.5 && v < L - a1 - 6.5;
+    float trazo = step(fract((v + vDatos.y * .37) / 10.5), .38);
+    if (libre && tipo > .5) {
+      if (sentido == 0.) {
+        float eje = tipo > 1.5 ? max(banda(u, -.13, .12), banda(u, .13, .12)) : banda(u, 0., .13) * trazo;
+        m = max(m, eje);
+        for (int k = 1; k < 4; k++) { if (float(k) >= n) break; m = max(m, max(banda(u, float(k) * lw, .13), banda(u, -float(k) * lw, .13)) * trazo); }
+      } else {
+        for (int k = 1; k < 5; k++) { if (float(k) >= n) break; m = max(m, banda(u, (float(k) - n * .5) * lw, .13) * trazo); }
+      }
+      if (tipo > 2.5) m = max(m, max(banda(u, w - .45, .18), banda(u, -w + .45, .18)));
+    }
+    // Pasos de cebra (bandas de 0,5 m cada metro, a lo ancho de la calzada) y líneas de detención.
+    float cebra = 0.;
+    if (a0 > 0. && v > a0 && v < a0 + 3.6) cebra = 1.;
+    if (a1 > 0. && v < L - a1 && v > L - a1 - 3.6) cebra = 1.;
+    m = max(m, cebra * step(fract((u + 40.) / 1.05), .5) * step(abs(u), w - .35));
+    float sd = sentido * uMano;
+    if (a1 > 0. && sd >= 0. && abs(v - (L - a1 - 5.)) < .22 && (sentido != 0. ? abs(u) < w - .3 : u * uMano < 0. && abs(u) < w - .3)) m = 1.;
+    if (a0 > 0. && sd <= 0. && abs(v - (a0 + 5.)) < .22 && (sentido != 0. ? abs(u) < w - .3 : u * uMano > 0. && abs(u) < w - .3)) m = 1.;
+    // Desgaste de la pintura.
+    m *= (.72 + .28 * rn(vW, 1.7)) * uMarcas;
+  }
+  col = mix(col, uPintura * (1. - .62 * uNoche), m * .92);
+  if (uNoche > .5 && tramo) {
+    // Luz de las farolas en la calzada (las mismas posiciones que las farolas de la capa de vida).
+    float paso = vClase.x >= 3. ? 30. : 36.;
+    float k = floor((v - a0 - 9. + paso * .5) / paso);
+    float lv = a0 + 9. + k * paso;
+    float lado = vClase.x >= 3. ? (mod(k, 2.) < .5 ? 1. : -1.) : 1.;
+    if (k >= 0. && lv < L - a1 - 4.) {
+      vec2 d = vec2(u - lado * (w - .75), v - lv);
+      col += vec3(1., .62, .26) * exp(-dot(d, d) / 60.) * .55;
+    }
+  }
+  gl_FragColor = vec4(col, alfaZona(vL));
+}`;
+
+/** Halos (faros, pilotos, luminarias): puntos de tamaño en metros, aditivos. */
+const VERT_HALO = /* glsl */ `
+attribute vec3 aColor; attribute float aTam;
+uniform float uAlto;
+varying vec3 vC;
+void main() {
+  vec4 c = projectionMatrix * modelViewMatrix * vec4(position, 1.);
+  vec4 c2 = projectionMatrix * modelViewMatrix * vec4(position + vec3(0., 0., aTam), 1.);
+  float px = length(c2.xy / c2.w - c.xy / c.w) * uAlto;
+  gl_PointSize = clamp(px, aTam > 0. ? 2. : 0., 90.);
+  gl_Position = c; vC = aColor;
+}`;
+const FRAG_HALO = /* glsl */ `
+varying vec3 vC;
+void main() { vec2 d = gl_PointCoord - .5; float r = length(d) * 2.; float a = (exp(-r * r * 5.) * .85 + .15 * exp(-r * r * 30.)) * (1. - r);
+  if (r > 1.) discard; gl_FragColor = vec4(vC * a, a); }`;
+
+/** Textura de lienzo (mancha de sombra, estela, charco de luz). */
+const lienzo = (n: number, dibujar: (g: CanvasRenderingContext2D) => void) => {
+  const cv = document.createElement('canvas');
+  cv.width = cv.height = n;
+  dibujar(cv.getContext('2d')!);
+  return new THREE.CanvasTexture(cv);
+};
+
+// ── Renderer compartido ─────────────────────────────────────────────────────────────────────────────────────────
+
+const renderers = new WeakMap<object, THREE.WebGLRenderer>();
+const rendererDe = (map: MapLibre, gl: WebGLRenderingContext | WebGL2RenderingContext) => {
+  let r = renderers.get(gl);
+  if (!r) {
+    r = new THREE.WebGLRenderer({canvas: map.getCanvas(), context: gl as WebGL2RenderingContext, antialias: true});
+    r.autoClear = false;
+    renderers.set(gl, r);
+  }
+  return r;
+};
+
+type OpcionesRender = {defaultProjectionData: {mainMatrix: ArrayLike<number>}};
+
+/** Una capa Three.js de la vida de la ciudad: dibuja su escena con la cámara de MapLibre en el marco local. */
+class CapaVida implements CustomLayerInterface {
+  type = 'custom' as const;
+  renderingMode: '2d' | '3d';
+  escena = new THREE.Scene();
+  raiz = new THREE.Group();
+  camara = new THREE.Camera();
+  private map: MapLibre | null = null;
+  private renderer: THREE.WebGLRenderer | null = null;
+  constructor(public id: string, private vida: Vida, private nombre: 'suelo' | 'agua' | 'calzada' | 'vida') {
+    this.renderingMode = nombre === 'vida' ? '3d' : '2d';
+    this.escena.add(this.raiz);
+    this.escena.matrixWorldAutoUpdate = true;
+  }
+  onAdd(map: MapLibre, gl: WebGLRenderingContext | WebGL2RenderingContext) {
+    this.map = map;
+    this.renderer = rendererDe(map, gl);
+    this.vida.alAñadir(map);
+  }
+  onRemove() {
+    this.vida.alQuitar(this);
+  }
+  render(_gl: WebGLRenderingContext | WebGL2RenderingContext, o: OpcionesRender) {
+    if (!this.map || !this.renderer || !config.activo) return;
+    this.vida.matriz.fromArray(Array.from(o.defaultProjectionData.mainMatrix));
+    if (!this.vida.preparar(this.nombre, this.raiz)) return;
+    const m = this.vida.marco;
+    if (!m) return;
+    // La y local va al norte y la de Mercator al sur: el giro va en la escala de la raíz (preparar), no en la proyección,
+    // para que Three.js sepa que el modelo está espejado y no descarte las caras de delante.
+    this.camara.projectionMatrix.fromArray(Array.from(o.defaultProjectionData.mainMatrix))
+      .multiply(new THREE.Matrix4().makeTranslation(m.ox, m.oy, 0));
+    this.renderer.resetState();
+    this.renderer.render(this.escena, this.camara);
+    this.renderer.resetState();
+  }
+}
+
+// ── La vida de una ciudad (una por mapa) ────────────────────────────────────────────────────────────────────────
+
+type Movil = {t: Tramo; u: number; dir: number; s0: number; v: number; lo: number; hi: number; tipo: 0 | 1 | 2; color: THREE.Color};
+type Barco = {t: Tramo; u: number; dir: number; s0: number; v: number; lo: number; hi: number; tipo: 0 | 1 | 2; amarrado: boolean};
+type Peaton = {x: number; y: number; dx: number; dy: number; amp: number; v: number; fase: number; t?: Tramo; u?: number; lo?: number; hi?: number};
+
+const MAX = {coches: 9000, taxis: 2500, buses: 260, farolas: 7000, peatones: 14000, traviesas: 60000, carriles: 24000, pretiles: 24000,
+  barcos: 220, halos: 48000, sombras: 12000, haces: 9000, sombrillas: 4000};
+
+class Vida {
+  marco: Marco | null = null;
+  /** Matriz de vista y proyección de MapLibre del fotograma (Mercator): de ella sale la posición de la cámara. */
+  matriz = new THREE.Matrix4();
+  private matrizInv = new THREE.Matrix4();
+  // Uniformes compartidos (antes que las mallas: sus materiales los usan al crearse).
+  private uZona = {value: new THREE.Vector4(0, 0, 1e5, 1)};
+  private uRuido = {value: new THREE.Vector2()};
+  private uNoche = {value: 0};
+  private map: MapLibre | null = null;
+  private capas: CapaVida[] = [];
+  private zona: [number, number, number, number] | null = null; // x0, y0, x1, y1 (m locales)
+  private sucio = true;
+  private ultimo = 0;
+  private espera: ReturnType<typeof setTimeout> | null = null;
+  private quitarEventos: (() => void) | null = null;
+  private tiempo = 0;
+  private tiempoPuesto = NaN;
+  private camPuesta: [number, number, number] = [0, 0, -1e9];
+  /** Lo de este replantado. */
+  private tramos: Tramo[] = [];
+  private moviles: Movil[] = [];
+  private barcos: Barco[] = [];
+  private peatones: Peaton[] = [];
+  // Mallas
+  private sueloMalla = new THREE.Mesh(new THREE.BufferGeometry(), this.matSuelo());
+  private aguaMalla = new THREE.Mesh(new THREE.BufferGeometry(), this.matAgua());
+  private calzadaMalla = new THREE.Mesh(new THREE.BufferGeometry(), this.matCalzada());
+  private lambert = () => new THREE.MeshLambertMaterial({color: '#FFFFFF', vertexColors: true});
+  private coches = new THREE.InstancedMesh(P.geoCoche(), this.lambert(), MAX.coches);
+  private taxis = new THREE.InstancedMesh(P.geoTaxi(), this.lambert(), MAX.taxis);
+  private buses = new THREE.InstancedMesh(P.geoAutobus('urbano'), this.lambert(), MAX.buses);
+  // De lejos (más de ~320 m de la cámara), las mismas piezas en pocas cajas.
+  private cochesLejos = new THREE.InstancedMesh(P.geoCocheLejos(), this.lambert(), MAX.coches);
+  private taxisLejos = new THREE.InstancedMesh(P.geoCocheLejos(), this.lambert(), MAX.taxis);
+  private busesLejos = new THREE.InstancedMesh(P.geoAutobusLejos(), this.lambert(), MAX.buses);
+  private farolas = new THREE.InstancedMesh(P.geoFarola(false), this.lambert(), MAX.farolas);
+  private luminarias = new THREE.InstancedMesh(P.geoLuminaria(), new THREE.MeshBasicMaterial({color: '#B9B6AE', vertexColors: true}), MAX.farolas);
+  private cuerpos = new THREE.InstancedMesh(P.geoPeaton(), this.lambert(), MAX.peatones);
+  private cabezas = new THREE.InstancedMesh(P.geoCabeza(), this.lambert(), MAX.peatones);
+  private traviesas = new THREE.InstancedMesh(P.geoTraviesa(), this.lambert(), MAX.traviesas);
+  private carriles = new THREE.InstancedMesh(P.geoCarril(), this.lambert(), MAX.carriles);
+  private pretiles = new THREE.InstancedMesh(P.geoPretil(), this.lambert(), MAX.pretiles);
+  private sombrillas = new THREE.InstancedMesh(P.geoSombrilla(), this.lambert(), MAX.sombrillas);
+  private mouches = new THREE.InstancedMesh(P.geoBateauMouche(), this.lambert(), MAX.barcos);
+  private peniches = new THREE.InstancedMesh(P.geoPeniche(), this.lambert(), MAX.barcos);
+  private lanchas = new THREE.InstancedMesh(P.geoLancha(), this.lambert(), MAX.barcos);
+  private estelas: THREE.InstancedMesh;
+  private sombras: THREE.InstancedMesh;
+  private haces: THREE.InstancedMesh;
+  private halos: THREE.Points;
+  private halosPos = new Float32Array(MAX.halos * 3);
+  private halosCol = new Float32Array(MAX.halos * 3);
+  private halosTam = new Float32Array(MAX.halos);
+  private nHalosFijos = 0;
+  private sol = new THREE.DirectionalLight('#FFF1DC', 2.1);
+  private cielo = new THREE.HemisphereLight('#EEF3FF', '#6B604F', 1.3);
+  private grupoVida = new THREE.Group();
+  private alturas: THREE.DataTexture | null = null;
+  private paris = false;
+  private izquierda = false;
+
+  constructor() {
+    const sombra = lienzo(64, (g) => {
+      const gr = g.createRadialGradient(32, 32, 6, 32, 32, 32);
+      gr.addColorStop(0, 'rgba(0,0,0,0.75)');
+      gr.addColorStop(0.6, 'rgba(0,0,0,0.45)');
+      gr.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = gr;
+      g.fillRect(0, 0, 64, 64);
+    });
+    this.sombras = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1),
+      new THREE.MeshBasicMaterial({map: sombra, color: '#241D16', transparent: true, opacity: 0.6, depthWrite: false}), MAX.sombras);
+    this.sombras.renderOrder = -2;
+    const estela = lienzo(128, (g) => {
+      // V de espuma que se abre detrás del barco (el barco en lo alto del lienzo).
+      for (let i = 0; i < 160; i++) {
+        const t = i / 160;
+        const y = 4 + t * 120;
+        const a = 0.55 * (1 - t);
+        for (const s of [-1, 1]) {
+          g.fillStyle = `rgba(255,255,255,${a * 0.5})`;
+          g.beginPath();
+          g.arc(64 + s * (4 + t * 50), y, 1.5 + t * 3, 0, Math.PI * 2);
+          g.fill();
+        }
+        g.fillStyle = `rgba(255,255,255,${a * 0.35})`;
+        g.fillRect(58 - t * 4, y, 12 + t * 8, 1.2);
+      }
+    });
+    this.estelas = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1),
+      new THREE.MeshBasicMaterial({map: estela, transparent: true, depthWrite: false, opacity: 0.85}), MAX.barcos);
+    this.estelas.renderOrder = -1;
+    const haz = lienzo(64, (g) => {
+      const gr = g.createRadialGradient(32, 6, 2, 32, 20, 40);
+      gr.addColorStop(0, 'rgba(255,240,210,0.9)');
+      gr.addColorStop(0.5, 'rgba(255,230,190,0.35)');
+      gr.addColorStop(1, 'rgba(255,220,170,0)');
+      g.fillStyle = gr;
+      g.fillRect(0, 0, 64, 64);
+    });
+    this.haces = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({map: haz, transparent: true,
+      depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.55}), MAX.haces);
+    const gh = new THREE.BufferGeometry();
+    gh.setAttribute('position', new THREE.BufferAttribute(this.halosPos, 3));
+    gh.setAttribute('aColor', new THREE.BufferAttribute(this.halosCol, 3));
+    gh.setAttribute('aTam', new THREE.BufferAttribute(this.halosTam, 1));
+    this.halos = new THREE.Points(gh, new THREE.ShaderMaterial({vertexShader: VERT_HALO, fragmentShader: FRAG_HALO,
+      uniforms: {uAlto: {value: 540}}, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending}));
+    for (const m of [this.coches, this.taxis, this.buses, this.cochesLejos, this.taxisLejos, this.busesLejos, this.farolas, this.luminarias, this.cuerpos, this.cabezas,
+      this.traviesas, this.carriles, this.pretiles, this.sombrillas, this.mouches, this.peniches, this.lanchas, this.estelas, this.sombras, this.haces]) {
+      m.count = 0;
+      m.frustumCulled = false;
+      this.grupoVida.add(m);
+    }
+    this.halos.frustumCulled = false;
+    this.grupoVida.add(this.halos);
+    for (const m of [this.sueloMalla, this.aguaMalla, this.calzadaMalla]) m.frustumCulled = false;
+    const az = (SOL_AZIMUT * Math.PI) / 180;
+    const el = Math.PI / 2 - Math.atan(SOMBRA_POR_ALTURA);
+    this.sol.position.set(Math.sin(az) * Math.cos(el), Math.cos(az) * Math.cos(el), Math.sin(el));
+    this.grupoVida.add(this.sol, this.sol.target, this.cielo);
+    this.reconfigurar();
+  }
+
+  // ── Materiales ──
+  private matSuelo() {
+    return new THREE.ShaderMaterial({vertexShader: VERT_PLANO, fragmentShader: FRAG_SUELO, side: THREE.DoubleSide, transparent: true, depthTest: false,
+      depthWrite: false, uniforms: {uCol: {value: Array.from({length: 13}, () => new THREE.Color())}, uJardin: {value: new THREE.Color()},
+        uNoche: this.uNoche, uZona: this.uZona, uRuido: this.uRuido, uOpacidad: {value: 1}}});
+  }
+  private matAgua() {
+    return new THREE.ShaderMaterial({vertexShader: VERT_PLANO, fragmentShader: FRAG_AGUA, side: THREE.DoubleSide, transparent: true, depthTest: false,
+      depthWrite: false, uniforms: {uAlturas: {value: null}, uRaster: {value: new THREE.Vector4(0, 0, 1, 1)}, uCam: {value: new THREE.Vector3()},
+        uT: {value: 0}, uSol: {value: new THREE.Vector3()}, uCieloH: {value: new THREE.Color()}, uCieloZ: {value: new THREE.Color()},
+        uFondo: {value: new THREE.Color()}, uFachadaA: {value: new THREE.Color()}, uFachadaB: {value: new THREE.Color()},
+        uNoche: this.uNoche, uZona: this.uZona, uRuido: this.uRuido, uOpacidad: {value: 1}}});
+  }
+  private matCalzada() {
+    return new THREE.ShaderMaterial({vertexShader: VERT_CALZADA, fragmentShader: FRAG_CALZADA, side: THREE.DoubleSide, transparent: true, depthTest: false,
+      depthWrite: false, uniforms: {uAsfalto: {value: Array.from({length: 8}, () => new THREE.Color())}, uPintura: {value: new THREE.Color('#F4F2EC')},
+        uNoche: this.uNoche, uMarcas: {value: 1}, uMano: {value: 1}, uZona: this.uZona, uRuido: this.uRuido, uOpacidad: {value: 1}}});
+  }
+
+  reconfigurar() {
+    const noche = config.noche;
+    this.uNoche.value = noche ? 1 : 0;
+    this.paris = config.aspecto === 'paris';
+    this.farolas.geometry = P.geoFarola(this.paris);
+    this.sol.intensity = noche ? 0.18 : 2.1;
+    this.cielo.intensity = noche ? 0.3 : 1.3;
+    this.cielo.color.set(noche ? '#3A4870' : '#EEF3FF');
+    // Suelo: la tierra de ciudad de src/ciudad3d.ts (paletaCiudad) con los tonos de cada uso.
+    const tierra = config.tierra && /^#[0-9a-f]{6}$/i.test(config.tierra) ? config.tierra : '#F5E2D1';
+    const base = mezcla(tierra, '#D6D2C8', 0.66);
+    const s = this.sueloMalla.material as THREE.ShaderMaterial;
+    const cols = [mezcla(base, '#CBCBBE', 0.3), base, mezcla(base, '#D2CFCA', 0.35), mezcla(base, '#C4C3C0', 0.5), '#AEC290', '#7F9A62',
+      '#CFCB9C', '#E6D7B4', mezcla(base, '#EEE9E0', 0.55), '#A9BD98', mezcla(base, '#E3DCCF', 0.3), '#A8BE8C', '#A3C287'];
+    const noct = (c: string) => hex(c).multiplyScalar(noche ? 0.32 : 1);
+    (s.uniforms.uCol.value as THREE.Color[]).forEach((c, i) => c.copy(noct(cols[i])));
+    (s.uniforms.uJardin.value as THREE.Color).copy(noct('#AFBC92'));
+    // Asfalto por clase (service, minor, busway, tertiary, secondary, primary, trunk, motorway): gris medio, más oscuro
+    // cuanto más importante; de noche, casi negro (la luz la ponen las farolas).
+    const c = this.calzadaMalla.material as THREE.ShaderMaterial;
+    const asf = noche ? ['#2A2824', '#272521', '#25231F', '#25231F', '#23211E', '#22201D', '#211F1C', '#201E1B']
+      : ['#B3ADA4', '#A8A39B', '#9E9A93', '#A19C94', '#99958E', '#939089', '#8E8B85', '#8A8782'];
+    (c.uniforms.uAsfalto.value as THREE.Color[]).forEach((x, i) => x.set(asf[i]));
+    // Agua: fondo verdoso del atlas, cielo pálido de día, azul noche de noche.
+    const agua = config.agua && /^#[0-9a-f]{6}$/i.test(config.agua) ? config.agua : '#C6D1CB';
+    const a = this.aguaMalla.material as THREE.ShaderMaterial;
+    a.uniforms.uFondo.value.set(noche ? '#0A1320' : mezcla(agua, '#4C7A86', 0.55));
+    a.uniforms.uCieloH.value.set(noche ? '#25334D' : '#E6EDEE');
+    a.uniforms.uCieloZ.value.set(noche ? '#070B14' : '#A2C0D3');
+    const fach = this.paris ? ['#D8CDB8', '#EFE7D8'] : config.aspecto === 'mediterranea' ? ['#D9B795', '#EBDDC4'] : ['#BFB5A8', '#E3DDD3'];
+    a.uniforms.uFachadaA.value.set(fach[0]);
+    a.uniforms.uFachadaB.value.set(fach[1]);
+    const az = (SOL_AZIMUT * Math.PI) / 180;
+    const el = Math.PI / 2 - Math.atan(SOMBRA_POR_ALTURA);
+    a.uniforms.uSol.value.set(Math.sin(az) * Math.cos(el), Math.cos(az) * Math.cos(el), Math.sin(el));
+    (this.luminarias.material as THREE.MeshBasicMaterial).color.set(noche ? '#FFE2B0' : '#A9A79F');
+    (this.sombras.material as THREE.MeshBasicMaterial).opacity = noche ? 0.3 : 0.6;
+    this.haces.visible = noche;
+    this.sucio = true;
+    this.map?.triggerRepaint();
+  }
+
+  // ── Capas en el mapa ──
+  fijar(map: MapLibre, t: number) {
+    this.map = map;
+    this.tiempo = Number.isFinite(t) ? t : 0;
+    if (this.tiempo !== this.tiempoPuesto) map.triggerRepaint();
+    if (this.capas.length && this.capas.every((c) => map.getLayer(c.id))) return;
+    const lista = map.getStyle().layers;
+    const ids = lista.map((l) => l.id);
+    const despues = (de: string[]) => {
+      for (const d of de) {
+        const i = ids.indexOf(d);
+        if (i >= 0) return ids[i + 1];
+      }
+      return undefined;
+    };
+    const ultimaCiudad = () => {
+      let i = ids.length - 1;
+      while (i >= 0 && !ids[i].startsWith(PREFIJO_CIUDAD)) i--;
+      return i >= 0 ? ids[i + 1] : undefined;
+    };
+    if (!this.capas.length) {
+      this.capas = (['suelo', 'agua', 'calzada', 'vida'] as const).map((n) => new CapaVida(`${PREFIJO_CIUDAD}vida-${n}`, this, n));
+    }
+    const [suelo, agua, calzada, vida] = this.capas;
+    const poner = (c: CapaVida, antes: string | undefined) => {
+      if (map.getLayer(c.id)) return;
+      const ok = antes !== undefined && map.getLayer(antes) !== undefined;
+      map.addLayer(c, ok ? antes : undefined);
+      ids.splice(ok ? ids.indexOf(antes!) : ids.length, 0, c.id);
+    };
+    poner(suelo, ids.includes(`${PREFIJO_CIUDAD}verde-borde`) ? `${PREFIJO_CIUDAD}verde-borde` : `${PREFIJO_CIUDAD}agua`);
+    poner(agua, ids.includes(`${PREFIJO_CIUDAD}muelle-sombra`) ? `${PREFIJO_CIUDAD}muelle-sombra` : despues([`${PREFIJO_CIUDAD}agua-ondas`, `${PREFIJO_CIUDAD}agua`]));
+    poner(calzada, despues([`${PREFIJO_CIUDAD}marcas`, `${PREFIJO_CIUDAD}sendas`, `${PREFIJO_CIUDAD}calles`]));
+    poner(vida, ultimaCiudad());
+  }
+  alAñadir(map: MapLibre) {
+    this.map = map;
+    if (this.quitarEventos) return;
+    const alCargar = (e: {sourceId?: string; tile?: unknown}) => {
+      if (e.sourceId === FUENTE_CIUDAD && e.tile) this.sucio = true;
+    };
+    map.on('sourcedata', alCargar);
+    this.quitarEventos = () => map.off('sourcedata', alCargar);
+    this.sucio = true;
+  }
+  alQuitar(c: CapaVida) {
+    if (this.capas.some((x) => x !== c && this.map?.getLayer(x.id))) return;
+    this.quitarEventos?.();
+    this.quitarEventos = null;
+    if (this.espera) clearTimeout(this.espera);
+    this.espera = null;
+  }
+
+  /** Pone en `raiz` lo que dibuja cada capa este fotograma (replanta si toca). Falso: nada que dibujar. */
+  preparar(nombre: 'suelo' | 'agua' | 'calzada' | 'vida', raiz: THREE.Group) {
+    const map = this.map!;
+    const z = map.getZoom();
+    if (z < Z.barcos - 0.2) return false;
+    // Lo común se hace una vez por fotograma, en la capa del suelo (la primera que se dibuja).
+    if (nombre === 'suelo') {
+      this.revisar();
+      this.porFotograma(z);
+    }
+    if (!this.marco) return false;
+    const k = this.marco.s;
+    if (nombre === 'suelo') {
+      if (z < Z.suelo) return false;
+      raiz.scale.set(k, -k, k);
+      if (raiz.children[0] !== this.sueloMalla) raiz.add(this.sueloMalla);
+      (this.sueloMalla.material as THREE.ShaderMaterial).uniforms.uOpacidad.value = suave(Z.suelo, Z.suelo + 0.7, z);
+      return true;
+    }
+    if (nombre === 'agua') {
+      if (z < Z.suelo) return false;
+      raiz.scale.set(k, -k, k);
+      if (raiz.children[0] !== this.aguaMalla) raiz.add(this.aguaMalla);
+      const u = (this.aguaMalla.material as THREE.ShaderMaterial).uniforms;
+      u.uOpacidad.value = suave(Z.suelo, Z.suelo + 0.7, z);
+      u.uT.value = this.tiempo;
+      u.uCam.value.fromArray(this.camaraLocal());
+      return true;
+    }
+    if (nombre === 'calzada') {
+      if (z < Z.calzada) return false;
+      raiz.scale.set(k, -k, k);
+      if (raiz.children[0] !== this.calzadaMalla) raiz.add(this.calzadaMalla);
+      const u = (this.calzadaMalla.material as THREE.ShaderMaterial).uniforms;
+      u.uOpacidad.value = suave(Z.calzada, Z.calzada + 0.6, z);
+      u.uMarcas.value = suave(Z.marcas, Z.marcas + 0.6, z);
+      u.uMano.value = this.izquierda ? -1 : 1;
+      return true;
+    }
+    // Vida: brota como los edificios (escala vertical) al pasar su zoom.
+    const crecer = Math.min(1, Math.max(0.02, (z - Z.trafico) / 0.6));
+    raiz.scale.set(k, -k, k * crecer);
+    if (raiz.children[0] !== this.grupoVida) raiz.add(this.grupoVida);
+    (this.halos.material as THREE.ShaderMaterial).uniforms.uAlto.value = map.getCanvas().height / 2;
+    return true;
+  }
+
+  /** Datos para depurar (banco de pruebas). */
+  informe() {
+    const u = (this.aguaMalla.material as THREE.ShaderMaterial).uniforms;
+    const img = this.alturas?.image as {data: Uint8Array} | undefined;
+    let maxR = 0, n = 0;
+    if (img) for (let i = 0; i < img.data.length; i += 4) if (img.data[i] > 0) {
+      n++;
+      maxR = Math.max(maxR, img.data[i]);
+    }
+    return {cam: this.camaraLocal(), marco: this.marco, raster: u.uRaster.value.toArray(), maxR, pixeles: n, zona: this.zona,
+      matriz: this.matriz.elements.slice()};
+  }
+
+  /** Posición de la cámara en metros locales (para el reflejo del agua y el nivel de detalle). */
+  private camaraLocal(): [number, number, number] {
+    // El ojo es el punto que la matriz de vista y proyección lleva a w = 0: C = M⁻¹ · (0, 0, 1, 0).
+    const o = this.marco;
+    if (!o) return [0, 0, 1000];
+    const c = new THREE.Vector4(0, 0, 1, 0).applyMatrix4(this.matrizInv.copy(this.matriz).invert());
+    if (Math.abs(c.w) < 1e-12) return [0, 0, 1000];
+    const [x, y, z] = [c.x / c.w, c.y / c.w, c.z / c.w];
+    const [lx, ly] = local(o, x, y);
+    return [lx, ly, Math.abs(z / o.s)];
+  }
+
+  /** ¿Hay que replantar? Al llegar teselas o si la cámara sale de la zona plantada (como los árboles). */
+  private revisar() {
+    const map = this.map!;
+    const c = map.getCenter();
+    if (this.zona && this.marco) {
+      const [cx, cy] = local(this.marco, ...merc(c.lng, c.lat));
+      const vz = this.zonaVisible(cx, cy);
+      const z = this.zona;
+      if (vz[0] < z[0] - 1 || vz[1] < z[1] - 1 || vz[2] > z[2] + 1 || vz[3] > z[3] + 1) this.sucio = true;
+    }
+    if (!this.sucio) return;
+    const ahora = performance.now();
+    if (!map.isSourceLoaded(FUENTE_CIUDAD) && ahora - this.ultimo < 450) {
+      this.espera ??= setTimeout(() => {
+        this.espera = null;
+        map.triggerRepaint();
+      }, 470);
+      return;
+    }
+    this.sucio = false;
+    this.ultimo = ahora;
+    this.plantar();
+  }
+
+  private zonaVisible(cx: number, cy: number): [number, number, number, number] {
+    const map = this.map!;
+    const o = this.marco!;
+    const b = map.getBounds();
+    const [x0, y0] = local(o, ...merc(b.getWest(), b.getSouth()));
+    const [x1, y1] = local(o, ...merc(b.getEast(), b.getNorth()));
+    return [Math.max(Math.min(x0, x1), cx - RADIO), Math.max(Math.min(y0, y1), cy - RADIO),
+      Math.min(Math.max(x0, x1), cx + RADIO), Math.min(Math.max(y0, y1), cy + RADIO)];
+  }
+
+  // ── Replantado ──
+  private plantar() {
+    const t0 = performance.now();
+    this.plantar2();
+    Object.assign(estadoVida, {plantados: estadoVida.plantados + 1, msPlantar: Math.round(performance.now() - t0), tramos: this.tramos.length,
+      aparcados: this.moviles.filter((m) => m.v === 0).length, farolas: this.farolas.count, peatones: this.peatones.length,
+      barcos: this.barcos.length, traviesas: this.traviesas.count, pretiles: this.pretiles.count,
+      triSuelo: (this.sueloMalla.geometry.getAttribute('position')?.count ?? 0) / 3,
+      triAgua: (this.aguaMalla.geometry.getAttribute('position')?.count ?? 0) / 3,
+      triCalzada: (this.calzadaMalla.geometry.getAttribute('position')?.count ?? 0) / 3});
+  }
+  private plantar2() {
+    const map = this.map!;
+    const c = map.getCenter();
+    if (!this.marco) this.marco = marcoEn(c.lng, c.lat);
+    {
+      const [cx, cy] = local(this.marco, ...merc(c.lng, c.lat));
+      if (Math.abs(cx) > 8000 || Math.abs(cy) > 8000) this.marco = marcoEn(c.lng, c.lat);
+    }
+    const o = this.marco;
+    this.uRuido.value.set(o.ruido[0], o.ruido[1]);
+    this.izquierda = porLaIzquierda(c.lng, c.lat);
+    const kLat = Math.cos((c.lat * Math.PI) / 180) / Math.cos((40 * Math.PI) / 180);
+    const [cx, cy] = local(o, ...merc(c.lng, c.lat));
+    const vz = this.zonaVisible(cx, cy);
+    const mx = (vz[2] - vz[0]) * 0.18, my = (vz[3] - vz[1]) * 0.18;
+    const zona: [number, number, number, number] = [Math.max(vz[0] - mx, cx - RADIO), Math.max(vz[1] - my, cy - RADIO),
+      Math.min(vz[2] + mx, cx + RADIO), Math.min(vz[3] + my, cy + RADIO)];
+    this.zona = zona;
+    const zx = (zona[0] + zona[2]) / 2, zy = (zona[1] + zona[3]) / 2;
+    const zr = Math.max(zona[2] - zona[0], zona[3] - zona[1]) / 2;
+    this.uZona.value.set(zx, zy, zr, Math.min(700, zr * 0.25));
+    const enZona = (x: number, y: number, m = 0) => x >= zona[0] - m && x <= zona[2] + m && y >= zona[1] - m && y <= zona[3] + m;
+
+    const tiempos: Record<string, number> = {};
+    let tt = performance.now();
+    const marca = (k: string) => {
+      const a = performance.now();
+      tiempos[k] = Math.round(a - tt);
+      tt = a;
+    };
+    const teselas = leerTeselas(map);
+    marca('leer');
+    estadoVida.teselas = teselas.length;
+    const finas = teselas.filter((t) => t.z >= 14);
+    const finasOMax = finas.length ? finas : teselas.filter((t) => t.z >= 13);
+
+    // Suelo: fondo (cuadrado grande alrededor de la zona) y polígonos de usos, cubiertas, parques y plazas.
+    {
+      const pos: number[] = [], cod: number[] = [];
+      const R = Math.max(RADIO_FONDO, zr);
+      pos.push(zx - R, zy - R, 0, zx + R, zy - R, 0, zx + R, zy + R, 0, zx - R, zy - R, 0, zx + R, zy + R, 0, zx - R, zy + R, 0);
+      for (let i = 0; i < 6; i++) cod.push(0);
+      const capasSuelo: Malla[] = [];
+      for (const t of teselas) if (t.z >= 12) capasSuelo.push(...t.suelo);
+      capasSuelo.sort((a, b) => ORDEN_SUELO[a.codigo] - ORDEN_SUELO[b.codigo]);
+      for (const t of teselas) if (t.z >= 13) capasSuelo.push(...t.plazas);
+      for (const m of capasSuelo) {
+        for (let k = 0; k < m.i.length; k++) {
+          const j = m.i[k];
+          const [x, y] = local(o, m.v[j * 2], m.v[j * 2 + 1]);
+          pos.push(x, y, 0);
+          cod.push(m.codigo);
+        }
+      }
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      g.setAttribute('aCodigo', new THREE.Float32BufferAttribute(cod, 1));
+      this.sueloMalla.geometry.dispose();
+      this.sueloMalla.geometry = g;
+    }
+
+    // Agua: polígonos (las piscinas y estanques aparte: casi sin oleaje) y anillos para saber qué es agua.
+    const aguaRej = new Rejilla(40);
+    {
+      const pos: number[] = [], cod: number[] = [];
+      for (const t of teselas) {
+        if (t.z < 12) continue;
+        for (const a of t.agua) {
+          const quieta = a.cls === 'swimming_pool' || a.cls === 'pond' ? 2 : 0;
+          for (let k = 0; k < a.i.length; k++) {
+            const j = a.i[k];
+            const [x, y] = local(o, a.v[j * 2], a.v[j * 2 + 1]);
+            pos.push(x, y, 0);
+            cod.push(quieta);
+          }
+          if (t.z >= 14 || !finas.length) aguaRej.add(a.anillos.map((r) => anilloLocal(o, r)), a.cls);
+        }
+      }
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      g.setAttribute('aCodigo', new THREE.Float32BufferAttribute(cod, 1));
+      this.aguaMalla.geometry.dispose();
+      this.aguaMalla.geometry = g;
+    }
+
+    // Grafo de calles, calzada y lo que va por ella.
+    const tramos = grafo(finasOMax, o, kLat).filter((t) => {
+      const [x, y] = [t.x[0], t.y[0]], [x2, y2] = [t.x[t.x.length - 1], t.y[t.y.length - 1]];
+      return enZona(x, y, 300) || enZona(x2, y2, 300);
+    });
+    this.tramos = tramos;
+    marca('grafo');
+    this.calzada(tramos);
+    marca('calzada');
+
+    // Mapa de alturas de los edificios (reflejos en el agua) y luces de las farolas (sus reflejos de noche).
+    const farolas = this.colocarFarolas(tramos, enZona);
+    this.mapaAlturas(teselas.filter((t) => t.z >= 13), zona, farolas);
+    marca('alturas');
+
+    // Tráfico, aparcados, peatones, vías, muelles y barcos.
+    this.colocarTrafico(tramos, c.lng, c.lat, enZona);
+    marca('trafico');
+    this.colocarVias(tramosDe(finasOMax, 'tren', o), cx, cy);
+    marca('vias');
+    this.colocarPretiles(finasOMax, o, aguaRej, enZona);
+    this.colocarBarcos(tramosDe(finasOMax, 'cauces', o), aguaRej, enZona);
+    marca('agua');
+    this.colocarPeatones(finasOMax, o, tramos, tramosDe(finasOMax, 'sendas', o), cx, cy);
+    marca('peatones');
+    estadoVida.tiempos = tiempos;
+    this.tiempoPuesto = NaN;
+  }
+
+  /** Cinta de calzada por tramo (con inglete en los quiebros) y un disco en cada extremo (cruces y esquinas). */
+  private calzada(tramos: Tramo[]) {
+    const orden = tramos.filter((t) => !t.puente).sort((a, b) => (RANGO[a.cls] ?? 0) - (RANGO[b.cls] ?? 0));
+    const N = 10; // lados de los discos de los extremos
+    let total = 0;
+    for (const t of orden) total += (t.x.length - 1) * 6 + 2 * N * 3;
+    const pos = new Float32Array(total * 3), uv = new Float32Array(total * 2), datos = new Float32Array(total * 4);
+    const clase = new Float32Array(total * 4), carril = new Float32Array(total);
+    let k = 0;
+    let [d0, d1, d2, d3, c0, c1, c2, c3, lw] = [0, 0, 0, 0, 0, 0, 0, 0, 0];
+    const vert = (x: number, y: number, u: number, v: number) => {
+      pos[k * 3] = x;
+      pos[k * 3 + 1] = y;
+      uv[k * 2] = u;
+      uv[k * 2 + 1] = v;
+      datos.set([d0, d1, d2, d3], k * 4);
+      clase.set([c0, c1, c2, c3], k * 4);
+      carril[k++] = lw;
+    };
+    for (const t of orden) {
+      const car = carrilesDe(t);
+      [d0, d1, d2, d3] = [t.w, t.L, t.a0, t.a1];
+      [c0, c1, c2, c3] = [RANGO[t.cls] ?? 1, t.sentido > 0 ? 1 : t.sentido < 0 ? -1 : 0, car.n, marcasDe(t.cls)];
+      lw = car.lw;
+      const n = t.x.length;
+      for (let i = 0; i + 1 < n; i++) {
+        const j = i + 1;
+        const [ai, bi] = [t.w * t.mi[i], t.w * t.mi[j]];
+        const [alx, aly, arx, ary] = [t.x[i] + t.nx[i] * ai, t.y[i] + t.ny[i] * ai, t.x[i] - t.nx[i] * ai, t.y[i] - t.ny[i] * ai];
+        const [blx, bly, brx, bry] = [t.x[j] + t.nx[j] * bi, t.y[j] + t.ny[j] * bi, t.x[j] - t.nx[j] * bi, t.y[j] - t.ny[j] * bi];
+        vert(arx, ary, -t.w, t.s[i]);
+        vert(brx, bry, -t.w, t.s[j]);
+        vert(blx, bly, t.w, t.s[j]);
+        vert(arx, ary, -t.w, t.s[i]);
+        vert(blx, bly, t.w, t.s[j]);
+        vert(alx, aly, t.w, t.s[i]);
+      }
+      // Discos en los extremos: tapan la esquina redonda de la línea de MapLibre (v < 0: sin marcas).
+      for (const j of [0, n - 1]) {
+        for (let q = 0; q < N; q++) {
+          const a1 = (q / N) * Math.PI * 2, a2 = ((q + 1) / N) * Math.PI * 2;
+          vert(t.x[j], t.y[j], 0, -1);
+          vert(t.x[j] + Math.cos(a1) * t.w, t.y[j] + Math.sin(a1) * t.w, t.w, -1);
+          vert(t.x[j] + Math.cos(a2) * t.w, t.y[j] + Math.sin(a2) * t.w, t.w, -1);
+        }
+      }
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    g.setAttribute('aUV', new THREE.BufferAttribute(uv, 2));
+    g.setAttribute('aDatos', new THREE.BufferAttribute(datos, 4));
+    g.setAttribute('aClase', new THREE.BufferAttribute(clase, 4));
+    g.setAttribute('aCarril', new THREE.BufferAttribute(carril, 1));
+    this.calzadaMalla.geometry.dispose();
+    this.calzadaMalla.geometry = g;
+  }
+
+  /** Farolas a intervalos en la acera, al tresbolillo en las calles principales (las mismas que pinta la calzada). */
+  private colocarFarolas(tramos: Tramo[], enZona: (x: number, y: number, m?: number) => boolean) {
+    const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Vector3(1, 1, 1), v = new THREE.Vector3();
+    const p = [0, 0, 0, 0];
+    const luces: [number, number][] = [];
+    let n = 0;
+    let nh = 0;
+    for (const t of tramos) {
+      if (t.puente || t.cls === 'service' || t.cls === 'motorway') continue;
+      const rango = RANGO[t.cls] ?? 1;
+      const paso = rango >= 3 ? 30 : 36;
+      for (let k = 0; ; k++) {
+        const lv = t.a0 + 9 + k * paso;
+        if (lv > t.L - t.a1 - 4 || n >= MAX.farolas) break;
+        const lado = rango >= 3 ? (k % 2 === 0 ? 1 : -1) : 1;
+        enTramo(t, lv, lado * (t.w + 0.6), p);
+        if (!enZona(p[0], p[1])) continue;
+        // La farola mira a la calzada: su brazo (+x) hacia el eje.
+        const ang = Math.atan2(p[3], p[2]) + (lado > 0 ? -Math.PI / 2 : Math.PI / 2);
+        q.setFromAxisAngle(new THREE.Vector3(0, 0, 1), ang);
+        m.compose(v.set(p[0], p[1], 0), q, e);
+        this.farolas.setMatrixAt(n, m);
+        this.luminarias.setMatrixAt(n, m);
+        const lx = p[0] + Math.cos(ang) * P.LUZ_FAROLA.x, ly = p[1] + Math.sin(ang) * P.LUZ_FAROLA.x;
+        luces.push([lx, ly]);
+        if (config.noche && nh < MAX.halos) {
+          this.halosPos.set([lx, ly, P.LUZ_FAROLA.z - 0.1], nh * 3);
+          this.halosCol.set([1, 0.72, 0.38], nh * 3);
+          this.halosTam[nh] = 3.2;
+          nh++;
+        }
+        n++;
+      }
+    }
+    for (const x of [this.farolas, this.luminarias]) {
+      x.count = n;
+      x.instanceMatrix.needsUpdate = true;
+    }
+    this.nHalosFijos = nh;
+    return luces;
+  }
+
+  /** Mapa de alturas (R: altura en m, G: tono, B: luz de farola) de la zona, para el agua. */
+  private mapaAlturas(teselas: Tesela[], zona: [number, number, number, number], luces: [number, number][]) {
+    const o = this.marco!;
+    const N = 1024;
+    const [x0, y0] = [zona[0] - 300, zona[1] - 300];
+    const lado = Math.max(zona[2] - zona[0], zona[3] - zona[1]) + 600;
+    const esc = N / lado;
+    const cv = document.createElement('canvas');
+    cv.width = cv.height = N;
+    const g = cv.getContext('2d', {willReadFrequently: true})!;
+    g.fillStyle = '#000';
+    g.fillRect(0, 0, N, N);
+    // Solo cuentan los edificios que se pueden reflejar: a menos de ~160 m del agua (celdas de 80 m marcadas).
+    const cerca = new Set<number>();
+    const C = 80;
+    for (const t of teselas) for (const a of t.agua) {
+      let [x0a, y0a, x1a, y1a] = [Infinity, Infinity, -Infinity, -Infinity];
+      for (let k = 0; k < a.v.length; k += 2) {
+        const [x, y] = local(o, a.v[k], a.v[k + 1]);
+        [x0a, y0a, x1a, y1a] = [Math.min(x0a, x), Math.min(y0a, y), Math.max(x1a, x), Math.max(y1a, y)];
+      }
+      if (x1a - x0a > lado * 3) continue; // el mar que lo cubre todo: sin límite útil
+      for (let i = Math.floor((x0a - 160) / C); i <= Math.floor((x1a + 160) / C); i++) {
+        for (let j = Math.floor((y0a - 160) / C); j <= Math.floor((y1a + 160) / C); j++) cerca.add(i * 100003 + j);
+      }
+    }
+    const orden = teselas.flatMap((t) => t.edificios).filter((e) => {
+      const [x, y] = local(o, e.anillos[0][0], e.anillos[0][1]);
+      return cerca.has(Math.floor(x / C) * 100003 + Math.floor(y / C));
+    }).sort((a, b) => a.h - b.h);
+    for (const e of orden) {
+      g.fillStyle = `rgb(${Math.min(255, Math.round(e.h))},${Math.round(e.tono * 255)},0)`;
+      g.beginPath();
+      for (const r of e.anillos) {
+        for (let k = 0; k < r.length; k += 2) {
+          const [x, y] = local(o, r[k], r[k + 1]);
+          const px = (x - x0) * esc, py = (y - y0) * esc;
+          if (k === 0) g.moveTo(px, py);
+          else g.lineTo(px, py);
+        }
+        g.closePath();
+      }
+      g.fill('evenodd');
+    }
+    const datos = g.getImageData(0, 0, N, N);
+    if (config.noche && luces.length) {
+      const cl = document.createElement('canvas');
+      cl.width = cl.height = N;
+      const gl = cl.getContext('2d', {willReadFrequently: true})!;
+      gl.globalCompositeOperation = 'lighter';
+      const r = Math.max(2, 6 * esc);
+      for (const [x, y] of luces) {
+        const px = (x - x0) * esc, py = (y - y0) * esc;
+        const gr = gl.createRadialGradient(px, py, 0, px, py, r);
+        gr.addColorStop(0, 'rgba(255,255,255,1)');
+        gr.addColorStop(1, 'rgba(255,255,255,0)');
+        gl.fillStyle = gr;
+        gl.fillRect(px - r, py - r, r * 2, r * 2);
+      }
+      const l = gl.getImageData(0, 0, N, N).data;
+      for (let i = 0; i < N * N; i++) datos.data[i * 4 + 2] = l[i * 4];
+    }
+    // El lienzo va con y hacia abajo en filas; la textura se lee con (x, y) locales: v = (y − y0)/lado, fila = py.
+    const tex = new THREE.DataTexture(new Uint8Array(datos.data.buffer.slice(0)), N, N, THREE.RGBAFormat);
+    tex.flipY = false;
+    tex.magFilter = THREE.NearestFilter;
+    tex.minFilter = THREE.NearestFilter;
+    tex.needsUpdate = true;
+    this.alturas?.dispose();
+    this.alturas = tex;
+    const u = (this.aguaMalla.material as THREE.ShaderMaterial).uniforms;
+    u.uAlturas.value = tex;
+    u.uRaster.value.set(x0, y0, lado, 1 / lado);
+  }
+
+  /** Coches por carril y sentido (densidad por clase), autobuses y taxis, y aparcados donde la calle tiene sitio. */
+  private colocarTrafico(tramos: Tramo[], lng: number, lat: number, enZona: (x: number, y: number, m?: number) => boolean) {
+    this.moviles = [];
+    const nuevaYork = enNuevaYork(lng, lat);
+    const londres = enLondres(lng, lat);
+    const mano = this.izquierda ? -1 : 1;
+    const HUECO: Record<string, number> = {motorway: 30, trunk: 26, primary: 21, secondary: 24, tertiary: 30, minor: 46, busway: 70, service: 90};
+    const VEL: Record<string, number> = {motorway: 24, trunk: 17, primary: 11, secondary: 10, tertiary: 9, minor: 7, busway: 9, service: 4};
+    const aparcados: Movil[] = [];
+    if (!config.trafico) return;
+    for (const t of tramos) {
+      const lo = t.a0 > 0 ? t.a0 + 3.8 : 1.5, hi = t.L - (t.a1 > 0 ? t.a1 + 3.8 : 1.5);
+      if (hi - lo < 8) continue;
+      const [mx, my] = [(t.x[0] + t.x[t.x.length - 1]) / 2, (t.y[0] + t.y[t.y.length - 1]) / 2];
+      if (!enZona(mx, my, 200)) continue;
+      const car = carrilesDe(t);
+      const sem = Math.floor(t.semilla * 1e9);
+      // Carriles: [u, sentido] (sentido 1 = como la geometría).
+      const carriles: [number, number][] = [];
+      if (t.sentido !== 0) for (let i = 0; i < car.n; i++) carriles.push([(i - (car.n - 1) / 2) * car.lw, t.sentido]);
+      else for (let i = 0; i < car.n; i++) carriles.push([-mano * car.lw * (i + 0.5), 1], [mano * car.lw * (i + 0.5), -1]);
+      const hueco = HUECO[t.cls] ?? 40;
+      carriles.forEach(([u, dir], ci) => {
+        const largo = hi - lo;
+        // En los puentes, algo menos (la fila de coches sobre el tablero claro se leía como un atasco).
+        const dens = (0.55 + 0.6 * hash(sem, ci, 1)) * (t.puente ? 0.5 : 1);
+        const n = Math.floor((largo / hueco) * dens + hash(sem, ci, 2));
+        const v = (VEL[t.cls] ?? 8) * (0.85 + 0.3 * hash(sem, ci, 3));
+        for (let k = 0; k < n; k++) {
+          const r = hash(sem, ci * 977 + k, 4);
+          let tipo: 0 | 1 | 2 = 0;
+          if ((t.cls === 'primary' || t.cls === 'secondary' || t.cls === 'busway') && r < (t.cls === 'busway' ? 0.8 : 0.06) && largo / n > 16) tipo = 2;
+          else if (nuevaYork && r < 0.34) tipo = 1;
+          const color = tipo === 1 ? hex('#F2BE1A') : tipo === 2 ? hex(londres ? '#FFFFFF' : '#FFFFFF')
+            : hex(P.COLORES_COCHE[Math.floor(hash(sem, ci * 977 + k, 5) * P.COLORES_COCHE.length)]);
+          this.moviles.push({t, u, dir, s0: ((k + 0.35 * hash(sem, k, 6)) / n) * largo, v: config.movimiento ? v : 0, lo, hi, tipo, color});
+        }
+      });
+      // Aparcados en cordón, junto al bordillo, donde la calle tiene sitio (carrilesDe).
+      if (car.aparcar) {
+        for (const lado of [-1, 1]) {
+          const u = lado * (t.w - 1.05);
+          for (let s = lo + 1; s < hi - 3; s += 5.6) {
+            const r = hash(sem, Math.round(s * 10) * lado, 7);
+            if (r > 0.72) continue;
+            const color = hex(P.COLORES_COCHE[Math.floor(hash(sem, Math.round(s * 10) * lado, 8) * P.COLORES_COCHE.length)]);
+            const dir = t.sentido !== 0 ? t.sentido : lado * mano > 0 ? -1 : 1;
+            aparcados.push({t, u, dir, s0: s + 2.6, v: 0, lo: -1e9, hi: 1e9, tipo: nuevaYork && r < 0.08 ? 1 : 0, color});
+          }
+        }
+      }
+    }
+    this.moviles.push(...aparcados);
+    this.buses.geometry = P.geoAutobus(londres ? 'dos-pisos' : 'urbano');
+  }
+
+  /** Vías de tren: traviesas cada 0,65 m y dos carriles por tramo (ancho internacional, 1,435 m). */
+  private colocarVias(vias: Tramo[], cx: number, cy: number) {
+    const m = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), e = new THREE.Vector3();
+    const eje = new THREE.Vector3(0, 0, 1);
+    let nt = 0, nc = 0;
+    const R = 1600;
+    const p = [0, 0, 0, 0];
+    for (const t of vias) {
+      const tranvia = t.sub === 'tram';
+      for (let i = 0; i + 1 < t.x.length; i++) {
+        const [ax, ay, bx, by] = [t.x[i], t.y[i], t.x[i + 1], t.y[i + 1]];
+        if (Math.max(Math.abs(ax - cx), Math.abs(ay - cy)) > R && Math.max(Math.abs(bx - cx), Math.abs(by - cy)) > R) continue;
+        const L = Math.hypot(bx - ax, by - ay);
+        const ang = Math.atan2(by - ay, bx - ax) - Math.PI / 2;
+        q.setFromAxisAngle(eje, ang);
+        for (const s of [-0.7175, 0.7175]) {
+          if (nc >= MAX.carriles) break;
+          const nx = -(by - ay) / L, ny = (bx - ax) / L;
+          m.compose(v.set((ax + bx) / 2 + nx * s, (ay + by) / 2 + ny * s, tranvia ? -0.1 : 0), q, e.set(1, L, 1));
+          this.carriles.setMatrixAt(nc++, m);
+        }
+      }
+      if (tranvia) continue;
+      for (let s = 0.3; s < t.L && nt < MAX.traviesas; s += 0.65) {
+        enTramo(t, s, 0, p);
+        if (Math.max(Math.abs(p[0] - cx), Math.abs(p[1] - cy)) > R) continue;
+        q.setFromAxisAngle(eje, Math.atan2(p[3], p[2]) - Math.PI / 2);
+        m.compose(v.set(p[0], p[1], 0), q, e.set(1, 1, 1));
+        this.traviesas.setMatrixAt(nt++, m);
+      }
+    }
+    this.traviesas.count = nt;
+    this.carriles.count = nc;
+    this.traviesas.instanceMatrix.needsUpdate = true;
+    this.carriles.instanceMatrix.needsUpdate = true;
+    const col = config.noche ? 0.25 : 1;
+    (this.traviesas.material as THREE.MeshLambertMaterial).color.setRGB(0.66 * col, 0.64 * col, 0.6 * col);
+    (this.carriles.material as THREE.MeshLambertMaterial).color.setRGB(0.42 * col, 0.39 * col, 0.36 * col);
+  }
+
+  /** Pretil de piedra en las orillas de ríos, canales y dársenas (no en las juntas entre polígonos de agua). */
+  private colocarPretiles(teselas: Tesela[], o: Marco, agua: Rejilla, enZona: (x: number, y: number, m?: number) => boolean) {
+    const m = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), e = new THREE.Vector3();
+    const eje = new THREE.Vector3(0, 0, 1);
+    let n = 0;
+    for (const t of teselas) {
+      const nn = 2 ** t.z;
+      const [bx0, by0, bx1, by1] = [t.x / nn, t.y / nn, (t.x + 1) / nn, (t.y + 1) / nn];
+      for (const a of t.agua) {
+        if (!['river', 'canal', 'dock'].includes(a.cls)) continue;
+        for (const r of a.anillos) {
+          for (let k = 0; k + 3 < r.length; k += 2) {
+            const [mx0, my0, mx1, my1] = [r[k], r[k + 1], r[k + 2], r[k + 3]];
+            // Lados en el borde de más de la tesela: no son orilla.
+            const fuera = (x: number, y: number) => x < bx0 - 1e-9 || x > bx1 + 1e-9 || y < by0 - 1e-9 || y > by1 + 1e-9;
+            if (fuera(mx0, my0) && fuera(mx1, my1)) continue;
+            const [ax, ay] = local(o, mx0, my0), [bx, by] = local(o, mx1, my1);
+            const L = Math.hypot(bx - ax, by - ay);
+            if (L < 0.5 || !enZona(ax, ay)) continue;
+            const nx = -(by - ay) / L, ny = (bx - ax) / L;
+            const [cx, cy] = [(ax + bx) / 2, (ay + by) / 2];
+            const iz = agua.dentro(cx + nx * 2.5, cy + ny * 2.5), de = agua.dentro(cx - nx * 2.5, cy - ny * 2.5);
+            if (iz === de) continue; // agua a los dos lados (junta) o a ninguno
+            const lado = iz ? -1 : 1; // hacia tierra
+            if (n >= MAX.pretiles) break;
+            q.setFromAxisAngle(eje, Math.atan2(by - ay, bx - ax) - Math.PI / 2);
+            m.compose(v.set(cx + nx * 0.3 * lado, cy + ny * 0.3 * lado, 0), q, e.set(1, L + 0.3, 1));
+            this.pretiles.setMatrixAt(n++, m);
+          }
+        }
+      }
+    }
+    this.pretiles.count = n;
+    this.pretiles.instanceMatrix.needsUpdate = true;
+    (this.pretiles.material as THREE.MeshLambertMaterial).color.setScalar(config.noche ? 0.3 : 1);
+  }
+
+  /** Barcos por el cauce (waterway): bateaux-mouches en París, péniches en los ríos anchos, lanchas; y amarrados. */
+  private colocarBarcos(cauces: Tramo[], agua: Rejilla, enZona: (x: number, y: number, m?: number) => boolean) {
+    this.barcos = [];
+    if (!config.trafico) return;
+    const p = [0, 0, 0, 0];
+    for (const t of cauces) {
+      if (t.L < 60) continue;
+      const sem = Math.floor(t.semilla * 1e9);
+      // Ancho del cauce: a cada lado del eje, hasta salir del agua (cada 4 m, hasta 250 m).
+      let ancho = 1e9;
+      const medir = (s: number) => {
+        enTramo(t, s, 0, p);
+        let [i, d] = [0, 0];
+        while (i < 250 && agua.dentro(p[0] - p[3] * (i + 4), p[1] + p[2] * (i + 4))) i += 4;
+        while (d < 250 && agua.dentro(p[0] + p[3] * (d + 4), p[1] - p[2] * (d + 4))) d += 4;
+        return [i, d];
+      };
+      const muestras = [0.25, 0.5, 0.75].map((f) => medir(t.L * f));
+      for (const [i, d] of muestras) ancho = Math.min(ancho, i + d);
+      if (ancho < 24) continue;
+      const [mx, my] = [(t.x[0] + t.x[t.x.length - 1]) / 2, (t.y[0] + t.y[t.y.length - 1]) / 2];
+      if (!enZona(mx, my, 600)) continue;
+      const parisino = this.paris && ancho >= 50;
+      // Gabarras solo en los grandes ríos navegables del norte (Sena, Rin, Támesis, Hudson…); en el resto, lanchas.
+      const fluvial = ['paris', 'europa', 'norteamerica', 'asia'].includes(config.aspecto) && ancho >= 70;
+      for (const dir of [1, -1]) {
+        const n = Math.max(0, Math.round((t.L / (fluvial || parisino ? 420 : 900)) * (0.6 + hash(sem, dir, 1))));
+        for (let k = 0; k < n; k++) {
+          const r = hash(sem, dir * 31 + k, 2);
+          const tipo: 0 | 1 | 2 = parisino ? (r < 0.5 ? 0 : r < 0.88 ? 1 : 2) : fluvial ? (r < 0.55 ? 1 : 2) : 2;
+          const v = [3.6, 2.8, 5][tipo] * (0.85 + 0.3 * hash(sem, k, 3));
+          this.barcos.push({t, u: -dir * (this.izquierda ? -1 : 1) * ancho * 0.18, dir, s0: ((k + hash(sem, k, 4) * 0.5) / Math.max(1, n)) * t.L,
+            v: config.movimiento ? v : 0, lo: 10, hi: t.L - 10, tipo, amarrado: false});
+        }
+      }
+      // Amarrados junto al muelle (péniches vivienda, como en los muelles del Sena).
+      if (ancho >= 40 && (this.paris || fluvial)) {
+        for (let s = 30; s < t.L - 30; s += 46) {
+          const r = hash(sem, Math.round(s), 5);
+          if (r > (this.paris ? 0.45 : 0.2)) continue;
+          const lado = hash(sem, Math.round(s), 6) < 0.5 ? 1 : -1;
+          const [i, d] = medir(s);
+          const u = lado > 0 ? i - 4.5 : -(d - 4.5);
+          if (Math.abs(u) < 10) continue;
+          this.barcos.push({t, u, dir: 1, s0: s, v: 0, lo: -1e9, hi: 1e9, tipo: r < 0.1 && this.paris ? 0 : 1, amarrado: true});
+        }
+      }
+    }
+  }
+
+  /** Peatones: en plazas (enlosado) y sendas, y en las aceras de las calles principales. */
+  private colocarPeatones(teselas: Tesela[], o: Marco, tramos: Tramo[], sendas: Tramo[], cx: number, cy: number) {
+    this.peatones = [];
+    if (!config.peatones) return;
+    const R = 1300;
+    const cerca = (x: number, y: number) => Math.max(Math.abs(x - cx), Math.abs(y - cy)) < R;
+    for (const te of teselas) {
+      for (const pl of te.plazas) {
+        // Puntos de una rejilla del mundo de 6 m dentro de cada triángulo de la plaza.
+        for (let k = 0; k + 2 < pl.i.length; k += 3) {
+          const [a, b, c] = [pl.i[k], pl.i[k + 1], pl.i[k + 2]].map((j) => local(o, pl.v[j * 2], pl.v[j * 2 + 1]));
+          if (!cerca(a[0], a[1])) continue;
+          const x0 = Math.min(a[0], b[0], c[0]), x1 = Math.max(a[0], b[0], c[0]);
+          const y0 = Math.min(a[1], b[1], c[1]), y1 = Math.max(a[1], b[1], c[1]);
+          const [wx, wy] = [o.ruido[0], o.ruido[1]];
+          for (let gx = Math.floor((x0 + wx) / 6); gx <= Math.ceil((x1 + wx) / 6); gx++) {
+            for (let gy = Math.floor((y0 + wy) / 6); gy <= Math.ceil((y1 + wy) / 6); gy++) {
+              if (hash(gx, gy, 41) > 0.32 || this.peatones.length >= MAX.peatones) continue;
+              const x = gx * 6 - wx + hash(gx, gy, 42) * 6, y = gy * 6 - wy + hash(gx, gy, 43) * 6;
+              if (!enTriangulo(x, y, a, b, c)) continue;
+              const ang = hash(gx, gy, 44) * Math.PI * 2;
+              this.peatones.push({x, y, dx: Math.cos(ang), dy: Math.sin(ang), amp: 3 + hash(gx, gy, 45) * 9, v: hash(gx, gy, 46) < 0.25 ? 0 : 1.2,
+                fase: hash(gx, gy, 47) * 40});
+            }
+          }
+        }
+      }
+    }
+    // Aceras: de las avenidas, a ~2 m del bordillo, en los dos sentidos; sendas de parques, más ralas.
+    for (const [lista, paso, acera] of [[tramos, 14, true], [sendas, 26, false]] as [Tramo[], number, boolean][]) {
+      for (const t of lista) {
+        if (acera && (RANGO[t.cls] ?? 0) < 3) continue;
+        if (!cerca(t.x[0], t.y[0]) && !cerca(t.x[t.x.length - 1], t.y[t.y.length - 1])) continue;
+        const sem = Math.floor(t.semilla * 1e9);
+        const lo = t.a0 + 1, hi = t.L - t.a1 - 1;
+        if (hi - lo < 10) continue;
+        for (const lado of acera ? [-1, 1] : [0]) {
+          const n = Math.floor((hi - lo) / paso);
+          for (let k = 0; k < n && this.peatones.length < MAX.peatones; k++) {
+            const r = hash(sem, k * 7 + lado, 50);
+            const u = acera ? lado * (t.w + 1.6 + r * 1.6) : (r - 0.5) * 1.6;
+            this.peatones.push({x: 0, y: 0, dx: 0, dy: 0, amp: 0, v: (hash(sem, k, 51) < 0.5 ? 1 : -1) * (1.1 + r * 0.4), fase: lo + ((k + r) / n) * (hi - lo),
+              t, u, lo, hi});
+          }
+        }
+      }
+    }
+    this.colocarTerrazas(teselas, o, tramos, cerca);
+    const c = new THREE.Color();
+    this.peatones.forEach((pe, i) => {
+      const r = hash(Math.round(pe.fase * 100), i, 60);
+      this.cuerpos.setColorAt(i, c.set(P.COLORES_ROPA[Math.floor(r * P.COLORES_ROPA.length)]).multiplyScalar(config.noche ? 0.3 : 1));
+      this.cabezas.setColorAt(i, c.set(P.COLORES_PIEL[Math.floor(hash(i, 3, 61) * P.COLORES_PIEL.length)]).multiplyScalar(config.noche ? 0.3 : 1));
+    });
+    for (const x of [this.cuerpos, this.cabezas]) if (x.instanceColor) x.instanceColor.needsUpdate = true;
+  }
+
+  /**
+   * Puntos de interés (capa poi): terrazas con sombrillas en la acera delante de cafés, bares y restaurantes, y corrillos
+   * de gente delante de las tiendas y en las paradas de autobús. La acera es la de la calle más cercana (a menos de 30 m).
+   */
+  private colocarTerrazas(teselas: Tesela[], o: Marco, tramos: Tramo[], cerca: (x: number, y: number) => boolean) {
+    const CEL = 40;
+    const rej = new Map<number, [Tramo, number][]>();
+    for (const t of tramos) {
+      if (t.puente || t.cls === 'motorway' || t.cls === 'trunk') continue;
+      for (let i = 0; i + 1 < t.x.length; i++) {
+        const k = Math.floor((t.x[i] + t.x[i + 1]) / 2 / CEL) * 100003 + Math.floor((t.y[i] + t.y[i + 1]) / 2 / CEL);
+        const l = rej.get(k) ?? [];
+        l.push([t, i]);
+        rej.set(k, l);
+      }
+    }
+    const TERRAZA = new Set(['cafe', 'restaurant', 'bar', 'fast_food', 'ice_cream', 'pub', 'biergarten']);
+    const GENTE = new Set(['shop', 'bakery', 'bus', 'supermarket', 'convenience', 'museum', 'theatre', 'cinema', 'pharmacy']);
+    const m = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), e = new THREE.Vector3(1, 1, 1);
+    const eje = new THREE.Vector3(0, 0, 1);
+    const col = new THREE.Color();
+    const p = [0, 0, 0, 0];
+    let n = 0;
+    for (const te of teselas) {
+      for (const poi of te.pois) {
+        const terraza = TERRAZA.has(poi.cls);
+        if (!terraza && !GENTE.has(poi.cls)) continue;
+        const [x, y] = local(o, poi.x, poi.y);
+        if (!cerca(x, y)) continue;
+        // La calle más cercana: proyección sobre sus tramos de las celdas vecinas.
+        let mejor: {t: Tramo; s: number; lado: number; d: number} | null = null;
+        const [ci, cj] = [Math.floor(x / CEL), Math.floor(y / CEL)];
+        for (let di = -1; di <= 1; di++) for (let dj = -1; dj <= 1; dj++) {
+          for (const [t, i] of rej.get((ci + di) * 100003 + cj + dj) ?? []) {
+            const [ax, ay, bx, by] = [t.x[i], t.y[i], t.x[i + 1], t.y[i + 1]];
+            const [vx, vy] = [bx - ax, by - ay];
+            const L2 = vx * vx + vy * vy || 1;
+            const f = Math.max(0, Math.min(1, ((x - ax) * vx + (y - ay) * vy) / L2));
+            const d = Math.hypot(ax + vx * f - x, ay + vy * f - y) - t.w;
+            if (d < 30 && (!mejor || d < mejor.d)) {
+              mejor = {t, s: t.s[i] + f * Math.sqrt(L2), lado: (vx * (y - ay) - vy * (x - ax)) > 0 ? 1 : -1, d};
+            }
+          }
+        }
+        if (!mejor) continue;
+        const {t, s, lado} = mejor;
+        const sem = Math.round(poi.x * 1e7) ^ Math.round(poi.y * 1e7);
+        if (terraza) {
+          const nsom = 2 + Math.floor(hash(sem, 1, 70) * 3);
+          const tono = col.set(P.COLORES_LONA[Math.floor(hash(sem, 2, 71) * P.COLORES_LONA.length)]).multiplyScalar(config.noche ? 0.35 : 1);
+          for (let k = 0; k < nsom && n < MAX.sombrillas; k++) {
+            const sk = s + (k - (nsom - 1) / 2) * 3.1;
+            if (sk < t.a0 + 2 || sk > t.L - t.a1 - 2) continue;
+            enTramo(t, sk, lado * (t.w + 2.0), p);
+            q.setFromAxisAngle(eje, Math.atan2(p[3], p[2]));
+            m.compose(v.set(p[0], p[1], 0), q, e);
+            this.sombrillas.setMatrixAt(n, m);
+            this.sombrillas.setColorAt(n++, tono);
+            // Clientes sentados (quietos) junto a las mesas.
+            if (this.peatones.length < MAX.peatones && hash(sem, k, 72) < 0.7) {
+              const [ux, uy] = [p[0] + p[2] * 0.7, p[1] + p[3] * 0.7];
+              this.peatones.push({x: ux, y: uy, dx: p[2], dy: p[3], amp: 0, v: 0, fase: hash(sem, k, 73) * 9});
+            }
+          }
+        } else {
+          // Corrillo de 2–5 personas en la acera (quietas o dando unos pasos).
+          const ng = 2 + Math.floor(hash(sem, 3, 74) * 4);
+          for (let k = 0; k < ng && this.peatones.length < MAX.peatones; k++) {
+            enTramo(t, s + (hash(sem, k, 75) - 0.5) * 5, lado * (t.w + 1.2 + hash(sem, k, 76) * 2.2), p);
+            const ang = hash(sem, k, 77) * Math.PI * 2;
+            this.peatones.push({x: p[0], y: p[1], dx: Math.cos(ang), dy: Math.sin(ang), amp: 1.5, v: hash(sem, k, 78) < 0.5 ? 0 : 0.6,
+              fase: hash(sem, k, 79) * 9});
+          }
+        }
+      }
+    }
+    this.sombrillas.count = n;
+    this.sombrillas.instanceMatrix.needsUpdate = true;
+    if (this.sombrillas.instanceColor) this.sombrillas.instanceColor.needsUpdate = true;
+    estadoVida.terrazas = n;
+  }
+
+  // ── Cada fotograma: lo que se mueve (función pura del tiempo del vídeo) y el nivel de detalle ──
+  private porFotograma(z: number) {
+    const ver = (zmin: number) => z >= zmin;
+    const trafico = ver(Z.trafico);
+    for (const m of [this.coches, this.taxis, this.buses, this.cochesLejos, this.taxisLejos, this.busesLejos, this.sombras]) m.visible = trafico;
+    this.haces.visible = trafico && config.noche;
+    this.farolas.visible = this.luminarias.visible = ver(Z.farolas);
+    this.traviesas.visible = this.carriles.visible = ver(Z.vias);
+    this.cuerpos.visible = this.cabezas.visible = this.sombrillas.visible = ver(Z.peatones);
+    const cam = this.camaraLocal();
+    const camMovida = Math.hypot(cam[0] - this.camPuesta[0], cam[1] - this.camPuesta[1], cam[2] - this.camPuesta[2]) > 25;
+    if (this.tiempo === this.tiempoPuesto && !camMovida) return;
+    const t0 = performance.now();
+    this.tiempoPuesto = this.tiempo;
+    this.camPuesta = cam;
+    const CERCA = 320, LEJOS = 2600;
+    const t = this.tiempo;
+    const m = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), e = new THREE.Vector3(1, 1, 1);
+    const eje = new THREE.Vector3(0, 0, 1);
+    const p = [0, 0, 0, 0];
+    const sombraAz = ((SOL_AZIMUT + 180) * Math.PI) / 180;
+    const [sdx, sdy] = [Math.sin(sombraAz) * 0.35, Math.cos(sombraAz) * 0.35];
+    let [nc, nt, nb, ns, nh, nhz] = [0, 0, 0, 0, this.nHalosFijos, 0];
+    let [lc, lt, lb] = [0, 0, 0];
+    const noche = config.noche;
+    const halo = (x: number, y: number, zz: number, r: number, g: number, b: number, tam: number) => {
+      if (nh >= MAX.halos) return;
+      this.halosPos.set([x, y, zz], nh * 3);
+      this.halosCol.set([r, g, b], nh * 3);
+      this.halosTam[nh++] = tam;
+    };
+    const sombra = (x: number, y: number, ang: number, w: number, l: number) => {
+      if (ns >= MAX.sombras) return;
+      q.setFromAxisAngle(eje, ang);
+      m.compose(v.set(x + sdx, y + sdy, 0.06), q, e.set(w, l, 1));
+      this.sombras.setMatrixAt(ns++, m);
+    };
+    for (const mo of this.moviles) {
+      // Lejos de la cámara: fuera sin calcular (los aparcados, a partir de 1,3 km: allí miden 2 px).
+      const dt = Math.hypot(mo.t.cx - cam[0], mo.t.cy - cam[1]) - mo.t.rad;
+      if (dt > (mo.v > 0 ? LEJOS : 1300)) continue;
+      const largo = mo.hi - mo.lo;
+      let s = mo.lo > -1e8 ? mo.lo + mo.s0 : mo.s0;
+      let esc = 1;
+      if (mo.v > 0) {
+        const r = ((((mo.s0 + mo.dir * mo.v * t) % largo) + largo) % largo);
+        s = mo.lo + r;
+        // Entran y salen del tramo creciendo y menguando en 2,5 m (en el cruce, entre los pasos de cebra).
+        esc = Math.min(1, r / 2.5, (largo - r) / 2.5);
+        if (esc <= 0.02) continue;
+      }
+      enTramo(mo.t, s, mo.u, p);
+      const d = Math.hypot(p[0] - cam[0], p[1] - cam[1], cam[2]);
+      if (d > (mo.v > 0 ? LEJOS : 1300)) continue;
+      const dx = p[2] * mo.dir, dy = p[3] * mo.dir;
+      const ang = Math.atan2(dy, dx) - Math.PI / 2;
+      q.setFromAxisAngle(eje, ang);
+      m.compose(v.set(p[0], p[1], 0), q, e.set(esc, esc, esc));
+      const largoV = mo.tipo === 2 ? 12 : 4.7;
+      if (d > CERCA) {
+        if (mo.tipo === 0 && lc < MAX.coches) {
+          this.cochesLejos.setColorAt(lc, mo.color);
+          this.cochesLejos.setMatrixAt(lc++, m);
+        } else if (mo.tipo === 1 && lt < MAX.taxis) {
+          this.taxisLejos.setColorAt(lt, mo.color);
+          this.taxisLejos.setMatrixAt(lt++, m);
+        } else if (mo.tipo === 2 && lb < MAX.buses) this.busesLejos.setMatrixAt(lb++, m);
+        else continue;
+      } else if (mo.tipo === 0 && nc < MAX.coches) {
+        this.coches.setColorAt(nc, mo.color);
+        this.coches.setMatrixAt(nc++, m);
+      } else if (mo.tipo === 1 && nt < MAX.taxis) {
+        this.taxis.setColorAt(nt, mo.color);
+        this.taxis.setMatrixAt(nt++, m);
+      } else if (mo.tipo === 2 && nb < MAX.buses) this.buses.setMatrixAt(nb++, m);
+      else continue;
+      sombra(p[0], p[1], ang, (mo.tipo === 2 ? 3.3 : 2.5) * esc, (largoV + 0.9) * esc);
+      if (noche && mo.v > 0) {
+        const fx = p[0] + dx * largoV * 0.5, fy = p[1] + dy * largoV * 0.5;
+        const nx = -dy, ny = dx;
+        halo(fx + nx * 0.62, fy + ny * 0.62, 0.7, 1, 0.93, 0.78, 0.9);
+        halo(fx - nx * 0.62, fy - ny * 0.62, 0.7, 1, 0.93, 0.78, 0.9);
+        halo(p[0] - dx * largoV * 0.5, p[1] - dy * largoV * 0.5, 0.8, 0.95, 0.08, 0.05, 1.1);
+        if (nhz < MAX.haces) {
+          m.compose(v.set(fx + dx * 6.5, fy + dy * 6.5, 0.08), q, e.set(4.2, 13, 1));
+          this.haces.setMatrixAt(nhz++, m);
+        }
+      } else if (noche) {
+        halo(p[0] - dx * largoV * 0.5, p[1] - dy * largoV * 0.5, 0.8, 0.4, 0.03, 0.02, 0.6);
+      }
+    }
+    // Barcos.
+    let [n0, n1, n2, ne] = [0, 0, 0, 0];
+    for (const b of this.barcos) {
+      let s = b.lo > -1e8 ? b.lo + b.s0 : b.s0;
+      let esc = 1;
+      if (b.v > 0) {
+        const largo = b.hi - b.lo;
+        const r = ((((b.s0 + b.dir * b.v * t) % largo) + largo) % largo);
+        s = b.lo + r;
+        esc = Math.min(1, r / 12, (largo - r) / 12);
+        if (esc <= 0.02) continue;
+      }
+      enTramo(b.t, s, b.u, p);
+      const dx = p[2] * b.dir, dy = p[3] * b.dir;
+      const ang = Math.atan2(dy, dx) - Math.PI / 2;
+      q.setFromAxisAngle(eje, ang);
+      // Cabeceo lento (determinista).
+      const balanceo = b.amarrado ? 0 : Math.sin(t * 0.9 + b.s0) * 0.015;
+      q.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), balanceo));
+      m.compose(v.set(p[0], p[1], 0), q, e.set(esc, esc, esc));
+      const malla = [this.mouches, this.peniches, this.lanchas][b.tipo];
+      const i = [n0, n1, n2][b.tipo];
+      if (i >= MAX.barcos) continue;
+      malla.setMatrixAt(i, m);
+      if (b.tipo === 0) n0++;
+      else if (b.tipo === 1) n1++;
+      else n2++;
+      const [L, B] = [P.BARCOS.mouche, P.BARCOS.peniche, P.BARCOS.lancha][b.tipo];
+      if (b.v > 0 && ne < MAX.barcos) {
+        const lw = L * 1.6;
+        m.compose(v.set(p[0] - dx * (L * 0.5 + lw * 0.45), p[1] - dy * (L * 0.5 + lw * 0.45), 0.04), q, e.set(B * 3.4 * esc, lw * esc, 1));
+        this.estelas.setMatrixAt(ne++, m);
+      }
+      if (noche) {
+        const nx = -dy, ny = dx;
+        if (b.tipo === 0) {
+          // Cabina iluminada del bateau-mouche: ventanas a los dos costados.
+          for (let k = -5; k <= 4; k++) for (const sl of [-1, 1]) halo(p[0] + dx * k * 2.4 + nx * sl * 2.4, p[1] + dy * k * 2.4 + ny * sl * 2.4, 1.7, 1, 0.84, 0.6, 0.9);
+        } else halo(p[0] - dx * L * 0.4 + nx * 0.2, p[1] - dy * L * 0.4 + ny * 0.2, 2.6, 1, 0.75, 0.45, 0.9);
+      }
+    }
+    // Peatones (solo si se ven).
+    let np = 0;
+    for (const pe of this.cuerpos.visible ? this.peatones : []) {
+      let x: number, y: number, ang: number;
+      if (pe.t) {
+        const largo = pe.hi! - pe.lo!;
+        const r = ((((pe.fase - pe.lo! + pe.v * t) % largo) + largo) % largo);
+        enTramo(pe.t, pe.lo! + r, pe.u!, p);
+        [x, y] = [p[0], p[1]];
+        ang = Math.atan2(p[3] * Math.sign(pe.v), p[2] * Math.sign(pe.v)) - Math.PI / 2;
+      } else {
+        // Ida y vuelta (onda triangular) en su dirección.
+        const ciclo = (2 * pe.amp) / Math.max(0.01, pe.v);
+        const f = pe.v > 0 ? (((pe.fase + t) % ciclo) + ciclo) % ciclo / ciclo : 0.25;
+        const tri = f < 0.5 ? f * 2 : 2 - f * 2;
+        x = pe.x + pe.dx * (tri - 0.5) * pe.amp;
+        y = pe.y + pe.dy * (tri - 0.5) * pe.amp;
+        ang = Math.atan2(pe.dy * (f < 0.5 ? 1 : -1), pe.dx * (f < 0.5 ? 1 : -1)) - Math.PI / 2;
+      }
+      q.setFromAxisAngle(eje, ang);
+      const paso = pe.v !== 0 ? Math.abs(Math.sin(t * 7 + pe.fase)) * 0.03 : 0;
+      m.compose(v.set(x, y, paso), q, e.set(1, 1, 1));
+      this.cuerpos.setMatrixAt(np, m);
+      this.cabezas.setMatrixAt(np, m);
+      np++;
+    }
+    this.coches.count = nc;
+    this.taxis.count = nt;
+    this.buses.count = nb;
+    this.mouches.count = n0;
+    this.peniches.count = n1;
+    this.lanchas.count = n2;
+    this.estelas.count = ne;
+    this.sombras.count = ns;
+    this.haces.count = nhz;
+    this.cuerpos.count = this.cabezas.count = np;
+    this.cochesLejos.count = lc;
+    this.taxisLejos.count = lt;
+    this.busesLejos.count = lb;
+    for (const x of [this.coches, this.taxis, this.cochesLejos, this.taxisLejos]) if (x.instanceColor) x.instanceColor.needsUpdate = true;
+    for (const x of [this.coches, this.taxis, this.buses, this.cochesLejos, this.taxisLejos, this.busesLejos, this.mouches, this.peniches, this.lanchas, this.estelas, this.sombras, this.haces,
+      this.cuerpos, this.cabezas]) x.instanceMatrix.needsUpdate = true;
+    const g = this.halos.geometry;
+    g.setDrawRange(0, nh);
+    for (const k of ['position', 'aColor', 'aTam']) (g.getAttribute(k) as THREE.BufferAttribute).needsUpdate = true;
+    this.halos.visible = noche && nh > 0;
+    Object.assign(estadoVida, {msFotograma: +(performance.now() - t0).toFixed(2), coches: nc + lc, taxis: nt + lt, autobuses: nb + lb,
+      cochesCerca: nc + nt + nb});
+  }
+}
+
+/** Anillo en Mercator → metros locales [x, y][]. */
+const anilloLocal = (o: Marco, r: Float64Array) => {
+  const out: [number, number][] = [];
+  for (let k = 0; k < r.length; k += 2) out.push(local(o, r[k], r[k + 1]));
+  return out;
+};
+const enTriangulo = (x: number, y: number, a: [number, number], b: [number, number], c: [number, number]) => {
+  const d1 = (x - b[0]) * (a[1] - b[1]) - (a[0] - b[0]) * (y - b[1]);
+  const d2 = (x - c[0]) * (b[1] - c[1]) - (b[0] - c[0]) * (y - c[1]);
+  const d3 = (x - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (y - a[1]);
+  const neg = d1 < 0 || d2 < 0 || d3 < 0, pos = d1 > 0 || d2 > 0 || d3 > 0;
+  return !(neg && pos);
+};
+
+/** Rejilla de polígonos (metros locales) para saber rápido si un punto cae dentro (el agua). */
+class Rejilla {
+  private celdas = new Map<number, {anillos: [number, number][][]; caja: number[]}[]>();
+  constructor(private paso: number) {}
+  private clave = (i: number, j: number) => i * 100003 + j;
+  add(anillos: [number, number][][], _cls: string) {
+    if (!anillos.length) return;
+    const xs = anillos[0].map((p) => p[0]), ys = anillos[0].map((p) => p[1]);
+    const caja = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+    const p = {anillos, caja};
+    for (let i = Math.floor(caja[0] / this.paso); i <= Math.floor(caja[2] / this.paso); i++) {
+      for (let j = Math.floor(caja[1] / this.paso); j <= Math.floor(caja[3] / this.paso); j++) {
+        const k = this.clave(i, j);
+        const l = this.celdas.get(k);
+        if (l) l.push(p);
+        else this.celdas.set(k, [p]);
+      }
+    }
+  }
+  dentro(x: number, y: number) {
+    for (const p of this.celdas.get(this.clave(Math.floor(x / this.paso), Math.floor(y / this.paso))) ?? []) {
+      const [x0, y0, x1, y1] = p.caja;
+      if (x < x0 || x > x1 || y < y0 || y > y1) continue;
+      let c = false;
+      for (const r of p.anillos) {
+        for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
+          const [xi, yi] = r[i], [xj, yj] = r[j];
+          if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c;
+        }
+      }
+      if (c) return true;
+    }
+    return false;
+  }
+}
+
+const porMapa = new WeakMap<MapLibre, Vida>();
+
+/**
+ * Pone (o mantiene) las capas de vida de la ciudad si el estilo lleva la ciudad 3D, y les pasa el tiempo del vídeo `t`
+ * (segundos): el tráfico, los barcos, los peatones y el oleaje son función de él. Barata: se llama en cada fotograma
+ * (src/capas.ts, después de los árboles y antes de los monumentos).
+ */
+export const fijarVida = (map: MapLibre, t = 0) => {
+  if (!config.activo || !map.getSource(FUENTE_CIUDAD) || !map.getLayer(`${PREFIJO_CIUDAD}calles`)) return;
+  let v = porMapa.get(map);
+  if (!v) {
+    v = new Vida();
+    porMapa.set(map, v);
+    vidas.add(v);
+  }
+  v.fijar(map, t);
+};
+
+export const depurarCamara = (map: MapLibre) => porMapa.get(map)?.informe();
+/** Para el banco de pruebas (scripts/ciudades-3d): lo que se lee de cada tesela. */
+export const depurarVida = (map: MapLibre) => leerTeselas(map).map((t) => ({clave: t.clave, vias: t.vias.length, suelo: t.suelo.length,
+  triSuelo: t.suelo.reduce((a, m) => a + m.i.length / 3, 0), agua: t.agua.length, triAgua: t.agua.reduce((a, m) => a + m.i.length / 3, 0),
+  plazas: t.plazas.length, edificios: t.edificios.length, cauces: t.cauces.length, pois: t.pois.length}));
