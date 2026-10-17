@@ -30,6 +30,7 @@ import {alturaPuente, geometriaPuentes, unirPuentes, type Puente} from './ciudad
 import {ponerPuentesCiudad} from './ciudad-edificios3d';
 import {RejillaTerreno, versionTerreno} from './terreno-ciudad';
 import {OPTIMIZAR_3D} from './optimizar3d';
+import {hastaElFinal, reloj, toca} from './trozos';
 
 // ── Configuración ───────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -51,7 +52,8 @@ let config: ConfigVida = POR_DEFECTO;
 const vidas = new Set<Vida>();
 /** Cifras del último replantado y del último fotograma (banco de pruebas e informe de rendimiento). */
 export const estadoVida = {plantados: 0, msPlantar: 0, msFotograma: 0, teselas: 0, tramos: 0, coches: 0, aparcados: 0, autobuses: 0,
-  taxis: 0, cochesCerca: 0, terrazas: 0, farolas: 0, carriles: 0, semaforos: 0, conFundido: 0, conSemaforo: 0, puentes: 0, tiposPuente: '', edificiosCercaPuentes: 0, tiempos: {} as Record<string, number>, peatones: 0, barcos: 0, traviesas: 0, pretiles: 0, triSuelo: 0, triAgua: 0, triCalzada: 0, enSombra: 0};
+  taxis: 0, cochesCerca: 0, terrazas: 0, farolas: 0, carriles: 0, semaforos: 0, conFundido: 0, conSemaforo: 0, puentes: 0, tiposPuente: '', edificiosCercaPuentes: 0, tiempos: {} as Record<string, number>, peatones: 0, barcos: 0, traviesas: 0, pretiles: 0, triSuelo: 0, triAgua: 0, triCalzada: 0, enSombra: 0,
+  trozos: 0, msTrozoMax: 0, trozoMaxEn: '', msPlantarReloj: 0};
 /** Lo fija construirEstilo con la ciudad 3D (src/estilos.ts). */
 export const configurarVida = (c: Partial<ConfigVida>) => {
   config = {...POR_DEFECTO, ...c};
@@ -203,7 +205,7 @@ const anilloMerc = (r: number[][]) => {
   return out;
 };
 
-const procesar = (z: number, x: number, y: number, capas: Record<string, MapGeoJSONFeature[]>): Tesela => {
+function* procesar(z: number, x: number, y: number, capas: Record<string, MapGeoJSONFeature[]>): Generator<void, Tesela> {
   const n = 2 ** z;
   const caja = [x / n, y / n, (x + 1) / n, (y + 1) / n];
   const t: Tesela = {clave: `${z}/${x}/${y}`, z, x, y, vias: [], tren: [], cauces: [], sendas: [], suelo: [], plazas: [], agua: [],
@@ -218,6 +220,7 @@ const procesar = (z: number, x: number, y: number, capas: Record<string, MapGeoJ
     }
   };
   for (const f of capas.transportation ?? []) {
+    if (toca()) yield;
     const p = f.properties ?? {};
     if (p.brunnel === 'tunnel' || p.indoor) continue;
     const cls = String(p.class ?? '');
@@ -237,12 +240,14 @@ const procesar = (z: number, x: number, y: number, capas: Record<string, MapGeoJ
     else if (cls === 'path' || cls === 'track') ponerLinea(t.sendas, f, cls);
   }
   for (const f of capas.waterway ?? []) {
+    if (toca()) yield;
     const p = f.properties ?? {};
     if (p.brunnel === 'tunnel') continue;
     const cls = String(p.class ?? '');
     if (cls === 'river' || cls === 'canal') ponerLinea(t.cauces, f, cls);
   }
   for (const f of capas.water ?? []) {
+    if (toca()) yield;
     const p = f.properties ?? {};
     if (p.brunnel === 'tunnel') continue;
     for (const rs of anillos(f)) {
@@ -257,23 +262,30 @@ const procesar = (z: number, x: number, y: number, capas: Record<string, MapGeoJ
       if (m) t.suelo.push({codigo, ...m});
     }
   };
-  for (const f of capas.landuse ?? []) suelo(f, USO[String(f.properties?.class ?? '')]);
+  for (const f of capas.landuse ?? []) {
+    if (toca()) yield;
+    suelo(f, USO[String(f.properties?.class ?? '')]);
+  }
   for (const f of capas.landcover ?? []) {
+    if (toca()) yield;
     const p = f.properties ?? {};
     const sub = String(p.subclass ?? '');
     suelo(f, sub === 'beach' ? SUELO.arena : CUBIERTA[String(p.class ?? '')]);
   }
   for (const f of capas.park ?? []) {
+    if (toca()) yield;
     const cls = String(f.properties?.class ?? '');
     if (!['national_park', 'nature_reserve', 'protected_area', 'aboriginal_lands'].includes(cls)) suelo(f, SUELO.cesped);
   }
   for (const f of capas.building ?? []) {
+    if (toca()) yield;
     const p = f.properties ?? {};
     if (p.hide_3d === true) continue;
     const h = Number(p.render_height ?? 8) || 8;
     for (const rs of anillos(f)) t.edificios.push({anillos: rs.map(anilloMerc), h, tono: hash(Number(f.id ?? 0), Math.round(h * 10), 5)});
   }
   for (const f of capas.poi ?? []) {
+    if (toca()) yield;
     if (f.geometry.type !== 'Point') continue;
     const [mx, my] = merc(f.geometry.coordinates[0], f.geometry.coordinates[1]);
     t.pois.push({cls: String(f.properties?.class ?? ''), x: mx, y: my});
@@ -281,7 +293,7 @@ const procesar = (z: number, x: number, y: number, capas: Record<string, MapGeoJ
   // Orden de pintado del suelo: usos, cubiertas, parques (los parterres encima del parque que los contiene).
   t.suelo.sort((a, b) => ORDEN_SUELO[a.codigo] - ORDEN_SUELO[b.codigo]);
   return t;
-};
+}
 const ORDEN_SUELO = [0, 1, 1, 1, 6, 5, 3, 4, 9, 4, 1, 2, 7];
 
 const CAPAS_LEIDAS = ['transportation', 'water', 'waterway', 'landuse', 'landcover', 'park', 'building', 'poi'];
@@ -309,7 +321,8 @@ const porIndice = new WeakMap<object, Tesela>();
  * camino falla, por querySourceFeatures, que da cada rasgo con su tesela (`tile`): se agrupan por tesela y solo se
  * procesan las nuevas (la firma, el número de rasgos por capa, detecta una recarga).
  */
-const leerTeselas = (map: MapLibre): Tesela[] => {
+/** Teselas de la ciudad ya procesadas (por trozos: cede entre tesela y tesela si se acaba el presupuesto). */
+function* leerTeselasG(map: MapLibre): Generator<void, Tesela[]> {
   try {
     const st = (map as unknown as {style?: {tileManagers?: Record<string, {getRenderableIds: () => string[]; getTileByID: (id: string) => TeselaML}>}}).style;
     const tm = st?.tileManagers?.[FUENTE_CIUDAD];
@@ -321,20 +334,24 @@ const leerTeselas = (map: MapLibre): Tesela[] => {
         if (!c || !t.hasData?.() || !t.latestFeatureIndex) continue;
         vistos.set(`${c.z}/${c.x}/${c.y}`, {t, z: c.z, x: c.x, y: c.y});
       }
-      return sinMadres([...vistos.values()]).map(({t, z, x, y}) => {
+      const lista: Tesela[] = [];
+      for (const {t, z, x, y} of sinMadres([...vistos.values()])) {
         let e = porIndice.get(t.latestFeatureIndex!);
         if (!e) {
+          if (toca()) yield;
           const capas: Record<string, MapGeoJSONFeature[]> = {};
           for (const capa of CAPAS_LEIDAS) {
             const r: MapGeoJSONFeature[] = [];
             t.querySourceFeatures(r, {sourceLayer: capa});
             capas[capa] = r;
+            if (toca()) yield;
           }
-          e = procesar(z, x, y, capas);
+          e = yield* procesar(z, x, y, capas);
           porIndice.set(t.latestFeatureIndex!, e);
         }
-        return e;
-      });
+        lista.push(e);
+      }
+      return lista;
     }
   } catch {
     /* sin acceso al gestor de teselas: por la vía pública */
@@ -361,13 +378,14 @@ const leerTeselas = (map: MapLibre): Tesela[] => {
     const firma = CAPAS_LEIDAS.map((c) => g.capas[c]?.length ?? 0).join(',');
     let e = cache.get(k);
     if (!e || e.firma !== firma) {
-      e = {firma, t: procesar(g.z, g.x, g.y, g.capas)};
+      e = {firma, t: hastaElFinal(procesar(g.z, g.x, g.y, g.capas))};
       cache.set(k, e);
       if (cache.size > 600) cache.delete(cache.keys().next().value!);
     }
     return e.t;
   });
-};
+}
+const leerTeselas = (map: MapLibre) => hastaElFinal(leerTeselasG(map));
 
 // ── Grafo de calles ─────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -411,11 +429,12 @@ const hacerTramo = (cls: string, sub: string, sentido: number, puente: boolean, 
  * lleva no salta). En cada extremo con cruce queda la distancia del paso de cebra (el semiancho de la calle que cruza más
  * un metro), donde también se paran las marcas, los coches y las farolas.
  */
-const grafo = (teselas: Tesela[], o: Marco, kLat: number) => {
+function* grafo(teselas: Tesela[], o: Marco, kLat: number): Generator<void, Tramo[]> {
   const grado = new Map<number, Set<number>>();
   type Pieza = {t: Linea; claves: number[]; xs: number[]; ys: number[]};
   const piezas: Pieza[] = [];
   for (const te of teselas) {
+    if (toca()) yield;
     for (const l of te.vias) {
       const claves: number[] = [], xs: number[] = [], ys: number[] = [];
       for (let k = 0; k < l.pts.length; k += 2) {
@@ -457,6 +476,7 @@ const grafo = (teselas: Tesela[], o: Marco, kLat: number) => {
     };
     const vistos = new Set<string>();
     for (const l of celdas.values()) {
+      if (toca()) yield;
       for (let a = 0; a < l.length; a++) for (let b = a + 1; b < l.length; b++) {
         const [pa, ka] = l[a], [pb, kb] = l[b];
         if (pa === pb) continue;
@@ -568,7 +588,7 @@ const grafo = (teselas: Tesela[], o: Marco, kLat: number) => {
     if (esCruce(t.fin)) t.a1 = otro(t.fin, t.w) + 1.2;
   }
   return tramos;
-};
+}
 
 /** Tramos simples (sin cruces) de una lista de líneas: vías de tren, sendas y cauces. */
 const tramosDe = (teselas: Tesela[], que: 'tren' | 'sendas' | 'cauces', o: Marco) => {
@@ -1299,7 +1319,7 @@ float bayerV(vec2 p) {
     const map = this.map!;
     const z = map.getZoom();
     if (z < Z.barcos - 0.2) return false;
-    if (!this.marco) return false;
+    if (!this.marco || this.oculta) return false;
     const k = this.marco.s;
     if (nombre === 'suelo') {
       if (z < Z.suelo) return false;
@@ -1402,7 +1422,8 @@ float bayerV(vec2 p) {
     const z = map.getZoom();
     if (z < Z.barcos - 0.2) return;
     this.revisar();
-    this.porFotograma(z);
+    // Mientras se planta por trozos, lo que se mueve se queda como estaba (lo nuevo aún no está entero).
+    if (!this.planta) this.porFotograma(z);
     const clave = `${estadoVida.plantados}|${this.tiempo}|${config.noche}|${Math.round(Math.min(z, 15.6) * 40)}`;
     if (clave !== this.claveRevision) {
       this.claveRevision = clave;
@@ -1456,6 +1477,10 @@ float bayerV(vec2 p) {
   /** ¿Hay que replantar? Al llegar teselas o si la cámara sale de la zona plantada (como los árboles). */
   private revisar() {
     const map = this.map!;
+    if (this.planta) {
+      this.seguirPlantando();
+      return;
+    }
     const c = map.getCenter();
     if (this.zona && this.marco) {
       const [cx, cy] = local(this.marco, ...merc(c.lng, c.lat));
@@ -1494,10 +1519,50 @@ float bayerV(vec2 p) {
   }
 
   // ── Replantado ──
+  /**
+   * Plantación por trozos (src/trozos.ts): cada fotograma sigue donde lo dejó el anterior hasta gastar su presupuesto
+   * (~16 ms), en vez de parar la página ~1 s al entrar en una ciudad. Mientras dura, el mapa sigue «sucio» (MapLibre no
+   * da 'idle' y el render de vídeo no graba ese fotograma; allí además el presupuesto es infinito: todo de una vez) y lo
+   * que se mueve no se actualiza; la primera vez (o si cambia el marco) no se dibuja nada hasta que está todo.
+   */
+  private planta: Generator<void, void> | null = null;
+  /** No dibujar las capas de la vida (la primera plantación, o un marco nuevo, aún a medias). */
+  private oculta = false;
+  private plantaMs = 0;
+  private plantaT0 = 0;
+  private plantaTrozos = 0;
+  private plantaTrozoMax = 0;
+  /** Por dónde va la plantación (para saber dónde cae el trozo más largo). */
+  private plantaEtapa = '';
+  private plantaTrozoMaxEn = '';
   private plantar() {
-    const t0 = performance.now();
-    this.plantar2();
-    Object.assign(estadoVida, {plantados: estadoVida.plantados + 1, msPlantar: Math.round(performance.now() - t0), tramos: this.tramos.length,
+    this.planta = this.plantar2();
+    this.plantaMs = this.plantaTrozos = this.plantaTrozoMax = 0;
+    this.plantaEtapa = this.plantaTrozoMaxEn = '';
+    this.plantaT0 = performance.now();
+    if (!this.marco) this.oculta = true;
+    this.seguirPlantando();
+  }
+  private seguirPlantando() {
+    const map = this.map!;
+    const a = performance.now();
+    reloj.t0 = a;
+    const desde = this.plantaEtapa;
+    const r = this.planta!.next();
+    const d = performance.now() - a;
+    this.plantaMs += d;
+    this.plantaTrozos++;
+    if (d > this.plantaTrozoMax) [this.plantaTrozoMax, this.plantaTrozoMaxEn] = [d, `${desde || 'inicio'} → ${this.plantaEtapa}`];
+    if (!r.done) {
+      (map as unknown as {_sourcesDirty: boolean})._sourcesDirty = true;
+      map.triggerRepaint();
+      return;
+    }
+    this.planta = null;
+    this.oculta = false;
+    map.triggerRepaint();
+    Object.assign(estadoVida, {plantados: estadoVida.plantados + 1, msPlantar: Math.round(this.plantaMs), trozos: this.plantaTrozos,
+      msTrozoMax: Math.round(this.plantaTrozoMax), trozoMaxEn: this.plantaTrozoMaxEn, msPlantarReloj: Math.round(performance.now() - this.plantaT0), tramos: this.tramos.length,
       aparcados: this.moviles.filter((m) => m.v === 0).length, farolas: this.farolas.count, peatones: this.peatones.length,
       carriles: this.plan.carriles.length, semaforos: this.plan.semaforos.length,
       conFundido: this.plan.carriles.filter((c) => c.aparece || c.desaparece).length,
@@ -1507,13 +1572,16 @@ float bayerV(vec2 p) {
       triAgua: (this.aguaMalla.geometry.getAttribute('position')?.count ?? 0) / 3,
       triCalzada: (this.calzadaMalla.geometry.getAttribute('position')?.count ?? 0) / 3});
   }
-  private plantar2() {
+  private *plantar2(): Generator<void, void> {
     const map = this.map!;
     const c = map.getCenter();
     if (!this.marco) this.marco = marcoEn(c.lng, c.lat);
     {
       const [cx, cy] = local(this.marco, ...merc(c.lng, c.lat));
-      if (Math.abs(cx) > 8000 || Math.abs(cy) > 8000) this.marco = marcoEn(c.lng, c.lat);
+      if (Math.abs(cx) > 8000 || Math.abs(cy) > 8000) {
+        this.marco = marcoEn(c.lng, c.lat);
+        this.oculta = true; // todo cambia de sitio: nada hasta tenerlo entero
+      }
     }
     const o = this.marco;
     this.uRuido.value.set(o.ruido[0], o.ruido[1]);
@@ -1527,7 +1595,6 @@ float bayerV(vec2 p) {
     this.zona = zona;
     const zx = (zona[0] + zona[2]) / 2, zy = (zona[1] + zona[3]) / 2;
     const zr = Math.max(zona[2] - zona[0], zona[3] - zona[1]) / 2;
-    this.uZona.value.set(zx, zy, zr, Math.min(700, zr * 0.25));
     const enZona = (x: number, y: number, m = 0) => x >= zona[0] - m && x <= zona[2] + m && y >= zona[1] - m && y <= zona[3] + m;
     // Relieve 3D: rejilla de alturas de la zona (con su margen), leída una vez por replantado.
     {
@@ -1536,13 +1603,16 @@ float bayerV(vec2 p) {
     }
 
     const tiempos: Record<string, number> = {};
-    let tt = performance.now();
+    // Tiempo de trabajo (sin las esperas entre trozos).
+    const activo = () => this.plantaMs + performance.now() - reloj.t0;
+    let tt = activo();
     const marca = (k: string) => {
-      const a = performance.now();
+      const a = activo();
       tiempos[k] = Math.round(a - tt);
       tt = a;
+      this.plantaEtapa = `tras ${k}`;
     };
-    const teselas = leerTeselas(map);
+    const teselas = yield* leerTeselasG(map);
     marca('leer');
     estadoVida.teselas = teselas.length;
     const finas = teselas.filter((t) => t.z >= 14);
@@ -1573,6 +1643,8 @@ float bayerV(vec2 p) {
       this.sueloMalla.geometry = g;
     }
 
+    marca('suelo');
+    if (toca()) yield;
     // Agua: polígonos (las piscinas y estanques aparte: casi sin oleaje) y anillos para saber qué es agua.
     const aguaRej = new Rejilla(40);
     this.aguaRej = aguaRej;
@@ -1598,35 +1670,47 @@ float bayerV(vec2 p) {
       this.aguaMalla.geometry = g;
     }
 
+    marca('aguas');
+    if (toca()) yield;
     // Grafo de calles, calzada y lo que va por ella.
-    const tramos = grafo(finasOMax, o, kLat).filter((t) => {
+    if (toca()) yield;
+    const tramos = (yield* grafo(finasOMax, o, kLat)).filter((t) => {
       const [x, y] = [t.x[0], t.y[0]], [x2, y2] = [t.x[t.x.length - 1], t.y[t.y.length - 1]];
       return enZona(x, y, 300) || enZona(x2, y2, 300);
     });
     this.tramos = tramos;
     const sendasT = tramosDe(finasOMax, 'sendas', o), trenT = tramosDe(finasOMax, 'tren', o);
     marca('grafo');
-    this.plantarPuentes([...tramos, ...sendasT, ...trenT], finasOMax, o, aguaRej);
+    if (toca()) yield;
+    yield* this.plantarPuentes([...tramos, ...sendasT, ...trenT], finasOMax, o, aguaRej);
     marca('puentes');
-    this.calzada(tramos);
+    yield* this.calzada(tramos);
     marca('calzada');
+    if (toca()) yield;
 
     // Mapa de alturas de los edificios (reflejos en el agua) y luces de las farolas (sus reflejos de noche).
     const farolas = this.colocarFarolas(tramos, enZona);
-    this.mapaAlturas(teselas.filter((t) => t.z >= 13), zona, farolas);
+    marca('farolas');
+    if (toca()) yield;
+    yield* this.mapaAlturas(teselas.filter((t) => t.z >= 13), zona, farolas);
     marca('alturas');
+    if (toca()) yield;
 
     // Tráfico, aparcados, peatones, vías, muelles y barcos.
-    this.colocarTrafico(tramos, c.lng, c.lat, enZona);
+    yield* this.colocarTrafico(tramos, c.lng, c.lat, enZona);
     marca('trafico');
+    if (toca()) yield;
     this.colocarVias(trenT, cx, cy);
     marca('vias');
     this.colocarPretiles(finasOMax, o, aguaRej, enZona);
     this.colocarBarcos(tramosDe(finasOMax, 'cauces', o), aguaRej, enZona);
     marca('agua');
-    this.colocarPeatones(finasOMax, o, tramos, sendasT, cx, cy);
+    if (toca()) yield;
+    yield* this.colocarPeatones(finasOMax, o, tramos, sendasT, cx, cy);
     marca('peatones');
     estadoVida.tiempos = tiempos;
+    // La zona del sombreado del suelo, al final (hasta aquí, la del replantado anterior: con lo que aún se ve).
+    this.uZona.value.set(zx, zy, zr, Math.min(700, zr * 0.25));
     this.tiempoPuesto = NaN;
   }
 
@@ -1642,7 +1726,7 @@ float bayerV(vec2 p) {
    * tablero, pretiles y pilas, y se entregan a la capa de los edificios (que los pinta con su sol y su sombra) junto con
    * la altura del tablero para los edificios que van encima (las tiendas del Ponte Vecchio).
    */
-  private plantarPuentes(todos: Tramo[], teselas: Tesela[], o: Marco, agua: Rejilla) {
+  private *plantarPuentes(todos: Tramo[], teselas: Tesela[], o: Marco, agua: Rejilla): Generator<void, void> {
     this.puentes = [];
     this.puenteDe.clear();
     this.sobrePuente = () => null;
@@ -1659,6 +1743,7 @@ float bayerV(vec2 p) {
     }
     const edificios: {x: number; y: number; r: number; h: number}[] = [];
     for (const te of teselas) {
+      if (toca()) yield;
       for (const e of te.edificios) {
         const r0 = e.anillos[0];
         let [sx, sy, n] = [0, 0, 0];
@@ -1677,9 +1762,9 @@ float bayerV(vec2 p) {
       }
     }
     const terreno = (x: number, y: number) => this.terreno.en(x, y);
-    this.puentes = unirPuentes(conPuente, {aspecto: config.aspecto, agua: (x, y) => agua.dentro(x, y), edificios, terreno});
+    this.puentes = yield* unirPuentes(conPuente, {aspecto: config.aspecto, agua: (x, y) => agua.dentro(x, y), edificios, terreno});
     for (const p of this.puentes) for (const [t, i] of p.tramos) this.puenteDe.set(t, {p, ...i});
-    const geometria = geometriaPuentes(this.puentes, {agua: (x, y) => agua.dentro(x, y), terreno, noche: config.noche});
+    const geometria = yield* geometriaPuentes(this.puentes, {agua: (x, y) => agua.dentro(x, y), terreno, noche: config.noche});
     // Rejilla de muestras de los tableros: ¿hay puente bajo un punto? (y a qué altura).
     const CEL = 12;
     const rej = new Map<number, [Puente, number][]>();
@@ -1714,7 +1799,7 @@ float bayerV(vec2 p) {
   }
 
   /** Cinta de calzada por tramo (con inglete en los quiebros) y un disco en cada extremo (cruces y esquinas). */
-  private calzada(tramos: Tramo[]) {
+  private *calzada(tramos: Tramo[]): Generator<void, void> {
     const orden = tramos.filter((t) => !t.puente).sort((a, b) => (RANGO[a.cls] ?? 0) - (RANGO[b.cls] ?? 0));
     const N = 10; // lados de los discos de los extremos
     let total = 0;
@@ -1733,6 +1818,7 @@ float bayerV(vec2 p) {
       carril[k++] = lw;
     };
     for (const t of orden) {
+      if (toca()) yield;
       const car = carrilesDe(t);
       [d0, d1, d2, d3] = [t.w, t.L, t.a0, t.a1];
       [c0, c1, c2, c3] = [RANGO[t.cls] ?? 1, t.sentido > 0 ? 1 : t.sentido < 0 ? -1 : 0, car.n, marcasDe(t.cls)];
@@ -1817,7 +1903,7 @@ float bayerV(vec2 p) {
   }
 
   /** Mapa de alturas (R: altura en m, G: tono, B: luz de farola) de la zona, para el agua. */
-  private mapaAlturas(teselas: Tesela[], zona: [number, number, number, number], luces: [number, number][]) {
+  private *mapaAlturas(teselas: Tesela[], zona: [number, number, number, number], luces: [number, number][]): Generator<void, void> {
     const o = this.marco!;
     const N = 1024;
     const [x0, y0] = [zona[0] - 300, zona[1] - 300];
@@ -1827,8 +1913,9 @@ float bayerV(vec2 p) {
     cv.width = cv.height = N;
     const g = cv.getContext('2d', {willReadFrequently: true})!;
     // Primero, todos los edificios (la sombra sobre los móviles); luego, sobre el mismo lienzo, solo los reflejables.
-    const pintar = (lista: Edificio[], color: (e: Edificio) => string) => {
+    const pintar = function* (lista: Edificio[], color: (e: Edificio) => string): Generator<void, void> {
       for (const e of lista) {
+        if (toca()) yield;
         g.fillStyle = color(e);
         g.beginPath();
         for (const r of e.anillos) {
@@ -1845,17 +1932,20 @@ float bayerV(vec2 p) {
     };
     g.fillStyle = '#000';
     g.fillRect(0, 0, N, N);
-    pintar(teselas.flatMap((t) => t.edificios).sort((a, b) => a.h - b.h), (e) => `rgb(${Math.min(255, Math.round(e.h))},0,0)`);
+    yield* pintar(teselas.flatMap((t) => t.edificios).sort((a, b) => a.h - b.h), (e) => `rgb(${Math.min(255, Math.round(e.h))},0,0)`);
+    if (toca()) yield;
     const todos = g.getImageData(0, 0, N, N).data;
     const hs = new Uint8Array(N * N);
     for (let i = 0; i < N * N; i++) hs[i] = todos[i * 4];
     this.sombraEdif = {h: hs, x0, y0, esc, n: N};
+    if (toca()) yield;
     g.fillStyle = '#000';
     g.fillRect(0, 0, N, N);
     // Solo cuentan los edificios que se pueden reflejar: a menos de ~160 m del agua (celdas de 80 m marcadas).
     const cerca = new Set<number>();
     const C = 80;
     for (const t of teselas) for (const a of t.agua) {
+      if (toca()) yield;
       let [x0a, y0a, x1a, y1a] = [Infinity, Infinity, -Infinity, -Infinity];
       for (let k = 0; k < a.v.length; k += 2) {
         const [x, y] = local(o, a.v[k], a.v[k + 1]);
@@ -1870,7 +1960,9 @@ float bayerV(vec2 p) {
       const [x, y] = local(o, e.anillos[0][0], e.anillos[0][1]);
       return cerca.has(Math.floor(x / C) * 100003 + Math.floor(y / C));
     }).sort((a, b) => a.h - b.h);
-    pintar(orden, (e) => `rgb(${Math.min(255, Math.round(e.h))},${Math.round(e.tono * 255)},0)`);
+    if (toca()) yield;
+    yield* pintar(orden, (e) => `rgb(${Math.min(255, Math.round(e.h))},${Math.round(e.tono * 255)},0)`);
+    if (toca()) yield;
     const datos = g.getImageData(0, 0, N, N);
     if (config.noche && luces.length) {
       const cl = document.createElement('canvas');
@@ -1889,6 +1981,7 @@ float bayerV(vec2 p) {
       const l = gl.getImageData(0, 0, N, N).data;
       for (let i = 0; i < N * N; i++) datos.data[i * 4 + 2] = l[i * 4];
     }
+    if (toca()) yield;
     // El lienzo va con y hacia abajo en filas; la textura se lee con (x, y) locales: v = (y − y0)/lado, fila = py.
     const tex = new THREE.DataTexture(new Uint8Array(datos.data.buffer.slice(0)), N, N, THREE.RGBAFormat);
     tex.flipY = false;
@@ -1906,7 +1999,7 @@ float bayerV(vec2 p) {
    * Tráfico (src/ciudad-trafico.ts): carriles emparejados de cruce en cruce, pelotones con semáforo y sin cambiar de
    * tamaño; aparcados en cordón donde la calle tiene sitio y autobuses parados en sus paradas.
    */
-  private colocarTrafico(tramos: Tramo[], lng: number, lat: number, enZona: (x: number, y: number, m?: number) => boolean) {
+  private *colocarTrafico(tramos: Tramo[], lng: number, lat: number, enZona: (x: number, y: number, m?: number) => boolean): Generator<void, void> {
     this.moviles = [];
     this.plan = {carriles: [], semaforos: []};
     this.nuevaYork = enNuevaYork(lng, lat);
@@ -1919,7 +2012,7 @@ float bayerV(vec2 p) {
       const [mx, my] = [(t.x[0] + t.x[t.x.length - 1]) / 2, (t.y[0] + t.y[t.y.length - 1]) / 2];
       return enZona(mx, my, 400);
     });
-    this.plan = planificarTrafico(conCoches, {
+    this.plan = yield* planificarTrafico(conCoches, {
       mano,
       rango: (t) => RANGO[t.cls] ?? 1,
       velocidad: (t) => (VEL[t.cls] ?? 8) * (0.88 + 0.24 * hash(Math.floor(t.semilla * 1e9), 3, 3)),
@@ -2093,15 +2186,17 @@ float bayerV(vec2 p) {
   }
 
   /** Peatones: en plazas (enlosado) y sendas, y en las aceras de las calles principales. */
-  private colocarPeatones(teselas: Tesela[], o: Marco, tramos: Tramo[], sendas: Tramo[], cx: number, cy: number) {
+  private *colocarPeatones(teselas: Tesela[], o: Marco, tramos: Tramo[], sendas: Tramo[], cx: number, cy: number): Generator<void, void> {
     this.peatones = [];
     if (!config.peatones) return;
     const R = 1000;
     const cerca = (x: number, y: number) => Math.max(Math.abs(x - cx), Math.abs(y - cy)) < R;
     for (const te of teselas) {
+      if (toca()) yield;
       for (const pl of te.plazas) {
         // Puntos de una rejilla del mundo de 6 m dentro de cada triángulo de la plaza.
         for (let k = 0; k + 2 < pl.i.length; k += 3) {
+          if (toca()) yield;
           const [a, b, c] = [pl.i[k], pl.i[k + 1], pl.i[k + 2]].map((j) => local(o, pl.v[j * 2], pl.v[j * 2 + 1]));
           if (!cerca(a[0], a[1])) continue;
           const x0 = Math.min(a[0], b[0], c[0]), x1 = Math.max(a[0], b[0], c[0]);
@@ -2126,6 +2221,7 @@ float bayerV(vec2 p) {
     // Aceras: de las avenidas, a ~2 m del bordillo, en los dos sentidos; sendas de parques, más ralas.
     for (const [lista, paso, acera] of [[tramos, 14, true], [sendas, 26, false]] as [Tramo[], number, boolean][]) {
       for (const t of lista) {
+        if (toca()) yield;
         if (acera && (RANGO[t.cls] ?? 0) < 3) continue;
         // Sendas que cruzan el agua sin ser puente (presas, pasarelas sin tablero en los datos): sin paseantes.
         if (!acera && !this.puenteDe.has(t) && this.aguaRej && [0, 0.5, 1].some((f) => {
@@ -2148,7 +2244,7 @@ float bayerV(vec2 p) {
         }
       }
     }
-    this.colocarTerrazas(teselas, o, tramos, cerca);
+    yield* this.colocarTerrazas(teselas, o, tramos, cerca);
     // Ropa y piel por persona (se ponen cada fotograma con su matriz: los lejanos no se dibujan y el índice cambia).
     this.peatones.forEach((pe, i) => {
       const r = hash(Math.round(pe.fase * 100), i, 60);
@@ -2161,7 +2257,7 @@ float bayerV(vec2 p) {
    * Puntos de interés (capa poi): terrazas con sombrillas en la acera delante de cafés, bares y restaurantes, y corrillos
    * de gente delante de las tiendas y en las paradas de autobús. La acera es la de la calle más cercana (a menos de 30 m).
    */
-  private colocarTerrazas(teselas: Tesela[], o: Marco, tramos: Tramo[], cerca: (x: number, y: number) => boolean) {
+  private *colocarTerrazas(teselas: Tesela[], o: Marco, tramos: Tramo[], cerca: (x: number, y: number) => boolean): Generator<void, void> {
     const CEL = 40;
     const rej = new Map<number, [Tramo, number][]>();
     for (const t of tramos) {
@@ -2181,6 +2277,7 @@ float bayerV(vec2 p) {
     const p = [0, 0, 0, 0];
     let n = 0;
     for (const te of teselas) {
+      if (toca()) yield;
       for (const poi of te.pois) {
         const terraza = TERRAZA.has(poi.cls);
         if (!terraza && !GENTE.has(poi.cls)) continue;

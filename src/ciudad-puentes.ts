@@ -14,6 +14,7 @@
 // Todo determinista (sale de la geometría). Datos © OpenStreetMap contributors · OpenMapTiles · OpenFreeMap.
 import * as THREE from 'three';
 import type {Tramo} from './ciudad-trafico';
+import {toca} from './trozos';
 
 export type TipoPuente = 'piedra' | 'viga' | 'atirantado';
 
@@ -41,8 +42,8 @@ const claveDe: Clave = (x, y) => `${Math.round(x * 2)},${Math.round(y * 2)}`;
  * Une los tramos de puente (de cualquier clase) en puentes: cadenas que siguen por nudos donde solo se tocan dos
  * tramos de puente. Devuelve también, para cada tramo, su puente y dónde empieza en él.
  */
-export const unirPuentes = (tramos: Tramo[], opciones: {aspecto: string; agua: (x: number, y: number) => boolean;
-  edificios: {x: number; y: number; r: number; h: number}[]; terreno: (x: number, y: number) => number}): Puente[] => {
+export function* unirPuentes(tramos: Tramo[], opciones: {aspecto: string; agua: (x: number, y: number) => boolean;
+  edificios: {x: number; y: number; r: number; h: number}[]; terreno: (x: number, y: number) => number}): Generator<void, Puente[]> {
   const bt = tramos.filter((t) => t.puente && t.L > 1);
   const extremos = new Map<string, {t: Tramo; fin: boolean}[]>();
   const poner = (k: string, v: {t: Tramo; fin: boolean}) => {
@@ -95,6 +96,7 @@ export const unirPuentes = (tramos: Tramo[], opciones: {aspecto: string; agua: (
       mismo = !otro.fin;
     }
     puentes.push(hacerPuente(cadena, opciones));
+    if (toca()) yield; // plantación por trozos (src/trozos.ts)
   }
   const fundidos = fusionarParalelos(puentes.filter((p) => p.L >= 6));
   // Restos de pocos metros pegados al estribo de otro puente (el tramo de la vía que OSM marca como puente hasta la
@@ -102,7 +104,7 @@ export const unirPuentes = (tramos: Tramo[], opciones: {aspecto: string; agua: (
   const extremo = (p: Puente) => [[p.x[0], p.y[0]], [p.x[p.x.length - 1], p.y[p.y.length - 1]]];
   return fundidos.filter((p) => p.L >= 20 || !fundidos.some((q) => q !== p && q.L >= 20 &&
     extremo(p).some(([x, y]) => extremo(q).some(([a, b]) => Math.hypot(a - x, b - y) < q.ancho / 2 + 4))));
-};
+}
 
 /** Muestra más cercana de un puente a (x, y): índice, distancia lateral (con signo, a la izquierda) y s. */
 const proyectar = (p: Puente, x: number, y: number) => {
@@ -312,11 +314,12 @@ const PALETA = {
  * Malla de todos los puentes (metros locales, z arriba). `agua` dice si un punto está sobre el agua (pilas) y
  * `terreno` la altura del suelo (0 sin relieve).
  */
-export const geometriaPuentes = (puentes: Puente[], o: {agua: (x: number, y: number) => boolean; terreno: (x: number, y: number) => number;
-  noche: boolean}) => {
+export function* geometriaPuentes(puentes: Puente[], o: {agua: (x: number, y: number) => boolean; terreno: (x: number, y: number) => number;
+  noche: boolean}): Generator<void, THREE.BufferGeometry> {
   const A = new Acum();
   const k = o.noche ? 0.32 : 1;
   for (const p of puentes) {
+    if (toca()) yield;
     const P = PALETA[p.tipo];
     const c = (h: string): RGB => col(h).map((v) => v * k) as RGB;
     const [cMuro, cIntra, cPila, cPretil, cTab, cAcera] = [c(P.muro), c(P.intrados), c(P.pila), c(P.pretil), c(P.tablero), c(P.acera)];
@@ -447,5 +450,5 @@ export const geometriaPuentes = (puentes: Puente[], o: {agua: (x: number, y: num
     }
   }
   return A.geometria();
-};
+}
 

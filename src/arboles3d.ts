@@ -26,6 +26,7 @@ import {FUENTE_CIUDAD, PREFIJO_CIUDAD} from './ciudad3d';
 import {geoAlcorque} from './ciudad-vida-piezas';
 import {elevacion, hayTerreno, versionTerreno} from './terreno-ciudad';
 import {OPTIMIZAR_3D} from './optimizar3d';
+import {reloj, toca} from './trozos';
 
 /** Cuánto arbolado lleva cada aspecto de ciudad (src/ciudad3d.ts): densidad en parques y en avenidas, y su verde. */
 export type ConfigArboles = {activo: boolean; noche: boolean; calles: number; parques: number; verdes: string[]; aspecto?: string};
@@ -406,7 +407,27 @@ class CapaArboles implements CustomLayerInterface {
     return [(lng - o.lng) * o.kx, (lat - o.lat) * o.ky];
   }
 
-  private plantar() {
+  /**
+   * Plantación por trozos (src/trozos.ts), como la vida de calle: cada fotograma sigue hasta gastar su presupuesto y,
+   * mientras tanto, se ven los árboles de antes (se cambian todos juntos en volcar) y el mapa sigue «sucio» (el vídeo no
+   * graba ese fotograma; allí el presupuesto es infinito y se planta de una vez).
+   */
+  private planta: Generator<void, void> | null = null;
+  /** Sin dibujar mientras se planta con un origen nuevo (lo de antes saldría desplazado). */
+  private oculto = false;
+  private seguirPlantando() {
+    reloj.t0 = performance.now();
+    if (!this.planta!.next().done) {
+      (this.map as unknown as {_sourcesDirty: boolean})._sourcesDirty = true;
+      this.map.triggerRepaint();
+      return;
+    }
+    this.planta = null;
+    this.oculto = false;
+    this.map.triggerRepaint();
+  }
+
+  private *plantar(): Generator<void, void> {
     const map = this.map;
     const c = map.getCenter();
     // El origen se mantiene mientras la cámara siga cerca: así la rejilla de árboles no se mueve con ella. Escalas de
@@ -414,6 +435,7 @@ class CapaArboles implements CustomLayerInterface {
     // acera; con los 110 950 del elipsoide se desviaba 10 m a 3 km).
     if (!this.origen || Math.abs(c.lng - this.origen.lng) * this.origen.kx > 15000 || Math.abs(c.lat - this.origen.lat) * this.origen.ky > 15000) {
       const ky = 40075016.686 / 360;
+      if (this.origen) this.oculto = true;
       this.origen = {lng: c.lng, lat: c.lat, kx: ky * Math.cos((c.lat * Math.PI) / 180), ky};
     }
     // Zona: lo que se ve más un margen (y no más de 6 km de lado: a 60° de inclinación el horizonte queda lejos).
@@ -446,6 +468,7 @@ class CapaArboles implements CustomLayerInterface {
     };
     const edificios = new Rejilla();
     for (const f of leer('building')) {
+      if (toca()) yield;
       if (f.properties.hide_3d === true) continue;
       const h = Number(f.properties.render_height ?? 8) || 8;
       for (const p of poli(f, h)) {
@@ -482,6 +505,7 @@ class CapaArboles implements CustomLayerInterface {
     const o = this.origen;
     for (const {p, paso, bosque} of parques) {
       if (config.parques <= 0) break;
+      if (toca()) yield;
       const gx0 = Math.floor((p.caja[0] + o.lng * o.kx) / paso), gx1 = Math.ceil((p.caja[2] + o.lng * o.kx) / paso);
       const gy0 = Math.floor((p.caja[1] + o.lat * o.ky) / paso), gy1 = Math.ceil((p.caja[3] + o.lat * o.ky) / paso);
       for (let i = gx0; i <= gx1 && arboles.length < MAX; i++) {
@@ -501,6 +525,7 @@ class CapaArboles implements CustomLayerInterface {
     // Avenidas: filas a ambos lados en la acera, de una especie por tramo (las alineaciones son de una sola especie).
     if (config.calles > 0) {
       for (const f of leer('transportation')) {
+        if (toca()) yield;
         const cls = String(f.properties.class ?? '');
         const semi = SEMIANCHO[cls];
         if (!semi || f.properties.brunnel === 'bridge' || f.properties.brunnel === 'tunnel' || f.properties.ramp) continue;
@@ -535,6 +560,7 @@ class CapaArboles implements CustomLayerInterface {
     const az = (solCiudad.azimut * Math.PI) / 180;
     const [sx, sy] = [Math.sin(az), Math.cos(az)];
     for (const a of arboles) {
+      if (toca()) yield;
       const zc = a.h - a.r * 0.9;
       for (let d = 3; d < 80; d += 4) {
         const hb = edificios.altura(a.x + sx * d, a.y + sy * d);
@@ -631,6 +657,10 @@ class CapaArboles implements CustomLayerInterface {
   /** ¿Hay que replantar? Al llegar teselas o si la cámara sale de la zona plantada. */
   private revisar() {
     const map = this.map;
+    if (this.planta) {
+      this.seguirPlantando();
+      return;
+    }
     if (this.zona && this.origen) {
       const b = map.getBounds();
       const [x0, y0] = this.local(b.getWest(), b.getSouth());
@@ -656,7 +686,8 @@ class CapaArboles implements CustomLayerInterface {
     }
     this.sucio = false;
     this.ultimo = ahora;
-    this.plantar();
+    this.planta = this.plantar();
+    this.seguirPlantando();
   }
 
   /**
@@ -717,7 +748,7 @@ class CapaArboles implements CustomLayerInterface {
     const z = this.map.getZoom();
     if (!config.activo || z < ZOOM_MIN || !this.renderer) return;
     this.revisar();
-    if (!this.origen || !this.plantados) return;
+    if (!this.origen || !this.plantados || this.oculto) return;
     const o = MercatorCoordinate.fromLngLat({lng: this.origen.lng, lat: this.origen.lat}, 0);
     // El giro de la y (norte en metros, sur en Mercator) va en la escala de la raíz y no en la proyección: así Three.js
     // sabe que el modelo está espejado y no descarta las caras de delante (antes se veía el revés de las copas).

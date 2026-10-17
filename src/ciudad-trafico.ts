@@ -18,6 +18,7 @@
 //     coches que sobran aparecen o se van con un fundido por tramas, sin cambiar de tamaño.
 // Los coches de un pelotón conservan su puesto j de un carril al siguiente: el color y el tipo (taxi) salen de j.
 // Datos © OpenStreetMap contributors · OpenMapTiles · OpenFreeMap.
+import {toca} from './trozos';
 
 /** Hash entero → [0, 1) (determinista: igual en cada fotograma y en cada equipo). */
 export const hash = (a: number, b: number, s = 0) => {
@@ -204,7 +205,7 @@ const modC = (x: number) => ((x % CICLO) + CICLO) % CICLO;
  * Carriles con su emparejamiento, sus fases y los semáforos de los cruces. Solo depende de los tramos: el mismo
  * resultado en la vista previa y en el render, y lo de un nudo, el mismo mientras sus calles sigan plantadas.
  */
-export const planificarTrafico = (tramos: Tramo[], o: Opciones) => {
+export function* planificarTrafico(tramos: Tramo[], o: Opciones): Generator<void, {carriles: Carril[]; semaforos: Semaforo[]}> {
   const carriles: Carril[] = [];
   const p = [0, 0, 0, 0];
   for (const t of tramos) {
@@ -239,6 +240,7 @@ export const planificarTrafico = (tramos: Tramo[], o: Opciones) => {
   const semaforos: Semaforo[] = [];
   const verdeDe = new Map<Carril, number>();
   for (const [clave, n] of nudos) {
+    if (toca()) yield; // plantación por trozos (src/trozos.ts)
     const kn = Math.floor(clave / 4096) ^ (clave % 2147483647);
     // Rumbos de llegada y salida.
     const rumbo = (c: Carril, s: number) => {
@@ -409,7 +411,7 @@ export const planificarTrafico = (tramos: Tramo[], o: Opciones) => {
     }
   }
   return {carriles, semaforos};
-};
+}
 
 /**
  * Recorrido del coche j de un pelotón desde que entra al carril (tau = 0) hasta la línea de detención (tau = delta):

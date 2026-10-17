@@ -23,6 +23,7 @@ import {cargarFuentes, componerMapa, pintarOverlay} from './overlay';
 import {esReflejo, medirReflejo} from './reflejo';
 import type {Proyecto} from './proyecto';
 import {anotar, medir, medirAsync, perfilActivo, sincronizar} from './perfil';
+import {fijarPresupuestoTrozos} from './trozos';
 
 export type Progreso = (hecho: number, total: number, fase: string) => void;
 
@@ -259,6 +260,8 @@ class Renderizador {
     if (q.get('dibujarSiempre') !== '1') this.dibujarSoloListo();
     registrarImagenes(this.map);
     prepararCiudad3d(this.map);
+    // La vida de calle se planta de una vez en el vídeo (en el editor, por trozos de ~16 ms: src/trozos.ts).
+    fijarPresupuestoTrozos(Infinity);
     // Una tesela que falla (red, CORS) dispara 'error' pero no impide renderizar: solo se registra.
     this.map.on('error', (e) => console.warn('[exportar]', e.error?.message ?? e));
     await new Promise<void>((ok, mal) => {
