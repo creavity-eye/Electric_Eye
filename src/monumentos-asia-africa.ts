@@ -16,13 +16,13 @@ import {azar, lienzo} from './kit-vehiculos';
 
 // ── Taller: piezas por material, fundidas al final ──────────────────────────────────
 
-type V3 = [number, number, number];
-type P2 = [number, number];
+export type V3 = [number, number, number];
+export type P2 = [number, number];
 
 /** Material con el tamaño de su tesela de textura en metros (u, v): las piezas calculan sus uv con él. */
-type MatT = THREE.Material & {userData: {tile?: P2}};
+export type MatT = THREE.Material & {userData: {tile?: P2}};
 
-type OpcPieza = {
+export type OpcPieza = {
   matriz?: THREE.Matrix4;
   /** Color de pintura multiplicado en el color de vértice (bandas, tonos de piedra). */
   color?: string | THREE.Color;
@@ -36,7 +36,7 @@ type OpcPieza = {
   pliegue?: number;
 };
 
-class Taller {
+export class Taller {
   partes = new Map<string, THREE.BufferGeometry[]>();
   constructor(public mats: Record<string, MatT>) {}
 
@@ -121,11 +121,11 @@ class Taller {
 
 // ── Matrices ─────────────────────────────────────────────────────────────────────
 
-const M = (x = 0, y = 0, z = 0, rz = 0, sx = 1, sy = 1, sz = 1) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z),
+export const M = (x = 0, y = 0, z = 0, rz = 0, sx = 1, sy = 1, sz = 1) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z),
   new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), rz), new THREE.Vector3(sx, sy, sz));
 
 /** Cilindro unidad (eje y, alto 1, centrado) llevado de a a b con radio r. */
-const entre = (a: V3, b: V3, r: number, r2 = r) => {
+export const entre = (a: V3, b: V3, r: number, r2 = r) => {
   const va = new THREE.Vector3(...a);
   const d = new THREE.Vector3(...b).sub(va);
   const largo = d.length();
@@ -137,30 +137,30 @@ const entre = (a: V3, b: V3, r: number, r2 = r) => {
 // ── Geometrías base (compartidas) ────────────────────────────────────────────────
 
 const geos = new Map<string, THREE.BufferGeometry>();
-const memo = (k: string, f: () => THREE.BufferGeometry) => {
+export const memo = (k: string, f: () => THREE.BufferGeometry) => {
   let g = geos.get(k);
   if (!g) geos.set(k, (g = f()));
   return g;
 };
 
 /** Caja con base en z = 0, centrada en planta. */
-const cajaG = (w: number, l: number, h: number) => memo(`c${w}|${l}|${h}`, () => new THREE.BoxGeometry(w, l, h).translate(0, 0, h / 2));
+export const cajaG = (w: number, l: number, h: number) => memo(`c${w}|${l}|${h}`, () => new THREE.BoxGeometry(w, l, h).translate(0, 0, h / 2));
 /** Caja unidad (para escalar con la matriz). */
-const caja1 = () => memo('c1', () => new THREE.BoxGeometry(1, 1, 1).translate(0, 0, 0.5));
+export const caja1 = () => memo('c1', () => new THREE.BoxGeometry(1, 1, 1).translate(0, 0, 0.5));
 /** Cilindro vertical con base en z = 0. */
-const cilG = (r1: number, r2: number, h: number, lados = 24, abierto = false) =>
+export const cilG = (r1: number, r2: number, h: number, lados = 24, abierto = false) =>
   memo(`z${r1}|${r2}|${h}|${lados}|${abierto}`, () => new THREE.CylinderGeometry(r2, r1, h, lados, 1, abierto).rotateX(Math.PI / 2).translate(0, 0, h / 2));
 /** Tubo unidad para barras (eje y, alto 1, radio 1). */
-const tuboG = (lados = 6) => memo(`t${lados}`, () => new THREE.CylinderGeometry(1, 1, 1, lados, 1, true));
-const esferaG = (r: number, ws = 24, hs = 16, tMax = Math.PI) =>
+export const tuboG = (lados = 6) => memo(`t${lados}`, () => new THREE.CylinderGeometry(1, 1, 1, lados, 1, true));
+export const esferaG = (r: number, ws = 24, hs = 16, tMax = Math.PI) =>
   memo(`e${r}|${ws}|${hs}|${tMax}`, () => new THREE.SphereGeometry(r, ws, hs, 0, Math.PI * 2, 0, tMax).rotateX(Math.PI / 2));
 
 /** Sólido de revolución (eje z) a partir de un perfil (radio, z). */
-const tornoG = (clave: string, perfil: P2[], lados = 32) => memo(`to${clave}|${lados}`, () =>
+export const tornoG = (clave: string, perfil: P2[], lados = 32) => memo(`to${clave}|${lados}`, () =>
   new THREE.LatheGeometry(perfil.map(([r, z]) => new THREE.Vector2(Math.max(r, 1e-4), z)), lados).rotateX(Math.PI / 2));
 
 /** Perfil (x, z) extruido a lo largo de y, centrado; con bisel opcional. */
-const extruirG = (clave: string, puntos: P2[], fondo: number, bisel = 0, agujeros: P2[][] = []) => memo(`ex${clave}`, () => {
+export const extruirG = (clave: string, puntos: P2[], fondo: number, bisel = 0, agujeros: P2[][] = []) => memo(`ex${clave}`, () => {
   const s = new THREE.Shape(puntos.map(([x, z]) => new THREE.Vector2(x, z)));
   for (const h of agujeros) s.holes.push(new THREE.Path(h.map(([x, z]) => new THREE.Vector2(x, z))));
   const d = Math.max(0.01, fondo - 2 * bisel);
@@ -172,7 +172,7 @@ const extruirG = (clave: string, puntos: P2[], fondo: number, bisel = 0, agujero
 });
 
 /** Planta (x, y) extruida en altura h desde z = 0. */
-const plantaG = (clave: string, puntos: P2[], h: number, bisel = 0) => memo(`pl${clave}|${h}`, () => {
+export const plantaG = (clave: string, puntos: P2[], h: number, bisel = 0) => memo(`pl${clave}|${h}`, () => {
   const s = new THREE.Shape(puntos.map(([x, y]) => new THREE.Vector2(x, y)));
   return new THREE.ExtrudeGeometry(s, {depth: h, bevelEnabled: bisel > 0, bevelThickness: bisel, bevelSize: bisel,
     bevelSegments: 2, curveSegments: 24});
@@ -181,10 +181,10 @@ const plantaG = (clave: string, puntos: P2[], h: number, bisel = 0) => memo(`pl$
 // ── Plantas en coordenadas polares (anillos con el mismo número de puntos) ───────────
 
 /** Radio de la planta en la dirección θ (formas estrelladas respecto al origen). */
-type Polar = (t: number) => number;
+export type Polar = (t: number) => number;
 
 /** Polígono convexo que contiene el origen: distancia del rayo al primer lado. */
-const convexo = (pts: P2[]): Polar => {
+export const convexo = (pts: P2[]): Polar => {
   const lados = pts.map((a, i) => {
     const b = pts[(i + 1) % pts.length];
     let nx = b[1] - a[1];
@@ -213,20 +213,20 @@ const convexo = (pts: P2[]): Polar => {
   };
 };
 /** Disco de centro (cx, cy) y radio ρ: alcance lejano del rayo (0 si no lo corta). */
-const disco = (cx: number, cy: number, rho: number): Polar => (t) => {
+export const disco = (cx: number, cy: number, rho: number): Polar => (t) => {
   const b = Math.cos(t) * cx + Math.sin(t) * cy;
   const d = b * b - (cx * cx + cy * cy - rho * rho);
   return d < 0 ? 0 : Math.max(0, b + Math.sqrt(d));
 };
-const union = (...fs: Polar[]): Polar => (t) => Math.max(...fs.map((f) => f(t)));
-const circulo = (r: number): Polar => () => r;
+export const union = (...fs: Polar[]): Polar => (t) => Math.max(...fs.map((f) => f(t)));
+export const circulo = (r: number): Polar => () => r;
 /** Rectángulo girado (contiene el origen). */
-const rect = (x0: number, x1: number, y0: number, y1: number, giro = 0): Polar => {
+export const rect = (x0: number, x1: number, y0: number, y1: number, giro = 0): Polar => {
   const c = Math.cos(giro);
   const s = Math.sin(giro);
   return convexo(([[x0, y0], [x1, y0], [x1, y1], [x0, y1]] as P2[]).map(([x, y]) => [x * c - y * s, x * s + y * c] as P2));
 };
-const poligono = (n: number, R: number, giro = 0, esquina = 0): Polar => {
+export const poligono = (n: number, R: number, giro = 0, esquina = 0): Polar => {
   const pts: P2[] = [];
   for (let i = 0; i < n; i++) {
     const a = giro + (i / n) * Math.PI * 2;
@@ -245,14 +245,14 @@ const poligono = (n: number, R: number, giro = 0, esquina = 0): Polar => {
   return convexo(pts);
 };
 /** Superelipse |x/a|^p + |y/b|^p = 1 (p = 2 elipse, p grande rectángulo de esquinas redondas). */
-const superelipse = (a: number, b: number, p: number): Polar => (t) =>
+export const superelipse = (a: number, b: number, p: number): Polar => (t) =>
   1 / Math.pow(Math.pow(Math.abs(Math.cos(t) / a), p) + Math.pow(Math.abs(Math.sin(t) / b), p), 1 / p);
 
-const radios = (f: Polar, N: number) => Array.from({length: N}, (_, i) => f((i / N) * Math.PI * 2));
+export const radios = (f: Polar, N: number) => Array.from({length: N}, (_, i) => f((i / N) * Math.PI * 2));
 
-type Anillo = {z: number; pts: V3[]};
+export type Anillo = {z: number; pts: V3[]};
 /** Anillo de una planta polar a la altura z, escalada y girada. */
-const anillo = (r: number[], z: number, esc = 1, giro = 0, cx = 0, cy = 0, escY = esc): Anillo => ({z, pts: r.map((ri, i) => {
+export const anillo = (r: number[], z: number, esc = 1, giro = 0, cx = 0, cy = 0, escY = esc): Anillo => ({z, pts: r.map((ri, i) => {
   const a = (i / r.length) * Math.PI * 2;
   const x = Math.cos(a) * ri * esc;
   const y = Math.sin(a) * ri * escY;
@@ -263,7 +263,7 @@ const anillo = (r: number[], z: number, esc = 1, giro = 0, cx = 0, cy = 0, escY 
  * Superficie que une anillos de N puntos (mismo número en todos), con tapas opcionales. uv en metros: u = longitud
  * de arco del anillo, v = altura acumulada a lo largo de la superficie (las ventanas miden igual en toda la torre).
  */
-const loftG = (anillos: Anillo[], tapaAbajo = true, tapaArriba = true) => {
+export const loftG = (anillos: Anillo[], tapaAbajo = true, tapaArriba = true) => {
   const N = anillos[0].pts.length;
   const pos: number[] = [];
   const uv: number[] = [];
@@ -335,14 +335,14 @@ const loftG = (anillos: Anillo[], tapaAbajo = true, tapaArriba = true) => {
 
 // ── Texturas de lienzo (semilla fija) ─────────────────────────────────────────────
 
-const mezcla = (a: string, b: string, t: number) => '#' + new THREE.Color(a).lerp(new THREE.Color(b), t).getHexString();
-const variar = (color: string, r: () => number, cuanto: number) => {
+export const mezcla = (a: string, b: string, t: number) => '#' + new THREE.Color(a).lerp(new THREE.Color(b), t).getHexString();
+export const variar = (color: string, r: () => number, cuanto: number) => {
   const c = new THREE.Color(color);
   const k = 1 + (r() - 0.5) * 2 * cuanto;
   return `rgb(${Math.min(255, c.r * 255 * k) | 0},${Math.min(255, c.g * 255 * k) | 0},${Math.min(255, c.b * 255 * k) | 0})`;
 };
 
-type Muro = {
+export type Muro = {
   clave: string;
   /** Módulos (columnas) y plantas de la tesela, y su tamaño en metros. */
   cols: number; filas: number; modU: number; modV: number;
@@ -358,7 +358,7 @@ type Muro = {
 };
 
 /** Muro cortina: paños con reflejo de cielo (arriba claro, abajo oscuro), montantes, forjados y aletas. */
-const texMuro = (f: Muro) => lienzo(`aa-muro-${f.clave}`, 512, 512, (c, W, H) => pintarMuro(c, W, H, f));
+export const texMuro = (f: Muro) => lienzo(`aa-muro-${f.clave}`, 512, 512, (c, W, H) => pintarMuro(c, W, H, f));
 const pintarMuro = (c: CanvasRenderingContext2D, W: number, H: number, f: Muro) => {
   const r = azar(f.clave.length * 131 + f.cols * 7 + f.filas);
   const cw = W / f.cols;
@@ -410,7 +410,7 @@ const pintarMuro = (c: CanvasRenderingContext2D, W: number, H: number, f: Muro) 
 };
 
 /** Ruido de grano (multiplica el color): hormigón, enlucido, piedra lisa. */
-const texGrano = (clave: string, base: string, mota: string, densidad = 9000, vetas = 0) => lienzo(`aa-grano-${clave}`, 512, 512, (c, W, H) => {
+export const texGrano = (clave: string, base: string, mota: string, densidad = 9000, vetas = 0) => lienzo(`aa-grano-${clave}`, 512, 512, (c, W, H) => {
   const r = azar(clave.length * 977 + 3);
   c.fillStyle = base;
   c.fillRect(0, 0, W, H);
@@ -447,7 +447,7 @@ const texGrano = (clave: string, base: string, mota: string, densidad = 9000, ve
 });
 
 /** Sillería por hiladas: bloques de altura `hilada` con juntas y caras con tono variable (v = altura). */
-const texSilleria = (clave: string, base: string, filas: number, bloquesPorFila: number, junta: string, irregular = 0.3) =>
+export const texSilleria = (clave: string, base: string, filas: number, bloquesPorFila: number, junta: string, irregular = 0.3) =>
   lienzo(`aa-sill-${clave}`, 512, 512, (c, W, H) => {
     const r = azar(clave.length * 41 + filas);
     c.fillStyle = junta;
@@ -475,7 +475,7 @@ const texSilleria = (clave: string, base: string, filas: number, bloquesPorFila:
   });
 
 /** Teja vidriada china: canales verticales (v a lo largo de la pendiente) con brillo en el lomo. */
-const texTeja = (clave: string, color: string, canales = 16) => lienzo(`aa-teja-${clave}`, 256, 256, (c, W, H) => {
+export const texTeja = (clave: string, color: string, canales = 16) => lienzo(`aa-teja-${clave}`, 256, 256, (c, W, H) => {
   const r = azar(canales * 13 + clave.length);
   const cw = W / canales;
   for (let i = 0; i < canales; i++) {
@@ -529,7 +529,7 @@ const texCelosia = (clave: string, color: string, n = 4, grosor = 0.07, horiz = 
 // ── Materiales (nuevos por pieza; las texturas se comparten) ───────────────────────
 
 let mats = new Map<string, MatT>();
-const mat = (k: string, f: () => THREE.Material, tile?: P2): MatT => {
+export const mat = (k: string, f: () => THREE.Material, tile?: P2): MatT => {
   let m = mats.get(k);
   if (!m) {
     m = f() as MatT;
@@ -538,46 +538,46 @@ const mat = (k: string, f: () => THREE.Material, tile?: P2): MatT => {
   }
   return m;
 };
-const std = (color: string, rug = 0.8, metal = 0, tile?: P2) => mat(`s${color}|${rug}|${metal}`,
+export const std = (color: string, rug = 0.8, metal = 0, tile?: P2) => mat(`s${color}|${rug}|${metal}`,
   () => new THREE.MeshStandardMaterial({color, roughness: rug, metalness: metal, vertexColors: true}), tile);
 
 /** Vidrio de fachada: tesela de muro cortina, barniz y reflejos (con mapa de entorno, si la escena lo tiene). */
-const vidrio = (f: Muro, tinte = '#FFFFFF', rug = 0.18, metal = 0.45) => mat(`v${f.clave}|${tinte}`, () => new THREE.MeshPhysicalMaterial({
+export const vidrio = (f: Muro, tinte = '#FFFFFF', rug = 0.18, metal = 0.45) => mat(`v${f.clave}|${tinte}`, () => new THREE.MeshPhysicalMaterial({
   color: tinte, map: texMuro(f), roughness: rug, metalness: metal, clearcoat: 0.6, clearcoatRoughness: 0.15, envMapIntensity: 1.3,
   vertexColors: true}), [f.cols * f.modU, f.filas * f.modV]);
 
-const acero = (color = '#C9CED3', rug = 0.32) => mat(`ac${color}|${rug}`, () => new THREE.MeshStandardMaterial({color, roughness: rug,
+export const acero = (color = '#C9CED3', rug = 0.32) => mat(`ac${color}|${rug}`, () => new THREE.MeshStandardMaterial({color, roughness: rug,
   metalness: 0.85, vertexColors: true}));
-const oro = () => mat('oro', () => new THREE.MeshPhysicalMaterial({color: '#E8B54A', roughness: 0.22, metalness: 1, clearcoat: 0.4,
+export const oro = () => mat('oro', () => new THREE.MeshPhysicalMaterial({color: '#E8B54A', roughness: 0.22, metalness: 1, clearcoat: 0.4,
   vertexColors: true}));
-const grano = (clave: string, base: string, mota = 'rgba(60,50,40,A)', tile: P2 = [12, 12], rug = 0.85, vetas = 0) =>
+export const grano = (clave: string, base: string, mota = 'rgba(60,50,40,A)', tile: P2 = [12, 12], rug = 0.85, vetas = 0) =>
   mat(`gr${clave}`, () => new THREE.MeshStandardMaterial({color: '#FFFFFF', map: texGrano(clave, base, mota, 9000, vetas), roughness: rug,
     vertexColors: true}), tile);
-const silleria = (clave: string, base: string, filas: number, bloques: number, junta: string, tile: P2, irregular = 0.3, relieve = 2) =>
+export const silleria = (clave: string, base: string, filas: number, bloques: number, junta: string, tile: P2, irregular = 0.3, relieve = 2) =>
   mat(`si${clave}`, () => {
     const t = texSilleria(clave, base, filas, bloques, junta, irregular);
     return new THREE.MeshStandardMaterial({color: '#FFFFFF', map: t, bumpMap: t, bumpScale: relieve, roughness: 0.9, vertexColors: true});
   }, tile);
-const teja = (clave: string, color: string, tile: P2 = [4, 6]) => mat(`te${clave}`, () => {
+export const teja = (clave: string, color: string, tile: P2 = [4, 6]) => mat(`te${clave}`, () => {
   const t = texTeja(clave, color);
   return new THREE.MeshPhysicalMaterial({color: '#FFFFFF', map: t, bumpMap: t, bumpScale: 1.5, roughness: 0.35, clearcoat: 0.5,
     vertexColors: true});
 }, tile);
-const celosia = (clave: string, color: string, tile: P2, n = 4, grosor = 0.07, horiz = true) => mat(`ce${clave}`, () => new THREE.MeshStandardMaterial({
+export const celosia = (clave: string, color: string, tile: P2, n = 4, grosor = 0.07, horiz = true) => mat(`ce${clave}`, () => new THREE.MeshStandardMaterial({
   color: '#FFFFFF', map: texCelosia(clave, color, n, grosor, horiz), alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.45,
   metalness: 0.5, vertexColors: true}), tile);
-const luz = (color: string, k = 2) => mat(`l${color}|${k}`, () => {
+export const luz = (color: string, k = 2) => mat(`l${color}|${k}`, () => {
   const m = new THREE.MeshStandardMaterial({color, emissive: color, emissiveIntensity: k * 0.45, roughness: 0.4, vertexColors: true});
   m.userData.luzDia = k * 0.45;
   m.userData.luzNoche = k;
   m.userData.sinSombra = true;
   return m;
 });
-const agua = () => mat('agua', () => new THREE.MeshPhysicalMaterial({color: '#3F7F9C', roughness: 0.08, metalness: 0.1, clearcoat: 1,
+export const agua = () => mat('agua', () => new THREE.MeshPhysicalMaterial({color: '#3F7F9C', roughness: 0.08, metalness: 0.1, clearcoat: 1,
   vertexColors: true}));
 
 /** Normaliza a dimensión mayor = 1, base en z = 0 y planta centrada. Guarda las medidas reales en userData. */
-const normalizar = (g: THREE.Group, datos: Record<string, unknown> = {}) => {
+export const normalizar = (g: THREE.Group, datos: Record<string, unknown> = {}) => {
   g.updateMatrixWorld(true);
   const bb = new THREE.Box3().setFromObject(g);
   const t = bb.getSize(new THREE.Vector3());
@@ -594,20 +594,20 @@ const normalizar = (g: THREE.Group, datos: Record<string, unknown> = {}) => {
 };
 
 /** Baliza roja de aviación (algo exagerada para que se lea a escala de mapa). */
-const baliza = (t: Taller, x: number, y: number, z: number, r = 1.2) => t.pieza('baliza', esferaG(r, 10, 8), {matriz: M(x, y, z), ao: 1});
+export const baliza = (t: Taller, x: number, y: number, z: number, r = 1.2) => t.pieza('baliza', esferaG(r, 10, 8), {matriz: M(x, y, z), ao: 1});
 
 /** Haz de barras rectas [a, b, radio] en un material (celosías de acero, tirantes). */
-const barras = (t: Taller, k: string, lista: [V3, V3, number][], lados = 6, color?: string) => {
+export const barras = (t: Taller, k: string, lista: [V3, V3, number][], lados = 6, color?: string) => {
   for (const [a, b, r] of lista) t.pieza(k, tuboG(lados), {matriz: entre(a, b, r), ao: 0.9, rampa: 4, color});
 };
 
 /** Prisma de planta polar entre z0 y z1 (sin escalado), con material k. */
-const prisma = (t: Taller, k: string, f: Polar, z0: number, z1: number, N = 64, o: OpcPieza = {}) =>
+export const prisma = (t: Taller, k: string, f: Polar, z0: number, z1: number, N = 64, o: OpcPieza = {}) =>
   t.pieza(k, loftG([anillo(radios(f, N), z0), anillo(radios(f, N), z1)]), {uv: 'propia', pliegue: 0.5, ...o});
 
 /** Tramos de torre: cada uno con su planta (radios N) entre z0 y z1, escalado lineal de e0 a e1 y giro; entre tramos, cornisa plana. */
-type Tramo = {z0: number; z1: number; r: number[]; e0?: number; e1?: number; g0?: number; g1?: number; pasos?: number};
-const pilaG = (tramos: Tramo[], tapaArriba = true) => {
+export type Tramo = {z0: number; z1: number; r: number[]; e0?: number; e1?: number; g0?: number; g1?: number; pasos?: number};
+export const pilaG = (tramos: Tramo[], tapaArriba = true) => {
   const an: Anillo[] = [];
   for (const t of tramos) {
     const pasos = t.pasos ?? 1;
@@ -620,7 +620,7 @@ const pilaG = (tramos: Tramo[], tapaArriba = true) => {
 };
 
 /** Aguja: tramos de cilindro apilados [z0, z1, r0, r1] con anillos de mantenimiento; baliza en la punta. */
-const aguja = (t: Taller, k: string, x: number, y: number, tramos: [number, number, number, number][], lados = 12) => {
+export const aguja = (t: Taller, k: string, x: number, y: number, tramos: [number, number, number, number][], lados = 12) => {
   for (const [z0, z1, r0, r1] of tramos) t.pieza(k, cilG(r0, r1, z1 - z0, lados), {matriz: M(x, y, z0), pliegue: 0.6, ao: 0.9});
   const ult = tramos[tramos.length - 1];
   baliza(t, x, y, ult[1], Math.max(0.6, ult[3] * 1.4));
@@ -932,7 +932,7 @@ const tokyoTower = () => {
 // ── Utilidades de monumentos: arcos, anillos rectangulares, superficies y prismas inclinados ──────────────
 
 /** Anillo rectangular [x0, x1] × [y0, y1] con n puntos por lado (antihorario desde (x1, y0)). */
-const anilloRect = (x0: number, x1: number, y0: number, y1: number, z: number, n = 4): Anillo => {
+export const anilloRect = (x0: number, x1: number, y0: number, y1: number, z: number, n = 4): Anillo => {
   const pts: V3[] = [];
   const lados: [P2, P2][] = [[[x1, y0], [x1, y1]], [[x1, y1], [x0, y1]], [[x0, y1], [x0, y0]], [[x0, y0], [x1, y0]]];
   for (const [a, b] of lados) {
@@ -948,7 +948,7 @@ const anilloRect = (x0: number, x1: number, y0: number, y1: number, z: number, n
  * Semiluz de un arco a la altura z: arranque en zs con semiluz s y clave en zc. Si la flecha (zc − zs) no pasa de s,
  * arco de medio punto o rebajado (elipse); si la pasa, apuntado de dos centros (arco persa / mogol).
  */
-const semiluz = (z: number, s: number, zs: number, zc: number) => {
+export const semiluz = (z: number, s: number, zs: number, zc: number) => {
   if (z <= zs) return s;
   if (z >= zc) return 0;
   const h = zc - zs;
@@ -957,7 +957,7 @@ const semiluz = (z: number, s: number, zs: number, zc: number) => {
   return Math.max(0, -c + Math.sqrt((s + c) ** 2 - (z - zs) ** 2));
 };
 /** Contorno (x, z) de un vano en arco desde z0, de derecha a izquierda pasando por la clave. */
-const arcoPts = (s: number, zs: number, zc: number, z0 = 0, n = 16): P2[] => {
+export const arcoPts = (s: number, zs: number, zc: number, z0 = 0, n = 16): P2[] => {
   const pts: P2[] = [[s, z0]];
   const zk = (i: number) => zs + (zc - zs) * Math.sin((Math.PI / 2) * (i / n));
   for (let i = 0; i < n; i++) pts.push([semiluz(zk(i), s, zs, zc), zk(i)]);
@@ -968,10 +968,10 @@ const arcoPts = (s: number, zs: number, zc: number, z0 = 0, n = 16): P2[] => {
 };
 
 /** Hornacina o vano ciego en arco: lámina de grosor g con la cara en el plano x-z (mira a ±y), puesta con la matriz. */
-const vanoG = (clave: string, s: number, zs: number, zc: number, g: number, z0 = 0) => extruirG(`vano${clave}`, arcoPts(s, zs, zc, z0), g);
+export const vanoG = (clave: string, s: number, zs: number, zc: number, g: number, z0 = 0) => extruirG(`vano${clave}`, arcoPts(s, zs, zc, z0), g);
 
 /** Superficie paramétrica (u, v ∈ [0, 1]) con normales suaves; uv en metros según la función dada. */
-const superficieG = (nu: number, nv: number, f: (u: number, v: number) => V3, fuv: (u: number, v: number) => P2) => {
+export const superficieG = (nu: number, nv: number, f: (u: number, v: number) => V3, fuv: (u: number, v: number) => P2) => {
   const pos: number[] = [];
   const uv: number[] = [];
   const idx: number[] = [];
@@ -996,7 +996,7 @@ const superficieG = (nu: number, nv: number, f: (u: number, v: number) => V3, fu
 };
 
 /** Prisma de planta poligonal (antihoraria) desde z0 hasta una altura por vértice (cubierta plana inclinada). */
-const prismaInclinadoG = (pts: P2[], z0: number, zs: number[]) => {
+export const prismaInclinadoG = (pts: P2[], z0: number, zs: number[]) => {
   const pos: number[] = [];
   const n = pts.length;
   for (let i = 0; i < n; i++) {
@@ -1016,12 +1016,12 @@ const prismaInclinadoG = (pts: P2[], z0: number, zs: number[]) => {
 };
 
 /** Media esfera (cúpula) de radio r abierta hacia abajo, o un cuarto de esfera (semicúpula) hacia +x (girar con la matriz). */
-const cupulaG = (r: number, cuarto = false, lados = 32) => memo(`cup${r}|${cuarto}|${lados}`, () => cuarto
+export const cupulaG = (r: number, cuarto = false, lados = 32) => memo(`cup${r}|${cuarto}|${lados}`, () => cuarto
   ? new THREE.SphereGeometry(r, lados, 10, 0, Math.PI, 0, Math.PI / 2).rotateX(Math.PI / 2).rotateZ(Math.PI / 2)
   : new THREE.SphereGeometry(r, lados, 12, 0, Math.PI * 2, 0, Math.PI / 2).rotateX(Math.PI / 2));
 
 /** Tejado a cuatro aguas con aleros curvos (chino o japonés): anillos rectangulares de la planta del alero a la cumbrera. */
-const tejadoG = (clave: string, a: number, b: number, perfil: [number, number, number][], levante = 0, n = 10) => memo(`tej${clave}`, () => {
+export const tejadoG = (clave: string, a: number, b: number, perfil: [number, number, number][], levante = 0, n = 10) => memo(`tej${clave}`, () => {
   // perfil: [entrante en x, entrante en y, altura]; el primero es el alero. levante: subida de las esquinas del alero.
   const an = perfil.map(([ix, iy, z], j) => {
     const r = anilloRect(-(a - ix), a - ix, -(b - iy), b - iy, z, n);
@@ -1041,7 +1041,7 @@ const tejadoG = (clave: string, a: number, b: number, perfil: [number, number, n
 // ── Texturas propias de los monumentos ───────────────────────────────────────────
 
 /** Azulejo de cuerda seca: paños azules con lazo menudo y ventana en arco con celosía (una por tesela). */
-const texAzulejo = (clave: string, fondo: string, motivo: string, ventana: boolean) => lienzo(`aa-azul-${clave}`, 256, 512, (c, W, H) => {
+export const texAzulejo = (clave: string, fondo: string, motivo: string, ventana: boolean) => lienzo(`aa-azul-${clave}`, 256, 512, (c, W, H) => {
   const r = azar(clave.length * 71 + 5);
   c.fillStyle = fondo;
   c.fillRect(0, 0, W, H);
@@ -1174,7 +1174,7 @@ const vidrioDiag = (f: Muro, color: string, tile: P2, rug = 0.2, metal = 0.45) =
     clearcoatRoughness: 0.15, envMapIntensity: 1.3, vertexColors: true}), tile);
 
 /** Material con un lienzo cualquiera (azulejo, teja en espiga...). */
-const conTextura = (k: string, tex: THREE.Texture, tile: P2, rug = 0.6, extra: THREE.MeshPhysicalMaterialParameters = {}) => mat(k, () =>
+export const conTextura = (k: string, tex: THREE.Texture, tile: P2, rug = 0.6, extra: THREE.MeshPhysicalMaterialParameters = {}) => mat(k, () =>
   new THREE.MeshPhysicalMaterial({color: '#FFFFFF', map: tex, roughness: rug, vertexColors: true, ...extra}), tile);
 
 // ── Tokyo Skytree (Tokio) ─────────────────────────────────────────────────────────
@@ -2281,7 +2281,7 @@ const palacioImperialTokio = () => {
 // ── Catálogo ──────────────────────────────────────────────────────────────────────
 
 /** Cada pieza estrena sus materiales (así se puede fundir una sin tocar a las demás). */
-const nueva = (f: () => THREE.Group) => () => {
+export const nueva = (f: () => THREE.Group) => () => {
   const antes = mats;
   mats = new Map();
   try {
@@ -2291,7 +2291,7 @@ const nueva = (f: () => THREE.Group) => () => {
   }
 };
 
-type Monumento = {nombre: string; ciudad: string; metros: [number, number, number]; crear: () => THREE.Group};
+export type Monumento = {nombre: string; ciudad: string; metros: [number, number, number]; crear: () => THREE.Group};
 
 export const MONUMENTOS_AA: Record<string, Monumento> = {
   'tokyo-tower': {nombre: 'Torre de Tokio', ciudad: 'Tokio', metros: [83, 83, 332.9], crear: nueva(tokyoTower)},
