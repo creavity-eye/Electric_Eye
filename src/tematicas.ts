@@ -53,6 +53,8 @@ const TINTA_CAPA: Record<string, string> = {
   // Carretera en pardo claro y ferrocarril en gris carbón con traviesas de papel: juntos se distinguen.
   precipitacion: '#467C53', 'regiones-fisicas': '#6E5636', carreteras: '#A88B6A', ferrocarriles: '#34312E',
   puertos: '#2D4F6C', aeropuertos: '#3A4652',
+  // Rutas e infraestructura de energía y datos: cada una de su tinta (el gas ocre, el crudo pardo oscuro, los cables ciruela).
+  'cables-submarinos': '#6B3E86', gasoductos: '#C98A1B', oleoductos: '#5A3A22', estrechos: '#2D4F6C',
   // Territorios en disputa: rojo apagado, que no se confunde con los bandos (verde y naranja).
   disputados: '#A23B2C',
 };
@@ -60,6 +62,12 @@ const TINTA_CAPA: Record<string, string> = {
 const RAMPA_CAPA: Record<string, string> = {temperatura: 'termica', precipitacion: 'lluvia', densidad: 'ambar', cultivos: 'trigo',
   'densidad-zonas': 'poblacion'};
 const RAMPA_GRUPO: Record<string, string> = {poblacion: 'ambar'};
+/** Capas de infraestructura de transporte terrestre: líneas finas, y en planos generales solo los tramos largos. */
+const esViaTerrestre = (c: EntradaCatalogo) => c.grupo === 'infraestructura' && !LINEAS_DE_RED.has(c.id);
+/** Oleoductos, gasoductos y cables submarinos: líneas con cuerpo (grosor por importancia) y luz que corre por ellas. */
+const LINEAS_DE_RED = new Set(['cables-submarinos', 'gasoductos', 'oleoductos']);
+/** Capas que, sin categoría elegida, enseñan solo las «principales» (todas juntas son una maraña). */
+const SOLO_PRINCIPALES = new Set(['carreteras', 'ferrocarriles', 'gasoductos', 'oleoductos']);
 /** Capas cuyos puntos se dibujan con su símbolo (ancla, avión) y no con una burbuja. */
 const ICONO_CAPA: Record<string, string> = {puertos: 'ancla', aeropuertos: 'avion'};
 
@@ -338,7 +346,7 @@ const preparar = (e: ElemCapa, c: EntradaCatalogo, fc: FC, forma: FormaCapa, geo
   if (ya?.clave === clave) return ya;
   const f: FiltroCapa = {...(e.filtro ?? {})};
   // Carreteras y ferrocarriles: solo los principales si no se pide otra cosa (todos juntos son una maraña).
-  if (!f.categorias?.length && (c.id === 'carreteras' || c.id === 'ferrocarriles')) f.categorias = ['principal'];
+  if (!f.categorias?.length && SOLO_PRINCIPALES.has(c.id)) f.categorias = ['principal'];
   const paises = (f.paises ?? []).map((i) => geometrias.get(i.toUpperCase())).filter((g): g is MultiPolygon => Boolean(g));
   if (f.paises?.length && !paises.length) return null; // las fronteras aún no han llegado: se reintenta
   const cats = f.categorias?.length ? new Set(f.categorias.map(String)) : null;
@@ -444,7 +452,7 @@ const preparar = (e: ElemCapa, c: EntradaCatalogo, fc: FC, forma: FormaCapa, geo
   }
   // Carreteras y ferrocarriles en un plano general: fuera los tramos cortos (menos de 40 px a z<5, 25 px a z<6), que
   // tejían una telaraña sobre Europa. Lo que queda son los ejes largos.
-  if (forma === 'lineas' && c.grupo === 'infraestructura' && plano && plano.zoom < 6) {
+  if (forma === 'lineas' && esViaTerrestre(c) && plano && plano.zoom < 6) {
     // El ferrocarril viene en tramos más cortos: con el mismo umbral desaparecía casi entero.
     const minPx = (plano.zoom < 5 ? 40 : 25) * (c.id === 'ferrocarriles' ? 0.5 : 1);
     lista = lista.filter(({p}) => {
@@ -694,7 +702,7 @@ const leyendaTrazos = (e: ElemCapa, c: EntradaCatalogo, forma: FormaCapa, titulo
   const color = tintaDe(e, c, forma, p);
   if (forma === 'lineas') {
     const via = c.id === 'ferrocarriles';
-    const infra = c.grupo === 'infraestructura';
+    const infra = esViaTerrestre(c);
     return {titulo: '', filas: [{tipo: 'linea', color, texto: titulo, ancho: via ? 2.8 : infra ? 2.4 : 3, guion: via}]};
   }
   if (forma === 'flujos') {
@@ -1105,7 +1113,7 @@ export const aplicarTematicas = (map: MapLibre, p: Proyecto, t: number, geometri
       case 'lineas':
       case 'flujos': {
         const flujo = forma === 'flujos';
-        const infra = c.grupo === 'infraestructura';
+        const infra = esViaTerrestre(c);
         const via = c.id === 'ferrocarriles' && !flujo;
         const g = est.grosor ?? (flujo ? 3.6 : via ? 1.7 : infra ? 1.3 : 3.4);
         // Ancho por valor con curva (v²): el río o la ruta principal destaca claramente sobre los secundarios.
@@ -1122,7 +1130,7 @@ export const aplicarTematicas = (map: MapLibre, p: Proyecto, t: number, geometri
         pintar(map, `${src}-linea`, 'line-gradient', gradiente);
         pintar(map, `${src}-linea`, 'line-width', ancho);
         pintar(map, `${src}-linea`, 'line-opacity', op * opBase);
-        const fluir = flujo ? est.fluir !== false : Boolean(est.fluir);
+        const fluir = flujo ? est.fluir !== false : est.fluir ?? LINEAS_DE_RED.has(c.id);
         const tinta = crema ? '#FFF9EF' : flujo ? oscurecer(color, 0.12) : aclarar(color, 0.55);
         if (via) {
           pintar(map, `${src}-guion`, 'line-color', '#F3EADC');

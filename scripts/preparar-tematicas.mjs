@@ -20,6 +20,11 @@ fs.mkdirSync(SALIDA, { recursive: true });
 const NE = 'https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/';
 const NE_WEB = 'https://github.com/nvkelso/natural-earth-vector';
 const RUTAS_MAR = 'https://raw.githubusercontent.com/newzealandpaul/Shipping-Lanes/main/data/Shipping_Lanes_v1.geojson';
+// Repos de GitHub con trazados (se clonan a data-raw/tematicas fijando el commit, para que la capa se pueda regenerar igual).
+const CABLES_REPO = { url: 'https://github.com/lintaojlu/submarine_cable_information.git', commit: '380d2c7ac0fc5c46c522003a2ab1a69b513289ca',
+  dir: 'telegeography-cables' };
+const GEM_REPO = { url: 'https://github.com/GlobalEnergyMonitor/goit-ggit-pipeline-routes.git', commit: '7485167caa4de4e8090108f11daed224e3c5cf18',
+  dir: 'gem-rutas' };
 const GHS_POP = 'https://jrc-ghsl.s3.eu-central-1.amazonaws.com/ghs-pop/r2023a/4326/30asec/2025/GHS_POP_E2025_GLOBE_R2023A_4326_30ss_V1_0.tif';
 const WORLDCOVER = 'https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/';
 
@@ -63,6 +68,16 @@ async function bajar(url, nombre = path.basename(new URL(url).pathname)) {
   fs.writeFileSync(destino + '.parcial', Buffer.from(await r.arrayBuffer()));
   fs.renameSync(destino + '.parcial', destino);
   return destino;
+}
+// Clona (solo ese commit) un repo de GitHub a data-raw/tematicas/<dir>; si ya está, no hace nada.
+function clonar({ url, commit, dir }) {
+  const d = path.join(CRUDO, dir);
+  if (fs.existsSync(path.join(d, '.git'))) return d;
+  console.log('  clonando', url, '@', commit.slice(0, 7));
+  fs.mkdirSync(d, { recursive: true });
+  const git = (...a) => execFileSync('git', a, { cwd: d, stdio: 'inherit' });
+  git('init', '-q'); git('remote', 'add', 'origin', url); git('fetch', '-q', '--depth', '1', 'origin', commit); git('checkout', '-q', 'FETCH_HEAD');
+  return d;
 }
 const leerJson = (f) => JSON.parse(fs.readFileSync(f, 'utf8'));
 const coleccion = (features) => ({ type: 'FeatureCollection', features });
@@ -479,6 +494,144 @@ CAPAS.manglares = async () => {
     notas: 'Costas donde el manglar cubre más del 10 % de la tierra de la celda (0,1°). Crédito: «© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium».' };
 };
 
+
+// ---------- Rutas, infraestructura y pasos estratégicos ----------
+
+const km = (a, b) => { // distancia en km entre dos [lon, lat] (haversine)
+  const r = Math.PI / 180, dp = (b[1] - a[1]) * r, dl = (b[0] - a[0]) * r;
+  const h = Math.sin(dp / 2) ** 2 + Math.cos(a[1] * r) * Math.cos(b[1] * r) * Math.sin(dl / 2) ** 2;
+  return 12742 * Math.asin(Math.sqrt(h));
+};
+const lineasDe = (g) => !g ? [] : g.type === 'LineString' ? [g.coordinates] : g.type === 'MultiLineString' ? g.coordinates : [];
+const largoKm = (lineas) => lineas.reduce((s, l) => s + l.slice(1).reduce((t, c, i) => t + km(l[i], c), 0), 0);
+
+// Cables submarinos: trazados y fichas de TeleGeography (mapa de cables submarinos, abril de 2022), tal como los publicó su repositorio
+// oficial en GitHub y como los conserva el espejo lintaojlu/submarine_cable_information (el original se retiró). CC BY-NC-SA 3.0.
+CAPAS['cables-submarinos'] = async () => {
+  const dir = path.join(clonar(CABLES_REPO), 'web', 'public', 'api', 'v3');
+  const geo = leerJson(path.join(dir, 'cable', 'cable-geo.json'));
+  const feats = [];
+  for (const f of geo.features) {
+    const ficha = path.join(dir, 'cable', `${f.properties.id}.json`);
+    if (!fs.existsSync(ficha) || !f.geometry) continue;
+    const c = leerJson(ficha);
+    const largo = Number(String(c.length ?? '').replace(/[^\d]/g, '')) || undefined; // «45,000 km»
+    const paises = [...new Set((c.landing_points ?? []).map((l) => l.country).filter(Boolean))];
+    feats.push({ type: 'Feature', geometry: f.geometry, properties: limpio({
+      nombre: c.name, km: largo, listo: c.rfs_year || undefined, owners: c.owners || undefined, paises: paises.join(', ') || undefined,
+      categoria: c.is_planned ? 'en-proyecto' : 'operativo',
+      // 1–5 por longitud: los troncales transoceánicos (>15.000 km) dibujan más gruesos que un cable entre dos islas.
+      importancia: !largo ? 1 : largo >= 15000 ? 5 : largo >= 8000 ? 4 : largo >= 3000 ? 3 : largo >= 1000 ? 2 : 1 }) });
+  }
+  await escribir('cables-submarinos', coleccion(feats), '-simplify interval=300 keep-shapes', 0.01);
+  return { nombre: 'Cables submarinos', grupo: 'infraestructura', tipo: 'lineas', campos: { valor: 'importancia', nombre: 'nombre', categoria: 'categoria' },
+    fuente: 'TeleGeography, Submarine Cable Map (datos de abril de 2022; espejo GitHub lintaojlu/submarine_cable_information, web/public/api/v3/cable)',
+    licencia: 'CC BY-NC-SA 3.0 (uso NO comercial)', url: 'https://github.com/lintaojlu/submarine_cable_information',
+    notas: `categoria: operativo | en-proyecto (los que TeleGeography daba «en proyecto» en abril de 2022: ${feats.filter((f) => f.properties.categoria === 'en-proyecto').length}; varios ya funcionan, p. ej. 2Africa). ` +
+      'Propiedades: nombre, km (longitud), listo (año de entrada en servicio), owners, paises (los de sus estaciones de amarre). Los trazados son los de TeleGeography: ' +
+      'esquemáticos (no la ruta exacta por el fondo). Para una zona usa filtro.caja: Mar Rojo [32, 11, 45, 30], golfo Pérsico [47, 23, 58, 31], Mediterráneo [-6, 30, 36, 46], ' +
+      'mar de la China Meridional [105, 1, 122, 24]. Un cable que cruza la caja se dibuja entero. ' +
+      'CC BY-NC-SA: NO comercial y compartir igual; el crédito va en el vídeo. Crédito: «Cables submarinos: TeleGeography (CC BY-NC-SA 3.0)».' };
+};
+
+// Oleoductos y gasoductos: trazados de Global Energy Monitor (trackers GOIT y GGIT) en su repositorio de rutas. Cada proyecto es un archivo
+// P####.geojson (sin atributos: el estado, la capacidad y el nombre están en su hoja, que el repositorio no trae). Los nombres salen de las
+// propiedades que algunos trazados llevan (OpenStreetMap, Gazprom…) y, para los troncales de abajo, de identificarlos por sus extremos.
+const NOMBRES_TRONCALES = {
+  // Gas
+  P0753: 'Nord Stream 1', P0752: 'Nord Stream 2', P0768: 'Urengói–Pomary–Úzhgorod', P0765: 'TurkStream', P1368: 'TurkStream',
+  P0763: 'TANAP', P0724: 'TAP', P0736: 'Blue Stream', P2055: 'Medgaz', P0439: 'Greenstream', P0453: 'Magreb–Europa (GME)',
+  P2352: 'Fuerza de Siberia', P4482: 'Fuerza de Siberia', P4484: 'Fuerza de Siberia', P2353: 'Fuerza de Siberia', P0437: 'Dolphin',
+  P4927: 'Oeste–Este (China)',
+  // Petróleo
+  P0644: 'Bakú–Tbilisi–Ceyhan (BTC)', P0646: 'CPC (Tengiz–Novorossiysk)', P0654: 'ESPO (Taishet–Skovorodino)',
+  P2023: 'ESPO (Skovorodino–Kozmino)', P0648: 'Atasu–Alashankou (Kazajistán–China)', P0551: 'Petroline (Este–Oeste, Arabia Saudí)',
+  P0553: 'Habshan–Fuyaira', P0530: 'SUMED', P0547: 'Kirkuk–Ceyhan', P0135: 'Trans-Alaska', P2428: 'Surgut–Polotsk',
+  P0653: 'Druzhba (Samara–Mozyr)',
+};
+let gemLeido = null;
+function leerGem() {
+  if (gemLeido) return gemLeido;
+  const raiz = path.join(clonar(GEM_REPO), 'data', 'individual-routes');
+  const res = { gas: [], petroleo: [] };
+  const LATIN = /[A-Za-z]/;
+  for (const [carpeta, clave] of [['gas-pipelines', 'gas'], ['liquid-pipelines', 'petroleo']]) {
+    for (const nombre of fs.readdirSync(path.join(raiz, carpeta))) {
+      const m = /^(P\d{4})\.geojson$/.exec(nombre);
+      if (!m) continue; // fuera los -compressor-stations
+      let d; try { d = leerJson(path.join(raiz, carpeta, nombre)); } catch { continue; }
+      const lineas = (d.features ?? []).flatMap((f) => lineasDe(f.geometry)).filter((l) => l.length >= 2);
+      if (!lineas.length) continue;
+      const largo = largoKm(lineas);
+      const vertices = lineas.reduce((s, l) => s + l.length, 0);
+      // Nombre: el que traen las propiedades (en inglés si lo hay); en redes de muchos tramos (EE. UU.) el de un tramo no vale.
+      const cuenta = new Map();
+      for (const f of d.features ?? []) {
+        const p = f.properties ?? {};
+        const n = p['name:en'] || (LATIN.test(p.name ?? '') ? p.name : '') || p.name || '';
+        if (n && String(n).length <= 70) cuenta.set(n, (cuenta.get(n) ?? 0) + 1);
+      }
+      const propio = lineas.length <= 30 ? [...cuenta.entries()].filter(([n]) => !/^(gas[ -]?)?pipeline$/i.test(n)).sort((a, b) => b[1] - a[1])[0]?.[0] : undefined;
+      // Los esquemas (una recta de cientos de km, sin vértices) no son trazados: se descartan salvo los troncales identificados.
+      const esquema = largo / Math.max(1, vertices - lineas.length) > 90;
+      res[clave].push({ id: m[1], lineas, largo, nombre: NOMBRES_TRONCALES[m[1]] ?? propio, esquema, troncal: Boolean(NOMBRES_TRONCALES[m[1]]) });
+    }
+  }
+  return (gemLeido = res);
+}
+async function capaGem(clave, id, nombre, descripcion) {
+  const feats = [];
+  for (const t of leerGem()[clave]) {
+    if (t.esquema && !t.troncal) continue;
+    // principal: los troncales identificados y los de nombre propio y ≥ 800 km (así se sabe qué se enseña: un trazado largo sin nombre
+    // puede ser un proyecto cancelado); red: el resto ≥ 150 km.
+    const principal = t.troncal || (Boolean(t.nombre) && t.largo >= 800);
+    if (!principal && t.largo < 150) continue;
+    feats.push({ type: 'Feature', geometry: { type: 'MultiLineString', coordinates: t.lineas }, properties: limpio({
+      nombre: t.nombre, proyecto: t.id, km: Math.round(t.largo), categoria: principal ? 'principal' : 'red',
+      importancia: t.largo >= 3000 ? 5 : t.largo >= 1500 ? 4 : t.largo >= 800 ? 3 : t.largo >= 300 ? 2 : 1 }) });
+  }
+  feats.sort((a, b) => b.properties.km - a.properties.km);
+  await escribir(id, coleccion(feats), '-simplify interval=1500 keep-shapes', 0.01);
+  const n = (c) => feats.filter((f) => f.properties.categoria === c).length;
+  return { nombre, grupo: 'infraestructura', tipo: 'lineas', campos: { valor: 'importancia', nombre: 'nombre', categoria: 'categoria' },
+    fuente: 'Global Energy Monitor (' + descripcion + '), repositorio GlobalEnergyMonitor/goit-ggit-pipeline-routes',
+    licencia: 'CC BY 4.0', url: 'https://github.com/GlobalEnergyMonitor/goit-ggit-pipeline-routes',
+    notas: `categoria: principal (${n('principal')}: los troncales identificados y los de nombre propio ≥ 800 km) | red (${n('red')}: el resto ≥ 150 km; por defecto se pinta solo «principal»). ` +
+      'Propiedades: nombre (cuando el trazado lo trae; los troncales conocidos, identificados por sus extremos), proyecto (ID de GEM, P####), km (longitud medida sobre el trazado), importancia 1–5 por longitud. ' +
+      'OJO: el repositorio trae solo la geometría, NO el estado ni la capacidad: incluye tramos operativos, en construcción, propuestos o cancelados. ' +
+      'Algunos trazados son aproximados (una recta por un mar, p. ej. Blue Stream por el mar Negro) y varios llevan geometría de OpenStreetMap (ODbL, © colaboradores de OpenStreetMap). ' +
+      'Nord Stream 1 y 2 están en el trazado aunque su tubería está dañada desde septiembre de 2022; no se dice «operativo» sin otra fuente. ' +
+      'Crédito: «Oleoductos y gasoductos: Global Energy Monitor, CC BY 4.0».' };
+}
+CAPAS.gasoductos = () => capaGem('gas', 'gasoductos', 'Gasoductos', 'Global Gas Infrastructure Tracker, rutas de gasoductos');
+CAPAS.oleoductos = () => capaGem('petroleo', 'oleoductos', 'Oleoductos', 'Global Oil Infrastructure Tracker, rutas de oleoductos y de líquidos del gas');
+
+// Estrechos y canales por donde pasa el comercio marítimo. Posición: centro del paso, medida sobre el mapa de Natural Earth (aprox.);
+// ancho: el mínimo navegable, redondeado, de la geografía publicada (no es una medición propia).
+CAPAS.estrechos = async () => {
+  const P = [
+    // nombre, lon, lat, importancia (criterio editorial: peso en el comercio de energía y contenedores), km (ancho o largo), tipo, nota
+    ['Estrecho de Ormuz', 56.4, 26.55, 6, 39, 'estrecho', 'Ancho mínimo ≈ 39 km; los carriles de navegación son dos de 3 km. Único acceso por mar al golfo Pérsico.'],
+    ['Estrecho de Malaca', 100.9, 3.2, 6, 3, 'estrecho', 'Su punto más estrecho (canal Phillip, junto a Singapur) mide ≈ 3 km. Une el Índico con el Pacífico.'],
+    ['Canal de Suez', 32.35, 30.6, 5, 193, 'canal', 'Largo ≈ 193 km. Une el Mediterráneo con el mar Rojo sin rodear África.'],
+    ['Bab el-Mandeb', 43.35, 12.65, 5, 26, 'estrecho', 'Ancho mínimo ≈ 26 km (isla de Perim). Une el mar Rojo con el golfo de Adén.'],
+    ['Canal de Panamá', -79.75, 9.1, 5, 82, 'canal', 'Largo ≈ 82 km. Une el Atlántico con el Pacífico.'],
+    ['Estrecho de Taiwán', 119.6, 24.2, 4, 130, 'estrecho', 'Ancho mínimo ≈ 130 km entre Taiwán y China continental.'],
+    ['Estrecho de Gibraltar', -5.6, 35.95, 3, 14, 'estrecho', 'Ancho mínimo ≈ 14 km. Une el Atlántico con el Mediterráneo.'],
+    ['Bósforo', 29.05, 41.1, 3, 1, 'estrecho', 'Ancho mínimo ≈ 0,7 km. Con los Dardanelos, única salida del mar Negro.'],
+    ['Canal de la Mancha (paso de Calais)', 1.5, 51.0, 3, 33, 'estrecho', 'Ancho mínimo ≈ 33 km. Entrada a los puertos del mar del Norte.'],
+  ];
+  const feats = P.map(([nombre, x, y, importancia, ancho, categoria, nota]) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [x, y] },
+    properties: { nombre, importancia, km: ancho, categoria, nota } }));
+  await escribir('estrechos', coleccion(feats), '', 0.0001);
+  return { nombre: 'Estrechos y canales clave', grupo: 'economia', tipo: 'puntos', campos: { valor: 'importancia', nombre: 'nombre', categoria: 'categoria' },
+    fuente: 'Electric Eye (selección editorial; posiciones aproximadas sobre Natural Earth)', licencia: 'CC0 (elaboración propia)', url: NE_WEB,
+    notas: 'Nueve pasos marítimos. importancia: criterio editorial (6 = Ormuz y Malaca). km = ancho mínimo (estrechos) o largo (canales), cifras redondeadas de uso común, no medidas propias. ' +
+      'Pensada para ir junto a «rutas-maritimas»; las rutas del catálogo acaban en Ormuz y no entran en el golfo Pérsico. ' +
+      'Las posiciones son el centro aproximado del paso (error de unos km), suficientes para un rótulo, no para navegar.' };
+};
+
 // ---------- validación y catálogo ----------
 
 function validar(id) {
@@ -499,7 +652,8 @@ function validar(id) {
 }
 
 const ORDEN = ['rios', 'ciudades', 'areas-urbanas', 'densidad', 'densidad-zonas', 'rutas-maritimas', 'puertos', 'cultivos',
-  'bosques', 'manglares', 'regiones-fisicas', 'temperatura', 'precipitacion', 'carreteras', 'ferrocarriles', 'aeropuertos'];
+  'bosques', 'manglares', 'regiones-fisicas', 'temperatura', 'precipitacion', 'carreteras', 'ferrocarriles', 'aeropuertos',
+  'cables-submarinos', 'gasoductos', 'oleoductos', 'estrechos'];
 const pedidas = process.argv.slice(2).length ? process.argv.slice(2) : ORDEN;
 const rutaCatalogo = path.join(SALIDA, 'catalogo.json');
 const previo = fs.existsSync(rutaCatalogo) ? leerJson(rutaCatalogo) : [];
@@ -519,7 +673,8 @@ for (const id of pedidas) {
     fallos.push(id);
   }
 }
-const lista = ORDEN.filter((id) => catalogo.has(id)).map((id) => catalogo.get(id));
+// Las capas que no genera este script (p. ej. «disputados») se conservan tal cual, al final.
+const lista = [...ORDEN.filter((id) => catalogo.has(id)), ...[...catalogo.keys()].filter((id) => !ORDEN.includes(id))].map((id) => catalogo.get(id));
 fs.writeFileSync(rutaCatalogo, JSON.stringify(lista, null, 2) + '\n');
 const totalKb = lista.reduce((s, e) => s + fs.statSync(path.join(RAIZ, 'public', e.archivo)).size, 0) / 1024;
 console.log(`\nCatálogo: ${lista.length} capas, ${(totalKb / 1024).toFixed(1)} MB en total.`);
