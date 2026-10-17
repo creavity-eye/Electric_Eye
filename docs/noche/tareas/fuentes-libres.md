@@ -9,3 +9,10 @@ No vale: NC (no comercial), ND, de pago, términos de servicio restrictivos, o f
 5. Escenarios: quitar las frases marcadas «confirmar antes de publicar» o sin fuente.
 6. Añadir a scripts/noche/verificar.mjs una comprobación «Licencias»: falla si catalogo.json o ATRIBUCIONES.md contienen NC, ND o «sin licencia».
 7. Barrido final: grep de licencias en todo el repo (retratos, texturas, sonidos, modelos, letras) y reporte de cualquier otra fuente dudosa (corrígela si es clara).
+
+## Ampliación (usuario, 17-10): no quitar sin sustituir
+«Todo eso lo podemos tener; busca todo, ya existe». Antes de quitar, buscar a fondo y conectar el sustituto libre:
+cables → OpenStreetMap (ODbL, submarine=yes); frente de Ucrania → dataset con licencia libre explícita (Commons CC BY-SA,
+GitHub CC BY/ODbL, términos de DeepStateMap si permiten uso con atribución); nombres/estado/capacidad de ductos → trackers
+GGIT/GOIT de Global Energy Monitor (CC BY 4.0) cruzados por ProjectID; anchos de estrechos → CIA World Factbook/EIA
+(dominio público). Solo se quita lo que tras búsqueda a fondo no tenga fuente libre, documentando qué se buscó.
