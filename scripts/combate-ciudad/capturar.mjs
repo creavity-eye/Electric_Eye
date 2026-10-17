@@ -56,7 +56,7 @@ try {
         '-vf', 'split[a][b];[a]palettegen=max_colors=160[p];[b][p]paletteuse=dither=bayer:bayer_scale=3', '-loop', '0', salida]);
       console.log('  →', salida, `${readdirSync(dir).length} fotogramas`);
     }
-    console.log('  info:', JSON.stringify(await pag.evaluate(() => window.combate?.())).slice(0, 400));
+    console.log('  info:', JSON.stringify(await pag.evaluate(() => window.combate?.()) ?? null).slice(0, 400));
     await pag.close();
   }
 } finally {
