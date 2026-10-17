@@ -18,7 +18,7 @@ Orden = prioridad. `qa-catalogo` siempre la última.
 | `arsenal-terrestre` | Fuerzas terrestres por país | ✅ | | e89ff2b (40 piezas, 2 pasadas) |
 | `arsenal-misiles2` | Misiles por país (2.ª tanda) | ✅ | | 23cb395 (45 piezas, 2 pasadas) |
 | `readme-final` | README visual, cuadro comparativo y vídeos | ✅ | | 31db780 (falta refrescar con las imágenes de las ramas de esta noche: lo hace qa-catalogo) |
-| `qa-catalogo` | Prueba final de todo el catálogo en el editor | ⏳ | | después de todas las demás |
+| `qa-catalogo` | Prueba final de todo el catálogo en el editor | 🔄 | abd57f53b739cb045 | lanzada en paralelo; recoge ciudad-edificios y el Burke al cerrar |
 
 ## Modo
 - **A (día, por defecto):** máximo 3 agentes a la vez; al terminar uno, entra el siguiente de la cola.
