@@ -29,6 +29,8 @@ export type Arma = {
   paises: string[];
   metros: [number, number, number];
   crear: (pais?: string) => THREE.Group;
+  /** false: la pintura es la misma para todos sus usuarios (el original no lleva marcas nacionales; prueba del catálogo). */
+  pintura?: false;
   /** Giro de rotores y hélices en el instante t (s), para la capa del mapa. */
   animar?: (o: THREE.Object3D, t: number) => void;
 };
@@ -3437,7 +3439,7 @@ export const ARMAS_AEREO_DEFENSA: Record<string, Arma> = Object.fromEntries([
     metros: [13.59, 26, 3.41]}, heronTp, P_CLARO),
   pieza('hermes-900', {nombre: 'Hermes 900 (dron MALE)', tipo: 'dron', origen: 'ISR',
     paises: ['ISR', 'CHE', 'BRA', 'CHL', 'COL', 'MEX', 'THA', 'AZE', 'PHL'], metros: [8.49, 15, 1.87]}, hermes900, P_CLARO),
-  pieza('switchblade-600', {nombre: 'Switchblade 600 (munición merodeadora)', tipo: 'dron', origen: 'USA', paises: ['USA', 'UKR', 'TWN'],
+  pieza('switchblade-600', {pintura: false, nombre: 'Switchblade 600 (munición merodeadora)', tipo: 'dron', origen: 'USA', paises: ['USA', 'UKR', 'TWN'],
     metros: [1.34, 1.04, 0.29]}, switchblade, P_SWITCH),
   pieza('sea-baby', {nombre: 'Sea Baby (dron naval)', tipo: 'buque', origen: 'UKR', paises: ['UKR'], metros: [6.2, 2.01, 1.99]}, seaBaby, P_SEABABY),
   // Defensa antiaérea

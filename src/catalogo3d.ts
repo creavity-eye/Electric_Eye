@@ -27,7 +27,7 @@ import {ARMAS_BUQUES} from './armas-buques';
 import {ARMAS_NAVALES_PAISES} from './armas-navales-paises';
 import {ARMAS_AVIONES_ORIENTE} from './armas-aviones-oriente';
 import {ARMAS_AVIONES_OCCIDENTE} from './armas-aviones-occidente';
-import {ARMAS_AEREO_DEFENSA} from './armas-aereo-defensa';
+import {animarRotores, ARMAS_AEREO_DEFENSA} from './armas-aereo-defensa';
 import {MONUMENTOS_AA} from './monumentos-asia-africa';
 import {MONUMENTOS_AE} from './monumentos-america-europa';
 import {ALTURA_CIVIL_CIUDAD, CIVILES_CIUDAD, NOMBRES_CIVIL_CIUDAD, TAMANO_CIVIL_CIUDAD} from './modelos-civiles-ciudad';
@@ -90,18 +90,26 @@ const TAM_TIPO: Record<string, [ref: number, tam: number, exp: number, min: numb
   blindado: [9.8, 0.8, 0.4, 0.55, 1.0], // Abrams: 0,8
   lanzador: [10, 0.8, 0.4, 0.55, 1.25],
   defensa: [10, 0.8, 0.4, 0.55, 1.15],
-  buque: [155, 1.1, 0.45, 0.75, 1.55], // Arleigh Burke: 1,1; Nimitz (333 m): 1,45
+  buque: [155, 1.1, 0.45, 0.45, 1.55], // Arleigh Burke: 1,1; Nimitz (333 m): 1,45; drones navales (5–6 m): 0,45
   submarino: [115, 0.95, 0.45, 0.7, 1.2], // Virginia: 0,95
   misil: [5.6, 0.5, 0.35, 0.4, 0.9], // Tomahawk: 0,5
   monumento: [300, 1.3, 0.35, 0.7, 2.2],
-  civil: [20, 0.8, 0.3, 0.45, 1.9],
+  civil: [20, 0.8, 0.3, 0.3, 1.9], // mínimo 0,3: con 0,45 un hidrante (0,9 m) salía como una bicicleta (1,9 m)
 };
-/** Tamaño relativo de una pieza por su tipo y sus metros (largo; en monumentos, la dimensión mayor). */
+/**
+ * Tamaño relativo de una pieza por su tipo y sus metros. Se escala la dimensión con que el modelo está normalizado
+ * (largo 1): el largo en armas y buques; la mayor en monumentos y piezas civiles (una farola o una torre se normalizan
+ * por su altura). En lo que vuela, la mayor en planta: un ala volante (B-2, 21 m de largo y 52 de envergadura) o un dron
+ * de ala larga se medían por su largo y salían más anchos en pantalla que un destructor o que un caza (prueba del
+ * catálogo, docs/diagnosticos/qa-catalogo.md); ahora su envergadura sigue la escala y el largo queda en proporción.
+ */
 export const tamPorMetros = (tipo: string, metros?: [number, number, number]) => {
   const [ref, base, exp, min, max] = TAM_TIPO[tipo] ?? TAM_TIPO.civil;
   if (!metros) return base;
-  const m = tipo === 'monumento' ? Math.max(...metros) : metros[0];
-  return acotar(base * Math.pow(Math.max(0.1, m) / ref, exp), min, max);
+  if (tipo === 'monumento' || !TAM_TIPO[tipo] || tipo === 'civil') return acotar(base * Math.pow(Math.max(0.1, Math.max(...metros)) / ref, exp), min, max);
+  const planta = tipo === 'avion' || tipo === 'dron' || tipo === 'helicoptero' ? Math.max(metros[0], metros[1]) : metros[0];
+  const t = acotar(base * Math.pow(Math.max(0.1, planta) / ref, exp), min, max);
+  return Math.round((t * metros[0]) / planta * 100) / 100;
 };
 
 /** Altura de vuelo (en largos) por tipo: la de las piezas genéricas de src/modelos3d.ts. */
@@ -115,14 +123,14 @@ const GRUPO_ARMA: Record<string, string> = {
 // ── Adaptadores (uno por formato de módulo) ──────────────────────────────────────────
 
 type Arma = {nombre: string; tipo: string; origen: string; paises: string[]; metros: [number, number, number];
-  crear: (pais?: string) => THREE.Group; sinonimos?: string[]; animar?: (o: THREE.Object3D, t: number) => void};
+  crear: (pais?: string) => THREE.Group; sinonimos?: string[]; animar?: (o: THREE.Object3D, t: number) => void; pintura?: false};
 
 /** Arsenal por país (API Arma): la pintura sale de `crear(pais)`. */
 const armas = (lista: Record<string, Arma>, _etiqueta: string): Pieza3d[] => Object.entries(lista).map(([clave, a]): Pieza3d => {
   const vuela = a.tipo === 'avion' || a.tipo === 'helicoptero' || a.tipo === 'misil' || a.tipo === 'dron';
   return {clave, nombre: a.nombre, familia: 'militar', tipo: a.tipo, grupo: GRUPO_ARMA[a.tipo] ?? a.tipo, origen: a.origen,
     paises: a.paises, metros: a.metros, tam: tamPorMetros(a.tipo, a.metros), vuela, naval: a.tipo === 'buque' || a.tipo === 'submarino',
-    altura: vuela ? ALTURA_TIPO[a.tipo] ?? 0.55 : 0, pintura: true, sinonimos: a.sinonimos ?? [],
+    altura: vuela ? ALTURA_TIPO[a.tipo] ?? 0.55 : 0, pintura: a.pintura ?? true, sinonimos: a.sinonimos ?? [],
     crear: (pais) => a.crear(pais ?? a.origen), ...(a.animar ? {animar: a.animar} : {})};
 });
 
@@ -190,7 +198,9 @@ const genericas = (): Pieza3d[] => Object.entries(GENERICAS).map(([clave, g]): P
     grupo: g.tipo === 'mercante' ? 'Barcos mercantes' : 'Genéricas (color del bando)', origen: g.origen, paises: PAISES_GENERICAS[clave] ?? [],
     metros: g.metros, tam: TAMANO_RELATIVO[clave] ?? tamPorMetros(tipo, g.metros), vuela, naval: tipo === 'buque' || tipo === 'submarino',
     altura: clave === 'shahed' ? 0.5 : clave === 'dron-ala' ? 0.6 : ALTURA_TIPO[tipo] ?? 0, pintura: false, generica: true, sinonimos: [],
-    crear: (_pais, color) => f({bando: color ?? '#C74227'})};
+    crear: (_pais, color) => f({bando: color ?? '#C74227'}),
+    // Rotores y hélices (pivotes «rotor» de src/modelos-reales.ts): giran en el mapa como los del arsenal.
+    ...(tipo === 'helicoptero' || tipo === 'dron' ? {animar: animarRotores} : {})};
 }).filter((p) => REALES[p.clave]);
 
 const NOMBRES_NUEVOS: Record<string, [string, string, string?]> = {

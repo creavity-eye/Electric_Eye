@@ -31,8 +31,10 @@ const p = {
     kf('k0', 0, [41.5, 32.6], 4.75, 8, 50), kf('k1', 5.99, [41.2, 32.5], 4.85, 4, 50),
     // 2. Irán: lanzadores junto a Kermanshah y los Shahed saliendo.
     kf('k2', 6, [47.0, 33.75], 6.9, -18, 58, true), kf('k3', 11.99, [46.95, 33.8], 7.0, -22, 58),
-    // 3. Israel: Cúpula de Hierro, Arrow 3, Merkava y la Cúpula de la Roca en su sitio.
-    kf('k4', 12, [34.95, 31.98], 7.35, 20, 60, true), kf('k5', 17.99, [34.97, 31.97], 7.45, 24, 60),
+    // 3. Israel: Cúpula de Hierro, Arrow 3, Merkava y la Cúpula de la Roca en su sitio. Más cerca (z 8) y con el centro
+    // al sur: las piezas quedan en la llanura costera y el Néguev, y «PALESTINA» e «ISRAEL» se leen enteros (antes las
+    // piezas, pequeñas, caían encima de «PALESTINA»).
+    kf('k4', 12, [34.92, 31.68], 8.0, 20, 56, true), kf('k5', 17.99, [34.94, 31.67], 8.1, 24, 56),
     // 4. Respuesta: F-35I despegando hacia el este; la corbeta Sa'ar 6 frente a la costa.
     kf('k6', 18, [36.5, 31.75], 5.95, 60, 55, true), kf('k7', 24, [36.8, 31.8], 6.05, 64, 55),
   ],
@@ -46,23 +48,26 @@ const pedidos = [
   {tipo: 'leyenda', desde: 0.6, entradas: [{color: '#E29D64', texto: 'Irán'}, {color: '#4F7DBA', texto: 'Israel'}]},
   // Ataques con el proyectil real: Kheibar Shekan (modelo del Fateh-110) y un Shahed-136.
   {tipo: 'ataque', modo: 'balistico', origen: KERMANSHAH, destino: TEL_AVIV, modelo: 'Kheibar', pais: 'Irán', color: 'adversario',
-    desde: 0.8, duracion: 5, nombre: 'Kheibar Shekan'},
+    desde: 0.8, duracion: 5, hasta: 12, nombre: 'Kheibar Shekan'},
   {tipo: 'ataque', modo: 'interceptado', origen: [46.6, 34.6], destino: [35.0, 31.75], defensa: [34.9, 31.6], modelo: 'Kheibar',
-    pais: 'IRN', color: 'adversario', desde: 1.6, duracion: 4.4, nombre: 'Kheibar interceptado'},
+    pais: 'IRN', color: 'adversario', desde: 1.6, duracion: 4.4, hasta: 12, nombre: 'Kheibar interceptado'},
+  // El Shahed genérico mide 0,4 desde la prueba del catálogo (un Shahed de 3,5 m era mayor que un Mohajer-6): tamanoMovil 1,35–1,45.
   {tipo: 'ruta', puntos: [KERMANSHAH, [41.0, 33.0], [35.2, 31.9]], movil: 'Shahed', color: 'adversario', trazo: 5.2, desde: 0.4, hasta: 12,
-    nombre: 'Shahed-136', tamanoMovil: 1.1},
+    nombre: 'Shahed-136', tamanoMovil: 1.35},
   // Irán: lanzadores (pintura iraní) y otra oleada de Shahed.
   {tipo: 'modelo', modelo: 'Fateh-110 lanzador', pais: 'Irán', en: [47.12, 33.62], rumbo: 255, desde: 6, hasta: 12},
   {tipo: 'modelo', modelo: 'Shahab-3', pais: 'Irán', en: [46.55, 33.92], rumbo: 250, desde: 6.2, hasta: 12},
   {tipo: 'modelo', modelo: 'Zulfiqar', pais: 'Irán', en: [47.5, 33.95], rumbo: 240, desde: 6.4, hasta: 12},
   {tipo: 'ruta', puntos: [[47.3, 33.45], [45.2, 33.5]], movil: 'shahed-136', color: 'adversario', trazo: 6, desde: 6.3, hasta: 12,
-    nombre: 'Shahed (oleada)', tamanoMovil: 1.2},
-  // Israel: defensa en capas y la Cúpula de la Roca en su posición real (sin "en").
-  {tipo: 'modelo', modelo: 'Cúpula de Hierro', pais: 'Israel', en: [34.68, 31.78], rumbo: 60, desde: 12, hasta: 18},
-  {tipo: 'modelo', modelo: 'radar Cúpula', pais: 'Israel', en: [34.8, 31.68], rumbo: 60, desde: 12.1, hasta: 18},
-  {tipo: 'modelo', modelo: 'Arrow 3', pais: 'Israel', en: [34.82, 32.02], rumbo: 70, desde: 12.2, hasta: 18},
-  {tipo: 'modelo', modelo: 'Merkava', pais: 'Israel', en: [34.66, 31.45], rumbo: 230, desde: 12.3, hasta: 18},
-  {tipo: 'modelo', modelo: 'Dome of the Rock', desde: 12.5, hasta: 18},
+    nombre: 'Shahed (oleada)', tamanoMovil: 1.45},
+  // Israel: defensa en capas (a 1,5: en el plano de detalle se veían pequeñas) en la llanura costera y el Néguev, fuera de
+  // los rótulos, y la Cúpula de la Roca en su posición real (sin "en"). Las estelas de los Kheibar acaban con el plano 2:
+  // cruzaban «PALESTINA».
+  {tipo: 'modelo', modelo: 'Cúpula de Hierro', pais: 'Israel', en: [34.6, 31.5], rumbo: 60, tamano: 1.5, desde: 12, hasta: 18},
+  {tipo: 'modelo', modelo: 'radar Cúpula', pais: 'Israel', en: [34.76, 31.45], rumbo: 60, tamano: 1.5, desde: 12.1, hasta: 18},
+  {tipo: 'modelo', modelo: 'Arrow 3', pais: 'Israel', en: [34.62, 31.13], rumbo: 70, tamano: 1.5, desde: 12.2, hasta: 18},
+  {tipo: 'modelo', modelo: 'Merkava', pais: 'Israel', en: [34.45, 31.3], rumbo: 230, tamano: 1.5, desde: 12.3, hasta: 18},
+  {tipo: 'modelo', modelo: 'Dome of the Rock', tamano: 1.3, desde: 12.5, hasta: 18},
   // Respuesta: F-35I desde Nevatim hacia el este.
   {tipo: 'ruta', puntos: [NEVATIM, [39.5, 32.4]], movil: 'F-35I', paisMovil: 'Israel', color: '#4F7DBA', trazo: 5.5, desde: 18, hasta: 24,
     nombre: 'F-35I (1)', tamanoMovil: 1.2},

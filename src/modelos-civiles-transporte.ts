@@ -2729,7 +2729,7 @@ export const CIVILES_TRANSPORTE: Record<string, () => THREE.Group> = Object.from
 /** Tamaño relativo en el mapa (misma escala que TAMANO_RELATIVO de modelos-reales: petrolero 1,3; tanque 0,8). */
 export const TAMANO_RELATIVO_CIVIL: Record<string, number> = {
   'camion-carga': 0.72, 'camion-cisterna': 0.68, 'tren-mercancias': 1.25, 'tren-alta-velocidad': 1.15,
-  'avion-pasajeros': 0.85, 'avion-pasajeros-tierra': 0.85, 'avion-carga': 0.88, 'grua-portico': 0.9, 'terminal-contenedores': 1.7,
+  'avion-pasajeros': 0.85, 'avion-pasajeros-tierra': 0.85, 'avion-carga': 0.88, 'grua-portico': 1.3, 'terminal-contenedores': 1.7,
   'metanero-moss': 1.3, crucero: 1.4, 'coche-electrico': 0.5, 'pickup-electrico': 0.55, autobus: 0.62,
 };
 

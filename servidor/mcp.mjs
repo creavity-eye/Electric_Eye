@@ -415,9 +415,12 @@ export const completar = async (e, ctx = {p: {camara: [], estilo: 'atlas'}, avis
   switch (e.tipo) {
     case 'pais': {
       const r = resolverIso(e.pais ?? e.iso ?? e.nombre);
-      // Relleno opaco: en la referencia la crema no se transparenta (desviación 0 en llano).
+      // Relleno opaco: en la referencia la crema no se transparenta (desviación 0 en llano). El «bando» (qué significa el
+      // color) se guarda tal cual: lo pide revisarProyecto y lo usa la leyenda; antes se perdía y había que fijarlo después
+      // con editar_elemento (prueba del catálogo, docs/diagnosticos/qa-catalogo.md).
       return {...base, tipo: 'pais', nombre: e.nombre ?? r.nombre, iso: r.iso, color: color(e.color, BANDOS.adversario),
-        opacidad: e.opacidad ?? 1, borde: e.borde ?? true, pulso: e.pulso ?? false, fundido: e.fundido ?? 0.6};
+        opacidad: e.opacidad ?? 1, borde: e.borde ?? true, pulso: e.pulso ?? false, fundido: e.fundido ?? 0.6,
+        ...(typeof e.bando === 'string' && e.bando.trim() ? {bando: e.bando.trim()} : {})};
     }
     case 'territorio': case 'frente': {
       const r = resolverIso(e.pais ?? e.iso);
@@ -905,17 +908,20 @@ const buscarCiudadCatalogo = (q) => {
 // «plano de París», «Tokio en 3D», «mapa de la ciudad de Roma»: el mismo lector que pedidoCiudad (src/ciudades.ts).
 const PIDE_3D = /\b(?:en\s+)?(?:3\s*d|tres\s+dimensiones|con\s+edificios)\b/g;
 const PIDE_2D = /\b(?:en\s+)?(?:2\s*d|dos\s+dimensiones)\b/g;
+// «Tokio en 3D de noche», «Nueva York por la noche», «Shanghái nocturno»: ventanas encendidas (solo en 3D: la noche lo pide).
+const PIDE_NOCHE = /\b(?:(?:de|por\s+la|at|by)\s+)?(?:noche|night|nocturn[oa])\b/g;
 const ENCABEZADO = /^(?:(?:muestra(?:me)?|ensena(?:me)?|pon(?:me)?|abre|quiero|ve|ir|vuela|show|open|go)\s+)?(?:(?:a|al|to)\s+)?(?:(?:el|la|un|una|the|a)\s+)?(?:(?:plano|mapa|callejero|vista|map|plan|city\s+map)\s+(?:de(?:l)?|of)\s+)?(?:(?:la\s+)?ciudad\s+de\s+)?/;
 const RELLENO = /\b(?:el|la|los|las|un|una|del?|en|plano|mapa|ciudad|vista|callejero|calles|a|al|of|map|city|in|the)\b/g;
 export const pedidoCiudad = (texto) => {
   const t = limpiarId(texto);
-  const modo = new RegExp(PIDE_3D.source).test(t) ? '3d' : '2d';
-  const sinModo = t.replace(PIDE_3D, ' ').replace(PIDE_2D, ' ').replace(/\s+/g, ' ').trim();
+  const noche = new RegExp(PIDE_NOCHE.source).test(t);
+  const modo = new RegExp(PIDE_3D.source).test(t) || (noche && !new RegExp(PIDE_2D.source).test(t)) ? '3d' : '2d';
+  const sinModo = t.replace(PIDE_3D, ' ').replace(PIDE_2D, ' ').replace(PIDE_NOCHE, ' ').replace(/\s+/g, ' ').trim();
   const relleno = sinModo.replace(RELLENO, ' ').replace(/\s+/g, ' ').trim();
   const exacta = (q) => (q ? ciudadesCatalogo().find((x) => [x.id, x.nombre, x.nombre_en].map(limpiarId).includes(q)) : null);
   const ciudad = exacta(sinModo) ?? exacta(sinModo.replace(ENCABEZADO, '')) ?? exacta(relleno) ??
     buscarCiudadCatalogo(sinModo.replace(ENCABEZADO, '')) ?? buscarCiudadCatalogo(relleno);
-  return ciudad ? {ciudad, modo} : null;
+  return ciudad ? {ciudad, modo, ...(noche ? {noche: true} : {})} : null;
 };
 const poblacionTexto = (p) => (p ? `≈ ${(p.valor / 1e6).toFixed(p.valor >= 1e7 ? 1 : 2).replace('.', ',')} millones ` +
   `(aglomeración urbana, ~${p.anio}, ±${Math.round(p.margen * 100)} %; ${p.fuente})` : null);
@@ -923,7 +929,7 @@ const poblacionTexto = (p) => (p ? `≈ ${(p.valor / 1e6).toFixed(p.valor >= 1e7
 servidor.registerTool('ciudad', {
   title: 'Ciudad real', description: 'Lleva la pieza a una de las 100 ciudades del catálogo (Tokio, Shenzhen, París, Nueva York, ' +
     'Washington…) con su plano real de OpenStreetMap y monta un plano "establecer" sobre su encuadre. Entiende «plano de ' +
-    'París» o «Tokio en 3D» en nombre. modo "2d" (por defecto): plano de ciudad con los colores del estilo (calles por ' +
+    'París», «Tokio en 3D» o «Tokio en 3D de noche» en nombre. modo "2d" (por defecto): plano de ciudad con los colores del estilo (calles por ' +
     'jerarquía, autopistas, tren, ríos y mar, parques, edificios planos, puentes resaltados y nombres de calles y barrios), ' +
     'encuadre de ciudad (zoom ~12). modo "3d": además la ciudad 3D (edificios de OSM con su altura, monumentos 3D en su sitio ' +
     'los que tengan modelo; noche: ciudadNoche), encuadre de calle (zoom 15, 60°) sobre su monumento principal; el plano 2D ' +
@@ -953,6 +959,8 @@ servidor.registerTool('ciudad', {
   }
   const {ciudad: c} = pedido;
   const modo = modoPedido ?? pedido.modo;
+  // «… de noche» en el nombre vale como noche: true (salvo que se pase noche explícitamente).
+  noche ??= pedido.noche;
   const tres = modo === '3d';
   const p = await proyectoActual();
   const estiloNuevo = Boolean(estilo && estilo !== p.estilo);

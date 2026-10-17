@@ -250,6 +250,24 @@ const foco = (g: THREE.Object3D, color: string, r: number, x: number, y: number,
   fina(esfera(g, luz(color), r, x, y, z, 1, 1, 1, 6));
 
 /**
+ * Pivote de rotor o hélice: mete las palas en un grupo «rotor» centrado en el buje cuyo eje z local es el de giro
+ * (userData.rotor.vel en rad/s), sin moverlas. La capa del mapa lo gira con animarRotores (src/armas-aereo-defensa.ts),
+ * como los helicópteros y drones del arsenal. eje: 'z' (rotor horizontal), 'x' (rotor de cola), 'y' (hélice propulsora).
+ */
+const pivoteRotor = (g: THREE.Object3D, palas: THREE.Object3D[], x: number, y: number, z: number, eje: 'x' | 'y' | 'z', vel: number) => {
+  const p = new THREE.Group();
+  p.name = 'rotor';
+  p.userData.rotor = {vel};
+  p.position.set(x, y, z);
+  if (eje === 'x') p.rotation.y = Math.PI / 2;
+  if (eje === 'y') p.rotation.x = -Math.PI / 2;
+  g.add(p);
+  g.updateMatrixWorld(true);
+  for (const o of palas) p.attach(o);
+  return p;
+};
+
+/**
  * Disco de hélice o rotor girando: degradado radial translúcido (cubo oscuro, palas borrosas, punta algo más marcada),
  * como se ve en vídeo. eje: 'z' (rotor horizontal), 'y' (hélice propulsora), 'x' (rotor de cola).
  */
@@ -724,11 +742,17 @@ const compactar = (n: THREE.Group, nombre: string) => {
   const inv = g.matrixWorld.clone().invert();
   const grupos = new Map<string, {mat: THREE.Material; fina: boolean; orden: number; mallas: THREE.Mesh[]; idx: number[]}>();
   let i = 0;
+  // Las palas de rotores y hélices (pivoteRotor) no se funden: la capa del mapa las gira en su pivote.
+  const enRotor = (o: THREE.Object3D) => {
+    for (let q: THREE.Object3D | null = o; q && q !== g; q = q.parent) if (q.userData.rotor) return true;
+    return false;
+  };
   g.traverse((o) => {
     const m = o as THREE.Mesh;
     if (!m.isMesh) return;
     i++;
     sombrearVertices(m.geometry);
+    if (enRotor(m)) return;
     if (Array.isArray(m.material)) return;
     const k = `${m.material.uuid}|${m.userData.sinSombra ? 1 : 0}|${m.renderOrder}`;
     let gr = grupos.get(k);
@@ -2396,10 +2420,13 @@ const mq9 = () => {
   // Buje, tres palas y el disco tenue de la hélice propulsora.
   revolucion(g, oscuro, [[-5.75, 0], [-5.6, 0.16], [-5.3, 0.22]], 14);
   const pala = memo('mq9-pala', () => geoPerfil([[0.15, 0.1], [1.35, 0.07], [1.4, 0], [1.35, -0.12], [0.15, -0.12]], 0.05).rotateX(Math.PI / 2));
+  const helice: THREE.Object3D[] = [];
   for (let k = 0; k < 3; k++) {
     const p = fina(poner(g, pala, pintura('#2A2C2E', 0.5, 0.3), 0, -5.58, 0));
     p.rotation.y = (k * Math.PI * 2) / 3 + 0.3;
+    helice.push(p);
   }
+  pivoteRotor(g, helice, 0, -5.58, 0, 'y', 18);
   discoGiro(g, 1.4, 0, -5.6, 0, 'y', 0.45);
   foco(g, ROJO_NAV, 0.1, -10, 0.4, 0.3);
   foco(g, VERDE_NAV, 0.1, 10, 0.4, 0.3);
@@ -2438,7 +2465,13 @@ const shahed = () => {
     cana(g, pintura('#4A3A30', 0.5, 0.5), 0.02, 0.18, s * 0.1, -1.78, -0.1, 6);
   }
   const pala = memo('shahed-pala', () => geoPerfil([[0.04, 0.035], [0.4, 0.02], [0.42, 0], [0.4, -0.04], [0.04, -0.04]], 0.018).rotateX(Math.PI / 2));
-  for (const a of [0.4, 0.4 + Math.PI]) fina(poner(g, pala, pintura('#2A2C2E', 0.5, 0.3), 0, -1.8, 0)).rotation.y = a;
+  const helice: THREE.Object3D[] = [];
+  for (const a of [0.4, 0.4 + Math.PI]) {
+    const p = fina(poner(g, pala, pintura('#2A2C2E', 0.5, 0.3), 0, -1.8, 0));
+    p.rotation.y = a;
+    helice.push(p);
+  }
+  pivoteRotor(g, helice, 0, -1.8, 0, 'y', 18);
   discoGiro(g, 0.42, 0, -1.82, 0, 'y', 0.5);
   fina(cana(g, junta, 0.006, 0.12, 0, 1.74, 0, 5)); // tubo de Pitot
   return normalizar(g, 3.5);
@@ -2556,11 +2589,15 @@ const helicoptero = ({bando}: Pinturas) => {
   // Rotor principal: cuatro palas de verdad (cuerda 0,53 m y punta en flecha) y un disco tenue del giro.
   const pala = memo('apache-pala', () => geoPerfil([[0.45, 0.27], [7.0, 0.27], [7.3, 0.08], [7.3, -0.26], [0.45, -0.26]], 0.08));
   const palas = pintura('#232527', 0.6, 0.2);
+  const principal: THREE.Object3D[] = [];
   for (let k = 0; k < 4; k++) {
     const p = fina(poner(g, pala, palas, 0, -0.3, 2.62));
     p.rotation.set(0, 0.04, (k * Math.PI) / 2 + 0.35);
-    caja(g, metal, 0.6, 0.2, 0.12, 0, -0.3, 2.55).rotation.z = (k * Math.PI) / 2 + 0.35;
+    const brazo = caja(g, metal, 0.6, 0.2, 0.12, 0, -0.3, 2.55);
+    brazo.rotation.z = (k * Math.PI) / 2 + 0.35;
+    principal.push(p, brazo);
   }
+  pivoteRotor(g, principal, 0, -0.3, 2.6, 'z', 7);
   discoGiro(g, 7.3, 0, -0.3, 2.6, 'z', 0.45);
   // Alas cortas con dos soportes: lanzacohetes de 19 tubos dentro y cuatro Hellfire fuera.
   ala(g, verde, simetrica([[0.62, 0.45], [2.45, 0.3], [2.45, -0.4], [0.62, -0.62]]), 0.14, 0.32);
@@ -2587,10 +2624,13 @@ const helicoptero = ({bando}: Pinturas) => {
   ala(g, verde, simetrica([[0.1, -8.1], [1.6, -8.25], [1.6, -8.75], [0.1, -8.75]]), 0.08, 0.5);
   cilindro(g, metal, 0.1, 0.1, 0.3, -0.28, -8.85, 1.95, 8).rotation.y = Math.PI / 2;
   const palaCola = memo('apache-pala-cola', () => geoPerfil([[0.1, 0.12], [1.4, 0.12], [1.4, -0.12], [0.1, -0.12]], 0.05).rotateY(Math.PI / 2));
+  const cola: THREE.Object3D[] = [];
   for (const a of [0.5, 0.5 + Math.PI, 1.5, 1.5 + Math.PI]) {
     const p = fina(poner(g, palaCola, palas, -0.36, -8.85, 2.0));
     p.rotation.x = a;
+    cola.push(p);
   }
+  pivoteRotor(g, cola, -0.36, -8.85, 2.0, 'x', 14);
   discoGiro(g, 1.4, -0.36, -8.85, 2.0, 'x', 0.5);
   foco(g, ROJO_NAV, 0.08, -2.45, -0.1, 0.32);
   foco(g, VERDE_NAV, 0.08, 2.45, -0.1, 0.32);
@@ -2634,10 +2674,14 @@ const cuadricoptero = () => {
     cilindro(g, metal, 0.03, 0.03, 0.04, x * 0.3, y * 0.3, 0.005, 16);
     cilindro(g, pintura('#9EA3A8', 0.3, 0.8), 0.028, 0.024, 0.02, x * 0.3, y * 0.3, 0.045, 16);
     const helice = memo('cuad-helice', () => geoPerfil([[0.012, 0.012], [0.12, 0.008], [0.13, 0], [0.12, -0.014], [0.012, -0.014]], 0.004));
+    const hp: THREE.Object3D[] = [];
     for (const a of [0, Math.PI]) {
       const p = fina(poner(g, helice, pintura('#1C1D1F', 0.4, 0.2), x * 0.3, y * 0.3, 0.07));
       p.rotation.z = a + x * y * 0.6;
+      hp.push(p);
     }
+    // Giro contrario en cada diagonal, como un cuadricóptero de verdad.
+    pivoteRotor(g, hp, x * 0.3, y * 0.3, 0.07, 'z', 18 * x * y);
     discoGiro(g, 0.13, x * 0.3, y * 0.3, 0.072, 'z', 0.6);
     // Luces de posición: rojas delante, verdes detrás (bajo los motores).
     foco(g, y > 0 ? ROJO_NAV : VERDE_NAV, 0.01, x * 0.3, y * 0.3, -0.005);
@@ -2674,5 +2718,8 @@ export const REALES: Record<string, (p: Pinturas) => THREE.Group> = Object.fromE
 /** Tamaño relativo con que se ve cada pieza en el mapa (los buques grandes, algo mayores que un caza). */
 export const TAMANO_RELATIVO: Record<string, number> = {
   portaaviones: 1.45, petrolero: 1.3, portacontenedores: 1.35, granelero: 1.15, barco: 1.1, destructor: 1.1, submarino: 0.95,
-  tanque: 0.8, 'tanque-sep': 0.8, avion: 0.62, helicoptero: 0.7, 'dron-ala': 0.5, shahed: 0.5, misil: 0.5, dron: 0.45,
+  // El carro mide 1,21 de largo con el cañón (el Abrams de 9,8 m): 0,66 lo deja como los demás carros del catálogo (0,8 por
+  // largo 1). El cuadricóptero (0,9 m), por debajo de las municiones merodeadoras (Lancet, 1,8 m); el Shahed-136 (3,5 m),
+  // por debajo del Mohajer-6 (10 m de envergadura).
+  tanque: 0.66, 'tanque-sep': 0.66, avion: 0.62, helicoptero: 0.7, 'dron-ala': 0.5, shahed: 0.4, misil: 0.5, dron: 0.36,
 };

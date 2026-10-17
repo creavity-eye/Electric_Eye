@@ -29,6 +29,8 @@ export type Arma = {
   paises: string[];
   metros: [number, number, number];
   crear: (pais?: string) => THREE.Group;
+  /** false: la pintura es la misma para todos sus usuarios (el original no lleva marcas nacionales; prueba del catálogo). */
+  pintura?: false;
 };
 
 // ── Utilidades ───────────────────────────────────────────────────────────────────
@@ -1003,8 +1005,10 @@ type Banda = [number, number, string]; // de y0 a y1 (metros desde la cola), col
  * Cuerpo de misil: color base con bandas, costuras de los tramos, filas de remaches, rótulos de servicio sin texto
  * (rectángulos de plantilla) y, si se pide, una bandera pintada (Corea del Norte e Irán la pintan en sus misiles).
  */
-const texMisil = (clave: string, L: number, base: string, bandas: Banda[], costuras: number[], bandera?: [string, number, number?]) =>
-  lienzo(`misil|${clave}`, 512, 1024, (c, w, h) => {
+const texMisil = (clave: string, L: number, base: string, bandas: Banda[], costuras: number[], bandera?: [string, number, number?]) => {
+  // La bandera pintada es la del país que lo usa (la pieza se construye por país); sin dibujo de esa bandera, la de origen.
+  const operador = bandera ? (BANDERAS[paisActual] ? paisActual : bandera[0]) : '';
+  return lienzo(`misil|${clave}|${operador}`, 512, 1024, (c, w, h) => {
     const r = azar(clave.length * 131 + L * 7);
     const vy = (y: number) => (1 - y / L) * h;
     c.fillStyle = base;
@@ -1041,7 +1045,8 @@ const texMisil = (clave: string, L: number, base: string, bandas: Banda[], costu
       // Bandera pintada a lo largo del misil: se lee con el misil tumbado (la vaina hacia la cola, el borde superior
       // hacia arriba), así que sus franjas «horizontales» corren paralelas al eje. Tamaño en metros (alto ≈ 0,85 radios,
       // proporción 3:2) pasado a píxeles de la textura, que no tiene la misma escala a lo largo que alrededor.
-      const [pais, y, radio] = bandera;
+      const [, y, radio] = bandera;
+      const pais = operador;
       const r = radio ?? L / 26;
       const alto = Math.min(0.95, Math.max(0.16, r * 0.85));
       const pxLargo = ((alto * 1.5) / L) * h;
@@ -1057,6 +1062,7 @@ const texMisil = (clave: string, L: number, base: string, bandas: Banda[], costu
       }
     }
   });
+};
 const pinturaMisil = (t: THREE.Texture) => mat(`misil|${t.uuid}`, () => new THREE.MeshPhysicalMaterial({map: t, roughness: 0.45,
   metalness: 0.1, clearcoat: 0.35, clearcoatRoughness: 0.3, vertexColors: true}));
 
@@ -2524,9 +2530,9 @@ export const ARMAS_MISILES_PAISES: Record<string, Arma> = Object.fromEntries([
   pieza('hsiung-feng-3', {nombre: 'Hsiung Feng III (misil antibuque)', tipo: 'misil', origen: 'TWN', paises: ['TWN'], metros: [6.18, 0.79, 0.79]}, hf3),
   pieza('hsiung-feng-3-lanzador', {nombre: 'Hsiung Feng III (lanzador costero)', tipo: 'lanzador', origen: 'TWN', paises: ['TWN'], metros: [10.23, 3.48, 5.21]}, hf3Lanzador),
   // Europa
-  pieza('storm-shadow', {nombre: 'Storm Shadow / SCALP EG (misil de crucero)', tipo: 'misil', origen: 'GBR', paises: ['GBR', 'FRA', 'ITA', 'SAU', 'ARE', 'QAT', 'EGY', 'GRC', 'IND', 'UKR'], metros: [5.15, 3, 0.72]}, stormShadow),
-  pieza('exocet', {nombre: 'Exocet MM40 (misil antibuque)', tipo: 'misil', origen: 'FRA', paises: USUARIOS_EXOCET, metros: [5.86, 0.81, 0.81]}, exocet),
-  pieza('nsm', {nombre: 'NSM (misil antibuque)', tipo: 'misil', origen: 'NOR', paises: USUARIOS_NSM, metros: [4, 1.4, 0.6]}, nsm),
+  pieza('storm-shadow', {pintura: false, nombre: 'Storm Shadow / SCALP EG (misil de crucero)', tipo: 'misil', origen: 'GBR', paises: ['GBR', 'FRA', 'ITA', 'SAU', 'ARE', 'QAT', 'EGY', 'GRC', 'IND', 'UKR'], metros: [5.15, 3, 0.72]}, stormShadow),
+  pieza('exocet', {pintura: false, nombre: 'Exocet MM40 (misil antibuque)', tipo: 'misil', origen: 'FRA', paises: USUARIOS_EXOCET, metros: [5.86, 0.81, 0.81]}, exocet),
+  pieza('nsm', {pintura: false, nombre: 'NSM (misil antibuque)', tipo: 'misil', origen: 'NOR', paises: USUARIOS_NSM, metros: [4, 1.4, 0.6]}, nsm),
   // Asia oriental y Turquía
   pieza('hyunmoo-5', {nombre: 'Hyunmoo-5 (misil balístico)', tipo: 'misil', origen: 'KOR', paises: ['KOR'], metros: [16.32, 1.6, 1.63]}, hyunmoo5),
   pieza('hyunmoo-5-tel', {nombre: 'Hyunmoo-5 (lanzador de 9 ejes)', tipo: 'lanzador', origen: 'KOR', paises: ['KOR'], metros: [21.88, 4.13, 5.43]}, hyunmoo5Tel),
@@ -2553,11 +2559,11 @@ export const ARMAS_MISILES_PAISES: Record<string, Arma> = Object.fromEntries([
   pieza('sentinel', {nombre: 'LGM-35 Sentinel (misil intercontinental)', tipo: 'misil', origen: 'USA', paises: ['USA'], metros: [18.32, 1.7, 1.73]}, sentinel),
   pieza('dark-eagle', {nombre: 'Dark Eagle (misil hipersónico)', tipo: 'misil', origen: 'USA', paises: ['USA'], metros: [10.18, 1.03, 1.03]}, darkEagle),
   pieza('dark-eagle-tel', {nombre: 'Dark Eagle (lanzador)', tipo: 'lanzador', origen: 'USA', paises: ['USA'], metros: [21.68, 3.54, 5.27]}, darkEagleTel),
-  pieza('atacms', {nombre: 'ATACMS (misil balístico táctico)', tipo: 'misil', origen: 'USA', paises: ['USA', 'UKR', 'POL', 'KOR', 'TWN', 'GRC', 'TUR', 'ROU', 'BHR', 'EST', 'MAR', 'ARE'], metros: [4.06, 1, 1]}, atacms),
-  pieza('prsm', {nombre: 'PrSM (misil balístico de precisión)', tipo: 'misil', origen: 'USA', paises: ['USA', 'AUS'], metros: [4.02, 0.6, 0.6]}, prsm),
-  pieza('jassm-er', {nombre: 'JASSM-ER (misil de crucero furtivo)', tipo: 'misil', origen: 'USA', paises: ['USA', 'AUS', 'POL', 'FIN', 'JPN', 'NLD', 'KOR'], metros: [4.31, 2.4, 0.92]}, jassm),
-  pieza('harpoon', {nombre: 'AGM-84 Harpoon (misil antibuque)', tipo: 'misil', origen: 'USA', paises: USUARIOS_HARPOON, metros: [3.88, 0.65, 0.65]}, harpoon),
-  pieza('sm-6', {nombre: 'SM-6 (misil antiaéreo y antibuque)', tipo: 'misil', origen: 'USA', paises: ['USA', 'JPN', 'AUS', 'KOR', 'DEU', 'NLD'], metros: [6.65, 1.12, 1.12]}, sm6),
+  pieza('atacms', {pintura: false, nombre: 'ATACMS (misil balístico táctico)', tipo: 'misil', origen: 'USA', paises: ['USA', 'UKR', 'POL', 'KOR', 'TWN', 'GRC', 'TUR', 'ROU', 'BHR', 'EST', 'MAR', 'ARE'], metros: [4.06, 1, 1]}, atacms),
+  pieza('prsm', {pintura: false, nombre: 'PrSM (misil balístico de precisión)', tipo: 'misil', origen: 'USA', paises: ['USA', 'AUS'], metros: [4.02, 0.6, 0.6]}, prsm),
+  pieza('jassm-er', {pintura: false, nombre: 'JASSM-ER (misil de crucero furtivo)', tipo: 'misil', origen: 'USA', paises: ['USA', 'AUS', 'POL', 'FIN', 'JPN', 'NLD', 'KOR'], metros: [4.31, 2.4, 0.92]}, jassm),
+  pieza('harpoon', {pintura: false, nombre: 'AGM-84 Harpoon (misil antibuque)', tipo: 'misil', origen: 'USA', paises: USUARIOS_HARPOON, metros: [3.88, 0.65, 0.65]}, harpoon),
+  pieza('sm-6', {pintura: false, nombre: 'SM-6 (misil antiaéreo y antibuque)', tipo: 'misil', origen: 'USA', paises: ['USA', 'JPN', 'AUS', 'KOR', 'DEU', 'NLD'], metros: [6.65, 1.12, 1.12]}, sm6),
   // China y Corea del Norte
   pieza('df-17', {nombre: 'DF-17 (misil con planeador hipersónico)', tipo: 'misil', origen: 'CHN', paises: ['CHN'], metros: [11.18, 1.6, 0.98]}, df17),
   pieza('df-17-tel', {nombre: 'DF-17 (lanzador 10×10)', tipo: 'lanzador', origen: 'CHN', paises: ['CHN'], metros: [15.21, 3.88, 5.39]}, df17Tel),

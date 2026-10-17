@@ -25,6 +25,8 @@ export type Arma = {
   paises: string[];
   metros: [number, number, number];
   crear: (pais?: string) => THREE.Group;
+  /** false: la pintura es la misma para todos sus usuarios (el original no lleva marcas nacionales; prueba del catálogo). */
+  pintura?: false;
 };
 
 // ── Utilidades ───────────────────────────────────────────────────────────────────
@@ -578,6 +580,10 @@ const BANDERAS: Record<string, Pincel> = {
     c.lineTo(0, h);
     c.fill();
   }),
+  // Siria: la bandera oficial desde 2025 (verde, blanco y negro con tres estrellas rojas).
+  SYR: y_(fH('#007A3D', '#FFFFFF', '#000000'), (c, w, h) => {
+    for (const k of [-1, 0, 1]) estrella(c, w / 2 + k * w * 0.16, h / 2, h * 0.12, '#CE1126');
+  }),
   EGY: fH('#CE1126', '#FFFFFF', '#000000'), BHR: y_(fH('#CE1126'), (c, w, h) => {
     c.fillStyle = '#FFFFFF';
     c.fillRect(0, 0, w * 0.28, h);
@@ -987,8 +993,10 @@ type Banda = [number, number, string]; // de y0 a y1 (metros desde la cola), col
  * Cuerpo de misil: color base con bandas, costuras de los tramos, filas de remaches, rótulos de servicio sin texto
  * (rectángulos de plantilla) y, si se pide, una bandera pintada (Corea del Norte e Irán la pintan en sus misiles).
  */
-const texMisil = (clave: string, L: number, base: string, bandas: Banda[], costuras: number[], bandera?: [string, number, number?, boolean?]) =>
-  lienzo(`misil|${clave}|${bandera?.[3] ? 'erguido' : ''}`, 512, 1024, (c, w, h) => {
+const texMisil = (clave: string, L: number, base: string, bandas: Banda[], costuras: number[], bandera?: [string, number, number?, boolean?]) => {
+  // La bandera pintada es la del país que lo usa (la pieza se construye por país); sin dibujo de esa bandera, la de origen.
+  const operador = bandera ? (BANDERAS[paisActual] ? paisActual : bandera[0]) : '';
+  return lienzo(`misil|${clave}|${operador}|${bandera?.[3] ? 'erguido' : ''}`, 512, 1024, (c, w, h) => {
     const r = azar(clave.length * 131 + L * 7);
     const vy = (y: number) => (1 - y / L) * h;
     c.fillStyle = base;
@@ -1025,7 +1033,8 @@ const texMisil = (clave: string, L: number, base: string, bandas: Banda[], costu
       // Bandera pintada a lo largo del misil: se lee con el misil tumbado (la vaina hacia la cola, el borde superior
       // hacia arriba), así que sus franjas «horizontales» corren paralelas al eje. Tamaño en metros (alto ≈ 0,85 radios,
       // proporción 3:2) pasado a píxeles de la textura, que no tiene la misma escala a lo largo que alrededor.
-      const [pais, y, radio, erguido] = bandera;
+      const [, y, radio, erguido] = bandera;
+      const pais = operador;
       const r = radio ?? L / 26;
       const alto = Math.min(0.95, Math.max(0.16, r * 0.85));
       const pxLargo = ((alto * 1.5) / L) * h;
@@ -1052,6 +1061,7 @@ const texMisil = (clave: string, L: number, base: string, bandas: Banda[], costu
       }
     }
   });
+};
 const pinturaMisil = (t: THREE.Texture) => mat(`misil|${t.uuid}`, () => new THREE.MeshPhysicalMaterial({map: t, roughness: 0.45,
   metalness: 0.1, clearcoat: 0.35, clearcoatRoughness: 0.3, vertexColors: true}));
 
@@ -2186,22 +2196,22 @@ export const ARMAS_MISILES: Record<string, Arma> = Object.fromEntries([
   pieza('shahab-3-tel', {nombre: 'Shahab-3 (lanzador)', tipo: 'lanzador', origen: 'IRN', paises: ['IRN'], metros: [19.4, 2.9, 17.9]}, shahab3Tel),
   pieza('fateh-110-tel', {nombre: 'Fateh-110 (lanzador)', tipo: 'lanzador', origen: 'IRN', paises: ['IRN'], metros: [9.8, 2.9, 10.2]}, fatehTel),
   pieza('himars', {nombre: 'HIMARS M142', tipo: 'lanzador', origen: 'USA', paises: ['USA', 'POL', 'UKR', 'AUS', 'TWN', 'SGP', 'ROU', 'EST', 'LTU', 'LVA', 'MAR', 'ITA'], metros: [7.2, 2.9, 3.4]}, himars),
-  pieza('tomahawk', {nombre: 'Tomahawk (misil de crucero)', tipo: 'misil', origen: 'USA', paises: ['USA', 'GBR', 'AUS', 'JPN', 'NLD'], metros: [5.64, 2.67, 0.6]}, tomahawk),
+  pieza('tomahawk', {pintura: false, nombre: 'Tomahawk (misil de crucero)', tipo: 'misil', origen: 'USA', paises: ['USA', 'GBR', 'AUS', 'JPN', 'NLD'], metros: [5.64, 2.67, 0.6]}, tomahawk),
   pieza('kalibr', {nombre: 'Kalibr 3M-14 (misil de crucero)', tipo: 'misil', origen: 'RUS', paises: ['RUS'], metros: [6.26, 3.08, 0.62]}, kalibr),
   pieza('kinzhal', {nombre: 'Kh-47M2 Kinzhal (misil hipersónico)', tipo: 'misil', origen: 'RUS', paises: ['RUS'], metros: [7.32, 1.7, 1.7]}, kinzhal),
   // SAU: Arabia Saudí compró DF-21 (versión convencional, no la antibuque D) según fuentes abiertas (Newsweek 2014,
   // CSIS); sin confirmación oficial: incertidumbre alta.
-  pieza('df-21d', {nombre: 'DF-21D (balístico antibuque)', tipo: 'misil', origen: 'CHN', paises: ['CHN', 'SAU'], metros: [10.9, 1.56, 1.56]}, df21d),
+  pieza('df-21d', {pintura: false, nombre: 'DF-21D (balístico antibuque)', tipo: 'misil', origen: 'CHN', paises: ['CHN', 'SAU'], metros: [10.9, 1.56, 1.56]}, df21d),
   pieza('fateh-110', {nombre: 'Fateh-110 (misil balístico)', tipo: 'misil', origen: 'IRN', paises: ['IRN', 'SYR'], metros: [8.98, 1.56, 1.56]}, fatehSuelto),
   pieza('hwasong-17', {nombre: 'Hwasong-17 (misil intercontinental)', tipo: 'misil', origen: 'PRK', paises: ['PRK'], metros: [24.9, 2.5, 2.5]}, hwasongSuelto),
-  pieza('brahmos', {nombre: 'BrahMos (misil de crucero supersónico)', tipo: 'misil', origen: 'IND', paises: ['IND', 'RUS', 'PHL'], metros: [8.68, 1.5, 1.5]}, brahmos),
+  pieza('brahmos', {pintura: false, nombre: 'BrahMos (misil de crucero supersónico)', tipo: 'misil', origen: 'IND', paises: ['IND', 'RUS', 'PHL'], metros: [8.68, 1.5, 1.5]}, brahmos),
   pieza('kheibar-shekan', {nombre: 'Kheibar Shekan (misil balístico)', tipo: 'misil', origen: 'IRN', paises: ['IRN'], metros: [10.6, 0.89, 0.89]}, kheibarSuelto),
   pieza('kheibar-shekan-tel', {nombre: 'Kheibar Shekan (lanzador)', tipo: 'lanzador', origen: 'IRN', paises: ['IRN'], metros: [10.8, 3.48, 10.9]}, kheibarTel),
   pieza('hwasong-18', {nombre: 'Hwasong-18 (misil intercontinental)', tipo: 'misil', origen: 'PRK', paises: ['PRK'], metros: [24.6, 2.08, 2.0]}, hwasong18Suelto),
   pieza('hwasong-18-tel', {nombre: 'Hwasong-18 (lanzador de 9 ejes)', tipo: 'lanzador', origen: 'PRK', paises: ['PRK'], metros: [24.9, 4.23, 5.45]}, hwasong18Tel),
   pieza('df-26', {nombre: 'DF-26 (misil balístico de alcance intermedio)', tipo: 'misil', origen: 'CHN', paises: ['CHN'], metros: [14.3, 1.4, 1.43]}, df26Suelto),
   pieza('df-26-tel', {nombre: 'DF-26 (lanzador 12×12)', tipo: 'lanzador', origen: 'CHN', paises: ['CHN'], metros: [19.0, 4.03, 5.35]}, df26Tel),
-  pieza('taurus', {nombre: 'Taurus KEPD 350 (misil de crucero)', tipo: 'misil', origen: 'DEU', paises: ['DEU', 'ESP', 'KOR'], metros: [5.17, 2.06, 0.75]}, taurus),
+  pieza('taurus', {pintura: false, nombre: 'Taurus KEPD 350 (misil de crucero)', tipo: 'misil', origen: 'DEU', paises: ['DEU', 'ESP', 'KOR'], metros: [5.17, 2.06, 0.75]}, taurus),
 ]);
 
 /** Triángulos de una pieza (contando instancias), para el catálogo y los presupuestos. */

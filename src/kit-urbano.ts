@@ -1541,7 +1541,7 @@ const geoPersona = (semilla: number, quieto = false) => memo(`per${semilla}|${qu
   const zancada = quieto ? 0.04 : 0.32;
   const partes: THREE.BufferGeometry[] = [];
   const add = (geo: THREE.BufferGeometry, color: string) => {
-    const t = teñir(geo.toNonIndexed(), color, 0.85, 1.8);
+    const t = teñir(geo.index ? geo.toNonIndexed() : geo.clone(), color, 0.85, 1.8);
     t.deleteAttribute('uv');
     partes.push(t);
   };
@@ -2894,7 +2894,7 @@ const pBicicleta = (v = 'urbana') => {
     const m = std('#FFFFFF', 0.85);
     const partes: THREE.BufferGeometry[] = [];
     const add = (geo: THREE.BufferGeometry, color: string) => {
-      const t = teñir(geo.toNonIndexed(), color, 0.85, 1.8);
+      const t = teñir(geo.index ? geo.toNonIndexed() : geo.clone(), color, 0.85, 1.8);
       t.deleteAttribute('uv');
       partes.push(t);
     };
