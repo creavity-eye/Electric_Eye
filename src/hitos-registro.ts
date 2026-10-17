@@ -3,6 +3,10 @@
 // de piezas 3D (src/catalogo3d.ts: los monumentos se colocan en su sitio con estas mismas coordenadas) y, a través de
 // servidor/catalogo3d.json, el chat. Fuentes de posición y medidas: coordenadas de Wikipedia/OSM (grado decimal, ±10 m
 // salvo nota); alturas oficiales de Wikipedia/CTBUH. Donde el rumbo o la posición no son seguros va «incierto» en la nota.
+// Las posiciones de abajo son las de memoria; al cargar se aplican las correcciones contrastadas con OSM/Wikidata (WGS84)
+// de src/hitos-precision.ts (generado por scripts/ciudades-2d/generar-catalogo.mjs; en China, conversión de GCJ-02).
+// Informe: docs/diagnosticos/coordenadas-ciudades.md. En el PC, src/hitos-ajuste.ts los afina además contra las teselas.
+import {PRECISION_REGISTRO} from './hitos-precision';
 
 export type Hito = {
   nombre: string;
@@ -198,3 +202,7 @@ export const claveHito = (s: string): string | null => {
   return HITOS[n] ? n : ALIAS[n] && HITOS[ALIAS[n]] ? ALIAS[n] : null;
 };
 
+// Correcciones verificadas (src/hitos-precision.ts): el punto contrastado sustituye al de memoria.
+for (const [k, v] of Object.entries(PRECISION_REGISTRO)) {
+  if (v.en && HITOS[k]) HITOS[k] = {...HITOS[k], en: v.en};
+}

@@ -669,6 +669,21 @@ export const completar = async (e, ctx = {p: {camara: [], estilo: 'atlas'}, avis
 const FORMATOS = {'16:9': [1920, 1080], '4K': [3840, 2160], '9:16': [1080, 1920], '4:5': [1080, 1350], '1:1': [1080, 1080], '4:3': [1440, 1080]};
 
 const proyectoActual = async () => (await orden('estado')).proyecto;
+/**
+ * Ajustes de hitos a OpenStreetMap que ha hecho el editor con las teselas reales (src/hitos-ajuste.ts): {ajustados:
+ * [{id, nombre, catalogo, osm, metros, por}], sin_coincidencia}. null si el editor no responde o es de otra versión.
+ */
+const ajustesHitosEditor = async () => {
+  try {
+    return (await orden('estado', {}, 20000)).ajustesHitos ?? null;
+  } catch {
+    return null;
+  }
+};
+const metrosEntre = (a, b) => {
+  const r = Math.PI / 180;
+  return Math.hypot((b[0] - a[0]) * r * Math.cos(((a[1] + b[1]) / 2) * r), (b[1] - a[1]) * r) * 6371008.8;
+};
 const cargar = (proyecto) => orden('cargar', {proyecto});
 const texto = (t) => ({content: [{type: 'text', text: typeof t === 'string' ? t : JSON.stringify(t, null, 2)}]});
 
@@ -928,7 +943,8 @@ servidor.registerTool('ciudad', {
       (p.opciones.ciudadNoche ? '; de noche' : '')} : {}),
     poblacion: poblacionTexto(c.poblacion),
     hitos: c.hitos.map((h) => ({nombre: h.nombre, en: h.en, modelo: h.modelo, ...(h.altura_m ? {altura_m: h.altura_m} : {}),
-      incertidumbre_m: h.inc_m, ...(h.clave3d ? {registro_3d: h.clave3d} : {})})),
+      incertidumbre_m: h.inc_m, ...(h.clave3d ? {registro_3d: h.clave3d} : {}),
+      ...(h.verificacion ? {verificado: `${h.verificacion.estado}: ${h.verificacion.fuente}`} : {})})),
     rios: c.rios.map((r) => ({nombre: r.nombre, en: r.en})),
     puentes: c.puentes.map((b) => ({nombre: b.nombre, en: b.en, incertidumbre_m: b.inc_m})),
     ...(c.aviso_coordenadas ? {aviso_coordenadas: c.aviso_coordenadas} : {}),
@@ -937,7 +953,8 @@ servidor.registerTool('ciudad', {
     ...(notas.length ? {notas} : {}), ...(avisos.length ? {avisos} : {}),
     recuerda: 'Calles, ríos y edificios salen solos con sus nombres: no los repitas con textos. Los hitos que cuente la ' +
       'historia, con pin en su [lon, lat] (con registro_3d, en 3D ya sale el monumento: no le pongas otro modelo). ' +
-      'La población solo con su año y margen. Las coordenadas son de referencia, con su incertidumbre en metros.',
+      'La población solo con su año y margen. Las coordenadas son de referencia, con su incertidumbre en metros; con las ' +
+      'teselas reales el editor ajusta cada hito a su sitio de OSM y revisar_proyecto dice cuáles movió y cuánto.',
   });
 });
 
@@ -1797,9 +1814,21 @@ const rotulosChocan = (p, a, b) => {
   return null;
 };
 
-export const revisarProyecto = (p) => {
+export const revisarProyecto = (p, ajustesHitos = null) => {
   const fallos = [];
   const els = (p.elementos ?? []).filter((e) => !e.oculto);
+  // Hitos que el editor ha encontrado en OSM en otro sitio (src/hitos-ajuste.ts): un pin que sigue en el punto del
+  // catálogo cae fuera del edificio.
+  for (const a of ajustesHitos?.ajustados ?? []) {
+    if (!(a.metros >= 40)) continue;
+    for (const e of els) {
+      if (e.tipo !== 'pin' || !Array.isArray(e.en)) continue;
+      if (metrosEntre(e.en, a.catalogo) < 40 && metrosEntre(e.en, a.osm) > 40) {
+        fallos.push(`«${e.nombre ?? e.texto ?? 'pin'}»: está en el punto del catálogo de ${a.nombre}, pero en OpenStreetMap ` +
+          `está a ${a.metros} m (${a.por}): muévelo a [${a.osm.map((x) => +x.toFixed(6)).join(', ')}] con editar_elemento.`);
+      }
+    }
+  }
   // Plano de ciudad, ciudad 3D o estilo calles: datos de OpenStreetMap (ODbL), que piden atribución en la imagen.
   if (usaOsm(p)) {
     if (!/openstreetmap/i.test(p.fuente ?? '')) fallos.push('El mapa usa calles de OpenStreetMap: añade «© OpenStreetMap contributors» a la línea de fuente (configurar_estilo({fuente})).');
@@ -2367,12 +2396,16 @@ servidor.registerTool('revisar_proyecto', {
     'baja. El usuario no debe ver ningún fallo.',
 }, async () => {
   const p = await proyectoActual();
-  const fallos = [...revisarProyecto(p), ...revisarPlan(planEscrito, p)];
+  const ajustes = await ajustesHitosEditor();
+  const fallos = [...revisarProyecto(p, ajustes), ...revisarPlan(planEscrito, p)];
   const ev = evaluarDireccion(p, {plan: planEscrito, fallos});
   const direccion = {total: ev.total, puntuacion: ev.puntuacion, lo_que_mas_baja: ev.problemas.slice(0, 3)
     .map((x) => `[${x.criterio}] ${x.problema} → ${x.cambio}`)};
-  return texto(fallos.length ? {fallos, que_hacer: 'Corrige cada uno (editar_elemento / borrar_elementos) y vuelve a revisar.', direccion}
-    : {resultado: 'Sin fallos.', direccion});
+  // Informativo (no es un fallo): hitos y monumentos colocados en su sitio de OSM por el auto-ajuste, y cuánto se movieron.
+  const hitos = ajustes?.ajustados?.length ? {hitos_ajustados_osm: ajustes.ajustados.map((a) =>
+    `${a.nombre}: ${a.metros} m (${a.por}${a.origen === 'cache' ? ', de la caché' : ''})`)} : {};
+  return texto(fallos.length ? {fallos, que_hacer: 'Corrige cada uno (editar_elemento / borrar_elementos) y vuelve a revisar.', direccion, ...hitos}
+    : {resultado: 'Sin fallos.', direccion, ...hitos});
 });
 
 servidor.registerTool('revisar_video', {
@@ -2442,7 +2475,7 @@ servidor.registerTool('revisar_video', {
     ];
     try {
       const p = await proyectoActual();
-      const fallosP = revisarProyecto(p);
+      const fallosP = revisarProyecto(p, await ajustesHitosEditor());
       pendientes.push(...fallosP, ...revisarPlan(planEscrito, p));
       const ev = evaluarDireccion(p, {plan: planEscrito, fallos: fallosP, calidad: cal});
       // Los 3 más graves: los del director (ve lo que el código no) por delante a igual gravedad.

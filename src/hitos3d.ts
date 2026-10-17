@@ -13,6 +13,8 @@ import * as THREE from 'three';
 import {iluminar} from './modelos3d';
 import {FUENTE_CIUDAD, PREFIJO_CIUDAD, type ZonaOculta} from './ciudad3d';
 import {claveHito, HITOS, normalHito as normal} from './hitos-registro';
+// Posición ajustada a OSM en tiempo de ejecución (src/hitos-ajuste.ts): la del registro si no hay ajuste.
+import {posicionHito, vigilarAjustes} from './hitos-ajuste';
 
 // El registro (posición, rumbo, altura y huella de cada monumento, alias y claveHito) vive en src/hitos-registro.ts,
 // sin dependencias de mapa ni de Three.js: lo comparten esta capa, el catálogo 3D (src/catalogo3d.ts) y el servidor.
@@ -67,7 +69,7 @@ export const prepararHitos = async (o: {hitos3d?: boolean; hitosFuera?: string[]
   await cargarMonumentos();
   const fuera = new Set((o.hitosFuera ?? []).map((k) => claveHito(k) ?? k));
   activos = hitosDisponibles().filter((k) => !fuera.has(k));
-  return activos.map((k) => ({en: HITOS[k].en, radio: HITOS[k].radio}));
+  return activos.map((k) => ({en: posicionHito(k), radio: HITOS[k].radio}));
 };
 
 // ── Capa Three.js ───────────────────────────────────────────────────────────────────
@@ -176,20 +178,21 @@ class CapaHitos implements CustomLayerInterface {
     const b = this.map.getBounds();
     const margen = 0.05;
     const vistos = activos.filter((k) => {
-      const [lon, lat] = HITOS[k].en;
+      const [lon, lat] = posicionHito(k);
       return lon > b.getWest() - margen && lon < b.getEast() + margen && lat > b.getSouth() - margen && lat < b.getNorth() + margen;
     });
     if (!vistos.length) return;
     this.alumbrar();
     // Como los edificios de OSM: brotan entre z13 y z14,2.
     const crecer = Math.min(1, Math.max(0.02, (z - 13) / 1.2));
-    const o = MercatorCoordinate.fromLngLat({lng: HITOS[vistos[0]].en[0], lat: HITOS[vistos[0]].en[1]}, 0);
+    const [lng0, lat0] = posicionHito(vistos[0]);
+    const o = MercatorCoordinate.fromLngLat({lng: lng0, lat: lat0}, 0);
     this.camara.projectionMatrix = new THREE.Matrix4().fromArray(Array.from(opciones.defaultProjectionData.mainMatrix))
       .multiply(new THREE.Matrix4().makeTranslation(o.x, o.y, 0).scale(new THREE.Vector3(1, -1, 1)));
     for (const k of vistos) {
       const p = this.pieza(k);
       if (!p) continue;
-      const [lng, lat] = HITOS[k].en;
+      const [lng, lat] = posicionHito(k);
       // Sobre el terreno 3D si lo hay (Corcovado, Montmartre, Namsan).
       const suelo = this.map.getTerrain() ? this.map.queryTerrainElevation({lng, lat}) ?? 0 : 0;
       const c = MercatorCoordinate.fromLngLat({lng, lat}, suelo);
@@ -215,6 +218,7 @@ const capasHitos = new WeakMap<MapLibre, CapaHitos>();
  * fotograma (src/capas.ts, junto a las piezas 3D). Va debajo de las anotaciones de la pieza, encima de los edificios.
  */
 export const fijarHitos = (map: MapLibre) => {
+  vigilarAjustes(map); // auto-ajuste de hitos contra las teselas de OSM (también con solo el plano 2D)
   if (!activos.length || !map.getSource(FUENTE_CIUDAD)) return;
   let capa = capasHitos.get(map);
   if (!capa) {

@@ -1,0 +1,2521 @@
+{
+ "fuente": "github.com/bendyline/molen@510ebeb93f989add79b1f538ed23103b052f1787: content/earth/structures/evidence/osm-features.json (Overpass, 2026-09-27, © OpenStreetMap contributors, ODbL-1.0) y content/earth/structures/evidence/wikidata-details.json (Wikidata P625, CC0-1.0)",
+ "coordenadas": "[lon, lat] WGS84",
+ "elementos": {
+  "Q10285": {
+   "titulo": "Colosseum",
+   "wikidata": [
+    12.4922222,
+    41.8902778
+   ],
+   "osm": []
+  },
+  "Q1043438": {
+   "titulo": "Guangzhou International Finance Center",
+   "wikidata": [
+    113.318075,
+    23.1203472
+   ],
+   "osm": [
+    {
+     "id": "way/184738716",
+     "en": [
+      113.3178997,
+      23.1202735
+     ],
+     "area_m2": 2662,
+     "tipo": "building=commercial",
+     "altura": "440.2",
+     "nombres": {
+      "name": "广州国际金融中心(广州西塔)",
+      "name:en": "Guangzhou International Finance Center",
+      "name:es": "Centro Financiero Internacional de Cantón",
+      "name:zh": "广州国际金融中心(广州西塔)",
+      "name:ja": "広州国際金融センター",
+      "name:ko": "광저우 국제금융센터",
+      "name:ru": "Международный финансовый центр",
+      "alt_name": "广州西塔"
+     }
+    }
+   ]
+  },
+  "Q1052475": {
+   "titulo": "First Canadian Place",
+   "wikidata": [
+    -79.3817,
+    43.6486
+   ],
+   "osm": [
+    {
+     "id": "way/27767627",
+     "en": [
+      -79.3816906,
+      43.6487663
+     ],
+     "area_m2": 3077,
+     "tipo": "building=office",
+     "altura": "292",
+     "nombres": {
+      "name": "First Canadian Place"
+     }
+    }
+   ]
+  },
+  "Q1072510": {
+   "titulo": "Chapultepec Castle",
+   "wikidata": [
+    -99.1816667,
+    19.4205556
+   ],
+   "osm": []
+  },
+  "Q1075988": {
+   "titulo": "Louvre Palace",
+   "wikidata": [
+    2.335886,
+    48.861028
+   ],
+   "osm": [
+    {
+     "id": "relation/3262297",
+     "en": [
+      2.3351677,
+      48.8614767
+     ],
+     "area_m2": 330188,
+     "caja": true,
+     "tipo": "building=castle;tourism=attraction;historic=castle",
+     "nombres": {
+      "name": "Palais du Louvre",
+      "name:en": "Louvre Palace",
+      "name:zh": "卢浮宫博物馆",
+      "name:zh-Hans": "卢浮宫博物馆",
+      "name:zh-Hant": "羅浮宮博物館",
+      "name:ja": "ルーブル美術館",
+      "name:ko": "루브르 박물관",
+      "name:ar": "قصر اللوفر",
+      "name:ru": "Лувр"
+     }
+    }
+   ]
+  },
+  "Q1077308": {
+   "titulo": "Ping An Finance Centre",
+   "wikidata": [
+    114.0502778,
+    22.5366667
+   ],
+   "osm": [
+    {
+     "id": "way/535860513",
+     "en": [
+      114.0503553,
+      22.5366402
+     ],
+     "area_m2": 5069,
+     "tipo": "building=commercial",
+     "altura": "599.1",
+     "nombres": {
+      "name": "平安金融中心",
+      "name:en": "Ping An Finance Center",
+      "name:zh": "平安金融中心",
+      "alt_name": "平安金融中心北塔"
+     }
+    },
+    {
+     "id": "relation/9137146",
+     "en": [
+      114.0504002,
+      22.5353688
+     ],
+     "area_m2": 60872,
+     "caja": true,
+     "tipo": "",
+     "nombres": {
+      "name": "平安金融中心",
+      "name:en": "Ping An Finance Centre",
+      "name:zh": "平安金融中心",
+      "name:ja": "平安金融中心"
+     }
+    }
+   ]
+  },
+  "Q11245": {
+   "titulo": "One World Trade Center",
+   "wikidata": [
+    -74.0135,
+    40.713
+   ],
+   "osm": []
+  },
+  "Q11274": {
+   "titulo": "Chrysler Building",
+   "wikidata": [
+    -73.9757194,
+    40.7514306
+   ],
+   "osm": []
+  },
+  "Q1134365": {
+   "titulo": "Spire of Dublin",
+   "wikidata": [
+    -6.26028,
+    53.34972
+   ],
+   "osm": [
+    {
+     "id": "way/96578181",
+     "en": [
+      -6.2602542,
+      53.3498011
+     ],
+     "area_m2": 4,
+     "tipo": "building=yes;tourism=attraction;historic=monument",
+     "altura": "121.2",
+     "nombres": {
+      "name": "Spire of Dublin",
+      "name:zh": "都柏林尖塔",
+      "name:ko": "더블린 첨탑",
+      "alt_name": "Millenium Spire;Monument of Light"
+     }
+    }
+   ]
+  },
+  "Q1140026": {
+   "titulo": "Azadi Tower",
+   "wikidata": [
+    51.3380556,
+    35.6997222
+   ],
+   "osm": [
+    {
+     "id": "node/12949824719",
+     "en": [
+      51.3380605,
+      35.6997383
+     ],
+     "tipo": "historic=monument",
+     "nombres": {
+      "name": "Borj-e Azadi",
+      "name:en": "Azadi Tower",
+      "name:ar": "برج آزادي",
+      "name:fa": "برج آزادی"
+     }
+    },
+    {
+     "id": "relation/7814369",
+     "en": [
+      51.3380605,
+      35.6997384
+     ],
+     "area_m2": 2948,
+     "caja": true,
+     "tipo": "tourism=attraction;historic=monument",
+     "nombres": {
+      "name": "برج آزادی",
+      "name:en": "Azadi Tower",
+      "name:es": "Torre Azadi",
+      "name:zh": "自由纪念塔",
+      "name:ru": "Башня Азади"
+     }
+    }
+   ]
+  },
+  "Q1143296": {
+   "titulo": "Sultan Abdul Samad Jamek Mosque",
+   "wikidata": [
+    101.6959611,
+    3.1489056
+   ],
+   "osm": [
+    {
+     "id": "way/480717734",
+     "en": [
+      101.6957034,
+      3.1489278
+     ],
+     "area_m2": 10625,
+     "tipo": "tourism=attraction;amenity=place_of_worship",
+     "nombres": {
+      "name": "Masjid Jamek Kuala Lumpur",
+      "name:en": "Jamek Mosque",
+      "name:zh": "吉隆坡占美清真寺",
+      "name:zh-Hans": "吉隆坡占美清真寺",
+      "name:zh-Hant": "吉隆坡占美清真寺",
+      "name:ja": "マスジッド・ジャメ",
+      "name:ko": "자멕 모스크",
+      "name:ar": "المسجد الجامع كوالالمبور",
+      "alt_name": "Masjid Jamek Sultan Abdul Samad",
+      "official_name": "Masjid Jamek Sultan Abdul Samad"
+     }
+    }
+   ]
+  },
+  "Q1151808": {
+   "titulo": "Umeda Sky Building",
+   "wikidata": [
+    135.4897222,
+    34.7052778
+   ],
+   "osm": []
+  },
+  "Q1157765": {
+   "titulo": "Dakshineswar Kali Temple",
+   "wikidata": [
+    88.3577778,
+    22.655
+   ],
+   "osm": [
+    {
+     "id": "way/291865633",
+     "en": [
+      88.3575439,
+      22.6548612
+     ],
+     "area_m2": 7954,
+     "tipo": "building=temple;amenity=place_of_worship",
+     "nombres": {
+      "name": "Dakshineswar Kali Hindu Temple"
+     }
+    }
+   ]
+  },
+  "Q1177765": {
+   "titulo": "Tower of David",
+   "wikidata": [
+    35.2277778,
+    31.7761111
+   ],
+   "osm": []
+  },
+  "Q1186333": {
+   "titulo": "Lusail Stadium",
+   "wikidata": [
+    51.4903889,
+    25.4208611
+   ],
+   "osm": [
+    {
+     "id": "way/684020896",
+     "en": [
+      51.4903763,
+      25.420791
+     ],
+     "area_m2": 59518,
+     "tipo": "leisure=stadium",
+     "nombres": {
+      "name": "استاد لوسيل",
+      "name:en": "Lusail Stadium",
+      "name:es": "Estadio de Lusail",
+      "name:zh": "卢赛尔地标体育场",
+      "name:ja": "ルサイル スタジアム",
+      "name:ko": "루사일 스타디움",
+      "name:ar": "استاد لوسيل",
+      "name:ru": "Стадион Лузаил",
+      "name:fa": "ورزشگاه لوسیل",
+      "name:tr": "Lusail Stadyumu"
+     }
+    }
+   ]
+  },
+  "Q12495": {
+   "titulo": "Burj Khalifa",
+   "wikidata": [
+    55.2741667,
+    25.1972222
+   ],
+   "osm": []
+  },
+  "Q12506": {
+   "titulo": "Hagia Sophia",
+   "wikidata": [
+    28.98,
+    41.0083333
+   ],
+   "osm": [
+    {
+     "id": "way/109862851",
+     "en": [
+      28.9799727,
+      41.0085368
+     ],
+     "area_m2": 11676,
+     "tipo": "building=church;tourism=attraction;historic=church;amenity=place_of_worship",
+     "nombres": {
+      "name": "Ayasofya",
+      "name:en": "Hagia Sophia",
+      "name:es": "Santa Sofía",
+      "name:zh": "阿亚索菲亚 / 阿亞索菲亞",
+      "name:zh-Hans": "阿亚索菲亚",
+      "name:zh-Hant": "阿亞索菲亞",
+      "name:ja": "アヤソフィア博物館",
+      "name:ko": "아야 소피아",
+      "name:ar": "آيا صوفيا",
+      "name:ru": "Собор Святой Софии",
+      "name:fa": "ایا صوفیه",
+      "name:tr": "Ayasofya",
+      "int_name": "Hagia Sophia",
+      "official_name": "Ayasofya-i Kebir Câmi-i Şerifi"
+     }
+    }
+   ]
+  },
+  "Q125445": {
+   "titulo": "Temple of Heaven",
+   "wikidata": [
+    116.4066,
+    39.8822
+   ],
+   "osm": [
+    {
+     "id": "way/24824550",
+     "en": [
+      116.404421,
+      39.880448
+     ],
+     "area_m2": 1975465,
+     "tipo": "tourism=attraction;historic=heritage;leisure=park",
+     "nombres": {
+      "name": "天坛公园",
+      "name:en": "Temple of Heaven",
+      "name:es": "Templo del Cielo",
+      "name:zh": "天坛公园",
+      "name:zh-Hans": "天坛",
+      "name:zh-Hant": "天壇",
+      "name:ko": "천단 공원",
+      "name:ru": "Храм Неба"
+     }
+    }
+   ]
+  },
+  "Q132783": {
+   "titulo": "Hermitage Museum",
+   "wikidata": [
+    30.3136111,
+    59.9405556
+   ],
+   "osm": [
+    {
+     "id": "relation/8092294",
+     "en": [
+      30.3156306,
+      59.941231
+     ],
+     "area_m2": 210326,
+     "caja": true,
+     "tipo": "tourism=museum",
+     "nombres": {
+      "name": "Государственный Эрмитаж",
+      "name:en": "Hermitage Museum",
+      "name:es": "Museo del Hermitage",
+      "name:zh": "冬宫",
+      "name:ar": "متحف الإرميتاج",
+      "name:ru": "Государственный Эрмитаж",
+      "name:fa": "موزه هرمیتاژ",
+      "alt_name": "Главный музейный комплекс Государственного Эрмитажа"
+     }
+    }
+   ]
+  },
+  "Q133525": {
+   "titulo": "Beijing National Stadium",
+   "wikidata": [
+    116.390478,
+    39.991544
+   ],
+   "osm": [
+    {
+     "id": "way/152301551",
+     "en": [
+      116.390284,
+      39.9914139
+     ],
+     "area_m2": 80031,
+     "tipo": "tourism=attraction;leisure=stadium",
+     "nombres": {
+      "name": "国家体育场",
+      "name:en": "National Stadium",
+      "name:es": "Estadio Nido",
+      "name:zh": "国家体育场",
+      "name:zh-Hant": "國家體育場",
+      "name:ko": "올림픽 스타디움(국가체육장)",
+      "alt_name": "鸟巢"
+     }
+    }
+   ]
+  },
+  "Q1355001": {
+   "titulo": "Uspenski Cathedral",
+   "wikidata": [
+    24.96,
+    60.1683333
+   ],
+   "osm": [
+    {
+     "id": "way/15242921",
+     "en": [
+      24.959935,
+      60.1685049
+     ],
+     "area_m2": 837,
+     "tipo": "building=yes;tourism=attraction;amenity=place_of_worship",
+     "nombres": {
+      "name": "Uspenskin katedraali",
+      "name:en": "Uspenski Cathedral",
+      "name:zh": "烏斯佩斯基大教堂",
+      "name:ko": "우스펜스키 대성당",
+      "name:ru": "Успенский Собор"
+     }
+    }
+   ]
+  },
+  "Q1356352": {
+   "titulo": "Victoria Memorial",
+   "wikidata": [
+    88.3425,
+    22.5449
+   ],
+   "osm": []
+  },
+  "Q1470046": {
+   "titulo": "Kingkey 100",
+   "wikidata": [
+    114.10156,
+    22.54583
+   ],
+   "osm": [
+    {
+     "id": "way/164033632",
+     "en": [
+      114.101581,
+      22.5457063
+     ],
+     "area_m2": 3157,
+     "tipo": "building=commercial;tourism=attraction",
+     "nombres": {
+      "name": "京基100",
+      "name:en": "Kingkey 100",
+      "name:zh": "京基100",
+      "name:ja": "京基100",
+      "int_name": "Kingkey 100",
+      "alt_name": "KK 100"
+     }
+    }
+   ]
+  },
+  "Q15043487": {
+   "titulo": "Havana Cathedral",
+   "wikidata": [
+    -82.3519167,
+    23.1413806
+   ],
+   "osm": [
+    {
+     "id": "way/23870813",
+     "en": [
+      -82.3518525,
+      23.141347
+     ],
+     "area_m2": 1556,
+     "tipo": "building=cathedral;amenity=place_of_worship",
+     "nombres": {
+      "name": "Catedral de San Cristobal de La Habana",
+      "name:zh": "圣哥伦布教堂",
+      "name:ko": "산 크리스토발 대성당",
+      "name:ru": "Кафедральный собор Гаваны"
+     }
+    }
+   ]
+  },
+  "Q154116": {
+   "titulo": "Al-Kadhimiya Mosque",
+   "wikidata": [
+    44.33796,
+    33.37997
+   ],
+   "osm": [
+    {
+     "id": "way/1245988816",
+     "en": [
+      44.3381703,
+      33.3802294
+     ],
+     "area_m2": 26434,
+     "tipo": "tourism=attraction;historic=tomb;amenity=place_of_worship",
+     "nombres": {
+      "name": "العتبة الكاظمية",
+      "name:en": "Kadhimain Shrine",
+      "name:fa": "حرم کاظمین",
+      "alt_name": "مرقد الإمامين الكاظميين,مرقد الإمام الجواد,مرقد الإمام الكاظم"
+     }
+    }
+   ]
+  },
+  "Q1542408": {
+   "titulo": "Gran Torre Costanera",
+   "wikidata": [
+    -70.6066667,
+    -33.4169444
+   ],
+   "osm": [
+    {
+     "id": "way/1179710949",
+     "en": [
+      -70.6067918,
+      -33.4169284
+     ],
+     "area_m2": 2518,
+     "tipo": "building=office",
+     "altura": "300",
+     "nombres": {
+      "name": "Gran Torre Costanera",
+      "alt_name": "Gran Torre Santiago"
+     }
+    }
+   ]
+  },
+  "Q155174": {
+   "titulo": "Maracanã Stadium",
+   "wikidata": [
+    -43.2302778,
+    -22.9122222
+   ],
+   "osm": [
+    {
+     "id": "relation/4587734",
+     "en": [
+      -43.2301897,
+      -22.9121552
+     ],
+     "area_m2": 161945,
+     "caja": true,
+     "tipo": "building=stadium;leisure=stadium",
+     "nombres": {
+      "name": "Estádio Jornalista Mário Filho",
+      "name:en": "Journalist Mário Filho Stadium",
+      "name:es": "Estadio Periodista Mário Filho",
+      "name:zh": "小馬里奧記者運動場",
+      "name:ja": "ジョルナリスタマリオフィリョスタジアム",
+      "name:ko": "요날리스타 마리오 필료 스타디움",
+      "name:ru": "Стадион Джорналисты Марио Филью",
+      "alt_name": "Estádio do Maracanã",
+      "official_name": "Estádio Jornalista Mário Filho"
+     }
+    }
+   ]
+  },
+  "Q16318627": {
+   "titulo": "Abeno Harukas",
+   "wikidata": [
+    135.5142667,
+    34.6459472
+   ],
+   "osm": [
+    {
+     "id": "way/187296989",
+     "en": [
+      135.5142781,
+      34.6457626
+     ],
+     "area_m2": 18904,
+     "tipo": "building=retail",
+     "altura": "300",
+     "nombres": {
+      "name": "あべのハルカス",
+      "name:en": "Abeno HARUKAS",
+      "name:es": "Abeno Harukas",
+      "name:zh": "阿倍野Harukas",
+      "name:ko": "아베노하루카스",
+      "name:ru": "Abeno Harukas"
+     }
+    }
+   ]
+  },
+  "Q164027": {
+   "titulo": "Bernabéu",
+   "wikidata": [
+    -3.68835,
+    40.45306
+   ],
+   "osm": [
+    {
+     "id": "way/1507411898",
+     "en": [
+      -3.6882858,
+      40.4530548
+     ],
+     "area_m2": 47316,
+     "tipo": "leisure=stadium",
+     "nombres": {
+      "name": "Bernabéu",
+      "name:zh": "伯纳乌球场",
+      "official_name": "Bernabéu"
+     }
+    }
+   ]
+  },
+  "Q168575": {
+   "titulo": "CTF Finance Centre",
+   "wikidata": [
+    113.3205556,
+    23.1202778
+   ],
+   "osm": []
+  },
+  "Q170495": {
+   "titulo": "Topkapı Palace",
+   "wikidata": [
+    28.984,
+    41.013
+   ],
+   "osm": [
+    {
+     "id": "node/10284696709",
+     "en": [
+      28.9832034,
+      41.011344
+     ],
+     "tipo": "tourism=museum",
+     "nombres": {
+      "name": "Topkapı Sarayı",
+      "name:en": "Topkapi Palace",
+      "name:zh": "托普卡匹皇宮",
+      "name:zh-Hans": "托普卡匹皇宮",
+      "name:zh-Hant": "托普卡匹皇宮",
+      "name:ja": "トプカプ宮殿",
+      "name:ar": "قصر طوب قابي",
+      "name:ru": "Дворец Топкапы",
+      "name:fa": "کاخ توپکاپی",
+      "official_name": "Topkapı Sarayı Müzesi"
+     }
+    },
+    {
+     "id": "way/335415778",
+     "en": [
+      28.9840642,
+      41.0128124
+     ],
+     "area_m2": 77967,
+     "tipo": "tourism=attraction;historic=castle",
+     "nombres": {
+      "name": "Topkapı Sarayı",
+      "name:en": "Topkapı Palace",
+      "name:es": "Palacio de Topkapı",
+      "name:ko": "톱카프 궁전",
+      "name:ar": "قصر طوب قابي",
+      "name:ru": "дворец Топкапы",
+      "name:fa": "کاخ توپ‌قاپی",
+      "name:tr": "Topkapı Sarayı"
+     }
+    }
+   ]
+  },
+  "Q170610": {
+   "titulo": "Edifício Itália",
+   "wikidata": [
+    -46.643611,
+    -23.545417
+   ],
+   "osm": [
+    {
+     "id": "way/251211619",
+     "en": [
+      -46.6435836,
+      -23.5455283
+     ],
+     "area_m2": 935,
+     "tipo": "tourism=attraction;historic=yes",
+     "altura": "168 m",
+     "nombres": {
+      "name": "Edifício Itália",
+      "name:en": "Edifício Itália",
+      "name:zh": "意大利大厦",
+      "name:ja": "イタリアビル",
+      "name:ko": "이탈리아 빌딩",
+      "name:ar": "مبنى إيطاليا",
+      "name:ru": "Италия",
+      "official_name": "Circolo Italiano"
+     }
+    }
+   ]
+  },
+  "Q171517": {
+   "titulo": "Royal Palace of Madrid",
+   "wikidata": [
+    -3.714312,
+    40.417955
+   ],
+   "osm": [
+    {
+     "id": "node/4451986389",
+     "en": [
+      -3.7136222,
+      40.4167403
+     ],
+     "tipo": "tourism=museum",
+     "nombres": {
+      "name": "Palacio Real de Madrid",
+      "name:en": "Royal Palace of Madrid",
+      "name:es": "Palacio Real de Madrid",
+      "name:zh": "王宫",
+      "name:ko": "마드리드 왕궁",
+      "name:ru": "Королевский дворец",
+      "name:tr": "Madrid Kraliyet Sarayı"
+     }
+    },
+    {
+     "id": "relation/30399",
+     "en": [
+      -3.714361,
+      40.417828
+     ],
+     "area_m2": 49718,
+     "caja": true,
+     "tipo": "building=yes;historic=castle",
+     "nombres": {
+      "name": "Palacio Real",
+      "name:en": "Royal Palace",
+      "name:es": "Palacio Real"
+     }
+    }
+   ]
+  },
+  "Q172077": {
+   "titulo": "Dome of the Rock",
+   "wikidata": [
+    35.2352778,
+    31.7780556
+   ],
+   "osm": []
+  },
+  "Q18536": {
+   "titulo": "The Shard",
+   "wikidata": [
+    -0.0866667,
+    51.5044444
+   ],
+   "osm": [
+    {
+     "id": "way/31110737",
+     "en": [
+      -0.0864382,
+      51.5044076
+     ],
+     "area_m2": 3715,
+     "tipo": "building=commercial;tourism=attraction",
+     "altura": "310",
+     "nombres": {
+      "name": "The Shard",
+      "name:en": "The Shard",
+      "name:zh": "碎片大厦",
+      "name:zh-Hans": "碎片塔",
+      "name:ar": "ذا شارد",
+      "alt_name": "London Bridge Tower"
+     }
+    }
+   ]
+  },
+  "Q18547": {
+   "titulo": "Shanghai Tower",
+   "wikidata": [
+    121.501,
+    31.2355
+   ],
+   "osm": []
+  },
+  "Q18640924": {
+   "titulo": "Landmark 81",
+   "wikidata": [
+    106.7219444,
+    10.795
+   ],
+   "osm": [
+    {
+     "id": "way/622296615",
+     "en": [
+      106.721754,
+      10.7948403
+     ],
+     "area_m2": 9371,
+     "tipo": "building=yes",
+     "altura": "461.2",
+     "nombres": {
+      "name": "Vincom Center"
+     }
+    }
+   ]
+  },
+  "Q1942724": {
+   "titulo": "Mohammad Al-Amin Mosque",
+   "wikidata": [
+    35.5063694,
+    33.8949694
+   ],
+   "osm": []
+  },
+  "Q197833": {
+   "titulo": "China Zun",
+   "wikidata": [
+    116.4602778,
+    39.9113889
+   ],
+   "osm": []
+  },
+  "Q206225": {
+   "titulo": "Ankara Castle",
+   "wikidata": [
+    32.865,
+    39.9416667
+   ],
+   "osm": []
+  },
+  "Q210610": {
+   "titulo": "Golestan Palace",
+   "wikidata": [
+    51.4202778,
+    35.6797222
+   ],
+   "osm": [
+    {
+     "id": "way/312398800",
+     "en": [
+      51.4206132,
+      35.6804508
+     ],
+     "area_m2": 2382,
+     "tipo": "building=yes;tourism=museum",
+     "nombres": {
+      "name": "کاخ موزه گلستان",
+      "name:en": "Golestan Palace",
+      "name:es": "Palacio de Golestán",
+      "name:zh": "古勒斯坦宫",
+      "name:ko": "골레스턴 궁전 단지, Shams ol Emareh / 거울타일 유럽 순방을 떠나던 나세르 알 딘샤왕이 유럽 고층 건물을 보고 원해서 탑형빌딩 형식으로 지어졌다 / 궁전의정원 에서도 볼수있는 차바그(여러형태로 나눠진 정원과 그 사이로 흐르는 물)/ 페르시아 유럽 이슬람 건축",
+      "name:ar": "قصر كلستان",
+      "name:ru": "Дворец Голестан. Комплекс музеев."
+     }
+    },
+    {
+     "id": "way/313382313",
+     "en": [
+      51.4207231,
+      35.6796892
+     ],
+     "area_m2": 45663,
+     "tipo": "",
+     "nombres": {
+      "name": "موزه کاخ گلستان",
+      "name:en": "Golestan Palace",
+      "name:ru": "дворец Голестан"
+     }
+    }
+   ]
+  },
+  "Q211818": {
+   "titulo": "Belvedere",
+   "wikidata": [
+    16.3805194,
+    48.1934
+   ],
+   "osm": [
+    {
+     "id": "way/546340540",
+     "en": [
+      16.3806794,
+      48.1931841
+     ],
+     "area_m2": 166237,
+     "tipo": "tourism=attraction;leisure=park",
+     "nombres": {
+      "name": "Belvedere"
+     }
+    }
+   ]
+  },
+  "Q214855": {
+   "titulo": "Bank of China Tower",
+   "wikidata": [
+    114.1613889,
+    22.2791667
+   ],
+   "osm": [
+    {
+     "id": "way/25604760",
+     "en": [
+      114.1615688,
+      22.2792677
+     ],
+     "area_m2": 2838,
+     "tipo": "building=office",
+     "nombres": {
+      "name": "中銀大廈 Bank of China Tower",
+      "name:en": "Bank of China Tower",
+      "name:zh": "中銀大廈",
+      "name:ru": "Башня Банка Китая"
+     }
+    },
+    {
+     "id": "way/295407281",
+     "en": [
+      114.1615892,
+      22.2792617
+     ],
+     "area_m2": 5469,
+     "tipo": "",
+     "nombres": {
+      "name": "中銀大廈 Bank of China Tower",
+      "name:en": "Bank of China Tower",
+      "name:zh": "中銀大廈",
+      "name:zh-Hans": "中银大厦",
+      "name:zh-Hant": "中銀大廈"
+     }
+    }
+   ]
+  },
+  "Q215423": {
+   "titulo": "Saint Isaac's Cathedral",
+   "wikidata": [
+    30.30595,
+    59.934047
+   ],
+   "osm": [
+    {
+     "id": "relation/3229838",
+     "en": [
+      30.3061563,
+      59.9340837
+     ],
+     "area_m2": 10315,
+     "caja": true,
+     "tipo": "building=cathedral;tourism=museum;amenity=place_of_worship",
+     "nombres": {
+      "name": "Исаакиевский собор",
+      "name:en": "St Isaac's Cathedral",
+      "name:es": "Catedral de San Isaac",
+      "name:zh": "聖以薩主教座堂",
+      "name:ja": "イサク聖堂",
+      "name:ar": "كاتدرائية القديس إسحاق",
+      "name:ru": "Исаакиевский собор",
+      "name:fa": "کلیسای جامع سنت اسحاق",
+      "alt_name": "Собор Исаакия Далматского"
+     }
+    }
+   ]
+  },
+  "Q216865": {
+   "titulo": "Transamerica Pyramid",
+   "wikidata": [
+    -122.402748,
+    37.795135
+   ],
+   "osm": []
+  },
+  "Q217727": {
+   "titulo": "875 North Michigan Avenue",
+   "wikidata": [
+    -87.623056,
+    41.898889
+   ],
+   "osm": [
+    {
+     "id": "node/2250380156",
+     "en": [
+      -87.6231763,
+      41.8989798
+     ],
+     "tipo": "tourism=viewpoint",
+     "nombres": {
+      "name": "360 Chicago"
+     }
+    },
+    {
+     "id": "way/31064573",
+     "en": [
+      -87.6230947,
+      41.8988182
+     ],
+     "area_m2": 4318,
+     "tipo": "building=commercial",
+     "altura": "343",
+     "nombres": {
+      "name": "875 N Michigan",
+      "name:en": "875 N Michigan"
+     }
+    }
+   ]
+  },
+  "Q223207": {
+   "titulo": "Oriental Pearl Tower",
+   "wikidata": [
+    121.4947167,
+    31.2416694
+   ],
+   "osm": [
+    {
+     "id": "way/40778038",
+     "en": [
+      121.4952621,
+      31.2418937
+     ],
+     "area_m2": 2398,
+     "tipo": "building=yes;man_made=communications_tower",
+     "nombres": {
+      "name": "东方明珠电视塔",
+      "name:en": "Oriental Pearl Tower",
+      "name:es": "Oriental Pearl Tower",
+      "name:zh": "东方明珠电视塔",
+      "name:zh-Hant": "東方明珠電視塔",
+      "name:ja": "東方明珠電視塔",
+      "name:ko": "동방명주",
+      "name:ru": "Телебашня «Жемчужина Востока»",
+      "official_name": "上海广播电视塔"
+     }
+    }
+   ]
+  },
+  "Q2330391": {
+   "titulo": "Palácio da Alvorada",
+   "wikidata": [
+    -47.822175,
+    -15.7927722
+   ],
+   "osm": []
+  },
+  "Q233678": {
+   "titulo": "Jama Masjid, Delhi",
+   "wikidata": [
+    77.233056,
+    28.650833
+   ],
+   "osm": [
+    {
+     "id": "relation/3926057",
+     "en": [
+      77.2334669,
+      28.6506864
+     ],
+     "area_m2": 15530,
+     "caja": true,
+     "tipo": "building=mosque;tourism=attraction;amenity=place_of_worship",
+     "nombres": {
+      "name": "Jama Masjid",
+      "name:en": "Jama Masjid",
+      "name:es": "Jama Masjid",
+      "name:zh": "贾玛清真寺",
+      "name:ar": "المسجد الجامع",
+      "name:ru": "Мечеть Jama Masjid",
+      "name:fa": "مسجد جامع دهلی"
+     }
+    }
+   ]
+  },
+  "Q2571455": {
+   "titulo": "Mazar-e-Quaid",
+   "wikidata": [
+    67.0408333,
+    24.8752778
+   ],
+   "osm": []
+  },
+  "Q260986": {
+   "titulo": "Flinders Street",
+   "wikidata": [
+    144.96681,
+    -37.818078
+   ],
+   "osm": []
+  },
+  "Q274141": {
+   "titulo": "Dolmabahçe Palace",
+   "wikidata": [
+    29.0016667,
+    41.0394444
+   ],
+   "osm": [
+    {
+     "id": "way/24826707",
+     "en": [
+      28.999818,
+      41.039159
+     ],
+     "area_m2": 99873,
+     "tipo": "leisure=park",
+     "nombres": {
+      "name": "Dolmabahçe Sarayı",
+      "name:en": "Dolmabahçe Palace",
+      "name:ko": "돌마바흐체 궁전",
+      "name:fa": "کاخ دلمه‌باغچه"
+     }
+    }
+   ]
+  },
+  "Q29272": {
+   "titulo": "Ryugyong Hotel",
+   "wikidata": [
+    125.7308333,
+    39.0366667
+   ],
+   "osm": [
+    {
+     "id": "node/3090689040",
+     "en": [
+      125.7502967,
+      39.0395687
+     ],
+     "tipo": "amenity=restaurant",
+     "nombres": {
+      "name": "류경식당",
+      "name:en": "Ryugyong Restaurant",
+      "name:ko": "류경식당"
+     }
+    },
+    {
+     "id": "way/407995274",
+     "en": [
+      125.7307951,
+      39.0365792
+     ],
+     "area_m2": 53265,
+     "tipo": "building=yes",
+     "nombres": {
+      "name": "류경호텔",
+      "name:en": "Ryugyong Hotel",
+      "name:zh": "柳京饭店",
+      "name:ja": "柳京ホテル",
+      "name:ko": "류경호텔",
+      "name:ru": "гостиница «Рюгён»",
+      "int_name": "Ryugyong Hotel",
+      "alt_name": "105 Building"
+     }
+    }
+   ]
+  },
+  "Q29294": {
+   "titulo": "Willis Tower",
+   "wikidata": [
+    -87.635833,
+    41.878611
+   ],
+   "osm": [
+    {
+     "id": "way/380868216",
+     "en": [
+      -87.6359606,
+      41.8787349
+     ],
+     "area_m2": 10528,
+     "tipo": "building=commercial",
+     "nombres": {
+      "name": "Willis Tower",
+      "name:en": "Willis Tower",
+      "name:ja": "ウィリス・タワー",
+      "name:ru": "Уиллис-тауэр",
+      "alt_name": "Sears Tower"
+     }
+    }
+   ]
+  },
+  "Q317034": {
+   "titulo": "International Commerce Centre",
+   "wikidata": [
+    114.1601694,
+    22.3033917
+   ],
+   "osm": [
+    {
+     "id": "way/25590249",
+     "en": [
+      114.1602256,
+      22.3033785
+     ],
+     "area_m2": 3612,
+     "tipo": "building=office",
+     "altura": "484",
+     "nombres": {
+      "name": "環球貿易廣場 International Commerce Centre",
+      "name:en": "International Commerce Centre",
+      "name:es": "International Commerce Centre",
+      "name:zh": "環球貿易廣場",
+      "name:zh-Hans": "环球贸易广场",
+      "name:zh-Hant": "環球貿易廣場",
+      "name:ja": "環球貿易広場",
+      "name:ko": "국제상업센터",
+      "name:ru": "Международный коммерческий центр",
+      "alt_name": "九龍站第七期"
+     }
+    }
+   ]
+  },
+  "Q323767": {
+   "titulo": "Montparnasse Tower",
+   "wikidata": [
+    2.32198,
+    48.84211
+   ],
+   "osm": [
+    {
+     "id": "way/16406633",
+     "en": [
+      2.3219784,
+      48.8421127
+     ],
+     "area_m2": 2029,
+     "tipo": "building=tower;tourism=attraction",
+     "altura": "210",
+     "nombres": {
+      "name": "Tour Montparnasse",
+      "name:en": "Montparnasse Tower",
+      "name:zh": "蒙帕納斯大樓",
+      "name:zh-Hans": "蒙帕纳斯大楼",
+      "name:zh-Hant": "蒙帕納斯大樓",
+      "name:ja": "トゥール・モンパルナス",
+      "name:ko": "몽파르나스 타워",
+      "name:ru": "Башня Монпарнас",
+      "alt_name": "Tour Maine-Montparnasse"
+     }
+    }
+   ]
+  },
+  "Q330136": {
+   "titulo": "Melbourne Cricket Ground",
+   "wikidata": [
+    144.983447,
+    -37.819943
+   ],
+   "osm": [
+    {
+     "id": "way/210337258",
+     "en": [
+      144.9833954,
+      -37.8198425
+     ],
+     "area_m2": 81788,
+     "tipo": "leisure=stadium",
+     "nombres": {
+      "name": "Melbourne Cricket Ground",
+      "name:ko": "멜버른 크리켓 그라운드",
+      "name:ru": "Мельбурн Крикет Граунд",
+      "alt_name": "MCG"
+     }
+    }
+   ]
+  },
+  "Q336246": {
+   "titulo": "Torre Glòries",
+   "wikidata": [
+    2.189519,
+    41.403489
+   ],
+   "osm": [
+    {
+     "id": "way/44213122",
+     "en": [
+      2.1895208,
+      41.4035152
+     ],
+     "area_m2": 1162,
+     "tipo": "building=office",
+     "altura": "144.4",
+     "nombres": {
+      "name": "Torre Glòries",
+      "name:en": "Glòries Tower",
+      "name:zh": "荣耀大厦",
+      "name:ja": "トーレ・アグバール",
+      "name:ko": "아그바 타워",
+      "name:ar": "توري أغبار",
+      "name:ru": "башня Агбар"
+     }
+    }
+   ]
+  },
+  "Q3695640": {
+   "titulo": "Pakistan Monument",
+   "wikidata": [
+    73.0683333,
+    33.6933333
+   ],
+   "osm": [
+    {
+     "id": "node/4662888047",
+     "en": [
+      73.068316,
+      33.6934076
+     ],
+     "tipo": "historic=monument",
+     "nombres": {
+      "name": "پاکستان یادگار",
+      "name:en": "Pakistan Monument",
+      "name:es": "Monumento de Pakistán",
+      "name:ar": "نصب باكستان التذكاري",
+      "name:ru": "Пакистанский монумент",
+      "name:fa": "یادبود پاکستان"
+     }
+    }
+   ]
+  },
+  "Q41346": {
+   "titulo": "Hassan II Mosque",
+   "wikidata": [
+    -7.6325611,
+    33.6073417
+   ],
+   "osm": [
+    {
+     "id": "way/118173667",
+     "en": [
+      -7.6313414,
+      33.6084744
+     ],
+     "area_m2": 4522,
+     "tipo": "",
+     "altura": "15",
+     "nombres": {
+      "name": "Mosquée Hassan II مسجد الحسن الثاني",
+      "name:en": "Hassan II Mosque",
+      "name:es": "Mezquita Hassan II",
+      "name:zh": "哈桑二世清真寺",
+      "name:ar": "مسجد الحسن الثاني"
+     }
+    },
+    {
+     "id": "relation/6002963",
+     "en": [
+      -7.6323991,
+      33.6082268
+     ],
+     "area_m2": 49184,
+     "caja": true,
+     "tipo": "building=yes;tourism=attraction;amenity=place_of_worship",
+     "nombres": {
+      "name": "Mosquée Hassan II مسجد الحسن الثاني",
+      "name:en": "Hassan II Mosque",
+      "name:es": "Mezquita Hassan II",
+      "name:zh": "哈桑二世清真寺",
+      "name:ar": "مسجد الحسن الثاني"
+     }
+    },
+    {
+     "id": "relation/12679400",
+     "en": [
+      -7.6323991,
+      33.6082268
+     ],
+     "area_m2": 49184,
+     "caja": true,
+     "tipo": "building=yes;amenity=place_of_worship",
+     "nombres": {
+      "name": "Mosquée Hassan II مسجد الحسن الثاني",
+      "name:en": "Hassan II Mosque",
+      "name:es": "Mezquita Hassan II",
+      "name:zh": "哈桑二世清真寺",
+      "name:ar": "مسجد الحسن الثاني",
+      "name:ru": "Мечеть Хасана II"
+     }
+    }
+   ]
+  },
+  "Q4255374": {
+   "titulo": "Lakhta Centre",
+   "wikidata": [
+    30.17814,
+    59.98703
+   ],
+   "osm": [
+    {
+     "id": "relation/15337766",
+     "en": [
+      30.1702933,
+      59.9870887
+     ],
+     "area_m2": 130055,
+     "caja": true,
+     "tipo": "tourism=attraction",
+     "nombres": {
+      "name": "Лахта-центр",
+      "name:en": "Lakhta Center",
+      "name:ru": "Лахта-центр"
+     }
+    },
+    {
+     "id": "relation/18102137",
+     "en": [
+      30.1780546,
+      59.9870376
+     ],
+     "area_m2": 4539,
+     "caja": true,
+     "tipo": "building=commercial",
+     "altura": "462",
+     "nombres": {}
+    },
+    {
+     "id": "relation/18102140",
+     "en": [
+      30.1780546,
+      59.9870376
+     ],
+     "area_m2": 4539,
+     "caja": true,
+     "tipo": "",
+     "altura": "115",
+     "nombres": {}
+    }
+   ]
+  },
+  "Q428129": {
+   "titulo": "Saigon Notre-Dame Basilica",
+   "wikidata": [
+    106.699167,
+    10.779722
+   ],
+   "osm": [
+    {
+     "id": "way/801950766",
+     "en": [
+      106.6990344,
+      10.77979
+     ],
+     "area_m2": 2376,
+     "tipo": "building=church;tourism=attraction;historic=heritage;amenity=place_of_worship",
+     "nombres": {
+      "name": "Nhà thờ Đức Bà Sài Gòn",
+      "name:en": "Saigon Notre Dame Cathedral",
+      "name:es": "Basílica de Notre-Dame de Saigón",
+      "name:zh": "圣母教堂",
+      "name:zh-Hant": "聖母教堂",
+      "name:ja": "サイゴン大聖堂",
+      "name:ko": "노틀담성당",
+      "name:ar": "كاتدرائية نوتردام",
+      "name:ru": "Собор Сайгонской Богоматери",
+      "official_name": "Vương cung thánh đường Chính tòa Đức Mẹ Vô nhiễm Nguyên tội"
+     }
+    }
+   ]
+  },
+  "Q46242": {
+   "titulo": "Hofburg Palace",
+   "wikidata": [
+    16.3652778,
+    48.2063889
+   ],
+   "osm": [
+    {
+     "id": "way/37675404",
+     "en": [
+      16.3655563,
+      48.2070005
+     ],
+     "area_m2": 103,
+     "caja": true,
+     "tipo": "tourism=attraction;highway=footway",
+     "nombres": {
+      "name": "Schweizertor",
+      "name:zh": "瑞士人大門"
+     }
+    },
+    {
+     "id": "relation/3898175",
+     "en": [
+      16.3657979,
+      48.2063327
+     ],
+     "area_m2": 177831,
+     "caja": true,
+     "tipo": "building=yes;tourism=attraction;historic=castle",
+     "nombres": {
+      "name": "Hofburg",
+      "name:en": "Hofburg Palace",
+      "name:es": "Palacio Imperial de Hofburg",
+      "name:zh": "霍夫堡皇宮",
+      "name:ko": "호프부르크 왕궁",
+      "name:ru": "Хофбург"
+     }
+    }
+   ]
+  },
+  "Q46313": {
+   "titulo": "Buda Castle",
+   "wikidata": [
+    19.0397222,
+    47.4961111
+   ],
+   "osm": [
+    {
+     "id": "relation/6486918",
+     "en": [
+      19.0395591,
+      47.495987
+     ],
+     "area_m2": 74632,
+     "caja": true,
+     "tipo": "building=yes;tourism=attraction;historic=castle",
+     "nombres": {
+      "name": "Budavári Palota",
+      "name:en": "Buda Castle",
+      "name:es": "Castillo de Buda",
+      "name:zh": "布达城堡",
+      "name:ko": "부다 성(부다 왕궁)",
+      "name:ru": "Будайская крепость"
+     }
+    }
+   ]
+  },
+  "Q475379": {
+   "titulo": "Istiqlal Mosque",
+   "wikidata": [
+    106.8308333,
+    -6.1697222
+   ],
+   "osm": [
+    {
+     "id": "relation/9627236",
+     "en": [
+      106.8311986,
+      -6.1702647
+     ],
+     "area_m2": 57064,
+     "caja": true,
+     "tipo": "building=mosque;amenity=place_of_worship",
+     "nombres": {
+      "name": "Masjid Istiqlal",
+      "name:ja": "イスティクラル大モスク",
+      "name:tr": "İstikal Camii"
+     }
+    }
+   ]
+  },
+  "Q482485": {
+   "titulo": "Gyeongbokgung",
+   "wikidata": [
+    126.9767996,
+    37.5798841
+   ],
+   "osm": [
+    {
+     "id": "relation/5501517",
+     "en": [
+      126.9769021,
+      37.5797662
+     ],
+     "area_m2": 481154,
+     "caja": true,
+     "tipo": "tourism=attraction;historic=castle",
+     "nombres": {
+      "name": "경복궁",
+      "name:en": "Gyeongbokgung Palace",
+      "name:zh": "景福宮",
+      "name:zh-Hans": "景福宫",
+      "name:zh-Hant": "景福宮",
+      "name:ja": "景福宮",
+      "name:ko": "경복궁",
+      "name:ru": "Кёнбоккун"
+     }
+    }
+   ]
+  },
+  "Q486382": {
+   "titulo": "Castel Sant'Angelo",
+   "wikidata": [
+    12.466307,
+    41.903044
+   ],
+   "osm": [
+    {
+     "id": "way/8035487",
+     "en": [
+      12.4663472,
+      41.9030738
+     ],
+     "area_m2": 9908,
+     "tipo": "building=yes;tourism=attraction;historic=castle",
+     "nombres": {
+      "name": "Castel Sant’Angelo",
+      "name:en": "Castle of the Holy Angel",
+      "name:es": "Castillo de Sant'Angelo",
+      "name:ja": "サンタンジェロ城",
+      "name:ko": "성천사성",
+      "name:ar": "قلعة سانت أنجلو",
+      "name:ru": "Замок Святого Ангела",
+      "name:tr": "Sant'Angelo Kalesi",
+      "alt_name": "Mausoleo di Adriano"
+     }
+    },
+    {
+     "id": "relation/2720817",
+     "en": [
+      12.4663578,
+      41.9030408
+     ],
+     "area_m2": 4900,
+     "caja": true,
+     "tipo": "historic=tomb",
+     "altura": "5",
+     "nombres": {
+      "name": "Mausoleo di Adriano",
+      "name:en": "Mausoleum of Hadrian",
+      "name:es": "Mausoleo de Adriano"
+     }
+    }
+   ]
+  },
+  "Q494895": {
+   "titulo": "Lotte World Tower",
+   "wikidata": [
+    127.1025,
+    37.5125
+   ],
+   "osm": [
+    {
+     "id": "node/5162137574",
+     "en": [
+      127.1024889,
+      37.5124176
+     ],
+     "tipo": "man_made=tower;amenity=bank",
+     "nombres": {
+      "name": "우리은행",
+      "name:en": "Woori Bank",
+      "name:zh": "友利银行",
+      "name:ja": "ウリィ銀行",
+      "name:ko": "우리은행"
+     }
+    },
+    {
+     "id": "node/12520558001",
+     "en": [
+      127.102679,
+      37.5125537
+     ],
+     "tipo": "tourism=attraction;man_made=tower",
+     "altura": "555 meters",
+     "nombres": {
+      "name": "롯데월드타워",
+      "name:en": "Lotte World Tower"
+     }
+    }
+   ]
+  },
+  "Q496950": {
+   "titulo": "Palácio do Planalto",
+   "wikidata": [
+    -47.860834,
+    -15.798999
+   ],
+   "osm": [
+    {
+     "id": "way/45817748",
+     "en": [
+      -47.8607512,
+      -15.7989738
+     ],
+     "area_m2": 7360,
+     "tipo": "building=yes",
+     "nombres": {
+      "name": "Palácio do Planalto"
+     }
+    }
+   ]
+  },
+  "Q500983": {
+   "titulo": "Faisal Mosque",
+   "wikidata": [
+    73.0372222,
+    33.7297222
+   ],
+   "osm": [
+    {
+     "id": "node/8897406796",
+     "en": [
+      73.0380457,
+      33.7297461
+     ],
+     "tipo": "amenity=place_of_worship",
+     "nombres": {
+      "name": "فیصل مسجد",
+      "name:en": "Faisal Masjid",
+      "name:ar": "مسجد فيصل"
+     }
+    },
+    {
+     "id": "relation/12715128",
+     "en": [
+      73.0379997,
+      33.7299633
+     ],
+     "area_m2": 57156,
+     "caja": true,
+     "tipo": "building=yes",
+     "altura": "8",
+     "nombres": {
+      "name": "فیصل مسجد",
+      "name:en": "Faisal Mosque",
+      "name:ar": "مسجد فيصل"
+     }
+    }
+   ]
+  },
+  "Q50719": {
+   "titulo": "Amsterdam Central station",
+   "wikidata": [
+    4.90016,
+    52.37895
+   ],
+   "osm": [
+    {
+     "id": "node/4290854847",
+     "en": [
+      4.9005805,
+      52.378901
+     ],
+     "tipo": "railway=station;public_transport=station",
+     "nombres": {
+      "name": "Amsterdam Centraal",
+      "name:en": "Amsterdam Central Station",
+      "name:es": "Estación Central de Ámsterdam",
+      "name:zh": "阿姆斯特丹中央车站",
+      "name:zh-Hant": "阿姆斯特丹中央車站",
+      "name:ja": "アムステルダム中央駅",
+      "name:ko": "암스테르담 중앙역",
+      "alt_name": "Amsterdam Centraal Station"
+     }
+    },
+    {
+     "id": "way/57856845",
+     "en": [
+      4.9005394,
+      52.379142
+     ],
+     "area_m2": 58379,
+     "tipo": "building=train_station;historic=railway_station",
+     "nombres": {
+      "name": "Centraal Station",
+      "name:en": "Central Station",
+      "name:es": "Estación Central de Ámsterdam",
+      "name:ko": "센트랄 역"
+     }
+    }
+   ]
+  },
+  "Q540794": {
+   "titulo": "Chiang Kai-shek Memorial Hall",
+   "wikidata": [
+    121.5216667,
+    25.0344444
+   ],
+   "osm": [
+    {
+     "id": "way/1052759757",
+     "en": [
+      121.5217806,
+      25.0346549
+     ],
+     "area_m2": 16278,
+     "tipo": "building=public;tourism=museum;historic=monument",
+     "altura": "14.5",
+     "nombres": {
+      "name": "中正紀念堂",
+      "name:en": "Chiang Kai-shek Memorial Hall",
+      "name:zh": "中正紀念堂",
+      "name:ja": "中正紀念堂",
+      "name:ko": "중정기념당",
+      "alt_name": "中正廟",
+      "official_name": "國立中正紀念堂"
+     }
+    }
+   ]
+  },
+  "Q546221": {
+   "titulo": "Trump International Hotel and Tower",
+   "wikidata": [
+    -87.6266722,
+    41.8891
+   ],
+   "osm": [
+    {
+     "id": "way/64594680",
+     "en": [
+      -87.6264592,
+      41.8888748
+     ],
+     "area_m2": 4029,
+     "tipo": "building=tower;tourism=hotel",
+     "altura": "60",
+     "nombres": {
+      "name": "Trump International Hotel & Tower Chicago"
+     }
+    }
+   ]
+  },
+  "Q557933": {
+   "titulo": "Al Hamra Tower",
+   "wikidata": [
+    47.9927778,
+    29.3786111
+   ],
+   "osm": [
+    {
+     "id": "way/188381326",
+     "en": [
+      47.9930928,
+      29.3793408
+     ],
+     "area_m2": 3510,
+     "tipo": "",
+     "altura": "413",
+     "nombres": {
+      "name": "برج الحمراء",
+      "name:en": "Al Hamra Tower",
+      "name:ar": "برج الحمراء",
+      "name:ru": "Башня Аль-Хамра",
+      "name:fa": "برج الحمراء",
+      "name:tr": "Al Hamra Kulesi"
+     }
+    }
+   ]
+  },
+  "Q57900": {
+   "titulo": "U.S. Bank Tower",
+   "wikidata": [
+    -118.254353,
+    34.050961
+   ],
+   "osm": [
+    {
+     "id": "way/23973401",
+     "en": [
+      -118.254422,
+      34.0510655
+     ],
+     "area_m2": 2307,
+     "tipo": "building=tower",
+     "altura": "309.9",
+     "nombres": {
+      "name": "U.S. Bank Tower",
+      "name:en": "U.S. Bank Tower",
+      "name:ru": "Башня Банка США",
+      "alt_name": "US Bank Tower"
+     }
+    }
+   ]
+  },
+  "Q609140": {
+   "titulo": "AON Hanoi Landmark Tower",
+   "wikidata": [
+    105.7840528,
+    21.0173222
+   ],
+   "osm": []
+  },
+  "Q632566": {
+   "titulo": "Edifício Copan",
+   "wikidata": [
+    -46.644361,
+    -23.546611
+   ],
+   "osm": [
+    {
+     "id": "way/8100248",
+     "en": [
+      -46.6444997,
+      -23.5465819
+     ],
+     "area_m2": 2682,
+     "tipo": "building=apartments;tourism=attraction;historic=building",
+     "altura": "118.44",
+     "nombres": {
+      "name": "Edifício Copan",
+      "name:en": "Copan Building"
+     }
+    }
+   ]
+  },
+  "Q636780": {
+   "titulo": "Castle of Saint George",
+   "wikidata": [
+    -9.13333,
+    38.71389
+   ],
+   "osm": [
+    {
+     "id": "way/1382432568",
+     "en": [
+      -9.1334739,
+      38.7139018
+     ],
+     "area_m2": 4842,
+     "tipo": "tourism=attraction;historic=castle",
+     "nombres": {
+      "name": "Castelo de São Jorge",
+      "name:en": "São Jorge Castle",
+      "name:es": "Castillo de San Jorge",
+      "name:zh": "聖喬治城堡",
+      "name:ja": "サン・ジョルジェ城",
+      "name:ko": "상 조르즈 성",
+      "name:ru": "Монумент Святого Георгия",
+      "alt_name": "Paço da Alcáçova;Paço de São Jorge"
+     }
+    }
+   ]
+  },
+  "Q638512": {
+   "titulo": "Bitexco Financial Tower",
+   "wikidata": [
+    106.7044444,
+    10.7716667
+   ],
+   "osm": [
+    {
+     "id": "way/804073951",
+     "en": [
+      106.7044358,
+      10.7718557
+     ],
+     "area_m2": 3890,
+     "tipo": "building=commercial",
+     "nombres": {
+      "name": "Bitexco Financial Tower",
+      "name:en": "Bitexco Financial Tower",
+      "name:zh": "金融塔",
+      "name:ru": "Финансовая Башня Bitexco"
+     }
+    }
+   ]
+  },
+  "Q656743": {
+   "titulo": "Kingdom Centre",
+   "wikidata": [
+    46.674444,
+    24.711389
+   ],
+   "osm": [
+    {
+     "id": "way/264745917",
+     "en": [
+      46.6743278,
+      24.711329
+     ],
+     "area_m2": 42006,
+     "tipo": "building=commercial",
+     "altura": "16",
+     "nombres": {
+      "name": "مركز المملكة",
+      "name:en": "Kingdom Centre",
+      "name:ar": "مركز المملكة",
+      "name:fa": "مركز پادشاهی"
+     }
+    },
+    {
+     "id": "way/264745922",
+     "en": [
+      46.6744106,
+      24.7113479
+     ],
+     "area_m2": 2808,
+     "tipo": "building=commercial",
+     "altura": "205",
+     "nombres": {
+      "name": "مركز المملكة",
+      "name:en": "Kingdom Centre",
+      "name:fa": "مركز پادشاهی"
+     }
+    }
+   ]
+  },
+  "Q695604": {
+   "titulo": "Sheikh Zayed Mosque",
+   "wikidata": [
+    54.474,
+    24.412
+   ],
+   "osm": [
+    {
+     "id": "way/100596043",
+     "en": [
+      54.3587195,
+      24.4812284
+     ],
+     "area_m2": 5548,
+     "tipo": "building=yes;amenity=place_of_worship",
+     "nombres": {
+      "name": "جامع الشيخ زايد",
+      "name:en": "Sheikh Zayed Mosque",
+      "name:ar": "جامع الشيخ زايد"
+     }
+    },
+    {
+     "id": "relation/1635169",
+     "en": [
+      54.474993,
+      24.4124407
+     ],
+     "area_m2": 58345,
+     "caja": true,
+     "tipo": "building=mosque;tourism=attraction;amenity=place_of_worship",
+     "altura": "33",
+     "nombres": {
+      "name": "جامع الشيخ زايد الكبير",
+      "name:en": "Sheikh Zayed Grand Mosque",
+      "name:zh": "谢赫扎耶德大清真寺",
+      "name:ko": "셰이크 자이드 그랜드 모스크",
+      "name:ar": "جامع الشيخ زايد الكبير",
+      "name:ru": "Мечеть шейха Зайда",
+      "name:fa": "مسجد شیخ زاید"
+     }
+    }
+   ]
+  },
+  "Q742767": {
+   "titulo": "Dublin Castle",
+   "wikidata": [
+    -6.267394,
+    53.343109
+   ],
+   "osm": [
+    {
+     "id": "way/350242806",
+     "en": [
+      -6.2668875,
+      53.342847
+     ],
+     "area_m2": 44145,
+     "tipo": "tourism=attraction;historic=castle",
+     "nombres": {
+      "name": "Dublin Castle",
+      "name:es": "Castillo de Dublín",
+      "name:zh": "都柏林城堡",
+      "name:ja": "ダブリン城",
+      "name:ko": "더블린 성",
+      "name:ru": "Дублинский замок",
+      "name:tr": "Dublin Kalesi"
+     }
+    }
+   ]
+  },
+  "Q745016": {
+   "titulo": "Kuala Lumpur Tower",
+   "wikidata": [
+    101.7037488,
+    3.1528277
+   ],
+   "osm": [
+    {
+     "id": "node/5839389988",
+     "en": [
+      101.7037604,
+      3.152859
+     ],
+     "tipo": "tourism=attraction;man_made=tower",
+     "altura": "421",
+     "nombres": {
+      "name": "Menara Kuala Lumpur",
+      "name:en": "Kuala Lumpur Tower",
+      "name:zh": "吉隆坡塔",
+      "name:zh-Hans": "吉隆坡塔",
+      "name:zh-Hant": "吉隆坡塔"
+     }
+    },
+    {
+     "id": "way/589740576",
+     "en": [
+      101.7037547,
+      3.1528566
+     ],
+     "area_m2": 2402,
+     "tipo": "building=yes;historic=yes",
+     "altura": "9 m",
+     "nombres": {}
+    }
+   ]
+  },
+  "Q754321": {
+   "titulo": "China Media Group Guanghua Road Office Area",
+   "wikidata": [
+    116.457981,
+    39.913842
+   ],
+   "osm": [
+    {
+     "id": "way/345716072",
+     "en": [
+      116.4582785,
+      39.9143278
+     ],
+     "area_m2": 169014,
+     "tipo": "",
+     "nombres": {
+      "name": "中央电视台（总部）",
+      "name:en": "CCTV Headquarters",
+      "name:zh": "中央电视台（总部）",
+      "official_name": "中央广播电视总台（光华路办公区）"
+     }
+    },
+    {
+     "id": "relation/7820447",
+     "en": [
+      116.4579664,
+      39.9138124
+     ],
+     "area_m2": 26660,
+     "caja": true,
+     "tipo": "building=yes",
+     "altura": "245",
+     "nombres": {
+      "name": "中央电视台总部大楼",
+      "name:en": "CCTV Headquarters",
+      "alt_name": "央视总部大楼;央视;中央电视台;央视大楼;大裤衩;中央电视台光华路办公区主楼",
+      "official_name": "中央广播电视总台光华路办公区主楼"
+     }
+    }
+   ]
+  },
+  "Q7969454": {
+   "titulo": "Merdeka 118",
+   "wikidata": [
+    101.7007222,
+    3.1416667
+   ],
+   "osm": [
+    {
+     "id": "way/645604854",
+     "en": [
+      101.7006801,
+      3.1416117
+     ],
+     "area_m2": 1990,
+     "tipo": "building=office",
+     "altura": "678.9",
+     "nombres": {
+      "name": "Menara Merdeka Maybank",
+      "name:zh": "默迪卡马来亚银行",
+      "alt_name": "Merdeka 118"
+     }
+    }
+   ]
+  },
+  "Q79961": {
+   "titulo": "Christ the Redeemer",
+   "wikidata": [
+    -43.2104641,
+    -22.9519156
+   ],
+   "osm": [
+    {
+     "id": "node/4919986733",
+     "en": [
+      -43.2104585,
+      -22.9519173
+     ],
+     "tipo": "tourism=attraction;man_made=monument",
+     "nombres": {
+      "name": "Cristo Redentor",
+      "name:en": "Christ the Redeemer",
+      "name:zh": "救世基督像",
+      "name:ko": "구세주 그리스도상",
+      "name:ar": "تمثال المسيح الفادي",
+      "name:ru": "Статуя Христа-Искупителя",
+      "name:tr": "Kurtarıcı İsa"
+     }
+    }
+   ]
+  },
+  "Q80290": {
+   "titulo": "Forbidden City",
+   "wikidata": [
+    116.3908333,
+    39.9158333
+   ],
+   "osm": [
+    {
+     "id": "relation/9511883",
+     "en": [
+      116.3907961,
+      39.9164064
+     ],
+     "area_m2": 833868,
+     "caja": true,
+     "tipo": "tourism=attraction;historic=castle",
+     "nombres": {
+      "name": "故宫",
+      "name:en": "Forbidden City",
+      "name:es": "Ciudad Prohibida",
+      "name:zh": "故宫",
+      "name:zh-Hans": "故宫",
+      "name:ja": "紫禁城",
+      "name:ru": "Запретный город",
+      "alt_name": "紫禁城;北京故宫;北京故宫博物院"
+     }
+    }
+   ]
+  },
+  "Q80499": {
+   "titulo": "Flame Towers",
+   "wikidata": [
+    49.8261111,
+    40.3597222
+   ],
+   "osm": [
+    {
+     "id": "way/340060268",
+     "en": [
+      49.8264577,
+      40.3599203
+     ],
+     "area_m2": 27998,
+     "tipo": "tourism=attraction",
+     "nombres": {
+      "name": "Flame Towers",
+      "name:en": "Flame Towers"
+     }
+    }
+   ]
+  },
+  "Q80541": {
+   "titulo": "Sultan Ahmed Mosque",
+   "wikidata": [
+    28.9768247,
+    41.0053851
+   ],
+   "osm": [
+    {
+     "id": "relation/18055570",
+     "en": [
+      28.9766495,
+      41.0054066
+     ],
+     "area_m2": 15933,
+     "caja": true,
+     "tipo": "building=mosque;tourism=attraction;historic=mosque;amenity=place_of_worship",
+     "nombres": {
+      "name": "Sultanahmet Camii",
+      "name:en": "Blue Mosque",
+      "name:es": "Mezquita Azul",
+      "name:zh-Hans": "苏丹艾哈迈德清真寺",
+      "name:zh-Hant": "蘇丹艾哈邁德清真寺",
+      "name:ko": "블루 모스크",
+      "name:ar": "جامع السلطان أحمد",
+      "name:ru": "Голубая мечеть",
+      "name:fa": "مسجد سلطان احمد",
+      "name:tr": "Sultan Ahmet Camii"
+     }
+    }
+   ]
+  },
+  "Q80813": {
+   "titulo": "Jin Mao Tower",
+   "wikidata": [
+    121.5013889,
+    31.2372222
+   ],
+   "osm": [
+    {
+     "id": "way/376075961",
+     "en": [
+      121.5014061,
+      31.2372508
+     ],
+     "area_m2": 4296,
+     "tipo": "building=skyscraper",
+     "altura": "420.5",
+     "nombres": {
+      "name": "金茂大厦",
+      "name:en": "Jin Mao Tower",
+      "name:zh": "金茂大厦",
+      "name:ja": "ジンマオタワー",
+      "name:ko": "진마오 타워",
+      "name:ar": "برج جن ماو",
+      "name:ru": "Цзинь Мао"
+     }
+    }
+   ]
+  },
+  "Q80852": {
+   "titulo": "Shanghai World Financial Center",
+   "wikidata": [
+    121.5027778,
+    31.2366667
+   ],
+   "osm": [
+    {
+     "id": "way/10691100",
+     "en": [
+      121.5030405,
+      31.2365768
+     ],
+     "area_m2": 3600,
+     "tipo": "building=skyscraper;tourism=attraction",
+     "altura": "492",
+     "nombres": {
+      "name": "上海环球金融中心",
+      "name:en": "Shanghai World Financial Center",
+      "name:es": "Shanghai World Financial Center",
+      "name:zh": "上海环球金融中心",
+      "name:ja": "上海ワールド・フィナンシャル・センター",
+      "name:ko": "상하이 세계금융센터",
+      "name:ar": "مركز شانغهاي المالي العالمي",
+      "name:ru": "Шанхайский всемирный финансовый центр"
+     }
+    }
+   ]
+  },
+  "Q83063": {
+   "titulo": "Petronas Towers",
+   "wikidata": [
+    101.7116667,
+    3.1577778
+   ],
+   "osm": []
+  },
+  "Q83101": {
+   "titulo": "Taipei 101",
+   "wikidata": [
+    121.5647222,
+    25.0336111
+   ],
+   "osm": []
+  },
+  "Q853935": {
+   "titulo": "Kocatepe Mosque",
+   "wikidata": [
+    32.8605556,
+    39.9166667
+   ],
+   "osm": [
+    {
+     "id": "relation/6276462",
+     "en": [
+      32.8606925,
+      39.9167336
+     ],
+     "area_m2": 10287,
+     "caja": true,
+     "tipo": "building=mosque;tourism=attraction;amenity=place_of_worship",
+     "nombres": {
+      "name": "Kocatepe Camii"
+     }
+    }
+   ]
+  },
+  "Q874234": {
+   "titulo": "Ho Chi Minh Mausoleum",
+   "wikidata": [
+    105.8347222,
+    21.0366667
+   ],
+   "osm": [
+    {
+     "id": "way/37625751",
+     "en": [
+      105.8346951,
+      21.036779
+     ],
+     "area_m2": 1267,
+     "tipo": "building=yes;tourism=attraction;historic=monument",
+     "altura": "7.8",
+     "nombres": {
+      "name": "Lăng Chủ tịch Hồ Chí Minh",
+      "name:en": "Ho Chi Minh Mausoleum",
+      "name:zh": "胡志明紀念堂",
+      "name:zh-Hans": "胡志明纪念堂",
+      "name:zh-Hant": "胡志明紀念堂",
+      "name:ja": "ホー・チ・ミン廟",
+      "name:ko": "호찌민 묘소",
+      "name:ru": "Мавзолей Хо Ши Мина",
+      "name:tr": "Ho Chi Minh Anıt Mezarı",
+      "alt_name": "Lăng Bác"
+     }
+    }
+   ]
+  },
+  "Q902222": {
+   "titulo": "Darul Aman Palace",
+   "wikidata": [
+    69.1089444,
+    34.4647995
+   ],
+   "osm": []
+  },
+  "Q91274": {
+   "titulo": "Galata Tower",
+   "wikidata": [
+    28.9741532,
+    41.0256323
+   ],
+   "osm": [
+    {
+     "id": "way/23236783",
+     "en": [
+      28.9742134,
+      41.0256342
+     ],
+     "area_m2": 232,
+     "tipo": "building=yes;tourism=attraction;man_made=tower;historic=tower",
+     "altura": "62.59 m",
+     "nombres": {
+      "name": "Galata Kulesi",
+      "name:en": "Galata Tower",
+      "name:es": "Torre de Gálata",
+      "name:zh": "加拉達石塔/加拉达石塔",
+      "name:zh-Hans": "加拉达石塔",
+      "name:zh-Hant": "加拉達石塔",
+      "name:ko": "갈라타 탑",
+      "name:ar": "برج غالاتا",
+      "name:ru": "Галатская башня",
+      "name:fa": "برج گالاتا",
+      "name:tr": "Galata Kulesi"
+     }
+    }
+   ]
+  },
+  "Q9188": {
+   "titulo": "Empire State Building",
+   "wikidata": [
+    -73.9855556,
+    40.7483333
+   ],
+   "osm": []
+  },
+  "Q928541": {
+   "titulo": "Angel of Independence",
+   "wikidata": [
+    -99.16771,
+    19.427
+   ],
+   "osm": []
+  },
+  "Q935919": {
+   "titulo": "JPMorgan Chase Tower",
+   "wikidata": [
+    -95.363889,
+    29.760556
+   ],
+   "osm": []
+  },
+  "Q940733": {
+   "titulo": "Christiansborg Palace",
+   "wikidata": [
+    12.5788889,
+    55.6758333
+   ],
+   "osm": [
+    {
+     "id": "way/25992657",
+     "en": [
+      12.5790529,
+      55.6757159
+     ],
+     "area_m2": 18557,
+     "tipo": "building=yes;tourism=attraction;historic=castle",
+     "nombres": {
+      "name": "Christiansborg Slot",
+      "name:en": "Christiansborg Palace",
+      "name:es": "Palacio de Christiansborg",
+      "name:zh": "克里斯蒂安宫 登塔观光",
+      "name:ja": "クリスチャンスボー城",
+      "name:ko": "크리스티안스보르 성",
+      "name:ru": "Кристиансборг",
+      "alt_name": "Folketinget"
+     }
+    }
+   ]
+  }
+ }
+}

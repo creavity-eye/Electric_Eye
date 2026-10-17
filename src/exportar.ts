@@ -18,6 +18,7 @@ import {precargarTematicas} from './tematicas';
 import {precargarEpocas} from './epocas';
 import {construirEstilo, escalaPuntos, fijarDetalleRelieve, paletaDe} from './estilos';
 import {prepararCiudad3d} from './ciudad3d';
+import {congelarAjustes, prepararAjustesRender} from './hitos-ajuste';
 import {cargarFuentes, componerMapa, pintarOverlay} from './overlay';
 import {esReflejo, medirReflejo} from './reflejo';
 import type {Proyecto} from './proyecto';
@@ -212,6 +213,12 @@ class Renderizador {
   async iniciar() {
     await Promise.all([precargarImagenes(this.p), precargarGeometrias(), cargarFuentes(), precargarModelos(), precargarTematicas(this.p),
       precargarEpocas(this.p)]); // épocas: fronteras de otro año y frentes con datos
+    // Monumentos 3D ajustados a OSM (src/hitos-ajuste.ts): se resuelven ANTES del estilo y del primer fotograma y se
+    // congelan hasta destruir(): la posición no cambia a mitad del vídeo.
+    if (this.p.opciones?.ciudad3d) {
+      await prepararAjustesRender([...this.p.camara, ...(this.vistaFija ? [this.vistaFija] : [])]);
+      this.ajustesCongelados = true;
+    }
     const estilo = await construirEstilo(this.p.estilo, this.p.opciones, this.p.preset, escalaPuntos(this.p.ancho, this.p.alto));
     // Supermuestreo: con tarjeta gráfica el mapa se dibuja al doble de resolución y se reduce al componer.
     // Así el detalle fino (relieve, costas) no centellea al moverse la cámara. Sin GPU costaría 4 veces más.
@@ -444,7 +451,10 @@ class Renderizador {
     return String(ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER));
   }
 
+  private ajustesCongelados = false;
   destruir() {
+    if (this.ajustesCongelados) congelarAjustes(false);
+    this.ajustesCongelados = false;
     this.map?.remove();
     this.cont.remove();
   }
