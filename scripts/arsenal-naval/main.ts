@@ -102,8 +102,8 @@ if (vista === 'catalogo') {
     yFila -= esc * 0.5 + 0.95;
   }
   camara.fov = 30;
-  camara.position.set(0, -12.4, 10.6);
-  objetivo = new THREE.Vector3(0, -0.15, 0);
+  camara.position.set(0, -12.0, 9.9);
+  objetivo = new THREE.Vector3(0, 0.35, 0);
 } else if (vista.startsWith('pieza:')) {
   const [, clave, pais] = vista.split(':');
   sitios = [{clave, pais, x: 0, y: 0, esc: 3, giro: -0.6}];
@@ -124,9 +124,9 @@ if (vista === 'catalogo') {
 } else if (vista === 'submarinos') {
   // Cinco submarinos convencionales y nucleares en fila, de amura: se leen las colas en X frente a las de cruz.
   const claves = ['ohio', 'taigei', 's-80', 'kss-iii', 'dolphin'];
-  claves.forEach((clave, i) => sitios.push({clave, x: (i - 2) * 0.5 - 0.2, y: (2 - i) * 0.55, esc: 1.6, giro: -0.5, rotulo: true}));
-  camara.position.set(2.6, -3.4, 1.5);
-  objetivo = new THREE.Vector3(-0.1, 0.05, 0);
+  claves.forEach((clave, i) => sitios.push({clave, x: (i % 2) * 0.25 - 0.1, y: (2 - i) * 0.42, esc: 1.5, giro: -0.12, rotulo: true}));
+  camara.position.set(0.5, -3.3, 1.9);
+  objetivo = new THREE.Vector3(0.05, 0.05, 0);
 }
 camara.lookAt(objetivo);
 camara.updateProjectionMatrix();
@@ -161,7 +161,10 @@ for (const s of sitios) {
   if (s.rotulo) {
     const div = document.createElement('div');
     div.className = 'rotulo';
-    const origen = NOMBRES_PAIS[arma.origen] ?? arma.origen;
+    // Origen (astillero o diseño) y, si no lo usa él, el país que lo opera.
+    const nombre = (i: string) => NOMBRES_PAIS[i] ?? i;
+    const usuario = arma.paises.includes(arma.origen) ? '' : ` → ${nombre(arma.paises[0])}`;
+    const origen = nombre(arma.origen) + usuario;
     // Nombre en la primera línea; el tipo (lo que va entre paréntesis) baja a la segunda para que no se pisen los rótulos.
     const [, base, clase] = arma.nombre.match(/^(.*?)\s*\((.*)\)$/) ?? [null, arma.nombre, ''];
     div.innerHTML = `${base}${clase ? `<small>${clase}</small>` : ''}<small>${origen} · ${arma.metros[0]} m</small>`;
@@ -189,6 +192,16 @@ for (const {div, p, pieza} of rotulos) {
   const c = p.clone().project(camara);
   div.style.left = `${((c.x + 1) / 2) * W}px`;
   div.style.top = `${abajo - 6}px`;
+  if (vista === 'submarinos') {
+    // En la fila de submarinos el rótulo va a la derecha de la proa, a su altura.
+    let derecha = -Infinity;
+    for (const x of [bb.min.x, bb.max.x]) for (const y of [bb.min.y, bb.max.y]) {
+      derecha = Math.max(derecha, ((new THREE.Vector3(x, y, 0).project(camara).x + 1) / 2) * W);
+    }
+    const proa = new THREE.Vector3(bb.max.x, (bb.min.y + bb.max.y) / 2, 0).project(camara);
+    div.style.left = `${derecha + 140}px`;
+    div.style.top = `${((1 - proa.y) / 2) * H - 26}px`;
+  }
 }
 (window as unknown as {informe: unknown; listo: boolean}).informe = informe;
 (window as unknown as {listo: boolean}).listo = true;

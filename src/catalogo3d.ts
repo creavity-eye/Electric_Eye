@@ -22,6 +22,7 @@ import type * as THREE from 'three';
 import {ARMAS_MISILES} from './armas-misiles';
 import {ARMAS_BLINDADOS} from './armas-blindados';
 import {ARMAS_BUQUES} from './armas-buques';
+import {ARMAS_NAVALES_PAISES} from './armas-navales-paises';
 import {ARMAS_AVIONES_ORIENTE} from './armas-aviones-oriente';
 import {ARMAS_AVIONES_OCCIDENTE} from './armas-aviones-occidente';
 import {MONUMENTOS_AA} from './monumentos-asia-africa';
@@ -275,6 +276,29 @@ export const SINONIMOS: Record<string, string[]> = {
   vikrant: ['ins vikrant', 'portaaviones indio'], kaga: ['izumo', 'js kaga'], anadolu: ['tcg anadolu'],
   borei: ['borey', 'dolgoruki', 'submarino ruso'], 'type-094': ['jin', 'clase jin', 'tipo 094'], astute: ['clase astute'],
   sinpo: ['clase sinpo', 'gorae'], kilo: ['kilo 636', 'varshavyanka', 'improved kilo'],
+  // Arsenal naval por país (src/armas-navales-paises.ts)
+  'arleigh-burke-iii': ['arleigh burke', 'burke', 'ddg-51', 'flight iii', 'flight 3', 'jack h. lucas', 'ddg-125', 'destructor estadounidense'],
+  ford: ['gerald ford', 'gerald r. ford', 'uss gerald r. ford', 'cvn-78', 'clase ford', 'ford class', 'portaaviones estadounidense'],
+  ohio: ['clase ohio', 'ohio class', 'ssbn ohio', 'trident', 'submarino nuclear estadounidense'], columbia: ['clase columbia', 'columbia class', 'ssbn-826'],
+  visakhapatnam: ['kolkata', 'clase kolkata', 'proyecto 15b', 'project 15b', 'p-15b', 'destructor indio'],
+  arihant: ['ins arihant', 'clase arihant', 'ssbn indio', 'submarino nuclear indio'],
+  tughril: ['pns tughril', 'type 054a/p', '054a/p', 'tipo 054a', 'type 054a', 'jiangkai ii', 'fragata pakistani'],
+  tamandare: ['tamandaré', 'meko a-100', 'clase tamandare', 'fragata brasileña'], riachuelo: ['scorpene', 'scorpène', 'kalvari', 's-br', 'submarino brasileño'],
+  'juan-carlos-i': ['juan carlos i', 'juan carlos', 'l-61', 'l61', 'lhd español', 'buque de proyeccion estrategica'],
+  'alvaro-de-bazan': ['alvaro de bazan', 'f-100', 'f100', 'f-101', 'fragata española'], 's-80': ['s80', 'isaac peral', 's-81', 's81', 'submarino español'],
+  cavour: ['portaaviones cavour', 'c 550', 'portaaviones italiano'], 'canberra-lhd': ['canberra', 'hmas canberra', 'clase canberra', 'l02'],
+  collins: ['clase collins', 'hmas collins', 'submarino australiano'], visby: ['corbeta visby', 'k31', 'corbeta sueca'],
+  gotland: ['clase gotland', 'hswms gotland', 'submarino sueco'], 'hai-kun': ['haikun', 'hai kun', 'narwhal', 'submarino taiwanes'],
+  'tuo-chiang': ['tuo jiang', 'pgg-618', 'corbeta taiwanesa'],
+  'gamal-abdel-nasser': ['clase mistral', 'mistral lhd', 'buque mistral', 'anwar el sadat', 'dixmude', 'tonnerre', 'portahelicopteros egipcio'],
+  'al-riyadh': ['clase al riyadh', 'f3000s', 'la fayette saudi', 'fragata saudi'], 'milgem-ada': ['milgem', 'clase ada', 'tcg heybeliada', 'ada class', 'corbeta turca'],
+  halifax: ['hmcs halifax', 'clase halifax', 'fragata canadiense'], 'gepard-39': ['gepard 3.9', 'gepard', 'dinh tien hoang', 'fragata vietnamita'],
+  martadinata: ['raden eddy martadinata', 'sigma 10514', 'fragata indonesia'], 'chakri-naruebet': ['chakri naruebet', 'htms chakri naruebet', 'portaaviones tailandes'],
+  'meko-a200': ['meko a-200', 'meko a200', 'erradii', 'meko a-200an', 'fragata argelina'], taigei: ['clase taigei', 'js taigei', 'submarino japones'],
+  'kss-iii': ['kss-3', 'dosan ahn changho', 'jangbogo-iii', 'submarino surcoreano'], dolphin: ['clase dolphin', 'submarino israeli', 'dolphin 2'],
+  'submarino-ghadir': ['ghadir', 'clase ghadir', 'minisubmarino irani', 'submarino irani'],
+  'enjambre-irgc': ['lanchas rapidas', 'lanchas irgc', 'fast attack craft', 'fast boats', 'swarm boats', 'enjambre', 'zolfaghar', 'peykaap', 'lanchas del cgri'],
+  'magura-v5': ['magura', 'magura v5', 'dron naval', 'naval drone', 'usv ucraniano', 'dron marino'],
   // Aviones
   'su-57': ['su57', 'felon', 'pak fa'], 'su-35': ['su35', 'flanker-e', 'su-35s'], 'su-30': ['su30', 'su-30mki', 'su-30sm', 'flanker'],
   'mig-29': ['mig29', 'fulcrum'], 'tu-160': ['tu160', 'blackjack', 'cisne blanco', 'white swan'], 'j-20': ['j20', 'mighty dragon'],
@@ -322,6 +346,7 @@ const FAMILIAS = (): Pieza3d[][] => [
   armas(ARMAS_MISILES, 'Misiles y defensa antiaérea'),
   armas(ARMAS_BLINDADOS, 'Blindados'),
   armas(ARMAS_BUQUES, 'Buques y submarinos'),
+  armas(ARMAS_NAVALES_PAISES, 'Buques y submarinos por país'),
   armas(ARMAS_AVIONES_ORIENTE, 'Aviones de Rusia, China y Asia'),
   armas(ARMAS_AVIONES_OCCIDENTE, 'Aviones de EE. UU., Europa y aliados'),
   monumentos(MONUMENTOS_AA, 'Monumentos de Asia, Oriente Medio, África y Oceanía'),

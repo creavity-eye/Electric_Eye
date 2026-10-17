@@ -1789,9 +1789,9 @@ const topeVela = (g: THREE.Object3D, pais: string, y: number, z: number, tam: nu
 };
 
 /** Mástiles izables (periscopio, radar, comunicaciones) que asoman de la vela. */
-const mastilesVela = (g: THREE.Object3D, y: number, z: number, n: number) => {
+const mastilesVela = (g: THREE.Object3D, y: number, z: number, n: number, k = 1) => {
   const m = std('#3A3E42', 0.4, 0.45);
-  for (let i = 0; i < n; i++) fina(cilindro(g, m, 0.22 - i * 0.02, 0.18 - i * 0.02, 1.6 + (i % 2) * 1.2, 0, y - i * 1.5, z, 8));
+  for (let i = 0; i < n; i++) fina(cilindro(g, m, (0.22 - i * 0.02) * k, (0.18 - i * 0.02) * k, (1.6 + (i % 2) * 1.2) * k, 0, y - i * 1.5 * k, z, 8));
 };
 
 /** Cubierta de paseo (casing) del lomo: franja antideslizante algo más clara con escotillas. */
@@ -2490,7 +2490,7 @@ const tuoChiang = (pais: string, numero: string) => {
   // Casco superior: losa de costados inclinados que monta sobre los dos cascos, con la cubierta encima.
   const zc = 2.2;
   const alto = 3.4;
-  const pc: [number, number][] = [[2.4, 28], [7, 18.5], [7, -28.6], [6.2, -29.8], [-6.2, -29.8], [-7, -28.6], [-7, 18.5], [-2.4, 28]];
+  const pc: [number, number][] = [[3.2, 30.2], [7, 21], [7, -28.6], [6.2, -29.8], [-6.2, -29.8], [-7, -28.6], [-7, 21], [-3.2, 30.2]];
   losa(g, k.sup2, pc, alto, zc, 0.9);
   const zd = zc + alto;
   planta(g, k.cub, pc.map(([x, y]) => [x * 0.88, y * 0.95 - 0.8] as [number, number]), 0.06, zd);
@@ -2858,7 +2858,7 @@ const submarinoCfg = (pais: string, f: CfgSub) => {
     const cu = Math.min(3.6, v.largo * 0.28);
     plano(g, m, [[0, yp], [v.ancho / 2 + v.planos, yp - cu * 0.3], [v.ancho / 2 + v.planos, yp - cu * 0.95], [0, yp - cu]], 0.38, zt + v.alto * 0.62);
   }
-  mastilesVela(g, v.y - v.largo * 0.32, zt + v.alto, 4);
+  mastilesVela(g, v.y - v.largo * 0.32, zt + v.alto, R < 2.5 ? 2 : 4, Math.min(1, R / 3.2));
   lomo(g, -L * 0.3, L * 0.36, zt - 0.04, Math.min(2.6, R * 0.42));
   if (f.planosProa) {
     const yb = L / 2 - L * 0.1;
@@ -2906,10 +2906,10 @@ const submarinoCfg = (pais: string, f: CfgSub) => {
   else helice(g, -L / 2 - R * 0.12, zc, R * 0.5, f.palas ?? 7);
   if (f.numero) {
     const e = esquema(pais);
-    const largo = Math.min(v.largo * 0.45, 1.1 * f.numero.length + 0.8);
+    const largo = Math.min(v.largo * 0.4, 0.9 * f.numero.length + 0.6);
     for (const s of [-1, 1]) {
       const o = fina(panel(g, matNumero(f.numero, {...e, num: '#ECEDE8', sombra: null}), largo, (largo * 96) / (64 * Math.max(2, f.numero.length)),
-        0.01, V(s * (v.ancho / 2 + 0.03), v.y - v.largo * 0.42, zt + v.alto * 0.42), V(s, 0, 0)));
+        0.01, V(s * (v.ancho / 2 + 0.03), v.y - v.largo * 0.3, zt + v.alto * 0.3), V(s, 0, 0)));
       o.userData.sinAO = true;
     }
   }
@@ -2966,17 +2966,18 @@ const magura = (pais: string) => {
   const c = casco(g, {eslora: L, manga: 1.5, francobordo: 0.42, arrufo: 0.12, lanzamiento: 0.7, proa: 0.5, popa: 0.03, espejo: 0.95,
     llenado: 1.45, redondez: 1.0, ensanche: 0.9, franja: 0.06, calado: 0.22, borde: 0.04}, e);
   const z = c.altura(0);
-  perfil(g, k.sup, [[-2.2, 0], [1.3, 0], [1.9, 0.12], [1.2, 0.26], [-1.8, 0.26], [-2.2, 0.16]], 1.0, 0, 0, z, 0.06);
-  cilindro(g, k.oscuro, 0.07, 0.06, 0.42, 0, 1.0, z + 0.26, 8);
-  esfera(g, k.negro, 0.09, 0, 1.03, z + 0.72, 1, 1, 1, 10);
-  fina(cilindro(g, k.metal, 0.012, 0.008, 0.55, 0.12, 0.8, z + 0.26, 4));
-  cilindro(g, std('#D8DAD6', 0.5, 0.1), 0.16, 0.16, 0.04, 0, -0.7, z + 0.26, 14);
+  // Joroba de la carga: perfil bajo que se estrecha a proa (más estrecha que la cubierta, con su bisel).
+  perfil(g, k.sup, [[-2.3, 0], [0.6, 0], [1.3, 0.1], [0.8, 0.22], [-1.9, 0.22], [-2.3, 0.14]], 0.78, 0, 0, z - 0.02, 0.06);
+  cilindro(g, k.oscuro, 0.05, 0.045, 0.3, 0, 0.6, z + 0.2, 8);
+  esfera(g, k.negro, 0.07, 0, 0.62, z + 0.54, 1, 1, 1, 10);
+  fina(cilindro(g, k.metal, 0.01, 0.007, 0.45, 0.1, 0.45, z + 0.2, 4));
+  cilindro(g, std('#D8DAD6', 0.5, 0.1), 0.13, 0.13, 0.035, 0, -0.9, z + 0.2, 14);
   revolucion(g, k.negro, [[-0.25, 0.0001], [-0.24, 0.12], [0.2, 0.15], [0.21, 0.0001]], 10, 0, -L / 2 - 0.08, 0.05);
   const franja = lienzo(`franja|${pais}`, 64, 32, (cx, w, h) => dibujarEnsena(cx, pais, w, h));
   for (const s of [-1, 1]) {
     const {x, n} = c.costado(1.2, 0.3);
     fina(panel(g, mat(`franja|${pais}`, () => new THREE.MeshStandardMaterial({map: franja, roughness: 0.8, polygonOffset: true, polygonOffsetFactor: -2})),
-      0.3, 0.2, 0.005, V(s * (x + 0.01), 1.2, 0.3), V(s * n.x, n.y, n.z))).userData.sinAO = true;
+      0.2, 0.13, 0.005, V(s * (x + 0.01), 1.2, 0.3), V(s * n.x, n.y, n.z))).userData.sinAO = true;
   }
   return normalizar(g, L, {naval: true, manga: 0.75 / L, proa: 0.5, popa: -0.5, metros: [L, 1.5, 1.2]});
 };
@@ -3090,7 +3091,7 @@ export const ARMAS_NAVALES_PAISES: Record<string, Arma> = {
   // Irán
   'submarino-ghadir': {nombre: 'Clase Ghadir (minisubmarino)', tipo: 'submarino', origen: 'IRN', paises: ['IRN'], metros: [29, 2.75, 5.5],
     crear: sub('submarino-ghadir', 'IRN', ['IRN'], () => ({L: 29, R: 1.4, proa: 0.16, popa: 0.3, punta: 0.12, color: '#30353A', rep: [6, 12],
-      vela: {y: 6, largo: 4.6, ancho: 1.1, alto: 2.6, planos: 0}, planosProa: 1.1, cola: 'cruz', propulsor: 'helice', palas: 5,
+      vela: {y: 6, largo: 4.6, ancho: 1.1, alto: 2.6, planos: 0}, planosProa: 0.55, cola: 'cruz', propulsor: 'helice', palas: 5,
       metros: [29, 2.75, 5.5]}))},
   'enjambre-irgc': {nombre: 'Enjambre de lanchas rápidas del CGRI', tipo: 'buque', origen: 'IRN', paises: ['IRN'], metros: [77, 56, 4],
     crear: nueva('enjambre-irgc', 'IRN', ['IRN'], (p) => enjambre(p))},
