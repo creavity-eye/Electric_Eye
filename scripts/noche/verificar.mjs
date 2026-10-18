@@ -15,14 +15,18 @@ const pasos = [
   ['Sintaxis del chat', 'node', ['--check', 'servidor/chat.mjs']],
   ['Formatos 4K/60 y zonas seguras', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-formatos.mjs']],
   // Regla del usuario (17-10): solo fuentes de uso libre. Falla si el catálogo o las atribuciones citan licencias NC, ND, «no comercial»
-  // o «sin licencia», o series de DeepStateMap / TeleGeography (cuyos términos limitan el uso).
+  // o «sin licencia», o series de TeleGeography (cuyos términos limitan el uso). Excepción explícita (lista blanca): DeepStateMap,
+  // uso decidido por el usuario el 17-10-2026; su línea de ATRIBUCIONES debe citar «uso decidido por el usuario el 17-10-2026» y sus
+  // términos (deepstatemap.live/license-en.html). Cualquier otra fuente NC/ND sigue bloqueada.
   ['Licencias', 'node', ['--input-type=module', '-e', `
     import {readFileSync} from 'node:fs';
-    const malas = /\\b(CC[ -]?BY-)?(NC|ND)(-SA|-ND)?\\b(?![a-záéíóú])|BY-NC|BY-ND|Non-?Commercial|No-?Derivatives|[Nn][Oo] comercial|[Ss]in licencia|DeepStateMap|TeleGeography/;
+    const malas = /\\b(CC[ -]?BY-)?(NC|ND)(-SA|-ND)?\\b(?![a-záéíóú])|BY-NC|BY-ND|Non-?Commercial|No-?Derivatives|[Nn][Oo] comercial|[Ss]in licencia|TeleGeography/;
+    const listaBlanca = /DeepStateMap/;
+    const excepcionOk = /uso decidido por el usuario el 17-10-2026.*deepstatemap\\.live\\/license-en\\.html/;
     let n = 0;
     for (const f of ['public/data/tematicas/catalogo.json', 'public/ATRIBUCIONES.md']) {
       const txt = readFileSync(${JSON.stringify(raiz)} + '/' + f, 'utf8');
-      txt.split('\\n').forEach((l, i) => { const m = l.match(malas); if (m) { n++; console.log(f + ':' + (i + 1) + ' «' + m[0] + '» → ' + l.slice(0, 140)); } });
+      txt.split('\\n').forEach((l, i) => { if (listaBlanca.test(l) && !excepcionOk.test(l)) { n++; console.log(f + ':' + (i + 1) + ' DeepStateMap sin la excepción documentada → ' + l.slice(0, 140)); } const m = l.match(malas); if (m) { n++; console.log(f + ':' + (i + 1) + ' «' + m[0] + '» → ' + l.slice(0, 140)); } });
     }
     console.log(n ? n + ' líneas con licencias NC/ND, «sin licencia» o fuentes restringidas' : 'licencias libres');
     process.exit(n ? 1 : 0);`]],
