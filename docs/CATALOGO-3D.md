@@ -773,7 +773,7 @@ Rascacielos, templos y obras de ciudades de América y Oceanía; se encienden co
 | Capitolio de La Habana | `capitolio-habana` | CUB | La Habana | 230 × 150 × 92 |
 | Huaca Pucllana | `huaca-pucllana` | Perú | Lima | 220 × 166 × 25 |
 | Torre Colpatria | `torre-colpatria` | Colombia | Bogotá | 80 × 60 × 215 |
-| Torres de Parque Central | `torres-parque-central` | Venezuela | Caracas | 250 × 120 × 228 |
+| Torres de Parque Central | `torres-parque-central` | Venezuela | Caracas | 380 × 120 × 228 |
 | Gran Torre Santiago | `gran-torre-santiago` | — | Santiago | 160 × 120 × 302 |
 | MASP | `masp` | Brasil | São Paulo | 110 × 80 × 16 |
 | Edificio Copan | `edificio-copan` | Brasil | São Paulo | 190 × 94 × 116 |
