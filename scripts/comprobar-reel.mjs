@@ -14,8 +14,10 @@ import {chromium} from 'playwright-core';
 
 const PUERTO = Number(process.argv[2] ?? 5790);
 const CASOS = {iran: [6.6, 17.6, 28.6, 39.6], taiwan: [6.3, 16.8, 27.3, 37.8], 'ormuz-flota': [6, 16.4, 26.7, 36.9], 'ucrania-2026': [5, 13, 21, 31.5]};
-const servidor = spawn('npx', ['vite', 'preview', '--port', String(PUERTO), '--strictPort', '--host', '127.0.0.1'], {stdio: 'ignore'});
-const fin = (codigo) => { servidor.kill(); process.exit(codigo); };
+const servidor = spawn('npx', ['vite', 'preview', '--port', String(PUERTO), '--strictPort', '--host', '127.0.0.1'], {stdio: 'ignore', detached: true});
+// Se mata el grupo entero (npx + vite): matar solo npx dejaba vite vivo en el puerto, sirviendo un dist/ viejo en la
+// siguiente pasada (y --strictPort hacía fallar al nuevo), con lo que la comprobación esperaba hasta agotar el tiempo.
+const fin = (codigo) => { try { process.kill(-servidor.pid); } catch {} process.exit(codigo); };
 try {
   for (let i = 0; i < 60; i++) {
     const ok = await fetch(`http://127.0.0.1:${PUERTO}/render.html`).then((r) => r.ok).catch(() => false);
