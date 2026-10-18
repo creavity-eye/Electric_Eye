@@ -391,8 +391,8 @@
     "locucion": "En junio de 2025, Israel y después Estados Unidos los atacaron.",
     "camara": {
      "centro": [
-      43.5,
-      32.5
+      44.2,
+      32.4
      ],
      "zoom": [
       3.3,
@@ -476,6 +476,9 @@
      "38.4 s · titulo: El escudo, roto"
     ]
    }
+  ],
+  "notas_camara": [
+   "Reencuadre 9:16 de 1 plano(s): 31 s (zoom -0.65, 48 px)."
   ],
   "avisos": []
  },

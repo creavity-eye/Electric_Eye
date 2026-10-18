@@ -1648,7 +1648,7 @@ export const registroTapadas = new Map<string, {ciudad: string; rotulo: string; 
 /** Cajas de los rótulos de la pieza en el último cuadro (px CSS del mapa), para saber si un panel del overlay los tapa. */
 export const ultimasCajas: {cajas: [number, number, number, number][]; nombres: string[]; ancho: number} = {cajas: [], nombres: [], ancho: 1};
 /** Paneles del overlay (leyenda, título, créditos) en px CSS del mapa y el segundo en que se pintaron (overlay.ts). */
-export const panelesOverlay = new Map<string, {caja: [number, number, number, number]; t: number}>();
+export const panelesOverlay = new Map<string, {caja: [number, number, number, number]; t: number; frac?: [number, number, number, number]}>();
 /** Todas las cajas del último cuadro, también en su fundido (para apagar a tiempo los rótulos de país que pisan). */
 const todasCajas: {cajas: [number, number, number, number][]; nombres: string[]; opacidades: number[]} = {cajas: [], nombres: [], opacidades: []};
 /** Registro del render: rótulos de la pieza que quedaron bajo un panel (leyenda, título). */
@@ -1919,7 +1919,8 @@ const encajarRotulos = (map: MapLibre, p: Proyecto, t: number, textos: GeoJSON.F
   const esc = Array.isArray(ts) && ts[0] === '*' && typeof ts[1] === 'number' ? ts[1] : 1;
   const placa = map.getLayoutProperty('mm-textos', 'icon-image') != null;
   // Obstáculos: paneles del overlay pintados en este segundo (fecha, leyenda, título, cifra) y las fichas de los pins.
-  const obstaculos: Caja[] = [...panelesOverlay.values()].filter((x) => Math.abs(x.t - t) < 0.5).map((x) => x.caja);
+  const obstaculos: Caja[] = [...panelesOverlay.values()].filter((x) => Math.abs(x.t - t) < 0.5)
+    .map((x) => (x.frac ? [x.frac[0] * W, x.frac[1] * H, x.frac[2] * W, x.frac[3] * H] : x.caja));
   for (const f of pins) {
     const q = f.properties as {estilo?: string; op?: number; tam?: number};
     if ((q.op ?? 1) < 0.3) continue;
@@ -1929,6 +1930,15 @@ const encajarRotulos = (map: MapLibre, p: Proyecto, t: number, textos: GeoJSON.F
     const k = Math.min(1.6, Math.max(0.6, q.tam ?? 1)) * (H / 540);
     if (q.estilo === 'ficha' || q.estilo === 'modelo') obstaculos.push([s.x - 9 * k, s.y - 22 * k, s.x + 9 * k, s.y + 2 * k]);
     else obstaculos.push([s.x - 5 * k, s.y - 5 * k, s.x + 5 * k, s.y + 5 * k]);
+  }
+  // Y las dianas (zonas «objetivo»): un rótulo encima tapaba justo lo que nombra (Natanz, Fordo e Isfahán en el reel de Irán).
+  for (const e of p.elementos) {
+    if (e.tipo !== 'zona' || e.oculto || e.estilo !== 'objetivo' || t < e.desde || (e.hasta != null && t >= e.hasta)) continue;
+    const c = map.project(e.en as [number, number]);
+    if (!Number.isFinite(c.x) || c.x < -40 || c.x > W + 40 || c.y < -40 || c.y > H + 40) continue;
+    const b = map.project([e.en[0], e.en[1] + e.radioKm / 111.32]);
+    const r = Math.max(6, Math.hypot(b.x - c.x, b.y - c.y));
+    obstaculos.push([c.x - r, c.y - r, c.x + r, c.y + r]);
   }
   type R = {f: GeoJSON.Feature; ancla: {x: number; y: number}; w: number; h: number; x: number; y: number};
   const puestos: R[] = [];
@@ -1972,7 +1982,10 @@ const encajarRotulos = (map: MapLibre, p: Proyecto, t: number, textos: GeoJSON.F
     const [padX, padY] = conPlaca ? [11, 9] : [4, 4];
     const esp = q.espaciado ?? 0;
     // Cuerpo pedido (el de la capa: esc × máx(tamaño, 16)) y, en móvil, nunca por debajo del mínimo legible.
-    const pedido = Math.max(esc * Math.max(q.tamano ?? 16, 16), minimo);
+    // En móvil (9:16, 4:5, 1:1) el cuerpo es el 75 % del pedido (pensado para el cuadro ancho de 16:9: a 18 px salía
+    // de 64 px en 1080×1920 y tapaba medio plano), sin el suelo de 16 px de la capa y nunca bajo el mínimo legible.
+    const movil = esFormatoMovil(W, H);
+    const pedido = movil ? Math.max(esc * (q.tamano ?? 16) * 0.75, minimo) : Math.max(esc * Math.max(q.tamano ?? 16, 16), minimo);
     // Ancho útil de una línea: la zona útil (o las 14 em de la capa, como hasta ahora en horizontal).
     const util = zx1 - zx0 - 2 * padX;
     let tam = pedido;

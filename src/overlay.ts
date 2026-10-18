@@ -301,9 +301,13 @@ export const cargarFuentes = () => {
 
 /** Lo que el overlay puede pedir al mapa: cuántos datos hay en una caja (fracciones 0–1 del cuadro) y una memoria. */
 /** Anota los rótulos de la pieza que caen bajo un panel del overlay (caja en px del lienzo de salida). */
+/** Alto del lienzo que se está pintando (pintarOverlay): para pasar las cajas de los paneles a fracciones. */
+let altoLienzo = 1;
 const rotulosBajo = (w: number, caja: [number, number, number, number], panel: string, t: number) => {
   const k = w / ultimasCajas.ancho;
-  panelesOverlay.set(panel, {caja: caja.map((v) => v / k) as [number, number, number, number], t});
+  // `frac`: la caja en fracciones del cuadro (no depende de que el mapa haya medido su ancho; capas.ts, encajarRotulos).
+  panelesOverlay.set(panel, {caja: caja.map((v) => v / k) as [number, number, number, number], t,
+    frac: [caja[0] / w, caja[1] / altoLienzo, caja[2] / w, caja[3] / altoLienzo]});
   ultimasCajas.cajas.forEach((b, i) => {
     const [x0, y0, x1, y1] = b.map((v) => v * k);
     // Más de un tercio del rótulo bajo el panel: ya no se lee.
@@ -330,6 +334,7 @@ export const pintarOverlay = (ctx: CanvasRenderingContext2D, w: number, h: numbe
   // Épocas: los créditos de fronteras históricas y frentes que la pieza usa van a la línea de fuente.
   p = conCreditosEpocas(p);
   const pal = paletaDe(p.estilo, p.preset);
+  altoLienzo = h;
   const u = Math.min(w, h) / 1080; // unidad relativa: escala con el lado corto (vale para 16:9 y 9:16)
   const vertical = h > w;
   // En vertical, la interfaz de Reels/TikTok tapa ~14 % arriba y ~22 % abajo: se respeta esa zona.

@@ -924,7 +924,7 @@ export const pintarEpocas = (ctx: CanvasRenderingContext2D, w: number, h: number
       const xs = [x0, w - margen.derecha * u - ancho];
       for (let k = 0; ; k++) {
         const y = base - alto - k * (alto + 12 * u);
-        if (y < h * 0.42) break;
+        if (y < h * 0.55) break; // no sube al centro del cuadro: ahí va lo que se cuenta (los rótulos se apartan de ella)
         for (const x of xs) huecos.push([x, y]);
       }
       let mejor = Infinity;

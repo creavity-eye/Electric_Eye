@@ -13,6 +13,7 @@ import {fileURLToPath} from 'node:url';
 import {BANDOS, CAMARA, avisosCamara, colorDe, hileraDeFichas, montarPlanos, planosDe, vistaAprox} from '../../servidor/direccion.mjs';
 import {avisoPais, exigirModelo} from '../../servidor/catalogo3d.mjs';
 import {ESCENARIOS} from './escenarios.mjs';
+import {reencuadrar} from '../../servidor/reencuadre.mjs';
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const SALIDA = join(RAIZ, 'public', 'escenarios');
@@ -27,6 +28,7 @@ for (const f of leer('public', 'data', 'paises-50m.geojson').features) {
   if (iso && f.geometry) POLIS.set(iso, f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates);
 }
 const NOMBRES = new Map(leer('public', 'data', 'paises-etiquetas.geojson').features.map((f) => [f.properties.iso, f.properties.nombre]));
+const PUNTO_PAIS = new Map(leer('public', 'data', 'paises-etiquetas.geojson').features.map((f) => [f.properties.iso, f.geometry.coordinates]));
 const CATALOGO = leer('public', 'data', 'tematicas', 'catalogo.json');
 const HISTORICO = leer('public', 'data', 'historico', 'indice.json');
 const ANIOS = HISTORICO.anios;
@@ -369,6 +371,19 @@ for (const esc of ESCENARIOS) {
     for (let s = 0; s < duracion; s += 0.5) {
       const n = unidades.filter((u) => u.desde <= s && (u.hasta == null || u.hasta > s)).length;
       if (n > 6) { avisos.push(`Más de 6 unidades 3D a la vez en ${s} s (${n}).`); break; }
+    }
+    // 9:16: los planos cuyo foco (lo que el 16:9 enseña: pins, zonas, textos, rutas, nombres de los países resaltados) no
+    // cabe en la zona útil del vertical se reencuadran (servidor/reencuadre.mjs, el mismo motor que cambiar_formato);
+    // los que ya caben se quedan como están (con su rumbo y zoom de vertical). Encargo del 18-10.
+    if (vertical && proyectos['16x9']) {
+      const r = reencuadrar(proyectos['16x9'], ancho, alto, {base: camara, soloSiHaceFalta: true, lugarPais: (iso) => PUNTO_PAIS.get(iso)});
+      const cambiados = r.planos.filter((x) => x.dz || x.movido);
+      if (cambiados.length) {
+        p.camara = r.camara;
+        m.notas.push(`Reencuadre 9:16 de ${cambiados.length} plano(s): ${cambiados.map((x) => `${x.t0} s (zoom ${x.dz}, ${x.movido} px)`).join(', ')}.`);
+        avisosCam.splice(0, avisosCam.length, ...avisosCamara(p.camara, {...ctx, exentos: m.exentos}));
+      }
+      for (const x of r.planos.filter((q) => !q.cabe)) avisos.push(`9:16: el foco del plano de ${x.t0} s no cabe en la zona útil ni abriendo ${-x.dz} niveles.`);
     }
     avisos.push(...avisosCam.map((a) => `Cámara: ${a}`));
     if (avisosCam.length) errores++;

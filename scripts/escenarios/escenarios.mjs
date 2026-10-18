@@ -236,7 +236,7 @@ export const ESCENARIOS = [
       {tipo: 'deriva', dur: 6, centro: [124, 22], zoom: 4.3, rumbo: 15, direccion: 200, cuenta: 'La primera cadena de islas: Japón, Taiwán, Filipinas.',
         locucion: 'Japón, Taiwán y Filipinas forman la primera cadena de islas.', v: {centro: [123, 21]}},
       {tipo: 'establecer', dur: 6, centro: [136, 23], zoom: 3.6, rumbo: -20, cuenta: 'Las bases de EE. UU. que la sostienen y la VII Flota.',
-        locucion: 'Y detrás, las bases de Estados Unidos: Japón, Corea, Okinawa, Guam. Y la Séptima Flota.', v: {centro: [133, 25], zoom: 3.1}},
+        locucion: 'Y detrás, las bases de Estados Unidos: Japón, Corea, Okinawa, Guam. Y la Séptima Flota.', v: {centro: [133, 26], zoom: 2.9}},  // 9:16: con [133, 25] a 3,1 la ficha de Yokosuka caía bajo los botones de la app
       {tipo: 'orbita', dur: 6, centro: [114, 11], zoom: 5.0, rumbo: 10, velocidad: -0.7, cuenta: 'Mar de China Meridional: las islas artificiales de las Spratly.',
         locucion: 'En el mar de China Meridional, Pekín construyó islas con pistas y puertos.'},
       {tipo: 'acercar', dur: 6, centro: [100.8, 3.0], zoom: 5.8, hasta_centro: [101.4, 2.7], zoom_final: 6.1, rumbo: -15,
@@ -317,7 +317,7 @@ export const ESCENARIOS = [
       {tipo: 'acercar', dur: 6, centro: [51.4, 33.8], zoom: 5.9, hasta_centro: [51.3, 33.9], zoom_final: 6.2, rumbo: 10,
         cuenta: 'El programa nuclear: Natanz, Fordo, Isfahán.', locucion: 'Su programa nuclear se esconde bajo montañas: Natanz, Fordo, Isfahán.'},
       {tipo: 'establecer', dur: 6, centro: [43.5, 32.5], zoom: 4.5, rumbo: -15, cuenta: 'Junio de 2025: la guerra de los doce días.',
-        locucion: 'En junio de 2025, Israel y después Estados Unidos los atacaron.', v: {centro: [43.5, 32.5], zoom: 3.3}},  // 9:16: Israel y las dianas a la vez
+        locucion: 'En junio de 2025, Israel y después Estados Unidos los atacaron.', v: {centro: [44.2, 32.4], zoom: 3.3}},  // 9:16: Israel y las dianas a la vez (más al este: con 43,5 las dianas caían bajo los botones de la app)
       // 16:9: algo más al oeste (antes 54,0° E): «V Flota (Baréin)» salía cortado por la izquierda.
       {tipo: 'deriva', dur: 6, centro: [53.3, 24.9], zoom: 5.2, rumbo: 20, cuenta: 'Bases de EE. UU. en el Golfo y su flota, al alcance de Irán.',
         locucion: 'Irán respondió contra la base estadounidense de Al Udeid, en Catar.', v: {centro: [52.4, 25.2]}},
