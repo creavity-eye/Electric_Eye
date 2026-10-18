@@ -347,11 +347,12 @@ export const ESCENARIOS = [
       {tipo: 'zona', en: [50.99, 34.88], estilo: 'objetivo', radioKm: 30, desde: 20.0, hasta: 31},
       {tipo: 'zona', en: [51.77, 32.62], estilo: 'objetivo', radioKm: 30, desde: 20.4, hasta: 31},
       // 9:16: Natanz caía en la banda de botones e Isfahán bajo la leyenda y el motor los quitaba (no se leían nunca):
-      // Natanz, encima y a la derecha de su diana; Isfahán, justo debajo de la suya (reel 18-10: a la izquierda quedaba
-      // pegado a la diana de Natanz).
-      {tipo: 'texto', en: [52.6, 33.95], texto: 'Natanz', tamano: 18, desde: 19.8, hasta: 24.2, v: {tamano: 12, en: [52.24, 33.82]}},
+      // Reel (18-10, centro óptico en y = 760): Natanz, arriba a la derecha de su diana; Isfahán, abajo a la izquierda de la
+      // suya, lejos de Natanz (encima quedaba pegado a la diana de Natanz; a la derecha caía en la banda de botones y el motor
+      // de rótulos lo descartaba). Comprobado con las cajas del motor (window.eeTextosReel) a 21, 23,5 y 24,5 s.
+      {tipo: 'texto', en: [52.6, 33.95], texto: 'Natanz', tamano: 18, desde: 19.8, hasta: 24.2, v: {tamano: 12, en: [52.37, 34.39]}},
       {tipo: 'texto', en: [50.2, 35.25], texto: 'Fordo', tamano: 18, desde: 20.2, hasta: 24.6, v: {tamano: 12}},
-      {tipo: 'texto', en: [52.7, 32.4], texto: 'Isfahán', tamano: 18, desde: 20.6, hasta: 25, v: {tamano: 12, en: [51.77, 32.28]}},
+      {tipo: 'texto', en: [52.7, 32.4], texto: 'Isfahán', tamano: 18, desde: 20.6, hasta: 25, v: {tamano: 12, en: [51.04, 32.11]}},
       {tipo: 'pais', pais: 'ISR', color: 'occidente_aliado', bando: 'Israel, EE. UU. y bases del Golfo', desde: 25.4},
       // Los ataques salen del norte de Israel (base de Ramat David, aprox.): desde el centro del país tachaban el nombre ISRAEL.
       {tipo: 'ruta', puntos: [[35.18, 32.66], [51.73, 33.72]], color: 'occidente_aliado', discontinua: true, forma: 'arco', trazo: 2.4, movil: 'avion', desde: 26.0, hasta: 31},

@@ -5,7 +5,8 @@
 // sujeto está centrado.
 //
 // Uso (con un servidor del editor en marcha, p. ej. `npx vite --port 5833`):
-//   BASE=http://127.0.0.1:5833 node scripts/revisar-reel-camara.mjs [--modo=editor|render|ambos] [--salida=dir] [iran taiwan …]
+//   BASE=http://127.0.0.1:5833 node scripts/revisar-reel-camara.mjs [--modo=editor|render|ambos] [--salida=dir] [--faltan] [iran …]
+// --faltan: solo las hojas que aún no existen (para seguir tras un corte).
 // Sin escenarios, todos los de public/escenarios/indice.json. Las hojas salen en .tmp/reel-camara/ (o --salida).
 import {existsSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {dirname, join} from 'node:path';
@@ -85,6 +86,7 @@ if (modo === 'render' || modo === 'ambos') {
   await pag.goto(`${BASE}/render.html`, {waitUntil: 'load'});
   await pag.waitForFunction(() => typeof window.eeFoto === 'function', null, {timeout: 180000});
   for (const e of lista) {
+    if (args.includes('--faltan') && existsSync(join(salida, `${e.id}-render.jpg`))) continue;
     const p0 = JSON.parse(readFileSync(join(RAIZ, 'public', e.proyectos.v), 'utf8'));
     const p = {...p0, ancho: 540, alto: 960};
     const fotos = [];
@@ -105,6 +107,7 @@ if (modo === 'editor' || modo === 'ambos') {
   await pag.waitForFunction(() => typeof window.eeEditor === 'object', null, {timeout: 180000});
   await pag.click('[data-vista="editor"]');
   for (const e of lista) {
+    if (args.includes('--faltan') && existsSync(join(salida, `${e.id}-editor.jpg`))) continue;
     const p = JSON.parse(readFileSync(join(RAIZ, 'public', e.proyectos.v), 'utf8'));
     await pag.evaluate((p) => window.eeEditor.abrir(p), p);
     await pag.waitForTimeout(3000);
