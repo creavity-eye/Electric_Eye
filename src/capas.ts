@@ -17,6 +17,7 @@ import {type Ataque3d, fijarAtaques} from './capa-ataques';
 import {aplicarTematicas, olvidarTematicas} from './tematicas';
 import {cajaCifra, MARGEN_VERTICAL} from './overlay';
 import {esFormatoMovil, LETRA_MOVIL} from './formatos';
+import {anotarTexto, esReel, LETRA_REEL, MAX_TEXTOS_MAPA, REJILLA, rotulosFotograma} from './reel';
 import {aniosEpoca, aplicarEpocas, conCreditosEpocas, contornoEntidadEpoca, factorModerno, luminanciaHex, ocultarVariantesEpoca, rotulosEpocaVisibles} from './epocas';
 import type {ElemCapa, ElemCifra, ElemPin, ElemZona, Elemento, LonLat, Proyecto} from './proyecto';
 
@@ -1898,6 +1899,11 @@ const partirLineas = (texto: string, tam: number, espaciado: number, max: number
 };
 /** Zona útil para rótulos (px CSS del mapa): el cuadro con un margen y, en vertical, la zona segura de la app. */
 export const zonaUtilRotulos = (W: number, H: number): Caja => {
+  if (esReel(W, H)) {
+    // Reel: franja B dentro de la caja segura (docs/REELS-ESPECIFICACION.md §2 y §5).
+    const u = W / 1080;
+    return [REJILLA.caja.x0 * u, REJILLA.mapa.y0 * u, REJILLA.caja.x1 * u, REJILLA.mapa.y1 * u];
+  }
   if (H > W) {
     const u = W / 1080;
     return [Math.max(MARGEN_VERTICAL.izquierda, 24) * u, MARGEN_VERTICAL.arriba * u, W - MARGEN_VERTICAL.derecha * u, H - MARGEN_VERTICAL.abajo * u];
@@ -1913,6 +1919,12 @@ const encajarRotulos = (map: MapLibre, p: Proyecto, t: number, textos: GeoJSON.F
   if (!W || !H) return;
   const zona = zonaUtilRotulos(W, H);
   const [zx0, zy0, zx1, zy1] = zona;
+  // Reel: cuerpo 44 px (mínimo 40), separación 24 px entre cajas, desplazamiento máximo 120 px desde el punto, banda de
+  // botones (x > 888 a partir de y 840) prohibida y como mucho MAX_TEXTOS_MAPA textos; lo que no cabe se descarta.
+  const reel = esReel(W, H);
+  const uR = W / 1080;
+  rotulosFotograma.length = 0;
+  let nTextos = 0;
   const minimo = cuerpoMinimoRotulo(W, H);
   const ts = map.getLayoutProperty('mm-textos', 'text-size') as unknown;
   // Escala de la tipografía elegida (estilos.ts, capasTextoProyecto): ['*', esc, …] o, sin escala, ['max', …].
@@ -1942,7 +1954,7 @@ const encajarRotulos = (map: MapLibre, p: Proyecto, t: number, textos: GeoJSON.F
   }
   type R = {f: GeoJSON.Feature; ancla: {x: number; y: number}; w: number; h: number; x: number; y: number};
   const puestos: R[] = [];
-  const choca = (a: Caja, b: Caja, m = 3) => a[0] < b[2] + m && a[2] + m > b[0] && a[1] < b[3] + m && a[3] + m > b[1];
+  const choca = (a: Caja, b: Caja, m = reel ? 24 * uR : 3) => a[0] < b[2] + m && a[2] + m > b[0] && a[1] < b[3] + m && a[3] + m > b[1];
   const cajaDe = (x: number, y: number, w: number, h: number): Caja => [x - w / 2, y - h / 2, x + w / 2, y + h / 2];
   const meter = (x: number, y: number, w: number, h: number) => [
     w >= zx1 - zx0 ? (zx0 + zx1) / 2 : Math.min(zx1 - w / 2, Math.max(zx0 + w / 2, x)),
@@ -1969,8 +1981,14 @@ const encajarRotulos = (map: MapLibre, p: Proyecto, t: number, textos: GeoJSON.F
     const arriba = q.estilo !== 'modelo'; // ancla 'bottom': la caja queda encima del punto desplazado
     const cy = s.y + base[1] * tam + (arriba ? -h / 2 : h / 2);
     const [x, y] = meter(s.x, cy, w, h);
+    if (reel && (nTextos >= MAX_TEXTOS_MAPA || puestos.some((o) => choca(cajaDe(x, y, w, h), cajaDe(o.x, o.y, o.w, o.h))))) {
+      q.op = 0;
+      continue;
+    }
     if (Math.abs(x - s.x) > 0.5 || Math.abs(y - cy) > 0.5) q.offset = [+(base[0] + (x - s.x) / tam).toFixed(3), +(base[1] + (y - cy) / tam).toFixed(3)];
     puestos.push({f, ancla: s, w, h, x, y});
+    nTextos++;
+    if (reel) anotarTexto({tipo: 'cartela', texto: q.texto, caja: cajaDe(x, y, w, h), px: tam / uR}, W, rotulosFotograma);
   }
   for (const f of textos) {
     const q = f.properties as {texto?: string; tamano?: number; op?: number; chip?: number; espaciado?: number; sinPlaca?: number;
@@ -1985,7 +2003,8 @@ const encajarRotulos = (map: MapLibre, p: Proyecto, t: number, textos: GeoJSON.F
     // En móvil (9:16, 4:5, 1:1) el cuerpo es el 75 % del pedido (pensado para el cuadro ancho de 16:9: a 18 px salía
     // de 64 px en 1080×1920 y tapaba medio plano), sin el suelo de 16 px de la capa y nunca bajo el mínimo legible.
     const movil = esFormatoMovil(W, H);
-    const pedido = movil ? Math.max(esc * (q.tamano ?? 16) * 0.75, minimo) : Math.max(esc * Math.max(q.tamano ?? 16, 16), minimo);
+    const pedido = reel ? LETRA_REEL.rotulo * uR
+      : movil ? Math.max(esc * (q.tamano ?? 16) * 0.75, minimo) : Math.max(esc * Math.max(q.tamano ?? 16, 16), minimo);
     // Ancho útil de una línea: la zona útil (o las 14 em de la capa, como hasta ahora en horizontal).
     const util = zx1 - zx0 - 2 * padX;
     let tam = pedido;
@@ -1995,6 +2014,11 @@ const encajarRotulos = (map: MapLibre, p: Proyecto, t: number, textos: GeoJSON.F
     while ((lineas.length > 2 || ancho(lineas, tam) > util) && tam > minimo) {
       tam = Math.max(minimo, tam - 0.5);
       lineas = partirLineas(q.texto, tam, esp, Math.min(util, 14 * tam));
+    }
+    // Reel: si ni al mínimo cabe en 2 líneas dentro de la zona, se descarta (nunca se corta ni se encoge más).
+    if (reel && (nTextos >= MAX_TEXTOS_MAPA || lineas.length > 2 || ancho(lineas, tam) > util)) {
+      q.op = 0;
+      continue;
     }
     q.texto = lineas.join('\n');
     q.maxAncho = 200; // ya partido aquí: que MapLibre no vuelva a partirlo a su manera
@@ -2008,7 +2032,8 @@ const encajarRotulos = (map: MapLibre, p: Proyecto, t: number, textos: GeoJSON.F
     let [x, y] = meter(ancla.x, ancla.y, w, h);
     // Si pisa un rótulo ya puesto o un obstáculo, se prueba al lado libre más cercano (arriba, abajo, izquierda,
     // derecha de lo que pisa), dentro de la zona útil; gana el que menos se aleja de su punto.
-    const ocupado = (c: Caja) => puestos.some((o) => choca(c, cajaDe(o.x, o.y, o.w, o.h))) || obstaculos.some((o) => choca(c, o));
+    const enBotones = (c: Caja) => reel && c[2] > REJILLA.botones.x0 * uR && c[3] > REJILLA.botones.y0 * uR;
+    const ocupado = (c: Caja) => enBotones(c) || puestos.some((o) => choca(c, cajaDe(o.x, o.y, o.w, o.h))) || obstaculos.some((o) => choca(c, o));
     if (ocupado(cajaDe(x, y, w, h))) {
       const cands: [number, number][] = [];
       for (const o of [...puestos.map((r) => cajaDe(r.x, r.y, r.w, r.h)), ...obstaculos]) {
@@ -2021,11 +2046,19 @@ const encajarRotulos = (map: MapLibre, p: Proyecto, t: number, textos: GeoJSON.F
         const [mx, my] = meter(cx, cy, w, h);
         if (ocupado(cajaDe(mx, my, w, h))) continue;
         const d = Math.hypot(mx - ancla.x, my - ancla.y);
+        if (reel && d > 120 * uR + Math.hypot(w, h) / 2) continue;
         if (d < dMejor) [mejor, dMejor] = [[mx, my], d];
       }
       if (mejor) [x, y] = mejor;
     }
+    // Reel: si sigue pisando algo (o la banda de botones), fuera: nunca dos textos solapados.
+    if (reel && ocupado(cajaDe(x, y, w, h))) {
+      q.op = 0;
+      continue;
+    }
     puestos.push({f, ancla, w, h, x, y});
+    nTextos++;
+    if (reel) anotarTexto({tipo: 'rotulo', texto: q.texto, caja: cajaDe(x, y, w, h), px: tam / uR}, W, rotulosFotograma);
     // Movido: el punto pasa a donde va el rótulo y, si se ha separado de su sitio, una línea guía hasta el borde de la caja.
     if (Math.hypot(x - ancla.x, y - ancla.y) > 0.5) {
       const l = map.unproject([x, y]);

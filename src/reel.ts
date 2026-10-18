@@ -41,7 +41,13 @@ export type EntradaReel = {texto: string; color: string; op: number; tipo?: 'caj
  */
 export type CajaTexto = {tipo: 'fecha' | 'titulo' | 'leyenda' | 'fuente' | 'rotulo' | 'cartela'; texto: string; caja: [number, number, number, number]; px: number; recortado?: boolean};
 export const textosFotograma: CajaTexto[] = [];
-export const anotarTexto = (c: CajaTexto) => { textosFotograma.push(c); };
+/** Rótulos del mapa colocados en el último fotograma (capas.ts, encajarRotulos), ya en px de 1080 de ancho. */
+export const rotulosFotograma: CajaTexto[] = [];
+/** Anota una caja pintada en un lienzo de ancho w: se guarda en px de un cuadro de 1080 de ancho. */
+export const anotarTexto = (c: CajaTexto, w: number, lista = textosFotograma) => {
+  const k = 1080 / w;
+  lista.push({...c, caja: c.caja.map((v) => +(v * k).toFixed(1)) as CajaTexto['caja']});
+};
 
 const INTER = '"Inter", "Helvetica Neue", Arial, sans-serif';
 
@@ -55,30 +61,32 @@ export const pintarLeyendaReel = (ctx: CanvasRenderingContext2D, w: number, entr
   if (!vistas.length || op <= 0) return;
   const s = w / 1080;
   const [x0, y0, x1, y1] = cajaLeyendaReel(w);
-  const pad = 20 * s;
   const muestra = 36 * s;
   const sep = 14 * s;
   ctx.save();
   ctx.letterSpacing = `${1 * s}px`;
-  // Cuántas filas y columnas: con 1 o 2 entradas, una por fila; con 3, dos columnas (2 + 1).
-  const altoUtil = y1 - y0 - pad * 2;
-  const anchoUtil = x1 - x0 - pad * 2;
   const lista = vistas.slice(0, 3);
-  const columnas = lista.length > 2 ? 2 : 1;
-  const filas = Math.ceil(lista.length / columnas);
-  const anchoCol = (anchoUtil - (columnas - 1) * sep * 2) / columnas;
-  const anchoTexto = anchoCol - muestra - sep;
-  // Letra: 36 px, o 34 si alguna no cabe; la que siga sin caber se descarta.
-  let tam: number = LETRA_REEL.leyenda;
   const mide = (tx: string, t: number) => { ctx.font = `600 ${Math.round(t * s)}px ${INTER}`; return ctx.measureText(tx).width; };
-  if (lista.some((e) => mide(e.texto, tam) > anchoTexto)) tam = LETRA_REEL.leyendaMin;
-  const caben = lista.filter((e) => mide(e.texto, tam) <= anchoTexto);
+  // Disposición: 1 o 2 entradas, una por fila (36 px). Con 3, dos columnas si caben; si no, tres filas a 34 px con
+  // menos relleno. Una entrada que ni así cabe entera se descarta (nunca se corta).
+  const prueba = (columnas: number, pad: number, tam: number) => {
+    const anchoCol = (x1 - x0 - pad * 2 - (columnas - 1) * sep * 2) / columnas;
+    return {columnas, pad, tam, anchoCol, caben: lista.filter((e) => mide(e.texto, tam) <= anchoCol - muestra - sep)};
+  };
+  const opciones = lista.length <= 2
+    ? [prueba(1, 20 * s, LETRA_REEL.leyenda), prueba(1, 20 * s, LETRA_REEL.leyendaMin)]
+    : [prueba(2, 20 * s, LETRA_REEL.leyenda), prueba(2, 20 * s, LETRA_REEL.leyendaMin), prueba(1, 14 * s, LETRA_REEL.leyendaMin)];
+  const elegida = opciones.find((o) => o.caben.length === lista.length) ?? opciones[opciones.length - 1];
+  const {columnas, pad, tam, anchoCol, caben} = elegida;
+  if (!caben.length) { ctx.restore(); return; }
+  const filas = Math.ceil(caben.length / columnas);
+  const altoUtil = y1 - y0 - pad * 2;
   ctx.globalAlpha = op;
   ctx.fillStyle = 'rgba(0,0,0,0.6)';
   ctx.beginPath();
   ctx.roundRect(x0, y0, x1 - x0, y1 - y0, 16 * s);
   ctx.fill();
-  anotarTexto({tipo: 'leyenda', texto: caben.map((e) => e.texto).join(' | '), caja: [x0, y0, x1, y1], px: tam});
+  anotarTexto({tipo: 'leyenda', texto: caben.map((e) => e.texto).join(' | '), caja: [x0, y0, x1, y1], px: tam}, w);
   const altoFila = altoUtil / Math.max(1, filas);
   ctx.font = `600 ${Math.round(tam * s)}px ${INTER}`;
   ctx.textBaseline = 'middle';
@@ -100,4 +108,4 @@ export const pintarLeyendaReel = (ctx: CanvasRenderingContext2D, w: number, entr
 };
 
 // Para la comprobación automática (scripts/comprobar-reel.mjs): las cajas de texto del último fotograma pintado.
-(globalThis as unknown as {eeTextosReel?: () => CajaTexto[]}).eeTextosReel = () => textosFotograma.map((x) => ({...x}));
+(globalThis as unknown as {eeTextosReel?: () => CajaTexto[]}).eeTextosReel = () => [...textosFotograma, ...rotulosFotograma].map((x) => ({...x}));

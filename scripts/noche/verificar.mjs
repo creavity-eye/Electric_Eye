@@ -16,6 +16,9 @@ const pasos = [
   ['Sintaxis del chat', 'node', ['--check', 'servidor/chat.mjs']],
   // Mar y áreas sin caras planas: la triangulación de MapLibre (geojson-vt + earcut) cuadra en todas las teselas z0–z5.
   ['Teselas del mar y de las áreas', 'node', ['--max-old-space-size=4000', 'scripts/comprobar-teselas.mjs']],
+  // Modo reel (docs/REELS-ESPECIFICACION.md §8): fotogramas reales de 4 reels; falla si hay texto fuera de la caja segura,
+  // cortado o solapado, más de 4 textos de mapa o si la leyenda no está fija en su hueco. Necesita el build de arriba.
+  ['Modo reel: textos y leyenda fija', 'node', ['scripts/comprobar-reel.mjs', '5791']],
   ['Formatos 4K/60 y zonas seguras', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-formatos.mjs']],
   // Regla del usuario (17-10): solo fuentes de uso libre. Falla si el catálogo o las atribuciones citan licencias NC, ND, «no comercial»
   // o «sin licencia», o series de TeleGeography (cuyos términos limitan el uso). Excepción explícita (lista blanca): DeepStateMap,
