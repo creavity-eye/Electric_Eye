@@ -38,6 +38,8 @@ Orden = prioridad. `qa-catalogo` siempre la última.
 | `frente-ucrania` | Frente de Ucrania: recuperar (DeepStateMap, decisión del usuario) y búsqueda exhaustiva de fuente libre | ✅ | | 752c477 + excepción aprobada por el usuario el 18-10 (DeepStateMap 17-10-2026; serie oficial libre de contraste; 23 fuentes documentadas) |
 | `monumentos-faltan` | Manila, Jartum, Dakar y Miami + revisar piezas con extruirG | ✅ | | eb86e74 (Rizal, Corinthia, Renacimiento Africano, Freedom Tower: 100/100 ciudades) |
 | `reel-camara` | Reglas de cámara del modo reel (§7 de REELS-ESPECIFICACION: sujeto centrado, un movimiento por plano) y revisión de los 18 escenarios 9:16 + miniaturas | ⏳ | | tras la renovación semanal |
+| `reel-maestro` | Fase 1: reel narrativo de 90 s perfecto (cinematografía, tiempos de lectura, plantilla, juez de calidad) | ⏳ | | tras la renovación (equipo de agentes) |
+| `pendientes-3d` | Todo lo pendiente en 3D + barrido de lo que falte | ⏳ | | tras la renovación |
 | `qa-catalogo-2` | Repetir la prueba final del catálogo + README con lo nuevo | ✅ | | c4f746f (547 piezas ok, 0 pendientes; escenarios 16:9 y 9:16, plantillas, Brasil, rutas, bases verificados; leyenda sin duplicados) |
 
 
