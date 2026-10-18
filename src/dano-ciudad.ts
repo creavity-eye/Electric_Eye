@@ -16,6 +16,11 @@ export type Golpe = {
   radio: number;
   /** Altura del impacto sobre el suelo, en metros. */
   alto: number;
+  /**
+   * Cota del suelo bajo el edificio (m, con la exageración del relieve 3D; 0 sin relieve): la planta del edificio está ahí
+   * (src/ciudad-edificios3d.ts la sube al terreno), así que el hueco va a suelo + alto.
+   */
+  suelo: number;
   /** Hacia dónde sopla el viento que arrastra el humo, en radianes desde el norte (0 = norte, π/2 = este). */
   viento: number;
   /** Semilla de las irregularidades del hueco y del hollín. */

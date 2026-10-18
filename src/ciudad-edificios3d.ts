@@ -1143,7 +1143,7 @@ class CapaEdificios implements CustomLayerInterface {
     }).sort((a, b) => a.d - b.d).slice(0, MAX_GOLPES);
     pos.forEach(({g, x, y}, i) => {
       const edad = t - g.t0;
-      A[i].set(x, y, g.alto, g.radio);
+      A[i].set(x, y, g.suelo + g.alto, g.radio);
       B[i].set(edad, g.semilla * 97.3, fuegoDe(edad), 0);
     });
   }
