@@ -90,9 +90,9 @@
    "t": 12,
    "centro": [
     133,
-    25
+    26
    ],
-   "zoom": 3.1,
+   "zoom": 2.9,
    "rumbo": -20,
    "inclinacion": 62,
    "curva": "lineal",
@@ -104,9 +104,9 @@
    "t": 17.99,
    "centro": [
     133,
-    25
+    26
    ],
-   "zoom": 3.37,
+   "zoom": 3.17,
    "rumbo": -24.49,
    "inclinacion": 62,
    "curva": "lineal",
