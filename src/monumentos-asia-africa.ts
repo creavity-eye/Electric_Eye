@@ -159,8 +159,50 @@ export const esferaG = (r: number, ws = 24, hs = 16, tMax = Math.PI) =>
 export const tornoG = (clave: string, perfil: P2[], lados = 32) => memo(`to${clave}|${lados}`, () =>
   new THREE.LatheGeometry(perfil.map(([r, z]) => new THREE.Vector2(Math.max(r, 1e-4), z)), lados).rotateX(Math.PI / 2));
 
+/** Firma corta de los parámetros de una extrusión: la clave de la memoria la lleva (dos piezas con la misma clave y otro perfil no se pisan). */
+const firmaExtrusion = (puntos: P2[], fondo: number, bisel: number, agujeros: P2[][]) => {
+  const s = JSON.stringify([puntos, fondo, bisel, agujeros]);
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+  return (h >>> 0).toString(36);
+};
+/** Claves de extrusión pedidas con perfiles distintos (antes compartían geometría por error): clave → firmas. */
+export const CLAVES_EXTRUSION = new Map<string, Set<string>>();
+
+/**
+ * Revisión de todas las extrusiones construidas (scripts/monumentos-mas/extrusiones.mjs): volumen con signo (> 0 si las caras
+ * miran hacia fuera), fracción de triángulos cuya normal guardada contradice su orden de vértices, y claves repetidas.
+ */
+export const revisarExtrusiones = () => {
+  const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), n = new THREE.Vector3(), m = new THREE.Vector3();
+  const piezas = [...geos.entries()].filter(([k]) => k.startsWith('ex')).map(([k, g]) => {
+    const p = g.attributes.position, no = g.attributes.normal;
+    let vol = 0, malas = 0, tris = 0;
+    for (let i = 0; i + 2 < p.count; i += 3) {
+      a.fromBufferAttribute(p, i); b.fromBufferAttribute(p, i + 1); c.fromBufferAttribute(p, i + 2);
+      vol += a.dot(b.clone().cross(c)) / 6;
+      n.subVectors(b, a).cross(m.subVectors(c, a));
+      if (n.lengthSq() < 1e-12) continue;
+      tris++;
+      if (no) {
+        m.fromBufferAttribute(no, i).add(b.fromBufferAttribute(no, i + 1)).add(c.fromBufferAttribute(no, i + 2));
+        if (m.dot(n) < 0) malas++;
+      }
+    }
+    return {clave: k.slice(2), volumen: +vol.toFixed(3), triangulos: tris, normalesContrarias: malas};
+  });
+  return {piezas, repetidas: [...CLAVES_EXTRUSION].filter(([, f]) => f.size > 1).map(([k, f]) => ({clave: k, perfiles: f.size}))};
+};
+
 /** Perfil (x, z) extruido a lo largo de y, centrado; con bisel opcional. */
-export const extruirG = (clave: string, puntos: P2[], fondo: number, bisel = 0, agujeros: P2[][] = []) => memo(`ex${clave}`, () => {
+export const extruirG = (clave: string, puntos: P2[], fondo: number, bisel = 0, agujeros: P2[][] = []) => {
+  const firma = firmaExtrusion(puntos, fondo, bisel, agujeros);
+  let f = CLAVES_EXTRUSION.get(clave);
+  if (!f) CLAVES_EXTRUSION.set(clave, f = new Set());
+  f.add(firma);
+  return extruirSin(`${clave}|${firma}`, puntos, fondo, bisel, agujeros);
+};
+const extruirSin = (clave: string, puntos: P2[], fondo: number, bisel = 0, agujeros: P2[][] = []) => memo(`ex${clave}`, () => {
   const s = new THREE.Shape(puntos.map(([x, z]) => new THREE.Vector2(x, z)));
   for (const h of agujeros) s.holes.push(new THREE.Path(h.map(([x, z]) => new THREE.Vector2(x, z))));
   const d = Math.max(0.01, fondo - 2 * bisel);
