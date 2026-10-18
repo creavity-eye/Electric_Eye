@@ -282,9 +282,9 @@ void main() {
     float e = 0.045;
     float gx = texture2D(uMapa, gl_PointCoord + vec2(e, 0.0)).a - texture2D(uMapa, gl_PointCoord - vec2(e, 0.0)).a;
     float gy = texture2D(uMapa, gl_PointCoord - vec2(0.0, e)).a - texture2D(uMapa, gl_PointCoord + vec2(0.0, e)).a;
-    vec3 n = normalize(vec3(q * 0.85 - vec2(gx, gy) * 2.2, sqrt(max(0.0, 1.0 - dot(q, q))) + 0.35));
-    float dif = clamp(dot(n, normalize(vSol)) * 0.5 + 0.5, 0.0, 1.0);
-    vec3 luz = mix(vec3(0.42, 0.46, 0.56), vec3(1.55, 1.45, 1.3), dif * dif);
+    vec3 n = normalize(vec3(q * 0.9 - vec2(gx, gy) * 4.0, sqrt(max(0.0, 1.0 - dot(q, q))) + 0.25));
+    float dif = clamp((dot(n, normalize(vSol)) + 0.3) / 1.3, 0.0, 1.0);
+    vec3 luz = mix(vec3(0.32, 0.35, 0.42), vec3(2.2, 2.05, 1.8), pow(dif, 1.3));
     c = mix(vC.rgb * 0.86, vC.rgb * luz, uSol.w);
   }
   vec3 srgb = linearToOutputTexel(vec4(c, 1.0)).rgb;
