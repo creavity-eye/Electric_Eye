@@ -20,6 +20,7 @@ import {esFormatoMovil, LETRA_MOVIL} from './formatos';
 import {anotarTexto, esReel, LETRA_REEL, MAX_TEXTOS_MAPA, REJILLA, rotulosFotograma} from './reel';
 import {aniosEpoca, aplicarEpocas, conCreditosEpocas, contornoEntidadEpoca, factorModerno, luminanciaHex, ocultarVariantesEpoca, rotulosEpocaVisibles} from './epocas';
 import type {ElemCapa, ElemCifra, ElemPin, ElemZona, Elemento, LonLat, Proyecto} from './proyecto';
+import {rodadoRuta} from './movimiento-unidades';
 
 // ── Imágenes subidas (retratos de fichas, logo) ────────────────────────────────────
 // Se decodifican una vez antes de pintar: MapLibre necesita la imagen ya lista.
@@ -2161,6 +2162,8 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
           // Marcha: a toda máquina mientras recorre la ruta; al llegar va frenando (la estela se apaga en ~2 s).
           const llegada = t - e.desde - e.trazo;
           const velocidad = e.trazo > 0 ? (llegada < 0 ? 1 : Math.max(0.2, 1 - llegada / 2)) : 0.2;
+          // Lo rodado (integral de la marcha): ruedas y orugas giran sin saltos al frenar (src/ruedas3d.ts).
+          const rodado = rodadoRuta(t, e.desde, e.trazo);
           // Columna de n unidades espaciadas a lo largo de la ruta: la cabeza va en el extremo del trazo y las demás,
           // atrás por la misma ruta; cada una aparece (fundido) al salir del origen.
           const n = Math.max(1, Math.min(12, Math.round(e.columna ?? 1)));
@@ -2172,7 +2175,7 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
             const sale = k === 0 ? 1 : Math.min(1, (largoKm - k * sepKm) / Math.max(1e-6, sepKm));
             if (sale <= 0) continue;
             modelos.push({modelo: modeloMovil, en: l[l.length - 1] as [number, number], rumbo: rumboFinal(l),
-              color: e.color, op: op * sale, tam: e.tamanoMovil ?? 1, velocidad, semilla: k,
+              color: e.color, op: op * sale, tam: e.tamanoMovil ?? 1, velocidad, semilla: k, rodado,
               ...(e.postquemador ? {postquemador: true} : {}), ...(e.paisMovil ? {pais: e.paisMovil} : {})});
           }
         } else if (e.movil) {

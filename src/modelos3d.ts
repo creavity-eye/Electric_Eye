@@ -13,6 +13,7 @@ import {NUEVOS, TAMANO_NUEVOS} from './modelos-nuevos';
 import {catalogo3d, piezaPorClave, resolverPieza, SINONIMOS_LEGADO as SINONIMOS} from './catalogo3d';
 import {animarEstela, crearEstela, crearSombra, POS_SOL, ponerSombra, siluetaSombra, SOL_AZIMUT} from './estelas';
 import {animarMovimiento, crearMovimiento, type Movimiento} from './movimiento-unidades';
+import {prepararRodaje} from './ruedas3d';
 import {fijarDetalle as fijarDetalleLod, mallasLod, OPTIMIZAR_3D, optimizarPieza, partesCitadas} from './optimizar3d';
 
 export type Modelo3d = {
@@ -43,6 +44,8 @@ export type Modelo3d = {
   semilla?: number;
   /** Aviones: llama de postquemador en la cola. */
   postquemador?: boolean;
+  /** Unidades de tierra en ruta: segundos a toda marcha rodados (giro de ruedas y orugas, src/movimiento-unidades.ts). */
+  rodado?: number;
 };
 
 
@@ -371,6 +374,8 @@ const plantilla = (k: string, crear: () => THREE.Group) => {
   let g = plantillas.get(k);
   if (!g) {
     g = crear();
+    // Unidades de tierra: ruedas y orugas que giran (src/ruedas3d.ts), reconocidas antes de fundir por material.
+    if (claseMovimiento(k.split('|')[0])?.tipo === 'tierra') prepararRodaje(g);
     if (OPTIMIZAR_3D) optimizarPieza(g);
     plantillas.set(k, g);
   }
@@ -878,7 +883,8 @@ class Capa3d implements CustomLayerInterface {
         if (i.estela) animarEstela(i.estela, this.tiempo, d.velocidad ?? 0, d.op);
         if (i.mov) {
           animarMovimiento(i.mov, i.giro, {t: this.tiempo, velocidad: d.velocidad ?? 0, op: d.op, px: largo * mundo,
-            res: [gl.drawingBufferWidth, gl.drawingBufferHeight], semilla: d.semilla ?? 0, postquemador: Boolean(d.postquemador)});
+            res: [gl.drawingBufferWidth, gl.drawingBufferHeight], semilla: d.semilla ?? 0, postquemador: Boolean(d.postquemador),
+            ...(d.rodado !== undefined ? {rodado: d.rodado} : {})});
         }
         piezaPorClave(d.modelo)?.animar?.(i.modelo, this.tiempo);
         if (i.estela) i.estela.visible = (d.velocidad ?? 0) > 0;

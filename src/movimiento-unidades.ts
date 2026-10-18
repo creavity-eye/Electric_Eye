@@ -8,6 +8,7 @@
 // con OPTIMIZAR_3D las bocanadas se reducen o se omiten en piezas pequeñas en pantalla (a 30 px un grano de polvo no se ve).
 import * as THREE from 'three';
 import {OPTIMIZAR_3D} from './optimizar3d';
+import {rodajeDe, rodar, type Rodaje} from './ruedas3d';
 
 /** `?mov=0` en la dirección apaga el movimiento con vida (para comparar antes y después). */
 export const MOVIMIENTO_VIVO = typeof location === 'undefined' || new URLSearchParams(location.search).get('mov') !== '0';
@@ -122,12 +123,13 @@ void main() {
   gl_FragColor = vec4(col, g * (1.0 - f) * uOp * uMarcha);
 }`;
 
-// Banda de rodadura: barras que corren a lo largo del costado bajo de la oruga. vP.x = a lo largo (y de la pieza).
+// Banda de rodadura: barras que corren a lo largo del costado bajo de la oruga. vP.x = a lo largo (y de la pieza). Solo en
+// las piezas sin oruga de tejas reconocible (src/ruedas3d.ts); uRecorrido, en largos de pieza.
 const FRAG_RODADURA = /* glsl */ `
-uniform float uT, uOp, uMarcha, uPaso, uVel;
+uniform float uOp, uMarcha, uPaso, uRecorrido;
 varying vec2 vP;
 void main() {
-  float u = fract((vP.x - uT * uVel) / uPaso);  // vP.x = y de la pieza
+  float u = fract((vP.x + uRecorrido) / uPaso);  // vP.x = y de la pieza; la banda corre hacia atrás
   float barra = smoothstep(0.0, 0.12, u) * (1.0 - smoothstep(0.55, 0.7, u));
   gl_FragColor = vec4(vec3(0.05, 0.055, 0.05), barra * 0.5 * uOp * uMarcha);
 }`;
@@ -181,8 +183,31 @@ export type Movimiento = {
   condensacion: THREE.Mesh | null;
   llamas: THREE.Mesh[];
   rodadura: THREE.Mesh[];
+  /** Ruedas que giran y orugas de tejas que corren (src/ruedas3d.ts), si la pieza las tiene. */
+  rodaje: Rodaje | null;
   /** Largo (índices) a pintar de las bocanadas: lo fija el nivel de detalle. */
   semilla: number;
+};
+
+/** Velocidad de avance de una pieza a toda marcha, en largos de pieza por segundo (ruedas, orugas y banda de rodadura). */
+export const VEL_RODAJE = 0.5;
+
+/**
+ * Segundos «a toda marcha» rodados por una unidad que recorre una ruta (src/capas.ts): a toda marcha mientras dura el trazo
+ * y, al llegar, frenando como su marcha (velocidad 1 − llegada/2, mínimo 0,2; marcha = paso suave entre 0,22 y 0,6).
+ * Es la integral de la marcha: las ruedas giran sin saltos al frenar.
+ */
+export const rodadoRuta = (t: number, desde: number, trazo: number) => {
+  if (!(trazo > 0)) return 0;
+  const antes = Math.min(Math.max(t - desde, 0), trazo);
+  const llegada = Math.min(Math.max(0, t - desde - trazo), 1.56);
+  // La marcha vale 1 hasta llegada = 0,8 s y cae a 0 en 1,56 s; integral numérica (16 pasos) del tramo de frenada.
+  let frena = Math.min(llegada, 0.8);
+  if (llegada > 0.8) {
+    const n = 16, h = (llegada - 0.8) / n;
+    for (let i = 0; i < n; i++) frena += pasoLimpio(0.22, 0.6, Math.max(0.2, 1 - (0.8 + (i + 0.5) * h) / 2)) * h;
+  }
+  return antes + frena;
 };
 
 const propio = <T extends THREE.Material>(m: T): T => {
@@ -219,7 +244,8 @@ export const crearMovimiento = (clave: string, modelo: THREE.Object3D, tipo: Tip
   const ancho = Math.max(0.05, (m.x1 - m.x0) / 2);
   const grupo = new THREE.Group();
   grupo.renderOrder = -1;
-  const mov: Movimiento = {tipo, grupo, polvo: null, condensacion: null, llamas: [], rodadura: [], semilla: 0};
+  const rodaje = tipo === 'tierra' ? rodajeDe(modelo) : null;
+  const mov: Movimiento = {tipo, grupo, polvo: null, condensacion: null, llamas: [], rodadura: [], rodaje, semilla: 0};
   const base = {transparent: true, depthWrite: false} as const;
   if (tipo === 'tierra') {
     const mat = propio(new THREE.ShaderMaterial({
@@ -235,14 +261,14 @@ export const crearMovimiento = (clave: string, modelo: THREE.Object3D, tipo: Tip
     p.renderOrder = 5;
     mov.polvo = p;
     grupo.add(p);
-    if (m.bajo) {
+    if (m.bajo && !rodaje?.orugas.length) {
       // Bandas de rodadura en el costado exterior del tren de rodaje, un pelo por fuera del casco.
       const b = m.bajo;
       const z0 = m.z0 + 0.004, z1 = Math.max(z0 + 0.01, Math.min(b.z1, m.z0 + (m.z1 - m.z0) * 0.3));
       for (const s of [-1, 1]) {
         const mt = propio(new THREE.ShaderMaterial({
           vertexShader: VERT_LADO, fragmentShader: FRAG_RODADURA, ...base, side: THREE.DoubleSide,
-          uniforms: {uT: {value: 0}, uOp: {value: 1}, uMarcha: {value: 0}, uPaso: {value: 0.028}, uVel: {value: 0.5}},
+          uniforms: {uOp: {value: 1}, uMarcha: {value: 0}, uPaso: {value: 0.028}, uRecorrido: {value: 0}},
         }));
         // Plano vertical (x = 0): se hace en (x, y) = (largo, alto) y se lleva a (y, z).
         const geo = plano(b.y0 + 0.03, b.y1 - 0.03, z0, z1).applyMatrix4(new THREE.Matrix4().set(0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1));
@@ -304,6 +330,8 @@ export type EstadoMov = {
   res: [number, number];
   semilla: number;
   postquemador: boolean;
+  /** Segundos a toda marcha rodados (rodadoRuta); sin él, el tiempo mientras hay marcha. */
+  rodado?: number;
 };
 
 /**
@@ -324,9 +352,12 @@ export const animarMovimiento = (m: Movimiento, giro: THREE.Object3D, e: EstadoM
     m.polvo.geometry.setDrawRange(0, n * 6);
     m.polvo.visible = marcha > 0.001 && n > 0;
   }
+  // Recorrido en largos de pieza: gira las ruedas y corre las orugas (y la banda de las piezas sin oruga de tejas).
+  const recorrido = (e.rodado ?? (marcha > 0 ? e.t : 0)) * VEL_RODAJE * (MOVIMIENTO_VIVO ? 1 : 0);
+  if (m.rodaje) rodar(m.rodaje, recorrido);
   for (const r of m.rodadura) {
     const u = (r.material as THREE.ShaderMaterial).uniforms;
-    u.uT.value = t;
+    u.uRecorrido.value = recorrido;
     u.uMarcha.value = marcha;
     u.uOp.value = e.op;
     r.visible = marcha > 0.001 && (!OPTIMIZAR_3D || e.px >= PX_POCO_POLVO);
