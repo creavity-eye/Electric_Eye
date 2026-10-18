@@ -36,7 +36,7 @@ Orden = prioridad. `qa-catalogo` siempre la última.
 | `rutas-infra` | Rutas marítimas, oleoductos y cables submarinos | ✅ | | 91fb638 (510 cables, 1 813 ductos, 9 estrechos, buscar_infraestructura; cables sustituidos por OSM/ODbL en fuentes-libres) |
 | `frente-ucrania` | Frente de Ucrania: recuperar (DeepStateMap, decisión del usuario) y búsqueda exhaustiva de fuente libre | ✅ | | 752c477 + excepción aprobada por el usuario el 18-10 (DeepStateMap 17-10-2026; serie oficial libre de contraste; 23 fuentes documentadas) |
 | `monumentos-faltan` | Manila, Jartum, Dakar y Miami + revisar piezas con extruirG | ✅ | | eb86e74 (Rizal, Corinthia, Renacimiento Africano, Freedom Tower: 100/100 ciudades) |
-| `qa-catalogo-2` | Repetir la prueba final del catálogo + README con lo nuevo | ⏳ | | siempre la última |
+| `qa-catalogo-2` | Repetir la prueba final del catálogo + README con lo nuevo | 🔄 | a20e6e3a7441bfc8e | adelantada por el usuario (18-10, sonnet) |
 
 
 Plan de la jornada (por tandas, según los límites de uso): docs/noche/plan-jornada.md
