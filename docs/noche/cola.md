@@ -38,8 +38,8 @@ Orden = prioridad. `qa-catalogo` siempre la última.
 | `frente-ucrania` | Frente de Ucrania: recuperar (DeepStateMap, decisión del usuario) y búsqueda exhaustiva de fuente libre | ✅ | | 752c477 + excepción aprobada por el usuario el 18-10 (DeepStateMap 17-10-2026; serie oficial libre de contraste; 23 fuentes documentadas) |
 | `monumentos-faltan` | Manila, Jartum, Dakar y Miami + revisar piezas con extruirG | ✅ | | eb86e74 (Rizal, Corinthia, Renacimiento Africano, Freedom Tower: 100/100 ciudades) |
 | `reel-camara` | Reglas de cámara del modo reel (§7 de REELS-ESPECIFICACION: sujeto centrado, un movimiento por plano) y revisión de los 18 escenarios 9:16 + miniaturas | ⏳ | | tras la renovación semanal |
-| `reel-maestro` | Fase 1: reel narrativo de 90 s perfecto (cinematografía, tiempos de lectura, plantilla, juez de calidad) | ⏳ | | tras la renovación (equipo de agentes) |
-| `pendientes-3d` | Todo lo pendiente en 3D + barrido de lo que falte | ⏳ | | tras la renovación |
+| `reel-maestro` | Fase 1: reel narrativo de 90 s perfecto (cinematografía, tiempos de lectura, plantilla, juez de calidad) | 🔄 | a09db102858e1b016 (reel-cine) · aa4e2af2d120f5d12 (reel-camara) | puntos 1–2 en marcha; 3–5 después |
+| `pendientes-3d` | Todo lo pendiente en 3D + barrido de lo que falte | 🔄 | a636fe8ca6c752212 | en marcha (opus) |
 | `fase2-quick-videos` | Fase 2: repo electric_quick_Videos (opción B) — SOLO cuando todo Electric Eye esté ✅ | ⏳ | | ver docs/fase2/DECISION.md |
 | `qa-catalogo-2` | Repetir la prueba final del catálogo + README con lo nuevo | ✅ | | c4f746f (547 piezas ok, 0 pendientes; escenarios 16:9 y 9:16, plantillas, Brasil, rutas, bases verificados; leyenda sin duplicados) |
 
@@ -52,4 +52,4 @@ Plan de la jornada (por tandas, según los límites de uso): docs/noche/plan-jor
   automática tras agotarse los créditos. Ver la skill.
 
 ## Despertador activo
-(ninguno) — cola vacía el 18-10. Queda solo «Tanda 9: cierre MVP y entrega» (19-10 07:05 UTC): informe docs/diagnosticos/2026-10-19-mvp.md.
+trig_01Q1petNPMXdueyVGFQKKtFY (cada hora a los :07 UTC). Creado 18-10 21:07 UTC.
