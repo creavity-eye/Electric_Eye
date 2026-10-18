@@ -88,11 +88,11 @@ const ajustarAEdificio = (map: MapLibre, ancla: MercatorCoordinate, metro: numbe
   // lo apoya src/ciudad-edificios3d.ts), para que el hueco del sombreador y la bola de fuego caigan en la misma fachada.
   const defecto = {x: p.x, y: p.y, alto: 11 + 9 * semilla, suelo: cota(p.x, p.y)};
   if (!map.getSource(FUENTE_CIUDAD) || map.getZoom() < 12.5) return defecto;
+  // Hasta que estén todas las teselas de la vista: con unas sí y otras no, el edificio del blanco podía faltar y el impacto
+  // caía en la calle (y en el vídeo, según lo que hubiera llegado en el primer fotograma).
+  if (!map.isSourceLoaded(FUENTE_CIUDAD)) throw new Espera();
   const fs = map.querySourceFeatures(FUENTE_CIUDAD, {sourceLayer: 'building'});
-  if (!fs.length) {
-    if (!map.isSourceLoaded(FUENTE_CIUDAD)) throw new Espera();
-    return defecto;
-  }
+  if (!fs.length) return defecto;
   const ll0 = aLonLat(ancla, metro, p);
   const kx = 111320 * Math.cos((ll0.lat * Math.PI) / 180), ky = 110540;
   let mejor: {d: number; x: number; y: number; h: number; q: number[][]} | null = null;
