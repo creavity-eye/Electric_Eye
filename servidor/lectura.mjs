@@ -50,7 +50,7 @@ export const contarPalabras = (texto) => {
   return n;
 };
 /** Cifras de 5 o más dígitos: +0,3 s cada una (§6.2, cartela). */
-const cifrasLargas = (texto) => (String(texto ?? '').replace(/(\d)[\s  .,](?=\d{3}(?!\d))/g, '$1').match(/\d{5,}/g) ?? []).length;
+const cifrasLargas = (texto) => (String(texto ?? '').replace(/\([^)]*\)/g, ' ').replace(/(\d)[\s  .,](?=\d{3}(?!\d))/g, '$1').match(/\d{5,}/g) ?? []).length;
 
 const r1 = (x) => Math.round(x * 10) / 10;
 /**
@@ -61,7 +61,7 @@ const r1 = (x) => Math.round(x * 10) / 10;
 export const lecturaDe = (tipo, texto) => {
   const L = LECTURA[tipo] ?? LECTURA.rotulo;
   const palabras = Math.max(1, contarPalabras(texto));
-  const necesita = L.base + palabras / L.v + 0.3 * cifrasLargas(texto);
+  const necesita = L.base + palabras / L.v + (tipo === 'cartela' ? 0.3 * cifrasLargas(texto) : 0);
   const min = Math.max(L.min, L.max != null ? Math.min(L.max, necesita) : necesita);
   return {necesita: r1(necesita), min: r1(min), max: L.max, palabras};
 };
