@@ -13,3 +13,7 @@ Arreglar en el MOTOR (no escenario a escenario), para cualquier proyecto en 9:16
 4. Revisar las 18 versiones 9:16 de la galería (public/escenarios/*.9x16.json) con fotogramas en todos los planos; regenerar
    las que lo necesiten y sus miniaturas. Revisor (revisar_proyecto) debe avisar de cualquier elemento fuera de cuadro/zona.
 5. Imágenes antes/después de Irán 9:16 en t≈33 s (la vista de la captura) y de 3 escenarios más.
+6. INTERFAZ CORTADA (mismo mensaje del usuario, 18-10): a ~1920 px de ancho la barra superior se sale por la derecha
+   (el último botón «Ch…» cortado), el panel derecho y la línea de tiempo no caben, la vista previa 9:16 queda pequeña.
+   La interfaz del editor debe caber entera en 1920×1080, 1600×900, 1366×768 y 1280×720: barra superior que se ajusta
+   (agrupar/menú «más»), paneles que encogen, nada cortado ni con scroll horizontal. Capturas del editor a esos 4 tamaños.
