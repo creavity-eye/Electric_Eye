@@ -180,6 +180,13 @@ const recargarEstilo = () => {
       fijarDetalleRelieve(map);
       aplicar(false);
       map.once('idle', () => n === recargaN && velo(false));
+      // Y en cuanto las teselas a la vista están cargadas: con capas animadas el mapa casi nunca llega a «idle» y la
+      // píldora seguía encima de un mapa ya pintado (auditoría 18-10, defecto 12).
+      const yaPintado = () => {
+        if (n !== recargaN) return map.off('render', yaPintado);
+        if (map.areTilesLoaded()) { velo(false); map.off('render', yaPintado); }
+      };
+      map.on('render', yaPintado);
     } catch (e) {
       if (n === recargaN) {
         velo(false);
@@ -610,7 +617,7 @@ const selectorModelo = (etq: string, valor: string | undefined, set: (clave: str
   o: {vacio?: string; filtro?: (p: Pieza3d) => boolean} = {}) => {
   const cont = el('div', {className: 'selector-modelo'});
   const q = el('input', {type: 'search', placeholder: 'Buscar: F-35, Shahed, Irán, portaaviones, Burj…'});
-  const lista = el('select', {size: 9});
+  const lista = el('select', {size: 8, className: 'lista-modelos'});
   const estado = el('p', {className: 'ayuda'});
   const actual = valor ? modeloPara(valor) : null;
   const pieza = piezaPorClave(actual);
@@ -633,7 +640,8 @@ const selectorModelo = (etq: string, valor: string | undefined, set: (clave: str
       if (!texto) xs.sort((a, b) => (a.origen ?? '').localeCompare(b.origen ?? '') || a.nombre.localeCompare(b.nombre, 'es'));
       for (const x of xs) {
         og.append(el('option', {value: x.clave, selected: x.clave === actual,
-          textContent: `${x.nombre}${x.origen && x.familia === 'militar' ? ` — ${x.origen}` : x.ciudad ? ` — ${x.ciudad}` : ''}`}));
+          textContent: `${x.nombre}${x.origen && x.familia === 'militar' ? ` — ${x.origen}` : x.ciudad ? ` — ${x.ciudad}` : ''}`,
+          title: `${x.nombre}${x.origen ? ` — ${x.origen}` : ''}${x.ciudad ? ` — ${x.ciudad}` : ''}`}));
       }
       lista.append(og);
     }
@@ -1695,6 +1703,7 @@ function inclinacionInicial(zoom = map.getZoom() - desfase()): {pitch?: number} 
 
 function sincronizarCabecera() {
   $<HTMLInputElement>('nombre').value = p.nombre;
+  $('nombre').title = p.nombre; // el campo puede ir recortado con «…»: el nombre entero, al pasar el ratón
   $<HTMLInputElement>('duracion').value = String(p.duracion);
   $<HTMLInputElement>('fuente').value = p.fuente;
   $<HTMLSelectElement>('fps').value = String(p.fps);

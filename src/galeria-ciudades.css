@@ -41,3 +41,8 @@
 .ciu-noche:hover { background: #283146; border-color: #283146; color: #FFF3DC; }
 .ciu-pie { margin: 22px 0 0; font-size: 12px; }
 @media (max-width: 900px) { .ciu-buscar { width: 100%; } }
+/* Auditoría 18-10, defecto 11: a 1280 px «Emiratos Árabes Unidos», «Oriente Medio» y los monumentos 3D se cortaban por el
+   borde de la tarjeta. Ahora pasan a la línea siguiente en vez de recortarse. */
+.ciu-pais { flex-wrap: wrap; row-gap: 2px; }
+.ciu-pais span { white-space: normal; overflow: visible; text-overflow: clip; }
+.ciu-hito { white-space: normal; overflow: visible; text-overflow: clip; height: auto; text-align: left; border-radius: 10px; }

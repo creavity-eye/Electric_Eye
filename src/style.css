@@ -304,3 +304,35 @@ body { grid-template-columns: clamp(232px, 16vw, 290px) minmax(0, 1fr) clamp(268
   .barra .mini select { font-size: 12px; }
 }
 .menu-mas #b-tema::after { content: ' Tema claro / oscuro'; }
+
+/* Auditoría visual del 18-10, defectos 5 a 11 (interfaz a 1600, 1366 y 1280 px). */
+/* 5 · Nombres de estilo sin partir palabras: dos columnas y corte solo entre palabras (con guion si hace falta). */
+.estilos { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
+.estilo span { overflow-wrap: normal; word-break: normal; hyphens: manual; }
+/* 6 · Pantallas bajas: Herramientas y Elementos (lo que más se usa) suben bajo «Buscar lugar»; Ciudad y Estilo, debajo. */
+@media (max-height: 820px) {
+  .lateral.izq section:has(#herramientas) { order: 1; }
+  .lateral.izq section.crece { order: 2; flex: 0 0 auto; }
+  .lateral.izq section:has(#ciudad-sel) { order: 3; }
+  .lateral.izq section:has(#estilos) { order: 4; }
+  .lateral.izq .lista { max-height: 180px; overflow-y: auto; }
+}
+/* 7 · Línea de tiempo: más alta y pistas más bajas en pantallas bajas; al desplazar, encaja por pistas enteras. */
+body { grid-template-rows: 52px minmax(0, 1fr) clamp(170px, 30vh, 290px); }
+.aviso { bottom: calc(clamp(170px, 30vh, 290px) + 20px); }
+.pistas { scroll-snap-type: y proximity; }
+.pista { scroll-snap-align: start; }
+@media (max-height: 820px) { .pista { height: 22px; } }
+/* 8 · Barra: el nombre con «…» (el entero en el title) y el formato sin recortar («16:9 · 1080p»). */
+.barra > .nombre { min-width: 140px; text-overflow: ellipsis; }
+.barra #formato { max-width: none; }
+/* 9 · Chat: «Plantillas» entero; el rótulo «Chat con Claude» sobra (la pestaña ya dice «Claude») si no hay sitio. */
+.chat-acciones select { min-width: 108px; }
+@media (max-width: 1700px) { .chat-cab strong { display: none; } .chat-cab { justify-content: flex-end; } }
+/* 10 · Inspector: la lista de piezas 3D en letra algo menor y sin pasarse del panel (el nombre entero en el title). */
+.selector-modelo .lista-modelos { width: 100%; max-width: 100%; font-size: 11.5px; box-sizing: border-box; }
+/* A 1280–1366 px no cabía «Exportar vídeo» con el nombre a 140 px: ahí el nombre cede (con «…» y el entero en el title). */
+@media (max-width: 1366px) { .barra > .nombre { min-width: 80px; } .barra { gap: 4px; } }
+/* Herramientas: a 232 px de panel, cinco columnas cortaban «Pieza 3D» y «Zona». */
+.herramientas { grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); }
+.regla { overflow: hidden; } /* la última marca de segundo asomaba por la derecha de la ventana */
