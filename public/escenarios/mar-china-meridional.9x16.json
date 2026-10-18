@@ -7,7 +7,7 @@
  "ancho": 1080,
  "alto": 1920,
  "fps": 30,
- "duracion": 35,
+ "duracion": 36,
  "estilo": "atlas",
  "opciones": {
   "relieve": true,
@@ -196,9 +196,9 @@
  ],
  "elementos": [
   {
-   "id": "e014l",
+   "id": "e014j",
    "desde": 0.4,
-   "hasta": 4,
+   "hasta": 4.9,
    "oculto": false,
    "tipo": "titulo",
    "nombre": "Título",
@@ -208,7 +208,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e014m",
+   "id": "e014k",
    "desde": 4.2,
    "hasta": null,
    "oculto": false,
@@ -218,7 +218,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e014n",
+   "id": "e014l",
    "desde": 1.2,
    "hasta": 30.4,
    "oculto": false,
@@ -227,7 +227,7 @@
    "fundido": 0.5
   },
   {
-   "id": "e014o",
+   "id": "e014m",
    "desde": 0.8,
    "hasta": null,
    "oculto": false,
@@ -242,7 +242,7 @@
    "bando": "China"
   },
   {
-   "id": "e014p",
+   "id": "e014n",
    "desde": 1.6,
    "hasta": null,
    "oculto": false,
@@ -257,7 +257,7 @@
    "bando": "Filipinas"
   },
   {
-   "id": "e014q",
+   "id": "e014o",
    "desde": 2.2,
    "hasta": null,
    "oculto": false,
@@ -272,7 +272,7 @@
    "bando": "Vietnam"
   },
   {
-   "id": "e014r",
+   "id": "e014p",
    "desde": 6.6,
    "hasta": 8.6,
    "oculto": false,
@@ -289,7 +289,7 @@
    "fundido": 0.3
   },
   {
-   "id": "e014s",
+   "id": "e014q",
    "desde": 6.6,
    "hasta": 8.6,
    "oculto": false,
@@ -308,9 +308,9 @@
    "fundido": 0.4
   },
   {
-   "id": "e014t",
+   "id": "e014r",
    "desde": 8.7,
-   "hasta": 10.2,
+   "hasta": 10.3,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Subi",
@@ -325,9 +325,9 @@
    "fundido": 0.3
   },
   {
-   "id": "e014u",
+   "id": "e014s",
    "desde": 8.7,
-   "hasta": 10.2,
+   "hasta": 10.3,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Subi",
@@ -344,9 +344,9 @@
    "fundido": 0.4
   },
   {
-   "id": "e014v",
+   "id": "e014t",
    "desde": 10.3,
-   "hasta": 11.5,
+   "hasta": 11.9,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Mischief",
@@ -361,9 +361,9 @@
    "fundido": 0.3
   },
   {
-   "id": "e014w",
+   "id": "e014u",
    "desde": 10.3,
-   "hasta": 11.5,
+   "hasta": 11.9,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Mischief",
@@ -380,7 +380,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e014x",
+   "id": "e014v",
    "desde": 7.6,
    "hasta": 11.5,
    "oculto": false,
@@ -404,9 +404,9 @@
    "pais": "CHN"
   },
   {
-   "id": "e014y",
+   "id": "e014w",
    "desde": 8,
-   "hasta": 11.3,
+   "hasta": 12.9,
    "oculto": false,
    "tipo": "cifra",
    "nombre": "de Fiery Cross a China (medido)",
@@ -421,9 +421,9 @@
    "fundido": 0.4
   },
   {
-   "id": "e014z",
+   "id": "e014x",
    "desde": 12,
-   "hasta": 17,
+   "hasta": 16.4,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Segundo Thomas",
@@ -438,9 +438,9 @@
    "fundido": 0.3
   },
   {
-   "id": "e0150",
+   "id": "e014y",
    "desde": 12,
-   "hasta": 17,
+   "hasta": 16.4,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Segundo Thomas",
@@ -457,7 +457,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e0151",
+   "id": "e014z",
    "desde": 12.3,
    "hasta": 17,
    "oculto": false,
@@ -481,9 +481,9 @@
    "pais": "CHN"
   },
   {
-   "id": "e0152",
+   "id": "e0150",
    "desde": 13,
-   "hasta": 16.8,
+   "hasta": 17.2,
    "oculto": false,
    "tipo": "cifra",
    "nombre": "de Segundo Thomas a Filipinas",
@@ -498,7 +498,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e0153",
+   "id": "e0151",
    "desde": 18.1,
    "hasta": 22.5,
    "oculto": false,
@@ -522,7 +522,7 @@
    "pais": "PHL"
   },
   {
-   "id": "e0154",
+   "id": "e0152",
    "desde": 18.4,
    "hasta": 22.5,
    "oculto": false,
@@ -545,7 +545,7 @@
    "bandera": "PHL"
   },
   {
-   "id": "e0155",
+   "id": "e0153",
    "desde": 18.6,
    "hasta": 22.5,
    "oculto": false,
@@ -564,7 +564,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e0156",
+   "id": "e0154",
    "desde": 18.9,
    "hasta": 22.5,
    "oculto": false,
@@ -583,7 +583,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e0157",
+   "id": "e0155",
    "desde": 23,
    "hasta": 28.5,
    "oculto": false,
@@ -607,7 +607,7 @@
    "pais": "VNM"
   },
   {
-   "id": "e0158",
+   "id": "e0156",
    "desde": 23.4,
    "hasta": 28.5,
    "oculto": false,
@@ -631,9 +631,9 @@
    "pais": "USA"
   },
   {
-   "id": "e0159",
+   "id": "e0157",
    "desde": 23.6,
-   "hasta": 28.5,
+   "hasta": 28,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Cam Ranh",
@@ -650,9 +650,9 @@
    "fundido": 0.4
   },
   {
-   "id": "e015a",
+   "id": "e0158",
    "desde": 23.9,
-   "hasta": 28.5,
+   "hasta": 28.3,
    "oculto": false,
    "tipo": "texto",
    "nombre": "EE. UU.",
@@ -669,7 +669,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e015b",
+   "id": "e0159",
    "desde": 29,
    "hasta": 34.2,
    "oculto": false,
@@ -686,9 +686,9 @@
    "fundido": 0.5
   },
   {
-   "id": "e015c",
+   "id": "e015a",
    "desde": 30.4,
-   "hasta": 34.2,
+   "hasta": 34.6,
    "oculto": false,
    "tipo": "titulo",
    "nombre": "Título",

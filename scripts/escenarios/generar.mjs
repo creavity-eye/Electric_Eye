@@ -14,6 +14,7 @@ import {BANDOS, CAMARA, avisosCamara, colorDe, hileraDeFichas, montarPlanos, pla
 import {avisoPais, exigirModelo} from '../../servidor/catalogo3d.mjs';
 import {ESCENARIOS} from './escenarios.mjs';
 import {reencuadrar} from '../../servidor/reencuadre.mjs';
+import {duracionPropuesta, textoDeLectura} from '../../servidor/lectura.mjs';
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const SALIDA = join(RAIZ, 'public', 'escenarios');
@@ -118,6 +119,11 @@ const creditoCapa = (c) => {
 const CREDITO_CORTO = {'rutas-maritimas': 'Rutas: P. Benden (CC BY 4.0)', densidad: 'Población: GHS-POP 2025 (JRC, CC BY 4.0)'};
 const finDelPlano = (camara, t) => planosDe(camara ?? []).slice(1).map((pl) => pl[0].t).find((c) => c > t + 1e-6) ?? null;
 
+/** Sin «hasta», un título o una cifra duran lo que tardan en leerse (servidor/lectura.mjs, como completar() del conector). */
+const hastaLectura = (e, desde) => {
+  const q = textoDeLectura({...e, desde});
+  return q ? Math.round((desde + duracionPropuesta(q.tipo, q.texto)) * 100) / 100 : desde + 4;
+};
 const completar = (e, p, avisos) => {
   const base = {id: nuevoId(), desde: e.desde ?? 0, hasta: e.hasta ?? null, oculto: false};
   const color = colorDe;
@@ -202,7 +208,7 @@ const completar = (e, p, avisos) => {
     case 'cifra':
       return {...base, tipo: 'cifra', nombre: e.etiqueta ?? 'Cifra', valor: Number(e.valor), prefijo: e.prefijo ?? '', sufijo: e.sufijo ?? '',
         etiqueta: e.etiqueta ?? '', decimales: e.decimales ?? 0, posicion: e.posicion ?? 'derecha', crece: e.crece ?? 1.5,
-        color: color(e.color, BANDOS.bloque), hasta: e.hasta ?? base.desde + 4, fundido: e.fundido ?? 0.4};
+        color: color(e.color, BANDOS.bloque), hasta: e.hasta ?? hastaLectura(e, base.desde), fundido: e.fundido ?? 0.4};
     case 'trafico': {
       let L = 0;
       for (let i = 1; i < e.puntos.length; i++) L += km(e.puntos[i - 1], e.puntos[i]);
@@ -212,7 +218,7 @@ const completar = (e, p, avisos) => {
     }
     case 'titulo':
       return {...base, tipo: 'titulo', nombre: 'Título', texto: e.texto ?? '', subtitulo: e.subtitulo ?? '', posicion: e.posicion ?? 'arriba',
-        hasta: e.hasta ?? base.desde + 3.5, fundido: e.fundido ?? 0.4};
+        hasta: e.hasta ?? hastaLectura({...e, tipo: 'titulo', subtitulo: e.subtitulo ?? ''}, base.desde), fundido: e.fundido ?? 0.4};
     case 'grafico':
       return {...base, tipo: 'grafico', nombre: e.titulo ?? 'Gráfico', titulo: e.titulo ?? '', unidad: e.unidad ?? '',
         barras: e.barras.map((b) => ({etiqueta: b.etiqueta, valor: b.valor, ...(b.color ? {color: color(b.color, '#8C5A3C')} : {})})),

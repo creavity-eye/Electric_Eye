@@ -125,6 +125,9 @@ export type ElemTexto = Base & {
   tipo: 'texto';
   en: LonLat;
   texto: string;
+  /** Tipo de lectura (docs/REELS-CINE.md §6, servidor/lectura.mjs): rotulo, cartela, subtitulo o aviso. Sin él, rótulo,
+   * o cartela si es una cifra con unidad. Fija su duración mínima y máxima en pantalla. */
+  lectura?: 'rotulo' | 'cartela' | 'subtitulo' | 'aviso';
   tamano: number;
   color: string;
   mayusculas: boolean;
@@ -248,6 +251,9 @@ export type ElemTitulo = Base & {
   texto: string;
   subtitulo: string;
   posicion: 'arriba' | 'abajo' | 'centro';
+  /** Tipo de lectura (servidor/lectura.mjs): titulo, subtitulo, aviso o cta (cierre). Sin él, título, o cierre si llega a
+   * los 2 últimos segundos del vídeo. */
+  lectura?: 'titulo' | 'subtitulo' | 'aviso' | 'cta';
 };
 
 /** Recorte de archivo (foto) en un marco que entra sobre el mapa: televisor antiguo, papel o limpio. */

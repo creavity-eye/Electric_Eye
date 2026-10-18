@@ -7,7 +7,7 @@
  "ancho": 1080,
  "alto": 1920,
  "fps": 30,
- "duracion": 35,
+ "duracion": 36,
  "estilo": "atlas",
  "opciones": {
   "relieve": true,
@@ -196,9 +196,9 @@
  ],
  "elementos": [
   {
-   "id": "e0137",
+   "id": "e0135",
    "desde": 0.4,
-   "hasta": 4,
+   "hasta": 4.6,
    "oculto": false,
    "tipo": "titulo",
    "nombre": "Título",
@@ -208,7 +208,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e0138",
+   "id": "e0136",
    "desde": 4.2,
    "hasta": null,
    "oculto": false,
@@ -218,7 +218,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e0139",
+   "id": "e0137",
    "desde": 1.2,
    "hasta": 30.4,
    "oculto": false,
@@ -227,7 +227,7 @@
    "fundido": 0.5
   },
   {
-   "id": "e013a",
+   "id": "e0138",
    "desde": 0.8,
    "hasta": null,
    "oculto": false,
@@ -242,7 +242,7 @@
    "bando": "Corea del Norte"
   },
   {
-   "id": "e013b",
+   "id": "e0139",
    "desde": 1.6,
    "hasta": null,
    "oculto": false,
@@ -257,9 +257,9 @@
    "bando": "Corea del Sur"
   },
   {
-   "id": "e013c",
+   "id": "e013a",
    "desde": 2.4,
-   "hasta": 5.8,
+   "hasta": 6.6,
    "oculto": false,
    "tipo": "cifra",
    "nombre": "de Seúl a la frontera (medido)",
@@ -274,7 +274,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e013d",
+   "id": "e013b",
    "desde": 6.4,
    "hasta": 11.5,
    "oculto": false,
@@ -298,7 +298,7 @@
    "pais": "PRK"
   },
   {
-   "id": "e013e",
+   "id": "e013c",
    "desde": 6.8,
    "hasta": 11.5,
    "oculto": false,
@@ -322,7 +322,7 @@
    "pais": "PRK"
   },
   {
-   "id": "e013f",
+   "id": "e013d",
    "desde": 7.2,
    "hasta": 11.5,
    "oculto": false,
@@ -341,7 +341,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e013g",
+   "id": "e013e",
    "desde": 7.6,
    "hasta": 11.5,
    "oculto": false,
@@ -360,7 +360,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e013h",
+   "id": "e013f",
    "desde": 12,
    "hasta": 17,
    "oculto": false,
@@ -384,7 +384,7 @@
    "pais": "KOR"
   },
   {
-   "id": "e013i",
+   "id": "e013g",
    "desde": 12.3,
    "hasta": 17,
    "oculto": false,
@@ -408,7 +408,7 @@
    "pais": "KOR"
   },
   {
-   "id": "e013j",
+   "id": "e013h",
    "desde": 12.8,
    "hasta": 17,
    "oculto": false,
@@ -427,7 +427,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e013k",
+   "id": "e013i",
    "desde": 13.2,
    "hasta": 17,
    "oculto": false,
@@ -446,7 +446,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e013l",
+   "id": "e013j",
    "desde": 17.8,
    "hasta": 22.5,
    "oculto": false,
@@ -470,7 +470,7 @@
    "pais": "KOR"
   },
   {
-   "id": "e013m",
+   "id": "e013k",
    "desde": 18.2,
    "hasta": 22.5,
    "oculto": false,
@@ -489,7 +489,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e013n",
+   "id": "e013l",
    "desde": 23,
    "hasta": 28.5,
    "oculto": false,
@@ -515,7 +515,7 @@
    "estilo": "linea"
   },
   {
-   "id": "e013o",
+   "id": "e013m",
    "desde": 23.6,
    "hasta": 28.2,
    "oculto": false,
@@ -532,7 +532,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e013p",
+   "id": "e013n",
    "desde": 24.2,
    "hasta": 28.5,
    "oculto": false,
@@ -549,7 +549,7 @@
    "fundido": 0.5
   },
   {
-   "id": "e013q",
+   "id": "e013o",
    "desde": 24.6,
    "hasta": 28.5,
    "oculto": false,
@@ -566,7 +566,7 @@
    "fundido": 0.5
   },
   {
-   "id": "e013r",
+   "id": "e013p",
    "desde": 28.8,
    "hasta": 34.2,
    "oculto": false,
@@ -583,7 +583,7 @@
    "fundido": 0.3
   },
   {
-   "id": "e013s",
+   "id": "e013q",
    "desde": 29.1,
    "hasta": 34.2,
    "oculto": false,
@@ -600,9 +600,9 @@
    "fundido": 0.3
   },
   {
-   "id": "e013t",
+   "id": "e013r",
    "desde": 28.8,
-   "hasta": 34.2,
+   "hasta": 33.2,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Pionyang",
@@ -619,9 +619,9 @@
    "fundido": 0.4
   },
   {
-   "id": "e013u",
+   "id": "e013s",
    "desde": 29.1,
-   "hasta": 34.2,
+   "hasta": 33.5,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Seúl",
@@ -638,9 +638,9 @@
    "fundido": 0.4
   },
   {
-   "id": "e013v",
+   "id": "e013t",
    "desde": 30.4,
-   "hasta": 34.2,
+   "hasta": 34.6,
    "oculto": false,
    "tipo": "titulo",
    "nombre": "Título",

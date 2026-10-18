@@ -7,7 +7,7 @@
  "ancho": 1920,
  "alto": 1080,
  "fps": 30,
- "duracion": 41,
+ "duracion": 42,
  "estilo": "atlas",
  "opciones": {
   "relieve": true,
@@ -223,9 +223,9 @@
  ],
  "elementos": [
   {
-   "id": "e00ze",
+   "id": "e00zc",
    "desde": 0.4,
-   "hasta": 4,
+   "hasta": 4.9,
    "oculto": false,
    "tipo": "titulo",
    "nombre": "Título",
@@ -235,7 +235,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00zf",
+   "id": "e00zd",
    "desde": 4.2,
    "hasta": null,
    "oculto": false,
@@ -245,7 +245,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00zg",
+   "id": "e00ze",
    "desde": 1.2,
    "hasta": null,
    "oculto": false,
@@ -254,7 +254,7 @@
    "fundido": 0.5
   },
   {
-   "id": "e00zh",
+   "id": "e00zf",
    "desde": 0.8,
    "hasta": null,
    "oculto": false,
@@ -269,7 +269,7 @@
    "bando": "Irán (CGRI)"
   },
   {
-   "id": "e00zi",
+   "id": "e00zg",
    "desde": 1.4,
    "hasta": null,
    "oculto": false,
@@ -284,7 +284,7 @@
    "bando": "Estados del Golfo"
   },
   {
-   "id": "e00zj",
+   "id": "e00zh",
    "desde": 1.6,
    "hasta": null,
    "oculto": false,
@@ -299,7 +299,7 @@
    "bando": "Estados del Golfo"
   },
   {
-   "id": "e00zk",
+   "id": "e00zi",
    "desde": 1.8,
    "hasta": null,
    "oculto": false,
@@ -314,7 +314,7 @@
    "bando": "Estados del Golfo"
   },
   {
-   "id": "e00zl",
+   "id": "e00zj",
    "desde": 2,
    "hasta": null,
    "oculto": false,
@@ -329,7 +329,7 @@
    "bando": "Estados del Golfo"
   },
   {
-   "id": "e00zm",
+   "id": "e00zk",
    "desde": 2.2,
    "hasta": null,
    "oculto": false,
@@ -344,7 +344,7 @@
    "bando": "Estados del Golfo"
   },
   {
-   "id": "e00zn",
+   "id": "e00zl",
    "desde": 2.4,
    "hasta": null,
    "oculto": false,
@@ -359,7 +359,7 @@
    "bando": "Estados del Golfo"
   },
   {
-   "id": "e00zo",
+   "id": "e00zm",
    "desde": 3.4,
    "hasta": 6,
    "oculto": false,
@@ -376,7 +376,7 @@
    "fundido": 0.3
   },
   {
-   "id": "e00zp",
+   "id": "e00zn",
    "desde": 6.4,
    "hasta": 36,
    "oculto": false,
@@ -423,9 +423,9 @@
    "fundido": 0.8
   },
   {
-   "id": "e00zq",
+   "id": "e00zo",
    "desde": 6.8,
-   "hasta": 11.5,
+   "hasta": 11.2,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Ormuz",
@@ -442,9 +442,9 @@
    "fundido": 0.4
   },
   {
-   "id": "e00zr",
+   "id": "e00zp",
    "desde": 7.4,
-   "hasta": 11.2,
+   "hasta": 12,
    "oculto": false,
    "tipo": "cifra",
    "nombre": "del petróleo que consume el mundo (EIA, 2024)",
@@ -459,7 +459,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00zs",
+   "id": "e00zq",
    "desde": 12,
    "hasta": 17.2,
    "oculto": false,
@@ -483,9 +483,9 @@
    "pais": "IRN"
   },
   {
-   "id": "e00zt",
+   "id": "e00zr",
    "desde": 12.6,
-   "hasta": 17.2,
+   "hasta": 17,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Qeshm",
@@ -502,7 +502,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00zu",
+   "id": "e00zs",
    "desde": 12.8,
    "hasta": 17.2,
    "oculto": false,
@@ -521,7 +521,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00zv",
+   "id": "e00zt",
    "desde": 17.8,
    "hasta": 22.5,
    "oculto": false,
@@ -545,7 +545,7 @@
    "pais": "IRN"
   },
   {
-   "id": "e00zw",
+   "id": "e00zu",
    "desde": 18,
    "hasta": 22.5,
    "oculto": false,
@@ -573,7 +573,7 @@
    "tamanoMovil": 1.1
   },
   {
-   "id": "e00zx",
+   "id": "e00zv",
    "desde": 18.5,
    "hasta": 22.5,
    "oculto": false,
@@ -601,7 +601,7 @@
    "tamanoMovil": 1.1
   },
   {
-   "id": "e00zy",
+   "id": "e00zw",
    "desde": 18.4,
    "hasta": 22.5,
    "oculto": false,
@@ -620,7 +620,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00zz",
+   "id": "e00zx",
    "desde": 18.6,
    "hasta": 22.5,
    "oculto": false,
@@ -639,7 +639,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e0100",
+   "id": "e00zy",
    "desde": 23.6,
    "hasta": 28.5,
    "oculto": false,
@@ -663,7 +663,7 @@
    "pais": "USA"
   },
   {
-   "id": "e0101",
+   "id": "e00zz",
    "desde": 24,
    "hasta": 28.5,
    "oculto": false,
@@ -687,7 +687,7 @@
    "pais": "USA"
   },
   {
-   "id": "e0102",
+   "id": "e0100",
    "desde": 24.4,
    "hasta": 28.5,
    "oculto": false,
@@ -706,9 +706,9 @@
    "fundido": 0.4
   },
   {
-   "id": "e0103",
+   "id": "e0101",
    "desde": 29.2,
-   "hasta": 34,
+   "hasta": 33.6,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Tráfico de petroleros",
@@ -725,7 +725,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e0104",
+   "id": "e0102",
    "desde": 34.3,
    "hasta": null,
    "oculto": false,
@@ -742,9 +742,9 @@
    "fundido": 0.5
   },
   {
-   "id": "e0105",
+   "id": "e0103",
    "desde": 36,
-   "hasta": 39.8,
+   "hasta": 40.9,
    "oculto": false,
    "tipo": "titulo",
    "nombre": "Título",

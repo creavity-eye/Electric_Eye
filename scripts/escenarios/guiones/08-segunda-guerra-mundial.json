@@ -21,7 +21,7 @@
  "fuente": "Natural Earth · Avances: esquema",
  "horizontal": {
   "formato": "1920x1080",
-  "duracion": 42,
+  "duracion": 44,
   "inclinacion": 58,
   "fuente": "Natural Earth · Avances: esquema · Fronteras: historical-basemaps (GPL-3.0)",
   "planos": [
@@ -233,7 +233,7 @@
    {
     "n": 7,
     "desde": 34,
-    "hasta": 42,
+    "hasta": 44,
     "tipo": "alejar",
     "cuenta": "Primavera de 1945: dos ejércitos hacia Berlín.",
     "locucion": "En la primavera de 1945, dos ejércitos avanzan hacia Berlín. El 8 de mayo, Alemania se rinde.",
@@ -270,7 +270,7 @@
  },
  "vertical": {
   "formato": "1080x1920",
-  "duracion": 42,
+  "duracion": 44,
   "inclinacion": 62,
   "fuente": "Natural Earth · Avances: esquema · Fronteras: historical-basemaps (GPL-3.0)",
   "planos": [
@@ -482,7 +482,7 @@
    {
     "n": 7,
     "desde": 34,
-    "hasta": 42,
+    "hasta": 44,
     "tipo": "alejar",
     "cuenta": "Primavera de 1945: dos ejércitos hacia Berlín.",
     "locucion": "En la primavera de 1945, dos ejércitos avanzan hacia Berlín. El 8 de mayo, Alemania se rinde.",

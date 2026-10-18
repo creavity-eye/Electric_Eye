@@ -20,3 +20,7 @@ Equipo (cada uno con su encargo y su rama; el coordinador revisa e integra):
 5. **Juez de calidad** (agente distinto del que produce): puntúa cada reel con una rúbrica (legibilidad, ritmo,
    cinematografía, claridad del mensaje, zonas seguras, 3D) y devuelve correcciones; se itera hasta nota ≥ 9 en todo.
 Cierre: docs/img/reel-maestro-*.jpg/gif, vídeos en docs/video/ (≤ 8 MB), README sección «Reels».
+
+## Pendientes heredados de reel-lectura (para los puntos 4–5)
+Automatizar §6.4 puntos 3–5 de REELS-CINE: texto que no cruce de plano sin motivo, tope de palabras por plano, nada de
+texto nuevo en los últimos 0,8 s. Probar el editor en navegador (botón «Duración de lectura», aviso del inspector).

@@ -7,7 +7,7 @@
  "ancho": 1920,
  "alto": 1080,
  "fps": 30,
- "duracion": 35,
+ "duracion": 36,
  "estilo": "atlas",
  "opciones": {
   "relieve": true,
@@ -196,9 +196,9 @@
  ],
  "elementos": [
   {
-   "id": "e012j",
+   "id": "e012h",
    "desde": 0.4,
-   "hasta": 4,
+   "hasta": 4.6,
    "oculto": false,
    "tipo": "titulo",
    "nombre": "Título",
@@ -208,7 +208,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e012k",
+   "id": "e012i",
    "desde": 4.2,
    "hasta": null,
    "oculto": false,
@@ -218,7 +218,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e012l",
+   "id": "e012j",
    "desde": 1.2,
    "hasta": null,
    "oculto": false,
@@ -227,7 +227,7 @@
    "fundido": 0.5
   },
   {
-   "id": "e012m",
+   "id": "e012k",
    "desde": 0.8,
    "hasta": null,
    "oculto": false,
@@ -242,7 +242,7 @@
    "bando": "Corea del Norte"
   },
   {
-   "id": "e012n",
+   "id": "e012l",
    "desde": 1.6,
    "hasta": null,
    "oculto": false,
@@ -257,9 +257,9 @@
    "bando": "Corea del Sur"
   },
   {
-   "id": "e012o",
+   "id": "e012m",
    "desde": 2.4,
-   "hasta": 5.8,
+   "hasta": 6.6,
    "oculto": false,
    "tipo": "cifra",
    "nombre": "de Seúl a la frontera (medido, Natural Earth)",
@@ -274,7 +274,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e012p",
+   "id": "e012n",
    "desde": 6.4,
    "hasta": 11.5,
    "oculto": false,
@@ -298,7 +298,7 @@
    "pais": "PRK"
   },
   {
-   "id": "e012q",
+   "id": "e012o",
    "desde": 6.8,
    "hasta": 11.5,
    "oculto": false,
@@ -322,7 +322,7 @@
    "pais": "PRK"
   },
   {
-   "id": "e012r",
+   "id": "e012p",
    "desde": 7.2,
    "hasta": 11.5,
    "oculto": false,
@@ -341,7 +341,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e012s",
+   "id": "e012q",
    "desde": 7.6,
    "hasta": 11.5,
    "oculto": false,
@@ -360,7 +360,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e012t",
+   "id": "e012r",
    "desde": 12,
    "hasta": 17,
    "oculto": false,
@@ -384,7 +384,7 @@
    "pais": "KOR"
   },
   {
-   "id": "e012u",
+   "id": "e012s",
    "desde": 12.3,
    "hasta": 17,
    "oculto": false,
@@ -408,7 +408,7 @@
    "pais": "KOR"
   },
   {
-   "id": "e012v",
+   "id": "e012t",
    "desde": 12.8,
    "hasta": 17,
    "oculto": false,
@@ -427,7 +427,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e012w",
+   "id": "e012u",
    "desde": 13.2,
    "hasta": 17,
    "oculto": false,
@@ -446,7 +446,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e012x",
+   "id": "e012v",
    "desde": 17.8,
    "hasta": 22.5,
    "oculto": false,
@@ -470,7 +470,7 @@
    "pais": "KOR"
   },
   {
-   "id": "e012y",
+   "id": "e012w",
    "desde": 18.2,
    "hasta": 22.5,
    "oculto": false,
@@ -489,7 +489,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e012z",
+   "id": "e012x",
    "desde": 18.4,
    "hasta": 22.5,
    "oculto": false,
@@ -506,7 +506,7 @@
    "fundido": 0.3
   },
   {
-   "id": "e0130",
+   "id": "e012y",
    "desde": 23,
    "hasta": 34.2,
    "oculto": false,
@@ -532,7 +532,7 @@
    "estilo": "linea"
   },
   {
-   "id": "e0131",
+   "id": "e012z",
    "desde": 23.6,
    "hasta": 28.2,
    "oculto": false,
@@ -549,7 +549,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e0132",
+   "id": "e0130",
    "desde": 24.2,
    "hasta": 34.2,
    "oculto": false,
@@ -566,7 +566,7 @@
    "fundido": 0.5
   },
   {
-   "id": "e0133",
+   "id": "e0131",
    "desde": 24.6,
    "hasta": 34.2,
    "oculto": false,
@@ -583,9 +583,9 @@
    "fundido": 0.5
   },
   {
-   "id": "e0134",
+   "id": "e0132",
    "desde": 28.8,
-   "hasta": 34.2,
+   "hasta": 33.2,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Pionyang",
@@ -600,9 +600,9 @@
    "fundido": 0.3
   },
   {
-   "id": "e0135",
+   "id": "e0133",
    "desde": 29.1,
-   "hasta": 34.2,
+   "hasta": 33.5,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Seúl",
@@ -617,9 +617,9 @@
    "fundido": 0.3
   },
   {
-   "id": "e0136",
+   "id": "e0134",
    "desde": 30.4,
-   "hasta": 34.2,
+   "hasta": 34.6,
    "oculto": false,
    "tipo": "titulo",
    "nombre": "Título",

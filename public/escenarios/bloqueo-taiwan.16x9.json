@@ -226,9 +226,9 @@
  ],
  "elementos": [
   {
-   "id": "e00xg",
+   "id": "e00xe",
    "desde": 0.4,
-   "hasta": 4,
+   "hasta": 5.3,
    "oculto": false,
    "tipo": "titulo",
    "nombre": "Título",
@@ -238,7 +238,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00xh",
+   "id": "e00xf",
    "desde": 4.2,
    "hasta": null,
    "oculto": false,
@@ -248,16 +248,16 @@
    "fundido": 0.4
   },
   {
-   "id": "e00xi",
+   "id": "e00xg",
    "desde": 2.4,
-   "hasta": 5.8,
+   "hasta": 7.3,
    "oculto": false,
    "tipo": "cifra",
-   "nombre": "de agua de Pingtan a Hsinchu, medidos sobre el mapa",
+   "nombre": "de agua de Pingtan a Hsinchu (medido)",
    "valor": 133,
    "prefijo": "≈ ",
    "sufijo": " km",
-   "etiqueta": "de agua de Pingtan a Hsinchu, medidos sobre el mapa",
+   "etiqueta": "de agua de Pingtan a Hsinchu (medido)",
    "decimales": 0,
    "posicion": "derecha",
    "crece": 1.5,
@@ -265,7 +265,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00xj",
+   "id": "e00xh",
    "desde": 1.2,
    "hasta": null,
    "oculto": false,
@@ -284,7 +284,7 @@
    ]
   },
   {
-   "id": "e00xk",
+   "id": "e00xi",
    "desde": 0.8,
    "hasta": null,
    "oculto": false,
@@ -299,9 +299,9 @@
    "bando": "Taiwán y su defensa"
   },
   {
-   "id": "e00xl",
+   "id": "e00xj",
    "desde": 1.2,
-   "hasta": 6,
+   "hasta": 5.6,
    "oculto": false,
    "tipo": "texto",
    "nombre": "TAIWÁN",
@@ -318,9 +318,9 @@
    "fundido": 0.4
   },
   {
-   "id": "e00xm",
+   "id": "e00xk",
    "desde": 29,
-   "hasta": 29.9,
+   "hasta": 30.6,
    "oculto": false,
    "tipo": "texto",
    "nombre": "TAIWÁN",
@@ -337,7 +337,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00xn",
+   "id": "e00xl",
    "desde": 1.7,
    "hasta": null,
    "oculto": false,
@@ -352,7 +352,7 @@
    "bando": "China: piezas del cerco (esquema)"
   },
   {
-   "id": "e00xo",
+   "id": "e00xm",
    "desde": 6.4,
    "hasta": 11.5,
    "oculto": false,
@@ -376,7 +376,7 @@
    "pais": "CHN"
   },
   {
-   "id": "e00xp",
+   "id": "e00xn",
    "desde": 6.8,
    "hasta": 11.5,
    "oculto": false,
@@ -400,9 +400,9 @@
    "pais": "CHN"
   },
   {
-   "id": "e00xq",
+   "id": "e00xo",
    "desde": 7,
-   "hasta": 11.5,
+   "hasta": 11.4,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Costa de Fujian",
@@ -419,7 +419,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00xr",
+   "id": "e00xp",
    "desde": 7.6,
    "hasta": 11.5,
    "oculto": false,
@@ -438,7 +438,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00xs",
+   "id": "e00xq",
    "desde": 12,
    "hasta": 17,
    "oculto": false,
@@ -455,7 +455,7 @@
    "fundido": 0.5
   },
   {
-   "id": "e00xt",
+   "id": "e00xr",
    "desde": 12.25,
    "hasta": 17,
    "oculto": false,
@@ -472,7 +472,7 @@
    "fundido": 0.5
   },
   {
-   "id": "e00xu",
+   "id": "e00xs",
    "desde": 12.5,
    "hasta": 17,
    "oculto": false,
@@ -489,7 +489,7 @@
    "fundido": 0.5
   },
   {
-   "id": "e00xv",
+   "id": "e00xt",
    "desde": 12,
    "hasta": 17,
    "oculto": false,
@@ -513,7 +513,7 @@
    "pais": "CHN"
   },
   {
-   "id": "e00xw",
+   "id": "e00xu",
    "desde": 12.3,
    "hasta": 17,
    "oculto": false,
@@ -537,7 +537,7 @@
    "pais": "CHN"
   },
   {
-   "id": "e00xx",
+   "id": "e00xv",
    "desde": 12.6,
    "hasta": 17,
    "oculto": false,
@@ -561,7 +561,7 @@
    "pais": "CHN"
   },
   {
-   "id": "e00xy",
+   "id": "e00xw",
    "desde": 13,
    "hasta": 17,
    "oculto": false,
@@ -580,7 +580,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00xz",
+   "id": "e00xx",
    "desde": 17.8,
    "hasta": 22.5,
    "oculto": false,
@@ -604,7 +604,7 @@
    "pais": "TWN"
   },
   {
-   "id": "e00y0",
+   "id": "e00xy",
    "desde": 17.8,
    "hasta": 22.5,
    "oculto": false,
@@ -633,7 +633,7 @@
    "paisMovil": "CHN"
   },
   {
-   "id": "e00y1",
+   "id": "e00xz",
    "desde": 18.3,
    "hasta": 22.5,
    "oculto": false,
@@ -662,7 +662,7 @@
    "paisMovil": "CHN"
   },
   {
-   "id": "e00y2",
+   "id": "e00y0",
    "desde": 19.5,
    "hasta": 22.5,
    "oculto": false,
@@ -691,7 +691,7 @@
    "paisMovil": "TWN"
   },
   {
-   "id": "e00y3",
+   "id": "e00y1",
    "desde": 19,
    "hasta": 22.5,
    "oculto": false,
@@ -720,7 +720,7 @@
    "paisMovil": "TWN"
   },
   {
-   "id": "e00y4",
+   "id": "e00y2",
    "desde": 18.4,
    "hasta": 22.5,
    "oculto": false,
@@ -739,7 +739,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00y5",
+   "id": "e00y3",
    "desde": 23.6,
    "hasta": 28.5,
    "oculto": false,
@@ -763,7 +763,7 @@
    "pais": "TWN"
   },
   {
-   "id": "e00y6",
+   "id": "e00y4",
    "desde": 23.9,
    "hasta": 28.5,
    "oculto": false,
@@ -787,7 +787,7 @@
    "pais": "TWN"
   },
   {
-   "id": "e00y7",
+   "id": "e00y5",
    "desde": 24.4,
    "hasta": 28.5,
    "oculto": false,
@@ -811,7 +811,7 @@
    "pais": "TWN"
   },
   {
-   "id": "e00y8",
+   "id": "e00y6",
    "desde": 26,
    "hasta": 28.5,
    "oculto": false,
@@ -830,7 +830,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00y9",
+   "id": "e00y7",
    "desde": 24.4,
    "hasta": 27,
    "oculto": false,
@@ -849,7 +849,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00ya",
+   "id": "e00y8",
    "desde": 29,
    "hasta": null,
    "oculto": false,
@@ -879,7 +879,7 @@
    "fundido": 0.6
   },
   {
-   "id": "e00yb",
+   "id": "e00y9",
    "desde": 29.4,
    "hasta": 40,
    "oculto": false,
@@ -918,8 +918,8 @@
    "fundido": 0.8
   },
   {
-   "id": "e00yc",
-   "desde": 30,
+   "id": "e00ya",
+   "desde": 30.6,
    "hasta": 34,
    "oculto": false,
    "tipo": "texto",
@@ -937,9 +937,9 @@
    "fundido": 0.4
   },
   {
-   "id": "e00yd",
+   "id": "e00yb",
    "desde": 30.4,
-   "hasta": 34,
+   "hasta": 34.6,
    "oculto": false,
    "tipo": "cifra",
    "nombre": "de costa de la isla (Natural Earth, simplificado)",
@@ -954,7 +954,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00ye",
+   "id": "e00yc",
    "desde": 34.3,
    "hasta": null,
    "oculto": false,
@@ -971,7 +971,7 @@
    "fundido": 0.5
   },
   {
-   "id": "e00yf",
+   "id": "e00yd",
    "desde": 35.8,
    "hasta": 39.4,
    "oculto": false,

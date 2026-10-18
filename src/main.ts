@@ -27,6 +27,7 @@ import {alLlegarEpocas, anioConDatos, ANIOS_EPOCA, precargarEpocas} from './epoc
 import {alLlegarDatos, cargarCatalogo, colorDeCapa, creditoDe, entradaDe, type EntradaCatalogo, GRUPOS, NOMBRE_FORMA, precargarTematicas, restarCredito, sumarCredito} from './tematicas';
 import {iniciarPuente, subirArchivo, URL_SERVIDOR} from './puente';
 import {iniciarFluidez} from './fluidez';
+import {duracionPropuesta, FUNDIDO_LECTURA, LECTURA, lecturaDe, textoDeLectura} from '../servidor/lectura.mjs';
 import {
   cambiarFormato, type ElemCapa, type Elemento, type FormaCapa, type EstiloId, OPCIONES_DE_ESTILO, type Keyframe, type LonLat, normalizar, type OpcionesEstilo, type PresetEstilo, type Proyecto,
   proyectoDemo, proyectoNuevo, type TipoElemento, uid,
@@ -859,7 +860,7 @@ function renderInspector() {
       break;
     case 'pin':
       ins.append(
-        cTexto('Etiqueta', e.texto, (s) => (e.texto = s)),
+        cTexto('Etiqueta', e.texto, (s) => cambiarTexto(e, () => (e.texto = s))),
         cColor('Color', e.color, (s) => (e.color = s), e.estilo !== 'ficha'),
         fila(
           cSelect('Marcador', e.estilo, [['ficha', 'Ficha de pie'], ['punto', 'Punto'], ['pulso', 'Pulso'], ['capital', 'Capital']], (v) => {
@@ -886,7 +887,7 @@ function renderInspector() {
       break;
     case 'texto':
       ins.append(
-        cTexto('Texto', e.texto, (s) => (e.texto = s)),
+        cTexto('Texto', e.texto, (s) => cambiarTexto(e, () => (e.texto = s))),
         cColor('Color', e.color, (s) => (e.color = s)),
         fila(cNum('Tamaño', e.tamano, (n) => (e.tamano = n), {min: 6, max: 120, paso: 1}), cNum('Espaciado', e.espaciado, (n) => (e.espaciado = n), {min: 0, max: 2, paso: 0.05})),
         fila(cCheck('Mayúsculas', e.mayusculas, (b) => (e.mayusculas = b)), cCheck('Cursiva', e.cursiva, (b) => (e.cursiva = b))),
@@ -902,7 +903,7 @@ function renderInspector() {
       break;
     case 'columna':
       ins.append(
-        cTexto('Rótulo encima', e.texto, (s) => (e.texto = s)),
+        cTexto('Rótulo encima', e.texto, (s) => cambiarTexto(e, () => (e.texto = s))),
         cColor('Color', e.color, (s) => (e.color = s)),
         fila(cNum('Altura (km)', e.alturaKm, (n) => (e.alturaKm = Math.max(1, n)), {min: 1, paso: 50}),
           cNum('Radio (km)', e.radioKm, (n) => (e.radioKm = Math.max(1, n)), {min: 1, paso: 5})),
@@ -971,8 +972,8 @@ function renderInspector() {
       break;
     case 'titulo':
       ins.append(
-        cTexto('Título', e.texto, (s) => (e.texto = s)),
-        cTexto('Subtítulo', e.subtitulo, (s) => (e.subtitulo = s)),
+        cTexto('Título', e.texto, (s) => cambiarTexto(e, () => (e.texto = s))),
+        cTexto('Subtítulo', e.subtitulo, (s) => cambiarTexto(e, () => (e.subtitulo = s))),
         cSelect('Posición', e.posicion, [['arriba', 'Arriba'], ['centro', 'Centro'], ['abajo', 'Abajo']], (v) => (e.posicion = v)),
       );
       break;
@@ -1019,7 +1020,11 @@ function renderInspector() {
     ),
     cNum('Fundido (s)', e.fundido, (n) => (e.fundido = Math.max(0, n)), {min: 0, paso: 0.1}),
   );
+  const lectura = ayudaLectura(e);
+  if (lectura) ins.append(lectura);
   const bs = el('div', {className: 'botones'});
+  const propuesta = hastaDeLectura(e);
+  if (propuesta != null && propuesta !== e.hasta) bs.append(boton('Duración de lectura', () => cambio(() => (e.hasta = propuesta), true)));
   bs.append(
     boton('Empezar aquí', () => cambio(() => (e.desde = ajustarFps(t)), true)),
     boton('Terminar aquí', () => cambio(() => (e.hasta = Math.max(e.desde + 0.05, ajustarFps(t))), true)),
@@ -1403,6 +1408,43 @@ const tiempoDeEntrada = (e: Elemento) => Math.max(e.fundido,
     : e.tipo === 'ataque' ? e.duracion : 0);
 
 type SinId<T> = T extends unknown ? Omit<T, 'id'> : never;
+
+/**
+ * «Desaparece» que se propone para un texto: «desde» + lo que tarda en leerse según su tipo (título, rótulo, cartela,
+ * cierre…; docs/REELS-CINE.md §6), con los fundidos. null si no lleva texto que leer o si su tipo no tiene máximo
+ * (fecha y leyenda se quedan).
+ */
+const hastaDeLectura = (e: Pick<Elemento, 'desde'> & object): number | null => {
+  const q = textoDeLectura(e, p);
+  if (!q || LECTURA[q.tipo].max == null) return null;
+  return Math.min(p.duracion, ajustarFps(e.desde + duracionPropuesta(q.tipo, q.texto)));
+};
+/**
+ * Cambia el texto de un elemento y, si su «Desaparece» era el propuesto para el texto de antes (no lo ha tocado el
+ * usuario), lo recalcula para el nuevo: un rótulo que pasa de 1 a 4 palabras necesita más tiempo.
+ */
+const cambiarTexto = (e: Elemento, cambiar: () => void) => {
+  const antes = hastaDeLectura(e);
+  const automatico = antes != null && e.hasta != null && Math.abs(e.hasta - antes) < 0.06;
+  cambiar();
+  const ahora = hastaDeLectura(e);
+  if (automatico && ahora != null) e.hasta = ahora;
+};
+/** Línea del inspector con el tiempo de lectura del texto: palabras, mínimo, máximo y lo que dura ahora. */
+const ayudaLectura = (e: Elemento): HTMLElement | null => {
+  const q = textoDeLectura(e, p);
+  if (!q) return null;
+  const L = LECTURA[q.tipo];
+  const {min, max, necesita, palabras} = lecturaDe(q.tipo, q.texto);
+  const lectura = +((e.hasta ?? p.duracion) - e.desde - 2 * FUNDIDO_LECTURA).toFixed(1);
+  const mal = lectura < min - 0.05 ? `dura menos de lo que tarda en leerse (${fmtS(lectura)} de ${fmtS(min)})`
+    : max != null && necesita > max + 0.05 ? `es largo para un ${L.nombre}: no se lee en ${fmtS(max)}; recórtalo o divídelo`
+      : max != null && lectura > max + 0.05 ? `sobra: ${fmtS(lectura)} de lectura y el máximo es ${fmtS(max)}` : '';
+  return el('p', {className: mal ? 'ayuda aviso-plano' : 'ayuda',
+    textContent: `${mal ? '⚠ ' : ''}Lectura (${L.nombre}, ${palabras} palabra${palabras === 1 ? '' : 's'}): mínimo ${fmtS(min)}` +
+      `${max != null ? `, máximo ${fmtS(max)}` : ''}, más ${fmtS(2 * FUNDIDO_LECTURA)} de fundidos. ${mal ? `El texto ${mal}.` : `Ahora: ${fmtS(lectura)}.`}`});
+};
+const fmtS = (x: number) => `${x.toFixed(1).replace('.', ',')} s`;
 /**
  * Añade un elemento que aparece en el cabezal. Decisión (prueba humana, B8): en el segundo en que aparece su opacidad
  * es 0 (y una ruta o un frente aún no se han dibujado), así que el usuario creía que no había funcionado. Por eso el
@@ -1412,6 +1454,9 @@ type SinId<T> = T extends unknown ? Omit<T, 'id'> : never;
  */
 function nuevo(e: SinId<Elemento>) {
   const c = {...e, id: uid()} as Elemento;
+  // Textos: duran lo que tarda en leerse su tipo (docs/REELS-CINE.md §6, servidor/lectura.mjs).
+  const lect = hastaDeLectura(c);
+  if (lect != null) c.hasta = lect;
   const entrada = tiempoDeEntrada(c);
   if (c.desde + entrada > p.duracion) {
     const d = ajustarFps(Math.max(0, p.duracion - entrada));
