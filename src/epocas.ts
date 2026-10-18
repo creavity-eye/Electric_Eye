@@ -4,6 +4,7 @@
 // Datos (public/data/historico, scripts/preparar-historico.py):
 //   - mundo_<año>.geojson: fronteras de historical-basemaps (A. Ourednik, GPL-3.0) recortadas a la tierra de Natural Earth,
 //     con nombre en español, fronteras solo en tierra (tipo 'frontera') y un punto de rótulo por entidad (tipo 'rotulo').
+//   - ocupado-serie / frente-2026-10-17: DeepStateMap vía cyterat/deepstate-map-data (GPL-3.0), scripts/frente-ucrania/preparar.py.
 //   - ucrania-dejure: Ucrania con Crimea (Natural Earth, dominio público).
 // Ganchos (pequeños y marcados «Épocas» en cada archivo): capas.ts llama a factorModerno y aplicarEpocas, overlay.ts a
 // pintarEpocas y conCreditosEpocas, exportar.ts y main.ts a precargarEpocas.
@@ -27,9 +28,12 @@ export const anioConDatos = (a: number) => {
 
 /** Créditos cortos para la línea de fuente (la atribución completa, en public/ATRIBUCIONES.md). */
 export const CREDITO_EPOCA = 'Fronteras: historical-basemaps (GPL-3.0)';
+export const CREDITO_FRENTE = 'Frente: DeepStateMap (17-10-2026)';
+/** Serie de fuentes libres (Perelik oficial de Ucrania + OCHA, CC BY-IGO): scripts/frente-ucrania/preparar-oficial.py. */
+export const CREDITO_FRENTE_OFICIAL = 'Frente: Min. Desarrollo de Ucrania (Perelik) y OCHA CC BY-IGO (16-07-2026)';
 
-/** Líneas de frente publicadas por serie y fecha (ninguna: no hay series de frente con licencia libre; sale del borde del territorio). */
-const LINEAS_FRENTE: Record<string, Record<string, string>> = {};
+/** Líneas de frente publicadas (las de las demás fechas salen del borde del territorio). */
+const LINEAS_FRENTE: Record<string, Record<string, string>> = {'ocupado-serie': {'2026-10-17': 'frente-2026-10-17'}};
 
 // ── Datos ──────────────────────────────────────────────────────────────────────────────
 
@@ -731,6 +735,9 @@ export const conCreditosEpocas = (p: Proyecto): Proyecto => {
   const creditos: string[] = [];
   const fuente = p.fuente ?? '';
   if (usaEpoca(p) && !/historical-basemaps/i.test(fuente)) creditos.push(CREDITO_EPOCA);
+  const frentes = p.elementos.filter((e) => e.tipo === 'frente');
+  if (frentes.some((e) => /ocupado|deepstate/i.test(e.datos) && !/oficial/i.test(e.datos)) && !/deepstate/i.test(fuente)) creditos.push(CREDITO_FRENTE);
+  if (frentes.some((e) => /oficial/i.test(e.datos)) && !/Perelik/i.test(fuente)) creditos.push(CREDITO_FRENTE_OFICIAL);
   return creditos.length ? {...p, fuente: [fuente, ...creditos].filter(Boolean).join(' · ')} : p;
 };
 

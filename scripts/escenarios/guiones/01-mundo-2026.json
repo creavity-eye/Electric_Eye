@@ -7,7 +7,7 @@
  "paleta": {
   "occidente_aliado": "OTAN (32)",
   "occidente_esfera": "Aliados de EE. UU. en Asia",
-  "adversario": "Rusia e Irán",
+  "adversario": "Rusia e Irán; territorio ocupado de Ucrania",
   "comunista": "China",
   "bloque": "Estrechos (dianas)"
  },
@@ -23,7 +23,7 @@
   "formato": "1920x1080",
   "duracion": 37,
   "inclinacion": 45,
-  "fuente": "Natural Earth · OTAN: nato.int · Rutas: P. Benden (CC BY 4.0) · Población: GHS-POP 2025 (JRC, CC BY 4.0)",
+  "fuente": "Natural Earth · OTAN: nato.int · Rutas: P. Benden (CC BY 4.0) · Población: GHS-POP 2025 (JRC, CC BY 4.0) · Frente: DeepStateMap (17-10-2026)",
   "planos": [
    {
     "n": 1,
@@ -112,6 +112,7 @@
      "7.5 s · pais (occidente_aliado): Finlandia — OTAN (32 países)",
      "7.5 s · pais (occidente_aliado): Suecia — OTAN (32 países)",
      "7.8 s · pais (adversario): Rusia — Rusia e Irán",
+     "8.2 s · frente (adversario): ocupado-serie — Rusia e Irán",
      "9.0 s · texto: Guerra en Ucrania"
     ]
    },
@@ -255,7 +256,7 @@
   "formato": "1080x1920",
   "duracion": 37,
   "inclinacion": 50,
-  "fuente": "Natural Earth · Rutas: P. Benden (CC BY 4.0) · Población: GHS-POP 2025 (JRC, CC BY 4.0)",
+  "fuente": "Natural Earth · Rutas: P. Benden (CC BY 4.0) · Población: GHS-POP 2025 (JRC, CC BY 4.0) · Frente: DeepStateMap (17-10-2026)",
   "planos": [
    {
     "n": 1,
@@ -344,6 +345,7 @@
      "7.5 s · pais (occidente_aliado): Finlandia — OTAN (32 países)",
      "7.5 s · pais (occidente_aliado): Suecia — OTAN (32 países)",
      "7.8 s · pais (adversario): Rusia — Rusia e Irán",
+     "8.2 s · frente (adversario): ocupado-serie — Rusia e Irán",
      "9.0 s · texto: Guerra en Ucrania"
     ]
    },
@@ -473,7 +475,7 @@
    }
   ],
   "notas_camara": [
-   "Línea de fuente de 87 caracteres: va en dos líneas."
+   "Línea de fuente de 123 caracteres: va en dos líneas."
   ],
   "avisos": []
  },
@@ -483,7 +485,7 @@
   "Título sin subtítulo; el título final sin la lista (no cabe)."
  ],
  "hechos_inciertos": [
-  "El rótulo «Guerra en Ucrania» supone que la guerra sigue activa: revisarlo antes de publicar (no hay línea de frente con licencia libre, por eso no se dibuja).",
+  "La guerra de Ucrania sigue activa según los datos: DeepStateMap publicó la línea de frente del 17-10-2026. Si hubiera alto el fuego, cambiar el rótulo «Guerra en Ucrania».",
   "Ataques hutíes en Bab el-Mandeb: activos en 2024–2025; el rótulo solo nombra el estrecho.",
   "BRICS ampliados: pertenencia de Arabia Saudí no confirmada, por eso NO se colorean los BRICS."
  ],
@@ -496,12 +498,12 @@
    "fuente": "nato.int · Member countries"
   },
   {
-   "dato": "Más del 80 % del volumen del comercio internacional de mercancías va por mar",
-   "fuente": "UNCTAD, Review of Maritime Transport 2024 (https://unctad.org/meeting/launch-review-maritime-transport-2024)"
-  },
-  {
    "dato": "Población: GHS-POP R2023A, estimación 2025",
    "fuente": "JRC, Comisión Europea (CC BY 4.0)"
+  },
+  {
+   "dato": "Territorio ocupado de Ucrania al 17-10-2026",
+   "fuente": "DeepStateMap vía cyterat/deepstate-map-data (GPL-3.0); términos de uso: deepstatemap.live/license-en.html"
   }
  ]
 }

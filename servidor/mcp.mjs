@@ -1637,6 +1637,62 @@ servidor.registerTool('epoca', {
     ...(avisos.length ? {avisos} : {})});
 });
 
+servidor.registerTool('frente_con_datos', {
+  title: 'Frente con datos (territorio ocupado por fechas)', description: 'Territorio ocupado con datos reales que avanza de ' +
+    'una fecha a otra (lo que no cambia se queda quieto; lo ganado o perdido se funde) y su línea de frente, fina y oscura, ' +
+    'con dentado sutil hacia el otro bando. Series disponibles: "ocupado-serie" (Ucrania: 2024-07-08, 2025-01-02, 2026-01-01 ' +
+    'y 2026-10-17, de DeepStateMap; la línea del 2026-10-17 es la publicada, las demás salen del borde del territorio) y ' +
+    '"ocupado-oficial" (fuente libre: Perelik oficial de Ucrania + OCHA, localidad a localidad, mismas fechas pero la última es el ' +
+    '2026-07-16; más basta y con retraso: sirve de contraste o cuando no se quiera DeepStateMap). ' +
+    'Por defecto pinta Ucrania con Crimea (fronteras reconocidas), añade el rótulo con la fecha que se ve, la leyenda y el ' +
+    'crédito de DeepStateMap a la línea de fuente. Uso por decisión del usuario (17-10-2026), con la atribución visible; términos: deepstatemap.live/license-en.html.',
+  inputSchema: {
+    datos: z.string().default('ocupado-serie'),
+    fechas: z.array(z.string()).optional().describe('fechas AAAA-MM-DD a recorrer, en orden (por defecto, todas)'),
+    avance: z.number().min(0).default(6).describe('segundos para pasar de la primera fecha a la última'),
+    desde: z.number().default(0), hasta: z.number().nullable().optional(), fundido: z.number().min(0).optional(),
+    color: z.string().optional().describe('color del territorio ocupado (hex o bando; por defecto adversario)'),
+    opacidad: z.number().min(0).max(1).optional(),
+    linea: z.boolean().optional(), dentado: z.boolean().optional(),
+    bando: z.string().optional().describe('texto de la leyenda (por defecto "Ocupado por Rusia")'),
+    rotuloFecha: z.boolean().optional(),
+    pais: z.string().optional().describe('ISO-3 del país del frente (por defecto UKR)'),
+    pintarPais: z.boolean().optional().describe('pintar el país entero debajo (Ucrania con Crimea; por defecto sí)'),
+    colorPais: z.string().optional(), bandoPais: z.string().optional(),
+  },
+}, async (a) => {
+  const p = await proyectoActual();
+  let serie;
+  try {
+    serie = leerHistorico(`${a.datos}.geojson`);
+  } catch {
+    throw new Error(`No hay datos "${a.datos}" en public/data/historico (hay: ocupado-serie, ocupado-oficial).`);
+  }
+  const disponibles = serie.features.map((f) => f.properties?.fecha).filter(Boolean).sort();
+  const fechas = (a.fechas ?? []).filter((f) => disponibles.includes(f));
+  const avisos = (a.fechas ?? []).filter((f) => !disponibles.includes(f)).map((f) => `No hay datos del ${f} (hay ${disponibles.join(', ')}).`);
+  const pais = a.pais ?? 'UKR';
+  const nuevos = [];
+  if (a.pintarPais !== false) {
+    nuevos.push({id: randomUUID().slice(0, 8), tipo: 'pais', nombre: pais === 'UKR' ? 'Ucrania (con Crimea)' : pais, iso: pais,
+      color: color(a.colorPais, BANDOS.aliado), opacidad: 1, borde: true, pulso: false, desde: a.desde, hasta: a.hasta ?? null,
+      fundido: a.fundido ?? 0.6, oculto: false, ...(pais === 'UKR' ? {dejure: true} : {}), bando: a.bandoPais ?? (pais === 'UKR' ? 'Ucrania' : undefined)});
+  }
+  nuevos.push({id: randomUUID().slice(0, 8), tipo: 'frente', nombre: `Frente (${a.datos})`, datos: a.datos,
+    ...(fechas.length ? {fechas} : {}), avance: a.avance, color: color(a.color, BANDOS.adversario), opacidad: a.opacidad ?? 1,
+    linea: a.linea !== false, dentado: a.dentado !== false, pais, bando: a.bando ?? 'Ocupado por Rusia',
+    rotuloFecha: a.rotuloFecha !== false, desde: a.desde, hasta: a.hasta ?? null, fundido: a.fundido ?? 0.6, oculto: false});
+  if (!p.elementos.some((e) => e.tipo === 'leyenda')) {
+    nuevos.push({id: randomUUID().slice(0, 8), tipo: 'leyenda', nombre: 'Leyenda', desde: a.desde, hasta: null, fundido: 0.5, oculto: false});
+  }
+  p.elementos.push(...nuevos);
+  const ultima = (fechas.at(-1) ?? disponibles.at(-1) ?? '').split('-').reverse().join('-');
+  anadirCreditos(p, [/oficial/.test(a.datos) ? `Frente: Min. Desarrollo de Ucrania (Perelik) y OCHA CC BY-IGO (${ultima})` : /ocupado|frente/.test(a.datos) ? `Frente: DeepStateMap (${ultima})` : '']);
+  await cargar(p);
+  return texto({elementos: nuevos.map((e) => ({id: e.id, tipo: e.tipo, nombre: e.nombre})), fechas: fechas.length ? fechas : disponibles,
+    fuente: p.fuente, ...(avisos.length ? {avisos} : {})});
+});
+
 servidor.registerTool('ficha_lider', {
   title: 'Ficha de líder', description: 'Ficha blanca de un líder como CaspianReport: retrato estarcido en azul marino y rótulo ' +
     '(cargo, "US PRESIDENT", o apellido, "SADDAM"), de pie junto a la capital sin tapar su punto ni su nombre. El retrato sale ' +
