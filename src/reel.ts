@@ -53,7 +53,7 @@ const INTER = '"Inter", "Helvetica Neue", Arial, sans-serif';
 
 /**
  * Leyenda única del reel: siempre en el mismo rectángulo (x 120, y 1060, 760×140), aunque cambie su contenido.
- * Hasta 3 entradas: una por fila si caben a 36 px (34 como mínimo); si no, en dos columnas. Una entrada que no cabe
+ * Hasta 4 entradas: una por fila si caben a 36 px (34 como mínimo); si no, en dos columnas. Una entrada que no cabe
  * entera se descarta (nunca se corta).
  */
 export const pintarLeyendaReel = (ctx: CanvasRenderingContext2D, w: number, entradas: EntradaReel[], op: number) => {
@@ -65,17 +65,25 @@ export const pintarLeyendaReel = (ctx: CanvasRenderingContext2D, w: number, entr
   const sep = 14 * s;
   ctx.save();
   ctx.letterSpacing = `${1 * s}px`;
-  const lista = vistas.slice(0, 3);
+  // Hasta 4 (rejilla 2×2): con 3, la leyenda de Ucrania perdía «Ocupado por Rusia» (desviación de la especificación, §3).
+  const lista = vistas.slice(0, 4);
   const mide = (tx: string, t: number) => { ctx.font = `600 ${Math.round(t * s)}px ${INTER}`; return ctx.measureText(tx).width; };
   // Disposición: 1 o 2 entradas, una por fila (36 px). Con 3, dos columnas si caben; si no, tres filas a 34 px con
   // menos relleno. Una entrada que ni así cabe entera se descarta (nunca se corta).
+  // Dos columnas de ancho ajustado al texto: la izquierda tan ancha como su entrada más larga, la derecha con el resto.
   const prueba = (columnas: number, pad: number, tam: number) => {
-    const anchoCol = (x1 - x0 - pad * 2 - (columnas - 1) * sep * 2) / columnas;
-    return {columnas, pad, tam, anchoCol, caben: lista.filter((e) => mide(e.texto, tam) <= anchoCol - muestra - sep)};
+    const util = x1 - x0 - pad * 2;
+    if (columnas === 1) return {columnas, pad, tam, anchoCol: util, caben: lista.filter((e) => mide(e.texto, tam) <= util - muestra - sep)};
+    const izq = Math.max(...lista.filter((_, i) => i % 2 === 0).map((e) => mide(e.texto, tam))) + muestra + sep;
+    const anchoCol = Math.min(izq, util / 2 + 120 * s);
+    const der = util - anchoCol - sep * 2;
+    return {columnas, pad, tam, anchoCol, caben: lista.filter((e, i) => mide(e.texto, tam) <= (i % 2 ? der : anchoCol) - muestra - sep)};
   };
   const opciones = lista.length <= 2
     ? [prueba(1, 20 * s, LETRA_REEL.leyenda), prueba(1, 20 * s, LETRA_REEL.leyendaMin)]
-    : [prueba(2, 20 * s, LETRA_REEL.leyenda), prueba(2, 20 * s, LETRA_REEL.leyendaMin), prueba(1, 14 * s, LETRA_REEL.leyendaMin)];
+    : lista.length === 3
+      ? [prueba(2, 20 * s, LETRA_REEL.leyenda), prueba(2, 20 * s, LETRA_REEL.leyendaMin), prueba(1, 14 * s, LETRA_REEL.leyendaMin)]
+      : [prueba(2, 20 * s, LETRA_REEL.leyenda), prueba(2, 20 * s, LETRA_REEL.leyendaMin)];
   const elegida = opciones.find((o) => o.caben.length === lista.length) ?? opciones[opciones.length - 1];
   const {columnas, pad, tam, anchoCol, caben} = elegida;
   if (!caben.length) { ctx.restore(); return; }

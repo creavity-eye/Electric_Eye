@@ -2030,15 +2030,22 @@ const encajarRotulos = (map: MapLibre, p: Proyecto, t: number, textos: GeoJSON.F
     if (fuera > 0) q.op = (q.op ?? 1) * Math.max(0, 1 - fuera / Math.max(12, Math.min(w, h * 2) / 2));
     if ((q.op ?? 0) <= 0.01) continue;
     let [x, y] = meter(ancla.x, ancla.y, w, h);
+    const [x0r, y0r] = [x, y];
     // Si pisa un rótulo ya puesto o un obstáculo, se prueba al lado libre más cercano (arriba, abajo, izquierda,
     // derecha de lo que pisa), dentro de la zona útil; gana el que menos se aleja de su punto.
     const enBotones = (c: Caja) => reel && c[2] > REJILLA.botones.x0 * uR && c[3] > REJILLA.botones.y0 * uR;
     const ocupado = (c: Caja) => enBotones(c) || puestos.some((o) => choca(c, cajaDe(o.x, o.y, o.w, o.h))) || obstaculos.some((o) => choca(c, o));
     if (ocupado(cajaDe(x, y, w, h))) {
       const cands: [number, number][] = [];
+      const sepR = reel ? 25 * uR : 4;
       for (const o of [...puestos.map((r) => cajaDe(r.x, r.y, r.w, r.h)), ...obstaculos]) {
         if (!choca(cajaDe(x, y, w, h), o, 40)) continue;
-        cands.push([x, o[1] - h / 2 - 4], [x, o[3] + h / 2 + 4], [o[0] - w / 2 - 4, y], [o[2] + w / 2 + 4, y]);
+        cands.push([x, o[1] - h / 2 - sepR], [x, o[3] + h / 2 + sepR], [o[0] - w / 2 - sepR, y], [o[2] + w / 2 + sepR, y]);
+      }
+      // Reel: además, el orden de la especificación (derecha, izquierda, arriba, abajo) a pasos de 40 px.
+      if (reel) for (let k = 1; k <= 3; k++) {
+        const p = 40 * uR * k;
+        cands.push([x + p, y], [x - p, y], [x, y - p], [x, y + p]);
       }
       let mejor: [number, number] | null = null;
       let dMejor = Infinity;
@@ -2046,7 +2053,8 @@ const encajarRotulos = (map: MapLibre, p: Proyecto, t: number, textos: GeoJSON.F
         const [mx, my] = meter(cx, cy, w, h);
         if (ocupado(cajaDe(mx, my, w, h))) continue;
         const d = Math.hypot(mx - ancla.x, my - ancla.y);
-        if (reel && d > 120 * uR + Math.hypot(w, h) / 2) continue;
+        // Reel: como mucho 120 px desde donde iba (el punto, o el borde de la zona si el punto queda fuera: §5.7).
+        if (reel && Math.hypot(mx - x0r, my - y0r) > 120 * uR) continue;
         if (d < dMejor) [mejor, dMejor] = [[mx, my], d];
       }
       if (mejor) [x, y] = mejor;
