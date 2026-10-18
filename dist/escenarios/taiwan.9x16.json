@@ -226,7 +226,7 @@
  ],
  "elementos": [
   {
-   "id": "e00c0",
+   "id": "e00c2",
    "desde": 0.4,
    "hasta": 4,
    "oculto": false,
@@ -238,7 +238,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00c1",
+   "id": "e00c3",
    "desde": 4.2,
    "hasta": null,
    "oculto": false,
@@ -248,7 +248,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00c2",
+   "id": "e00c4",
    "desde": 1.2,
    "hasta": 37.2,
    "oculto": false,
@@ -257,7 +257,7 @@
    "fundido": 0.5
   },
   {
-   "id": "e00c3",
+   "id": "e00c5",
    "desde": 0.8,
    "hasta": null,
    "oculto": false,
@@ -272,7 +272,7 @@
    "bando": "Taiwán y vecinos"
   },
   {
-   "id": "e00c4",
+   "id": "e00c6",
    "desde": 1.2,
    "hasta": 6,
    "oculto": false,
@@ -291,7 +291,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00c5",
+   "id": "e00c7",
    "desde": 16.2,
    "hasta": 29.4,
    "oculto": false,
@@ -310,7 +310,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00c6",
+   "id": "e00c8",
    "desde": 1.7,
    "hasta": null,
    "oculto": false,
@@ -325,7 +325,7 @@
    "bando": "China"
   },
   {
-   "id": "e00c7",
+   "id": "e00c9",
    "desde": 6.4,
    "hasta": 11,
    "oculto": false,
@@ -351,7 +351,7 @@
    "estilo": "linea"
   },
   {
-   "id": "e00c8",
+   "id": "e00ca",
    "desde": 7.4,
    "hasta": 11,
    "oculto": false,
@@ -370,7 +370,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00c9",
+   "id": "e00cb",
    "desde": 7.8,
    "hasta": 11,
    "oculto": false,
@@ -387,7 +387,7 @@
    "fundido": 0.3
   },
   {
-   "id": "e00ca",
+   "id": "e00cc",
    "desde": 7.8,
    "hasta": 11,
    "oculto": false,
@@ -406,7 +406,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00cb",
+   "id": "e00cd",
    "desde": 8.2,
    "hasta": 11,
    "oculto": false,
@@ -423,7 +423,7 @@
    "fundido": 0.3
   },
   {
-   "id": "e00cc",
+   "id": "e00ce",
    "desde": 8.2,
    "hasta": 11,
    "oculto": false,
@@ -442,7 +442,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00cd",
+   "id": "e00cf",
    "desde": 11.6,
    "hasta": 16,
    "oculto": false,
@@ -464,7 +464,7 @@
    "rotulo": "TSMC"
   },
   {
-   "id": "e00ce",
+   "id": "e00cg",
    "desde": 16.6,
    "hasta": 23,
    "oculto": false,
@@ -481,7 +481,7 @@
    "fundido": 0.5
   },
   {
-   "id": "e00cf",
+   "id": "e00ch",
    "desde": 16.85,
    "hasta": 23,
    "oculto": false,
@@ -498,7 +498,7 @@
    "fundido": 0.5
   },
   {
-   "id": "e00cg",
+   "id": "e00ci",
    "desde": 17.1,
    "hasta": 23,
    "oculto": false,
@@ -515,7 +515,7 @@
    "fundido": 0.5
   },
   {
-   "id": "e00ch",
+   "id": "e00cj",
    "desde": 17.35,
    "hasta": 23,
    "oculto": false,
@@ -532,7 +532,7 @@
    "fundido": 0.5
   },
   {
-   "id": "e00ci",
+   "id": "e00ck",
    "desde": 17.6,
    "hasta": 23,
    "oculto": false,
@@ -549,7 +549,7 @@
    "fundido": 0.5
   },
   {
-   "id": "e00cj",
+   "id": "e00cl",
    "desde": 17.4,
    "hasta": 23,
    "oculto": false,
@@ -572,7 +572,7 @@
    "bandera": "CHN"
   },
   {
-   "id": "e00ck",
+   "id": "e00cm",
    "desde": 17.7,
    "hasta": 23,
    "oculto": false,
@@ -595,7 +595,7 @@
    "bandera": "CHN"
   },
   {
-   "id": "e00cl",
+   "id": "e00cn",
    "desde": 18,
    "hasta": 23,
    "oculto": false,
@@ -618,7 +618,7 @@
    "bandera": "CHN"
   },
   {
-   "id": "e00cm",
+   "id": "e00co",
    "desde": 18.3,
    "hasta": 23,
    "oculto": false,
@@ -641,7 +641,7 @@
    "bandera": "CHN"
   },
   {
-   "id": "e00cn",
+   "id": "e00cp",
    "desde": 18.6,
    "hasta": 23,
    "oculto": false,
@@ -664,7 +664,7 @@
    "bandera": "CHN"
   },
   {
-   "id": "e00co",
+   "id": "e00cq",
    "desde": 18.4,
    "hasta": 23,
    "oculto": false,
@@ -683,7 +683,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00cp",
+   "id": "e00cr",
    "desde": 23.2,
    "hasta": null,
    "oculto": false,
@@ -713,7 +713,7 @@
    "fundido": 0.6
   },
   {
-   "id": "e00cq",
+   "id": "e00cs",
    "desde": 24,
    "hasta": 29,
    "oculto": false,
@@ -732,7 +732,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00cr",
+   "id": "e00ct",
    "desde": 29.2,
    "hasta": null,
    "oculto": false,
@@ -747,7 +747,7 @@
    "bando": "Taiwán y vecinos"
   },
   {
-   "id": "e00cs",
+   "id": "e00cu",
    "desde": 29.5,
    "hasta": null,
    "oculto": false,
@@ -762,7 +762,7 @@
    "bando": "Taiwán y vecinos"
   },
   {
-   "id": "e00ct",
+   "id": "e00cv",
    "desde": 29.6,
    "hasta": 35,
    "oculto": false,
@@ -788,7 +788,7 @@
    "estilo": "linea"
   },
   {
-   "id": "e00cu",
+   "id": "e00cw",
    "desde": 29.8,
    "hasta": 35,
    "oculto": false,
@@ -805,7 +805,7 @@
    "fundido": 0.3
   },
   {
-   "id": "e00cv",
+   "id": "e00cx",
    "desde": 29.8,
    "hasta": 35,
    "oculto": false,
@@ -824,7 +824,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00cw",
+   "id": "e00cy",
    "desde": 30.4,
    "hasta": null,
    "oculto": false,
@@ -846,7 +846,7 @@
    "bandera": "USA"
   },
   {
-   "id": "e00cx",
+   "id": "e00cz",
    "desde": 35.6,
    "hasta": null,
    "oculto": false,
@@ -863,7 +863,7 @@
    "fundido": 0.5
   },
   {
-   "id": "e00cy",
+   "id": "e00d0",
    "desde": 37.2,
    "hasta": 40.9,
    "oculto": false,

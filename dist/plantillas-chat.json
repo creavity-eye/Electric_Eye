@@ -45,7 +45,7 @@
     ],
     "ejemplo": "Mapa horizontal de 20 s del frente en Ucrania: Rusia y Ucrania en sus bandos, la línea del frente avanzando con fechas reales, fichas de tanques y soldados a ambos lados y título EL FRENTE. Revísalo y expórtalo.",
     "receta": [
-      "NO hay serie de frente con licencia libre (tampoco de Ucrania); usa territorio con trama y bando o los polígonos reales de listar_capas (disputados), epoca si es de otro año, y flechas de ataque (elemento ataque) para los avances; nunca una línea de frente dibujada a ojo.",
+      "Si R es Ucrania: frente_con_datos (DeepStateMap, solo las fechas de la serie; las demás no existen). Otra región: NO hay serie de frente; usa territorio con trama y bando o los polígonos reales de listar_capas (disputados), epoca si es de otro año, y flechas de ataque (elemento ataque) para los avances; nunca una línea de frente dibujada a ojo.",
       "Planos: 1) el teatro entero; 2) acercar a la línea; 3) órbita sobre el punto caliente; 4) cierre con el balance.",
       "Fichas de pie (tanque, soldado, dron) a ambos lados de la línea, con el modelo del país que actúa (t-90m de Rusia, etc.); los dos bandos con su color.",
       "Una cifra con fuente y fecha por plano, o ninguna; la superficie con medir si hay polígono."
