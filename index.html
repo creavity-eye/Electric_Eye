@@ -32,7 +32,7 @@
         <button id="b-reel" title="Vertical 9:16 (Reels, TikTok, Shorts)">▯ Reel</button>
       </div>
       <label class="mini">Formato
-        <select id="formato">
+        <select id="formato" title="Formato del vídeo">
           <option value="1920x1080">16:9 · 1080p</option>
           <option value="3840x2160">16:9 · 4K</option>
           <option value="1080x1920">9:16 · Reel</option>
@@ -43,10 +43,10 @@
         </select>
       </label>
       <label class="mini" title="Márgenes del vídeo vertical que no deben llevar texto (los tapa la interfaz de Reels/TikTok/Shorts). Fuentes y estado de verificación en src/formatos.ts">Zona segura
-        <select id="zona-segura"></select>
+        <select id="zona-segura" title="Zona segura del vídeo vertical"></select>
       </label>
       <label class="mini">FPS
-        <select id="fps"><option>24</option><option>25</option><option selected>30</option><option>50</option><option>60</option></select>
+        <select id="fps" title="Fotogramas por segundo"><option>24</option><option>25</option><option selected>30</option><option>50</option><option>60</option></select>
       </label>
     </div>
     <div id="render-estado" class="render-estado" hidden></div>
