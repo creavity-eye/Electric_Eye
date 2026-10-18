@@ -14,6 +14,7 @@ import type {ExpressionSpecification, FilterSpecification, GeoJSONSource, LayerS
 import {pintarEncima, relevoDe, visibilidad, visibilidadConCortes} from './geo';
 import {cortesDe} from './camara';
 import {esFormatoMovil, LETRA_MOVIL} from './formatos';
+import {anotarTexto, type EntradaReel} from './reel';
 import {BANDOS, filtroSinOcultos, paletaDe} from './estilos';
 import type {ElemFrente, ElemPais, ElemTerritorio, Elemento, LonLat, OpcionesEstilo, Proyecto} from './proyecto';
 
@@ -773,7 +774,9 @@ export const pintarEpocas = (ctx: CanvasRenderingContext2D, w: number, h: number
   margen: {arriba: number; abajo: number; derecha: number},
   apoyo: {focoEn?: (x0: number, y0: number, x1: number, y1: number) => number; memoria?: Map<string, string>;
     /** Avisa de la caja (px del lienzo) de un panel pintado: los rótulos del mapa se apartan de él (capas.ts). */
-    panel?: (nombre: string, caja: [number, number, number, number]) => void} = {}) => {
+    panel?: (nombre: string, caja: [number, number, number, number]) => void;
+    /** Reel: en vez de pintar la leyenda de bandos, entrega sus entradas a la leyenda única (src/reel.ts). */
+    leyendaReel?: (entradas: EntradaReel[]) => void} = {}) => {
   const u = Math.min(w, h) / 1080;
   const vertical = h > w;
   // Rótulo de fecha: una placa de papel con el año (o la fecha) en la Times del atlas.
@@ -790,7 +793,10 @@ export const pintarEpocas = (ctx: CanvasRenderingContext2D, w: number, h: number
   if (!sueltos.length && automaticos) for (const x of textosFecha(p, t)) pedidos.push({texto: x.texto, op: x.peso, posicion: 'arriba-izquierda'});
   if (pedidos.length) {
     ctx.save();
-    const tam = Math.round(46 * u);
+    // Reel: fecha de 40 px en la esquina de la franja A (x 120, y 290), la de la especificación.
+    const reel = Boolean(apoyo.leyendaReel);
+    const sR = w / 1080;
+    const tam = Math.round(reel ? 40 * sR : 46 * u);
     ctx.font = `700 ${tam}px ${SERIFA}`;
     ctx.letterSpacing = `${2 * u}px`;
     const pad = 16 * u;
@@ -799,8 +805,10 @@ export const pintarEpocas = (ctx: CanvasRenderingContext2D, w: number, h: number
     for (const x of pedidos.filter((q) => q.op > 0.01)) {
       const izq = x.posicion !== 'arriba-derecha';
       const arriba = x.posicion !== 'abajo-izquierda';
-      const px = izq ? 44 * u : w - (vertical ? margen.derecha : 44) * u - ancho;
-      const py = arriba ? (vertical ? margen.arriba : 44) * u : h - (vertical ? margen.abajo : 120) * u - alto;
+      const px = reel ? (izq ? 120 * sR : 960 * sR - ancho) : izq ? 44 * u : w - (vertical ? margen.derecha : 44) * u - ancho;
+      const py = reel ? (arriba ? 290 * sR : 1050 * sR - alto)
+        : arriba ? (vertical ? margen.arriba : 44) * u : h - (vertical ? margen.abajo : 120) * u - alto;
+      if (reel && x.op > 0.5) anotarTexto({tipo: 'fecha', texto: x.texto, caja: [px, py, px + ancho, py + alto], px: 40});
       // La placa sale con el primer texto y solo se funde al entrar o salir; el número se cruza encima.
       const opPlaca = Math.min(1, pedidos.filter((q) => q.posicion === x.posicion).reduce((a, q) => a + q.op, 0));
       ctx.globalAlpha = opPlaca * 0.94;
@@ -821,7 +829,7 @@ export const pintarEpocas = (ctx: CanvasRenderingContext2D, w: number, h: number
   // Un título abajo ocupa la misma zona que la leyenda: mientras se ve, la leyenda se aparta (se funde).
   const tituloAbajo = Math.max(0, ...p.elementos.filter((e) => e.tipo === 'titulo' && !e.oculto && e.posicion === 'abajo')
     .map((e) => visibilidad(t, e.desde, e.hasta, e.fundido)));
-  const opLey = visibilidad(t, leyenda.desde, leyenda.hasta, leyenda.fundido) * (1 - tituloAbajo);
+  const opLey = visibilidad(t, leyenda.desde, leyenda.hasta, leyenda.fundido) * (apoyo.leyendaReel ? 1 : 1 - tituloAbajo);
   if (opLey <= 0) return;
   const filas = new Map<string, {color: string; op: number}>();
   if (leyenda.entradas?.length) {
@@ -873,6 +881,11 @@ export const pintarEpocas = (ctx: CanvasRenderingContext2D, w: number, h: number
     }
   }
   if (!filas.size) return;
+  // Reel (9:16): una sola leyenda en el hueco fijo de la especificación; overlay.ts la pinta con las de las capas.
+  if (apoyo.leyendaReel) {
+    apoyo.leyendaReel([...filas.entries()].map(([texto, f]) => ({texto, color: f.color, op: f.op * opLey})));
+    return;
+  }
   ctx.save();
   // Leyenda de marca: panel de tinta translúcido, barrita redondeada del color del bando y etiqueta en versalitas
   // espaciadas (misma familia que la gráfica de barras y los créditos).
@@ -909,34 +922,8 @@ export const pintarEpocas = (ctx: CanvasRenderingContext2D, w: number, h: number
   const logo = Boolean(p.marca?.imagen);
   // En vertical, por encima de la línea de fuente (que va en el borde de la zona segura de abajo y puede ir en dos líneas).
   const base = vertical ? h - (margen.abajo + 96) * u : h - (logo ? 54 + 0.154 * 1080 + 24 : 44) * u;
-  let x0 = 44 * u;
-  let y0 = base - alto;
-  // En vertical el país del foco llena el cuadro y la esquina de siempre puede caer justo encima de lo que se cuenta
-  // (bloqueo-taiwan 9:16: la leyenda tapaba la punta sur de la isla). Se prueban huecos de la mitad de abajo, a izquierda
-  // y a derecha (fuera de la columna de botones), y se elige el que menos foco cubre; el de siempre gana los empates.
-  // La elección se recuerda por plano: no salta dentro de un plano y el cambio cae en el corte.
-  if (vertical && apoyo.focoEn) {
-    const cortes = cortesDe(p.camara);
-    const clave = `leyenda-bandos-${cortes.filter((c) => c <= t).length}`;
-    let elegido = apoyo.memoria?.get(clave);
-    if (!elegido) {
-      const huecos: [number, number][] = [];
-      const xs = [x0, w - margen.derecha * u - ancho];
-      for (let k = 0; ; k++) {
-        const y = base - alto - k * (alto + 12 * u);
-        if (y < h * 0.55) break; // no sube al centro del cuadro: ahí va lo que se cuenta (los rótulos se apartan de ella)
-        for (const x of xs) huecos.push([x, y]);
-      }
-      let mejor = Infinity;
-      huecos.forEach(([x, y], i) => {
-        const c = apoyo.focoEn!(Math.max(0, (x - 10 * u) / w), Math.max(0, (y - 10 * u) / h), Math.min(1, (x + ancho + 10 * u) / w), Math.min(1, (y + alto + 10 * u) / h))
-          + 0.01 * i;
-        if (c < mejor) [mejor, elegido] = [c, `${x}|${y}`];
-      });
-      apoyo.memoria?.set(clave, elegido!);
-    }
-    if (elegido) [x0, y0] = elegido.split('|').map(Number);
-  }
+  const x0 = 44 * u;
+  const y0 = base - alto;
   if (opLey > 0.3) apoyo.panel?.('la leyenda de bandos', [x0, y0, x0 + ancho, y0 + alto]);
   ctx.globalAlpha = opLey;
   ctx.fillStyle = 'rgba(19,20,23,0.8)';

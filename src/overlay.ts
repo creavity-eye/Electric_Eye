@@ -7,6 +7,7 @@ import {anotarBajoPanel, panelesOverlay, ultimasCajas} from './capas';
 import {capaEnPantalla, type FilaLeyenda, type Leyenda, leyendaDe} from './tematicas';
 import {silueta} from './iconos';
 import {conCreditosEpocas, filtroArchivo, granoArchivo, pintarEpocas} from './epocas';
+import {anotarTexto, cajaLeyendaReel, type EntradaReel, esReel, LETRA_REEL, pintarLeyendaReel, REJILLA, textosFotograma} from './reel';
 import type {ElemCifra, ElemGrafico, ElemRecorte, ElemSituacion, ElemTitulo, EstiloId, OpcionesEstilo, Proyecto} from './proyecto';
 
 // Capa 2D encima del mapa: títulos, fuente, grano de película y viñeta.
@@ -331,6 +332,10 @@ let tActual = 0;
 export const pintarOverlay = (ctx: CanvasRenderingContext2D, w: number, h: number, p: Proyecto, t: number,
   opts: ApoyoOverlay = {}) => {
   tActual = t;
+  textosFotograma.length = 0;
+  const reel = esReel(w, h);
+  // Reel: la leyenda de bandos (epocas.ts) y las de las capas se juntan en una sola, en el hueco fijo (src/reel.ts).
+  const entradasReel: EntradaReel[] = [];
   // Épocas: los créditos de fronteras históricas y frentes que la pieza usa van a la línea de fuente.
   p = conCreditosEpocas(p);
   const pal = paletaDe(p.estilo, p.preset);
@@ -398,13 +403,14 @@ export const pintarOverlay = (ctx: CanvasRenderingContext2D, w: number, h: numbe
   }
 
   // Épocas: rótulo de fecha y leyenda de bandos (src/epocas.ts).
-  pintarEpocas(ctx, w, h, p, t, MARGEN_VERTICAL, {...opts, panel: (n, c) => rotulosBajo(w, c, n, t)});
+  pintarEpocas(ctx, w, h, p, t, MARGEN_VERTICAL, {...opts, panel: (n, c) => rotulosBajo(w, c, n, t),
+    ...(reel ? {leyendaReel: (x: EntradaReel[]) => entradasReel.push(...x)} : {})});
 
   // Títulos
   for (const e of p.elementos) {
     if (e.tipo !== 'titulo' || e.oculto) continue;
     const op = visibilidad(t, ...vidaEnPlanos(e, cortesDe(p.camara)), e.fundido);
-    if (op > 0) pintarTitulo(ctx, w, h, u, e, op, p.estilo === 'documental' || p.estilo === 'minimal', pal.acento);
+    if (op > 0) (reel ? pintarTituloReel : pintarTitulo)(ctx, w, h, u, e, op, p.estilo === 'documental' || p.estilo === 'minimal', pal.acento);
   }
 
   // Leyenda de las capas temáticas (áreas, calor, burbujas, flujos, líneas, puertos): todas las visibles en un panel, en la esquina con
@@ -414,12 +420,25 @@ export const pintarOverlay = (ctx: CanvasRenderingContext2D, w: number, h: numbe
     if (e.oculto || e.tipo !== 'capa') continue;
     const tituloAbajo = Math.max(0, ...p.elementos.filter((x) => x.tipo === 'titulo' && !x.oculto && x.posicion === 'abajo')
       .map((x) => visibilidad(t, x.desde, x.hasta, x.fundido)));
-    const op = visibilidad(t, ...vidaEnPlanos(e, cortesDe(p.camara)), e.fundido) * e.opacidad * (1 - tituloAbajo);
+    const op = visibilidad(t, ...vidaEnPlanos(e, cortesDe(p.camara)), e.fundido) * e.opacidad * (reel ? 1 : 1 - tituloAbajo);
     const ley = op > 0 && capaEnPantalla(e.id) ? leyendaDe(e, p) : null;
     if (ley) leyendas.push({ley, op});
   }
-  if (leyendas.length) pintarLeyendas(ctx, w, h, u, p, t, leyendas, Boolean(p.marca?.imagen), opts);
+  if (reel) {
+    // Las filas de las capas («Ruta principal», «Ruta secundaria») entran en la misma caja, detrás de los bandos.
+    for (const {ley, op} of leyendas) for (const f of ley.filas) {
+      if (!entradasReel.some((x) => x.texto === f.texto)) entradasReel.push({texto: f.texto, color: f.color, op, tipo: f.tipo === 'linea' || f.tipo === 'flujo' ? 'linea' : 'caja'});
+    }
+    // El hueco de la leyenda es obstáculo duro para los rótulos del mapa en todo el reel, haya o no entradas.
+    rotulosBajo(w, cajaLeyendaReel(w), 'la leyenda', t);
+    pintarLeyendaReel(ctx, w, entradasReel, 1);
+  } else if (leyendas.length) pintarLeyendas(ctx, w, h, u, p, t, leyendas, Boolean(p.marca?.imagen), opts);
 
+  // Reel: la fuente va en su franja D (y 1206), bajo la leyenda fija, sobre una placa (se lee sobre mar o papel claros).
+  if (reel && p.fuente) {
+    pintarFuenteReel(ctx, w, p.fuente);
+    p = {...p, fuente: ''};
+  }
   // Marca de agua (logo) abajo a la izquierda; con logo, la fuente pasa a la derecha.
   const logo = p.marca?.imagen ? imagenCargada(p.marca.imagen) : undefined;
   if (atlas) {
@@ -915,6 +934,109 @@ const pintarTitulo = (
     ctx.fillStyle = papel ? '#4A4337' : 'rgba(255,255,255,0.8)';
     ctx.fillText(e.subtitulo, w / 2, y + pad * 0.7 + tam * 1.2);
   }
+  ctx.restore();
+};
+
+/**
+ * Título en modo reel: siempre en la franja A (cabecera, bajo la fecha), 72 px con interlínea 80, máximo 2 líneas
+ * dentro de la caja segura (x 120 a 960). Así el rótulo de cierre ya no baja sobre la leyenda ni sobre la fuente.
+ */
+const pintarTituloReel = (
+  ctx: CanvasRenderingContext2D, w: number, _h: number, _u: number, e: ElemTitulo, op: number, papel: boolean, acento: string,
+) => {
+  const s = w / 1080;
+  const C = REJILLA.caja;
+  const pad = 22 * s;
+  const anchoMax = (C.x1 - C.x0) * s - pad * 2;
+  ctx.save();
+  ctx.globalAlpha = op;
+  const texto = e.texto.toUpperCase();
+  let tam = LETRA_REEL.titulo;
+  let lineas: string[] = [];
+  const partir = () => {
+    ctx.font = `600 ${tam * s}px ${TITULAR}`;
+    ctx.letterSpacing = `${2 * s}px`;
+    const out: string[] = [];
+    let actual = '';
+    for (const pal of texto.split(/\s+/)) {
+      const prueba = actual ? `${actual} ${pal}` : pal;
+      if (actual && ctx.measureText(prueba).width > anchoMax) { out.push(actual); actual = pal; } else actual = prueba;
+    }
+    return [...out, actual];
+  };
+  // 72 px; si no cabe en 2 líneas, se reduce poco a poco (nunca bajo 48) en vez de cortarse.
+  for (;;) {
+    lineas = partir();
+    if ((lineas.length <= 2 && lineas.every((l) => ctx.measureText(l).width <= anchoMax)) || tam <= 48) break;
+    tam -= 4;
+  }
+  const inter = tam * s * (LETRA_REEL.interTitulo / LETRA_REEL.titulo);
+  const anchoT = Math.max(...lineas.map((l) => ctx.measureText(l).width));
+  let anchoS = 0;
+  const tamSub = 40;
+  if (e.subtitulo) { ctx.font = `500 ${tamSub * s}px ${SANS}`; ctx.letterSpacing = '0px'; anchoS = Math.min(anchoMax, ctx.measureText(e.subtitulo).width); }
+  const anchoCaja = Math.max(anchoT, anchoS) + pad * 2;
+  const altoCaja = inter * lineas.length + (e.subtitulo ? tamSub * 1.4 * s : 0) + pad * 1.2;
+  const x = (w - anchoCaja) / 2;
+  // Bajo la fecha (40 px en y 290, placa hasta ~y 352) con 20 px de aire.
+  const y = (REJILLA.cabecera.y0 + 82) * s;
+  ctx.fillStyle = papel ? '#FFFDF6' : 'rgba(12,16,22,0.88)';
+  if (op > 0.5) rotulosBajo(w, [x, y, x + anchoCaja, y + altoCaja], 'el título', tActual);
+  ctx.fillRect(x, y, anchoCaja, altoCaja);
+  ctx.fillStyle = acento;
+  ctx.fillRect(x, y + altoCaja - 6 * s, anchoCaja, 6 * s);
+  ctx.fillStyle = papel ? '#1A1A17' : '#FFFFFF';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'top';
+  ctx.font = `600 ${tam * s}px ${TITULAR}`;
+  ctx.letterSpacing = `${2 * s}px`;
+  lineas.forEach((l, i) => ctx.fillText(l, w / 2, y + pad * 0.6 + i * inter));
+  if (e.subtitulo) {
+    ctx.font = `500 ${tamSub * s}px ${SANS}`;
+    ctx.letterSpacing = '0px';
+    ctx.fillStyle = papel ? '#4A4337' : 'rgba(255,255,255,0.85)';
+    // Sin cortes: si no cabe, la letra baja lo justo (mínimo 36).
+    const a = ctx.measureText(e.subtitulo).width;
+    if (a > anchoMax) ctx.font = `500 ${Math.max(36, tamSub * anchoMax / a) * s}px ${SANS}`;
+    ctx.fillText(e.subtitulo, w / 2, y + pad * 0.6 + lineas.length * inter + 4 * s);
+  }
+  if (op > 0.3) anotarTexto({tipo: 'titulo', texto: e.texto, caja: [x, y, x + anchoCaja, y + altoCaja], px: tam});
+  ctx.restore();
+};
+
+/**
+ * Línea de fuente del reel: 30 px (el único texto bajo 36), en la franja D desde y 1206, sobre una placa de tinta al
+ * 60 % para que se lea sobre cualquier fondo. Se parte por los « · » (y si hace falta, por palabras) en lo que quepa
+ * entre x 120 y 888 (columna de botones); nunca se corta ni se encoge bajo 30 px.
+ */
+const pintarFuenteReel = (ctx: CanvasRenderingContext2D, w: number, fuente: string) => {
+  const s = w / 1080;
+  const tam = LETRA_REEL.fuente * s;
+  const padX = 12 * s;
+  const anchoMax = (REJILLA.botones.x0 - REJILLA.caja.x0) * s - padX * 2;
+  ctx.save();
+  ctx.font = `500 ${Math.round(tam)}px ${SANS}`;
+  ctx.letterSpacing = '0px';
+  const lineas: string[] = [];
+  let actual = '';
+  for (const trozo of fuente.split(/\s+/)) {
+    const prueba = actual ? `${actual} ${trozo}` : trozo;
+    if (actual && ctx.measureText(prueba).width > anchoMax) { lineas.push(actual); actual = trozo; } else actual = prueba;
+  }
+  if (actual) lineas.push(actual);
+  const inter = tam * 1.2;
+  const x = REJILLA.caja.x0 * s;
+  const y = REJILLA.fuente.y0 * s;
+  const ancho = Math.max(...lineas.map((l) => ctx.measureText(l).width)) + padX * 2;
+  const alto = inter * lineas.length + 6 * s;
+  ctx.fillStyle = 'rgba(12,14,18,0.62)';
+  ctx.beginPath();
+  ctx.roundRect(x, y, ancho, alto, 8 * s);
+  ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,0.88)';
+  ctx.textBaseline = 'top';
+  lineas.forEach((l, i) => ctx.fillText(l, x + padX, y + 3 * s + i * inter + 2 * s));
+  anotarTexto({tipo: 'fuente', texto: fuente, caja: [x, y, x + ancho, y + alto], px: LETRA_REEL.fuente});
   ctx.restore();
 };
 
