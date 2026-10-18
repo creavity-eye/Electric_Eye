@@ -3,7 +3,7 @@
 // medidas reales en userData.metros). Cada pieza lleva en su comentario las medidas con su fuente y su incertidumbre; la posición
 // de cada una está contrastada con OSM/Wikidata en src/hitos-registro.ts (Nominatim, WGS84).
 import * as THREE from 'three';
-import {Taller, M, cajaG, cilG, esferaG, tornoG, extruirG, loftG, anillo, anilloRect, radios, superelipse, superficieG, tuboG, entre, std, vidrio,
+import {Taller, M, memo, cajaG, cilG, esferaG, tornoG, extruirG, loftG, anillo, anilloRect, radios, superelipse, superficieG, tuboG, entre, std, vidrio,
   acero, oro, grano, teja, luz, normalizar, nueva, vanoG} from './monumentos-asia-africa';
 import type {P2, V3} from './monumentos-asia-africa';
 
@@ -116,7 +116,7 @@ const hotelCorinthia = () => {
 // 2010 (Pierre Goudiaby Atepa; fundido por Mansudae Art Studio, Corea del Norte). Grupo de bronce de 49 m (Wikipedia: «49 m», la estatua
 // más alta de África) sobre la colina de Collines des Mamelles, a ≈ 100 m de altitud: un hombre que sostiene en alto a un niño y, a
 // su lado, una mujer que extiende el brazo hacia el océano, con el vestido arrastrado por el viento; bajo ellos, un zócalo escalonado
-// con museo y escalinata de 198 peldaños. Incertidumbre: reparto de alturas entre zócalo (≈ 12 m) y figuras, postura de los brazos
+// con museo y escalinata de 198 peldaños. Las figuras, de 39 m del pie a la mano del niño, sobre el zócalo de ≈ 10 m. Incertidumbre: reparto de alturas entre zócalo (≈ 12 m) y figuras, postura de los brazos
 // y volumen de la ropa, estimados de fotos; la colina entera se reduce a un montículo (el monumento usa el terreno 3D).
 const renacimientoAfricano = () => {
   const g = new THREE.Group();
@@ -134,39 +134,75 @@ const renacimientoAfricano = () => {
   t.pieza('piedra', cajaG(22, 15, 2.8), {matriz: M(0, -2, 6.8), ao: 0.9, rampa: 3});
   for (const x of [-9, -3, 3, 9]) t.pieza('oscuro', vanoG('faltan-rena-v', 1.3, 3, 4, 0.3, 0), {matriz: M(x, -13.1, 0.1), color: '#4A4034'});
   const z0 = 9.6;
-  // Hombre (a la izquierda, de pie y adelantado): dos piernas, cadera, torso en V muy ancho, cabeza y brazos; mira al mar (−y).
-  for (const s of [-1, 1]) {
-    t.pieza('bronce', cajaG(3.2, 5.6, 1.2), {matriz: M(-3.6 + s * 2.0, -3.4, z0), ao: 0.95});
-    miembro(t, 'bronce', [-3.6 + s * 2.0, -2.2, z0 + 1.2], [-3.6 + s * 1.8, -1.0, z0 + 10.4], 1.9);
-    miembro(t, 'bronce', [-3.6 + s * 1.8, -1.0, z0 + 10.4], [-3.6 + s * 1.6, 0.2, z0 + 18.6], 2.3);
-  }
-  elipsoide(t, 'bronce', -3.6, 0.4, z0 + 19.6, 4.6, 3.3, 2.4);
-  elipsoide(t, 'bronce', -3.6, 0.2, z0 + 24.6, 5.2, 3.6, 5.2);
-  elipsoide(t, 'bronce', -3.6, -0.2, z0 + 29.6, 6.6, 3.2, 2.2);
-  elipsoide(t, 'bronce', -3.6, -1.0, z0 + 32.4, 1.9, 1.9, 2.2);
-  // Brazo izquierdo (el de la derecha del espectador) levantado con el niño en la mano; el otro cae junto al cuerpo.
-  miembro(t, 'bronce', [-9.6, 0.0, z0 + 29.2], [-10.4, -0.8, z0 + 20.6], 1.5);
-  miembro(t, 'bronce', [2.2, -0.4, z0 + 29.6], [5.0, -4.4, z0 + 34.2], 1.55);
-  miembro(t, 'bronce', [5.0, -4.4, z0 + 34.2], [6.6, -8.6, z0 + 35.6], 1.3);
-  elipsoide(t, 'bronce', 7.0, -9.4, z0 + 36.8, 1.9, 2.4, 1.2);
-  elipsoide(t, 'bronce', 7.0, -10.6, z0 + 38.2, 1.15, 1.15, 1.2);
-  // Mujer (a la derecha, medio paso detrás): falda barrida por el viento (anillos desplazados hacia atrás), torso, cabeza y
-  // brazo extendido hacia el océano.
-  const falda = radios(superelipse(4.4, 4.4, 2), 40);
-  t.pieza('verdin', loftG([
-    anillo(falda, 0, 1.0, 0, 8.4, 3.6, 1.7), anillo(falda, 3, 0.9, 0, 8.4, 4.0, 1.5), anillo(falda, 8, 0.68, 0, 8.4, 3.0, 1.0), anillo(falda, 14, 0.52, 0, 8.4, 2.3, 0.6),
-    anillo(falda, 20, 0.42, 0, 8.4, 1.8),
-  ], true, true), {matriz: M(0, 0, z0), uv: 'caja', pliegue: 0.8, ao: 1});
-  // Mantón que ondea tras la espalda (placa curva).
-  t.pieza('verdin', extruirG('faltan-rena-manto', [[0, 0], [5, 1.4], [10, 5], [9, 11], [4, 15], [0, 18], [-1, 8]], 1.6, 0), {matriz: M(10.6, 8.4, z0 + 12, Math.PI / 2), pliegue: 0.9});
-  elipsoide(t, 'bronce', 8.4, 1.8, z0 + 21.8, 2.7, 2.1, 3.1);
-  elipsoide(t, 'bronce', 8.4, 1.2, z0 + 26.8, 1.4, 1.3, 1.9);
-  elipsoide(t, 'bronce', 8.4, 2.2, z0 + 27.4, 1.6, 1.7, 2.1);
-  miembro(t, 'bronce', [9.8, 1.0, z0 + 24.2], [11.0, -4.4, z0 + 29.6], 0.95);
-  miembro(t, 'bronce', [11.0, -4.4, z0 + 29.6], [12.0, -11.6, z0 + 34.2], 0.8);
-  t.pieza('bronce', cajaG(1.2, 2.4, 0.8), {matriz: M(12.2, -12.6, z0 + 34.2), ao: 1});
+  // Figuras con volumen continuo (antes, maniquí de elipsoides y tubos rectos): troncos, caderas y la falda como superficies por
+  // secciones (anillos superelípticos que se desplazan con la postura) y miembros cónicos con las articulaciones redondeadas.
+  // El grupo mira al océano (−y). Vistos de frente: el hombre en el centro, adelantando la pierna izquierda, levanta con el
+  // brazo izquierdo (+x) al niño, que señala al mar; con el derecho rodea la cintura de la mujer, que va a su lado (−x) y algo
+  // detrás, echada hacia atrás, con el brazo estirado hacia atrás y la ropa y el pelo arrastrados por el viento.
+  const sec = radios(superelipse(1, 1, 2.4), 28);
+  /** Cuerpo por secciones horizontales: [cx, cy, z, rx, ry] de abajo arriba. */
+  const cuerpo = (k: string, s2: [number, number, number, number, number][], pliegue = 1.1) =>
+    t.pieza(k, loftG(s2.map(([cx, cy, z, rx, ry]) => anillo(sec, z, rx * 1.15, 0, cx, cy, ry * 1.15)), true, true), {uv: 'caja', pliegue, ao: 1});
+  /** Miembro cónico de a (radio r1) a b (radio r2), con las juntas redondeadas. */
+  const conico = (k: string, a: V3, b: V3, r1: number, r2: number) => {
+    // Miembros recios, como los de bronce del original.
+    r1 *= 1.3;
+    r2 *= 1.3;
+    const q = Math.round((r2 / r1) * 20) / 20;
+    t.pieza(k, memo(`rena-cono${q}`, () => new THREE.CylinderGeometry(q, 1, 1, 14, 1, true)), {matriz: entre(a, b, r1), pliegue: 1.1, ao: 0.95});
+    elipsoide(t, k, ...a, r1, r1, r1);
+    elipsoide(t, k, ...b, r2, r2, r2);
+  };
+  // ── Hombre (x ≈ +1,5) ──
+  const hx = 1.5;
+  // Piernas: la izquierda (+x) adelantada, la derecha atrás; pies sobre el zócalo.
+  conico('bronce', [hx + 2.2, -4.4, z0 + 1.01], [hx + 2.0, -2.6, z0 + 8.06], 1.5, 1.9);
+  conico('bronce', [hx + 2.0, -2.6, z0 + 8.06], [hx + 1.6, -0.4, z0 + 15.46], 1.9, 2.7);
+  conico('bronce', [hx - 2.2, 3.4, z0 + 1.01], [hx - 2.0, 2.2, z0 + 7.9], 1.5, 1.9);
+  conico('bronce', [hx - 2.0, 2.2, z0 + 7.9], [hx - 1.6, 0.6, z0 + 15.46], 1.9, 2.7);
+  t.pieza('bronce', cajaG(2.6, 4.8, 1.2), {matriz: M(hx + 2.2, -5.2, z0), ao: 0.95});
+  t.pieza('bronce', cajaG(2.6, 4.8, 1.2), {matriz: M(hx - 2.2, 3.0, z0), ao: 0.95});
+  // Caderas y tronco en V, echado hacia delante (−y) y algo girado hacia el niño.
+  cuerpo('bronce', [[hx, 0.2, z0 + 13.94, 3.9, 2.6], [hx, 0, z0 + 16.3, 4.3, 2.8], [hx + 0.1, -0.3, z0 + 18.14, 3.8, 2.5],
+    [hx + 0.2, -0.7, z0 + 20.5, 4.6, 2.8], [hx + 0.3, -1.1, z0 + 23.02, 5.8, 3.1], [hx + 0.4, -1.4, z0 + 24.86, 6.6, 2.9],
+    [hx + 0.4, -1.5, z0 + 25.87, 5.4, 2.4], [hx + 0.4, -1.6, z0 + 26.54, 2.0, 1.7]]);
+  // Cuello y cabeza, mirando al frente y un poco arriba (al niño).
+  conico('bronce', [hx + 0.4, -1.6, z0 + 26.21], [hx + 0.5, -1.9, z0 + 27.72], 1.3, 1.2);
+  elipsoide(t, 'bronce', hx + 0.5, -2.2, z0 + 28.9, 1.9, 2.1, 2.3);
+  // Brazo izquierdo (+x) en alto: hombro, codo y mano bajo el niño.
+  conico('bronce', [hx + 5.6, -1.4, z0 + 25.03], [hx + 7.6, -3.4, z0 + 29.9], 1.7, 1.35);
+  conico('bronce', [hx + 7.6, -3.4, z0 + 29.9], [hx + 7.4, -6.0, z0 + 33.94], 1.35, 1.0);
+  // Brazo derecho (−x): baja y rodea la cintura de la mujer.
+  conico('bronce', [hx - 5.6, -1.2, z0 + 24.7], [hx - 7.2, 0.4, z0 + 19.99], 1.6, 1.25);
+  conico('bronce', [hx - 7.2, 0.4, z0 + 19.99], [hx - 9.6, 0.6, z0 + 17.3], 1.25, 0.95);
+  // ── Niño, sentado en la mano y señalando al mar con el brazo derecho ──
+  cuerpo('bronce', [[hx + 7.3, -6.4, z0 + 34.1, 1.3, 1.1], [hx + 7.2, -6.6, z0 + 35.45, 1.5, 1.1], [hx + 7.1, -7.0, z0 + 37.13, 1.4, 1.0],
+    [hx + 7.1, -7.1, z0 + 37.63, 0.7, 0.6]]);
+  elipsoide(t, 'bronce', hx + 7.1, -7.2, z0 + 38.64, 1.0, 1.05, 1.15);
+  conico('bronce', [hx + 6.3, -7.2, z0 + 36.96], [hx + 5.9, -10.6, z0 + 39.14], 0.55, 0.4);
+  conico('bronce', [hx + 6.6, -6.0, z0 + 34.44], [hx + 6.0, -8.6, z0 + 33.77], 0.6, 0.45);
+  // ── Mujer (x ≈ −6,8, medio paso detrás), echada hacia atrás ──
+  const mx = -6.8, my = 2.6;
+  // Falda larga ceñida arriba y barrida por el viento hacia atrás (+y) y hacia fuera (−x) abajo.
+  cuerpo('verdin', [[mx - 1.6, my + 3.4, z0 + 0.17, 4.0, 5.2], [mx - 1.2, my + 2.6, z0 + 2.52, 3.7, 4.5], [mx - 0.6, my + 1.6, z0 + 6.72, 3.2, 3.4],
+    [mx - 0.2, my + 1.0, z0 + 10.92, 3.0, 2.6], [mx, my + 0.8, z0 + 14.28, 3.2, 2.3], [mx, my + 0.9, z0 + 16.13, 2.8, 2.0]], 0.9);
+  // Tronco, cada vez más atrás al subir; cabeza echada hacia atrás.
+  cuerpo('bronce', [[mx, my + 0.9, z0 + 15.96, 2.8, 2.0], [mx + 0.1, my + 1.4, z0 + 18.14, 2.6, 1.9], [mx + 0.2, my + 2.2, z0 + 20.33, 3.4, 2.1],
+    [mx + 0.2, my + 2.9, z0 + 22.01, 3.9, 1.9], [mx + 0.2, my + 3.3, z0 + 22.85, 3.0, 1.6], [mx + 0.2, my + 3.6, z0 + 23.35, 1.2, 1.0]]);
+  conico('bronce', [mx + 0.2, my + 3.5, z0 + 23.02], [mx + 0.1, my + 4.2, z0 + 24.36], 0.9, 0.85);
+  elipsoide(t, 'bronce', mx + 0.1, my + 4.4, z0 + 25.37, 1.3, 1.5, 1.7);
+  // Pelo suelto al viento, hacia atrás.
+  cuerpo('bronce', [[mx + 0.1, my + 5.2, z0 + 24.53, 0.9, 1.0], [mx + 0.2, my + 6.8, z0 + 25.03, 1.1, 1.3], [mx + 0.3, my + 8.4, z0 + 25.37, 0.6, 0.9]]);
+  // Brazo izquierdo (+x) sobre el hombro del hombre; el derecho (−x), estirado hacia atrás y abajo.
+  conico('bronce', [mx + 3.2, my + 2.2, z0 + 21.84], [mx + 5.4, my - 0.6, z0 + 23.18], 0.95, 0.75);
+  conico('bronce', [mx + 5.4, my - 0.6, z0 + 23.18], [hx - 3.8, -1.8, z0 + 25.37], 0.75, 0.6);
+  conico('bronce', [mx - 3.2, my + 2.6, z0 + 21.84], [mx - 5.4, my + 6.4, z0 + 19.49], 0.95, 0.8);
+  conico('bronce', [mx - 5.4, my + 6.4, z0 + 19.49], [mx - 7.2, my + 10.6, z0 + 17.3], 0.8, 0.6);
+  // Manto que cae de los hombros de la mujer y el viento arrastra hacia atrás: una tela fina por secciones, cada vez más lejos.
+  cuerpo('verdin', [[mx - 1.2, my + 13.4, z0 + 5.2, 2.2, 0.35], [mx - 0.8, my + 10.6, z0 + 9.4, 3.0, 0.5], [mx - 0.4, my + 7.8, z0 + 14.2, 3.2, 0.6],
+    [mx - 0.2, my + 5.6, z0 + 19, 3.0, 0.7], [mx, my + 4.4, z0 + 22.4, 2.6, 0.8]], 0.9);
   // Pedestal bajo los pies de la mujer.
-  t.pieza('piedra', cajaG(11, 9, 1.4), {matriz: M(8.4, 3.0, z0 - 1.4), ao: 0.9});
+  t.pieza('piedra', cajaG(11, 10, 1.4), {matriz: M(mx - 0.6, my + 1.6, z0 - 1.4), ao: 0.9});
   return normalizar(t.volcar(g), {tipo: 'monumento'});
 };
 
