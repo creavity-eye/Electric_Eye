@@ -55,6 +55,19 @@ export const ZONAS_SEGURAS: ZonaSegura[] = [
 
 export const zonaSeguraDe = (id?: string | null) => ZONAS_SEGURAS.find((z) => z.id === id) ?? ZONAS_SEGURAS[0];
 
+// ── Letra legible en el móvil ─────────────────────────────────────────────────────
+
+/**
+ * ¿Formato que se ve en un móvil a pantalla completa? Vertical (9:16), 4:5 y 1:1: el cuadro entero mide lo que el ancho
+ * del teléfono, así que la letra pensada para una tele de 16:9 sale diminuta (leyenda de Irán 9:16 a 16 px, 18-10).
+ */
+export const esFormatoMovil = (ancho: number, alto: number) => ancho / alto <= 1.001;
+/**
+ * Tamaño mínimo de letra (px de cuerpo sobre 1080 de ancho) en los formatos de móvil (encargo del 18-10: leyenda
+ * ~28 px y rótulos ~40 px en 1080×1920). Lo usan el overlay (leyendas, fuente, títulos) y los rótulos del mapa (capas.ts).
+ */
+export const LETRA_MOVIL = {leyenda: 28, rotulo: 40, fuente: 24};
+
 // ── Reencuadre de los planos al cambiar de formato ────────────────────────────────
 
 const ALTO_REF = 540; // = ALTO_REFERENCIA de camara.ts

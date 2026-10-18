@@ -13,6 +13,7 @@ import polygonClipping, {type MultiPolygon} from 'polygon-clipping';
 import type {ExpressionSpecification, FilterSpecification, GeoJSONSource, LayerSpecification, Map as MapLibre} from 'maplibre-gl';
 import {pintarEncima, relevoDe, visibilidad, visibilidadConCortes} from './geo';
 import {cortesDe} from './camara';
+import {esFormatoMovil, LETRA_MOVIL} from './formatos';
 import {BANDOS, filtroSinOcultos, paletaDe} from './estilos';
 import type {ElemFrente, ElemPais, ElemTerritorio, Elemento, LonLat, OpcionesEstilo, Proyecto} from './proyecto';
 
@@ -770,7 +771,9 @@ const placa = (ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h
 /** Gancho de overlay.ts: rótulo de fecha y leyenda de bandos (debajo de los títulos). */
 export const pintarEpocas = (ctx: CanvasRenderingContext2D, w: number, h: number, p: Proyecto, t: number,
   margen: {arriba: number; abajo: number; derecha: number},
-  apoyo: {focoEn?: (x0: number, y0: number, x1: number, y1: number) => number; memoria?: Map<string, string>} = {}) => {
+  apoyo: {focoEn?: (x0: number, y0: number, x1: number, y1: number) => number; memoria?: Map<string, string>;
+    /** Avisa de la caja (px del lienzo) de un panel pintado: los rótulos del mapa se apartan de él (capas.ts). */
+    panel?: (nombre: string, caja: [number, number, number, number]) => void} = {}) => {
   const u = Math.min(w, h) / 1080;
   const vertical = h > w;
   // Rótulo de fecha: una placa de papel con el año (o la fecha) en la Times del atlas.
@@ -802,6 +805,7 @@ export const pintarEpocas = (ctx: CanvasRenderingContext2D, w: number, h: number
       const opPlaca = Math.min(1, pedidos.filter((q) => q.posicion === x.posicion).reduce((a, q) => a + q.op, 0));
       ctx.globalAlpha = opPlaca * 0.94;
       placa(ctx, px, py, ancho, alto, u);
+      if (opPlaca > 0.3) apoyo.panel?.(`la fecha ${x.posicion}`, [px, py, px + ancho, py + alto]);
       ctx.globalAlpha = x.op;
       ctx.fillStyle = '#F3ECE0';
       ctx.textBaseline = 'middle';
@@ -872,15 +876,36 @@ export const pintarEpocas = (ctx: CanvasRenderingContext2D, w: number, h: number
   ctx.save();
   // Leyenda de marca: panel de tinta translúcido, barrita redondeada del color del bando y etiqueta en versalitas
   // espaciadas (misma familia que la gráfica de barras y los créditos).
-  const fFila = `600 ${Math.round(16 * u)}px "Inter", "Helvetica Neue", Arial, sans-serif`;
+  // En formatos de móvil (9:16, 4:5, 1:1) la letra sube a LETRA_MOVIL.leyenda (28 px sobre 1080 de ancho): a 16 px la
+  // leyenda del reel de Irán era ilegible en un teléfono (18-10). Todo el panel escala con ella; si una fila no cabe en
+  // el ancho útil (del margen izquierdo a la columna de botones), se parte en líneas en vez de salirse del cuadro.
+  const k = esFormatoMovil(w, h) ? LETRA_MOVIL.leyenda / 16 : 1;
+  const uL = u * k;
+  const fFila = `600 ${Math.round(16 * uL)}px "Inter", "Helvetica Neue", Arial, sans-serif`;
   ctx.font = fFila;
-  ctx.letterSpacing = `${1.6 * u}px`;
-  const pad = 14 * u;
-  const fila = 30 * u;
-  const barra = {w: 26 * u, h: 10 * u};
-  const textos = [...filas.keys()].map((k) => k.toUpperCase());
-  const ancho = Math.max(...textos.map((k) => ctx.measureText(k).width)) + barra.w + 12 * u + pad * 2;
-  const alto = filas.size * fila + pad * 2 - (fila - 16 * u);
+  ctx.letterSpacing = `${1.6 * uL}px`;
+  const pad = 14 * uL;
+  const interlinea = 20 * uL;
+  const sepFila = 10 * uL;
+  const barra = {w: 26 * uL, h: 10 * uL};
+  const sangria = barra.w + 12 * uL;
+  const anchoUtil = w - 44 * u - (vertical ? margen.derecha : 44) * u - pad * 2 - sangria;
+  const partir = (texto: string) => {
+    const lineas: string[] = [];
+    let actual = '';
+    for (const palabra of texto.split(' ')) {
+      const prueba = actual ? `${actual} ${palabra}` : palabra;
+      if (actual && ctx.measureText(prueba).width > anchoUtil) {
+        lineas.push(actual);
+        actual = palabra;
+      } else actual = prueba;
+    }
+    return [...lineas, actual];
+  };
+  const textos = [...filas.keys()].map((k) => partir(k.toUpperCase()));
+  const ancho = Math.max(...textos.flat().map((l) => ctx.measureText(l).width)) + sangria + pad * 2;
+  const altoFila = (ls: string[]) => ls.length * interlinea;
+  const alto = textos.reduce((a, ls) => a + altoFila(ls), 0) + sepFila * (textos.length - 1) + pad * 2;
   const logo = Boolean(p.marca?.imagen);
   // En vertical, por encima de la línea de fuente (que va en el borde de la zona segura de abajo y puede ir en dos líneas).
   const base = vertical ? h - (margen.abajo + 96) * u : h - (logo ? 54 + 0.154 * 1080 + 24 : 44) * u;
@@ -912,24 +937,25 @@ export const pintarEpocas = (ctx: CanvasRenderingContext2D, w: number, h: number
     }
     if (elegido) [x0, y0] = elegido.split('|').map(Number);
   }
+  if (opLey > 0.3) apoyo.panel?.('la leyenda de bandos', [x0, y0, x0 + ancho, y0 + alto]);
   ctx.globalAlpha = opLey;
   ctx.fillStyle = 'rgba(19,20,23,0.8)';
   ctx.beginPath();
   ctx.roundRect(x0, y0, ancho, alto, 6 * u);
   ctx.fill();
   let y = y0 + pad;
-  for (const [texto, f] of filas) {
+  [...filas.values()].forEach((f, i) => {
     ctx.globalAlpha = opLey * f.op;
-    const cy = y + 8 * u;
+    const cy = y + interlinea / 2;
     ctx.fillStyle = f.color;
     ctx.beginPath();
     ctx.roundRect(x0 + pad, cy - barra.h / 2, barra.w, barra.h, barra.h / 2);
     ctx.fill();
     ctx.fillStyle = 'rgba(243,236,224,0.92)';
     ctx.textBaseline = 'middle';
-    ctx.fillText(texto.toUpperCase(), x0 + pad + barra.w + 12 * u, cy + 1 * u);
-    y += fila;
-  }
+    textos[i].forEach((l, j) => ctx.fillText(l, x0 + pad + sangria, cy + j * interlinea + 1 * uL));
+    y += altoFila(textos[i]) + sepFila;
+  });
   ctx.restore();
 };
 

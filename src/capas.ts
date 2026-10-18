@@ -16,6 +16,7 @@ import {fijarVida} from './ciudad-vida3d';
 import {type Ataque3d, fijarAtaques} from './capa-ataques';
 import {aplicarTematicas, olvidarTematicas} from './tematicas';
 import {cajaCifra, MARGEN_VERTICAL} from './overlay';
+import {esFormatoMovil, LETRA_MOVIL} from './formatos';
 import {aniosEpoca, aplicarEpocas, conCreditosEpocas, contornoEntidadEpoca, factorModerno, luminanciaHex, ocultarVariantesEpoca, rotulosEpocaVisibles} from './epocas';
 import type {ElemCapa, ElemCifra, ElemPin, ElemZona, Elemento, LonLat, Proyecto} from './proyecto';
 
@@ -71,6 +72,8 @@ export const precargarImagenes = async (p: Proyecto) => {
 const geometrias = new Map<string, MultiPolygon>();
 /** Punto de rótulo de cada país (data/paises-etiquetas.geojson) y sus propiedades, para medir si cabe en el cuadro. */
 const rotulosPais = new Map<string, {en: LonLat; q: Record<string, unknown>}>();
+/** Punto del nombre de un país (paises-etiquetas): el reencuadre al cambiar de formato lo mete en cuadro (proyecto.ts). */
+export const puntoRotuloPais = (iso: string): LonLat | null => rotulosPais.get(iso)?.en ?? null;
 let cargaGeometrias: Promise<void> | null = null;
 export const precargarGeometrias = () => {
   const url = (r: string) => new URL(r, document.baseURI).href;
@@ -1663,10 +1666,10 @@ const ciudadesTapadas = (map: MapLibre, p: Proyecto, textos: GeoJSON.Feature[], 
   const nombres: string[] = [];
   const opacidades: number[] = [];
   for (const f of textos) {
-    const q = f.properties as {texto?: string; tamano?: number; op?: number; chip?: number; espaciado?: number; subir?: [number, number]};
+    const q = f.properties as {texto?: string; tamano?: number; op?: number; chip?: number; espaciado?: number; subir?: [number, number]; tamPx?: number};
     if (!q.texto || (q.op ?? 1) < 0.05) continue;
     const c = map.project((f.geometry as GeoJSON.Point).coordinates as [number, number]);
-    const tam = Math.max(16, q.tamano ?? 16);
+    const tam = q.tamPx ?? Math.max(16, q.tamano ?? 16);
     const lineas = q.texto.split('\n');
     const w = Math.max(...lineas.map((l) => l.length)) * tam * (0.62 + (q.espaciado ?? 0)) + 8;
     if (q.chip === 1) {
@@ -1852,6 +1855,182 @@ const apartarFichas = (fichas: {f: GeoJSON.Feature; x: number; y: number; ancho:
       props.subir = [0, props.subir[1] - (c.y - y) / 15];
     }
     puestas.push({x: c.x, y, ancho: c.ancho, alto: c.alto});
+  }
+};
+
+// ── Rótulos de la pieza dentro del cuadro y de la zona segura ───────────────────────────────────────────────────
+// Encargo del 18-10 (reel de Irán 9:16, t 33 s): «AL UDEID» y «V FLOTA (BARÉIN)» salían cortados por el borde izquierdo
+// y uno encima del otro. El motor colocaba cada texto centrado en su punto sin mirar el cuadro. Ahora, en cada
+// fotograma y para cualquier formato: (1) se parte en líneas y, si aún no cabe, se reduce hasta el mínimo legible
+// (LETRA_MOVIL.rotulo en móvil); (2) la caja se mete dentro de la zona útil (en vertical, la zona segura de la app);
+// (3) si pisa otro rótulo, un panel del overlay (fecha, leyenda, título) o una ficha, se aparta al lado libre más
+// cercano; (4) si se ha separado de su punto, una línea guía fina los une. Un rótulo cuyo punto sale del cuadro se
+// funde (no se queda pegado al borde ni sale cortado). Todo es continuo con la cámara: no salta de un cuadro a otro.
+type Caja = [number, number, number, number];
+let medidor: CanvasRenderingContext2D | null = null;
+/** Ancho de una línea en px a cuerpo 'tam' (Tinos negrita, la letra de los rótulos; si no ha cargado, media por letra). */
+const anchoLinea = (texto: string, tam: number, espaciado: number) => {
+  medidor ??= document.createElement('canvas').getContext('2d');
+  let w = 0;
+  if (medidor && document.fonts?.check?.('700 20px Tinos')) {
+    medidor.font = '700 100px Tinos';
+    w = (medidor.measureText(texto).width / 100) * tam;
+  } else {
+    for (const c of texto) w += tam * (c === ' ' ? 0.28 : c === c.toUpperCase() && c !== c.toLowerCase() ? 0.74 : 0.52);
+  }
+  return w + texto.length * espaciado * tam;
+};
+/** Parte un texto en líneas de como mucho 'max' px (por palabras; una palabra más larga va sola). */
+const partirLineas = (texto: string, tam: number, espaciado: number, max: number) => {
+  const lineas: string[] = [];
+  for (const parrafo of texto.split('\n')) {
+    let actual = '';
+    for (const palabra of parrafo.split(' ')) {
+      const prueba = actual ? `${actual} ${palabra}` : palabra;
+      if (actual && anchoLinea(prueba, tam, espaciado) > max) {
+        lineas.push(actual);
+        actual = palabra;
+      } else actual = prueba;
+    }
+    lineas.push(actual);
+  }
+  return lineas;
+};
+/** Zona útil para rótulos (px CSS del mapa): el cuadro con un margen y, en vertical, la zona segura de la app. */
+export const zonaUtilRotulos = (W: number, H: number): Caja => {
+  if (H > W) {
+    const u = W / 1080;
+    return [Math.max(MARGEN_VERTICAL.izquierda, 24) * u, MARGEN_VERTICAL.arriba * u, W - MARGEN_VERTICAL.derecha * u, H - MARGEN_VERTICAL.abajo * u];
+  }
+  return [0.025 * W, 0.04 * H, 0.975 * W, 0.94 * H];
+};
+/** Cuerpo mínimo (px CSS del mapa) de un rótulo: en móvil, LETRA_MOVIL.rotulo sobre 1080 de ancho; en horizontal, 12. */
+export const cuerpoMinimoRotulo = (W: number, H: number) => (esFormatoMovil(W, H) ? (LETRA_MOVIL.rotulo / 1080) * W : 12);
+
+const encajarRotulos = (map: MapLibre, p: Proyecto, t: number, textos: GeoJSON.Feature[], pins: GeoJSON.Feature[], guias: GeoJSON.Feature[]) => {
+  const cont = map.getContainer();
+  const [W, H] = [cont.clientWidth, cont.clientHeight];
+  if (!W || !H) return;
+  const zona = zonaUtilRotulos(W, H);
+  const [zx0, zy0, zx1, zy1] = zona;
+  const minimo = cuerpoMinimoRotulo(W, H);
+  const ts = map.getLayoutProperty('mm-textos', 'text-size') as unknown;
+  // Escala de la tipografía elegida (estilos.ts, capasTextoProyecto): ['*', esc, …] o, sin escala, ['max', …].
+  const esc = Array.isArray(ts) && ts[0] === '*' && typeof ts[1] === 'number' ? ts[1] : 1;
+  const placa = map.getLayoutProperty('mm-textos', 'icon-image') != null;
+  // Obstáculos: paneles del overlay pintados en este segundo (fecha, leyenda, título, cifra) y las fichas de los pins.
+  const obstaculos: Caja[] = [...panelesOverlay.values()].filter((x) => Math.abs(x.t - t) < 0.5).map((x) => x.caja);
+  for (const f of pins) {
+    const q = f.properties as {estilo?: string; op?: number; tam?: number};
+    if ((q.op ?? 1) < 0.3) continue;
+    const s = map.project((f.geometry as GeoJSON.Point).coordinates as [number, number]);
+    if (!Number.isFinite(s.x) || s.x < 0 || s.x > W || s.y < 0 || s.y > H) continue;
+    // Ficha de pie (base en el punto) o punto con pulso: caja aproximada de la pieza en pantalla.
+    const k = Math.min(1.6, Math.max(0.6, q.tam ?? 1)) * (H / 540);
+    if (q.estilo === 'ficha' || q.estilo === 'modelo') obstaculos.push([s.x - 9 * k, s.y - 22 * k, s.x + 9 * k, s.y + 2 * k]);
+    else obstaculos.push([s.x - 5 * k, s.y - 5 * k, s.x + 5 * k, s.y + 5 * k]);
+  }
+  type R = {f: GeoJSON.Feature; ancla: {x: number; y: number}; w: number; h: number; x: number; y: number};
+  const puestos: R[] = [];
+  const choca = (a: Caja, b: Caja, m = 3) => a[0] < b[2] + m && a[2] + m > b[0] && a[1] < b[3] + m && a[3] + m > b[1];
+  const cajaDe = (x: number, y: number, w: number, h: number): Caja => [x - w / 2, y - h / 2, x + w / 2, y + h / 2];
+  const meter = (x: number, y: number, w: number, h: number) => [
+    w >= zx1 - zx0 ? (zx0 + zx1) / 2 : Math.min(zx1 - w / 2, Math.max(zx0 + w / 2, x)),
+    h >= zy1 - zy0 ? (zy0 + zy1) / 2 : Math.min(zy1 - h / 2, Math.max(zy0 + h / 2, y)),
+  ] as const;
+  // Etiquetas de los pins (cartela de papel o halo, encima de la pieza): el pin no se mueve, la etiqueta se corre a lo
+  // ancho (y a lo alto si hace falta) para caber en la zona útil; va primero porque los textos libres se apartan de ella.
+  const escPins = (() => {
+    const v = map.getLayoutProperty('mm-pins-papel', 'text-size') as unknown;
+    return typeof v === 'number' ? v : 15;
+  })();
+  for (const f of pins) {
+    const q = f.properties as {texto?: string; op?: number; etiqueta?: string; estilo?: string; offset?: [number, number]};
+    if (!q.texto || (q.op ?? 0) <= 0.01 || (q.etiqueta !== 'papel' && q.etiqueta !== 'halo')) continue;
+    const s = map.project((f.geometry as GeoJSON.Point).coordinates as [number, number]);
+    if (!Number.isFinite(s.x) || s.x < 0 || s.x > W || s.y < 0 || s.y > H) continue;
+    const tam = q.etiqueta === 'papel' ? escPins : 20;
+    const papel = q.etiqueta === 'papel';
+    // Desplazamiento de la capa (estilos.ts, mm-pins-papel / mm-pins-halo), en em.
+    const base: [number, number] = q.estilo === 'ficha' ? [0, papel ? -5.4 : -5] : q.estilo === 'modelo' ? [0, papel ? 1.5 : 1.3] : [0, papel ? -1.6 : -1.1];
+    const lineas = q.texto.split('\n');
+    const w = Math.max(...lineas.map((l) => anchoLinea(l, tam, papel ? 0.02 : 0.06))) + (papel ? 28 : 6);
+    const h = lineas.length * tam * 1.2 + (papel ? 14 : 4);
+    const arriba = q.estilo !== 'modelo'; // ancla 'bottom': la caja queda encima del punto desplazado
+    const cy = s.y + base[1] * tam + (arriba ? -h / 2 : h / 2);
+    const [x, y] = meter(s.x, cy, w, h);
+    if (Math.abs(x - s.x) > 0.5 || Math.abs(y - cy) > 0.5) q.offset = [+(base[0] + (x - s.x) / tam).toFixed(3), +(base[1] + (y - cy) / tam).toFixed(3)];
+    puestos.push({f, ancla: s, w, h, x, y});
+  }
+  for (const f of textos) {
+    const q = f.properties as {texto?: string; tamano?: number; op?: number; chip?: number; espaciado?: number; sinPlaca?: number;
+      tamPx?: number; maxAncho?: number};
+    if (q.chip === 1 || !q.texto || (q.op ?? 0) <= 0.01) continue;
+    const ancla = map.project((f.geometry as GeoJSON.Point).coordinates as [number, number]);
+    if (!Number.isFinite(ancla.x) || !Number.isFinite(ancla.y)) continue;
+    const conPlaca = placa && q.sinPlaca !== 1;
+    const [padX, padY] = conPlaca ? [11, 9] : [4, 4];
+    const esp = q.espaciado ?? 0;
+    // Cuerpo pedido (el de la capa: esc × máx(tamaño, 16)) y, en móvil, nunca por debajo del mínimo legible.
+    const pedido = Math.max(esc * Math.max(q.tamano ?? 16, 16), minimo);
+    // Ancho útil de una línea: la zona útil (o las 14 em de la capa, como hasta ahora en horizontal).
+    const util = zx1 - zx0 - 2 * padX;
+    let tam = pedido;
+    let lineas = partirLineas(q.texto, tam, esp, Math.min(util, 14 * tam));
+    const ancho = (ls: string[], c: number) => Math.max(...ls.map((l) => anchoLinea(l, c, esp)));
+    // Más de dos líneas o una palabra que no cabe: se reduce el cuerpo (de medio en medio píxel) hasta el mínimo.
+    while ((lineas.length > 2 || ancho(lineas, tam) > util) && tam > minimo) {
+      tam = Math.max(minimo, tam - 0.5);
+      lineas = partirLineas(q.texto, tam, esp, Math.min(util, 14 * tam));
+    }
+    q.texto = lineas.join('\n');
+    q.maxAncho = 200; // ya partido aquí: que MapLibre no vuelva a partirlo a su manera
+    if (tam !== esc * Math.max(q.tamano ?? 16, 16)) q.tamPx = +tam.toFixed(2);
+    const w = ancho(lineas, tam) + 2 * padX;
+    const h = lineas.length * tam * 1.2 + padY;
+    // Punto fuera del cuadro: el rótulo se funde según sale (con media caja fuera ya no se ve).
+    const fuera = Math.max(0, -ancla.x, ancla.x - W) + Math.max(0, -ancla.y, ancla.y - H);
+    if (fuera > 0) q.op = (q.op ?? 1) * Math.max(0, 1 - fuera / Math.max(12, Math.min(w, h * 2) / 2));
+    if ((q.op ?? 0) <= 0.01) continue;
+    let [x, y] = meter(ancla.x, ancla.y, w, h);
+    // Si pisa un rótulo ya puesto o un obstáculo, se prueba al lado libre más cercano (arriba, abajo, izquierda,
+    // derecha de lo que pisa), dentro de la zona útil; gana el que menos se aleja de su punto.
+    const ocupado = (c: Caja) => puestos.some((o) => choca(c, cajaDe(o.x, o.y, o.w, o.h))) || obstaculos.some((o) => choca(c, o));
+    if (ocupado(cajaDe(x, y, w, h))) {
+      const cands: [number, number][] = [];
+      for (const o of [...puestos.map((r) => cajaDe(r.x, r.y, r.w, r.h)), ...obstaculos]) {
+        if (!choca(cajaDe(x, y, w, h), o, 40)) continue;
+        cands.push([x, o[1] - h / 2 - 4], [x, o[3] + h / 2 + 4], [o[0] - w / 2 - 4, y], [o[2] + w / 2 + 4, y]);
+      }
+      let mejor: [number, number] | null = null;
+      let dMejor = Infinity;
+      for (const [cx, cy] of cands) {
+        const [mx, my] = meter(cx, cy, w, h);
+        if (ocupado(cajaDe(mx, my, w, h))) continue;
+        const d = Math.hypot(mx - ancla.x, my - ancla.y);
+        if (d < dMejor) [mejor, dMejor] = [[mx, my], d];
+      }
+      if (mejor) [x, y] = mejor;
+    }
+    puestos.push({f, ancla, w, h, x, y});
+    // Movido: el punto pasa a donde va el rótulo y, si se ha separado de su sitio, una línea guía hasta el borde de la caja.
+    if (Math.hypot(x - ancla.x, y - ancla.y) > 0.5) {
+      const l = map.unproject([x, y]);
+      (f.geometry as GeoJSON.Point).coordinates = [l.lng, l.lat];
+      const dentro = ancla.x >= x - w / 2 && ancla.x <= x + w / 2 && ancla.y >= y - h / 2 && ancla.y <= y + h / 2;
+      if (!dentro && fuera === 0) {
+        // Punto del borde de la caja en la dirección del punto de origen.
+        const dx = ancla.x - x, dy = ancla.y - y;
+        const s = Math.min(Math.abs(dx) > 1e-6 ? (w / 2) / Math.abs(dx) : Infinity, Math.abs(dy) > 1e-6 ? (h / 2) / Math.abs(dy) : Infinity);
+        const borde = map.unproject([x + dx * s, y + dy * s]);
+        const a = map.unproject([ancla.x, ancla.y]);
+        if (Math.hypot(dx * (1 - s), dy * (1 - s)) > 6) {
+          guias.push({type: 'Feature', properties: {op: q.op ?? 1}, geometry: {type: 'LineString',
+            coordinates: [[a.lng, a.lat], [borde.lng, borde.lat]]}});
+          guias.push({type: 'Feature', properties: {op: q.op ?? 1}, geometry: {type: 'Point', coordinates: [a.lng, a.lat]}});
+        }
+      }
+    }
   }
 };
 
@@ -2172,8 +2351,11 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
   medir('ae.fijar:mm-zonas', () => fijar(map, 'mm-zonas', fc(zonas)));
   medir('ae.fijar:mm-rutas', () => fijar(map, 'mm-rutas', fc(rutas)));
   medir('ae.fijar:mm-flechas', () => fijar(map, 'mm-flechas', fc(flechas)));
-  medir('ae.fijar:mm-pins', () => fijar(map, 'mm-pins', fc(pins)));
   medir('ae.apartarFichas', () => apartarFichas(fichasColumna));
+  const guias: GeoJSON.Feature[] = [];
+  medir('ae.encajarRotulos', () => encajarRotulos(map, p, t, textos, pins, guias));
+  if (map.getSource('mm-guias')) medir('ae.fijar:mm-guias', () => fijar(map, 'mm-guias', fc(guias)));
+  medir('ae.fijar:mm-pins', () => fijar(map, 'mm-pins', fc(pins)));
   medir('ae.fijar:mm-textos', () => fijar(map, 'mm-textos', fc(textos)));
   medir('ae.avanzarReloj', () => avanzarReloj(map, p, t));
   // Antes que las ciudades: ellas miran dónde van este plano los nombres de la historia.

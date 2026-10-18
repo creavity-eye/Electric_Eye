@@ -11,7 +11,7 @@ import {CREDITO_CIUDAD} from './ciudad2d';
 import {ALTO_REFERENCIA, anchoReferencia, CAMPO_VERTICAL, desfaseZoom, INCLINACION_MAXIMA, INCLINACION_POR_DEFECTO, ordenar, ponerVista, vistaEn} from './camara';
 import {modeloPara, precargarModelos} from './modelos3d';
 import {buscarPiezas, catalogo3d, piezaPorClave, type Pieza3d} from './catalogo3d';
-import {aplicarElementos, borrador, olvidarEstado, precargarGeometrias, precargarImagenes, registrarImagenes} from './capas';
+import {aplicarElementos, borrador, olvidarEstado, precargarGeometrias, precargarImagenes, puntoRotuloPais, registrarImagenes} from './capas';
 import {ATRIBUCION_CIUDAD, prepararCiudad3d} from './ciudad3d';
 import {capturarMiniaturaCiudad, iniciarGaleriaCiudades} from './galeria-ciudades';
 import {admitePlanoCiudad, ATRIBUCION, BANDOS, construirEstilo, escalaPuntos, fijarDetalleRelieve, NOMBRES_ESTILO, paletaDe, PALETAS, PALETAS_ATLAS, TIPOGRAFIAS} from './estilos';
@@ -1737,9 +1737,9 @@ $('duracion').addEventListener('change', () => cambio(() => {
 }, true));
 $('fps').addEventListener('change', () => cambio(() => (p.fps = Number($<HTMLSelectElement>('fps').value))));
 const aplicarFormato = (w: number, h: number) => {
-  let d = {zoom: 0, inclinacion: 0};
+  let d = {zoom: 0, inclinacion: 0, planos: 0};
   const escAntes = escalaPuntos(p.ancho, p.alto);
-  cambio(() => (d = cambiarFormato(p, w, h)));
+  cambio(() => (d = cambiarFormato(p, w, h, true, puntoRotuloPais)));
   // Los puntos de ciudad se escalan con el lado corto del formato: van en el estilo, que se rehace si cambia.
   if (escalaPuntos(p.ancho, p.alto) !== escAntes) recargarEstilo();
   sincronizarCabecera();
@@ -1749,7 +1749,10 @@ const aplicarFormato = (w: number, h: number) => {
   renderLinea();
   renderInspector();
   const signo = (n: number) => `${n > 0 ? '+' : ''}${n}`;
-  if (d.zoom) avisar(`Formato ${w}×${h} · cámara adaptada (zoom ${signo(d.zoom)}${d.inclinacion ? `, inclinación ${signo(d.inclinacion)}°` : ''})`);
+  if (d.zoom || d.inclinacion) {
+    avisar(`Formato ${w}×${h} · cámara reencuadrada: ${d.planos} plano${d.planos === 1 ? '' : 's'} con su foco en cuadro` +
+      `${d.inclinacion ? `, inclinación ${signo(d.inclinacion)}°` : ''}`);
+  }
 };
 // Zona segura del vídeo vertical: lista con sus fuentes en el título; al elegir otra, se guarda en el proyecto.
 for (const z of ZONAS_SEGURAS) {

@@ -1,7 +1,8 @@
 // El proyecto entero es un JSON: se guarda, se carga y se versiona.
 // Tiempos en segundos. Coordenadas [longitud, latitud].
 
-import {deltaZoomFormato} from './formatos';
+import {deltaZoomFormato, zonaSeguraDe} from './formatos';
+import {reencuadrar} from '../servidor/reencuadre.mjs';
 import type {FaseOpcion} from './mision-starship';
 
 export type LonLat = [number, number];
@@ -679,34 +680,41 @@ export const proyectoDemo = (): Proyecto => {
 };
 
 /**
- * Cambia el formato del proyecto. Si cambia la orientación (horizontal ↔ vertical), la cámara se
- * adapta: en vertical el encuadre es mucho más estrecho, así que se aleja 0,8 de zoom para que el
- * protagonista siga entrando (y se acerca al volver a horizontal). En el atlas, además, la inclinación sube 4° en
- * vertical (entre 60 y 65°: el horizonte arriba da profundidad al encuadre estrecho) y baja 4° al volver (entre 52 y
- * 60°). Es la misma regla que la herramienta MCP cambiar_formato (servidor/mcp.mjs): si cambia aquí, cambia allí.
+ * Cambia el formato del proyecto y reencuadra la cámara (servidor/reencuadre.mjs, la misma copia que usan la herramienta
+ * MCP cambiar_formato y la galería). Cada plano se reencuadra con lo que se veía en el formato de antes (pins, zonas,
+ * textos, rutas y el nombre de los países resaltados, `lugarPais`): centro y zoom nuevos para que todo eso quepa en la
+ * zona útil del formato nuevo (en vertical, la zona segura de la app). Antes solo se restaban 0,8 de zoom y el reel
+ * era el horizontal recortado por el centro (Irán 9:16, 18-10: Al Udeid y la V Flota cortados por la izquierda). Los
+ * planos sin piezas (un país, un título) siguen la regla general (deltaZoomFormato: ∓0,8 entre 16:9 y 9:16). En el
+ * atlas, además, la inclinación sube 4° en vertical (entre 60 y 65°: el horizonte arriba da profundidad al encuadre
+ * estrecho) y baja 4° al volver (entre 52 y 60°).
  */
 export const DELTA_ZOOM_ORIENTACION = 0.8;
 export const DELTA_INCLINACION_ORIENTACION = 4;
-export const cambiarFormato = (p: Proyecto, ancho: number, alto: number, adaptarCamara = true) => {
+export const cambiarFormato = (p: Proyecto, ancho: number, alto: number, adaptarCamara = true,
+  lugarPais: ((iso: string) => LonLat | null | undefined) | null = null) => {
   const antesVertical = p.alto > p.ancho;
   const ahoraVertical = alto > ancho;
-  // Reencuadre de TODOS los planos según el cambio de proporción (deltaZoomFormato en formatos.ts): ∓0,8 entre 16:9 y
-  // 9:16, la mitad del cambio de ancho en los demás pares (4:5, 1:1, 4:3) y 0 entre 1080p y 4K (misma proporción).
   const zoom = adaptarCamara ? deltaZoomFormato(p.ancho, p.alto, ancho, alto) : 0;
+  const cambiaOrientacion = antesVertical !== ahoraVertical;
+  const inclinacion = adaptarCamara && p.estilo === 'atlas' && cambiaOrientacion ? (ahoraVertical ? DELTA_INCLINACION_ORIENTACION : -DELTA_INCLINACION_ORIENTACION) : 0;
+  if (!adaptarCamara || (!zoom && !inclinacion) || !p.camara.length) {
+    p.ancho = ancho;
+    p.alto = alto;
+    return {zoom: 0, inclinacion: 0, planos: 0};
+  }
+  const nuevaInclinacion = (k: Keyframe) => !inclinacion ? k.inclinacion
+    : ahoraVertical ? Math.min(65, Math.max(60, k.inclinacion + inclinacion)) : Math.min(60, Math.max(52, k.inclinacion + inclinacion));
+  const r = reencuadrar(p, ancho, alto, {zona: zonaSeguraDe(p.zonaSegura), inclinacion: nuevaInclinacion, deltaSinFoco: zoom, lugarPais});
+  // Mismas tomas (mismo id y tiempo), con centro, zoom e inclinación nuevos.
+  const porId = new Map(r.camara.map((k) => [k.id, k]));
+  for (const k of p.camara) {
+    const n = porId.get(k.id);
+    if (n) Object.assign(k, {centro: n.centro, zoom: n.zoom, inclinacion: n.inclinacion});
+  }
   p.ancho = ancho;
   p.alto = alto;
-  if (!adaptarCamara) return {zoom: 0, inclinacion: 0};
-  const cambiaOrientacion = antesVertical !== ahoraVertical;
-  const inclinacion = p.estilo === 'atlas' && cambiaOrientacion ? (ahoraVertical ? DELTA_INCLINACION_ORIENTACION : -DELTA_INCLINACION_ORIENTACION) : 0;
-  if (!zoom && !inclinacion) return {zoom: 0, inclinacion: 0};
-  for (const k of p.camara) {
-    if (zoom) k.zoom = Math.max(0, +(k.zoom + zoom).toFixed(3));
-    if (inclinacion) {
-      k.inclinacion = ahoraVertical ? Math.min(65, Math.max(60, k.inclinacion + inclinacion))
-        : Math.min(60, Math.max(52, k.inclinacion + inclinacion));
-    }
-  }
-  return {zoom, inclinacion};
+  return {zoom, inclinacion, planos: r.planos.filter((x) => x.puntos > 0).length};
 };
 
 /** Color por defecto de cada forma de capa: tintas planas y sobrias que se leen sobre la crema del atlas. */

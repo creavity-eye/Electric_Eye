@@ -37,6 +37,22 @@ for (const [a, h, fps, dur, mem] of [[1920, 1080, 30, 20, 3000], [3840, 2160, 60
   const q = {ancho: a, alto: h, fps, duracion: dur, ...base};
   ok(ssMaxMemoria(q, mem) === planExportacion(q, mem).ssMax, `ss del servidor ≠ editor en ${a}x${h}/${fps} ${dur}s ${mem}MB`);
 }
+// Márgenes de las zonas seguras copiados en el MCP (reencuadre de cambiar_formato) = los de src/formatos.ts.
+const margenes = new Function(`return ${mcp.match(/ZONAS_SEGURAS_MARGENES = (\{[\s\S]*?\}\});/)[1]}`)();
+for (const z of ZONAS_SEGURAS) {
+  const m = margenes[z.id];
+  ok(m && m.arriba === z.arriba && m.abajo === z.abajo && m.derecha === z.derecha && m.izquierda === z.izquierda, `márgenes de ${z.id} distintos en el MCP`);
+}
+// Reencuadre (servidor/reencuadre.mjs): Irán 16:9 → 9:16 deja todas las piezas de cada plano en la zona útil, y el
+// reel de la galería, tras pasar por el generador, no tiene piezas fuera de cuadro ni bajo la interfaz de la app.
+const {reencuadrar, fueraDeZona} = await import('../servidor/reencuadre.mjs');
+const leerJ = (r) => JSON.parse(readFileSync(new URL(`../${r}`, import.meta.url), 'utf8'));
+const iran = leerJ('public/escenarios/iran.16x9.json');
+const r = reencuadrar(iran, 1080, 1920, {deltaSinFoco: -0.8});
+ok(r.planos.every((x) => x.cabe), `reencuadre de Irán: planos que no caben ${JSON.stringify(r.planos.filter((x) => !x.cabe))}`);
+ok(fueraDeZona({...iran, ancho: 1080, alto: 1920, camara: r.camara}).length === 0, 'Irán 9:16 reencuadrado con piezas fuera de zona');
+ok(fueraDeZona({...iran, ancho: 1080, alto: 1920, camara: iran.camara.map((k) => ({...k, zoom: k.zoom - 0.8}))}).length > 0,
+  'la regla de antes (solo −0,8) debería dejar piezas fuera en Irán 9:16');
 console.log('4K/60 · 20 s:', JSON.stringify(p4k60));
 console.log(fallos ? `${fallos} fallos` : 'TODO BIEN');
 process.exit(fallos ? 1 : 0);

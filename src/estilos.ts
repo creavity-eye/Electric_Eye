@@ -280,6 +280,7 @@ const fuentesBase = (): Record<string, SourceSpecification> => ({
   'mm-carriles': {type: 'geojson', data: {type: 'FeatureCollection', features: []}},
   'mm-pins': {type: 'geojson', data: {type: 'FeatureCollection', features: []}},
   'mm-textos': {type: 'geojson', data: {type: 'FeatureCollection', features: []}},
+  'mm-guias': {type: 'geojson', data: {type: 'FeatureCollection', features: []}},
   'mm-borrador': {type: 'geojson', data: {type: 'FeatureCollection', features: []}},
   'mm-territorios': {type: 'geojson', data: {type: 'FeatureCollection', features: []}},
   'mm-columnas': {type: 'geojson', data: {type: 'FeatureCollection', features: []}},
@@ -913,18 +914,25 @@ const capasTextoProyecto = (serifa = false, atlas = false, tipo: Tipografia | nu
     'text-letter-spacing': atlas ? 0.02 : 0.06,
     // Con piezas 3D la etiqueta va debajo de la pieza (encima la taparía, porque la pieza tiene altura).
     'text-anchor': ['case', ['==', ['get', 'estilo'], 'modelo'], 'top', 'bottom'],
-    'text-offset': ['case', ['==', ['get', 'estilo'], 'ficha'], ['literal', [0, -5.4]], ['==', ['get', 'estilo'], 'modelo'], ['literal', [0, 1.5]],
-      ['literal', [0, -1.6]]], 'text-max-width': 30, 'text-allow-overlap': true, 'text-ignore-placement': true,
+    // offset: el que fija capas.ts (encajarRotulos) para que la cartela quepa en el cuadro.
+    'text-offset': ['case', ['has', 'offset'], ['array', 'number', 2, ['get', 'offset']], ['==', ['get', 'estilo'], 'ficha'], ['literal', [0, -5.4]],
+      ['==', ['get', 'estilo'], 'modelo'], ['literal', [0, 1.5]], ['literal', [0, -1.6]]], 'text-max-width': 30, 'text-allow-overlap': true, 'text-ignore-placement': true,
     'icon-image': 'mm-papel', 'icon-text-fit': 'both', 'icon-text-fit-padding': [8, 14, 6, 14],
     'icon-allow-overlap': true, 'icon-ignore-placement': true},
   paint: {'text-color': '#1A1A17', 'text-opacity': ['get', 'op'], 'icon-opacity': ['get', 'op']}},
   {id: 'mm-pins-halo', type: 'symbol', source: 'mm-pins', filter: ['==', ['get', 'etiqueta'], 'halo'], layout: {
     'text-field': ['get', 'texto'], 'text-font': FUENTE_MEDIA, 'text-size': 20, 'text-letter-spacing': 0.06,
     'text-anchor': ['case', ['==', ['get', 'estilo'], 'modelo'], 'top', 'bottom'],
-    'text-offset': ['case', ['==', ['get', 'estilo'], 'ficha'], ['literal', [0, -5]], ['==', ['get', 'estilo'], 'modelo'], ['literal', [0, 1.3]],
-      ['literal', [0, -1.1]]], 'text-max-width': 30, 'text-allow-overlap': true, 'text-ignore-placement': true},
+    'text-offset': ['case', ['has', 'offset'], ['array', 'number', 2, ['get', 'offset']], ['==', ['get', 'estilo'], 'ficha'], ['literal', [0, -5]],
+      ['==', ['get', 'estilo'], 'modelo'], ['literal', [0, 1.3]], ['literal', [0, -1.1]]], 'text-max-width': 30, 'text-allow-overlap': true, 'text-ignore-placement': true},
   paint: {'text-color': '#FFFFFF', 'text-halo-color': 'rgba(0,0,0,0.8)', 'text-halo-width': 2, 'text-opacity': ['get', 'op']}},
   // Etiquetas con dato (columnas): ficha oscura de cara a la cámara, texto crema; nunca tumbadas ni tapadas por la pieza.
+  // Líneas guía de los rótulos que encajarRotulos (capas.ts) ha tenido que apartar de su punto para que quepan en el cuadro.
+  {id: 'mm-guias', type: 'line', source: 'mm-guias', filter: ['==', ['geometry-type'], 'LineString'], layout: {'line-cap': 'round'},
+    paint: {'line-color': atlas ? '#2A2520' : '#FFFFFF', 'line-width': 1.4, 'line-opacity': ['*', 0.85, ['get', 'op']]}},
+  {id: 'mm-guias-punto', type: 'circle', source: 'mm-guias', filter: ['==', ['geometry-type'], 'Point'], paint: {
+    'circle-color': atlas ? '#2A2520' : '#FFFFFF', 'circle-radius': 2.4, 'circle-opacity': ['*', 0.9, ['get', 'op']],
+    'circle-stroke-color': atlas ? 'rgba(250,245,236,0.9)' : 'rgba(0,0,0,0.6)', 'circle-stroke-width': 1}},
   {id: 'mm-rotulos-chip', type: 'symbol', source: 'mm-textos', filter: ['==', ['get', 'chip'], 1], layout: {
     'text-field': ['get', 'texto'], 'text-font': FUENTE_MEDIA, 'text-size': ['get', 'tamano'], 'text-letter-spacing': 0.06,
     // Encima de la columna: el desplazamiento (en ems) lo calcula capas.ts con el alto de la columna en pantalla.
@@ -940,7 +948,9 @@ const capasTextoProyecto = (serifa = false, atlas = false, tipo: Tipografia | nu
     // Times que los países y las ciudades, tumbada sobre el mapa como ellos.
     'text-font': ['case', ['==', ['get', 'cursiva'], 1], ['literal', cursiva], ['literal', recta]],
     // Tamaño mínimo legible (rótulos de 12 px tumbados sobre el relieve no se leían), igualado al ancho de la Tinos.
-    'text-size': esc === 1 ? ['max', ['get', 'tamano'], 16] : ['*', esc, ['max', ['get', 'tamano'], 16]], 'text-letter-spacing': ['get', 'espaciado'], 'text-max-width': 14,
+    // tamPx / maxAncho: el cuerpo y el ancho que fija capas.ts (encajarRotulos) para que el rótulo quepa en el cuadro.
+    'text-size': ['coalesce', ['get', 'tamPx'], esc === 1 ? ['max', ['get', 'tamano'], 16] : ['*', esc, ['max', ['get', 'tamano'], 16]]],
+    'text-letter-spacing': ['get', 'espaciado'], 'text-max-width': ['coalesce', ['get', 'maxAncho'], 14],
     // Siempre sale; las ciudades que tapa de verdad se apagan (capas.ts, ciudadesTapadas).
     'text-allow-overlap': true, 'text-ignore-placement': true,
     // Placa (16-10): ni el halo crema ni el blanco con halo de tinta se leían sobre relieves cargados. Placa oscura de

@@ -1,5 +1,5 @@
 import {vidaEnPlanos, visibilidad} from './geo';
-import {zonaSeguraDe} from './formatos';
+import {esFormatoMovil, LETRA_MOVIL, zonaSeguraDe} from './formatos';
 import {cortesDe, vistaEn} from './camara';
 import {contornosPaises, imagenCargada} from './capas';
 import {paletaDe} from './estilos';
@@ -393,7 +393,7 @@ export const pintarOverlay = (ctx: CanvasRenderingContext2D, w: number, h: numbe
   }
 
   // Épocas: rótulo de fecha y leyenda de bandos (src/epocas.ts).
-  pintarEpocas(ctx, w, h, p, t, MARGEN_VERTICAL, opts);
+  pintarEpocas(ctx, w, h, p, t, MARGEN_VERTICAL, {...opts, panel: (n, c) => rotulosBajo(w, c, n, t)});
 
   // Títulos
   for (const e of p.elementos) {
@@ -460,13 +460,14 @@ export const pintarOverlay = (ctx: CanvasRenderingContext2D, w: number, h: numbe
  * Zona segura del formato vertical (px sobre 1080 de ancho): arriba la cabecera de la aplicación, abajo el pie de texto
  * y a la derecha la columna de botones de Reels/TikTok (que cae a media altura).
  */
-export const MARGEN_VERTICAL = {arriba: 220, abajo: 380, derecha: 140};
+export const MARGEN_VERTICAL = {arriba: 220, abajo: 380, derecha: 140, izquierda: 40};
 /** Aplica una zona segura de src/formatos.ts (la del proyecto) al margen vertical; el render y el editor la leen de aquí. */
 export const fijarZonaSegura = (id?: string | null) => {
   const z = zonaSeguraDe(id);
   MARGEN_VERTICAL.arriba = z.arriba;
   MARGEN_VERTICAL.abajo = z.abajo;
   MARGEN_VERTICAL.derecha = z.derecha;
+  MARGEN_VERTICAL.izquierda = z.izquierda;
 };
 
 // Leyenda de atlas: papel opaco, esquinas rectas, filete de 1 px y sin sombra; títulos en versalitas de la Times del
@@ -475,8 +476,11 @@ export const fijarZonaSegura = (id?: string | null) => {
 const PAPEL_LEYENDA = 'rgba(19,20,23,0.82)';
 const TINTA_LEYENDA = '#F3ECE0';
 
-const pintarLeyendas = (ctx: CanvasRenderingContext2D, w: number, h: number, u: number, p: Proyecto, t: number,
-  leyendas: {ley: Leyenda; op: number}[], hayLogo: boolean, opts: ApoyoOverlay) => {
+const pintarLeyendas = (ctx: CanvasRenderingContext2D, w: number, h: number, u0: number, p: Proyecto, t: number,
+  leyendas: {ley: Leyenda; op: number}[], hayLogo: boolean, opts: ApoyoOverlay, ajuste = 1): void => {
+  // En móvil (9:16, 4:5, 1:1) la letra de 15 px sube a LETRA_MOVIL.leyenda (28 px sobre 1080 de ancho) y todo el panel
+  // con ella; si así no cabe entre los márgenes, se vuelve a medir más pequeño (ajuste), nunca saliéndose del cuadro.
+  const u = u0 * (esFormatoMovil(w, h) ? LETRA_MOVIL.leyenda / 15 : 1) * ajuste;
   const pad = 16 * u;
   const fila = 30 * u;
   const tit = 24 * u;
@@ -514,15 +518,20 @@ const pintarLeyendas = (ctx: CanvasRenderingContext2D, w: number, h: number, u: 
   });
   alto += pad;
   ancho += pad * 2;
+  const disponible = w - 44 * u0 - (h > w ? MARGEN_VERTICAL.derecha : 44) * u0;
+  if (ancho > disponible && ajuste > 0.55) {
+    ctx.restore();
+    return pintarLeyendas(ctx, w, h, u0, p, t, leyendas, hayLogo, opts, ajuste * Math.max(0.55, disponible / ancho) * 0.99);
+  }
   // Esquina: la de menos datos debajo (medido una vez y recordado). Sin medida, abajo a la izquierda (sobre el logo).
   const vertical = h > w;
-  const m = 44 * u;
-  const abajoIzq = h - (hayLogo ? (p.estilo === 'atlas' ? 250 : 200) : 70) * u - alto;
+  const m = 44 * u0;
+  const abajoIzq = h - (hayLogo ? (p.estilo === 'atlas' ? 250 : 200) : 70) * u0 - alto;
   const mv = MARGEN_VERTICAL;
   const candidatas: [string, number, number][] = vertical
-    ? [['arriba-izq', m, mv.arriba * u], ['arriba-der', w - mv.derecha * u - ancho, mv.arriba * u],
-      ['abajo-izq', m, h - mv.abajo * u - 60 * u - alto]]
-    : [['abajo-izq', m, abajoIzq], ['arriba-izq', m, m], ['arriba-der', w - m - ancho, m], ['abajo-der', w - m - ancho, h - 96 * u - alto]];
+    ? [['arriba-izq', m, mv.arriba * u0], ['arriba-der', w - mv.derecha * u0 - ancho, mv.arriba * u0],
+      ['abajo-izq', m, h - mv.abajo * u0 - 60 * u0 - alto]]
+    : [['abajo-izq', m, abajoIzq], ['arriba-izq', m, m], ['arriba-der', w - m - ancho, m], ['abajo-der', w - m - ancho, h - 96 * u0 - alto]];
   // Fuera las esquinas con un mapa de situación.
   const ocupadas = new Set(p.elementos.filter((e) => !e.oculto && e.tipo === 'situacion' && visibilidad(t, e.desde, e.hasta, e.fundido) > 0)
     .map((e) => String((e as {posicion?: string}).posicion ?? '').replace('derecha', 'der').replace('izquierda', 'izq')));
@@ -744,7 +753,10 @@ const pintarCreditosAtlas = (ctx: CanvasRenderingContext2D, w: number, h: number
     const conLeyenda = w > h && p.elementos.some((e) => e.tipo === 'leyenda' && !e.oculto);
     const disponible = w - derecha - (conLeyenda ? 470 : 44) * u;
     // Marca de agua: versalitas pequeñas y espaciadas, semitransparentes (antes cursiva Tinos de 32 px: pesaba demasiado).
-    let tam = 15 * u;
+    // En móvil (9:16, 4:5, 1:1), LETRA_MOVIL.fuente (24 px sobre 1080 de ancho): a 15 px no se leía en un teléfono.
+    // Ahí se parte en dos líneas antes de encoger.
+    const movil = esFormatoMovil(w, h);
+    let tam = (movil ? LETRA_MOVIL.fuente : 15) * u;
     const letra = () => {
       ctx.font = `500 ${Math.round(tam)}px ${SANS}`;
       ctx.letterSpacing = `${tam * 0.1}px`;
@@ -753,7 +765,14 @@ const pintarCreditosAtlas = (ctx: CanvasRenderingContext2D, w: number, h: number
     const fuente = p.fuente.toUpperCase();
     let lineas = [fuente];
     const ancho0 = ctx.measureText(fuente).width;
-    if (ancho0 > disponible) {
+    if (movil && ancho0 > disponible) {
+      lineas = partirFuente(ctx, fuente);
+      const mayor = Math.max(...lineas.map((l) => ctx.measureText(l).width));
+      if (mayor > disponible) {
+        tam *= disponible / mayor;
+        letra();
+      }
+    } else if (ancho0 > disponible) {
       tam *= Math.max(0.78, disponible / ancho0);
       letra();
       if (ctx.measureText(fuente).width > disponible) lineas = partirFuente(ctx, fuente);

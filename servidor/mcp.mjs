@@ -10,6 +10,7 @@ import {tmpdir} from 'node:os';
 import {McpServer} from '@modelcontextprotocol/sdk/server/mcp.js';
 import {StdioServerTransport} from '@modelcontextprotocol/sdk/server/stdio.js';
 import {z} from 'zod';
+import {fueraDeZona, reencuadrar} from './reencuadre.mjs';
 import {carpetaRevision, iniciarPuente, puenteActivo, PUERTO, PUERTO_WEB} from './puente.mjs';
 import {avisoPais, buscarModelos, exigirModelo, fichaCorta, parecidasA, PIEZAS, resolverModelo, resolverPaisCatalogo, resumenCatalogo} from './catalogo3d.mjs';
 import {anchoFichaPx, avisosCamara, BANDOS, CAMARA, colorDe, ESCALA_FICHA_GRANDE, hileraDeFichas, ICONOS_EMBLEMA, montarPlanos,
@@ -1049,30 +1050,45 @@ const deltaZoomFormato = (a, h, a2, h2) => {
   return +(0.5 * Math.log2((a2 / h2) / (a / h))).toFixed(2);
 };
 const ZONAS_SEGURAS_IDS = ['estandar', 'meta-reels', 'universal'];
+// Márgenes de cada zona segura (px sobre 1080 de ancho): copia de ZONAS_SEGURAS (src/formatos.ts); prueba-formatos.mjs
+// comprueba que coinciden.
+const ZONAS_SEGURAS_MARGENES = {estandar: {arriba: 220, abajo: 380, derecha: 140, izquierda: 40},
+  'meta-reels': {arriba: 269, abajo: 672, derecha: 65, izquierda: 65}, universal: {arriba: 269, abajo: 672, derecha: 242, izquierda: 122}};
+const zonaSeguraDeId = (id) => ZONAS_SEGURAS_MARGENES[id] ?? ZONAS_SEGURAS_MARGENES.estandar;
+/** Punto del nombre de un país (paises-etiquetas), para el reencuadre. */
+const puntoPais = (iso) => LUGARES.find((l) => l.tipo === 'pais' && l.iso === iso)?.centro ?? null;
 
 servidor.registerTool('cambiar_formato', {
-  title: 'Cambiar formato', description: 'Pasa la pieza a otro formato: 16:9 (horizontal, YouTube), 4K (3840×2160), 9:16 (Reel/TikTok/Shorts, 1080×1920), 9:16-4K (Reel 4K, 2160×3840), 4:5, 1:1 o 4:3. Reencuadra TODOS los planos: ∓0,8 de zoom entre 16:9 y 9:16, la mitad del cambio de ancho en los demás pares y nada entre 1080p y 4K (misma proporción); al cambiar de orientación en el atlas, inclinación +4° en vertical (entre 60 y 65°) y −4° al volver. También fija fps (hasta 60; 4K/60 es ≈ 8 veces más lento que 1080p/30: usa estimar_render) y la zona segura vertical (estandar, meta-reels, universal; ninguna cifra es oficial verificada, ver src/formatos.ts). Después revisa con vista_previa: títulos y fichas deben quedar dentro de la zona segura.',
+  title: 'Cambiar formato', description: 'Pasa la pieza a otro formato: 16:9 (horizontal, YouTube), 4K (3840×2160), 9:16 (Reel/TikTok/Shorts, 1080×1920), 9:16-4K (Reel 4K, 2160×3840), 4:5, 1:1 o 4:3. Reencuadra cada plano con su foco: los pins, zonas, textos, rutas y nombres de país resaltados que se veían en el formato de antes quedan dentro de la zona útil del nuevo (en vertical, la zona segura de la app), con centro y zoom recalculados; los planos sin piezas, ∓0,8 de zoom entre 16:9 y 9:16, la mitad del cambio de ancho en los demás pares y nada entre 1080p y 4K (misma proporción); al cambiar de orientación en el atlas, inclinación +4° en vertical (entre 60 y 65°) y −4° al volver. También fija fps (hasta 60; 4K/60 es ≈ 8 veces más lento que 1080p/30: usa estimar_render) y la zona segura vertical (estandar, meta-reels, universal; ninguna cifra es oficial verificada, ver src/formatos.ts). Después revisa con vista_previa: títulos y fichas deben quedar dentro de la zona segura.',
   inputSchema: {formato: z.enum(['16:9', '4K', '9:16', '9:16-4K', '4:5', '1:1', '4:3']), adaptarCamara: z.boolean().default(true),
     fps: z.number().int().min(12).max(60).optional(), zonaSegura: z.enum(ZONAS_SEGURAS_IDS).optional()},
 }, async ({formato, adaptarCamara, fps, zonaSegura}) => {
   const p = await proyectoActual();
   const [ancho, alto] = FORMATOS[formato];
-  // Réplica de cambiarFormato (src/proyecto.ts), la que usan los botones ▭ Horizontal / ▯ Reel del editor.
+  // Misma regla que cambiarFormato (src/proyecto.ts), la de los botones ▭ Horizontal / ▯ Reel del editor: cada plano se
+  // reencuadra con su foco (servidor/reencuadre.mjs, la misma copia para los dos).
   const antesVertical = p.alto > p.ancho;
   const ahoraVertical = alto > ancho;
   const delta = adaptarCamara ? deltaZoomFormato(p.ancho, p.alto, ancho, alto) : 0;
   // En vertical el encuadre estrecho pide más inclinación (60–65°): el horizonte del mapa arriba da profundidad.
   const inclinacion = adaptarCamara && antesVertical !== ahoraVertical && p.estilo === 'atlas' ? (ahoraVertical ? 4 : -4) : 0;
-  for (const k of p.camara) {
-    if (delta) k.zoom = Math.max(0, +(k.zoom + delta).toFixed(3));
-    if (inclinacion) k.inclinacion = ahoraVertical ? Math.min(65, Math.max(60, k.inclinacion + 4)) : Math.min(60, Math.max(52, k.inclinacion - 4));
+  let planosConFoco = 0;
+  if ((delta || inclinacion) && (p.camara ?? []).length) {
+    const r = reencuadrar(p, ancho, alto, {zona: zonaSeguraDeId(zonaSegura ?? p.zonaSegura), deltaSinFoco: delta, lugarPais: puntoPais,
+      inclinacion: (k) => !inclinacion ? k.inclinacion : ahoraVertical ? Math.min(65, Math.max(60, k.inclinacion + 4)) : Math.min(60, Math.max(52, k.inclinacion - 4))});
+    const porId = new Map(r.camara.map((k) => [k.id, k]));
+    for (const k of p.camara) {
+      const n = porId.get(k.id);
+      if (n) Object.assign(k, {centro: n.centro, zoom: n.zoom, inclinacion: n.inclinacion});
+    }
+    planosConFoco = r.planos.filter((x) => x.puntos > 0).length;
   }
   p.ancho = ancho;
   p.alto = alto;
   if (fps) p.fps = fps;
   if (zonaSegura) p.zonaSegura = zonaSegura;
   await cargar(p);
-  return texto({formato: `${ancho}x${alto}`, fps: p.fps, zonaSegura: p.zonaSegura ?? 'estandar', zoomAdaptado: delta,
+  return texto({formato: `${ancho}x${alto}`, fps: p.fps, zonaSegura: p.zonaSegura ?? 'estandar', zoomAdaptado: delta, planosReencuadrados: planosConFoco,
     ...(inclinacion ? {inclinacionAdaptada: inclinacion} : {}),
     ...(ancho * alto > 1920 * 1080 || p.fps > 30 ? {aviso: 'Resolución o fps altos: llama a estimar_render antes de exportar (4K/60 tarda ≈ 8× 1080p/30 y usa mucha memoria).'} : {})});
 });
@@ -2302,18 +2318,29 @@ export const revisarProyecto = (p, ajustesHitos = null) => {
     // otros cortados que el revisor no veía porque duraban más de 12 s o salían cortados solo en parte del vídeo).
     // Se mide la caja del rótulo, no su punto: con el punto justo en el borde («≈ 40 km» en un reel, 16-10) el punto
     // entraba y salía y el rótulo, cortado, no contaba.
+    // Desde el 18-10 el motor mete en el cuadro (y en la zona segura) todo rótulo cuyo punto está en cuadro: lo parte en
+    // líneas, lo encoge hasta el mínimo legible o lo corre hacia dentro (capas.ts, encajarRotulos). Ya no sale cortado;
+    // lo que sigue fallando es un punto fuera del cuadro con el rótulo asomando: el motor lo funde y no se lee.
     const asoma = (t) => {
       const q = enPantalla(e.en, t);
       if (!q || Math.abs(q.y) > 0.5 * H) return null;
       const m = (cajaRotulo(e).ancho / 2) * q.k;
       if (Math.abs(q.x) - m >= 0.5 * W) return null; // del todo fuera: no se ve, no está cortado
-      return Math.abs(q.x) + 0.88 * m > 0.5 * W ? 'cortado' : 'entero';
+      return Math.abs(q.x) > 0.5 * W ? 'cortado' : 'entero';
     };
     const vistos = momentos.map(asoma).filter(Boolean);
     if (vistos.length >= 2 && vistos.filter((x) => x === 'cortado').length > 0.25 * vistos.length) {
-      fallos.push(`El texto «${e.texto}» sale cortado por un lado del cuadro la mayor parte de su vida: acércalo al centro, acórtalo o ` +
-        'pártelo en dos líneas.');
+      fallos.push(`El texto «${e.texto}» tiene su punto fuera del cuadro la mayor parte de su vida y asoma por el borde (el motor lo ` +
+        'funde): acércalo al centro o mueve la cámara.');
     }
+  }
+  // Piezas (pins, fichas, zonas, columnas) fuera del cuadro útil en su plano: cortadas por el borde o, en vertical, bajo
+  // la interfaz de la app (cabecera, pie de texto, columna de botones). Las que estrena el plano tienen que verse; las
+  // que vienen de antes solo cuentan si asoman (reel de Irán 9:16, 18-10: el portaaviones fuera y las dianas bajo los
+  // botones). Los rótulos ya los mete en cuadro el motor (capas.ts, encajarRotulos); las piezas no se pueden mover solas.
+  for (const x of fueraDeZona(p, zonaSeguraDeId(p.zonaSegura))) {
+    fallos.push(`«${x.nombre}» queda ${x.donde} en el segundo ${x.t}: abre o mueve la cámara de ese plano para que entre en la ` +
+      `zona útil${p.alto > p.ancho ? ' (cambiar_formato reencuadra solo cada plano con su foco)' : ''}, o mueve la pieza.`);
   }
   // Rutas con el origen y el destino fuera de cuadro toda su vida: se ve una línea que entra y sale sin saber de dónde a
   // dónde (Nuuk → Nueva York sin Nueva York, en Groenlandia). Al menos un extremo, y a ser posible los dos, en cuadro.
