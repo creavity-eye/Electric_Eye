@@ -141,7 +141,9 @@ const memoriaOverlay = new Map<string, string>();
 map.on('moveend', () => memoriaOverlay.clear());
 map.addControl(new maplibregl.NavigationControl({visualizePitch: true}), 'top-right');
 map.addControl(new maplibregl.AttributionControl({compact: true}), 'top-left');
-map.addControl(new maplibregl.ScaleControl({unit: 'metric'}), 'top-left');
+// La escala va abajo a la derecha, bajo la zona segura: arriba a la izquierda su caja blanca (con el texto «300 km»
+// desvaído) asomaba por detrás del rótulo de fecha, que el vídeo pinta en esa esquina (auditoría 18-10, defecto 1).
+map.addControl(new maplibregl.ScaleControl({unit: 'metric'}), 'bottom-right');
 // La óptica de la vista previa (desenfoque de lente, etalonaje) va dentro del mapa, entre el lienzo y los controles:
 // así desenfoca el mapa pero no los botones ni la atribución.
 {
