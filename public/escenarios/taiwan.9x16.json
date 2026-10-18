@@ -484,7 +484,7 @@
   {
    "id": "e00c6",
    "desde": 1.2,
-   "hasta": 6,
+   "hasta": 5.6,
    "oculto": false,
    "tipo": "texto",
    "nombre": "TAIWÁN",
@@ -503,7 +503,7 @@
   {
    "id": "e00c7",
    "desde": 16.2,
-   "hasta": 29.4,
+   "hasta": 20.6,
    "oculto": false,
    "tipo": "texto",
    "nombre": "TAIWÁN",
@@ -876,7 +876,7 @@
   {
    "id": "e00cq",
    "desde": 18.4,
-   "hasta": 23,
+   "hasta": 22.8,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Maniobras (esquema)",
@@ -925,7 +925,7 @@
   {
    "id": "e00cs",
    "desde": 24,
-   "hasta": 29,
+   "hasta": 28.4,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Canal de Bashi",
@@ -1000,7 +1000,7 @@
   {
    "id": "e00cw",
    "desde": 29.8,
-   "hasta": 35,
+   "hasta": 34.7,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Yonaguni · ≈ 110 km",
@@ -1017,7 +1017,7 @@
   {
    "id": "e00cx",
    "desde": 29.8,
-   "hasta": 35,
+   "hasta": 34.7,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Yonaguni · ≈ 110 km",
@@ -1075,7 +1075,7 @@
   {
    "id": "e00d0",
    "desde": 37.2,
-   "hasta": 40.9,
+   "hasta": 41.4,
    "oculto": false,
    "tipo": "titulo",
    "nombre": "Título",

@@ -7,7 +7,7 @@
  "ancho": 1080,
  "alto": 1920,
  "fps": 30,
- "duracion": 35,
+ "duracion": 36,
  "estilo": "atlas",
  "opciones": {
   "relieve": true,
@@ -322,11 +322,11 @@
   {
    "t": 28.5,
    "centro": [
-    37.77129,
-    48.54766
+    37.7711,
+    48.54829
    ],
    "zoom": 4.7,
-   "rumbo": -2.56,
+   "rumbo": -2.19,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -335,26 +335,26 @@
    "id": "k20"
   },
   {
-   "t": 31.74,
+   "t": 32.24,
    "centro": [
-    37.77129,
-    48.54766
+    37.7711,
+    48.54829
    ],
-   "zoom": 4.506,
-   "rumbo": -2.56,
+   "zoom": 4.476,
+   "rumbo": -2.19,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
    "id": "k21"
   },
   {
-   "t": 31.75,
+   "t": 32.25,
    "centro": [
-    37.77129,
-    48.54766
+    37.7711,
+    48.54829
    ],
-   "zoom": 4.505,
-   "rumbo": -22.56,
+   "zoom": 4.475,
+   "rumbo": -22.19,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -364,13 +364,13 @@
    "id": "k22"
   },
   {
-   "t": 35,
+   "t": 36,
    "centro": [
-    37.77129,
-    48.54766
+    37.7711,
+    48.54829
    ],
-   "zoom": 4.31,
-   "rumbo": -22.56,
+   "zoom": 4.25,
+   "rumbo": -22.19,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -379,9 +379,9 @@
  ],
  "elementos": [
   {
-   "id": "e011p",
+   "id": "e011n",
    "desde": 0.4,
-   "hasta": 4,
+   "hasta": 5.3,
    "oculto": false,
    "tipo": "titulo",
    "nombre": "Título",
@@ -391,7 +391,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e011q",
+   "id": "e011o",
    "desde": 1.2,
    "hasta": 30.6,
    "oculto": false,
@@ -400,7 +400,7 @@
    "fundido": 0.5
   },
   {
-   "id": "e011r",
+   "id": "e011p",
    "desde": 0.8,
    "hasta": null,
    "oculto": false,
@@ -415,9 +415,9 @@
    "bando": "Ucrania"
   },
   {
-   "id": "e011s",
+   "id": "e011q",
    "desde": 0.8,
-   "hasta": 6,
+   "hasta": 5.2,
    "oculto": false,
    "tipo": "texto",
    "nombre": "UCRANIA",
@@ -434,7 +434,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e011t",
+   "id": "e011r",
    "desde": 1.6,
    "hasta": null,
    "oculto": false,
@@ -449,7 +449,7 @@
    "bando": "Rusia y territorio ocupado"
   },
   {
-   "id": "e011u",
+   "id": "e011s",
    "desde": 2.4,
    "hasta": null,
    "oculto": false,
@@ -470,7 +470,7 @@
    "fundido": 0.6
   },
   {
-   "id": "e011v",
+   "id": "e011t",
    "desde": 6.4,
    "hasta": 11.5,
    "oculto": false,
@@ -494,7 +494,7 @@
    "pais": "UKR"
   },
   {
-   "id": "e011w",
+   "id": "e011u",
    "desde": 6.7,
    "hasta": 11.5,
    "oculto": false,
@@ -518,7 +518,7 @@
    "pais": "UKR"
   },
   {
-   "id": "e011x",
+   "id": "e011v",
    "desde": 7,
    "hasta": 11.5,
    "oculto": false,
@@ -542,7 +542,7 @@
    "pais": "RUS"
   },
   {
-   "id": "e011y",
+   "id": "e011w",
    "desde": 7.2,
    "hasta": 11.5,
    "oculto": false,
@@ -561,7 +561,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e011z",
+   "id": "e011x",
    "desde": 7.4,
    "hasta": 11.5,
    "oculto": false,
@@ -580,7 +580,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e0120",
+   "id": "e011y",
    "desde": 7.6,
    "hasta": 11.5,
    "oculto": false,
@@ -599,7 +599,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e0121",
+   "id": "e011z",
    "desde": 12,
    "hasta": 17,
    "oculto": false,
@@ -623,7 +623,7 @@
    "pais": "UKR"
   },
   {
-   "id": "e0122",
+   "id": "e0120",
    "desde": 12.3,
    "hasta": 17,
    "oculto": false,
@@ -647,7 +647,7 @@
    "pais": "UKR"
   },
   {
-   "id": "e0123",
+   "id": "e0121",
    "desde": 12.6,
    "hasta": 17,
    "oculto": false,
@@ -671,7 +671,7 @@
    "pais": "RUS"
   },
   {
-   "id": "e0124",
+   "id": "e0122",
    "desde": 12.8,
    "hasta": 17,
    "oculto": false,
@@ -690,7 +690,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e0125",
+   "id": "e0123",
    "desde": 13,
    "hasta": 17,
    "oculto": false,
@@ -709,7 +709,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e0126",
+   "id": "e0124",
    "desde": 13.2,
    "hasta": 17,
    "oculto": false,
@@ -728,7 +728,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e0127",
+   "id": "e0125",
    "desde": 17.8,
    "hasta": 22.5,
    "oculto": false,
@@ -752,7 +752,7 @@
    "pais": "RUS"
   },
   {
-   "id": "e0128",
+   "id": "e0126",
    "desde": 18,
    "hasta": 22.5,
    "oculto": false,
@@ -781,7 +781,7 @@
    "paisMovil": "RUS"
   },
   {
-   "id": "e0129",
+   "id": "e0127",
    "desde": 18.6,
    "hasta": 22.5,
    "oculto": false,
@@ -810,7 +810,7 @@
    "paisMovil": "RUS"
   },
   {
-   "id": "e012a",
+   "id": "e0128",
    "desde": 18.4,
    "hasta": 22.5,
    "oculto": false,
@@ -829,7 +829,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e012b",
+   "id": "e0129",
    "desde": 18.8,
    "hasta": 22.5,
    "oculto": false,
@@ -848,7 +848,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e012c",
+   "id": "e012a",
    "desde": 29.2,
    "hasta": 33.8,
    "oculto": false,
@@ -865,9 +865,9 @@
    "fundido": 0.4
   },
   {
-   "id": "e012d",
+   "id": "e012b",
    "desde": 2.8,
-   "hasta": 5.8,
+   "hasta": 6.6,
    "oculto": false,
    "tipo": "cifra",
    "nombre": "de línea de frente (DeepStateMap)",
@@ -882,7 +882,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e012e",
+   "id": "e012c",
    "desde": 23.6,
    "hasta": 28.5,
    "oculto": false,
@@ -905,7 +905,7 @@
    "bandera": "RUS"
   },
   {
-   "id": "e012e",
+   "id": "e012c",
    "desde": 23.72,
    "hasta": 28.5,
    "oculto": false,
@@ -928,7 +928,7 @@
    "bandera": "RUS"
   },
   {
-   "id": "e012e",
+   "id": "e012c",
    "desde": 23.84,
    "hasta": 28.5,
    "oculto": false,
@@ -951,7 +951,7 @@
    "bandera": "RUS"
   },
   {
-   "id": "e012e",
+   "id": "e012c",
    "desde": 23.96,
    "hasta": 28.5,
    "oculto": false,
@@ -974,7 +974,7 @@
    "bandera": "RUS"
   },
   {
-   "id": "e012e",
+   "id": "e012c",
    "desde": 24.08,
    "hasta": 28.5,
    "oculto": false,
@@ -997,7 +997,7 @@
    "bandera": "RUS"
   },
   {
-   "id": "e012e",
+   "id": "e012c",
    "desde": 24.2,
    "hasta": 28.5,
    "oculto": false,
@@ -1020,7 +1020,7 @@
    "bandera": "RUS"
   },
   {
-   "id": "e012e",
+   "id": "e012c",
    "desde": 24.32,
    "hasta": 28.5,
    "oculto": false,
@@ -1043,7 +1043,7 @@
    "bandera": "RUS"
   },
   {
-   "id": "e012e",
+   "id": "e012c",
    "desde": 24.44,
    "hasta": 28.5,
    "oculto": false,
@@ -1066,7 +1066,7 @@
    "bandera": "RUS"
   },
   {
-   "id": "e012e",
+   "id": "e012c",
    "desde": 24.56,
    "hasta": 28.5,
    "oculto": false,
@@ -1089,7 +1089,7 @@
    "bandera": "RUS"
   },
   {
-   "id": "e012f",
+   "id": "e012d",
    "desde": 24,
    "hasta": 28.5,
    "oculto": false,
@@ -1112,7 +1112,7 @@
    "bandera": "UKR"
   },
   {
-   "id": "e012f",
+   "id": "e012d",
    "desde": 24.12,
    "hasta": 28.5,
    "oculto": false,
@@ -1135,7 +1135,7 @@
    "bandera": "UKR"
   },
   {
-   "id": "e012f",
+   "id": "e012d",
    "desde": 24.24,
    "hasta": 28.5,
    "oculto": false,
@@ -1158,7 +1158,7 @@
    "bandera": "UKR"
   },
   {
-   "id": "e012f",
+   "id": "e012d",
    "desde": 24.36,
    "hasta": 28.5,
    "oculto": false,
@@ -1181,7 +1181,7 @@
    "bandera": "UKR"
   },
   {
-   "id": "e012f",
+   "id": "e012d",
    "desde": 24.48,
    "hasta": 28.5,
    "oculto": false,
@@ -1204,7 +1204,7 @@
    "bandera": "UKR"
   },
   {
-   "id": "e012f",
+   "id": "e012d",
    "desde": 24.6,
    "hasta": 28.5,
    "oculto": false,
@@ -1227,7 +1227,7 @@
    "bandera": "UKR"
   },
   {
-   "id": "e012f",
+   "id": "e012d",
    "desde": 24.72,
    "hasta": 28.5,
    "oculto": false,
@@ -1250,7 +1250,7 @@
    "bandera": "UKR"
   },
   {
-   "id": "e012f",
+   "id": "e012d",
    "desde": 24.84,
    "hasta": 28.5,
    "oculto": false,
@@ -1273,7 +1273,7 @@
    "bandera": "UKR"
   },
   {
-   "id": "e012f",
+   "id": "e012d",
    "desde": 24.96,
    "hasta": 28.5,
    "oculto": false,
@@ -1296,7 +1296,7 @@
    "bandera": "UKR"
   },
   {
-   "id": "e012g",
+   "id": "e012e",
    "desde": 28.6,
    "hasta": 34.4,
    "oculto": false,
@@ -1313,9 +1313,9 @@
    "fundido": 0.5
   },
   {
-   "id": "e012h",
+   "id": "e012f",
    "desde": 28.9,
-   "hasta": 34.4,
+   "hasta": 33.3,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Donbás",
@@ -1332,9 +1332,9 @@
    "fundido": 0.4
   },
   {
-   "id": "e012i",
+   "id": "e012g",
    "desde": 30.6,
-   "hasta": 34.2,
+   "hasta": 35.1,
    "oculto": false,
    "tipo": "titulo",
    "nombre": "Título",

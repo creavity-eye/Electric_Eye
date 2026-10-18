@@ -7,7 +7,7 @@
  "ancho": 1080,
  "alto": 1920,
  "fps": 30,
- "duracion": 41,
+ "duracion": 42,
  "estilo": "atlas",
  "opciones": {
   "relieve": true,
@@ -374,10 +374,10 @@
   {
    "t": 33,
    "centro": [
-    -39.25727,
-    43.23021
+    -39.14799,
+    43.0258
    ],
-   "zoom": 0.836,
+   "zoom": 0.871,
    "rumbo": -10,
    "inclinacion": 54,
    "curva": "suave",
@@ -387,26 +387,26 @@
    "id": "k24"
   },
   {
-   "t": 36.99,
+   "t": 35.99,
    "centro": [
-    -39.25727,
-    43.23021
+    -39.14799,
+    43.0258
    ],
-   "zoom": 0.836,
-   "rumbo": -2.02,
+   "zoom": 0.871,
+   "rumbo": -4.02,
    "inclinacion": 54,
    "curva": "suave",
    "vuelo": false,
    "id": "k25"
   },
   {
-   "t": 37,
+   "t": 36,
    "centro": [
-    -39.25727,
-    43.23021
+    -39.14799,
+    43.0258
    ],
-   "zoom": 0.836,
-   "rumbo": 18,
+   "zoom": 0.871,
+   "rumbo": 16,
    "inclinacion": 54,
    "curva": "suave",
    "vuelo": false,
@@ -416,22 +416,51 @@
    "id": "k26"
   },
   {
-   "t": 41,
+   "t": 38.99,
    "centro": [
-    -39.25727,
-    43.23021
+    -39.14799,
+    43.0258
    ],
-   "zoom": 0.836,
-   "rumbo": 26,
+   "zoom": 0.871,
+   "rumbo": 21.98,
    "inclinacion": 54,
    "curva": "suave",
    "vuelo": false,
    "id": "k27"
+  },
+  {
+   "t": 39,
+   "centro": [
+    -39.14799,
+    43.0258
+   ],
+   "zoom": 0.871,
+   "rumbo": -18,
+   "inclinacion": 54,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "orbita",
+   "corte": true,
+   "ritmo": true,
+   "id": "k28"
+  },
+  {
+   "t": 42,
+   "centro": [
+    -39.14799,
+    43.0258
+   ],
+   "zoom": 0.871,
+   "rumbo": -12,
+   "inclinacion": 54,
+   "curva": "suave",
+   "vuelo": false,
+   "id": "k29"
   }
  ],
  "elementos": [
   {
-   "id": "e00gq",
+   "id": "e00gp",
    "desde": 0.4,
    "hasta": 4,
    "oculto": false,
@@ -443,7 +472,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00gr",
+   "id": "e00gq",
    "desde": 0,
    "hasta": null,
    "oculto": false,
@@ -453,17 +482,7 @@
    "fundido": 1.5
   },
   {
-   "id": "e00gs",
-   "desde": 4.2,
-   "hasta": 5,
-   "oculto": false,
-   "tipo": "fecha",
-   "nombre": "Fecha 28 JUN 1914",
-   "texto": "28 JUN 1914",
-   "fundido": 0.25
-  },
-  {
-   "id": "e00gt",
+   "id": "e00gr",
    "desde": 5,
    "hasta": 11,
    "oculto": false,
@@ -473,7 +492,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e00gu",
+   "id": "e00gs",
    "desde": 11,
    "hasta": 17,
    "oculto": false,
@@ -483,7 +502,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e00gv",
+   "id": "e00gt",
    "desde": 17,
    "hasta": 23,
    "oculto": false,
@@ -493,7 +512,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e00gw",
+   "id": "e00gu",
    "desde": 23,
    "hasta": 28,
    "oculto": false,
@@ -503,7 +522,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e00gx",
+   "id": "e00gv",
    "desde": 28,
    "hasta": 33,
    "oculto": false,
@@ -513,7 +532,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e00gy",
+   "id": "e00gw",
    "desde": 33,
    "hasta": 40,
    "oculto": false,
@@ -523,7 +542,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e00gz",
+   "id": "e00gx",
    "desde": 5.4,
    "hasta": 37.8,
    "oculto": false,
@@ -532,7 +551,7 @@
    "fundido": 0.5
   },
   {
-   "id": "e00h0",
+   "id": "e00gy",
    "desde": 0.9,
    "hasta": 5,
    "oculto": false,
@@ -549,7 +568,7 @@
    "fundido": 0.5
   },
   {
-   "id": "e00h1",
+   "id": "e00gz",
    "desde": 1.4,
    "hasta": 5,
    "oculto": false,
@@ -568,7 +587,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00h2",
+   "id": "e00h0",
    "desde": 5.4,
    "hasta": null,
    "oculto": false,
@@ -584,7 +603,7 @@
    "bando": "Potencias Centrales"
   },
   {
-   "id": "e00h3",
+   "id": "e00h1",
    "desde": 5.55,
    "hasta": null,
    "oculto": false,
@@ -600,7 +619,7 @@
    "bando": "Potencias Centrales"
   },
   {
-   "id": "e00h4",
+   "id": "e00h2",
    "desde": 6.4,
    "hasta": null,
    "oculto": false,
@@ -616,7 +635,7 @@
    "bando": "Entente"
   },
   {
-   "id": "e00h5",
+   "id": "e00h3",
    "desde": 6.48,
    "hasta": null,
    "oculto": false,
@@ -632,7 +651,7 @@
    "bando": "Entente"
   },
   {
-   "id": "e00h6",
+   "id": "e00h4",
    "desde": 6.56,
    "hasta": null,
    "oculto": false,
@@ -648,7 +667,7 @@
    "bando": "Entente"
   },
   {
-   "id": "e00h7",
+   "id": "e00h5",
    "desde": 6.64,
    "hasta": null,
    "oculto": false,
@@ -664,7 +683,7 @@
    "bando": "Entente"
   },
   {
-   "id": "e00h8",
+   "id": "e00h6",
    "desde": 6.72,
    "hasta": null,
    "oculto": false,
@@ -680,7 +699,7 @@
    "bando": "Entente"
   },
   {
-   "id": "e00h9",
+   "id": "e00h7",
    "desde": 6.8,
    "hasta": null,
    "oculto": false,
@@ -696,7 +715,7 @@
    "bando": "Entente"
   },
   {
-   "id": "e00ha",
+   "id": "e00h8",
    "desde": 7.4,
    "hasta": null,
    "oculto": false,
@@ -712,7 +731,7 @@
    "bando": "Neutrales"
   },
   {
-   "id": "e00hb",
+   "id": "e00h9",
    "desde": 7.45,
    "hasta": null,
    "oculto": false,
@@ -728,7 +747,7 @@
    "bando": "Neutrales"
   },
   {
-   "id": "e00hc",
+   "id": "e00ha",
    "desde": 7.5,
    "hasta": null,
    "oculto": false,
@@ -744,7 +763,7 @@
    "bando": "Neutrales"
   },
   {
-   "id": "e00hd",
+   "id": "e00hb",
    "desde": 7.55,
    "hasta": null,
    "oculto": false,
@@ -760,7 +779,7 @@
    "bando": "Neutrales"
   },
   {
-   "id": "e00he",
+   "id": "e00hc",
    "desde": 7.6,
    "hasta": null,
    "oculto": false,
@@ -776,7 +795,7 @@
    "bando": "Neutrales"
   },
   {
-   "id": "e00hf",
+   "id": "e00hd",
    "desde": 7.65,
    "hasta": null,
    "oculto": false,
@@ -792,7 +811,7 @@
    "bando": "Neutrales"
   },
   {
-   "id": "e00hg",
+   "id": "e00he",
    "desde": 8.4,
    "hasta": null,
    "oculto": false,
@@ -808,7 +827,7 @@
    "bando": "Potencias Centrales"
   },
   {
-   "id": "e00hh",
+   "id": "e00hf",
    "desde": 9.4,
    "hasta": null,
    "oculto": false,
@@ -824,8 +843,8 @@
    "bando": "Entente"
   },
   {
-   "id": "e00hi",
-   "desde": 9.6,
+   "id": "e00hg",
+   "desde": 9.4,
    "hasta": 11,
    "oculto": false,
    "tipo": "texto",
@@ -843,7 +862,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00hj",
+   "id": "e00hh",
    "desde": 11.6,
    "hasta": 17.2,
    "oculto": false,
@@ -878,7 +897,7 @@
    "anchoKm": 70
   },
   {
-   "id": "e00hk",
+   "id": "e00hi",
    "desde": 14.6,
    "hasta": 17.2,
    "oculto": false,
@@ -895,7 +914,7 @@
    "fundido": 0.5
   },
   {
-   "id": "e00hl",
+   "id": "e00hj",
    "desde": 14.8,
    "hasta": 17.2,
    "oculto": false,
@@ -914,7 +933,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00hm",
+   "id": "e00hk",
    "desde": 17,
    "hasta": null,
    "oculto": false,
@@ -931,7 +950,7 @@
    "bando": "Potencias Centrales"
   },
   {
-   "id": "e00hn",
+   "id": "e00hl",
    "desde": 17.4,
    "hasta": null,
    "oculto": false,
@@ -997,7 +1016,7 @@
    "estilo": "linea"
   },
   {
-   "id": "e00ho",
+   "id": "e00hm",
    "desde": 18.4,
    "hasta": 23,
    "oculto": false,
@@ -1020,7 +1039,7 @@
    "bandera": "FRA"
   },
   {
-   "id": "e00ho",
+   "id": "e00hm",
    "desde": 18.52,
    "hasta": 23,
    "oculto": false,
@@ -1043,7 +1062,7 @@
    "bandera": "FRA"
   },
   {
-   "id": "e00ho",
+   "id": "e00hm",
    "desde": 18.64,
    "hasta": 23,
    "oculto": false,
@@ -1066,7 +1085,7 @@
    "bandera": "FRA"
   },
   {
-   "id": "e00ho",
+   "id": "e00hm",
    "desde": 18.76,
    "hasta": 23,
    "oculto": false,
@@ -1089,7 +1108,7 @@
    "bandera": "FRA"
   },
   {
-   "id": "e00ho",
+   "id": "e00hm",
    "desde": 18.88,
    "hasta": 23,
    "oculto": false,
@@ -1112,7 +1131,7 @@
    "bandera": "FRA"
   },
   {
-   "id": "e00ho",
+   "id": "e00hm",
    "desde": 19,
    "hasta": 23,
    "oculto": false,
@@ -1135,7 +1154,7 @@
    "bandera": "FRA"
   },
   {
-   "id": "e00ho",
+   "id": "e00hm",
    "desde": 19.12,
    "hasta": 23,
    "oculto": false,
@@ -1158,7 +1177,7 @@
    "bandera": "FRA"
   },
   {
-   "id": "e00ho",
+   "id": "e00hm",
    "desde": 19.24,
    "hasta": 23,
    "oculto": false,
@@ -1181,7 +1200,7 @@
    "bandera": "FRA"
   },
   {
-   "id": "e00ho",
+   "id": "e00hm",
    "desde": 19.36,
    "hasta": 23,
    "oculto": false,
@@ -1204,7 +1223,7 @@
    "bandera": "FRA"
   },
   {
-   "id": "e00ho",
+   "id": "e00hm",
    "desde": 19.48,
    "hasta": 23,
    "oculto": false,
@@ -1227,7 +1246,7 @@
    "bandera": "FRA"
   },
   {
-   "id": "e00ho",
+   "id": "e00hm",
    "desde": 19.6,
    "hasta": 23,
    "oculto": false,
@@ -1250,7 +1269,7 @@
    "bandera": "FRA"
   },
   {
-   "id": "e00ho",
+   "id": "e00hm",
    "desde": 19.72,
    "hasta": 23,
    "oculto": false,
@@ -1273,7 +1292,7 @@
    "bandera": "FRA"
   },
   {
-   "id": "e00ho",
+   "id": "e00hm",
    "desde": 19.84,
    "hasta": 23,
    "oculto": false,
@@ -1296,7 +1315,7 @@
    "bandera": "FRA"
   },
   {
-   "id": "e00ho",
+   "id": "e00hm",
    "desde": 19.96,
    "hasta": 23,
    "oculto": false,
@@ -1319,7 +1338,7 @@
    "bandera": "FRA"
   },
   {
-   "id": "e00ho",
+   "id": "e00hm",
    "desde": 20.08,
    "hasta": 23,
    "oculto": false,
@@ -1342,7 +1361,7 @@
    "bandera": "FRA"
   },
   {
-   "id": "e00ho",
+   "id": "e00hm",
    "desde": 20.2,
    "hasta": 23,
    "oculto": false,
@@ -1365,7 +1384,7 @@
    "bandera": "FRA"
   },
   {
-   "id": "e00ho",
+   "id": "e00hm",
    "desde": 20.32,
    "hasta": 23,
    "oculto": false,
@@ -1388,7 +1407,7 @@
    "bandera": "FRA"
   },
   {
-   "id": "e00ho",
+   "id": "e00hm",
    "desde": 20.44,
    "hasta": 23,
    "oculto": false,
@@ -1411,7 +1430,7 @@
    "bandera": "FRA"
   },
   {
-   "id": "e00ho",
+   "id": "e00hm",
    "desde": 20.56,
    "hasta": 23,
    "oculto": false,
@@ -1434,7 +1453,7 @@
    "bandera": "FRA"
   },
   {
-   "id": "e00ho",
+   "id": "e00hm",
    "desde": 20.68,
    "hasta": 23,
    "oculto": false,
@@ -1457,7 +1476,7 @@
    "bandera": "FRA"
   },
   {
-   "id": "e00hp",
+   "id": "e00hn",
    "desde": 18.9,
    "hasta": 23,
    "oculto": false,
@@ -1479,7 +1498,7 @@
    "rumbo": 8.58
   },
   {
-   "id": "e00hp",
+   "id": "e00hn",
    "desde": 19.02,
    "hasta": 23,
    "oculto": false,
@@ -1501,7 +1520,7 @@
    "rumbo": 8.58
   },
   {
-   "id": "e00hp",
+   "id": "e00hn",
    "desde": 19.14,
    "hasta": 23,
    "oculto": false,
@@ -1523,7 +1542,7 @@
    "rumbo": 8.58
   },
   {
-   "id": "e00hp",
+   "id": "e00hn",
    "desde": 19.26,
    "hasta": 23,
    "oculto": false,
@@ -1545,7 +1564,7 @@
    "rumbo": 8.58
   },
   {
-   "id": "e00hp",
+   "id": "e00hn",
    "desde": 19.38,
    "hasta": 23,
    "oculto": false,
@@ -1567,7 +1586,7 @@
    "rumbo": 8.58
   },
   {
-   "id": "e00hp",
+   "id": "e00hn",
    "desde": 19.5,
    "hasta": 23,
    "oculto": false,
@@ -1589,7 +1608,7 @@
    "rumbo": 8.58
   },
   {
-   "id": "e00hp",
+   "id": "e00hn",
    "desde": 19.62,
    "hasta": 23,
    "oculto": false,
@@ -1611,7 +1630,7 @@
    "rumbo": 8.58
   },
   {
-   "id": "e00hp",
+   "id": "e00hn",
    "desde": 19.74,
    "hasta": 23,
    "oculto": false,
@@ -1633,7 +1652,7 @@
    "rumbo": 8.58
   },
   {
-   "id": "e00hp",
+   "id": "e00hn",
    "desde": 19.86,
    "hasta": 23,
    "oculto": false,
@@ -1655,7 +1674,7 @@
    "rumbo": 8.58
   },
   {
-   "id": "e00hp",
+   "id": "e00hn",
    "desde": 19.98,
    "hasta": 23,
    "oculto": false,
@@ -1677,7 +1696,7 @@
    "rumbo": 8.58
   },
   {
-   "id": "e00hp",
+   "id": "e00hn",
    "desde": 20.1,
    "hasta": 23,
    "oculto": false,
@@ -1699,7 +1718,7 @@
    "rumbo": 8.58
   },
   {
-   "id": "e00hp",
+   "id": "e00hn",
    "desde": 20.22,
    "hasta": 23,
    "oculto": false,
@@ -1721,7 +1740,7 @@
    "rumbo": 8.58
   },
   {
-   "id": "e00hp",
+   "id": "e00hn",
    "desde": 20.34,
    "hasta": 23,
    "oculto": false,
@@ -1743,7 +1762,7 @@
    "rumbo": 8.58
   },
   {
-   "id": "e00hp",
+   "id": "e00hn",
    "desde": 20.46,
    "hasta": 23,
    "oculto": false,
@@ -1765,7 +1784,7 @@
    "rumbo": 8.58
   },
   {
-   "id": "e00hp",
+   "id": "e00hn",
    "desde": 20.58,
    "hasta": 23,
    "oculto": false,
@@ -1787,7 +1806,7 @@
    "rumbo": 8.58
   },
   {
-   "id": "e00hp",
+   "id": "e00hn",
    "desde": 20.7,
    "hasta": 23,
    "oculto": false,
@@ -1809,7 +1828,7 @@
    "rumbo": 8.58
   },
   {
-   "id": "e00hp",
+   "id": "e00hn",
    "desde": 20.82,
    "hasta": 23,
    "oculto": false,
@@ -1831,7 +1850,7 @@
    "rumbo": 8.58
   },
   {
-   "id": "e00hp",
+   "id": "e00hn",
    "desde": 20.94,
    "hasta": 23,
    "oculto": false,
@@ -1853,7 +1872,7 @@
    "rumbo": 8.58
   },
   {
-   "id": "e00hp",
+   "id": "e00hn",
    "desde": 21.06,
    "hasta": 23,
    "oculto": false,
@@ -1875,7 +1894,7 @@
    "rumbo": 8.58
   },
   {
-   "id": "e00hp",
+   "id": "e00hn",
    "desde": 21.18,
    "hasta": 23,
    "oculto": false,
@@ -1897,7 +1916,7 @@
    "rumbo": 8.58
   },
   {
-   "id": "e00hq",
+   "id": "e00ho",
    "desde": 19.6,
    "hasta": 23,
    "oculto": false,
@@ -1916,7 +1935,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00hr",
+   "id": "e00hp",
    "desde": 23.4,
    "hasta": 28,
    "oculto": false,
@@ -1933,7 +1952,7 @@
    "fundido": 0.5
   },
   {
-   "id": "e00hs",
+   "id": "e00hq",
    "desde": 23.7,
    "hasta": 28,
    "oculto": false,
@@ -1952,7 +1971,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00ht",
+   "id": "e00hr",
    "desde": 28.4,
    "hasta": null,
    "oculto": false,
@@ -1968,7 +1987,7 @@
    "bando": "Potencias Centrales"
   },
   {
-   "id": "e00hu",
+   "id": "e00hs",
    "desde": 28.5,
    "hasta": 33,
    "oculto": false,
@@ -1996,7 +2015,7 @@
    "tamanoMovil": 1
   },
   {
-   "id": "e00hv",
+   "id": "e00ht",
    "desde": 28.9,
    "hasta": 33,
    "oculto": false,
@@ -2024,7 +2043,7 @@
    "tamanoMovil": 1
   },
   {
-   "id": "e00hw",
+   "id": "e00hu",
    "desde": 29,
    "hasta": 33,
    "oculto": false,
@@ -2043,7 +2062,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00hx",
+   "id": "e00hv",
    "desde": 33.4,
    "hasta": null,
    "oculto": false,
@@ -2059,7 +2078,7 @@
    "bando": "Entente"
   },
   {
-   "id": "e00hy",
+   "id": "e00hw",
    "desde": 33.8,
    "hasta": null,
    "oculto": false,
@@ -2087,7 +2106,7 @@
    "tamanoMovil": 0.6
   },
   {
-   "id": "e00hz",
+   "id": "e00hx",
    "desde": 34.6,
    "hasta": 38,
    "oculto": false,
@@ -2106,9 +2125,9 @@
    "fundido": 0.4
   },
   {
-   "id": "e00i0",
+   "id": "e00hy",
    "desde": 37.8,
-   "hasta": 39.8,
+   "hasta": 41,
    "oculto": false,
    "tipo": "titulo",
    "nombre": "Título",

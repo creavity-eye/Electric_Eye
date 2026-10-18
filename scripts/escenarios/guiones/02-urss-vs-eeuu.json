@@ -23,7 +23,7 @@
  "fuente": "Natural Earth · OTAN: nato.int · Afganistán: avance esquemático",
  "horizontal": {
   "formato": "1920x1080",
-  "duracion": 42,
+  "duracion": 44,
   "inclinacion": 58,
   "fuente": "Natural Earth · OTAN: nato.int · Afganistán: avance esquemático · Fronteras: historical-basemaps (GPL-3.0)",
   "planos": [
@@ -53,7 +53,7 @@
     "elementos": [
      "0.4 s · titulo: URSS contra EE. UU.",
      "0.0 s · epoca: 1956",
-     "4.2 s · fecha: 1947",
+     "4.0 s · fecha: 1947",
      "1.0 s · leyenda: ",
      "0.8 s · pais (occidente): Estados Unidos — EE. UU. y OTAN",
      "1.6 s · pais (comunista): URSS — URSS y Pacto de Varsovia"
@@ -165,7 +165,7 @@
      "17.3 s · pais (comunista_aliado): Cuba — URSS y Pacto de Varsovia",
      "17.8 s · ficha (comunista_aliado): misil",
      "18.4 s · ruta (bloque): ",
-     "21.2 s · texto: ≈ 150 km",
+     "20.6 s · texto: ≈ 150 km",
      "18.6 s · texto: Crisis de los misiles, 1962"
     ]
    },
@@ -237,7 +237,7 @@
    {
     "n": 7,
     "desde": 34,
-    "hasta": 42,
+    "hasta": 44,
     "tipo": "alejar",
     "cuenta": "1991: la URSS se disuelve en quince repúblicas.",
     "locucion": "En diciembre de 1991, la Unión Soviética deja de existir.",
@@ -287,7 +287,7 @@
  },
  "vertical": {
   "formato": "1080x1920",
-  "duracion": 42,
+  "duracion": 44,
   "inclinacion": 50,
   "fuente": "Natural Earth · OTAN: nato.int · Fronteras: historical-basemaps (GPL-3.0)",
   "planos": [
@@ -317,7 +317,7 @@
     "elementos": [
      "0.4 s · titulo: URSS contra EE. UU.",
      "0.0 s · epoca: 1956",
-     "4.2 s · fecha: 1947",
+     "4.0 s · fecha: 1947",
      "1.0 s · leyenda: ",
      "0.8 s · pais (occidente): Estados Unidos — EE. UU. y OTAN",
      "1.6 s · pais (comunista): URSS — URSS y Pacto de Varsovia"
@@ -429,7 +429,7 @@
      "17.3 s · pais (comunista_aliado): Cuba — URSS y Pacto de Varsovia",
      "17.8 s · ficha (comunista_aliado): misil",
      "18.4 s · ruta (bloque): ",
-     "21.2 s · texto: ≈ 150 km",
+     "20.6 s · texto: ≈ 150 km",
      "18.6 s · texto: Octubre de 1962"
     ]
    },
@@ -501,7 +501,7 @@
    {
     "n": 7,
     "desde": 34,
-    "hasta": 42,
+    "hasta": 44,
     "tipo": "alejar",
     "cuenta": "1991: la URSS se disuelve en quince repúblicas.",
     "locucion": "En diciembre de 1991, la Unión Soviética deja de existir.",

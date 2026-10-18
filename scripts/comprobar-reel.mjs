@@ -5,15 +5,23 @@
 //   - dos textos se solapan (texto cortado o tapado),
 //   - un rótulo baja de 40 px, la leyenda de 34 o la fuente de 30,
 //   - hay más de 4 textos de mapa a la vez,
-//   - la leyenda no está exactamente en (120, 1060, 760×140) o se mueve entre fotogramas.
+//   - la leyenda no está exactamente en (120, 1060, 760×140) o se mueve entre fotogramas,
+//   - un texto no dura lo que tarda en leerse o sobra (docs/REELS-CINE.md §6, servidor/lectura.mjs): todos los reels
+//     de la galería, por su tipo (título, rótulo, cartela, fecha, cierre…), y en los fotogramas de abajo, un texto que
+//     está en su tiempo mínimo de lectura (de que termina de entrar a que se ha podido leer) pero no se ha pintado (el
+//     motor lo ha quitado por choque o por pasar de 4 textos de mapa): en pantalla dura menos de lo que tarda en leerse.
 // La única excepción documentada: la fuente, si necesita una segunda línea, puede bajar hasta y 1290.
 // Uso: node scripts/comprobar-reel.mjs [puerto]   (necesita `npm run build` antes: sirve dist/ con vite preview)
 import {spawn} from 'node:child_process';
-import {existsSync, readFileSync} from 'node:fs';
+import {existsSync, readdirSync, readFileSync} from 'node:fs';
 import {chromium} from 'playwright-core';
+import {FUNDIDO_LECTURA, lecturaDe, revisarLectura, textoDeLectura} from '../servidor/lectura.mjs';
 
 const PUERTO = Number(process.argv[2] ?? 5790);
-const CASOS = {iran: [6.6, 17.6, 28.6, 39.6], taiwan: [6.3, 16.8, 27.3, 37.8], 'ormuz-flota': [6, 16.4, 26.7, 36.9], 'ucrania-2026': [5, 13, 21, 31.5]};
+// Uno de los cuatro segundos de cada reel es el que tiene más textos a la vez en su tiempo mínimo de lectura (Natanz,
+// Fordo e Isfahán; 133 km, Kinmen y Matsu; Qeshm y CGRI; el título y UCRANIA). Cuatro por reel: cada fotograma cuesta
+// ~30–50 s con swiftshader y la puerta corta el paso a los 15 min.
+const CASOS = {iran: [6.6, 21.1, 28.6, 39.6], taiwan: [8.7, 16.8, 27.3, 37.8], 'ormuz-flota': [6, 13.3, 26.7, 36.9], 'ucrania-2026': [1.3, 13, 21, 31.5]};
 const servidor = spawn('npx', ['vite', 'preview', '--port', String(PUERTO), '--strictPort', '--host', '127.0.0.1'], {stdio: 'ignore', detached: true});
 // Se mata el grupo entero (npx + vite): matar solo npx dejaba vite vivo en el puerto, sirviendo un dist/ viejo en la
 // siguiente pasada (y --strictPort hacía fallar al nuevo), con lo que la comprobación esperaba hasta agotar el tiempo.
@@ -32,6 +40,20 @@ try {
   await pag.goto(`http://127.0.0.1:${PUERTO}/render.html`, {waitUntil: 'load'});
   await pag.waitForFunction(() => typeof window.eeFoto === 'function' && typeof window.eeTextosReel === 'function', null, {timeout: 180000});
   const fallos = [];
+  // Tiempos de lectura de todos los reels de la galería (no hace falta pintar: es la duración de cada texto).
+  for (const f of readdirSync('public/escenarios').filter((x) => x.endsWith('.9x16.json'))) {
+    const p = JSON.parse(readFileSync(`public/escenarios/${f}`, 'utf8'));
+    for (const x of revisarLectura(p)) fallos.push(`${f.replace('.9x16.json', '')} (lectura): ${x.mensaje}`);
+  }
+  const norm = (x) => String(x ?? '').toLocaleUpperCase('es').replace(/\s+/g, '');
+  /** Textos que en el segundo t están en su tiempo mínimo de lectura y el motor pinta con caja (no la cifra ni la leyenda). */
+  const enLectura = (p, t) => (p.elementos ?? []).filter((e) => !e.oculto && ['titulo', 'texto', 'pin', 'fecha'].includes(e.tipo)).flatMap((e) => {
+    const q = textoDeLectura(e, p);
+    if (!q) return [];
+    const entra = (e.desde ?? 0) + Math.max(FUNDIDO_LECTURA, e.fundido ?? 0);
+    const fin = Math.min(entra + lecturaDe(q.tipo, q.texto).min, (e.hasta ?? p.duracion) - Math.max(FUNDIDO_LECTURA, e.fundido ?? 0));
+    return t >= entra + 0.05 && t <= fin - 0.05 ? [{e, texto: e.tipo === 'titulo' ? e.texto : q.texto}] : [];
+  });
   const choca = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
   for (const [esc, ts] of Object.entries(CASOS)) {
     const ruta = `public/escenarios/${esc}.9x16.json`;
@@ -52,6 +74,12 @@ try {
       for (let i = 0; i < cajas.length; i++) for (let j = i + 1; j < cajas.length; j++) {
         if (choca(cajas[i].caja, cajas[j].caja)) fallos.push(`${donde}: «${cajas[i].texto}» y «${cajas[j].texto}» se solapan`);
       }
+      for (const {texto} of enLectura(p, t)) {
+        const k = norm(texto);
+        if (k && !cajas.some((c) => norm(c.texto).includes(k) || (k.includes(norm(c.texto)) && norm(c.texto).length >= 3))) {
+          fallos.push(`${donde}: «${texto}» está en su tiempo de lectura pero no se pinta (el motor lo quita: choque o más de 4 textos de mapa)`);
+        }
+      }
       const mapa = cajas.filter((c) => c.tipo === 'rotulo' || c.tipo === 'cartela').length;
       if (mapa > 4) fallos.push(`${donde}: ${mapa} textos de mapa a la vez (> 4)`);
       const ley = cajas.find((c) => c.tipo === 'leyenda');
@@ -65,7 +93,7 @@ try {
     }
   }
   await nav.close();
-  console.log(fallos.length ? `\n${fallos.length} fallos:\n  ${fallos.join('\n  ')}` : '\nreel sin textos cortados, solapados ni leyenda movida');
+  console.log(fallos.length ? `\n${fallos.length} fallos:\n  ${fallos.join('\n  ')}` : '\nreel sin textos cortados, solapados, cortos de lectura ni leyenda movida');
   fin(fallos.length ? 1 : 0);
 } catch (e) {
   console.log(String(e));

@@ -17,8 +17,9 @@ const pasos = [
   // Mar y áreas sin caras planas: la triangulación de MapLibre (geojson-vt + earcut) cuadra en todas las teselas z0–z5.
   ['Teselas del mar y de las áreas', 'node', ['--max-old-space-size=4000', 'scripts/comprobar-teselas.mjs']],
   // Modo reel (docs/REELS-ESPECIFICACION.md §8): fotogramas reales de 4 reels; falla si hay texto fuera de la caja segura,
-  // cortado o solapado, más de 4 textos de mapa o si la leyenda no está fija en su hueco. Necesita el build de arriba.
-  ['Modo reel: textos y leyenda fija', 'node', ['scripts/comprobar-reel.mjs', '5791']],
+  // cortado o solapado, más de 4 textos de mapa, si la leyenda no está fija en su hueco o si un texto dura menos de lo
+  // que tarda en leerse o sobra (docs/REELS-CINE.md §6). Necesita el build de arriba.
+  ['Modo reel: textos, lectura y leyenda fija', 'node', ['scripts/comprobar-reel.mjs', '5791']],
   // Cámara del reel (docs/REELS-ESPECIFICACION.md §7): planos con nombre, un movimiento por plano, velocidades máximas,
   // sujeto en y = 760 y los 18 reels de la galería sin avisos de cámara (servidor/planos-cine.mjs).
   ['Cámara de cine y reglas del reel', 'node', ['scripts/prueba-planos-cine.mjs']],

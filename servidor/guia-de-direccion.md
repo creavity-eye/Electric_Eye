@@ -49,6 +49,23 @@ registro de CaspianReport). Los valores de esta guía están medidos en 263 foto
   Vale el ISO-3 de un país de hoy, el id o el nombre de una entidad de época (North Vietnam / Vietnam del Norte) y el
   nombre de una ciudad del mapa base (se van el punto y el nombre). Úsalo cuando el rótulo cae mal (sobre el vecino,
   cortado en vertical) o no aporta, y pon en su lugar un `texto` colocado a mano en cada plano.
+- **Tiempo de lectura** (docs/REELS-CINE.md §6; `revisar_proyecto` lo comprueba): cada texto dura en pantalla lo que
+  tarda en leerse, t_base + palabras / v, entre el mínimo y el máximo de su tipo, más 0,4 s de fundidos. Una cifra con
+  unidad cuenta 2 palabras; lo que va entre paréntesis (la fuente, «aprox.») no se exige leerlo.
+
+  | Tipo | v (pal./s) | t_base | Mínimo | Máximo |
+  |---|---|---|---|---|
+  | título | 3,0 | 0,8 s | 2,0 s | 4,5 s |
+  | rótulo (`texto`, etiqueta de `pin`) | 3,5 | 0,5 s | 1,2 s | 4,0 s |
+  | cartela (`cifra`, texto con cifra y unidad, `columna` con valor) | 2,5 | 1,0 s | 2,0 s | 4,5 s |
+  | subtítulo (`lectura: "subtitulo"`) | 2,8 | 0,3 s | 1,0 s | 4,5 s |
+  | aviso (`lectura: "aviso"`) | 2,5 | 1,0 s | 2,0 s | 4,0 s |
+  | cierre (título que llega a los 2 últimos s, o `lectura: "cta"`) | 3,0 | 0,8 s | 2,5 s | 5,0 s |
+  | fecha | 3,0 | 0,5 s | 1,5 s | todo el plano |
+  | leyenda | 3,5 | 0,5 s | 2,0 s | todo el plano |
+
+  Sin `hasta`, un texto, título, pin con etiqueta o cifra dura lo propuesto (rótulo de 1–2 palabras: 1,6 s; título de 6
+  palabras: 3,2 s); con `hasta` manda el tuyo. Un texto que no se lee ni en el máximo de su tipo, recórtalo o pártelo.
 - **Letra de la pieza según el tema**: `configurar_estilo({tipografia})` cambia la de los `texto` y las cartelas de
   papel (los países y las capitales del mapa siguen en la Times del atlas). `clasica` (Tinos, la Times del atlas):
   historia, guerras, Guerra Fría, épocas. `editorial` (serifa de revista, más fina y elegante): política, diplomacia,

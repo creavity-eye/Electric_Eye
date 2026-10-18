@@ -35,10 +35,10 @@ const MIN_TRIANGULOS_LOD = 1500;
 
 /**
  * Marcas de userData de lo que se anima (src/armas-aereo-defensa.ts animarRotores, src/modelos-civiles-energia.ts
- * animarEnergia, src/modelos-nuevos.ts): esos nodos se conservan. Las demás marcas de las mallas son de construcción
+ * animarEnergia, src/modelos-nuevos.ts; los ejes de src/ruedas3d.ts): esos nodos se conservan. Las demás marcas de las mallas son de construcción
  * (pintado, calco…) y no cuentan, salvo sinSombra y propio, que lee la capa (src/estelas.ts): se funden por separado.
  */
-const DINAMICOS = ['rotor', 'gira', 'llama', 'baliza', 'vapor', 'lado'];
+const DINAMICOS = ['rotor', 'gira', 'llama', 'baliza', 'vapor', 'lado', 'rueda'];
 const dinamico = (o: THREE.Object3D) => o.name === 'rotor' || DINAMICOS.some((k) => o.userData[k] !== undefined);
 
 /** Una malla (o un grupo de una malla con varios materiales: rango de su índice) y su matriz en el marco. */

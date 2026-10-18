@@ -12,11 +12,13 @@ import type {CustomLayerInterface, Map as MapLibre} from 'maplibre-gl';
 import {MercatorCoordinate} from 'maplibre-gl';
 import * as THREE from 'three';
 import {
-  type Amenaza, azar, cupulaDeHierro, type Efecto, FOCO_PARTICULAS, impacto, intercepcion, modeloTamir, PANTALLA, RESOLUCION,
+  type Amenaza, azar, SOL_PARTICULAS, cupulaDeHierro, type Efecto, FOCO_PARTICULAS, impacto, intercepcion, modeloTamir, PANTALLA, RESOLUCION,
   trayectoriaBalistica, trayectoriaCrucero, trayectoriaInterceptor, vueloMisil,
 } from './efectos-ataque';
-import {FUENTE_CIUDAD} from './ciudad3d';
-import {fijarGolpes, type Golpe} from './dano-ciudad';
+import {FUENTE_CIUDAD, hayCiudad3d} from './ciudad3d';
+import {elevacion, hayTerreno, versionTerreno} from './terreno-ciudad';
+import {COMBATE, fijarGolpes, type Golpe} from './dano-ciudad';
+import {solCiudad} from './sol-ciudad';
 import {impactoUrbano, salvaUrbana, trayectoriaTerminal, type AmenazaUrbana} from './efectos-combate';
 import {POS_SOL} from './estelas';
 import {EXAGERACION_LANZAMIENTO, misionStarship, rumboLanzamiento} from './mision-starship';
@@ -25,7 +27,11 @@ import type {ElemAtaque, LonLat} from './proyecto';
 
 export type Ataque3d = {e: ElemAtaque; op: number};
 
-type Construido = {clave: string; ancla: MercatorCoordinate; metro: number; efecto: Efecto; usado: number; golpes: Golpe[]};
+type Construido = {clave: string; ancla: MercatorCoordinate; metro: number; efecto: Efecto; usado: number; golpes: Golpe[];
+  /** Cota del terreno en el ancla (m): el grupo del combate urbano se sube a ella. 0 sin relieve o fuera de la ciudad. */
+  suelo: number;
+  /** Versión del relieve con que se leyeron las cotas y los puntos leídos (lon, lat, cota): si al llegar el DEM fino cambian, se rehace. */
+  vTerreno: number; muestras: [number, number, number][]; relieve: boolean};
 
 /** Metros (x este, y norte) de un punto respecto al ancla, en su plano Mercator local. */
 const local = (ancla: MercatorCoordinate, metro: number, p: LonLat) => {
@@ -57,7 +63,8 @@ const proyectil = (e: ElemAtaque): THREE.Object3D | undefined => {
 /** Aún no hay teselas de edificios en el blanco: se espera a que lleguen (unos fotogramas) antes de construir el ataque. */
 class Espera extends Error {}
 
-type Ajuste = {x: number; y: number; alto: number};
+/** Punto de impacto (metros respecto al ancla), altura sobre la calle y cota absoluta del suelo bajo el edificio (m). */
+type Ajuste = {x: number; y: number; alto: number; suelo: number};
 
 const hashTexto = (s: string) => {
   let h = 2166136261;
@@ -75,17 +82,20 @@ const aLonLat = (ancla: MercatorCoordinate, metro: number, p: THREE.Vector3) =>
  * torre, a ~60 % de su altura). Sin edificios cerca o sin ciudad 3D, el punto tal cual y una altura de 3–4 plantas. Si la fuente
  * de edificios existe pero aún no tiene datos, lanza Espera.
  */
-const ajustarAEdificio = (map: MapLibre, ancla: MercatorCoordinate, metro: number, p: THREE.Vector3, semilla: number): Ajuste => {
-  const defecto = {x: p.x, y: p.y, alto: 11 + 9 * semilla};
+const ajustarAEdificio = (map: MapLibre, ancla: MercatorCoordinate, metro: number, p: THREE.Vector3, semilla: number,
+  cota: (x: number, y: number) => number): Ajuste => {
+  // Con relieve 3D, la cota del suelo (`cota`, m sobre el mar): la del punto o, en un edificio, la más baja de su planta (donde
+  // lo apoya src/ciudad-edificios3d.ts), para que el hueco del sombreador y la bola de fuego caigan en la misma fachada.
+  const defecto = {x: p.x, y: p.y, alto: 11 + 9 * semilla, suelo: cota(p.x, p.y)};
   if (!map.getSource(FUENTE_CIUDAD) || map.getZoom() < 12.5) return defecto;
+  // Hasta que estén todas las teselas de la vista: con unas sí y otras no, el edificio del blanco podía faltar y el impacto
+  // caía en la calle (y en el vídeo, según lo que hubiera llegado en el primer fotograma).
+  if (!map.isSourceLoaded(FUENTE_CIUDAD)) throw new Espera();
   const fs = map.querySourceFeatures(FUENTE_CIUDAD, {sourceLayer: 'building'});
-  if (!fs.length) {
-    if (!map.isSourceLoaded(FUENTE_CIUDAD)) throw new Espera();
-    return defecto;
-  }
+  if (!fs.length) return defecto;
   const ll0 = aLonLat(ancla, metro, p);
   const kx = 111320 * Math.cos((ll0.lat * Math.PI) / 180), ky = 110540;
-  let mejor: {d: number; x: number; y: number; h: number} | null = null;
+  let mejor: {d: number; x: number; y: number; h: number; q: number[][]} | null = null;
   for (const f of fs) {
     const pr = f.properties as Record<string, unknown>;
     if (pr.hide_3d === true || pr.hide_3d === 'true') continue;
@@ -120,23 +130,36 @@ const ajustarAEdificio = (map: MapLibre, ancla: MercatorCoordinate, metro: numbe
       if (!mejor || d < mejor.d - 4 || (Math.abs(d - mejor.d) <= 4 && h > mejor.h)) {
         // Punto de la fachada, 0,6 m hacia fuera del centro del edificio.
         const ox = bx - cx, oy = by - cy, ol = Math.hypot(ox, oy) || 1;
-        mejor = {d, x: bx + (ox / ol) * 0.6, y: by + (oy / ol) * 0.6, h};
+        mejor = {d, x: bx + (ox / ol) * 0.6, y: by + (oy / ol) * 0.6, h, q};
       }
     }
   }
   if (!mejor) return defecto;
   const h = mejor.h > 0 ? mejor.h : 12;
   const alto = h <= 14 ? Math.max(3.5, h * 0.72) : Math.min(60, Math.max(8, h * 0.6));
+  // La cota: la más baja de la planta (hasta 8 vértices y el punto de la fachada).
+  let suelo = Infinity;
+  if (hayTerreno(map)) {
+    const paso = Math.max(1, Math.floor(mejor.q.length / 8));
+    for (let i = 0; i < mejor.q.length; i += paso) suelo = Math.min(suelo, cota(p.x + mejor.q[i][0], p.y + mejor.q[i][1]));
+  }
+  suelo = Math.min(suelo, cota(p.x + mejor.x, p.y + mejor.y));
   // De metros respecto al blanco (ll0) a metros respecto al ancla.
-  return {x: p.x + mejor.x, y: p.y + mejor.y, alto};
+  return {x: p.x + mejor.x, y: p.y + mejor.y, alto, suelo};
 };
 
-/** Construye un ataque de combate urbano (ciudad = true), en metros reales con el ancla en el blanco; null si no aplica. */
+/**
+ * Construye un ataque de combate urbano (ciudad = true), en metros reales con el ancla en el blanco; null si no aplica.
+ * Con relieve 3D el grupo entero se sube a la cota del ancla (`suelo`, en la capa) y aquí cada punto lleva su desnivel
+ * respecto a ella: la fachada de un edificio en cuesta, la batería en otra loma.
+ */
 const construirCiudad = (e: ElemAtaque, ancla: MercatorCoordinate, metro: number, ajustar: (p: THREE.Vector3, k: number) => Ajuste,
-  golpes: Golpe[]): Efecto | null => {
+  cota: (x: number, y: number) => number, suelo: number, golpes: Golpe[]): Efecto | null => {
   if (e.modo === 'lanzamiento') return null;
   const O = local(ancla, metro, e.origen);
   const D = new THREE.Vector3();
+  /** Desnivel (m) de un ajuste respecto al ancla. */
+  const dz = (a: Ajuste) => a.suelo - suelo;
   const tam = Math.max(0.2, e.tamano || 1);
   const radio = Math.max(6, e.radio ?? 28 * tam);
   const viento = (((e.viento ?? 70) % 360) * Math.PI) / 180;
@@ -152,29 +175,30 @@ const construirCiudad = (e: ElemAtaque, ancla: MercatorCoordinate, metro: number
   let nGolpe = 0;
   const golpe = (a: Ajuste, t0: number): Golpe => {
     const ll = aLonLat(ancla, metro, new THREE.Vector3(a.x, a.y, 0));
-    const g: Golpe = {id: `${e.id}#${nGolpe}`, lng: ll.lng, lat: ll.lat, t0, radio, alto: a.alto, viento,
+    const g: Golpe = {id: `${e.id}#${nGolpe}`, lng: ll.lng, lat: ll.lat, t0, radio, alto: a.alto, suelo: a.suelo, viento,
       semilla: hashTexto(`${e.id}/${nGolpe}`)};
     nGolpe++;
     golpes.push(g);
     return g;
   };
   const defensa = e.defensa ? local(ancla, metro, e.defensa) : D.clone().addScaledVector(perp, 1000).addScaledVector(haciaO, -150);
+  defensa.z = cota(defensa.x, defensa.y) - suelo;
   switch (e.modo) {
     case 'impacto': {
       const a = ajustar(D, 0);
-      efectos.push(impactoUrbano(golpe(a, inicio), new THREE.Vector3(a.x, a.y, 0)));
+      efectos.push(impactoUrbano(golpe(a, inicio), new THREE.Vector3(a.x, a.y, dz(a))));
       break;
     }
     case 'crucero':
     case 'balistico': {
       const crucero = e.modo === 'crucero';
       const a = ajustar(D, 0);
-      const fin = new THREE.Vector3(a.x, a.y, a.alto);
+      const fin = new THREE.Vector3(a.x, a.y, dz(a) + a.alto);
       const largo = Math.min(alcance, (crucero ? 240 : 560) * dur);
-      const tr = trayectoriaTerminal(fin, haciaO, largo, crucero ? a.alto + 70 : largo * 0.6, crucero);
+      const tr = trayectoriaTerminal(fin, haciaO, largo, crucero ? fin.z + 70 : largo * 0.6, crucero);
       efectos.push(vueloMisil({trayectoria: tr, inicio, duracion: dur, papel: 'ataque', escala: largoMisil, bloque: e.color,
         vidaHumo: Math.max(5, dur * 0.9), modelo: proyectil(e), arco: 0}));
-      efectos.push(impactoUrbano(golpe(a, inicio + dur), new THREE.Vector3(a.x, a.y, 0)));
+      efectos.push(impactoUrbano(golpe(a, inicio + dur), new THREE.Vector3(a.x, a.y, dz(a))));
       break;
     }
     case 'interceptado': {
@@ -200,8 +224,8 @@ const construirCiudad = (e: ElemAtaque, ancla: MercatorCoordinate, metro: number
         const k = n > 1 ? i / (n - 1) - 0.5 : 0;
         const objetivo = D.clone().addScaledVector(perp, k * 520 + 55 * Math.sin(i * 1.7)).addScaledVector(haciaO, Math.cos(i * 1.3) * 110);
         const cae = n >= 4 && i % 5 === 4;
-        const a = cae ? ajustar(objetivo, i + 1) : {x: objetivo.x, y: objetivo.y, alto: 0};
-        const fin = new THREE.Vector3(a.x, a.y, a.alto);
+        const a = cae ? ajustar(objetivo, i + 1) : {x: objetivo.x, y: objetivo.y, alto: 0, suelo: cota(objetivo.x, objetivo.y)};
+        const fin = new THREE.Vector3(a.x, a.y, dz(a) + a.alto);
         // Abanico: los cohetes entran desde rumbos algo distintos (±12°), así los trazos se cruzan sobre la ciudad.
         const rumbo = haciaO.clone().applyAxisAngle(new THREE.Vector3(0, 0, 1), k * 0.42).normalize();
         const salida = inicio + (i / n) * dur * 0.25;
@@ -210,7 +234,7 @@ const construirCiudad = (e: ElemAtaque, ancla: MercatorCoordinate, metro: number
         const l = largo * (0.9 + 0.2 * azar(i, 9));
         return {trayectoria: trayectoriaTerminal(fin, rumbo, l, l * 0.6, false), inicio: salida, duracion: d,
           intercepta: cae ? null : Math.min(0.9, (encuentro - salida) / d),
-          ...(cae ? {golpe: golpe(a, salida + d), en: new THREE.Vector3(a.x, a.y, 0)} : {})};
+          ...(cae ? {golpe: golpe(a, salida + d), en: new THREE.Vector3(a.x, a.y, dz(a))} : {})};
       });
       efectos.push(salvaUrbana({sistema: e.sistema === 'patriot' ? 'patriot' : 'cupula', bateria: defensa, amenazas,
         escalaMisil: largoMisil, bloque: e.color, vueloInterceptor: Math.max(1.5, dur * 0.22)}));
@@ -361,6 +385,20 @@ class CapaAtaques implements CustomLayerInterface {
   obtener(d: Ataque3d): Construido | null {
     const clave = claveDe(d.e);
     let h = this.hechos.get(clave);
+    // Con relieve: si desde que se construyó llegó un DEM más fino y alguna cota leída cambió (> 0,5 m), se rehace.
+    if (h && h.efecto && d.e.ciudad && h.relieve !== hayTerreno(this.map)) {
+      this.soltar(clave);
+      h = undefined;
+    } else if (h && h.muestras.length) {
+      const v = versionTerreno(this.map);
+      if (v !== h.vTerreno) {
+        h.vTerreno = v;
+        if (h.muestras.some(([lo, la, z]) => Math.abs(elevacion(this.map, lo, la) - z) > 0.5)) {
+          this.soltar(clave);
+          h = undefined;
+        }
+      }
+    }
     if (h) return h;
     const ref = (e: ElemAtaque) => (e.ciudad && e.modo !== 'lanzamiento' ? e.destino : e.origen);
     const r = ref(d.e);
@@ -368,9 +406,22 @@ class CapaAtaques implements CustomLayerInterface {
     const metro = ancla.meterInMercatorCoordinateUnits();
     const golpes: Golpe[] = [];
     let efecto: Efecto | null = null;
+    const muestras: [number, number, number][] = [];
+    const relieve = hayTerreno(this.map);
+    /** Cota del terreno (m) en un punto local; con relieve, apuntada para volver a leerla si llega un DEM más fino. */
+    const cota = (x: number, y: number) => {
+      if (!relieve) return 0;
+      const ll = aLonLat(ancla, metro, new THREE.Vector3(x, y, 0));
+      const z = elevacion(this.map, ll.lng, ll.lat);
+      muestras.push([ll.lng, ll.lat, z]);
+      return z;
+    };
+    let suelo = 0;
     if (d.e.ciudad && d.e.modo !== 'lanzamiento') {
+      suelo = cota(0, 0);
       try {
-        efecto = construirCiudad(d.e, ancla, metro, (p, k) => ajustarAEdificio(this.map, ancla, metro, p, hashTexto(`${d.e.id}/${k}`)), golpes);
+        efecto = construirCiudad(d.e, ancla, metro, (p, k) => ajustarAEdificio(this.map, ancla, metro, p, hashTexto(`${d.e.id}/${k}`), cota),
+          cota, suelo, golpes);
         this.esperas.delete(clave);
       } catch (x) {
         if (!(x instanceof Espera)) throw x;
@@ -384,10 +435,12 @@ class CapaAtaques implements CustomLayerInterface {
           return null;
         }
         golpes.length = 0;
-        efecto = construirCiudad(d.e, ancla, metro, (p, k) => ({x: p.x, y: p.y, alto: 11 + 9 * hashTexto(`${d.e.id}/${k}`)}), golpes);
+        efecto = construirCiudad(d.e, ancla, metro, (p, k) => ({x: p.x, y: p.y, alto: 11 + 9 * hashTexto(`${d.e.id}/${k}`),
+          suelo: cota(p.x, p.y)}), cota, suelo, golpes);
       }
     }
-    h = {clave, ancla, metro, efecto: efecto ?? construir(d.e, ancla, metro), usado: 0, golpes};
+    h = {clave, ancla, metro, efecto: efecto ?? construir(d.e, ancla, metro), usado: 0, golpes, suelo, vTerreno: versionTerreno(this.map),
+      muestras, relieve};
     this.hechos.set(clave, h);
     this.escena.add(h.efecto.grupo);
     return h;
@@ -427,7 +480,7 @@ class CapaAtaques implements CustomLayerInterface {
       if (!h) continue;
       h.usado = this.fotograma;
       const g = h.efecto.grupo;
-      g.position.set(h.ancla.x - o.x, -(h.ancla.y - o.y), 0);
+      g.position.set(h.ancla.x - o.x, -(h.ancla.y - o.y), h.suelo * h.metro);
       g.scale.setScalar(h.metro);
       g.updateMatrixWorld(true);
       activos.push([h, d]);
@@ -441,6 +494,15 @@ class CapaAtaques implements CustomLayerInterface {
     RESOLUCION.value.set(this.gl!.drawingBufferWidth, this.gl!.drawingBufferHeight);
     PANTALLA.matriz.copy(this.camara.projectionMatrix);
     PANTALLA.activa = true;
+    // Sol del sombreado de las bocanadas: el de la ciudad 3D (según la hora) a escala de calle; si no, el fijo de las fichas.
+    // De noche apenas hay sombreado de sol (el humo lo tiñe el fuego).
+    if (hayCiudad3d(this.map) && this.map.getZoom() >= 13) {
+      const az = (solCiudad.azimut * Math.PI) / 180, el = (Math.max(4, solCiudad.elevacion) * Math.PI) / 180;
+      SOL_PARTICULAS.value.set(Math.sin(az) * Math.cos(el), Math.cos(az) * Math.cos(el), Math.sin(el), COMBATE.noche ? 0.3 : 1);
+    } else {
+      const s = POS_SOL.clone().normalize();
+      SOL_PARTICULAS.value.set(s.x, s.y, s.z, 1);
+    }
     // Cámara de seguimiento (src/camara.ts): mira a un punto en el aire, no al suelo.
     PANTALLA.seguir = this.map.getCenterElevation() > 50;
     fijarGolpes(activos.flatMap(([h, d]) => (d.op > 0.3 ? h.golpes : [])), this.tiempo);

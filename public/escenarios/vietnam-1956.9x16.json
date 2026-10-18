@@ -438,7 +438,7 @@
  ],
  "elementos": [
   {
-   "id": "e00mc",
+   "id": "e00ma",
    "desde": 0.4,
    "hasta": 4,
    "oculto": false,
@@ -450,7 +450,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00md",
+   "id": "e00mb",
    "desde": 0,
    "hasta": 12.4,
    "oculto": false,
@@ -460,7 +460,7 @@
    "fundido": 1.2
   },
   {
-   "id": "e00me",
+   "id": "e00mc",
    "desde": 12.4,
    "hasta": null,
    "oculto": false,
@@ -470,8 +470,8 @@
    "fundido": 1.2
   },
   {
-   "id": "e00mf",
-   "desde": 4.2,
+   "id": "e00md",
+   "desde": 4,
    "hasta": 6,
    "oculto": false,
    "tipo": "fecha",
@@ -480,7 +480,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e00mg",
+   "id": "e00me",
    "desde": 6,
    "hasta": 12,
    "oculto": false,
@@ -490,7 +490,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e00mh",
+   "id": "e00mf",
    "desde": 12,
    "hasta": 18,
    "oculto": false,
@@ -500,7 +500,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e00mi",
+   "id": "e00mg",
    "desde": 18,
    "hasta": 25,
    "oculto": false,
@@ -510,7 +510,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e00mj",
+   "id": "e00mh",
    "desde": 25,
    "hasta": 31,
    "oculto": false,
@@ -520,7 +520,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e00mk",
+   "id": "e00mi",
    "desde": 31,
    "hasta": 37,
    "oculto": false,
@@ -530,7 +530,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e00ml",
+   "id": "e00mj",
    "desde": 37,
    "hasta": 44,
    "oculto": false,
@@ -540,7 +540,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e00mm",
+   "id": "e00mk",
    "desde": 1.2,
    "hasta": 38.6,
    "oculto": false,
@@ -549,7 +549,7 @@
    "fundido": 0.5
   },
   {
-   "id": "e00mn",
+   "id": "e00ml",
    "desde": 0.8,
    "hasta": 12.4,
    "oculto": false,
@@ -565,7 +565,7 @@
    "bando": "Indochina francesa"
   },
   {
-   "id": "e00mo",
+   "id": "e00mm",
    "desde": 0.9,
    "hasta": 12.4,
    "oculto": false,
@@ -581,7 +581,7 @@
    "bando": "Indochina francesa"
   },
   {
-   "id": "e00mp",
+   "id": "e00mn",
    "desde": 1,
    "hasta": 12.4,
    "oculto": false,
@@ -597,7 +597,7 @@
    "bando": "Indochina francesa"
   },
   {
-   "id": "e00mq",
+   "id": "e00mo",
    "desde": 1.6,
    "hasta": 12.4,
    "oculto": false,
@@ -613,7 +613,7 @@
    "bando": "Laos"
   },
   {
-   "id": "e00mr",
+   "id": "e00mp",
    "desde": 2,
    "hasta": 12.4,
    "oculto": false,
@@ -629,7 +629,7 @@
    "bando": "Indochina francesa"
   },
   {
-   "id": "e00ms",
+   "id": "e00mq",
    "desde": 6.4,
    "hasta": 12,
    "oculto": false,
@@ -646,9 +646,9 @@
    "fundido": 0.5
   },
   {
-   "id": "e00mt",
+   "id": "e00mr",
    "desde": 6.9,
-   "hasta": 12,
+   "hasta": 11.3,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Dien Bien Phu · 1954",
@@ -665,7 +665,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00mu",
+   "id": "e00ms",
    "desde": 12.4,
    "hasta": null,
    "oculto": false,
@@ -681,7 +681,7 @@
    "bando": "Vietnam del Norte (RDV)"
   },
   {
-   "id": "e00mv",
+   "id": "e00mt",
    "desde": 13,
    "hasta": null,
    "oculto": false,
@@ -697,7 +697,7 @@
    "bando": "Vietnam del Sur"
   },
   {
-   "id": "e00mw",
+   "id": "e00mu",
    "desde": 12.4,
    "hasta": null,
    "oculto": false,
@@ -713,7 +713,7 @@
    "bando": "Laos"
   },
   {
-   "id": "e00mx",
+   "id": "e00mv",
    "desde": 12.4,
    "hasta": null,
    "oculto": false,
@@ -729,9 +729,47 @@
    "bando": "Camboya"
   },
   {
-   "id": "e00my",
+   "id": "e00mw",
    "desde": 13,
-   "hasta": 18,
+   "hasta": 17.4,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Vietnam\ndel Norte",
+   "en": [
+    106,
+    20.45
+   ],
+   "texto": "Vietnam\ndel Norte",
+   "tamano": 13,
+   "color": "#3B3226",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.18,
+   "fundido": 0.4
+  },
+  {
+   "id": "e00mx",
+   "desde": 13.4,
+   "hasta": 17.8,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Vietnam\ndel Sur",
+   "en": [
+    107.5,
+    14.9
+   ],
+   "texto": "Vietnam\ndel Sur",
+   "tamano": 13,
+   "color": "#3B3226",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.18,
+   "fundido": 0.4
+  },
+  {
+   "id": "e00my",
+   "desde": 31.4,
+   "hasta": 35.8,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Vietnam\ndel Norte",
@@ -749,8 +787,8 @@
   },
   {
    "id": "e00mz",
-   "desde": 13.4,
-   "hasta": 25.4,
+   "desde": 31.799999999999997,
+   "hasta": 36.2,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Vietnam\ndel Sur",
@@ -768,44 +806,6 @@
   },
   {
    "id": "e00n0",
-   "desde": 31.4,
-   "hasta": 44,
-   "oculto": false,
-   "tipo": "texto",
-   "nombre": "Vietnam\ndel Norte",
-   "en": [
-    106,
-    20.45
-   ],
-   "texto": "Vietnam\ndel Norte",
-   "tamano": 13,
-   "color": "#3B3226",
-   "mayusculas": true,
-   "cursiva": false,
-   "espaciado": 0.18,
-   "fundido": 0.4
-  },
-  {
-   "id": "e00n1",
-   "desde": 31.799999999999997,
-   "hasta": 44,
-   "oculto": false,
-   "tipo": "texto",
-   "nombre": "Vietnam\ndel Sur",
-   "en": [
-    107.5,
-    14.9
-   ],
-   "texto": "Vietnam\ndel Sur",
-   "tamano": 13,
-   "color": "#3B3226",
-   "mayusculas": true,
-   "cursiva": false,
-   "espaciado": 0.18,
-   "fundido": 0.4
-  },
-  {
-   "id": "e00n2",
    "desde": 14.2,
    "hasta": null,
    "oculto": false,
@@ -851,9 +851,9 @@
    "estilo": "linea"
   },
   {
-   "id": "e00n3",
+   "id": "e00n1",
    "desde": 14.8,
-   "hasta": 25,
+   "hasta": 19.2,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Paralelo 17",
@@ -870,7 +870,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00n4",
+   "id": "e00n2",
    "desde": 19.2,
    "hasta": 25.5,
    "oculto": false,
@@ -922,9 +922,9 @@
    "tamanoMovil": 1
   },
   {
-   "id": "e00n5",
+   "id": "e00n3",
    "desde": 20.2,
-   "hasta": 25.5,
+   "hasta": 24.6,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Éxodo al sur",
@@ -941,9 +941,9 @@
    "fundido": 0.4
   },
   {
-   "id": "e00n6",
+   "id": "e00n4",
    "desde": 25.6,
-   "hasta": 31.3,
+   "hasta": 30,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Saigón",
@@ -958,9 +958,9 @@
    "fundido": 0.3
   },
   {
-   "id": "e00n7",
+   "id": "e00n5",
    "desde": 26.2,
-   "hasta": 31,
+   "hasta": 30.6,
    "oculto": false,
    "tipo": "texto",
    "nombre": "República de Vietnam · 1955",
@@ -977,7 +977,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00n8",
+   "id": "e00n6",
    "desde": 27,
    "hasta": 31,
    "oculto": false,
@@ -999,7 +999,7 @@
    "bandera": "USA"
   },
   {
-   "id": "e00n9",
+   "id": "e00n7",
    "desde": 27.2,
    "hasta": 31,
    "oculto": false,
@@ -1018,7 +1018,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00na",
+   "id": "e00n8",
    "desde": 31.4,
    "hasta": null,
    "oculto": false,
@@ -1034,7 +1034,7 @@
    "bando": "China y la URSS (apoyo al Norte)"
   },
   {
-   "id": "e00nb",
+   "id": "e00n9",
    "desde": 32.2,
    "hasta": 37,
    "oculto": false,
@@ -1060,9 +1060,9 @@
    "estilo": "linea"
   },
   {
-   "id": "e00nc",
+   "id": "e00na",
    "desde": 38.6,
-   "hasta": 42.5,
+   "hasta": 44,
    "oculto": false,
    "tipo": "titulo",
    "nombre": "Título",

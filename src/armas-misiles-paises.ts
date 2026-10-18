@@ -19,6 +19,7 @@
 // que la familia sea autónoma): perfiles extruidos con bisel, sólidos de revolución con aros y costuras, ruedas de tacos,
 // camuflaje del país proyectado en metros con relieve de paneles, oclusión y barro en el color de vértice.
 import * as THREE from 'three';
+import {fundirConRodaje} from './ruedas3d';
 import {mergeGeometries, toCreasedNormals} from 'three/addons/utils/BufferGeometryUtils.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 
@@ -1207,7 +1208,8 @@ const fundir = (raiz: THREE.Group) => {
  * Guarda las medidas reales en userData.metros = [largo, ancho, alto].
  */
 const normalizar = (g: THREE.Group, datos: Record<string, unknown> = {}) => {
-  const f = fundir(g);
+  // Lanzadores: las ruedas y orugas quedan aparte, en sus pivotes, para girar en el mapa (src/ruedas3d.ts).
+  const f = fundirConRodaje(g, fundir, datos.tipo === 'lanzador');
   const bb = new THREE.Box3();
   // La llama no cuenta para las medidas.
   for (const o of f.children) if (o.name !== 'llama') bb.expandByObject(o);

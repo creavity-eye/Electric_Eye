@@ -12,6 +12,7 @@ import {StdioServerTransport} from '@modelcontextprotocol/sdk/server/stdio.js';
 import {z} from 'zod';
 import {desfaseOptico, esFormatoReel, fueraDeZona, reencuadrar} from './reencuadre.mjs';
 import {adaptarCamaraReel, avisosReel, PLANOS_CINE, REEL, TIPOS_CINE} from './planos-cine.mjs';
+import {duracionPropuesta, LECTURA, revisarLectura, textoDeLectura, TIPOS_LECTURA} from './lectura.mjs';
 import {carpetaRevision, iniciarPuente, puenteActivo, PUERTO, PUERTO_WEB} from './puente.mjs';
 import {avisoPais, buscarModelos, exigirModelo, fichaCorta, parecidasA, PIEZAS, resolverModelo, resolverPaisCatalogo, resumenCatalogo} from './catalogo3d.mjs';
 import {anchoFichaPx, avisosCamara, BANDOS, CAMARA, colorDe, ESCALA_FICHA_GRANDE, hileraDeFichas, ICONOS_EMBLEMA, montarPlanos,
@@ -404,7 +405,27 @@ export const planMision = (fases) => {
   return {fases: lista, en, fin: +(en[ultima] + COLA_MISION[ultima]).toFixed(1)};
 };
 
-export const completar = async (e, ctx = {p: {camara: [], estilo: 'atlas'}, avisos: [], creditos: [], notas: []}) => {
+/**
+ * Tiempo de lectura (docs/REELS-CINE.md §6, servidor/lectura.mjs): un texto sin «hasta» (título, texto, pin con etiqueta,
+ * cifra, columna con cifra) dura lo que tarda en leerse según su tipo, más los fundidos; con «hasta» manda el que lo pide
+ * (y revisar_proyecto avisa si queda corto o sobra). La fecha y la leyenda se quedan (no tienen máximo).
+ */
+const conLectura = (e, r, ctx) => {
+  if (Array.isArray(r)) return r.map((x) => conLectura(e, x, ctx));
+  if (e.hasta !== undefined || !r || typeof r !== 'object') return r;
+  if (TIPOS_LECTURA.includes(e.lectura) && ['texto', 'titulo'].includes(r.tipo)) r.lectura = e.lectura;
+  const q = textoDeLectura(r, ctx.p);
+  if (!q || LECTURA[q.tipo].max == null) return r;
+  const d = duracionPropuesta(q.tipo, q.texto);
+  const fin = Math.round((r.desde + d) * 100) / 100;
+  r.hasta = Number.isFinite(ctx.p?.duracion) ? Math.min(ctx.p.duracion, fin) : fin;
+  ctx.notas?.push(`«${q.texto.slice(0, 40)}» (${LECTURA[q.tipo].nombre}) dura ${d} s, lo que tarda en leerse (máximo ` +
+    `${+(LECTURA[q.tipo].max + 0.4).toFixed(1)} s con fundidos); para otra duración pon "hasta".`);
+  return r;
+};
+export const completar = async (e, ctx = {p: {camara: [], estilo: 'atlas'}, avisos: [], creditos: [], notas: []}) =>
+  conLectura(e, await completarSinLectura(e, ctx), ctx);
+const completarSinLectura = async (e, ctx) => {
   const base = {id: randomUUID().slice(0, 8), desde: e.desde ?? 0, hasta: e.hasta ?? null, oculto: false};
   const atlas = (ctx.p.estilo ?? 'atlas') === 'atlas';
   const extrasFicha = (x) => ({...(x.rumbo != null ? {rumbo: Number(x.rumbo)} : {}),
@@ -576,7 +597,7 @@ export const completar = async (e, ctx = {p: {camara: [], estilo: 'atlas'}, avis
     case 'texto':
       return {...base, tipo: 'texto', nombre: e.nombre ?? 'Texto', en: coords(e), texto: e.texto ?? '', tamano: e.tamano ?? 26,
         color: e.color ?? '#3E362F', mayusculas: e.mayusculas ?? true, cursiva: e.cursiva ?? false, espaciado: e.espaciado ?? 0.2,
-        fundido: e.fundido ?? 0.4};
+        fundido: e.fundido ?? 0.4, ...(['rotulo', 'cartela', 'subtitulo', 'aviso'].includes(e.lectura) ? {lectura: e.lectura} : {})};
     case 'zona':
       return {...base, tipo: 'zona', nombre: e.nombre ?? 'Zona', en: coords(e), radioKm: e.radioKm ?? 150,
         color: color(e.color, e.estilo === 'radar' ? '#3FD06A' : BANDOS.bloque), discontinua: e.discontinua ?? false,
@@ -600,7 +621,7 @@ export const completar = async (e, ctx = {p: {camara: [], estilo: 'atlas'}, avis
       return {...base, tipo: 'cifra', nombre: e.nombre ?? e.etiqueta ?? 'Cifra', valor: Number(e.valor), prefijo: e.prefijo ?? '',
         sufijo: e.sufijo ?? '', etiqueta: e.etiqueta ?? '', decimales: e.decimales ?? 0,
         posicion: ['izquierda', 'derecha', 'centro'].includes(e.posicion) ? e.posicion : 'derecha', crece: e.crece ?? 1.5,
-        color: color(e.color, BANDOS.bloque), hasta: e.hasta ?? (base.desde + 4), fundido: e.fundido ?? 0.4};
+        color: color(e.color, BANDOS.bloque), fundido: e.fundido ?? 0.4}; // sin «hasta», su lectura de cartela (conLectura)
     case 'trafico': {
       const modeloTrafico = (x, c) => {
         if (!x.modelo || x.modelo === 'mixto') return {modelo: 'mixto'};
@@ -623,8 +644,10 @@ export const completar = async (e, ctx = {p: {camara: [], estilo: 'atlas'}, avis
         tamano: e.tamano ?? 0.85, carril: e.carril ?? true, fundido: e.fundido ?? 0.8, ...modeloTrafico(e, ctx)};
     }
     case 'titulo':
+      // Sin «hasta», dura lo que tarda en leerse (conLectura).
       return {...base, tipo: 'titulo', nombre: e.nombre ?? 'Título', texto: e.texto ?? '', subtitulo: e.subtitulo ?? '',
-        posicion: e.posicion ?? 'arriba', hasta: e.hasta ?? (base.desde + 3.5), fundido: e.fundido ?? 0.4};
+        posicion: e.posicion ?? 'arriba', fundido: e.fundido ?? 0.4,
+        ...(['titulo', 'subtitulo', 'aviso', 'cta'].includes(e.lectura) ? {lectura: e.lectura} : {})};
     case 'recorte':
       return {...base, tipo: 'recorte', nombre: e.nombre ?? e.pie ?? 'Recorte', imagen: await imagenComoDataUrl(e), pie: e.pie ?? '',
         marco: ['crt', 'papel', 'limpio'].includes(e.marco) ? e.marco : 'crt',
@@ -794,6 +817,9 @@ const elemento = z.object({
   'telemetria (velocidad, altitud y reloj T+, sí por defecto), hitos (traza punteada con MECO, separación, SECO…, sí). ' +
   'Primeros planos a la altura del vehículo (separación a ~67 km, reingreso a ~74 km): plano seguir_vehiculo en ' +
   'planos_de_camara (objetivo "starship" o "propulsor", zoom 11,5–12,5) o toma con seguir en poner_camara. ' +
+  'Textos (texto, titulo, pin con etiqueta, cifra): sin "hasta" duran lo que tardan en leerse según su tipo (rótulo, ' +
+  'cartela, título, cierre; tabla en guia_de_direccion, «Tiempo de lectura»); "lectura" (rotulo|cartela|subtitulo|aviso en ' +
+  'texto; titulo|subtitulo|aviso|cta en titulo) fija el tipo cuando no es el que se deduce. ' +
   'leyenda (sin más campos que desde): explica cada color con el "bando" de cada país resaltado; ponla siempre que haya colores. ' +
   'modelo: pieza 3D del catálogo (buscar_modelos_3d): modelo (clave o nombre: "f-35i", "kheibar", "type-055", "burj-khalifa"), ' +
   'pais (ISO-3 o nombre: la pintura del arsenal de ese país), en o lugar (un monumento sin ellos va a su sitio real), rumbo, ' +
@@ -2529,6 +2555,10 @@ export const revisarProyecto = (p, ajustesHitos = null) => {
         'y trama; da su área en km² con «≈») o el país entero con trama (territorio con trama y bando), no un círculo.');
     }
   }
+  // Tiempos de lectura (docs/REELS-CINE.md §6.4, puntos 1 y 2; servidor/lectura.mjs): cada texto dura al menos lo que
+  // tarda en leerse según su tipo (título, rótulo, cartela, subtítulo, aviso, cierre, fecha, leyenda) y no más del
+  // máximo de su tipo; un texto que no se lee ni en ese máximo hay que recortarlo o dividirlo.
+  for (const x of revisarLectura(p)) fallos.push(`Lectura: ${x.mensaje}`);
   // Colores sin leyenda: el espectador no sabe qué significa el naranja de Yemen.
   const coloreados = els.filter((x) => ['pais', 'territorio', 'zona'].includes(x.tipo) && x.color && (x.tipo !== 'zona' || x.estilo === 'area'));
   if (coloreados.length && !els.some((x) => x.tipo === 'leyenda')) {

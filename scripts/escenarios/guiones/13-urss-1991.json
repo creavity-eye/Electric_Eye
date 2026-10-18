@@ -17,7 +17,7 @@
  "fuente": "Natural Earth · Fronteras: historical-basemaps (1994) · Referéndum de Ucrania: Comisión Electoral Central (1991)",
  "horizontal": {
   "formato": "1920x1080",
-  "duracion": 42,
+  "duracion": 43,
   "inclinacion": 58,
   "fuente": "Natural Earth · Fronteras: historical-basemaps (1994) · Referéndum de Ucrania: Comisión Electoral Central (1991)",
   "planos": [
@@ -47,7 +47,7 @@
     "elementos": [
      "0.4 s · titulo: La Unión Soviética, 1991",
      "0.0 s · epoca: 1994",
-     "4.2 s · fecha: ENE 1991",
+     "4.0 s · fecha: ENE 1991",
      "1.0 s · leyenda: ",
      "0.8 s · pais (comunista): Rusia — Unión Soviética",
      "1.0 s · pais (comunista): Estonia — Unión Soviética",
@@ -226,7 +226,7 @@
    {
     "n": 7,
     "desde": 34,
-    "hasta": 42,
+    "hasta": 43,
     "tipo": "alejar",
     "cuenta": "26 de diciembre de 1991: la URSS deja de existir; quedan quince Estados.",
     "locucion": "El 26 de diciembre, la Unión Soviética deja de existir. En su lugar, quince Estados.",
@@ -261,7 +261,7 @@
  },
  "vertical": {
   "formato": "1080x1920",
-  "duracion": 42,
+  "duracion": 43,
   "inclinacion": 50,
   "fuente": "Natural Earth · historical-basemaps",
   "planos": [
@@ -291,7 +291,7 @@
     "elementos": [
      "0.4 s · titulo: La Unión Soviética, 1991",
      "0.0 s · epoca: 1994",
-     "4.2 s · fecha: ENE 1991",
+     "4.0 s · fecha: ENE 1991",
      "1.0 s · leyenda: ",
      "0.8 s · pais (comunista): Rusia — Unión Soviética",
      "1.0 s · pais (comunista): Estonia — Unión Soviética",
@@ -470,7 +470,7 @@
    {
     "n": 7,
     "desde": 34,
-    "hasta": 42,
+    "hasta": 43,
     "tipo": "alejar",
     "cuenta": "26 de diciembre de 1991: la URSS deja de existir; quedan quince Estados.",
     "locucion": "El 26 de diciembre, la Unión Soviética deja de existir. En su lugar, quince Estados.",

@@ -435,9 +435,9 @@
  ],
  "elementos": [
   {
-   "id": "e00yg",
+   "id": "e00ye",
    "desde": 0.4,
-   "hasta": 4,
+   "hasta": 5.3,
    "oculto": false,
    "tipo": "titulo",
    "nombre": "Título",
@@ -447,7 +447,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00yh",
+   "id": "e00yf",
    "desde": 4.2,
    "hasta": null,
    "oculto": false,
@@ -457,9 +457,9 @@
    "fundido": 0.4
   },
   {
-   "id": "e00yi",
+   "id": "e00yg",
    "desde": 2.4,
-   "hasta": 5.8,
+   "hasta": 7.3,
    "oculto": false,
    "tipo": "cifra",
    "nombre": "de agua, medidos sobre el mapa",
@@ -474,7 +474,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00yj",
+   "id": "e00yh",
    "desde": 1.2,
    "hasta": 35.8,
    "oculto": false,
@@ -493,7 +493,7 @@
    ]
   },
   {
-   "id": "e00yk",
+   "id": "e00yi",
    "desde": 0.8,
    "hasta": null,
    "oculto": false,
@@ -508,9 +508,9 @@
    "bando": "Taiwán y su defensa"
   },
   {
-   "id": "e00yl",
+   "id": "e00yj",
    "desde": 1.2,
-   "hasta": 6,
+   "hasta": 5.6,
    "oculto": false,
    "tipo": "texto",
    "nombre": "TAIWÁN",
@@ -527,9 +527,9 @@
    "fundido": 0.4
   },
   {
-   "id": "e00ym",
+   "id": "e00yk",
    "desde": 29,
-   "hasta": 29.9,
+   "hasta": 30.6,
    "oculto": false,
    "tipo": "texto",
    "nombre": "TAIWÁN",
@@ -546,7 +546,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00yn",
+   "id": "e00yl",
    "desde": 1.7,
    "hasta": null,
    "oculto": false,
@@ -561,7 +561,7 @@
    "bando": "China: piezas del cerco (esquema)"
   },
   {
-   "id": "e00yo",
+   "id": "e00ym",
    "desde": 6.4,
    "hasta": 11.5,
    "oculto": false,
@@ -585,7 +585,7 @@
    "pais": "CHN"
   },
   {
-   "id": "e00yp",
+   "id": "e00yn",
    "desde": 6.8,
    "hasta": 11.5,
    "oculto": false,
@@ -609,7 +609,7 @@
    "pais": "CHN"
   },
   {
-   "id": "e00yq",
+   "id": "e00yo",
    "desde": 7.6,
    "hasta": 11.5,
    "oculto": false,
@@ -628,7 +628,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00yr",
+   "id": "e00yp",
    "desde": 12,
    "hasta": 17,
    "oculto": false,
@@ -645,7 +645,7 @@
    "fundido": 0.5
   },
   {
-   "id": "e00ys",
+   "id": "e00yq",
    "desde": 12.25,
    "hasta": 17,
    "oculto": false,
@@ -662,7 +662,7 @@
    "fundido": 0.5
   },
   {
-   "id": "e00yt",
+   "id": "e00yr",
    "desde": 12.5,
    "hasta": 17,
    "oculto": false,
@@ -679,7 +679,7 @@
    "fundido": 0.5
   },
   {
-   "id": "e00yu",
+   "id": "e00ys",
    "desde": 12,
    "hasta": 17,
    "oculto": false,
@@ -703,7 +703,7 @@
    "pais": "CHN"
   },
   {
-   "id": "e00yv",
+   "id": "e00yt",
    "desde": 12.3,
    "hasta": 17,
    "oculto": false,
@@ -727,7 +727,7 @@
    "pais": "CHN"
   },
   {
-   "id": "e00yw",
+   "id": "e00yu",
    "desde": 12.6,
    "hasta": 17,
    "oculto": false,
@@ -751,7 +751,7 @@
    "pais": "CHN"
   },
   {
-   "id": "e00yx",
+   "id": "e00yv",
    "desde": 13,
    "hasta": 17,
    "oculto": false,
@@ -770,7 +770,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00yy",
+   "id": "e00yw",
    "desde": 17.8,
    "hasta": 22.5,
    "oculto": false,
@@ -794,7 +794,7 @@
    "pais": "TWN"
   },
   {
-   "id": "e00yz",
+   "id": "e00yx",
    "desde": 17.8,
    "hasta": 22.5,
    "oculto": false,
@@ -823,7 +823,7 @@
    "paisMovil": "CHN"
   },
   {
-   "id": "e00z0",
+   "id": "e00yy",
    "desde": 18.3,
    "hasta": 22.5,
    "oculto": false,
@@ -852,7 +852,7 @@
    "paisMovil": "CHN"
   },
   {
-   "id": "e00z1",
+   "id": "e00yz",
    "desde": 19.5,
    "hasta": 22.5,
    "oculto": false,
@@ -881,7 +881,7 @@
    "paisMovil": "TWN"
   },
   {
-   "id": "e00z2",
+   "id": "e00z0",
    "desde": 19,
    "hasta": 22.5,
    "oculto": false,
@@ -910,7 +910,7 @@
    "paisMovil": "TWN"
   },
   {
-   "id": "e00z3",
+   "id": "e00z1",
    "desde": 23.6,
    "hasta": 28.5,
    "oculto": false,
@@ -934,7 +934,7 @@
    "pais": "TWN"
   },
   {
-   "id": "e00z4",
+   "id": "e00z2",
    "desde": 23.9,
    "hasta": 28.5,
    "oculto": false,
@@ -958,7 +958,7 @@
    "pais": "TWN"
   },
   {
-   "id": "e00z5",
+   "id": "e00z3",
    "desde": 24.4,
    "hasta": 28.5,
    "oculto": false,
@@ -982,7 +982,7 @@
    "pais": "TWN"
   },
   {
-   "id": "e00z6",
+   "id": "e00z4",
    "desde": 26,
    "hasta": 28.5,
    "oculto": false,
@@ -1001,7 +1001,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00z7",
+   "id": "e00z5",
    "desde": 24.4,
    "hasta": 27,
    "oculto": false,
@@ -1020,7 +1020,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00z8",
+   "id": "e00z6",
    "desde": 29,
    "hasta": null,
    "oculto": false,
@@ -1050,7 +1050,7 @@
    "fundido": 0.6
   },
   {
-   "id": "e00z9",
+   "id": "e00z7",
    "desde": 29.4,
    "hasta": 40,
    "oculto": false,
@@ -1089,8 +1089,8 @@
    "fundido": 0.8
   },
   {
-   "id": "e00za",
-   "desde": 30,
+   "id": "e00z8",
+   "desde": 30.6,
    "hasta": 34,
    "oculto": false,
    "tipo": "texto",
@@ -1108,9 +1108,9 @@
    "fundido": 0.4
   },
   {
-   "id": "e00zb",
+   "id": "e00z9",
    "desde": 30.4,
-   "hasta": 34,
+   "hasta": 34.6,
    "oculto": false,
    "tipo": "cifra",
    "nombre": "de costa de la isla (aprox.)",
@@ -1125,7 +1125,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00zc",
+   "id": "e00za",
    "desde": 34.3,
    "hasta": null,
    "oculto": false,
@@ -1142,7 +1142,7 @@
    "fundido": 0.5
   },
   {
-   "id": "e00zd",
+   "id": "e00zb",
    "desde": 35.8,
    "hasta": 39.4,
    "oculto": false,

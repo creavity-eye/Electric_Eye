@@ -19,7 +19,7 @@
  "fuente": "Natural Earth · Petróleo: EIA (2024) · Piezas y posiciones: esquema",
  "horizontal": {
   "formato": "1920x1080",
-  "duracion": 41,
+  "duracion": 42,
   "inclinacion": 58,
   "fuente": "Natural Earth · Petróleo: EIA (2024) · Piezas y posiciones: esquema",
   "planos": [
@@ -208,7 +208,7 @@
    {
     "n": 7,
     "desde": 34,
-    "hasta": 41,
+    "hasta": 42,
     "tipo": "alejar",
     "cuenta": "Cierre.",
     "locucion": "Treinta y tres kilómetros de agua que sostienen buena parte de la energía del planeta.",
@@ -241,7 +241,7 @@
  },
  "vertical": {
   "formato": "1080x1920",
-  "duracion": 41,
+  "duracion": 42,
   "inclinacion": 55,
   "fuente": "Natural Earth · EIA · Posiciones: esquema",
   "planos": [
@@ -429,7 +429,7 @@
    {
     "n": 7,
     "desde": 34,
-    "hasta": 41,
+    "hasta": 42,
     "tipo": "alejar",
     "cuenta": "Cierre.",
     "locucion": "Treinta y tres kilómetros de agua que sostienen buena parte de la energía del planeta.",
