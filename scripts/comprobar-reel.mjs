@@ -18,10 +18,10 @@ import {chromium} from 'playwright-core';
 import {FUNDIDO_LECTURA, lecturaDe, revisarLectura, textoDeLectura} from '../servidor/lectura.mjs';
 
 const PUERTO = Number(process.argv[2] ?? 5790);
-// El quinto segundo de cada reel es el que tiene más textos a la vez en su tiempo mínimo de lectura (Natanz, Fordo e
-// Isfahán; 133 km, Kinmen y Matsu; Qeshm y CGRI; el título y UCRANIA).
-const CASOS = {iran: [6.6, 17.6, 21.1, 28.6, 39.6], taiwan: [6.3, 8.7, 16.8, 27.3, 37.8], 'ormuz-flota': [6, 13.3, 16.4, 26.7, 36.9],
-  'ucrania-2026': [1.3, 5, 13, 21, 31.5]};
+// Uno de los cuatro segundos de cada reel es el que tiene más textos a la vez en su tiempo mínimo de lectura (Natanz,
+// Fordo e Isfahán; 133 km, Kinmen y Matsu; Qeshm y CGRI; el título y UCRANIA). Cuatro por reel: cada fotograma cuesta
+// ~30–50 s con swiftshader y la puerta corta el paso a los 15 min.
+const CASOS = {iran: [6.6, 21.1, 28.6, 39.6], taiwan: [8.7, 16.8, 27.3, 37.8], 'ormuz-flota': [6, 13.3, 26.7, 36.9], 'ucrania-2026': [1.3, 13, 21, 31.5]};
 const servidor = spawn('npx', ['vite', 'preview', '--port', String(PUERTO), '--strictPort', '--host', '127.0.0.1'], {stdio: 'ignore', detached: true});
 // Se mata el grupo entero (npx + vite): matar solo npx dejaba vite vivo en el puerto, sirviendo un dist/ viejo en la
 // siguiente pasada (y --strictPort hacía fallar al nuevo), con lo que la comprobación esperaba hasta agotar el tiempo.
