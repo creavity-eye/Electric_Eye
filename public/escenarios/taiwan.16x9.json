@@ -587,7 +587,7 @@
   {
    "id": "e00bs",
    "desde": 18.4,
-   "hasta": 23,
+   "hasta": 22.8,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Maniobras del EPL (esquema)",
@@ -636,7 +636,7 @@
   {
    "id": "e00bu",
    "desde": 24,
-   "hasta": 29,
+   "hasta": 28.4,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Canal de Bashi",
@@ -711,7 +711,7 @@
   {
    "id": "e00by",
    "desde": 29.8,
-   "hasta": 35,
+   "hasta": 34.7,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Yonaguni · ≈ 110 km",
@@ -767,7 +767,7 @@
   {
    "id": "e00c1",
    "desde": 37.2,
-   "hasta": 40.9,
+   "hasta": 41.4,
    "oculto": false,
    "tipo": "titulo",
    "nombre": "Título",

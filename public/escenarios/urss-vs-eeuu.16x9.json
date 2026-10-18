@@ -7,7 +7,7 @@
  "ancho": 1920,
  "alto": 1080,
  "fps": 30,
- "duracion": 42,
+ "duracion": 44,
  "estilo": "atlas",
  "opciones": {
   "relieve": true,
@@ -226,7 +226,7 @@
   {
    "id": "e003b",
    "desde": 0.4,
-   "hasta": 4,
+   "hasta": 4.6,
    "oculto": false,
    "tipo": "titulo",
    "nombre": "Título",
@@ -257,7 +257,7 @@
   },
   {
    "id": "e003e",
-   "desde": 4.2,
+   "desde": 4,
    "hasta": 6,
    "oculto": false,
    "tipo": "fecha",
@@ -819,7 +819,7 @@
   },
   {
    "id": "e004f",
-   "desde": 21.2,
+   "desde": 20.6,
    "hasta": 23,
    "oculto": false,
    "tipo": "texto",
@@ -1299,7 +1299,7 @@
   {
    "id": "e0057",
    "desde": 37.4,
-   "hasta": 40.8,
+   "hasta": 42.6,
    "oculto": false,
    "tipo": "titulo",
    "nombre": "Título",

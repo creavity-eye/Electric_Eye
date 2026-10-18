@@ -21,7 +21,7 @@
  "fuente": "Natural Earth · Piezas y posiciones: esquema (no son despliegues reales)",
  "horizontal": {
   "formato": "1920x1080",
-  "duracion": 35,
+  "duracion": 36,
   "inclinacion": 58,
   "fuente": "Natural Earth · Piezas y posiciones: esquema (no son despliegues reales)",
   "planos": [
@@ -181,7 +181,7 @@
    {
     "n": 6,
     "desde": 28.5,
-    "hasta": 35,
+    "hasta": 36,
     "tipo": "alejar",
     "cuenta": "Cierre: el laudo de 2016.",
     "locucion": "En 2016 un tribunal de La Haya dio la razón a Filipinas; China no lo reconoce.",
@@ -215,7 +215,7 @@
  },
  "vertical": {
   "formato": "1080x1920",
-  "duracion": 35,
+  "duracion": 36,
   "inclinacion": 62,
   "fuente": "Natural Earth · Posiciones: esquema",
   "planos": [
@@ -374,7 +374,7 @@
    {
     "n": 6,
     "desde": 28.5,
-    "hasta": 35,
+    "hasta": 36,
     "tipo": "alejar",
     "cuenta": "Cierre: el laudo de 2016.",
     "locucion": "En 2016 un tribunal de La Haya dio la razón a Filipinas; China no lo reconoce.",
