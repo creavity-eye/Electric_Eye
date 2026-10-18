@@ -319,6 +319,17 @@ const opciones: OpcionesEstilo = {...OPCIONES_POR_DEFECTO, ...OPCIONES_DE_ESTILO
 const estilo = await construirEstilo('atlas', opciones);
 estilo.sources[FUENTE_CIUDAD] = {type: 'vector', tiles: ['sintetico://{z}/{x}/{y}'], minzoom: 0, maxzoom: 14,
   attribution: '© OpenStreetMap contributors (datos sintéticos de prueba)'};
+// ?ciudad=osm&lugar=kiev|telaviv|teheran: las teselas REALES de OpenFreeMap que bajó scripts/ciudades-3d/bajar-osm.mjs a
+// .tmp/osm/<lugar> (las mismas del editor). Una tesela que no se bajó sale vacía en vez de dar error.
+if (ciudad === 'osm') {
+  maplibregl.addProtocol('osmlocal', async (params) => {
+    const r = await fetch(params.url.replace('osmlocal://', '/.tmp/osm/'));
+    const tipo = r.headers.get('content-type') ?? '';
+    return {data: r.ok && !tipo.includes('html') ? await r.arrayBuffer() : new ArrayBuffer(0)};
+  });
+  estilo.sources[FUENTE_CIUDAD] = {type: 'vector', tiles: [`osmlocal://${q.get('lugar') ?? 'kiev'}/{z}/{x}/{y}.pbf`], minzoom: 0,
+    maxzoom: 14, attribution: '© OpenStreetMap contributors · OpenFreeMap'};
+}
 // El relieve, de la copia local (.tmp/dem) si la hay: aquí no hay red.
 for (const f of Object.values(estilo.sources)) {
   const t = (f as {tiles?: string[]}).tiles;
@@ -327,7 +338,9 @@ for (const f of Object.values(estilo.sources)) {
 // Combate (?combate=impacto|balistico|crucero|interceptado|cupula|patriot, ?t=segundo): un ataque de combate urbano sobre el
 // blanco (el centro del encuadre), con el origen en la dirección del lugar. ?viento=grados ?radio=m ?cantidad=n.
 const combate = q.get('combate');
-const blanco = p(380, -420);
+// Con teselas reales el blanco es el centro del lugar (o ?blanco=lon,lat): el ajuste lo lleva a la fachada real más cercana.
+const blanco: [number, number] = ciudad === 'osm'
+  ? (q.get('blanco')?.split(',').map(Number) as [number, number] | undefined) ?? lugar?.centro ?? [30.5234, 50.4501] : p(380, -420);
 const ataque = combate ? {
   id: 'combate', tipo: 'ataque', nombre: 'Combate', oculto: false, desde: Number(q.get('desde') ?? 0), hasta: null, fundido: 0,
   modo: combate === 'patriot' ? 'cupula' : combate, sistema: combate === 'patriot' ? 'patriot' : 'cupula',
@@ -367,6 +380,7 @@ const NOMBRES: Record<string, string> = {
   'nueva-york': 'Datos sintéticos con el esquema OpenMapTiles (Midtown imitado)',
   paris: 'Datos sintéticos con el esquema OpenMapTiles (Campo de Marte y Sena en su sitio)',
   florencia: 'Teselas reales de OpenStreetMap (ejemplo de PMTiles de Florencia, pasado al esquema OpenMapTiles)',
+  osm: 'Teselas reales de OpenFreeMap (copia local de scripts/ciudades-3d/bajar-osm.mjs)',
 };
 rotulo.innerHTML = `Ciudad 3D · ${ciudad} · ${noche ? 'noche' : 'día'} · z${map.getZoom().toFixed(1)}` +
   `<small>${NOMBRES[ciudad] ?? ''} · © OpenStreetMap contributors · OpenMapTiles</small>`;

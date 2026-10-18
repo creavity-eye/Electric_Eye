@@ -1,0 +1,57 @@
+// Banco de pruebas de las ruedas que giran y las orugas que corren (src/ruedas3d.ts) en las piezas de tierra del catálogo,
+// construidas como en el mapa (crearPieza de src/modelos3d.ts: plantilla, reconocimiento de ruedas y fusión por material).
+//   window.informe(): por cada pieza de tierra (blindados, lanzadores y el carro genérico), ejes, ruedas y orugas reconocidos.
+//   window.foto(clave, recorrido, az, el, dist): la pieza de lado con las ruedas giradas `recorrido` largos de pieza.
+// La captura y la comprobación de que algo se mueve: node scripts/ruedas-3d/capturar.mjs
+import * as THREE from 'three';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {catalogo3d} from '../../src/catalogo3d';
+import {crearPieza} from '../../src/modelos3d';
+import {rodajeDe, rodar, type Rodaje} from '../../src/ruedas3d';
+
+declare global { interface Window { listo?: boolean } }
+const W = 1280, H = 720;
+const renderer = new THREE.WebGLRenderer({antialias: true, preserveDrawingBuffer: true});
+renderer.setSize(W, H);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 0.85;
+document.body.append(renderer.domElement);
+const escena = new THREE.Scene();
+const pmrem = new THREE.PMREMGenerator(renderer);
+escena.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+escena.environmentIntensity = 0.5;
+escena.background = new THREE.Color('#D3C9B5');
+const sol = new THREE.DirectionalLight('#FFE6C4', 3);
+sol.position.set(-2, -3, 4);
+escena.add(sol, new THREE.HemisphereLight('#EAF2FF', '#8C7E66', 0.5));
+const cam = new THREE.PerspectiveCamera(24, W / H, 0.01, 100);
+cam.up.set(0, 0, 1);
+
+const tierra = () => ['tanque', ...catalogo3d().filter((p) => p.tipo === 'blindado' || p.tipo === 'lanzador').map((p) => p.clave)];
+
+(window as unknown as Record<string, unknown>).informe = () => tierra().map((clave) => {
+  const g = crearPieza(clave);
+  const info = (g?.userData.ruedas ?? null) as {ruedas: number; ejes: number; orugas: number} | null;
+  const r = g ? rodajeDe(g) : null;
+  return {clave, ...info, animables: r ? {ejes: r.ejes.length, inst: r.inst.length, orugas: r.orugas.length} : null};
+});
+
+let actual: {clave: string; g: THREE.Group; r: Rodaje | null; c: THREE.Vector3; rad: number} | null = null;
+(window as unknown as Record<string, unknown>).foto = (clave: string, recorrido: number, az = 90, el = 6, dist = 2.4) => {
+  if (actual?.clave !== clave) {
+    if (actual) escena.remove(actual.g);
+    const g = crearPieza(clave)!;
+    escena.add(g);
+    g.updateMatrixWorld(true);
+    const s = new THREE.Box3().setFromObject(g).getBoundingSphere(new THREE.Sphere());
+    actual = {clave, g, r: rodajeDe(g), c: s.center, rad: s.radius};
+  }
+  const a = actual!;
+  if (a.r) rodar(a.r, recorrido);
+  const e = (el * Math.PI) / 180, z = (az * Math.PI) / 180, d = dist * a.rad;
+  cam.position.set(a.c.x + Math.sin(z) * Math.cos(e) * d, a.c.y - Math.cos(z) * Math.cos(e) * d, a.c.z + Math.sin(e) * d);
+  cam.lookAt(a.c.x, a.c.y, a.c.z * 0.55);
+  renderer.render(escena, cam);
+  return Boolean(a.r);
+};
+window.listo = true;

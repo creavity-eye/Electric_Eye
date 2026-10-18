@@ -7,6 +7,7 @@
 // y por debajo, bandas de chapa muy suaves), cristales con reflejo, goma mate y pocas luces de navegación. Al final,
 // las mallas que comparten material se funden en una (una pieza de 150 mallas = 10–20 llamadas de dibujo).
 import * as THREE from 'three';
+import {prepararRodaje} from './ruedas3d';
 import {perfil as perfilKit} from './kit-vehiculos';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {mergeGeometries, toCreasedNormals} from 'three/addons/utils/BufferGeometryUtils.js';
@@ -747,12 +748,18 @@ const compactar = (n: THREE.Group, nombre: string) => {
     for (let q: THREE.Object3D | null = o; q && q !== g; q = q.parent) if (q.userData.rotor) return true;
     return false;
   };
+  const enRodaje = (o: THREE.Object3D) => {
+    for (let q: THREE.Object3D | null = o; q && q !== g; q = q.parent) if (typeof q.userData.rueda === 'number' || q.userData.oruga) return true;
+    return false;
+  };
+  // El carro: ruedas y orugas aparte, en sus pivotes, para girar en el mapa (src/ruedas3d.ts); no se funden con el resto.
+  if (nombre === 'tanque' || nombre === 'tanque-sep') prepararRodaje(g);
   g.traverse((o) => {
     const m = o as THREE.Mesh;
     if (!m.isMesh) return;
     i++;
     sombrearVertices(m.geometry);
-    if (enRotor(m)) return;
+    if (enRotor(m) || enRodaje(m)) return;
     if (Array.isArray(m.material)) return;
     const k = `${m.material.uuid}|${m.userData.sinSombra ? 1 : 0}|${m.renderOrder}`;
     let gr = grupos.get(k);

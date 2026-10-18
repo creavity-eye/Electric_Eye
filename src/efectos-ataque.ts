@@ -14,6 +14,7 @@
 // - Intercepción: destello blanco con filo cian y chispas naranjas (los restos del atacante).
 // - Traza en el suelo (proyección del vuelo): discontinua, en el color del bloque del que dispara.
 import * as THREE from 'three';
+import {POS_SOL} from './estelas';
 import {ALTO_MESA, ALTO_STARSHIP, ALTO_SUPER_HEAVY, lanzadorCupula, MOTORES_SUPER_HEAVY, pilaStarship, radarCupula, tamir,
   torreLanzamiento} from './modelos-nuevos';
 
@@ -240,22 +241,53 @@ const PART_VERT = /* glsl */ `
 attribute float aTam;
 attribute vec4 aColor;
 uniform float uFoco;
+uniform float uVolumen;
+uniform vec4 uSol;
+uniform vec2 uRes;
 varying vec4 vC;
+varying vec3 vSol;
 void main() {
   vC = aColor;
   vec4 mv = modelViewMatrix * vec4(position, 1.0);
   gl_Position = projectionMatrix * mv;
   gl_PointSize = aColor.a <= 0.002 ? 0.0 : aTam * uFoco / max(gl_Position.w, 0.0001);
+  vSol = vec3(0.0, 0.0, 1.0);
+  if (uVolumen > 0.5 && gl_PointSize > 0.0) {
+    // El sol en el espacio de la pantalla: se proyecta medio diámetro de la bocanada hacia él; lo que se desplaza en píxeles
+    // respecto al radio en píxeles es la componente en el plano, y si se acerca a la cámara (w menor), le da de frente.
+    vec4 c1 = projectionMatrix * (mv + modelViewMatrix * vec4(uSol.xyz * aTam * 0.5, 0.0));
+    vec2 d = (c1.xy / c1.w - gl_Position.xy / gl_Position.w) * uRes * 0.5 / max(gl_PointSize * 0.5, 0.001);
+    float l = min(length(d), 1.0);
+    vec2 xy = length(d) > 0.0001 ? normalize(d) * l : vec2(0.0);
+    vSol = vec3(xy, sqrt(max(0.0, 1.0 - l * l)) * (c1.w < gl_Position.w ? 1.0 : -1.0));
+  }
 }`;
 
 const PART_FRAG = /* glsl */ `
 uniform sampler2D uMapa;
 uniform float uLuzPropia;
+uniform float uVolumen;
+uniform vec4 uSol;
 varying vec4 vC;
+varying vec3 vSol;
 void main() {
   vec4 t = texture2D(uMapa, gl_PointCoord);
   float a = vC.a * t.a;
-  vec3 srgb = linearToOutputTexel(vec4(vC.rgb * t.rgb, 1.0)).rgb;
+  vec3 c = vC.rgb * t.rgb;
+  if (uVolumen > 0.5) {
+    // Sombreado propio de cada bocanada (humo con volumen): normal de una esfera blanda más el relieve de los grumos de la
+    // textura (gradiente de su alfa), luz de medio Lambert desde el sol de la escena; la cara en sombra, algo azulada (cielo).
+    vec2 q = gl_PointCoord * 2.0 - 1.0;
+    q.y = -q.y;
+    float e = 0.045;
+    float gx = texture2D(uMapa, gl_PointCoord + vec2(e, 0.0)).a - texture2D(uMapa, gl_PointCoord - vec2(e, 0.0)).a;
+    float gy = texture2D(uMapa, gl_PointCoord - vec2(0.0, e)).a - texture2D(uMapa, gl_PointCoord + vec2(0.0, e)).a;
+    vec3 n = normalize(vec3(q * 0.9 - vec2(gx, gy) * 4.0, sqrt(max(0.0, 1.0 - dot(q, q))) + 0.25));
+    float dif = clamp((dot(n, normalize(vSol)) + 0.3) / 1.3, 0.0, 1.0);
+    vec3 luz = mix(vec3(0.32, 0.35, 0.42), vec3(2.2, 2.05, 1.8), pow(dif, 1.3));
+    c = mix(vC.rgb * 0.86, vC.rgb * luz, uSol.w);
+  }
+  vec3 srgb = linearToOutputTexel(vec4(c, 1.0)).rgb;
   gl_FragColor = uLuzPropia > 0.5 ? vec4(srgb * a, a * 0.8) : vec4(srgb, a);
 }`;
 
@@ -370,7 +402,18 @@ const matEstela = (o: OpcionesEstela) => new THREE.ShaderMaterial({
 
 /** Sistema de partículas calculado en la CPU (pocos cientos): cada una es función de su índice y del tiempo. */
 type Particula = {p: THREE.Vector3; tam: number; c: THREE.Color; a: number};
-export const particulas = (n: number, textura: THREE.Texture, luz: boolean) => {
+/**
+ * Sol de las bocanadas de humo y polvo (sombreado propio): dirección hacia el sol en el marco local (x este, y norte, z arriba)
+ * y en w la fuerza del sombreado (1 de día, menos de noche). Lo fija quien pinta (src/capa-ataques.ts) con el sol de la escena.
+ */
+const _sol0 = POS_SOL.clone().normalize();
+export const SOL_PARTICULAS = {value: new THREE.Vector4(_sol0.x, _sol0.y, _sol0.z, 1)};
+
+/**
+ * Sistema de partículas. `volumen`: cada bocanada se sombrea como un volumen (cara al sol clara, la otra oscura); por defecto,
+ * las de humo (textura de bocanada) que no son luz propia.
+ */
+export const particulas = (n: number, textura: THREE.Texture, luz: boolean, volumen = !luz && textura === texBocanada()) => {
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(n * 3), 3));
   geo.setAttribute('aTam', new THREE.Float32BufferAttribute(new Float32Array(n), 1));
@@ -378,7 +421,8 @@ export const particulas = (n: number, textura: THREE.Texture, luz: boolean) => {
   const mat = new THREE.ShaderMaterial({
     vertexShader: PART_VERT, fragmentShader: PART_FRAG, transparent: true, depthWrite: false,
     ...(luz ? MEZCLA_LUZ : {blending: THREE.NormalBlending}),
-    uniforms: {uFoco: FOCO_PARTICULAS, uMapa: {value: textura}, uLuzPropia: {value: luz ? 1 : 0}},
+    uniforms: {uFoco: FOCO_PARTICULAS, uMapa: {value: textura}, uLuzPropia: {value: luz ? 1 : 0}, uVolumen: {value: volumen ? 1 : 0},
+      uSol: SOL_PARTICULAS, uRes: RESOLUCION},
   });
   const puntos = new THREE.Points(geo, mat);
   puntos.frustumCulled = false;
