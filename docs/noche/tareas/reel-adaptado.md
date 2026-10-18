@@ -17,3 +17,13 @@ Arreglar en el MOTOR (no escenario a escenario), para cualquier proyecto en 9:16
    (el último botón «Ch…» cortado), el panel derecho y la línea de tiempo no caben, la vista previa 9:16 queda pequeña.
    La interfaz del editor debe caber entera en 1920×1080, 1600×900, 1366×768 y 1280×720: barra superior que se ajusta
    (agrupar/menú «más»), paneles que encogen, nada cortado ni con scroll horizontal. Capturas del editor a esos 4 tamaños.
+
+## Continuación (18-10, tras interrupción): etapas 2 y 3 + auditoría
+Etapa 1 (motor de reels) ya en main (e0eaafa). Falta:
+- Etapa 2: interfaz completa a 1920×1080, 1600×900, 1366×768, 1280×720 — todas las pantallas (Escenarios/galería, Ciudades,
+  Editor, Renders, paneles Trabajos, Abrir, Guardar, Nuevo, Demo, inspector, chat, línea de tiempo): nada cortado ni
+  solapado, sin scroll horizontal, barra superior con menú «más» si no cabe. Capturas antes/después.
+- Etapa 3: en 9:16 el foco debe ocupar la altura útil (en Irán t≈33 s la mitad inferior quedaba vacía); revisión de los 18
+  escenarios 9:16 plano a plano y miniaturas regeneradas.
+- Auditoría: antes de corregir, recorre todo lo anterior con ojo de editor profesional y apunta cada defecto en
+  docs/diagnosticos/auditoria-visual-2026-10-18.md (dónde, formato, defecto, gravedad, captura); al final, todos corregidos.
