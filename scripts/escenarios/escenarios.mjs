@@ -114,7 +114,7 @@ export const ESCENARIOS = [
       {tipo: 'zona', en: [56.45, 26.55], estilo: 'objetivo', radioKm: 120, desde: 14.0},
       {tipo: 'texto', en: [34.6, 28.2], texto: 'Suez', tamano: 18, desde: 13.0, hasta: 16.8, v: {tamano: 12, en: [36.2, 31.0]}},
       {tipo: 'texto', en: [45.6, 11.3], texto: 'Bab el-Mandeb', tamano: 18, desde: 13.6, hasta: 18, v: {tamano: 12, en: [46.5, 12.9]}},
-      {tipo: 'texto', en: [58.6, 24.4], texto: 'Ormuz', tamano: 18, desde: 14.2, hasta: 18, v: {tamano: 12, en: [56.0, 28.6]}},  // encima de la diana, no sobre ella
+      {tipo: 'texto', en: [58.6, 24.4], texto: 'Ormuz', tamano: 18, desde: 14.2, hasta: 18, v: {tamano: 12, en: [58.2, 24.6]}},  // 9:16 (reel, 18-10): en el golfo de Omán; en [56, 28,6] pisaba IRÁN
       {tipo: 'pais', pais: 'CHN', color: 'comunista', bando: 'China', desde: 18.4},
       ...paises(['TWN', 'JPN', 'KOR', 'PHL', 'AUS'], 'occidente_esfera', 19.0, {bando: 'Aliados de EE. UU. en Asia'}, 0.15),
       {tipo: 'zona', en: [119.6, 24.3], estilo: 'objetivo', radioKm: 120, desde: 20.2},
@@ -254,7 +254,7 @@ export const ESCENARIOS = [
       ...paises(['JPN', 'TWN', 'PHL'], 'occidente_aliado', 6.5, {bando: 'EE. UU. y aliados'}, 0.3),
       {tipo: 'ruta', nombre: 'Primera cadena de islas', puntos: [[131.0, 31.0], [128.3, 27.6], [126.0, 25.4], [122.4, 23.4], [121.9, 19.4], [119.6, 12.4], [117.6, 8.2], [116.2, 5.6]],
         color: 'bloque', discontinua: true, flecha: false, forma: 'recta', trazo: 3, desde: 7.4},
-      {tipo: 'texto', en: [127.4, 20.6], texto: 'Primera cadena de islas', tamano: 20, cursiva: true, desde: 8.6, hasta: 12, v: {tamano: 13, en: [125.5, 19.1]}},
+      {tipo: 'texto', en: [127.4, 20.6], texto: 'Primera cadena de islas', tamano: 20, cursiva: true, desde: 8.6, hasta: 12, v: {tamano: 13, en: [129.4, 22.1]}},  // 9:16: en el mar de Filipinas (en [125,5, 19,1] pisaba TAIWÁN)
       {tipo: 'pais', pais: 'KOR', color: 'occidente_aliado', bando: 'EE. UU. y aliados', desde: 12.3},
       {tipo: 'ficha', en: [139.67, 35.28], icono: 'ancla', color: 'occidente', bandera: 'USA', desde: 12.6, hasta: 18},
       {tipo: 'ficha', en: [127.77, 26.35], icono: 'avion', color: 'occidente', bandera: 'USA', desde: 12.9, hasta: 18},
@@ -262,7 +262,7 @@ export const ESCENARIOS = [
       {tipo: 'ficha', en: [144.93, 13.58], icono: 'avion', color: 'occidente', bandera: 'USA', desde: 13.5, hasta: 18},
       {tipo: 'unidad', icono: 'portaaviones', en: [138.6, 31.6], rumbo: 230, color: 'occidente', bandera: 'USA', tamano: 0.8, desde: 13.9, hasta: 18},
       {tipo: 'texto', en: [144.9, 15.2], texto: 'Guam', tamano: 18, desde: 13.7, hasta: 18, v: {tamano: 12, en: [143.6, 15.0]}},  // rozaba el borde derecho
-      {tipo: 'texto', en: [127.8, 24.9], texto: 'Okinawa', tamano: 18, desde: 13.2, hasta: 18, v: {tamano: 12}},
+      {tipo: 'texto', en: [127.8, 24.9], texto: 'Okinawa', tamano: 18, desde: 13.2, hasta: 18, v: {tamano: 12, en: [130.3, 25.3]}},  // 9:16: al este de la isla, en el mar (pisaba TAIWÁN y «VII Flota»)
       {tipo: 'texto', en: [138.6, 30.2], texto: 'VII Flota', tamano: 18, desde: 14.3, hasta: 18, v: {tamano: 12, en: [137.8, 30.2]}},
       {tipo: 'zona', en: [114.0, 10.0], estilo: 'area', radioKm: 260, trama: true, color: 'comunista', color2: 'occidente_aliado', desde: 18.4, hasta: 24},
       {tipo: 'ficha', en: [112.89, 9.55], icono: 'avion', color: 'comunista', bandera: 'CHN', desde: 19.0, hasta: 24},
@@ -274,7 +274,7 @@ export const ESCENARIOS = [
       {tipo: 'capa', capa: 'rutas-maritimas', filtro: {categorias: ['principal'], caja: [92, -8, 125, 25]}, estilo: {flechas: true}, revela: 2, desde: 24.2, hasta: 30},
       {tipo: 'trafico', puntos: [[97.6, 5.7], [99.3, 4.1], [100.6, 2.9], [101.5, 2.4], [102.5, 1.85], [103.4, 1.12], [103.85, 1.16], [104.4, 1.3]], vuelta: 26,
         anchoKm: 20, modelo: 'mixto', tamano: 0.55, desde: 24.4, hasta: 30, mar: true},
-      {tipo: 'texto', en: [99.4, 4.4], texto: 'Estrecho de Malaca', tamano: 20, cursiva: true, desde: 25.0, hasta: 30, v: {tamano: 13, en: [98.6, 6.0]}},  // en 16:9, en 6° N caía en la franja borrosa
+      {tipo: 'texto', en: [99.4, 4.4], texto: 'Estrecho de Malaca', tamano: 20, cursiva: true, desde: 25.0, hasta: 30, v: {tamano: 13, texto: 'Malaca', en: [98.9, 5.2]}},  // 9:16: corto y en el agua (entero, un 26 % sobre tierra)  // en 16:9, en 6° N caía en la franja borrosa
       // Mapa de situación en gris: en carmesí, Malasia, Singapur e Indonesia parecían del bloque de China.
       {tipo: 'situacion', paises: ['MYS', 'SGP', 'IDN'], posicion: 'arriba-derecha', color: 'neutro', desde: 24.6, hasta: 29.6, solo: 'h'},
       {tipo: 'ficha', en: [43.06, 11.59], icono: 'ancla', color: 'comunista', bandera: 'CHN', tamano: 0.5, desde: 30.4, hasta: 35},
@@ -332,12 +332,12 @@ export const ESCENARIOS = [
       {tipo: 'pais', pais: 'IRN', color: 'adversario', bando: 'Irán y su red de aliados', desde: 0.8},
       {tipo: 'pais', pais: 'SYR', color: 'adversario', bando: 'Irán y su red de aliados', desde: 6.6, hasta: 11.2, fundido: 0.9},
       {tipo: 'texto', en: [38.8, 36.9], texto: 'Siria: cae Asad (dic. 2024)', tamano: 18, desde: 10.2, hasta: 13, v: {tamano: 12, texto: 'Siria: cae Asad', en: [39.0, 35.4]}},  // 9:16: hace de nombre del país (el automático va oculto)
-      {tipo: 'zona', en: [35.7, 33.6], estilo: 'area', radioKm: 45, trama: true, color: 'adversario', desde: 7.0, hasta: 13},
-      {tipo: 'texto', en: [33.4, 33.5], texto: 'Hezbolá', tamano: 18, desde: 7.2, hasta: 13, v: {tamano: 12, en: [33.9, 32.3]}},
-      {tipo: 'zona', en: [44.0, 33.6], estilo: 'area', radioKm: 130, trama: true, color: 'adversario', desde: 7.6, hasta: 13},
-      {tipo: 'texto', en: [46.2, 31.2], texto: 'Milicias en Irak', tamano: 18, desde: 7.8, hasta: 13, v: {tamano: 12, en: [43.0, 30.0]}},
-      {tipo: 'zona', en: [44.0, 15.6], estilo: 'area', radioKm: 230, trama: true, color: 'adversario', desde: 8.4, hasta: 13},
-      {tipo: 'texto', en: [47.0, 17.6], texto: 'Hutíes', tamano: 18, desde: 8.6, hasta: 13, v: {tamano: 12, en: [44.6, 16.0]}},
+      {tipo: 'zona', en: [35.7, 33.6], estilo: 'area', radioKm: 45, trama: true, color: 'adversario', desde: 7.0, hasta: 13, v: {hasta: 10.4}},
+      {tipo: 'texto', en: [33.4, 33.5], texto: 'Hezbolá', tamano: 18, desde: 7.2, hasta: 13, v: {tamano: 12, en: [33.9, 32.3], hasta: 10.1}},
+      {tipo: 'zona', en: [44.0, 33.6], estilo: 'area', radioKm: 130, trama: true, color: 'adversario', desde: 7.6, hasta: 13, v: {hasta: 10.4}},
+      {tipo: 'texto', en: [46.2, 31.2], texto: 'Milicias en Irak', tamano: 18, desde: 7.8, hasta: 13, v: {tamano: 12, en: [43.5, 28.6], hasta: 10.1}},
+      {tipo: 'zona', en: [44.0, 15.6], estilo: 'area', radioKm: 230, trama: true, color: 'adversario', desde: 8.4, hasta: 13, v: {hasta: 10.4}},
+      {tipo: 'texto', en: [47.0, 17.6], texto: 'Hutíes', tamano: 18, desde: 8.6, hasta: 13, v: {tamano: 12, en: [45.1, 15.0], hasta: 10.1}},
       {tipo: 'trafico', puntos: [[51.8, 27.0], [54.6, 26.3], [55.6, 26.2], [56.3, 26.6], [56.75, 26.35], [57.3, 25.6], [58.6, 24.8]], vuelta: 24, anchoKm: 14,
         modelo: 'petrolero', barcos: 12, tamano: 0.45, desde: 13.2, hasta: 25, mar: true},
       {tipo: 'texto', en: [57.3, 25.2], texto: 'Estrecho de Ormuz', tamano: 20, cursiva: true, desde: 13.6, hasta: 19, v: {tamano: 13, texto: 'Ormuz', en: [56.3, 25.9]}},
@@ -360,8 +360,8 @@ export const ESCENARIOS = [
       {tipo: 'unidad', icono: 'destructor', en: [57.9, 25.0], rumbo: 300, color: 'occidente', bandera: 'USA', tamano: 0.65, desde: 32.5, hasta: 37},
       {tipo: 'ruta', puntos: [[52.0, 29.6], [51.315, 25.117]], color: 'adversario', discontinua: true, forma: 'arco', trazo: 1.6, movil: 'misil', desde: 32.6, hasta: 37},
       {tipo: 'zona', en: [51.315, 25.117], estilo: 'objetivo', radioKm: 25, desde: 34.0, hasta: 37},
-      {tipo: 'texto', en: [52.3, 24.5], texto: 'Al Udeid', tamano: 18, desde: 31.6, hasta: 37, v: {tamano: 12}},
-      {tipo: 'texto', en: [51.4, 27.1], texto: 'V Flota (Baréin)', tamano: 18, desde: 32.0, hasta: 37, v: {tamano: 12, texto: 'V Flota', en: [51.7, 26.7], hasta: 36.4}},  // salía cortado por la izquierda
+      {tipo: 'texto', en: [52.3, 24.5], texto: 'Al Udeid', tamano: 18, desde: 31.6, hasta: 37, v: {tamano: 12, en: [51.6, 23.9]}},
+      {tipo: 'texto', en: [51.4, 27.1], texto: 'V Flota (Baréin)', tamano: 18, desde: 32.0, hasta: 37, v: {tamano: 12, texto: 'V Flota', en: [50.9, 27.4], hasta: 36.4}},  // salía cortado por la izquierda
       // Cierre: el plano final no tenía nada que leer; el título dice la conclusión de la locución.
       {tipo: 'titulo', texto: 'El escudo, roto', subtitulo: 'La llave de Ormuz sigue en sus manos', posicion: 'abajo', desde: 38.4, hasta: 42.6,
         v: {subtitulo: 'Ormuz sigue en sus manos'}},
@@ -415,7 +415,7 @@ export const ESCENARIOS = [
       {tipo: 'texto', en: [120.95, 23.55], texto: 'TAIWÁN', tamano: 13, desde: 16.2, hasta: 29.4, solo: 'v'},
       {tipo: 'pais', pais: 'CHN', color: 'comunista', bando: 'China', desde: 1.7},
       {tipo: 'ruta', puntos: [[119.8, 25.43], [120.92, 24.8]], color: 'bloque', discontinua: true, flecha: false, forma: 'recta', trazo: 1.6, desde: 6.4, hasta: 11},
-      {tipo: 'texto', en: [120.55, 25.35], texto: '≈ 133 km', tamano: 22, desde: 7.4, hasta: 11, v: {tamano: 14}},
+      {tipo: 'texto', en: [120.55, 25.35], texto: '≈ 133 km', tamano: 22, desde: 7.4, hasta: 11, v: {tamano: 14, en: [120.4, 24.9]}},  // 9:16: bajo la línea (encima pisaba «Matsu»)
       {tipo: 'pin', en: [118.35, 24.45], texto: 'Kinmen (Taiwán)', color: 'occidente_aliado', estilo: 'punto', desde: 7.8, hasta: 11, v: {texto: 'Kinmen', en: [118.5, 24.45]}},
       {tipo: 'pin', en: [119.95, 26.16], texto: 'Matsu (Taiwán)', color: 'occidente_aliado', estilo: 'punto', desde: 8.2, hasta: 11, v: {texto: 'Matsu'}},  // entero pisaba «≈ 130 km»
       {tipo: 'emblema', icono: 'fabrica', rotulo: 'TSMC', en: [121.02, 24.78], tamano: 0.3, desde: 11.6, hasta: 16,
@@ -905,7 +905,7 @@ export const ESCENARIOS = [
       {tipo: 'texto', en: [33.1, 46.45], texto: 'Presa de Kajovka · 2023', tamano: 18, desde: 26.2, hasta: 30, v: {tamano: 12, texto: 'Kajovka · 2023', en: [34.25, 46.45]}},
       {tipo: 'trafico', puntos: [[30.85, 46.35], [30.75, 45.9], [30.2, 45.2], [29.7, 44.3], [29.0, 43.3], [28.9, 42.3], [29.1, 41.3]], vuelta: 26, anchoKm: 18,
         modelo: 'mixto', tamano: 0.6, desde: 30.4, hasta: 36, mar: true},
-      {tipo: 'texto', en: [31.6, 44.0], texto: 'Mar Negro', tamano: 18, cursiva: true, desde: 31.0, hasta: 36, v: {tamano: 12, en: [32.4, 44.0]}},
+      {tipo: 'texto', en: [31.6, 44.0], texto: 'Mar Negro', tamano: 18, cursiva: true, desde: 31.0, hasta: 36, v: {tamano: 12, en: [33.6, 43.2]}},  // 9:16: en mar abierto, lejos de Novorosíisk
       {tipo: 'unidad', icono: 'destructor', en: [37.6, 44.4], rumbo: 60, color: 'adversario', bandera: 'RUS', tamano: 0.7, desde: 31.6, hasta: 36},
       {tipo: 'texto', en: [37.9, 44.95], texto: 'Novorosíisk', tamano: 16, desde: 31.8, hasta: 36, v: {tamano: 11, en: [37.2, 44.95]}},
       ...paises(['POL', 'SVK', 'HUN', 'ROU'], 'occidente_esfera', 36.4, {opacidad: 0.55, bando: 'Vecinos de la OTAN'}, 0.15),
@@ -1340,7 +1340,7 @@ export const ESCENARIOS = [
       // Plano 2 · el Norte (posiciones esquemáticas: Pionyang y alrededores).
       modelo('kn-23-tel', 'PRK', [125.75, 38.5], 200, 'comunista_aliado', 6.4, 11.5, {tamano: 2.2, vk: 0.6}),
       modelo('hwasong-18-tel', 'PRK', [125.95, 39.15], 200, 'comunista_aliado', 6.8, 11.5, {tamano: 2.2, vk: 0.6}),
-      {tipo: 'texto', en: [126.35, 38.55], texto: 'KN-23', tamano: 18, desde: 7.2, hasta: 11.5, v: {tamano: 12, en: sobre([125.75, 38.5], -0.3, 0.15)}},
+      {tipo: 'texto', en: [126.35, 38.55], texto: 'KN-23', tamano: 18, desde: 7.2, hasta: 11.5, v: {tamano: 12, en: sobre([125.75, 38.5], 0.25, -0.55)}},  // 9:16: al oeste (debajo caía bajo la leyenda)
       {tipo: 'texto', en: [126.6, 39.2], texto: 'Hwasong-18', tamano: 18, desde: 7.6, hasta: 11.5, v: {tamano: 12, en: sobre([125.95, 39.15], 0.42, 0.1)}},
       // Plano 3 · el Sur, en la frontera.
       modelo('k2', 'KOR', [127.0, 37.85], 20, 'occidente_aliado', 12.0, 17, {tamano: 1.9, vk: 0.6}),
@@ -1361,7 +1361,7 @@ export const ESCENARIOS = [
       {tipo: 'pin', en: [126.98, 37.57], texto: 'Seúl', color: 'occidente_aliado', estilo: 'punto', desde: 29.1, hasta: 34.2, solo: 'h'},
       {tipo: 'pin', nombre: 'Pionyang', en: [125.75, 39.02], texto: '', etiqueta: 'ninguna', color: 'comunista_aliado', estilo: 'punto', desde: 28.8, hasta: 34.2, solo: 'v'},
       {tipo: 'pin', nombre: 'Seúl', en: [126.98, 37.57], texto: '', etiqueta: 'ninguna', color: 'occidente_aliado', estilo: 'punto', desde: 29.1, hasta: 34.2, solo: 'v'},
-      {tipo: 'texto', en: sobre([125.75, 39.02], -0.1, -0.85), texto: 'Pionyang', tamano: 11, desde: 28.8, hasta: 34.2, solo: 'v'},
+      {tipo: 'texto', en: sobre([125.75, 39.02], -0.55, -0.9), texto: 'Pionyang', tamano: 11, desde: 28.8, hasta: 34.2, solo: 'v'},
       {tipo: 'texto', en: sobre([126.98, 37.57], 0.1, 1.0), texto: 'Seúl', tamano: 11, desde: 29.1, hasta: 34.2, solo: 'v'},
       {tipo: 'titulo', texto: 'Una capital a 40 km', subtitulo: 'de la zona desmilitarizada', posicion: 'abajo', desde: 30.4, hasta: 34.2, v: {subtitulo: ''}},
     ],
@@ -1424,7 +1424,7 @@ export const ESCENARIOS = [
       modelo('fa-50', 'PHL', [120.49, 15.0], 270, 'occidente_aliado', 18.1, 22.5, {tamano: 2.4, vk: 0.7}),
       modelo('brahmos', 'PHL', [119.9, 15.9], 270, 'occidente_aliado', 18.4, 22.5, {tamano: 2.6, vk: 0.7}),
       {tipo: 'texto', en: [121.0, 15.5], texto: 'FA-50', tamano: 16, desde: 18.6, hasta: 22.5, v: {tamano: 11, en: sobre([120.49, 15.0], -0.35, -0.15)}},
-      {tipo: 'texto', en: [119.2, 16.6], texto: 'BrahMos', tamano: 16, desde: 18.9, hasta: 22.5, v: {tamano: 11, en: sobre([119.9, 15.9], 0.4, 0.05)}},
+      {tipo: 'texto', en: [119.2, 16.6], texto: 'BrahMos', tamano: 16, desde: 18.9, hasta: 22.5, v: {tamano: 11, en: [118.9, 15.9]}},  // 9:16: en el mar (pisaba FILIPINAS)
       // Plano 5 · Vietnam y EE. UU.
       modelo('gepard-39', 'VNM', [109.6, 11.7], 100, 'neutro', 23.0, 28.5, {tamano: 1.8, vk: 0.8}),
       modelo('arleigh-burke-iii', 'USA', [113.0, 13.5], 250, 'occidente', 23.4, 28.5, {tamano: 1.8, v: {tamano: 1.4, en: [111.9, 13.3]}}),

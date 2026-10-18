@@ -245,7 +245,7 @@
  "vertical": {
   "formato": "1080x1920",
   "duracion": 43,
-  "inclinacion": 62,
+  "inclinacion": 55,
   "fuente": "Natural Earth · Gasto: SIPRI (2025) · Rutas: P. Benden (CC BY 4.0)",
   "planos": [
    {
@@ -268,7 +268,7 @@
       -10,
       -14.49
      ],
-     "inclinacion": 62,
+     "inclinacion": 55,
      "corte": false
     },
     "elementos": [
@@ -298,7 +298,7 @@
       15,
       13.2
      ],
-     "inclinacion": 62,
+     "inclinacion": 55,
      "corte": true
     },
     "elementos": [
@@ -329,7 +329,7 @@
       -20,
       -24.49
      ],
-     "inclinacion": 62,
+     "inclinacion": 55,
      "corte": true
     },
     "elementos": [
@@ -358,13 +358,13 @@
      ],
      "zoom": [
       4.2,
-      4.38
+      4.2
      ],
      "rumbo": [
       10,
       5.81
      ],
-     "inclinacion": 62,
+     "inclinacion": 55,
      "corte": true
     },
     "elementos": [
@@ -397,13 +397,13 @@
       -15,
       -19.49
      ],
-     "inclinacion": 62,
+     "inclinacion": 55,
      "corte": true
     },
     "elementos": [
      "24.2 s · capa: rutas-maritimas",
      "24.4 s · trafico: ",
-     "25.0 s · texto: Estrecho de Malaca"
+     "25.0 s · texto: Malaca"
     ]
    },
    {
@@ -426,7 +426,7 @@
       20,
       16.26
      ],
-     "inclinacion": 62,
+     "inclinacion": 55,
      "corte": true
     },
     "elementos": [
@@ -456,13 +456,20 @@
       -5,
       0.25
      ],
-     "inclinacion": 62,
+     "inclinacion": 55,
      "corte": true
     },
     "elementos": [
      "36.0 s · grafico: "
     ]
    }
+  ],
+  "notas_camara": [
+   "orbita en 18 s: 6 s de plano; en el reel van de 2,5 a 4 s (§7.6). Pártelo o acórtalo.",
+   "Reencuadre 9:16 de 1 plano(s): 12 s (zoom -0.55, 18 px).",
+   "Reel: 7 plano(s) de más de 4,5 s partidos en planos de 2,5–4 s (§7.6), con un giro de ±20° en cada corte.",
+   "Reel: 6 plano(s) con varios movimientos a la vez reducidos a uno (§7.5).",
+   "Reel: 1 plano(s) recentrados con el sujeto visto en vertical."
   ],
   "avisos": []
  },

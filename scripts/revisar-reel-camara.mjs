@@ -107,7 +107,8 @@ if (modo === 'editor' || modo === 'ambos') {
   for (const e of lista) {
     const p = JSON.parse(readFileSync(join(RAIZ, 'public', e.proyectos.v), 'utf8'));
     await pag.evaluate((p) => window.eeEditor.abrir(p), p);
-    await pag.waitForTimeout(1500);
+    await pag.waitForTimeout(3000);
+    await pag.evaluate(() => Promise.race([window.eeEditor.quieto(), new Promise((r) => setTimeout(r, 30000))]));
     const fotos = [];
     for (const t of momentos(p)) {
       await pag.evaluate(async (t) => {
@@ -115,7 +116,9 @@ if (modo === 'editor' || modo === 'ambos') {
         await Promise.race([window.eeEditor.quieto(), new Promise((r) => setTimeout(r, 20000))]);
       }, t);
       await pag.waitForTimeout(300);
-      const png = await pag.locator('#marco').screenshot();
+      // Recorte de la página por la caja del marco (sin esperar a que esté «estable»: el mapa repinta siempre).
+      const caja = await pag.locator('#marco').boundingBox();
+      const png = await pag.screenshot({clip: caja, timeout: 180000});
       fotos.push({t, url: `data:image/png;base64,${png.toString('base64')}`});
     }
     guardar(await hoja(pag, fotos, `${e.id} 9:16 · vista previa del editor`), `${e.id}-editor.jpg`);

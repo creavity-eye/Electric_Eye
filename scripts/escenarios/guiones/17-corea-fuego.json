@@ -210,7 +210,7 @@
  "vertical": {
   "formato": "1080x1920",
   "duracion": 35,
-  "inclinacion": 62,
+  "inclinacion": 55,
   "fuente": "Natural Earth · Posiciones: esquema",
   "planos": [
    {
@@ -233,7 +233,7 @@
       -10,
       -14.49
      ],
-     "inclinacion": 62,
+     "inclinacion": 55,
      "corte": false
     },
     "elementos": [
@@ -265,7 +265,7 @@
       20,
       15.89
      ],
-     "inclinacion": 62,
+     "inclinacion": 55,
      "corte": true
     },
     "elementos": [
@@ -289,13 +289,13 @@
      ],
      "zoom": [
       6.7,
-      6.865
+      6.7
      ],
      "rumbo": [
       -20,
       -17.26
      ],
-     "inclinacion": 62,
+     "inclinacion": 55,
      "corte": true
     },
     "elementos": [
@@ -325,7 +325,7 @@
       15,
       10.89
      ],
-     "inclinacion": 62,
+     "inclinacion": 55,
      "corte": true
     },
     "elementos": [
@@ -353,7 +353,7 @@
       -10,
       -11.8
      ],
-     "inclinacion": 62,
+     "inclinacion": 55,
      "corte": true
     },
     "elementos": [
@@ -383,7 +383,7 @@
       5,
       9.5
      ],
-     "inclinacion": 62,
+     "inclinacion": 55,
      "corte": true
     },
     "elementos": [
@@ -396,7 +396,11 @@
    }
   ],
   "notas_camara": [
-   "alejar en 28.5 s: ir de zoom 4.9 a 4.5 en 6 s iba a 0.07 niveles/s y 0.00 anchos/s (CaspianReport: 0,03–0,06 y ≤ 0,044). Lo monté como corte al plano abierto con un alejamiento lento (4.86 → 4.5). Si hay que ver antes el detalle, pon delante un plano \"establecer\" a zoom 4.9."
+   "orbita en 11.5 s: 5.5 s de plano; en el reel van de 2,5 a 4 s (§7.6). Pártelo o acórtalo.",
+   "alejar en 28.5 s: ir de zoom 4.9 a 4.5 en 6 s iba a 0.07 niveles/s y 0.00 anchos/s (CaspianReport: 0,03–0,06 y ≤ 0,044). Lo monté como corte al plano abierto con un alejamiento lento (4.86 → 4.5). Si hay que ver antes el detalle, pon delante un plano \"establecer\" a zoom 4.9.",
+   "Reel: 6 plano(s) de más de 4,5 s partidos en planos de 2,5–4 s (§7.6), con un giro de ±20° en cada corte.",
+   "Reel: 5 plano(s) con varios movimientos a la vez reducidos a uno (§7.5).",
+   "Reel: 1 plano(s) recentrados con el sujeto visto en vertical."
   ],
   "avisos": []
  },

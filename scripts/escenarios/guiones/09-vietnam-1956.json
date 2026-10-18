@@ -254,7 +254,7 @@
  "vertical": {
   "formato": "1080x1920",
   "duracion": 45,
-  "inclinacion": 62,
+  "inclinacion": 55,
   "fuente": "Natural Earth · Línea de 1954: aprox. · Fronteras: historical-basemaps (GPL-3.0)",
   "planos": [
    {
@@ -277,7 +277,7 @@
       -8,
       -12.49
      ],
-     "inclinacion": 62,
+     "inclinacion": 55,
      "corte": false
     },
     "elementos": [
@@ -312,7 +312,7 @@
       15,
       10.51
      ],
-     "inclinacion": 62,
+     "inclinacion": 55,
      "corte": true
     },
     "elementos": [
@@ -341,7 +341,7 @@
       12,
       7.51
      ],
-     "inclinacion": 62,
+     "inclinacion": 55,
      "corte": true
     },
     "elementos": [
@@ -377,7 +377,7 @@
       40,
       37.9
      ],
-     "inclinacion": 62,
+     "inclinacion": 55,
      "corte": true
     },
     "elementos": [
@@ -406,7 +406,7 @@
       -12,
       -16.49
      ],
-     "inclinacion": 62,
+     "inclinacion": 55,
      "corte": true
     },
     "elementos": [
@@ -437,7 +437,7 @@
       15,
       10.51
      ],
-     "inclinacion": 62,
+     "inclinacion": 55,
      "corte": true
     },
     "elementos": [
@@ -468,7 +468,7 @@
       -5,
       0.25
      ],
-     "inclinacion": 62,
+     "inclinacion": 55,
      "corte": true
     },
     "elementos": [
@@ -478,7 +478,9 @@
    }
   ],
   "notas_camara": [
-   "Línea de fuente de 80 caracteres: va en dos líneas."
+   "Línea de fuente de 80 caracteres: va en dos líneas.",
+   "Reel: 7 plano(s) de más de 4,5 s partidos en planos de 2,5–4 s (§7.6), con un giro de ±20° en cada corte.",
+   "Reel: 7 plano(s) con varios movimientos a la vez reducidos a uno (§7.5)."
   ],
   "avisos": []
  },

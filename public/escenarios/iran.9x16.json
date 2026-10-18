@@ -36,192 +36,400 @@
  "marca": null,
  "camara": [
   {
-   "id": "k0",
    "t": 0,
    "centro": [
     53,
     31
    ],
    "zoom": 3.8,
-   "rumbo": -10,
-   "inclinacion": 62,
-   "curva": "lineal",
-   "vuelo": false
+   "rumbo": -12.25,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_general",
+   "id": "k0"
   },
   {
-   "id": "k1",
+   "t": 2.99,
+   "centro": [
+    53,
+    31
+   ],
+   "zoom": 3.979,
+   "rumbo": -12.25,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "id": "k1"
+  },
+  {
+   "t": 3,
+   "centro": [
+    53,
+    31
+   ],
+   "zoom": 3.98,
+   "rumbo": 7.75,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_general",
+   "corte": true,
+   "ritmo": true,
+   "id": "k2"
+  },
+  {
    "t": 5.99,
    "centro": [
     53,
     31
    ],
-   "zoom": 4.07,
-   "rumbo": -14.49,
-   "inclinacion": 62,
-   "curva": "lineal",
-   "vuelo": false
+   "zoom": 4.159,
+   "rumbo": 7.75,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "id": "k3"
   },
   {
-   "id": "k2",
    "t": 6,
    "centro": [
-    41.5,
-    26.5
+    42.8518,
+    25.44814
    ],
-   "zoom": 3.5,
+   "zoom": 2.68,
    "rumbo": -20,
-   "inclinacion": 62,
-   "curva": "lineal",
+   "inclinacion": 55,
+   "curva": "suave",
    "vuelo": false,
-   "corte": true
+   "plano": "plano_medio",
+   "corte": true,
+   "id": "k4"
   },
   {
-   "id": "k3",
+   "t": 9.99,
+   "centro": [
+    43.82933,
+    22.99913
+   ],
+   "zoom": 2.68,
+   "rumbo": -20,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "id": "k5"
+  },
+  {
+   "t": 10,
+   "centro": [
+    38.64454,
+    36.20666
+   ],
+   "zoom": 2.68,
+   "rumbo": -40,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_medio",
+   "corte": true,
+   "id": "k6"
+  },
+  {
    "t": 12.99,
    "centro": [
-    43.21497,
-    22.20887
+    39.37708,
+    34.56594
    ],
-   "zoom": 3.56,
-   "rumbo": -22.1,
-   "inclinacion": 62,
-   "curva": "lineal",
-   "vuelo": false
+   "zoom": 2.68,
+   "rumbo": -40,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "id": "k7"
   },
   {
-   "id": "k4",
    "t": 13,
    "centro": [
-    56,
-    26.3
+    55.39068,
+    25.83798
    ],
-   "zoom": 5.8,
+   "zoom": 4.4,
    "rumbo": -20,
-   "inclinacion": 62,
-   "curva": "lineal",
+   "inclinacion": 55,
+   "curva": "suave",
    "vuelo": false,
-   "corte": true
+   "plano": "orbita",
+   "corte": true,
+   "id": "k8"
   },
   {
-   "id": "k5",
+   "t": 15.99,
+   "centro": [
+    55.39068,
+    25.83798
+   ],
+   "zoom": 4.4,
+   "rumbo": -14.02,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "id": "k9"
+  },
+  {
+   "t": 16,
+   "centro": [
+    55.39068,
+    25.83798
+   ],
+   "zoom": 4.4,
+   "rumbo": 6,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "orbita",
+   "corte": true,
+   "ritmo": true,
+   "id": "k10"
+  },
+  {
    "t": 18.99,
    "centro": [
-    56,
-    26.3
+    55.39068,
+    25.83798
    ],
-   "zoom": 5.98,
-   "rumbo": -16.41,
-   "inclinacion": 62,
-   "curva": "lineal",
-   "vuelo": false
+   "zoom": 4.4,
+   "rumbo": 11.98,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "id": "k11"
   },
   {
-   "id": "k6",
    "t": 19,
    "centro": [
-    51.4,
-    33.8
+    51.52506,
+    33.64677
    ],
    "zoom": 5.1,
-   "rumbo": 10,
-   "inclinacion": 62,
-   "curva": "lineal",
+   "rumbo": 7.75,
+   "inclinacion": 55,
+   "curva": "suave",
    "vuelo": false,
-   "corte": true
+   "plano": "plano_general",
+   "corte": true,
+   "id": "k12"
   },
   {
-   "id": "k7",
+   "t": 21.99,
+   "centro": [
+    51.52506,
+    33.64677
+   ],
+   "zoom": 5.279,
+   "rumbo": 7.75,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "id": "k13"
+  },
+  {
+   "t": 22,
+   "centro": [
+    51.52506,
+    33.64677
+   ],
+   "zoom": 5.28,
+   "rumbo": -12.25,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_general",
+   "corte": true,
+   "ritmo": true,
+   "id": "k14"
+  },
+  {
    "t": 24.99,
    "centro": [
-    51.30017,
-    33.89983
+    51.52506,
+    33.64677
    ],
-   "zoom": 5.4,
-   "rumbo": 5.51,
-   "inclinacion": 62,
-   "curva": "lineal",
-   "vuelo": false
+   "zoom": 5.459,
+   "rumbo": -12.25,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "id": "k15"
   },
   {
-   "id": "k8",
    "t": 25,
    "centro": [
-    44.2,
-    32.4
+    43.99694,
+    32.09136
    ],
-   "zoom": 3.3,
-   "rumbo": -15,
-   "inclinacion": 62,
-   "curva": "lineal",
+   "zoom": 2.75,
+   "rumbo": -17.25,
+   "inclinacion": 55,
+   "curva": "suave",
    "vuelo": false,
-   "corte": true
+   "plano": "plano_general",
+   "corte": true,
+   "id": "k16"
   },
   {
-   "id": "k9",
+   "t": 27.99,
+   "centro": [
+    43.99694,
+    32.09136
+   ],
+   "zoom": 2.929,
+   "rumbo": -17.25,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "id": "k17"
+  },
+  {
+   "t": 28,
+   "centro": [
+    43.99694,
+    32.09136
+   ],
+   "zoom": 2.93,
+   "rumbo": 2.75,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_general",
+   "corte": true,
+   "ritmo": true,
+   "id": "k18"
+  },
+  {
    "t": 30.99,
    "centro": [
-    44.2,
-    32.4
+    43.99694,
+    32.09136
    ],
-   "zoom": 3.57,
-   "rumbo": -19.49,
-   "inclinacion": 62,
-   "curva": "lineal",
-   "vuelo": false
+   "zoom": 3.109,
+   "rumbo": 2.75,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "id": "k19"
   },
   {
-   "id": "k10",
    "t": 31,
    "centro": [
-    55.42498,
-    26.97483
+    54.93068,
+    25.64238
    ],
-   "zoom": 3.75,
+   "zoom": 3.43,
    "rumbo": 20,
-   "inclinacion": 62,
-   "curva": "lineal",
+   "inclinacion": 55,
+   "curva": "suave",
    "vuelo": false,
-   "corte": true
+   "plano": "plano_medio",
+   "corte": true,
+   "id": "k20"
   },
   {
-   "id": "k11",
+   "t": 33.79,
+   "centro": [
+    55.93683,
+    25.31178
+   ],
+   "zoom": 3.43,
+   "rumbo": 20,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "id": "k21"
+  },
+  {
+   "t": 33.8,
+   "centro": [
+    50.73963,
+    25.30597
+   ],
+   "zoom": 2.83,
+   "rumbo": 0,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_medio",
+   "corte": true,
+   "id": "k22"
+  },
+  {
    "t": 36.99,
    "centro": [
-    57.58876,
-    26.27078
+    51.89004,
+    24.92684
    ],
-   "zoom": 3.81,
-   "rumbo": 18.2,
-   "inclinacion": 62,
-   "curva": "lineal",
-   "vuelo": false
+   "zoom": 2.83,
+   "rumbo": 0,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "id": "k23"
   },
   {
-   "id": "k12",
    "t": 37,
    "centro": [
     52,
     29
    ],
    "zoom": 3.6,
-   "rumbo": -5,
-   "inclinacion": 62,
-   "curva": "lineal",
+   "rumbo": 17.63,
+   "inclinacion": 55,
+   "curva": "suave",
    "vuelo": false,
-   "corte": true
+   "plano": "zoom_out",
+   "corte": true,
+   "id": "k24"
   },
   {
-   "id": "k13",
-   "t": 43,
+   "t": 40.49,
    "centro": [
     52,
     29
    ],
-   "zoom": 3.3,
-   "rumbo": -0.5,
-   "inclinacion": 62,
-   "curva": "lineal",
-   "vuelo": false
+   "zoom": 3.391,
+   "rumbo": 17.63,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "id": "k25"
+  },
+  {
+   "t": 40.5,
+   "centro": [
+    52,
+    29
+   ],
+   "zoom": 3.39,
+   "rumbo": 37.63,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "zoom_out",
+   "corte": true,
+   "ritmo": true,
+   "id": "k26"
+  },
+  {
+   "t": 44,
+   "centro": [
+    52,
+    29
+   ],
+   "zoom": 3.18,
+   "rumbo": 37.63,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "id": "k27"
   }
  ],
  "elementos": [
@@ -382,7 +590,7 @@
   {
    "id": "e00ag",
    "desde": 7,
-   "hasta": 13,
+   "hasta": 10.4,
    "oculto": false,
    "tipo": "zona",
    "nombre": "Zona",
@@ -400,7 +608,7 @@
   {
    "id": "e00ah",
    "desde": 7.2,
-   "hasta": 13,
+   "hasta": 10.1,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Hezbolá",
@@ -419,7 +627,7 @@
   {
    "id": "e00ai",
    "desde": 7.6,
-   "hasta": 13,
+   "hasta": 10.4,
    "oculto": false,
    "tipo": "zona",
    "nombre": "Zona",
@@ -437,13 +645,13 @@
   {
    "id": "e00aj",
    "desde": 7.8,
-   "hasta": 13,
+   "hasta": 10.1,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Milicias en Irak",
    "en": [
-    43,
-    30
+    43.5,
+    28.6
    ],
    "texto": "Milicias en Irak",
    "tamano": 12,
@@ -456,7 +664,7 @@
   {
    "id": "e00ak",
    "desde": 8.4,
-   "hasta": 13,
+   "hasta": 10.4,
    "oculto": false,
    "tipo": "zona",
    "nombre": "Zona",
@@ -474,13 +682,13 @@
   {
    "id": "e00al",
    "desde": 8.6,
-   "hasta": 13,
+   "hasta": 10.1,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Hutíes",
    "en": [
-    44.6,
-    16
+    45.1,
+    15
    ],
    "texto": "Hutíes",
    "tamano": 12,
@@ -914,8 +1122,8 @@
    "tipo": "texto",
    "nombre": "Al Udeid",
    "en": [
-    52.3,
-    24.5
+    51.6,
+    23.9
    ],
    "texto": "Al Udeid",
    "tamano": 12,
@@ -933,8 +1141,8 @@
    "tipo": "texto",
    "nombre": "V Flota",
    "en": [
-    51.7,
-    26.7
+    50.9,
+    27.4
    ],
    "texto": "V Flota",
    "tamano": 12,

@@ -65,30 +65,38 @@ const PICO = {lineal: 1, crucero: 1.25, suave: 1.5, entrada: 3, salida: 3};
 /** Media máxima para que el pico de una curva 'suave' no pase del límite. */
 const mediaMax = (pico) => pico / PICO.suave;
 
-/** Biblioteca de planos con nombre: lo que enseña cada uno y su único movimiento. */
+/**
+ * Biblioteca de planos con nombre: lo que enseña cada uno y su único movimiento. Parámetros del reel según la tabla de
+ * docs/REELS-CINE.md §3 (criterio [C] de esa guía, por debajo de los límites de la especificación): `desfaseZoom` es el
+ * zoom relativo Z de la guía en niveles respecto al plano general (Z 1,25 → log2 1,25 = 0,32), `empuje` el factor de
+ * escala del movimiento en todo el plano (1,08 = empuje del 8 %) y `duracion` la del reel por defecto.
+ * Desviación consciente: la guía pide 0–20° de inclinación en el plano general y 15–35° en el medio; en el atlas se queda
+ * en 50–55° (por debajo el relieve se ve como un mapa plano, ver CAMARA.inclinacionMinAtlas); el plano cenital sí va a 0°.
+ */
 export const PLANOS_CINE = {
-  plano_general: {nombre: 'Plano general', movimiento: 'zoom', desfaseZoom: 0,
-    que: 'Sitúa: el lugar entero y un acercamiento lento.'},
-  plano_medio: {nombre: 'Plano medio', movimiento: 'paneo', desfaseZoom: 1,
-    que: 'Más cerca (+1 nivel), con un travelling lateral que acompaña.'},
-  detalle: {nombre: 'Detalle', movimiento: 'zoom', desfaseZoom: 2,
-    que: 'Muy cerca (+2 niveles): una base, un estrecho, una ciudad; acercamiento lento.'},
-  cenital: {nombre: 'Cenital', movimiento: 'zoom', desfaseZoom: 0,
-    que: 'En planta (0°), como un mapa de mesa; acercamiento lento o giro (movimiento: "giro").'},
-  orbita: {nombre: 'Órbita', movimiento: 'giro', desfaseZoom: 0.5,
-    que: 'Gira alrededor del sujeto sin acercarse.'},
-  zoom_in: {nombre: 'Zoom in', movimiento: 'zoom', desfaseZoom: 0,
-    que: 'Acercamiento marcado hacia el sujeto (hasta 1,5× por segundo).'},
-  zoom_out: {nombre: 'Zoom out', movimiento: 'zoom', desfaseZoom: 0,
-    que: 'Alejamiento marcado: del detalle al contexto.'},
-  rack_focus: {nombre: 'Cambio de foco', movimiento: 'foco', desfaseZoom: 1,
-    que: 'Cámara quieta; la franja nítida pasa del fondo al sujeto (profundidad de campo).'},
+  plano_general: {nombre: 'Plano general', movimiento: 'zoom', desfaseZoom: 0, empuje: 1.08, duracion: 3.5,
+    que: 'Sitúa: el lugar entero y un empuje lento (8 %).'},
+  plano_medio: {nombre: 'Plano medio', movimiento: 'paneo', desfaseZoom: Math.log2(1.25), duracion: 3,
+    que: 'Más cerca (×1,25), con una panorámica corta que acompaña (≤ 150 px/s).'},
+  detalle: {nombre: 'Detalle', movimiento: 'zoom', desfaseZoom: Math.log2(1.8), empuje: 2.4 / 1.8, duracion: 3,
+    que: 'Muy cerca (×1,8): una base, un estrecho, una ciudad; empuje del 33 %.'},
+  cenital: {nombre: 'Cenital', movimiento: 'zoom', desfaseZoom: 0, empuje: 1.2, duracion: 3.5,
+    que: 'En planta (0°), geometría pura: frentes, áreas, rutas; empuje del 20 % o giro (movimiento: "giro").'},
+  orbita: {nombre: 'Órbita', movimiento: 'giro', desfaseZoom: Math.log2(1.25), duracion: 4,
+    que: 'Gira alrededor del sujeto sin acercarse (≈ 20–25° en el plano, ≤ 8°/s); una por reel.'},
+  zoom_in: {nombre: 'Zoom in', movimiento: 'zoom', desfaseZoom: 0, empuje: 1.6, duracion: 3.5,
+    que: 'Del contexto al foco (×1,6 en el plano, ≤ 1,3× por segundo).'},
+  zoom_out: {nombre: 'Zoom out', movimiento: 'zoom', desfaseZoom: Math.log2(1.8), empuje: 1 / 1.8, duracion: 3.5,
+    que: 'Del lugar al sistema: revela la escala (de ×1,8 a ×1).'},
+  rack_focus: {nombre: 'Cambio de foco', movimiento: 'foco', desfaseZoom: Math.log2(1.3), duracion: 3,
+    que: 'Cámara quieta; la franja nítida pasa del fondo al sujeto entre el 40 y el 70 % del plano.'},
 };
 export const TIPOS_CINE = Object.keys(PLANOS_CINE);
 
 /** Ritmos por defecto de cada formato: el reel, más vivo; el horizontal, el de CaspianReport. */
 const RITMO = {
-  reel: {duracion: 3, zoomLento: 0.08, zoomFuerte: 0.33, paneo: 70, giro: 4, apertura: 2.2},
+  // Apertura 1,4: con el desenfoque 0,6 del atlas da σ ≈ 8 px en 1920 de alto fuera de la franja (REELS-CINE §3: «A: 0 → 8»).
+  reel: {duracion: 3, zoomLento: 0.08, zoomFuerte: 0.33, paneo: 70, giro: 5, apertura: 1.4},
   horizontal: {duracion: 5, zoomLento: 0.045, zoomFuerte: 0.15, paneo: 0.038 * 1080, giro: 1.2, apertura: 2.2},
 };
 
@@ -146,7 +154,7 @@ export const generarPlanoCine = (pl, ctx = {}) => {
   const W = ctx.anchoRef ?? anchoRefDe(ancho, alto);
   const notas = [];
   const t0 = pl.desde ?? 0;
-  const d = Math.max(0.5, pl.duracion ?? R.duracion);
+  const d = Math.max(0.5, pl.duracion ?? (reel ? def.duracion : R.duracion));
   if (reel && (d < REEL.duracionMin || d > REEL.duracionMax)) {
     notas.push(`${pl.tipo} en ${t0} s: ${d} s de plano; en el reel van de 2,5 a 4 s (§7.6). Pártelo o acórtalo.`);
   }
@@ -177,7 +185,7 @@ export const generarPlanoCine = (pl, ctx = {}) => {
   const zoomMedioMax = mediaMax(REEL.zoomMaxSeg);
   const paneoMedioMax = mediaMax(REEL.paneoMaxSeg);
   const limitarZoom = (dz) => {
-    const max = zoomMedioMax * d;
+    const max = zoomMedioMax * d * 0.995; // margen para el redondeo de las tomas
     if (Math.abs(dz) > max + 1e-9) {
       notas.push(`${pl.tipo} en ${t0} s: ${r2(Math.abs(dz))} niveles en ${d} s pasan de 1,5× por segundo (§7.3); lo dejo en ${r2(max)}.`);
       return Math.sign(dz) * max;
@@ -190,18 +198,18 @@ export const generarPlanoCine = (pl, ctx = {}) => {
     const fa = focoDe(pl.foco_inicio ?? 'fondo', ancho, alto);
     const fb = focoDe(pl.foco_final ?? 'sujeto', ancho, alto);
     const apertura = limitar(pl.apertura ?? R.apertura, 1, 4);
-    // El cambio de foco va del 25 al 75 % del plano: se ve dónde estaba la nitidez y adónde llega.
+    // El cruce de foco va del 40 al 70 % del plano (REELS-CINE §3): se ve dónde estaba la nitidez y adónde llega.
     kfs = [toma(t0, centro, zBase, rumbo, inc, 'suave', {...extra, foco: r3(fa), apertura}),
-      toma(t0 + 0.25 * d, centro, zBase, rumbo, inc, 'suave', {foco: r3(fa), apertura}),
-      toma(t0 + 0.75 * d, centro, zBase, rumbo, inc, 'suave', {foco: r3(fb), apertura}),
+      toma(t0 + 0.4 * d, centro, zBase, rumbo, inc, 'suave', {foco: r3(fa), apertura}),
+      toma(t0 + 0.7 * d, centro, zBase, rumbo, inc, 'suave', {foco: r3(fb), apertura}),
       toma(fin, centro, zBase, rumbo, inc, 'suave', {foco: r3(fb), apertura})];
   } else if (mov === 'zoom') {
     const fuerte = pl.tipo === 'zoom_in' || pl.tipo === 'zoom_out';
     const signo = pl.tipo === 'zoom_out' ? -1 : 1;
-    let dz = pl.zoom_final != null ? pl.zoom_final - zBase : pl.factor ? signo * Math.log2(Math.abs(pl.factor)) : signo * (fuerte ? R.zoomFuerte : R.zoomLento) * d;
+    let dz = pl.zoom_final != null ? pl.zoom_final - zBase : pl.factor ? signo * Math.log2(Math.abs(pl.factor))
+      : reel && def.empuje ? Math.log2(def.empuje) : signo * (fuerte ? R.zoomFuerte : R.zoomLento) * d;
     dz = limitarZoom(dz);
-    // zoom_out: el zoom dado es el de llegada si no hay zoom_final (sale del detalle): se arranca dz más cerca.
-    const zIni = pl.tipo === 'zoom_out' && pl.zoom_final == null ? zBase - dz : zBase;
+    const zIni = zBase; // el zoom del plano es el de partida (en zoom_out, el del detalle del que sale)
     kfs = [toma(t0, centro, zIni, rumbo, inc, 'suave', extra), toma(fin, centro, zIni + dz, rumbo, inc, 'suave')];
   } else if (mov === 'paneo') {
     // Travelling: el sujeto queda centrado a mitad del plano (de −recorrido/2 a +recorrido/2).
@@ -513,7 +521,8 @@ export const adaptarCamaraReel = (fuente, camara, {ancho = 1080, alto = 1920, lu
         if (!cortes[k].estreno) tomas[0].ritmo = true;
       }
       // Centrado del sujeto: lo que estrena este trozo de plano (visto en la fuente), en x 540, y 760, dentro de la franja.
-      const pts = esGlobo(proyectoV, tomas) ? [] : sujetoDePlano(fuente, s0, s1, lugarPais);
+      // Las piezas del 9:16 (con sus retoques de vertical) vistas con la cámara de la fuente: lo que el plano cuenta.
+      const pts = esGlobo(proyectoV, tomas) ? [] : sujetoDePlano({...fuente, elementos: proyectoV.elementos}, s0, s1, lugarPais);
       if (pts.length) herencia = encajar(tomas, pts, util, dy);
       else if (herencia) aplicarDesplazamiento(tomas, herencia);
       salida.push(...tomas);
@@ -605,14 +614,17 @@ const asomanEnPlano = (pv, pl, t0, t1, util, dy) => {
     // Solo piezas: un texto lo mete en la franja el motor de rótulos (src/capas.ts, hasta 120 px desde su punto).
     if (e.oculto || !['pin', 'zona', 'columna'].includes(e.tipo) || !Array.isArray(e.en)) continue;
     const z = util;
-    const asoma = [0.25, 0.5, 0.75].some((f) => {
-      const t = t0 + f * (t1 - t0);
-      if ((e.desde ?? 0) > t || (e.hasta != null && e.hasta < t)) return false;
-      const s = proyectar(vistaEnPlano(pl, t), e.en, dy);
-      if (!s) return false;
-      const enCuadro = Math.abs(s.x) <= W / 2 && Math.abs(s.y) <= 270;
-      return enCuadro && !(s.x >= z[0] && s.x <= z[2] && s.y >= z[1] && s.y <= z[3]);
-    });
+    // Asoma si en todos los momentos en que está activa queda en el cuadro pero fuera de la zona (como fueraDeZona para
+    // lo que viene de antes): una pieza que la cámara deja atrás a propósito no obliga a abrir el plano.
+    const estados = [0.25, 0.5, 0.75].map((f) => t0 + f * (t1 - t0))
+      .filter((t) => (e.desde ?? 0) <= t && (e.hasta == null || e.hasta >= t))
+      .map((t) => {
+        const s = proyectar(vistaEnPlano(pl, t), e.en, dy);
+        if (!s) return false;
+        const enCuadro = Math.abs(s.x) <= W / 2 && Math.abs(s.y) <= 270;
+        return enCuadro && !(s.x >= z[0] && s.x <= z[2] && s.y >= z[1] && s.y <= z[3]);
+      });
+    const asoma = estados.length > 0 && estados.every(Boolean);
     if (asoma) res.push({en: e.en, id: e.id, texto: e.tipo === 'texto'});
   }
   return res;

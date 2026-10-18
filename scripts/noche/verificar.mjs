@@ -19,6 +19,9 @@ const pasos = [
   // Modo reel (docs/REELS-ESPECIFICACION.md §8): fotogramas reales de 4 reels; falla si hay texto fuera de la caja segura,
   // cortado o solapado, más de 4 textos de mapa o si la leyenda no está fija en su hueco. Necesita el build de arriba.
   ['Modo reel: textos y leyenda fija', 'node', ['scripts/comprobar-reel.mjs', '5791']],
+  // Cámara del reel (docs/REELS-ESPECIFICACION.md §7): planos con nombre, un movimiento por plano, velocidades máximas,
+  // sujeto en y = 760 y los 18 reels de la galería sin avisos de cámara (servidor/planos-cine.mjs).
+  ['Cámara de cine y reglas del reel', 'node', ['scripts/prueba-planos-cine.mjs']],
   ['Formatos 4K/60 y zonas seguras', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-formatos.mjs']],
   // Regla del usuario (17-10): solo fuentes de uso libre. Falla si el catálogo o las atribuciones citan licencias NC, ND, «no comercial»
   // o «sin licencia», o series de TeleGeography (cuyos términos limitan el uso). Excepción explícita (lista blanca): DeepStateMap,

@@ -37,165 +37,344 @@
  "marca": null,
  "camara": [
   {
-   "id": "k0",
    "t": 0,
    "centro": [
-    36.8,
-    48.5
+    35.60076,
+    49.99907
    ],
    "zoom": 4.8,
-   "rumbo": -8,
-   "inclinacion": 62,
-   "curva": "lineal",
-   "vuelo": false
+   "rumbo": -10.25,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_general",
+   "id": "k0"
   },
   {
-   "id": "k1",
+   "t": 2.59,
+   "centro": [
+    35.60076,
+    49.99907
+   ],
+   "zoom": 4.955,
+   "rumbo": -10.25,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "id": "k1"
+  },
+  {
+   "t": 2.6,
+   "centro": [
+    35.60076,
+    49.99907
+   ],
+   "zoom": 4.956,
+   "rumbo": 9.75,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_general",
+   "corte": true,
+   "id": "k2"
+  },
+  {
    "t": 5.99,
    "centro": [
-    36.8,
-    48.5
+    35.60076,
+    49.99907
    ],
-   "zoom": 5.07,
-   "rumbo": -12.49,
-   "inclinacion": 62,
-   "curva": "lineal",
-   "vuelo": false
+   "zoom": 5.159,
+   "rumbo": 9.75,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "id": "k3"
   },
   {
-   "id": "k2",
    "t": 6,
    "centro": [
-    37.4,
-    48.65
+    37.4661,
+    48.56437
    ],
-   "zoom": 7.07,
+   "zoom": 7.185,
    "rumbo": -20,
-   "inclinacion": 62,
-   "curva": "lineal",
+   "inclinacion": 55,
+   "curva": "suave",
    "vuelo": false,
-   "corte": true
+   "plano": "plano_medio",
+   "corte": true,
+   "id": "k4"
   },
   {
-   "id": "k3",
+   "t": 8.74,
+   "centro": [
+    37.56556,
+    48.53947
+   ],
+   "zoom": 7.185,
+   "rumbo": -20,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "id": "k5"
+  },
+  {
+   "t": 8.75,
+   "centro": [
+    37.56592,
+    48.53938
+   ],
+   "zoom": 7.185,
+   "rumbo": -40,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_medio",
+   "corte": true,
+   "ritmo": true,
+   "id": "k6"
+  },
+  {
    "t": 11.49,
    "centro": [
-    37.59964,
-    48.60009
+    37.66538,
+    48.51447
    ],
-   "zoom": 7.399,
-   "rumbo": -24.11,
-   "inclinacion": 62,
-   "curva": "lineal",
-   "vuelo": false
+   "zoom": 7.185,
+   "rumbo": -40,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "id": "k7"
   },
   {
-   "id": "k4",
    "t": 11.5,
    "centro": [
-    37.5,
-    48.55
+    37.43361,
+    48.61021
    ],
    "zoom": 6.6,
    "rumbo": 10,
-   "inclinacion": 62,
-   "curva": "lineal",
+   "inclinacion": 55,
+   "curva": "suave",
    "vuelo": false,
-   "corte": true
+   "plano": "orbita",
+   "corte": true,
+   "id": "k8"
   },
   {
-   "id": "k5",
+   "t": 14.24,
+   "centro": [
+    37.43361,
+    48.61021
+   ],
+   "zoom": 6.6,
+   "rumbo": 15.48,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "id": "k9"
+  },
+  {
+   "t": 14.25,
+   "centro": [
+    37.43361,
+    48.61021
+   ],
+   "zoom": 6.6,
+   "rumbo": 35.5,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "orbita",
+   "corte": true,
+   "ritmo": true,
+   "id": "k10"
+  },
+  {
    "t": 16.99,
    "centro": [
-    37.5,
-    48.55
+    37.43361,
+    48.61021
    ],
-   "zoom": 6.765,
-   "rumbo": 12.75,
-   "inclinacion": 62,
-   "curva": "lineal",
-   "vuelo": false
+   "zoom": 6.6,
+   "rumbo": 40.98,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "id": "k11"
   },
   {
-   "id": "k6",
    "t": 17,
    "centro": [
-    37.8,
-    48.4
+    37.84388,
+    48.32683
    ],
    "zoom": 6.3,
-   "rumbo": -15,
-   "inclinacion": 62,
-   "curva": "lineal",
+   "rumbo": -17.06,
+   "inclinacion": 55,
+   "curva": "suave",
    "vuelo": false,
-   "corte": true
+   "plano": "plano_general",
+   "corte": true,
+   "id": "k12"
   },
   {
-   "id": "k7",
+   "t": 19.74,
+   "centro": [
+    37.84388,
+    48.32683
+   ],
+   "zoom": 6.464,
+   "rumbo": -17.06,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "id": "k13"
+  },
+  {
+   "t": 19.75,
+   "centro": [
+    37.84388,
+    48.32683
+   ],
+   "zoom": 6.465,
+   "rumbo": -37.06,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_general",
+   "corte": true,
+   "ritmo": true,
+   "id": "k14"
+  },
+  {
    "t": 22.49,
    "centro": [
-    37.8,
-    48.4
+    37.84388,
+    48.32683
    ],
-   "zoom": 6.547,
-   "rumbo": -19.11,
-   "inclinacion": 62,
-   "curva": "lineal",
-   "vuelo": false
+   "zoom": 6.629,
+   "rumbo": -37.06,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "id": "k15"
   },
   {
-   "id": "k8",
    "t": 22.5,
    "centro": [
-    37.3,
-    48.85
+    37.46582,
+    48.7132
    ],
-   "zoom": 6.4,
+   "zoom": 6.43,
    "rumbo": 15,
-   "inclinacion": 62,
-   "curva": "lineal",
+   "inclinacion": 55,
+   "curva": "suave",
    "vuelo": false,
-   "corte": true
+   "plano": "plano_medio",
+   "corte": true,
+   "id": "k16"
   },
   {
-   "id": "k9",
+   "t": 25.49,
+   "centro": [
+    37.56394,
+    48.53502
+   ],
+   "zoom": 6.43,
+   "rumbo": 15,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "id": "k17"
+  },
+  {
+   "t": 25.5,
+   "centro": [
+    37.56427,
+    48.53442
+   ],
+   "zoom": 6.43,
+   "rumbo": 35,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_medio",
+   "corte": true,
+   "ritmo": true,
+   "id": "k18"
+  },
+  {
    "t": 28.49,
    "centro": [
-    37.49689,
-    48.49278
+    37.66239,
+    48.35561
    ],
-   "zoom": 6.46,
-   "rumbo": 13.2,
-   "inclinacion": 62,
-   "curva": "lineal",
-   "vuelo": false
+   "zoom": 6.43,
+   "rumbo": 35,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "id": "k19"
   },
   {
-   "id": "k10",
    "t": 28.5,
    "centro": [
-    35.5,
-    48.3
+    37.77129,
+    48.54766
    ],
    "zoom": 4.7,
-   "rumbo": -5,
-   "inclinacion": 62,
-   "curva": "lineal",
+   "rumbo": -2.56,
+   "inclinacion": 55,
+   "curva": "suave",
    "vuelo": false,
-   "corte": true
+   "plano": "zoom_out",
+   "corte": true,
+   "id": "k20"
   },
   {
-   "id": "k11",
-   "t": 34.5,
+   "t": 31.74,
    "centro": [
-    35.5,
-    48.3
+    37.77129,
+    48.54766
    ],
-   "zoom": 4.4,
-   "rumbo": -0.5,
-   "inclinacion": 62,
-   "curva": "lineal",
-   "vuelo": false
+   "zoom": 4.506,
+   "rumbo": -2.56,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "id": "k21"
+  },
+  {
+   "t": 31.75,
+   "centro": [
+    37.77129,
+    48.54766
+   ],
+   "zoom": 4.505,
+   "rumbo": -22.56,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "zoom_out",
+   "corte": true,
+   "ritmo": true,
+   "id": "k22"
+  },
+  {
+   "t": 35,
+   "centro": [
+    37.77129,
+    48.54766
+   ],
+   "zoom": 4.31,
+   "rumbo": -22.56,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "id": "k23"
   }
  ],
  "elementos": [

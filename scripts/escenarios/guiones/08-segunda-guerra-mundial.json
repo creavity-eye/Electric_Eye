@@ -271,7 +271,7 @@
  "vertical": {
   "formato": "1080x1920",
   "duracion": 42,
-  "inclinacion": 62,
+  "inclinacion": 55,
   "fuente": "Natural Earth · Avances: esquema · Fronteras: historical-basemaps (GPL-3.0)",
   "planos": [
    {
@@ -294,7 +294,7 @@
       -10,
       -13.74
      ],
-     "inclinacion": 62,
+     "inclinacion": 55,
      "corte": false
     },
     "elementos": [
@@ -331,7 +331,7 @@
       15,
       11.26
      ],
-     "inclinacion": 62,
+     "inclinacion": 55,
      "corte": true
     },
     "elementos": [
@@ -360,7 +360,7 @@
       -15,
       -16.8
      ],
-     "inclinacion": 62,
+     "inclinacion": 55,
      "corte": true
     },
     "elementos": [
@@ -392,7 +392,7 @@
       10,
       5.51
      ],
-     "inclinacion": 62,
+     "inclinacion": 55,
      "corte": true
     },
     "elementos": [
@@ -424,13 +424,13 @@
      ],
      "zoom": [
       5.8,
-      5.98
+      5.8
      ],
      "rumbo": [
       -20,
       -15.81
      ],
-     "inclinacion": 62,
+     "inclinacion": 55,
      "corte": true
     },
     "elementos": [
@@ -461,7 +461,7 @@
       15,
       10.51
      ],
-     "inclinacion": 62,
+     "inclinacion": 55,
      "corte": true
     },
     "elementos": [
@@ -499,7 +499,7 @@
       -10,
       -4.75
      ],
-     "inclinacion": 62,
+     "inclinacion": 55,
      "corte": true
     },
     "elementos": [
@@ -514,6 +514,11 @@
      "38.0 s · titulo: 8 de mayo de 1945"
     ]
    }
+  ],
+  "notas_camara": [
+   "orbita en 22 s: 6 s de plano; en el reel van de 2,5 a 4 s (§7.6). Pártelo o acórtalo.",
+   "Reel: 7 plano(s) de más de 4,5 s partidos en planos de 2,5–4 s (§7.6), con un giro de ±20° en cada corte.",
+   "Reel: 6 plano(s) con varios movimientos a la vez reducidos a uno (§7.5)."
   ],
   "avisos": []
  },
