@@ -10,7 +10,7 @@ Orden = prioridad. `qa-catalogo` siempre la última.
 | Rama | Tarea | Estado | Agente (sesión actual) | Commit en main / nota |
 |---|---|---|---|---|
 | `brasil-capas` | URGENTE: capas que no corresponden sobre Brasil | ✅ | | df8f77c (mar, batimetría, temáticas, Antártida y mapas históricos sin caras planas; comprobación de teselas en la puerta) |
-| `reel-adaptado` | URGENTE: reels 9:16 adaptados al formato (rótulos cortados, leyenda diminuta, encuadre) + interfaz cortada | 🔄 | a8c7ac05c93b8b042 | etapa 1 en main (e0eaafa); etapas 2 (interfaz) y 3 (galería y miniaturas) en marcha |
+| `reel-adaptado` | URGENTE: reels 9:16 adaptados al formato (rótulos cortados, leyenda diminuta, encuadre) + interfaz cortada | ✅ | | 2439e27 (modo reel: leyenda fija, rótulos sin cortes ni solapes, comprobación automática; interfaz a 1920/1366/1280; 12 defectos de la auditoría) |
 | `ciudad-edificios` | Edificios 3D con sombras, fachadas y tejados | ✅ | | f8e3754 (probado con OSM real de Florencia; fps con GPU sin medir) |
 | `ciudad-vida` | Vida de calle, suelo, agua y árboles | ✅ | | c548d2e (determinista; probado con OSM real de Florencia) |
 | `starship-mision` | Starship: misión completa y profesional | ✅ | | 36f71c5 (2 pasadas) |
@@ -37,6 +37,7 @@ Orden = prioridad. `qa-catalogo` siempre la última.
 | `rutas-infra` | Rutas marítimas, oleoductos y cables submarinos | ✅ | | 91fb638 (510 cables, 1 813 ductos, 9 estrechos, buscar_infraestructura; cables sustituidos por OSM/ODbL en fuentes-libres) |
 | `frente-ucrania` | Frente de Ucrania: recuperar (DeepStateMap, decisión del usuario) y búsqueda exhaustiva de fuente libre | ✅ | | 752c477 + excepción aprobada por el usuario el 18-10 (DeepStateMap 17-10-2026; serie oficial libre de contraste; 23 fuentes documentadas) |
 | `monumentos-faltan` | Manila, Jartum, Dakar y Miami + revisar piezas con extruirG | ✅ | | eb86e74 (Rizal, Corinthia, Renacimiento Africano, Freedom Tower: 100/100 ciudades) |
+| `reel-camara` | Reglas de cámara del modo reel (§7 de REELS-ESPECIFICACION: sujeto centrado, un movimiento por plano) y revisión de los 18 escenarios 9:16 + miniaturas | ⏳ | | tras la renovación semanal |
 | `qa-catalogo-2` | Repetir la prueba final del catálogo + README con lo nuevo | ✅ | | c4f746f (547 piezas ok, 0 pendientes; escenarios 16:9 y 9:16, plantillas, Brasil, rutas, bases verificados; leyenda sin duplicados) |
 
 
