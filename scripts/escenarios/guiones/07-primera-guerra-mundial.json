@@ -21,7 +21,7 @@
  "fuente": "Natural Earth · Frente de 1914: trazado aproximado",
  "horizontal": {
   "formato": "1920x1080",
-  "duracion": 41,
+  "duracion": 42,
   "inclinacion": 58,
   "fuente": "Natural Earth · Frente de 1914: trazado aproximado · Fronteras: historical-basemaps (GPL-3.0)",
   "planos": [
@@ -51,7 +51,6 @@
     "elementos": [
      "0.4 s · titulo: 1914",
      "0.0 s · epoca: 1914",
-     "4.2 s · fecha: 28 JUN 1914",
      "0.9 s · zona: ",
      "1.4 s · texto: 28 de junio de 1914"
     ]
@@ -99,7 +98,7 @@
      "8.4 s · pais (adversario): Imperio otomano — Potencias Centrales",
      "8.6 s · texto: Desde nov. 1914",
      "9.4 s · pais (occidente_aliado): Reino de Italia — Entente",
-     "9.6 s · texto: Desde 1915"
+     "9.4 s · texto: Desde 1915"
     ]
    },
    {
@@ -227,7 +226,7 @@
    {
     "n": 7,
     "desde": 33,
-    "hasta": 41,
+    "hasta": 42,
     "tipo": "alejar",
     "cuenta": "1917: EE. UU. entra en la guerra; 11 de noviembre de 1918, armisticio.",
     "locucion": "En 1917 entra Estados Unidos. El 11 de noviembre de 1918 callan las armas.",
@@ -260,7 +259,7 @@
  },
  "vertical": {
   "formato": "1080x1920",
-  "duracion": 41,
+  "duracion": 42,
   "inclinacion": 62,
   "fuente": "Natural Earth · Frente: aprox. · Fronteras: historical-basemaps (GPL-3.0)",
   "planos": [
@@ -290,7 +289,6 @@
     "elementos": [
      "0.4 s · titulo: 1914",
      "0.0 s · epoca: 1914",
-     "4.2 s · fecha: 28 JUN 1914",
      "0.9 s · zona: ",
      "1.4 s · texto: 28 de junio de 1914"
     ]
@@ -337,7 +335,7 @@
      "7.7 s · pais (neutral): Suecia — Neutrales",
      "8.4 s · pais (adversario): Imperio otomano — Potencias Centrales",
      "9.4 s · pais (occidente_aliado): Reino de Italia — Entente",
-     "9.6 s · texto: 1915"
+     "9.4 s · texto: 1915"
     ]
    },
    {
@@ -465,7 +463,7 @@
    {
     "n": 7,
     "desde": 33,
-    "hasta": 41,
+    "hasta": 42,
     "tipo": "alejar",
     "cuenta": "1917: EE. UU. entra en la guerra; 11 de noviembre de 1918, armisticio.",
     "locucion": "En 1917 entra Estados Unidos. El 11 de noviembre de 1918 callan las armas.",

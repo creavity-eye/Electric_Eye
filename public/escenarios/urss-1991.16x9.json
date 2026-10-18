@@ -7,7 +7,7 @@
  "ancho": 1920,
  "alto": 1080,
  "fps": 30,
- "duracion": 42,
+ "duracion": 43,
  "estilo": "atlas",
  "opciones": {
   "relieve": true,
@@ -224,9 +224,9 @@
  ],
  "elementos": [
   {
-   "id": "e00un",
+   "id": "e00ul",
    "desde": 0.4,
-   "hasta": 4,
+   "hasta": 4.6,
    "oculto": false,
    "tipo": "titulo",
    "nombre": "Título",
@@ -236,7 +236,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00uo",
+   "id": "e00um",
    "desde": 0,
    "hasta": null,
    "oculto": false,
@@ -246,8 +246,8 @@
    "fundido": 1
   },
   {
-   "id": "e00up",
-   "desde": 4.2,
+   "id": "e00un",
+   "desde": 4,
    "hasta": 6,
    "oculto": false,
    "tipo": "fecha",
@@ -256,7 +256,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e00uq",
+   "id": "e00uo",
    "desde": 6,
    "hasta": 12,
    "oculto": false,
@@ -266,7 +266,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e00ur",
+   "id": "e00up",
    "desde": 12,
    "hasta": 17,
    "oculto": false,
@@ -276,7 +276,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e00us",
+   "id": "e00uq",
    "desde": 17,
    "hasta": 23,
    "oculto": false,
@@ -286,7 +286,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e00ut",
+   "id": "e00ur",
    "desde": 23,
    "hasta": 28,
    "oculto": false,
@@ -296,7 +296,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e00uu",
+   "id": "e00us",
    "desde": 28,
    "hasta": 34,
    "oculto": false,
@@ -306,7 +306,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e00uv",
+   "id": "e00ut",
    "desde": 34,
    "hasta": 41,
    "oculto": false,
@@ -316,7 +316,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e00uw",
+   "id": "e00uu",
    "desde": 1,
    "hasta": null,
    "oculto": false,
@@ -325,7 +325,7 @@
    "fundido": 0.5
   },
   {
-   "id": "e00ux",
+   "id": "e00uv",
    "desde": 0.8,
    "hasta": 34.2,
    "oculto": false,
@@ -341,7 +341,7 @@
    "bando": "Unión Soviética"
   },
   {
-   "id": "e00uy",
+   "id": "e00uw",
    "desde": 1,
    "hasta": 12.4,
    "oculto": false,
@@ -357,7 +357,7 @@
    "bando": "Unión Soviética"
   },
   {
-   "id": "e00uz",
+   "id": "e00ux",
    "desde": 1.04,
    "hasta": 12.4,
    "oculto": false,
@@ -373,7 +373,7 @@
    "bando": "Unión Soviética"
   },
   {
-   "id": "e00v0",
+   "id": "e00uy",
    "desde": 1.08,
    "hasta": 12.4,
    "oculto": false,
@@ -389,7 +389,7 @@
    "bando": "Unión Soviética"
   },
   {
-   "id": "e00v1",
+   "id": "e00uz",
    "desde": 1.1,
    "hasta": 17.4,
    "oculto": false,
@@ -405,7 +405,7 @@
    "bando": "Unión Soviética"
   },
   {
-   "id": "e00v2",
+   "id": "e00v0",
    "desde": 1.15,
    "hasta": 23.4,
    "oculto": false,
@@ -421,7 +421,7 @@
    "bando": "Unión Soviética"
   },
   {
-   "id": "e00v3",
+   "id": "e00v1",
    "desde": 1.2,
    "hasta": 28.4,
    "oculto": false,
@@ -437,7 +437,7 @@
    "bando": "Unión Soviética"
   },
   {
-   "id": "e00v4",
+   "id": "e00v2",
    "desde": 1.24,
    "hasta": 28.4,
    "oculto": false,
@@ -453,7 +453,7 @@
    "bando": "Unión Soviética"
   },
   {
-   "id": "e00v5",
+   "id": "e00v3",
    "desde": 1.28,
    "hasta": 28.4,
    "oculto": false,
@@ -469,7 +469,7 @@
    "bando": "Unión Soviética"
   },
   {
-   "id": "e00v6",
+   "id": "e00v4",
    "desde": 1.32,
    "hasta": 28.4,
    "oculto": false,
@@ -485,7 +485,7 @@
    "bando": "Unión Soviética"
   },
   {
-   "id": "e00v7",
+   "id": "e00v5",
    "desde": 1.36,
    "hasta": 28.4,
    "oculto": false,
@@ -501,7 +501,7 @@
    "bando": "Unión Soviética"
   },
   {
-   "id": "e00v8",
+   "id": "e00v6",
    "desde": 1.4,
    "hasta": 28.4,
    "oculto": false,
@@ -517,7 +517,7 @@
    "bando": "Unión Soviética"
   },
   {
-   "id": "e00v9",
+   "id": "e00v7",
    "desde": 1.44,
    "hasta": 28.4,
    "oculto": false,
@@ -533,7 +533,7 @@
    "bando": "Unión Soviética"
   },
   {
-   "id": "e00va",
+   "id": "e00v8",
    "desde": 1.48,
    "hasta": 28.4,
    "oculto": false,
@@ -549,7 +549,7 @@
    "bando": "Unión Soviética"
   },
   {
-   "id": "e00vb",
+   "id": "e00v9",
    "desde": 1.52,
    "hasta": 28.4,
    "oculto": false,
@@ -565,9 +565,9 @@
    "bando": "Unión Soviética"
   },
   {
-   "id": "e00vc",
+   "id": "e00va",
    "desde": 6.6,
-   "hasta": 12,
+   "hasta": 11,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Moscú · golpe fallido",
@@ -582,9 +582,9 @@
    "fundido": 0.3
   },
   {
-   "id": "e00vd",
+   "id": "e00vb",
    "desde": 7.4,
-   "hasta": 12,
+   "hasta": 11.8,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Golpe contra Gorbachov",
@@ -601,7 +601,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00ve",
+   "id": "e00vc",
    "desde": 12.4,
    "hasta": null,
    "oculto": false,
@@ -617,7 +617,7 @@
    "bando": "Repúblicas ya independientes"
   },
   {
-   "id": "e00vf",
+   "id": "e00vd",
    "desde": 12.55,
    "hasta": null,
    "oculto": false,
@@ -633,7 +633,7 @@
    "bando": "Repúblicas ya independientes"
   },
   {
-   "id": "e00vg",
+   "id": "e00ve",
    "desde": 12.7,
    "hasta": null,
    "oculto": false,
@@ -649,7 +649,7 @@
    "bando": "Repúblicas ya independientes"
   },
   {
-   "id": "e00vh",
+   "id": "e00vf",
    "desde": 13.2,
    "hasta": 17,
    "oculto": false,
@@ -668,7 +668,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00vi",
+   "id": "e00vg",
    "desde": 17.4,
    "hasta": null,
    "oculto": false,
@@ -684,7 +684,7 @@
    "bando": "Repúblicas ya independientes"
   },
   {
-   "id": "e00vj",
+   "id": "e00vh",
    "desde": 18.4,
    "hasta": 22.6,
    "oculto": false,
@@ -703,7 +703,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00vk",
+   "id": "e00vi",
    "desde": 23.4,
    "hasta": null,
    "oculto": false,
@@ -719,7 +719,7 @@
    "bando": "Repúblicas ya independientes"
   },
   {
-   "id": "e00vl",
+   "id": "e00vj",
    "desde": 23.8,
    "hasta": 28,
    "oculto": false,
@@ -736,7 +736,7 @@
    "fundido": 0.3
   },
   {
-   "id": "e00vm",
+   "id": "e00vk",
    "desde": 24.4,
    "hasta": 28,
    "oculto": false,
@@ -755,7 +755,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00vn",
+   "id": "e00vl",
    "desde": 28.4,
    "hasta": null,
    "oculto": false,
@@ -771,7 +771,7 @@
    "bando": "Repúblicas ya independientes"
   },
   {
-   "id": "e00vo",
+   "id": "e00vm",
    "desde": 28.46,
    "hasta": null,
    "oculto": false,
@@ -787,7 +787,7 @@
    "bando": "Repúblicas ya independientes"
   },
   {
-   "id": "e00vp",
+   "id": "e00vn",
    "desde": 28.52,
    "hasta": null,
    "oculto": false,
@@ -803,7 +803,7 @@
    "bando": "Repúblicas ya independientes"
   },
   {
-   "id": "e00vq",
+   "id": "e00vo",
    "desde": 28.58,
    "hasta": null,
    "oculto": false,
@@ -819,7 +819,7 @@
    "bando": "Repúblicas ya independientes"
   },
   {
-   "id": "e00vr",
+   "id": "e00vp",
    "desde": 28.64,
    "hasta": null,
    "oculto": false,
@@ -835,7 +835,7 @@
    "bando": "Repúblicas ya independientes"
   },
   {
-   "id": "e00vs",
+   "id": "e00vq",
    "desde": 28.7,
    "hasta": null,
    "oculto": false,
@@ -851,7 +851,7 @@
    "bando": "Repúblicas ya independientes"
   },
   {
-   "id": "e00vt",
+   "id": "e00vr",
    "desde": 28.76,
    "hasta": null,
    "oculto": false,
@@ -867,7 +867,7 @@
    "bando": "Repúblicas ya independientes"
   },
   {
-   "id": "e00vu",
+   "id": "e00vs",
    "desde": 28.82,
    "hasta": null,
    "oculto": false,
@@ -883,7 +883,7 @@
    "bando": "Repúblicas ya independientes"
   },
   {
-   "id": "e00vv",
+   "id": "e00vt",
    "desde": 28.88,
    "hasta": null,
    "oculto": false,
@@ -899,9 +899,9 @@
    "bando": "Repúblicas ya independientes"
   },
   {
-   "id": "e00vw",
+   "id": "e00vu",
    "desde": 28.8,
-   "hasta": 34,
+   "hasta": 33.2,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Alma-Ata · 21 dic. 1991",
@@ -916,9 +916,9 @@
    "fundido": 0.3
   },
   {
-   "id": "e00vx",
+   "id": "e00vv",
    "desde": 29.4,
-   "hasta": 34,
+   "hasta": 33.8,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Nace la CEI",
@@ -935,7 +935,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00vy",
+   "id": "e00vw",
    "desde": 34.2,
    "hasta": null,
    "oculto": false,
@@ -951,14 +951,14 @@
    "bando": "Rusia, heredera (ya no comunista)"
   },
   {
-   "id": "e00vz",
+   "id": "e00vx",
    "desde": 36.4,
-   "hasta": 40.8,
+   "hasta": 41.8,
    "oculto": false,
    "tipo": "titulo",
    "nombre": "Título",
    "texto": "26 de diciembre de 1991",
-   "subtitulo": "La URSS deja de existir: quince Estados ocupan su lugar",
+   "subtitulo": "La URSS se disuelve en quince Estados",
    "posicion": "abajo",
    "fundido": 0.4
   }
