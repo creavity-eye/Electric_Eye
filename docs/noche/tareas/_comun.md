@@ -10,3 +10,4 @@
   Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
   Claude-Session: <URL de la sesión actual>
 - Sin push (el coordinador fusiona y sube). Informe final conciso en español: qué hiciste (tabla), imágenes, qué está VERIFICADO y qué NO, hash del commit.
+- Si las capturas de ciudad o combate se cuelgan, el Vite de desarrollo tiene dependencias obsoletas tras reoptimizar: reinícialo con `--force` (qa-catalogo-2 perdió casi una hora por esto).

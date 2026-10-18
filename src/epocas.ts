@@ -851,6 +851,22 @@ export const pintarEpocas = (ctx: CanvasRenderingContext2D, w: number, h: number
       const texto = g.nombres.length <= 3 ? g.nombres.join(', ') : `${g.nombres.slice(0, 2).join(', ')} y ${g.nombres.length - 2} más`;
       if (!filas.has(texto)) filas.set(texto, {color, op: g.op});
     }
+    // Dos entradas del mismo color que dicen lo mismo («Rusia» y «Ocupado por Rusia», del país y de su frente) se funden
+    // en una: «Rusia y territorio ocupado». Si una contiene a la otra, queda la más corta.
+    const lista = [...filas.entries()];
+    for (const [a, va] of lista) {
+      for (const [b, vb] of lista) {
+        if (a === b || !filas.has(a) || !filas.has(b) || va.color.toLowerCase() !== vb.color.toLowerCase()) continue;
+        const ocupado = b.match(/^ocupad[oa] por (.+)$/i);
+        if (ocupado && ocupado[1].trim().toLowerCase() === a.trim().toLowerCase()) {
+          filas.delete(a); filas.delete(b);
+          filas.set(`${a} y territorio ocupado`, {color: va.color, op: Math.max(va.op, vb.op)});
+        } else if (b.toLowerCase().includes(a.toLowerCase())) {
+          filas.delete(b);
+          filas.set(a, {color: va.color, op: Math.max(va.op, vb.op)});
+        }
+      }
+    }
   }
   if (!filas.size) return;
   ctx.save();
