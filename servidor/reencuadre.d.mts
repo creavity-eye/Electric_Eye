@@ -5,7 +5,11 @@ type ProyectoMin = {ancho: number; alto: number; duracion?: number; camara: Toma
 type Zona = {arriba: number; abajo: number; derecha: number; izquierda?: number};
 export const ZONA_ESTANDAR: Zona;
 export const anchoRef: (ancho: number, alto: number) => number;
-export const proyectar: (v: {centro: LonLat; zoom: number; rumbo?: number; inclinacion?: number}, en: LonLat) => {x: number; y: number; k: number} | null;
+export const proyectar: (v: {centro: LonLat; zoom: number; rumbo?: number; inclinacion?: number}, en: LonLat, desfase?: number) => {x: number; y: number; k: number} | null;
+export const CENTRO_OPTICO_REEL: number;
+export const esFormatoReel: (ancho: number, alto: number) => boolean;
+export const fraccionCentroOptico: (ancho: number, alto: number) => number;
+export const desfaseOptico: (ancho: number, alto: number) => number;
 export const zonaUtil: (ancho: number, alto: number, zona?: Zona, margen?: number) => [number, number, number, number];
 export const reencuadrar: <K extends Toma>(p: ProyectoMin & {camara: K[]}, ancho: number, alto: number, opciones?: {
   zona?: Zona; inclinacion?: ((k: K) => number) | null; deltaSinFoco?: number; lugarPais?: ((iso: string) => LonLat | null | undefined) | null;

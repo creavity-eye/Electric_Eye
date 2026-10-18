@@ -171,9 +171,9 @@ await caso('rumbo: una órbita que se saldría de ±60° gira al otro lado', () 
   assert.ok(e.notas.some((n) => n.includes('giro invertido')));
 });
 
-await caso('9:16: inclinación 62° por defecto; fuera del atlas no se limita el rumbo ni la inclinación mínima', () => {
+await caso('9:16: inclinación 55° por defecto (§7.9 de REELS-ESPECIFICACION); fuera del atlas no se limita el rumbo ni la inclinación mínima', () => {
   const v = montarPlanos([{tipo: 'establecer', lugar: 'Irak'}], {...ctx, vertical: true, anchoRef: 304});
-  assert.equal(v.kfs[0].inclinacion, 62);
+  assert.equal(v.kfs[0].inclinacion, 55);
   const o = montarPlanos([{tipo: 'establecer', lugar: 'Irak', inclinacion: 40, rumbo: 120}], {...ctx, atlas: false});
   assert.equal(o.kfs[0].inclinacion, 40);
   assert.equal(o.kfs[0].rumbo, 120);
