@@ -27,3 +27,17 @@ Etapa 1 (motor de reels) ya en main (e0eaafa). Falta:
   escenarios 9:16 plano a plano y miniaturas regeneradas.
 - Auditoría: antes de corregir, recorre todo lo anterior con ojo de editor profesional y apunta cada defecto en
   docs/diagnosticos/auditoria-visual-2026-10-18.md (dónde, formato, defecto, gravedad, captura); al final, todos corregidos.
+
+## Exigencia del usuario (18-10, 3 capturas .tmp/usuario-reel-65/66/67.png, Irán 9:16 en el editor)
+«Las convenciones (leyenda) saltan de un lugar a otro, no se quedan fijas. Ponlas en un lugar seguro para TikTok e
+Instagram. Los textos tampoco se adaptan (salen cortados: «EZBOLÁ», «A: CAE ASAD (DIC. 2024)» pisando «MILICIAS EN IRAK»).
+Que no dependa de mí. El reel es una especialidad distinta al horizontal: configuración propia. No lo arruines.»
+→ MODO REEL dedicado (no una adaptación del horizontal):
+- Leyenda FIJA durante todo el vídeo en un hueco reservado de la zona segura (se quita la elección de hueco por plano de
+  la tarea 4K: en vertical la leyenda no se mueve nunca); el mapa se encuadra dejando libre ese hueco.
+- Rejilla vertical fija de 9:16: franja superior (fecha/título), franja central (mapa y rótulos), franja inferior
+  reservada (leyenda + fuente) por encima de la interfaz de TikTok/Instagram/Shorts.
+- Rótulos: siempre enteros dentro de la franja central; si no caben, se parten, encogen hasta un mínimo legible o se
+  convierten en cartela apilada; jamás se solapan entre sí (colisión real con medida del texto).
+- Comprobación automática que falle si cualquier texto sale cortado, se solapa o la leyenda cambia de posición entre planos.
+- Verificar en el EDITOR (vista previa) y en el render, en Irán y los 18 escenarios.
