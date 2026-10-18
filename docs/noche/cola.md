@@ -40,6 +40,7 @@ Orden = prioridad. `qa-catalogo` siempre la última.
 | `reel-camara` | Reglas de cámara del modo reel (§7 de REELS-ESPECIFICACION: sujeto centrado, un movimiento por plano) y revisión de los 18 escenarios 9:16 + miniaturas | ⏳ | | tras la renovación semanal |
 | `reel-maestro` | Fase 1: reel narrativo de 90 s perfecto (cinematografía, tiempos de lectura, plantilla, juez de calidad) | ⏳ | | tras la renovación (equipo de agentes) |
 | `pendientes-3d` | Todo lo pendiente en 3D + barrido de lo que falte | ⏳ | | tras la renovación |
+| `fase2-quick-videos` | Fase 2: repo electric_quick_Videos (opción B) — SOLO cuando todo Electric Eye esté ✅ | ⏳ | | ver docs/fase2/DECISION.md |
 | `qa-catalogo-2` | Repetir la prueba final del catálogo + README con lo nuevo | ✅ | | c4f746f (547 piezas ok, 0 pendientes; escenarios 16:9 y 9:16, plantillas, Brasil, rutas, bases verificados; leyenda sin duplicados) |
 
 
