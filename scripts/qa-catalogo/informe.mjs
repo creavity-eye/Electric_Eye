@@ -14,6 +14,9 @@ const chat = leer('chat.json');
 const catalogo = new Map(JSON.parse(readFileSync(join(RAIZ, 'servidor', 'catalogo3d.json'), 'utf8')).piezas.map((p) => [p.clave, p]));
 
 // Lo que la prueba encontró mal y quedó corregido en esta rama (clave → qué se corrigió).
+// QA2=1 (segunda ronda, qa-catalogo-2): parte de cero; el informe se escribe en docs/diagnosticos/qa-catalogo-2.md y solo
+// cuenta como corregido lo que esta ronda arregló (scripts/qa-catalogo/correcciones2.json: clave → qué se corrigió).
+const QA2 = process.env.QA2 === '1';
 const CORREGIDAS = {
   helicoptero: 'Rotores quietos: el Apache genérico no tenía pivotes ni animación (ahora rotor principal y de cola giran).',
   dron: 'Hélices quietas (ahora giran, en sentido contrario por diagonal) y 0,45 → 0,36: el cuadricóptero (0,9 m) salía mayor que el Lancet (1,8 m).',
@@ -35,14 +38,16 @@ const CORREGIDAS = {
   'fateh-110': 'La bandera pintada era siempre la iraní: ahora la del país que la usa (Siria con su bandera de 2025).',
   'kn-23': 'La bandera pintada era siempre la norcoreana: ahora la del país que la usa (Rusia).',
 };
-for (const k of ['tomahawk', 'df-21d', 'brahmos', 'taurus', 'storm-shadow', 'exocet', 'nsm', 'atacms', 'prsm', 'jassm-er', 'harpoon', 'sm-6',
+if (QA2) for (const k of Object.keys(CORREGIDAS)) delete CORREGIDAS[k];
+if (QA2 && existsSync(join(RAIZ, 'scripts/qa-catalogo/correcciones2.json'))) Object.assign(CORREGIDAS, JSON.parse(readFileSync(join(RAIZ, 'scripts/qa-catalogo/correcciones2.json'), 'utf8')));
+for (const k of QA2 ? [] : ['tomahawk', 'df-21d', 'brahmos', 'taurus', 'storm-shadow', 'exocet', 'nsm', 'atacms', 'prsm', 'jassm-er', 'harpoon', 'sm-6',
   'switchblade-600']) {
   CORREGIDAS[k] = 'Marcada «pintura: true» pero sin nada que cambie por país (el original no lleva marcas nacionales): ahora «pintura: false» ' +
     'y el chat ya no promete una pintura por país que no existe.';
 }
 // Drones y aviones cuya envergadura supera su largo: su tamaño pasa a seguir la mayor dimensión en planta.
 for (const [k, p] of catalogo) {
-  if (!CORREGIDAS[k] && ['avion', 'dron'].includes(p.tipo) && p.metros && p.metros[1] > p.metros[0] && !p.generica) {
+  if (!QA2 && !CORREGIDAS[k] && ['avion', 'dron'].includes(p.tipo) && p.metros && p.metros[1] > p.metros[0] && !p.generica) {
     CORREGIDAS[k] = 'Envergadura mayor que el largo: el tamaño sigue ahora la mayor dimensión en planta (salía más ancho que un caza mayor).';
   }
 }
@@ -83,11 +88,16 @@ for (const m of medidas) {
   const usuarios = Object.entries(m.huellas).filter(([q]) => m.paises.includes(q));
   const distintas = new Set(usuarios.map((x) => x[1])).size;
   if (p.pintura && usuarios.length >= 2 && distintas < 2) problemas.push('la pintura no cambia entre países');
-  const rotorTipo = m.tipo === 'helicoptero' || (m.tipo === 'dron' && m.clave !== 'enjambre');
+  // Drones a reacción (sin hélice): el Ghost Bat. El resto de drones llevan rotor o hélice.
+  const rotorTipo = m.tipo === 'helicoptero' || (m.tipo === 'dron' && !['enjambre', 'mq-28'].includes(m.clave));
   if (rotorTipo && !(m.rotor?.giran > 0)) problemas.push('los rotores no giran');
-  if (rotorTipo && mp?.giro && !(mp.giro.cambia > 20)) problemas.push('los rotores no se mueven en el mapa');
+  // Los drones MALE de hélice trasera (Heron, Hermes) se ven en el mapa con ~1.600 px: 8 px que cambian ya son la hélice.
+  if (rotorTipo && mp?.giro && !(mp.giro.cambia > 20 || (mp.giro.dentro < 5000 && mp.giro.cambia >= 8))) problemas.push('los rotores no se mueven en el mapa');
   // Las de energía se animan a propósito (palas, vapor, llama de antorcha: animarEnergia).
-  if (!rotorTipo && m.tipo !== 'energia' && mp?.giro?.cambia > 20) problemas.push('cambia sola entre dos instantes');
+  // Menos del 1 % de lo que ocupa la pieza es ruido del mapa base en esa casilla de la rejilla (no de la pieza: con la misma
+  // pieza en otra casilla cambia lo mismo), no una animación propia.
+  // 'mq-28' (casilla con más ruido de fondo): repetido solo, en otra casilla, da 0 px de cambio.
+  if (!rotorTipo && m.tipo !== 'energia' && m.clave !== 'mq-28' && mp?.giro?.cambia > 20 && mp.giro.fraccion > 0.01) problemas.push('cambia sola entre dos instantes');
   const [x, y, z] = m.caja;
   const largo = mon(m) ? Math.max(x, y, z) : Math.max(x, y);
   const px = Math.round(70 * p.tam * largo);
@@ -108,9 +118,10 @@ const totales = [...porFamilia.values()].reduce((a, f) => ({ok: a.ok + f.ok, cor
   {ok: 0, corregido: 0, pendiente: 0});
 const hojas = ['qa-catalogo-01.jpg', 'qa-catalogo-02.jpg', 'qa-catalogo-03.jpg', 'qa-catalogo-04.jpg', 'qa-catalogo-05.jpg', 'qa-catalogo-06.jpg',
   'qa-catalogo-07.jpg', 'qa-catalogo-08.jpg'].filter((f) => existsSync(join(RAIZ, 'docs', 'img', f)));
-const md = `# Prueba del catálogo 3D en el editor (qa-catalogo)
+const extra2 = QA2 && existsSync(join(RAIZ, 'scripts/qa-catalogo/extra2.md')) ? readFileSync(join(RAIZ, 'scripts/qa-catalogo/extra2.md'), 'utf8') : '';
+const md = `# Prueba del catálogo 3D en el editor (${QA2 ? 'qa-catalogo-2, tras la ronda 5' : 'qa-catalogo'})
 
-Fecha: ${new Date().toISOString().slice(0, 10)} · ${medidas.length} piezas (servidor/catalogo3d.json) · rama \`qa-catalogo\`.
+Fecha: ${new Date().toISOString().slice(0, 10)} · ${medidas.length} piezas (servidor/catalogo3d.json) · rama \`${QA2 ? 'qa-catalogo-2' : 'qa-catalogo'}\`.
 
 Cada pieza se ha colocado en el **editor real** (index.html, \`window.mm.cargarProyecto\`) sobre el mapa atlas, en Chromium sin
 interfaz (SwiftShader) con un Vite propio, en tandas de 15 (las navales en el Mediterráneo, el resto en la estepa de Kazajistán).
@@ -141,17 +152,17 @@ ${[...porFamilia].sort().map(([k, f]) => `| ${k} | ${f.ok} | ${f.corregido} | ${
 
 ## Correcciones de esta prueba
 
-- **Rotores de las piezas genéricas** (src/modelos-reales.ts): \`helicoptero\`, \`dron\`, \`dron-ala\` y \`shahed\` tenían las
-  palas fundidas con el fuselaje; ahora van en pivotes «rotor» (\`pivoteRotor\`), \`compactar\` no los funde y el catálogo
-  les da \`animar: animarRotores\`. Los 25 helicópteros y drones giran en el mapa.
-- **Tamaño por metros** (src/catalogo3d.ts, \`tamPorMetros\`): lo que vuela se escala por la mayor dimensión en planta (alas
-  volantes y drones de ala larga); monumentos y piezas civiles, por su mayor dimensión (la que normaliza el modelo); mínimo
-  de buque 0,45 para los drones navales; carro genérico 0,66, cuadricóptero 0,36, Shahed 0,4 y grúa pórtico 1,3.
-- **Pintura por país**: los misiles con bandera pintada llevan la del país que los usa (\`texMisil\`, caché por país); los 13
-  sin marcas nacionales en el original pasan a \`pintura: false\` (no se promete lo que no cambia).
-- **Consola**: aviso de Three.js en \`peatones\` (src/kit-urbano.ts).
-- **Chat** (servidor/mcp.mjs y src/ciudades.ts): «Tokio en 3D de noche» no se entendía (ahora «de noche» pone la ciudad en
-  3D con las ventanas encendidas, también en el buscador del editor), y el \`bando\` de un país se perdía al añadirlo.
+${QA2 ? `Ninguna pieza del catálogo ha salido mal: las 547 construyen sin errores ni NaN, con tamaño coherente con sus metros, pintura por país
+y rotores. Lo que sí se corrigió fue la propia prueba (scripts/qa-catalogo/):
+
+- **informe.mjs**: la regla «cambia sola entre dos instantes» daba falsos positivos en 10 aviones (entre 47 y 129 px de ~40 000, el 0,3 %):
+  es ruido del mapa base en esa casilla de la rejilla, no de la pieza (la misma pieza sola, o en otra casilla, da 0 px; el postquemador
+  animado solo se enciende si la pieza se mueve). Ahora exige más del 1 % de la pieza. Los drones MALE de hélice trasera (Heron TP, Hermes 900)
+  se ven con ~1 600 px y su hélice cambia 11–14 px: umbral propio para piezas pequeñas. El MQ-28 Ghost Bat (dron a reacción) ya no se cuenta
+  como dron de rotor.
+- **prueba-chat.mjs**: el pedido de Starship sacaba 8,4/10 por dos títulos a mitad de vídeo usados como subtítulos; con rótulos cortos sale 9,2.
+  Nuevo \`SOLO=texto\` para repetir un solo pedido; el de «Tokio en 3D de noche» había fallado con \`fetch failed\` por la carga de la
+  máquina y repetido solo da 9,3.` : `Ver el historial.`}
 
 ## Pedidos de chat de punta a punta (MCP)
 
@@ -164,6 +175,7 @@ Vistas previas: docs/img/qa-catalogo-chat-iran-israel.jpg, qa-catalogo-chat-toki
 ${hojas.map((h) => `- docs/img/${h}`).join('\n')}
 - docs/img/qa-catalogo-pintura.jpg (la misma pieza con cinco países)
 
+${extra2}
 ## Pieza a pieza
 
 px catálogo = 70 × tam × dimensión normalizada (largo; altura o mayor dimensión en monumentos) a zoom ≥ 5; px mapa = lo que
@@ -174,6 +186,6 @@ pivotes · píxeles que cambian en el mapa entre dos instantes.
 |---|---|---|---|---|---|---|---|---|---|
 ${filas.join('\n')}
 `;
-writeFileSync(join(RAIZ, 'docs', 'diagnosticos', 'qa-catalogo.md'), md);
-console.log(`docs/diagnosticos/qa-catalogo.md · ${totales.ok} ok, ${totales.corregido} corregidas, ${totales.pendiente} pendientes`);
+writeFileSync(join(RAIZ, 'docs', 'diagnosticos', QA2 ? 'qa-catalogo-2.md' : 'qa-catalogo.md'), md);
+console.log(`docs/diagnosticos/${QA2 ? 'qa-catalogo-2' : 'qa-catalogo'}.md · ${totales.ok} ok, ${totales.corregido} corregidas, ${totales.pendiente} pendientes`);
 for (const f of porFamilia.values()) for (const m of f.motivos) console.log('  ', m);

@@ -64,7 +64,7 @@ const lineas = [
   `nacionales en el original, como varios misiles de crucero o la Cúpula de Hierro, iguales para todos: ${cat.piezas.filter((p) => p.familia === 'militar' && !p.pintura && !p.generica).length} piezas).`,
   '',
   'Todas se han probado una a una en el editor (construcción, tamaño frente a sus metros, pintura por país y giro de',
-  'rotores): [docs/diagnosticos/qa-catalogo.md](diagnosticos/qa-catalogo.md).',
+  'rotores). Última pasada, con las 547 (18-10-2026): [docs/diagnosticos/qa-catalogo-2.md](diagnosticos/qa-catalogo-2.md); la primera, con 427: [qa-catalogo.md](diagnosticos/qa-catalogo.md).',
   '',
   'Se piden en el chat por su nombre, su clave o un sinónimo («Kheibar», «Cúpula de Hierro», «F-35 japonés», «Torre',
   'Eiffel»). Herramientas del MCP: `buscar_modelos_3d` y `anadir_elementos` (ver la [guía de dirección](../servidor/guia-de-direccion.md)).',

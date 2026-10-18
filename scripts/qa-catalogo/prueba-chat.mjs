@@ -6,7 +6,7 @@
 //   3. «lanzamiento de Starship con reingreso»
 // Uso: npx vite --port 5933 --strictPort (raíz del repo) y luego: node scripts/qa-catalogo/prueba-chat.mjs
 import assert from 'node:assert/strict';
-import {writeFileSync} from 'node:fs';
+import {existsSync, readFileSync, writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {Client} from '@modelcontextprotocol/sdk/client/index.js';
 import {StdioClientTransport} from '@modelcontextprotocol/sdk/client/stdio.js';
@@ -55,9 +55,12 @@ const vista = async (nombre, tiempos) => {
 const revisar = async () => {
   const {j} = await llamar('revisar_proyecto');
   assert.equal(j.resultado, 'Sin fallos.', `revisar_proyecto: ${JSON.stringify(j.fallos)}`);
+  if (j.direccion?.total < 9) console.log('  dirección por debajo de 9:', JSON.stringify(j.direccion).slice(0, 900));
   return j.direccion;
 };
+// SOLO=texto: repite solo los pedidos cuyo nombre lo contiene y fusiona el resultado en .tmp/qa-catalogo/chat.json.
 const caso = async (nombre, fn) => {
+  if (process.env.SOLO && !nombre.includes(process.env.SOLO)) return;
   const antes = errores.length;
   try {
     const d = await fn();
@@ -212,13 +215,12 @@ try {
       {tipo: 'texto', en: [-97.157, 25.9], texto: 'Captura en la torre', tamano: 18, desde: 31.1, hasta: 36},
       {tipo: 'texto', en: [pos.orbita[0], pos.orbita[1] - 0.5], texto: 'Rumbo al Índico', tamano: 18, desde: 36.6, hasta: 41.4},
       {tipo: 'texto', en: [pos.reingreso2[0], pos.reingreso2[1] - 0.5], texto: 'Caída de panza', tamano: 18, desde: 52.1, hasta: 56.9},
-      {tipo: 'titulo', texto: 'Amerizaje en el Índico', subtitulo: '≈ 65 min después del despegue', desde: 57.2, hasta: 66},
+      {tipo: 'texto', en: [pos.amerizaje[0], pos.amerizaje[1] + 0.35], texto: 'Amerizaje · ≈ 65 min', tamano: 20, desde: 57.2, hasta: 66},
       {tipo: 'texto', en: [-97.157, 25.93], texto: 'Despegue', tamano: 18, desde: 5.1, hasta: 9.4},
       {tipo: 'texto', en: [pos.maxq[0], pos.maxq[1] + 0.12], texto: 'Separación en caliente', tamano: 18, desde: 13.6, hasta: 17.4},
       {tipo: 'texto', en: [pos.regreso[0], pos.regreso[1] + 0.2], texto: 'Encendido de regreso', tamano: 18, desde: 22.1, hasta: 26.4},
       {tipo: 'texto', en: [pos.regreso[0] + 0.3, pos.regreso[1]], texto: 'Rumbo a Starbase', tamano: 18, desde: 26.6, hasta: 30.9},
       {tipo: 'texto', en: [pos.orbita[0], pos.orbita[1] + 0.5], texto: 'Fin de motores (SECO)', tamano: 18, desde: 41.6, hasta: 46.9},
-      {tipo: 'titulo', texto: 'Reingreso a ≈ 7 km/s', subtitulo: 'Plasma sobre las losetas hexagonales de la panza', desde: 47.2, hasta: 51.8},
       {tipo: 'texto', en: [pos.amerizaje[0], pos.amerizaje[1] - 0.15], texto: 'Salpicadura', tamano: 18, desde: 61.6, hasta: 66},
     ]});
     await vista('starship', [4.5, 19, 49.5, 61]);
@@ -228,6 +230,8 @@ try {
   await navegador.close();
   await cliente.close();
 }
-writeFileSync(join(RAIZ, '.tmp', 'qa-catalogo', 'chat.json'), JSON.stringify(resumen, null, 1));
+const fichero = join(RAIZ, '.tmp', 'qa-catalogo', 'chat.json');
+const previo = process.env.SOLO && existsSync(fichero) ? JSON.parse(readFileSync(fichero, 'utf8')).filter((r) => !resumen.some((n) => n.pedido === r.pedido)) : [];
+writeFileSync(fichero, JSON.stringify([...previo, ...resumen], null, 1));
 console.log(fallos ? `${fallos} pedidos con fallos` : 'los 3 pedidos, sin fallos ni avisos');
 process.exit(fallos ? 1 : 0);

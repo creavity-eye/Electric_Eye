@@ -25,14 +25,33 @@ antiguo. Exporta MP4 (16:9 o Reel 9:16) y PNG.
 **Se dirige desde su chat.** Abres Electric Eye, escribes la pieza y Claude la construye delante de ti, la revisa con
 vistas previas, la exporta en segundo plano y pasa un control de calidad al vídeo.
 
+## Novedades (18-10-2026)
+
+- **Segunda prueba completa, tras la ronda 5**: las **547 piezas** del catálogo (80 monumentos nuevos incluidos) colocadas de
+  nuevo una a una en el editor (0 errores de consola, 0 NaN, tamaños coherentes con sus metros, pintura por país y rotores),
+  más los cinco escenarios nuevos en 16:9 y 9:16, Brasil sin caras planas, rutas, cables, ductos, estrechos y bases, el frente
+  de Ucrania, el combate urbano, Florencia y París de noche y los pedidos de chat de punta a punta
+  ([informe pieza a pieza](docs/diagnosticos/qa-catalogo-2.md)).
+
+<table>
+<tr>
+<td width="50%"><img src="docs/img/qa-catalogo-2-extremos.jpg" alt="Brasil sin caras planas, rutas, cables, ductos, estrechos, bases y frente de Ucrania"></td>
+<td width="50%"><img src="docs/img/qa-catalogo-2-escenarios-ormuz-flota.jpg" alt="Escenario de Ormuz en 16:9 y 9:16"></td>
+</tr>
+<tr>
+<td align="center"><sub>Brasil (zoom 2, inclinación 58°), rutas, bases y frente: sin avisos ni errores de consola</sub></td>
+<td align="center"><sub>Escenarios nuevos en 16:9 y 9:16 con el motor del render</sub></td>
+</tr>
+</table>
+
 ## Novedades (17-10-2026)
 
-- **Catálogo 3D de 427 piezas**: helicópteros, drones y defensas antiaéreas con rotores que giran; armadas, fuerzas
+- **Catálogo 3D de 547 piezas**: helicópteros, drones y defensas antiaéreas con rotores que giran; armadas, fuerzas
   terrestres y misiles de cada país (Arleigh Burke Flight III, Ford, Juan Carlos I, K9, VT-4, CV90, silos y TEL…), con
   la pintura de quien los usa ([Arsenal por país](#arsenal-por-país) · [cuadro completo](docs/CATALOGO-3D.md)).
 - **Ciudad 3D con edificios de verdad**: sombras del sol real, fachadas con ventanas, tejados con forma, hora dorada y
   noche; y **vida de calle**: tráfico, peatones, suelo, agua y árboles ([Ciudades](#ciudades)).
-- **Prueba de todo el catálogo en el editor**: las 427 piezas colocadas una a una sobre el mapa (construcción, tamaño
+- **Prueba de todo el catálogo en el editor**: las piezas colocadas una a una (427 en la primera pasada; 547 en la segunda) sobre el mapa (construcción, tamaño
   frente a sus metros, pintura por país y giro de rotores) y tres pedidos de chat de punta a punta sin avisos
   ([informe](docs/diagnosticos/qa-catalogo.md)).
 
@@ -201,7 +220,7 @@ fotograma.
 
 <p align="center"><img src="docs/img/catalogo-3d-giro.gif" alt="Giro de piezas del catálogo 3D: F-35, Kheibar Shekan, Merkava, Fujian, Su-57 y Torre Eiffel" width="100%"></p>
 
-**427 piezas 3D** en un solo catálogo (`src/catalogo3d.ts`), el mismo para el editor, el render y el chat: aviones,
+**547 piezas 3D** en un solo catálogo (`src/catalogo3d.ts`), el mismo para el editor, el render y el chat: aviones,
 helicópteros, drones, blindados, buques, submarinos, misiles, lanzadores y defensas antiaéreas de cada país, monumentos en su posición real,
 energía, transporte, ciudad y un kit urbano completo. Todas se construyen en el navegador a partir de las medidas
 públicas de cada clase, y las militares llevan la pintura del país que las usa: camuflaje, escarapelas y bandera. El
@@ -210,17 +229,17 @@ cuadro completo, con país de origen, usuarios y medidas reales de cada pieza, e
 
 | Familia | Piezas | | Familia | Piezas |
 |---|---:|---|---|---:|
-| Aviones | 28 | | Monumentos | 60 |
-| Helicópteros y drones | 21 | | Kit urbano | 49 |
-| Blindados y carros | 51 | | Energía e infraestructura | 16 |
-| Buques y submarinos | 55 | | Transporte y mercantes | 17 |
+| Aviones | 32 | | Monumentos | 140 |
+| Helicópteros y drones | 24 | | Kit urbano | 49 |
+| Blindados y carros | 68 | | Energía e infraestructura | 16 |
+| Buques y submarinos | 69 | | Transporte y mercantes | 17 |
 | Misiles y lanzadores | 73 | | Ciudad, tecnología y espacio | 23 |
-| Defensa antiaérea | 22 | | Genéricas (color del bando) | 12 |
-| | | | **Total** | **427** |
+| Defensa antiaérea | 24 | | Genéricas (color del bando) | 12 |
+| | | | **Total** | **547** |
 
 Todas se han probado una a una en el editor real: que se construyan sin errores, que su tamaño en el mapa siga a sus
 metros, que la pintura cambie con el país y que los rotores giren
-([informe de la prueba](docs/diagnosticos/qa-catalogo.md)):
+([primera prueba](docs/diagnosticos/qa-catalogo.md) · [segunda, con las 547](docs/diagnosticos/qa-catalogo-2.md)):
 
 <table>
 <tr>

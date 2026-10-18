@@ -3,6 +3,19 @@
 Electric Eye se actualiza solo (el icono hace `git pull` al abrirse). Aquí está lo que ha ido cambiando, de lo más
 reciente a lo más antiguo.
 
+## 2026-10-18 · Segunda prueba completa del catálogo y de lo fusionado el 17-10 (qa-catalogo-2)
+
+- **547 piezas probadas una a una en el editor** (80 monumentos nuevos, arsenal por país, huecos del arsenal, niveles de detalle): 0 errores de
+  consola, 0 NaN, tamaño coherente con sus metros, pintura por país y rotores. Informe pieza a pieza en `docs/diagnosticos/qa-catalogo-2.md`;
+  hojas de contacto `docs/img/qa-catalogo-01..10.jpg`.
+- **De punta a punta**: las 5 plantillas del chat y 3 pedidos (Irán–Israel con Shahed, Kheibar y Cúpula de Hierro; Tokio en 3D de noche; Starship con
+  reingreso y cámara de seguimiento) sin avisos y con dirección ≥ 9; los escenarios de Taiwán, Ormuz, frente de Ucrania, Corea y mar de China en 16:9 y
+  9:16 (0 avisos, 0 errores); Brasil a zoom 2 e inclinación 58° sin caras planas; rutas, cables, ductos, estrechos y bases; Florencia y París de noche; combate urbano.
+- **La prueba se afinó**, no el producto: falsos positivos de «cambia sola» (ruido del mapa base, drones de hélice pequeña, MQ-28 a reacción) y un pedido
+  de Starship con títulos a mitad de vídeo (8,4 → 9,2). Nuevos `scripts/qa-catalogo/escenarios.mjs` y `extremos.mjs`.
+- README y `docs/CATALOGO-3D.md` con la cifra real (547) y las imágenes nuevas.
+- Sin verificar aquí por falta de GPU: Florencia con relieve 3D y la óptica del banco de la ciudad (más de 15 min por fotograma).
+
 ## 2026-10-17 · El frente de Ucrania vuelve (decisión del usuario) y búsqueda de fuente libre
 
 Decisión del usuario: «usa esa información de todas maneras; eso debe estar en alguna parte, no buscaste bien».
