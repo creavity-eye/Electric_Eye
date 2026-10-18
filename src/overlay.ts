@@ -1000,7 +1000,7 @@ const pintarTituloReel = (
     if (a > anchoMax) ctx.font = `500 ${Math.max(36, tamSub * anchoMax / a) * s}px ${SANS}`;
     ctx.fillText(e.subtitulo, w / 2, y + pad * 0.6 + lineas.length * inter + 4 * s);
   }
-  if (op > 0.3) anotarTexto({tipo: 'titulo', texto: e.texto, caja: [x, y, x + anchoCaja, y + altoCaja], px: tam});
+  if (op > 0.3) anotarTexto({tipo: 'titulo', texto: e.texto, caja: [x, y, x + anchoCaja, y + altoCaja], px: tam}, w);
   ctx.restore();
 };
 
@@ -1036,7 +1036,7 @@ const pintarFuenteReel = (ctx: CanvasRenderingContext2D, w: number, fuente: stri
   ctx.fillStyle = 'rgba(255,255,255,0.88)';
   ctx.textBaseline = 'top';
   lineas.forEach((l, i) => ctx.fillText(l, x + padX, y + 3 * s + i * inter + 2 * s));
-  anotarTexto({tipo: 'fuente', texto: fuente, caja: [x, y, x + ancho, y + alto], px: LETRA_REEL.fuente});
+  anotarTexto({tipo: 'fuente', texto: fuente, caja: [x, y, x + ancho, y + alto], px: LETRA_REEL.fuente}, w);
   ctx.restore();
 };
 

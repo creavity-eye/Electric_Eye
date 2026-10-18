@@ -808,7 +808,7 @@ export const pintarEpocas = (ctx: CanvasRenderingContext2D, w: number, h: number
       const px = reel ? (izq ? 120 * sR : 960 * sR - ancho) : izq ? 44 * u : w - (vertical ? margen.derecha : 44) * u - ancho;
       const py = reel ? (arriba ? 290 * sR : 1050 * sR - alto)
         : arriba ? (vertical ? margen.arriba : 44) * u : h - (vertical ? margen.abajo : 120) * u - alto;
-      if (reel && x.op > 0.5) anotarTexto({tipo: 'fecha', texto: x.texto, caja: [px, py, px + ancho, py + alto], px: 40});
+      if (reel && x.op > 0.5) anotarTexto({tipo: 'fecha', texto: x.texto, caja: [px, py, px + ancho, py + alto], px: 40}, w);
       // La placa sale con el primer texto y solo se funde al entrar o salir; el número se cruza encima.
       const opPlaca = Math.min(1, pedidos.filter((q) => q.posicion === x.posicion).reduce((a, q) => a + q.op, 0));
       ctx.globalAlpha = opPlaca * 0.94;
