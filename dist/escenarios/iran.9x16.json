@@ -228,7 +228,7 @@
   {
    "id": "e00a4",
    "desde": 0.4,
-   "hasta": 4,
+   "hasta": 4.6,
    "oculto": false,
    "tipo": "titulo",
    "nombre": "Título",
@@ -239,7 +239,7 @@
   },
   {
    "id": "e00a5",
-   "desde": 4.2,
+   "desde": 4,
    "hasta": 6,
    "oculto": false,
    "tipo": "fecha",
@@ -400,7 +400,7 @@
   {
    "id": "e00ah",
    "desde": 7.2,
-   "hasta": 13,
+   "hasta": 11.6,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Hezbolá",
@@ -437,7 +437,7 @@
   {
    "id": "e00aj",
    "desde": 7.8,
-   "hasta": 13,
+   "hasta": 12.2,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Milicias en Irak",
@@ -540,7 +540,7 @@
   {
    "id": "e00an",
    "desde": 13.6,
-   "hasta": 19,
+   "hasta": 18,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Ormuz",
@@ -559,7 +559,7 @@
   {
    "id": "e00ao",
    "desde": 14.6,
-   "hasta": 18.6,
+   "hasta": 19.2,
    "oculto": false,
    "tipo": "cifra",
    "nombre": "del petróleo mundial (EIA)",
@@ -627,13 +627,13 @@
   {
    "id": "e00as",
    "desde": 19.8,
-   "hasta": 25,
+   "hasta": 24.2,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Natanz",
    "en": [
-    52.6,
-    33.95
+    52.24,
+    33.82
    ],
    "texto": "Natanz",
    "tamano": 12,
@@ -646,7 +646,7 @@
   {
    "id": "e00at",
    "desde": 20.2,
-   "hasta": 25,
+   "hasta": 24.6,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Fordo",
@@ -670,8 +670,8 @@
    "tipo": "texto",
    "nombre": "Isfahán",
    "en": [
-    52.7,
-    32.4
+    50.34,
+    33.4
    ],
    "texto": "Isfahán",
    "tamano": 12,
@@ -909,7 +909,7 @@
   {
    "id": "e00b5",
    "desde": 31.6,
-   "hasta": 37,
+   "hasta": 36,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Al Udeid",
@@ -947,7 +947,7 @@
   {
    "id": "e00b7",
    "desde": 38.4,
-   "hasta": 42.6,
+   "hasta": 43.3,
    "oculto": false,
    "tipo": "titulo",
    "nombre": "Título",

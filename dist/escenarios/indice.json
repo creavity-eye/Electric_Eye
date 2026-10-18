@@ -24,7 +24,7 @@
   "titulo": "URSS contra EE. UU.",
   "subtitulo": "Cuarenta años de pulso, 1947–1991",
   "tesis": "Durante cuarenta años dos superpotencias se enfrentaron en todos los continentes sin llegar nunca a una guerra abierta entre ellas.",
-  "duracion": 42,
+  "duracion": 44,
   "miniatura": {
    "h": "escenarios/mini/urss-vs-eeuu-h.jpg",
    "v": "escenarios/mini/urss-vs-eeuu-v.jpg"
@@ -119,7 +119,7 @@
   "titulo": "1914",
   "subtitulo": "La guerra que nadie supo parar",
   "tesis": "Un asesinato en Sarajevo activó dos bloques de alianzas y en cuatro meses Europa quedó partida por una línea de trincheras desde el mar del Norte hasta Suiza.",
-  "duracion": 41,
+  "duracion": 42,
   "miniatura": {
    "h": "escenarios/mini/primera-guerra-mundial-h.jpg",
    "v": "escenarios/mini/primera-guerra-mundial-v.jpg"
@@ -138,7 +138,7 @@
   "titulo": "1939–1945",
   "subtitulo": "La guerra que se decidió en el Este",
   "tesis": "La Segunda Guerra Mundial en Europa se decidió en el frente oriental y terminó con dos ejércitos encontrándose en el corazón de Alemania.",
-  "duracion": 42,
+  "duracion": 44,
   "miniatura": {
    "h": "escenarios/mini/segunda-guerra-mundial-h.jpg",
    "v": "escenarios/mini/segunda-guerra-mundial-v.jpg"
@@ -214,7 +214,7 @@
   "titulo": "La Guerra Fría, 1991",
   "subtitulo": "El año en que terminó",
   "tesis": "Entre la caída del Muro (1989) y la disolución de la URSS (1991), el orden de la Guerra Fría se deshizo en poco más de dos años y sin una guerra entre bloques.",
-  "duracion": 36,
+  "duracion": 37,
   "miniatura": {
    "h": "escenarios/mini/guerra-fria-1991-h.jpg",
    "v": "escenarios/mini/guerra-fria-1991-v.jpg"
@@ -233,7 +233,7 @@
   "titulo": "La Unión Soviética, 1991",
   "subtitulo": "Quince repúblicas, un último año",
   "tesis": "En 1991 las quince repúblicas de la URSS se separaron una a una: en diciembre, tres acuerdos firmados en dos semanas pusieron fin al Estado soviético.",
-  "duracion": 42,
+  "duracion": 43,
   "miniatura": {
    "h": "escenarios/mini/urss-1991-h.jpg",
    "v": "escenarios/mini/urss-1991-v.jpg"
@@ -271,7 +271,7 @@
   "titulo": "Ormuz",
   "subtitulo": "La flota, los drones y el paso del petróleo",
   "tesis": "Por el estrecho de Ormuz pasa en torno a una quinta parte del petróleo que consume el mundo, y Irán lo vigila con lanchas, drones y misiles frente a las flotas de EE. UU.",
-  "duracion": 41,
+  "duracion": 42,
   "miniatura": {
    "h": "escenarios/mini/ormuz-flota-h.jpg",
    "v": "escenarios/mini/ormuz-flota-v.jpg"
@@ -290,7 +290,7 @@
   "titulo": "El frente de Ucrania",
   "subtitulo": "Carros, artillería y drones en el Donbás",
   "tesis": "En el Donbás, a octubre de 2026, el frente se sostiene con carros y artillería occidentales de un lado, y con carros rusos, lanzacohetes y drones merodeadores del otro.",
-  "duracion": 35,
+  "duracion": 36,
   "miniatura": {
    "h": "escenarios/mini/frente-ucrania-h.jpg",
    "v": "escenarios/mini/frente-ucrania-v.jpg"
@@ -309,7 +309,7 @@
   "titulo": "Corea",
   "subtitulo": "Misiles al norte, carros y artillería al sur",
   "tesis": "A unos 40 km de la frontera está Seúl: el Norte la amenaza con misiles balísticos y el Sur responde con carros, artillería y defensa antiaérea propios.",
-  "duracion": 35,
+  "duracion": 36,
   "miniatura": {
    "h": "escenarios/mini/corea-fuego-h.jpg",
    "v": "escenarios/mini/corea-fuego-v.jpg"
@@ -328,7 +328,7 @@
   "titulo": "Mar de China Meridional",
   "subtitulo": "Arrecifes, bases y buques en disputa",
   "tesis": "En el mar de China Meridional, China, Filipinas y Vietnam se disputan arrecifes y bancos a cientos de kilómetros de sus costas, con buques, aviones y misiles de cada bando alrededor.",
-  "duracion": 35,
+  "duracion": 36,
   "miniatura": {
    "h": "escenarios/mini/mar-china-meridional-h.jpg",
    "v": "escenarios/mini/mar-china-meridional-v.jpg"

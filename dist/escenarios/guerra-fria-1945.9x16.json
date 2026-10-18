@@ -226,7 +226,7 @@
   {
    "id": "e00e7",
    "desde": 0.4,
-   "hasta": 4,
+   "hasta": 4.6,
    "oculto": false,
    "tipo": "titulo",
    "nombre": "Título",
@@ -1319,7 +1319,7 @@
   {
    "id": "e00f2",
    "desde": 24.4,
-   "hasta": 29,
+   "hasta": 28.8,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Yalta · feb. 1945",
@@ -1336,7 +1336,7 @@
   {
    "id": "e00f3",
    "desde": 24.4,
-   "hasta": 29,
+   "hasta": 28.8,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Yalta · feb. 1945",
@@ -1527,7 +1527,7 @@
   {
    "id": "e00fd",
    "desde": 37,
-   "hasta": 41.5,
+   "hasta": 41.4,
    "oculto": false,
    "tipo": "texto",
    "nombre": "«De Stettin a Trieste»",
