@@ -290,10 +290,24 @@ nuevo, con 15–45° de cambio de rumbo y ±0,5–1,5 de zoom.
   - `seguir_ruta`: acompaña la punta de una ruta o un móvil; misma `desde` y duración que su `trazo`.
   Orden típico de 15–25 s: establecer (país) → corte → orbita o deriva (región) → corte → acercar (táctico) → corte →
   alejar (contexto).
+- **Planos de cine con nombre** (`planos_de_camara`, mismo campo `tipo`; `servidor/planos-cine.mjs`). Cada uno hace UN
+  movimiento con curva ease-in-out (`suave`) y velocidad dentro de los límites del reel (zoom ≤ 1,5×/s, paneo ≤ 270 px/s
+  de 1080, giro ≤ 8°/s); en el editor, el desplegable «Plano de cine» del inspector de la toma rehace su plano:
+  - `plano_general`: sitúa el lugar entero; acercamiento lento.
+  - `plano_medio`: +1 nivel; travelling lateral (`direccion`, `velocidad` en px/s de 1080).
+  - `detalle`: +2 niveles (una base, un estrecho); acercamiento lento.
+  - `cenital`: en planta (0°, la única excepción al mínimo de 50° del atlas); acercamiento o giro (`movimiento: "giro"`).
+  - `orbita`: en el reel, giro puro alrededor del sujeto (4°/s por defecto); en 16:9 sigue siendo la órbita de arriba.
+  - `zoom_in` / `zoom_out`: acercamiento o alejamiento marcado (`zoom_final` o `factor`; ×1,5 por segundo como mucho).
+  - `rack_focus`: cámara quieta y cambio de foco: la franja nítida de la lente pasa de `foco_inicio` (por defecto
+    `fondo`) a `foco_final` (`sujeto`) entre el 25 y el 75 % del plano, con `apertura` 2,2 (1–4). Las tomas guardan
+    `foco` (fracción del alto) y `apertura`.
+  Todos aceptan `sujeto` (lugares o [lon, lat]): el plano se centra en ellos y los encuadra al ~70 % del ancho útil.
 - **Tres escalas de plano**: país (zoom 4–5,5), región (5,5–6,5) y táctico (6,5–8). Alterna entre ellas en los
   cortes.
 - **Inclinación**: 58° por defecto (la referencia va a 55° o 60°), fija dentro del plano; **nunca por debajo de 50° en
-  el atlas** (se ve como un mapa plano) ni por encima de 68° (asoma el horizonte). En 9:16, 60–65° (62° por defecto).
+  el atlas** (se ve como un mapa plano) ni por encima de 68° (asoma el horizonte). En un reel 9:16, 50–55° (55° por
+  defecto; §7.9 de docs/REELS-ESPECIFICACION.md: más inclinado deforma los rótulos de la franja central).
 - **Rumbo** entre −60° y 60°: con más, la luz del relieve llega de abajo y las montañas se leen al revés.
 - **Avisos**: las herramientas avisan si dentro de un plano el zoom pasa de 0,12 niveles/s, el giro de 1,5°/s, el
   desplazamiento de 0,07 anchos/s o la inclinación cambia; si un plano dura más de 8 s; o si un corte casi no cambia el
@@ -360,9 +374,15 @@ usan sin más (el crédito va solo); con BY-SA, NC o ND la herramienta avisa y n
 - **16:9 (horizontal)** para YouTube y vídeo largo. **9:16 (Reel)** para Instagram, TikTok y Shorts.
 - Para tener las dos versiones: dirige primero una, guárdala (`guardar_proyecto`), pásala con `cambiar_formato`,
   revisa con `vista_previa`, retoca y exporta otra vez.
-- En 9:16 el encuadre es estrecho: zoom unos 0,8 más lejos que en horizontal e inclinación 60–65° (`cambiar_formato`
-  hace las dos cosas en el atlas), la acción en el tercio central, hileras en columna o diagonal y títulos de 2–4
-  palabras.
+- En 9:16 el encuadre es estrecho: zoom unos 0,8 más lejos que en horizontal e inclinación 50–55° (`cambiar_formato`
+  hace las dos cosas en el atlas), hileras en columna o diagonal y títulos de 2–4 palabras.
+- **Cámara del reel** (docs/REELS-ESPECIFICACION.md §7; `servidor/planos-cine.mjs`, la usan `cambiar_formato`,
+  `planos_de_camara`, el editor y la galería): el centro de cada toma (el sujeto) se pinta en **y = 760 de 1920**, el
+  centro de la franja del mapa (desplazamiento de lente; la profundidad de campo enfoca ahí); lo que estrena cada plano
+  va centrado en x 540 ± 60, y 760 ± 80 y dentro de la franja (y 470–1050, 85 % del ancho útil como mucho); planos de
+  2,5–4 s (los más largos se parten con un corte que gira ±20°); **un solo movimiento por plano** (zoom, paneo, giro o
+  foco) con ease-in-out; zoom ≤ 1,5×/s y paneo ≤ 270 px/s en el pico; título y movimiento antes de 2 s (gancho).
+  `revisar_proyecto` avisa de cada regla que no se cumpla.
 - Zona segura en 9:16: el proyecto lleva `zonaSegura` (`cambiar_formato({zonaSegura})`; el editor tiene el desplegable «Zona
   segura»). Cifras sobre 1080×1920 y sus fuentes (todas con `verificado:false`; la definición está en `ZONAS_SEGURAS`,
   `src/formatos.ts`, consultada el 17-10-2026):

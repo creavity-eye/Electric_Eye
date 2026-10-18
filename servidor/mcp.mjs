@@ -10,7 +10,8 @@ import {tmpdir} from 'node:os';
 import {McpServer} from '@modelcontextprotocol/sdk/server/mcp.js';
 import {StdioServerTransport} from '@modelcontextprotocol/sdk/server/stdio.js';
 import {z} from 'zod';
-import {fueraDeZona, reencuadrar} from './reencuadre.mjs';
+import {desfaseOptico, esFormatoReel, fueraDeZona, reencuadrar} from './reencuadre.mjs';
+import {adaptarCamaraReel, avisosReel, PLANOS_CINE, REEL, TIPOS_CINE} from './planos-cine.mjs';
 import {carpetaRevision, iniciarPuente, puenteActivo, PUERTO, PUERTO_WEB} from './puente.mjs';
 import {avisoPais, buscarModelos, exigirModelo, fichaCorta, parecidasA, PIEZAS, resolverModelo, resolverPaisCatalogo, resumenCatalogo} from './catalogo3d.mjs';
 import {anchoFichaPx, avisosCamara, BANDOS, CAMARA, colorDe, ESCALA_FICHA_GRANDE, hileraDeFichas, ICONOS_EMBLEMA, montarPlanos,
@@ -1073,13 +1074,30 @@ servidor.registerTool('cambiar_formato', {
   // En vertical el encuadre estrecho pide más inclinación (60–65°): el horizonte del mapa arriba da profundidad.
   const inclinacion = adaptarCamara && antesVertical !== ahoraVertical && p.estilo === 'atlas' ? (ahoraVertical ? 4 : -4) : 0;
   let planosConFoco = 0;
-  if ((delta || inclinacion) && (p.camara ?? []).length) {
+  let notasReel = [];
+  const reel = esFormatoReel(ancho, alto);
+  if ((delta || inclinacion || (reel && adaptarCamara)) && (p.camara ?? []).length) {
+    // Reel: inclinación entre 50 y 55° (§7.9 de docs/REELS-ESPECIFICACION.md); los demás verticales, 60–65°.
     const r = reencuadrar(p, ancho, alto, {zona: zonaSeguraDeId(zonaSegura ?? p.zonaSegura), deltaSinFoco: delta, lugarPais: puntoPais,
-      inclinacion: (k) => !inclinacion ? k.inclinacion : ahoraVertical ? Math.min(65, Math.max(60, k.inclinacion + 4)) : Math.min(60, Math.max(52, k.inclinacion - 4))});
-    const porId = new Map(r.camara.map((k) => [k.id, k]));
-    for (const k of p.camara) {
-      const n = porId.get(k.id);
-      if (n) Object.assign(k, {centro: n.centro, zoom: n.zoom, inclinacion: n.inclinacion});
+      inclinacion: (k) => reel && p.estilo === 'atlas' ? Math.min(REEL.inclinacionMax, Math.max(REEL.inclinacionMinAtlas, k.inclinacion))
+        : !inclinacion ? k.inclinacion : ahoraVertical ? Math.min(65, Math.max(60, k.inclinacion + 4)) : Math.min(60, Math.max(52, k.inclinacion - 4))});
+    if (reel) {
+      // Reglas de cámara del reel (servidor/planos-cine.mjs): planos de 2,5–4 s, un movimiento por plano con ease-in-out,
+      // velocidades máximas y el sujeto de cada plano centrado en x 540, y 760.
+      const a = adaptarCamaraReel(p, r.camara, {ancho, alto, lugarPais: puntoPais, duracion: p.duracion});
+      const vistos = new Set();
+      p.camara = a.camara.map((k) => {
+        const id = k.id && !vistos.has(k.id) ? k.id : randomUUID().slice(0, 8);
+        vistos.add(id);
+        return {...k, id};
+      });
+      notasReel = a.notas;
+    } else {
+      const porId = new Map(r.camara.map((k) => [k.id, k]));
+      for (const k of p.camara) {
+        const n = porId.get(k.id);
+        if (n) Object.assign(k, {centro: n.centro, zoom: n.zoom, inclinacion: n.inclinacion});
+      }
     }
     planosConFoco = r.planos.filter((x) => x.puntos > 0).length;
   }
@@ -1089,7 +1107,7 @@ servidor.registerTool('cambiar_formato', {
   if (zonaSegura) p.zonaSegura = zonaSegura;
   await cargar(p);
   return texto({formato: `${ancho}x${alto}`, fps: p.fps, zonaSegura: p.zonaSegura ?? 'estandar', zoomAdaptado: delta, planosReencuadrados: planosConFoco,
-    ...(inclinacion ? {inclinacionAdaptada: inclinacion} : {}),
+    ...(inclinacion ? {inclinacionAdaptada: inclinacion} : {}), ...(notasReel.length ? {notas: notasReel} : {}),
     ...(ancho * alto > 1920 * 1080 || p.fps > 30 ? {aviso: 'Resolución o fps altos: llama a estimar_render antes de exportar (4K/60 tarda ≈ 8× 1080p/30 y usa mucha memoria).'} : {})});
 });
 
@@ -1187,7 +1205,7 @@ const avisosMar = (elementos) => elementos.flatMap((e) => {
 // La lógica (velocidades, cortes y avisos medidos en CaspianReport) está en direccion.mjs; aquí solo el contexto del
 // proyecto: estilo, orientación y ancho del encuadre de referencia (540 px de alto).
 const contextoCamara = (p) => ({resolverLugar, atlas: p.estilo === 'atlas', vertical: p.alto > p.ancho,
-  anchoRef: (540 * p.ancho) / p.alto});
+  anchoRef: (540 * p.ancho) / p.alto, ancho: p.ancho, alto: p.alto});
 const inclinacionPorDefecto = (p) => (p.alto > p.ancho ? CAMARA.inclinacionVertical : CAMARA.inclinacion);
 /** Planos de la cámara en una línea por plano: lo que el director necesita para revisar el montaje. */
 const resumenPlanos = (camara) => planosDe(camara).map((pl) => {
@@ -1198,16 +1216,18 @@ const resumenPlanos = (camara) => planosDe(camara).map((pl) => {
 
 servidor.registerTool('poner_camara', {
   title: 'Poner cámara', description: 'Sustituye los keyframes de cámara (mejor planos_de_camara). Cada toma: t (s), lugar (nombre) o ' +
-    'centro [lon, lat], zoom, rumbo (°, ±60 en el atlas), inclinacion (58° por defecto, 62° en 9:16; 50–68°), curva ' +
+    'centro [lon, lat], zoom, rumbo (°, ±60 en el atlas), inclinacion (58° por defecto, 55° en un reel 9:16; 50–68°), curva ' +
     '(suave|lineal|crucero|entrada|salida), vuelo (bool) y corte (bool: la toma empieza un plano nuevo y la cámara salta a ' +
     'ella sin moverse desde la anterior, como un corte de montaje). seguir ("starship" o "propulsor"; con elemento, el id ' +
     'del lanzamiento): cámara de seguimiento; si la primera toma de un plano lo lleva, todo el plano mira al vehículo a su ' +
-    'altitud (sin centro ni lugar; zoom 11,5–12,5).',
+    'altitud (sin centro ni lugar; zoom 11,5–12,5). foco (0–1, fracción del alto donde cae la franja nítida) y apertura (1–4): ' +
+    'profundidad de campo de la toma (cambio de foco). En un reel 9:16 el centro de la toma se pinta en y = 760 de 1920.',
   inputSchema: {tomas: z.array(z.object({
     t: z.number(), lugar: z.string().optional(), centro: z.array(z.number()).length(2).optional(), zoom: z.number().optional(),
     rumbo: z.number().default(0), inclinacion: z.number().min(0).max(80).optional(),
     curva: z.enum(['suave', 'lineal', 'crucero', 'entrada', 'salida']).default('suave'), vuelo: z.boolean().default(false),
     corte: z.boolean().default(false), seguir: z.enum(['starship', 'propulsor']).optional(), elemento: z.string().optional(),
+    foco: z.number().min(0).max(1).optional(), apertura: z.number().min(1).max(4).optional(),
   })).min(1)},
 }, async ({tomas}) => {
   const p = await proyectoActual();
@@ -1216,18 +1236,19 @@ servidor.registerTool('poner_camara', {
     const l = k.centro ? null : k.seguir && !k.lugar ? {centro: [0, 0], zoom: 11.8} : resolverLugar(k.lugar ?? '');
     return {id: randomUUID().slice(0, 8), t: k.t, centro: k.centro ?? l.centro, zoom: k.zoom ?? l.zoom, rumbo: k.rumbo,
       inclinacion: k.inclinacion ?? inclinacionPorDefecto(p), curva: k.curva, vuelo: k.vuelo, ...(k.corte ? {corte: true} : {}),
-      ...(k.seguir ? {seguir: k.seguir} : {}), ...(k.elemento ? {elemento: k.elemento} : {})};
+      ...(k.seguir ? {seguir: k.seguir} : {}), ...(k.elemento ? {elemento: k.elemento} : {}),
+      ...(k.foco != null ? {foco: k.foco} : {}), ...(k.apertura != null ? {apertura: k.apertura} : {})};
   });
   p.duracion = Math.max(p.duracion, ...p.camara.map((k) => k.t));
   await cargar(p);
   const ctx = contextoCamara(p);
-  const avisos = avisosCamara(p.camara, ctx);
+  const avisos = [...avisosCamara(p.camara, ctx), ...avisosReel(p, {lugarPais: puntoPais})];
   return texto({keyframes: p.camara.length, duracion: p.duracion, planos: resumenPlanos(p.camara), ...(avisos.length ? {avisos} : {})});
 });
 
 servidor.registerTool('planos_de_camara', {
   title: 'Planos de cámara', description: 'Monta la cámara con planos de documental, como CaspianReport: cada plano a velocidad ' +
-    'constante (giro ~0,75°/s, zoom 0,03–0,06 niveles/s, deriva ~0,04 anchos de pantalla/s), inclinación fija (58°, 62° en ' +
+    'constante (giro ~0,75°/s, zoom 0,03–0,06 niveles/s, deriva ~0,04 anchos de pantalla/s), inclinación fija (58°; 55° en un reel ' +
     '9:16) y un CORTE al empezar cada plano (la cámara salta al encuadre nuevo), salvo encadenar: true. Planos de ~5 s. Si ' +
     'tras un corte no das rumbo o zoom, cambian solos (±25°, ±0,8) para que el corte se lea. Tipos: establecer (plano que ' +
     'respira: acerca y gira despacio), acercar / alejar (espiral lenta hacia hasta_lugar; un cambio grande de zoom se ' +
@@ -1238,8 +1259,17 @@ servidor.registerTool('planos_de_camara', {
     'Campos: tipo, desde (s), duracion (s, 5 por defecto), lugar o centro, zoom, rumbo (±60°), inclinacion, encadenar; ' +
     'según el tipo hasta_lugar/hasta_centro, zoom_final, rumbo_final, velocidad (orbita °/s; deriva anchos/s), giro ' +
     '(establecer °/s), direccion (deriva), puntos/lugares y girar (seguir_ruta), vuelo (salto largo sin corte). ' +
-    'modo: reemplazar (por defecto) o anadir (sustituye solo el tramo de tiempo de los planos).',
-  inputSchema: {planos: z.array(z.object({tipo: z.enum(['establecer', 'acercar', 'alejar', 'orbita', 'deriva', 'seguir_ruta', 'seguir_vehiculo'])}).passthrough()).min(1),
+    'modo: reemplazar (por defecto) o anadir (sustituye solo el tramo de tiempo de los planos). ' +
+    'PLANOS DE CINE CON NOMBRE (servidor/planos-cine.mjs), un solo movimiento con ease-in-out cada uno: ' +
+    TIPOS_CINE.map((x) => `${x} (${PLANOS_CINE[x].que.replace(/\.$/, '')})`).join('; ') + '. Campos extra: sujeto (lista de ' +
+    'lugares o [lon, lat]: centra y encuadra el plano para que ocupen ~70 % del ancho útil; ocupa 0,55–0,85), zoom_final o factor ' +
+    '(zoom_in/zoom_out, ×1,5 por segundo como mucho), velocidad (orbita °/s; plano_medio px/s de 1080, ≤ 180), direccion ' +
+    '(plano_medio), movimiento "giro" (cenital), foco_inicio / foco_final ("fondo", "sujeto", "primer_plano" o 0–1) y ' +
+    'apertura (1–4, rack_focus). En un REEL 9:16 la cámara cumple sola las reglas de docs/REELS-ESPECIFICACION.md §7: el ' +
+    'centro de cada plano (su sujeto) se pinta en y = 760 de 1920, planos de 2,5–4 s (los largos se parten con un corte), un ' +
+    'movimiento por plano, zoom ≤ 1,5×/s, paneo ≤ 270 px/s, inclinación ≤ 55°; las notas dicen qué se ajustó.',
+  inputSchema: {planos: z.array(z.object({tipo: z.enum(['establecer', 'acercar', 'alejar', 'orbita', 'deriva', 'seguir_ruta', 'seguir_vehiculo',
+    ...TIPOS_CINE.filter((x) => x !== 'orbita')])}).passthrough()).min(1),
     modo: z.enum(['reemplazar', 'anadir']).default('reemplazar')},
 }, async ({planos, modo}) => {
   const p = await proyectoActual();
@@ -1262,10 +1292,22 @@ servidor.registerTool('planos_de_camara', {
   }
   p.camara.sort((a, b) => a.t - b.t);
   p.duracion = Math.max(p.duracion, fin);
+  const notas = [...m.notas];
+  if (esFormatoReel(p.ancho, p.alto)) {
+    // Reel: reglas de cámara de la especificación (§7), las mismas que cambiar_formato y la galería.
+    const a = adaptarCamaraReel(p, p.camara, {ancho: p.ancho, alto: p.alto, lugarPais: puntoPais, duracion: p.duracion});
+    const vistos = new Set();
+    p.camara = a.camara.map((k) => {
+      const id = k.id && !vistos.has(k.id) ? k.id : randomUUID().slice(0, 8);
+      vistos.add(id);
+      return {...k, id};
+    });
+    notas.push(...a.notas);
+  }
   await cargar(p);
-  const avisos = avisosCamara(p.camara, {...ctx, exentos: m.exentos});
+  const avisos = [...avisosCamara(p.camara, {...ctx, exentos: m.exentos}), ...avisosReel(p, {lugarPais: puntoPais})];
   return texto({keyframes: p.camara.length, planos: resumenPlanos(p.camara), cortes: p.camara.filter((k) => k.corte).length,
-    hasta: fin, duracion: p.duracion, ...(m.notas.length ? {notas: m.notas} : {}), ...(avisos.length ? {avisos} : {})});
+    hasta: fin, duracion: p.duracion, ...(notas.length ? {notas} : {}), ...(avisos.length ? {avisos} : {})});
 });
 
 /** Completa y añade elementos al proyecto: fichas de hilera desplegadas, créditos de retratos a la línea de fuente. */
@@ -2199,6 +2241,8 @@ export const revisarProyecto = (p, ajustesHitos = null) => {
   // Proyección de MapLibre con perspectiva (campo vertical de 32,4°, src/camara.ts): lo de abajo sale más grande y
   // más abierto que lo de arriba. Sin ella, en un reel inclinado se daba por visible un rótulo que salía cortado.
   const D = (0.5 * H) / Math.tan((32.4 * Math.PI) / 360);
+  // Centro óptico: en el reel el centro de la cámara se pinta en y = 760 de 1920, no en el centro (src/camara.ts).
+  const dyOptico = desfaseOptico(p.ancho, p.alto);
   /** Dónde cae 'en' en el segundo t: px desde el centro del cuadro y escala de la perspectiva (null: detrás). */
   const enPantalla = (en, t) => {
     const v = vistaCamaraEn(cam, t);
@@ -2212,7 +2256,7 @@ export const revisarProyecto = (p, ajustesHitos = null) => {
     const fondo = D - gy * Math.sin(inc);
     if (fondo <= 0.2 * D) return null;
     const k = D / fondo;
-    return {x: gx * k, y: gy * Math.cos(inc) * k, k};
+    return {x: gx * k, y: gy * Math.cos(inc) * k + dyOptico, k};
   };
   const seVe = (en, t, medio = 0) => {
     const v = vistaCamaraEn(cam, t);
@@ -2226,7 +2270,7 @@ export const revisarProyecto = (p, ajustesHitos = null) => {
     const fondo = D - gy * Math.sin(inc);
     if (fondo <= 0.2 * D) return false;
     const k = D / fondo;
-    const x = gx * k, y = gy * Math.cos(inc) * k;
+    const x = gx * k, y = gy * Math.cos(inc) * k + dyOptico;
     return Math.abs(x) + medio * k <= 0.5 * W && Math.abs(y) <= 0.5 * H;
   };
   for (const e of els.filter((x) => x.tipo === 'texto' && Array.isArray(x.en) && String(x.texto ?? '').trim())) {
@@ -2255,6 +2299,13 @@ export const revisarProyecto = (p, ajustesHitos = null) => {
       if (!q) return false;
       const c = cajaRotulo(e);
       const [x0, x1, y0, y1] = [q.x - (c.ancho / 2) * q.k, q.x + (c.ancho / 2) * q.k, q.y - (c.alto / 2) * q.k, q.y + (c.alto / 2) * q.k];
+      // Reel: el motor de rótulos (src/capas.ts, encajarRotulos) mete cada rótulo en la franja del mapa (y 470–1050) y
+      // lo aparta de la leyenda fija moviéndolo hasta 120 px desde su punto (§5 de docs/REELS-ESPECIFICACION.md); lo que
+      // no llega se descarta. Queda tapado (perdido) solo si su caja, subida 120 px, aún pisa la leyenda (y ≥ 1050).
+      if (esFormatoReel(p.ancho, p.alto)) {
+        const u = W / 1080;
+        return x0 < (880 - 540) * u && x1 > (120 - 540) * u && y1 - 120 * u > (1050 - 960) * u && y0 < (1200 - 960) * u;
+      }
       return x0 < -W / 2 + 0.37 * W && x1 > -W / 2 && y1 > 0.19 * H && y0 < 0.26 * H;
     };
     if (p.alto > p.ancho && els.some((x) => x.tipo === 'leyenda' && !x.oculto) && momentos.length && hasta - desde <= 12 &&
@@ -2267,7 +2318,8 @@ export const revisarProyecto = (p, ajustesHitos = null) => {
     if (!nunca && momentos.length && p.estilo === 'atlas' && (p.opciones?.desenfoque ?? 0.6) > 0.2) {
       const borroso = (t) => {
         const q = enPantalla(e.en, t);
-        return q && (q.y > 0.34 * H || q.y < -0.3 * H);
+        // La franja nítida sigue al centro óptico (en el reel, y = 760 de 1920; overlay.ts, desplazarParadas).
+        return q && (q.y - dyOptico > 0.34 * H || q.y - dyOptico < -0.3 * H);
       };
       if (momentos.filter(borroso).length >= momentos.length / 2) {
         fallos.push(`El texto «${e.texto}» cae en la franja desenfocada (muy arriba o muy abajo del cuadro) la mayor parte de su ` +
@@ -2338,6 +2390,9 @@ export const revisarProyecto = (p, ajustesHitos = null) => {
   // la interfaz de la app (cabecera, pie de texto, columna de botones). Las que estrena el plano tienen que verse; las
   // que vienen de antes solo cuentan si asoman (reel de Irán 9:16, 18-10: el portaaviones fuera y las dianas bajo los
   // botones). Los rótulos ya los mete en cuadro el motor (capas.ts, encajarRotulos); las piezas no se pueden mover solas.
+  // Reel: reglas de cámara de la especificación (§7 y §8 #10–#14): duración de plano, un movimiento por plano, curva
+  // ease-in-out, velocidades máximas, inclinación ≤ 55°, sujeto centrado en x 540, y 760 y gancho (servidor/planos-cine.mjs).
+  fallos.push(...avisosReel(p, {lugarPais: puntoPais}));
   for (const x of fueraDeZona(p, zonaSeguraDeId(p.zonaSegura))) {
     fallos.push(`«${x.nombre}» queda ${x.donde} en el segundo ${x.t}: abre o mueve la cámara de ese plano para que entre en la ` +
       `zona útil${p.alto > p.ancho ? ' (cambiar_formato reencuadra solo cada plano con su foco)' : ''}, o mueve la pieza.`);
@@ -2364,7 +2419,10 @@ export const revisarProyecto = (p, ajustesHitos = null) => {
   for (const c of cortes.slice(1, -1).filter((x) => x > 0.2 && x < (p.duracion ?? 60) - 0.2)) {
     // Una cámara de seguimiento estrena su protagonista con el corte: el vehículo al que sigue, a su altitud.
     const sigue = (p.camara ?? []).some((k) => k.seguir && Math.abs(k.t - c) < 0.05);
-    const estrena = sigue || els.some((x) => !['leyenda', 'epoca'].includes(x.tipo) && (x.desde ?? 0) >= c - 0.3 && (x.desde ?? 0) <= c + 1.2);
+    // Reel: un corte de ritmo (servidor/planos-cine.mjs) parte un plano largo en trozos de 2,5–4 s (§7.6 de
+    // docs/REELS-ESPECIFICACION.md) con el mismo sujeto ya en cuadro y la cámara en marcha: no es un mapa quieto.
+    const ritmo = esFormatoReel(p.ancho, p.alto) && (p.camara ?? []).some((k) => k.ritmo && Math.abs(k.t - c) < 0.05);
+    const estrena = sigue || ritmo || els.some((x) => !['leyenda', 'epoca'].includes(x.tipo) && (x.desde ?? 0) >= c - 0.3 && (x.desde ?? 0) <= c + 1.2);
     if (!estrena) {
       fallos.push(`El plano que empieza en el segundo ${+c.toFixed(1)} no estrena nada en su primer segundo (ni texto, ni país, ni ` +
         'ruta, ni pieza): el corte enseña un mapa quieto sin protagonista. Haz que algo entre con el corte.');
