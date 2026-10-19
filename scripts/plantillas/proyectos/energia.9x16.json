@@ -1,7 +1,7 @@
 {
  "version": 1,
- "id": "20261019220136-oj3a",
- "creado": "2026-10-19T22:01:36.137Z",
+ "id": "20261019224020-0tb6",
+ "creado": "2026-10-19T22:40:20.023Z",
  "nombre": "El gas ruso",
  "ancho": 1080,
  "alto": 1920,
@@ -16,7 +16,7 @@
   "etiquetasPaises": true,
   "soloHistoria": true,
   "modelos3d": true,
-  "ciudades": true,
+  "ciudades": false,
   "rios": false,
   "provincias": false,
   "mares": true,
@@ -31,7 +31,7 @@
  "esquema": 2,
  "camara": [
   {
-   "id": "4d0a013c",
+   "id": "337fa60b",
    "t": 0,
    "centro": [
     22.5,
@@ -45,7 +45,7 @@
    "plano": "plano_general"
   },
   {
-   "id": "e1ba7c0c",
+   "id": "ff6cd4f7",
    "t": 3.99,
    "centro": [
     22.5,
@@ -58,7 +58,7 @@
    "vuelo": false
   },
   {
-   "id": "8cc5f39f",
+   "id": "bb5a77d3",
    "t": 4,
    "centro": [
     17.89002,
@@ -73,7 +73,7 @@
    "corte": true
   },
   {
-   "id": "d3573ca9",
+   "id": "b24025a0",
    "t": 7.99,
    "centro": [
     21.10193,
@@ -86,7 +86,7 @@
    "vuelo": false
   },
   {
-   "id": "5e6f3111",
+   "id": "8652b55f",
    "t": 8,
    "centro": [
     12.90228,
@@ -101,7 +101,7 @@
    "corte": true
   },
   {
-   "id": "81463f7d",
+   "id": "4a32e426",
    "t": 11.99,
    "centro": [
     14.39398,
@@ -114,7 +114,7 @@
    "vuelo": false
   },
   {
-   "id": "e336d586",
+   "id": "dd9d7cf4",
    "t": 12,
    "centro": [
     29.8,
@@ -129,7 +129,7 @@
    "corte": true
   },
   {
-   "id": "0f99e460",
+   "id": "fda0a8e1",
    "t": 15.99,
    "centro": [
     29.8,
@@ -142,7 +142,7 @@
    "vuelo": false
   },
   {
-   "id": "2d7e387d",
+   "id": "efa620fd",
    "t": 16,
    "centro": [
     22.5,
@@ -157,7 +157,7 @@
    "corte": true
   },
   {
-   "id": "74c1fbb5",
+   "id": "d41075b3",
    "t": 19.99,
    "centro": [
     22.5,
@@ -170,7 +170,7 @@
    "vuelo": false
   },
   {
-   "id": "6e45135a",
+   "id": "6a354221",
    "t": 20,
    "centro": [
     25.5,
@@ -185,7 +185,7 @@
    "corte": true
   },
   {
-   "id": "b7e121e9",
+   "id": "9abd9456",
    "t": 24,
    "centro": [
     25.5,
@@ -200,7 +200,7 @@
  ],
  "elementos": [
   {
-   "id": "9d1084a5",
+   "id": "b154f2f8",
    "desde": 0.2,
    "hasta": 5.1,
    "oculto": false,
@@ -213,7 +213,7 @@
    "cruza": true
   },
   {
-   "id": "2fc05972",
+   "id": "e54bcbed",
    "desde": 0.3,
    "hasta": 4,
    "oculto": false,
@@ -231,7 +231,7 @@
     ]
    },
    "estilo": {
-    "grosor": 4,
+    "grosor": 8,
     "fluir": true
    },
    "revela": 2,
@@ -240,7 +240,7 @@
    "fundido": 0.6
   },
   {
-   "id": "3f5c4893",
+   "id": "3a5711f8",
    "desde": 16,
    "hasta": 24,
    "oculto": false,
@@ -258,7 +258,7 @@
     ]
    },
    "estilo": {
-    "grosor": 4,
+    "grosor": 8,
     "fluir": true
    },
    "revela": 2,
@@ -267,7 +267,7 @@
    "fundido": 0.6
   },
   {
-   "id": "06a0a8f1",
+   "id": "4598ec06",
    "desde": 0.3,
    "hasta": 8,
    "oculto": false,
@@ -282,7 +282,7 @@
    "fundido": 0.6
   },
   {
-   "id": "6b560d45",
+   "id": "6089997b",
    "desde": 8,
    "hasta": 12,
    "oculto": false,
@@ -297,7 +297,7 @@
    "fundido": 0.6
   },
   {
-   "id": "eebac953",
+   "id": "155abb90",
    "desde": 12,
    "hasta": 16,
    "oculto": false,
@@ -312,7 +312,7 @@
    "fundido": 0.6
   },
   {
-   "id": "8008a97b",
+   "id": "0e66fd7b",
    "desde": 0.6,
    "hasta": null,
    "oculto": false,
@@ -321,7 +321,7 @@
    "fundido": 0.5
   },
   {
-   "id": "21a8fb74",
+   "id": "32f3e936",
    "desde": 4.05,
    "hasta": 7.45,
    "oculto": false,
@@ -341,7 +341,7 @@
    "lectura": "cartela"
   },
   {
-   "id": "0b4a4194",
+   "id": "77e9c69f",
    "desde": 8,
    "hasta": 12,
    "oculto": false,
@@ -358,7 +358,7 @@
    "fundido": 0.3
   },
   {
-   "id": "7f08e0d2",
+   "id": "62ccccca",
    "desde": 12,
    "hasta": 16,
    "oculto": false,
@@ -375,7 +375,7 @@
    "fundido": 0.3
   },
   {
-   "id": "54a8583f",
+   "id": "4ceb1304",
    "desde": 12.2,
    "hasta": 16,
    "oculto": false,
@@ -395,7 +395,7 @@
    "lectura": "cartela"
   },
   {
-   "id": "7b09425b",
+   "id": "8fd93f99",
    "desde": 16.2,
    "hasta": 20,
    "oculto": false,
@@ -421,7 +421,7 @@
    "fundido": 0.5
   },
   {
-   "id": "dfe78714",
+   "id": "57c6df86",
    "desde": 20.1,
    "hasta": 24,
    "oculto": false,

@@ -1,7 +1,7 @@
 {
  "version": 1,
- "id": "20261019214745-3wnq",
- "creado": "2026-10-19T21:47:45.414Z",
+ "id": "20261019225055-d2r8",
+ "creado": "2026-10-19T22:50:55.226Z",
  "nombre": "El éxodo",
  "ancho": 1080,
  "alto": 1920,
@@ -16,7 +16,7 @@
   "etiquetasPaises": true,
   "soloHistoria": true,
   "modelos3d": true,
-  "ciudades": true,
+  "ciudades": false,
   "rios": false,
   "provincias": false,
   "mares": true,
@@ -42,7 +42,7 @@
    "curva": "suave",
    "vuelo": false,
    "plano": "plano_general",
-   "id": "2ffe80bb"
+   "id": "ab39b674"
   },
   {
    "t": 2.49,
@@ -55,7 +55,7 @@
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
-   "id": "8b28db68"
+   "id": "ab772cb6"
   },
   {
    "t": 2.5,
@@ -71,7 +71,7 @@
    "plano": "orbita",
    "corte": true,
    "ritmo": true,
-   "id": "f9fef7a5"
+   "id": "e2313783"
   },
   {
    "t": 4.99,
@@ -84,10 +84,10 @@
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
-   "id": "3066a011"
+   "id": "3a6b902b"
   },
   {
-   "id": "f201f520",
+   "id": "79cd6daa",
    "t": 5,
    "centro": [
     -70.58894,
@@ -102,7 +102,7 @@
    "corte": true
   },
   {
-   "id": "85df4979",
+   "id": "ef10bcbc",
    "t": 9.49,
    "centro": [
     -70.58894,
@@ -115,7 +115,7 @@
    "vuelo": false
   },
   {
-   "id": "36d3115b",
+   "id": "4fee8fb1",
    "t": 9.5,
    "centro": [
     -64.67006,
@@ -130,7 +130,7 @@
    "corte": true
   },
   {
-   "id": "7a4d2724",
+   "id": "e6d61ec0",
    "t": 13.99,
    "centro": [
     -62.20742,
@@ -143,42 +143,14 @@
    "vuelo": false
   },
   {
-   "id": "9eada416",
+   "id": "12b04a56",
    "t": 14,
    "centro": [
-    -72.36268,
-    -1.66908
+    -73.20196,
+    -0.87451
    ],
-   "zoom": 2.651,
-   "rumbo": -18,
-   "inclinacion": 55,
-   "curva": "suave",
-   "vuelo": false,
-   "plano": "detalle",
-   "corte": true
-  },
-  {
-   "id": "1bf4ee57",
-   "t": 18.49,
-   "centro": [
-    -72.36268,
-    -1.66908
-   ],
-   "zoom": 2.854,
-   "rumbo": -18,
-   "inclinacion": 55,
-   "curva": "suave",
-   "vuelo": false
-  },
-  {
-   "id": "8546bfa9",
-   "t": 18.5,
-   "centro": [
-    -69.0887,
-    -13.60239
-   ],
-   "zoom": 1.694,
-   "rumbo": -43,
+   "zoom": 2.385,
+   "rumbo": 43,
    "inclinacion": 50,
    "curva": "suave",
    "vuelo": false,
@@ -186,27 +158,55 @@
    "corte": true
   },
   {
-   "id": "32f4bc9f",
-   "t": 22.99,
+   "id": "1f635aac",
+   "t": 18.49,
    "centro": [
-    -69.0887,
-    -13.60239
+    -73.20196,
+    -0.87451
    ],
-   "zoom": 1.897,
-   "rumbo": -43,
+   "zoom": 2.587,
+   "rumbo": 43,
    "inclinacion": 50,
    "curva": "suave",
    "vuelo": false
   },
   {
-   "id": "bed44801",
+   "id": "d557e0c9",
+   "t": 18.5,
+   "centro": [
+    -73.43279,
+    -13.1369
+   ],
+   "zoom": 1.789,
+   "rumbo": 18,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_medio",
+   "corte": true
+  },
+  {
+   "id": "20888dd4",
+   "t": 22.99,
+   "centro": [
+    -70.53249,
+    -14.05286
+   ],
+   "zoom": 1.789,
+   "rumbo": 18,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "1ba63993",
    "t": 23,
    "centro": [
-    -72.37705,
-    -1.71125
+    -73.39211,
+    -1.29532
    ],
-   "zoom": 2.609,
-   "rumbo": -18,
+   "zoom": 2.759,
+   "rumbo": 43,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -214,14 +214,14 @@
    "corte": true
   },
   {
-   "id": "104d2eb6",
+   "id": "532eb150",
    "t": 28,
    "centro": [
-    -72.37705,
-    -1.71125
+    -73.39211,
+    -1.29532
    ],
-   "zoom": 2.834,
-   "rumbo": -18,
+   "zoom": 2.984,
+   "rumbo": 43,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false
@@ -229,7 +229,7 @@
  ],
  "elementos": [
   {
-   "id": "7533a6a8",
+   "id": "755c4132",
    "desde": 0.2,
    "hasta": 5,
    "oculto": false,
@@ -242,7 +242,7 @@
    "fundido": 0.4
   },
   {
-   "id": "d5e10cc1",
+   "id": "6ccceb9d",
    "desde": 0.3,
    "hasta": 9.5,
    "oculto": false,
@@ -257,7 +257,7 @@
    "fundido": 0.6
   },
   {
-   "id": "8265c38e",
+   "id": "6825c138",
    "desde": 5,
    "hasta": 28,
    "oculto": false,
@@ -288,7 +288,7 @@
    "estilo": "linea"
   },
   {
-   "id": "07273523",
+   "id": "ee279942",
    "desde": 5,
    "hasta": 9.5,
    "oculto": false,
@@ -308,7 +308,7 @@
    "lectura": "cartela"
   },
   {
-   "id": "2d91c41e",
+   "id": "3e06cce0",
    "desde": 9.5,
    "hasta": 14,
    "oculto": false,
@@ -347,7 +347,7 @@
    "estilo": "linea"
   },
   {
-   "id": "b0f0756c",
+   "id": "7c12f9e6",
    "desde": 9.5,
    "hasta": 14,
    "oculto": false,
@@ -367,7 +367,7 @@
    "lectura": "cartela"
   },
   {
-   "id": "bc359470",
+   "id": "828f3f09",
    "desde": 14,
    "hasta": 18.5,
    "oculto": false,
@@ -402,7 +402,7 @@
    "estilo": "linea"
   },
   {
-   "id": "4775ea84",
+   "id": "c9b48014",
    "desde": 14,
    "hasta": 18.5,
    "oculto": false,
@@ -422,7 +422,7 @@
    "lectura": "cartela"
   },
   {
-   "id": "d6402b05",
+   "id": "41bd82f6",
    "desde": 14.3,
    "hasta": 28,
    "oculto": false,
@@ -461,7 +461,7 @@
    "estilo": "linea"
   },
   {
-   "id": "fcea449a",
+   "id": "22e8cc69",
    "desde": 14.4,
    "hasta": 18.5,
    "oculto": false,
@@ -481,7 +481,7 @@
    "lectura": "cartela"
   },
   {
-   "id": "9100a732",
+   "id": "a4983631",
    "desde": 18.5,
    "hasta": 23,
    "oculto": false,
@@ -524,7 +524,7 @@
    "estilo": "linea"
   },
   {
-   "id": "749c91b5",
+   "id": "e2cb67ed",
    "desde": 18.5,
    "hasta": 23,
    "oculto": false,
@@ -544,7 +544,7 @@
    "lectura": "cartela"
   },
   {
-   "id": "61b08fff",
+   "id": "65141168",
    "desde": 5,
    "hasta": 9.5,
    "oculto": false,
@@ -562,7 +562,7 @@
    "bando": "Origen: Venezuela"
   },
   {
-   "id": "d6a43fb1",
+   "id": "5f24782f",
    "desde": 5,
    "hasta": null,
    "oculto": false,
@@ -571,7 +571,7 @@
    "fundido": 0.5
   },
   {
-   "id": "b9d6953f",
+   "id": "17df7f1c",
    "desde": 23.1,
    "hasta": 28,
    "oculto": false,

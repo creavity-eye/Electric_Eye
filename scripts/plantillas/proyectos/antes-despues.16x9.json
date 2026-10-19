@@ -1,7 +1,7 @@
 {
  "version": 1,
- "id": "20261019212450-6vds",
- "creado": "2026-10-19T21:24:50.235Z",
+ "id": "20261019222328-taf4",
+ "creado": "2026-10-19T22:23:28.554Z",
  "nombre": "Antes y después",
  "ancho": 1920,
  "alto": 1080,
@@ -16,7 +16,7 @@
   "etiquetasPaises": true,
   "soloHistoria": true,
   "modelos3d": true,
-  "ciudades": true,
+  "ciudades": false,
   "rios": false,
   "provincias": false,
   "mares": true,
@@ -31,7 +31,7 @@
  "esquema": 2,
  "camara": [
   {
-   "id": "4eb6329f",
+   "id": "8f7dd1c3",
    "t": 0,
    "centro": [
     20.35,
@@ -45,7 +45,7 @@
    "plano": "plano_general"
   },
   {
-   "id": "378f6f47",
+   "id": "672ff184",
    "t": 4.99,
    "centro": [
     20.35,
@@ -58,7 +58,7 @@
    "vuelo": false
   },
   {
-   "id": "e3ee4878",
+   "id": "b2820896",
    "t": 5,
    "centro": [
     24,
@@ -73,7 +73,7 @@
    "corte": true
   },
   {
-   "id": "1f953c79",
+   "id": "290c31e8",
    "t": 9.99,
    "centro": [
     24,
@@ -86,7 +86,7 @@
    "vuelo": false
   },
   {
-   "id": "7a4cd4cc",
+   "id": "08894a2a",
    "t": 10,
    "centro": [
     20.35,
@@ -101,7 +101,7 @@
    "corte": true
   },
   {
-   "id": "da23d74b",
+   "id": "1309dbd7",
    "t": 14.99,
    "centro": [
     20.35,
@@ -114,7 +114,7 @@
    "vuelo": false
   },
   {
-   "id": "761f47d8",
+   "id": "ed09e3ae",
    "t": 15,
    "centro": [
     19.36063,
@@ -129,7 +129,7 @@
    "corte": true
   },
   {
-   "id": "5fb6a445",
+   "id": "485b0f54",
    "t": 20,
    "centro": [
     21.69937,
@@ -144,7 +144,7 @@
  ],
  "elementos": [
   {
-   "id": "5d7e1826",
+   "id": "11332b37",
    "desde": 0.2,
    "hasta": 5,
    "oculto": false,
@@ -156,7 +156,7 @@
    "fundido": 0.4
   },
   {
-   "id": "8ba74550",
+   "id": "457e0c41",
    "tipo": "epoca",
    "nombre": "Época 1938",
    "anio": 1938,
@@ -166,7 +166,7 @@
    "oculto": false
   },
   {
-   "id": "e73481f6",
+   "id": "3533cbb1",
    "tipo": "pais",
    "nombre": "Polonia",
    "iso": "Polonia",
@@ -182,7 +182,7 @@
    "bando": "Polonia"
   },
   {
-   "id": "073c9b3c",
+   "id": "142ee0ed",
    "tipo": "pais",
    "nombre": "Alemania",
    "iso": "Alemania",
@@ -198,7 +198,7 @@
    "bando": "Alemania"
   },
   {
-   "id": "d9eba87d",
+   "id": "f0cd5747",
    "tipo": "fecha",
    "nombre": "Fecha",
    "texto": "",
@@ -208,7 +208,7 @@
    "oculto": false
   },
   {
-   "id": "b7492ab1",
+   "id": "5fef2625",
    "tipo": "leyenda",
    "nombre": "Leyenda",
    "desde": 0,
@@ -217,7 +217,7 @@
    "oculto": false
   },
   {
-   "id": "6130d80d",
+   "id": "8bc28c05",
    "tipo": "epoca",
    "nombre": "Época 1945",
    "anio": 1945,
@@ -227,7 +227,7 @@
    "oculto": false
   },
   {
-   "id": "6ad7e032",
+   "id": "2d8f8031",
    "tipo": "pais",
    "nombre": "Polonia",
    "iso": "Polonia",
@@ -243,7 +243,7 @@
    "bando": "Polonia"
   },
   {
-   "id": "8b06fb54",
+   "id": "3cfd45fa",
    "desde": 5,
    "hasta": 9,
    "oculto": false,
@@ -260,7 +260,7 @@
    "fundido": 0.3
   },
   {
-   "id": "4e294944",
+   "id": "458e6817",
    "desde": 10.8,
    "hasta": 14.8,
    "oculto": false,
@@ -277,7 +277,7 @@
    "fundido": 0.3
   },
   {
-   "id": "e734112c",
+   "id": "63433e39",
    "desde": 15,
    "hasta": 20,
    "oculto": false,
@@ -304,7 +304,7 @@
    "estilo": "linea"
   },
   {
-   "id": "7915310d",
+   "id": "6388f61b",
    "desde": 15.3,
    "hasta": 19.5,
    "oculto": false,

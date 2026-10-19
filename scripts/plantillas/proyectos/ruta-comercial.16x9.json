@@ -1,7 +1,7 @@
 {
  "version": 1,
- "id": "20261019205648-w9zt",
- "creado": "2026-10-19T20:56:48.044Z",
+ "id": "20261019222345-yold",
+ "creado": "2026-10-19T22:23:45.375Z",
  "nombre": "El cuello de botella",
  "ancho": 1920,
  "alto": 1080,
@@ -16,7 +16,7 @@
   "etiquetasPaises": true,
   "soloHistoria": true,
   "modelos3d": true,
-  "ciudades": true,
+  "ciudades": false,
   "rios": false,
   "provincias": false,
   "mares": true,
@@ -31,7 +31,7 @@
  "esquema": 2,
  "camara": [
   {
-   "id": "2e8a5274",
+   "id": "46c61373",
    "t": 0,
    "centro": [
     39.9,
@@ -45,7 +45,7 @@
    "plano": "plano_general"
   },
   {
-   "id": "629017ac",
+   "id": "3c2b99ca",
    "t": 4.99,
    "centro": [
     39.9,
@@ -58,7 +58,7 @@
    "vuelo": false
   },
   {
-   "id": "3807e210",
+   "id": "e7dbc84c",
    "t": 5,
    "centro": [
     43.4,
@@ -73,7 +73,7 @@
    "corte": true
   },
   {
-   "id": "3e3b96ad",
+   "id": "7eda288a",
    "t": 9.99,
    "centro": [
     43.4,
@@ -86,7 +86,7 @@
    "vuelo": false
   },
   {
-   "id": "690d7431",
+   "id": "6390734b",
    "t": 10,
    "centro": [
     16.4,
@@ -101,7 +101,7 @@
    "corte": true
   },
   {
-   "id": "d819fe7c",
+   "id": "5ca5b379",
    "t": 14.99,
    "centro": [
     16.4,
@@ -114,7 +114,7 @@
    "vuelo": false
   },
   {
-   "id": "c676676b",
+   "id": "088d386d",
    "t": 15,
    "centro": [
     16.4,
@@ -129,7 +129,7 @@
    "corte": true
   },
   {
-   "id": "089ee0fc",
+   "id": "cca9ea46",
    "t": 20,
    "centro": [
     16.4,
@@ -144,7 +144,7 @@
  ],
  "elementos": [
   {
-   "id": "592769cb",
+   "id": "68913895",
    "desde": 0.2,
    "hasta": 5,
    "oculto": false,
@@ -156,7 +156,7 @@
    "fundido": 0.4
   },
   {
-   "id": "f06dd9f7",
+   "id": "56b94ca1",
    "desde": 0.3,
    "hasta": 10,
    "oculto": false,
@@ -182,7 +182,7 @@
    "fundido": 0.6
   },
   {
-   "id": "af55c2d2",
+   "id": "4f72c428",
    "desde": 5,
    "hasta": 10,
    "oculto": false,
@@ -237,7 +237,7 @@
    "modelo": "portacontenedores"
   },
   {
-   "id": "8612a560",
+   "id": "1f5b6bac",
    "desde": 5,
    "hasta": 9.6,
    "oculto": false,
@@ -257,7 +257,7 @@
    "lectura": "cartela"
   },
   {
-   "id": "24266b62",
+   "id": "077ef684",
    "desde": 10,
    "hasta": 20,
    "oculto": false,
@@ -352,7 +352,7 @@
    "estilo": "linea"
   },
   {
-   "id": "68b53d6c",
+   "id": "586ffba1",
    "desde": 10.3,
    "hasta": 20,
    "oculto": false,
@@ -435,7 +435,7 @@
    "estilo": "linea"
   },
   {
-   "id": "5b989f53",
+   "id": "d85e9c73",
    "desde": 10,
    "hasta": null,
    "oculto": false,
@@ -444,7 +444,7 @@
    "fundido": 0.5
   },
   {
-   "id": "441ae284",
+   "id": "b12a55d4",
    "desde": 10.4,
    "hasta": 14.8,
    "oculto": false,
@@ -464,7 +464,7 @@
    "lectura": "cartela"
   },
   {
-   "id": "b8dffe4c",
+   "id": "51b6a233",
    "desde": 10.05,
    "hasta": 14.15,
    "oculto": false,
@@ -484,7 +484,7 @@
    "lectura": "cartela"
   },
   {
-   "id": "2c1451b4",
+   "id": "9ca042b4",
    "desde": 15.1,
    "hasta": 20,
    "oculto": false,

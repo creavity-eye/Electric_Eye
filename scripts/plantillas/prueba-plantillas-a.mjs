@@ -48,6 +48,9 @@ const llamar = async (name, a = {}) => {
     // texto suelto
   }
   if (j?.avisos?.length) throw new Error(`${name} devolvió avisos: ${j.avisos.join(' | ')}`);
+  // Sin las ciudades del atlas: en estas plantillas solo salen los lugares que nombra la narración (pins y textos);
+  // las capitales de fondo amontonaban rótulos en los planos de continente (APRENDIZAJES, regla 1).
+  if (name === 'nuevo_proyecto') await llamar('configurar_estilo', {opciones: {ciudades: false}});
   return {r, t, j};
 };
 const etiqueta = (f) => (f === '9:16' ? '9x16' : '16x9');
@@ -138,8 +141,9 @@ const ruta = async (vertical) => {
     // África es alta: encuadrada por el sujeto quedaría diminuta en la franja del mapa (580 px). El cenital enseña las
     // dos rutas enteras (centro de su caja, zoom fijo) sin textos; cada distancia estrena después su propio plano.
     {tipo: 'cenital', desde: 10, duracion: 3.5, centro: [16.4, 1], zoom: 1.6},
-    {tipo: 'plano_medio', desde: 13.5, duracion: 3.5, sujeto: [[17, 33], [23, 35.4]]},
-    {tipo: 'plano_medio', desde: 17, duracion: 4, sujeto: [[15.4, -36.5], [21.4, -34.3]]},
+    // Cada distancia, en un plano que enseña su ruta: el texto en el centro y el zoom abierto a la ruta que nombra.
+    {tipo: 'plano_medio', desde: 13.5, duracion: 3.5, centro: [28, 32.6], zoom: 2.9},
+    {tipo: 'plano_medio', desde: 17, duracion: 4, centro: [11.5, -26], zoom: 2.4},
     {tipo: 'plano_general', desde: 21, duracion: 4, centro: [16.4, 4], zoom: 1.6, rumbo: 12},
   ] : [
     {tipo: 'plano_general', desde: 0, duracion: 5, sujeto: [[28, 32.6], [51.8, 12.2]]},
@@ -161,10 +165,10 @@ const ruta = async (vertical) => {
     {tipo: 'ruta', puntos: POR_EL_CABO, color: '#C0392B', bando: 'Desvío por el Cabo', trazo: 3, grosor: 5, desde: p4 + 0.3,
       hasta: fin, nombre: 'Desvío por el Cabo'},
     {tipo: 'leyenda', desde: p4},
-    {tipo: 'texto', en: [20, 34.2], texto: `Por Suez: ${redondo(suez.km)} km`, tamano: 18, desde: vertical ? p5 : p4 + 0.4,
+    {tipo: 'texto', en: vertical ? [28, 32.6] : [20, 34.2], texto: `Por Suez: ${redondo(suez.km)} km`, tamano: 18, desde: vertical ? p5 : p4 + 0.4,
       hasta: vertical ? p6 : 14.8,
       lectura: 'cartela', nombre: 'Distancia por Suez'},
-    {tipo: 'texto', en: vertical ? [18.4, -35.4] : [-3, 2.5], texto: `Por el Cabo: ${redondo(cabo.km)} km`, tamano: 18,
+    {tipo: 'texto', en: vertical ? [11.5, -26] : [-3, 2.5], texto: `Por el Cabo: ${redondo(cabo.km)} km`, tamano: 18,
       desde: vertical ? p6 : p4 + 1, hasta: vertical ? p7 : p7 - 0.1, lectura: 'cartela', nombre: 'Distancia por el Cabo'},
     {tipo: 'titulo', texto: `+${redondo(cabo.km - suez.km)} km de desvío`, subtitulo: 'Adén–Gibraltar, medido', desde: p7 + 0.1,
       hasta: fin, lectura: 'cta'},
@@ -257,7 +261,9 @@ const ranking = async (vertical) => {
   const planos = [
     {tipo: 'plano_general', desde: 0, duracion: t0, sujeto: [[13.4, 52.5], [77.2, 28.6]]},
     ...RANKING.map((r, i) => ({tipo: i % 2 ? 'plano_medio' : 'detalle', desde: t0 + i * paso, duracion: paso,
-      sujeto: [[r.capital[0] - 6, r.capital[1] - 4], [r.capital[0] + 6, r.capital[1] + 4]], rumbo: i % 2 ? 20 : -20})),
+      // La columna mayor necesita más cielo: su plano se abre el doble para que la etiqueta no se corte arriba.
+      sujeto: ((k) => [[r.capital[0] - 6 * k, r.capital[1] - 4 * k], [r.capital[0] + 6 * k, r.capital[1] + 4 * k]])(r.valor > 500 ? 2 : 1),
+      rumbo: i % 2 ? 20 : -20})),
     // En 16:9 el zoom out de cine va demasiado rápido para un cierre de 5 s (> 0,12 niveles/s): plano general.
     {tipo: vertical ? 'zoom_out' : 'plano_general', desde: cierre, duracion: fin - cierre, sujeto: [[-77, 38.9], [-30, 45]]},
   ];
@@ -270,7 +276,7 @@ const ranking = async (vertical) => {
       hasta: i === RANKING.length - 1 ? fin : d + paso});
     els.push({tipo: 'columna', en: r.capital, valor: r.valor, unidad: 'mil M$', texto: `${5 - i}.º ${r.pais === 'Estados Unidos' ? 'EE.UU.' : r.pais}`,
       // Altura proporcional al valor con tope de cuadro (la de EE. UU. con 0,9 km por mil M$ sacaba su etiqueta del cuadro).
-      alturaKm: Math.round(60 + r.valor * 0.45), radioKm: 90, color: i === RANKING.length - 1 ? 'aliado' : '#B07A3B', bando: r.pais,
+      alturaKm: Math.round(60 + r.valor * 0.3), radioKm: 90, color: i === RANKING.length - 1 ? 'aliado' : '#B07A3B', bando: r.pais,
       desde: d, hasta: d + paso, nombre: `Columna ${r.pais}`});
   });
   els.push({tipo: 'leyenda', desde: t0});
@@ -415,7 +421,7 @@ const energia = async (vertical) => {
   await llamar('planos_de_camara', {planos});
   const [tNs, tDe, tTs, tDep] = vertical ? [paso, 2 * paso, 3 * paso, 4 * paso] : [5, 5, 10, 15];
   await llamar('anadir_capa', {capa: 'gasoductos', filtro: {caja: [-10, 35, 45, 65]}, desde: 0.3, hasta: fin, color: '#D2691E',
-    estilo: {fluir: true, grosor: 4}}); // trazo grueso: con el de serie los ductos casi no se veían en la hoja
+    estilo: {fluir: true, grosor: 8}}); // el ancho es grosor × (0,22 + 0,78·v²): con 8, ≥ 3 px también en los ductos menores
   await llamar('anadir_elementos', {elementos: [
     {tipo: 'pais', pais: 'Rusia', color: 'adversario', bando: 'Productor: Rusia', desde: 0.3, hasta: tDe},
     {tipo: 'pais', pais: 'Alemania', color: 'aliado', bando: 'Consumidores', desde: tDe, hasta: tTs},

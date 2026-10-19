@@ -1,7 +1,7 @@
 {
  "version": 1,
- "id": "20261019220635-ic56",
- "creado": "2026-10-19T22:06:35.295Z",
+ "id": "20261019223612-d8hd",
+ "creado": "2026-10-19T22:36:12.966Z",
  "nombre": "El ranking",
  "ancho": 1920,
  "alto": 1080,
@@ -16,7 +16,7 @@
   "etiquetasPaises": true,
   "soloHistoria": true,
   "modelos3d": true,
-  "ciudades": true,
+  "ciudades": false,
   "rios": false,
   "provincias": false,
   "mares": true,
@@ -31,7 +31,7 @@
  "esquema": 2,
  "camara": [
   {
-   "id": "9eaaeca6",
+   "id": "08fc5088",
    "t": 0,
    "centro": [
     45.3,
@@ -45,7 +45,7 @@
    "plano": "plano_general"
   },
   {
-   "id": "8709c6be",
+   "id": "b9a62872",
    "t": 4.49,
    "centro": [
     45.3,
@@ -58,7 +58,7 @@
    "vuelo": false
   },
   {
-   "id": "23d7570d",
+   "id": "ebeeb716",
    "t": 4.5,
    "centro": [
     77.21,
@@ -73,7 +73,7 @@
    "corte": true
   },
   {
-   "id": "3f8c0b23",
+   "id": "4620b578",
    "t": 8.49,
    "centro": [
     77.21,
@@ -86,7 +86,7 @@
    "vuelo": false
   },
   {
-   "id": "da26f292",
+   "id": "f620f2b3",
    "t": 8.5,
    "centro": [
     11.86935,
@@ -101,7 +101,7 @@
    "corte": true
   },
   {
-   "id": "e0e30b7e",
+   "id": "d07ee087",
    "t": 12.49,
    "centro": [
     14.923,
@@ -114,7 +114,7 @@
    "vuelo": false
   },
   {
-   "id": "c4b7c1fb",
+   "id": "7e0feada",
    "t": 12.5,
    "centro": [
     37.62,
@@ -129,7 +129,7 @@
    "corte": true
   },
   {
-   "id": "b342a6cb",
+   "id": "fb0d3e98",
    "t": 16.49,
    "centro": [
     37.62,
@@ -142,7 +142,7 @@
    "vuelo": false
   },
   {
-   "id": "69d3e545",
+   "id": "5b39813f",
    "t": 16.5,
    "centro": [
     114.86935,
@@ -157,7 +157,7 @@
    "corte": true
   },
   {
-   "id": "8c988774",
+   "id": "492fcd17",
    "t": 20.49,
    "centro": [
     117.923,
@@ -170,13 +170,13 @@
    "vuelo": false
   },
   {
-   "id": "81dba843",
+   "id": "74f55f98",
    "t": 20.5,
    "centro": [
     -77.04,
-    39.01298
+    39.35581
    ],
-   "zoom": 4.977,
+   "zoom": 3.977,
    "rumbo": -20,
    "inclinacion": 58,
    "curva": "suave",
@@ -185,20 +185,20 @@
    "corte": true
   },
   {
-   "id": "c44b7909",
+   "id": "8c4dac17",
    "t": 24.49,
    "centro": [
     -77.04,
-    39.01298
+    39.35581
    ],
-   "zoom": 5.157,
+   "zoom": 4.157,
    "rumbo": -20,
    "inclinacion": 58,
    "curva": "suave",
    "vuelo": false
   },
   {
-   "id": "3b396a13",
+   "id": "e6160953",
    "t": 24.5,
    "centro": [
     -53.5,
@@ -213,7 +213,7 @@
    "corte": true
   },
   {
-   "id": "e8b57c0c",
+   "id": "a7ef5823",
    "t": 29.5,
    "centro": [
     -53.5,
@@ -228,7 +228,7 @@
  ],
  "elementos": [
   {
-   "id": "3e5423e5",
+   "id": "e152fb52",
    "desde": 0.2,
    "hasta": 4.5,
    "oculto": false,
@@ -240,7 +240,7 @@
    "fundido": 0.2
   },
   {
-   "id": "79f445cd",
+   "id": "e3bd1771",
    "desde": 4.5,
    "hasta": 8.5,
    "oculto": false,
@@ -255,7 +255,7 @@
    "fundido": 0.6
   },
   {
-   "id": "bcf163e5",
+   "id": "d9001a8d",
    "desde": 4.5,
    "hasta": 8.5,
    "oculto": false,
@@ -266,7 +266,7 @@
     77.21,
     28.61
    ],
-   "alturaKm": 99,
+   "alturaKm": 86,
    "radioKm": 90,
    "color": "#B07A3B",
    "forma": "hexagono",
@@ -277,7 +277,7 @@
    "fundido": 0.2
   },
   {
-   "id": "d12a9f8e",
+   "id": "e4413c46",
    "desde": 8.5,
    "hasta": 12.5,
    "oculto": false,
@@ -292,7 +292,7 @@
    "fundido": 0.6
   },
   {
-   "id": "aa896f40",
+   "id": "c1c3b8db",
    "desde": 8.5,
    "hasta": 12.5,
    "oculto": false,
@@ -303,7 +303,7 @@
     13.4,
     52.52
    ],
-   "alturaKm": 100,
+   "alturaKm": 87,
    "radioKm": 90,
    "color": "#B07A3B",
    "forma": "hexagono",
@@ -314,7 +314,7 @@
    "fundido": 0.2
   },
   {
-   "id": "19cc932d",
+   "id": "746ea3ea",
    "desde": 12.5,
    "hasta": 16.5,
    "oculto": false,
@@ -329,7 +329,7 @@
    "fundido": 0.6
   },
   {
-   "id": "a3d6802f",
+   "id": "cb820b4a",
    "desde": 12.5,
    "hasta": 16.5,
    "oculto": false,
@@ -340,7 +340,7 @@
     37.62,
     55.75
    ],
-   "alturaKm": 127,
+   "alturaKm": 105,
    "radioKm": 90,
    "color": "#B07A3B",
    "forma": "hexagono",
@@ -351,7 +351,7 @@
    "fundido": 0.2
   },
   {
-   "id": "a6c7b5f3",
+   "id": "cbd8941e",
    "desde": 16.5,
    "hasta": 20.5,
    "oculto": false,
@@ -366,7 +366,7 @@
    "fundido": 0.6
   },
   {
-   "id": "71a7bbc0",
+   "id": "16623ab4",
    "desde": 16.5,
    "hasta": 20.5,
    "oculto": false,
@@ -377,7 +377,7 @@
     116.4,
     39.9
    ],
-   "alturaKm": 201,
+   "alturaKm": 154,
    "radioKm": 90,
    "color": "#B07A3B",
    "forma": "hexagono",
@@ -388,7 +388,7 @@
    "fundido": 0.2
   },
   {
-   "id": "26b16f4d",
+   "id": "2b32fc5e",
    "desde": 20.5,
    "hasta": 29.5,
    "oculto": false,
@@ -403,7 +403,7 @@
    "fundido": 0.6
   },
   {
-   "id": "3e3f5bdb",
+   "id": "09cdb451",
    "desde": 20.5,
    "hasta": 24.5,
    "oculto": false,
@@ -414,7 +414,7 @@
     -77.04,
     38.9
    ],
-   "alturaKm": 509,
+   "alturaKm": 359,
    "radioKm": 90,
    "color": "#679759",
    "forma": "hexagono",
@@ -425,7 +425,7 @@
    "fundido": 0.2
   },
   {
-   "id": "6393af52",
+   "id": "7a72bdba",
    "desde": 4.5,
    "hasta": null,
    "oculto": false,
@@ -434,7 +434,7 @@
    "fundido": 0.5
   },
   {
-   "id": "70287353",
+   "id": "1ff7815f",
    "desde": 24.6,
    "hasta": 29.5,
    "oculto": false,
