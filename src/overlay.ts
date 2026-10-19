@@ -8,7 +8,7 @@ import {anotarBajoPanel, panelesOverlay, ultimasCajas} from './capas';
 import {capaEnPantalla, type FilaLeyenda, type Leyenda, leyendaDe} from './tematicas';
 import {silueta} from './iconos';
 import {conCreditosEpocas, filtroArchivo, granoArchivo, pintarEpocas} from './epocas';
-import {anotarTexto, cajaLeyendaReel, type EntradaReel, esReel, LETRA_REEL, pintarLeyendaReel, REJILLA, textosFotograma} from './reel';
+import {anotarTexto, avanzarLeyenda, type CandidataLeyenda, type EntradaReel, esReel, LETRA_REEL, pintarLeyendaReel, REJILLA, textosFotograma} from './reel';
 import type {ElemCifra, ElemGrafico, ElemRecorte, ElemSituacion, ElemTitulo, EstiloId, OpcionesEstilo, Proyecto} from './proyecto';
 
 // Capa 2D encima del mapa: títulos, fuente, grano de película y viñeta.
@@ -358,6 +358,8 @@ export type ApoyoOverlay = {
   focoEn?: (x0: number, y0: number, x1: number, y1: number) => number;
   /** Esquina elegida para la leyenda: se decide una vez por render y no salta de un fotograma a otro. */
   memoria?: Map<string, string>;
+  /** Colores en el encuadre y su fracción del cuadro (exportar.ts, coloresEnMapa): relevancia de la leyenda viva del reel. */
+  coloresEn?: () => Map<string, number>;
 };
 
 /** Segundo del cuadro que se está pintando (para los registros del informe de calidad). */
@@ -459,16 +461,25 @@ export const pintarOverlay = (ctx: CanvasRenderingContext2D, w: number, h: numbe
     if (ley) leyendas.push({ley, op});
   }
   if (reel) {
-    // Las filas de las capas («Ruta principal», «Ruta secundaria») entran en la misma caja, detrás de los bandos.
+    // Leyenda viva (src/reel.ts): cada entrada solo está si lo que explica se ve en el encuadre. Bandos y países, por
+    // su color (≥ 1,2 % del cuadro, o una pieza de ese color en pantalla); filas de capas, si la capa tiene rasgos en
+    // pantalla (capaEnPantalla). Sin medida del mapa (miniaturas), todo cuenta como visible.
+    const colores = opts.coloresEn?.();
+    const cand: CandidataLeyenda[] = entradasReel.map((x) => {
+      const area = colores ? colores.get(x.color.trim().toLowerCase()) ?? 0 : 1;
+      return {...x, area, relevante: x.op > 0.5 && area >= 0.012};
+    });
     for (const {ley, op} of leyendas) for (const f of ley.filas) {
-      if (!entradasReel.some((x) => x.texto === f.texto)) entradasReel.push({texto: f.texto, color: f.color, op, tipo: f.tipo === 'linea' || f.tipo === 'flujo' ? 'linea' : 'caja'});
+      if (!cand.some((x) => x.texto === f.texto)) cand.push({texto: f.texto, color: f.color, op, area: 1, relevante: op > 0.5,
+        tipo: f.tipo === 'linea' || f.tipo === 'flujo' ? 'linea' : 'caja'});
     }
-    // El hueco de la leyenda es obstáculo duro para los rótulos del mapa en todo el reel, haya o no entradas.
-    rotulosBajo(w, cajaLeyendaReel(w), 'la leyenda', t);
-    pintarLeyendaReel(ctx, w, entradasReel, 1);
+    const items = avanzarLeyenda(t, cand, cortesDe(p.camara));
+    const caja = pintarLeyendaReel(ctx, w, t, items);
+    // Los rótulos del mapa se apartan de lo que ocupa la leyenda en este fotograma (nada si no hay).
+    if (caja) rotulosBajo(w, caja, 'la leyenda', t);
   } else if (leyendas.length) pintarLeyendas(ctx, w, h, u, p, t, leyendas, Boolean(p.marca?.imagen), opts);
 
-  // Reel: la fuente va en su franja D (y 1206), bajo la leyenda fija, sobre una placa (se lee sobre mar o papel claros).
+  // Reel: la fuente va en su franja D (y 1206), sobre una placa (se lee sobre mar o papel claros).
   if (reel && p.fuente) {
     pintarFuenteReel(ctx, w, p.fuente);
     p = {...p, fuente: ''};

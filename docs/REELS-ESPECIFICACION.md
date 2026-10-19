@@ -37,16 +37,30 @@ El mapa va a sangre completa (0,0)-(1080,1920) como fondo. SOLO el texto, la ley
 - Banda de botones: x 780 a 1080, y 840 a 1248 [O TikTok]. Ningún texto (tampoco leyenda ni fuente) puede invadirla (a esa altura el borde derecho útil es x=780).
 - Franja A, cabecera: y 290 a 470 (180 px). Fecha + título.
 - Franja B, mapa y rótulos: y 470 a 1050 (580 px). Centro óptico del sujeto: y=760.
-- Franja C, leyenda FIJA: y 1060 a 1200 (140 px).
+- Franja C, leyenda viva: y 1054 a 1236 (zona máxima; solo ocupa lo que muestra).
 - Franja D, fuente: y 1206 a 1248 (42 px).
 - Prohibido texto en y 0 a 290 y y 1248 a 1920 (solo mapa, degradado oscuro opcional).
 
-## 3. Hueco FIJO de la leyenda
+## 3. Leyenda viva (sustituye al hueco fijo, 19-10)
 
-- Rectángulo x 120, y 1060, ancho 660 (hasta x=780, fuera de la banda de botones oficial de TikTok), alto 140.
-- Posición idéntica en TODOS los planos del reel: no se anima, no se mueve, solo cambia su contenido con fundido de 200 ms [D].
-- Fondo: negro al 60% de opacidad, radio 16 px, relleno interno 20 px. Contenido: máximo 3 entradas (muestra de color 36x36 + texto 36 px).
-- Ningún rótulo, cartela ni elemento del mapa puede cubrir este rectángulo; el motor de colocación lo trata como obstáculo duro.
+El hueco fijo (caja de 660×140 siempre en pantalla) explicaba colores que no se veían («■ Irán» sobre el Líbano) y
+ocupaba media pantalla. Ahora la leyenda es viva (src/reel.ts, `avanzarLeyenda` y `pintarLeyendaReel`):
+
+- **Relevancia.** Una entrada solo está si lo que explica se ve en ese fotograma: bandos y países por su color
+  (≥ 1,2 % del cuadro en una rejilla de 12×21 puntos, o una pieza —ficha, pin, ruta, frente— de ese color en pantalla;
+  src/exportar.ts, `coloresEnMapa`); filas de capas temáticas si la capa tiene rasgos en pantalla. Nada relevante: no hay leyenda.
+- **Histéresis y lectura.** Una vez dentro, se queda al menos su tiempo de lectura (servidor/lectura.mjs, tipo
+  «leyenda»: 0,5 s + palabras/3,5, mínimo 2 s; nunca < 1,2 s) más la entrada; sale cuando lleva 0,25 s sin verse (en un
+  corte, en el acto si ya se ha leído). No entra nada en los últimos 0,8 s de un plano ni si no da tiempo a leerla antes del corte.
+- **Forma y sitio.** Pastillas al ancho de su texto (Inter 600 a 36 px, alto 54, tinta 84 % con filete claro y sombra
+  corta; muestra de color 26 px con borde, o trazo para líneas), apiladas desde abajo a la izquierda: x 120, fondo en
+  y 1236, separación 10 px; máximo 3 a la vez (zona máxima x 120–780, y 1054–1236: fuera de la franja del mapa y de la banda de botones).
+- **Animación** (función de t, sin temporizadores): la muestra salta primero con un ligero rebote, la pastilla se
+  despliega desde ella (0,34 s) y el texto entra deslizándose 18 px; al salir se repliega en la muestra (0,28 s). Las que
+  entran a la vez se escalonan 0,12 s; las demás se recolocan con suavidad (su hueco crece o se cierra).
+  Si el tiempo salta (editor), lo relevante aparece ya puesto.
+- Los rótulos del mapa se apartan de lo que ocupa la leyenda en ese fotograma.
+- 16:9 sin cambios (panel de bandos de siempre).
 
 ## 4. Tamaños de letra por tipo de texto
 
@@ -104,7 +118,7 @@ Origen: mapa horizontal 16:9 (1920x1080). Un recorte vertical 9:16 de esa imagen
 | 2 | Texto con y entre 840 y 1248 no pasa de x=780 | 0 px de invasión |
 | 3 | Tamaño de letra en px sobre 1080x1920 | >= 40 rótulo, >= 36 leyenda, >= 30 fuente |
 | 4 | Solape entre cajas de texto (con relleno 16 px) | 0 px2, separación >= 24 px |
-| 5 | Posición de la leyenda frente a (120,1060,660x140) | desviación 0 px en todos los fotogramas |
+| 5 | Pastillas de la leyenda: x0 = 120, dentro de x 120–780, y 1054–1236; máx. 3 | 0 fallos (scripts/comprobar-reel.mjs) |
 | 6 | Nada del mapa-texto tapa la leyenda | 0 px2 de solape |
 | 7 | Elementos de texto en mapa simultáneos | <= 4 (cartelas <= 1) |
 | 8 | Palabras de texto en mapa por plano | <= 18 |

@@ -199,6 +199,43 @@ export const focoEnMapa = (map: maplibregl.Map) => (x0: number, y0: number, x1: 
   return suma / (nx * ny * 4);
 };
 
+/**
+ * Colores que se ven en el encuadre y cuánto ocupan (fracción del cuadro, en minúsculas): rellenos de países,
+ * territorios, zonas y épocas muestreados en una rejilla de 12×21 puntos; las piezas (fichas, pines, rutas, frentes)
+ * cuentan como presentes con 0,05 si alguna está en pantalla. Lo usa la leyenda viva del reel (overlay.ts).
+ */
+export const coloresEnMapa = (map: maplibregl.Map) => () => {
+  const c = map.getContainer();
+  const [W, H] = [c.clientWidth, c.clientHeight];
+  const capas = (map.getStyle()?.layers ?? []).map((l) => l.id).filter((id) => map.getLayoutProperty(id, 'visibility') !== 'none');
+  const rellenos = capas.filter((id) => /^(mm-pais-relleno|mm-territorio|mm-zonas-relleno|mm-epoca-.*-relleno)$/.test(id));
+  const piezas = capas.filter((id) => /^mm-(pins|fichas|rutas|columnas|frente|ataque)/.test(id));
+  const out = new Map<string, number>();
+  const suma = (color: unknown, v: number) => {
+    if (typeof color !== 'string') return;
+    const k = color.trim().toLowerCase();
+    out.set(k, (out.get(k) ?? 0) + v);
+  };
+  const leer = (f: maplibregl.MapGeoJSONFeature) => {
+    const st = (f.state ?? {}) as {color?: string; op?: number};
+    return {color: st.color ?? f.properties?.color, op: Number(st.op ?? f.properties?.op ?? 1)};
+  };
+  const [nx, ny] = [12, 21];
+  if (rellenos.length) for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) {
+    const fs = map.queryRenderedFeatures([((i + 0.5) / nx) * W, ((j + 0.5) / ny) * H], {layers: rellenos});
+    // Solo el relleno visible de encima (el primero opaco) cuenta en ese punto.
+    for (const f of fs) { const x = leer(f); if (x.color && x.op > 0.2) { suma(x.color, 1 / (nx * ny)); break; } }
+  }
+  if (piezas.length) {
+    const vistos = new Set<string>();
+    for (const f of map.queryRenderedFeatures([[0, 0], [W, H]], {layers: piezas})) {
+      const x = leer(f);
+      if (typeof x.color === 'string' && x.op > 0.2 && !vistos.has(x.color.toLowerCase())) { vistos.add(x.color.toLowerCase()); suma(x.color, 0.05); }
+    }
+  }
+  return out;
+};
+
 class Renderizador {
   private map!: maplibregl.Map;
   get mapa() {
@@ -428,7 +465,7 @@ class Renderizador {
     medir('componerMapa', () => componerMapa(ctx, this.map.getCanvas(), lienzo.width, lienzo.height, this.p.opciones, this.p.estilo,
       {zoom: this.map.getZoom(), inclinacion: this.map.getPitch()}));
     sincronizar('gpu.componerMapa', lienzo);
-    medir('pintarOverlay', () => pintarOverlay(ctx, lienzo.width, lienzo.height, this.p, t, {datosEn: datosEnMapa(this.map), focoEn: focoEnMapa(this.map), memoria: this.memoriaOverlay}));
+    medir('pintarOverlay', () => pintarOverlay(ctx, lienzo.width, lienzo.height, this.p, t, {datosEn: datosEnMapa(this.map), focoEn: focoEnMapa(this.map), coloresEn: coloresEnMapa(this.map), memoria: this.memoriaOverlay}));
     sincronizar('gpu.overlay', lienzo);
   }
 

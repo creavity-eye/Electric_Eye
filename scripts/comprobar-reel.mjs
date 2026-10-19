@@ -5,7 +5,7 @@
 //   - dos textos se solapan (texto cortado o tapado),
 //   - un rótulo baja de 40 px, la leyenda de 34 o la fuente de 22,
 //   - hay más de 4 textos de mapa a la vez,
-//   - la leyenda no está exactamente en (120, 1060, 660×140) o se mueve entre fotogramas,
+//   - una pastilla de la leyenda viva sale de su zona (x 120–780, y 1054–1236) o no está pegada a x 120,
 //   - un texto no dura lo que tarda en leerse o sobra (docs/REELS-CINE.md §6, servidor/lectura.mjs): todos los reels
 //     de la galería, por su tipo (título, rótulo, cartela, fecha, cierre…), y en los fotogramas de abajo, un texto que
 //     está en su tiempo mínimo de lectura (de que termina de entrar a que se ha podido leer) pero no se ha pintado (el
@@ -59,7 +59,6 @@ try {
     const ruta = `public/escenarios/${esc}.9x16.json`;
     if (!existsSync(ruta)) continue;
     const p = JSON.parse(readFileSync(ruta, 'utf8'));
-    let leyenda = null;
     for (const t of ts) {
       const cajas = await pag.evaluate(async ([p, t]) => { await window.eeFoto(p, 304, t); return window.eeTextosReel(); }, [p, t]);
       const donde = `${esc} t=${t}`;
@@ -83,18 +82,18 @@ try {
       }
       const mapa = cajas.filter((c) => c.tipo === 'rotulo' || c.tipo === 'cartela').length;
       if (mapa > 4) fallos.push(`${donde}: ${mapa} textos de mapa a la vez (> 4)`);
-      const ley = cajas.find((c) => c.tipo === 'leyenda');
-      if (ley) {
-        const k = ley.caja.map((v) => Math.round(v)).join(',');
-        if (k !== '120,1060,780,1200') fallos.push(`${donde}: la leyenda está en [${k}], no en 120,1060,780,1200`);
-        if (leyenda && leyenda !== k) fallos.push(`${donde}: la leyenda se ha movido (${leyenda} → ${k})`);
-        leyenda = k;
+      // Leyenda viva (src/reel.ts): pastillas al ancho de su texto, apiladas desde abajo a la izquierda en la franja C.
+      const pastillas = cajas.filter((c) => c.tipo === 'leyenda');
+      for (const c of pastillas) {
+        const [x0, y0, x1, y1] = c.caja.map((v) => Math.round(v));
+        if (x0 !== 120 || x1 > 780 || y0 < 1054 || y1 > 1236) fallos.push(`${donde}: pastilla «${c.texto}» fuera de su zona [${x0},${y0},${x1},${y1}]`);
       }
+      if (pastillas.length > 3) fallos.push(`${donde}: ${pastillas.length} pastillas de leyenda a la vez (> 3)`);
       console.log(`${donde}: ${cajas.length} textos (${mapa} de mapa)`);
     }
   }
   await nav.close();
-  console.log(fallos.length ? `\n${fallos.length} fallos:\n  ${fallos.join('\n  ')}` : '\nreel sin textos cortados, solapados, cortos de lectura ni leyenda movida');
+  console.log(fallos.length ? `\n${fallos.length} fallos:\n  ${fallos.join('\n  ')}` : '\nreel sin textos cortados, solapados, cortos de lectura ni leyenda fuera de su zona');
   fin(fallos.length ? 1 : 0);
 } catch (e) {
   console.log(String(e));

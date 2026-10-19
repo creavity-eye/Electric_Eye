@@ -1,4 +1,4 @@
-// Modo reel (9:16): rejilla fija de docs/REELS-ESPECIFICACION.md sobre 1080×1920 y la leyenda única en su hueco fijo.
+// Modo reel (9:16): rejilla fija de docs/REELS-ESPECIFICACION.md sobre 1080×1920 y la leyenda viva (solo lo que se ve).
 // Todas las medidas están en px de un cuadro de 1080 de ancho; se escalan con s = w / 1080.
 
 /** Rejilla de la especificación (§2 y §3), px sobre 1080×1920. */
@@ -12,8 +12,8 @@ export const REJILLA = {
   cabecera: {y0: 290, y1: 470},
   /** Franja B, mapa y rótulos. */
   mapa: {y0: 470, y1: 1050},
-  /** Franja C, hueco FIJO de la leyenda. */
-  leyenda: {x: 120, y: 1060, w: 660, h: 140},
+  /** Franja C, zona de la leyenda viva (pastillas apiladas desde abajo; solo ocupan lo que muestran). */
+  leyenda: {x: 120, y: 1054, w: 660, h: 182},
   /** Fuente: una línea pequeña arriba a la izquierda, sobre la cabecera (y 258–286); la franja D queda libre. */
   fuente: {y0: 258, y1: 286},
 } as const;
@@ -26,7 +26,7 @@ export const MAX_TEXTOS_MAPA = 4;
 
 export const esReel = (w: number, h: number) => h > w * 1.5;
 
-/** Hueco fijo de la leyenda en px del lienzo. */
+/** Zona máxima de la leyenda viva en px del lienzo. */
 export const cajaLeyendaReel = (w: number): [number, number, number, number] => {
   const s = w / 1080;
   const L = REJILLA.leyenda;
@@ -54,68 +54,157 @@ export const anotarTexto = (c: CajaTexto, w: number, lista = textosFotograma) =>
 
 const INTER = '"Inter", "Helvetica Neue", Arial, sans-serif';
 
+/** Segundos que una entrada de la leyenda tarda en leerse (servidor/lectura.mjs, tipo «leyenda»: 0,5 s + palabras / 3,5, mínimo 2 s). */
+export const lecturaLeyenda = (texto: string) => {
+  const palabras = Math.max(1, String(texto).split(/\s+/).filter((x) => /[\p{L}\p{N}]/u.test(x)).length);
+  return Math.max(2, 0.5 + palabras / 3.5);
+};
+
+/** Reglas de la leyenda viva (docs/REELS-ESPECIFICACION.md §3). */
+export const LEYENDA_VIVA = {
+  /** Entrada y salida, s. */
+  entra: 0.34, sale: 0.28,
+  /** Lo que debe seguir sin verse una entrada antes de irse (evita parpadeos por un fotograma), s. */
+  rebote: 0.25,
+  /** Tiempo mínimo en pantalla: el de lectura, nunca por debajo de 1,2 s. */
+  minimo: 1.2,
+  /** Nada nuevo en los últimos 0,8 s de un plano (y nunca si no da tiempo a leerla antes del corte). */
+  finPlano: 0.8,
+  /** Pastillas a la vez (además de los 4 textos de mapa). */
+  maximo: 3,
+  /** Pastilla: alto, separación y fondo de la pila (px de 1080). */
+  alto: 54, hueco: 10, base: 1236, x: 120, xMax: 780,
+} as const;
+
+/** Candidata a la leyenda en un fotograma: `relevante` = lo que explica se ve ahora en el encuadre. */
+export type CandidataLeyenda = EntradaReel & {relevante: boolean; area: number};
+type Viva = {texto: string; color: string; tipo?: 'caja' | 'linea'; tIn: number; tOut: number | null; visto: number; orden: number};
+const viva = {t: -1, items: new Map<string, Viva>(), n: 0};
+
 /**
- * Leyenda única del reel: siempre en el mismo rectángulo (x 120, y 1060, 660×140; acaba en x 780, fuera de la banda de botones), aunque cambie su contenido.
- * Hasta 4 entradas: una por fila si caben a 36 px (34 como mínimo); si no, en dos columnas. Una entrada que no cabe
- * entera se descarta (nunca se corta).
+ * Estado de la leyenda viva en el segundo t. El render va fotograma a fotograma: el estado avanza con t y se recalcula
+ * desde cero si t salta atrás o más de 0,6 s (el editor al arrastrar): entonces lo relevante se da por ya presente,
+ * sin animación. Todo es función de t (sin temporizadores).
  */
-export const pintarLeyendaReel = (ctx: CanvasRenderingContext2D, w: number, entradas: EntradaReel[], op: number) => {
-  const vistas = entradas.filter((e) => e.op > 0.01);
-  if (!vistas.length || op <= 0) return;
+export const avanzarLeyenda = (t: number, cand: CandidataLeyenda[], cortes: number[]) => {
+  const V = LEYENDA_VIVA;
+  const salto = t < viva.t - 1e-4 || t - viva.t > 0.6;
+  if (salto) { viva.items.clear(); viva.n = 0; }
+  viva.t = t;
+  const corte = cortes.find((c) => c > t + 1e-6) ?? Infinity;
+  const vivos = () => [...viva.items.values()].filter((x) => x.tOut == null);
+  // Las que entran en el mismo fotograma lo hacen escalonadas (0,12 s), de abajo arriba.
+  let escalon = 0;
+  for (const c of cand) {
+    const it = viva.items.get(c.texto);
+    if (c.relevante) {
+      if (it && it.tOut == null) { it.visto = t; it.color = c.color; continue; }
+      // Entra solo si da tiempo a leerla antes del corte y queda hueco (una que sale deja el sitio al terminar).
+      const lee = Math.max(V.minimo, lecturaLeyenda(c.texto)) + V.entra;
+      if (!salto && corte - t < Math.max(V.finPlano, lee)) continue;
+      if (vivos().length >= V.maximo) continue;
+      if (it) viva.items.delete(c.texto);
+      viva.items.set(c.texto, {texto: c.texto, color: c.color, tipo: c.tipo, tIn: salto ? t - 1 : t + 0.12 * escalon++, tOut: null, visto: t, orden: viva.n++});
+    }
+  }
+  for (const it of viva.items.values()) {
+    if (it.tOut != null) { if (t - it.tOut > V.sale) viva.items.delete(it.texto); continue; }
+    const sigue = cand.some((c) => c.texto === it.texto && c.relevante);
+    const leida = t - it.tIn >= Math.max(V.minimo, lecturaLeyenda(it.texto)) + V.entra;
+    // En un corte, lo que ya no se ve sale aunque no haya pasado el rebote.
+    const cortado = cortes.some((c) => c > it.visto && c <= t);
+    if (!sigue && leida && (t - it.visto >= V.rebote || cortado)) it.tOut = t;
+  }
+  return [...viva.items.values()].sort((a, b) => a.orden - b.orden);
+};
+
+const sat = (x: number) => Math.max(0, Math.min(1, x));
+const suave = (x: number) => { const k = sat(x); return k * k * (3 - 2 * k); };
+const salida = (x: number) => 1 - Math.pow(1 - sat(x), 3);
+const rebota = (x: number) => { const k = sat(x); const c = 1.9; return 1 + (c + 1) * Math.pow(k - 1, 3) + c * Math.pow(k - 1, 2); };
+
+/**
+ * Leyenda viva del reel: una pastilla por entrada, al ancho de su texto, apiladas desde abajo a la izquierda (x 120,
+ * fondo en y 1236; nunca pasan de x 780 ni suben de y 1054, fuera de la franja del mapa). Entrada con intención: la
+ * muestra de color salta primero (con un pequeño rebote), la pastilla se despliega desde ella y el texto entra
+ * deslizándose; al salir, se repliega en la muestra. Las demás se recolocan con suavidad. Devuelve la caja ocupada.
+ */
+export const pintarLeyendaReel = (ctx: CanvasRenderingContext2D, w: number, t: number, items: ReturnType<typeof avanzarLeyenda>) => {
+  if (!items.length) return null;
+  const V = LEYENDA_VIVA;
   const s = w / 1080;
-  const [x0, y0, x1, y1] = cajaLeyendaReel(w);
-  const muestra = 36 * s;
-  const sep = 14 * s;
+  const alto = V.alto * s;
+  const tam = LETRA_REEL.leyenda;
   ctx.save();
-  ctx.letterSpacing = `${1 * s}px`;
-  // Hasta 4 (rejilla 2×2): con 3, la leyenda de Ucrania perdía «Ocupado por Rusia» (desviación de la especificación, §3).
-  const lista = vistas.slice(0, 4);
-  const mide = (tx: string, t: number) => { ctx.font = `600 ${Math.round(t * s)}px ${INTER}`; return ctx.measureText(tx).width; };
-  // Disposición: 1 o 2 entradas, una por fila (36 px). Con 3, dos columnas si caben; si no, tres filas a 34 px con
-  // menos relleno. Una entrada que ni así cabe entera se descarta (nunca se corta).
-  // Dos columnas de ancho ajustado al texto: la izquierda tan ancha como su entrada más larga, la derecha con el resto.
-  const prueba = (columnas: number, pad: number, tam: number) => {
-    const util = x1 - x0 - pad * 2;
-    if (columnas === 1) return {columnas, pad, tam, anchoCol: util, caben: lista.filter((e) => mide(e.texto, tam) <= util - muestra - sep)};
-    const izq = Math.max(...lista.filter((_, i) => i % 2 === 0).map((e) => mide(e.texto, tam))) + muestra + sep;
-    const anchoCol = Math.min(izq, util / 2 + 120 * s);
-    const der = util - anchoCol - sep * 2;
-    return {columnas, pad, tam, anchoCol, caben: lista.filter((e, i) => mide(e.texto, tam) <= (i % 2 ? der : anchoCol) - muestra - sep)};
-  };
-  const opciones = lista.length <= 2
-    ? [prueba(1, 20 * s, LETRA_REEL.leyenda), prueba(1, 20 * s, LETRA_REEL.leyendaMin)]
-    : lista.length === 3
-      ? [prueba(2, 20 * s, LETRA_REEL.leyenda), prueba(2, 20 * s, LETRA_REEL.leyendaMin), prueba(1, 14 * s, LETRA_REEL.leyendaMin)]
-      : [prueba(2, 20 * s, LETRA_REEL.leyenda), prueba(2, 20 * s, LETRA_REEL.leyendaMin)];
-  const elegida = opciones.find((o) => o.caben.length === lista.length) ?? opciones[opciones.length - 1];
-  const {columnas, pad, tam, anchoCol, caben} = elegida;
-  if (!caben.length) { ctx.restore(); return; }
-  const filas = Math.ceil(caben.length / columnas);
-  const altoUtil = y1 - y0 - pad * 2;
-  ctx.globalAlpha = op;
-  ctx.fillStyle = 'rgba(0,0,0,0.6)';
-  ctx.beginPath();
-  ctx.roundRect(x0, y0, x1 - x0, y1 - y0, 16 * s);
-  ctx.fill();
-  anotarTexto({tipo: 'leyenda', texto: caben.map((e) => e.texto).join(' | '), caja: [x0, y0, x1, y1], px: tam}, w);
-  const altoFila = altoUtil / Math.max(1, filas);
   ctx.font = `600 ${Math.round(tam * s)}px ${INTER}`;
+  ctx.letterSpacing = `${0.6 * s}px`;
   ctx.textBaseline = 'middle';
-  caben.forEach((e, i) => {
-    const c = columnas === 2 ? i % 2 : 0;
-    const f = columnas === 2 ? Math.floor(i / 2) : i;
-    const x = x0 + pad + c * (anchoCol + sep * 2);
-    const cy = y0 + pad + altoFila * f + altoFila / 2;
-    ctx.globalAlpha = op * e.op;
-    ctx.fillStyle = e.color;
+  let y = V.base * s;
+  let caja: [number, number, number, number] | null = null;
+  for (const it of items) {
+    const kIn = (t - it.tIn) / V.entra;
+    const kOut = it.tOut == null ? 0 : (t - it.tOut) / V.sale;
+    // Peso en la pila: la pastilla que entra empuja a las de arriba y la que sale les cede el sitio, sin saltos.
+    const peso = suave(kIn * 1.4) * (1 - suave(kOut));
+    if (peso <= 0.001) continue;
+    const muestraA = it.tOut == null ? rebota(kIn / 0.55) : 1 - suave((kOut - 0.45) / 0.55);
+    const despliegue = it.tOut == null ? salida((kIn - 0.25) / 0.75) : 1 - suave(kOut / 0.7);
+    const texto = it.tOut == null ? suave((kIn - 0.4) / 0.6) : 1 - suave(kOut / 0.45);
+    const pad = 16 * s;
+    const lado = 26 * s;
+    const sep = 14 * s;
+    const anchoMax = Math.min(ctx.measureText(it.texto).width + pad * 2 + lado + sep, (V.xMax - V.x) * s);
+    const x0 = V.x * s;
+    const y1 = y;
+    const y0 = y1 - alto;
+    const cy = (y0 + y1) / 2;
+    const ancho = alto + (anchoMax - alto) * despliegue;
+    // Placa: tinta del estilo con filete claro y sombra corta (se lee sobre mar, papel o relieve).
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, muestraA) * 0.9;
+    ctx.shadowColor = 'rgba(0,0,0,0.45)';
+    ctx.shadowBlur = 16 * s;
+    ctx.shadowOffsetY = 4 * s;
+    ctx.fillStyle = 'rgba(17,19,23,0.84)';
     ctx.beginPath();
-    if (e.tipo === 'linea') ctx.roundRect(x, cy - 5 * s, muestra, 10 * s, 5 * s);
-    else ctx.roundRect(x, cy - muestra / 2, muestra, muestra, 6 * s);
+    ctx.roundRect(x0, y0, ancho, alto, alto / 2);
     ctx.fill();
-    ctx.fillStyle = 'rgba(243,236,224,0.95)';
-    ctx.fillText(e.texto, x + muestra + sep, cy + 1 * s);
-  });
+    ctx.shadowColor = 'transparent';
+    ctx.strokeStyle = 'rgba(243,236,224,0.22)';
+    ctx.lineWidth = 1.2 * s;
+    ctx.stroke();
+    ctx.restore();
+    const mx = x0 + pad + lado / 2;
+    ctx.save();
+    ctx.translate(mx, cy);
+    ctx.scale(Math.max(0, muestraA), Math.max(0, muestraA));
+    ctx.fillStyle = it.color;
+    ctx.beginPath();
+    if (it.tipo === 'linea') ctx.roundRect(-lado / 2, -4 * s, lado, 8 * s, 4 * s);
+    else ctx.roundRect(-lado / 2, -lado / 2, lado, lado, 7 * s);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(243,236,224,0.55)';
+    ctx.lineWidth = 1.5 * s;
+    ctx.stroke();
+    ctx.restore();
+    if (texto > 0.01) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(x0, y0, ancho, alto);
+      ctx.clip();
+      ctx.globalAlpha = texto;
+      ctx.fillStyle = '#F3ECE0';
+      ctx.fillText(it.texto, mx + lado / 2 + sep - (1 - texto) * 18 * s, cy + 1.5 * s);
+      ctx.restore();
+    }
+    if (texto > 0.5 && despliegue > 0.98) {
+      anotarTexto({tipo: 'leyenda', texto: it.texto, caja: [x0, y0, x0 + anchoMax, y1], px: tam}, w);
+    }
+    caja = caja ? [x0, Math.min(caja[1], y0), Math.max(caja[2], x0 + ancho), caja[3]] : [x0, y0, x0 + ancho, y1];
+    y -= (alto + V.hueco * s) * peso;
+  }
   ctx.restore();
+  return caja;
 };
 
 // Para la comprobación automática (scripts/comprobar-reel.mjs): las cajas de texto del último fotograma pintado.

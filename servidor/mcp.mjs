@@ -2361,7 +2361,7 @@ export const revisarProyecto = (p, ajustesHitos = null) => {
       const c = cajaRotulo(e);
       const [x0, x1, y0, y1] = [q.x - (c.ancho / 2) * q.k, q.x + (c.ancho / 2) * q.k, q.y - (c.alto / 2) * q.k, q.y + (c.alto / 2) * q.k];
       // Reel: el motor de rótulos (src/capas.ts, encajarRotulos) mete cada rótulo en la franja del mapa (y 470–1050) y
-      // lo aparta de la leyenda fija moviéndolo hasta 120 px desde su punto (§5 de docs/REELS-ESPECIFICACION.md); lo que
+      // lo aparta de la leyenda viva (franja C, y 1054–1236) moviéndolo hasta 120 px desde su punto (§5 de docs/REELS-ESPECIFICACION.md); lo que
       // no llega se descarta. Queda tapado (perdido) solo si su caja, subida 120 px, aún pisa la leyenda (y ≥ 1050).
       if (esFormatoReel(p.ancho, p.alto)) {
         const u = W / 1080;
