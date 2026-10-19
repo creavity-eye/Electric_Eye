@@ -98,8 +98,9 @@ export const seguirVideo = (id: string, avisar: (texto: string) => void) => {
     evento(t);
     if (t.fase === 'listo') {
       pastilla.className = 'render-estado listo';
-      pastilla.title = textoCalidad(t.calidad);
-      pastilla.innerHTML = `${t.calidad?.saltos.length || t.calidad?.reflejo?.length ? '⚠️' : '✅'} Vídeo listo en ${reloj(t.segundos)} · ${t.mb ?? '?'} MB <button data-accion="carpeta">Abrir carpeta</button>` +
+      // Texto corto: la frase larga («Vídeo listo en 4:50 · 82.6 MB · Abrir carpeta») empujaba «Exportar» fuera de la barra.
+      pastilla.title = `Vídeo listo en ${reloj(t.segundos)} · ${t.mb ?? '?'} MB\n${textoCalidad(t.calidad)}`;
+      pastilla.innerHTML = `${t.calidad?.saltos.length || t.calidad?.reflejo?.length ? '⚠️' : '✅'} Listo · ${t.mb ?? '?'} MB <button data-accion="carpeta" title="Abrir la carpeta del vídeo">📂</button>` +
         ` <button data-accion="cerrar" title="Ocultar">✕</button>`;
       ultimaRuta = t.ruta;
       avisar(`Vídeo guardado: ${t.ruta}`);

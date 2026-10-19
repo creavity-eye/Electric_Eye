@@ -339,3 +339,7 @@ body { grid-template-rows: 52px minmax(0, 1fr) clamp(170px, 30vh, 290px); }
 /* Herramientas: a 232 px de panel, cinco columnas cortaban «Pieza 3D» y «Zona». */
 .herramientas { grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); }
 .regla { overflow: hidden; } /* la última marca de segundo asomaba por la derecha de la ventana */
+
+/* El aviso de render cede ancho antes que «Chat» y «Exportar» (19-10: «Vídeo listo…» los sacaba de la barra). */
+.barra > .render-estado { flex: 0 0 auto; max-width: 260px; }
+.menu-mas .mini { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; padding: 2px 4px; }

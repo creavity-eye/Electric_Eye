@@ -1,7 +1,8 @@
 // Barra superior que cabe en cualquier ancho (1280–1920 px y más): si no cabe, los botones menos usados pasan, en este
 // orden, a un menú «⋯ Más» al final de la barra. Se mueven los mismos nodos (conservan sus eventos) y vuelven a su sitio
 // cuando hay hueco. «Chat» y «Exportar vídeo» nunca se pliegan.
-const ORDEN = ['b-demo', 'b-trabajos', 'b-tema', 'b-borrador', 'b-png', 'b-abrir', 'b-guardar', 'b-nuevo'];
+// En pantallas de 1280–1366 px, después de los botones también se pliegan los selectores de FPS, zona segura y formato.
+const ORDEN = ['b-demo', 'b-trabajos', 'b-tema', 'b-borrador', 'b-png', 'b-abrir', 'b-guardar', 'b-nuevo', 'l-fps', 'l-zona', 'l-formato'];
 
 export function iniciarBarraMas(): void {
   const barra = document.querySelector<HTMLElement>('.barra');
@@ -42,7 +43,7 @@ export function iniciarBarraMas(): void {
     }
     // Orden del menú: el de la barra (Nuevo, Abrir, Guardar…), no el de plegado.
     const enMenu = [...sitios.keys()].filter((el) => el.parentElement === menu);
-    const ordenBarra = ['b-nuevo', 'b-abrir', 'b-guardar', 'b-trabajos', 'b-demo', 'b-png', 'b-borrador', 'b-tema'];
+    const ordenBarra = ['b-nuevo', 'b-abrir', 'b-guardar', 'b-trabajos', 'b-demo', 'b-png', 'b-borrador', 'b-tema', 'l-formato', 'l-zona', 'l-fps'];
     enMenu.sort((a, b) => ordenBarra.indexOf(a.id) - ordenBarra.indexOf(b.id)).forEach((el) => menu.append(el));
   };
   const colocar = () => {
@@ -56,7 +57,8 @@ export function iniciarBarraMas(): void {
     if (!menu.hidden) colocar();
   });
   // Un clic en una acción del menú la ejecuta (su propio evento) y cierra el menú; fuera también lo cierra.
-  menu.addEventListener('click', () => (menu.hidden = true));
+  // Los selectores plegados (FPS, zona segura, formato) no cierran el menú al abrirlos.
+  menu.addEventListener('click', (e) => { if (!(e.target as HTMLElement).closest('label, select')) menu.hidden = true; });
   document.addEventListener('click', (e) => { if (!menu.contains(e.target as Node)) menu.hidden = true; });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') menu.hidden = true; });
   // Se recalcula si cambia la ventana o el contenido de la barra (nombre del proyecto, aviso de render, fuentes…).
