@@ -44,20 +44,20 @@ export const BLOQUES_90 = [
 export const IDS_BLOQUES = BLOQUES_90.map((b) => b.id);
 
 /**
- * Bloques reescalados a otra duración (60–120 s): gancho (3 s) y cierre (8 s; 6 s por debajo de 75 s) fijos y el resto
- * en proporción (REELS-CINE §4, variante de 60 s: contexto y desarrollo × 0,55). El número de planos de cada bloque se
- * ajusta para que duren 2,5–4 s.
+ * Bloques reescalados a otra duración (30–120 s): gancho (3 s) y cierre (8 s; 6 s por debajo de 75 s; 5 s por debajo de
+ * 45 s: el explicador de 30 s) fijos y el resto en proporción (REELS-CINE §4, variante de 60 s: contexto y desarrollo ×
+ * 0,55). El número de planos de cada bloque se ajusta para que duren 2,5–4 s (en piezas cortas, nunca más de los 4,5 s tolerados).
  */
 export const bloquesPara = (duracion = 90) => {
   if (Math.abs(duracion - 90) < 1e-6) return BLOQUES_90.map((b) => ({...b, planos: [...b.planos]}));
-  const cierre = duracion < 75 ? 6 : 8;
+  const cierre = duracion < 45 ? 5 : duracion < 75 ? 6 : 8;
   const medio = BLOQUES_90.slice(1, -1);
   const k = (duracion - 3 - cierre) / (82 - 3);
   let t = 3;
   const out = [{...BLOQUES_90[0], planos: [...BLOQUES_90[0].planos]}];
   for (const b of medio) {
     const d = (b.hasta - b.desde) * k;
-    const n = Math.max(1, Math.min(b.planos.length, Math.round(d / ((b.hasta - b.desde) / b.planos.length))));
+    const n = Math.max(1, Math.min(b.planos.length, Math.max(Math.round(d / ((b.hasta - b.desde) / b.planos.length)), Math.ceil(d / 4.5 - 1e-6))));
     // Si se quitan planos, se conservan el primero y el último de la secuencia (la pausa del giro, el plano calmado final).
     const planos = n >= b.planos.length ? [...b.planos] : [...b.planos.slice(0, n - 1), b.planos.at(-1)].slice(-n);
     out.push({...b, desde: r2(t), hasta: r2(t + d), planos});

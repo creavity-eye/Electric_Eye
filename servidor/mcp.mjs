@@ -1391,9 +1391,9 @@ servidor.registerTool('plantilla_reel', {
     'su fuente), aviso? {texto, fuente}, fecha?, cierre? (≤ 8 palabras), cta? (≤ 6 palabras), locucion? (lo que dice la voz), ' +
     'trata? (nombres de lo que enseña sin rótulo; con locucion forman la narración que da vida a cada país o ruta) y campos del plano (zoom, ' +
     'rumbo, factor, direccion, foco_inicio, foco_final)}. Los planos de un bloque se reparten entre sus pasos. aplicar: true ' +
-    'monta la cámara con planos_de_camara y añade los textos; si no, devuelve el guion para revisarlo. duracion: 60–120 s ' +
+    'monta la cámara con planos_de_camara y añade los textos; si no, devuelve el guion para revisarlo. duracion: 30–120 s ' +
     '(90 por defecto; gancho y cierre fijos).',
-  inputSchema: {pasos: z.record(z.string(), z.any()), duracion: z.number().min(60).max(120).default(90), aplicar: z.boolean().default(false)},
+  inputSchema: {pasos: z.record(z.string(), z.any()), duracion: z.number().min(30).max(120).default(90), aplicar: z.boolean().default(false)},
 }, async ({pasos, duracion, aplicar}) => {
   const r = plantillaReel({pasos, duracion});
   if (!aplicar) {
