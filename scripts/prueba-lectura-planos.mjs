@@ -80,7 +80,9 @@ prueba('plantilla: textos que se leen (mismo revisor)', () => {
   assert.equal(t.desde, 0.2, 'título del gancho en t = 0,2 s');
   const p = {duracion: 90, camara: r.planos.map((x, i) => ({t: x.desde, centro: [0, 0], zoom: 4, ...(i ? {corte: true} : {})})), elementos: r.elementos};
   assert.deepEqual([...revisarLectura(p), ...revisarPlanosTexto(p)], []);
-  assert.ok(r.elementos.find((e) => e.lectura === 'cartela').texto.includes('(EIA, 2024)'), 'la fuente va entre paréntesis');
+  const c = r.elementos.find((e) => e.tipo === 'cifra' && e.valor === 20);
+  assert.ok(c && c.sufijo === ' %' && c.prefijo === '≈ ' && c.etiqueta.includes('(EIA)'), 'cartela con cifra → cifra con la fuente corta');
+  assert.ok(r.fuentes.includes('EIA'), 'las fuentes van a la línea de fuente');
 });
 prueba('plantilla: avisa de lo que no cumple', () => {
   const r = plantillaReel({pasos: {gancho: {lugar: 'Kiev', titulo: 'Uno dos tres cuatro cinco seis siete ocho nueve diez'},

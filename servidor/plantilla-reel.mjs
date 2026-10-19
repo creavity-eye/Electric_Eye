@@ -99,6 +99,8 @@ export const plantillaReel = (guion = {}) => {
   const planos = [];
   const elementos = [];
   const lineas = [];
+  const fuentes = new Set();
+  const tramos = [];
   let ultimoLugar = null;
   const lugarGancho = lugarDe([pasos.gancho].flat()[0]);
   for (const b of bloques) {
@@ -128,7 +130,7 @@ export const plantillaReel = (guion = {}) => {
         const tipo = j === 0 && PLANOS_PLANTILLA.includes(paso.plano) ? paso.plano : b.planos[Math.min(iPlano, b.planos.length - 1)];
         if (paso.plano && !PLANOS_PLANTILLA.includes(paso.plano)) avisos.push(`Plano «${paso.plano}» desconocido: uso ${tipo}.`);
         const {lugar: _l, sujeto: _s, centro: _c, plano: _p, titulo: _t, subtitulo: _st, rotulos: _r, cartela: _ca, aviso: _a,
-          cierre: _ci, cta: _cta, fecha: _f, ...extra} = paso;
+          cierre: _ci, cta: _cta, fecha: _f, piezas: _pz, ...extra} = paso;
         const campo = Array.isArray(lugar) && Array.isArray(lugar[0]) ? 'sujeto' : Array.isArray(lugar) && typeof lugar[0] === 'string' ? 'sujeto'
           : Array.isArray(lugar) ? 'centro' : 'lugar';
         const pl = {n: planos.length + 1, bloque: b.id, tipo, desde: r2(t), duracion: r2(r2(t + dPlano) - r2(t)), ...(lugar ? {[campo]: lugar} : {}),
@@ -149,7 +151,8 @@ export const plantillaReel = (guion = {}) => {
         // Si no cabe en su plano y el paso sigue en otro (o es el título del gancho), sigue en el siguiente con la misma
         // función (§6.4.3: «cruza»); si no, se corta en el plano y la revisión pide recortarlo.
         const sigue = desde + quiere > fin + 1e-6 && (pl !== planosPaso.at(-1) || b.id === 'gancho');
-        const hasta = r2(sigue ? desde + quiere : Math.min(fin, desde + quiere));
+        // Sin plano siguiente en el paso, puede seguir hasta 0,5 s tras el corte (§6.4.3, tolerancia de cruce).
+        const hasta = r2(sigue ? desde + quiere : Math.min(fin + (b.id === 'cierre' && pl === planosPaso.at(-1) ? 0 : 0.5), desde + quiere));
         return {...e, desde, hasta, ...(sigue ? {cruza: true} : {})};
       };
       if (paso.titulo) {
@@ -173,18 +176,31 @@ export const plantillaReel = (guion = {}) => {
       });
       const conFuente = (x, que) => {
         if (!x.fuente) avisos.push(`${que} «${x.texto}» sin fuente: pon "fuente" (la plantilla no inventa datos).`);
-        return x.fuente ? `${x.texto} (${x.fuente})` : x.texto;
+        else fuentes.add(x.fuente.replace(/,.*$/, '').trim());
+        return x.texto;
       };
       if (paso.cartela) {
-        // Con título en el primer plano y más de un plano, la cartela va al segundo (una idea por plano).
+        // Con título en el primer plano y más de un plano, la cartela va al segundo (una idea por plano). Una cartela con
+        // cifra («≈ 20 % del petróleo mundial») es una cifra de pantalla (caja de cartela, §4 de ESPEC) con la fuente corta
+        // entre paréntesis; sin cifra, un rótulo del mapa.
         const pl = paso.titulo && planosPaso.length > 1 ? p1 : p0;
-        elementos.push(enPlano(pl, pl === p0 && paso.titulo ? 0.6 : 0.4, {tipo: 'texto', texto: conFuente(paso.cartela, 'Cartela'),
-          lectura: 'cartela', ...(paso.cartela.en ? {en: paso.cartela.en} : {lugar: paso.cartela.lugar ?? (typeof lugar === 'string' ? lugar : undefined)})},
-        'cartela'));
+        const texto = conFuente(paso.cartela, 'Cartela');
+        const m = texto.match(/^(≈\s*|~\s*|\+\s*)?(\d[\d\s.]*(?:,\d+)?)\s*(%|km²|km|millones|mil)?\s*(.*)$/);
+        const corta = paso.cartela.fuente ? ` (${paso.cartela.fuente.replace(/,.*$/, '').trim()})` : '';
+        if (m) {
+          const valor = Number(m[2].replace(/[\s.]/g, '').replace(',', '.'));
+          const dec = (m[2].split(',')[1] ?? '').length;
+          elementos.push(enPlano(pl, pl === p0 && paso.titulo ? 0.6 : 0.2, {tipo: 'cifra', valor, decimales: dec,
+            prefijo: m[1] ? '≈ ' : '', sufijo: m[3] ? (m[3] === '%' ? ' %' : ` ${m[3]}`) : '', etiqueta: `${m[4]}${corta}`,
+            texto: `${texto}${corta}`}, 'cartela'));
+        } else {
+          elementos.push(enPlano(pl, pl === p0 && paso.titulo ? 0.6 : 0.2, {tipo: 'texto', texto, lectura: 'cartela',
+            ...(paso.cartela.en ? {en: paso.cartela.en} : {lugar: paso.cartela.lugar ?? (typeof lugar === 'string' ? lugar : undefined)})}, 'cartela'));
+        }
       }
       if (paso.aviso) {
         const pl = paso.cartela && planosPaso.length > 1 ? planosPaso.at(-1) : p0;
-        elementos.push(enPlano(pl, 0.4, {tipo: 'titulo', texto: conFuente(paso.aviso, 'Aviso'), lectura: 'aviso'}, 'aviso'));
+        elementos.push(enPlano(pl, 0.2, {tipo: 'titulo', texto: conFuente(paso.aviso, 'Aviso'), lectura: 'aviso'}, 'aviso'));
       }
       if (paso.cierre) {
         const pal = palabras(paso.cierre);
@@ -198,6 +214,7 @@ export const plantillaReel = (guion = {}) => {
         // La llamada se queda hasta el final del vídeo.
         elementos.push({tipo: 'titulo', texto: paso.cta, lectura: 'cta', desde: r2(pl.desde + 0.3), hasta: r2(pl.desde + pl.duracion)});
       }
+      tramos.push({bloque: b.id, paso: iPaso, desde: r2(desdePaso), hasta: r2(finPaso), ...(paso.piezas ? {piezas: paso.piezas} : {})});
       lineas.push(`${b.nombre} ${r2(desdePaso)}–${r2(finPaso)} s · ${planosPaso.map((x) => `${x.tipo} ${x.duracion} s`).join(' → ')}` +
         `${typeof lugar === 'string' ? ` · ${lugar}` : ''}`);
     });
@@ -212,7 +229,7 @@ export const plantillaReel = (guion = {}) => {
     const n = elementos.filter((e) => e.tipo === 'texto' && e.desde <= t && e.hasta > t).length;
     if (n > TOPES.textosMapa) revision.push(`Plano ${x.n} (${x.desde} s): ${n} textos de mapa a la vez; ${TOPES.textosMapa} como mucho.`);
   }
-  return {duracion, planos, elementos, guion: lineas, avisos: [...new Set(avisos)], revision};
+  return {duracion, planos, elementos, tramos, fuentes: [...fuentes], guion: lineas, avisos: [...new Set(avisos)], revision};
 };
 
 /** Descripción corta de la estructura para el chat, el conector y el editor. */

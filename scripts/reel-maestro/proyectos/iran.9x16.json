@@ -1,0 +1,1661 @@
+{
+ "version": 1,
+ "esquema": 2,
+ "creado": "2026-10-14T03:00:00.000Z",
+ "nombre": "Reel 90 s · Irán",
+ "ancho": 1080,
+ "alto": 1920,
+ "fps": 30,
+ "duracion": 90,
+ "estilo": "atlas",
+ "opciones": {
+  "relieve": true,
+  "terreno3d": false,
+  "exageracion": 1.4,
+  "globo": false,
+  "etiquetasPaises": true,
+  "soloHistoria": true,
+  "modelos3d": true,
+  "ciudades": true,
+  "rios": false,
+  "provincias": false,
+  "mares": true,
+  "colorearPaises": false,
+  "grano": 0,
+  "vineta": 0.45,
+  "desenfoque": 0.6,
+  "etalonaje": 0,
+  "idioma": "es",
+  "ocultarRotulos": [
+   "SYR"
+  ]
+ },
+ "fuente": "Natural Earth · Petróleo: EIA (2025) · Banco Mundial · Pentágono · Reuters",
+ "preset": null,
+ "marca": null,
+ "camara": [
+  {
+   "id": "8b9b1b57",
+   "t": 0,
+   "centro": [
+    55.26284,
+    25.86886
+   ],
+   "zoom": 3.55,
+   "rumbo": 0,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "zoom_in"
+  },
+  {
+   "id": "6b90bfef",
+   "t": 2.99,
+   "centro": [
+    55.26284,
+    25.86886
+   ],
+   "zoom": 4.226,
+   "rumbo": 0,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "1d733ddf",
+   "t": 3,
+   "centro": [
+    53,
+    31.5
+   ],
+   "zoom": 3.8,
+   "rumbo": 25,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_general",
+   "corte": true
+  },
+  {
+   "id": "94007ba8",
+   "t": 5.99,
+   "centro": [
+    53,
+    31.5
+   ],
+   "zoom": 3.911,
+   "rumbo": 25,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "0372ddcb",
+   "t": 6,
+   "centro": [
+    34.54644,
+    33.6
+   ],
+   "zoom": 5,
+   "rumbo": 0,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_medio",
+   "corte": true
+  },
+  {
+   "id": "0043d46d",
+   "t": 8.99,
+   "centro": [
+    36.84587,
+    33.6
+   ],
+   "zoom": 5,
+   "rumbo": 0,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "67e7cdf8",
+   "t": 9,
+   "centro": [
+    43.95817,
+    33.57469
+   ],
+   "zoom": 4.6,
+   "rumbo": 25,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "cenital",
+   "corte": true
+  },
+  {
+   "id": "76426d89",
+   "t": 11.99,
+   "centro": [
+    43.95817,
+    33.57469
+   ],
+   "zoom": 4.862,
+   "rumbo": 25,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "fbfb8853",
+   "t": 12,
+   "centro": [
+    42.85029,
+    15.50442
+   ],
+   "zoom": 2.4,
+   "rumbo": 0,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_medio",
+   "corte": true
+  },
+  {
+   "id": "71108417",
+   "t": 14.99,
+   "centro": [
+    45.14972,
+    15.50442
+   ],
+   "zoom": 2.4,
+   "rumbo": 0,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "2fa27f9c",
+   "t": 15,
+   "centro": [
+    56.3,
+    26.3
+   ],
+   "zoom": 5.6,
+   "rumbo": 25,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "detalle",
+   "corte": true
+  },
+  {
+   "id": "8df48988",
+   "t": 17.99,
+   "centro": [
+    56.3,
+    26.3
+   ],
+   "zoom": 6.014,
+   "rumbo": 25,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "f62d661c",
+   "t": 18,
+   "centro": [
+    56.45,
+    26.55
+   ],
+   "zoom": 6.2,
+   "rumbo": 0,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "cenital",
+   "corte": true
+  },
+  {
+   "id": "8cde57d7",
+   "t": 21.32,
+   "centro": [
+    56.45,
+    26.55
+   ],
+   "zoom": 6.462,
+   "rumbo": 0,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "9cee4127",
+   "t": 21.33,
+   "centro": [
+    55.81801,
+    26.64283
+   ],
+   "zoom": 6,
+   "rumbo": 25,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_medio",
+   "corte": true
+  },
+  {
+   "id": "e7cb90be",
+   "t": 24.66,
+   "centro": [
+    56.97851,
+    26.15812
+   ],
+   "zoom": 6,
+   "rumbo": 25,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "6be7138a",
+   "t": 24.67,
+   "centro": [
+    38.6,
+    35.6
+   ],
+   "zoom": 5,
+   "rumbo": 0,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "detalle",
+   "corte": true
+  },
+  {
+   "id": "0c16a3a0",
+   "t": 27.99,
+   "centro": [
+    38.6,
+    35.6
+   ],
+   "zoom": 5.414,
+   "rumbo": 0,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "32b9bca3",
+   "t": 28,
+   "centro": [
+    41.43745,
+    33.20304
+   ],
+   "zoom": 3.6,
+   "rumbo": 25,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_medio",
+   "corte": true
+  },
+  {
+   "id": "d45ad1aa",
+   "t": 31.32,
+   "centro": [
+    47.54416,
+    30.78834
+   ],
+   "zoom": 3.6,
+   "rumbo": 25,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "15266c65",
+   "t": 31.33,
+   "centro": [
+    43,
+    31.6
+   ],
+   "zoom": 4,
+   "rumbo": 0,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "cenital",
+   "corte": true
+  },
+  {
+   "id": "8c3c4837",
+   "t": 34.66,
+   "centro": [
+    43,
+    31.6
+   ],
+   "zoom": 4.262,
+   "rumbo": 0,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "5f2a03e6",
+   "t": 34.67,
+   "centro": [
+    51.72344,
+    33.71563
+   ],
+   "zoom": 6,
+   "rumbo": 25,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "detalle",
+   "corte": true
+  },
+  {
+   "id": "066eb093",
+   "t": 37.99,
+   "centro": [
+    51.72344,
+    33.71563
+   ],
+   "zoom": 6.414,
+   "rumbo": 25,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "e0c2b013",
+   "t": 38,
+   "centro": [
+    50.98726,
+    34.87269
+   ],
+   "zoom": 5.7,
+   "rumbo": 0,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "orbita",
+   "corte": true
+  },
+  {
+   "id": "2a5a6f4d",
+   "t": 41.32,
+   "centro": [
+    50.98726,
+    34.87269
+   ],
+   "zoom": 5.7,
+   "rumbo": 16.6,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "0d1ee83f",
+   "t": 41.33,
+   "centro": [
+    51.35229,
+    32.93237
+   ],
+   "zoom": 6.2,
+   "rumbo": 41.65,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_medio",
+   "corte": true
+  },
+  {
+   "id": "0ca52dbb",
+   "t": 44.66,
+   "centro": [
+    52.18521,
+    32.30842
+   ],
+   "zoom": 6.2,
+   "rumbo": 41.65,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "ca921e03",
+   "t": 44.67,
+   "centro": [
+    51.2,
+    34
+   ],
+   "zoom": 5.4,
+   "rumbo": 16.65,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "cenital",
+   "corte": true
+  },
+  {
+   "id": "1509fd51",
+   "t": 47.99,
+   "centro": [
+    51.2,
+    34
+   ],
+   "zoom": 5.662,
+   "rumbo": 16.65,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "d9d89229",
+   "t": 48,
+   "centro": [
+    51.315,
+    25.117
+   ],
+   "zoom": 6,
+   "rumbo": 41.65,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "detalle",
+   "corte": true
+  },
+  {
+   "id": "d74a8457",
+   "t": 51.32,
+   "centro": [
+    51.315,
+    25.117
+   ],
+   "zoom": 6.414,
+   "rumbo": 41.65,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "da52e9cd",
+   "t": 51.33,
+   "centro": [
+    50.41717,
+    27.61842
+   ],
+   "zoom": 3.65,
+   "rumbo": 16.65,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_medio",
+   "corte": true
+  },
+  {
+   "id": "dca0580a",
+   "t": 54.66,
+   "centro": [
+    52.8707,
+    26.96636
+   ],
+   "zoom": 3.65,
+   "rumbo": 16.65,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "dffab634",
+   "t": 54.67,
+   "centro": [
+    50.61,
+    26.21
+   ],
+   "zoom": 3.35,
+   "rumbo": 41.65,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_general",
+   "corte": true
+  },
+  {
+   "id": "a0171841",
+   "t": 57.99,
+   "centro": [
+    50.61,
+    26.21
+   ],
+   "zoom": 3.461,
+   "rumbo": 41.65,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "22556031",
+   "t": 58,
+   "centro": [
+    57.9,
+    25
+   ],
+   "zoom": 3.8,
+   "rumbo": 16.65,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_general",
+   "corte": true
+  },
+  {
+   "id": "c62b9cd6",
+   "t": 61.49,
+   "centro": [
+    57.9,
+    25
+   ],
+   "zoom": 3.911,
+   "rumbo": 16.65,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "0cc1b100",
+   "t": 61.5,
+   "centro": [
+    59.6,
+    22.9
+   ],
+   "zoom": 5,
+   "rumbo": 41.65,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "zoom_out",
+   "corte": true
+  },
+  {
+   "id": "12de3fd3",
+   "t": 64.99,
+   "centro": [
+    59.6,
+    22.9
+   ],
+   "zoom": 4.154,
+   "rumbo": 41.65,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "fbf08258",
+   "t": 65,
+   "centro": [
+    56.3,
+    26.3
+   ],
+   "zoom": 5.4,
+   "rumbo": 16.65,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "rack_focus",
+   "foco": 0.18,
+   "apertura": 1.4,
+   "corte": true
+  },
+  {
+   "id": "f0965254",
+   "t": 66.4,
+   "centro": [
+    56.3,
+    26.3
+   ],
+   "zoom": 5.4,
+   "rumbo": 16.65,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "foco": 0.18,
+   "apertura": 1.4
+  },
+  {
+   "id": "c30e13ae",
+   "t": 67.45,
+   "centro": [
+    56.3,
+    26.3
+   ],
+   "zoom": 5.4,
+   "rumbo": 16.65,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "foco": 0.396,
+   "apertura": 1.4
+  },
+  {
+   "id": "337f189a",
+   "t": 68.49,
+   "centro": [
+    56.3,
+    26.3
+   ],
+   "zoom": 5.4,
+   "rumbo": 16.65,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "foco": 0.396,
+   "apertura": 1.4
+  },
+  {
+   "id": "35f32056",
+   "t": 68.5,
+   "centro": [
+    56.3,
+    26.3
+   ],
+   "zoom": 6,
+   "rumbo": 41.65,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "detalle",
+   "corte": true
+  },
+  {
+   "id": "dce3dd87",
+   "t": 71.99,
+   "centro": [
+    56.3,
+    26.3
+   ],
+   "zoom": 6.414,
+   "rumbo": 41.65,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "8aef8bb4",
+   "t": 72,
+   "centro": [
+    56.67028,
+    24.85255
+   ],
+   "zoom": 5.4,
+   "rumbo": 16.65,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_medio",
+   "corte": true
+  },
+  {
+   "id": "0d0701f8",
+   "t": 75.32,
+   "centro": [
+    58.52414,
+    24.34846
+   ],
+   "zoom": 5.4,
+   "rumbo": 16.65,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "500279ea",
+   "t": 75.33,
+   "centro": [
+    70,
+    22
+   ],
+   "zoom": 3,
+   "rumbo": 41.65,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "cenital",
+   "corte": true
+  },
+  {
+   "id": "a3b84718",
+   "t": 78.66,
+   "centro": [
+    70,
+    22
+   ],
+   "zoom": 3.262,
+   "rumbo": 41.65,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "85bd66f6",
+   "t": 78.67,
+   "centro": [
+    66,
+    15
+   ],
+   "zoom": 2.6,
+   "rumbo": 16.65,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "zoom_out",
+   "corte": true
+  },
+  {
+   "id": "fd277348",
+   "t": 81.99,
+   "centro": [
+    66,
+    15
+   ],
+   "zoom": 1.755,
+   "rumbo": 16.65,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "feb5e5f6",
+   "t": 82,
+   "centro": [
+    56.3,
+    26.5
+   ],
+   "zoom": 4.6,
+   "rumbo": 41.65,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_general",
+   "corte": true
+  },
+  {
+   "id": "37477917",
+   "t": 85.99,
+   "centro": [
+    56.3,
+    26.5
+   ],
+   "zoom": 4.711,
+   "rumbo": 41.65,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "db483e3b",
+   "t": 86,
+   "centro": [
+    56.3,
+    26.5
+   ],
+   "zoom": 4.6,
+   "rumbo": 16.65,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_general",
+   "corte": true
+  },
+  {
+   "id": "417ecb36",
+   "t": 90,
+   "centro": [
+    56.3,
+    26.5
+   ],
+   "zoom": 4.711,
+   "rumbo": 16.65,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false
+  }
+ ],
+ "elementos": [
+  {
+   "id": "e00ac",
+   "desde": 3,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "leyenda",
+   "nombre": "Leyenda",
+   "fundido": 0.5,
+   "entradas": [
+    {
+     "color": "#E29D64",
+     "texto": "Irán y su red de aliados"
+    },
+    {
+     "color": "#4F7DBA",
+     "texto": "Israel, EE. UU. y sus bases"
+    },
+    {
+     "color": "#DD2736",
+     "texto": "Instalaciones atacadas (jun. 2025)"
+    }
+   ]
+  },
+  {
+   "id": "e00ad",
+   "desde": 0,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "pais",
+   "nombre": "Irán",
+   "iso": "IRN",
+   "color": "#E29D64",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6,
+   "bando": "Irán y su red de aliados"
+  },
+  {
+   "id": "e00ae",
+   "desde": 0,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "pais",
+   "nombre": "Siria",
+   "iso": "SYR",
+   "color": "#E29D64",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.9,
+   "bando": "Irán y su red de aliados"
+  },
+  {
+   "id": "e00av",
+   "desde": 0,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "pais",
+   "nombre": "Israel",
+   "iso": "ISR",
+   "color": "#4F7DBA",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6,
+   "bando": "Israel, EE. UU. y bases del Golfo"
+  },
+  {
+   "id": "3df81107",
+   "desde": 0.1,
+   "hasta": 3,
+   "oculto": false,
+   "tipo": "trafico",
+   "nombre": "Tráfico",
+   "puntos": [
+    [
+     51.8,
+     27
+    ],
+    [
+     54.6,
+     26.3
+    ],
+    [
+     55.6,
+     26.2
+    ],
+    [
+     56.3,
+     26.6
+    ],
+    [
+     56.75,
+     26.35
+    ],
+    [
+     57.3,
+     25.6
+    ],
+    [
+     58.6,
+     24.8
+    ]
+   ],
+   "barcos": 12,
+   "vuelta": 24,
+   "sentido": "ambos",
+   "color": "#2E6F8E",
+   "anchoKm": 14,
+   "modelo": "petrolero",
+   "tamano": 0.45,
+   "carril": true,
+   "fundido": 0.8
+  },
+  {
+   "id": "2a901c28",
+   "desde": 6.1,
+   "hasta": 18,
+   "oculto": false,
+   "tipo": "zona",
+   "nombre": "Zona",
+   "en": [
+    35.7,
+    33.6
+   ],
+   "radioKm": 45,
+   "color": "#E29D64",
+   "discontinua": false,
+   "estilo": "area",
+   "fundido": 0.5,
+   "trama": true
+  },
+  {
+   "id": "6482c89b",
+   "desde": 9.1,
+   "hasta": 18,
+   "oculto": false,
+   "tipo": "zona",
+   "nombre": "Zona",
+   "en": [
+    44,
+    33.6
+   ],
+   "radioKm": 130,
+   "color": "#E29D64",
+   "discontinua": false,
+   "estilo": "area",
+   "fundido": 0.5,
+   "trama": true
+  },
+  {
+   "id": "6e359224",
+   "desde": 12.1,
+   "hasta": 18,
+   "oculto": false,
+   "tipo": "zona",
+   "nombre": "Zona",
+   "en": [
+    44,
+    15.6
+   ],
+   "radioKm": 230,
+   "color": "#E29D64",
+   "discontinua": false,
+   "estilo": "area",
+   "fundido": 0.5,
+   "trama": true
+  },
+  {
+   "id": "3f5530b5",
+   "desde": 34.77,
+   "hasta": 58,
+   "oculto": false,
+   "tipo": "zona",
+   "nombre": "Zona",
+   "en": [
+    51.73,
+    33.72
+   ],
+   "radioKm": 30,
+   "color": "#DD2736",
+   "discontinua": false,
+   "estilo": "objetivo",
+   "fundido": 0.5
+  },
+  {
+   "id": "5714e426",
+   "desde": 38.1,
+   "hasta": 58,
+   "oculto": false,
+   "tipo": "zona",
+   "nombre": "Zona",
+   "en": [
+    50.99,
+    34.88
+   ],
+   "radioKm": 30,
+   "color": "#DD2736",
+   "discontinua": false,
+   "estilo": "objetivo",
+   "fundido": 0.5
+  },
+  {
+   "id": "c36b26c9",
+   "desde": 41.43,
+   "hasta": 58,
+   "oculto": false,
+   "tipo": "zona",
+   "nombre": "Zona",
+   "en": [
+    51.77,
+    32.62
+   ],
+   "radioKm": 30,
+   "color": "#DD2736",
+   "discontinua": false,
+   "estilo": "objetivo",
+   "fundido": 0.5
+  },
+  {
+   "id": "2439c037",
+   "desde": 48.1,
+   "hasta": 51.33,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Ficha",
+   "en": [
+    51.315,
+    25.117
+   ],
+   "texto": "",
+   "color": "#1F4B8E",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "avion",
+   "fondo": "color",
+   "tamano": 1,
+   "fundido": 0.2,
+   "forma": "hexagono",
+   "bandera": "USA"
+  },
+  {
+   "id": "4261223e",
+   "desde": 48.1,
+   "hasta": 58,
+   "oculto": false,
+   "tipo": "zona",
+   "nombre": "Zona",
+   "en": [
+    51.315,
+    25.117
+   ],
+   "radioKm": 25,
+   "color": "#DD2736",
+   "discontinua": false,
+   "estilo": "objetivo",
+   "fundido": 0.5
+  },
+  {
+   "id": "6d6c49e0",
+   "desde": 51.43,
+   "hasta": 58,
+   "oculto": false,
+   "tipo": "ruta",
+   "nombre": "Ruta",
+   "puntos": [
+    [
+     52,
+     29.6
+    ],
+    [
+     51.315,
+     25.117
+    ]
+   ],
+   "color": "#E29D64",
+   "grosor": 4,
+   "discontinua": true,
+   "flecha": true,
+   "forma": "arco",
+   "trazo": 1.6,
+   "fundido": 0.2,
+   "estilo": "linea",
+   "movil": "misil",
+   "tamanoMovil": 1
+  },
+  {
+   "id": "ccea643e",
+   "desde": 54.77,
+   "hasta": 58,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Ficha",
+   "en": [
+    50.61,
+    26.21
+   ],
+   "texto": "",
+   "color": "#1F4B8E",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "ancla",
+   "fondo": "color",
+   "tamano": 1,
+   "fundido": 0.2,
+   "forma": "hexagono",
+   "bandera": "USA"
+  },
+  {
+   "id": "117b33aa",
+   "desde": 58.1,
+   "hasta": 61.5,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "destructor (USA)",
+   "en": [
+    57.9,
+    25
+   ],
+   "texto": "",
+   "color": "#1F4B8E",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "destructor",
+   "fondo": "color",
+   "tamano": 0.65,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 300,
+   "bandera": "USA"
+  },
+  {
+   "id": "e5ae2b24",
+   "desde": 61.6,
+   "hasta": 65,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "portaaviones (USA)",
+   "en": [
+    59.6,
+    22.9
+   ],
+   "texto": "",
+   "color": "#1F4B8E",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "portaaviones",
+   "fondo": "color",
+   "tamano": 0.75,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 320,
+   "bandera": "USA"
+  },
+  {
+   "id": "df51533a",
+   "desde": 0.2,
+   "hasta": 3.1,
+   "oculto": false,
+   "cruza": true,
+   "tipo": "titulo",
+   "nombre": "Título",
+   "texto": "¿Qué le queda a Irán?",
+   "subtitulo": "",
+   "posicion": "arriba",
+   "fundido": 0.4,
+   "lectura": "titulo"
+  },
+  {
+   "id": "76110832",
+   "desde": 3.2,
+   "hasta": 6.2,
+   "oculto": false,
+   "tipo": "cifra",
+   "nombre": "de habitantes (Banco Mundial)",
+   "valor": 89,
+   "prefijo": "≈ ",
+   "sufijo": " millones",
+   "etiqueta": "de habitantes (Banco Mundial)",
+   "decimales": 0,
+   "posicion": "derecha",
+   "crece": 1.5,
+   "color": "#DD2736",
+   "fundido": 0.4
+  },
+  {
+   "id": "d6bcf2a6",
+   "desde": 6.3,
+   "hasta": 9,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    36.2,
+    34.1
+   ],
+   "texto": "Hezbolá",
+   "tamano": 26,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4,
+   "lectura": "rotulo"
+  },
+  {
+   "id": "f8c34bac",
+   "desde": 9.3,
+   "hasta": 12,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    44,
+    32.2
+   ],
+   "texto": "Milicias en Irak",
+   "tamano": 26,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4,
+   "lectura": "rotulo"
+  },
+  {
+   "id": "63e1c689",
+   "desde": 12.3,
+   "hasta": 15,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    44.2,
+    16.9
+   ],
+   "texto": "Hutíes",
+   "tamano": 26,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4,
+   "lectura": "rotulo"
+  },
+  {
+   "id": "ea2cfb94",
+   "desde": 15.2,
+   "hasta": 18.2,
+   "oculto": false,
+   "tipo": "cifra",
+   "nombre": "del crudo (EIA)",
+   "valor": 20,
+   "prefijo": "≈ ",
+   "sufijo": " %",
+   "etiqueta": "del crudo (EIA)",
+   "decimales": 0,
+   "posicion": "derecha",
+   "crece": 1.5,
+   "color": "#DD2736",
+   "fundido": 0.4
+  },
+  {
+   "id": "ccf32414",
+   "desde": 18.3,
+   "hasta": 21.33,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    56.45,
+    26.55
+   ],
+   "texto": "Ormuz",
+   "tamano": 26,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4,
+   "lectura": "rotulo"
+  },
+  {
+   "id": "2d3a828d",
+   "desde": 21.53,
+   "hasta": 24.53,
+   "oculto": false,
+   "tipo": "cifra",
+   "nombre": "de anchura (EIA)",
+   "valor": 34,
+   "prefijo": "≈ ",
+   "sufijo": " km",
+   "etiqueta": "de anchura (EIA)",
+   "decimales": 0,
+   "posicion": "derecha",
+   "crece": 1.5,
+   "color": "#DD2736",
+   "fundido": 0.4
+  },
+  {
+   "id": "987799b4",
+   "nombre": "Fecha",
+   "fundido": 0.4,
+   "oculto": false,
+   "tipo": "fecha",
+   "texto": "Dic. 2024",
+   "desde": 24.67,
+   "hasta": 28
+  },
+  {
+   "id": "72cd6179",
+   "desde": 24.97,
+   "hasta": 28,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    38.6,
+    35.6
+   ],
+   "texto": "Cae Asad",
+   "tamano": 26,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4,
+   "lectura": "rotulo"
+  },
+  {
+   "id": "16f204fc",
+   "desde": 28.2,
+   "hasta": 31.1,
+   "oculto": false,
+   "tipo": "titulo",
+   "nombre": "Título",
+   "texto": "La guerra de 12 días",
+   "subtitulo": "",
+   "posicion": "arriba",
+   "fundido": 0.4,
+   "lectura": "titulo"
+  },
+  {
+   "id": "34554e65",
+   "nombre": "Fecha",
+   "fundido": 0.4,
+   "oculto": false,
+   "tipo": "fecha",
+   "texto": "Junio de 2025",
+   "desde": 28,
+   "hasta": 31.33
+  },
+  {
+   "id": "ff316988",
+   "desde": 31.63,
+   "hasta": 34.67,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    43,
+    31.6
+   ],
+   "texto": "Ataques de Israel",
+   "tamano": 26,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4,
+   "lectura": "rotulo"
+  },
+  {
+   "id": "4f85cb81",
+   "desde": 34.97,
+   "hasta": 38,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    52.3,
+    33.72
+   ],
+   "texto": "Natanz",
+   "tamano": 26,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4,
+   "lectura": "rotulo"
+  },
+  {
+   "id": "476f83e4",
+   "desde": 38.3,
+   "hasta": 41.33,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    50.9,
+    35.4
+   ],
+   "texto": "Fordo",
+   "tamano": 26,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4,
+   "lectura": "rotulo"
+  },
+  {
+   "id": "ea3e3499",
+   "desde": 41.63,
+   "hasta": 44.67,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    51.2,
+    32.4
+   ],
+   "texto": "Isfahán",
+   "tamano": 26,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4,
+   "lectura": "rotulo"
+  },
+  {
+   "id": "c134a64b",
+   "desde": 44.87,
+   "hasta": 47.87,
+   "oculto": false,
+   "tipo": "titulo",
+   "nombre": "Título",
+   "texto": "EE. UU. bombardea Fordo",
+   "subtitulo": "",
+   "posicion": "arriba",
+   "fundido": 0.4,
+   "lectura": "aviso"
+  },
+  {
+   "id": "8f9ab7dc",
+   "desde": 48.3,
+   "hasta": 51.33,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    51,
+    24.8
+   ],
+   "texto": "Al Udeid",
+   "tamano": 26,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4,
+   "lectura": "rotulo"
+  },
+  {
+   "id": "70b4b637",
+   "desde": 51.53,
+   "hasta": 54.93,
+   "oculto": false,
+   "tipo": "titulo",
+   "nombre": "Título",
+   "texto": "Irán responde contra Al Udeid",
+   "subtitulo": "",
+   "posicion": "arriba",
+   "fundido": 0.4,
+   "lectura": "aviso"
+  },
+  {
+   "id": "2167f9fe",
+   "desde": 54.97,
+   "hasta": 58,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    50.2,
+    26.9
+   ],
+   "texto": "V Flota",
+   "tamano": 26,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4,
+   "lectura": "rotulo"
+  },
+  {
+   "id": "03165a62",
+   "desde": 61.8,
+   "hasta": 65,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    59.6,
+    22.3
+   ],
+   "texto": "Portaaviones de EE. UU.",
+   "tamano": 26,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4,
+   "lectura": "rotulo"
+  },
+  {
+   "id": "4dae8734",
+   "desde": 65.2,
+   "hasta": 68.6,
+   "oculto": false,
+   "tipo": "titulo",
+   "nombre": "Título",
+   "texto": "La llave sigue en Ormuz",
+   "subtitulo": "",
+   "posicion": "arriba",
+   "fundido": 0.4,
+   "lectura": "aviso"
+  },
+  {
+   "id": "441cdd19",
+   "desde": 68.7,
+   "hasta": 72.1,
+   "oculto": false,
+   "tipo": "cifra",
+   "nombre": "de barriles diarios (EIA)",
+   "valor": 20,
+   "prefijo": "≈ ",
+   "sufijo": " millones",
+   "etiqueta": "de barriles diarios (EIA)",
+   "decimales": 0,
+   "posicion": "derecha",
+   "crece": 1.5,
+   "color": "#DD2736",
+   "fundido": 0.4
+  },
+  {
+   "id": "a52a0cb6",
+   "desde": 72.3,
+   "hasta": 75.33,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    57.6,
+    24.6
+   ],
+   "texto": "Petroleros",
+   "tamano": 26,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4,
+   "lectura": "rotulo"
+  },
+  {
+   "id": "f8cabb77",
+   "desde": 75.53,
+   "hasta": 78.93,
+   "oculto": false,
+   "tipo": "cifra",
+   "nombre": "va a Asia (EIA)",
+   "valor": 84,
+   "prefijo": "≈ ",
+   "sufijo": " %",
+   "etiqueta": "va a Asia (EIA)",
+   "decimales": 0,
+   "posicion": "derecha",
+   "crece": 1.5,
+   "color": "#DD2736",
+   "fundido": 0.4
+  },
+  {
+   "id": "495f1ba6",
+   "desde": 78.97,
+   "hasta": 82,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    66,
+    15
+   ],
+   "texto": "Rumbo a Asia",
+   "tamano": 26,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4,
+   "lectura": "rotulo"
+  },
+  {
+   "id": "64f97459",
+   "desde": 82.3,
+   "hasta": 85.5,
+   "oculto": false,
+   "tipo": "titulo",
+   "nombre": "Título",
+   "texto": "El escudo, roto; la llave, intacta",
+   "subtitulo": "",
+   "posicion": "arriba",
+   "fundido": 0.4,
+   "lectura": "cta"
+  },
+  {
+   "id": "b1c61508",
+   "desde": 86.3,
+   "hasta": 90,
+   "oculto": false,
+   "tipo": "titulo",
+   "nombre": "Título",
+   "texto": "Síguenos para el próximo mapa",
+   "subtitulo": "",
+   "posicion": "arriba",
+   "fundido": 0.4,
+   "lectura": "cta"
+  }
+ ]
+}
