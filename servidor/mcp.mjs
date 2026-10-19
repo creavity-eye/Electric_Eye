@@ -884,7 +884,7 @@ servidor.registerTool('nuevo_proyecto', {
   inputSchema: {
     nombre: z.string(), formato: z.enum(['16:9', '4K', '9:16', '9:16-4K', '4:5', '1:1', '4:3']).default('16:9'),
     duracion: z.number().min(1).max(600).default(15), fps: z.number().int().min(12).max(60).default(30),
-    estilo: z.enum(['atlas', 'documental', 'geopolitico', 'realista', 'noche', 'luces', 'minimal', 'satelite', 'calles', 'hipsometrico', 'tierra', 'noche-dramatica']).default('atlas'),
+    estilo: z.enum(['atlas', 'documental', 'geopolitico', 'realista', 'noche', 'luces', 'minimal', 'satelite', 'calles', 'hipsometrico', 'tierra', 'noche-dramatica', 'coberturas', 'grabado']).default('atlas'),
     fuente: z.string().optional(),
   },
 }, async ({nombre, formato, duracion, fps, estilo, fuente}) => {
@@ -892,7 +892,7 @@ servidor.registerTool('nuevo_proyecto', {
   const [ancho, alto] = FORMATOS[formato];
   // Línea de fuente corta, como la de la referencia; la lista completa de fuentes del relieve va en la descripción.
   const p = {version: 1, nombre, ancho, alto, fps, duracion, estilo,
-    fuente: fuente ?? `Natural Earth · AWS Terrain Tiles${estilo === 'calles' ? ` · ${CREDITO_OSM}` : ''}${estilo === 'tierra' ? ' · NASA Blue Marble' : estilo === 'noche-dramatica' ? ' · NASA Black Marble' : ''}`,
+    fuente: fuente ?? `Natural Earth · AWS Terrain Tiles${estilo === 'calles' ? ` · ${CREDITO_OSM}` : ''}${estilo === 'tierra' ? ' · NASA Blue Marble' : estilo === 'noche-dramatica' ? ' · NASA Black Marble' : estilo === 'coberturas' ? ' · ESA WorldCover 2021' : ''}`,
     camara: [], elementos: []};
   const r = await cargar(p);
   // Las opciones del estilo las pone el editor al cargarlo (OPCIONES_DE_ESTILO); se piden de vuelta.
@@ -910,9 +910,11 @@ servidor.registerTool('configurar_estilo', {
     'hitos3d: false los quita; hitosFuera: ["torre-eiffel"] quita uno. Estilos de imagen fija, sin fronteras (solo las del ' +
     'elemento que las pida: país resaltado, época): hipsometrico (tintas de atlas por altitud con sombreado y fondo marino), ' +
     'tierra (foto Blue Marble de la NASA sin nubes, relieve suave y mar en degradado), noche-dramatica (relieve gris azulado, ' +
-    'mar casi negro y luces nocturnas de la NASA).',
+    'mar casi negro y luces nocturnas de la NASA), coberturas (bosque, cultivo, desierto, hielo… de ESA WorldCover con ' +
+    'relieve y leyenda viva de lo que se ve), grabado (papel antiguo: relieve a normales en sepia, costa de buril y ' +
+    'líneas de agua).',
   inputSchema: {
-    estilo: z.enum(['atlas', 'documental', 'geopolitico', 'realista', 'noche', 'luces', 'minimal', 'satelite', 'calles', 'hipsometrico', 'tierra', 'noche-dramatica']).optional(),
+    estilo: z.enum(['atlas', 'documental', 'geopolitico', 'realista', 'noche', 'luces', 'minimal', 'satelite', 'calles', 'hipsometrico', 'tierra', 'noche-dramatica', 'coberturas', 'grabado']).optional(),
     opciones: z.record(z.any()).optional().describe('Opciones del estilo. ocultarRotulos: string[] (ISO-3, entidad de época o ciudad). ' +
       'paletaAtlas (solo atlas): "crema" (la de CaspianReport), "pizarra", "oliva", "terracota" o "marfil": otra tierra y otro mar ' +
       'con la misma estructura. Úsala para que cada pieza tenga color propio.'),
@@ -943,7 +945,7 @@ servidor.registerTool('configurar_estilo', {
 // Catálogo de 100 ciudades con encuadre, hitos (con clave de modelo 3D), ríos, puentes y población. La herramienta
 // enciende el plano de ciudad (calles, agua, parques, edificios y puentes de OpenStreetMap vía OpenFreeMap) y monta
 // el plano de establecimiento; los hitos vuelven en la respuesta para ponerlos con pins o fichas.
-const ESTILOS = ['atlas', 'documental', 'geopolitico', 'realista', 'noche', 'luces', 'minimal', 'satelite', 'calles', 'hipsometrico', 'tierra', 'noche-dramatica'];
+const ESTILOS = ['atlas', 'documental', 'geopolitico', 'realista', 'noche', 'luces', 'minimal', 'satelite', 'calles', 'hipsometrico', 'tierra', 'noche-dramatica', 'coberturas', 'grabado'];
 const CREDITO_OSM = '© OpenStreetMap contributors';
 const usaOsm = (p) => Boolean((p.opciones?.ciudad && p.estilo !== 'satelite') || p.opciones?.ciudad3d || p.estilo === 'calles');
 const creditoOsm = (p) => {

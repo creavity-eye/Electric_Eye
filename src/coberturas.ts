@@ -1,0 +1,74 @@
+// Estilo «Coberturas del suelo» (ESA WorldCover 2021, CC BY 4.0; scripts/generar-coberturas.py): clases, colores y
+// la leyenda viva, que solo nombra las coberturas que se ven en el encuadre.
+import type * as maplibregl from 'maplibre-gl';
+
+/** Clases en el orden del índice de las teselas y de public/data/coberturas-rejilla.png (0 = agua, sin entrada). */
+export const CLASES_COBERTURA: {nombre: string; color: string}[] = [
+  {nombre: 'Agua', color: 'rgba(0,0,0,0)'},
+  {nombre: 'Bosque', color: 'rgb(62,107,64)'},
+  {nombre: 'Matorral', color: 'rgb(151,150,92)'},
+  {nombre: 'Pastizal', color: 'rgb(196,190,118)'},
+  {nombre: 'Cultivos', color: 'rgb(226,196,120)'},
+  {nombre: 'Ciudad', color: 'rgb(176,64,52)'},
+  {nombre: 'Desierto y suelo desnudo', color: 'rgb(232,214,182)'},
+  {nombre: 'Nieve y hielo', color: 'rgb(246,249,252)'},
+  {nombre: 'Humedal', color: 'rgb(102,156,150)'},
+  {nombre: 'Manglar', color: 'rgb(46,112,96)'},
+  {nombre: 'Tundra (musgo y liquen)', color: 'rgb(170,165,140)'},
+];
+
+// Rejilla de 1/4° (1440 × 720, equirectangular, un índice de clase por píxel).
+let rejilla: Uint8Array | null = null;
+let pedida = false;
+const cargarRejilla = () => {
+  if (pedida) return;
+  pedida = true;
+  const img = new Image();
+  img.onload = () => {
+    const c = document.createElement('canvas');
+    c.width = 1440;
+    c.height = 720;
+    const ctx = c.getContext('2d', {willReadFrequently: true})!;
+    ctx.drawImage(img, 0, 0);
+    const d = ctx.getImageData(0, 0, 1440, 720).data;
+    const r = new Uint8Array(1440 * 720);
+    for (let i = 0; i < r.length; i++) r[i] = d[i * 4];
+    rejilla = r;
+  };
+  img.src = new URL('data/coberturas-rejilla.png', document.baseURI).href;
+};
+/** Promesa que se cumple al tener la rejilla (el render la espera antes del primer fotograma). */
+export const rejillaCoberturasLista = () => new Promise<void>((ok) => {
+  cargarRejilla();
+  const mirar = () => (rejilla ? ok() : setTimeout(mirar, 50));
+  mirar();
+});
+
+/**
+ * Fracción de la TIERRA visible que ocupa cada clase (muestreo de 32 × 18 puntos del encuadre). Lo que no llega al 2 %
+ * no entra en la leyenda: la leyenda viva solo nombra lo que se ve (docs/APRENDIZAJES.md, regla 2).
+ */
+export const coberturasEnMapa = (map: maplibregl.Map) => (): Map<number, number> => {
+  cargarRejilla();
+  const out = new Map<number, number>();
+  if (!rejilla) return out;
+  const c = map.getContainer();
+  const [W, H] = [c.clientWidth, c.clientHeight];
+  let tierra = 0;
+  for (let j = 0; j < 18; j++) {
+    for (let i = 0; i < 32; i++) {
+      const ll = map.unproject([(i + 0.5) / 32 * W, (j + 0.5) / 18 * H]);
+      if (!isFinite(ll.lat) || Math.abs(ll.lat) > 90) continue;
+      const lon = ((ll.lng + 180) % 360 + 360) % 360;
+      const k = rejilla[Math.min(719, Math.floor((90 - ll.lat) * 4)) * 1440 + Math.min(1439, Math.floor(lon * 4))];
+      if (!k) continue;
+      tierra++;
+      out.set(k, (out.get(k) ?? 0) + 1);
+    }
+  }
+  for (const [k, n] of out) {
+    if (n / tierra < 0.02 || n < 3) out.delete(k);
+    else out.set(k, n / tierra);
+  }
+  return out;
+};
