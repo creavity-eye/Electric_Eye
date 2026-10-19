@@ -13,6 +13,7 @@ const pasos = [
   ['Build de producción', 'npm', ['run', 'build']],
   ['Catálogo 3D al día', 'node', ['scripts/generar-catalogo3d.mjs', '--comprobar']],
   ['Sintaxis del servidor', 'node', ['--check', 'servidor/mcp.mjs']],
+  ['Lectura por plano y plantilla de 90 s', 'node', ['scripts/prueba-lectura-planos.mjs']],
   ['Sintaxis del chat', 'node', ['--check', 'servidor/chat.mjs']],
   // Mar y áreas sin caras planas: la triangulación de MapLibre (geojson-vt + earcut) cuadra en todas las teselas z0–z5.
   ['Teselas del mar y de las áreas', 'node', ['--max-old-space-size=4000', 'scripts/comprobar-teselas.mjs']],

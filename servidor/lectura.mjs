@@ -165,3 +165,86 @@ export const revisarLectura = (p) => {
   }
   return out;
 };
+
+/** Texto de pantalla (título, cartela, aviso, subtítulo, cierre): el que cuenta para el tope de palabras del plano (§6.4.4). */
+const DE_PANTALLA = new Set(['titulo', 'cartela', 'aviso', 'subtitulo', 'cta']);
+/** Margen al final del plano en el que no puede entrar texto nuevo (§6.4.5). */
+export const MARGEN_FIN_PLANO = 0.8;
+/** Tolerancia para que un texto siga en el plano siguiente (§6.4.3). */
+export const TOLERANCIA_CRUCE = 0.5;
+/** Velocidad del tope de palabras por plano (§6.4.4: 9 palabras en 3 s). */
+export const PALABRAS_POR_SEGUNDO_PLANO = 3;
+/** Tope de palabras de pantalla que entran en un plano de d s: 3 × d (9 en 3 s), redondeado hacia abajo [C]. */
+export const topePalabrasPlano = (d) => Math.max(0, Math.floor(PALABRAS_POR_SEGUNDO_PLANO * d + 1e-6));
+
+/**
+ * Tramos [desde, hasta] de los planos: cada toma con corte (o la primera) abre un plano, que dura hasta el siguiente corte
+ * o el final del vídeo (como planosDe de reencuadre.mjs, sin depender de ese módulo).
+ */
+export const tramosDePlanos = (p) => {
+  const dur = p.duracion ?? 60;
+  const cam = [...(p.camara ?? [])].sort((a, b) => a.t - b.t);
+  const inicios = [];
+  cam.forEach((k, i) => { if (i === 0 || k.corte) inicios.push(i === 0 ? 0 : k.t); });
+  if (!inicios.length) inicios.push(0);
+  return inicios.map((t, i) => ({desde: t, hasta: i + 1 < inicios.length ? inicios[i + 1] : dur, plano: i + 1}));
+};
+
+/**
+ * Revisión de los textos frente a los planos (docs/REELS-CINE.md §6.4, puntos 3 a 5). Lista de {elemento, problema:
+ * 'cruza' | 'palabras' | 'final', plano, mensaje}.
+ *   cruza (3): un texto de pantalla (título, cartela, aviso, subtítulo, cierre) sigue más de 0,5 s en el plano siguiente
+ *     sin motivo. Motivo explícito: `cruza: true` en el elemento (sigue con la misma función, p. ej. la cartela que el
+ *     corte deja a propósito). Los rótulos y pines del mapa nombran un lugar y lo siguen nombrando en el plano siguiente
+ *     (misma función): no cuentan [C]; la leyenda y la fecha son referencia fija.
+ *   palabras (4): las palabras de pantalla que entran en un plano pasan de 3 × su duración (9 en 3 s).
+ *   final (5): un texto entra en los últimos 0,8 s de un plano y no sigue en el siguiente lo que tarda en leerse.
+ */
+export const revisarPlanosTexto = (p) => {
+  const dur = p.duracion ?? 60;
+  const tramos = tramosDePlanos(p);
+  const enPlano = (t) => tramos.find((x) => t >= x.desde - 1e-6 && t < x.hasta - 1e-6) ?? tramos[tramos.length - 1];
+  const out = [];
+  const palabras = new Map();
+  for (const e of p.elementos ?? []) {
+    if (e.oculto) continue;
+    const q = textoDeLectura(e, p);
+    if (!q || q.tipo === 'leyenda' || q.tipo === 'fecha') continue;
+    const desde = Math.max(0, e.desde ?? 0);
+    const hasta = Math.min(dur, e.hasta ?? dur);
+    if (hasta <= desde) continue;
+    const pl = enPlano(desde);
+    const cita = q.texto.length > 50 ? `${q.texto.slice(0, 47)}…` : q.texto;
+    const base = {elemento: e.id ?? null, tipo: q.tipo, texto: q.texto, desde, hasta, plano: pl.plano};
+    const pantalla = DE_PANTALLA.has(q.tipo);
+    if (pantalla) {
+      const x = palabras.get(pl) ?? {n: 0, textos: []};
+      x.n += lecturaDe(q.tipo, q.texto).palabras;
+      x.textos.push(cita);
+      palabras.set(pl, x);
+    }
+    if (pantalla && !e.cruza && pl.hasta < dur - 1e-6 && hasta > pl.hasta + TOLERANCIA_CRUCE + 0.05) {
+      out.push({...base, problema: 'cruza', mensaje: `«${cita}» (${LECTURA[q.tipo].nombre}) entra en el plano ${pl.plano} ` +
+        `(${r1(pl.desde)}–${r1(pl.hasta)} s) y sigue ${r1(hasta - pl.hasta)} s en el siguiente: termínalo antes del corte ` +
+        `(hasta: ${r1(pl.hasta)}) o, si sigue con la misma función a propósito, márcalo con "cruza": true.`});
+    }
+    if (desde > pl.hasta - MARGEN_FIN_PLANO + 1e-6 && desde < pl.hasta) {
+      const resto = hasta - pl.hasta - FUNDIDO_LECTURA;
+      if (pl.hasta >= dur - 1e-6 || resto < lecturaDe(q.tipo, q.texto).min - 0.05) {
+        out.push({...base, problema: 'final', mensaje: `«${cita}» entra en el segundo ${r1(desde)}, en los últimos ` +
+          `${MARGEN_FIN_PLANO} s del plano ${pl.plano} (termina en ${r1(pl.hasta)} s): no da tiempo a leerlo. Hazlo entrar ` +
+          `con el plano siguiente (desde: ${r1(pl.hasta)}) o antes del segundo ${r1(pl.hasta - MARGEN_FIN_PLANO)}.`});
+      }
+    }
+  }
+  for (const [pl, x] of palabras) {
+    const tope = topePalabrasPlano(pl.hasta - pl.desde);
+    if (x.n > tope) {
+      out.push({elemento: null, problema: 'palabras', plano: pl.plano, desde: pl.desde, hasta: pl.hasta, mensaje: `El plano ` +
+        `${pl.plano} (${r1(pl.desde)}–${r1(pl.hasta)} s, ${r1(pl.hasta - pl.desde)} s) mete ${x.n} palabras de título, cartela, ` +
+        `aviso o subtítulo y caben ${tope} (3 por segundo): ${x.textos.map((t) => `«${t}»`).join(', ')}. Recorta o pasa ` +
+        'un texto al plano siguiente.'});
+    }
+  }
+  return out;
+};

@@ -11,7 +11,7 @@ import {McpServer} from '@modelcontextprotocol/sdk/server/mcp.js';
 import {StdioServerTransport} from '@modelcontextprotocol/sdk/server/stdio.js';
 import {z} from 'zod';
 import {fueraDeZona, reencuadrar} from './reencuadre.mjs';
-import {duracionPropuesta, LECTURA, revisarLectura, textoDeLectura, TIPOS_LECTURA} from './lectura.mjs';
+import {duracionPropuesta, LECTURA, revisarLectura, revisarPlanosTexto, textoDeLectura, TIPOS_LECTURA} from './lectura.mjs';
 import {carpetaRevision, iniciarPuente, puenteActivo, PUERTO, PUERTO_WEB} from './puente.mjs';
 import {avisoPais, buscarModelos, exigirModelo, fichaCorta, parecidasA, PIEZAS, resolverModelo, resolverPaisCatalogo, resumenCatalogo} from './catalogo3d.mjs';
 import {anchoFichaPx, avisosCamara, BANDOS, CAMARA, colorDe, ESCALA_FICHA_GRANDE, hileraDeFichas, ICONOS_EMBLEMA, montarPlanos,
@@ -425,7 +425,7 @@ const conLectura = (e, r, ctx) => {
 export const completar = async (e, ctx = {p: {camara: [], estilo: 'atlas'}, avisos: [], creditos: [], notas: []}) =>
   conLectura(e, await completarSinLectura(e, ctx), ctx);
 const completarSinLectura = async (e, ctx) => {
-  const base = {id: randomUUID().slice(0, 8), desde: e.desde ?? 0, hasta: e.hasta ?? null, oculto: false};
+  const base = {id: randomUUID().slice(0, 8), desde: e.desde ?? 0, hasta: e.hasta ?? null, oculto: false, ...(e.cruza === true ? {cruza: true} : {})}; // cruza: sigue en el plano siguiente a propósito (lectura.mjs, §6.4.3)
   const atlas = (ctx.p.estilo ?? 'atlas') === 'atlas';
   const extrasFicha = (x) => ({...(x.rumbo != null ? {rumbo: Number(x.rumbo)} : {}),
     ...(x.bandera ? {bandera: resolverIso(x.bandera).iso} : {})});
@@ -2501,6 +2501,9 @@ export const revisarProyecto = (p, ajustesHitos = null) => {
   // tarda en leerse según su tipo (título, rótulo, cartela, subtítulo, aviso, cierre, fecha, leyenda) y no más del
   // máximo de su tipo; un texto que no se lee ni en ese máximo hay que recortarlo o dividirlo.
   for (const x of revisarLectura(p)) fallos.push(`Lectura: ${x.mensaje}`);
+  // Textos y planos (§6.4, puntos 3 a 5): ningún texto de pantalla cruza de plano sin motivo, cada plano lleva como mucho
+  // 3 palabras de pantalla por segundo y nada nuevo entra en los últimos 0,8 s de un plano.
+  for (const x of revisarPlanosTexto(p)) fallos.push(`Lectura: ${x.mensaje}`);
   // Colores sin leyenda: el espectador no sabe qué significa el naranja de Yemen.
   const coloreados = els.filter((x) => ['pais', 'territorio', 'zona'].includes(x.tipo) && x.color && (x.tipo !== 'zona' || x.estilo === 'area'));
   if (coloreados.length && !els.some((x) => x.tipo === 'leyenda')) {
