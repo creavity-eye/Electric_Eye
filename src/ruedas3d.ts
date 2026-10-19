@@ -266,9 +266,87 @@ export const marcarRuedas = (raiz: THREE.Object3D): Info => {
   return info;
 };
 
+/** Huella de una geometría (número de vértices e índices y una muestra de posiciones redondeadas) para hallar ruedas iguales. */
+const huellaGeo = (g: THREE.BufferGeometry) => {
+  const p = g.attributes.position.array as ArrayLike<number>;
+  let h = 2166136261;
+  const paso = Math.max(1, Math.floor(p.length / 512));
+  for (let i = 0; i < p.length; i += paso) h = Math.imul(h ^ Math.round(p[i] * 1e5), 16777619);
+  return `${p.length}/${g.index?.count ?? 0}/${h >>> 0}`;
+};
+
+/**
+ * Agrupa los ejes de una plantilla ya fundida (src/modelos3d.ts, tras optimizarPieza): cada eje es un pivote con una malla
+ * por material (y su detalle lejano), así que un camión de 4 ejes sumaba 4 × materiales llamadas de dibujo por copia (~12 por
+ * vehículo; medido con scripts/ruedas-3d, window.coste: +33 % a +245 % de llamadas en una columna de 20). Las mallas iguales
+ * (misma geometría, material y nivel de detalle) de ejes del mismo padre pasan a UNA malla instanciada, una copia por eje,
+ * que rodar() gira copia a copia (userData.ejesInst: matrices del pivote y de la malla en él, y radio de cada eje).
+ */
+export const agruparEjes = (raiz: THREE.Object3D) => {
+  const pivotes: THREE.Object3D[] = [];
+  raiz.traverse((o) => {
+    if (typeof o.userData.rueda === 'number' && o !== raiz) pivotes.push(o);
+  });
+  // Cada eje fundido por su módulo (fundirConRodaje) trae sus propios materiales, iguales salvo el uuid: se comparan por valor.
+  const firmas = new Map<THREE.Material, string>();
+  const firma = (m: THREE.Material) => {
+    let f = firmas.get(m);
+    if (f === undefined) {
+      const j = m.toJSON() as unknown as Record<string, unknown>;
+      delete j.uuid;
+      delete j.metadata;
+      f = `${JSON.stringify(j)}|${m.onBeforeCompile.toString()}|${m.customProgramCacheKey()}`;
+      firmas.set(m, f);
+    }
+    return f;
+  };
+  type Parte = {pivote: THREE.Object3D; m: THREE.Mesh};
+  const grupos = new Map<string, Parte[]>();
+  for (const pv of pivotes) {
+    if (!pv.parent || pv.rotation.x !== 0) continue;
+    // Solo pivotes con mallas sencillas directamente debajo (lo demás, como estaba).
+    if (!pv.children.every((c) => (c as THREE.Mesh).isMesh && !(c as THREE.InstancedMesh).isInstancedMesh && !Array.isArray((c as THREE.Mesh).material) && !c.children.length)) continue;
+    for (const c of pv.children) {
+      const m = c as THREE.Mesh;
+      const k = `${pv.parent.uuid}|${firma(m.material as THREE.Material)}|${m.userData.lod ?? ''}|${m.visible}|${m.castShadow}|${m.receiveShadow}|${huellaGeo(m.geometry)}`;
+      let l = grupos.get(k);
+      if (!l) grupos.set(k, l = []);
+      l.push({pivote: pv, m});
+    }
+  }
+  let n = 0;
+  for (const l of grupos.values()) {
+    if (l.length < 2) continue;
+    const m0 = l[0].m;
+    const im = new THREE.InstancedMesh(m0.geometry, m0.material, l.length);
+    im.name = 'ruedas';
+    im.castShadow = m0.castShadow;
+    im.receiveShadow = m0.receiveShadow;
+    im.renderOrder = m0.renderOrder;
+    im.visible = m0.visible;
+    im.layers.mask = m0.layers.mask;
+    im.userData = {...m0.userData, ejesInst: {
+      pre: l.map(({pivote}) => pivote.matrix.toArray()), post: l.map(({m}) => (m.updateMatrix(), m.matrix.toArray())),
+      r: l.map(({pivote}) => pivote.userData.rueda as number)}};
+    l.forEach(({pivote, m}, i) => {
+      _m.fromArray(im.userData.ejesInst.pre[i]).multiply(m.matrix);
+      im.setMatrixAt(i, _m);
+      m.removeFromParent();
+    });
+    im.computeBoundingSphere();
+    l[0].pivote.parent!.add(im);
+    n++;
+  }
+  // Los pivotes vacíos sobran.
+  for (const pv of pivotes) if (!pv.children.length) pv.removeFromParent();
+  return n;
+};
+
 /** Lo que se anima de una copia de la pieza: pivotes de eje, ruedas instanciadas y orugas (con su pose de construcción). */
 export type Rodaje = {
   ejes: {o: THREE.Object3D; r: number}[];
+  /** Ejes agrupados en una malla instanciada (agruparEjes): matrices del pivote y de la malla, y radio de cada copia. */
+  ejesInst: {im: THREE.InstancedMesh; pre: THREE.Matrix4[]; post: THREE.Matrix4[]; r: number[]}[];
   inst: {im: THREE.InstancedMesh; base: Float32Array; r: number; signo: Float32Array}[];
   /** sentido: hacia qué vecina del lazo corre cada teja (−1, la anterior; +1, la siguiente) para que abajo vaya hacia atrás. */
   orugas: {im: THREE.InstancedMesh; base: Float32Array; paso: number; sentido: number}[];
@@ -278,7 +356,7 @@ export type Rodaje = {
 
 /** Reúne el rodaje de una copia (los nodos marcados por marcarRuedas). Null si no tiene nada que girar. */
 export const rodajeDe = (modelo: THREE.Object3D): Rodaje | null => {
-  const r: Rodaje = {ejes: [], inst: [], orugas: [], ultimo: NaN};
+  const r: Rodaje = {ejes: [], ejesInst: [], inst: [], orugas: [], ultimo: NaN};
   modelo.updateMatrixWorld(true);
   // Medidas en el marco del mundo al crear la copia (aún sin colocar: largo de la pieza = 1, como el recorrido).
   modelo.traverse((o) => {
@@ -289,6 +367,13 @@ export const rodajeDe = (modelo: THREE.Object3D): Rodaje | null => {
       return;
     }
     const im = o as THREE.InstancedMesh;
+    const ei = im.userData.ejesInst as {pre: number[][]; post: number[][]; r: number[]} | undefined;
+    if (im.isInstancedMesh && ei) {
+      const k = im.parent ? escalaYZ(im.parent.matrixWorld) : 1;
+      r.ejesInst.push({im, pre: ei.pre.map((a) => new THREE.Matrix4().fromArray(a)), post: ei.post.map((a) => new THREE.Matrix4().fromArray(a)),
+        r: ei.r.map((x) => Math.max(1e-6, x * k))});
+      return;
+    }
     if (!im.isInstancedMesh || im.userData.lod === 'bajo') return;
     const rel = im.matrixWorld;
     if (im.userData.oruga) {
@@ -317,7 +402,7 @@ export const rodajeDe = (modelo: THREE.Object3D): Rodaje | null => {
       r.inst.push({im, base, r: Math.max(1e-6, rr), signo});
     }
   });
-  return r.ejes.length || r.inst.length || r.orugas.length ? r : null;
+  return r.ejes.length || r.ejesInst.length || r.inst.length || r.orugas.length ? r : null;
 };
 
 const _a = new THREE.Matrix4();
@@ -332,6 +417,13 @@ export const rodar = (r: Rodaje, d: number) => {
   if (d === r.ultimo) return;
   r.ultimo = d;
   for (const e of r.ejes) e.o.rotation.x = -d / e.r;
+  for (const e of r.ejesInst) {
+    for (let i = 0; i < e.pre.length; i++) {
+      _a.copy(e.pre[i]).multiply(_rx.makeRotationX(-d / e.r[i])).multiply(e.post[i]);
+      e.im.setMatrixAt(i, _a);
+    }
+    e.im.instanceMatrix.needsUpdate = true;
+  }
   for (const w of r.inst) {
     const arr = w.im.instanceMatrix.array as Float32Array;
     for (let i = 0; i < w.im.count; i++) {

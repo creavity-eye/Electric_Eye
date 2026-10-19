@@ -54,4 +54,41 @@ let actual: {clave: string; g: THREE.Group; r: Rodaje | null; c: THREE.Vector3; 
   renderer.render(escena, cam);
   return Boolean(a.r);
 };
+/**
+ * Coste de las ruedas: una columna de `n` copias de la pieza, renderizada `veces` veces, con su rodaje (ejes y orugas aparte,
+ * como en el mapa) y sin él (quitados: cota inferior de lo que costaría fundirlos con el casco). Llamadas de dibujo, triángulos
+ * y ms por fotograma (con gl.finish para esperar a la GPU).
+ */
+(window as unknown as Record<string, unknown>).coste = (clave: string, n = 20, veces = 15) => {
+  const medir = (sinRodaje: boolean) => {
+    const col = new THREE.Group();
+    for (let i = 0; i < n; i++) {
+      const g = crearPieza(clave)!;
+      if (sinRodaje) {
+        const quitar: THREE.Object3D[] = [];
+        g.traverse((o) => { if (typeof o.userData.rueda === 'number' || o.userData.oruga || o.userData.ejesInst) quitar.push(o); });
+        for (const o of quitar) o.removeFromParent();
+      }
+      g.position.set((i % 5) * 1.3, Math.floor(i / 5) * 1.3, 0);
+      col.add(g);
+    }
+    if (actual) escena.remove(actual.g);
+    actual = null;
+    escena.add(col);
+    const s = new THREE.Box3().setFromObject(col).getBoundingSphere(new THREE.Sphere());
+    cam.position.set(s.center.x, s.center.y - 2.6 * s.radius, s.center.z + 1.2 * s.radius);
+    cam.lookAt(s.center);
+    const gl = renderer.getContext();
+    renderer.render(escena, cam);
+    gl.finish();
+    const t0 = performance.now();
+    for (let i = 0; i < veces; i++) renderer.render(escena, cam);
+    gl.finish();
+    const ms = (performance.now() - t0) / veces;
+    const r = {llamadas: renderer.info.render.calls, triangulos: renderer.info.render.triangles, ms: +ms.toFixed(1)};
+    escena.remove(col);
+    return r;
+  };
+  return {clave, n, con: medir(false), sin: medir(true)};
+};
 window.listo = true;

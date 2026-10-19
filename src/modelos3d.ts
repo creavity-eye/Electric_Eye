@@ -13,7 +13,7 @@ import {NUEVOS, TAMANO_NUEVOS} from './modelos-nuevos';
 import {catalogo3d, piezaPorClave, resolverPieza, SINONIMOS_LEGADO as SINONIMOS} from './catalogo3d';
 import {animarEstela, crearEstela, crearSombra, POS_SOL, ponerSombra, siluetaSombra, SOL_AZIMUT} from './estelas';
 import {animarMovimiento, crearMovimiento, type Movimiento} from './movimiento-unidades';
-import {prepararRodaje} from './ruedas3d';
+import {agruparEjes, prepararRodaje} from './ruedas3d';
 import {fijarDetalle as fijarDetalleLod, mallasLod, OPTIMIZAR_3D, optimizarPieza, partesCitadas} from './optimizar3d';
 
 export type Modelo3d = {
@@ -375,8 +375,11 @@ const plantilla = (k: string, crear: () => THREE.Group) => {
   if (!g) {
     g = crear();
     // Unidades de tierra: ruedas y orugas que giran (src/ruedas3d.ts), reconocidas antes de fundir por material.
-    if (claseMovimiento(k.split('|')[0])?.tipo === 'tierra') prepararRodaje(g);
+    const tierra = claseMovimiento(k.split('|')[0])?.tipo === 'tierra';
+    if (tierra) prepararRodaje(g);
     if (OPTIMIZAR_3D) optimizarPieza(g);
+    // Y los ejes iguales, en una malla instanciada por material (una llamada de dibujo para todos).
+    if (tierra && OPTIMIZAR_3D) agruparEjes(g);
     plantillas.set(k, g);
   }
   // El userData de la raíz va aparte: clone() lo pasaría por JSON (los Vector3 de boca y dirección del lanzador
