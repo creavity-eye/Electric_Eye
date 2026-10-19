@@ -69,6 +69,7 @@ export const GUIONES = {
   taiwan: {
     base: 'taiwan', nombre: 'Reel 90 s · Taiwán',
     // Línea de fuente corta (≤ 2 líneas a 30 px); las maniobras ya dicen «(esquema)» en su rótulo.
+    sinCapas: [47.9, 54.67],
     fuente: 'Natural Earth · Rutas: P. Benden (CC BY 4.0) · Min. Interior · BCG/SIA · Energía de Taiwán · Reuters · EPL',
     pasos: {
       gancho: {centro: [120.6, 24], zoom: 4.8, titulo: '¿Puede China cercar Taiwán?'},

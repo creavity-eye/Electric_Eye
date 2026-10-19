@@ -21,7 +21,13 @@ const uid = () => randomUUID().slice(0, 8);
 
 /** Decorado fijo del escenario: países, territorios, frentes, leyenda y capas, todo el reel (la leyenda, tras el gancho). */
 const FIJO = new Set(['pais', 'territorio', 'leyenda', 'frente', 'capa']);
-const decorado = (base) => base.elementos.filter((e) => FIJO.has(e.tipo)).map((e) => ({...e, desde: e.tipo === 'leyenda' ? 3 : 0, hasta: null}));
+// `sinCapas: [t0, t1]` en el guion: las capas temáticas se apagan en ese tramo (las rutas marítimas al este de Okinawa
+// cruzaban el plano como una franja blanca de flechas sin relación con lo que cuenta: juez de reels, 19-10).
+const decorado = (base, sinCapas = null) => base.elementos.filter((e) => FIJO.has(e.tipo)).flatMap((e) => {
+  const x = {...e, desde: e.tipo === 'leyenda' ? 3 : 0, hasta: null};
+  if (e.tipo !== 'capa' || !sinCapas) return [x];
+  return [{...x, hasta: sinCapas[0]}, {...x, id: uid(), desde: sinCapas[1]}];
+});
 /**
  * Piezas del escenario que cada paso pide (`piezas`, índices de sus elementos): entran con su plano y se quedan hasta el
  * final de su bloque (las fichas y las que llevan rótulo propio, solo su paso: si no, se pisan con los rótulos de después).
@@ -51,7 +57,7 @@ for (const clave of process.argv[2] ? [process.argv[2]] : Object.keys(GUIONES)) 
     const pts = deP.length ? deP : (paso.rotulos ?? []).map((x) => x.en).filter(Boolean);
     if (pts.length) pl.centro = [pts.reduce((a, q) => a + q[0], 0) / pts.length, pts.reduce((a, q) => a + q[1], 0) / pts.length];
   }
-  const p = {...base, id: undefined, nombre: g.nombre, duracion: r.duracion, fps: 30, camara: [], elementos: [...decorado(base), ...piezas(base, r.tramos)]};
+  const p = {...base, id: undefined, nombre: g.nombre, duracion: r.duracion, fps: 30, camara: [], elementos: [...decorado(base, g.sinCapas), ...piezas(base, r.tramos)]};
   // `fuente` del guion: la línea entera, ya corta (≤ 2 líneas a 30 px); si no, la del escenario más las del guion.
   p.fuente = g.fuente ?? [base.fuente, ...r.fuentes.filter((f) => !String(base.fuente ?? '').includes(f))].filter(Boolean).join(' · ');
   delete p.id;

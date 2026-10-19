@@ -859,11 +859,15 @@ class Capa3d implements CustomLayerInterface {
       if (pieza) {
         // Luz fija en el mundo: la sombra cae siempre hacia el mismo lado del mapa, gire como gire la cámara.
         const az = ((SOL_AZIMUT + 180) * Math.PI) / 180;
-        i.sombra.position.set(SOMBRA_DESPLAZAMIENTO * Math.sin(az), SOMBRA_DESPLAZAMIENTO * Math.cos(az),
+        // Fichas grandes (emblemas, líderes): la sombra, pegada al pie y más tenue. Con el desplazamiento de las pequeñas
+        // caía suelta sobre el mar como un bloque gris (TSMC en el reel de Taiwán, juez de reels 19-10).
+        const grande = d.tam > 1.5;
+        const desp = grande ? SOMBRA_DESPLAZAMIENTO * 0.35 : SOMBRA_DESPLAZAMIENTO;
+        i.sombra.position.set(desp * Math.sin(az), desp * Math.cos(az),
           ((piezas - nSombra) * pasoSombra) / largo);
         i.sombra.renderOrder = -100000 + nSombra++;
         i.sombra.rotation.z = Math.PI / 2 - az;
-        (i.sombra.material as THREE.MeshBasicMaterial).opacity = 0.36 * d.op;
+        (i.sombra.material as THREE.MeshBasicMaterial).opacity = (grande ? 0.2 : 0.36) * d.op;
       } else {
         // Silueta proyectada por el sol fijo (cae al noroeste): pegada al casco en los buques, desplazada y más
         // tenue en lo que vuela.
