@@ -66,6 +66,13 @@ registro de CaspianReport). Los valores de esta guía están medidos en 263 foto
 
   Sin `hasta`, un texto, título, pin con etiqueta o cifra dura lo propuesto (rótulo de 1–2 palabras: 1,6 s; título de 6
   palabras: 3,2 s); con `hasta` manda el tuyo. Un texto que no se lee ni en el máximo de su tipo, recórtalo o pártelo.
+- **Textos y planos** (REELS-CINE §6.4, puntos 3–5; `revisar_proyecto` lo comprueba): un título, cartela, aviso o
+  subtítulo no sigue más de 0,5 s en el plano siguiente salvo que siga con la misma función (`"cruza": true`); cada
+  plano mete como mucho 3 palabras de pantalla por segundo (9 en 3 s); nada nuevo entra en los últimos 0,8 s de un plano
+  salvo que el corte lo haga seguir lo que tarda en leerse. Los rótulos del mapa nombran un lugar y pueden seguir.
+- **Reel narrativo de 90 s**: `plantilla_reel` (servidor/plantilla-reel.mjs) reparte gancho 0–3 s, contexto 3–18,
+  desarrollo 18–58, giro 58–72, consecuencia 72–82 y cierre 82–90 en 27 planos de cine y pone los textos con su lectura.
+
 - **Letra de la pieza según el tema**: `configurar_estilo({tipografia})` cambia la de los `texto` y las cartelas de
   papel (los países y las capitales del mapa siguen en la Times del atlas). `clasica` (Tinos, la Times del atlas):
   historia, guerras, Guerra Fría, épocas. `editorial` (serifa de revista, más fina y elegante): política, diplomacia,

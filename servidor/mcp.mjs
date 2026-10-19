@@ -11,6 +11,7 @@ import {McpServer} from '@modelcontextprotocol/sdk/server/mcp.js';
 import {StdioServerTransport} from '@modelcontextprotocol/sdk/server/stdio.js';
 import {z} from 'zod';
 import {fueraDeZona, reencuadrar} from './reencuadre.mjs';
+import {plantillaReel} from './plantilla-reel.mjs';
 import {duracionPropuesta, LECTURA, revisarLectura, revisarPlanosTexto, textoDeLectura, TIPOS_LECTURA} from './lectura.mjs';
 import {carpetaRevision, iniciarPuente, puenteActivo, PUERTO, PUERTO_WEB} from './puente.mjs';
 import {avisoPais, buscarModelos, exigirModelo, fichaCorta, parecidasA, PIEZAS, resolverModelo, resolverPaisCatalogo, resumenCatalogo} from './catalogo3d.mjs';
@@ -1327,6 +1328,36 @@ servidor.registerTool('anadir_elementos', {
 }, async ({elementos}) => {
   const p = await proyectoActual();
   return respuestaElementos(await anadir(p, elementos), p);
+});
+
+servidor.registerTool('plantilla_reel', {
+  title: 'Plantilla de reel de 90 s', description: 'Guion de planos de un reel narrativo de 90 s (docs/REELS-CINE.md §4): ' +
+    'gancho 0–3 s, contexto 3–18, desarrollo 18–58, giro 58–72, consecuencia 72–82 y cierre 82–90, con 27 planos de cine ' +
+    '(zoom_in, plano_general, plano_medio, cenital, detalle, una orbita, zoom_out, rack_focus) de 3–4 s y los textos con la ' +
+    'duración que tardan en leerse, ya revisados (lectura, textos que cruzan de plano, 3 palabras de pantalla por segundo, ' +
+    'nada nuevo en los últimos 0,8 s, máx. 4 textos de mapa). pasos: {gancho, contexto, desarrollo, giro, consecuencia, ' +
+    'cierre}, cada uno un paso o una lista; paso: {lugar | sujeto (lista de lugares) | centro, plano? (tipo de cine), ' +
+    'titulo? (≤ 8 palabras), subtitulo?, rotulos? [{texto, lugar}] (≤ 3), cartela? {texto, fuente} (cifra del usuario con ' +
+    'su fuente), aviso? {texto, fuente}, fecha?, cierre? (≤ 8 palabras), cta? (≤ 6 palabras) y campos del plano (zoom, ' +
+    'rumbo, factor, direccion, foco_inicio, foco_final)}. Los planos de un bloque se reparten entre sus pasos. aplicar: true ' +
+    'monta la cámara con planos_de_camara y añade los textos; si no, devuelve el guion para revisarlo. duracion: 60–120 s ' +
+    '(90 por defecto; gancho y cierre fijos).',
+  inputSchema: {pasos: z.record(z.string(), z.any()), duracion: z.number().min(60).max(120).default(90), aplicar: z.boolean().default(false)},
+}, async ({pasos, duracion, aplicar}) => {
+  const r = plantillaReel({pasos, duracion});
+  if (!aplicar) {
+    return texto({guion: r.guion, planos: r.planos, elementos: r.elementos, ...(r.avisos.length ? {avisos: r.avisos} : {}),
+      ...(r.revision.length ? {revision: r.revision} : {}), siguiente: 'planos_de_camara({planos}) y anadir_elementos({elementos}), ' +
+        'o repite con aplicar: true.'});
+  }
+  const p = await proyectoActual();
+  const m = montarPlanos(r.planos.map(({n: _n, bloque: _b, ...x}) => x), contextoCamara(p), {inicio: 0});
+  p.camara = m.kfs.map((k) => ({id: randomUUID().slice(0, 8), ...k})).sort((a, b) => a.t - b.t);
+  p.duracion = r.duracion;
+  const hecho = await anadir(p, r.elementos);
+  return texto({guion: r.guion, keyframes: p.camara.length, textos: hecho.nuevos.length, ...(m.notas.length ? {notas: m.notas} : {}),
+    ...([...r.avisos, ...hecho.avisos].length ? {avisos: [...r.avisos, ...hecho.avisos]} : {}),
+    ...(r.revision.length ? {revision: r.revision} : {})});
 });
 
 servidor.registerTool('buscar_modelos_3d', {

@@ -1,7 +1,8 @@
 // Pruebas de la revisión de textos frente a planos (docs/REELS-CINE.md §6.4, puntos 3 a 5; servidor/lectura.mjs →
 // revisarPlanosTexto) y de la plantilla de reel de 90 s (servidor/plantilla-reel.mjs). Uso: node scripts/prueba-lectura-planos.mjs
 import assert from 'node:assert/strict';
-import {revisarPlanosTexto, topePalabrasPlano, tramosDePlanos} from '../servidor/lectura.mjs';
+import {revisarLectura, revisarPlanosTexto, topePalabrasPlano, tramosDePlanos} from '../servidor/lectura.mjs';
+import {BLOQUES_90, bloquesPara, plantillaReel} from '../servidor/plantilla-reel.mjs';
 
 let n = 0;
 const prueba = (nombre, f) => { f(); n++; console.log(`ok  ${nombre}`); };
@@ -44,6 +45,49 @@ prueba('punto 5: nada de texto nuevo en los últimos 0,8 s', () => {
 });
 prueba('leyenda y fecha no cuentan', () => {
   assert.deepEqual(problemas(P([{tipo: 'leyenda', entradas: [{texto: 'Irán'}]}, {tipo: 'fecha', texto: '2026', desde: 2.5}])), []);
+});
+
+const GUION = {pasos: {
+  gancho: {lugar: 'Estrecho de Ormuz', titulo: '¿Puede Irán cerrar Ormuz?'},
+  contexto: [{lugar: 'Irán', rotulos: [{texto: 'Irán'}]}, {lugar: 'Estrecho de Ormuz', cartela: {texto: '≈ 20 % del petróleo mundial', fuente: 'EIA, 2024'}}],
+  desarrollo: [{lugar: 'Bandar Abbas', titulo: 'La base de la flota', cartela: {texto: '≈ 39 km de anchura', fuente: 'medido'}}],
+  giro: [{lugar: 'Golfo Pérsico', aviso: {texto: 'Nunca lo ha cerrado del todo', fuente: 'EIA'}}],
+  consecuencia: [{lugar: 'Estrecho de Ormuz'}],
+  cierre: [{cierre: 'Ormuz fija el precio'}, {cta: 'Síguenos para más'}],
+}};
+prueba('plantilla: bloques de 90 s sin huecos', () => {
+  assert.equal(BLOQUES_90[0].desde, 0);
+  assert.equal(BLOQUES_90.at(-1).hasta, 90);
+  for (let i = 1; i < BLOQUES_90.length; i++) assert.equal(BLOQUES_90[i].desde, BLOQUES_90[i - 1].hasta);
+  const b60 = bloquesPara(60);
+  assert.equal(b60.at(-1).hasta, 60);
+  assert.equal(b60[0].hasta, 3);
+});
+prueba('plantilla: planos que suman 90 s, de 2,5–4,5 s, con gancho y cierre', () => {
+  const r = plantillaReel(GUION);
+  const suma = r.planos.reduce((a, x) => a + x.duracion, 0);
+  assert.ok(Math.abs(suma - 90) < 1e-6, `suma ${suma}`);
+  for (const x of r.planos) assert.ok(x.duracion >= 2.5 && x.duracion <= 4.5, `plano ${x.n} de ${x.duracion} s`);
+  assert.equal(r.planos[0].tipo, 'zoom_in');
+  assert.equal(r.planos.filter((x) => x.tipo === 'orbita').length, 1, 'una órbita por reel');
+  assert.equal(r.planos.at(-1).lugar, 'Estrecho de Ormuz', 'el cierre vuelve al encuadre del gancho');
+  assert.deepEqual(r.avisos, []);
+  assert.deepEqual(r.revision, []);
+});
+prueba('plantilla: textos que se leen (mismo revisor)', () => {
+  const r = plantillaReel(GUION);
+  const t = r.elementos.find((e) => e.texto.startsWith('¿Puede'));
+  assert.equal(t.desde, 0.2, 'título del gancho en t = 0,2 s');
+  const p = {duracion: 90, camara: r.planos.map((x, i) => ({t: x.desde, centro: [0, 0], zoom: 4, ...(i ? {corte: true} : {})})), elementos: r.elementos};
+  assert.deepEqual([...revisarLectura(p), ...revisarPlanosTexto(p)], []);
+  assert.ok(r.elementos.find((e) => e.lectura === 'cartela').texto.includes('(EIA, 2024)'), 'la fuente va entre paréntesis');
+});
+prueba('plantilla: avisa de lo que no cumple', () => {
+  const r = plantillaReel({pasos: {gancho: {lugar: 'Kiev', titulo: 'Uno dos tres cuatro cinco seis siete ocho nueve diez'},
+    contexto: {lugar: 'Kiev', cartela: {texto: '≈ 600 000 soldados'}}}});
+  assert.ok(r.avisos.some((x) => /≤ 8/.test(x)), 'título largo');
+  assert.ok(r.avisos.some((x) => /sin fuente/.test(x)), 'cartela sin fuente');
+  assert.ok(r.revision.length > 0, 'el título de 10 palabras no se lee en el gancho');
 });
 
 console.log(`\n${n} pruebas bien`);
