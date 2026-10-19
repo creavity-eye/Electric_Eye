@@ -1152,8 +1152,7 @@ const guiones = (map: MapLibre, p: Proyecto, e: ElemCapa, prep: Preparada, t: nu
   const zoom = vista?.zoom ?? map.getZoom();
   const lat = vista?.centro[1] ?? map.getCenter().lat;
   const kmPx = (40075 * Math.cos((lat * Math.PI) / 180)) / (512 * Math.pow(2, zoom));
-  // Rutas y flujos: flecha cada ≈ 44 px (más frecuentes, decisión del usuario 19-10); el resto, cada 64 px.
-  const S = (prep.forma === 'flujos' ? 44 : 64) * kmPx;
+  const S = 64 * kmPx;
   const D = S * (prep.forma === 'flujos' ? 0.34 : 0.22);
   const ritmo = Math.max(0.3, est.ritmo ?? (prep.forma === 'flujos' ? 1.4 : 2.2));
   const avance = ((t - e.desde) / ritmo) * S;
