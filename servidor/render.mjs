@@ -181,6 +181,8 @@ export const estimarRender = (p0, {gpu: gpuSabida, borrador = false} = {}) => {
 // ── Trabajos y cola ─────────────────────────────────────────────────────────────────────────────────────
 const trabajos = new Map(); // id → estado del trabajo
 const cola = [];
+/** El reintento ocupa el sitio del trabajo fallido en la lista (mismo id): la interfaz no muestra un «fallido» de más. */
+const reemplazar = (viejo, nuevo) => { nuevo.control = undefined; trabajos.set(viejo.id, nuevo); };
 let enMarcha = null;
 const MAX_TERMINADOS = 40; // el mapa de trabajos no crece sin límite: se olvidan los terminados más antiguos
 const TERMINADAS = new Set(['listo', 'error', 'cancelado']);
@@ -202,6 +204,8 @@ const limiteSinProgreso = (t) => {
 // La página espera hasta 30 s por fotograma a que lleguen las teselas (src/exportar.ts) y avisa si se agota (red caída):
 // con 3 fotogramas seguidos así el vídeo saldría a medias, así que se para.
 const AGOTADOS_SEGUIDOS = 3;
+/** Reintentos automáticos de un render que falla (red, navegador colgado) antes de darlo por fallido. */
+const REINTENTOS = 2;
 
 /** Directorios con navegadores de Playwright (Linux): la ruta exacta cambia con cada versión. */
 const chromiumsDePlaywright = () => {
@@ -533,6 +537,17 @@ const ejecutar = async (t) => {
     t.fase = t.cancelado ? 'cancelado' : 'error';
     t.error = t.cancelado ? 'Cancelado' : String(e?.message ?? e).split('\n')[0];
     console.log(`  El render ${t.cancelado ? 'se canceló' : `falló: ${t.error}`}`);
+    // Un corte de red al cargar teselas (o un navegador colgado) no debe dejar el vídeo en «fallido»: se reintenta solo,
+    // hasta REINTENTOS veces, tras una pausa creciente. Lo cancelado por el usuario no se reintenta.
+    if (!t.cancelado && (t.reintentos ?? 0) < REINTENTOS && t.proyecto) {
+      t.reintentos = (t.reintentos ?? 0) + 1;
+      const otro = {...t, fase: 'en cola', hecho: 0, error: null, aviso: `Reintento ${t.reintentos} de ${REINTENTOS} tras: ${t.error}`,
+        proyecto: t.proyecto, inicio: undefined, fin: undefined, ultimoFotograma: undefined, inicioFotogramas: undefined,
+        agotadoAhora: false, cancelar: undefined};
+      t.fase = 'reintentando';
+      console.log(`  Reintento ${t.reintentos}/${REINTENTOS} en ${15 * t.reintentos} s`);
+      setTimeout(() => { reemplazar(t, otro); cola.unshift(otro); siguiente(); }, 15000 * t.reintentos);
+    }
   } finally {
     // Pase lo que pase, la cola se libera y sigue con el siguiente.
     clearInterval(vigilante);

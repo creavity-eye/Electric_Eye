@@ -90,7 +90,7 @@ export const seguirVideo = (id: string, avisar: (texto: string) => void) => {
       const pct = t.total ? Math.round((t.hecho / t.total) * 100) : 0;
       pastilla.className = 'render-estado';
       pastilla.innerHTML = `<span class="render-barra" style="--p:${pct}%"></span>` +
-        `🎬 ${t.fase === 'en cola' ? 'En cola' : t.fase === 'preparando' ? 'Preparando' : `Renderizando ${t.hecho}/${t.total} (${pct} %)`}` +
+        `🎬 ${t.fase === 'reintentando' ? 'Reintentando' : t.fase === 'en cola' ? 'En cola' : t.fase === 'preparando' ? 'Preparando' : `Renderizando ${t.hecho}/${t.total} (${pct} %)`}` +
         ` · ${textoTiempo(t.segundos, t.restante)} <button data-accion="cancelar" title="Cancelar el render">✕</button>`;
       window.dispatchEvent(new CustomEvent('ee-render-progreso', {detail: {hecho: t.hecho, total: t.total, restante: t.restante}}));
       return void window.setTimeout(tic, 1000);
