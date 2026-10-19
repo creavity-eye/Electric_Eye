@@ -469,7 +469,8 @@
    "texto": "1914",
    "subtitulo": "",
    "posicion": "arriba",
-   "fundido": 0.4
+   "fundido": 0.4,
+   "cruza": true
   },
   {
    "id": "e00gq",
@@ -2134,7 +2135,8 @@
    "texto": "11 de noviembre de 1918",
    "subtitulo": "Armisticio",
    "posicion": "abajo",
-   "fundido": 0.4
+   "fundido": 0.4,
+   "cruza": true
   }
  ]
 }

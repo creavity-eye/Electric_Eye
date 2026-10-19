@@ -443,7 +443,8 @@
    "texto": "Irán",
    "subtitulo": "El escudo roto",
    "posicion": "arriba",
-   "fundido": 0.4
+   "fundido": 0.4,
+   "cruza": true
   },
   {
    "id": "e00a5",
@@ -779,7 +780,8 @@
    "posicion": "centro",
    "crece": 1.5,
    "color": "#DD2736",
-   "fundido": 0.4
+   "fundido": 0.4,
+   "cruza": true
   },
   {
    "id": "e00ap",
@@ -1162,7 +1164,8 @@
    "texto": "El escudo, roto",
    "subtitulo": "Ormuz sigue en sus manos",
    "posicion": "abajo",
-   "fundido": 0.4
+   "fundido": 0.4,
+   "cruza": true
   }
  ]
 }
