@@ -16,6 +16,7 @@ import {
   trayectoriaBalistica, trayectoriaCrucero, trayectoriaInterceptor, vueloMisil,
 } from './efectos-ataque';
 import {FUENTE_CIUDAD, hayCiudad3d} from './ciudad3d';
+import {edificiosAlrededor} from './edificios-blanco';
 import {elevacion, hayTerreno, versionTerreno} from './terreno-ciudad';
 import {COMBATE, fijarGolpes, type Golpe} from './dano-ciudad';
 import {solCiudad} from './sol-ciudad';
@@ -77,7 +78,7 @@ const aLonLat = (ancla: MercatorCoordinate, metro: number, p: THREE.Vector3) =>
   new MercatorCoordinate(ancla.x + p.x * metro, ancla.y - p.y * metro, 0).toLngLat();
 
 /**
- * Lleva el blanco al edificio más cercano de las teselas cargadas (capa building de OpenMapTiles, a menos de 120 m): el punto
+ * Lleva el blanco al edificio más cercano de las teselas z14 alrededor (capa building de OpenMapTiles, a menos de 120 m): el punto
  * de la fachada más próximo, con la altura del impacto sobre la calle según el alto del edificio (un tejado bajo, a su borde; una
  * torre, a ~60 % de su altura). Sin edificios cerca o sin ciudad 3D, el punto tal cual y una altura de 3–4 plantas. Si la fuente
  * de edificios existe pero aún no tiene datos, lanza Espera.
@@ -87,13 +88,23 @@ const ajustarAEdificio = (map: MapLibre, ancla: MercatorCoordinate, metro: numbe
   // Con relieve 3D, la cota del suelo (`cota`, m sobre el mar): la del punto o, en un edificio, la más baja de su planta (donde
   // lo apoya src/ciudad-edificios3d.ts), para que el hueco del sombreador y la bola de fuego caigan en la misma fachada.
   const defecto = {x: p.x, y: p.y, alto: 11 + 9 * semilla, suelo: cota(p.x, p.y)};
-  if (!map.getSource(FUENTE_CIUDAD) || map.getZoom() < 12.5) return defecto;
-  // Hasta que estén todas las teselas de la vista: con unas sí y otras no, el edificio del blanco podía faltar y el impacto
-  // caía en la calle (y en el vídeo, según lo que hubiera llegado en el primer fotograma).
-  if (!map.isSourceLoaded(FUENTE_CIUDAD)) throw new Espera();
-  const fs = map.querySourceFeatures(FUENTE_CIUDAD, {sourceLayer: 'building'});
-  if (!fs.length) return defecto;
+  const fuente = map.getSource(FUENTE_CIUDAD) as {tiles?: string[]} | undefined;
+  if (!fuente) return defecto;
   const ll0 = aLonLat(ancla, metro, p);
+  // Los edificios de los DATOS (teselas z14 de la fuente alrededor del blanco, src/edificios-blanco.ts), no los de la vista:
+  // así el edificio elegido no depende del encuadre ni del zoom del primer fotograma. Solo sin red (o sin plantilla aún),
+  // lo cargado en el mapa, como antes.
+  const plantilla = fuente.tiles?.[0];
+  if (!plantilla) throw new Espera();
+  let fs: {properties: unknown; geometry: GeoJSON.Geometry}[];
+  const datos = edificiosAlrededor(plantilla, ll0.lng, ll0.lat, 130);
+  if (datos === 'esperar') throw new Espera();
+  if (datos === 'error') {
+    if (map.getZoom() < 12.5) return defecto;
+    if (!map.isSourceLoaded(FUENTE_CIUDAD)) throw new Espera();
+    fs = map.querySourceFeatures(FUENTE_CIUDAD, {sourceLayer: 'building'});
+  } else fs = datos.map((d) => ({properties: d.props, geometry: d.geometry}));
+  if (!fs.length) return defecto;
   const kx = 111320 * Math.cos((ll0.lat * Math.PI) / 180), ky = 110540;
   let mejor: {d: number; x: number; y: number; h: number; q: number[][]} | null = null;
   for (const f of fs) {

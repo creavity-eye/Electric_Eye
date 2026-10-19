@@ -28,6 +28,7 @@ import {registrarImagenes} from '../../src/capas';
 import {componerMapa} from '../../src/overlay';
 import {generarParis} from './paris';
 import {fijarAtaques} from '../../src/capa-ataques';
+import {fijarBuscadorEdificios} from '../../src/edificios-blanco';
 import {COMBATE} from '../../src/dano-ciudad';
 import type {ElemAtaque, LonLat} from '../../src/proyecto';
 
@@ -327,6 +328,8 @@ if (ciudad === 'osm') {
     const tipo = r.headers.get('content-type') ?? '';
     return {data: r.ok && !tipo.includes('html') ? await r.arrayBuffer() : new ArrayBuffer(0)};
   });
+  // El ajuste del impacto al edificio lee estas mismas teselas z14 por su cuenta (src/edificios-blanco.ts).
+  fijarBuscadorEdificios((u) => fetch(u.replace('osmlocal://', '/.tmp/osm/')));
   estilo.sources[FUENTE_CIUDAD] = {type: 'vector', tiles: [`osmlocal://${q.get('lugar') ?? 'kiev'}/{z}/{x}/{y}.pbf`], minzoom: 0,
     maxzoom: 14, attribution: '© OpenStreetMap contributors · OpenFreeMap'};
 }
@@ -412,6 +415,8 @@ map.once('idle', () => {
   map.once('idle', () => {
     const capasCiudad = map.getStyle().layers.filter((l) => l.id.startsWith('ee-ciudad-')).map((l) => l.id);
     window.informe = {
+      // Dónde cayó cada impacto (el edificio elegido no debe depender del encuadre: src/edificios-blanco.ts).
+      golpes: COMBATE.golpes.map((g) => ({id: g.id, lng: +g.lng.toFixed(6), lat: +g.lat.toFixed(6), alto: +g.alto.toFixed(1)})),
       edificios, torres, ocultosHide3d, capas: capasCiudad.length, hitos: map.getLayer('ee-hitos') ? 'sí' : 'no',
       // Edificios de OSM dentro de la huella del Empire State (deben ser 0: los oculta el filtro 'distance').
       bajoHito: map.querySourceFeatures(FUENTE_CIUDAD, {sourceLayer: 'building'}).filter((f) => {

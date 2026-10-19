@@ -3,6 +3,7 @@
 // profundidad (≥200 m) recortadas a ese mar. Así el mar que se pinta encima del relieve no muerde la tierra ni deja
 // huecos junto al borde del país.
 //      node scripts/preparar-oceano.mjs --suavizar  (solo suaviza las terrazas ya preparadas, sin rehacer el mar)
+//      node scripts/preparar-oceano.mjs --escalones (solo quita los escalones rectos de las terrazas ya preparadas)
 // Al final, el mar y las terrazas se parten en celdas de 5° (scripts/rejilla-poligonos.mjs): como un solo polígono del
 // tamaño del mundo con miles de agujeros, MapLibre lo triangulaba mal a zoom bajo (un triángulo de mar claro encima de
 // Brasil a zoom 2).
@@ -35,7 +36,53 @@ const chaikin = (anillo) => {
   out.push(out[0]);
   return out;
 };
-const suavizar = (mp) => mp.map((pol) => pol.map((a) => chaikin(a)));
+/**
+ * Escalones: la batimetría de Natural Earth trae tramos exactamente norte-sur o este-oeste (bordes de su rejilla de origen,
+ * p. ej. el talud junto al delta del Misisipi en -89,945°, 28,3–28,5° N) que no son costa ni borde de celda: de lejos se veían como un escalón con
+ * forma de tesela (Starship a 156 km). Se quitan los dos vértices de cada tramo así (casi recto, desvío ≤ 2 %) de ≥ 0,2° (~20 km) y el contorno pasa en
+ * diagonal entre sus vecinos. Los tramos sobre la rejilla de 5° (bordes de celda) se respetan.
+ */
+const ESCALON = 0.2;
+/** Giro (grados) en b del camino a → b → c. */
+const giro = (a, b, c) => {
+  const g = Math.atan2(c[1] - b[1], c[0] - b[0]) - Math.atan2(b[1] - a[1], b[0] - a[0]);
+  return Math.abs(((g + 3 * Math.PI) % (2 * Math.PI)) - Math.PI) * (180 / Math.PI);
+};
+const sinEscalones = (anillo) => {
+  const n = anillo.length - 1;
+  if (n < 6) return anillo;
+  const quitar = new Set();
+  for (let i = 0; i < n; i++) {
+    const a = anillo[i], b = anillo[(i + 1) % n];
+    const dx = Math.abs(b[0] - a[0]), dy = Math.abs(b[1] - a[1]), largo = Math.max(dx, dy);
+    // Casi norte-sur o este-oeste (desvío ≤ 2 %), largo, fuera de la rejilla y de los bordes del mundo (±85,06°), y con
+    // giro brusco (≥ 60°) en sus dos extremos: un peldaño, no un tramo recto natural de la curva.
+    const p = anillo[(i - 1 + n) % n], q = anillo[(i + 2) % n];
+    const recto = largo >= ESCALON && Math.min(dx, dy) <= 0.02 * largo && Math.abs(a[1]) < 85 && Math.abs(b[1]) < 85 &&
+      !(dx === 0 && a[0] % PASO === 0) && !(dy === 0 && a[1] % PASO === 0) &&
+      giro(p, a, b) >= 60 && giro(a, b, q) >= 60;
+    if (recto) for (const j of [i, (i + 1) % n]) if (!enRejilla(anillo[j])) quitar.add(j);
+  }
+  if (!quitar.size || n - quitar.size < 4) return anillo;
+  const out = anillo.slice(0, n).filter((_, i) => !quitar.has(i));
+  out.push(out[0]);
+  return out;
+};
+const escalones = {n: 0};
+const sinEscalonesMp = (mp) => mp.map((pol) => pol.map((a) => {
+  const r = sinEscalones(a);
+  escalones.n += a.length - r.length;
+  return r;
+}));
+const suavizar = (mp) => sinEscalonesMp(mp).map((pol) => pol.map((a) => chaikin(a)));
+if (process.argv.includes('--escalones')) {
+  // Solo quita los escalones de las terrazas ya preparadas (sin volver a suavizarlas).
+  const t = JSON.parse(readFileSync(raiz + 'terrazas.geojson', 'utf8'));
+  for (const f of t.features) f.geometry.coordinates = partirEnRejilla(sinEscalonesMp(f.geometry.coordinates));
+  writeFileSync(raiz + 'terrazas.geojson', JSON.stringify(t));
+  console.log(`terrazas sin escalones: ${escalones.n} vértices quitados`);
+  process.exit(0);
+}
 if (process.argv.includes('--suavizar')) {
   const t = JSON.parse(readFileSync(raiz + 'terrazas.geojson', 'utf8'));
   for (const f of t.features) f.geometry.coordinates = partirEnRejilla(suavizar(f.geometry.coordinates));

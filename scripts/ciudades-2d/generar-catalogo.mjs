@@ -79,6 +79,11 @@ const VERIFICADO_OSM = {
   'hotel-corinthia-jartum': {inc_m: 35, fuente: 'OSM node/6010786251, Nominatim'},
   'renacimiento-africano': {inc_m: 25, fuente: 'OSM way/164457299 (Q470763), Nominatim'},
   'freedom-tower': {inc_m: 20, fuente: 'OSM way/290629021 (Q1453542), Nominatim'},
+  // Corregidos en f8c7d79 con el contorno de OSM (nota de cada uno en src/hitos-registro.ts).
+  'torre-canton': {inc_m: 10, fuente: 'OSM way/584204634, OpenFreeMap'},
+  'torre-grulla-amarilla': {inc_m: 10, fuente: 'OSM way/81641900, OpenFreeMap'},
+  'torre-limete': {inc_m: 15, fuente: 'OSM way/57890331, OpenFreeMap'},
+  'torres-parque-central': {inc_m: 20, fuente: 'OSM way/601178803 y way/601165340 (punto medio), OpenFreeMap'},
 };
 for (const [k, v] of Object.entries(VERIFICADO_OSM)) if (PRECISION[k]) PRECISION[k] = {...v, estado: 'confirmado'};
 // Nombres de OSM de cada hito enlazado (los usa el auto-ajuste en tiempo de ejecución para reconocerlo en las teselas).
