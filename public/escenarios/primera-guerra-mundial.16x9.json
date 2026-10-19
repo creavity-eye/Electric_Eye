@@ -592,8 +592,8 @@
   },
   {
    "id": "e00g4",
-   "desde": 8.6,
-   "hasta": 12.1,
+   "desde": 5.05,
+   "hasta": 7.25,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Desde nov. 1914",
@@ -698,8 +698,8 @@
   },
   {
    "id": "e00g9",
-   "desde": 14.8,
-   "hasta": 18.1,
+   "desde": 11.05,
+   "hasta": 13.25,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Marne · sept. 1914",

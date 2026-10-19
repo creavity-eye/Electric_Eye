@@ -10,7 +10,7 @@
 // Lo usan el revisor (servidor/mcp.mjs), la plantilla de reel, el chat (paso de revisión) y scripts/comprobar-vidas.mjs
 // (bloqueante en scripts/noche/verificar.mjs).
 import {FUNDIDO_LECTURA, lecturaDe, textoDeLectura, tramosDePlanos} from './lectura.mjs';
-import {anchoRef, desfaseOptico, planosDe, proyectar, vistaEnPlano} from './reencuadre.mjs';
+import {anchoRef, desfaseOptico, esFormatoReel, planosDe, proyectar, vistaEnPlano} from './reencuadre.mjs';
 
 const r2 = (v) => Math.round(v * 100) / 100;
 const ALTO = 540;
@@ -41,6 +41,12 @@ const enCuadro = (p, pls, en, t) => {
   const W = anchoRef(ancho, alto);
   const q = proyectar(v, en, desfaseOptico(ancho, alto));
   if (!q) return false;
+  if (esFormatoReel(ancho, alto)) {
+    // Reel: el motor de rótulos (src/capas.ts, zonaUtilRotulos) solo los pone en la franja B de la caja segura
+    // (x 120–960, y 470–1050 sobre 1080 × 1920, src/reel.ts); fuera, los descarta.
+    const u = W / 1080;
+    return q.x >= (120 - 540) * u && q.x <= (960 - 540) * u && q.y >= (470 - 960) * u && q.y <= (1050 - 960) * u;
+  }
   const mx = 0.04 * W, my = 0.04 * ALTO;
   return Math.abs(q.x) <= W / 2 - mx && q.y >= -ALTO / 2 + my && q.y <= ALTO / 2 - my;
 };
@@ -142,7 +148,10 @@ export const ajustarLectura = (p, {aceptar = null} = {}) => {
     // los planos de alrededor. Para cada una, la salida más corta que basta (en pasos de 0,1 s), sin pasar del máximo de
     // su tipo (revisarLectura: «sobra») ni del final del vídeo.
     const tope = lecturaDe(q.tipo, q.texto).max;
-    const entradas = [desde, r2(pIn.desde + 0.05), ...(sig ? [r2(sig.desde + 0.05)] : []),
+    // Un rótulo del mapa nombra lo que enseña SU plano: antes que estirarlo al plano siguiente (otro encuadre, donde
+    // choca o se sale: «Leopard 2» en frente-ucrania 9:16), se adelanta al inicio del suyo.
+    const propio = r2(pIn.desde + 0.05);
+    const entradas = [...(e.en ? [propio, desde] : [desde, propio]), ...(sig ? [r2(sig.desde + 0.05)] : []),
       ...ctx.tramos.filter((x) => x.hasta > desde - 6 && x.desde < hasta + 6).map((x) => r2(x.desde + 0.05))];
     // Primero con sus fundidos; si no cabe, con fundidos cortos (0,2 s): un texto largo cuyo mínimo roza el máximo de su
     // tipo no se lee entero con fundidos de 0,6 s sin pasarse del máximo.

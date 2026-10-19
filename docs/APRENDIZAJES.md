@@ -16,3 +16,19 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
 | 8 | Barra superior: nada se corta; «Chat» y «Exportar» siempre visibles | «Vídeo listo…» empujaba Exportar (19-10) |
 | 9 | Una capa que se pone con un botón se ve al instante, también con el editor parado en 0 s | Rutas comerciales invisibles al pulsar (19-10) |
 | 10 | Los vídeos finales los renderiza el usuario con su GPU; los agentes entregan proyectos y hojas de fotogramas | Render por software, ~16 s por fotograma |
+
+## Cómo se hacen cumplir
+
+- **Regla 1** — `servidor/vida-guion.mjs`. El revisor (`revisar_proyecto`) avisa «Vida: … elemento persistente sin
+  motivo» cuando algo dura hasta el final (o > 60 % del vídeo) y cruza ≥ 3 planos seguidos sin que ningún texto de esos
+  planos ni la `narracion` del proyecto lo nombre (sin acentos ni mayúsculas). `recortar_vidas` lo recorta a los planos
+  que lo nombran; el chat la aplica en su paso de revisión. Protagonista de toda la pieza solo si el guion lo declara
+  (`"fijo": true`, el país del título del gancho o un bloque de ≥ 3 países del mismo color). La plantilla de reel pasa
+  la narración de sus pasos (`locucion`, `trata`) al proyecto; la galería (`scripts/escenarios/generar.mjs`, con la
+  locución de cada plano) y los reels de 90 s (`scripts/reel-maestro/reels.mjs`) se generan ya recortados. Caso del
+  Ártico reproducido en `scripts/reel-maestro/artico.mjs` (hojas `docs/img/vida-por-guion-artico-*.jpg`).
+- **Regla 3** — `servidor/legibilidad.mjs`. Además de desde/hasta (`servidor/lectura.mjs`), cuenta lo que el motor pinta
+  de verdad: la vida recortada al corte (`vidaEnPlanos`), sin sus fundidos, sin los trozos de < 0,5 s y solo en cuadro.
+  `ajustarLectura` alarga hasta el corte siguiente, adelanta la entrada al inicio del plano o la pasa al plano donde se
+  ve, sin traer fallos nuevos al revisor. Bloqueante en `scripts/noche/verificar.mjs` (galería y reels de 90 s) y
+  probado en `scripts/prueba-vida-guion.mjs`.

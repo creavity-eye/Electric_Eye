@@ -544,8 +544,8 @@
   },
   {
    "id": "e011x",
-   "desde": 6.7,
-   "hasta": 9.8,
+   "desde": 6.05,
+   "hasta": 8.05,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Leopard 2",
@@ -563,8 +563,8 @@
   },
   {
    "id": "e011y",
-   "desde": 9.4,
-   "hasta": 12.6,
+   "desde": 8.8,
+   "hasta": 10.8,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Bradley",
@@ -692,8 +692,8 @@
   },
   {
    "id": "e0124",
-   "desde": 14.9,
-   "hasta": 18.1,
+   "desde": 14.3,
+   "hasta": 16.3,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Bohdana",
