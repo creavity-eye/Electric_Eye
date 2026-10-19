@@ -3,6 +3,20 @@
 Electric Eye se actualiza solo (el icono hace `git pull` al abrirse). Aquí está lo que ha ido cambiando, de lo más
 reciente a lo más antiguo.
 
+## 2026-10-19 · Reels narrativos de 90 s y cierre de pendientes 3D (noche del 18 al 19)
+
+- **Reel de 90 s**: plantilla gancho–contexto–desarrollo–giro–cierre (herramienta `plantilla_reel`, chat y botón «🎬 Reel de 90 s»), con tiempos
+  de lectura automáticos y 3 reels de muestra (Irán, Taiwán, Ucrania) en `docs/video/reel-maestro-*.mp4`. (`0e7b726`)
+- **Planos de cine en 9:16**: plano general, medio, detalle, cenital, órbita, zoom y foco selectivo; el sujeto se pinta en y = 760, sobre la
+  leyenda fija; desplegable «Plano de cine» en el editor. Los 18 reels de la galería revisados plano a plano. (`f64a0e9`)
+- **Juez de calidad**: rúbrica de REELS-CINE; 16 de 18 reels de la galería a 9,0; los rótulos que cortaba un cambio de plano conservan su
+  tiempo de lectura; el rótulo de cada ficha va bajo ella. Informe en `docs/diagnosticos/juez-reels.md`. (`4e719c1`)
+- **Revisor**: avisa del texto que cruza de plano sin motivo, del exceso de palabras por plano y del texto nuevo en los últimos 0,8 s.
+- **Editor**: «Duración de lectura», «Empezar aquí» y «Terminar aquí» ya refrescan el inspector.
+- **3D**: combate en ciudad sobre OSM real con relieve y edificio de impacto determinista; humo con volumen; ruedas y orugas que giran
+  (agrupadas para dibujar menos); Dakar rehecho; posiciones y rumbos de monumentos según OSM; medidor de fluidez con modo rendimiento;
+  Starship a 179 km de ~15 min a ~1 min por fotograma; escalón de la batimetría junto al Misisipi quitado. (`3396514`, `b98ae77`, `16a7861`)
+
 ## 2026-10-18 · Segunda prueba completa del catálogo y de lo fusionado el 17-10 (qa-catalogo-2)
 
 - **547 piezas probadas una a una en el editor** (80 monumentos nuevos, arsenal por país, huecos del arsenal, niveles de detalle): 0 errores de
