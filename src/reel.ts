@@ -5,14 +5,15 @@
 export const REJILLA = {
   /** Caja segura de texto. */
   caja: {x0: 120, y0: 290, x1: 960, y1: 1248},
-  /** Banda de botones de la app (a esa altura el borde útil derecho es x = 888). */
-  botones: {x0: 888, y0: 840, y1: 1248},
+  /** Banda de botones de la app (a esa altura el borde útil derecho es x = 780): plantilla oficial de TikTok (TopView, fase
+   * in-feed, 720×1280 ×1,5): 80+120 px a la derecha desde 720 px sobre el borde inferior. Ver docs/REELS-ESPECIFICACION.md. */
+  botones: {x0: 780, y0: 840, y1: 1248},
   /** Franja A, cabecera (fecha + título). */
   cabecera: {y0: 290, y1: 470},
   /** Franja B, mapa y rótulos. */
   mapa: {y0: 470, y1: 1050},
   /** Franja C, hueco FIJO de la leyenda. */
-  leyenda: {x: 120, y: 1060, w: 760, h: 140},
+  leyenda: {x: 120, y: 1060, w: 660, h: 140},
   /** Franja D, fuente. */
   fuente: {y0: 1206, y1: 1248},
 } as const;
@@ -54,7 +55,7 @@ export const anotarTexto = (c: CajaTexto, w: number, lista = textosFotograma) =>
 const INTER = '"Inter", "Helvetica Neue", Arial, sans-serif';
 
 /**
- * Leyenda única del reel: siempre en el mismo rectángulo (x 120, y 1060, 760×140), aunque cambie su contenido.
+ * Leyenda única del reel: siempre en el mismo rectángulo (x 120, y 1060, 660×140; acaba en x 780, fuera de la banda de botones), aunque cambie su contenido.
  * Hasta 4 entradas: una por fila si caben a 36 px (34 como mínimo); si no, en dos columnas. Una entrada que no cabe
  * entera se descarta (nunca se corta).
  */

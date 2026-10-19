@@ -1925,7 +1925,7 @@ const encajarRotulos = (map: MapLibre, p: Proyecto, t: number, textos: GeoJSON.F
   const zona = zonaUtilRotulos(W, H);
   const [zx0, zy0, zx1, zy1] = zona;
   // Reel: cuerpo 44 px (mínimo 40), separación 24 px entre cajas, desplazamiento máximo 120 px desde el punto, banda de
-  // botones (x > 888 a partir de y 840) prohibida y como mucho MAX_TEXTOS_MAPA textos; lo que no cabe se descarta.
+  // botones (x > 780 a partir de y 840) prohibida y como mucho MAX_TEXTOS_MAPA textos; lo que no cabe se descarta.
   const reel = esReel(W, H);
   const uR = W / 1080;
   rotulosFotograma.length = 0;

@@ -4,7 +4,11 @@ Fecha de investigación: 2026-10-18. Proyecto: Electric Eye.
 
 ## 0. Honestidad sobre las fuentes
 
-- NO se pudo abrir ninguna página oficial de TikTok, Meta ni YouTube. Todas las cifras de zonas seguras vienen de TERCEROS (herramientas y blogs), que citan a las plataformas pero no las enlazan. Se marcan [T] (tercero) o [D] (decisión de diseño de Electric Eye, sin fuente).
+- **Fuentes OFICIALES (leídas el 2026-10-19)** [O]:
+  - Meta, Ads Guide, Instagram Reels (https://www.facebook.com/business/ads-guide/update/video/instagram-reels): «Consider leaving at least 14% of the top, 35% of the bottom, and 6% on each side of your asset free from text, logos, or other important creative elements». En 1080×1920: 269 / 672 / 65 px. Es guía de ANUNCIOS.
+  - TikTok for Business, Help Center, «TopView ad specifications» (https://ads.tiktok.com/help/article/tiktok-reservation-topview?lang=en), plantillas PNG del zip «TopView safe zones» de esa página (lienzo 720×1280). Fase in-feed (tras 3 s), medida en la PNG: arriba 160, abajo 440, recorte lateral 80 por lado y columna de botones de 120 px dentro del recorte derecho desde 720 px sobre el borde inferior. ×1,5 en 1080×1920: arriba 240, abajo 660, lados 120, y la columna ocupa x 780–1080 desde y 840. La página avisa: el tamaño depende de la longitud del pie de texto y de los Interactive Add-ons; es guía de un formato de ANUNCIO (TopView), no del contenido orgánico.
+  - YouTube Shorts: no se buscó en esta tanda; sigue [T].
+- Lo demás viene de TERCEROS [T] o es decisión de diseño [D].
 - Las plataformas publican zonas seguras sobre todo para ANUNCIOS; para contenido orgánico no hay cifra oficial. [T]
 - Los terceros se contradicen (ver tabla 1). Por eso la rejilla usa la UNIÓN conservadora: el margen más grande de las tres plataformas.
 - No se encontró ninguna fuente fiable sobre rejilla, leyenda, nº de rótulos ni duración de plano en canales de mapas (Caspian Report, Johnny Harris). Esos apartados son [D] y deben validarse con prueba en móvil real.
@@ -13,23 +17,24 @@ Fecha de investigación: 2026-10-18. Proyecto: Electric Eye.
 
 | Plataforma | Superior | Inferior | Lateral | Columna de botones | Tipo de fuente |
 |---|---|---|---|---|---|
+| TikTok OFICIAL (plantilla TopView in-feed 720x1280 ×1,5) | 240 | 660 | 120 | 180 px más dentro del recorte de 120 (x 780–1080), desde y=840 | [O] medido |
 | TikTok (Socialync, que dice escalar la plantilla de anuncios 720x1280) | 240 | 660 | 120 | 180 px de ancho, desde y=840 | [T] medido |
 | TikTok (Poster.ly) | 160 | 480 | 120 | no indica | [T] |
-| Reels (Socialync/Hopper: Meta daría % en su Ads Guide) | 14% = 269 | 35% = 672 | 6% = 65 | zona inferior derecha ~40% (Hopper) | [T] cita a Meta |
+| Reels OFICIAL (Meta Ads Guide) | 14% = 269 | 35% = 672 | 6% = 65 | no indica | [O] |
 | Reels (First Pier) | 108 | 320 | 60 izq / 120 der | no indica | [T] |
 | Shorts (un comprobador) | 288 | 672 | 48 izq / 192 der | derecha 192 | [T] |
 | Shorts (otra guía) | 120 | 300 | 96 der | derecha | [T] |
 | Shorts (otra) | 380 | 380 | 60 / 120 | derecha | [T] |
 | Universal (picc.co) | área central 900x1400 centrada | | | | [T] |
 
-Unión conservadora adoptada [D]: superior 290, inferior 672 (cubre Reels 35%, Shorts 672 y TikTok 660), lateral izquierdo 120, lateral derecho 120, y 192 a la derecha dentro de la banda de botones (y 840 a 1248).
+Unión conservadora adoptada [D sobre O]: superior 290, inferior 672 (cubre Meta 35 % [O], TikTok 660 [O] y Shorts 672 [T]), laterales 120 (cubre TikTok 120 [O] y Meta 65 [O]), y 300 a la derecha en la banda de botones (y 840 a 1248), de la plantilla oficial de TikTok (antes 192, de terceros: se quedaba 108 px corto).
 
 ## 2. Rejilla (px, origen arriba a la izquierda)
 
 El mapa va a sangre completa (0,0)-(1080,1920) como fondo. SOLO el texto, la leyenda y los iconos obedecen la caja segura.
 
 - Caja segura de texto: x 120 a 960, y 290 a 1248 (840 x 958).
-- Banda de botones: x 888 a 1080, y 840 a 1248. Ningún texto puede invadirla (a esa altura el borde derecho útil es x=888).
+- Banda de botones: x 780 a 1080, y 840 a 1248 [O TikTok]. Ningún texto (tampoco leyenda ni fuente) puede invadirla (a esa altura el borde derecho útil es x=780).
 - Franja A, cabecera: y 290 a 470 (180 px). Fecha + título.
 - Franja B, mapa y rótulos: y 470 a 1050 (580 px). Centro óptico del sujeto: y=760.
 - Franja C, leyenda FIJA: y 1060 a 1200 (140 px).
@@ -38,7 +43,7 @@ El mapa va a sangre completa (0,0)-(1080,1920) como fondo. SOLO el texto, la ley
 
 ## 3. Hueco FIJO de la leyenda
 
-- Rectángulo x 120, y 1060, ancho 760 (hasta x=880, fuera de la banda de botones), alto 140.
+- Rectángulo x 120, y 1060, ancho 660 (hasta x=780, fuera de la banda de botones oficial de TikTok), alto 140.
 - Posición idéntica en TODOS los planos del reel: no se anima, no se mueve, solo cambia su contenido con fundido de 200 ms [D].
 - Fondo: negro al 60% de opacidad, radio 16 px, relleno interno 20 px. Contenido: máximo 3 entradas (muestra de color 36x36 + texto 36 px).
 - Ningún rótulo, cartela ni elemento del mapa puede cubrir este rectángulo; el motor de colocación lo trata como obstáculo duro.
@@ -60,7 +65,7 @@ Nada por debajo de 30 px salvo la línea de fuente (22 px). Trazo de glifo míni
 
 ## 5. Reglas de colocación y colisión de rótulos
 
-1. Todo rótulo vive dentro de la franja B y de la caja segura (x 120 a 960; x 120 a 888 si y >= 840).
+1. Todo rótulo vive dentro de la franja B y de la caja segura (x 120 a 960; x 120 a 780 si y >= 840).
 2. Cada rótulo tiene caja delimitadora con relleno de 16 px. Dos cajas nunca se solapan; separación mínima 24 px.
 3. Orden de prioridad al resolver colisión: cartela > rótulo de sujeto principal > rótulos secundarios. El de menor prioridad se desplaza; si no cabe, se descarta (nunca se encoge bajo 40 px).
 4. Desplazamiento permitido: hasta 120 px desde el ancla, con línea guía de 3 px si dista más de 40 px del punto.
@@ -96,10 +101,10 @@ Origen: mapa horizontal 16:9 (1920x1080). Un recorte vertical 9:16 de esa imagen
 | # | Medición | Umbral |
 |---|---|---|
 | 1 | Todo rectángulo de texto dentro de x 120 a 960, y 290 a 1248 | 100%, 0 px de exceso |
-| 2 | Texto con y entre 840 y 1248 no pasa de x=888 | 0 px de invasión |
+| 2 | Texto con y entre 840 y 1248 no pasa de x=780 | 0 px de invasión |
 | 3 | Tamaño de letra en px sobre 1080x1920 | >= 40 rótulo, >= 36 leyenda, >= 30 fuente |
 | 4 | Solape entre cajas de texto (con relleno 16 px) | 0 px2, separación >= 24 px |
-| 5 | Posición de la leyenda frente a (120,1060,760x140) | desviación 0 px en todos los fotogramas |
+| 5 | Posición de la leyenda frente a (120,1060,660x140) | desviación 0 px en todos los fotogramas |
 | 6 | Nada del mapa-texto tapa la leyenda | 0 px2 de solape |
 | 7 | Elementos de texto en mapa simultáneos | <= 4 (cartelas <= 1) |
 | 8 | Palabras de texto en mapa por plano | <= 18 |
