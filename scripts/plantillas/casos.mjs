@@ -348,7 +348,7 @@ export const CASOS = [
         {tipo: 'leyenda', desde: 0.5},
         {tipo: 'titulo', texto: 'Europa vota: quién ganó dónde', subtitulo: 'Elecciones europeas, junio de 2024', desde: 0.2, hasta: 3.4, lectura: 'titulo'},
         // Un rótulo a la vez, al lado del nombre del país (no encima) y lejos del siguiente.
-        {tipo: 'texto', texto: 'RN 31,4 %', en: [0.2, 44.3], desde: 3.6, hasta: 5.5},
+        {tipo: 'texto', texto: 'RN 31,4 %', en: [-1.6, 47.3], desde: 3.6, hasta: 5.5},
         {tipo: 'texto', texto: 'CDU/CSU 30 %', en: [8.6, 53.4], desde: 5.6, hasta: 7.5},
         {tipo: 'texto', texto: 'FdI 28,8 %', en: [15.6, 40.7], desde: 7.6, hasta: 11.5},
         {tipo: 'texto', texto: 'PP 34,2 %', en: [-4.6, 37.5], desde: 11.6, hasta: 15.5},
@@ -358,7 +358,8 @@ export const CASOS = [
           conclusion: 'El PPE vuelve a ser el primero', barras: [{etiqueta: 'PPE', valor: 188, color: PPE},
             {etiqueta: 'S&D', valor: 136, color: SD}, {etiqueta: 'Patriotas', valor: 84, color: PFE}, {etiqueta: 'ECR', valor: 78, color: ECR}]},
         {tipo: 'texto', texto: 'PPE + S&D + Renew: 401', en: [-6.0, 46.0], desde: 23.55, hasta: 26.8},
-        {tipo: 'titulo', texto: 'Gana el PPE: 188 de 720', desde: 27.1, hasta: 30, lectura: 'cta'},
+        {tipo: 'pin', en: [4.35, 50.85], texto: 'BRUSELAS', color: PPE, bando: 'PPE', desde: 27.05, hasta: 30},
+        {tipo: 'titulo', texto: 'Gana el PPE', desde: 27.1, hasta: 30, lectura: 'cta'},
       ]});
     },
   },
