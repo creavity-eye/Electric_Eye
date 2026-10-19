@@ -1,0 +1,560 @@
+{
+ "version": 1,
+ "id": "20261019233313-9mse",
+ "creado": "2026-10-19T23:33:13.526Z",
+ "nombre": "El terremoto",
+ "ancho": 1080,
+ "alto": 1920,
+ "fps": 30,
+ "duracion": 30,
+ "estilo": "atlas",
+ "opciones": {
+  "relieve": true,
+  "terreno3d": false,
+  "exageracion": 1.4,
+  "globo": false,
+  "etiquetasPaises": true,
+  "soloHistoria": true,
+  "modelos3d": true,
+  "ciudades": true,
+  "rios": false,
+  "provincias": false,
+  "mares": true,
+  "colorearPaises": false,
+  "grano": 0,
+  "vineta": 0.45,
+  "desenfoque": 0.6,
+  "etalonaje": 0,
+  "idioma": "es"
+ },
+ "fuente": "Natural Earth · AWS Terrain Tiles",
+ "esquema": 2,
+ "camara": [
+  {
+   "id": "05bc1c29",
+   "t": 0,
+   "centro": [
+    37.014,
+    37.226
+   ],
+   "zoom": 5.6,
+   "rumbo": 0,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "zoom_in"
+  },
+  {
+   "id": "f9d58a79",
+   "t": 3.49,
+   "centro": [
+    37.014,
+    37.226
+   ],
+   "zoom": 6.124,
+   "rumbo": 0,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "2ee47d81",
+   "t": 3.5,
+   "centro": [
+    37.83105,
+    37.69351
+   ],
+   "zoom": 4.6,
+   "rumbo": 25,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_general",
+   "corte": true
+  },
+  {
+   "id": "7f1098c2",
+   "t": 7.49,
+   "centro": [
+    37.83105,
+    37.69351
+   ],
+   "zoom": 4.78,
+   "rumbo": 25,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "714b77c7",
+   "t": 7.5,
+   "centro": [
+    37.014,
+    37.21812
+   ],
+   "zoom": 6.6,
+   "rumbo": 0,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "detalle",
+   "corte": true
+  },
+  {
+   "id": "810251cb",
+   "t": 11.49,
+   "centro": [
+    37.014,
+    37.21812
+   ],
+   "zoom": 6.78,
+   "rumbo": 0,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "47dfdeab",
+   "t": 11.5,
+   "centro": [
+    36.71671,
+    38.18688
+   ],
+   "zoom": 6.2,
+   "rumbo": 25,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_medio",
+   "corte": true
+  },
+  {
+   "id": "4779dd65",
+   "t": 15.49,
+   "centro": [
+    37.67289,
+    37.83558
+   ],
+   "zoom": 6.2,
+   "rumbo": 25,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "b231b00d",
+   "t": 15.5,
+   "centro": [
+    37.01272,
+    37.11633
+   ],
+   "zoom": 4.55,
+   "rumbo": 0,
+   "inclinacion": 50,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "cenital",
+   "corte": true
+  },
+  {
+   "id": "0e59ab88",
+   "t": 19.49,
+   "centro": [
+    37.01272,
+    37.11633
+   ],
+   "zoom": 4.73,
+   "rumbo": 0,
+   "inclinacion": 50,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "c83e5b37",
+   "t": 19.5,
+   "centro": [
+    36.36998,
+    37.38242
+   ],
+   "zoom": 4.5,
+   "rumbo": 25,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "zoom_out",
+   "corte": true
+  },
+  {
+   "id": "b4735ebe",
+   "t": 23.49,
+   "centro": [
+    36.36998,
+    37.38242
+   ],
+   "zoom": 3.902,
+   "rumbo": 25,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "234f451f",
+   "t": 23.5,
+   "centro": [
+    37.32476,
+    37.24057
+   ],
+   "zoom": 4.55,
+   "rumbo": 0,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_general",
+   "corte": true
+  },
+  {
+   "id": "990ab243",
+   "t": 26.99,
+   "centro": [
+    37.32476,
+    37.24057
+   ],
+   "zoom": 4.708,
+   "rumbo": 0,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "b6b0a4a8",
+   "t": 27,
+   "centro": [
+    37.01344,
+    37.22613
+   ],
+   "zoom": 5.6,
+   "rumbo": 25,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_general",
+   "corte": true
+  },
+  {
+   "id": "705fb0b0",
+   "t": 30,
+   "centro": [
+    37.01344,
+    37.22613
+   ],
+   "zoom": 5.735,
+   "rumbo": 25,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false
+  }
+ ],
+ "elementos": [
+  {
+   "id": "5d161118",
+   "desde": 19.5,
+   "hasta": 23.5,
+   "oculto": false,
+   "bando": "Turquía",
+   "tipo": "pais",
+   "nombre": "Turquía",
+   "iso": "TUR",
+   "color": "#E29D64",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6
+  },
+  {
+   "id": "ce51382a",
+   "desde": 3.5,
+   "hasta": 7.5,
+   "oculto": false,
+   "bando": "Siria",
+   "tipo": "pais",
+   "nombre": "Siria",
+   "iso": "SYR",
+   "color": "#9A9084",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6
+  },
+  {
+   "id": "c7770fb0",
+   "desde": 3.8,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "leyenda",
+   "nombre": "Leyenda",
+   "fundido": 0.5
+  },
+  {
+   "id": "9a6826f5",
+   "desde": 7.5,
+   "hasta": 11.5,
+   "oculto": false,
+   "tipo": "zona",
+   "nombre": "Epicentro",
+   "en": [
+    37.014,
+    37.226
+   ],
+   "radioKm": 25,
+   "color": "#D0402F",
+   "discontinua": false,
+   "estilo": "objetivo",
+   "fundido": 0.5
+  },
+  {
+   "id": "9ffe5223",
+   "desde": 15.5,
+   "hasta": 27,
+   "oculto": false,
+   "tipo": "zona",
+   "nombre": "Zona afectada",
+   "en": [
+    37.014,
+    37.226
+   ],
+   "radioKm": 200,
+   "color": "#D0402F",
+   "discontinua": true,
+   "estilo": "area",
+   "fundido": 0.5
+  },
+  {
+   "id": "f34e2964",
+   "desde": 11.5,
+   "hasta": 19.5,
+   "oculto": false,
+   "tipo": "zona",
+   "nombre": "Réplica",
+   "en": [
+    37.196,
+    38.011
+   ],
+   "radioKm": 20,
+   "color": "#E08A2E",
+   "discontinua": false,
+   "estilo": "objetivo",
+   "fundido": 0.5,
+   "bando": "Turquía"
+  },
+  {
+   "id": "9ae125f7",
+   "desde": 0.2,
+   "hasta": 5.1,
+   "oculto": false,
+   "tipo": "titulo",
+   "nombre": "Título",
+   "texto": "04:17: la tierra se abre",
+   "subtitulo": "6 de febrero de 2023",
+   "posicion": "arriba",
+   "fundido": 0.4,
+   "lectura": "titulo",
+   "cruza": true
+  },
+  {
+   "id": "2acee862",
+   "desde": 3.55,
+   "hasta": 5.55,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    37.38,
+    37.07
+   ],
+   "texto": "Gaziantep",
+   "tamano": 26,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "b83137bc",
+   "desde": 3.55,
+   "hasta": 5.55,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    38.31,
+    38.35
+   ],
+   "texto": "Malatya",
+   "tamano": 26,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "f0b0a256",
+   "desde": 0.4,
+   "hasta": 3.5,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "PAZARCIK",
+   "en": [
+    37.014,
+    37.226
+   ],
+   "texto": "PAZARCIK",
+   "color": "#D0402F",
+   "estilo": "pulso",
+   "etiqueta": "papel",
+   "fundido": 0.3
+  },
+  {
+   "id": "26f7734d",
+   "desde": 7.8,
+   "hasta": 11.4,
+   "oculto": false,
+   "tipo": "cifra",
+   "nombre": "Epicentro en Pazarcık (USGS)",
+   "valor": 7.8,
+   "prefijo": "M ",
+   "sufijo": "",
+   "etiqueta": "Epicentro en Pazarcık (USGS)",
+   "decimales": 1,
+   "posicion": "derecha",
+   "crece": 1.5,
+   "color": "#DD2736",
+   "fundido": 0.2
+  },
+  {
+   "id": "d88de76e",
+   "desde": 11.8,
+   "hasta": 16.6,
+   "oculto": false,
+   "tipo": "cifra",
+   "nombre": "Nueve horas después, Elbistan (USGS)",
+   "valor": 7.5,
+   "prefijo": "M ",
+   "sufijo": "",
+   "etiqueta": "Nueve horas después, Elbistan (USGS)",
+   "decimales": 1,
+   "posicion": "derecha",
+   "crece": 1.5,
+   "color": "#DD2736",
+   "fundido": 0.4,
+   "cruza": true
+  },
+  {
+   "id": "33ca6a9f",
+   "desde": 15.8,
+   "hasta": 19.4,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    38.6,
+    38.4
+   ],
+   "texto": "11 provincias (AFAD)",
+   "tamano": 26,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "0fd4a1f7",
+   "desde": 21.75,
+   "hasta": 26.55,
+   "oculto": false,
+   "tipo": "cifra",
+   "nombre": "muertos en Turquía (AFAD)",
+   "valor": 50000,
+   "prefijo": "+ ",
+   "sufijo": "",
+   "etiqueta": "muertos en Turquía (AFAD)",
+   "decimales": 0,
+   "posicion": "derecha",
+   "crece": 1.5,
+   "color": "#DD2736",
+   "fundido": 0.4,
+   "cruza": true
+  },
+  {
+   "id": "d366e68e",
+   "desde": 23.55,
+   "hasta": 30,
+   "oculto": false,
+   "tipo": "ruta",
+   "nombre": "Falla de Anatolia Oriental",
+   "puntos": [
+    [
+     36.15,
+     36.25
+    ],
+    [
+     36.6,
+     36.9
+    ],
+    [
+     37,
+     37.2
+    ],
+    [
+     37.7,
+     37.8
+    ],
+    [
+     38.6,
+     38.3
+    ]
+   ],
+   "color": "#D0402F",
+   "grosor": 4,
+   "discontinua": true,
+   "flecha": false,
+   "forma": "recta",
+   "trazo": 2,
+   "fundido": 0.2,
+   "estilo": "linea"
+  },
+  {
+   "id": "5f04b22c",
+   "desde": 27.05,
+   "hasta": 30,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "PAZARCIK",
+   "en": [
+    37.014,
+    37.226
+   ],
+   "texto": "PAZARCIK",
+   "color": "#D0402F",
+   "estilo": "pulso",
+   "etiqueta": "papel",
+   "fundido": 0.3
+  },
+  {
+   "id": "5b0cff2a",
+   "desde": 18.45,
+   "hasta": 21.75,
+   "oculto": false,
+   "tipo": "titulo",
+   "nombre": "Título",
+   "texto": "Dos sismos en nueve horas",
+   "subtitulo": "",
+   "posicion": "arriba",
+   "fundido": 0.4,
+   "lectura": "cta",
+   "cruza": true
+  }
+ ]
+}
