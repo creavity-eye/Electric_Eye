@@ -1002,14 +1002,14 @@
   },
   {
    "id": "e00z4",
-   "desde": 24.4,
-   "hasta": 27,
+   "desde": 23.7,
+   "hasta": 25.4,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Sky Bow III",
    "en": [
-    120.2,
-    24.4
+    120.8,
+    23.85
    ],
    "texto": "Sky Bow III",
    "tamano": 11,
