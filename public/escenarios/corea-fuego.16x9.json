@@ -228,7 +228,7 @@
   {
    "id": "e012j",
    "desde": 0.4,
-   "hasta": 4.6,
+   "hasta": 5,
    "oculto": false,
    "tipo": "titulo",
    "nombre": "Título",
@@ -289,7 +289,7 @@
   {
    "id": "e012o",
    "desde": 2.4,
-   "hasta": 7.3,
+   "hasta": 7.1,
    "oculto": false,
    "tipo": "cifra",
    "nombre": "de Seúl a la frontera (medido, Natural Earth)",
@@ -650,7 +650,7 @@
   {
    "id": "e0136",
    "desde": 30.4,
-   "hasta": 34.6,
+   "hasta": 35,
    "oculto": false,
    "tipo": "titulo",
    "nombre": "Título",

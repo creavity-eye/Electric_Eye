@@ -13,6 +13,8 @@ import {z} from 'zod';
 import {desfaseOptico, esFormatoReel, fueraDeZona, reencuadrar} from './reencuadre.mjs';
 import {adaptarCamaraReel, avisosReel, PLANOS_CINE, REEL, TIPOS_CINE} from './planos-cine.mjs';
 import {plantillaReel} from './plantilla-reel.mjs';
+import {elementosPersistentes, normalizar as normalizarNombre, recortarVidas} from './vida-guion.mjs';
+import {ajustarLectura, revisarLegibilidad, sinFallosNuevos} from './legibilidad.mjs';
 import {duracionPropuesta, LECTURA, revisarLectura, revisarPlanosTexto, textoDeLectura, TIPOS_LECTURA} from './lectura.mjs';
 import {carpetaRevision, iniciarPuente, puenteActivo, PUERTO, PUERTO_WEB} from './puente.mjs';
 import {avisoPais, buscarModelos, exigirModelo, fichaCorta, parecidasA, PIEZAS, resolverModelo, resolverPaisCatalogo, resumenCatalogo} from './catalogo3d.mjs';
@@ -1401,7 +1403,13 @@ servidor.registerTool('plantilla_reel', {
   p.elementos.push(...r.elementos.filter((e) => e.tipo === 'fecha').map((e) => ({id: randomUUID().slice(0, 8), nombre: 'Fecha',
     fundido: 0.4, oculto: false, ...e})));
   const hecho = await anadir(p, r.elementos.filter((e) => e.tipo !== 'fecha'));
+  // Vida por guion: la narración de los pasos va al proyecto y lo que ya había (países, rutas, capas puestas antes) vive solo
+  // en los pasos que lo nombran; los textos, con su tiempo de lectura real con los cortes de esta cámara.
+  p.narracion = r.narracion;
+  const vidas = corregirVidas(p);
+  await cargar(p);
   return texto({guion: r.guion, keyframes: p.camara.length, textos: hecho.nuevos.length, ...(m.notas.length ? {notas: m.notas} : {}),
+    ...(vidas.length ? {vidas_ajustadas: vidas} : {}),
     ...([...r.avisos, ...hecho.avisos].length ? {avisos: [...r.avisos, ...hecho.avisos]} : {}),
     ...(r.revision.length ? {revision: r.revision} : {})});
 });
@@ -1913,6 +1921,41 @@ servidor.registerTool('editar_elemento', {
   await cargar(p);
   const avisos = avisosMar([e]);
   return texto(avisos.length ? {...e, avisos} : e);
+});
+
+/**
+ * Corrección automática de la vida por guion y de la lectura real (servidor/vida-guion.mjs y servidor/legibilidad.mjs):
+ * recorta a los planos que los nombran los elementos persistentes sin motivo y ajusta los textos que no se dejan leer.
+ * Cambia p.elementos y devuelve las líneas de lo hecho.
+ */
+const corregirVidas = (p) => {
+  const v = recortarVidas(p, {nuevoId: () => randomUUID().slice(0, 8)});
+  p.elementos = v.elementos;
+  const l = ajustarLectura(p, {aceptar: sinFallosNuevos(revisarProyecto, p)});
+  p.elementos = l.elementos;
+  const tramo = ([a, b]) => `${a}–${b ?? 'fin'} s`;
+  return [...v.cambios.map((c) => `«${c.nombre}»: ${tramo(c.antes)} → ${c.despues.map(tramo).join(' y ')} (los planos que lo nombran)`),
+    ...l.cambios.map((c) => `«${c.texto}»: ${tramo(c.antes)} → ${tramo(c.despues)} (para que dé tiempo a leerlo)`)];
+};
+
+servidor.registerTool('recortar_vidas', {
+  title: 'Vida por guion', description: 'Corrección automática del paso de revisión (úsala cuando revisar_proyecto dé «Vida:» o ' +
+    '«se lee … de los … s»): cada país, rótulo, ruta, zona, ficha, pin o capa que se queda todo el vídeo (o > 60 %) sin que la ' +
+    'narración de esos planos lo nombre se recorta a los planos que lo nombran (+ su tiempo de lectura), y cada texto que los ' +
+    'cortes o el cuadro dejan sin leer se alarga hasta el corte siguiente, se adelanta al inicio de su plano o pasa al plano ' +
+    'donde se ve. narracion: [{desde, hasta, texto}] (la locución o lo que cuenta cada tramo) se guarda en el proyecto y es lo ' +
+    'que manda. protagonistas: ids o nombres de lo que el guion declara protagonista de toda la pieza (se queda entero, "fijo").',
+  inputSchema: {narracion: z.array(z.object({desde: z.number(), hasta: z.number(), texto: z.string()})).optional(),
+    protagonistas: z.array(z.string()).default([])},
+}, async ({narracion, protagonistas}) => {
+  const p = await proyectoActual();
+  if (narracion?.length) p.narracion = narracion;
+  const prot = new Set(protagonistas.map(normalizarNombre));
+  for (const e of p.elementos) if ([e.id, e.iso, e.nombre, e.texto].some((k) => k && prot.has(normalizarNombre(k)))) e.fijo = true;
+  const hecho = corregirVidas(p);
+  await cargar(p);
+  const quedan = [...elementosPersistentes(p).map((x) => x.mensaje), ...revisarLegibilidad(p).map((x) => x.mensaje)];
+  return texto({cambios: hecho.length ? hecho : ['Nada que recortar.'], ...(quedan.length ? {quedan} : {})});
 });
 
 servidor.registerTool('borrar_elementos', {
@@ -2597,6 +2640,12 @@ export const revisarProyecto = (p, ajustesHitos = null) => {
   // Textos y planos (§6.4, puntos 3 a 5): ningún texto de pantalla cruza de plano sin motivo, cada plano lleva como mucho
   // 3 palabras de pantalla por segundo y nada nuevo entra en los últimos 0,8 s de un plano.
   for (const x of revisarPlanosTexto(p)) fallos.push(`Lectura: ${x.mensaje}`);
+  // Lectura real (docs/APRENDIZAJES.md, regla 3): con los cortes de cámara (el motor recorta la vida al corte) y el cuadro,
+  // ningún texto se lee menos que su tiempo de lectura (caso T-90M en frente-ucrania 9:16).
+  for (const x of revisarLegibilidad(p)) fallos.push(`Lectura: ${x.mensaje}`);
+  // Vida por guion (regla 1): nada se queda todo el vídeo sin motivo; un país, ruta, zona, rótulo o capa vive en los planos
+  // cuya narración lo nombra (caso «Rusia» en «La ruta que abre el hielo»). recortar_vidas lo corrige.
+  for (const x of elementosPersistentes(p)) fallos.push(`Vida: ${x.mensaje}`);
   // Colores sin leyenda: el espectador no sabe qué significa el naranja de Yemen.
   const coloreados = els.filter((x) => ['pais', 'territorio', 'zona'].includes(x.tipo) && x.color && (x.tipo !== 'zona' || x.estilo === 'area'));
   if (coloreados.length && !els.some((x) => x.tipo === 'leyenda')) {

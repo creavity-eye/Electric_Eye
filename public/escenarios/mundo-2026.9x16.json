@@ -967,7 +967,7 @@
   {
    "id": "e002r",
    "desde": 12.4,
-   "hasta": 15,
+   "hasta": 18,
    "oculto": false,
    "tipo": "pais",
    "nombre": "Irán",
@@ -982,7 +982,7 @@
   {
    "id": "e002s",
    "desde": 12.8,
-   "hasta": 15,
+   "hasta": 18,
    "oculto": false,
    "tipo": "zona",
    "nombre": "Zona",
@@ -999,7 +999,7 @@
   {
    "id": "e002t",
    "desde": 13.4,
-   "hasta": 15,
+   "hasta": 18,
    "oculto": false,
    "tipo": "zona",
    "nombre": "Zona",

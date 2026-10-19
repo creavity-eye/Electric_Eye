@@ -225,8 +225,8 @@
  "elementos": [
   {
    "id": "e00hz",
-   "desde": 0.4,
-   "hasta": 4.6,
+   "desde": 0.05,
+   "hasta": 4.65,
    "oculto": false,
    "tipo": "titulo",
    "nombre": "Título",
@@ -946,8 +946,8 @@
   },
   {
    "id": "e00in",
-   "desde": 13.8,
-   "hasta": 16,
+   "desde": 10.05,
+   "hasta": 12.25,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Francia de Vichy",

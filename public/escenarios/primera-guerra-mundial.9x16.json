@@ -845,8 +845,8 @@
   },
   {
    "id": "e00hg",
-   "desde": 8.95,
-   "hasta": 11,
+   "desde": 8.25,
+   "hasta": 10.25,
    "oculto": false,
    "tipo": "texto",
    "nombre": "1915",
@@ -917,7 +917,7 @@
   {
    "id": "e00hj",
    "desde": 14.8,
-   "hasta": 17.2,
+   "hasta": 18.1,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Marne",
@@ -936,7 +936,7 @@
   {
    "id": "e00hk",
    "desde": 17,
-   "hasta": 20,
+   "hasta": 23,
    "oculto": false,
    "tipo": "territorio",
    "nombre": "Bélgica ocupada",
@@ -2128,7 +2128,7 @@
   {
    "id": "e00hy",
    "desde": 37.8,
-   "hasta": 41,
+   "hasta": 41.4,
    "oculto": false,
    "tipo": "titulo",
    "nombre": "Título",

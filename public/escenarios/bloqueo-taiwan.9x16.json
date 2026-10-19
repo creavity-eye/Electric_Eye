@@ -472,7 +472,7 @@
    "posicion": "centro",
    "crece": 1.5,
    "color": "#DD2736",
-   "fundido": 0.4,
+   "fundido": 0.2,
    "cruza": true
   },
   {
@@ -530,8 +530,8 @@
   },
   {
    "id": "e00yj",
-   "desde": 29,
-   "hasta": 30.6,
+   "desde": 28.55,
+   "hasta": 30.55,
    "oculto": false,
    "tipo": "texto",
    "nombre": "TAIWÁN",
@@ -1005,7 +1005,7 @@
   {
    "id": "e00z4",
    "desde": 23.55,
-   "hasta": 25.5,
+   "hasta": 26.9,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Sky Bow III",
@@ -1111,8 +1111,8 @@
   },
   {
    "id": "e00z8",
-   "desde": 28.7,
-   "hasta": 33.6,
+   "desde": 28.55,
+   "hasta": 33.15,
    "oculto": false,
    "tipo": "cifra",
    "nombre": "de costa de la isla (aprox.)",

@@ -225,7 +225,7 @@
   {
    "id": "e0090",
    "desde": 0.4,
-   "hasta": 4.6,
+   "hasta": 5,
    "oculto": false,
    "tipo": "titulo",
    "nombre": "Título",
@@ -555,8 +555,8 @@
   },
   {
    "id": "e009k",
-   "desde": 13.2,
-   "hasta": 18.1,
+   "desde": 13.05,
+   "hasta": 17.65,
    "oculto": false,
    "tipo": "cifra",
    "nombre": "del petróleo que consume el mundo (EIA, 2024)",
@@ -568,7 +568,7 @@
    "posicion": "derecha",
    "crece": 1.5,
    "color": "#DD2736",
-   "fundido": 0.4
+   "fundido": 0.2
   },
   {
    "id": "e009l",
@@ -944,7 +944,7 @@
   {
    "id": "e00a3",
    "desde": 38.4,
-   "hasta": 43.3,
+   "hasta": 43.7,
    "oculto": false,
    "tipo": "titulo",
    "nombre": "Título",

@@ -575,7 +575,7 @@
   {
    "id": "e005j",
    "desde": 0.8,
-   "hasta": 3,
+   "hasta": 6,
    "oculto": false,
    "tipo": "pais",
    "nombre": "Estados Unidos",
@@ -942,7 +942,7 @@
   },
   {
    "id": "e0066",
-   "desde": 9,
+   "desde": 8.6,
    "hasta": 12,
    "oculto": false,
    "tipo": "pais",
@@ -1057,8 +1057,8 @@
   },
   {
    "id": "e006c",
-   "desde": 23,
-   "hasta": 25.5,
+   "desde": 20.45,
+   "hasta": 22.85,
    "oculto": false,
    "tipo": "texto",
    "nombre": "≈ 150 km",
@@ -1072,12 +1072,12 @@
    "mayusculas": true,
    "cursiva": false,
    "espaciado": 0.2,
-   "fundido": 0.4
+   "fundido": 0.2
   },
   {
    "id": "e006d",
    "desde": 18.15,
-   "hasta": 21,
+   "hasta": 21.5,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Octubre de 1962",

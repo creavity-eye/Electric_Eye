@@ -226,7 +226,7 @@
   {
    "id": "e00fe",
    "desde": 0.4,
-   "hasta": 4,
+   "hasta": 4.3,
    "oculto": false,
    "tipo": "titulo",
    "nombre": "Título",
@@ -593,7 +593,7 @@
   {
    "id": "e00g4",
    "desde": 8.6,
-   "hasta": 11,
+   "hasta": 12.1,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Desde nov. 1914",
@@ -627,8 +627,8 @@
   },
   {
    "id": "e00g6",
-   "desde": 5.2,
-   "hasta": 9.6,
+   "desde": 5.05,
+   "hasta": 7.05,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Desde 1915",
@@ -699,7 +699,7 @@
   {
    "id": "e00g9",
    "desde": 14.8,
-   "hasta": 17.2,
+   "hasta": 18.1,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Marne · sept. 1914",
@@ -1910,7 +1910,7 @@
   {
    "id": "e00go",
    "desde": 37.8,
-   "hasta": 41,
+   "hasta": 41.4,
    "oculto": false,
    "tipo": "titulo",
    "nombre": "Título",

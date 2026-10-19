@@ -228,7 +228,7 @@
   {
    "id": "e00p8",
    "desde": 0.4,
-   "hasta": 4.3,
+   "hasta": 4.7,
    "oculto": false,
    "tipo": "titulo",
    "nombre": "Título",
@@ -363,7 +363,7 @@
   {
    "id": "e00ph",
    "desde": 9.4,
-   "hasta": 13.6,
+   "hasta": 14,
    "oculto": false,
    "tipo": "cifra",
    "nombre": "del país ocupado, Crimea incluida (aprox.)",

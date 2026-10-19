@@ -226,7 +226,7 @@
   {
    "id": "e00uk",
    "desde": 0.4,
-   "hasta": 4.6,
+   "hasta": 5,
    "oculto": false,
    "tipo": "titulo",
    "nombre": "Título",
@@ -960,7 +960,7 @@
    "texto": "26 de diciembre de 1991",
    "subtitulo": "La URSS se disuelve en quince Estados",
    "posicion": "abajo",
-   "fundido": 0.4
+   "fundido": 0.2
   }
  ],
  "narracion": [

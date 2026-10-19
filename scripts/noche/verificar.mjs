@@ -14,6 +14,9 @@ const pasos = [
   ['Catálogo 3D al día', 'node', ['scripts/generar-catalogo3d.mjs', '--comprobar']],
   ['Sintaxis del servidor', 'node', ['--check', 'servidor/mcp.mjs']],
   ['Lectura por plano y plantilla de 90 s', 'node', ['scripts/prueba-lectura-planos.mjs']],
+  // Vida por guion y lectura real (docs/APRENDIZAJES.md, reglas 1 y 3): aviso «elemento persistente sin motivo», su
+  // corrección automática y el tiempo legible con cortes y cuadro (caso T-90M).
+  ['Vida por guion y lectura real', 'node', ['scripts/prueba-vida-guion.mjs']],
   ['Sintaxis del chat', 'node', ['--check', 'servidor/chat.mjs']],
   // Mar y áreas sin caras planas: la triangulación de MapLibre (geojson-vt + earcut) cuadra en todas las teselas z0–z5.
   ['Teselas del mar y de las áreas', 'node', ['--max-old-space-size=4000', 'scripts/comprobar-teselas.mjs']],
@@ -44,11 +47,14 @@ const pasos = [
   ['Revisión de la galería', 'node', ['--input-type=module', '-e', `
     import {readFileSync, readdirSync} from 'node:fs';
     const {revisarProyecto} = await import(${JSON.stringify(resolve(raiz, 'servidor/mcp.mjs'))});
-    const dir = ${JSON.stringify(resolve(raiz, 'public/escenarios'))} + '/';
     let malos = 0;
-    for (const f of readdirSync(dir).filter((f) => /\\.(16x9|9x16)\\.json$/.test(f))) {
-      const r = revisarProyecto(JSON.parse(readFileSync(dir + f, 'utf8'))).filter((x) => /./.test(x));
-      if (r.length) { malos++; console.log(f + '\\n  ' + r.join('\\n  ')); }
+    // La galería y los reels de 90 s (scripts/reel-maestro/proyectos). Bloqueante: tiempo de lectura real de cada texto
+    // (cortes y cuadro, servidor/legibilidad.mjs) y vida por guion (nada persistente sin motivo, servidor/vida-guion.mjs).
+    for (const dir of [${JSON.stringify(resolve(raiz, 'public/escenarios'))} + '/', ${JSON.stringify(resolve(raiz, 'scripts/reel-maestro/proyectos'))} + '/']) {
+      for (const f of readdirSync(dir).filter((f) => /\\.(16x9|9x16)\\.json$/.test(f))) {
+        const r = revisarProyecto(JSON.parse(readFileSync(dir + f, 'utf8'))).filter((x) => /./.test(x));
+        if (r.length) { malos++; console.log(f + '\\n  ' + r.join('\\n  ')); }
+      }
     }
     console.log(malos ? malos + ' proyectos con avisos' : 'galería sin avisos');
     process.exit(malos ? 1 : 0);`]],

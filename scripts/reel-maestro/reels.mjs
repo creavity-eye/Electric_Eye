@@ -11,6 +11,8 @@ import {randomUUID} from 'node:crypto';
 import {plantillaReel} from '../../servidor/plantilla-reel.mjs';
 import {montarPlanos} from '../../servidor/direccion.mjs';
 import {GUIONES} from './guiones.mjs';
+import {normalizar, recortarVidas} from '../../servidor/vida-guion.mjs';
+import {ajustarLectura, sinFallosNuevos} from '../../servidor/legibilidad.mjs';
 
 const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const {completar, revisarProyecto} = await import('../../servidor/mcp.mjs');
@@ -79,13 +81,25 @@ for (const clave of process.argv[2] ? [process.argv[2]] : Object.keys(GUIONES)) 
     p.camara = a.camara.map((k) => ({...k, id: uid()}));
     notas.push(...a.notas);
   }
+  // Vida por guion (docs/APRENDIZAJES.md, regla 1): el decorado del escenario (países, capas) ya no se queda los 90 s; vive
+  // en los pasos cuya narración lo nombra. Solo el protagonista que declara el guion (`protagonistas`) sigue toda la pieza.
+  // Después, la lectura real de cada texto con los cortes de esta cámara (regla 3).
+  p.narracion = r.narracion;
+  const prot = new Set((g.protagonistas ?? []).map(normalizar));
+  for (const e of p.elementos) if ([e.iso, e.nombre].some((k) => k && prot.has(normalizar(k)))) e.fijo = true;
+  const vidas = recortarVidas(p, {nuevoId: () => uid()});
+  p.elementos = vidas.elementos;
+  const lect = ajustarLectura(p, {aceptar: sinFallosNuevos(revisarProyecto, p)});
+  p.elementos = lect.elementos;
+  for (const c of vidas.cambios) notas.push(`vida: «${c.nombre}» ${c.antes.join('–')} → ${c.despues.map((x) => x.join('–')).join(', ')}`);
+  for (const c of lect.cambios) notas.push(`lectura: «${c.texto}» ${c.antes.join('–')} → ${c.despues.join('–')}`);
   const revision = revisarProyecto(p);
   const f = join(SALIDA, `${clave}.9x16.json`);
   writeFileSync(f, `${JSON.stringify(p, null, 1)}\n`);
   console.log(`\n== ${g.nombre}: ${r.planos.length} planos, ${p.camara.length} tomas, ${r.elementos.length} textos → ${f}`);
   for (const x of r.guion) console.log(`  ${x}`);
   if (r.avisos.length || r.revision.length) console.log(`  plantilla: ${[...r.avisos, ...r.revision].join('\n  ')}`);
-  if (notas.length) console.log(`  notas de cámara: ${notas.length} (${notas.slice(0, 3).join(' | ')})`);
+  if (notas.length) console.log(`  notas: ${notas.length}\n    ${notas.filter((x) => /^(vida|lectura):/.test(x)).join('\n    ')}`);
   if (c.avisos.length) console.log(`  avisos al completar: ${c.avisos.join(' | ')}`);
   console.log(revision.length ? `  REVISIÓN (${revision.length}):\n    ${revision.join('\n    ')}` : '  revisión: sin fallos');
   fallos += revision.length;

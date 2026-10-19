@@ -828,7 +828,7 @@
   {
    "id": "e00k3-1",
    "desde": 34,
-   "hasta": 37.8,
+   "hasta": 44,
    "oculto": false,
    "tipo": "territorio",
    "nombre": "Polonia ocupada por Alemania (aprox.)",
@@ -1185,7 +1185,7 @@
   {
    "id": "e00k9",
    "desde": 13.8,
-   "hasta": 16,
+   "hasta": 17.1,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Francia de Vichy",

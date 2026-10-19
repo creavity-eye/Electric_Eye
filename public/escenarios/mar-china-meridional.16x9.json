@@ -228,7 +228,7 @@
   {
    "id": "e013y",
    "desde": 0.4,
-   "hasta": 4.9,
+   "hasta": 5.3,
    "oculto": false,
    "tipo": "titulo",
    "nombre": "Título",
@@ -437,8 +437,8 @@
   },
   {
    "id": "e014b",
-   "desde": 11.7,
-   "hasta": 16.6,
+   "desde": 11.55,
+   "hasta": 16.15,
    "oculto": false,
    "tipo": "cifra",
    "nombre": "de Segundo Thomas a Filipinas (medido, Natural Earth)",
@@ -660,7 +660,7 @@
   {
    "id": "e014m",
    "desde": 30.4,
-   "hasta": 34.6,
+   "hasta": 35,
    "oculto": false,
    "tipo": "titulo",
    "nombre": "Título",

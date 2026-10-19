@@ -1,0 +1,913 @@
+{
+ "version": 1,
+ "esquema": 2,
+ "creado": "2026-10-14T03:00:00.000Z",
+ "nombre": "La ruta que abre el hielo · 60 s",
+ "ancho": 1080,
+ "alto": 1920,
+ "fps": 30,
+ "duracion": 60,
+ "estilo": "atlas",
+ "opciones": {
+  "relieve": true,
+  "terreno3d": false,
+  "exageracion": 1.4,
+  "globo": true,
+  "etiquetasPaises": true,
+  "soloHistoria": true,
+  "modelos3d": true,
+  "ciudades": false,
+  "rios": false,
+  "provincias": false,
+  "mares": true,
+  "colorearPaises": false,
+  "grano": 0,
+  "vineta": 0.45,
+  "desenfoque": 0.6,
+  "etalonaje": 0,
+  "idioma": "es"
+ },
+ "fuente": "Administración de la Ruta del Mar del Norte · NSIDC · Natural Earth",
+ "preset": null,
+ "marca": null,
+ "camara": [
+  {
+   "id": "993798e9",
+   "t": 0,
+   "centro": [
+    80,
+    74
+   ],
+   "zoom": 2.6,
+   "rumbo": 0,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "zoom_in"
+  },
+  {
+   "id": "96c50c9f",
+   "t": 2.99,
+   "centro": [
+    80,
+    74
+   ],
+   "zoom": 3.276,
+   "rumbo": 0,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "548359ff",
+   "t": 3,
+   "centro": [
+    80,
+    74
+   ],
+   "zoom": 2.4,
+   "rumbo": 25,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_general",
+   "corte": true
+  },
+  {
+   "id": "03c04aab",
+   "t": 6.22,
+   "centro": [
+    80,
+    74
+   ],
+   "zoom": 2.511,
+   "rumbo": 25,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "7c68f278",
+   "t": 6.23,
+   "centro": [
+    63.46496,
+    73
+   ],
+   "zoom": 2.6,
+   "rumbo": 0,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_medio",
+   "corte": true
+  },
+  {
+   "id": "37c167b8",
+   "t": 9.44,
+   "centro": [
+    76.49445,
+    73
+   ],
+   "zoom": 2.6,
+   "rumbo": 0,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "d26bc289",
+   "t": 9.45,
+   "centro": [
+    33.1,
+    69
+   ],
+   "zoom": 4.4,
+   "rumbo": 25,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "detalle",
+   "corte": true
+  },
+  {
+   "id": "abe23d36",
+   "t": 12.67,
+   "centro": [
+    33.1,
+    69
+   ],
+   "zoom": 4.814,
+   "rumbo": 25,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "f6962784",
+   "t": 12.68,
+   "centro": [
+    58,
+    70.4
+   ],
+   "zoom": 4.2,
+   "rumbo": 0,
+   "inclinacion": 0,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "cenital",
+   "corte": true
+  },
+  {
+   "id": "cb0a3c77",
+   "t": 15.9,
+   "centro": [
+    58,
+    70.4
+   ],
+   "zoom": 4.462,
+   "rumbo": 0,
+   "inclinacion": 0,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "559fcb6d",
+   "t": 15.91,
+   "centro": [
+    56.04015,
+    70.70427
+   ],
+   "zoom": 4.2,
+   "rumbo": 25,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_medio",
+   "corte": true
+  },
+  {
+   "id": "9383a050",
+   "t": 19.13,
+   "centro": [
+    59.94771,
+    70.09305
+   ],
+   "zoom": 4.2,
+   "rumbo": 25,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "8d66ec74",
+   "t": 19.14,
+   "centro": [
+    71.3,
+    71.3
+   ],
+   "zoom": 4.2,
+   "rumbo": 0,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "detalle",
+   "corte": true
+  },
+  {
+   "id": "815a0b87",
+   "t": 22.36,
+   "centro": [
+    71.3,
+    71.3
+   ],
+   "zoom": 4.614,
+   "rumbo": 0,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "53d82f8d",
+   "t": 22.37,
+   "centro": [
+    69.34015,
+    71.5908
+   ],
+   "zoom": 4.2,
+   "rumbo": 25,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_medio",
+   "corte": true
+  },
+  {
+   "id": "499a2a50",
+   "t": 25.59,
+   "centro": [
+    73.24771,
+    71.00661
+   ],
+   "zoom": 4.2,
+   "rumbo": 25,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "75fe3817",
+   "t": 25.6,
+   "centro": [
+    104.3,
+    77.7
+   ],
+   "zoom": 3.8,
+   "rumbo": 0,
+   "inclinacion": 0,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "cenital",
+   "corte": true
+  },
+  {
+   "id": "26bae3ff",
+   "t": 28.81,
+   "centro": [
+    104.3,
+    77.7
+   ],
+   "zoom": 4.062,
+   "rumbo": 0,
+   "inclinacion": 0,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "b994e70a",
+   "t": 28.82,
+   "centro": [
+    104.3,
+    77.7
+   ],
+   "zoom": 3.8,
+   "rumbo": 25,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "detalle",
+   "corte": true
+  },
+  {
+   "id": "8d928d13",
+   "t": 32.04,
+   "centro": [
+    104.3,
+    77.7
+   ],
+   "zoom": 4.214,
+   "rumbo": 25,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "778bad63",
+   "t": 32.05,
+   "centro": [
+    -173.50127,
+    64.19842
+   ],
+   "zoom": 4,
+   "rumbo": 0,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "orbita",
+   "corte": true
+  },
+  {
+   "id": "01de9847",
+   "t": 35.27,
+   "centro": [
+    -173.50127,
+    64.19842
+   ],
+   "zoom": 4,
+   "rumbo": 16.1,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "e257be8a",
+   "t": 35.28,
+   "centro": [
+    -172,
+    66
+   ],
+   "zoom": 4,
+   "rumbo": 41.15,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_general",
+   "corte": true
+  },
+  {
+   "id": "0fbd845f",
+   "t": 38.5,
+   "centro": [
+    -172,
+    66
+   ],
+   "zoom": 4.111,
+   "rumbo": 41.15,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "f433ac38",
+   "t": 38.51,
+   "centro": [
+    80,
+    76
+   ],
+   "zoom": 2.6,
+   "rumbo": 16.15,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_general",
+   "corte": true
+  },
+  {
+   "id": "fc6c2ba1",
+   "t": 41.51,
+   "centro": [
+    80,
+    76
+   ],
+   "zoom": 2.711,
+   "rumbo": 16.15,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "a390a49e",
+   "t": 41.52,
+   "centro": [
+    80,
+    76
+   ],
+   "zoom": 2.6,
+   "rumbo": 41.15,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "zoom_out",
+   "corte": true
+  },
+  {
+   "id": "7b06ba83",
+   "t": 44.52,
+   "centro": [
+    80,
+    76
+   ],
+   "zoom": 1.755,
+   "rumbo": 41.15,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "89fc70a2",
+   "t": 44.53,
+   "centro": [
+    80,
+    76
+   ],
+   "zoom": 2.6,
+   "rumbo": 16.15,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "detalle",
+   "corte": true
+  },
+  {
+   "id": "94bbd431",
+   "t": 47.53,
+   "centro": [
+    80,
+    76
+   ],
+   "zoom": 3.014,
+   "rumbo": 16.15,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "043ac3e3",
+   "t": 47.54,
+   "centro": [
+    145.0639,
+    62.08753
+   ],
+   "zoom": 2.6,
+   "rumbo": 41.15,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_medio",
+   "corte": true
+  },
+  {
+   "id": "a145eda9",
+   "t": 50.76,
+   "centro": [
+    154.90554,
+    57.78611
+   ],
+   "zoom": 2.6,
+   "rumbo": 41.15,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "fe102cfd",
+   "t": 50.77,
+   "centro": [
+    150,
+    60
+   ],
+   "zoom": 2.6,
+   "rumbo": 16.15,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "zoom_out",
+   "corte": true
+  },
+  {
+   "id": "e608d9a3",
+   "t": 53.99,
+   "centro": [
+    150,
+    60
+   ],
+   "zoom": 1.755,
+   "rumbo": 16.15,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "82a2d8f4",
+   "t": 54,
+   "centro": [
+    80,
+    74
+   ],
+   "zoom": 2.6,
+   "rumbo": 41.15,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_general",
+   "corte": true
+  },
+  {
+   "id": "871ecbe9",
+   "t": 56.99,
+   "centro": [
+    80,
+    74
+   ],
+   "zoom": 2.711,
+   "rumbo": 41.15,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "d52bf6a1",
+   "t": 57,
+   "centro": [
+    80,
+    74
+   ],
+   "zoom": 2.6,
+   "rumbo": 16.15,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_general",
+   "corte": true
+  },
+  {
+   "id": "649afd23",
+   "t": 60,
+   "centro": [
+    80,
+    74
+   ],
+   "zoom": 2.711,
+   "rumbo": 16.15,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false
+  }
+ ],
+ "elementos": [
+  {
+   "id": "fa574b55",
+   "desde": 0.6,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "pais",
+   "nombre": "Rusia",
+   "iso": "RUS",
+   "color": "#8C8C8C",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6,
+   "bando": "Rusia"
+  },
+  {
+   "id": "4a076016",
+   "desde": 3.2,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "leyenda",
+   "nombre": "Leyenda",
+   "fundido": 0.5
+  },
+  {
+   "id": "cb46c056",
+   "desde": 3.2,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "ruta",
+   "nombre": "Ruta del Mar del Norte",
+   "fijo": true,
+   "puntos": [
+    [
+     33.1,
+     69
+    ],
+    [
+     45,
+     71
+    ],
+    [
+     58,
+     70.4
+    ],
+    [
+     75,
+     74
+    ],
+    [
+     104.3,
+     77.7
+    ],
+    [
+     140,
+     74
+    ],
+    [
+     175,
+     68
+    ],
+    [
+     -169,
+     66
+    ]
+   ],
+   "color": "#2F6FB0",
+   "grosor": 4,
+   "discontinua": false,
+   "flecha": true,
+   "forma": "mar",
+   "trazo": 2.4,
+   "fundido": 0.6,
+   "estilo": "linea"
+  },
+  {
+   "id": "96e136e2",
+   "desde": 0.2,
+   "hasta": 4.1,
+   "oculto": false,
+   "cruza": true,
+   "tipo": "titulo",
+   "nombre": "Título",
+   "texto": "La ruta que abre el hielo",
+   "subtitulo": "",
+   "posicion": "arriba",
+   "fundido": 0.4,
+   "lectura": "titulo"
+  },
+  {
+   "id": "fa6fcb24",
+   "desde": 3.3,
+   "hasta": 6.23,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    70,
+    80
+   ],
+   "texto": "Océano Ártico",
+   "tamano": 26,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4,
+   "lectura": "rotulo"
+  },
+  {
+   "id": "acc5619a",
+   "desde": 6.43,
+   "hasta": 10.53,
+   "oculto": false,
+   "cruza": true,
+   "tipo": "cifra",
+   "nombre": "de ruta (Administración de la Ruta del Mar del Norte)",
+   "valor": 5600,
+   "prefijo": "≈ ",
+   "sufijo": " km",
+   "etiqueta": "de ruta (Administración de la Ruta del Mar del Norte)",
+   "decimales": 0,
+   "posicion": "derecha",
+   "crece": 1.5,
+   "color": "#DD2736",
+   "fundido": 0.4
+  },
+  {
+   "id": "53be0607",
+   "desde": 9.75,
+   "hasta": 12.68,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    33.1,
+    69
+   ],
+   "texto": "Múrmansk",
+   "tamano": 26,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4,
+   "lectura": "rotulo"
+  },
+  {
+   "id": "7ffbe6de",
+   "desde": 12.98,
+   "hasta": 17.38,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    58,
+    70.4
+   ],
+   "texto": "Puertas de Kara",
+   "tamano": 26,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4,
+   "lectura": "rotulo"
+  },
+  {
+   "id": "ea73075c",
+   "desde": 19.44,
+   "hasta": 23.84,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    71.3,
+    71.3
+   ],
+   "texto": "Gas de Yamal",
+   "tamano": 26,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4,
+   "lectura": "rotulo"
+  },
+  {
+   "id": "55b6844a",
+   "desde": 25.9,
+   "hasta": 30.3,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    104.3,
+    77.7
+   ],
+   "texto": "Cabo Cheliuskin",
+   "tamano": 26,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4,
+   "lectura": "rotulo"
+  },
+  {
+   "id": "30677214",
+   "desde": 32.35,
+   "hasta": 36.75,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    -173.5,
+    64.2
+   ],
+   "texto": "Bering",
+   "tamano": 26,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4,
+   "lectura": "rotulo"
+  },
+  {
+   "id": "8b5c4d83",
+   "desde": 38.71,
+   "hasta": 42.61,
+   "oculto": false,
+   "cruza": true,
+   "tipo": "titulo",
+   "nombre": "Título",
+   "texto": "Menos hielo cada verano",
+   "subtitulo": "",
+   "posicion": "arriba",
+   "fundido": 0.4,
+   "lectura": "aviso"
+  },
+  {
+   "id": "f40fe642",
+   "desde": 47.84,
+   "hasta": 52.24,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    150,
+    55
+   ],
+   "texto": "Rumbo a Asia",
+   "tamano": 26,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4,
+   "lectura": "rotulo"
+  },
+  {
+   "id": "2dfdee6d",
+   "desde": 54.3,
+   "hasta": 58.1,
+   "oculto": false,
+   "cruza": true,
+   "tipo": "titulo",
+   "nombre": "Título",
+   "texto": "El hielo se abre; Rusia vigila",
+   "subtitulo": "",
+   "posicion": "arriba",
+   "fundido": 0.4,
+   "lectura": "cta"
+  },
+  {
+   "id": "e65759be",
+   "desde": 57.05,
+   "hasta": 59.95,
+   "oculto": false,
+   "tipo": "titulo",
+   "nombre": "Título",
+   "texto": "Síguenos para el próximo mapa",
+   "subtitulo": "",
+   "posicion": "arriba",
+   "fundido": 0.4,
+   "lectura": "cta"
+  }
+ ],
+ "narracion": [
+  {
+   "desde": 0,
+   "hasta": 3,
+   "texto": "La ruta que abre el hielo"
+  },
+  {
+   "desde": 3,
+   "hasta": 6.23,
+   "texto": "Océano Ártico"
+  },
+  {
+   "desde": 6.23,
+   "hasta": 9.45,
+   "texto": "≈ 5600 km de ruta"
+  },
+  {
+   "desde": 9.45,
+   "hasta": 12.68,
+   "texto": "Múrmansk · Rusia la controla desde Múrmansk."
+  },
+  {
+   "desde": 12.68,
+   "hasta": 19.14,
+   "texto": "Puertas de Kara"
+  },
+  {
+   "desde": 19.14,
+   "hasta": 25.6,
+   "texto": "Gas de Yamal"
+  },
+  {
+   "desde": 25.6,
+   "hasta": 32.05,
+   "texto": "Cabo Cheliuskin"
+  },
+  {
+   "desde": 32.05,
+   "hasta": 38.51,
+   "texto": "Bering"
+  },
+  {
+   "desde": 38.51,
+   "hasta": 47.54,
+   "texto": "Menos hielo cada verano"
+  },
+  {
+   "desde": 47.54,
+   "hasta": 54,
+   "texto": "Rumbo a Asia"
+  },
+  {
+   "desde": 54,
+   "hasta": 57,
+   "texto": "El hielo se abre; Rusia vigila"
+  }
+ ]
+}

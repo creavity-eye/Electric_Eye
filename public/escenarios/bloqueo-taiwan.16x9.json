@@ -235,7 +235,7 @@
    "texto": "Bloqueo de Taiwán",
    "subtitulo": "Cómo se cerraría la isla, pieza a pieza",
    "posicion": "arriba",
-   "fundido": 0.4
+   "fundido": 0.2
   },
   {
    "id": "e00xe",
@@ -320,8 +320,8 @@
   },
   {
    "id": "e00xj",
-   "desde": 29,
-   "hasta": 30.6,
+   "desde": 28.55,
+   "hasta": 30.55,
    "oculto": false,
    "tipo": "texto",
    "nombre": "TAIWÁN",
@@ -940,7 +940,7 @@
   {
    "id": "e00ya",
    "desde": 30.4,
-   "hasta": 35.3,
+   "hasta": 35.1,
    "oculto": false,
    "tipo": "cifra",
    "nombre": "de costa de la isla (Natural Earth, simplificado)",
@@ -975,7 +975,7 @@
   {
    "id": "e00yc",
    "desde": 35.8,
-   "hasta": 39.4,
+   "hasta": 39.7,
    "oculto": false,
    "tipo": "titulo",
    "nombre": "Título",

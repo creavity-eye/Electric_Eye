@@ -377,7 +377,7 @@
   {
    "id": "e014n",
    "desde": 1,
-   "hasta": 3,
+   "hasta": 6,
    "oculto": false,
    "tipo": "capa",
    "nombre": "Rutas marítimas",
@@ -515,8 +515,8 @@
   },
   {
    "id": "e014v",
-   "desde": 6.45,
-   "hasta": 8.6,
+   "desde": 6.05,
+   "hasta": 8.05,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Fiery Cross",
@@ -552,7 +552,7 @@
   {
    "id": "e014x",
    "desde": 8.7,
-   "hasta": 10.3,
+   "hasta": 10.7,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Subi",
@@ -587,8 +587,8 @@
   },
   {
    "id": "e014z",
-   "desde": 9.45,
-   "hasta": 11.9,
+   "desde": 8.55,
+   "hasta": 10.55,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Mischief",
@@ -630,8 +630,8 @@
   },
   {
    "id": "e0151",
-   "desde": 8,
-   "hasta": 12.9,
+   "desde": 6.05,
+   "hasta": 10.65,
    "oculto": false,
    "tipo": "cifra",
    "nombre": "de Fiery Cross a China (medido)",
@@ -708,8 +708,8 @@
   },
   {
    "id": "e0155",
-   "desde": 11.7,
-   "hasta": 16.6,
+   "desde": 11.55,
+   "hasta": 16.15,
    "oculto": false,
    "tipo": "cifra",
    "nombre": "de Segundo Thomas a Filipinas",

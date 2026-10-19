@@ -208,7 +208,7 @@
     17.80307,
     51.99922
    ],
-   "zoom": 3.28,
+   "zoom": 3.73,
    "rumbo": 10,
    "inclinacion": 55,
    "curva": "suave",
@@ -223,7 +223,7 @@
     19.76164,
     51.78609
    ],
-   "zoom": 3.28,
+   "zoom": 3.73,
    "rumbo": 10,
    "inclinacion": 55,
    "curva": "suave",
@@ -321,7 +321,7 @@
     22,
     48
    ],
-   "zoom": 2.5,
+   "zoom": 3.6,
    "rumbo": 17.75,
    "inclinacion": 55,
    "curva": "suave",
@@ -336,7 +336,7 @@
     22,
     48
    ],
-   "zoom": 2.679,
+   "zoom": 3.779,
    "rumbo": 17.75,
    "inclinacion": 55,
    "curva": "suave",
@@ -349,7 +349,7 @@
     22,
     48
    ],
-   "zoom": 2.88,
+   "zoom": 3.78,
    "rumbo": -2.25,
    "inclinacion": 55,
    "curva": "suave",
@@ -365,7 +365,7 @@
     22,
     48
    ],
-   "zoom": 3.059,
+   "zoom": 3.959,
    "rumbo": -2.25,
    "inclinacion": 55,
    "curva": "suave",
@@ -379,7 +379,7 @@
     49.97887
    ],
    "zoom": 3.5,
-   "rumbo": 13,
+   "rumbo": -7,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -394,7 +394,7 @@
     49.97887
    ],
    "zoom": 3.261,
-   "rumbo": 13,
+   "rumbo": -7,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -407,7 +407,7 @@
     49.97887
    ],
    "zoom": 3.26,
-   "rumbo": 33,
+   "rumbo": 13,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -423,7 +423,7 @@
     49.97887
    ],
    "zoom": 3.02,
-   "rumbo": 33,
+   "rumbo": 13,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -1489,8 +1489,8 @@
   },
   {
    "id": "e00f0",
-   "desde": 21.8,
-   "hasta": 24,
+   "desde": 21.25,
+   "hasta": 23.25,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Oder-Neisse",
@@ -1508,8 +1508,8 @@
   },
   {
    "id": "e00f1",
-   "desde": 21.95,
-   "hasta": 24,
+   "desde": 21.25,
+   "hasta": 23.25,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Línea Curzon",

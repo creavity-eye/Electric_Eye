@@ -226,7 +226,7 @@
   {
    "id": "e003b",
    "desde": 0.4,
-   "hasta": 4.6,
+   "hasta": 5,
    "oculto": false,
    "tipo": "titulo",
    "nombre": "Título",
@@ -819,8 +819,8 @@
   },
   {
    "id": "e004f",
-   "desde": 17.2,
-   "hasta": 22.1,
+   "desde": 17.05,
+   "hasta": 19.85,
    "oculto": false,
    "tipo": "texto",
    "nombre": "≈ 150 km",
@@ -839,7 +839,7 @@
   {
    "id": "e004g",
    "desde": 18.6,
-   "hasta": 21,
+   "hasta": 21.3,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Crisis de los misiles, 1962",
@@ -1306,7 +1306,7 @@
    "texto": "26 de diciembre de 1991",
    "subtitulo": "La URSS se disuelve en quince repúblicas",
    "posicion": "abajo",
-   "fundido": 0.4
+   "fundido": 0.2
   }
  ],
  "narracion": [

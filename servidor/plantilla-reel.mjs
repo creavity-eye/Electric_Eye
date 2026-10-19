@@ -6,11 +6,13 @@
 // últimos 0,8 s) y el tope de 4 textos de mapa a la vez (docs/REELS-ESPECIFICACION.md).
 //
 // La usan la herramienta plantilla_reel del conector MCP (y del chat), el editor (src/main.ts, «Plantilla de reel 90 s»)
-// y los reels de muestra (scripts/reel-maestro/). Sin dependencias fuera de lectura.mjs: el editor la importa tal cual.
+// y los reels de muestra (scripts/reel-maestro/). Sin dependencias fuera de lectura.mjs, legibilidad.mjs y reencuadre.mjs:
+// el editor la importa tal cual.
 //
 // Cifras y frases: las pone quien escribe el guion, con su fuente. La plantilla no inventa datos: una cartela o un aviso
 // sin «fuente» sale en los avisos.
 import {duracionPropuesta, FUNDIDO_LECTURA, lecturaDe, revisarLectura, revisarPlanosTexto} from './lectura.mjs';
+import {ajustarLectura} from './legibilidad.mjs';
 
 const r2 = (v) => Math.round(v * 100) / 100;
 
@@ -87,9 +89,11 @@ const repartir = (n, k) => {
  * Monta el reel. guion: {duracion (90), titulo?, pasos: {gancho, contexto, desarrollo, giro, consecuencia, cierre}}.
  * Cada bloque es un paso o una lista de pasos; un paso: {lugar | sujeto | centro, plano? (tipo de cine), titulo?,
  * subtitulo?, rotulos?: [{texto, lugar | en}], cartela?: {texto, fuente, lugar?}, aviso?: {texto, fuente}, cierre?, cta?,
- * fecha?, foco_inicio?, foco_final?, ...campos extra del plano (zoom, rumbo, factor, direccion, velocidad)}.
+ * fecha?, locucion? (lo que dice la voz en ese paso), trata? (nombres de lo que enseña sin rótulo: «Rusia», «Ruta del
+ * Norte»), foco_inicio?, foco_final?, ...campos extra del plano (zoom, rumbo, factor, direccion, velocidad)}.
  * Devuelve {duracion, planos: [{n, bloque, tipo, desde, duracion, lugar|sujeto|centro, ...}], elementos: [...textos en el
- * formato de anadir_elementos], guion: [líneas legibles], avisos: [...], revision: [...]}.
+ * formato de anadir_elementos], narracion: [{desde, hasta, texto}] (va al proyecto: la vida por guion de cada país, ruta o
+ * pieza sale de ahí), guion: [líneas legibles], avisos: [...], revision: [...]}.
  */
 export const plantillaReel = (guion = {}) => {
   const duracion = guion.duracion ?? 90;
@@ -101,6 +105,7 @@ export const plantillaReel = (guion = {}) => {
   const lineas = [];
   const fuentes = new Set();
   const tramos = [];
+  const narracion = [];
   let ultimoLugar = null;
   const lugarGancho = lugarDe([pasos.gancho].flat()[0]);
   for (const b of bloques) {
@@ -130,7 +135,7 @@ export const plantillaReel = (guion = {}) => {
         const tipo = j === 0 && PLANOS_PLANTILLA.includes(paso.plano) ? paso.plano : b.planos[Math.min(iPlano, b.planos.length - 1)];
         if (paso.plano && !PLANOS_PLANTILLA.includes(paso.plano)) avisos.push(`Plano «${paso.plano}» desconocido: uso ${tipo}.`);
         const {lugar: _l, sujeto: _s, centro: _c, plano: _p, titulo: _t, subtitulo: _st, rotulos: _r, cartela: _ca, aviso: _a,
-          cierre: _ci, cta: _cta, fecha: _f, piezas: _pz, ...extra} = paso;
+          cierre: _ci, cta: _cta, fecha: _f, piezas: _pz, locucion: _lo, narracion: _na, trata: _tr, ...extra} = paso;
         const campo = Array.isArray(lugar) && Array.isArray(lugar[0]) ? 'sujeto' : Array.isArray(lugar) && typeof lugar[0] === 'string' ? 'sujeto'
           : Array.isArray(lugar) ? 'centro' : 'lugar';
         const pl = {n: planos.length + 1, bloque: b.id, tipo, desde: r2(t), duracion: r2(r2(t + dPlano) - r2(t)), ...(lugar ? {[campo]: lugar} : {}),
@@ -220,6 +225,12 @@ export const plantillaReel = (guion = {}) => {
         elementos.push({tipo: 'titulo', texto: paso.cta, lectura: 'cta', desde: r2(pl.desde + 0.3), hasta: r2(pl.desde + pl.duracion)});
       }
       tramos.push({bloque: b.id, paso: iPaso, desde: r2(desdePaso), hasta: r2(finPaso), ...(paso.piezas ? {piezas: paso.piezas} : {})});
+      // Narración del paso (vida por guion, servidor/vida-guion.mjs): lo que dice en pantalla, su locución y lo que trata
+      // (`trata`: nombres de países, rutas o zonas que el paso enseña sin nombrarlos en un texto). Un país o una ruta vive
+      // solo en los pasos que lo nombran.
+      const dice = [paso.titulo, paso.subtitulo, ...(paso.rotulos ?? []).map((r) => r.texto), paso.cartela?.texto, paso.aviso?.texto,
+        paso.cierre, paso.locucion, paso.narracion, ...[paso.trata ?? []].flat()].filter((x) => typeof x === 'string' && x.trim());
+      if (dice.length) narracion.push({desde: r2(desdePaso), hasta: r2(finPaso), texto: dice.join(' · ')});
       lineas.push(`${b.nombre} ${r2(desdePaso)}–${r2(finPaso)} s · ${planosPaso.map((x) => `${x.tipo} ${x.duracion} s`).join(' → ')}` +
         `${typeof lugar === 'string' ? ` · ${lugar}` : ''}`);
     });
@@ -227,6 +238,14 @@ export const plantillaReel = (guion = {}) => {
   for (const e of elementos) if (e.lugar === undefined) delete e.lugar;
   // Revisión con las mismas reglas que el revisor (los planos, como cortes de cámara).
   const p = {duracion, camara: planos.map((x, i) => ({t: x.desde, centro: [0, 0], zoom: 4, ...(i ? {corte: true} : {})})), elementos};
+  // Lectura real con los cortes de estos planos (servidor/legibilidad.mjs): el motor apaga antes del corte un texto que
+  // acaba justo después y retrasa al corte el que entra justo antes; un texto que se quedaba corto se alarga, se adelanta
+  // o pasa al plano siguiente. Sin el cuadro (la cámara aún no está montada): se juzga sin `en`.
+  const ajuste = ajustarLectura({...p, elementos: elementos.map((e) => ({...e, en: undefined}))});
+  ajuste.elementos.forEach((x, i) => {
+    Object.assign(elementos[i], {desde: x.desde, hasta: x.hasta});
+    if (x.cruza) elementos[i].cruza = true;
+  });
   const revision = [...revisarLectura(p), ...revisarPlanosTexto(p)].map((x) => x.mensaje);
   // Tope de textos de mapa a la vez (ESPEC: máx. 4).
   for (const x of planos) {
@@ -234,7 +253,7 @@ export const plantillaReel = (guion = {}) => {
     const n = elementos.filter((e) => e.tipo === 'texto' && e.desde <= t && e.hasta > t).length;
     if (n > TOPES.textosMapa) revision.push(`Plano ${x.n} (${x.desde} s): ${n} textos de mapa a la vez; ${TOPES.textosMapa} como mucho.`);
   }
-  return {duracion, planos, elementos, tramos, fuentes: [...fuentes], guion: lineas, avisos: [...new Set(avisos)], revision};
+  return {duracion, planos, elementos, tramos, narracion, fuentes: [...fuentes], guion: lineas, avisos: [...new Set(avisos)], revision};
 };
 
 /** Descripción corta de la estructura para el chat, el conector y el editor. */

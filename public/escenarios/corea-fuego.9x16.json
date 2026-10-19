@@ -378,7 +378,7 @@
   {
    "id": "e0137",
    "desde": 1,
-   "hasta": 3,
+   "hasta": 6,
    "oculto": false,
    "tipo": "capa",
    "nombre": "Rutas marítimas",
@@ -469,8 +469,8 @@
   },
   {
    "id": "e013d",
-   "desde": 3.2,
-   "hasta": 8.1,
+   "desde": 3.05,
+   "hasta": 7.65,
    "oculto": false,
    "tipo": "cifra",
    "nombre": "de Seúl a la frontera (medido)",

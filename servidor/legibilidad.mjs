@@ -62,8 +62,9 @@ export const tiempoLegible = (e, p, ctx = null) => {
   const c = ctx ?? {tramos: tramosDePlanos(p), pls: planosDe(p.camara)};
   const cortes = c.tramos.slice(1).map((x) => x.desde);
   const [vd, vh] = vidaEnPlanos(e, cortes, dur);
-  // Fundidos como en revisarLectura (2 × 0,2 s): el texto a medio fundir ya se lee.
-  const f = FUNDIDO_LECTURA;
+  // Sin sus fundidos reales (los del elemento; 0,2 s si no lleva): como el juez de reels (scripts/juez-reel.mjs), que
+  // midió el «T-90M» y el «HIMARS» de frente-ucrania con el texto entero en pantalla.
+  const f = e.fundido ?? FUNDIDO_LECTURA;
   const t0 = vd + f, t1 = Math.min(dur, vh) - f;
   if (t1 <= t0) return {legible: 0, vida: [r2(vd), r2(vh)], plano: null};
   const mapa = (e.tipo === 'texto' || e.tipo === 'pin' || e.tipo === 'columna') && Array.isArray(e.en);
@@ -92,7 +93,8 @@ export const necesitaLeer = (q) => r2(lecturaDe(q.tipo, q.texto).min);
  * Textos que no se dejan leer: [{elemento, texto, tipo, legible, necesita, mensaje}]. Distinto de revisarLectura (que
  * mira desde/hasta): aquí cuentan los cortes de cámara y el cuadro.
  */
-export const revisarLegibilidad = (p) => {
+export const revisarLegibilidad = (p) => cortos(p).map(({e: _e, ...x}) => x);
+const cortos = (p) => {
   const ctx = {tramos: tramosDePlanos(p), pls: planosDe(p.camara)};
   const out = [];
   for (const {e, q} of legibles(p)) {
@@ -100,7 +102,7 @@ export const revisarLegibilidad = (p) => {
     const t = tiempoLegible(e, p, ctx);
     if (t.legible >= nec - 0.05) continue;
     const cita = q.texto.length > 50 ? `${q.texto.slice(0, 47)}…` : q.texto;
-    out.push({elemento: e.id ?? null, texto: q.texto, tipo: q.tipo, legible: t.legible, necesita: nec, mensaje:
+    out.push({e, elemento: e.id ?? null, texto: q.texto, tipo: q.tipo, legible: t.legible, necesita: nec, mensaje:
       `«${cita}» se lee ${t.legible} s de los ${nec} s que necesita (en pantalla ${r2(e.desde ?? 0)}–${r2(e.hasta ?? p.duracion ?? 60)} s, ` +
       `pintado ${t.vida[0]}–${t.vida[1]} s: los cortes de cámara y el cuadro le quitan el resto). Adelanta su entrada al ` +
       'inicio del plano, alárgalo hasta el siguiente corte o pásalo al plano donde se ve (ajustar_lectura lo hace solo).'});
@@ -109,45 +111,72 @@ export const revisarLegibilidad = (p) => {
 };
 
 /**
- * Corrección automática: para cada texto que no se deja leer prueba, en orden, (1) alargar hasta el siguiente corte,
- * (2) adelantar la entrada al inicio de su plano (+0,2 s), (3) las dos, (4) entrar con el plano siguiente y quedarse lo
- * que se lee, (5) el plano donde mejor se ve, entero. Se queda con la primera que basta. Devuelve {elementos, cambios}.
+ * Corrección automática: para cada texto que no se deja leer prueba, en orden, (1) alargarlo lo justo (hasta el corte
+ * siguiente o, si es un texto de pantalla, siguiendo tras el corte con «cruza»), (2) adelantar su entrada al inicio de
+ * su plano, (3) entrar con el plano siguiente, (4) los planos de alrededor, donde se vea. Se queda con la primera que
+ * basta, con la salida más corta. `aceptar(x, elementos)`: el revisor del que llama (p. ej. que revisarProyecto no dé más
+ * fallos que antes); si rechaza, se prueba la entrada siguiente. Devuelve {elementos, cambios}.
  */
-export const ajustarLectura = (p) => {
+export const ajustarLectura = (p, {aceptar = null} = {}) => {
   const dur = p.duracion ?? 60;
   const ctx = {tramos: tramosDePlanos(p), pls: planosDe(p.camara)};
-  const malos = new Set(revisarLegibilidad(p).map((x) => x.elemento));
+  const malos = new Set(cortos(p).map((x) => x.e));
   const cambios = [];
-  const elementos = (p.elementos ?? []).map((e) => {
-    if (!malos.has(e.id)) return e;
+  // Los cambios se acumulan: cada texto se ajusta viendo los ya ajustados.
+  const actuales = [...(p.elementos ?? [])];
+  const elementos = actuales.map((e, i) => {
+    if (!malos.has(e)) return e;
+    const x = ajustar(e);
+    actuales[i] = x;
+    return x;
+  });
+  return {elementos, cambios};
+  function ajustar(e) {
     const q = textoDeLectura(e, p);
     const nec = necesitaLeer(q);
-    const f = FUNDIDO_LECTURA;
     const desde = e.desde ?? 0, hasta = e.hasta ?? dur;
     const enT = (t) => ctx.tramos.find((x) => t >= x.desde - 1e-6 && t < x.hasta - 1e-6) ?? ctx.tramos.at(-1);
-    const pIn = enT(desde), pOut = enT(Math.max(desde, hasta - 1e-3));
+    const pIn = enT(desde);
     const sig = ctx.tramos.find((x) => x.plano === pIn.plano + 1);
-    const largo = (d) => r2(Math.min(dur, d + nec + 2 * f + 0.1));
-    const candidatos = [
-      {desde, hasta: r2(pOut.hasta)},
-      {desde: r2(pIn.desde + 0.2), hasta},
-      {desde: r2(pIn.desde + 0.2), hasta: r2(Math.max(hasta, pIn.hasta))},
-      ...(sig ? [{desde: r2(sig.desde), hasta: r2(Math.max(largo(sig.desde), Math.min(hasta, sig.hasta)))}] : []),
-      ...ctx.tramos.filter((x) => x.hasta > desde - 6 && x.desde < hasta + 6)
-        .map((x) => ({desde: r2(x.desde + 0.2), hasta: r2(x.hasta)})),
-    ];
-    // Sin pasar del máximo de su tipo (revisarLectura: «sobra»).
+    // Entradas posibles, en orden de preferencia: la suya (solo se alarga), el inicio de su plano, el plano siguiente y
+    // los planos de alrededor. Para cada una, la salida más corta que basta (en pasos de 0,1 s), sin pasar del máximo de
+    // su tipo (revisarLectura: «sobra») ni del final del vídeo.
     const tope = lecturaDe(q.tipo, q.texto).max;
-    for (const c0 of candidatos) {
-      const c = tope == null ? c0 : {...c0, hasta: r2(Math.min(c0.hasta, c0.desde + tope + 2 * f))};
-      if (c.hasta <= c.desde) continue;
-      const x = {...e, desde: c.desde, hasta: c.hasta};
-      if (tiempoLegible(x, p, ctx).legible >= nec - 0.05) {
-        cambios.push({id: e.id, texto: q.texto, antes: [desde, e.hasta ?? null], despues: [c.desde, c.hasta]});
-        return x;
+    const entradas = [desde, r2(pIn.desde + 0.05), ...(sig ? [r2(sig.desde + 0.05)] : []),
+      ...ctx.tramos.filter((x) => x.hasta > desde - 6 && x.desde < hasta + 6).map((x) => r2(x.desde + 0.05))];
+    // Primero con sus fundidos; si no cabe, con fundidos cortos (0,2 s): un texto largo cuyo mínimo roza el máximo de su
+    // tipo no se lee entero con fundidos de 0,6 s sin pasarse del máximo.
+    for (const fd of [...new Set([e.fundido, FUNDIDO_LECTURA])]) {
+      for (const d of [...new Set(entradas)]) {
+        const fin = Math.min(dur, tope == null ? d + 8 : d + tope + 2 * FUNDIDO_LECTURA);
+        for (let h = r2(Math.max(d + nec, d === desde ? hasta : 0)); h <= fin + 1e-6; h = r2(h + 0.1)) {
+          const x = {...e, desde: d, hasta: h, ...(fd !== e.fundido ? {fundido: fd} : {})};
+          if (tiempoLegible(x, p, ctx).legible < nec - 0.05) continue;
+          // Un texto de pantalla que ahora sigue tras el corte lo hace con la misma función (REELS-CINE §6.4.3: «cruza»).
+          const pl = enT(d);
+          if (!x.en && h > pl.hasta + 0.5 + 1e-6 && pl.hasta < dur - 1e-6) x.cruza = true;
+          // La primera salida que basta para esta entrada; si el revisor la rechaza (pisa a otro texto, cae fuera de la
+          // franja nítida, deja un plano sin estreno…), se prueba la entrada siguiente.
+          if (aceptar && !aceptar(x, actuales.map((y) => (y === e ? x : y)))) break;
+          cambios.push({id: e.id, texto: q.texto, antes: [desde, e.hasta ?? null], despues: [d, h]});
+          return x;
+        }
       }
     }
     return e;
-  });
-  return {elementos, cambios};
+  }
+};
+
+/**
+ * `aceptar` para ajustarLectura con un revisor (p. ej. revisarProyecto de servidor/mcp.mjs): vale un cambio que no trae
+ * ningún fallo nuevo. El listón sube con cada cambio aceptado.
+ */
+export const sinFallosNuevos = (revisar, p) => {
+  let antes = new Set(revisar(p));
+  return (_x, elementos) => {
+    const ahora = revisar({...p, elementos});
+    if (!ahora.every((f) => antes.has(f) || /^Lectura: «.*» se lee /.test(f))) return false;
+    antes = new Set(ahora);
+    return true;
+  };
 };

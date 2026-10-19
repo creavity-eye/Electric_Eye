@@ -497,7 +497,7 @@
   {
    "id": "e00oe",
    "desde": 0.8,
-   "hasta": 3,
+   "hasta": 6,
    "oculto": false,
    "tipo": "pais",
    "nombre": "URSS",
@@ -966,7 +966,7 @@
   {
    "id": "e00p5",
    "desde": 30.15,
-   "hasta": 32.6,
+   "hasta": 33.3,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Odesa",

@@ -208,7 +208,7 @@
    "texto": "El frente de Ucrania",
    "subtitulo": "Carros, artillería y drones en el Donbás",
    "posicion": "arriba",
-   "fundido": 0.4
+   "fundido": 0.2
   },
   {
    "id": "e010x",
@@ -630,7 +630,7 @@
   {
    "id": "e011h",
    "desde": 2.8,
-   "hasta": 7.7,
+   "hasta": 7.1,
    "oculto": false,
    "tipo": "cifra",
    "nombre": "de línea de frente (DeepStateMap, 17-10-2026)",
@@ -1115,7 +1115,7 @@
   {
    "id": "e011n",
    "desde": 30.6,
-   "hasta": 35.1,
+   "hasta": 35.5,
    "oculto": false,
    "tipo": "titulo",
    "nombre": "Título",

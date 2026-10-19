@@ -545,7 +545,7 @@
   {
    "id": "e011x",
    "desde": 6.7,
-   "hasta": 9.4,
+   "hasta": 9.8,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Leopard 2",
@@ -564,7 +564,7 @@
   {
    "id": "e011y",
    "desde": 9.4,
-   "hasta": 11.5,
+   "hasta": 12.6,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Bradley",
@@ -673,8 +673,8 @@
   },
   {
    "id": "e0123",
-   "desde": 12.2,
-   "hasta": 14.9,
+   "desde": 11.55,
+   "hasta": 13.55,
    "oculto": false,
    "tipo": "texto",
    "nombre": "HIMARS",
@@ -693,7 +693,7 @@
   {
    "id": "e0124",
    "desde": 14.9,
-   "hasta": 17,
+   "hasta": 18.1,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Bohdana",
@@ -851,7 +851,7 @@
   {
    "id": "e012b",
    "desde": 29.2,
-   "hasta": 34.1,
+   "hasta": 33.9,
    "oculto": false,
    "tipo": "cifra",
    "nombre": "ocupados al 17-10-2026",
@@ -1344,7 +1344,7 @@
    "texto": "Kilómetro a kilómetro",
    "subtitulo": "",
    "posicion": "abajo",
-   "fundido": 0.4
+   "fundido": 0.2
   }
  ],
  "narracion": [
