@@ -68,6 +68,8 @@ export const bloquesPara = (duracion = 90) => {
 /** Topes de palabras de los textos de la plantilla (REELS-CINE §4 y §7) [C]. */
 export const TOPES = {titulo: 8, cierre: 8, cta: 6, rotulosPorPaso: 3, textosMapa: 4};
 
+/** Campos del paso que valen para todos sus planos (el resto, solo para el primero: factor, foco, dirección…). */
+const COMUNES = new Set(['zoom', 'rumbo', 'inclinacion']);
 const palabras = (t) => lecturaDe('rotulo', t).palabras;
 const lugarDe = (paso) => paso?.sujeto ?? paso?.lugar ?? paso?.centro ?? null;
 
@@ -130,7 +132,7 @@ export const plantillaReel = (guion = {}) => {
         const campo = Array.isArray(lugar) && Array.isArray(lugar[0]) ? 'sujeto' : Array.isArray(lugar) && typeof lugar[0] === 'string' ? 'sujeto'
           : Array.isArray(lugar) ? 'centro' : 'lugar';
         const pl = {n: planos.length + 1, bloque: b.id, tipo, desde: r2(t), duracion: r2(r2(t + dPlano) - r2(t)), ...(lugar ? {[campo]: lugar} : {}),
-          ...(j === 0 ? extra : {})};
+          ...(j === 0 ? extra : Object.fromEntries(Object.entries(extra).filter(([k]) => COMUNES.has(k))))};
         planos.push(pl);
         planosPaso.push(pl);
         t += dPlano;

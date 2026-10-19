@@ -1354,7 +1354,11 @@ servidor.registerTool('plantilla_reel', {
   const m = montarPlanos(r.planos.map(({n: _n, bloque: _b, ...x}) => x), contextoCamara(p), {inicio: 0});
   p.camara = m.kfs.map((k) => ({id: randomUUID().slice(0, 8), ...k})).sort((a, b) => a.t - b.t);
   p.duracion = r.duracion;
-  const hecho = await anadir(p, r.elementos);
+  // La fecha de la esquina no pasa por completar: se añade tal cual (como la de epoca).
+  p.elementos = p.elementos.filter((e) => e.tipo !== 'fecha' || !r.elementos.some((x) => x.tipo === 'fecha'));
+  p.elementos.push(...r.elementos.filter((e) => e.tipo === 'fecha').map((e) => ({id: randomUUID().slice(0, 8), nombre: 'Fecha',
+    fundido: 0.4, oculto: false, ...e})));
+  const hecho = await anadir(p, r.elementos.filter((e) => e.tipo !== 'fecha'));
   return texto({guion: r.guion, keyframes: p.camara.length, textos: hecho.nuevos.length, ...(m.notas.length ? {notas: m.notas} : {}),
     ...([...r.avisos, ...hecho.avisos].length ? {avisos: [...r.avisos, ...hecho.avisos]} : {}),
     ...(r.revision.length ? {revision: r.revision} : {})});
