@@ -36,6 +36,7 @@ const tierra = () => ['tanque', ...catalogo3d().filter((p) => p.tipo === 'blinda
   return {clave, ...info, animables: r ? {ejes: r.ejes.length, inst: r.inst.length, orugas: r.orugas.length} : null};
 });
 
+const marcas: THREE.Object3D[] = [];
 let actual: {clave: string; g: THREE.Group; r: Rodaje | null; c: THREE.Vector3; rad: number} | null = null;
 (window as unknown as Record<string, unknown>).foto = (clave: string, recorrido: number, az = 90, el = 6, dist = 2.4) => {
   if (actual?.clave !== clave) {
@@ -48,6 +49,28 @@ let actual: {clave: string; g: THREE.Group; r: Rodaje | null; c: THREE.Vector3; 
   }
   const a = actual!;
   if (a.r) rodar(a.r, recorrido);
+  // Marca roja en cada rueda agrupada, sacada de la matriz con que se PINTA cada copia (sin la de la malla en su eje):
+  // si la copia gira, la marca da la vuelta con ella.
+  for (const m of marcas) m.removeFromParent();
+  marcas.length = 0;
+  if (a.r) for (const e of a.r.ejesInst) {
+    for (let i = 0; i < e.pre.length; i++) {
+      const mi = new THREE.Matrix4();
+      e.im.getMatrixAt(i, mi);
+      mi.multiply(e.post[i].clone().invert());
+      const rl = (e.im.userData.ejesInst as {r: number[]}).r[i];
+      if (!e.im.geometry.boundingBox) e.im.geometry.computeBoundingBox();
+      const b = e.im.geometry.boundingBox!.clone().applyMatrix4(e.post[i]);
+      // Un radio rojo (del buje a la llanta) que asoma por las dos caras del eje.
+      const ancho = (b.max.x - b.min.x) * 1.08;
+      const marca = new THREE.Mesh(new THREE.BoxGeometry(ancho, rl * 0.16, rl * 0.75), new THREE.MeshBasicMaterial({color: '#FF0030'}));
+      marca.position.set((b.max.x + b.min.x) / 2, 0, rl * 0.4);
+      marca.applyMatrix4(mi);
+      e.im.parent!.add(marca);
+      marcas.push(marca);
+    }
+  }
+  a.g.updateMatrixWorld(true);
   const e = (el * Math.PI) / 180, z = (az * Math.PI) / 180, d = dist * a.rad;
   cam.position.set(a.c.x + Math.sin(z) * Math.cos(e) * d, a.c.y - Math.cos(z) * Math.cos(e) * d, a.c.z + Math.sin(e) * d);
   cam.lookAt(a.c.x, a.c.y, a.c.z * 0.55);
