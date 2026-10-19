@@ -202,7 +202,7 @@
   {
    "id": "e00r7",
    "desde": 0.4,
-   "hasta": 4.6,
+   "hasta": 5,
    "oculto": false,
    "tipo": "titulo",
    "nombre": "Título",
@@ -303,7 +303,7 @@
   {
    "id": "e00rh",
    "desde": 1.6,
-   "hasta": 28,
+   "hasta": 6,
    "oculto": false,
    "tipo": "pais",
    "nombre": "URSS",
@@ -1111,6 +1111,38 @@
    "subtitulo": "La URSS se disuelve",
    "posicion": "abajo",
    "fundido": 0.4
+  }
+ ],
+ "narracion": [
+  {
+   "desde": 0,
+   "hasta": 6,
+   "texto": "Europa partida en dos bloques en 1989. Mil novecientos ochenta y nueve. Europa sigue partida en dos bloques, como desde 1945."
+  },
+  {
+   "desde": 6,
+   "hasta": 11,
+   "texto": "9 de noviembre de 1989: cae el Muro de Berlín. El 9 de noviembre cae el Muro de Berlín."
+  },
+  {
+   "desde": 11,
+   "hasta": 17,
+   "texto": "3 de octubre de 1990: Alemania se reunifica, dentro de la OTAN. Once meses después, Alemania se reunifica. Y lo hace dentro de la OTAN."
+  },
+  {
+   "desde": 17,
+   "hasta": 23,
+   "texto": "1 de julio de 1991: se disuelve el Pacto de Varsovia. En julio de 1991 se disuelve el Pacto de Varsovia: el bloque del Este deja de existir como alianza."
+  },
+  {
+   "desde": 23,
+   "hasta": 28,
+   "texto": "Agosto de 1991: el golpe fallido en Moscú. En agosto, un golpe de Estado en Moscú fracasa en tres días."
+  },
+  {
+   "desde": 28,
+   "hasta": 35,
+   "texto": "26 de diciembre de 1991: la URSS se disuelve; termina la Guerra Fría. Y el 26 de diciembre, la Unión Soviética deja de existir. La Guerra Fría ha terminado."
   }
  ]
 }

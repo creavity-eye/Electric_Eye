@@ -208,7 +208,7 @@
     17.80307,
     51.99922
    ],
-   "zoom": 3.28,
+   "zoom": 3.73,
    "rumbo": 10,
    "inclinacion": 55,
    "curva": "suave",
@@ -223,7 +223,7 @@
     19.76164,
     51.78609
    ],
-   "zoom": 3.28,
+   "zoom": 3.73,
    "rumbo": 10,
    "inclinacion": 55,
    "curva": "suave",
@@ -318,8 +318,8 @@
   {
    "t": 29,
    "centro": [
-    13.40244,
-    52.51878
+    22,
+    48
    ],
    "zoom": 3.6,
    "rumbo": 17.75,
@@ -333,8 +333,8 @@
   {
    "t": 31.99,
    "centro": [
-    13.40244,
-    52.51878
+    22,
+    48
    ],
    "zoom": 3.779,
    "rumbo": 17.75,
@@ -346,8 +346,8 @@
   {
    "t": 32,
    "centro": [
-    13.40244,
-    52.51878
+    22,
+    48
    ],
    "zoom": 3.78,
    "rumbo": -2.25,
@@ -362,8 +362,8 @@
   {
    "t": 34.99,
    "centro": [
-    13.40244,
-    52.51878
+    22,
+    48
    ],
    "zoom": 3.959,
    "rumbo": -2.25,
@@ -379,7 +379,7 @@
     49.97887
    ],
    "zoom": 3.5,
-   "rumbo": 13,
+   "rumbo": -7,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -394,7 +394,7 @@
     49.97887
    ],
    "zoom": 3.261,
-   "rumbo": 13,
+   "rumbo": -7,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -407,7 +407,7 @@
     49.97887
    ],
    "zoom": 3.26,
-   "rumbo": 33,
+   "rumbo": 13,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -423,7 +423,7 @@
     49.97887
    ],
    "zoom": 3.02,
-   "rumbo": 33,
+   "rumbo": 13,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -1415,7 +1415,7 @@
   {
    "id": "e00ev",
    "desde": 14.2,
-   "hasta": null,
+   "hasta": 18,
    "oculto": false,
    "tipo": "zona",
    "nombre": "Zona",
@@ -1520,8 +1520,8 @@
   },
   {
    "id": "e00f0",
-   "desde": 21.8,
-   "hasta": 24,
+   "desde": 21.25,
+   "hasta": 23.25,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Oder-Neisse",
@@ -1539,8 +1539,8 @@
   },
   {
    "id": "e00f1",
-   "desde": 21.95,
-   "hasta": 24,
+   "desde": 21.25,
+   "hasta": 23.25,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Línea Curzon",
@@ -1726,7 +1726,7 @@
   {
    "id": "e00fb",
    "desde": 30.4,
-   "hasta": null,
+   "hasta": 32,
    "oculto": false,
    "tipo": "pais",
    "nombre": "Yugoslavia",
@@ -1784,6 +1784,43 @@
    "cursiva": true,
    "espaciado": 0.2,
    "fundido": 0.4
+  }
+ ],
+ "narracion": [
+  {
+   "desde": 0,
+   "hasta": 6,
+   "texto": "Europa en mayo de 1945. Mayo de 1945. Alemania se rinde."
+  },
+  {
+   "desde": 6,
+   "hasta": 12,
+   "texto": "El Elba: soviéticos y estadounidenses se encuentran en Torgau. El 25 de abril, soldados soviéticos y estadounidenses se dan la mano en el Elba."
+  },
+  {
+   "desde": 12,
+   "hasta": 18,
+   "texto": "Alemania ocupada en cuatro zonas; Berlín, en cuatro sectores. Alemania queda dividida en cuatro zonas de ocupación. Berlín, también."
+  },
+  {
+   "desde": 18,
+   "hasta": 24,
+   "texto": "Polonia se desplaza al oeste: de las fronteras de 1938 a las de 1945. Polonia se desplaza hacia el oeste: pierde el este y gana el antiguo este de Alemania."
+  },
+  {
+   "desde": 24,
+   "hasta": 29,
+   "texto": "Yalta (febrero) y Potsdam (julio): las conferencias que trazaron el reparto. El reparto se había pactado en Yalta, en Crimea, en febrero."
+  },
+  {
+   "desde": 29,
+   "hasta": 35,
+   "texto": "La esfera soviética en Europa del Este. El Ejército Rojo se queda en media Europa."
+  },
+  {
+   "desde": 35,
+   "hasta": 42,
+   "texto": "El telón de acero (Churchill, 1946). Un año después, Churchill le pone nombre: un telón de acero, de Stettin a Trieste."
   }
  ]
 }

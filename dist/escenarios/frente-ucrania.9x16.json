@@ -437,7 +437,7 @@
   {
    "id": "e011s",
    "desde": 1.6,
-   "hasta": null,
+   "hasta": 11.5,
    "oculto": false,
    "tipo": "pais",
    "nombre": "Rusia",
@@ -547,8 +547,8 @@
   },
   {
    "id": "e011x",
-   "desde": 6.7,
-   "hasta": 9.4,
+   "desde": 6.05,
+   "hasta": 8.05,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Leopard 2",
@@ -566,8 +566,8 @@
   },
   {
    "id": "e011y",
-   "desde": 9.4,
-   "hasta": 11.5,
+   "desde": 8.8,
+   "hasta": 10.8,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Bradley",
@@ -679,8 +679,8 @@
   },
   {
    "id": "e0123",
-   "desde": 12.2,
-   "hasta": 14.9,
+   "desde": 11.55,
+   "hasta": 13.55,
    "oculto": false,
    "tipo": "texto",
    "nombre": "HIMARS",
@@ -698,8 +698,8 @@
   },
   {
    "id": "e0124",
-   "desde": 14.9,
-   "hasta": 17,
+   "desde": 14.3,
+   "hasta": 16.3,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Bohdana",
@@ -860,7 +860,7 @@
   {
    "id": "e012b",
    "desde": 29.2,
-   "hasta": 33,
+   "hasta": 33.9,
    "oculto": false,
    "tipo": "cifra",
    "nombre": "ocupados al 17-10-2026",
@@ -872,7 +872,8 @@
    "posicion": "centro",
    "crece": 1.5,
    "color": "#DD2736",
-   "fundido": 0.4
+   "fundido": 0.4,
+   "cruza": true
   },
   {
    "id": "e012c",
@@ -1370,7 +1371,39 @@
    "texto": "Kilómetro a kilómetro",
    "subtitulo": "",
    "posicion": "abajo",
-   "fundido": 0.4
+   "fundido": 0.2
+  }
+ ],
+ "narracion": [
+  {
+   "desde": 0,
+   "hasta": 6,
+   "texto": "Ucrania, Rusia y la línea del frente. A mediados de octubre de 2026 la guerra se decide en el este, a lo largo de unos mil trescientos kilómetros de frente."
+  },
+  {
+   "desde": 6,
+   "hasta": 11.5,
+   "texto": "Carros: Leopard 2 y Bradley frente a T-90M. Del lado ucraniano, carros Leopard y vehículos Bradley. Del ruso, los T-90M."
+  },
+  {
+   "desde": 11.5,
+   "hasta": 17,
+   "texto": "Artillería: HIMARS y Bohdana frente a TOS-1A. Detrás de los carros, la artillería: HIMARS y Bohdana contra los lanzacohetes termobáricos TOS-1A."
+  },
+  {
+   "desde": 17,
+   "hasta": 22.5,
+   "texto": "Iskander y drones Lancet. Y de largo alcance, los misiles Iskander y los drones Lancet que persiguen a la artillería."
+  },
+  {
+   "desde": 22.5,
+   "hasta": 28.5,
+   "texto": "La línea de frente, kilómetro a kilómetro. Una línea que se mueve por kilómetros, no por provincias."
+  },
+  {
+   "desde": 28.5,
+   "hasta": 34.5,
+   "texto": "Cierre. Cada pieza de esta guerra se ve en el mapa; ninguna decide sola dónde queda el frente."
   }
  ]
 }

@@ -198,7 +198,7 @@
   {
    "id": "e0000",
    "desde": 0.4,
-   "hasta": 4.9,
+   "hasta": 5.3,
    "oculto": false,
    "tipo": "titulo",
    "nombre": "Título",
@@ -229,7 +229,7 @@
   {
    "id": "e0003",
    "desde": 0.9,
-   "hasta": 30.4,
+   "hasta": 6,
    "oculto": false,
    "tipo": "capa",
    "nombre": "Rutas marítimas",
@@ -733,7 +733,7 @@
   {
    "id": "e0010",
    "desde": 7.8,
-   "hasta": null,
+   "hasta": 12,
    "oculto": false,
    "tipo": "pais",
    "nombre": "Rusia",
@@ -788,7 +788,7 @@
   {
    "id": "e0013",
    "desde": 12.4,
-   "hasta": null,
+   "hasta": 18,
    "oculto": false,
    "tipo": "pais",
    "nombre": "Irán",
@@ -803,7 +803,7 @@
   {
    "id": "e0014",
    "desde": 12.8,
-   "hasta": null,
+   "hasta": 18,
    "oculto": false,
    "tipo": "zona",
    "nombre": "Zona",
@@ -821,7 +821,7 @@
   {
    "id": "e0015",
    "desde": 13.4,
-   "hasta": null,
+   "hasta": 18,
    "oculto": false,
    "tipo": "zona",
    "nombre": "Zona",
@@ -839,7 +839,7 @@
   {
    "id": "e0016",
    "desde": 14,
-   "hasta": null,
+   "hasta": 18,
    "oculto": false,
    "tipo": "zona",
    "nombre": "Zona",
@@ -1004,7 +1004,7 @@
   {
    "id": "e001g",
    "desde": 20.2,
-   "hasta": null,
+   "hasta": 24,
    "oculto": false,
    "tipo": "zona",
    "nombre": "Zona",
@@ -1022,7 +1022,7 @@
   {
    "id": "e001h",
    "desde": 20.8,
-   "hasta": null,
+   "hasta": 24,
    "oculto": false,
    "tipo": "zona",
    "nombre": "Zona",
@@ -1142,6 +1142,38 @@
    "subtitulo": "Suez · Bab el-Mandeb · Ormuz · Malaca · Panamá",
    "posicion": "abajo",
    "fundido": 0.4
+  }
+ ],
+ "narracion": [
+  {
+   "desde": 0,
+   "hasta": 6,
+   "texto": "Planeta: entran las rutas marítimas principales. Más del ochenta por ciento del comercio mundial, en volumen, viaja por mar…"
+  },
+  {
+   "desde": 6,
+   "hasta": 12,
+   "texto": "Europa: la OTAN (32) frente a Rusia; la guerra de Ucrania. En Europa, una alianza de treinta y dos países frente a una Rusia en guerra."
+  },
+  {
+   "desde": 12,
+   "hasta": 18,
+   "texto": "Oriente Medio: Suez, Bab el-Mandeb y Ormuz. Tres estrechos en una sola región: Suez, Bab el-Mandeb y Ormuz."
+  },
+  {
+   "desde": 18,
+   "hasta": 24,
+   "texto": "Asia-Pacífico: China, Taiwán y Malaca. En Asia, el estrecho de Taiwán y el de Malaca concentran la rivalidad entre Pekín y Washington."
+  },
+  {
+   "desde": 24,
+   "hasta": 29,
+   "texto": "Américas: el canal de Panamá. Y en América, un canal por el que pasan los barcos entre dos océanos."
+  },
+  {
+   "desde": 29,
+   "hasta": 36,
+   "texto": "Dónde vive la gente: densidad de población y las dianas. Cinco pasos estrechos entre los lugares donde vive casi toda la humanidad."
   }
  ]
 }

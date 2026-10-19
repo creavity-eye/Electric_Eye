@@ -745,8 +745,8 @@
   },
   {
    "id": "e008j",
-   "desde": 13.2,
-   "hasta": 15.4,
+   "desde": 6.05,
+   "hasta": 8.05,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Okinawa",
@@ -1148,6 +1148,43 @@
    "prefijo": "$",
    "sufijo": " mil M",
    "fuente": "SIPRI, abril de 2025"
+  }
+ ],
+ "narracion": [
+  {
+   "desde": 0,
+   "hasta": 6,
+   "texto": "China y su fachada marítima. Toda la costa china mira a un mar cerrado por islas."
+  },
+  {
+   "desde": 6,
+   "hasta": 12,
+   "texto": "La primera cadena de islas: Japón, Taiwán, Filipinas. Japón, Taiwán y Filipinas forman la primera cadena de islas."
+  },
+  {
+   "desde": 12,
+   "hasta": 18,
+   "texto": "Las bases de EE. UU. que la sostienen y la VII Flota. Y detrás, las bases de Estados Unidos: Japón, Corea, Okinawa, Guam. Y la Séptima Flota."
+  },
+  {
+   "desde": 18,
+   "hasta": 24,
+   "texto": "Mar de China Meridional: las islas artificiales de las Spratly. En el mar de China Meridional, Pekín construyó islas con pistas y puertos."
+  },
+  {
+   "desde": 24,
+   "hasta": 30,
+   "texto": "Malaca: el «dilema de Malaca». Y gran parte de su petróleo importado entra por un solo estrecho: Malaca."
+  },
+  {
+   "desde": 30,
+   "hasta": 35,
+   "texto": "Yibuti: la primera base exterior de China, junto a la de EE. UU. En Yibuti, la primera base militar de China en el extranjero, a pocos kilómetros de la estadounidense."
+  },
+  {
+   "desde": 35,
+   "hasta": 42,
+   "texto": "Cierre: gasto militar comparado (SIPRI). Estados Unidos aún gasta tres veces más. Pero China lo concentra en una sola región."
   }
  ]
 }

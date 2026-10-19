@@ -198,7 +198,7 @@
   {
    "id": "e013x",
    "desde": 1,
-   "hasta": null,
+   "hasta": 6,
    "oculto": false,
    "tipo": "capa",
    "nombre": "Rutas marítimas",
@@ -228,7 +228,7 @@
   {
    "id": "e013y",
    "desde": 0.4,
-   "hasta": 4.9,
+   "hasta": 5.3,
    "oculto": false,
    "tipo": "titulo",
    "nombre": "Título",
@@ -288,8 +288,8 @@
   },
   {
    "id": "e0143",
-   "desde": 2.2,
-   "hasta": null,
+   "desde": 22.5,
+   "hasta": 28.5,
    "oculto": false,
    "tipo": "pais",
    "nombre": "Vietnam",
@@ -443,8 +443,8 @@
   },
   {
    "id": "e014b",
-   "desde": 13,
-   "hasta": 17.2,
+   "desde": 11.55,
+   "hasta": 16.15,
    "oculto": false,
    "tipo": "cifra",
    "nombre": "de Segundo Thomas a Filipinas (medido, Natural Earth)",
@@ -672,7 +672,7 @@
   {
    "id": "e014m",
    "desde": 30.4,
-   "hasta": 34.6,
+   "hasta": 35,
    "oculto": false,
    "tipo": "titulo",
    "nombre": "Título",
@@ -680,6 +680,38 @@
    "subtitulo": "China no lo reconoce",
    "posicion": "abajo",
    "fundido": 0.4
+  }
+ ],
+ "narracion": [
+  {
+   "desde": 0,
+   "hasta": 6,
+   "texto": "El mar y sus tres vecinos principales. Un mar rodeado de países que reclaman sus arrecifes."
+  },
+  {
+   "desde": 6,
+   "hasta": 11.5,
+   "texto": "China: bases en arrecifes y destructores. China convirtió arrecifes como Fiery Cross, Subi y Mischief en bases con pista, a mil kilómetros de su costa."
+  },
+  {
+   "desde": 11.5,
+   "hasta": 17,
+   "texto": "Segundo Thomas (Ayungin): a 200 km de Filipinas. Segundo Thomas, a unos doscientos kilómetros de Palawan, donde Filipinas mantiene un buque varado desde 1999."
+  },
+  {
+   "desde": 17,
+   "hasta": 22.5,
+   "texto": "Filipinas: Scarborough, cazas FA-50 y misiles BrahMos. Filipinas responde con cazas FA-50 y misiles BrahMos, y vigila Scarborough, a 230 kilómetros de su costa."
+  },
+  {
+   "desde": 22.5,
+   "hasta": 28.5,
+   "texto": "Vietnam y EE. UU.: la fragata Gepard y el destructor. Vietnam patrulla sus aguas con fragatas Gepard, y Estados Unidos navega por el mar para defender la libertad de navegación."
+  },
+  {
+   "desde": 28.5,
+   "hasta": 34.5,
+   "texto": "Cierre: el laudo de 2016. En 2016 un tribunal de La Haya dio la razón a Filipinas; China no lo reconoce."
   }
  ]
 }

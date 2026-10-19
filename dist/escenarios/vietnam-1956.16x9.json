@@ -231,7 +231,7 @@
   {
    "id": "e00l7",
    "desde": 0.4,
-   "hasta": 4,
+   "hasta": 4.3,
    "oculto": false,
    "tipo": "titulo",
    "nombre": "Título",
@@ -491,7 +491,7 @@
   {
    "id": "e00lr",
    "desde": 12.4,
-   "hasta": null,
+   "hasta": 18,
    "oculto": false,
    "tipo": "pais",
    "nombre": "Laos",
@@ -905,6 +905,43 @@
    "subtitulo": "Sin elecciones: la línea se queda",
    "posicion": "abajo",
    "fundido": 0.4
+  }
+ ],
+ "narracion": [
+  {
+   "desde": 0,
+   "hasta": 6,
+   "texto": "Indochina francesa en 1954. Indochina, 1954. Francia pierde su imperio en Asia."
+  },
+  {
+   "desde": 6,
+   "hasta": 12,
+   "texto": "Dien Bien Phu, mayo de 1954. En Dien Bien Phu, el Viet Minh derrota al ejército francés."
+  },
+  {
+   "desde": 12,
+   "hasta": 18,
+   "texto": "Ginebra, julio de 1954: dos zonas a ambos lados del paralelo 17. Los acuerdos de Ginebra parten el país en dos zonas. Provisionalmente: las elecciones serían en julio de 1956."
+  },
+  {
+   "desde": 18,
+   "hasta": 25,
+   "texto": "El éxodo al sur, 1954–1955. Durante trescientos días, cientos de miles de personas cruzan la línea, la mayoría hacia el sur."
+  },
+  {
+   "desde": 25,
+   "hasta": 31,
+   "texto": "Saigón: Diem proclama la República de Vietnam y rechaza las elecciones. En Saigón, Ngo Dinh Diem proclama la República y se niega a votar."
+  },
+  {
+   "desde": 31,
+   "hasta": 37,
+   "texto": "Quién respalda a quién. China y la URSS respaldan al norte. Estados Unidos, al sur."
+  },
+  {
+   "desde": 37,
+   "hasta": 44,
+   "texto": "Julio de 1956: no hay elecciones; la línea se queda. Julio de 1956 pasa sin elecciones. La línea provisional dura unos veinte años."
   }
  ]
 }
