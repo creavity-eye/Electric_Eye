@@ -50,12 +50,12 @@ cámara y tiempos (sin hoja de antes de ese reel).
 
 | Reel | Antes L/R/C/M/Z/3D → global | Después L/R/C/M/Z/3D → global | Evidencia después |
 |---|---|---|---|
-| Frente de Ucrania | 7/9/9/9/**4**/9 → ≤ 6 (bloqueo: título sobre cifra) | 9/9/9/9/9/9 → 9,0 | medido antes y después; HIMARS, Leopard 2 y TOS-1A junto a su ficha y enteros (docs/img/juez-frente-ucrania-*.jpg) |
+| Frente de Ucrania | 7/9/9/9/**4**/9 → ≤ 6 (bloqueo: título sobre cifra) | **7**/9/9/9/9/9 → 8,6 (pendiente: Bohdana) | medido antes y después; HIMARS, Leopard 2 y TOS-1A junto a su ficha y enteros (docs/img/juez-frente-ucrania-*.jpg) |
 | Irán | 7/9/9/9/9/9 → 8,6 | 9/9/9/9/9/9 → 9,0 | medido; Hutíes y Milicias ya no se funden en el corte (docs/img/juez-iran-*.jpg) |
 | China contra EE. UU. | 9/9/7/9/9/9 → 8,6 | 9/9/9/9/9/9 → 9,0 | medido; 3 → 4 tipos de plano |
 | El mundo en 2026 | 7/9/7/9/9/9 → 8,2 | 9/9/9/9/9/9 → 9,0 | medido; Malaca dentro del cuadro, 0 rótulos con fallo |
 | URSS contra EE. UU. | 9/9/7/9/9/9 → 8,6 | 9/9/9/9/9/9 → 9,0 | medido; 3 → 4 tipos |
-| Taiwán | — /9/9/9/9/9 | 9/9/9/9/9/9 → 9,0 | medido; «Maniobras» no salía nunca (0/4 s) → en mar libre (docs/img/juez-taiwan-maniobras-despues.jpg) |
+| Taiwán | — /9/9/9/9/9 | **7**/9/9/9/9/9 → 8,6 (pendiente) | medido; «Maniobras» no salía nunca (0/4 s) → en mar libre (docs/img/juez-taiwan-maniobras-despues.jpg) |
 | Bloqueo de Taiwán | — /9/9/9/9/9 | 9/9/9/9/9/9 → 9,0 | medido; «Sky Bow III» no salía nunca → bajo el 2.º lanzador, con su lectura (docs/img/juez-bloqueo-taiwan-skybow-despues.jpg) |
 | Guerra Fría 1945 | — /9/7/9/9/9 | 9/9/9/9/9/9 → 9,0 | medido; Torgau a 125 px → bajo las hileras (docs/img/juez-guerra-fria-1945-torgau-despues.jpg); 3 → 4 tipos |
 | Ucrania 2026 | — /9/9/9/9/9 | 9/9/9/9/9/9 → 9,0 | medido; Novorosíisk (fuera del cuadro, 0/3 s) solo en 16:9; Kajovka bajo su diana |
@@ -79,6 +79,14 @@ ser el de main, para el que estaban afinados los rótulos; la versión final est
 fotogramas clave de docs/img/juez-*-despues.jpg rehechos sobre la versión final. Las cuatro hojas de después que faltan
 (Vietnam, Segunda Guerra Mundial, Corea, Mar de China) se cortaron cuando el navegador de render se cayó por memoria
 («Target crashed») con la verificación en paralelo: su nota es provisional.
+
+**Pendiente comprobado en la versión final (10:50 UTC, sin tiempo para cerrarlo antes de la entrega de las 11:15):** al
+volver al giro de ±20°, dos rótulos que había recolocado para la versión por escala vuelven a perder sitio en el render:
+«Maniobras» en Taiwán (descartado a t = 20,5 s; el sitio original [121,78, 22,56] también se descarta) y «Bohdana» en
+Frente de Ucrania (descartado a t = 15,5 s, visto a 13,8 s solo HIMARS y TOS-1A; TOS-1A queda a 199 px de su punto a
+15,5 s). Probé las dos posiciones de main: la revisión de la galería vuelve a avisar de Bohdana/TOS-1A. Por eso Taiwán y
+Frente de Ucrania quedan con L = 7 (rótulo que no se ve) y global 8,6: NO aprobados. Corrección propuesta: «Maniobras»
+como subtítulo de pantalla (no rótulo de mapa) y «Bohdana» a la izquierda de su ficha, después de que salga HIMARS.
 
 Criterios de nota usados:
 - **Antes**: C = 7 en los 9 reels con solo 3 tipos de plano (§10.3: «menos de 4 tipos»);
