@@ -880,19 +880,13 @@
    "desde": 18.4,
    "hasta": 22.8,
    "oculto": false,
-   "tipo": "texto",
-   "nombre": "Maniobras",
-   "en": [
-    120.3,
-    21.75
-   ],
-   "texto": "Maniobras",
-   "tamano": 11,
-   "color": "#3E362F",
-   "mayusculas": true,
-   "cursiva": true,
-   "espaciado": 0.2,
-   "fundido": 0.4
+   "tipo": "titulo",
+   "nombre": "Título",
+   "texto": "Maniobras del EPL (esquema)",
+   "subtitulo": "",
+   "posicion": "arriba",
+   "fundido": 0.4,
+   "cruza": true
   },
   {
    "id": "e00cr",
