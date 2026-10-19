@@ -65,8 +65,8 @@
     114.8,
     12.4
    ],
-   "zoom": 3.959,
-   "rumbo": -12.25,
+   "zoom": 4.48,
+   "rumbo": 7.75,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -81,8 +81,8 @@
     114.8,
     12.4
    ],
-   "zoom": 4.138,
-   "rumbo": -12.25,
+   "zoom": 4.659,
+   "rumbo": 7.75,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -119,11 +119,11 @@
   {
    "t": 8.5,
    "centro": [
-    114.8182,
-    10.17104
+    114.81527,
+    10.15628
    ],
-   "zoom": 4.629,
-   "rumbo": 17.94,
+   "zoom": 5,
+   "rumbo": -2.06,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -134,11 +134,11 @@
   {
    "t": 11.49,
    "centro": [
-    114.8182,
-    10.17104
+    114.81527,
+    10.15628
    ],
-   "zoom": 4.808,
-   "rumbo": 17.94,
+   "zoom": 5.179,
+   "rumbo": -2.06,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -178,8 +178,8 @@
     115.47242,
     10.03636
    ],
-   "zoom": 6,
-   "rumbo": -9.5,
+   "zoom": 6.5,
+   "rumbo": 10.5,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -194,8 +194,8 @@
     115.47242,
     10.03636
    ],
-   "zoom": 6,
-   "rumbo": -4.02,
+   "zoom": 6.5,
+   "rumbo": 15.98,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -235,8 +235,8 @@
     120.2021,
     15.31656
    ],
-   "zoom": 4.794,
-   "rumbo": 12.94,
+   "zoom": 5.315,
+   "rumbo": -7.06,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -251,8 +251,8 @@
     120.2021,
     15.31656
    ],
-   "zoom": 4.958,
-   "rumbo": 12.94,
+   "zoom": 5.479,
+   "rumbo": -7.06,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -292,8 +292,8 @@
     110.75644,
     12.22838
    ],
-   "zoom": 4.53,
-   "rumbo": -15,
+   "zoom": 5.03,
+   "rumbo": 5,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -308,8 +308,8 @@
     110.49751,
     11.53223
    ],
-   "zoom": 4.53,
-   "rumbo": -15,
+   "zoom": 5.03,
+   "rumbo": 5,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -349,8 +349,8 @@
     114.99269,
     10.47476
    ],
-   "zoom": 3.635,
-   "rumbo": 7.81,
+   "zoom": 4.135,
+   "rumbo": -12.19,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -365,8 +365,8 @@
     114.99269,
     10.47476
    ],
-   "zoom": 3.41,
-   "rumbo": 7.81,
+   "zoom": 3.91,
+   "rumbo": -12.19,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -469,7 +469,7 @@
   },
   {
    "id": "e014p",
-   "desde": 6.6,
+   "desde": 6.45,
    "hasta": 8.6,
    "oculto": false,
    "tipo": "texto",
@@ -541,8 +541,8 @@
   },
   {
    "id": "e014t",
-   "desde": 10.3,
-   "hasta": 13.85,
+   "desde": 9.45,
+   "hasta": 11.9,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Mischief",

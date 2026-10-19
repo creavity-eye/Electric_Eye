@@ -464,6 +464,13 @@ for (const esc of ESCENARIOS) {
           const [d0, h0] = vidaR(e);
           if (h0 - d0 >= necesita - 1e-6) break;
           const f = e.fundido ?? 0.4;
+          // Primero, adelantar la entrada dentro de su plano (no cambia con quién coincide al final: HIMARS y Bohdana
+          // siguen uno tras otro); si no cabe, alargar hasta el corte siguiente.
+          const previo = [...cortesR].reverse().find((c) => c <= e.desde + 1e-6) ?? 0;
+          if (h0 - previo >= necesita + 0.05) {
+            e.desde = +Math.max(previo + 0.05, h0 - necesita - 0.05).toFixed(2);
+            continue;
+          }
           const sig = cortesR.find((c) => c > h0 + f + 0.05 && c - d0 >= necesita);
           if (sig == null || sig - f - e.desde > necesita + 2.5) break;
           e.hasta = +(sig - f).toFixed(2);

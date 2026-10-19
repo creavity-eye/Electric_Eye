@@ -66,8 +66,8 @@
     31,
     48.6
    ],
-   "zoom": 3.759,
-   "rumbo": -10.25,
+   "zoom": 4.28,
+   "rumbo": 9.75,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -82,8 +82,8 @@
     31,
     48.6
    ],
-   "zoom": 3.938,
-   "rumbo": -10.25,
+   "zoom": 4.459,
+   "rumbo": 9.75,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -123,8 +123,8 @@
     25.84059,
     49.04323
    ],
-   "zoom": 4.73,
-   "rumbo": 15,
+   "zoom": 5.23,
+   "rumbo": -5,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -139,8 +139,8 @@
     26.17012,
     48.66769
    ],
-   "zoom": 4.73,
-   "rumbo": 15,
+   "zoom": 5.23,
+   "rumbo": -5,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -180,8 +180,8 @@
     22.74698,
     48.14879
    ],
-   "zoom": 5.829,
-   "rumbo": -16.87,
+   "zoom": 6.35,
+   "rumbo": 3.13,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -196,8 +196,8 @@
     22.74698,
     48.14879
    ],
-   "zoom": 5.829,
-   "rumbo": -4.87,
+   "zoom": 6.35,
+   "rumbo": 15.13,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -237,8 +237,8 @@
     23.43534,
     50.08961
    ],
-   "zoom": 5.159,
-   "rumbo": 17.75,
+   "zoom": 5.68,
+   "rumbo": -2.25,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -253,8 +253,8 @@
     23.43534,
     50.08961
    ],
-   "zoom": 5.338,
-   "rumbo": 17.75,
+   "zoom": 5.859,
+   "rumbo": -2.25,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -294,8 +294,8 @@
     34.10772,
     44.82697
    ],
-   "zoom": 5.45,
-   "rumbo": -12,
+   "zoom": 5.95,
+   "rumbo": 8,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -310,8 +310,8 @@
     34.05797,
     44.72743
    ],
-   "zoom": 5.45,
-   "rumbo": -12,
+   "zoom": 5.95,
+   "rumbo": 8,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -348,11 +348,11 @@
   {
    "t": 32.2,
    "centro": [
-    33.60051,
-    44.24831
+    33.60185,
+    44.24382
    ],
-   "zoom": 3.471,
-   "rumbo": 7.75,
+   "zoom": 3.292,
+   "rumbo": -12.25,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -363,11 +363,11 @@
   {
    "t": 34.99,
    "centro": [
-    33.60051,
-    44.24831
+    33.60185,
+    44.24382
    ],
-   "zoom": 3.638,
-   "rumbo": 7.75,
+   "zoom": 3.459,
+   "rumbo": -12.25,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -379,8 +379,8 @@
     31,
     49
    ],
-   "zoom": 3.118,
-   "rumbo": -7,
+   "zoom": 3.7,
+   "rumbo": 13,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -394,8 +394,8 @@
     31,
     49
    ],
-   "zoom": 2.879,
-   "rumbo": -7,
+   "zoom": 3.461,
+   "rumbo": 13,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -407,8 +407,8 @@
     31,
     49
    ],
-   "zoom": 2.359,
-   "rumbo": -7,
+   "zoom": 3.46,
+   "rumbo": 33,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -423,8 +423,8 @@
     31,
     49
    ],
-   "zoom": 2.119,
-   "rumbo": -7,
+   "zoom": 3.22,
+   "rumbo": 33,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -964,8 +964,8 @@
   },
   {
    "id": "e00p5",
-   "desde": 30.6,
-   "hasta": 34.6,
+   "desde": 30.15,
+   "hasta": 32.6,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Odesa",

@@ -262,8 +262,8 @@ export const ESCENARIOS = [
       {tipo: 'ficha', en: [144.93, 13.58], icono: 'avion', color: 'occidente', bandera: 'USA', desde: 13.5, hasta: 18},
       {tipo: 'unidad', icono: 'portaaviones', en: [138.6, 31.6], rumbo: 230, color: 'occidente', bandera: 'USA', tamano: 0.8, desde: 13.9, hasta: 18},
       {tipo: 'texto', en: [144.9, 15.2], texto: 'Guam', tamano: 18, desde: 13.7, hasta: 18, v: {tamano: 12, en: [137.92, 15.14]}},  // 9:16: a la izquierda de la ficha (a la derecha, en los botones de la app)
-      {tipo: 'texto', en: [127.8, 24.9], texto: 'Okinawa', tamano: 18, desde: 13.2, hasta: 17.6, v: {tamano: 12, en: [127.77, 25.85], hasta: 15.4}},  // 9:16: bajo su ficha (juez 19-10: en [130,8, 25,8] quedaba a 3° de la isla); el motor de rótulos lo aparta si pisa TAIWÁN
-      {tipo: 'texto', en: [138.6, 30.2], texto: 'VII Flota', tamano: 18, desde: 14.3, hasta: 18, v: {tamano: 12, en: [138.6, 30.9], desde: 15.4}},  // 9:16: justo bajo el portaaviones (juez 19-10: en [138,82, 26,88] quedaba a 4,7° de él), cuando ya se ha ido «Okinawa»
+      {tipo: 'texto', en: [127.8, 24.9], texto: 'Okinawa', tamano: 18, desde: 13.2, hasta: 17.6, v: {tamano: 12, en: [130.8, 25.8], hasta: 15.4}},  // 9:16: al este de la isla, en el mar (pisaba TAIWÁN y «VII Flota»). Juez 19-10: más cerca de su ficha (debajo, al norte o al noreste) pisa siempre el nombre de TAIWÁN en este plano abierto; se queda aquí
+      {tipo: 'texto', en: [138.6, 30.2], texto: 'VII Flota', tamano: 18, desde: 14.3, hasta: 18, v: {tamano: 12, en: [138.82, 26.88], desde: 15.4}},  // 9:16: bajo el portaaviones, cuando ya se ha ido «Okinawa». Juez 19-10: más cerca de él el encuadre se corre y «Okinawa» pisa TAIWÁN; el motor lo sube con línea guía (64 px de su punto)
       {tipo: 'zona', en: [114.0, 10.0], estilo: 'area', radioKm: 260, trama: true, color: 'comunista', color2: 'occidente_aliado', desde: 18.4, hasta: 24},
       {tipo: 'ficha', en: [112.89, 9.55], icono: 'avion', color: 'comunista', bandera: 'CHN', desde: 19.0, hasta: 24},
       {tipo: 'ficha', en: [114.08, 10.92], icono: 'avion', color: 'comunista', bandera: 'CHN', desde: 19.3, hasta: 24},
@@ -1276,7 +1276,7 @@ export const ESCENARIOS = [
       modelo('tos-1a', 'RUS', lado(3, 16), 315, 'adversario', 12.6, 17, {tamano: 1.9, v: {tamano: 1.2, en: lado(4, 20)}}),
       {tipo: 'texto', en: [37.15, 48.98], texto: 'HIMARS · Bohdana', tamano: 16, desde: 12.8, hasta: 17, solo: 'h'},
       {tipo: 'texto', en: [36.76, 48.56], texto: 'HIMARS', tamano: 11, desde: 12.8, hasta: 14.9, solo: 'v'},  // reel: bajo su ficha (encima el motor lo descartaba) y uno tras otro con Bohdana
-      {tipo: 'texto', en: sobre(lado(4, -20), -0.3, -0.15), texto: 'Bohdana', tamano: 11, desde: 14.9, hasta: 17, solo: 'v'},
+      {tipo: 'texto', en: [37.545, 48.83], texto: 'Bohdana', tamano: 11, desde: 14.9, hasta: 17, solo: 'v', v: {junto: false}},  // reel: encima de su ficha (juez 19-10: debajo pisaba TOS-1A)
       {tipo: 'texto', en: [38.2, 48.3], texto: 'TOS-1A', tamano: 16, desde: 13.2, hasta: 17, v: {tamano: 11, en: sobre(lado(4, 20), -0.75, -0.35)}},  // reel: más abajo (a la derecha caía en los botones)
       // Plano 4 · largo alcance (esquemas).
       modelo('iskander', 'RUS', [37.8, 48.15], 300, 'adversario', 17.8, 22.5, {tamano: 1.8, vk: 0.65}),

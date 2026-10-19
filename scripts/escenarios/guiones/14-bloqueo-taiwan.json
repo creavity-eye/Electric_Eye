@@ -474,8 +474,9 @@
    "acercar en 22.5 s: ir de zoom 6.7 a 6.7 y cruzar hasta el destino en 6 s iba a 0.00 niveles/s y 0.11 anchos/s (CaspianReport: 0,03–0,06 y ≤ 0,044). Lo monté como corte al detalle con un acercamiento lento (6.7 → 6.7). Si hay que ver antes el contexto, pon delante un plano \"establecer\" a zoom 6.7.",
    "alejar en 34 s: ir de zoom 4 a 3.6 en 6 s iba a 0.07 niveles/s y 0.00 anchos/s (CaspianReport: 0,03–0,06 y ≤ 0,044). Lo monté como corte al plano abierto con un alejamiento lento (3.96 → 3.6). Si hay que ver antes el detalle, pon delante un plano \"establecer\" a zoom 4.",
    "Reencuadre 9:16 de 2 plano(s): 11.5 s (zoom -0.45, 20 px), 22.5 s (zoom -0.75, 16 px).",
-   "Reel: 7 plano(s) de más de 4,5 s partidos en planos de 2,5–4 s (§7.6), con un cambio de escala (×1,41) en cada corte.",
-   "Reel: 6 plano(s) con varios movimientos a la vez reducidos a uno (§7.5)."
+   "Reel: 7 plano(s) de más de 4,5 s partidos en planos de 2,5–4 s (§7.6), con un giro de ±20° en cada corte.",
+   "Reel: 6 plano(s) con varios movimientos a la vez reducidos a uno (§7.5).",
+   "Reel: 1 plano(s) recentrados con el sujeto visto en vertical."
   ],
   "avisos": []
  },

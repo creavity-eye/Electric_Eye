@@ -65,8 +65,8 @@
     120,
     24
    ],
-   "zoom": 2.459,
-   "rumbo": -12.25,
+   "zoom": 2.98,
+   "rumbo": 7.75,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -81,8 +81,8 @@
     120,
     24
    ],
-   "zoom": 2.638,
-   "rumbo": -12.25,
+   "zoom": 3.159,
+   "rumbo": 7.75,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -91,11 +91,11 @@
   {
    "t": 6,
    "centro": [
-    123.15525,
-    18.32847
+    122.22895,
+    18.89724
    ],
    "zoom": 2.53,
-   "rumbo": 15,
+   "rumbo": 35,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -106,11 +106,11 @@
   {
    "t": 8.99,
    "centro": [
-    122.42289,
-    16.40817
+    121.49659,
+    16.98303
    ],
    "zoom": 2.53,
-   "rumbo": 15,
+   "rumbo": 35,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -122,8 +122,8 @@
     123.21404,
     17.79498
    ],
-   "zoom": 2.01,
-   "rumbo": 15,
+   "zoom": 2.68,
+   "rumbo": -5,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -138,8 +138,8 @@
     122.48167,
     15.86914
    ],
-   "zoom": 2.01,
-   "rumbo": 15,
+   "zoom": 2.68,
+   "rumbo": -5,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -148,8 +148,8 @@
   {
    "t": 12,
    "centro": [
-    136.44408,
-    24.43405
+    136.55433,
+    24.47511
    ],
    "zoom": 2.35,
    "rumbo": -22.25,
@@ -163,8 +163,8 @@
   {
    "t": 15.19,
    "centro": [
-    136.44408,
-    24.43405
+    136.55433,
+    24.47511
    ],
    "zoom": 2.541,
    "rumbo": -22.25,
@@ -176,11 +176,11 @@
   {
    "t": 15.2,
    "centro": [
-    138.59979,
-    30.89971
+    138.81982,
+    26.87988
    ],
-   "zoom": 2.021,
-   "rumbo": -22.25,
+   "zoom": 2.342,
+   "rumbo": -2.25,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -191,11 +191,11 @@
   {
    "t": 17.99,
    "centro": [
-    138.59979,
-    30.89971
+    138.81982,
+    26.87988
    ],
-   "zoom": 2.188,
-   "rumbo": -22.25,
+   "zoom": 2.509,
+   "rumbo": -2.25,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -235,8 +235,8 @@
     114.09646,
     10.88017
    ],
-   "zoom": 3.7,
-   "rumbo": 4,
+   "zoom": 4.2,
+   "rumbo": -16,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -251,8 +251,8 @@
     114.09646,
     10.88017
    ],
-   "zoom": 3.7,
-   "rumbo": -1.98,
+   "zoom": 4.2,
+   "rumbo": -21.98,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -292,8 +292,8 @@
     101.4333,
     3.23926
    ],
-   "zoom": 4,
-   "rumbo": -15,
+   "zoom": 4.5,
+   "rumbo": 5,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -308,8 +308,8 @@
     101.7318,
     3.09005
    ],
-   "zoom": 4,
-   "rumbo": -15,
+   "zoom": 4.5,
+   "rumbo": 5,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -349,8 +349,8 @@
     43.14095,
     11.59275
    ],
-   "zoom": 7.429,
-   "rumbo": 18.13,
+   "zoom": 7.95,
+   "rumbo": -1.87,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -365,8 +365,8 @@
     43.14095,
     11.59275
    ],
-   "zoom": 7.578,
-   "rumbo": 18.13,
+   "zoom": 8.099,
+   "rumbo": -1.87,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -406,8 +406,8 @@
     122,
     18
    ],
-   "zoom": 1.966,
-   "rumbo": 3,
+   "zoom": 2.886,
+   "rumbo": 23,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -422,8 +422,8 @@
     122,
     18
    ],
-   "zoom": 1.566,
-   "rumbo": 3,
+   "zoom": 2.486,
+   "rumbo": 23,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -744,8 +744,8 @@
    "tipo": "texto",
    "nombre": "Okinawa",
    "en": [
-    127.77,
-    25.85
+    130.8,
+    25.8
    ],
    "texto": "Okinawa",
    "tamano": 12,
@@ -763,8 +763,8 @@
    "tipo": "texto",
    "nombre": "VII Flota",
    "en": [
-    138.6,
-    30.9
+    138.82,
+    26.88
    ],
    "texto": "VII Flota",
    "tamano": 12,

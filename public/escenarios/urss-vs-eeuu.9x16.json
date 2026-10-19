@@ -66,8 +66,8 @@
     -25,
     52
    ],
-   "zoom": 0.609,
-   "rumbo": -2.25,
+   "zoom": 1.13,
+   "rumbo": 17.75,
    "inclinacion": 50,
    "curva": "suave",
    "vuelo": false,
@@ -82,8 +82,8 @@
     -25,
     52
    ],
-   "zoom": 0.788,
-   "rumbo": -2.25,
+   "zoom": 1.309,
+   "rumbo": 17.75,
    "inclinacion": 50,
    "curva": "suave",
    "vuelo": false,
@@ -123,8 +123,8 @@
     18,
     50
    ],
-   "zoom": 3.659,
-   "rumbo": -12.25,
+   "zoom": 4.18,
+   "rumbo": -32.25,
    "inclinacion": 50,
    "curva": "suave",
    "vuelo": false,
@@ -139,8 +139,8 @@
     18,
     50
    ],
-   "zoom": 3.838,
-   "rumbo": -12.25,
+   "zoom": 4.359,
+   "rumbo": -32.25,
    "inclinacion": 50,
    "curva": "suave",
    "vuelo": false,
@@ -180,8 +180,8 @@
     13.28941,
     52.33661
    ],
-   "zoom": 6.229,
-   "rumbo": 18.13,
+   "zoom": 6.75,
+   "rumbo": 38.13,
    "inclinacion": 50,
    "curva": "suave",
    "vuelo": false,
@@ -196,8 +196,8 @@
     13.28941,
     52.33661
    ],
-   "zoom": 6.378,
-   "rumbo": 18.13,
+   "zoom": 6.899,
+   "rumbo": 38.13,
    "inclinacion": 50,
    "curva": "suave",
    "vuelo": false,
@@ -234,11 +234,11 @@
   {
    "t": 20.4,
    "centro": [
-    -80.69858,
-    23.89952
+    -80.69719,
+    23.89906
    ],
-   "zoom": 4.283,
-   "rumbo": -17.25,
+   "zoom": 4.454,
+   "rumbo": -37.25,
    "inclinacion": 50,
    "curva": "suave",
    "vuelo": false,
@@ -249,11 +249,11 @@
   {
    "t": 22.99,
    "centro": [
-    -80.69858,
-    23.89952
+    -80.69719,
+    23.89906
    ],
-   "zoom": 4.438,
-   "rumbo": -17.25,
+   "zoom": 4.609,
+   "rumbo": -37.25,
    "inclinacion": 50,
    "curva": "suave",
    "vuelo": false,
@@ -293,8 +293,8 @@
     114,
     23
    ],
-   "zoom": 1.959,
-   "rumbo": 37.75,
+   "zoom": 2.48,
+   "rumbo": 57.75,
    "inclinacion": 50,
    "curva": "suave",
    "vuelo": false,
@@ -309,8 +309,8 @@
     114,
     23
    ],
-   "zoom": 2.138,
-   "rumbo": 37.75,
+   "zoom": 2.659,
+   "rumbo": 57.75,
    "inclinacion": 50,
    "curva": "suave",
    "vuelo": false,
@@ -350,8 +350,8 @@
     68.19842,
     35.13759
    ],
-   "zoom": 4.25,
-   "rumbo": -20,
+   "zoom": 4.75,
+   "rumbo": -40,
    "inclinacion": 50,
    "curva": "suave",
    "vuelo": false,
@@ -366,8 +366,8 @@
     68.58217,
     34.94639
    ],
-   "zoom": 4.25,
-   "rumbo": -20,
+   "zoom": 4.75,
+   "rumbo": -40,
    "inclinacion": 50,
    "curva": "suave",
    "vuelo": false,
@@ -407,8 +407,8 @@
     45,
     52
    ],
-   "zoom": 1.657,
-   "rumbo": 1.4,
+   "zoom": 2.157,
+   "rumbo": 21.4,
    "inclinacion": 50,
    "curva": "suave",
    "vuelo": false,
@@ -422,8 +422,8 @@
     45,
     52
    ],
-   "zoom": 1.657,
-   "rumbo": 8.32,
+   "zoom": 2.157,
+   "rumbo": 28.32,
    "inclinacion": 50,
    "curva": "suave",
    "vuelo": false,
@@ -436,7 +436,7 @@
     52
    ],
    "zoom": 2.557,
-   "rumbo": 8.34,
+   "rumbo": -11.66,
    "inclinacion": 50,
    "curva": "suave",
    "vuelo": false,
@@ -452,7 +452,7 @@
     52
    ],
    "zoom": 2.157,
-   "rumbo": 8.34,
+   "rumbo": -11.66,
    "inclinacion": 50,
    "curva": "suave",
    "vuelo": false,
@@ -1075,8 +1075,8 @@
   },
   {
    "id": "e006d",
-   "desde": 18.6,
-   "hasta": 22.6,
+   "desde": 18.15,
+   "hasta": 21,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Octubre de 1962",

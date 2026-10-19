@@ -69,8 +69,8 @@
     31.2007,
     50.59924
    ],
-   "zoom": 3.759,
-   "rumbo": -10.25,
+   "zoom": 4.28,
+   "rumbo": 9.75,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -85,8 +85,8 @@
     31.2007,
     50.59924
    ],
-   "zoom": 3.938,
-   "rumbo": -10.25,
+   "zoom": 4.459,
+   "rumbo": 9.75,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -126,8 +126,8 @@
     36.54967,
     45.36105
    ],
-   "zoom": 4.33,
-   "rumbo": 15,
+   "zoom": 4.83,
+   "rumbo": -5,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -141,8 +141,8 @@
     37.33349,
     45.21329
    ],
-   "zoom": 4.33,
-   "rumbo": 15,
+   "zoom": 4.83,
+   "rumbo": -5,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -179,11 +179,11 @@
   {
    "t": 14.8,
    "centro": [
-    37.05009,
-    49.11991
+    37.05013,
+    49.11988
    ],
-   "zoom": 5.7,
-   "rumbo": -14.4,
+   "zoom": 5.9,
+   "rumbo": 5.6,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -194,11 +194,11 @@
   {
    "t": 17.99,
    "centro": [
-    37.05009,
-    49.11991
+    37.05013,
+    49.11988
    ],
-   "zoom": 5.7,
-   "rumbo": -8.02,
+   "zoom": 5.9,
+   "rumbo": 11.98,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -238,8 +238,8 @@
     36.04336,
     50.65221
    ],
-   "zoom": 4.859,
-   "rumbo": 7.75,
+   "zoom": 5.38,
+   "rumbo": -12.25,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -254,8 +254,8 @@
     36.04336,
     50.65221
    ],
-   "zoom": 5.038,
-   "rumbo": 7.75,
+   "zoom": 5.559,
+   "rumbo": -12.25,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -295,8 +295,8 @@
     33.75371,
     47.33844
    ],
-   "zoom": 5.459,
-   "rumbo": -17.25,
+   "zoom": 5.98,
+   "rumbo": 2.75,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -311,8 +311,8 @@
     33.75371,
     47.33844
    ],
-   "zoom": 5.638,
-   "rumbo": -17.25,
+   "zoom": 6.159,
+   "rumbo": 2.75,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -352,8 +352,8 @@
     32.50795,
     42.6338
    ],
-   "zoom": 3.58,
-   "rumbo": 20,
+   "zoom": 3.63,
+   "rumbo": 0,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -368,8 +368,8 @@
     32.18917,
     41.98611
    ],
-   "zoom": 3.58,
-   "rumbo": 20,
+   "zoom": 3.63,
+   "rumbo": 0,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -409,8 +409,8 @@
     21.81141,
     50.32917
    ],
-   "zoom": 3.09,
-   "rumbo": -7.37,
+   "zoom": 3.59,
+   "rumbo": 12.63,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -425,8 +425,8 @@
     21.81141,
     50.32917
    ],
-   "zoom": 2.88,
-   "rumbo": -7.37,
+   "zoom": 3.38,
+   "rumbo": 12.63,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,

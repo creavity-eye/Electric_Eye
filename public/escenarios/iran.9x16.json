@@ -68,8 +68,8 @@
     53,
     31
    ],
-   "zoom": 3.459,
-   "rumbo": -12.25,
+   "zoom": 3.98,
+   "rumbo": 7.75,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -84,8 +84,8 @@
     53,
     31
    ],
-   "zoom": 3.638,
-   "rumbo": -12.25,
+   "zoom": 4.159,
+   "rumbo": 7.75,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -122,11 +122,11 @@
   {
    "t": 10,
    "centro": [
-    38.63748,
-    36.21479
+    38.64454,
+    36.20666
    ],
-   "zoom": 2.18,
-   "rumbo": -20,
+   "zoom": 2.68,
+   "rumbo": -40,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -137,11 +137,11 @@
   {
    "t": 12.99,
    "centro": [
-    39.37002,
-    34.57424
+    39.37708,
+    34.56594
    ],
-   "zoom": 2.18,
-   "rumbo": -20,
+   "zoom": 2.68,
+   "rumbo": -40,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -181,8 +181,8 @@
     55.39068,
     25.83798
    ],
-   "zoom": 3.9,
-   "rumbo": -14,
+   "zoom": 4.4,
+   "rumbo": 6,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -197,8 +197,8 @@
     55.39068,
     25.83798
    ],
-   "zoom": 3.9,
-   "rumbo": -8.02,
+   "zoom": 4.4,
+   "rumbo": 11.98,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -238,8 +238,8 @@
     51.14787,
     33.49666
    ],
-   "zoom": 4.759,
-   "rumbo": 7.75,
+   "zoom": 5.28,
+   "rumbo": -12.25,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -254,8 +254,8 @@
     51.14787,
     33.49666
    ],
-   "zoom": 4.938,
-   "rumbo": 7.75,
+   "zoom": 5.459,
+   "rumbo": -12.25,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -295,8 +295,8 @@
     43.99694,
     32.09136
    ],
-   "zoom": 2.409,
-   "rumbo": -17.25,
+   "zoom": 2.93,
+   "rumbo": 2.75,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -311,8 +311,8 @@
     43.99694,
     32.09136
    ],
-   "zoom": 2.588,
-   "rumbo": -17.25,
+   "zoom": 3.109,
+   "rumbo": 2.75,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -349,11 +349,11 @@
   {
    "t": 33.8,
    "centro": [
-    50.7392,
-    25.30625
+    50.73963,
+    25.30597
    ],
-   "zoom": 2.93,
-   "rumbo": 20,
+   "zoom": 2.83,
+   "rumbo": 0,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -364,11 +364,11 @@
   {
    "t": 36.99,
    "centro": [
-    51.88961,
-    24.92713
+    51.89004,
+    24.92684
    ],
-   "zoom": 2.93,
-   "rumbo": 20,
+   "zoom": 2.83,
+   "rumbo": 0,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -381,7 +381,7 @@
     29
    ],
    "zoom": 3.6,
-   "rumbo": -2.37,
+   "rumbo": 17.63,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -396,7 +396,7 @@
     29
    ],
    "zoom": 3.391,
-   "rumbo": -2.37,
+   "rumbo": 17.63,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -408,8 +408,8 @@
     52,
     29
    ],
-   "zoom": 2.89,
-   "rumbo": -2.37,
+   "zoom": 3.39,
+   "rumbo": 37.63,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -424,8 +424,8 @@
     52,
     29
    ],
-   "zoom": 2.68,
-   "rumbo": -2.37,
+   "zoom": 3.18,
+   "rumbo": 37.63,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -681,8 +681,8 @@
   },
   {
    "id": "e00al",
-   "desde": 8.6,
-   "hasta": 12.6,
+   "desde": 7.95,
+   "hasta": 10.3,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Hutíes",

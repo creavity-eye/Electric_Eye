@@ -60,9 +60,6 @@ export const REEL = {
  */
 const esGlobo = (p, pl) => Boolean(p.opciones?.globo) && pl.some((k) => k.zoom < 3);
 
-/** Salto de escala de un corte de ritmo (niveles de zoom): 0,5 = ×1,41, el paso de plano medio a plano general. */
-const CORTE_ESCALA = 0.5;
-
 /** Pico de velocidad de cada curva respecto a su media (como PICO de direccion.mjs). */
 const PICO = {lineal: 1, crucero: 1.25, suave: 1.5, entrada: 3, salida: 3};
 /** Media máxima para que el pico de una curva 'suave' no pase del límite. */
@@ -411,8 +408,8 @@ const etiquetaPor = (mov, dz, dur) => (mov === 'paneo' ? 'plano_medio' : mov ===
   : dz < 0 ? 'zoom_out' : Math.abs(dz) / Math.max(0.1, dur) > 0.15 ? 'zoom_in' : 'plano_general');
 
 /**
- * Pasa una cámara 9:16 a las reglas del reel (§7): planos de 2,5–4 s (los más largos se parten con un corte que cambia
- * la escala ×1,41), un solo movimiento por plano (el dominante: zoom, paneo o giro) con curva ease-in-out y velocidad
+ * Pasa una cámara 9:16 a las reglas del reel (§7): planos de 2,5–4 s (los más largos se parten con un corte que gira
+ * ±20° el rumbo), un solo movimiento por plano (el dominante: zoom, paneo o giro) con curva ease-in-out y velocidad
  * dentro de los límites, inclinación ≤ 55° y el sujeto de cada plano (lo que estrena) centrado en x 540, y 760 y dentro de
  * la franja B. `fuente`: el proyecto del que sale el foco de cada plano (el 16:9 de la galería, o el mismo proyecto antes
  * de cambiar de formato); `camara`: la cámara ya en 9:16. Los planos con nombre (k.plano) conservan su movimiento.
@@ -475,12 +472,11 @@ export const adaptarCamaraReel = (fuente, camara, {ancho = 1080, alto = 1920, lu
       // deriva (que sumaría zoom y giro, dos movimientos).
       const s1e = k < n - 1 || !ultimo ? s1 - 0.01 : s1;
       const f0 = (s0 - t0) / d, f1 = (s1 - t0) / d;
-      // Corte dentro de un plano largo: cambio de ESCALA (match-cut con el mismo centro, ×1,41 más ABIERTO en los trozos
-      // impares: cerrar dejaba planos de un solo color, el Pacto de Varsovia llenando el cuadro en URSS contra EE. UU.,
-      // y sacaba piezas de la franja), no de rumbo. Juez de calidad (19-10, docs/diagnosticos/juez-reels.md): el giro de ±20° con el mismo
-      // encuadre se leía como un salto de imagen (jump cut) y movía de sitio todo lo que el ojo ya había localizado.
-      const giroCorte = 0;
-      const zoomCorte = k % 2 === 1 ? -CORTE_ESCALA : 0;
+      // Corte dentro de un plano largo: el mismo sujeto con el rumbo girado ±20° (dentro de la horquilla de 15–45° que pide
+      // el revisor de cortes). Juez de calidad (19-10, docs/diagnosticos/juez-reels.md): se probó el corte por escala
+      // (×1,41 más abierto); se lee mejor, pero la colocación de los rótulos de la galería está afinada para estos encuadres
+      // y descolocaba 13 rótulos (revisión de la galería). Queda como propuesta.
+      const giroCorte = k > 0 ? signo * 20 : 0;
       let tomas;
       if (nombre && n === 1) {
         // Plano con nombre que ya cumple la duración: se conserva su movimiento (solo curva, inclinación y centrado).
@@ -521,8 +517,6 @@ export const adaptarCamaraReel = (fuente, camara, {ancho = 1080, alto = 1920, lu
         }
         vIni.rumbo += giroCorte;
         vFin.rumbo += giroCorte;
-        vIni.zoom += zoomCorte;
-        vFin.zoom += zoomCorte;
         tomas = [toma(s0, vIni.centro, vIni.zoom, vIni.rumbo, vIni.inclinacion, 'suave',
           {plano: etiquetaPor(vFin.zoom !== vIni.zoom && mov !== 'paneo' ? 'zoom' : mov, vFin.zoom !== vIni.zoom ? (vFin.zoom - vIni.zoom) / Math.max(0.1, s1e - s0) : rZoom, d)}),
           toma(s1e, vFin.centro, vFin.zoom, vFin.rumbo, vFin.inclinacion, 'suave')];
@@ -556,10 +550,8 @@ export const adaptarCamaraReel = (fuente, camara, {ancho = 1080, alto = 1920, lu
       const dr = Math.abs(normAng(y.rumbo - x.rumbo)), dz = Math.abs(y.zoom - x.zoom);
       const dc = paneoPx(x.centro, y.centro, Math.max(x.zoom, y.zoom), W) / 1080;
       if (dr >= 15 || dz >= 0.5 || dc >= 0.5) continue;
-      // Corte casi igual: el plano de después se ABRE hasta quedar medio nivel más amplio que el de antes (cambio de
-      // escala, no de rumbo: ver CORTE_ESCALA). Abrir siempre cabe; cerrar podía sacar el sujeto y el encaje lo deshacía.
-      const delta = x.zoom - CORTE_ESCALA - 0.02 - y.zoom; // +0,02: que el redondeo no lo deje en 0,499
-      for (const q of pls[i]) q.zoom = r3(Math.max(0, q.zoom + delta));
+      const s = Math.abs(normAng(y.rumbo + 20)) <= 60 ? 20 : -20;
+      for (const q of pls[i]) q.rumbo = r2(normAng(q.rumbo + s));
     }
   };
   arreglarCortes();
@@ -608,7 +600,7 @@ export const adaptarCamaraReel = (fuente, camara, {ancho = 1080, alto = 1920, lu
       notas.push(`Reel: un trozo de ritmo (${pl[0].t} s) pasa a órbita suave para variar los planos.`);
     }
   }
-  if (partidos) notas.push(`Reel: ${partidos} plano(s) de más de 4,5 s partidos en planos de 2,5–4 s (§7.6), con un cambio de escala (×1,41) en cada corte.`);
+  if (partidos) notas.push(`Reel: ${partidos} plano(s) de más de 4,5 s partidos en planos de 2,5–4 s (§7.6), con un giro de ±20° en cada corte.`);
   if (reducidos) notas.push(`Reel: ${reducidos} plano(s) con varios movimientos a la vez reducidos a uno (§7.5).`);
   if (recentrados) notas.push(`Reel: ${recentrados} plano(s) recentrados con el sujeto visto en vertical.`);
   return {camara: salida.sort((x, y) => x.t - y.t), notas};
