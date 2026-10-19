@@ -444,7 +444,8 @@
    "texto": "Ucrania, 2026",
    "subtitulo": "",
    "posicion": "arriba",
-   "fundido": 0.4
+   "fundido": 0.4,
+   "cruza": true
   },
   {
    "id": "e00q8",
@@ -588,7 +589,8 @@
    "posicion": "centro",
    "crece": 1,
    "color": "#DD2736",
-   "fundido": 0.4
+   "fundido": 0.4,
+   "cruza": true
   },
   {
    "id": "e00qi",

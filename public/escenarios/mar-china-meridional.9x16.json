@@ -384,7 +384,8 @@
    "texto": "Mar de China Meridional",
    "subtitulo": "",
    "posicion": "arriba",
-   "fundido": 0.4
+   "fundido": 0.4,
+   "cruza": true
   },
   {
    "id": "e014k",
@@ -597,7 +598,8 @@
    "posicion": "centro",
    "crece": 1.5,
    "color": "#DD2736",
-   "fundido": 0.4
+   "fundido": 0.4,
+   "cruza": true
   },
   {
    "id": "e014x",
@@ -674,7 +676,8 @@
    "posicion": "centro",
    "crece": 1.5,
    "color": "#DD2736",
-   "fundido": 0.4
+   "fundido": 0.4,
+   "cruza": true
   },
   {
    "id": "e0151",
@@ -874,7 +877,8 @@
    "texto": "Laudo de La Haya, 2016",
    "subtitulo": "",
    "posicion": "abajo",
-   "fundido": 0.4
+   "fundido": 0.4,
+   "cruza": true
   }
  ]
 }

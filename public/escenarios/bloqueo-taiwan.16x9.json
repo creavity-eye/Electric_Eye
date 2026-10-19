@@ -253,16 +253,17 @@
    "hasta": 7.3,
    "oculto": false,
    "tipo": "cifra",
-   "nombre": "de agua de Pingtan a Hsinchu (medido)",
+   "nombre": "de agua, Pingtan–Hsinchu (medido)",
    "valor": 133,
    "prefijo": "≈ ",
    "sufijo": " km",
-   "etiqueta": "de agua de Pingtan a Hsinchu (medido)",
+   "etiqueta": "de agua, Pingtan–Hsinchu (medido)",
    "decimales": 0,
    "posicion": "derecha",
    "crece": 1.5,
    "color": "#DD2736",
-   "fundido": 0.4
+   "fundido": 0.4,
+   "cruza": true
   },
   {
    "id": "e00xh",
@@ -951,7 +952,8 @@
    "posicion": "derecha",
    "crece": 1.5,
    "color": "#DD2736",
-   "fundido": 0.4
+   "fundido": 0.4,
+   "cruza": true
   },
   {
    "id": "e00yc",

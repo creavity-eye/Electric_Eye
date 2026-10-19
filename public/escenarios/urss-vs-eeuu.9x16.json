@@ -470,7 +470,8 @@
    "texto": "URSS contra EE. UU.",
    "subtitulo": "1947–1991",
    "posicion": "arriba",
-   "fundido": 0.4
+   "fundido": 0.4,
+   "cruza": true
   },
   {
    "id": "e0059",
@@ -1543,7 +1544,8 @@
    "texto": "26 de diciembre de 1991",
    "subtitulo": "La URSS se disuelve",
    "posicion": "abajo",
-   "fundido": 0.4
+   "fundido": 0.4,
+   "cruza": true
   }
  ]
 }
