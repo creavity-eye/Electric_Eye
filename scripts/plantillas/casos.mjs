@@ -302,7 +302,7 @@ export const CASOS = [
         contexto: [
           {centro: [-70.5, -33.0], zoom: 3.4, rotulos: [{texto: 'Cordillera de los Andes', en: [-70.5, -33.0]}], locucion: 'Entre los Andes y el Pacífico, en el borde de Sudamérica.'},
           {centro: [-70.31, -18.48], zoom: 5.0, rotulos: [{texto: 'Arica', en: [-70.31, -18.48]}], locucion: 'Al norte, Perú y Bolivia.', trata: ['Perú', 'Bolivia']},
-          {centro: [-70.07, -32.82], zoom: 6.0, rotulos: [{texto: 'Paso Cristo Redentor', en: [-70.07, -32.82]}], locucion: 'Al este, Argentina.', trata: ['Argentina']},
+          {centro: [-70.07, -32.82], zoom: 6.0, rotulos: [{texto: 'Cristo Redentor', en: [-70.07, -32.82]}], locucion: 'Al este, Argentina.', trata: ['Argentina']},
         ],
         desarrollo: [
           {centro: [-68.54, -27.11], zoom: 7, rotulos: [{texto: 'Ojos del Salado · 6893 m', en: [-68.54, -27.11]}], locucion: 'El volcán activo más alto del mundo.'},
@@ -325,6 +325,16 @@ export const CASOS = [
         ],
         cierre: {lugar: 'Chile', zoom: 3.2, cierre: 'Del desierto al hielo', cta: 'Sigue para más países'},
       }});
+      // Lo que estrena el mapa en los planos sin rótulo: el desierto (giro) y, en el cierre, la capital y la longitud medida.
+      const B = Object.fromEntries(bloquesPara(60).map((b) => [b.id, b]));
+      const g2 = B.giro.desde + (B.giro.hasta - B.giro.desde) / 3;
+      const c2 = (B.cierre.desde + B.cierre.hasta) / 2;
+      await llamar('anadir_elementos', {elementos: [
+        {tipo: 'zona', en: [-69.4, -23.8], estilo: 'area', radioKm: 250, color: 'neutro', nombre: 'Desierto de Atacama', desde: g2 + 0.05, hasta: g2 + 3},
+        {tipo: 'pin', en: [-70.65, -33.45], texto: 'SANTIAGO', color: 'aliado', bando: 'Chile', desde: B.cierre.desde + 0.05, hasta: c2},
+        {tipo: 'ruta', puntos: [[-70.31, -18.48], [-67.27, -55.98]], color: 'aliado', bando: 'Chile', flecha: false, trazo: 2,
+          nombre: 'De Arica al cabo de Hornos', desde: c2 + 0.05, hasta: 60},
+      ]});
     },
   },
   {
@@ -332,8 +342,11 @@ export const CASOS = [
     // En 9:16 el encuadre es más abierto y los nombres de país crecen: los dos rótulos del primer plano, lejos del nombre.
     async vertical({llamar, pagina}) {
       const p = await pagina.evaluate(() => window.mm.p);
-      const mover = {'RN 31,4 %': [2.4, 48.9], 'CDU/CSU 30 %': [11.0, 48.7]};
-      for (const e of p.elementos.filter((x) => mover[x.texto])) await llamar('editar_elemento', {id: e.id, cambios: {en: mover[e.texto]}});
+      // Un solo rótulo en el primer plano (en 9:16 los dos no caben sin pisar los nombres): Francia, al norte del nombre.
+      for (const e of p.elementos.filter((x) => x.texto === 'CDU/CSU 30 %')) await llamar('borrar_elementos', {ids: [e.id]});
+      for (const e of p.elementos.filter((x) => x.texto === 'RN 31,4 %')) {
+        await llamar('editar_elemento', {id: e.id, cambios: {en: [2.4, 48.9], hasta: 7.4}});
+      }
     },
     // Parlamento Europeo (results.elections.europa.eu, sesión constitutiva de julio de 2024): PPE 188, S&D 136, PfE 84,
     // ECR 78, Renew 77, Verdes 53, Izquierda 46, ESN 25, no inscritos 33 (720). Primer partido por país (mismo sitio):
