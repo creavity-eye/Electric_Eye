@@ -17,7 +17,7 @@ const servirRelieve = (req: IncomingMessage, res: ServerResponse, next: () => vo
   const f = normalize(join(__dirname, 'relieve', ruta));
   // Solo archivos: pedir una carpeta tumbaba el servidor (EISDIR en el flujo de lectura).
   if (!f.startsWith(join(__dirname, 'relieve')) || !existsSync(f) || !statSync(f).isFile()) return next();
-  res.setHeader('Content-Type', 'image/webp');
+  res.setHeader('Content-Type', f.endsWith('.png') ? 'image/png' : 'image/webp');
   createReadStream(f).on('error', () => res.destroy()).pipe(res);
 };
 

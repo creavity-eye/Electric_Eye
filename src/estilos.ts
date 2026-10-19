@@ -38,6 +38,11 @@ export const ATRIBUCION = {
   satelite: 'Sentinel-2 cloudless 2016 by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 & 2017)',
   calles: '© OpenMapTiles © OpenStreetMap contributors · OpenFreeMap',
   luces: 'Luces nocturnas: NASA Black Marble 2016 (VIIRS), NASA GIBS · ciudades: Natural Earth',
+  hipsometrico: 'Tintas hipsométricas: Natural Earth II (Tom Patterson), dominio público',
+  tierra: 'Imagen: NASA Blue Marble Next Generation (2004), NASA GIBS',
+  nocheDramatica: 'Luces nocturnas: NASA Black Marble 2016 (VIIRS), NASA GIBS',
+  coberturas: '© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium (CC BY 4.0)',
+  grabado: 'Relieve grabado: AWS Terrain Tiles (Mapzen/Joerd) · costas: Natural Earth',
 };
 
 /** Primera dirección del Black Marble que responde en este ordenador (o null sin conexión). */
@@ -156,6 +161,53 @@ export const PALETAS: Record<EstiloId, Paleta> = {
     politico: ['rgba(0,0,0,0)'],
     acento: '#FF4A2E',
   },
+  // Hipsométrico clásico: tintas de atlas (Natural Earth II) con su sombreado y el fondo del mar. Rótulos de tinta
+  // oscura con halo crema: sobre los verdes de llanura y los ocres de meseta se leen igual (como el documental).
+  hipsometrico: {
+    espacio: '#0E1A24', oceano: '#9FC1D3', tierra: '#A9B98A', frontera: 'rgba(60,48,36,0.75)', costa: 'rgba(0,0,0,0)',
+    provincia: 'rgba(60,48,36,0.3)', rio: '#6F9DB8', lago: '#9FC1D3',
+    etiquetaPais: '#2A2219', haloPais: 'rgba(246,241,226,0.88)', ciudad: '#2A2219', ciudadTexto: '#2A2219',
+    haloCiudad: 'rgba(246,241,226,0.9)', mar: '#3F6A86', sombra: '#3A2C1E', luz: '#FFFFFF', intensidadRelieve: 0.35,
+    politico: ['rgba(0,0,0,0)'],
+    acento: '#B3261E',
+  },
+  // Tierra real: Blue Marble sin nubes, relieve suave encima y el mar en degradado de profundidad (azul noche).
+  tierra: {
+    espacio: '#03060B', oceano: '#0E2C4A', tierra: '#4A5A3A', frontera: 'rgba(255,255,255,0.8)', costa: 'rgba(0,0,0,0)',
+    provincia: 'rgba(255,255,255,0.3)', rio: 'rgba(0,0,0,0)', lago: '#123A5C',
+    etiquetaPais: '#FFFFFF', haloPais: 'rgba(0,0,0,0.72)', ciudad: '#FFFFFF', ciudadTexto: '#FFFFFF',
+    haloCiudad: 'rgba(0,0,0,0.75)', mar: '#A9C6E0', sombra: '#000000', luz: '#FFFFFF', intensidadRelieve: 0.3,
+    politico: ['rgba(0,0,0,0)'],
+    acento: '#FF4A2E',
+  },
+  // Noche dramática: relieve gris azulado, mar casi negro con la batimetría apenas insinuada y las luces de la NASA.
+  'noche-dramatica': {
+    espacio: '#010204', oceano: '#04070C', tierra: '#232C38', frontera: 'rgba(150,170,200,0.45)', costa: 'rgba(0,0,0,0)',
+    provincia: 'rgba(150,170,200,0.15)', rio: 'rgba(0,0,0,0)', lago: '#05090F',
+    etiquetaPais: '#DCE3EE', haloPais: 'rgba(1,2,6,0.88)', ciudad: '#FFD27A', ciudadTexto: '#EEF2F8',
+    haloCiudad: 'rgba(1,2,6,0.88)', mar: '#6A7A94', sombra: '#000000', luz: '#9AA8BE', intensidadRelieve: 0.5,
+    politico: ['rgba(0,0,0,0)'],
+    acento: '#FFB347',
+  },
+  // Coberturas del suelo: ESA WorldCover con paleta propia (bosque musgo, cultivo trigo, desierto arena) sobre mar azul
+  // noche; rótulos blancos con halo oscuro, que se leen sobre la arena y sobre el bosque.
+  coberturas: {
+    espacio: '#0B1220', oceano: '#24344D', tierra: '#C4BE76', frontera: 'rgba(30,30,30,0.6)', costa: 'rgba(0,0,0,0)',
+    provincia: 'rgba(30,30,30,0.25)', rio: 'rgba(0,0,0,0)', lago: '#24344D',
+    etiquetaPais: '#FFFFFF', haloPais: 'rgba(14,20,30,0.82)', ciudad: '#FFFFFF', ciudadTexto: '#FFFFFF',
+    haloCiudad: 'rgba(14,20,30,0.85)', mar: '#9FB4D2', sombra: '#000000', luz: '#FFFFFF', intensidadRelieve: 0.4,
+    politico: ['rgba(0,0,0,0)'],
+    acento: '#E2462F',
+  },
+  // Grabado / papel antiguo: papel marfil, relieve a normales en sepia, costa de buril y el mar con líneas de agua.
+  grabado: {
+    espacio: '#CDBE9C', oceano: '#D6C7A4', tierra: '#EEE3C8', frontera: 'rgba(74,48,28,0.7)', costa: 'rgba(74,48,28,0.9)',
+    provincia: 'rgba(74,48,28,0.3)', rio: '#6E5A44', lago: '#D6C7A4',
+    etiquetaPais: '#3A2716', haloPais: 'rgba(238,227,200,0.9)', ciudad: '#3A2716', ciudadTexto: '#3A2716',
+    haloCiudad: 'rgba(238,227,200,0.92)', mar: '#5C4A36', sombra: '#4A301C', luz: '#FFF8E8', intensidadRelieve: 0.3,
+    politico: ['rgba(0,0,0,0)'],
+    acento: '#9E2A1C',
+  },
   calles: {
     espacio: '#E9E6DF', oceano: '#A0C8F0', tierra: '#F8F4F0', frontera: '#8C7FA6', costa: 'rgba(0,0,0,0)',
     provincia: 'rgba(140,127,166,0.4)', rio: 'rgba(0,0,0,0)', lago: 'rgba(0,0,0,0)',
@@ -176,7 +228,16 @@ export const NOMBRES_ESTILO: Record<EstiloId, string> = {
   minimal: 'Minimal',
   satelite: 'Satélite',
   calles: 'Calles (OSM)',
+  hipsometrico: 'Hipsométrico clásico',
+  tierra: 'Tierra real (Blue Marble)',
+  'noche-dramatica': 'Noche dramática',
+  coberturas: 'Coberturas del suelo',
+  grabado: 'Grabado (papel antiguo)',
 };
+
+/** Estilos de imagen fija (relieve/<estilo>, scripts/generar-teselas-estilos.py y generar-coberturas/grabado.py): sin fronteras salvo que las pida un elemento. */
+export const ESTILOS_IMAGEN: EstiloId[] = ['hipsometrico', 'tierra', 'noche-dramatica', 'coberturas', 'grabado'];
+const esImagen = (id: EstiloId) => ESTILOS_IMAGEN.includes(id);
 
 /** Paleta efectiva: la del estilo base con lo que sobrescriba el preset. */
 export const paletaDe = (id: EstiloId, preset?: PresetEstilo | null): Paleta =>
@@ -259,6 +320,17 @@ const fuentesBase = (): Record<string, SourceSpecification> => ({
   // de nivel de detalle al acercar la cámara y la tierra "hervía".
   'relieve-fijo': {type: 'raster', tiles: [abs('relieve/') + '{z}/{x}/{y}.webp'], tileSize: 256, minzoom: 0, maxzoom: 7,
     attribution: ATRIBUCION.terreno},
+  // Teselas fijas de los estilos de imagen (niveles 0–6; más cerca se escalan).
+  'img-hipsometrico': {type: 'raster', tiles: [abs('relieve/hipsometrico/') + '{z}/{x}/{y}.webp'], tileSize: 256, maxzoom: 6,
+    attribution: ATRIBUCION.hipsometrico},
+  'img-tierra': {type: 'raster', tiles: [abs('relieve/tierra/') + '{z}/{x}/{y}.webp'], tileSize: 256, maxzoom: 6,
+    attribution: ATRIBUCION.tierra},
+  'img-coberturas': {type: 'raster', tiles: [abs('relieve/coberturas/') + '{z}/{x}/{y}.png'], tileSize: 256, maxzoom: 7,
+    attribution: ATRIBUCION.coberturas},
+  'img-grabado': {type: 'raster', tiles: [abs('relieve/grabado/') + '{z}/{x}/{y}.webp'], tileSize: 256, maxzoom: 5,
+    attribution: ATRIBUCION.grabado},
+  'img-luces': {type: 'raster', tiles: [abs('relieve/luces-noche/') + '{z}/{x}/{y}.webp'], tileSize: 256, maxzoom: 6,
+    attribution: ATRIBUCION.nocheDramatica},
   // Una sola tesela para todo el mundo (z0, sobreescalada): los rótulos de país compiten por el sitio en el orden de
   // symbol-sort-key solo dentro de una tesela, y el ecuador (o cualquier borde de tesela) partía África en dos: el
   // CONGO perdía contra GABÓN o KENIA, colocados antes en la tesela de al lado. Son ~250 puntos: no pesa.
@@ -411,6 +483,16 @@ const colorLagoAtlas = (lago: string): ExpressionSpecification => {
   return ['rgb', canal(0), canal(1), canal(2)];
 };
 
+/**
+ * Mar en degradado de profundidad sobre la imagen: el mar con la costa exacta de los países (ne-oceano) y sus terrazas
+ * (ne-terrazas), igual que el atlas. pasos: color de la plataforma y luego [prof, color]… como en 'step'.
+ */
+const marDegradado = (pasos: (string | number)[], op: number): LayerSpecification[] => [
+  {id: 'mar-encima', type: 'fill', source: 'ne-oceano', paint: {'fill-color': pasos[0] as string, 'fill-opacity': op, 'fill-antialias': true}},
+  {id: 'mar-terrazas', type: 'fill', source: 'ne-terrazas', paint: {
+    'fill-color': ['step', ['get', 'prof'], ...pasos] as unknown as ExpressionSpecification, 'fill-opacity': op, 'fill-antialias': true}},
+];
+
 /** Capas cartográficas del mapa base (debajo de las anotaciones). */
 const capasBase = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rampa: [number, string][], hayLucesNasa = false): LayerSpecification[] => {
   const capas: LayerSpecification[] = [];
@@ -447,6 +529,59 @@ const capasBase = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rampa: [number, s
         'fill-color': ['step', ['get', 'prof'], ...terrazasActivas] as unknown as ExpressionSpecification,
         'fill-antialias': true}});
       capas.push({id: 'tierra', type: 'fill', source: 'ne-paises', paint: {'fill-color': c.tierra}});
+    } else if (id === 'hipsometrico') {
+      // La imagen trae tierra y mar (fondo oceánico suave de Natural Earth). De cerca, el relieve fijo afina las crestas.
+      capas.push({id: 'imagen', type: 'raster', source: 'img-hipsometrico', paint: {
+        'raster-fade-duration': 0, 'raster-resampling': 'linear', 'raster-contrast': 0.04, 'raster-saturation': 0.05}});
+      capas.push({id: 'relieve', type: 'raster', source: 'relieve-fijo', paint: {
+        'raster-opacity': ['interpolate', ['linear'], ['zoom'], 4.5, 0, 6.5, 0.35] as unknown as ExpressionSpecification,
+        'raster-fade-duration': 0, 'raster-resampling': 'linear'}});
+    } else if (id === 'tierra') {
+      capas.push({id: 'imagen', type: 'raster', source: 'img-tierra', paint: {
+        'raster-fade-duration': 0, 'raster-resampling': 'linear'}});
+      // Relieve suave encima (el fijo, en gris): da volumen a los Andes o al Zagros sin ensuciar las llanuras.
+      capas.push({id: 'relieve', type: 'raster', source: 'relieve-fijo', paint: {
+        'raster-opacity': 0.4, 'raster-saturation': -1, 'raster-fade-duration': 0, 'raster-resampling': 'linear'}});
+      capas.push(...marDegradado(['#1B4F78', 200, '#164369', 1000, '#123A5D', 2000, '#0F3152', 3000, '#0C2947',
+        4000, '#0A223D', 5000, '#081C34', 6000, '#06162B'], 1));
+    } else if (id === 'coberturas') {
+      capas.push({id: 'imagen', type: 'raster', source: 'img-coberturas', paint: {
+        'raster-fade-duration': 0, 'raster-resampling': 'linear'}});
+      // Relieve fijo en gris encima: las coberturas son planas y sin él los Andes o el Zagros desaparecen.
+      capas.push({id: 'relieve', type: 'raster', source: 'relieve-fijo', paint: {
+        'raster-opacity': 0.5, 'raster-saturation': -1, 'raster-contrast': 0.15, 'raster-fade-duration': 0, 'raster-resampling': 'linear'}});
+      capas.push({id: 'lagos', type: 'fill', source: 'ne-lagos', paint: {'fill-color': c.lago}});
+    } else if (id === 'grabado') {
+      // Líneas de agua de los grabados: trazos paralelos a la costa que se apagan mar adentro. Se trazan a los dos lados
+      // del contorno de los países (el sentido de los anillos no importa) y la tierra tapa los de dentro y las fronteras.
+      [[3, 0.32, 0.6], [7, 0.2, 0.5], [12, 0.12, 0.5]].forEach(([d, op, an], i) => {
+        for (const s of [1, -1]) {
+          capas.push({id: `agua-${i}-${s > 0 ? 'a' : 'b'}`, type: 'line', source: 'ne-paises', layout: UNIONES, paint: {
+            'line-color': c.sombra, 'line-opacity': op, 'line-width': an,
+            'line-offset': ['interpolate', ['linear'], ['zoom'], 1, s * d * 0.5, 4, s * d * 0.8, 8, s * d * 1.3] as unknown as ExpressionSpecification}});
+        }
+      });
+      // Costa de buril: trazo grueso bajo la tierra, solo asoma la mitad de fuera (las fronteras quedan tapadas).
+      capas.push({id: 'costa-buril', type: 'line', source: 'ne-paises', layout: UNIONES, paint: {
+        'line-color': c.costa, 'line-width': ['interpolate', ['linear'], ['zoom'], 1, 1.6, 5, 2.6, 9, 3.6] as unknown as ExpressionSpecification}});
+      capas.push({id: 'tierra', type: 'fill', source: 'ne-paises', paint: {'fill-color': c.tierra}});
+      capas.push({id: 'lagos', type: 'fill', source: 'ne-lagos', paint: {'fill-color': c.lago}});
+      capas.push({id: 'lagos-borde', type: 'line', source: 'ne-lagos', paint: {'line-color': c.costa, 'line-width': 1}});
+      capas.push({id: 'relieve', type: 'raster', source: 'img-grabado', paint: {
+        'raster-fade-duration': 0, 'raster-resampling': 'linear'}});
+    } else if (id === 'noche-dramatica') {
+      capas.push({id: 'tierra', type: 'fill', source: 'ne-paises', paint: {'fill-color': c.tierra}});
+      // Relieve gris azulado: el fijo sin color, aclarado (las luces de ladera hacen de luna) sobre la tierra pizarra.
+      capas.push({id: 'relieve', type: 'raster', source: 'relieve-fijo', paint: {
+        'raster-opacity': 0.85, 'raster-saturation': -1, 'raster-brightness-max': 0.82, 'raster-brightness-min': 0.04,
+        'raster-fade-duration': 0, 'raster-resampling': 'linear'}});
+      capas.push({id: 'lagos', type: 'fill', source: 'ne-lagos', paint: {'fill-color': c.lago}});
+      // Mar casi negro, con la batimetría apenas insinuada (la plataforma un punto más clara).
+      capas.push(...marDegradado(['#0B1320', 200, '#081019', 1000, '#070D16', 2000, '#060B13', 3000, '#050A11',
+        4000, '#05090F', 5000, '#04080D', 6000, '#04070C'], 1));
+      capas.push({id: 'luces-nasa', type: 'raster', source: 'img-luces', paint: {
+        'raster-fade-duration': 0, 'raster-resampling': 'linear', 'raster-brightness-max': 1}});
+      capas.push({id: 'mm-apagones', type: 'fill', source: 'mm-apagones', paint: {'fill-color': c.tierra, 'fill-opacity': ['get', 'op']}});
     } else if (id === 'realista') {
       // Sin red, al menos se ve la tierra; con red, la altitud colorea mar y montaña.
       capas.push({id: 'tierra', type: 'fill', source: 'ne-paises', paint: {'fill-color': c.tierra}});
@@ -494,12 +629,12 @@ const capasBase = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rampa: [number, s
   capas.push({id: 'mm-territorio', type: 'fill', source: 'mm-territorios', paint: {
     'fill-color': ['get', 'color'], 'fill-opacity': ['get', 'op']}});
 
-  if (esVectorPropio && id !== 'satelite') {
+  if (esVectorPropio && id !== 'satelite' && !esImagen(id)) {
     capas.push({id: 'lagos', type: 'fill', source: 'ne-lagos', paint: {
       'fill-color': id === 'atlas' ? colorLagoAtlas(c.lago) : c.lago}});
   }
 
-  if (o.relieve || id === 'realista' || id === 'atlas') {
+  if ((o.relieve || id === 'realista' || id === 'atlas') && !esImagen(id)) {
     // Relieve fijo (imagen de atlas pre-calculada): solo marca las montañas y es idéntico en cada fotograma.
     // El atlas no lo usa: llega solo a z7 (borroso de cerca), tiñe de pardo y mete grano en las llanuras.
     if (id !== 'atlas') {
@@ -540,7 +675,7 @@ const capasBase = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rampa: [number, s
   }
 
   if (esVectorPropio) {
-    if (o.rios && id !== 'satelite') {
+    if (o.rios && id !== 'satelite' && id !== 'tierra') {
       capas.push({id: 'rios', type: 'line', source: 'ne-rios', minzoom: 2.5, layout: UNIONES, paint: {
         'line-color': c.rio,
         'line-width': ['interpolate', ['linear'], ['zoom'], 3, 0.4, 6, 1.2, 9, 2.2],
@@ -554,7 +689,10 @@ const capasBase = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rampa: [number, s
     }
     // Solo fronteras en tierra: la costa no lleva trazo, el contraste lo da el mar (como en la referencia).
     // Atlas: 1–2 px a 960 que oscurecen ×0,90, casi igual de finas cerca y lejos.
-    capas.push({id: 'fronteras', type: 'line', source: 'ne-fronteras', layout: UNIONES, paint: {
+    // Estilos de imagen: sin divisiones políticas. La capa existe (épocas y capas temáticas se anclan a ella) pero
+    // oculta; las fronteras que hagan falta las dibuja el elemento que las pide (país resaltado, época…).
+    capas.push({id: 'fronteras', type: 'line', source: 'ne-fronteras',
+      layout: esImagen(id) ? {...UNIONES, visibility: 'none'} : UNIONES, paint: {
       'line-color': c.frontera,
       'line-width': id === 'atlas' ? ['interpolate', ['linear'], ['zoom'], 1, 0.8, 5, 1.5, 9, 2]
         : ['interpolate', ['linear'], ['zoom'], 1, 0.5, 4, 1, 7, 1.8, 10, 2.6],
@@ -1014,6 +1152,10 @@ export const construirEstilo = async (id: EstiloId, o: OpcionesEstilo, preset?: 
   const rampa = propio?.rampaAltitud?.length ? propio.rampaAltitud : RAMPA_ALTITUD;
   const sources: Record<string, SourceSpecification> = {...fuentesBase()};
   if (o.relieve || o.terreno3d || id === 'realista' || id === 'atlas') Object.assign(sources, fuentesRelieve());
+  if (id === 'tierra' || id === 'noche-dramatica') {
+    sources['ne-oceano'] = {type: 'geojson', data: abs('data/oceano.geojson'), tolerance: 0.1};
+    sources['ne-terrazas'] = {type: 'geojson', data: abs('data/terrazas.geojson'), tolerance: 0.3};
+  }
   if (id === 'atlas') {
     // Misma tolerancia de simplificación que 'ne-paises': así la costa del mar y la del país se simplifican igual.
     // El mar y las terrazas vienen partidos en celdas de 5° (scripts/rejilla-poligonos.mjs): de una pieza (un polígono
@@ -1044,7 +1186,7 @@ export const construirEstilo = async (id: EstiloId, o: OpcionesEstilo, preset?: 
 
   // Ciudad real en 3D (OpenStreetMap, src/ciudad3d.ts) entre el mapa base y las anotaciones, con sus monumentos.
   let capasCiudad: LayerSpecification[] = [];
-  const nocheCiudad = o.ciudadNoche ?? (id === 'noche' || id === 'luces');
+  const nocheCiudad = o.ciudadNoche ?? (id === 'noche' || id === 'luces' || id === 'noche-dramatica');
   if (o.ciudad3d) {
     sources[FUENTE_CIUDAD] = fuenteCiudad();
     const ocultas = await prepararHitos({hitos3d: o.hitos3d, hitosFuera: o.hitosFuera, noche: nocheCiudad});

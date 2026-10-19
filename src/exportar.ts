@@ -1,3 +1,4 @@
+import {coberturasEnMapa, rejillaCoberturasLista} from './coberturas';
 import './filtrado';
 import {ampliarPlanoLejano} from './plano-lejano';
 import './maplibre-worker';
@@ -310,7 +311,7 @@ class Renderizador {
   }
 
   async iniciar() {
-    await Promise.all([precargarImagenes(this.p), precargarGeometrias(), cargarFuentes(), precargarModelos(), precargarTematicas(this.p),
+    await Promise.all([precargarImagenes(this.p), precargarGeometrias(), cargarFuentes(), precargarModelos(), precargarTematicas(this.p), this.p.estilo === 'coberturas' ? rejillaCoberturasLista() : null,
       precargarEpocas(this.p)]); // épocas: fronteras de otro año y frentes con datos
     // Monumentos 3D ajustados a OSM (src/hitos-ajuste.ts): se resuelven ANTES del estilo y del primer fotograma y se
     // congelan hasta destruir(): la posición no cambia a mitad del vídeo.
@@ -497,7 +498,7 @@ class Renderizador {
     medir('componerMapa', () => componerMapa(ctx, this.map.getCanvas(), lienzo.width, lienzo.height, this.p.opciones, this.p.estilo,
       {zoom: this.map.getZoom(), inclinacion: this.map.getPitch()}));
     sincronizar('gpu.componerMapa', lienzo);
-    medir('pintarOverlay', () => pintarOverlay(ctx, lienzo.width, lienzo.height, this.p, t, {datosEn: datosEnMapa(this.map), focoEn: focoEnMapa(this.map), presenciaEn: presenciaEnMapa(this.map), memoria: this.memoriaOverlay}));
+    medir('pintarOverlay', () => pintarOverlay(ctx, lienzo.width, lienzo.height, this.p, t, {datosEn: datosEnMapa(this.map), focoEn: focoEnMapa(this.map), presenciaEn: presenciaEnMapa(this.map), coberturasEn: coberturasEnMapa(this.map), memoria: this.memoriaOverlay}));
     sincronizar('gpu.overlay', lienzo);
   }
 

@@ -205,7 +205,7 @@ const atender = (req, res) => {
   if (ruta.startsWith('/relieve/')) {
     const tesela = normalize(join(RELIEVE, ruta.slice('/relieve/'.length)));
     if (tesela.startsWith(RELIEVE + sep) && existsSync(tesela) && statSync(tesela).isFile()) {
-      res.writeHead(200, {'Content-Type': 'image/webp', 'Cache-Control': 'max-age=86400'});
+      res.writeHead(200, {'Content-Type': tesela.endsWith('.png') ? 'image/png' : 'image/webp', 'Cache-Control': 'max-age=86400'});
       return enviar(tesela, res);
     }
   }

@@ -1,0 +1,679 @@
+{
+ "version": 1,
+ "id": "20261019223159-tox1",
+ "creado": "2026-10-19T22:31:59.108Z",
+ "nombre": "Ormuz en 30 s",
+ "ancho": 1920,
+ "alto": 1080,
+ "fps": 30,
+ "duracion": 30,
+ "estilo": "atlas",
+ "opciones": {
+  "relieve": true,
+  "terreno3d": false,
+  "exageracion": 1.4,
+  "globo": false,
+  "etiquetasPaises": true,
+  "soloHistoria": true,
+  "modelos3d": true,
+  "ciudades": true,
+  "rios": false,
+  "provincias": false,
+  "mares": true,
+  "colorearPaises": false,
+  "grano": 0,
+  "vineta": 0.45,
+  "desenfoque": 0.6,
+  "etalonaje": 0,
+  "idioma": "es"
+ },
+ "fuente": "Natural Earth · AWS Terrain Tiles",
+ "esquema": 2,
+ "camara": [
+  {
+   "id": "3ef7b1fc",
+   "t": 0,
+   "centro": [
+    56.45,
+    26.55
+   ],
+   "zoom": 5.4,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "zoom_in"
+  },
+  {
+   "id": "fe713fe1",
+   "t": 2.99,
+   "centro": [
+    56.45,
+    26.55
+   ],
+   "zoom": 5.849,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "5d882ad5",
+   "t": 3,
+   "centro": [
+    51.5,
+    27
+   ],
+   "zoom": 5.2,
+   "rumbo": 25,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "detalle",
+   "corte": true
+  },
+  {
+   "id": "2cb93d5c",
+   "t": 6.98,
+   "centro": [
+    51.5,
+    27
+   ],
+   "zoom": 5.38,
+   "rumbo": 25,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "a42213c2",
+   "t": 6.99,
+   "centro": [
+    56.45,
+    26.55
+   ],
+   "zoom": 7.2,
+   "rumbo": 0,
+   "inclinacion": 0,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "cenital",
+   "corte": true
+  },
+  {
+   "id": "12ad2d7b",
+   "t": 10.52,
+   "centro": [
+    56.45,
+    26.55
+   ],
+   "zoom": 7.359,
+   "rumbo": 0,
+   "inclinacion": 0,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "6a397a00",
+   "t": 10.53,
+   "centro": [
+    56.0797,
+    26.75429
+   ],
+   "zoom": 6.8,
+   "rumbo": 25,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_medio",
+   "corte": true
+  },
+  {
+   "id": "d2824b34",
+   "t": 14.07,
+   "centro": [
+    56.81821,
+    26.44637
+   ],
+   "zoom": 6.8,
+   "rumbo": 25,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "50e63272",
+   "t": 14.08,
+   "centro": [
+    56.45,
+    26.55
+   ],
+   "zoom": 6.4,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_general",
+   "corte": true
+  },
+  {
+   "id": "c236a87b",
+   "t": 17.61,
+   "centro": [
+    56.45,
+    26.55
+   ],
+   "zoom": 6.559,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "db909165",
+   "t": 17.62,
+   "centro": [
+    56.293,
+    24.925
+   ],
+   "zoom": 6,
+   "rumbo": 25,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "detalle",
+   "corte": true
+  },
+  {
+   "id": "bfaa86b2",
+   "t": 21.33,
+   "centro": [
+    56.293,
+    24.925
+   ],
+   "zoom": 6.167,
+   "rumbo": 25,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "bca62d2a",
+   "t": 21.34,
+   "centro": [
+    58.852,
+    24.37
+   ],
+   "zoom": 5.6,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "zoom_out",
+   "corte": true
+  },
+  {
+   "id": "59f369ed",
+   "t": 23.99,
+   "centro": [
+    58.852,
+    24.37
+   ],
+   "zoom": 5.203,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "88dd0be9",
+   "t": 24,
+   "centro": [
+    56.45,
+    26.55
+   ],
+   "zoom": 5.4,
+   "rumbo": 25,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_general",
+   "corte": true
+  },
+  {
+   "id": "74b8cc72",
+   "t": 26.99,
+   "centro": [
+    56.45,
+    26.55
+   ],
+   "zoom": 5.535,
+   "rumbo": 25,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "4e66b2f7",
+   "t": 27,
+   "centro": [
+    56.45,
+    26.55
+   ],
+   "zoom": 5.4,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_general",
+   "corte": true
+  },
+  {
+   "id": "81be9d55",
+   "t": 30,
+   "centro": [
+    56.45,
+    26.55
+   ],
+   "zoom": 5.535,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false
+  }
+ ],
+ "elementos": [
+  {
+   "id": "e88b1e42",
+   "desde": 0,
+   "hasta": 10.53,
+   "oculto": false,
+   "bando": "Irán",
+   "tipo": "pais",
+   "nombre": "Irán",
+   "iso": "IRN",
+   "color": "#E29D64",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6
+  },
+  {
+   "id": "312f1253",
+   "desde": 21.34,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Irán",
+   "tipo": "pais",
+   "nombre": "Irán",
+   "iso": "IRN",
+   "color": "#E29D64",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6
+  },
+  {
+   "id": "c735c363",
+   "desde": 7,
+   "hasta": 10.53,
+   "oculto": false,
+   "bando": "Omán",
+   "tipo": "pais",
+   "nombre": "Omán",
+   "iso": "OMN",
+   "color": "#679759",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6
+  },
+  {
+   "id": "2c2d7b53",
+   "desde": 0.5,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "leyenda",
+   "nombre": "Leyenda",
+   "fundido": 0.5
+  },
+  {
+   "id": "0e81e5ab",
+   "desde": 0,
+   "hasta": 3,
+   "oculto": false,
+   "tipo": "trafico",
+   "nombre": "Tráfico",
+   "puntos": [
+    [
+     50.8,
+     27.4
+    ],
+    [
+     53.4,
+     26.1
+    ],
+    [
+     55.8,
+     26.4
+    ],
+    [
+     56.45,
+     26.62
+    ],
+    [
+     56.75,
+     26.25
+    ],
+    [
+     56.9,
+     25.6
+    ],
+    [
+     57.8,
+     24.9
+    ],
+    [
+     58.8,
+     24.5
+    ]
+   ],
+   "barcos": 11,
+   "vuelta": 24,
+   "sentido": "ambos",
+   "color": "#2E6F8E",
+   "anchoKm": 25,
+   "tamano": 0.85,
+   "carril": true,
+   "fundido": 0.8,
+   "modelo": "petrolero"
+  },
+  {
+   "id": "42263897",
+   "desde": 0.2,
+   "hasta": 4.1,
+   "oculto": false,
+   "cruza": true,
+   "tipo": "titulo",
+   "nombre": "Título",
+   "texto": "Un estrecho que mueve el mundo",
+   "subtitulo": "",
+   "posicion": "arriba",
+   "fundido": 0.4,
+   "lectura": "titulo"
+  },
+  {
+   "id": "a5d6e558",
+   "desde": 3.3,
+   "hasta": 6.99,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    50.16,
+    26.64
+   ],
+   "texto": "Ras Tanura",
+   "tamano": 26,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4,
+   "lectura": "rotulo"
+  },
+  {
+   "id": "75568c08",
+   "desde": 7.29,
+   "hasta": 10.53,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    56.9,
+    26.65
+   ],
+   "texto": "≈ 50 km de anchura",
+   "tamano": 26,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4,
+   "lectura": "rotulo"
+  },
+  {
+   "id": "96b20210",
+   "desde": 10.83,
+   "hasta": 14.08,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    57.3,
+    25.4
+   ],
+   "texto": "Petroleros",
+   "tamano": 26,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4,
+   "lectura": "rotulo"
+  },
+  {
+   "id": "778a32b3",
+   "desde": 14.28,
+   "hasta": 18.68,
+   "oculto": false,
+   "cruza": true,
+   "tipo": "cifra",
+   "nombre": "del petróleo mundial (EIA)",
+   "valor": 20,
+   "prefijo": "≈ ",
+   "sufijo": " %",
+   "etiqueta": "del petróleo mundial (EIA)",
+   "decimales": 0,
+   "posicion": "derecha",
+   "crece": 1.5,
+   "color": "#DD2736",
+   "fundido": 0.4
+  },
+  {
+   "id": "bb778413",
+   "desde": 17.82,
+   "hasta": 20.82,
+   "oculto": false,
+   "tipo": "titulo",
+   "nombre": "Título",
+   "texto": "Apenas hay rutas alternativas",
+   "subtitulo": "",
+   "posicion": "arriba",
+   "fundido": 0.2,
+   "lectura": "aviso"
+  },
+  {
+   "id": "8d350e9c",
+   "desde": 21.64,
+   "hasta": 24,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    56.27,
+    27.18
+   ],
+   "texto": "Bandar Abbas",
+   "tamano": 26,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4,
+   "lectura": "rotulo"
+  },
+  {
+   "id": "5f598818",
+   "desde": 22.1,
+   "hasta": 25.9,
+   "oculto": false,
+   "cruza": true,
+   "tipo": "titulo",
+   "nombre": "Título",
+   "texto": "El mundo pende de ≈ 50 km",
+   "subtitulo": "",
+   "posicion": "arriba",
+   "fundido": 0.4,
+   "lectura": "cta"
+  },
+  {
+   "id": "6245b6ed",
+   "desde": 25.9,
+   "hasta": 30,
+   "oculto": false,
+   "cruza": true,
+   "tipo": "titulo",
+   "nombre": "Título",
+   "texto": "Sigue para más mapas",
+   "subtitulo": "",
+   "posicion": "arriba",
+   "fundido": 0.4,
+   "lectura": "cta"
+  },
+  {
+   "id": "e337d032",
+   "desde": 17.720000000000002,
+   "hasta": 21.220000000000002,
+   "oculto": false,
+   "bando": "Omán",
+   "tipo": "ruta",
+   "nombre": "Oleoducto a Fujairah",
+   "puntos": [
+    [
+     54,
+     23.8
+    ],
+    [
+     56.33,
+     25.12
+    ]
+   ],
+   "color": "#679759",
+   "grosor": 4,
+   "discontinua": true,
+   "flecha": true,
+   "forma": "arco",
+   "trazo": 2,
+   "fundido": 0.2,
+   "estilo": "linea"
+  },
+  {
+   "id": "06e532c6",
+   "desde": 21.37,
+   "hasta": 23.92,
+   "oculto": false,
+   "bando": "Irán",
+   "tipo": "zona",
+   "nombre": "Estrecho de Ormuz",
+   "en": [
+    56.45,
+    26.55
+   ],
+   "radioKm": 30,
+   "color": "#E29D64",
+   "discontinua": false,
+   "estilo": "objetivo",
+   "fundido": 0.5
+  },
+  {
+   "id": "94aa40f1",
+   "desde": 24.05,
+   "hasta": 30,
+   "oculto": false,
+   "tipo": "ruta",
+   "nombre": "Ruta de los petroleros",
+   "puntos": [
+    [
+     52,
+     26.8
+    ],
+    [
+     56.45,
+     26.62
+    ],
+    [
+     58.8,
+     24.5
+    ]
+   ],
+   "color": "#9A9084",
+   "grosor": 4,
+   "discontinua": true,
+   "flecha": true,
+   "forma": "recta",
+   "trazo": 2,
+   "fundido": 0.2,
+   "estilo": "linea"
+  },
+  {
+   "id": "20cdcce4",
+   "desde": 27.05,
+   "hasta": 30,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "ORMUZ",
+   "en": [
+    56.45,
+    26.62
+   ],
+   "texto": "ORMUZ",
+   "color": "#9A9084",
+   "estilo": "pulso",
+   "etiqueta": "papel",
+   "fundido": 0.3
+  }
+ ],
+ "narracion": [
+  {
+   "desde": 0,
+   "hasta": 3,
+   "texto": "Un estrecho que mueve el mundo · Irán · petroleros"
+  },
+  {
+   "desde": 3,
+   "hasta": 6.99,
+   "texto": "Ras Tanura · Todo el petróleo del Golfo sale por aquí, entre Irán y Omán. · petroleros"
+  },
+  {
+   "desde": 6.99,
+   "hasta": 10.53,
+   "texto": "≈ 50 km de anchura · En su punto más estrecho, Irán y Omán casi se tocan. · Irán · Omán"
+  },
+  {
+   "desde": 10.53,
+   "hasta": 14.08,
+   "texto": "Petroleros · petroleros"
+  },
+  {
+   "desde": 14.08,
+   "hasta": 17.62,
+   "texto": "≈ 20 % del petróleo mundial · Por él pasan cada día unos 20 millones de barriles. · petroleros"
+  },
+  {
+   "desde": 17.62,
+   "hasta": 21.34,
+   "texto": "Apenas hay rutas alternativas · El oleoducto a Fujairah solo desvía una parte."
+  },
+  {
+   "desde": 21.34,
+   "hasta": 24,
+   "texto": "Bandar Abbas · Un cierre dispararía el precio del crudo. · Irán · petroleros"
+  },
+  {
+   "desde": 24,
+   "hasta": 30,
+   "texto": "El mundo pende de ≈ 50 km"
+  }
+ ]
+}

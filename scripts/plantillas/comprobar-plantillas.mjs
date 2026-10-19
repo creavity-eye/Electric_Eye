@@ -23,6 +23,9 @@ for (const t of lista) {
   if (!t.formatos) continue;
   for (const f of ['16:9', '9:16']) if (!t.formatos[f]) fallos.push(`${n}: sin versión ${f}`);
   if (!t.campos || !Object.keys(t.campos).length) fallos.push(`${n}: sin campos rellenables`);
+  // Las de planos con nombre (plantillas-a) traen además su hoja y su proyecto de prueba en scripts/plantillas; las de
+  // plantillas-b se prueban con sus propios scripts.
+  if (!t.planos) continue;
   if (!Array.isArray(t.planos) || t.planos.length < 3) fallos.push(`${n}: menos de 3 planos con nombre`);
   for (const pl of t.planos ?? []) {
     const nombre = pl.split('—')[0].toLowerCase();

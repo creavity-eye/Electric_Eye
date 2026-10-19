@@ -15,7 +15,18 @@
       "Misiles: elemento ataque con el modelo REAL del país X (Irán: kheibar/fateh-110, shahed; Rusia: iskander, kalibr; China: df-21d; EE. UU.: tomahawk) y ataque.pais; modo balistico o crucero, origen en una base real de X y destino en una ciudad de Y; uno o dos por plano.",
       "Defensas: piezas del país Y en su sitio real (Israel: cupula-lanzador y cupula-radar, arrow-3; EE. UU.: patriot, thaad; Rusia: s-400; China: hq-9) y un ataque modo cupula o interceptado para la interceptación y modo impacto para lo que pasa.",
       "Cifra medida con la herramienta medir (distancia origen-destino) pegada a la ruta; cierre con la conclusión en pantalla. Si Y no tiene defensa en el catálogo (buscar_modelos_3d), no se inventa: solo impacto."
-    ]
+    ],
+    "campos": [
+      "País atacante X",
+      "País defendido Y",
+      "Título"
+    ],
+    "gancho": "Gancho: zoom_in sobre la región con «LA SALVA» en 0,2 s. Planos de cine: zoom_in 0–3, plano_general 3–6,5 (distancia medida), plano_medio sobre la base de X 6,5–9,5 (lanzamiento), detalle sobre Y 9,5–12,5 (defensa e interceptación), orbita 12,5–15 (cierre con el alcance y su fuente).",
+    "formatos": {
+      "16:9": "16:9: planos de 4–5 s con más aire lateral; rótulos junto a lo que nombran; leyenda abajo a la izquierda; título arriba.",
+      "9:16": "9:16: se monta en 16:9 y se pasa con cambiar_formato 9:16 (reencuadre por foco, sujeto en y 760, inclinación 50–55°, planos de 2,5–4 s); nada de texto en la columna de botones (x ≥ 780 desde y 840) ni bajo y 1500; rótulos de ≤ 3 palabras; un texto de pantalla a la vez."
+    },
+    "ejemplo_vertical": "Pieza de 15 s en 9:16 (reel): ataque de Irán a Israel. Misiles reales de Irán (Kheibar Shekan y Shahed-136), las defensas reales de Israel (Cúpula de Hierro y Arrow-3), impactos y una interceptación. Título: LA SALVA. Revísalo y expórtalo."
   },
   {
     "id": "naval",
@@ -32,7 +43,18 @@
       "Flota: un grupo en formación (cuña o línea, con rumbo) con forma unidad e icono real: portaaviones solo si el país lo tiene (EE. UU., China con fujian, Reino Unido, Francia, India...), destructores del país (destructor, type-055, saar-6...) y submarino; separados 25–40 km, nunca apilados. Pieza suelta: tipo modelo con modelo, pais, en y rumbo.",
       "Aviones o rutas que salen de bases reales (ruta con movil + paisMovil); países en su bando; mar con su nombre.",
       "Cifra con medir (distancia de la flota a la costa); sin cifras de buques que no tengas con fuente. Cierre con la conclusión en pantalla."
-    ]
+    ],
+    "campos": [
+      "País de la flota",
+      "Mar o estrecho Z",
+      "Título"
+    ],
+    "gancho": "Gancho: zoom_in sobre el mar Z con el título. Planos: zoom_in, plano_general (distancia a la costa), detalle sobre la flota (entra con el corte), orbita sobre la formación, zoom_out con los aviones y la conclusión.",
+    "formatos": {
+      "16:9": "16:9: planos de 4–5 s con más aire lateral; rótulos junto a lo que nombran; leyenda abajo a la izquierda; título arriba.",
+      "9:16": "9:16: se monta en 16:9 y se pasa con cambiar_formato 9:16 (reencuadre por foco, sujeto en y 760, inclinación 50–55°, planos de 2,5–4 s); nada de texto en la columna de botones (x ≥ 780 desde y 840) ni bajo y 1500; rótulos de ≤ 3 palabras; un texto de pantalla a la vez."
+    },
+    "ejemplo_vertical": "Reel vertical 9:16 de 15 s: despliegue naval de EE. UU. en el Caribe frente a Venezuela. Un portaaviones con dos destructores en formación de cuña, un submarino y la ruta de los aviones desde Puerto Rico. Título: EL ASEDIO. Revísalo y expórtalo."
   },
   {
     "id": "frente",
@@ -49,7 +71,18 @@
       "Planos: 1) el teatro entero; 2) acercar a la línea; 3) órbita sobre el punto caliente; 4) cierre con el balance.",
       "Fichas de pie (tanque, soldado, dron) a ambos lados de la línea, con el modelo del país que actúa (t-90m de Rusia, etc.); los dos bandos con su color.",
       "Una cifra con fuente y fecha por plano, o ninguna; la superficie con medir si hay polígono."
-    ]
+    ],
+    "campos": [
+      "Región R",
+      "Bandos",
+      "Título"
+    ],
+    "gancho": "Gancho: zoom_in sobre el teatro con el título y el frente ya pintado. Planos: zoom_in, plano_general, cenital sobre la zona caliente, plano_medio (cifra medida), orbita, zoom_out con el balance y su fuente; un rótulo nuevo con cada corte.",
+    "formatos": {
+      "16:9": "16:9: planos de 4–5 s con más aire lateral; rótulos junto a lo que nombran; leyenda abajo a la izquierda; título arriba.",
+      "9:16": "9:16: se monta en 16:9 y se pasa con cambiar_formato 9:16 (reencuadre por foco, sujeto en y 760, inclinación 50–55°, planos de 2,5–4 s); nada de texto en la columna de botones (x ≥ 780 desde y 840) ni bajo y 1500; rótulos de ≤ 3 palabras; un texto de pantalla a la vez."
+    },
+    "ejemplo_vertical": "Reel vertical 9:16 de 20 s del frente en Ucrania: Rusia y Ucrania en sus bandos, la línea del frente avanzando con fechas reales, fichas de tanques y soldados a ambos lados y título EL FRENTE. Revísalo y expórtalo."
   },
   {
     "id": "ciudad",
@@ -66,7 +99,17 @@
       "Montar el plano de establecimiento que devuelve; hitos con pin en su [lon, lat]; no repetir con textos calles, ríos ni barrios.",
       "Dos o tres planos de 4–5 s: establecer (z ~13), acercar a un monumento (z 15, 60°) y órbita lenta. Título con la población con año y margen o con la fuente (OpenStreetMap).",
       "Necesita internet; si la vista previa sale sin calles, decirlo en una línea y seguir."
-    ]
+    ],
+    "campos": [
+      "Ciudad C",
+      "Día o noche"
+    ],
+    "gancho": "Gancho: el monumento encendido con el título en 0,2 s. En 9:16 el monumento va en el centro óptico (y 760) y el título arriba dentro de la zona segura.",
+    "formatos": {
+      "16:9": "16:9: planos de 4–5 s con más aire lateral; rótulos junto a lo que nombran; leyenda abajo a la izquierda; título arriba.",
+      "9:16": "9:16: se monta en 16:9 y se pasa con cambiar_formato 9:16 (reencuadre por foco, sujeto en y 760, inclinación 50–55°, planos de 2,5–4 s); nada de texto en la columna de botones (x ≥ 780 desde y 840) ni bajo y 1500; rótulos de ≤ 3 palabras; un texto de pantalla a la vez."
+    },
+    "ejemplo_vertical": "Tokio en 3D de noche: pieza de 8 s en 9:16 (reel) con los edificios de OpenStreetMap, ventanas encendidas y la Torre de Tokio. Título: TOKIO DE NOCHE. Revísalo y expórtalo."
   },
   {
     "id": "starship",
@@ -82,6 +125,74 @@
       "Un elemento lanzamiento {modelo: starship, origen: [-97.157, 25.997], regreso: torre, desde: 0.5} (todas las fases por defecto); duración del proyecto ≈ 66 s.",
       "Planos sobre lo que pasa: despegue a ~130 km (zoom ~9), Max-Q, separación a ~350 km con 40–45° de inclinación, regreso a la torre, órbita y un corte al Índico para reingreso y amerizaje; la posición de nave y propulsor sale de posicionMision.",
       "Rótulos cortos de cada fase (Max-Q, Separación, Captura en la torre, Reingreso, Amerizaje) y una cifra con fuente (≈ 121 m de altura, 33 motores Raptor); nada inventado."
-    ]
+    ],
+    "campos": [
+      "Plataforma de lanzamiento",
+      "Tipo de regreso (torre o amerizaje)"
+    ],
+    "gancho": "Gancho: la plataforma con el título y la cifra (≈ 121 m, 33 Raptor) en 0,2 s. Un rótulo por fase entrando con el corte; en 9:16 los rótulos van sobre la nave, no en la columna de botones.",
+    "formatos": {
+      "16:9": "16:9: planos de 4–5 s con más aire lateral; rótulos junto a lo que nombran; leyenda abajo a la izquierda; título arriba.",
+      "9:16": "9:16: se monta en 16:9 y se pasa con cambiar_formato 9:16 (reencuadre por foco, sujeto en y 760, inclinación 50–55°, planos de 2,5–4 s); nada de texto en la columna de botones (x ≥ 780 desde y 840) ni bajo y 1500; rótulos de ≤ 3 palabras; un texto de pantalla a la vez."
+    },
+    "ejemplo_vertical": "Lanzamiento de Starship con reingreso: 66 s en 9:16 (reel) desde Starbase, con el Super Heavy volviendo a la torre y el amerizaje de la nave en el Índico. Título: STARSHIP. Revísalo y expórtalo."
+  },
+  {
+    "id": "explicador",
+    "titulo": "Explicador de 30 s",
+    "reconoce": [
+      "explica en 30 s X",
+      "X en 30 segundos",
+      "por qué importa X",
+      "explicador de X"
+    ],
+    "campos": [
+      "Idea (una frase)",
+      "Lugar del mapa",
+      "Cifra con fuente",
+      "Frase de cierre"
+    ],
+    "gancho": "Gancho (0–3 s): zoom_in sobre el lugar con la idea como título de ≤ 6 palabras en 0,2 s, sin subtítulo (caben 9 palabras en 3 s).",
+    "ejemplo": "Explicador de 30 s en 16:9: por qué importa el estrecho de Ormuz. Una idea, un mapa y una cifra con fuente (≈ 20 % del petróleo mundial, EIA). Título: UN ESTRECHO QUE MUEVE EL MUNDO. Revísalo.",
+    "ejemplo_vertical": "Explicador de 30 s en vertical 9:16: por qué importa el estrecho de Ormuz. Una idea, un mapa y una cifra con fuente (≈ 20 % del petróleo mundial, EIA). Título: UN ESTRECHO QUE MUEVE EL MUNDO. Revísalo.",
+    "receta": [
+      "UNA idea, UN mapa, UNA cifra: plantilla_reel({duracion: 30, aplicar: true}) → 9 planos de 2,5–4 s (gancho 3 s, contexto 4, desarrollo 3 planos, giro, consecuencia, cierre 6 s con frase y llamada).",
+      "Desarrollo en tres pasos (uno por plano): la medida (medir), lo que se mueve (tráfico, ruta o pieza) y la cifra como cartela con fuente.",
+      "Giro: un aviso con fuente y algo que entre EN el mapa en ese plano (ruta, zona o pieza); nada de planos solo con un título.",
+      "Países con bando y leyenda; cada uno vive solo en los pasos que lo nombran (locucion/trata)."
+    ],
+    "formatos": {
+      "16:9": "16:9: planos de 4–5 s con más aire lateral; rótulos junto a lo que nombran; leyenda abajo a la izquierda; título arriba.",
+      "9:16": "9:16: se monta en 16:9 y se pasa con cambiar_formato 9:16 (reencuadre por foco, sujeto en y 760, inclinación 50–55°, planos de 2,5–4 s); nada de texto en la columna de botones (x ≥ 780 desde y 840) ni bajo y 1500; rótulos de ≤ 3 palabras; un texto de pantalla a la vez."
+    }
+  },
+  {
+    "id": "linea-tiempo",
+    "titulo": "Línea de tiempo histórica",
+    "reconoce": [
+      "línea de tiempo de R",
+      "historia de las fronteras de R",
+      "de AAAA a AAAA en R",
+      "cómo cambió el mapa de R"
+    ],
+    "campos": [
+      "Región R",
+      "Años (1914, 1920, 1938, 1945, 1956, 1960, 1994)",
+      "Hito de cada época",
+      "Pregunta de cierre"
+    ],
+    "gancho": "Gancho (0–4 s): zoom_in sobre la región con la primera época ya pintada, el año en la esquina y el título en 0,2 s.",
+    "ejemplo": "Línea de tiempo de 40 s en 16:9: Europa de 1914 a 1994, con las fronteras de cada época, su año y un hito por época. Título: UN SIGLO DE FRONTERAS. Revísalo.",
+    "ejemplo_vertical": "Línea de tiempo de 40 s en vertical 9:16: Europa de 1914 a 1994, con las fronteras de cada época, su año y un hito por época. Título: UN SIGLO DE FRONTERAS. Revísalo.",
+    "receta": [
+      "Una llamada a epoca({anio, desde, hasta, paises con color y bando}) por época, encadenadas (fundido 1,5 s): el año sale solo en la esquina; archivo 0,5 en la primera.",
+      "Dos planos de 4 s por época (plano_general/cenital y plano_medio/detalle) y un zoom_out en la penúltima; el último vuelve al encuadre del gancho.",
+      "Por época: un subtítulo con el hecho (≤ 5 palabras + la fecha) en el primer plano y un rótulo en su lugar en el segundo; fechas de manual, nada inventado.",
+      "Cierre con una pregunta (lectura cta)."
+    ],
+    "formatos": {
+      "16:9": "16:9: planos de 4–5 s con más aire lateral; rótulos junto a lo que nombran; leyenda abajo a la izquierda; título arriba.",
+      "9:16": "9:16: se monta en 16:9 y se pasa con cambiar_formato 9:16 (reencuadre por foco, sujeto en y 760, inclinación 50–55°, planos de 2,5–4 s); nada de texto en la columna de botones (x ≥ 780 desde y 840) ni bajo y 1500; rótulos de ≤ 3 palabras; un texto de pantalla a la vez."
+    }
   }
 ]
