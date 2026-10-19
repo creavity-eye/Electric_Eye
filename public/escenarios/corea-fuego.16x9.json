@@ -198,7 +198,7 @@
   {
    "id": "e012i",
    "desde": 1,
-   "hasta": null,
+   "hasta": 6,
    "oculto": false,
    "tipo": "capa",
    "nombre": "Rutas marítimas",
@@ -289,7 +289,7 @@
   {
    "id": "e012o",
    "desde": 2.4,
-   "hasta": 6.6,
+   "hasta": 7.3,
    "oculto": false,
    "tipo": "cifra",
    "nombre": "de Seúl a la frontera (medido, Natural Earth)",
@@ -658,6 +658,38 @@
    "subtitulo": "de la zona desmilitarizada",
    "posicion": "abajo",
    "fundido": 0.4
+  }
+ ],
+ "narracion": [
+  {
+   "desde": 0,
+   "hasta": 6,
+   "texto": "La península: Corea del Norte y Corea del Sur. Seúl está a unos cuarenta kilómetros de la frontera con el Norte."
+  },
+  {
+   "desde": 6,
+   "hasta": 11.5,
+   "texto": "El Norte: KN-23 y Hwasong-18. Al norte, misiles balísticos: el KN-23, de corto alcance, y el Hwasong-18, un intercontinental de combustible sólido."
+  },
+  {
+   "desde": 11.5,
+   "hasta": 17,
+   "texto": "El Sur: K2 y K9 en la frontera. Al sur, la respuesta en tierra: carros K2 Black Panther y obuses autopropulsados K9 Thunder."
+  },
+  {
+   "desde": 17,
+   "hasta": 22.5,
+   "texto": "Seúl: la defensa antiaérea KM-SAM. Y sobre Seúl, la defensa antiaérea KM-SAM Cheongung."
+  },
+  {
+   "desde": 22.5,
+   "hasta": 28.5,
+   "texto": "De Seúl a Pionyang: unos 190 km. De una capital a otra hay unos ciento noventa kilómetros: minutos para un misil balístico."
+  },
+  {
+   "desde": 28.5,
+   "hasta": 34.5,
+   "texto": "Cierre. Dos ejércitos, una línea y una capital a cuarenta kilómetros."
   }
  ]
 }

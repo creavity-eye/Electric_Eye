@@ -627,8 +627,8 @@
   },
   {
    "id": "e00g6",
-   "desde": 9.4,
-   "hasta": 11,
+   "desde": 5.2,
+   "hasta": 9.6,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Desde 1915",
@@ -718,7 +718,7 @@
   {
    "id": "e00ga",
    "desde": 17,
-   "hasta": null,
+   "hasta": 23,
    "oculto": false,
    "tipo": "territorio",
    "nombre": "Bélgica ocupada",
@@ -735,7 +735,7 @@
   {
    "id": "e00gb",
    "desde": 17.4,
-   "hasta": null,
+   "hasta": 23,
    "oculto": false,
    "tipo": "ruta",
    "nombre": "Frente occidental",
@@ -1918,6 +1918,43 @@
    "subtitulo": "Armisticio",
    "posicion": "abajo",
    "fundido": 0.4
+  }
+ ],
+ "narracion": [
+  {
+   "desde": 0,
+   "hasta": 5,
+   "texto": "Sarajevo, 28 de junio de 1914. Sarajevo, 28 de junio de 1914. Asesinan al heredero de Austria-Hungría."
+  },
+  {
+   "desde": 5,
+   "hasta": 11,
+   "texto": "Los dos bloques: Entente y Potencias Centrales. En cinco semanas, las alianzas arrastran a toda Europa."
+  },
+  {
+   "desde": 11,
+   "hasta": 17,
+   "texto": "Agosto de 1914: Alemania invade Bélgica hacia París. Alemania invade Bélgica para caer sobre París. La detienen en el Marne."
+  },
+  {
+   "desde": 17,
+   "hasta": 23,
+   "texto": "El frente occidental se congela: del mar del Norte a Suiza. A finales de 1914, una línea de trincheras va del mar del Norte a Suiza."
+  },
+  {
+   "desde": 23,
+   "hasta": 28,
+   "texto": "Verdún, 1916. En Verdún, durante diez meses, se lucha por unos pocos kilómetros."
+  },
+  {
+   "desde": 28,
+   "hasta": 33,
+   "texto": "Galípoli, 1915: la Entente intenta abrir los Dardanelos. En Galípoli, la Entente intenta forzar los Dardanelos y fracasa."
+  },
+  {
+   "desde": 33,
+   "hasta": 40,
+   "texto": "1917: EE. UU. entra en la guerra; 11 de noviembre de 1918, armisticio. En 1917 entra Estados Unidos. El 11 de noviembre de 1918 callan las armas."
   }
  ]
 }

@@ -550,7 +550,7 @@
   {
    "id": "e00yk",
    "desde": 1.7,
-   "hasta": null,
+   "hasta": 6,
    "oculto": false,
    "tipo": "pais",
    "nombre": "China",
@@ -1111,8 +1111,8 @@
   },
   {
    "id": "e00z8",
-   "desde": 30.4,
-   "hasta": 34.6,
+   "desde": 28.7,
+   "hasta": 33.6,
    "oculto": false,
    "tipo": "cifra",
    "nombre": "de costa de la isla (aprox.)",
@@ -1156,6 +1156,43 @@
    "posicion": "abajo",
    "fundido": 0.4,
    "cruza": true
+  }
+ ],
+ "narracion": [
+  {
+   "desde": 0,
+   "hasta": 6,
+   "texto": "Taiwán frente a la costa de Fujian. Un bloqueo no necesita un solo desembarco: basta con cerrar el mar y el aire alrededor de la isla."
+  },
+  {
+   "desde": 6,
+   "hasta": 11.5,
+   "texto": "Primera pieza: los misiles de la costa de Fujian. Primero, los misiles: lanzadores DF-17, con planeador hipersónico, en la costa de enfrente."
+  },
+  {
+   "desde": 11.5,
+   "hasta": 17,
+   "texto": "Segunda pieza: el cerco naval. Después, el mar: destructores Type 055 y el portaaviones Fujian cierran los accesos orientales."
+  },
+  {
+   "desde": 17,
+   "hasta": 22.5,
+   "texto": "Tercera pieza: el aire; el J-20 frente al F-16V. Y el aire: cazas furtivos J-20 sobre el estrecho, y los F-16V taiwaneses despegando a su encuentro."
+  },
+  {
+   "desde": 22.5,
+   "hasta": 28.5,
+   "texto": "La respuesta: Sky Bow III y el submarino Hai Kun. Taiwán responde con defensa antiaérea Sky Bow III y con su primer submarino de fabricación propia, el Hai Kun."
+  },
+  {
+   "desde": 28.5,
+   "hasta": 34,
+   "texto": "Lo que está en juego: las rutas del Pacífico occidental. Lo que se juega no es solo la isla: es una de las rutas marítimas más transitadas del mundo."
+  },
+  {
+   "desde": 34,
+   "hasta": 40,
+   "texto": "Cierre. Cada pieza de este cerco se puede ver desde lejos. Por eso el estrecho es el punto más vigilado del Pacífico."
   }
  ]
 }

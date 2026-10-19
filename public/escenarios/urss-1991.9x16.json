@@ -1234,7 +1234,7 @@
   {
    "id": "e00xb",
    "desde": 34.2,
-   "hasta": null,
+   "hasta": 37,
    "oculto": false,
    "tipo": "pais",
    "nombre": "Rusia",
@@ -1259,6 +1259,43 @@
    "posicion": "abajo",
    "fundido": 0.4,
    "cruza": true
+  }
+ ],
+ "narracion": [
+  {
+   "desde": 0,
+   "hasta": 6,
+   "texto": "La URSS en enero de 1991: quince repúblicas. Enero de 1991. La Unión Soviética son quince repúblicas gobernadas desde Moscú."
+  },
+  {
+   "desde": 6,
+   "hasta": 12,
+   "texto": "Agosto de 1991: el golpe fallido en Moscú. En agosto, un golpe contra Gorbachov fracasa en tres días. El centro se hunde."
+  },
+  {
+   "desde": 12,
+   "hasta": 17,
+   "texto": "Septiembre de 1991: Moscú reconoce la independencia de los países bálticos. En septiembre, Moscú reconoce la independencia de Estonia, Letonia y Lituania."
+  },
+  {
+   "desde": 17,
+   "hasta": 23,
+   "texto": "1 de diciembre de 1991: Ucrania vota la independencia. El 1 de diciembre, Ucrania vota por la independencia."
+  },
+  {
+   "desde": 23,
+   "hasta": 28,
+   "texto": "8 de diciembre: Rusia, Ucrania y Bielorrusia firman en Belavezha el fin de la URSS. Una semana después, en Belavezha, Rusia, Ucrania y Bielorrusia declaran que la URSS ha dejado de existir."
+  },
+  {
+   "desde": 28,
+   "hasta": 34,
+   "texto": "21 de diciembre: en Alma-Ata, once repúblicas fundan la CEI. El 21 de diciembre, en Alma-Ata, once repúblicas fundan la Comunidad de Estados Independientes."
+  },
+  {
+   "desde": 34,
+   "hasta": 41,
+   "texto": "26 de diciembre de 1991: la URSS deja de existir; quedan quince Estados. El 26 de diciembre, la Unión Soviética deja de existir. En su lugar, quince Estados."
   }
  ]
 }

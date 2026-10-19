@@ -16,6 +16,8 @@ import {ESCENARIOS} from './escenarios.mjs';
 import {reencuadrar} from '../../servidor/reencuadre.mjs';
 import {adaptarCamaraReel, avisosReel} from '../../servidor/planos-cine.mjs';
 import {duracionPropuesta, revisarPlanosTexto, textoDeLectura} from '../../servidor/lectura.mjs';
+import {normalizar, recortarVidas} from '../../servidor/vida-guion.mjs';
+import {ajustarLectura} from '../../servidor/legibilidad.mjs';
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const SALIDA = join(RAIZ, 'public', 'escenarios');
@@ -482,6 +484,16 @@ for (const esc of ESCENARIOS) {
     avisos.push(...avisosCam.map((a) => `Cámara: ${a}`));
     if (avisosCam.length) errores++;
     proyectos[formato] = p;
+    // Vida por guion (docs/APRENDIZAJES.md, regla 1): la narración de cada plano (lo que cuenta y su locución) va al
+    // proyecto, y cada país, ruta, zona, capa o pieza vive solo en los planos que la nombran (servidor/vida-guion.mjs).
+    // Solo se queda toda la pieza lo que el escenario declara protagonista (`protagonistas`: nombre → motivo).
+    p.narracion = planos.map((q, i) => ({desde: r2(q.desde), hasta: r2(q.desde + q.duracion),
+      texto: [esc.planos[i].cuenta, esc.planos[i].locucion].filter(Boolean).join(' ')})).filter((x) => x.texto);
+    const prot = new Set(Object.keys(esc.protagonistas ?? {}).map(normalizar));
+    for (const x of p.elementos) if ([x.iso, x.pais, x.nombre].some((k) => k && prot.has(normalizar(k)))) x.fijo = true;
+    p.elementos = recortarVidas(p).elementos;
+    // Lectura real (regla 3): ningún texto se lee menos que su tiempo de lectura con los cortes y el cuadro de la cámara.
+    p.elementos = ajustarLectura(p).elementos;
     // Títulos y cartelas de la galería que siguen tras un corte (REELS-CINE §6.4.3): el título de apertura y la cifra de
     // la esquina siguen con la misma función en el plano siguiente; se marcan como cruce a propósito («cruza»).
     for (const x of revisarPlanosTexto(p)) if (x.problema === 'cruza') p.elementos.find((e) => e.id === x.elemento).cruza = true;

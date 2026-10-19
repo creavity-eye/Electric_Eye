@@ -555,8 +555,8 @@
   },
   {
    "id": "e009k",
-   "desde": 14.6,
-   "hasta": 19.2,
+   "desde": 13.2,
+   "hasta": 18.1,
    "oculto": false,
    "tipo": "cifra",
    "nombre": "del petróleo que consume el mundo (EIA, 2024)",
@@ -952,6 +952,43 @@
    "subtitulo": "La llave de Ormuz sigue en sus manos",
    "posicion": "abajo",
    "fundido": 0.4
+  }
+ ],
+ "narracion": [
+  {
+   "desde": 0,
+   "hasta": 6,
+   "texto": "Irán, el país. Irán: unos ochenta y nueve millones de habitantes entre dos mares."
+  },
+  {
+   "desde": 6,
+   "hasta": 13,
+   "texto": "El «eje»: Hezbolá, Siria (hasta 2024), milicias de Irak, hutíes. Durante dos décadas tejió una red: Hezbolá, el régimen sirio, milicias en Irak, los hutíes. En diciembre de 2024 cayó Asad."
+  },
+  {
+   "desde": 13,
+   "hasta": 19,
+   "texto": "Ormuz: la llave del petróleo. Y tiene una llave: Ormuz, por donde pasa una quinta parte del petróleo que consume el mundo."
+  },
+  {
+   "desde": 19,
+   "hasta": 25,
+   "texto": "El programa nuclear: Natanz, Fordo, Isfahán. Su programa nuclear se esconde bajo montañas: Natanz, Fordo, Isfahán."
+  },
+  {
+   "desde": 25,
+   "hasta": 31,
+   "texto": "Junio de 2025: la guerra de los doce días. En junio de 2025, Israel y después Estados Unidos los atacaron."
+  },
+  {
+   "desde": 31,
+   "hasta": 37,
+   "texto": "Bases de EE. UU. en el Golfo y su flota, al alcance de Irán. Irán respondió contra la base estadounidense de Al Udeid, en Catar."
+  },
+  {
+   "desde": 37,
+   "hasta": 43,
+   "texto": "Cierre. Hoy el escudo está roto, pero la llave de Ormuz sigue en sus manos."
   }
  ]
 }

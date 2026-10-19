@@ -318,10 +318,10 @@
   {
    "t": 29,
    "centro": [
-    13.40244,
-    52.51878
+    22,
+    48
    ],
-   "zoom": 3.6,
+   "zoom": 2.5,
    "rumbo": 17.75,
    "inclinacion": 55,
    "curva": "suave",
@@ -333,10 +333,10 @@
   {
    "t": 31.99,
    "centro": [
-    13.40244,
-    52.51878
+    22,
+    48
    ],
-   "zoom": 3.779,
+   "zoom": 2.679,
    "rumbo": 17.75,
    "inclinacion": 55,
    "curva": "suave",
@@ -346,10 +346,10 @@
   {
    "t": 32,
    "centro": [
-    13.40244,
-    52.51878
+    22,
+    48
    ],
-   "zoom": 3.78,
+   "zoom": 2.88,
    "rumbo": -2.25,
    "inclinacion": 55,
    "curva": "suave",
@@ -362,10 +362,10 @@
   {
    "t": 34.99,
    "centro": [
-    13.40244,
-    52.51878
+    22,
+    48
    ],
-   "zoom": 3.959,
+   "zoom": 3.059,
    "rumbo": -2.25,
    "inclinacion": 55,
    "curva": "suave",
@@ -1386,7 +1386,7 @@
   {
    "id": "e00ev",
    "desde": 14.2,
-   "hasta": null,
+   "hasta": 18,
    "oculto": false,
    "tipo": "zona",
    "nombre": "Zona",
@@ -1694,7 +1694,7 @@
   {
    "id": "e00fb",
    "desde": 30.4,
-   "hasta": null,
+   "hasta": 32,
    "oculto": false,
    "tipo": "pais",
    "nombre": "Yugoslavia",
@@ -1751,6 +1751,43 @@
    "cursiva": true,
    "espaciado": 0.2,
    "fundido": 0.4
+  }
+ ],
+ "narracion": [
+  {
+   "desde": 0,
+   "hasta": 6,
+   "texto": "Europa en mayo de 1945. Mayo de 1945. Alemania se rinde."
+  },
+  {
+   "desde": 6,
+   "hasta": 12,
+   "texto": "El Elba: soviéticos y estadounidenses se encuentran en Torgau. El 25 de abril, soldados soviéticos y estadounidenses se dan la mano en el Elba."
+  },
+  {
+   "desde": 12,
+   "hasta": 18,
+   "texto": "Alemania ocupada en cuatro zonas; Berlín, en cuatro sectores. Alemania queda dividida en cuatro zonas de ocupación. Berlín, también."
+  },
+  {
+   "desde": 18,
+   "hasta": 24,
+   "texto": "Polonia se desplaza al oeste: de las fronteras de 1938 a las de 1945. Polonia se desplaza hacia el oeste: pierde el este y gana el antiguo este de Alemania."
+  },
+  {
+   "desde": 24,
+   "hasta": 29,
+   "texto": "Yalta (febrero) y Potsdam (julio): las conferencias que trazaron el reparto. El reparto se había pactado en Yalta, en Crimea, en febrero."
+  },
+  {
+   "desde": 29,
+   "hasta": 35,
+   "texto": "La esfera soviética en Europa del Este. El Ejército Rojo se queda en media Europa."
+  },
+  {
+   "desde": 35,
+   "hasta": 42,
+   "texto": "El telón de acero (Churchill, 1946). Un año después, Churchill le pone nombre: un telón de acero, de Stettin a Trieste."
   }
  ]
 }

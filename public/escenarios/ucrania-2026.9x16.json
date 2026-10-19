@@ -529,7 +529,22 @@
   {
    "id": "e00qe",
    "desde": 1.6,
-   "hasta": null,
+   "hasta": 12,
+   "oculto": false,
+   "tipo": "pais",
+   "nombre": "Rusia",
+   "iso": "RUS",
+   "color": "#E29D64",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6,
+   "bando": "Rusia"
+  },
+  {
+   "id": "e00qe-1",
+   "desde": 30,
+   "hasta": 36,
    "oculto": false,
    "tipo": "pais",
    "nombre": "Rusia",
@@ -544,7 +559,7 @@
   {
    "id": "e00qf",
    "desde": 2.2,
-   "hasta": null,
+   "hasta": 6,
    "oculto": false,
    "tipo": "pais",
    "nombre": "Bielorrusia",
@@ -1551,6 +1566,43 @@
    "cursiva": false,
    "espaciado": 0.2,
    "fundido": 0.4
+  }
+ ],
+ "narracion": [
+  {
+   "desde": 0,
+   "hasta": 6,
+   "texto": "Ucrania frente a Rusia. Febrero de 2022: Rusia lanza la invasión a gran escala."
+  },
+  {
+   "desde": 6,
+   "hasta": 12,
+   "texto": "Lo que controla Rusia, de julio de 2024 al 13 de octubre de 2026. Hoy controla casi una quinta parte del país, Crimea incluida."
+  },
+  {
+   "desde": 12,
+   "hasta": 18,
+   "texto": "El frente del Donbás. En el Donbás, el frente avanza kilómetro a kilómetro."
+  },
+  {
+   "desde": 18,
+   "hasta": 24,
+   "texto": "La guerra de drones. Y por encima, drones: cada noche, en las dos direcciones."
+  },
+  {
+   "desde": 24,
+   "hasta": 30,
+   "texto": "Energía: la central de Zaporiyia (ocupada) y la presa de Kajovka (destruida). La energía es otro frente: la mayor central nuclear de Europa, ocupada; la presa de Kajovka, destruida."
+  },
+  {
+   "desde": 30,
+   "hasta": 36,
+   "texto": "Mar Negro: el corredor del grano y la flota rusa replegada. En el mar Negro, Ucrania reabrió su corredor de exportación y la flota rusa se replegó al este."
+  },
+  {
+   "desde": 36,
+   "hasta": 42,
+   "texto": "El apoyo occidental entra por Polonia. Y desde Polonia, la ayuda occidental que sostiene el frente."
   }
  ]
 }

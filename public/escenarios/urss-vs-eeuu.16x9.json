@@ -337,7 +337,7 @@
   {
    "id": "e003m",
    "desde": 0.8,
-   "hasta": 35.2,
+   "hasta": 6,
    "oculto": false,
    "tipo": "pais",
    "nombre": "Estados Unidos",
@@ -705,7 +705,7 @@
   {
    "id": "e0049",
    "desde": 8.6,
-   "hasta": 35.2,
+   "hasta": 12,
    "oculto": false,
    "tipo": "pais",
    "nombre": "Yugoslavia",
@@ -819,8 +819,8 @@
   },
   {
    "id": "e004f",
-   "desde": 20.6,
-   "hasta": 23,
+   "desde": 17.2,
+   "hasta": 22.1,
    "oculto": false,
    "tipo": "texto",
    "nombre": "≈ 150 km",
@@ -1307,6 +1307,43 @@
    "subtitulo": "La URSS se disuelve en quince repúblicas",
    "posicion": "abajo",
    "fundido": 0.4
+  }
+ ],
+ "narracion": [
+  {
+   "desde": 0,
+   "hasta": 6,
+   "texto": "Las dos superpotencias, a ambos lados del Atlántico. Mil novecientos cuarenta y siete. Dos vencedores de la guerra se miran a través del Atlántico."
+  },
+  {
+   "desde": 6,
+   "hasta": 12,
+   "texto": "Europa partida: OTAN (1949) y Pacto de Varsovia (1955). Europa se parte en dos alianzas: la OTAN en 1949 y el Pacto de Varsovia en 1955."
+  },
+  {
+   "desde": 12,
+   "hasta": 17,
+   "texto": "Berlín, isla occidental dentro de la RDA; el Muro (1961–1989). En Berlín, la frontera se vuelve un muro en 1961."
+  },
+  {
+   "desde": 17,
+   "hasta": 23,
+   "texto": "Cuba, octubre de 1962: misiles soviéticos a unos 150 km de Florida. Octubre de 1962: misiles soviéticos en Cuba, a un paso de Florida."
+  },
+  {
+   "desde": 23,
+   "hasta": 29,
+   "texto": "Guerras por delegación en Asia: Corea y Vietnam. Las guerras calientes se libran lejos: Corea, Vietnam…"
+  },
+  {
+   "desde": 29,
+   "hasta": 34,
+   "texto": "Afganistán, 1979–1989: la intervención soviética. …y Afganistán, donde la URSS se desangra una década."
+  },
+  {
+   "desde": 34,
+   "hasta": 41,
+   "texto": "1991: la URSS se disuelve en quince repúblicas. En diciembre de 1991, la Unión Soviética deja de existir."
   }
  ]
 }
