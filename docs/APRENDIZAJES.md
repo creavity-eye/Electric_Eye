@@ -7,7 +7,7 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
 | # | Regla | De qué error salió |
 |---|---|---|
 | 1 | Nada se queda fijo sin motivo: país, rótulo, ruta, zona, ficha o capa viven solo en los tramos del guion que los tratan | «Rusia» realzado todo el reel del Ártico (19-10) |
-| 2 | La leyenda (convenciones) solo muestra lo que se ve y es relevante en ese plano; nunca una entrada de algo fuera de cuadro | Pastilla «Rusia» con Japón en pantalla; «Irán» sobre Líbano (19-10). Se mide por identidad (los elementos de cada entrada), nunca por parecido de color: la ruta azul «era» el gris de Rusia |
+| 2 | La leyenda (convenciones) solo muestra lo que se ve y es relevante en ese plano; nunca una entrada de algo fuera de cuadro | Pastilla «Rusia» con Japón en pantalla; «Irán» sobre Líbano (19-10). Se mide por identidad (los elementos de cada entrada), nunca por parecido de color: la ruta azul «era» el gris de Rusia. Toda pieza declara su `bando`; sin él, solo cuenta para una fila hecha a mano de su misma familia de color (servidor/bandos-leyenda.mjs) |
 | 3 | Todo texto en pantalla dura al menos su tiempo de lectura (servidor/lectura.mjs) | Rótulo T-90M 1,7 s de 2,1 s; HIMARS 1 s de 2,1 s |
 | 4 | Fuentes en una línea pequeña arriba a la izquierda; la lista completa queda en el proyecto | Caja de fuentes enorme bajo la leyenda (19-10) |
 | 5 | Zonas seguras oficiales de TikTok/Meta: nada de texto en la columna de botones (x ≥ 780 desde y 840) | Zona de TikTok más estrecha que la de terceros |

@@ -57,6 +57,8 @@ type Base = {
   oculto?: boolean;
   /** El texto sigue en el plano siguiente con la misma función a propósito (servidor/lectura.mjs, REELS-CINE §6.4.3). */
   cruza?: boolean;
+  /** Fila de la leyenda a la que pertenece (ficha, pin, pieza, diana, ruta…): la leyenda viva la muestra mientras se ve. */
+  bando?: string;
 };
 
 export type ElemPais = Base & {

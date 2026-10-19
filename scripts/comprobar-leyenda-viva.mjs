@@ -32,12 +32,21 @@ try {
   // parecido) siga en pantalla. Antes la entrada se medía por parecido de color y «Rusia» duraba todo el vídeo.
   {
     const p = JSON.parse(readFileSync('scripts/pruebas/leyenda-fuera-de-cuadro.json', 'utf8'));
-    for (const [t, debe] of [[8, true], [24, false]]) {
+    for (const [t, debe] of [[8, true], [20, false], [24, false], [28, false]]) {
       const cajas = await pag.evaluate(async ([p, t]) => { await window.eeFoto(p, 304, t); return window.eeTextosReel(); }, [p, t]);
       const hay = cajas.some((c) => c.tipo === 'leyenda' && c.texto === 'Rusia');
       if (hay !== debe) fallos.push(`leyenda fuera de cuadro t=${t}: la pastilla «Rusia» ${hay ? 'se pinta con Rusia fuera del encuadre' : 'no sale con Rusia en cuadro'}`);
       console.log(`leyenda fuera de cuadro t=${t}: «Rusia» ${hay ? 'sí' : 'no'} (debe: ${debe ? 'sí' : 'no'})`);
     }
+  }
+  // Irán a 35 s: fichas azul oscuro de EE. UU. (#1F4B8E, bando «Israel, EE. UU. y sus bases») en el Golfo; la fila azul
+  // de la leyenda hecha a mano (#4F7DBA) debe estar por ellas (identidad, o misma familia de color).
+  {
+    const p = JSON.parse(readFileSync('public/escenarios/iran.9x16.json', 'utf8'));
+    const cajas = await pag.evaluate(async ([p, t]) => { await window.eeFoto(p, 304, t); return window.eeTextosReel(); }, [p, 35]);
+    const hay = cajas.some((c) => c.tipo === 'leyenda' && /^Israel, EE\. UU\./.test(c.texto));
+    if (!hay) fallos.push('Irán t=35: falta la pastilla «Israel, EE. UU. y sus bases» con sus fichas en pantalla');
+    console.log(`Irán t=35: «Israel, EE. UU. y sus bases» ${hay ? 'sí' : 'no'} (debe: sí)`);
   }
   await nav.close();
   console.log(fallos.length ? `\n${fallos.length} fallos:\n  ${fallos.join('\n  ')}` : '\nleyenda viva: nada fuera de cuadro');

@@ -326,7 +326,8 @@
    "forma": "unidad",
    "rumbo": 200,
    "bandera": "PRK",
-   "pais": "PRK"
+   "pais": "PRK",
+   "bando": "Corea del Norte"
   },
   {
    "id": "e012q",
@@ -350,7 +351,8 @@
    "forma": "unidad",
    "rumbo": 200,
    "bandera": "PRK",
-   "pais": "PRK"
+   "pais": "PRK",
+   "bando": "Corea del Norte"
   },
   {
    "id": "e012r",
@@ -412,7 +414,8 @@
    "forma": "unidad",
    "rumbo": 20,
    "bandera": "KOR",
-   "pais": "KOR"
+   "pais": "KOR",
+   "bando": "Corea del Sur"
   },
   {
    "id": "e012u",
@@ -436,7 +439,8 @@
    "forma": "unidad",
    "rumbo": 20,
    "bandera": "KOR",
-   "pais": "KOR"
+   "pais": "KOR",
+   "bando": "Corea del Sur"
   },
   {
    "id": "e012v",
@@ -498,7 +502,8 @@
    "forma": "unidad",
    "rumbo": 0,
    "bandera": "KOR",
-   "pais": "KOR"
+   "pais": "KOR",
+   "bando": "Corea del Sur"
   },
   {
    "id": "e012y",
@@ -534,7 +539,8 @@
    "color": "#4F7DBA",
    "estilo": "punto",
    "etiqueta": "papel",
-   "fundido": 0.3
+   "fundido": 0.3,
+   "bando": "Corea del Sur"
   },
   {
    "id": "e0130",
@@ -560,7 +566,8 @@
    "forma": "recta",
    "trazo": 2,
    "fundido": 0.2,
-   "estilo": "linea"
+   "estilo": "linea",
+   "bando": "Corea del Norte"
   },
   {
    "id": "e0131",
@@ -594,7 +601,8 @@
    "color": "#DD2736",
    "discontinua": false,
    "estilo": "objetivo",
-   "fundido": 0.5
+   "fundido": 0.5,
+   "bando": "Corea del Norte"
   },
   {
    "id": "e0133",
@@ -611,7 +619,8 @@
    "color": "#DD2736",
    "discontinua": false,
    "estilo": "objetivo",
-   "fundido": 0.5
+   "fundido": 0.5,
+   "bando": "Corea del Norte"
   },
   {
    "id": "e0134",
@@ -628,7 +637,8 @@
    "color": "#C8424F",
    "estilo": "punto",
    "etiqueta": "papel",
-   "fundido": 0.3
+   "fundido": 0.3,
+   "bando": "Corea del Norte"
   },
   {
    "id": "e0135",
@@ -645,7 +655,8 @@
    "color": "#4F7DBA",
    "estilo": "punto",
    "etiqueta": "papel",
-   "fundido": 0.3
+   "fundido": 0.3,
+   "bando": "Corea del Sur"
   },
   {
    "id": "e0136",

@@ -14,7 +14,7 @@ import type {ExpressionSpecification, FilterSpecification, GeoJSONSource, LayerS
 import {pintarEncima, relevoDe, visibilidad, visibilidadConCortes} from './geo';
 import {cortesDe} from './camara';
 import {esFormatoMovil, LETRA_MOVIL} from './formatos';
-import {anotarTexto, type EntradaReel} from './reel';
+import {anotarTexto, distanciaColor, type EntradaReel, mismaFamilia} from './reel';
 import {BANDOS, filtroSinOcultos, paletaDe} from './estilos';
 import type {ElemFrente, ElemPais, ElemTerritorio, Elemento, LonLat, OpcionesEstilo, Proyecto} from './proyecto';
 
@@ -833,17 +833,21 @@ export const pintarEpocas = (ctx: CanvasRenderingContext2D, w: number, h: number
   if (opLey <= 0) return;
   const filas = new Map<string, {color: string; op: number; ids?: string[]}>();
   if (leyenda.entradas?.length) {
-    // Entradas dadas a mano: las producen los elementos de ese bando o de ese mismo color (la convención que el autor
-    // eligió); la leyenda viva del reel las muestra solo mientras alguno de ellos se ve (overlay.ts).
-    const hex = (c: string) => { const m = /^#?([0-9a-f]{6})$/i.exec(c.trim()); const n = m ? parseInt(m[1], 16) : -1;
-      return n < 0 ? null : [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
-    const igual = (a?: string, b?: string) => { if (!a || !b) return false; const x = hex(a), y = hex(b);
-      return x && y ? Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]) < 24 : a.trim().toLowerCase() === b.trim().toLowerCase(); };
-    for (const x of leyenda.entradas) {
-      const ids = p.elementos.filter((e) => !e.oculto && e.tipo !== 'leyenda' && e.tipo !== 'texto' && e.tipo !== 'titulo'
-        && (('bando' in e && e.bando === x.texto) || igual('color' in e ? String(e.color ?? '') : '', x.color))).map((e) => e.id);
-      filas.set(x.texto, {color: x.color, op: 1, ids});
+    // Entradas dadas a mano: las producen los elementos de ese bando (identidad) y, sin bando, los de su misma familia
+    // de color (src/reel.ts, mismaFamilia; la más cercana si casan varias). La leyenda viva del reel las muestra solo
+    // mientras alguno de ellos se ve (overlay.ts).
+    const ents = leyenda.entradas;
+    const ids = new Map<string, string[]>(ents.map((x) => [x.texto, []]));
+    for (const e of p.elementos) {
+      if (e.oculto || e.tipo === 'leyenda' || e.tipo === 'texto' || e.tipo === 'titulo') continue;
+      const bando = typeof e.bando === 'string' ? e.bando.trim() : '';
+      // Un bando que no es ninguna fila (otra redacción: «… y bases del Golfo») no la excluye: decide su color.
+      if (bando && ids.has(bando)) { ids.get(bando)!.push(e.id); continue; }
+      const color = 'color' in e && typeof e.color === 'string' ? e.color : '';
+      const fila = ents.filter((x) => mismaFamilia(color, x.color)).sort((a, b) => distanciaColor(color, a.color) - distanciaColor(color, b.color))[0];
+      if (fila) ids.get(fila.texto)?.push(e.id);
     }
+    for (const x of ents) filas.set(x.texto, {color: x.color, op: 1, ids: ids.get(x.texto)});
   } else {
     // Sin «bando», se agrupan por color con los nombres de sus países (antes no salían y la leyenda quedaba vacía: el
     // naranja de Malí, Burkina Faso y Níger sin explicar en todo el vídeo del Sahel).
@@ -868,6 +872,12 @@ export const pintarEpocas = (ctx: CanvasRenderingContext2D, w: number, h: number
       const bando = String(e.bando);
       const ya = filas.get(bando);
       filas.set(bando, {color: ya?.color ?? color, op: Math.max(ya?.op ?? 0, op), ids: [...(ya?.ids ?? []), e.id]});
+    }
+    // Fichas, pines, piezas, dianas, rutas… con bando: cuentan para la fila de su bando (no crean filas).
+    for (const e of p.elementos) {
+      if (e.oculto || ['pais', 'territorio', 'frente', 'zona', 'leyenda'].includes(e.tipo)) continue;
+      const f = typeof e.bando === 'string' ? filas.get(e.bando.trim()) : undefined;
+      if (f) f.ids = [...(f.ids ?? []), e.id];
     }
     for (const [color, g] of sinBando) {
       if (!g.nombres.length) continue;
