@@ -213,7 +213,12 @@ export const CASOS = [
       }});
       // Lo que el giro enseña en el mapa: el oleoducto Habshan–Fujairah (EIA: ≈ 1,5 millones de barriles diarios).
       const giro = bloquesPara(30).find((b) => b.id === 'giro').desde;
+      const des = bloquesPara(30).find((b) => b.id === 'desarrollo');
+      const tercero = des.desde + (2 * (des.hasta - des.desde)) / 3;
       await llamar('anadir_elementos', {elementos: [
+        // El plano de la cifra estrena la marca del estrecho (en 9:16 la cifra entra antes, para no pisar el aviso).
+        {tipo: 'zona', en: [56.45, 26.62], estilo: 'objetivo', radioKm: 25, color: 'neutro', nombre: 'Paso de Ormuz',
+          desde: tercero + 0.05, hasta: giro},
         {tipo: 'ruta', puntos: [[54.0, 23.8], [56.33, 25.12]], color: 'aliado', bando: 'Omán', nombre: 'Oleoducto a Fujairah', trazo: 2,
           desde: giro + 0.1, hasta: giro + 3.6},
         {tipo: 'zona', en: [56.45, 26.55], estilo: 'objetivo', radioKm: 30, color: 'adversario', bando: 'Irán', nombre: 'Estrecho de Ormuz',
@@ -316,6 +321,12 @@ export const CASOS = [
   },
   {
     id: 'elecciones', pedido: 'Elecciones europeas de 2024: quién ganó en cada país',
+    // En 9:16 el encuadre es más abierto y los nombres de país crecen: los dos rótulos del primer plano van al mar.
+    async vertical({llamar, pagina}) {
+      const p = await pagina.evaluate(() => window.mm.p);
+      const mover = {'RN 31,4 %': [-4.8, 46.2], 'CDU/CSU 30 %': [6.6, 54.7]};
+      for (const e of p.elementos.filter((x) => mover[x.texto])) await llamar('editar_elemento', {id: e.id, cambios: {en: mover[e.texto]}});
+    },
     // Parlamento Europeo (results.elections.europa.eu, sesión constitutiva de julio de 2024): PPE 188, S&D 136, PfE 84,
     // ECR 78, Renew 77, Verdes 53, Izquierda 46, ESN 25, no inscritos 33 (720). Primer partido por país (mismo sitio):
     // Alemania CDU/CSU 30,0 %, Francia RN 31,4 %, Italia FdI 28,8 %, España PP 34,2 %, Polonia KO 37,1 %, Hungría
