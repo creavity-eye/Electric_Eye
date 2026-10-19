@@ -11,3 +11,4 @@
   Claude-Session: <URL de la sesión actual>
 - Sin push (el coordinador fusiona y sube). Informe final conciso en español: qué hiciste (tabla), imágenes, qué está VERIFICADO y qué NO, hash del commit.
 - Si las capturas de ciudad o combate se cuelgan, el Vite de desarrollo tiene dependencias obsoletas tras reoptimizar: reinícialo con `--force` (qa-catalogo-2 perdió casi una hora por esto).
+- Vídeos finales: NO se renderizan aquí (sin GPU, ~16 s por fotograma). Se entregan proyectos, hojas de fotogramas y notas del juez; el usuario renderiza en su PC con su tarjeta gráfica (decisión del usuario, 19-10).
