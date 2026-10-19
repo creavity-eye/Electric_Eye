@@ -177,7 +177,9 @@ const PLANTILLAS = (() => {
 const RECETAS = PLANTILLAS.length
   ? [`Plantillas de pedido: si el pedido encaja con una de estas (el usuario puede escribirlo de otra forma), usa su receta sin ` +
       `preguntar y sin salirte de ella; el resto del flujo (plan, revisión, render) es el de siempre.`,
-    ...PLANTILLAS.map((t) => `Plantilla «${t.titulo}» (${t.reconoce.map((r) => `«${r}»`).join(', ')}): ${t.receta.join(' ')}`)].join(' ')
+    ...PLANTILLAS.map((t) => `Plantilla «${t.titulo}» (${t.reconoce.map((r) => `«${r}»`).join(', ')}): ${t.receta.join(' ')}` +
+      `${t.campos?.length ? ` Campos que rellena el usuario: ${t.campos.join(', ')}.` : ''}${t.gancho ? ` ${t.gancho}` : ''}` +
+      `${t.formatos ? ` Formatos: ${Object.values(t.formatos).join(' ')}` : ''}`)].join(' ')
   : '';
 
 const INSTRUCCIONES_ARCHIVO = join(dirname(CONFIG_MCP), 'instrucciones.txt');

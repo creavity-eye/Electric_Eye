@@ -44,13 +44,13 @@ export const BLOQUES_90 = [
 export const IDS_BLOQUES = BLOQUES_90.map((b) => b.id);
 
 /**
- * Bloques reescalados a otra duración (30–120 s): gancho (3 s) y cierre (8 s; 6 s por debajo de 75 s; 5 s por debajo de
- * 45 s: el explicador de 30 s) fijos y el resto en proporción (REELS-CINE §4, variante de 60 s: contexto y desarrollo ×
+ * Bloques reescalados a otra duración (30–120 s): gancho (3 s) y cierre (8 s; 6 s por debajo de 75 s, también en el
+ * explicador de 30 s: la frase de cierre y la llamada necesitan ≥ 2,8 + 2,5 s) fijos y el resto en proporción (REELS-CINE §4, variante de 60 s: contexto y desarrollo ×
  * 0,55). El número de planos de cada bloque se ajusta para que duren 2,5–4 s (en piezas cortas, nunca más de los 4,5 s tolerados).
  */
 export const bloquesPara = (duracion = 90) => {
   if (Math.abs(duracion - 90) < 1e-6) return BLOQUES_90.map((b) => ({...b, planos: [...b.planos]}));
-  const cierre = duracion < 45 ? 5 : duracion < 75 ? 6 : 8;
+  const cierre = duracion < 75 ? 6 : 8;
   const medio = BLOQUES_90.slice(1, -1);
   const k = (duracion - 3 - cierre) / (82 - 3);
   let t = 3;

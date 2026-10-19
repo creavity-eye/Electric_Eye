@@ -1,0 +1,393 @@
+// Casos concretos de cada plantilla (public/plantillas-chat.json), con datos reales y su fuente, tal como los montaría el
+// chat siguiendo la receta. Los usa scripts/plantillas/prueba.mjs (16:9 y luego 9:16).
+// Fuentes de las cifras: en cada caso, junto al dato.
+
+import {bloquesPara} from '../../servidor/plantilla-reel.mjs';
+import {GUIONES} from '../reel-maestro/guiones.mjs';
+
+const plan = (llamar, texto) => llamar('escribir_plan', {plan: texto});
+
+export const CASOS = [
+
+  // ── Refinadas (las 6 de siempre): gancho con título en t = 0,2 s sobre un zoom_in, planos de cine de 3–4 s ─────────
+  {
+    id: 'ataque', pedido: 'Ataque de Irán a Israel',
+    async montar({llamar}) {
+      await plan(llamar, 'La salva (15 s): gancho sobre la región con el título; la distancia; los misiles salen de Irán; la ' +
+        'Cúpula de Hierro intercepta; órbita sobre Tel Aviv.');
+      await llamar('nuevo_proyecto', {nombre: 'La salva', duracion: 15});
+      await llamar('planos_de_camara', {planos: [
+        {tipo: 'zoom_in', desde: 0, duracion: 3, centro: [41.3, 32.6], zoom: 4.6},
+        {tipo: 'plano_general', desde: 3, duracion: 3.5, centro: [41.3, 33.0], zoom: 4.8},
+        {tipo: 'plano_medio', desde: 6.5, duracion: 3, centro: [46.5, 34.0], zoom: 6.0},
+        {tipo: 'detalle', desde: 9.5, duracion: 3, centro: [34.9, 31.95], zoom: 7.0},
+        {tipo: 'orbita', desde: 12.5, duracion: 2.5, centro: [34.85, 32.0], zoom: 7.6, rumbo: 20, velocidad: 0.8},
+      ]});
+      const {j: km} = await llamar('medir', {puntos: [[47.07, 34.31], [34.78, 32.08]]});
+      await llamar('anadir_elementos', {elementos: [
+        {tipo: 'pais', pais: 'Irán', color: 'adversario', bando: 'Irán', desde: 0},
+        {tipo: 'pais', pais: 'Israel', color: 'aliado', bando: 'Israel', desde: 0},
+        {tipo: 'leyenda', desde: 0.4},
+        {tipo: 'titulo', texto: 'La salva', subtitulo: 'Irán contra Israel', desde: 0.2, hasta: 3, lectura: 'titulo'},
+        {tipo: 'texto', en: [41.2, 34.6], texto: `${km.texto} hasta Tel Aviv`, desde: 3.1, hasta: 6.5},
+        {tipo: 'ataque', modo: 'balistico', origen: [47.07, 34.31], destino: [34.78, 32.08], modelo: 'Kheibar', pais: 'Irán',
+          color: 'adversario', bando: 'Irán', desde: 0.4, duracion: 9, nombre: 'Kheibar Shekan'},
+        {tipo: 'ruta', puntos: [[47.07, 34.31], [41.0, 33.0], [35.3, 31.9]], movil: 'Shahed', paisMovil: 'Irán', color: 'adversario',
+          bando: 'Irán', trazo: 6, desde: 6.5, hasta: 12.5, nombre: 'Shahed-136'},
+        {tipo: 'texto', en: [47.07, 34.9], texto: 'Shahed-136', desde: 6.6, hasta: 9.5},
+        {tipo: 'ataque', modo: 'cupula', origen: [35.6, 31.4], destino: [34.78, 32.08], defensa: [34.7, 31.85], cantidad: 4,
+          color: 'adversario', bando: 'Irán', desde: 9.5, duracion: 4, nombre: 'Salva contra la Cúpula'},
+        {tipo: 'modelo', modelo: 'Cúpula de Hierro', pais: 'Israel', bando: 'Israel', en: [34.66, 31.82], rumbo: 60, desde: 9.5, hasta: 15},
+        {tipo: 'modelo', modelo: 'radar Cúpula', pais: 'Israel', bando: 'Israel', en: [34.83, 31.7], rumbo: 60, desde: 9.6, hasta: 15},
+        {tipo: 'texto', en: [35.3, 31.35], texto: 'Cúpula de Hierro', desde: 9.7, hasta: 12.5},
+        {tipo: 'titulo', texto: 'Alcance de la Cúpula: 4–70 km', subtitulo: 'Fuente: Rafael', desde: 12.6, hasta: 15, lectura: 'cta'},
+      ]});
+    },
+  },
+  {
+    id: 'naval', pedido: 'Despliegue naval de EE. UU. en el Caribe',
+    async montar({llamar}) {
+      await plan(llamar, 'El asedio (15 s): gancho sobre el Caribe; distancia de Puerto Rico a la costa; la flota en cuña; ' +
+        'órbita sobre la formación; aviones desde Puerto Rico y cierre alejando.');
+      await llamar('nuevo_proyecto', {nombre: 'El asedio', duracion: 15});
+      await llamar('planos_de_camara', {planos: [
+        {tipo: 'zoom_in', desde: 0, duracion: 3, centro: [-67, 14], zoom: 4.6},
+        {tipo: 'plano_general', desde: 3, duracion: 3.5, centro: [-66.5, 14.5], zoom: 5.0},
+        {tipo: 'detalle', desde: 6.5, duracion: 3, centro: [-66.6, 14.7], zoom: 6.6},
+        {tipo: 'orbita', desde: 9.5, duracion: 3, centro: [-66.6, 14.7], zoom: 6.8, rumbo: 20, velocidad: 0.8},
+        {tipo: 'zoom_out', desde: 12.5, duracion: 2.5, centro: [-66.5, 14.0], zoom: 5.4},
+      ]});
+      const {j: km} = await llamar('medir', {puntos: [[-66.1, 18.4], [-66.9, 10.5]]});
+      await llamar('anadir_elementos', {elementos: [
+        {tipo: 'pais', pais: 'Venezuela', color: 'adversario', bando: 'Venezuela', desde: 0},
+        {tipo: 'pais', pais: 'Estados Unidos', color: 'aliado', bando: 'EE. UU.', desde: 0},
+        {tipo: 'leyenda', desde: 0.4},
+        {tipo: 'titulo', texto: 'El asedio', subtitulo: 'EE. UU. frente a Venezuela', desde: 0.2, hasta: 3, lectura: 'titulo'},
+        {tipo: 'texto', en: [-66.4, 16.6], texto: `${km.texto} de Puerto Rico a la costa`, desde: 3.1, hasta: 6.5},
+        {tipo: 'modelo', modelo: 'portaaviones', pais: 'Estados Unidos', bando: 'EE. UU.', en: [-66.6, 14.9], rumbo: 190, desde: 6.5, hasta: 15},
+        {tipo: 'modelo', modelo: 'destructor', pais: 'Estados Unidos', bando: 'EE. UU.', en: [-66.9, 15.15], rumbo: 190, desde: 6.6, hasta: 15},
+        {tipo: 'modelo', modelo: 'destructor', pais: 'Estados Unidos', bando: 'EE. UU.', en: [-66.3, 15.15], rumbo: 190, desde: 6.7, hasta: 15},
+        {tipo: 'texto', en: [-66.6, 14.45], texto: 'Grupo de portaaviones', desde: 6.8, hasta: 9.5},
+        {tipo: 'texto', en: [-66.6, 14.45], texto: 'Formación en cuña', desde: 9.6, hasta: 12.5},
+        {tipo: 'ruta', puntos: [[-66.1, 18.4], [-66.5, 14.5], [-66.9, 10.8]], movil: 'avion', paisMovil: 'Estados Unidos', color: 'aliado',
+          bando: 'EE. UU.', trazo: 5, desde: 12.5, hasta: 15, nombre: 'Aviones desde Puerto Rico'},
+        {tipo: 'titulo', texto: 'Venezuela, a tiro', desde: 12.6, hasta: 15, lectura: 'cta'},
+      ]});
+    },
+  },
+  {
+    id: 'frente', pedido: 'Frente en Ucrania',
+    async montar({llamar}) {
+      await plan(llamar, 'El frente (20 s): gancho sobre Ucrania con el título; el frente avanza con fechas reales (DeepStateMap); ' +
+        'Donbás en cenital; distancia Járkov–Donetsk; órbita sobre la línea; cierre con el balance.');
+      await llamar('nuevo_proyecto', {nombre: 'El frente', duracion: 20});
+      await llamar('planos_de_camara', {planos: [
+        {tipo: 'zoom_in', desde: 0, duracion: 3.5, centro: [33, 48.5], zoom: 5.0},
+        {tipo: 'plano_general', desde: 3.5, duracion: 3.5, centro: [34, 48.5], zoom: 5.2},
+        {tipo: 'cenital', desde: 7, duracion: 3.5, centro: [37.8, 48.4], zoom: 6.4},
+        {tipo: 'plano_medio', desde: 10.5, duracion: 3.5, centro: [37, 49], zoom: 6.2},
+        {tipo: 'orbita', desde: 14, duracion: 3, centro: [37, 48], zoom: 6.6, rumbo: 20, velocidad: 0.8},
+        {tipo: 'zoom_out', desde: 17, duracion: 3, centro: [34, 48.5], zoom: 5.4},
+      ]});
+      const {j: km} = await llamar('medir', {puntos: [[36.23, 49.99], [37.8, 48.0]]});
+      const {j} = await llamar('frente_con_datos', {datos: 'ocupado-serie', desde: 0.3, avance: 8});
+      if (!(j?.fechas?.length >= 2)) throw new Error('sin fechas del frente');
+      await llamar('anadir_elementos', {elementos: [
+        {tipo: 'pais', pais: 'Rusia', color: 'adversario', bando: 'Rusia', desde: 0},
+        {tipo: 'titulo', texto: 'El frente', subtitulo: 'Fechas reales de DeepStateMap', desde: 0.2, hasta: 3.5, lectura: 'titulo'},
+        {tipo: 'texto', en: [31, 50.6], texto: 'Kiev', desde: 3.6, hasta: 7},
+        {tipo: 'texto', en: [37.8, 48.9], texto: 'Donbás', desde: 7.1, hasta: 10.5},
+        {tipo: 'texto', en: [37.3, 49.5], texto: `${km.texto}: Járkov–Donetsk`, desde: 10.6, hasta: 14},
+        {tipo: 'texto', en: [37.3, 47.4], texto: 'La línea apenas se mueve', desde: 14.1, hasta: 17},
+        {tipo: 'titulo', texto: '≈ 19 % de Ucrania ocupado', subtitulo: 'Fuente: DeepStateMap', desde: 17.1, hasta: 20, lectura: 'cta'},
+      ]});
+    },
+  },
+  {
+    id: 'ciudad', pedido: 'Tokio en 3D de noche', hoja: [0.5, 2, 3.5, 5, 6.5, 7.8],
+    async montar({llamar, pagina}) {
+      await plan(llamar, 'Tokio de noche (8 s): el gancho es la Torre de Tokio encendida con el título en 0,2 s; acercar y ' +
+        'órbita lenta con los edificios de OpenStreetMap.');
+      await llamar('nuevo_proyecto', {nombre: 'Tokio de noche', duracion: 8});
+      const {j} = await llamar('ciudad', {nombre: 'Tokio en 3D de noche', duracion: 8});
+      await llamar('anadir_elementos', {elementos: [
+        {tipo: 'titulo', texto: 'Tokio de noche', subtitulo: j.poblacion ?? 'Edificios de OpenStreetMap', desde: 0.2, hasta: 8}]});
+      await pagina.waitForTimeout(15000);
+    },
+  },
+  {
+    id: 'starship', pedido: 'Lanzamiento de Starship con reingreso', hoja: [1.5, 10, 26, 33, 50.5, 61],
+    async montar({llamar, pagina}) {
+      await plan(llamar, 'Starship (66 s): gancho en la plataforma con el título en 0,2 s; Max-Q, separación, regreso a la ' +
+        'torre, órbita, reingreso y amerizaje, cada fase con su rótulo.');
+      await llamar('nuevo_proyecto', {nombre: 'Starship: lanzamiento y reingreso', duracion: 66});
+      await llamar('anadir_elementos', {elementos: [{tipo: 'lanzamiento', modelo: 'starship', origen: [-97.157, 25.997], desde: 0.5, regreso: 'torre'}]});
+      const pos = await pagina.evaluate(async () => {
+        const m = await import('/src/mision-starship.ts');
+        const o = [-97.157, 25.997];
+        const en = (s, q) => m.posicionMision(o, 97.6, s - 0.5)[q].slice(0, 2).map((v) => +v.toFixed(3));
+        return {maxq: en(10.1, 'nave'), regreso: en(25, 'propulsor'), orbita: en(37.1, 'nave'), reingreso: en(50.5, 'nave'),
+          reingreso2: en(54.5, 'nave'), amerizaje: en(60.2, 'nave')};
+      });
+      const S = [-97.157, 25.997];
+      await llamar('planos_de_camara', {planos: [
+        {tipo: 'establecer', desde: 0, duracion: 5, centro: S, zoom: 9, rumbo: -8, inclinacion: 55},
+        {tipo: 'establecer', desde: 5, duracion: 4.5, centro: S, zoom: 8.6, rumbo: 12, inclinacion: 55},
+        {tipo: 'establecer', desde: 9.5, duracion: 4, centro: pos.maxq, zoom: 8.4, rumbo: -10, inclinacion: 55},
+        {tipo: 'establecer', desde: 13.5, duracion: 4, centro: pos.maxq, zoom: 7.9, rumbo: 14, inclinacion: 50},
+        {tipo: 'establecer', desde: 17.5, duracion: 4.5, centro: pos.regreso, zoom: 7.6, rumbo: -12, inclinacion: 45},
+        {tipo: 'establecer', desde: 22, duracion: 4.5, centro: pos.regreso, zoom: 7.9, rumbo: 10, inclinacion: 45},
+        {tipo: 'establecer', desde: 26.5, duracion: 4.5, centro: pos.regreso, zoom: 7.5, rumbo: -20, inclinacion: 45},
+        {tipo: 'establecer', desde: 31, duracion: 5.5, centro: S, zoom: 9, rumbo: -8, inclinacion: 55},
+        {tipo: 'establecer', desde: 36.5, duracion: 5, centro: pos.orbita, zoom: 6.6, rumbo: -6, inclinacion: 35},
+        {tipo: 'establecer', desde: 41.5, duracion: 5.5, centro: pos.orbita, zoom: 6.3, rumbo: 14, inclinacion: 35},
+        {tipo: 'establecer', desde: 47, duracion: 5, centro: pos.reingreso, zoom: 6.6, rumbo: 0, inclinacion: 25},
+        {tipo: 'establecer', desde: 52, duracion: 5, centro: pos.reingreso2, zoom: 6.9, rumbo: 18, inclinacion: 25},
+        {tipo: 'establecer', desde: 57, duracion: 4.5, centro: pos.amerizaje, zoom: 8.6, rumbo: 0, inclinacion: 50},
+        {tipo: 'establecer', desde: 61.5, duracion: 4.5, centro: pos.amerizaje, zoom: 8.2, rumbo: 16, inclinacion: 50},
+      ]});
+      await llamar('anadir_elementos', {elementos: [
+        {tipo: 'titulo', texto: 'Starship', subtitulo: '≈ 121 m y 33 motores Raptor (SpaceX)', desde: 0.2, hasta: 5, lectura: 'titulo'},
+        {tipo: 'texto', en: [-97.157, 25.93], texto: 'Despegue', desde: 5.1, hasta: 9.4},
+        {tipo: 'texto', en: [pos.maxq[0], pos.maxq[1] - 0.12], texto: 'Max-Q', desde: 9.6, hasta: 13.4},
+        {tipo: 'texto', en: [pos.maxq[0], pos.maxq[1] + 0.12], texto: 'Separación en caliente', desde: 13.6, hasta: 17.4},
+        {tipo: 'texto', en: [pos.regreso[0], pos.regreso[1] - 0.2], texto: 'Super Heavy regresa', desde: 17.6, hasta: 21.9},
+        {tipo: 'texto', en: [pos.regreso[0], pos.regreso[1] + 0.2], texto: 'Encendido de regreso', desde: 22.1, hasta: 26.4},
+        {tipo: 'texto', en: [pos.regreso[0] + 0.3, pos.regreso[1]], texto: 'Rumbo a Starbase', desde: 26.6, hasta: 30.9},
+        {tipo: 'texto', en: [-97.157, 25.9], texto: 'Captura en la torre', desde: 31.1, hasta: 36},
+        {tipo: 'texto', en: [pos.orbita[0], pos.orbita[1] - 0.5], texto: 'Rumbo al Índico', desde: 36.6, hasta: 41.4},
+        {tipo: 'texto', en: [pos.orbita[0], pos.orbita[1] + 0.5], texto: 'Fin de motores (SECO)', desde: 41.6, hasta: 46.9},
+        {tipo: 'texto', en: [pos.reingreso[0], pos.reingreso[1] - 0.5], texto: 'Reingreso: ≈ 7 km/s', desde: 47.1, hasta: 51.9},
+        {tipo: 'texto', en: [pos.reingreso2[0], pos.reingreso2[1] + 0.5], texto: 'Escudo térmico', desde: 52.1, hasta: 56.9},
+        {tipo: 'titulo', texto: 'Amerizaje en el Índico', subtitulo: '≈ 65 min tras el despegue', desde: 57.2, hasta: 61.4, lectura: 'subtitulo'},
+        {tipo: 'texto', en: [pos.amerizaje[0], pos.amerizaje[1] - 0.15], texto: 'Salpicadura', desde: 61.6, hasta: 66},
+      ]});
+    },
+  },
+  {
+    id: 'reel-90', pedido: 'Reel narrativo de 90 s: Taiwán (plantilla_reel)', hoja: [1.5, 10, 25, 40, 55, 64, 76, 86, 89],
+    // Guion y fuentes: scripts/reel-maestro/guiones.mjs (taiwan). Las piezas salen del escenario de la galería.
+    async montar({llamar, pagina}) {
+      await plan(llamar, 'Reel de 90 s sobre Taiwán con la plantilla: gancho, contexto, desarrollo, giro, consecuencia y cierre; ' +
+        'cifras con fuente (Ministerio del Interior, BCG/SIA, EPL, Administración de Energía).');
+      await llamar('abrir_proyecto', {escenario: 'taiwan', formato: '16:9', nombre: 'Taiwán en 90 s'});
+      const p = await pagina.evaluate(() => window.mm.p);
+      const ids = p.elementos.filter((e) => ['texto', 'titulo', 'cifra', 'fecha', 'grafico'].includes(e.tipo)).map((e) => e.id);
+      if (ids.length) await llamar('borrar_elementos', {ids});
+      await llamar('plantilla_reel', {duracion: 90, aplicar: true, pasos: GUIONES.taiwan.pasos});
+    },
+  },
+  // ── Nuevas ────────────────────────────────────────────────────────────────────────────────────────────────────────
+  {
+    id: 'explicador', pedido: 'Explicador de 30 s: por qué importa el estrecho de Ormuz',
+    // EIA (World Oil Transit Chokepoints, 2024): 20,9 millones de barriles diarios en 2023, ≈ 20 % del consumo mundial
+    // de líquidos del petróleo. Anchura mínima medida con la herramienta medir (≈ 39 km entre Larak y Musandam).
+    async montar({llamar}) {
+      await plan(llamar, 'Explicador de 30 s: Ormuz. Una idea (el cuello de botella del petróleo), un mapa (el Golfo) y una ' +
+        'cifra (≈ 20 % del petróleo mundial, EIA).');
+      await llamar('nuevo_proyecto', {nombre: 'Ormuz en 30 s', duracion: 30});
+      const {j: km} = await llamar('medir', {puntos: [[56.35, 26.85], [56.45, 26.45]]});
+      await llamar('anadir_elementos', {elementos: [
+        {tipo: 'pais', pais: 'Irán', color: 'adversario', bando: 'Irán', desde: 0},
+        {tipo: 'pais', pais: 'Omán', color: 'aliado', bando: 'Omán', desde: 7},
+        {tipo: 'leyenda', desde: 0.5},
+        {tipo: 'trafico', modelo: 'petrolero', puntos: [[50.8, 27.4], [53.4, 26.1], [55.6, 26.25], [56.5, 26.45], [57.2, 25.7], [58.8, 24.9]],
+          n: 10, desde: 0},
+      ]});
+      await llamar('plantilla_reel', {duracion: 30, aplicar: true, pasos: {
+        gancho: {lugar: 'Estrecho de Ormuz', zoom: 5.4, titulo: 'Un estrecho que mueve el mundo', trata: ['Irán', 'petroleros']},
+        contexto: {lugar: 'Golfo Pérsico', zoom: 5.2, rotulos: [{texto: 'Golfo Pérsico', en: [51.6, 27.0]}],
+          locucion: 'Todo el petróleo del Golfo sale por aquí, entre Irán y Omán.', trata: ['petroleros']},
+        desarrollo: [
+          {lugar: 'Estrecho de Ormuz', zoom: 7.2, rotulos: [{texto: `${km.texto} de anchura`, en: [56.9, 26.65]}],
+            locucion: 'En su punto más estrecho, Irán y Omán casi se tocan.', trata: ['Irán', 'Omán']},
+          {lugar: 'Estrecho de Ormuz', zoom: 6.6, rotulos: [{texto: 'Petroleros', en: [55.4, 26.0]}], trata: ['petroleros']},
+          {lugar: 'Estrecho de Ormuz', zoom: 6.4, cartela: {texto: '≈ 20 % del petróleo mundial', fuente: 'EIA, 2024'},
+            locucion: 'Por él pasan cada día unos 20 millones de barriles.', trata: ['petroleros']},
+        ],
+        giro: {lugar: 'Fujairah', zoom: 6.0, aviso: {texto: 'Apenas hay rutas alternativas', fuente: 'EIA, 2024'},
+          locucion: 'El oleoducto a Fujairah solo desvía una parte.'},
+        consecuencia: {lugar: 'Golfo de Omán', zoom: 5.6, rotulos: [{texto: 'Golfo de Omán', en: [58.3, 24.6]}],
+          locucion: 'Un cierre dispararía el precio del crudo.', trata: ['Irán', 'petroleros']},
+        cierre: {lugar: 'Estrecho de Ormuz', zoom: 5.4, cierre: 'El mundo depende de 39 km', cta: 'Sigue para más mapas'},
+      }});
+      // Lo que el giro enseña en el mapa: el oleoducto Habshan–Fujairah (EIA: ≈ 1,5 millones de barriles diarios).
+      const giro = bloquesPara(30).find((b) => b.id === 'giro').desde;
+      await llamar('anadir_elementos', {elementos: [
+        {tipo: 'ruta', puntos: [[54.0, 23.8], [56.33, 25.12]], color: 'aliado', bando: 'Omán', nombre: 'Oleoducto a Fujairah', trazo: 2,
+          desde: giro + 0.1, hasta: giro + 3.6},
+        {tipo: 'zona', en: [56.45, 26.55], estilo: 'objetivo', radioKm: 30, color: 'adversario', bando: 'Irán', nombre: 'Estrecho de Ormuz',
+          desde: giro + 3.75, hasta: giro + 6.3},
+      ]});
+    },
+  },
+  {
+    id: 'linea-tiempo', pedido: 'Línea de tiempo histórica: Europa, de 1914 a 1994',
+    // Fronteras: historical-basemaps (GPL-3.0) con la herramienta epoca; fechas de los hitos: hechos de manual.
+    async montar({llamar}) {
+      await plan(llamar, 'Línea de tiempo de 40 s: Europa 1914 → 1920 → 1938 → 1945 → 1994. Cada época con su año, un hito y ' +
+        'el cambio de fronteras; cierre con la pregunta del presente.');
+      await llamar('nuevo_proyecto', {nombre: 'Un siglo de fronteras', duracion: 40});
+      await llamar('planos_de_camara', {planos: [
+        {tipo: 'zoom_in', desde: 0, duracion: 4, centro: [15, 50], zoom: 3.4},
+        {tipo: 'plano_general', desde: 4, duracion: 4, centro: [16, 49], zoom: 3.6},
+        {tipo: 'plano_medio', desde: 8, duracion: 4, centro: [18, 48], zoom: 4.0},
+        {tipo: 'cenital', desde: 12, duracion: 4, centro: [15, 48], zoom: 3.7},
+        {tipo: 'detalle', desde: 16, duracion: 4, centro: [14, 49.5], zoom: 4.4},
+        {tipo: 'plano_general', desde: 20, duracion: 4, centro: [16, 50], zoom: 3.6},
+        {tipo: 'plano_medio', desde: 24, duracion: 4, centro: [14, 51], zoom: 4.0},
+        {tipo: 'zoom_out', desde: 28, duracion: 4, centro: [22, 50], zoom: 3.6},
+        {tipo: 'cenital', desde: 32, duracion: 4, centro: [20, 50], zoom: 3.4},
+        {tipo: 'plano_general', desde: 36, duracion: 4, centro: [15, 50], zoom: 3.4},
+      ]});
+      await llamar('epoca', {anio: 1914, desde: 0, hasta: 8.2, archivo: 0.5, paises: [
+        {nombre: 'Imperio alemán', color: '#B5653A', bando: 'Imperios centrales'},
+        {nombre: 'Austria-Hungría', color: '#B5653A', bando: 'Imperios centrales'},
+        {nombre: 'Imperio ruso', color: '#5E7F94', bando: 'Entente'},
+        {nombre: 'Francia', color: '#5E7F94', bando: 'Entente'}]});
+      await llamar('epoca', {anio: 1920, desde: 8, hasta: 16.2, paises: [{nombre: 'Polonia', color: '#7C8F5A', bando: 'Estados nuevos'},
+        {nombre: 'Checoslovaquia', color: '#7C8F5A', bando: 'Estados nuevos'}, {nombre: 'Yugoslavia', color: '#7C8F5A', bando: 'Estados nuevos'}]});
+      await llamar('epoca', {anio: 1938, desde: 16, hasta: 24.2, paises: [{nombre: 'Alemania', color: '#B5653A', bando: 'Eje'},
+        {nombre: 'Italia', color: '#B5653A', bando: 'Eje'}]});
+      await llamar('epoca', {anio: 1945, desde: 24, hasta: 32.2, paises: [{nombre: 'URSS', color: '#A04848', bando: 'Bloque soviético'}]});
+      await llamar('epoca', {anio: 1994, desde: 32, hasta: null, paises: [{nombre: 'Rusia', color: '#A04848', bando: 'Rusia'},
+        {nombre: 'Ucrania', color: '#5E7F94', bando: 'Ucrania'}]});
+      await llamar('anadir_elementos', {elementos: [
+        {tipo: 'titulo', texto: 'Un siglo de fronteras', subtitulo: 'Europa, 1914–1994', desde: 0.2, hasta: 3.8, lectura: 'titulo'},
+        {tipo: 'texto', texto: 'Sarajevo, 1914', en: [18.41, 43.86], desde: 4.3, hasta: 8},
+        {tipo: 'titulo', texto: 'Caen cuatro imperios', subtitulo: 'Versalles y Trianon, 1919–1920', desde: 8.3, hasta: 12, lectura: 'subtitulo'},
+        {tipo: 'texto', texto: 'Polonia renace', en: [19.5, 52.2], desde: 12.3, hasta: 16},
+        {tipo: 'titulo', texto: 'Anexión de Austria', subtitulo: 'Marzo de 1938', desde: 16.3, hasta: 20, lectura: 'subtitulo'},
+        {tipo: 'texto', texto: 'Múnich, 1938', en: [11.58, 48.14], desde: 20.3, hasta: 24},
+        {tipo: 'titulo', texto: 'Europa partida en dos', subtitulo: 'Yalta y Potsdam, 1945', desde: 24.3, hasta: 28, lectura: 'subtitulo'},
+        {tipo: 'texto', texto: 'Berlín dividido', en: [13.4, 52.52], desde: 28.3, hasta: 32},
+        {tipo: 'titulo', texto: '15 países nacen de la URSS', subtitulo: 'Disolución, diciembre de 1991', desde: 32.3, hasta: 36, lectura: 'subtitulo'},
+        {tipo: 'titulo', texto: '¿Cuál será el próximo mapa?', desde: 36.3, hasta: 40, lectura: 'cta'},
+      ]});
+    },
+  },
+  {
+    id: 'perfil-pais', pedido: 'Perfil de país en 60 s: Chile',
+    // Longitud medida con medir (Arica–cabo de Hornos). Ojos del Salado 6893 m (Instituto Geográfico Militar de Chile).
+    // Población: 18 480 432 habitantes (INE, Censo 2024). Atacama, el desierto no polar más seco (NASA).
+    async montar({llamar}) {
+      await plan(llamar, 'Perfil de Chile en 60 s: ubicación, vecinos, relieve, ciudades, cifra clave y dato curioso.');
+      await llamar('nuevo_proyecto', {nombre: 'Chile en 60 s', duracion: 60});
+      const {j: km} = await llamar('medir', {puntos: [[-70.31, -18.48], [-67.27, -55.98]]});
+      await llamar('anadir_elementos', {elementos: [
+        {tipo: 'pais', pais: 'Chile', color: 'aliado', bando: 'Chile', desde: 0, fijo: true},
+        {tipo: 'pais', pais: 'Argentina', color: 'neutro', bando: 'Vecinos', desde: 6},
+        {tipo: 'pais', pais: 'Perú', color: 'neutro', bando: 'Vecinos', desde: 6},
+        {tipo: 'pais', pais: 'Bolivia', color: 'neutro', bando: 'Vecinos', desde: 6},
+        {tipo: 'leyenda', desde: 0.5},
+        {tipo: 'situacion', desde: 3},
+      ]});
+      await llamar('plantilla_reel', {duracion: 60, aplicar: true, pasos: {
+        gancho: {lugar: 'Chile', zoom: 3.2, titulo: `Un país de ${km.texto}`, subtitulo: 'Chile en 60 segundos'},
+        contexto: [
+          {lugar: 'Chile', zoom: 3.0, locucion: 'En el borde suroeste de Sudamérica, entre los Andes y el Pacífico.',
+            rotulos: [{texto: 'Océano Pacífico', en: [-80, -33]}]},
+          {lugar: 'Bolivia', zoom: 3.6, rotulos: [{texto: 'Argentina', lugar: 'Argentina'}, {texto: 'Perú', lugar: 'Perú'}, {texto: 'Bolivia', lugar: 'Bolivia'}],
+            locucion: 'Tres vecinos: Perú, Bolivia y Argentina.'},
+        ],
+        desarrollo: [
+          {lugar: 'Ojos del Salado', zoom: 7, rotulos: [{texto: 'Ojos del Salado · 6893 m', lugar: 'Ojos del Salado'}],
+            locucion: 'Los Andes: el volcán activo más alto del mundo.', trata: ['Argentina']},
+          {lugar: 'Santiago', zoom: 7.5, rotulos: [{texto: 'Santiago', lugar: 'Santiago'}, {texto: 'Valparaíso', lugar: 'Valparaíso'}],
+            cartela: {texto: '18480432 habitantes', fuente: 'INE, Censo 2024'}},
+          {lugar: 'Antofagasta', zoom: 6.5, rotulos: [{texto: 'Antofagasta', lugar: 'Antofagasta'}], locucion: 'El norte minero del cobre.'},
+          {lugar: 'Puerto Montt', zoom: 6, rotulos: [{texto: 'Puerto Montt', lugar: 'Puerto Montt'}], locucion: 'El sur de lagos y fiordos.'},
+        ],
+        giro: {lugar: 'Desierto de Atacama', zoom: 6, aviso: {texto: 'El desierto no polar más seco', fuente: 'NASA'}},
+        consecuencia: {lugar: 'Punta Arenas', zoom: 5.5, rotulos: [{texto: 'Punta Arenas', lugar: 'Punta Arenas'}],
+          locucion: 'Y al final, la Patagonia.'},
+        cierre: {lugar: 'Chile', zoom: 3.2, cierre: 'Del desierto al hielo', cta: 'Sigue para más países'},
+      }});
+    },
+  },
+  {
+    id: 'elecciones', pedido: 'Elecciones europeas de 2024: quién ganó en cada país',
+    // Parlamento Europeo (results.elections.europa.eu, sesión constitutiva de julio de 2024): PPE 188, S&D 136, PfE 84,
+    // ECR 78, Renew 77, Verdes 53, Izquierda 46, ESN 25, no inscritos 33 (720). Primer partido por país (mismo sitio):
+    // Alemania CDU/CSU 30,0 %, Francia RN 31,4 %, Italia FdI 28,8 %, España PP 34,2 %, Polonia KO 37,1 %, Hungría
+    // Fidesz 44,8 %, Austria FPÖ 25,4 %, Portugal PS 32,1 %.
+    async montar({llamar}) {
+      const F = 'Parlamento Europeo, 2024';
+      const PPE = '#3E6FA8', PFE = '#3A2F5E', ECR = '#4B8FBF', SD = '#C2453D';
+      await plan(llamar, 'Elecciones europeas 2024 en 30 s: cada país del color del grupo del partido ganador, las cifras con ' +
+        'fuente y el ganador del Parlamento (PPE, 188 escaños).');
+      await llamar('nuevo_proyecto', {nombre: 'Europa vota', duracion: 30});
+      await llamar('planos_de_camara', {planos: [
+        {tipo: 'zoom_in', desde: 0, duracion: 3.5, centro: [10, 50], zoom: 3.4},
+        {tipo: 'plano_medio', desde: 3.5, duracion: 4, centro: [6, 48.5], zoom: 4.6},
+        {tipo: 'plano_medio', desde: 7.5, duracion: 4, centro: [12, 44], zoom: 4.6},
+        {tipo: 'cenital', desde: 11.5, duracion: 4, centro: [-4, 41], zoom: 4.6},
+        {tipo: 'detalle', desde: 15.5, duracion: 4, centro: [18, 49.5], zoom: 4.8},
+        {tipo: 'zoom_out', desde: 19.5, duracion: 4, centro: [12, 50], zoom: 3.6},
+        {tipo: 'plano_general', desde: 23.5, duracion: 3.5, centro: [12, 50], zoom: 3.4},
+        {tipo: 'plano_general', desde: 27, duracion: 3, centro: [10, 50], zoom: 3.4},
+      ]});
+      await llamar('anadir_elementos', {elementos: [
+        {tipo: 'pais', pais: 'Alemania', color: PPE, bando: 'PPE', desde: 0},
+        {tipo: 'pais', pais: 'España', color: PPE, bando: 'PPE', desde: 0},
+        {tipo: 'pais', pais: 'Polonia', color: PPE, bando: 'PPE', desde: 0},
+        {tipo: 'pais', pais: 'Francia', color: PFE, bando: 'Patriotas', desde: 0},
+        {tipo: 'pais', pais: 'Hungría', color: PFE, bando: 'Patriotas', desde: 0},
+        {tipo: 'pais', pais: 'Austria', color: PFE, bando: 'Patriotas', desde: 0},
+        {tipo: 'pais', pais: 'Italia', color: ECR, bando: 'ECR', desde: 0},
+        {tipo: 'pais', pais: 'Portugal', color: SD, bando: 'S&D', desde: 0},
+        {tipo: 'leyenda', desde: 0.5},
+        {tipo: 'titulo', texto: 'Europa vota: quién ganó dónde', subtitulo: 'Elecciones europeas, junio de 2024', desde: 0.2, hasta: 3.4, lectura: 'titulo'},
+        {tipo: 'texto', texto: 'Francia · RN 31,4 %', en: [2.5, 46.6], desde: 3.8, hasta: 7.4},
+        {tipo: 'texto', texto: 'Alemania · CDU/CSU 30 %', en: [10.4, 51.1], desde: 4.1, hasta: 7.4},
+        {tipo: 'texto', texto: 'Italia · FdI 28,8 %', en: [12.6, 42.8], desde: 7.8, hasta: 11.4},
+        {tipo: 'texto', texto: 'Austria · FPÖ 25,4 %', en: [14.5, 47.5], desde: 8.1, hasta: 11.4},
+        {tipo: 'texto', texto: 'España · PP 34,2 %', en: [-3.7, 40.2], desde: 11.8, hasta: 15.4},
+        {tipo: 'texto', texto: 'Portugal · PS 32,1 %', en: [-8.2, 39.6], desde: 12.1, hasta: 15.4},
+        {tipo: 'texto', texto: 'Polonia · KO 37,1 %', en: [19.4, 52.1], desde: 15.8, hasta: 19.4},
+        {tipo: 'texto', texto: 'Hungría · Fidesz 44,8 %', en: [19.4, 47.1], desde: 16.1, hasta: 19.4},
+        {tipo: 'grafico', titulo: 'Escaños del Parlamento Europeo', unidad: 'escaños', fuente: F, desde: 19.8, hasta: 26.8,
+          conclusion: 'El PPE vuelve a ser el primero', barras: [{etiqueta: 'PPE', valor: 188, color: PPE},
+            {etiqueta: 'S&D', valor: 136, color: SD}, {etiqueta: 'Patriotas', valor: 84, color: PFE}, {etiqueta: 'ECR', valor: 78, color: ECR}]},
+        {tipo: 'titulo', texto: 'Gana el PPE: 188 de 720', subtitulo: `Fuente: ${F}`, desde: 27.2, hasta: 30, lectura: 'cta'},
+      ]});
+    },
+  },
+  {
+    id: 'catastrofe', pedido: 'Catástrofe natural: el terremoto de Turquía y Siria de 2023',
+    // USGS: Mw 7,8 el 6-2-2023 a las 04:17, epicentro 37,226 N 37,014 E (Pazarcık); Mw 7,5 nueve horas después, 38,011 N
+    // 37,196 E (Elbistan). AFAD: once provincias declaradas zona de desastre; más de 50 000 muertos en Turquía.
+    async montar({llamar}) {
+      const EPI = [37.014, 37.226], EPI2 = [37.196, 38.011];
+      await plan(llamar, 'Terremoto de Turquía y Siria (6-2-2023) en 30 s: epicentro, réplica, radio, zona afectada y cifras oficiales.');
+      await llamar('nuevo_proyecto', {nombre: 'El terremoto', duracion: 30});
+      await llamar('planos_de_camara', {planos: [
+        {tipo: 'zoom_in', desde: 0, duracion: 3.5, centro: EPI, zoom: 6.0},
+        {tipo: 'plano_general', desde: 3.5, duracion: 4, centro: [36.5, 37.5], zoom: 5.0},
+        {tipo: 'detalle', desde: 7.5, duracion: 4, centro: EPI, zoom: 7.0},
+        {tipo: 'plano_medio', desde: 11.5, duracion: 4, centro: EPI2, zoom: 6.6},
+        {tipo: 'cenital', desde: 15.5, duracion: 4, centro: [37.2, 37.4], zoom: 5.8},
+        {tipo: 'zoom_out', desde: 19.5, duracion: 4, centro: [37, 37.3], zoom: 5.2},
+        {tipo: 'plano_general', desde: 23.5, duracion: 3.5, centro: [36.8, 37.6], zoom: 5.0},
+        {tipo: 'plano_general', desde: 27, duracion: 3, centro: EPI, zoom: 6.0},
+      ]});
+      await llamar('anadir_elementos', {elementos: [
+        {tipo: 'pais', pais: 'Turquía', color: 'adversario', bando: 'Turquía', desde: 3.5, hasta: 27},
+        {tipo: 'pais', pais: 'Siria', color: 'neutro', bando: 'Siria', desde: 3.5, hasta: 27},
+        {tipo: 'leyenda', desde: 3.8, hasta: 27},
+        {tipo: 'zona', en: EPI, estilo: 'objetivo', radioKm: 25, color: '#D0402F', desde: 0, hasta: 30, nombre: 'Epicentro'},
+        {tipo: 'zona', en: EPI, estilo: 'area', radioKm: 200, color: '#D0402F', discontinua: true, desde: 15.5, hasta: 27, nombre: 'Zona afectada'},
+        {tipo: 'zona', en: EPI2, estilo: 'objetivo', radioKm: 20, color: '#E08A2E', desde: 11.5, hasta: 19.5, nombre: 'Réplica'},
+        {tipo: 'titulo', texto: '04:17: la tierra se abre', subtitulo: 'Turquía y Siria, 6 de febrero de 2023', desde: 0.2, hasta: 3.4, lectura: 'titulo'},
+        {tipo: 'texto', texto: 'Gaziantep', en: [37.38, 37.07], desde: 3.8, hasta: 7.4},
+        {tipo: 'texto', texto: 'Alepo', en: [37.16, 36.2], desde: 4.1, hasta: 7.4},
+        {tipo: 'cifra', valor: 7.8, decimales: 1, prefijo: 'M ', etiqueta: 'Epicentro en Pazarcık (USGS)', desde: 7.8, hasta: 11.4},
+        {tipo: 'cifra', valor: 7.5, decimales: 1, prefijo: 'M ', etiqueta: 'Nueve horas después, Elbistan (USGS)', desde: 11.8, hasta: 15.4},
+        {tipo: 'texto', texto: '11 provincias en zona de desastre', en: [38.4, 37.9], desde: 15.8, hasta: 19.4},
+        {tipo: 'cifra', valor: 50000, prefijo: '+ ', etiqueta: 'muertos en Turquía (AFAD)', desde: 19.8, hasta: 23.4},
+        {tipo: 'titulo', texto: 'El peor sismo en un siglo', subtitulo: 'Fuentes: USGS, AFAD', desde: 23.8, hasta: 27, lectura: 'subtitulo'},
+        {tipo: 'titulo', texto: 'Una falla, dos países', desde: 27.2, hasta: 30, lectura: 'cta'},
+      ]});
+    },
+  },
+];

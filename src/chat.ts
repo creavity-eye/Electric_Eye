@@ -72,9 +72,13 @@ export const iniciarChat = () => {
   // Desplegable «Plantillas»: rellena el cuadro con el pedido de ejemplo (editable) de public/plantillas-chat.json.
   const plantillas = $<HTMLSelectElement>('chat-plantillas');
   fetch('/plantillas-chat.json')
-    .then((r) => (r.ok ? (r.json() as Promise<{id: string; titulo: string; ejemplo: string}[]>) : []))
+    .then((r) => (r.ok ? (r.json() as Promise<{id: string; titulo: string; ejemplo: string; ejemplo_vertical?: string}[]>) : []))
     .then((lista) => {
-      for (const t of lista) plantillas.add(new Option(t.titulo, t.ejemplo));
+      // Cada plantilla, en horizontal (16:9) y en vertical (9:16, reel): el pedido de ejemplo de cada formato.
+      for (const t of lista) {
+        plantillas.add(new Option(`${t.titulo} · 16:9`, t.ejemplo));
+        if (t.ejemplo_vertical) plantillas.add(new Option(`${t.titulo} · 9:16`, t.ejemplo_vertical));
+      }
       plantillas.addEventListener('change', () => {
         if (!plantillas.value) return;
         texto.value = plantillas.value;
