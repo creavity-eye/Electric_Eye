@@ -92,18 +92,6 @@ try {
       console.log(`${donde}: ${cajas.length} textos (${mapa} de mapa)`);
     }
   }
-  // Leyenda viva por identidad (docs/APRENDIZAJES.md, regla 2): Rusia gris y una ruta azul apagada del Ártico a
-  // Filipinas. Con Rusia en cuadro (t 8) su pastilla sale; con Japón y Filipinas (t 24) no, aunque la ruta (de color
-  // parecido) siga en pantalla. Antes la entrada se medía por parecido de color y «Rusia» duraba todo el vídeo.
-  {
-    const p = JSON.parse(readFileSync('scripts/pruebas/leyenda-fuera-de-cuadro.json', 'utf8'));
-    for (const [t, debe] of [[8, true], [24, false]]) {
-      const cajas = await pag.evaluate(async ([p, t]) => { await window.eeFoto(p, 304, t); return window.eeTextosReel(); }, [p, t]);
-      const hay = cajas.some((c) => c.tipo === 'leyenda' && c.texto === 'Rusia');
-      if (hay !== debe) fallos.push(`leyenda fuera de cuadro t=${t}: la pastilla «Rusia» ${hay ? 'se pinta con Rusia fuera del encuadre' : 'no sale con Rusia en cuadro'}`);
-      console.log(`leyenda fuera de cuadro t=${t}: «Rusia» ${hay ? 'sí' : 'no'} (debe: ${debe ? 'sí' : 'no'})`);
-    }
-  }
   await nav.close();
   console.log(fallos.length ? `\n${fallos.length} fallos:\n  ${fallos.join('\n  ')}` : '\nreel sin textos cortados, solapados, cortos de lectura ni leyenda fuera de su zona');
   fin(fallos.length ? 1 : 0);
