@@ -1,4 +1,5 @@
 import './filtrado';
+import {ampliarPlanoLejano} from './plano-lejano';
 import './maplibre-worker';
 import {pintarSiempreEnMovimiento} from './movimiento';
 import * as maplibregl from 'maplibre-gl';
@@ -278,6 +279,8 @@ class Renderizador {
       maxPitch: 80,
     });
     this.map.setVerticalFieldOfView(CAMPO_VERTICAL);
+    // Cámara de seguimiento a gran altitud: que el suelo del fondo no se recorte (src/plano-lejano.ts).
+    ampliarPlanoLejano(this.map);
     if (perfilActivo) this.map.on('render', () => {
       // Perfil (solo con ?perfil=1): repintados del mapa y por qué sigue repintando (lo que queda pendiente tras cada uno).
       anotar('renders', 0);

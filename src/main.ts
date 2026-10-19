@@ -1,4 +1,5 @@
 import './filtrado';
+import {ampliarPlanoLejano} from './plano-lejano';
 import {pintarSiempreEnMovimiento} from './movimiento';
 import './maplibre-worker';
 import 'maplibre-gl/dist/maplibre-gl.css';
@@ -134,6 +135,7 @@ const map = new maplibregl.Map({
 });
 // Objetivo un poco más cerrado que el de MapLibre (36,87°), como el de CaspianReport: misma perspectiva que el render.
 map.setVerticalFieldOfView(CAMPO_VERTICAL);
+ampliarPlanoLejano(map); // cámara de seguimiento a gran altitud: suelo entero (src/plano-lejano.ts)
 // Sin alinear a píxel: al reproducir, el relieve iba a saltos de un píxel (hervor; ver src/movimiento.ts).
 pintarSiempreEnMovimiento(map);
 registrarImagenes(map);
