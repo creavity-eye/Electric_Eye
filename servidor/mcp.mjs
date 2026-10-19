@@ -1380,6 +1380,30 @@ servidor.registerTool('anadir_elementos', {
   return respuestaElementos(await anadir(p, elementos), p);
 });
 
+// Plantillas de pedido (public/plantillas-chat.json): las mismas recetas que el chat recibe en sus instrucciones, para
+// cualquier cliente del conector (Claude Desktop, Claude Code): campos que se rellenan, planos con nombre y la versión
+// de cada formato (16:9 y 9:16).
+servidor.registerTool('plantillas_de_pedido', {
+  title: 'Plantillas de pedido', description: 'Recetas probadas de Electric Eye para pedidos que se repiten (ataque, despliegue ' +
+    'naval, frente, ciudad, Starship, ruta comercial / cuello de botella, antes / después, ranking de países, crisis ' +
+    'humanitaria / desplazamiento, recursos y energía…). Sin id: la lista con lo que reconoce cada una. Con id: la receta ' +
+    'entera (campos que rellenar, planos de cine con nombre, la versión 16:9 y la 9:16, pasos y un pedido de ejemplo). Si el ' +
+    'pedido encaja con una, síguela sin salirte de ella; el resto del flujo (plan, revisión, render) es el de siempre.',
+  inputSchema: {id: z.string().optional(), formato: z.enum(['16:9', '9:16']).optional().describe('solo la versión de ese formato')},
+}, async ({id, formato}) => {
+  let lista = [];
+  try {
+    lista = JSON.parse(readFileSync(join(RAIZ, 'public', 'plantillas-chat.json'), 'utf8'));
+  } catch {
+    return texto('No hay plantillas (public/plantillas-chat.json).');
+  }
+  if (!id) return texto(lista.map((t) => ({id: t.id, titulo: t.titulo, reconoce: t.reconoce})));
+  const t = lista.find((x) => x.id === id || limpiar(x.titulo) === limpiar(id));
+  if (!t) return texto(`No hay plantilla «${id}». Hay: ${lista.map((x) => x.id).join(', ')}.`);
+  const formatos = t.formatos && formato ? {[formato]: t.formatos[formato]} : t.formatos;
+  return texto({...t, ...(formatos ? {formatos} : {})});
+});
+
 servidor.registerTool('plantilla_reel', {
   title: 'Plantilla de reel de 90 s', description: 'Guion de planos de un reel narrativo de 90 s (docs/REELS-CINE.md §4): ' +
     'gancho 0–3 s, contexto 3–18, desarrollo 18–58, giro 58–72, consecuencia 72–82 y cierre 82–90, con 27 planos de cine ' +

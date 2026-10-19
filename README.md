@@ -83,6 +83,16 @@ vistas previas, la exporta en segundo plano y pasa un control de calidad al víd
 Detalle en el [historial de cambios](CHANGELOG.md) y en el
 [informe de la tercera noche](docs/diagnosticos/2026-10-16-noche-3.md).
 
+## Plantillas de pedido
+
+El desplegable «Plantillas» del chat (public/plantillas-chat.json) rellena el cuadro con un pedido de ejemplo; el chat
+recibe cada receta en sus instrucciones y el conector la da con `plantillas_de_pedido`. Además de ataque, naval,
+frente, ciudad y Starship hay cinco con versión 16:9 y 9:16, campos rellenables y planos de cine con nombre: ruta
+comercial / cuello de botella (Bab el-Mandeb y el desvío por el Cabo), antes / después (Polonia 1938 → 1945), ranking de
+países (gasto militar, SIPRI), crisis humanitaria / desplazamiento (éxodo venezolano, R4V) y recursos y energía (gas
+ruso, Global Energy Monitor). Prueba de punta a punta: `node scripts/plantillas/prueba-plantillas-a.mjs` (hojas en
+docs/img/plantilla-<id>-{16x9,9x16}.jpg).
+
 ## Reels narrativos de 90 s
 
 `plantilla_reel` (conector y chat; botón «🎬 Reel de 90 s» del chat del editor; servidor/plantilla-reel.mjs) monta un

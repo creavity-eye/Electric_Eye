@@ -18,6 +18,8 @@ const pasos = [
   // corrección automática y el tiempo legible con cortes y cuadro (caso T-90M).
   ['Vida por guion y lectura real', 'node', ['scripts/prueba-vida-guion.mjs']],
   ['Sintaxis del chat', 'node', ['--check', 'servidor/chat.mjs']],
+  // Plantillas de pedido (public/plantillas-chat.json): cada una completa, con su versión 16:9 y 9:16 y su hoja.
+  ['Plantillas de pedido', 'node', ['scripts/plantillas/comprobar-plantillas.mjs']],
   // Mar y áreas sin caras planas: la triangulación de MapLibre (geojson-vt + earcut) cuadra en todas las teselas z0–z5.
   ['Teselas del mar y de las áreas', 'node', ['--max-old-space-size=4000', 'scripts/comprobar-teselas.mjs']],
   // Modo reel (docs/REELS-ESPECIFICACION.md §8): fotogramas reales de 4 reels; falla si hay texto fuera de la caja segura,
@@ -51,7 +53,9 @@ const pasos = [
     let malos = 0;
     // La galería y los reels de 90 s (scripts/reel-maestro/proyectos). Bloqueante: tiempo de lectura real de cada texto
     // (cortes y cuadro, servidor/legibilidad.mjs) y vida por guion (nada persistente sin motivo, servidor/vida-guion.mjs).
-    for (const dir of [${JSON.stringify(resolve(raiz, 'public/escenarios'))} + '/', ${JSON.stringify(resolve(raiz, 'scripts/reel-maestro/proyectos'))} + '/']) {
+    // También las pruebas de las plantillas de pedido (scripts/plantillas/proyectos, 16:9 y 9:16).
+    for (const dir of [${JSON.stringify(resolve(raiz, 'public/escenarios'))} + '/', ${JSON.stringify(resolve(raiz, 'scripts/reel-maestro/proyectos'))} + '/',
+      ${JSON.stringify(resolve(raiz, 'scripts/plantillas/proyectos'))} + '/']) {
       for (const f of readdirSync(dir).filter((f) => /\\.(16x9|9x16)\\.json$/.test(f))) {
         const r = revisarProyecto(JSON.parse(readFileSync(dir + f, 'utf8'))).filter((x) => /./.test(x));
         if (r.length) { malos++; console.log(f + '\\n  ' + r.join('\\n  ')); }

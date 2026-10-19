@@ -174,10 +174,16 @@ const PLANTILLAS = (() => {
     return [];
   }
 })();
+/** Receta de una plantilla para las instrucciones: campos que se rellenan, planos con nombre, versión de cada formato y pasos. */
+export const recetaDe = (t) => [`Plantilla «${t.titulo}» (${t.reconoce.map((r) => `«${r}»`).join(', ')}):`,
+  ...(t.campos ? [`Campos: ${Object.entries(t.campos).map(([k, v]) => `${k} = ${v}`).join('; ')}.`] : []),
+  ...(t.planos ? [`Planos: ${t.planos.join('; ')}.`] : []),
+  ...(t.formatos ? [`Formatos: ${Object.entries(t.formatos).map(([k, v]) => `${k}: ${v}`).join(' ')}`] : []),
+  ...t.receta].join(' ');
 const RECETAS = PLANTILLAS.length
   ? [`Plantillas de pedido: si el pedido encaja con una de estas (el usuario puede escribirlo de otra forma), usa su receta sin ` +
       `preguntar y sin salirte de ella; el resto del flujo (plan, revisión, render) es el de siempre.`,
-    ...PLANTILLAS.map((t) => `Plantilla «${t.titulo}» (${t.reconoce.map((r) => `«${r}»`).join(', ')}): ${t.receta.join(' ')}`)].join(' ')
+    ...PLANTILLAS.map(recetaDe)].join(' ')
   : '';
 
 const INSTRUCCIONES_ARCHIVO = join(dirname(CONFIG_MCP), 'instrucciones.txt');
