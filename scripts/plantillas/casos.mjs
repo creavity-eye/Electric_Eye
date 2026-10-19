@@ -196,7 +196,7 @@ export const CASOS = [
       ]});
       await llamar('plantilla_reel', {duracion: 30, aplicar: true, pasos: {
         gancho: {lugar: 'Estrecho de Ormuz', zoom: 5.4, titulo: 'Un estrecho que mueve el mundo', trata: ['Irán', 'petroleros']},
-        contexto: {lugar: 'Golfo Pérsico', zoom: 5.2, rotulos: [{texto: 'Golfo Pérsico', en: [52.2, 26.55]}],
+        contexto: {lugar: 'Golfo Pérsico', zoom: 5.2, rotulos: [{texto: 'Ras Tanura', en: [50.16, 26.64]}],
           locucion: 'Todo el petróleo del Golfo sale por aquí, entre Irán y Omán.', trata: ['petroleros']},
         desarrollo: [
           {lugar: 'Estrecho de Ormuz', zoom: 7.2, rotulos: [{texto: `${km.texto} de anchura`, en: [56.9, 26.65]}],
@@ -207,7 +207,7 @@ export const CASOS = [
         ],
         giro: {lugar: 'Fujairah', zoom: 6.0, aviso: {texto: 'Apenas hay rutas alternativas', fuente: 'EIA, 2024'},
           locucion: 'El oleoducto a Fujairah solo desvía una parte.'},
-        consecuencia: {lugar: 'Golfo de Omán', zoom: 5.6, rotulos: [{texto: 'Golfo de Omán', en: [59.6, 23.9]}],
+        consecuencia: {lugar: 'Golfo de Omán', zoom: 5.6, rotulos: [{texto: 'Bandar Abbas', en: [56.27, 27.18]}],
           locucion: 'Un cierre dispararía el precio del crudo.', trata: ['Irán', 'petroleros']},
         cierre: {lugar: 'Estrecho de Ormuz', zoom: 5.4, cierre: `El mundo pende de ${km.texto}`, cta: 'Sigue para más mapas'},
       }});

@@ -28,35 +28,6 @@
     }
   },
   {
-    "id": "explicador",
-    "titulo": "Explicador de 30 s",
-    "reconoce": [
-      "explica en 30 s X",
-      "X en 30 segundos",
-      "por qué importa X",
-      "explicador de X"
-    ],
-    "campos": [
-      "Idea (una frase)",
-      "Lugar del mapa",
-      "Cifra con fuente",
-      "Frase de cierre"
-    ],
-    "gancho": "Gancho (0–3 s): zoom_in sobre el lugar con la idea como título de ≤ 6 palabras en 0,2 s, sin subtítulo (caben 9 palabras en 3 s).",
-    "ejemplo": "Explicador de 30 s en 16:9: por qué importa el estrecho de Ormuz. Una idea, un mapa y una cifra con fuente (≈ 20 % del petróleo mundial, EIA). Título: UN ESTRECHO QUE MUEVE EL MUNDO. Revísalo.",
-    "ejemplo_vertical": "Explicador de 30 s en vertical 9:16: por qué importa el estrecho de Ormuz. Una idea, un mapa y una cifra con fuente (≈ 20 % del petróleo mundial, EIA). Título: UN ESTRECHO QUE MUEVE EL MUNDO. Revísalo.",
-    "receta": [
-      "UNA idea, UN mapa, UNA cifra: plantilla_reel({duracion: 30, aplicar: true}) → 9 planos de 2,5–4 s (gancho 3 s, contexto 4, desarrollo 3 planos, giro, consecuencia, cierre 6 s con frase y llamada).",
-      "Desarrollo en tres pasos (uno por plano): la medida (medir), lo que se mueve (tráfico, ruta o pieza) y la cifra como cartela con fuente.",
-      "Giro: un aviso con fuente y algo que entre EN el mapa en ese plano (ruta, zona o pieza); nada de planos solo con un título.",
-      "Países con bando y leyenda; cada uno vive solo en los pasos que lo nombran (locucion/trata)."
-    ],
-    "formatos": {
-      "16:9": "16:9: planos de 4–5 s con más aire lateral; rótulos junto a lo que nombran; leyenda abajo a la izquierda; título arriba.",
-      "9:16": "9:16: se monta en 16:9 y se pasa con cambiar_formato 9:16 (reencuadre por foco, sujeto en y 760, inclinación 50–55°, planos de 2,5–4 s); nada de texto en la columna de botones (x ≥ 780 desde y 840) ni bajo y 1500; rótulos de ≤ 3 palabras; un texto de pantalla a la vez."
-    }
-  },
-  {
     "id": "linea-tiempo",
     "titulo": "Línea de tiempo histórica",
     "reconoce": [
