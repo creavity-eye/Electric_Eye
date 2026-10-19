@@ -1026,10 +1026,16 @@ function renderInspector() {
   if (lectura) ins.append(lectura);
   const bs = el('div', {className: 'botones'});
   const propuesta = hastaDeLectura(e);
-  if (propuesta != null && propuesta !== e.hasta) bs.append(boton('Duración de lectura', () => cambio(() => (e.hasta = propuesta), true)));
+  // Estos botones cambian «Aparece»/«Desaparece»: se rehace el inspector para que sus campos, el aviso de lectura y el
+  // propio botón de lectura muestren lo nuevo (cambio() no lo rehace para no quitar el foco al escribir en un campo).
+  const yRehacer = (fn: () => void) => () => {
+    cambio(fn, true);
+    renderInspector();
+  };
+  if (propuesta != null && propuesta !== e.hasta) bs.append(boton('Duración de lectura', yRehacer(() => (e.hasta = propuesta))));
   bs.append(
-    boton('Empezar aquí', () => cambio(() => (e.desde = ajustarFps(t)), true)),
-    boton('Terminar aquí', () => cambio(() => (e.hasta = Math.max(e.desde + 0.05, ajustarFps(t))), true)),
+    boton('Empezar aquí', yRehacer(() => (e.desde = ajustarFps(t)))),
+    boton('Terminar aquí', yRehacer(() => (e.hasta = Math.max(e.desde + 0.05, ajustarFps(t))))),
     boton(e.oculto ? 'Mostrar' : 'Ocultar', () => cambio(() => (e.oculto = !e.oculto), true)),
     boton('Duplicar', () => cambio(() => {
       const c = {...structuredClone(e), id: uid(), nombre: e.nombre + ' (copia)'};
