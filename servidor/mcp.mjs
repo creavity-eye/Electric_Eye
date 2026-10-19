@@ -1382,7 +1382,8 @@ servidor.registerTool('plantilla_reel', {
     'nada nuevo en los últimos 0,8 s, máx. 4 textos de mapa). pasos: {gancho, contexto, desarrollo, giro, consecuencia, ' +
     'cierre}, cada uno un paso o una lista; paso: {lugar | sujeto (lista de lugares) | centro, plano? (tipo de cine), ' +
     'titulo? (≤ 8 palabras), subtitulo?, rotulos? [{texto, lugar}] (≤ 3), cartela? {texto, fuente} (cifra del usuario con ' +
-    'su fuente), aviso? {texto, fuente}, fecha?, cierre? (≤ 8 palabras), cta? (≤ 6 palabras) y campos del plano (zoom, ' +
+    'su fuente), aviso? {texto, fuente}, fecha?, cierre? (≤ 8 palabras), cta? (≤ 6 palabras), locucion? (lo que dice la voz), ' +
+    'trata? (nombres de lo que enseña sin rótulo; con locucion forman la narración que da vida a cada país o ruta) y campos del plano (zoom, ' +
     'rumbo, factor, direccion, foco_inicio, foco_final)}. Los planos de un bloque se reparten entre sus pasos. aplicar: true ' +
     'monta la cámara con planos_de_camara y añade los textos; si no, devuelve el guion para revisarlo. duracion: 60–120 s ' +
     '(90 por defecto; gancho y cierre fijos).',
