@@ -14,8 +14,8 @@ export const REJILLA = {
   mapa: {y0: 470, y1: 1050},
   /** Franja C, hueco FIJO de la leyenda. */
   leyenda: {x: 120, y: 1060, w: 660, h: 140},
-  /** Franja D, fuente. */
-  fuente: {y0: 1206, y1: 1248},
+  /** Fuente: una línea pequeña arriba a la izquierda, sobre la cabecera (y 258–286); la franja D queda libre. */
+  fuente: {y0: 258, y1: 286},
 } as const;
 
 /** Tamaños de letra de la especificación (§4), px sobre 1080 de ancho. */

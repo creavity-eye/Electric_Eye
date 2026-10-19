@@ -1050,9 +1050,12 @@ const pintarFuenteReel = (ctx: CanvasRenderingContext2D, w: number, fuente: stri
   ctx.save();
   ctx.font = `500 ${Math.round(tam)}px ${SANS}`;
   ctx.letterSpacing = '0px';
+  ctx.globalAlpha = 0.85;
   const linea = resumirFuente(fuente, (t) => ctx.measureText(t).width <= anchoMax);
   const x = REJILLA.caja.x0 * s;
-  const y = REJILLA.fuente.y1 * s - tam * 1.25;
+  // Arriba a la izquierda, justo encima de la cabecera (y 290) y dentro de la zona segura oficial (TikTok deja 240
+  // arriba; Meta, el 14 % = 269): pequeño y fuera del recorrido de lectura (decisión del usuario, 19-10).
+  const y = (REJILLA.cabecera.y0 - 4) * s - tam * 1.25;
   ctx.textBaseline = 'top';
   ctx.shadowColor = 'rgba(0,0,0,0.55)';
   ctx.shadowBlur = 3 * s;
