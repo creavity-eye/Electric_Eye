@@ -7,6 +7,7 @@
 // Uso (con un servidor del editor en marcha, p. ej. `npx vite --port 5833`):
 //   BASE=http://127.0.0.1:5833 node scripts/revisar-reel-camara.mjs [--modo=editor|render|ambos] [--salida=dir] [--faltan] [iran …]
 // --faltan: solo las hojas que aún no existen (para seguir tras un corte).
+// --tres: tres fotogramas por plano (inicio + 0,15 s, mitad y final − 0,15 s), para el juez de calidad (una fila por plano).
 // Sin escenarios, todos los de public/escenarios/indice.json. Las hojas salen en .tmp/reel-camara/ (o --salida).
 import {existsSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {dirname, join} from 'node:path';
@@ -29,18 +30,20 @@ const exe = ['/opt/pw-browsers/chromium', '/usr/bin/chromium', '/usr/bin/google-
 const sw = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
 const nav = await chromium.launch(exe ? {executablePath: exe, args: sw} : {channel: 'chrome', args: sw});
 
-/** Segundos a mitad de cada plano (y el del gancho, a 1,5 s). */
+const tres = args.includes('--tres');
+/** Segundos a mitad de cada plano (con --tres, también al poco de empezar y poco antes del corte). */
 const momentos = (p) => {
   const pls = planosDe(p.camara);
-  return pls.map((pl, i) => {
+  return pls.flatMap((pl, i) => {
     const t0 = pl[0].t, t1 = i + 1 < pls.length ? pls[i + 1][0].t : p.duracion;
-    return +((t0 + t1) / 2).toFixed(2);
+    const m = +((t0 + t1) / 2).toFixed(2);
+    return tres ? [+(t0 + 0.15).toFixed(2), m, +(t1 - 0.15).toFixed(2)] : [m];
   });
 };
 
 /** Monta la hoja de contactos en el navegador: fotogramas de 270×480 con las guías de la rejilla. */
-const hoja = async (pag, fotos, titulo) => pag.evaluate(async ([fotos, titulo]) => {
-  const W = 270, H = 480, col = Math.min(6, fotos.length), filas = Math.ceil(fotos.length / col), cab = 30;
+const hoja = async (pag, fotos, titulo) => pag.evaluate(async ([fotos, titulo, tres]) => {
+  const W = 270, H = 480, col = Math.min(tres ? 6 : 6, fotos.length), filas = Math.ceil(fotos.length / col), cab = 30;
   const c = document.createElement('canvas');
   c.width = col * (W + 6) + 6;
   c.height = filas * (H + 26) + cab + 6;
@@ -73,10 +76,10 @@ const hoja = async (pag, fotos, titulo) => pag.evaluate(async ([fotos, titulo]) 
     g.restore();
     g.fillStyle = '#ddd';
     g.font = '12px sans-serif';
-    g.fillText(`plano ${i + 1} · t=${f.t}s`, x + 2, y + H + 16);
+    g.fillText(tres ? `plano ${Math.floor(i / 3) + 1}${'abc'[i % 3]} · t=${f.t}s` : `plano ${i + 1} · t=${f.t}s`, x + 2, y + H + 16);
   }
   return c.toDataURL('image/jpeg', 0.8);
-}, [fotos, titulo]);
+}, [fotos, titulo, tres]);
 
 const guardar = (url, nombre) => writeFileSync(join(salida, nombre), Buffer.from(url.split(',')[1], 'base64'));
 

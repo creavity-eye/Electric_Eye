@@ -2,7 +2,7 @@
 // lo renderiza fotograma a fotograma con el mismo motor que el editor y guarda el vídeo en la carpeta de salidas.
 import 'maplibre-gl/dist/maplibre-gl.css';
 import type {Vista} from './camara';
-import {capturarPNG, exportarVideo} from './exportar';
+import {capturarPNG, capturarVarios, exportarVideo} from './exportar';
 import type {Proyecto} from './proyecto';
 import {subirArchivo, subirRevision} from './puente';
 import {leerPerfil, perfilActivo} from './perfil';
@@ -13,6 +13,7 @@ declare global {
     eeRender?: (p: Proyecto, anchoCss: number, vista: Vista | null, nombre: string) => Promise<{ruta: string; codec: string; mb: number; calidad: unknown; tarjeta: string; codificador: string}>;
     eeCancelar?: boolean;
     eeFoto?: (p: Proyecto, anchoCss: number, t: number) => Promise<string>;
+    eeFotos?: (p: Proyecto, anchoCss: number, tiempos: number[], conImagen?: boolean) => Promise<unknown>;
   }
 }
 
@@ -37,6 +38,10 @@ window.eeFoto = async (p, anchoCss, t) => {
     r.readAsDataURL(b);
   });
 };
+
+/** Varios fotogramas con un solo mapa, con las cajas de texto de cada uno (juez de reels). */
+window.eeFotos = (p, anchoCss, tiempos, conImagen = true) =>
+  capturarVarios(p, tiempos, anchoCss, conImagen, () => (window as unknown as {eeTextosReel?: () => unknown}).eeTextosReel?.() ?? null);
 
 /**
  * Perfil (solo con ?perfil=1; scripts/perfil-render.mjs): exporta con el motor real sin guardar el vídeo y devuelve el

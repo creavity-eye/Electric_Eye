@@ -2089,7 +2089,8 @@ const encajarRotulos = (map: MapLibre, p: Proyecto, t: number, textos: GeoJSON.F
     }
     puestos.push({f, ancla, w, h, x, y});
     nTextos++;
-    if (reel) anotarTexto({tipo: 'rotulo', texto: q.texto, caja: cajaDe(x, y, w, h), px: tam / uR}, W, rotulosFotograma);
+    if (reel) anotarTexto({tipo: 'rotulo', texto: q.texto, caja: cajaDe(x, y, w, h), px: tam / uR,
+      desvio: +(Math.hypot(x - ancla.x, y - ancla.y) / uR).toFixed(1)}, W, rotulosFotograma);
     // Movido: el punto pasa a donde va el rótulo y, si se ha separado de su sitio, una línea guía hasta el borde de la caja.
     if (Math.hypot(x - ancla.x, y - ancla.y) > 0.5) {
       const l = map.unproject([x, y]);

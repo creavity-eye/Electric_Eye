@@ -68,8 +68,8 @@
     121.00002,
     23.69997
    ],
-   "zoom": 4.98,
-   "rumbo": 7.75,
+   "zoom": 5.48,
+   "rumbo": -12.25,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -84,8 +84,8 @@
     121.00002,
     23.69997
    ],
-   "zoom": 5.159,
-   "rumbo": 7.75,
+   "zoom": 5.659,
+   "rumbo": -12.25,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -94,8 +94,8 @@
   {
    "t": 6,
    "centro": [
-    118.88243,
-    25.30718
+    118.75335,
+    25.26344
    ],
    "zoom": 6.6,
    "rumbo": 22.94,
@@ -109,8 +109,8 @@
   {
    "t": 8.74,
    "centro": [
-    118.88243,
-    25.30718
+    118.75335,
+    25.26344
    ],
    "zoom": 6.764,
    "rumbo": 22.94,
@@ -122,11 +122,11 @@
   {
    "t": 8.75,
    "centro": [
-    118.88243,
-    25.30718
+    118.75335,
+    25.26344
    ],
-   "zoom": 6.765,
-   "rumbo": 2.94,
+   "zoom": 7.265,
+   "rumbo": 22.94,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -138,11 +138,11 @@
   {
    "t": 11.49,
    "centro": [
-    118.88243,
-    25.30718
+    118.75335,
+    25.26344
    ],
-   "zoom": 6.929,
-   "rumbo": 2.94,
+   "zoom": 7.429,
+   "rumbo": 22.94,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -182,8 +182,8 @@
     121.48146,
     23.64933
    ],
-   "zoom": 4.85,
-   "rumbo": 5.5,
+   "zoom": 4.33,
+   "rumbo": -14.5,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -198,8 +198,8 @@
     121.48146,
     23.64933
    ],
-   "zoom": 4.85,
-   "rumbo": 10.98,
+   "zoom": 4.33,
+   "rumbo": -9.02,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -236,11 +236,11 @@
   {
    "t": 19.75,
    "centro": [
-    119.89293,
-    23.88505
+    119.87628,
+    23.89653
    ],
-   "zoom": 6.415,
-   "rumbo": 12.94,
+   "zoom": 6.315,
+   "rumbo": 32.94,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -252,11 +252,11 @@
   {
    "t": 22.49,
    "centro": [
-    119.89293,
-    23.88505
+    119.87628,
+    23.89653
    ],
-   "zoom": 6.579,
-   "rumbo": 12.94,
+   "zoom": 6.479,
+   "rumbo": 32.94,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -265,7 +265,7 @@
   {
    "t": 22.5,
    "centro": [
-    120.48331,
+    120.48516,
     23.60016
    ],
    "zoom": 5.95,
@@ -280,7 +280,7 @@
   {
    "t": 25.79,
    "centro": [
-    120.38309,
+    120.38494,
     23.34383
    ],
    "zoom": 5.95,
@@ -293,11 +293,11 @@
   {
    "t": 25.8,
    "centro": [
-    120.39094,
-    22.80528
+    120.39089,
+    22.80507
    ],
-   "zoom": 5.5,
-   "rumbo": 20,
+   "zoom": 5.43,
+   "rumbo": 0,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -308,11 +308,11 @@
   {
    "t": 28.49,
    "centro": [
-    120.309,
-    22.59449
+    120.30895,
+    22.59428
    ],
-   "zoom": 5.5,
-   "rumbo": 20,
+   "zoom": 5.43,
+   "rumbo": 0,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -352,8 +352,8 @@
     120.47248,
     24.81503
    ],
-   "zoom": 4.53,
-   "rumbo": 0,
+   "zoom": 5.03,
+   "rumbo": 20,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -368,8 +368,8 @@
     120.80799,
     25.64887
    ],
-   "zoom": 4.53,
-   "rumbo": 0,
+   "zoom": 5.03,
+   "rumbo": 20,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -409,8 +409,8 @@
     120.00518,
     24.59451
    ],
-   "zoom": 3.75,
-   "rumbo": 17.63,
+   "zoom": 3.231,
+   "rumbo": -2.37,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -425,8 +425,8 @@
     120.00518,
     24.59451
    ],
-   "zoom": 3.54,
-   "rumbo": 17.63,
+   "zoom": 3.021,
+   "rumbo": -2.37,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -616,8 +616,8 @@
    "tipo": "texto",
    "nombre": "DF-17",
    "en": [
-    119,
-    25
+    118.55,
+    24.981
    ],
    "texto": "DF-17",
    "tamano": 11,
@@ -1008,8 +1008,8 @@
    "tipo": "texto",
    "nombre": "Sky Bow III",
    "en": [
-    120.2,
-    24.4
+    120.9,
+    24.529
    ],
    "texto": "Sky Bow III",
    "tamano": 11,

@@ -367,6 +367,36 @@ for (const esc of ESCENARIOS) {
         if (dura != null) c.hasta = +(c.desde + dura).toFixed(2); // mismo tiempo de lectura
       }
     }
+    // 9:16: el rótulo de una ficha (HIMARS, TOS-1A, Bradley…) va JUSTO debajo de su pieza. Juez de calidad (19-10,
+    // docs/diagnosticos/juez-reels.md): colocados a mano a 0,3–0,5° de la ficha, en vertical quedaban a 150–230 px de
+    // ella, o con el punto fuera del cuadro y el rótulo fundiéndose en el borde (HIMARS en Frente de Ucrania). Se empareja
+    // por nombre (el rótulo está contenido en el nombre de la ficha) y por tiempo (entran con menos de 1,5 s de diferencia).
+    if (vertical) {
+      const sin = (x) => String(x ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+      const fichas = p.elementos.filter((x) => x.tipo === 'pin' && x.estilo === 'ficha' && x.nombre);
+      for (const r of p.elementos.filter((x) => x.tipo === 'texto' && Array.isArray(x.en) && String(x.texto ?? '').length >= 3)) {
+        const f = fichas.find((x) => sin(x.nombre).includes(sin(r.texto)) && Math.abs((x.desde ?? 0) - (r.desde ?? 0)) <= 1.5);
+        if (!f) continue;
+        const vista = vistaAprox(p.camara, r.desde + 0.5);
+        const z = vista?.zoom ?? 6.3;
+        const pxGrado = ((512 * 2 ** z) / 360 / Math.cos(f.en[1] * Math.PI / 180)) * Math.cos((vista?.inclinacion ?? 55) * Math.PI / 180);
+        r.en = [f.en[0], +(f.en[1] - Math.max(0.02, 16 / pxGrado)).toFixed(3)];
+      }
+    }
+    // 9:16: el título de cierre (arriba en el reel) y una cifra central se pisaban (Frente de Ucrania 9:16, 30,6–33,8 s:
+    // «KILÓMETRO A KILÓMETRO» encima de «≈ 117 mil km²»). Primero la cifra, con su tiempo de lectura; luego el título.
+    if (vertical) {
+      for (const tt of p.elementos.filter((x) => x.tipo === 'titulo' && x.posicion === 'abajo')) {
+        for (const c of p.elementos.filter((x) => x.tipo === 'cifra' && x.posicion === 'centro' && x.desde < (tt.hasta ?? duracion) && (x.hasta ?? duracion) > tt.desde)) {
+          const lc = textoDeLectura(c, {duracion});
+          c.hasta = +Math.max(Math.min(c.hasta ?? duracion, tt.desde), c.desde + (lc ? duracionPropuesta(lc.tipo, lc.texto) : 2.4)).toFixed(2);
+          const lt = textoDeLectura(tt, {duracion});
+          const dura = Math.max((tt.hasta ?? duracion) - tt.desde, lt ? duracionPropuesta(lt.tipo, lt.texto) : 2.4);
+          tt.desde = c.hasta;
+          tt.hasta = +Math.min(duracion, tt.desde + dura).toFixed(2);
+        }
+      }
+    }
     // 9:16: el título de cierre (abajo) cae donde va la leyenda; la leyenda se va al entrar el título.
     const cierre = vertical ? p.elementos.filter((x) => x.tipo === 'titulo' && x.posicion === 'abajo').map((x) => x.desde) : [];
     if (cierre.length) for (const x of p.elementos) if (x.tipo === 'leyenda' && x.hasta == null) x.hasta = Math.min(...cierre);

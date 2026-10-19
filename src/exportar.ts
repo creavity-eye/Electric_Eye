@@ -540,6 +540,28 @@ export const capturarPNG = async (p: Proyecto, t: number, anchoCss: number, vist
 };
 
 /**
+ * Varios fotogramas sueltos con un solo mapa (revisión: scripts/juez-reel.mjs). Por cada segundo, la imagen (JPEG, o
+ * nada con conImagen = false) y las cajas de texto pintadas (window.eeTextosReel). Mucho más rápido que un capturarPNG
+ * por fotograma, que monta y desmonta el mapa cada vez.
+ */
+export const capturarVarios = async (p: Proyecto, tiempos: number[], anchoCss: number, conImagen = true,
+  cajas: () => unknown = () => null): Promise<{t: number; url: string | null; cajas: unknown}[]> => {
+  const r = new Renderizador(p, anchoCss, null);
+  const res: {t: number; url: string | null; cajas: unknown}[] = [];
+  try {
+    await r.iniciar();
+    await r.fotograma(tiempos[0] ?? 0); // calentamiento
+    for (const t of tiempos) {
+      await r.fotograma(t);
+      res.push({t, url: conImagen ? r.lienzo.toDataURL('image/jpeg', 0.85) : null, cajas: cajas()});
+    }
+    return res;
+  } finally {
+    r.destruir();
+  }
+};
+
+/**
  * Hoja de contactos: varios fotogramas de la pieza en una sola imagen (con el segundo de cada uno), para que el
  * control de calidad vea la pieza entera de un vistazo. Usa un solo mapa para todos los fotogramas.
  */

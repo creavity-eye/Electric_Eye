@@ -39,7 +39,9 @@ export type EntradaReel = {texto: string; color: string; op: number; tipo?: 'caj
  * Registro de las cajas de texto pintadas en el fotograma (px del lienzo): lo leen la comprobación automática
  * (window.eeTextosReel en render.ts) y el revisor. Se vacía al empezar cada fotograma.
  */
-export type CajaTexto = {tipo: 'fecha' | 'titulo' | 'leyenda' | 'fuente' | 'rotulo' | 'cartela'; texto: string; caja: [number, number, number, number]; px: number; recortado?: boolean};
+export type CajaTexto = {tipo: 'fecha' | 'titulo' | 'leyenda' | 'fuente' | 'rotulo' | 'cartela'; texto: string; caja: [number, number, number, number]; px: number; recortado?: boolean;
+  /** Rótulos: px (de 1080) entre el centro de la caja y su punto en el mapa (el juez mide si queda lejos de su ficha). */
+  desvio?: number};
 export const textosFotograma: CajaTexto[] = [];
 /** Rótulos del mapa colocados en el último fotograma (capas.ts, encajarRotulos), ya en px de 1080 de ancho. */
 export const rotulosFotograma: CajaTexto[] = [];

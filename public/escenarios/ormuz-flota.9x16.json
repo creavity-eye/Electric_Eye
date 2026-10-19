@@ -69,8 +69,8 @@
     55.8,
     26.4
    ],
-   "zoom": 4.98,
-   "rumbo": 7.75,
+   "zoom": 5.48,
+   "rumbo": -12.25,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -85,8 +85,8 @@
     55.8,
     26.4
    ],
-   "zoom": 5.159,
-   "rumbo": 7.75,
+   "zoom": 5.659,
+   "rumbo": -12.25,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -95,10 +95,10 @@
   {
    "t": 6,
    "centro": [
-    56.72723,
-    25.50462
+    55.39476,
+    25.84278
    ],
-   "zoom": 5.2,
+   "zoom": 4.389,
    "rumbo": -20,
    "inclinacion": 55,
    "curva": "suave",
@@ -110,10 +110,10 @@
   {
    "t": 8.74,
    "centro": [
-    56.72723,
-    25.50462
+    55.39476,
+    25.84278
    ],
-   "zoom": 5.2,
+   "zoom": 4.389,
    "rumbo": -14.52,
    "inclinacion": 55,
    "curva": "suave",
@@ -126,8 +126,8 @@
     56.01768,
     25.93295
    ],
-   "zoom": 5.7,
-   "rumbo": -34.5,
+   "zoom": 6.2,
+   "rumbo": -14.5,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -142,8 +142,8 @@
     56.01768,
     25.93295
    ],
-   "zoom": 5.7,
-   "rumbo": -29.02,
+   "zoom": 6.2,
+   "rumbo": -9.02,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -152,10 +152,10 @@
   {
    "t": 11.5,
    "centro": [
-    56.21506,
-    26.56274
+    56.00937,
+    26.67738
    ],
-   "zoom": 6.45,
+   "zoom": 6.55,
    "rumbo": 15,
    "inclinacion": 55,
    "curva": "suave",
@@ -167,10 +167,10 @@
   {
    "t": 14.24,
    "centro": [
-    56.36424,
-    26.61246
+    56.15855,
+    26.72704
    ],
-   "zoom": 6.45,
+   "zoom": 6.55,
    "rumbo": 15,
    "inclinacion": 55,
    "curva": "suave",
@@ -180,11 +180,11 @@
   {
    "t": 14.25,
    "centro": [
-    56.36479,
-    26.61264
+    56.1591,
+    26.72722
    ],
-   "zoom": 6.45,
-   "rumbo": 35,
+   "zoom": 7.05,
+   "rumbo": 15,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -196,11 +196,11 @@
   {
    "t": 16.99,
    "centro": [
-    56.51397,
-    26.66233
+    56.30828,
+    26.77687
    ],
-   "zoom": 6.45,
-   "rumbo": 35,
+   "zoom": 7.05,
+   "rumbo": 15,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -209,8 +209,8 @@
   {
    "t": 17,
    "centro": [
-    57.12469,
-    26.58678
+    57.08865,
+    26.57689
    ],
    "zoom": 6.2,
    "rumbo": -17.06,
@@ -224,8 +224,8 @@
   {
    "t": 19.74,
    "centro": [
-    57.12469,
-    26.58678
+    57.08865,
+    26.57689
    ],
    "zoom": 6.364,
    "rumbo": -17.06,
@@ -237,11 +237,11 @@
   {
    "t": 19.75,
    "centro": [
-    57.12469,
-    26.58678
+    57.08865,
+    26.57689
    ],
-   "zoom": 6.365,
-   "rumbo": -37.06,
+   "zoom": 5.844,
+   "rumbo": -17.06,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -253,11 +253,11 @@
   {
    "t": 22.49,
    "centro": [
-    57.12469,
-    26.58678
+    57.08865,
+    26.57689
    ],
-   "zoom": 6.529,
-   "rumbo": -37.06,
+   "zoom": 6.008,
+   "rumbo": -17.06,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -297,8 +297,8 @@
     58.38321,
     24.40105
    ],
-   "zoom": 5.38,
-   "rumbo": 35,
+   "zoom": 5.31,
+   "rumbo": 15,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -313,8 +313,8 @@
     58.53192,
     24.0284
    ],
-   "zoom": 5.38,
-   "rumbo": 35,
+   "zoom": 5.31,
+   "rumbo": 15,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -354,8 +354,8 @@
     54.65046,
     26.62499
    ],
-   "zoom": 5.15,
-   "rumbo": -30,
+   "zoom": 5.65,
+   "rumbo": -10,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -370,8 +370,8 @@
     55.14773,
     26.67459
    ],
-   "zoom": 5.15,
-   "rumbo": -30,
+   "zoom": 5.65,
+   "rumbo": -10,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -411,8 +411,8 @@
     56.28146,
     26.57999
    ],
-   "zoom": 4.06,
-   "rumbo": 28,
+   "zoom": 3.541,
+   "rumbo": 8,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -427,8 +427,8 @@
     56.28146,
     26.57999
    ],
-   "zoom": 3.82,
-   "rumbo": 28,
+   "zoom": 3.301,
+   "rumbo": 8,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -706,8 +706,8 @@
    "tipo": "texto",
    "nombre": "CGRI",
    "en": [
-    56.85,
-    26.2
+    56.45,
+    26.426
    ],
    "texto": "CGRI",
    "tamano": 11,
@@ -824,8 +824,8 @@
    "tipo": "texto",
    "nombre": "Kheibar Shekan",
    "en": [
-    57,
-    27.35
+    56.35,
+    27.128
    ],
    "texto": "Kheibar Shekan",
    "tamano": 11,

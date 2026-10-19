@@ -65,8 +65,8 @@
     127.2,
     38
    ],
-   "zoom": 5.38,
-   "rumbo": 7.75,
+   "zoom": 5.88,
+   "rumbo": -12.25,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -81,8 +81,8 @@
     127.2,
     38
    ],
-   "zoom": 5.559,
-   "rumbo": 7.75,
+   "zoom": 6.059,
+   "rumbo": -12.25,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -91,10 +91,10 @@
   {
    "t": 6,
    "centro": [
-    125.67632,
-    38.99866
+    125.84243,
+    38.68159
    ],
-   "zoom": 6.7,
+   "zoom": 6.95,
    "rumbo": 20,
    "inclinacion": 55,
    "curva": "suave",
@@ -106,10 +106,10 @@
   {
    "t": 8.74,
    "centro": [
-    125.67632,
-    39.09771
+    125.84243,
+    38.78108
    ],
-   "zoom": 6.7,
+   "zoom": 6.95,
    "rumbo": 20,
    "inclinacion": 55,
    "curva": "suave",
@@ -119,11 +119,11 @@
   {
    "t": 8.75,
    "centro": [
-    125.67632,
-    39.09807
+    125.84243,
+    38.78144
    ],
-   "zoom": 6.7,
-   "rumbo": 0,
+   "zoom": 7.45,
+   "rumbo": 20,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -135,11 +135,11 @@
   {
    "t": 11.49,
    "centro": [
-    125.67632,
-    39.19697
+    125.84243,
+    38.88078
    ],
-   "zoom": 6.7,
-   "rumbo": 0,
+   "zoom": 7.45,
+   "rumbo": 20,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -179,8 +179,8 @@
     127.28635,
     37.98976
    ],
-   "zoom": 6.7,
-   "rumbo": 5.5,
+   "zoom": 7.2,
+   "rumbo": -14.5,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -195,8 +195,8 @@
     127.28635,
     37.98976
    ],
-   "zoom": 6.7,
-   "rumbo": 10.98,
+   "zoom": 7.2,
+   "rumbo": -9.02,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -205,11 +205,11 @@
   {
    "t": 17,
    "centro": [
-    127.32395,
-    37.70152
+    127.30001,
+    37.43727
    ],
    "zoom": 6.9,
-   "rumbo": 32.94,
+   "rumbo": 12.94,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -220,11 +220,11 @@
   {
    "t": 19.74,
    "centro": [
-    127.32395,
-    37.70152
+    127.30001,
+    37.43727
    ],
    "zoom": 7.064,
-   "rumbo": 32.94,
+   "rumbo": 12.94,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -233,11 +233,11 @@
   {
    "t": 19.75,
    "centro": [
-    127.32395,
-    37.70152
+    127.30001,
+    37.43727
    ],
-   "zoom": 7.065,
-   "rumbo": -7.06,
+   "zoom": 7.565,
+   "rumbo": 12.94,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -249,11 +249,11 @@
   {
    "t": 22.49,
    "centro": [
-    127.32395,
-    37.70152
+    127.30001,
+    37.43727
    ],
-   "zoom": 7.229,
-   "rumbo": -7.06,
+   "zoom": 7.729,
+   "rumbo": 12.94,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -293,8 +293,8 @@
     126.39125,
     38.40333
    ],
-   "zoom": 5.73,
-   "rumbo": 10,
+   "zoom": 5.21,
+   "rumbo": -10,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -309,8 +309,8 @@
     126.31033,
     38.76209
    ],
-   "zoom": 5.73,
-   "rumbo": 10,
+   "zoom": 5.21,
+   "rumbo": -10,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -350,8 +350,8 @@
     126.46545,
     38.26928
    ],
-   "zoom": 4.635,
-   "rumbo": -12.19,
+   "zoom": 4.116,
+   "rumbo": 7.81,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -366,8 +366,8 @@
     126.46545,
     38.26928
    ],
-   "zoom": 4.41,
-   "rumbo": -12.19,
+   "zoom": 3.891,
+   "rumbo": 7.81,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -509,8 +509,8 @@
    "tipo": "texto",
    "nombre": "KN-23",
    "en": [
-    125.2,
-    38.75
+    125.75,
+    38.371
    ],
    "texto": "KN-23",
    "tamano": 12,
@@ -528,8 +528,8 @@
    "tipo": "texto",
    "nombre": "Hwasong-18",
    "en": [
-    126.05,
-    39.57
+    125.95,
+    39.024
    ],
    "texto": "Hwasong-18",
    "tamano": 12,
@@ -657,8 +657,8 @@
    "tipo": "texto",
    "nombre": "KM-SAM",
    "en": [
-    127.35,
-    37.92
+    127.3,
+    37.376
    ],
    "texto": "KM-SAM",
    "tamano": 12,
