@@ -356,6 +356,17 @@ for (const esc of ESCENARIOS) {
       }
       p.elementos.push(...[completar(limpio(e), p, avisos)].flat());
     }
+    // 9:16: la cifra en el centro y el título de arriba ocupan la misma franja (Corea 9:16, 18-10: «COREA» encima de
+    // «≈ 38 km»). La cifra entra cuando se va el título, con el mismo tiempo en pantalla (el de lectura).
+    if (vertical) {
+      for (const c of p.elementos.filter((x) => x.tipo === 'cifra' && x.posicion === 'centro')) {
+        const t = p.elementos.find((x) => x.tipo === 'titulo' && x.posicion !== 'abajo' && c.desde < (x.hasta ?? duracion) && (c.hasta ?? duracion) > x.desde);
+        if (!t) continue;
+        const dura = c.hasta != null ? c.hasta - c.desde : null;
+        c.desde = t.hasta;
+        if (dura != null) c.hasta = +(c.desde + dura).toFixed(2); // mismo tiempo de lectura
+      }
+    }
     // 9:16: el título de cierre (abajo) cae donde va la leyenda; la leyenda se va al entrar el título.
     const cierre = vertical ? p.elementos.filter((x) => x.tipo === 'titulo' && x.posicion === 'abajo').map((x) => x.desde) : [];
     if (cierre.length) for (const x of p.elementos) if (x.tipo === 'leyenda' && x.hasta == null) x.hasta = Math.min(...cierre);

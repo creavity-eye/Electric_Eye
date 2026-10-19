@@ -39,8 +39,8 @@
   {
    "t": 0,
    "centro": [
-    35.60076,
-    49.99907
+    35.60078,
+    49.99904
    ],
    "zoom": 4.8,
    "rumbo": -10.25,
@@ -51,12 +51,12 @@
    "id": "k0"
   },
   {
-   "t": 2.59,
+   "t": 2.99,
    "centro": [
-    35.60076,
-    49.99907
+    35.60078,
+    49.99904
    ],
-   "zoom": 4.955,
+   "zoom": 4.979,
    "rumbo": -10.25,
    "inclinacion": 55,
    "curva": "suave",
@@ -64,25 +64,26 @@
    "id": "k1"
   },
   {
-   "t": 2.6,
+   "t": 3,
    "centro": [
-    35.60076,
-    49.99907
+    35.60078,
+    49.99904
    ],
-   "zoom": 4.956,
+   "zoom": 4.98,
    "rumbo": 9.75,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
    "plano": "plano_general",
    "corte": true,
+   "ritmo": true,
    "id": "k2"
   },
   {
    "t": 5.99,
    "centro": [
-    35.60076,
-    49.99907
+    35.60078,
+    49.99904
    ],
    "zoom": 5.159,
    "rumbo": 9.75,
@@ -866,8 +867,8 @@
   },
   {
    "id": "e012b",
-   "desde": 2.8,
-   "hasta": 6.6,
+   "desde": 5.3,
+   "hasta": 9.1,
    "oculto": false,
    "tipo": "cifra",
    "nombre": "de línea de frente (DeepStateMap)",

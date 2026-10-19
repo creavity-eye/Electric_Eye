@@ -458,8 +458,8 @@
   },
   {
    "id": "e00yg",
-   "desde": 2.4,
-   "hasta": 7.3,
+   "desde": 5.3,
+   "hasta": 10.2,
    "oculto": false,
    "tipo": "cifra",
    "nombre": "de agua, medidos sobre el mapa",

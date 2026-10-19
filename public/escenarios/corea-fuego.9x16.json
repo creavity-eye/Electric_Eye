@@ -438,8 +438,8 @@
   },
   {
    "id": "e013a",
-   "desde": 2.4,
-   "hasta": 6.6,
+   "desde": 4.6,
+   "hasta": 8.8,
    "oculto": false,
    "tipo": "cifra",
    "nombre": "de Seúl a la frontera (medido)",
