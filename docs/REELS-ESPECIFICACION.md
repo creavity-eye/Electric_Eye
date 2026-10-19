@@ -54,9 +54,9 @@ Contexto de fuentes [T]: los blogs de subtítulos (Blitzcut, OpenClip) recomiend
 | Rótulo (país, ciudad, frente) | 44 px (mínimo 40) | semibold | contorno/halo 6 px o píldora, contraste >= 4.5:1 |
 | Cartela (dato con cifra) | cifra 64 px + texto 40 px | bold / regular | caja máx. 520 x 150 px |
 | Leyenda | 36 px (mínimo 34) | regular | texto de la leyenda fija |
-| Fuente | 30 px | regular, opacidad 80% | único texto bajo el suelo de 36; es secundario |
+| Fuente | 22 px | una línea, sin placa, blanco al 70 % con sombra suave; solo nombres («Fuentes: …», «y otras» si no cabe); la lista completa queda en el proyecto | crédito discreto (decisión del usuario, 19-10) |
 
-Nada por debajo de 30 px bajo ningún concepto. Trazo de glifo mínimo 4 px a 44 px.
+Nada por debajo de 30 px salvo la línea de fuente (22 px). Trazo de glifo mínimo 4 px a 44 px.
 
 ## 5. Reglas de colocación y colisión de rótulos
 

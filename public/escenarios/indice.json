@@ -281,7 +281,7 @@
    "v": "escenarios/ormuz-flota.9x16.json"
   },
   "momento": 14,
-  "fuentes": "Natural Earth · Petróleo: EIA (2024) · Piezas y posiciones: esquema · Ormuz ≈ 20 % del consumo mundial de petróleo (2024), 34 km (21 millas) en el punto más estrecho: U.S. Energy Information Administration · Quinta Flota de EE. UU. con base en Baréin: U.S. Naval Forces Central Command",
+  "fuentes": "Natural Earth · Petróleo: EIA (2024) · Piezas y posiciones: esquema · Rutas: P. Benden (CC BY 4.0) · Ormuz ≈ 20 % del consumo mundial de petróleo (2024), 34 km (21 millas) en el punto más estrecho: U.S. Energy Information Administration · Quinta Flota de EE. UU. con base en Baréin: U.S. Naval Forces Central Command",
   "avisos": "Ancho del paso: 21 millas ≈ 34 km en su punto más estrecho según la EIA (https://www.eia.gov/todayinenergy/detail.php?id=32352); las rutas de tráfico son dos carriles de unos 3 km. · EIA: unos 20 millones de barriles diarios por Ormuz en 2024, en torno a una quinta parte del consumo mundial de líquidos petrolíferos. · Posición del enjambre del CGRI, de los lanzadores y de la flota de EE. UU.: ilustrativa. Ni Irán ni EE. UU. publican despliegues en tiempo real. · La flota de EE. UU. (destructor y portaaviones clase Ford) es ilustrativa y se rotula como esquema: no representa un despliegue real. · Alcance de Shahed y Kheibar Shekan: no se dibuja ningún radio porque no hay una cifra pública fiable."
  },
  {
@@ -319,7 +319,7 @@
    "v": "escenarios/corea-fuego.9x16.json"
   },
   "momento": 9,
-  "fuentes": "Natural Earth · Piezas y posiciones: esquema (no son despliegues reales) · Hwasong-18: primer lanzamiento, 13-4-2023: Prensa internacional / Estado Mayor Conjunto de Corea del Sur · K2 Black Panther, K9 Thunder y KM-SAM en servicio en Corea del Sur: Ministerio de Defensa de Corea del Sur / IISS Military Balance · Distancias Seúl–frontera y Seúl–Pionyang: Medido sobre Natural Earth (public/data/paises-50m.geojson)",
+  "fuentes": "Natural Earth · Piezas y posiciones: esquema (no son despliegues reales) · Rutas: P. Benden (CC BY 4.0) · Hwasong-18: primer lanzamiento, 13-4-2023: Prensa internacional / Estado Mayor Conjunto de Corea del Sur · K2 Black Panther, K9 Thunder y KM-SAM en servicio en Corea del Sur: Ministerio de Defensa de Corea del Sur / IISS Military Balance · Distancias Seúl–frontera y Seúl–Pionyang: Medido sobre Natural Earth (public/data/paises-50m.geojson)",
   "avisos": "Hipótesis ilustrativa, no una crónica: ni el Ejército Popular de Corea ni el de la República de Corea publican sus despliegues. Todas las posiciones son esquemáticas. · KN-23 y Hwasong-18: misiles balísticos norcoreanos probados en vuelo (el Hwasong-18, de combustible sólido, el 13-4-2023 según prensa internacional); las plataformas aparecen en las cercanías de Pionyang como esquema. · K2, K9 y KM-SAM Cheongung: en servicio en el ejército surcoreano; se colocan junto a la frontera y Seúl solo como ilustración. · «≈ 38 km» de Seúl a la frontera y «≈ 194 km» de Seúl a Pionyang: medidos sobre Natural Earth (polígonos simplificados); la frontera es la línea de demarcación militar, no una línea recta."
  },
  {
@@ -338,7 +338,7 @@
    "v": "escenarios/mar-china-meridional.9x16.json"
   },
   "momento": 20.5,
-  "fuentes": "Natural Earth · Piezas y posiciones: esquema (no son despliegues reales) · Laudo de arbitraje: 12-7-2016: Permanent Court of Arbitration (pca-cpa.org), caso 2013-19 · Bases chinas con pista en Fiery Cross, Subi y Mischief: AMTI (CSIS), Asia Maritime Transparency Initiative · BRP Sierra Madre varado en Segundo Thomas desde 1999: Gobierno de Filipinas / prensa internacional · Distancias entre arrecifes y costas: Medido sobre Natural Earth (public/data/paises-50m.geojson)",
+  "fuentes": "Natural Earth · Piezas y posiciones: esquema (no son despliegues reales) · Rutas: P. Benden (CC BY 4.0) · Laudo de arbitraje: 12-7-2016: Permanent Court of Arbitration (pca-cpa.org), caso 2013-19 · Bases chinas con pista en Fiery Cross, Subi y Mischief: AMTI (CSIS), Asia Maritime Transparency Initiative · BRP Sierra Madre varado en Segundo Thomas desde 1999: Gobierno de Filipinas / prensa internacional · Distancias entre arrecifes y costas: Medido sobre Natural Earth (public/data/paises-50m.geojson)",
   "avisos": "Hipótesis ilustrativa, no una crónica: las posiciones de buques, aviones y misiles son esquemáticas (ninguna armada publica sus despliegues). Las coordenadas de los arrecifes son reales (±5 km). · Fiery Cross, Subi y Mischief: bases con pista construidas por China según la Iniciativa de Transparencia Marítima de Asia (AMTI, CSIS). · Segundo Thomas: el buque BRP Sierra Madre está varado allí desde 1999; no hay modelo 3D, por eso solo se marca el arrecife. · FA-50: caza en servicio en Filipinas; BrahMos: misil de crucero en servicio con la Infantería de Marina filipina desde 2024 (posición esquemática). · Gepard 3.9: fragatas de Vietnam; el destructor de EE. UU. es ilustrativo (patrullas de libertad de navegación, sin fecha ni lugar concretos). · Laudo del 12-7-2016 (Tribunal Permanente de Arbitraje): China lo rechaza; el mapa no dibuja la línea de los nueve trazos porque no tiene un trazado oficial único. · «≈ 1 000 km», «≈ 200 km», «≈ 230 km» (Scarborough): medidos sobre Natural Earth (polígonos simplificados)."
  }
 ]

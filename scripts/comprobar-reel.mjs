@@ -3,7 +3,7 @@
 // motor de rótulos han pintado (window.eeTextosReel, src/reel.ts, en px de un cuadro de 1080×1920). Falla si:
 //   - un texto sale de la caja segura (x 120–960, y 290–1248) o invade la banda de botones (x > 888 con y > 840),
 //   - dos textos se solapan (texto cortado o tapado),
-//   - un rótulo baja de 40 px, la leyenda de 34 o la fuente de 30,
+//   - un rótulo baja de 40 px, la leyenda de 34 o la fuente de 22,
 //   - hay más de 4 textos de mapa a la vez,
 //   - la leyenda no está exactamente en (120, 1060, 760×140) o se mueve entre fotogramas,
 //   - un texto no dura lo que tarda en leerse o sobra (docs/REELS-CINE.md §6, servidor/lectura.mjs): todos los reels
@@ -68,7 +68,7 @@ try {
         const abajo = c.tipo === 'fuente' ? 1290 : 1248;
         if (x0 < 119.5 || x1 > 960.5 || y0 < 289.5 || y1 > abajo + 0.5) fallos.push(`${donde}: «${c.texto}» (${c.tipo}) fuera de la caja segura [${c.caja}]`);
         if (c.tipo !== 'leyenda' && c.tipo !== 'fuente' && x1 > 888.5 && y1 > 840) fallos.push(`${donde}: «${c.texto}» invade la banda de botones`);
-        const minimo = {rotulo: 40, cartela: 40, leyenda: 34, fuente: 30, fecha: 40, titulo: 40}[c.tipo] ?? 30;
+        const minimo = {rotulo: 40, cartela: 40, leyenda: 34, fuente: 22, fecha: 40, titulo: 40}[c.tipo] ?? 30;
         if (c.px < minimo - 0.5) fallos.push(`${donde}: «${c.texto}» a ${c.px.toFixed(1)} px (< ${minimo})`);
       }
       for (let i = 0; i < cajas.length; i++) for (let j = i + 1; j < cajas.length; j++) {

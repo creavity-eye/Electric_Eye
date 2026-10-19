@@ -1046,32 +1046,38 @@ const pintarTituloReel = (
 const pintarFuenteReel = (ctx: CanvasRenderingContext2D, w: number, fuente: string) => {
   const s = w / 1080;
   const tam = LETRA_REEL.fuente * s;
-  const padX = 12 * s;
-  const anchoMax = (REJILLA.botones.x0 - REJILLA.caja.x0) * s - padX * 2;
+  const anchoMax = (REJILLA.botones.x0 - REJILLA.caja.x0) * s;
   ctx.save();
   ctx.font = `500 ${Math.round(tam)}px ${SANS}`;
   ctx.letterSpacing = '0px';
-  const lineas: string[] = [];
-  let actual = '';
-  for (const trozo of fuente.split(/\s+/)) {
-    const prueba = actual ? `${actual} ${trozo}` : trozo;
-    if (actual && ctx.measureText(prueba).width > anchoMax) { lineas.push(actual); actual = trozo; } else actual = prueba;
-  }
-  if (actual) lineas.push(actual);
-  const inter = tam * 1.2;
+  const linea = resumirFuente(fuente, (t) => ctx.measureText(t).width <= anchoMax);
   const x = REJILLA.caja.x0 * s;
-  const y = REJILLA.fuente.y0 * s;
-  const ancho = Math.max(...lineas.map((l) => ctx.measureText(l).width)) + padX * 2;
-  const alto = inter * lineas.length + 6 * s;
-  ctx.fillStyle = 'rgba(12,14,18,0.62)';
-  ctx.beginPath();
-  ctx.roundRect(x, y, ancho, alto, 8 * s);
-  ctx.fill();
-  ctx.fillStyle = 'rgba(255,255,255,0.88)';
+  const y = REJILLA.fuente.y1 * s - tam * 1.25;
   ctx.textBaseline = 'top';
-  lineas.forEach((l, i) => ctx.fillText(l, x + padX, y + 3 * s + i * inter + 2 * s));
-  anotarTexto({tipo: 'fuente', texto: fuente, caja: [x, y, x + ancho, y + alto], px: LETRA_REEL.fuente}, w);
+  ctx.shadowColor = 'rgba(0,0,0,0.55)';
+  ctx.shadowBlur = 3 * s;
+  ctx.fillStyle = 'rgba(255,255,255,0.7)';
+  ctx.fillText(linea, x, y);
+  const ancho = ctx.measureText(linea).width;
+  anotarTexto({tipo: 'fuente', texto: linea, caja: [x, y, x + ancho, y + tam * 1.25], px: LETRA_REEL.fuente}, w);
   ctx.restore();
+};
+
+/**
+ * Crédito corto del reel: solo los nombres de las fuentes (sin «Rutas:», licencias entre paréntesis ni las notas
+ * «esquema» / «medido sobre el mapa»), en una línea; si no cabe, se quitan las últimas y se cierra con «y otras».
+ * La lista completa sigue en el proyecto (p.fuente) y en el 16:9.
+ */
+export const resumirFuente = (fuente: string, cabe: (t: string) => boolean) => {
+  const nombres = fuente.split(/\s*·\s*/)
+    .map((t) => t.replace(/\([^)]*\)/g, '').replace(/^[^:]*:\s*/, '').trim())
+    .filter((t) => t && !/esquema|medido|aprox/i.test(t))
+    .filter((t, i, a) => a.indexOf(t) === i);
+  for (let n = nombres.length; n > 0; n--) {
+    const t = `Fuentes: ${nombres.slice(0, n).join(', ')}${n < nombres.length ? ' y otras' : ''}`;
+    if (cabe(t) || n === 1) return t;
+  }
+  return 'Fuentes en la descripción';
 };
 
 const suaveSalida = (x: number) => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);

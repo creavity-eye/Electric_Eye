@@ -23,7 +23,7 @@
   "formato": "1920x1080",
   "duracion": 36,
   "inclinacion": 58,
-  "fuente": "Natural Earth · Piezas y posiciones: esquema (no son despliegues reales)",
+  "fuente": "Natural Earth · Piezas y posiciones: esquema (no son despliegues reales) · Rutas: P. Benden (CC BY 4.0)",
   "planos": [
    {
     "n": 1,
@@ -49,6 +49,7 @@
      "corte": false
     },
     "elementos": [
+     "1.0 s · capa: rutas-maritimas",
      "0.4 s · titulo: Mar de China Meridional",
      "4.2 s · fecha: ESQUEMA · 2026",
      "1.2 s · leyenda: ",
@@ -217,7 +218,7 @@
   "formato": "1080x1920",
   "duracion": 36,
   "inclinacion": 55,
-  "fuente": "Natural Earth · Posiciones: esquema",
+  "fuente": "Natural Earth · Posiciones: esquema · Rutas: P. Benden (CC BY 4.0)",
   "planos": [
    {
     "n": 1,
@@ -243,6 +244,7 @@
      "corte": false
     },
     "elementos": [
+     "1.0 s · capa: rutas-maritimas",
      "0.4 s · titulo: Mar de China Meridional",
      "4.2 s · fecha: ESQUEMA · 2026",
      "1.2 s · leyenda: ",
