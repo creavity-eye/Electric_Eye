@@ -99,7 +99,7 @@ def luces(carpeta):
         a = np.asarray(im.convert('RGB'), np.float32) / 255
         # El Black Marble trae la tierra en azul muy oscuro; la luz es la luminancia por encima de ese fondo.
         lum = a.max(-1)
-        luz = np.clip((lum - 0.16) / 0.84, 0, 1)
+        luz = np.clip((lum - 0.12) / 0.88, 0, 1)
         luz = luz ** 1.35  # brillo graduado: lo tenue se apaga, lo intenso queda
         # Color: ámbar en lo tenue, blanco cálido en el núcleo.
         ambar = np.array([1.0, 0.62, 0.22], np.float32)
