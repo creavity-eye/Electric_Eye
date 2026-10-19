@@ -138,3 +138,28 @@ Propuestas, por impacto:
 7. Hojas de un fotograma por plano: no permiten ver rótulos fantasma en los cortes (problema 1 de la Fase A, que estos
    reels heredan de `vidaEnPlanos`). Al fusionar esta rama, el arreglo de generar.mjs no les llega: la plantilla debería
    aplicar la misma regla (alargar hasta el corte siguiente si el recorte deja el texto por debajo de su lectura).
+
+## Fase C: rehacer (rama `reel-rehacer`, 19-10)
+
+Medido con `scripts/juez-reel.mjs --paso=0.5` (3 fotogramas por plano en la hoja: inicio, mitad, final; `window.eeFotos`).
+Antes = proyectos de main (.tmp/antes); después = esta rama. Hojas: `docs/img/rehacer-{iran,taiwan,ucrania}-hoja.jpg`;
+detalles: `docs/img/rehacer-iran-instalaciones.jpg` (Israel, Natanz, Fordo, Isfahán) y
+`docs/img/rehacer-taiwan-tsmc-okinawa.jpg`.
+
+| Reel | L | R | C | M | Z | 3D | Global antes | Global después |
+|---|---|---|---|---|---|---|---|---|
+| Irán | 9 | 9 | 7 → 9 | 9 | 9 | 9 | 8,6 | 9,0 |
+| Taiwán | 9 | 9 | 7 → 9 | 9 | 9 | 7 → 9 | 8,4 | 9,0 |
+| Ucrania | 9 | 9 | 7 → 9 | 9 | 9 | 9 | 8,6 | 9,0 |
+
+- Cenitales: los 5 planos `cenital` de cada reel a 0° de inclinación, centrados con la inclinación real.
+- Títulos de mitad del desarrollo → subtítulo/cartela (solo gancho y giro quedan como título).
+- Okinawa: la franja blanca eran las rutas marítimas con flechas; el guion las apaga en ese tramo (`sinCapas`).
+- Bloque gris tras TSMC: la sombra hexagonal de la ficha grande caía sobre el mar; las fichas grandes ya no proyectan sombra.
+- Natanz/Fordo/Isfahán abiertos (entra el Caspio o el golfo); «Ataques de Israel» con rutas que no tachan Siria.
+- «Japón vigila de cerca»: fuera (sin documento concreto). Cifras: la hoja toma el final del plano (contador terminado).
+- Juez: 27 planos por reel, máx. 1 texto a la vez, 0 rótulos con fallo (antes y después).
+
+Galería: `taiwan` 1 fallo («Maniobras» 43 %) → 0 (subtítulo de pantalla). `frente-ucrania` 3 fallos (T-90M 83 %,
+Bohdana 0 %, TOS-1A con desvío) → 1: Bohdana 100 % desde 14,9 s, TOS-1A encima de su ficha 100 % (112 px).
+Queda T-90M 83 % (una muestra de 6 en la pasada secuencial del juez; una sonda fotograma a fotograma lo ve en todas).
