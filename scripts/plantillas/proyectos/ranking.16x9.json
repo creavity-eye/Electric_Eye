@@ -1,7 +1,7 @@
 {
  "version": 1,
- "id": "20261019214452-608i",
- "creado": "2026-10-19T21:44:52.089Z",
+ "id": "20261019220635-ic56",
+ "creado": "2026-10-19T22:06:35.295Z",
  "nombre": "El ranking",
  "ancho": 1920,
  "alto": 1080,
@@ -31,7 +31,7 @@
  "esquema": 2,
  "camara": [
   {
-   "id": "e4bff6e8",
+   "id": "9eaaeca6",
    "t": 0,
    "centro": [
     45.3,
@@ -45,7 +45,7 @@
    "plano": "plano_general"
   },
   {
-   "id": "7689455e",
+   "id": "8709c6be",
    "t": 4.49,
    "centro": [
     45.3,
@@ -58,7 +58,7 @@
    "vuelo": false
   },
   {
-   "id": "e6ad2cb2",
+   "id": "23d7570d",
    "t": 4.5,
    "centro": [
     77.21,
@@ -73,7 +73,7 @@
    "corte": true
   },
   {
-   "id": "7684ec03",
+   "id": "3f8c0b23",
    "t": 8.49,
    "centro": [
     77.21,
@@ -86,7 +86,7 @@
    "vuelo": false
   },
   {
-   "id": "ad817048",
+   "id": "da26f292",
    "t": 8.5,
    "centro": [
     11.86935,
@@ -101,7 +101,7 @@
    "corte": true
   },
   {
-   "id": "0f934839",
+   "id": "e0e30b7e",
    "t": 12.49,
    "centro": [
     14.923,
@@ -114,7 +114,7 @@
    "vuelo": false
   },
   {
-   "id": "abeba15c",
+   "id": "c4b7c1fb",
    "t": 12.5,
    "centro": [
     37.62,
@@ -129,7 +129,7 @@
    "corte": true
   },
   {
-   "id": "e71862c8",
+   "id": "b342a6cb",
    "t": 16.49,
    "centro": [
     37.62,
@@ -142,7 +142,7 @@
    "vuelo": false
   },
   {
-   "id": "46a44857",
+   "id": "69d3e545",
    "t": 16.5,
    "centro": [
     114.86935,
@@ -157,7 +157,7 @@
    "corte": true
   },
   {
-   "id": "2bf89702",
+   "id": "8c988774",
    "t": 20.49,
    "centro": [
     117.923,
@@ -170,7 +170,7 @@
    "vuelo": false
   },
   {
-   "id": "d209b12c",
+   "id": "81dba843",
    "t": 20.5,
    "centro": [
     -77.04,
@@ -185,7 +185,7 @@
    "corte": true
   },
   {
-   "id": "1b2026b4",
+   "id": "c44b7909",
    "t": 24.49,
    "centro": [
     -77.04,
@@ -198,7 +198,7 @@
    "vuelo": false
   },
   {
-   "id": "264a0e5d",
+   "id": "3b396a13",
    "t": 24.5,
    "centro": [
     -53.5,
@@ -213,7 +213,7 @@
    "corte": true
   },
   {
-   "id": "6ec394f4",
+   "id": "e8b57c0c",
    "t": 29.5,
    "centro": [
     -53.5,
@@ -228,7 +228,7 @@
  ],
  "elementos": [
   {
-   "id": "f0b70595",
+   "id": "3e5423e5",
    "desde": 0.2,
    "hasta": 4.5,
    "oculto": false,
@@ -240,7 +240,7 @@
    "fundido": 0.2
   },
   {
-   "id": "88b7f6b2",
+   "id": "79f445cd",
    "desde": 4.5,
    "hasta": 8.5,
    "oculto": false,
@@ -248,14 +248,14 @@
    "tipo": "pais",
    "nombre": "India",
    "iso": "IND",
-   "color": "#DD2736",
+   "color": "#B07A3B",
    "opacidad": 1,
    "borde": true,
    "pulso": false,
    "fundido": 0.6
   },
   {
-   "id": "f42b61dd",
+   "id": "bcf163e5",
    "desde": 4.5,
    "hasta": 8.5,
    "oculto": false,
@@ -266,9 +266,9 @@
     77.21,
     28.61
    ],
-   "alturaKm": 157,
+   "alturaKm": 99,
    "radioKm": 90,
-   "color": "#DD2736",
+   "color": "#B07A3B",
    "forma": "hexagono",
    "texto": "5.º India",
    "valor": 86.1,
@@ -277,7 +277,7 @@
    "fundido": 0.2
   },
   {
-   "id": "30edd110",
+   "id": "d12a9f8e",
    "desde": 8.5,
    "hasta": 12.5,
    "oculto": false,
@@ -285,14 +285,14 @@
    "tipo": "pais",
    "nombre": "Alemania",
    "iso": "DEU",
-   "color": "#DD2736",
+   "color": "#B07A3B",
    "opacidad": 1,
    "borde": true,
    "pulso": false,
    "fundido": 0.6
   },
   {
-   "id": "9b238cb2",
+   "id": "aa896f40",
    "desde": 8.5,
    "hasta": 12.5,
    "oculto": false,
@@ -303,9 +303,9 @@
     13.4,
     52.52
    ],
-   "alturaKm": 160,
+   "alturaKm": 100,
    "radioKm": 90,
-   "color": "#DD2736",
+   "color": "#B07A3B",
    "forma": "hexagono",
    "texto": "4.º Alemania",
    "valor": 88.5,
@@ -314,7 +314,7 @@
    "fundido": 0.2
   },
   {
-   "id": "eafb2f32",
+   "id": "19cc932d",
    "desde": 12.5,
    "hasta": 16.5,
    "oculto": false,
@@ -322,14 +322,14 @@
    "tipo": "pais",
    "nombre": "Rusia",
    "iso": "RUS",
-   "color": "#DD2736",
+   "color": "#B07A3B",
    "opacidad": 1,
    "borde": true,
    "pulso": false,
    "fundido": 0.6
   },
   {
-   "id": "a2628490",
+   "id": "a3d6802f",
    "desde": 12.5,
    "hasta": 16.5,
    "oculto": false,
@@ -340,9 +340,9 @@
     37.62,
     55.75
    ],
-   "alturaKm": 214,
+   "alturaKm": 127,
    "radioKm": 90,
-   "color": "#DD2736",
+   "color": "#B07A3B",
    "forma": "hexagono",
    "texto": "3.º Rusia",
    "valor": 149,
@@ -351,7 +351,7 @@
    "fundido": 0.2
   },
   {
-   "id": "139c2011",
+   "id": "a6c7b5f3",
    "desde": 16.5,
    "hasta": 20.5,
    "oculto": false,
@@ -359,14 +359,14 @@
    "tipo": "pais",
    "nombre": "China",
    "iso": "CHN",
-   "color": "#DD2736",
+   "color": "#B07A3B",
    "opacidad": 1,
    "borde": true,
    "pulso": false,
    "fundido": 0.6
   },
   {
-   "id": "79a7386f",
+   "id": "71a7bbc0",
    "desde": 16.5,
    "hasta": 20.5,
    "oculto": false,
@@ -377,9 +377,9 @@
     116.4,
     39.9
    ],
-   "alturaKm": 363,
+   "alturaKm": 201,
    "radioKm": 90,
-   "color": "#DD2736",
+   "color": "#B07A3B",
    "forma": "hexagono",
    "texto": "2.º China",
    "valor": 314,
@@ -388,7 +388,7 @@
    "fundido": 0.2
   },
   {
-   "id": "0e112923",
+   "id": "26b16f4d",
    "desde": 20.5,
    "hasta": 29.5,
    "oculto": false,
@@ -403,7 +403,7 @@
    "fundido": 0.6
   },
   {
-   "id": "f69cc553",
+   "id": "3e3f5bdb",
    "desde": 20.5,
    "hasta": 24.5,
    "oculto": false,
@@ -414,7 +414,7 @@
     -77.04,
     38.9
    ],
-   "alturaKm": 977,
+   "alturaKm": 509,
    "radioKm": 90,
    "color": "#679759",
    "forma": "hexagono",
@@ -425,7 +425,7 @@
    "fundido": 0.2
   },
   {
-   "id": "1588719f",
+   "id": "6393af52",
    "desde": 4.5,
    "hasta": null,
    "oculto": false,
@@ -434,7 +434,7 @@
    "fundido": 0.5
   },
   {
-   "id": "9efecf5b",
+   "id": "70287353",
    "desde": 24.6,
    "hasta": 29.5,
    "oculto": false,
