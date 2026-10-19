@@ -34,7 +34,8 @@ export const cajaLeyendaReel = (w: number): [number, number, number, number] => 
 };
 
 /** Una entrada de la leyenda única: muestra de color y texto. */
-export type EntradaReel = {texto: string; color: string; op: number; tipo?: 'caja' | 'linea'};
+/** `ids`: elementos del proyecto que producen la entrada; su presencia en el encuadre decide si se pinta (overlay.ts). */
+export type EntradaReel = {texto: string; color: string; op: number; tipo?: 'caja' | 'linea'; ids?: string[]};
 
 /**
  * Registro de las cajas de texto pintadas en el fotograma (px del lienzo): lo leen la comprobación automática

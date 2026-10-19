@@ -831,13 +831,23 @@ export const pintarEpocas = (ctx: CanvasRenderingContext2D, w: number, h: number
     .map((e) => visibilidad(t, e.desde, e.hasta, e.fundido)));
   const opLey = visibilidad(t, leyenda.desde, leyenda.hasta, leyenda.fundido) * (apoyo.leyendaReel ? 1 : 1 - tituloAbajo);
   if (opLey <= 0) return;
-  const filas = new Map<string, {color: string; op: number}>();
+  const filas = new Map<string, {color: string; op: number; ids?: string[]}>();
   if (leyenda.entradas?.length) {
-    for (const x of leyenda.entradas) filas.set(x.texto, {color: x.color, op: 1});
+    // Entradas dadas a mano: las producen los elementos de ese bando o de ese mismo color (la convención que el autor
+    // eligió); la leyenda viva del reel las muestra solo mientras alguno de ellos se ve (overlay.ts).
+    const hex = (c: string) => { const m = /^#?([0-9a-f]{6})$/i.exec(c.trim()); const n = m ? parseInt(m[1], 16) : -1;
+      return n < 0 ? null : [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+    const igual = (a?: string, b?: string) => { if (!a || !b) return false; const x = hex(a), y = hex(b);
+      return x && y ? Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]) < 24 : a.trim().toLowerCase() === b.trim().toLowerCase(); };
+    for (const x of leyenda.entradas) {
+      const ids = p.elementos.filter((e) => !e.oculto && e.tipo !== 'leyenda' && e.tipo !== 'texto' && e.tipo !== 'titulo'
+        && (('bando' in e && e.bando === x.texto) || igual('color' in e ? String(e.color ?? '') : '', x.color))).map((e) => e.id);
+      filas.set(x.texto, {color: x.color, op: 1, ids});
+    }
   } else {
     // Sin «bando», se agrupan por color con los nombres de sus países (antes no salían y la leyenda quedaba vacía: el
     // naranja de Malí, Burkina Faso y Níger sin explicar en todo el vídeo del Sahel).
-    const sinBando = new Map<string, {nombres: string[]; op: number}>();
+    const sinBando = new Map<string, {nombres: string[]; op: number; ids: string[]}>();
     for (const e of p.elementos) {
       // Y las zonas con trama (en disputa): sin entrada, el rayado de Aksai Chin no se leía.
       const zonaTrama = e.tipo === 'zona' && Boolean(e.trama);
@@ -846,7 +856,8 @@ export const pintarEpocas = (ctx: CanvasRenderingContext2D, w: number, h: number
       if (op <= 0) continue;
       const color = e.color || BANDOS.adversario;
       if (!('bando' in e) || !e.bando) {
-        const g = sinBando.get(color) ?? {nombres: [], op: 0};
+        const g = sinBando.get(color) ?? {nombres: [], op: 0, ids: []};
+        g.ids.push(e.id);
         const nombre = String(e.nombre ?? '').trim();
         // Los nombres por defecto («Zona», «Territorio») no explican nada: sin bando ni nombre propio no entran.
         if (nombre && !/^(zona|territorio|frente|pa[ií]s)$/i.test(nombre) && !g.nombres.includes(nombre)) g.nombres.push(nombre);
@@ -856,12 +867,12 @@ export const pintarEpocas = (ctx: CanvasRenderingContext2D, w: number, h: number
       }
       const bando = String(e.bando);
       const ya = filas.get(bando);
-      filas.set(bando, {color: ya?.color ?? color, op: Math.max(ya?.op ?? 0, op)});
+      filas.set(bando, {color: ya?.color ?? color, op: Math.max(ya?.op ?? 0, op), ids: [...(ya?.ids ?? []), e.id]});
     }
     for (const [color, g] of sinBando) {
       if (!g.nombres.length) continue;
       const texto = g.nombres.length <= 3 ? g.nombres.join(', ') : `${g.nombres.slice(0, 2).join(', ')} y ${g.nombres.length - 2} más`;
-      if (!filas.has(texto)) filas.set(texto, {color, op: g.op});
+      if (!filas.has(texto)) filas.set(texto, {color, op: g.op, ids: g.ids});
     }
     // Dos entradas del mismo color que dicen lo mismo («Rusia» y «Ocupado por Rusia», del país y de su frente) se funden
     // en una: «Rusia y territorio ocupado». Si una contiene a la otra, queda la más corta.
@@ -872,10 +883,10 @@ export const pintarEpocas = (ctx: CanvasRenderingContext2D, w: number, h: number
         const ocupado = b.match(/^ocupad[oa] por (.+)$/i);
         if (ocupado && ocupado[1].trim().toLowerCase() === a.trim().toLowerCase()) {
           filas.delete(a); filas.delete(b);
-          filas.set(`${a} y territorio ocupado`, {color: va.color, op: Math.max(va.op, vb.op)});
+          filas.set(`${a} y territorio ocupado`, {color: va.color, op: Math.max(va.op, vb.op), ids: [...(va.ids ?? []), ...(vb.ids ?? [])]});
         } else if (b.toLowerCase().includes(a.toLowerCase())) {
           filas.delete(b);
-          filas.set(a, {color: va.color, op: Math.max(va.op, vb.op)});
+          filas.set(a, {color: va.color, op: Math.max(va.op, vb.op), ids: [...(va.ids ?? []), ...(vb.ids ?? [])]});
         }
       }
     }
@@ -883,7 +894,7 @@ export const pintarEpocas = (ctx: CanvasRenderingContext2D, w: number, h: number
   if (!filas.size) return;
   // Reel (9:16): una sola leyenda en el hueco fijo de la especificación; overlay.ts la pinta con las de las capas.
   if (apoyo.leyendaReel) {
-    apoyo.leyendaReel([...filas.entries()].map(([texto, f]) => ({texto, color: f.color, op: f.op * opLey})));
+    apoyo.leyendaReel([...filas.entries()].map(([texto, f]) => ({texto, color: f.color, op: f.op * opLey, ids: f.ids})));
     return;
   }
   ctx.save();
