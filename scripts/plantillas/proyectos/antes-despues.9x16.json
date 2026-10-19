@@ -1,7 +1,7 @@
 {
  "version": 1,
- "id": "20261019211125-h8ic",
- "creado": "2026-10-19T21:11:25.447Z",
+ "id": "20261019213240-ct3v",
+ "creado": "2026-10-19T21:32:40.191Z",
  "nombre": "Antes y después",
  "ancho": 1080,
  "alto": 1920,
@@ -31,7 +31,7 @@
  "esquema": 2,
  "camara": [
   {
-   "id": "edc7ee5c",
+   "id": "890b96f5",
    "t": 0,
    "centro": [
     20.35,
@@ -45,7 +45,7 @@
    "plano": "plano_general"
   },
   {
-   "id": "bd1d5ff6",
+   "id": "adc27dbe",
    "t": 3.49,
    "centro": [
     20.35,
@@ -58,7 +58,7 @@
    "vuelo": false
   },
   {
-   "id": "46536a18",
+   "id": "28ef00e5",
    "t": 3.5,
    "centro": [
     24.05,
@@ -73,7 +73,7 @@
    "corte": true
   },
   {
-   "id": "ba723290",
+   "id": "4eb803d4",
    "t": 6.99,
    "centro": [
     24.05,
@@ -86,7 +86,7 @@
    "vuelo": false
   },
   {
-   "id": "c093928a",
+   "id": "5802e9fd",
    "t": 7,
    "centro": [
     20.35,
@@ -101,7 +101,7 @@
    "corte": true
   },
   {
-   "id": "e47a2f4a",
+   "id": "603cc2b1",
    "t": 10.49,
    "centro": [
     20.35,
@@ -114,7 +114,7 @@
    "vuelo": false
   },
   {
-   "id": "0d5804af",
+   "id": "52226224",
    "t": 10.5,
    "centro": [
     17.05,
@@ -129,7 +129,7 @@
    "corte": true
   },
   {
-   "id": "9f05e9db",
+   "id": "098ebf24",
    "t": 13.99,
    "centro": [
     17.05,
@@ -142,7 +142,7 @@
    "vuelo": false
   },
   {
-   "id": "1ccf7c3c",
+   "id": "35fe2dad",
    "t": 14,
    "centro": [
     20.53,
@@ -157,7 +157,7 @@
    "corte": true
   },
   {
-   "id": "10554827",
+   "id": "3a0d8e95",
    "t": 17.49,
    "centro": [
     20.53,
@@ -170,7 +170,7 @@
    "vuelo": false
   },
   {
-   "id": "ff209a9c",
+   "id": "1e067ed7",
    "t": 17.5,
    "centro": [
     20.35,
@@ -185,7 +185,7 @@
    "corte": true
   },
   {
-   "id": "4bd86c8c",
+   "id": "5212c44e",
    "t": 21.5,
    "centro": [
     20.35,
@@ -200,7 +200,7 @@
  ],
  "elementos": [
   {
-   "id": "12364e57",
+   "id": "b259ce43",
    "desde": 0.2,
    "hasta": 4.6,
    "oculto": false,
@@ -213,7 +213,7 @@
    "cruza": true
   },
   {
-   "id": "0a6e3d3a",
+   "id": "9af9ccce",
    "tipo": "epoca",
    "nombre": "Época 1938",
    "anio": 1938,
@@ -223,7 +223,7 @@
    "oculto": false
   },
   {
-   "id": "11deaf7a",
+   "id": "e1b71697",
    "tipo": "pais",
    "nombre": "Polonia",
    "iso": "Polonia",
@@ -239,7 +239,7 @@
    "bando": "Polonia"
   },
   {
-   "id": "49ff5bd7",
+   "id": "01f93275",
    "tipo": "pais",
    "nombre": "Alemania",
    "iso": "Alemania",
@@ -255,7 +255,7 @@
    "bando": "Alemania"
   },
   {
-   "id": "69f0309f",
+   "id": "4d8833ca",
    "tipo": "fecha",
    "nombre": "Fecha",
    "texto": "",
@@ -265,7 +265,7 @@
    "oculto": false
   },
   {
-   "id": "8a707015",
+   "id": "52b9b770",
    "tipo": "leyenda",
    "nombre": "Leyenda",
    "desde": 0,
@@ -274,7 +274,7 @@
    "oculto": false
   },
   {
-   "id": "ce74ee5e",
+   "id": "4a560f01",
    "tipo": "epoca",
    "nombre": "Época 1945",
    "anio": 1945,
@@ -284,7 +284,7 @@
    "oculto": false
   },
   {
-   "id": "0aa030fa",
+   "id": "a0eac124",
    "tipo": "pais",
    "nombre": "Polonia",
    "iso": "Polonia",
@@ -300,7 +300,7 @@
    "bando": "Polonia"
   },
   {
-   "id": "59e53a3e",
+   "id": "c41a6053",
    "desde": 3.5,
    "hasta": 7,
    "oculto": false,
@@ -317,7 +317,7 @@
    "fundido": 0.3
   },
   {
-   "id": "e9dc386f",
+   "id": "6c7f822d",
    "desde": 10.5,
    "hasta": 14,
    "oculto": false,
@@ -334,11 +334,11 @@
    "fundido": 0.3
   },
   {
-   "id": "39ee8e8b",
+   "id": "06914dbb",
    "desde": 14,
    "hasta": 21.5,
    "oculto": false,
-   "bando": "Polonia",
+   "bando": "Al oeste",
    "tipo": "ruta",
    "nombre": "Al oeste",
    "puntos": [
@@ -351,9 +351,9 @@
      51.11
     ]
    ],
-   "color": "#679759",
-   "grosor": 6,
-   "discontinua": true,
+   "color": "#C0392B",
+   "grosor": 9,
+   "discontinua": false,
    "flecha": true,
    "forma": "arco",
    "trazo": 2.5,
@@ -361,7 +361,7 @@
    "estilo": "linea"
   },
   {
-   "id": "82dc1c30",
+   "id": "03bb6143",
    "desde": 17.55,
    "hasta": 20.95,
    "oculto": false,
@@ -381,7 +381,7 @@
    "lectura": "cartela"
   },
   {
-   "id": "4543e8fd",
+   "id": "9bf6f0f7",
    "desde": 17.6,
    "hasta": 21.5,
    "oculto": false,

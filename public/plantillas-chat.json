@@ -167,7 +167,7 @@
       "comparativa de países en M",
       "quién tiene más M"
     ],
-    "ejemplo": "Pieza de 29 s en 16:9 (y su versión 9:16): gasto militar de 2024, del quinto al primero (SIPRI): India 86,1, Alemania 88,5, Rusia 149, China 314 y EE. UU. 997 mil millones de dólares, una columna 3D por país y cierre con el ganador (≈ 37 % del total). Título: ¿QUIÉN GASTA MÁS EN ARMAS? Revísalo y expórtalo.",
+    "ejemplo": "Pieza de 29,5 s en 16:9 (y su versión 9:16): gasto militar de 2024, del quinto al primero (SIPRI): India 86,1, Alemania 88,5, Rusia 149, China 314 y EE. UU. 997 mil millones de dólares, una columna 3D por país y cierre con el ganador (≈ 37 % del total). Título: ¿QUIÉN GASTA MÁS EN ARMAS? Revísalo y expórtalo.",
     "campos": {
       "M": "magnitud comparable entre países (gasto, producción, población…) con unidad",
       "países y valores": "3 a 6, con su fuente y año (SIPRI, Banco Mundial, EIA, FAO…); si un valor es estimación, dilo en la narración",
@@ -179,12 +179,12 @@
       "7 · Zoom out — el ganador y la cifra de cierre"
     ],
     "formatos": {
-      "16:9": "planos de 4 s por país; columna con radioKm 90 y altura proporcional al valor (80 + 0,9 × valor km); cierre de 5 s.",
+      "16:9": "planos de 4 s por país; columna con radioKm 90 y altura proporcional al valor (60 + 0,45 × valor km: la mayor no saca su etiqueta del cuadro); cierre de 5 s.",
       "9:16": "planos de 3,5 s con la capital en y = 760; mismo orden; cierre de 4 s con el título de cierre."
     },
     "receta": [
       "Una columna por país en su capital: valor, unidad, texto «N.º País», altura proporcional al valor y bando = país; solo vive en su plano, salvo la del ganador, que llega al final.",
-      "El país del puesto que se cuenta resaltado (pais) solo en su plano; el ganador en aliado, el resto en bloque; leyenda.",
+      "El país del puesto que se cuenta resaltado (pais) solo en su plano; el ganador en aliado, el resto en un color neutro (ocre #B07A3B: el rojo de «bloque» se lee como enemigo); leyenda.",
       "Fuente y año en la línea de fuentes (nuevo_proyecto.fuente); el cierre repite la cifra del ganador con su fuente.",
       "recortar_vidas con un tramo de narración por país antes de revisar_proyecto."
     ]
@@ -199,7 +199,7 @@
       "crisis humanitaria en O",
       "adónde huyen los de O"
     ],
-    "ejemplo": "Pieza de 19,5 s en 16:9 (y su versión 9:16): el éxodo venezolano (R4V, 2024). Flechas proporcionales de Venezuela a Colombia (≈ 2,8 M), Perú (≈ 1,5 M), Ecuador (≈ 0,4 M), Brasil (≈ 0,6 M) y Chile (≈ 0,5 M), el paso de Cúcuta marcado y cierre con más de 7,7 millones. Título: EL ÉXODO VENEZOLANO. Revísalo y expórtalo.",
+    "ejemplo": "Pieza de 23,5 s en 16:9 (y su versión 9:16): el éxodo venezolano (R4V, 2024). Flechas proporcionales de Venezuela a Colombia (≈ 2,8 M), Perú (≈ 1,5 M), Ecuador (≈ 0,4 M), Brasil (≈ 0,6 M) y Chile (≈ 0,5 M), el paso de Cúcuta marcado y cierre con más de 7,7 millones. Título: EL ÉXODO VENEZOLANO. Revísalo y expórtalo.",
     "campos": {
       "O": "país o región de origen",
       "destinos": "países de acogida con su cifra de una fuente OFICIAL (ACNUR, R4V, OIM, OCHA), con «≈» y año",

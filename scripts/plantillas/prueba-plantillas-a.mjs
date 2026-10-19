@@ -266,10 +266,11 @@ const ranking = async (vertical) => {
   RANKING.forEach((r, i) => {
     const d = t0 + i * paso;
     // El ganador sigue resaltado en el cierre (lo nombra); los demás, solo en su plano.
-    els.push({tipo: 'pais', pais: r.pais, color: i === RANKING.length - 1 ? 'aliado' : 'bloque', bando: r.pais, desde: d,
+    els.push({tipo: 'pais', pais: r.pais, color: i === RANKING.length - 1 ? 'aliado' : '#B07A3B', bando: r.pais, desde: d,
       hasta: i === RANKING.length - 1 ? fin : d + paso});
     els.push({tipo: 'columna', en: r.capital, valor: r.valor, unidad: 'mil M$', texto: `${5 - i}.º ${r.pais === 'Estados Unidos' ? 'EE.UU.' : r.pais}`,
-      alturaKm: Math.round(80 + r.valor * 0.9), radioKm: 90, color: i === RANKING.length - 1 ? 'aliado' : 'bloque', bando: r.pais,
+      // Altura proporcional al valor con tope de cuadro (la de EE. UU. con 0,9 km por mil M$ sacaba su etiqueta del cuadro).
+      alturaKm: Math.round(60 + r.valor * 0.45), radioKm: 90, color: i === RANKING.length - 1 ? 'aliado' : '#B07A3B', bando: r.pais,
       desde: d, hasta: d + paso, nombre: `Columna ${r.pais}`});
   });
   els.push({tipo: 'leyenda', desde: t0});
@@ -281,7 +282,8 @@ const ranking = async (vertical) => {
     ...RANKING.map((r, i) => ({desde: t0 + i * paso, hasta: t0 + (i + 1) * paso, texto: `${5 - i}.º ${r.pais}: ${r.valor} mil millones.`})),
     {desde: cierre, hasta: fin, texto: 'Estados Unidos, el primero: 37 % del gasto mundial.'},
   ]});
-  return [t0 / 2, ...RANKING.map((_, i) => t0 + i * paso + paso / 2), (cierre + fin) / 2].slice(0, 9);
+  // Cinco fotogramas (con siete, swiftshader se quedaba sin memoria con las columnas 3D).
+  return [t0 / 2, t0 + paso / 2, t0 + 3 * paso + paso / 2, t0 + 4 * paso + paso / 2, (cierre + fin) / 2];
 };
 
 // ── 4. Crisis humanitaria / desplazamiento: venezolanos fuera de Venezuela (R4V, plataforma de ACNUR y la OIM, 2024) ───────
@@ -292,7 +294,7 @@ const DESTINOS = [
   {pais: 'Colombia', en: [-74.07, 4.71], m: 2.8, via: [[-72.5, 7.9]]},
   {pais: 'Perú', en: [-77.04, -12.05], m: 1.5, via: [[-72.5, 7.9], [-76.5, 2.5], [-79.0, -3.5]]},
   // Por la costa y la Gran Sabana (la flecha no tacha el nombre de Venezuela).
-  {pais: 'Brasil', en: [-60.67, 2.82], m: 0.6, via: [[-63.5, 10.3], [-61.3, 6.0]]},
+  {pais: 'Brasil', en: [-60.67, 2.82], m: 0.6, via: [[-62.0, 10.6], [-60.6, 8.4], [-61.0, 5.5]]},
   {pais: 'Chile', en: [-70.65, -33.45], m: 0.5, via: [[-72.5, 7.9], [-76.5, 2.5], [-77.5, -10], [-70.5, -18]]},
   {pais: 'Ecuador', en: [-78.47, -0.18], m: 0.4, via: [[-72.5, 7.9], [-76.0, 2.0]]},
 ];
@@ -314,9 +316,10 @@ const crisisHorizontal = async () => {
     {destinos: ['Colombia'], tipo: 'detalle'}, {destinos: ['Ecuador', 'Perú'], tipo: 'plano_medio'},
     {destinos: ['Brasil'], tipo: 'detalle'}, {destinos: ['Chile'], tipo: 'plano_medio'},
   ] : [
-    {destinos: ['Colombia', 'Brasil'], tipo: 'detalle', sujeto: [[-75, 11.5], [-59, 2]]},
-    {destinos: ['Ecuador', 'Perú'], tipo: 'plano_medio', sujeto: [[-80.5, 0.5], [-74, -13]]},
-    {destinos: ['Chile'], tipo: 'cenital', sujeto: [[-77, -10], [-66, -34]]},
+    {destinos: ['Colombia'], tipo: 'detalle', sujeto: [[-75, 11.5], [-66, 3.5]]},
+    {destinos: ['Brasil'], tipo: 'plano_medio', sujeto: [[-67.5, 11], [-59, 2]]},
+    {destinos: ['Ecuador', 'Perú'], tipo: 'cenital', sujeto: [[-80.5, 0.5], [-74, -13]]},
+    {destinos: ['Chile'], tipo: 'plano_medio', sujeto: [[-74, -28], [-67, -38]]},
   ];
   const paso = vertical ? 3.5 : 4.5;
   const t0 = vertical ? 3.5 : 5;
@@ -327,8 +330,9 @@ const crisisHorizontal = async () => {
     '5. Cierre con el total (R4V).'});
   await llamar('nuevo_proyecto', {nombre: 'El éxodo', duracion: fin, formato: vertical ? '9:16' : '16:9',
     fuente: 'R4V (ACNUR y OIM), 2024; cifras redondeadas'});
+  // cruza: en 9:16 cambiar_formato parte el primer plano y el título sigue a propósito en el segundo trozo.
   await llamar('anadir_elementos', {elementos: [{tipo: 'titulo', texto: 'El éxodo venezolano', subtitulo: 'Adónde fueron',
-    desde: 0.2, hasta: t0}]});
+    desde: 0.2, hasta: t0, cruza: true}]});
   const SUR = [[-80, 11.5], [-60, -33.5]];
   const destino = (nombre) => DESTINOS.find((z) => z.pais === nombre);
   const planos = [
@@ -410,8 +414,8 @@ const energia = async (vertical) => {
   ];
   await llamar('planos_de_camara', {planos});
   const [tNs, tDe, tTs, tDep] = vertical ? [paso, 2 * paso, 3 * paso, 4 * paso] : [5, 5, 10, 15];
-  await llamar('anadir_capa', {capa: 'gasoductos', filtro: {caja: [-10, 35, 45, 65]}, desde: 0.3, hasta: fin, color: '#C77C2E',
-    estilo: {fluir: true}});
+  await llamar('anadir_capa', {capa: 'gasoductos', filtro: {caja: [-10, 35, 45, 65]}, desde: 0.3, hasta: fin, color: '#D2691E',
+    estilo: {fluir: true, grosor: 4}}); // trazo grueso: con el de serie los ductos casi no se veían en la hoja
   await llamar('anadir_elementos', {elementos: [
     {tipo: 'pais', pais: 'Rusia', color: 'adversario', bando: 'Productor: Rusia', desde: 0.3, hasta: tDe},
     {tipo: 'pais', pais: 'Alemania', color: 'aliado', bando: 'Consumidores', desde: tDe, hasta: tTs},
