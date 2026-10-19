@@ -1434,7 +1434,7 @@ export const ESCENARIOS = [
       modelo('gepard-39', 'VNM', [109.6, 11.7], 100, 'neutro', 23.0, 28.5, {tamano: 1.8, vk: 0.8}),
       modelo('arleigh-burke-iii', 'USA', [113.0, 13.5], 250, 'occidente', 23.4, 28.5, {tamano: 1.8, v: {tamano: 1.4, en: [111.9, 13.3]}}),
       {tipo: 'texto', en: [109.2, 12.9], texto: 'Cam Ranh', tamano: 16, desde: 23.6, hasta: 28, v: {tamano: 11, en: sobre([109.6, 11.7], 1.5, 0.5)}},
-      {tipo: 'texto', en: [114.5, 14.4], texto: 'EE. UU. (ilustrativo)', tamano: 16, desde: 23.9, hasta: 28.3, v: {tamano: 11, texto: 'EE. UU.', en: sobre([111.9, 13.3], 1.1, 0.9)}},
+      {tipo: 'texto', en: [114.5, 14.4], texto: 'EE. UU. (ilustrativo)', tamano: 16, desde: 23.9, hasta: 28.3, v: {tamano: 11, texto: 'EE. UU.', en: [112.5, 12.24]}},  // reel: bajo la flota (encima no cabía)
       // Plano 6 · el laudo.
       {tipo: 'zona', en: [115.0, 10.5], estilo: 'objetivo', radioKm: 120, desde: 29.0, hasta: 34.2},
       {tipo: 'titulo', texto: 'Laudo de La Haya, 2016', subtitulo: 'China no lo reconoce', posicion: 'abajo', desde: 30.4, hasta: 34.6, v: {subtitulo: ''}},
