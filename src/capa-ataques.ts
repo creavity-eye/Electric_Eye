@@ -246,7 +246,7 @@ const construirCiudad = (e: ElemAtaque, ancla: MercatorCoordinate, metro: number
 };
 
 /** Construye el efecto de un ataque en metros, con el origen del ataque en (0, 0, 0). */
-const construir = (e: ElemAtaque, ancla: MercatorCoordinate, metro: number): Efecto => {
+const construir = (e: ElemAtaque, ancla: MercatorCoordinate, metro: number, cota: (x: number, y: number) => number = () => 0): Efecto => {
   const O = new THREE.Vector3();
   const D = local(ancla, metro, e.destino);
   const alcance = Math.max(1000, O.distanceTo(D));
@@ -261,6 +261,13 @@ const construir = (e: ElemAtaque, ancla: MercatorCoordinate, metro: number): Efe
   const perpendicular = new THREE.Vector3(-(D.y - O.y), D.x - O.x, 0).normalize();
   const defensa = e.defensa ? local(ancla, metro, e.defensa)
     : D.clone().addScaledVector(perpendicular, alcance * 0.12).addScaledVector(D.clone().normalize(), -alcance * 0.05);
+  // Con relieve 3D, origen, blanco y batería a la cota del terreno (Teherán está a ~1.200 m: el impacto quedaba bajo el suelo).
+  // El lanzamiento de Starship lleva su propia geometría sobre la plataforma.
+  if (e.modo !== 'lanzamiento') {
+    O.z = cota(O.x, O.y);
+    D.z = cota(D.x, D.y);
+    defensa.z = cota(defensa.x, defensa.y);
+  }
   switch (e.modo) {
     case 'impacto':
       efectos.push(impacto(D, inicio, 6000 * tam));
@@ -386,7 +393,7 @@ class CapaAtaques implements CustomLayerInterface {
     const clave = claveDe(d.e);
     let h = this.hechos.get(clave);
     // Con relieve: si desde que se construyó llegó un DEM más fino y alguna cota leída cambió (> 0,5 m), se rehace.
-    if (h && h.efecto && d.e.ciudad && h.relieve !== hayTerreno(this.map)) {
+    if (h && h.efecto && d.e.modo !== 'lanzamiento' && h.relieve !== hayTerreno(this.map)) {
       this.soltar(clave);
       h = undefined;
     } else if (h && h.muestras.length) {
@@ -439,7 +446,7 @@ class CapaAtaques implements CustomLayerInterface {
           suelo: cota(p.x, p.y)}), cota, suelo, golpes);
       }
     }
-    h = {clave, ancla, metro, efecto: efecto ?? construir(d.e, ancla, metro), usado: 0, golpes, suelo, vTerreno: versionTerreno(this.map),
+    h = {clave, ancla, metro, efecto: efecto ?? construir(d.e, ancla, metro, cota), usado: 0, golpes, suelo, vTerreno: versionTerreno(this.map),
       muestras, relieve};
     this.hechos.set(clave, h);
     this.escena.add(h.efecto.grupo);

@@ -25,6 +25,7 @@ import {elevacion, elevacionMerc, hayTerreno, versionTerreno} from './terreno-ci
 import {construirTesela, type AspectoEdificios, type EntradaEdificio, type EntradaTesela, type SalidaTesela} from './edificios-geometria';
 import {OPTIMIZAR_3D} from './optimizar3d';
 import {COMBATE, fuegoDe, MAX_GOLPES} from './dano-ciudad';
+import {enRendimiento} from './fluidez';
 
 /** Zoom a partir del cual estos edificios empiezan a sustituir a las extrusiones de MapLibre (fundido hasta RELEVO[1]). */
 export const ZOOM_EDIFICIOS_3D = RELEVO_EDIFICIOS[0];
@@ -952,6 +953,13 @@ class CapaEdificios implements CustomLayerInterface {
   }
 
   render(gl: WebGLRenderingContext | WebGL2RenderingContext, opciones: {defaultProjectionData: {mainMatrix: ArrayLike<number>}}) {
+    // Modo rendimiento de la vista previa (src/fluidez.ts): mapa de sombras de 2048 en vez de 4096 (la cuarta parte de texeles).
+    const lado = enRendimiento(this.map) ? 2048 : 4096;
+    if (this.sol.shadow.mapSize.x !== lado) {
+      this.sol.shadow.mapSize.set(lado, lado);
+      this.sol.shadow.map?.dispose();
+      (this.sol.shadow as unknown as {map: THREE.WebGLRenderTarget | null}).map = null;
+    }
     const z = this.map.getZoom();
     if (!config.activo || z < ZOOM_EDIFICIOS_3D || !this.renderer) return;
     const t0 = performance.now();

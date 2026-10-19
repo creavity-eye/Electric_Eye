@@ -31,6 +31,7 @@ import {ponerPuentesCiudad} from './ciudad-edificios3d';
 import {RejillaTerreno, versionTerreno} from './terreno-ciudad';
 import {OPTIMIZAR_3D} from './optimizar3d';
 import {hastaElFinal, reloj, toca} from './trozos';
+import {enRendimiento} from './fluidez';
 
 // ── Configuración ───────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -2203,7 +2204,8 @@ float bayerV(vec2 p) {
   /** Peatones: en plazas (enlosado) y sendas, y en las aceras de las calles principales. */
   private *colocarPeatones(teselas: Tesela[], o: Marco, tramos: Tramo[], sendas: Tramo[], cx: number, cy: number): Generator<void, void> {
     this.peatones = [];
-    if (!config.peatones) return;
+    // Modo rendimiento de la vista previa (src/fluidez.ts): sin peatones.
+    if (!config.peatones || enRendimiento(this.map)) return;
     const R = 1000;
     const cerca = (x: number, y: number) => Math.max(Math.abs(x - cx), Math.abs(y - cy)) < R;
     for (const te of teselas) {

@@ -227,17 +227,18 @@ const huacaPucllana = () => {
 // ── Torres de Parque Central (Caracas) ────────────────────────────────────────────
 // 1979-1983 (Siso Shaw, Daniel Fernández-Shaw y otros). Dos torres gemelas de 225 m, 56 plantas (CTBUH): las más altas de Venezuela
 // hasta 2010 (Oriente y Occidente); forma de losas alargadas (≈ 75 × 24 m) con núcleos de escalera en los extremos que sobresalen como
-// pilares, pegadas a un zócalo comercial («Parque Central»); fachada de muro cortina bronce. Incertidumbre: planta (≈ 75 × 24 m) y
-// separación entre torres (≈ 90 m), estimadas de planos.
+// pilares, pegadas a un zócalo comercial («Parque Central»); fachada de muro cortina bronce. Separación entre torres: 290 m entre
+// los centros de sus contornos de OSM (ways 601178803 y 601165340). Incertidumbre: planta (≈ 75 × 24 m) estimada de planos; el zócalo
+// entre ellas se reduce a una banda continua.
 const torresParqueCentral = () => {
   const g = new THREE.Group();
   const t = new Taller({
     vidrio: vidrio({clave: 'pc', cols: 14, filas: 10, modU: 1.8, modV: 3.9, cielo: '#C9B79A', suelo: '#5A4A38', montante: '#C9C0AF', gm: 0.04, brillo: 0.5}),
     hormigon: grano('pc-horm', '#B8B3A5', 'rgba(60,55,45,A)', [8, 8], 0.8), podio: grano('pc-pod', '#A39E90'), baliza: luz('#FF2A1A', 3), losa: grano('pc-losa', '#B4AE9E'),
   });
-  t.pieza('losa', cajaG(250, 120, 0.5), {matriz: M(0, 0, -0.5)});
-  t.pieza('podio', cajaG(230, 90, 14), {ao: 0.8, rampa: 6});
-  for (const x of [-60, 60]) {
+  t.pieza('losa', cajaG(380, 120, 0.5), {matriz: M(0, 0, -0.5)});
+  t.pieza('podio', cajaG(360, 90, 14), {ao: 0.8, rampa: 6});
+  for (const x of [-145, 145]) {
     t.pieza('vidrio', cajaG(74, 24, 211), {matriz: M(x, 0, 14), uv: 'caja', ao: 0.85, rampa: 18});
     for (const s of [-1, 1]) {
       t.pieza('hormigon', cajaG(11, 26, 225 - 14), {matriz: M(x + s * 36.5, 0, 14), ao: 0.85});
@@ -517,7 +518,7 @@ export const MONUMENTOS_MAS_AMERICA: Record<string, {nombre: string; ciudad: str
   'capitolio-habana': {nombre: 'Capitolio de La Habana', ciudad: 'La Habana', metros: [230, 150, 92], crear: nueva(capitolioHabana)},
   'huaca-pucllana': {nombre: 'Huaca Pucllana', ciudad: 'Lima', metros: [220, 166, 25], crear: nueva(huacaPucllana)},
   'torre-colpatria': {nombre: 'Torre Colpatria', ciudad: 'Bogotá', metros: [80, 60, 215], crear: nueva(torreColpatria)},
-  'torres-parque-central': {nombre: 'Torres de Parque Central', ciudad: 'Caracas', metros: [250, 120, 228], crear: nueva(torresParqueCentral)},
+  'torres-parque-central': {nombre: 'Torres de Parque Central', ciudad: 'Caracas', metros: [380, 120, 228], crear: nueva(torresParqueCentral)},
   'gran-torre-santiago': {nombre: 'Gran Torre Santiago', ciudad: 'Santiago', metros: [160, 120, 302], crear: nueva(granTorreSantiago)},
   masp: {nombre: 'MASP', ciudad: 'São Paulo', metros: [110, 80, 16], crear: nueva(masp)},
   'edificio-copan': {nombre: 'Edificio Copan', ciudad: 'São Paulo', metros: [190, 94, 116], crear: nueva(edificioCopan)},

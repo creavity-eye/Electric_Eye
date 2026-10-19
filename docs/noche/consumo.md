@@ -26,3 +26,4 @@ Para calibrar hace falta un segundo informe tras una tanda: % semanal gastado ÷
 | 17-10 20:11 | 2 % | 91 % | despertar: brasil-capas (opus) y monumentos-mas (sonnet) vivos; frente-ucrania ⛔ esperando al usuario; no se lanza nada (quedan 6 puntos hasta el 97 %) |
 | 17-10 21:12 | 4 % | 92 % | despertar: brasil-capas y monumentos-mas fusionadas; se lanza monumentos-faltan (sonnet) |
 Calibración: ~2 % semanal/hora con 2 agentes opus.
+| 19-10 00:47 UTC | 5 h 86 % (renueva 02:00) · semanal 10 % (línea ≈ 14 %) | modo D: se lanza pendientes-3d-2; reel-maestro 4 espera a reel-camara |

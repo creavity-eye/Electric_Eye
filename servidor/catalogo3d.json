@@ -8777,6 +8777,7 @@
     25.033671
    ],
    "ciudad": "Taipéi",
+   "rumbo": 1,
    "sinonimos": []
   },
   {
@@ -9018,6 +9019,7 @@
     35.744722
    ],
    "ciudad": "Teherán",
+   "rumbo": 3,
    "sinonimos": [
     "milad",
     "milad tower"
@@ -10164,6 +10166,7 @@
     34.6873
    ],
    "ciudad": "Osaka",
+   "rumbo": 5,
    "sinonimos": []
   },
   {
@@ -10260,8 +10263,8 @@
    "altura": 0,
    "pintura": false,
    "en": [
-    113.3245,
-    23.1064
+    113.319145,
+    23.109015
    ],
    "ciudad": "Cantón",
    "sinonimos": []
@@ -10285,10 +10288,11 @@
    "altura": 0,
    "pintura": false,
    "en": [
-    114.302,
-    30.5466
+    114.297043,
+    30.547084
    ],
    "ciudad": "Wuhan",
+   "rumbo": 20,
    "sinonimos": []
   },
   {
@@ -10339,6 +10343,7 @@
     13.7437
    ],
    "ciudad": "Bangkok",
+   "rumbo": 71,
    "sinonimos": []
   },
   {
@@ -10414,6 +10419,7 @@
     24.8754
    ],
    "ciudad": "Karachi",
+   "rumbo": 83,
    "sinonimos": []
   },
   {
@@ -10589,6 +10595,7 @@
     18.922
    ],
    "ciudad": "Bombay",
+   "rumbo": 322,
    "sinonimos": []
   },
   {
@@ -10639,6 +10646,7 @@
     33.5116
    ],
    "ciudad": "Damasco",
+   "rumbo": 175,
    "sinonimos": []
   },
   {
@@ -10710,8 +10718,8 @@
    "altura": 0,
    "pintura": false,
    "en": [
-    15.341,
-    -4.36
+    15.345467,
+    -4.374384
    ],
    "ciudad": "Kinsasa",
    "sinonimos": []
@@ -10739,6 +10747,7 @@
     -33.9258
    ],
    "ciudad": "Ciudad del Cabo",
+   "rumbo": 4,
    "sinonimos": []
   },
   {
@@ -10964,6 +10973,7 @@
     40.359956
    ],
    "ciudad": "Bakú",
+   "rumbo": 49,
    "sinonimos": []
   },
   {
@@ -11089,6 +11099,7 @@
     33.6083
    ],
    "ciudad": "Casablanca",
+   "rumbo": 3,
    "sinonimos": []
   },
   {
@@ -11264,6 +11275,7 @@
     59.9871
    ],
    "ciudad": "San Petersburgo",
+   "rumbo": 75,
    "sinonimos": []
   },
   {
@@ -11390,6 +11402,7 @@
     48.2085
    ],
    "ciudad": "Viena",
+   "rumbo": 36,
    "sinonimos": []
   },
   {
@@ -11440,6 +11453,7 @@
     44.4275
    ],
    "ciudad": "Bucarest",
+   "rumbo": 4,
    "sinonimos": []
   },
   {
@@ -11566,6 +11580,7 @@
     59.327648
    ],
    "ciudad": "Estocolmo",
+   "rumbo": 173,
    "sinonimos": []
   },
   {
@@ -11766,6 +11781,7 @@
     49.2888
    ],
    "ciudad": "Vancouver",
+   "rumbo": 148,
    "sinonimos": []
   },
   {
@@ -11791,6 +11807,7 @@
     23.1352
    ],
    "ciudad": "La Habana",
+   "rumbo": 259,
    "sinonimos": []
   },
   {
@@ -11852,20 +11869,21 @@
    "origen": "VEN",
    "paises": [],
    "metros": [
-    250,
+    380,
     120,
     228
    ],
-   "tam": 1.22,
+   "tam": 1.41,
    "vuela": false,
    "naval": false,
    "altura": 0,
    "pintura": false,
    "en": [
-    -66.9,
-    10.5
+    -66.900747,
+    10.498325
    ],
    "ciudad": "Caracas",
+   "rumbo": 20,
    "sinonimos": []
   },
   {
@@ -12091,6 +12109,7 @@
     15.606518
    ],
    "ciudad": "Jartum",
+   "rumbo": 76,
    "sinonimos": []
   },
   {

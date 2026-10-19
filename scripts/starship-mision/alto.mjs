@@ -22,6 +22,7 @@ const nav = await chromium.launch({executablePath: process.env.CHROMIUM ?? '/opt
 try {
   const pag = await nav.newPage({viewport: {width: 1280, height: 800}});
   pag.on('pageerror', (e) => console.log(`[página] ${String(e).slice(0, 300)}`));
+  pag.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') console.log(`[consola] ${m.text().slice(0, 200)}`); });
   await pag.goto(`http://127.0.0.1:${puerto}/render.html`, {waitUntil: 'load', timeout: 300000});
   await pag.waitForFunction(() => typeof window.eeFoto === 'function', null, {timeout: 300000});
   for (const t of ts) {

@@ -27,6 +27,7 @@ import {geoAlcorque} from './ciudad-vida-piezas';
 import {elevacion, hayTerreno, versionTerreno} from './terreno-ciudad';
 import {OPTIMIZAR_3D} from './optimizar3d';
 import {reloj, toca} from './trozos';
+import {enRendimiento} from './fluidez';
 
 /** Cuánto arbolado lleva cada aspecto de ciudad (src/ciudad3d.ts): densidad en parques y en avenidas, y su verde. */
 export type ConfigArboles = {activo: boolean; noche: boolean; calles: number; parques: number; verdes: string[]; aspecto?: string};
@@ -505,8 +506,11 @@ class CapaArboles implements CustomLayerInterface {
     };
     // Parques: rejilla del mundo (anclada a la longitud/latitud, no al origen) con desplazamiento por celda.
     const o = this.origen;
+    // Modo rendimiento de la vista previa (src/fluidez.ts): la mitad de árboles.
+    const k = enRendimiento(this.map) ? 0.5 : 1;
+    const densidad = {parques: config.parques * k, calles: config.calles * k};
     for (const {p, paso, bosque} of parques) {
-      if (config.parques <= 0) break;
+      if (densidad.parques <= 0) break;
       if (toca()) yield;
       const gx0 = Math.floor((p.caja[0] + o.lng * o.kx) / paso), gx1 = Math.ceil((p.caja[2] + o.lng * o.kx) / paso);
       const gy0 = Math.floor((p.caja[1] + o.lat * o.ky) / paso), gy1 = Math.ceil((p.caja[3] + o.lat * o.ky) / paso);
@@ -516,7 +520,7 @@ class CapaArboles implements CustomLayerInterface {
           const y = (j + 0.15 + hash(i, j, 2) * 0.7) * paso - o.lat * o.ky;
           if (!enZona(x, y) || !dentro(x, y, p)) continue;
           // Claros: el ruido deja sin árboles un tercio del parque (más en parques que en bosques).
-          if (ruido(x + o.lng * o.kx, y + o.lat * o.ky) < (paso < 9 ? 0.18 : 0.38) || hash(i, j, 3) > config.parques) continue;
+          if (ruido(x + o.lng * o.kx, y + o.lat * o.ky) < (paso < 9 ? 0.18 : 0.38) || hash(i, j, 3) > densidad.parques) continue;
           if (cesped.toca(x, y) || edificios.toca(x, y) || !libre(x, y)) continue;
           // Especie por bosquetes (celdas de 40 m): los árboles de una misma especie se agrupan, como en un parque real.
           const r = hash(Math.floor((x + o.lng * o.kx) / 40), Math.floor((y + o.lat * o.ky) / 40), 8) * 0.7 + hash(i, j, 9) * 0.3;
@@ -525,7 +529,7 @@ class CapaArboles implements CustomLayerInterface {
       }
     }
     // Avenidas: filas a ambos lados en la acera, de una especie por tramo (las alineaciones son de una sola especie).
-    if (config.calles > 0) {
+    if (densidad.calles > 0) {
       for (const f of leer('transportation')) {
         if (toca()) yield;
         const cls = String(f.properties.class ?? '');
@@ -548,7 +552,7 @@ class CapaArboles implements CustomLayerInterface {
                 const x = a[0] + t[0] * s + n[0] * semi * lado, y = a[1] + t[1] * s + n[1] * semi * lado;
                 if (!enZona(x, y)) continue;
                 const [hi, hj] = [Math.round(x + o.lng * o.kx), Math.round(y + o.lat * o.ky)];
-                if (hash(hi, hj, 9) > config.calles || !libre(x, y) || edificios.toca(x, y)) continue;
+                if (hash(hi, hj, 9) > densidad.calles || !libre(x, y) || edificios.toca(x, y)) continue;
                 // En la acera, la copa no pasa mucho de la anchura de la acera: los plátanos de bulevar, podados.
                 poner(x, y, esp, 0.2 + hash(hi, hj, 4) * 0.4, 0.3 + hash(hi, hj, 5) * 0.5, hash(hi, hj, 6), true);
               }

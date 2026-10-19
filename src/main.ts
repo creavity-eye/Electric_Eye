@@ -1,4 +1,5 @@
 import './filtrado';
+import {ampliarPlanoLejano} from './plano-lejano';
 import {pintarSiempreEnMovimiento} from './movimiento';
 import './maplibre-worker';
 import 'maplibre-gl/dist/maplibre-gl.css';
@@ -27,6 +28,7 @@ import {iniciarBarraMas} from './barra-mas';
 import {alLlegarEpocas, anioConDatos, ANIOS_EPOCA, precargarEpocas} from './epocas';
 import {alLlegarDatos, cargarCatalogo, colorDeCapa, creditoDe, entradaDe, type EntradaCatalogo, GRUPOS, NOMBRE_FORMA, precargarTematicas, restarCredito, sumarCredito} from './tematicas';
 import {iniciarPuente, subirArchivo, URL_SERVIDOR} from './puente';
+import {iniciarFluidez} from './fluidez';
 import {duracionPropuesta, FUNDIDO_LECTURA, LECTURA, lecturaDe, textoDeLectura} from '../servidor/lectura.mjs';
 import {
   cambiarFormato, type ElemCapa, type Elemento, type FormaCapa, type EstiloId, OPCIONES_DE_ESTILO, type Keyframe, type LonLat, normalizar, type OpcionesEstilo, type PresetEstilo, type Proyecto,
@@ -134,10 +136,13 @@ const map = new maplibregl.Map({
 });
 // Objetivo un poco más cerrado que el de MapLibre (36,87°), como el de CaspianReport: misma perspectiva que el render.
 map.setVerticalFieldOfView(CAMPO_VERTICAL);
+ampliarPlanoLejano(map); // cámara de seguimiento a gran altitud: suelo entero (src/plano-lejano.ts)
 // Sin alinear a píxel: al reproducir, el relieve iba a saltos de un píxel (hervor; ver src/movimiento.ts).
 pintarSiempreEnMovimiento(map);
 registrarImagenes(map);
 prepararCiudad3d(map); // fachadas de noche de la ciudad 3D (src/ciudad3d.ts)
+// Medidor de fluidez y modo calidad / rendimiento de la vista previa (src/fluidez.ts); al cambiar el modo, la ciudad 3D replanta.
+iniciarFluidez(map, document.getElementById('fluidez'), () => recargarEstilo());
 // La esquina de la leyenda se vuelve a elegir cuando la cámara se para (como en el vídeo, no salta mientras se mueve).
 const memoriaOverlay = new Map<string, string>();
 map.on('moveend', () => memoriaOverlay.clear());

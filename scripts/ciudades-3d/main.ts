@@ -337,6 +337,7 @@ for (const f of Object.values(estilo.sources)) {
 }
 // Combate (?combate=impacto|balistico|crucero|interceptado|cupula|patriot, ?t=segundo): un ataque de combate urbano sobre el
 // blanco (el centro del encuadre), con el origen en la dirección del lugar. ?viento=grados ?radio=m ?cantidad=n.
+// ?escala=pais: el mismo ataque a escala de país (ciudad = false: vuelo e impacto en km, sin ajuste a edificios).
 const combate = q.get('combate');
 // Con teselas reales el blanco es el centro del lugar (o ?blanco=lon,lat): el ajuste lo lleva a la fachada real más cercana.
 const blanco: [number, number] = ciudad === 'osm'
@@ -345,7 +346,7 @@ const ataque = combate ? {
   id: 'combate', tipo: 'ataque', nombre: 'Combate', oculto: false, desde: Number(q.get('desde') ?? 0), hasta: null, fundido: 0,
   modo: combate === 'patriot' ? 'cupula' : combate, sistema: combate === 'patriot' ? 'patriot' : 'cupula',
   origen: lugar?.origen ?? [LON_ESB + 0.4, LAT_ESB + 0.3], destino: blanco, color: '#C74227', duracion: Number(q.get('duracion') ?? 8),
-  tamano: Number(q.get('tamano') ?? 1), ciudad: true, ...(q.get('radio') ? {radio: Number(q.get('radio'))} : {}),
+  tamano: Number(q.get('tamano') ?? 1), ciudad: q.get('escala') !== 'pais', ...(q.get('radio') ? {radio: Number(q.get('radio'))} : {}),
   ...(q.get('viento') ? {viento: Number(q.get('viento'))} : {}), ...(q.get('cantidad') ? {cantidad: Number(q.get('cantidad'))} : {}),
 } as unknown as ElemAtaque : null;
 const camaraCombate = {center: blanco, zoom: Number(q.get('zoom') ?? 16.3), pitch: Number(q.get('pitch') ?? 62),

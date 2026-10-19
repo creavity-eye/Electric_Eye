@@ -52,3 +52,27 @@ Regla en CADA tanda y despertar, antes de lanzar o reanudar agentes:
 4. Si `five_hour` ≥ 0,95: no se lanza nada; se espera a su `resetsAt` (la siguiente tanda retoma).
 5. Lo que no quepa en el sábado se mueve al tramo del domingo; el MVP del lunes tiene prioridad sobre las
    sugerencias 1 y 2 (escenarios y movimiento) si hay que recortar.
+
+## Noche del 19-10 (modo D, activado 00:50 UTC por el usuario)
+Objetivo: dejar Electric Eye entero en ✅ antes de la Fase 2. Orden y dependencias:
+
+| Paso | Tarea | Cuándo |
+|---|---|---|
+| 1 | `reel-camara` (en marcha) → fusionar tras revisar las hojas de planos | en cuanto entregue |
+| 2 | `pendientes-3d-2` (restos de 3D) | ya, en paralelo |
+| 3 | `reel-maestro` punto 4: plantilla de 90 s + reels Irán, Taiwán, Ucrania (y §6.4 puntos 3–5, prueba del editor) | al fusionarse reel-camara |
+| 4 | `reel-maestro` punto 5: juez de calidad distinto del productor, iterar hasta ≥ 9 en todo | al terminar el 3 |
+| 5 | `qa-catalogo-3` rápido + README «Reels» + informe docs/diagnosticos/2026-10-19-noche.md | cola vacía |
+
+Presupuesto: línea semanal 18-10 21:00 (0 %) → 19-10 13:00 (60 %); ventana de 5 h ≥ 95 % = no se lanza nada.
+Máximo 3 agentes. `fase2-quick-videos` NO se lanza esta noche (decisión del usuario: tras revisar Electric Eye).
+
+### Reparto de la noche por ventanas de 5 h (usuario vuelve 19-10 07:00 Bogotá = 12:00 UTC)
+| Ventana UTC | Uso | Trabajo |
+|---|---|---|
+| 00:50–02:00 | 87 % → máx. 95 % | solo los 2 agentes en marcha (reel-camara, pendientes-3d-2); nada nuevo |
+| 02:00–07:00 | ventana nueva | fusionar reel-camara y pendientes-3d-2; lanzar reel-maestro 4 (+ 2.º agente: los 3 reels en paralelo si da la línea); ritmo ≤ 18 %/h |
+| 07:00–10:30 | ventana nueva | reel-maestro 5 (juez ≥ 9) e iteraciones; correcciones que salgan |
+| 10:30 | tarea programada | cierre: fusionar todo, qa-catalogo-3 (sonnet), README «Reels», CHANGELOG |
+| 11:30 | tarea programada | informe docs/diagnosticos/2026-10-19-noche.md + envío al usuario |
+Regla dentro de cada ventana: no superar la línea lineal hasta el 95 % al final de la ventana; si se va por encima, no se lanza nada nuevo.

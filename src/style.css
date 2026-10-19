@@ -216,6 +216,9 @@ details.plegable[open] > summary::before { content: '▾ '; }
   font-size: 12px; font-variant-numeric: tabular-nums; padding: 6px 10px; }
 .chat-msg.estado.render { border-style: solid; color: var(--texto); background: var(--panel2); }
 .version { font-size: 10.5px; color: var(--tenue); margin-left: 8px; font-variant-numeric: tabular-nums; }
+.fluidez { font-size: 10.5px; font-weight: 600; color: var(--tenue); padding: 1px 8px; margin-left: 8px; border: 1px solid var(--borde);
+  border-radius: 99px; background: transparent; cursor: pointer; font-variant-numeric: tabular-nums; }
+.fluidez.lento { color: #A8551E; border-color: #E2B48F; background: #FBF1E8; }
 
 /* ── Render en segundo plano (barra superior) ───────────────────────────────── */
 .render-estado {
