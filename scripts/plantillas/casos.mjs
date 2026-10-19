@@ -398,9 +398,8 @@ export const CASOS = [
         // Traza aproximada de la falla de Anatolia Oriental (tramo roto el 6-2-2023, ≈ 350 km según el USGS): ilustrativa.
         {tipo: 'ruta', puntos: [[36.15, 36.25], [36.6, 36.9], [37.0, 37.2], [37.7, 37.8], [38.6, 38.3]], color: '#D0402F', discontinua: true,
           flecha: false, trazo: 2, nombre: 'Falla de Anatolia Oriental', desde: 23.55, hasta: 30},
-        {tipo: 'titulo', texto: 'Dos sismos en nueve horas', desde: 23.8, hasta: 27, lectura: 'subtitulo'},
         {tipo: 'pin', en: EPI, texto: 'PAZARCIK', color: '#D0402F', desde: 27.05, hasta: 30},
-        {tipo: 'titulo', texto: 'Una falla, dos países', desde: 27.2, hasta: 30, lectura: 'cta'},
+        {tipo: 'titulo', texto: 'Dos sismos en nueve horas', desde: 27.2, hasta: 30, lectura: 'cta'},
       ]});
     },
   },
