@@ -1,0 +1,361 @@
+{
+ "version": 1,
+ "id": "20261019211734-tcbk",
+ "creado": "2026-10-19T21:17:34.680Z",
+ "nombre": "El gas ruso",
+ "ancho": 1920,
+ "alto": 1080,
+ "fps": 30,
+ "duracion": 20,
+ "estilo": "atlas",
+ "opciones": {
+  "relieve": true,
+  "terreno3d": false,
+  "exageracion": 1.4,
+  "globo": false,
+  "etiquetasPaises": true,
+  "soloHistoria": true,
+  "modelos3d": true,
+  "ciudades": true,
+  "rios": false,
+  "provincias": false,
+  "mares": true,
+  "colorearPaises": false,
+  "grano": 0,
+  "vineta": 0.45,
+  "desenfoque": 0.6,
+  "etalonaje": 0,
+  "idioma": "es"
+ },
+ "fuente": "Gasoductos: Global Energy Monitor; cuota: Consejo de la UE · Oleoductos y gasoductos: Global Energy Monitor, CC BY 4.0",
+ "esquema": 2,
+ "camara": [
+  {
+   "id": "6dda9176",
+   "t": 0,
+   "centro": [
+    22.5,
+    52.10472
+   ],
+   "zoom": 3.433,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_general"
+  },
+  {
+   "id": "f289d2e2",
+   "t": 4.99,
+   "centro": [
+    22.5,
+    52.10472
+   ],
+   "zoom": 3.658,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "741f30fe",
+   "t": 5,
+   "centro": [
+    20.5,
+    57.4609
+   ],
+   "zoom": 4.562,
+   "rumbo": -15,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "detalle",
+   "corte": true
+  },
+  {
+   "id": "89a00d6d",
+   "t": 9.99,
+   "centro": [
+    20.5,
+    57.4609
+   ],
+   "zoom": 4.787,
+   "rumbo": -15,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "6204d89b",
+   "t": 10,
+   "centro": [
+    33,
+    43.27516
+   ],
+   "zoom": 5.24,
+   "rumbo": 20,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "detalle",
+   "corte": true
+  },
+  {
+   "id": "b0dc73fa",
+   "t": 14.99,
+   "centro": [
+    33,
+    43.27516
+   ],
+   "zoom": 5.465,
+   "rumbo": 20,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "3a9d038a",
+   "t": 15,
+   "centro": [
+    22.5,
+    52.10472
+   ],
+   "zoom": 3.433,
+   "rumbo": -10,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_general",
+   "corte": true
+  },
+  {
+   "id": "521fd56d",
+   "t": 20,
+   "centro": [
+    22.5,
+    52.10472
+   ],
+   "zoom": 3.658,
+   "rumbo": -10,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false
+  }
+ ],
+ "elementos": [
+  {
+   "id": "571b6934",
+   "desde": 0.2,
+   "hasta": 5,
+   "oculto": false,
+   "tipo": "titulo",
+   "nombre": "Título",
+   "texto": "El gas ruso",
+   "subtitulo": "Los tubos hacia Europa",
+   "posicion": "arriba",
+   "fundido": 0.4
+  },
+  {
+   "id": "37ee37dd",
+   "desde": 0.3,
+   "hasta": 20,
+   "oculto": false,
+   "tipo": "capa",
+   "nombre": "Gasoductos",
+   "capa": "gasoductos",
+   "color": "#C77C2E",
+   "opacidad": 1,
+   "filtro": {
+    "caja": [
+     -10,
+     35,
+     45,
+     65
+    ]
+   },
+   "estilo": {
+    "fluir": true
+   },
+   "revela": 2,
+   "direccion": 90,
+   "credito": "Oleoductos y gasoductos: Global Energy Monitor, CC BY 4.0",
+   "fundido": 0.6
+  },
+  {
+   "id": "79f5bc13",
+   "desde": 0.3,
+   "hasta": 5,
+   "oculto": false,
+   "bando": "Productor: Rusia",
+   "tipo": "pais",
+   "nombre": "Rusia",
+   "iso": "RUS",
+   "color": "#E29D64",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6
+  },
+  {
+   "id": "12096da8",
+   "desde": 5,
+   "hasta": 10,
+   "oculto": false,
+   "bando": "Consumidores",
+   "tipo": "pais",
+   "nombre": "Alemania",
+   "iso": "DEU",
+   "color": "#679759",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6
+  },
+  {
+   "id": "b3b18d65",
+   "desde": 10,
+   "hasta": 15,
+   "oculto": false,
+   "bando": "Consumidores",
+   "tipo": "pais",
+   "nombre": "Turquía",
+   "iso": "TUR",
+   "color": "#679759",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6
+  },
+  {
+   "id": "6a44ae34",
+   "desde": 0.6,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "leyenda",
+   "nombre": "Leyenda",
+   "fundido": 0.5
+  },
+  {
+   "id": "a5ca1529",
+   "desde": 5,
+   "hasta": 9.5,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Nord Stream 2",
+   "en": [
+    19.5,
+    56.2
+   ],
+   "texto": "Nord Stream 2: ≈ 1560 km",
+   "tamano": 18,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4,
+   "lectura": "cartela"
+  },
+  {
+   "id": "142282bc",
+   "desde": 6,
+   "hasta": 9.8,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Lubmin",
+   "en": [
+    13.65,
+    54.14
+   ],
+   "texto": "LUBMIN, ALEMANIA",
+   "color": "#DD2736",
+   "estilo": "pulso",
+   "etiqueta": "papel",
+   "fundido": 0.3
+  },
+  {
+   "id": "d97f8d77",
+   "desde": 10,
+   "hasta": 14,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Kıyıköy",
+   "en": [
+    28.1,
+    41.63
+   ],
+   "texto": "KIYIKÖY, TURQUÍA",
+   "color": "#DD2736",
+   "estilo": "pulso",
+   "etiqueta": "papel",
+   "fundido": 0.3
+  },
+  {
+   "id": "78b50411",
+   "desde": 10.2,
+   "hasta": 14.5,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "TurkStream",
+   "en": [
+    31.5,
+    43.3
+   ],
+   "texto": "TurkStream: ≈ 1110 km",
+   "tamano": 18,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4,
+   "lectura": "cartela"
+  },
+  {
+   "id": "f422b133",
+   "desde": 15.2,
+   "hasta": 20,
+   "oculto": false,
+   "tipo": "grafico",
+   "nombre": "Dependencia",
+   "titulo": "Gas ruso en la UE",
+   "unidad": "%",
+   "barras": [
+    {
+     "etiqueta": "2021",
+     "valor": 40
+    },
+    {
+     "etiqueta": "2023",
+     "valor": 8
+    }
+   ],
+   "posicion": "derecha",
+   "crece": 1.5,
+   "conclusion": "Del 40 % al 8 % en dos años",
+   "sufijo": " %",
+   "fuente": "Consejo de la UE",
+   "fundido": 0.5
+  }
+ ],
+ "narracion": [
+  {
+   "desde": 0,
+   "hasta": 5,
+   "texto": "Rusia, el productor, y los gasoductos hacia Europa."
+  },
+  {
+   "desde": 5,
+   "hasta": 10,
+   "texto": "Nord Stream 2 cruza el Báltico hasta Lubmin, en Alemania, uno de los consumidores."
+  },
+  {
+   "desde": 10,
+   "hasta": 15,
+   "texto": "TurkStream cruza el mar Negro hasta Kıyıköy, en Turquía, otro de los consumidores."
+  },
+  {
+   "desde": 15,
+   "hasta": 20,
+   "texto": "La dependencia de la UE del gas ruso por gasoducto: del 40 % al 8 %."
+  }
+ ]
+}

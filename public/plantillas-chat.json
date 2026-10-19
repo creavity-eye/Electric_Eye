@@ -199,7 +199,7 @@
       "crisis humanitaria en O",
       "adónde huyen los de O"
     ],
-    "ejemplo": "Pieza de 23 s en 16:9 (y su versión 9:16): el éxodo venezolano (R4V, 2024). Flechas proporcionales de Venezuela a Colombia (≈ 2,8 M), Perú (≈ 1,5 M), Ecuador (≈ 0,4 M), Brasil (≈ 0,6 M) y Chile (≈ 0,5 M), el paso de Cúcuta marcado y cierre con más de 7,7 millones. Título: EL ÉXODO VENEZOLANO. Revísalo y expórtalo.",
+    "ejemplo": "Pieza de 19,5 s en 16:9 (y su versión 9:16): el éxodo venezolano (R4V, 2024). Flechas proporcionales de Venezuela a Colombia (≈ 2,8 M), Perú (≈ 1,5 M), Ecuador (≈ 0,4 M), Brasil (≈ 0,6 M) y Chile (≈ 0,5 M), el paso de Cúcuta marcado y cierre con más de 7,7 millones. Título: EL ÉXODO VENEZOLANO. Revísalo y expórtalo.",
     "campos": {
       "O": "país o región de origen",
       "destinos": "países de acogida con su cifra de una fuente OFICIAL (ACNUR, R4V, OIM, OCHA), con «≈» y año",
@@ -215,10 +215,10 @@
     ],
     "formatos": {
       "16:9": "planos de 4,5 s; cada cifra de destino sobre la capital de acogida, entra con su flecha.",
-      "9:16": "planos de 3,5 s, dos destinos por plano como mucho (sus cifras escalonadas 0,4 s); cierre de 4 s."
+      "9:16": "Montar la versión 16:9 y pasarla con cambiar_formato('9:16'): reencuadra cada plano con su foco (las flechas largas desde el origen y las cifras quedan en la franja del mapa, y = 760) y parte los planos largos; luego revisar_proyecto."
     },
     "receta": [
-      "Flechas: ruta recta por puntos de paso reales (no sobre el mar si es a pie), grosor proporcional a la cifra (3 + 5 × millones), color aliado y bando «Personas desplazadas»; la del origen en adversario solo en sus planos.",
+      "Flechas: ruta recta por puntos de paso reales (no sobre el mar si es a pie), grosor proporcional a la cifra (3 + 5 × millones), color aliado y bando «Personas desplazadas»; solo vive en su tramo, salvo las dos mayores, que siguen hasta el cierre (nunca más de 5 piezas a la vez); el origen en adversario solo en sus planos.",
       "Cifras SOLO de fuente oficial, redondeadas con «≈» y su fuente y año en la línea de fuentes; sin cifra oficial, sin número.",
       "Zona discontinua en el paso o campamento documentado, solo en su plano.",
       "Sin muertos, culpables ni causas que no estén en la fuente; recortar_vidas con la narración de cada tramo antes de revisar_proyecto."

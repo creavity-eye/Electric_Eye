@@ -1,0 +1,487 @@
+{
+ "version": 1,
+ "id": "20261019211511-jvt3",
+ "creado": "2026-10-19T21:15:11.335Z",
+ "nombre": "El ranking",
+ "ancho": 1920,
+ "alto": 1080,
+ "fps": 30,
+ "duracion": 29.5,
+ "estilo": "atlas",
+ "opciones": {
+  "relieve": true,
+  "terreno3d": false,
+  "exageracion": 1.4,
+  "globo": false,
+  "etiquetasPaises": true,
+  "soloHistoria": true,
+  "modelos3d": true,
+  "ciudades": true,
+  "rios": false,
+  "provincias": false,
+  "mares": true,
+  "colorearPaises": false,
+  "grano": 0,
+  "vineta": 0.45,
+  "desenfoque": 0.6,
+  "etalonaje": 0,
+  "idioma": "es"
+ },
+ "fuente": "SIPRI Military Expenditure Database, 2025 (datos de 2024)",
+ "esquema": 2,
+ "camara": [
+  {
+   "id": "b2484fd4",
+   "t": 0,
+   "centro": [
+    45.3,
+    41.64492
+   ],
+   "zoom": 2.567,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_general"
+  },
+  {
+   "id": "8a4dc9d2",
+   "t": 4.49,
+   "centro": [
+    45.3,
+    41.64492
+   ],
+   "zoom": 2.77,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "4079c7c8",
+   "t": 4.5,
+   "centro": [
+    77.21,
+    28.68634
+   ],
+   "zoom": 4.977,
+   "rumbo": -20,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "detalle",
+   "corte": true
+  },
+  {
+   "id": "185b5528",
+   "t": 8.49,
+   "centro": [
+    77.21,
+    28.68634
+   ],
+   "zoom": 5.157,
+   "rumbo": -20,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "9b1ab94c",
+   "t": 8.5,
+   "centro": [
+    11.86935,
+    53.03913
+   ],
+   "zoom": 4.977,
+   "rumbo": 20,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_medio",
+   "corte": true
+  },
+  {
+   "id": "3cdff400",
+   "t": 12.49,
+   "centro": [
+    14.923,
+    52.36566
+   ],
+   "zoom": 4.977,
+   "rumbo": 20,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "b5ad40ff",
+   "t": 12.5,
+   "centro": [
+    37.62,
+    55.95603
+   ],
+   "zoom": 4.977,
+   "rumbo": -20,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "detalle",
+   "corte": true
+  },
+  {
+   "id": "5ebcc7bd",
+   "t": 16.49,
+   "centro": [
+    37.62,
+    55.95603
+   ],
+   "zoom": 5.157,
+   "rumbo": -20,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "c0a97aa1",
+   "t": 16.5,
+   "centro": [
+    114.86935,
+    40.44241
+   ],
+   "zoom": 4.977,
+   "rumbo": 20,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_medio",
+   "corte": true
+  },
+  {
+   "id": "cdd0fd31",
+   "t": 20.49,
+   "centro": [
+    117.923,
+    39.59123
+   ],
+   "zoom": 4.977,
+   "rumbo": 20,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "293480c8",
+   "t": 20.5,
+   "centro": [
+    -77.04,
+    39.01298
+   ],
+   "zoom": 4.977,
+   "rumbo": -20,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "detalle",
+   "corte": true
+  },
+  {
+   "id": "cfa71fbb",
+   "t": 24.49,
+   "centro": [
+    -77.04,
+    39.01298
+   ],
+   "zoom": 5.157,
+   "rumbo": -20,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "a705111a",
+   "t": 24.5,
+   "centro": [
+    -53.5,
+    42.02309
+   ],
+   "zoom": 3.008,
+   "rumbo": -45,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_general",
+   "corte": true
+  },
+  {
+   "id": "20413645",
+   "t": 29.5,
+   "centro": [
+    -53.5,
+    42.02309
+   ],
+   "zoom": 3.233,
+   "rumbo": -45,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false
+  }
+ ],
+ "elementos": [
+  {
+   "id": "27b9ed5c",
+   "desde": 0.2,
+   "hasta": 4.5,
+   "oculto": false,
+   "tipo": "titulo",
+   "nombre": "Título",
+   "texto": "¿Quién gasta más en armas?",
+   "subtitulo": "Gasto militar 2024",
+   "posicion": "arriba",
+   "fundido": 0.2
+  },
+  {
+   "id": "17759e64",
+   "desde": 4.5,
+   "hasta": 8.5,
+   "oculto": false,
+   "bando": "India",
+   "tipo": "pais",
+   "nombre": "India",
+   "iso": "IND",
+   "color": "#DD2736",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6
+  },
+  {
+   "id": "2607a2b8",
+   "desde": 4.5,
+   "hasta": 8.5,
+   "oculto": false,
+   "bando": "India",
+   "tipo": "columna",
+   "nombre": "Columna India",
+   "en": [
+    77.21,
+    28.61
+   ],
+   "alturaKm": 157,
+   "radioKm": 90,
+   "color": "#DD2736",
+   "forma": "hexagono",
+   "texto": "5.º India",
+   "valor": 86.1,
+   "unidad": "mil M$",
+   "crece": 1.2,
+   "fundido": 0.2
+  },
+  {
+   "id": "bad1994a",
+   "desde": 8.5,
+   "hasta": 12.5,
+   "oculto": false,
+   "bando": "Alemania",
+   "tipo": "pais",
+   "nombre": "Alemania",
+   "iso": "DEU",
+   "color": "#DD2736",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6
+  },
+  {
+   "id": "c1e7f0db",
+   "desde": 8.5,
+   "hasta": 12.5,
+   "oculto": false,
+   "bando": "Alemania",
+   "tipo": "columna",
+   "nombre": "Columna Alemania",
+   "en": [
+    13.4,
+    52.52
+   ],
+   "alturaKm": 160,
+   "radioKm": 90,
+   "color": "#DD2736",
+   "forma": "hexagono",
+   "texto": "4.º Alemania",
+   "valor": 88.5,
+   "unidad": "mil M$",
+   "crece": 1.2,
+   "fundido": 0.2
+  },
+  {
+   "id": "e992db90",
+   "desde": 12.5,
+   "hasta": 16.5,
+   "oculto": false,
+   "bando": "Rusia",
+   "tipo": "pais",
+   "nombre": "Rusia",
+   "iso": "RUS",
+   "color": "#DD2736",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6
+  },
+  {
+   "id": "4996d999",
+   "desde": 12.5,
+   "hasta": 16.5,
+   "oculto": false,
+   "bando": "Rusia",
+   "tipo": "columna",
+   "nombre": "Columna Rusia",
+   "en": [
+    37.62,
+    55.75
+   ],
+   "alturaKm": 214,
+   "radioKm": 90,
+   "color": "#DD2736",
+   "forma": "hexagono",
+   "texto": "3.º Rusia",
+   "valor": 149,
+   "unidad": "mil M$",
+   "crece": 1.2,
+   "fundido": 0.2
+  },
+  {
+   "id": "837f600c",
+   "desde": 16.5,
+   "hasta": 20.5,
+   "oculto": false,
+   "bando": "China",
+   "tipo": "pais",
+   "nombre": "China",
+   "iso": "CHN",
+   "color": "#DD2736",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6
+  },
+  {
+   "id": "cea06cbc",
+   "desde": 16.5,
+   "hasta": 20.5,
+   "oculto": false,
+   "bando": "China",
+   "tipo": "columna",
+   "nombre": "Columna China",
+   "en": [
+    116.4,
+    39.9
+   ],
+   "alturaKm": 363,
+   "radioKm": 90,
+   "color": "#DD2736",
+   "forma": "hexagono",
+   "texto": "2.º China",
+   "valor": 314,
+   "unidad": "mil M$",
+   "crece": 1.2,
+   "fundido": 0.2
+  },
+  {
+   "id": "23b88fa7",
+   "desde": 20.5,
+   "hasta": 29.5,
+   "oculto": false,
+   "bando": "Estados Unidos",
+   "tipo": "pais",
+   "nombre": "Estados Unidos",
+   "iso": "USA",
+   "color": "#679759",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6
+  },
+  {
+   "id": "8821c910",
+   "desde": 20.5,
+   "hasta": 24.5,
+   "oculto": false,
+   "bando": "Estados Unidos",
+   "tipo": "columna",
+   "nombre": "Columna Estados Unidos",
+   "en": [
+    -77.04,
+    38.9
+   ],
+   "alturaKm": 977,
+   "radioKm": 90,
+   "color": "#679759",
+   "forma": "hexagono",
+   "texto": "1.º EE.UU.",
+   "valor": 997,
+   "unidad": "mil M$",
+   "crece": 1.2,
+   "fundido": 0.2
+  },
+  {
+   "id": "a274fa7b",
+   "desde": 4.5,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "leyenda",
+   "nombre": "Leyenda",
+   "fundido": 0.5
+  },
+  {
+   "id": "e60710f0",
+   "desde": 24.6,
+   "hasta": 29.5,
+   "oculto": false,
+   "tipo": "titulo",
+   "nombre": "Título",
+   "texto": "EE.UU.: ≈ 37 % del total",
+   "subtitulo": "SIPRI, 2024",
+   "posicion": "arriba",
+   "fundido": 0.4,
+   "lectura": "cta"
+  }
+ ],
+ "narracion": [
+  {
+   "desde": 0,
+   "hasta": 4.5,
+   "texto": "Gasto militar de 2024: del quinto al primero."
+  },
+  {
+   "desde": 4.5,
+   "hasta": 8.5,
+   "texto": "5.º India: 86.1 mil millones."
+  },
+  {
+   "desde": 8.5,
+   "hasta": 12.5,
+   "texto": "4.º Alemania: 88.5 mil millones."
+  },
+  {
+   "desde": 12.5,
+   "hasta": 16.5,
+   "texto": "3.º Rusia: 149 mil millones."
+  },
+  {
+   "desde": 16.5,
+   "hasta": 20.5,
+   "texto": "2.º China: 314 mil millones."
+  },
+  {
+   "desde": 20.5,
+   "hasta": 24.5,
+   "texto": "1.º Estados Unidos: 997 mil millones."
+  },
+  {
+   "desde": 24.5,
+   "hasta": 29.5,
+   "texto": "Estados Unidos, el primero: 37 % del gasto mundial."
+  }
+ ]
+}

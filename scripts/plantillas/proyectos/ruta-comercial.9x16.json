@@ -1,0 +1,602 @@
+{
+ "version": 1,
+ "id": "20261019210203-h67b",
+ "creado": "2026-10-19T21:02:03.802Z",
+ "nombre": "El cuello de botella",
+ "ancho": 1080,
+ "alto": 1920,
+ "fps": 30,
+ "duracion": 25,
+ "estilo": "atlas",
+ "opciones": {
+  "relieve": true,
+  "terreno3d": false,
+  "exageracion": 1.4,
+  "globo": false,
+  "etiquetasPaises": true,
+  "soloHistoria": true,
+  "modelos3d": true,
+  "ciudades": true,
+  "rios": false,
+  "provincias": false,
+  "mares": true,
+  "colorearPaises": false,
+  "grano": 0,
+  "vineta": 0.45,
+  "desenfoque": 0.6,
+  "etalonaje": 0,
+  "idioma": "es"
+ },
+ "fuente": "Ancho del estrecho: EIA; distancias medidas sobre el mapa · Shipping lanes: Paul Benden, CC BY 4.0",
+ "esquema": 2,
+ "camara": [
+  {
+   "id": "07b15b62",
+   "t": 0,
+   "centro": [
+    38.75,
+    22.21384
+   ],
+   "zoom": 3.142,
+   "rumbo": 0,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_general"
+  },
+  {
+   "id": "c91d6543",
+   "t": 3.49,
+   "centro": [
+    38.75,
+    22.21384
+   ],
+   "zoom": 3.253,
+   "rumbo": 0,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "a2c24130",
+   "t": 3.5,
+   "centro": [
+    42,
+    16.49448
+   ],
+   "zoom": 3.575,
+   "rumbo": 25,
+   "inclinacion": 0,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "cenital",
+   "corte": true
+  },
+  {
+   "id": "7fef6c5c",
+   "t": 6.49,
+   "centro": [
+    42,
+    16.49448
+   ],
+   "zoom": 3.837,
+   "rumbo": 25,
+   "inclinacion": 0,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "4081844f",
+   "t": 6.5,
+   "centro": [
+    43.35,
+    12.65083
+   ],
+   "zoom": 7.013,
+   "rumbo": 0,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "detalle",
+   "corte": true
+  },
+  {
+   "id": "2797ec09",
+   "t": 9.99,
+   "centro": [
+    43.35,
+    12.65083
+   ],
+   "zoom": 7.427,
+   "rumbo": 0,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "bf41ffc0",
+   "t": 10,
+   "centro": [
+    16.4,
+    1
+   ],
+   "zoom": 1.6,
+   "rumbo": 25,
+   "inclinacion": 0,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "cenital",
+   "corte": true
+  },
+  {
+   "id": "1743a9f4",
+   "t": 13.49,
+   "centro": [
+    16.4,
+    1
+   ],
+   "zoom": 1.862,
+   "rumbo": 25,
+   "inclinacion": 0,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "06008ccc",
+   "t": 13.5,
+   "centro": [
+    18.74958,
+    34.20854
+   ],
+   "zoom": 4.276,
+   "rumbo": 0,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_medio",
+   "corte": true
+  },
+  {
+   "id": "4f041828",
+   "t": 16.99,
+   "centro": [
+    21.24327,
+    34.20854
+   ],
+   "zoom": 4.276,
+   "rumbo": 0,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "25dd4410",
+   "t": 17,
+   "centro": [
+    17.10484,
+    -34.91376
+   ],
+   "zoom": 4.276,
+   "rumbo": 25,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_medio",
+   "corte": true
+  },
+  {
+   "id": "1f5884e8",
+   "t": 20.99,
+   "centro": [
+    19.68868,
+    -35.8958
+   ],
+   "zoom": 4.276,
+   "rumbo": 25,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "9cf0c110",
+   "t": 21,
+   "centro": [
+    16.4,
+    4
+   ],
+   "zoom": 1.6,
+   "rumbo": 12,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_general",
+   "corte": true
+  },
+  {
+   "id": "a7770787",
+   "t": 25,
+   "centro": [
+    16.4,
+    4
+   ],
+   "zoom": 1.711,
+   "rumbo": 12,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false
+  }
+ ],
+ "elementos": [
+  {
+   "id": "5e3c1abd",
+   "desde": 0.2,
+   "hasta": 4.6,
+   "oculto": false,
+   "tipo": "titulo",
+   "nombre": "Título",
+   "texto": "El cuello de botella",
+   "subtitulo": "Bab el-Mandeb",
+   "posicion": "arriba",
+   "fundido": 0.4,
+   "cruza": true
+  },
+  {
+   "id": "0b683f26",
+   "desde": 0.3,
+   "hasta": 10,
+   "oculto": false,
+   "tipo": "capa",
+   "nombre": "Rutas marítimas",
+   "capa": "rutas-maritimas",
+   "color": "",
+   "opacidad": 1,
+   "filtro": {
+    "caja": [
+     32,
+     11,
+     45,
+     30
+    ]
+   },
+   "estilo": {
+    "animacion": "particulas"
+   },
+   "revela": 2,
+   "direccion": 90,
+   "credito": "Shipping lanes: Paul Benden, CC BY 4.0",
+   "fundido": 0.6
+  },
+  {
+   "id": "b5322687",
+   "desde": 3.5,
+   "hasta": 10,
+   "oculto": false,
+   "tipo": "trafico",
+   "nombre": "Tráfico por el estrecho",
+   "puntos": [
+    [
+     38.4,
+     20.6
+    ],
+    [
+     41.2,
+     15.5
+    ],
+    [
+     42,
+     15
+    ],
+    [
+     42.5,
+     14.2
+    ],
+    [
+     42.65,
+     13.5
+    ],
+    [
+     43.1,
+     13
+    ],
+    [
+     43.45,
+     12.7
+    ],
+    [
+     43.7,
+     12.5
+    ],
+    [
+     45.6,
+     12.3
+    ]
+   ],
+   "barcos": 14,
+   "vuelta": 24,
+   "sentido": "ambos",
+   "color": "#2E6F8E",
+   "anchoKm": 10,
+   "tamano": 0.85,
+   "carril": true,
+   "fundido": 0.8,
+   "modelo": "portacontenedores"
+  },
+  {
+   "id": "5bfb3c5b",
+   "desde": 6.55,
+   "hasta": 9.55,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Ancho de Bab el-Mandeb",
+   "en": [
+    43.35,
+    12.65
+   ],
+   "texto": "29 km de ancho",
+   "tamano": 18,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.2,
+   "lectura": "cartela"
+  },
+  {
+   "id": "5a7fb76b",
+   "desde": 10,
+   "hasta": 25,
+   "oculto": false,
+   "bando": "Por Suez",
+   "tipo": "ruta",
+   "nombre": "Por Suez",
+   "puntos": [
+    [
+     45.2,
+     12.5
+    ],
+    [
+     43.7,
+     12.5
+    ],
+    [
+     43.45,
+     12.7
+    ],
+    [
+     43.1,
+     13
+    ],
+    [
+     42.65,
+     13.5
+    ],
+    [
+     42.5,
+     14.2
+    ],
+    [
+     42,
+     15
+    ],
+    [
+     41.2,
+     15.5
+    ],
+    [
+     38.4,
+     20.6
+    ],
+    [
+     35.2,
+     26.2
+    ],
+    [
+     33.6,
+     27.7
+    ],
+    [
+     32.56,
+     29.9
+    ],
+    [
+     32.32,
+     31.3
+    ],
+    [
+     28,
+     32.6
+    ],
+    [
+     20,
+     34.2
+    ],
+    [
+     11.6,
+     37.3
+    ],
+    [
+     5,
+     37.4
+    ],
+    [
+     -1.5,
+     36.4
+    ],
+    [
+     -5.8,
+     35.95
+    ]
+   ],
+   "color": "#2E6F8E",
+   "grosor": 5,
+   "discontinua": false,
+   "flecha": true,
+   "forma": "recta",
+   "trazo": 2.5,
+   "fundido": 0.2,
+   "estilo": "linea"
+  },
+  {
+   "id": "136eae38",
+   "desde": 10.3,
+   "hasta": 25,
+   "oculto": false,
+   "bando": "Desvío por el Cabo",
+   "tipo": "ruta",
+   "nombre": "Desvío por el Cabo",
+   "puntos": [
+    [
+     45.2,
+     12.5
+    ],
+    [
+     51.8,
+     12.2
+    ],
+    [
+     52.4,
+     2
+    ],
+    [
+     44.3,
+     -9.5
+    ],
+    [
+     41.2,
+     -20
+    ],
+    [
+     35.6,
+     -27.6
+    ],
+    [
+     27,
+     -35.2
+    ],
+    [
+     18.4,
+     -35.4
+    ],
+    [
+     11.5,
+     -26
+    ],
+    [
+     6,
+     -6
+    ],
+    [
+     -3,
+     2.5
+    ],
+    [
+     -18.5,
+     10
+    ],
+    [
+     -19.6,
+     21
+    ],
+    [
+     -14.5,
+     29.5
+    ],
+    [
+     -9.6,
+     35.4
+    ],
+    [
+     -5.8,
+     35.95
+    ]
+   ],
+   "color": "#C0392B",
+   "grosor": 5,
+   "discontinua": true,
+   "flecha": true,
+   "forma": "recta",
+   "trazo": 3,
+   "fundido": 0.2,
+   "estilo": "linea"
+  },
+  {
+   "id": "8589e8df",
+   "desde": 10,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "leyenda",
+   "nombre": "Leyenda",
+   "fundido": 0.5
+  },
+  {
+   "id": "802ba7d9",
+   "desde": 13.55,
+   "hasta": 16.55,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Distancia por Suez",
+   "en": [
+    20,
+    34.2
+   ],
+   "texto": "Por Suez: 6200 km",
+   "tamano": 18,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.2,
+   "lectura": "cartela"
+  },
+  {
+   "id": "031a9851",
+   "desde": 17.05,
+   "hasta": 20.75,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Distancia por el Cabo",
+   "en": [
+    18.4,
+    -35.4
+   ],
+   "texto": "Por el Cabo: 17 900 km",
+   "tamano": 18,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.2,
+   "lectura": "cartela"
+  },
+  {
+   "id": "2b8a5cf0",
+   "desde": 21.1,
+   "hasta": 25,
+   "oculto": false,
+   "tipo": "titulo",
+   "nombre": "Título",
+   "texto": "+11 700 km de desvío",
+   "subtitulo": "Adén–Gibraltar, medido",
+   "posicion": "arriba",
+   "fundido": 0.4,
+   "lectura": "cta"
+  }
+ ],
+ "narracion": [
+  {
+   "desde": 0,
+   "hasta": 6.5,
+   "texto": "Las rutas marítimas del mar Rojo pasan por Bab el-Mandeb."
+  },
+  {
+   "desde": 6.5,
+   "hasta": 10,
+   "texto": "El tráfico por el estrecho: 29 km de ancho."
+  },
+  {
+   "desde": 10,
+   "hasta": 25,
+   "texto": "Por Suez o el desvío por el Cabo: la distancia por Suez frente a la distancia por el Cabo."
+  }
+ ]
+}

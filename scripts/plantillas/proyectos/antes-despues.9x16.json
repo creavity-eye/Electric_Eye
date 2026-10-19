@@ -1,0 +1,419 @@
+{
+ "version": 1,
+ "id": "20261019211125-h8ic",
+ "creado": "2026-10-19T21:11:25.447Z",
+ "nombre": "Antes y después",
+ "ancho": 1080,
+ "alto": 1920,
+ "fps": 30,
+ "duracion": 21.5,
+ "estilo": "atlas",
+ "opciones": {
+  "relieve": true,
+  "terreno3d": false,
+  "exageracion": 1.4,
+  "globo": false,
+  "etiquetasPaises": true,
+  "soloHistoria": true,
+  "modelos3d": true,
+  "ciudades": true,
+  "rios": false,
+  "provincias": false,
+  "mares": true,
+  "colorearPaises": false,
+  "grano": 0,
+  "vineta": 0.45,
+  "desenfoque": 0.6,
+  "etalonaje": 0,
+  "idioma": "es"
+ },
+ "fuente": "Distancia medida sobre el mapa · Fronteras: historical-basemaps (GPL-3.0)",
+ "esquema": 2,
+ "camara": [
+  {
+   "id": "edc7ee5c",
+   "t": 0,
+   "centro": [
+    20.35,
+    51.9938
+   ],
+   "zoom": 3.218,
+   "rumbo": 0,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_general"
+  },
+  {
+   "id": "bd1d5ff6",
+   "t": 3.49,
+   "centro": [
+    20.35,
+    51.9938
+   ],
+   "zoom": 3.329,
+   "rumbo": 0,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "46536a18",
+   "t": 3.5,
+   "centro": [
+    24.05,
+    49.85582
+   ],
+   "zoom": 5.54,
+   "rumbo": 25,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "detalle",
+   "corte": true
+  },
+  {
+   "id": "ba723290",
+   "t": 6.99,
+   "centro": [
+    24.05,
+    49.85582
+   ],
+   "zoom": 5.954,
+   "rumbo": 25,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "c093928a",
+   "t": 7,
+   "centro": [
+    20.35,
+    51.9938
+   ],
+   "zoom": 3.218,
+   "rumbo": 0,
+   "inclinacion": 0,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "cenital",
+   "corte": true
+  },
+  {
+   "id": "e47a2f4a",
+   "t": 10.49,
+   "centro": [
+    20.35,
+    51.9938
+   ],
+   "zoom": 3.48,
+   "rumbo": 0,
+   "inclinacion": 0,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "0d5804af",
+   "t": 10.5,
+   "centro": [
+    17.05,
+    51.1053
+   ],
+   "zoom": 5.54,
+   "rumbo": 25,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "detalle",
+   "corte": true
+  },
+  {
+   "id": "9f05e9db",
+   "t": 13.99,
+   "centro": [
+    17.05,
+    51.1053
+   ],
+   "zoom": 5.954,
+   "rumbo": 25,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "1ccf7c3c",
+   "t": 14,
+   "centro": [
+    20.53,
+    50.47927
+   ],
+   "zoom": 4.054,
+   "rumbo": 0,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "zoom_out",
+   "corte": true
+  },
+  {
+   "id": "10554827",
+   "t": 17.49,
+   "centro": [
+    20.53,
+    50.47927
+   ],
+   "zoom": 3.208,
+   "rumbo": 0,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "ff209a9c",
+   "t": 17.5,
+   "centro": [
+    20.35,
+    51.9938
+   ],
+   "zoom": 3.218,
+   "rumbo": -20,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_general",
+   "corte": true
+  },
+  {
+   "id": "4bd86c8c",
+   "t": 21.5,
+   "centro": [
+    20.35,
+    51.9938
+   ],
+   "zoom": 3.329,
+   "rumbo": -20,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false
+  }
+ ],
+ "elementos": [
+  {
+   "id": "12364e57",
+   "desde": 0.2,
+   "hasta": 4.6,
+   "oculto": false,
+   "tipo": "titulo",
+   "nombre": "Título",
+   "texto": "Polonia se mueve",
+   "subtitulo": "De 1938 a 1945",
+   "posicion": "arriba",
+   "fundido": 0.4,
+   "cruza": true
+  },
+  {
+   "id": "0a6e3d3a",
+   "tipo": "epoca",
+   "nombre": "Época 1938",
+   "anio": 1938,
+   "desde": 0,
+   "hasta": 8.5,
+   "fundido": 1.5,
+   "oculto": false
+  },
+  {
+   "id": "11deaf7a",
+   "tipo": "pais",
+   "nombre": "Polonia",
+   "iso": "Polonia",
+   "epoca": 1938,
+   "color": "#679759",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "desde": 0,
+   "hasta": 8.5,
+   "fundido": 1.5,
+   "oculto": false,
+   "bando": "Polonia"
+  },
+  {
+   "id": "49ff5bd7",
+   "tipo": "pais",
+   "nombre": "Alemania",
+   "iso": "Alemania",
+   "epoca": 1938,
+   "color": "#E29D64",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "desde": 0,
+   "hasta": 8.5,
+   "fundido": 1.5,
+   "oculto": false,
+   "bando": "Alemania"
+  },
+  {
+   "id": "69f0309f",
+   "tipo": "fecha",
+   "nombre": "Fecha",
+   "texto": "",
+   "desde": 0,
+   "hasta": null,
+   "fundido": 0.4,
+   "oculto": false
+  },
+  {
+   "id": "8a707015",
+   "tipo": "leyenda",
+   "nombre": "Leyenda",
+   "desde": 0,
+   "hasta": null,
+   "fundido": 0.5,
+   "oculto": false
+  },
+  {
+   "id": "ce74ee5e",
+   "tipo": "epoca",
+   "nombre": "Época 1945",
+   "anio": 1945,
+   "desde": 7,
+   "hasta": null,
+   "fundido": 1.5,
+   "oculto": false
+  },
+  {
+   "id": "0aa030fa",
+   "tipo": "pais",
+   "nombre": "Polonia",
+   "iso": "Polonia",
+   "epoca": 1945,
+   "color": "#679759",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "desde": 7,
+   "hasta": null,
+   "fundido": 1.5,
+   "oculto": false,
+   "bando": "Polonia"
+  },
+  {
+   "id": "59e53a3e",
+   "desde": 3.5,
+   "hasta": 7,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Lwów",
+   "en": [
+    24.03,
+    49.84
+   ],
+   "texto": "LWÓW, POLACA EN 1938",
+   "color": "#DD2736",
+   "estilo": "pulso",
+   "etiqueta": "papel",
+   "fundido": 0.3
+  },
+  {
+   "id": "e9dc386f",
+   "desde": 10.5,
+   "hasta": 14,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Wrocław",
+   "en": [
+    17.03,
+    51.11
+   ],
+   "texto": "WROCŁAW, POLACA DESDE 1945",
+   "color": "#DD2736",
+   "estilo": "pulso",
+   "etiqueta": "papel",
+   "fundido": 0.3
+  },
+  {
+   "id": "39ee8e8b",
+   "desde": 14,
+   "hasta": 21.5,
+   "oculto": false,
+   "bando": "Polonia",
+   "tipo": "ruta",
+   "nombre": "Al oeste",
+   "puntos": [
+    [
+     24.03,
+     49.84
+    ],
+    [
+     17.03,
+     51.11
+    ]
+   ],
+   "color": "#679759",
+   "grosor": 6,
+   "discontinua": true,
+   "flecha": true,
+   "forma": "arco",
+   "trazo": 2.5,
+   "fundido": 0.2,
+   "estilo": "linea"
+  },
+  {
+   "id": "82dc1c30",
+   "desde": 17.55,
+   "hasta": 20.95,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Distancia Lwów–Wrocław",
+   "en": [
+    20.5,
+    50.25
+   ],
+   "texto": "≈ 510 km al oeste",
+   "tamano": 18,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4,
+   "lectura": "cartela"
+  },
+  {
+   "id": "4543e8fd",
+   "desde": 17.6,
+   "hasta": 21.5,
+   "oculto": false,
+   "tipo": "titulo",
+   "nombre": "Título",
+   "texto": "La frontera viajó al oeste",
+   "subtitulo": "Lwów → Wrocław",
+   "posicion": "arriba",
+   "fundido": 0.4,
+   "lectura": "cta"
+  }
+ ],
+ "narracion": [
+  {
+   "desde": 0,
+   "hasta": 3.5,
+   "texto": "Europa en 1938: Polonia y Alemania."
+  },
+  {
+   "desde": 3.5,
+   "hasta": 7,
+   "texto": "Lwów, en el este de Polonia."
+  },
+  {
+   "desde": 7,
+   "hasta": 14,
+   "texto": "En 1945 Polonia se desplaza al oeste: Wrocław pasa a Polonia."
+  },
+  {
+   "desde": 14,
+   "hasta": 21.5,
+   "texto": "De Lwów a Wrocław: Polonia, al oeste."
+  }
+ ]
+}

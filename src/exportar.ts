@@ -367,7 +367,9 @@ class Renderizador {
     // Una tesela que falla (red, CORS) dispara 'error' pero no impide renderizar: solo se registra.
     this.map.on('error', (e) => console.warn('[exportar]', e.error?.message ?? e));
     await new Promise<void>((ok, mal) => {
-      const t = setTimeout(() => mal(new Error('El mapa no terminó de cargar en 60 s. Revisa la conexión.')), 60000);
+      // Sin tarjeta gráfica (render por software) y con la máquina cargada, montar el estilo, el relieve y las capas
+      // pasa de 60 s: hojas de contactos de las plantillas fallando en serie (19-10). 180 s de margen.
+      const t = setTimeout(() => mal(new Error('El mapa no terminó de cargar en 180 s. Revisa la conexión.')), 180000);
       this.map.once('load', () => {
         clearTimeout(t);
         this.comprobarBufer();
