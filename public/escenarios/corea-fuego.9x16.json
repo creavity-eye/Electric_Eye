@@ -378,7 +378,7 @@
   {
    "id": "e0137",
    "desde": 1,
-   "hasta": null,
+   "hasta": 6,
    "oculto": false,
    "tipo": "capa",
    "nombre": "Rutas marítimas",
@@ -469,8 +469,8 @@
   },
   {
    "id": "e013d",
-   "desde": 4.6,
-   "hasta": 8.8,
+   "desde": 3.05,
+   "hasta": 7.65,
    "oculto": false,
    "tipo": "cifra",
    "nombre": "de Seúl a la frontera (medido)",
@@ -507,7 +507,8 @@
    "forma": "unidad",
    "rumbo": 200,
    "bandera": "PRK",
-   "pais": "PRK"
+   "pais": "PRK",
+   "bando": "Corea del Norte"
   },
   {
    "id": "e013f",
@@ -531,7 +532,8 @@
    "forma": "unidad",
    "rumbo": 200,
    "bandera": "PRK",
-   "pais": "PRK"
+   "pais": "PRK",
+   "bando": "Corea del Norte"
   },
   {
    "id": "e013g",
@@ -593,7 +595,8 @@
    "forma": "unidad",
    "rumbo": 20,
    "bandera": "KOR",
-   "pais": "KOR"
+   "pais": "KOR",
+   "bando": "Corea del Sur"
   },
   {
    "id": "e013j",
@@ -617,7 +620,8 @@
    "forma": "unidad",
    "rumbo": 20,
    "bandera": "KOR",
-   "pais": "KOR"
+   "pais": "KOR",
+   "bando": "Corea del Sur"
   },
   {
    "id": "e013k",
@@ -679,7 +683,8 @@
    "forma": "unidad",
    "rumbo": 0,
    "bandera": "KOR",
-   "pais": "KOR"
+   "pais": "KOR",
+   "bando": "Corea del Sur"
   },
   {
    "id": "e013n",
@@ -724,7 +729,8 @@
    "forma": "recta",
    "trazo": 2,
    "fundido": 0.2,
-   "estilo": "linea"
+   "estilo": "linea",
+   "bando": "Corea del Norte"
   },
   {
    "id": "e013p",
@@ -759,7 +765,8 @@
    "color": "#DD2736",
    "discontinua": false,
    "estilo": "objetivo",
-   "fundido": 0.5
+   "fundido": 0.5,
+   "bando": "Corea del Norte"
   },
   {
    "id": "e013r",
@@ -776,7 +783,8 @@
    "color": "#DD2736",
    "discontinua": false,
    "estilo": "objetivo",
-   "fundido": 0.5
+   "fundido": 0.5,
+   "bando": "Corea del Norte"
   },
   {
    "id": "e013s",
@@ -793,7 +801,8 @@
    "color": "#C8424F",
    "estilo": "punto",
    "etiqueta": "ninguna",
-   "fundido": 0.3
+   "fundido": 0.3,
+   "bando": "Corea del Norte"
   },
   {
    "id": "e013t",
@@ -810,7 +819,8 @@
    "color": "#4F7DBA",
    "estilo": "punto",
    "etiqueta": "ninguna",
-   "fundido": 0.3
+   "fundido": 0.3,
+   "bando": "Corea del Sur"
   },
   {
    "id": "e013u",
@@ -862,6 +872,38 @@
    "posicion": "abajo",
    "fundido": 0.4,
    "cruza": true
+  }
+ ],
+ "narracion": [
+  {
+   "desde": 0,
+   "hasta": 6,
+   "texto": "La península: Corea del Norte y Corea del Sur. Seúl está a unos cuarenta kilómetros de la frontera con el Norte."
+  },
+  {
+   "desde": 6,
+   "hasta": 11.5,
+   "texto": "El Norte: KN-23 y Hwasong-18. Al norte, misiles balísticos: el KN-23, de corto alcance, y el Hwasong-18, un intercontinental de combustible sólido."
+  },
+  {
+   "desde": 11.5,
+   "hasta": 17,
+   "texto": "El Sur: K2 y K9 en la frontera. Al sur, la respuesta en tierra: carros K2 Black Panther y obuses autopropulsados K9 Thunder."
+  },
+  {
+   "desde": 17,
+   "hasta": 22.5,
+   "texto": "Seúl: la defensa antiaérea KM-SAM. Y sobre Seúl, la defensa antiaérea KM-SAM Cheongung."
+  },
+  {
+   "desde": 22.5,
+   "hasta": 28.5,
+   "texto": "De Seúl a Pionyang: unos 190 km. De una capital a otra hay unos ciento noventa kilómetros: minutos para un misil balístico."
+  },
+  {
+   "desde": 28.5,
+   "hasta": 34.5,
+   "texto": "Cierre. Dos ejércitos, una línea y una capital a cuarenta kilómetros."
   }
  ]
 }

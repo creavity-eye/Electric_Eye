@@ -225,7 +225,7 @@
   {
    "id": "e00zb",
    "desde": 1,
-   "hasta": null,
+   "hasta": 6,
    "oculto": false,
    "tipo": "capa",
    "nombre": "Rutas marítimas",
@@ -255,7 +255,7 @@
   {
    "id": "e00zc",
    "desde": 0.4,
-   "hasta": 4.9,
+   "hasta": 5.3,
    "oculto": false,
    "tipo": "titulo",
    "nombre": "Título",
@@ -285,8 +285,8 @@
   },
   {
    "id": "e00zf",
-   "desde": 0.8,
-   "hasta": null,
+   "desde": 17,
+   "hasta": 22.5,
    "oculto": false,
    "tipo": "pais",
    "nombre": "Irán",
@@ -407,8 +407,8 @@
   },
   {
    "id": "e00zn",
-   "desde": 6.4,
-   "hasta": 36,
+   "desde": 28.5,
+   "hasta": 34,
    "oculto": false,
    "tipo": "trafico",
    "nombre": "Tráfico",
@@ -473,8 +473,8 @@
   },
   {
    "id": "e00zp",
-   "desde": 7.4,
-   "hasta": 12,
+   "desde": 6.05,
+   "hasta": 10.65,
    "oculto": false,
    "tipo": "cifra",
    "nombre": "del petróleo que consume el mundo (EIA, 2024)",
@@ -486,7 +486,7 @@
    "posicion": "derecha",
    "crece": 1.5,
    "color": "#DD2736",
-   "fundido": 0.4
+   "fundido": 0.2
   },
   {
    "id": "e00zq",
@@ -510,7 +510,8 @@
    "forma": "unidad",
    "rumbo": 300,
    "bandera": "IRN",
-   "pais": "IRN"
+   "pais": "IRN",
+   "bando": "Irán (CGRI)"
   },
   {
    "id": "e00zr",
@@ -572,7 +573,8 @@
    "forma": "unidad",
    "rumbo": 180,
    "bandera": "IRN",
-   "pais": "IRN"
+   "pais": "IRN",
+   "bando": "Irán (CGRI)"
   },
   {
    "id": "e00zu",
@@ -600,7 +602,8 @@
    "fundido": 0.2,
    "estilo": "linea",
    "movil": "shahed",
-   "tamanoMovil": 1.1
+   "tamanoMovil": 1.1,
+   "bando": "Irán (CGRI)"
   },
   {
    "id": "e00zv",
@@ -628,7 +631,8 @@
    "fundido": 0.2,
    "estilo": "linea",
    "movil": "shahed",
-   "tamanoMovil": 1.1
+   "tamanoMovil": 1.1,
+   "bando": "Irán (CGRI)"
   },
   {
    "id": "e00zw",
@@ -774,7 +778,7 @@
   {
    "id": "e0103",
    "desde": 36,
-   "hasta": 40.9,
+   "hasta": 41.3,
    "oculto": false,
    "tipo": "titulo",
    "nombre": "Título",
@@ -782,6 +786,43 @@
    "subtitulo": "Una quinta parte del petróleo del mundo",
    "posicion": "abajo",
    "fundido": 0.4
+  }
+ ],
+ "narracion": [
+  {
+   "desde": 0,
+   "hasta": 6,
+   "texto": "El Golfo Pérsico y el estrecho de Ormuz. Ormuz: la única salida marítima del golfo Pérsico."
+  },
+  {
+   "desde": 6,
+   "hasta": 11.5,
+   "texto": "El paso: ≈ 34 km (21 millas) en su punto más estrecho. En su punto más estrecho mide unos treinta y cuatro kilómetros, y por ahí pasa una quinta parte del petróleo del mundo."
+  },
+  {
+   "desde": 11.5,
+   "hasta": 17,
+   "texto": "El CGRI: el enjambre de lanchas rápidas. La Guardia Revolucionaria patrulla el paso con enjambres de lanchas rápidas, baratas y difíciles de seguir."
+  },
+  {
+   "desde": 17,
+   "hasta": 22.5,
+   "texto": "Shahed y Kheibar Shekan desde la costa iraní. Y desde la costa, drones Shahed y misiles balísticos Kheibar Shekan, con el alcance del golfo entero."
+  },
+  {
+   "desde": 22.5,
+   "hasta": 28.5,
+   "texto": "La respuesta: destructor Arleigh Burke y portaaviones Ford. Enfrente, la flota de Estados Unidos: destructores Arleigh Burke y, cuando se despliega, un portaaviones de la clase Ford."
+  },
+  {
+   "desde": 28.5,
+   "hasta": 34,
+   "texto": "Lo que se juega: el tráfico de petroleros. Cada petrolero que cruza depende de que este equilibrio de fuerzas se mantenga."
+  },
+  {
+   "desde": 34,
+   "hasta": 40,
+   "texto": "Cierre. Treinta y tres kilómetros de agua que sostienen buena parte de la energía del planeta."
   }
  ]
 }

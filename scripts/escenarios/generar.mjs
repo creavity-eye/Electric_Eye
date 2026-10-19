@@ -13,9 +13,13 @@ import {fileURLToPath} from 'node:url';
 import {BANDOS, CAMARA, avisosCamara, colorDe, hileraDeFichas, montarPlanos, planosDe, vistaAprox} from '../../servidor/direccion.mjs';
 import {avisoPais, exigirModelo} from '../../servidor/catalogo3d.mjs';
 import {ESCENARIOS} from './escenarios.mjs';
+import {asignarBandos} from '../../servidor/bandos-leyenda.mjs';
 import {reencuadrar} from '../../servidor/reencuadre.mjs';
 import {adaptarCamaraReel, avisosReel} from '../../servidor/planos-cine.mjs';
 import {duracionPropuesta, revisarPlanosTexto, textoDeLectura} from '../../servidor/lectura.mjs';
+import {normalizar, recortarVidas} from '../../servidor/vida-guion.mjs';
+import {ajustarLectura, sinFallosNuevos} from '../../servidor/legibilidad.mjs';
+const {revisarProyecto} = await import('../../servidor/mcp.mjs');
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const SALIDA = join(RAIZ, 'public', 'escenarios');
@@ -423,6 +427,14 @@ for (const esc of ESCENARIOS) {
       const n = unidades.filter((u) => u.desde <= s && (u.hasta == null || u.hasta > s)).length;
       if (n > 6) { avisos.push(`Más de 6 unidades 3D a la vez en ${s} s (${n}).`); break; }
     }
+    // Vida por guion (docs/APRENDIZAJES.md, regla 1): la narración de cada plano (lo que cuenta y su locución) va al
+    // proyecto, y cada país, ruta, zona, capa o pieza vive solo en los planos que la nombran (servidor/vida-guion.mjs).
+    // Solo se queda toda la pieza lo que el escenario declara protagonista (`protagonistas`: nombre → motivo).
+    p.narracion = planos.map((q, i) => ({desde: r2(q.desde), hasta: r2(q.desde + q.duracion),
+      texto: [esc.planos[i].cuenta, esc.planos[i].locucion].filter(Boolean).join(' ')})).filter((x) => x.texto);
+    const prot = new Set(Object.keys(esc.protagonistas ?? {}).map(normalizar));
+    for (const x of p.elementos) if ([x.iso, x.pais, x.nombre].some((k) => k && prot.has(normalizar(k)))) x.fijo = true;
+    p.elementos = recortarVidas(p).elementos;
     // 9:16: los planos cuyo foco (lo que el 16:9 enseña: pins, zonas, textos, rutas, nombres de los países resaltados) no
     // cabe en la zona útil del vertical se reencuadran (servidor/reencuadre.mjs, el mismo motor que cambiar_formato);
     // los que ya caben se quedan como están (con su rumbo y zoom de vertical). Encargo del 18-10.
@@ -442,6 +454,15 @@ for (const esc of ESCENARIOS) {
         elementos: p.elementos, estilo: p.estilo, opciones: p.opciones});
       p.camara = a.camara.map((k, i) => ({...k, id: `k${i}`}));
       m.notas.push(...a.notas);
+      // Vida por guion con los planos del reel (más cortos que los del 16:9): lo que ya no nombran se recorta y la cámara
+      // se vuelve a centrar en lo que estrena cada plano.
+      const v2 = recortarVidas(p);
+      if (v2.cambios.length) {
+        p.elementos = v2.elementos;
+        const a2 = adaptarCamaraReel(proyectos['16x9'], p.camara, {ancho, alto, lugarPais: (iso) => PUNTO_PAIS.get(iso), duracion,
+          elementos: p.elementos, estilo: p.estilo, opciones: p.opciones});
+        p.camara = a2.camara.map((k, i) => ({...k, id: `k${i}`}));
+      }
       // Rótulos y cortes: el pintor recorta la vida de un elemento al corte si acaba menos de 1 s después de él, y retrasa
       // su entrada al corte si entra menos de 1 s antes (src/geo.ts, vidaEnPlanos). Con los cortes del reel eso dejaba
       // rótulos con menos tiempo del que tardan en leerse (juez de calidad, 19-10: HIMARS en Frente de Ucrania 9:16 se veía
@@ -482,9 +503,12 @@ for (const esc of ESCENARIOS) {
     avisos.push(...avisosCam.map((a) => `Cámara: ${a}`));
     if (avisosCam.length) errores++;
     proyectos[formato] = p;
+    // Lectura real (regla 3): ningún texto se lee menos que su tiempo de lectura con los cortes y el cuadro de la cámara.
+    p.elementos = ajustarLectura(p, {aceptar: sinFallosNuevos(revisarProyecto, p)}).elementos;
     // Títulos y cartelas de la galería que siguen tras un corte (REELS-CINE §6.4.3): el título de apertura y la cifra de
     // la esquina siguen con la misma función en el plano siguiente; se marcan como cruce a propósito («cruza»).
     for (const x of revisarPlanosTexto(p)) if (x.problema === 'cruza') p.elementos.find((e) => e.id === x.elemento).cruza = true;
+    asignarBandos(p); // bando de cada ficha/pieza/diana de la leyenda (servidor/bandos-leyenda.mjs)
     if (!soloComprobar) writeFileSync(join(SALIDA, `${esc.id}.${formato}.json`), `${JSON.stringify(p, null, 1)}\n`);
 
     guion[vertical ? 'vertical' : 'horizontal'] = {
@@ -533,3 +557,5 @@ if (errores) {
   process.exit(1);
 }
 console.log(soloComprobar ? '\nTodo comprobado (no se ha escrito nada).' : `\nEscritos ${indice.length * 2} proyectos en public/escenarios/ y sus guiones.`);
+// El conector (servidor/mcp.mjs, que da revisarProyecto) deja abierta la entrada estándar: se sale a mano.
+process.exit(0);

@@ -70,8 +70,24 @@ registro de CaspianReport). Los valores de esta guía están medidos en 263 foto
   subtítulo no sigue más de 0,5 s en el plano siguiente salvo que siga con la misma función (`"cruza": true`); cada
   plano mete como mucho 3 palabras de pantalla por segundo (9 en 3 s); nada nuevo entra en los últimos 0,8 s de un plano
   salvo que el corte lo haga seguir lo que tarda en leerse. Los rótulos del mapa nombran un lugar y pueden seguir.
+- **Lectura real** (`revisar_proyecto` lo comprueba, servidor/legibilidad.mjs): el motor recorta la vida de un texto al
+  corte de cámara (si acaba ≤ 1 s después de un corte se apaga antes; si entra ≤ 1 s antes, espera al corte), un trozo
+  de < 0,5 s en un plano no se lee y un rótulo fuera del cuadro tampoco. Lo que queda tiene que llegar al mínimo de la
+  tabla. Si no, `recortar_vidas` lo alarga hasta el corte siguiente, adelanta su entrada al inicio del plano o lo pasa al
+  plano donde se ve (caso «T-90M» en frente-ucrania 9:16: ~1,7 s de 2,1).
+- **Vida por guion** (docs/APRENDIZAJES.md, regla 1; `revisar_proyecto` avisa con «Vida:», servidor/vida-guion.mjs):
+  cada país, rótulo, ruta, zona, ficha, pin o capa vive en los planos cuya narración lo nombra (títulos, cartelas,
+  rótulos de ese plano y la `narracion` del proyecto, [{desde, hasta, texto}] con la locución) + su tiempo de lectura, y
+  sale después. Aviso «elemento persistente sin motivo»: hasta = null o > 60 % del vídeo cruzando ≥ 3 planos seguidos que
+  no lo nombran (sin acentos ni mayúsculas: «Múrmansk» = «MURMANSK»; «Rusia» también vale «ruso», «rusa», «Kremlin»).
+  Solo dura toda la pieza lo que el guion declara protagonista: `"fijo": true` en el elemento (o `recortar_vidas
+  ({protagonistas})`), el país que nombra el título del gancho o un bloque de ≥ 3 países del mismo color (la convención
+  de la leyenda). `recortar_vidas` recorta (o parte en varios tramos) lo demás. Caso real: «Rusia» en gris los 60 s de
+  «La ruta que abre el hielo» cuando la narración solo hablaba de Rusia en un tramo.
 - **Reel narrativo de 90 s**: `plantilla_reel` (servidor/plantilla-reel.mjs) reparte gancho 0–3 s, contexto 3–18,
   desarrollo 18–58, giro 58–72, consecuencia 72–82 y cierre 82–90 en 27 planos de cine y pone los textos con su lectura.
+  Cada paso admite `locucion` (lo que dice la voz) y `trata` (lo que enseña sin rótulo): forman la `narracion` del
+  proyecto, y con aplicar: true lo que ya hubiera (países, rutas, capas) queda recortado a los pasos que lo nombran.
 
 - **Letra de la pieza según el tema**: `configurar_estilo({tipografia})` cambia la de los `texto` y las cartelas de
   papel (los países y las capitales del mapa siguen en la Times del atlas). `clasica` (Tinos, la Times del atlas):
@@ -517,3 +533,6 @@ Campos comunes: `desde` (s), `hasta` (s o null = hasta el final), `fundido` (s).
 - Líderes: quién manda se comprueba (`hoja_lideres`) y se confirma con el usuario; nunca de memoria. Los retratos con
   su licencia y su crédito; si el retrato no vale, la ficha no se pone.
 - Natural Earth dibuja una versión de las fronteras en disputa: si la frontera es el tema, avísalo en pantalla.
+
+## Reglas aprendidas (obligatorias)
+Cumple docs/APRENDIZAJES.md: nada fijo sin motivo; leyenda solo de lo visible; cada texto con su tiempo de lectura; cifras solo con fuente.

@@ -472,7 +472,7 @@
    "posicion": "centro",
    "crece": 1.5,
    "color": "#DD2736",
-   "fundido": 0.4,
+   "fundido": 0.2,
    "cruza": true
   },
   {
@@ -530,8 +530,8 @@
   },
   {
    "id": "e00yj",
-   "desde": 29,
-   "hasta": 30.6,
+   "desde": 28.55,
+   "hasta": 30.55,
    "oculto": false,
    "tipo": "texto",
    "nombre": "TAIWÁN",
@@ -550,7 +550,7 @@
   {
    "id": "e00yk",
    "desde": 1.7,
-   "hasta": null,
+   "hasta": 6,
    "oculto": false,
    "tipo": "pais",
    "nombre": "China",
@@ -584,7 +584,8 @@
    "forma": "unidad",
    "rumbo": 95,
    "bandera": "CHN",
-   "pais": "CHN"
+   "pais": "CHN",
+   "bando": "China: piezas del cerco (esquema)"
   },
   {
    "id": "e00ym",
@@ -608,7 +609,8 @@
    "forma": "unidad",
    "rumbo": 95,
    "bandera": "CHN",
-   "pais": "CHN"
+   "pais": "CHN",
+   "bando": "China: piezas del cerco (esquema)"
   },
   {
    "id": "e00yn",
@@ -644,7 +646,8 @@
    "color": "#9E1B32",
    "discontinua": false,
    "estilo": "area",
-   "fundido": 0.5
+   "fundido": 0.5,
+   "bando": "China: piezas del cerco (esquema)"
   },
   {
    "id": "e00yp",
@@ -661,7 +664,8 @@
    "color": "#9E1B32",
    "discontinua": false,
    "estilo": "area",
-   "fundido": 0.5
+   "fundido": 0.5,
+   "bando": "China: piezas del cerco (esquema)"
   },
   {
    "id": "e00yq",
@@ -678,7 +682,8 @@
    "color": "#9E1B32",
    "discontinua": false,
    "estilo": "area",
-   "fundido": 0.5
+   "fundido": 0.5,
+   "bando": "China: piezas del cerco (esquema)"
   },
   {
    "id": "e00yr",
@@ -702,7 +707,8 @@
    "forma": "unidad",
    "rumbo": 200,
    "bandera": "CHN",
-   "pais": "CHN"
+   "pais": "CHN",
+   "bando": "China: piezas del cerco (esquema)"
   },
   {
    "id": "e00ys",
@@ -726,7 +732,8 @@
    "forma": "unidad",
    "rumbo": 250,
    "bandera": "CHN",
-   "pais": "CHN"
+   "pais": "CHN",
+   "bando": "China: piezas del cerco (esquema)"
   },
   {
    "id": "e00yt",
@@ -750,7 +757,8 @@
    "forma": "unidad",
    "rumbo": 330,
    "bandera": "CHN",
-   "pais": "CHN"
+   "pais": "CHN",
+   "bando": "China: piezas del cerco (esquema)"
   },
   {
    "id": "e00yu",
@@ -793,7 +801,8 @@
    "forma": "unidad",
    "rumbo": 290,
    "bandera": "TWN",
-   "pais": "TWN"
+   "pais": "TWN",
+   "bando": "Taiwán y su defensa"
   },
   {
    "id": "e00yw",
@@ -822,7 +831,8 @@
    "estilo": "linea",
    "movil": "j-20",
    "tamanoMovil": 1.21,
-   "paisMovil": "CHN"
+   "paisMovil": "CHN",
+   "bando": "China: piezas del cerco (esquema)"
   },
   {
    "id": "e00yx",
@@ -851,7 +861,8 @@
    "estilo": "linea",
    "movil": "j-20",
    "tamanoMovil": 1.21,
-   "paisMovil": "CHN"
+   "paisMovil": "CHN",
+   "bando": "China: piezas del cerco (esquema)"
   },
   {
    "id": "e00yy",
@@ -880,7 +891,8 @@
    "estilo": "linea",
    "movil": "f-16",
    "tamanoMovil": 1.21,
-   "paisMovil": "TWN"
+   "paisMovil": "TWN",
+   "bando": "Taiwán y su defensa"
   },
   {
    "id": "e00yz",
@@ -909,7 +921,8 @@
    "estilo": "linea",
    "movil": "f-16",
    "tamanoMovil": 1.21,
-   "paisMovil": "TWN"
+   "paisMovil": "TWN",
+   "bando": "Taiwán y su defensa"
   },
   {
    "id": "e00z0",
@@ -933,7 +946,8 @@
    "forma": "unidad",
    "rumbo": 270,
    "bandera": "TWN",
-   "pais": "TWN"
+   "pais": "TWN",
+   "bando": "Taiwán y su defensa"
   },
   {
    "id": "e00z1",
@@ -957,7 +971,8 @@
    "forma": "unidad",
    "rumbo": 270,
    "bandera": "TWN",
-   "pais": "TWN"
+   "pais": "TWN",
+   "bando": "Taiwán y su defensa"
   },
   {
    "id": "e00z2",
@@ -981,7 +996,8 @@
    "forma": "unidad",
    "rumbo": 200,
    "bandera": "TWN",
-   "pais": "TWN"
+   "pais": "TWN",
+   "bando": "Taiwán y su defensa"
   },
   {
    "id": "e00z3",
@@ -1004,8 +1020,8 @@
   },
   {
    "id": "e00z4",
-   "desde": 23.55,
-   "hasta": 25.5,
+   "desde": 22.55,
+   "hasta": 24.75,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Sky Bow III",
@@ -1111,8 +1127,8 @@
   },
   {
    "id": "e00z8",
-   "desde": 30.4,
-   "hasta": 34.6,
+   "desde": 28.55,
+   "hasta": 33.15,
    "oculto": false,
    "tipo": "cifra",
    "nombre": "de costa de la isla (aprox.)",
@@ -1142,7 +1158,8 @@
    "color": "#DD2736",
    "discontinua": false,
    "estilo": "objetivo",
-   "fundido": 0.5
+   "fundido": 0.5,
+   "bando": "China: piezas del cerco (esquema)"
   },
   {
    "id": "e00za",
@@ -1156,6 +1173,43 @@
    "posicion": "abajo",
    "fundido": 0.4,
    "cruza": true
+  }
+ ],
+ "narracion": [
+  {
+   "desde": 0,
+   "hasta": 6,
+   "texto": "Taiwán frente a la costa de Fujian. Un bloqueo no necesita un solo desembarco: basta con cerrar el mar y el aire alrededor de la isla."
+  },
+  {
+   "desde": 6,
+   "hasta": 11.5,
+   "texto": "Primera pieza: los misiles de la costa de Fujian. Primero, los misiles: lanzadores DF-17, con planeador hipersónico, en la costa de enfrente."
+  },
+  {
+   "desde": 11.5,
+   "hasta": 17,
+   "texto": "Segunda pieza: el cerco naval. Después, el mar: destructores Type 055 y el portaaviones Fujian cierran los accesos orientales."
+  },
+  {
+   "desde": 17,
+   "hasta": 22.5,
+   "texto": "Tercera pieza: el aire; el J-20 frente al F-16V. Y el aire: cazas furtivos J-20 sobre el estrecho, y los F-16V taiwaneses despegando a su encuentro."
+  },
+  {
+   "desde": 22.5,
+   "hasta": 28.5,
+   "texto": "La respuesta: Sky Bow III y el submarino Hai Kun. Taiwán responde con defensa antiaérea Sky Bow III y con su primer submarino de fabricación propia, el Hai Kun."
+  },
+  {
+   "desde": 28.5,
+   "hasta": 34,
+   "texto": "Lo que está en juego: las rutas del Pacífico occidental. Lo que se juega no es solo la isla: es una de las rutas marítimas más transitadas del mundo."
+  },
+  {
+   "desde": 34,
+   "hasta": 40,
+   "texto": "Cierre. Cada pieza de este cerco se puede ver desde lejos. Por eso el estrecho es el punto más vigilado del Pacífico."
   }
  ]
 }

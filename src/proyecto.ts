@@ -57,6 +57,8 @@ type Base = {
   oculto?: boolean;
   /** El texto sigue en el plano siguiente con la misma función a propósito (servidor/lectura.mjs, REELS-CINE §6.4.3). */
   cruza?: boolean;
+  /** Fila de la leyenda a la que pertenece (ficha, pin, pieza, diana, ruta…): la leyenda viva la muestra mientras se ve. */
+  bando?: string;
 };
 
 export type ElemPais = Base & {
@@ -609,6 +611,11 @@ export type Proyecto = {
   elementos: Elemento[];
   /** Año de las fronteras de toda la pieza (src/epocas.ts); los elementos 'epoca' lo cambian en su tramo. */
   epoca?: number | null;
+  /**
+   * Narración del guion (locución o lo que cuenta cada plano), solo para la vida por guion (servidor/vida-guion.mjs):
+   * un país, ruta o rótulo vive en los tramos que lo nombran. No se pinta.
+   */
+  narracion?: {desde: number; hasta: number; texto: string}[];
 };
 
 export const uid = () => Math.random().toString(36).slice(2, 10);

@@ -95,10 +95,10 @@
   {
    "t": 6,
    "centro": [
-    56.72723,
-    25.50462
+    57.10061,
+    25.94952
    ],
-   "zoom": 5.2,
+   "zoom": 6.5,
    "rumbo": -20,
    "inclinacion": 55,
    "curva": "suave",
@@ -110,10 +110,10 @@
   {
    "t": 8.74,
    "centro": [
-    56.72723,
-    25.50462
+    57.10061,
+    25.94952
    ],
-   "zoom": 5.2,
+   "zoom": 6.5,
    "rumbo": -14.52,
    "inclinacion": 55,
    "curva": "suave",
@@ -123,10 +123,10 @@
   {
    "t": 8.75,
    "centro": [
-    56.01768,
-    25.93295
+    57.10061,
+    25.94952
    ],
-   "zoom": 5.7,
+   "zoom": 6.5,
    "rumbo": -34.5,
    "inclinacion": 55,
    "curva": "suave",
@@ -139,10 +139,10 @@
   {
    "t": 11.49,
    "centro": [
-    56.01768,
-    25.93295
+    57.10061,
+    25.94952
    ],
-   "zoom": 5.7,
+   "zoom": 6.5,
    "rumbo": -29.02,
    "inclinacion": 55,
    "curva": "suave",
@@ -323,10 +323,10 @@
   {
    "t": 28.5,
    "centro": [
-    54.15137,
-    26.57519
+    55.09975,
+    25.82655
    ],
-   "zoom": 5.15,
+   "zoom": 4.25,
    "rumbo": -10,
    "inclinacion": 55,
    "curva": "suave",
@@ -338,10 +338,10 @@
   {
    "t": 31.24,
    "centro": [
-    54.64864,
-    26.62481
+    55.59702,
+    25.87649
    ],
-   "zoom": 5.15,
+   "zoom": 4.25,
    "rumbo": -10,
    "inclinacion": 55,
    "curva": "suave",
@@ -351,10 +351,10 @@
   {
    "t": 31.25,
    "centro": [
-    54.65046,
-    26.62499
+    55.59884,
+    25.87667
    ],
-   "zoom": 5.15,
+   "zoom": 4.25,
    "rumbo": -30,
    "inclinacion": 55,
    "curva": "suave",
@@ -367,10 +367,10 @@
   {
    "t": 33.99,
    "centro": [
-    55.14773,
-    26.67459
+    56.09611,
+    25.9266
    ],
-   "zoom": 5.15,
+   "zoom": 4.25,
    "rumbo": -30,
    "inclinacion": 55,
    "curva": "suave",
@@ -439,7 +439,7 @@
   {
    "id": "e0104",
    "desde": 1,
-   "hasta": null,
+   "hasta": 6,
    "oculto": false,
    "tipo": "capa",
    "nombre": "Rutas marítimas",
@@ -500,8 +500,8 @@
   },
   {
    "id": "e0108",
-   "desde": 0.8,
-   "hasta": null,
+   "desde": 17,
+   "hasta": 22.5,
    "oculto": false,
    "tipo": "pais",
    "nombre": "Irán",
@@ -605,8 +605,8 @@
   },
   {
    "id": "e010f",
-   "desde": 6.4,
-   "hasta": 36,
+   "desde": 28.5,
+   "hasta": 34,
    "oculto": false,
    "tipo": "trafico",
    "nombre": "Tráfico",
@@ -671,8 +671,8 @@
   },
   {
    "id": "e010h",
-   "desde": 7.4,
-   "hasta": 12,
+   "desde": 6.05,
+   "hasta": 9.85,
    "oculto": false,
    "tipo": "cifra",
    "nombre": "del petróleo mundial (EIA)",
@@ -709,7 +709,8 @@
    "forma": "unidad",
    "rumbo": 300,
    "bandera": "IRN",
-   "pais": "IRN"
+   "pais": "IRN",
+   "bando": "Irán (CGRI)"
   },
   {
    "id": "e010j",
@@ -771,7 +772,8 @@
    "forma": "unidad",
    "rumbo": 180,
    "bandera": "IRN",
-   "pais": "IRN"
+   "pais": "IRN",
+   "bando": "Irán (CGRI)"
   },
   {
    "id": "e010m",
@@ -799,7 +801,8 @@
    "fundido": 0.2,
    "estilo": "linea",
    "movil": "shahed",
-   "tamanoMovil": 0.61
+   "tamanoMovil": 0.61,
+   "bando": "Irán (CGRI)"
   },
   {
    "id": "e010n",
@@ -827,7 +830,8 @@
    "fundido": 0.2,
    "estilo": "linea",
    "movil": "shahed",
-   "tamanoMovil": 0.61
+   "tamanoMovil": 0.61,
+   "bando": "Irán (CGRI)"
   },
   {
    "id": "e010o",
@@ -982,6 +986,43 @@
    "posicion": "abajo",
    "fundido": 0.4,
    "cruza": true
+  }
+ ],
+ "narracion": [
+  {
+   "desde": 0,
+   "hasta": 6,
+   "texto": "El Golfo Pérsico y el estrecho de Ormuz. Ormuz: la única salida marítima del golfo Pérsico."
+  },
+  {
+   "desde": 6,
+   "hasta": 11.5,
+   "texto": "El paso: ≈ 34 km (21 millas) en su punto más estrecho. En su punto más estrecho mide unos treinta y cuatro kilómetros, y por ahí pasa una quinta parte del petróleo del mundo."
+  },
+  {
+   "desde": 11.5,
+   "hasta": 17,
+   "texto": "El CGRI: el enjambre de lanchas rápidas. La Guardia Revolucionaria patrulla el paso con enjambres de lanchas rápidas, baratas y difíciles de seguir."
+  },
+  {
+   "desde": 17,
+   "hasta": 22.5,
+   "texto": "Shahed y Kheibar Shekan desde la costa iraní. Y desde la costa, drones Shahed y misiles balísticos Kheibar Shekan, con el alcance del golfo entero."
+  },
+  {
+   "desde": 22.5,
+   "hasta": 28.5,
+   "texto": "La respuesta: destructor Arleigh Burke y portaaviones Ford. Enfrente, la flota de Estados Unidos: destructores Arleigh Burke y, cuando se despliega, un portaaviones de la clase Ford."
+  },
+  {
+   "desde": 28.5,
+   "hasta": 34,
+   "texto": "Lo que se juega: el tráfico de petroleros. Cada petrolero que cruza depende de que este equilibrio de fuerzas se mantenga."
+  },
+  {
+   "desde": 34,
+   "hasta": 40,
+   "texto": "Cierre. Treinta y tres kilómetros de agua que sostienen buena parte de la energía del planeta."
   }
  ]
 }

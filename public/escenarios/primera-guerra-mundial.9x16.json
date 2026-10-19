@@ -845,8 +845,8 @@
   },
   {
    "id": "e00hg",
-   "desde": 8.95,
-   "hasta": 11,
+   "desde": 8.25,
+   "hasta": 10.25,
    "oculto": false,
    "tipo": "texto",
    "nombre": "1915",
@@ -895,7 +895,8 @@
    "trazo": 3,
    "fundido": 0.2,
    "estilo": "ataque",
-   "anchoKm": 70
+   "anchoKm": 70,
+   "bando": "Potencias Centrales"
   },
   {
    "id": "e00hi",
@@ -916,8 +917,8 @@
   },
   {
    "id": "e00hj",
-   "desde": 14.8,
-   "hasta": 17.2,
+   "desde": 14.45,
+   "hasta": 16.45,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Marne",
@@ -936,7 +937,7 @@
   {
    "id": "e00hk",
    "desde": 17,
-   "hasta": null,
+   "hasta": 23,
    "oculto": false,
    "tipo": "territorio",
    "nombre": "Bélgica ocupada",
@@ -953,7 +954,7 @@
   {
    "id": "e00hl",
    "desde": 17.4,
-   "hasta": null,
+   "hasta": 23,
    "oculto": false,
    "tipo": "ruta",
    "nombre": "Frente occidental",
@@ -1037,7 +1038,8 @@
    "fundido": 0.2,
    "forma": "hexagono",
    "rumbo": 8.95,
-   "bandera": "FRA"
+   "bandera": "FRA",
+   "bando": "Entente"
   },
   {
    "id": "e00hm",
@@ -1060,7 +1062,8 @@
    "fundido": 0.2,
    "forma": "hexagono",
    "rumbo": 8.95,
-   "bandera": "FRA"
+   "bandera": "FRA",
+   "bando": "Entente"
   },
   {
    "id": "e00hm",
@@ -1083,7 +1086,8 @@
    "fundido": 0.2,
    "forma": "hexagono",
    "rumbo": 8.95,
-   "bandera": "FRA"
+   "bandera": "FRA",
+   "bando": "Entente"
   },
   {
    "id": "e00hm",
@@ -1106,7 +1110,8 @@
    "fundido": 0.2,
    "forma": "hexagono",
    "rumbo": 8.95,
-   "bandera": "FRA"
+   "bandera": "FRA",
+   "bando": "Entente"
   },
   {
    "id": "e00hm",
@@ -1129,7 +1134,8 @@
    "fundido": 0.2,
    "forma": "hexagono",
    "rumbo": 8.95,
-   "bandera": "FRA"
+   "bandera": "FRA",
+   "bando": "Entente"
   },
   {
    "id": "e00hm",
@@ -1152,7 +1158,8 @@
    "fundido": 0.2,
    "forma": "hexagono",
    "rumbo": 8.95,
-   "bandera": "FRA"
+   "bandera": "FRA",
+   "bando": "Entente"
   },
   {
    "id": "e00hm",
@@ -1175,7 +1182,8 @@
    "fundido": 0.2,
    "forma": "hexagono",
    "rumbo": 8.95,
-   "bandera": "FRA"
+   "bandera": "FRA",
+   "bando": "Entente"
   },
   {
    "id": "e00hm",
@@ -1198,7 +1206,8 @@
    "fundido": 0.2,
    "forma": "hexagono",
    "rumbo": 8.95,
-   "bandera": "FRA"
+   "bandera": "FRA",
+   "bando": "Entente"
   },
   {
    "id": "e00hm",
@@ -1221,7 +1230,8 @@
    "fundido": 0.2,
    "forma": "hexagono",
    "rumbo": 8.95,
-   "bandera": "FRA"
+   "bandera": "FRA",
+   "bando": "Entente"
   },
   {
    "id": "e00hm",
@@ -1244,7 +1254,8 @@
    "fundido": 0.2,
    "forma": "hexagono",
    "rumbo": 8.95,
-   "bandera": "FRA"
+   "bandera": "FRA",
+   "bando": "Entente"
   },
   {
    "id": "e00hm",
@@ -1267,7 +1278,8 @@
    "fundido": 0.2,
    "forma": "hexagono",
    "rumbo": 8.95,
-   "bandera": "FRA"
+   "bandera": "FRA",
+   "bando": "Entente"
   },
   {
    "id": "e00hm",
@@ -1290,7 +1302,8 @@
    "fundido": 0.2,
    "forma": "hexagono",
    "rumbo": 8.95,
-   "bandera": "FRA"
+   "bandera": "FRA",
+   "bando": "Entente"
   },
   {
    "id": "e00hm",
@@ -1313,7 +1326,8 @@
    "fundido": 0.2,
    "forma": "hexagono",
    "rumbo": 8.95,
-   "bandera": "FRA"
+   "bandera": "FRA",
+   "bando": "Entente"
   },
   {
    "id": "e00hm",
@@ -1336,7 +1350,8 @@
    "fundido": 0.2,
    "forma": "hexagono",
    "rumbo": 8.95,
-   "bandera": "FRA"
+   "bandera": "FRA",
+   "bando": "Entente"
   },
   {
    "id": "e00hm",
@@ -1359,7 +1374,8 @@
    "fundido": 0.2,
    "forma": "hexagono",
    "rumbo": 8.95,
-   "bandera": "FRA"
+   "bandera": "FRA",
+   "bando": "Entente"
   },
   {
    "id": "e00hm",
@@ -1382,7 +1398,8 @@
    "fundido": 0.2,
    "forma": "hexagono",
    "rumbo": 8.95,
-   "bandera": "FRA"
+   "bandera": "FRA",
+   "bando": "Entente"
   },
   {
    "id": "e00hm",
@@ -1405,7 +1422,8 @@
    "fundido": 0.2,
    "forma": "hexagono",
    "rumbo": 8.95,
-   "bandera": "FRA"
+   "bandera": "FRA",
+   "bando": "Entente"
   },
   {
    "id": "e00hm",
@@ -1428,7 +1446,8 @@
    "fundido": 0.2,
    "forma": "hexagono",
    "rumbo": 8.95,
-   "bandera": "FRA"
+   "bandera": "FRA",
+   "bando": "Entente"
   },
   {
    "id": "e00hm",
@@ -1451,7 +1470,8 @@
    "fundido": 0.2,
    "forma": "hexagono",
    "rumbo": 8.95,
-   "bandera": "FRA"
+   "bandera": "FRA",
+   "bando": "Entente"
   },
   {
    "id": "e00hm",
@@ -1474,7 +1494,8 @@
    "fundido": 0.2,
    "forma": "hexagono",
    "rumbo": 8.95,
-   "bandera": "FRA"
+   "bandera": "FRA",
+   "bando": "Entente"
   },
   {
    "id": "e00hn",
@@ -1496,7 +1517,8 @@
    "tamano": 1,
    "fundido": 0.2,
    "forma": "hexagono",
-   "rumbo": 8.58
+   "rumbo": 8.58,
+   "bando": "Potencias Centrales"
   },
   {
    "id": "e00hn",
@@ -1518,7 +1540,8 @@
    "tamano": 1,
    "fundido": 0.2,
    "forma": "hexagono",
-   "rumbo": 8.58
+   "rumbo": 8.58,
+   "bando": "Potencias Centrales"
   },
   {
    "id": "e00hn",
@@ -1540,7 +1563,8 @@
    "tamano": 1,
    "fundido": 0.2,
    "forma": "hexagono",
-   "rumbo": 8.58
+   "rumbo": 8.58,
+   "bando": "Potencias Centrales"
   },
   {
    "id": "e00hn",
@@ -1562,7 +1586,8 @@
    "tamano": 1,
    "fundido": 0.2,
    "forma": "hexagono",
-   "rumbo": 8.58
+   "rumbo": 8.58,
+   "bando": "Potencias Centrales"
   },
   {
    "id": "e00hn",
@@ -1584,7 +1609,8 @@
    "tamano": 1,
    "fundido": 0.2,
    "forma": "hexagono",
-   "rumbo": 8.58
+   "rumbo": 8.58,
+   "bando": "Potencias Centrales"
   },
   {
    "id": "e00hn",
@@ -1606,7 +1632,8 @@
    "tamano": 1,
    "fundido": 0.2,
    "forma": "hexagono",
-   "rumbo": 8.58
+   "rumbo": 8.58,
+   "bando": "Potencias Centrales"
   },
   {
    "id": "e00hn",
@@ -1628,7 +1655,8 @@
    "tamano": 1,
    "fundido": 0.2,
    "forma": "hexagono",
-   "rumbo": 8.58
+   "rumbo": 8.58,
+   "bando": "Potencias Centrales"
   },
   {
    "id": "e00hn",
@@ -1650,7 +1678,8 @@
    "tamano": 1,
    "fundido": 0.2,
    "forma": "hexagono",
-   "rumbo": 8.58
+   "rumbo": 8.58,
+   "bando": "Potencias Centrales"
   },
   {
    "id": "e00hn",
@@ -1672,7 +1701,8 @@
    "tamano": 1,
    "fundido": 0.2,
    "forma": "hexagono",
-   "rumbo": 8.58
+   "rumbo": 8.58,
+   "bando": "Potencias Centrales"
   },
   {
    "id": "e00hn",
@@ -1694,7 +1724,8 @@
    "tamano": 1,
    "fundido": 0.2,
    "forma": "hexagono",
-   "rumbo": 8.58
+   "rumbo": 8.58,
+   "bando": "Potencias Centrales"
   },
   {
    "id": "e00hn",
@@ -1716,7 +1747,8 @@
    "tamano": 1,
    "fundido": 0.2,
    "forma": "hexagono",
-   "rumbo": 8.58
+   "rumbo": 8.58,
+   "bando": "Potencias Centrales"
   },
   {
    "id": "e00hn",
@@ -1738,7 +1770,8 @@
    "tamano": 1,
    "fundido": 0.2,
    "forma": "hexagono",
-   "rumbo": 8.58
+   "rumbo": 8.58,
+   "bando": "Potencias Centrales"
   },
   {
    "id": "e00hn",
@@ -1760,7 +1793,8 @@
    "tamano": 1,
    "fundido": 0.2,
    "forma": "hexagono",
-   "rumbo": 8.58
+   "rumbo": 8.58,
+   "bando": "Potencias Centrales"
   },
   {
    "id": "e00hn",
@@ -1782,7 +1816,8 @@
    "tamano": 1,
    "fundido": 0.2,
    "forma": "hexagono",
-   "rumbo": 8.58
+   "rumbo": 8.58,
+   "bando": "Potencias Centrales"
   },
   {
    "id": "e00hn",
@@ -1804,7 +1839,8 @@
    "tamano": 1,
    "fundido": 0.2,
    "forma": "hexagono",
-   "rumbo": 8.58
+   "rumbo": 8.58,
+   "bando": "Potencias Centrales"
   },
   {
    "id": "e00hn",
@@ -1826,7 +1862,8 @@
    "tamano": 1,
    "fundido": 0.2,
    "forma": "hexagono",
-   "rumbo": 8.58
+   "rumbo": 8.58,
+   "bando": "Potencias Centrales"
   },
   {
    "id": "e00hn",
@@ -1848,7 +1885,8 @@
    "tamano": 1,
    "fundido": 0.2,
    "forma": "hexagono",
-   "rumbo": 8.58
+   "rumbo": 8.58,
+   "bando": "Potencias Centrales"
   },
   {
    "id": "e00hn",
@@ -1870,7 +1908,8 @@
    "tamano": 1,
    "fundido": 0.2,
    "forma": "hexagono",
-   "rumbo": 8.58
+   "rumbo": 8.58,
+   "bando": "Potencias Centrales"
   },
   {
    "id": "e00hn",
@@ -1892,7 +1931,8 @@
    "tamano": 1,
    "fundido": 0.2,
    "forma": "hexagono",
-   "rumbo": 8.58
+   "rumbo": 8.58,
+   "bando": "Potencias Centrales"
   },
   {
    "id": "e00hn",
@@ -1914,7 +1954,8 @@
    "tamano": 1,
    "fundido": 0.2,
    "forma": "hexagono",
-   "rumbo": 8.58
+   "rumbo": 8.58,
+   "bando": "Potencias Centrales"
   },
   {
    "id": "e00ho",
@@ -2013,7 +2054,8 @@
    "fundido": 0.2,
    "estilo": "linea",
    "movil": "barco",
-   "tamanoMovil": 1
+   "tamanoMovil": 1,
+   "bando": "Entente"
   },
   {
    "id": "e00ht",
@@ -2041,7 +2083,8 @@
    "fundido": 0.2,
    "estilo": "linea",
    "movil": "barco",
-   "tamanoMovil": 1
+   "tamanoMovil": 1,
+   "bando": "Entente"
   },
   {
    "id": "e00hu",
@@ -2081,7 +2124,7 @@
   {
    "id": "e00hw",
    "desde": 33.8,
-   "hasta": null,
+   "hasta": 36,
    "oculto": false,
    "tipo": "ruta",
    "nombre": "Ruta",
@@ -2104,7 +2147,8 @@
    "fundido": 0.2,
    "estilo": "linea",
    "movil": "barco",
-   "tamanoMovil": 0.6
+   "tamanoMovil": 0.6,
+   "bando": "Entente"
   },
   {
    "id": "e00hx",
@@ -2128,7 +2172,7 @@
   {
    "id": "e00hy",
    "desde": 37.8,
-   "hasta": 41,
+   "hasta": 41.4,
    "oculto": false,
    "tipo": "titulo",
    "nombre": "Título",
@@ -2137,6 +2181,43 @@
    "posicion": "abajo",
    "fundido": 0.4,
    "cruza": true
+  }
+ ],
+ "narracion": [
+  {
+   "desde": 0,
+   "hasta": 5,
+   "texto": "Sarajevo, 28 de junio de 1914. Sarajevo, 28 de junio de 1914. Asesinan al heredero de Austria-Hungría."
+  },
+  {
+   "desde": 5,
+   "hasta": 11,
+   "texto": "Los dos bloques: Entente y Potencias Centrales. En cinco semanas, las alianzas arrastran a toda Europa."
+  },
+  {
+   "desde": 11,
+   "hasta": 17,
+   "texto": "Agosto de 1914: Alemania invade Bélgica hacia París. Alemania invade Bélgica para caer sobre París. La detienen en el Marne."
+  },
+  {
+   "desde": 17,
+   "hasta": 23,
+   "texto": "El frente occidental se congela: del mar del Norte a Suiza. A finales de 1914, una línea de trincheras va del mar del Norte a Suiza."
+  },
+  {
+   "desde": 23,
+   "hasta": 28,
+   "texto": "Verdún, 1916. En Verdún, durante diez meses, se lucha por unos pocos kilómetros."
+  },
+  {
+   "desde": 28,
+   "hasta": 33,
+   "texto": "Galípoli, 1915: la Entente intenta abrir los Dardanelos. En Galípoli, la Entente intenta forzar los Dardanelos y fracasa."
+  },
+  {
+   "desde": 33,
+   "hasta": 40,
+   "texto": "1917: EE. UU. entra en la guerra; 11 de noviembre de 1918, armisticio. En 1917 entra Estados Unidos. El 11 de noviembre de 1918 callan las armas."
   }
  ]
 }

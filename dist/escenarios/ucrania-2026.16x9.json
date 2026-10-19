@@ -228,7 +228,7 @@
   {
    "id": "e00p8",
    "desde": 0.4,
-   "hasta": 4.3,
+   "hasta": 4.7,
    "oculto": false,
    "tipo": "titulo",
    "nombre": "Título",
@@ -300,7 +300,22 @@
   {
    "id": "e00pe",
    "desde": 1.6,
-   "hasta": null,
+   "hasta": 12,
+   "oculto": false,
+   "tipo": "pais",
+   "nombre": "Rusia",
+   "iso": "RUS",
+   "color": "#E29D64",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6,
+   "bando": "Rusia"
+  },
+  {
+   "id": "e00pe-1",
+   "desde": 30,
+   "hasta": 36,
    "oculto": false,
    "tipo": "pais",
    "nombre": "Rusia",
@@ -315,7 +330,7 @@
   {
    "id": "e00pf",
    "desde": 2.2,
-   "hasta": null,
+   "hasta": 6,
    "oculto": false,
    "tipo": "pais",
    "nombre": "Bielorrusia",
@@ -348,7 +363,7 @@
   {
    "id": "e00ph",
    "desde": 9.4,
-   "hasta": 13.6,
+   "hasta": 14,
    "oculto": false,
    "tipo": "cifra",
    "nombre": "del país ocupado, Crimea incluida (aprox.)",
@@ -422,7 +437,8 @@
    "fundido": 0.2,
    "forma": "hexagono",
    "rumbo": -19.76,
-   "bandera": "RUS"
+   "bandera": "RUS",
+   "bando": "Rusia"
   },
   {
    "id": "e00pk",
@@ -445,7 +461,8 @@
    "fundido": 0.2,
    "forma": "hexagono",
    "rumbo": -19.76,
-   "bandera": "RUS"
+   "bandera": "RUS",
+   "bando": "Rusia"
   },
   {
    "id": "e00pk",
@@ -468,7 +485,8 @@
    "fundido": 0.2,
    "forma": "hexagono",
    "rumbo": -19.76,
-   "bandera": "RUS"
+   "bandera": "RUS",
+   "bando": "Rusia"
   },
   {
    "id": "e00pk",
@@ -491,7 +509,8 @@
    "fundido": 0.2,
    "forma": "hexagono",
    "rumbo": -19.76,
-   "bandera": "RUS"
+   "bandera": "RUS",
+   "bando": "Rusia"
   },
   {
    "id": "e00pk",
@@ -514,7 +533,8 @@
    "fundido": 0.2,
    "forma": "hexagono",
    "rumbo": -19.76,
-   "bandera": "RUS"
+   "bandera": "RUS",
+   "bando": "Rusia"
   },
   {
    "id": "e00pk",
@@ -537,7 +557,8 @@
    "fundido": 0.2,
    "forma": "hexagono",
    "rumbo": -19.76,
-   "bandera": "RUS"
+   "bandera": "RUS",
+   "bando": "Rusia"
   },
   {
    "id": "e00pk",
@@ -560,7 +581,8 @@
    "fundido": 0.2,
    "forma": "hexagono",
    "rumbo": -19.76,
-   "bandera": "RUS"
+   "bandera": "RUS",
+   "bando": "Rusia"
   },
   {
    "id": "e00pk",
@@ -583,7 +605,8 @@
    "fundido": 0.2,
    "forma": "hexagono",
    "rumbo": -19.76,
-   "bandera": "RUS"
+   "bandera": "RUS",
+   "bando": "Rusia"
   },
   {
    "id": "e00pk",
@@ -606,7 +629,8 @@
    "fundido": 0.2,
    "forma": "hexagono",
    "rumbo": -19.76,
-   "bandera": "RUS"
+   "bandera": "RUS",
+   "bando": "Rusia"
   },
   {
    "id": "e00pk",
@@ -629,7 +653,8 @@
    "fundido": 0.2,
    "forma": "hexagono",
    "rumbo": -19.76,
-   "bandera": "RUS"
+   "bandera": "RUS",
+   "bando": "Rusia"
   },
   {
    "id": "e00pl",
@@ -652,7 +677,8 @@
    "fundido": 0.2,
    "forma": "hexagono",
    "rumbo": -19.52,
-   "bandera": "UKR"
+   "bandera": "UKR",
+   "bando": "Ucrania"
   },
   {
    "id": "e00pl",
@@ -675,7 +701,8 @@
    "fundido": 0.2,
    "forma": "hexagono",
    "rumbo": -19.52,
-   "bandera": "UKR"
+   "bandera": "UKR",
+   "bando": "Ucrania"
   },
   {
    "id": "e00pl",
@@ -698,7 +725,8 @@
    "fundido": 0.2,
    "forma": "hexagono",
    "rumbo": -19.52,
-   "bandera": "UKR"
+   "bandera": "UKR",
+   "bando": "Ucrania"
   },
   {
    "id": "e00pl",
@@ -721,7 +749,8 @@
    "fundido": 0.2,
    "forma": "hexagono",
    "rumbo": -19.52,
-   "bandera": "UKR"
+   "bandera": "UKR",
+   "bando": "Ucrania"
   },
   {
    "id": "e00pl",
@@ -744,7 +773,8 @@
    "fundido": 0.2,
    "forma": "hexagono",
    "rumbo": -19.52,
-   "bandera": "UKR"
+   "bandera": "UKR",
+   "bando": "Ucrania"
   },
   {
    "id": "e00pl",
@@ -767,7 +797,8 @@
    "fundido": 0.2,
    "forma": "hexagono",
    "rumbo": -19.52,
-   "bandera": "UKR"
+   "bandera": "UKR",
+   "bando": "Ucrania"
   },
   {
    "id": "e00pl",
@@ -790,7 +821,8 @@
    "fundido": 0.2,
    "forma": "hexagono",
    "rumbo": -19.52,
-   "bandera": "UKR"
+   "bandera": "UKR",
+   "bando": "Ucrania"
   },
   {
    "id": "e00pl",
@@ -813,7 +845,8 @@
    "fundido": 0.2,
    "forma": "hexagono",
    "rumbo": -19.52,
-   "bandera": "UKR"
+   "bandera": "UKR",
+   "bando": "Ucrania"
   },
   {
    "id": "e00pl",
@@ -836,7 +869,8 @@
    "fundido": 0.2,
    "forma": "hexagono",
    "rumbo": -19.52,
-   "bandera": "UKR"
+   "bandera": "UKR",
+   "bando": "Ucrania"
   },
   {
    "id": "e00pl",
@@ -859,7 +893,8 @@
    "fundido": 0.2,
    "forma": "hexagono",
    "rumbo": -19.52,
-   "bandera": "UKR"
+   "bandera": "UKR",
+   "bando": "Ucrania"
   },
   {
    "id": "e00pm",
@@ -876,7 +911,8 @@
    "color": "#4F7DBA",
    "estilo": "punto",
    "etiqueta": "papel",
-   "fundido": 0.3
+   "fundido": 0.3,
+   "bando": "Ucrania"
   },
   {
    "id": "e00pn",
@@ -904,7 +940,8 @@
    "fundido": 0.2,
    "estilo": "linea",
    "movil": "shahed",
-   "tamanoMovil": 1
+   "tamanoMovil": 1,
+   "bando": "Rusia"
   },
   {
    "id": "e00po",
@@ -932,7 +969,8 @@
    "fundido": 0.2,
    "estilo": "linea",
    "movil": "shahed",
-   "tamanoMovil": 1
+   "tamanoMovil": 1,
+   "bando": "Rusia"
   },
   {
    "id": "e00pp",
@@ -960,7 +998,8 @@
    "fundido": 0.2,
    "estilo": "linea",
    "movil": "shahed",
-   "tamanoMovil": 1
+   "tamanoMovil": 1,
+   "bando": "Rusia"
   },
   {
    "id": "e00pq",
@@ -988,7 +1027,8 @@
    "fundido": 0.2,
    "estilo": "linea",
    "movil": "dron-ala",
-   "tamanoMovil": 1
+   "tamanoMovil": 1,
+   "bando": "Ucrania"
   },
   {
    "id": "e00pr",
@@ -1016,7 +1056,8 @@
    "fundido": 0.2,
    "estilo": "linea",
    "movil": "dron-ala",
-   "tamanoMovil": 1
+   "tamanoMovil": 1,
+   "bando": "Ucrania"
   },
   {
    "id": "e00ps",
@@ -1057,7 +1098,8 @@
    "tamano": 1,
    "fundido": 0.2,
    "forma": "hexagono",
-   "bandera": "RUS"
+   "bandera": "RUS",
+   "bando": "Rusia"
   },
   {
    "id": "e00pu",
@@ -1093,7 +1135,8 @@
    "color": "#DD2736",
    "discontinua": false,
    "estilo": "objetivo",
-   "fundido": 0.5
+   "fundido": 0.5,
+   "bando": "Ocupado por Rusia"
   },
   {
    "id": "e00pw",
@@ -1201,7 +1244,8 @@
    "fundido": 0.2,
    "forma": "unidad",
    "rumbo": 60,
-   "bandera": "RUS"
+   "bandera": "RUS",
+   "bando": "Rusia"
   },
   {
    "id": "e00q0",
@@ -1302,7 +1346,8 @@
    "tamano": 1,
    "fundido": 0.2,
    "forma": "hexagono",
-   "bandera": "POL"
+   "bandera": "POL",
+   "bando": "Ucrania"
   },
   {
    "id": "e00q6",
@@ -1322,6 +1367,43 @@
    "cursiva": false,
    "espaciado": 0.2,
    "fundido": 0.4
+  }
+ ],
+ "narracion": [
+  {
+   "desde": 0,
+   "hasta": 6,
+   "texto": "Ucrania frente a Rusia. Febrero de 2022: Rusia lanza la invasión a gran escala."
+  },
+  {
+   "desde": 6,
+   "hasta": 12,
+   "texto": "Lo que controla Rusia, de julio de 2024 al 13 de octubre de 2026. Hoy controla casi una quinta parte del país, Crimea incluida."
+  },
+  {
+   "desde": 12,
+   "hasta": 18,
+   "texto": "El frente del Donbás. En el Donbás, el frente avanza kilómetro a kilómetro."
+  },
+  {
+   "desde": 18,
+   "hasta": 24,
+   "texto": "La guerra de drones. Y por encima, drones: cada noche, en las dos direcciones."
+  },
+  {
+   "desde": 24,
+   "hasta": 30,
+   "texto": "Energía: la central de Zaporiyia (ocupada) y la presa de Kajovka (destruida). La energía es otro frente: la mayor central nuclear de Europa, ocupada; la presa de Kajovka, destruida."
+  },
+  {
+   "desde": 30,
+   "hasta": 36,
+   "texto": "Mar Negro: el corredor del grano y la flota rusa replegada. En el mar Negro, Ucrania reabrió su corredor de exportación y la flota rusa se replegó al este."
+  },
+  {
+   "desde": 36,
+   "hasta": 42,
+   "texto": "El apoyo occidental entra por Polonia. Y desde Polonia, la ayuda occidental que sostiene el frente."
   }
  ]
 }

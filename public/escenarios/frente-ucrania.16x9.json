@@ -208,7 +208,7 @@
    "texto": "El frente de Ucrania",
    "subtitulo": "Carros, artillería y drones en el Donbás",
    "posicion": "arriba",
-   "fundido": 0.4
+   "fundido": 0.2
   },
   {
    "id": "e010x",
@@ -237,7 +237,7 @@
   {
    "id": "e010z",
    "desde": 1.6,
-   "hasta": null,
+   "hasta": 11.5,
    "oculto": false,
    "tipo": "pais",
    "nombre": "Rusia",
@@ -292,7 +292,8 @@
    "forma": "unidad",
    "rumbo": 135,
    "bandera": "UKR",
-   "pais": "UKR"
+   "pais": "UKR",
+   "bando": "Ucrania"
   },
   {
    "id": "e0112",
@@ -316,7 +317,8 @@
    "forma": "unidad",
    "rumbo": 135,
    "bandera": "UKR",
-   "pais": "UKR"
+   "pais": "UKR",
+   "bando": "Ucrania"
   },
   {
    "id": "e0113",
@@ -340,7 +342,8 @@
    "forma": "unidad",
    "rumbo": 315,
    "bandera": "RUS",
-   "pais": "RUS"
+   "pais": "RUS",
+   "bando": "Rusia y territorio ocupado"
   },
   {
    "id": "e0114",
@@ -402,7 +405,8 @@
    "forma": "unidad",
    "rumbo": 135,
    "bandera": "UKR",
-   "pais": "UKR"
+   "pais": "UKR",
+   "bando": "Ucrania"
   },
   {
    "id": "e0117",
@@ -426,7 +430,8 @@
    "forma": "unidad",
    "rumbo": 135,
    "bandera": "UKR",
-   "pais": "UKR"
+   "pais": "UKR",
+   "bando": "Ucrania"
   },
   {
    "id": "e0118",
@@ -450,7 +455,8 @@
    "forma": "unidad",
    "rumbo": 315,
    "bandera": "RUS",
-   "pais": "RUS"
+   "pais": "RUS",
+   "bando": "Rusia y territorio ocupado"
   },
   {
    "id": "e0119",
@@ -512,7 +518,8 @@
    "forma": "unidad",
    "rumbo": 300,
    "bandera": "RUS",
-   "pais": "RUS"
+   "pais": "RUS",
+   "bando": "Rusia y territorio ocupado"
   },
   {
    "id": "e011c",
@@ -541,7 +548,8 @@
    "estilo": "linea",
    "movil": "lancet",
    "tamanoMovil": 3,
-   "paisMovil": "RUS"
+   "paisMovil": "RUS",
+   "bando": "Rusia y territorio ocupado"
   },
   {
    "id": "e011d",
@@ -570,7 +578,8 @@
    "estilo": "linea",
    "movil": "lancet",
    "tamanoMovil": 3,
-   "paisMovil": "RUS"
+   "paisMovil": "RUS",
+   "bando": "Rusia y territorio ocupado"
   },
   {
    "id": "e011e",
@@ -630,7 +639,7 @@
   {
    "id": "e011h",
    "desde": 2.8,
-   "hasta": 6.6,
+   "hasta": 7.1,
    "oculto": false,
    "tipo": "cifra",
    "nombre": "de línea de frente (DeepStateMap, 17-10-2026)",
@@ -666,7 +675,8 @@
    "fundido": 0.2,
    "forma": "hexagono",
    "rumbo": 14.67,
-   "bandera": "RUS"
+   "bandera": "RUS",
+   "bando": "Rusia y territorio ocupado"
   },
   {
    "id": "e011i",
@@ -689,7 +699,8 @@
    "fundido": 0.2,
    "forma": "hexagono",
    "rumbo": 14.67,
-   "bandera": "RUS"
+   "bandera": "RUS",
+   "bando": "Rusia y territorio ocupado"
   },
   {
    "id": "e011i",
@@ -712,7 +723,8 @@
    "fundido": 0.2,
    "forma": "hexagono",
    "rumbo": 14.67,
-   "bandera": "RUS"
+   "bandera": "RUS",
+   "bando": "Rusia y territorio ocupado"
   },
   {
    "id": "e011i",
@@ -735,7 +747,8 @@
    "fundido": 0.2,
    "forma": "hexagono",
    "rumbo": 14.67,
-   "bandera": "RUS"
+   "bandera": "RUS",
+   "bando": "Rusia y territorio ocupado"
   },
   {
    "id": "e011i",
@@ -758,7 +771,8 @@
    "fundido": 0.2,
    "forma": "hexagono",
    "rumbo": 14.67,
-   "bandera": "RUS"
+   "bandera": "RUS",
+   "bando": "Rusia y territorio ocupado"
   },
   {
    "id": "e011i",
@@ -781,7 +795,8 @@
    "fundido": 0.2,
    "forma": "hexagono",
    "rumbo": 14.67,
-   "bandera": "RUS"
+   "bandera": "RUS",
+   "bando": "Rusia y territorio ocupado"
   },
   {
    "id": "e011i",
@@ -804,7 +819,8 @@
    "fundido": 0.2,
    "forma": "hexagono",
    "rumbo": 14.67,
-   "bandera": "RUS"
+   "bandera": "RUS",
+   "bando": "Rusia y territorio ocupado"
   },
   {
    "id": "e011i",
@@ -827,7 +843,8 @@
    "fundido": 0.2,
    "forma": "hexagono",
    "rumbo": 14.67,
-   "bandera": "RUS"
+   "bandera": "RUS",
+   "bando": "Rusia y territorio ocupado"
   },
   {
    "id": "e011i",
@@ -850,7 +867,8 @@
    "fundido": 0.2,
    "forma": "hexagono",
    "rumbo": 14.67,
-   "bandera": "RUS"
+   "bandera": "RUS",
+   "bando": "Rusia y territorio ocupado"
   },
   {
    "id": "e011j",
@@ -873,7 +891,8 @@
    "fundido": 0.2,
    "forma": "hexagono",
    "rumbo": 14.55,
-   "bandera": "UKR"
+   "bandera": "UKR",
+   "bando": "Ucrania"
   },
   {
    "id": "e011j",
@@ -896,7 +915,8 @@
    "fundido": 0.2,
    "forma": "hexagono",
    "rumbo": 14.55,
-   "bandera": "UKR"
+   "bandera": "UKR",
+   "bando": "Ucrania"
   },
   {
    "id": "e011j",
@@ -919,7 +939,8 @@
    "fundido": 0.2,
    "forma": "hexagono",
    "rumbo": 14.55,
-   "bandera": "UKR"
+   "bandera": "UKR",
+   "bando": "Ucrania"
   },
   {
    "id": "e011j",
@@ -942,7 +963,8 @@
    "fundido": 0.2,
    "forma": "hexagono",
    "rumbo": 14.55,
-   "bandera": "UKR"
+   "bandera": "UKR",
+   "bando": "Ucrania"
   },
   {
    "id": "e011j",
@@ -965,7 +987,8 @@
    "fundido": 0.2,
    "forma": "hexagono",
    "rumbo": 14.55,
-   "bandera": "UKR"
+   "bandera": "UKR",
+   "bando": "Ucrania"
   },
   {
    "id": "e011j",
@@ -988,7 +1011,8 @@
    "fundido": 0.2,
    "forma": "hexagono",
    "rumbo": 14.55,
-   "bandera": "UKR"
+   "bandera": "UKR",
+   "bando": "Ucrania"
   },
   {
    "id": "e011j",
@@ -1011,7 +1035,8 @@
    "fundido": 0.2,
    "forma": "hexagono",
    "rumbo": 14.55,
-   "bandera": "UKR"
+   "bandera": "UKR",
+   "bando": "Ucrania"
   },
   {
    "id": "e011j",
@@ -1034,7 +1059,8 @@
    "fundido": 0.2,
    "forma": "hexagono",
    "rumbo": 14.55,
-   "bandera": "UKR"
+   "bandera": "UKR",
+   "bando": "Ucrania"
   },
   {
    "id": "e011j",
@@ -1057,7 +1083,8 @@
    "fundido": 0.2,
    "forma": "hexagono",
    "rumbo": 14.55,
-   "bandera": "UKR"
+   "bandera": "UKR",
+   "bando": "Ucrania"
   },
   {
    "id": "e011k",
@@ -1074,7 +1101,8 @@
    "color": "#4F7DBA",
    "estilo": "punto",
    "etiqueta": "papel",
-   "fundido": 0.3
+   "fundido": 0.3,
+   "bando": "Ucrania"
   },
   {
    "id": "e011l",
@@ -1115,7 +1143,7 @@
   {
    "id": "e011n",
    "desde": 30.6,
-   "hasta": 35.1,
+   "hasta": 35.5,
    "oculto": false,
    "tipo": "titulo",
    "nombre": "Título",
@@ -1123,6 +1151,38 @@
    "subtitulo": "El frente del Donbás, octubre de 2026",
    "posicion": "abajo",
    "fundido": 0.4
+  }
+ ],
+ "narracion": [
+  {
+   "desde": 0,
+   "hasta": 6,
+   "texto": "Ucrania, Rusia y la línea del frente. A mediados de octubre de 2026 la guerra se decide en el este, a lo largo de unos mil trescientos kilómetros de frente."
+  },
+  {
+   "desde": 6,
+   "hasta": 11.5,
+   "texto": "Carros: Leopard 2 y Bradley frente a T-90M. Del lado ucraniano, carros Leopard y vehículos Bradley. Del ruso, los T-90M."
+  },
+  {
+   "desde": 11.5,
+   "hasta": 17,
+   "texto": "Artillería: HIMARS y Bohdana frente a TOS-1A. Detrás de los carros, la artillería: HIMARS y Bohdana contra los lanzacohetes termobáricos TOS-1A."
+  },
+  {
+   "desde": 17,
+   "hasta": 22.5,
+   "texto": "Iskander y drones Lancet. Y de largo alcance, los misiles Iskander y los drones Lancet que persiguen a la artillería."
+  },
+  {
+   "desde": 22.5,
+   "hasta": 28.5,
+   "texto": "La línea de frente, kilómetro a kilómetro. Una línea que se mueve por kilómetros, no por provincias."
+  },
+  {
+   "desde": 28.5,
+   "hasta": 34.5,
+   "texto": "Cierre. Cada pieza de esta guerra se ve en el mapa; ninguna decide sola dónde queda el frente."
   }
  ]
 }

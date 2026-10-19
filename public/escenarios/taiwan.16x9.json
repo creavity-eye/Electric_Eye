@@ -270,8 +270,23 @@
   },
   {
    "id": "e00bc",
-   "desde": 1.7,
-   "hasta": null,
+   "desde": 6,
+   "hasta": 11,
+   "oculto": false,
+   "tipo": "pais",
+   "nombre": "China",
+   "iso": "CHN",
+   "color": "#9E1B32",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6,
+   "bando": "China"
+  },
+  {
+   "id": "e00bc-1",
+   "desde": 35,
+   "hasta": 42,
    "oculto": false,
    "tipo": "pais",
    "nombre": "China",
@@ -307,7 +322,8 @@
    "forma": "recta",
    "trazo": 1.6,
    "fundido": 0.2,
-   "estilo": "linea"
+   "estilo": "linea",
+   "bando": "China"
   },
   {
    "id": "e00be",
@@ -343,7 +359,8 @@
    "color": "#4F7DBA",
    "estilo": "punto",
    "etiqueta": "papel",
-   "fundido": 0.3
+   "fundido": 0.3,
+   "bando": "Taiwán y vecinos"
   },
   {
    "id": "e00bg",
@@ -360,7 +377,8 @@
    "color": "#4F7DBA",
    "estilo": "punto",
    "etiqueta": "papel",
-   "fundido": 0.3
+   "fundido": 0.3,
+   "bando": "Taiwán y vecinos"
   },
   {
    "id": "e00bh",
@@ -399,7 +417,8 @@
    "color": "#9E1B32",
    "discontinua": false,
    "estilo": "area",
-   "fundido": 0.5
+   "fundido": 0.5,
+   "bando": "China"
   },
   {
    "id": "e00bj",
@@ -416,7 +435,8 @@
    "color": "#9E1B32",
    "discontinua": false,
    "estilo": "area",
-   "fundido": 0.5
+   "fundido": 0.5,
+   "bando": "China"
   },
   {
    "id": "e00bk",
@@ -433,7 +453,8 @@
    "color": "#9E1B32",
    "discontinua": false,
    "estilo": "area",
-   "fundido": 0.5
+   "fundido": 0.5,
+   "bando": "China"
   },
   {
    "id": "e00bl",
@@ -450,7 +471,8 @@
    "color": "#9E1B32",
    "discontinua": false,
    "estilo": "area",
-   "fundido": 0.5
+   "fundido": 0.5,
+   "bando": "China"
   },
   {
    "id": "e00bm",
@@ -467,7 +489,8 @@
    "color": "#9E1B32",
    "discontinua": false,
    "estilo": "area",
-   "fundido": 0.5
+   "fundido": 0.5,
+   "bando": "China"
   },
   {
    "id": "e00bn",
@@ -490,7 +513,8 @@
    "fundido": 0.2,
    "forma": "unidad",
    "rumbo": 200,
-   "bandera": "CHN"
+   "bandera": "CHN",
+   "bando": "China"
   },
   {
    "id": "e00bo",
@@ -513,7 +537,8 @@
    "fundido": 0.2,
    "forma": "unidad",
    "rumbo": 250,
-   "bandera": "CHN"
+   "bandera": "CHN",
+   "bando": "China"
   },
   {
    "id": "e00bp",
@@ -536,7 +561,8 @@
    "fundido": 0.2,
    "forma": "unidad",
    "rumbo": 70,
-   "bandera": "CHN"
+   "bandera": "CHN",
+   "bando": "China"
   },
   {
    "id": "e00bq",
@@ -559,7 +585,8 @@
    "fundido": 0.2,
    "forma": "unidad",
    "rumbo": 20,
-   "bandera": "CHN"
+   "bandera": "CHN",
+   "bando": "China"
   },
   {
    "id": "e00br",
@@ -582,7 +609,8 @@
    "fundido": 0.2,
    "forma": "unidad",
    "rumbo": 330,
-   "bandera": "CHN"
+   "bandera": "CHN",
+   "bando": "China"
   },
   {
    "id": "e00bs",
@@ -706,7 +734,8 @@
    "forma": "recta",
    "trazo": 1.2,
    "fundido": 0.2,
-   "estilo": "linea"
+   "estilo": "linea",
+   "bando": "China"
   },
   {
    "id": "e00by",
@@ -723,7 +752,8 @@
    "color": "#4F7DBA",
    "estilo": "punto",
    "etiqueta": "papel",
-   "fundido": 0.3
+   "fundido": 0.3,
+   "bando": "Taiwán y vecinos"
   },
   {
    "id": "e00bz",
@@ -745,7 +775,8 @@
    "tamano": 1,
    "fundido": 0.2,
    "forma": "hexagono",
-   "bandera": "USA"
+   "bandera": "USA",
+   "bando": "Taiwán y vecinos"
   },
   {
    "id": "e00c0",
@@ -762,12 +793,13 @@
    "color": "#DD2736",
    "discontinua": false,
    "estilo": "objetivo",
-   "fundido": 0.5
+   "fundido": 0.5,
+   "bando": "China"
   },
   {
    "id": "e00c1",
    "desde": 37.2,
-   "hasta": 41.4,
+   "hasta": 41.8,
    "oculto": false,
    "tipo": "titulo",
    "nombre": "Título",
@@ -775,6 +807,43 @@
    "subtitulo": "entre la isla y China",
    "posicion": "abajo",
    "fundido": 0.4
+  }
+ ],
+ "narracion": [
+  {
+   "desde": 0,
+   "hasta": 6,
+   "texto": "Taiwán frente a la costa de Fujian. Más de veintitrés millones y medio de personas en una isla a la vista del continente."
+  },
+  {
+   "desde": 6,
+   "hasta": 11,
+   "texto": "El estrecho y las islas de Kinmen y Matsu. Medido sobre el mapa, el estrecho tiene unos ciento treinta y tres kilómetros de agua. Y Kinmen y Matsu, de Taiwán, están pegadas a China."
+  },
+  {
+   "desde": 11,
+   "hasta": 16,
+   "texto": "Hsinchu: la sede de TSMC. En Hsinchu tiene su sede TSMC, el mayor fabricante de chips por encargo del mundo."
+  },
+  {
+   "desde": 16,
+   "hasta": 23,
+   "texto": "Maniobras del EPL alrededor de la isla. Desde 2022, el Ejército Popular de Liberación ensaya el cerco de la isla."
+  },
+  {
+   "desde": 23,
+   "hasta": 29,
+   "texto": "Rutas marítimas: un bloqueo cortaría el Pacífico occidental. Un bloqueo cortaría una de las rutas marítimas más transitadas del mundo."
+  },
+  {
+   "desde": 29,
+   "hasta": 35,
+   "texto": "Vecinos: Yonaguni (Japón) a unos 110 km, Luzón al sur. Japón está a unos ciento diez kilómetros. Filipinas, al otro lado del canal de Bashi."
+  },
+  {
+   "desde": 35,
+   "hasta": 41,
+   "texto": "Cierre: el estrecho como diana. Por eso este estrecho es el punto más vigilado del Pacífico."
   }
  ]
 }

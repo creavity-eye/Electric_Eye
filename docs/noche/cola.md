@@ -45,7 +45,7 @@ Orden = prioridad. `qa-catalogo` siempre la última.
 | `reel-plantilla` | reel-maestro punto 4: plantilla de 90 s + §6.4 puntos 3–5 + prueba del editor; los 3 reels (Irán, Taiwán, Ucrania) tras incorporar reel-camara | ✅ | aff3e839c30d60c7b | SUBIDO 0e7b726 (plantilla 90 s, revisor §6.4, editor, 3 reels; vídeos a 10 fps interpolados → re-render con GPU) |
 | `reel-juez` | reel-maestro punto 5: juez de calidad (rúbrica REELS-CINE §8, ≥ 9 en todo) sobre los 18 reels 9:16 y luego los 3 de 90 s; corrige HIMARS y rótulos lejanos | ✅ | af6fbc74027bc8ff6 | SUBIDO (16/18 reels a 9,0; Taiwán y Frente de Ucrania 8,6; reels de 90 s juzgados REHACER → reel-rehacer) |
 | `reel-rehacer` | Aplicar el veredicto del juez: 3 reels de 90 s (cenitales, títulos→cartelas, Okinawa/TSMC, Natanz–Isfahán ×1,4, rutas de Israel, cifras, fuente de Taiwán, Japón) y «Maniobras»/«Bohdana»/TOS-1A en la galería, hasta ≥ 9 | ✅ | af1dae5d1c9ccbb81 | SUBIDO 0c814ac (3 reels de 90 s a 9,0; galería: T-90M al 83 % en frente-ucrania) |
-| `ruedas-sombreador` | Giro de ruedas y orugas en el sombreador para bajar las llamadas de dibujo (+10–24 % hoy) | ⏸ | | PENDIENTE por decisión del usuario (19-10): medir antes en su PC con `npm run medir-3d` |
+| `ruedas-sombreador` | Giro de ruedas y orugas en el sombreador para bajar las llamadas de dibujo (+10–24 % hoy) | ✖ | | DESCARTADA por el usuario (19-10) |
 | `fase2-quick-videos` | Fase 2: repo electric_quick_Videos (opción B) — SOLO cuando todo Electric Eye esté ✅ | ⏳ | | ver docs/fase2/DECISION.md |
 | `qa-catalogo-2` | Repetir la prueba final del catálogo + README con lo nuevo | ✅ | | c4f746f (547 piezas ok, 0 pendientes; escenarios 16:9 y 9:16, plantillas, Brasil, rutas, bases verificados; leyenda sin duplicados) |
 

@@ -200,49 +200,71 @@ export const focoEnMapa = (map: maplibregl.Map) => (x0: number, y0: number, x1: 
   return suma / (nx * ny * 4);
 };
 
+/** Lo que se ve de la historia en el encuadre (leyenda viva del reel, overlay.ts): por elemento y, sin dueño, por color. */
+export type PresenciaMapa = {
+  /** Fracción del cuadro de cada elemento (por su id): país, territorio y zona por su relleno; piezas, 0,05 si están dentro. */
+  porId: Map<string, number>;
+  /** Rellenos de épocas y frentes (sin elemento propio en el mapa), por color en minúsculas. */
+  porColor: Map<string, number>;
+};
+
 /**
- * Colores que se ven en el encuadre y cuánto ocupan (fracción del cuadro, en minúsculas): rellenos de países,
- * territorios, zonas y épocas muestreados en una rejilla de 12×21 puntos; las piezas (fichas, pines, rutas, frentes)
- * cuentan como presentes con 0,05 si alguna está en pantalla. Lo usa la leyenda viva del reel (overlay.ts).
+ * Presencia por IDENTIDAD (docs/APRENDIZAJES.md, regla 2): cada punto de una rejilla de 12×21 cuenta para el relleno
+ * visible de encima y para el elemento que lo produce (el país por su ISO, territorios y zonas por su id); las piezas con
+ * posición o trazado (fichas, pines, columnas, rutas, líneas) cuentan 0,05 si su punto o algún tramo cae en el encuadre.
+ * Los colores de la base (tierra, mar, relieve, batimetría) nunca cuentan: no son capas de la historia. Antes se medía
+ * por color y cada color se asociaba a la entrada más parecida (RGB < 100): la ruta azul ártica (#4A7FB0) «era» el gris
+ * de Rusia y la pastilla «Rusia» seguía con Japón en pantalla.
  */
-export const coloresEnMapa = (map: maplibregl.Map) => (p?: Proyecto, t?: number) => {
+export const presenciaEnMapa = (map: maplibregl.Map) => (p?: Proyecto, t?: number): PresenciaMapa => {
   const c = map.getContainer();
   const [W, H] = [c.clientWidth, c.clientHeight];
+  const porId = new Map<string, number>();
+  const porColor = new Map<string, number>();
+  const sumar = (m: Map<string, number>, k: string, v: number) => m.set(k, (m.get(k) ?? 0) + v);
   const capas = (map.getStyle()?.layers ?? []).map((l) => l.id).filter((id) => map.getLayoutProperty(id, 'visibility') !== 'none');
   const rellenos = capas.filter((id) => /^(mm-pais-relleno|mm-territorio|mm-zonas-relleno|mm-epoca-.*-relleno)$/.test(id));
-  const piezas = capas.filter((id) => /^mm-(pins|fichas|rutas|columnas|frente|ataque)/.test(id));
-  const out = new Map<string, number>();
-  const suma = (color: unknown, v: number) => {
-    if (typeof color !== 'string') return;
-    const k = color.trim().toLowerCase();
-    out.set(k, (out.get(k) ?? 0) + v);
-  };
-  const leer = (f: maplibregl.MapGeoJSONFeature) => {
-    const st = (f.state ?? {}) as {color?: string; op?: number};
-    return {color: st.color ?? f.properties?.color, op: Number(st.op ?? f.properties?.op ?? 1)};
-  };
+  const paises = new Map<string, string[]>();
+  for (const e of p?.elementos ?? []) if (e.tipo === 'pais' && !e.oculto && e.iso) paises.set(e.iso, [...(paises.get(e.iso) ?? []), e.id]);
   const [nx, ny] = [12, 21];
+  const celda = 1 / (nx * ny);
   if (rellenos.length) for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) {
     const fs = map.queryRenderedFeatures([((i + 0.5) / nx) * W, ((j + 0.5) / ny) * H], {layers: rellenos});
-    // Solo el relleno visible de encima (el primero opaco) cuenta en ese punto.
-    for (const f of fs) { const x = leer(f); if (x.color && x.op > 0.2) { suma(x.color, 1 / (nx * ny)); break; } }
-  }
-  if (piezas.length) {
-    const vistos = new Set<string>();
-    for (const f of map.queryRenderedFeatures([[0, 0], [W, H]], {layers: piezas})) {
-      const x = leer(f);
-      if (typeof x.color === 'string' && x.op > 0.2 && !vistos.has(x.color.toLowerCase())) { vistos.add(x.color.toLowerCase()); suma(x.color, 0.05); }
+    for (const f of fs) {
+      const st = (f.state ?? {}) as {color?: string; op?: number};
+      const op = Number(st.op ?? f.properties?.op ?? 0);
+      if (op <= 0.2) continue;
+      // Solo el relleno visible de encima cuenta en ese punto.
+      const capa = f.layer.id;
+      if (capa === 'mm-pais-relleno') for (const id of paises.get(String(f.id ?? '')) ?? []) sumar(porId, id, celda);
+      else if (f.properties?.eid != null) sumar(porId, String(f.properties.eid), celda);
+      else {
+        const color = st.color ?? f.properties?.color;
+        if (typeof color === 'string') sumar(porColor, color.trim().toLowerCase(), celda);
+      }
+      break;
     }
   }
-  // Piezas con posición (fichas, piezas 3D, emblemas, dianas y zonas): presentes si su punto cae en el encuadre mientras
-  // se ven. Se miden por su posición y no por la capa: las piezas 3D y los emblemas no se pueden consultar en el mapa.
-  if (p && t != null) for (const e of p.elementos as {tipo: string; oculto?: boolean; color?: string; en?: unknown; desde: number; hasta: number | null}[]) {
-    if (e.oculto || !e.color || !Array.isArray(e.en) || e.tipo === 'texto' || e.tipo === 'titulo') continue;
+  if (!p || t == null) return {porId, porColor};
+  const dentro = (en: [number, number]) => {
+    const q = map.project(en);
+    return q.x >= 0.04 * W && q.x <= 0.96 * W && q.y >= 0.08 * H && q.y <= 0.92 * H;
+  };
+  for (const e of p.elementos as {id: string; tipo: string; oculto?: boolean; en?: unknown; puntos?: unknown; desde: number; hasta: number | null}[]) {
+    if (e.oculto || e.tipo === 'texto' || e.tipo === 'titulo') continue;
     if (t < e.desde + 0.1 || (e.hasta != null && t > e.hasta - 0.2)) continue;
-    const q = map.project(e.en as [number, number]);
-    if (q.x >= 0.04 * W && q.x <= 0.96 * W && q.y >= 0.08 * H && q.y <= 0.92 * H) suma(e.color, 0.05);
+    // Piezas con posición (fichas, piezas 3D, emblemas, dianas): por su punto (las 3D no se pueden consultar en el mapa).
+    if (Array.isArray(e.en) && dentro(e.en as [number, number])) sumar(porId, e.id, 0.05);
+    // Rutas y líneas: algún tramo en el encuadre (muestreado a lo largo del trazado).
+    const pts = Array.isArray(e.puntos) ? (e.puntos as [number, number][]).filter((x) => Array.isArray(x) && x.length >= 2) : [];
+    let vista = pts.length === 1 && dentro(pts[0]);
+    for (let k = 1; k < pts.length && !vista; k++) for (let s = 0; s <= 8 && !vista; s++) {
+      const a = pts[k - 1], b = pts[k];
+      vista = dentro([a[0] + ((b[0] - a[0]) * s) / 8, a[1] + ((b[1] - a[1]) * s) / 8]);
+    }
+    if (vista) sumar(porId, e.id, 0.05);
   }
-  return out;
+  return {porId, porColor};
 };
 
 class Renderizador {
@@ -474,7 +496,7 @@ class Renderizador {
     medir('componerMapa', () => componerMapa(ctx, this.map.getCanvas(), lienzo.width, lienzo.height, this.p.opciones, this.p.estilo,
       {zoom: this.map.getZoom(), inclinacion: this.map.getPitch()}));
     sincronizar('gpu.componerMapa', lienzo);
-    medir('pintarOverlay', () => pintarOverlay(ctx, lienzo.width, lienzo.height, this.p, t, {datosEn: datosEnMapa(this.map), focoEn: focoEnMapa(this.map), coloresEn: coloresEnMapa(this.map), coberturasEn: coberturasEnMapa(this.map), memoria: this.memoriaOverlay}));
+    medir('pintarOverlay', () => pintarOverlay(ctx, lienzo.width, lienzo.height, this.p, t, {datosEn: datosEnMapa(this.map), focoEn: focoEnMapa(this.map), presenciaEn: presenciaEnMapa(this.map), coberturasEn: coberturasEnMapa(this.map), memoria: this.memoriaOverlay}));
     sincronizar('gpu.overlay', lienzo);
   }
 
