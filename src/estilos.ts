@@ -235,7 +235,7 @@ export const NOMBRES_ESTILO: Record<EstiloId, string> = {
   grabado: 'Grabado (papel antiguo)',
 };
 
-/** Estilos de imagen fija (public/teselas, scripts/generar-teselas-estilos.py): sin fronteras salvo que las pida un elemento. */
+/** Estilos de imagen fija (relieve/<estilo>, scripts/generar-teselas-estilos.py y generar-coberturas/grabado.py): sin fronteras salvo que las pida un elemento. */
 export const ESTILOS_IMAGEN: EstiloId[] = ['hipsometrico', 'tierra', 'noche-dramatica', 'coberturas', 'grabado'];
 const esImagen = (id: EstiloId) => ESTILOS_IMAGEN.includes(id);
 

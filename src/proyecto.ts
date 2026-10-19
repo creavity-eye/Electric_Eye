@@ -645,7 +645,7 @@ export const OPCIONES_DE_ESTILO: Partial<Record<EstiloId, Partial<OpcionesEstilo
   realista: {grano: 0.1, vineta: 0.4, desenfoque: 0.3, etalonaje: 0},
   luces: {globo: false, relieve: false, rios: false, ciudades: false, mares: false, colorearPaises: false, grano: 0.12,
     vineta: 0.55, desenfoque: 0.3, etalonaje: 0},
-  // Estilos de imagen fija (public/teselas, scripts/generar-teselas-estilos.py): sin divisiones políticas por defecto
+  // Estilos de imagen fija (relieve/<estilo>, scripts/generar-teselas-estilos.py y generar-coberturas/grabado.py): sin divisiones políticas por defecto
   // (las fronteras solo las traen los elementos: país resaltado, época…) y el relieve ya va en la propia imagen.
   hipsometrico: {globo: false, relieve: false, rios: false, provincias: false, colorearPaises: false, grano: 0.12,
     vineta: 0.35, desenfoque: 0.3, etalonaje: 0},

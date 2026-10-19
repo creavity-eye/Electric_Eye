@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Teselas fijas de los estilos «Hipsométrico clásico», «Tierra real» y «Noche dramática» (public/teselas/<estilo>/).
+"""Teselas fijas de los estilos «Hipsométrico clásico», «Tierra real» y «Noche dramática» (relieve/<estilo>/, servido como el relieve fijo y sin copia en dist/).
 
 Por qué: igual que el relieve fijo (scripts/generar-relieve.py), una imagen de atlas calculada UNA vez que solo se
 escala: no depende de la red al renderizar y no "hierve" al mover la cámara. Niveles 0–6 (256 px, WebP).
@@ -26,7 +26,7 @@ from PIL import Image
 
 Image.MAX_IMAGE_PIXELS = None
 ZMAX = 6
-RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'public', 'teselas')
+RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'relieve')
 
 
 def guardar(img, estilo, z, x, y, calidad=80):
