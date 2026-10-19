@@ -155,11 +155,15 @@ export const plantillaReel = (guion = {}) => {
         const hasta = r2(sigue ? desde + quiere : Math.min(fin + (b.id === 'cierre' && pl === planosPaso.at(-1) ? 0 : 0.5), desde + quiere));
         return {...e, desde, hasta, ...(sigue ? {cruza: true} : {})};
       };
+      // REELS-CINE §7: el título grande (72 px) es del gancho y del giro; en el resto (desarrollo, contexto, consecuencia)
+      // un título o un aviso va como subtítulo de pantalla (44 px, src/overlay.ts). Juez de reels (19-10): 4–5 títulos de
+      // 72 px por reel en mitad del desarrollo.
+      const deTitulo = b.id === 'gancho' || b.id === 'giro';
       if (paso.titulo) {
         const pal = palabras(paso.titulo);
         if (pal > TOPES.titulo) avisos.push(`Título «${paso.titulo}» con ${pal} palabras: ≤ ${TOPES.titulo} (§4).`);
         elementos.push(enPlano(p0, 0.2, {tipo: 'titulo', texto: paso.titulo, ...(paso.subtitulo ? {subtitulo: paso.subtitulo} : {}),
-          lectura: 'titulo'}, 'titulo'));
+          lectura: deTitulo ? 'titulo' : 'subtitulo'}, deTitulo ? 'titulo' : 'subtitulo'));
       }
       if (paso.fecha) elementos.push({tipo: 'fecha', texto: String(paso.fecha), desde: r2(desdePaso), hasta: r2(finPaso)});
       const rotulos = (paso.rotulos ?? []).slice(0, TOPES.rotulosPorPaso);
@@ -200,7 +204,8 @@ export const plantillaReel = (guion = {}) => {
       }
       if (paso.aviso) {
         const pl = paso.cartela && planosPaso.length > 1 ? planosPaso.at(-1) : p0;
-        elementos.push(enPlano(pl, 0.2, {tipo: 'titulo', texto: conFuente(paso.aviso, 'Aviso'), lectura: 'aviso'}, 'aviso'));
+        elementos.push(enPlano(pl, 0.2, {tipo: 'titulo', texto: conFuente(paso.aviso, 'Aviso'), lectura: deTitulo ? 'aviso' : 'subtitulo'},
+          deTitulo ? 'aviso' : 'subtitulo'));
       }
       if (paso.cierre) {
         const pal = palabras(paso.cierre);

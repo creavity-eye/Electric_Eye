@@ -985,7 +985,9 @@ const pintarTituloReel = (
   ctx.save();
   ctx.globalAlpha = op;
   const texto = e.texto.toUpperCase();
-  let tam = LETRA_REEL.titulo;
+  // Subtítulo de pantalla (lectura «subtitulo»: un hecho en mitad del desarrollo): la misma caja, a 44 px.
+  const sub = e.lectura === 'subtitulo';
+  let tam: number = sub ? LETRA_REEL.subtitulo : LETRA_REEL.titulo;
   let lineas: string[] = [];
   const partir = () => {
     ctx.font = `600 ${tam * s}px ${TITULAR}`;
@@ -1001,7 +1003,7 @@ const pintarTituloReel = (
   // 72 px; si no cabe en 2 líneas, se reduce poco a poco (nunca bajo 48) en vez de cortarse.
   for (;;) {
     lineas = partir();
-    if ((lineas.length <= 2 && lineas.every((l) => ctx.measureText(l).width <= anchoMax)) || tam <= 48) break;
+    if ((lineas.length <= 2 && lineas.every((l) => ctx.measureText(l).width <= anchoMax)) || tam <= (sub ? 40 : 48)) break;
     tam -= 4;
   }
   const inter = tam * s * (LETRA_REEL.interTitulo / LETRA_REEL.titulo);

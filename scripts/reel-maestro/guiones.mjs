@@ -38,10 +38,14 @@ export const GUIONES = {
         {centro: [56.4, 26.4], zoom: 6, cartela: {texto: '≈ 34 km de anchura', fuente: 'EIA'}},
         {centro: [38.5, 34.8], zoom: 5, rotulos: [{texto: 'Cae Asad', en: [38.6, 35.6]}], fecha: 'Dic. 2024'},
         {centro: [44.5, 32], zoom: 3.6, titulo: 'La guerra de 12 días', fecha: 'Junio de 2025'},
-        {centro: [43, 33], zoom: 4, rotulos: [{texto: 'Ataques de Israel', en: [43, 31.6]}]},
-        {centro: [51.6, 33.6], zoom: 6, rotulos: [{texto: 'Natanz', en: [52.3, 33.72]}], piezas: [21]},
-        {centro: [51, 34.9], zoom: 6.2, rotulos: [{texto: 'Fordo', en: [50.9, 35.4]}], piezas: [22]},
-        {centro: [51.7, 32.6], zoom: 6.2, rotulos: [{texto: 'Isfahán', en: [51.2, 32.4]}], piezas: [23]},
+        // Rutas del escenario (Israel → Natanz y Fordo) con otra traza, ESQUEMÁTICA: por Jordania e Irak, para no tachar
+        // Siria ni su nombre (juez de reels, 19-10). No es la ruta real de vuelo, que no es pública.
+        {centro: [43, 33], zoom: 4, rotulos: [{texto: 'Ataques de Israel', en: [42.5, 30.9]}],
+          piezas: [{i: 28, puntos: [[35.55, 32.85], [36.9, 32.0], [39, 31.6], [44.5, 32.4], [51.73, 33.72]]},
+            {i: 29, puntos: [[35.55, 32.85], [36.9, 32.0], [39, 31.6], [44.5, 32.8], [50.99, 34.88]]}]},
+        {centro: [51.6, 33.6], zoom: 5.5, rotulos: [{texto: 'Natanz', en: [52.3, 33.72]}], piezas: [21]},
+        {centro: [51, 34.9], zoom: 5.7, rotulos: [{texto: 'Fordo', en: [50.9, 35.4]}], piezas: [22]},
+        {centro: [51.7, 32.6], zoom: 5.7, rotulos: [{texto: 'Isfahán', en: [51.2, 32.4]}], piezas: [23]},
         {centro: [51.2, 34], zoom: 5.4, aviso: {texto: 'EE. UU. bombardea Fordo', fuente: 'Pentágono, 22-6-2025'}},
         {centro: [51.3, 25.3], zoom: 6, rotulos: [{texto: 'Al Udeid', en: [51.0, 24.8]}], piezas: [31, 36]},
         {centro: [51.6, 27], zoom: 5, aviso: {texto: 'Irán responde contra Al Udeid', fuente: 'Reuters, 23-6-2025'}, piezas: [35]},
@@ -64,6 +68,8 @@ export const GUIONES = {
   },
   taiwan: {
     base: 'taiwan', nombre: 'Reel 90 s · Taiwán',
+    // Línea de fuente corta (≤ 2 líneas a 30 px); las maniobras ya dicen «(esquema)» en su rótulo.
+    fuente: 'Natural Earth · Rutas: P. Benden (CC BY 4.0) · Min. Interior · BCG/SIA · Energía de Taiwán · Reuters · EPL',
     pasos: {
       gancho: {centro: [120.6, 24], zoom: 4.8, titulo: '¿Puede China cercar Taiwán?'},
       contexto: [
@@ -84,7 +90,8 @@ export const GUIONES = {
         {centro: [122.6, 24.3], zoom: 5.8, piezas: [30, 29]},
         {centro: [122.6, 24.3], zoom: 5.6, cartela: {texto: '≈ 110 km de Taiwán', fuente: 'medido sobre el mapa'}},
         {centro: [127.7, 26.4], zoom: 5.6, rotulos: [{texto: 'Okinawa', en: [127.9, 27]}], piezas: [32]},
-        {centro: [124, 24.5], zoom: 4.2, aviso: {texto: 'Japón vigila de cerca', fuente: 'Ministerio de Defensa de Japón'}},
+        // Antes, aviso «Japón vigila de cerca» con una fuente sin documento concreto: fuera (juez de reels, 19-10).
+        {centro: [124, 25.5], zoom: 4.2, rotulos: [{texto: 'Islas Ryukyu', en: [128.4, 27.9]}]},
         {centro: [121.5, 24.5], zoom: 4.2, piezas: [33]},
       ],
       giro: [

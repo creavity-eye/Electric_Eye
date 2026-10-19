@@ -23,7 +23,9 @@ const salida = join(RAIZ, opcion('salida', '.tmp/juez'));
 const origen = opcion('origen', null);
 const ids = args.filter((a) => !a.startsWith('--'));
 const indice = JSON.parse(readFileSync(join(RAIZ, 'public/escenarios/indice.json'), 'utf8'));
-const lista = (Array.isArray(indice) ? indice : indice.escenarios).filter((e) => !ids.length || ids.includes(e.id));
+// --proyectos=a.json,b.json: juzga esos proyectos sueltos (p. ej. los reels de 90 s de scripts/reel-maestro/proyectos).
+const sueltos = opcion('proyectos', null)?.split(',').map((f) => ({id: f.replace(/^.*\//, '').replace(/\.json$/, ''), fichero: f}));
+const lista = sueltos ?? (Array.isArray(indice) ? indice : indice.escenarios).filter((e) => !ids.length || ids.includes(e.id));
 mkdirSync(salida, {recursive: true});
 
 const exe = ['/opt/pw-browsers/chromium', '/usr/bin/chromium', '/usr/bin/google-chrome'].find((p) => existsSync(p));
@@ -73,7 +75,7 @@ const norm = (x) => String(x ?? '').toLocaleUpperCase('es').replace(/\s+/g, ' ')
 const r2 = (v) => Math.round(v * 100) / 100;
 let malos = 0;
 for (const e of lista) {
-  const p0 = JSON.parse(readFileSync(origen ? join(RAIZ, origen, e.proyectos.v) : join(RAIZ, 'public', e.proyectos.v), 'utf8'));
+  const p0 = JSON.parse(readFileSync(e.fichero ? join(RAIZ, e.fichero) : origen ? join(RAIZ, origen, e.proyectos.v) : join(RAIZ, 'public', e.proyectos.v), 'utf8'));
   const p = {...p0, ancho: 540, alto: 960};
   const textos = p0.elementos.filter((x) => x.tipo === 'texto' && !x.oculto && String(x.texto ?? '').trim());
   const est = new Map(textos.map((x) => [x.id, {texto: x.texto, desde: x.desde ?? 0, hasta: x.hasta ?? p0.duracion, util: 0, visto: 0, desvios: []}]));
