@@ -1132,9 +1132,9 @@ async function renderCatalogo() {
   ins.append(el('p', {className: 'ayuda', textContent: `Línea de fuente del vídeo: ${p.fuente || '(vacía)'}`}));
 }
 
-function añadirCapa(c: EntradaCatalogo) {
+function añadirCapa(c: EntradaCatalogo, extra: Partial<ElemCapa> = {}) {
   const e: ElemCapa = {id: uid(), tipo: 'capa', nombre: c.nombre, capa: c.id, color: '', opacidad: 1, revela: 2, direccion: 90,
-    estilo: {}, credito: creditoDe(c), desde: ajustarFps(t), hasta: null, fundido: 0.6};
+    estilo: {}, credito: creditoDe(c), desde: ajustarFps(t), hasta: null, fundido: 0.6, ...extra};
   cambio(() => {
     p.elementos.push(e);
     p.fuente = sumarCredito(p.fuente, e.credito!);
@@ -1422,7 +1422,24 @@ function renderHerramientas() {
     b.addEventListener('click', () => usarHerramienta(id));
     c.append(b);
   }
+  // Interruptor de las rutas comerciales (capa rutas-maritimas con flechas): un clic la pone sobre cualquier mapa, otro la quita.
+  const conRutas = p.elementos.some((e) => e.tipo === 'capa' && e.capa === 'rutas-maritimas');
+  const r = el('button', {className: conRutas ? 'activo' : '',
+    title: 'Rutas comerciales marítimas con flechas animadas (Paul Benden, CC BY 4.0; trazado de 2012, contexto, no tráfico actual). Clic para ponerlas o quitarlas.'});
+  r.append(el('b', {textContent: '⇄'}), 'Rutas comerciales');
+  r.addEventListener('click', () => void alternarRutas());
+  c.append(r);
   $('ayuda-herramienta').textContent = HERRAMIENTAS.find((h) => h[0] === herramienta)![3];
+}
+
+async function alternarRutas() {
+  if (p.elementos.some((e) => e.tipo === 'capa' && e.capa === 'rutas-maritimas')) quitarCapa('rutas-maritimas');
+  else {
+    const c = (await cargarCatalogo()).find((x) => x.id === 'rutas-maritimas');
+    if (!c) return;
+    añadirCapa(c, {desde: 0, filtro: {categorias: ['principal', 'media']}, estilo: {flechas: true}});
+  }
+  renderHerramientas();
 }
 
 function usarHerramienta(h: Herramienta) {

@@ -28,7 +28,7 @@
   "etalonaje": 0,
   "idioma": "es"
  },
- "fuente": "Natural Earth · Posiciones: esquema",
+ "fuente": "Natural Earth · Posiciones: esquema · Rutas: P. Benden (CC BY 4.0)",
  "preset": null,
  "marca": null,
  "camara": [
@@ -375,7 +375,37 @@
  ],
  "elementos": [
   {
-   "id": "e014i",
+   "id": "e014n",
+   "desde": 1,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "capa",
+   "nombre": "Rutas marítimas",
+   "capa": "rutas-maritimas",
+   "color": "",
+   "opacidad": 1,
+   "filtro": {
+    "categorias": [
+     "principal",
+     "media"
+    ],
+    "caja": [
+     100,
+     -2,
+     125,
+     25
+    ]
+   },
+   "estilo": {
+    "flechas": true
+   },
+   "revela": 2,
+   "direccion": 90,
+   "credito": "Rutas: P. Benden (CC BY 4.0)",
+   "fundido": 0.6
+  },
+  {
+   "id": "e014o",
    "desde": 0.4,
    "hasta": 4.9,
    "oculto": false,
@@ -388,7 +418,7 @@
    "cruza": true
   },
   {
-   "id": "e014j",
+   "id": "e014p",
    "desde": 4.2,
    "hasta": null,
    "oculto": false,
@@ -398,7 +428,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e014k",
+   "id": "e014q",
    "desde": 1.2,
    "hasta": 30.4,
    "oculto": false,
@@ -407,7 +437,7 @@
    "fundido": 0.5
   },
   {
-   "id": "e014l",
+   "id": "e014r",
    "desde": 0.8,
    "hasta": null,
    "oculto": false,
@@ -422,7 +452,7 @@
    "bando": "China"
   },
   {
-   "id": "e014m",
+   "id": "e014s",
    "desde": 1.6,
    "hasta": null,
    "oculto": false,
@@ -437,7 +467,7 @@
    "bando": "Filipinas"
   },
   {
-   "id": "e014n",
+   "id": "e014t",
    "desde": 2.2,
    "hasta": null,
    "oculto": false,
@@ -452,7 +482,7 @@
    "bando": "Vietnam"
   },
   {
-   "id": "e014o",
+   "id": "e014u",
    "desde": 6.6,
    "hasta": 8.6,
    "oculto": false,
@@ -469,7 +499,7 @@
    "fundido": 0.3
   },
   {
-   "id": "e014p",
+   "id": "e014v",
    "desde": 6.45,
    "hasta": 8.6,
    "oculto": false,
@@ -488,7 +518,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e014q",
+   "id": "e014w",
    "desde": 8.7,
    "hasta": 10.3,
    "oculto": false,
@@ -505,7 +535,7 @@
    "fundido": 0.3
   },
   {
-   "id": "e014r",
+   "id": "e014x",
    "desde": 8.7,
    "hasta": 10.3,
    "oculto": false,
@@ -524,7 +554,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e014s",
+   "id": "e014y",
    "desde": 10.3,
    "hasta": 11.9,
    "oculto": false,
@@ -541,7 +571,7 @@
    "fundido": 0.3
   },
   {
-   "id": "e014t",
+   "id": "e014z",
    "desde": 9.45,
    "hasta": 11.9,
    "oculto": false,
@@ -560,7 +590,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e014u",
+   "id": "e0150",
    "desde": 7.6,
    "hasta": 11.5,
    "oculto": false,
@@ -584,7 +614,7 @@
    "pais": "CHN"
   },
   {
-   "id": "e014v",
+   "id": "e0151",
    "desde": 8,
    "hasta": 12.9,
    "oculto": false,
@@ -602,7 +632,7 @@
    "cruza": true
   },
   {
-   "id": "e014w",
+   "id": "e0152",
    "desde": 12,
    "hasta": 16.4,
    "oculto": false,
@@ -619,7 +649,7 @@
    "fundido": 0.3
   },
   {
-   "id": "e014x",
+   "id": "e0153",
    "desde": 12,
    "hasta": 16.4,
    "oculto": false,
@@ -638,7 +668,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e014y",
+   "id": "e0154",
    "desde": 12.3,
    "hasta": 17,
    "oculto": false,
@@ -662,7 +692,7 @@
    "pais": "CHN"
   },
   {
-   "id": "e014z",
+   "id": "e0155",
    "desde": 13,
    "hasta": 17.2,
    "oculto": false,
@@ -680,7 +710,7 @@
    "cruza": true
   },
   {
-   "id": "e0150",
+   "id": "e0156",
    "desde": 18.1,
    "hasta": 22.5,
    "oculto": false,
@@ -704,7 +734,7 @@
    "pais": "PHL"
   },
   {
-   "id": "e0151",
+   "id": "e0157",
    "desde": 18.4,
    "hasta": 22.5,
    "oculto": false,
@@ -727,7 +757,7 @@
    "bandera": "PHL"
   },
   {
-   "id": "e0152",
+   "id": "e0158",
    "desde": 18.6,
    "hasta": 22.5,
    "oculto": false,
@@ -746,7 +776,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e0153",
+   "id": "e0159",
    "desde": 18.9,
    "hasta": 22.5,
    "oculto": false,
@@ -765,7 +795,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e0154",
+   "id": "e015a",
    "desde": 23,
    "hasta": 28.5,
    "oculto": false,
@@ -789,7 +819,7 @@
    "pais": "VNM"
   },
   {
-   "id": "e0155",
+   "id": "e015b",
    "desde": 23.4,
    "hasta": 28.5,
    "oculto": false,
@@ -813,7 +843,7 @@
    "pais": "USA"
   },
   {
-   "id": "e0156",
+   "id": "e015c",
    "desde": 23.6,
    "hasta": 28,
    "oculto": false,
@@ -832,7 +862,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e0157",
+   "id": "e015d",
    "desde": 23.9,
    "hasta": 28.3,
    "oculto": false,
@@ -851,7 +881,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e0158",
+   "id": "e015e",
    "desde": 29,
    "hasta": 34.2,
    "oculto": false,
@@ -868,7 +898,7 @@
    "fundido": 0.5
   },
   {
-   "id": "e0159",
+   "id": "e015f",
    "desde": 30.4,
    "hasta": 34.6,
    "oculto": false,

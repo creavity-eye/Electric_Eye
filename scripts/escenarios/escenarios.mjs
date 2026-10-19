@@ -1184,6 +1184,7 @@ export const ESCENARIOS = [
         locucion: 'Treinta y tres kilómetros de agua que sostienen buena parte de la energía del planeta.', v: {zoom: 4.3, zoom_final: 4.0}},
     ],
     elementos: [
+      {tipo: 'capa', capa: 'rutas-maritimas', filtro: {categorias: ['principal', 'media'], caja: [52, 5, 75, 27]}, estilo: {flechas: true}, revela: 2, desde: 1.0},
       {tipo: 'titulo', texto: 'Ormuz', subtitulo: 'La flota, los drones y el paso del petróleo', desde: 0.4, hasta: 4.9, v: {subtitulo: ''}},
       {tipo: 'fecha', texto: '2026', desde: 4.2, fundido: 0.4},
       {tipo: 'leyenda', desde: 1.2},
@@ -1335,6 +1336,7 @@ export const ESCENARIOS = [
         locucion: 'Dos ejércitos, una línea y una capital a cuarenta kilómetros.', v: {centro: [126.5, 38.3], zoom: 4.9, zoom_final: 4.5}},
     ],
     elementos: [
+      {tipo: 'capa', capa: 'rutas-maritimas', filtro: {categorias: ['principal', 'media'], caja: [118, 28, 140, 42]}, estilo: {flechas: true}, revela: 2, desde: 1.0},
       {tipo: 'titulo', texto: 'Corea', subtitulo: 'Misiles al norte, carros y artillería al sur', desde: 0.4, hasta: 4.6, v: {subtitulo: ''}},
       {tipo: 'fecha', texto: 'ESQUEMA · 2026', desde: 4.2, fundido: 0.4},
       {tipo: 'leyenda', desde: 1.2},
@@ -1406,6 +1408,7 @@ export const ESCENARIOS = [
         locucion: 'En 2016 un tribunal de La Haya dio la razón a Filipinas; China no lo reconoce.', v: {zoom: 4.4, zoom_final: 4.0}},
     ],
     elementos: [
+      {tipo: 'capa', capa: 'rutas-maritimas', filtro: {categorias: ['principal', 'media'], caja: [100, -2, 125, 25]}, estilo: {flechas: true}, revela: 2, desde: 1.0},
       {tipo: 'titulo', texto: 'Mar de China Meridional', subtitulo: 'Arrecifes, bases y buques en disputa', desde: 0.4, hasta: 4.9, v: {subtitulo: ''}},
       {tipo: 'fecha', texto: 'ESQUEMA · 2026', desde: 4.2, fundido: 0.4},
       {tipo: 'leyenda', desde: 1.2},

@@ -21,7 +21,7 @@
   "formato": "1920x1080",
   "duracion": 42,
   "inclinacion": 58,
-  "fuente": "Natural Earth · Petróleo: EIA (2024) · Piezas y posiciones: esquema",
+  "fuente": "Natural Earth · Petróleo: EIA (2024) · Piezas y posiciones: esquema · Rutas: P. Benden (CC BY 4.0)",
   "planos": [
    {
     "n": 1,
@@ -47,6 +47,7 @@
      "corte": false
     },
     "elementos": [
+     "1.0 s · capa: rutas-maritimas",
      "0.4 s · titulo: Ormuz",
      "4.2 s · fecha: 2026",
      "1.2 s · leyenda: ",
@@ -243,7 +244,7 @@
   "formato": "1080x1920",
   "duracion": 42,
   "inclinacion": 55,
-  "fuente": "Natural Earth · EIA · Posiciones: esquema",
+  "fuente": "Natural Earth · EIA · Posiciones: esquema · Rutas: P. Benden (CC BY 4.0)",
   "planos": [
    {
     "n": 1,
@@ -269,6 +270,7 @@
      "corte": false
     },
     "elementos": [
+     "1.0 s · capa: rutas-maritimas",
      "0.4 s · titulo: Ormuz",
      "4.2 s · fecha: 2026",
      "1.2 s · leyenda: ",
