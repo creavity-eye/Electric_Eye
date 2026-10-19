@@ -201,8 +201,8 @@ export const PALETAS: Record<EstiloId, Paleta> = {
   },
   // Grabado / papel antiguo: papel marfil, relieve a normales en sepia, costa de buril y el mar con líneas de agua.
   grabado: {
-    espacio: '#D9CCAE', oceano: '#E3D6B8', tierra: '#EEE3C8', frontera: 'rgba(74,48,28,0.7)', costa: 'rgba(74,48,28,0.9)',
-    provincia: 'rgba(74,48,28,0.3)', rio: '#6E5A44', lago: '#E3D6B8',
+    espacio: '#CDBE9C', oceano: '#D6C7A4', tierra: '#EEE3C8', frontera: 'rgba(74,48,28,0.7)', costa: 'rgba(74,48,28,0.9)',
+    provincia: 'rgba(74,48,28,0.3)', rio: '#6E5A44', lago: '#D6C7A4',
     etiquetaPais: '#3A2716', haloPais: 'rgba(238,227,200,0.9)', ciudad: '#3A2716', ciudadTexto: '#3A2716',
     haloCiudad: 'rgba(238,227,200,0.92)', mar: '#5C4A36', sombra: '#4A301C', luz: '#FFF8E8', intensidadRelieve: 0.3,
     politico: ['rgba(0,0,0,0)'],
@@ -554,16 +554,16 @@ const capasBase = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rampa: [number, s
     } else if (id === 'grabado') {
       // Líneas de agua de los grabados: trazos paralelos a la costa que se apagan mar adentro. Se trazan a los dos lados
       // del contorno de los países (el sentido de los anillos no importa) y la tierra tapa los de dentro y las fronteras.
-      [[3, 0.55, 0.9], [7, 0.42, 0.8], [12, 0.3, 0.7], [18, 0.2, 0.6], [26, 0.12, 0.55]].forEach(([d, op, an], i) => {
+      [[3, 0.32, 0.6], [7, 0.2, 0.5], [12, 0.12, 0.5]].forEach(([d, op, an], i) => {
         for (const s of [1, -1]) {
           capas.push({id: `agua-${i}-${s > 0 ? 'a' : 'b'}`, type: 'line', source: 'ne-paises', layout: UNIONES, paint: {
             'line-color': c.sombra, 'line-opacity': op, 'line-width': an,
-            'line-offset': ['interpolate', ['linear'], ['zoom'], 1, s * d * 0.55, 4, s * d, 8, s * d * 1.3] as unknown as ExpressionSpecification}});
+            'line-offset': ['interpolate', ['linear'], ['zoom'], 1, s * d * 0.5, 4, s * d * 0.8, 8, s * d * 1.3] as unknown as ExpressionSpecification}});
         }
       });
       // Costa de buril: trazo grueso bajo la tierra, solo asoma la mitad de fuera (las fronteras quedan tapadas).
       capas.push({id: 'costa-buril', type: 'line', source: 'ne-paises', layout: UNIONES, paint: {
-        'line-color': c.costa, 'line-width': ['interpolate', ['linear'], ['zoom'], 1, 2.2, 5, 3.4, 9, 4.4] as unknown as ExpressionSpecification}});
+        'line-color': c.costa, 'line-width': ['interpolate', ['linear'], ['zoom'], 1, 1.6, 5, 2.6, 9, 3.6] as unknown as ExpressionSpecification}});
       capas.push({id: 'tierra', type: 'fill', source: 'ne-paises', paint: {'fill-color': c.tierra}});
       capas.push({id: 'lagos', type: 'fill', source: 'ne-lagos', paint: {'fill-color': c.lago}});
       capas.push({id: 'lagos-borde', type: 'line', source: 'ne-lagos', paint: {'line-color': c.costa, 'line-width': 1}});

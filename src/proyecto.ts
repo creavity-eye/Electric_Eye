@@ -655,7 +655,7 @@ export const OPCIONES_DE_ESTILO: Partial<Record<EstiloId, Partial<OpcionesEstilo
     vineta: 0.6, desenfoque: 0.3, etalonaje: 0},
   coberturas: {globo: false, relieve: false, rios: false, provincias: false, colorearPaises: false, grano: 0.08,
     vineta: 0.35, desenfoque: 0.3, etalonaje: 0},
-  grabado: {globo: false, relieve: false, rios: true, provincias: false, colorearPaises: false, grano: 0.3,
+  grabado: {globo: false, relieve: false, rios: false, provincias: false, colorearPaises: false, grano: 0.3,
     vineta: 0.5, desenfoque: 0.2, etalonaje: 0},
 };
 
