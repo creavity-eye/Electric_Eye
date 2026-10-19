@@ -6,10 +6,10 @@
   <title>Electric Eye</title>
   <link rel="icon" id="favicon" type="image/svg+xml" href="marca/logo.svg" />
   <link rel="apple-touch-icon" href="marca/apple-touch-icon.png" />
-  <script type="module" crossorigin src="./assets/editor-CAPCMX0K.js"></script>
+  <script type="module" crossorigin src="./assets/editor-C0sPbNBl.js"></script>
   <link rel="modulepreload" crossorigin href="./assets/exportar-BkNBWvuH.js">
   <link rel="stylesheet" crossorigin href="./assets/exportar-RZO-t2LB.css">
-  <link rel="stylesheet" crossorigin href="./assets/editor-BSzpRvII.css">
+  <link rel="stylesheet" crossorigin href="./assets/editor-BwgHOmvd.css">
 </head>
 <body>
   <header class="barra">
@@ -35,7 +35,7 @@
         <button id="b-horizontal" title="Horizontal 16:9 (YouTube)">▭ Horizontal</button>
         <button id="b-reel" title="Vertical 9:16 (Reels, TikTok, Shorts)">▯ Reel</button>
       </div>
-      <label class="mini">Formato
+      <label id="l-formato" class="mini">Formato
         <select id="formato" title="Formato del vídeo">
           <option value="1920x1080">16:9 · 1080p</option>
           <option value="3840x2160">16:9 · 4K</option>
@@ -46,10 +46,10 @@
           <option value="1440x1080">4:3 · Inserto</option>
         </select>
       </label>
-      <label class="mini" title="Márgenes del vídeo vertical que no deben llevar texto (los tapa la interfaz de Reels/TikTok/Shorts). Fuentes y estado de verificación en src/formatos.ts">Zona segura
+      <label id="l-zona" class="mini" title="Márgenes del vídeo vertical que no deben llevar texto (los tapa la interfaz de Reels/TikTok/Shorts). Fuentes y estado de verificación en src/formatos.ts">Zona segura
         <select id="zona-segura" title="Zona segura del vídeo vertical"></select>
       </label>
-      <label class="mini">FPS
+      <label id="l-fps" class="mini">FPS
         <select id="fps" title="Fotogramas por segundo"><option>24</option><option>25</option><option selected>30</option><option>50</option><option>60</option></select>
       </label>
     </div>
