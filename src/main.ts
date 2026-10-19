@@ -1437,7 +1437,9 @@ async function alternarRutas() {
   else {
     const c = (await cargarCatalogo()).find((x) => x.id === 'rutas-maritimas');
     if (!c) return;
-    añadirCapa(c, {desde: 0, filtro: {categorias: ['principal', 'media']}, estilo: {flechas: true}});
+    // Visible ya en el segundo 0, sin revelado ni fundido: con el editor parado en 0 s, una capa que empieza en 0 (o se
+    // revela en 2 s) está en opacidad 0 justo en ese instante y no se veía hasta darle a reproducir.
+    añadirCapa(c, {desde: -0.05, revela: 0, fundido: 0, filtro: {categorias: ['principal', 'media']}, estilo: {flechas: true}});
   }
   renderHerramientas();
 }

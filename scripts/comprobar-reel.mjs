@@ -65,8 +65,9 @@ try {
       const donde = `${esc} t=${t}`;
       for (const c of cajas) {
         const [x0, y0, x1, y1] = c.caja;
-        const abajo = c.tipo === 'fuente' ? 1290 : 1248;
-        if (x0 < 119.5 || x1 > 960.5 || y0 < 289.5 || y1 > abajo + 0.5) fallos.push(`${donde}: «${c.texto}» (${c.tipo}) fuera de la caja segura [${c.caja}]`);
+        // La fuente va arriba a la izquierda, sobre la cabecera: su límite de arriba es la zona segura oficial (TikTok, 240).
+        const arriba = c.tipo === 'fuente' ? 240 : 290;
+        if (x0 < 119.5 || x1 > 960.5 || y0 < arriba - 0.5 || y1 > 1248.5) fallos.push(`${donde}: «${c.texto}» (${c.tipo}) fuera de la caja segura [${c.caja}]`);
         if (x1 > 780.5 && y1 > 840) fallos.push(`${donde}: «${c.texto}» invade la banda de botones`);
         const minimo = {rotulo: 40, cartela: 40, leyenda: 34, fuente: 22, fecha: 40, titulo: 40}[c.tipo] ?? 30;
         if (c.px < minimo - 0.5) fallos.push(`${donde}: «${c.texto}» a ${c.px.toFixed(1)} px (< ${minimo})`);
