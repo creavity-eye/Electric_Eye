@@ -34,192 +34,400 @@
  "marca": null,
  "camara": [
   {
-   "id": "k0",
    "t": 0,
    "centro": [
     18,
     50
    ],
    "zoom": 3.4,
-   "rumbo": -10,
-   "inclinacion": 62,
-   "curva": "lineal",
-   "vuelo": false
+   "rumbo": -12.25,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_general",
+   "id": "k0"
   },
   {
-   "id": "k1",
+   "t": 2.99,
+   "centro": [
+    18,
+    50
+   ],
+   "zoom": 3.579,
+   "rumbo": -12.25,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "id": "k1"
+  },
+  {
+   "t": 3,
+   "centro": [
+    18,
+    50
+   ],
+   "zoom": 3.58,
+   "rumbo": 7.75,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_general",
+   "corte": true,
+   "ritmo": true,
+   "id": "k2"
+  },
+  {
    "t": 5.99,
    "centro": [
     18,
     50
    ],
-   "zoom": 3.67,
-   "rumbo": -14.49,
-   "inclinacion": 62,
-   "curva": "lineal",
-   "vuelo": false
+   "zoom": 3.759,
+   "rumbo": 7.75,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "id": "k3"
   },
   {
-   "id": "k2",
    "t": 6,
    "centro": [
-    12.7,
-    51.7
+    12.63399,
+    51.61412
    ],
    "zoom": 5.5,
-   "rumbo": 15,
-   "inclinacion": 62,
-   "curva": "lineal",
+   "rumbo": 12.75,
+   "inclinacion": 55,
+   "curva": "suave",
    "vuelo": false,
-   "corte": true
+   "plano": "plano_general",
+   "corte": true,
+   "id": "k4"
   },
   {
-   "id": "k3",
+   "t": 8.55,
+   "centro": [
+    12.63399,
+    51.61412
+   ],
+   "zoom": 5.653,
+   "rumbo": 12.75,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "id": "k5"
+  },
+  {
+   "t": 8.56,
+   "centro": [
+    13.09955,
+    52.144
+   ],
+   "zoom": 5.254,
+   "rumbo": -7.25,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_general",
+   "corte": true,
+   "id": "k6"
+  },
+  {
    "t": 11.99,
    "centro": [
-    12.89967,
-    51.60017
+    13.09955,
+    52.144
    ],
-   "zoom": 5.8,
-   "rumbo": 10.51,
-   "inclinacion": 62,
-   "curva": "lineal",
-   "vuelo": false
+   "zoom": 5.459,
+   "rumbo": -7.25,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "id": "k7"
   },
   {
-   "id": "k4",
    "t": 12,
    "centro": [
-    14.04815,
-    52.20752
+    13.40346,
+    52.5166
    ],
    "zoom": 4.5,
-   "rumbo": -20,
-   "inclinacion": 62,
-   "curva": "lineal",
+   "rumbo": -22.25,
+   "inclinacion": 55,
+   "curva": "suave",
    "vuelo": false,
-   "corte": true
+   "plano": "plano_general",
+   "corte": true,
+   "id": "k8"
   },
   {
-   "id": "k5",
+   "t": 14.99,
+   "centro": [
+    13.40346,
+    52.5166
+   ],
+   "zoom": 4.679,
+   "rumbo": -22.25,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "id": "k9"
+  },
+  {
+   "t": 15,
+   "centro": [
+    13.40346,
+    52.5166
+   ],
+   "zoom": 4.68,
+   "rumbo": -2.25,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_general",
+   "corte": true,
+   "ritmo": true,
+   "id": "k10"
+  },
+  {
    "t": 17.99,
    "centro": [
-    14.04815,
-    52.20752
+    13.40346,
+    52.5166
    ],
-   "zoom": 4.77,
-   "rumbo": -24.49,
-   "inclinacion": 62,
-   "curva": "lineal",
-   "vuelo": false
+   "zoom": 4.859,
+   "rumbo": -2.25,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "id": "k11"
   },
   {
-   "id": "k6",
    "t": 18,
    "centro": [
-    17.8,
-    52
+    17.80307,
+    51.99922
    ],
-   "zoom": 3.7,
+   "zoom": 3.28,
    "rumbo": 10,
-   "inclinacion": 62,
-   "curva": "lineal",
+   "inclinacion": 55,
+   "curva": "suave",
    "vuelo": false,
-   "corte": true
+   "plano": "plano_medio",
+   "corte": true,
+   "id": "k12"
   },
   {
-   "id": "k7",
+   "t": 21.19,
+   "centro": [
+    19.76164,
+    51.78609
+   ],
+   "zoom": 3.28,
+   "rumbo": 10,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "id": "k13"
+  },
+  {
+   "t": 21.2,
+   "centro": [
+    17.3342,
+    52.61901
+   ],
+   "zoom": 3.73,
+   "rumbo": -10,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_medio",
+   "corte": true,
+   "id": "k14"
+  },
+  {
    "t": 23.99,
    "centro": [
-    21.48383,
-    51.5983
+    19.04719,
+    52.43526
    ],
-   "zoom": 3.76,
-   "rumbo": 8.2,
-   "inclinacion": 62,
-   "curva": "lineal",
-   "vuelo": false
+   "zoom": 3.73,
+   "rumbo": -10,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "id": "k15"
   },
   {
-   "id": "k8",
    "t": 24,
    "centro": [
-    34.2,
-    44.6
+    34.28934,
+    44.6734
    ],
    "zoom": 6.2,
-   "rumbo": -15,
-   "inclinacion": 62,
-   "curva": "lineal",
+   "rumbo": -16.87,
+   "inclinacion": 55,
+   "curva": "suave",
    "vuelo": false,
-   "corte": true
+   "plano": "plano_general",
+   "corte": true,
+   "id": "k16"
   },
   {
-   "id": "k9",
+   "t": 26.49,
+   "centro": [
+    34.28934,
+    44.6734
+   ],
+   "zoom": 6.349,
+   "rumbo": -16.87,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "id": "k17"
+  },
+  {
+   "t": 26.5,
+   "centro": [
+    34.28934,
+    44.6734
+   ],
+   "zoom": 6.35,
+   "rumbo": 3.13,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_general",
+   "corte": true,
+   "ritmo": true,
+   "id": "k18"
+  },
+  {
    "t": 28.99,
    "centro": [
-    34.16008,
-    44.5002
+    34.28934,
+    44.6734
    ],
    "zoom": 6.499,
-   "rumbo": -18.74,
-   "inclinacion": 62,
-   "curva": "lineal",
-   "vuelo": false
+   "rumbo": 3.13,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "id": "k19"
   },
   {
-   "id": "k10",
    "t": 29,
    "centro": [
-    13.93957,
-    52.01502
+    13.40244,
+    52.51878
    ],
    "zoom": 3.6,
-   "rumbo": 20,
-   "inclinacion": 62,
-   "curva": "lineal",
+   "rumbo": 17.75,
+   "inclinacion": 55,
+   "curva": "suave",
    "vuelo": false,
-   "corte": true
+   "plano": "plano_general",
+   "corte": true,
+   "id": "k20"
   },
   {
-   "id": "k11",
+   "t": 31.99,
+   "centro": [
+    13.40244,
+    52.51878
+   ],
+   "zoom": 3.779,
+   "rumbo": 17.75,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "id": "k21"
+  },
+  {
+   "t": 32,
+   "centro": [
+    13.40244,
+    52.51878
+   ],
+   "zoom": 3.78,
+   "rumbo": -2.25,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_general",
+   "corte": true,
+   "ritmo": true,
+   "id": "k22"
+  },
+  {
    "t": 34.99,
    "centro": [
-    13.93957,
-    52.01502
+    13.40244,
+    52.51878
    ],
-   "zoom": 3.87,
-   "rumbo": 15.51,
-   "inclinacion": 62,
-   "curva": "lineal",
-   "vuelo": false
+   "zoom": 3.959,
+   "rumbo": -2.25,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "id": "k23"
   },
   {
-   "id": "k12",
    "t": 35,
    "centro": [
-    14,
-    50
-   ],
-   "zoom": 3.8,
-   "rumbo": -10,
-   "inclinacion": 62,
-   "curva": "lineal",
-   "vuelo": false,
-   "corte": true
-  },
-  {
-   "id": "k13",
-   "t": 42,
-   "centro": [
-    14,
-    50
+    14.14751,
+    49.97887
    ],
    "zoom": 3.5,
-   "rumbo": -4.75,
-   "inclinacion": 62,
-   "curva": "lineal",
-   "vuelo": false
+   "rumbo": 13,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "zoom_out",
+   "corte": true,
+   "id": "k24"
+  },
+  {
+   "t": 38.99,
+   "centro": [
+    14.14751,
+    49.97887
+   ],
+   "zoom": 3.261,
+   "rumbo": 13,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "id": "k25"
+  },
+  {
+   "t": 39,
+   "centro": [
+    14.14751,
+    49.97887
+   ],
+   "zoom": 3.26,
+   "rumbo": 33,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "zoom_out",
+   "corte": true,
+   "ritmo": true,
+   "id": "k26"
+  },
+  {
+   "t": 43,
+   "centro": [
+    14.14751,
+    49.97887
+   ],
+   "zoom": 3.02,
+   "rumbo": 33,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "id": "k27"
   }
  ],
  "elementos": [
@@ -1083,8 +1291,8 @@
    "tipo": "texto",
    "nombre": "Torgau · 25 abr. 1945",
    "en": [
-    12.2,
-    52.75
+    12.08,
+    53.25
    ],
    "texto": "Torgau · 25 abr. 1945",
    "tamano": 13,
@@ -1342,7 +1550,7 @@
    "nombre": "Yalta · feb. 1945",
    "en": [
     34.16,
-    44.3
+    44.336
    ],
    "texto": "Yalta · feb. 1945",
    "tamano": 12,
