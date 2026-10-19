@@ -1,7 +1,7 @@
 // Comprobación automática del modo reel (docs/REELS-ESPECIFICACION.md §8, puntos 1–7): renderiza fotogramas de los
 // reels de la galería con el motor real (dist/render.html, window.eeFoto) y lee las cajas de texto que el overlay y el
 // motor de rótulos han pintado (window.eeTextosReel, src/reel.ts, en px de un cuadro de 1080×1920). Falla si:
-//   - un texto sale de la caja segura (x 120–960, y 290–1248) o invade la banda de botones (x > 888 con y > 840),
+//   - un texto sale de la caja segura (x 120–960, y 290–1248) o invade la banda de botones (x > 780 con y > 840),
 //   - dos textos se solapan (texto cortado o tapado),
 //   - un rótulo baja de 40 px, la leyenda de 34 o la fuente de 22,
 //   - hay más de 4 textos de mapa a la vez,
@@ -67,7 +67,7 @@ try {
         const [x0, y0, x1, y1] = c.caja;
         const abajo = c.tipo === 'fuente' ? 1290 : 1248;
         if (x0 < 119.5 || x1 > 960.5 || y0 < 289.5 || y1 > abajo + 0.5) fallos.push(`${donde}: «${c.texto}» (${c.tipo}) fuera de la caja segura [${c.caja}]`);
-        if (c.tipo !== 'leyenda' && c.tipo !== 'fuente' && x1 > 888.5 && y1 > 840) fallos.push(`${donde}: «${c.texto}» invade la banda de botones`);
+        if (x1 > 780.5 && y1 > 840) fallos.push(`${donde}: «${c.texto}» invade la banda de botones`);
         const minimo = {rotulo: 40, cartela: 40, leyenda: 34, fuente: 22, fecha: 40, titulo: 40}[c.tipo] ?? 30;
         if (c.px < minimo - 0.5) fallos.push(`${donde}: «${c.texto}» a ${c.px.toFixed(1)} px (< ${minimo})`);
       }
