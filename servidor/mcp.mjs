@@ -2,6 +2,7 @@
 // Conector MCP de Electric Eye: le da a Claude (app de escritorio o Claude Code) las
 // herramientas para dirigir el editor. Habla con la pestaña abierta a través del puente
 // local (puente.mjs). Si el puente no está en marcha, lo arranca aquí mismo.
+import {request as httpRequest} from 'node:http';
 import {asignarBandos} from './bandos-leyenda.mjs';
 import {existsSync, readdirSync, readFileSync, statSync, writeFileSync, mkdirSync} from 'node:fs';
 import {dirname, join, resolve} from 'node:path';
@@ -51,10 +52,27 @@ const orden = async (accion, datos = {}, limiteMs = 120000) => {
   await asegurarPuente();
   // Cada elemento de un bando de la leyenda lo declara (`bando`): la leyenda viva lo usa por identidad (bandos-leyenda.mjs).
   if (accion === 'cargar' && datos?.proyecto) asignarBandos(datos.proyecto);
-  const r = await fetch(`http://127.0.0.1:${PUERTO}/rpc`, {
-    method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({accion, datos, limiteMs}),
+  // node:http y no fetch: fetch (undici) corta a los 300 s sin cabeceras («fetch failed») y una hoja de contactos sin
+  // tarjeta gráfica tarda más; aquí manda el límite de cada orden (limiteMs) y un minuto de margen.
+  const cuerpo = JSON.stringify({accion, datos, limiteMs});
+  const j = await new Promise((ok, mal) => {
+    const q = httpRequest({host: '127.0.0.1', port: PUERTO, path: '/rpc', method: 'POST',
+      headers: {'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(cuerpo)}}, (res) => {
+      const trozos = [];
+      res.on('data', (c) => trozos.push(c));
+      res.on('end', () => {
+        try {
+          ok(JSON.parse(Buffer.concat(trozos).toString('utf8')));
+        } catch (e) {
+          mal(e);
+        }
+      });
+      res.on('error', mal);
+    });
+    q.setTimeout(limiteMs + 60000, () => q.destroy(new Error(`El editor no respondió en ${Math.round(limiteMs / 1000) + 60} s`)));
+    q.on('error', mal);
+    q.end(cuerpo);
   });
-  const j = await r.json();
   if (!j.ok) throw new Error(j.error ?? 'Error del editor');
   return j.resultado;
 };
@@ -1396,9 +1414,9 @@ servidor.registerTool('plantilla_reel', {
     'su fuente), aviso? {texto, fuente}, fecha?, cierre? (≤ 8 palabras), cta? (≤ 6 palabras), locucion? (lo que dice la voz), ' +
     'trata? (nombres de lo que enseña sin rótulo; con locucion forman la narración que da vida a cada país o ruta) y campos del plano (zoom, ' +
     'rumbo, factor, direccion, foco_inicio, foco_final)}. Los planos de un bloque se reparten entre sus pasos. aplicar: true ' +
-    'monta la cámara con planos_de_camara y añade los textos; si no, devuelve el guion para revisarlo. duracion: 60–120 s ' +
+    'monta la cámara con planos_de_camara y añade los textos; si no, devuelve el guion para revisarlo. duracion: 30–120 s ' +
     '(90 por defecto; gancho y cierre fijos).',
-  inputSchema: {pasos: z.record(z.string(), z.any()), duracion: z.number().min(60).max(120).default(90), aplicar: z.boolean().default(false)},
+  inputSchema: {pasos: z.record(z.string(), z.any()), duracion: z.number().min(30).max(120).default(90), aplicar: z.boolean().default(false)},
 }, async ({pasos, duracion, aplicar}) => {
   const r = plantillaReel({pasos, duracion});
   if (!aplicar) {
