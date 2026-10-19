@@ -1275,8 +1275,8 @@ export const ESCENARIOS = [
       modelo('bohdana', 'UKR', lado(4, -20), 135, 'occidente_aliado', 12.3, 17, {tamano: 1.9, vk: 0.65}),
       modelo('tos-1a', 'RUS', lado(3, 16), 315, 'adversario', 12.6, 17, {tamano: 1.9, v: {tamano: 1.2, en: lado(4, 20)}}),
       {tipo: 'texto', en: [37.15, 48.98], texto: 'HIMARS · Bohdana', tamano: 16, desde: 12.8, hasta: 17, solo: 'h'},
-      {tipo: 'texto', en: sobre(lado(1, -36), 0.4, -0.1), texto: 'HIMARS', tamano: 11, desde: 12.8, hasta: 17, solo: 'v'},
-      {tipo: 'texto', en: sobre(lado(4, -20), -0.3, -0.15), texto: 'Bohdana', tamano: 11, desde: 13.0, hasta: 17, solo: 'v'},
+      {tipo: 'texto', en: [36.76, 48.56], texto: 'HIMARS', tamano: 11, desde: 12.8, hasta: 14.9, solo: 'v'},  // reel: bajo su ficha (encima el motor lo descartaba) y uno tras otro con Bohdana
+      {tipo: 'texto', en: sobre(lado(4, -20), -0.3, -0.15), texto: 'Bohdana', tamano: 11, desde: 14.9, hasta: 17, solo: 'v'},
       {tipo: 'texto', en: [38.2, 48.3], texto: 'TOS-1A', tamano: 16, desde: 13.2, hasta: 17, v: {tamano: 11, en: sobre(lado(4, 20), -0.75, -0.35)}},  // reel: más abajo (a la derecha caía en los botones)
       // Plano 4 · largo alcance (esquemas).
       modelo('iskander', 'RUS', [37.8, 48.15], 300, 'adversario', 17.8, 22.5, {tamano: 1.8, vk: 0.65}),

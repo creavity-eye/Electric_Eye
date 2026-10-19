@@ -152,10 +152,10 @@
   {
    "t": 11.5,
    "centro": [
-    37.36179,
-    48.41271
+    37.28414,
+    48.26732
    ],
-   "zoom": 6.35,
+   "zoom": 6.6,
    "rumbo": 10,
    "inclinacion": 55,
    "curva": "suave",
@@ -167,10 +167,10 @@
   {
    "t": 14.24,
    "centro": [
-    37.36179,
-    48.41271
+    37.28414,
+    48.26732
    ],
-   "zoom": 6.35,
+   "zoom": 6.6,
    "rumbo": 15.48,
    "inclinacion": 55,
    "curva": "suave",
@@ -180,10 +180,10 @@
   {
    "t": 14.25,
    "centro": [
-    37.36179,
-    48.41271
+    37.395,
+    48.416
    ],
-   "zoom": 6.35,
+   "zoom": 6.6,
    "rumbo": 35.5,
    "inclinacion": 55,
    "curva": "suave",
@@ -196,10 +196,10 @@
   {
    "t": 16.99,
    "centro": [
-    37.36179,
-    48.41271
+    37.395,
+    48.416
    ],
-   "zoom": 6.35,
+   "zoom": 6.6,
    "rumbo": 40.98,
    "inclinacion": 55,
    "curva": "suave",
@@ -674,13 +674,13 @@
   {
    "id": "e0122",
    "desde": 12.8,
-   "hasta": 17,
+   "hasta": 14.9,
    "oculto": false,
    "tipo": "texto",
    "nombre": "HIMARS",
    "en": [
-    36.962,
-    49.159
+    36.76,
+    48.56
    ],
    "texto": "HIMARS",
    "tamano": 11,
@@ -692,7 +692,7 @@
   },
   {
    "id": "e0123",
-   "desde": 13,
+   "desde": 14.9,
    "hasta": 17,
    "oculto": false,
    "tipo": "texto",
