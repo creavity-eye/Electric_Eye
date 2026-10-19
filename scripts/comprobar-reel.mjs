@@ -5,7 +5,7 @@
 //   - dos textos se solapan (texto cortado o tapado),
 //   - un rótulo baja de 40 px, la leyenda de 34 o la fuente de 22,
 //   - hay más de 4 textos de mapa a la vez,
-//   - la leyenda no está exactamente en (120, 1060, 760×140) o se mueve entre fotogramas,
+//   - la leyenda no está exactamente en (120, 1060, 660×140) o se mueve entre fotogramas,
 //   - un texto no dura lo que tarda en leerse o sobra (docs/REELS-CINE.md §6, servidor/lectura.mjs): todos los reels
 //     de la galería, por su tipo (título, rótulo, cartela, fecha, cierre…), y en los fotogramas de abajo, un texto que
 //     está en su tiempo mínimo de lectura (de que termina de entrar a que se ha podido leer) pero no se ha pintado (el
@@ -85,7 +85,7 @@ try {
       const ley = cajas.find((c) => c.tipo === 'leyenda');
       if (ley) {
         const k = ley.caja.map((v) => Math.round(v)).join(',');
-        if (k !== '120,1060,880,1200') fallos.push(`${donde}: la leyenda está en [${k}], no en 120,1060,880,1200`);
+        if (k !== '120,1060,780,1200') fallos.push(`${donde}: la leyenda está en [${k}], no en 120,1060,780,1200`);
         if (leyenda && leyenda !== k) fallos.push(`${donde}: la leyenda se ha movido (${leyenda} → ${k})`);
         leyenda = k;
       }
