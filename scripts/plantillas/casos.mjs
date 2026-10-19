@@ -298,23 +298,31 @@ export const CASOS = [
       ]});
       await llamar('plantilla_reel', {duracion: 60, aplicar: true, pasos: {
         gancho: {lugar: 'Chile', zoom: 3.2, titulo: `Un país de ${km.texto}`, subtitulo: 'Chile en 60 segundos'},
+        // Un paso por plano (18 en 60 s): cada corte estrena un rótulo o una cartela.
         contexto: [
-          {lugar: 'Chile', zoom: 3.0, locucion: 'En el borde suroeste de Sudamérica, entre los Andes y el Pacífico.',
-            rotulos: [{texto: 'Océano Pacífico', en: [-80, -33]}]},
-          {lugar: 'Bolivia', zoom: 3.6, rotulos: [{texto: 'Cordillera de los Andes', en: [-69.8, -30.5]}],
-            locucion: 'Tres vecinos: Perú, Bolivia y Argentina.'},
+          {centro: [-70.5, -33.0], zoom: 3.4, rotulos: [{texto: 'Cordillera de los Andes', en: [-70.5, -33.0]}], locucion: 'Entre los Andes y el Pacífico, en el borde de Sudamérica.'},
+          {centro: [-70.31, -18.48], zoom: 5.0, rotulos: [{texto: 'Arica', en: [-70.31, -18.48]}], locucion: 'Al norte, Perú y Bolivia.', trata: ['Perú', 'Bolivia']},
+          {centro: [-70.07, -32.82], zoom: 6.0, rotulos: [{texto: 'Paso Cristo Redentor', en: [-70.07, -32.82]}], locucion: 'Al este, Argentina.', trata: ['Argentina']},
         ],
         desarrollo: [
-          {centro: [-68.54, -27.11], zoom: 7, rotulos: [{texto: 'Ojos del Salado · 6893 m', en: [-68.54, -27.11]}],
-            locucion: 'Los Andes: el volcán activo más alto del mundo.', trata: ['Argentina']},
-          {centro: [-71.1, -33.3], zoom: 7.5, rotulos: [{texto: 'Santiago', en: [-70.65, -33.45]}, {texto: 'Valparaíso', en: [-71.62, -33.05]}],
-            cartela: {texto: '18480432 habitantes', fuente: 'INE, Censo 2024'}},
+          {centro: [-68.54, -27.11], zoom: 7, rotulos: [{texto: 'Ojos del Salado · 6893 m', en: [-68.54, -27.11]}], locucion: 'El volcán activo más alto del mundo.'},
+          {centro: [-70.65, -33.45], zoom: 7.5, rotulos: [{texto: 'Santiago', en: [-70.65, -33.45]}]},
+          {centro: [-70.65, -33.45], zoom: 7, cartela: {texto: '18480432 habitantes', fuente: 'INE, Censo 2024'}},
+          {centro: [-71.62, -33.05], zoom: 7.5, rotulos: [{texto: 'Valparaíso', en: [-71.62, -33.05]}]},
           {centro: [-70.4, -23.65], zoom: 6.5, rotulos: [{texto: 'Antofagasta', en: [-70.4, -23.65]}], locucion: 'El norte minero del cobre.'},
-          {centro: [-72.94, -41.47], zoom: 6, rotulos: [{texto: 'Puerto Montt', en: [-72.94, -41.47]}], locucion: 'El sur de lagos y fiordos.'},
+          {centro: [-68.9, -22.29], zoom: 7, rotulos: [{texto: 'Chuquicamata', en: [-68.9, -22.29]}]},
+          {centro: [-72.94, -41.47], zoom: 6.5, rotulos: [{texto: 'Puerto Montt', en: [-72.94, -41.47]}], locucion: 'El sur de lagos y fiordos.'},
+          {centro: [-73.9, -42.6], zoom: 6.5, rotulos: [{texto: 'Chiloé', en: [-73.9, -42.6]}]},
         ],
-        giro: {centro: [-69.4, -23.8], zoom: 6, rotulos: [{texto: 'Desierto de Atacama', en: [-69.4, -23.8]}], aviso: {texto: 'El desierto no polar más seco', fuente: 'NASA'}},
-        consecuencia: {centro: [-70.9, -53.16], zoom: 5.5, rotulos: [{texto: 'Punta Arenas', en: [-70.9, -53.16]}],
-          locucion: 'Y al final, la Patagonia.'},
+        giro: [
+          {centro: [-69.4, -23.8], zoom: 6, rotulos: [{texto: 'Desierto de Atacama', en: [-69.4, -23.8]}]},
+          {centro: [-69.4, -23.8], zoom: 6.2, aviso: {texto: 'El desierto no polar más seco', fuente: 'NASA'}},
+          {centro: [-68.2, -22.91], zoom: 7, rotulos: [{texto: 'San Pedro de Atacama', en: [-68.2, -22.91]}]},
+        ],
+        consecuencia: [
+          {centro: [-70.9, -53.16], zoom: 5.5, rotulos: [{texto: 'Punta Arenas', en: [-70.9, -53.16]}], locucion: 'Y al final, la Patagonia.'},
+          {centro: [-67.27, -55.98], zoom: 6, rotulos: [{texto: 'Cabo de Hornos', en: [-67.27, -55.98]}]},
+        ],
         cierre: {lugar: 'Chile', zoom: 3.2, cierre: 'Del desierto al hielo', cta: 'Sigue para más países'},
       }});
     },
