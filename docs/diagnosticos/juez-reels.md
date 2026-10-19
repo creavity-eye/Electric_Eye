@@ -89,8 +89,11 @@ Criterios de nota usados:
 
 ## Fase B: los 3 reels de 90 s (rama `reel-plantilla`)
 
-A las 09:30 UTC no estaban en main (origin/main en 6f127b6). Juzgados en SOLO LECTURA desde /tmp/claude-0/wt-reel-plantilla
-(commit 4612ba2): proyectos `scripts/reel-maestro/proyectos/{iran,taiwan,ucrania}.9x16.json` y sus hojas
+A las 09:30 UTC no estaban en main (origin/main en 6f127b6): juzgados primero en SOLO LECTURA desde
+/tmp/claude-0/wt-reel-plantilla (commit 4612ba2). Llegaron a main en 0e7b726 (≈ 10:15) y se fusionaron en esta rama
+(conflictos solo en dos proyectos generados, resueltos regenerando la galería con las correcciones de ambas ramas; los
+`cruza: true` automáticos son títulos y cifras que siguen con la misma función tras un corte de ritmo: intencionados,
+§6.4.3). Proyectos `scripts/reel-maestro/proyectos/{iran,taiwan,ucrania}.9x16.json` y sus hojas
 `docs/img/reel-maestro-*-hoja.jpg` (UN fotograma por plano, no tres: la nota es provisional). Las correcciones quedan
 como PROPUESTAS para esa rama.
 
@@ -116,6 +119,14 @@ Propuestas, por impacto:
    por plano (`node scripts/juez-reel.mjs` sirve con `--origen`) y quitar la capa que lo produce o abrir el plano.
 4. **Irán, planos de Natanz, Fordo e Isfahán**: relieve naranja a sangre sin frontera ni costa a la vista: no se sabe dónde
    se está. Abrir ×1,4 (un nivel 0,5) para que entre el golfo o el Caspio.
-5. Hojas de un fotograma por plano: no permiten ver rótulos fantasma en los cortes (problema 1 de la Fase A, que estos
+5. Defectos que el coordinador ya conocía y que confirmo (sin corregir: la entrega era a las 11:15): «Ataques de Israel»
+   sin rutas (Irán), cifras animadas a medio contar en las hojas (el fotograma cae durante el contador de 0,6 s: tomar
+   la hoja al final del plano), línea de fuente de Taiwán en 4 líneas (sobra; cabe en 2 recortando a «Natural Earth ·
+   Rutas: P. Benden · Min. Interior · BCG/SIA · Reuters · EPL»), aviso «Japón vigila de cerca» con fuente no listada.
+6. Probé la propuesta 1 (`inclinacion: 0` en los planos `cenital` de scripts/reel-maestro/reels.mjs): los cenitales
+   quedan en planta, pero el centrado del sujeto de `adaptarCamaraReel` deja 1 plano por reel fuera de x 540 ± 60 /
+   y 760 ± 80 (Irán plano 18, Taiwán 4, Ucrania 7): el encaje está calculado con perspectiva. Revertido; hay que centrar
+   con la inclinación real del plano antes de aplicarlo.
+7. Hojas de un fotograma por plano: no permiten ver rótulos fantasma en los cortes (problema 1 de la Fase A, que estos
    reels heredan de `vidaEnPlanos`). Al fusionar esta rama, el arreglo de generar.mjs no les llega: la plantilla debería
    aplicar la misma regla (alargar hasta el corte siguiente si el recorte deja el texto por debajo de su lectura).
