@@ -113,7 +113,7 @@ export const ESCENARIOS = [
       {tipo: 'zona', en: [43.4, 12.6], estilo: 'objetivo', radioKm: 120, desde: 13.4},
       {tipo: 'zona', en: [56.45, 26.55], estilo: 'objetivo', radioKm: 120, desde: 14.0},
       {tipo: 'texto', en: [34.6, 28.2], texto: 'Suez', tamano: 18, desde: 13.0, hasta: 16.8, v: {tamano: 12, en: [36.2, 31.0]}},
-      {tipo: 'texto', en: [45.6, 11.3], texto: 'Bab el-Mandeb', tamano: 18, desde: 13.6, hasta: 18, v: {tamano: 12, en: [46.5, 12.9]}},
+      {tipo: 'texto', en: [45.6, 11.3], texto: 'Bab el-Mandeb', tamano: 18, desde: 13.6, hasta: 18, v: {tamano: 12, en: [41.2, 15.2]}},  // 9:16: encima de la diana, en el mar Rojo (debajo no cabía en la franja del mapa)
       {tipo: 'texto', en: [58.6, 24.4], texto: 'Ormuz', tamano: 18, desde: 14.2, hasta: 18, v: {tamano: 12, en: [58.2, 24.6]}},  // 9:16 (reel, 18-10): en el golfo de Omán; en [56, 28,6] pisaba IRÁN
       {tipo: 'pais', pais: 'CHN', color: 'comunista', bando: 'China', desde: 18.4},
       ...paises(['TWN', 'JPN', 'KOR', 'PHL', 'AUS'], 'occidente_esfera', 19.0, {bando: 'Aliados de EE. UU. en Asia'}, 0.15),
@@ -122,7 +122,7 @@ export const ESCENARIOS = [
       {tipo: 'texto', en: [123.6, 22.0], texto: 'Estrecho de Taiwán', tamano: 18, desde: 20.4, hasta: 24, solo: 'h'},  // En 9:16 lo nombra el rótulo de TAIWÁN
       {tipo: 'texto', en: [104.0, 1.5], texto: 'Malaca', tamano: 18, desde: 21.0, hasta: 24, v: {tamano: 12, en: [100.0, 2.4]}},
       {tipo: 'zona', en: [-79.68, 9.08], estilo: 'objetivo', radioKm: 120, desde: 24.4},
-      {tipo: 'texto', en: [-79.7, 6.6], texto: 'Canal de Panamá', tamano: 18, desde: 24.7, hasta: 29, v: {tamano: 12}},
+      {tipo: 'texto', en: [-79.7, 6.6], texto: 'Canal de Panamá', tamano: 18, desde: 24.7, hasta: 29, v: {tamano: 12, en: [-79.7, 5.4]}},  // 9:16: más abajo, libre de la diana (en el corte girado el motor lo descartaba)
       // Cierre: dónde vive la gente (GHS-POP 2025) bajo las cinco dianas.
       {tipo: 'capa', capa: 'densidad', estilo: {rampa: 'ambar', alcance: 1.2}, opacidad: 0.75, revela: 1.6, direccion: 90, desde: 29.6},
       {tipo: 'titulo', texto: 'Cinco estrechos', subtitulo: 'Suez · Bab el-Mandeb · Ormuz · Malaca · Panamá', posicion: 'abajo', desde: 31.0, hasta: 35.6,
@@ -261,16 +261,16 @@ export const ESCENARIOS = [
       {tipo: 'ficha', en: [127.03, 36.96], icono: 'soldado', color: 'occidente', bandera: 'USA', desde: 13.2, hasta: 18},
       {tipo: 'ficha', en: [144.93, 13.58], icono: 'avion', color: 'occidente', bandera: 'USA', desde: 13.5, hasta: 18},
       {tipo: 'unidad', icono: 'portaaviones', en: [138.6, 31.6], rumbo: 230, color: 'occidente', bandera: 'USA', tamano: 0.8, desde: 13.9, hasta: 18},
-      {tipo: 'texto', en: [144.9, 15.2], texto: 'Guam', tamano: 18, desde: 13.7, hasta: 18, v: {tamano: 12, en: [143.6, 15.0]}},  // rozaba el borde derecho
-      {tipo: 'texto', en: [127.8, 24.9], texto: 'Okinawa', tamano: 18, desde: 13.2, hasta: 17.6, v: {tamano: 12, en: [130.3, 25.3]}},  // 9:16: al este de la isla, en el mar (pisaba TAIWÁN y «VII Flota»)
-      {tipo: 'texto', en: [138.6, 30.2], texto: 'VII Flota', tamano: 18, desde: 14.3, hasta: 18, v: {tamano: 12, en: [137.8, 30.2]}},
+      {tipo: 'texto', en: [144.9, 15.2], texto: 'Guam', tamano: 18, desde: 13.7, hasta: 18, v: {tamano: 12, en: [137.92, 15.14]}},  // 9:16: a la izquierda de la ficha (a la derecha, en los botones de la app)
+      {tipo: 'texto', en: [127.8, 24.9], texto: 'Okinawa', tamano: 18, desde: 13.2, hasta: 17.6, v: {tamano: 12, en: [130.3, 25.3], hasta: 15.4}},  // 9:16: al este de la isla, en el mar (pisaba TAIWÁN y «VII Flota»)
+      {tipo: 'texto', en: [138.6, 30.2], texto: 'VII Flota', tamano: 18, desde: 14.3, hasta: 18, v: {tamano: 12, en: [138.82, 26.88], desde: 15.4}},  // 9:16: bajo el portaaviones, cuando ya se ha ido «Okinawa» (no cabían los dos)
       {tipo: 'zona', en: [114.0, 10.0], estilo: 'area', radioKm: 260, trama: true, color: 'comunista', color2: 'occidente_aliado', desde: 18.4, hasta: 24},
       {tipo: 'ficha', en: [112.89, 9.55], icono: 'avion', color: 'comunista', bandera: 'CHN', desde: 19.0, hasta: 24},
       {tipo: 'ficha', en: [114.08, 10.92], icono: 'avion', color: 'comunista', bandera: 'CHN', desde: 19.3, hasta: 24},
       {tipo: 'ficha', en: [115.53, 9.90], icono: 'ancla', color: 'comunista', bandera: 'CHN', desde: 19.6, hasta: 24},
       {tipo: 'unidad', icono: 'destructor', en: [112.6, 12.2], rumbo: 200, color: 'comunista', bandera: 'CHN', tamano: 0.7, desde: 19.9, hasta: 24},
       {tipo: 'unidad', icono: 'destructor', en: [116.4, 11.6], rumbo: 150, color: 'comunista', bandera: 'CHN', tamano: 0.7, desde: 20.2, hasta: 24},
-      {tipo: 'texto', en: [116.6, 13.2], texto: 'Islas Spratly', tamano: 20, cursiva: true, desde: 19.0, hasta: 23.4, v: {tamano: 13}},
+      {tipo: 'texto', en: [116.6, 13.2], texto: 'Islas Spratly', tamano: 20, cursiva: true, desde: 19.0, hasta: 23.4, v: {tamano: 13, en: [114.54, 14.58]}},  // 9:16: al norte de las fichas
       {tipo: 'capa', capa: 'rutas-maritimas', filtro: {categorias: ['principal'], caja: [92, -8, 125, 25]}, estilo: {flechas: true}, revela: 2, desde: 24.2, hasta: 30},
       {tipo: 'trafico', puntos: [[97.6, 5.7], [99.3, 4.1], [100.6, 2.9], [101.5, 2.4], [102.5, 1.85], [103.4, 1.12], [103.85, 1.16], [104.4, 1.3]], vuelta: 26,
         anchoKm: 20, modelo: 'mixto', tamano: 0.55, desde: 24.4, hasta: 30, mar: true},
@@ -419,7 +419,7 @@ export const ESCENARIOS = [
       {tipo: 'texto', en: [120.95, 23.55], texto: 'TAIWÁN', tamano: 13, desde: 16.2, hasta: 20.6, solo: 'v'},
       {tipo: 'pais', pais: 'CHN', color: 'comunista', bando: 'China', desde: 1.7},
       {tipo: 'ruta', puntos: [[119.8, 25.43], [120.92, 24.8]], color: 'bloque', discontinua: true, flecha: false, forma: 'recta', trazo: 1.6, desde: 6.4, hasta: 11},
-      {tipo: 'texto', en: [120.55, 25.35], texto: '≈ 133 km', tamano: 22, desde: 7.4, hasta: 11, v: {tamano: 14, en: [120.4, 24.9]}},  // 9:16: bajo la línea (encima pisaba «Matsu»)
+      {tipo: 'texto', en: [120.55, 25.35], texto: '≈ 133 km', tamano: 22, desde: 7.4, hasta: 11, v: {tamano: 14, en: [120.76, 25.04]}},  // 9:16: bajo la línea, al este (encima pisaba «Matsu»; al oeste no dejaba sitio a «Kinmen»)
       {tipo: 'pin', en: [118.35, 24.45], texto: 'Kinmen (Taiwán)', color: 'occidente_aliado', estilo: 'punto', desde: 7.8, hasta: 11, v: {texto: 'Kinmen', en: [118.5, 24.45]}},
       {tipo: 'pin', en: [119.95, 26.16], texto: 'Matsu (Taiwán)', color: 'occidente_aliado', estilo: 'punto', desde: 8.2, hasta: 11, v: {texto: 'Matsu'}},  // entero pisaba «≈ 130 km»
       {tipo: 'emblema', icono: 'fabrica', rotulo: 'TSMC', en: [121.02, 24.78], tamano: 0.3, desde: 11.6, hasta: 16,
@@ -429,7 +429,7 @@ export const ESCENARIOS = [
       ...[[[122.9, 24.0], 200, 'destructor'], [[121.9, 26.3], 250, 'destructor'], [[119.3, 23.7], 70, 'destructor'], [[120.3, 21.3], 20, 'destructor'],
         [[123.4, 22.3], 330, 'portaaviones']].map(([en, rumbo, icono], i) => ({tipo: 'unidad', en, icono, rumbo, color: 'comunista', bandera: 'CHN',
         tamano: icono === 'portaaviones' ? 0.8 : 0.65, desde: +(17.4 + i * 0.3).toFixed(2), hasta: 23})),
-      {tipo: 'texto', en: [123.9, 23.2], texto: 'Maniobras del EPL (esquema)', tamano: 16, cursiva: true, desde: 18.4, hasta: 22.8, v: {tamano: 11, texto: 'Maniobras (esquema)', en: [121.2, 20.8]}},  // 16:9: en 21,5° N caía en la esquina borrosa
+      {tipo: 'texto', en: [123.9, 23.2], texto: 'Maniobras del EPL (esquema)', tamano: 16, cursiva: true, desde: 18.4, hasta: 22.8, v: {tamano: 11, texto: 'Maniobras', en: [121.78, 22.56]}},  // 16:9: en 21,5° N caía en la esquina borrosa
       {tipo: 'capa', capa: 'rutas-maritimas', filtro: {categorias: ['principal', 'media'], caja: [112, 14, 132, 32]}, estilo: {flechas: true}, revela: 2, desde: 23.2},
       {tipo: 'texto', en: [121.1, 20.6], texto: 'Canal de Bashi', tamano: 18, cursiva: true, desde: 24.0, hasta: 28.4, v: {tamano: 12}},
       ...paises(['JPN', 'PHL'], 'occidente_aliado', 29.2, {bando: 'Taiwán y vecinos'}, 0.3),
@@ -495,7 +495,7 @@ export const ESCENARIOS = [
       {tipo: 'hilera', puntos: [[11.5, 52.05], [12.15, 51.75], [12.85, 51.45], [13.6, 50.95]], n: 14, color: 'occidente_aliado', icono: 'soldado', bandera: 'USA', desde: 6.6, hasta: 12},
       {tipo: 'hilera', puntos: [[11.85, 52.3], [12.6, 51.95], [13.25, 51.7], [13.95, 51.2]], n: 14, color: 'comunista', icono: 'soldado', desde: 7.2, hasta: 12},
       {tipo: 'zona', en: [13.0, 51.56], estilo: 'objetivo', radioKm: 10, desde: 8.4, hasta: 12},
-      {tipo: 'texto', en: [12.2, 51.2], texto: 'Torgau · 25 abr. 1945', tamano: 20, desde: 8.6, hasta: 12, v: {tamano: 13, en: [12.2, 52.75]}},  // 16:9: al sur de las hileras (al norte caía en la franja borrosa)
+      {tipo: 'texto', en: [12.2, 51.2], texto: 'Torgau · 25 abr. 1945', tamano: 20, desde: 8.6, hasta: 12, v: {tamano: 13, en: [12.08, 53.25]}},  // 16:9: al sur de las hileras (al norte caía en la franja borrosa)
       {tipo: 'pais', pais: 'Zona soviética', epoca: 1945, color: 'comunista', bando: 'URSS y su zona', desde: 12.3},
       ...paises(['Zona británica', 'Zona estadounidense', 'Zona francesa', 'Protectorado del Sarre'], 'occidente_aliado', 12.7,
         {epoca: 1945, bando: 'Aliados occidentales y sus zonas'}, 0.2),

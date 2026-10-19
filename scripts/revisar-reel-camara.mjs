@@ -90,10 +90,22 @@ if (modo === 'render' || modo === 'ambos') {
     const p0 = JSON.parse(readFileSync(join(RAIZ, 'public', e.proyectos.v), 'utf8'));
     const p = {...p0, ancho: 540, alto: 960};
     const fotos = [];
+    const perdidos = [];
     for (const t of momentos(p0)) {
-      const url = await pag.evaluate(async ([p, t]) => window.eeFoto(p, 303.75, t), [p, t]);
+      const [url, cajas] = await pag.evaluate(async ([p, t]) => [await window.eeFoto(p, 303.75, t), window.eeTextosReel()], [p, t]);
       fotos.push({t, url});
+      // Rótulos que deberían verse enteros en ese segundo y que el motor de rótulos ha descartado (no caben sin pisar).
+      const norm = (x) => String(x ?? '').toLocaleUpperCase('es').replace(/\s+/g, ' ').trim();
+      const puestos = new Set(cajas.filter((c) => c.tipo === 'rotulo').map((c) => norm(c.texto)));
+      for (const e of p0.elementos) {
+        if (e.tipo !== 'texto' || e.oculto || !String(e.texto ?? '').trim()) continue;
+        const f = e.fundido ?? 0.4;
+        if (t < (e.desde ?? 0) + f || (e.hasta != null && t > e.hasta - f)) continue;
+        if (!puestos.has(norm(e.texto))) perdidos.push(`t=${t}: «${e.texto}» no se pinta (${puestos.size} rótulos en pantalla)`);
+      }
     }
+    writeFileSync(join(salida, `${e.id}-rotulos.txt`), perdidos.join('\n') + (perdidos.length ? '\n' : ''));
+    if (perdidos.length) console.log(`  ${e.id}: ${perdidos.length} rótulo(s) sin pintar\n    ${perdidos.join('\n    ')}`);
     guardar(await hoja(pag, fotos, `${e.id} 9:16 · render`), `${e.id}-render.jpg`);
     console.log(`render ${e.id}: ${fotos.length} planos`);
   }

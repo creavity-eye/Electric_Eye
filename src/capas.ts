@@ -1934,6 +1934,7 @@ const encajarRotulos = (map: MapLibre, p: Proyecto, t: number, textos: GeoJSON.F
   // Obstáculos: paneles del overlay pintados en este segundo (fecha, leyenda, título, cifra) y las fichas de los pins.
   const obstaculos: Caja[] = [...panelesOverlay.values()].filter((x) => Math.abs(x.t - t) < 0.5)
     .map((x) => (x.frac ? [x.frac[0] * W, x.frac[1] * H, x.frac[2] * W, x.frac[3] * H] : x.caja));
+  const obstaculosPin: Caja[] = []; // puntos de los pins (no fichas): un texto que los rotula no choca con el suyo
   for (const f of pins) {
     const q = f.properties as {estilo?: string; op?: number; tam?: number};
     if ((q.op ?? 1) < 0.3) continue;
@@ -1942,7 +1943,11 @@ const encajarRotulos = (map: MapLibre, p: Proyecto, t: number, textos: GeoJSON.F
     // Ficha de pie (base en el punto) o punto con pulso: caja aproximada de la pieza en pantalla.
     const k = Math.min(1.6, Math.max(0.6, q.tam ?? 1)) * (H / 540);
     if (q.estilo === 'ficha' || q.estilo === 'modelo') obstaculos.push([s.x - 9 * k, s.y - 22 * k, s.x + 9 * k, s.y + 2 * k]);
-    else obstaculos.push([s.x - 5 * k, s.y - 5 * k, s.x + 5 * k, s.y + 5 * k]);
+    else {
+      const punto: Caja = [s.x - 5 * k, s.y - 5 * k, s.x + 5 * k, s.y + 5 * k];
+      obstaculos.push(punto);
+      obstaculosPin.push(punto);
+    }
   }
   // Y las dianas (zonas «objetivo»): un rótulo encima tapaba justo lo que nombra (Natanz, Fordo e Isfahán en el reel de Irán).
   for (const e of p.elementos) {
@@ -2035,7 +2040,11 @@ const encajarRotulos = (map: MapLibre, p: Proyecto, t: number, textos: GeoJSON.F
     // Si pisa un rótulo ya puesto o un obstáculo, se prueba al lado libre más cercano (arriba, abajo, izquierda,
     // derecha de lo que pisa), dentro de la zona útil; gana el que menos se aleja de su punto.
     const enBotones = (c: Caja) => reel && c[2] > REJILLA.botones.x0 * uR && c[3] > REJILLA.botones.y0 * uR;
-    const ocupado = (c: Caja) => enBotones(c) || puestos.some((o) => choca(c, cajaDe(o.x, o.y, o.w, o.h))) || obstaculos.some((o) => choca(c, o));
+    // El punto de un pin al que este texto rotula (el generador parte un pin con nombre en punto + texto debajo, a ~14 px)
+    // no le estorba: con el margen del reel, «Kinmen» chocaba con su propio punto y se descartaba.
+    const propios = new Set(obstaculosPin.filter((o) => Math.hypot((o[0] + o[2]) / 2 - ancla.x, (o[1] + o[3]) / 2 - ancla.y) < 20 * (H / 540)));
+    const ocupado = (c: Caja) => enBotones(c) || puestos.some((o) => choca(c, cajaDe(o.x, o.y, o.w, o.h))) ||
+      obstaculos.some((o) => !propios.has(o) && choca(c, o));
     if (ocupado(cajaDe(x, y, w, h))) {
       const cands: [number, number][] = [];
       const sepR = reel ? 25 * uR : 4;
@@ -2047,6 +2056,11 @@ const encajarRotulos = (map: MapLibre, p: Proyecto, t: number, textos: GeoJSON.F
       if (reel) for (let k = 1; k <= 3; k++) {
         const p = 40 * uR * k;
         cands.push([x + p, y], [x - p, y], [x, y - p], [x, y + p]);
+      }
+      // Reel: y, si nada de eso queda libre, cualquier sitio a menos de 120 px (rejilla de 20 px, también en diagonal): un
+      // rótulo encajado entre una diana, una ficha y la leyenda solo cabía moviéndose a la vez en x y en y (Guam, Isfahán).
+      if (reel) for (let dx = -120; dx <= 120; dx += 20) for (let dy = -120; dy <= 120; dy += 20) {
+        if (dx * dx + dy * dy <= 120 * 120 && (dx || dy)) cands.push([x + dx * uR, y + dy * uR]);
       }
       let mejor: [number, number] | null = null;
       let dMejor = Infinity;
