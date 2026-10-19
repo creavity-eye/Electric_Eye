@@ -262,7 +262,7 @@ export const ESCENARIOS = [
       {tipo: 'ficha', en: [144.93, 13.58], icono: 'avion', color: 'occidente', bandera: 'USA', desde: 13.5, hasta: 18},
       {tipo: 'unidad', icono: 'portaaviones', en: [138.6, 31.6], rumbo: 230, color: 'occidente', bandera: 'USA', tamano: 0.8, desde: 13.9, hasta: 18},
       {tipo: 'texto', en: [144.9, 15.2], texto: 'Guam', tamano: 18, desde: 13.7, hasta: 18, v: {tamano: 12, en: [137.92, 15.14]}},  // 9:16: a la izquierda de la ficha (a la derecha, en los botones de la app)
-      {tipo: 'texto', en: [127.8, 24.9], texto: 'Okinawa', tamano: 18, desde: 13.2, hasta: 17.6, v: {tamano: 12, en: [130.3, 25.3], hasta: 15.4}},  // 9:16: al este de la isla, en el mar (pisaba TAIWÁN y «VII Flota»)
+      {tipo: 'texto', en: [127.8, 24.9], texto: 'Okinawa', tamano: 18, desde: 13.2, hasta: 17.6, v: {tamano: 12, en: [130.8, 25.8], hasta: 15.4}},  // 9:16: al este de la isla, en el mar (pisaba TAIWÁN y «VII Flota»)
       {tipo: 'texto', en: [138.6, 30.2], texto: 'VII Flota', tamano: 18, desde: 14.3, hasta: 18, v: {tamano: 12, en: [138.82, 26.88], desde: 15.4}},  // 9:16: bajo el portaaviones, cuando ya se ha ido «Okinawa» (no cabían los dos)
       {tipo: 'zona', en: [114.0, 10.0], estilo: 'area', radioKm: 260, trama: true, color: 'comunista', color2: 'occidente_aliado', desde: 18.4, hasta: 24},
       {tipo: 'ficha', en: [112.89, 9.55], icono: 'avion', color: 'comunista', bandera: 'CHN', desde: 19.0, hasta: 24},
@@ -745,7 +745,7 @@ export const ESCENARIOS = [
         {tipo: 'texto', en: [104.9, 21.85], texto: 'Vietnam\ndel Norte', mayusculas: true, espaciado: 0.18, tamano: 20, color: '#3B3226', desde: d, hasta: +(d + 4.4).toFixed(1),
           v: {tamano: 13, texto: 'Vietnam\ndel Norte', en: [106.0, 20.45]}},
         {tipo: 'texto', en: [108.4, 14.7], texto: 'Vietnam\ndel Sur', mayusculas: true, espaciado: 0.18, tamano: 20, color: '#3B3226', desde: d + 0.4, hasta: +(d + 4.8).toFixed(1),
-          v: {tamano: 13, texto: 'Vietnam\ndel Sur', en: [107.5, 14.9]}},
+          v: {tamano: 13, texto: 'Vietnam\ndel Sur', en: [107.8, 15.84]}},
       ]),
       {tipo: 'ruta', nombre: 'Línea de demarcación', puntos: LINEA_17, color: 'bloque', discontinua: false, flecha: false, forma: 'recta', grosor: 5, trazo: 1.4, desde: 14.2},
       {tipo: 'texto', en: [108.9, 17.35], texto: 'Paralelo 17 · provisional', tamano: 18, cursiva: true, desde: 14.8, hasta: 19.2, v: {tamano: 12, texto: 'Paralelo 17', en: [107.8, 17.35]}},  // en 108,2° E rozaba el borde derecho
