@@ -190,7 +190,9 @@ export const pintarLeyendaReel = (ctx: CanvasRenderingContext2D, w: number, t: n
     if (texto > 0.01) {
       ctx.save();
       ctx.beginPath();
-      ctx.rect(x0, y0, ancho, alto);
+      // El texto asoma por detrás de la muestra (nunca la pisa) y la pastilla lo recorta mientras se despliega.
+      const xt = mx + lado / 2 + sep * 0.5;
+      ctx.rect(xt, y0, Math.max(0, x0 + ancho - alto / 3 - xt), alto);
       ctx.clip();
       ctx.globalAlpha = texto;
       ctx.fillStyle = '#F3ECE0';
