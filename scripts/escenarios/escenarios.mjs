@@ -1267,7 +1267,7 @@ export const ESCENARIOS = [
       modelo('m2-bradley', 'UKR', lado(3, -15), 135, 'occidente_aliado', 6.7, 11.5, {tamano: 1.9, vk: 0.65}),
       modelo('t-90m', 'RUS', lado(2, 15), 315, 'adversario', 7.0, 11.5, {tamano: 1.9, vk: 0.65}),
       {tipo: 'texto', en: [37.3, 48.88], texto: 'Leopard 2 · Bradley', tamano: 16, desde: 7.2, hasta: 11.5, solo: 'h'},
-      {tipo: 'texto', en: sobre(lado(1, -15), 0.3, -0.2), texto: 'Leopard 2', tamano: 11, desde: 7.2, hasta: 11.5, solo: 'v'},
+      {tipo: 'texto', en: [37.27, 48.98], texto: 'Leopard 2', tamano: 11, desde: 7.2, hasta: 11.5, solo: 'v'},  // reel: a la derecha de la ficha (encima, en el borde de la franja, el motor lo descartaba)
       {tipo: 'texto', en: sobre(lado(3, -15), 0.3, 0.12), texto: 'Bradley', tamano: 11, desde: 7.4, hasta: 11.5, solo: 'v'},
       {tipo: 'texto', en: [37.8, 48.28], texto: 'T-90M', tamano: 16, desde: 7.6, hasta: 11.5, v: {tamano: 11, en: sobre(lado(2, 15), -0.12, 0.28)}},
       // Plano 3 · artillería.
@@ -1277,7 +1277,7 @@ export const ESCENARIOS = [
       {tipo: 'texto', en: [37.15, 48.98], texto: 'HIMARS · Bohdana', tamano: 16, desde: 12.8, hasta: 17, solo: 'h'},
       {tipo: 'texto', en: sobre(lado(1, -36), 0.4, -0.1), texto: 'HIMARS', tamano: 11, desde: 12.8, hasta: 17, solo: 'v'},
       {tipo: 'texto', en: sobre(lado(4, -20), -0.3, -0.15), texto: 'Bohdana', tamano: 11, desde: 13.0, hasta: 17, solo: 'v'},
-      {tipo: 'texto', en: [38.2, 48.3], texto: 'TOS-1A', tamano: 16, desde: 13.2, hasta: 17, v: {tamano: 11, en: sobre(lado(4, 20), -0.4, -0.2)}},
+      {tipo: 'texto', en: [38.2, 48.3], texto: 'TOS-1A', tamano: 16, desde: 13.2, hasta: 17, v: {tamano: 11, en: sobre(lado(4, 20), -0.75, -0.35)}},  // reel: más abajo (a la derecha caía en los botones)
       // Plano 4 · largo alcance (esquemas).
       modelo('iskander', 'RUS', [37.8, 48.15], 300, 'adversario', 17.8, 22.5, {tamano: 1.8, vk: 0.65}),
       {tipo: 'ruta', puntos: [lado(3, 22), lado(2, -32)], color: 'adversario', discontinua: true, flecha: false, forma: 'arco', trazo: 2.4, movil: 'lancet', paisMovil: 'RUS',
