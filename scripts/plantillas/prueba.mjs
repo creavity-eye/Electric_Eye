@@ -90,11 +90,23 @@ try {
 
   /** Revisa, guarda el proyecto y hace la hoja del formato actual. */
   const formato = async (caso, fmt) => {
+    // Paso de revisión del chat: vida por guion y lectura real (recortar_vidas), luego revisar_proyecto.
+    await llamar('recortar_vidas', {protagonistas: caso.protagonistas ?? []});
     const {j} = await llamar('revisar_proyecto');
     const p = await pagina.evaluate(() => window.mm.p);
     writeFileSync(join(SALIDA, `${caso.id}.${fmt}.json`), JSON.stringify(p, null, 1));
     const tiempos = caso.hoja ?? Array.from({length: 6}, (_, i) => +((p.duracion * (i + 0.5)) / 6).toFixed(1));
-    const {r} = await llamar('hoja_de_contactos', {tiempos});
+    // Sin tarjeta gráfica y con la máquina cargada, el mapa puede tardar más de 60 s en cargar: hasta tres intentos.
+    let r;
+    for (let i = 0; ; i++) {
+      try {
+        ({r} = await llamar('hoja_de_contactos', {tiempos}));
+        break;
+      } catch (e) {
+        if (i >= 2) throw e;
+        console.log(`    hoja: reintento (${e.message.slice(0, 80)})`);
+      }
+    }
     const img = r.content.find((c) => c.type === 'image');
     writeFileSync(join(RAIZ, 'docs', 'img', `plantilla-${caso.id}-${fmt}.jpg`), Buffer.from(img.data, 'base64'));
     const nota = j.direccion?.total;

@@ -17,19 +17,19 @@ export const CASOS = [
         'Cúpula de Hierro intercepta; órbita sobre Tel Aviv.');
       await llamar('nuevo_proyecto', {nombre: 'La salva', duracion: 15});
       await llamar('planos_de_camara', {planos: [
-        {tipo: 'zoom_in', desde: 0, duracion: 3, centro: [41.3, 32.6], zoom: 4.6},
-        {tipo: 'plano_general', desde: 3, duracion: 3.5, centro: [41.3, 33.0], zoom: 4.8},
+        {tipo: 'zoom_in', desde: 0, duracion: 3.5, centro: [41.3, 32.6], zoom: 4.6},
+        {tipo: 'plano_general', desde: 3.5, duracion: 3, centro: [41.3, 33.0], zoom: 4.8},
         {tipo: 'plano_medio', desde: 6.5, duracion: 3, centro: [46.5, 34.0], zoom: 6.0},
-        {tipo: 'detalle', desde: 9.5, duracion: 3, centro: [34.9, 31.95], zoom: 7.0},
-        {tipo: 'orbita', desde: 12.5, duracion: 2.5, centro: [34.85, 32.0], zoom: 7.6, rumbo: 20, velocidad: 0.8},
+        {tipo: 'detalle', desde: 9.5, duracion: 2.5, centro: [34.9, 31.95], zoom: 7.0},
+        {tipo: 'orbita', desde: 12, duracion: 3, centro: [34.85, 32.0], zoom: 7.6, rumbo: 20, velocidad: 0.8},
       ]});
       const {j: km} = await llamar('medir', {puntos: [[47.07, 34.31], [34.78, 32.08]]});
       await llamar('anadir_elementos', {elementos: [
         {tipo: 'pais', pais: 'Irán', color: 'adversario', bando: 'Irán', desde: 0},
         {tipo: 'pais', pais: 'Israel', color: 'aliado', bando: 'Israel', desde: 0},
         {tipo: 'leyenda', desde: 0.4},
-        {tipo: 'titulo', texto: 'La salva', subtitulo: 'Irán contra Israel', desde: 0.2, hasta: 3, lectura: 'titulo'},
-        {tipo: 'texto', en: [41.2, 34.6], texto: `${km.texto} hasta Tel Aviv`, desde: 3.1, hasta: 6.5},
+        {tipo: 'titulo', texto: 'La salva', subtitulo: 'Irán contra Israel', desde: 0.2, hasta: 3.5, lectura: 'titulo'},
+        {tipo: 'texto', en: [41.2, 34.6], texto: `${km.texto} hasta Tel Aviv`, desde: 3.6, hasta: 6.5},
         {tipo: 'ataque', modo: 'balistico', origen: [47.07, 34.31], destino: [34.78, 32.08], modelo: 'Kheibar', pais: 'Irán',
           color: 'adversario', bando: 'Irán', desde: 0.4, duracion: 9, nombre: 'Kheibar Shekan'},
         {tipo: 'ruta', puntos: [[47.07, 34.31], [41.0, 33.0], [35.3, 31.9]], movil: 'Shahed', paisMovil: 'Irán', color: 'adversario',
@@ -39,8 +39,8 @@ export const CASOS = [
           color: 'adversario', bando: 'Irán', desde: 9.5, duracion: 4, nombre: 'Salva contra la Cúpula'},
         {tipo: 'modelo', modelo: 'Cúpula de Hierro', pais: 'Israel', bando: 'Israel', en: [34.66, 31.82], rumbo: 60, desde: 9.5, hasta: 15},
         {tipo: 'modelo', modelo: 'radar Cúpula', pais: 'Israel', bando: 'Israel', en: [34.83, 31.7], rumbo: 60, desde: 9.6, hasta: 15},
-        {tipo: 'texto', en: [35.3, 31.35], texto: 'Cúpula de Hierro', desde: 9.7, hasta: 12.5},
-        {tipo: 'titulo', texto: 'Alcance de la Cúpula: 4–70 km', subtitulo: 'Fuente: Rafael', desde: 12.6, hasta: 15, lectura: 'cta'},
+        {tipo: 'texto', en: [35.3, 31.35], texto: 'Cúpula de Hierro', desde: 9.6, hasta: 12},
+        {tipo: 'titulo', texto: 'Alcance: 4–70 km (Rafael)', desde: 12.1, hasta: 15, lectura: 'cta'},
       ]});
     },
   },
@@ -51,27 +51,27 @@ export const CASOS = [
         'órbita sobre la formación; aviones desde Puerto Rico y cierre alejando.');
       await llamar('nuevo_proyecto', {nombre: 'El asedio', duracion: 15});
       await llamar('planos_de_camara', {planos: [
-        {tipo: 'zoom_in', desde: 0, duracion: 3, centro: [-67, 14], zoom: 4.6},
-        {tipo: 'plano_general', desde: 3, duracion: 3.5, centro: [-66.5, 14.5], zoom: 5.0},
+        {tipo: 'zoom_in', desde: 0, duracion: 3.5, centro: [-67, 14], zoom: 4.6},
+        {tipo: 'plano_general', desde: 3.5, duracion: 3, centro: [-66.5, 14.5], zoom: 5.0},
         {tipo: 'detalle', desde: 6.5, duracion: 3, centro: [-66.6, 14.7], zoom: 6.6},
-        {tipo: 'orbita', desde: 9.5, duracion: 3, centro: [-66.6, 14.7], zoom: 6.8, rumbo: 20, velocidad: 0.8},
-        {tipo: 'zoom_out', desde: 12.5, duracion: 2.5, centro: [-66.5, 14.0], zoom: 5.4},
+        {tipo: 'orbita', desde: 9.5, duracion: 2.5, centro: [-66.6, 14.7], zoom: 6.8, rumbo: 20, velocidad: 0.8},
+        {tipo: 'zoom_out', desde: 12, duracion: 3, centro: [-66.5, 14.0], zoom: 5.4},
       ]});
       const {j: km} = await llamar('medir', {puntos: [[-66.1, 18.4], [-66.9, 10.5]]});
       await llamar('anadir_elementos', {elementos: [
         {tipo: 'pais', pais: 'Venezuela', color: 'adversario', bando: 'Venezuela', desde: 0},
         {tipo: 'pais', pais: 'Estados Unidos', color: 'aliado', bando: 'EE. UU.', desde: 0},
         {tipo: 'leyenda', desde: 0.4},
-        {tipo: 'titulo', texto: 'El asedio', subtitulo: 'EE. UU. frente a Venezuela', desde: 0.2, hasta: 3, lectura: 'titulo'},
-        {tipo: 'texto', en: [-66.4, 16.6], texto: `${km.texto} de Puerto Rico a la costa`, desde: 3.1, hasta: 6.5},
+        {tipo: 'titulo', texto: 'El asedio', subtitulo: 'EE. UU. frente a Venezuela', desde: 0.2, hasta: 3.5, lectura: 'titulo'},
+        {tipo: 'texto', en: [-66.4, 16.6], texto: `${km.texto} desde Puerto Rico`, desde: 3.6, hasta: 6.5},
         {tipo: 'modelo', modelo: 'portaaviones', pais: 'Estados Unidos', bando: 'EE. UU.', en: [-66.6, 14.9], rumbo: 190, desde: 6.5, hasta: 15},
         {tipo: 'modelo', modelo: 'destructor', pais: 'Estados Unidos', bando: 'EE. UU.', en: [-66.9, 15.15], rumbo: 190, desde: 6.6, hasta: 15},
         {tipo: 'modelo', modelo: 'destructor', pais: 'Estados Unidos', bando: 'EE. UU.', en: [-66.3, 15.15], rumbo: 190, desde: 6.7, hasta: 15},
         {tipo: 'texto', en: [-66.6, 14.45], texto: 'Grupo de portaaviones', desde: 6.8, hasta: 9.5},
-        {tipo: 'texto', en: [-66.6, 14.45], texto: 'Formación en cuña', desde: 9.6, hasta: 12.5},
+        {tipo: 'texto', en: [-66.6, 14.45], texto: 'Formación en cuña', desde: 9.6, hasta: 12},
         {tipo: 'ruta', puntos: [[-66.1, 18.4], [-66.5, 14.5], [-66.9, 10.8]], movil: 'avion', paisMovil: 'Estados Unidos', color: 'aliado',
-          bando: 'EE. UU.', trazo: 5, desde: 12.5, hasta: 15, nombre: 'Aviones desde Puerto Rico'},
-        {tipo: 'titulo', texto: 'Venezuela, a tiro', desde: 12.6, hasta: 15, lectura: 'cta'},
+          bando: 'EE. UU.', trazo: 5, desde: 12, hasta: 15, nombre: 'Aviones desde Puerto Rico'},
+        {tipo: 'titulo', texto: 'Venezuela, a tiro', desde: 12.1, hasta: 15, lectura: 'cta'},
       ]});
     },
   },
@@ -191,7 +191,7 @@ export const CASOS = [
         {tipo: 'pais', pais: 'Irán', color: 'adversario', bando: 'Irán', desde: 0},
         {tipo: 'pais', pais: 'Omán', color: 'aliado', bando: 'Omán', desde: 7},
         {tipo: 'leyenda', desde: 0.5},
-        {tipo: 'trafico', modelo: 'petrolero', puntos: [[50.8, 27.4], [53.4, 26.1], [55.6, 26.25], [56.5, 26.45], [57.2, 25.7], [58.8, 24.9]],
+        {tipo: 'trafico', modelo: 'petrolero', puntos: [[50.8, 27.4], [53.4, 26.1], [55.8, 26.4], [56.45, 26.62], [56.95, 26.3], [57.3, 25.7], [58.8, 24.9]],
           n: 10, desde: 0},
       ]});
       await llamar('plantilla_reel', {duracion: 30, aplicar: true, pasos: {
@@ -267,7 +267,7 @@ export const CASOS = [
     },
   },
   {
-    id: 'perfil-pais', pedido: 'Perfil de país en 60 s: Chile',
+    id: 'perfil-pais', protagonistas: ['Chile'], pedido: 'Perfil de país en 60 s: Chile',
     // Longitud medida con medir (Arica–cabo de Hornos). Ojos del Salado 6893 m (Instituto Geográfico Militar de Chile).
     // Población: 18 480 432 habitantes (INE, Censo 2024). Atacama, el desierto no polar más seco (NASA).
     async montar({llamar}) {
