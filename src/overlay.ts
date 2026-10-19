@@ -359,7 +359,7 @@ export type ApoyoOverlay = {
   /** Esquina elegida para la leyenda: se decide una vez por render y no salta de un fotograma a otro. */
   memoria?: Map<string, string>;
   /** Colores en el encuadre y su fracción del cuadro (exportar.ts, coloresEnMapa): relevancia de la leyenda viva del reel. */
-  coloresEn?: () => Map<string, number>;
+  coloresEn?: (p?: Proyecto, t?: number) => Map<string, number>;
 };
 
 /** Segundo del cuadro que se está pintando (para los registros del informe de calidad). */
@@ -464,9 +464,21 @@ export const pintarOverlay = (ctx: CanvasRenderingContext2D, w: number, h: numbe
     // Leyenda viva (src/reel.ts): cada entrada solo está si lo que explica se ve en el encuadre. Bandos y países, por
     // su color (≥ 1,2 % del cuadro, o una pieza de ese color en pantalla); filas de capas, si la capa tiene rasgos en
     // pantalla (capaEnPantalla). Sin medida del mapa (miniaturas), todo cuenta como visible.
-    const colores = opts.coloresEn?.();
+    const colores = opts.coloresEn?.(p, t);
+    // Cada color medido cuenta para la entrada de color más parecido (distancia RGB < 100): las fichas de EE. UU.
+    // (#1F4B8E) explican el azul de su bando (#4F7DBA), pero el rojo de las dianas no cuenta como naranja de Irán.
+    const rgb = (c: string) => { const m = /^#?([0-9a-f]{6})$/i.exec(c.trim()); const n = m ? parseInt(m[1], 16) : -1;
+      return n < 0 ? null : [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+    const dist = (a: string, b: string) => { const x = rgb(a), y = rgb(b);
+      return x && y ? Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]) : a.trim().toLowerCase() === b.trim().toLowerCase() ? 0 : Infinity; };
+    const areaDe = new Map<string, number>();
+    if (colores) for (const [c, v] of colores) {
+      let mejor: string | null = null;
+      for (const x of entradasReel) if (dist(c, x.color) < 100 && (!mejor || dist(c, x.color) < dist(c, mejor))) mejor = x.color;
+      if (mejor) areaDe.set(mejor, (areaDe.get(mejor) ?? 0) + v);
+    }
     const cand: CandidataLeyenda[] = entradasReel.map((x) => {
-      const area = colores ? colores.get(x.color.trim().toLowerCase()) ?? 0 : 1;
+      const area = colores ? areaDe.get(x.color) ?? 0 : 1;
       return {...x, area, relevante: x.op > 0.5 && area >= 0.012};
     });
     for (const {ley, op} of leyendas) for (const f of ley.filas) {
