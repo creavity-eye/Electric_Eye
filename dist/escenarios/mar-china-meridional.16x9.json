@@ -28,7 +28,7 @@
   "etalonaje": 0,
   "idioma": "es"
  },
- "fuente": "Natural Earth · Piezas y posiciones: esquema (no son despliegues reales)",
+ "fuente": "Natural Earth · Piezas y posiciones: esquema (no son despliegues reales) · Rutas: P. Benden (CC BY 4.0)",
  "preset": null,
  "marca": null,
  "camara": [
@@ -196,7 +196,37 @@
  ],
  "elementos": [
   {
-   "id": "e013t",
+   "id": "e013x",
+   "desde": 1,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "capa",
+   "nombre": "Rutas marítimas",
+   "capa": "rutas-maritimas",
+   "color": "",
+   "opacidad": 1,
+   "filtro": {
+    "categorias": [
+     "principal",
+     "media"
+    ],
+    "caja": [
+     100,
+     -2,
+     125,
+     25
+    ]
+   },
+   "estilo": {
+    "flechas": true
+   },
+   "revela": 2,
+   "direccion": 90,
+   "credito": "Rutas: P. Benden (CC BY 4.0)",
+   "fundido": 0.6
+  },
+  {
+   "id": "e013y",
    "desde": 0.4,
    "hasta": 4.9,
    "oculto": false,
@@ -208,7 +238,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e013u",
+   "id": "e013z",
    "desde": 4.2,
    "hasta": null,
    "oculto": false,
@@ -218,7 +248,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e013v",
+   "id": "e0140",
    "desde": 1.2,
    "hasta": null,
    "oculto": false,
@@ -227,7 +257,7 @@
    "fundido": 0.5
   },
   {
-   "id": "e013w",
+   "id": "e0141",
    "desde": 0.8,
    "hasta": null,
    "oculto": false,
@@ -242,7 +272,7 @@
    "bando": "China"
   },
   {
-   "id": "e013x",
+   "id": "e0142",
    "desde": 1.6,
    "hasta": null,
    "oculto": false,
@@ -257,7 +287,7 @@
    "bando": "Filipinas"
   },
   {
-   "id": "e013y",
+   "id": "e0143",
    "desde": 2.2,
    "hasta": null,
    "oculto": false,
@@ -272,7 +302,7 @@
    "bando": "Vietnam"
   },
   {
-   "id": "e013z",
+   "id": "e0144",
    "desde": 6.6,
    "hasta": 11,
    "oculto": false,
@@ -289,7 +319,7 @@
    "fundido": 0.3
   },
   {
-   "id": "e0140",
+   "id": "e0145",
    "desde": 6.9,
    "hasta": 11.3,
    "oculto": false,
@@ -306,7 +336,7 @@
    "fundido": 0.3
   },
   {
-   "id": "e0141",
+   "id": "e0146",
    "desde": 7.2,
    "hasta": 11.5,
    "oculto": false,
@@ -323,7 +353,7 @@
    "fundido": 0.3
   },
   {
-   "id": "e0142",
+   "id": "e0147",
    "desde": 7.6,
    "hasta": 11.5,
    "oculto": false,
@@ -347,7 +377,7 @@
    "pais": "CHN"
   },
   {
-   "id": "e0143",
+   "id": "e0148",
    "desde": 8,
    "hasta": 12.9,
    "oculto": false,
@@ -365,7 +395,7 @@
    "cruza": true
   },
   {
-   "id": "e0144",
+   "id": "e0149",
    "desde": 12,
    "hasta": 16.4,
    "oculto": false,
@@ -382,7 +412,7 @@
    "fundido": 0.3
   },
   {
-   "id": "e0145",
+   "id": "e014a",
    "desde": 12.3,
    "hasta": 17,
    "oculto": false,
@@ -406,7 +436,7 @@
    "pais": "CHN"
   },
   {
-   "id": "e0146",
+   "id": "e014b",
    "desde": 13,
    "hasta": 17.2,
    "oculto": false,
@@ -423,7 +453,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e0147",
+   "id": "e014c",
    "desde": 17.8,
    "hasta": 22.2,
    "oculto": false,
@@ -440,7 +470,7 @@
    "fundido": 0.3
   },
   {
-   "id": "e0148",
+   "id": "e014d",
    "desde": 18.1,
    "hasta": 22.5,
    "oculto": false,
@@ -464,7 +494,7 @@
    "pais": "PHL"
   },
   {
-   "id": "e0149",
+   "id": "e014e",
    "desde": 18.4,
    "hasta": 22.5,
    "oculto": false,
@@ -487,7 +517,7 @@
    "bandera": "PHL"
   },
   {
-   "id": "e014a",
+   "id": "e014f",
    "desde": 18.6,
    "hasta": 22.5,
    "oculto": false,
@@ -506,7 +536,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e014b",
+   "id": "e014g",
    "desde": 18.9,
    "hasta": 22.5,
    "oculto": false,
@@ -525,7 +555,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e014c",
+   "id": "e014h",
    "desde": 23,
    "hasta": 28.5,
    "oculto": false,
@@ -549,7 +579,7 @@
    "pais": "VNM"
   },
   {
-   "id": "e014d",
+   "id": "e014i",
    "desde": 23.4,
    "hasta": 28.5,
    "oculto": false,
@@ -573,7 +603,7 @@
    "pais": "USA"
   },
   {
-   "id": "e014e",
+   "id": "e014j",
    "desde": 23.6,
    "hasta": 28,
    "oculto": false,
@@ -592,7 +622,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e014f",
+   "id": "e014k",
    "desde": 23.9,
    "hasta": 28.3,
    "oculto": false,
@@ -611,7 +641,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e014g",
+   "id": "e014l",
    "desde": 29,
    "hasta": 34.2,
    "oculto": false,
@@ -628,7 +658,7 @@
    "fundido": 0.5
   },
   {
-   "id": "e014h",
+   "id": "e014m",
    "desde": 30.4,
    "hasta": 34.6,
    "oculto": false,
