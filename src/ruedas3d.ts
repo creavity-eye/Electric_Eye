@@ -339,6 +339,49 @@ export const agruparEjes = (raiz: THREE.Object3D) => {
   }
   // Los pivotes vacíos sobran.
   for (const pv of pivotes) if (!pv.children.length) pv.removeFromParent();
+  // Orugas y ruedas de rodaje instanciadas de los dos lados (misma geometría y material): una sola malla instanciada con
+  // las copias de ambos; cada oruga recuerda su tramo (userData.tramos: [inicio, cuántas]) para correr por su lazo.
+  const inst = new Map<string, THREE.InstancedMesh[]>();
+  raiz.traverse((o) => {
+    const im = o as THREE.InstancedMesh;
+    if (!im.isInstancedMesh || !im.parent || Array.isArray(im.material) || im.instanceColor || im.userData.ejesInst) return;
+    const tipo = im.userData.oruga ? 'oruga' : im.userData.ruedaInst ? 'rueda' : '';
+    if (!tipo) return;
+    const k = `${tipo}|${im.parent.uuid}|${firma(im.material as THREE.Material)}|${im.userData.lod ?? ''}|${im.visible}|${im.castShadow}|${huellaGeo(im.geometry)}`;
+    let l = inst.get(k);
+    if (!l) inst.set(k, l = []);
+    l.push(im);
+  });
+  for (const l of inst.values()) {
+    if (l.length < 2) continue;
+    const total = l.reduce((t, im) => t + im.count, 0);
+    const m0 = l[0];
+    const padre = m0.parent!;
+    const im = new THREE.InstancedMesh(m0.geometry, m0.material, total);
+    im.name = m0.name;
+    im.castShadow = m0.castShadow;
+    im.receiveShadow = m0.receiveShadow;
+    im.renderOrder = m0.renderOrder;
+    im.visible = m0.visible;
+    im.layers.mask = m0.layers.mask;
+    const tramos: [number, number][] = [];
+    let ini = 0;
+    for (const o of l) {
+      o.updateMatrix();
+      for (let i = 0; i < o.count; i++) {
+        o.getMatrixAt(i, _m);
+        // Las matrices de cada lado, al marco del padre común.
+        im.setMatrixAt(ini + i, _m.premultiply(o.matrix));
+      }
+      tramos.push([ini, o.count]);
+      ini += o.count;
+      o.removeFromParent();
+    }
+    im.userData = {...m0.userData, ...(m0.userData.oruga ? {tramos} : {})};
+    im.computeBoundingSphere();
+    padre.add(im); // el mismo padre de todas (va en la clave)
+    n++;
+  }
   return n;
 };
 
@@ -349,7 +392,7 @@ export type Rodaje = {
   ejesInst: {im: THREE.InstancedMesh; pre: THREE.Matrix4[]; post: THREE.Matrix4[]; r: number[]}[];
   inst: {im: THREE.InstancedMesh; base: Float32Array; r: number; signo: Float32Array}[];
   /** sentido: hacia qué vecina del lazo corre cada teja (−1, la anterior; +1, la siguiente) para que abajo vaya hacia atrás. */
-  orugas: {im: THREE.InstancedMesh; base: Float32Array; paso: number; sentido: number}[];
+  orugas: {im: THREE.InstancedMesh; base: Float32Array; ini: number; n: number; paso: number; sentido: number}[];
   /** Último recorrido aplicado (para no recalcular si no cambia). */
   ultimo: number;
 };
@@ -377,18 +420,20 @@ export const rodajeDe = (modelo: THREE.Object3D): Rodaje | null => {
     if (!im.isInstancedMesh || im.userData.lod === 'bajo') return;
     const rel = im.matrixWorld;
     if (im.userData.oruga) {
-      const base = Float32Array.from(im.instanceMatrix.array as Float32Array);
-      const a = new THREE.Vector3(), b = new THREE.Vector3();
-      _m.fromArray(base, 0).premultiply(rel);
-      a.setFromMatrixPosition(_m);
-      _m.fromArray(base, 16).premultiply(rel);
-      b.setFromMatrixPosition(_m);
-      // La teja más baja (apoyada en el suelo) debe correr hacia atrás (−y) respecto al casco.
-      const n = im.count;
-      let iBajo = 0;
-      for (let i = 1; i < n; i++) if (base[i * 16 + 14] < base[iBajo * 16 + 14]) iBajo = i;
-      const yAnt = base[((iBajo - 1 + n) % n) * 16 + 13], ySig = base[((iBajo + 1) % n) * 16 + 13];
-      r.orugas.push({im, base, paso: Math.max(1e-6, a.distanceTo(b)), sentido: yAnt < ySig ? -1 : 1});
+      const todo = im.instanceMatrix.array as Float32Array;
+      for (const [ini, n] of (im.userData.tramos as [number, number][] | undefined) ?? [[0, im.count]]) {
+        const base = Float32Array.from(todo.subarray(ini * 16, (ini + n) * 16));
+        const a = new THREE.Vector3(), b = new THREE.Vector3();
+        _m.fromArray(base, 0).premultiply(rel);
+        a.setFromMatrixPosition(_m);
+        _m.fromArray(base, 16).premultiply(rel);
+        b.setFromMatrixPosition(_m);
+        // La teja más baja (apoyada en el suelo) debe correr hacia atrás (−y) respecto al casco.
+        let iBajo = 0;
+        for (let i = 1; i < n; i++) if (base[i * 16 + 14] < base[iBajo * 16 + 14]) iBajo = i;
+        const yAnt = base[((iBajo - 1 + n) % n) * 16 + 13], ySig = base[((iBajo + 1) % n) * 16 + 13];
+        r.orugas.push({im, base, ini, n, paso: Math.max(1e-6, a.distanceTo(b)), sentido: yAnt < ySig ? -1 : 1});
+      }
     } else if (im.userData.ruedaInst) {
       const base = Float32Array.from(im.instanceMatrix.array as Float32Array);
       const signo = new Float32Array(im.count);
@@ -435,9 +480,9 @@ export const rodar = (r: Rodaje, d: number) => {
     w.im.instanceMatrix.needsUpdate = true;
   }
   for (const o of r.orugas) {
-    const n = o.im.count;
+    const n = o.n;
     const f = (((d / o.paso) % 1) + 1) % 1;
-    const arr = o.im.instanceMatrix.array as Float32Array;
+    const arr = (o.im.instanceMatrix.array as Float32Array).subarray(o.ini * 16, (o.ini + o.n) * 16);
     // Cada teja va de su sitio al de la anterior del lazo (la de abajo corre hacia atrás respecto al casco).
     for (let i = 0; i < n; i++) {
       const j = (i + o.sentido + n) % n;

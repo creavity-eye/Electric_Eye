@@ -83,6 +83,25 @@ let actual: {clave: string; g: THREE.Group; r: Rodaje | null; c: THREE.Vector3; 
  * y ms por fotograma (con gl.finish para esperar a la GPU).
  */
 (window as unknown as Record<string, unknown>).coste = (clave: string, n = 20, veces = 15) => {
+  // Materiales (por valor) del rodaje que no tiene el casco: si las ruedas no giraran y se fundieran con él por material,
+  // costarían esas llamadas de más por copia (lo mínimo posible con ruedas visibles).
+  const firma = (m: THREE.Material) => {
+    const j = m.toJSON() as unknown as Record<string, unknown>;
+    delete j.uuid;
+    return JSON.stringify(j);
+  };
+  const g0 = crearPieza(clave)!;
+  const casco = new Set<string>(), rodaje = new Set<string>();
+  const enRodaje = (o: THREE.Object3D) => {
+    for (let q: THREE.Object3D | null = o; q; q = q.parent) if (typeof q.userData.rueda === 'number' || q.userData.oruga || q.userData.ejesInst) return true;
+    return false;
+  };
+  g0.traverse((o) => {
+    const m = o as THREE.Mesh;
+    if (!m.isMesh || !m.visible || Array.isArray(m.material)) return;
+    (enRodaje(m) ? rodaje : casco).add(firma(m.material as THREE.Material));
+  });
+  const minimo = [...rodaje].filter((f) => !casco.has(f)).length;
   const medir = (sinRodaje: boolean) => {
     const col = new THREE.Group();
     for (let i = 0; i < n; i++) {
@@ -112,6 +131,6 @@ let actual: {clave: string; g: THREE.Group; r: Rodaje | null; c: THREE.Vector3; 
     escena.remove(col);
     return r;
   };
-  return {clave, n, con: medir(false), sin: medir(true)};
+  return {clave, n, con: medir(false), sin: medir(true), fundido: minimo * n};
 };
 window.listo = true;
