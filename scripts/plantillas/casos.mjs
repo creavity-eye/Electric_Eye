@@ -329,10 +329,10 @@ export const CASOS = [
   },
   {
     id: 'elecciones', pedido: 'Elecciones europeas de 2024: quién ganó en cada país',
-    // En 9:16 el encuadre es más abierto y los nombres de país crecen: los dos rótulos del primer plano van al mar.
+    // En 9:16 el encuadre es más abierto y los nombres de país crecen: los dos rótulos del primer plano, lejos del nombre.
     async vertical({llamar, pagina}) {
       const p = await pagina.evaluate(() => window.mm.p);
-      const mover = {'RN 31,4 %': [-4.8, 46.2], 'CDU/CSU 30 %': [6.6, 54.7]};
+      const mover = {'RN 31,4 %': [2.4, 48.9], 'CDU/CSU 30 %': [11.0, 48.7]};
       for (const e of p.elementos.filter((x) => mover[x.texto])) await llamar('editar_elemento', {id: e.id, cambios: {en: mover[e.texto]}});
     },
     // Parlamento Europeo (results.elections.europa.eu, sesión constitutiva de julio de 2024): PPE 188, S&D 136, PfE 84,
