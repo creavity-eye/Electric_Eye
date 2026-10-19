@@ -60,12 +60,19 @@ const sinEscalones = (anillo) => {
     const p = anillo[(i - 1 + n) % n], q = anillo[(i + 2) % n];
     const recto = largo >= ESCALON && Math.min(dx, dy) <= 0.02 * largo && Math.abs(a[1]) < 85 && Math.abs(b[1]) < 85 &&
       !(dx === 0 && a[0] % PASO === 0) && !(dy === 0 && a[1] % PASO === 0) &&
-      giro(p, a, b) >= 60 && giro(a, b, q) >= 60;
+      giro(p, a, b) >= 60 && giro(a, b, q) >= 60 &&
+      // Junto al antimeridiano el tramo es el cierre del anillo en ±180°: quitarlo tiraba diagonales a través del talud
+      // (Aleutianas, 179,92° 51,44° N; revisión de los 61 en docs/diagnosticos/batimetria-escalones.md).
+      Math.abs(a[0]) < 179.5 && Math.abs(b[0]) < 179.5;
     if (recto) for (const j of [i, (i + 1) % n]) if (!enRejilla(anillo[j])) quitar.add(j);
   }
   if (!quitar.size || n - quitar.size < 4) return anillo;
   const out = anillo.slice(0, n).filter((_, i) => !quitar.has(i));
   out.push(out[0]);
+  // Un monte submarino pequeño con techo recto perdía media forma (49,25° N -174°; 58,39° N -28°): si quitar el peldaño
+  // cambia el área del anillo más de un 10 %, el peldaño es parte del rasgo y se deja.
+  const area = (r) => Math.abs(r.slice(0, -1).reduce((s, p, i) => s + p[0] * r[i + 1][1] - r[i + 1][0] * p[1], 0)) / 2;
+  if (Math.abs(area(out) - area(anillo)) > 0.1 * area(anillo)) return anillo;
   return out;
 };
 const escalones = {n: 0};
