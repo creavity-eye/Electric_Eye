@@ -100,7 +100,7 @@ export const avanzarLeyenda = (t: number, cand: CandidataLeyenda[], cortes: numb
     if (c.relevante) {
       if (it && it.tOut == null) { it.visto = t; it.color = c.color; continue; }
       // Entra solo si da tiempo a leerla antes del corte y queda hueco (una que sale deja el sitio al terminar).
-      const lee = Math.max(V.minimo, lecturaLeyenda(c.texto)) + V.entra;
+      const lee = Math.max(V.minimo, lecturaLeyenda(c.texto));
       if (!salto && corte - t < Math.max(V.finPlano, lee)) continue;
       if (vivos().length >= V.maximo) continue;
       if (it) viva.items.delete(c.texto);
@@ -110,7 +110,7 @@ export const avanzarLeyenda = (t: number, cand: CandidataLeyenda[], cortes: numb
   for (const it of viva.items.values()) {
     if (it.tOut != null) { if (t - it.tOut > V.sale) viva.items.delete(it.texto); continue; }
     const sigue = cand.some((c) => c.texto === it.texto && c.relevante);
-    const leida = t - it.tIn >= Math.max(V.minimo, lecturaLeyenda(it.texto)) + V.entra;
+    const leida = t - it.tIn >= Math.max(V.minimo, lecturaLeyenda(it.texto));
     // En un corte, lo que ya no se ve sale aunque no haya pasado el rebote.
     const cortado = cortes.some((c) => c > it.visto && c <= t);
     if (!sigue && leida && (t - it.visto >= V.rebote || cortado)) it.tOut = t;

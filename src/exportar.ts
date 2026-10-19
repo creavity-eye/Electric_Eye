@@ -237,7 +237,7 @@ export const coloresEnMapa = (map: maplibregl.Map) => (p?: Proyecto, t?: number)
   // se ven. Se miden por su posición y no por la capa: las piezas 3D y los emblemas no se pueden consultar en el mapa.
   if (p && t != null) for (const e of p.elementos as {tipo: string; oculto?: boolean; color?: string; en?: unknown; desde: number; hasta: number | null}[]) {
     if (e.oculto || !e.color || !Array.isArray(e.en) || e.tipo === 'texto' || e.tipo === 'titulo') continue;
-    if (t < e.desde + 0.2 || (e.hasta != null && t > e.hasta - 0.2)) continue;
+    if (t < e.desde + 0.1 || (e.hasta != null && t > e.hasta - 0.2)) continue;
     const q = map.project(e.en as [number, number]);
     if (q.x >= 0.04 * W && q.x <= 0.96 * W && q.y >= 0.08 * H && q.y <= 0.92 * H) suma(e.color, 0.05);
   }

@@ -50,7 +50,7 @@ ocupaba media pantalla. Ahora la leyenda es viva (src/reel.ts, `avanzarLeyenda` 
   (≥ 1,2 % del cuadro en una rejilla de 12×21 puntos, o una pieza —ficha, pin, ruta, frente— de ese color en pantalla;
   src/exportar.ts, `coloresEnMapa`); filas de capas temáticas si la capa tiene rasgos en pantalla. Nada relevante: no hay leyenda.
 - **Histéresis y lectura.** Una vez dentro, se queda al menos su tiempo de lectura (servidor/lectura.mjs, tipo
-  «leyenda»: 0,5 s + palabras/3,5, mínimo 2 s; nunca < 1,2 s) más la entrada; sale cuando lleva 0,25 s sin verse (en un
+  «leyenda»: 0,5 s + palabras/3,5, mínimo 2 s; nunca < 1,2 s) desde que empieza a entrar; sale cuando lleva 0,25 s sin verse (en un
   corte, en el acto si ya se ha leído). No entra nada en los últimos 0,8 s de un plano ni si no da tiempo a leerla antes del corte.
 - **Forma y sitio.** Pastillas al ancho de su texto (Inter 600 a 36 px, alto 54, tinta 84 % con filete claro y sombra
   corta; muestra de color 26 px con borde, o trazo para líneas), apiladas desde abajo a la izquierda: x 120, fondo en
