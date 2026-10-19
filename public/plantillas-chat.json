@@ -165,5 +165,34 @@
       "16:9": "16:9: planos de 4–5 s con más aire lateral; rótulos junto a lo que nombran; leyenda abajo a la izquierda; título arriba.",
       "9:16": "9:16: se monta en 16:9 y se pasa con cambiar_formato 9:16 (reencuadre por foco, sujeto en y 760, inclinación 50–55°, planos de 2,5–4 s); nada de texto en la columna de botones (x ≥ 780 desde y 840) ni bajo y 1500; rótulos de ≤ 3 palabras; un texto de pantalla a la vez."
     }
+  },
+  {
+    "id": "linea-tiempo",
+    "titulo": "Línea de tiempo histórica",
+    "reconoce": [
+      "línea de tiempo de R",
+      "historia de las fronteras de R",
+      "de AAAA a AAAA en R",
+      "cómo cambió el mapa de R"
+    ],
+    "campos": [
+      "Región R",
+      "Años (1914, 1920, 1938, 1945, 1956, 1960, 1994)",
+      "Hito de cada época",
+      "Pregunta de cierre"
+    ],
+    "gancho": "Gancho (0–4 s): zoom_in sobre la región con la primera época ya pintada, el año en la esquina y el título en 0,2 s.",
+    "ejemplo": "Línea de tiempo de 40 s en 16:9: Europa de 1914 a 1994, con las fronteras de cada época, su año y un hito por época. Título: UN SIGLO DE FRONTERAS. Revísalo.",
+    "ejemplo_vertical": "Línea de tiempo de 40 s en vertical 9:16: Europa de 1914 a 1994, con las fronteras de cada época, su año y un hito por época. Título: UN SIGLO DE FRONTERAS. Revísalo.",
+    "receta": [
+      "Una llamada a epoca({anio, desde, hasta, paises con color y bando}) por época, encadenadas (fundido 1,5 s): el año sale solo en la esquina; archivo 0,5 en la primera.",
+      "Dos planos de 4 s por época (plano_general/cenital y plano_medio/detalle) y un zoom_out en la penúltima; el último vuelve al encuadre del gancho.",
+      "Por época: un subtítulo con el hecho (≤ 5 palabras + la fecha) en el primer plano y un rótulo en su lugar en el segundo; fechas de manual, nada inventado.",
+      "Cierre con una pregunta (lectura cta)."
+    ],
+    "formatos": {
+      "16:9": "16:9: planos de 4–5 s con más aire lateral; rótulos junto a lo que nombran; leyenda abajo a la izquierda; título arriba.",
+      "9:16": "9:16: se monta en 16:9 y se pasa con cambiar_formato 9:16 (reencuadre por foco, sujeto en y 760, inclinación 50–55°, planos de 2,5–4 s); nada de texto en la columna de botones (x ≥ 780 desde y 840) ni bajo y 1500; rótulos de ≤ 3 palabras; un texto de pantalla a la vez."
+    }
   }
 ]
