@@ -1267,8 +1267,8 @@ export const ESCENARIOS = [
       modelo('m2-bradley', 'UKR', lado(3, -15), 135, 'occidente_aliado', 6.7, 11.5, {tamano: 1.9, vk: 0.65}),
       modelo('t-90m', 'RUS', lado(2, 15), 315, 'adversario', 7.0, 11.5, {tamano: 1.9, vk: 0.65}),
       {tipo: 'texto', en: [37.3, 48.88], texto: 'Leopard 2 · Bradley', tamano: 16, desde: 7.2, hasta: 11.5, solo: 'h'},
-      {tipo: 'texto', en: [37.27, 48.98], texto: 'Leopard 2', tamano: 11, desde: 7.2, hasta: 11.5, solo: 'v'},  // reel: a la derecha de la ficha (encima, en el borde de la franja, el motor lo descartaba)
-      {tipo: 'texto', en: sobre(lado(3, -15), 0.3, 0.12), texto: 'Bradley', tamano: 11, desde: 7.4, hasta: 11.5, solo: 'v'},
+      {tipo: 'texto', en: [37.27, 48.98], texto: 'Leopard 2', tamano: 11, desde: 7.2, hasta: 9.4, solo: 'v'},  // reel: a la derecha de la ficha (encima, en el borde de la franja, el motor lo descartaba)
+      {tipo: 'texto', en: sobre(lado(3, -15), 0.3, 0.12), texto: 'Bradley', tamano: 11, desde: 9.4, hasta: 11.5, solo: 'v'},  // reel: uno tras otro con Leopard 2 (los dos a la vez no cabían)
       {tipo: 'texto', en: [37.8, 48.28], texto: 'T-90M', tamano: 16, desde: 7.6, hasta: 11.5, v: {tamano: 11, en: sobre(lado(2, 15), -0.12, 0.28)}},
       // Plano 3 · artillería.
       modelo('himars', 'UKR', lado(2, -32), 135, 'occidente_aliado', 12.0, 17, {tamano: 1.9, v: {tamano: 1.2, en: lado(1, -36)}}),
