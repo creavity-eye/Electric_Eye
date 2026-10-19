@@ -406,12 +406,12 @@
     122,
     18
    ],
-   "zoom": 2.486,
+   "zoom": 2.886,
    "rumbo": 23,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
-   "plano": "orbita",
+   "plano": "zoom_out",
    "corte": true,
    "ritmo": true,
    "id": "k26"
@@ -423,7 +423,7 @@
     18
    ],
    "zoom": 2.486,
-   "rumbo": 31,
+   "rumbo": 23,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,

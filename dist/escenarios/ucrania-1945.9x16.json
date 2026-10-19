@@ -185,7 +185,7 @@
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
-   "plano": "plano_general",
+   "plano": "orbita",
    "corte": true,
    "ritmo": true,
    "id": "k10"
@@ -196,8 +196,8 @@
     22.74698,
     48.14879
    ],
-   "zoom": 6.499,
-   "rumbo": 3.13,
+   "zoom": 6.35,
+   "rumbo": 15.13,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -965,7 +965,7 @@
   },
   {
    "id": "e00p5",
-   "desde": 30.6,
+   "desde": 30.15,
    "hasta": 32.6,
    "oculto": false,
    "tipo": "texto",

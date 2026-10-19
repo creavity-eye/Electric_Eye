@@ -94,8 +94,8 @@
   {
    "t": 6,
    "centro": [
-    118.88243,
-    25.30718
+    118.75335,
+    25.26344
    ],
    "zoom": 6.6,
    "rumbo": 22.94,
@@ -109,8 +109,8 @@
   {
    "t": 8.74,
    "centro": [
-    118.88243,
-    25.30718
+    118.75335,
+    25.26344
    ],
    "zoom": 6.764,
    "rumbo": 22.94,
@@ -122,8 +122,8 @@
   {
    "t": 8.75,
    "centro": [
-    118.88243,
-    25.30718
+    118.75335,
+    25.26344
    ],
    "zoom": 6.765,
    "rumbo": 2.94,
@@ -138,8 +138,8 @@
   {
    "t": 11.49,
    "centro": [
-    118.88243,
-    25.30718
+    118.75335,
+    25.26344
    ],
    "zoom": 6.929,
    "rumbo": 2.94,
@@ -435,7 +435,7 @@
  ],
  "elementos": [
   {
-   "id": "e00ye",
+   "id": "e00yd",
    "desde": 0.4,
    "hasta": 5.3,
    "oculto": false,
@@ -448,7 +448,7 @@
    "cruza": true
   },
   {
-   "id": "e00yf",
+   "id": "e00ye",
    "desde": 4.2,
    "hasta": null,
    "oculto": false,
@@ -458,7 +458,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00yg",
+   "id": "e00yf",
    "desde": 6.1,
    "hasta": 10.9,
    "oculto": false,
@@ -476,7 +476,7 @@
    "cruza": true
   },
   {
-   "id": "e00yh",
+   "id": "e00yg",
    "desde": 1.2,
    "hasta": 35.8,
    "oculto": false,
@@ -495,7 +495,7 @@
    ]
   },
   {
-   "id": "e00yi",
+   "id": "e00yh",
    "desde": 0.8,
    "hasta": null,
    "oculto": false,
@@ -510,7 +510,7 @@
    "bando": "Taiwán y su defensa"
   },
   {
-   "id": "e00yj",
+   "id": "e00yi",
    "desde": 1.2,
    "hasta": 5.6,
    "oculto": false,
@@ -529,7 +529,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00yk",
+   "id": "e00yj",
    "desde": 29,
    "hasta": 30.6,
    "oculto": false,
@@ -548,7 +548,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00yl",
+   "id": "e00yk",
    "desde": 1.7,
    "hasta": null,
    "oculto": false,
@@ -563,7 +563,7 @@
    "bando": "China: piezas del cerco (esquema)"
   },
   {
-   "id": "e00ym",
+   "id": "e00yl",
    "desde": 6.4,
    "hasta": 11.5,
    "oculto": false,
@@ -587,7 +587,7 @@
    "pais": "CHN"
   },
   {
-   "id": "e00yn",
+   "id": "e00ym",
    "desde": 6.8,
    "hasta": 11.5,
    "oculto": false,
@@ -611,15 +611,15 @@
    "pais": "CHN"
   },
   {
-   "id": "e00yo",
+   "id": "e00yn",
    "desde": 7.6,
    "hasta": 11.5,
    "oculto": false,
    "tipo": "texto",
    "nombre": "DF-17",
    "en": [
-    119,
-    25
+    118.55,
+    24.981
    ],
    "texto": "DF-17",
    "tamano": 11,
@@ -630,7 +630,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00yp",
+   "id": "e00yo",
    "desde": 12,
    "hasta": 17,
    "oculto": false,
@@ -647,7 +647,7 @@
    "fundido": 0.5
   },
   {
-   "id": "e00yq",
+   "id": "e00yp",
    "desde": 12.25,
    "hasta": 17,
    "oculto": false,
@@ -664,7 +664,7 @@
    "fundido": 0.5
   },
   {
-   "id": "e00yr",
+   "id": "e00yq",
    "desde": 12.5,
    "hasta": 17,
    "oculto": false,
@@ -681,7 +681,7 @@
    "fundido": 0.5
   },
   {
-   "id": "e00ys",
+   "id": "e00yr",
    "desde": 12,
    "hasta": 17,
    "oculto": false,
@@ -705,7 +705,7 @@
    "pais": "CHN"
   },
   {
-   "id": "e00yt",
+   "id": "e00ys",
    "desde": 12.3,
    "hasta": 17,
    "oculto": false,
@@ -729,7 +729,7 @@
    "pais": "CHN"
   },
   {
-   "id": "e00yu",
+   "id": "e00yt",
    "desde": 12.6,
    "hasta": 17,
    "oculto": false,
@@ -753,7 +753,7 @@
    "pais": "CHN"
   },
   {
-   "id": "e00yv",
+   "id": "e00yu",
    "desde": 13,
    "hasta": 17,
    "oculto": false,
@@ -772,7 +772,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00yw",
+   "id": "e00yv",
    "desde": 17.8,
    "hasta": 22.5,
    "oculto": false,
@@ -796,7 +796,7 @@
    "pais": "TWN"
   },
   {
-   "id": "e00yx",
+   "id": "e00yw",
    "desde": 17.8,
    "hasta": 22.5,
    "oculto": false,
@@ -825,7 +825,7 @@
    "paisMovil": "CHN"
   },
   {
-   "id": "e00yy",
+   "id": "e00yx",
    "desde": 18.3,
    "hasta": 22.5,
    "oculto": false,
@@ -854,7 +854,7 @@
    "paisMovil": "CHN"
   },
   {
-   "id": "e00yz",
+   "id": "e00yy",
    "desde": 19.5,
    "hasta": 22.5,
    "oculto": false,
@@ -883,7 +883,7 @@
    "paisMovil": "TWN"
   },
   {
-   "id": "e00z0",
+   "id": "e00yz",
    "desde": 19,
    "hasta": 22.5,
    "oculto": false,
@@ -912,7 +912,7 @@
    "paisMovil": "TWN"
   },
   {
-   "id": "e00z1",
+   "id": "e00z0",
    "desde": 23.6,
    "hasta": 28.5,
    "oculto": false,
@@ -936,7 +936,7 @@
    "pais": "TWN"
   },
   {
-   "id": "e00z2",
+   "id": "e00z1",
    "desde": 23.9,
    "hasta": 28.5,
    "oculto": false,
@@ -960,7 +960,7 @@
    "pais": "TWN"
   },
   {
-   "id": "e00z3",
+   "id": "e00z2",
    "desde": 24.4,
    "hasta": 28.5,
    "oculto": false,
@@ -984,7 +984,7 @@
    "pais": "TWN"
   },
   {
-   "id": "e00z4",
+   "id": "e00z3",
    "desde": 26,
    "hasta": 28.5,
    "oculto": false,
@@ -1003,15 +1003,15 @@
    "fundido": 0.4
   },
   {
-   "id": "e00z5",
-   "desde": 24.4,
-   "hasta": 27,
+   "id": "e00z4",
+   "desde": 23.55,
+   "hasta": 25.5,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Sky Bow III",
    "en": [
-    120.2,
-    24.4
+    120.8,
+    23.85
    ],
    "texto": "Sky Bow III",
    "tamano": 11,
@@ -1022,7 +1022,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00z6",
+   "id": "e00z5",
    "desde": 29,
    "hasta": null,
    "oculto": false,
@@ -1052,7 +1052,7 @@
    "fundido": 0.6
   },
   {
-   "id": "e00z7",
+   "id": "e00z6",
    "desde": 29.4,
    "hasta": 40,
    "oculto": false,
@@ -1091,7 +1091,7 @@
    "fundido": 0.8
   },
   {
-   "id": "e00z8",
+   "id": "e00z7",
    "desde": 30.6,
    "hasta": 34,
    "oculto": false,
@@ -1110,7 +1110,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00z9",
+   "id": "e00z8",
    "desde": 30.4,
    "hasta": 34.6,
    "oculto": false,
@@ -1128,7 +1128,7 @@
    "cruza": true
   },
   {
-   "id": "e00za",
+   "id": "e00z9",
    "desde": 34.3,
    "hasta": null,
    "oculto": false,
@@ -1145,7 +1145,7 @@
    "fundido": 0.5
   },
   {
-   "id": "e00zb",
+   "id": "e00za",
    "desde": 35.8,
    "hasta": 39.4,
    "oculto": false,

@@ -204,8 +204,8 @@
   {
    "t": 18,
    "centro": [
-    110.5,
-    15
+    107.5,
+    12
    ],
    "zoom": 2.1,
    "rumbo": -12.25,
@@ -219,8 +219,8 @@
   {
    "t": 20.79,
    "centro": [
-    110.5,
-    15
+    107.5,
+    12
    ],
    "zoom": 2.267,
    "rumbo": -12.25,
@@ -232,8 +232,8 @@
   {
    "t": 20.8,
    "centro": [
-    110.5,
-    15
+    107.5,
+    12
    ],
    "zoom": 2.268,
    "rumbo": -32.25,
@@ -247,8 +247,8 @@
   {
    "t": 23.99,
    "centro": [
-    110.5,
-    15
+    107.5,
+    12
    ],
    "zoom": 2.459,
    "rumbo": -32.25,
@@ -348,12 +348,12 @@
     66,
     16
    ],
-   "zoom": 1.864,
+   "zoom": 2.264,
    "rumbo": -17,
    "inclinacion": 50,
    "curva": "suave",
    "vuelo": false,
-   "plano": "orbita",
+   "plano": "zoom_out",
    "corte": true,
    "ritmo": true,
    "id": "k22"
@@ -365,7 +365,7 @@
     16
    ],
    "zoom": 1.864,
-   "rumbo": -9,
+   "rumbo": -17,
    "inclinacion": 50,
    "curva": "suave",
    "vuelo": false,

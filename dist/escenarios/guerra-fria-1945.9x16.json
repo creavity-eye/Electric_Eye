@@ -120,10 +120,10 @@
   {
    "t": 8.56,
    "centro": [
-    13.09955,
-    52.144
+    13.41532,
+    51.21355
    ],
-   "zoom": 5.254,
+   "zoom": 5.104,
    "rumbo": -7.25,
    "inclinacion": 55,
    "curva": "suave",
@@ -135,10 +135,10 @@
   {
    "t": 11.99,
    "centro": [
-    13.09955,
-    52.144
+    13.41532,
+    51.21355
    ],
-   "zoom": 5.459,
+   "zoom": 5.309,
    "rumbo": -7.25,
    "inclinacion": 55,
    "curva": "suave",
@@ -297,7 +297,7 @@
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
-   "plano": "plano_general",
+   "plano": "orbita",
    "corte": true,
    "ritmo": true,
    "id": "k18"
@@ -308,8 +308,8 @@
     34.28934,
     44.6734
    ],
-   "zoom": 6.499,
-   "rumbo": 3.13,
+   "zoom": 6.35,
+   "rumbo": 15.13,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -1292,8 +1292,8 @@
    "tipo": "texto",
    "nombre": "Torgau · 25 abr. 1945",
    "en": [
-    12.08,
-    53.25
+    13,
+    50.75
    ],
    "texto": "Torgau · 25 abr. 1945",
    "tamano": 13,
@@ -1508,7 +1508,7 @@
   },
   {
    "id": "e00f1",
-   "desde": 22.2,
+   "desde": 21.95,
    "hasta": 24,
    "oculto": false,
    "tipo": "texto",

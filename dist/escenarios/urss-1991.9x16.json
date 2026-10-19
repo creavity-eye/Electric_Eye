@@ -437,12 +437,12 @@
     62,
     52
    ],
-   "zoom": 1.871,
+   "zoom": 2.271,
    "rumbo": -8,
    "inclinacion": 50,
    "curva": "suave",
    "vuelo": false,
-   "plano": "orbita",
+   "plano": "zoom_out",
    "corte": true,
    "ritmo": true,
    "id": "k28"
@@ -454,7 +454,7 @@
     52
    ],
    "zoom": 1.871,
-   "rumbo": -2,
+   "rumbo": -8,
    "inclinacion": 50,
    "curva": "suave",
    "vuelo": false,
@@ -463,7 +463,7 @@
  ],
  "elementos": [
   {
-   "id": "e00vy",
+   "id": "e00vx",
    "desde": 0.4,
    "hasta": 4.6,
    "oculto": false,
@@ -476,7 +476,7 @@
    "cruza": true
   },
   {
-   "id": "e00vz",
+   "id": "e00vy",
    "desde": 0,
    "hasta": null,
    "oculto": false,
@@ -486,7 +486,7 @@
    "fundido": 1
   },
   {
-   "id": "e00w0",
+   "id": "e00vz",
    "desde": 4,
    "hasta": 6,
    "oculto": false,
@@ -496,7 +496,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e00w1",
+   "id": "e00w0",
    "desde": 6,
    "hasta": 12,
    "oculto": false,
@@ -506,7 +506,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e00w2",
+   "id": "e00w1",
    "desde": 12,
    "hasta": 17,
    "oculto": false,
@@ -516,7 +516,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e00w3",
+   "id": "e00w2",
    "desde": 17,
    "hasta": 23,
    "oculto": false,
@@ -526,7 +526,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e00w4",
+   "id": "e00w3",
    "desde": 23,
    "hasta": 28,
    "oculto": false,
@@ -536,7 +536,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e00w5",
+   "id": "e00w4",
    "desde": 28,
    "hasta": 34,
    "oculto": false,
@@ -546,7 +546,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e00w6",
+   "id": "e00w5",
    "desde": 34,
    "hasta": 41,
    "oculto": false,
@@ -556,7 +556,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e00w7",
+   "id": "e00w6",
    "desde": 1,
    "hasta": 36.4,
    "oculto": false,
@@ -565,7 +565,7 @@
    "fundido": 0.5
   },
   {
-   "id": "e00w8",
+   "id": "e00w7",
    "desde": 0.8,
    "hasta": 34.2,
    "oculto": false,
@@ -581,7 +581,7 @@
    "bando": "Unión Soviética"
   },
   {
-   "id": "e00w9",
+   "id": "e00w8",
    "desde": 1,
    "hasta": 12.4,
    "oculto": false,
@@ -597,7 +597,7 @@
    "bando": "Unión Soviética"
   },
   {
-   "id": "e00wa",
+   "id": "e00w9",
    "desde": 1.04,
    "hasta": 12.4,
    "oculto": false,
@@ -613,7 +613,7 @@
    "bando": "Unión Soviética"
   },
   {
-   "id": "e00wb",
+   "id": "e00wa",
    "desde": 1.08,
    "hasta": 12.4,
    "oculto": false,
@@ -629,7 +629,7 @@
    "bando": "Unión Soviética"
   },
   {
-   "id": "e00wc",
+   "id": "e00wb",
    "desde": 1.1,
    "hasta": 17.4,
    "oculto": false,
@@ -645,7 +645,7 @@
    "bando": "Unión Soviética"
   },
   {
-   "id": "e00wd",
+   "id": "e00wc",
    "desde": 1.15,
    "hasta": 23.4,
    "oculto": false,
@@ -661,7 +661,7 @@
    "bando": "Unión Soviética"
   },
   {
-   "id": "e00we",
+   "id": "e00wd",
    "desde": 1.2,
    "hasta": 28.4,
    "oculto": false,
@@ -677,7 +677,7 @@
    "bando": "Unión Soviética"
   },
   {
-   "id": "e00wf",
+   "id": "e00we",
    "desde": 1.24,
    "hasta": 28.4,
    "oculto": false,
@@ -693,7 +693,7 @@
    "bando": "Unión Soviética"
   },
   {
-   "id": "e00wg",
+   "id": "e00wf",
    "desde": 1.28,
    "hasta": 28.4,
    "oculto": false,
@@ -709,7 +709,7 @@
    "bando": "Unión Soviética"
   },
   {
-   "id": "e00wh",
+   "id": "e00wg",
    "desde": 1.32,
    "hasta": 28.4,
    "oculto": false,
@@ -725,7 +725,7 @@
    "bando": "Unión Soviética"
   },
   {
-   "id": "e00wi",
+   "id": "e00wh",
    "desde": 1.36,
    "hasta": 28.4,
    "oculto": false,
@@ -741,7 +741,7 @@
    "bando": "Unión Soviética"
   },
   {
-   "id": "e00wj",
+   "id": "e00wi",
    "desde": 1.4,
    "hasta": 28.4,
    "oculto": false,
@@ -757,7 +757,7 @@
    "bando": "Unión Soviética"
   },
   {
-   "id": "e00wk",
+   "id": "e00wj",
    "desde": 1.44,
    "hasta": 28.4,
    "oculto": false,
@@ -773,7 +773,7 @@
    "bando": "Unión Soviética"
   },
   {
-   "id": "e00wl",
+   "id": "e00wk",
    "desde": 1.48,
    "hasta": 28.4,
    "oculto": false,
@@ -789,7 +789,7 @@
    "bando": "Unión Soviética"
   },
   {
-   "id": "e00wm",
+   "id": "e00wl",
    "desde": 1.52,
    "hasta": 28.4,
    "oculto": false,
@@ -805,7 +805,7 @@
    "bando": "Unión Soviética"
   },
   {
-   "id": "e00wn",
+   "id": "e00wm",
    "desde": 6.6,
    "hasta": 11,
    "oculto": false,
@@ -822,7 +822,7 @@
    "fundido": 0.3
   },
   {
-   "id": "e00wo",
+   "id": "e00wn",
    "desde": 6.6,
    "hasta": 11,
    "oculto": false,
@@ -841,7 +841,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00wp",
+   "id": "e00wo",
    "desde": 7.4,
    "hasta": 11.8,
    "oculto": false,
@@ -860,7 +860,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00wq",
+   "id": "e00wp",
    "desde": 12.4,
    "hasta": null,
    "oculto": false,
@@ -876,7 +876,7 @@
    "bando": "Repúblicas ya independientes"
   },
   {
-   "id": "e00wr",
+   "id": "e00wq",
    "desde": 12.55,
    "hasta": null,
    "oculto": false,
@@ -892,7 +892,7 @@
    "bando": "Repúblicas ya independientes"
   },
   {
-   "id": "e00ws",
+   "id": "e00wr",
    "desde": 12.7,
    "hasta": null,
    "oculto": false,
@@ -908,7 +908,7 @@
    "bando": "Repúblicas ya independientes"
   },
   {
-   "id": "e00wt",
+   "id": "e00ws",
    "desde": 13.2,
    "hasta": 17,
    "oculto": false,
@@ -927,7 +927,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00wu",
+   "id": "e00wt",
    "desde": 17.4,
    "hasta": null,
    "oculto": false,
@@ -943,7 +943,7 @@
    "bando": "Repúblicas ya independientes"
   },
   {
-   "id": "e00wv",
+   "id": "e00wu",
    "desde": 18.4,
    "hasta": 22.6,
    "oculto": false,
@@ -962,7 +962,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00ww",
+   "id": "e00wv",
    "desde": 23.4,
    "hasta": null,
    "oculto": false,
@@ -978,7 +978,7 @@
    "bando": "Repúblicas ya independientes"
   },
   {
-   "id": "e00wx",
+   "id": "e00ww",
    "desde": 23.8,
    "hasta": 28,
    "oculto": false,
@@ -995,7 +995,7 @@
    "fundido": 0.3
   },
   {
-   "id": "e00wy",
+   "id": "e00wx",
    "desde": 23.8,
    "hasta": 28,
    "oculto": false,
@@ -1014,7 +1014,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00wz",
+   "id": "e00wy",
    "desde": 24.4,
    "hasta": 28,
    "oculto": false,
@@ -1033,7 +1033,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00x0",
+   "id": "e00wz",
    "desde": 28.4,
    "hasta": null,
    "oculto": false,
@@ -1049,7 +1049,7 @@
    "bando": "Repúblicas ya independientes"
   },
   {
-   "id": "e00x1",
+   "id": "e00x0",
    "desde": 28.46,
    "hasta": null,
    "oculto": false,
@@ -1065,7 +1065,7 @@
    "bando": "Repúblicas ya independientes"
   },
   {
-   "id": "e00x2",
+   "id": "e00x1",
    "desde": 28.52,
    "hasta": null,
    "oculto": false,
@@ -1081,7 +1081,7 @@
    "bando": "Repúblicas ya independientes"
   },
   {
-   "id": "e00x3",
+   "id": "e00x2",
    "desde": 28.58,
    "hasta": null,
    "oculto": false,
@@ -1097,7 +1097,7 @@
    "bando": "Repúblicas ya independientes"
   },
   {
-   "id": "e00x4",
+   "id": "e00x3",
    "desde": 28.64,
    "hasta": null,
    "oculto": false,
@@ -1113,7 +1113,7 @@
    "bando": "Repúblicas ya independientes"
   },
   {
-   "id": "e00x5",
+   "id": "e00x4",
    "desde": 28.7,
    "hasta": null,
    "oculto": false,
@@ -1129,7 +1129,7 @@
    "bando": "Repúblicas ya independientes"
   },
   {
-   "id": "e00x6",
+   "id": "e00x5",
    "desde": 28.76,
    "hasta": null,
    "oculto": false,
@@ -1145,7 +1145,7 @@
    "bando": "Repúblicas ya independientes"
   },
   {
-   "id": "e00x7",
+   "id": "e00x6",
    "desde": 28.82,
    "hasta": null,
    "oculto": false,
@@ -1161,7 +1161,7 @@
    "bando": "Repúblicas ya independientes"
   },
   {
-   "id": "e00x8",
+   "id": "e00x7",
    "desde": 28.88,
    "hasta": null,
    "oculto": false,
@@ -1177,7 +1177,7 @@
    "bando": "Repúblicas ya independientes"
   },
   {
-   "id": "e00x9",
+   "id": "e00x8",
    "desde": 28.8,
    "hasta": 33.2,
    "oculto": false,
@@ -1194,7 +1194,7 @@
    "fundido": 0.3
   },
   {
-   "id": "e00xa",
+   "id": "e00x9",
    "desde": 28.8,
    "hasta": 33.2,
    "oculto": false,
@@ -1213,7 +1213,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00xb",
+   "id": "e00xa",
    "desde": 29.4,
    "hasta": 33.8,
    "oculto": false,
@@ -1232,7 +1232,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00xc",
+   "id": "e00xb",
    "desde": 34.2,
    "hasta": null,
    "oculto": false,
@@ -1248,7 +1248,7 @@
    "bando": "Rusia, heredera (ya no comunista)"
   },
   {
-   "id": "e00xd",
+   "id": "e00xc",
    "desde": 36.4,
    "hasta": 41.8,
    "oculto": false,

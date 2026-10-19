@@ -434,12 +434,12 @@
     -39.14799,
     43.0258
    ],
-   "zoom": 0.871,
+   "zoom": 1.271,
    "rumbo": -18,
    "inclinacion": 54,
    "curva": "suave",
    "vuelo": false,
-   "plano": "orbita",
+   "plano": "zoom_out",
    "corte": true,
    "ritmo": true,
    "id": "k28"
@@ -451,7 +451,7 @@
     43.0258
    ],
    "zoom": 0.871,
-   "rumbo": -12,
+   "rumbo": -18,
    "inclinacion": 54,
    "curva": "suave",
    "vuelo": false,
@@ -845,7 +845,7 @@
   },
   {
    "id": "e00hg",
-   "desde": 9.4,
+   "desde": 8.95,
    "hasta": 11,
    "oculto": false,
    "tipo": "texto",

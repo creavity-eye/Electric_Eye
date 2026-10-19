@@ -435,12 +435,12 @@
     45,
     52
    ],
-   "zoom": 2.157,
+   "zoom": 2.557,
    "rumbo": -11.66,
    "inclinacion": 50,
    "curva": "suave",
    "vuelo": false,
-   "plano": "orbita",
+   "plano": "zoom_out",
    "corte": true,
    "ritmo": true,
    "id": "k28"
@@ -452,7 +452,7 @@
     52
    ],
    "zoom": 2.157,
-   "rumbo": -5,
+   "rumbo": -11.66,
    "inclinacion": 50,
    "curva": "suave",
    "vuelo": false,
@@ -1076,7 +1076,7 @@
   },
   {
    "id": "e006d",
-   "desde": 18.6,
+   "desde": 18.15,
    "hasta": 21,
    "oculto": false,
    "tipo": "texto",

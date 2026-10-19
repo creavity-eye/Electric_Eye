@@ -382,12 +382,12 @@
     50,
     52
    ],
-   "zoom": 2.171,
+   "zoom": 2.571,
    "rumbo": 27,
    "inclinacion": 50,
    "curva": "suave",
    "vuelo": false,
-   "plano": "orbita",
+   "plano": "zoom_out",
    "corte": true,
    "ritmo": true,
    "id": "k24"
@@ -399,7 +399,7 @@
     52
    ],
    "zoom": 2.171,
-   "rumbo": 33,
+   "rumbo": 27,
    "inclinacion": 50,
    "curva": "suave",
    "vuelo": false,
@@ -408,7 +408,7 @@
  ],
  "elementos": [
   {
-   "id": "e00sw",
+   "id": "e00sv",
    "desde": 0.4,
    "hasta": 4.6,
    "oculto": false,
@@ -421,7 +421,7 @@
    "cruza": true
   },
   {
-   "id": "e00sx",
+   "id": "e00sw",
    "desde": 0,
    "hasta": 28,
    "oculto": false,
@@ -431,7 +431,7 @@
    "fundido": 1
   },
   {
-   "id": "e00sy",
+   "id": "e00sx",
    "desde": 28,
    "hasta": null,
    "oculto": false,
@@ -441,7 +441,7 @@
    "fundido": 1.5
   },
   {
-   "id": "e00sz",
+   "id": "e00sy",
    "desde": 4,
    "hasta": 6,
    "oculto": false,
@@ -451,7 +451,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e00t0",
+   "id": "e00sz",
    "desde": 6,
    "hasta": 11,
    "oculto": false,
@@ -461,7 +461,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e00t1",
+   "id": "e00t0",
    "desde": 11,
    "hasta": 17,
    "oculto": false,
@@ -471,7 +471,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e00t2",
+   "id": "e00t1",
    "desde": 17,
    "hasta": 23,
    "oculto": false,
@@ -481,7 +481,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e00t3",
+   "id": "e00t2",
    "desde": 23,
    "hasta": 28,
    "oculto": false,
@@ -491,7 +491,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e00t4",
+   "id": "e00t3",
    "desde": 28,
    "hasta": 35,
    "oculto": false,
@@ -501,7 +501,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e00t5",
+   "id": "e00t4",
    "desde": 1,
    "hasta": 30.4,
    "oculto": false,
@@ -510,7 +510,7 @@
    "fundido": 0.5
   },
   {
-   "id": "e00t6",
+   "id": "e00t5",
    "desde": 1.6,
    "hasta": 28,
    "oculto": false,
@@ -526,7 +526,7 @@
    "bando": "URSS y Pacto de Varsovia"
   },
   {
-   "id": "e00t7",
+   "id": "e00t6",
    "desde": 2.2,
    "hasta": 28,
    "oculto": false,
@@ -542,7 +542,7 @@
    "bando": "OTAN"
   },
   {
-   "id": "e00t8",
+   "id": "e00t7",
    "desde": 2.25,
    "hasta": 28,
    "oculto": false,
@@ -558,7 +558,7 @@
    "bando": "OTAN"
   },
   {
-   "id": "e00t9",
+   "id": "e00t8",
    "desde": 2.3,
    "hasta": 28,
    "oculto": false,
@@ -574,7 +574,7 @@
    "bando": "OTAN"
   },
   {
-   "id": "e00ta",
+   "id": "e00t9",
    "desde": 2.35,
    "hasta": 28,
    "oculto": false,
@@ -590,7 +590,7 @@
    "bando": "OTAN"
   },
   {
-   "id": "e00tb",
+   "id": "e00ta",
    "desde": 2.4,
    "hasta": 28,
    "oculto": false,
@@ -606,7 +606,7 @@
    "bando": "OTAN"
   },
   {
-   "id": "e00tc",
+   "id": "e00tb",
    "desde": 2.45,
    "hasta": 28,
    "oculto": false,
@@ -622,7 +622,7 @@
    "bando": "OTAN"
   },
   {
-   "id": "e00td",
+   "id": "e00tc",
    "desde": 2.5,
    "hasta": 28,
    "oculto": false,
@@ -638,7 +638,7 @@
    "bando": "OTAN"
   },
   {
-   "id": "e00te",
+   "id": "e00td",
    "desde": 2.55,
    "hasta": 28,
    "oculto": false,
@@ -654,7 +654,7 @@
    "bando": "OTAN"
   },
   {
-   "id": "e00tf",
+   "id": "e00te",
    "desde": 2.6,
    "hasta": 28,
    "oculto": false,
@@ -670,7 +670,7 @@
    "bando": "OTAN"
   },
   {
-   "id": "e00tg",
+   "id": "e00tf",
    "desde": 2.65,
    "hasta": 28,
    "oculto": false,
@@ -686,7 +686,7 @@
    "bando": "OTAN"
   },
   {
-   "id": "e00th",
+   "id": "e00tg",
    "desde": 2.7,
    "hasta": 28,
    "oculto": false,
@@ -702,7 +702,7 @@
    "bando": "OTAN"
   },
   {
-   "id": "e00ti",
+   "id": "e00th",
    "desde": 2.75,
    "hasta": 28,
    "oculto": false,
@@ -718,7 +718,7 @@
    "bando": "OTAN"
   },
   {
-   "id": "e00tj",
+   "id": "e00ti",
    "desde": 2.8,
    "hasta": 28,
    "oculto": false,
@@ -734,7 +734,7 @@
    "bando": "OTAN"
   },
   {
-   "id": "e00tk",
+   "id": "e00tj",
    "desde": 2.85,
    "hasta": 28,
    "oculto": false,
@@ -750,7 +750,7 @@
    "bando": "OTAN"
   },
   {
-   "id": "e00tl",
+   "id": "e00tk",
    "desde": 2.9,
    "hasta": 28,
    "oculto": false,
@@ -766,7 +766,7 @@
    "bando": "OTAN"
   },
   {
-   "id": "e00tm",
+   "id": "e00tl",
    "desde": 3,
    "hasta": 17.2,
    "oculto": false,
@@ -782,7 +782,7 @@
    "bando": "URSS y Pacto de Varsovia"
   },
   {
-   "id": "e00tn",
+   "id": "e00tm",
    "desde": 3.08,
    "hasta": 17.2,
    "oculto": false,
@@ -798,7 +798,7 @@
    "bando": "URSS y Pacto de Varsovia"
   },
   {
-   "id": "e00to",
+   "id": "e00tn",
    "desde": 3.16,
    "hasta": 17.2,
    "oculto": false,
@@ -814,7 +814,7 @@
    "bando": "URSS y Pacto de Varsovia"
   },
   {
-   "id": "e00tp",
+   "id": "e00to",
    "desde": 3.24,
    "hasta": 17.2,
    "oculto": false,
@@ -830,7 +830,7 @@
    "bando": "URSS y Pacto de Varsovia"
   },
   {
-   "id": "e00tq",
+   "id": "e00tp",
    "desde": 3.32,
    "hasta": 17.2,
    "oculto": false,
@@ -846,7 +846,7 @@
    "bando": "URSS y Pacto de Varsovia"
   },
   {
-   "id": "e00tr",
+   "id": "e00tq",
    "desde": 3.4,
    "hasta": 11.4,
    "oculto": false,
@@ -862,7 +862,7 @@
    "bando": "URSS y Pacto de Varsovia"
   },
   {
-   "id": "e00ts",
+   "id": "e00tr",
    "desde": 6.6,
    "hasta": 11,
    "oculto": false,
@@ -879,7 +879,7 @@
    "fundido": 0.5
   },
   {
-   "id": "e00tt",
+   "id": "e00ts",
    "desde": 7,
    "hasta": 11,
    "oculto": false,
@@ -898,7 +898,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00tu",
+   "id": "e00tt",
    "desde": 11.4,
    "hasta": 28,
    "oculto": false,
@@ -914,7 +914,7 @@
    "bando": "OTAN"
   },
   {
-   "id": "e00tv",
+   "id": "e00tu",
    "desde": 12,
    "hasta": 16.4,
    "oculto": false,
@@ -933,7 +933,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00tw",
+   "id": "e00tv",
    "desde": 17.2,
    "hasta": 28,
    "oculto": false,
@@ -949,7 +949,7 @@
    "bando": "Antiguo Pacto de Varsovia"
   },
   {
-   "id": "e00tx",
+   "id": "e00tw",
    "desde": 17.3,
    "hasta": 28,
    "oculto": false,
@@ -965,7 +965,7 @@
    "bando": "Antiguo Pacto de Varsovia"
   },
   {
-   "id": "e00ty",
+   "id": "e00tx",
    "desde": 17.4,
    "hasta": 28,
    "oculto": false,
@@ -981,7 +981,7 @@
    "bando": "Antiguo Pacto de Varsovia"
   },
   {
-   "id": "e00tz",
+   "id": "e00ty",
    "desde": 17.5,
    "hasta": 28,
    "oculto": false,
@@ -997,7 +997,7 @@
    "bando": "Antiguo Pacto de Varsovia"
   },
   {
-   "id": "e00u0",
+   "id": "e00tz",
    "desde": 17.6,
    "hasta": 28,
    "oculto": false,
@@ -1013,7 +1013,7 @@
    "bando": "Antiguo Pacto de Varsovia"
   },
   {
-   "id": "e00u1",
+   "id": "e00u0",
    "desde": 18,
    "hasta": 22.4,
    "oculto": false,
@@ -1032,7 +1032,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00u2",
+   "id": "e00u1",
    "desde": 23.4,
    "hasta": 27.8,
    "oculto": false,
@@ -1049,7 +1049,7 @@
    "fundido": 0.3
   },
   {
-   "id": "e00u3",
+   "id": "e00u2",
    "desde": 23.4,
    "hasta": 27.8,
    "oculto": false,
@@ -1068,7 +1068,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00u4",
+   "id": "e00u3",
    "desde": 23.8,
    "hasta": 28,
    "oculto": false,
@@ -1087,7 +1087,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e00u5",
+   "id": "e00u4",
    "desde": 28,
    "hasta": null,
    "oculto": false,
@@ -1103,7 +1103,7 @@
    "bando": "Rusia (ya no comunista)"
   },
   {
-   "id": "e00u6",
+   "id": "e00u5",
    "desde": 28,
    "hasta": null,
    "oculto": false,
@@ -1119,7 +1119,7 @@
    "bando": "Las otras 14 repúblicas"
   },
   {
-   "id": "e00u7",
+   "id": "e00u6",
    "desde": 28,
    "hasta": null,
    "oculto": false,
@@ -1135,7 +1135,7 @@
    "bando": "Las otras 14 repúblicas"
   },
   {
-   "id": "e00u8",
+   "id": "e00u7",
    "desde": 28,
    "hasta": null,
    "oculto": false,
@@ -1151,7 +1151,7 @@
    "bando": "Las otras 14 repúblicas"
   },
   {
-   "id": "e00u9",
+   "id": "e00u8",
    "desde": 28,
    "hasta": null,
    "oculto": false,
@@ -1167,7 +1167,7 @@
    "bando": "Las otras 14 repúblicas"
   },
   {
-   "id": "e00ua",
+   "id": "e00u9",
    "desde": 28,
    "hasta": null,
    "oculto": false,
@@ -1183,7 +1183,7 @@
    "bando": "Las otras 14 repúblicas"
   },
   {
-   "id": "e00ub",
+   "id": "e00ua",
    "desde": 28,
    "hasta": null,
    "oculto": false,
@@ -1199,7 +1199,7 @@
    "bando": "Las otras 14 repúblicas"
   },
   {
-   "id": "e00uc",
+   "id": "e00ub",
    "desde": 28,
    "hasta": null,
    "oculto": false,
@@ -1215,7 +1215,7 @@
    "bando": "Las otras 14 repúblicas"
   },
   {
-   "id": "e00ud",
+   "id": "e00uc",
    "desde": 28,
    "hasta": null,
    "oculto": false,
@@ -1231,7 +1231,7 @@
    "bando": "Las otras 14 repúblicas"
   },
   {
-   "id": "e00ue",
+   "id": "e00ud",
    "desde": 28,
    "hasta": null,
    "oculto": false,
@@ -1247,7 +1247,7 @@
    "bando": "Las otras 14 repúblicas"
   },
   {
-   "id": "e00uf",
+   "id": "e00ue",
    "desde": 28,
    "hasta": null,
    "oculto": false,
@@ -1263,7 +1263,7 @@
    "bando": "Las otras 14 repúblicas"
   },
   {
-   "id": "e00ug",
+   "id": "e00uf",
    "desde": 28,
    "hasta": null,
    "oculto": false,
@@ -1279,7 +1279,7 @@
    "bando": "Las otras 14 repúblicas"
   },
   {
-   "id": "e00uh",
+   "id": "e00ug",
    "desde": 28,
    "hasta": null,
    "oculto": false,
@@ -1295,7 +1295,7 @@
    "bando": "Las otras 14 repúblicas"
   },
   {
-   "id": "e00ui",
+   "id": "e00uh",
    "desde": 28,
    "hasta": null,
    "oculto": false,
@@ -1311,7 +1311,7 @@
    "bando": "Las otras 14 repúblicas"
   },
   {
-   "id": "e00uj",
+   "id": "e00ui",
    "desde": 28,
    "hasta": null,
    "oculto": false,
@@ -1327,7 +1327,7 @@
    "bando": "Las otras 14 repúblicas"
   },
   {
-   "id": "e00uk",
+   "id": "e00uj",
    "desde": 30.4,
    "hasta": 35.8,
    "oculto": false,
