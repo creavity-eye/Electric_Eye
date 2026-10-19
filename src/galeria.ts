@@ -42,7 +42,7 @@ const FORMATOS: Record<Formato, {nombre: string; corto: string; icono: string; m
 };
 const FASES: Record<string, string> = {
   'en cola': 'En cola', preparando: 'Preparando', renderizando: 'Renderizando', cerrando: 'Guardando',
-  listo: 'Listo', error: 'Error', cancelado: 'Cancelado', rechazado: 'Rechazado',
+  listo: 'Listo', error: 'Error', cancelado: 'Cancelado', rechazado: 'Rechazado', reintentando: 'Reintentando (corte de red)',
 };
 const TERMINADAS = new Set(['listo', 'error', 'cancelado', 'rechazado']);
 const CLAVE_VISTA = 'electric-eye:vista';
