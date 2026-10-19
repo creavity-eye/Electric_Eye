@@ -66,7 +66,7 @@
     31,
     48.6
    ],
-   "zoom": 4.78,
+   "zoom": 3.759,
    "rumbo": -10.25,
    "inclinacion": 55,
    "curva": "suave",
@@ -82,7 +82,7 @@
     31,
     48.6
    ],
-   "zoom": 4.959,
+   "zoom": 3.938,
    "rumbo": -10.25,
    "inclinacion": 55,
    "curva": "suave",
@@ -123,7 +123,7 @@
     25.84059,
     49.04323
    ],
-   "zoom": 5.73,
+   "zoom": 4.73,
    "rumbo": 15,
    "inclinacion": 55,
    "curva": "suave",
@@ -139,7 +139,7 @@
     26.17012,
     48.66769
    ],
-   "zoom": 5.73,
+   "zoom": 4.73,
    "rumbo": 15,
    "inclinacion": 55,
    "curva": "suave",
@@ -180,7 +180,7 @@
     22.74698,
     48.14879
    ],
-   "zoom": 6.85,
+   "zoom": 5.829,
    "rumbo": -16.87,
    "inclinacion": 55,
    "curva": "suave",
@@ -196,7 +196,7 @@
     22.74698,
     48.14879
    ],
-   "zoom": 6.999,
+   "zoom": 5.978,
    "rumbo": -16.87,
    "inclinacion": 55,
    "curva": "suave",
@@ -237,7 +237,7 @@
     23.43534,
     50.08961
    ],
-   "zoom": 6.18,
+   "zoom": 5.159,
    "rumbo": 17.75,
    "inclinacion": 55,
    "curva": "suave",
@@ -253,7 +253,7 @@
     23.43534,
     50.08961
    ],
-   "zoom": 6.359,
+   "zoom": 5.338,
    "rumbo": 17.75,
    "inclinacion": 55,
    "curva": "suave",
@@ -294,7 +294,7 @@
     34.10772,
     44.82697
    ],
-   "zoom": 6.45,
+   "zoom": 5.45,
    "rumbo": -12,
    "inclinacion": 55,
    "curva": "suave",
@@ -310,7 +310,7 @@
     34.05797,
     44.72743
    ],
-   "zoom": 6.45,
+   "zoom": 5.45,
    "rumbo": -12,
    "inclinacion": 55,
    "curva": "suave",
@@ -348,10 +348,10 @@
   {
    "t": 32.2,
    "centro": [
-    33.60469,
-    44.23437
+    33.60051,
+    44.24831
    ],
-   "zoom": 3.442,
+   "zoom": 3.471,
    "rumbo": 7.75,
    "inclinacion": 55,
    "curva": "suave",
@@ -363,10 +363,10 @@
   {
    "t": 34.99,
    "centro": [
-    33.60469,
-    44.23437
+    33.60051,
+    44.24831
    ],
-   "zoom": 3.609,
+   "zoom": 3.638,
    "rumbo": 7.75,
    "inclinacion": 55,
    "curva": "suave",
@@ -379,7 +379,7 @@
     31,
     49
    ],
-   "zoom": 3.089,
+   "zoom": 3.118,
    "rumbo": -7,
    "inclinacion": 55,
    "curva": "suave",
@@ -394,7 +394,7 @@
     31,
     49
    ],
-   "zoom": 2.85,
+   "zoom": 2.879,
    "rumbo": -7,
    "inclinacion": 55,
    "curva": "suave",
@@ -407,7 +407,7 @@
     31,
     49
    ],
-   "zoom": 2.33,
+   "zoom": 2.359,
    "rumbo": -7,
    "inclinacion": 55,
    "curva": "suave",
@@ -423,7 +423,7 @@
     31,
     49
    ],
-   "zoom": 2.09,
+   "zoom": 2.119,
    "rumbo": -7,
    "inclinacion": 55,
    "curva": "suave",

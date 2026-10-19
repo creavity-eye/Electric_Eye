@@ -69,7 +69,7 @@
     19,
     51
    ],
-   "zoom": 4.678,
+   "zoom": 3.657,
    "rumbo": -12.25,
    "inclinacion": 50,
    "curva": "suave",
@@ -84,7 +84,7 @@
     19,
     51
    ],
-   "zoom": 4.859,
+   "zoom": 3.838,
    "rumbo": -12.25,
    "inclinacion": 50,
    "curva": "suave",
@@ -125,7 +125,7 @@
     13.1523,
     52.30741
    ],
-   "zoom": 6.25,
+   "zoom": 5.25,
    "rumbo": 15,
    "inclinacion": 50,
    "curva": "suave",
@@ -141,7 +141,7 @@
     13.3511,
     52.35702
    ],
-   "zoom": 6.25,
+   "zoom": 5.25,
    "rumbo": 15,
    "inclinacion": 50,
    "curva": "suave",
@@ -182,7 +182,7 @@
     10.60007,
     50.09925
    ],
-   "zoom": 5.98,
+   "zoom": 4.959,
    "rumbo": -17.25,
    "inclinacion": 50,
    "curva": "suave",
@@ -198,7 +198,7 @@
     10.60007,
     50.09925
    ],
-   "zoom": 6.159,
+   "zoom": 5.138,
    "rumbo": -17.25,
    "inclinacion": 50,
    "curva": "suave",
@@ -239,7 +239,7 @@
     22.99409,
     51.24293
    ],
-   "zoom": 5.13,
+   "zoom": 4.13,
    "rumbo": 10,
    "inclinacion": 50,
    "curva": "suave",
@@ -255,7 +255,7 @@
     23.97786,
     51.13421
    ],
-   "zoom": 5.13,
+   "zoom": 4.13,
    "rumbo": 10,
    "inclinacion": 50,
    "curva": "suave",
@@ -296,7 +296,7 @@
     36.27599,
     54.55788
    ],
-   "zoom": 4.35,
+   "zoom": 3.329,
    "rumbo": -11.87,
    "inclinacion": 50,
    "curva": "suave",
@@ -312,7 +312,7 @@
     36.27599,
     54.55788
    ],
-   "zoom": 4.499,
+   "zoom": 3.478,
    "rumbo": -11.87,
    "inclinacion": 50,
    "curva": "suave",
@@ -353,7 +353,7 @@
     50,
     52
    ],
-   "zoom": 2.671,
+   "zoom": 1.651,
    "rumbo": 1,
    "inclinacion": 50,
    "curva": "suave",
@@ -369,7 +369,7 @@
     50,
     52
    ],
-   "zoom": 2.671,
+   "zoom": 1.651,
    "rumbo": 6.98,
    "inclinacion": 50,
    "curva": "suave",
@@ -382,7 +382,7 @@
     50,
     52
    ],
-   "zoom": 2.151,
+   "zoom": 2.571,
    "rumbo": 7,
    "inclinacion": 50,
    "curva": "suave",
@@ -398,7 +398,7 @@
     50,
     52
    ],
-   "zoom": 1.751,
+   "zoom": 2.171,
    "rumbo": 7,
    "inclinacion": 50,
    "curva": "suave",

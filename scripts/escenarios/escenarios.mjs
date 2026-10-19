@@ -87,7 +87,7 @@ export const ESCENARIOS = [
       {tipo: 'deriva', dur: 6, centro: [46, 21], zoom: 3.9, rumbo: 10, cuenta: 'Oriente Medio: Suez, Bab el-Mandeb y Ormuz.',
         locucion: 'Tres estrechos en una sola región: Suez, Bab el-Mandeb y Ormuz.', v: {centro: [42.8, 23.5], zoom: 2.6}},  // a 2,9 Suez y Ormuz rozaban los bordes
       {tipo: 'establecer', dur: 6, centro: [114, 14], zoom: 3.5, rumbo: -10, cuenta: 'Asia-Pacífico: China, Taiwán y Malaca.',
-        locucion: 'En Asia, el estrecho de Taiwán y el de Malaca concentran la rivalidad entre Pekín y Washington.', v: {centro: [110.5, 15], zoom: 2.1}},
+        locucion: 'En Asia, el estrecho de Taiwán y el de Malaca concentran la rivalidad entre Pekín y Washington.', v: {centro: [107.5, 12], zoom: 2.1}},  // 9:16 (juez 19-10): en [110,5, 15] Malaca quedaba en el borde izquierdo y su rótulo, a 290 px
       {tipo: 'establecer', dur: 5, centro: [-82, 18], zoom: 3.4, rumbo: 12, cuenta: 'Américas: el canal de Panamá.',
         locucion: 'Y en América, un canal por el que pasan los barcos entre dos océanos.', v: {centro: [-80, 14]}},
       // Cierre más cerca (antes zoom 2,15 → 1,9): el globo ocupaba medio cuadro y el resto era cielo vacío, con el título

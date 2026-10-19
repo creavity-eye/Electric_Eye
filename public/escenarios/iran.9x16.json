@@ -68,7 +68,7 @@
     53,
     31
    ],
-   "zoom": 4.48,
+   "zoom": 3.459,
    "rumbo": -12.25,
    "inclinacion": 55,
    "curva": "suave",
@@ -84,7 +84,7 @@
     53,
     31
    ],
-   "zoom": 4.659,
+   "zoom": 3.638,
    "rumbo": -12.25,
    "inclinacion": 55,
    "curva": "suave",
@@ -122,10 +122,10 @@
   {
    "t": 10,
    "centro": [
-    38.65928,
-    36.18966
+    38.63748,
+    36.21479
    ],
-   "zoom": 3.18,
+   "zoom": 2.18,
    "rumbo": -20,
    "inclinacion": 55,
    "curva": "suave",
@@ -137,10 +137,10 @@
   {
    "t": 12.99,
    "centro": [
-    39.39182,
-    34.5486
+    39.37002,
+    34.57424
    ],
-   "zoom": 3.18,
+   "zoom": 2.18,
    "rumbo": -20,
    "inclinacion": 55,
    "curva": "suave",
@@ -181,7 +181,7 @@
     55.39068,
     25.83798
    ],
-   "zoom": 4.9,
+   "zoom": 3.9,
    "rumbo": -14,
    "inclinacion": 55,
    "curva": "suave",
@@ -197,7 +197,7 @@
     55.39068,
     25.83798
    ],
-   "zoom": 4.9,
+   "zoom": 3.9,
    "rumbo": -8.02,
    "inclinacion": 55,
    "curva": "suave",
@@ -238,7 +238,7 @@
     51.14787,
     33.49666
    ],
-   "zoom": 5.78,
+   "zoom": 4.759,
    "rumbo": 7.75,
    "inclinacion": 55,
    "curva": "suave",
@@ -254,7 +254,7 @@
     51.14787,
     33.49666
    ],
-   "zoom": 5.959,
+   "zoom": 4.938,
    "rumbo": 7.75,
    "inclinacion": 55,
    "curva": "suave",
@@ -349,10 +349,10 @@
   {
    "t": 33.8,
    "centro": [
-    50.73648,
-    25.30498
+    50.7392,
+    25.30625
    ],
-   "zoom": 2.78,
+   "zoom": 2.93,
    "rumbo": 20,
    "inclinacion": 55,
    "curva": "suave",
@@ -364,10 +364,10 @@
   {
    "t": 36.99,
    "centro": [
-    51.88689,
-    24.92585
+    51.88961,
+    24.92713
    ],
-   "zoom": 2.78,
+   "zoom": 2.93,
    "rumbo": 20,
    "inclinacion": 55,
    "curva": "suave",
@@ -408,7 +408,7 @@
     52,
     29
    ],
-   "zoom": 2.871,
+   "zoom": 2.89,
    "rumbo": -2.37,
    "inclinacion": 55,
    "curva": "suave",
@@ -424,7 +424,7 @@
     52,
     29
    ],
-   "zoom": 2.661,
+   "zoom": 2.68,
    "rumbo": -2.37,
    "inclinacion": 55,
    "curva": "suave",

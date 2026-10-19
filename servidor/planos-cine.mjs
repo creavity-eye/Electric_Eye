@@ -60,7 +60,7 @@ export const REEL = {
  */
 const esGlobo = (p, pl) => Boolean(p.opciones?.globo) && pl.some((k) => k.zoom < 3);
 
-/** Salto de escala de un corte de ritmo (niveles de zoom): 0,5 = ×1,41, el paso de plano general a plano medio. */
+/** Salto de escala de un corte de ritmo (niveles de zoom): 0,5 = ×1,41, el paso de plano medio a plano general. */
 const CORTE_ESCALA = 0.5;
 
 /** Pico de velocidad de cada curva respecto a su media (como PICO de direccion.mjs). */
@@ -475,11 +475,12 @@ export const adaptarCamaraReel = (fuente, camara, {ancho = 1080, alto = 1920, lu
       // deriva (que sumaría zoom y giro, dos movimientos).
       const s1e = k < n - 1 || !ultimo ? s1 - 0.01 : s1;
       const f0 = (s0 - t0) / d, f1 = (s1 - t0) / d;
-      // Corte dentro de un plano largo: cambio de ESCALA (match-cut con el mismo centro, ×1,41 más cerca en los trozos
-      // impares), no de rumbo. Juez de calidad (19-10, docs/diagnosticos/juez-reels.md): el giro de ±20° con el mismo
+      // Corte dentro de un plano largo: cambio de ESCALA (match-cut con el mismo centro, ×1,41 más ABIERTO en los trozos
+      // impares: cerrar dejaba planos de un solo color, el Pacto de Varsovia llenando el cuadro en URSS contra EE. UU.,
+      // y sacaba piezas de la franja), no de rumbo. Juez de calidad (19-10, docs/diagnosticos/juez-reels.md): el giro de ±20° con el mismo
       // encuadre se leía como un salto de imagen (jump cut) y movía de sitio todo lo que el ojo ya había localizado.
       const giroCorte = 0;
-      const zoomCorte = k % 2 === 1 ? CORTE_ESCALA : 0;
+      const zoomCorte = k % 2 === 1 ? -CORTE_ESCALA : 0;
       let tomas;
       if (nombre && n === 1) {
         // Plano con nombre que ya cumple la duración: se conserva su movimiento (solo curva, inclinación y centrado).

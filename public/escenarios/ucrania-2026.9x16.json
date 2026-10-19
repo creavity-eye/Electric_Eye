@@ -69,7 +69,7 @@
     31.2007,
     50.59924
    ],
-   "zoom": 4.78,
+   "zoom": 3.759,
    "rumbo": -10.25,
    "inclinacion": 55,
    "curva": "suave",
@@ -85,7 +85,7 @@
     31.2007,
     50.59924
    ],
-   "zoom": 4.959,
+   "zoom": 3.938,
    "rumbo": -10.25,
    "inclinacion": 55,
    "curva": "suave",
@@ -126,7 +126,7 @@
     36.54967,
     45.36105
    ],
-   "zoom": 5.33,
+   "zoom": 4.33,
    "rumbo": 15,
    "inclinacion": 55,
    "curva": "suave",
@@ -141,7 +141,7 @@
     37.33349,
     45.21329
    ],
-   "zoom": 5.33,
+   "zoom": 4.33,
    "rumbo": 15,
    "inclinacion": 55,
    "curva": "suave",
@@ -179,10 +179,10 @@
   {
    "t": 14.8,
    "centro": [
-    37.05066,
-    49.11937
+    37.05009,
+    49.11991
    ],
-   "zoom": 5.68,
+   "zoom": 5.7,
    "rumbo": -14.4,
    "inclinacion": 55,
    "curva": "suave",
@@ -194,10 +194,10 @@
   {
    "t": 17.99,
    "centro": [
-    37.05066,
-    49.11937
+    37.05009,
+    49.11991
    ],
-   "zoom": 5.68,
+   "zoom": 5.7,
    "rumbo": -8.02,
    "inclinacion": 55,
    "curva": "suave",
@@ -238,7 +238,7 @@
     36.04336,
     50.65221
    ],
-   "zoom": 5.88,
+   "zoom": 4.859,
    "rumbo": 7.75,
    "inclinacion": 55,
    "curva": "suave",
@@ -254,7 +254,7 @@
     36.04336,
     50.65221
    ],
-   "zoom": 6.059,
+   "zoom": 5.038,
    "rumbo": 7.75,
    "inclinacion": 55,
    "curva": "suave",
@@ -352,7 +352,7 @@
     32.54969,
     42.7187
    ],
-   "zoom": 3.56,
+   "zoom": 3.58,
    "rumbo": 20,
    "inclinacion": 55,
    "curva": "suave",
@@ -368,7 +368,7 @@
     32.23091,
     42.07189
    ],
-   "zoom": 3.56,
+   "zoom": 3.58,
    "rumbo": 20,
    "inclinacion": 55,
    "curva": "suave",
@@ -409,7 +409,7 @@
     21.81141,
     50.32917
    ],
-   "zoom": 3.071,
+   "zoom": 3.09,
    "rumbo": -7.37,
    "inclinacion": 55,
    "curva": "suave",
@@ -425,7 +425,7 @@
     21.81141,
     50.32917
    ],
-   "zoom": 2.861,
+   "zoom": 2.88,
    "rumbo": -7.37,
    "inclinacion": 55,
    "curva": "suave",
