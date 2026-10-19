@@ -262,8 +262,8 @@ export const ESCENARIOS = [
       {tipo: 'ficha', en: [144.93, 13.58], icono: 'avion', color: 'occidente', bandera: 'USA', desde: 13.5, hasta: 18},
       {tipo: 'unidad', icono: 'portaaviones', en: [138.6, 31.6], rumbo: 230, color: 'occidente', bandera: 'USA', tamano: 0.8, desde: 13.9, hasta: 18},
       {tipo: 'texto', en: [144.9, 15.2], texto: 'Guam', tamano: 18, desde: 13.7, hasta: 18, v: {tamano: 12, en: [137.92, 15.14]}},  // 9:16: a la izquierda de la ficha (a la derecha, en los botones de la app)
-      {tipo: 'texto', en: [127.8, 24.9], texto: 'Okinawa', tamano: 18, desde: 13.2, hasta: 17.6, v: {tamano: 12, en: [130.8, 25.8], hasta: 15.4}},  // 9:16: al este de la isla, en el mar (pisaba TAIWÁN y «VII Flota»)
-      {tipo: 'texto', en: [138.6, 30.2], texto: 'VII Flota', tamano: 18, desde: 14.3, hasta: 18, v: {tamano: 12, en: [138.82, 26.88], desde: 15.4}},  // 9:16: bajo el portaaviones, cuando ya se ha ido «Okinawa» (no cabían los dos)
+      {tipo: 'texto', en: [127.8, 24.9], texto: 'Okinawa', tamano: 18, desde: 13.2, hasta: 17.6, v: {tamano: 12, en: [127.77, 25.85], hasta: 15.4}},  // 9:16: bajo su ficha (juez 19-10: en [130,8, 25,8] quedaba a 3° de la isla); el motor de rótulos lo aparta si pisa TAIWÁN
+      {tipo: 'texto', en: [138.6, 30.2], texto: 'VII Flota', tamano: 18, desde: 14.3, hasta: 18, v: {tamano: 12, en: [138.6, 30.9], desde: 15.4}},  // 9:16: justo bajo el portaaviones (juez 19-10: en [138,82, 26,88] quedaba a 4,7° de él), cuando ya se ha ido «Okinawa»
       {tipo: 'zona', en: [114.0, 10.0], estilo: 'area', radioKm: 260, trama: true, color: 'comunista', color2: 'occidente_aliado', desde: 18.4, hasta: 24},
       {tipo: 'ficha', en: [112.89, 9.55], icono: 'avion', color: 'comunista', bandera: 'CHN', desde: 19.0, hasta: 24},
       {tipo: 'ficha', en: [114.08, 10.92], icono: 'avion', color: 'comunista', bandera: 'CHN', desde: 19.3, hasta: 24},
@@ -907,7 +907,7 @@ export const ESCENARIOS = [
       {tipo: 'ficha', en: [34.59, 47.51], icono: 'nuclear', color: 'adversario', bandera: 'RUS', desde: 24.6, hasta: 30},
       {tipo: 'texto', en: [34.0, 47.85], texto: 'Zaporiyia · ocupada', tamano: 18, desde: 25.0, hasta: 29.4, v: {tamano: 12, texto: 'Zaporiyia · ocupada', en: [33.7, 48.15]}},  // más al norte: pisaba la ficha
       {tipo: 'zona', en: [33.37, 46.78], estilo: 'objetivo', radioKm: 18, desde: 25.8, hasta: 30},
-      {tipo: 'texto', en: [33.1, 46.45], texto: 'Presa de Kajovka · 2023', tamano: 18, desde: 26.2, hasta: 30, v: {tamano: 12, texto: 'Kajovka · 2023', en: [34.25, 47.17]}}  /* 9:16: sobre el embalse (junto a la presa no cabía) */,
+      {tipo: 'texto', en: [33.1, 46.45], texto: 'Presa de Kajovka · 2023', tamano: 18, desde: 26.2, hasta: 30, v: {tamano: 12, texto: 'Kajovka · 2023', en: [33.37, 46.55]}}  /* 9:16: bajo la diana de la presa (juez 19-10: en [34,25, 47,17] quedaba a ~90 km de ella); el motor de rótulos lo aparta si pisa algo */,
       {tipo: 'trafico', puntos: [[30.85, 46.35], [30.75, 45.9], [30.2, 45.2], [29.7, 44.3], [29.0, 43.3], [28.9, 42.3], [29.1, 41.3]], vuelta: 26, anchoKm: 18,
         modelo: 'mixto', tamano: 0.6, desde: 30.4, hasta: 36, mar: true},
       {tipo: 'texto', en: [31.6, 44.0], texto: 'Mar Negro', tamano: 18, cursiva: true, desde: 31.0, hasta: 35.4, v: {tamano: 12, en: [33.6, 43.2]}},  // 9:16: en mar abierto, lejos de Novorosíisk
