@@ -559,7 +559,8 @@
    "forma": "recta",
    "trazo": 1.6,
    "fundido": 0.2,
-   "estilo": "linea"
+   "estilo": "linea",
+   "bando": "China"
   },
   {
    "id": "e00ca",
@@ -596,7 +597,8 @@
    "color": "#4F7DBA",
    "estilo": "punto",
    "etiqueta": "ninguna",
-   "fundido": 0.3
+   "fundido": 0.3,
+   "bando": "Taiwán y vecinos"
   },
   {
    "id": "e00cc",
@@ -632,7 +634,8 @@
    "color": "#4F7DBA",
    "estilo": "punto",
    "etiqueta": "ninguna",
-   "fundido": 0.3
+   "fundido": 0.3,
+   "bando": "Taiwán y vecinos"
   },
   {
    "id": "e00ce",
@@ -690,7 +693,8 @@
    "color": "#9E1B32",
    "discontinua": false,
    "estilo": "area",
-   "fundido": 0.5
+   "fundido": 0.5,
+   "bando": "China"
   },
   {
    "id": "e00ch",
@@ -707,7 +711,8 @@
    "color": "#9E1B32",
    "discontinua": false,
    "estilo": "area",
-   "fundido": 0.5
+   "fundido": 0.5,
+   "bando": "China"
   },
   {
    "id": "e00ci",
@@ -724,7 +729,8 @@
    "color": "#9E1B32",
    "discontinua": false,
    "estilo": "area",
-   "fundido": 0.5
+   "fundido": 0.5,
+   "bando": "China"
   },
   {
    "id": "e00cj",
@@ -741,7 +747,8 @@
    "color": "#9E1B32",
    "discontinua": false,
    "estilo": "area",
-   "fundido": 0.5
+   "fundido": 0.5,
+   "bando": "China"
   },
   {
    "id": "e00ck",
@@ -758,7 +765,8 @@
    "color": "#9E1B32",
    "discontinua": false,
    "estilo": "area",
-   "fundido": 0.5
+   "fundido": 0.5,
+   "bando": "China"
   },
   {
    "id": "e00cl",
@@ -781,7 +789,8 @@
    "fundido": 0.2,
    "forma": "unidad",
    "rumbo": 200,
-   "bandera": "CHN"
+   "bandera": "CHN",
+   "bando": "China"
   },
   {
    "id": "e00cm",
@@ -804,7 +813,8 @@
    "fundido": 0.2,
    "forma": "unidad",
    "rumbo": 250,
-   "bandera": "CHN"
+   "bandera": "CHN",
+   "bando": "China"
   },
   {
    "id": "e00cn",
@@ -827,7 +837,8 @@
    "fundido": 0.2,
    "forma": "unidad",
    "rumbo": 70,
-   "bandera": "CHN"
+   "bandera": "CHN",
+   "bando": "China"
   },
   {
    "id": "e00co",
@@ -850,7 +861,8 @@
    "fundido": 0.2,
    "forma": "unidad",
    "rumbo": 20,
-   "bandera": "CHN"
+   "bandera": "CHN",
+   "bando": "China"
   },
   {
    "id": "e00cp",
@@ -873,7 +885,8 @@
    "fundido": 0.2,
    "forma": "unidad",
    "rumbo": 330,
-   "bandera": "CHN"
+   "bandera": "CHN",
+   "bando": "China"
   },
   {
    "id": "e00cq",
@@ -991,7 +1004,8 @@
    "forma": "recta",
    "trazo": 1.2,
    "fundido": 0.2,
-   "estilo": "linea"
+   "estilo": "linea",
+   "bando": "China"
   },
   {
    "id": "e00cw",
@@ -1008,7 +1022,8 @@
    "color": "#4F7DBA",
    "estilo": "punto",
    "etiqueta": "ninguna",
-   "fundido": 0.3
+   "fundido": 0.3,
+   "bando": "Taiwán y vecinos"
   },
   {
    "id": "e00cx",
@@ -1050,7 +1065,8 @@
    "tamano": 1,
    "fundido": 0.2,
    "forma": "hexagono",
-   "bandera": "USA"
+   "bandera": "USA",
+   "bando": "Taiwán y vecinos"
   },
   {
    "id": "e00cz",
@@ -1067,7 +1083,8 @@
    "color": "#DD2736",
    "discontinua": false,
    "estilo": "objetivo",
-   "fundido": 0.5
+   "fundido": 0.5,
+   "bando": "China"
   },
   {
    "id": "e00d0",

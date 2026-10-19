@@ -584,7 +584,8 @@
    "forma": "unidad",
    "rumbo": 95,
    "bandera": "CHN",
-   "pais": "CHN"
+   "pais": "CHN",
+   "bando": "China: piezas del cerco (esquema)"
   },
   {
    "id": "e00ym",
@@ -608,7 +609,8 @@
    "forma": "unidad",
    "rumbo": 95,
    "bandera": "CHN",
-   "pais": "CHN"
+   "pais": "CHN",
+   "bando": "China: piezas del cerco (esquema)"
   },
   {
    "id": "e00yn",
@@ -644,7 +646,8 @@
    "color": "#9E1B32",
    "discontinua": false,
    "estilo": "area",
-   "fundido": 0.5
+   "fundido": 0.5,
+   "bando": "China: piezas del cerco (esquema)"
   },
   {
    "id": "e00yp",
@@ -661,7 +664,8 @@
    "color": "#9E1B32",
    "discontinua": false,
    "estilo": "area",
-   "fundido": 0.5
+   "fundido": 0.5,
+   "bando": "China: piezas del cerco (esquema)"
   },
   {
    "id": "e00yq",
@@ -678,7 +682,8 @@
    "color": "#9E1B32",
    "discontinua": false,
    "estilo": "area",
-   "fundido": 0.5
+   "fundido": 0.5,
+   "bando": "China: piezas del cerco (esquema)"
   },
   {
    "id": "e00yr",
@@ -702,7 +707,8 @@
    "forma": "unidad",
    "rumbo": 200,
    "bandera": "CHN",
-   "pais": "CHN"
+   "pais": "CHN",
+   "bando": "China: piezas del cerco (esquema)"
   },
   {
    "id": "e00ys",
@@ -726,7 +732,8 @@
    "forma": "unidad",
    "rumbo": 250,
    "bandera": "CHN",
-   "pais": "CHN"
+   "pais": "CHN",
+   "bando": "China: piezas del cerco (esquema)"
   },
   {
    "id": "e00yt",
@@ -750,7 +757,8 @@
    "forma": "unidad",
    "rumbo": 330,
    "bandera": "CHN",
-   "pais": "CHN"
+   "pais": "CHN",
+   "bando": "China: piezas del cerco (esquema)"
   },
   {
    "id": "e00yu",
@@ -793,7 +801,8 @@
    "forma": "unidad",
    "rumbo": 290,
    "bandera": "TWN",
-   "pais": "TWN"
+   "pais": "TWN",
+   "bando": "Taiwán y su defensa"
   },
   {
    "id": "e00yw",
@@ -822,7 +831,8 @@
    "estilo": "linea",
    "movil": "j-20",
    "tamanoMovil": 1.21,
-   "paisMovil": "CHN"
+   "paisMovil": "CHN",
+   "bando": "China: piezas del cerco (esquema)"
   },
   {
    "id": "e00yx",
@@ -851,7 +861,8 @@
    "estilo": "linea",
    "movil": "j-20",
    "tamanoMovil": 1.21,
-   "paisMovil": "CHN"
+   "paisMovil": "CHN",
+   "bando": "China: piezas del cerco (esquema)"
   },
   {
    "id": "e00yy",
@@ -880,7 +891,8 @@
    "estilo": "linea",
    "movil": "f-16",
    "tamanoMovil": 1.21,
-   "paisMovil": "TWN"
+   "paisMovil": "TWN",
+   "bando": "Taiwán y su defensa"
   },
   {
    "id": "e00yz",
@@ -909,7 +921,8 @@
    "estilo": "linea",
    "movil": "f-16",
    "tamanoMovil": 1.21,
-   "paisMovil": "TWN"
+   "paisMovil": "TWN",
+   "bando": "Taiwán y su defensa"
   },
   {
    "id": "e00z0",
@@ -933,7 +946,8 @@
    "forma": "unidad",
    "rumbo": 270,
    "bandera": "TWN",
-   "pais": "TWN"
+   "pais": "TWN",
+   "bando": "Taiwán y su defensa"
   },
   {
    "id": "e00z1",
@@ -957,7 +971,8 @@
    "forma": "unidad",
    "rumbo": 270,
    "bandera": "TWN",
-   "pais": "TWN"
+   "pais": "TWN",
+   "bando": "Taiwán y su defensa"
   },
   {
    "id": "e00z2",
@@ -981,7 +996,8 @@
    "forma": "unidad",
    "rumbo": 200,
    "bandera": "TWN",
-   "pais": "TWN"
+   "pais": "TWN",
+   "bando": "Taiwán y su defensa"
   },
   {
    "id": "e00z3",
@@ -1142,7 +1158,8 @@
    "color": "#DD2736",
    "discontinua": false,
    "estilo": "objetivo",
-   "fundido": 0.5
+   "fundido": 0.5,
+   "bando": "China: piezas del cerco (esquema)"
   },
   {
    "id": "e00za",

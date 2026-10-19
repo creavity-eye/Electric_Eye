@@ -316,7 +316,8 @@
    "color": "#9E1B32",
    "estilo": "punto",
    "etiqueta": "papel",
-   "fundido": 0.3
+   "fundido": 0.3,
+   "bando": "China"
   },
   {
    "id": "e0145",
@@ -333,7 +334,8 @@
    "color": "#9E1B32",
    "estilo": "punto",
    "etiqueta": "papel",
-   "fundido": 0.3
+   "fundido": 0.3,
+   "bando": "China"
   },
   {
    "id": "e0146",
@@ -350,7 +352,8 @@
    "color": "#9E1B32",
    "estilo": "punto",
    "etiqueta": "papel",
-   "fundido": 0.3
+   "fundido": 0.3,
+   "bando": "China"
   },
   {
    "id": "e0147",
@@ -374,7 +377,8 @@
    "forma": "unidad",
    "rumbo": 330,
    "bandera": "CHN",
-   "pais": "CHN"
+   "pais": "CHN",
+   "bando": "China"
   },
   {
    "id": "e0148",
@@ -409,7 +413,8 @@
    "color": "#4F7DBA",
    "estilo": "pulso",
    "etiqueta": "papel",
-   "fundido": 0.3
+   "fundido": 0.3,
+   "bando": "Filipinas"
   },
   {
    "id": "e014a",
@@ -433,7 +438,8 @@
    "forma": "unidad",
    "rumbo": 120,
    "bandera": "CHN",
-   "pais": "CHN"
+   "pais": "CHN",
+   "bando": "China"
   },
   {
    "id": "e014b",
@@ -467,7 +473,8 @@
    "color": "#DD2736",
    "estilo": "pulso",
    "etiqueta": "papel",
-   "fundido": 0.3
+   "fundido": 0.3,
+   "bando": "China"
   },
   {
    "id": "e014d",
@@ -491,7 +498,8 @@
    "forma": "unidad",
    "rumbo": 270,
    "bandera": "PHL",
-   "pais": "PHL"
+   "pais": "PHL",
+   "bando": "Filipinas"
   },
   {
    "id": "e014e",
@@ -514,7 +522,8 @@
    "fundido": 0.2,
    "forma": "unidad",
    "rumbo": 270,
-   "bandera": "PHL"
+   "bandera": "PHL",
+   "bando": "Filipinas"
   },
   {
    "id": "e014f",
@@ -576,7 +585,8 @@
    "forma": "unidad",
    "rumbo": 100,
    "bandera": "VNM",
-   "pais": "VNM"
+   "pais": "VNM",
+   "bando": "Vietnam"
   },
   {
    "id": "e014i",
@@ -600,7 +610,8 @@
    "forma": "unidad",
    "rumbo": 250,
    "bandera": "USA",
-   "pais": "USA"
+   "pais": "USA",
+   "bando": "Filipinas"
   },
   {
    "id": "e014j",
@@ -655,7 +666,8 @@
    "color": "#DD2736",
    "discontinua": false,
    "estilo": "objetivo",
-   "fundido": 0.5
+   "fundido": 0.5,
+   "bando": "China"
   },
   {
    "id": "e014m",
