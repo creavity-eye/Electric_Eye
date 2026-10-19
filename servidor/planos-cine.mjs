@@ -592,6 +592,22 @@ export const adaptarCamaraReel = (fuente, camara, {ancho = 1080, alto = 1920, lu
     });
   }
   arreglarCortes();
+  // Variedad (REELS-CINE §10.3: al menos 4–5 tipos de plano): un reel sin órbita convierte un trozo de ritmo de empuje
+  // en una órbita suave (12° en el plano, ≤ 5°/s, zoom fijo al de su arranque, el más abierto: el sujeto sigue cabiendo).
+  // Juez de calidad (19-10): Guerra Fría 1945, Ucrania 1945 y Vietnam 1956 solo tenían 3 tipos.
+  const plsF = planosDe(salida);
+  if (!plsF.some((pl) => pl[0].plano === 'orbita')) {
+    const cand = plsF.filter((pl, i) => i > 0 && i < plsF.length - 1 && pl[0].ritmo && pl[0].plano === 'plano_general' && pl.length === 2 &&
+      !pl.some((k) => k.seguir));
+    const pl = cand[Math.floor(cand.length / 2)];
+    if (pl) {
+      const s = Math.abs(normAng(pl[0].rumbo + 12)) <= 60 ? 12 : -12;
+      pl[0].plano = 'orbita';
+      pl[1].zoom = pl[0].zoom;
+      pl[1].rumbo = r2(normAng(pl[0].rumbo + s));
+      notas.push(`Reel: un trozo de ritmo (${pl[0].t} s) pasa a órbita suave para variar los planos.`);
+    }
+  }
   if (partidos) notas.push(`Reel: ${partidos} plano(s) de más de 4,5 s partidos en planos de 2,5–4 s (§7.6), con un cambio de escala (×1,41) en cada corte.`);
   if (reducidos) notas.push(`Reel: ${reducidos} plano(s) con varios movimientos a la vez reducidos a uno (§7.5).`);
   if (recentrados) notas.push(`Reel: ${recentrados} plano(s) recentrados con el sujeto visto en vertical.`);

@@ -297,7 +297,7 @@
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
-   "plano": "plano_general",
+   "plano": "orbita",
    "corte": true,
    "ritmo": true,
    "id": "k18"
@@ -308,8 +308,8 @@
     34.28934,
     44.6734
    ],
-   "zoom": 5.978,
-   "rumbo": -16.87,
+   "zoom": 5.829,
+   "rumbo": -4.87,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
