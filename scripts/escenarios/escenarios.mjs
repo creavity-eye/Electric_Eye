@@ -912,7 +912,7 @@ export const ESCENARIOS = [
         modelo: 'mixto', tamano: 0.6, desde: 30.4, hasta: 36, mar: true},
       {tipo: 'texto', en: [31.6, 44.0], texto: 'Mar Negro', tamano: 18, cursiva: true, desde: 31.0, hasta: 35.4, v: {tamano: 12, en: [33.6, 43.2]}},  // 9:16: en mar abierto, lejos de Novorosíisk
       {tipo: 'unidad', icono: 'destructor', en: [37.6, 44.4], rumbo: 60, color: 'adversario', bandera: 'RUS', tamano: 0.7, desde: 31.6, hasta: 36},
-      {tipo: 'texto', en: [37.9, 44.95], texto: 'Novorosíisk', tamano: 16, desde: 31.8, hasta: 36, v: {tamano: 11, en: [37.2, 44.95]}},
+      {tipo: 'texto', en: [37.9, 44.95], texto: 'Novorosíisk', tamano: 16, desde: 31.8, hasta: 36, solo: 'h'},  // 9:16 (juez 19-10): el puerto queda fuera del cuadro vertical (la cámara sigue a los barcos al sur) y el rótulo se fundía en el borde
       ...paises(['POL', 'SVK', 'HUN', 'ROU'], 'occidente_esfera', 36.4, {opacidad: 0.55, bando: 'Vecinos de la OTAN'}, 0.15),
       {tipo: 'ficha', en: [22.02, 50.11], icono: 'avion', color: 'occidente_aliado', bandera: 'POL', desde: 37.2},
       {tipo: 'texto', en: [21.6, 50.55], texto: 'Rzeszów · nodo logístico', tamano: 16, desde: 37.4, hasta: 41.8, v: {tamano: 11, texto: 'Rzeszów'}},

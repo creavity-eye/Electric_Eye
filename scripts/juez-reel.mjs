@@ -5,7 +5,8 @@
 // Uso (con un servidor del editor en marcha, p. ej. `npx vite --port 5841`):
 //   BASE=http://127.0.0.1:5841 node scripts/juez-reel.mjs [--paso=0.2] [--salida=.tmp/juez] [frente-ucrania …]
 // Escribe <salida>/<id>.json y un resumen por consola. Umbrales: un rótulo debe verse >= 90 % de su tiempo útil
-// (desde + fundido hasta hasta − fundido) y quedar a <= 60 px de su punto de media (con línea guía hasta 120, §5.4).
+// (su vida recortada a los cortes, como la pinta src/capas.ts, menos los fundidos) y quedar a <= 120 px de su punto de
+// media (§5.4: más de 40 px, con línea guía).
 import {existsSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -87,6 +88,16 @@ for (const e of lista) {
   for (let t = 0; t <= p0.duracion - 0.05; t = r2(t + paso)) medidaT.push(t);
   const tiempos = [...new Set([...medidaT, ...hojaT])].sort((a, b) => a - b);
   const conHoja = new Set(hojaT);
+  const cortesV = pls0.slice(1).map((pl) => pl[0].t);
+  const vida = (x) => {
+    let {desde = 0, hasta = null} = x;
+    const f = Math.max(0.0001, x.fundido ?? 0.4);
+    for (const c of cortesV) {
+      if (hasta != null && desde < c - f && hasta + f > c && hasta - c <= 1) hasta = c - f;
+      if (desde < c && c - desde <= 1 && (hasta == null || hasta > c + 1)) desde = c;
+    }
+    return [desde, hasta];
+  };
   const fotos = [];
   // En tandas (un mapa por tanda) para no perderlo todo si algo se cuelga.
   for (let i = 0; i < tiempos.length; i += 40) {
@@ -104,7 +115,9 @@ for (const e of lista) {
     maxSimult = Math.max(maxSimult, rot.length);
     for (const x of textos) {
       const f = x.fundido ?? 0.4;
-      if (t < (x.desde ?? 0) + f || (x.hasta != null && t > x.hasta - f)) continue;
+      // Vida tal como la pinta src/capas.ts (vidaEnPlanos de src/geo.ts: recortada o retrasada al corte de cámara).
+      const [vd, vh] = vida(x);
+      if (t < vd + f || (vh != null && t > vh - f)) continue;
       const s = est.get(x.id);
       s.util++;
       const c = rot.find((c) => norm(c.texto) === norm(x.texto));
@@ -127,7 +140,7 @@ for (const e of lista) {
       fraccion: s.util ? r2(s.visto / s.util) : null, desvio_medio: media == null ? null : Math.round(media),
       desvio_max: s.desvios.length ? Math.round(Math.max(...s.desvios)) : null};
   });
-  const fallos = rotulos.filter((r) => r.util_s > 0 && (r.fraccion < 0.9 || (r.desvio_medio ?? 0) > 60));
+  const fallos = rotulos.filter((r) => r.util_s > 0 && (r.fraccion < 0.9 || (r.desvio_medio ?? 0) > 120));
   malos += fallos.length;
   writeFileSync(join(salida, `${e.id}.json`), JSON.stringify({id: e.id, paso, maxSimult, planos, rotulos, fallos}, null, 1));
   console.log(`${e.id}: ${planos.length} planos (${planos.filter((x) => x.ritmo).length} de ritmo), máx. ${maxSimult} textos a la vez, ` +

@@ -375,7 +375,7 @@
  ],
  "elementos": [
   {
-   "id": "e014j",
+   "id": "e014i",
    "desde": 0.4,
    "hasta": 4.9,
    "oculto": false,
@@ -387,7 +387,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e014k",
+   "id": "e014j",
    "desde": 4.2,
    "hasta": null,
    "oculto": false,
@@ -397,7 +397,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e014l",
+   "id": "e014k",
    "desde": 1.2,
    "hasta": 30.4,
    "oculto": false,
@@ -406,7 +406,7 @@
    "fundido": 0.5
   },
   {
-   "id": "e014m",
+   "id": "e014l",
    "desde": 0.8,
    "hasta": null,
    "oculto": false,
@@ -421,7 +421,7 @@
    "bando": "China"
   },
   {
-   "id": "e014n",
+   "id": "e014m",
    "desde": 1.6,
    "hasta": null,
    "oculto": false,
@@ -436,7 +436,7 @@
    "bando": "Filipinas"
   },
   {
-   "id": "e014o",
+   "id": "e014n",
    "desde": 2.2,
    "hasta": null,
    "oculto": false,
@@ -451,7 +451,7 @@
    "bando": "Vietnam"
   },
   {
-   "id": "e014p",
+   "id": "e014o",
    "desde": 6.6,
    "hasta": 8.6,
    "oculto": false,
@@ -468,7 +468,7 @@
    "fundido": 0.3
   },
   {
-   "id": "e014q",
+   "id": "e014p",
    "desde": 6.6,
    "hasta": 8.6,
    "oculto": false,
@@ -487,7 +487,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e014r",
+   "id": "e014q",
    "desde": 8.7,
    "hasta": 10.3,
    "oculto": false,
@@ -504,7 +504,7 @@
    "fundido": 0.3
   },
   {
-   "id": "e014s",
+   "id": "e014r",
    "desde": 8.7,
    "hasta": 10.3,
    "oculto": false,
@@ -523,7 +523,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e014t",
+   "id": "e014s",
    "desde": 10.3,
    "hasta": 11.9,
    "oculto": false,
@@ -540,7 +540,7 @@
    "fundido": 0.3
   },
   {
-   "id": "e014u",
+   "id": "e014t",
    "desde": 10.3,
    "hasta": 13.85,
    "oculto": false,
@@ -559,7 +559,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e014v",
+   "id": "e014u",
    "desde": 7.6,
    "hasta": 11.5,
    "oculto": false,
@@ -583,7 +583,7 @@
    "pais": "CHN"
   },
   {
-   "id": "e014w",
+   "id": "e014v",
    "desde": 8,
    "hasta": 12.9,
    "oculto": false,
@@ -600,7 +600,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e014x",
+   "id": "e014w",
    "desde": 12,
    "hasta": 16.4,
    "oculto": false,
@@ -617,7 +617,7 @@
    "fundido": 0.3
   },
   {
-   "id": "e014y",
+   "id": "e014x",
    "desde": 12,
    "hasta": 16.4,
    "oculto": false,
@@ -636,7 +636,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e014z",
+   "id": "e014y",
    "desde": 12.3,
    "hasta": 17,
    "oculto": false,
@@ -660,7 +660,7 @@
    "pais": "CHN"
   },
   {
-   "id": "e0150",
+   "id": "e014z",
    "desde": 13,
    "hasta": 17.2,
    "oculto": false,
@@ -677,7 +677,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e0151",
+   "id": "e0150",
    "desde": 18.1,
    "hasta": 22.5,
    "oculto": false,
@@ -701,7 +701,7 @@
    "pais": "PHL"
   },
   {
-   "id": "e0152",
+   "id": "e0151",
    "desde": 18.4,
    "hasta": 22.5,
    "oculto": false,
@@ -724,7 +724,7 @@
    "bandera": "PHL"
   },
   {
-   "id": "e0153",
+   "id": "e0152",
    "desde": 18.6,
    "hasta": 22.5,
    "oculto": false,
@@ -743,7 +743,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e0154",
+   "id": "e0153",
    "desde": 18.9,
    "hasta": 22.5,
    "oculto": false,
@@ -762,7 +762,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e0155",
+   "id": "e0154",
    "desde": 23,
    "hasta": 28.5,
    "oculto": false,
@@ -786,7 +786,7 @@
    "pais": "VNM"
   },
   {
-   "id": "e0156",
+   "id": "e0155",
    "desde": 23.4,
    "hasta": 28.5,
    "oculto": false,
@@ -810,7 +810,7 @@
    "pais": "USA"
   },
   {
-   "id": "e0157",
+   "id": "e0156",
    "desde": 23.6,
    "hasta": 28,
    "oculto": false,
@@ -829,7 +829,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e0158",
+   "id": "e0157",
    "desde": 23.9,
    "hasta": 28.3,
    "oculto": false,
@@ -848,7 +848,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e0159",
+   "id": "e0158",
    "desde": 29,
    "hasta": 34.2,
    "oculto": false,
@@ -865,7 +865,7 @@
    "fundido": 0.5
   },
   {
-   "id": "e015a",
+   "id": "e0159",
    "desde": 30.4,
    "hasta": 34.6,
    "oculto": false,

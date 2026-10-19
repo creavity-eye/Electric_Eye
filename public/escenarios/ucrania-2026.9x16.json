@@ -321,8 +321,8 @@
   {
    "t": 30,
    "centro": [
-    32.86954,
-    43.36096
+    32.8278,
+    43.27694
    ],
    "zoom": 4.08,
    "rumbo": 20,
@@ -336,8 +336,8 @@
   {
    "t": 32.99,
    "centro": [
-    32.55076,
-    42.72085
+    32.50902,
+    42.63596
    ],
    "zoom": 4.08,
    "rumbo": 20,
@@ -349,8 +349,8 @@
   {
    "t": 33,
    "centro": [
-    32.54969,
-    42.7187
+    32.50795,
+    42.6338
    ],
    "zoom": 3.58,
    "rumbo": 20,
@@ -365,8 +365,8 @@
   {
    "t": 35.99,
    "centro": [
-    32.23091,
-    42.07189
+    32.18917,
+    41.98611
    ],
    "zoom": 3.58,
    "rumbo": 20,
@@ -1451,25 +1451,6 @@
   },
   {
    "id": "e00r1",
-   "desde": 31.8,
-   "hasta": 36,
-   "oculto": false,
-   "tipo": "texto",
-   "nombre": "Novorosíisk",
-   "en": [
-    37.2,
-    44.95
-   ],
-   "texto": "Novorosíisk",
-   "tamano": 11,
-   "color": "#3E362F",
-   "mayusculas": true,
-   "cursiva": false,
-   "espaciado": 0.2,
-   "fundido": 0.4
-  },
-  {
-   "id": "e00r2",
    "desde": 36.4,
    "hasta": null,
    "oculto": false,
@@ -1484,7 +1465,7 @@
    "bando": "Vecinos de la OTAN"
   },
   {
-   "id": "e00r3",
+   "id": "e00r2",
    "desde": 36.55,
    "hasta": null,
    "oculto": false,
@@ -1499,7 +1480,7 @@
    "bando": "Vecinos de la OTAN"
   },
   {
-   "id": "e00r4",
+   "id": "e00r3",
    "desde": 36.7,
    "hasta": null,
    "oculto": false,
@@ -1514,7 +1495,7 @@
    "bando": "Vecinos de la OTAN"
   },
   {
-   "id": "e00r5",
+   "id": "e00r4",
    "desde": 36.85,
    "hasta": null,
    "oculto": false,
@@ -1529,7 +1510,7 @@
    "bando": "Vecinos de la OTAN"
   },
   {
-   "id": "e00r6",
+   "id": "e00r5",
    "desde": 37.2,
    "hasta": null,
    "oculto": false,
@@ -1551,7 +1532,7 @@
    "bandera": "POL"
   },
   {
-   "id": "e00r7",
+   "id": "e00r6",
    "desde": 37.4,
    "hasta": 41.8,
    "oculto": false,
