@@ -248,7 +248,7 @@
  "vertical": {
   "formato": "1080x1920",
   "duracion": 43,
-  "inclinacion": 62,
+  "inclinacion": 55,
   "fuente": "Natural Earth · Drones: esquema · Frente: DeepStateMap (17-10-2026)",
   "planos": [
    {
@@ -271,7 +271,7 @@
       -8,
       -12.49
      ],
-     "inclinacion": 62,
+     "inclinacion": 55,
      "corte": false
     },
     "elementos": [
@@ -304,7 +304,7 @@
       15,
       13.2
      ],
-     "inclinacion": 62,
+     "inclinacion": 55,
      "corte": true
     },
     "elementos": [
@@ -329,13 +329,13 @@
      ],
      "zoom": [
       6.2,
-      6.38
+      6.2
      ],
      "rumbo": [
       -20,
       -16.41
      ],
-     "inclinacion": 62,
+     "inclinacion": 55,
      "corte": true
     },
     "elementos": [
@@ -343,7 +343,7 @@
      "12.4 s · hilera (adversario): soldado [RUS]",
      "12.8 s · hilera (occidente_aliado): soldado [UKR]",
      "13.6 s · pin (occidente_aliado): ",
-     "13.6 s · texto: Kramatorsk"
+     "15.0 s · texto: Kramatorsk"
     ]
    },
    {
@@ -366,7 +366,7 @@
       10,
       5.51
      ],
-     "inclinacion": 62,
+     "inclinacion": 55,
      "corte": true
     },
     "elementos": [
@@ -398,12 +398,12 @@
       -15,
       -19.49
      ],
-     "inclinacion": 62,
+     "inclinacion": 55,
      "corte": true
     },
     "elementos": [
      "24.6 s · ficha (adversario): nuclear [RUS]",
-     "25.0 s · texto: Central nuclear (ocupada)",
+     "25.0 s · texto: Zaporiyia · ocupada",
      "25.8 s · zona: ",
      "26.2 s · texto: Kajovka · 2023"
     ]
@@ -428,7 +428,7 @@
       20,
       18.2
      ],
-     "inclinacion": 62,
+     "inclinacion": 55,
      "corte": true
     },
     "elementos": [
@@ -458,7 +458,7 @@
       -10,
       -5.5
      ],
-     "inclinacion": 62,
+     "inclinacion": 55,
      "corte": true
     },
     "elementos": [
@@ -470,6 +470,12 @@
      "37.4 s · texto: Rzeszów"
     ]
    }
+  ],
+  "notas_camara": [
+   "orbita en 12 s: 6 s de plano; en el reel van de 2,5 a 4 s (§7.6). Pártelo o acórtalo.",
+   "Reel: 7 plano(s) de más de 4,5 s partidos en planos de 2,5–4 s (§7.6), con un giro de ±20° en cada corte.",
+   "Reel: 6 plano(s) con varios movimientos a la vez reducidos a uno (§7.5).",
+   "Reel: 2 plano(s) recentrados con el sujeto visto en vertical."
   ],
   "avisos": []
  },

@@ -34,192 +34,401 @@
  "marca": null,
  "camara": [
   {
-   "id": "k0",
    "t": 0,
    "centro": [
     31,
     48.6
    ],
    "zoom": 4.1,
-   "rumbo": -8,
-   "inclinacion": 62,
-   "curva": "lineal",
-   "vuelo": false
+   "rumbo": -10.25,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_general",
+   "id": "k0"
   },
   {
-   "id": "k1",
+   "t": 2.99,
+   "centro": [
+    31,
+    48.6
+   ],
+   "zoom": 4.279,
+   "rumbo": -10.25,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "id": "k1"
+  },
+  {
+   "t": 3,
+   "centro": [
+    31,
+    48.6
+   ],
+   "zoom": 4.28,
+   "rumbo": 9.75,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_general",
+   "corte": true,
+   "ritmo": true,
+   "id": "k2"
+  },
+  {
    "t": 5.99,
    "centro": [
     31,
     48.6
    ],
-   "zoom": 4.37,
-   "rumbo": -12.49,
-   "inclinacion": 62,
-   "curva": "lineal",
-   "vuelo": false
+   "zoom": 4.459,
+   "rumbo": 9.75,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "id": "k3"
   },
   {
-   "id": "k2",
    "t": 6,
    "centro": [
-    25,
-    49.6
+    25.50995,
+    49.41719
    ],
-   "zoom": 5.2,
+   "zoom": 5.23,
    "rumbo": 15,
-   "inclinacion": 62,
-   "curva": "lineal",
+   "inclinacion": 55,
+   "curva": "suave",
    "vuelo": false,
-   "corte": true
+   "plano": "plano_medio",
+   "corte": true,
+   "id": "k4"
   },
   {
-   "id": "k3",
+   "t": 8.99,
+   "centro": [
+    25.83948,
+    49.04448
+   ],
+   "zoom": 5.23,
+   "rumbo": 15,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "id": "k5"
+  },
+  {
+   "t": 9,
+   "centro": [
+    25.84059,
+    49.04323
+   ],
+   "zoom": 5.23,
+   "rumbo": -5,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_medio",
+   "corte": true,
+   "ritmo": true,
+   "id": "k6"
+  },
+  {
    "t": 11.99,
    "centro": [
-    25.66127,
-    48.85203
+    26.17012,
+    48.66769
    ],
-   "zoom": 5.26,
-   "rumbo": 13.2,
-   "inclinacion": 62,
-   "curva": "lineal",
-   "vuelo": false
+   "zoom": 5.23,
+   "rumbo": -5,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "id": "k7"
   },
   {
-   "id": "k4",
    "t": 12,
    "centro": [
-    23,
-    48.5
+    22.74698,
+    48.14879
    ],
    "zoom": 6.2,
-   "rumbo": -15,
-   "inclinacion": 62,
-   "curva": "lineal",
+   "rumbo": -16.87,
+   "inclinacion": 55,
+   "curva": "suave",
    "vuelo": false,
-   "corte": true
+   "plano": "plano_general",
+   "corte": true,
+   "id": "k8"
   },
   {
-   "id": "k5",
+   "t": 14.49,
+   "centro": [
+    22.74698,
+    48.14879
+   ],
+   "zoom": 6.349,
+   "rumbo": -16.87,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "id": "k9"
+  },
+  {
+   "t": 14.5,
+   "centro": [
+    22.74698,
+    48.14879
+   ],
+   "zoom": 6.35,
+   "rumbo": 3.13,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_general",
+   "corte": true,
+   "ritmo": true,
+   "id": "k10"
+  },
+  {
    "t": 16.99,
    "centro": [
-    23.0998,
-    48.4501
+    22.74698,
+    48.14879
    ],
    "zoom": 6.499,
-   "rumbo": -18.74,
-   "inclinacion": 62,
-   "curva": "lineal",
-   "vuelo": false
+   "rumbo": 3.13,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "id": "k11"
   },
   {
-   "id": "k6",
    "t": 17,
    "centro": [
-    23.6,
-    50.5
+    23.43534,
+    50.08961
    ],
    "zoom": 5.5,
-   "rumbo": 20,
-   "inclinacion": 62,
-   "curva": "lineal",
+   "rumbo": 17.75,
+   "inclinacion": 55,
+   "curva": "suave",
    "vuelo": false,
-   "corte": true
+   "plano": "plano_general",
+   "corte": true,
+   "id": "k12"
   },
   {
-   "id": "k7",
+   "t": 19.99,
+   "centro": [
+    23.43534,
+    50.08961
+   ],
+   "zoom": 5.679,
+   "rumbo": 17.75,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "id": "k13"
+  },
+  {
+   "t": 20,
+   "centro": [
+    23.43534,
+    50.08961
+   ],
+   "zoom": 5.68,
+   "rumbo": -2.25,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_general",
+   "corte": true,
+   "ritmo": true,
+   "id": "k14"
+  },
+  {
    "t": 22.99,
    "centro": [
-    23.6,
-    50.5
+    23.43534,
+    50.08961
    ],
-   "zoom": 5.77,
-   "rumbo": 15.51,
-   "inclinacion": 62,
-   "curva": "lineal",
-   "vuelo": false
+   "zoom": 5.859,
+   "rumbo": -2.25,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "id": "k15"
   },
   {
-   "id": "k8",
    "t": 23,
    "centro": [
-    34.3,
-    44.9
+    34.15764,
+    44.92667
    ],
-   "zoom": 5.8,
+   "zoom": 5.95,
    "rumbo": -12,
-   "inclinacion": 62,
-   "curva": "lineal",
+   "inclinacion": 55,
+   "curva": "suave",
    "vuelo": false,
-   "corte": true
+   "plano": "plano_medio",
+   "corte": true,
+   "id": "k16"
   },
   {
-   "id": "k9",
+   "t": 25.99,
+   "centro": [
+    34.10789,
+    44.8273
+   ],
+   "zoom": 5.95,
+   "rumbo": -12,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "id": "k17"
+  },
+  {
+   "t": 26,
+   "centro": [
+    34.10772,
+    44.82697
+   ],
+   "zoom": 5.95,
+   "rumbo": 8,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_medio",
+   "corte": true,
+   "ritmo": true,
+   "id": "k18"
+  },
+  {
    "t": 28.99,
    "centro": [
-    34.20017,
-    44.70033
+    34.05797,
+    44.72743
    ],
-   "zoom": 6.1,
-   "rumbo": -16.49,
-   "inclinacion": 62,
-   "curva": "lineal",
-   "vuelo": false
+   "zoom": 5.95,
+   "rumbo": 8,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "id": "k19"
   },
   {
-   "id": "k10",
    "t": 29,
    "centro": [
-    32.5,
-    47.8
+    32.77214,
+    47.41386
    ],
    "zoom": 3.8,
-   "rumbo": 10,
-   "inclinacion": 62,
-   "curva": "lineal",
+   "rumbo": 7.75,
+   "inclinacion": 55,
+   "curva": "suave",
    "vuelo": false,
-   "corte": true
+   "plano": "plano_general",
+   "corte": true,
+   "id": "k20"
   },
   {
-   "id": "k11",
+   "t": 32.19,
+   "centro": [
+    32.77214,
+    47.41386
+   ],
+   "zoom": 3.991,
+   "rumbo": 7.75,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "id": "k21"
+  },
+  {
+   "t": 32.2,
+   "centro": [
+    33.60185,
+    44.24382
+   ],
+   "zoom": 3.292,
+   "rumbo": -12.25,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_general",
+   "corte": true,
+   "id": "k22"
+  },
+  {
    "t": 34.99,
    "centro": [
-    32.5,
-    47.8
+    33.60185,
+    44.24382
    ],
-   "zoom": 4.07,
-   "rumbo": 5.51,
-   "inclinacion": 62,
-   "curva": "lineal",
-   "vuelo": false
+   "zoom": 3.459,
+   "rumbo": -12.25,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "id": "k23"
   },
   {
-   "id": "k12",
    "t": 35,
    "centro": [
     31,
     49
    ],
    "zoom": 3.7,
-   "rumbo": -10,
-   "inclinacion": 62,
-   "curva": "lineal",
+   "rumbo": 13,
+   "inclinacion": 55,
+   "curva": "suave",
    "vuelo": false,
-   "corte": true
+   "plano": "zoom_out",
+   "corte": true,
+   "id": "k24"
   },
   {
-   "id": "k13",
-   "t": 42,
+   "t": 38.99,
    "centro": [
     31,
     49
    ],
-   "zoom": 3.4,
-   "rumbo": -4.75,
-   "inclinacion": 62,
-   "curva": "lineal",
-   "vuelo": false
+   "zoom": 3.461,
+   "rumbo": 13,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "id": "k25"
+  },
+  {
+   "t": 39,
+   "centro": [
+    31,
+    49
+   ],
+   "zoom": 3.46,
+   "rumbo": 33,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "zoom_out",
+   "corte": true,
+   "ritmo": true,
+   "id": "k26"
+  },
+  {
+   "t": 43,
+   "centro": [
+    31,
+    49
+   ],
+   "zoom": 3.22,
+   "rumbo": 33,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "id": "k27"
   }
  ],
  "elementos": [
@@ -527,7 +736,7 @@
    "nombre": "Úzhgorod",
    "en": [
     22.29,
-    48.439
+    48.472
    ],
    "texto": "Úzhgorod",
    "tamano": 12,
@@ -563,7 +772,7 @@
    "nombre": "Leópolis",
    "en": [
     24.03,
-    49.556
+    49.607
    ],
    "texto": "Leópolis",
    "tamano": 12,
@@ -618,7 +827,7 @@
    "nombre": "Yalta · feb. 1945",
    "en": [
     34.16,
-    44.235
+    44.283
    ],
    "texto": "Yalta · feb. 1945",
    "tamano": 12,
@@ -718,7 +927,7 @@
   {
    "id": "e00p3",
    "desde": 29.8,
-   "hasta": 34.2,
+   "hasta": 32.4,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Kiev",
@@ -756,7 +965,7 @@
   {
    "id": "e00p5",
    "desde": 30.6,
-   "hasta": 35,
+   "hasta": 32.6,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Odesa",
@@ -774,7 +983,7 @@
   },
   {
    "id": "e00p6",
-   "desde": 31,
+   "desde": 32.4,
    "hasta": 35,
    "oculto": false,
    "tipo": "texto",

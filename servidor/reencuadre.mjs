@@ -21,17 +21,30 @@ const D = (0.5 * ALTO) / Math.tan((CAMPO * Math.PI) / 360);
 const rad = (g) => (g * Math.PI) / 180;
 
 /** Coordenadas de mundo (0–1) de Web Mercator. */
-const aMerc = ([lon, lat]) => [(lon + 180) / 360, (1 - Math.log(Math.tan(Math.PI / 4 + rad(lat) / 2)) / Math.PI) / 2];
-const deMerc = ([x, y]) => [x * 360 - 180, (Math.atan(Math.sinh(Math.PI * (1 - 2 * y))) * 180) / Math.PI];
+export const aMerc = ([lon, lat]) => [(lon + 180) / 360, (1 - Math.log(Math.tan(Math.PI / 4 + rad(lat) / 2)) / Math.PI) / 2];
+export const deMerc = ([x, y]) => [x * 360 - 180, (Math.atan(Math.sinh(Math.PI * (1 - 2 * y))) * 180) / Math.PI];
 
 /** Ancho del encuadre de referencia (px) de un formato: 960 en 16:9, 303,75 en 9:16. */
 export const anchoRef = (ancho, alto) => (ALTO * ancho) / alto;
 
 /**
- * Dónde cae `en` con la vista v (px desde el centro del cuadro de referencia, y hacia abajo) y la escala de la
- * perspectiva; null si queda detrás del horizonte.
+ * Centro óptico del reel (docs/REELS-ESPECIFICACION.md §2 y §7.1): en 9:16 el sujeto va en y = 760 de 1920, el centro de
+ * la franja B (mapa y rótulos), no en el centro del cuadro (960), que cae sobre la leyenda fija. La cámara lo hace con un
+ * desplazamiento de lente (padding de MapLibre, src/camara.ts → ponerVista): el centro de cada toma se pinta en y = 760 y
+ * la perspectiva sale de ahí. En los demás formatos, el centro del cuadro.
  */
-export const proyectar = (v, en) => {
+export const CENTRO_OPTICO_REEL = 760 / 1920;
+export const esFormatoReel = (ancho, alto) => alto > ancho * 1.5;
+/** Fracción del alto en la que cae el centro de la toma (0,5 salvo en el reel). */
+export const fraccionCentroOptico = (ancho, alto) => (esFormatoReel(ancho, alto) ? CENTRO_OPTICO_REEL : 0.5);
+/** Desplazamiento (px del encuadre de referencia, y hacia abajo) del centro óptico respecto al centro del cuadro: −56,25 en 9:16. */
+export const desfaseOptico = (ancho, alto) => (fraccionCentroOptico(ancho, alto) - 0.5) * ALTO;
+
+/**
+ * Dónde cae `en` con la vista v (px desde el centro óptico del cuadro de referencia, y hacia abajo; con `dy`, el desfase
+ * del centro óptico, desde el centro del cuadro) y la escala de la perspectiva; null si queda detrás del horizonte.
+ */
+export const proyectar = (v, en, desfase = 0) => {
   const mundo = 512 * 2 ** v.zoom;
   const [x0, y0] = aMerc(v.centro);
   const [x1, y1] = aMerc(en);
@@ -43,7 +56,7 @@ export const proyectar = (v, en) => {
   const fondo = D - gy * Math.sin(inc);
   if (fondo <= 0.2 * D) return null;
   const k = D / fondo;
-  return {x: gx * k, y: gy * Math.cos(inc) * k, k};
+  return {x: gx * k, y: gy * Math.cos(inc) * k + desfase, k};
 };
 
 /** Desplaza el centro de la vista para que lo que está en (sx, sy) de la pantalla pase al centro (aprox. lineal). */
@@ -58,6 +71,9 @@ const moverCentro = (v, sx, sy) => {
   return deMerc([x0 + dx / mundo, y0 + dy / mundo]);
 };
 
+/** Zona del sujeto en el reel (px de 1080×1920): franja B y 85 % de los 840 px útiles. */
+export const REEL_ZONA = {y0: 470, y1: 1050, medioAncho: 357};
+
 /** Zona segura por defecto (px sobre 1080 de ancho; la «estándar» de src/formatos.ts). */
 export const ZONA_ESTANDAR = {arriba: 220, abajo: 380, derecha: 140, izquierda: 40};
 
@@ -70,6 +86,13 @@ export const ZONA_ESTANDAR = {arriba: 220, abajo: 380, derecha: 140, izquierda: 
 export const zonaUtil = (ancho, alto, zona = ZONA_ESTANDAR, margen = 0.05) => {
   const W = anchoRef(ancho, alto), H = ALTO;
   const m = margen * W;
+  if (esFormatoReel(ancho, alto)) {
+    // Reel (§2, §5.1 y §7.1): las piezas en la franja B (y 470–1050) y el sujeto en como mucho el 85 % del ancho útil
+    // (714 de 840 px, centrado en x = 540). La franja es simétrica respecto al centro óptico (y = 760).
+    const u = W / 1080;
+    const [x0, x1, y0, y1] = [540 - REEL_ZONA.medioAncho, 540 + REEL_ZONA.medioAncho, REEL_ZONA.y0, REEL_ZONA.y1];
+    return [(x0 - 540) * u + m, (y0 - 960) * u + m * 0.5, (x1 - 540) * u - m, (y1 - 960) * u - m * 0.5];
+  }
   if (alto > ancho) {
     const u = W / 1080;
     return [-W / 2 + Math.max(zona.izquierda ?? 40, 40) * u + m, -H / 2 + Math.max(zona.arriba * u, 0.18 * H),
@@ -155,6 +178,7 @@ const activo = (e, t0, t1) => (e.desde ?? 0) < t1 && (e.hasta == null || e.hasta
 export const focoDePlanos = (p, camara = p.camara, ancho = p.ancho, alto = p.alto, lugarPais = null) => {
   const planos = planosDe(camara);
   const W = anchoRef(ancho, alto);
+  const dy = desfaseOptico(ancho, alto);
   const dur = p.duracion ?? 60;
   return planos.map((pl, i) => {
     const t0 = pl[0].t, t1 = i + 1 < planos.length ? planos[i + 1][0].t : Math.max(t0 + 0.1, dur);
@@ -166,7 +190,7 @@ export const focoDePlanos = (p, camara = p.camara, ancho = p.ancho, alto = p.alt
         if (!activo(e, t0, t1)) continue;
         const protagonista = (e.desde ?? 0) >= t0 - 0.3;
         for (const q of puntosDe(e, lugarPais)) {
-          const s = proyectar(v, q);
+          const s = proyectar(v, q, dy);
           if (!s) continue;
           const [mx, my] = !protagonista ? [0.25 * W, 0.4 * ALTO] : q.interior ? [0.3 * W, 0.5 * ALTO] : [0.5 * W, 0.5 * ALTO];
           // `pieza`: lo que el motor no puede mover (una ficha, una diana, el extremo de una ruta); un texto sí lo mueve
@@ -181,23 +205,26 @@ export const focoDePlanos = (p, camara = p.camara, ancho = p.ancho, alto = p.alt
   });
 };
 
-/** Caja en pantalla (px desde el centro) de unos puntos con la vista v; null si alguno queda detrás del horizonte. */
-const cajaPts = (v, pts) => {
+/**
+ * Caja en pantalla (px desde el centro del cuadro; `dy`, el desfase del centro óptico) de unos puntos con la vista v;
+ * null si alguno queda detrás del horizonte.
+ */
+export const cajaPts = (v, pts, dy = 0) => {
   let c = [Infinity, Infinity, -Infinity, -Infinity];
   for (const q of pts) {
-    const s = proyectar(v, q.en ?? q);
+    const s = proyectar(v, q.en ?? q, dy);
     if (!s) return null;
     c = [Math.min(c[0], s.x), Math.min(c[1], s.y), Math.max(c[2], s.x), Math.max(c[3], s.y)];
   }
   return c;
 };
-const cabe = (c, z) => c && c[0] >= z[0] - 0.5 && c[1] >= z[1] - 0.5 && c[2] <= z[2] + 0.5 && c[3] <= z[3] + 0.5;
+export const cabe = (c, z) => c && c[0] >= z[0] - 0.5 && c[1] >= z[1] - 0.5 && c[2] <= z[2] + 0.5 && c[3] <= z[3] + 0.5;
 
 /** Centra unos puntos en la zona útil con la vista v (mismo zoom, rumbo e inclinación): devuelve el centro nuevo. */
-const centrar = (v, pts, zona) => {
+export const centrar = (v, pts, zona, dy = 0) => {
   let centro = v.centro;
-  for (let i = 0; i < 6; i++) {
-    const c = cajaPts({...v, centro}, pts);
+  for (let i = 0; i < 8; i++) {
+    const c = cajaPts({...v, centro}, pts, dy);
     if (!c) return centro;
     const sx = (c[0] + c[2]) / 2 - (zona[0] + zona[2]) / 2;
     const sy = (c[1] + c[3]) / 2 - (zona[1] + zona[3]) / 2;
@@ -233,6 +260,7 @@ export const reencuadrar = (p, ancho, alto, {zona = ZONA_ESTANDAR, inclinacion =
   }
   // Retoque de una cámara ya hecha (soloSiHaceFalta): basta la zona útil justa, sin el margen de sitio para las piezas.
   const util = zonaUtil(ancho, alto, zona, soloSiHaceFalta ? 0.01 : 0.05);
+  const dy = desfaseOptico(ancho, alto);
   const camara = [];
   const informe = [];
   for (const [n, {t0, pl: plOrigen, momentos}] of focos.entries()) {
@@ -262,8 +290,8 @@ export const reencuadrar = (p, ancho, alto, {zona = ZONA_ESTANDAR, inclinacion =
     let ok = false;
     for (; dz >= -DELTA_MAX - 1e-9; dz -= 0.05) {
       const v = {...vm, zoom: vm.zoom + dz};
-      centro = centrar(v, todos, util);
-      if (cabe(cajaPts({...v, centro}, todos), util)) {
+      centro = centrar(v, todos, util, dy);
+      if (cabe(cajaPts({...v, centro}, todos, dy), util)) {
         ok = true;
         break;
       }
@@ -278,7 +306,7 @@ export const reencuadrar = (p, ancho, alto, {zona = ZONA_ESTANDAR, inclinacion =
       return {...k, zoom: Math.max(0, +(pl[i].zoom + dzz).toFixed(3)), centro: deMerc([x + mx1 - mx0, y + my1 - my0]).map((c) => +c.toFixed(5))};
     });
     let tomas = aplicar(dz);
-    const cabeEnTodos = (ts) => momentos.every((m) => !m.pts.length || cabe(cajaPts(vistaEnPlano(ts, m.t), m.pts), util));
+    const cabeEnTodos = (ts) => momentos.every((m) => !m.pts.length || cabe(cajaPts(vistaEnPlano(ts, m.t), m.pts, dy), util));
     while (!cabeEnTodos(tomas) && dz > -DELTA_MAX) {
       dz = Math.max(-DELTA_MAX, dz - 0.05);
       tomas = aplicar(dz);
@@ -315,6 +343,7 @@ export const reencuadrar = (p, ancho, alto, {zona = ZONA_ESTANDAR, inclinacion =
 export const fueraDeZona = (p, zona = ZONA_ESTANDAR) => {
   const W = anchoRef(p.ancho, p.alto);
   const util = zonaUtil(p.ancho, p.alto, zona, 0);
+  const dy = desfaseOptico(p.ancho, p.alto);
   const res = [];
   const planos = planosDe(p.camara);
   const dur = p.duracion ?? 60;
@@ -331,16 +360,18 @@ export const fueraDeZona = (p, zona = ZONA_ESTANDAR) => {
       // todo el plano asomando por el borde o bajo la interfaz: salir de cuadro mientras la cámara se mueve es normal.
       const estrena = (e.desde ?? 0) >= t0 - 0.3;
       const estados = ts.map((t) => {
-        const s = proyectar(vistaEnPlano(pl, t), e.en);
+        const s = proyectar(vistaEnPlano(pl, t), e.en, dy);
         if (!s) return {t, estado: 'lejos'};
         const fueraZona = s.x < util[0] || s.x > util[2] || s.y < util[1] || s.y > util[3];
         if (!fueraZona) return {t, estado: 'dentro'};
         const lejos = Math.abs(s.x) > W / 2 + 0.15 * W || Math.abs(s.y) > ALTO / 2 + 0.1 * ALTO;
         const fueraCuadro = Math.abs(s.x) > W / 2 || Math.abs(s.y) > ALTO / 2;
+        const reel = esFormatoReel(p.ancho, p.alto);
         const donde = fueraCuadro ? 'fuera del cuadro'
-          : s.x > util[2] && p.alto > p.ancho ? 'bajo los botones de la app (derecha)'
-            : s.y > util[3] ? (p.alto > p.ancho ? 'bajo el pie de texto de la app (abajo)' : 'en el borde de abajo')
-              : s.y < util[1] ? (p.alto > p.ancho ? 'bajo la cabecera de la app (arriba)' : 'en el borde de arriba') : 'pegada al borde';
+          : s.x > util[2] && p.alto > p.ancho ? (reel ? 'fuera de la franja del sujeto (derecha, junto a los botones de la app)' : 'bajo los botones de la app (derecha)')
+            : s.x < util[0] && reel ? 'fuera de la franja del sujeto (izquierda)'
+              : s.y > util[3] ? (reel ? 'bajo la franja del mapa (sobre la leyenda fija o el pie de la app)' : p.alto > p.ancho ? 'bajo el pie de texto de la app (abajo)' : 'en el borde de abajo')
+                : s.y < util[1] ? (reel ? 'sobre la franja del mapa (en la cabecera de fecha y título)' : p.alto > p.ancho ? 'bajo la cabecera de la app (arriba)' : 'en el borde de arriba') : 'pegada al borde';
         return {t, estado: lejos ? 'lejos' : 'borde', donde};
       });
       const malos = estrena ? estados.slice(0, 2).filter((x) => x.estado !== 'dentro')

@@ -9,7 +9,8 @@ import {buscar, ciudadCercana} from './buscador';
 import {cargarCiudades, type Ciudad, type ModoCiudad, pedidoCiudad, textoPoblacion, vistaCiudad} from './ciudades';
 import {informeAjustes} from './hitos-ajuste';
 import {CREDITO_CIUDAD} from './ciudad2d';
-import {ALTO_REFERENCIA, anchoReferencia, CAMPO_VERTICAL, desfaseZoom, INCLINACION_MAXIMA, INCLINACION_POR_DEFECTO, ordenar, ponerVista, vistaEn} from './camara';
+import {ALTO_REFERENCIA, anchoReferencia, CAMPO_VERTICAL, desfaseZoom, INCLINACION_MAXIMA, INCLINACION_POR_DEFECTO, ordenar, planosDe, ponerVista, vistaEn} from './camara';
+import {generarPlanoCine, PLANOS_CINE, TIPOS_CINE, type TipoPlanoCine} from '../servidor/planos-cine.mjs';
 import {modeloPara, precargarModelos} from './modelos3d';
 import {buscarPiezas, catalogo3d, piezaPorClave, type Pieza3d} from './catalogo3d';
 import {aplicarElementos, borrador, olvidarEstado, precargarGeometrias, precargarImagenes, puntoRotuloPais, registrarImagenes} from './capas';
@@ -31,7 +32,7 @@ import {iniciarFluidez} from './fluidez';
 import {duracionPropuesta, FUNDIDO_LECTURA, LECTURA, lecturaDe, textoDeLectura} from '../servidor/lectura.mjs';
 import {
   cambiarFormato, type ElemCapa, type Elemento, type FormaCapa, type EstiloId, OPCIONES_DE_ESTILO, type Keyframe, type LonLat, normalizar, type OpcionesEstilo, type PresetEstilo, type Proyecto,
-  proyectoDemo, proyectoNuevo, type TipoElemento, uid,
+  normalizarToma, proyectoDemo, proyectoNuevo, type TipoElemento, uid,
 } from './proyecto';
 
 // ── Estado ──────────────────────────────────────────────────────────────────────────
@@ -159,7 +160,9 @@ map.addControl(new maplibregl.ScaleControl({unit: 'metric'}), 'bottom-right');
 // Profundidad de campo: se pinta en cada fotograma del mapa, justo después de dibujarlo (el búfer WebGL aún vale).
 const dof = $<HTMLCanvasElement>('dof');
 let ultimaDof = ''; // óptica con la que se pintó (pintarPrevia pide fotograma si cambia)
-map.on('render', () => pintarDesenfoquePrevia(dof, map.getCanvas(), p.opciones, p.estilo, {zoom: map.getZoom(), inclinacion: map.getPitch()}));
+// Óptica del plano en el cabezal (rack_focus: foco y apertura de las tomas; src/camara.ts).
+let opticaPlano: {foco?: number; apertura?: number} = {};
+map.on('render', () => pintarDesenfoquePrevia(dof, map.getCanvas(), p.opciones, p.estilo, {zoom: map.getZoom(), inclinacion: map.getPitch(), ...opticaPlano}));
 
 let estiloCargando = Promise.resolve();
 // Número de la última recarga pedida: si llegan dos seguidas (dos casillas rápidas, o el estilo «luces», que espera a
@@ -269,6 +272,11 @@ function seguirCamara() {
   if (!($<HTMLInputElement>('seguir').checked || reproduciendo)) return;
   const v = vistaEn(p.camara, t, anchoMarco(), p.elementos);
   if (v) ponerVista(map, v, desfase());
+  const o = {foco: v?.foco, apertura: v?.apertura};
+  if (o.foco !== opticaPlano.foco || o.apertura !== opticaPlano.apertura) {
+    opticaPlano = o;
+    map.triggerRepaint();
+  }
 }
 
 function aplicar(moverCamara = true) {
@@ -782,6 +790,37 @@ alLlegarDatos(() => aplicar(false));
 // Épocas: un año de fronteras o un frente que aún se descargaba.
 alLlegarEpocas(() => aplicar(false));
 
+/** Tomas del plano al que pertenece una toma (entre dos cortes). */
+const planoDeToma = (k: Keyframe) => planosDe(p.camara).find((pl) => pl.includes(k)) ?? null;
+
+/**
+ * Rehace el plano de la toma k con un plano de cine con nombre: mismo tramo de tiempo, mismo sujeto (el centro de la
+ * cámara a mitad del plano) y el zoom movido según el tipo (un plano medio, +1 respecto a un general; un detalle, +2).
+ */
+function aplicarPlanoCine(k: Keyframe, tipo: TipoPlanoCine) {
+  const planos = planosDe(p.camara);
+  const i = planos.findIndex((pl) => pl.includes(k));
+  if (i < 0) return;
+  const pl = planos[i];
+  const t0 = pl[0].t;
+  const reel = p.alto > p.ancho * 1.5;
+  const t1 = i + 1 < planos.length ? planos[i + 1][0].t - 0.01 : Math.max(pl[pl.length - 1].t, Math.min(p.duracion, t0 + (reel ? 3 : 5)));
+  const v = vistaEn(pl, (t0 + t1) / 2, anchoMarco());
+  if (!v) return;
+  const antes = PLANOS_CINE[(pl[0].plano ?? 'plano_general') as TipoPlanoCine] ?? PLANOS_CINE.plano_general;
+  const g = generarPlanoCine({tipo, desde: t0, duracion: Math.max(0.5, t1 - t0), centro: v.centro,
+    zoom: v.zoom + PLANOS_CINE[tipo].desfaseZoom - antes.desfaseZoom, rumbo: pl[0].rumbo,
+    inclinacion: tipo === 'cenital' ? 0 : pl[0].inclinacion}, {atlas: p.estilo === 'atlas', ancho: p.ancho, alto: p.alto, anchoRef: anchoMarco()});
+  const nuevas = g.kfs.map((x) => normalizarToma({...x, id: uid()} as Partial<Keyframe>, p.estilo)!).filter(Boolean);
+  if (pl[0].corte) nuevas[0].corte = true;
+  p.camara = [...p.camara.filter((x) => !pl.includes(x)), ...nuevas].sort((a, b) => a.t - b.t);
+  sel = {tipo: 'kf', id: nuevas[0].id};
+  renderLista();
+  renderLinea();
+  renderInspector();
+  avisar(`${PLANOS_CINE[tipo].nombre} de ${t0.toFixed(1)} a ${t1.toFixed(1)} s${g.notas.length ? ` · ${g.notas.join(' ')}` : ''}`);
+}
+
 function renderInspector() {
   const ins = $('inspector');
   ins.innerHTML = '';
@@ -810,6 +849,13 @@ function renderInspector() {
         (v) => (k.seguir = v === 'libre' ? undefined : v))] : []),
       el('p', {className: 'ayuda', textContent: k.seguir ? 'Centro: el del vehículo (a su altitud), en todo el plano.'
         : `Centro: ${k.centro[0].toFixed(4)}, ${k.centro[1].toFixed(4)}`}),
+      // Planos con nombre (servidor/planos-cine.mjs): rehace las tomas del plano de esta toma con un solo movimiento,
+      // curva ease-in-out y, en el reel, el sujeto (el centro del plano) en y = 760.
+      ...(k.seguir ? [] : [cSelect<TipoPlanoCine | ''>('Plano de cine', (planoDeToma(k)?.[0].plano ?? '') as TipoPlanoCine | '',
+        [['', '— Tomas a mano —'], ...TIPOS_CINE.map((x) => [x, PLANOS_CINE[x].nombre] as [TipoPlanoCine, string])],
+        (v) => { if (v) aplicarPlanoCine(k, v); })]),
+      ...(planoDeToma(k)?.[0].plano && PLANOS_CINE[planoDeToma(k)![0].plano as TipoPlanoCine]
+        ? [el('p', {className: 'ayuda', textContent: PLANOS_CINE[planoDeToma(k)![0].plano as TipoPlanoCine].que})] : []),
     );
     const aviso = avisoPlanos();
     if (aviso) ins.append(el('p', {className: 'ayuda aviso-plano', textContent: `⚠ ${aviso}`}));
@@ -2094,6 +2140,16 @@ recargarEstilo();
 estiloCargando.then(() => irA(0));
 void asegurarRecursos();
 confirmar();
+// Para las pruebas automáticas (scripts/revisar-reel-camara.mjs): abrir un proyecto y llevar el cabezal a un segundo.
+(globalThis as unknown as {eeEditor?: unknown}).eeEditor = {
+  abrir: (datos: Proyecto) => cargarProyecto(normalizar(datos)),
+  irA: (s: number) => irA(s),
+  /** Espera a que el mapa termine de pintar (teselas y modelos cargados). */
+  quieto: () => new Promise<void>((ok) => {
+    map.once('idle', () => ok());
+    map.triggerRepaint();
+  }),
+};
 // Pantalla de inicio: galería de escenarios y cola de renders (pestañas Escenarios | Editor | Renders).
 const galeria = iniciarGaleria({abrir: (np, momento) => {
   // cargarProyecto conserva el cabezal (acotado a la duración): fijarlo antes deja la vista en ese segundo.

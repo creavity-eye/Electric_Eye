@@ -2,7 +2,8 @@
 // Tiempos en segundos. Coordenadas [longitud, latitud].
 
 import {deltaZoomFormato, zonaSeguraDe} from './formatos';
-import {reencuadrar} from '../servidor/reencuadre.mjs';
+import {esFormatoReel, reencuadrar} from '../servidor/reencuadre.mjs';
+import {adaptarCamaraReel, REEL} from '../servidor/planos-cine.mjs';
 import type {FaseOpcion} from './mision-starship';
 
 export type LonLat = [number, number];
@@ -30,6 +31,17 @@ export type Keyframe = {
   seguir?: ObjetivoSeguido;
   /** Elemento lanzamiento al que se sigue (su id). Por defecto, el primero del proyecto. */
   elemento?: string;
+  /**
+   * Plano con nombre que empieza en esta toma (servidor/planos-cine.mjs): plano_general, plano_medio, detalle, cenital,
+   * orbita, zoom_in, zoom_out o rack_focus. Solo informa (inspector, revisor); el movimiento está en las tomas.
+   */
+  plano?: string;
+  /** Profundidad de campo (rack_focus): fracción del alto (0 arriba, 1 abajo) donde cae la franja nítida en esta toma. */
+  foco?: number;
+  /** Apertura de la lente en esta toma: cuánto más desenfoca fuera de la franja nítida (1 = la del estilo; 1–4). */
+  apertura?: number;
+  /** Corte de ritmo del reel: parte un plano largo (§7.6) sin estrenar nada; el sujeto sigue en cuadro. */
+  ritmo?: boolean;
 };
 
 /** Vehículo al que sigue una cámara de seguimiento. */
@@ -711,14 +723,30 @@ export const cambiarFormato = (p: Proyecto, ancho: number, alto: number, adaptar
     p.alto = alto;
     return {zoom: 0, inclinacion: 0, planos: 0};
   }
-  const nuevaInclinacion = (k: Keyframe) => !inclinacion ? k.inclinacion
-    : ahoraVertical ? Math.min(65, Math.max(60, k.inclinacion + inclinacion)) : Math.min(60, Math.max(52, k.inclinacion + inclinacion));
+  const reel = esFormatoReel(ancho, alto);
+  // Reel (9:16): inclinación entre 50 y 55° (§7.9 de docs/REELS-ESPECIFICACION.md); los demás verticales, 60–65°.
+  const nuevaInclinacion = (k: Keyframe) => !inclinacion ? (reel && p.estilo === 'atlas' ? Math.min(REEL.inclinacionMax, k.inclinacion) : k.inclinacion)
+    : reel ? Math.min(REEL.inclinacionMax, Math.max(REEL.inclinacionMinAtlas, k.inclinacion))
+      : ahoraVertical ? Math.min(65, Math.max(60, k.inclinacion + inclinacion)) : Math.min(60, Math.max(52, k.inclinacion + inclinacion));
   const r = reencuadrar(p, ancho, alto, {zona: zonaSeguraDe(p.zonaSegura), inclinacion: nuevaInclinacion, deltaSinFoco: zoom, lugarPais});
-  // Mismas tomas (mismo id y tiempo), con centro, zoom e inclinación nuevos.
-  const porId = new Map(r.camara.map((k) => [k.id, k]));
-  for (const k of p.camara) {
-    const n = porId.get(k.id);
-    if (n) Object.assign(k, {centro: n.centro, zoom: n.zoom, inclinacion: n.inclinacion});
+  if (reel) {
+    // Reel: además, las reglas de cámara de la especificación (servidor/planos-cine.mjs): planos de 2,5–4 s, un solo
+    // movimiento por plano con ease-in-out, velocidades máximas y el sujeto de cada plano centrado en x 540, y 760.
+    const a = adaptarCamaraReel(p, r.camara, {ancho, alto, lugarPais, duracion: p.duracion});
+    p.camara = a.camara.map((k) => ({...k, id: typeof k.id === 'string' && k.id ? k.id : uid()})) as Keyframe[];
+    // Un plano partido repite el id de su primera toma en el trozo nuevo: cada toma con el suyo.
+    const vistos = new Set<string>();
+    for (const k of p.camara) {
+      if (vistos.has(k.id)) k.id = uid();
+      vistos.add(k.id);
+    }
+  } else {
+    // Mismas tomas (mismo id y tiempo), con centro, zoom e inclinación nuevos.
+    const porId = new Map(r.camara.map((k) => [k.id, k]));
+    for (const k of p.camara) {
+      const n = porId.get(k.id);
+      if (n) Object.assign(k, {centro: n.centro, zoom: n.zoom, inclinacion: n.inclinacion});
+    }
   }
   p.ancho = ancho;
   p.alto = alto;
@@ -870,6 +898,10 @@ export const normalizarToma = (k: Partial<Keyframe>, estilo: EstiloId): Keyframe
     inclinacion: numero(k.inclinacion, estilo === 'atlas' ? 58 : 0),
     curva: k.curva && curvas.includes(k.curva) ? k.curva : 'suave',
     vuelo: Boolean(k.vuelo),
+    // Óptica del plano (rack_focus): solo valores con sentido.
+    ...(Number.isFinite(k.foco) ? {foco: Math.min(0.95, Math.max(0.05, k.foco!))} : {foco: undefined}),
+    ...(Number.isFinite(k.apertura) ? {apertura: Math.min(4, Math.max(1, k.apertura!))} : {apertura: undefined}),
+    ...(typeof k.plano === 'string' && k.plano ? {plano: k.plano} : {plano: undefined}),
   };
 };
 

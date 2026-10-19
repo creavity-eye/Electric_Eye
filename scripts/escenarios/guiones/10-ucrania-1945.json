@@ -244,7 +244,7 @@
  "vertical": {
   "formato": "1080x1920",
   "duracion": 43,
-  "inclinacion": 62,
+  "inclinacion": 55,
   "fuente": "Natural Earth · Fronteras: historical-basemaps (GPL-3.0)",
   "planos": [
    {
@@ -267,7 +267,7 @@
       -8,
       -12.49
      ],
-     "inclinacion": 62,
+     "inclinacion": 55,
      "corte": false
     },
     "elementos": [
@@ -303,7 +303,7 @@
       15,
       13.2
      ],
-     "inclinacion": 62,
+     "inclinacion": 55,
      "corte": true
     },
     "elementos": [
@@ -337,7 +337,7 @@
       -15,
       -18.74
      ],
-     "inclinacion": 62,
+     "inclinacion": 55,
      "corte": true
     },
     "elementos": [
@@ -365,7 +365,7 @@
       20,
       15.51
      ],
-     "inclinacion": 62,
+     "inclinacion": 55,
      "corte": true
     },
     "elementos": [
@@ -393,7 +393,7 @@
       -12,
       -16.49
      ],
-     "inclinacion": 62,
+     "inclinacion": 55,
      "corte": true
     },
     "elementos": [
@@ -421,7 +421,7 @@
       10,
       5.51
      ],
-     "inclinacion": 62,
+     "inclinacion": 55,
      "corte": true
     },
     "elementos": [
@@ -432,7 +432,7 @@
      "29.8 s · texto: Kiev",
      "30.2 s · texto: Járkov",
      "30.6 s · texto: Odesa",
-     "31.0 s · texto: Sebastopol"
+     "32.4 s · texto: Sebastopol"
     ]
    },
    {
@@ -455,13 +455,18 @@
       -10,
       -4.75
      ],
-     "inclinacion": 62,
+     "inclinacion": 55,
      "corte": true
     },
     "elementos": [
      "35.8 s · titulo: 24 de octubre de 1945"
     ]
    }
+  ],
+  "notas_camara": [
+   "Reel: 7 plano(s) de más de 4,5 s partidos en planos de 2,5–4 s (§7.6), con un giro de ±20° en cada corte.",
+   "Reel: 7 plano(s) con varios movimientos a la vez reducidos a uno (§7.5).",
+   "Reel: 1 plano(s) recentrados con el sujeto visto en vertical."
   ],
   "avisos": []
  },

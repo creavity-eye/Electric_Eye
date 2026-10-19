@@ -14,6 +14,7 @@ import {BANDOS, CAMARA, avisosCamara, colorDe, hileraDeFichas, montarPlanos, pla
 import {avisoPais, exigirModelo} from '../../servidor/catalogo3d.mjs';
 import {ESCENARIOS} from './escenarios.mjs';
 import {reencuadrar} from '../../servidor/reencuadre.mjs';
+import {adaptarCamaraReel, avisosReel} from '../../servidor/planos-cine.mjs';
 import {duracionPropuesta, textoDeLectura} from '../../servidor/lectura.mjs';
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -355,6 +356,17 @@ for (const esc of ESCENARIOS) {
       }
       p.elementos.push(...[completar(limpio(e), p, avisos)].flat());
     }
+    // 9:16: la cifra en el centro y el título de arriba ocupan la misma franja (Corea 9:16, 18-10: «COREA» encima de
+    // «≈ 38 km»). La cifra entra cuando se va el título, con el mismo tiempo en pantalla (el de lectura).
+    if (vertical) {
+      for (const c of p.elementos.filter((x) => x.tipo === 'cifra' && x.posicion === 'centro')) {
+        const t = p.elementos.find((x) => x.tipo === 'titulo' && x.posicion !== 'abajo' && c.desde < (x.hasta ?? duracion) && (c.hasta ?? duracion) > x.desde);
+        if (!t) continue;
+        const dura = c.hasta != null ? c.hasta - c.desde : null;
+        c.desde = t.hasta;
+        if (dura != null) c.hasta = +(c.desde + dura).toFixed(2); // mismo tiempo de lectura
+      }
+    }
     // 9:16: el título de cierre (abajo) cae donde va la leyenda; la leyenda se va al entrar el título.
     const cierre = vertical ? p.elementos.filter((x) => x.tipo === 'titulo' && x.posicion === 'abajo').map((x) => x.desde) : [];
     if (cierre.length) for (const x of p.elementos) if (x.tipo === 'leyenda' && x.hasta == null) x.hasta = Math.min(...cierre);
@@ -390,6 +402,15 @@ for (const esc of ESCENARIOS) {
         avisosCam.splice(0, avisosCam.length, ...avisosCamara(p.camara, {...ctx, exentos: m.exentos}));
       }
       for (const x of r.planos.filter((q) => !q.cabe)) avisos.push(`9:16: el foco del plano de ${x.t0} s no cabe en la zona útil ni abriendo ${-x.dz} niveles.`);
+      // Reglas de cámara del reel (docs/REELS-ESPECIFICACION.md §7; servidor/planos-cine.mjs, el mismo motor que
+      // cambiar_formato y planos_de_camara): planos de 2,5–4 s, un movimiento por plano con ease-in-out, velocidades
+      // máximas, inclinación ≤ 55° y el sujeto de cada plano (lo que estrena) centrado en x 540, y 760.
+      const a = adaptarCamaraReel(proyectos['16x9'], p.camara, {ancho, alto, lugarPais: (iso) => PUNTO_PAIS.get(iso), duracion,
+        elementos: p.elementos, estilo: p.estilo, opciones: p.opciones});
+      p.camara = a.camara.map((k, i) => ({...k, id: `k${i}`}));
+      m.notas.push(...a.notas);
+      const reel = avisosReel(p, {lugarPais: (iso) => PUNTO_PAIS.get(iso)});
+      avisosCam.splice(0, avisosCam.length, ...avisosCamara(p.camara, {...ctx, exentos: m.exentos}), ...reel);
     }
     avisos.push(...avisosCam.map((a) => `Cámara: ${a}`));
     if (avisosCam.length) errores++;

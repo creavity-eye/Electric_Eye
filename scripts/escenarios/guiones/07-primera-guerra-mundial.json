@@ -260,7 +260,7 @@
  "vertical": {
   "formato": "1080x1920",
   "duracion": 42,
-  "inclinacion": 62,
+  "inclinacion": 55,
   "fuente": "Natural Earth · Frente: aprox. · Fronteras: historical-basemaps (GPL-3.0)",
   "planos": [
    {
@@ -283,7 +283,7 @@
       -10,
       -13.74
      ],
-     "inclinacion": 62,
+     "inclinacion": 55,
      "corte": false
     },
     "elementos": [
@@ -313,7 +313,7 @@
       15,
       10.51
      ],
-     "inclinacion": 62,
+     "inclinacion": 55,
      "corte": true
     },
     "elementos": [
@@ -358,7 +358,7 @@
       -15,
       -16.8
      ],
-     "inclinacion": 62,
+     "inclinacion": 55,
      "corte": true
     },
     "elementos": [
@@ -388,7 +388,7 @@
       10,
       5.51
      ],
-     "inclinacion": 62,
+     "inclinacion": 55,
      "corte": true
     },
     "elementos": [
@@ -414,13 +414,13 @@
      ],
      "zoom": [
       6.8,
-      6.95
+      6.8
      ],
      "rumbo": [
       -20,
       -16.51
      ],
-     "inclinacion": 62,
+     "inclinacion": 55,
      "corte": true
     },
     "elementos": [
@@ -449,7 +449,7 @@
       15,
       11.26
      ],
-     "inclinacion": 62,
+     "inclinacion": 55,
      "corte": true
     },
     "elementos": [
@@ -491,6 +491,12 @@
      "37.8 s · titulo: 11 de noviembre de 1918"
     ]
    }
+  ],
+  "notas_camara": [
+   "orbita en 23 s: 5 s de plano; en el reel van de 2,5 a 4 s (§7.6). Pártelo o acórtalo.",
+   "Reel: 7 plano(s) de más de 4,5 s partidos en planos de 2,5–4 s (§7.6), con un giro de ±20° en cada corte.",
+   "Reel: 6 plano(s) con varios movimientos a la vez reducidos a uno (§7.5).",
+   "Reel: 1 plano(s) recentrados con el sujeto visto en vertical."
   ],
   "avisos": []
  },

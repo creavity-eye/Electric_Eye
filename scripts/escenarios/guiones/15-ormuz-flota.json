@@ -242,7 +242,7 @@
  "vertical": {
   "formato": "1080x1920",
   "duracion": 42,
-  "inclinacion": 62,
+  "inclinacion": 55,
   "fuente": "Natural Earth · EIA · Posiciones: esquema",
   "planos": [
    {
@@ -265,7 +265,7 @@
       -10,
       -14.49
      ],
-     "inclinacion": 62,
+     "inclinacion": 55,
      "corte": false
     },
     "elementos": [
@@ -295,13 +295,13 @@
      ],
      "zoom": [
       6.5,
-      6.665
+      6.5
      ],
      "rumbo": [
       -20,
       -17.25
      ],
-     "inclinacion": 62,
+     "inclinacion": 55,
      "corte": true
     },
     "elementos": [
@@ -330,7 +330,7 @@
       15,
       10.89
      ],
-     "inclinacion": 62,
+     "inclinacion": 55,
      "corte": true
     },
     "elementos": [
@@ -359,7 +359,7 @@
       -15,
       -19.11
      ],
-     "inclinacion": 62,
+     "inclinacion": 55,
      "corte": true
     },
     "elementos": [
@@ -390,7 +390,7 @@
       15,
       13.2
      ],
-     "inclinacion": 62,
+     "inclinacion": 55,
      "corte": true
     },
     "elementos": [
@@ -419,7 +419,7 @@
       -10,
       -14.11
      ],
-     "inclinacion": 62,
+     "inclinacion": 55,
      "corte": true
     },
     "elementos": [
@@ -446,7 +446,7 @@
       5,
       9.5
      ],
-     "inclinacion": 62,
+     "inclinacion": 55,
      "corte": true
     },
     "elementos": [
@@ -454,6 +454,12 @@
      "36.0 s · titulo: 34 kilómetros de agua"
     ]
    }
+  ],
+  "notas_camara": [
+   "orbita en 6 s: 5.5 s de plano; en el reel van de 2,5 a 4 s (§7.6). Pártelo o acórtalo.",
+   "Reel: 7 plano(s) de más de 4,5 s partidos en planos de 2,5–4 s (§7.6), con un giro de ±20° en cada corte.",
+   "Reel: 6 plano(s) con varios movimientos a la vez reducidos a uno (§7.5).",
+   "Reel: 2 plano(s) recentrados con el sujeto visto en vertical."
   ],
   "avisos": []
  },

@@ -1,11 +1,16 @@
 import {type Map as MapLibre, MercatorCoordinate} from 'maplibre-gl';
 import type {Curva, Elemento, Keyframe, LonLat, ObjetivoSeguido} from './proyecto';
+import {fraccionCentroOptico} from '../servidor/reencuadre.mjs';
 
 /**
  * Vista de la cámara. `elevacion` (m sobre el mar) levanta el punto al que mira: la cámara de seguimiento mira al
  * vehículo a su altitud, no al suelo bajo él (MapLibre lo admite en jumpTo).
  */
-export type Vista = {centro: LonLat; zoom: number; rumbo: number; inclinacion: number; elevacion?: number};
+export type Vista = {centro: LonLat; zoom: number; rumbo: number; inclinacion: number; elevacion?: number;
+  /** Profundidad de campo del plano (rack_focus): fracción del alto donde cae la franja nítida (0 arriba, 1 abajo). */
+  foco?: number;
+  /** Cuánto más desenfoca la lente fuera de la franja nítida (1 = la del estilo). */
+  apertura?: number};
 
 /** Punto que sigue una cámara de seguimiento en el segundo t: [lon, lat] y elevación (m). */
 export type Seguido = {centro: LonLat; elevacion: number};
@@ -26,7 +31,23 @@ export const registrarSeguimiento = (r: Resolutor) => {
 export const ponerVista = (map: MapLibre, v: Vista, desfase: number) => {
   const elevacion = v.elevacion ?? 0;
   map.setCenterClampedToGround(!(elevacion > 0));
-  map.jumpTo({center: v.centro, zoom: v.zoom + desfase, bearing: v.rumbo, pitch: v.inclinacion, elevation: elevacion});
+  map.jumpTo({center: v.centro, zoom: v.zoom + desfase, bearing: v.rumbo, pitch: v.inclinacion, elevation: elevacion,
+    padding: paddingOptico(map)});
+};
+
+/**
+ * Centro óptico del reel (docs/REELS-ESPECIFICACION.md §7.1): en 9:16 el centro de cada toma (el sujeto) se pinta en
+ * y = 760 de 1920, el centro de la franja B, y no en el centro del cuadro, que cae sobre la leyenda fija. Se hace con un
+ * desplazamiento de lente (padding de MapLibre: mueve el punto principal de la proyección, no recorta nada); la
+ * perspectiva sale de ahí. En los demás formatos, sin desplazamiento. El mismo modelo usan servidor/reencuadre.mjs
+ * (desfaseOptico) y el revisor.
+ */
+export const paddingOptico = (map: MapLibre) => {
+  const cont = map.getContainer();
+  const [W, H] = [cont.clientWidth, cont.clientHeight];
+  const f = fraccionCentroOptico(W, H);
+  // Centro de la zona con padding = (arriba + (H − abajo)) / 2 = f·H con arriba = 0 → abajo = H·(1 − 2f).
+  return {top: 0, left: 0, right: 0, bottom: f < 0.5 ? Math.round(H * (1 - 2 * f) * 100) / 100 : 0};
 };
 
 /**
@@ -147,7 +168,7 @@ export const vistaEn = (kfsDesordenados: Keyframe[], t: number, anchoPx: number,
   if (planos.length === 0) return null;
   let i = 0;
   while (i + 1 < planos.length && t >= planos[i + 1][0].t) i++;
-  const v = limitarInclinacion(vistaEnPlano(planos[i], t, anchoPx));
+  const v = {...limitarInclinacion(vistaEnPlano(planos[i], t, anchoPx)), ...opticaEnPlano(planos[i], t)};
   // Cámara de seguimiento: el plano entero mira al vehículo (centro y elevación), con el zoom, el rumbo y la
   // inclinación de sus tomas. Sin elementos (estimaciones de zoom) o sin el vehículo, se queda en las tomas.
   const k0 = planos[i][0];
@@ -156,6 +177,24 @@ export const vistaEn = (kfsDesordenados: Keyframe[], t: number, anchoPx: number,
     if (s) return {...v, centro: s.centro, elevacion: s.elevacion};
   }
   return v;
+};
+
+/**
+ * Óptica de las tomas (rack_focus, servidor/planos-cine.mjs): foco y apertura interpolados con la curva de cada tramo.
+ * Sin tomas con foco en el plano, nada (la lente del estilo).
+ */
+const opticaEnPlano = (kfs: Keyframe[], t: number): Pick<Vista, 'foco' | 'apertura'> => {
+  const con = kfs.filter((k) => k.foco != null || k.apertura != null);
+  if (!con.length) return {};
+  if (t <= con[0].t) return {foco: con[0].foco, apertura: con[0].apertura};
+  const ult = con[con.length - 1];
+  if (t >= ult.t) return {foco: ult.foco, apertura: ult.apertura};
+  let j = 0;
+  while (j + 1 < con.length && t > con[j + 1].t) j++;
+  const a = con[j], b = con[j + 1];
+  const p = (CURVAS[b.curva] ?? CURVAS.suave)((t - a.t) / Math.max(1e-6, b.t - a.t));
+  const mezcla = (x?: number, y?: number) => (x == null ? y : y == null ? x : lerp(x, y, p));
+  return {foco: mezcla(a.foco, b.foco), apertura: mezcla(a.apertura, b.apertura)};
 };
 
 /** La inclinación nunca deja ver el horizonte. */

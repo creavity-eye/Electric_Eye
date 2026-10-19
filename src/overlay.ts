@@ -1,6 +1,7 @@
 import {vidaEnPlanos, visibilidad} from './geo';
 import {esFormatoMovil, LETRA_MOVIL, zonaSeguraDe} from './formatos';
 import {cortesDe, vistaEn} from './camara';
+import {fraccionCentroOptico} from '../servidor/reencuadre.mjs';
 import {contornosPaises, imagenCargada} from './capas';
 import {paletaDe} from './estilos';
 import {anotarBajoPanel, panelesOverlay, ultimasCajas} from './capas';
@@ -75,7 +76,8 @@ const sigmaAtlas = (d: number, h: number) => (d * h) / 200;
  * los bordes repitiendo la última fila y columna, para que el desenfoque no mezcle con transparente y deje un
  * filo nítido arriba del todo.
  */
-const lenteAtlas = (ctx: CanvasRenderingContext2D, w: number, h: number, s: number, src: CanvasImageSource = ctx.canvas, serie = '') => {
+const lenteAtlas = (ctx: CanvasRenderingContext2D, w: number, h: number, s: number, src: CanvasImageSource = ctx.canvas, serie = '',
+  foco = 0.5) => {
   const m = Math.ceil(3 * s);
   const W = w + 2 * m;
   const H = h + 2 * m;
@@ -101,7 +103,7 @@ const lenteAtlas = (ctx: CanvasRenderingContext2D, w: number, h: number, s: numb
     t.save();
     t.globalCompositeOperation = 'destination-in';
     const g = t.createLinearGradient(0, m, 0, m + h);
-    for (const [y, a] of nivel.paradas) g.addColorStop(y, `rgba(0,0,0,${a})`);
+    for (const [y, a] of desplazarParadas(nivel.paradas, foco - 0.5)) g.addColorStop(y, `rgba(0,0,0,${a})`);
     t.fillStyle = g;
     t.fillRect(0, 0, W, H);
     t.restore();
@@ -116,8 +118,42 @@ const lenteAtlas = (ctx: CanvasRenderingContext2D, w: number, h: number, s: numb
  * `serie`: prefijo de los lienzos de trabajo (la vista previa y el vídeo tienen tamaños distintos y no se los quitan).
  * Los bordes se amplían repitiendo la última fila y columna: nada de reflejos ni de mezcla con transparente.
  */
-/** Encuadre del mapa en el fotograma (para la óptica de la ciudad 3D). */
-export type VistaOptica = {zoom: number; inclinacion: number; ciudad3d?: boolean};
+/**
+ * Mueve la franja nítida de la lente: las paradas de la máscara se desplazan `d` (fracción del alto) y se recortan a
+ * [0, 1] con el valor que la máscara tiene en el borde. Sirve para el centro óptico del reel (la franja nítida, en
+ * y = 760 de 1920 y no en el centro) y para el cambio de foco (rack_focus, servidor/planos-cine.mjs).
+ */
+const desplazarParadas = (paradas: Paradas, d: number): Paradas => {
+  if (Math.abs(d) < 1e-4) return paradas;
+  const valorEn = (y: number) => {
+    const q = y - d;
+    if (q <= paradas[0][0]) return paradas[0][1];
+    for (let i = 1; i < paradas.length; i++) {
+      const [y1, a1] = paradas[i];
+      if (q <= y1) {
+        const [y0, a0] = paradas[i - 1];
+        return a0 + ((a1 - a0) * (q - y0)) / Math.max(1e-6, y1 - y0);
+      }
+    }
+    return paradas[paradas.length - 1][1];
+  };
+  const dentro = paradas.map(([y, a]) => [y + d, a] as [number, number]).filter(([y]) => y > 0 && y < 1);
+  return [[0, valorEn(0)], ...dentro, [1, valorEn(1)]];
+};
+
+/**
+ * Encuadre del mapa en el fotograma (para la óptica de la ciudad 3D) y la óptica del plano: `foco` (fracción del alto
+ * donde cae la franja nítida; por defecto el centro óptico: 0,5, o 760/1920 en el reel) y `apertura` (multiplica el
+ * desenfoque fuera de la franja; rack_focus). src/camara.ts las interpola entre tomas.
+ */
+export type VistaOptica = {zoom: number; inclinacion: number; ciudad3d?: boolean; foco?: number; apertura?: number};
+
+/** Desenfoque efectivo: el del estilo por la apertura del plano (un cambio de foco sin desenfoque en el estilo usa 0,6). */
+const desenfoqueEfectivo = (o: OpcionesEstilo, v?: VistaOptica) => {
+  const base = o.desenfoque ?? 0;
+  if (v?.apertura == null || v.apertura <= 1) return base;
+  return Math.max(base, 0.6) * v.apertura;
+};
 
 /**
  * Óptica a escala de calle: con la ciudad 3D a partir de z12,5 la profundidad de campo del atlas baja al 30 % (a escala
@@ -146,10 +182,10 @@ const brumaCiudad = (ctx: CanvasRenderingContext2D, w: number, h: number, o: Opc
 };
 
 const profundidadDeCampo = (ctx: CanvasRenderingContext2D, w: number, h: number, d: number, estilo?: EstiloId,
-  src: CanvasImageSource = ctx.canvas, serie = '') => {
+  src: CanvasImageSource = ctx.canvas, serie = '', foco = fraccionCentroOptico(w, h)) => {
   if (d <= 0) return;
   if (estilo === 'atlas') {
-    lenteAtlas(ctx, w, h, sigmaAtlas(d, h), src, serie);
+    lenteAtlas(ctx, w, h, sigmaAtlas(d, h), src, serie, foco);
     return;
   }
   const tmp = lienzo(serie + 'capa-simple', w, h);
@@ -163,11 +199,8 @@ const profundidadDeCampo = (ctx: CanvasRenderingContext2D, w: number, h: number,
   t.globalCompositeOperation = 'destination-in';
   const g = t.createLinearGradient(0, 0, 0, h);
   // El fondo (arriba) se desenfoca, pero la franja de foco es ancha y la acción, en el tercio central, queda nítida.
-  g.addColorStop(0, 'rgba(0,0,0,1)');
-  g.addColorStop(0.12, 'rgba(0,0,0,0.7)');
-  g.addColorStop(0.26, 'rgba(0,0,0,0)');
-  g.addColorStop(0.86, 'rgba(0,0,0,0)');
-  g.addColorStop(1, 'rgba(0,0,0,0.45)');
+  // El foco del plano (rack_focus) la desplaza.
+  for (const [y, a] of desplazarParadas([[0, 1], [0.12, 0.7], [0.26, 0], [0.86, 0], [1, 0.45]], foco - 0.5)) g.addColorStop(y, `rgba(0,0,0,${a})`);
   t.fillStyle = g;
   t.fillRect(0, 0, w, h);
   t.restore();
@@ -191,7 +224,8 @@ export const componerMapa = (
   ctx.imageSmoothingQuality = 'high'; // el mapa puede venir al doble de resolución (supermuestreo)
   ctx.drawImage(fuente, 0, 0, w, h);
   ctx.restore();
-  profundidadDeCampo(ctx, w, h, (o.desenfoque ?? 0) * factorCiudad(o, vista), estilo);
+  profundidadDeCampo(ctx, w, h, desenfoqueEfectivo(o, vista) * factorCiudad(o, vista), estilo, ctx.canvas, '',
+    vista?.foco ?? fraccionCentroOptico(w, h));
   brumaCiudad(ctx, w, h, o, vista, estilo);
   if (e > 0) {
     ctx.save();
@@ -229,7 +263,7 @@ const MAX_PX_DOF_PREVIA = 1.2e6;
  */
 export const pintarDesenfoquePrevia = (dof: HTMLCanvasElement, fuente: HTMLCanvasElement, o: OpcionesEstilo, estilo?: EstiloId,
   vista?: VistaOptica) => {
-  const d = (o.desenfoque ?? 0) * factorCiudad(o, vista);
+  const d = desenfoqueEfectivo(o, vista) * factorCiudad(o, vista);
   const bruma = Boolean(vista && (vista.ciudad3d ?? o.ciudad3d) && vista.zoom >= 12.5 && vista.inclinacion > 52);
   if ((d <= 0 && !bruma) || !fuente.width || !fuente.height) {
     if (dof.width) dof.width = 0; // libera la memoria y no tapa nada
@@ -244,7 +278,7 @@ export const pintarDesenfoquePrevia = (dof: HTMLCanvasElement, fuente: HTMLCanva
   }
   const ctx = dof.getContext('2d')!;
   ctx.clearRect(0, 0, w, h);
-  profundidadDeCampo(ctx, w, h, d, estilo, fuente, 'previa-');
+  profundidadDeCampo(ctx, w, h, d, estilo, fuente, 'previa-', vista?.foco ?? fraccionCentroOptico(w, h));
   brumaCiudad(ctx, w, h, o, vista, estilo);
 };
 

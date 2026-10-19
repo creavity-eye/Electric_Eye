@@ -251,7 +251,7 @@
  "vertical": {
   "formato": "1080x1920",
   "duracion": 44,
-  "inclinacion": 62,
+  "inclinacion": 55,
   "fuente": "Natural Earth · Petróleo: EIA (2025)",
   "planos": [
    {
@@ -274,7 +274,7 @@
       -10,
       -14.49
      ],
-     "inclinacion": 62,
+     "inclinacion": 55,
      "corte": false
     },
     "elementos": [
@@ -304,7 +304,7 @@
       -20,
       -22.1
      ],
-     "inclinacion": 62,
+     "inclinacion": 55,
      "corte": true
     },
     "elementos": [
@@ -333,13 +333,13 @@
      ],
      "zoom": [
       5.8,
-      5.98
+      5.8
      ],
      "rumbo": [
       -20,
       -16.41
      ],
-     "inclinacion": 62,
+     "inclinacion": 55,
      "corte": true
     },
     "elementos": [
@@ -369,7 +369,7 @@
       10,
       5.51
      ],
-     "inclinacion": 62,
+     "inclinacion": 55,
      "corte": true
     },
     "elementos": [
@@ -402,7 +402,7 @@
       -15,
       -19.49
      ],
-     "inclinacion": 62,
+     "inclinacion": 55,
      "corte": true
     },
     "elementos": [
@@ -433,7 +433,7 @@
       20,
       18.2
      ],
-     "inclinacion": 62,
+     "inclinacion": 55,
      "corte": true
     },
     "elementos": [
@@ -468,7 +468,7 @@
       -5,
       -0.5
      ],
-     "inclinacion": 62,
+     "inclinacion": 55,
      "corte": true
     },
     "elementos": [
@@ -478,7 +478,11 @@
    }
   ],
   "notas_camara": [
-   "Reencuadre 9:16 de 1 plano(s): 31 s (zoom -0.65, 48 px)."
+   "orbita en 13 s: 6 s de plano; en el reel van de 2,5 a 4 s (§7.6). Pártelo o acórtalo.",
+   "Reencuadre 9:16 de 3 plano(s): 6 s (zoom -0.85, 46 px), 25 s (zoom -0.55, 9 px), 31 s (zoom -1, 38 px).",
+   "Reel: 7 plano(s) de más de 4,5 s partidos en planos de 2,5–4 s (§7.6), con un giro de ±20° en cada corte.",
+   "Reel: 6 plano(s) con varios movimientos a la vez reducidos a uno (§7.5).",
+   "Reel: 1 plano(s) recentrados con el sujeto visto en vertical."
   ],
   "avisos": []
  },

@@ -8,6 +8,8 @@
 //  · inclinación fija dentro del plano (55° o 60°; aquí 58° por defecto) y ningún movimiento de grúa;
 //  · el ritmo lo da el montaje: un corte cada ~5 s con 15–45° de cambio de rumbo y ±0,5–1,5 de zoom.
 
+import {generarPlanoCine, REEL, TIPOS_CINE} from './planos-cine.mjs';
+
 // ── Bandos (colores medidos en f_0077, f_0087, f_0156, f_0158) ───────────────────────────────────────────────
 
 export const BANDOS = {
@@ -39,7 +41,9 @@ export const colorDe = (c, porDefecto) => {
 
 export const CAMARA = {
   inclinacion: 58,
-  inclinacionVertical: 62, // en 9:16 el encuadre estrecho pide más inclinación (60–65°)
+  // En 9:16 (reel), 55°: la especificación (docs/REELS-ESPECIFICACION.md §7.9) limita la inclinación a 55° para que los
+  // rótulos de la franja B no se deformen. Antes 62° (60–65°).
+  inclinacionVertical: REEL.inclinacionMax,
   inclinacionMinAtlas: 50, // por debajo el atlas se ve como un mapa plano: CaspianReport nunca baja de 52°
   // Con el campo vertical de 32,4° el horizonte asoma a partir de 85 − 16,2 = 68,8°.
   inclinacionMax: 68,
@@ -165,6 +169,9 @@ const encajarRumbo = (kfs, max) => {
  */
 export const generarPlano = (pl, ctx) => {
   const C = CAMARA;
+  // Planos con nombre (servidor/planos-cine.mjs): plano_general, plano_medio, detalle, cenital, zoom_in, zoom_out,
+  // rack_focus y, en el reel, orbita (un solo movimiento: el giro). En 16:9 la órbita sigue siendo la de CaspianReport.
+  if (TIPOS_CINE.includes(pl.tipo) && (pl.tipo !== 'orbita' || ctx.vertical)) return generarPlanoCine(pl, ctx);
   const notas = [];
   const t0 = pl.desde ?? 0;
   let d = Math.max(0.5, pl.duracion ?? C.duracionPlano);
@@ -415,8 +422,11 @@ export const planosDe = (camara) => {
  * zoom, giro, desplazamiento e inclinación; en cada corte, que cambie lo bastante; y la duración de los planos.
  * opciones: {atlas, anchoRef, exentos: [[t0, t1]…] (tramos que siguen una ruta o vuelan)}.
  */
-export const avisosCamara = (camara, {atlas = true, anchoRef = 960, exentos = []} = {}) => {
-  const C = CAMARA;
+export const avisosCamara = (camara, {atlas = true, anchoRef = 960, exentos = [], reel = anchoRef < 340} = {}) => {
+  // En el reel (9:16) mandan los límites de la especificación (§7): zoom ≤ 1,5×/s, paneo ≤ 270 px/s (0,25 anchos/s),
+  // planos de hasta 4,5 s; las demás reglas del reel las revisa avisosReel (servidor/planos-cine.mjs).
+  const C = reel ? {...CAMARA, limiteZoom: REEL.zoomMaxSeg + 0.01, limiteDesplazamiento: REEL.paneoMaxSeg / 1080 + 0.002,
+    limiteGiro: REEL.giroMaxSeg + 0.05, planoLargo: REEL.duracionMax + 1.55} : CAMARA;
   const avisos = [];
   const planos = planosDe(camara);
   const exento = (a, b) => exentos.some(([x, y]) => a.t >= x - 0.02 && b.t <= y + 0.02);
@@ -487,7 +497,8 @@ export const avisosCamara = (camara, {atlas = true, anchoRef = 960, exentos = []
       avisos.push(`${tramo}: la inclinación cambia ${max.inc.toFixed(1)}°/s; CaspianReport la deja fija dentro del plano ` +
         '(55–60°). Cambia la inclinación en el corte.');
     }
-    if (quieto) avisos.push(`${tramo}: la cámara está quieta. CaspianReport nunca la para: usa un plano (establecer, deriva, orbita).`);
+    // El cambio de foco (rack_focus) es un plano quieto a propósito: lo que se mueve es la franja nítida.
+    if (quieto && pl[0].plano !== 'rack_focus') avisos.push(`${tramo}: la cámara está quieta. CaspianReport nunca la para: usa un plano (establecer, deriva, orbita).`);
   }
   if (atlas) {
     const giradas = camara.filter((k) => Math.abs(normAng(k.rumbo)) > C.rumboMax + 0.01).map((k) => k.t);
@@ -495,7 +506,9 @@ export const avisosCamara = (camara, {atlas = true, anchoRef = 960, exentos = []
       avisos.push(`Rumbo de más de ±${C.rumboMax}° en ${giradas.join(', ')} s: la luz del relieve llega de abajo y las ` +
         'montañas se leen al revés. Déjalo entre −60° y 60°.');
     }
-    const bajas = camara.filter((k) => k.inclinacion < C.inclinacionMinAtlas - 0.01).map((k) => k.t);
+    // El plano cenital va en planta a propósito (servidor/planos-cine.mjs).
+    const cenitales = planos.filter((pl) => pl[0].plano === 'cenital').flat();
+    const bajas = camara.filter((k) => k.inclinacion < C.inclinacionMinAtlas - 0.01 && !cenitales.includes(k)).map((k) => k.t);
     if (bajas.length) {
       avisos.push(`Inclinación por debajo de ${C.inclinacionMinAtlas}° en ${bajas.join(', ')} s: el atlas se lee en ` +
         'perspectiva (58° por defecto, 60–65° en 9:16).');
