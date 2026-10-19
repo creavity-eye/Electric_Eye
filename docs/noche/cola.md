@@ -37,9 +37,10 @@ Orden = prioridad. `qa-catalogo` siempre la última.
 | `rutas-infra` | Rutas marítimas, oleoductos y cables submarinos | ✅ | | 91fb638 (510 cables, 1 813 ductos, 9 estrechos, buscar_infraestructura; cables sustituidos por OSM/ODbL en fuentes-libres) |
 | `frente-ucrania` | Frente de Ucrania: recuperar (DeepStateMap, decisión del usuario) y búsqueda exhaustiva de fuente libre | ✅ | | 752c477 + excepción aprobada por el usuario el 18-10 (DeepStateMap 17-10-2026; serie oficial libre de contraste; 23 fuentes documentadas) |
 | `monumentos-faltan` | Manila, Jartum, Dakar y Miami + revisar piezas con extruirG | ✅ | | eb86e74 (Rizal, Corinthia, Renacimiento Africano, Freedom Tower: 100/100 ciudades) |
-| `reel-camara` | Reglas de cámara del modo reel (§7 de REELS-ESPECIFICACION: sujeto centrado, un movimiento por plano) y revisión de los 18 escenarios 9:16 + miniaturas | ⏳ | | tras la renovación semanal |
-| `reel-maestro` | Fase 1: reel narrativo de 90 s perfecto (cinematografía, tiempos de lectura, plantilla, juez de calidad) | 🔄 | aa4e2af2d120f5d12 (reel-camara) | punto 1 (REELS-CINE) y 3 (lectura) en main; 2 en marcha; 4–5 después |
+| `reel-camara` | Reglas de cámara del modo reel (§7 de REELS-ESPECIFICACION: sujeto centrado, un movimiento por plano) y revisión de los 18 escenarios 9:16 + miniaturas | 🔄 | aa4e2af2d120f5d12 | regenerando los 18 escenarios 9:16 (rótulos visibles, encuadre §7) |
+| `reel-maestro` | Fase 1: reel narrativo de 90 s perfecto (cinematografía, tiempos de lectura, plantilla, juez de calidad) | ⏳ | | puntos 1 y 3 en main; 2 = reel-camara; 4 (plantilla 90 s + 3 reels) en cuanto se fusione reel-camara; 5 (juez ≥ 9) después |
 | `pendientes-3d` | Todo lo pendiente en 3D + barrido de lo que falte | ✅ | a636fe8ca6c752212 | SUBIDO 3396514 |
+| `pendientes-3d-2` | Restos de pendientes-3d: escalón de batimetría y lentitud de Starship a gran altura, precisión de Cantón, rumbos, coste de ruedas, determinismo del impacto | ⏳ | | |
 | `fase2-quick-videos` | Fase 2: repo electric_quick_Videos (opción B) — SOLO cuando todo Electric Eye esté ✅ | ⏳ | | ver docs/fase2/DECISION.md |
 | `qa-catalogo-2` | Repetir la prueba final del catálogo + README con lo nuevo | ✅ | | c4f746f (547 piezas ok, 0 pendientes; escenarios 16:9 y 9:16, plantillas, Brasil, rutas, bases verificados; leyenda sin duplicados) |
 
