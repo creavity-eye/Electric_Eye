@@ -3,7 +3,8 @@
 // - Medidor: tiempo entre fotogramas pintados del mapa (evento 'render') mientras algo se mueve, con su media (fps), su
 //   percentil 95 (ms) y la fracción de fotogramas que pasan de 1,5 veces el de 60 Hz (tirones), más la tarjeta gráfica que
 //   da WebGL. Se ve en la píldora de la barra y en window.eeFluidez() (scripts de prueba).
-// - Modo (píldora: clic para cambiar; se recuerda en el navegador): «calidad» (todo), «rendimiento» (densidad de píxeles 1,
+// - Modo (píldora: clic para cambiar; se recuerda en el navegador): «calidad» (todo), «rendimiento» (sin tocar la densidad de
+//   píxeles: bajarla dejaba la vista previa borrosa; la fija ajustarMarco en main.ts según pantalla y marco),
 //   sombras de los edificios a 2048, la mitad de árboles y sin peatones en la ciudad 3D) o «auto» (rendimiento si la vista
 //   previa baja de 24 fps durante 3 s seguidos; vuelve a calidad por encima de 50 fps durante 6 s).
 import type {Map as MapLibre} from 'maplibre-gl';
@@ -42,11 +43,9 @@ export const iniciarFluidez = (map: MapLibre, pildora: HTMLElement | null, alCam
   } catch {
     FLUIDEZ.gpu = '';
   }
-  const ratioCompleto = typeof devicePixelRatio === 'number' ? devicePixelRatio : 1;
   const aplicar = (efectivo: 'calidad' | 'rendimiento') => {
     if (FLUIDEZ.efectivo === efectivo) return;
     FLUIDEZ.efectivo = efectivo;
-    map.setPixelRatio(efectivo === 'rendimiento' ? Math.min(1, ratioCompleto) : ratioCompleto);
     alCambiar();
     pintar();
   };
@@ -77,7 +76,7 @@ export const iniciarFluidez = (map: MapLibre, pildora: HTMLElement | null, alCam
     pildora.classList.toggle('lento', FLUIDEZ.muestras >= 10 && FLUIDEZ.fps < 24);
     pildora.title = `Fluidez de la vista previa: ${fps}, p95 ${FLUIDEZ.ms95.toFixed(0)} ms por fotograma, ` +
       `${Math.round(FLUIDEZ.tirones * 100)} % de tirones${FLUIDEZ.gpu ? ` · ${FLUIDEZ.gpu}` : ''}.\n` +
-      'Clic: Auto → Calidad → Rendimiento. Rendimiento baja la densidad de píxeles, las sombras y el detalle de la ciudad 3D ' +
+      'Clic: Auto → Calidad → Rendimiento. Rendimiento baja las sombras y el detalle de la ciudad 3D ' +
       'solo en la vista previa; el vídeo sale siempre con todo.';
   };
   window.setInterval(() => {
