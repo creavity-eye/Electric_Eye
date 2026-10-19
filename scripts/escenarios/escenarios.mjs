@@ -429,7 +429,7 @@ export const ESCENARIOS = [
       ...[[[122.9, 24.0], 200, 'destructor'], [[121.9, 26.3], 250, 'destructor'], [[119.3, 23.7], 70, 'destructor'], [[120.3, 21.3], 20, 'destructor'],
         [[123.4, 22.3], 330, 'portaaviones']].map(([en, rumbo, icono], i) => ({tipo: 'unidad', en, icono, rumbo, color: 'comunista', bandera: 'CHN',
         tamano: icono === 'portaaviones' ? 0.8 : 0.65, desde: +(17.4 + i * 0.3).toFixed(2), hasta: 23})),
-      {tipo: 'texto', en: [123.9, 23.2], texto: 'Maniobras del EPL (esquema)', tamano: 16, cursiva: true, desde: 18.4, hasta: 22.8, v: {tamano: 11, texto: 'Maniobras', en: [121.78, 22.56]}},  // 16:9: en 21,5° N caía en la esquina borrosa
+      {tipo: 'texto', en: [123.9, 23.2], texto: 'Maniobras del EPL (esquema)', tamano: 16, cursiva: true, desde: 18.4, hasta: 22.8, v: {tamano: 11, texto: 'Maniobras', en: [120.3, 21.75]}},  // 16:9: en 21,5° N caía en la esquina borrosa. 9:16 (juez 19-10): al suroeste, en mar libre (en [121,78, 22,56], entre anillos y buques, el motor lo descartaba)
       {tipo: 'capa', capa: 'rutas-maritimas', filtro: {categorias: ['principal', 'media'], caja: [112, 14, 132, 32]}, estilo: {flechas: true}, revela: 2, desde: 23.2},
       {tipo: 'texto', en: [121.1, 20.6], texto: 'Canal de Bashi', tamano: 18, cursiva: true, desde: 24.0, hasta: 28.4, v: {tamano: 12}},
       ...paises(['JPN', 'PHL'], 'occidente_aliado', 29.2, {bando: 'Taiwán y vecinos'}, 0.3),
