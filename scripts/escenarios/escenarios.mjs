@@ -1269,7 +1269,7 @@ export const ESCENARIOS = [
       {tipo: 'texto', en: [37.3, 48.88], texto: 'Leopard 2 · Bradley', tamano: 16, desde: 7.2, hasta: 11.5, solo: 'h'},
       {tipo: 'texto', en: [36.93, 48.584], texto: 'Leopard 2', tamano: 11, desde: 7.2, hasta: 9.4, solo: 'v', v: {junto: false}},  // reel: a la izquierda de su ficha (juez 19-10: debajo chocaba con las otras piezas y se descartaba; en [37,27, 48,98] quedaba a 45 km)
       {tipo: 'texto', en: sobre(lado(3, -15), 0.3, 0.12), texto: 'Bradley', tamano: 11, desde: 9.4, hasta: 11.5, solo: 'v'},  // reel: uno tras otro con Leopard 2 (los dos a la vez no cabían)
-      {tipo: 'texto', en: [37.8, 48.28], texto: 'T-90M', tamano: 16, desde: 7.6, hasta: 11.5, v: {tamano: 11, en: sobre(lado(2, 15), -0.12, 0.28)}},
+      {tipo: 'texto', en: [37.8, 48.28], texto: 'T-90M', tamano: 16, desde: 7.6, hasta: 11.5, v: {tamano: 11, en: sobre(lado(2, 15), -0.16, 0.1), junto: false}},
       // Plano 3 · artillería.
       modelo('himars', 'UKR', lado(2, -32), 135, 'occidente_aliado', 12.0, 17, {tamano: 1.9, v: {tamano: 1.2, en: lado(1, -36)}}),
       modelo('bohdana', 'UKR', lado(4, -20), 135, 'occidente_aliado', 12.3, 17, {tamano: 1.9, vk: 0.65}),
@@ -1277,7 +1277,7 @@ export const ESCENARIOS = [
       {tipo: 'texto', en: [37.15, 48.98], texto: 'HIMARS · Bohdana', tamano: 16, desde: 12.8, hasta: 17, solo: 'h'},
       {tipo: 'texto', en: [36.76, 48.56], texto: 'HIMARS', tamano: 11, desde: 12.8, hasta: 14.9, solo: 'v'},  // reel: bajo su ficha (encima el motor lo descartaba) y uno tras otro con Bohdana
       {tipo: 'texto', en: [37.4, 48.716], texto: 'Bohdana', tamano: 11, desde: 14.9, hasta: 17, solo: 'v', v: {junto: false}},  // rehacer (19-10): a la izquierda de su ficha (encima se descartaba a 15,5 s)  // reel: encima de su ficha (juez 19-10: debajo pisaba TOS-1A)
-      {tipo: 'texto', en: [38.2, 48.3], texto: 'TOS-1A', tamano: 16, desde: 13.2, hasta: 17, v: {tamano: 11}},  // reel: bajo su ficha (rehacer, 19-10: más abajo quedaba a 199 px de ella)  // reel: más abajo (a la derecha caía en los botones)
+      {tipo: 'texto', en: [38.2, 48.3], texto: 'TOS-1A', tamano: 16, desde: 13.2, hasta: 17, v: {tamano: 11, en: sobre(lado(4, 20), 0.12, 0.06), junto: false}},  // rehacer 2 (19-10): encima de su ficha; debajo el motor lo descartaba (1 de 2,5 s)  // reel: bajo su ficha (rehacer, 19-10: más abajo quedaba a 199 px de ella)  // reel: más abajo (a la derecha caía en los botones)
       // Plano 4 · largo alcance (esquemas).
       modelo('iskander', 'RUS', [37.8, 48.15], 300, 'adversario', 17.8, 22.5, {tamano: 1.8, vk: 0.65}),
       {tipo: 'ruta', puntos: [lado(3, 22), lado(2, -32)], color: 'adversario', discontinua: true, flecha: false, forma: 'arco', trazo: 2.4, movil: 'lancet', paisMovil: 'RUS',
