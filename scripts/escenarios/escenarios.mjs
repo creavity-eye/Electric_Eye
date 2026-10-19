@@ -1131,7 +1131,7 @@ export const ESCENARIOS = [
       modelo('sky-bow-3', 'TWN', [120.75, 24.1], 270, 'occidente_aliado', 23.9, 28.5, {tamano: 2.4}),
       modelo('hai-kun', 'TWN', [120.05, 22.45], 200, 'occidente_aliado', 24.4, 28.5, {tamano: 2.0}),
       {tipo: 'texto', en: [119.65, 22.85], texto: 'Hai Kun', tamano: 18, desde: 26.0, hasta: 28.5, v: {tamano: 12, en: [120.35, 22.7]}},
-      {tipo: 'texto', en: [121.6, 24.45], texto: 'Sky Bow III', tamano: 18, desde: 24.4, hasta: 27, v: {tamano: 11, texto: 'Sky Bow III', en: [120.2, 24.4]}},
+      {tipo: 'texto', en: [121.6, 24.45], texto: 'Sky Bow III', tamano: 18, desde: 24.4, hasta: 27, v: {tamano: 11, texto: 'Sky Bow III', en: [120.2, 24.4], junto: false}},  // 9:16: al oeste, en el estrecho (bajo su lanzador chocaba con el otro y el motor lo descartaba: juez 19-10)
       // Plano 6 · rutas marítimas.
       {tipo: 'capa', capa: 'rutas-maritimas', filtro: {categorias: ['principal', 'media'], caja: [112, 14, 132, 32]}, estilo: {flechas: true}, revela: 2, desde: 29.0},
       {tipo: 'trafico', puntos: [[121.7, 26.9], [120.9, 25.6], [120.0, 24.4], [119.4, 23.4], [118.6, 22.4]], vuelta: 22, anchoKm: 16, modelo: 'portacontenedores', barcos: 8,

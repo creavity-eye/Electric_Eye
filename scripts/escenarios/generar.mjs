@@ -374,7 +374,10 @@ for (const esc of ESCENARIOS) {
     if (vertical) {
       const sin = (x) => String(x ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
       const fichas = p.elementos.filter((x) => x.tipo === 'pin' && x.estilo === 'ficha' && x.nombre);
+      // `v: {junto: false}` en el guion: se queda donde se puso (bajo la ficha chocaba con otra pieza y se descartaba).
+      const sueltos = new Set(esc.elementos.filter((x) => x.tipo === 'texto' && x.v?.junto === false).map((x) => x.v?.texto ?? x.texto));
       for (const r of p.elementos.filter((x) => x.tipo === 'texto' && Array.isArray(x.en) && String(x.texto ?? '').length >= 3)) {
+        if (sueltos.has(r.texto)) continue;
         const f = fichas.find((x) => sin(x.nombre).includes(sin(r.texto)) && Math.abs((x.desde ?? 0) - (r.desde ?? 0)) <= 1.5);
         if (!f) continue;
         const vista = vistaAprox(p.camara, r.desde + 0.5);
