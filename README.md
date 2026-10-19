@@ -743,17 +743,13 @@ la receta de la plantilla (planos, piezas 3D del país y estilo), así que sale 
 | Frente en la región R | «frente en Ucrania» | Frente con datos reales (Ucrania) o territorio con trama, fichas a ambos lados |
 | Ciudad C de noche / en 3D | «Tokio en 3D de noche», «plano de París» | Ciudad del catálogo con calles y edificios de OpenStreetMap |
 | Lanzamiento de Starship | «lanzamiento de Starship con reingreso» | Misión completa: despegue, Max-Q, separación, regreso, reingreso y amerizaje |
-| Reel narrativo de 90 s | «reel de 90 s sobre Taiwán» | `plantilla_reel`: gancho, contexto, desarrollo, giro, consecuencia y cierre (27 planos) |
-| Explicador de 30 s | «Ormuz en 30 segundos», «por qué importa X» | Una idea, un mapa y una cifra con fuente: `plantilla_reel` de 30 s (9 planos de 2,5–4 s) |
-| Línea de tiempo histórica | «Europa de 1914 a 1994» | Épocas encadenadas con `epoca` (fronteras, año en la esquina) y un hito por época |
-| Perfil de país en 60 s | «Chile en 60 segundos» | Ubicación, vecinos, relieve, ciudades, cifra clave y dato curioso con fuente |
-| Elecciones / mapa político | «elecciones europeas de 2024» | Cada país o región del color del ganador, % con fuente, reparto en barras y ganador |
-| Catástrofe natural | «terremoto de Turquía y Siria» | Epicentro y réplicas (USGS), zona afectada y cifras oficiales |
 
 Cada plantilla sale en el desplegable dos veces, **· 16:9** y **· 9:16**, con su pedido de ejemplo por formato. En el JSON
 lleva además `campos` (lo que rellena el usuario), `gancho` (qué pasa en los primeros 3 s: zoom_in con el título en
 0,2 s) y `formatos` (encuadre y textos de cada formato: en 9:16 se monta en 16:9 y se pasa con `cambiar_formato`, que
-reencuadra por foco y respeta la zona segura). `plantilla_reel` acepta ahora de 30 a 120 s.
+reencuadra por foco y respeta la zona segura). `plantilla_reel` acepta ahora de 30 a 120 s. Seis plantillas nuevas (90 s,
+explicador de 30 s, línea de tiempo, perfil de país, elecciones, catástrofe) esperan en `scripts/plantillas/pendientes.json`
+hasta que su prueba dé nota ≥ 9 sin fallos en los dos formatos; entonces pasan al desplegable.
 
 Las recetas viven en `public/plantillas-chat.json`; añade una entrada y aparece sola en el desplegable y en las
 instrucciones del chat. Prueba de punta a punta: `node scripts/qa-catalogo/prueba-plantillas.mjs` (5 pedidos con el

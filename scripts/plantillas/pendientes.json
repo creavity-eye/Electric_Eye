@@ -1,0 +1,177 @@
+[
+  {
+    "id": "reel-90",
+    "titulo": "Reel narrativo de 90 s",
+    "reconoce": [
+      "reel de 90 s sobre T",
+      "reel narrativo de T",
+      "plantilla de reel",
+      "vídeo de 60–90 s sobre T"
+    ],
+    "campos": [
+      "Tema T",
+      "Pregunta del gancho",
+      "Cifras con su fuente",
+      "Frase de cierre y llamada"
+    ],
+    "gancho": "Gancho (0–3 s): plano zoom_in sobre lo más espectacular con el título (≤ 8 palabras) en t = 0,2 s y el protagonista ya resaltado; nada de mapa vacío. En el reel: la pregunta o la cifra que asombra.",
+    "ejemplo": "Reel narrativo de 90 s sobre Taiwán con la plantilla de reel (plantilla_reel) en 16:9: gancho con la pregunta, contexto, desarrollo, giro, consecuencia y cierre; solo cifras con fuente. Revísalo.",
+    "ejemplo_vertical": "Reel narrativo de 90 s en vertical 9:16 sobre Taiwán con la plantilla de reel (plantilla_reel): gancho con la pregunta, contexto, desarrollo, giro, consecuencia y cierre; solo cifras con fuente. Revísalo.",
+    "receta": [
+      "Herramienta plantilla_reel({pasos, duracion: 90, aplicar: true}) con un paso por plano (27): gancho 0–3, contexto 3–18, desarrollo 18–58, giro 58–72, consecuencia 72–82, cierre 82–90; cada paso con lugar/centro y zoom, y un texto o una pieza que entre con su corte.",
+      "Países, rutas y piezas antes (o desde un escenario de la galería con abrir_proyecto + nombre, quitando sus textos); la plantilla les da vida solo en los pasos que los nombran (locucion, trata).",
+      "Cada cartela o aviso con su fuente; título ≤ 8 palabras, cierre ≤ 8 y llamada ≤ 6."
+    ],
+    "formatos": {
+      "16:9": "16:9: planos de 4–5 s con más aire lateral; rótulos junto a lo que nombran; leyenda abajo a la izquierda; título arriba.",
+      "9:16": "9:16: se monta en 16:9 y se pasa con cambiar_formato 9:16 (reencuadre por foco, sujeto en y 760, inclinación 50–55°, planos de 2,5–4 s); nada de texto en la columna de botones (x ≥ 780 desde y 840) ni bajo y 1500; rótulos de ≤ 3 palabras; un texto de pantalla a la vez."
+    }
+  },
+  {
+    "id": "explicador",
+    "titulo": "Explicador de 30 s",
+    "reconoce": [
+      "explica en 30 s X",
+      "X en 30 segundos",
+      "por qué importa X",
+      "explicador de X"
+    ],
+    "campos": [
+      "Idea (una frase)",
+      "Lugar del mapa",
+      "Cifra con fuente",
+      "Frase de cierre"
+    ],
+    "gancho": "Gancho (0–3 s): zoom_in sobre el lugar con la idea como título de ≤ 6 palabras en 0,2 s, sin subtítulo (caben 9 palabras en 3 s).",
+    "ejemplo": "Explicador de 30 s en 16:9: por qué importa el estrecho de Ormuz. Una idea, un mapa y una cifra con fuente (≈ 20 % del petróleo mundial, EIA). Título: UN ESTRECHO QUE MUEVE EL MUNDO. Revísalo.",
+    "ejemplo_vertical": "Explicador de 30 s en vertical 9:16: por qué importa el estrecho de Ormuz. Una idea, un mapa y una cifra con fuente (≈ 20 % del petróleo mundial, EIA). Título: UN ESTRECHO QUE MUEVE EL MUNDO. Revísalo.",
+    "receta": [
+      "UNA idea, UN mapa, UNA cifra: plantilla_reel({duracion: 30, aplicar: true}) → 9 planos de 2,5–4 s (gancho 3 s, contexto 4, desarrollo 3 planos, giro, consecuencia, cierre 6 s con frase y llamada).",
+      "Desarrollo en tres pasos (uno por plano): la medida (medir), lo que se mueve (tráfico, ruta o pieza) y la cifra como cartela con fuente.",
+      "Giro: un aviso con fuente y algo que entre EN el mapa en ese plano (ruta, zona o pieza); nada de planos solo con un título.",
+      "Países con bando y leyenda; cada uno vive solo en los pasos que lo nombran (locucion/trata)."
+    ],
+    "formatos": {
+      "16:9": "16:9: planos de 4–5 s con más aire lateral; rótulos junto a lo que nombran; leyenda abajo a la izquierda; título arriba.",
+      "9:16": "9:16: se monta en 16:9 y se pasa con cambiar_formato 9:16 (reencuadre por foco, sujeto en y 760, inclinación 50–55°, planos de 2,5–4 s); nada de texto en la columna de botones (x ≥ 780 desde y 840) ni bajo y 1500; rótulos de ≤ 3 palabras; un texto de pantalla a la vez."
+    }
+  },
+  {
+    "id": "linea-tiempo",
+    "titulo": "Línea de tiempo histórica",
+    "reconoce": [
+      "línea de tiempo de R",
+      "historia de las fronteras de R",
+      "de AAAA a AAAA en R",
+      "cómo cambió el mapa de R"
+    ],
+    "campos": [
+      "Región R",
+      "Años (1914, 1920, 1938, 1945, 1956, 1960, 1994)",
+      "Hito de cada época",
+      "Pregunta de cierre"
+    ],
+    "gancho": "Gancho (0–4 s): zoom_in sobre la región con la primera época ya pintada, el año en la esquina y el título en 0,2 s.",
+    "ejemplo": "Línea de tiempo de 40 s en 16:9: Europa de 1914 a 1994, con las fronteras de cada época, su año y un hito por época. Título: UN SIGLO DE FRONTERAS. Revísalo.",
+    "ejemplo_vertical": "Línea de tiempo de 40 s en vertical 9:16: Europa de 1914 a 1994, con las fronteras de cada época, su año y un hito por época. Título: UN SIGLO DE FRONTERAS. Revísalo.",
+    "receta": [
+      "Una llamada a epoca({anio, desde, hasta, paises con color y bando}) por época, encadenadas (fundido 1,5 s): el año sale solo en la esquina; archivo 0,5 en la primera.",
+      "Dos planos de 4 s por época (plano_general/cenital y plano_medio/detalle) y un zoom_out en la penúltima; el último vuelve al encuadre del gancho.",
+      "Por época: un subtítulo con el hecho (≤ 5 palabras + la fecha) en el primer plano y un rótulo en su lugar en el segundo; fechas de manual, nada inventado.",
+      "Cierre con una pregunta (lectura cta)."
+    ],
+    "formatos": {
+      "16:9": "16:9: planos de 4–5 s con más aire lateral; rótulos junto a lo que nombran; leyenda abajo a la izquierda; título arriba.",
+      "9:16": "9:16: se monta en 16:9 y se pasa con cambiar_formato 9:16 (reencuadre por foco, sujeto en y 760, inclinación 50–55°, planos de 2,5–4 s); nada de texto en la columna de botones (x ≥ 780 desde y 840) ni bajo y 1500; rótulos de ≤ 3 palabras; un texto de pantalla a la vez."
+    }
+  },
+  {
+    "id": "perfil-pais",
+    "titulo": "Perfil de país en 60 s",
+    "reconoce": [
+      "perfil de P",
+      "P en 60 segundos",
+      "conoce P",
+      "ficha de P"
+    ],
+    "campos": [
+      "País P",
+      "Vecinos",
+      "Relieve (pico, río, desierto)",
+      "Ciudades",
+      "Cifra clave con fuente",
+      "Dato curioso con fuente"
+    ],
+    "gancho": "Gancho (0–3 s): zoom_in sobre el país resaltado con un título que asombre (la medida con medir: «Un país de 4 300 km»).",
+    "ejemplo": "Perfil de Chile en 60 s en 16:9: ubicación, vecinos, relieve, ciudades, una cifra clave (población, INE Censo 2024) y un dato curioso con fuente. Revísalo.",
+    "ejemplo_vertical": "Perfil de Chile en 60 s en vertical 9:16: ubicación, vecinos, relieve, ciudades, una cifra clave (población, INE Censo 2024) y un dato curioso con fuente. Revísalo.",
+    "receta": [
+      "El país con bando y fijo: true (protagonista de toda la pieza), los vecinos en neutro con bando «Vecinos», leyenda y situacion.",
+      "plantilla_reel({duracion: 60, aplicar: true}): contexto (ubicación y vecinos), desarrollo (relieve, capital con la cifra como cartela, dos ciudades), giro (el dato curioso como aviso con fuente), consecuencia y cierre.",
+      "Cifras: la medida con medir y la población de la oficina estadística del país con su año; nada sin fuente."
+    ],
+    "formatos": {
+      "16:9": "16:9: planos de 4–5 s con más aire lateral; rótulos junto a lo que nombran; leyenda abajo a la izquierda; título arriba.",
+      "9:16": "9:16: se monta en 16:9 y se pasa con cambiar_formato 9:16 (reencuadre por foco, sujeto en y 760, inclinación 50–55°, planos de 2,5–4 s); nada de texto en la columna de botones (x ≥ 780 desde y 840) ni bajo y 1500; rótulos de ≤ 3 palabras; un texto de pantalla a la vez."
+    }
+  },
+  {
+    "id": "elecciones",
+    "titulo": "Elecciones / mapa político",
+    "reconoce": [
+      "elecciones en R",
+      "resultados electorales de R",
+      "quién ganó en R",
+      "mapa político de R"
+    ],
+    "campos": [
+      "Elección y fecha",
+      "Regiones o países",
+      "Ganador por región con %",
+      "Partidos y colores",
+      "Fuente oficial"
+    ],
+    "gancho": "Gancho (0–3,5 s): zoom_in con todo el mapa ya coloreado y la pregunta «quién ganó dónde» como título en 0,2 s.",
+    "ejemplo": "Mapa de las elecciones europeas de 2024 en 30 s, 16:9: cada país del color del grupo de su partido ganador, el % de los grandes países y el reparto de escaños con fuente (Parlamento Europeo). Revísalo.",
+    "ejemplo_vertical": "Mapa de las elecciones europeas de 2024 en 30 s, vertical 9:16: cada país del color del grupo de su partido ganador, el % de los grandes países y el reparto de escaños con fuente (Parlamento Europeo). Revísalo.",
+    "receta": [
+      "Cada país o región resaltado con el color de su partido y bando = el partido: la leyenda explica los colores (solo los que se ven).",
+      "Planos de 4 s por grupo de regiones vecinas (plano_medio/cenital/detalle), dos rótulos «Región · Partido %» por plano, entrando con el corte.",
+      "Reparto total con un grafico de barras con fuente; cierre con el ganador y la fuente oficial (lectura cta).",
+      "Solo resultados oficiales publicados; las regiones subnacionales sin polígono no se inventan (pin con rótulo)."
+    ],
+    "formatos": {
+      "16:9": "16:9: planos de 4–5 s con más aire lateral; rótulos junto a lo que nombran; leyenda abajo a la izquierda; título arriba.",
+      "9:16": "9:16: se monta en 16:9 y se pasa con cambiar_formato 9:16 (reencuadre por foco, sujeto en y 760, inclinación 50–55°, planos de 2,5–4 s); nada de texto en la columna de botones (x ≥ 780 desde y 840) ni bajo y 1500; rótulos de ≤ 3 palabras; un texto de pantalla a la vez."
+    }
+  },
+  {
+    "id": "catastrofe",
+    "titulo": "Catástrofe natural",
+    "reconoce": [
+      "terremoto en R",
+      "huracán X",
+      "inundación en R",
+      "catástrofe en R"
+    ],
+    "campos": [
+      "Tipo (terremoto, huracán, inundación)",
+      "Fecha y hora",
+      "Epicentro o trayectoria [lon, lat]",
+      "Radio o zona afectada",
+      "Cifras oficiales con fuente"
+    ],
+    "gancho": "Gancho (0–3,5 s): zoom_in sobre el epicentro con la diana ya latiendo y la hora como título («04:17: la tierra se abre»).",
+    "ejemplo": "Terremoto de Turquía y Siria (6-2-2023) en 30 s, 16:9: epicentro y réplica del USGS, zona afectada, provincias en zona de desastre y víctimas oficiales (AFAD). Revísalo.",
+    "ejemplo_vertical": "Terremoto de Turquía y Siria (6-2-2023) en 30 s, vertical 9:16: epicentro y réplica del USGS, zona afectada, provincias en zona de desastre y víctimas oficiales (AFAD). Revísalo.",
+    "receta": [
+      "Terremoto: zona estilo objetivo en el epicentro del USGS (y en cada réplica fuerte, cuando ocurre) y zona area discontinua con el radio afectado; huracán: ruta con la trayectoria del NHC por fechas; inundación: zona area sobre la cuenca.",
+      "Magnitud, víctimas y daños como cifra (tipo cifra) con la fuente oficial en la etiqueta (USGS, AFAD, NHC, protección civil); nada sin fuente.",
+      "Planos: zoom_in (gancho), plano_general (ciudades), detalle (epicentro y magnitud), plano_medio (réplica), cenital (zona afectada), zoom_out (víctimas) y cierre."
+    ],
+    "formatos": {
+      "16:9": "16:9: planos de 4–5 s con más aire lateral; rótulos junto a lo que nombran; leyenda abajo a la izquierda; título arriba.",
+      "9:16": "9:16: se monta en 16:9 y se pasa con cambiar_formato 9:16 (reencuadre por foco, sujeto en y 760, inclinación 50–55°, planos de 2,5–4 s); nada de texto en la columna de botones (x ≥ 780 desde y 840) ni bajo y 1500; rótulos de ≤ 3 palabras; un texto de pantalla a la vez."
+    }
+  }
+]
