@@ -1,5 +1,7 @@
 # Electric Eye · instrucciones para Claude
 
+- **Antes de cualquier cambio de reels, mapas o chat: leer y cumplir `docs/APRENDIZAJES.md`** (errores reales convertidos en reglas generales).
+
 - Cola de trabajo pendiente: `docs/noche/cola.md` (fuente de verdad). Encargos completos en `docs/noche/tareas/`.
 - **Modo nocturno / modo D / «trabaja toda la noche»**: seguir `.claude/skills/modo-nocturno/SKILL.md` al pie de la letra
   (despertador horario, reanudación automática tras agotarse créditos o reiniciarse la sesión, puerta de calidad, informe).

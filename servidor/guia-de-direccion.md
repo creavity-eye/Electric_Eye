@@ -517,3 +517,6 @@ Campos comunes: `desde` (s), `hasta` (s o null = hasta el final), `fundido` (s).
 - Líderes: quién manda se comprueba (`hoja_lideres`) y se confirma con el usuario; nunca de memoria. Los retratos con
   su licencia y su crédito; si el retrato no vale, la ficha no se pone.
 - Natural Earth dibuja una versión de las fronteras en disputa: si la frontera es el tema, avísalo en pantalla.
+
+## Reglas aprendidas (obligatorias)
+Cumple docs/APRENDIZAJES.md: nada fijo sin motivo; leyenda solo de lo visible; cada texto con su tiempo de lectura; cifras solo con fuente.
