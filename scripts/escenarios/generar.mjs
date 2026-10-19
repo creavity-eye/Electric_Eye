@@ -439,6 +439,33 @@ for (const esc of ESCENARIOS) {
         elementos: p.elementos, estilo: p.estilo, opciones: p.opciones});
       p.camara = a.camara.map((k, i) => ({...k, id: `k${i}`}));
       m.notas.push(...a.notas);
+      // Rótulos y cortes: el pintor recorta la vida de un elemento al corte si acaba menos de 1 s después de él, y retrasa
+      // su entrada al corte si entra menos de 1 s antes (src/geo.ts, vidaEnPlanos). Con los cortes del reel eso dejaba
+      // rótulos con menos tiempo del que tardan en leerse (juez de calidad, 19-10: HIMARS en Frente de Ucrania 9:16 se veía
+      // ~1 s de sus 2,1). Si el recorte lo deja corto, el rótulo se alarga hasta el corte siguiente (sale con él).
+      const cortesR = planosDe(p.camara).slice(1).map((pl) => pl[0].t);
+      const vidaR = (e) => {
+        let {desde, hasta} = e;
+        const f = Math.max(0.0001, e.fundido ?? 0.4);
+        for (const c of cortesR) {
+          if (hasta != null && desde < c - f && hasta + f > c && hasta - c <= 1) hasta = c - f;
+          if (desde < c && c - desde <= 1 && (hasta == null || hasta > c + 1)) desde = c;
+        }
+        return [desde, hasta];
+      };
+      for (const e of p.elementos.filter((x) => x.tipo === 'texto' && x.hasta != null)) {
+        const lr = textoDeLectura(e, {duracion});
+        if (!lr) continue;
+        const necesita = duracionPropuesta(lr.tipo, lr.texto);
+        for (let i = 0; i < 3; i++) {
+          const [d0, h0] = vidaR(e);
+          if (h0 - d0 >= necesita - 1e-6) break;
+          const f = e.fundido ?? 0.4;
+          const sig = cortesR.find((c) => c > h0 + f + 0.05 && c - d0 >= necesita);
+          if (sig == null || sig - f - e.desde > necesita + 2.5) break;
+          e.hasta = +(sig - f).toFixed(2);
+        }
+      }
       const reel = avisosReel(p, {lugarPais: (iso) => PUNTO_PAIS.get(iso)});
       avisosCam.splice(0, avisosCam.length, ...avisosCamara(p.camara, {...ctx, exentos: m.exentos}), ...reel);
     }

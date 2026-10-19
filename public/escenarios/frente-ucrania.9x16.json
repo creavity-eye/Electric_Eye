@@ -544,7 +544,7 @@
   {
    "id": "e011w",
    "desde": 7.2,
-   "hasta": 9.4,
+   "hasta": 11.1,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Leopard 2",
@@ -673,7 +673,7 @@
   {
    "id": "e0122",
    "desde": 12.8,
-   "hasta": 14.9,
+   "hasta": 16.6,
    "oculto": false,
    "tipo": "texto",
    "nombre": "HIMARS",
