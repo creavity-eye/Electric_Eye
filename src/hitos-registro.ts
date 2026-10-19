@@ -71,7 +71,8 @@ export const HITOS: Record<string, Hito> = {
   'willis-tower': {nombre: 'Willis Tower', ciudad: 'Chicago', en: [-87.635918, 41.878876], rumbo: 0, radio: 50, alto: 527,
     nota: '442 m a la azotea, 527 m con antenas'},
   'cn-tower': {nombre: 'CN Tower', ciudad: 'Toronto', en: [-79.387054, 43.642567], rumbo: 0, radio: 35, alto: 553.3},
-  'space-needle': {nombre: 'Space Needle', ciudad: 'Seattle', en: [-122.3493, 47.6205], rumbo: 0, radio: 25, alto: 184},
+  'space-needle': {nombre: 'Space Needle', ciudad: 'Seattle', en: [-122.3493, 47.6205], rumbo: 0, radio: 25, alto: 184,
+    nota: 'planta de revolución (simétrica): el rumbo no cambia nada, se deja 0 a propósito'},
   'transamerica': {nombre: 'Transamerica Pyramid', ciudad: 'San Francisco', en: [-122.402778, 37.7952], rumbo: 0, radio: 30, alto: 260},
   'golden-gate': {nombre: 'Golden Gate', ciudad: 'San Francisco', en: [-122.478255, 37.819929], rumbo: 258, radio: 40, alto: 227,
     nota: 'centro del vano; eje ≈348° (+x del modelo, incierto ±3°); el tablero de OSM es una línea y no se oculta'},
@@ -103,7 +104,7 @@ export const HITOS: Record<string, Hito> = {
     nota: 'basílica (220 m) y plaza con la columnata (−y del modelo, al este); centro de la caja ajustado entre la cúpula ' +
       '[12,453389, 41,902167] y el obelisco [12,457222, 41,902222], ±15 m'},
   'torre-pisa': {nombre: 'Torre de Pisa', ciudad: 'Pisa', en: [10.396597, 43.722952], rumbo: 0, radio: 25, alto: 56.7,
-    nota: 'inclinada hacia el sur (−y del modelo)'},
+    nota: 'inclinada hacia el sur (−y del modelo); planta de revolución (simétrica): el rumbo no cambia nada, se deja 0 a propósito'},
   'acropolis-partenon': {nombre: 'Acrópolis y Partenón', ciudad: 'Atenas', en: [23.726144, 37.971685], rumbo: 0, radio: 170,
     alto: 88.7, incluyeTerreno: 70, nota: 'centro de la caja del modelo, anclado en el Partenón [23,726641, 37,971532]; el modelo ' +
       'incluye la roca (70 m sobre la ciudad; con el terreno 3D se hunde esos 70 m: incluyeTerreno); eje del Partenón ≈ este–oeste (+x), incierto ±5°'},
@@ -114,7 +115,8 @@ export const HITOS: Record<string, Hito> = {
   'puerta-alcala': {nombre: 'Puerta de Alcalá', ciudad: 'Madrid', en: [-3.68871, 40.41999], rumbo: 90, radio: 25, alto: 19.5},
   'puerta-brandeburgo': {nombre: 'Puerta de Brandeburgo', ciudad: 'Berlín', en: [13.377704, 52.516275], rumbo: 90, radio: 40, alto: 26},
   'reichstag': {nombre: 'Reichstag', ciudad: 'Berlín', en: [13.376198, 52.518623], rumbo: 270, radio: 80, alto: 47},
-  'torre-tv-berlin': {nombre: 'Torre de Televisión', ciudad: 'Berlín', en: [13.409419, 52.520817], rumbo: 0, radio: 30, alto: 368},
+  'torre-tv-berlin': {nombre: 'Torre de Televisión', ciudad: 'Berlín', en: [13.409419, 52.520817], rumbo: 0, radio: 30, alto: 368,
+    nota: 'planta de revolución (simétrica): el rumbo no cambia nada, se deja 0 a propósito'},
   'atomium': {nombre: 'Atomium', ciudad: 'Bruselas', en: [4.341552, 50.894941], rumbo: 0, radio: 40, alto: 102},
   'san-basilio': {nombre: 'Plaza Roja: Kremlin y San Basilio', ciudad: 'Moscú', en: [37.621816, 55.752559], rumbo: 65, radio: 100,
     alto: 81, nota: 'pieza de conjunto anclada en la torre Spásskaya [37,62145, 55,75249]: la plaza corre a +x (≈155°) y el ' +
@@ -150,13 +152,14 @@ export const HITOS: Record<string, Hito> = {
   'swfc': {nombre: 'Shanghai World Financial Center', ciudad: 'Shanghái', en: [121.5025, 31.2347], rumbo: 0, radio: 40, alto: 492,
     nota: 'posición ±40 m'},
   'jin-mao': {nombre: 'Jin Mao', ciudad: 'Shanghái', en: [121.5013, 31.2376], rumbo: 0, radio: 40, alto: 421, nota: 'posición ±40 m'},
-  'perla-oriente': {nombre: 'Torre Perla Oriental', ciudad: 'Shanghái', en: [121.499718, 31.239703], rumbo: 0, radio: 60, alto: 468},
+  'perla-oriente': {nombre: 'Torre Perla Oriental', ciudad: 'Shanghái', en: [121.499718, 31.239703], rumbo: 0, radio: 60, alto: 468,
+    nota: 'planta de revolución (simétrica): el rumbo no cambia nada, se deja 0 a propósito'},
   'tiananmen': {nombre: 'Puerta de Tiananmén', ciudad: 'Pekín', en: [116.391248, 39.907333], rumbo: 180, radio: 70, alto: 34.7},
   'cctv': {nombre: 'Sede de la CCTV', ciudad: 'Pekín', en: [116.4628, 39.9152], rumbo: 0, radio: 90, alto: 234,
     nota: 'posición ±50 m; rumbo incierto'},
   'lotte-world-tower': {nombre: 'Lotte World Tower', ciudad: 'Seúl', en: [127.1025, 37.5125], rumbo: 0, radio: 45, alto: 555},
   'n-seoul-tower': {nombre: 'N Seoul Tower', ciudad: 'Seúl', en: [126.988205, 37.551169], rumbo: 0, radio: 20, alto: 236,
-    nota: 'sobre el monte Namsan (usa el terreno 3D)'},
+    nota: 'sobre el monte Namsan (usa el terreno 3D); planta de revolución (simétrica): el rumbo no cambia nada, se deja 0 a propósito'},
   'taipei-101': {nombre: 'Taipei 101', ciudad: 'Taipéi', en: [121.564427, 25.033671], rumbo: 1, radio: 45, alto: 508,
     nota: 'rumbo 1° del contorno de OSM en OpenFreeMap (scripts/monumentos-mas/rumbos.mjs: lados de OSM; planta casi cuadrada, ±90°)'},
   'petronas': {nombre: 'Torres Petronas', ciudad: 'Kuala Lumpur', en: [101.7116, 3.1579], rumbo: 0, radio: 70, alto: 452,
@@ -192,7 +195,7 @@ export const HITOS: Record<string, Hito> = {
     nota: 'posición la del catálogo de ciudades, ±150 m; rumbo incierto'},
   // ── Pekín ──
   'templo-cielo': {nombre: 'Templo del Cielo (Salón de las Oraciones)', ciudad: 'Pekín', en: [116.4066, 39.8822], rumbo: 0, radio: 55, alto: 38,
-    nota: 'posición la del catálogo de ciudades, ±60 m; Salón de las Oraciones por las Buenas Cosechas con las tres terrazas; rumbo incierto'},
+    nota: 'posición la del catálogo de ciudades, ±60 m; Salón de las Oraciones por las Buenas Cosechas con las tres terrazas; rumbo incierto; planta de revolución (simétrica): el rumbo no cambia nada, se deja 0 a propósito'},
   // ── Cantón ──
   'torre-canton': {nombre: 'Torre de Cantón', ciudad: 'Cantón', en: [113.319145, 23.109015], rumbo: 0, radio: 60, alto: 600,
     nota: 'posición de OSM (way 584204634, man_made=tower, WGS84) y del centro de sus partes en las teselas de OpenFreeMap, ±10 m (antes ' +
@@ -220,7 +223,7 @@ export const HITOS: Record<string, Hito> = {
     nota: 'posición la del catálogo de ciudades, ±60 m; el arco central mira al mar: eje de su contorno de OSM en OpenFreeMap a 142° (scripts/monumentos-mas/rumbos.mjs), el frente (−y) hacia el sureste, ±5°'},
   // ── Delhi ──
   'qutub-minar': {nombre: 'Qutb Minar', ciudad: 'Delhi', en: [77.1855, 28.5245], rumbo: 0, radio: 18, alto: 72.5,
-    nota: 'posición la del catálogo de ciudades, ±60 m; torre cilíndrica: el rumbo no importa'},
+    nota: 'posición la del catálogo de ciudades, ±60 m; torre cilíndrica: el rumbo no importa; planta de revolución (simétrica): el rumbo no cambia nada, se deja 0 a propósito'},
   // ── Bangalore ──
   'vidhana-soudha': {nombre: 'Vidhana Soudha', ciudad: 'Bangalore', en: [77.5907, 12.9791], rumbo: 0, radio: 120, alto: 46,
     nota: 'posición la del catálogo de ciudades, ±60 m; granito; rumbo incierto'},
@@ -249,7 +252,7 @@ export const HITOS: Record<string, Hito> = {
     nota: 'posición la del catálogo de ciudades, ±60 m; sala de oraciones al norte del patio; rumbo incierto'},
   // ── Doha ──
   'torre-doha': {nombre: 'Torre Doha', ciudad: 'Doha', en: [51.531, 25.322], rumbo: 0, radio: 40, alto: 238,
-    nota: 'posición la del catálogo de ciudades, ±400 m; torre cilíndrica: el rumbo no importa'},
+    nota: 'posición la del catálogo de ciudades, ±400 m; torre cilíndrica: el rumbo no importa; planta de revolución (simétrica): el rumbo no cambia nada, se deja 0 a propósito'},
   // ── Kuwait ──
   'torres-kuwait': {nombre: 'Torres de Kuwait', ciudad: 'Kuwait', en: [48.0026, 29.3895], rumbo: 0, radio: 100, alto: 187,
     nota: 'posición la del catálogo de ciudades, ±60 m; torres alineadas de oeste a este; rumbo incierto'},
@@ -285,7 +288,7 @@ export const HITOS: Record<string, Hito> = {
   'santa-sofia-kiev': {nombre: 'Catedral de Santa Sofía', ciudad: 'Kiev', en: [30.5144, 50.4529], rumbo: 0, radio: 70, alto: 76,
     nota: 'posición la del catálogo de ciudades, ±60 m; ábsides al este; rumbo incierto ±10°'},
   'madre-patria': {nombre: 'Monumento Madre Patria', ciudad: 'Kiev', en: [30.5631, 50.4265], rumbo: 0, radio: 40, alto: 102,
-    nota: 'posición la del catálogo de ciudades, ±60 m; estatua de frente al sur; rumbo incierto ±15°'},
+    nota: 'posición la del catálogo de ciudades, ±60 m; estatua de frente al sur; rumbo incierto ±15°; rumbo 0 a propósito: el contorno de OSM (54°, cada 90°) es la plataforma, no la estatua, y no hay fuente libre fiable del sentido de la mirada'},
   // ── Minsk ──
   'biblioteca-nacional-bielorrusia': {nombre: 'Biblioteca Nacional de Bielorrusia', ciudad: 'Minsk', en: [27.646, 53.931], rumbo: 0, radio: 70, alto: 88,
     nota: 'posición la del catálogo de ciudades, ±150 m; poliedro sobre zócalo; rumbo incierto; alto del modelo (88 m medidos; la ficha cita 72.6 m)'},
@@ -296,8 +299,8 @@ export const HITOS: Record<string, Hito> = {
   'puente-carlos': {nombre: 'Puente de Carlos', ciudad: 'Praga', en: [14.4114, 50.0865], rumbo: 0, radio: 60, alto: 52,
     nota: 'posición la del catálogo de ciudades, ±60 m; eje este-oeste con la torre de la Ciudad Vieja a la derecha (+x); rumbo ±5°'},
   // ── Viena ──
-  'noria-prater': {nombre: 'Noria del Prater (Riesenrad)', ciudad: 'Viena', en: [16.3958, 48.2166], rumbo: 0, radio: 40, alto: 64.75,
-    nota: 'posición la del catálogo de ciudades, ±60 m; plano de la rueda en x-z (eje norte-sur); rumbo incierto'},
+  'noria-prater': {nombre: 'Noria del Prater (Riesenrad)', ciudad: 'Viena', en: [16.3958, 48.2166], rumbo: 13, radio: 40, alto: 64.75,
+    nota: 'posición la del catálogo de ciudades, ±60 m; plano de la rueda en x-z (eje norte-sur); rumbo incierto; rumbo 13°: eje largo del contorno de OSM en OpenFreeMap a 103° (scripts/monumentos-mas/rumbos.mjs), el plano de la rueda casi este-oeste como dice esta nota, ±10°'},
   'catedral-san-esteban': {nombre: 'Catedral de San Esteban', ciudad: 'Viena', en: [16.373116, 48.2085], rumbo: 36, radio: 70, alto: 136.4,
     nota: 'posición la del catálogo de ciudades, ±60 m; centro de la caja del modelo a 1 m del punto del catálogo; nave al este y fachada al oeste: eje de su contorno de OSM en OpenFreeMap a 126° (scripts/monumentos-mas/rumbos.mjs), coro hacia el estesureste, ±5°'},
   // ── Budapest ──
@@ -311,7 +314,7 @@ export const HITOS: Record<string, Hito> = {
     nota: 'posición la del catálogo de ciudades, ±60 m; rumbo incierto'},
   // ── Dublín ──
   'spire-dublin': {nombre: 'The Spire', ciudad: 'Dublín', en: [-6.2603, 53.3498], rumbo: 0, radio: 8, alto: 120,
-    nota: 'posición contrastada con OSM/Wikidata (OSM way/96578181 (Q1134365)); aguja: el rumbo no importa'},
+    nota: 'posición contrastada con OSM/Wikidata (OSM way/96578181 (Q1134365)); aguja: el rumbo no importa; planta de revolución (simétrica): el rumbo no cambia nada, se deja 0 a propósito'},
   // ── Ámsterdam ──
   rijksmuseum: {nombre: 'Rijksmuseum', ciudad: 'Ámsterdam', en: [4.8852, 52.36], rumbo: 0, radio: 100, alto: 49,
     nota: 'posición la del catálogo de ciudades, ±60 m; fachada principal al sur (jardín); rumbo incierto'},
@@ -338,10 +341,10 @@ export const HITOS: Record<string, Hito> = {
   // ── Kinsasa ──
   'torre-limete': {nombre: 'Torre de Limete', ciudad: 'Kinsasa', en: [15.345467, -4.374384], rumbo: 0, radio: 30, alto: 210,
     nota: 'posición de OSM (way 57890331, man_made=tower, Place Échangeur), ±15 m (antes la del catálogo de ciudades, a ~1,7 km); ' +
-      'torre de fuste cilíndrico: el rumbo no importa'},
+      'torre de fuste cilíndrico: el rumbo no importa; planta de revolución (simétrica): el rumbo no cambia nada, se deja 0 a propósito'},
   // ── Johannesburgo ──
   'torre-hillbrow': {nombre: 'Torre Hillbrow', ciudad: 'Johannesburgo', en: [28.049, -26.1906], rumbo: 0, radio: 30, alto: 269,
-    nota: 'posición la del catálogo de ciudades, ±60 m; torre de fuste cilíndrico: el rumbo no importa'},
+    nota: 'posición la del catálogo de ciudades, ±60 m; torre de fuste cilíndrico: el rumbo no importa; planta de revolución (simétrica): el rumbo no cambia nada, se deja 0 a propósito'},
   // ── Ciudad del Cabo ──
   'castillo-buena-esperanza': {nombre: 'Castillo de Buena Esperanza', ciudad: 'Ciudad del Cabo', en: [18.4276, -33.9258], rumbo: 4, radio: 115, alto: 22,
     nota: 'posición la del catálogo de ciudades, ±60 m; puerta al norte; alto del modelo (torre de la campana); rumbo 4° del contorno de OSM en OpenFreeMap (scripts/monumentos-mas/rumbos.mjs: lados de OSM; planta casi cuadrada, ±90°)'},
@@ -394,7 +397,7 @@ export const HITOS: Record<string, Hito> = {
     nota: 'posición contrastada con OSM/Wikidata (OSM way/8100248 (Q632566)); planta en S; rumbo incierto ±10°'},
   // ── Brasilia ──
   'catedral-brasilia': {nombre: 'Catedral de Brasilia', ciudad: 'Brasilia', en: [-47.8756, -15.7983], rumbo: 0, radio: 60, alto: 40,
-    nota: 'posición la del catálogo de ciudades, ±60 m; planta circular: el rumbo no importa'},
+    nota: 'posición la del catálogo de ciudades, ±60 m; planta circular: el rumbo no importa; planta de revolución (simétrica): el rumbo no cambia nada, se deja 0 a propósito'},
   'congreso-nacional-brasil': {nombre: 'Congreso Nacional', ciudad: 'Brasilia', en: [-47.8641, -15.799721], rumbo: 0, radio: 150, alto: 100,
     nota: 'posición la del catálogo de ciudades, ±60 m; centro de la caja del modelo a 9 m del punto del catálogo; cúpulas al sur y torres al norte; rumbo incierto ±10°'},
   // ── Melbourne ──
@@ -402,7 +405,7 @@ export const HITOS: Record<string, Hito> = {
     nota: 'posición la del catálogo de ciudades, ±60 m; rumbo incierto'},
   // ── Auckland ──
   'sky-tower': {nombre: 'Sky Tower', ciudad: 'Auckland', en: [174.7622, -36.8484], rumbo: 0, radio: 40, alto: 328,
-    nota: 'posición la del catálogo de ciudades, ±60 m; fuste cilíndrico: el rumbo no importa'},
+    nota: 'posición la del catálogo de ciudades, ±60 m; fuste cilíndrico: el rumbo no importa; planta de revolución (simétrica): el rumbo no cambia nada, se deja 0 a propósito'},
   // ── Las que faltaban (src/monumentos-mas-faltan.ts): posiciones contrastadas con OSM (Nominatim, WGS84) ──
   'monumento-rizal': {nombre: 'Monumento a Rizal', ciudad: 'Manila', en: [120.977011, 14.581793], rumbo: 90, radio: 25, alto: 12.7,
     nota: 'posición contrastada con OSM (relation/18787903, Q7339077: el pilón en [120,977026, 14,581793]); el centro de la caja del modelo ' +
