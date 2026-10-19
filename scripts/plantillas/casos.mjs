@@ -348,8 +348,8 @@ export const CASOS = [
         {tipo: 'leyenda', desde: 0.5},
         {tipo: 'titulo', texto: 'Europa vota: quién ganó dónde', subtitulo: 'Elecciones europeas, junio de 2024', desde: 0.2, hasta: 3.4, lectura: 'titulo'},
         // Un rótulo a la vez, al lado del nombre del país (no encima) y lejos del siguiente.
-        {tipo: 'texto', texto: 'RN 31,4 %', en: [-1.6, 47.3], desde: 3.6, hasta: 5.5},
-        {tipo: 'texto', texto: 'CDU/CSU 30 %', en: [8.6, 53.4], desde: 5.6, hasta: 7.5},
+        {tipo: 'texto', texto: 'RN 31,4 %', en: [4.6, 44.6], desde: 3.6, hasta: 5.5},
+        {tipo: 'texto', texto: 'CDU/CSU 30 %', en: [13.6, 53.9], desde: 5.6, hasta: 7.5},
         {tipo: 'texto', texto: 'FdI 28,8 %', en: [15.6, 40.7], desde: 7.6, hasta: 11.5},
         {tipo: 'texto', texto: 'PP 34,2 %', en: [-4.6, 37.5], desde: 11.6, hasta: 15.5},
         {tipo: 'texto', texto: 'KO 37,1 %', en: [21.8, 53.7], desde: 15.6, hasta: 17.5},

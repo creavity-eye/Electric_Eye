@@ -1290,8 +1290,8 @@
   },
   {
    "id": "7c836b9e",
-   "desde": 3.2,
-   "hasta": 7.1,
+   "desde": 4.1,
+   "hasta": 8,
    "oculto": false,
    "cruza": true,
    "tipo": "cifra",
@@ -1659,8 +1659,8 @@
   },
   {
    "id": "34a371e4",
-   "desde": 68.7,
-   "hasta": 73.1,
+   "desde": 69.6,
+   "hasta": 74,
    "oculto": false,
    "cruza": true,
    "tipo": "cifra",

@@ -197,7 +197,10 @@ export const sinFallosNuevos = (revisar, p) => {
 // Dos títulos (título, subtítulo, aviso, cierre, llamada) en el mismo hueco del overlay, o dos cifras, a la vez se pintan
 // uno encima del otro y no se lee ninguno (caso real, 19-10: «El hielo se abre; Rusia vigila» y «Síguenos para el
 // próximo mapa» juntos en el cierre del reel del Ártico). El segundo entra cuando el primero ha salido.
-const huecoDe = (e) => (e.tipo === 'titulo' ? `titulo:${e.posicion ?? 'arriba'}` : e.tipo === 'cifra' ? `cifra:${e.posicion ?? ''}` : null);
+// En vertical (reel) la caja de cifra se pinta en la misma franja de arriba que el título (src/overlay.ts): comparten
+// hueco y tampoco pueden coincidir (caso real, 19-10: «Dos sismos en nueve horas» encima de «+ 50 000 muertos»).
+const huecoDe = (e, p) => (e.tipo === 'titulo' ? `titulo:${e.posicion ?? 'arriba'}`
+  : e.tipo === 'cifra' ? ((p?.alto ?? 0) > (p?.ancho ?? 0) ? 'titulo:arriba' : `cifra:${e.posicion ?? ''}`) : null);
 /** Lo que necesita en pantalla: su lectura mínima más sus dos fundidos. */
 const enPantallaMin = (e, p) => {
   const q = textoDeLectura(e, p);
@@ -207,12 +210,12 @@ const enPantallaMin = (e, p) => {
 /** Pares de textos de pantalla del mismo hueco que coinciden en el tiempo: [{a, b, desde, hasta, mensaje}]. */
 export const revisarSolapesPantalla = (p) => {
   const dur = p.duracion ?? 60;
-  const els = (p.elementos ?? []).filter((e) => !e.oculto && huecoDe(e) && textoDeLectura(e, p));
+  const els = (p.elementos ?? []).filter((e) => !e.oculto && huecoDe(e, p) && textoDeLectura(e, p));
   const out = [];
   for (let i = 0; i < els.length; i++) {
     for (let j = i + 1; j < els.length; j++) {
       const [a, b] = [els[i], els[j]];
-      if (huecoDe(a) !== huecoDe(b)) continue;
+      if (huecoDe(a, p) !== huecoDe(b, p)) continue;
       const d = Math.max(a.desde ?? 0, b.desde ?? 0), h = Math.min(a.hasta ?? dur, b.hasta ?? dur);
       if (h - d <= 0.05) continue;
       const ta = textoDeLectura(a, p).texto, tb = textoDeLectura(b, p).texto;
@@ -234,8 +237,8 @@ export const separarPantalla = (p) => {
   const cambios = [];
   const grupos = new Map();
   for (const e of elementos) {
-    if (e.oculto || !huecoDe(e) || !textoDeLectura(e, p)) continue;
-    const k = huecoDe(e);
+    if (e.oculto || !huecoDe(e, p) || !textoDeLectura(e, p)) continue;
+    const k = huecoDe(e, p);
     grupos.set(k, [...(grupos.get(k) ?? []), e]);
   }
   for (const lista of grupos.values()) {

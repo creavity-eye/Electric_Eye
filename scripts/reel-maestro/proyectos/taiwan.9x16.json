@@ -1351,8 +1351,8 @@
   },
   {
    "id": "e13f35dd",
-   "desde": 3.2,
-   "hasta": 7.1,
+   "desde": 4.1,
+   "hasta": 7.9,
    "oculto": false,
    "cruza": true,
    "tipo": "cifra",
@@ -1369,8 +1369,8 @@
   },
   {
    "id": "bda3f574",
-   "desde": 7.1,
-   "hasta": 11,
+   "desde": 7.9,
+   "hasta": 11.8,
    "oculto": false,
    "cruza": true,
    "tipo": "cifra",
@@ -1465,8 +1465,8 @@
   },
   {
    "id": "13cd4949",
-   "desde": 21.53,
-   "hasta": 23.33,
+   "desde": 22.4,
+   "hasta": 24.2,
    "oculto": false,
    "tipo": "titulo",
    "nombre": "Título",
@@ -1660,8 +1660,8 @@
   },
   {
    "id": "a4f3e617",
-   "desde": 61.7,
-   "hasta": 66.1,
+   "desde": 62.6,
+   "hasta": 67,
    "oculto": false,
    "cruza": true,
    "tipo": "cifra",

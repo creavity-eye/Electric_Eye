@@ -1586,8 +1586,8 @@
   },
   {
    "id": "7939bbc4",
-   "desde": 3.2,
-   "hasta": 7.1,
+   "desde": 4.1,
+   "hasta": 8,
    "oculto": false,
    "cruza": true,
    "tipo": "cifra",
@@ -1948,8 +1948,8 @@
   },
   {
    "id": "b93568a0",
-   "desde": 65.2,
-   "hasta": 69.6,
+   "desde": 66.1,
+   "hasta": 70.5,
    "oculto": false,
    "cruza": true,
    "tipo": "titulo",
