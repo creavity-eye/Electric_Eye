@@ -191,25 +191,25 @@ export const CASOS = [
         {tipo: 'pais', pais: 'Irán', color: 'adversario', bando: 'Irán', desde: 0},
         {tipo: 'pais', pais: 'Omán', color: 'aliado', bando: 'Omán', desde: 7},
         {tipo: 'leyenda', desde: 0.5},
-        {tipo: 'trafico', modelo: 'petrolero', puntos: [[50.8, 27.4], [53.4, 26.1], [55.8, 26.4], [56.45, 26.62], [56.95, 26.3], [57.3, 25.7], [58.8, 24.9]],
-          n: 10, desde: 0},
+        {tipo: 'trafico', modelo: 'petrolero', puntos: [[50.8, 27.4], [53.4, 26.1], [55.8, 26.4], [56.45, 26.62], [56.75, 26.25], [56.9, 25.6], [57.8, 24.9], [58.8, 24.5]],
+          n: 16, desde: 0},
       ]});
       await llamar('plantilla_reel', {duracion: 30, aplicar: true, pasos: {
         gancho: {lugar: 'Estrecho de Ormuz', zoom: 5.4, titulo: 'Un estrecho que mueve el mundo', trata: ['Irán', 'petroleros']},
-        contexto: {lugar: 'Golfo Pérsico', zoom: 5.2, rotulos: [{texto: 'Golfo Pérsico', en: [51.6, 27.0]}],
+        contexto: {lugar: 'Golfo Pérsico', zoom: 5.2, rotulos: [{texto: 'Golfo Pérsico', en: [51.0, 27.25]}],
           locucion: 'Todo el petróleo del Golfo sale por aquí, entre Irán y Omán.', trata: ['petroleros']},
         desarrollo: [
           {lugar: 'Estrecho de Ormuz', zoom: 7.2, rotulos: [{texto: `${km.texto} de anchura`, en: [56.9, 26.65]}],
             locucion: 'En su punto más estrecho, Irán y Omán casi se tocan.', trata: ['Irán', 'Omán']},
-          {lugar: 'Estrecho de Ormuz', zoom: 6.6, rotulos: [{texto: 'Petroleros', en: [55.4, 26.0]}], trata: ['petroleros']},
+          {centro: [56.45, 26.6], zoom: 6.8, rotulos: [{texto: 'Paso de petroleros', en: [56.2, 26.75]}], trata: ['petroleros']},
           {lugar: 'Estrecho de Ormuz', zoom: 6.4, cartela: {texto: '≈ 20 % del petróleo mundial', fuente: 'EIA, 2024'},
             locucion: 'Por él pasan cada día unos 20 millones de barriles.', trata: ['petroleros']},
         ],
         giro: {lugar: 'Fujairah', zoom: 6.0, aviso: {texto: 'Apenas hay rutas alternativas', fuente: 'EIA, 2024'},
           locucion: 'El oleoducto a Fujairah solo desvía una parte.'},
-        consecuencia: {lugar: 'Golfo de Omán', zoom: 5.6, rotulos: [{texto: 'Golfo de Omán', en: [58.3, 24.6]}],
+        consecuencia: {lugar: 'Golfo de Omán', zoom: 5.6, rotulos: [{texto: 'Golfo de Omán', en: [59.2, 24.2]}],
           locucion: 'Un cierre dispararía el precio del crudo.', trata: ['Irán', 'petroleros']},
-        cierre: {lugar: 'Estrecho de Ormuz', zoom: 5.4, cierre: 'El mundo depende de 39 km', cta: 'Sigue para más mapas'},
+        cierre: {lugar: 'Estrecho de Ormuz', zoom: 5.4, cierre: `El mundo pende de ${km.texto}`, cta: 'Sigue para más mapas'},
       }});
       // Lo que el giro enseña en el mapa: el oleoducto Habshan–Fujairah (EIA: ≈ 1,5 millones de barriles diarios).
       const giro = bloquesPara(30).find((b) => b.id === 'giro').desde;
@@ -218,6 +218,10 @@ export const CASOS = [
           desde: giro + 0.1, hasta: giro + 3.6},
         {tipo: 'zona', en: [56.45, 26.55], estilo: 'objetivo', radioKm: 30, color: 'adversario', bando: 'Irán', nombre: 'Estrecho de Ormuz',
           desde: giro + 3.75, hasta: giro + 6.3},
+        // El cierre vuelve al encuadre del gancho y cada corte estrena algo: la ruta de los petroleros y la marca del estrecho.
+        {tipo: 'ruta', puntos: [[52.0, 26.8], [56.45, 26.62], [58.8, 24.5]], color: 'neutro', nombre: 'Ruta de los petroleros', trazo: 2,
+          desde: 24.05, hasta: 30},
+        {tipo: 'pin', en: [56.45, 26.62], texto: 'ORMUZ', color: 'neutro', desde: 27.05, hasta: 30},
       ]});
     },
   },
