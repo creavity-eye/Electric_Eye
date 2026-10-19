@@ -829,10 +829,10 @@ export const ESCENARIOS = [
       {tipo: 'texto', en: [34.1, 45.55], texto: 'Crimea: rusa hasta 1954', tamano: 18, desde: 24.2, hasta: 28.6, v: {tamano: 12}},
       ...[[30.52, 50.44], [36.25, 50.0], [30.71, 46.49], [33.52, 44.6]].map((en, i) => ({tipo: 'zona', en, estilo: 'objetivo', radioKm: 30,
         desde: +(29.6 + i * 0.4).toFixed(2), hasta: 35})),
-      {tipo: 'texto', en: [30.52, 50.05], texto: 'Kiev', tamano: 16, desde: 29.8, hasta: 34.2, v: {tamano: 11}},
+      {tipo: 'texto', en: [30.52, 50.05], texto: 'Kiev', tamano: 16, desde: 29.8, hasta: 34.2, v: {tamano: 11, hasta: 32.4}},  // 9:16: hasta el corte (después, en el borde de la franja, no cabía)
       {tipo: 'texto', en: [36.25, 50.5], texto: 'Járkov', tamano: 16, desde: 30.2, hasta: 34.6, v: {tamano: 11}},
-      {tipo: 'texto', en: [30.7, 46.1], texto: 'Odesa', tamano: 16, desde: 30.6, hasta: 35, v: {tamano: 11}},
-      {tipo: 'texto', en: [33.6, 44.25], texto: 'Sebastopol', tamano: 16, desde: 31.0, hasta: 35, v: {tamano: 11}},
+      {tipo: 'texto', en: [30.7, 46.1], texto: 'Odesa', tamano: 16, desde: 30.6, hasta: 35, v: {tamano: 11, hasta: 32.6}},  // 9:16: uno tras otro con Sebastopol (no cabían los dos sobre la leyenda)
+      {tipo: 'texto', en: [33.6, 44.25], texto: 'Sebastopol', tamano: 16, desde: 31.0, hasta: 35, v: {tamano: 11, desde: 32.4}},
       {tipo: 'titulo', texto: '24 de octubre de 1945', subtitulo: 'Miembro fundador de la ONU', posicion: 'abajo', desde: 35.8, hasta: 41.2},
     ],
     vertical: ['Ucrania es horizontal: en 9:16 el plano 1 la corta por los dos lados; centrado en Kiev–Dnipró.',
@@ -891,13 +891,13 @@ export const ESCENARIOS = [
       {tipo: 'cifra', valor: 19.2, decimales: 1, prefijo: '≈ ', sufijo: ' %', etiqueta: 'del país ocupado, Crimea incluida (aprox.)', posicion: 'derecha', desde: 9.4, hasta: 13.6,
         crece: 1.0, v: {posicion: 'centro', etiqueta: 'ocupado, con Crimea (aprox.)'}},
       {tipo: 'texto', en: [35.5, 45.85], texto: 'Crimea · ocupada desde 2014', tamano: 18, desde: 8.6, hasta: 12, v: {tamano: 12, texto: 'Crimea · 2014', en: [36.1, 45.45]}},  // 16:9: más al noreste; en [34,65, 45,45] lo tapaba la leyenda
-      {tipo: 'texto', en: [38.6, 48.1], texto: 'Donetsk y Lugansk', tamano: 16, desde: 12.6, hasta: 17, v: {tamano: 11, texto: 'Donbás', en: [38.25, 49.2]}},
+      {tipo: 'texto', en: [38.6, 48.1], texto: 'Donetsk y Lugansk', tamano: 16, desde: 12.6, hasta: 17, v: {tamano: 11, texto: 'Donbás', en: [38.31, 48.36], hasta: 15.2}}  /* 9:16: bajo las hileras de fichas (encima no cabía); deja sitio a Kramatorsk */,
       {tipo: 'hilera', puntos: paralela(FRENTE_DONBAS, 7), n: 10, color: 'adversario', icono: 'soldado', bandera: 'RUS', desde: 12.4, hasta: 18},
       {tipo: 'hilera', puntos: paralela(FRENTE_DONBAS, -7), n: 10, color: 'occidente_aliado', icono: 'soldado', bandera: 'UKR', desde: 12.8, hasta: 18},
       {tipo: 'pin', en: [37.56, 48.72], texto: 'Kramatorsk', color: 'occidente_aliado', estilo: 'punto', desde: 13.6, hasta: 18, solo: 'h'},
       // 9:16: el rótulo bajo el punto quedaba detrás de la hilera ucraniana; va al noroeste, lejos del frente.
       {tipo: 'pin', nombre: 'Kramatorsk', en: [37.56, 48.72], texto: '', etiqueta: 'ninguna', color: 'occidente_aliado', estilo: 'punto', desde: 13.6, hasta: 18, solo: 'v'},
-      {tipo: 'texto', en: [37.05, 49.12], texto: 'Kramatorsk', tamano: 12, desde: 13.6, hasta: 18, solo: 'v'},
+      {tipo: 'texto', en: [37.05, 49.12], texto: 'Kramatorsk', tamano: 12, desde: 15.0, hasta: 18, solo: 'v'},  // tras «Donbás»: no cabían los dos con las hileras
       ...[[[36.6, 51.3], [36.25, 50.05]], [[37.4, 51.0], [36.5, 50.1]], [[35.6, 51.6], [34.85, 50.95]]].map((puntos, i) => ({tipo: 'ruta', puntos, color: 'adversario',
         discontinua: true, flecha: false, forma: 'arco', trazo: 2.4, movil: 'shahed', desde: +(18.4 + i * 0.35).toFixed(2), hasta: 24})),
       ...[[[35.2, 50.3], [36.6, 50.62]], [[34.9, 50.7], [36.19, 51.70]]].map((puntos, i) => ({tipo: 'ruta', puntos, color: 'occidente_aliado',
@@ -905,9 +905,9 @@ export const ESCENARIOS = [
       // El plano de los drones no tenía nada que leer.
       {tipo: 'texto', en: [35.1, 49.85], texto: 'Guerra de drones', tamano: 18, desde: 19.0, hasta: 23.4, v: {tamano: 12, en: [35.8, 49.75]}},
       {tipo: 'ficha', en: [34.59, 47.51], icono: 'nuclear', color: 'adversario', bandera: 'RUS', desde: 24.6, hasta: 30},
-      {tipo: 'texto', en: [34.0, 47.85], texto: 'Zaporiyia · ocupada', tamano: 18, desde: 25.0, hasta: 29.4, v: {tamano: 12, texto: 'Central nuclear (ocupada)', en: [33.7, 48.15]}},  // más al norte: pisaba la ficha
+      {tipo: 'texto', en: [34.0, 47.85], texto: 'Zaporiyia · ocupada', tamano: 18, desde: 25.0, hasta: 29.4, v: {tamano: 12, texto: 'Zaporiyia · ocupada', en: [33.7, 48.15]}},  // más al norte: pisaba la ficha
       {tipo: 'zona', en: [33.37, 46.78], estilo: 'objetivo', radioKm: 18, desde: 25.8, hasta: 30},
-      {tipo: 'texto', en: [33.1, 46.45], texto: 'Presa de Kajovka · 2023', tamano: 18, desde: 26.2, hasta: 30, v: {tamano: 12, texto: 'Kajovka · 2023', en: [34.25, 46.45]}},
+      {tipo: 'texto', en: [33.1, 46.45], texto: 'Presa de Kajovka · 2023', tamano: 18, desde: 26.2, hasta: 30, v: {tamano: 12, texto: 'Kajovka · 2023', en: [34.25, 47.17]}}  /* 9:16: sobre el embalse (junto a la presa no cabía) */,
       {tipo: 'trafico', puntos: [[30.85, 46.35], [30.75, 45.9], [30.2, 45.2], [29.7, 44.3], [29.0, 43.3], [28.9, 42.3], [29.1, 41.3]], vuelta: 26, anchoKm: 18,
         modelo: 'mixto', tamano: 0.6, desde: 30.4, hasta: 36, mar: true},
       {tipo: 'texto', en: [31.6, 44.0], texto: 'Mar Negro', tamano: 18, cursiva: true, desde: 31.0, hasta: 35.4, v: {tamano: 12, en: [33.6, 43.2]}},  // 9:16: en mar abierto, lejos de Novorosíisk

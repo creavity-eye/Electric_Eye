@@ -320,8 +320,8 @@
   {
    "t": 29,
    "centro": [
-    32.76429,
-    47.37423
+    32.77214,
+    47.41386
    ],
    "zoom": 3.8,
    "rumbo": 7.75,
@@ -333,12 +333,12 @@
    "id": "k20"
   },
   {
-   "t": 31.99,
+   "t": 32.19,
    "centro": [
-    32.76429,
-    47.37423
+    32.77214,
+    47.41386
    ],
-   "zoom": 3.979,
+   "zoom": 3.991,
    "rumbo": 7.75,
    "inclinacion": 55,
    "curva": "suave",
@@ -346,28 +346,27 @@
    "id": "k21"
   },
   {
-   "t": 32,
+   "t": 32.2,
    "centro": [
-    32.76429,
-    47.37423
+    33.60185,
+    44.24382
    ],
-   "zoom": 3.83,
+   "zoom": 3.292,
    "rumbo": -12.25,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
    "plano": "plano_general",
    "corte": true,
-   "ritmo": true,
    "id": "k22"
   },
   {
    "t": 34.99,
    "centro": [
-    32.76429,
-    47.37423
+    33.60185,
+    44.24382
    ],
-   "zoom": 4.009,
+   "zoom": 3.459,
    "rumbo": -12.25,
    "inclinacion": 55,
    "curva": "suave",
@@ -928,7 +927,7 @@
   {
    "id": "e00p3",
    "desde": 29.8,
-   "hasta": 34.2,
+   "hasta": 32.4,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Kiev",
@@ -966,7 +965,7 @@
   {
    "id": "e00p5",
    "desde": 30.6,
-   "hasta": 35,
+   "hasta": 32.6,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Odesa",
@@ -984,7 +983,7 @@
   },
   {
    "id": "e00p6",
-   "desde": 31,
+   "desde": 32.4,
    "hasta": 35,
    "oculto": false,
    "tipo": "texto",

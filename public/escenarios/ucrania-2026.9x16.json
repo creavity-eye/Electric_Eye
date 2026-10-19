@@ -151,8 +151,8 @@
   {
    "t": 12,
    "centro": [
-    37.62743,
-    48.81819
+    37.62569,
+    48.55237
    ],
    "zoom": 6.2,
    "rumbo": -20,
@@ -164,41 +164,40 @@
    "id": "k8"
   },
   {
-   "t": 14.99,
+   "t": 14.79,
    "centro": [
-    37.62743,
-    48.81819
+    37.62569,
+    48.55237
    ],
    "zoom": 6.2,
-   "rumbo": -14.02,
+   "rumbo": -14.42,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
    "id": "k9"
   },
   {
-   "t": 15,
+   "t": 14.8,
    "centro": [
-    37.62743,
-    48.81819
+    37.05013,
+    49.11988
    ],
-   "zoom": 6.2,
-   "rumbo": 6,
+   "zoom": 5.9,
+   "rumbo": 5.6,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
    "plano": "orbita",
    "corte": true,
-   "ritmo": true,
    "id": "k10"
   },
   {
    "t": 17.99,
    "centro": [
-    37.62743,
-    48.81819
+    37.05013,
+    49.11988
    ],
-   "zoom": 6.2,
+   "zoom": 5.9,
    "rumbo": 11.98,
    "inclinacion": 55,
    "curva": "suave",
@@ -265,8 +264,8 @@
   {
    "t": 24,
    "centro": [
-    33.82202,
-    47.18914
+    33.73811,
+    47.37247
    ],
    "zoom": 5.8,
    "rumbo": -17.25,
@@ -280,8 +279,8 @@
   {
    "t": 26.99,
    "centro": [
-    33.82202,
-    47.18914
+    33.73811,
+    47.37247
    ],
    "zoom": 5.979,
    "rumbo": -17.25,
@@ -293,8 +292,8 @@
   {
    "t": 27,
    "centro": [
-    33.82202,
-    47.18914
+    33.73811,
+    47.37247
    ],
    "zoom": 5.98,
    "rumbo": 2.75,
@@ -309,8 +308,8 @@
   {
    "t": 29.99,
    "centro": [
-    33.82202,
-    47.18914
+    33.73811,
+    47.37247
    ],
    "zoom": 6.159,
    "rumbo": 2.75,
@@ -613,13 +612,13 @@
   {
    "id": "e00qj",
    "desde": 12.6,
-   "hasta": 17,
+   "hasta": 15.2,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Donbás",
    "en": [
-    38.25,
-    49.2
+    38.31,
+    48.36
    ],
    "texto": "Donbás",
    "tamano": 11,
@@ -1108,7 +1107,7 @@
   },
   {
    "id": "e00qn",
-   "desde": 13.6,
+   "desde": 15,
    "hasta": 18,
    "oculto": false,
    "tipo": "texto",
@@ -1312,12 +1311,12 @@
    "hasta": 29.4,
    "oculto": false,
    "tipo": "texto",
-   "nombre": "Central nuclear (ocupada)",
+   "nombre": "Zaporiyia · ocupada",
    "en": [
     33.7,
     48.15
    ],
-   "texto": "Central nuclear (ocupada)",
+   "texto": "Zaporiyia · ocupada",
    "tamano": 12,
    "color": "#3E362F",
    "mayusculas": true,
@@ -1351,7 +1350,7 @@
    "nombre": "Kajovka · 2023",
    "en": [
     34.25,
-    46.45
+    47.17
    ],
    "texto": "Kajovka · 2023",
    "tamano": 12,

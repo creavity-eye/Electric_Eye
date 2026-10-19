@@ -343,7 +343,7 @@
      "12.4 s · hilera (adversario): soldado [RUS]",
      "12.8 s · hilera (occidente_aliado): soldado [UKR]",
      "13.6 s · pin (occidente_aliado): ",
-     "13.6 s · texto: Kramatorsk"
+     "15.0 s · texto: Kramatorsk"
     ]
    },
    {
@@ -403,7 +403,7 @@
     },
     "elementos": [
      "24.6 s · ficha (adversario): nuclear [RUS]",
-     "25.0 s · texto: Central nuclear (ocupada)",
+     "25.0 s · texto: Zaporiyia · ocupada",
      "25.8 s · zona: ",
      "26.2 s · texto: Kajovka · 2023"
     ]
@@ -475,7 +475,7 @@
    "orbita en 12 s: 6 s de plano; en el reel van de 2,5 a 4 s (§7.6). Pártelo o acórtalo.",
    "Reel: 7 plano(s) de más de 4,5 s partidos en planos de 2,5–4 s (§7.6), con un giro de ±20° en cada corte.",
    "Reel: 6 plano(s) con varios movimientos a la vez reducidos a uno (§7.5).",
-   "Reel: 1 plano(s) recentrados con el sujeto visto en vertical."
+   "Reel: 2 plano(s) recentrados con el sujeto visto en vertical."
   ],
   "avisos": []
  },

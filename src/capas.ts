@@ -1914,6 +1914,10 @@ export const zonaUtilRotulos = (W: number, H: number): Caja => {
 /** Cuerpo mínimo (px CSS del mapa) de un rótulo: en móvil, LETRA_MOVIL.rotulo sobre 1080 de ancho; en horizontal, 12. */
 export const cuerpoMinimoRotulo = (W: number, H: number) => (esFormatoMovil(W, H) ? (LETRA_MOVIL.rotulo / 1080) * W : 12);
 
+/** Rótulos del reel descartados en el último fotograma (px CSS del mapa), con lo que estorbaba: window.eeDescartesReel. */
+export const descartesReel: {texto: string; ancla: [number, number]; w: number; h: number; zona: Caja; uR: number; obstaculos: Caja[]}[] = [];
+(globalThis as unknown as {eeDescartesReel?: () => unknown}).eeDescartesReel = () => structuredClone(descartesReel);
+
 const encajarRotulos = (map: MapLibre, p: Proyecto, t: number, textos: GeoJSON.Feature[], pins: GeoJSON.Feature[], guias: GeoJSON.Feature[]) => {
   const cont = map.getContainer();
   const [W, H] = [cont.clientWidth, cont.clientHeight];
@@ -1925,6 +1929,7 @@ const encajarRotulos = (map: MapLibre, p: Proyecto, t: number, textos: GeoJSON.F
   const reel = esReel(W, H);
   const uR = W / 1080;
   rotulosFotograma.length = 0;
+  descartesReel.length = 0;
   let nTextos = 0;
   const minimo = cuerpoMinimoRotulo(W, H);
   const ts = map.getLayoutProperty('mm-textos', 'text-size') as unknown;
@@ -2076,6 +2081,9 @@ const encajarRotulos = (map: MapLibre, p: Proyecto, t: number, textos: GeoJSON.F
     }
     // Reel: si sigue pisando algo (o la banda de botones), fuera: nunca dos textos solapados.
     if (reel && ocupado(cajaDe(x, y, w, h))) {
+      // Para las herramientas de revisión (scripts/revisar-reel-camara.mjs): qué rótulo se ha descartado y qué lo impedía.
+      descartesReel.push({texto: String(q.texto), ancla: [ancla.x, ancla.y], w, h, zona, uR,
+        obstaculos: [...puestos.map((r) => cajaDe(r.x, r.y, r.w, r.h)), ...obstaculos.filter((o) => !propios.has(o))]});
       q.op = 0;
       continue;
     }
