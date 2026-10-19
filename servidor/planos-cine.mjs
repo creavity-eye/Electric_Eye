@@ -325,7 +325,7 @@ export const sujetoDePlano = (p, t0, t1, lugarPais = null, camara = p.camara) =>
         const s = v && proyectar(v, q, dy);
         return s && Math.abs(s.x) <= 0.5 * W * 1.15 && Math.abs(s.y) <= 0.5 * 540 * 1.15;
       });
-      if (visto) pts.push({en: [q[0], q[1]], id: e.id});
+      if (visto) pts.push({en: [q[0], q[1]], id: e.id, ...(e.tipo === 'texto' ? {texto: true} : {})});
     }
   }
   return pts;
@@ -560,7 +560,10 @@ export const adaptarCamaraReel = (fuente, camara, {ancho = 1080, alto = 1920, lu
       if (!c && !extra.length) return;
       const centrado = !c || (Math.abs(c.y - REEL.centroY) <= REEL.toleranciaY * 0.6 && Math.abs(c.x - REEL.centroX) <= REEL.toleranciaX * 0.6);
       const t0 = pl[0].t, t1 = pl[pl.length - 1].t;
-      const dentro = !pts.length || [t0, (t0 + t1) / 2, t1].every((t) => cabe(cajaPts(vistaEnPlano(pl, t), pts, dy), util));
+      const W0 = (540 * 1080) / 1920;
+      const pz = pts.filter((q) => !q.texto), tx = pts.filter((q) => q.texto);
+      const dentro = [t0, (t0 + t1) / 2, t1].every((t) => (!pz.length || cabe(cajaPts(vistaEnPlano(pl, t), pz, dy), util)) &&
+        (!tx.length || cabe(cajaPts(vistaEnPlano(pl, t), tx, dy), zonaTexto(util, W0))));
       if (centrado && dentro && !extra.length) return;
       if (pts.length) encajar(pl, pts, util, dy, extra);
       else abrirHasta(pl, extra, util, dy);
@@ -635,7 +638,7 @@ const asomanEnPlano = (pv, pl, t0, t1, util, dy) => {
  * que la caja entera quepa sin que el motor de rótulos tenga que moverla (src/capas.ts, encajarRotulos).
  */
 const zonaTexto = (util, W) => {
-  const m = (38 * W) / 1080;
+  const m = (45 * W) / 1080;
   return [util[0], util[1] + m, util[2], util[3] - m];
 };
 
@@ -682,11 +685,14 @@ const encajar = (tomas, pts, util, dy, extra = []) => {
       return {...q, zoom: q.zoom + dzz, centro: deMerc([x + mx1 - mx0, y + my1 - my0])};
     });
     const W = (540 * 1080) / 1920;
-    const piezas = extra.filter((q) => !q.texto), textos = extra.filter((q) => q.texto);
+    // Las piezas, en la franja; los textos, con sitio para su caja (zonaTexto): un rótulo pegado al borde de abajo no
+    // cabía entre su punto, la leyenda y la banda de botones y el motor lo descartaba (Sebastopol en Ucrania 1945).
+    const todos = [...pts, ...extra];
+    const piezas = todos.filter((q) => !q.texto), textos = todos.filter((q) => q.texto);
+    const zt = zonaTexto(util, W);
     return [t0, (t0 + t1) / 2, t1].every((t) => {
       const v = vistaEnPlano(ts, t);
-      return cabe(cajaPts(v, pts, dy), util) && (!piezas.length || cabe(cajaPts(v, piezas, dy), util)) &&
-        (!textos.length || cabe(cajaPts(v, textos, dy), zonaTexto(util, W)));
+      return (!piezas.length || cabe(cajaPts(v, piezas, dy), util)) && (!textos.length || cabe(cajaPts(v, textos, dy), zt));
     });
   };
   while (!prueba(dz, centro) && dz > -2.5) {
