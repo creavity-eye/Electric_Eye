@@ -1,0 +1,398 @@
+{
+ "version": 1,
+ "id": "20261019203822-nwwx",
+ "creado": "2026-10-19T20:38:22.800Z",
+ "nombre": "El asedio",
+ "ancho": 1920,
+ "alto": 1080,
+ "fps": 30,
+ "duracion": 15,
+ "estilo": "atlas",
+ "opciones": {
+  "relieve": true,
+  "terreno3d": false,
+  "exageracion": 1.4,
+  "globo": false,
+  "etiquetasPaises": true,
+  "soloHistoria": true,
+  "modelos3d": true,
+  "ciudades": true,
+  "rios": false,
+  "provincias": false,
+  "mares": true,
+  "colorearPaises": false,
+  "grano": 0,
+  "vineta": 0.45,
+  "desenfoque": 0.6,
+  "etalonaje": 0,
+  "idioma": "es"
+ },
+ "fuente": "Natural Earth · AWS Terrain Tiles",
+ "esquema": 2,
+ "camara": [
+  {
+   "id": "b5ddc810",
+   "t": 0,
+   "centro": [
+    -67,
+    14
+   ],
+   "zoom": 4.6,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "zoom_in"
+  },
+  {
+   "id": "7839bb55",
+   "t": 2.99,
+   "centro": [
+    -67,
+    14
+   ],
+   "zoom": 5.049,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "d5bad286",
+   "t": 3,
+   "centro": [
+    -66.5,
+    14.5
+   ],
+   "zoom": 5,
+   "rumbo": 25,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_general",
+   "corte": true
+  },
+  {
+   "id": "616852a7",
+   "t": 6.49,
+   "centro": [
+    -66.5,
+    14.5
+   ],
+   "zoom": 5.158,
+   "rumbo": 25,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "871dd9ae",
+   "t": 6.5,
+   "centro": [
+    -66.6,
+    14.7
+   ],
+   "zoom": 6.6,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "detalle",
+   "corte": true
+  },
+  {
+   "id": "cfa9b593",
+   "t": 9.49,
+   "centro": [
+    -66.6,
+    14.7
+   ],
+   "zoom": 6.735,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "8363af4e",
+   "t": 9.5,
+   "centro": [
+    -66.6,
+    14.7
+   ],
+   "zoom": 6.8,
+   "rumbo": 20,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false,
+   "corte": true
+  },
+  {
+   "id": "0318d53c",
+   "t": 12.49,
+   "centro": [
+    -66.6,
+    14.7
+   ],
+   "zoom": 6.89,
+   "rumbo": 22.39,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false
+  },
+  {
+   "id": "ba3bd250",
+   "t": 12.5,
+   "centro": [
+    -66.5,
+    14
+   ],
+   "zoom": 5.4,
+   "rumbo": -2.6,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "zoom_out",
+   "corte": true
+  },
+  {
+   "id": "6d155539",
+   "t": 15,
+   "centro": [
+    -66.5,
+    14
+   ],
+   "zoom": 5.025,
+   "rumbo": -2.6,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false
+  }
+ ],
+ "elementos": [
+  {
+   "id": "373896ab",
+   "desde": 0,
+   "hasta": null,
+   "oculto": false,
+   "bando": "Venezuela",
+   "tipo": "pais",
+   "nombre": "Venezuela",
+   "iso": "VEN",
+   "color": "#E29D64",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6
+  },
+  {
+   "id": "2bb848bd",
+   "desde": 0,
+   "hasta": null,
+   "oculto": false,
+   "bando": "EE. UU.",
+   "tipo": "pais",
+   "nombre": "Estados Unidos",
+   "iso": "USA",
+   "color": "#679759",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6
+  },
+  {
+   "id": "9c29f508",
+   "desde": 0.4,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "leyenda",
+   "nombre": "Leyenda",
+   "fundido": 0.5
+  },
+  {
+   "id": "0ddefb95",
+   "desde": 0.2,
+   "hasta": 3,
+   "oculto": false,
+   "tipo": "titulo",
+   "nombre": "Título",
+   "texto": "El asedio",
+   "subtitulo": "EE. UU. frente a Venezuela",
+   "posicion": "arriba",
+   "fundido": 0.4,
+   "lectura": "titulo"
+  },
+  {
+   "id": "e559c2a3",
+   "desde": 3.1,
+   "hasta": 6.5,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    -66.4,
+    16.6
+   ],
+   "texto": "≈ 880 km de Puerto Rico a la costa",
+   "tamano": 26,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "6dd6fcde",
+   "desde": 6.5,
+   "hasta": 15,
+   "oculto": false,
+   "bando": "EE. UU.",
+   "tipo": "pin",
+   "nombre": "Portaaviones (clase Nimitz)",
+   "en": [
+    -66.6,
+    14.9
+   ],
+   "texto": "",
+   "color": "#679759",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "portaaviones",
+   "fondo": "color",
+   "tamano": 1,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 190
+  },
+  {
+   "id": "44157fa7",
+   "desde": 6.6,
+   "hasta": 15,
+   "oculto": false,
+   "bando": "EE. UU.",
+   "tipo": "pin",
+   "nombre": "Destructor (clase Arleigh Burke)",
+   "en": [
+    -66.9,
+    15.15
+   ],
+   "texto": "",
+   "color": "#679759",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "destructor",
+   "fondo": "color",
+   "tamano": 1,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 190
+  },
+  {
+   "id": "af2a2ed3",
+   "desde": 6.7,
+   "hasta": 15,
+   "oculto": false,
+   "bando": "EE. UU.",
+   "tipo": "pin",
+   "nombre": "Destructor (clase Arleigh Burke)",
+   "en": [
+    -66.3,
+    15.15
+   ],
+   "texto": "",
+   "color": "#679759",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "destructor",
+   "fondo": "color",
+   "tamano": 1,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 190
+  },
+  {
+   "id": "5e511396",
+   "desde": 6.8,
+   "hasta": 9.5,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    -66.6,
+    14.45
+   ],
+   "texto": "Grupo de portaaviones",
+   "tamano": 26,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "532d2d94",
+   "desde": 9.6,
+   "hasta": 12.5,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    -66.6,
+    14.45
+   ],
+   "texto": "Formación en cuña",
+   "tamano": 26,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "32423aff",
+   "desde": 12.5,
+   "hasta": 15,
+   "oculto": false,
+   "bando": "EE. UU.",
+   "tipo": "ruta",
+   "nombre": "Aviones desde Puerto Rico",
+   "puntos": [
+    [
+     -66.1,
+     18.4
+    ],
+    [
+     -66.5,
+     14.5
+    ],
+    [
+     -66.9,
+     10.8
+    ]
+   ],
+   "color": "#679759",
+   "grosor": 4,
+   "discontinua": true,
+   "flecha": true,
+   "forma": "recta",
+   "trazo": 5,
+   "fundido": 0.2,
+   "estilo": "linea",
+   "movil": "avion",
+   "tamanoMovil": 1
+  },
+  {
+   "id": "4e5fdc29",
+   "desde": 12.6,
+   "hasta": 15,
+   "oculto": false,
+   "tipo": "titulo",
+   "nombre": "Título",
+   "texto": "Venezuela, a tiro",
+   "subtitulo": "",
+   "posicion": "arriba",
+   "fundido": 0.4,
+   "lectura": "cta"
+  }
+ ]
+}

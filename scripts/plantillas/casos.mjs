@@ -21,7 +21,7 @@ export const CASOS = [
         {tipo: 'plano_general', desde: 3.5, duracion: 3, centro: [41.3, 33.0], zoom: 4.8},
         {tipo: 'plano_medio', desde: 6.5, duracion: 3, centro: [46.5, 34.0], zoom: 6.0},
         {tipo: 'detalle', desde: 9.5, duracion: 2.5, centro: [34.9, 31.95], zoom: 7.0},
-        {tipo: 'orbita', desde: 12, duracion: 3, centro: [34.85, 32.0], zoom: 7.6, rumbo: 20, velocidad: 0.8},
+        {tipo: 'orbita', desde: 12, duracion: 3, centro: [35.2, 32.0], zoom: 6.3, rumbo: 35, velocidad: 0.8},
       ]});
       const {j: km} = await llamar('medir', {puntos: [[47.07, 34.31], [34.78, 32.08]]});
       await llamar('anadir_elementos', {elementos: [
@@ -196,18 +196,18 @@ export const CASOS = [
       ]});
       await llamar('plantilla_reel', {duracion: 30, aplicar: true, pasos: {
         gancho: {lugar: 'Estrecho de Ormuz', zoom: 5.4, titulo: 'Un estrecho que mueve el mundo', trata: ['Irán', 'petroleros']},
-        contexto: {lugar: 'Golfo Pérsico', zoom: 5.2, rotulos: [{texto: 'Golfo Pérsico', en: [51.0, 27.25]}],
+        contexto: {lugar: 'Golfo Pérsico', zoom: 5.2, rotulos: [{texto: 'Golfo Pérsico', en: [52.2, 26.55]}],
           locucion: 'Todo el petróleo del Golfo sale por aquí, entre Irán y Omán.', trata: ['petroleros']},
         desarrollo: [
           {lugar: 'Estrecho de Ormuz', zoom: 7.2, rotulos: [{texto: `${km.texto} de anchura`, en: [56.9, 26.65]}],
             locucion: 'En su punto más estrecho, Irán y Omán casi se tocan.', trata: ['Irán', 'Omán']},
-          {centro: [56.45, 26.6], zoom: 6.8, rotulos: [{texto: 'Paso de petroleros', en: [56.2, 26.75]}], trata: ['petroleros']},
+          {centro: [56.45, 26.6], zoom: 6.8, rotulos: [{texto: 'Petroleros', en: [57.3, 25.4]}], trata: ['petroleros']},
           {lugar: 'Estrecho de Ormuz', zoom: 6.4, cartela: {texto: '≈ 20 % del petróleo mundial', fuente: 'EIA, 2024'},
             locucion: 'Por él pasan cada día unos 20 millones de barriles.', trata: ['petroleros']},
         ],
         giro: {lugar: 'Fujairah', zoom: 6.0, aviso: {texto: 'Apenas hay rutas alternativas', fuente: 'EIA, 2024'},
           locucion: 'El oleoducto a Fujairah solo desvía una parte.'},
-        consecuencia: {lugar: 'Golfo de Omán', zoom: 5.6, rotulos: [{texto: 'Golfo de Omán', en: [59.2, 24.2]}],
+        consecuencia: {lugar: 'Golfo de Omán', zoom: 5.6, rotulos: [{texto: 'Golfo de Omán', en: [59.6, 23.9]}],
           locucion: 'Un cierre dispararía el precio del crudo.', trata: ['Irán', 'petroleros']},
         cierre: {lugar: 'Estrecho de Ormuz', zoom: 5.4, cierre: `El mundo pende de ${km.texto}`, cta: 'Sigue para más mapas'},
       }});
@@ -244,6 +244,7 @@ export const CASOS = [
         {tipo: 'cenital', desde: 32, duracion: 4, centro: [20, 50], zoom: 3.4},
         {tipo: 'plano_general', desde: 36, duracion: 4, centro: [15, 50], zoom: 3.4},
       ]});
+      const {j: km} = await llamar('medir', {puntos: [[14.55, 53.43], [13.77, 45.65]]});
       await llamar('epoca', {anio: 1914, desde: 0, hasta: 8.2, archivo: 0.5, paises: [
         {nombre: 'Imperio alemán', color: '#B5653A', bando: 'Imperios centrales'},
         {nombre: 'Austria-Hungría', color: '#B5653A', bando: 'Imperios centrales'},
@@ -259,13 +260,17 @@ export const CASOS = [
       await llamar('anadir_elementos', {elementos: [
         {tipo: 'titulo', texto: 'Un siglo de fronteras', subtitulo: 'Europa, 1914–1994', desde: 0.2, hasta: 3.8, lectura: 'titulo'},
         {tipo: 'texto', texto: 'Sarajevo, 1914', en: [18.41, 43.86], desde: 4.3, hasta: 8},
-        {tipo: 'titulo', texto: 'Caen cuatro imperios', subtitulo: 'Versalles y Trianon, 1919–1920', desde: 8.3, hasta: 12, lectura: 'subtitulo'},
+        {tipo: 'texto', texto: 'Caen cuatro imperios', en: [24.0, 47.0], desde: 8.3, hasta: 12},
         {tipo: 'texto', texto: 'Polonia renace', en: [19.5, 52.2], desde: 12.3, hasta: 16},
-        {tipo: 'titulo', texto: 'Anexión de Austria', subtitulo: 'Marzo de 1938', desde: 16.3, hasta: 20, lectura: 'subtitulo'},
+        {tipo: 'texto', texto: 'Anexión de Austria', en: [16.37, 48.2], desde: 16.3, hasta: 20},
         {tipo: 'texto', texto: 'Múnich, 1938', en: [11.58, 48.14], desde: 20.3, hasta: 24},
-        {tipo: 'titulo', texto: 'Europa partida en dos', subtitulo: 'Yalta y Potsdam, 1945', desde: 24.3, hasta: 28, lectura: 'subtitulo'},
+        // Churchill, 1946: «de Stettin, en el Báltico, a Trieste, en el Adriático»; distancia con medir.
+        {tipo: 'ruta', puntos: [[14.55, 53.43], [13.77, 45.65]], color: '#A04848', bando: 'Bloque soviético', flecha: false, trazo: 2,
+          nombre: 'Telón de acero', desde: 24.05, hasta: 28},
+        {tipo: 'texto', texto: `Telón de acero · ${km.texto}`, en: [16.2, 49.6], desde: 24.3, hasta: 28},
         {tipo: 'texto', texto: 'Berlín dividido', en: [13.4, 52.52], desde: 28.3, hasta: 32},
-        {tipo: 'titulo', texto: '15 países nacen de la URSS', subtitulo: 'Disolución, diciembre de 1991', desde: 32.3, hasta: 36, lectura: 'subtitulo'},
+        {tipo: 'texto', texto: '15 repúblicas nuevas', en: [33.0, 54.5], desde: 32.3, hasta: 36},
+        {tipo: 'texto', texto: 'Kiev, 1991', en: [30.52, 50.45], desde: 36.05, hasta: 40},
         {tipo: 'titulo', texto: '¿Cuál será el próximo mapa?', desde: 36.3, hasta: 40, lectura: 'cta'},
       ]});
     },
@@ -291,19 +296,19 @@ export const CASOS = [
         contexto: [
           {lugar: 'Chile', zoom: 3.0, locucion: 'En el borde suroeste de Sudamérica, entre los Andes y el Pacífico.',
             rotulos: [{texto: 'Océano Pacífico', en: [-80, -33]}]},
-          {lugar: 'Bolivia', zoom: 3.6, rotulos: [{texto: 'Argentina', lugar: 'Argentina'}, {texto: 'Perú', lugar: 'Perú'}, {texto: 'Bolivia', lugar: 'Bolivia'}],
+          {lugar: 'Bolivia', zoom: 3.6, rotulos: [{texto: 'Cordillera de los Andes', en: [-69.8, -30.5]}],
             locucion: 'Tres vecinos: Perú, Bolivia y Argentina.'},
         ],
         desarrollo: [
-          {lugar: 'Ojos del Salado', zoom: 7, rotulos: [{texto: 'Ojos del Salado · 6893 m', lugar: 'Ojos del Salado'}],
+          {centro: [-68.54, -27.11], zoom: 7, rotulos: [{texto: 'Ojos del Salado · 6893 m', en: [-68.54, -27.11]}],
             locucion: 'Los Andes: el volcán activo más alto del mundo.', trata: ['Argentina']},
-          {lugar: 'Santiago', zoom: 7.5, rotulos: [{texto: 'Santiago', lugar: 'Santiago'}, {texto: 'Valparaíso', lugar: 'Valparaíso'}],
+          {centro: [-71.1, -33.3], zoom: 7.5, rotulos: [{texto: 'Santiago', en: [-70.65, -33.45]}, {texto: 'Valparaíso', en: [-71.62, -33.05]}],
             cartela: {texto: '18480432 habitantes', fuente: 'INE, Censo 2024'}},
-          {lugar: 'Antofagasta', zoom: 6.5, rotulos: [{texto: 'Antofagasta', lugar: 'Antofagasta'}], locucion: 'El norte minero del cobre.'},
-          {lugar: 'Puerto Montt', zoom: 6, rotulos: [{texto: 'Puerto Montt', lugar: 'Puerto Montt'}], locucion: 'El sur de lagos y fiordos.'},
+          {centro: [-70.4, -23.65], zoom: 6.5, rotulos: [{texto: 'Antofagasta', en: [-70.4, -23.65]}], locucion: 'El norte minero del cobre.'},
+          {centro: [-72.94, -41.47], zoom: 6, rotulos: [{texto: 'Puerto Montt', en: [-72.94, -41.47]}], locucion: 'El sur de lagos y fiordos.'},
         ],
-        giro: {lugar: 'Desierto de Atacama', zoom: 6, aviso: {texto: 'El desierto no polar más seco', fuente: 'NASA'}},
-        consecuencia: {lugar: 'Punta Arenas', zoom: 5.5, rotulos: [{texto: 'Punta Arenas', lugar: 'Punta Arenas'}],
+        giro: {centro: [-69.4, -23.8], zoom: 6, rotulos: [{texto: 'Desierto de Atacama', en: [-69.4, -23.8]}], aviso: {texto: 'El desierto no polar más seco', fuente: 'NASA'}},
+        consecuencia: {centro: [-70.9, -53.16], zoom: 5.5, rotulos: [{texto: 'Punta Arenas', en: [-70.9, -53.16]}],
           locucion: 'Y al final, la Patagonia.'},
         cierre: {lugar: 'Chile', zoom: 3.2, cierre: 'Del desierto al hielo', cta: 'Sigue para más países'},
       }});
@@ -379,17 +384,21 @@ export const CASOS = [
         {tipo: 'pais', pais: 'Turquía', color: 'adversario', bando: 'Turquía', desde: 3.5, hasta: 27},
         {tipo: 'pais', pais: 'Siria', color: 'neutro', bando: 'Siria', desde: 3.5, hasta: 27},
         {tipo: 'leyenda', desde: 3.8, hasta: 27},
-        {tipo: 'zona', en: EPI, estilo: 'objetivo', radioKm: 25, color: '#D0402F', desde: 0, hasta: 30, nombre: 'Epicentro'},
+        {tipo: 'zona', en: EPI, estilo: 'objetivo', radioKm: 25, color: '#D0402F', desde: 0.3, hasta: 23.5, nombre: 'Epicentro'},
         {tipo: 'zona', en: EPI, estilo: 'area', radioKm: 200, color: '#D0402F', discontinua: true, desde: 15.5, hasta: 27, nombre: 'Zona afectada'},
         {tipo: 'zona', en: EPI2, estilo: 'objetivo', radioKm: 20, color: '#E08A2E', desde: 11.5, hasta: 19.5, nombre: 'Réplica'},
-        {tipo: 'titulo', texto: '04:17: la tierra se abre', subtitulo: 'Turquía y Siria, 6 de febrero de 2023', desde: 0.2, hasta: 3.4, lectura: 'titulo'},
+        {tipo: 'titulo', texto: '04:17: la tierra se abre', subtitulo: '6 de febrero de 2023', desde: 0.2, hasta: 3.5, lectura: 'titulo'},
         {tipo: 'texto', texto: 'Gaziantep', en: [37.38, 37.07], desde: 3.8, hasta: 7.4},
-        {tipo: 'texto', texto: 'Alepo', en: [37.16, 36.2], desde: 4.1, hasta: 7.4},
+        {tipo: 'texto', texto: 'Antioquía', en: [36.16, 36.2], desde: 4.1, hasta: 7.4},
         {tipo: 'cifra', valor: 7.8, decimales: 1, prefijo: 'M ', etiqueta: 'Epicentro en Pazarcık (USGS)', desde: 7.8, hasta: 11.4},
         {tipo: 'cifra', valor: 7.5, decimales: 1, prefijo: 'M ', etiqueta: 'Nueve horas después, Elbistan (USGS)', desde: 11.8, hasta: 15.4},
-        {tipo: 'texto', texto: '11 provincias en zona de desastre', en: [38.4, 37.9], desde: 15.8, hasta: 19.4},
+        {tipo: 'texto', texto: '11 provincias (AFAD)', en: [38.6, 38.4], desde: 15.8, hasta: 19.4},
         {tipo: 'cifra', valor: 50000, prefijo: '+ ', etiqueta: 'muertos en Turquía (AFAD)', desde: 19.8, hasta: 23.4},
-        {tipo: 'titulo', texto: 'El peor sismo en un siglo', subtitulo: 'Fuentes: USGS, AFAD', desde: 23.8, hasta: 27, lectura: 'subtitulo'},
+        // Traza aproximada de la falla de Anatolia Oriental (tramo roto el 6-2-2023, ≈ 350 km según el USGS): ilustrativa.
+        {tipo: 'ruta', puntos: [[36.15, 36.25], [36.6, 36.9], [37.0, 37.2], [37.7, 37.8], [38.6, 38.3]], color: '#D0402F', discontinua: true,
+          flecha: false, trazo: 2, nombre: 'Falla de Anatolia Oriental', desde: 23.55, hasta: 30},
+        {tipo: 'titulo', texto: 'Dos sismos en nueve horas', desde: 23.8, hasta: 27, lectura: 'subtitulo'},
+        {tipo: 'pin', en: EPI, texto: 'PAZARCIK', color: '#D0402F', desde: 27.05, hasta: 30},
         {tipo: 'titulo', texto: 'Una falla, dos países', desde: 27.2, hasta: 30, lectura: 'cta'},
       ]});
     },

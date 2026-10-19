@@ -105,6 +105,7 @@ try {
       } catch (e) {
         if (i >= 2) throw e;
         console.log(`    hoja: reintento (${e.message.slice(0, 80)})`);
+        if (/no está abierto|no respondió/.test(e.message)) throw e; // el proyecto se pierde al recargar: se repite el caso
       }
     }
     const img = r.content.find((c) => c.type === 'image');
@@ -116,9 +117,24 @@ try {
     return {ok, nota, fallos: j.fallos};
   };
 
+  /** Si la pestaña del editor se cuelga o se cae (sin tarjeta gráfica, un render largo puede tumbarla), se recarga. */
+  const reabrir = async () => {
+    await pagina.reload({waitUntil: 'load', timeout: 300000}).catch(() => undefined);
+    await pagina.click('[data-vista="editor"]').catch(() => undefined);
+    for (let i = 0; i < 90; i++) {
+      try {
+        await cliente.callTool({name: 'ver_estado', arguments: {}});
+        return;
+      } catch {
+        await pagina.waitForTimeout(2000);
+      }
+    }
+  };
+  const caida = (e) => /no está abierto|no respondió|Target crashed|closed/i.test(e.message);
+
   for (const caso of CASOS.filter((c) => !pedidos.length || pedidos.includes(c.id))) {
     console.log(`\n${caso.id}: ${caso.pedido}`);
-    try {
+    for (let intento = 0; intento < 2; intento++) try {
       await caso.montar(ctx);
       const h = await formato(caso, '16x9');
       await llamar('cambiar_formato', {formato: '9:16'});
@@ -126,10 +142,18 @@ try {
       const v = await formato(caso, '9x16');
       if (!h.ok || !v.ok) fallos++;
       resumen.push({id: caso.id, horizontal: h, vertical: v});
+      break;
     } catch (e) {
+      if (intento === 0 && caida(e)) {
+        console.log(`    el editor se cayó (${e.message.slice(0, 80)}): recargo y repito`);
+        await reabrir();
+        continue;
+      }
       fallos++;
       console.log(`  MAL ${caso.id}: ${e.message}`);
       resumen.push({id: caso.id, error: e.message});
+      if (caida(e)) await reabrir();
+      break;
     }
   }
 } finally {
