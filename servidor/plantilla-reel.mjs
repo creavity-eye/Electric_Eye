@@ -246,6 +246,8 @@ export const plantillaReel = (guion = {}) => {
     Object.assign(elementos[i], {desde: x.desde, hasta: x.hasta});
     if (x.cruza) elementos[i].cruza = true;
   });
+  // La llamada sigue hasta el último fotograma (el vídeo no acaba mudo), también tras encadenarla con la frase de cierre.
+  for (const e of elementos) if (e.lectura === 'cta' && e.texto === [pasos.cierre].flat().at(-1)?.cta) e.hasta = duracion;
   const revision = [...revisarLectura(p), ...revisarPlanosTexto(p), ...revisarSolapesPantalla(p)].map((x) => x.mensaje);
   // Tope de textos de mapa a la vez (ESPEC: máx. 4).
   for (const x of planos) {

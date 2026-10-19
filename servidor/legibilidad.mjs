@@ -247,7 +247,7 @@ export const separarPantalla = (p) => {
       const antes = [[a.desde, a.hasta], [b.desde, b.hasta]];
       const nA = enPantallaMin(a, p), nB = enPantallaMin(b, p);
       const largoB = Math.max(nB, (b.hasta ?? dur) - (b.desde ?? 0));
-      const a0 = {...a};
+      const a0 = {...a}, b0h = b.hasta;
       // a sale como pronto a su mínimo y b entra entonces; si con los cortes (el motor recorta al corte) alguno no se
       // lee, los dos se adelantan de 0,1 en 0,1 s (hasta 8 s) hasta que se leen los dos.
       const ctx = {tramos: tramosDePlanos(p), pls: planosDe(p.camara)};
@@ -255,7 +255,8 @@ export const separarPantalla = (p) => {
       for (let k = 0; k <= 80; k++) {
         const ad = r2(Math.max(0, (a0.desde ?? 0) - k * 0.1));
         const ah = r2(Math.max(ad + nA, Math.min(finA - k * 0.1, dur - nB)));
-        const bd = ah, bh = r2(Math.min(dur, bd + largoB));
+        // Lo que llegaba al final (la llamada del cierre) sigue llegando: el vídeo no acaba mudo.
+        const bd = ah, bh = r2((b0h ?? dur) >= dur - 1e-6 ? dur : Math.min(dur, bd + largoB));
         Object.assign(a, {desde: ad, hasta: ah});
         Object.assign(b, {desde: bd, hasta: bh});
         if (bh - bd >= nB - 1e-6 && lee(a) && lee(b)) break;
