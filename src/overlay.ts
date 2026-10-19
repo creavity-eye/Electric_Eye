@@ -169,7 +169,7 @@ const brumaCiudad = (ctx: CanvasRenderingContext2D, w: number, h: number, o: Opc
   if (!v || !(v.ciudad3d ?? o.ciudad3d) || v.zoom < 12.5) return;
   const fuerza = Math.min(1, Math.max(0, (v.inclinacion - 52) / 22)) * Math.min(1, (v.zoom - 12.5) / 1.2);
   if (fuerza <= 0) return;
-  const noche = o.ciudadNoche ?? (estilo === 'noche' || estilo === 'luces');
+  const noche = o.ciudadNoche ?? (estilo === 'noche' || estilo === 'luces' || estilo === 'noche-dramatica');
   const [r, g, b] = noche ? [14, 18, 28] : [232, 228, 220];
   const grad = ctx.createLinearGradient(0, 0, 0, h * 0.3);
   grad.addColorStop(0, `rgba(${r},${g},${b},${0.42 * fuerza})`);

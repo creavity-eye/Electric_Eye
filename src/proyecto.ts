@@ -481,7 +481,8 @@ export type Elemento = ElemPais | ElemRuta | ElemPin | ElemTexto | ElemZona | El
   | ElemEpoca | ElemFrente | ElemFecha | ElemLeyenda | ElemAtaque;
 export type TipoElemento = Elemento['tipo'];
 
-export type EstiloId = 'atlas' | 'documental' | 'geopolitico' | 'realista' | 'noche' | 'luces' | 'satelite' | 'calles' | 'minimal';
+export type EstiloId = 'atlas' | 'documental' | 'geopolitico' | 'realista' | 'noche' | 'luces' | 'satelite' | 'calles' | 'minimal'
+  | 'hipsometrico' | 'tierra' | 'noche-dramatica';
 
 export type OpcionesEstilo = {
   relieve: boolean;
@@ -644,6 +645,14 @@ export const OPCIONES_DE_ESTILO: Partial<Record<EstiloId, Partial<OpcionesEstilo
   realista: {grano: 0.1, vineta: 0.4, desenfoque: 0.3, etalonaje: 0},
   luces: {globo: false, relieve: false, rios: false, ciudades: false, mares: false, colorearPaises: false, grano: 0.12,
     vineta: 0.55, desenfoque: 0.3, etalonaje: 0},
+  // Estilos de imagen fija (public/teselas, scripts/generar-teselas-estilos.py): sin divisiones políticas por defecto
+  // (las fronteras solo las traen los elementos: país resaltado, época…) y el relieve ya va en la propia imagen.
+  hipsometrico: {globo: false, relieve: false, rios: false, provincias: false, colorearPaises: false, grano: 0.12,
+    vineta: 0.35, desenfoque: 0.3, etalonaje: 0},
+  tierra: {globo: false, relieve: false, rios: false, provincias: false, colorearPaises: false, grano: 0.1,
+    vineta: 0.45, desenfoque: 0.3, etalonaje: 0},
+  'noche-dramatica': {globo: false, relieve: false, rios: false, provincias: false, colorearPaises: false, grano: 0.14,
+    vineta: 0.6, desenfoque: 0.3, etalonaje: 0},
 };
 
 export const proyectoNuevo = (): Proyecto => ({
