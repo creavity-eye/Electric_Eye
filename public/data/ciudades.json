@@ -7809,11 +7809,11 @@
      "modelo": "torre-limete",
      "nombre": "Torre de Limete",
      "en": [
-      15.341,
-      -4.36
+      15.345467,
+      -4.374384
      ],
      "altura_m": 210,
-     "inc_m": 600,
+     "inc_m": 15,
      "clave3d": "torre-limete"
     }
    ],

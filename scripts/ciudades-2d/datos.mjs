@@ -496,7 +496,7 @@ export const CIUDADES = [
     H('palacio-pueblo-kinsasa', 'Palacio del Pueblo', 15.2970, -4.3260, null, 500),
     H('boulevard-30-junio', 'Bulevar del 30 de Junio', 15.3100, -4.3100, null, 500),
     H('estadio-martires', 'Estadio de los Mártires', 15.3020, -4.3340, null, 500),
-    H('torre-limete', 'Torre de Limete', 15.3410, -4.3600, 210, 600),
+    H('torre-limete', 'Torre de Limete', 15.345467, -4.374384, 210, 15), // OSM way 57890331 (man_made=tower), como src/hitos-registro.ts
   ], [R('Congo', 15.3000, -4.2950)]),
   C('johannesburgo', 'Johannesburgo', 'Johannesburg', 'ZAF', [28.0473, -26.2041], 12.5, 0, 55, [
     H('carlton-centre', 'Carlton Centre', 28.0478, -26.2057, 223),
