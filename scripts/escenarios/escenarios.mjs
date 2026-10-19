@@ -495,7 +495,7 @@ export const ESCENARIOS = [
       {tipo: 'hilera', puntos: [[11.5, 52.05], [12.15, 51.75], [12.85, 51.45], [13.6, 50.95]], n: 14, color: 'occidente_aliado', icono: 'soldado', bandera: 'USA', desde: 6.6, hasta: 12},
       {tipo: 'hilera', puntos: [[11.85, 52.3], [12.6, 51.95], [13.25, 51.7], [13.95, 51.2]], n: 14, color: 'comunista', icono: 'soldado', desde: 7.2, hasta: 12},
       {tipo: 'zona', en: [13.0, 51.56], estilo: 'objetivo', radioKm: 10, desde: 8.4, hasta: 12},
-      {tipo: 'texto', en: [12.2, 51.2], texto: 'Torgau · 25 abr. 1945', tamano: 20, desde: 8.6, hasta: 12, v: {tamano: 13, en: [12.08, 53.25]}},  // 16:9: al sur de las hileras (al norte caía en la franja borrosa)
+      {tipo: 'texto', en: [12.2, 51.2], texto: 'Torgau · 25 abr. 1945', tamano: 20, desde: 8.6, hasta: 12, v: {tamano: 13, en: [13.0, 50.75]}},  // 9:16 (juez 19-10): bajo Torgau y las hileras (encima no cabía); en [12,08, 53,25] quedaba 2° al norte y a 125 px de su punto  // 16:9: al sur de las hileras (al norte caía en la franja borrosa)
       {tipo: 'pais', pais: 'Zona soviética', epoca: 1945, color: 'comunista', bando: 'URSS y su zona', desde: 12.3},
       ...paises(['Zona británica', 'Zona estadounidense', 'Zona francesa', 'Protectorado del Sarre'], 'occidente_aliado', 12.7,
         {epoca: 1945, bando: 'Aliados occidentales y sus zonas'}, 0.2),
