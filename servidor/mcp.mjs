@@ -15,7 +15,7 @@ import {desfaseOptico, esFormatoReel, fueraDeZona, reencuadrar} from './reencuad
 import {adaptarCamaraReel, avisosReel, PLANOS_CINE, REEL, TIPOS_CINE} from './planos-cine.mjs';
 import {plantillaReel} from './plantilla-reel.mjs';
 import {elementosPersistentes, normalizar as normalizarNombre, recortarVidas} from './vida-guion.mjs';
-import {ajustarLectura, revisarLegibilidad, sinFallosNuevos} from './legibilidad.mjs';
+import {ajustarLectura, revisarLegibilidad, revisarSolapesPantalla, sinFallosNuevos} from './legibilidad.mjs';
 import {duracionPropuesta, LECTURA, revisarLectura, revisarPlanosTexto, textoDeLectura, TIPOS_LECTURA} from './lectura.mjs';
 import {carpetaRevision, iniciarPuente, puenteActivo, PUERTO, PUERTO_WEB} from './puente.mjs';
 import {avisoPais, buscarModelos, exigirModelo, fichaCorta, parecidasA, PIEZAS, resolverModelo, resolverPaisCatalogo, resumenCatalogo} from './catalogo3d.mjs';
@@ -2650,6 +2650,8 @@ export const revisarProyecto = (p, ajustesHitos = null) => {
   // Lectura real (docs/APRENDIZAJES.md, regla 3): con los cortes de cámara (el motor recorta la vida al corte) y el cuadro,
   // ningún texto se lee menos que su tiempo de lectura (caso T-90M en frente-ucrania 9:16).
   for (const x of revisarLegibilidad(p)) fallos.push(`Lectura: ${x.mensaje}`);
+  // Dos títulos o cifras en el mismo hueco a la vez se pisan (cierre del reel del Ártico, 19-10).
+  for (const x of revisarSolapesPantalla(p)) fallos.push(`Lectura: ${x.mensaje}`);
   // Vida por guion (regla 1): nada se queda todo el vídeo sin motivo; un país, ruta, zona, rótulo o capa vive en los planos
   // cuya narración lo nombra (caso «Rusia» en «La ruta que abre el hielo»). recortar_vidas lo corrige.
   for (const x of elementosPersistentes(p)) fallos.push(`Vida: ${x.mensaje}`);

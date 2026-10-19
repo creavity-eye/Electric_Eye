@@ -32,7 +32,7 @@
  "marca": null,
  "camara": [
   {
-   "id": "30c46969",
+   "id": "94a90287",
    "t": 0,
    "centro": [
     80,
@@ -46,7 +46,7 @@
    "plano": "zoom_in"
   },
   {
-   "id": "b47da520",
+   "id": "b72ae081",
    "t": 2.99,
    "centro": [
     80,
@@ -59,7 +59,7 @@
    "vuelo": false
   },
   {
-   "id": "973611c3",
+   "id": "6f63be7e",
    "t": 3,
    "centro": [
     80,
@@ -74,7 +74,7 @@
    "corte": true
   },
   {
-   "id": "344d9905",
+   "id": "f329b71f",
    "t": 6.22,
    "centro": [
     80,
@@ -87,7 +87,7 @@
    "vuelo": false
   },
   {
-   "id": "9a165861",
+   "id": "144c4e20",
    "t": 6.23,
    "centro": [
     63.46496,
@@ -102,7 +102,7 @@
    "corte": true
   },
   {
-   "id": "2e79bdc6",
+   "id": "1bf23d5e",
    "t": 9.44,
    "centro": [
     76.49445,
@@ -115,7 +115,7 @@
    "vuelo": false
   },
   {
-   "id": "46ff96e2",
+   "id": "3d690620",
    "t": 9.45,
    "centro": [
     33.1,
@@ -130,7 +130,7 @@
    "corte": true
   },
   {
-   "id": "31622ce5",
+   "id": "9ec26457",
    "t": 12.67,
    "centro": [
     33.1,
@@ -143,7 +143,7 @@
    "vuelo": false
   },
   {
-   "id": "5b8944fa",
+   "id": "08d87b7e",
    "t": 12.68,
    "centro": [
     58,
@@ -158,7 +158,7 @@
    "corte": true
   },
   {
-   "id": "f47ae315",
+   "id": "45ebcf48",
    "t": 15.9,
    "centro": [
     58,
@@ -171,7 +171,7 @@
    "vuelo": false
   },
   {
-   "id": "722843d9",
+   "id": "595baa10",
    "t": 15.91,
    "centro": [
     56.04015,
@@ -186,7 +186,7 @@
    "corte": true
   },
   {
-   "id": "256c5d40",
+   "id": "dd985396",
    "t": 19.13,
    "centro": [
     59.94771,
@@ -199,7 +199,7 @@
    "vuelo": false
   },
   {
-   "id": "b007cea0",
+   "id": "78d2bce0",
    "t": 19.14,
    "centro": [
     71.3,
@@ -214,7 +214,7 @@
    "corte": true
   },
   {
-   "id": "76033380",
+   "id": "52175c51",
    "t": 22.36,
    "centro": [
     71.3,
@@ -227,7 +227,7 @@
    "vuelo": false
   },
   {
-   "id": "78ef7c42",
+   "id": "34e8b16e",
    "t": 22.37,
    "centro": [
     69.34015,
@@ -242,7 +242,7 @@
    "corte": true
   },
   {
-   "id": "2d969d8c",
+   "id": "849c993f",
    "t": 25.59,
    "centro": [
     73.24771,
@@ -255,7 +255,7 @@
    "vuelo": false
   },
   {
-   "id": "b6a35bc4",
+   "id": "9326b140",
    "t": 25.6,
    "centro": [
     104.3,
@@ -270,7 +270,7 @@
    "corte": true
   },
   {
-   "id": "03bf8c72",
+   "id": "ff91f7fd",
    "t": 28.81,
    "centro": [
     104.3,
@@ -283,7 +283,7 @@
    "vuelo": false
   },
   {
-   "id": "c26aead7",
+   "id": "72524091",
    "t": 28.82,
    "centro": [
     104.3,
@@ -298,7 +298,7 @@
    "corte": true
   },
   {
-   "id": "54367113",
+   "id": "65d9103d",
    "t": 32.04,
    "centro": [
     104.3,
@@ -311,7 +311,7 @@
    "vuelo": false
   },
   {
-   "id": "ecddbacf",
+   "id": "33cf784c",
    "t": 32.05,
    "centro": [
     -173.50127,
@@ -326,7 +326,7 @@
    "corte": true
   },
   {
-   "id": "541dc094",
+   "id": "a1428d2b",
    "t": 35.27,
    "centro": [
     -173.50127,
@@ -339,7 +339,7 @@
    "vuelo": false
   },
   {
-   "id": "63cb1c49",
+   "id": "9d02fd53",
    "t": 35.28,
    "centro": [
     -172,
@@ -354,7 +354,7 @@
    "corte": true
   },
   {
-   "id": "74decaa5",
+   "id": "bad26ae7",
    "t": 38.5,
    "centro": [
     -172,
@@ -367,7 +367,7 @@
    "vuelo": false
   },
   {
-   "id": "d49fd47c",
+   "id": "4a97229b",
    "t": 38.51,
    "centro": [
     80,
@@ -382,7 +382,7 @@
    "corte": true
   },
   {
-   "id": "09b06cfd",
+   "id": "ebc59c54",
    "t": 41.51,
    "centro": [
     80,
@@ -395,7 +395,7 @@
    "vuelo": false
   },
   {
-   "id": "0cd74033",
+   "id": "221041df",
    "t": 41.52,
    "centro": [
     80,
@@ -410,7 +410,7 @@
    "corte": true
   },
   {
-   "id": "86fe027d",
+   "id": "0a4eb524",
    "t": 44.52,
    "centro": [
     80,
@@ -423,7 +423,7 @@
    "vuelo": false
   },
   {
-   "id": "c492c48e",
+   "id": "4301ff77",
    "t": 44.53,
    "centro": [
     80,
@@ -438,7 +438,7 @@
    "corte": true
   },
   {
-   "id": "73d1acab",
+   "id": "9cbb01de",
    "t": 47.53,
    "centro": [
     80,
@@ -451,7 +451,7 @@
    "vuelo": false
   },
   {
-   "id": "f9eb2b01",
+   "id": "aa41aee4",
    "t": 47.54,
    "centro": [
     145.0639,
@@ -466,7 +466,7 @@
    "corte": true
   },
   {
-   "id": "aef814bf",
+   "id": "5238aaaf",
    "t": 50.76,
    "centro": [
     154.90554,
@@ -479,7 +479,7 @@
    "vuelo": false
   },
   {
-   "id": "0af863d4",
+   "id": "0cf8f35e",
    "t": 50.77,
    "centro": [
     150,
@@ -494,7 +494,7 @@
    "corte": true
   },
   {
-   "id": "2e55fc5f",
+   "id": "fe3da16e",
    "t": 53.99,
    "centro": [
     150,
@@ -507,7 +507,7 @@
    "vuelo": false
   },
   {
-   "id": "423426e9",
+   "id": "aeac8de4",
    "t": 54,
    "centro": [
     80,
@@ -522,7 +522,7 @@
    "corte": true
   },
   {
-   "id": "2bb7dfd2",
+   "id": "c89a2672",
    "t": 56.99,
    "centro": [
     80,
@@ -535,7 +535,7 @@
    "vuelo": false
   },
   {
-   "id": "ab2a5134",
+   "id": "0a11e441",
    "t": 57,
    "centro": [
     80,
@@ -550,7 +550,7 @@
    "corte": true
   },
   {
-   "id": "a18efdaa",
+   "id": "280fc03f",
    "t": 60,
    "centro": [
     80,
@@ -565,7 +565,7 @@
  ],
  "elementos": [
   {
-   "id": "1ec51d05",
+   "id": "c05293e3",
    "desde": 9.45,
    "hasta": 12.68,
    "oculto": false,
@@ -580,9 +580,9 @@
    "bando": "Rusia"
   },
   {
-   "id": "8a1a2dff",
-   "desde": 54,
-   "hasta": 60,
+   "id": "50b5df5f",
+   "desde": 50.77,
+   "hasta": 57,
    "oculto": false,
    "tipo": "pais",
    "nombre": "Rusia",
@@ -595,7 +595,7 @@
    "bando": "Rusia"
   },
   {
-   "id": "7dfc27bf",
+   "id": "4ea8fc75",
    "desde": 3.2,
    "hasta": null,
    "oculto": false,
@@ -604,7 +604,7 @@
    "fundido": 0.5
   },
   {
-   "id": "36ba1ad3",
+   "id": "18fd66cc",
    "desde": 3.2,
    "hasta": null,
    "oculto": false,
@@ -655,7 +655,7 @@
    "estilo": "linea"
   },
   {
-   "id": "e5fdc3c5",
+   "id": "5dcdb7e6",
    "desde": 0.2,
    "hasta": 4.1,
    "oculto": false,
@@ -669,7 +669,7 @@
    "lectura": "titulo"
   },
   {
-   "id": "7a1d78b1",
+   "id": "02c7ef06",
    "desde": 3.3,
    "hasta": 6.23,
    "oculto": false,
@@ -689,7 +689,7 @@
    "lectura": "rotulo"
   },
   {
-   "id": "bc2af903",
+   "id": "6ebd698f",
    "desde": 6.43,
    "hasta": 10.53,
    "oculto": false,
@@ -707,7 +707,7 @@
    "fundido": 0.4
   },
   {
-   "id": "1b513d1b",
+   "id": "fa16aed9",
    "desde": 9.75,
    "hasta": 12.68,
    "oculto": false,
@@ -727,7 +727,7 @@
    "lectura": "rotulo"
   },
   {
-   "id": "b844b817",
+   "id": "f77d3346",
    "desde": 12.98,
    "hasta": 17.38,
    "oculto": false,
@@ -747,7 +747,7 @@
    "lectura": "rotulo"
   },
   {
-   "id": "a101adc1",
+   "id": "58818134",
    "desde": 19.44,
    "hasta": 23.84,
    "oculto": false,
@@ -767,7 +767,7 @@
    "lectura": "rotulo"
   },
   {
-   "id": "aa6f036f",
+   "id": "a99db595",
    "desde": 25.9,
    "hasta": 30.3,
    "oculto": false,
@@ -787,7 +787,7 @@
    "lectura": "rotulo"
   },
   {
-   "id": "38b4590d",
+   "id": "6b200e50",
    "desde": 32.35,
    "hasta": 36.75,
    "oculto": false,
@@ -807,7 +807,7 @@
    "lectura": "rotulo"
   },
   {
-   "id": "25440f78",
+   "id": "7b617ed1",
    "desde": 38.71,
    "hasta": 42.61,
    "oculto": false,
@@ -821,7 +821,7 @@
    "lectura": "aviso"
   },
   {
-   "id": "cee30749",
+   "id": "f0b19b9e",
    "desde": 47.84,
    "hasta": 52.24,
    "oculto": false,
@@ -841,9 +841,9 @@
    "lectura": "rotulo"
   },
   {
-   "id": "78faa6da",
-   "desde": 54.3,
-   "hasta": 58.1,
+   "id": "3ba77a94",
+   "desde": 52.1,
+   "hasta": 55.9,
    "oculto": false,
    "cruza": true,
    "tipo": "titulo",
@@ -855,16 +855,17 @@
    "lectura": "cta"
   },
   {
-   "id": "421b8ad1",
-   "desde": 57.05,
-   "hasta": 59.95,
+   "id": "42815169",
+   "desde": 55.9,
+   "hasta": 59.2,
    "oculto": false,
+   "cruza": true,
    "tipo": "titulo",
    "nombre": "Título",
    "texto": "Síguenos para el próximo mapa",
    "subtitulo": "",
    "posicion": "arriba",
-   "fundido": 0.2,
+   "fundido": 0.4,
    "lectura": "cta"
   }
  ],

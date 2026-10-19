@@ -136,7 +136,10 @@ export const ajustarLectura = (p, {aceptar = null} = {}) => {
     actuales[i] = x;
     return x;
   });
-  return {elementos, cambios};
+  // Y nunca dos textos de pantalla a la vez en el mismo hueco (el segundo entra cuando sale el primero).
+  const sep = separarPantalla({...p, elementos});
+  for (const c of sep.cambios) cambios.push({id: null, texto: c.texto, antes: c.antes.flat(), despues: c.despues.flat()});
+  return {elementos: sep.elementos, cambios};
   function ajustar(e) {
     const q = textoDeLectura(e, p);
     const nec = necesitaLeer(q);
@@ -188,4 +191,83 @@ export const sinFallosNuevos = (revisar, p) => {
     antes = new Set(ahora);
     return true;
   };
+};
+
+// ── Textos de pantalla que se pisan ─────────────────────────────────────────────────────────────────────────────────
+// Dos títulos (título, subtítulo, aviso, cierre, llamada) en el mismo hueco del overlay, o dos cifras, a la vez se pintan
+// uno encima del otro y no se lee ninguno (caso real, 19-10: «El hielo se abre; Rusia vigila» y «Síguenos para el
+// próximo mapa» juntos en el cierre del reel del Ártico). El segundo entra cuando el primero ha salido.
+const huecoDe = (e) => (e.tipo === 'titulo' ? `titulo:${e.posicion ?? 'arriba'}` : e.tipo === 'cifra' ? `cifra:${e.posicion ?? ''}` : null);
+/** Lo que necesita en pantalla: su lectura mínima más sus dos fundidos. */
+const enPantallaMin = (e, p) => {
+  const q = textoDeLectura(e, p);
+  return q ? necesitaLeer(q) + 2 * (e.fundido ?? FUNDIDO_LECTURA) : 0;
+};
+
+/** Pares de textos de pantalla del mismo hueco que coinciden en el tiempo: [{a, b, desde, hasta, mensaje}]. */
+export const revisarSolapesPantalla = (p) => {
+  const dur = p.duracion ?? 60;
+  const els = (p.elementos ?? []).filter((e) => !e.oculto && huecoDe(e) && textoDeLectura(e, p));
+  const out = [];
+  for (let i = 0; i < els.length; i++) {
+    for (let j = i + 1; j < els.length; j++) {
+      const [a, b] = [els[i], els[j]];
+      if (huecoDe(a) !== huecoDe(b)) continue;
+      const d = Math.max(a.desde ?? 0, b.desde ?? 0), h = Math.min(a.hasta ?? dur, b.hasta ?? dur);
+      if (h - d <= 0.05) continue;
+      const ta = textoDeLectura(a, p).texto, tb = textoDeLectura(b, p).texto;
+      out.push({a: a.id ?? null, b: b.id ?? null, desde: r2(d), hasta: r2(h), mensaje: `«${ta}» y «${tb}» están a la vez en el ` +
+        `mismo hueco de pantalla (${r2(d)}–${r2(h)} s): se pisan y no se lee ninguno. El segundo entra cuando sale el primero ` +
+        '(recortar_vidas lo hace solo, respetando la lectura de los dos).'});
+    }
+  }
+  return out;
+};
+
+/**
+ * Corrección: en cada hueco, por orden de entrada, cada texto entra cuando sale el anterior. Si no le queda su lectura
+ * antes del final, el anterior se acorta hasta su mínimo y, si aún no cabe, los dos se adelantan. Devuelve {elementos, cambios}.
+ */
+export const separarPantalla = (p) => {
+  const dur = p.duracion ?? 60;
+  const elementos = (p.elementos ?? []).map((e) => ({...e}));
+  const cambios = [];
+  const grupos = new Map();
+  for (const e of elementos) {
+    if (e.oculto || !huecoDe(e) || !textoDeLectura(e, p)) continue;
+    const k = huecoDe(e);
+    grupos.set(k, [...(grupos.get(k) ?? []), e]);
+  }
+  for (const lista of grupos.values()) {
+    lista.sort((x, y) => (x.desde ?? 0) - (y.desde ?? 0));
+    for (let i = 1; i < lista.length; i++) {
+      const a = lista[i - 1], b = lista[i];
+      const finA = a.hasta ?? dur;
+      if (finA - (b.desde ?? 0) <= 0.05) continue;
+      const antes = [[a.desde, a.hasta], [b.desde, b.hasta]];
+      const nA = enPantallaMin(a, p), nB = enPantallaMin(b, p);
+      const largoB = Math.max(nB, (b.hasta ?? dur) - (b.desde ?? 0));
+      const a0 = {...a};
+      // a sale como pronto a su mínimo y b entra entonces; si con los cortes (el motor recorta al corte) alguno no se
+      // lee, los dos se adelantan de 0,1 en 0,1 s (hasta 8 s) hasta que se leen los dos.
+      const ctx = {tramos: tramosDePlanos(p), pls: planosDe(p.camara)};
+      const lee = (x) => tiempoLegible(x, p, ctx).legible >= necesitaLeer(textoDeLectura(x, p)) - 0.05;
+      for (let k = 0; k <= 80; k++) {
+        const ad = r2(Math.max(0, (a0.desde ?? 0) - k * 0.1));
+        const ah = r2(Math.max(ad + nA, Math.min(finA - k * 0.1, dur - nB)));
+        const bd = ah, bh = r2(Math.min(dur, bd + largoB));
+        Object.assign(a, {desde: ad, hasta: ah});
+        Object.assign(b, {desde: bd, hasta: bh});
+        if (bh - bd >= nB - 1e-6 && lee(a) && lee(b)) break;
+      }
+      // Lo que ahora sigue tras un corte lo hace con la misma función (REELS-CINE §6.4.3: «cruza»).
+      for (const x of [a, b]) {
+        const pl = ctx.tramos.find((t) => x.desde >= t.desde - 1e-6 && x.desde < t.hasta - 1e-6);
+        if (pl && (x.hasta ?? dur) > pl.hasta + 0.5 + 1e-6 && pl.hasta < dur - 1e-6) x.cruza = true;
+      }
+      if (b.hasta === dur && b.hasta != null && antes[1][1] == null) b.hasta = null;
+      cambios.push({texto: `${textoDeLectura(a, p).texto} / ${textoDeLectura(b, p).texto}`, antes, despues: [[a.desde, a.hasta], [b.desde, b.hasta]]});
+    }
+  }
+  return {elementos, cambios};
 };

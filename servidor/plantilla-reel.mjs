@@ -12,7 +12,7 @@
 // Cifras y frases: las pone quien escribe el guion, con su fuente. La plantilla no inventa datos: una cartela o un aviso
 // sin «fuente» sale en los avisos.
 import {duracionPropuesta, FUNDIDO_LECTURA, lecturaDe, revisarLectura, revisarPlanosTexto} from './lectura.mjs';
-import {ajustarLectura} from './legibilidad.mjs';
+import {ajustarLectura, revisarSolapesPantalla} from './legibilidad.mjs';
 
 const r2 = (v) => Math.round(v * 100) / 100;
 
@@ -246,7 +246,7 @@ export const plantillaReel = (guion = {}) => {
     Object.assign(elementos[i], {desde: x.desde, hasta: x.hasta});
     if (x.cruza) elementos[i].cruza = true;
   });
-  const revision = [...revisarLectura(p), ...revisarPlanosTexto(p)].map((x) => x.mensaje);
+  const revision = [...revisarLectura(p), ...revisarPlanosTexto(p), ...revisarSolapesPantalla(p)].map((x) => x.mensaje);
   // Tope de textos de mapa a la vez (ESPEC: máx. 4).
   for (const x of planos) {
     const t = x.desde + x.duracion / 2;

@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {elementosPersistentes, normalizar, recortarVidas} from '../servidor/vida-guion.mjs';
-import {ajustarLectura, revisarLegibilidad, tiempoLegible} from '../servidor/legibilidad.mjs';
+import {ajustarLectura, revisarLegibilidad, revisarSolapesPantalla, separarPantalla, tiempoLegible} from '../servidor/legibilidad.mjs';
 import {plantillaReel} from '../servidor/plantilla-reel.mjs';
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -68,5 +68,14 @@ const pr = {duracion: 60, camara: r.planos.map((x, i) => ({t: x.desde, centro: [
 ok(!revisarLegibilidad(pr).length && !r.revision.length, `plantilla: textos legibles con sus cortes (${r.revision.length} avisos)`);
 ok(r.narracion.some((x) => /Rusia/.test(x.texto) && x.desde >= 3 && x.hasta <= 30), 'plantilla: la locución del paso va a la narración');
 
+ok(!revisarSolapesPantalla({duracion: 60, elementos: r.elementos}).length, 'plantilla: cierre y llamada no se pisan');
+// 10. Dos títulos a la vez en el mismo hueco: fallo, y la corrección los encadena respetando la lectura de los dos.
+const ps = {duracion: 60, camara: [{t: 0, centro: [0, 0], zoom: 4}], elementos: [
+  {id: 'c1', tipo: 'titulo', texto: 'El hielo se abre; Rusia vigila', lectura: 'cta', desde: 54.3, hasta: 57.9},
+  {id: 'c2', tipo: 'titulo', texto: 'Síguenos para el próximo mapa', lectura: 'cta', desde: 57.3, hasta: 60}]};
+ok(revisarSolapesPantalla(ps).length === 1, 'dos títulos a la vez: fallo');
+const sp = separarPantalla(ps).elementos;
+ok(!revisarSolapesPantalla({...ps, elementos: sp}).length && !revisarLegibilidad({...ps, elementos: sp}).length,
+  `separados y legibles (${sp.map((e) => `${e.desde}–${e.hasta}`).join(', ')})`);
 console.log(`\n${n - fallos}/${n} pruebas bien`);
 process.exit(fallos ? 1 : 0);
