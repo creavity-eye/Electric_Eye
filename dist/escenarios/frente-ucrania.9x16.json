@@ -389,7 +389,8 @@
    "texto": "El frente de Ucrania",
    "subtitulo": "",
    "posicion": "arriba",
-   "fundido": 0.4
+   "fundido": 0.4,
+   "cruza": true
   },
   {
    "id": "e011o",
@@ -863,12 +864,13 @@
    "posicion": "centro",
    "crece": 1.5,
    "color": "#DD2736",
-   "fundido": 0.4
+   "fundido": 0.4,
+   "cruza": true
   },
   {
    "id": "e012b",
-   "desde": 5.3,
-   "hasta": 9.1,
+   "desde": 6.1,
+   "hasta": 10.9,
    "oculto": false,
    "tipo": "cifra",
    "nombre": "de línea de frente (DeepStateMap)",
@@ -880,7 +882,8 @@
    "posicion": "centro",
    "crece": 1.5,
    "color": "#DD2736",
-   "fundido": 0.4
+   "fundido": 0.4,
+   "cruza": true
   },
   {
    "id": "e012c",
@@ -1342,7 +1345,8 @@
    "texto": "Kilómetro a kilómetro",
    "subtitulo": "",
    "posicion": "abajo",
-   "fundido": 0.4
+   "fundido": 0.4,
+   "cruza": true
   }
  ]
 }

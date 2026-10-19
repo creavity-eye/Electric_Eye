@@ -472,7 +472,8 @@
    "texto": "La Unión Soviética, 1991",
    "subtitulo": "",
    "posicion": "arriba",
-   "fundido": 0.4
+   "fundido": 0.4,
+   "cruza": true
   },
   {
    "id": "e00vy",
@@ -1256,7 +1257,8 @@
    "texto": "26 de diciembre de 1991",
    "subtitulo": "Quince Estados",
    "posicion": "abajo",
-   "fundido": 0.4
+   "fundido": 0.4,
+   "cruza": true
   }
  ]
 }

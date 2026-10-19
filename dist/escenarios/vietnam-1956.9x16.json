@@ -447,7 +447,8 @@
    "texto": "Vietnam, 1956",
    "subtitulo": "",
    "posicion": "arriba",
-   "fundido": 0.4
+   "fundido": 0.4,
+   "cruza": true
   },
   {
    "id": "e00mb",
@@ -1069,7 +1070,8 @@
    "texto": "Julio de 1956",
    "subtitulo": "Sin elecciones: la línea se queda",
    "posicion": "abajo",
-   "fundido": 0.4
+   "fundido": 0.4,
+   "cruza": true
   }
  ]
 }

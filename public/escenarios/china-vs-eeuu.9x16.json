@@ -441,7 +441,8 @@
    "texto": "China contra EE. UU.",
    "subtitulo": "",
    "posicion": "arriba",
-   "fundido": 0.4
+   "fundido": 0.4,
+   "cruza": true
   },
   {
    "id": "e0084",

@@ -417,7 +417,8 @@
    "texto": "La Guerra Fría, 1991",
    "subtitulo": "",
    "posicion": "arriba",
-   "fundido": 0.4
+   "fundido": 0.4,
+   "cruza": true
   },
   {
    "id": "e00sx",
@@ -1333,9 +1334,10 @@
    "tipo": "titulo",
    "nombre": "Título",
    "texto": "Fin de la Guerra Fría",
-   "subtitulo": "La URSS deja de existir",
+   "subtitulo": "La URSS se disuelve",
    "posicion": "abajo",
-   "fundido": 0.4
+   "fundido": 0.4,
+   "cruza": true
   }
  ]
 }

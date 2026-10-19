@@ -271,7 +271,8 @@
    "posicion": "derecha",
    "crece": 1.5,
    "color": "#DD2736",
-   "fundido": 0.4
+   "fundido": 0.4,
+   "cruza": true
   },
   {
    "id": "e012m",

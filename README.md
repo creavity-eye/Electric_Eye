@@ -83,6 +83,19 @@ vistas previas, la exporta en segundo plano y pasa un control de calidad al víd
 Detalle en el [historial de cambios](CHANGELOG.md) y en el
 [informe de la tercera noche](docs/diagnosticos/2026-10-16-noche-3.md).
 
+## Reels narrativos de 90 s
+
+`plantilla_reel` (conector y chat; botón «🎬 Reel de 90 s» del chat del editor; servidor/plantilla-reel.mjs) monta un
+reel 9:16 de 90 s con la estructura de docs/REELS-CINE.md §4: gancho 0–3 s, contexto 3–18, desarrollo 18–58, giro
+58–72, consecuencia 72–82 y cierre 82–90, en 27 planos de cine (servidor/planos-cine.mjs) y con cada texto en pantalla lo
+que tarda en leerse. El revisor comprueba además (§6.4, puntos 3–5) que ningún texto de pantalla cruce de plano sin
+motivo, que cada plano lleve como mucho 3 palabras de pantalla por segundo y que nada nuevo entre en los últimos 0,8 s.
+Muestras (scripts/reel-maestro/, un fotograma por plano):
+
+![Irán](docs/img/reel-maestro-iran-hoja.jpg)
+![Taiwán](docs/img/reel-maestro-taiwan-hoja.jpg)
+![Ucrania](docs/img/reel-maestro-ucrania-hoja.jpg)
+
 ## Galería de escenarios
 
 La pestaña **Escenarios** del editor abre cualquiera de estas piezas en 16:9 o 9:16, lista para editar o

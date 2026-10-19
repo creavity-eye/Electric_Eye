@@ -55,6 +55,8 @@ type Base = {
   /** Segundos de fundido de entrada y salida. */
   fundido: number;
   oculto?: boolean;
+  /** El texto sigue en el plano siguiente con la misma función a propósito (servidor/lectura.mjs, REELS-CINE §6.4.3). */
+  cruza?: boolean;
 };
 
 export type ElemPais = Base & {

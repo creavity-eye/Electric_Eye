@@ -444,7 +444,8 @@
    "texto": "Bloqueo de Taiwán",
    "subtitulo": "",
    "posicion": "arriba",
-   "fundido": 0.4
+   "fundido": 0.4,
+   "cruza": true
   },
   {
    "id": "e00yf",
@@ -458,8 +459,8 @@
   },
   {
    "id": "e00yg",
-   "desde": 5.3,
-   "hasta": 10.2,
+   "desde": 6.1,
+   "hasta": 10.9,
    "oculto": false,
    "tipo": "cifra",
    "nombre": "de agua, medidos sobre el mapa",
@@ -471,7 +472,8 @@
    "posicion": "centro",
    "crece": 1.5,
    "color": "#DD2736",
-   "fundido": 0.4
+   "fundido": 0.4,
+   "cruza": true
   },
   {
    "id": "e00yh",
@@ -1122,7 +1124,8 @@
    "posicion": "centro",
    "crece": 1.5,
    "color": "#DD2736",
-   "fundido": 0.4
+   "fundido": 0.4,
+   "cruza": true
   },
   {
    "id": "e00za",
@@ -1151,7 +1154,8 @@
    "texto": "El estrecho más vigilado",
    "subtitulo": "",
    "posicion": "abajo",
-   "fundido": 0.4
+   "fundido": 0.4,
+   "cruza": true
   }
  ]
 }

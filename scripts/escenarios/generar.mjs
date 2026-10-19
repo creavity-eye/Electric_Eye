@@ -15,7 +15,7 @@ import {avisoPais, exigirModelo} from '../../servidor/catalogo3d.mjs';
 import {ESCENARIOS} from './escenarios.mjs';
 import {reencuadrar} from '../../servidor/reencuadre.mjs';
 import {adaptarCamaraReel, avisosReel} from '../../servidor/planos-cine.mjs';
-import {duracionPropuesta, textoDeLectura} from '../../servidor/lectura.mjs';
+import {duracionPropuesta, revisarPlanosTexto, textoDeLectura} from '../../servidor/lectura.mjs';
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const SALIDA = join(RAIZ, 'public', 'escenarios');
@@ -482,6 +482,9 @@ for (const esc of ESCENARIOS) {
     avisos.push(...avisosCam.map((a) => `Cámara: ${a}`));
     if (avisosCam.length) errores++;
     proyectos[formato] = p;
+    // Títulos y cartelas de la galería que siguen tras un corte (REELS-CINE §6.4.3): el título de apertura y la cifra de
+    // la esquina siguen con la misma función en el plano siguiente; se marcan como cruce a propósito («cruza»).
+    for (const x of revisarPlanosTexto(p)) if (x.problema === 'cruza') p.elementos.find((e) => e.id === x.elemento).cruza = true;
     if (!soloComprobar) writeFileSync(join(SALIDA, `${esc.id}.${formato}.json`), `${JSON.stringify(p, null, 1)}\n`);
 
     guion[vertical ? 'vertical' : 'horizontal'] = {
