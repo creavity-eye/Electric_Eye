@@ -994,7 +994,8 @@
    "color": "#DD2736",
    "discontinua": false,
    "estilo": "objetivo",
-   "fundido": 0.5
+   "fundido": 0.5,
+   "bando": "China"
   },
   {
    "id": "e002t",
@@ -1011,7 +1012,8 @@
    "color": "#DD2736",
    "discontinua": false,
    "estilo": "objetivo",
-   "fundido": 0.5
+   "fundido": 0.5,
+   "bando": "China"
   },
   {
    "id": "e002u",
@@ -1028,7 +1030,8 @@
    "color": "#DD2736",
    "discontinua": false,
    "estilo": "objetivo",
-   "fundido": 0.5
+   "fundido": 0.5,
+   "bando": "China"
   },
   {
    "id": "e002v",
@@ -1192,7 +1195,8 @@
    "color": "#DD2736",
    "discontinua": false,
    "estilo": "objetivo",
-   "fundido": 0.5
+   "fundido": 0.5,
+   "bando": "China"
   },
   {
    "id": "e0035",
@@ -1209,7 +1213,8 @@
    "color": "#DD2736",
    "discontinua": false,
    "estilo": "objetivo",
-   "fundido": 0.5
+   "fundido": 0.5,
+   "bando": "China"
   },
   {
    "id": "e0036",
@@ -1245,7 +1250,8 @@
    "color": "#DD2736",
    "discontinua": false,
    "estilo": "objetivo",
-   "fundido": 0.5
+   "fundido": 0.5,
+   "bando": "China"
   },
   {
    "id": "e0038",

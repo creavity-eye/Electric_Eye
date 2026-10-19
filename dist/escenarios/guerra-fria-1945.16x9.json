@@ -449,7 +449,8 @@
    "fundido": 0.2,
    "forma": "hexagono",
    "rumbo": 14.55,
-   "bandera": "USA"
+   "bandera": "USA",
+   "bando": "Aliados occidentales y sus zonas"
   },
   {
    "id": "e00dg",
@@ -472,7 +473,8 @@
    "fundido": 0.2,
    "forma": "hexagono",
    "rumbo": 14.55,
-   "bandera": "USA"
+   "bandera": "USA",
+   "bando": "Aliados occidentales y sus zonas"
   },
   {
    "id": "e00dg",
@@ -495,7 +497,8 @@
    "fundido": 0.2,
    "forma": "hexagono",
    "rumbo": 14.55,
-   "bandera": "USA"
+   "bandera": "USA",
+   "bando": "Aliados occidentales y sus zonas"
   },
   {
    "id": "e00dg",
@@ -518,7 +521,8 @@
    "fundido": 0.2,
    "forma": "hexagono",
    "rumbo": 14.55,
-   "bandera": "USA"
+   "bandera": "USA",
+   "bando": "Aliados occidentales y sus zonas"
   },
   {
    "id": "e00dg",
@@ -541,7 +545,8 @@
    "fundido": 0.2,
    "forma": "hexagono",
    "rumbo": 14.55,
-   "bandera": "USA"
+   "bandera": "USA",
+   "bando": "Aliados occidentales y sus zonas"
   },
   {
    "id": "e00dg",
@@ -564,7 +569,8 @@
    "fundido": 0.2,
    "forma": "hexagono",
    "rumbo": 14.55,
-   "bandera": "USA"
+   "bandera": "USA",
+   "bando": "Aliados occidentales y sus zonas"
   },
   {
    "id": "e00dg",
@@ -587,7 +593,8 @@
    "fundido": 0.2,
    "forma": "hexagono",
    "rumbo": 14.55,
-   "bandera": "USA"
+   "bandera": "USA",
+   "bando": "Aliados occidentales y sus zonas"
   },
   {
    "id": "e00dg",
@@ -610,7 +617,8 @@
    "fundido": 0.2,
    "forma": "hexagono",
    "rumbo": 14.55,
-   "bandera": "USA"
+   "bandera": "USA",
+   "bando": "Aliados occidentales y sus zonas"
   },
   {
    "id": "e00dg",
@@ -633,7 +641,8 @@
    "fundido": 0.2,
    "forma": "hexagono",
    "rumbo": 14.55,
-   "bandera": "USA"
+   "bandera": "USA",
+   "bando": "Aliados occidentales y sus zonas"
   },
   {
    "id": "e00dg",
@@ -656,7 +665,8 @@
    "fundido": 0.2,
    "forma": "hexagono",
    "rumbo": 14.55,
-   "bandera": "USA"
+   "bandera": "USA",
+   "bando": "Aliados occidentales y sus zonas"
   },
   {
    "id": "e00dg",
@@ -679,7 +689,8 @@
    "fundido": 0.2,
    "forma": "hexagono",
    "rumbo": 14.55,
-   "bandera": "USA"
+   "bandera": "USA",
+   "bando": "Aliados occidentales y sus zonas"
   },
   {
    "id": "e00dg",
@@ -702,7 +713,8 @@
    "fundido": 0.2,
    "forma": "hexagono",
    "rumbo": 14.55,
-   "bandera": "USA"
+   "bandera": "USA",
+   "bando": "Aliados occidentales y sus zonas"
   },
   {
    "id": "e00dg",
@@ -725,7 +737,8 @@
    "fundido": 0.2,
    "forma": "hexagono",
    "rumbo": 14.55,
-   "bandera": "USA"
+   "bandera": "USA",
+   "bando": "Aliados occidentales y sus zonas"
   },
   {
    "id": "e00dg",
@@ -748,7 +761,8 @@
    "fundido": 0.2,
    "forma": "hexagono",
    "rumbo": 14.55,
-   "bandera": "USA"
+   "bandera": "USA",
+   "bando": "Aliados occidentales y sus zonas"
   },
   {
    "id": "e00dh",
@@ -770,7 +784,8 @@
    "tamano": 1,
    "fundido": 0.2,
    "forma": "hexagono",
-   "rumbo": 14.1
+   "rumbo": 14.1,
+   "bando": "URSS y su zona"
   },
   {
    "id": "e00dh",
@@ -792,7 +807,8 @@
    "tamano": 1,
    "fundido": 0.2,
    "forma": "hexagono",
-   "rumbo": 14.1
+   "rumbo": 14.1,
+   "bando": "URSS y su zona"
   },
   {
    "id": "e00dh",
@@ -814,7 +830,8 @@
    "tamano": 1,
    "fundido": 0.2,
    "forma": "hexagono",
-   "rumbo": 14.1
+   "rumbo": 14.1,
+   "bando": "URSS y su zona"
   },
   {
    "id": "e00dh",
@@ -836,7 +853,8 @@
    "tamano": 1,
    "fundido": 0.2,
    "forma": "hexagono",
-   "rumbo": 14.1
+   "rumbo": 14.1,
+   "bando": "URSS y su zona"
   },
   {
    "id": "e00dh",
@@ -858,7 +876,8 @@
    "tamano": 1,
    "fundido": 0.2,
    "forma": "hexagono",
-   "rumbo": 14.1
+   "rumbo": 14.1,
+   "bando": "URSS y su zona"
   },
   {
    "id": "e00dh",
@@ -880,7 +899,8 @@
    "tamano": 1,
    "fundido": 0.2,
    "forma": "hexagono",
-   "rumbo": 14.1
+   "rumbo": 14.1,
+   "bando": "URSS y su zona"
   },
   {
    "id": "e00dh",
@@ -902,7 +922,8 @@
    "tamano": 1,
    "fundido": 0.2,
    "forma": "hexagono",
-   "rumbo": 14.1
+   "rumbo": 14.1,
+   "bando": "URSS y su zona"
   },
   {
    "id": "e00dh",
@@ -924,7 +945,8 @@
    "tamano": 1,
    "fundido": 0.2,
    "forma": "hexagono",
-   "rumbo": 14.1
+   "rumbo": 14.1,
+   "bando": "URSS y su zona"
   },
   {
    "id": "e00dh",
@@ -946,7 +968,8 @@
    "tamano": 1,
    "fundido": 0.2,
    "forma": "hexagono",
-   "rumbo": 14.1
+   "rumbo": 14.1,
+   "bando": "URSS y su zona"
   },
   {
    "id": "e00dh",
@@ -968,7 +991,8 @@
    "tamano": 1,
    "fundido": 0.2,
    "forma": "hexagono",
-   "rumbo": 14.1
+   "rumbo": 14.1,
+   "bando": "URSS y su zona"
   },
   {
    "id": "e00dh",
@@ -990,7 +1014,8 @@
    "tamano": 1,
    "fundido": 0.2,
    "forma": "hexagono",
-   "rumbo": 14.1
+   "rumbo": 14.1,
+   "bando": "URSS y su zona"
   },
   {
    "id": "e00dh",
@@ -1012,7 +1037,8 @@
    "tamano": 1,
    "fundido": 0.2,
    "forma": "hexagono",
-   "rumbo": 14.1
+   "rumbo": 14.1,
+   "bando": "URSS y su zona"
   },
   {
    "id": "e00dh",
@@ -1034,7 +1060,8 @@
    "tamano": 1,
    "fundido": 0.2,
    "forma": "hexagono",
-   "rumbo": 14.1
+   "rumbo": 14.1,
+   "bando": "URSS y su zona"
   },
   {
    "id": "e00dh",
@@ -1056,7 +1083,8 @@
    "tamano": 1,
    "fundido": 0.2,
    "forma": "hexagono",
-   "rumbo": 14.1
+   "rumbo": 14.1,
+   "bando": "URSS y su zona"
   },
   {
    "id": "e00di",
@@ -1073,7 +1101,8 @@
    "color": "#DD2736",
    "discontinua": false,
    "estilo": "objetivo",
-   "fundido": 0.5
+   "fundido": 0.5,
+   "bando": "URSS y su zona"
   },
   {
    "id": "e00dj",
@@ -1191,7 +1220,8 @@
    "estilo": "area",
    "fundido": 0.5,
    "trama": true,
-   "color2": "#9E1B32"
+   "color2": "#9E1B32",
+   "bando": "Aliados occidentales y sus zonas"
   },
   {
    "id": "e00dq",
@@ -1276,7 +1306,8 @@
    "forma": "recta",
    "trazo": 1.6,
    "fundido": 0.2,
-   "estilo": "linea"
+   "estilo": "linea",
+   "bando": "URSS y su zona"
   },
   {
    "id": "e00du",
@@ -1331,7 +1362,8 @@
    "color": "#DD2736",
    "estilo": "pulso",
    "etiqueta": "papel",
-   "fundido": 0.3
+   "fundido": 0.3,
+   "bando": "URSS y su zona"
   },
   {
    "id": "e00dx",
@@ -1503,7 +1535,8 @@
    "forma": "recta",
    "trazo": 3,
    "fundido": 0.2,
-   "estilo": "linea"
+   "estilo": "linea",
+   "bando": "URSS y su zona"
   },
   {
    "id": "e00e6",

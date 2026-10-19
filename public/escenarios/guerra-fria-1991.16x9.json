@@ -686,7 +686,8 @@
    "color": "#4F7DBA",
    "discontinua": false,
    "estilo": "area",
-   "fundido": 0.5
+   "fundido": 0.5,
+   "bando": "OTAN"
   },
   {
    "id": "e00s5",
@@ -856,7 +857,8 @@
    "color": "#DD2736",
    "estilo": "pulso",
    "etiqueta": "papel",
-   "fundido": 0.3
+   "fundido": 0.3,
+   "bando": "URSS y Pacto de Varsovia"
   },
   {
    "id": "e00sf",

@@ -2,6 +2,7 @@
 // Conector MCP de Electric Eye: le da a Claude (app de escritorio o Claude Code) las
 // herramientas para dirigir el editor. Habla con la pestaña abierta a través del puente
 // local (puente.mjs). Si el puente no está en marcha, lo arranca aquí mismo.
+import {asignarBandos} from './bandos-leyenda.mjs';
 import {existsSync, readdirSync, readFileSync, statSync, writeFileSync, mkdirSync} from 'node:fs';
 import {dirname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -48,6 +49,8 @@ const asegurarPuente = async () => {
 
 const orden = async (accion, datos = {}, limiteMs = 120000) => {
   await asegurarPuente();
+  // Cada elemento de un bando de la leyenda lo declara (`bando`): la leyenda viva lo usa por identidad (bandos-leyenda.mjs).
+  if (accion === 'cargar' && datos?.proyecto) asignarBandos(datos.proyecto);
   const r = await fetch(`http://127.0.0.1:${PUERTO}/rpc`, {
     method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({accion, datos, limiteMs}),
   });
@@ -429,7 +432,9 @@ const conLectura = (e, r, ctx) => {
 export const completar = async (e, ctx = {p: {camara: [], estilo: 'atlas'}, avisos: [], creditos: [], notas: []}) =>
   conLectura(e, await completarSinLectura(e, ctx), ctx);
 const completarSinLectura = async (e, ctx) => {
-  const base = {id: randomUUID().slice(0, 8), desde: e.desde ?? 0, hasta: e.hasta ?? null, oculto: false, ...(e.cruza === true ? {cruza: true} : {})}; // cruza: sigue en el plano siguiente a propósito (lectura.mjs, §6.4.3)
+  const base = {id: randomUUID().slice(0, 8), desde: e.desde ?? 0, hasta: e.hasta ?? null, oculto: false, ...(e.cruza === true ? {cruza: true} : {}),
+    // Cualquier elemento (ficha, pin, pieza, diana, ruta…) puede declarar a qué bando de la leyenda pertenece.
+    ...(typeof e.bando === 'string' && e.bando.trim() ? {bando: e.bando.trim()} : {})}; // cruza: sigue en el plano siguiente a propósito (lectura.mjs, §6.4.3)
   const atlas = (ctx.p.estilo ?? 'atlas') === 'atlas';
   const extrasFicha = (x) => ({...(x.rumbo != null ? {rumbo: Number(x.rumbo)} : {}),
     ...(x.bandera ? {bandera: resolverIso(x.bandera).iso} : {})});
@@ -824,6 +829,7 @@ const elemento = z.object({
   'cartela, título, cierre; tabla en guia_de_direccion, «Tiempo de lectura»); "lectura" (rotulo|cartela|subtitulo|aviso en ' +
   'texto; titulo|subtitulo|aviso|cta en titulo) fija el tipo cuando no es el que se deduce. ' +
   'leyenda (sin más campos que desde): explica cada color con el "bando" de cada país resaltado; ponla siempre que haya colores. ' +
+  'Toda ficha, pin, pieza, diana, ruta o columna de un bando lleva también "bando" (el mismo texto): la leyenda solo muestra un bando mientras se ve algo suyo. ' +
   'modelo: pieza 3D del catálogo (buscar_modelos_3d): modelo (clave o nombre: "f-35i", "kheibar", "type-055", "burj-khalifa"), ' +
   'pais (ISO-3 o nombre: la pintura del arsenal de ese país), en o lugar (un monumento sin ellos va a su sitio real), rumbo, ' +
   'tamano, color (bando). Las mismas piezas valen en ruta.movil (+ paisMovil), trafico.modelo (+ pais) y ataque.modelo ' +
@@ -3094,7 +3100,7 @@ servidor.registerTool('carpeta_de_salida', {
 servidor.registerTool('guardar_proyecto', {
   title: 'Guardar proyecto', description: 'Guarda el proyecto en su carpeta de Salidas ("Proyecto (abrir en Electric Eye).mapa.json"), junto a sus vídeos.',
 }, async () => {
-  const p = await proyectoActual();
+  const p = asignarBandos(await proyectoActual());
   if (p.id) {
     const r = await fetch(`http://127.0.0.1:${PUERTO}/trabajos`, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(p)});
     if (r.ok) {

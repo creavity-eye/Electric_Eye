@@ -2282,12 +2282,12 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
         const disc = e.discontinua ? 1 : 0;
         const estilo = e.estilo ?? 'area';
         const anillo = (radio: number, props: Record<string, number | string>) =>
-          zonas.push({type: 'Feature', properties: {color: e.color, op, disc, relleno: 0.18, ...props},
+          zonas.push({type: 'Feature', properties: {eid: e.id, color: e.color, op, disc, relleno: 0.18, ...props},
             geometry: {type: 'Polygon', coordinates: [circulo(e.en, radio)]}});
         const atlas = p.estilo === 'atlas';
         // disc 2: sin trazo de borde (ninguna de las dos capas de borde lo dibuja); el relleno da el canto nítido.
         const corona = (r0: number, r1: number, props: Record<string, number | string>) =>
-          zonas.push({type: 'Feature', properties: {color: e.color, op, disc: 2, relleno: 1, ...props},
+          zonas.push({type: 'Feature', properties: {eid: e.id, color: e.color, op, disc: 2, relleno: 1, ...props},
             geometry: {type: 'Polygon', coordinates: [circulo(e.en, r0), circulo(e.en, r1).reverse()]}});
         if (estilo === 'objetivo' && atlas) {
           // Diana de CaspianReport (f_0077, f_0087, f_0133, f_0208): anillo exterior fino (6 % del radio) y, en el
@@ -2304,12 +2304,12 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
           anillo(r * 0.55 * lat, {relleno: 0, disc: 0});
         } else if (estilo === 'radar' && atlas) {
           // Radar de f_0004: disco translúcido sin borde y un sector de 50° de bordes nítidos que gira (90°/s).
-          zonas.push({type: 'Feature', properties: {color: e.color, op, disc: 2, relleno: 0.38},
+          zonas.push({type: 'Feature', properties: {eid: e.id, color: e.color, op, disc: 2, relleno: 0.38},
             geometry: {type: 'Polygon', coordinates: [circulo(e.en, r)]}});
           const borde = circulo(e.en, r, 360);
           const a0 = Math.floor((((t - e.desde) * 90) % 360 + 360) % 360);
           const arco = Array.from({length: 51}, (_, i) => borde[(a0 + i) % 360]);
-          zonas.push({type: 'Feature', properties: {color: e.color, op, disc: 2, relleno: 0.42},
+          zonas.push({type: 'Feature', properties: {eid: e.id, color: e.color, op, disc: 2, relleno: 0.42},
             geometry: {type: 'Polygon', coordinates: [[e.en, ...arco, e.en]]}});
         } else if (estilo === 'radar') {
           // Alcance translúcido y una onda que sale del centro cada 1,8 s.
@@ -2415,7 +2415,7 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
         const f = e.avance > 0 ? suave(Math.min(1, Math.max(0, (t - e.desde) / e.avance))) : 1;
         const mp = barrido(e.iso, e.direccion, f * e.hasta_fraccion, e.limite);
         if (mp && mp.length) {
-          territorios.push({type: 'Feature', properties: {color: e.color, op: op * e.opacidad * (e.trama ? 0.25 : 1),
+          territorios.push({type: 'Feature', properties: {eid: e.id, color: e.color, op: op * e.opacidad * (e.trama ? 0.25 : 1),
             borde: oscurecer(e.color, 0.8)}, geometry: {type: 'MultiPolygon', coordinates: mp}});
           if (e.trama) {
             const img = idTrama(e.color, e.color2);

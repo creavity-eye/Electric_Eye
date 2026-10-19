@@ -604,7 +604,8 @@
    "discontinua": false,
    "estilo": "area",
    "fundido": 0.5,
-   "trama": true
+   "trama": true,
+   "bando": "Irán y su red de aliados"
   },
   {
    "id": "e00ah",
@@ -641,7 +642,8 @@
    "discontinua": false,
    "estilo": "area",
    "fundido": 0.5,
-   "trama": true
+   "trama": true,
+   "bando": "Irán y su red de aliados"
   },
   {
    "id": "e00aj",
@@ -678,7 +680,8 @@
    "discontinua": false,
    "estilo": "area",
    "fundido": 0.5,
-   "trama": true
+   "trama": true,
+   "bando": "Irán y su red de aliados"
   },
   {
    "id": "e00al",
@@ -798,7 +801,8 @@
    "color": "#DD2736",
    "discontinua": false,
    "estilo": "objetivo",
-   "fundido": 0.5
+   "fundido": 0.5,
+   "bando": "Instalaciones atacadas (jun. 2025)"
   },
   {
    "id": "e00aq",
@@ -815,7 +819,8 @@
    "color": "#DD2736",
    "discontinua": false,
    "estilo": "objetivo",
-   "fundido": 0.5
+   "fundido": 0.5,
+   "bando": "Instalaciones atacadas (jun. 2025)"
   },
   {
    "id": "e00ar",
@@ -832,7 +837,8 @@
    "color": "#DD2736",
    "discontinua": false,
    "estilo": "objetivo",
-   "fundido": 0.5
+   "fundido": 0.5,
+   "bando": "Instalaciones atacadas (jun. 2025)"
   },
   {
    "id": "e00as",
@@ -932,7 +938,8 @@
    "fundido": 0.2,
    "estilo": "linea",
    "movil": "avion",
-   "tamanoMovil": 1
+   "tamanoMovil": 1,
+   "bando": "Israel, EE. UU. y sus bases"
   },
   {
    "id": "e00ax",
@@ -960,7 +967,8 @@
    "fundido": 0.2,
    "estilo": "linea",
    "movil": "avion",
-   "tamanoMovil": 1
+   "tamanoMovil": 1,
+   "bando": "Israel, EE. UU. y sus bases"
   },
   {
    "id": "e00ay",
@@ -1001,7 +1009,8 @@
    "tamano": 1,
    "fundido": 0.2,
    "forma": "hexagono",
-   "bandera": "USA"
+   "bandera": "USA",
+   "bando": "Israel, EE. UU. y sus bases"
   },
   {
    "id": "e00b0",
@@ -1023,7 +1032,8 @@
    "tamano": 1,
    "fundido": 0.2,
    "forma": "hexagono",
-   "bandera": "USA"
+   "bandera": "USA",
+   "bando": "Israel, EE. UU. y sus bases"
   },
   {
    "id": "e00b1",
@@ -1046,7 +1056,8 @@
    "fundido": 0.2,
    "forma": "unidad",
    "rumbo": 320,
-   "bandera": "USA"
+   "bandera": "USA",
+   "bando": "Israel, EE. UU. y sus bases"
   },
   {
    "id": "e00b2",
@@ -1069,7 +1080,8 @@
    "fundido": 0.2,
    "forma": "unidad",
    "rumbo": 300,
-   "bandera": "USA"
+   "bandera": "USA",
+   "bando": "Israel, EE. UU. y sus bases"
   },
   {
    "id": "e00b3",
@@ -1097,7 +1109,8 @@
    "fundido": 0.2,
    "estilo": "linea",
    "movil": "misil",
-   "tamanoMovil": 1
+   "tamanoMovil": 1,
+   "bando": "Irán y su red de aliados"
   },
   {
    "id": "e00b4",
@@ -1114,7 +1127,8 @@
    "color": "#DD2736",
    "discontinua": false,
    "estilo": "objetivo",
-   "fundido": 0.5
+   "fundido": 0.5,
+   "bando": "Instalaciones atacadas (jun. 2025)"
   },
   {
    "id": "e00b5",

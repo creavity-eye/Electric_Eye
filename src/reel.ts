@@ -34,7 +34,37 @@ export const cajaLeyendaReel = (w: number): [number, number, number, number] => 
 };
 
 /** Una entrada de la leyenda única: muestra de color y texto. */
-export type EntradaReel = {texto: string; color: string; op: number; tipo?: 'caja' | 'linea'};
+const lab = (hex: string) => {
+  const m = /^#?([0-9a-f]{6})$/i.exec(String(hex ?? '').trim());
+  if (!m) return null;
+  const n = parseInt(m[1], 16);
+  const f = (c: number) => { c /= 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
+  const [r, g, b] = [f((n >> 16) & 255), f((n >> 8) & 255), f(n & 255)];
+  const t = (v: number) => (v > 0.008856 ? Math.cbrt(v) : 7.787 * v + 16 / 116);
+  const X = t((0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.95047), Y = t(0.2126 * r + 0.7152 * g + 0.0722 * b);
+  const Z = t((0.0193 * r + 0.1192 * g + 0.9505 * b) / 1.08883);
+  return [116 * Y - 16, 500 * (X - Y), 200 * (Y - Z)];
+};
+/** Distancia ΔE (CIE76, Lab) entre dos colores #RRGGBB, o Infinity. */
+export const distanciaColor = (a: string, b: string) => {
+  const x = lab(a), y = lab(b);
+  return x && y ? Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]) : Infinity;
+};
+/**
+ * ¿Misma familia de color? ΔE < 60 y matiz a menos de 20°, con croma ≥ 15 en los dos; grises y cremas solo con su color
+ * casi exacto (ΔE < 8). Mismo criterio que servidor/bandos-leyenda.mjs (allí está explicado con ejemplos).
+ */
+export const mismaFamilia = (a: string, b: string) => {
+  const x = lab(a), y = lab(b);
+  if (!x || !y) return Boolean(a) && String(a).trim().toLowerCase() === String(b ?? '').trim().toLowerCase();
+  const de = Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]);
+  if (Math.hypot(x[1], x[2]) < 15 || Math.hypot(y[1], y[2]) < 15) return de < 8;
+  const dh = Math.abs(((Math.atan2(x[2], x[1]) - Math.atan2(y[2], y[1])) * 180 / Math.PI + 540) % 360 - 180);
+  return de < 60 && dh < 20;
+};
+
+/** `ids`: elementos del proyecto que producen la entrada; su presencia en el encuadre decide si se pinta (overlay.ts). */
+export type EntradaReel = {texto: string; color: string; op: number; tipo?: 'caja' | 'linea'; ids?: string[]};
 
 /**
  * Registro de las cajas de texto pintadas en el fotograma (px del lienzo): lo leen la comprobación automática

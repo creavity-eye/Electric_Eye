@@ -492,7 +492,8 @@
    "forma": "unidad",
    "rumbo": 135,
    "bandera": "UKR",
-   "pais": "UKR"
+   "pais": "UKR",
+   "bando": "Ucrania"
   },
   {
    "id": "e011v",
@@ -516,7 +517,8 @@
    "forma": "unidad",
    "rumbo": 135,
    "bandera": "UKR",
-   "pais": "UKR"
+   "pais": "UKR",
+   "bando": "Ucrania"
   },
   {
    "id": "e011w",
@@ -540,7 +542,8 @@
    "forma": "unidad",
    "rumbo": 315,
    "bandera": "RUS",
-   "pais": "RUS"
+   "pais": "RUS",
+   "bando": "Rusia y territorio ocupado"
   },
   {
    "id": "e011x",
@@ -621,7 +624,8 @@
    "forma": "unidad",
    "rumbo": 135,
    "bandera": "UKR",
-   "pais": "UKR"
+   "pais": "UKR",
+   "bando": "Ucrania"
   },
   {
    "id": "e0121",
@@ -645,7 +649,8 @@
    "forma": "unidad",
    "rumbo": 135,
    "bandera": "UKR",
-   "pais": "UKR"
+   "pais": "UKR",
+   "bando": "Ucrania"
   },
   {
    "id": "e0122",
@@ -669,7 +674,8 @@
    "forma": "unidad",
    "rumbo": 315,
    "bandera": "RUS",
-   "pais": "RUS"
+   "pais": "RUS",
+   "bando": "Rusia y territorio ocupado"
   },
   {
    "id": "e0123",
@@ -750,7 +756,8 @@
    "forma": "unidad",
    "rumbo": 300,
    "bandera": "RUS",
-   "pais": "RUS"
+   "pais": "RUS",
+   "bando": "Rusia y territorio ocupado"
   },
   {
    "id": "e0127",
@@ -779,7 +786,8 @@
    "estilo": "linea",
    "movil": "lancet",
    "tamanoMovil": 1.65,
-   "paisMovil": "RUS"
+   "paisMovil": "RUS",
+   "bando": "Rusia y territorio ocupado"
   },
   {
    "id": "e0128",
@@ -808,7 +816,8 @@
    "estilo": "linea",
    "movil": "lancet",
    "tamanoMovil": 1.65,
-   "paisMovil": "RUS"
+   "paisMovil": "RUS",
+   "bando": "Rusia y territorio ocupado"
   },
   {
    "id": "e0129",
@@ -905,7 +914,8 @@
    "fundido": 0.2,
    "forma": "hexagono",
    "rumbo": 14.67,
-   "bandera": "RUS"
+   "bandera": "RUS",
+   "bando": "Rusia y territorio ocupado"
   },
   {
    "id": "e012d",
@@ -928,7 +938,8 @@
    "fundido": 0.2,
    "forma": "hexagono",
    "rumbo": 14.67,
-   "bandera": "RUS"
+   "bandera": "RUS",
+   "bando": "Rusia y territorio ocupado"
   },
   {
    "id": "e012d",
@@ -951,7 +962,8 @@
    "fundido": 0.2,
    "forma": "hexagono",
    "rumbo": 14.67,
-   "bandera": "RUS"
+   "bandera": "RUS",
+   "bando": "Rusia y territorio ocupado"
   },
   {
    "id": "e012d",
@@ -974,7 +986,8 @@
    "fundido": 0.2,
    "forma": "hexagono",
    "rumbo": 14.67,
-   "bandera": "RUS"
+   "bandera": "RUS",
+   "bando": "Rusia y territorio ocupado"
   },
   {
    "id": "e012d",
@@ -997,7 +1010,8 @@
    "fundido": 0.2,
    "forma": "hexagono",
    "rumbo": 14.67,
-   "bandera": "RUS"
+   "bandera": "RUS",
+   "bando": "Rusia y territorio ocupado"
   },
   {
    "id": "e012d",
@@ -1020,7 +1034,8 @@
    "fundido": 0.2,
    "forma": "hexagono",
    "rumbo": 14.67,
-   "bandera": "RUS"
+   "bandera": "RUS",
+   "bando": "Rusia y territorio ocupado"
   },
   {
    "id": "e012d",
@@ -1043,7 +1058,8 @@
    "fundido": 0.2,
    "forma": "hexagono",
    "rumbo": 14.67,
-   "bandera": "RUS"
+   "bandera": "RUS",
+   "bando": "Rusia y territorio ocupado"
   },
   {
    "id": "e012d",
@@ -1066,7 +1082,8 @@
    "fundido": 0.2,
    "forma": "hexagono",
    "rumbo": 14.67,
-   "bandera": "RUS"
+   "bandera": "RUS",
+   "bando": "Rusia y territorio ocupado"
   },
   {
    "id": "e012d",
@@ -1089,7 +1106,8 @@
    "fundido": 0.2,
    "forma": "hexagono",
    "rumbo": 14.67,
-   "bandera": "RUS"
+   "bandera": "RUS",
+   "bando": "Rusia y territorio ocupado"
   },
   {
    "id": "e012e",
@@ -1112,7 +1130,8 @@
    "fundido": 0.2,
    "forma": "hexagono",
    "rumbo": 14.55,
-   "bandera": "UKR"
+   "bandera": "UKR",
+   "bando": "Ucrania"
   },
   {
    "id": "e012e",
@@ -1135,7 +1154,8 @@
    "fundido": 0.2,
    "forma": "hexagono",
    "rumbo": 14.55,
-   "bandera": "UKR"
+   "bandera": "UKR",
+   "bando": "Ucrania"
   },
   {
    "id": "e012e",
@@ -1158,7 +1178,8 @@
    "fundido": 0.2,
    "forma": "hexagono",
    "rumbo": 14.55,
-   "bandera": "UKR"
+   "bandera": "UKR",
+   "bando": "Ucrania"
   },
   {
    "id": "e012e",
@@ -1181,7 +1202,8 @@
    "fundido": 0.2,
    "forma": "hexagono",
    "rumbo": 14.55,
-   "bandera": "UKR"
+   "bandera": "UKR",
+   "bando": "Ucrania"
   },
   {
    "id": "e012e",
@@ -1204,7 +1226,8 @@
    "fundido": 0.2,
    "forma": "hexagono",
    "rumbo": 14.55,
-   "bandera": "UKR"
+   "bandera": "UKR",
+   "bando": "Ucrania"
   },
   {
    "id": "e012e",
@@ -1227,7 +1250,8 @@
    "fundido": 0.2,
    "forma": "hexagono",
    "rumbo": 14.55,
-   "bandera": "UKR"
+   "bandera": "UKR",
+   "bando": "Ucrania"
   },
   {
    "id": "e012e",
@@ -1250,7 +1274,8 @@
    "fundido": 0.2,
    "forma": "hexagono",
    "rumbo": 14.55,
-   "bandera": "UKR"
+   "bandera": "UKR",
+   "bando": "Ucrania"
   },
   {
    "id": "e012e",
@@ -1273,7 +1298,8 @@
    "fundido": 0.2,
    "forma": "hexagono",
    "rumbo": 14.55,
-   "bandera": "UKR"
+   "bandera": "UKR",
+   "bando": "Ucrania"
   },
   {
    "id": "e012e",
@@ -1296,7 +1322,8 @@
    "fundido": 0.2,
    "forma": "hexagono",
    "rumbo": 14.55,
-   "bandera": "UKR"
+   "bandera": "UKR",
+   "bando": "Ucrania"
   },
   {
    "id": "e012f",

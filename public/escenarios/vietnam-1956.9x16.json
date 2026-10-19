@@ -644,7 +644,8 @@
    "color": "#DD2736",
    "discontinua": false,
    "estilo": "objetivo",
-   "fundido": 0.5
+   "fundido": 0.5,
+   "bando": "Vietnam del Norte (RDV)"
   },
   {
    "id": "e00mr",
@@ -895,7 +896,8 @@
    "forma": "recta",
    "trazo": 1.4,
    "fundido": 0.2,
-   "estilo": "linea"
+   "estilo": "linea",
+   "bando": "Vietnam del Norte (RDV)"
   },
   {
    "id": "e00n1",
@@ -966,7 +968,8 @@
    "fundido": 0.2,
    "estilo": "linea",
    "movil": "barco",
-   "tamanoMovil": 1
+   "tamanoMovil": 1,
+   "bando": "Vietnam del Sur"
   },
   {
    "id": "e00n3",
@@ -1002,7 +1005,8 @@
    "color": "#4F7DBA",
    "estilo": "capital",
    "etiqueta": "halo",
-   "fundido": 0.3
+   "fundido": 0.3,
+   "bando": "Vietnam del Sur"
   },
   {
    "id": "e00n5",
@@ -1043,7 +1047,8 @@
    "tamano": 1,
    "fundido": 0.2,
    "forma": "hexagono",
-   "bandera": "USA"
+   "bandera": "USA",
+   "bando": "Vietnam del Sur"
   },
   {
    "id": "e00n7",
@@ -1104,7 +1109,8 @@
    "forma": "arco",
    "trazo": 1.6,
    "fundido": 0.2,
-   "estilo": "linea"
+   "estilo": "linea",
+   "bando": "Vietnam del Norte (RDV)"
   },
   {
    "id": "e00na",

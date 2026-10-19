@@ -510,7 +510,8 @@
    "forma": "unidad",
    "rumbo": 300,
    "bandera": "IRN",
-   "pais": "IRN"
+   "pais": "IRN",
+   "bando": "Irán (CGRI)"
   },
   {
    "id": "e00zr",
@@ -572,7 +573,8 @@
    "forma": "unidad",
    "rumbo": 180,
    "bandera": "IRN",
-   "pais": "IRN"
+   "pais": "IRN",
+   "bando": "Irán (CGRI)"
   },
   {
    "id": "e00zu",
@@ -600,7 +602,8 @@
    "fundido": 0.2,
    "estilo": "linea",
    "movil": "shahed",
-   "tamanoMovil": 1.1
+   "tamanoMovil": 1.1,
+   "bando": "Irán (CGRI)"
   },
   {
    "id": "e00zv",
@@ -628,7 +631,8 @@
    "fundido": 0.2,
    "estilo": "linea",
    "movil": "shahed",
-   "tamanoMovil": 1.1
+   "tamanoMovil": 1.1,
+   "bando": "Irán (CGRI)"
   },
   {
    "id": "e00zw",

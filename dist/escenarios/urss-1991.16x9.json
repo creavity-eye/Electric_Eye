@@ -579,7 +579,8 @@
    "color": "#DD2736",
    "estilo": "pulso",
    "etiqueta": "papel",
-   "fundido": 0.3
+   "fundido": 0.3,
+   "bando": "Unión Soviética"
   },
   {
    "id": "e00va",
@@ -733,7 +734,8 @@
    "color": "#DD2736",
    "estilo": "pulso",
    "etiqueta": "papel",
-   "fundido": 0.3
+   "fundido": 0.3,
+   "bando": "Unión Soviética"
   },
   {
    "id": "e00vj",
@@ -913,7 +915,8 @@
    "color": "#DD2736",
    "estilo": "pulso",
    "etiqueta": "papel",
-   "fundido": 0.3
+   "fundido": 0.3,
+   "bando": "Unión Soviética"
   },
   {
    "id": "e00vu",

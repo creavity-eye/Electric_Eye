@@ -361,7 +361,8 @@
    "forma": "recta",
    "trazo": 3,
    "fundido": 0.2,
-   "estilo": "linea"
+   "estilo": "linea",
+   "bando": "China"
   },
   {
    "id": "e007d",
@@ -417,7 +418,8 @@
    "tamano": 1,
    "fundido": 0.2,
    "forma": "hexagono",
-   "bandera": "USA"
+   "bandera": "USA",
+   "bando": "EE. UU. y aliados"
   },
   {
    "id": "e007g",
@@ -439,7 +441,8 @@
    "tamano": 1,
    "fundido": 0.2,
    "forma": "hexagono",
-   "bandera": "USA"
+   "bandera": "USA",
+   "bando": "EE. UU. y aliados"
   },
   {
    "id": "e007h",
@@ -461,7 +464,8 @@
    "tamano": 1,
    "fundido": 0.2,
    "forma": "hexagono",
-   "bandera": "USA"
+   "bandera": "USA",
+   "bando": "EE. UU. y aliados"
   },
   {
    "id": "e007i",
@@ -483,7 +487,8 @@
    "tamano": 1,
    "fundido": 0.2,
    "forma": "hexagono",
-   "bandera": "USA"
+   "bandera": "USA",
+   "bando": "EE. UU. y aliados"
   },
   {
    "id": "e007j",
@@ -506,7 +511,8 @@
    "fundido": 0.2,
    "forma": "unidad",
    "rumbo": 230,
-   "bandera": "USA"
+   "bandera": "USA",
+   "bando": "EE. UU. y aliados"
   },
   {
    "id": "e007k",
@@ -582,7 +588,8 @@
    "estilo": "area",
    "fundido": 0.5,
    "trama": true,
-   "color2": "#4F7DBA"
+   "color2": "#4F7DBA",
+   "bando": "China"
   },
   {
    "id": "e007o",
@@ -604,7 +611,8 @@
    "tamano": 1,
    "fundido": 0.2,
    "forma": "hexagono",
-   "bandera": "CHN"
+   "bandera": "CHN",
+   "bando": "China"
   },
   {
    "id": "e007p",
@@ -626,7 +634,8 @@
    "tamano": 1,
    "fundido": 0.2,
    "forma": "hexagono",
-   "bandera": "CHN"
+   "bandera": "CHN",
+   "bando": "China"
   },
   {
    "id": "e007q",
@@ -648,7 +657,8 @@
    "tamano": 1,
    "fundido": 0.2,
    "forma": "hexagono",
-   "bandera": "CHN"
+   "bandera": "CHN",
+   "bando": "China"
   },
   {
    "id": "e007r",
@@ -671,7 +681,8 @@
    "fundido": 0.2,
    "forma": "unidad",
    "rumbo": 200,
-   "bandera": "CHN"
+   "bandera": "CHN",
+   "bando": "China"
   },
   {
    "id": "e007s",
@@ -694,7 +705,8 @@
    "fundido": 0.2,
    "forma": "unidad",
    "rumbo": 150,
-   "bandera": "CHN"
+   "bandera": "CHN",
+   "bando": "China"
   },
   {
    "id": "e007t",
@@ -850,7 +862,8 @@
    "tamano": 0.5,
    "fundido": 0.2,
    "forma": "hexagono",
-   "bandera": "CHN"
+   "bandera": "CHN",
+   "bando": "China"
   },
   {
    "id": "e007z",
@@ -872,7 +885,8 @@
    "tamano": 0.5,
    "fundido": 0.2,
    "forma": "hexagono",
-   "bandera": "USA"
+   "bandera": "USA",
+   "bando": "EE. UU. y aliados"
   },
   {
    "id": "e0080",

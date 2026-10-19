@@ -14,7 +14,7 @@ import type {ExpressionSpecification, FilterSpecification, GeoJSONSource, LayerS
 import {pintarEncima, relevoDe, visibilidad, visibilidadConCortes} from './geo';
 import {cortesDe} from './camara';
 import {esFormatoMovil, LETRA_MOVIL} from './formatos';
-import {anotarTexto, type EntradaReel} from './reel';
+import {anotarTexto, distanciaColor, type EntradaReel, mismaFamilia} from './reel';
 import {BANDOS, filtroSinOcultos, paletaDe} from './estilos';
 import type {ElemFrente, ElemPais, ElemTerritorio, Elemento, LonLat, OpcionesEstilo, Proyecto} from './proyecto';
 
@@ -831,13 +831,27 @@ export const pintarEpocas = (ctx: CanvasRenderingContext2D, w: number, h: number
     .map((e) => visibilidad(t, e.desde, e.hasta, e.fundido)));
   const opLey = visibilidad(t, leyenda.desde, leyenda.hasta, leyenda.fundido) * (apoyo.leyendaReel ? 1 : 1 - tituloAbajo);
   if (opLey <= 0) return;
-  const filas = new Map<string, {color: string; op: number}>();
+  const filas = new Map<string, {color: string; op: number; ids?: string[]}>();
   if (leyenda.entradas?.length) {
-    for (const x of leyenda.entradas) filas.set(x.texto, {color: x.color, op: 1});
+    // Entradas dadas a mano: las producen los elementos de ese bando (identidad) y, sin bando, los de su misma familia
+    // de color (src/reel.ts, mismaFamilia; la más cercana si casan varias). La leyenda viva del reel las muestra solo
+    // mientras alguno de ellos se ve (overlay.ts).
+    const ents = leyenda.entradas;
+    const ids = new Map<string, string[]>(ents.map((x) => [x.texto, []]));
+    for (const e of p.elementos) {
+      if (e.oculto || e.tipo === 'leyenda' || e.tipo === 'texto' || e.tipo === 'titulo') continue;
+      const bando = typeof e.bando === 'string' ? e.bando.trim() : '';
+      // Un bando que no es ninguna fila (otra redacción: «… y bases del Golfo») no la excluye: decide su color.
+      if (bando && ids.has(bando)) { ids.get(bando)!.push(e.id); continue; }
+      const color = 'color' in e && typeof e.color === 'string' ? e.color : '';
+      const fila = ents.filter((x) => mismaFamilia(color, x.color)).sort((a, b) => distanciaColor(color, a.color) - distanciaColor(color, b.color))[0];
+      if (fila) ids.get(fila.texto)?.push(e.id);
+    }
+    for (const x of ents) filas.set(x.texto, {color: x.color, op: 1, ids: ids.get(x.texto)});
   } else {
     // Sin «bando», se agrupan por color con los nombres de sus países (antes no salían y la leyenda quedaba vacía: el
     // naranja de Malí, Burkina Faso y Níger sin explicar en todo el vídeo del Sahel).
-    const sinBando = new Map<string, {nombres: string[]; op: number}>();
+    const sinBando = new Map<string, {nombres: string[]; op: number; ids: string[]}>();
     for (const e of p.elementos) {
       // Y las zonas con trama (en disputa): sin entrada, el rayado de Aksai Chin no se leía.
       const zonaTrama = e.tipo === 'zona' && Boolean(e.trama);
@@ -846,7 +860,8 @@ export const pintarEpocas = (ctx: CanvasRenderingContext2D, w: number, h: number
       if (op <= 0) continue;
       const color = e.color || BANDOS.adversario;
       if (!('bando' in e) || !e.bando) {
-        const g = sinBando.get(color) ?? {nombres: [], op: 0};
+        const g = sinBando.get(color) ?? {nombres: [], op: 0, ids: []};
+        g.ids.push(e.id);
         const nombre = String(e.nombre ?? '').trim();
         // Los nombres por defecto («Zona», «Territorio») no explican nada: sin bando ni nombre propio no entran.
         if (nombre && !/^(zona|territorio|frente|pa[ií]s)$/i.test(nombre) && !g.nombres.includes(nombre)) g.nombres.push(nombre);
@@ -856,12 +871,18 @@ export const pintarEpocas = (ctx: CanvasRenderingContext2D, w: number, h: number
       }
       const bando = String(e.bando);
       const ya = filas.get(bando);
-      filas.set(bando, {color: ya?.color ?? color, op: Math.max(ya?.op ?? 0, op)});
+      filas.set(bando, {color: ya?.color ?? color, op: Math.max(ya?.op ?? 0, op), ids: [...(ya?.ids ?? []), e.id]});
+    }
+    // Fichas, pines, piezas, dianas, rutas… con bando: cuentan para la fila de su bando (no crean filas).
+    for (const e of p.elementos) {
+      if (e.oculto || ['pais', 'territorio', 'frente', 'zona', 'leyenda'].includes(e.tipo)) continue;
+      const f = typeof e.bando === 'string' ? filas.get(e.bando.trim()) : undefined;
+      if (f) f.ids = [...(f.ids ?? []), e.id];
     }
     for (const [color, g] of sinBando) {
       if (!g.nombres.length) continue;
       const texto = g.nombres.length <= 3 ? g.nombres.join(', ') : `${g.nombres.slice(0, 2).join(', ')} y ${g.nombres.length - 2} más`;
-      if (!filas.has(texto)) filas.set(texto, {color, op: g.op});
+      if (!filas.has(texto)) filas.set(texto, {color, op: g.op, ids: g.ids});
     }
     // Dos entradas del mismo color que dicen lo mismo («Rusia» y «Ocupado por Rusia», del país y de su frente) se funden
     // en una: «Rusia y territorio ocupado». Si una contiene a la otra, queda la más corta.
@@ -872,10 +893,10 @@ export const pintarEpocas = (ctx: CanvasRenderingContext2D, w: number, h: number
         const ocupado = b.match(/^ocupad[oa] por (.+)$/i);
         if (ocupado && ocupado[1].trim().toLowerCase() === a.trim().toLowerCase()) {
           filas.delete(a); filas.delete(b);
-          filas.set(`${a} y territorio ocupado`, {color: va.color, op: Math.max(va.op, vb.op)});
+          filas.set(`${a} y territorio ocupado`, {color: va.color, op: Math.max(va.op, vb.op), ids: [...(va.ids ?? []), ...(vb.ids ?? [])]});
         } else if (b.toLowerCase().includes(a.toLowerCase())) {
           filas.delete(b);
-          filas.set(a, {color: va.color, op: Math.max(va.op, vb.op)});
+          filas.set(a, {color: va.color, op: Math.max(va.op, vb.op), ids: [...(va.ids ?? []), ...(vb.ids ?? [])]});
         }
       }
     }
@@ -883,7 +904,7 @@ export const pintarEpocas = (ctx: CanvasRenderingContext2D, w: number, h: number
   if (!filas.size) return;
   // Reel (9:16): una sola leyenda en el hueco fijo de la especificación; overlay.ts la pinta con las de las capas.
   if (apoyo.leyendaReel) {
-    apoyo.leyendaReel([...filas.entries()].map(([texto, f]) => ({texto, color: f.color, op: f.op * opLey})));
+    apoyo.leyendaReel([...filas.entries()].map(([texto, f]) => ({texto, color: f.color, op: f.op * opLey, ids: f.ids})));
     return;
   }
   ctx.save();

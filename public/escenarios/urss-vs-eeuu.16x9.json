@@ -733,7 +733,8 @@
    "color": "#4F7DBA",
    "discontinua": false,
    "estilo": "area",
-   "fundido": 0.5
+   "fundido": 0.5,
+   "bando": "EE. UU. y OTAN"
   },
   {
    "id": "e004b",
@@ -789,7 +790,8 @@
    "fondo": "color",
    "tamano": 1,
    "fundido": 0.2,
-   "forma": "hexagono"
+   "forma": "hexagono",
+   "bando": "URSS y Pacto de Varsovia"
   },
   {
    "id": "e004e",
@@ -815,7 +817,8 @@
    "forma": "recta",
    "trazo": 1.2,
    "fundido": 0.2,
-   "estilo": "linea"
+   "estilo": "linea",
+   "bando": "URSS y Pacto de Varsovia"
   },
   {
    "id": "e004f",
@@ -934,7 +937,8 @@
    "color": "#DD2736",
    "discontinua": false,
    "estilo": "objetivo",
-   "fundido": 0.5
+   "fundido": 0.5,
+   "bando": "URSS y Pacto de Varsovia"
   },
   {
    "id": "e004m",
@@ -970,7 +974,8 @@
    "color": "#DD2736",
    "discontinua": false,
    "estilo": "objetivo",
-   "fundido": 0.5
+   "fundido": 0.5,
+   "bando": "URSS y Pacto de Varsovia"
   },
   {
    "id": "e004o",
@@ -1035,7 +1040,8 @@
    "trazo": 2.2,
    "fundido": 0.2,
    "estilo": "ataque",
-   "anchoKm": 60
+   "anchoKm": 60,
+   "bando": "URSS y Pacto de Varsovia"
   },
   {
    "id": "e004r",

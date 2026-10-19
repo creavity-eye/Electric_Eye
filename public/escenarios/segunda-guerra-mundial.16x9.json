@@ -909,7 +909,8 @@
    "trazo": 2.4,
    "fundido": 0.2,
    "estilo": "ataque",
-   "anchoKm": 60
+   "anchoKm": 60,
+   "bando": "Eje y territorio que controla"
   },
   {
    "id": "e00il",
@@ -1243,7 +1244,8 @@
    "trazo": 3,
    "fundido": 0.2,
    "estilo": "ataque",
-   "anchoKm": 80
+   "anchoKm": 80,
+   "bando": "Eje y territorio que controla"
   },
   {
    "id": "e00ix",
@@ -1278,7 +1280,8 @@
    "trazo": 3,
    "fundido": 0.2,
    "estilo": "ataque",
-   "anchoKm": 90
+   "anchoKm": 90,
+   "bando": "Eje y territorio que controla"
   },
   {
    "id": "e00iy",
@@ -1309,7 +1312,8 @@
    "trazo": 3,
    "fundido": 0.2,
    "estilo": "ataque",
-   "anchoKm": 80
+   "anchoKm": 80,
+   "bando": "Eje y territorio que controla"
   },
   {
    "id": "e00iz",
@@ -1327,7 +1331,8 @@
    "discontinua": false,
    "estilo": "area",
    "fundido": 0.5,
-   "trama": true
+   "trama": true,
+   "bando": "Eje y territorio que controla"
   },
   {
    "id": "e00j0",
@@ -1358,7 +1363,8 @@
    "trazo": 2.2,
    "fundido": 0.2,
    "estilo": "ataque",
-   "anchoKm": 40
+   "anchoKm": 40,
+   "bando": "URSS (pacto con Alemania)"
   },
   {
    "id": "e00j1",
@@ -1389,7 +1395,8 @@
    "trazo": 2.2,
    "fundido": 0.2,
    "estilo": "ataque",
-   "anchoKm": 40
+   "anchoKm": 40,
+   "bando": "URSS (pacto con Alemania)"
   },
   {
    "id": "e00j2",
@@ -1436,7 +1443,8 @@
    "fundido": 0.2,
    "estilo": "linea",
    "movil": "barco",
-   "tamanoMovil": 0.8
+   "tamanoMovil": 0.8,
+   "bando": "Aliados occidentales"
   },
   {
    "id": "e00j4",
@@ -1464,7 +1472,8 @@
    "fundido": 0.2,
    "estilo": "linea",
    "movil": "barco",
-   "tamanoMovil": 0.8
+   "tamanoMovil": 0.8,
+   "bando": "Aliados occidentales"
   },
   {
    "id": "e00j5",
@@ -1492,7 +1501,8 @@
    "fundido": 0.2,
    "estilo": "linea",
    "movil": "barco",
-   "tamanoMovil": 0.8
+   "tamanoMovil": 0.8,
+   "bando": "Aliados occidentales"
   },
   {
    "id": "e00j6",
@@ -1520,7 +1530,8 @@
    "fundido": 0.2,
    "estilo": "linea",
    "movil": "barco",
-   "tamanoMovil": 0.8
+   "tamanoMovil": 0.8,
+   "bando": "Aliados occidentales"
   },
   {
    "id": "e00j7",
@@ -1548,7 +1559,8 @@
    "fundido": 0.2,
    "estilo": "linea",
    "movil": "barco",
-   "tamanoMovil": 0.8
+   "tamanoMovil": 0.8,
+   "bando": "Aliados occidentales"
   },
   {
    "id": "e00j8",
@@ -1570,7 +1582,8 @@
    "tamano": 1,
    "fundido": 0.2,
    "forma": "hexagono",
-   "bandera": "USA"
+   "bandera": "USA",
+   "bando": "Aliados occidentales"
   },
   {
    "id": "e00j9",
@@ -1592,7 +1605,8 @@
    "tamano": 1,
    "fundido": 0.2,
    "forma": "hexagono",
-   "bandera": "USA"
+   "bandera": "USA",
+   "bando": "Aliados occidentales"
   },
   {
    "id": "e00ja",
@@ -1614,7 +1628,8 @@
    "tamano": 1,
    "fundido": 0.2,
    "forma": "hexagono",
-   "bandera": "GBR"
+   "bandera": "GBR",
+   "bando": "Aliados occidentales"
   },
   {
    "id": "e00jb",
@@ -1636,7 +1651,8 @@
    "tamano": 1,
    "fundido": 0.2,
    "forma": "hexagono",
-   "bandera": "CAN"
+   "bandera": "CAN",
+   "bando": "Aliados occidentales"
   },
   {
    "id": "e00jc",
@@ -1658,7 +1674,8 @@
    "tamano": 1,
    "fundido": 0.2,
    "forma": "hexagono",
-   "bandera": "GBR"
+   "bandera": "GBR",
+   "bando": "Aliados occidentales"
   },
   {
    "id": "e00jd",
@@ -1772,7 +1789,8 @@
    "trazo": 2.6,
    "fundido": 0.2,
    "estilo": "ataque",
-   "anchoKm": 70
+   "anchoKm": 70,
+   "bando": "Aliados occidentales"
   },
   {
    "id": "e00jj",
@@ -1803,7 +1821,8 @@
    "trazo": 2.2,
    "fundido": 0.2,
    "estilo": "ataque",
-   "anchoKm": 70
+   "anchoKm": 70,
+   "bando": "URSS (aliada desde 1941)"
   },
   {
    "id": "e00jk",

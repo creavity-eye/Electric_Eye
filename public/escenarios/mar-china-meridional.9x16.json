@@ -511,7 +511,8 @@
    "color": "#9E1B32",
    "estilo": "punto",
    "etiqueta": "ninguna",
-   "fundido": 0.3
+   "fundido": 0.3,
+   "bando": "China"
   },
   {
    "id": "e014v",
@@ -547,7 +548,8 @@
    "color": "#9E1B32",
    "estilo": "punto",
    "etiqueta": "ninguna",
-   "fundido": 0.3
+   "fundido": 0.3,
+   "bando": "China"
   },
   {
    "id": "e014x",
@@ -583,7 +585,8 @@
    "color": "#9E1B32",
    "estilo": "punto",
    "etiqueta": "ninguna",
-   "fundido": 0.3
+   "fundido": 0.3,
+   "bando": "China"
   },
   {
    "id": "e014z",
@@ -626,7 +629,8 @@
    "forma": "unidad",
    "rumbo": 330,
    "bandera": "CHN",
-   "pais": "CHN"
+   "pais": "CHN",
+   "bando": "China"
   },
   {
    "id": "e0151",
@@ -661,7 +665,8 @@
    "color": "#4F7DBA",
    "estilo": "pulso",
    "etiqueta": "ninguna",
-   "fundido": 0.3
+   "fundido": 0.3,
+   "bando": "Filipinas"
   },
   {
    "id": "e0153",
@@ -704,7 +709,8 @@
    "forma": "unidad",
    "rumbo": 120,
    "bandera": "CHN",
-   "pais": "CHN"
+   "pais": "CHN",
+   "bando": "China"
   },
   {
    "id": "e0155",
@@ -746,7 +752,8 @@
    "forma": "unidad",
    "rumbo": 270,
    "bandera": "PHL",
-   "pais": "PHL"
+   "pais": "PHL",
+   "bando": "Filipinas"
   },
   {
    "id": "e0157",
@@ -769,7 +776,8 @@
    "fundido": 0.2,
    "forma": "unidad",
    "rumbo": 270,
-   "bandera": "PHL"
+   "bandera": "PHL",
+   "bando": "Filipinas"
   },
   {
    "id": "e0158",
@@ -831,7 +839,8 @@
    "forma": "unidad",
    "rumbo": 100,
    "bandera": "VNM",
-   "pais": "VNM"
+   "pais": "VNM",
+   "bando": "Vietnam"
   },
   {
    "id": "e015b",
@@ -855,7 +864,8 @@
    "forma": "unidad",
    "rumbo": 250,
    "bandera": "USA",
-   "pais": "USA"
+   "pais": "USA",
+   "bando": "Filipinas"
   },
   {
    "id": "e015c",
@@ -910,7 +920,8 @@
    "color": "#DD2736",
    "discontinua": false,
    "estilo": "objetivo",
-   "fundido": 0.5
+   "fundido": 0.5,
+   "bando": "China"
   },
   {
    "id": "e015f",
