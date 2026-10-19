@@ -429,7 +429,7 @@ export const ESCENARIOS = [
       ...[[[122.9, 24.0], 200, 'destructor'], [[121.9, 26.3], 250, 'destructor'], [[119.3, 23.7], 70, 'destructor'], [[120.3, 21.3], 20, 'destructor'],
         [[123.4, 22.3], 330, 'portaaviones']].map(([en, rumbo, icono], i) => ({tipo: 'unidad', en, icono, rumbo, color: 'comunista', bandera: 'CHN',
         tamano: icono === 'portaaviones' ? 0.8 : 0.65, desde: +(17.4 + i * 0.3).toFixed(2), hasta: 23})),
-      {tipo: 'texto', en: [123.9, 23.2], texto: 'Maniobras del EPL (esquema)', tamano: 16, cursiva: true, desde: 18.4, hasta: 22.8, v: {tamano: 11, texto: 'Maniobras', en: [120.3, 21.75]}},  // 16:9: en 21,5° N caía en la esquina borrosa. 9:16 (juez 19-10): al suroeste, en mar libre (en [121,78, 22,56], entre anillos y buques, el motor lo descartaba)
+      {tipo: 'texto', en: [123.9, 23.2], texto: 'Maniobras del EPL (esquema)', tamano: 16, cursiva: true, desde: 18.4, hasta: 22.8, v: {tipo: 'titulo', texto: 'Maniobras del EPL (esquema)', lectura: 'subtitulo', posicion: 'arriba'}},  // 9:16 (rehacer, 19-10): como rótulo de mapa el motor lo descartaba (0/4 s); va como subtítulo de pantalla  // 16:9: en 21,5° N caía en la esquina borrosa. 9:16 (juez 19-10): al suroeste, en mar libre (en [121,78, 22,56], entre anillos y buques, el motor lo descartaba)
       {tipo: 'capa', capa: 'rutas-maritimas', filtro: {categorias: ['principal', 'media'], caja: [112, 14, 132, 32]}, estilo: {flechas: true}, revela: 2, desde: 23.2},
       {tipo: 'texto', en: [121.1, 20.6], texto: 'Canal de Bashi', tamano: 18, cursiva: true, desde: 24.0, hasta: 28.4, v: {tamano: 12}},
       ...paises(['JPN', 'PHL'], 'occidente_aliado', 29.2, {bando: 'Taiwán y vecinos'}, 0.3),
@@ -1270,15 +1270,15 @@ export const ESCENARIOS = [
       {tipo: 'texto', en: [37.3, 48.88], texto: 'Leopard 2 · Bradley', tamano: 16, desde: 7.2, hasta: 11.5, solo: 'h'},
       {tipo: 'texto', en: [36.93, 48.584], texto: 'Leopard 2', tamano: 11, desde: 7.2, hasta: 9.4, solo: 'v', v: {junto: false}},  // reel: a la izquierda de su ficha (juez 19-10: debajo chocaba con las otras piezas y se descartaba; en [37,27, 48,98] quedaba a 45 km)
       {tipo: 'texto', en: sobre(lado(3, -15), 0.3, 0.12), texto: 'Bradley', tamano: 11, desde: 9.4, hasta: 11.5, solo: 'v'},  // reel: uno tras otro con Leopard 2 (los dos a la vez no cabían)
-      {tipo: 'texto', en: [37.8, 48.28], texto: 'T-90M', tamano: 16, desde: 7.6, hasta: 11.5, v: {tamano: 11, en: sobre(lado(2, 15), -0.12, 0.28)}},
+      {tipo: 'texto', en: [37.8, 48.28], texto: 'T-90M', tamano: 16, desde: 7.6, hasta: 11.5, v: {tamano: 11, en: sobre(lado(2, 15), -0.16, 0.1), junto: false}},
       // Plano 3 · artillería.
       modelo('himars', 'UKR', lado(2, -32), 135, 'occidente_aliado', 12.0, 17, {tamano: 1.9, v: {tamano: 1.2, en: lado(1, -36)}}),
       modelo('bohdana', 'UKR', lado(4, -20), 135, 'occidente_aliado', 12.3, 17, {tamano: 1.9, vk: 0.65}),
       modelo('tos-1a', 'RUS', lado(3, 16), 315, 'adversario', 12.6, 17, {tamano: 1.9, v: {tamano: 1.2, en: lado(4, 20)}}),
       {tipo: 'texto', en: [37.15, 48.98], texto: 'HIMARS · Bohdana', tamano: 16, desde: 12.8, hasta: 17, solo: 'h'},
       {tipo: 'texto', en: [36.76, 48.56], texto: 'HIMARS', tamano: 11, desde: 12.8, hasta: 14.9, solo: 'v'},  // reel: bajo su ficha (encima el motor lo descartaba) y uno tras otro con Bohdana
-      {tipo: 'texto', en: [37.545, 48.83], texto: 'Bohdana', tamano: 11, desde: 14.9, hasta: 17, solo: 'v', v: {junto: false}},  // reel: encima de su ficha (juez 19-10: debajo pisaba TOS-1A)
-      {tipo: 'texto', en: [38.2, 48.3], texto: 'TOS-1A', tamano: 16, desde: 13.2, hasta: 17, v: {tamano: 11, en: sobre(lado(4, 20), -0.75, -0.35)}},  // reel: más abajo (a la derecha caía en los botones)
+      {tipo: 'texto', en: [37.4, 48.716], texto: 'Bohdana', tamano: 11, desde: 14.9, hasta: 17, solo: 'v', v: {junto: false}},  // rehacer (19-10): a la izquierda de su ficha (encima se descartaba a 15,5 s)  // reel: encima de su ficha (juez 19-10: debajo pisaba TOS-1A)
+      {tipo: 'texto', en: [38.2, 48.3], texto: 'TOS-1A', tamano: 16, desde: 13.2, hasta: 17, v: {tamano: 11, en: sobre(lado(4, 20), 0.12, 0.06), junto: false}},  // rehacer 2 (19-10): encima de su ficha; debajo el motor lo descartaba (1 de 2,5 s)  // reel: bajo su ficha (rehacer, 19-10: más abajo quedaba a 199 px de ella)  // reel: más abajo (a la derecha caía en los botones)
       // Plano 4 · largo alcance (esquemas).
       modelo('iskander', 'RUS', [37.8, 48.15], 300, 'adversario', 17.8, 22.5, {tamano: 1.8, vk: 0.65}),
       {tipo: 'ruta', puntos: [lado(3, 22), lado(2, -32)], color: 'adversario', discontinua: true, flecha: false, forma: 'arco', trazo: 2.4, movil: 'lancet', paisMovil: 'RUS',

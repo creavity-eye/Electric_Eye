@@ -342,6 +342,7 @@ export const montarPlanos = (planos, ctx, {previo = null, inicio = 0} = {}) => {
   let cursor = inicio;
   let ultimo = previo;
   let cortes = 0;
+  let incHeredada = previo?.inclinacion;
   for (const pl of planos) {
     const plano = {...pl, desde: pl.desde ?? cursor};
     const encadenar = Boolean(pl.encadenar) && Boolean(ultimo);
@@ -351,7 +352,7 @@ export const montarPlanos = (planos, ctx, {previo = null, inicio = 0} = {}) => {
       if (encadenar) {
         if (!plano.lugar) plano.zoom ??= ultimo.zoom;
         plano.rumbo ??= ultimo.rumbo;
-        plano.inclinacion ??= ultimo.inclinacion;
+        if (plano.tipo !== 'cenital') plano.inclinacion ??= incHeredada;
       } else {
         cortes++;
         const cambios = [];
@@ -367,11 +368,14 @@ export const montarPlanos = (planos, ctx, {previo = null, inicio = 0} = {}) => {
           plano.rumbo = rumboTrasCorte(ultimo.rumbo, cortes, ctx.atlas);
           cambios.push(`rumbo ${plano.rumbo}°`);
         }
-        plano.inclinacion ??= ultimo.inclinacion;
+        // El cenital va en planta (0°, REELS-CINE §3): no hereda la inclinación del plano de antes, y el plano que le sigue
+        // hereda la del último plano en perspectiva (juez de reels, 19-10: los 6 cenitales de cada reel salían a 55°).
+        if (plano.tipo !== 'cenital') plano.inclinacion ??= incHeredada;
         if (cambios.length) automaticos.push(`${r2(plano.desde)} s (${cambios.join(', ')})`);
       }
     }
     const g = generarPlano(plano, ctx);
+    if (plano.tipo !== 'cenital') incHeredada = g.kfs[g.kfs.length - 1].inclinacion;
     notas.push(...g.notas);
     const primera = g.kfs[0];
     if (ultimo && !encadenar) primera.corte = true;

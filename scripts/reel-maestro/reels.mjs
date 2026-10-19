@@ -21,14 +21,22 @@ const uid = () => randomUUID().slice(0, 8);
 
 /** Decorado fijo del escenario: países, territorios, frentes, leyenda y capas, todo el reel (la leyenda, tras el gancho). */
 const FIJO = new Set(['pais', 'territorio', 'leyenda', 'frente', 'capa']);
-const decorado = (base) => base.elementos.filter((e) => FIJO.has(e.tipo)).map((e) => ({...e, desde: e.tipo === 'leyenda' ? 3 : 0, hasta: null}));
+// `sinCapas: [t0, t1]` en el guion: las capas temáticas se apagan en ese tramo (las rutas marítimas al este de Okinawa
+// cruzaban el plano como una franja blanca de flechas sin relación con lo que cuenta: juez de reels, 19-10).
+const decorado = (base, sinCapas = null) => base.elementos.filter((e) => FIJO.has(e.tipo)).flatMap((e) => {
+  const x = {...e, desde: e.tipo === 'leyenda' ? 3 : 0, hasta: null};
+  if (e.tipo !== 'capa' || !sinCapas) return [x];
+  return [{...x, hasta: sinCapas[0]}, {...x, id: uid(), desde: sinCapas[1]}];
+});
 /**
  * Piezas del escenario que cada paso pide (`piezas`, índices de sus elementos): entran con su plano y se quedan hasta el
  * final de su bloque (las fichas y las que llevan rótulo propio, solo su paso: si no, se pisan con los rótulos de después).
  */
-const piezas = (base, tramos) => tramos.flatMap((t) => (t.piezas ?? []).map((i) => {
-  const e = base.elementos[i];
-  if (!e) throw new Error(`Pieza ${i} inexistente en el escenario`);
+const piezas = (base, tramos) => tramos.flatMap((t) => (t.piezas ?? []).map((x) => {
+  // Una pieza es un índice o {i, ...cambios} (p. ej. otra traza para una ruta del escenario).
+  const [i, cambios] = typeof x === 'number' ? [x, {}] : [x.i, (({i: _i, ...r}) => r)(x)];
+  const e = {...base.elementos[i], ...cambios};
+  if (!base.elementos[i]) throw new Error(`Pieza ${i} inexistente en el escenario`);
   const finBloque = Math.max(...tramos.filter((x) => x.bloque === t.bloque).map((x) => x.hasta));
   const hasta = String(e.texto ?? '').trim() || e.tipo === 'pin' ? t.hasta : finBloque;
   return {...e, id: uid(), desde: Math.round((t.desde + 0.1) * 100) / 100, hasta};
@@ -45,28 +53,31 @@ for (const clave of process.argv[2] ? [process.argv[2]] : Object.keys(GUIONES)) 
   for (const pl of r.planos) {
     const t = r.tramos.find((x) => pl.desde >= x.desde - 1e-6 && pl.desde < x.hasta - 1e-6);
     const paso = [g.pasos[pl.bloque]].flat()[t.paso];
-    const deP = (paso.piezas ?? []).map((i) => puntoDe(base.elementos[i])).filter(Boolean);
+    const deP = (paso.piezas ?? []).map((x) => puntoDe(base.elementos[typeof x === 'number' ? x : x.i])).filter(Boolean);
     const pts = deP.length ? deP : (paso.rotulos ?? []).map((x) => x.en).filter(Boolean);
     if (pts.length) pl.centro = [pts.reduce((a, q) => a + q[0], 0) / pts.length, pts.reduce((a, q) => a + q[1], 0) / pts.length];
   }
-  const p = {...base, id: undefined, nombre: g.nombre, duracion: r.duracion, fps: 30, camara: [], elementos: [...decorado(base), ...piezas(base, r.tramos)]};
-  p.fuente = [base.fuente, ...r.fuentes.filter((f) => !String(base.fuente ?? '').includes(f))].filter(Boolean).join(' · ');
+  const p = {...base, id: undefined, nombre: g.nombre, duracion: r.duracion, fps: 30, camara: [], elementos: [...decorado(base, g.sinCapas), ...piezas(base, r.tramos)]};
+  // `fuente` del guion: la línea entera, ya corta (≤ 2 líneas a 30 px); si no, la del escenario más las del guion.
+  p.fuente = g.fuente ?? [base.fuente, ...r.fuentes.filter((f) => !String(base.fuente ?? '').includes(f))].filter(Boolean).join(' · ');
   delete p.id;
   // Cámara: los planos de la plantilla con el motor de planos de cine.
   const ctx = {atlas: (p.estilo ?? 'atlas') === 'atlas', vertical: true, anchoRef: 540, ancho: p.ancho, alto: p.alto};
   const m = montarPlanos(r.planos.map(({n: _n, bloque: _b, ...x}) => x), ctx, {inicio: 0});
   p.camara = m.kfs.map((k) => ({id: uid(), ...k})).sort((a, b) => a.t - b.t);
   const notas = [...m.notas];
-  if (cine?.adaptarCamaraReel) {
-    const a = cine.adaptarCamaraReel(p, p.camara, {ancho: p.ancho, alto: p.alto, duracion: p.duracion});
-    p.camara = a.camara.map((k) => ({...k, id: uid()}));
-    notas.push(...a.notas);
-  }
   // Textos de la plantilla, completados como los del conector (tamaños del reel, tiempos de lectura ya puestos).
   const c = {p, avisos: [], creditos: [], notas: []};
   for (const e of r.elementos) {
     if (e.tipo === 'fecha') p.elementos.push({id: uid(), nombre: 'Fecha', fundido: 0.4, oculto: false, ...e});
     else p.elementos.push(...[await completar(e, c)].flat());
+  }
+  // Reglas de cámara del reel con los textos ya puestos: el centrado del sujeto (§7.1) cuenta también los rótulos, como
+  // el revisor (antes se centraba sin ellos y 1 plano por reel quedaba fuera de x 540 ± 60 / y 760 ± 80).
+  if (cine?.adaptarCamaraReel) {
+    const a = cine.adaptarCamaraReel(p, p.camara, {ancho: p.ancho, alto: p.alto, duracion: p.duracion});
+    p.camara = a.camara.map((k) => ({...k, id: uid()}));
+    notas.push(...a.notas);
   }
   const revision = revisarProyecto(p);
   const f = join(SALIDA, `${clave}.9x16.json`);

@@ -19,7 +19,7 @@ export const REJILLA = {
 } as const;
 
 /** Tamaños de letra de la especificación (§4), px sobre 1080 de ancho. */
-export const LETRA_REEL = {fecha: 40, titulo: 72, interTitulo: 80, rotulo: 44, rotuloMin: 40, leyenda: 36, leyendaMin: 34, fuente: 22} as const;
+export const LETRA_REEL = {fecha: 40, titulo: 72, subtitulo: 44, interTitulo: 80, rotulo: 44, rotuloMin: 40, leyenda: 36, leyendaMin: 34, fuente: 22} as const;
 
 /** Máximo de textos de mapa a la vez (rótulos + cartelas), sin fecha, título, leyenda ni fuente (§6). */
 export const MAX_TEXTOS_MAPA = 4;
