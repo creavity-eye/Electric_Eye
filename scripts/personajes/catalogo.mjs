@@ -32,7 +32,21 @@ export const ESTADOS = [
   ['Q713750', 'DEU'], ['Q12560', 'TUR'], ['Q188712', 'JPN'], ['Q172579', 'ITA'], ['Q13426199', 'CHN'],
   ['Q29520', 'CHN'], ['Q83286', 'SRB'], ['Q33946', 'CZE'], ['Q28513', 'AUT'], ['Q174193', 'GBR'],
 ];
-const ISO_DE = new Map(ESTADOS);
+// Cargos que el Estado no declara como de su jefe de Estado o de Gobierno (P1906/P1313) pero que ocupó quien mandaba:
+// el Presidente de Cuba de 1976 (Fidel Castro), el jefe del Estado español (Franco), el secretario general del PCUS
+// (Stalin), el presidente del PCCh (Mao), el Líder Supremo de Irán y de Corea del Norte, el Führer.
+export const CARGOS_EXTRA = [
+  ['Q1370482', 'CUB'], ['Q6502015', 'CUB'], ['Q111703559', 'ESP'], ['Q32966677', 'ESP'], ['Q1048744', 'RUS'],
+  ['Q4376682', 'RUS'], ['Q2708520', 'CHN'], ['Q849418', 'CHN'], ['Q332486', 'IRN'], ['Q56876342', 'PRK'], ['Q707631', 'PRK'],
+  ['Q484079', 'DEU'],
+];
+// Etiquetas de Wikidata en español que se leen mal en una tarjeta → el nombre corriente del mismo cargo.
+const CARGO_CORTO = {
+  'presidente de la federación': 'Presidente de Rusia', 'jefe del estado español': 'Jefe del Estado español',
+  'presidente del comité central del partido comunista de china': 'Presidente del Partido Comunista de China',
+  'secretario general del comité central del partido comunista de china': 'Secretario general del PCCh',
+  'secretario general del partido comunista de la unión soviética': 'Secretario general del PCUS',
+};
 
 export const LICENCIA_OK = /^(public domain|cc0( 1\.0)?|cc by(-sa)? \d(\.\d)?( [a-z]{2,3})?)$/i;
 
@@ -70,7 +84,7 @@ const enCache = async (nombre, fn) => {
 const SPARQL = 'https://query.wikidata.org/sparql';
 const consulta = (estado) => `
 SELECT ?persona ?personaLabel ?personaDescription ?cargo ?cargoLabel ?inicio ?fin ?img ?nace ?muere WHERE {
-  { wd:${estado} wdt:P1906 ?cargo } UNION { wd:${estado} wdt:P1313 ?cargo }
+  ${estado.startsWith('cargo:') ? `VALUES ?cargo { wd:${estado.slice(6)} }` : `{ wd:${estado} wdt:P1906 ?cargo } UNION { wd:${estado} wdt:P1313 ?cargo }`}
   ?persona p:P39 ?st . ?st ps:P39 ?cargo . ?persona wdt:P31 wd:Q5 .
   MINUS { ?st wikibase:rank wikibase:DeprecatedRank }
   OPTIONAL { ?st pq:P580 ?inicio } OPTIONAL { ?st pq:P582 ?fin }
@@ -81,8 +95,8 @@ const anio = (v) => (v ? Number(/^-?\d+/.exec(v)?.[0]) : null);
 
 async function lideres() {
   const porQid = new Map();
-  for (const [estado, iso] of ESTADOS) {
-    const j = await enCache(`sparql-${estado}.json`, () => pedir(`${SPARQL}?format=json&query=${encodeURIComponent(consulta(estado))}`));
+  for (const [estado, iso] of [...ESTADOS, ...CARGOS_EXTRA.map(([c, i]) => [`cargo:${c}`, i])]) {
+    const j = await enCache(`sparql-${estado.replace(':', '-')}.json`, () => pedir(`${SPARQL}?format=json&query=${encodeURIComponent(consulta(estado))}`));
     let n = 0;
     for (const b of j.results.bindings) {
       const qid = b.persona.value.split('/').pop();
@@ -95,9 +109,11 @@ async function lideres() {
       if (/^Q\d+$/.test(nombre)) continue; // sin etiqueta en español ni en inglés
       const p = porQid.get(qid) ?? {qid, nombre, descripcion: b.personaDescription?.value ?? '', nace: anio(b.nace?.value),
         muere: anio(b.muere?.value), archivo: b.img ? decodeURIComponent(b.img.value.split('/').pop()).replace(/_/g, ' ') : null, cargos: []};
-      const cargo = b.cargoLabel?.value ?? '';
+      const etq = b.cargoLabel?.value ?? '';
+      const cargo = CARGO_CORTO[etq.toLowerCase()] ?? etq;
+      if (/^Q\d+$/.test(cargo)) continue;
       if (!p.cargos.some((c) => c.cargo === cargo && c.desde === desde && c.hasta === hasta)) {
-        p.cargos.push({cargo, pais: iso, estado, desde, hasta});
+        p.cargos.push({cargo, pais: iso, estado: estado.replace('cargo:', ''), desde, hasta});
         n++;
       }
       porQid.set(qid, p);
@@ -129,7 +145,9 @@ async function licencias(archivos) {
       const m = (k) => textoPlano(ii.extmetadata?.[k]?.value);
       const licencia = m('LicenseShortName') || m('UsageTerms') || '';
       // «Unknown authorUnknown author»: Commons repite el texto del autor desconocido (enlace + texto).
-      const autor = m('Artist').replace(/^(.{4,}?)\1$/, '$1').slice(0, 160);
+      let autor = m('Artist').replace(/^(.{4,}?)\1$/, '$1').slice(0, 160);
+      // Autor vacío o solo una nota («[1]»): el crédito de la página, si es corto; si no, «autor en Wikimedia Commons».
+      if (!/\p{L}{2}/u.test(autor) || /https?:/.test(autor)) autor = /\p{L}{2}/u.test(m('Credit')) && !/https?:/.test(m('Credit')) && m('Credit').length <= 80 ? m('Credit') : '';
       const credito = m('Credit').slice(0, 200);
       const noLibre = m('NonFree').toLowerCase() === 'true';
       const c = clasificarLicencia(licencia, {autor, credito, aceptarBySa: true});
@@ -184,7 +202,27 @@ for (const p of personas) {
 personas.sort((a, b) => (a.cargos[0].desde ?? a.cargos[0].hasta) - (b.cargos[0].desde ?? b.cargos[0].hasta));
 const f = validar(personas);
 if (f.length) throw new Error(f.join('\n'));
+// Capital de cada país del catálogo (Natural Earth, public/data/ciudades.geojson; la más poblada si hay varias): el
+// ancla por defecto de la tarjeta en el editor, como capitalDe en servidor/mcp.mjs.
+const limpiar = (x) => String(x ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+const leerGeo = (f) => JSON.parse(readFileSync(join(RAIZ, 'public', 'data', f), 'utf8')).features;
+const isoPorNombre = new Map();
+for (const f of leerGeo('paises-etiquetas.geojson')) {
+  for (const n of [f.properties.nombre, f.properties.nombre_en]) if (n) isoPorNombre.set(limpiar(n), f.properties.iso);
+}
+const capitales = {};
+const pobCap = {};
+for (const f of leerGeo('ciudades.geojson')) {
+  const c = f.properties;
+  const iso = c.capital ? isoPorNombre.get(limpiar(c.pais)) : null;
+  if (!iso || (pobCap[iso] ?? -1) >= (c.pob ?? 0)) continue;
+  capitales[iso] = {nombre: c.nombre, en: f.geometry.coordinates};
+  pobCap[iso] = c.pob ?? 0;
+}
+const faltan = [...new Set(ESTADOS.map(([, iso]) => iso))].filter((iso) => !capitales[iso]);
+if (faltan.length) console.log(`  sin capital en ciudades.geojson: ${faltan.join(', ')}`);
 writeFileSync(SALIDA, JSON.stringify({
+  capitales: Object.fromEntries([...new Set(ESTADOS.map(([, iso]) => iso))].filter((iso) => capitales[iso]).map((iso) => [iso, capitales[iso]])),
   fuente: 'Wikidata (CC0): cargos P1906/P1313 de cada Estado y mandatos P39 con P580/P582. Retratos: Wikimedia Commons, licencia comprobada archivo por archivo (dominio público, CC0, CC BY, CC BY-SA).',
   generado: new Date().toISOString().slice(0, 10), personas,
 }));
