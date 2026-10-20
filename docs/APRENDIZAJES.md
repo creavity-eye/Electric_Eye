@@ -16,6 +16,9 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
 | 8 | Barra superior: nada se corta; «Chat» y «Exportar» siempre visibles | «Vídeo listo…» empujaba Exportar (19-10) |
 | 9 | Una capa que se pone con un botón se ve al instante, también con el editor parado en 0 s | Rutas comerciales invisibles al pulsar (19-10) |
 | 10 | Los vídeos finales los renderiza el usuario con su GPU; los agentes entregan proyectos y hojas de fotogramas | Render por software, ~16 s por fotograma |
+| 11 | Una medida («≈ 480 km») va en el plano de lo que mide (pieza o línea de medida); nunca la traslada el ajuste de lectura a otro plano | Naval 9:16: «≈ 480 km» acababa en el último plano y parecía el largo de la ruta de los aviones (20-10) |
+| 12 | En vertical, la zona de interés (≥ 3 países resaltados en cuadro) va centrada en y 760 ± 180 y no es una franja estrecha con media pantalla de relleno debajo | Elecciones 9:16: Europa arriba y medio cuadro de norte de África (20-10) |
+| 13 | Un rótulo de objeto («Petroleros», «Portaaviones») solo sale con su objeto a la vista; recortar_vidas le devuelve la vida en el plano del rótulo | Explicador de Ormuz: «Petroleros» sobre mar vacío (20-10) |
 
 ## Cómo se hacen cumplir
 
@@ -32,3 +35,8 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
   `ajustarLectura` alarga hasta el corte siguiente, adelanta la entrada al inicio del plano o la pasa al plano donde se
   ve, sin traer fallos nuevos al revisor. Bloqueante en `scripts/noche/verificar.mjs` (galería y reels de 90 s) y
   probado en `scripts/prueba-vida-guion.mjs`.
+- **Reglas 11–13** — `servidor/mcp.mjs` (revisarProyecto: «La medida … sale en el plano», «El rótulo … nombra … pero no
+  está a la vista») y `servidor/planos-cine.mjs` (avisoRegion/regionDePlano en avisosReel; acercarRegiones lo corrige en
+  adaptarCamaraReel: cambiar_formato, editor y galería). `servidor/vida-guion.mjs` (objetosConSuRotulo dentro de
+  recortarVidas; formasDe nombra también por la pieza 3D). Como el ajuste de lectura solo acepta cambios sin fallos nuevos,
+  ya no puede llevarse una medida lejos de lo que mide.
