@@ -47,7 +47,7 @@ export const CASOS = [
   {
     // Cinco líderes, uno por plano, cada tarjeta junto a su capital (prueba de la herramienta: docs/img/personaje-*.jpg).
     id: 'personajes-cinco', protagonistas: [], pedido: 'Cinco líderes: Churchill, Roosevelt, Mao, Trump y Lula',
-    hoja: [3, 9, 15, 21, 27, 29.5],
+    hoja: [3, 9, 15, 21, 27],
     async montar({llamar}) {
       await plan(llamar, 'Cinco líderes (30 s), uno por plano de 6 s con su país resaltado y su tarjeta junto a la capital.');
       await llamar('nuevo_proyecto', {nombre: 'Cinco líderes', duracion: 30});
