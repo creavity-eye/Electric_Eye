@@ -1,0 +1,279 @@
+{
+ "version": 1,
+ "id": "20261020172627-5xdu",
+ "creado": "2026-10-20T17:26:27.588Z",
+ "nombre": "Lula",
+ "ancho": 1920,
+ "alto": 1080,
+ "fps": 30,
+ "duracion": 20,
+ "estilo": "atlas",
+ "opciones": {
+  "relieve": true,
+  "terreno3d": false,
+  "exageracion": 1.4,
+  "globo": false,
+  "etiquetasPaises": true,
+  "soloHistoria": true,
+  "modelos3d": true,
+  "ciudades": true,
+  "rios": false,
+  "provincias": false,
+  "mares": true,
+  "colorearPaises": false,
+  "grano": 0,
+  "vineta": 0.45,
+  "desenfoque": 0.6,
+  "etalonaje": 0,
+  "idioma": "es"
+ },
+ "fuente": "Natural Earth · AWS Terrain Tiles",
+ "esquema": 2,
+ "camara": [
+  {
+   "id": "9d774c88",
+   "t": 0,
+   "centro": [
+    -50.5,
+    -14
+   ],
+   "zoom": 3.4,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "zoom_in"
+  },
+  {
+   "id": "9f03b122",
+   "t": 3.99,
+   "centro": [
+    -50.5,
+    -14
+   ],
+   "zoom": 3.999,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "80166bea",
+   "t": 4,
+   "centro": [
+    -49.32295,
+    -15.16054
+   ],
+   "zoom": 5.2,
+   "rumbo": 25,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_medio",
+   "corte": true
+  },
+  {
+   "id": "45101bea",
+   "t": 8.49,
+   "centro": [
+    -46.48337,
+    -16.43461
+   ],
+   "zoom": 5.2,
+   "rumbo": 25,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "03c2340d",
+   "t": 8.5,
+   "centro": [
+    -36.6,
+    -8.9
+   ],
+   "zoom": 6.4,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "detalle",
+   "corte": true
+  },
+  {
+   "id": "28d7bb91",
+   "t": 12.49,
+   "centro": [
+    -36.6,
+    -8.9
+   ],
+   "zoom": 6.58,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "5768cba1",
+   "t": 12.5,
+   "centro": [
+    -46.55,
+    -23.69
+   ],
+   "zoom": 6.6,
+   "rumbo": 25,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "detalle",
+   "corte": true
+  },
+  {
+   "id": "574edfd7",
+   "t": 15.99,
+   "centro": [
+    -46.55,
+    -23.69
+   ],
+   "zoom": 6.757,
+   "rumbo": 25,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "28a2bc45",
+   "t": 16,
+   "centro": [
+    -50.5,
+    -14
+   ],
+   "zoom": 3.6,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "zoom_out",
+   "corte": true
+  },
+  {
+   "id": "e44f71c2",
+   "t": 20,
+   "centro": [
+    -50.5,
+    -14
+   ],
+   "zoom": 3,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false
+  }
+ ],
+ "elementos": [
+  {
+   "id": "7e505672",
+   "desde": 0,
+   "hasta": null,
+   "oculto": false,
+   "bando": "Brasil",
+   "tipo": "pais",
+   "nombre": "Brasil",
+   "iso": "BRA",
+   "color": "#679759",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6,
+   "fijo": true
+  },
+  {
+   "id": "4ea093cf",
+   "desde": 0.2,
+   "hasta": 5.1,
+   "oculto": false,
+   "tipo": "titulo",
+   "nombre": "Título",
+   "texto": "Lula",
+   "subtitulo": "Del torno a la presidencia",
+   "posicion": "arriba",
+   "fundido": 0.4,
+   "lectura": "titulo",
+   "cruza": true
+  },
+  {
+   "id": "4f8e2092",
+   "desde": 8.55,
+   "hasta": 12.5,
+   "oculto": false,
+   "bando": "Brasil",
+   "tipo": "pin",
+   "nombre": "CAETÉS · 1945",
+   "en": [
+    -36.63,
+    -8.9
+   ],
+   "texto": "CAETÉS · 1945",
+   "color": "#679759",
+   "estilo": "pulso",
+   "etiqueta": "papel",
+   "fundido": 0.3
+  },
+  {
+   "id": "37b27a29",
+   "desde": 12.55,
+   "hasta": 16,
+   "oculto": false,
+   "bando": "Brasil",
+   "tipo": "pin",
+   "nombre": "SÃO BERNARDO",
+   "en": [
+    -46.55,
+    -23.69
+   ],
+   "texto": "SÃO BERNARDO",
+   "color": "#679759",
+   "estilo": "pulso",
+   "etiqueta": "papel",
+   "fundido": 0.3
+  },
+  {
+   "id": "0091bab7",
+   "desde": 4.05,
+   "hasta": 9.65,
+   "oculto": false,
+   "tipo": "personaje",
+   "nombre": "Luiz Inácio Lula da Silva",
+   "persona": "Luiz Inácio Lula da Silva",
+   "cargo": "Presidente de Brasil",
+   "anios": "2003–2011 y desde 2023",
+   "fundido": 0.4,
+   "lado": "auto",
+   "pais": "BRA",
+   "en": [
+    -47.918,
+    -15.781
+   ],
+   "qid": "Q37181"
+  },
+  {
+   "id": "1113dba0",
+   "desde": 16.05,
+   "hasta": 20,
+   "oculto": false,
+   "tipo": "personaje",
+   "nombre": "Luiz Inácio Lula da Silva",
+   "persona": "Luiz Inácio Lula da Silva",
+   "cargo": "Presidente de Brasil",
+   "anios": "2003–2011 y desde 2023",
+   "fundido": 0.4,
+   "lado": "auto",
+   "pais": "BRA",
+   "en": [
+    -47.918,
+    -15.781
+   ],
+   "qid": "Q37181"
+  }
+ ]
+}

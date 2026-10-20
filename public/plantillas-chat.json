@@ -499,5 +499,43 @@
       "16:9": "16:9: planos de 4–5 s con más aire lateral; rótulos junto a lo que nombran; leyenda abajo a la izquierda; título arriba.",
       "9:16": "9:16: se monta en 16:9 y se pasa con cambiar_formato 9:16 (reencuadre por foco, sujeto en y 760, inclinación 50–55°, planos de 2,5–4 s); nada de texto en la columna de botones (x ≥ 780 desde y 840) ni bajo y 1500; rótulos de ≤ 3 palabras; un texto de pantalla a la vez."
     }
+  },
+  {
+    "id": "perfil-lider",
+    "titulo": "Perfil de líder",
+    "reconoce": [
+      "perfil de L",
+      "quién es L",
+      "quién fue L",
+      "biografía de L en un mapa"
+    ],
+    "campos": [
+      "Líder L (nombre)",
+      "Cargo y años (del catálogo)",
+      "Lugar de origen",
+      "Lugar clave de su carrera",
+      "Cifra con fuente (distancia medida)",
+      "Frase de cierre"
+    ],
+    "gancho": "Gancho (0–4 s): zoom_in sobre su país resaltado con el apellido como título y una idea en el subtítulo.",
+    "ejemplo": "Perfil de líder de Lula da Silva en 24 s en 16:9: su tarjeta en Brasilia, de dónde viene, dónde se hizo y sus mandatos. Revísalo.",
+    "ejemplo_vertical": "Perfil de líder de Lula da Silva en 24 s en vertical 9:16: su tarjeta en Brasilia, de dónde viene, dónde se hizo y sus mandatos. Revísalo.",
+    "receta": [
+      "buscar_personaje({consulta}) para el nombre, el cargo, los años y el retrato (dominio público, CC0, CC BY o CC BY-SA de Commons; sin licencia libre, silueta). Nada de fotos sin licencia, generadas, caricaturas ni montajes.",
+      "anadir_personaje({consulta, desde, hasta}) en el plano medio de su capital: la tarjeta vive solo ese plano (≥ 5,5 s para leerse) y su crédito va a la línea de fuente.",
+      "El país con bando y fijo: true, leyenda; origen y lugar clave con pin; la distancia entre ellos con medir y ruta en el mismo plano.",
+      "Cierre con un título de sus mandatos (años del catálogo de Wikidata) hasta el último fotograma."
+    ],
+    "planos": [
+      "Zoom in — su país resaltado con el título",
+      "Plano medio — la capital con su tarjeta",
+      "Detalle — su lugar de origen",
+      "Plano general — el camino medido hasta el lugar clave",
+      "Zoom out — cierre con sus mandatos"
+    ],
+    "formatos": {
+      "16:9": "16:9: tarjeta hacia el centro del cuadro junto a la capital; planos de 4–6 s; título arriba.",
+      "9:16": "9:16: se monta en 16:9 y se pasa con cambiar_formato 9:16; la tarjeta fuera de la columna de botones (x ≥ 780 desde y 840) y sobre y 1500; un texto de pantalla a la vez."
+    }
   }
 ]

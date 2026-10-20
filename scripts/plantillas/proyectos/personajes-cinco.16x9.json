@@ -1,0 +1,345 @@
+{
+ "version": 1,
+ "id": "20261020173459-r3ax",
+ "creado": "2026-10-20T17:34:59.536Z",
+ "nombre": "Cinco líderes",
+ "ancho": 1920,
+ "alto": 1080,
+ "fps": 30,
+ "duracion": 25,
+ "estilo": "atlas",
+ "opciones": {
+  "relieve": true,
+  "terreno3d": false,
+  "exageracion": 1.4,
+  "globo": false,
+  "etiquetasPaises": true,
+  "soloHistoria": true,
+  "modelos3d": true,
+  "ciudades": true,
+  "rios": false,
+  "provincias": false,
+  "mares": true,
+  "colorearPaises": false,
+  "grano": 0,
+  "vineta": 0.45,
+  "desenfoque": 0.6,
+  "etalonaje": 0,
+  "idioma": "es"
+ },
+ "fuente": "Natural Earth · AWS Terrain Tiles",
+ "esquema": 2,
+ "camara": [
+  {
+   "id": "34a34639",
+   "t": 0,
+   "centro": [
+    -2.5,
+    53
+   ],
+   "zoom": 5,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_general"
+  },
+  {
+   "id": "1bedbb4a",
+   "t": 4.99,
+   "centro": [
+    -2.5,
+    53
+   ],
+   "zoom": 5.225,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "acb86671",
+   "t": 5,
+   "centro": [
+    -95.50555,
+    40.9669
+   ],
+   "zoom": 3.4,
+   "rumbo": 25,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_medio",
+   "corte": true
+  },
+  {
+   "id": "235ff1d0",
+   "t": 9.99,
+   "centro": [
+    -84.51647,
+    36.98507
+   ],
+   "zoom": 3.4,
+   "rumbo": 25,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "c1cf5bb0",
+   "t": 10,
+   "centro": [
+    106,
+    35
+   ],
+   "zoom": 3.5,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_general",
+   "corte": true
+  },
+  {
+   "id": "02a78d30",
+   "t": 14.99,
+   "centro": [
+    106,
+    35
+   ],
+   "zoom": 3.725,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "ff570d65",
+   "t": 15,
+   "centro": [
+    -87.63231,
+    39.81332
+   ],
+   "zoom": 4,
+   "rumbo": 25,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_medio",
+   "corte": true
+  },
+  {
+   "id": "bb74b35e",
+   "t": 19.99,
+   "centro": [
+    -80.38222,
+    37.16769
+   ],
+   "zoom": 4,
+   "rumbo": 25,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "2873f4c8",
+   "t": 20,
+   "centro": [
+    -50.5,
+    -14
+   ],
+   "zoom": 3.6,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_general",
+   "corte": true
+  },
+  {
+   "id": "d6e289b7",
+   "t": 25,
+   "centro": [
+    -50.5,
+    -14
+   ],
+   "zoom": 3.825,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false
+  }
+ ],
+ "elementos": [
+  {
+   "id": "497a657a",
+   "desde": 0,
+   "hasta": 5,
+   "oculto": false,
+   "bando": "Reino Unido",
+   "tipo": "pais",
+   "nombre": "Reino Unido",
+   "iso": "GBR",
+   "color": "#679759",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6
+  },
+  {
+   "id": "34f362f3",
+   "desde": 5,
+   "hasta": 10,
+   "oculto": false,
+   "bando": "Estados Unidos",
+   "tipo": "pais",
+   "nombre": "Estados Unidos",
+   "iso": "USA",
+   "color": "#679759",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6
+  },
+  {
+   "id": "2ed6e92b",
+   "desde": 10,
+   "hasta": 15,
+   "oculto": false,
+   "bando": "China",
+   "tipo": "pais",
+   "nombre": "China",
+   "iso": "CHN",
+   "color": "#679759",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6
+  },
+  {
+   "id": "9515d22c",
+   "desde": 15,
+   "hasta": 20,
+   "oculto": false,
+   "bando": "Estados Unidos",
+   "tipo": "pais",
+   "nombre": "Estados Unidos",
+   "iso": "USA",
+   "color": "#679759",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6
+  },
+  {
+   "id": "2d795546",
+   "desde": 20,
+   "hasta": 25,
+   "oculto": false,
+   "bando": "Brasil",
+   "tipo": "pais",
+   "nombre": "Brasil",
+   "iso": "BRA",
+   "color": "#679759",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6
+  },
+  {
+   "id": "95db2a48",
+   "desde": 0.05,
+   "hasta": 6.05,
+   "oculto": false,
+   "tipo": "personaje",
+   "nombre": "Winston Churchill",
+   "persona": "Winston Churchill",
+   "cargo": "Primer ministro del Reino Unido",
+   "anios": "1940–1945 y 1951–1955",
+   "fundido": 0.4,
+   "lado": "auto",
+   "pais": "GBR",
+   "en": [
+    -0.119,
+    51.502
+   ],
+   "qid": "Q8016"
+  },
+  {
+   "id": "b306023e",
+   "desde": 5.05,
+   "hasta": 9.65,
+   "oculto": false,
+   "tipo": "personaje",
+   "nombre": "Franklin D. Roosevelt",
+   "persona": "Franklin D. Roosevelt",
+   "cargo": "Presidente de los Estados Unidos",
+   "anios": "1933–1945",
+   "fundido": 0.4,
+   "lado": "auto",
+   "pais": "USA",
+   "en": [
+    -77.011,
+    38.901
+   ],
+   "qid": "Q8007"
+  },
+  {
+   "id": "757e1ad0",
+   "desde": 10.05,
+   "hasta": 14.65,
+   "oculto": false,
+   "tipo": "personaje",
+   "nombre": "Mao Zedong",
+   "persona": "Mao Zedong",
+   "cargo": "Presidente del Partido Comunista de China",
+   "anios": "1945–1976",
+   "fundido": 0.4,
+   "lado": "auto",
+   "pais": "CHN",
+   "en": [
+    116.394,
+    39.902
+   ],
+   "qid": "Q5816"
+  },
+  {
+   "id": "32baddf8",
+   "desde": 15.05,
+   "hasta": 21.05,
+   "oculto": false,
+   "tipo": "personaje",
+   "nombre": "Donald Trump",
+   "persona": "Donald Trump",
+   "cargo": "Presidente de los Estados Unidos",
+   "anios": "2017–2021 y desde 2025",
+   "fundido": 0.4,
+   "lado": "auto",
+   "pais": "USA",
+   "en": [
+    -77.011,
+    38.901
+   ],
+   "qid": "Q22686"
+  },
+  {
+   "id": "0433a642",
+   "desde": 20.3,
+   "hasta": 25,
+   "oculto": false,
+   "tipo": "personaje",
+   "nombre": "Luiz Inácio Lula da Silva",
+   "persona": "Luiz Inácio Lula da Silva",
+   "cargo": "Presidente de Brasil",
+   "anios": "2003–2011 y desde 2023",
+   "fundido": 0.4,
+   "lado": "auto",
+   "pais": "BRA",
+   "en": [
+    -47.918,
+    -15.781
+   ],
+   "qid": "Q37181"
+  }
+ ]
+}

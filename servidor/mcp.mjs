@@ -16,6 +16,8 @@ import {z} from 'zod';
 import {desfaseOptico, esFormatoReel, fueraDeZona, puntosDe, reencuadrar} from './reencuadre.mjs';
 import {adaptarCamaraReel, avisosReel, PLANOS_CINE, REEL, TIPOS_CINE} from './planos-cine.mjs';
 import {plantillaReel} from './plantilla-reel.mjs';
+import {buscarPersonajes, datosTarjeta, urlRetrato} from './personajes.mjs';
+import {USER_AGENT} from './retratos.mjs';
 import {elementosPersistentes, normalizar as normalizarNombre, objetosDeTexto, recortarVidas} from './vida-guion.mjs';
 import {ajustarLectura, revisarLegibilidad, revisarSolapesPantalla, sinFallosNuevos} from './legibilidad.mjs';
 import {duracionPropuesta, LECTURA, revisarLectura, revisarPlanosTexto, textoDeLectura, TIPOS_LECTURA, tramosDePlanos} from './lectura.mjs';
@@ -780,6 +782,12 @@ const completarSinLectura = async (e, ctx) => {
           telemetria: e.telemetria !== false, hitos: e.hitos !== false} : {}),
         ...(e.modelo && !mision ? proyectilDe(e, modo, ctx) : {})};
     }
+    case 'personaje':
+      // Tarjeta de líder (anadir_personaje rellena el catálogo y el retrato; aquí solo se normaliza).
+      return {...base, tipo: 'personaje', nombre: e.nombre ?? e.persona ?? 'Personaje', persona: String(e.persona ?? e.nombre ?? ''),
+        cargo: String(e.cargo ?? ''), anios: String(e.anios ?? ''), fundido: e.fundido ?? 0.4, lado: e.lado ?? 'auto',
+        ...(e.pais ? {pais: resolverIso(e.pais).iso} : {}), ...(e.en ? {en: e.en} : e.lugar ? {en: resolverLugar(e.lugar).centro} : {}),
+        ...(e.imagen ? {imagen: e.imagen, credito: e.credito ?? ''} : {}), ...(e.qid ? {qid: e.qid} : {}), ...(e.color ? {color: e.color} : {})};
     case 'leyenda':
       // Una sola por pieza: explica cada color con el «bando» de los países resaltados (overlay y epocas.ts).
       if (ctx.p.elementos?.some((x) => x.tipo === 'leyenda')) throw new Error('Ya hay una leyenda: con una basta.');
@@ -834,7 +842,7 @@ const servidor = new McpServer({name: 'electric-eye', version: '1.0.0'}, {
 });
 
 const elemento = z.object({
-  tipo: z.enum(['pais', 'territorio', 'frente', 'ficha', 'hilera', 'lider', 'emblema', 'pin', 'ruta', 'texto', 'zona', 'titulo', 'columna',
+  tipo: z.enum(['pais', 'territorio', 'frente', 'ficha', 'hilera', 'lider', 'emblema', 'personaje', 'pin', 'ruta', 'texto', 'zona', 'titulo', 'columna',
     'recorte', 'grafico', 'foco', 'trafico', 'situacion', 'cifra', 'apagon', 'capa', 'leyenda', 'ataque', 'lanzamiento', 'modelo']),
 }).passthrough().describe('Elemento. Campos según tipo (ver guia_de_direccion). Lugares por nombre ("lugar") o [lon, lat] ("en"). ' +
   'ataque: modo balistico|crucero|interceptado|impacto|lanzamiento|cupula, origen y destino ([lon, lat] o lugar), color/bando ' +
@@ -1966,6 +1974,70 @@ servidor.registerTool('hoja_lideres', {
   const tabla = ['| País | Cargo | Titular (Wikidata) | Licencia del retrato | ¿Se puede usar? | Archivo |', '|---|---|---|---|---|---|', ...filas]
     .join('\n');
   return {content: [{type: 'text', text: `${tabla}\n\nRevisa cada titular contra la actualidad: Wikidata puede ir atrasado.`}, ...imagenes]};
+});
+
+// ── Personajes (public/data/personajes.json, scripts/personajes/catalogo.mjs) ─────────────────────────────
+// Líderes de 1900 a hoy de Wikidata (CC0) con retratos de Wikimedia Commons de licencia libre comprobada uno a uno.
+let catalogoPersonajes = null;
+const personajes = () => (catalogoPersonajes ??= JSON.parse(readFileSync(join(RAIZ, 'public', 'data', 'personajes.json'), 'utf8')));
+const resumenPersonaje = (x) => {
+  const d = datosTarjeta(x);
+  return {qid: x.qid, nombre: x.nombre, cargo: d.cargo, anios: d.anios, pais: d.pais,
+    retrato: d.retrato ? {licencia: d.retrato.licencia, autor: d.retrato.autor, pagina: d.retrato.pagina} : 'silueta (sin foto libre)'};
+};
+
+servidor.registerTool('buscar_personaje', {
+  title: 'Buscar personaje', description: 'Busca líderes (jefes de Estado y de Gobierno de los países principales, 1900–hoy) en el ' +
+    'catálogo de Wikidata: nombre, cargo, años, país (ISO-3), Q-id y el retrato de Wikimedia Commons con su licencia libre (o ' +
+    'silueta si no la hay). Con anio, el mandato de ese año; con pais, solo de ese país.',
+  inputSchema: {consulta: z.string().min(2), pais: z.string().optional(), anio: z.number().int().optional(),
+    limite: z.number().int().min(1).max(30).default(8)},
+}, async ({consulta, pais, anio, limite}) => {
+  const r = buscarPersonajes(personajes().personas, consulta, {pais: pais ?? null, anio: anio ?? null, limite});
+  return texto(r.length ? r.map(resumenPersonaje) : `Nadie con «${consulta}» en el catálogo.`);
+});
+
+servidor.registerTool('anadir_personaje', {
+  title: 'Añadir personaje', description: 'Pone la tarjeta animada de un líder del catálogo (retrato libre de Commons o silueta, ' +
+    'nombre, cargo, años y bandera), anclada a su capital, a un lugar o a unas coordenadas, con entrada y salida dinámicas. ' +
+    'Vive solo en los tramos del guion que lo tratan (desde/hasta; por defecto, hasta el corte siguiente). El crédito de la foto ' +
+    'va a la línea de fuente. Nunca se usa una foto sin licencia libre ni generada.',
+  inputSchema: {consulta: z.string().optional().describe('Nombre («Churchill») o Q-id'), qid: z.string().optional(),
+    anio: z.number().int().optional(), pais: z.string().optional().describe('ISO-3 del mandato y la bandera'),
+    cargo: z.string().optional(), anios: z.string().optional(), lugar: z.string().optional(), en: z.array(z.number()).length(2).optional(),
+    lado: z.enum(['auto', 'izquierda', 'derecha']).default('auto'), desde: z.number().default(0), hasta: z.number().nullable().optional(),
+    color: z.string().optional()},
+}, async (a) => {
+  const cat = personajes();
+  const x = a.qid ? cat.personas.find((q) => q.qid === a.qid)
+    : buscarPersonajes(cat.personas, a.consulta ?? '', {pais: a.pais ?? null, anio: a.anio ?? null, limite: 1})[0];
+  if (!x) return texto(`No encuentro «${a.qid ?? a.consulta}» en el catálogo de personajes (buscar_personaje).`);
+  const d = datosTarjeta(x, {pais: a.pais ?? null, cargo: a.cargo ?? null, anios: a.anios ?? null});
+  const p = await proyectoActual();
+  let en = a.en;
+  if (!en && a.lugar) en = resolverLugar(a.lugar).centro;
+  if (!en && d.pais && cat.capitales?.[d.pais]) en = cat.capitales[d.pais].en;
+  let imagen;
+  const avisos = [];
+  const url = urlRetrato(x, 500);
+  if (url) {
+    try {
+      const r = await fetch(url, {headers: {'User-Agent': USER_AGENT}});
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      imagen = `data:${r.headers.get('content-type') ?? 'image/jpeg'};base64,${Buffer.from(await r.arrayBuffer()).toString('base64')}`;
+    } catch (err) {
+      avisos.push(`No se pudo bajar el retrato (${err.message}): sale la silueta neutra.`);
+    }
+  } else avisos.push(`${x.nombre} no tiene retrato con licencia libre en Commons: sale la silueta neutra.`);
+  const e = {tipo: 'personaje', nombre: x.nombre, persona: d.persona, cargo: d.cargo, anios: d.anios, pais: d.pais ?? undefined,
+    qid: x.qid, lado: a.lado, desde: a.desde, ...(a.hasta !== undefined ? {hasta: a.hasta} : {hasta: finDelPlano(p.camara, a.desde) ?? null}),
+    ...(en ? {en} : {}), ...(imagen ? {imagen, credito: d.credito} : {}), ...(a.color ? {color: a.color} : {})};
+  const r = await anadir(p, [e]);
+  if (imagen) anadirCreditos(p, [d.credito]);
+  await cargar(p);
+  r.avisos.push(...avisos);
+  if (imagen) r.creditos.push(d.credito);
+  return respuestaElementos(r, p);
 });
 
 servidor.registerTool('editar_elemento', {

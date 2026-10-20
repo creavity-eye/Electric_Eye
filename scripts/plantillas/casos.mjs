@@ -12,6 +12,57 @@ const plan = (llamar, texto) => llamar('escribir_plan', {plan: texto});
 
 export const CASOS = [
 
+  // ── Personajes (servidor/personajes.mjs, anadir_personaje): tarjeta de líder con retrato libre de Commons ──────────
+  {
+    // Perfil de líder: Lula. Datos de la tarjeta del catálogo de Wikidata (P39, mandatos 2003–2011 y desde 2023).
+    // Nacimiento en Caetés (Pernambuco) en 1945 y obrero metalúrgico en São Bernardo do Campo (Wikidata Q37181: P19, P106).
+    id: 'perfil-lider', protagonistas: ['Brasil'], pedido: 'Perfil de líder: Lula da Silva',
+    async montar({llamar}) {
+      await plan(llamar, 'Perfil de Lula (24 s): gancho sobre Brasil con el título; su tarjeta en Brasilia; de dónde viene ' +
+        '(Caetés, 1945); el viaje al sur hasta São Bernardo do Campo (la distancia medida); cierre con sus mandatos.');
+      await llamar('nuevo_proyecto', {nombre: 'Lula', duracion: 24});
+      await llamar('planos_de_camara', {planos: [
+        {tipo: 'zoom_in', desde: 0, duracion: 4, centro: [-50.5, -14.0], zoom: 3.4},
+        {tipo: 'plano_medio', desde: 4, duracion: 6, centro: [-47.9, -15.8], zoom: 5.0},
+        {tipo: 'detalle', desde: 10, duracion: 4, centro: [-36.6, -8.9], zoom: 6.4},
+        {tipo: 'plano_general', desde: 14, duracion: 5, centro: [-42.0, -16.5], zoom: 4.4},
+        {tipo: 'zoom_out', desde: 19, duracion: 5, centro: [-50.5, -14.0], zoom: 3.6},
+      ]});
+      const {j: km} = await llamar('medir', {puntos: [[-36.63, -8.9], [-46.55, -23.69]]});
+      await llamar('anadir_elementos', {elementos: [
+        {tipo: 'pais', pais: 'Brasil', color: 'aliado', bando: 'Brasil', desde: 0, fijo: true},
+        {tipo: 'leyenda', desde: 0.4},
+        {tipo: 'titulo', texto: 'Lula', subtitulo: 'Del torno a la presidencia', desde: 0.2, hasta: 4, lectura: 'titulo'},
+        {tipo: 'pin', en: [-36.63, -8.9], texto: 'CAETÉS · 1945', color: 'aliado', bando: 'Brasil', desde: 10.05, hasta: 14},
+        {tipo: 'ruta', puntos: [[-36.63, -8.9], [-46.55, -23.69]], color: 'aliado', bando: 'Brasil', trazo: 4, nombre: 'De Caetés a São Bernardo',
+          desde: 14.05, hasta: 19},
+        {tipo: 'pin', en: [-46.55, -23.69], texto: 'SÃO BERNARDO', color: 'aliado', bando: 'Brasil', desde: 14.3, hasta: 19},
+        {tipo: 'texto', en: [-39.5, -16.0], texto: km.texto, desde: 14.5, hasta: 19},
+        {tipo: 'titulo', texto: 'Tres mandatos', subtitulo: 'Presidente 2003–2011 y desde 2023', desde: 19.3, hasta: 24, lectura: 'titulo'},
+      ]});
+      await llamar('anadir_personaje', {consulta: 'Lula', desde: 4.05, hasta: 10});
+    },
+  },
+  {
+    // Cinco líderes, uno por plano, cada tarjeta junto a su capital (prueba de la herramienta: docs/img/personaje-*.jpg).
+    id: 'personajes-cinco', protagonistas: [], pedido: 'Cinco líderes: Churchill, Roosevelt, Mao, Trump y Lula',
+    hoja: [3, 9, 15, 21, 27, 29.5],
+    async montar({llamar}) {
+      await plan(llamar, 'Cinco líderes (30 s), uno por plano de 6 s con su país resaltado y su tarjeta junto a la capital.');
+      await llamar('nuevo_proyecto', {nombre: 'Cinco líderes', duracion: 30});
+      const L = [
+        ['Churchill', 'Reino Unido', [-2.5, 53.0], 5.0],
+        ['Franklin Roosevelt', 'Estados Unidos', [-90, 39], 3.4],
+        ['Mao', 'China', [106, 35], 3.5],
+        ['Donald Trump', 'Estados Unidos', [-84, 38.5], 4.0],
+        ['Lula', 'Brasil', [-50.5, -14.0], 3.6],
+      ];
+      await llamar('planos_de_camara', {planos: L.map(([, , c, z], i) => ({tipo: i % 2 ? 'plano_medio' : 'plano_general', desde: i * 6, duracion: 6, centro: c, zoom: z}))});
+      await llamar('anadir_elementos', {elementos: [...L.map(([, pais], i) => ({tipo: 'pais', pais, color: 'aliado', bando: pais, desde: i * 6, hasta: i * 6 + 6})), {tipo: 'leyenda', desde: 0.4}]});
+      for (const [i, [q]] of L.entries()) await llamar('anadir_personaje', {consulta: q, desde: i * 6 + 0.05, hasta: i * 6 + 6});
+    },
+  },
+
   // ── Refinadas (las 6 de siempre): gancho con título en t = 0,2 s sobre un zoom_in, planos de cine de 3–4 s ─────────
   {
     id: 'ataque', pedido: 'Ataque de Irán a Israel',
