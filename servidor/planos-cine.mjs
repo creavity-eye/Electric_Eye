@@ -316,6 +316,8 @@ export const sujetoDePlano = (p, t0, t1, lugarPais = null, camara = p.camara) =>
     // Un país resaltado no es el sujeto por el punto de su nombre (el de Rusia cae en Siberia, el de China en Sichuan:
     // centrarlos abría el plano tres niveles): sin piezas, el sujeto es el centro de la cámara, que ya va en y = 760.
     if (e.oculto || ['leyenda', 'titulo', 'fecha', 'epoca', 'pais'].includes(e.tipo)) continue;
+    // Una pieza que vuelve porque un rótulo la nombra (vida-guion.mjs, objetosConSuRotulo) no es lo que el plano encuadra.
+    if (e.vuelve) continue;
     const desde = e.desde ?? 0;
     if (desde < t0 - 0.3 || desde >= t1 - 0.3) continue;
     for (const q of puntosDe(e, lugarPais)) {
