@@ -55,10 +55,10 @@ Orden = prioridad. `qa-catalogo` siempre la última.
 | `epocas` | Mapas de épocas pasadas: fuentes de fronteras (desde qué año, licencias), selector «Época», plantilla «Imperio que crece» | 🔄 | | |
 | `personajes` | Líderes de los siglos XX y XXI: Wikidata + retratos con licencia libre, herramienta «Personaje», plantilla «Perfil de líder» | 🔄 | | |
 | `ejercitos-antiguos` | Piezas 3D de época: Antigüedad, Edad Media, Edad Moderna | 🔄 | | |
-| `texturas-pro` | Texturizado profesional de todas las piezas: 1) militar, 2) cohetes, 3) infraestructura civil | ⏳ | | entra en la siguiente plaza libre |
+| `texturas-pro` | Texturizado profesional de todas las piezas: 1) militar, 2) cohetes, 3) infraestructura civil | ✅ | | SUBIDO da75ea8f (plano de detalle: héroe, holograma, rayos X, HUD IR, PBR) |
 | `reels-90-mejorar` | Reels de 90 s Irán y Ucrania a ≥ 9; Elecciones 9:16 | ✖ | | DESCARTADA por el usuario (20-10) |
 | `cifras-fuente` | Cifras verificadas en línea + datos con fuente automática (plataforma) | ⏳ | | |
-| `texturas-pro-2` | Pulir el plano de detalle a nivel AI Telly + plantilla «Ficha técnica» | ⏳ | | tras fusionar texturas-pro |
+| `texturas-pro-2` | Pulir el plano de detalle a nivel AI Telly + plantilla «Ficha técnica» | ⏳ | | PRIMERA en la siguiente plaza libre (prioridad del usuario) |
 | `modo-videojuego` | Aspecto de videojuego en el motor (luz, sombras, texturas, multitudes, animación, cámara) | ⏳ | | tras ejercitos-antiguos |
 | `batallas` | Plantilla «Batalla histórica» sobre épocas + personajes + ejércitos | ⏳ | | tras las tres anteriores |
 
