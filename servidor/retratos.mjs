@@ -92,6 +92,20 @@ const pedir = (url, tipo = 'json') => {
   cola = p.then(() => esperar(120), () => esperar(120));
   return p;
 };
+/**
+ * Foto de Commons como data URL, con la misma cola, reintentos (429 con Retry-After) y caché en disco que los retratos
+ * (cache/retratos/fotos/): la usa anadir_personaje con las miniaturas del catálogo public/data/personajes.json.
+ */
+export async function imagenComoDataUrl(url) {
+  const dir = join(CACHE, 'fotos');
+  const f = join(dir, createHash('sha1').update(url).digest('hex'));
+  if (existsSync(f) && existsSync(`${f}.tipo`)) return `data:${readFileSync(`${f}.tipo`, 'utf8')};base64,${readFileSync(f).toString('base64')}`;
+  const {buf, mime} = await pedir(url, 'imagen');
+  mkdirSync(dir, {recursive: true});
+  writeFileSync(f, buf);
+  writeFileSync(`${f}.tipo`, mime || 'image/jpeg');
+  return `data:${mime || 'image/jpeg'};base64,${buf.toString('base64')}`;
+}
 // maxlag: si las réplicas de Wikimedia van con retraso, la API responde con error 'maxlag' en vez de cargar más el
 // servidor, y pedirYa espera y reintenta (recomendado para herramientas automáticas).
 const api = (base, params) => pedir(`${base}?${new URLSearchParams({format: 'json', formatversion: '2', maxlag: '5', ...params})}`);
