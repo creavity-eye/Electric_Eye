@@ -264,7 +264,7 @@ const NOMBRES = {
   vista_previa: 'Revisando un fotograma', exportar_png: 'Guardando PNG', exportar_video: 'Exportando el vídeo',
   estado_exportacion: 'Comprobando la exportación', revisar_video: 'Revisando el vídeo fotograma a fotograma', revisar_proyecto: 'Revisando la claridad del proyecto', cola_de_render: 'Mirando la cola de render', guardar_proyecto: 'Guardando el proyecto',
   abrir_proyecto: 'Abriendo proyecto', hoja_de_contactos: 'Mirando la pieza entera', ver_encargo: 'Releyendo el encargo', ver_estado: 'Mirando el editor', carpeta_de_salida: 'Carpeta de salida',
-  ficha_lider: 'Poniendo la ficha de un líder', ficha_emblema: 'Poniendo una ficha de emblema', hoja_lideres: 'Comprobando quién gobierna', medir: 'Midiendo distancias',
+  ficha_lider: 'Poniendo la ficha de un líder', ficha_emblema: 'Poniendo una ficha de emblema', hoja_lideres: 'Comprobando quién gobierna', buscar_personaje: 'Buscando un personaje', anadir_personaje: 'Poniendo la tarjeta de un personaje', medir: 'Midiendo distancias',
   listar_capas: 'Mirando las capas de datos', buscar_infraestructura: 'Buscando cables, oleoductos y estrechos', buscar_bases: 'Buscando bases militares', anadir_capa: 'Añadiendo una capa de datos', ciudad: 'Abriendo el plano de la ciudad',
 };
 
@@ -277,7 +277,7 @@ const FASE_DE = {escribir_plan: 1, revisar_proyecto: 3, estimar_render: 4, expor
 const PIDE_RAPIDO = /modo\s+r[aá]pido|versi[oó]n\s+r[aá]pida|hazlo\s+r[aá]pido|(?:^|[\s(«"])r[aá]pido\s*(?:[,.)!»"]|por favor|$)|\bborrador\b|una\s+sola\s+versi[oó]n|\b1\s+versi[oó]n\b|sin\s+equipo/i;
 export const esModoRapido = (mensaje) => PIDE_RAPIDO.test(String(mensaje ?? ''));
 const MODIFICAN = new Set(['nuevo_proyecto', 'configurar_estilo', 'cambiar_formato', 'poner_camara', 'planos_de_camara', 'anadir_elementos',
-  'editar_elemento', 'borrar_elementos', 'abrir_proyecto', 'ficha_lider', 'ficha_emblema', 'anadir_capa', 'ciudad']);
+  'editar_elemento', 'borrar_elementos', 'abrir_proyecto', 'ficha_lider', 'ficha_emblema', 'anadir_personaje', 'anadir_capa', 'ciudad']);
 
 export const reiniciarChat = () => {
   matar(enCurso);

@@ -45,7 +45,8 @@ export const precargarImagenes = async (p: Proyecto) => {
   // Las fichas de líder y de emblema llevan rótulo en Oswald: la letra tiene que estar antes de pintar la cara.
   if (p.elementos.some((e) => e.tipo === 'pin' && (e.lider || e.rotulo))) await cargarFuentesLider();
   const urls = [
-    ...p.elementos.flatMap((e) => (e.tipo === 'pin' && e.imagen ? [e.imagen] : e.tipo === 'recorte' && e.imagen ? [e.imagen] : [])),
+    ...p.elementos.flatMap((e) => (e.tipo === 'pin' && e.imagen ? [e.imagen] : e.tipo === 'recorte' && e.imagen ? [e.imagen]
+      : e.tipo === 'personaje' && e.imagen ? [e.imagen] : [])),
     ...(p.marca?.imagen ? [p.marca.imagen] : []),
   ];
   await Promise.all(urls.map(async (u) => {
