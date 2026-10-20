@@ -3,12 +3,13 @@
 //     abierto (antes la barra se replegaba cada 1,5 s y lo cerraba al instante: «no se dejan usar», 20-10);
 //   - al elegir otra opción, el valor llega al proyecto (ancho×alto, fps, zona segura), que es lo que exporta el render;
 //   - con la pastilla del render (renderizando, listo, error largo) «Chat» y «Exportar vídeo» siguen enteros en la barra.
-// Uso: node scripts/prueba-barra.mjs [puerto]   (necesita `npm run build` antes: sirve dist/ con vite preview)
+// Uso: node scripts/prueba-barra.mjs [puerto] [repeticiones por ancho, por defecto 3]   (necesita `npm run build` antes: sirve dist/ con vite preview)
 import {spawn} from 'node:child_process';
 import {existsSync} from 'node:fs';
 import {chromium} from 'playwright-core';
 
 const PUERTO = Number(process.argv[2] ?? 5795);
+const REPETICIONES = Number(process.argv[3] ?? 3);
 const servidor = spawn('npx', ['vite', 'preview', '--port', String(PUERTO), '--strictPort', '--host', '127.0.0.1'], {stdio: 'ignore', detached: true});
 const fin = (codigo) => { try { process.kill(-servidor.pid); } catch {} process.exit(codigo); };
 const PASTILLAS = {
@@ -32,7 +33,7 @@ try {
     await pag.click('[data-vista=editor]');
     await pag.waitForFunction(() => typeof window.eeProyecto === 'function', null, {timeout: 120000});
     await pag.waitForTimeout(3000);
-    for (const id of ['formato', 'zona-segura', 'fps']) {
+    for (let rep = 1; rep <= REPETICIONES; rep++) for (const id of ['formato', 'zona-segura', 'fps']) {
       const abrirMenu = async () => {
         if (await pag.$eval(`#${id}`, (e) => !!e.closest('#menu-mas')) && await pag.$eval('#menu-mas', (m) => m.hidden)) {
           await pag.click('#b-mas');
@@ -43,7 +44,7 @@ try {
       await pag.click(`#${id}`); // clic real: abre el desplegable nativo y le da el foco
       await pag.waitForTimeout(3500); // más que la comprobación periódica de la barra (1,5 s)
       const sigue = await pag.evaluate((id) => document.activeElement?.id === id, id);
-      if (!sigue) fallos.push(`${ancho} px: el desplegable #${id} se cierra solo (pierde el foco)`);
+      if (!sigue) fallos.push(`${ancho} px, vuelta ${rep}: el desplegable #${id} se cierra solo (pierde el foco)`);
       await pag.keyboard.press('Escape');
       await abrirMenu();
       const opciones = await pag.$$eval(`#${id} option`, (os) => os.map((o) => o.value));
@@ -54,7 +55,7 @@ try {
       const p = await pag.evaluate(() => { const p = window.eeProyecto(); return {ancho: p.ancho, alto: p.alto, fps: p.fps, zona: p.zonaSegura}; });
       const llega = id === 'formato' ? `${p.ancho}x${p.alto}` === nuevo : id === 'fps' ? String(p.fps) === nuevo : p.zona === nuevo;
       if (!llega) fallos.push(`${ancho} px: #${id} = ${nuevo} no llega al proyecto (${JSON.stringify(p)})`);
-      console.log(`${ancho} px  #${id}: ${sigue ? 'sigue abierto' : 'SE CIERRA'} · ${antes} → ${nuevo} ${llega ? 'aplicado' : 'NO APLICADO'}`);
+      console.log(`${ancho} px  #${id} (${rep}): ${sigue ? 'sigue abierto' : 'SE CIERRA'} · ${antes} → ${nuevo} ${llega ? 'aplicado' : 'NO APLICADO'}`);
     }
     for (const [fase, html] of Object.entries(PASTILLAS)) {
       await pag.evaluate((html) => { const e = document.getElementById('render-estado'); e.hidden = false; e.innerHTML = html; }, html);

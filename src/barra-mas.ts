@@ -34,15 +34,23 @@ export function iniciarBarraMas(): void {
   // Un control en uso (desplegable abierto, campo con el cursor) no se toca: mover su nodo en el DOM cierra el
   // desplegable nativo y le quita el foco. Era el fallo de «Formato» y «Zona segura», que no se dejaban usar (20-10):
   // la red de seguridad de abajo replegaba la barra cada 1,5 s y los cerraba al instante. Se reintenta después.
-  let tocado = 0;
-  const marcarUso = (e: Event) => { if ((e.target as HTMLElement).closest?.('select, input, textarea')) tocado = performance.now(); };
-  for (const zona of [barra, menu]) for (const tipo of ['pointerdown', 'keydown', 'focusin']) zona.addEventListener(tipo, marcarUso, true);
-  // Elegida una opción, el desplegable ya se ha cerrado: la barra puede recolocarse en seguida.
-  for (const zona of [barra, menu]) zona.addEventListener('change', () => { tocado = 0; window.setTimeout(pedir, 0); }, true);
+  // «En uso» desde que se pulsa o se teclea en un control de la barra hasta que se elige una opción, pierde el foco o se
+  // pulsa en otro sitio. Sin límite de tiempo: un desplegable puede quedarse abierto lo que quiera el usuario.
+  let enUsoAhora = false;
+  const esControl = (e: Event) => Boolean((e.target as HTMLElement | null)?.closest?.('select, input, textarea'));
+  document.addEventListener('pointerdown', (e) => {
+    enUsoAhora = esControl(e) && (barra.contains(e.target as Node) || menu.contains(e.target as Node));
+    if (!enUsoAhora) window.setTimeout(pedir, 0);
+  }, true);
+  for (const zona of [barra, menu]) {
+    zona.addEventListener('keydown', (e) => { if (esControl(e)) enUsoAhora = true; }, true);
+    // Elegida una opción, el desplegable ya se ha cerrado: la barra puede recolocarse en seguida.
+    zona.addEventListener('change', () => { enUsoAhora = false; window.setTimeout(pedir, 0); }, true);
+    zona.addEventListener('focusout', () => { enUsoAhora = false; window.setTimeout(pedir, 0); }, true);
+  }
   const enUso = () => {
     const a = document.activeElement as HTMLElement | null;
-    // Un desplegable con el foco pero sin tocar desde hace 8 s ya está cerrado: no bloquea la barra para siempre.
-    return Boolean(a && a.matches('select, input, textarea') && (barra.contains(a) || menu.contains(a)) && performance.now() - tocado < 8000);
+    return enUsoAhora && Boolean(a && a.matches('select, input, textarea') && (barra.contains(a) || menu.contains(a)));
   };
   const firma = () => `${barra.clientWidth}|${barra.scrollWidth}|${[...barra.children].map((c) => (c as HTMLElement).offsetWidth).join(',')}`;
   let ultimaFirma = '';
@@ -93,6 +101,7 @@ export function iniciarBarraMas(): void {
     // llegar y los cambios de la barra en esa ventana (fps, aviso de render) se perdían, dejando «Exportar» fuera.
     pedido = window.setTimeout(() => {
       pedido = 0;
+      if (enUso()) return; // pedido antes del clic y llegado ya con el desplegable abierto (pasa con la CPU cargada)
       ajustando = true;
       ajustar();
       window.setTimeout(() => (ajustando = false), 0);
@@ -102,7 +111,6 @@ export function iniciarBarraMas(): void {
   new ResizeObserver(pedir).observe(barra);
   new MutationObserver(pedir).observe(barra, {childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['hidden', 'class']});
   document.fonts?.ready.then(pedir);
-  document.addEventListener('focusout', () => window.setTimeout(pedir, 0));
   addEventListener('resize', pedir);
   // Red de seguridad: algunos cambios de ancho (opciones de un select, textos que llegan tarde) no avisan a ningún
   // observador; mientras haya algo plegado se comprueba cada 1,5 s si ya cabe de nuevo (un plegado sin cambios no repinta).
