@@ -19,7 +19,7 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
 | 11 | Una medida («≈ 480 km») va en el plano de lo que mide (pieza o línea de medida); nunca la traslada el ajuste de lectura a otro plano | Naval 9:16: «≈ 480 km» acababa en el último plano y parecía el largo de la ruta de los aviones (20-10) |
 | 12 | En vertical, la zona de interés (≥ 3 países resaltados en cuadro) va centrada en y 760 ± 180 y no es una franja estrecha con media pantalla de relleno debajo | Elecciones 9:16: Europa arriba y medio cuadro de norte de África (20-10) |
 | 13 | Un rótulo de objeto («Petroleros», «Portaaviones») solo sale con su objeto a la vista; recortar_vidas le devuelve la vida en el plano del rótulo | Explicador de Ormuz: «Petroleros» sobre mar vacío (20-10) |
-| 14 | Nada mueve ni repinta un control de la barra mientras está en uso (desplegable abierto); se prueba con clic real y CPU cargada (scripts/prueba-barra.mjs) | «Formato» y «Zona segura» no se dejaban usar: la barra se replegaba y los cerraba (20-10) |
+| 14 | Nada mueve ni repinta un control de la barra mientras está en uso (desplegable abierto) ni mientras hay un botón pulsado (se reajusta al soltar); se prueba con clic real y CPU cargada (scripts/prueba-barra.mjs, scripts/prueba-menu-mas.mjs) | «Formato» y «Zona segura» no se dejaban usar: la barra se replegaba y los cerraba (20-10); todas las acciones del menú «⋯ Más» fallaban con una pulsación normal (20-10) |
 
 ## Cómo se hacen cumplir
 

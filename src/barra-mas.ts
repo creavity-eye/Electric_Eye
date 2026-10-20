@@ -38,10 +38,22 @@ export function iniciarBarraMas(): void {
   // pulsa en otro sitio. Sin límite de tiempo: un desplegable puede quedarse abierto lo que quiera el usuario.
   let enUsoAhora = false;
   const esControl = (e: Event) => Boolean((e.target as HTMLElement | null)?.closest?.('select, input, textarea'));
+  // Con un botón pulsado tampoco se mueve nada: recolocar la barra entre el pointerdown y el pointerup dejaba el botón
+  // fuera del dedo y el clic no llegaba (todas las acciones del menú «⋯ Más» fallaban con una pulsación normal, 20-10).
+  // Se reajusta al soltar.
+  let pulsado = false;
   document.addEventListener('pointerdown', (e) => {
+    pulsado = true;
     enUsoAhora = esControl(e) && (barra.contains(e.target as Node) || menu.contains(e.target as Node));
-    if (!enUsoAhora) window.setTimeout(pedir, 0);
   }, true);
+  const soltar = () => {
+    if (!pulsado) return;
+    pulsado = false;
+    if (!enUsoAhora) window.setTimeout(pedir, 0);
+  };
+  document.addEventListener('pointerup', soltar, true);
+  document.addEventListener('pointercancel', soltar, true);
+  addEventListener('blur', soltar);
   for (const zona of [barra, menu]) {
     zona.addEventListener('keydown', (e) => { if (esControl(e)) enUsoAhora = true; }, true);
     // Elegida una opción, el desplegable ya se ha cerrado: la barra puede recolocarse en seguida.
@@ -56,6 +68,7 @@ export function iniciarBarraMas(): void {
     }, true);
   }
   const enUso = () => {
+    if (pulsado) return true;
     const a = document.activeElement as HTMLElement | null;
     return enUsoAhora && Boolean(a && a.matches('select, input, textarea') && (barra.contains(a) || menu.contains(a)));
   };

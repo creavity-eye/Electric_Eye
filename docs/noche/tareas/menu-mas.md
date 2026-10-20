@@ -1,0 +1,3 @@
+# menu-mas · comprobar y arreglar cada botón del menú «⋯ Más»
+Botones: Nuevo, Abrir, Guardar, Trabajos, Demo, Capturar PNG, Borrador rápido, Tema claro/oscuro, Zona segura, FPS.
+Para cada uno, en el editor real (Playwright, clic real, anchos 1280/1440/1920): qué debe hacer, qué hace de verdad (efecto comprobado: proyecto vacío, diálogo de abrir con archivo real, archivo guardado y relegible, lista de trabajos, demo cargada, PNG descargado y no vacío, borrador generado, tema cambiado y persistente, zona segura y fps aplicados al proyecto y al render). Tabla de resultado (funciona / no funciona / causa). Arreglar lo que falle, de forma general. Añadir la prueba a verificar.mjs (scripts/prueba-menu-mas.mjs) para que en cada iteración futura se compruebe sola.

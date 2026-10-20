@@ -33,6 +33,9 @@ const pasos = [
   // Barra superior (docs/APRENDIZAJES.md, regla 8): clic real en cada desplegable a 1280/1440/1920 px, que siga abierto
   // y que el valor llegue al proyecto; «Chat» y «Exportar vídeo» enteros con la pastilla del render.
   ['Barra superior: desplegables y botones', 'node', ['scripts/prueba-barra.mjs', String(PUERTO_BASE + 1)]],
+  // Menú «⋯ Más» (regla 14): cada acción con pulsación humana a 1280/1440/1920 px hace lo suyo de verdad (proyecto vacío,
+  // .json guardado y reabierto, trabajos, demo, PNG descargado, borrador encargado, tema persistente, zona y fps al render).
+  ['Menú «⋯ Más»: cada acción funciona', 'node', ['scripts/prueba-menu-mas.mjs', String(PUERTO_BASE + 3)]],
   ['Leyenda viva: entrada fuera de cuadro no se pinta', 'node', ['scripts/comprobar-leyenda-viva.mjs', String(PUERTO_BASE + 2)]],
   // Cámara del reel (docs/REELS-ESPECIFICACION.md §7): planos con nombre, un movimiento por plano, velocidades máximas,
   // sujeto en y = 760 y los 18 reels de la galería sin avisos de cámara (servidor/planos-cine.mjs).
