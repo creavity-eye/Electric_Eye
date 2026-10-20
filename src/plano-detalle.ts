@@ -273,8 +273,8 @@ float lineas(vec3 p, vec3 n){
   {
     float m2 = ruido3(vObj*uDens*1.7);
     float l2 = uPanel * lineas(vObj, vObjN);
-    float sucio = smoothstep(0.55, 0.0, vObjN.y*0.5+0.5) * 0.22 + smoothstep(0.66, 0.95, m2) * 0.14;
-    diffuseColor.rgb *= (1.0 - l2*0.16) * (1.0 - sucio) * (0.94 + 0.12*m2);
+    float sucio = smoothstep(0.55, 0.0, vObjN.y*0.5+0.5) * 0.3 + smoothstep(0.62, 0.95, m2) * 0.2;
+    diffuseColor.rgb *= (1.0 - l2*0.18) * (1.0 - sucio) * (0.88 + 0.24*m2);
     diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb*vec3(0.92,0.9,0.86), uHorm*m2);
   }`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
@@ -689,7 +689,7 @@ const texturaCumulo = (n: number) => {
   return t;
 };
 
-const claveEscena = (e: ElemDetalle) => `${e.pieza}|${e.pais ?? ''}|${e.color}|${e.modo}|${e.parte ?? ''}|${e.rotulo ?? ''}|${e.cielo}`;
+const claveEscena = (e: ElemDetalle) => `${(globalThis as unknown as {eeSinAcabado?: boolean}).eeSinAcabado ? 'sin|' : ''}${e.pieza}|${e.pais ?? ''}|${e.color}|${e.modo}|${e.parte ?? ''}|${e.rotulo ?? ''}|${e.cielo}`;
 
 const construir = (e: ElemDetalle): Escena | null => {
   const pieza = crearPiezaDetalle(e.pieza, e.pais, e.color);
@@ -713,9 +713,11 @@ const construir = (e: ElemDetalle): Escena | null => {
   // Acabado PBR en todas las superficies pintadas o metálicas de la pieza (paneles a la escala real: ~1 m en un caza de 19 m).
   const metros = piezaPorClave(clave)?.metros?.[0] ?? 20;
   const densidad = Math.max(4, Math.min(40, metros * 0.9)) / marco.largo;
+  // ?sinAcabado (o window.eeSinAcabado): sin el acabado PBR, para la comparación antes/después (docs/img/texturas-*.jpg).
+  const sinAcabado = Boolean((globalThis as unknown as {eeSinAcabado?: boolean}).eeSinAcabado);
   pieza.traverse((o) => {
     const mm = o as THREE.Mesh;
-    if (!mm.isMesh) return;
+    if (!mm.isMesh || sinAcabado) return;
     const mejorar = (x: THREE.Material) => {
       const st = x as THREE.MeshStandardMaterial;
       if (!st.isMeshStandardMaterial || st.transparent) return x;
@@ -819,7 +821,7 @@ const construir = (e: ElemDetalle): Escena | null => {
     raiz.add(contenedor);
     if (e.modo === 'rayosx') {
       pieza.visible = false;
-      fantasma = new THREE.Mesh(g, holograma('#BFE6FF', null, 1, true));
+      fantasma = new THREE.Mesh(g, holograma('#BFE6FF', null, familia === 'tierra' || familia === 'mar' ? 0.55 : 0.85, true));
       contenedor.add(fantasma);
       const ed = new THREE.EdgesGeometry(g, 28);
       const lineas = new THREE.LineSegments(ed, new THREE.LineBasicMaterial({color: '#BFE6FF', transparent: true, opacity: 0.22,
