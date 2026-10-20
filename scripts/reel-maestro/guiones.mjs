@@ -4,7 +4,8 @@
 //   EIA, «World Oil Transit Chokepoints» y la nota de junio de 2025 sobre Ormuz: ≈ 20 millones de barriles al día en
 //     2024 (≈ 20 % del consumo mundial de líquidos del petróleo); 21 millas (≈ 34 km) en su paso más estrecho; el 84 % del
 //     crudo y condensado que cruzó en 2024 fue a Asia. La «llave» del giro es el estrecho (≈ 20 % del petróleo).
-//   Banco Mundial (WDI, SP.POP.TOTL): Irán, 89,2 millones de habitantes en 2023.
+//   Banco Mundial (WDI, SP.POP.TOTL, API consultada el 20-10-2026): Irán, 91 567 738 habitantes en 2024 (90,6 M en 2023;
+//   antes ponía «89,2 M en 2023», una edición vieja del WDI).
 //   Reuters, 8-12-2024: cae Bashar al Asad. Departamento de Defensa de EE. UU., 22-6-2025: bombardeo de Fordo, Natanz e
 //     Isfahán. Reuters, 23-6-2025: Irán lanza misiles contra la base de Al Udeid (Catar).
 //   Ministerio del Interior de Taiwán, 2024: ≈ 23,4 millones de habitantes. BCG y SIA, «Strengthening the Global
@@ -27,7 +28,7 @@ export const GUIONES = {
     pasos: {
       gancho: {centro: [56.3, 26.5], zoom: 4.6, titulo: '¿Qué le queda a Irán?', piezas: [18]},
       contexto: [
-        {centro: [53, 31.5], zoom: 3.8, cartela: {texto: '≈ 89 millones de habitantes', fuente: 'Banco Mundial, 2023'}},
+        {centro: [53, 31.5], zoom: 3.8, cartela: {texto: '≈ 92 millones de habitantes', fuente: 'Banco Mundial, 2024'}},
         {centro: [36.5, 33.4], zoom: 5, rotulos: [{texto: 'Hezbolá', en: [36.2, 34.1]}], piezas: [12]},
         {centro: [44, 33], zoom: 4.6, rotulos: [{texto: 'Milicias en Irak', en: [44, 32.2]}], piezas: [14]},
         {centro: [44.5, 16], zoom: 5, rotulos: [{texto: 'Hutíes', en: [44.2, 16.9]}], piezas: [16]},

@@ -1296,7 +1296,7 @@
    "cruza": true,
    "tipo": "cifra",
    "nombre": "de habitantes (Banco Mundial)",
-   "valor": 89,
+   "valor": 92,
    "prefijo": "≈ ",
    "sufijo": " millones",
    "etiqueta": "de habitantes (Banco Mundial)",
@@ -1817,7 +1817,7 @@
   {
    "desde": 3,
    "hasta": 6,
-   "texto": "≈ 89 millones de habitantes"
+   "texto": "≈ 92 millones de habitantes"
   },
   {
    "desde": 6,
