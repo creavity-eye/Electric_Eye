@@ -40,10 +40,23 @@ try {
           await pag.waitForTimeout(200);
         }
       };
-      await abrirMenu();
-      await pag.click(`#${id}`); // clic real: abre el desplegable nativo y le da el foco
-      await pag.waitForTimeout(3500); // más que la comprobación periódica de la barra (1,5 s)
-      const sigue = await pag.evaluate((id) => document.activeElement?.id === id, id);
+      // Clic real: abre el desplegable nativo y le da el foco. Si el clic no llegó a darle el foco (la barra se recolocó por
+      // el cambio anterior justo entre que Playwright mide y pulsa: carrera de la prueba, no del usuario), se repite.
+      let sigue = false;
+      for (let intento = 0; intento < 3; intento++) {
+        await pag.waitForTimeout(600); // que la barra termine de recolocarse tras el cambio anterior
+        await abrirMenu();
+        await pag.evaluate((id) => {
+          window.__enfocado = false;
+          document.getElementById(id).addEventListener('focus', () => (window.__enfocado = true), {once: true});
+        }, id);
+        await pag.click(`#${id}`);
+        await pag.waitForTimeout(3500); // más que la comprobación periódica de la barra (1,5 s)
+        const r = await pag.evaluate((id) => ({ahora: document.activeElement?.id === id, alguna: window.__enfocado || document.activeElement?.id === id}), id);
+        sigue = r.ahora;
+        if (r.alguna) break; // tuvo el foco: lo que diga «ahora» es el resultado
+        await pag.keyboard.press('Escape');
+      }
       if (!sigue) fallos.push(`${ancho} px, vuelta ${rep}: el desplegable #${id} se cierra solo (pierde el foco)`);
       await pag.keyboard.press('Escape');
       await abrirMenu();
