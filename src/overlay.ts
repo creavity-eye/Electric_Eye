@@ -363,6 +363,8 @@ export type ApoyoOverlay = {
   presenciaEn?: (p?: Proyecto, t?: number) => {porId: Map<string, number>; porColor: Map<string, number>};
   /** Estilo «coberturas»: fracción de la tierra visible de cada clase (src/coberturas.ts), para la leyenda viva. */
   coberturasEn?: () => Map<number, number>;
+  /** Rótulos del mapa dentro de una caja (fracciones 0–1 del cuadro; exportar.ts, rotulosEnMapa): las leyendas los esquivan. */
+  rotulosEn?: (x0: number, y0: number, x1: number, y1: number) => number;
 };
 
 /** Segundo del cuadro que se está pintando (para los registros del informe de calidad). */
@@ -530,7 +532,12 @@ export const pintarOverlay = (ctx: CanvasRenderingContext2D, w: number, h: numbe
     ctx.fillText(p.fuente, w - 36 * u, baseFuente);
     ctx.restore();
   }
-  if (p.estilo === 'coberturas' && opts.coberturasEn) pintarLeyendaCoberturas(ctx, u, opts.coberturasEn(), vertical ? h * 0.78 - 24 * u : base - 34 * u);
+  if (p.estilo === 'coberturas' && opts.coberturasEn) {
+    const caja = pintarLeyendaCoberturas(ctx, u, opts.coberturasEn(), vertical ? h * 0.78 - 24 * u : base - 34 * u, w, h, opts.rotulosEn);
+    // Como toda leyenda, se apunta como panel: los rótulos del mapa (países, ciudades, textos) no quedan debajo
+    // (caso real, 20-10: «Cali» asomando bajo la leyenda de coberturas en 9:16).
+    if (caja) rotulosBajo(w, caja, 'la leyenda de coberturas', t);
+  }
   // Fuente (abajo a la izquierda)
   if (p.fuente && !logo) {
     ctx.save();
@@ -1073,9 +1080,9 @@ const pintarTituloReel = (
 };
 
 /**
- * Línea de fuente del reel: 30 px (el único texto bajo 36), en la franja D desde y 1206, sobre una placa de tinta al
- * 60 % para que se lea sobre cualquier fondo. Se parte por los « · » (y si hace falta, por palabras) en lo que quepa
- * entre x 120 y 780 (columna de botones); nunca se corta ni se encoge bajo 30 px.
+ * Línea de fuente del reel: 30 px, una sola línea pequeña arriba a la izquierda, sobre la cabecera (docs/APRENDIZAJES.md,
+ * regla 4), blanca al 70 % con una sombra mínima. Solo los nombres que quepan entre x 120 y 780 (resumirFuente); la
+ * lista completa queda en el proyecto.
  */
 const pintarFuenteReel = (ctx: CanvasRenderingContext2D, w: number, fuente: string) => {
   const s = w / 1080;
@@ -1586,9 +1593,9 @@ const pintarCifra = (ctx: CanvasRenderingContext2D, w: number, h: number, u: num
 
 /** Leyenda viva de «Coberturas del suelo»: solo las clases que ocupan algo del encuadre, de mayor a menor. */
 const pintarLeyendaCoberturas = (ctx: CanvasRenderingContext2D, u: number, vis: Map<number, number>,
-  abajo: number) => {
+  abajo: number, w = 0, h = 0, rotulosEn?: ApoyoOverlay['rotulosEn']): [number, number, number, number] | null => {
   const filas = [...vis].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k]) => CLASES_COBERTURA[k]).filter(Boolean);
-  if (!filas.length) return;
+  if (!filas.length) return null;
   ctx.save();
   const fs = Math.round(19 * u);
   ctx.font = `600 ${fs}px ${SANS}`;
@@ -1597,7 +1604,18 @@ const pintarLeyendaCoberturas = (ctx: CanvasRenderingContext2D, u: number, vis: 
   const W = anchoTexto + 64 * u;
   const H = filas.length * lh + 22 * u;
   const x = 36 * u;
-  const y = abajo - H;
+  // Nunca encima de un rótulo del mapa («Cali» bajo la leyenda en 9:16, 20-10): sube a saltos hasta un hueco libre
+  // (con aire alrededor); si no hay ninguno, se queda en su sitio.
+  let y = abajo - H;
+  if (rotulosEn && w && h) {
+    const m = 10 * u;
+    const libre = (yy: number) => !rotulosEn((x - m) / w, (yy - m) / h, (x + W + m) / w, (yy + H + m) / h);
+    for (let k = 0; k <= 12 && !libre(y); k++) {
+      const yy = abajo - H - k * 30 * u;
+      if (yy < h * 0.2) break;
+      if (libre(yy)) { y = yy; break; }
+    }
+  }
   ctx.fillStyle = 'rgba(22,26,30,0.72)';
   ctx.beginPath();
   ctx.roundRect(x, y, W, H, 10 * u);
@@ -1616,4 +1634,5 @@ const pintarLeyendaCoberturas = (ctx: CanvasRenderingContext2D, u: number, vis: 
     ctx.fillText(f.nombre, x + 48 * u, cy + 1 * u);
   });
   ctx.restore();
+  return [x - 6 * u, y - 6 * u, x + W + 6 * u, y + H + 6 * u];
 };

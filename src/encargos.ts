@@ -89,9 +89,13 @@ export const seguirVideo = (id: string, avisar: (texto: string) => void) => {
     if (!fin) {
       const pct = t.total ? Math.round((t.hecho / t.total) * 100) : 0;
       pastilla.className = 'render-estado';
-      pastilla.innerHTML = `<span class="render-barra" style="--p:${pct}%"></span>` +
-        `🎬 ${t.fase === 'reintentando' ? 'Reintentando' : t.fase === 'en cola' ? 'En cola' : t.fase === 'preparando' ? 'Preparando' : `Renderizando ${t.hecho}/${t.total} (${pct} %)`}` +
-        ` · ${textoTiempo(t.segundos, t.restante)} <button data-accion="cancelar" title="Cancelar el render">✕</button>`;
+      const texto = `🎬 ${t.fase === 'reintentando' ? 'Reintentando' : t.fase === 'en cola' ? 'En cola' : t.fase === 'preparando' ? 'Preparando' : `Renderizando ${t.hecho}/${t.total} (${pct} %)`}` +
+        ` · ${textoTiempo(t.segundos, t.restante)}`;
+      // El texto va en su propio hueco, que se recorta con «…» si falta sitio (el completo queda en el título): la
+      // pastilla nunca empuja «Chat» ni «Exportar» fuera de la barra (docs/APRENDIZAJES.md, regla 8).
+      pastilla.title = texto;
+      pastilla.innerHTML = `<span class="render-barra" style="--p:${pct}%"></span><span class="render-texto">${texto}</span>` +
+        ` <button data-accion="cancelar" title="Cancelar el render">✕</button>`;
       window.dispatchEvent(new CustomEvent('ee-render-progreso', {detail: {hecho: t.hecho, total: t.total, restante: t.restante}}));
       return void window.setTimeout(tic, 1000);
     }
@@ -100,13 +104,19 @@ export const seguirVideo = (id: string, avisar: (texto: string) => void) => {
       pastilla.className = 'render-estado listo';
       // Texto corto: la frase larga («Vídeo listo en 4:50 · 82.6 MB · Abrir carpeta») empujaba «Exportar» fuera de la barra.
       pastilla.title = `Vídeo listo en ${reloj(t.segundos)} · ${t.mb ?? '?'} MB\n${textoCalidad(t.calidad)}`;
-      pastilla.innerHTML = `${t.calidad?.saltos.length || t.calidad?.reflejo?.length ? '⚠️' : '✅'} Listo · ${t.mb ?? '?'} MB <button data-accion="carpeta" title="Abrir la carpeta del vídeo">📂</button>` +
+      pastilla.innerHTML = `<span class="render-texto">${t.calidad?.saltos.length || t.calidad?.reflejo?.length ? '⚠️' : '✅'} Listo · ${t.mb ?? '?'} MB</span> <button data-accion="carpeta" title="Abrir la carpeta del vídeo">📂</button>` +
         ` <button data-accion="cerrar" title="Ocultar">✕</button>`;
       ultimaRuta = t.ruta;
       avisar(`Vídeo guardado: ${t.ruta}`);
     } else {
       pastilla.className = 'render-estado error';
-      pastilla.innerHTML = `⚠️ ${t.fase === 'cancelado' ? 'Render cancelado' : `El render falló: ${t.error ?? ''}`} <button data-accion="cerrar">✕</button>`;
+      const texto = `⚠️ ${t.fase === 'cancelado' ? 'Render cancelado' : `El render falló: ${t.error ?? ''}`}`;
+      pastilla.title = texto;
+      const span = document.createElement('span');
+      span.className = 'render-texto';
+      span.textContent = texto; // el error viene del servidor: como texto, nunca como HTML
+      pastilla.replaceChildren(span, ' ');
+      pastilla.insertAdjacentHTML('beforeend', '<button data-accion="cerrar" title="Ocultar">✕</button>');
     }
   };
   pastilla.onclick = (e) => {
