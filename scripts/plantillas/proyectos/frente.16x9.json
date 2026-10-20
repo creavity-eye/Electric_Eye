@@ -1,7 +1,7 @@
 {
  "version": 1,
- "id": "20261020011120-5uk3",
- "creado": "2026-10-20T01:11:20.808Z",
+ "id": "20261020012032-46h1",
+ "creado": "2026-10-20T01:20:32.559Z",
  "nombre": "El frente",
  "ancho": 1920,
  "alto": 1080,
@@ -31,7 +31,7 @@
  "esquema": 2,
  "camara": [
   {
-   "id": "e624c9e7",
+   "id": "4df0eedb",
    "t": 0,
    "centro": [
     33,
@@ -45,7 +45,7 @@
    "plano": "zoom_in"
   },
   {
-   "id": "08ef2aaa",
+   "id": "4ab2de8d",
    "t": 3.49,
    "centro": [
     33,
@@ -58,7 +58,7 @@
    "vuelo": false
   },
   {
-   "id": "dbe506a7",
+   "id": "ecce4233",
    "t": 3.5,
    "centro": [
     34,
@@ -73,7 +73,7 @@
    "corte": true
   },
   {
-   "id": "ac30cede",
+   "id": "76642e03",
    "t": 6.99,
    "centro": [
     34,
@@ -86,7 +86,7 @@
    "vuelo": false
   },
   {
-   "id": "85b843fa",
+   "id": "64d5c621",
    "t": 7,
    "centro": [
     37.8,
@@ -101,7 +101,7 @@
    "corte": true
   },
   {
-   "id": "907312dc",
+   "id": "d6f6299b",
    "t": 10.49,
    "centro": [
     37.8,
@@ -114,7 +114,7 @@
    "vuelo": false
   },
   {
-   "id": "283567b0",
+   "id": "7ac3f823",
    "t": 10.5,
    "centro": [
     36.44663,
@@ -129,7 +129,7 @@
    "corte": true
   },
   {
-   "id": "9c8ec4fd",
+   "id": "914f5f68",
    "t": 13.99,
    "centro": [
     37.55021,
@@ -142,7 +142,7 @@
    "vuelo": false
   },
   {
-   "id": "9db533ee",
+   "id": "6727620a",
    "t": 14,
    "centro": [
     37,
@@ -156,27 +156,27 @@
    "corte": true
   },
   {
-   "id": "3331181e",
-   "t": 16.99,
+   "id": "c5782387",
+   "t": 16.49,
    "centro": [
     37,
     48
    ],
-   "zoom": 6.69,
-   "rumbo": 22.39,
+   "zoom": 6.675,
+   "rumbo": 21.99,
    "inclinacion": 58,
    "curva": "lineal",
    "vuelo": false
   },
   {
-   "id": "049af26c",
-   "t": 17,
+   "id": "45e93536",
+   "t": 16.5,
    "centro": [
     34,
     48.5
    ],
    "zoom": 5.4,
-   "rumbo": 47.4,
+   "rumbo": 47,
    "inclinacion": 58,
    "curva": "suave",
    "vuelo": false,
@@ -184,14 +184,14 @@
    "corte": true
   },
   {
-   "id": "d85e378e",
+   "id": "b1a35b47",
    "t": 20,
    "centro": [
     34,
     48.5
    ],
-   "zoom": 4.95,
-   "rumbo": 47.4,
+   "zoom": 4.875,
+   "rumbo": 47,
    "inclinacion": 58,
    "curva": "suave",
    "vuelo": false
@@ -199,7 +199,7 @@
  ],
  "elementos": [
   {
-   "id": "a27a7dd5",
+   "id": "4ed7cb15",
    "tipo": "pais",
    "nombre": "Ucrania (con Crimea)",
    "iso": "UKR",
@@ -207,7 +207,7 @@
    "opacidad": 1,
    "borde": true,
    "pulso": false,
-   "desde": 17,
+   "desde": 16.5,
    "hasta": 20,
    "fundido": 0.6,
    "oculto": false,
@@ -215,7 +215,7 @@
    "bando": "Ucrania"
   },
   {
-   "id": "3e40b05a",
+   "id": "5e3316d4",
    "tipo": "frente",
    "nombre": "Frente (ocupado-serie)",
    "datos": "ocupado-serie",
@@ -233,7 +233,7 @@
    "oculto": false
   },
   {
-   "id": "2dd40e82",
+   "id": "b08b958a",
    "tipo": "leyenda",
    "nombre": "Leyenda",
    "desde": 0.3,
@@ -242,7 +242,7 @@
    "oculto": false
   },
   {
-   "id": "9aa3eda8",
+   "id": "603fad58",
    "desde": 7,
    "hasta": 10.5,
    "oculto": false,
@@ -257,7 +257,7 @@
    "fundido": 0.6
   },
   {
-   "id": "9d0562d6",
+   "id": "07b694c0",
    "desde": 0.2,
    "hasta": 4.6,
    "oculto": false,
@@ -271,7 +271,7 @@
    "cruza": true
   },
   {
-   "id": "68e25e30",
+   "id": "18c84798",
    "desde": 3.6,
    "hasta": 7,
    "oculto": false,
@@ -290,7 +290,7 @@
    "fundido": 0.4
   },
   {
-   "id": "30e3c25c",
+   "id": "30fcdfaa",
    "desde": 7.1,
    "hasta": 10.5,
    "oculto": false,
@@ -309,7 +309,7 @@
    "fundido": 0.4
   },
   {
-   "id": "c8a4ae22",
+   "id": "7d169f40",
    "desde": 10.6,
    "hasta": 14,
    "oculto": false,
@@ -328,9 +328,9 @@
    "fundido": 0.4
   },
   {
-   "id": "c9a3d501",
+   "id": "56b8fd8b",
    "desde": 14.05,
-   "hasta": 18.05,
+   "hasta": 17.6,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Texto",
@@ -338,7 +338,7 @@
     37.3,
     47.4
    ],
-   "texto": "La línea apenas se mueve",
+   "texto": "Línea casi quieta",
    "tamano": 26,
    "color": "#3E362F",
    "mayusculas": true,
@@ -347,8 +347,8 @@
    "fundido": 0.4
   },
   {
-   "id": "c554d8c0",
-   "desde": 17.1,
+   "id": "e0b41ee1",
+   "desde": 16.6,
    "hasta": 20,
    "oculto": false,
    "tipo": "titulo",

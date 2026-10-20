@@ -105,7 +105,7 @@ export const CASOS = [
         {tipo: 'texto', en: [37.8, 48.9], texto: 'Donbás', desde: 7.1, hasta: 10.5},
         {tipo: 'texto', en: [37.3, 49.5], texto: `${km.texto}: Járkov–Donetsk`, desde: 10.6, hasta: 14},
         {tipo: 'texto', en: [37.3, 47.4], texto: 'Línea casi quieta', desde: 14.05, hasta: 16.5},
-        {tipo: 'titulo', texto: '≈ 19 % de Ucrania ocupado', subtitulo: 'Fuente: DeepStateMap', desde: 16.6, hasta: 20, lectura: 'cta'},
+        {tipo: 'titulo', texto: '≈ 19 % ocupado', subtitulo: 'DeepStateMap', desde: 16.6, hasta: 20, lectura: 'cta'},
       ]});
     },
   },
@@ -166,7 +166,8 @@ export const CASOS = [
         {tipo: 'texto', en: [-97.157, 25.9], texto: 'Captura en la torre', desde: 31.1, hasta: 35.0},
         {tipo: 'texto', en: [pos.orbita[0], pos.orbita[1] - 0.5], texto: 'Rumbo al Índico', desde: 36.6, hasta: 40.5},
         {tipo: 'texto', en: [pos.orbita[0], pos.orbita[1] + 0.5], texto: 'Fin de motores (SECO)', desde: 41.6, hasta: 45.5},
-        {tipo: 'titulo', texto: 'Reingreso a ≈ 7 km/s', subtitulo: 'SpaceX', desde: 47.1, hasta: 51.5, lectura: 'subtitulo', cruza: true},
+        // La velocidad ya la da la telemetría de la nave (arriba): un rótulo bajo la nave, sin otra caja de pantalla encima.
+        {tipo: 'texto', en: [pos.reingreso[0], pos.reingreso[1] - 0.6], texto: 'Plasma del reingreso', desde: 47.1, hasta: 51},
         {tipo: 'texto', en: [pos.reingreso2[0], pos.reingreso2[1] + 0.5], texto: 'Escudo térmico', desde: 52.1, hasta: 56.0},
         {tipo: 'zona', en: pos.amerizaje, estilo: 'objetivo', radioKm: 15, color: '#E08A2E', nombre: 'Zona de amerizaje', desde: 57.05, hasta: 60.9},
         {tipo: 'titulo', texto: 'Amerizaje en el Índico', subtitulo: '≈ 65 min tras el despegue', desde: 57.2, hasta: 61.4, lectura: 'subtitulo'},
