@@ -504,7 +504,11 @@ function seleccionar(s: typeof sel) {
   aplicar(false);
 }
 
+/** El botón «⇄ Rutas comerciales» refleja el proyecto en curso (también al abrir uno de la galería que ya las trae). */
+const sincronizarRutas = () => $('b-rutas')?.classList.toggle('activo', p.elementos.some((e) => e.tipo === 'capa' && e.capa === 'rutas-maritimas'));
+
 function renderLista() {
+  sincronizarRutas();
   const ul = $('lista');
   ul.innerHTML = '';
   if (p.elementos.length === 0) {
@@ -1430,7 +1434,7 @@ function renderHerramientas() {
   }
   // Interruptor de las rutas comerciales (capa rutas-maritimas con flechas): un clic la pone sobre cualquier mapa, otro la quita.
   const conRutas = p.elementos.some((e) => e.tipo === 'capa' && e.capa === 'rutas-maritimas');
-  const r = el('button', {className: conRutas ? 'activo' : '',
+  const r = el('button', {id: 'b-rutas', className: conRutas ? 'activo' : '',
     title: 'Rutas comerciales marítimas con flechas animadas (Paul Benden, CC BY 4.0; trazado de 2012, contexto, no tráfico actual). Clic para ponerlas o quitarlas.'});
   r.append(el('b', {textContent: '⇄'}), 'Rutas comerciales');
   r.addEventListener('click', () => void alternarRutas());
@@ -2324,3 +2328,4 @@ Object.assign(window, {mm: {map, get p() { return p; }, get t() { return t; }, i
 
 // Pruebas (scripts/prueba-barra.mjs): el proyecto en curso, para comprobar que los controles de la barra se aplican.
 (window as unknown as {eeProyecto?: () => Proyecto}).eeProyecto = () => p;
+(window as unknown as {eeMapa?: () => typeof map}).eeMapa = () => map;
