@@ -61,7 +61,8 @@ Orden = prioridad. `qa-catalogo` siempre la última.
 | `ingles` | Electric Eye bilingüe (interfaz + vídeos) y repo/README en inglés | 📅 | | PROGRAMADA domingo 25-10 (decisión del usuario); no antes |
 | `cifras-fuente` | Cifras verificadas en línea + datos con fuente automática (plataforma) | ✅ | | SUBIDO ee6de0ff (verificación en línea; módulo de datos pendiente) |
 | `texturas-pro-2` | Pulir el plano de detalle a nivel AI Telly + plantilla «Ficha técnica» | ✅ | | SUBIDO 00e146f5 (rayos X M61 con tambor y cinta, héroe con cargas) |
-| `texturas-pro-3` | Cerrar el plano de detalle (héroe, holograma, IR, Starship, plantilla Ficha técnica) + tarjeta de personaje sin tapar el país | 🔄 | | |
+| `puntos-ruta` | Extremos de ruta como cuadros blancos → puntos rojos animados (vídeo de Tunja) + revisor | ⏳ | | PRIORIDAD: primera del miércoles |
+| `texturas-pro-3` | Cerrar el plano de detalle (héroe, holograma, IR, Starship, plantilla Ficha técnica) + tarjeta de personaje sin tapar el país | ✅ | | SUBIDO ee358c4f (héroe 70 %, HUD IR; holograma, rayos X, Ficha técnica pendientes → plano-detalle-4) |
 | `modo-videojuego` | Aspecto de videojuego en el motor (luz, sombras, texturas, multitudes, animación, cámara) | ⏳ | | tras ejercitos-antiguos |
 | `batallas` | Plantilla «Batalla histórica» sobre épocas + personajes + ejércitos | ⏳ | | tras las tres anteriores |
 
