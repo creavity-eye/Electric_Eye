@@ -1,0 +1,1177 @@
+// Plano de detalle (referencia: AI Telly, docs/referencias/ANALISIS-AI-TELLY.md): la cámara baja del mapa a una pieza
+// del catálogo 3D que llena el cuadro y vuelve al mapa. Cuatro modos:
+//  · 'heroe': la pieza en vuelo sobre un mar de nubes con sol bajo y halo (f_0337, f_0529); en tierra, sobre un campo con
+//    neblina; en el mar, sobre olas con reflejo del sol.
+//  · 'holograma': una parte (motores, morro, cabina, alas, torreta…) se enciende en cian con contorno y rótulo 3D anclado
+//    con su línea, como «TWIN ENGINES» o «LANTIRN» (f_0373, f_0181).
+//  · 'rayosx': fuselaje fantasma (fresnel, transparente) y dentro las piezas internas en sólido: motores con sus álabes,
+//    depósitos, cañón, cabina… (f_0001, f_0313). Interior genérico por familia, medido sobre la caja real de la pieza.
+//  · 'ir': vista térmica de un pod de puntería (blanco caliente) con retícula, «IR NARROW», «TRK», arma y láser (f_0277).
+// La pieza lleva un acabado PBR procedural (paneles, rugosidad variable, suciedad abajo) que solo se aprecia en primer
+// plano: código propio, sin texturas externas (public/ATRIBUCIONES.md).
+//
+// Se pinta en un WebGL propio, fuera del mapa, y se compone sobre él en la capa 2D (src/overlay.ts): la vista previa y el
+// render dan el mismo fotograma (todo es función del tiempo del proyecto, sin azar).
+import * as THREE from 'three';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {crearPiezaDetalle} from './modelos3d';
+import {piezaPorClave} from './catalogo3d';
+import type {ElemDetalle, LonLat, Proyecto} from './proyecto';
+
+// ── Tiempo y mezcla ────────────────────────────────────────────────────────────
+
+const suave = (x: number) => {
+  const c = Math.min(1, Math.max(0, x));
+  return c * c * (3 - 2 * c);
+};
+
+/** Plano de detalle en el segundo t: el elemento, cuánto ha bajado la cámara (0 mapa, 1 pieza) y el avance del plano. */
+export const detalleEn = (p: Proyecto, t: number) => {
+  let mejor: {e: ElemDetalle; bajada: number; avance: number} | null = null;
+  for (const x0 of p.elementos) {
+    if (x0.tipo !== 'detalle' || x0.oculto) continue;
+    // Elementos sin normalizar (proyectos escritos a mano o por el MCP): los valores por defecto aquí también.
+    const num = (v: unknown, d: number) => (typeof v === 'number' && Number.isFinite(v) ? v : d);
+    const x: ElemDetalle = {...x0, pieza: x0.pieza || 'f-15', modo: x0.modo ?? 'heroe', cielo: x0.cielo ?? 'nubes', color: x0.color || '#C74227',
+      giro: num(x0.giro, 24), entrada: num(x0.entrada, 1.4), salida: num(x0.salida, 1.2), hasta: x0.hasta ?? null};
+    const fin = x.hasta ?? p.duracion;
+    if (t < x.desde || t > fin) continue;
+    const dur = Math.max(0.1, fin - x.desde);
+    const ent = Math.min(x.entrada, dur * 0.45);
+    const sal = Math.min(x.salida, dur * 0.45);
+    // La vuelta al mapa solo si hay mapa después (el plano no acaba con la pieza).
+    const vuelve = x.hasta !== null && x.hasta < p.duracion - 0.05;
+    const bajada = Math.min(ent > 0 ? (t - x.desde) / ent : 1, vuelve && sal > 0 ? (fin - t) / sal : 1);
+    const b = Math.max(0, Math.min(1, bajada));
+    if (!mejor || b > mejor.bajada) mejor = {e: x, bajada: b, avance: (t - x.desde) / dur};
+  }
+  return mejor;
+};
+
+/** Cuánto tapa el plano de detalle al mapa (0–1): la capa 2D calla la leyenda y los rótulos del mapa cuando tapa. */
+export const coberturaDetalle = (p: Proyecto, t: number) => {
+  const d = detalleEn(p, t);
+  return d ? suave((d.bajada - 0.3) / 0.35) : 0;
+};
+
+// ── Familias y partes ──────────────────────────────────────────────────────────
+
+type Familia = 'aire' | 'tierra' | 'mar' | 'misil' | 'espacio';
+const familiaDe = (clave: string): Familia => {
+  const pz = piezaPorClave(clave);
+  const tipo = pz?.tipo ?? '';
+  if (/espacio|cohete|satelite|lanzadera/.test(tipo) || /starship|falcon|cohete|saturn/.test(clave)) return 'espacio';
+  if (/misil|torpedo|bomba/.test(tipo) || /^misil/.test(clave)) return 'misil';
+  if (pz?.naval || /buque|submarino|barco|portaaviones|mercante/.test(tipo)) return 'mar';
+  if (pz?.vuela || /avion|dron|helicoptero/.test(tipo) || /^(avion|dron|helicoptero)/.test(clave)) return 'aire';
+  return 'tierra';
+};
+
+/** Caja de una parte en coordenadas normalizadas de la pieza: u de cola (0) a morro (1), v de abajo (0) a arriba (1),
+ * w distancia al eje (0) hasta la punta del ala o el costado (1). */
+type Region = {u: [number, number]; v: [number, number]; w: [number, number]; nombre: string};
+const R = (nombre: string, u: [number, number], v: [number, number] = [0, 1], w: [number, number] = [0, 1]): Region => ({nombre, u, v, w});
+
+const PARTES: Record<Familia, Record<string, Region>> = {
+  aire: {
+    motores: R('MOTORES', [0, 0.3], [0, 0.72], [0, 0.32]), morro: R('MORRO', [0.84, 1]), radar: R('RADAR', [0.86, 1]),
+    cabina: R('CABINA', [0.6, 0.86], [0.45, 1], [0, 0.22]), alas: R('ALAS', [0.15, 0.68], [0, 0.75], [0.3, 1]),
+    cola: R('DERIVAS', [0, 0.32], [0.5, 1], [0, 0.6]), canon: R('CAÑÓN', [0.55, 0.82], [0.25, 0.7], [0, 0.3]),
+    tanques: R('DEPÓSITOS', [0.3, 0.66], [0, 0.7], [0, 0.3]), tomas: R('TOMAS DE AIRE', [0.45, 0.68], [0, 0.6], [0.05, 0.35]),
+  },
+  tierra: {
+    motores: R('MOTOR', [0, 0.3], [0.25, 0.8]), torreta: R('TORRETA', [0.25, 0.75], [0.55, 1], [0, 0.85]),
+    canon: R('CAÑÓN', [0.72, 1], [0.5, 1], [0, 0.22]), orugas: R('ORUGAS', [0, 1], [0, 0.42], [0.62, 1]),
+    morro: R('GLACIS', [0.8, 1], [0, 0.6]), cola: R('MOTOR', [0, 0.3], [0.25, 0.8]),
+  },
+  mar: {
+    morro: R('PROA', [0.82, 1]), cola: R('POPA', [0, 0.18]), motores: R('PROPULSIÓN', [0, 0.2], [0, 0.4]),
+    puente: R('PUENTE', [0.4, 0.75], [0.45, 1], [0, 0.6]), radar: R('RADAR', [0.35, 0.75], [0.7, 1], [0, 0.5]),
+  },
+  misil: {
+    motores: R('MOTOR', [0, 0.24], [0, 1], [0, 0.4]), morro: R('BUSCADOR', [0.86, 1]), ojiva: R('CABEZA DE GUERRA', [0.62, 0.86], [0, 1], [0, 0.4]),
+    aletas: R('ALETAS', [0, 0.2], [0, 1], [0.35, 1]), alas: R('ALAS', [0.3, 0.65], [0, 1], [0.35, 1]),
+    tanques: R('COMBUSTIBLE', [0.24, 0.62], [0, 1], [0, 0.4]),
+  },
+  espacio: {
+    motores: R('MOTORES RAPTOR', [0, 0.1]), tanques: R('DEPÓSITOS', [0.12, 0.8], [0, 1], [0, 0.85]),
+    morro: R('MORRO', [0.84, 1]), aletas: R('ALETAS', [0, 1], [0, 1], [0.7, 1]), cola: R('FALDÓN', [0, 0.14]),
+  },
+};
+const ALIAS: Record<string, string> = {
+  motor: 'motores', engines: 'motores', engine: 'motores', toberas: 'motores', turbinas: 'motores', propulsion: 'motores', propulsor: 'motores',
+  nariz: 'morro', nose: 'morro', proa: 'morro', buscador: 'morro', seeker: 'morro', radome: 'radar', glacis: 'morro',
+  cockpit: 'cabina', ala: 'alas', wings: 'alas', deriva: 'cola', derivas: 'cola', tail: 'cola', popa: 'cola', timon: 'cola',
+  torre: 'torreta', turret: 'torreta', cannon: 'canon', gun: 'canon', cañon: 'canon', aleta: 'aletas', fins: 'aletas',
+  tanque: 'tanques', deposito: 'tanques', depositos: 'tanques', combustible: 'tanques', fuel: 'tanques', warhead: 'ojiva',
+  carga: 'ojiva', cadenas: 'orugas', tracks: 'orugas', tomas: 'tomas', intakes: 'tomas', puente: 'puente', bridge: 'puente',
+};
+const sinAcentos = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+/** Región de una parte por nombre (español o inglés, con o sin acentos) para la familia de la pieza. */
+export const regionDe = (clave: string, parte: string | undefined): Region | null => {
+  if (!parte) return null;
+  const f = familiaDe(clave);
+  const k0 = sinAcentos(parte).replace(/\s+/g, ' ');
+  const k = PARTES[f][k0] ? k0 : ALIAS[k0] ?? ALIAS[k0.replace(/s$/, '')] ?? k0.replace(/s$/, '');
+  return PARTES[f][k] ?? PARTES[f][`${k}s`] ?? null;
+};
+/** Partes con nombre de cada familia (para el inspector y el MCP). */
+export const PARTES_DETALLE = Object.fromEntries(Object.entries(PARTES).map(([f, r]) => [f, Object.keys(r)])) as Record<Familia, string[]>;
+
+// ── Geometría de la pieza en su marco (x lateral, y adelante, z arriba) ──────────
+
+type Marco = {
+  caja: THREE.Box3; tam: THREE.Vector3; largo: number;
+  /** Pieza vertical (cohetes): el eje largo es z. */
+  vertical: boolean;
+  /** Altura (z o y) del eje del fuselaje y su radio, medidos en el morro. */
+  eje: number; radio: number; semiAncho: number;
+};
+
+const vertices = (raiz: THREE.Object3D, cb: (p: THREE.Vector3) => void) => {
+  raiz.updateMatrixWorld(true);
+  const inv = new THREE.Matrix4().copy(raiz.matrixWorld).invert();
+  const v = new THREE.Vector3();
+  raiz.traverse((o) => {
+    const m = o as THREE.Mesh;
+    if (!m.isMesh || !m.visible || !m.geometry?.attributes.position) return;
+    const pos = m.geometry.attributes.position;
+    const mat = new THREE.Matrix4().multiplyMatrices(inv, m.matrixWorld);
+    const paso = Math.max(1, Math.floor(pos.count / 400));
+    for (let i = 0; i < pos.count; i += paso) cb(v.fromBufferAttribute(pos, i).applyMatrix4(mat));
+  });
+};
+
+const medirMarco = (raiz: THREE.Object3D): Marco => {
+  const caja = new THREE.Box3();
+  vertices(raiz, (p) => caja.expandByPoint(p));
+  const tam = caja.getSize(new THREE.Vector3());
+  const vertical = tam.z > Math.max(tam.y, tam.x) * 1.5;
+  const largo = vertical ? tam.z : tam.y;
+  // Eje del fuselaje: centro de la sección del morro (sin alas ni derivas).
+  let a = Infinity, b = -Infinity, ancho = 0;
+  vertices(raiz, (p) => {
+    const u = vertical ? (p.z - caja.min.z) / tam.z : (p.y - caja.min.y) / tam.y;
+    if (u < 0.74 || u > 0.86) return;
+    const alto = vertical ? p.y : p.z;
+    a = Math.min(a, alto);
+    b = Math.max(b, alto);
+    ancho = Math.max(ancho, Math.abs(p.x));
+  });
+  if (!Number.isFinite(a)) {
+    a = vertical ? caja.min.y : caja.min.z;
+    b = vertical ? caja.max.y : caja.max.z;
+  }
+  return {caja, tam, largo, vertical, eje: (a + b) / 2, radio: Math.max((b - a) / 2, ancho * 0.8, largo * 0.012),
+    semiAncho: Math.max(Math.abs(caja.min.x), Math.abs(caja.max.x))};
+};
+
+/** Punto del marco de la pieza desde coordenadas normalizadas (u adelante, v arriba, x lateral en semianchos). */
+const punto = (m: Marco, u: number, v: number, x: number) => {
+  const {caja, tam} = m;
+  return m.vertical
+    ? new THREE.Vector3(x * m.semiAncho, caja.min.y + v * tam.y, caja.min.z + u * tam.z)
+    : new THREE.Vector3(x * m.semiAncho, caja.min.y + u * tam.y, caja.min.z + v * tam.z);
+};
+/** Punto sobre el eje del fuselaje a la fracción u del largo, desplazado dx/dz (en radios). */
+const enEje = (m: Marco, u: number, dx = 0, dz = 0) => {
+  const {caja, tam} = m;
+  return m.vertical
+    ? new THREE.Vector3(dx * m.radio, m.eje + dz * m.radio, caja.min.z + u * tam.z)
+    : new THREE.Vector3(dx * m.radio, caja.min.y + u * tam.y, m.eje + dz * m.radio);
+};
+
+// ── Geometría horneada (todas las mallas en el marco de la pieza, con sus coordenadas normalizadas) ──
+
+const hornear = (raiz: THREE.Object3D, m: Marco) => {
+  const pos: number[] = [], nor: number[] = [], uvw: number[] = [];
+  raiz.updateMatrixWorld(true);
+  const inv = new THREE.Matrix4().copy(raiz.matrixWorld).invert();
+  const v = new THREE.Vector3(), n = new THREE.Vector3();
+  raiz.traverse((o) => {
+    const mesh = o as THREE.Mesh;
+    if (!mesh.isMesh || !mesh.visible || !mesh.geometry?.attributes.position || (mesh as THREE.InstancedMesh).isInstancedMesh) return;
+    const g = mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry;
+    const p = g.attributes.position, nn = g.attributes.normal;
+    const mat = new THREE.Matrix4().multiplyMatrices(inv, mesh.matrixWorld);
+    const mn = new THREE.Matrix3().getNormalMatrix(mat);
+    for (let i = 0; i < p.count; i++) {
+      v.fromBufferAttribute(p, i).applyMatrix4(mat);
+      pos.push(v.x, v.y, v.z);
+      if (nn) n.fromBufferAttribute(nn, i).applyMatrix3(mn).normalize();
+      else n.set(0, 0, 1);
+      nor.push(n.x, n.y, n.z);
+      const u = m.vertical ? (v.z - m.caja.min.z) / m.tam.z : (v.y - m.caja.min.y) / m.tam.y;
+      const alto = m.vertical ? (v.y - m.caja.min.y) / m.tam.y : (v.z - m.caja.min.z) / m.tam.z;
+      uvw.push(u, alto, Math.abs(v.x) / Math.max(1e-6, m.semiAncho));
+    }
+  });
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  g.setAttribute('uvw', new THREE.Float32BufferAttribute(uvw, 3));
+  return g;
+};
+
+// ── Sombreadores ───────────────────────────────────────────────────────────────
+
+const RUIDO = /* glsl */ `
+float hash3(vec3 p){p=fract(p*0.3183099+.1);p*=17.0;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float ruido3(vec3 x){vec3 i=floor(x);vec3 f=fract(x);f=f*f*(3.0-2.0*f);
+ return mix(mix(mix(hash3(i),hash3(i+vec3(1,0,0)),f.x),mix(hash3(i+vec3(0,1,0)),hash3(i+vec3(1,1,0)),f.x),f.y),
+            mix(mix(hash3(i+vec3(0,0,1)),hash3(i+vec3(1,0,1)),f.x),mix(hash3(i+vec3(0,1,1)),hash3(i+vec3(1,1,1)),f.x),f.y),f.z);}
+float hash2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float ruido2(vec2 x){vec2 i=floor(x);vec2 f=fract(x);f=f*f*(3.0-2.0*f);
+ return mix(mix(hash2(i),hash2(i+vec2(1,0)),f.x),mix(hash2(i+vec2(0,1)),hash2(i+vec2(1,1)),f.x),f.y);}
+float fbm2(vec2 p){float s=0.0,a=0.5;for(int i=0;i<5;i++){s+=a*ruido2(p);p=p*2.03+vec2(17.1,9.2);a*=0.5;}return s;}
+`;
+
+/**
+ * Acabado PBR procedural de una pieza en primer plano: líneas de panel (relieve por derivadas y algo más de rugosidad),
+ * rugosidad que varía en manchas, suciedad que sube desde abajo y desgaste claro en los cantos vivos. En coordenadas del
+ * objeto (la textura se pega a la pieza y no nada al girarla); vale para cualquier malla, con o sin UV.
+ * `densidad`: líneas de panel por unidad del marco de la pieza (largo ≈ 1).
+ */
+export const acabadoPBR = (mat: THREE.MeshStandardMaterial, densidad: number, clase: 'metal' | 'pintura' | 'hormigon') => {
+  if (mat.userData.acabado) return mat;
+  mat.userData.acabado = true;
+  const panel = clase === 'hormigon' ? 0 : 1;
+  mat.onBeforeCompile = (s) => {
+    s.uniforms.uDens = {value: densidad};
+    s.uniforms.uPanel = {value: panel};
+    s.uniforms.uHorm = {value: clase === 'hormigon' ? 1 : 0};
+    s.vertexShader = s.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vObj;\nvarying vec3 vObjN;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvObj = (modelMatrix * vec4(position,1.0)).xyz;\nvObjN = normalize(mat3(modelMatrix) * normal);');
+    s.fragmentShader = s.fragmentShader
+      .replace('#include <common>', `#include <common>\nvarying vec3 vObj;\nvarying vec3 vObjN;\nuniform float uDens;\nuniform float uPanel;\nuniform float uHorm;\n${RUIDO}
+float lineas(vec3 p, vec3 n){
+  vec3 a=abs(n); vec2 q = a.x>a.y&&a.x>a.z ? p.yz : (a.y>a.z ? p.xz : p.xy);
+  q *= uDens; q.x *= 0.62;
+  vec2 g = 0.5 - abs(fract(q)-0.5);
+  vec2 fw = max(fwidth(q), vec2(1e-4));
+  // Línea de panel de ~1,2 % de la celda, suavizada a un píxel (sin dientes ni centelleo al girar).
+  vec2 l2 = 1.0 - smoothstep(vec2(0.006), vec2(0.006) + fw*1.2, g);
+  float l = max(l2.x, l2.y);
+  // Remaches: puntos a lo largo de las líneas, que se apagan cuando son menores que un píxel.
+  vec2 r = fract(q*vec2(8.0))-0.5;
+  float rem = (1.0-smoothstep(0.08,0.16,length(r))) * (1.0 - smoothstep(0.0, 0.05, min(g.x, g.y))) * (1.0 - smoothstep(0.05, 0.2, max(fw.x, fw.y)));
+  return clamp(l * (1.0 - smoothstep(0.15, 0.45, max(fw.x, fw.y))) + rem*0.35, 0.0, 1.0);
+}`)
+      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+  float mancha = ruido3(vObj*uDens*0.9) * 0.6 + ruido3(vObj*uDens*4.1) * 0.4;
+  float lin = uPanel * lineas(vObj, vObjN);
+  float suciedad = smoothstep(0.55, 0.0, vObjN.y*0.5+0.5) * 0.5 + smoothstep(0.62, 0.95, mancha) * 0.35;
+  roughnessFactor = clamp(roughnessFactor * (0.78 + 0.5*mancha) + lin*0.18 + uHorm*0.3, 0.05, 1.0);`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+  {
+    float m2 = ruido3(vObj*uDens*1.7);
+    float l2 = uPanel * lineas(vObj, vObjN);
+    float sucio = smoothstep(0.55, 0.0, vObjN.y*0.5+0.5) * 0.22 + smoothstep(0.66, 0.95, m2) * 0.14;
+    diffuseColor.rgb *= (1.0 - l2*0.16) * (1.0 - sucio) * (0.94 + 0.12*m2);
+    diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb*vec3(0.92,0.9,0.86), uHorm*m2);
+  }`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+  {
+    float hgt = (ruido3(vObj*uDens*6.0)-0.5) * (0.0006 + uHorm*0.004) / max(uDens,1.0);
+    vec3 dpx = dFdx(-vViewPosition), dpy = dFdy(-vViewPosition);
+    float dhx = dFdx(hgt), dhy = dFdy(hgt);
+    vec3 r1 = cross(dpy, normal), r2 = cross(normal, dpx);
+    float det = dot(dpx, r1);
+    vec3 grad = sign(det) * (dhx * r1 + dhy * r2);
+    normal = normalize(abs(det) * normal - grad * 25.0);
+  }`);
+  };
+  mat.customProgramCacheKey = () => `acabado-${clase}`;
+  mat.needsUpdate = true;
+  return mat;
+};
+
+/** Cielo: degradado de horizonte a cénit, disco del sol con halo ancho y bruma baja (sombreador de cúpula). */
+const cielo = (sol: THREE.Vector3, tono: 'nubes' | 'atardecer' | 'despejado') => new THREE.ShaderMaterial({
+  side: THREE.BackSide, depthWrite: false,
+  uniforms: {
+    uSol: {value: sol}, uCenit: {value: new THREE.Color(tono === 'atardecer' ? '#2A4677' : '#1652A8')},
+    uHorizonte: {value: new THREE.Color(tono === 'atardecer' ? '#F2B27A' : '#A9CBEB')},
+    uColSol: {value: new THREE.Color(tono === 'atardecer' ? '#FFB060' : '#FFF0D0')},
+  },
+  vertexShader: 'varying vec3 vDir; void main(){ vDir = normalize(position); gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); gl_Position.z = gl_Position.w; }',
+  fragmentShader: /* glsl */ `
+    uniform vec3 uSol, uCenit, uHorizonte, uColSol; varying vec3 vDir;
+    void main(){
+      vec3 d = normalize(vDir);
+      float h = max(d.y, 0.0);
+      vec3 c = mix(uHorizonte, uCenit, pow(h, 0.32));
+      c = mix(c, uHorizonte*1.05, smoothstep(0.0, -0.08, d.y));
+      float s = max(dot(d, normalize(uSol)), 0.0);
+      c += uColSol * (pow(s, 1800.0) * 14.0 + pow(s, 140.0) * 0.9 + pow(s, 16.0) * 0.25 + pow(s, 4.0) * 0.05);
+      gl_FragColor = vec4(c, 1.0);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+    }`,
+});
+
+/**
+ * Mar de nubes (un plano opaco a lo lejos, con huecos que dejan ver el mar azul oscuro de debajo como en f_0337): densidad
+ * por fbm que deriva con el tiempo, cara iluminada y sombra propia por diferencia hacia el sol, bruma hacia el horizonte.
+ */
+const marDeNubes = (sol: THREE.Vector3, cobertura: number, alto: number, transparente: boolean) => new THREE.ShaderMaterial({
+  transparent: transparente, depthWrite: !transparente,
+  uniforms: {uSol: {value: sol}, uT: {value: 0}, uCob: {value: cobertura}, uEsc: {value: 1}, uBruma: {value: new THREE.Color('#B9D2EC')},
+    uAlto: {value: alto}},
+  vertexShader: 'varying vec3 vW; void main(){ vec4 w = modelMatrix*vec4(position,1.0); vW = w.xyz; gl_Position = projectionMatrix*viewMatrix*w; }',
+  fragmentShader: /* glsl */ `
+    uniform vec3 uSol, uBruma; uniform float uT, uCob, uEsc, uAlto; varying vec3 vW;
+    ${RUIDO}
+    void main(){
+      vec2 q = vW.xz * uEsc * 0.045 + vec2(uT*0.008, uT*0.0025);
+      float d = fbm2(q);
+      // Cúmulos: la densidad se lee como altura; su gradiente da una normal y el sol bajo la ilumina de lado
+      // (cimas blancas, valles y caras de sombra azuladas), como el mar de nubes de f_0337.
+      float e = 0.035;
+      float dx = fbm2(q + vec2(e, 0.0)) - d, dz = fbm2(q + vec2(0.0, e)) - d;
+      vec3 n = normalize(vec3(-dx / e * 0.9, 1.0, -dz / e * 0.9));
+      float cob = smoothstep(uCob, uCob + 0.16, d);
+      float dif = clamp(dot(n, normalize(uSol)) * 1.4 + 0.2, 0.0, 1.2);
+      float alto = smoothstep(uCob, uCob + 0.35, d);
+      vec3 sombra = vec3(0.40, 0.48, 0.63), lit = vec3(1.0, 0.975, 0.94);
+      vec3 nube = mix(sombra, lit, clamp(dif * (0.55 + 0.6 * alto), 0.0, 1.0));
+      vec3 mar = mix(vec3(0.10, 0.22, 0.42), vec3(0.16, 0.32, 0.55), ruido2(q*3.0));
+      vec3 c = mix(mar, nube, cob);
+      float dist = length(vW.xz - cameraPosition.xz);
+      float bruma = 1.0 - exp(-dist / (uAlto * 90.0));
+      c = mix(c, uBruma, clamp(bruma, 0.0, 0.92));
+      gl_FragColor = vec4(c, ${transparente ? 'cob * (1.0 - bruma*0.7) * 0.85' : '1.0'});
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+    }`,
+});
+
+/** Suelo: campo de hierba y tierra con manchas (fbm) y bruma; o mar con olas y reflejo del sol. */
+const suelo = (sol: THREE.Vector3, agua: boolean, escala: number) => new THREE.ShaderMaterial({
+  uniforms: {uSol: {value: sol}, uT: {value: 0}, uEsc: {value: escala}, uBruma: {value: new THREE.Color('#C8D8E8')}},
+  vertexShader: 'varying vec3 vW; void main(){ vec4 w = modelMatrix*vec4(position,1.0); vW = w.xyz; gl_Position = projectionMatrix*viewMatrix*w; }',
+  fragmentShader: /* glsl */ `
+    uniform vec3 uSol, uBruma; uniform float uT, uEsc; varying vec3 vW;
+    ${RUIDO}
+    void main(){
+      vec2 q = vW.xz / uEsc;
+      vec3 c;
+      ${agua ? `
+      float o = fbm2(q*1.6 + vec2(uT*0.05, uT*0.03)) ;
+      float ox = fbm2(q*1.6 + vec2(0.05,0.0) + vec2(uT*0.05, uT*0.03)) - o;
+      float oz = fbm2(q*1.6 + vec2(0.0,0.05) + vec2(uT*0.05, uT*0.03)) - o;
+      vec3 n = normalize(vec3(-ox*6.0, 1.0, -oz*6.0));
+      vec3 v = normalize(cameraPosition - vW);
+      vec3 r = reflect(-v, n);
+      float spec = pow(max(dot(r, normalize(uSol)), 0.0), 220.0) * 6.0;
+      float fres = pow(1.0 - max(dot(n, v), 0.0), 4.0);
+      c = mix(vec3(0.03, 0.12, 0.2), vec3(0.45, 0.6, 0.72), fres) + vec3(1.0, 0.92, 0.8) * spec;` : `
+      float a = fbm2(q*0.35), b = fbm2(q*2.4), cc = ruido2(q*14.0);
+      vec3 hierba = mix(vec3(0.26, 0.33, 0.15), vec3(0.42, 0.46, 0.22), a);
+      vec3 tierra = vec3(0.45, 0.39, 0.30);
+      c = mix(hierba, tierra, smoothstep(0.55, 0.75, b)) * (0.85 + 0.3*cc);`}
+      float dist = length(vW.xz - cameraPosition.xz);
+      c = mix(c, uBruma, clamp(1.0 - exp(-dist / (uEsc * 60.0)), 0.0, 0.95));
+      gl_FragColor = vec4(c, 1.0);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+    }`,
+});
+
+/** Holograma (y fuselaje fantasma de los rayos X): emisivo con fresnel, barrido de líneas y corte suave en la región. */
+const holograma = (color: string, region: Region | null, intensidad: number, fantasma: boolean) => new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
+  polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
+  uniforms: {
+    uColor: {value: new THREE.Color(color)}, uT: {value: 0}, uI: {value: intensidad},
+    uU: {value: new THREE.Vector2(...(region?.u ?? [0, 1]))}, uV: {value: new THREE.Vector2(...(region?.v ?? [0, 1]))},
+    uW: {value: new THREE.Vector2(...(region?.w ?? [0, 1]))},
+  },
+  vertexShader: /* glsl */ `
+    attribute vec3 uvw; varying vec3 vUvw; varying vec3 vN; varying vec3 vV;
+    void main(){ vUvw = uvw; vec4 mv = modelViewMatrix*vec4(position,1.0); vV = -mv.xyz; vN = normalize(normalMatrix*normal);
+      gl_Position = projectionMatrix*mv; }`,
+  fragmentShader: /* glsl */ `
+    uniform vec3 uColor; uniform float uT, uI; uniform vec2 uU, uV, uW; varying vec3 vUvw; varying vec3 vN; varying vec3 vV;
+    float dentro(float x, vec2 r){ return smoothstep(r.x-0.012, r.x+0.004, x) * (1.0 - smoothstep(r.y-0.004, r.y+0.012, x)); }
+    void main(){
+      float k = dentro(vUvw.x, uU) * dentro(vUvw.y, uV) * dentro(vUvw.z, uW);
+      if (k < 0.01) discard;
+      float fres = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), ${fantasma ? '2.2' : '1.6'});
+      float barrido = 0.5 + 0.5 * sin(vUvw.x * 220.0 - uT * 6.0);
+      float a = ${fantasma ? '0.05 + fres * 0.75' : '0.32 + fres * 0.9 + barrido * 0.12'};
+      gl_FragColor = vec4(uColor * a * uI * k, 1.0);
+    }`,
+});
+
+// ── Interiores de los rayos X ──────────────────────────────────────────────────
+
+const metal = (c: string, r = 0.42, m = 0.85, e?: string, ei = 0) => {
+  const x = new THREE.MeshStandardMaterial({color: c, roughness: r, metalness: m});
+  if (e) {
+    x.emissive = new THREE.Color(e);
+    x.emissiveIntensity = ei;
+  }
+  return x;
+};
+
+/** Cilindro a lo largo del eje de la pieza (y o z) entre u0 y u1, centrado en el punto del eje desplazado dx/dz radios. */
+const tuboEje = (m: Marco, g: THREE.Group, mat: THREE.Material, r0: number, r1: number, u0: number, u1: number, dx = 0, dz = 0, lados = 24, abierto = false) => {
+  const l = (u1 - u0) * m.largo;
+  const c = new THREE.Mesh(new THREE.CylinderGeometry(r1, r0, l, lados, 1, abierto), mat);
+  c.position.copy(enEje(m, (u0 + u1) / 2, dx, dz));
+  if (m.vertical) c.rotation.x = Math.PI / 2;
+  g.add(c);
+  return c;
+};
+
+/** Disco de álabes (compresor o turbina): aspas finas en anillo, giradas con el tiempo. */
+const discoAlabes = (m: Marco, g: THREE.Group, mat: THREE.Material, r: number, u: number, dx: number, dz: number, n = 22) => {
+  const d = new THREE.Group();
+  const aspa = new THREE.BoxGeometry(r * 0.16, r * 0.04, r * 0.82);
+  for (let i = 0; i < n; i++) {
+    const a = new THREE.Mesh(aspa, mat);
+    const ang = (i / n) * Math.PI * 2;
+    a.position.set(Math.cos(ang) * r * 0.55, 0, Math.sin(ang) * r * 0.55);
+    a.rotation.y = -ang;
+    a.rotation.z = 0.5;
+    d.add(a);
+  }
+  const cubo = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.22, r * 0.22, r * 0.12, 16), mat);
+  d.add(cubo);
+  d.position.copy(enEje(m, u, dx, dz));
+  if (m.vertical) d.rotation.x = Math.PI / 2;
+  d.userData.gira = true;
+  g.add(d);
+  return d;
+};
+
+const BIMOTORES = /f-15|f-14|f-18|fa-18|f\/a-18|f-22|su-2[7-9]|su-3[0-5]|su-57|mig-29|mig-31|mig-25|typhoon|rafale|j-1[0-6]|j-20|tornado|b-1|ef-2000/;
+
+/** Piezas internas sólidas de la pieza por familia, colocadas sobre su caja y su eje reales. */
+const interior = (clave: string, nombre: string, m: Marco) => {
+  const g = new THREE.Group();
+  const f = familiaDe(clave);
+  const acero = metal('#9AA3AC', 0.38, 0.9);
+  const oscuro = metal('#3A3F46', 0.5, 0.8);
+  const cobre = metal('#B87333', 0.35, 0.95);
+  const caliente = metal('#6B2A1C', 0.4, 0.7, '#FF4A1A', 1.6);
+  const deposito = metal('#C89B3C', 0.5, 0.4, '#3A2A08', 0.3);
+  const cable = metal('#D9B44A', 0.5, 0.6);
+  const azul = metal('#2F6FA8', 0.35, 0.6);
+  const r = m.radio;
+  const id = `${clave} ${nombre}`.toLowerCase();
+  if (f === 'aire') {
+    const dos = BIMOTORES.test(id);
+    const xs = dos ? [-0.55, 0.55] : [0];
+    const rm = r * (dos ? 0.42 : 0.62);
+    for (const x of xs) {
+      tuboEje(m, g, oscuro, rm, rm, 0.02, 0.42, x, -0.1, 28);
+      tuboEje(m, g, caliente, rm * 0.92, rm * 0.86, 0.02, 0.12, x, -0.1, 24); // postquemador
+      for (let i = 0; i < 9; i++) discoAlabes(m, g, i < 4 ? acero : cobre, rm * 0.95, 0.24 + i * 0.022, x, -0.1, 18 + i);
+      tuboEje(m, g, acero, rm * 0.75, rm * 0.95, 0.42, 0.6, x * 1.25, -0.12, 20, true); // conducto de admisión
+      for (let k = 0; k < 4; k++) tuboEje(m, g, cable, r * 0.04, r * 0.04, 0.14, 0.62, x + (k - 1.5) * 0.12, 0.62, 6);
+    }
+    // Depósitos de combustible y cañón rotativo de seis tubos a un costado.
+    tuboEje(m, g, deposito, r * 0.55, r * 0.55, 0.45, 0.62, 0, 0.35, 20);
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2;
+      tuboEje(m, g, oscuro, r * 0.035, r * 0.035, 0.6, 0.78, 0.7 + Math.cos(a) * 0.1, 0.25 + Math.sin(a) * 0.1, 8);
+    }
+    // Asiento, consola y antena del radar en el morro.
+    const asiento = new THREE.Mesh(new THREE.BoxGeometry(r * 0.5, r * 0.45, r * 0.9), azul);
+    asiento.position.copy(enEje(m, 0.76, 0, 0.45));
+    g.add(asiento);
+    const plato = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.75, r * 0.75, r * 0.06, 32), metal('#D8DDE2', 0.3, 0.6, '#3BD7FF', 0.25));
+    plato.position.copy(enEje(m, 0.93));
+    if (m.vertical) plato.rotation.x = Math.PI / 2;
+    g.add(plato);
+  } else if (f === 'misil') {
+    tuboEje(m, g, oscuro, r * 0.6, r * 0.6, 0.03, 0.24, 0, 0, 24);
+    for (let i = 0; i < 5; i++) discoAlabes(m, g, cobre, r * 0.6, 0.1 + i * 0.025, 0, 0, 14);
+    tuboEje(m, g, deposito, r * 0.7, r * 0.7, 0.26, 0.6, 0, 0, 24);
+    tuboEje(m, g, metal('#8A2E22', 0.5, 0.3, '#FF3B1A', 0.35), r * 0.72, r * 0.72, 0.63, 0.84, 0, 0, 24); // cabeza de guerra
+    for (let i = 0; i < 3; i++) {
+      const caja = new THREE.Mesh(new THREE.BoxGeometry(r * 0.8, r * 0.8, r * 0.8), i % 2 ? azul : acero);
+      caja.position.copy(enEje(m, 0.86 + i * 0.03));
+      g.add(caja);
+    }
+    const ojo = new THREE.Mesh(new THREE.SphereGeometry(r * 0.45, 20, 12), metal('#111820', 0.1, 0.9, '#3BD7FF', 0.6));
+    ojo.position.copy(enEje(m, 0.97));
+    g.add(ojo);
+  } else if (f === 'espacio') {
+    // Starship: depósitos de oxígeno (abajo) y metano (arriba) con sus cúpulas, tubo de bajada y motores Raptor.
+    const rt = r * 0.92;
+    tuboEje(m, g, metal('#5C8FCB', 0.35, 0.6), rt, rt, 0.12, 0.42, 0, 0, 36);
+    tuboEje(m, g, metal('#D29A3A', 0.35, 0.6), rt, rt, 0.44, 0.7, 0, 0, 36);
+    for (const u of [0.12, 0.42, 0.44, 0.7]) {
+      const c = new THREE.Mesh(new THREE.SphereGeometry(rt, 28, 10, 0, Math.PI * 2, 0, Math.PI / 2), acero);
+      c.position.copy(enEje(m, u));
+      if (m.vertical) c.rotation.x = u === 0.12 || u === 0.44 ? -Math.PI / 2 : Math.PI / 2;
+      g.add(c);
+    }
+    tuboEje(m, g, acero, r * 0.12, r * 0.12, 0.08, 0.7, 0, 0, 12);
+    for (const [x, z] of [[0, 0], [0.35, 0], [-0.17, 0.3], [-0.17, -0.3], [0.62, 0.36], [-0.62, 0.36]]) {
+      tuboEje(m, g, caliente, r * 0.07, r * 0.2, 0.0, 0.07, x, z, 16, true);
+      tuboEje(m, g, oscuro, r * 0.1, r * 0.08, 0.07, 0.11, x, z, 12);
+    }
+    tuboEje(m, g, metal('#5C8FCB', 0.35, 0.6), r * 0.3, r * 0.3, 0.8, 0.88, 0, 0, 20); // depósito de cabecera
+  } else if (f === 'tierra' || f === 'mar') {
+    // Carro (o buque): motor y transmisión atrás, munición en la cesta, recámara del cañón y asientos.
+    const {caja, tam} = m;
+    const bloque = (u: number, v: number, x: number, a: number, b: number, c: number, mat: THREE.Material) => {
+      const k = new THREE.Mesh(new THREE.BoxGeometry(tam.x * a, tam.y * b, tam.z * c), mat);
+      k.position.copy(punto(m, u, v, x));
+      g.add(k);
+      return k;
+    };
+    void caja;
+    bloque(0.15, 0.4, 0, 0.42, 0.18, 0.28, oscuro);
+    for (let i = 0; i < 6; i++) {
+      const cil = new THREE.Mesh(new THREE.CylinderGeometry(tam.z * 0.04, tam.z * 0.04, tam.z * 0.18, 12), acero);
+      cil.position.copy(punto(m, 0.1 + (i % 3) * 0.05, 0.6, i < 3 ? -0.12 : 0.12));
+      g.add(cil);
+    }
+    bloque(0.06, 0.32, 0, 0.5, 0.06, 0.2, caliente);
+    const latones = new THREE.CylinderGeometry(tam.z * 0.035, tam.z * 0.035, tam.z * 0.3, 10);
+    for (let i = 0; i < 16; i++) {
+      const b = new THREE.Mesh(latones, cobre);
+      b.position.copy(punto(m, 0.36 + (i % 8) * 0.025, 0.4, i < 8 ? -0.3 : 0.3));
+      g.add(b);
+    }
+    bloque(0.55, 0.7, 0, 0.14, 0.2, 0.12, acero); // recámara
+    bloque(0.62, 0.45, -0.35, 0.12, 0.08, 0.16, azul);
+    bloque(0.62, 0.45, 0.35, 0.12, 0.08, 0.16, azul);
+    for (let k = 0; k < 3; k++) {
+      const c = new THREE.Mesh(new THREE.CylinderGeometry(tam.z * 0.012, tam.z * 0.012, tam.y * 0.6, 6), cable);
+      c.position.copy(punto(m, 0.45, 0.5 + k * 0.05, -0.5 + k * 0.05));
+      if (!m.vertical) c.rotation.set(0, 0, 0);
+      g.add(c);
+    }
+  }
+  return g;
+};
+
+// ── Escena por pieza ───────────────────────────────────────────────────────────
+
+type Escena = {
+  escena: THREE.Scene; camara: THREE.PerspectiveCamera; pieza: THREE.Group; marco: Marco; familia: Familia;
+  holo: THREE.Mesh | null; bordes: THREE.LineSegments | null; fantasma: THREE.Mesh | null; interior: THREE.Group | null;
+  rotulo: THREE.Sprite | null; guia: THREE.Line | null; anclaRotulo: THREE.Vector3 | null;
+  nubes: THREE.ShaderMaterial[]; suelo: THREE.ShaderMaterial | null; brillos: THREE.Sprite[];
+  sol: THREE.Vector3; aereo: boolean; centro: THREE.Vector3; tamano: number;
+};
+
+let renderer: THREE.WebGLRenderer | null = null;
+let lienzo: HTMLCanvasElement | null = null;
+let entorno: THREE.Texture | null = null;
+const escenas = new Map<string, Escena>();
+
+const texturaBrillo = (() => {
+  let t: THREE.CanvasTexture | null = null;
+  return () => {
+    if (t) return t;
+    const c = document.createElement('canvas');
+    c.width = c.height = 128;
+    const x = c.getContext('2d')!;
+    const g = x.createRadialGradient(64, 64, 0, 64, 64, 64);
+    g.addColorStop(0, 'rgba(255,255,255,1)');
+    g.addColorStop(0.25, 'rgba(255,180,90,0.75)');
+    g.addColorStop(1, 'rgba(255,90,20,0)');
+    x.fillStyle = g;
+    x.fillRect(0, 0, 128, 128);
+    t = new THREE.CanvasTexture(c);
+    return t;
+  };
+})();
+
+/** Rótulo 3D: letras blancas espaciadas con resplandor del color del holograma (un sprite que mira siempre a cámara). */
+const crearRotulo = (texto: string, color: string) => {
+  const c = document.createElement('canvas');
+  const x = c.getContext('2d')!;
+  const tam = 96;
+  x.font = `800 ${tam}px "Inter", "Helvetica Neue", Arial, sans-serif`;
+  const espacio = tam * 0.12;
+  const ancho = [...texto].reduce((s, ch) => s + x.measureText(ch).width + espacio, 0);
+  c.width = Math.ceil(ancho + tam * 0.8);
+  c.height = Math.ceil(tam * 1.6);
+  x.font = `800 ${tam}px "Inter", "Helvetica Neue", Arial, sans-serif`;
+  x.textBaseline = 'middle';
+  let px = tam * 0.4;
+  x.shadowColor = color;
+  x.shadowBlur = tam * 0.35;
+  x.fillStyle = '#FFFFFF';
+  for (const ch of texto) {
+    x.fillText(ch, px, c.height / 2);
+    px += x.measureText(ch).width + espacio;
+  }
+  x.shadowBlur = 0;
+  x.strokeStyle = color;
+  x.lineWidth = tam * 0.05;
+  x.beginPath();
+  x.moveTo(tam * 0.4, c.height - tam * 0.18);
+  x.lineTo(c.width - tam * 0.4, c.height - tam * 0.18);
+  x.stroke();
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({map: tex, transparent: true, depthTest: false, toneMapped: false}));
+  s.userData.aspecto = c.width / c.height;
+  s.renderOrder = 10;
+  return s;
+};
+
+const COLOR_HOLO = '#38F2FF';
+
+/**
+ * Cúmulo pintado (lienzo de 256 px): muchas bolas suaves superpuestas, más claras del lado del sol (arriba a la derecha
+ * del lienzo) y azuladas en la base. Semilla fija: las mismas nubes en cada fotograma y en cada render.
+ */
+const texturasCumulo: THREE.CanvasTexture[] = [];
+const texturaCumulo = (n: number) => {
+  if (texturasCumulo[n]) return texturasCumulo[n];
+  const c = document.createElement('canvas');
+  c.width = 256;
+  c.height = 160;
+  const x = c.getContext('2d')!;
+  let sem = 97 + n * 131;
+  const az = () => ((sem = (sem * 16807) % 2147483647) / 2147483647);
+  const bolas: [number, number, number][] = [];
+  for (let i = 0; i < 26; i++) {
+    const bx = 40 + az() * 176, base = 128 - az() * 18;
+    const r = 18 + az() * 30 * (1 - Math.abs(bx - 128) / 150);
+    bolas.push([bx, base - r * (0.4 + az() * 0.9), r]);
+  }
+  bolas.sort((a, b) => b[1] - a[1]);
+  for (const [bx, by, r] of bolas) {
+    const g = x.createRadialGradient(bx + r * 0.35, by - r * 0.4, r * 0.1, bx, by, r);
+    g.addColorStop(0, 'rgba(255,253,248,1)');
+    g.addColorStop(0.6, 'rgba(238,242,248,1)');
+    g.addColorStop(0.9, 'rgba(214,224,239,1)');
+    g.addColorStop(1, 'rgba(214,224,239,0)');
+    x.fillStyle = g;
+    x.beginPath();
+    x.arc(bx, by, r, 0, Math.PI * 2);
+    x.fill();
+  }
+  // Base plana y en sombra.
+  const b = x.createLinearGradient(0, 100, 0, 160);
+  b.addColorStop(0, 'rgba(120,140,175,0)');
+  b.addColorStop(1, 'rgba(120,140,175,0.55)');
+  x.globalCompositeOperation = 'source-atop';
+  x.fillStyle = b;
+  x.fillRect(0, 0, 256, 160);
+  // Bordes deshechos: un desenfoque leve funde las bolas en una sola masa.
+  const c2 = document.createElement('canvas');
+  c2.width = c.width;
+  c2.height = c.height;
+  const x2 = c2.getContext('2d')!;
+  x2.filter = 'blur(3px)';
+  x2.drawImage(c, 0, 0);
+  const t = new THREE.CanvasTexture(c2);
+  t.colorSpace = THREE.SRGBColorSpace;
+  texturasCumulo[n] = t;
+  return t;
+};
+
+const claveEscena = (e: ElemDetalle) => `${e.pieza}|${e.pais ?? ''}|${e.color}|${e.modo}|${e.parte ?? ''}|${e.rotulo ?? ''}|${e.cielo}`;
+
+const construir = (e: ElemDetalle): Escena | null => {
+  const pieza = crearPiezaDetalle(e.pieza, e.pais, e.color);
+  if (!pieza) return null;
+  const clave = piezaPorClave(e.pieza)?.clave ?? e.pieza;
+  const nombre = piezaPorClave(e.pieza)?.nombre ?? e.pieza;
+  const familia = familiaDe(clave);
+  const marco = medirMarco(pieza);
+  const escena = new THREE.Scene();
+  // El marco de la pieza (z arriba, y adelante) pasa al de Three.js (y arriba, adelante hacia −z).
+  const raiz = new THREE.Group();
+  raiz.rotation.x = -Math.PI / 2;
+  const escala = 1 / marco.largo;
+  raiz.scale.setScalar(escala);
+  const c = marco.caja.getCenter(new THREE.Vector3());
+  pieza.position.set(-c.x, -c.y, -c.z);
+  raiz.add(pieza);
+  escena.add(raiz);
+  const tamano = 1; // largo de la pieza en la escena
+  const aereo = familia === 'aire' || familia === 'misil' || familia === 'espacio';
+  // Acabado PBR en todas las superficies pintadas o metálicas de la pieza (paneles a la escala real: ~1 m en un caza de 19 m).
+  const metros = piezaPorClave(clave)?.metros?.[0] ?? 20;
+  const densidad = Math.max(4, Math.min(40, metros * 0.9)) / marco.largo;
+  pieza.traverse((o) => {
+    const mm = o as THREE.Mesh;
+    if (!mm.isMesh) return;
+    const mejorar = (x: THREE.Material) => {
+      const st = x as THREE.MeshStandardMaterial;
+      if (!st.isMeshStandardMaterial || st.transparent) return x;
+      const n = st.clone();
+      const clase = familia === 'tierra' && /edificio|base|bunker|hormig/.test(clave) ? 'hormigon' : n.metalness > 0.5 ? 'metal' : 'pintura';
+      return acabadoPBR(n, densidad, clase);
+    };
+    mm.material = Array.isArray(mm.material) ? mm.material.map(mejorar) : mejorar(mm.material);
+  });
+  // Sol bajo (12°; 6° al atardecer), 30° a un lado de la mirada del plano de héroe: su halo entra por el borde del cuadro.
+  const elSol = e.cielo === 'atardecer' ? 0.08 : 0.15, azSol = (122 * Math.PI) / 180;
+  const sol = new THREE.Vector3(Math.sin(azSol) * Math.cos(elSol), Math.sin(elSol), Math.cos(azSol) * Math.cos(elSol)).normalize();
+  const luz = new THREE.DirectionalLight(e.cielo === 'atardecer' ? '#FFC58A' : '#FFF1DC', 3.2);
+  luz.position.copy(sol).multiplyScalar(10);
+  const cieloLuz = new THREE.HemisphereLight('#BFD8FF', aereo ? '#F4F6FA' : '#7A7A60', aereo ? 1.1 : 0.8);
+  const contra = new THREE.DirectionalLight('#DDE8FF', 0.9);
+  contra.position.set(-sol.x * 10, 4, -sol.z * 10);
+  escena.add(luz, luz.target, cieloLuz, contra);
+  const domo = new THREE.Mesh(new THREE.SphereGeometry(4000, 48, 24), cielo(sol, e.cielo));
+  domo.renderOrder = -10;
+  escena.add(domo);
+  const nubes: THREE.ShaderMaterial[] = [];
+  let sueloMat: THREE.ShaderMaterial | null = null;
+  if (aereo && e.modo !== 'ir') {
+    const cob = e.cielo === 'despejado' ? 0.6 : 0.36;
+    const base = new THREE.Mesh(new THREE.PlaneGeometry(9000, 9000), marDeNubes(sol, cob, 12, false));
+    base.rotation.x = -Math.PI / 2;
+    base.position.y = -12;
+    const capa = new THREE.Mesh(new THREE.PlaneGeometry(9000, 9000), marDeNubes(sol, cob + 0.14, 7, true));
+    capa.rotation.x = -Math.PI / 2;
+    capa.position.y = -7;
+    (capa.material as THREE.ShaderMaterial).uniforms.uEsc.value = 2.2;
+    escena.add(base, capa);
+    nubes.push(base.material as THREE.ShaderMaterial, capa.material as THREE.ShaderMaterial);
+    // Cúmulos sueltos sobre el mar de nubes: dan volumen y paralaje cuando la cámara gira (semilla fija).
+    let sem = 12345;
+    const az = () => ((sem = (sem * 16807) % 2147483647) / 2147483647);
+    for (let i = 0; i < 110; i++) {
+      const ang = az() * Math.PI * 2, r = 45 + Math.pow(az(), 0.7) * 320;
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({map: texturaCumulo(i % 4), transparent: true, depthWrite: false, fog: false}));
+      const tam = 10 + az() * 22;
+      sp.scale.set(tam, tam * 0.625, 1);
+      sp.position.set(Math.cos(ang) * r, -12 + tam * 0.22, Math.sin(ang) * r);
+      sp.material.opacity = Math.max(0.3, 1 - r / 420);
+      escena.add(sp);
+    }
+  } else {
+    sueloMat = suelo(sol, familia === 'mar', e.modo === 'ir' ? 0.6 : 1.2);
+    const s = new THREE.Mesh(new THREE.PlaneGeometry(9000, 9000), sueloMat);
+    s.rotation.x = -Math.PI / 2;
+    s.position.y = aereo ? -2 : -marco.tam.z * escala * 0.5 * (marco.vertical ? 0 : 1) - (marco.vertical ? 0.5 : 0) + (familia === 'mar' ? marco.tam.z * escala * 0.18 : 0);
+    escena.add(s);
+    // Sombra de contacto (mancha suave) bajo lo que va en tierra.
+    if (!aereo) {
+      const cv = document.createElement('canvas');
+      cv.width = cv.height = 64;
+      const x = cv.getContext('2d')!;
+      const gr = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+      gr.addColorStop(0, 'rgba(0,0,0,0.55)');
+      gr.addColorStop(1, 'rgba(0,0,0,0)');
+      x.fillStyle = gr;
+      x.fillRect(0, 0, 64, 64);
+      const somb = new THREE.Mesh(new THREE.PlaneGeometry(marco.tam.x * escala * 1.5, 1.3),
+        new THREE.MeshBasicMaterial({map: new THREE.CanvasTexture(cv), transparent: true, depthWrite: false}));
+      somb.rotation.x = -Math.PI / 2;
+      somb.position.y = s.position.y + 0.002;
+      escena.add(somb);
+    }
+  }
+  // Holograma, rayos X e IR: geometría horneada con las coordenadas normalizadas de cada vértice.
+  const region = regionDe(clave, e.parte) ?? (e.modo === 'holograma' ? regionDe(clave, 'motores') : null);
+  let holo: THREE.Mesh | null = null, bordes: THREE.LineSegments | null = null, fantasma: THREE.Mesh | null = null;
+  let interiorG: THREE.Group | null = null, rotulo: THREE.Sprite | null = null, guia: THREE.Line | null = null;
+  let anclaRotulo: THREE.Vector3 | null = null;
+  const necesita = e.modo === 'holograma' || e.modo === 'rayosx' || (e.modo === 'ir');
+  if (necesita) {
+    const g = hornear(pieza, marco);
+    const contenedor = new THREE.Group();
+    contenedor.position.copy(pieza.position);
+    raiz.add(contenedor);
+    if (e.modo === 'rayosx') {
+      pieza.visible = false;
+      fantasma = new THREE.Mesh(g, holograma('#BFE6FF', null, 1, true));
+      contenedor.add(fantasma);
+      const ed = new THREE.EdgesGeometry(g, 28);
+      const lineas = new THREE.LineSegments(ed, new THREE.LineBasicMaterial({color: '#BFE6FF', transparent: true, opacity: 0.22,
+        blending: THREE.AdditiveBlending, depthWrite: false}));
+      contenedor.add(lineas);
+      interiorG = interior(clave, nombre, marco);
+      contenedor.add(interiorG);
+    }
+    if (region && e.modo !== 'ir') {
+      holo = new THREE.Mesh(g, holograma(COLOR_HOLO, region, 1.25, false));
+      contenedor.add(holo);
+      // Contorno: aristas de la región (las dos puntas dentro de la caja).
+      const ed = new THREE.EdgesGeometry(g, 20);
+      const p = ed.attributes.position;
+      const dentro = (v: THREE.Vector3) => {
+        const u = marco.vertical ? (v.z - marco.caja.min.z) / marco.tam.z : (v.y - marco.caja.min.y) / marco.tam.y;
+        const al = marco.vertical ? (v.y - marco.caja.min.y) / marco.tam.y : (v.z - marco.caja.min.z) / marco.tam.z;
+        const w = Math.abs(v.x) / marco.semiAncho;
+        return u >= region.u[0] && u <= region.u[1] && al >= region.v[0] && al <= region.v[1] && w >= region.w[0] && w <= region.w[1];
+      };
+      const sel: number[] = [];
+      const a = new THREE.Vector3(), b = new THREE.Vector3();
+      const centro = new THREE.Vector3();
+      let n = 0;
+      for (let i = 0; i < p.count; i += 2) {
+        a.fromBufferAttribute(p, i);
+        b.fromBufferAttribute(p, i + 1);
+        if (dentro(a) && dentro(b)) {
+          sel.push(a.x, a.y, a.z, b.x, b.y, b.z);
+          centro.add(a).add(b);
+          n += 2;
+        }
+      }
+      const eg = new THREE.BufferGeometry();
+      eg.setAttribute('position', new THREE.Float32BufferAttribute(sel, 3));
+      bordes = new THREE.LineSegments(eg, new THREE.LineBasicMaterial({color: '#B8FCFF', transparent: true, opacity: 0.95,
+        blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false}));
+      contenedor.add(bordes);
+      if (n === 0) centro.copy(punto(marco, (region.u[0] + region.u[1]) / 2, (region.v[0] + region.v[1]) / 2, 0));
+      else centro.divideScalar(n);
+      // El rótulo flota por encima y a un lado de la parte; la línea guía lo une a ella.
+      const texto = (e.rotulo || region.nombre).toUpperCase();
+      rotulo = crearRotulo(texto, COLOR_HOLO);
+      escena.add(rotulo);
+      contenedor.updateMatrixWorld(true);
+      anclaRotulo = centro.clone().applyMatrix4(contenedor.matrixWorld);
+      guia = new THREE.Line(new THREE.BufferGeometry().setFromPoints([anclaRotulo, anclaRotulo]),
+        new THREE.LineBasicMaterial({color: COLOR_HOLO, transparent: true, depthTest: false, toneMapped: false}));
+      guia.renderOrder = 9;
+      escena.add(guia);
+    }
+    if (e.modo === 'ir') {
+      // Partes calientes (motores) en blanco: la cámara térmica las ve primero.
+      const calor = regionDe(clave, 'motores');
+      if (calor) {
+        holo = new THREE.Mesh(g, holograma('#FFFFFF', calor, 2.2, false));
+        contenedor.add(holo);
+      }
+    }
+  }
+  // Postquemadores encendidos en el plano de héroe de un caza (f_0337): un brillo en cada tobera.
+  const brillos: THREE.Sprite[] = [];
+  if (familia === 'aire' && e.modo === 'heroe') {
+    const dos = BIMOTORES.test(`${clave} ${nombre}`.toLowerCase());
+    for (const x of dos ? [-0.55, 0.55] : [0]) {
+      const s = new THREE.Sprite(new THREE.SpriteMaterial({map: texturaBrillo(), blending: THREE.AdditiveBlending, depthWrite: false,
+        transparent: true, toneMapped: false}));
+      const p = enEje(marco, 0.0, x, -0.1);
+      s.position.copy(p);
+      s.scale.setScalar(marco.radio * 1.6);
+      s.userData.base = marco.radio * 1.6;
+      pieza.add(s);
+      brillos.push(s);
+    }
+  }
+  const camara = new THREE.PerspectiveCamera(28, 16 / 9, 0.01, 12000);
+  return {escena, camara, pieza: raiz, marco, familia, holo, bordes, fantasma, interior: interiorG, rotulo, guia, anclaRotulo, nubes,
+    suelo: sueloMat, brillos, sol, aereo, centro: new THREE.Vector3(), tamano};
+};
+
+const escenaDe = (e: ElemDetalle) => {
+  const k = claveEscena(e);
+  let s = escenas.get(k);
+  if (s === undefined) {
+    const n = construir(e);
+    if (!n) return null;
+    s = n;
+    escenas.set(k, s);
+    // Pocas escenas en memoria: cada una lleva su pieza completa.
+    if (escenas.size > 4) {
+      const [vieja] = escenas.keys();
+      escenas.delete(vieja);
+    }
+  }
+  return s;
+};
+
+// ── Cámara del plano ───────────────────────────────────────────────────────────
+
+/**
+ * Pose de la cámara: órbita lenta alrededor de la pieza (giro grados en el plano) y, en la bajada, desde muy arriba y
+ * mirando abajo (como la cámara del mapa) hasta la pose del plano.
+ */
+const poseCamara = (s: Escena, e: ElemDetalle, avance: number, bajada: number, aspecto: number) => {
+  const cam = s.camara;
+  cam.aspect = aspecto;
+  const vertical = s.marco.vertical;
+  // Encuadre: la pieza llena ~80 % del lado que manda (ancho en horizontal; alto si la pieza es vertical).
+  const fov = e.modo === 'ir' ? 16 : 30;
+  cam.fov = fov;
+  const tanV = Math.tan((fov * Math.PI) / 360);
+  const tanH = tanV * aspecto;
+  const llenar = e.modo === 'ir' ? 0.42 : e.modo === 'rayosx' || e.modo === 'holograma' ? 0.86 : 0.78;
+  const dist = vertical ? 0.5 / (tanV * llenar) : 0.5 / (Math.min(tanH, tanV * 1.9) * llenar);
+  const pasos: Record<string, [number, number]> = {heroe: [-38, 11], holograma: [-62, 16], rayosx: [-82, 12], ir: [-25, 52]};
+  const [az0, el0] = pasos[e.modo] ?? pasos.heroe;
+  const az = ((az0 + e.giro * (avance - 0.5)) * Math.PI) / 180;
+  const el = (Math.max(-10, el0 + (vertical ? -4 : 0)) * Math.PI) / 180;
+  // Bajada: de cenital y lejos (el mapa visto desde arriba) a la pose, con la curva rápida al final.
+  const k = 1 - Math.pow(1 - bajada, 2.4);
+  const elev = el + (Math.PI / 2 - 0.05 - el) * (1 - k);
+  const d = dist * (1 + 14 * Math.pow(1 - k, 1.6));
+  const objetivo = new THREE.Vector3(0, vertical ? 0.05 : 0, 0);
+  cam.position.set(objetivo.x + d * Math.sin(az) * Math.cos(elev), objetivo.y + d * Math.sin(elev), objetivo.z + d * Math.cos(az) * Math.cos(elev));
+  cam.up.set(0, 1, 0);
+  cam.lookAt(objetivo);
+  // Leve balanceo en el plano de héroe (cámara de persecución) y temblor del pod en IR.
+  if (e.modo === 'heroe' && s.aereo) cam.rotateZ(Math.sin(avance * 5.2) * 0.012);
+  if (e.modo === 'ir') cam.rotateZ(0.002 * Math.sin(avance * 40));
+  cam.updateProjectionMatrix();
+};
+
+// ── Pintado ────────────────────────────────────────────────────────────────────
+
+const asegurarRenderer = (w: number, h: number) => {
+  if (!renderer) {
+    lienzo = document.createElement('canvas');
+    renderer = new THREE.WebGLRenderer({canvas: lienzo, antialias: true, alpha: false, preserveDrawingBuffer: true});
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.0;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+  }
+  if (lienzo!.width !== w || lienzo!.height !== h) renderer.setSize(w, h, false);
+  if (!entorno) {
+    const pm = new THREE.PMREMGenerator(renderer);
+    entorno = pm.fromScene(new RoomEnvironment(), 0.04).texture;
+    pm.dispose();
+  }
+  return renderer;
+};
+
+/** Nubes de la bajada: la cámara atraviesa un velo de nubes entre el mapa y la pieza (oculta el cambio de escena). */
+let velo: HTMLCanvasElement | null = null;
+const veloNubes = () => {
+  if (velo) return velo;
+  velo = document.createElement('canvas');
+  velo.width = velo.height = 256;
+  const x = velo.getContext('2d')!;
+  const img = x.createImageData(256, 256);
+  const h = (i: number, j: number) => {
+    const s = Math.sin(i * 127.1 + j * 311.7) * 43758.5453;
+    return s - Math.floor(s);
+  };
+  const ruido = (u: number, v: number) => {
+    const i = Math.floor(u), j = Math.floor(v), fu = u - i, fv = v - j;
+    const a = h(i % 64, j % 64), b = h((i + 1) % 64, j % 64), c = h(i % 64, (j + 1) % 64), d = h((i + 1) % 64, (j + 1) % 64);
+    const su = fu * fu * (3 - 2 * fu), sv = fv * fv * (3 - 2 * fv);
+    return a + (b - a) * su + (c - a) * sv + (a - b - c + d) * su * sv;
+  };
+  for (let y = 0; y < 256; y++) for (let xx = 0; xx < 256; xx++) {
+    let s = 0, amp = 0.5, f = 4 / 256;
+    for (let o = 0; o < 5; o++) {
+      s += amp * ruido(xx * f * 64 / 4, y * f * 64 / 4);
+      amp *= 0.5;
+      f *= 2;
+    }
+    const a = Math.max(0, Math.min(1, (s - 0.32) / 0.4));
+    const k = (y * 256 + xx) * 4;
+    img.data[k] = 246;
+    img.data[k + 1] = 249;
+    img.data[k + 2] = 252;
+    img.data[k + 3] = Math.round(a * 255);
+  }
+  x.putImageData(img, 0, 0);
+  return velo;
+};
+
+/** Halo y destello del sol en pantalla (sobre la imagen 3D): núcleo, corona ancha, raya anamórfica y fantasmas. */
+const destelloSol = (ctx: CanvasRenderingContext2D, s: Escena, w: number, h: number, op: number) => {
+  const p = s.sol.clone().multiplyScalar(3000).add(s.camara.position).project(s.camara);
+  if (p.z > 1 || !Number.isFinite(p.x) || !Number.isFinite(p.y)) return;
+  const x = (p.x * 0.5 + 0.5) * w, y = (-p.y * 0.5 + 0.5) * h;
+  const fuera = Math.max(0, Math.abs(p.x) - 1, Math.abs(p.y) - 1);
+  const k = op * Math.max(0, 1 - fuera * 1.4);
+  if (k <= 0.01) return;
+  const u = Math.min(w, h);
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  const g = ctx.createRadialGradient(x, y, 0, x, y, u * 0.55);
+  g.addColorStop(0, `rgba(255,236,200,${0.55 * k})`);
+  g.addColorStop(0.08, `rgba(255,214,160,${0.28 * k})`);
+  g.addColorStop(0.35, `rgba(255,190,130,${0.08 * k})`);
+  g.addColorStop(1, 'rgba(255,170,110,0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, w, h);
+  const r = ctx.createLinearGradient(x - u, y, x + u, y);
+  r.addColorStop(0, 'rgba(255,220,180,0)');
+  r.addColorStop(0.5, `rgba(255,236,210,${0.35 * k})`);
+  r.addColorStop(1, 'rgba(255,220,180,0)');
+  ctx.fillStyle = r;
+  ctx.fillRect(x - u, y - u * 0.006, 2 * u, u * 0.012);
+  // Fantasmas de la lente sobre la línea sol–centro.
+  const cx = w / 2, cy = h / 2;
+  for (const [f, rad, a] of [[0.55, 0.035, 0.16], [0.95, 0.06, 0.1], [1.35, 0.02, 0.2], [1.7, 0.09, 0.06]] as const) {
+    const gx = x + (cx - x) * f * 2, gy = y + (cy - y) * f * 2;
+    const gg = ctx.createRadialGradient(gx, gy, 0, gx, gy, u * rad);
+    gg.addColorStop(0, `rgba(190,220,255,${a * k})`);
+    gg.addColorStop(1, 'rgba(190,220,255,0)');
+    ctx.fillStyle = gg;
+    ctx.beginPath();
+    ctx.arc(gx, gy, u * rad, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+};
+
+/** HUD de un pod de puntería en infrarrojo (f_0277): marco de esquinas, retícula, escalas, textos y láser verde. */
+const hudIR = (ctx: CanvasRenderingContext2D, w: number, h: number, e: ElemDetalle, t: number, op: number, nombre: string) => {
+  const u = Math.min(w, h) / 1080;
+  ctx.save();
+  ctx.globalAlpha = op;
+  ctx.strokeStyle = 'rgba(235,240,235,0.92)';
+  ctx.fillStyle = 'rgba(235,240,235,0.95)';
+  ctx.lineWidth = Math.max(1, 2.2 * u);
+  ctx.font = `600 ${Math.round(30 * u)}px "JetBrains Mono", "Consolas", monospace`;
+  ctx.textBaseline = 'top';
+  const m = 40 * u;
+  ctx.fillText('IR', m, m);
+  ctx.fillText('NARROW', m, m + 36 * u);
+  const trk = `TRK ${String(10 + (Math.floor(t * 3) % 7)).padStart(3, '0')}`;
+  ctx.textAlign = 'right';
+  ctx.fillText(trk, w - m, m);
+  ctx.fillText(nombre.toUpperCase().slice(0, 26), w - m, m + 36 * u);
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'bottom';
+  if (e.arma) ctx.fillText(e.arma.toUpperCase(), m, h - m);
+  ctx.textAlign = 'right';
+  ctx.font = `600 ${Math.round(20 * u)}px "JetBrains Mono", "Consolas", monospace`;
+  ctx.fillText('STD  SNOR', w - m, h - m - 30 * u);
+  ctx.fillText('ARGP  RDL  ALNG', w - m, h - m);
+  // Escalas de elevación a los lados.
+  const cx = w / 2, cy = h / 2;
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  for (let i = -20; i <= 20; i += 5) {
+    const y = cy - i * 9 * u;
+    const largo = i % 10 === 0 ? 22 * u : 12 * u;
+    ctx.beginPath();
+    ctx.moveTo(w - m - 60 * u, y);
+    ctx.lineTo(w - m - 60 * u + largo, y);
+    ctx.moveTo(m + 20 * u, y);
+    ctx.lineTo(m + 20 * u + largo * 0.6, y);
+    ctx.stroke();
+    if (i % 10 === 0) ctx.fillText(String(i), w - m - 30 * u, y);
+  }
+  // Retícula: cruz partida, cajetín de seguimiento y esquinas del campo.
+  const r = 70 * u;
+  ctx.beginPath();
+  for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+    ctx.moveTo(cx + a * r * 0.35, cy + b * r * 0.35);
+    ctx.lineTo(cx + a * r * 1.6, cy + b * r * 1.6);
+  }
+  ctx.stroke();
+  ctx.strokeRect(cx - r * 0.9, cy - r * 0.9, r * 1.8, r * 1.8);
+  const esq = 60 * u, mx = w * 0.18, my = h * 0.14;
+  ctx.beginPath();
+  for (const [x, y, sx, sy] of [[mx, my, 1, 1], [w - mx, my, -1, 1], [mx, h - my, 1, -1], [w - mx, h - my, -1, -1]]) {
+    ctx.moveTo(x, y + sy * esq);
+    ctx.lineTo(x, y);
+    ctx.lineTo(x + sx * esq, y);
+  }
+  ctx.stroke();
+  // Láser de designación: línea verde del borde derecho al blanco, con un leve parpadeo.
+  const g = ctx.createLinearGradient(w, cy, cx, cy);
+  const pulso = 0.75 + 0.25 * Math.sin(t * 30);
+  g.addColorStop(0, `rgba(90,255,120,${0.9 * pulso})`);
+  g.addColorStop(1, `rgba(150,255,160,${0.15 * pulso})`);
+  ctx.strokeStyle = g;
+  ctx.lineWidth = 3.5 * u;
+  ctx.shadowColor = 'rgba(80,255,110,0.9)';
+  ctx.shadowBlur = 14 * u;
+  ctx.beginPath();
+  ctx.moveTo(w, cy);
+  ctx.lineTo(cx + r * 0.35, cy);
+  ctx.stroke();
+  ctx.restore();
+};
+
+/**
+ * Pinta el plano de detalle del segundo t en el lienzo 2D (vista previa y render). `proyectar` sitúa en pantalla el
+ * punto del mapa de la pieza (la bajada sale de ahí). Devuelve la cobertura (0 = mapa limpio, 1 = la pieza tapa todo).
+ */
+export const pintarDetalle = (ctx: CanvasRenderingContext2D, w: number, h: number, p: Proyecto, t: number,
+  proyectar?: (en: LonLat) => [number, number] | null) => {
+  const d = detalleEn(p, t);
+  if (!d || d.bajada <= 0.001) return 0;
+  const {e, bajada, avance} = d;
+  const s = escenaDe(e);
+  if (!s) return 0;
+  // Resolución de trabajo: la del lienzo (el render a 4K pinta a 4K); la vista previa pinta a su tamaño en pantalla.
+  const W = Math.max(2, Math.round(w)), H = Math.max(2, Math.round(h));
+  const r = asegurarRenderer(W, H);
+  s.escena.environment = entorno;
+  s.escena.environmentIntensity = 0.55;
+  poseCamara(s, e, avance, bajada, W / H);
+  const tiempo = t - e.desde;
+  for (const m of s.nubes) m.uniforms.uT.value = tiempo * 14;
+  if (s.suelo) s.suelo.uniforms.uT.value = tiempo;
+  for (const m of [s.holo, s.fantasma]) if (m) (m.material as THREE.ShaderMaterial).uniforms.uT.value = tiempo;
+  // Holograma: se enciende tras la bajada, con un parpadeo de arranque.
+  const enc = suave((bajada - 0.6) / 0.3) * (e.modo === 'holograma' ? suave((tiempo - e.entrada) / 0.5) * 0.85 + 0.15 : 1);
+  if (s.holo) (s.holo.material as THREE.ShaderMaterial).uniforms.uI.value = (e.modo === 'ir' ? 2.2 : 1.25) * enc * (0.9 + 0.1 * Math.sin(tiempo * 17));
+  if (s.bordes) (s.bordes.material as THREE.LineBasicMaterial).opacity = 0.95 * enc;
+  for (const b of s.brillos) b.scale.setScalar((b.userData.base as number) * (0.9 + 0.12 * Math.sin(tiempo * 23 + b.position.x)));
+  if (s.interior) s.interior.traverse((o) => {
+    if (o.userData.gira) o.rotation.y = tiempo * 3;
+  });
+  // Rótulo 3D: a un lado y por encima de la parte, del tamaño de un rótulo legible (≈ 6 % del alto).
+  if (s.rotulo && s.anclaRotulo && s.guia) {
+    const ancla = s.anclaRotulo;
+    const dirCam = s.camara.position.clone().sub(ancla).normalize();
+    const derecha = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), dirCam).normalize();
+    const lado = ancla.clone().project(s.camara).x > 0 ? -1 : 1;
+    const dist = s.camara.position.distanceTo(ancla);
+    const altoMundo = 2 * dist * Math.tan((s.camara.fov * Math.PI) / 360);
+    const pos = ancla.clone().add(new THREE.Vector3(0, altoMundo * 0.2, 0)).add(derecha.multiplyScalar(lado * altoMundo * 0.16 * -1));
+    s.rotulo.position.copy(pos);
+    const alto = altoMundo * 0.065;
+    s.rotulo.scale.set(alto * (s.rotulo.userData.aspecto as number), alto, 1);
+    (s.rotulo.material as THREE.SpriteMaterial).opacity = enc;
+    s.guia.geometry.setFromPoints([ancla, pos.clone().add(new THREE.Vector3(0, -alto * 0.42, 0))]);
+    (s.guia.material as THREE.LineBasicMaterial).opacity = enc;
+  }
+  r.render(s.escena, s.camara);
+  (window as unknown as {eeLienzoDetalle?: HTMLCanvasElement}).eeLienzoDetalle = lienzo!;
+  // Composición: la imagen 3D entra con la bajada (oculta tras el velo de nubes), y vuelve al mapa igual.
+  const op = suave((bajada - 0.32) / 0.3);
+  const veloOp = Math.sin(Math.min(1, Math.max(0, (bajada - 0.08) / 0.75)) * Math.PI) * (s.aereo || e.modo === 'ir' ? 1 : 0.85);
+  // Empuje sobre el punto del mapa: lo que queda del mapa se acerca hacia la pieza.
+  const pt = e.en && proyectar ? proyectar(e.en) : null;
+  const [px, py] = pt ?? [w / 2, h / 2];
+  ctx.save();
+  if (op > 0) {
+    ctx.globalAlpha = op;
+    if (e.modo === 'ir') ctx.filter = 'grayscale(1) contrast(1.55) brightness(1.08)';
+    ctx.drawImage(lienzo!, 0, 0, w, h);
+    ctx.filter = 'none';
+    ctx.globalAlpha = 1;
+  }
+  if (e.modo === 'heroe' && op > 0) destelloSol(ctx, s, w, h, op);
+  if (e.modo === 'ir' && op > 0) {
+    // Grano del sensor y líneas de barrido.
+    ctx.globalAlpha = 0.08 * op;
+    ctx.fillStyle = '#000';
+    const paso = Math.max(2, Math.round(h / 270));
+    for (let y = (Math.floor(t * 60) % paso); y < h; y += paso * 2) ctx.fillRect(0, y, w, Math.max(1, paso / 2));
+    ctx.globalAlpha = 1;
+    hudIR(ctx, w, h, e, t, op, piezaPorClave(e.pieza)?.nombre?.replace(/\s*\(.*$/, '') ?? e.pieza);
+  }
+  if (veloOp > 0.01) {
+    const v = veloNubes();
+    const zoom = 1 + bajada * 2.2;
+    ctx.globalAlpha = Math.min(1, veloOp * 1.25);
+    for (let i = 0; i < 2; i++) {
+      const z = zoom * (1 + i * 0.6);
+      const tw = w * 1.6 * z, th = h * 1.6 * z;
+      ctx.drawImage(v, px - tw / 2 + i * w * 0.13, py - th / 2 - i * h * 0.1, tw, th);
+    }
+    ctx.globalAlpha = Math.max(0, veloOp - 0.35) * 0.9;
+    ctx.fillStyle = '#F2F6FA';
+    ctx.fillRect(0, 0, w, h);
+  }
+  ctx.restore();
+  return op;
+};
+
+/** Pistas para el inspector y el MCP: familia y partes con nombre de la pieza. */
+export const partesDePieza = (pieza: string) => {
+  const clave = piezaPorClave(pieza)?.clave ?? pieza;
+  return PARTES_DETALLE[familiaDe(clave)];
+};

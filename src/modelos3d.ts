@@ -443,6 +443,24 @@ export const crearPieza = (nombre: string, pais?: string, color = '#C74227'): TH
   return CONSTRUCTORES[c](null as unknown as Mats, {modelo: c, en: [0, 0], rumbo: 0, color, op: 1, tam: 1, ...(pais ? {pais} : {})});
 };
 
+/**
+ * Pieza para un primer plano (src/plano-detalle.ts): la misma construcción que crearPieza pero sin plantilla ni fusión por
+ * material (optimizarPieza), en su detalle completo. Cada parte conserva su malla: el holograma y los rayos X la miden.
+ */
+export const crearPiezaDetalle = (nombre: string, pais?: string, color = '#C74227'): THREE.Group | null => {
+  const c = modeloPara(nombre);
+  if (!c || c === 'ficha' || c === 'peana' || !CONSTRUCTORES[c]) return null;
+  let g: THREE.Group;
+  if (REALES[c]) g = REALES[c]({bando: color});
+  else if (NUEVOS[c]) g = NUEVOS[c]();
+  else {
+    const pz = catalogo3d().find((x) => x.clave === c);
+    g = pz ? pz.crear(pais || undefined, color) : crearPieza(c, pais, color)!;
+  }
+  fijarDetalleLod(g, false);
+  return g;
+};
+
 // Azimut del sol, fijo en el mundo (135°: sureste; src/estelas.ts). La sombra de las fichas cae al lado contrario
 // (noroeste): con la cámara mirando al norte queda a la izquierda y algo por detrás de la ficha, medio tapada por ella,
 // como en f_0118, f_0133 y f_0143. Si cayera hacia la cámara se leería como una segunda ficha oscura delante de cada una.
