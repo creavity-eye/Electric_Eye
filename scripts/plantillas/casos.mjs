@@ -98,7 +98,8 @@ export const CASOS = [
       const {j} = await llamar('frente_con_datos', {datos: 'ocupado-serie', desde: 0.3, avance: 8});
       if (!(j?.fechas?.length >= 2)) throw new Error('sin fechas del frente');
       await llamar('anadir_elementos', {elementos: [
-        {tipo: 'pais', pais: 'Rusia', color: 'adversario', bando: 'Rusia', desde: 0},
+        // Rusia entera entra después del gancho: en 9:16 el reencuadre por foco la tomaba como sujeto y el gancho salía naranja.
+        {tipo: 'pais', pais: 'Rusia', color: 'adversario', bando: 'Rusia', desde: 7},
         {tipo: 'titulo', texto: 'El frente', subtitulo: 'Fechas reales de DeepStateMap', desde: 0.2, hasta: 3.5, lectura: 'titulo'},
         {tipo: 'texto', en: [36.23, 49.99], texto: 'Járkov', desde: 3.6, hasta: 7},
         {tipo: 'texto', en: [37.8, 48.9], texto: 'Donbás', desde: 7.1, hasta: 10.5},
