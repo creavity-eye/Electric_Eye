@@ -409,6 +409,39 @@ export type ElemApagon = Base & {
   intensidad: number;
 };
 
+/**
+ * Plano de detalle (src/plano-detalle.ts): la cámara baja del mapa a una pieza 3D del catálogo que llena el cuadro y
+ * vuelve. Modos: 'heroe' (cielo con mar de nubes y sol bajo con halo), 'holograma' (una parte resaltada en cian con
+ * contorno y rótulo 3D), 'rayosx' (fuselaje fantasma e interior sólido) e 'ir' (vista térmica de un pod de puntería con
+ * su HUD). Texturas PBR procedurales en la pieza (paneles, remaches de rugosidad, suciedad).
+ */
+export type ModoDetalle = 'heroe' | 'holograma' | 'rayosx' | 'ir';
+export type ElemDetalle = Base & {
+  tipo: 'detalle';
+  /** Clave (o nombre o sinónimo) de la pieza del catálogo 3D: 'f-15', 'm1-abrams', 'tomahawk', 'starship'… */
+  pieza: string;
+  /** ISO-3 de la pintura (camuflaje, escarapela) si la pieza la tiene. */
+  pais?: string;
+  /** Color del bando. */
+  color: string;
+  modo: ModoDetalle;
+  /** Dónde está la pieza en el mapa: la bajada sale de ese punto (si no, del centro del cuadro). */
+  en?: LonLat;
+  /** Holograma (y rayos X): parte resaltada ('motores', 'morro', 'radar', 'cabina', 'alas', 'cola', 'torreta', 'canon', 'aletas', 'ojiva', 'tanques'). */
+  parte?: string;
+  /** Rótulo 3D de la parte (por defecto, el nombre de la parte en mayúsculas). */
+  rotulo?: string;
+  /** IR: arma guiada que se muestra en el HUD (p. ej. «GBU-38 JDAM»); vacío = sin arma. */
+  arma?: string;
+  /** Cielo del plano de héroe. */
+  cielo: 'nubes' | 'atardecer' | 'despejado';
+  /** Grados que gira la cámara alrededor de la pieza durante el plano (signo = sentido). */
+  giro: number;
+  /** Segundos de la bajada desde el mapa y de la vuelta. */
+  entrada: number;
+  salida: number;
+};
+
 /** Forma en que se pinta una capa temática (la del catálogo, o otra si se fuerza con `como`). */
 export type FormaCapa = 'lineas' | 'areas' | 'puntos' | 'flujos' | 'calor';
 
@@ -480,7 +513,7 @@ export type ElemCapa = Base & {
 
 export type Elemento = ElemPais | ElemRuta | ElemPin | ElemTexto | ElemZona | ElemTitulo | ElemTerritorio | ElemColumna | ElemRecorte | ElemGrafico
   | ElemFoco | ElemTrafico | ElemSituacion | ElemCifra | ElemApagon | ElemCapa
-  | ElemEpoca | ElemFrente | ElemFecha | ElemLeyenda | ElemAtaque;
+  | ElemEpoca | ElemFrente | ElemFecha | ElemLeyenda | ElemAtaque | ElemDetalle;
 export type TipoElemento = Elemento['tipo'];
 
 export type EstiloId = 'atlas' | 'documental' | 'geopolitico' | 'realista' | 'noche' | 'luces' | 'satelite' | 'calles' | 'minimal'
@@ -825,12 +858,13 @@ const DEFECTOS: {[T in TipoElemento]: Omit<Partial<Extract<Elemento, {tipo: T}>>
   fecha: {texto: '', fundido: 0.4},
   leyenda: {fundido: 0.5},
   ataque: {modo: 'balistico', color: '#C74227', duracion: 8, tamano: 1, fundido: 0.5},
+  detalle: {pieza: 'f-15', color: '#C74227', modo: 'heroe', cielo: 'nubes', giro: 24, entrada: 1.4, salida: 1.2, fundido: 0},
 };
 
 const NOMBRE_POR_DEFECTO: Record<TipoElemento, string> = {
   pais: 'País', ruta: 'Ruta', pin: 'Pin', texto: 'Texto', zona: 'Zona', titulo: 'Título', territorio: 'Territorio', columna: 'Columna',
   recorte: 'Recorte', grafico: 'Gráfico', foco: 'Foco', trafico: 'Tráfico', situacion: 'Situación', cifra: 'Cifra', apagon: 'Apagón', capa: 'Capa',
-  epoca: 'Época', frente: 'Frente', fecha: 'Fecha', leyenda: 'Leyenda', ataque: 'Ataque',
+  epoca: 'Época', frente: 'Frente', fecha: 'Fecha', leyenda: 'Leyenda', ataque: 'Ataque', detalle: 'Plano de detalle',
 };
 
 const esLonLat = (v: unknown): v is LonLat => Array.isArray(v) && v.length >= 2 && Number.isFinite(v[0]) && Number.isFinite(v[1]);
@@ -866,6 +900,12 @@ export const normalizarElemento = (e: Partial<Elemento> & {tipo?: string}): Elem
   if (tipo === 'ataque' && !(esLonLat(q.origen) && esLonLat(q.destino))) return null;
   if (tipo === 'ataque' && !['balistico', 'crucero', 'interceptado', 'impacto', 'lanzamiento', 'cupula'].includes(q.modo as string)) {
     q.modo = 'balistico';
+  }
+  if (tipo === 'detalle') {
+    if (typeof q.pieza !== 'string' || !q.pieza) q.pieza = typeof q.modelo === 'string' ? q.modelo : 'f-15';
+    if (!['heroe', 'holograma', 'rayosx', 'ir'].includes(q.modo as string)) q.modo = 'heroe';
+    if (!['nubes', 'atardecer', 'despejado'].includes(q.cielo as string)) q.cielo = 'nubes';
+    if (q.en !== undefined && !esLonLat(q.en)) delete q.en;
   }
   if (tipo === 'epoca' && !Number.isFinite(q.anio)) return null; // sin año no hay fronteras que pintar
   const def = DEFECTOS[tipo] as Record<string, unknown>;

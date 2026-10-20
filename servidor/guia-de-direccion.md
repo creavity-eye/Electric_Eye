@@ -439,6 +439,27 @@ usan sin más (el crédito va solo); con BY-SA, NC o ND la herramienta avisa y n
     Meta y TikTok; ninguna cifra es oficial verificada. TikTok y YouTube Shorts no publican cifra oficial legible.
   Con `estandar` nada importante en el 11 % de arriba ni en el 20 % de abajo (lo tapa la interfaz de la app).
 
+## Plano de detalle (pieza en primer plano)
+
+Estilo AI Telly (docs/referencias/ANALISIS-AI-TELLY.md): la cámara baja del mapa a una pieza 3D que llena el cuadro (a
+través de un velo de nubes) y vuelve. Úsalo para el «héroe» de la historia, para explicar una parte o un interior, o
+para la vista de un pod de puntería. Uno por plano, 5–7 s.
+
+```jsonc
+{"tipo": "detalle", "pieza": "f-15", "modo": "heroe", "en": [35.0, 31.8], "desde": 12, "hasta": 18}
+{"tipo": "detalle", "pieza": "f-15", "modo": "holograma", "parte": "motores", "rotulo": "TWIN ENGINES", "desde": 18, "hasta": 24}
+{"tipo": "detalle", "pieza": "m1-abrams", "modo": "rayosx", "desde": 24, "hasta": 30}
+{"tipo": "detalle", "pieza": "t-90m", "modo": "ir", "arma": "GBU-38 JDAM", "desde": 30, "hasta": 35}
+```
+
+- `modo`: `heroe` (en vuelo sobre un mar de nubes con sol bajo y halo; en tierra sobre un campo; en el mar sobre olas),
+  `holograma` (parte en cian con contorno y rótulo 3D), `rayosx` (fuselaje fantasma y el interior sólido: motores con
+  álabes, depósitos, cañón, munición; estudio oscuro con rejilla), `ir` (vista térmica con retícula, TRK, arma y láser).
+- `parte`: motores, morro/radar, cabina, alas, cola, canon, tanques, tomas (aviones); torreta, canon, orugas, motores
+  (blindados); motores, morro/buscador, ojiva, aletas, alas, tanques (misiles); motores, tanques, morro, aletas (cohetes).
+- `cielo`: nubes | atardecer | despejado; `giro`: grados de órbita en el plano; `entrada`/`salida`: s de bajada y vuelta.
+- Los interiores son esquemáticos (disposición típica por familia): no los presentes como planos del fabricante.
+
 ## Formatos de elemento
 
 ```jsonc
