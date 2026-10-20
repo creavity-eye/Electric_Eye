@@ -26,6 +26,9 @@ const pasos = [
   // cortado o solapado, más de 4 textos de mapa, si la leyenda no está fija en su hueco o si un texto dura menos de lo
   // que tarda en leerse o sobra (docs/REELS-CINE.md §6). Necesita el build de arriba.
   ['Modo reel: textos, lectura y leyenda fija', 'node', ['scripts/comprobar-reel.mjs', '5791']],
+  // Barra superior (docs/APRENDIZAJES.md, regla 8): clic real en cada desplegable a 1280/1440/1920 px, que siga abierto
+  // y que el valor llegue al proyecto; «Chat» y «Exportar vídeo» enteros con la pastilla del render.
+  ['Barra superior: desplegables y botones', 'node', ['scripts/prueba-barra.mjs', '5795']],
   ['Leyenda viva: entrada fuera de cuadro no se pinta', 'node', ['scripts/comprobar-leyenda-viva.mjs', '5793']],
   // Cámara del reel (docs/REELS-ESPECIFICACION.md §7): planos con nombre, un movimiento por plano, velocidades máximas,
   // sujeto en y = 760 y los 18 reels de la galería sin avisos de cámara (servidor/planos-cine.mjs).
