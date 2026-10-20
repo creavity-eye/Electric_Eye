@@ -325,7 +325,7 @@ const fuentesBase = (): Record<string, SourceSpecification> => ({
     attribution: ATRIBUCION.hipsometrico},
   'img-tierra': {type: 'raster', tiles: [abs('relieve/tierra/') + '{z}/{x}/{y}.webp'], tileSize: 256, maxzoom: 6,
     attribution: ATRIBUCION.tierra},
-  'img-coberturas': {type: 'raster', tiles: [abs('relieve/coberturas/') + '{z}/{x}/{y}.png'], tileSize: 256, maxzoom: 7,
+  'img-coberturas': {type: 'raster', tiles: [abs('relieve/coberturas/') + '{z}/{x}/{y}.webp'], tileSize: 256, maxzoom: 7,
     attribution: ATRIBUCION.coberturas},
   'img-grabado': {type: 'raster', tiles: [abs('relieve/grabado/') + '{z}/{x}/{y}.webp'], tileSize: 256, maxzoom: 5,
     attribution: ATRIBUCION.grabado},
@@ -567,6 +567,12 @@ const capasBase = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rampa: [number, s
       capas.push({id: 'tierra', type: 'fill', source: 'ne-paises', paint: {'fill-color': c.tierra}});
       capas.push({id: 'lagos', type: 'fill', source: 'ne-lagos', paint: {'fill-color': c.lago}});
       capas.push({id: 'lagos-borde', type: 'line', source: 'ne-lagos', paint: {'line-color': c.costa, 'line-width': 1}});
+      // A zoom bajo los trazos del grabado son pocos y finos (los Alpes casi no se veían a z3,6): debajo, el relieve fijo
+      // como aguada sepia que se apaga al acercarse, cuando ya mandan los trazos.
+      capas.push({id: 'relieve-aguada', type: 'raster', source: 'relieve-fijo', paint: {
+        'raster-opacity': ['interpolate', ['linear'], ['zoom'], 2, 0.7, 4, 0.55, 6, 0.15] as unknown as ExpressionSpecification,
+        'raster-saturation': -0.5, 'raster-contrast': 0.45,
+        'raster-fade-duration': 0, 'raster-resampling': 'linear'}});
       capas.push({id: 'relieve', type: 'raster', source: 'img-grabado', paint: {
         'raster-fade-duration': 0, 'raster-resampling': 'linear'}});
     } else if (id === 'noche-dramatica') {

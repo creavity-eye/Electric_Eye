@@ -18,7 +18,7 @@ import {aplicarElementos, borrador, olvidarEstado, precargarGeometrias, precarga
 import {ATRIBUCION_CIUDAD, prepararCiudad3d} from './ciudad3d';
 import {capturarMiniaturaCiudad, iniciarGaleriaCiudades} from './galeria-ciudades';
 import {admitePlanoCiudad, ATRIBUCION, BANDOS, construirEstilo, escalaPuntos, fijarDetalleRelieve, NOMBRES_ESTILO, paletaDe, PALETAS, PALETAS_ATLAS, TIPOGRAFIAS} from './estilos';
-import {capturarHoja, capturarPNG, datosEnMapa, diagnosticar, focoEnMapa, presenciaEnMapa, exportarVideo, planosAmplios} from './exportar';
+import {capturarHoja, capturarPNG, datosEnMapa, diagnosticar, focoEnMapa, presenciaEnMapa, rotulosEnMapa, exportarVideo, planosAmplios} from './exportar';
 import {aplicarOpticaPrevia, cargarFuentes, fijarZonaSegura, pintarDesenfoquePrevia, pintarOverlay} from './overlay';
 import {planExportacion, zonaSeguraDe, ZONAS_SEGURAS} from './formatos';
 import {iniciarChat, verPestaña} from './chat';
@@ -302,7 +302,7 @@ function pintarPrevia() {
   }
   const ctx = overlay.getContext('2d')!;
   ctx.clearRect(0, 0, overlay.width, overlay.height);
-  pintarOverlay(ctx, overlay.width, overlay.height, p, t, {datosEn: datosEnMapa(map), focoEn: focoEnMapa(map), presenciaEn: presenciaEnMapa(map), coberturasEn: coberturasEnMapa(map), memoria: memoriaOverlay});
+  pintarOverlay(ctx, overlay.width, overlay.height, p, t, {datosEn: datosEnMapa(map), focoEn: focoEnMapa(map), presenciaEn: presenciaEnMapa(map), coberturasEn: coberturasEnMapa(map), rotulosEn: rotulosEnMapa(map), memoria: memoriaOverlay});
 }
 
 const fmt = (s: number) => {
