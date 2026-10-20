@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <title>Ejércitos de época</title>
+  <style>
+    html, body { margin: 0; background: #D3C9B5; overflow: hidden; }
+    #lienzo { position: relative; }
+    .rotulo { position: absolute; transform: translate(-50%, 0); text-align: center; font: 600 14px/1.15 'Inter', 'Helvetica Neue', Arial, sans-serif;
+      color: #1F2A30; letter-spacing: 0.02em; white-space: nowrap; text-shadow: 0 1px 0 rgba(255,255,255,0.6);
+      background: rgba(246,248,248,0.82); padding: 3px 9px; border-radius: 3px; border: 1px solid rgba(40,60,70,0.18); }
+    .rotulo small { display: block;  font-weight: 400; font-size: 11px; color: #4F5F68; text-align: center; }
+    #titulo { position: absolute; left: 28px; top: 20px; font: 700 26px 'Inter', Arial, sans-serif; color: #1F2A30; letter-spacing: 0.04em; }
+    #titulo span { display: block; font-weight: 400; font-size: 13px; color: #4F5F68; letter-spacing: 0.02em; margin-top: 3px; }
+  </style>
+</head>
+<body>
+  <div id="lienzo"></div>
+  <script type="module" src="./main.ts"></script>
+</body>
+</html>
