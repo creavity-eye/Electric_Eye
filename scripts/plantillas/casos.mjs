@@ -365,8 +365,8 @@ export const CASOS = [
         {tipo: 'cenital', desde: 11.5, duracion: 4, centro: [-4, 41], zoom: 4.6},
         {tipo: 'detalle', desde: 15.5, duracion: 4, centro: [18, 49.5], zoom: 4.8},
         {tipo: 'zoom_out', desde: 19.5, duracion: 4, centro: [12, 50], zoom: 3.6},
-        {tipo: 'plano_general', desde: 23.5, duracion: 3.5, centro: [12, 50], zoom: 3.4},
-        {tipo: 'plano_general', desde: 27, duracion: 3, centro: [10, 50], zoom: 3.4},
+        {tipo: 'plano_general', desde: 23.5, duracion: 3, centro: [12, 50], zoom: 3.4},
+        {tipo: 'plano_general', desde: 26.5, duracion: 3.5, centro: [10, 50], zoom: 3.4},
       ]});
       await llamar('anadir_elementos', {elementos: [
         {tipo: 'pais', pais: 'Alemania', color: PPE, bando: 'PPE', desde: 0},
@@ -377,7 +377,9 @@ export const CASOS = [
         {tipo: 'pais', pais: 'Austria', color: PFE, bando: 'Patriotas', desde: 0},
         {tipo: 'pais', pais: 'Italia', color: ECR, bando: 'ECR', desde: 0},
         {tipo: 'pais', pais: 'Portugal', color: SD, bando: 'S&D', desde: 0},
-        {tipo: 'leyenda', desde: 0.5},
+        // La leyenda se aparta mientras está el gráfico de escaños (en 9:16 caerían en el mismo sitio).
+        {tipo: 'leyenda', desde: 0.5, hasta: 19.7},
+        {tipo: 'leyenda', desde: 26.6},
         {tipo: 'titulo', texto: 'Europa vota: quién ganó dónde', subtitulo: 'Elecciones europeas, junio de 2024', desde: 0.2, hasta: 3.4, lectura: 'titulo'},
         // Un rótulo a la vez, al lado del nombre del país (no encima) y lejos del siguiente.
         {tipo: 'texto', texto: 'RN 31,4 %', en: [4.6, 44.6], desde: 3.6, hasta: 5.5},
@@ -386,12 +388,12 @@ export const CASOS = [
         {tipo: 'texto', texto: 'PP 34,2 %', en: [-4.6, 37.5], desde: 11.6, hasta: 15.5},
         {tipo: 'texto', texto: 'KO 37,1 %', en: [21.8, 53.7], desde: 15.6, hasta: 17.5},
         {tipo: 'texto', texto: 'Fidesz 44,8 %', en: [20.8, 46.3], desde: 17.6, hasta: 19.5},
-        {tipo: 'grafico', titulo: 'Escaños del Parlamento Europeo', unidad: 'escaños', fuente: F, desde: 19.8, hasta: 26.8,
+        {tipo: 'grafico', titulo: 'Escaños del Parlamento Europeo', unidad: 'escaños', fuente: F, desde: 19.8, hasta: 26.4,
           conclusion: 'El PPE vuelve a ser el primero', barras: [{etiqueta: 'PPE', valor: 188, color: PPE},
             {etiqueta: 'S&D', valor: 136, color: SD}, {etiqueta: 'Patriotas', valor: 84, color: PFE}, {etiqueta: 'ECR', valor: 78, color: ECR}]},
-        {tipo: 'texto', texto: 'PPE + S&D + Renew: 401', en: [-6.0, 46.0], desde: 23.55, hasta: 26.8},
-        {tipo: 'pin', en: [4.35, 50.85], texto: 'BRUSELAS', color: PPE, bando: 'PPE', desde: 27.05, hasta: 30},
-        {tipo: 'titulo', texto: 'Gana el PPE', desde: 27.1, hasta: 30, lectura: 'cta'},
+        {tipo: 'texto', texto: 'PPE + S&D + Renew: 401', en: [-6.0, 46.0], desde: 23.55, hasta: 26.4},
+        {tipo: 'pin', en: [4.35, 50.85], texto: 'BRUSELAS', color: PPE, bando: 'PPE', desde: 26.55, hasta: 30},
+        {tipo: 'titulo', texto: 'Gana el PPE', desde: 26.6, hasta: 30, lectura: 'cta'},
       ]});
     },
   },
