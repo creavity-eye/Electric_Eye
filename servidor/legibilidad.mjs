@@ -260,7 +260,10 @@ export const separarPantalla = (p) => {
       const ctx = {tramos: tramosDePlanos(p), pls: planosDe(p.camara)};
       const lee = (x) => tiempoLegible(x, p, ctx).legible >= necesitaLeer(textoDeLectura(x, p)) - 0.05;
       for (let k = 0; k <= 80; k++) {
-        const ad = r2(Math.max(0, (a0.desde ?? 0) - k * 0.1));
+        // a no se adelanta a la salida del texto anterior del hueco (ya separado): si no, vuelven a pisarse (Taiwán 90 s,
+        // 20-10: el título del gancho y la primera cartela, al separar la segunda).
+        const previo = i >= 2 ? (lista[i - 2].hasta ?? dur) : 0;
+        const ad = r2(Math.max(0, previo, Math.min(a0.desde ?? 0, (a0.desde ?? 0) - k * 0.1)));
         const ah = r2(Math.max(ad + nA, Math.min(finA - k * 0.1, dur - nB)));
         // Lo que llegaba al final (la llamada del cierre) sigue llegando: el vídeo no acaba mudo.
         const bd = ah, bh = r2((b0h ?? dur) >= dur - 1e-6 ? dur : Math.min(dur, bd + largoB));

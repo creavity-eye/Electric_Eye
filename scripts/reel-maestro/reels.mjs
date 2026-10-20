@@ -36,11 +36,13 @@ const decorado = (base, sinCapas = null) => base.elementos.filter((e) => FIJO.ha
  */
 const piezas = (base, tramos) => tramos.flatMap((t) => (t.piezas ?? []).map((x) => {
   // Una pieza es un índice o {i, ...cambios} (p. ej. otra traza para una ruta del escenario).
-  const [i, cambios] = typeof x === 'number' ? [x, {}] : [x.i, (({i: _i, ...r}) => r)(x)];
+  // `soloPaso: true`: la pieza vive solo su paso (una maniobra tras otra, sin acumularse: más de 5 piezas a la vez
+  // recargan el plano, evaluarDireccion).
+  const [i, {soloPaso = false, ...cambios}] = typeof x === 'number' ? [x, {}] : [x.i, (({i: _i, ...r}) => r)(x)];
   const e = {...base.elementos[i], ...cambios};
   if (!base.elementos[i]) throw new Error(`Pieza ${i} inexistente en el escenario`);
   const finBloque = Math.max(...tramos.filter((x) => x.bloque === t.bloque).map((x) => x.hasta));
-  const hasta = String(e.texto ?? '').trim() || e.tipo === 'pin' ? t.hasta : finBloque;
+  const hasta = soloPaso || String(e.texto ?? '').trim() || e.tipo === 'pin' ? t.hasta : finBloque;
   return {...e, id: uid(), desde: Math.round((t.desde + 0.1) * 100) / 100, hasta};
 }));
 /** Punto de una pieza (para centrar el plano en lo que estrena). */

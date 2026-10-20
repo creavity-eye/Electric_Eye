@@ -75,20 +75,22 @@ export const GUIONES = {
       gancho: {centro: [120.6, 24], zoom: 4.8, titulo: '¿Puede China cercar Taiwán?'},
       contexto: [
         {centro: [121, 23.7], zoom: 5, cartela: {texto: '≈ 23 millones de habitantes', fuente: 'Ministerio del Interior, 2024'}},
-        {centro: [119.9, 24.6], zoom: 5.6, cartela: {texto: '≈ 130 km de estrecho', fuente: 'medido sobre el mapa'}, piezas: [7]},
+        {centro: [119.9, 24.6], zoom: 5.6, cartela: {texto: '≈ 133 km de estrecho', fuente: 'medido sobre el mapa'}, piezas: [7]},
         {centro: [118.6, 24.5], zoom: 6.4, rotulos: [{texto: 'Kinmen', en: [118.4, 24.1]}], piezas: [9]},
         {centro: [120, 26.1], zoom: 6.4, rotulos: [{texto: 'Matsu', en: [119.9, 25.8]}], piezas: [11]},
         {centro: [121, 24.8], zoom: 6.6, rotulos: [{texto: 'Hsinchu', en: [120.7, 24.5]}], piezas: [13]},
       ],
       desarrollo: [
         {centro: [121, 24.8], zoom: 6.4, cartela: {texto: '≈ 92 % de chips punteros', fuente: 'BCG y SIA, 2021'}},
-        {centro: [121.8, 23.2], zoom: 4.8, titulo: 'Strait Thunder', fecha: 'Abril de 2025'},
-        {centro: [122.6, 24.4], zoom: 5.4, piezas: [14, 19], rotulos: [{texto: 'Maniobras (esquema)', en: [122.7, 25.3]}]},
-        {centro: [121.7, 26], zoom: 5.6, piezas: [15, 20], rotulos: [{texto: 'Cierre del norte', en: [121.7, 26.8]}]},
-        {centro: [119.6, 23.3], zoom: 5.6, piezas: [16, 21], rotulos: [{texto: 'Cierre del estrecho', en: [119.4, 22.6]}]},
-        {centro: [120.9, 21.3], zoom: 5.6, piezas: [17, 22], rotulos: [{texto: 'Canal de Bashi', en: [121.2, 20.6]}]},
-        {centro: [122.6, 22.5], zoom: 5.4, piezas: [18, 23], rotulos: [{texto: 'Portaaviones chino', en: [123.4, 21.7]}]},
-        {centro: [122.6, 24.3], zoom: 5.8, piezas: [30, 29]},
+        // Juez de dirección (20-10, nota 8): sin títulos a mitad de vídeo (el nombre de las maniobras es un rótulo) y cada
+        // maniobra vive solo su paso (soloPaso): se acumulaban hasta 7 piezas a la vez.
+        {centro: [121.8, 23.2], zoom: 4.8, rotulos: [{texto: 'Strait Thunder', en: [122.4, 23.4]}], fecha: 'Abril de 2025'},
+        {centro: [122.6, 24.4], zoom: 5.4, piezas: [{i: 14, soloPaso: true}, 19], rotulos: [{texto: 'Maniobras (esquema)', en: [122.7, 25.3]}]},
+        {centro: [121.7, 26], zoom: 5.6, piezas: [{i: 15, soloPaso: true}, 20], rotulos: [{texto: 'Cierre del norte', en: [121.7, 26.8]}]},
+        {centro: [119.6, 23.3], zoom: 5.6, piezas: [{i: 16, soloPaso: true}, 21], rotulos: [{texto: 'Cierre del estrecho', en: [119.4, 22.6]}]},
+        {centro: [120.9, 21.3], zoom: 5.6, piezas: [{i: 17, soloPaso: true}, 22], rotulos: [{texto: 'Canal de Bashi', en: [121.2, 20.6]}]},
+        {centro: [122.6, 22.5], zoom: 5.4, piezas: [{i: 18, soloPaso: true}, 23], rotulos: [{texto: 'Portaaviones chino', en: [123.4, 21.7]}]},
+        {centro: [122.6, 24.3], zoom: 5.8, piezas: [30, {i: 29, soloPaso: true}]},
         {centro: [122.6, 24.3], zoom: 5.6, cartela: {texto: '≈ 110 km de Taiwán', fuente: 'medido sobre el mapa'}},
         {centro: [127.7, 26.4], zoom: 5.6, rotulos: [{texto: 'Okinawa', en: [127.9, 27]}], piezas: [32]},
         // Antes, aviso «Japón vigila de cerca» con una fuente sin documento concreto: fuera (juez de reels, 19-10).
@@ -96,18 +98,22 @@ export const GUIONES = {
         {centro: [121.5, 24.5], zoom: 4.2, piezas: [33]},
       ],
       giro: [
-        {centro: [121.5, 24.5], zoom: 4, titulo: 'Pero hay un punto débil'},
+        // El giro estrena en el mapa lo que dice: las dos terminales de gas natural licuado de CPC (Taichung y Yong-An).
+        {centro: [120.5, 24.27], zoom: 5.2, titulo: 'Pero hay un punto débil', rotulos: [{texto: 'GNL de Taichung', en: [120.2, 24.3]}]},
         {centro: [121, 23.7], zoom: 5, cartela: {texto: '≈ 97 % de energía importada', fuente: 'Adm. de Energía de Taiwán'}},
-        {centro: [120.4, 22.7], zoom: 6, rotulos: [{texto: 'Puertos de gas', en: [120.0, 22.4]}]},
+        {centro: [120.22, 22.82], zoom: 6, rotulos: [{texto: 'GNL de Yong-An', en: [119.95, 22.75]}]},
         {centro: [121.4, 24.9], zoom: 6, cartela: {texto: '≈ 11 días de gas', fuente: 'Reuters'}},
       ],
       consecuencia: [
         {centro: [121.5, 25], zoom: 6.4, rotulos: [{texto: 'Taipéi', en: [121.56, 25.3]}]},
-        {centro: [123, 24], zoom: 3.6, aviso: {texto: 'Un cerco sin disparar', fuente: 'EPL'}},
+        // Antes, aviso «Un cerco sin disparar» (fuente sin documento concreto, y un título más a mitad de vídeo): el plano
+        // enseña el cerco de las maniobras sobre el mapa.
+        {centro: [121.5, 24.5], zoom: 4.6, piezas: [{i: 33, soloPaso: true}], rotulos: [{texto: 'Cerco (esquema)', en: [122.6, 25.6]}]},
         {centro: [123, 24], zoom: 3.2, rotulos: [{texto: 'Pacífico', en: [129, 23]}]},
       ],
-      cierre: [{centro: [120.6, 24], zoom: 4.8, cierre: 'El estrecho más vigilado'},
-        {centro: [120.6, 24], zoom: 4.8, cta: 'Síguenos para el próximo mapa'}],
+      // Cierre: cada plano estrena algo en el mapa (la línea del estrecho, la costa de Fujian), no solo el título.
+      cierre: [{centro: [120.6, 24], zoom: 4.8, cierre: 'El estrecho más vigilado', piezas: [{i: 7, soloPaso: true}]},
+        {centro: [120.6, 24], zoom: 4.8, cta: 'Síguenos para el próximo mapa', rotulos: [{texto: 'Fujian', en: [118.4, 25.4]}]}],
     },
   },
   ucrania: {
