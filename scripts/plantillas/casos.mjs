@@ -119,7 +119,7 @@ export const CASOS = [
       await llamar('anadir_elementos', {elementos: [
         {tipo: 'titulo', texto: 'Tokio de noche', subtitulo: 'Edificios de OpenStreetMap', desde: 0.2, hasta: 3.9},
         // Altura oficial de la Torre de Tokio: 333 m (Tokyo Tower).
-        {tipo: 'texto', en: [139.7454, 35.6586], texto: 'Torre de Tokio · 333 m', desde: 4.05, hasta: 8}]});
+        {tipo: 'texto', en: [139.7454, 35.6555], texto: 'Torre de Tokio · 333 m', desde: 4.05, hasta: 8}]});
       await pagina.waitForTimeout(15000);
     },
   },
