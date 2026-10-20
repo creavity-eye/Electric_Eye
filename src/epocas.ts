@@ -78,7 +78,12 @@ const cargar = (nombre: string) => {
         avisarListo?.();
       }
       return j;
-    }).catch(() => null);
+    }).catch(() => null).then((j) => {
+      // Un fallo (red cargada, 5xx) no se queda guardado: la próxima petición lo vuelve a intentar. Antes la promesa
+      // fallida quedaba en caché y la época no salía nunca en ese render (fronteras de hoy o vacías).
+      if (!j?.features) cargas.delete(nombre);
+      return j;
+    });
     cargas.set(nombre, c);
   }
   return c;
@@ -109,6 +114,30 @@ const archivosDe = (p: Proyecto) => {
 export const precargarEpocas = async (p: Proyecto) => {
   const conIso = p.elementos.some((e) => (e.tipo === 'pais' || e.tipo === 'territorio') && /^[A-Z]{3}$/.test(e.iso));
   await Promise.all([...[...archivosDe(p)].map(cargar), usaEpoca(p) && conIso ? cargarNombresIso() : null]);
+  // Hasta tres reintentos de lo que no llegó (con espera creciente): el render no pinta un año sin sus fronteras.
+  for (let i = 1; i <= 3; i++) {
+    const faltan = [...archivosDe(p)].filter((f) => !listos.has(f));
+    if (!faltan.length) break;
+    await new Promise((ok) => setTimeout(ok, 500 * i));
+    await Promise.all(faltan.map(cargar));
+  }
+};
+
+/**
+ * ¿Están pintables las fronteras de las épocas del segundo t? Cada año que se ve (epocasEn) tiene su archivo descargado,
+ * su hueco con ese año y la fuente de MapLibre procesada. El render espera a esto (exportar.ts, esperarListo) en vez de
+ * a un tiempo fijo: bajo carga, a los 30 s salían fronteras de otro año o ninguna (épocas, 20-10).
+ */
+export const epocasListas = (map: MapLibre, p: Proyecto, t: number) => {
+  if (!usaEpoca(p)) return true;
+  const est = estados.get(map);
+  for (const c of epocasEn(p, t)) {
+    if (c.peso <= 0.001) continue;
+    if (!listos.has(`mundo_${c.anio}`)) return false;
+    const s = est?.anios.indexOf(c.anio) ?? -1;
+    if (s < 0 || !map.getSource(`mm-epoca-${s}`) || !map.isSourceLoaded(`mm-epoca-${s}`)) return false;
+  }
+  return true;
 };
 
 const normal = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
