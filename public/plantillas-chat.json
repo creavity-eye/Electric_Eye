@@ -224,6 +224,37 @@
     }
   },
   {
+    "id": "imperio-crece",
+    "titulo": "Imperio que crece",
+    "reconoce": [
+      "cómo creció el imperio X",
+      "expansión de X",
+      "de ciudad a imperio",
+      "el imperio X de AAAA a AAAA"
+    ],
+    "campos": [
+      "Imperio X (nombre de época: Imperio romano, Imperio mongol, Imperio otomano…)",
+      "Años con datos (de 3000 a. C. a 1994; a. C. en negativo)",
+      "Hito de cada paso",
+      "Rival de cada paso (opcional)",
+      "Pregunta de cierre"
+    ],
+    "gancho": "Gancho (0–4 s): zoom_in sobre la cuna del imperio con su primer territorio ya pintado, el año en la esquina y el título en 0,2 s.",
+    "ejemplo": "Imperio que crece de 30 s en 16:9: Roma, de 500 a. C. a 100 d. C., con las fronteras de cada época, su año y un hito por paso. Título: DE CIUDAD A IMPERIO. Revísalo.",
+    "ejemplo_vertical": "Imperio que crece de 30 s en vertical 9:16: Roma, de 500 a. C. a 100 d. C., con las fronteras de cada época, su año y un hito por paso. Título: DE CIUDAD A IMPERIO. Revísalo.",
+    "receta": [
+      "Solo años con instantánea (epoca dice la más cercana): así el año de la esquina es el de las fronteras. Antes de 1900, estilo grabado (lo pone epoca).",
+      "Una llamada a epoca({anio, desde, hasta, paises}) por paso, encadenadas (fundido 1,5 s): el imperio con el mismo color y bando en todas (su nombre de cada año: Roma, República romana, Imperio romano); el rival del momento con otro color.",
+      "Un plano por paso de 4–5 s que se abre a medida que crece (zoom bajando); el último, zoom_out con el imperio entero.",
+      "Por paso un rótulo con el hecho (≤ 4 palabras) en su lugar; fechas de manual, nada inventado. La línea de fuente dice «Fronteras aproximadas».",
+      "Cierre con una pregunta (lectura cta)."
+    ],
+    "formatos": {
+      "16:9": "16:9: el imperio centrado con aire alrededor; rótulos junto a lo que nombran; leyenda abajo a la izquierda; título arriba.",
+      "9:16": "9:16: se monta en 16:9 y se pasa con cambiar_formato 9:16 (reencuadre por foco, imperio en y 760); nada de texto en la columna de botones (x ≥ 780 desde y 840) ni bajo y 1500; rótulos de ≤ 3 palabras."
+    }
+  },
+  {
     "id": "ruta-comercial",
     "titulo": "Ruta comercial / cuello de botella en E",
     "reconoce": [

@@ -1,0 +1,703 @@
+{
+ "version": 1,
+ "id": "20261020185814-peqd",
+ "creado": "2026-10-20T18:58:14.143Z",
+ "nombre": "De ciudad a imperio",
+ "ancho": 1080,
+ "alto": 1920,
+ "fps": 30,
+ "duracion": 30,
+ "estilo": "grabado",
+ "opciones": {
+  "relieve": false,
+  "terreno3d": false,
+  "exageracion": 1.4,
+  "globo": false,
+  "etiquetasPaises": true,
+  "soloHistoria": true,
+  "modelos3d": true,
+  "ciudades": true,
+  "rios": false,
+  "provincias": false,
+  "mares": true,
+  "colorearPaises": false,
+  "grano": 0.3,
+  "vineta": 0.5,
+  "desenfoque": 0.2,
+  "etalonaje": 0,
+  "idioma": "es",
+  "archivo": 0.4
+ },
+ "fuente": "Natural Earth · AWS Terrain Tiles · Fronteras aproximadas: historical-basemaps (GPL-3.0)",
+ "esquema": 2,
+ "camara": [
+  {
+   "t": 0,
+   "centro": [
+    12.5,
+    41.9
+   ],
+   "zoom": 5,
+   "rumbo": 0,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_general",
+   "id": "3ddf8d74"
+  },
+  {
+   "t": 2.49,
+   "centro": [
+    12.5,
+    41.9
+   ],
+   "zoom": 5.373,
+   "rumbo": 0,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "id": "b2f79b16"
+  },
+  {
+   "t": 2.5,
+   "centro": [
+    12.5,
+    41.9
+   ],
+   "zoom": 5.374,
+   "rumbo": 20,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_general",
+   "corte": true,
+   "ritmo": true,
+   "id": "3d7cc070"
+  },
+  {
+   "t": 4.99,
+   "centro": [
+    12.5,
+    41.9
+   ],
+   "zoom": 5.748,
+   "rumbo": 20,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "id": "fe9b5cc4"
+  },
+  {
+   "t": 5,
+   "centro": [
+    13.89733,
+    41.61622
+   ],
+   "zoom": 4.6,
+   "rumbo": 25,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_medio",
+   "corte": true,
+   "id": "73d44865"
+  },
+  {
+   "t": 7.49,
+   "centro": [
+    15.70261,
+    40.98381
+   ],
+   "zoom": 4.6,
+   "rumbo": 25,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "id": "5a09b39f"
+  },
+  {
+   "t": 7.5,
+   "centro": [
+    15.70986,
+    40.98125
+   ],
+   "zoom": 4.6,
+   "rumbo": 5,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_medio",
+   "corte": true,
+   "ritmo": true,
+   "id": "d99a89eb"
+  },
+  {
+   "t": 9.99,
+   "centro": [
+    17.51514,
+    40.3427
+   ],
+   "zoom": 4.6,
+   "rumbo": 5,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "id": "b14a4825"
+  },
+  {
+   "t": 10,
+   "centro": [
+    11.25678,
+    39.45746
+   ],
+   "zoom": 3.9,
+   "rumbo": 0,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_general",
+   "corte": true,
+   "id": "c38bc4fe"
+  },
+  {
+   "t": 12.49,
+   "centro": [
+    11.25678,
+    39.45746
+   ],
+   "zoom": 4.049,
+   "rumbo": 0,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "id": "e80a24ee"
+  },
+  {
+   "t": 12.5,
+   "centro": [
+    11.25678,
+    39.45746
+   ],
+   "zoom": 4.05,
+   "rumbo": 20,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "orbita",
+   "corte": true,
+   "ritmo": true,
+   "id": "0f7d7eb2"
+  },
+  {
+   "t": 14.99,
+   "centro": [
+    11.25678,
+    39.45746
+   ],
+   "zoom": 4.05,
+   "rumbo": 32,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "id": "f0b39209"
+  },
+  {
+   "t": 15,
+   "centro": [
+    10.2998,
+    36.84956
+   ],
+   "zoom": 3.4,
+   "rumbo": 25,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_general",
+   "corte": true,
+   "id": "3d649e52"
+  },
+  {
+   "t": 17.49,
+   "centro": [
+    10.2998,
+    36.84956
+   ],
+   "zoom": 3.549,
+   "rumbo": 25,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "id": "3acab4b2"
+  },
+  {
+   "t": 17.5,
+   "centro": [
+    10.2998,
+    36.84956
+   ],
+   "zoom": 3.55,
+   "rumbo": 5,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_general",
+   "corte": true,
+   "ritmo": true,
+   "id": "c91eb344"
+  },
+  {
+   "t": 19.99,
+   "centro": [
+    10.2998,
+    36.84956
+   ],
+   "zoom": 3.699,
+   "rumbo": 5,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "id": "b66d1cd5"
+  },
+  {
+   "t": 20,
+   "centro": [
+    12.52057,
+    41.88101
+   ],
+   "zoom": 2.9,
+   "rumbo": 0,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "zoom_out",
+   "corte": true,
+   "id": "72ce9ece"
+  },
+  {
+   "t": 22.49,
+   "centro": [
+    12.52057,
+    41.88101
+   ],
+   "zoom": 2.527,
+   "rumbo": 0,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "id": "3dfd3548"
+  },
+  {
+   "t": 22.5,
+   "centro": [
+    12.52057,
+    41.88101
+   ],
+   "zoom": 2.526,
+   "rumbo": 20,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "zoom_out",
+   "corte": true,
+   "ritmo": true,
+   "id": "4000ac99"
+  },
+  {
+   "t": 24.99,
+   "centro": [
+    12.52057,
+    41.88101
+   ],
+   "zoom": 2.153,
+   "rumbo": 20,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "id": "5b19e439"
+  },
+  {
+   "id": "ca80bd21",
+   "t": 25,
+   "centro": [
+    12.50072,
+    41.89974
+   ],
+   "zoom": 2.7,
+   "rumbo": 25,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_general",
+   "corte": true
+  },
+  {
+   "id": "8d9c4245",
+   "t": 30,
+   "centro": [
+    12.50072,
+    41.89974
+   ],
+   "zoom": 2.925,
+   "rumbo": 25,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false
+  }
+ ],
+ "elementos": [
+  {
+   "id": "4bf4b76d",
+   "tipo": "epoca",
+   "nombre": "Época 500 a. C.",
+   "anio": -500,
+   "desde": 0,
+   "hasta": 5.2,
+   "fundido": 1.5,
+   "oculto": false
+  },
+  {
+   "id": "c7006417",
+   "tipo": "pais",
+   "nombre": "Roma",
+   "iso": "Roma",
+   "epoca": -500,
+   "color": "#A0452E",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "desde": 0,
+   "hasta": 5.2,
+   "fundido": 1.5,
+   "oculto": false,
+   "bando": "Roma",
+   "fijo": true
+  },
+  {
+   "id": "cd452526",
+   "tipo": "fecha",
+   "nombre": "Fecha",
+   "texto": "",
+   "desde": 0,
+   "hasta": null,
+   "fundido": 0.4,
+   "oculto": false
+  },
+  {
+   "id": "997b90b2",
+   "tipo": "leyenda",
+   "nombre": "Leyenda",
+   "desde": 0,
+   "hasta": null,
+   "fundido": 0.5,
+   "oculto": false
+  },
+  {
+   "id": "80e88f37",
+   "tipo": "epoca",
+   "nombre": "Época 300 a. C.",
+   "anio": -300,
+   "desde": 5,
+   "hasta": 10.2,
+   "fundido": 1.5,
+   "oculto": false
+  },
+  {
+   "id": "6f360485",
+   "tipo": "pais",
+   "nombre": "República romana",
+   "iso": "República romana",
+   "epoca": -300,
+   "color": "#A0452E",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "desde": 5,
+   "hasta": 10.2,
+   "fundido": 1.5,
+   "oculto": false,
+   "bando": "Roma"
+  },
+  {
+   "id": "7cb9a316",
+   "tipo": "epoca",
+   "nombre": "Época 200 a. C.",
+   "anio": -200,
+   "desde": 10,
+   "hasta": 15.2,
+   "fundido": 1.5,
+   "oculto": false
+  },
+  {
+   "id": "91e1b962",
+   "tipo": "pais",
+   "nombre": "Roma",
+   "iso": "Roma",
+   "epoca": -200,
+   "color": "#A0452E",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "desde": 10,
+   "hasta": 15.2,
+   "fundido": 1.5,
+   "oculto": false,
+   "bando": "Roma",
+   "fijo": true
+  },
+  {
+   "id": "7a22efdb",
+   "tipo": "pais",
+   "nombre": "Cartago",
+   "iso": "Cartago",
+   "epoca": -200,
+   "color": "#5E7F94",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "desde": 10,
+   "hasta": 15.2,
+   "fundido": 1.5,
+   "oculto": false,
+   "bando": "Cartago"
+  },
+  {
+   "id": "1db2f958",
+   "tipo": "epoca",
+   "nombre": "Época 100 a. C.",
+   "anio": -100,
+   "desde": 15,
+   "hasta": 20.2,
+   "fundido": 1.5,
+   "oculto": false
+  },
+  {
+   "id": "e4fb6135",
+   "tipo": "pais",
+   "nombre": "República romana",
+   "iso": "República romana",
+   "epoca": -100,
+   "color": "#A0452E",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "desde": 15,
+   "hasta": 20.2,
+   "fundido": 1.5,
+   "oculto": false,
+   "bando": "Roma"
+  },
+  {
+   "id": "2cea7911",
+   "tipo": "epoca",
+   "nombre": "Época 1 a. C.",
+   "anio": -1,
+   "desde": 20,
+   "hasta": 25.2,
+   "fundido": 1.5,
+   "oculto": false
+  },
+  {
+   "id": "22272be5",
+   "tipo": "pais",
+   "nombre": "Imperio romano",
+   "iso": "Imperio romano",
+   "epoca": -1,
+   "color": "#A0452E",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "desde": 20,
+   "hasta": 25.2,
+   "fundido": 1.5,
+   "oculto": false,
+   "bando": "Roma"
+  },
+  {
+   "id": "85c3506e",
+   "tipo": "epoca",
+   "nombre": "Época 100 d. C.",
+   "anio": 100,
+   "desde": 25,
+   "hasta": null,
+   "fundido": 1.5,
+   "oculto": false
+  },
+  {
+   "id": "e2ef61fd",
+   "tipo": "pais",
+   "nombre": "Imperio romano",
+   "iso": "Imperio romano",
+   "epoca": 100,
+   "color": "#A0452E",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "desde": 25,
+   "hasta": null,
+   "fundido": 1.5,
+   "oculto": false,
+   "bando": "Roma"
+  },
+  {
+   "id": "10168fdd",
+   "desde": 0.2,
+   "hasta": 4.8,
+   "oculto": false,
+   "cruza": true,
+   "tipo": "titulo",
+   "nombre": "Título",
+   "texto": "De ciudad a imperio",
+   "subtitulo": "",
+   "posicion": "arriba",
+   "fundido": 0.4,
+   "lectura": "titulo"
+  },
+  {
+   "id": "2ac61a23",
+   "desde": 0.6,
+   "hasta": 4.6,
+   "oculto": false,
+   "bando": "Roma",
+   "tipo": "pin",
+   "nombre": "Roma",
+   "en": [
+    12.5,
+    41.9
+   ],
+   "texto": "Roma",
+   "color": "#A0452E",
+   "estilo": "pulso",
+   "etiqueta": "papel",
+   "fundido": 0.3,
+   "fijo": true
+  },
+  {
+   "id": "193acc12",
+   "desde": 5.3,
+   "hasta": 9.3,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    14.8,
+    41.3
+   ],
+   "texto": "Guerras samnitas",
+   "tamano": 26,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "f44b14de",
+   "desde": 10.3,
+   "hasta": 14.3,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    9.4,
+    36.2
+   ],
+   "texto": "Zama, 202 a. C.",
+   "tamano": 26,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "2e4bb980",
+   "desde": 10.6,
+   "hasta": 14.6,
+   "oculto": false,
+   "cruza": true,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    13.5,
+    43.2
+   ],
+   "texto": "≈ 510 000 km²",
+   "tamano": 26,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "936b9243",
+   "desde": 15.3,
+   "hasta": 19.3,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    10.3,
+    36.85
+   ],
+   "texto": "Cartago cae, 146 a. C.",
+   "tamano": 26,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "16a04307",
+   "desde": 20.3,
+   "hasta": 24.3,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    12.5,
+    41.9
+   ],
+   "texto": "Augusto, 27 a. C.",
+   "tamano": 26,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "aa8061b2",
+   "desde": 25.3,
+   "hasta": 29.3,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    12.5,
+    41.9
+   ],
+   "texto": "Trajano: ≈ 4,6 M km²",
+   "tamano": 26,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "b896236f",
+   "desde": 25.05,
+   "hasta": 28.35,
+   "oculto": false,
+   "tipo": "titulo",
+   "nombre": "Título",
+   "texto": "¿Por qué cayó?",
+   "subtitulo": "",
+   "posicion": "arriba",
+   "fundido": 0.4,
+   "lectura": "cta"
+  }
+ ]
+}

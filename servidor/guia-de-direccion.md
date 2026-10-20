@@ -532,7 +532,7 @@ Campos comunes: `desde` (s), `hasta` (s o null = hasta el final), `fundido` (s).
 
 ## Épocas y frentes con datos
 
-- **Fronteras de otro año**: herramienta `epoca` (1914, 1920, 1938, 1945, 1956, 1960, 1994; otro año usa el último anterior).
+- **Fronteras de otro año**: herramienta `epoca`, de 3000 a. C. a 1994 (a. C. en negativo; 46 instantáneas de historical-basemaps, otro año usa la más cercana: Roma en 117 → 100). Antes de 1900 pasa al estilo grabado. Nombres de época en español (Imperio romano, Imperio bizantino, Califato omeya…) y regiones (Hispania, Galia, Britania…). En la línea de fuente, «Fronteras aproximadas». Plantilla «Imperio que crece»: solo años con instantánea, el imperio con el mismo color en todas.
   Pinta las entidades de entonces por su nombre en español (Imperio alemán, Austria-Hungría, Imperio otomano, Imperio ruso,
   URSS, RSS de Ucrania, Zona soviética…, "Alemania (zonas de ocupación)", RDA, RFA, Vietnam del Norte/Sur) o por ISO-3 si
   el país ya existía con ese nombre. Nunca pintes 1914 o 1939 con fronteras actuales.

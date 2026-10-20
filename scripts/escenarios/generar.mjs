@@ -270,7 +270,7 @@ const comprobarEpoca = (e, avisos) => {
 const fuenteFinal = (p) => {
   const creditos = [];
   const usaEpoca = p.elementos.some((e) => e.tipo === 'epoca' || ((e.tipo === 'pais' || e.tipo === 'territorio') && e.epoca));
-  if (usaEpoca && !/historical-basemaps/i.test(p.fuente)) creditos.push('Fronteras: historical-basemaps (GPL-3.0)');
+  if (usaEpoca && !/historical-basemaps/i.test(p.fuente)) creditos.push('Fronteras aproximadas: historical-basemaps (GPL-3.0)');
   if (p.elementos.some((e) => e.tipo === 'frente' && !/oficial/.test(e.datos)) && !/deepstate/i.test(p.fuente)) creditos.push('Frente: DeepStateMap (17-10-2026)');
   return [p.fuente, ...creditos].filter(Boolean).join(' · ');
 };
