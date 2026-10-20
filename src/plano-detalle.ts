@@ -304,8 +304,8 @@ const fondoEstudio = () => new THREE.ShaderMaterial({
 const cielo = (sol: THREE.Vector3, tono: 'nubes' | 'atardecer' | 'despejado') => new THREE.ShaderMaterial({
   side: THREE.BackSide, depthWrite: false,
   uniforms: {
-    uSol: {value: sol}, uCenit: {value: new THREE.Color(tono === 'atardecer' ? '#2A4677' : '#1652A8')},
-    uHorizonte: {value: new THREE.Color(tono === 'atardecer' ? '#F2B27A' : '#A9CBEB')},
+    uSol: {value: sol}, uCenit: {value: new THREE.Color(tono === 'atardecer' ? '#2A4677' : '#2F6DB8')},
+    uHorizonte: {value: new THREE.Color(tono === 'atardecer' ? '#F2B27A' : '#9EC0E6')},
     uColSol: {value: new THREE.Color(tono === 'atardecer' ? '#FFB060' : '#FFF0D0')},
   },
   vertexShader: 'varying vec3 vDir; void main(){ vDir = normalize(position); gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); gl_Position.z = gl_Position.w; }',
@@ -314,7 +314,7 @@ const cielo = (sol: THREE.Vector3, tono: 'nubes' | 'atardecer' | 'despejado') =>
     void main(){
       vec3 d = normalize(vDir);
       float h = max(d.y, 0.0);
-      vec3 c = mix(uHorizonte, uCenit, pow(h, 0.32));
+      vec3 c = mix(uHorizonte, uCenit, min(1.0, pow(h, 0.4) * 1.2));
       c = mix(c, uHorizonte*1.05, smoothstep(0.0, -0.08, d.y));
       float s = max(dot(d, normalize(uSol)), 0.0);
       c += uColSol * (pow(s, 1800.0) * 14.0 + pow(s, 140.0) * 0.9 + pow(s, 16.0) * 0.25 + pow(s, 4.0) * 0.05);
@@ -330,26 +330,31 @@ const cielo = (sol: THREE.Vector3, tono: 'nubes' | 'atardecer' | 'despejado') =>
  */
 const marDeNubes = (sol: THREE.Vector3, cobertura: number, alto: number, transparente: boolean) => new THREE.ShaderMaterial({
   transparent: transparente, depthWrite: !transparente,
-  uniforms: {uSol: {value: sol}, uT: {value: 0}, uCob: {value: cobertura}, uEsc: {value: 1}, uBruma: {value: new THREE.Color('#B9D2EC')},
+  uniforms: {uSol: {value: sol}, uT: {value: 0}, uCob: {value: cobertura}, uEsc: {value: 1}, uBruma: {value: new THREE.Color('#B3CDEA')},
     uAlto: {value: alto}},
   vertexShader: 'varying vec3 vW; void main(){ vec4 w = modelMatrix*vec4(position,1.0); vW = w.xyz; gl_Position = projectionMatrix*viewMatrix*w; }',
   fragmentShader: /* glsl */ `
     uniform vec3 uSol, uBruma; uniform float uT, uCob, uEsc, uAlto; varying vec3 vW;
     ${RUIDO}
     void main(){
-      vec2 q = vW.xz * uEsc * 0.045 + vec2(uT*0.008, uT*0.0025);
-      float d = fbm2(q);
+      vec2 q = vW.xz * uEsc * 0.04 + vec2(uT*0.008, uT*0.0025);
+      // Masa grande + borbotones finos (cúmulos que hierven por arriba, no manchas lisas).
+      float d = fbm2(q) + 0.16 * (fbm2(q * 4.3 + 3.1) - 0.5);
       // Cúmulos: la densidad se lee como altura; su gradiente da una normal y el sol bajo la ilumina de lado
       // (cimas blancas, valles y caras de sombra azuladas), como el mar de nubes de f_0337.
       float e = 0.035;
-      float dx = fbm2(q + vec2(e, 0.0)) - d, dz = fbm2(q + vec2(0.0, e)) - d;
-      vec3 n = normalize(vec3(-dx / e * 0.9, 1.0, -dz / e * 0.9));
+      float dx = fbm2(q + vec2(e, 0.0)) + 0.16 * (fbm2((q + vec2(e, 0.0)) * 4.3 + 3.1) - 0.5) - d;
+      float dz = fbm2(q + vec2(0.0, e)) + 0.16 * (fbm2((q + vec2(0.0, e)) * 4.3 + 3.1) - 0.5) - d;
+      vec3 n = normalize(vec3(-dx / e * 1.7, 1.0, -dz / e * 1.7));
+      // Sombra propia: si hacia el sol la nube es más alta, esta zona queda a su sombra (volumen, no una lámina).
+      vec2 hs = normalize(uSol.xz + vec2(1e-4));
+      float sh = clamp((fbm2(q + hs * 0.09) - d) * 5.0, 0.0, 1.0) + clamp((fbm2(q + hs * 0.22) - d) * 2.5, 0.0, 1.0) * 0.5;
       float cob = smoothstep(uCob, uCob + 0.16, d);
-      float dif = clamp(dot(n, normalize(uSol)) * 1.4 + 0.2, 0.0, 1.2);
+      float dif = clamp(dot(n, normalize(uSol)) * 1.4 + 0.25, 0.0, 1.2) * (1.0 - 0.55 * clamp(sh, 0.0, 1.0));
       float alto = smoothstep(uCob, uCob + 0.35, d);
-      vec3 sombra = vec3(0.40, 0.48, 0.63), lit = vec3(1.0, 0.975, 0.94);
+      vec3 sombra = vec3(0.46, 0.55, 0.70), lit = vec3(1.0, 0.97, 0.92);
       vec3 nube = mix(sombra, lit, clamp(dif * (0.55 + 0.6 * alto), 0.0, 1.0));
-      vec3 mar = mix(vec3(0.10, 0.22, 0.42), vec3(0.16, 0.32, 0.55), ruido2(q*3.0));
+      vec3 mar = mix(vec3(0.07, 0.19, 0.42), vec3(0.12, 0.28, 0.55), ruido2(q*3.0));
       vec3 c = mix(mar, nube, cob);
       float dist = length(vW.xz - cameraPosition.xz);
       float bruma = 1.0 - exp(-dist / (uAlto * 90.0));
@@ -638,7 +643,7 @@ const interior = (clave: string, nombre: string, m: Marco) => {
   const cobre = metal('#B87333', 0.35, 0.95);
   const caliente = metal('#6B2A1C', 0.4, 0.7, '#FF4A1A', 1.6);
   const deposito = metal('#C89B3C', 0.5, 0.4, '#3A2A08', 0.3);
-  const cable = metal('#8F7B52', 0.5, 0.6);
+  const cable = metal('#4A4236', 0.6, 0.5);
   const azul = metal('#3C4148', 0.6, 0.5);
   const carcasa = metal('#4A4F55', 0.5, 0.85);
   carcasa.side = THREE.DoubleSide;
@@ -889,6 +894,11 @@ const construir = (e: ElemDetalle): Escena | null => {
   // Acabado PBR en todas las superficies pintadas o metálicas de la pieza (paneles a la escala real: ~1 m en un caza de 19 m).
   const metros = piezaPorClave(clave)?.metros?.[0] ?? 20;
   const densidad = Math.max(4, Math.min(40, metros * 0.9)) / marco.largo;
+  // Cargas bajo las alas de un caza en los planos exteriores (héroe y holograma), como f_0181 y f_0337.
+  const pzc = piezaPorClave(clave);
+  if (pzc?.tipo === 'avion' && (pzc.metros?.[0] ?? 0) > 8 && (pzc.metros?.[0] ?? 0) < 25 && (e.modo === 'heroe' || e.modo === 'holograma')) {
+    pieza.add(cargasBajoAlas(pieza, marco, pzc.metros![0]));
+  }
   // ?sinAcabado (o window.eeSinAcabado): sin el acabado PBR, para la comparación antes/después (docs/img/texturas-*.jpg).
   const sinAcabado = Boolean((globalThis as unknown as {eeSinAcabado?: boolean}).eeSinAcabado);
   pieza.traverse((o) => {
@@ -913,7 +923,7 @@ const construir = (e: ElemDetalle): Escena | null => {
   // Sol bajo (12°; 6° al atardecer), 30° a un lado de la mirada del plano de héroe: su halo entra por el borde del cuadro.
   const elSol = e.cielo === 'atardecer' ? 0.08 : 0.15, azSol = (122 * Math.PI) / 180;
   const sol = new THREE.Vector3(Math.sin(azSol) * Math.cos(elSol), Math.sin(elSol), Math.cos(azSol) * Math.cos(elSol)).normalize();
-  const luz = new THREE.DirectionalLight(e.cielo === 'atardecer' ? '#FFC58A' : '#FFF1DC', 3.2);
+  const luz = new THREE.DirectionalLight(e.cielo === 'atardecer' ? '#FFC58A' : '#FFE6C4', 3.4);
   luz.position.copy(sol).multiplyScalar(10);
   const cieloLuz = new THREE.HemisphereLight('#BFD8FF', aereo ? '#F4F6FA' : '#7A7A60', aereo ? 1.1 : 0.8);
   const contra = new THREE.DirectionalLight('#DDE8FF', 0.9);
@@ -939,7 +949,7 @@ const construir = (e: ElemDetalle): Escena | null => {
     (rej.material as THREE.Material).opacity = 0.3;
     escena.add(rej);
   } else if (aereo && e.modo !== 'ir') {
-    const cob = e.cielo === 'despejado' ? 0.6 : 0.36;
+    const cob = e.cielo === 'despejado' ? 0.6 : 0.42;
     const base = new THREE.Mesh(new THREE.PlaneGeometry(9000, 9000), marDeNubes(sol, cob, 12, false));
     base.rotation.x = -Math.PI / 2;
     base.position.y = -12;
@@ -1170,9 +1180,10 @@ const poseCamara = (s: Escena, e: ElemDetalle, avance: number, bajada: number, a
   cam.fov = fov;
   const tanV = Math.tan((fov * Math.PI) / 360);
   const tanH = tanV * aspecto;
-  const llenar = e.modo === 'ir' ? 0.42 : e.modo === 'rayosx' || e.modo === 'holograma' ? 0.86 : 0.78;
+  // Héroe de un avión: pequeño en un cielo grande, como f_0337 (≈ 45 % del ancho); en tierra llena más.
+  const llenar = e.modo === 'ir' ? 0.42 : e.modo === 'rayosx' || e.modo === 'holograma' ? 0.86 : s.aereo ? 0.5 : 0.78;
   const dist = vertical ? 0.5 / (tanV * llenar) : 0.5 / (Math.min(tanH, tanV * 1.9) * llenar);
-  const pasos: Record<string, [number, number]> = {heroe: [-38, 11], holograma: [-62, 16], rayosx: [-82, 12], ir: [-25, 52]};
+  const pasos: Record<string, [number, number]> = {heroe: [-34, 14], holograma: [-62, 16], rayosx: [-82, 12], ir: [-25, 52]};
   let [az0, el0] = pasos[e.modo] ?? pasos.heroe;
   // Rayos X de una parte modelada por dentro (cañón): plano cercano de tres cuartos delantero desde el lado de la parte,
   // como f_0001; el encuadre se centra entre la parte y el centro de la pieza.
@@ -1187,8 +1198,10 @@ const poseCamara = (s: Escena, e: ElemDetalle, avance: number, bajada: number, a
   const k = 1 - Math.pow(1 - bajada, 2.4);
   const elev = el + (Math.PI / 2 - 0.05 - el) * (1 - k);
   const d = dist * (cerca ? 0.2 : 1) * (1 + 14 * Math.pow(1 - k, 1.6));
-  const objetivo = cerca ? s.anclaRotulo!.clone().multiplyScalar(0.8) : new THREE.Vector3(0, vertical ? 0.05 : 0, 0);
-  cam.position.set(objetivo.x + d * Math.sin(az) * Math.cos(elev), objetivo.y + d * Math.sin(elev), objetivo.z + d * Math.cos(az) * Math.cos(elev));
+  // Héroe en vuelo: la cámara mira por encima del avión (queda en el tercio bajo y el horizonte entra arriba, f_0337).
+  const alzar = e.modo === 'heroe' && s.aereo && !vertical ? d * Math.tan((5 * Math.PI) / 180) : 0;
+  const objetivo = cerca ? s.anclaRotulo!.clone().multiplyScalar(0.8) : new THREE.Vector3(0, vertical ? 0.05 : alzar, 0);
+  cam.position.set(objetivo.x + d * Math.sin(az) * Math.cos(elev), objetivo.y - alzar + d * Math.sin(elev), objetivo.z + d * Math.cos(az) * Math.cos(elev));
   cam.up.set(0, 1, 0);
   cam.lookAt(objetivo);
   // Leve balanceo en el plano de héroe (cámara de persecución) y temblor del pod en IR.
