@@ -550,6 +550,11 @@ export type OpcionesEstilo = {
    * entidad ('North Vietnam', 'Vietnam del Sur'). Para poner en su lugar un rótulo propio ('texto') bien colocado.
    */
   ocultarRotulos?: string[];
+  /**
+   * Nombres de una época: 'limpio' (por defecto) rotula los protagonistas y sus vecinos inmediatos, sin culturas sin
+   * estado; 'todos', cada entidad de la fuente (src/epocas.ts, filtrarRotulos).
+   */
+  nombresEpoca?: 'limpio' | 'todos';
   /** Unidades, fichas y peanas como piezas 3D de verdad (por defecto, sí). */
   modelos3d?: boolean;
   /**

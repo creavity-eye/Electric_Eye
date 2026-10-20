@@ -27,7 +27,7 @@ import {iniciarGaleria} from './galeria';
 import {confirmarDuracion, encargarVideo, estadoVideo, estimarVideo, faseSimple, seguirVideo, textoTiempo} from './encargos';
 import {vigilarVersion} from './version';
 import {iniciarBarraMas} from './barra-mas';
-import {alLlegarEpocas, ANIO_ANTIGUO, anioConDatos, ANIOS_EPOCA, precargarEpocas, textoAnio} from './epocas';
+import {alLlegarEpocas, anioConDatos, ANIOS_EPOCA, precargarEpocas, textoAnio} from './epocas';
 import {alLlegarDatos, cargarCatalogo, colorDeCapa, creditoDe, entradaDe, type EntradaCatalogo, GRUPOS, NOMBRE_FORMA, precargarTematicas, restarCredito, sumarCredito} from './tematicas';
 import {iniciarPuente, subirArchivo, URL_SERVIDOR} from './puente';
 import {iniciarFluidez} from './fluidez';
@@ -1964,7 +1964,7 @@ $('zona-segura').addEventListener('change', () => {
 });
 // Época de toda la pieza (p.epoca; src/epocas.ts): fronteras y nombres de ese año. Lista de las instantáneas con datos; un
 // año de un proyecto que no está en la lista (117, de una plantilla o del chat) sale como opción propia («117 d. C. → 100»).
-// Antes de 1900 el mapa pasa al estilo grabado (papel antiguo) si no lo era: el estilo de mapa antiguo por defecto.
+// La época no cambia el estilo: el atlas (o el elegido) sirve para cualquier año.
 const etiquetaEpoca = (a: number) => (anioConDatos(a) === a ? textoAnio(a) : `${textoAnio(a)} → ${textoAnio(anioConDatos(a))}`);
 for (const a of [...ANIOS_EPOCA].reverse()) $('epoca-sel').append(el('option', {value: String(a), textContent: textoAnio(a)}));
 function sincronizarEpoca() {
@@ -1981,22 +1981,13 @@ function sincronizarEpoca() {
 $('epoca-sel').addEventListener('change', () => {
   const v = $<HTMLSelectElement>('epoca-sel').value;
   const anio = v === '' ? null : Number(v);
-  const antiguo = anio != null && anio < ANIO_ANTIGUO && p.estilo !== 'grabado';
+  // La época no impone estilo: el que esté elegido (por defecto el atlas) sirve para cualquier año (petición del 20-10).
   cambio(() => {
     p.epoca = anio;
-    if (antiguo) {
-      p.estilo = 'grabado';
-      Object.assign(p.opciones, OPCIONES_DE_ESTILO.grabado ?? {});
-    }
   });
-  if (antiguo) {
-    renderEstilos();
-    renderOpciones();
-  }
   // Las fronteras del año pueden no estar aún descargadas: se precargan y se repinta (también lo hace alLlegarEpocas).
-  void precargarEpocas(p).then(() => (antiguo ? recargarEstilo() : aplicar(true)));
-  if (anio != null) avisar(`Época ${textoAnio(anio)} · fronteras de ${textoAnio(anioConDatos(anio))} (aproximadas)` +
-    (antiguo ? ' · estilo grabado' : ''));
+  void precargarEpocas(p).then(() => aplicar(true));
+  if (anio != null) avisar(`Época ${textoAnio(anio)} · fronteras de ${textoAnio(anioConDatos(anio))} (aproximadas)`);
 });
 $('formato').addEventListener('change', () => {
   const [w, h] = $<HTMLSelectElement>('formato').value.split('x').map(Number);

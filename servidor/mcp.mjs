@@ -2,6 +2,7 @@
 // Conector MCP de Electric Eye: le da a Claude (app de escritorio o Claude Code) las
 // herramientas para dirigir el editor. Habla con la pestaña abierta a través del puente
 // local (puente.mjs). Si el puente no está en marcha, lo arranca aquí mismo.
+import {zonaEpoca} from './zona-epoca.mjs';
 import {request as httpRequest} from 'node:http';
 import {asignarBandos} from './bandos-leyenda.mjs';
 import {aplicarEstiloPedido} from './estilo-pedido.mjs';
@@ -1155,6 +1156,8 @@ const ZONAS_SEGURAS_MARGENES = {estandar: {arriba: 220, abajo: 380, derecha: 140
 const zonaSeguraDeId = (id) => ZONAS_SEGURAS_MARGENES[id] ?? ZONAS_SEGURAS_MARGENES.estandar;
 /** Punto del nombre de un país (paises-etiquetas), para el reencuadre. */
 const puntoPais = (iso) => LUGARES.find((l) => l.tipo === 'pais' && l.iso === iso)?.centro ?? null;
+// Regla 12 con las zonas de una época (servidor/zona-epoca.mjs).
+puntoPais.zona = zonaEpoca;
 
 servidor.registerTool('cambiar_formato', {
   title: 'Cambiar formato', description: 'Pasa la pieza a otro formato: 16:9 (horizontal, YouTube), 4K (3840×2160), 9:16 (Reel/TikTok/Shorts, 1080×1920), 9:16-4K (Reel 4K, 2160×3840), 4:5, 1:1 o 4:3. Reencuadra cada plano con su foco: los pins, zonas, textos, rutas y nombres de país resaltados que se veían en el formato de antes quedan dentro de la zona útil del nuevo (en vertical, la zona segura de la app), con centro y zoom recalculados; los planos sin piezas, ∓0,8 de zoom entre 16:9 y 9:16, la mitad del cambio de ancho en los demás pares y nada entre 1080p y 4K (misma proporción); al cambiar de orientación en el atlas, inclinación +4° en vertical (entre 60 y 65°) y −4° al volver. También fija fps (hasta 60; 4K/60 es ≈ 8 veces más lento que 1080p/30: usa estimar_render) y la zona segura vertical (estandar, meta-reels, universal; ninguna cifra es oficial verificada, ver src/formatos.ts). Después revisa con vista_previa: títulos y fichas deben quedar dentro de la zona segura.',
@@ -1824,8 +1827,8 @@ servidor.registerTool('epoca', {
     fecha: z.boolean().optional().describe('rótulo con el año, arriba a la izquierda (por defecto sí)'),
     leyenda: z.boolean().optional().describe('leyenda de bandos abajo a la izquierda (por defecto sí si hay bandos)'),
     archivo: z.number().min(0).max(1).optional().describe('etalonaje de archivo: sepia suave y grano mínimo (0,4–0,6 para 1914–1945)'),
-    estilo_antiguo: z.boolean().optional().describe('antes de 1900 el mapa pasa al estilo grabado (papel antiguo) si no lo ' +
-      'era; false para conservar el estilo actual'),
+    estilo_antiguo: z.boolean().optional().describe('true: pasar al estilo grabado (papel antiguo). Por defecto la época ' +
+      'no cambia el estilo (el atlas habitual u otro elegido sirve para cualquier año)'),
   },
 }, async (a) => {
   const p = await proyectoActual();
@@ -1835,10 +1838,10 @@ servidor.registerTool('epoca', {
   if (anio !== a.anio) avisos.push(`No hay fronteras de ${textoAnio(a.anio)}: se usan las de ${textoAnio(anio)} (las más cercanas).`);
   const fundido = a.fundido ?? 1.5;
   const nuevos = [];
-  // Estilo de mapa antiguo por defecto para una época anterior a 1900 (el mismo criterio que el selector «Época» del editor).
+  // La época no impone estilo (petición del 20-10, como el selector «Época» del editor): grabado solo si se pide.
   let estiloNuevo = false;
-  if (a.anio < 1900 && a.estilo_antiguo !== false && p.estilo !== 'grabado') {
-    avisos.push(`Estilo ${p.estilo} → grabado (mapa antiguo; estilo_antiguo: false para conservarlo).`);
+  if (a.estilo_antiguo === true && p.estilo !== 'grabado') {
+    avisos.push(`Estilo ${p.estilo} → grabado (mapa antiguo, pedido con estilo_antiguo).`);
     p.estilo = 'grabado';
     estiloNuevo = true;
   }

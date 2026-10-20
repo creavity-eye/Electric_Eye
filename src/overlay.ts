@@ -1105,7 +1105,8 @@ const pintarFuenteReel = (ctx: CanvasRenderingContext2D, w: number, fuente: stri
   const x = REJILLA.caja.x0 * s;
   // Arriba a la izquierda, justo encima de la cabecera (y 290) y dentro de la zona segura oficial (TikTok deja 240
   // arriba; Meta, el 14 % = 269): pequeño y fuera del recorrido de lectura (decisión del usuario, 19-10).
-  const y = (REJILLA.cabecera.y0 - 4) * s - tam * 1.25;
+  // 14 px por encima de la cabecera: a 4 px, la placa del año (y 296) parecía montada sobre la línea (épocas, 20-10).
+  const y = (REJILLA.fuente.y1 + 2) * s - tam * 1.25;
   ctx.textBaseline = 'top';
   ctx.shadowColor = 'rgba(0,0,0,0.55)';
   ctx.shadowBlur = 3 * s;

@@ -34,7 +34,7 @@
    "v": "escenarios/urss-vs-eeuu.9x16.json"
   },
   "momento": 9,
-  "fuentes": "Natural Earth · OTAN: nato.int · Afganistán: avance esquemático · Fronteras: historical-basemaps (GPL-3.0) · OTAN 1949 (12) + Grecia y Turquía 1952 + RFA 1955: nato.int · Pacto de Varsovia: 14-5-1955: Office of the Historian (history.state.gov) · Muro de Berlín: 13-8-1961 a 9-11-1989: Stiftung Berliner Mauer · Cayo Hueso–Cuba ≈ 150 km (90 millas): medido sobre Natural Earth (154 km) · Disolución de la URSS: 26-12-1991: Declaración 142-N del Sóviet de las Repúblicas",
+  "fuentes": "Natural Earth · OTAN: nato.int · Afganistán: avance esquemático · Fronteras aproximadas: historical-basemaps (GPL-3.0) · OTAN 1949 (12) + Grecia y Turquía 1952 + RFA 1955: nato.int · Pacto de Varsovia: 14-5-1955: Office of the Historian (history.state.gov) · Muro de Berlín: 13-8-1961 a 9-11-1989: Stiftung Berliner Mauer · Cayo Hueso–Cuba ≈ 150 km (90 millas): medido sobre Natural Earth (154 km) · Disolución de la URSS: 26-12-1991: Declaración 142-N del Sóviet de las Repúblicas",
   "avisos": "«Sin guerra abierta entre ellas»: hubo choques encubiertos (pilotos soviéticos en Corea); la locución habla de guerra abierta. · Fronteras de 1956 de historical-basemaps (escala mundial): bordes aproximados. · China no se colorea: aliada de la URSS en los cincuenta y enfrentada a ella desde la ruptura de los sesenta. · La flecha de 1979 (Termez → Kabul) es esquemática."
  },
  {
@@ -110,7 +110,7 @@
    "v": "escenarios/guerra-fria-1945.9x16.json"
   },
   "momento": 14.5,
-  "fuentes": "Natural Earth · Encuentro en el Elba: esquema · Fronteras: historical-basemaps (GPL-3.0) · Encuentro en Torgau: 25-4-1945: U.S. Army Center of Military History · Yalta: 4–11 feb. 1945; Potsdam: 17 jul.–2 ago. 1945: Office of the Historian (history.state.gov) · Discurso del telón de acero: Fulton, 5-3-1946: International Churchill Society",
+  "fuentes": "Natural Earth · Encuentro en el Elba: esquema · Fronteras aproximadas: historical-basemaps (GPL-3.0) · Encuentro en Torgau: 25-4-1945: U.S. Army Center of Military History · Yalta: 4–11 feb. 1945; Potsdam: 17 jul.–2 ago. 1945: Office of the Historian (history.state.gov) · Discurso del telón de acero: Fulton, 5-3-1946: International Churchill Society",
   "avisos": "Fronteras de 1938 y 1945 de historical-basemaps (escala mundial): bordes aproximados. Austria también tuvo cuatro zonas de ocupación (los datos no las separan). · Esfera soviética en 1945: Checoslovaquia no fue comunista hasta 1948; Hungría, Rumanía y Bulgaria, con ocupación o control soviético. Se cuenta como «esfera», no como regímenes. · Líneas Oder-Neisse y Curzon: trazos de realce aproximados sobre las fronteras de 1945. · Fichas de Churchill, Roosevelt y Stalin: de emblema (sin retrato). Para retratos, fotos de Yalta del U.S. Army Signal Corps (dominio público) con el conector (ficha_lider)."
  },
  {
@@ -129,7 +129,7 @@
    "v": "escenarios/primera-guerra-mundial.9x16.json"
   },
   "momento": 9,
-  "fuentes": "Natural Earth · Frente de 1914: trazado aproximado · Fronteras: historical-basemaps (GPL-3.0) · Atentado de Sarajevo: 28-6-1914: Imperial War Museums · Imperio otomano en guerra: nov. 1914; Italia: 23-5-1915; Bulgaria: oct. 1915: Imperial War Museums · EE. UU. declara la guerra: 6-4-1917: National Archives (EE. UU.) · Armisticio: 11-11-1918: Imperial War Museums · Verdún: 21-2 a 18-12-1916: Mémorial de Verdun",
+  "fuentes": "Natural Earth · Frente de 1914: trazado aproximado · Fronteras aproximadas: historical-basemaps (GPL-3.0) · Atentado de Sarajevo: 28-6-1914: Imperial War Museums · Imperio otomano en guerra: nov. 1914; Italia: 23-5-1915; Bulgaria: oct. 1915: Imperial War Museums · EE. UU. declara la guerra: 6-4-1917: National Archives (EE. UU.) · Armisticio: 11-11-1918: Imperial War Museums · Verdún: 21-2 a 18-12-1916: Mémorial de Verdun",
   "avisos": "Fronteras de 1914 de historical-basemaps (escala mundial): bordes aproximados. · Longitud del frente occidental «unos 700 km» (tesis): cifra habitual (≈ 440 millas); confirmar fuente si se locuta. · Trazado del frente de finales de 1914: 12 puntos aproximados. · EE. UU. entró como «potencia asociada», no como miembro de la Entente; la leyenda lo simplifica. · Fichas alemanas sin bandera (la actual sería anacrónica)."
  },
  {
@@ -148,7 +148,7 @@
    "v": "escenarios/segunda-guerra-mundial.9x16.json"
   },
   "momento": 18,
-  "fuentes": "Natural Earth · Avances: esquema · Fronteras: historical-basemaps (GPL-3.0) · Invasión de Polonia 1-9-1939; URSS 17-9-1939: Imperial War Museums · Barbarroja 22-6-1941: Imperial War Museums · Operación Urano 19-11-1942: Imperial War Museums · Día D 6-6-1944 (Utah, Omaha, Gold, Juno, Sword): The National WWII Museum · Rendición de Alemania: 8-5-1945: Imperial War Museums",
+  "fuentes": "Natural Earth · Avances: esquema · Fronteras aproximadas: historical-basemaps (GPL-3.0) · Invasión de Polonia 1-9-1939; URSS 17-9-1939: Imperial War Museums · Barbarroja 22-6-1941: Imperial War Museums · Operación Urano 19-11-1942: Imperial War Museums · Día D 6-6-1944 (Utah, Omaha, Gold, Juno, Sword): The National WWII Museum · Rendición de Alemania: 8-5-1945: Imperial War Museums",
   "avisos": "Fronteras de 1938: Bohemia y Moravia fueron protectorado alemán desde marzo de 1939 y Eslovaquia, estado cliente; Albania, ocupada por Italia en abril de 1939. Se pintan como territorio del Eje. · Reparto de Polonia: la línea germano-soviética del 28-9-1939 (Pisa, Narew, Bug y San) está trazada a mano: aproximada, ±10–15 km. · Francia ocupada: barrido recto hasta 46,9° N; la línea de demarcación real bajaba por la costa atlántica hasta España. · Bálticos: independientes en 1939, anexionados por la URSS en 1940; aquí van con la URSS desde 1941. · Color de la URSS: rosa (esfera) en 1939–41, pacto Mólotov-Ribbentrop; carmesí (aliada) desde 1941. · Rumanía, Hungría y Bulgaria: se unen al Pacto Tripartito entre noviembre de 1940 y marzo de 1941; Finlandia, cobeligerante, no se colorea."
  },
  {
@@ -167,7 +167,7 @@
    "v": "escenarios/vietnam-1956.9x16.json"
   },
   "momento": 16.5,
-  "fuentes": "Natural Earth · Línea de demarcación: trazado aprox. (±3 km) · Fronteras: historical-basemaps (GPL-3.0) · Dien Bien Phu cae el 7-5-1954: Office of the Historian (history.state.gov) · Acuerdos de Ginebra: 21-7-1954 (elecciones en julio de 1956, Declaración final, punto 7): Office of the Historian · Proclamación de la República de Vietnam: 26-10-1955: Office of the Historian",
+  "fuentes": "Natural Earth · Línea de demarcación: trazado aprox. (±3 km) · Fronteras aproximadas: historical-basemaps (GPL-3.0) · Dien Bien Phu cae el 7-5-1954: Office of the Historian (history.state.gov) · Acuerdos de Ginebra: 21-7-1954 (elecciones en julio de 1956, Declaración final, punto 7): Office of the Historian · Proclamación de la República de Vietnam: 26-10-1955: Office of the Historian",
   "avisos": "Número de desplazados al sur (1954–55): las cifras van de unos 800 000 a cerca de 1 000 000 según la fuente → la pieza no da cifra. · La línea de demarcación seguía el río Ben Hai y luego una recta hasta Laos (≈ 17° N): trazado aproximado (±3 km). · Fronteras de 1945 y 1956 de historical-basemaps; Vietnam del Norte y del Sur, construidos aparte (Natural Earth cortado en la línea). · La ruta de apoyo chino (Nanning → Hanói) es esquemática."
  },
  {
@@ -186,7 +186,7 @@
    "v": "escenarios/ucrania-1945.9x16.json"
   },
   "momento": 5,
-  "fuentes": "Natural Earth · Frontera polaco-soviética: trazado aprox. · Fronteras: historical-basemaps (GPL-3.0) · Ucrania y Bielorrusia, miembros fundadores de la ONU (Carta en vigor 24-10-1945): un.org · Member States · Crimea pasa a la RSS de Ucrania: 19-2-1954: Decreto del Presídium del Sóviet Supremo · Yalta: 4–11 feb. 1945: history.state.gov",
+  "fuentes": "Natural Earth · Frontera polaco-soviética: trazado aprox. · Fronteras aproximadas: historical-basemaps (GPL-3.0) · Ucrania y Bielorrusia, miembros fundadores de la ONU (Carta en vigor 24-10-1945): un.org · Member States · Crimea pasa a la RSS de Ucrania: 19-2-1954: Decreto del Presídium del Sóviet Supremo · Yalta: 4–11 feb. 1945: history.state.gov",
   "avisos": "Fronteras de 1938 de historical-basemaps y RSS de Ucrania de 1945 (Natural Earth sin Crimea): no recogen el canje de 1951 con Polonia ni la isla de las Serpientes (1948). · Transcarpatia: tratado soviético-checoslovaco del 29-6-1945. · Frontera polaco-soviética: acuerdo del 16-8-1945; se ve como el borde entre Polonia y la RSS de Ucrania (fronteras de 1945 de historical-basemaps). · Víctimas de la guerra en Ucrania: estimaciones muy dispares → la pieza no da cifra."
  },
  {

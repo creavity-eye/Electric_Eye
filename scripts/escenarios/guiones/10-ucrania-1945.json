@@ -21,7 +21,7 @@
   "formato": "1920x1080",
   "duracion": 43,
   "inclinacion": 58,
-  "fuente": "Natural Earth · Frontera polaco-soviética: trazado aprox. · Fronteras: historical-basemaps (GPL-3.0)",
+  "fuente": "Natural Earth · Frontera polaco-soviética: trazado aprox. · Fronteras aproximadas: historical-basemaps (GPL-3.0)",
   "planos": [
    {
     "n": 1,
@@ -245,7 +245,7 @@
   "formato": "1080x1920",
   "duracion": 43,
   "inclinacion": 55,
-  "fuente": "Natural Earth · Fronteras: historical-basemaps (GPL-3.0)",
+  "fuente": "Natural Earth · Fronteras aproximadas: historical-basemaps (GPL-3.0)",
   "planos": [
    {
     "n": 1,

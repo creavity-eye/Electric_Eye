@@ -16,6 +16,7 @@ import {ESCENARIOS} from './escenarios.mjs';
 import {asignarBandos} from '../../servidor/bandos-leyenda.mjs';
 import {reencuadrar} from '../../servidor/reencuadre.mjs';
 import {adaptarCamaraReel, avisosReel} from '../../servidor/planos-cine.mjs';
+import {conZonaEpoca} from '../../servidor/zona-epoca.mjs';
 import {duracionPropuesta, revisarPlanosTexto, textoDeLectura} from '../../servidor/lectura.mjs';
 import {normalizar, recortarVidas} from '../../servidor/vida-guion.mjs';
 import {ajustarLectura, sinFallosNuevos} from '../../servidor/legibilidad.mjs';
@@ -35,6 +36,8 @@ for (const f of leer('public', 'data', 'paises-50m.geojson').features) {
 }
 const NOMBRES = new Map(leer('public', 'data', 'paises-etiquetas.geojson').features.map((f) => [f.properties.iso, f.properties.nombre]));
 const PUNTO_PAIS = new Map(leer('public', 'data', 'paises-etiquetas.geojson').features.map((f) => [f.properties.iso, f.geometry.coordinates]));
+// Punto del país de hoy y, para la regla 12, la forma de las zonas de época (servidor/zona-epoca.mjs).
+const lugar = conZonaEpoca((iso) => PUNTO_PAIS.get(iso));
 const CATALOGO = leer('public', 'data', 'tematicas', 'catalogo.json');
 const HISTORICO = leer('public', 'data', 'historico', 'indice.json');
 const ANIOS = HISTORICO.anios;
@@ -439,7 +442,7 @@ for (const esc of ESCENARIOS) {
     // cabe en la zona útil del vertical se reencuadran (servidor/reencuadre.mjs, el mismo motor que cambiar_formato);
     // los que ya caben se quedan como están (con su rumbo y zoom de vertical). Encargo del 18-10.
     if (vertical && proyectos['16x9']) {
-      const r = reencuadrar(proyectos['16x9'], ancho, alto, {base: camara, soloSiHaceFalta: true, lugarPais: (iso) => PUNTO_PAIS.get(iso)});
+      const r = reencuadrar(proyectos['16x9'], ancho, alto, {base: camara, soloSiHaceFalta: true, lugarPais: lugar});
       const cambiados = r.planos.filter((x) => x.dz || x.movido);
       if (cambiados.length) {
         p.camara = r.camara;
@@ -450,7 +453,7 @@ for (const esc of ESCENARIOS) {
       // Reglas de cámara del reel (docs/REELS-ESPECIFICACION.md §7; servidor/planos-cine.mjs, el mismo motor que
       // cambiar_formato y planos_de_camara): planos de 2,5–4 s, un movimiento por plano con ease-in-out, velocidades
       // máximas, inclinación ≤ 55° y el sujeto de cada plano (lo que estrena) centrado en x 540, y 760.
-      const a = adaptarCamaraReel(proyectos['16x9'], p.camara, {ancho, alto, lugarPais: (iso) => PUNTO_PAIS.get(iso), duracion,
+      const a = adaptarCamaraReel(proyectos['16x9'], p.camara, {ancho, alto, lugarPais: lugar, duracion,
         elementos: p.elementos, estilo: p.estilo, opciones: p.opciones});
       p.camara = a.camara.map((k, i) => ({...k, id: `k${i}`}));
       m.notas.push(...a.notas);
@@ -459,7 +462,7 @@ for (const esc of ESCENARIOS) {
       const v2 = recortarVidas(p);
       if (v2.cambios.length) {
         p.elementos = v2.elementos;
-        const a2 = adaptarCamaraReel(proyectos['16x9'], p.camara, {ancho, alto, lugarPais: (iso) => PUNTO_PAIS.get(iso), duracion,
+        const a2 = adaptarCamaraReel(proyectos['16x9'], p.camara, {ancho, alto, lugarPais: lugar, duracion,
           elementos: p.elementos, estilo: p.estilo, opciones: p.opciones});
         p.camara = a2.camara.map((k, i) => ({...k, id: `k${i}`}));
       }
@@ -497,7 +500,7 @@ for (const esc of ESCENARIOS) {
           e.hasta = +(sig - f).toFixed(2);
         }
       }
-      const reel = avisosReel(p, {lugarPais: (iso) => PUNTO_PAIS.get(iso)});
+      const reel = avisosReel(p, {lugarPais: lugar});
       avisosCam.splice(0, avisosCam.length, ...avisosCamara(p.camara, {...ctx, exentos: m.exentos}), ...reel);
     }
     avisos.push(...avisosCam.map((a) => `Cámara: ${a}`));

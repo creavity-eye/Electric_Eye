@@ -740,12 +740,13 @@ export const ESCENARIOS = [
       {tipo: 'pais', pais: 'Laos', epoca: 1956, color: 'neutro', bando: 'Laos', desde: 12.4},
       {tipo: 'pais', pais: 'Camboya', epoca: 1956, color: 'neutral', bando: 'Camboya', desde: 12.4},
       // Rótulos de los dos Vietnam (los automáticos van ocultos: opciones.ocultarRotulos) al estrenarse la partición y en el
-      // cierre: 4,4 s, el máximo de un rótulo (docs/REELS-CINE.md §6); después los nombra la leyenda.
+      // cierre: 4,4 s, el máximo de un rótulo (docs/REELS-CINE.md §6); después los nombra la leyenda. En 9:16 el cierre
+      // acaba en el corte de 34 s: el plano siguiente centra la zona (regla 12, con China) y los dejaba bajo la leyenda.
       ...[13.0, 31.4].flatMap((d) => [
         {tipo: 'texto', en: [104.9, 21.85], texto: 'Vietnam\ndel Norte', mayusculas: true, espaciado: 0.18, tamano: 20, color: '#3B3226', desde: d, hasta: +(d + 4.4).toFixed(1),
-          v: {tamano: 13, texto: 'Vietnam\ndel Norte', en: [106.0, 20.45]}},
+          v: {tamano: 13, texto: 'Vietnam\ndel Norte', en: [106.0, 20.45], ...(d > 30 ? {hasta: 33.8} : {})}},
         {tipo: 'texto', en: [108.4, 14.7], texto: 'Vietnam\ndel Sur', mayusculas: true, espaciado: 0.18, tamano: 20, color: '#3B3226', desde: d + 0.4, hasta: +(d + 4.8).toFixed(1),
-          v: {tamano: 13, texto: 'Vietnam\ndel Sur', en: [107.8, 15.84]}},
+          v: {tamano: 13, texto: 'Vietnam\ndel Sur', en: [107.8, 15.84], ...(d > 30 ? {hasta: 33.8} : {})}},
       ]),
       {tipo: 'ruta', nombre: 'Línea de demarcación', puntos: LINEA_17, color: 'bloque', discontinua: false, flecha: false, forma: 'recta', grosor: 5, trazo: 1.4, desde: 14.2},
       {tipo: 'texto', en: [108.9, 17.35], texto: 'Paralelo 17 · provisional', tamano: 18, cursiva: true, desde: 14.8, hasta: 19.2, v: {tamano: 12, texto: 'Paralelo 17', en: [107.8, 17.35]}},  // en 108,2° E rozaba el borde derecho
