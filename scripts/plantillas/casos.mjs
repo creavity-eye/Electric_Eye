@@ -55,11 +55,13 @@ export const CASOS = [
         'órbita sobre la formación; aviones desde Puerto Rico y cierre alejando.');
       await llamar('nuevo_proyecto', {nombre: 'El asedio', duracion: 15});
       await llamar('planos_de_camara', {planos: [
-        {tipo: 'zoom_in', desde: 0, duracion: 3.5, centro: [-67, 14], zoom: 4.6},
-        {tipo: 'plano_general', desde: 3.5, duracion: 3, centro: [-66.5, 14.5], zoom: 5.0},
-        {tipo: 'detalle', desde: 6.5, duracion: 3, centro: [-66.6, 14.7], zoom: 6.6},
-        {tipo: 'orbita', desde: 9.5, duracion: 2.5, centro: [-66.6, 14.7], zoom: 6.8, rumbo: 20, velocidad: 0.8},
-        {tipo: 'zoom_out', desde: 12, duracion: 3, centro: [-66.5, 14.0], zoom: 5.4},
+        {tipo: 'zoom_in', desde: 0, duracion: 4, centro: [-67, 14], zoom: 4.6},
+        {tipo: 'plano_general', desde: 4, duracion: 3, centro: [-66.5, 14.5], zoom: 5.0},
+        // Planos de la medida y de la flota de 3–3,5 s: su medida («≈ 480 km» hasta la costa) se lee en él (antes el ajuste de lectura la
+        // llevaba al último plano, donde parecía el largo de la ruta de los aviones).
+        {tipo: 'detalle', desde: 7, duracion: 3.5, centro: [-66.6, 14.2], zoom: 6.0},
+        {tipo: 'orbita', desde: 10.5, duracion: 2, centro: [-66.6, 14.7], zoom: 6.8, rumbo: 20, velocidad: 0.8},
+        {tipo: 'zoom_out', desde: 12.5, duracion: 2.5, centro: [-66.5, 14.0], zoom: 5.4},
       ]});
       const {j: km} = await llamar('medir', {puntos: [[-66.1, 18.4], [-66.9, 10.5]]});
       const {j: km2} = await llamar('medir', {puntos: [[-66.6, 14.9], [-66.6, 10.6]]});
@@ -67,16 +69,21 @@ export const CASOS = [
         {tipo: 'pais', pais: 'Venezuela', color: 'adversario', bando: 'Venezuela', desde: 0},
         {tipo: 'pais', pais: 'Estados Unidos', color: 'aliado', bando: 'EE. UU.', desde: 0},
         {tipo: 'leyenda', desde: 0.4},
-        {tipo: 'titulo', texto: 'El asedio', subtitulo: 'EE. UU. frente a Venezuela', desde: 0.2, hasta: 3.5, lectura: 'titulo'},
-        {tipo: 'texto', en: [-66.4, 16.6], texto: km.texto, desde: 3.55, hasta: 6.5},
-        {tipo: 'modelo', modelo: 'portaaviones', pais: 'Estados Unidos', bando: 'EE. UU.', en: [-66.6, 14.9], rumbo: 190, desde: 6.5, hasta: 15},
-        {tipo: 'modelo', modelo: 'destructor', pais: 'Estados Unidos', bando: 'EE. UU.', en: [-66.9, 15.15], rumbo: 190, desde: 6.6, hasta: 15},
-        {tipo: 'modelo', modelo: 'destructor', pais: 'Estados Unidos', bando: 'EE. UU.', en: [-66.3, 15.15], rumbo: 190, desde: 6.7, hasta: 15},
-        {tipo: 'texto', en: [-66.6, 14.45], texto: km2.texto, desde: 6.55, hasta: 9.5},
-        {tipo: 'texto', en: [-66.6, 14.45], texto: 'Formación en cuña', desde: 9.6, hasta: 12},
+        {tipo: 'titulo', texto: 'El asedio', subtitulo: 'EE. UU. frente a Venezuela', desde: 0.2, hasta: 4, lectura: 'titulo'},
+        // Cada medida con la línea que mide (sin flecha: no es un trayecto).
+        {tipo: 'ruta', puntos: [[-66.1, 18.4], [-66.9, 10.5]], color: 'neutro', discontinua: true, flecha: false, trazo: 2,
+          nombre: 'Puerto Rico–costa', desde: 4.05, hasta: 7},
+        {tipo: 'texto', en: [-65.6, 15.6], texto: km.texto, desde: 4.1, hasta: 7},
+        {tipo: 'modelo', modelo: 'portaaviones', pais: 'Estados Unidos', bando: 'EE. UU.', en: [-66.6, 14.9], rumbo: 190, desde: 7, hasta: 15},
+        {tipo: 'modelo', modelo: 'destructor', pais: 'Estados Unidos', bando: 'EE. UU.', en: [-66.9, 15.15], rumbo: 190, desde: 7.1, hasta: 15},
+        {tipo: 'modelo', modelo: 'destructor', pais: 'Estados Unidos', bando: 'EE. UU.', en: [-66.3, 15.15], rumbo: 190, desde: 7.2, hasta: 15},
+        {tipo: 'ruta', puntos: [[-66.6, 14.75], [-66.6, 10.6]], color: 'neutro', discontinua: true, flecha: false, trazo: 2,
+          nombre: 'Flota–costa', desde: 7.05, hasta: 10.5},
+        {tipo: 'texto', en: [-66.1, 12.7], texto: km2.texto, desde: 7.1, hasta: 10.5},
+        {tipo: 'texto', en: [-66.6, 14.45], texto: 'Formación en cuña', desde: 10.6, hasta: 12.5},
         {tipo: 'ruta', puntos: [[-66.1, 18.4], [-66.5, 14.5], [-66.9, 10.8]], movil: 'avion', paisMovil: 'Estados Unidos', color: 'aliado',
-          bando: 'EE. UU.', trazo: 5, desde: 12, hasta: 15, nombre: 'Aviones desde Puerto Rico'},
-        {tipo: 'titulo', texto: 'Venezuela, a tiro', desde: 12.1, hasta: 15, lectura: 'cta'},
+          bando: 'EE. UU.', trazo: 5, desde: 12.5, hasta: 15, nombre: 'Aviones desde Puerto Rico'},
+        {tipo: 'titulo', texto: 'Venezuela, a tiro', desde: 12.6, hasta: 15, lectura: 'cta'},
       ]});
     },
   },
@@ -189,12 +196,12 @@ export const CASOS = [
   {
     id: 'explicador', pedido: 'Explicador de 30 s: por qué importa el estrecho de Ormuz',
     // EIA (World Oil Transit Chokepoints, 2024): 20,9 millones de barriles diarios en 2023, ≈ 20 % del consumo mundial
-    // de líquidos del petróleo. Anchura mínima medida con la herramienta medir (≈ 39 km entre Larak y Musandam).
+    // de líquidos del petróleo; 21 millas (≈ 34 km) en su paso más estrecho (la misma cifra que el reel de Irán).
     async montar({llamar}) {
       await plan(llamar, 'Explicador de 30 s: Ormuz. Una idea (el cuello de botella del petróleo), un mapa (el Golfo) y una ' +
         'cifra (≈ 20 % del petróleo mundial, EIA).');
       await llamar('nuevo_proyecto', {nombre: 'Ormuz en 30 s', duracion: 30});
-      const {j: km} = await llamar('medir', {puntos: [[56.35, 26.85], [56.45, 26.45]]});
+      const km = {texto: '≈ 34 km'}; // EIA, paso más estrecho (antes «≈ 50 km» medido entre puntos mal elegidos)
       await llamar('anadir_elementos', {elementos: [
         {tipo: 'pais', pais: 'Irán', color: 'adversario', bando: 'Irán', desde: 0},
         {tipo: 'pais', pais: 'Omán', color: 'aliado', bando: 'Omán', desde: 7},
@@ -207,7 +214,7 @@ export const CASOS = [
         contexto: {lugar: 'Golfo Pérsico', zoom: 5.2, rotulos: [{texto: 'Ras Tanura', en: [50.16, 26.64]}],
           locucion: 'Todo el petróleo del Golfo sale por aquí, entre Irán y Omán.', trata: ['petroleros']},
         desarrollo: [
-          {lugar: 'Estrecho de Ormuz', zoom: 7.2, rotulos: [{texto: `${km.texto} de anchura`, en: [56.9, 26.65]}],
+          {lugar: 'Estrecho de Ormuz', zoom: 7.2, rotulos: [{texto: `${km.texto} (EIA)`, en: [56.9, 26.65]}],
             locucion: 'En su punto más estrecho, Irán y Omán casi se tocan.', trata: ['Irán', 'Omán']},
           {centro: [56.45, 26.6], zoom: 6.8, rotulos: [{texto: 'Petroleros', en: [57.3, 25.4]}], trata: ['petroleros']},
           {lugar: 'Estrecho de Ormuz', zoom: 6.4, cartela: {texto: '≈ 20 % del petróleo mundial', fuente: 'EIA, 2024'},

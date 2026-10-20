@@ -2574,14 +2574,22 @@ export const revisarProyecto = (p, ajustesHitos = null) => {
     const tramosP = tramosDePlanos(p);
     const planoEn = (t) => tramosP.findIndex((x) => t >= x.desde - 1e-6 && t < x.hasta);
     const MEDIDA = /\d[\d.,]*\s*(km|kil[oó]metros|millas|mn|m|metros)\b/i;
-    const piezasP = els.filter((x) => ['pin', 'zona', 'columna', 'modelo'].includes(x.tipo) && Array.isArray(x.en));
+    // También una línea de medida (ruta sin flecha, «Puerto Rico–costa»): su punto más cercano al rótulo.
+    const piezasP = els.filter((x) => ['pin', 'zona', 'columna', 'modelo'].includes(x.tipo) && Array.isArray(x.en)).map((x) => ({x, pts: [x.en]}))
+      .concat(els.filter((x) => x.tipo === 'ruta' && x.flecha === false && (x.puntos ?? []).length >= 2).map((x) => ({x,
+        pts: x.puntos.slice(1).flatMap((b, i) => Array.from({length: 21}, (_, k) => [x.puntos[i][0] + ((b[0] - x.puntos[i][0]) * k) / 20,
+          x.puntos[i][1] + ((b[1] - x.puntos[i][1]) * k) / 20]))})));
     // Solo la medida suelta («≈ 480 km», «≈ 40 km de anchura»): si el rótulo nombra un lugar («Yonaguni · ≈ 110 km»), mide eso.
     const suelta = (t) => MEDIDA.test(t) && !/\p{Lu}/u.test(t.replace(MEDIDA, ''));
     for (const e of els.filter((x) => x.tipo === 'texto' && Array.isArray(x.en) && suelta(String(x.texto ?? '')))) {
-      const cerca = piezasP.map((x) => ({x, d: distKm(e.en, x.en)})).filter((c) => c.d <= 150).sort((a, b) => a.d - b.d)[0];
+      const cerca = piezasP.map(({x, pts}) => ({x, d: Math.min(...pts.map((q) => distKm(e.en, q)))})).filter((c) => c.d <= 150).sort((a, b) => a.d - b.d)[0];
       if (!cerca) continue;
       const pr = planoEn(((e.desde ?? 0) + (e.hasta ?? p.duracion ?? 60)) / 2), pm = planoEn(cerca.x.desde ?? 0);
       if (pr < 0 || pm < 0 || pr <= pm) continue;
+      // En el plano siguiente vale si lo medido sigue a la vista (la línea de Taiwán–Pingtan que cruza el corte).
+      const d0 = e.desde ?? 0, d1 = e.hasta ?? p.duracion ?? 60;
+      const vive = Math.min(d1, cerca.x.hasta ?? p.duracion ?? 60) - Math.max(d0, cerca.x.desde ?? 0) >= 0.5 * (d1 - d0);
+      if (pr === pm + 1 && vive) continue;
       fallos.push(`La medida «${e.texto}» sale en el plano ${pr + 1}, pero lo que mide («${cerca.x.nombre ?? cerca.x.texto ?? cerca.x.tipo}», ` +
         `a ${Math.round(cerca.d)} km) entra en el plano ${pm + 1}: ponla en ese plano (alárgalo si hace falta para leerla).`);
     }
