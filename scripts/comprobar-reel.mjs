@@ -92,6 +92,17 @@ try {
       console.log(`${donde}: ${cajas.length} textos (${mapa} de mapa)`);
     }
   }
+  // Un rótulo no desaparece a mitad de su lectura porque la órbita lo acerque a una ficha (docs/APRENDIZAJES.md, regla 3):
+  // «Bohdana» de frente-ucrania 9:16 se descartaba a 15,6 s (entra a 14,3 y dura hasta 16,3), por una fracción de píxel.
+  {
+    const p = JSON.parse(readFileSync('public/escenarios/frente-ucrania.9x16.json', 'utf8'));
+    const ts = [14.8, 15.2, 15.6, 15.8, 16, 16.2];
+    const r = await pag.evaluate(async ([p, ts]) => (await window.eeFotos(p, 304, ts, false))
+      .map((x) => ({t: x.t, hay: (x.cajas ?? []).some((c) => c.tipo === 'rotulo' && /BOHDANA/i.test(c.texto))})), [p, ts]);
+    const faltan = r.filter((x) => !x.hay).map((x) => x.t);
+    if (faltan.length) fallos.push(`frente-ucrania 9:16: el rótulo «Bohdana» desaparece en ${faltan.join(', ')} s, dentro de su vida`);
+    console.log(`Bohdana continuo 14,8–16,2 s: ${faltan.length ? 'NO (' + faltan.join(', ') + ')' : 'sí'}`);
+  }
   await nav.close();
   console.log(fallos.length ? `\n${fallos.length} fallos:\n  ${fallos.join('\n  ')}` : '\nreel sin textos cortados, solapados, cortos de lectura ni leyenda fuera de su zona');
   fin(fallos.length ? 1 : 0);

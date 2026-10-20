@@ -1918,6 +1918,8 @@ export const cuerpoMinimoRotulo = (W: number, H: number) => (esFormatoMovil(W, H
 export const descartesReel: {texto: string; ancla: [number, number]; w: number; h: number; zona: Caja; uR: number; obstaculos: Caja[]}[] = [];
 (globalThis as unknown as {eeDescartesReel?: () => unknown}).eeDescartesReel = () => structuredClone(descartesReel);
 
+/** Sitio de cada rótulo del reel en el último fotograma (desvío desde su punto, px CSS), para no saltar ni perderlo. */
+const sitioPrevio = new Map<string, {dx: number; dy: number; t: number}>();
 const encajarRotulos = (map: MapLibre, p: Proyecto, t: number, textos: GeoJSON.Feature[], pins: GeoJSON.Feature[], guias: GeoJSON.Feature[]) => {
   const cont = map.getContainer();
   const [W, H] = [cont.clientWidth, cont.clientHeight];
@@ -2048,8 +2050,9 @@ const encajarRotulos = (map: MapLibre, p: Proyecto, t: number, textos: GeoJSON.F
     // El punto de un pin al que este texto rotula (el generador parte un pin con nombre en punto + texto debajo, a ~14 px)
     // no le estorba: con el margen del reel, «Kinmen» chocaba con su propio punto y se descartaba.
     const propios = new Set(obstaculosPin.filter((o) => Math.hypot((o[0] + o[2]) / 2 - ancla.x, (o[1] + o[3]) / 2 - ancla.y) < 20 * (H / 540)));
-    const ocupado = (c: Caja) => enBotones(c) || puestos.some((o) => choca(c, cajaDe(o.x, o.y, o.w, o.h))) ||
-      obstaculos.some((o) => !propios.has(o) && choca(c, o));
+    const ocupado = (c: Caja, m?: number) => enBotones(c) || puestos.some((o) => choca(c, cajaDe(o.x, o.y, o.w, o.h), m)) ||
+      obstaculos.some((o) => !propios.has(o) && choca(c, o, m));
+    const previo = reel ? sitioPrevio.get(String(q.texto)) : undefined;
     if (ocupado(cajaDe(x, y, w, h))) {
       const cands: [number, number][] = [];
       const sepR = reel ? 25 * uR : 4;
@@ -2067,9 +2070,17 @@ const encajarRotulos = (map: MapLibre, p: Proyecto, t: number, textos: GeoJSON.F
       if (reel) for (let dx = -120; dx <= 120; dx += 20) for (let dy = -120; dy <= 120; dy += 20) {
         if (dx * dx + dy * dy <= 120 * 120 && (dx || dy)) cands.push([x + dx * uR, y + dy * uR]);
       }
+      // Reel: primero, el sitio que tenía en el fotograma anterior (mismo desvío desde su punto). Sin esta memoria, un
+      // rótulo que la órbita acerca a una ficha se descartaba a mitad de su lectura («Bohdana» de frente-ucrania 9:16 se
+      // iba a 1,1 s de sus 2 s, 20-10): mientras su sitio anterior siga libre, se queda ahí (docs/APRENDIZAJES.md, regla 3).
+      if (previo && Math.abs(t - previo.t) <= 0.6) {
+        const [mx, my] = meter(ancla.x + previo.dx, ancla.y + previo.dy, w, h);
+        // Con medio margen: un rótulo ya leído no se quita porque la órbita lo acerque una fracción de píxel a una ficha.
+        if (!ocupado(cajaDe(mx, my, w, h), 12 * uR)) [x, y] = [mx, my];
+      }
       let mejor: [number, number] | null = null;
       let dMejor = Infinity;
-      for (const [cx, cy] of cands) {
+      if (ocupado(cajaDe(x, y, w, h))) for (const [cx, cy] of cands) {
         const [mx, my] = meter(cx, cy, w, h);
         if (ocupado(cajaDe(mx, my, w, h))) continue;
         const d = Math.hypot(mx - ancla.x, my - ancla.y);
@@ -2080,7 +2091,8 @@ const encajarRotulos = (map: MapLibre, p: Proyecto, t: number, textos: GeoJSON.F
       if (mejor) [x, y] = mejor;
     }
     // Reel: si sigue pisando algo (o la banda de botones), fuera: nunca dos textos solapados.
-    if (reel && ocupado(cajaDe(x, y, w, h))) {
+    const enSuSitio = previo && Math.abs(t - previo.t) <= 0.6 && Math.hypot(x - ancla.x - previo.dx, y - ancla.y - previo.dy) < 1;
+    if (reel && ocupado(cajaDe(x, y, w, h), enSuSitio ? 12 * uR : undefined)) {
       // Para las herramientas de revisión (scripts/revisar-reel-camara.mjs): qué rótulo se ha descartado y qué lo impedía.
       descartesReel.push({texto: String(q.texto), ancla: [ancla.x, ancla.y], w, h, zona, uR,
         obstaculos: [...puestos.map((r) => cajaDe(r.x, r.y, r.w, r.h)), ...obstaculos.filter((o) => !propios.has(o))]});
@@ -2089,6 +2101,7 @@ const encajarRotulos = (map: MapLibre, p: Proyecto, t: number, textos: GeoJSON.F
     }
     puestos.push({f, ancla, w, h, x, y});
     nTextos++;
+    if (reel) sitioPrevio.set(String(q.texto), {dx: x - ancla.x, dy: y - ancla.y, t});
     if (reel) anotarTexto({tipo: 'rotulo', texto: q.texto, caja: cajaDe(x, y, w, h), px: tam / uR,
       desvio: +(Math.hypot(x - ancla.x, y - ancla.y) / uR).toFixed(1)}, W, rotulosFotograma);
     // Movido: el punto pasa a donde va el rótulo y, si se ha separado de su sitio, una línea guía hasta el borde de la caja.
