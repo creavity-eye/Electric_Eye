@@ -50,7 +50,7 @@ Orden = prioridad. `qa-catalogo` siempre la última.
 | `qa-catalogo-2` | Repetir la prueba final del catálogo + README con lo nuevo | ✅ | | c4f746f (547 piezas ok, 0 pendientes; escenarios 16:9 y 9:16, plantillas, Brasil, rutas, bases verificados; leyenda sin duplicados) |
 
 | `noche-plantillas` | Plantillas al 100 %: naval/elecciones/explicador, reel 90 s ≥ 9, cifras verificadas, prueba de punta a punta | 🔄 | | |
-| `noche-estilos` | 5 estilos probados en el editor, leyenda vs Cali, grabado, pesos, «Estilo:» en el chat | 🔄 | | |
+| `noche-estilos` | 5 estilos probados en el editor, leyenda vs Cali, grabado, pesos, «Estilo:» en el chat | ✅ | | SUBIDO 6e2d0436 (selector 50/50, leyenda nunca pisa rótulos, aguada en grabado, coberturas 43→36 MB, «Estilo:» en el chat) |
 | `noche-editor` | Repaso del editor: barra, rutas, leyenda viva, vista previa, reintento, Bohdana, rendimiento | 🔄 | | |
 
 Plan de la jornada (por tandas, según los límites de uso): docs/noche/plan-jornada.md
