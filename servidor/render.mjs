@@ -206,6 +206,8 @@ const limiteSinProgreso = (t) => {
 const AGOTADOS_SEGUIDOS = 3;
 /** Reintentos automáticos de un render que falla (red, navegador colgado) antes de darlo por fallido. */
 const REINTENTOS = 2;
+/** Pausa antes de cada reintento (× número de reintento). EE_RENDER_PAUSA_REINTENTO_MS solo para pruebas. */
+const PAUSA_REINTENTO_MS = Number(process.env.EE_RENDER_PAUSA_REINTENTO_MS) || 15000;
 
 /** Directorios con navegadores de Playwright (Linux): la ruta exacta cambia con cada versión. */
 const chromiumsDePlaywright = () => {
@@ -427,6 +429,8 @@ const motorSimulado = async (t, ctl) => {
   ctl.progreso(0, 1, 'Cargando mapa');
   // "[colgar]" en el nombre simula una página colgada (para probar el vigilante).
   if (String(t.proyecto?.nombre).includes('[colgar]')) await new Promise(() => undefined);
+  // "[fallar-teselas]" simula un corte de red al cargar las teselas en el primer intento (para probar el reintento).
+  if (String(t.proyecto?.nombre).includes('[fallar-teselas]') && !(t.reintentos > 0)) throw new Error('No se pudieron cargar las teselas (corte de red simulado)');
   t.cancelar = async () => void (t.cancelSuave = true);
   t.medida = {ancho: t.proyecto.ancho, alto: t.proyecto.alto, fps: t.proyecto.fps, vistas: vistasPorFotograma(t.proyecto)};
   const total = Math.max(1, Math.round(t.proyecto.duracion * t.proyecto.fps));
@@ -529,7 +533,9 @@ const ejecutar = async (t) => {
       ...(process.env.EE_RENDER_FPS || process.env.EE_RENDER_ANCHO
         ? {nota: `Render de prueba en este ordenador: ${t.proyecto.ancho}×${t.proyecto.alto} a ${t.proyecto.fps} fps (el proyecto pide más).`} : {})});
     t.fin = Date.now();
-    t.aviso = await avisoDelPuente();
+    // Si salió en un reintento, se dice (la galería y la pastilla lo enseñan) junto al aviso del puente, si lo hay.
+    t.aviso = [t.reintentos ? `Hecho en el reintento ${t.reintentos} de ${REINTENTOS} (falló antes por un corte)` : null,
+      await avisoDelPuente()].filter(Boolean).join(' · ') || null;
     guardarRendimiento(t);
     console.log(`  Vídeo listo en ${Math.round((Date.now() - t.inicio) / 1000)} s (estimado: ${t.estimado?.texto ?? '?'}): ${r.ruta}`);
     if (t.aviso) console.log(`  ⚠ ${t.aviso}`);
@@ -545,8 +551,9 @@ const ejecutar = async (t) => {
         proyecto: t.proyecto, inicio: undefined, fin: undefined, ultimoFotograma: undefined, inicioFotogramas: undefined,
         agotadoAhora: false, cancelar: undefined};
       t.fase = 'reintentando';
-      console.log(`  Reintento ${t.reintentos}/${REINTENTOS} en ${15 * t.reintentos} s`);
-      setTimeout(() => { reemplazar(t, otro); cola.unshift(otro); siguiente(); }, 15000 * t.reintentos);
+      const pausa = PAUSA_REINTENTO_MS * t.reintentos;
+      console.log(`  Reintento ${t.reintentos}/${REINTENTOS} en ${Math.round(pausa / 1000)} s`);
+      setTimeout(() => { reemplazar(t, otro); cola.unshift(otro); siguiente(); }, pausa);
     }
   } finally {
     // Pase lo que pase, la cola se libera y sigue con el siguiente.

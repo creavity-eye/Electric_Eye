@@ -17,6 +17,8 @@ const pasos = [
   // Vida por guion y lectura real (docs/APRENDIZAJES.md, reglas 1 y 3): aviso «elemento persistente sin motivo», su
   // corrección automática y el tiempo legible con cortes y cuadro (caso T-90M).
   ['Vida por guion y lectura real', 'node', ['scripts/prueba-vida-guion.mjs']],
+  // Servidor a prueba de fallos: cola, cancelar, vigilante y reintento tras un corte de red en las teselas (render simulado).
+  ['Servidor y reintento de render', 'node', ['scripts/prueba-servidor.mjs']],
   ['Sintaxis del chat', 'node', ['--check', 'servidor/chat.mjs']],
   // Plantillas de pedido (public/plantillas-chat.json): cada una completa, con su versión 16:9 y 9:16 y su hoja.
   ['Plantillas de pedido', 'node', ['scripts/plantillas/comprobar-plantillas.mjs']],

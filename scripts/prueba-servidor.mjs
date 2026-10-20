@@ -54,7 +54,7 @@ const registro = [];
 const servidor = spawn(process.execPath, [join(RAIZ, 'servidor', 'iniciar.mjs')], {
   cwd: RAIZ, stdio: ['ignore', 'pipe', 'pipe'],
   env: {...process.env, EE_PUERTO: String(PUENTE), EE_PUERTO_WEB: String(WEB), EE_SALIDAS: SALIDAS_ROTAS, EE_SALIDAS_LOCAL: LOCAL,
-    EE_SIN_NAVEGADOR: '1', EE_RENDER_SIMULADO: '120', EE_RENDER_SIMULADO_PREPARAR: '700', EE_RENDER_SIN_PROGRESO_S: '3'},
+    EE_SIN_NAVEGADOR: '1', EE_RENDER_SIMULADO: '120', EE_RENDER_SIMULADO_PREPARAR: '700', EE_RENDER_SIN_PROGRESO_S: '3', EE_RENDER_PAUSA_REINTENTO_MS: '400'},
 });
 servidor.stdout.on('data', (t) => registro.push(String(t)));
 servidor.stderr.on('data', (t) => registro.push(String(t)));
@@ -248,11 +248,26 @@ try {
   await caso('vigilante: un render colgado se corta y la cola se libera', async () => {
     const [a, b] = (await (await pedir(WEB, '/api/render/lote', {metodo: 'POST', origen: ORIGEN, cuerpo: {proyectos: [
       {proyecto: proyecto('Colgado [colgar]', 640, 360)}, {proyecto: proyecto('Después del colgado', 640, 360)}]}})).json()).trabajos;
-    const fa = await terminado(a.id, 15000);
+    // Se reintenta dos veces (mismo id) y, si sigue colgado, queda en error.
+    const fa = await terminado(a.id, 40000);
     assert.equal(fa.fase, 'error');
     assert.match(fa.error, /no avanzó/);
     assert.equal((await terminado(b.id)).fase, 'listo');
     assert.ok(vivo());
+  });
+
+  await caso('reintento: un corte de red en las teselas se reintenta solo (fase «reintentando», mismo id) y termina listo', async () => {
+    const [a] = (await (await pedir(WEB, '/api/render/lote', {metodo: 'POST', origen: ORIGEN, cuerpo: {proyectos: [
+      {proyecto: proyecto('Teselas [fallar-teselas]', 640, 360)}]}})).json()).trabajos;
+    const fases = new Set();
+    const fin = await hasta(async () => {
+      const t = await estado(a.id);
+      fases.add(t.fase);
+      return ['listo', 'error', 'cancelado'].includes(t.fase) ? t : null;
+    }, 30000, 100);
+    assert.ok(fases.has('reintentando'), `fases vistas: ${[...fases].join(', ')}`);
+    assert.equal(fin.fase, 'listo');
+    assert.match(fin.aviso ?? '', /reintento 1 de 2/);
   });
 
   await caso('el servidor sigue vivo al final', async () => {
