@@ -1,7 +1,7 @@
 {
  "version": 1,
- "id": "20261020011314-fp4m",
- "creado": "2026-10-20T01:13:14.561Z",
+ "id": "20261020044303-ez71",
+ "creado": "2026-10-20T04:43:03.003Z",
  "nombre": "Tokio de noche",
  "ancho": 1920,
  "alto": 1080,
@@ -35,7 +35,7 @@
  "esquema": 2,
  "camara": [
   {
-   "id": "be0efe29",
+   "id": "1ae7f3e2",
    "t": 0,
    "centro": [
     139.7454,
@@ -48,7 +48,7 @@
    "vuelo": false
   },
   {
-   "id": "b89203b3",
+   "id": "4829b715",
    "t": 8,
    "centro": [
     139.7454,
@@ -63,7 +63,7 @@
  ],
  "elementos": [
   {
-   "id": "b89c515e",
+   "id": "82d6f338",
    "desde": 0.2,
    "hasta": 3.9,
    "oculto": false,
@@ -75,7 +75,7 @@
    "fundido": 0.4
   },
   {
-   "id": "ef792419",
+   "id": "2f082925",
    "desde": 4.05,
    "hasta": 8,
    "oculto": false,

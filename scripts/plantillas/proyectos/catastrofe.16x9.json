@@ -1,7 +1,7 @@
 {
  "version": 1,
- "id": "20261019233313-9mse",
- "creado": "2026-10-19T23:33:13.526Z",
+ "id": "20261020052658-nodk",
+ "creado": "2026-10-20T05:26:58.448Z",
  "nombre": "El terremoto",
  "ancho": 1920,
  "alto": 1080,
@@ -31,7 +31,7 @@
  "esquema": 2,
  "camara": [
   {
-   "id": "05bc1c29",
+   "id": "8130f938",
    "t": 0,
    "centro": [
     37.014,
@@ -45,7 +45,7 @@
    "plano": "zoom_in"
   },
   {
-   "id": "f9d58a79",
+   "id": "68075a8c",
    "t": 3.49,
    "centro": [
     37.014,
@@ -58,7 +58,7 @@
    "vuelo": false
   },
   {
-   "id": "2ee47d81",
+   "id": "266eae71",
    "t": 3.5,
    "centro": [
     36.5,
@@ -73,7 +73,7 @@
    "corte": true
   },
   {
-   "id": "7f1098c2",
+   "id": "527101c9",
    "t": 7.49,
    "centro": [
     36.5,
@@ -86,7 +86,7 @@
    "vuelo": false
   },
   {
-   "id": "714b77c7",
+   "id": "8fff1dda",
    "t": 7.5,
    "centro": [
     37.014,
@@ -101,7 +101,7 @@
    "corte": true
   },
   {
-   "id": "810251cb",
+   "id": "ba1d4941",
    "t": 11.49,
    "centro": [
     37.014,
@@ -114,7 +114,7 @@
    "vuelo": false
   },
   {
-   "id": "47dfdeab",
+   "id": "c6b4c8b9",
    "t": 11.5,
    "centro": [
     36.71671,
@@ -129,7 +129,7 @@
    "corte": true
   },
   {
-   "id": "4779dd65",
+   "id": "8e2e95e6",
    "t": 15.49,
    "centro": [
     37.67289,
@@ -142,7 +142,7 @@
    "vuelo": false
   },
   {
-   "id": "b231b00d",
+   "id": "aa549edf",
    "t": 15.5,
    "centro": [
     37.2,
@@ -157,7 +157,7 @@
    "corte": true
   },
   {
-   "id": "0e59ab88",
+   "id": "3dc453c0",
    "t": 19.49,
    "centro": [
     37.2,
@@ -170,7 +170,7 @@
    "vuelo": false
   },
   {
-   "id": "c83e5b37",
+   "id": "4cbce30d",
    "t": 19.5,
    "centro": [
     37,
@@ -185,7 +185,7 @@
    "corte": true
   },
   {
-   "id": "b4735ebe",
+   "id": "99977506",
    "t": 23.49,
    "centro": [
     37,
@@ -198,7 +198,7 @@
    "vuelo": false
   },
   {
-   "id": "234f451f",
+   "id": "4bf08e95",
    "t": 23.5,
    "centro": [
     36.8,
@@ -213,7 +213,7 @@
    "corte": true
   },
   {
-   "id": "990ab243",
+   "id": "d7ba930c",
    "t": 26.99,
    "centro": [
     36.8,
@@ -226,7 +226,7 @@
    "vuelo": false
   },
   {
-   "id": "b6b0a4a8",
+   "id": "ac25aac9",
    "t": 27,
    "centro": [
     37.014,
@@ -241,7 +241,7 @@
    "corte": true
   },
   {
-   "id": "705fb0b0",
+   "id": "03b02715",
    "t": 30,
    "centro": [
     37.014,
@@ -256,7 +256,7 @@
  ],
  "elementos": [
   {
-   "id": "5d161118",
+   "id": "834d8416",
    "desde": 19.5,
    "hasta": 23.5,
    "oculto": false,
@@ -271,7 +271,7 @@
    "fundido": 0.6
   },
   {
-   "id": "ce51382a",
+   "id": "e127c291",
    "desde": 3.5,
    "hasta": 7.5,
    "oculto": false,
@@ -286,7 +286,7 @@
    "fundido": 0.6
   },
   {
-   "id": "c7770fb0",
+   "id": "a8750a6a",
    "desde": 3.8,
    "hasta": null,
    "oculto": false,
@@ -295,7 +295,7 @@
    "fundido": 0.5
   },
   {
-   "id": "9a6826f5",
+   "id": "58507d83",
    "desde": 7.5,
    "hasta": 11.5,
    "oculto": false,
@@ -312,7 +312,7 @@
    "fundido": 0.5
   },
   {
-   "id": "9ffe5223",
+   "id": "11546a71",
    "desde": 15.5,
    "hasta": 27,
    "oculto": false,
@@ -329,7 +329,7 @@
    "fundido": 0.5
   },
   {
-   "id": "f34e2964",
+   "id": "58ceabe2",
    "desde": 11.5,
    "hasta": 19.5,
    "oculto": false,
@@ -347,7 +347,7 @@
    "bando": "Turquía"
   },
   {
-   "id": "9ae125f7",
+   "id": "91068692",
    "desde": 0.2,
    "hasta": 5.1,
    "oculto": false,
@@ -361,7 +361,7 @@
    "cruza": true
   },
   {
-   "id": "2acee862",
+   "id": "e44e2a2f",
    "desde": 3.55,
    "hasta": 5.55,
    "oculto": false,
@@ -380,7 +380,7 @@
    "fundido": 0.4
   },
   {
-   "id": "b83137bc",
+   "id": "d4207040",
    "desde": 3.55,
    "hasta": 5.55,
    "oculto": false,
@@ -399,7 +399,7 @@
    "fundido": 0.4
   },
   {
-   "id": "f0b0a256",
+   "id": "27d6e13d",
    "desde": 0.4,
    "hasta": 3.5,
    "oculto": false,
@@ -416,7 +416,7 @@
    "fundido": 0.3
   },
   {
-   "id": "26f7734d",
+   "id": "ece977ba",
    "desde": 7.8,
    "hasta": 11.4,
    "oculto": false,
@@ -433,7 +433,7 @@
    "fundido": 0.2
   },
   {
-   "id": "d88de76e",
+   "id": "19ac2648",
    "desde": 11.8,
    "hasta": 16.6,
    "oculto": false,
@@ -451,7 +451,7 @@
    "cruza": true
   },
   {
-   "id": "33ca6a9f",
+   "id": "cfe74de6",
    "desde": 15.8,
    "hasta": 19.4,
    "oculto": false,
@@ -470,7 +470,7 @@
    "fundido": 0.4
   },
   {
-   "id": "0fd4a1f7",
+   "id": "9fbb10b4",
    "desde": 19.8,
    "hasta": 24.6,
    "oculto": false,
@@ -488,7 +488,7 @@
    "cruza": true
   },
   {
-   "id": "d366e68e",
+   "id": "fc1f1e78",
    "desde": 23.55,
    "hasta": 30,
    "oculto": false,
@@ -526,7 +526,7 @@
    "estilo": "linea"
   },
   {
-   "id": "5f04b22c",
+   "id": "bb79ba5f",
    "desde": 27.05,
    "hasta": 30,
    "oculto": false,
@@ -543,16 +543,16 @@
    "fundido": 0.3
   },
   {
-   "id": "5b0cff2a",
-   "desde": 19.55,
-   "hasta": 22.85,
+   "id": "e00a6364",
+   "desde": 27.05,
+   "hasta": 29.95,
    "oculto": false,
    "tipo": "titulo",
    "nombre": "Título",
    "texto": "Dos sismos en nueve horas",
    "subtitulo": "",
    "posicion": "arriba",
-   "fundido": 0.4,
+   "fundido": 0.2,
    "lectura": "cta"
   }
  ]

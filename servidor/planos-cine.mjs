@@ -375,9 +375,11 @@ export const regionDePlano = (p, pl, t0, t1, lugarPais = null) => {
  * Aviso de encuadre de la región (null si cumple): su centro en y 760 ± 180 y, si es una franja estrecha (< 200 px de
  * alto), que no acabe por encima de y 900 (la mitad de abajo sería relleno: mar o tierra que no cuenta nada).
  */
-export const avisoRegion = (r) => {
+export const avisoRegion = (r, conSujeto = false) => {
   if (!r || r.alto > 0.6 * 1920) return null;
-  if (Math.abs(r.y - REEL.centroY) > 180) return `la zona de interés (${r.n} países resaltados) va centrada en y ${Math.round(r.y)}; va en y 760 ± 180`;
+  // Con un sujeto propio (lo que estrena el plano, ya centrado en y 760 por la regla #14) la región es contexto: solo se
+  // exige que no sea una franja estrecha con relleno debajo.
+  if (!conSujeto && Math.abs(r.y - REEL.centroY) > 180) return `la zona de interés (${r.n} países resaltados) va centrada en y ${Math.round(r.y)}; va en y 760 ± 180`;
   if (r.abajo < 900 && r.alto < 200) {
     return `la zona de interés (${r.n} países resaltados) es una franja estrecha (y ${Math.round(r.y - r.alto / 2)}–${Math.round(r.abajo)}) y la mitad de abajo del cuadro es relleno`;
   }
@@ -396,7 +398,8 @@ export const acercarRegiones = (pv, lugarPais) => {
   planosDe(pv.camara).forEach((pl, i, todos) => {
     if (pl.some((k) => k.seguir) || esGlobo(pv, pl)) return;
     const fin = i + 1 < todos.length ? todos[i + 1][0].t : Math.max(pl[pl.length - 1].t, dur);
-    if (!avisoRegion(regionDePlano(pv, pl, pl[0].t, fin, lugarPais))) return;
+    const conSujeto = sujetoDePlano(pv, pl[0].t, fin, lugarPais).length > 0;
+    if (!avisoRegion(regionDePlano(pv, pl, pl[0].t, fin, lugarPais), conSujeto)) return;
     const original = pl.map((q) => q.zoom);
     const centros = pl.map((q) => q.centro);
     const fueraAntes = fueraDeZona(pv).filter((x) => x.plano === i).length;
@@ -414,7 +417,7 @@ export const acercarRegiones = (pv, lugarPais) => {
         const nuevo = centrar(vm, pts, [cx - 1e-9, dyo - 1e-9, cx + 1e-9, dyo + 1e-9], dyo);
         const [mx0, my0] = aMerc(vm.centro), [mx1, my1] = aMerc(nuevo);
         pl.forEach((q, j) => { const [x, y] = aMerc(centros[j]); q.centro = deMerc([x + mx1 - mx0, y + my1 - my0]).map(r5); });
-        if (!avisoRegion(regionDePlano(pv, pl, pl[0].t, fin, lugarPais)) && fueraDeZona(pv).filter((x) => x.plano === i).length <= fueraAntes) {
+        if (!avisoRegion(regionDePlano(pv, pl, pl[0].t, fin, lugarPais), conSujeto) && fueraDeZona(pv).filter((x) => x.plano === i).length <= fueraAntes) {
           acercados++;
           return;
         }
@@ -423,7 +426,7 @@ export const acercarRegiones = (pv, lugarPais) => {
     }
     for (let dz = 0.1; dz <= 1.6 + 1e-9; dz += 0.1) {
       pl.forEach((q, j) => { q.zoom = r3(original[j] + dz); });
-      if (avisoRegion(regionDePlano(pv, pl, pl[0].t, fin, lugarPais))) continue;
+      if (avisoRegion(regionDePlano(pv, pl, pl[0].t, fin, lugarPais), conSujeto)) continue;
       const pts = sujetoDePlano(pv, pl[0].t, fin, lugarPais);
       const c = centroDelSujeto(pv, pl, pl[0].t, fin, pts);
       if (c && (Math.abs(c.y - REEL.centroY) > REEL.toleranciaY || Math.abs(c.x - REEL.centroX) > REEL.toleranciaX)) continue;
@@ -481,7 +484,7 @@ export const avisosReel = (p, {lugarPais = null} = {}) => {
       if (alta) avisos.push(`${tramo}: inclinación ${alta.inclinacion}°; en el reel, como mucho ${REEL.inclinacionMax}° para no deformar los rótulos (§7.9).`);
     }
     const pts = esGlobo(p, pl) ? [] : sujetoDePlano(p, t0, t1, lugarPais);
-    const reg = esGlobo(p, pl) ? null : avisoRegion(regionDePlano(p, pl, t0, t1, lugarPais));
+    const reg = esGlobo(p, pl) ? null : avisoRegion(regionDePlano(p, pl, t0, t1, lugarPais), pts.length > 0);
     if (reg) avisos.push(`${tramo}: encuadre desplazado: ${reg}. Acércate a la zona (más zoom) o centra la cámara en ella; cambiar_formato lo hace solo.`);
     const c = centroDelSujeto(p, pl, t0, t1, pts);
     if (c && (Math.abs(c.y - REEL.centroY) > REEL.toleranciaY || Math.abs(c.x - REEL.centroX) > REEL.toleranciaX)) {

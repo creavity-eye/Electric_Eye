@@ -23,5 +23,5 @@ export const adaptarCamaraReel: <K extends Toma>(fuente: ProyectoMin, camara: K[
   estilo?: string | null; opciones?: Record<string, unknown> | null}) => {camara: K[]; notas: string[]};
 export const regionDePlano: (p: ProyectoMin, pl: Toma[], t0: number, t1: number, lugarPais?: ((iso: string) => LonLat | null | undefined) | null) =>
   {n: number; y: number; alto: number; abajo: number} | null;
-export const avisoRegion: (r: {n: number; y: number; alto: number; abajo: number} | null) => string | null;
+export const avisoRegion: (r: {n: number; y: number; alto: number; abajo: number} | null, conSujeto?: boolean) => string | null;
 export const acercarRegiones: (pv: ProyectoMin, lugarPais: ((iso: string) => LonLat | null | undefined) | null) => number;

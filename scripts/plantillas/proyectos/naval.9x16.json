@@ -1,12 +1,12 @@
 {
  "version": 1,
- "id": "20261020034309-f0f6",
- "creado": "2026-10-20T03:43:09.611Z",
+ "id": "20261020054346-qs6a",
+ "creado": "2026-10-20T05:43:46.919Z",
  "nombre": "El asedio",
  "ancho": 1080,
  "alto": 1920,
  "fps": 30,
- "duracion": 15,
+ "duracion": 16,
  "estilo": "atlas",
  "opciones": {
   "relieve": true,
@@ -31,7 +31,7 @@
  "esquema": 2,
  "camara": [
   {
-   "id": "0d01c917",
+   "id": "69789845",
    "t": 0,
    "centro": [
     -64.59894,
@@ -45,7 +45,7 @@
    "plano": "zoom_in"
   },
   {
-   "id": "d6c88569",
+   "id": "101cf396",
    "t": 3.99,
    "centro": [
     -64.59894,
@@ -58,7 +58,7 @@
    "vuelo": false
   },
   {
-   "id": "7d870b00",
+   "id": "45d2630c",
    "t": 4,
    "centro": [
     -66.5424,
@@ -73,7 +73,7 @@
    "corte": true
   },
   {
-   "id": "66e07e4e",
+   "id": "715086bc",
    "t": 6.99,
    "centro": [
     -66.5424,
@@ -86,7 +86,7 @@
    "vuelo": false
   },
   {
-   "id": "f0298dfb",
+   "id": "48bbe916",
    "t": 7,
    "centro": [
     -66.47682,
@@ -101,7 +101,7 @@
    "corte": true
   },
   {
-   "id": "b26536c1",
+   "id": "f84b46f1",
    "t": 10.49,
    "centro": [
     -66.47682,
@@ -119,37 +119,37 @@
     -66.59999,
     14.44997
    ],
-   "zoom": 6.43,
+   "zoom": 6.438,
    "rumbo": 20,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
    "plano": "orbita",
    "corte": true,
-   "id": "691cac1d"
+   "id": "922427fc"
   },
   {
-   "t": 12.49,
+   "t": 12.99,
    "centro": [
     -66.59999,
     14.44997
    ],
-   "zoom": 6.43,
-   "rumbo": 23.98,
+   "zoom": 6.438,
+   "rumbo": 24.98,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
-   "id": "c0cf20fa"
+   "id": "bb48a90b"
   },
   {
-   "id": "4c97a1f9",
-   "t": 12.5,
+   "id": "04d163d8",
+   "t": 13,
    "centro": [
-    -66.53977,
-    14.25444
+    -66.53882,
+    14.26355
    ],
    "zoom": 4.55,
-   "rumbo": -3.4,
+   "rumbo": -3,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -157,14 +157,14 @@
    "corte": true
   },
   {
-   "id": "f2dd8622",
-   "t": 15,
+   "id": "888fa110",
+   "t": 16,
    "centro": [
-    -66.53977,
-    14.25444
+    -66.53882,
+    14.26355
    ],
-   "zoom": 4.175,
-   "rumbo": -3.4,
+   "zoom": 4.1,
+   "rumbo": -3,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false
@@ -172,7 +172,7 @@
  ],
  "elementos": [
   {
-   "id": "e77ef3de",
+   "id": "79422e3a",
    "desde": 0,
    "hasta": null,
    "oculto": false,
@@ -187,7 +187,7 @@
    "fundido": 0.6
   },
   {
-   "id": "93edb0da",
+   "id": "0a835120",
    "desde": 0,
    "hasta": 4,
    "oculto": false,
@@ -202,7 +202,7 @@
    "fundido": 0.6
   },
   {
-   "id": "439e638f",
+   "id": "07fb3e8a",
    "desde": 0.4,
    "hasta": null,
    "oculto": false,
@@ -211,7 +211,7 @@
    "fundido": 0.5
   },
   {
-   "id": "c52f616c",
+   "id": "d2a5a37f",
    "desde": 0.2,
    "hasta": 5.1,
    "oculto": false,
@@ -225,7 +225,7 @@
    "cruza": true
   },
   {
-   "id": "c90fb61b",
+   "id": "6aff9fef",
    "desde": 4.05,
    "hasta": 7,
    "oculto": false,
@@ -251,7 +251,7 @@
    "estilo": "linea"
   },
   {
-   "id": "3af6c348",
+   "id": "10b0c167",
    "desde": 4.05,
    "hasta": 6.45,
    "oculto": false,
@@ -270,9 +270,9 @@
    "fundido": 0.2
   },
   {
-   "id": "c7dfb30c",
+   "id": "4daf81fc",
    "desde": 7,
-   "hasta": 15,
+   "hasta": 16,
    "oculto": false,
    "bando": "EE. UU.",
    "tipo": "pin",
@@ -293,9 +293,9 @@
    "rumbo": 190
   },
   {
-   "id": "7478edb9",
+   "id": "18e84503",
    "desde": 7.1,
-   "hasta": 15,
+   "hasta": 16,
    "oculto": false,
    "bando": "EE. UU.",
    "tipo": "pin",
@@ -316,9 +316,9 @@
    "rumbo": 190
   },
   {
-   "id": "fbbf7cfc",
+   "id": "3e0ab5ef",
    "desde": 7.2,
-   "hasta": 15,
+   "hasta": 16,
    "oculto": false,
    "bando": "EE. UU.",
    "tipo": "pin",
@@ -339,7 +339,7 @@
    "rumbo": 190
   },
   {
-   "id": "211c27d0",
+   "id": "44b6a3af",
    "desde": 7.05,
    "hasta": 10.5,
    "oculto": false,
@@ -365,7 +365,7 @@
    "estilo": "linea"
   },
   {
-   "id": "9e4dd452",
+   "id": "c55941f0",
    "desde": 7.1,
    "hasta": 10.5,
    "oculto": false,
@@ -384,9 +384,9 @@
    "fundido": 0.4
   },
   {
-   "id": "b68588ca",
+   "id": "4f640188",
    "desde": 10.55,
-   "hasta": 13.55,
+   "hasta": 14.05,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Texto",
@@ -403,9 +403,9 @@
    "fundido": 0.4
   },
   {
-   "id": "dd9bba4e",
-   "desde": 12.5,
-   "hasta": 15,
+   "id": "16825da4",
+   "desde": 13,
+   "hasta": 16,
    "oculto": false,
    "bando": "EE. UU.",
    "tipo": "ruta",
@@ -436,16 +436,16 @@
    "tamanoMovil": 1
   },
   {
-   "id": "92bb1c7d",
-   "desde": 12.6,
-   "hasta": 15,
+   "id": "144e8b8d",
+   "desde": 13.1,
+   "hasta": 16,
    "oculto": false,
    "tipo": "titulo",
    "nombre": "Título",
    "texto": "Venezuela, a tiro",
    "subtitulo": "",
    "posicion": "arriba",
-   "fundido": 0.4,
+   "fundido": 0.2,
    "lectura": "cta"
   }
  ]

@@ -49,7 +49,7 @@ export const CASOS = [
     },
   },
   {
-    id: 'naval', pedido: 'Despliegue naval de EE. UU. en el Caribe',
+    id: 'naval', pedido: 'Despliegue naval de EE. UU. en el Caribe', hoja: [1.5, 5.5, 8.8, 11.8, 13.8, 15.5],
     async montar({llamar}) {
       await plan(llamar, 'El asedio (16 s): gancho sobre el Caribe; distancia de Puerto Rico a la costa; la flota en cuña; ' +
         'órbita sobre la formación; aviones desde Puerto Rico y cierre alejando.');
@@ -353,7 +353,8 @@ export const CASOS = [
     },
   },
   {
-    id: 'elecciones', pedido: 'Elecciones europeas de 2024: quién ganó en cada país',
+    // Mapa electoral: todos los países son el tema de la pieza (protagonistas: no se recortan a los planos que los nombran).
+    id: 'elecciones', protagonistas: ['Alemania', 'España', 'Polonia', 'Francia', 'Hungría', 'Austria', 'Italia', 'Portugal'], pedido: 'Elecciones europeas de 2024: quién ganó en cada país',
     // En 9:16 el encuadre es más abierto y los nombres de país crecen: los dos rótulos del primer plano, lejos del nombre.
     async vertical({llamar, pagina}) {
       const p = await pagina.evaluate(() => window.mm.p);
@@ -374,13 +375,14 @@ export const CASOS = [
         'fuente y el ganador del Parlamento (PPE, 188 escaños).');
       await llamar('nuevo_proyecto', {nombre: 'Europa vota', duracion: 30});
       await llamar('planos_de_camara', {planos: [
-        {tipo: 'zoom_in', desde: 0, duracion: 3.5, centro: [10, 50], zoom: 3.4},
+        {tipo: 'zoom_in', desde: 0, duracion: 3.5, centro: [10, 48], zoom: 3.9},
         {tipo: 'plano_medio', desde: 3.5, duracion: 4, centro: [6, 48.5], zoom: 4.6},
-        {tipo: 'plano_medio', desde: 7.5, duracion: 4, centro: [12, 44], zoom: 4.6},
-        {tipo: 'cenital', desde: 11.5, duracion: 4, centro: [-4, 41], zoom: 4.6},
+        // Italia en planta (cenital): en 9:16 un plano inclinado enseñaba Europa arriba y media pantalla de norte de África.
+        {tipo: 'cenital', desde: 7.5, duracion: 4, centro: [12.5, 42.5], zoom: 5.0},
+        {tipo: 'plano_medio', desde: 11.5, duracion: 4, centro: [-4, 41], zoom: 4.6},
         {tipo: 'detalle', desde: 15.5, duracion: 4, centro: [18, 49.5], zoom: 4.8},
         {tipo: 'zoom_out', desde: 19.5, duracion: 4, centro: [12, 50], zoom: 3.6},
-        {tipo: 'plano_general', desde: 23.5, duracion: 3, centro: [12, 50], zoom: 3.4},
+        {tipo: 'plano_general', desde: 23.5, duracion: 3, centro: [12, 49], zoom: 3.9},
         {tipo: 'plano_general', desde: 26.5, duracion: 3.5, centro: [10, 50], zoom: 3.4},
       ]});
       await llamar('anadir_elementos', {elementos: [
