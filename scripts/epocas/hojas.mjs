@@ -64,7 +64,8 @@ try {
       paises: paises.map((nombre, k) => ({nombre, color: k ? '#5E7F94' : '#B5653A', bando: nombre}))});
   }
   await llamar('anadir_elementos', {elementos: EPOCAS.map(([, centro], i) => (
-    {tipo: 'texto', texto: EPOCAS[i][4], en: [centro[0], centro[1] - 6], desde: i * PLANO + 0.3, hasta: (i + 1) * PLANO}))});
+    {tipo: 'texto', texto: EPOCAS[i][4], en: [centro[0], centro[1] - 6], desde: i * PLANO + 0.6, hasta: i * PLANO + 4.6}))
+    .concat([{tipo: 'titulo', texto: 'Cinco épocas', desde: 0, hasta: 2.8, lectura: 'titulo'}])});
   const tiempos = EPOCAS.map((_, i) => i * PLANO + 3.5);
   mkdirSync(join(RAIZ, '.tmp'), {recursive: true});
   for (const fmt of ['16x9', '9x16']) {

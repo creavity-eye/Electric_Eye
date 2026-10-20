@@ -390,7 +390,7 @@ export const fechaCorta = (f: string) => {
 
 const SLOTS = 2;
 type Estado = {anios: (number | null)[]; ids: Set<string>[]; tocoModerno: boolean; historia: string[][]; ocultas: string[][];
-  filtro: ExpressionSpecification | null; capasCiudad: string[] | null; ciudadesApagadas: Set<string>};
+  filtro: ExpressionSpecification | null; ciudadesApagadas: Set<string>};
 const estados = new WeakMap<MapLibre, Estado>();
 
 const vacio: FC = {type: 'FeatureCollection', features: []};
@@ -517,7 +517,7 @@ export const aplicarEpocas = (map: MapLibre, p: Proyecto, t: number, ayuda: {
     crearCapas(map, p);
     est = {anios: Array(SLOTS).fill(null), ids: Array.from({length: SLOTS}, () => new Set<string>()), tocoModerno: false,
       historia: Array.from({length: SLOTS}, () => []), ocultas: Array.from({length: SLOTS}, () => []), filtro: null,
-      capasCiudad: null, ciudadesApagadas: new Set()};
+      ciudadesApagadas: new Set()};
     estados.set(map, est);
   }
   if (usaEpoca(p) || p.elementos.some((e) => (e.tipo === 'pais' || e.tipo === 'territorio') && /^[A-Z]{3}$/.test(e.iso))) cargarNombresIso();
@@ -620,8 +620,10 @@ export const aplicarEpocas = (map: MapLibre, p: Proyecto, t: number, ayuda: {
   // 500 a. C. son un anacronismo. Se apagan mientras manda esa época y vuelven solo las que se apagaron aquí (si el
   // usuario las había quitado, siguen quitadas).
   const antigua = capas.length > 0 && capas[0].anio < ANIO_SIN_CIUDADES && moderno < 0.5;
-  est.capasCiudad ??= map.getStyle().layers.map((l) => l.id).filter((id) => id.startsWith('ciudades-'));
-  for (const id of est.capasCiudad) {
+  // Se miran en cada pasada (no se guardan): las capas de ciudades llegan después que las de época en algunos estilos y
+  // una lista guardada al principio salía vacía (ciudades de hoy en el 500 a. C. en vertical).
+  const capasCiudad = map.getLayersOrder().filter((id) => id.startsWith('ciudades-'));
+  for (const id of new Set([...capasCiudad, ...est.ciudadesApagadas])) {
     if (!map.getLayer(id)) continue;
     if (antigua && (map.getLayoutProperty(id, 'visibility') ?? 'visible') !== 'none') {
       map.setLayoutProperty(id, 'visibility', 'none');
