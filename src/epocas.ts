@@ -40,6 +40,8 @@ export const anioConDatos = (a: number) => {
 export const textoAnio = (a: number) => (a < 0 ? `${-a} a. C.` : a < 1000 ? `${a} d. C.` : String(a));
 /** Épocas anteriores a 1900: estilo de mapa antiguo por defecto (grabado) al elegirlas en la barra. */
 export const ANIO_ANTIGUO = 1900;
+/** Antes de este año no se pintan las ciudades de hoy (aplicarEpocas). */
+const ANIO_SIN_CIUDADES = 1500;
 
 /** Créditos cortos para la línea de fuente (la atribución completa, en public/ATRIBUCIONES.md). */
 export const CREDITO_EPOCA = 'Fronteras aproximadas: historical-basemaps (GPL-3.0)';
@@ -388,7 +390,7 @@ export const fechaCorta = (f: string) => {
 
 const SLOTS = 2;
 type Estado = {anios: (number | null)[]; ids: Set<string>[]; tocoModerno: boolean; historia: string[][]; ocultas: string[][];
-  filtro: ExpressionSpecification | null};
+  filtro: ExpressionSpecification | null; capasCiudad: string[] | null; ciudadesApagadas: Set<string>};
 const estados = new WeakMap<MapLibre, Estado>();
 
 const vacio: FC = {type: 'FeatureCollection', features: []};
@@ -514,7 +516,8 @@ export const aplicarEpocas = (map: MapLibre, p: Proyecto, t: number, ayuda: {
   if (!est) {
     crearCapas(map, p);
     est = {anios: Array(SLOTS).fill(null), ids: Array.from({length: SLOTS}, () => new Set<string>()), tocoModerno: false,
-      historia: Array.from({length: SLOTS}, () => []), ocultas: Array.from({length: SLOTS}, () => []), filtro: null};
+      historia: Array.from({length: SLOTS}, () => []), ocultas: Array.from({length: SLOTS}, () => []), filtro: null,
+      capasCiudad: null, ciudadesApagadas: new Set()};
     estados.set(map, est);
   }
   if (usaEpoca(p) || p.elementos.some((e) => (e.tipo === 'pais' || e.tipo === 'territorio') && /^[A-Z]{3}$/.test(e.iso))) cargarNombresIso();
@@ -612,6 +615,21 @@ export const aplicarEpocas = (map: MapLibre, p: Proyecto, t: number, ayuda: {
       if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', moderno >= 0.5 ? 'visible' : 'none');
     }
     est.tocoModerno = capas.length > 0;
+  }
+  // Ciudades de hoy (punto y nombre de Natural Earth) en un mapa de antes de 1500: Riad, Ámsterdam o Berlín en el año
+  // 500 a. C. son un anacronismo. Se apagan mientras manda esa época y vuelven solo las que se apagaron aquí (si el
+  // usuario las había quitado, siguen quitadas).
+  const antigua = capas.length > 0 && capas[0].anio < ANIO_SIN_CIUDADES && moderno < 0.5;
+  est.capasCiudad ??= map.getStyle().layers.map((l) => l.id).filter((id) => id.startsWith('ciudades-'));
+  for (const id of est.capasCiudad) {
+    if (!map.getLayer(id)) continue;
+    if (antigua && (map.getLayoutProperty(id, 'visibility') ?? 'visible') !== 'none') {
+      map.setLayoutProperty(id, 'visibility', 'none');
+      est.ciudadesApagadas.add(id);
+    } else if (!antigua && est.ciudadesApagadas.has(id)) {
+      map.setLayoutProperty(id, 'visibility', 'visible');
+      est.ciudadesApagadas.delete(id);
+    }
   }
 
   // Ucrania con Crimea (fronteras reconocidas): su relleno y su filo, en lugar del contorno de Natural Earth.
