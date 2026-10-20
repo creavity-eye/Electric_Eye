@@ -487,7 +487,11 @@ export const pintarOverlay = (ctx: CanvasRenderingContext2D, w: number, h: numbe
         tipo: f.tipo === 'linea' || f.tipo === 'flujo' ? 'linea' : 'caja'});
     }
     const items = avanzarLeyenda(t, cand, cortesDe(p.camara));
-    const caja = pintarLeyendaReel(ctx, w, t, items);
+    // En vertical el gráfico de barras ocupa el mismo hueco que la leyenda (abajo a la izquierda): mientras se ve, la
+    // leyenda se aparta (caso real, 19-10: «Patriotas» y «PPE» sobre las barras de escaños de las elecciones europeas).
+    const graficoEnPantalla = p.elementos.some((e) => !e.oculto && e.tipo === 'grafico' &&
+      visibilidad(t, ...vidaEnPlanos(e, cortesDe(p.camara)), e.fundido) > 0);
+    const caja = graficoEnPantalla ? null : pintarLeyendaReel(ctx, w, t, items);
     // Los rótulos del mapa se apartan de lo que ocupa la leyenda en este fotograma (nada si no hay).
     if (caja) rotulosBajo(w, caja, 'la leyenda', t);
   } else if (leyendas.length) pintarLeyendas(ctx, w, h, u, p, t, leyendas, Boolean(p.marca?.imagen), opts);

@@ -377,9 +377,7 @@ export const CASOS = [
         {tipo: 'pais', pais: 'Austria', color: PFE, bando: 'Patriotas', desde: 0},
         {tipo: 'pais', pais: 'Italia', color: ECR, bando: 'ECR', desde: 0},
         {tipo: 'pais', pais: 'Portugal', color: SD, bando: 'S&D', desde: 0},
-        // La leyenda se aparta mientras está el gráfico de escaños (en 9:16 caerían en el mismo sitio).
-        {tipo: 'leyenda', desde: 0.5, hasta: 19.7},
-        {tipo: 'leyenda', desde: 26.6},
+        {tipo: 'leyenda', desde: 0.5},
         {tipo: 'titulo', texto: 'Europa vota: quién ganó dónde', subtitulo: 'Elecciones europeas, junio de 2024', desde: 0.2, hasta: 3.4, lectura: 'titulo'},
         // Un rótulo a la vez, al lado del nombre del país (no encima) y lejos del siguiente.
         {tipo: 'texto', texto: 'RN 31,4 %', en: [4.6, 44.6], desde: 3.6, hasta: 5.5},
