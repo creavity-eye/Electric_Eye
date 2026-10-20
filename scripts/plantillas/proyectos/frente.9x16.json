@@ -1,7 +1,7 @@
 {
  "version": 1,
- "id": "20261020012032-46h1",
- "creado": "2026-10-20T01:20:32.559Z",
+ "id": "20261020012533-zjhj",
+ "creado": "2026-10-20T01:25:33.245Z",
  "nombre": "El frente",
  "ancho": 1080,
  "alto": 1920,
@@ -31,13 +31,13 @@
  "esquema": 2,
  "camara": [
   {
-   "id": "4df0eedb",
+   "id": "9336bff6",
    "t": 0,
    "centro": [
-    33,
-    48.5
+    32.14124,
+    49.72466
    ],
-   "zoom": 4.2,
+   "zoom": 4.6,
    "rumbo": 0,
    "inclinacion": 55,
    "curva": "suave",
@@ -45,20 +45,20 @@
    "plano": "zoom_in"
   },
   {
-   "id": "4ab2de8d",
+   "id": "cdb7112b",
    "t": 3.49,
    "centro": [
-    33,
-    48.5
+    32.14124,
+    49.72466
    ],
-   "zoom": 4.724,
+   "zoom": 5.124,
    "rumbo": 0,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false
   },
   {
-   "id": "ecce4233",
+   "id": "3d515e75",
    "t": 3.5,
    "centro": [
     36.22755,
@@ -73,7 +73,7 @@
    "corte": true
   },
   {
-   "id": "76642e03",
+   "id": "9bff43ee",
    "t": 6.99,
    "centro": [
     36.22755,
@@ -86,7 +86,7 @@
    "vuelo": false
   },
   {
-   "id": "64d5c621",
+   "id": "0e7a8e25",
    "t": 7,
    "centro": [
     37.8,
@@ -101,7 +101,7 @@
    "corte": true
   },
   {
-   "id": "d6f6299b",
+   "id": "c00a2de8",
    "t": 10.49,
    "centro": [
     37.8,
@@ -114,7 +114,7 @@
    "vuelo": false
   },
   {
-   "id": "7ac3f823",
+   "id": "ed090b54",
    "t": 10.5,
    "centro": [
     36.74658,
@@ -129,7 +129,7 @@
    "corte": true
   },
   {
-   "id": "914f5f68",
+   "id": "5a86f543",
    "t": 13.99,
    "centro": [
     37.85016,
@@ -154,7 +154,7 @@
    "vuelo": false,
    "plano": "orbita",
    "corte": true,
-   "id": "4d1cef4a"
+   "id": "032f5092"
   },
   {
    "t": 16.49,
@@ -167,16 +167,16 @@
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
-   "id": "1ca00ded"
+   "id": "5dbd5fa9"
   },
   {
-   "id": "45e93536",
+   "id": "68e71043",
    "t": 16.5,
    "centro": [
-    34.66797,
-    48.5938
+    37.29976,
+    47.40008
    ],
-   "zoom": 4.3,
+   "zoom": 5,
    "rumbo": 47,
    "inclinacion": 55,
    "curva": "suave",
@@ -185,13 +185,13 @@
    "corte": true
   },
   {
-   "id": "b1a35b47",
+   "id": "57dd9e4e",
    "t": 20,
    "centro": [
-    34.66797,
-    48.5938
+    37.29976,
+    47.40008
    ],
-   "zoom": 3.775,
+   "zoom": 4.475,
    "rumbo": 47,
    "inclinacion": 55,
    "curva": "suave",
@@ -200,7 +200,7 @@
  ],
  "elementos": [
   {
-   "id": "4ed7cb15",
+   "id": "0f13ed9a",
    "tipo": "pais",
    "nombre": "Ucrania (con Crimea)",
    "iso": "UKR",
@@ -208,15 +208,15 @@
    "opacidad": 1,
    "borde": true,
    "pulso": false,
-   "desde": 16.5,
-   "hasta": 20,
+   "desde": 0.3,
+   "hasta": 3.5,
    "fundido": 0.6,
    "oculto": false,
    "dejure": true,
    "bando": "Ucrania"
   },
   {
-   "id": "5e3316d4",
+   "id": "e7f58efe",
    "tipo": "frente",
    "nombre": "Frente (ocupado-serie)",
    "datos": "ocupado-serie",
@@ -234,7 +234,7 @@
    "oculto": false
   },
   {
-   "id": "b08b958a",
+   "id": "186cca9e",
    "tipo": "leyenda",
    "nombre": "Leyenda",
    "desde": 0.3,
@@ -243,7 +243,7 @@
    "oculto": false
   },
   {
-   "id": "603fad58",
+   "id": "6470406a",
    "desde": 7,
    "hasta": 10.5,
    "oculto": false,
@@ -258,7 +258,7 @@
    "fundido": 0.6
   },
   {
-   "id": "07b694c0",
+   "id": "1bdf19c2",
    "desde": 0.2,
    "hasta": 4.6,
    "oculto": false,
@@ -272,7 +272,7 @@
    "cruza": true
   },
   {
-   "id": "18c84798",
+   "id": "0c9289c7",
    "desde": 3.6,
    "hasta": 7,
    "oculto": false,
@@ -291,7 +291,7 @@
    "fundido": 0.4
   },
   {
-   "id": "30fcdfaa",
+   "id": "686c2a8c",
    "desde": 7.1,
    "hasta": 10.5,
    "oculto": false,
@@ -310,7 +310,7 @@
    "fundido": 0.4
   },
   {
-   "id": "7d169f40",
+   "id": "e3c83c4b",
    "desde": 10.6,
    "hasta": 14,
    "oculto": false,
@@ -329,7 +329,7 @@
    "fundido": 0.4
   },
   {
-   "id": "56b8fd8b",
+   "id": "322c875c",
    "desde": 14.05,
    "hasta": 17.6,
    "oculto": false,
@@ -348,14 +348,14 @@
    "fundido": 0.4
   },
   {
-   "id": "e0b41ee1",
+   "id": "bb05546a",
    "desde": 16.6,
    "hasta": 20,
    "oculto": false,
    "tipo": "titulo",
    "nombre": "Título",
-   "texto": "≈ 19 % de Ucrania ocupado",
-   "subtitulo": "Fuente: DeepStateMap",
+   "texto": "≈ 19 % ocupado",
+   "subtitulo": "DeepStateMap",
    "posicion": "arriba",
    "fundido": 0.4,
    "lectura": "cta"

@@ -1,7 +1,7 @@
 {
  "version": 1,
- "id": "20261020012252-pl3i",
- "creado": "2026-10-20T01:22:52.701Z",
+ "id": "20261020012749-21wm",
+ "creado": "2026-10-20T01:27:49.563Z",
  "nombre": "Starship: lanzamiento y reingreso",
  "ancho": 1080,
  "alto": 1920,
@@ -42,7 +42,7 @@
    "curva": "suave",
    "vuelo": false,
    "plano": "plano_general",
-   "id": "6675e15a"
+   "id": "8ef02a4d"
   },
   {
    "t": 2.49,
@@ -55,7 +55,7 @@
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
-   "id": "da0b7e88"
+   "id": "4f03a0cb"
   },
   {
    "t": 2.5,
@@ -71,7 +71,7 @@
    "plano": "plano_general",
    "corte": true,
    "ritmo": true,
-   "id": "23281317"
+   "id": "0490fd94"
   },
   {
    "t": 4.99,
@@ -84,7 +84,7 @@
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
-   "id": "6f08fea2"
+   "id": "e93c5db4"
   },
   {
    "t": 5,
@@ -99,7 +99,7 @@
    "vuelo": false,
    "plano": "plano_general",
    "corte": true,
-   "id": "245909e5"
+   "id": "44ae10f2"
   },
   {
    "t": 9.49,
@@ -112,7 +112,7 @@
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
-   "id": "d6093b07"
+   "id": "ced0c9b1"
   },
   {
    "t": 9.5,
@@ -127,7 +127,7 @@
    "vuelo": false,
    "plano": "plano_general",
    "corte": true,
-   "id": "28df3cdb"
+   "id": "342e0c9b"
   },
   {
    "t": 13.49,
@@ -140,7 +140,7 @@
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
-   "id": "b544386f"
+   "id": "53a97901"
   },
   {
    "t": 13.5,
@@ -155,7 +155,7 @@
    "vuelo": false,
    "plano": "plano_general",
    "corte": true,
-   "id": "5ef58ce2"
+   "id": "83fb5563"
   },
   {
    "t": 17.49,
@@ -168,7 +168,7 @@
    "inclinacion": 50,
    "curva": "suave",
    "vuelo": false,
-   "id": "5adb44b7"
+   "id": "287c2dd8"
   },
   {
    "t": 17.5,
@@ -183,7 +183,7 @@
    "vuelo": false,
    "plano": "plano_general",
    "corte": true,
-   "id": "342b5778"
+   "id": "70aac42c"
   },
   {
    "t": 21.99,
@@ -196,7 +196,7 @@
    "inclinacion": 50,
    "curva": "suave",
    "vuelo": false,
-   "id": "e7da0636"
+   "id": "d28ba2e6"
   },
   {
    "t": 22,
@@ -211,7 +211,7 @@
    "vuelo": false,
    "plano": "plano_general",
    "corte": true,
-   "id": "b2d0c12e"
+   "id": "b2f663ed"
   },
   {
    "t": 26.49,
@@ -224,7 +224,7 @@
    "inclinacion": 50,
    "curva": "suave",
    "vuelo": false,
-   "id": "1dcf666c"
+   "id": "6dfd33c0"
   },
   {
    "t": 26.5,
@@ -239,7 +239,7 @@
    "vuelo": false,
    "plano": "plano_general",
    "corte": true,
-   "id": "3b420e04"
+   "id": "25f5e6c6"
   },
   {
    "t": 30.99,
@@ -252,7 +252,7 @@
    "inclinacion": 50,
    "curva": "suave",
    "vuelo": false,
-   "id": "230e15e5"
+   "id": "e56a1d3e"
   },
   {
    "t": 31,
@@ -267,7 +267,7 @@
    "vuelo": false,
    "plano": "plano_general",
    "corte": true,
-   "id": "80f77896"
+   "id": "dedaf2e0"
   },
   {
    "t": 33.74,
@@ -280,7 +280,7 @@
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
-   "id": "f55d0396"
+   "id": "995a40c1"
   },
   {
    "t": 33.75,
@@ -296,7 +296,7 @@
    "plano": "plano_general",
    "corte": true,
    "ritmo": true,
-   "id": "833f79f0"
+   "id": "1acbe843"
   },
   {
    "t": 36.49,
@@ -309,7 +309,7 @@
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
-   "id": "a9b83250"
+   "id": "5d17a8a0"
   },
   {
    "t": 36.5,
@@ -324,7 +324,7 @@
    "vuelo": false,
    "plano": "plano_general",
    "corte": true,
-   "id": "6613f918"
+   "id": "4b2caad8"
   },
   {
    "t": 38.99,
@@ -337,7 +337,7 @@
    "inclinacion": 50,
    "curva": "suave",
    "vuelo": false,
-   "id": "b505b77c"
+   "id": "92e3faf0"
   },
   {
    "t": 39,
@@ -353,7 +353,7 @@
    "plano": "plano_general",
    "corte": true,
    "ritmo": true,
-   "id": "a7e25863"
+   "id": "0601c1ca"
   },
   {
    "t": 41.49,
@@ -366,7 +366,7 @@
    "inclinacion": 50,
    "curva": "suave",
    "vuelo": false,
-   "id": "9a4fed24"
+   "id": "c58a7061"
   },
   {
    "t": 41.5,
@@ -381,7 +381,7 @@
    "vuelo": false,
    "plano": "plano_general",
    "corte": true,
-   "id": "dc88cbfb"
+   "id": "f9254731"
   },
   {
    "t": 44.24,
@@ -394,7 +394,7 @@
    "inclinacion": 50,
    "curva": "suave",
    "vuelo": false,
-   "id": "a1121bcb"
+   "id": "62d31091"
   },
   {
    "t": 44.25,
@@ -410,7 +410,7 @@
    "plano": "orbita",
    "corte": true,
    "ritmo": true,
-   "id": "87846bc8"
+   "id": "306beac9"
   },
   {
    "t": 46.99,
@@ -423,43 +423,43 @@
    "inclinacion": 50,
    "curva": "suave",
    "vuelo": false,
-   "id": "89d1f327"
+   "id": "369a4d6a"
   },
   {
    "t": 47,
    "centro": [
     87.487,
-    -23.108
+    -23.70815
    ],
-   "zoom": 5.8,
+   "zoom": 6.2,
    "rumbo": -1.87,
    "inclinacion": 50,
    "curva": "suave",
    "vuelo": false,
    "plano": "plano_general",
    "corte": true,
-   "id": "497e0ed5"
+   "id": "f4e8e8ed"
   },
   {
    "t": 49.49,
    "centro": [
     87.487,
-    -23.108
+    -23.70815
    ],
-   "zoom": 5.949,
+   "zoom": 6.349,
    "rumbo": -1.87,
    "inclinacion": 50,
    "curva": "suave",
    "vuelo": false,
-   "id": "fc03b859"
+   "id": "1ea17b78"
   },
   {
    "t": 49.5,
    "centro": [
     87.487,
-    -23.108
+    -23.70815
    ],
-   "zoom": 5.95,
+   "zoom": 6.35,
    "rumbo": 18.13,
    "inclinacion": 50,
    "curva": "suave",
@@ -467,20 +467,20 @@
    "plano": "plano_general",
    "corte": true,
    "ritmo": true,
-   "id": "e5438ceb"
+   "id": "ac2686cf"
   },
   {
    "t": 51.99,
    "centro": [
     87.487,
-    -23.108
+    -23.70815
    ],
-   "zoom": 6.099,
+   "zoom": 6.499,
    "rumbo": 18.13,
    "inclinacion": 50,
    "curva": "suave",
    "vuelo": false,
-   "id": "4a49bfb7"
+   "id": "b2e43605"
   },
   {
    "t": 52,
@@ -495,7 +495,7 @@
    "vuelo": false,
    "plano": "plano_general",
    "corte": true,
-   "id": "21367d53"
+   "id": "cca9fe74"
   },
   {
    "t": 54.49,
@@ -508,7 +508,7 @@
    "inclinacion": 50,
    "curva": "suave",
    "vuelo": false,
-   "id": "bcc4d6b6"
+   "id": "a55cfdb6"
   },
   {
    "t": 54.5,
@@ -524,7 +524,7 @@
    "plano": "plano_general",
    "corte": true,
    "ritmo": true,
-   "id": "f43353c5"
+   "id": "04a8239f"
   },
   {
    "t": 56.99,
@@ -537,7 +537,7 @@
    "inclinacion": 50,
    "curva": "suave",
    "vuelo": false,
-   "id": "80dc4dd3"
+   "id": "faa54267"
   },
   {
    "t": 57,
@@ -552,7 +552,7 @@
    "vuelo": false,
    "plano": "plano_general",
    "corte": true,
-   "id": "08a515f9"
+   "id": "bf70d38d"
   },
   {
    "t": 61.49,
@@ -565,7 +565,7 @@
    "inclinacion": 50,
    "curva": "suave",
    "vuelo": false,
-   "id": "4ad70ab7"
+   "id": "e442617d"
   },
   {
    "t": 61.5,
@@ -580,7 +580,7 @@
    "vuelo": false,
    "plano": "zoom_out",
    "corte": true,
-   "id": "fdf9a94e"
+   "id": "83087051"
   },
   {
    "t": 66,
@@ -593,12 +593,12 @@
    "inclinacion": 50,
    "curva": "suave",
    "vuelo": false,
-   "id": "d0cfceae"
+   "id": "a2489dad"
   }
  ],
  "elementos": [
   {
-   "id": "696d648c",
+   "id": "3c62a63e",
    "desde": 0.5,
    "hasta": null,
    "oculto": false,
@@ -631,7 +631,7 @@
    "hitos": false
   },
   {
-   "id": "42652dc7",
+   "id": "a86de349",
    "desde": 0.2,
    "hasta": 5,
    "oculto": false,
@@ -645,7 +645,7 @@
    "lectura": "titulo"
   },
   {
-   "id": "152bc0ea",
+   "id": "329a04ad",
    "desde": 5.1,
    "hasta": 9,
    "oculto": false,
@@ -664,7 +664,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e9bb0474",
+   "id": "8bafcdcc",
    "desde": 9.6,
    "hasta": 13.4,
    "oculto": false,
@@ -683,7 +683,7 @@
    "fundido": 0.4
   },
   {
-   "id": "c41d73f7",
+   "id": "aebfb7f4",
    "desde": 13.6,
    "hasta": 17.4,
    "oculto": false,
@@ -702,7 +702,7 @@
    "fundido": 0.4
   },
   {
-   "id": "5c52a1bb",
+   "id": "57b6b2f5",
    "desde": 17.6,
    "hasta": 21.5,
    "oculto": false,
@@ -721,7 +721,7 @@
    "fundido": 0.4
   },
   {
-   "id": "38c14c5d",
+   "id": "96128f40",
    "desde": 22.1,
    "hasta": 26,
    "oculto": false,
@@ -740,7 +740,7 @@
    "fundido": 0.4
   },
   {
-   "id": "fb4f9673",
+   "id": "ee053dfd",
    "desde": 26.6,
    "hasta": 30.5,
    "oculto": false,
@@ -759,7 +759,7 @@
    "fundido": 0.4
   },
   {
-   "id": "3ff9e5de",
+   "id": "226fc1a0",
    "desde": 31.1,
    "hasta": 35,
    "oculto": false,
@@ -778,7 +778,7 @@
    "fundido": 0.4
   },
   {
-   "id": "c079dde6",
+   "id": "8d03023e",
    "desde": 36.6,
    "hasta": 40.5,
    "oculto": false,
@@ -797,7 +797,7 @@
    "fundido": 0.4
   },
   {
-   "id": "023712cd",
+   "id": "fc627591",
    "desde": 41.6,
    "hasta": 45.5,
    "oculto": false,
@@ -816,21 +816,26 @@
    "fundido": 0.4
   },
   {
-   "id": "1bcd8fcd",
+   "id": "3962efef",
    "desde": 47.1,
-   "hasta": 51.5,
+   "hasta": 51,
    "oculto": false,
-   "cruza": true,
-   "tipo": "titulo",
-   "nombre": "Título",
-   "texto": "Reingreso a ≈ 7 km/s",
-   "subtitulo": "SpaceX",
-   "posicion": "arriba",
-   "fundido": 0.4,
-   "lectura": "subtitulo"
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    87.487,
+    -23.708000000000002
+   ],
+   "texto": "Plasma del reingreso",
+   "tamano": 26,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
   },
   {
-   "id": "4ca5d58f",
+   "id": "943500a7",
    "desde": 52.1,
    "hasta": 56,
    "oculto": false,
@@ -849,7 +854,7 @@
    "fundido": 0.4
   },
   {
-   "id": "71b4d8f3",
+   "id": "32235b08",
    "desde": 57.05,
    "hasta": 60.9,
    "oculto": false,
@@ -866,7 +871,7 @@
    "fundido": 0.5
   },
   {
-   "id": "bbb54b2b",
+   "id": "ddb04bb8",
    "desde": 61.55,
    "hasta": 65.85,
    "oculto": false,
@@ -879,7 +884,7 @@
    "lectura": "subtitulo"
   },
   {
-   "id": "3f8fb99c",
+   "id": "5b42cb90",
    "desde": 61.6,
    "hasta": 65.5,
    "oculto": false,
