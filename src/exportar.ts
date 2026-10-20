@@ -4,15 +4,8 @@ import {ampliarPlanoLejano} from './plano-lejano';
 import './maplibre-worker';
 import {pintarSiempreEnMovimiento} from './movimiento';
 import * as maplibregl from 'maplibre-gl';
-import {
-  BufferTarget,
-  CanvasSource,
-  getFirstEncodableVideoCodec,
-  Mp4OutputFormat,
-  Output,
-  QUALITY_VERY_HIGH,
-  WebMOutputFormat,
-} from 'mediabunny';
+// El codificador de vídeo (mediabunny, ~1,5 MB sin comprimir) solo se carga al exportar: el editor arranca sin él.
+import type {BufferTarget, Mp4OutputFormat, WebMOutputFormat} from 'mediabunny';
 import {anchoReferencia, CAMPO_VERTICAL, cortesDe, desfaseZoom, limitarInclinacion, planoEn, planosDe, ponerVista, type Vista, vistaEn, zoomSuelo} from './camara';
 import {precargarModelos} from './modelos3d';
 import {aplicarElementos, precargarGeometrias, precargarImagenes, registrarImagenes, registroBajoPanel, registroTapadas} from './capas';
@@ -750,6 +743,8 @@ export const exportarVideo = async (
     progreso(0, 1, 'Cargando mapa'); // main.ts muestra esta fase sin contar fotogramas
     await r.iniciar();
 
+    const {BufferTarget, CanvasSource, getFirstEncodableVideoCodec, Mp4OutputFormat, Output, QUALITY_VERY_HIGH, WebMOutputFormat} =
+      await import('mediabunny');
     let formato: Mp4OutputFormat | WebMOutputFormat = new Mp4OutputFormat({fastStart: 'in-memory'});
     let codec = await getFirstEncodableVideoCodec(['avc', 'hevc', 'vp9', 'av1'], {width: p.ancho, height: p.alto});
     if (!codec) {
