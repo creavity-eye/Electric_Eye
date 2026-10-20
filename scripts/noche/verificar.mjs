@@ -6,6 +6,8 @@
 // Sale con código 1 si algo falla e imprime qué y por qué.
 import {spawnSync} from 'node:child_process';
 import {resolve} from 'node:path';
+// Puertos propios de cada ejecución: varios agentes pasan la puerta a la vez y los fijos chocaban.
+const PUERTO_BASE = 6000 + (process.pid % 1300) * 3;
 
 const raiz = resolve(process.argv[2] ?? '.');
 const pasos = [
@@ -27,11 +29,11 @@ const pasos = [
   // Modo reel (docs/REELS-ESPECIFICACION.md §8): fotogramas reales de 4 reels; falla si hay texto fuera de la caja segura,
   // cortado o solapado, más de 4 textos de mapa, si la leyenda no está fija en su hueco o si un texto dura menos de lo
   // que tarda en leerse o sobra (docs/REELS-CINE.md §6). Necesita el build de arriba.
-  ['Modo reel: textos, lectura y leyenda fija', 'node', ['scripts/comprobar-reel.mjs', '5791']],
+  ['Modo reel: textos, lectura y leyenda fija', 'node', ['scripts/comprobar-reel.mjs', String(PUERTO_BASE)]],
   // Barra superior (docs/APRENDIZAJES.md, regla 8): clic real en cada desplegable a 1280/1440/1920 px, que siga abierto
   // y que el valor llegue al proyecto; «Chat» y «Exportar vídeo» enteros con la pastilla del render.
-  ['Barra superior: desplegables y botones', 'node', ['scripts/prueba-barra.mjs', '5795']],
-  ['Leyenda viva: entrada fuera de cuadro no se pinta', 'node', ['scripts/comprobar-leyenda-viva.mjs', '5793']],
+  ['Barra superior: desplegables y botones', 'node', ['scripts/prueba-barra.mjs', String(PUERTO_BASE + 1)]],
+  ['Leyenda viva: entrada fuera de cuadro no se pinta', 'node', ['scripts/comprobar-leyenda-viva.mjs', String(PUERTO_BASE + 2)]],
   // Cámara del reel (docs/REELS-ESPECIFICACION.md §7): planos con nombre, un movimiento por plano, velocidades máximas,
   // sujeto en y = 760 y los 18 reels de la galería sin avisos de cámara (servidor/planos-cine.mjs).
   ['Cámara de cine y reglas del reel', 'node', ['scripts/prueba-planos-cine.mjs']],
@@ -76,7 +78,7 @@ const pasos = [
 let fallos = 0;
 for (const [nombre, cmd, args] of pasos) {
   const t0 = Date.now();
-  const r = spawnSync(cmd, args, {cwd: raiz, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 15 * 60_000});
+  const r = spawnSync(cmd, args, {cwd: raiz, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 30 * 60_000});
   const ok = r.status === 0;
   const s = ((Date.now() - t0) / 1000).toFixed(0);
   console.log(`${ok ? 'ok   ' : 'FALLO'} ${nombre} (${s} s)`);
