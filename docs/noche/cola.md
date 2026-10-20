@@ -52,12 +52,13 @@ Orden = prioridad. `qa-catalogo` siempre la última.
 | `noche-plantillas` | Plantillas al 100 %: naval/elecciones/explicador, reel 90 s ≥ 9, cifras verificadas, prueba de punta a punta | ✅ | | SUBIDO 14061caf (16 plantillas ≥ 9 en 16:9 y 9:16, reel 90 s Taiwán 8→10, revisor: medidas, encuadre vertical, rótulo con su pieza) |
 | `noche-estilos` | 5 estilos probados en el editor, leyenda vs Cali, grabado, pesos, «Estilo:» en el chat | ✅ | | SUBIDO 6e2d0436 (selector 50/50, leyenda nunca pisa rótulos, aguada en grabado, coberturas 43→36 MB, «Estilo:» en el chat) |
 | `noche-editor` | Repaso del editor: barra, rutas, leyenda viva, vista previa, reintento, Bohdana, rendimiento | ✅ | | SUBIDO 9baac6b5 (desplegables 90/90 con carga, Bohdana, botón de rutas, prueba de reintento, −730 kB al arrancar) |
-| `epocas` | Mapas de épocas pasadas: fuentes de fronteras (desde qué año, licencias), selector «Época», plantilla «Imperio que crece» | 🔄 | | |
+| `epocas` | Mapas de épocas pasadas: fuentes de fronteras (desde qué año, licencias), selector «Época», plantilla «Imperio que crece» | ✅ | | SUBIDO 3b0f1f63 (selector Época desde 3000 a. C., plantilla Imperio que crece 9,6) |
 | `personajes` | Líderes de los siglos XX y XXI: Wikidata + retratos con licencia libre, herramienta «Personaje», plantilla «Perfil de líder» | 🔄 | | |
 | `ejercitos-antiguos` | Piezas 3D de época: Antigüedad, Edad Media, Edad Moderna | ✅ | | SUBIDO 7d4be2e6 (26 piezas de época, estandartes, flecha antigua, Cannas) |
 | `texturas-pro` | Texturizado profesional de todas las piezas: 1) militar, 2) cohetes, 3) infraestructura civil | ✅ | | SUBIDO da75ea8f (plano de detalle: héroe, holograma, rayos X, HUD IR, PBR) |
 | `reels-90-mejorar` | Reels de 90 s Irán y Ucrania a ≥ 9; Elecciones 9:16 | ✖ | | DESCARTADA por el usuario (20-10) |
-| `epocas-2` | Pulir épocas: traducir nombres, rótulos pisados, 9:16, año vs fuente, espera del render | ⏳ | | |
+| `epocas-2` | Pulir épocas: traducir nombres, rótulos pisados, 9:16, año vs fuente, espera del render | 🔄 | | |
+| `ingles` | Electric Eye bilingüe (interfaz + vídeos) y repo/README en inglés | 📅 | | PROGRAMADA domingo 25-10 (decisión del usuario); no antes |
 | `cifras-fuente` | Cifras verificadas en línea + datos con fuente automática (plataforma) | ⏳ | | |
 | `texturas-pro-2` | Pulir el plano de detalle a nivel AI Telly + plantilla «Ficha técnica» | ⏳ | | PRIMERA en la siguiente plaza libre (prioridad del usuario) |
 | `modo-videojuego` | Aspecto de videojuego en el motor (luz, sombras, texturas, multitudes, animación, cámara) | ⏳ | | tras ejercitos-antiguos |
