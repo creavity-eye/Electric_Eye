@@ -165,7 +165,7 @@ export const CASOS = [
         {tipo: 'texto', en: [-97.157, 25.9], texto: 'Captura en la torre', desde: 31.1, hasta: 35.0},
         {tipo: 'texto', en: [pos.orbita[0], pos.orbita[1] - 0.5], texto: 'Rumbo al Índico', desde: 36.6, hasta: 40.5},
         {tipo: 'texto', en: [pos.orbita[0], pos.orbita[1] + 0.5], texto: 'Fin de motores (SECO)', desde: 41.6, hasta: 45.5},
-        {tipo: 'cifra', valor: 7, prefijo: '≈ ', sufijo: ' km/s', etiqueta: 'reingreso (SpaceX)', desde: 47.1, hasta: 51.5},
+        {tipo: 'cifra', valor: 7, prefijo: '≈ ', sufijo: ' km/s', etiqueta: 'reingreso (SpaceX)', desde: 47.1, hasta: 51.5, cruza: true},
         {tipo: 'texto', en: [pos.reingreso2[0], pos.reingreso2[1] + 0.5], texto: 'Escudo térmico', desde: 52.1, hasta: 56.0},
         {tipo: 'zona', en: pos.amerizaje, estilo: 'objetivo', radioKm: 15, color: '#E08A2E', nombre: 'Zona de amerizaje', desde: 57.05, hasta: 60.9},
         {tipo: 'titulo', texto: 'Amerizaje en el Índico', subtitulo: '≈ 65 min tras el despegue', desde: 57.2, hasta: 61.4, lectura: 'subtitulo'},
