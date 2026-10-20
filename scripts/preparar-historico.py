@@ -211,6 +211,10 @@ def leer_anio(anio):
     return [(f['properties'].get('NAME'), shape(f['geometry']), f['properties'].get('SUBJECTO'), None) for f in d['features']]
 
 def guardar(nombre, fc):
+    # Nombres que la tabla no cubre, culturas sin estado y vecinos de cada rótulo (scripts/epocas/limpiar_epocas.py).
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'epocas'))
+    from limpiar_epocas import limpiar
+    fc = limpiar(fc)
     ruta = f'{SALIDA}/{nombre}'
     with open(ruta, 'w') as f:
         json.dump(fc, f, ensure_ascii=False, separators=(',', ':'))

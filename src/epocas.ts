@@ -38,8 +38,6 @@ export const anioConDatos = (a: number) => {
 };
 /** Año para leer: «500 a. C.», «117 d. C.», «1815». */
 export const textoAnio = (a: number) => (a < 0 ? `${-a} a. C.` : a < 1000 ? `${a} d. C.` : String(a));
-/** Épocas anteriores a 1900: estilo de mapa antiguo por defecto (grabado) al elegirlas en la barra. */
-export const ANIO_ANTIGUO = 1900;
 /** Antes de este año no se pintan las ciudades de hoy (aplicarEpocas). */
 const ANIO_SIN_CIUDADES = 1500;
 
@@ -80,7 +78,12 @@ const cargar = (nombre: string) => {
         avisarListo?.();
       }
       return j;
-    }).catch(() => null);
+    }).catch(() => null).then((j) => {
+      // Un fallo (red cargada, 5xx) no se queda guardado: la próxima petición lo vuelve a intentar. Antes la promesa
+      // fallida quedaba en caché y la época no salía nunca en ese render (fronteras de hoy o vacías).
+      if (!j?.features) cargas.delete(nombre);
+      return j;
+    });
     cargas.set(nombre, c);
   }
   return c;
@@ -111,6 +114,27 @@ const archivosDe = (p: Proyecto) => {
 export const precargarEpocas = async (p: Proyecto) => {
   const conIso = p.elementos.some((e) => (e.tipo === 'pais' || e.tipo === 'territorio') && /^[A-Z]{3}$/.test(e.iso));
   await Promise.all([...[...archivosDe(p)].map(cargar), usaEpoca(p) && conIso ? cargarNombresIso() : null]);
+  // Hasta tres reintentos de lo que no llegó (con espera creciente): el render no pinta un año sin sus fronteras.
+  for (let i = 1; i <= 3; i++) {
+    const faltan = [...archivosDe(p)].filter((f) => !listos.has(f));
+    if (!faltan.length) break;
+    await new Promise((ok) => setTimeout(ok, 500 * i));
+    await Promise.all(faltan.map(cargar));
+  }
+};
+
+/**
+ * ¿Están pintables las fronteras de las épocas del segundo t? Cada año que se ve (epocasEn) tiene su archivo descargado,
+ * su hueco con ese año y la fuente de MapLibre procesada. El render espera a esto (exportar.ts, esperarListo) en vez de
+ * a un tiempo fijo: bajo carga, a los 30 s salían fronteras de otro año o ninguna (épocas, 20-10).
+ */
+export const epocasListas = (map: MapLibre, p: Proyecto, t: number) => {
+  if (!usaEpoca(p)) return true;
+  const est = estados.get(map);
+  // El año que manda (el de más peso): es el que da fronteras y nombres; su fuente la procesa MapLibre (map.loaded()).
+  const c = epocasEn(p, t)[0];
+  if (!c) return true;
+  return listos.has(`mundo_${c.anio}`) && (est?.anios.indexOf(c.anio) ?? -1) >= 0;
 };
 
 const normal = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
@@ -390,7 +414,7 @@ export const fechaCorta = (f: string) => {
 
 const SLOTS = 2;
 type Estado = {anios: (number | null)[]; ids: Set<string>[]; tocoModerno: boolean; historia: string[][]; ocultas: string[][];
-  filtro: ExpressionSpecification | null; ciudadesApagadas: Set<string>};
+  filtro: ExpressionSpecification | null; ciudadesApagadas: Set<string>; todos: boolean};
 const estados = new WeakMap<MapLibre, Estado>();
 
 const vacio: FC = {type: 'FeatureCollection', features: []};
@@ -517,7 +541,7 @@ export const aplicarEpocas = (map: MapLibre, p: Proyecto, t: number, ayuda: {
     crearCapas(map, p);
     est = {anios: Array(SLOTS).fill(null), ids: Array.from({length: SLOTS}, () => new Set<string>()), tocoModerno: false,
       historia: Array.from({length: SLOTS}, () => []), ocultas: Array.from({length: SLOTS}, () => []), filtro: null,
-      ciudadesApagadas: new Set()};
+      ciudadesApagadas: new Set(), todos: false};
     estados.set(map, est);
   }
   if (usaEpoca(p) || p.elementos.some((e) => (e.tipo === 'pais' || e.tipo === 'territorio') && /^[A-Z]{3}$/.test(e.iso))) cargarNombresIso();
@@ -600,8 +624,10 @@ export const aplicarEpocas = (map: MapLibre, p: Proyecto, t: number, ayuda: {
     // Rótulos de la historia (a tamaño pleno) y el resto (vecinos). Sin vecinos (estilos que no son el atlas), todos.
     const historia = [...estado.keys()].sort();
     est.filtro = filtroSinOcultos(p.opciones) as unknown as ExpressionSpecification;
-    if (historia.join('|') !== est.historia[s].join('|')) {
+    const todos = p.opciones.nombresEpoca === 'todos';
+    if (historia.join('|') !== est.historia[s].join('|') || todos !== est.todos) {
       est.historia[s] = historia;
+      est.todos = todos;
       filtrarRotulos(map, est, s);
     }
   }
@@ -712,7 +738,13 @@ const filtrarRotulos = (map: MapLibre, est: Estado, s: number) => {
   const variante = ['concat', ['to-string', ['get', 'id']], '|', ['to-string', ['coalesce', ['get', 'dup'], 0]]];
   const esRotulo = ['all', ['==', ['get', 'tipo'], 'rotulo'], est.filtro ?? true,
     ['!', ['in', variante, ['literal', est.ocultas[s]]]]] as unknown as ExpressionSpecification;
-  map.setFilter(`${src}-rotulos-vecinos`, ['all', esRotulo, ['!', enHistoria]] as FilterSpecification);
+  // Mapa limpio (por defecto): de los demás, solo los vecinos inmediatos de la historia ('vec', scripts/epocas/
+  // limpiar_epocas.py) y nunca las culturas sin estado («Cultura de la cerámica lisa», cazadores-recolectores). Sin
+  // historia, todos los estados. «Todos los nombres» (opciones.nombresEpoca = 'todos') vuelve a rotularlo todo.
+  const vecino = est.historia[s].length
+    ? ['any', ...est.historia[s].map((id) => ['in', `|${id}|`, ['coalesce', ['get', 'vec'], '']])] : true;
+  const limpio = est.todos ? true : ['all', ['!=', ['coalesce', ['get', 'cultura'], 0], 1], vecino];
+  map.setFilter(`${src}-rotulos-vecinos`, ['all', esRotulo, ['!', enHistoria], limpio] as FilterSpecification);
   map.setFilter(`${src}-rotulos-pleno`, ['all', esRotulo, enHistoria] as FilterSpecification);
 };
 
@@ -833,7 +865,7 @@ export const pintarEpocas = (ctx: CanvasRenderingContext2D, w: number, h: number
   if (!sueltos.length && automaticos) for (const x of textosFecha(p, t)) pedidos.push({texto: x.texto, op: x.peso, posicion: 'arriba-izquierda'});
   if (pedidos.length) {
     ctx.save();
-    // Reel: fecha de 40 px en la esquina de la franja A (x 120, y 290), la de la especificación.
+    // Reel: fecha de 40 px en la esquina de la franja A (x 120, y 296: 20 px bajo la línea de fuente, que acaba en 276).
     const reel = Boolean(apoyo.leyendaReel);
     const sR = w / 1080;
     const tam = Math.round(reel ? 40 * sR : 46 * u);
@@ -846,7 +878,7 @@ export const pintarEpocas = (ctx: CanvasRenderingContext2D, w: number, h: number
       const izq = x.posicion !== 'arriba-derecha';
       const arriba = x.posicion !== 'abajo-izquierda';
       const px = reel ? (izq ? 120 * sR : 960 * sR - ancho) : izq ? 44 * u : w - (vertical ? margen.derecha : 44) * u - ancho;
-      const py = reel ? (arriba ? 290 * sR : 1050 * sR - alto)
+      const py = reel ? (arriba ? 296 * sR : 1050 * sR - alto)
         : arriba ? (vertical ? margen.arriba : 44) * u : h - (vertical ? margen.abajo : 120) * u - alto;
       if (reel && x.op > 0.5) anotarTexto({tipo: 'fecha', texto: x.texto, caja: [px, py, px + ancho, py + alto], px: 40}, w);
       // La placa sale con el primer texto y solo se funde al entrar o salir; el número se cruza encima.

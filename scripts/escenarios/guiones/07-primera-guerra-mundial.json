@@ -23,7 +23,7 @@
   "formato": "1920x1080",
   "duracion": 42,
   "inclinacion": 58,
-  "fuente": "Natural Earth · Frente de 1914: trazado aproximado · Fronteras: historical-basemaps (GPL-3.0)",
+  "fuente": "Natural Earth · Frente de 1914: trazado aproximado · Fronteras aproximadas: historical-basemaps (GPL-3.0)",
   "planos": [
    {
     "n": 1,
@@ -261,7 +261,7 @@
   "formato": "1080x1920",
   "duracion": 42,
   "inclinacion": 55,
-  "fuente": "Natural Earth · Frente: aprox. · Fronteras: historical-basemaps (GPL-3.0)",
+  "fuente": "Natural Earth · Frente: aprox. · Fronteras aproximadas: historical-basemaps (GPL-3.0)",
   "planos": [
    {
     "n": 1,
@@ -494,8 +494,10 @@
   ],
   "notas_camara": [
    "orbita en 23 s: 5 s de plano; en el reel van de 2,5 a 4 s (§7.6). Pártelo o acórtalo.",
+   "Línea de fuente de 85 caracteres: va en dos líneas.",
    "Reel: 7 plano(s) de más de 4,5 s partidos en planos de 2,5–4 s (§7.6), con un giro de ±20° en cada corte.",
    "Reel: 6 plano(s) con varios movimientos a la vez reducidos a uno (§7.5).",
+   "Reel: 1 plano(s) acercados para centrar la zona de interés (países resaltados) en vertical.",
    "Reel: 1 plano(s) recentrados con el sujeto visto en vertical."
   ],
   "avisos": []

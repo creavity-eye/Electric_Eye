@@ -10,7 +10,7 @@ import {anchoReferencia, CAMPO_VERTICAL, cortesDe, desfaseZoom, limitarInclinaci
 import {precargarModelos} from './modelos3d';
 import {aplicarElementos, precargarGeometrias, precargarImagenes, registrarImagenes, registroBajoPanel, registroTapadas} from './capas';
 import {precargarTematicas} from './tematicas';
-import {precargarEpocas} from './epocas';
+import {epocasListas, precargarEpocas} from './epocas';
 import {construirEstilo, escalaPuntos, fijarDetalleRelieve, paletaDe} from './estilos';
 import {prepararCiudad3d} from './ciudad3d';
 import {congelarAjustes, prepararAjustesRender} from './hitos-ajuste';
@@ -492,8 +492,14 @@ class Renderizador {
       this.fuenteRelieve = fuente;
     }
     medir('aplicarElementos', () => aplicarElementos(this.map, this.p, t));
+    // Épocas: si las fronteras del año aún no están (descarga fallida o lenta bajo carga), se piden otra vez y se vuelven
+    // a aplicar antes de esperar al mapa (esperarListo, además, no da por bueno el fotograma sin ellas).
+    if (!epocasListas(this.map, this.p, t)) {
+      await precargarEpocas(this.p);
+      medir('aplicarElementos', () => aplicarElementos(this.map, this.p, t));
+    }
     this.rendersFotograma = 0;
-    await medirAsync('esperarListo', () => this.esperarListo());
+    await medirAsync('esperarListo', () => this.esperarListo(t));
     sincronizar('gpu.mapa', this.map.getCanvas());
     anotar(`repintados/fotograma=${this.rendersFotograma}`, 0);
     const {ctx, lienzo} = this;
@@ -511,9 +517,14 @@ class Renderizador {
     sincronizar('gpu.overlay', lienzo);
   }
 
-  private async esperarListo() {
+  private async esperarListo(t?: number) {
     const m = this.map;
-    const limite = performance.now() + 30000; // red caída o tesela que no llega: no bloquear para siempre
+    const t0 = performance.now();
+    const limite = t0 + 30000; // red caída o tesela que no llega: no bloquear para siempre
+    // Las fronteras de una época no esperan a un reloj fijo: se espera a que estén (epocasListas), con un tope alto solo
+    // para no colgar el render si el archivo no existe (90 s; el render lo cuenta como espera agotada).
+    const epocas = () => t == null || epocasListas(m, this.p, t);
+    const limiteEpocas = t0 + 90000;
     // ¿Acabó la espera con 'idle'? Entonces el último repintado ya tiene el estado final (MapLibre solo lo emite tras
     // pintar sin nada pendiente: fuentes, estilo, colocación de rótulos) y el lienzo, con preserveDrawingBuffer, lo
     // conserva. Repintar otra vez daba la misma imagen y costaba un dibujo entero más por fotograma (con SwiftShader,
@@ -537,9 +548,18 @@ class Renderizador {
         anotar('vueltasIdle', 0);
         reloj = window.setTimeout(() => fin(false), 4000);
       });
-      if (m.loaded() && m.areTilesLoaded()) break;
+      const conEpocas = epocas();
+      if (m.loaded() && m.areTilesLoaded() && conEpocas) break;
       porIdle = false;
-      if (performance.now() > limite) {
+      if (!conEpocas && t != null && performance.now() <= limiteEpocas) {
+        // Vuelve a aplicar: el hueco de la época se asigna cuando llega su archivo (aplicarEpocas).
+        if (performance.now() > limite - 25000) {
+          await precargarEpocas(this.p);
+          aplicarElementos(m, this.p, t);
+        }
+        continue;
+      }
+      if (performance.now() > limite || performance.now() > limiteEpocas) {
         // Espera agotada de verdad (red caída o tesela que no llega): el render en segundo plano lo cuenta.
         (window as unknown as {eeTeselasAgotadas?: () => void}).eeTeselasAgotadas?.();
         break;

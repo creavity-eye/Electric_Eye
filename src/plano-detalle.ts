@@ -14,6 +14,7 @@
 // render dan el mismo fotograma (todo es función del tiempo del proyecto, sin azar).
 import * as THREE from 'three';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {toCreasedNormals} from 'three/addons/utils/BufferGeometryUtils.js';
 import {crearPiezaDetalle} from './modelos3d';
 import {piezaPorClave} from './catalogo3d';
 import type {ElemDetalle, LonLat, Proyecto} from './proyecto';
@@ -293,19 +294,19 @@ float lineas(vec3 p, vec3 n){
   return mat;
 };
 
-/** Fondo de estudio de los rayos X: azul pizarra casi negro, más claro hacia el horizonte. */
+/** Fondo de estudio de los rayos X: gris pardo en penumbra, como el hangar de f_0001 (no azul de plano técnico). */
 const fondoEstudio = () => new THREE.ShaderMaterial({
   side: THREE.BackSide, depthWrite: false,
   vertexShader: 'varying vec3 vDir; void main(){ vDir = normalize(position); gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); gl_Position.z = gl_Position.w; }',
-  fragmentShader: 'varying vec3 vDir; void main(){ float h = vDir.y; vec3 c = mix(vec3(0.075,0.11,0.15), vec3(0.02,0.03,0.045), smoothstep(-0.1, 0.6, h)); c = mix(c, vec3(0.03,0.045,0.06), smoothstep(0.0,-0.3,h)); gl_FragColor = vec4(c, 1.0); }',
+  fragmentShader: 'varying vec3 vDir; void main(){ float h = vDir.y; vec3 c = mix(vec3(0.20,0.185,0.18), vec3(0.07,0.068,0.07), smoothstep(-0.1, 0.7, h)); c = mix(c, vec3(0.11,0.10,0.095), smoothstep(0.0,-0.3,h)); gl_FragColor = vec4(c, 1.0); }',
 });
 
 /** Cielo: degradado de horizonte a cénit, disco del sol con halo ancho y bruma baja (sombreador de cúpula). */
 const cielo = (sol: THREE.Vector3, tono: 'nubes' | 'atardecer' | 'despejado') => new THREE.ShaderMaterial({
   side: THREE.BackSide, depthWrite: false,
   uniforms: {
-    uSol: {value: sol}, uCenit: {value: new THREE.Color(tono === 'atardecer' ? '#2A4677' : '#1652A8')},
-    uHorizonte: {value: new THREE.Color(tono === 'atardecer' ? '#F2B27A' : '#A9CBEB')},
+    uSol: {value: sol}, uCenit: {value: new THREE.Color(tono === 'atardecer' ? '#2A4677' : '#1C5CC0')},
+    uHorizonte: {value: new THREE.Color(tono === 'atardecer' ? '#F2B27A' : '#8DBBEE')},
     uColSol: {value: new THREE.Color(tono === 'atardecer' ? '#FFB060' : '#FFF0D0')},
   },
   vertexShader: 'varying vec3 vDir; void main(){ vDir = normalize(position); gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); gl_Position.z = gl_Position.w; }',
@@ -314,7 +315,7 @@ const cielo = (sol: THREE.Vector3, tono: 'nubes' | 'atardecer' | 'despejado') =>
     void main(){
       vec3 d = normalize(vDir);
       float h = max(d.y, 0.0);
-      vec3 c = mix(uHorizonte, uCenit, pow(h, 0.32));
+      vec3 c = mix(uHorizonte, uCenit, min(1.0, pow(h, 0.4) * 1.2));
       c = mix(c, uHorizonte*1.05, smoothstep(0.0, -0.08, d.y));
       float s = max(dot(d, normalize(uSol)), 0.0);
       c += uColSol * (pow(s, 1800.0) * 14.0 + pow(s, 140.0) * 0.9 + pow(s, 16.0) * 0.25 + pow(s, 4.0) * 0.05);
@@ -330,26 +331,31 @@ const cielo = (sol: THREE.Vector3, tono: 'nubes' | 'atardecer' | 'despejado') =>
  */
 const marDeNubes = (sol: THREE.Vector3, cobertura: number, alto: number, transparente: boolean) => new THREE.ShaderMaterial({
   transparent: transparente, depthWrite: !transparente,
-  uniforms: {uSol: {value: sol}, uT: {value: 0}, uCob: {value: cobertura}, uEsc: {value: 1}, uBruma: {value: new THREE.Color('#B9D2EC')},
+  uniforms: {uSol: {value: sol}, uT: {value: 0}, uCob: {value: cobertura}, uEsc: {value: 1}, uBruma: {value: new THREE.Color('#B3CDEA')},
     uAlto: {value: alto}},
   vertexShader: 'varying vec3 vW; void main(){ vec4 w = modelMatrix*vec4(position,1.0); vW = w.xyz; gl_Position = projectionMatrix*viewMatrix*w; }',
   fragmentShader: /* glsl */ `
     uniform vec3 uSol, uBruma; uniform float uT, uCob, uEsc, uAlto; varying vec3 vW;
     ${RUIDO}
     void main(){
-      vec2 q = vW.xz * uEsc * 0.045 + vec2(uT*0.008, uT*0.0025);
-      float d = fbm2(q);
+      vec2 q = vW.xz * uEsc * 0.04 + vec2(uT*0.008, uT*0.0025);
+      // Masa grande + borbotones finos (cúmulos que hierven por arriba, no manchas lisas).
+      float d = fbm2(q) + 0.16 * (fbm2(q * 4.3 + 3.1) - 0.5);
       // Cúmulos: la densidad se lee como altura; su gradiente da una normal y el sol bajo la ilumina de lado
       // (cimas blancas, valles y caras de sombra azuladas), como el mar de nubes de f_0337.
       float e = 0.035;
-      float dx = fbm2(q + vec2(e, 0.0)) - d, dz = fbm2(q + vec2(0.0, e)) - d;
-      vec3 n = normalize(vec3(-dx / e * 0.9, 1.0, -dz / e * 0.9));
+      float dx = fbm2(q + vec2(e, 0.0)) + 0.16 * (fbm2((q + vec2(e, 0.0)) * 4.3 + 3.1) - 0.5) - d;
+      float dz = fbm2(q + vec2(0.0, e)) + 0.16 * (fbm2((q + vec2(0.0, e)) * 4.3 + 3.1) - 0.5) - d;
+      vec3 n = normalize(vec3(-dx / e * 1.7, 1.0, -dz / e * 1.7));
+      // Sombra propia: si hacia el sol la nube es más alta, esta zona queda a su sombra (volumen, no una lámina).
+      vec2 hs = normalize(uSol.xz + vec2(1e-4));
+      float sh = clamp((fbm2(q + hs * 0.09) - d) * 5.0, 0.0, 1.0) + clamp((fbm2(q + hs * 0.22) - d) * 2.5, 0.0, 1.0) * 0.5;
       float cob = smoothstep(uCob, uCob + 0.16, d);
-      float dif = clamp(dot(n, normalize(uSol)) * 1.4 + 0.2, 0.0, 1.2);
+      float dif = clamp(dot(n, normalize(uSol)) * 1.4 + 0.25, 0.0, 1.2) * (1.0 - 0.55 * clamp(sh, 0.0, 1.0));
       float alto = smoothstep(uCob, uCob + 0.35, d);
-      vec3 sombra = vec3(0.40, 0.48, 0.63), lit = vec3(1.0, 0.975, 0.94);
+      vec3 sombra = vec3(0.46, 0.55, 0.70), lit = vec3(1.0, 0.97, 0.92);
       vec3 nube = mix(sombra, lit, clamp(dif * (0.55 + 0.6 * alto), 0.0, 1.0));
-      vec3 mar = mix(vec3(0.10, 0.22, 0.42), vec3(0.16, 0.32, 0.55), ruido2(q*3.0));
+      vec3 mar = mix(vec3(0.07, 0.19, 0.42), vec3(0.12, 0.28, 0.55), ruido2(q*3.0));
       vec3 c = mix(mar, nube, cob);
       float dist = length(vW.xz - cameraPosition.xz);
       float bruma = 1.0 - exp(-dist / (uAlto * 90.0));
@@ -384,7 +390,16 @@ const suelo = (sol: THREE.Vector3, agua: boolean, escala: number, termico = fals
       vec3 hierba = mix(vec3(0.26, 0.33, 0.15), vec3(0.42, 0.46, 0.22), a);
       vec3 tierra = vec3(0.45, 0.39, 0.30);
       c = mix(hierba, tierra, smoothstep(0.55, 0.75, b)) * (0.85 + 0.3*cc);`}
-      ${termico ? 'c = vec3(dot(c, vec3(0.3,0.59,0.11))) * 0.55;' : ''}
+      ${termico ? `{
+        // Térmico (f_0277): parcelas con temperatura propia, caminos tibios, arboledas frías en manchas y piedras calientes.
+        vec2 cel = floor(q * 2.2 + vec2(fbm2(q*0.6)*2.0));
+        float parcela = hash2(cel);
+        float camino = 1.0 - smoothstep(0.0, 0.06, abs(fract(q.x*0.9 + fbm2(q*0.5)*0.6) - 0.5));
+        float arbol = smoothstep(0.55, 0.7, fbm2(q*5.0 + 7.0));
+        float grano = ruido2(q*90.0);
+        float tv = 0.22 + parcela*0.38 + b*0.12 + camino*0.28 - arbol*0.2 + grano*0.08 + step(0.985, ruido2(q*40.0))*0.4;
+        c = vec3(clamp(tv * 0.55, 0.0, 1.0));
+      }` : ''}
       float dist = length(vW.xz - cameraPosition.xz);
       c = mix(c, uBruma, clamp(1.0 - exp(-dist / (uEsc * 60.0)), 0.0, 0.95));
       gl_FragColor = vec4(c, 1.0);
@@ -414,7 +429,7 @@ const holograma = (color: string, region: Region | null, intensidad: number, fan
       if (k < 0.01) discard;
       float fres = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), ${fantasma ? '2.2' : '1.6'});
       float barrido = 0.5 + 0.5 * sin(vUvw.x * 220.0 - uT * 6.0);
-      float a = ${fantasma ? '0.05 + fres * 0.75' : '0.32 + fres * 0.9 + barrido * 0.12'};
+      float a = ${fantasma ? '0.01 + fres * 0.3' : '0.32 + fres * 0.9 + barrido * 0.12'};
       gl_FragColor = vec4(uColor * a * uI * k, 1.0);
     }`,
 });
@@ -463,6 +478,170 @@ const discoAlabes = (m: Marco, g: THREE.Group, mat: THREE.Material, r: number, u
   return d;
 };
 
+/**
+ * Cañón rotativo M61 Vulcan (o equivalente de seis tubos) con su tambor y la cinta de alimentación, como en f_0001.
+ * Medidas reales aproximadas (M61A1: 1,88 m de largo, tubos de 1,52 m, 20 mm; tambor del F-15 de 940 disparos ≈ 0,9 m de
+ * diámetro: medida estimada, sin plano oficial). `k`: unidades del marco por metro. Ejes locales: y adelante, z arriba.
+ */
+const canonRotativo = (k: number) => {
+  const g = new THREE.Group();
+  g.userData.parte = 'CAÑÓN';
+  const pavonado = metal('#4E5257', 0.32, 0.92);
+  const claro = metal('#8C9096', 0.28, 0.95);
+  const r = (m: number) => m * k;
+  const cil = (mat: THREE.Material, ra: number, rb: number, l: number, y: number, x = 0, z = 0, lados = 20, padre: THREE.Object3D = g) => {
+    const c = new THREE.Mesh(new THREE.CylinderGeometry(r(rb), r(ra), r(l), lados), mat);
+    c.position.set(r(x), r(y + l / 2), r(z));
+    padre.add(c);
+    return c;
+  };
+  // Carcasa del rotor y caja de mecanismos detrás.
+  cil(pavonado, 0.13, 0.13, 0.34, 0);
+  cil(claro, 0.135, 0.135, 0.03, 0.05);
+  cil(claro, 0.135, 0.135, 0.03, 0.27);
+  const caja = new THREE.Mesh(new THREE.BoxGeometry(r(0.2), r(0.22), r(0.17)), pavonado);
+  caja.position.set(0, r(-0.1), 0);
+  g.add(caja);
+  const motor = cil(claro, 0.06, 0.06, 0.16, -0.32, 0.0, 0.0, 14);
+  void motor;
+  // Adaptador de alimentación (donde entra la cinta) a un costado de la carcasa.
+  const adapt = new THREE.Mesh(new THREE.BoxGeometry(r(0.12), r(0.24), r(0.2)), pavonado);
+  adapt.position.set(r(-0.17), r(0.14), r(0.04));
+  g.add(adapt);
+  // Haz giratorio: seis tubos, abrazadera media y abrazadera de boca.
+  const haz = new THREE.Group();
+  haz.userData.haz = true;
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2;
+    cil(claro, 0.024, 0.021, 1.52, 0.32, Math.cos(a) * 0.072, Math.sin(a) * 0.072, 12, haz);
+  }
+  cil(pavonado, 0.03, 0.03, 1.5, 0.32, 0, 0, 10, haz);
+  cil(pavonado, 0.112, 0.112, 0.05, 1.05, 0, 0, 24, haz);
+  cil(pavonado, 0.108, 0.108, 0.07, 1.74, 0, 0, 24, haz);
+  g.add(haz);
+  return g;
+};
+
+/** Tambor de munición (eje lateral, con aros) y la cinta articulada que sube hasta el cañón. Devuelve el grupo. */
+const tamborYCinta = (k: number, tambor: THREE.Vector3, entrada: THREE.Vector3, lateral: number) => {
+  const g = new THREE.Group();
+  g.userData.parte = 'CAÑÓN';
+  const r = (m: number) => m * k;
+  const chapa = metal('#B6B2AA', 0.3, 0.9);
+  const aro = metal('#6E6A63', 0.4, 0.9);
+  const rt = 0.42, lt = 1.0;
+  const cuerpo = new THREE.Mesh(new THREE.CylinderGeometry(r(rt), r(rt), r(lt), 40), chapa);
+  cuerpo.rotation.z = Math.PI / 2;
+  cuerpo.position.copy(tambor);
+  g.add(cuerpo);
+  for (const f of [-0.48, -0.2, 0.2, 0.48]) {
+    const t = new THREE.Mesh(new THREE.TorusGeometry(r(rt * 1.01), r(0.018), 8, 40), aro);
+    t.rotation.y = Math.PI / 2;
+    t.position.copy(tambor).add(new THREE.Vector3(r(lt * f), 0, 0));
+    g.add(t);
+  }
+  const tapa = new THREE.Mesh(new THREE.CylinderGeometry(r(0.16), r(0.2), r(0.12), 20), aro);
+  tapa.rotation.z = Math.PI / 2;
+  tapa.position.copy(tambor).add(new THREE.Vector3(r(lt / 2 + 0.06) * Math.sign(lateral || 1), 0, 0));
+  g.add(tapa);
+  // Dos cintas (alimentación y retorno de vainas), de eslabones de latón, en curva del tambor al cañón.
+  const eslabon = new THREE.BoxGeometry(r(0.11), r(0.03), r(0.05));
+  const laton = metal('#9C8558', 0.38, 0.85);
+  for (const d of [-0.12, 0.12]) {
+    const a = tambor.clone().add(new THREE.Vector3(r(lt * 0.5 * Math.sign(lateral || 1) * 0.6 + d), r(0.1), r(rt * 0.9)));
+    const b = entrada.clone().add(new THREE.Vector3(0, r(d * 0.6), r(d * 0.4)));
+    const m1 = a.clone().lerp(b, 0.35).add(new THREE.Vector3(0, 0, r(0.35)));
+    const m2 = a.clone().lerp(b, 0.75).add(new THREE.Vector3(0, 0, r(0.18)));
+    const curva = new THREE.CatmullRomCurve3([a, m1, m2, b]);
+    const n = Math.max(12, Math.round(curva.getLength() / r(0.032)));
+    for (let i = 0; i <= n; i++) {
+      const p = curva.getPointAt(i / n), tg = curva.getTangentAt(i / n);
+      const e = new THREE.Mesh(eslabon, laton);
+      e.position.copy(p);
+      e.lookAt(p.clone().add(tg));
+      e.rotateZ(i % 2 ? 0.25 : -0.25);
+      g.add(e);
+    }
+  }
+  return g;
+};
+
+/**
+ * Cargas bajo las alas de un caza (como f_0181 y f_0337): pilón en cada ala con dos misiles de alcance medio (AIM-120:
+ * 3,65 m × 0,178 m) y uno corto en la punta del pilón (AIM-9: 2,87 m × 0,127 m), más un depósito ventral (≈ 2 300 L,
+ * medidas aproximadas). La posición sale de la propia malla: el pilón cuelga del intradós medido en ese punto del ala.
+ */
+const cargasBajoAlas = (pieza: THREE.Object3D, m: Marco, metros: number) => {
+  const k = m.largo / metros;
+  const g = new THREE.Group();
+  const pintura = new THREE.MeshStandardMaterial({color: '#D9DBDC', roughness: 0.5, metalness: 0.15});
+  const gris = new THREE.MeshStandardMaterial({color: '#8E959C', roughness: 0.45, metalness: 0.4});
+  const negro = new THREE.MeshStandardMaterial({color: '#2B2E31', roughness: 0.55, metalness: 0.2});
+  const pts: THREE.Vector3[] = [];
+  vertices(pieza, (p) => pts.push(p.clone()));
+  const intrados = (x: number) => {
+    // Vértices del ala en esa franja lateral: cuerda (u) e intradós (z mínima).
+    let u0 = Infinity, u1 = -Infinity, z = Infinity;
+    for (const p of pts) {
+      if (Math.abs(Math.abs(p.x) - Math.abs(x)) > m.semiAncho * 0.05 || Math.sign(p.x) !== Math.sign(x)) continue;
+      u0 = Math.min(u0, p.y);
+      u1 = Math.max(u1, p.y);
+      z = Math.min(z, p.z);
+    }
+    return Number.isFinite(z) ? {y: (u0 + u1) / 2, z, cuerda: u1 - u0} : null;
+  };
+  const misil = (largo: number, diam: number, y: number, x: number, z: number) => {
+    const s = new THREE.Group();
+    const rr = (diam / 2) * k, l = largo * k;
+    const cuerpo = new THREE.Mesh(new THREE.CylinderGeometry(rr, rr, l * 0.86, 14), pintura);
+    s.add(cuerpo);
+    const nariz = new THREE.Mesh(new THREE.ConeGeometry(rr, l * 0.14, 14), gris);
+    nariz.position.y = l * 0.5;
+    s.add(nariz);
+    const tob = new THREE.Mesh(new THREE.CylinderGeometry(rr * 0.8, rr * 0.9, l * 0.03, 12), negro);
+    tob.position.y = -l * 0.445;
+    s.add(tob);
+    for (let i = 0; i < 4; i++) for (const [fy, tam] of [[-0.38, 2.4], [0.12, 1.6]] as const) {
+      const a = new THREE.Mesh(new THREE.BoxGeometry(rr * tam * 2, l * 0.07, rr * 0.08), gris);
+      a.position.y = l * fy;
+      a.rotation.y = (i * Math.PI) / 2 + Math.PI / 4;
+      s.add(a);
+    }
+    for (const fy of [0.25, -0.1]) { // franjas de identificación
+      const f = new THREE.Mesh(new THREE.CylinderGeometry(rr * 1.01, rr * 1.01, l * 0.012, 14), metal('#C9A23A', 0.5, 0.2));
+      f.position.y = l * fy;
+      s.add(f);
+    }
+    s.position.set(x, y, z);
+    g.add(s);
+  };
+  for (const lado of [-1, 1]) {
+    const x = lado * m.semiAncho * 0.46;
+    const w = intrados(x);
+    if (!w) continue;
+    const alto = 0.35 * k;
+    const pilon = new THREE.Mesh(new THREE.BoxGeometry(0.16 * k, Math.min(w.cuerda * 0.55, 2.6 * k), alto), gris);
+    pilon.position.set(x, w.y, w.z - alto / 2);
+    g.add(pilon);
+    const zc = w.z - alto - 0.12 * k;
+    misil(3.65, 0.178, w.y + 0.2 * k, x - 0.26 * k, zc);
+    misil(3.65, 0.178, w.y + 0.2 * k, x + 0.26 * k, zc);
+    misil(2.87, 0.127, w.y + 0.5 * k, x, zc - 0.22 * k);
+  }
+  // Depósito ventral bajo el fuselaje.
+  let zv = Infinity;
+  for (const p of pts) if (Math.abs(p.x) < m.radio * 0.4 && (p.y - m.caja.min.y) / m.tam.y > 0.35 && (p.y - m.caja.min.y) / m.tam.y < 0.55) zv = Math.min(zv, p.z);
+  if (Number.isFinite(zv)) {
+    const rr = 0.4 * k, l = 5.0 * k;
+    const yc = m.caja.min.y + 0.45 * m.tam.y;
+    const dep = new THREE.Mesh(new THREE.CapsuleGeometry(rr, l - 2 * rr, 6, 16), pintura);
+    dep.position.set(0, yc, zv - rr - 0.2 * k);
+    g.add(dep);
+  }
+  // Los grupos van a lo largo de y; las cápsulas y cilindros de Three nacen en y: ya están orientados.
+  return g;
+};
+
 const BIMOTORES = /f-15|f-14|f-18|fa-18|f\/a-18|f-22|su-2[7-9]|su-3[0-5]|su-57|mig-29|mig-31|mig-25|typhoon|rafale|j-1[0-6]|j-20|tornado|b-1|ef-2000/;
 
 /** Piezas internas sólidas de la pieza por familia, colocadas sobre su caja y su eje reales. */
@@ -474,9 +653,9 @@ const interior = (clave: string, nombre: string, m: Marco) => {
   const cobre = metal('#B87333', 0.35, 0.95);
   const caliente = metal('#6B2A1C', 0.4, 0.7, '#FF4A1A', 1.6);
   const deposito = metal('#C89B3C', 0.5, 0.4, '#3A2A08', 0.3);
-  const cable = metal('#D9B44A', 0.5, 0.6);
-  const azul = metal('#2F6FA8', 0.35, 0.6);
-  const carcasa = metal('#5A626C', 0.45, 0.85);
+  const cable = metal('#4A4236', 0.6, 0.5);
+  const azul = metal('#3C4148', 0.6, 0.5);
+  const carcasa = metal('#4A4F55', 0.5, 0.85);
   carcasa.side = THREE.DoubleSide;
   caliente.side = THREE.DoubleSide;
   const r = m.radio;
@@ -490,14 +669,24 @@ const interior = (clave: string, nombre: string, m: Marco) => {
       tuboEje(m, g, caliente, rm * 0.92, rm * 0.86, 0.02, 0.12, x, -0.1, 24, true, true); // postquemador
       tuboEje(m, g, oscuro, rm * 0.2, rm * 0.2, 0.12, 0.42, x, -0.1, 12); // eje
       for (let i = 0; i < 9; i++) discoAlabes(m, g, i < 4 ? acero : cobre, rm * 0.95, 0.24 + i * 0.022, x, -0.1, 18 + i);
-      tuboEje(m, g, acero, rm * 0.75, rm * 0.95, 0.42, 0.6, x * 1.25, -0.12, 20, true); // conducto de admisión
-      for (let k = 0; k < 3; k++) tuboEje(m, g, cable, r * 0.018, r * 0.018, 0.16, 0.7, x * 0.6 + (k - 1) * 0.08, 0.35, 6);
+      tuboEje(m, g, carcasa, rm * 0.75, rm * 0.95, 0.42, 0.6, x * 1.25, -0.12, 20, true); // conducto de admisión
+      for (let k = 0; k < 3; k++) tuboEje(m, g, cable, r * 0.008, r * 0.008, 0.16, 0.7, x * 0.6 + (k - 1) * 0.08, 0.35, 6);
     }
-    // Depósitos de combustible y cañón rotativo de seis tubos a un costado.
-    tuboEje(m, g, deposito, r * 0.5, r * 0.5, 0.44, 0.6, 0, 0.15, 20);
-    for (let i = 0; i < 6; i++) {
-      const a = (i / 6) * Math.PI * 2;
-      tuboEje(m, g, oscuro, r * 0.035, r * 0.035, 0.6, 0.78, 0.7 + Math.cos(a) * 0.1, 0.25 + Math.sin(a) * 0.1, 8);
+    // Depósito de combustible del fuselaje (sin color de señal: metal mate, como en f_0001).
+    tuboEje(m, g, metal('#57544F', 0.6, 0.5), r * 0.5, r * 0.5, 0.42, 0.52, 0, 0.15, 20);
+    // Cañón rotativo de seis tubos en la raíz del ala derecha (+x) de los cazas, con tambor y cinta (f_0001).
+    const pz = piezaPorClave(clave);
+    const metros = pz?.metros?.[0] ?? 0;
+    if (pz?.tipo === 'avion' && metros > 8 && metros < 25) {
+      const k = m.largo / metros;
+      const largoU = 1.88 / metros;
+      const u0 = 0.63 - largoU; // la boca, un poco por detrás de la cabina
+      const canon = canonRotativo(k);
+      canon.position.copy(enEje(m, u0, 1.05, 0.25));
+      if (m.vertical) canon.rotation.x = Math.PI / 2;
+      g.add(canon);
+      const entrada = enEje(m, u0 + 0.18 / metros, 1.05, 0.25).add(new THREE.Vector3(-0.2 * k, 0, 0.06 * k));
+      g.add(tamborYCinta(k, enEje(m, u0 - 1.6 / metros, 0.35, 0.35), entrada, 1));
     }
     // Asiento, consola y antena del radar en el morro.
     const asiento = new THREE.Mesh(new THREE.BoxGeometry(r * 0.5, r * 0.45, r * 0.9), azul);
@@ -576,6 +765,8 @@ type Escena = {
   rotulo: THREE.Sprite | null; guia: THREE.Line | null; anclaRotulo: THREE.Vector3 | null; aro: THREE.Sprite | null;
   nubes: THREE.ShaderMaterial[]; suelo: THREE.ShaderMaterial | null; brillos: THREE.Sprite[];
   sol: THREE.Vector3; aereo: boolean; centro: THREE.Vector3; tamano: number;
+  /** La parte resaltada es una pieza interior modelada (rayos X): la cámara se acerca a ella. */
+  parteInterna: boolean;
 };
 
 let renderer: THREE.WebGLRenderer | null = null;
@@ -713,8 +904,20 @@ const construir = (e: ElemDetalle): Escena | null => {
   // Acabado PBR en todas las superficies pintadas o metálicas de la pieza (paneles a la escala real: ~1 m en un caza de 19 m).
   const metros = piezaPorClave(clave)?.metros?.[0] ?? 20;
   const densidad = Math.max(4, Math.min(40, metros * 0.9)) / marco.largo;
+  // Cargas bajo las alas de un caza en los planos exteriores (héroe y holograma), como f_0181 y f_0337.
+  const pzc = piezaPorClave(clave);
+  if (pzc?.tipo === 'avion' && (pzc.metros?.[0] ?? 0) > 8 && (pzc.metros?.[0] ?? 0) < 25 && (e.modo === 'heroe' || e.modo === 'holograma')) {
+    pieza.add(cargasBajoAlas(pieza, marco, pzc.metros![0]));
+  }
   // ?sinAcabado (o window.eeSinAcabado): sin el acabado PBR, para la comparación antes/después (docs/img/texturas-*.jpg).
   const sinAcabado = Boolean((globalThis as unknown as {eeSinAcabado?: boolean}).eeSinAcabado);
+  // Piezas de héroe menos facetadas: normales suaves en las superficies curvas (fuselaje, toberas), aristas de ala vivas.
+  pieza.traverse((o) => {
+    const mm = o as THREE.Mesh;
+    if (!mm.isMesh || sinAcabado || (mm as THREE.InstancedMesh).isInstancedMesh || !mm.geometry?.attributes.position) return;
+    if (mm.geometry.attributes.position.count > 60000) return;
+    try { mm.geometry = toCreasedNormals(mm.geometry, (38 * Math.PI) / 180); } catch { /* geometría sin índice válido: tal cual */ }
+  });
   pieza.traverse((o) => {
     const mm = o as THREE.Mesh;
     if (!mm.isMesh || sinAcabado) return;
@@ -737,7 +940,7 @@ const construir = (e: ElemDetalle): Escena | null => {
   // Sol bajo (12°; 6° al atardecer), 30° a un lado de la mirada del plano de héroe: su halo entra por el borde del cuadro.
   const elSol = e.cielo === 'atardecer' ? 0.08 : 0.15, azSol = (122 * Math.PI) / 180;
   const sol = new THREE.Vector3(Math.sin(azSol) * Math.cos(elSol), Math.sin(elSol), Math.cos(azSol) * Math.cos(elSol)).normalize();
-  const luz = new THREE.DirectionalLight(e.cielo === 'atardecer' ? '#FFC58A' : '#FFF1DC', 3.2);
+  const luz = new THREE.DirectionalLight(e.cielo === 'atardecer' ? '#FFC58A' : '#FFE6C4', 3.4);
   luz.position.copy(sol).multiplyScalar(10);
   const cieloLuz = new THREE.HemisphereLight('#BFD8FF', aereo ? '#F4F6FA' : '#7A7A60', aereo ? 1.1 : 0.8);
   const contra = new THREE.DirectionalLight('#DDE8FF', 0.9);
@@ -757,13 +960,13 @@ const construir = (e: ElemDetalle): Escena | null => {
   const nubes: THREE.ShaderMaterial[] = [];
   let sueloMat: THREE.ShaderMaterial | null = null;
   if (estudio) {
-    const rej = new THREE.GridHelper(40, 80, '#2A6F8A', '#17384A');
+    const rej = new THREE.GridHelper(40, 80, '#6A6460', '#3A3633');
     rej.position.y = -(marco.vertical ? 0.5 : Math.max(0.12, (marco.tam.z * escala) / 2 + 0.04));
     (rej.material as THREE.Material).transparent = true;
-    (rej.material as THREE.Material).opacity = 0.55;
+    (rej.material as THREE.Material).opacity = 0.3;
     escena.add(rej);
   } else if (aereo && e.modo !== 'ir') {
-    const cob = e.cielo === 'despejado' ? 0.6 : 0.36;
+    const cob = e.cielo === 'despejado' ? 0.6 : 0.42;
     const base = new THREE.Mesh(new THREE.PlaneGeometry(9000, 9000), marDeNubes(sol, cob, 12, false));
     base.rotation.x = -Math.PI / 2;
     base.position.y = -12;
@@ -814,6 +1017,7 @@ const construir = (e: ElemDetalle): Escena | null => {
   let interiorG: THREE.Group | null = null, rotulo: THREE.Sprite | null = null, guia: THREE.Line | null = null;
   let anclaRotulo: THREE.Vector3 | null = null;
   let aro: THREE.Sprite | null = null;
+  let parteInterna = false;
   const necesita = e.modo === 'holograma' || e.modo === 'rayosx' || (e.modo === 'ir');
   if (necesita) {
     const g = hornear(pieza, marco);
@@ -822,38 +1026,81 @@ const construir = (e: ElemDetalle): Escena | null => {
     raiz.add(contenedor);
     if (e.modo === 'rayosx') {
       pieza.visible = false;
-      fantasma = new THREE.Mesh(g, holograma('#BFE6FF', null, familia === 'tierra' || familia === 'mar' ? 0.55 : 0.85, true));
+      fantasma = new THREE.Mesh(g, holograma('#CFDCE4', null, familia === 'tierra' || familia === 'mar' ? 0.55 : 0.85, true));
       contenedor.add(fantasma);
       const ed = new THREE.EdgesGeometry(g, 28);
-      const lineas = new THREE.LineSegments(ed, new THREE.LineBasicMaterial({color: '#BFE6FF', transparent: true, opacity: 0.22,
+      const lineas = new THREE.LineSegments(ed, new THREE.LineBasicMaterial({color: '#D6E2EA', transparent: true, opacity: 0.09,
         blending: THREE.AdditiveBlending, depthWrite: false}));
       contenedor.add(lineas);
       interiorG = interior(clave, nombre, marco);
       contenedor.add(interiorG);
     }
     if (region && e.modo !== 'ir') {
-      holo = new THREE.Mesh(g, holograma(COLOR_HOLO, region, 1.25, false));
-      contenedor.add(holo);
-      // Contorno: aristas de la región (las dos puntas dentro de la caja).
-      const ed = new THREE.EdgesGeometry(g, 20);
-      const p = ed.attributes.position;
-      const dentro = (v: THREE.Vector3) => {
-        const u = marco.vertical ? (v.z - marco.caja.min.z) / marco.tam.z : (v.y - marco.caja.min.y) / marco.tam.y;
-        const al = marco.vertical ? (v.y - marco.caja.min.y) / marco.tam.y : (v.z - marco.caja.min.z) / marco.tam.z;
-        const w = Math.abs(v.x) / marco.semiAncho;
-        return u >= region.u[0] && u <= region.u[1] && al >= region.v[0] && al <= region.v[1] && w >= region.w[0] && w <= region.w[1];
-      };
+      // Rayos X con la parte modelada por dentro (el cañón y su tambor): se resalta solo esa pieza interior, no un trozo
+      // del fuselaje (antes el cian cubría cabina y toma de aire).
+      const internas: THREE.Mesh[] = [];
+      interiorG?.traverse((o) => {
+        let q: THREE.Object3D | null = o;
+        while (q && q !== interiorG && q.userData.parte !== region.nombre) q = q.parent;
+        if (q && q !== interiorG && (o as THREE.Mesh).isMesh) internas.push(o as THREE.Mesh);
+      });
       const sel: number[] = [];
-      const a = new THREE.Vector3(), b = new THREE.Vector3();
       const centro = new THREE.Vector3();
       let n = 0;
-      for (let i = 0; i < p.count; i += 2) {
-        a.fromBufferAttribute(p, i);
-        b.fromBufferAttribute(p, i + 1);
-        if (dentro(a) && dentro(b)) {
-          sel.push(a.x, a.y, a.z, b.x, b.y, b.z);
-          centro.add(a).add(b);
-          n += 2;
+      if (internas.length) {
+        const vistos = new Map<THREE.Material, THREE.Material>();
+        interiorG!.updateMatrixWorld(true);
+        const inv = new THREE.Matrix4().copy(interiorG!.matrixWorld).invert();
+        const caja = new THREE.Box3();
+        const a = new THREE.Vector3();
+        for (const mm of internas) {
+          const mat0 = mm.material as THREE.MeshStandardMaterial;
+          let mat = vistos.get(mat0);
+          if (!mat) {
+            const c = mat0.clone();
+            c.emissive = new THREE.Color(COLOR_HOLO);
+            c.emissiveIntensity = 0.05;
+            vistos.set(mat0, c);
+            mat = c;
+          }
+          mm.material = mat;
+          const rel = new THREE.Matrix4().multiplyMatrices(inv, mm.matrixWorld);
+          const ed = new THREE.EdgesGeometry(mm.geometry, 35);
+          const pp = ed.attributes.position;
+          for (let i = 0; i < pp.count; i++) {
+            a.fromBufferAttribute(pp, i).applyMatrix4(rel);
+            sel.push(a.x, a.y, a.z);
+            caja.expandByPoint(a);
+          }
+        }
+        // El ancla va sobre el haz de tubos (la pieza que da nombre), no en medio del tambor.
+        const canon = internas.find((x) => x.parent?.userData.haz) ?? internas[0];
+        const rel = new THREE.Matrix4().multiplyMatrices(inv, canon.matrixWorld);
+        centro.set(0, 0, 0).applyMatrix4(rel);
+        n = 1;
+        parteInterna = true;
+        void caja;
+      } else {
+        holo = new THREE.Mesh(g, holograma(COLOR_HOLO, region, 1.25, false));
+        contenedor.add(holo);
+        // Contorno: aristas de la región (las dos puntas dentro de la caja).
+        const ed = new THREE.EdgesGeometry(g, 20);
+        const p = ed.attributes.position;
+        const dentro = (v: THREE.Vector3) => {
+          const u = marco.vertical ? (v.z - marco.caja.min.z) / marco.tam.z : (v.y - marco.caja.min.y) / marco.tam.y;
+          const al = marco.vertical ? (v.y - marco.caja.min.y) / marco.tam.y : (v.z - marco.caja.min.z) / marco.tam.z;
+          const w = Math.abs(v.x) / marco.semiAncho;
+          return u >= region.u[0] && u <= region.u[1] && al >= region.v[0] && al <= region.v[1] && w >= region.w[0] && w <= region.w[1];
+        };
+        const a = new THREE.Vector3(), b = new THREE.Vector3();
+        for (let i = 0; i < p.count; i += 2) {
+          a.fromBufferAttribute(p, i);
+          b.fromBufferAttribute(p, i + 1);
+          if (dentro(a) && dentro(b)) {
+            sel.push(a.x, a.y, a.z, b.x, b.y, b.z);
+            centro.add(a).add(b);
+            n += 2;
+          }
         }
       }
       const eg = new THREE.BufferGeometry();
@@ -896,6 +1143,9 @@ const construir = (e: ElemDetalle): Escena | null => {
         holo = new THREE.Mesh(g, holograma('#FFFFFF', calor, 2.2, false));
         contenedor.add(holo);
       }
+      // El cañón también sale tibio (dispara y lo calienta el sol): el blanco se lee entero, no solo su motor.
+      const tibio = regionDe(clave, 'canon');
+      if (tibio) contenedor.add(new THREE.Mesh(g, holograma('#FFFFFF', tibio, 0.9, false)));
     }
   }
   // Postquemadores encendidos en el plano de héroe de un caza (f_0337): un brillo en cada tobera.
@@ -915,7 +1165,7 @@ const construir = (e: ElemDetalle): Escena | null => {
   }
   const camara = new THREE.PerspectiveCamera(28, 16 / 9, 0.01, 12000);
   return {escena, camara, pieza: raiz, marco, familia, holo, bordes, fantasma, interior: interiorG, rotulo, guia, anclaRotulo, aro, nubes,
-    suelo: sueloMat, brillos, sol, aereo, centro: new THREE.Vector3(), tamano};
+    suelo: sueloMat, brillos, sol, aereo, centro: new THREE.Vector3(), tamano, parteInterna};
 };
 
 const escenaDe = (e: ElemDetalle) => {
@@ -950,18 +1200,28 @@ const poseCamara = (s: Escena, e: ElemDetalle, avance: number, bajada: number, a
   cam.fov = fov;
   const tanV = Math.tan((fov * Math.PI) / 360);
   const tanH = tanV * aspecto;
-  const llenar = e.modo === 'ir' ? 0.42 : e.modo === 'rayosx' || e.modo === 'holograma' ? 0.86 : 0.78;
+  // Héroe de un avión: pequeño en un cielo grande, como f_0337 (≈ 45 % del ancho); en tierra llena más.
+  const llenar = e.modo === 'ir' ? 0.42 : e.modo === 'rayosx' || e.modo === 'holograma' ? 0.86 : s.aereo ? 0.7 : 0.78;
   const dist = vertical ? 0.5 / (tanV * llenar) : 0.5 / (Math.min(tanH, tanV * 1.9) * llenar);
-  const pasos: Record<string, [number, number]> = {heroe: [-38, 11], holograma: [-62, 16], rayosx: [-82, 12], ir: [-25, 52]};
-  const [az0, el0] = pasos[e.modo] ?? pasos.heroe;
+  const pasos: Record<string, [number, number]> = {heroe: [-44, 3], holograma: [-62, 16], rayosx: [-82, 12], ir: [-25, 52]};
+  let [az0, el0] = pasos[e.modo] ?? pasos.heroe;
+  // Rayos X de una parte modelada por dentro (cañón): plano cercano de tres cuartos delantero desde el lado de la parte,
+  // como f_0001; el encuadre se centra entre la parte y el centro de la pieza.
+  const cerca = e.modo === 'rayosx' && s.anclaRotulo && s.parteInterna;
+  if (cerca) {
+    az0 = (s.anclaRotulo!.x >= 0 ? 1 : -1) * 148;
+    el0 = 6;
+  }
   const az = ((az0 + e.giro * (avance - 0.5)) * Math.PI) / 180;
   const el = (Math.max(-10, el0 + (vertical ? -4 : 0)) * Math.PI) / 180;
   // Bajada: de cenital y lejos (el mapa visto desde arriba) a la pose, con la curva rápida al final.
   const k = 1 - Math.pow(1 - bajada, 2.4);
   const elev = el + (Math.PI / 2 - 0.05 - el) * (1 - k);
-  const d = dist * (1 + 14 * Math.pow(1 - k, 1.6));
-  const objetivo = new THREE.Vector3(0, vertical ? 0.05 : 0, 0);
-  cam.position.set(objetivo.x + d * Math.sin(az) * Math.cos(elev), objetivo.y + d * Math.sin(elev), objetivo.z + d * Math.cos(az) * Math.cos(elev));
+  const d = dist * (cerca ? 0.2 : 1) * (1 + 14 * Math.pow(1 - k, 1.6));
+  // Héroe en vuelo: la cámara mira por encima del avión (queda en el tercio bajo y el horizonte entra arriba, f_0337).
+  const alzar = e.modo === 'heroe' && s.aereo && !vertical ? d * Math.tan((5 * Math.PI) / 180) : 0;
+  const objetivo = cerca ? s.anclaRotulo!.clone().multiplyScalar(0.8) : new THREE.Vector3(0, vertical ? 0.05 : alzar, 0);
+  cam.position.set(objetivo.x + d * Math.sin(az) * Math.cos(elev), objetivo.y - alzar + d * Math.sin(elev), objetivo.z + d * Math.cos(az) * Math.cos(elev));
   cam.up.set(0, 1, 0);
   cam.lookAt(objetivo);
   // Leve balanceo en el plano de héroe (cámara de persecución) y temblor del pod en IR.
@@ -1160,8 +1420,8 @@ export const pintarDetalle = (ctx: CanvasRenderingContext2D, w: number, h: numbe
   for (const m of [s.holo, s.fantasma]) if (m) (m.material as THREE.ShaderMaterial).uniforms.uT.value = tiempo;
   // Holograma: se enciende tras la bajada, con un parpadeo de arranque.
   const enc = suave((bajada - 0.6) / 0.3) * (e.modo === 'holograma' ? suave((tiempo - e.entrada) / 0.5) * 0.85 + 0.15 : 1);
-  if (s.holo) (s.holo.material as THREE.ShaderMaterial).uniforms.uI.value = (e.modo === 'ir' ? 2.2 : 1.25) * enc * (0.9 + 0.1 * Math.sin(tiempo * 17));
-  if (s.bordes) (s.bordes.material as THREE.LineBasicMaterial).opacity = 0.95 * enc;
+  if (s.holo) (s.holo.material as THREE.ShaderMaterial).uniforms.uI.value = (e.modo === 'ir' ? 1.5 : 1.25) * enc * (0.9 + 0.1 * Math.sin(tiempo * 17));
+  if (s.bordes) (s.bordes.material as THREE.LineBasicMaterial).opacity = (s.parteInterna ? 0.45 : 0.95) * enc;
   for (const b of s.brillos) b.scale.setScalar((b.userData.base as number) * (0.9 + 0.12 * Math.sin(tiempo * 23 + b.position.x)));
   if (s.interior) s.interior.traverse((o) => {
     if (o.userData.gira) o.rotation.y = tiempo * 3;
@@ -1200,7 +1460,7 @@ export const pintarDetalle = (ctx: CanvasRenderingContext2D, w: number, h: numbe
   ctx.save();
   if (op > 0) {
     ctx.globalAlpha = op;
-    if (e.modo === 'ir') ctx.filter = 'grayscale(1) contrast(1.35) brightness(0.92)';
+    if (e.modo === 'ir') ctx.filter = 'grayscale(1) contrast(1.6) brightness(0.95)';
     ctx.drawImage(lienzo!, 0, 0, w, h);
     ctx.filter = 'none';
     ctx.globalAlpha = 1;

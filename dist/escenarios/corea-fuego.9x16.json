@@ -407,15 +407,15 @@
   },
   {
    "id": "e0138",
-   "desde": 0.0,
-   "hasta": 3.05,
+   "desde": 0.4,
+   "hasta": 4.6,
    "oculto": false,
    "tipo": "titulo",
    "nombre": "Título",
    "texto": "Corea",
    "subtitulo": "",
    "posicion": "arriba",
-   "fundido": 0.25,
+   "fundido": 0.4,
    "cruza": true
   },
   {
@@ -469,8 +469,8 @@
   },
   {
    "id": "e013d",
-   "desde": 3.05,
-   "hasta": 7.65,
+   "desde": 6.05,
+   "hasta": 10.65,
    "oculto": false,
    "tipo": "cifra",
    "nombre": "de Seúl a la frontera (medido)",

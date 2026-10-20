@@ -355,20 +355,43 @@ export const regionDePlano = (p, pl, t0, t1, lugarPais = null) => {
   const v = vistaEnPlano(pl, (t0 + t1) / 2);
   const ys = [];
   const vistos = new Set();
+  // Zona resaltada con su forma (lugarPais.zona, si el que llama la sabe: países de hoy y entidades de una época): se
+  // mide lo que ocupa en cuadro, no solo el punto del nombre. Con ella cuenta cualquier zona (un imperio solo), no solo
+  // ≥ 3 países (docs/APRENDIZAJES.md, regla 12; épocas 9:16, 20-10: el Imperio aqueménida arriba y medio cuadro vacío).
+  const zona = typeof lugarPais.zona === 'function' ? lugarPais.zona : null;
+  let conForma = 0;
+  let altoForma = 0;
   for (const e of p.elementos ?? []) {
-    if (e.tipo !== 'pais' || e.oculto || e.epoca != null) continue;
+    if (e.tipo !== 'pais' || e.oculto || (e.epoca != null && !zona)) continue;
     if (!((e.desde ?? 0) < t1 - 0.3 && (e.hasta == null || e.hasta > t0 + 0.3))) continue;
     const iso = e.iso ?? e.pais;
-    if (vistos.has(iso)) continue;
+    const clave = `${iso}|${e.epoca ?? ''}`;
+    if (vistos.has(clave)) continue;
+    const forma = zona?.(iso, e);
+    if (forma?.length) {
+      const yy = [];
+      for (const q of forma) {
+        const s = proyectar(v, q, dy);
+        if (s && Math.abs(s.x) <= W / 2 && Math.abs(s.y * k) <= 960) yy.push(960 + s.y * k);
+      }
+      if (yy.length < 2) continue;
+      vistos.add(clave);
+      conForma++;
+      altoForma = Math.max(altoForma, Math.max(...yy) - Math.min(...yy));
+      ys.push(...yy);
+      continue;
+    }
+    if (e.epoca != null) continue;
     const q = lugarPais(iso);
     const s = Array.isArray(q) && proyectar(v, q, dy);
     if (!s || Math.abs(s.x) > W / 2 || Math.abs(s.y) > 270) continue;
-    vistos.add(iso);
+    vistos.add(clave);
     ys.push(960 + s.y * k);
   }
-  if (ys.length < 3) return null;
+  // Una zona con forma cuenta si ocupa algo de verdad (≥ 300 px de alto en cuadro); sin forma, ≥ 3 países, como antes.
+  if (vistos.size < 3 && !(conForma && altoForma >= 300)) return null;
   const [a, b] = [Math.min(...ys), Math.max(...ys)];
-  return {n: ys.length, y: (a + b) / 2, alto: b - a, abajo: b};
+  return {n: vistos.size, y: (a + b) / 2, alto: b - a, abajo: b, forma: conForma > 0};
 };
 
 /**
@@ -379,9 +402,14 @@ export const avisoRegion = (r, conSujeto = false) => {
   if (!r || r.alto > 0.6 * 1920) return null;
   // Con un sujeto propio (lo que estrena el plano, ya centrado en y 760 por la regla #14) la región es contexto: solo se
   // exige que no sea una franja estrecha con relleno debajo.
-  if (!conSujeto && Math.abs(r.y - REEL.centroY) > 180) return `la zona de interés (${r.n} países resaltados) va centrada en y ${Math.round(r.y)}; va en y 760 ± 180`;
+  if (!conSujeto && Math.abs(r.y - REEL.centroY) > 180) return `la zona de interés (${r.n} ${r.n === 1 ? 'zona resaltada' : 'zonas resaltadas'}) va centrada en y ${Math.round(r.y)}; va en y 760 ± 180`;
+  // Zona con forma (una época): acaba por encima de la línea del sujeto (y 760 + 40): todo lo de debajo, hasta la leyenda,
+  // queda vacío aunque la zona sea alta (el Imperio aqueménida arriba; épocas 9:16, 20-10).
+  if (!conSujeto && r.forma && r.abajo < REEL.centroY + 40 && r.alto < 1000) {
+    return `la zona de interés (${r.n} ${r.n === 1 ? 'zona resaltada' : 'zonas resaltadas'}) acaba en y ${Math.round(r.abajo)} y la mitad de abajo del cuadro es relleno`;
+  }
   if (r.abajo < 900 && r.alto < 200) {
-    return `la zona de interés (${r.n} países resaltados) es una franja estrecha (y ${Math.round(r.y - r.alto / 2)}–${Math.round(r.abajo)}) y la mitad de abajo del cuadro es relleno`;
+    return `la zona de interés (${r.n} ${r.n === 1 ? 'zona resaltada' : 'zonas resaltadas'}) es una franja estrecha (y ${Math.round(r.y - r.alto / 2)}–${Math.round(r.abajo)}) y la mitad de abajo del cuadro es relleno`;
   }
   return null;
 };
@@ -408,9 +436,17 @@ export const acercarRegiones = (pv, lugarPais) => {
       const W = anchoRefDe(pv.ancho, pv.alto), dyo = desfaseOptico(pv.ancho, pv.alto);
       const tm = (pl[0].t + fin) / 2;
       const vm = vistaEnPlano(pl, tm);
-      const pts = (pv.elementos ?? []).filter((e) => e.tipo === 'pais' && !e.oculto && e.epoca == null &&
-        (e.desde ?? 0) < fin - 0.3 && (e.hasta == null || e.hasta > pl[0].t + 0.3)).map((e) => lugarPais(e.iso ?? e.pais))
-        .filter((q) => { const s = Array.isArray(q) && proyectar(vm, q, dyo); return s && Math.abs(s.x) <= W / 2 && Math.abs(s.y) <= 270; });
+      const k = 1080 / W;
+      // Con forma (lugarPais.zona), lo que la zona ocupa en cuadro; sin ella, el punto del nombre (regionDePlano).
+      const pts = (pv.elementos ?? []).filter((e) => e.tipo === 'pais' && !e.oculto && (e.epoca == null || lugarPais.zona) &&
+        (e.desde ?? 0) < fin - 0.3 && (e.hasta == null || e.hasta > pl[0].t + 0.3)).flatMap((e) => {
+        const forma = lugarPais.zona?.(e.iso ?? e.pais, e);
+        if (forma?.length) return forma.filter((q) => { const s = proyectar(vm, q, dyo); return s && Math.abs(s.x) <= W / 2 && Math.abs(s.y * k) <= 960; });
+        if (e.epoca != null) return [];
+        const q = lugarPais(e.iso ?? e.pais);
+        const s = Array.isArray(q) && proyectar(vm, q, dyo);
+        return s && Math.abs(s.x) <= W / 2 && Math.abs(s.y) <= 270 ? [q] : [];
+      });
       const c = cajaPts(vm, pts, dyo);
       if (c) {
         const cx = (c[0] + c[2]) / 2;

@@ -17,9 +17,12 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
 | 9 | Una capa que se pone con un botón se ve al instante, también con el editor parado en 0 s | Rutas comerciales invisibles al pulsar (19-10) |
 | 10 | Los vídeos finales los renderiza el usuario con su GPU; los agentes entregan proyectos y hojas de fotogramas | Render por software, ~16 s por fotograma |
 | 11 | Una medida («≈ 480 km») va en el plano de lo que mide (pieza o línea de medida); nunca la traslada el ajuste de lectura a otro plano | Naval 9:16: «≈ 480 km» acababa en el último plano y parecía el largo de la ruta de los aviones (20-10) |
-| 12 | En vertical, la zona de interés (≥ 3 países resaltados en cuadro) va centrada en y 760 ± 180 y no es una franja estrecha con media pantalla de relleno debajo | Elecciones 9:16: Europa arriba y medio cuadro de norte de África (20-10) |
+| 12 | En vertical, la zona de interés (≥ 3 países resaltados en cuadro, o cualquier zona de época medida por su forma) va centrada en y 760 ± 180 y no es una franja estrecha con media pantalla de relleno debajo | Elecciones 9:16: Europa arriba y medio cuadro de norte de África (20-10); épocas 9:16: el Imperio aqueménida arriba y no contaba por no ser un país de hoy (20-10) |
 | 13 | Un rótulo de objeto («Petroleros», «Portaaviones») solo sale con su objeto a la vista; recortar_vidas le devuelve la vida en el plano del rótulo | Explicador de Ormuz: «Petroleros» sobre mar vacío (20-10) |
 | 14 | Nada mueve ni repinta un control de la barra mientras está en uso (desplegable abierto) ni mientras hay un botón pulsado (se reajusta al soltar); se prueba con clic real y CPU cargada (scripts/prueba-barra.mjs, scripts/prueba-menu-mas.mjs) | «Formato» y «Zona segura» no se dejaban usar: la barra se replegaba y los cerraba (20-10); todas las acciones del menú «⋯ Más» fallaban con una pulsación normal (20-10) |
+| 15 | Un mapa de época no impone estilo (atlas por defecto) y sale limpio: rotula los protagonistas y sus vecinos inmediatos, en español, sin culturas sin estado; «Todos los nombres» es opcional | Épocas 20-10: «Bell-shaped burials culture», «White Sheep Turks» y decenas de pueblos rotulados; grabado obligatorio antes de 1900 |
+| 16 | Un nombre automático tapado por un texto de la pieza se apaga entero (caja medida con sus líneas reales); el revisor lo avisa aparte | «CONGRESO DE VIENA» sobre «REINO DE LAS DOS SICILIAS» en tres líneas (20-10) |
+| 17 | El render espera a que estén los datos que pinta (fronteras del año), no a un reloj fijo | Bajo carga salían fronteras de otro año o ninguna (20-10) |
 
 ## Cómo se hacen cumplir
 
@@ -41,3 +44,8 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
   adaptarCamaraReel: cambiar_formato, editor y galería). `servidor/vida-guion.mjs` (objetosConSuRotulo dentro de
   recortarVidas; formasDe nombra también por la pieza 3D). Como el ajuste de lectura solo acepta cambios sin fallos nuevos,
   ya no puede llevarse una medida lejos de lo que mide.
+- **Reglas 15–17** — `scripts/epocas/limpiar_epocas.py` y `nombres_epoca.py` (nombres en español, `cultura`, vecinos `vec`
+  de cada rótulo; los llama `scripts/preparar-historico.py`), `src/epocas.ts` (filtrarRotulos: protagonistas + vecinos,
+  `opciones.nombresEpoca: 'todos'`; epocasListas), `src/main.ts` y `servidor/mcp.mjs` (la época no cambia el estilo),
+  `src/capas.ts` (cajaRotuloPais con líneas), `servidor/mcp.mjs` (rotulosEpocaTapados en revisar_proyecto, «rotulos»),
+  `src/exportar.ts` (esperarListo espera a epocasListas) y `servidor/zona-epoca.mjs` (regla 12 con la forma de la zona).

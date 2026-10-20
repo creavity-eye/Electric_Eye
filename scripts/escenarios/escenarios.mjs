@@ -571,7 +571,7 @@ export const ESCENARIOS = [
       {tipo: 'pais', pais: 'Imperio otomano', epoca: 1914, color: 'adversario', bando: 'Potencias Centrales', desde: 8.4},
       {tipo: 'texto', en: [29.2, 41.9], texto: 'Desde nov. 1914', tamano: 16, desde: 8.6, hasta: 11, solo: 'h'},  // en [31, 40.6] salía cortado en la esquina borrosa
       {tipo: 'pais', pais: 'Reino de Italia', epoca: 1914, color: 'occidente_aliado', bando: 'Entente', desde: 9.4},
-      {tipo: 'texto', en: [12.5, 43.6], texto: 'Desde 1915', tamano: 16, desde: 9.4, hasta: 11, v: {tamano: 11, texto: '1915', en: [13.5, 43.3]}},
+      {tipo: 'texto', en: [12.5, 43.6], texto: 'Desde 1915', tamano: 16, desde: 9.4, hasta: 11, v: {tamano: 11, texto: '1915', en: [11.2, 43.5]}},  // en 13,5° E tapaba MONTENEGRO (revisor, 20-10)
       {tipo: 'ruta', puntos: [[6.2, 50.75], [5.0, 50.6], [3.6, 50.3], [2.9, 49.4]], estilo: 'ataque', anchoKm: 70, color: 'adversario', trazo: 3, desde: 11.6, hasta: 17.2},
       {tipo: 'zona', en: [3.2, 48.95], estilo: 'objetivo', radioKm: 35, desde: 14.6, hasta: 17.2},
       {tipo: 'texto', en: [3.2, 48.55], texto: 'Marne · sept. 1914', tamano: 18, desde: 14.8, hasta: 17.2, v: {tamano: 12, texto: 'Marne', en: [3.4, 48.6]}},  // entero salía cortado por la izquierda
@@ -740,12 +740,13 @@ export const ESCENARIOS = [
       {tipo: 'pais', pais: 'Laos', epoca: 1956, color: 'neutro', bando: 'Laos', desde: 12.4},
       {tipo: 'pais', pais: 'Camboya', epoca: 1956, color: 'neutral', bando: 'Camboya', desde: 12.4},
       // Rótulos de los dos Vietnam (los automáticos van ocultos: opciones.ocultarRotulos) al estrenarse la partición y en el
-      // cierre: 4,4 s, el máximo de un rótulo (docs/REELS-CINE.md §6); después los nombra la leyenda.
+      // cierre: 4,4 s, el máximo de un rótulo (docs/REELS-CINE.md §6); después los nombra la leyenda. En 9:16 el cierre
+      // acaba en el corte de 34 s: el plano siguiente centra la zona (regla 12, con China) y los dejaba bajo la leyenda.
       ...[13.0, 31.4].flatMap((d) => [
         {tipo: 'texto', en: [104.9, 21.85], texto: 'Vietnam\ndel Norte', mayusculas: true, espaciado: 0.18, tamano: 20, color: '#3B3226', desde: d, hasta: +(d + 4.4).toFixed(1),
-          v: {tamano: 13, texto: 'Vietnam\ndel Norte', en: [106.0, 20.45]}},
+          v: {tamano: 13, texto: 'Vietnam\ndel Norte', en: [106.0, 20.45], ...(d > 30 ? {hasta: 33.8} : {})}},
         {tipo: 'texto', en: [108.4, 14.7], texto: 'Vietnam\ndel Sur', mayusculas: true, espaciado: 0.18, tamano: 20, color: '#3B3226', desde: d + 0.4, hasta: +(d + 4.8).toFixed(1),
-          v: {tamano: 13, texto: 'Vietnam\ndel Sur', en: [107.8, 15.84]}},
+          v: {tamano: 13, texto: 'Vietnam\ndel Sur', en: [107.8, 15.84], ...(d > 30 ? {hasta: 33.8} : {})}},
       ]),
       {tipo: 'ruta', nombre: 'Línea de demarcación', puntos: LINEA_17, color: 'bloque', discontinua: false, flecha: false, forma: 'recta', grosor: 5, trazo: 1.4, desde: 14.2},
       {tipo: 'texto', en: [108.9, 17.35], texto: 'Paralelo 17 · provisional', tamano: 18, cursiva: true, desde: 14.8, hasta: 19.2, v: {tamano: 12, texto: 'Paralelo 17', en: [107.8, 17.35]}},  // en 108,2° E rozaba el borde derecho

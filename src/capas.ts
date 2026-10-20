@@ -837,8 +837,14 @@ const cajaRotuloPais = (en: LonLat, q: Record<string, unknown>, iso: string, ple
   proyectar: (l: LngLat) => {x: number; y: number}): [number, number, number, number] => {
   const mundo = 512 * 2 ** z;
   const tam = tamanoPaisPx(q, z, esc, pleno);
-  const medio = anchoRotulo(textoRotulo(q, iso, !pleno), tam, pleno ? 30 : 18) / 2 / mundo;
-  const alto = (tam * 0.6) / mundo;
+  // Un nombre más ancho que su text-max-width (30 em la historia, 18 los vecinos) va en varias líneas: la caja es más
+  // alta y más estrecha («REINO DE LAS DOS SICILIAS» en tres líneas pisaba «CONGRESO DE VIENA» y no se apagaba).
+  const texto = textoRotulo(q, iso, !pleno);
+  const maxEm = pleno ? 30 : 18;
+  const bruto = texto.length * tam * (0.72 + ESPACIADO_PAIS);
+  const lineas = Math.max(1, Math.ceil(bruto / (maxEm * tam)));
+  const medio = Math.min(anchoRotulo(texto, tam, maxEm), bruto / lineas + tam) / 2 / mundo;
+  const alto = (tam * 0.6 * lineas) / mundo;
   const m = MercatorCoordinate.fromLngLat(en);
   const pts = [[-medio, -alto], [medio, -alto], [-medio, alto], [medio, alto]].map(([dx, dy]) =>
     proyectar(new MercatorCoordinate(m.x + dx, m.y + dy).toLngLat()));

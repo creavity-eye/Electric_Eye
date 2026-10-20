@@ -25,7 +25,7 @@
   "formato": "1920x1080",
   "duracion": 45,
   "inclinacion": 58,
-  "fuente": "Natural Earth · Línea de demarcación: trazado aprox. (±3 km) · Fronteras: historical-basemaps (GPL-3.0)",
+  "fuente": "Natural Earth · Línea de demarcación: trazado aprox. (±3 km) · Fronteras aproximadas: historical-basemaps (GPL-3.0)",
   "planos": [
    {
     "n": 1,
@@ -255,7 +255,7 @@
   "formato": "1080x1920",
   "duracion": 45,
   "inclinacion": 55,
-  "fuente": "Natural Earth · Línea de 1954: aprox. · Fronteras: historical-basemaps (GPL-3.0)",
+  "fuente": "Natural Earth · Línea de 1954: aprox. · Fronteras aproximadas: historical-basemaps (GPL-3.0)",
   "planos": [
    {
     "n": 1,
@@ -478,10 +478,11 @@
    }
   ],
   "notas_camara": [
-   "Línea de fuente de 80 caracteres: va en dos líneas.",
+   "Línea de fuente de 92 caracteres: va en dos líneas.",
    "Reel: un trozo de ritmo (28 s) pasa a órbita suave para variar los planos.",
    "Reel: 7 plano(s) de más de 4,5 s partidos en planos de 2,5–4 s (§7.6), con un giro de ±20° en cada corte.",
-   "Reel: 7 plano(s) con varios movimientos a la vez reducidos a uno (§7.5)."
+   "Reel: 7 plano(s) con varios movimientos a la vez reducidos a uno (§7.5).",
+   "Reel: 2 plano(s) acercados para centrar la zona de interés (países resaltados) en vertical."
   ],
   "avisos": []
  },

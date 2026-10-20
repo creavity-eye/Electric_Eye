@@ -745,8 +745,8 @@
   },
   {
    "id": "e008j",
-   "desde": 6.05,
-   "hasta": 8.05,
+   "desde": 13.2,
+   "hasta": 15.4,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Okinawa",
@@ -760,7 +760,7 @@
    "mayusculas": true,
    "cursiva": false,
    "espaciado": 0.2,
-   "fundido": 0.4
+   "fundido": 0.2
   },
   {
    "id": "e008k",

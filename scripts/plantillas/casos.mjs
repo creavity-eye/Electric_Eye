@@ -507,7 +507,8 @@ export const CASOS = [
   {
     id: 'catastrofe', pedido: 'Catástrofe natural: el terremoto de Turquía y Siria de 2023',
     // USGS: Mw 7,8 el 6-2-2023 a las 04:17, epicentro 37,226 N 37,014 E (Pazarcık); Mw 7,5 nueve horas después, 38,011 N
-    // 37,196 E (Elbistan). AFAD: once provincias declaradas zona de desastre; más de 50 000 muertos en Turquía.
+    // 37,196 E (Elbistan). AFAD: once provincias declaradas zona de desastre; 53 537 muertos en Turquía (Ministerio del
+    // Interior, 5-2-2024). Registro con URL y fecha: servidor/datos/cifras-verificadas.json.
     async montar({llamar}) {
       const EPI = [37.014, 37.226], EPI2 = [37.196, 38.011];
       await plan(llamar, 'Terremoto de Turquía y Siria (6-2-2023) en 30 s: epicentro, réplica, radio, zona afectada y cifras oficiales.');

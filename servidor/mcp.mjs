@@ -2,6 +2,7 @@
 // Conector MCP de Electric Eye: le da a Claude (app de escritorio o Claude Code) las
 // herramientas para dirigir el editor. Habla con la pestaña abierta a través del puente
 // local (puente.mjs). Si el puente no está en marcha, lo arranca aquí mismo.
+import {esDe, zonaEpoca} from './zona-epoca.mjs';
 import {request as httpRequest} from 'node:http';
 import {asignarBandos} from './bandos-leyenda.mjs';
 import {aplicarEstiloPedido} from './estilo-pedido.mjs';
@@ -988,7 +989,7 @@ servidor.registerTool('configurar_estilo', {
     'líneas de agua).',
   inputSchema: {
     estilo: z.enum(['atlas', 'documental', 'geopolitico', 'realista', 'noche', 'luces', 'minimal', 'satelite', 'calles', 'hipsometrico', 'tierra', 'noche-dramatica', 'coberturas', 'grabado']).optional(),
-    opciones: z.record(z.any()).optional().describe('Opciones del estilo. ocultarRotulos: string[] (ISO-3, entidad de época o ciudad). ' +
+    opciones: z.record(z.any()).optional().describe('Opciones del estilo. ocultarRotulos: string[] (ISO-3, entidad de época o ciudad). nombresEpoca: "todos" rotula cada entidad de la época (por defecto "limpio": protagonistas y vecinos). ' +
       'paletaAtlas (solo atlas): "crema" (la de CaspianReport), "pizarra", "oliva", "terracota" o "marfil": otra tierra y otro mar ' +
       'con la misma estructura. Úsala para que cada pieza tenga color propio.'),
     duracion: z.number().optional(), fps: z.number().optional(), fuente: z.string().optional(),
@@ -1163,6 +1164,8 @@ const ZONAS_SEGURAS_MARGENES = {estandar: {arriba: 220, abajo: 380, derecha: 140
 const zonaSeguraDeId = (id) => ZONAS_SEGURAS_MARGENES[id] ?? ZONAS_SEGURAS_MARGENES.estandar;
 /** Punto del nombre de un país (paises-etiquetas), para el reencuadre. */
 const puntoPais = (iso) => LUGARES.find((l) => l.tipo === 'pais' && l.iso === iso)?.centro ?? null;
+// Regla 12 con las zonas de una época (servidor/zona-epoca.mjs).
+puntoPais.zona = zonaEpoca;
 
 servidor.registerTool('cambiar_formato', {
   title: 'Cambiar formato', description: 'Pasa la pieza a otro formato: 16:9 (horizontal, YouTube), 4K (3840×2160), 9:16 (Reel/TikTok/Shorts, 1080×1920), 9:16-4K (Reel 4K, 2160×3840), 4:5, 1:1 o 4:3. Reencuadra cada plano con su foco: los pins, zonas, textos, rutas y nombres de país resaltados que se veían en el formato de antes quedan dentro de la zona útil del nuevo (en vertical, la zona segura de la app), con centro y zoom recalculados; los planos sin piezas, ∓0,8 de zoom entre 16:9 y 9:16, la mitad del cambio de ancho en los demás pares y nada entre 1080p y 4K (misma proporción); al cambiar de orientación en el atlas, inclinación +4° en vertical (entre 60 y 65°) y −4° al volver. También fija fps (hasta 60; 4K/60 es ≈ 8 veces más lento que 1080p/30: usa estimar_render) y la zona segura vertical (estandar, meta-reels, universal; ninguna cifra es oficial verificada, ver src/formatos.ts). Después revisa con vista_previa: títulos y fichas deben quedar dentro de la zona segura.',
@@ -1791,7 +1794,11 @@ servidor.registerTool('buscar_bases', {
 });
 
 // ── Épocas y frentes con datos (src/epocas.ts, public/data/historico) ─────────────────────
-const leerHistorico = (archivo) => JSON.parse(readFileSync(join(RAIZ, 'public', 'data', 'historico', archivo), 'utf8'));
+const cacheHistorico = new Map();
+const leerHistorico = (archivo) => {
+  if (!cacheHistorico.has(archivo)) cacheHistorico.set(archivo, JSON.parse(readFileSync(join(RAIZ, 'public', 'data', 'historico', archivo), 'utf8')));
+  return cacheHistorico.get(archivo);
+};
 // Años con fronteras (los a. C. en negativo), de indice.json: el mismo criterio que src/epocas.ts (el más cercano; a igual
 // distancia, el anterior: 117 → 100, 1939 → 1938).
 const ANIOS_EPOCA = leerHistorico('indice.json').anios;
@@ -1832,8 +1839,8 @@ servidor.registerTool('epoca', {
     fecha: z.boolean().optional().describe('rótulo con el año, arriba a la izquierda (por defecto sí)'),
     leyenda: z.boolean().optional().describe('leyenda de bandos abajo a la izquierda (por defecto sí si hay bandos)'),
     archivo: z.number().min(0).max(1).optional().describe('etalonaje de archivo: sepia suave y grano mínimo (0,4–0,6 para 1914–1945)'),
-    estilo_antiguo: z.boolean().optional().describe('antes de 1900 el mapa pasa al estilo grabado (papel antiguo) si no lo ' +
-      'era; false para conservar el estilo actual'),
+    estilo_antiguo: z.boolean().optional().describe('true: pasar al estilo grabado (papel antiguo). Por defecto la época ' +
+      'no cambia el estilo (el atlas habitual u otro elegido sirve para cualquier año)'),
   },
 }, async (a) => {
   const p = await proyectoActual();
@@ -1843,10 +1850,10 @@ servidor.registerTool('epoca', {
   if (anio !== a.anio) avisos.push(`No hay fronteras de ${textoAnio(a.anio)}: se usan las de ${textoAnio(anio)} (las más cercanas).`);
   const fundido = a.fundido ?? 1.5;
   const nuevos = [];
-  // Estilo de mapa antiguo por defecto para una época anterior a 1900 (el mismo criterio que el selector «Época» del editor).
+  // La época no impone estilo (petición del 20-10, como el selector «Época» del editor): grabado solo si se pide.
   let estiloNuevo = false;
-  if (a.anio < 1900 && a.estilo_antiguo !== false && p.estilo !== 'grabado') {
-    avisos.push(`Estilo ${p.estilo} → grabado (mapa antiguo; estilo_antiguo: false para conservarlo).`);
+  if (a.estilo_antiguo === true && p.estilo !== 'grabado') {
+    avisos.push(`Estilo ${p.estilo} → grabado (mapa antiguo, pedido con estilo_antiguo).`);
     p.estilo = 'grabado';
     estiloNuevo = true;
   }
@@ -2386,14 +2393,27 @@ const cajaRotulo = (e) => {
   const em = Math.max(...lineas, 1);
   return {ancho: em * tam + 12, alto: lineas.length * tam * 1.25 + 8, subir: e.tipo === 'pin' ? tam * 1.6 : 0};
 };
+/** Punto y nombre del rótulo automático de una entidad de época (el primero, si tiene dos), o null. */
+const rotuloEpoca = (id, anio) => {
+  try {
+    const fc = leerHistorico(`mundo_${anioConDatos(anio)}.geojson`);
+    const ids = new Set(fc.features.filter((x) => !x.properties?.tipo && esDe(x.properties, id)).map((x) => x.properties.id));
+    const f = fc.features.find((x) => x.properties?.tipo === 'rotulo' && ids.has(x.properties.id));
+    const claves = fc.features.filter((x) => !x.properties?.tipo && ids.has(x.properties.id)).flatMap((x) => [x.properties.id, x.properties.es, x.properties.en]);
+    return f ? {nombre: f.properties.nombre, en: f.geometry.coordinates, zoomMin: f.properties.min_label ?? 0, claves} : null;
+  } catch {
+    return null;
+  }
+};
 /** ¿Se pisan dos rótulos en algún momento en que coinciden? Devuelve el primero (con el zoom), o null. */
-const rotulosChocan = (p, a, b) => {
+const rotulosChocan = (p, a, b, zoomMin = -Infinity, holgura = [0.9, 0.75]) => {
   const desde = Math.max(a.desde ?? 0, b.desde ?? 0);
   const hasta = Math.min(a.hasta ?? p.duracion ?? 60, b.hasta ?? p.duracion ?? 60);
   const [ca, cb] = [cajaRotulo(a), cajaRotulo(b)];
   const lat = (a.en[1] + b.en[1]) / 2;
   for (let t = desde; t <= hasta + 1e-6; t += 0.5) {
     const z = zoomEn(p, t);
+    if (z < zoomMin) continue; // el rótulo aún no sale a ese zoom (min_label)
     // km por px CSS en el lienzo de referencia (teselas de 512 px).
     const kmPx = (40075 * Math.cos((lat * Math.PI) / 180)) / (512 * 2 ** z);
     const dx = Math.abs(a.en[0] - b.en[0]) * 111.32 * Math.cos((lat * Math.PI) / 180) / kmPx;
@@ -2401,12 +2421,45 @@ const rotulosChocan = (p, a, b) => {
     // y de pantalla hacia abajo; la etiqueta del pin va «subir» px por encima de su punto.
     const dy = Math.abs(-(a.en[1] - b.en[1]) * 111.32 / kmPx * 0.6 - ca.subir + cb.subir);
     // Margen: solo solapes claros (cajas aproximadas; mejor callar un roce que mandar a corregir lo que se lee).
-    if (dx < 0.9 * (ca.ancho + cb.ancho) / 2 && dy < 0.75 * (ca.alto + cb.alto) / 2) {
+    if (dx < holgura[0] * (ca.ancho + cb.ancho) / 2 && dy < holgura[1] * (ca.alto + cb.alto) / 2) {
       const mover = Math.round(((ca.alto + cb.alto) / 2 / 0.6) * kmPx + 20);
       return {t: Math.round(t * 10) / 10, zoom: Math.round(z * 10) / 10, mover};
     }
   }
   return null;
+};
+
+/**
+ * Nota (no bloquea): un texto de la pieza encima del nombre automático de una entidad de época que la pieza resalta.
+ * El editor apaga ese nombre mientras el texto lo pisa (capas.ts, rotulosAlBorde): no se pisan, pero la entidad se queda
+ * sin nombre ese rato. revisar_proyecto lo da aparte («rotulos») para que se decida si mover el texto.
+ */
+export const rotulosEpocaTapados = (p) => {
+  const notas = [];
+  const els = (p.elementos ?? []).filter((e) => !e.oculto);
+  // Un texto de la pieza encima del nombre automático de una entidad de época que la pieza resalta («CONGRESO DE VIENA»
+  // sobre REINO DE LAS DOS SICILIAS, «TRAJANO» sobre ITALIA; épocas, 20-10): el editor apaga ese nombre mientras el
+  // texto lo pisa y la entidad se queda sin nombre. Se mide igual que dos rótulos (rotulosChocan), con el punto de rótulo
+  // de la época (public/data/historico) y la letra del atlas.
+  const ocultos = new Set((p.opciones?.ocultarRotulos ?? []).map(String));
+  for (const e of els.filter((x) => x.tipo === 'pais' && x.epoca != null && !ocultos.has(x.iso))) {
+    const r = rotuloEpoca(e.iso, e.epoca);
+    if (!r || r.claves.some((k) => ocultos.has(k))) continue;
+    const nombre = {tipo: 'texto', texto: String(r.nombre).toUpperCase(), tamano: 20, espaciado: 0.15, en: r.en, desde: e.desde, hasta: e.hasta};
+    const sinAcento = (t) => limpiar(t).replace(/\s+/g, ' ');
+    for (const x of els.filter((q) => q.tipo === 'texto' && Array.isArray(q.en) && String(q.texto ?? '').trim() && coinciden(q, e))) {
+      // Un texto que nombra a la propia entidad («Polonia renace» sobre POLONIA) ocupa su lugar a propósito.
+      if ([r.nombre, ...r.claves].some((k) => k && sinAcento(x.texto).includes(sinAcento(k)))) continue;
+      // Hasta 0,1 s antes de que acabe: en su último instante ya ha cortado el plano (otro zoom) y el texto se ha ido.
+      // Solo choques francos (centros a menos de la mitad de las cajas): un roce lo resuelve el editor apagando el nombre.
+      const choque = rotulosChocan(p, {...x, hasta: (x.hasta ?? p.duracion ?? 60) - 0.1}, nombre, r.zoomMin, [0.5, 0.5]);
+      if (choque) {
+        notas.push(`«${x.texto}» tapa el nombre de «${r.nombre}» hacia el segundo ${choque.t} (zoom ${choque.zoom}): el nombre se ` +
+          `apaga mientras dure el texto. Mueve el texto (≈ ${choque.mover} km) o que no coincidan en el tiempo.`);
+      }
+    }
+  }
+  return notas;
 };
 
 export const revisarProyecto = (p, ajustesHitos = null) => {
@@ -3125,8 +3178,11 @@ servidor.registerTool('revisar_proyecto', {
   // Informativo (no es un fallo): hitos y monumentos colocados en su sitio de OSM por el auto-ajuste, y cuánto se movieron.
   const hitos = ajustes?.ajustados?.length ? {hitos_ajustados_osm: ajustes.ajustados.map((a) =>
     `${a.nombre}: ${a.metros} m (${a.por}${a.origen === 'cache' ? ', de la caché' : ''})`)} : {};
-  return texto(fallos.length ? {fallos, que_hacer: 'Corrige cada uno (editar_elemento / borrar_elementos) y vuelve a revisar.', direccion, ...hitos}
-    : {resultado: 'Sin fallos.', direccion, ...hitos});
+  // Nombres de época que un texto tapa (y el editor apaga): aviso aparte, no es un fallo.
+  const rot = rotulosEpocaTapados(p);
+  const extra = rot.length ? {rotulos: rot} : {};
+  return texto(fallos.length ? {fallos, que_hacer: 'Corrige cada uno (editar_elemento / borrar_elementos) y vuelve a revisar.', direccion, ...hitos, ...extra}
+    : {resultado: 'Sin fallos.', direccion, ...hitos, ...extra});
 });
 
 servidor.registerTool('revisar_video', {
