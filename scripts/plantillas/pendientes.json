@@ -26,35 +26,5 @@
       "16:9": "16:9: planos de 4–5 s con más aire lateral; rótulos junto a lo que nombran; leyenda abajo a la izquierda; título arriba.",
       "9:16": "9:16: se monta en 16:9 y se pasa con cambiar_formato 9:16 (reencuadre por foco, sujeto en y 760, inclinación 50–55°, planos de 2,5–4 s); nada de texto en la columna de botones (x ≥ 780 desde y 840) ni bajo y 1500; rótulos de ≤ 3 palabras; un texto de pantalla a la vez."
     }
-  },
-  {
-    "id": "elecciones",
-    "titulo": "Elecciones / mapa político",
-    "reconoce": [
-      "elecciones en R",
-      "resultados electorales de R",
-      "quién ganó en R",
-      "mapa político de R"
-    ],
-    "campos": [
-      "Elección y fecha",
-      "Regiones o países",
-      "Ganador por región con %",
-      "Partidos y colores",
-      "Fuente oficial"
-    ],
-    "gancho": "Gancho (0–3,5 s): zoom_in con todo el mapa ya coloreado y la pregunta «quién ganó dónde» como título en 0,2 s.",
-    "ejemplo": "Mapa de las elecciones europeas de 2024 en 30 s, 16:9: cada país del color del grupo de su partido ganador, el % de los grandes países y el reparto de escaños con fuente (Parlamento Europeo). Revísalo.",
-    "ejemplo_vertical": "Mapa de las elecciones europeas de 2024 en 30 s, vertical 9:16: cada país del color del grupo de su partido ganador, el % de los grandes países y el reparto de escaños con fuente (Parlamento Europeo). Revísalo.",
-    "receta": [
-      "Cada país o región resaltado con el color de su partido y bando = el partido: la leyenda explica los colores (solo los que se ven).",
-      "Planos de 4 s por grupo de regiones vecinas (plano_medio/cenital/detalle), dos rótulos «Región · Partido %» por plano, entrando con el corte.",
-      "Reparto total con un grafico de barras con fuente; cierre con el ganador y la fuente oficial (lectura cta).",
-      "Solo resultados oficiales publicados; las regiones subnacionales sin polígono no se inventan (pin con rótulo)."
-    ],
-    "formatos": {
-      "16:9": "16:9: planos de 4–5 s con más aire lateral; rótulos junto a lo que nombran; leyenda abajo a la izquierda; título arriba.",
-      "9:16": "9:16: se monta en 16:9 y se pasa con cambiar_formato 9:16 (reencuadre por foco, sujeto en y 760, inclinación 50–55°, planos de 2,5–4 s); nada de texto en la columna de botones (x ≥ 780 desde y 840) ni bajo y 1500; rótulos de ≤ 3 palabras; un texto de pantalla a la vez."
-    }
   }
 ]
