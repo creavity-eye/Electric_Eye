@@ -14,6 +14,7 @@
 // render dan el mismo fotograma (todo es función del tiempo del proyecto, sin azar).
 import * as THREE from 'three';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {toCreasedNormals} from 'three/addons/utils/BufferGeometryUtils.js';
 import {crearPiezaDetalle} from './modelos3d';
 import {piezaPorClave} from './catalogo3d';
 import type {ElemDetalle, LonLat, Proyecto} from './proyecto';
@@ -304,8 +305,8 @@ const fondoEstudio = () => new THREE.ShaderMaterial({
 const cielo = (sol: THREE.Vector3, tono: 'nubes' | 'atardecer' | 'despejado') => new THREE.ShaderMaterial({
   side: THREE.BackSide, depthWrite: false,
   uniforms: {
-    uSol: {value: sol}, uCenit: {value: new THREE.Color(tono === 'atardecer' ? '#2A4677' : '#2F6DB8')},
-    uHorizonte: {value: new THREE.Color(tono === 'atardecer' ? '#F2B27A' : '#9EC0E6')},
+    uSol: {value: sol}, uCenit: {value: new THREE.Color(tono === 'atardecer' ? '#2A4677' : '#1C5CC0')},
+    uHorizonte: {value: new THREE.Color(tono === 'atardecer' ? '#F2B27A' : '#8DBBEE')},
     uColSol: {value: new THREE.Color(tono === 'atardecer' ? '#FFB060' : '#FFF0D0')},
   },
   vertexShader: 'varying vec3 vDir; void main(){ vDir = normalize(position); gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); gl_Position.z = gl_Position.w; }',
@@ -389,7 +390,16 @@ const suelo = (sol: THREE.Vector3, agua: boolean, escala: number, termico = fals
       vec3 hierba = mix(vec3(0.26, 0.33, 0.15), vec3(0.42, 0.46, 0.22), a);
       vec3 tierra = vec3(0.45, 0.39, 0.30);
       c = mix(hierba, tierra, smoothstep(0.55, 0.75, b)) * (0.85 + 0.3*cc);`}
-      ${termico ? 'c = vec3(dot(c, vec3(0.3,0.59,0.11))) * 0.55;' : ''}
+      ${termico ? `{
+        // Térmico (f_0277): parcelas con temperatura propia, caminos tibios, arboledas frías en manchas y piedras calientes.
+        vec2 cel = floor(q * 2.2 + vec2(fbm2(q*0.6)*2.0));
+        float parcela = hash2(cel);
+        float camino = 1.0 - smoothstep(0.0, 0.06, abs(fract(q.x*0.9 + fbm2(q*0.5)*0.6) - 0.5));
+        float arbol = smoothstep(0.55, 0.7, fbm2(q*5.0 + 7.0));
+        float grano = ruido2(q*90.0);
+        float tv = 0.22 + parcela*0.38 + b*0.12 + camino*0.28 - arbol*0.2 + grano*0.08 + step(0.985, ruido2(q*40.0))*0.4;
+        c = vec3(clamp(tv * 0.55, 0.0, 1.0));
+      }` : ''}
       float dist = length(vW.xz - cameraPosition.xz);
       c = mix(c, uBruma, clamp(1.0 - exp(-dist / (uEsc * 60.0)), 0.0, 0.95));
       gl_FragColor = vec4(c, 1.0);
@@ -901,6 +911,13 @@ const construir = (e: ElemDetalle): Escena | null => {
   }
   // ?sinAcabado (o window.eeSinAcabado): sin el acabado PBR, para la comparación antes/después (docs/img/texturas-*.jpg).
   const sinAcabado = Boolean((globalThis as unknown as {eeSinAcabado?: boolean}).eeSinAcabado);
+  // Piezas de héroe menos facetadas: normales suaves en las superficies curvas (fuselaje, toberas), aristas de ala vivas.
+  pieza.traverse((o) => {
+    const mm = o as THREE.Mesh;
+    if (!mm.isMesh || sinAcabado || (mm as THREE.InstancedMesh).isInstancedMesh || !mm.geometry?.attributes.position) return;
+    if (mm.geometry.attributes.position.count > 60000) return;
+    try { mm.geometry = toCreasedNormals(mm.geometry, (38 * Math.PI) / 180); } catch { /* geometría sin índice válido: tal cual */ }
+  });
   pieza.traverse((o) => {
     const mm = o as THREE.Mesh;
     if (!mm.isMesh || sinAcabado) return;
@@ -1126,6 +1143,9 @@ const construir = (e: ElemDetalle): Escena | null => {
         holo = new THREE.Mesh(g, holograma('#FFFFFF', calor, 2.2, false));
         contenedor.add(holo);
       }
+      // El cañón también sale tibio (dispara y lo calienta el sol): el blanco se lee entero, no solo su motor.
+      const tibio = regionDe(clave, 'canon');
+      if (tibio) contenedor.add(new THREE.Mesh(g, holograma('#FFFFFF', tibio, 0.9, false)));
     }
   }
   // Postquemadores encendidos en el plano de héroe de un caza (f_0337): un brillo en cada tobera.
@@ -1181,9 +1201,9 @@ const poseCamara = (s: Escena, e: ElemDetalle, avance: number, bajada: number, a
   const tanV = Math.tan((fov * Math.PI) / 360);
   const tanH = tanV * aspecto;
   // Héroe de un avión: pequeño en un cielo grande, como f_0337 (≈ 45 % del ancho); en tierra llena más.
-  const llenar = e.modo === 'ir' ? 0.42 : e.modo === 'rayosx' || e.modo === 'holograma' ? 0.86 : s.aereo ? 0.5 : 0.78;
+  const llenar = e.modo === 'ir' ? 0.42 : e.modo === 'rayosx' || e.modo === 'holograma' ? 0.86 : s.aereo ? 0.7 : 0.78;
   const dist = vertical ? 0.5 / (tanV * llenar) : 0.5 / (Math.min(tanH, tanV * 1.9) * llenar);
-  const pasos: Record<string, [number, number]> = {heroe: [-34, 14], holograma: [-62, 16], rayosx: [-82, 12], ir: [-25, 52]};
+  const pasos: Record<string, [number, number]> = {heroe: [-44, 3], holograma: [-62, 16], rayosx: [-82, 12], ir: [-25, 52]};
   let [az0, el0] = pasos[e.modo] ?? pasos.heroe;
   // Rayos X de una parte modelada por dentro (cañón): plano cercano de tres cuartos delantero desde el lado de la parte,
   // como f_0001; el encuadre se centra entre la parte y el centro de la pieza.
@@ -1400,7 +1420,7 @@ export const pintarDetalle = (ctx: CanvasRenderingContext2D, w: number, h: numbe
   for (const m of [s.holo, s.fantasma]) if (m) (m.material as THREE.ShaderMaterial).uniforms.uT.value = tiempo;
   // Holograma: se enciende tras la bajada, con un parpadeo de arranque.
   const enc = suave((bajada - 0.6) / 0.3) * (e.modo === 'holograma' ? suave((tiempo - e.entrada) / 0.5) * 0.85 + 0.15 : 1);
-  if (s.holo) (s.holo.material as THREE.ShaderMaterial).uniforms.uI.value = (e.modo === 'ir' ? 2.2 : 1.25) * enc * (0.9 + 0.1 * Math.sin(tiempo * 17));
+  if (s.holo) (s.holo.material as THREE.ShaderMaterial).uniforms.uI.value = (e.modo === 'ir' ? 1.5 : 1.25) * enc * (0.9 + 0.1 * Math.sin(tiempo * 17));
   if (s.bordes) (s.bordes.material as THREE.LineBasicMaterial).opacity = (s.parteInterna ? 0.45 : 0.95) * enc;
   for (const b of s.brillos) b.scale.setScalar((b.userData.base as number) * (0.9 + 0.12 * Math.sin(tiempo * 23 + b.position.x)));
   if (s.interior) s.interior.traverse((o) => {
@@ -1440,7 +1460,7 @@ export const pintarDetalle = (ctx: CanvasRenderingContext2D, w: number, h: numbe
   ctx.save();
   if (op > 0) {
     ctx.globalAlpha = op;
-    if (e.modo === 'ir') ctx.filter = 'grayscale(1) contrast(1.35) brightness(0.92)';
+    if (e.modo === 'ir') ctx.filter = 'grayscale(1) contrast(1.6) brightness(0.95)';
     ctx.drawImage(lienzo!, 0, 0, w, h);
     ctx.filter = 'none';
     ctx.globalAlpha = 1;
