@@ -25,7 +25,7 @@ export const CASOS = [
         {tipo: 'zoom_in', desde: 0, duracion: 4, centro: [-50.5, -14.0], zoom: 3.4},
         {tipo: 'plano_medio', desde: 4, duracion: 6, centro: [-47.9, -15.8], zoom: 5.0},
         {tipo: 'detalle', desde: 10, duracion: 4, centro: [-36.6, -8.9], zoom: 6.4},
-        {tipo: 'plano_general', desde: 14, duracion: 5, centro: [-42.0, -16.5], zoom: 4.4},
+        {tipo: 'plano_general', desde: 14, duracion: 5, centro: [-41.6, -17.0], zoom: 4.1},
         {tipo: 'zoom_out', desde: 19, duracion: 5, centro: [-50.5, -14.0], zoom: 3.6},
       ]});
       const {j: km} = await llamar('medir', {puntos: [[-36.63, -8.9], [-46.55, -23.69]]});
@@ -36,8 +36,9 @@ export const CASOS = [
         {tipo: 'pin', en: [-36.63, -8.9], texto: 'CAETÉS · 1945', color: 'aliado', bando: 'Brasil', desde: 10.05, hasta: 14},
         {tipo: 'ruta', puntos: [[-36.63, -8.9], [-46.55, -23.69]], color: 'aliado', bando: 'Brasil', trazo: 4, nombre: 'De Caetés a São Bernardo',
           desde: 14.05, hasta: 19},
-        {tipo: 'pin', en: [-46.55, -23.69], texto: 'SÃO BERNARDO', color: 'aliado', bando: 'Brasil', desde: 14.3, hasta: 19},
-        {tipo: 'texto', en: [-39.5, -16.0], texto: km.texto, desde: 14.5, hasta: 19},
+        {tipo: 'pin', en: [-46.55, -23.69], texto: 'SÃO BERNARDO', color: 'aliado', bando: 'Brasil', desde: 14.3, hasta: 18.6},
+        {tipo: 'texto', en: [-41.0, -16.6], texto: km.texto, desde: 14.5, hasta: 19, cruza: true},
+        {tipo: 'pin', en: [-47.93, -15.78], texto: 'BRASILIA', color: 'aliado', bando: 'Brasil', desde: 19.05, hasta: 23},
         {tipo: 'titulo', texto: 'Tres mandatos', subtitulo: 'Presidente 2003–2011 y desde 2023', desde: 19.3, hasta: 24, lectura: 'titulo'},
       ]});
       await llamar('anadir_personaje', {consulta: 'Lula', desde: 4.05, hasta: 10});

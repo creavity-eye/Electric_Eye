@@ -17,7 +17,7 @@ import {desfaseOptico, esFormatoReel, fueraDeZona, puntosDe, reencuadrar} from '
 import {adaptarCamaraReel, avisosReel, PLANOS_CINE, REEL, TIPOS_CINE} from './planos-cine.mjs';
 import {plantillaReel} from './plantilla-reel.mjs';
 import {buscarPersonajes, datosTarjeta, urlRetrato} from './personajes.mjs';
-import {USER_AGENT} from './retratos.mjs';
+import {imagenComoDataUrl as fotoCommonsDataUrl} from './retratos.mjs';
 import {elementosPersistentes, normalizar as normalizarNombre, objetosDeTexto, recortarVidas} from './vida-guion.mjs';
 import {ajustarLectura, revisarLegibilidad, revisarSolapesPantalla, sinFallosNuevos} from './legibilidad.mjs';
 import {duracionPropuesta, LECTURA, revisarLectura, revisarPlanosTexto, textoDeLectura, TIPOS_LECTURA, tramosDePlanos} from './lectura.mjs';
@@ -2022,9 +2022,7 @@ servidor.registerTool('anadir_personaje', {
   const url = urlRetrato(x, 500);
   if (url) {
     try {
-      const r = await fetch(url, {headers: {'User-Agent': USER_AGENT}});
-      if (!r.ok) throw new Error(`HTTP ${r.status}`);
-      imagen = `data:${r.headers.get('content-type') ?? 'image/jpeg'};base64,${Buffer.from(await r.arrayBuffer()).toString('base64')}`;
+      imagen = await fotoCommonsDataUrl(url);
     } catch (err) {
       avisos.push(`No se pudo bajar el retrato (${err.message}): sale la silueta neutra.`);
     }
@@ -2569,7 +2567,11 @@ export const revisarProyecto = (p, ajustesHitos = null) => {
     // Una cifra («POR SUEZ ≈ 6.000 KM») suelta en mitad de un país lejano se lee como un nombre más del mapa: va junto
     // a lo que mide (su ruta, su pin, su zona) o en el panel de cifra.
     if (/\d/.test(String(e.texto)) && /\b(km|kil[oó]metros|%|d[ií]as|millones|mil|t|mw|gw|barriles|bpd)\b/i.test(String(e.texto))) {
-      const puntos = els.flatMap((x) => (Array.isArray(x.puntos) ? x.puntos : Array.isArray(x.en) && x !== e && x.tipo !== 'texto' ? [x.en] : []));
+      // De una ruta cuentan también los puntos intermedios de cada tramo: «≈ 2000 km» en mitad de una ruta de dos puntos
+      // está junto a lo que mide aunque quede lejos de sus extremos.
+      const tramos = (ps) => ps.flatMap((q, i) => (i ? Array.from({length: 8}, (_, k) => [ps[i - 1][0] + ((q[0] - ps[i - 1][0]) * (k + 1)) / 8,
+        ps[i - 1][1] + ((q[1] - ps[i - 1][1]) * (k + 1)) / 8]) : [q]));
+      const puntos = els.flatMap((x) => (Array.isArray(x.puntos) ? tramos(x.puntos) : Array.isArray(x.en) && x !== e && x.tipo !== 'texto' ? [x.en] : []));
       const cerca = puntos.length ? Math.min(...puntos.map((q) => distKm(e.en, q))) : 0;
       if (puntos.length && cerca > 500) {
         fallos.push(`La cifra «${e.texto}» queda a ${Math.round(cerca)} km de lo que mide: sobre el mapa se lee como un nombre más. ` +
