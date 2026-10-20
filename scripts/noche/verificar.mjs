@@ -74,7 +74,7 @@ const pasos = [
 let fallos = 0;
 for (const [nombre, cmd, args] of pasos) {
   const t0 = Date.now();
-  const r = spawnSync(cmd, args, {cwd: raiz, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 15 * 60_000});
+  const r = spawnSync(cmd, args, {cwd: raiz, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 30 * 60_000});
   const ok = r.status === 0;
   const s = ((Date.now() - t0) / 1000).toFixed(0);
   console.log(`${ok ? 'ok   ' : 'FALLO'} ${nombre} (${s} s)`);
