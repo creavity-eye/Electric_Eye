@@ -1,12 +1,12 @@
 {
  "version": 1,
- "id": "20261020010857-mjai",
- "creado": "2026-10-20T01:08:57.941Z",
+ "id": "20261020035736-mk7d",
+ "creado": "2026-10-20T03:57:36.330Z",
  "nombre": "El asedio",
  "ancho": 1920,
  "alto": 1080,
  "fps": 30,
- "duracion": 15,
+ "duracion": 16,
  "estilo": "atlas",
  "opciones": {
   "relieve": true,
@@ -31,7 +31,7 @@
  "esquema": 2,
  "camara": [
   {
-   "id": "8d3f07cf",
+   "id": "3a7fc97c",
    "t": 0,
    "centro": [
     -67,
@@ -45,21 +45,21 @@
    "plano": "zoom_in"
   },
   {
-   "id": "b2bb690c",
-   "t": 3.49,
+   "id": "990e2354",
+   "t": 3.99,
    "centro": [
     -67,
     14
    ],
-   "zoom": 5.124,
+   "zoom": 5.199,
    "rumbo": 0,
    "inclinacion": 58,
    "curva": "suave",
    "vuelo": false
   },
   {
-   "id": "12754814",
-   "t": 3.5,
+   "id": "c837150d",
+   "t": 4,
    "centro": [
     -66.5,
     14.5
@@ -73,8 +73,8 @@
    "corte": true
   },
   {
-   "id": "8bdd52ca",
-   "t": 6.49,
+   "id": "2fc444d9",
+   "t": 6.99,
    "centro": [
     -66.5,
     14.5
@@ -86,13 +86,13 @@
    "vuelo": false
   },
   {
-   "id": "5a14f95d",
-   "t": 6.5,
+   "id": "7211aaab",
+   "t": 7,
    "centro": [
     -66.6,
-    14.7
+    14.2
    ],
-   "zoom": 6.6,
+   "zoom": 6,
    "rumbo": 0,
    "inclinacion": 58,
    "curva": "suave",
@@ -101,21 +101,21 @@
    "corte": true
   },
   {
-   "id": "9aea4398",
-   "t": 9.49,
+   "id": "4866f268",
+   "t": 10.49,
    "centro": [
     -66.6,
-    14.7
+    14.2
    ],
-   "zoom": 6.735,
+   "zoom": 6.158,
    "rumbo": 0,
    "inclinacion": 58,
    "curva": "suave",
    "vuelo": false
   },
   {
-   "id": "7400c46c",
-   "t": 9.5,
+   "id": "42576668",
+   "t": 10.5,
    "centro": [
     -66.6,
     14.7
@@ -128,8 +128,8 @@
    "corte": true
   },
   {
-   "id": "e33caf3b",
-   "t": 11.99,
+   "id": "bd6a7407",
+   "t": 12.99,
    "centro": [
     -66.6,
     14.7
@@ -141,8 +141,8 @@
    "vuelo": false
   },
   {
-   "id": "4b8d98a8",
-   "t": 12,
+   "id": "717571d6",
+   "t": 13,
    "centro": [
     -66.5,
     14
@@ -156,8 +156,8 @@
    "corte": true
   },
   {
-   "id": "9a2ef4e0",
-   "t": 15,
+   "id": "098f8914",
+   "t": 16,
    "centro": [
     -66.5,
     14
@@ -171,7 +171,7 @@
  ],
  "elementos": [
   {
-   "id": "09188f9f",
+   "id": "3a10e84d",
    "desde": 0,
    "hasta": null,
    "oculto": false,
@@ -186,9 +186,9 @@
    "fundido": 0.6
   },
   {
-   "id": "98a7c96f",
+   "id": "ac13f242",
    "desde": 0,
-   "hasta": 3.5,
+   "hasta": 4,
    "oculto": false,
    "bando": "EE. UU.",
    "tipo": "pais",
@@ -201,7 +201,7 @@
    "fundido": 0.6
   },
   {
-   "id": "59103798",
+   "id": "78cf9b59",
    "desde": 0.4,
    "hasta": null,
    "oculto": false,
@@ -210,9 +210,9 @@
    "fundido": 0.5
   },
   {
-   "id": "535b1855",
+   "id": "902d0ea3",
    "desde": 0.2,
-   "hasta": 4.6,
+   "hasta": 5.1,
    "oculto": false,
    "tipo": "titulo",
    "nombre": "Título",
@@ -224,15 +224,41 @@
    "cruza": true
   },
   {
-   "id": "ed0becd6",
-   "desde": 3.55,
-   "hasta": 6.5,
+   "id": "004f4b5b",
+   "desde": 4.05,
+   "hasta": 7,
+   "oculto": false,
+   "tipo": "ruta",
+   "nombre": "Puerto Rico–costa",
+   "puntos": [
+    [
+     -66.1,
+     18.4
+    ],
+    [
+     -66.9,
+     10.5
+    ]
+   ],
+   "color": "#9A9084",
+   "grosor": 4,
+   "discontinua": true,
+   "flecha": false,
+   "forma": "arco",
+   "trazo": 2,
+   "fundido": 0.2,
+   "estilo": "linea"
+  },
+  {
+   "id": "ee6eb0b3",
+   "desde": 4.05,
+   "hasta": 6.45,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Texto",
    "en": [
-    -66.4,
-    16.6
+    -65.6,
+    15.6
    ],
    "texto": "≈ 880 km",
    "tamano": 26,
@@ -243,9 +269,9 @@
    "fundido": 0.2
   },
   {
-   "id": "e98647ff",
-   "desde": 6.5,
-   "hasta": 15,
+   "id": "84bdea1c",
+   "desde": 7,
+   "hasta": 16,
    "oculto": false,
    "bando": "EE. UU.",
    "tipo": "pin",
@@ -266,9 +292,9 @@
    "rumbo": 190
   },
   {
-   "id": "6437f2c3",
-   "desde": 6.6,
-   "hasta": 15,
+   "id": "4dfcaecf",
+   "desde": 7.1,
+   "hasta": 16,
    "oculto": false,
    "bando": "EE. UU.",
    "tipo": "pin",
@@ -289,9 +315,9 @@
    "rumbo": 190
   },
   {
-   "id": "e52455f2",
-   "desde": 6.7,
-   "hasta": 15,
+   "id": "360dab70",
+   "desde": 7.2,
+   "hasta": 16,
    "oculto": false,
    "bando": "EE. UU.",
    "tipo": "pin",
@@ -312,15 +338,41 @@
    "rumbo": 190
   },
   {
-   "id": "373c4ead",
-   "desde": 12.05,
-   "hasta": 14.85,
+   "id": "8a53f22c",
+   "desde": 7.05,
+   "hasta": 10.5,
+   "oculto": false,
+   "tipo": "ruta",
+   "nombre": "Flota–costa",
+   "puntos": [
+    [
+     -66.6,
+     14.75
+    ],
+    [
+     -66.6,
+     10.6
+    ]
+   ],
+   "color": "#9A9084",
+   "grosor": 4,
+   "discontinua": true,
+   "flecha": false,
+   "forma": "arco",
+   "trazo": 2,
+   "fundido": 0.2,
+   "estilo": "linea"
+  },
+  {
+   "id": "2fe8eafb",
+   "desde": 7.1,
+   "hasta": 10.5,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Texto",
    "en": [
-    -66.6,
-    14.45
+    -66.1,
+    12.7
    ],
    "texto": "≈ 480 km",
    "tamano": 26,
@@ -331,9 +383,9 @@
    "fundido": 0.4
   },
   {
-   "id": "84df9a10",
-   "desde": 9.55,
-   "hasta": 11.35,
+   "id": "292e17d7",
+   "desde": 10.55,
+   "hasta": 14.05,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Texto",
@@ -347,12 +399,12 @@
    "mayusculas": true,
    "cursiva": false,
    "espaciado": 0.2,
-   "fundido": 0.2
+   "fundido": 0.4
   },
   {
-   "id": "5cec4a2b",
-   "desde": 12,
-   "hasta": 15,
+   "id": "15971e85",
+   "desde": 13,
+   "hasta": 16,
    "oculto": false,
    "bando": "EE. UU.",
    "tipo": "ruta",
@@ -383,9 +435,9 @@
    "tamanoMovil": 1
   },
   {
-   "id": "e677a24f",
-   "desde": 12.1,
-   "hasta": 15,
+   "id": "d293b897",
+   "desde": 13.1,
+   "hasta": 16,
    "oculto": false,
    "tipo": "titulo",
    "nombre": "Título",

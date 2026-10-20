@@ -1,7 +1,7 @@
 {
  "version": 1,
- "id": "20261019233609-tbgv",
- "creado": "2026-10-19T23:36:09.171Z",
+ "id": "20261020032535-y1rb",
+ "creado": "2026-10-20T03:25:35.579Z",
  "nombre": "Ormuz en 30 s",
  "ancho": 1920,
  "alto": 1080,
@@ -31,7 +31,7 @@
  "esquema": 2,
  "camara": [
   {
-   "id": "a3ad530a",
+   "id": "b66b45e8",
    "t": 0,
    "centro": [
     56.45,
@@ -45,7 +45,7 @@
    "plano": "zoom_in"
   },
   {
-   "id": "48ad8fdd",
+   "id": "9a4d61d3",
    "t": 2.99,
    "centro": [
     56.45,
@@ -58,7 +58,7 @@
    "vuelo": false
   },
   {
-   "id": "31dc4236",
+   "id": "e620f2a2",
    "t": 3,
    "centro": [
     51.5,
@@ -73,7 +73,7 @@
    "corte": true
   },
   {
-   "id": "ce61c974",
+   "id": "c6e03d4e",
    "t": 6.98,
    "centro": [
     51.5,
@@ -86,7 +86,7 @@
    "vuelo": false
   },
   {
-   "id": "ddfb3d21",
+   "id": "c6a92dfd",
    "t": 6.99,
    "centro": [
     56.45,
@@ -101,7 +101,7 @@
    "corte": true
   },
   {
-   "id": "8226fff7",
+   "id": "4079d598",
    "t": 10.52,
    "centro": [
     56.45,
@@ -114,7 +114,7 @@
    "vuelo": false
   },
   {
-   "id": "4c98497b",
+   "id": "2ff0acdb",
    "t": 10.53,
    "centro": [
     56.0797,
@@ -129,7 +129,7 @@
    "corte": true
   },
   {
-   "id": "532880ba",
+   "id": "01f60168",
    "t": 14.07,
    "centro": [
     56.81821,
@@ -142,7 +142,7 @@
    "vuelo": false
   },
   {
-   "id": "3bd3131c",
+   "id": "73892b06",
    "t": 14.08,
    "centro": [
     56.45,
@@ -157,7 +157,7 @@
    "corte": true
   },
   {
-   "id": "db711702",
+   "id": "b55542fd",
    "t": 17.61,
    "centro": [
     56.45,
@@ -170,7 +170,7 @@
    "vuelo": false
   },
   {
-   "id": "79ad61e8",
+   "id": "baa0ce5c",
    "t": 17.62,
    "centro": [
     56.293,
@@ -185,7 +185,7 @@
    "corte": true
   },
   {
-   "id": "fa05c84f",
+   "id": "29edab96",
    "t": 21.33,
    "centro": [
     56.293,
@@ -198,7 +198,7 @@
    "vuelo": false
   },
   {
-   "id": "cff5da27",
+   "id": "75b186de",
    "t": 21.34,
    "centro": [
     58.852,
@@ -213,7 +213,7 @@
    "corte": true
   },
   {
-   "id": "4af82613",
+   "id": "0fff3154",
    "t": 23.99,
    "centro": [
     58.852,
@@ -226,7 +226,7 @@
    "vuelo": false
   },
   {
-   "id": "78b7e72a",
+   "id": "7c38af77",
    "t": 24,
    "centro": [
     56.45,
@@ -241,7 +241,7 @@
    "corte": true
   },
   {
-   "id": "4bbb1e3d",
+   "id": "b55581b5",
    "t": 26.99,
    "centro": [
     56.45,
@@ -254,7 +254,7 @@
    "vuelo": false
   },
   {
-   "id": "c159175d",
+   "id": "91b000d8",
    "t": 27,
    "centro": [
     56.45,
@@ -269,7 +269,7 @@
    "corte": true
   },
   {
-   "id": "373f1458",
+   "id": "1665ece5",
    "t": 30,
    "centro": [
     56.45,
@@ -284,7 +284,7 @@
  ],
  "elementos": [
   {
-   "id": "6c452fdf",
+   "id": "06436038",
    "desde": 0,
    "hasta": 10.53,
    "oculto": false,
@@ -299,7 +299,7 @@
    "fundido": 0.6
   },
   {
-   "id": "991e1c59",
+   "id": "c40d784d",
    "desde": 21.34,
    "hasta": 24,
    "oculto": false,
@@ -314,7 +314,7 @@
    "fundido": 0.6
   },
   {
-   "id": "0623241d",
+   "id": "2a069403",
    "desde": 7,
    "hasta": 10.53,
    "oculto": false,
@@ -329,7 +329,7 @@
    "fundido": 0.6
   },
   {
-   "id": "5758fb7a",
+   "id": "3a9cdc81",
    "desde": 0.5,
    "hasta": null,
    "oculto": false,
@@ -338,9 +338,9 @@
    "fundido": 0.5
   },
   {
-   "id": "aafb8d62",
+   "id": "4bd85f03",
    "desde": 0,
-   "hasta": 3,
+   "hasta": null,
    "oculto": false,
    "tipo": "trafico",
    "nombre": "Tráfico",
@@ -389,7 +389,7 @@
    "modelo": "petrolero"
   },
   {
-   "id": "f30010ec",
+   "id": "37bf9745",
    "desde": 0.2,
    "hasta": 4.1,
    "oculto": false,
@@ -403,7 +403,7 @@
    "lectura": "titulo"
   },
   {
-   "id": "f6300428",
+   "id": "0e14d16e",
    "desde": 3.3,
    "hasta": 6.99,
    "oculto": false,
@@ -423,7 +423,7 @@
    "lectura": "rotulo"
   },
   {
-   "id": "02f37a36",
+   "id": "e354c1fe",
    "desde": 7.29,
    "hasta": 10.53,
    "oculto": false,
@@ -433,7 +433,7 @@
     56.9,
     26.65
    ],
-   "texto": "≈ 50 km de anchura",
+   "texto": "≈ 34 km (EIA)",
    "tamano": 26,
    "color": "#3E362F",
    "mayusculas": true,
@@ -443,7 +443,7 @@
    "lectura": "rotulo"
   },
   {
-   "id": "d8f765fd",
+   "id": "704ee126",
    "desde": 10.83,
    "hasta": 14.08,
    "oculto": false,
@@ -463,7 +463,7 @@
    "lectura": "rotulo"
   },
   {
-   "id": "72cf35b5",
+   "id": "d5fbcc6e",
    "desde": 14.28,
    "hasta": 18.68,
    "oculto": false,
@@ -481,7 +481,7 @@
    "fundido": 0.4
   },
   {
-   "id": "43f22ac2",
+   "id": "a8b80938",
    "desde": 17.82,
    "hasta": 20.82,
    "oculto": false,
@@ -494,7 +494,7 @@
    "lectura": "aviso"
   },
   {
-   "id": "6cdf1a44",
+   "id": "03dbbfb6",
    "desde": 21.64,
    "hasta": 24,
    "oculto": false,
@@ -514,21 +514,21 @@
    "lectura": "rotulo"
   },
   {
-   "id": "99fe99de",
+   "id": "60d54635",
    "desde": 22.1,
    "hasta": 25.9,
    "oculto": false,
    "cruza": true,
    "tipo": "titulo",
    "nombre": "Título",
-   "texto": "El mundo pende de ≈ 50 km",
+   "texto": "El mundo pende de ≈ 34 km",
    "subtitulo": "",
    "posicion": "arriba",
    "fundido": 0.4,
    "lectura": "cta"
   },
   {
-   "id": "ffde361c",
+   "id": "fa3dcb2e",
    "desde": 25.9,
    "hasta": 30,
    "oculto": false,
@@ -542,7 +542,7 @@
    "lectura": "cta"
   },
   {
-   "id": "d88116df",
+   "id": "dd2e19dc",
    "desde": 14.126666666666669,
    "hasta": 17.62,
    "oculto": false,
@@ -559,7 +559,7 @@
    "fundido": 0.5
   },
   {
-   "id": "6d16af21",
+   "id": "b0497346",
    "desde": 17.720000000000002,
    "hasta": 21.220000000000002,
    "oculto": false,
@@ -586,7 +586,7 @@
    "estilo": "linea"
   },
   {
-   "id": "2917df71",
+   "id": "567b535c",
    "desde": 21.37,
    "hasta": 23.92,
    "oculto": false,
@@ -604,7 +604,7 @@
    "fundido": 0.5
   },
   {
-   "id": "2bfc5af7",
+   "id": "e5014cb2",
    "desde": 24.05,
    "hasta": 30,
    "oculto": false,
@@ -634,7 +634,7 @@
    "estilo": "linea"
   },
   {
-   "id": "87f37c14",
+   "id": "443b753c",
    "desde": 27.05,
    "hasta": 30,
    "oculto": false,
@@ -665,7 +665,7 @@
   {
    "desde": 6.99,
    "hasta": 10.53,
-   "texto": "≈ 50 km de anchura · En su punto más estrecho, Irán y Omán casi se tocan. · Irán · Omán"
+   "texto": "≈ 34 km (EIA) · En su punto más estrecho, Irán y Omán casi se tocan. · Irán · Omán"
   },
   {
    "desde": 10.53,
@@ -690,7 +690,7 @@
   {
    "desde": 24,
    "hasta": 30,
-   "texto": "El mundo pende de ≈ 50 km"
+   "texto": "El mundo pende de ≈ 34 km"
   }
  ]
 }

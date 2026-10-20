@@ -1,7 +1,7 @@
 {
  "version": 1,
- "id": "20261020012533-zjhj",
- "creado": "2026-10-20T01:25:33.245Z",
+ "id": "20261020035259-omi7",
+ "creado": "2026-10-20T03:52:59.195Z",
  "nombre": "El frente",
  "ancho": 1920,
  "alto": 1080,
@@ -31,7 +31,7 @@
  "esquema": 2,
  "camara": [
   {
-   "id": "9336bff6",
+   "id": "789c9e43",
    "t": 0,
    "centro": [
     33,
@@ -45,7 +45,7 @@
    "plano": "zoom_in"
   },
   {
-   "id": "cdb7112b",
+   "id": "4b8bed91",
    "t": 3.49,
    "centro": [
     33,
@@ -58,7 +58,7 @@
    "vuelo": false
   },
   {
-   "id": "3d515e75",
+   "id": "3821c891",
    "t": 3.5,
    "centro": [
     34,
@@ -73,7 +73,7 @@
    "corte": true
   },
   {
-   "id": "9bff43ee",
+   "id": "f601e1cf",
    "t": 6.99,
    "centro": [
     34,
@@ -86,7 +86,7 @@
    "vuelo": false
   },
   {
-   "id": "0e7a8e25",
+   "id": "d2251b59",
    "t": 7,
    "centro": [
     37.8,
@@ -101,7 +101,7 @@
    "corte": true
   },
   {
-   "id": "c00a2de8",
+   "id": "271d8a80",
    "t": 10.49,
    "centro": [
     37.8,
@@ -114,7 +114,7 @@
    "vuelo": false
   },
   {
-   "id": "ed090b54",
+   "id": "41e5f0c4",
    "t": 10.5,
    "centro": [
     36.44663,
@@ -129,7 +129,7 @@
    "corte": true
   },
   {
-   "id": "5a86f543",
+   "id": "125e8b6a",
    "t": 13.99,
    "centro": [
     37.55021,
@@ -142,7 +142,7 @@
    "vuelo": false
   },
   {
-   "id": "a73d0987",
+   "id": "cd8f90fe",
    "t": 14,
    "centro": [
     37,
@@ -156,7 +156,7 @@
    "corte": true
   },
   {
-   "id": "214c17e9",
+   "id": "e6be17c8",
    "t": 16.49,
    "centro": [
     37,
@@ -169,7 +169,7 @@
    "vuelo": false
   },
   {
-   "id": "68e71043",
+   "id": "fe6454f3",
    "t": 16.5,
    "centro": [
     34,
@@ -184,7 +184,7 @@
    "corte": true
   },
   {
-   "id": "57dd9e4e",
+   "id": "505c0d7c",
    "t": 20,
    "centro": [
     34,
@@ -199,7 +199,7 @@
  ],
  "elementos": [
   {
-   "id": "0f13ed9a",
+   "id": "8d6141ae",
    "tipo": "pais",
    "nombre": "Ucrania (con Crimea)",
    "iso": "UKR",
@@ -215,7 +215,7 @@
    "bando": "Ucrania"
   },
   {
-   "id": "e7f58efe",
+   "id": "0f1cea62",
    "tipo": "frente",
    "nombre": "Frente (ocupado-serie)",
    "datos": "ocupado-serie",
@@ -233,7 +233,7 @@
    "oculto": false
   },
   {
-   "id": "186cca9e",
+   "id": "c13637ec",
    "tipo": "leyenda",
    "nombre": "Leyenda",
    "desde": 0.3,
@@ -242,7 +242,7 @@
    "oculto": false
   },
   {
-   "id": "6470406a",
+   "id": "4544cbe0",
    "desde": 7,
    "hasta": 10.5,
    "oculto": false,
@@ -257,7 +257,7 @@
    "fundido": 0.6
   },
   {
-   "id": "1bdf19c2",
+   "id": "84641b40",
    "desde": 0.2,
    "hasta": 4.6,
    "oculto": false,
@@ -271,7 +271,7 @@
    "cruza": true
   },
   {
-   "id": "0c9289c7",
+   "id": "dcbfc3cc",
    "desde": 3.6,
    "hasta": 7,
    "oculto": false,
@@ -290,7 +290,7 @@
    "fundido": 0.4
   },
   {
-   "id": "686c2a8c",
+   "id": "2fbc330d",
    "desde": 7.1,
    "hasta": 10.5,
    "oculto": false,
@@ -309,7 +309,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e3c83c4b",
+   "id": "0dc116e6",
    "desde": 10.6,
    "hasta": 14,
    "oculto": false,
@@ -328,7 +328,7 @@
    "fundido": 0.4
   },
   {
-   "id": "322c875c",
+   "id": "76fbc532",
    "desde": 14.05,
    "hasta": 17.6,
    "oculto": false,
@@ -347,7 +347,7 @@
    "fundido": 0.4
   },
   {
-   "id": "bb05546a",
+   "id": "2298de06",
    "desde": 16.6,
    "hasta": 20,
    "oculto": false,

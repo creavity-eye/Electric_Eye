@@ -1,7 +1,7 @@
 {
  "version": 1,
- "id": "20261019222908-3t9g",
- "creado": "2026-10-19T22:29:08.619Z",
+ "id": "20261020035305-x2bm",
+ "creado": "2026-10-20T03:53:05.468Z",
  "nombre": "Antes y después",
  "ancho": 1080,
  "alto": 1920,
@@ -31,7 +31,7 @@
  "esquema": 2,
  "camara": [
   {
-   "id": "b6ebdf14",
+   "id": "e6c18dda",
    "t": 0,
    "centro": [
     20.35,
@@ -45,7 +45,7 @@
    "plano": "plano_general"
   },
   {
-   "id": "bc69c824",
+   "id": "b58d805a",
    "t": 3.49,
    "centro": [
     20.35,
@@ -58,7 +58,7 @@
    "vuelo": false
   },
   {
-   "id": "62578ec9",
+   "id": "a9fd0df5",
    "t": 3.5,
    "centro": [
     24.05,
@@ -73,7 +73,7 @@
    "corte": true
   },
   {
-   "id": "8c66ef88",
+   "id": "ae1c0acc",
    "t": 6.99,
    "centro": [
     24.05,
@@ -86,7 +86,7 @@
    "vuelo": false
   },
   {
-   "id": "2a4cf0e6",
+   "id": "9af19c47",
    "t": 7,
    "centro": [
     20.35,
@@ -101,7 +101,7 @@
    "corte": true
   },
   {
-   "id": "7cf30444",
+   "id": "ab983ee9",
    "t": 10.49,
    "centro": [
     20.35,
@@ -114,7 +114,7 @@
    "vuelo": false
   },
   {
-   "id": "8a394367",
+   "id": "641f97bf",
    "t": 10.5,
    "centro": [
     17.05,
@@ -129,7 +129,7 @@
    "corte": true
   },
   {
-   "id": "bc2c7b3f",
+   "id": "4c321244",
    "t": 13.99,
    "centro": [
     17.05,
@@ -142,7 +142,7 @@
    "vuelo": false
   },
   {
-   "id": "86a81c33",
+   "id": "c585a2ea",
    "t": 14,
    "centro": [
     20.53,
@@ -157,7 +157,7 @@
    "corte": true
   },
   {
-   "id": "978354db",
+   "id": "400690cb",
    "t": 17.49,
    "centro": [
     20.53,
@@ -170,7 +170,7 @@
    "vuelo": false
   },
   {
-   "id": "2e455634",
+   "id": "725b1bcd",
    "t": 17.5,
    "centro": [
     20.35,
@@ -185,7 +185,7 @@
    "corte": true
   },
   {
-   "id": "dc3df61b",
+   "id": "2e7e9e82",
    "t": 21.5,
    "centro": [
     20.35,
@@ -200,7 +200,7 @@
  ],
  "elementos": [
   {
-   "id": "b2f2520f",
+   "id": "08a293de",
    "desde": 0.2,
    "hasta": 4.6,
    "oculto": false,
@@ -213,7 +213,7 @@
    "cruza": true
   },
   {
-   "id": "bfc756bf",
+   "id": "37e984ec",
    "tipo": "epoca",
    "nombre": "Época 1938",
    "anio": 1938,
@@ -223,7 +223,7 @@
    "oculto": false
   },
   {
-   "id": "df7bf0de",
+   "id": "cb5c7085",
    "tipo": "pais",
    "nombre": "Polonia",
    "iso": "Polonia",
@@ -239,7 +239,7 @@
    "bando": "Polonia"
   },
   {
-   "id": "3a378d50",
+   "id": "59fbdb52",
    "tipo": "pais",
    "nombre": "Alemania",
    "iso": "Alemania",
@@ -255,7 +255,7 @@
    "bando": "Alemania"
   },
   {
-   "id": "66bb0385",
+   "id": "519b92dd",
    "tipo": "fecha",
    "nombre": "Fecha",
    "texto": "",
@@ -265,7 +265,7 @@
    "oculto": false
   },
   {
-   "id": "1ac3e28a",
+   "id": "0c785d71",
    "tipo": "leyenda",
    "nombre": "Leyenda",
    "desde": 0,
@@ -274,7 +274,7 @@
    "oculto": false
   },
   {
-   "id": "240216c5",
+   "id": "bfe9c2af",
    "tipo": "epoca",
    "nombre": "Época 1945",
    "anio": 1945,
@@ -284,7 +284,7 @@
    "oculto": false
   },
   {
-   "id": "c6455e24",
+   "id": "c2f1a5f6",
    "tipo": "pais",
    "nombre": "Polonia",
    "iso": "Polonia",
@@ -300,7 +300,7 @@
    "bando": "Polonia"
   },
   {
-   "id": "13f273b5",
+   "id": "e6528b93",
    "desde": 3.5,
    "hasta": 7,
    "oculto": false,
@@ -317,7 +317,7 @@
    "fundido": 0.3
   },
   {
-   "id": "a456b600",
+   "id": "891ea785",
    "desde": 10.5,
    "hasta": 14,
    "oculto": false,
@@ -334,7 +334,7 @@
    "fundido": 0.3
   },
   {
-   "id": "257ed64c",
+   "id": "88dea0e7",
    "desde": 14,
    "hasta": 21.5,
    "oculto": false,
@@ -361,7 +361,7 @@
    "estilo": "linea"
   },
   {
-   "id": "9355837d",
+   "id": "4ec61b08",
    "desde": 17.55,
    "hasta": 20.95,
    "oculto": false,
@@ -381,7 +381,7 @@
    "lectura": "cartela"
   },
   {
-   "id": "630233c7",
+   "id": "27ccba65",
    "desde": 17.6,
    "hasta": 21.5,
    "oculto": false,
