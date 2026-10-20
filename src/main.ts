@@ -26,7 +26,7 @@ import {iniciarGaleria} from './galeria';
 import {confirmarDuracion, encargarVideo, estadoVideo, estimarVideo, faseSimple, seguirVideo, textoTiempo} from './encargos';
 import {vigilarVersion} from './version';
 import {iniciarBarraMas} from './barra-mas';
-import {alLlegarEpocas, anioConDatos, ANIOS_EPOCA, precargarEpocas} from './epocas';
+import {alLlegarEpocas, ANIO_ANTIGUO, anioConDatos, ANIOS_EPOCA, precargarEpocas, textoAnio} from './epocas';
 import {alLlegarDatos, cargarCatalogo, colorDeCapa, creditoDe, entradaDe, type EntradaCatalogo, GRUPOS, NOMBRE_FORMA, precargarTematicas, restarCredito, sumarCredito} from './tematicas';
 import {iniciarPuente, subirArchivo, URL_SERVIDOR} from './puente';
 import {iniciarFluidez} from './fluidez';
@@ -895,7 +895,7 @@ function renderInspector() {
         cTexto('Bando (leyenda)', e.bando ?? '', (s) => (e.bando = s || undefined)),
         ...(e.iso === 'UKR' ? [cCheck('Con Crimea (fronteras reconocidas)', Boolean(e.dejure), (b) => (e.dejure = b || undefined))] : []),
         el('p', {className: 'ayuda', textContent: `${/^[A-Z]{3}$/.test(e.iso) ? 'Código ISO' : 'Entidad'}: ${e.iso}` +
-          (e.epoca ? ` · fronteras de ${anioConDatos(e.epoca)}` : '')}),
+          (e.epoca ? ` · fronteras de ${textoAnio(anioConDatos(e.epoca))}` : '')}),
       );
       break;
     case 'ruta':
@@ -1038,9 +1038,9 @@ function renderInspector() {
     // ── Épocas (src/epocas.ts) ──
     case 'epoca':
       ins.append(
-        cNum('Año', e.anio, (n) => (e.anio = Math.round(n)), {min: 1914, max: 2010, paso: 1}),
+        cNum('Año (a. C. en negativo)', e.anio, (n) => (e.anio = Math.round(n) || 1), {min: -3000, max: 2010, paso: 1}),
         cCheck('Rotular las entidades del año', e.rotulos !== false, (b) => (e.rotulos = b)),
-        el('p', {className: 'ayuda', textContent: `Fronteras de ${anioConDatos(e.anio)} (hay ${ANIOS_EPOCA.join(', ')}). ` +
+        el('p', {className: 'ayuda', textContent: `Fronteras de ${textoAnio(anioConDatos(e.anio))} (hay de ${textoAnio(ANIOS_EPOCA[0])} a ${ANIOS_EPOCA[ANIOS_EPOCA.length - 1]}; la más cercana). ` +
           'Dos épocas seguidas se funden en el tiempo de «Fundido».'}),
       );
       break;
@@ -1838,6 +1838,7 @@ function sincronizarCabecera() {
   $<HTMLInputElement>('duracion').value = String(p.duracion);
   $<HTMLInputElement>('fuente').value = p.fuente;
   $<HTMLSelectElement>('fps').value = String(p.fps);
+  sincronizarEpoca();
   $<HTMLSelectElement>('zona-segura').value = zonaSeguraDe(p.zonaSegura).id;
   fijarZonaSegura(p.zonaSegura);
   { // la guía discontinua del marco vertical sigue la zona elegida (en % del cuadro de 1080×1920)
@@ -1905,6 +1906,42 @@ $('zona-segura').addEventListener('change', () => {
   cambio(() => (p.zonaSegura = $<HTMLSelectElement>('zona-segura').value));
   fijarZonaSegura(p.zonaSegura);
   aplicar(true);
+});
+// Época de toda la pieza (p.epoca; src/epocas.ts): fronteras y nombres de ese año. Lista de las instantáneas con datos; un
+// año de un proyecto que no está en la lista (117, de una plantilla o del chat) sale como opción propia («117 d. C. → 100»).
+// Antes de 1900 el mapa pasa al estilo grabado (papel antiguo) si no lo era: el estilo de mapa antiguo por defecto.
+const etiquetaEpoca = (a: number) => (anioConDatos(a) === a ? textoAnio(a) : `${textoAnio(a)} → ${textoAnio(anioConDatos(a))}`);
+for (const a of [...ANIOS_EPOCA].reverse()) $('epoca-sel').append(el('option', {value: String(a), textContent: textoAnio(a)}));
+function sincronizarEpoca() {
+  const s = $<HTMLSelectElement>('epoca-sel');
+  s.querySelector('option[data-propio]')?.remove();
+  const v = p.epoca == null ? '' : String(p.epoca);
+  if (v && ![...s.options].some((o) => o.value === v)) {
+    const o = el('option', {value: v, textContent: etiquetaEpoca(Number(v))});
+    o.dataset.propio = '1';
+    s.append(o);
+  }
+  s.value = v;
+}
+$('epoca-sel').addEventListener('change', () => {
+  const v = $<HTMLSelectElement>('epoca-sel').value;
+  const anio = v === '' ? null : Number(v);
+  const antiguo = anio != null && anio < ANIO_ANTIGUO && p.estilo !== 'grabado';
+  cambio(() => {
+    p.epoca = anio;
+    if (antiguo) {
+      p.estilo = 'grabado';
+      Object.assign(p.opciones, OPCIONES_DE_ESTILO.grabado ?? {});
+    }
+  });
+  if (antiguo) {
+    renderEstilos();
+    renderOpciones();
+  }
+  // Las fronteras del año pueden no estar aún descargadas: se precargan y se repinta (también lo hace alLlegarEpocas).
+  void precargarEpocas(p).then(() => (antiguo ? recargarEstilo() : aplicar(true)));
+  if (anio != null) avisar(`Época ${textoAnio(anio)} · fronteras de ${textoAnio(anioConDatos(anio))} (aproximadas)` +
+    (antiguo ? ' · estilo grabado' : ''));
 });
 $('formato').addEventListener('change', () => {
   const [w, h] = $<HTMLSelectElement>('formato').value.split('x').map(Number);

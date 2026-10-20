@@ -20,16 +20,29 @@ import type {ElemFrente, ElemPais, ElemTerritorio, Elemento, LonLat, OpcionesEst
 
 type FC = GeoJSON.FeatureCollection;
 
-/** Años con fronteras (1956 = 1960 con Vietnam partido en el paralelo 17). */
-export const ANIOS_EPOCA = [1914, 1920, 1938, 1945, 1956, 1960, 1994];
-/** Año con datos para un año pedido: el último que no lo pasa (1939 → 1938: las fronteras vigentes). */
+/**
+ * Años con fronteras (public/data/historico/indice.json). Los a. C. van en negativo (-500 = 500 a. C.; no hay año 0).
+ * 3000 a. C. – 1900: historical-basemaps tal cual (scripts/epocas_antiguas.py); 1956 = 1960 con Vietnam partido.
+ */
+export const ANIOS_EPOCA = [-3000, -2000, -1500, -1000, -700, -500, -400, -323, -300, -200, -100, -1, 100, 200, 300, 400,
+  500, 600, 700, 800, 900, 1000, 1100, 1200, 1279, 1300, 1400, 1492, 1500, 1530, 1600, 1650, 1700, 1715, 1783, 1800, 1815,
+  1880, 1900, 1914, 1920, 1938, 1945, 1956, 1960, 1994];
+/**
+ * Año con datos para un año pedido: el más cercano (Roma en 117 → 100; 1939 → 1938). A igual distancia, el anterior (el
+ * mapa vigente). Fuera del rango, el extremo.
+ */
 export const anioConDatos = (a: number) => {
-  const antes = ANIOS_EPOCA.filter((x) => x <= a);
-  return antes.length ? antes[antes.length - 1] : ANIOS_EPOCA[0];
+  let mejor = ANIOS_EPOCA[0];
+  for (const x of ANIOS_EPOCA) if (Math.abs(x - a) < Math.abs(mejor - a)) mejor = x;
+  return mejor;
 };
+/** Año para leer: «500 a. C.», «117 d. C.», «1815». */
+export const textoAnio = (a: number) => (a < 0 ? `${-a} a. C.` : a < 1000 ? `${a} d. C.` : String(a));
+/** Épocas anteriores a 1900: estilo de mapa antiguo por defecto (grabado) al elegirlas en la barra. */
+export const ANIO_ANTIGUO = 1900;
 
 /** Créditos cortos para la línea de fuente (la atribución completa, en public/ATRIBUCIONES.md). */
-export const CREDITO_EPOCA = 'Fronteras: historical-basemaps (GPL-3.0)';
+export const CREDITO_EPOCA = 'Fronteras aproximadas: historical-basemaps (GPL-3.0)';
 export const CREDITO_FRENTE = 'Frente: DeepStateMap (17-10-2026)';
 /** Serie de fuentes libres (Perelik oficial de Ucrania + OCHA, CC BY-IGO): scripts/frente-ucrania/preparar-oficial.py. */
 export const CREDITO_FRENTE_OFICIAL = 'Frente: Min. Desarrollo de Ucrania (Perelik) y OCHA CC BY-IGO (16-07-2026)';
@@ -186,7 +199,7 @@ type Capa = {anio: number; peso: number; rotulos: boolean; texto: string};
  * fundido y tapa a las anteriores: si la anterior se va a la vez (hasta = desde de la nueva), el fundido es cruzado.
  */
 export const epocasEn = (p: Proyecto, t: number): Capa[] => {
-  let capas: Capa[] = p.epoca ? [{anio: anioConDatos(p.epoca), peso: 1, rotulos: true, texto: String(p.epoca)}] : [];
+  let capas: Capa[] = p.epoca ? [{anio: anioConDatos(p.epoca), peso: 1, rotulos: true, texto: textoAnio(p.epoca)}] : [];
   const els = p.elementos.filter((e) => e.tipo === 'epoca' && !e.oculto).sort((a, b) => a.desde - b.desde);
   for (const e of els) {
     if (e.tipo !== 'epoca') continue;
@@ -199,7 +212,7 @@ export const epocasEn = (p: Proyecto, t: number): Capa[] => {
     if (w <= 0) continue;
     const s = capas.reduce((a, c) => a + c.peso, 0);
     if (s + w > 1 && s > 0) capas = capas.map((c) => ({...c, peso: (c.peso * (1 - w)) / s}));
-    capas.push({anio: anioConDatos(e.anio), peso: w, rotulos: e.rotulos !== false, texto: String(e.anio)});
+    capas.push({anio: anioConDatos(e.anio), peso: w, rotulos: e.rotulos !== false, texto: textoAnio(e.anio)});
   }
   // Mismo año dos veces: una sola capa. Como mucho dos años a la vez (los de más peso).
   const junta = new Map<number, Capa>();
@@ -735,7 +748,14 @@ export const rotulosEpocaVisibles = (map: MapLibre) => {
 
 export const conCreditosEpocas = (p: Proyecto): Proyecto => {
   const creditos: string[] = [];
-  const fuente = p.fuente ?? '';
+  // Toda época dice que sus fronteras son aproximadas (escala mundial; en la Antigüedad, mucho más): también los proyectos
+  // guardados con el crédito antiguo «Fronteras: historical-basemaps».
+  let fuente = p.fuente ?? '';
+  if (usaEpoca(p) && /historical-basemaps/i.test(fuente) && !/aproximad/i.test(fuente)) {
+    fuente = fuente.replace(/Fronteras:\s*historical-basemaps/i, 'Fronteras aproximadas: historical-basemaps');
+    if (!/aproximad/i.test(fuente)) fuente = fuente.replace(/historical-basemaps/i, 'historical-basemaps, fronteras aproximadas');
+    p = {...p, fuente};
+  }
   if (usaEpoca(p) && !/historical-basemaps/i.test(fuente)) creditos.push(CREDITO_EPOCA);
   const frentes = p.elementos.filter((e) => e.tipo === 'frente');
   if (frentes.some((e) => /ocupado|deepstate/i.test(e.datos) && !/oficial/i.test(e.datos)) && !/deepstate/i.test(fuente)) creditos.push(CREDITO_FRENTE);

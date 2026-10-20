@@ -69,7 +69,7 @@ export type ElemPais = Base & {
   borde: boolean;
   pulso: boolean;
   // ── Épocas (src/epocas.ts) ──
-  /** Año de las fronteras con que se pinta (1914, 1920, 1938, 1945, 1956, 1960, 1994). Sin él, el de la época activa.
+  /** Año de las fronteras con que se pinta (de -3000 a 1994; ANIOS_EPOCA de src/epocas.ts). Sin él, el de la época activa.
    * Con época, `iso` puede ser un nombre de entonces ('Imperio alemán', 'URSS', 'Alemania (zonas de ocupación)'). */
   epoca?: number;
   /** Bando en la leyenda automática ('Entente', 'Potencias Centrales'…). */
