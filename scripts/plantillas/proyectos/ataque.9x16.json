@@ -1,7 +1,7 @@
 {
  "version": 1,
- "id": "20261020004459-27p1",
- "creado": "2026-10-20T00:44:59.333Z",
+ "id": "20261020005915-3jmt",
+ "creado": "2026-10-20T00:59:15.551Z",
  "nombre": "La salva",
  "ancho": 1080,
  "alto": 1920,
@@ -31,7 +31,7 @@
  "esquema": 2,
  "camara": [
   {
-   "id": "a90f2b86",
+   "id": "c51a477c",
    "t": 0,
    "centro": [
     40.83974,
@@ -45,7 +45,7 @@
    "plano": "zoom_in"
   },
   {
-   "id": "81e9e7c5",
+   "id": "589ea4b4",
    "t": 3.49,
    "centro": [
     40.83974,
@@ -58,7 +58,7 @@
    "vuelo": false
   },
   {
-   "id": "b909a146",
+   "id": "e7e026b3",
    "t": 3.5,
    "centro": [
     41.19996,
@@ -73,7 +73,7 @@
    "corte": true
   },
   {
-   "id": "798dd129",
+   "id": "5953eec5",
    "t": 6.49,
    "centro": [
     41.19996,
@@ -86,13 +86,13 @@
    "vuelo": false
   },
   {
-   "id": "f94bf4f5",
+   "id": "1e6b71ca",
    "t": 6.5,
    "centro": [
-    43.38471,
-    33.93193
+    43.4831,
+    33.9311
    ],
-   "zoom": 4.1,
+   "zoom": 4.15,
    "rumbo": 0,
    "inclinacion": 55,
    "curva": "suave",
@@ -101,21 +101,21 @@
    "corte": true
   },
   {
-   "id": "8fda7323",
-   "t": 9.49,
+   "id": "bd8c5a4b",
+   "t": 8.99,
    "centro": [
-    44.58304,
-    33.93193
+    44.48105,
+    33.9311
    ],
-   "zoom": 4.1,
+   "zoom": 4.15,
    "rumbo": 0,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false
   },
   {
-   "id": "891f224d",
-   "t": 9.5,
+   "id": "f692863a",
+   "t": 9,
    "centro": [
     35.15875,
     31.65936
@@ -129,8 +129,8 @@
    "corte": true
   },
   {
-   "id": "c66cb09d",
-   "t": 11.99,
+   "id": "4e0931b7",
+   "t": 11.49,
    "centro": [
     35.15875,
     31.65936
@@ -142,37 +142,37 @@
    "vuelo": false
   },
   {
-   "t": 12,
+   "t": 11.5,
    "centro": [
-    34.95,
-    31.54936
+    34.94955,
+    31.54843
    ],
-   "zoom": 5.945,
+   "zoom": 5.953,
    "rumbo": 35,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
    "plano": "orbita",
    "corte": true,
-   "id": "6af31721"
+   "id": "4e20552b"
   },
   {
    "t": 15,
    "centro": [
-    34.95,
-    31.54936
+    34.94955,
+    31.54843
    ],
-   "zoom": 5.945,
-   "rumbo": 41,
+   "zoom": 5.953,
+   "rumbo": 42,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
-   "id": "b8ec541f"
+   "id": "bf9bb471"
   }
  ],
  "elementos": [
   {
-   "id": "d8b0dfac",
+   "id": "8f8b478a",
    "desde": 0,
    "hasta": null,
    "oculto": false,
@@ -187,7 +187,7 @@
    "fundido": 0.6
   },
   {
-   "id": "0ca1a705",
+   "id": "c34f1700",
    "desde": 0,
    "hasta": null,
    "oculto": false,
@@ -202,7 +202,7 @@
    "fundido": 0.6
   },
   {
-   "id": "89ff56f7",
+   "id": "bc07e2e6",
    "desde": 0.4,
    "hasta": null,
    "oculto": false,
@@ -211,7 +211,7 @@
    "fundido": 0.5
   },
   {
-   "id": "2471d27e",
+   "id": "d5b39f89",
    "desde": 0.2,
    "hasta": 4.6,
    "oculto": false,
@@ -225,7 +225,7 @@
    "cruza": true
   },
   {
-   "id": "a8834051",
+   "id": "e2417cd9",
    "desde": 3.55,
    "hasta": 6.5,
    "oculto": false,
@@ -244,7 +244,7 @@
    "fundido": 0.2
   },
   {
-   "id": "552e9cdf",
+   "id": "de584c52",
    "desde": 0.4,
    "hasta": null,
    "oculto": false,
@@ -268,9 +268,9 @@
    "pais": "IRN"
   },
   {
-   "id": "357f3e52",
+   "id": "881d541e",
    "desde": 6.5,
-   "hasta": 12.5,
+   "hasta": 11.5,
    "oculto": false,
    "bando": "Irán",
    "tipo": "ruta",
@@ -301,9 +301,9 @@
    "tamanoMovil": 1
   },
   {
-   "id": "098aab7f",
-   "desde": 6.6,
-   "hasta": 9.5,
+   "id": "4b3645b3",
+   "desde": 6.55,
+   "hasta": 9,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Texto",
@@ -320,8 +320,8 @@
    "fundido": 0.4
   },
   {
-   "id": "2f2b703e",
-   "desde": 9.5,
+   "id": "57317cbd",
+   "desde": 9,
    "hasta": null,
    "oculto": false,
    "bando": "Irán",
@@ -347,8 +347,8 @@
    "cantidad": 4
   },
   {
-   "id": "adf3f10a",
-   "desde": 9.5,
+   "id": "547e84c8",
+   "desde": 9.05,
    "hasta": 15,
    "oculto": false,
    "bando": "Israel",
@@ -370,8 +370,8 @@
    "rumbo": 60
   },
   {
-   "id": "388fe557",
-   "desde": 9.6,
+   "id": "51359812",
+   "desde": 9.1,
    "hasta": 15,
    "oculto": false,
    "bando": "Israel",
@@ -393,9 +393,9 @@
    "rumbo": 60
   },
   {
-   "id": "f850dda1",
-   "desde": 9.55,
-   "hasta": 13.05,
+   "id": "f58f556a",
+   "desde": 9.05,
+   "hasta": 12.55,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Texto",
@@ -412,8 +412,8 @@
    "fundido": 0.4
   },
   {
-   "id": "c004d514",
-   "desde": 12.05,
+   "id": "d6888a91",
+   "desde": 11.55,
    "hasta": 15,
    "oculto": false,
    "bando": "Israel",
@@ -436,9 +436,9 @@
    "rumbo": 60
   },
   {
-   "id": "fb50e563",
-   "desde": 6.55,
-   "hasta": 10.55,
+   "id": "622b5507",
+   "desde": 11.6,
+   "hasta": 15,
    "oculto": false,
    "tipo": "titulo",
    "nombre": "Título",
@@ -446,8 +446,7 @@
    "subtitulo": "",
    "posicion": "arriba",
    "fundido": 0.4,
-   "lectura": "cta",
-   "cruza": true
+   "lectura": "cta"
   }
  ]
 }

@@ -1,7 +1,7 @@
 {
  "version": 1,
- "id": "20261020004735-yu7p",
- "creado": "2026-10-20T00:47:35.942Z",
+ "id": "20261020010147-fpbe",
+ "creado": "2026-10-20T01:01:47.932Z",
  "nombre": "El asedio",
  "ancho": 1080,
  "alto": 1920,
@@ -31,13 +31,13 @@
  "esquema": 2,
  "camara": [
   {
-   "id": "86032977",
+   "id": "2d2a09e4",
    "t": 0,
    "centro": [
-    -64.59895,
-    7.18186
+    -66.59896,
+    14.44628
    ],
-   "zoom": 4.2,
+   "zoom": 4.1,
    "rumbo": 0,
    "inclinacion": 55,
    "curva": "suave",
@@ -45,20 +45,20 @@
    "plano": "zoom_in"
   },
   {
-   "id": "29850f72",
+   "id": "668dddc7",
    "t": 3.49,
    "centro": [
-    -64.59895,
-    7.18186
+    -66.59896,
+    14.44628
    ],
-   "zoom": 4.724,
+   "zoom": 4.624,
    "rumbo": 0,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false
   },
   {
-   "id": "9b40f6e4",
+   "id": "1d6ed12f",
    "t": 3.5,
    "centro": [
     -66.40002,
@@ -73,7 +73,7 @@
    "corte": true
   },
   {
-   "id": "119f9689",
+   "id": "a67c4380",
    "t": 6.49,
    "centro": [
     -66.40002,
@@ -86,11 +86,11 @@
    "vuelo": false
   },
   {
-   "id": "85eeb3c7",
+   "id": "f3da5e67",
    "t": 6.5,
    "centro": [
     -66.6,
-    14.7874
+    15.02347
    ],
    "zoom": 6.2,
    "rumbo": 0,
@@ -101,11 +101,11 @@
    "corte": true
   },
   {
-   "id": "da1006d1",
+   "id": "b274dd4f",
    "t": 9.49,
    "centro": [
     -66.6,
-    14.7874
+    15.02347
    ],
    "zoom": 6.335,
    "rumbo": 0,
@@ -126,7 +126,7 @@
    "vuelo": false,
    "plano": "orbita",
    "corte": true,
-   "id": "fddb4fee"
+   "id": "d72b1cd5"
   },
   {
    "t": 11.99,
@@ -139,10 +139,10 @@
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
-   "id": "92665236"
+   "id": "98a39d78"
   },
   {
-   "id": "ca70507b",
+   "id": "1c59137f",
    "t": 12,
    "centro": [
     -66.53882,
@@ -157,7 +157,7 @@
    "corte": true
   },
   {
-   "id": "333e7665",
+   "id": "e0693fba",
    "t": 15,
    "centro": [
     -66.53882,
@@ -172,7 +172,7 @@
  ],
  "elementos": [
   {
-   "id": "455e35ff",
+   "id": "bc74eb2b",
    "desde": 0,
    "hasta": null,
    "oculto": false,
@@ -187,7 +187,7 @@
    "fundido": 0.6
   },
   {
-   "id": "6565f4b8",
+   "id": "fdd94ea8",
    "desde": 0,
    "hasta": 3.5,
    "oculto": false,
@@ -202,7 +202,7 @@
    "fundido": 0.6
   },
   {
-   "id": "0a7bd99f",
+   "id": "ce6c631f",
    "desde": 0.4,
    "hasta": null,
    "oculto": false,
@@ -211,7 +211,7 @@
    "fundido": 0.5
   },
   {
-   "id": "2501efc8",
+   "id": "4feae618",
    "desde": 0.2,
    "hasta": 4.6,
    "oculto": false,
@@ -225,7 +225,7 @@
    "cruza": true
   },
   {
-   "id": "83fa5d28",
+   "id": "6114db0d",
    "desde": 3.55,
    "hasta": 6.5,
    "oculto": false,
@@ -244,7 +244,7 @@
    "fundido": 0.2
   },
   {
-   "id": "4a3a8901",
+   "id": "6773e969",
    "desde": 6.5,
    "hasta": 15,
    "oculto": false,
@@ -267,7 +267,7 @@
    "rumbo": 190
   },
   {
-   "id": "b5419067",
+   "id": "07ad8ac3",
    "desde": 6.6,
    "hasta": 15,
    "oculto": false,
@@ -290,7 +290,7 @@
    "rumbo": 190
   },
   {
-   "id": "9ab2589d",
+   "id": "fe3d5dfb",
    "desde": 6.7,
    "hasta": 15,
    "oculto": false,
@@ -313,9 +313,9 @@
    "rumbo": 190
   },
   {
-   "id": "0cce28b3",
-   "desde": 6.8,
-   "hasta": 9.5,
+   "id": "115a46c5",
+   "desde": 0.05,
+   "hasta": 2.85,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Texto",
@@ -323,7 +323,7 @@
     -66.6,
     14.45
    ],
-   "texto": "≈ 480 km de la costa",
+   "texto": "≈ 480 km",
    "tamano": 26,
    "color": "#3E362F",
    "mayusculas": true,
@@ -332,7 +332,7 @@
    "fundido": 0.4
   },
   {
-   "id": "ad8ae831",
+   "id": "5c9d8cc4",
    "desde": 9.55,
    "hasta": 13.05,
    "oculto": false,
@@ -351,7 +351,7 @@
    "fundido": 0.4
   },
   {
-   "id": "626e26d8",
+   "id": "80db828e",
    "desde": 12,
    "hasta": 15,
    "oculto": false,
@@ -384,18 +384,17 @@
    "tamanoMovil": 1
   },
   {
-   "id": "cce1441c",
-   "desde": 6.55,
-   "hasta": 10.55,
+   "id": "f4ba93b3",
+   "desde": 12.1,
+   "hasta": 15,
    "oculto": false,
    "tipo": "titulo",
    "nombre": "Título",
    "texto": "Venezuela, a tiro",
    "subtitulo": "",
    "posicion": "arriba",
-   "fundido": 0.4,
-   "lectura": "cta",
-   "cruza": true
+   "fundido": 0.2,
+   "lectura": "cta"
   }
  ]
 }
