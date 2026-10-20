@@ -56,6 +56,8 @@ Orden = prioridad. `qa-catalogo` siempre la última.
 | `personajes` | Líderes de los siglos XX y XXI: Wikidata + retratos con licencia libre, herramienta «Personaje», plantilla «Perfil de líder» | 🔄 | | |
 | `ejercitos-antiguos` | Piezas 3D de época: Antigüedad, Edad Media, Edad Moderna | 🔄 | | |
 | `texturas-pro` | Texturizado profesional de todas las piezas: 1) militar, 2) cohetes, 3) infraestructura civil | ⏳ | | entra en la siguiente plaza libre |
+| `reels-90-mejorar` | Reels de 90 s Irán y Ucrania a ≥ 9; Elecciones 9:16 | ⏳ | | |
+| `cifras-fuente` | Cifras verificadas en línea + datos con fuente automática (plataforma) | ⏳ | | |
 | `modo-videojuego` | Aspecto de videojuego en el motor (luz, sombras, texturas, multitudes, animación, cámara) | ⏳ | | tras ejercitos-antiguos |
 | `batallas` | Plantilla «Batalla histórica» sobre épocas + personajes + ejércitos | ⏳ | | tras las tres anteriores |
 
@@ -67,4 +69,4 @@ Plan de la jornada (por tandas, según los límites de uso): docs/noche/plan-jor
   automática tras agotarse los créditos. Ver la skill.
 
 ## Despertador activo
-trig_017vtgtCbg3XVXwEiqe9XoJJ (cada hora a los :42 UTC). Creado 20-10 02:42 UTC. Tope: 60 % del uso semanal (usuario, 19-10). Entrega final al usuario: tabla con lo ejecutado, los errores encontrados y su estado, todo subido a GitHub con la puerta TODO BIEN.
+Modo día y noche (20-10): despertador cada hora, máx. 4 agentes, tope 90 % semanal.
