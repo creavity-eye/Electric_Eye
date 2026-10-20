@@ -43,6 +43,9 @@ try {
     await pag.route(/\/api\/render\/estimar/, (r) => r.fulfill({status: 404, body: ''}));
     await pag.route(/\/api\/render\/estado/, (r) => r.fulfill({status: 200, json: {fase: 'ninguno'}}));
     pag.on('dialog', (d) => d.accept());
+    // Diagnóstico: cada descarga que el editor lanza (enlace con «download» pulsado), con su hora.
+    await pag.addInitScript(() => { window.__descargas = []; const c = HTMLAnchorElement.prototype.click;
+      HTMLAnchorElement.prototype.click = function () { if (this.download) window.__descargas.push(`${this.download}@${Math.round(performance.now())}`); return c.call(this); }; });
     const abrir = async () => {
       await pag.goto(`http://127.0.0.1:${PUERTO}/?puente=${PUENTE}`);
       await pag.click('[data-vista=editor]');
@@ -88,12 +91,17 @@ try {
     let s = await pulsar(IDS.demo); await pag.waitForTimeout(1500);
     let p = await P(); anotar('Demo', s, p.n > 0, `${p.n} elementos, «${p.nombre}»`);
     const nombreDemo = p.nombre;
+    // Cargar la demo deja el editor ocupado (mapa, teselas) hasta 15 s con la CPU cargada: el clic siguiente se atiende
+    // después. El diagnóstico mostró que la descarga sí salía, pero tarde. Se espera a que la página responda.
+    const libre = async () => { for (let i = 0; i < 60; i++) { const t0 = Date.now(); await pag.evaluate(() => new Promise((r) => requestAnimationFrame(() => r()))); if (Date.now() - t0 < 150) return; await pag.waitForTimeout(500); } };
+    await libre();
     // Guardar
-    let dl = pag.waitForEvent('download', {timeout: 15000}).catch(() => null);
+    let dl = pag.waitForEvent('download', {timeout: 60000}).catch(() => null);
     s = await pulsar(IDS.guardar);
     let d = await dl; let ruta = d && await d.path();
     let guardado = null;
     try { guardado = JSON.parse(readFileSync(ruta, 'utf8')); } catch {}
+    if (!d) console.log(`  (diagnóstico Guardar: descargas lanzadas=${await pag.evaluate(() => window.__descargas.join(',') || 'ninguna')}, ahora=${await pag.evaluate(() => Math.round(performance.now()))})`);
     anotar('Guardar', s, !!guardado && guardado.elementos?.length === p.n, d ? `${d.suggestedFilename()} (${guardado?.elementos?.length ?? '?'} elementos)` : 'sin descarga');
     // Nuevo (guarda en Trabajos y pregunta; el diálogo se acepta)
     s = await pulsar(IDS.nuevo); await pag.waitForTimeout(1500);
