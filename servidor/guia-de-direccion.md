@@ -84,6 +84,10 @@ registro de CaspianReport). Los valores de esta guía están medidos en 263 foto
   ({protagonistas})`), el país que nombra el título del gancho o un bloque de ≥ 3 países del mismo color (la convención
   de la leyenda). `recortar_vidas` recorta (o parte en varios tramos) lo demás. Caso real: «Rusia» en gris los 60 s de
   «La ruta que abre el hielo» cuando la narración solo hablaba de Rusia en un tramo.
+- **Plantillas de pedido**: `plantillas_de_pedido` (sin id, la lista; con id y formato, la receta) da las recetas
+  probadas de public/plantillas-chat.json: ataque, naval, frente, ciudad, Starship, ruta comercial / cuello de botella,
+  antes / después, ranking de países, crisis humanitaria / desplazamiento y recursos y energía. Cada una nueva trae
+  campos que rellenar, planos de cine con nombre y su versión 16:9 y 9:16; si el pedido encaja, síguela.
 - **Reel narrativo de 90 s**: `plantilla_reel` (servidor/plantilla-reel.mjs) reparte gancho 0–3 s, contexto 3–18,
   desarrollo 18–58, giro 58–72, consecuencia 72–82 y cierre 82–90 en 27 planos de cine y pone los textos con su lectura.
   Cada paso admite `locucion` (lo que dice la voz) y `trata` (lo que enseña sin rótulo): forman la `narracion` del

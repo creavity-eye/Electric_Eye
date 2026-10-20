@@ -1,3 +1,4 @@
+import {coberturasEnMapa} from './coberturas';
 import './filtrado';
 import {ampliarPlanoLejano} from './plano-lejano';
 import {pintarSiempreEnMovimiento} from './movimiento';
@@ -211,6 +212,11 @@ const atribucionDe = (id: EstiloId, o: OpcionesEstilo) => {
   if (o.relieve || o.terreno3d || id === 'realista') a.push(ATRIBUCION.terreno);
   if (id === 'satelite') a.push(ATRIBUCION.satelite);
   if (id === 'luces') a.push(ATRIBUCION.luces);
+  if (id === 'hipsometrico') a.push(ATRIBUCION.hipsometrico);
+  if (id === 'tierra') a.push(ATRIBUCION.tierra, ATRIBUCION.terreno);
+  if (id === 'noche-dramatica') a.push(ATRIBUCION.nocheDramatica, ATRIBUCION.terreno);
+  if (id === 'coberturas') a.push(ATRIBUCION.coberturas, ATRIBUCION.terreno);
+  if (id === 'grabado') a.push(ATRIBUCION.grabado);
   // Calles de OpenStreetMap (estilo calles, plano de ciudad 2D o ciudad 3D): una sola atribución aunque vayan juntos.
   if (id === 'calles' || (o.ciudad && admitePlanoCiudad(id))) a.push(ATRIBUCION.calles);
   else if (o.ciudad3d) a.push(ATRIBUCION_CIUDAD);
@@ -296,7 +302,7 @@ function pintarPrevia() {
   }
   const ctx = overlay.getContext('2d')!;
   ctx.clearRect(0, 0, overlay.width, overlay.height);
-  pintarOverlay(ctx, overlay.width, overlay.height, p, t, {datosEn: datosEnMapa(map), focoEn: focoEnMapa(map), presenciaEn: presenciaEnMapa(map), memoria: memoriaOverlay});
+  pintarOverlay(ctx, overlay.width, overlay.height, p, t, {datosEn: datosEnMapa(map), focoEn: focoEnMapa(map), presenciaEn: presenciaEnMapa(map), coberturasEn: coberturasEnMapa(map), memoria: memoriaOverlay});
 }
 
 const fmt = (s: number) => {

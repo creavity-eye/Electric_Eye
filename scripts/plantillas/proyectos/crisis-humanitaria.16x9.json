@@ -1,0 +1,590 @@
+{
+ "version": 1,
+ "id": "20261019224651-xah2",
+ "creado": "2026-10-19T22:46:51.810Z",
+ "nombre": "El éxodo",
+ "ancho": 1920,
+ "alto": 1080,
+ "fps": 30,
+ "duracion": 28,
+ "estilo": "atlas",
+ "opciones": {
+  "relieve": true,
+  "terreno3d": false,
+  "exageracion": 1.4,
+  "globo": false,
+  "etiquetasPaises": true,
+  "soloHistoria": true,
+  "modelos3d": true,
+  "ciudades": false,
+  "rios": false,
+  "provincias": false,
+  "mares": true,
+  "colorearPaises": false,
+  "grano": 0,
+  "vineta": 0.45,
+  "desenfoque": 0.6,
+  "etalonaje": 0,
+  "idioma": "es"
+ },
+ "fuente": "R4V (ACNUR y OIM), 2024; cifras redondeadas",
+ "esquema": 2,
+ "camara": [
+  {
+   "id": "36af6350",
+   "t": 0,
+   "centro": [
+    -66.75,
+    6.48276
+   ],
+   "zoom": 4.807,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_general"
+  },
+  {
+   "id": "0edf20d6",
+   "t": 4.99,
+   "centro": [
+    -66.75,
+    6.48276
+   ],
+   "zoom": 5.032,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "dc7047d2",
+   "t": 5,
+   "centro": [
+    -70.5,
+    7.51842
+   ],
+   "zoom": 5.392,
+   "rumbo": -18,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "detalle",
+   "corte": true
+  },
+  {
+   "id": "09af8b05",
+   "t": 9.49,
+   "centro": [
+    -70.5,
+    7.51842
+   ],
+   "zoom": 5.595,
+   "rumbo": -18,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "1ffe0ceb",
+   "t": 9.5,
+   "centro": [
+    -64.48406,
+    6.91841
+   ],
+   "zoom": 5.475,
+   "rumbo": 18,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_medio",
+   "corte": true
+  },
+  {
+   "id": "9a32109b",
+   "t": 13.99,
+   "centro": [
+    -62.02142,
+    6.12343
+   ],
+   "zoom": 5.475,
+   "rumbo": 18,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "90198bba",
+   "t": 14,
+   "centro": [
+    -77.25,
+    -6.2938
+   ],
+   "zoom": 4.135,
+   "rumbo": 43,
+   "inclinacion": 0,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "cenital",
+   "corte": true
+  },
+  {
+   "id": "aa0fb67a",
+   "t": 18.49,
+   "centro": [
+    -77.25,
+    -6.2938
+   ],
+   "zoom": 4.337,
+   "rumbo": 43,
+   "inclinacion": 0,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "fe5119c1",
+   "t": 18.5,
+   "centro": [
+    -71.95338,
+    -32.74594
+   ],
+   "zoom": 5.239,
+   "rumbo": 18,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_medio",
+   "corte": true
+  },
+  {
+   "id": "b4700f1b",
+   "t": 22.99,
+   "centro": [
+    -69.05308,
+    -33.53501
+   ],
+   "zoom": 5.239,
+   "rumbo": 18,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "0a662b58",
+   "t": 23,
+   "centro": [
+    -70,
+    -11.91909
+   ],
+   "zoom": 3.259,
+   "rumbo": 43,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_general",
+   "corte": true
+  },
+  {
+   "id": "1e226f83",
+   "t": 28,
+   "centro": [
+    -70,
+    -11.91909
+   ],
+   "zoom": 3.484,
+   "rumbo": 43,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false
+  }
+ ],
+ "elementos": [
+  {
+   "id": "a41749a4",
+   "desde": 0.2,
+   "hasta": 5,
+   "oculto": false,
+   "cruza": true,
+   "tipo": "titulo",
+   "nombre": "Título",
+   "texto": "El éxodo venezolano",
+   "subtitulo": "Adónde fueron",
+   "posicion": "arriba",
+   "fundido": 0.4
+  },
+  {
+   "id": "b3fe49c3",
+   "desde": 0.3,
+   "hasta": 9.5,
+   "oculto": false,
+   "bando": "Origen: Venezuela",
+   "tipo": "pais",
+   "nombre": "Venezuela",
+   "iso": "VEN",
+   "color": "#E29D64",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6
+  },
+  {
+   "id": "3619dc63",
+   "desde": 5,
+   "hasta": 28,
+   "oculto": false,
+   "bando": "Personas desplazadas",
+   "tipo": "ruta",
+   "nombre": "Hacia Colombia",
+   "puntos": [
+    [
+     -66.9,
+     10.5
+    ],
+    [
+     -72.5,
+     7.9
+    ],
+    [
+     -74.07,
+     4.71
+    ]
+   ],
+   "color": "#679759",
+   "grosor": 17,
+   "discontinua": false,
+   "flecha": true,
+   "forma": "recta",
+   "trazo": 2,
+   "fundido": 0.2,
+   "estilo": "linea"
+  },
+  {
+   "id": "4709dc58",
+   "desde": 5,
+   "hasta": 9.5,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Cifra Colombia",
+   "en": [
+    -74.07,
+    4.71
+   ],
+   "texto": "Colombia: ≈ 2,8 M",
+   "tamano": 18,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4,
+   "lectura": "cartela"
+  },
+  {
+   "id": "6723e214",
+   "desde": 9.5,
+   "hasta": 14,
+   "oculto": false,
+   "bando": "Personas desplazadas",
+   "tipo": "ruta",
+   "nombre": "Hacia Brasil",
+   "puntos": [
+    [
+     -66.9,
+     10.5
+    ],
+    [
+     -62,
+     10.6
+    ],
+    [
+     -60.6,
+     8.4
+    ],
+    [
+     -61,
+     5.5
+    ],
+    [
+     -60.67,
+     2.82
+    ]
+   ],
+   "color": "#679759",
+   "grosor": 6,
+   "discontinua": false,
+   "flecha": true,
+   "forma": "recta",
+   "trazo": 2,
+   "fundido": 0.2,
+   "estilo": "linea"
+  },
+  {
+   "id": "158072d5",
+   "desde": 9.5,
+   "hasta": 14,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Cifra Brasil",
+   "en": [
+    -60.67,
+    2.82
+   ],
+   "texto": "Brasil: ≈ 0,6 M",
+   "tamano": 18,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4,
+   "lectura": "cartela"
+  },
+  {
+   "id": "3aecabc9",
+   "desde": 14,
+   "hasta": 18.5,
+   "oculto": false,
+   "bando": "Personas desplazadas",
+   "tipo": "ruta",
+   "nombre": "Hacia Ecuador",
+   "puntos": [
+    [
+     -66.9,
+     10.5
+    ],
+    [
+     -72.5,
+     7.9
+    ],
+    [
+     -76,
+     2
+    ],
+    [
+     -78.47,
+     -0.18
+    ]
+   ],
+   "color": "#679759",
+   "grosor": 5,
+   "discontinua": false,
+   "flecha": true,
+   "forma": "recta",
+   "trazo": 2,
+   "fundido": 0.2,
+   "estilo": "linea"
+  },
+  {
+   "id": "58f39fc1",
+   "desde": 14,
+   "hasta": 18.5,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Cifra Ecuador",
+   "en": [
+    -78.47,
+    -0.18
+   ],
+   "texto": "Ecuador: ≈ 0,4 M",
+   "tamano": 18,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4,
+   "lectura": "cartela"
+  },
+  {
+   "id": "2bf0eb11",
+   "desde": 14.3,
+   "hasta": 28,
+   "oculto": false,
+   "bando": "Personas desplazadas",
+   "tipo": "ruta",
+   "nombre": "Hacia Perú",
+   "puntos": [
+    [
+     -66.9,
+     10.5
+    ],
+    [
+     -72.5,
+     7.9
+    ],
+    [
+     -76.5,
+     2.5
+    ],
+    [
+     -79,
+     -3.5
+    ],
+    [
+     -77.04,
+     -12.05
+    ]
+   ],
+   "color": "#679759",
+   "grosor": 11,
+   "discontinua": false,
+   "flecha": true,
+   "forma": "recta",
+   "trazo": 2,
+   "fundido": 0.2,
+   "estilo": "linea"
+  },
+  {
+   "id": "8869eef1",
+   "desde": 14.4,
+   "hasta": 18.5,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Cifra Perú",
+   "en": [
+    -77.04,
+    -12.05
+   ],
+   "texto": "Perú: ≈ 1,5 M",
+   "tamano": 18,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4,
+   "lectura": "cartela"
+  },
+  {
+   "id": "8c5946a2",
+   "desde": 18.5,
+   "hasta": 23,
+   "oculto": false,
+   "bando": "Personas desplazadas",
+   "tipo": "ruta",
+   "nombre": "Hacia Chile",
+   "puntos": [
+    [
+     -66.9,
+     10.5
+    ],
+    [
+     -72.5,
+     7.9
+    ],
+    [
+     -76.5,
+     2.5
+    ],
+    [
+     -77.5,
+     -10
+    ],
+    [
+     -70.5,
+     -18
+    ],
+    [
+     -70.65,
+     -33.45
+    ]
+   ],
+   "color": "#679759",
+   "grosor": 6,
+   "discontinua": false,
+   "flecha": true,
+   "forma": "recta",
+   "trazo": 2,
+   "fundido": 0.2,
+   "estilo": "linea"
+  },
+  {
+   "id": "1d4ba609",
+   "desde": 18.5,
+   "hasta": 23,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Cifra Chile",
+   "en": [
+    -70.65,
+    -33.45
+   ],
+   "texto": "Chile: ≈ 0,5 M",
+   "tamano": 18,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4,
+   "lectura": "cartela"
+  },
+  {
+   "id": "671af307",
+   "desde": 5,
+   "hasta": 9.5,
+   "oculto": false,
+   "tipo": "zona",
+   "nombre": "Paso de Cúcuta",
+   "en": [
+    -72.5,
+    7.9
+   ],
+   "radioKm": 45,
+   "color": "#E29D64",
+   "discontinua": true,
+   "estilo": "area",
+   "fundido": 0.5,
+   "bando": "Origen: Venezuela"
+  },
+  {
+   "id": "3eb2a403",
+   "desde": 5,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "leyenda",
+   "nombre": "Leyenda",
+   "fundido": 0.5
+  },
+  {
+   "id": "e58a1c3d",
+   "desde": 23.1,
+   "hasta": 28,
+   "oculto": false,
+   "tipo": "titulo",
+   "nombre": "Título",
+   "texto": "Más de 7,7 millones",
+   "subtitulo": "fuera de Venezuela (R4V)",
+   "posicion": "arriba",
+   "fundido": 0.4,
+   "lectura": "cta"
+  }
+ ],
+ "narracion": [
+  {
+   "desde": 0,
+   "hasta": 5,
+   "texto": "Venezuela, el origen del éxodo."
+  },
+  {
+   "desde": 5,
+   "hasta": 9.5,
+   "texto": "Desde Venezuela, por el paso de Cúcuta. Hacia Colombia: personas desplazadas."
+  },
+  {
+   "desde": 9.5,
+   "hasta": 14,
+   "texto": "Hacia Brasil: personas desplazadas."
+  },
+  {
+   "desde": 14,
+   "hasta": 18.5,
+   "texto": "Hacia Ecuador y hacia Perú: personas desplazadas."
+  },
+  {
+   "desde": 18.5,
+   "hasta": 23,
+   "texto": "Hacia Chile: personas desplazadas."
+  },
+  {
+   "desde": 23,
+   "hasta": 28,
+   "texto": "Sobre todo hacia Colombia y hacia Perú: personas desplazadas, más de 7,7 millones."
+  }
+ ]
+}

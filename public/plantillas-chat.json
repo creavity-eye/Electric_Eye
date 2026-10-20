@@ -196,6 +196,189 @@
     }
   },
   {
+    "id": "ruta-comercial",
+    "titulo": "Ruta comercial / cuello de botella en E",
+    "reconoce": [
+      "cuello de botella de E",
+      "estrecho de E",
+      "ruta comercial por E",
+      "canal de E",
+      "bloqueo de E y desvío"
+    ],
+    "ejemplo": "Pieza de 20 s en 16:9 (y su versión 9:16): Bab el-Mandeb, el cuello de botella del mar Rojo. Rutas marítimas reales con su tráfico, el ancho del estrecho con fuente (EIA), el desvío por el cabo de Buena Esperanza y las dos distancias medidas. Título: EL CUELLO DE BOTELLA. Revísalo y expórtalo.",
+    "campos": {
+      "E": "estrecho o canal (capa «estrechos»: Ormuz, Malaca, Suez, Bab el-Mandeb, Panamá, Taiwán, Gibraltar, Bósforo, la Mancha)",
+      "origen y destino": "dos puertos o extremos para comparar la ruta normal con el desvío (Adén → Gibraltar)",
+      "desvío": "la ruta alternativa por mar (cabo de Buena Esperanza, cabo de Hornos, Lombok…)",
+      "cifra": "solo la de la capa (fuente_cifra: EIA o CIA) o la medida con medir"
+    },
+    "planos": [
+      "1 · Plano general — las rutas marítimas que pasan por E (capa rutas-maritimas con zona, partículas) y el título",
+      "2 · Detalle / cenital — el estrecho con tráfico real (elemento trafico con portacontenedores o petrolero, sin pisar tierra)",
+      "3 · Detalle — la cifra del estrecho junto a él («29 km de ancho»), fuente en la línea de fuentes",
+      "4 · Plano general / cenital — la ruta normal y el desvío (dos rutas de bando propio y leyenda) con su distancia medida pegada a cada una",
+      "5 · Cierre — la diferencia medida («+11 700 km de desvío») como título de cierre"
+    ],
+    "formatos": {
+      "16:9": "4 planos de 5 s (general, detalle, general del desvío, general girado 30° para el cierre); textos sobre su punto de la ruta, lejos de los bordes de arriba y abajo (franja desenfocada).",
+      "9:16": "7 planos de 3–4 s con su sujeto en y = 760: estrecho en detalle con la cifra; las dos rutas enteras en un cenital de zoom fijo (un continente alto encuadrado por sujeto queda diminuto en la franja de 580 px); cada distancia en su propio plano, centrada en un vértice de SU ruta y con el zoom abierto para que la ruta se vea; cierre con el título de cierre."
+    },
+    "receta": [
+      "Sin las ciudades del atlas (configurar_estilo({opciones: {ciudades: false}})): solo salen los lugares que nombra la narración, como pin o texto.",
+      "Datos: buscar_infraestructura({tipo: \"estrechos\"}) para la cifra con fuente; si E no la tiene, ninguna cifra del estrecho. Las distancias, con medir sobre los puntos de cada ruta (puntos por el mar, rodeando costas).",
+      "Capa rutas-maritimas con zona (\"mar rojo\", \"golfo pérsico\"…), estilo {animacion: particulas}, solo en los planos del estrecho; en el Golfo añade una ruta propia por dentro (las del catálogo acaban en Ormuz).",
+      "Tráfico: elemento trafico con modelo real (portacontenedores, petrolero, granelero), anchoKm 10 en pasos estrechos; si avisa de que cruza tierra, añade puntos por el mar.",
+      "Ruta normal y desvío: dos ruta con color y bando propios («Por Suez», «Desvío por el Cabo»), leyenda; cada distancia como texto sobre un vértice de su ruta, en su plano; título de cierre con la diferencia redondeada a 100 km.",
+      "Fuente en la línea de fuentes del proyecto (nuevo_proyecto.fuente), nunca en el rótulo; recortar_vidas con la narración de cada tramo antes de revisar_proyecto."
+    ]
+  },
+  {
+    "id": "antes-despues",
+    "titulo": "Antes / después: T entre el año A y el año B",
+    "reconoce": [
+      "antes y después de T",
+      "T en A y en B",
+      "cómo cambió T de A a B",
+      "fronteras de T antes y después",
+      "T: de A a B"
+    ],
+    "ejemplo": "Pieza de 20 s en 16:9 (y su versión 9:16): Polonia antes y después, de las fronteras de 1938 a las de 1945. Polonia y Alemania con su bando, Lwów polaca en 1938, fundido a 1945, Wrocław polaca desde 1945 y la distancia medida entre las dos. Título: POLONIA SE MUEVE. Revísalo y expórtalo.",
+    "campos": {
+      "T": "territorio o país (un nombre que exista en las dos épocas: epoca lo comprueba)",
+      "A y B": "años con fronteras: 1914, 1920, 1938, 1945, 1956, 1960 o 1994 (otro año usa el anterior)",
+      "antes": "una ciudad o lugar que cambia de manos (pin con su nombre y el año)",
+      "después": "la ciudad o lugar del otro lado",
+      "cifra de cambio": "distancia medida con medir entre los dos lugares, o el área con listar_capas si es un territorio en disputa; nunca una cifra sin fuente"
+    },
+    "planos": [
+      "1 · Plano general — T con las fronteras del año A y el título",
+      "2 · Detalle — el lugar «antes» con su pin («Lwów, polaca en 1938»)",
+      "3 · Plano general / cenital — fundido de época al año B (el barrido de una época a otra)",
+      "4 · Detalle — el lugar «después» con su pin",
+      "5 · Plano medio / zoom out — la flecha del cambio y la cifra medida",
+      "6 · Cierre — la conclusión (título de cierre en 9:16)"
+    ],
+    "formatos": {
+      "16:9": "4 planos de 5 s; el pin del «después» entra 0,8 s tras el fundido; la cifra junto a la flecha hasta el final.",
+      "9:16": "6 planos de 3,5 s con el sujeto en y = 760; cada pin en su propio detalle, la cifra en el plano de la flecha y un título de cierre (≤ 8 palabras) en el último."
+    },
+    "receta": [
+      "Sin las ciudades del atlas (configurar_estilo({opciones: {ciudades: false}})): solo salen los lugares que nombra la narración, como pin o texto.",
+      "epoca({anio: A, desde: 0, hasta: corte + 1,5, paises: [{nombre, color, bando}]}) y epoca({anio: B, desde: corte, fundido: 1,5, paises}): el fundido es la transición; un solo rótulo de fecha y una sola leyenda.",
+      "Colores: lo que gana o se mueve en aliado, lo que pierde en adversario; cada país con su bando.",
+      "Pins de los lugares que cambian de manos, cada uno en su plano y con el año en el texto; la flecha (ruta) del antes al después con la cifra medida pegada a su centro.",
+      "recortar_vidas con la narración de cada tramo (que nombre los países y lugares) antes de revisar_proyecto."
+    ]
+  },
+  {
+    "id": "ranking",
+    "titulo": "Ranking / comparativa de países en M",
+    "reconoce": [
+      "ranking de M",
+      "los países que más M",
+      "top 5 de M",
+      "comparativa de países en M",
+      "quién tiene más M"
+    ],
+    "ejemplo": "Pieza de 29,5 s en 16:9 (y su versión 9:16): gasto militar de 2024, del quinto al primero (SIPRI): India 86,1, Alemania 88,5, Rusia 149, China 314 y EE. UU. 997 mil millones de dólares, una columna 3D por país y cierre con el ganador (≈ 37 % del total). Título: ¿QUIÉN GASTA MÁS EN ARMAS? Revísalo y expórtalo.",
+    "campos": {
+      "M": "magnitud comparable entre países (gasto, producción, población…) con unidad",
+      "países y valores": "3 a 6, con su fuente y año (SIPRI, Banco Mundial, EIA, FAO…); si un valor es estimación, dilo en la narración",
+      "ganador": "el primero y una cifra de cierre derivada solo de esos datos (parte del total, veces más que el segundo)"
+    },
+    "planos": [
+      "1 · Plano general — la pregunta como título sobre la región o el mundo",
+      "2…6 · Detalle / plano medio alternos — un país por plano, de menos a más (orden animado): país resaltado y su columna 3D con el puesto y el valor",
+      "7 · Zoom out — el ganador y la cifra de cierre"
+    ],
+    "formatos": {
+      "16:9": "planos de 4 s por país; columna con radioKm 90 y altura proporcional al valor (60 + 0,3 × valor km: la mayor no saca su etiqueta del cuadro); cierre de 5 s. El plano de la columna mayor se abre el doble para que su etiqueta no se corte.",
+      "9:16": "planos de 3,5 s con la capital en y = 760; mismo orden; cierre de 4 s con el título de cierre."
+    },
+    "receta": [
+      "Sin las ciudades del atlas (configurar_estilo({opciones: {ciudades: false}})): solo salen los lugares que nombra la narración, como pin o texto.",
+      "Una columna por país en su capital: valor, unidad, texto «N.º País», altura proporcional al valor y bando = país; solo vive en su plano, salvo la del ganador, que llega al final.",
+      "El país del puesto que se cuenta resaltado (pais) solo en su plano; el ganador en aliado, el resto en un color neutro (ocre #B07A3B: el rojo de «bloque» se lee como enemigo); leyenda.",
+      "Fuente y año en la línea de fuentes (nuevo_proyecto.fuente); el cierre repite la cifra del ganador con su fuente.",
+      "recortar_vidas con un tramo de narración por país antes de revisar_proyecto."
+    ]
+  },
+  {
+    "id": "crisis-humanitaria",
+    "titulo": "Crisis humanitaria / desplazamiento desde O",
+    "reconoce": [
+      "refugiados de O",
+      "desplazados de O",
+      "éxodo de O",
+      "crisis humanitaria en O",
+      "adónde huyen los de O"
+    ],
+    "ejemplo": "Pieza de 23,5 s en 16:9 (y su versión 9:16): el éxodo venezolano (R4V, 2024). Flechas proporcionales de Venezuela a Colombia (≈ 2,8 M), Perú (≈ 1,5 M), Ecuador (≈ 0,4 M), Brasil (≈ 0,6 M) y Chile (≈ 0,5 M), el paso de Cúcuta marcado y cierre con más de 7,7 millones. Título: EL ÉXODO VENEZOLANO. Revísalo y expórtalo.",
+    "campos": {
+      "O": "país o región de origen",
+      "destinos": "países de acogida con su cifra de una fuente OFICIAL (ACNUR, R4V, OIM, OCHA), con «≈» y año",
+      "pasos": "cruces o campamentos reales (zona con su nombre), solo si están documentados",
+      "total": "la cifra total de la misma fuente"
+    },
+    "planos": [
+      "1 · Plano general — el origen resaltado y el título",
+      "2 · Detalle — el primer destino y el paso fronterizo (zona)",
+      "3 · Plano medio — los destinos siguientes",
+      "4 · Cenital — los destinos lejanos",
+      "5 · Zoom out — todas las flechas y el total como cierre"
+    ],
+    "formatos": {
+      "16:9": "planos de 4,5 s; cada cifra de destino sobre la capital de acogida, entra con su flecha.",
+      "9:16": "Montar la versión 16:9 y pasarla con cambiar_formato('9:16'): reencuadra cada plano con su foco (las flechas largas desde el origen y las cifras quedan en la franja del mapa, y = 760) y parte los planos largos; luego revisar_proyecto."
+    },
+    "receta": [
+      "Sin las ciudades del atlas (configurar_estilo({opciones: {ciudades: false}})): solo salen los lugares que nombra la narración, como pin o texto.",
+      "Flechas: ruta recta por puntos de paso reales (no sobre el mar si es a pie), grosor proporcional a la cifra (3 + 5 × millones), color aliado y bando «Personas desplazadas»; solo vive en su tramo, salvo las dos mayores, que siguen hasta el cierre (nunca más de 5 piezas a la vez); el origen en adversario solo en sus planos.",
+      "Cifras SOLO de fuente oficial, redondeadas con «≈» y su fuente y año en la línea de fuentes; sin cifra oficial, sin número.",
+      "Zona discontinua en el paso o campamento documentado, solo en su plano.",
+      "Sin muertos, culpables ni causas que no estén en la fuente; recortar_vidas con la narración de cada tramo antes de revisar_proyecto."
+    ]
+  },
+  {
+    "id": "energia",
+    "titulo": "Recursos y energía: R de P a C",
+    "reconoce": [
+      "gas de P a C",
+      "oleoductos de P",
+      "gasoductos hacia C",
+      "dependencia energética de C",
+      "cables submarinos de Z",
+      "petróleo de P"
+    ],
+    "ejemplo": "Pieza de 20 s en 16:9 (y su versión 9:16): el gas ruso hacia Europa. Gasoductos reales (Global Energy Monitor), Nord Stream 2 bajo el Báltico hasta Lubmin y TurkStream bajo el mar Negro, cada uno con su largo, Rusia como productor y Alemania y Turquía como consumidores, y la dependencia de la UE: del 40 % (2021) al 8 % (2023) según el Consejo de la UE. Título: EL GAS RUSO. Revísalo y expórtalo.",
+    "campos": {
+      "R": "recurso: gas, petróleo, datos (cables submarinos)",
+      "P": "productor (país resaltado)",
+      "C": "consumidores (países resaltados en su plano)",
+      "infraestructura": "gasoductos, oleoductos o cables REALES de las capas (buscar_infraestructura da nombres y km)",
+      "dependencia": "una cifra de dependencia con fuente oficial (Eurostat, Consejo de la UE, EIA, AIE)"
+    },
+    "planos": [
+      "1 · Plano general — productor, la red real (capa gasoductos/oleoductos/cables fluyendo) y el título",
+      "2 · Detalle — el primer ducto con su largo (GEM)",
+      "3 · Plano medio — el punto de llegada (pin) y el consumidor",
+      "4 · Detalle — el segundo ducto con su largo",
+      "5 · Plano general — la dependencia en un gráfico de barras con fuente",
+      "6 · Cierre — la conclusión (título de cierre en 9:16)"
+    ],
+    "formatos": {
+      "16:9": "4 planos de 5 s; gráfico de barras a la derecha en el último.",
+      "9:16": "6 planos de 3,5 s con sujeto en y = 760; el gráfico centrado y un título de cierre en el último."
+    },
+    "receta": [
+      "Sin las ciudades del atlas (configurar_estilo({opciones: {ciudades: false}})): solo salen los lugares que nombra la narración, como pin o texto.",
+      "buscar_infraestructura({tipo, buscar}) para el nombre y los km de cada ducto (los ductos no traen estado ni capacidad: no digas que funcionan o están rotos sin otra fuente); anadir_capa con filtro.caja de la región y estilo {fluir: true, grosor: 8} (ancho = grosor × (0,22 + 0,78·v²): así los ductos menores pasan de 3 px).",
+      "Productor en adversario (bando «Productor: P») y consumidores en aliado (bando «Consumidores»), cada uno solo en los planos que lo tratan; leyenda.",
+      "Largos como texto sobre el ducto, en su plano; la dependencia en un grafico {barras, unidad, fuente} al final.",
+      "Fuentes (GEM y la de la cifra) en la línea de fuentes; recortar_vidas con la narración antes de revisar_proyecto."
+    ]
+  },
+  {
     "id": "catastrofe",
     "titulo": "Catástrofe natural",
     "reconoce": [

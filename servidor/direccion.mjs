@@ -347,16 +347,18 @@ export const montarPlanos = (planos, ctx, {previo = null, inicio = 0} = {}) => {
     const plano = {...pl, desde: pl.desde ?? cursor};
     const encadenar = Boolean(pl.encadenar) && Boolean(ultimo);
     if (ultimo) {
-      const sinSitio = !plano.lugar && !plano.centro;
+      // Un plano con «sujeto» ya tiene sitio y zoom (los encuadra planos-cine.mjs): no hereda los del plano anterior.
+      const conSujeto = Array.isArray(plano.sujeto) && plano.sujeto.length > 0;
+      const sinSitio = !plano.lugar && !plano.centro && !conSujeto;
       if (sinSitio) plano.centro = ultimo.centro;
       if (encadenar) {
-        if (!plano.lugar) plano.zoom ??= ultimo.zoom;
+        if (!plano.lugar && !conSujeto) plano.zoom ??= ultimo.zoom;
         plano.rumbo ??= ultimo.rumbo;
         if (plano.tipo !== 'cenital') plano.inclinacion ??= incHeredada;
       } else {
         cortes++;
         const cambios = [];
-        if (plano.zoom == null && !plano.lugar) {
+        if (plano.zoom == null && !plano.lugar && !conSujeto) {
           // Acercar/alejar hacia un destino ya cambian el encuadre: salen del zoom anterior y el destino marca el resto.
           if (plano.hasta_lugar || plano.hasta_centro) plano.zoom = ultimo.zoom;
           else {

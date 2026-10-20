@@ -86,6 +86,10 @@ const INSTRUCCIONES = [
   'Letra según el tema (configurar_estilo({tipografia})): tecnología, chips, IA, ciberseguridad o economía digital →',
   '"tecnologia"; economía, comercio, energía o actualidad → "moderna"; política, sociedad o reportaje → "editorial";',
   'historia, guerras y épocas → "clasica" (la de siempre). Una por pieza.',
+  'Solo si piden otro aspecto de mapa (configurar_estilo({estilo})): «hipsometrico» (atlas clásico de relieve por altitud),',
+  '«tierra» (foto real de la Tierra, Blue Marble), «noche-dramatica» (relieve azulado y luces de las ciudades),',
+  '«coberturas» (bosques, cultivos, desiertos y hielo, ESA WorldCover) o «grabado» (lámina antigua en sepia). Los cinco',
+  'van sin fronteras: si la historia necesita una, resalta el país o usa una época.',
   'Antes de exportar_video llama a estimar_render. NUNCA pares a pedir permiso para renderizar: el encargo incluye el vídeo.',
   'Si tarda más de 15 min, aplica las sugerencias que no cambian el contenido (sin desenfoque de movimiento, supermuestreo ×1,',
   '30 fps), lanza y di en una línea cuánto tardará.',
@@ -174,12 +178,19 @@ const PLANTILLAS = (() => {
     return [];
   }
 })();
+/** Receta de una plantilla para las instrucciones: campos que se rellenan, planos con nombre, versión de cada formato y pasos. */
+export const recetaDe = (t) => [`Plantilla «${t.titulo}» (${t.reconoce.map((r) => `«${r}»`).join(', ')}):`,
+  // Campos: lista (plantillas de plantillas-b) u objeto campo → qué poner (las cinco de plantillas-a).
+  ...(Array.isArray(t.campos) && t.campos.length ? [`Campos que rellena el usuario: ${t.campos.join(', ')}.`] : []),
+  ...(t.campos && !Array.isArray(t.campos) ? [`Campos: ${Object.entries(t.campos).map(([k, v]) => `${k} = ${v}`).join('; ')}.`] : []),
+  ...(t.gancho ? [t.gancho] : []),
+  ...(t.planos ? [`Planos: ${t.planos.join('; ')}.`] : []),
+  ...(t.formatos ? [`Formatos: ${Object.entries(t.formatos).map(([k, v]) => `${k}: ${v}`).join(' ')}`] : []),
+  ...t.receta].join(' ');
 const RECETAS = PLANTILLAS.length
   ? [`Plantillas de pedido: si el pedido encaja con una de estas (el usuario puede escribirlo de otra forma), usa su receta sin ` +
       `preguntar y sin salirte de ella; el resto del flujo (plan, revisión, render) es el de siempre.`,
-    ...PLANTILLAS.map((t) => `Plantilla «${t.titulo}» (${t.reconoce.map((r) => `«${r}»`).join(', ')}): ${t.receta.join(' ')}` +
-      `${t.campos?.length ? ` Campos que rellena el usuario: ${t.campos.join(', ')}.` : ''}${t.gancho ? ` ${t.gancho}` : ''}` +
-      `${t.formatos ? ` Formatos: ${Object.values(t.formatos).join(' ')}` : ''}`)].join(' ')
+    ...PLANTILLAS.map(recetaDe)].join(' ')
   : '';
 
 const INSTRUCCIONES_ARCHIVO = join(dirname(CONFIG_MCP), 'instrucciones.txt');

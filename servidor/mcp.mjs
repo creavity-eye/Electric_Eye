@@ -910,7 +910,7 @@ servidor.registerTool('nuevo_proyecto', {
   inputSchema: {
     nombre: z.string(), formato: z.enum(['16:9', '4K', '9:16', '9:16-4K', '4:5', '1:1', '4:3']).default('16:9'),
     duracion: z.number().min(1).max(600).default(15), fps: z.number().int().min(12).max(60).default(30),
-    estilo: z.enum(['atlas', 'documental', 'geopolitico', 'realista', 'noche', 'luces', 'minimal', 'satelite', 'calles']).default('atlas'),
+    estilo: z.enum(['atlas', 'documental', 'geopolitico', 'realista', 'noche', 'luces', 'minimal', 'satelite', 'calles', 'hipsometrico', 'tierra', 'noche-dramatica', 'coberturas', 'grabado']).default('atlas'),
     fuente: z.string().optional(),
   },
 }, async ({nombre, formato, duracion, fps, estilo, fuente}) => {
@@ -918,7 +918,7 @@ servidor.registerTool('nuevo_proyecto', {
   const [ancho, alto] = FORMATOS[formato];
   // Línea de fuente corta, como la de la referencia; la lista completa de fuentes del relieve va en la descripción.
   const p = {version: 1, nombre, ancho, alto, fps, duracion, estilo,
-    fuente: fuente ?? `Natural Earth · AWS Terrain Tiles${estilo === 'calles' ? ` · ${CREDITO_OSM}` : ''}`,
+    fuente: fuente ?? `Natural Earth · AWS Terrain Tiles${estilo === 'calles' ? ` · ${CREDITO_OSM}` : ''}${estilo === 'tierra' ? ' · NASA Blue Marble' : estilo === 'noche-dramatica' ? ' · NASA Black Marble' : estilo === 'coberturas' ? ' · ESA WorldCover 2021' : ''}`,
     camara: [], elementos: []};
   const r = await cargar(p);
   // Las opciones del estilo las pone el editor al cargarlo (OPCIONES_DE_ESTILO); se piden de vuelta.
@@ -933,9 +933,14 @@ servidor.registerTool('configurar_estilo', {
     'OpenStreetMap con su altura real, calles, puentes, agua y parques (OpenFreeMap, cualquier ciudad del mundo; nada por debajo ' +
     'de z13) y los monumentos 3D en su sitio (torre-eiffel, empire-state, capitolio, casa-blanca, tokyo-skytree, ping-an, ' +
     'burj-khalifa, big-ben, coliseo, sagrada-familia…, los que tengan modelo); ciudadNoche: true, ventanas encendidas y alumbrado; ' +
-    'hitos3d: false los quita; hitosFuera: ["torre-eiffel"] quita uno.',
+    'hitos3d: false los quita; hitosFuera: ["torre-eiffel"] quita uno. Estilos de imagen fija, sin fronteras (solo las del ' +
+    'elemento que las pida: país resaltado, época): hipsometrico (tintas de atlas por altitud con sombreado y fondo marino), ' +
+    'tierra (foto Blue Marble de la NASA sin nubes, relieve suave y mar en degradado), noche-dramatica (relieve gris azulado, ' +
+    'mar casi negro y luces nocturnas de la NASA), coberturas (bosque, cultivo, desierto, hielo… de ESA WorldCover con ' +
+    'relieve y leyenda viva de lo que se ve), grabado (papel antiguo: relieve a normales en sepia, costa de buril y ' +
+    'líneas de agua).',
   inputSchema: {
-    estilo: z.enum(['atlas', 'documental', 'geopolitico', 'realista', 'noche', 'luces', 'minimal', 'satelite', 'calles']).optional(),
+    estilo: z.enum(['atlas', 'documental', 'geopolitico', 'realista', 'noche', 'luces', 'minimal', 'satelite', 'calles', 'hipsometrico', 'tierra', 'noche-dramatica', 'coberturas', 'grabado']).optional(),
     opciones: z.record(z.any()).optional().describe('Opciones del estilo. ocultarRotulos: string[] (ISO-3, entidad de época o ciudad). ' +
       'paletaAtlas (solo atlas): "crema" (la de CaspianReport), "pizarra", "oliva", "terracota" o "marfil": otra tierra y otro mar ' +
       'con la misma estructura. Úsala para que cada pieza tenga color propio.'),
@@ -966,7 +971,7 @@ servidor.registerTool('configurar_estilo', {
 // Catálogo de 100 ciudades con encuadre, hitos (con clave de modelo 3D), ríos, puentes y población. La herramienta
 // enciende el plano de ciudad (calles, agua, parques, edificios y puentes de OpenStreetMap vía OpenFreeMap) y monta
 // el plano de establecimiento; los hitos vuelven en la respuesta para ponerlos con pins o fichas.
-const ESTILOS = ['atlas', 'documental', 'geopolitico', 'realista', 'noche', 'luces', 'minimal', 'satelite', 'calles'];
+const ESTILOS = ['atlas', 'documental', 'geopolitico', 'realista', 'noche', 'luces', 'minimal', 'satelite', 'calles', 'hipsometrico', 'tierra', 'noche-dramatica', 'coberturas', 'grabado'];
 const CREDITO_OSM = '© OpenStreetMap contributors';
 const usaOsm = (p) => Boolean((p.opciones?.ciudad && p.estilo !== 'satelite') || p.opciones?.ciudad3d || p.estilo === 'calles');
 const creditoOsm = (p) => {
@@ -1396,6 +1401,30 @@ servidor.registerTool('anadir_elementos', {
 }, async ({elementos}) => {
   const p = await proyectoActual();
   return respuestaElementos(await anadir(p, elementos), p);
+});
+
+// Plantillas de pedido (public/plantillas-chat.json): las mismas recetas que el chat recibe en sus instrucciones, para
+// cualquier cliente del conector (Claude Desktop, Claude Code): campos que se rellenan, planos con nombre y la versión
+// de cada formato (16:9 y 9:16).
+servidor.registerTool('plantillas_de_pedido', {
+  title: 'Plantillas de pedido', description: 'Recetas probadas de Electric Eye para pedidos que se repiten (ataque, despliegue ' +
+    'naval, frente, ciudad, Starship, ruta comercial / cuello de botella, antes / después, ranking de países, crisis ' +
+    'humanitaria / desplazamiento, recursos y energía…). Sin id: la lista con lo que reconoce cada una. Con id: la receta ' +
+    'entera (campos que rellenar, planos de cine con nombre, la versión 16:9 y la 9:16, pasos y un pedido de ejemplo). Si el ' +
+    'pedido encaja con una, síguela sin salirte de ella; el resto del flujo (plan, revisión, render) es el de siempre.',
+  inputSchema: {id: z.string().optional(), formato: z.enum(['16:9', '9:16']).optional().describe('solo la versión de ese formato')},
+}, async ({id, formato}) => {
+  let lista = [];
+  try {
+    lista = JSON.parse(readFileSync(join(RAIZ, 'public', 'plantillas-chat.json'), 'utf8'));
+  } catch {
+    return texto('No hay plantillas (public/plantillas-chat.json).');
+  }
+  if (!id) return texto(lista.map((t) => ({id: t.id, titulo: t.titulo, reconoce: t.reconoce})));
+  const t = lista.find((x) => x.id === id || limpiar(x.titulo) === limpiar(id));
+  if (!t) return texto(`No hay plantilla «${id}». Hay: ${lista.map((x) => x.id).join(', ')}.`);
+  const formatos = t.formatos && formato ? {[formato]: t.formatos[formato]} : t.formatos;
+  return texto({...t, ...(formatos ? {formatos} : {})});
 });
 
 servidor.registerTool('plantilla_reel', {

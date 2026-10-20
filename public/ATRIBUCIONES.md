@@ -83,3 +83,16 @@ lanes: Paul Benden (CC BY 4.0); Cables submarinos: © colaboradores de OpenStree
 | `ocupado-oficial`, `frente-oficial-2026-07-16` | **Perelik oficial de territorios ocupados** del Ministerio de Desarrollo de Comunidades y Territorios de Ucrania ([orden n.º 376 de 28-02-2025](https://zakon.rada.gov.ua/laws/show/z0380-25), redacción de la n.º 987 de 26-05-2026 y cambios hasta la n.º 1389 de 16-07-2026) + **gazetteer administrativo de OCHA / Kartographia** ([cod-gz-ukr](https://data.humdata.org/dataset/cod-gz-ukr), punto de cada localidad con su código KATOTTG) | Perelik: documento oficial, no objeto de derecho de autor (art. 10 de la Ley de Ucrania sobre derecho de autor). Gazetteer: **CC BY-IGO** (adaptado: celdas de Voronoi por localidad, unión por fecha, recorte a Ucrania y alisado de ~1 km; `scripts/frente-ucrania/preparar-oficial.py`) | Fuente libre de contraste: territorio ocupado en 2024-07-08, 2025-01-02, 2026-01-01 y 2026-07-16 (IoU 0,95–0,97 frente a `ocupado-serie`; la línea se desvía hasta 15–25 km en algunos tramos) y línea del 16-07-2026. Detalle de la búsqueda: `docs/FUENTES-FRENTE-UCRANIA.md`. |
 
 Línea de fuente del vídeo (se añade sola cuando se usan): «Fronteras: historical-basemaps (GPL-3.0)» y «Frente: DeepStateMap (17-10-2026)» (uso decidido por el usuario el 17-10-2026; términos: deepstatemap.live/license-en.html) o, con la serie libre, «Frente: Min. Desarrollo de Ucrania (Perelik) y OCHA CC BY-IGO (16-07-2026)». Atribución completa recomendada para la descripción del vídeo: *Fronteras históricas: A. Ourednik, historical-basemaps (GPL-3.0). Territorio ocupado y línea de frente: DeepStateMap (deepstatemap.live), 17-10-2026. Datos: cyterat/deepstate-map-data (GPL-3.0).*
+
+## Estilos de imagen fija (Hipsométrico clásico, Tierra real, Noche dramática, Coberturas del suelo, Grabado)
+
+Teselas propias calculadas una vez (`relieve/<estilo>/`, `scripts/generar-teselas-estilos.py`, `scripts/generar-coberturas.py`,
+`scripts/generar-grabado.py`). Licencias comprobadas en la página oficial de cada fuente el **19-10-2026**.
+
+| Estilo | Fuente | Licencia (página oficial) |
+|---|---|---|
+| `hipsometrico` | Natural Earth II «Cross-blended Hypsometric Tints with Shaded Relief, Ocean Bottom and Drainages» 1:10m (Tom Patterson) | Dominio público — https://www.naturalearthdata.com/about/terms-of-use/ |
+| `tierra` | NASA Blue Marble: Next Generation (2004), capa `BlueMarble_NextGeneration` de NASA GIBS | Sin copyright; datos de misión NASA bajo CC0, se cita a la NASA — https://www.earthdata.nasa.gov/engage/open-data-services-software-policies/data-use-guidance |
+| `noche-dramatica` | NASA Black Marble 2016 (VIIRS), capa `VIIRS_Black_Marble` de NASA GIBS | Igual que la anterior (CC0, cita a la NASA) — misma página |
+| `coberturas` | ESA WorldCover 10 m 2021 v200 (Zanaga D. et al., 2022, doi:10.5281/zenodo.7254221), bucket `esa-worldcover` de AWS | CC BY 4.0 — https://esa-worldcover.org/en/data-access. Crédito: © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium |
+| `grabado` | Elevación AWS Terrain Tiles (Mapzen/Joerd: SRTM, GMTED, ETOPO1… ver la sección del relieve) y costas de Natural Earth | Las del relieve fijo (libres) y dominio público |

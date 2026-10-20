@@ -1,3 +1,4 @@
+import {coberturasEnMapa, rejillaCoberturasLista} from './coberturas';
 import './filtrado';
 import {ampliarPlanoLejano} from './plano-lejano';
 import './maplibre-worker';
@@ -310,7 +311,7 @@ class Renderizador {
   }
 
   async iniciar() {
-    await Promise.all([precargarImagenes(this.p), precargarGeometrias(), cargarFuentes(), precargarModelos(), precargarTematicas(this.p),
+    await Promise.all([precargarImagenes(this.p), precargarGeometrias(), cargarFuentes(), precargarModelos(), precargarTematicas(this.p), this.p.estilo === 'coberturas' ? rejillaCoberturasLista() : null,
       precargarEpocas(this.p)]); // épocas: fronteras de otro año y frentes con datos
     // Monumentos 3D ajustados a OSM (src/hitos-ajuste.ts): se resuelven ANTES del estilo y del primer fotograma y se
     // congelan hasta destruir(): la posición no cambia a mitad del vídeo.
@@ -367,7 +368,8 @@ class Renderizador {
     // Una tesela que falla (red, CORS) dispara 'error' pero no impide renderizar: solo se registra.
     this.map.on('error', (e) => console.warn('[exportar]', e.error?.message ?? e));
     await new Promise<void>((ok, mal) => {
-      // 180 s: sin tarjeta gráfica y con otro render en marcha, el estilo con épocas o relieve tarda más de un minuto.
+      // Sin tarjeta gráfica (render por software) y con la máquina cargada, montar el estilo, el relieve y las capas
+      // pasa de 60 s: hojas de contactos de las plantillas fallando en serie (19-10). 180 s de margen.
       const t = setTimeout(() => mal(new Error('El mapa no terminó de cargar en 180 s. Revisa la conexión.')), 180000);
       this.map.once('load', () => {
         clearTimeout(t);
@@ -496,7 +498,7 @@ class Renderizador {
     medir('componerMapa', () => componerMapa(ctx, this.map.getCanvas(), lienzo.width, lienzo.height, this.p.opciones, this.p.estilo,
       {zoom: this.map.getZoom(), inclinacion: this.map.getPitch()}));
     sincronizar('gpu.componerMapa', lienzo);
-    medir('pintarOverlay', () => pintarOverlay(ctx, lienzo.width, lienzo.height, this.p, t, {datosEn: datosEnMapa(this.map), focoEn: focoEnMapa(this.map), presenciaEn: presenciaEnMapa(this.map), memoria: this.memoriaOverlay}));
+    medir('pintarOverlay', () => pintarOverlay(ctx, lienzo.width, lienzo.height, this.p, t, {datosEn: datosEnMapa(this.map), focoEn: focoEnMapa(this.map), presenciaEn: presenciaEnMapa(this.map), coberturasEn: coberturasEnMapa(this.map), memoria: this.memoriaOverlay}));
     sincronizar('gpu.overlay', lienzo);
   }
 

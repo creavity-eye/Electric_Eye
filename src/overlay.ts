@@ -4,6 +4,7 @@ import {cortesDe, vistaEn} from './camara';
 import {fraccionCentroOptico} from '../servidor/reencuadre.mjs';
 import {contornosPaises, imagenCargada} from './capas';
 import {paletaDe} from './estilos';
+import {CLASES_COBERTURA} from './coberturas';
 import {anotarBajoPanel, panelesOverlay, ultimasCajas} from './capas';
 import {capaEnPantalla, type FilaLeyenda, type Leyenda, leyendaDe} from './tematicas';
 import {silueta} from './iconos';
@@ -169,7 +170,7 @@ const brumaCiudad = (ctx: CanvasRenderingContext2D, w: number, h: number, o: Opc
   if (!v || !(v.ciudad3d ?? o.ciudad3d) || v.zoom < 12.5) return;
   const fuerza = Math.min(1, Math.max(0, (v.inclinacion - 52) / 22)) * Math.min(1, (v.zoom - 12.5) / 1.2);
   if (fuerza <= 0) return;
-  const noche = o.ciudadNoche ?? (estilo === 'noche' || estilo === 'luces');
+  const noche = o.ciudadNoche ?? (estilo === 'noche' || estilo === 'luces' || estilo === 'noche-dramatica');
   const [r, g, b] = noche ? [14, 18, 28] : [232, 228, 220];
   const grad = ctx.createLinearGradient(0, 0, 0, h * 0.3);
   grad.addColorStop(0, `rgba(${r},${g},${b},${0.42 * fuerza})`);
@@ -360,6 +361,8 @@ export type ApoyoOverlay = {
   memoria?: Map<string, string>;
   /** Lo que se ve de la historia en el encuadre, por elemento (exportar.ts, presenciaEnMapa): leyenda viva del reel. */
   presenciaEn?: (p?: Proyecto, t?: number) => {porId: Map<string, number>; porColor: Map<string, number>};
+  /** Estilo «coberturas»: fracción de la tierra visible de cada clase (src/coberturas.ts), para la leyenda viva. */
+  coberturasEn?: () => Map<number, number>;
 };
 
 /** Segundo del cuadro que se está pintando (para los registros del informe de calidad). */
@@ -527,6 +530,7 @@ export const pintarOverlay = (ctx: CanvasRenderingContext2D, w: number, h: numbe
     ctx.fillText(p.fuente, w - 36 * u, baseFuente);
     ctx.restore();
   }
+  if (p.estilo === 'coberturas' && opts.coberturasEn) pintarLeyendaCoberturas(ctx, u, opts.coberturasEn(), vertical ? h * 0.78 - 24 * u : base - 34 * u);
   // Fuente (abajo a la izquierda)
   if (p.fuente && !logo) {
     ctx.save();
@@ -1577,5 +1581,39 @@ const pintarCifra = (ctx: CanvasRenderingContext2D, w: number, h: number, u: num
     lineasEtq.forEach((l, i) => ctx.fillText(l, x + pad, y + pad * 0.7 + tam * 1.08 + i * 34 * u));
     ctx.letterSpacing = '0px';
   }
+  ctx.restore();
+};
+
+/** Leyenda viva de «Coberturas del suelo»: solo las clases que ocupan algo del encuadre, de mayor a menor. */
+const pintarLeyendaCoberturas = (ctx: CanvasRenderingContext2D, u: number, vis: Map<number, number>,
+  abajo: number) => {
+  const filas = [...vis].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k]) => CLASES_COBERTURA[k]).filter(Boolean);
+  if (!filas.length) return;
+  ctx.save();
+  const fs = Math.round(19 * u);
+  ctx.font = `600 ${fs}px ${SANS}`;
+  const lh = 30 * u;
+  const anchoTexto = Math.max(...filas.map((f) => ctx.measureText(f.nombre).width));
+  const W = anchoTexto + 64 * u;
+  const H = filas.length * lh + 22 * u;
+  const x = 36 * u;
+  const y = abajo - H;
+  ctx.fillStyle = 'rgba(22,26,30,0.72)';
+  ctx.beginPath();
+  ctx.roundRect(x, y, W, H, 10 * u);
+  ctx.fill();
+  ctx.textBaseline = 'middle';
+  filas.forEach((f, i) => {
+    const cy = y + 11 * u + lh * (i + 0.5);
+    ctx.fillStyle = f.color;
+    ctx.beginPath();
+    ctx.roundRect(x + 16 * u, cy - 9 * u, 22 * u, 18 * u, 4 * u);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.5)';
+    ctx.lineWidth = 1 * u;
+    ctx.stroke();
+    ctx.fillStyle = '#F4F1EA';
+    ctx.fillText(f.nombre, x + 48 * u, cy + 1 * u);
+  });
   ctx.restore();
 };
