@@ -1,0 +1,5 @@
+# epocas · mapas de épocas pasadas (base para personajes y batallas)
+1. INVESTIGAR A FONDO (con WebSearch/WebFetch) qué datos abiertos de fronteras históricas existen y desde qué año: p. ej. aourednik/historical-basemaps, CShapes 2.0, Euratlas, GeaCron, Pleiades, DARMC (Harvard), AWMC (UNC), Natural Earth histórico, Wikidata… Para cada uno: años cubiertos (desde qué año a. C.), zonas, precisión, formato, LICENCIA EXACTA (con URL de la licencia). Solo se usan las de licencia libre compatible (ver regla de fuentes libres). Informe en docs/epocas/FUENTES.md con tabla y recomendación.
+2. Implementar: selector «Época» en la barra (y en el proyecto/chat/MCP): fronteras por año (interpolar al snapshot más cercano), nombres de época (Hispania, Galia, Bizancio…), estilo de mapa antiguo por defecto (base: grabado). Cada mapa lleva su fuente y «fronteras aproximadas» en la línea de fuente.
+3. Probar en editor real (16:9 y 9:16): al menos Antigüedad (~500 a. C.), Roma 117 d. C., Edad Media (~1000), 1500, 1815. Hojas en docs/img/epoca-*.jpg.
+4. Plantilla «Imperio que crece» (fronteras por año) con nota ≥ 9.

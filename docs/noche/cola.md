@@ -52,6 +52,10 @@ Orden = prioridad. `qa-catalogo` siempre la última.
 | `noche-plantillas` | Plantillas al 100 %: naval/elecciones/explicador, reel 90 s ≥ 9, cifras verificadas, prueba de punta a punta | ✅ | | SUBIDO 14061caf (16 plantillas ≥ 9 en 16:9 y 9:16, reel 90 s Taiwán 8→10, revisor: medidas, encuadre vertical, rótulo con su pieza) |
 | `noche-estilos` | 5 estilos probados en el editor, leyenda vs Cali, grabado, pesos, «Estilo:» en el chat | ✅ | | SUBIDO 6e2d0436 (selector 50/50, leyenda nunca pisa rótulos, aguada en grabado, coberturas 43→36 MB, «Estilo:» en el chat) |
 | `noche-editor` | Repaso del editor: barra, rutas, leyenda viva, vista previa, reintento, Bohdana, rendimiento | ✅ | | SUBIDO 9baac6b5 (desplegables 90/90 con carga, Bohdana, botón de rutas, prueba de reintento, −730 kB al arrancar) |
+| `epocas` | Mapas de épocas pasadas: fuentes de fronteras (desde qué año, licencias), selector «Época», plantilla «Imperio que crece» | 🔄 | | |
+| `personajes` | Líderes de los siglos XX y XXI: Wikidata + retratos con licencia libre, herramienta «Personaje», plantilla «Perfil de líder» | 🔄 | | |
+| `ejercitos-antiguos` | Piezas 3D de época: Antigüedad, Edad Media, Edad Moderna | 🔄 | | |
+| `batallas` | Plantilla «Batalla histórica» sobre épocas + personajes + ejércitos | ⏳ | | tras las tres anteriores |
 
 Plan de la jornada (por tandas, según los límites de uso): docs/noche/plan-jornada.md
 
