@@ -57,9 +57,9 @@ Orden = prioridad. `qa-catalogo` siempre la última.
 | `ejercitos-antiguos` | Piezas 3D de época: Antigüedad, Edad Media, Edad Moderna | ✅ | | SUBIDO 7d4be2e6 (26 piezas de época, estandartes, flecha antigua, Cannas) |
 | `texturas-pro` | Texturizado profesional de todas las piezas: 1) militar, 2) cohetes, 3) infraestructura civil | ✅ | | SUBIDO da75ea8f (plano de detalle: héroe, holograma, rayos X, HUD IR, PBR) |
 | `reels-90-mejorar` | Reels de 90 s Irán y Ucrania a ≥ 9; Elecciones 9:16 | ✖ | | DESCARTADA por el usuario (20-10) |
-| `epocas-2` | Pulir épocas: traducir nombres, rótulos pisados, 9:16, año vs fuente, espera del render | 🔄 | | |
+| `epocas-2` | Pulir épocas: traducir nombres, rótulos pisados, 9:16, año vs fuente, espera del render | ✅ | | SUBIDO 9cd92661 |
 | `ingles` | Electric Eye bilingüe (interfaz + vídeos) y repo/README en inglés | 📅 | | PROGRAMADA domingo 25-10 (decisión del usuario); no antes |
-| `cifras-fuente` | Cifras verificadas en línea + datos con fuente automática (plataforma) | 🔄 | | |
+| `cifras-fuente` | Cifras verificadas en línea + datos con fuente automática (plataforma) | ✅ | | SUBIDO ee6de0ff (verificación en línea; módulo de datos pendiente) |
 | `texturas-pro-2` | Pulir el plano de detalle a nivel AI Telly + plantilla «Ficha técnica» | ✅ | | SUBIDO 00e146f5 (rayos X M61 con tambor y cinta, héroe con cargas) |
 | `texturas-pro-3` | Cerrar el plano de detalle (héroe, holograma, IR, Starship, plantilla Ficha técnica) + tarjeta de personaje sin tapar el país | 🔄 | | |
 | `modo-videojuego` | Aspecto de videojuego en el motor (luz, sombras, texturas, multitudes, animación, cámara) | ⏳ | | tras ejercitos-antiguos |
@@ -73,4 +73,4 @@ Plan de la jornada (por tandas, según los límites de uso): docs/noche/plan-jor
   automática tras agotarse los créditos. Ver la skill.
 
 ## Despertador activo
-Modo día y noche (20-10): despertador cada hora, máx. 4 agentes, tope 70 % semanal.
+Modo día y noche (20-10): despertador cada hora. Tope 80 % semanal y 1 agente hasta el sábado 24-10 08:00 Bogotá; ese día se quema lo que quede. Plan: docs/noche/plan-semana.md.
