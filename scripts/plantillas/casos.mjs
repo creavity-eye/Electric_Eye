@@ -72,7 +72,7 @@ export const CASOS = [
         {tipo: 'modelo', modelo: 'portaaviones', pais: 'Estados Unidos', bando: 'EE. UU.', en: [-66.6, 14.9], rumbo: 190, desde: 6.5, hasta: 15},
         {tipo: 'modelo', modelo: 'destructor', pais: 'Estados Unidos', bando: 'EE. UU.', en: [-66.9, 15.15], rumbo: 190, desde: 6.6, hasta: 15},
         {tipo: 'modelo', modelo: 'destructor', pais: 'Estados Unidos', bando: 'EE. UU.', en: [-66.3, 15.15], rumbo: 190, desde: 6.7, hasta: 15},
-        {tipo: 'texto', en: [-66.6, 14.45], texto: `${km2.texto} de la costa`, desde: 6.55, hasta: 9.5},
+        {tipo: 'texto', en: [-66.6, 14.45], texto: km2.texto, desde: 6.55, hasta: 9.5},
         {tipo: 'texto', en: [-66.6, 14.45], texto: 'Formación en cuña', desde: 9.6, hasta: 12},
         {tipo: 'ruta', puntos: [[-66.1, 18.4], [-66.5, 14.5], [-66.9, 10.8]], movil: 'avion', paisMovil: 'Estados Unidos', color: 'aliado',
           bando: 'EE. UU.', trazo: 5, desde: 12, hasta: 15, nombre: 'Aviones desde Puerto Rico'},
