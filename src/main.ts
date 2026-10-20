@@ -904,6 +904,12 @@ function renderInspector() {
         fila(cNum('Grosor', e.grosor, (n) => (e.grosor = n), {min: 1, max: 30, paso: 0.5}), cNum('Tiempo de trazo (s)', e.trazo, (n) => (e.trazo = Math.max(0, n)), {min: 0, paso: 0.1})),
         cSelect('Forma', e.forma, [['recta', 'Recta (sigue los puntos)'], ['arco', 'Arco (curva de flecha)'], ['geodesica', 'Geodésica (gran círculo)']], (v) => (e.forma = v)),
         fila(cCheck('Discontinua', e.discontinua, (b) => (e.discontinua = b)), cCheck('Flecha', e.flecha, (b) => (e.flecha = b))),
+        cSelect('Estilo', e.estilo ?? 'linea', [['linea', 'Línea'], ['ataque', 'Flecha de ataque (3D)'], ['antigua', 'Flecha de maniobra antigua']], (v) => {
+          e.estilo = v;
+          if (v !== 'linea' && !e.anchoKm) e.anchoKm = v === 'antigua' ? 25 : 60;
+        }),
+        ...(e.estilo === 'ataque' || e.estilo === 'antigua'
+          ? [cNum('Ancho de la flecha (km)', e.anchoKm ?? 60, (n) => (e.anchoKm = Math.max(1, n)), {min: 1, paso: 1})] : []),
         selectorModelo('Unidad que viaja (modelo 3D)', e.movil, (clave) => {
           e.movil = clave;
           const n = piezaPorClave(clave);

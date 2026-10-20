@@ -88,8 +88,9 @@ export type ElemRuta = Base & {
   forma: 'geodesica' | 'arco' | 'recta';
   /** Segundos que tarda en dibujarse. 0 = aparece entera. */
   trazo: number;
-  /** 'linea' (por defecto) o 'ataque': flecha gruesa que se ensancha y avanza, como en los documentales. */
-  estilo?: 'linea' | 'ataque';
+  /** 'linea' (por defecto), 'ataque' (flecha gruesa que se ensancha y avanza, como en los documentales) o 'antigua'
+   * (flecha de maniobra de atlas histórico: plana, cola de golondrina y filo de tinta; batallas de época). */
+  estilo?: 'linea' | 'ataque' | 'antigua';
   /** Ancho de la flecha de ataque, en km. */
   anchoKm?: number;
   /** Unidad que viaja por la ruta mientras se dibuja (dron, shahed, avion, misil, barco… o cualquier pieza del catálogo
