@@ -62,10 +62,21 @@ try {
         await pag.mouse.down(); await pag.waitForTimeout(150); await pag.mouse.up();
         await pag.waitForTimeout(250);
       }
-      const q = await (await pag.$(`#${id}`)).boundingBox();
-      if (!q || !q.width) return {enMenu, visible: false};
+      // Se mide y se comprueba que el botón sigue bajo el puntero justo antes de pulsar: si la barra se recolocó entre
+      // medir y pulsar (carrera de la prueba con un cambio anterior, no del usuario), se vuelve a medir.
+      let q = null;
+      for (let i = 0; i < 5; i++) {
+        q = await (await pag.$(`#${id}`)).boundingBox();
+        if (!q || !q.width) return {enMenu, visible: false};
+        const x = q.x + q.width / 2, y = q.y + q.height / 2;
+        if (await pag.evaluate(([x, y, id]) => !!document.elementFromPoint(x, y)?.closest(`#${id}`), [x, y, id])) break;
+        await pag.waitForTimeout(500);
+      }
+      await pag.evaluate((id) => { window.__clics = []; document.addEventListener('click', (e) => window.__clics.push((e.target.id || e.target.tagName) + (e.target.closest?.(`#${id}`) ? '✓' : '')), {capture: true}); }, id);
       await pag.mouse.move(q.x + q.width / 2, q.y + q.height / 2);
       await pag.mouse.down(); await pag.waitForTimeout(150); await pag.mouse.up();
+      const diag = await pag.evaluate(() => window.__clics.join(','));
+      if (!diag.includes('✓')) console.log(`  (diagnóstico #${id}: clics=${diag || 'ninguno'})`);
       return {enMenu, visible: true};
     };
     const anotar = (accion, sitio, ok, detalle) => {
@@ -88,13 +99,14 @@ try {
     s = await pulsar(IDS.nuevo); await pag.waitForTimeout(1500);
     p = await P(); anotar('Nuevo', s, p.n === 0 && guardadosTrabajos > 0, `${p.n} elementos tras aceptar; guardado en Trabajos: ${guardadosTrabajos}`);
     // Abrir: diálogo de archivo real con el .json guardado
-    const fc = pag.waitForEvent('filechooser', {timeout: 10000}).catch(() => null);
+    const fc = pag.waitForEvent('filechooser', {timeout: 30000}).catch(() => null);
     s = await pulsar(IDS.abrir);
     const ch = await fc;
     if (ch && ruta) { await ch.setFiles({name: 'prueba.mapa.json', mimeType: 'application/json', buffer: readFileSync(ruta)}); await pag.waitForTimeout(1500); }
     p = await P(); anotar('Abrir', s, !!ch && p.n === guardado?.elementos?.length && p.nombre === nombreDemo, ch ? `cargado «${p.nombre}», ${p.n} elementos` : 'no se abrió el diálogo de archivo');
     // Trabajos
-    s = await pulsar(IDS.trabajos); await pag.waitForTimeout(1500);
+    s = await pulsar(IDS.trabajos);
+    await pag.waitForFunction(() => document.querySelector('#trabajos-lista .trabajo, #trabajos-lista .vacio'), null, {timeout: 20000}).catch(() => {});
     const tr = await pag.evaluate(() => ({ver: !document.getElementById('trabajos').hidden, filas: document.querySelectorAll('#trabajos-lista .trabajo').length}));
     anotar('Trabajos', s, tr.ver && tr.filas === 1, `panel ${tr.ver ? 'abierto' : 'cerrado'}, ${tr.filas} filas`);
     await pag.evaluate(() => (document.getElementById('trabajos').hidden = true));

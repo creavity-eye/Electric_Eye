@@ -122,6 +122,10 @@ export function iniciarBarraMas(): void {
     pedido = window.setTimeout(() => {
       pedido = 0;
       if (enUso()) return; // pedido antes del clic y llegado ya con el desplegable abierto (pasa con la CPU cargada)
+      // Nada cambió desde el último plegado (mismo ancho de la barra y de sus piezas, y cabe o ya hay menú): no se mueve
+      // nada. Replegar «por si acaso» sacaba y volvía a meter los nodos del menú con él abierto, y un clic que caía en
+      // ese instante se perdía (Abrir y Guardar fallaban de vez en cuando, 20-10).
+      if (firma() === ultimaFirma && (cabe() || (!boton.hidden && menu.children.length))) return;
       ajustando = true;
       ajustar();
       window.setTimeout(() => (ajustando = false), 0);
