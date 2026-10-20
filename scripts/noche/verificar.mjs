@@ -51,7 +51,9 @@ const pasos = [
     let malos = 0;
     // La galería y los reels de 90 s (scripts/reel-maestro/proyectos). Bloqueante: tiempo de lectura real de cada texto
     // (cortes y cuadro, servidor/legibilidad.mjs) y vida por guion (nada persistente sin motivo, servidor/vida-guion.mjs).
-    for (const dir of [${JSON.stringify(resolve(raiz, 'public/escenarios'))} + '/', ${JSON.stringify(resolve(raiz, 'scripts/reel-maestro/proyectos'))} + '/']) {
+    // También los proyectos de prueba de las plantillas del chat (scripts/plantillas/prueba.mjs), en 16:9 y 9:16.
+    for (const dir of [${JSON.stringify(resolve(raiz, 'public/escenarios'))} + '/', ${JSON.stringify(resolve(raiz, 'scripts/reel-maestro/proyectos'))} + '/',
+      ${JSON.stringify(resolve(raiz, 'scripts/plantillas/proyectos'))} + '/']) {
       for (const f of readdirSync(dir).filter((f) => /\\.(16x9|9x16)\\.json$/.test(f))) {
         const r = revisarProyecto(JSON.parse(readFileSync(dir + f, 'utf8'))).filter((x) => /./.test(x));
         if (r.length) { malos++; console.log(f + '\\n  ' + r.join('\\n  ')); }
