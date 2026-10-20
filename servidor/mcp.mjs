@@ -624,8 +624,8 @@ const completarSinLectura = async (e, ctx) => {
       }
       return {...base, tipo: 'ruta', nombre: e.nombre ?? 'Ruta', puntos, color: color(e.color, BANDOS.bloque), grosor: e.grosor ?? 4,
         discontinua: e.discontinua ?? true, flecha: e.flecha ?? true, forma: e.forma ?? (puntos.length === 2 ? 'arco' : 'recta'),
-        trazo: e.trazo ?? 2, fundido: e.fundido ?? 0.2, estilo: e.estilo === 'ataque' ? 'ataque' : 'linea',
-        ...(e.estilo === 'ataque' ? {anchoKm: e.anchoKm ?? 60} : {}),
+        trazo: e.trazo ?? 2, fundido: e.fundido ?? 0.2, estilo: ['ataque', 'antigua'].includes(e.estilo) ? e.estilo : 'linea',
+        ...(['ataque', 'antigua'].includes(e.estilo) ? {anchoKm: e.anchoKm ?? (e.estilo === 'antigua' ? 25 : 60)} : {}),
         ...(e.movil ? movilDe(e, ctx) : {}),
         ...(e.movil && e.columna > 1 ? {columna: Math.min(12, Math.round(e.columna)), ...(e.separacion ? {separacion: e.separacion} : {})} : {}),
         ...(e.movil && e.postquemador ? {postquemador: true} : {})};
@@ -887,7 +887,10 @@ const elemento = z.object({
   'modelo: pieza 3D del catálogo (buscar_modelos_3d): modelo (clave o nombre: "f-35i", "kheibar", "type-055", "burj-khalifa"), ' +
   'pais (ISO-3 o nombre: la pintura del arsenal de ese país), en o lugar (un monumento sin ellos va a su sitio real), rumbo, ' +
   'tamano, color (bando). Las mismas piezas valen en ruta.movil (+ paisMovil), trafico.modelo (+ pais) y ataque.modelo ' +
-  '(+ pais; solo misiles y drones). Un modelo que no existe da error con las piezas parecidas.');
+  '(+ pais; solo misiles y drones). Batallas de época: piezas de ejércitos antiguos (falange-hoplita, cohorte-romana, caballeros, ' +
+  'tercio, trabuquete, galeon, navio-de-linea…; buscar_modelos_3d "época") con color = el del bando (tiñe túnicas, escudos, velas), ' +
+  'estandartes (estandarte-spqr, bandera-borgona, aguila-napoleonica) y ruta con estilo "antigua" (flecha de maniobra plana con cola ' +
+  'de golondrina y filo de tinta; anchoKm, 25 por defecto). Un modelo que no existe da error con las piezas parecidas.');
 
 servidor.registerTool('guia_de_direccion', {
   title: 'Guía de dirección', description: 'Reglas de estilo, ritmo y cámara de Electric Eye, y el formato de cada elemento. Léela antes de dirigir.',

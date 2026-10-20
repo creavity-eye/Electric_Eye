@@ -766,6 +766,9 @@ const capasAnotacion = (id: EstiloId, c: Paleta): LayerSpecification[] => [
   {id: 'mm-ataques', type: 'fill-extrusion', source: 'mm-ataques', paint: {
     'fill-extrusion-color': ['get', 'color'], 'fill-extrusion-height': ['get', 'altura'], 'fill-extrusion-base': 0,
     'fill-extrusion-opacity': 0.96, 'fill-extrusion-vertical-gradient': true}},
+  // Flecha de maniobra antigua: filo de tinta sepia (como en los atlas de batallas del s. XIX).
+  {id: 'mm-ataques-tinta', type: 'line', source: 'mm-ataques', filter: ['==', ['get', 'antigua'], 1], layout: {'line-join': 'miter'}, paint: {
+    'line-color': '#2B2118', 'line-width': 2.2, 'line-opacity': ['*', 0.9, ['get', 'op']]}},
   // Unidades que viajan por una ruta (drones, aviones, misiles): tumbadas sobre el mapa y orientadas al rumbo.
   {id: 'mm-moviles', type: 'symbol', source: 'mm-moviles', layout: {
     'icon-image': ['get', 'img'], 'icon-rotate': ['get', 'rumbo'], 'icon-rotation-alignment': 'map',

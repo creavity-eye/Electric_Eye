@@ -196,6 +196,15 @@ registro de CaspianReport). Los valores de esta guía están medidos en 263 foto
 
 ## Objetivos, rutas y cifras
 
+- Batallas de época (Antigüedad, Edad Media, Edad Moderna): piezas `modelo` de los ejércitos de época (falange-hoplita,
+  cohorte-romana, caballeria-antigua, carro-de-guerra, elefante-de-guerra, trirreme, caballeros, piqueros, trabuquete,
+  castillo-muralla, drakkar, coca, tercio, mosqueteros, canon-de-campana, galeon, navio-de-linea,
+  infanteria-napoleonica…) con `color` = el del bando (tiñe túnicas, escudos, gualdrapas, casacas, velas). Los
+  estandartes (estandarte-spqr, estandarte-cuervo, pendon-medieval, bandera-borgona, aguila-napoleonica) marcan a quién
+  pertenece cada bloque. Las maniobras, con `ruta` de `estilo: "antigua"` (flecha plana con cola de golondrina y filo
+  de tinta; `anchoKm` según la escala, 25 por defecto). Las formaciones son fragmentos representativos: la nota de cada
+  pieza dice cuántos hombres representa; no presentes la figura como recuento.
+
 - **Objetivo = diana**: `zona` con `estilo: "objetivo"` (diana roja `#DD2736`, radioKm 25–60). Alcance: `estilo:
   "radar"`. Sobre una ciudad que ya tiene rótulo en el mapa (capitales) no pongas además un `pin` con el mismo nombre.
 - Rutas: `ruta` con `lugares` o `puntos`; discontinuas para rutas marítimas o de suministro. Una ruta marítima nunca

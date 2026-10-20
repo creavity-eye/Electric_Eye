@@ -54,7 +54,7 @@ Orden = prioridad. `qa-catalogo` siempre la última.
 | `noche-editor` | Repaso del editor: barra, rutas, leyenda viva, vista previa, reintento, Bohdana, rendimiento | ✅ | | SUBIDO 9baac6b5 (desplegables 90/90 con carga, Bohdana, botón de rutas, prueba de reintento, −730 kB al arrancar) |
 | `epocas` | Mapas de épocas pasadas: fuentes de fronteras (desde qué año, licencias), selector «Época», plantilla «Imperio que crece» | 🔄 | | |
 | `personajes` | Líderes de los siglos XX y XXI: Wikidata + retratos con licencia libre, herramienta «Personaje», plantilla «Perfil de líder» | 🔄 | | |
-| `ejercitos-antiguos` | Piezas 3D de época: Antigüedad, Edad Media, Edad Moderna | 🔄 | | |
+| `ejercitos-antiguos` | Piezas 3D de época: Antigüedad, Edad Media, Edad Moderna | ✅ | | SUBIDO 7d4be2e6 (26 piezas de época, estandartes, flecha antigua, Cannas) |
 | `texturas-pro` | Texturizado profesional de todas las piezas: 1) militar, 2) cohetes, 3) infraestructura civil | ✅ | | SUBIDO da75ea8f (plano de detalle: héroe, holograma, rayos X, HUD IR, PBR) |
 | `reels-90-mejorar` | Reels de 90 s Irán y Ucrania a ≥ 9; Elecciones 9:16 | ✖ | | DESCARTADA por el usuario (20-10) |
 | `cifras-fuente` | Cifras verificadas en línea + datos con fuente automática (plataforma) | ⏳ | | |
