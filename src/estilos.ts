@@ -567,6 +567,12 @@ const capasBase = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rampa: [number, s
       capas.push({id: 'tierra', type: 'fill', source: 'ne-paises', paint: {'fill-color': c.tierra}});
       capas.push({id: 'lagos', type: 'fill', source: 'ne-lagos', paint: {'fill-color': c.lago}});
       capas.push({id: 'lagos-borde', type: 'line', source: 'ne-lagos', paint: {'line-color': c.costa, 'line-width': 1}});
+      // A zoom bajo los trazos del grabado son pocos y finos (los Alpes casi no se veían a z3,6): debajo, el relieve fijo
+      // como aguada sepia que se apaga al acercarse, cuando ya mandan los trazos.
+      capas.push({id: 'relieve-aguada', type: 'raster', source: 'relieve-fijo', paint: {
+        'raster-opacity': ['interpolate', ['linear'], ['zoom'], 2, 0.7, 4, 0.55, 6, 0.15] as unknown as ExpressionSpecification,
+        'raster-saturation': -0.5, 'raster-contrast': 0.45,
+        'raster-fade-duration': 0, 'raster-resampling': 'linear'}});
       capas.push({id: 'relieve', type: 'raster', source: 'img-grabado', paint: {
         'raster-fade-duration': 0, 'raster-resampling': 'linear'}});
     } else if (id === 'noche-dramatica') {

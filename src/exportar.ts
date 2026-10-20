@@ -182,6 +182,17 @@ export const datosEnMapa = (map: maplibregl.Map) => (x0: number, y0: number, x1:
  * pesa 1 sobre un país o zona resaltados y 4 sobre una pieza o rótulo de la pieza (pines, fichas, textos, rutas). Sirve para
  * que la leyenda y los créditos de un reel busquen un hueco que no pise lo que se cuenta (epocas.ts).
  */
+/** Cuántos rótulos del mapa (capas de símbolo con texto) caen en una caja en fracciones 0–1 del cuadro: las leyendas
+ * que se pintan en el overlay los esquivan (una leyenda nunca pisa un rótulo). */
+export const rotulosEnMapa = (map: maplibregl.Map) => (x0: number, y0: number, x1: number, y1: number) => {
+  const c = map.getContainer();
+  const [W, H] = [c.clientWidth, c.clientHeight];
+  const capas = (map.getStyle()?.layers ?? []).filter((l) => l.type === 'symbol' && map.getLayer(l.id)).map((l) => l.id);
+  if (!capas.length) return 0;
+  return map.queryRenderedFeatures([[x0 * W, y0 * H], [x1 * W, y1 * H]], {layers: capas})
+    .filter((f) => f.layer.layout && 'text-field' in f.layer.layout).length;
+};
+
 export const focoEnMapa = (map: maplibregl.Map) => (x0: number, y0: number, x1: number, y1: number) => {
   const c = map.getContainer();
   const [W, H] = [c.clientWidth, c.clientHeight];
@@ -498,7 +509,7 @@ class Renderizador {
     medir('componerMapa', () => componerMapa(ctx, this.map.getCanvas(), lienzo.width, lienzo.height, this.p.opciones, this.p.estilo,
       {zoom: this.map.getZoom(), inclinacion: this.map.getPitch()}));
     sincronizar('gpu.componerMapa', lienzo);
-    medir('pintarOverlay', () => pintarOverlay(ctx, lienzo.width, lienzo.height, this.p, t, {datosEn: datosEnMapa(this.map), focoEn: focoEnMapa(this.map), presenciaEn: presenciaEnMapa(this.map), coberturasEn: coberturasEnMapa(this.map), memoria: this.memoriaOverlay}));
+    medir('pintarOverlay', () => pintarOverlay(ctx, lienzo.width, lienzo.height, this.p, t, {datosEn: datosEnMapa(this.map), focoEn: focoEnMapa(this.map), presenciaEn: presenciaEnMapa(this.map), coberturasEn: coberturasEnMapa(this.map), rotulosEn: rotulosEnMapa(this.map), memoria: this.memoriaOverlay}));
     sincronizar('gpu.overlay', lienzo);
   }
 
