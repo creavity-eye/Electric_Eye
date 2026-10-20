@@ -96,3 +96,10 @@ Teselas propias calculadas una vez (`relieve/<estilo>/`, `scripts/generar-tesela
 | `noche-dramatica` | NASA Black Marble 2016 (VIIRS), capa `VIIRS_Black_Marble` de NASA GIBS | Igual que la anterior (CC0, cita a la NASA) — misma página |
 | `coberturas` | ESA WorldCover 10 m 2021 v200 (Zanaga D. et al., 2022, doi:10.5281/zenodo.7254221), bucket `esa-worldcover` de AWS | CC BY 4.0 — https://esa-worldcover.org/en/data-access. Crédito: © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium |
 | `grabado` | Elevación AWS Terrain Tiles (Mapzen/Joerd: SRTM, GMTED, ETOPO1… ver la sección del relieve) y costas de Natural Earth | Las del relieve fijo (libres) y dominio público |
+
+## Plano de detalle y texturas de primer plano (src/plano-detalle.ts)
+
+Cielo, mar de nubes, cúmulos, suelo, mar, acabado PBR de las piezas (líneas de panel, remaches, rugosidad, suciedad),
+holograma, rayos X y HUD IR: todo procedural, código propio de Electric Eye (sin texturas ni modelos externos). El
+reflejo de estudio es `RoomEnvironment` de Three.js (licencia MIT). Los interiores de los rayos X son esquemáticos
+(disposición típica por familia sobre la caja real de la pieza), no planos de fabricante.
