@@ -1,7 +1,7 @@
 {
  "version": 1,
- "id": "20261019224651-xah2",
- "creado": "2026-10-19T22:46:51.810Z",
+ "id": "20261020041100-owot",
+ "creado": "2026-10-20T04:11:00.360Z",
  "nombre": "El éxodo",
  "ancho": 1920,
  "alto": 1080,
@@ -31,7 +31,7 @@
  "esquema": 2,
  "camara": [
   {
-   "id": "36af6350",
+   "id": "c603cdc2",
    "t": 0,
    "centro": [
     -66.75,
@@ -45,7 +45,7 @@
    "plano": "plano_general"
   },
   {
-   "id": "0edf20d6",
+   "id": "f12b88a8",
    "t": 4.99,
    "centro": [
     -66.75,
@@ -58,7 +58,7 @@
    "vuelo": false
   },
   {
-   "id": "dc7047d2",
+   "id": "1b5dccf8",
    "t": 5,
    "centro": [
     -70.5,
@@ -73,7 +73,7 @@
    "corte": true
   },
   {
-   "id": "09af8b05",
+   "id": "d02e65aa",
    "t": 9.49,
    "centro": [
     -70.5,
@@ -86,7 +86,7 @@
    "vuelo": false
   },
   {
-   "id": "1ffe0ceb",
+   "id": "458d2992",
    "t": 9.5,
    "centro": [
     -64.48406,
@@ -101,7 +101,7 @@
    "corte": true
   },
   {
-   "id": "9a32109b",
+   "id": "d4abb630",
    "t": 13.99,
    "centro": [
     -62.02142,
@@ -114,7 +114,7 @@
    "vuelo": false
   },
   {
-   "id": "90198bba",
+   "id": "060dbf68",
    "t": 14,
    "centro": [
     -77.25,
@@ -129,7 +129,7 @@
    "corte": true
   },
   {
-   "id": "aa0fb67a",
+   "id": "0b82f42b",
    "t": 18.49,
    "centro": [
     -77.25,
@@ -142,7 +142,7 @@
    "vuelo": false
   },
   {
-   "id": "fe5119c1",
+   "id": "f53340d7",
    "t": 18.5,
    "centro": [
     -71.95338,
@@ -157,7 +157,7 @@
    "corte": true
   },
   {
-   "id": "b4700f1b",
+   "id": "cf87448b",
    "t": 22.99,
    "centro": [
     -69.05308,
@@ -170,7 +170,7 @@
    "vuelo": false
   },
   {
-   "id": "0a662b58",
+   "id": "70ddb3f0",
    "t": 23,
    "centro": [
     -70,
@@ -185,7 +185,7 @@
    "corte": true
   },
   {
-   "id": "1e226f83",
+   "id": "eb5be63b",
    "t": 28,
    "centro": [
     -70,
@@ -200,7 +200,7 @@
  ],
  "elementos": [
   {
-   "id": "a41749a4",
+   "id": "8b48a77c",
    "desde": 0.2,
    "hasta": 5,
    "oculto": false,
@@ -213,7 +213,7 @@
    "fundido": 0.4
   },
   {
-   "id": "b3fe49c3",
+   "id": "7f0137b7",
    "desde": 0.3,
    "hasta": 9.5,
    "oculto": false,
@@ -228,7 +228,7 @@
    "fundido": 0.6
   },
   {
-   "id": "3619dc63",
+   "id": "5b4cbca3",
    "desde": 5,
    "hasta": 28,
    "oculto": false,
@@ -259,7 +259,7 @@
    "estilo": "linea"
   },
   {
-   "id": "4709dc58",
+   "id": "79307486",
    "desde": 5,
    "hasta": 9.5,
    "oculto": false,
@@ -279,7 +279,7 @@
    "lectura": "cartela"
   },
   {
-   "id": "6723e214",
+   "id": "b9486768",
    "desde": 9.5,
    "hasta": 14,
    "oculto": false,
@@ -318,7 +318,7 @@
    "estilo": "linea"
   },
   {
-   "id": "158072d5",
+   "id": "df69eb4e",
    "desde": 9.5,
    "hasta": 14,
    "oculto": false,
@@ -338,7 +338,7 @@
    "lectura": "cartela"
   },
   {
-   "id": "3aecabc9",
+   "id": "f52a2a25",
    "desde": 14,
    "hasta": 18.5,
    "oculto": false,
@@ -373,7 +373,7 @@
    "estilo": "linea"
   },
   {
-   "id": "58f39fc1",
+   "id": "45cc08da",
    "desde": 14,
    "hasta": 18.5,
    "oculto": false,
@@ -393,7 +393,7 @@
    "lectura": "cartela"
   },
   {
-   "id": "2bf0eb11",
+   "id": "e4845352",
    "desde": 14.3,
    "hasta": 28,
    "oculto": false,
@@ -432,7 +432,7 @@
    "estilo": "linea"
   },
   {
-   "id": "8869eef1",
+   "id": "58dd7b00",
    "desde": 14.4,
    "hasta": 18.5,
    "oculto": false,
@@ -452,7 +452,7 @@
    "lectura": "cartela"
   },
   {
-   "id": "8c5946a2",
+   "id": "d6190a84",
    "desde": 18.5,
    "hasta": 23,
    "oculto": false,
@@ -495,7 +495,7 @@
    "estilo": "linea"
   },
   {
-   "id": "1d4ba609",
+   "id": "46b0df81",
    "desde": 18.5,
    "hasta": 23,
    "oculto": false,
@@ -515,7 +515,7 @@
    "lectura": "cartela"
   },
   {
-   "id": "671af307",
+   "id": "8f9086c0",
    "desde": 5,
    "hasta": 9.5,
    "oculto": false,
@@ -533,7 +533,7 @@
    "bando": "Origen: Venezuela"
   },
   {
-   "id": "3eb2a403",
+   "id": "a644cfd5",
    "desde": 5,
    "hasta": null,
    "oculto": false,
@@ -542,7 +542,7 @@
    "fundido": 0.5
   },
   {
-   "id": "e58a1c3d",
+   "id": "941219be",
    "desde": 23.1,
    "hasta": 28,
    "oculto": false,

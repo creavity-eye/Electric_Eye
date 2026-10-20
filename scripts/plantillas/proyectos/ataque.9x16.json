@@ -1,7 +1,7 @@
 {
  "version": 1,
- "id": "20261020005915-3jmt",
- "creado": "2026-10-20T00:59:15.551Z",
+ "id": "20261020033455-5pa8",
+ "creado": "2026-10-20T03:34:55.683Z",
  "nombre": "La salva",
  "ancho": 1080,
  "alto": 1920,
@@ -31,7 +31,7 @@
  "esquema": 2,
  "camara": [
   {
-   "id": "c51a477c",
+   "id": "efb53d6f",
    "t": 0,
    "centro": [
     40.83974,
@@ -45,7 +45,7 @@
    "plano": "zoom_in"
   },
   {
-   "id": "589ea4b4",
+   "id": "6a58397f",
    "t": 3.49,
    "centro": [
     40.83974,
@@ -58,7 +58,7 @@
    "vuelo": false
   },
   {
-   "id": "e7e026b3",
+   "id": "7c785ad0",
    "t": 3.5,
    "centro": [
     41.19996,
@@ -73,7 +73,7 @@
    "corte": true
   },
   {
-   "id": "5953eec5",
+   "id": "411c5767",
    "t": 6.49,
    "centro": [
     41.19996,
@@ -86,7 +86,7 @@
    "vuelo": false
   },
   {
-   "id": "1e6b71ca",
+   "id": "854b2050",
    "t": 6.5,
    "centro": [
     43.4831,
@@ -101,7 +101,7 @@
    "corte": true
   },
   {
-   "id": "bd8c5a4b",
+   "id": "10efc3a5",
    "t": 8.99,
    "centro": [
     44.48105,
@@ -114,7 +114,7 @@
    "vuelo": false
   },
   {
-   "id": "f692863a",
+   "id": "f2f9c123",
    "t": 9,
    "centro": [
     35.15875,
@@ -129,7 +129,7 @@
    "corte": true
   },
   {
-   "id": "4e0931b7",
+   "id": "53a8f5dd",
    "t": 11.49,
    "centro": [
     35.15875,
@@ -154,7 +154,7 @@
    "vuelo": false,
    "plano": "orbita",
    "corte": true,
-   "id": "4e20552b"
+   "id": "cb9fbf22"
   },
   {
    "t": 15,
@@ -167,12 +167,12 @@
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
-   "id": "bf9bb471"
+   "id": "16a00a8a"
   }
  ],
  "elementos": [
   {
-   "id": "8f8b478a",
+   "id": "9c91e9e0",
    "desde": 0,
    "hasta": null,
    "oculto": false,
@@ -187,7 +187,7 @@
    "fundido": 0.6
   },
   {
-   "id": "c34f1700",
+   "id": "a481d485",
    "desde": 0,
    "hasta": null,
    "oculto": false,
@@ -202,7 +202,7 @@
    "fundido": 0.6
   },
   {
-   "id": "bc07e2e6",
+   "id": "810c8395",
    "desde": 0.4,
    "hasta": null,
    "oculto": false,
@@ -211,7 +211,7 @@
    "fundido": 0.5
   },
   {
-   "id": "d5b39f89",
+   "id": "2b827fef",
    "desde": 0.2,
    "hasta": 4.6,
    "oculto": false,
@@ -225,7 +225,7 @@
    "cruza": true
   },
   {
-   "id": "e2417cd9",
+   "id": "5e68af0b",
    "desde": 3.55,
    "hasta": 6.5,
    "oculto": false,
@@ -244,7 +244,7 @@
    "fundido": 0.2
   },
   {
-   "id": "de584c52",
+   "id": "0680d72f",
    "desde": 0.4,
    "hasta": null,
    "oculto": false,
@@ -268,7 +268,7 @@
    "pais": "IRN"
   },
   {
-   "id": "881d541e",
+   "id": "ffe16ed6",
    "desde": 6.5,
    "hasta": 11.5,
    "oculto": false,
@@ -301,7 +301,7 @@
    "tamanoMovil": 1
   },
   {
-   "id": "4b3645b3",
+   "id": "ddbb899e",
    "desde": 6.55,
    "hasta": 9,
    "oculto": false,
@@ -320,7 +320,7 @@
    "fundido": 0.4
   },
   {
-   "id": "57317cbd",
+   "id": "8ce33d4c",
    "desde": 9,
    "hasta": null,
    "oculto": false,
@@ -347,7 +347,7 @@
    "cantidad": 4
   },
   {
-   "id": "547e84c8",
+   "id": "ae0ac79c",
    "desde": 9.05,
    "hasta": 15,
    "oculto": false,
@@ -370,7 +370,7 @@
    "rumbo": 60
   },
   {
-   "id": "51359812",
+   "id": "0c778a5a",
    "desde": 9.1,
    "hasta": 15,
    "oculto": false,
@@ -393,7 +393,7 @@
    "rumbo": 60
   },
   {
-   "id": "f58f556a",
+   "id": "7a754f5a",
    "desde": 9.05,
    "hasta": 12.55,
    "oculto": false,
@@ -412,7 +412,7 @@
    "fundido": 0.4
   },
   {
-   "id": "d6888a91",
+   "id": "ebf32d6f",
    "desde": 11.55,
    "hasta": 15,
    "oculto": false,
@@ -436,7 +436,7 @@
    "rumbo": 60
   },
   {
-   "id": "622b5507",
+   "id": "a375c0bb",
    "desde": 11.6,
    "hasta": 15,
    "oculto": false,

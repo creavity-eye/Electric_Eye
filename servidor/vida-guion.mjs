@@ -42,7 +42,10 @@ const ALIAS_ISO = {
  * también por su raíz (Rusia → rus…, China → chin…).
  */
 export const formasDe = (e) => {
-  const crudas = [e.nombre, e.texto, e.etiqueta, e.capa].filter((x) => typeof x === 'string' && x.trim());
+  // La pieza 3D de un tráfico, un modelo, un ataque o el móvil de una ruta («petrolero») también la nombra: «Petroleros»
+  // en un rótulo o en la locución mantiene vivo el tráfico de petroleros (explicador de Ormuz, 20-10).
+  const crudas = [e.nombre, e.texto, e.etiqueta, e.capa, e.modelo !== 'mixto' ? e.modelo : null, e.movil]
+    .filter((x) => typeof x === 'string' && x.trim() && !/^\p{Extended_Pictographic}/u.test(x));
   if (e.iso) crudas.push(...(ALIAS_ISO[e.iso] ?? []));
   const formas = new Set();
   for (const c of crudas) {
@@ -59,7 +62,7 @@ export const formasDe = (e) => {
   return [...formas].filter((f) => f.length >= 3);
 };
 
-const nombra = (texto, formas) => {
+export const nombra = (texto, formas) => {
   const t = ` ${normalizar(texto)} `;
   return formas.some((f) => (f.includes(' ') ? t.includes(` ${f} `) : new RegExp(`\\s${f}[a-z]{0,4}\\s`).test(t)));
 };
@@ -185,6 +188,56 @@ export const recortarVidas = (p, {nuevoId = (e, i) => `${e.id}-${i}`} = {}) => {
     cambios.push({id: e.id, nombre: e.nombre ?? e.texto ?? e.tipo, antes: [e.desde ?? 0, e.hasta ?? null], despues: vidas.map((v) => [v.desde, v.hasta])});
     return vidas.map((v, i) => ({...e, ...(i ? {id: nuevoId(e, i)} : {}), desde: v.desde, hasta: v.hasta}));
   });
+  // Y al revés: lo que un rótulo nombra («Petroleros») vive en el plano del rótulo.
+  const o = objetosConSuRotulo({...p, elementos}, {nuevoId: (e, i) => nuevoId(e, `r${i}`)});
+  return {elementos: o.elementos, cambios: [...cambios, ...o.cambios]};
+};
+
+/** Tipos de «objeto» (algo que se ve en el mapa como pieza 3D o móvil) que un rótulo puede nombrar. */
+const TIPOS_OBJETO = new Set(['trafico', 'modelo', 'ataque', 'ruta', 'lanzamiento']);
+
+/**
+ * Formas con que un rótulo nombra un objeto: su pieza 3D (modelo de un tráfico, un modelo o un ataque; el móvil de una
+ * ruta) y el nombre de un tráfico o un modelo (no el de un ataque o una ruta, que suele llevar países: «Misiles de Irán»).
+ * Vacío si no es un objeto.
+ */
+export const formasObjeto = (x) => {
+  if (!x || !TIPOS_OBJETO.has(x.tipo)) return [];
+  const crudas = [x.modelo !== 'mixto' ? x.modelo : null, x.movil, ['trafico', 'modelo'].includes(x.tipo) && x.nombre !== 'Tráfico' ? x.nombre : null]
+    .filter((n) => typeof n === 'string' && n.trim() && !/^\p{Extended_Pictographic}/u.test(n));
+  return [...new Set(crudas.flatMap((n) => formasDe({nombre: n})))];
+};
+
+/** Objetos que nombra un texto (formasObjeto). */
+export const objetosDeTexto = (texto, elementos) => (elementos ?? []).filter((x) => !x.oculto && nombra(texto, formasObjeto(x)));
+
+/**
+ * Un rótulo de objeto («Petroleros») lleva su objeto a la vista: si ninguna pieza que nombra vive al menos la mitad de la
+ * vida del rótulo, se añade una copia de la primera (tráfico, modelo o ruta con móvil) que vive el plano del rótulo.
+ * Explicador de Ormuz (20-10): el tráfico de petroleros vivía solo en el gancho y «Petroleros» salía sobre mar vacío.
+ * Devuelve {elementos, cambios} como recortarVidas.
+ */
+export const objetosConSuRotulo = (p, {nuevoId = (e, i) => `${e.id}-r${i}`} = {}) => {
+  const dur = p.duracion ?? 60;
+  const tramos = tramosDePlanos(p);
+  const elementos = [...(p.elementos ?? [])];
+  const cambios = [];
+  let n = 0;
+  for (const e of p.elementos ?? []) {
+    if (e.oculto || e.tipo !== 'texto' || !String(e.texto ?? '').trim()) continue;
+    const suyos = objetosDeTexto(e.texto, elementos);
+    if (!suyos.length) continue;
+    const d0 = e.desde ?? 0, d1 = e.hasta ?? dur;
+    const vivo = suyos.some((x) => Math.min(d1, x.hasta ?? dur) - Math.max(d0, x.desde ?? 0) >= 0.5 * (d1 - d0));
+    if (vivo) continue;
+    const base = suyos.find((x) => ['trafico', 'modelo'].includes(x.tipo) || (x.tipo === 'ruta' && x.movil));
+    if (!base) continue;
+    const medio = (d0 + d1) / 2;
+    const t = tramos.find((x) => medio >= x.desde - 1e-6 && medio < x.hasta) ?? {desde: d0, hasta: d1};
+    const copia = {...base, id: nuevoId(base, ++n), desde: r2(Math.min(d0, t.desde)), hasta: r2(Math.max(d1, t.hasta)), vuelve: true};
+    elementos.push(copia);
+    cambios.push({id: copia.id, nombre: base.nombre ?? base.modelo ?? base.tipo, antes: [base.desde ?? 0, base.hasta ?? null], despues: [[copia.desde, copia.hasta]]});
+  }
   return {elementos, cambios};
 };
 

@@ -1,7 +1,7 @@
 {
  "version": 1,
- "id": "20261019223612-d8hd",
- "creado": "2026-10-19T22:36:12.966Z",
+ "id": "20261020035831-jdo1",
+ "creado": "2026-10-20T03:58:31.809Z",
  "nombre": "El ranking",
  "ancho": 1920,
  "alto": 1080,
@@ -31,7 +31,7 @@
  "esquema": 2,
  "camara": [
   {
-   "id": "08fc5088",
+   "id": "cb9976a0",
    "t": 0,
    "centro": [
     45.3,
@@ -45,7 +45,7 @@
    "plano": "plano_general"
   },
   {
-   "id": "b9a62872",
+   "id": "a727be6f",
    "t": 4.49,
    "centro": [
     45.3,
@@ -58,7 +58,7 @@
    "vuelo": false
   },
   {
-   "id": "ebeeb716",
+   "id": "42de6b19",
    "t": 4.5,
    "centro": [
     77.21,
@@ -73,7 +73,7 @@
    "corte": true
   },
   {
-   "id": "4620b578",
+   "id": "a2ad538a",
    "t": 8.49,
    "centro": [
     77.21,
@@ -86,7 +86,7 @@
    "vuelo": false
   },
   {
-   "id": "f620f2b3",
+   "id": "d179d96c",
    "t": 8.5,
    "centro": [
     11.86935,
@@ -101,7 +101,7 @@
    "corte": true
   },
   {
-   "id": "d07ee087",
+   "id": "320d934f",
    "t": 12.49,
    "centro": [
     14.923,
@@ -114,7 +114,7 @@
    "vuelo": false
   },
   {
-   "id": "7e0feada",
+   "id": "08196e73",
    "t": 12.5,
    "centro": [
     37.62,
@@ -129,7 +129,7 @@
    "corte": true
   },
   {
-   "id": "fb0d3e98",
+   "id": "949de8dd",
    "t": 16.49,
    "centro": [
     37.62,
@@ -142,7 +142,7 @@
    "vuelo": false
   },
   {
-   "id": "5b39813f",
+   "id": "ce41af38",
    "t": 16.5,
    "centro": [
     114.86935,
@@ -157,7 +157,7 @@
    "corte": true
   },
   {
-   "id": "492fcd17",
+   "id": "473a3ade",
    "t": 20.49,
    "centro": [
     117.923,
@@ -170,7 +170,7 @@
    "vuelo": false
   },
   {
-   "id": "74f55f98",
+   "id": "8fd99979",
    "t": 20.5,
    "centro": [
     -77.04,
@@ -185,7 +185,7 @@
    "corte": true
   },
   {
-   "id": "8c4dac17",
+   "id": "4799a9be",
    "t": 24.49,
    "centro": [
     -77.04,
@@ -198,7 +198,7 @@
    "vuelo": false
   },
   {
-   "id": "e6160953",
+   "id": "e240dd35",
    "t": 24.5,
    "centro": [
     -53.5,
@@ -213,7 +213,7 @@
    "corte": true
   },
   {
-   "id": "a7ef5823",
+   "id": "01473250",
    "t": 29.5,
    "centro": [
     -53.5,
@@ -228,7 +228,7 @@
  ],
  "elementos": [
   {
-   "id": "e152fb52",
+   "id": "1b5f6413",
    "desde": 0.2,
    "hasta": 4.5,
    "oculto": false,
@@ -240,7 +240,7 @@
    "fundido": 0.2
   },
   {
-   "id": "e3bd1771",
+   "id": "107bcf34",
    "desde": 4.5,
    "hasta": 8.5,
    "oculto": false,
@@ -255,7 +255,7 @@
    "fundido": 0.6
   },
   {
-   "id": "d9001a8d",
+   "id": "d181a32b",
    "desde": 4.5,
    "hasta": 8.5,
    "oculto": false,
@@ -277,7 +277,7 @@
    "fundido": 0.2
   },
   {
-   "id": "e4413c46",
+   "id": "51480509",
    "desde": 8.5,
    "hasta": 12.5,
    "oculto": false,
@@ -292,7 +292,7 @@
    "fundido": 0.6
   },
   {
-   "id": "c1c3b8db",
+   "id": "0cbc99be",
    "desde": 8.5,
    "hasta": 12.5,
    "oculto": false,
@@ -314,7 +314,7 @@
    "fundido": 0.2
   },
   {
-   "id": "746ea3ea",
+   "id": "49d83734",
    "desde": 12.5,
    "hasta": 16.5,
    "oculto": false,
@@ -329,7 +329,7 @@
    "fundido": 0.6
   },
   {
-   "id": "cb820b4a",
+   "id": "4faf9a39",
    "desde": 12.5,
    "hasta": 16.5,
    "oculto": false,
@@ -351,7 +351,7 @@
    "fundido": 0.2
   },
   {
-   "id": "cbd8941e",
+   "id": "0fd9ce7f",
    "desde": 16.5,
    "hasta": 20.5,
    "oculto": false,
@@ -366,7 +366,7 @@
    "fundido": 0.6
   },
   {
-   "id": "16623ab4",
+   "id": "10084e31",
    "desde": 16.5,
    "hasta": 20.5,
    "oculto": false,
@@ -388,7 +388,7 @@
    "fundido": 0.2
   },
   {
-   "id": "2b32fc5e",
+   "id": "4442c937",
    "desde": 20.5,
    "hasta": 29.5,
    "oculto": false,
@@ -403,7 +403,7 @@
    "fundido": 0.6
   },
   {
-   "id": "09cdb451",
+   "id": "06bb68c2",
    "desde": 20.5,
    "hasta": 24.5,
    "oculto": false,
@@ -425,7 +425,7 @@
    "fundido": 0.2
   },
   {
-   "id": "7a72bdba",
+   "id": "d42d84e0",
    "desde": 4.5,
    "hasta": null,
    "oculto": false,
@@ -434,7 +434,7 @@
    "fundido": 0.5
   },
   {
-   "id": "1ff7815f",
+   "id": "3daa724b",
    "desde": 24.6,
    "hasta": 29.5,
    "oculto": false,

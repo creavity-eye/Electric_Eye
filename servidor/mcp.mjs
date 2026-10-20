@@ -13,12 +13,12 @@ import {tmpdir} from 'node:os';
 import {McpServer} from '@modelcontextprotocol/sdk/server/mcp.js';
 import {StdioServerTransport} from '@modelcontextprotocol/sdk/server/stdio.js';
 import {z} from 'zod';
-import {desfaseOptico, esFormatoReel, fueraDeZona, reencuadrar} from './reencuadre.mjs';
+import {desfaseOptico, esFormatoReel, fueraDeZona, puntosDe, reencuadrar} from './reencuadre.mjs';
 import {adaptarCamaraReel, avisosReel, PLANOS_CINE, REEL, TIPOS_CINE} from './planos-cine.mjs';
 import {plantillaReel} from './plantilla-reel.mjs';
-import {elementosPersistentes, normalizar as normalizarNombre, recortarVidas} from './vida-guion.mjs';
+import {elementosPersistentes, normalizar as normalizarNombre, objetosDeTexto, recortarVidas} from './vida-guion.mjs';
 import {ajustarLectura, revisarLegibilidad, revisarSolapesPantalla, sinFallosNuevos} from './legibilidad.mjs';
-import {duracionPropuesta, LECTURA, revisarLectura, revisarPlanosTexto, textoDeLectura, TIPOS_LECTURA} from './lectura.mjs';
+import {duracionPropuesta, LECTURA, revisarLectura, revisarPlanosTexto, textoDeLectura, TIPOS_LECTURA, tramosDePlanos} from './lectura.mjs';
 import {carpetaRevision, iniciarPuente, puenteActivo, PUERTO, PUERTO_WEB} from './puente.mjs';
 import {avisoPais, buscarModelos, exigirModelo, fichaCorta, parecidasA, PIEZAS, resolverModelo, resolverPaisCatalogo, resumenCatalogo} from './catalogo3d.mjs';
 import {anchoFichaPx, avisosCamara, BANDOS, CAMARA, colorDe, ESCALA_FICHA_GRANDE, hileraDeFichas, ICONOS_EMBLEMA, montarPlanos,
@@ -2552,6 +2552,56 @@ export const revisarProyecto = (p, ajustesHitos = null) => {
     if (vistos.length >= 2 && vistos.filter((x) => x === 'cortado').length > 0.25 * vistos.length) {
       fallos.push(`El texto «${e.texto}» tiene su punto fuera del cuadro la mayor parte de su vida y asoma por el borde (el motor lo ` +
         'funde): acércalo al centro o mueve la cámara.');
+    }
+  }
+  // Rótulo de un objeto o unidad («Petroleros», «Shahed-136», «Portaaviones») sin ese objeto a la vista mientras se lee:
+  // el explicador de Ormuz rotulaba «Petroleros» sobre mar vacío (el tráfico ya se había ido, 20-10). Cuenta la pieza 3D
+  // (modelo de un tráfico, un modelo, un ataque o el móvil de una ruta) y el nombre de un tráfico o modelo; tiene que estar
+  // activa al menos la mitad de la vida del rótulo y en cuadro en algún momento de ella.
+  {
+    const durP = p.duracion ?? 60;
+    for (const e of els.filter((x) => x.tipo === 'texto' && String(x.texto ?? '').trim())) {
+      const suyos = objetosDeTexto(e.texto, els).map((x) => ({x}));
+      if (!suyos.length) continue;
+      const d0 = e.desde ?? 0, d1 = e.hasta ?? durP;
+      const aLaVista = suyos.some(({x}) => {
+        const a = Math.max(d0, x.desde ?? 0), b = Math.min(d1, x.hasta ?? durP);
+        if (b - a < 0.5 * (d1 - d0)) return false;
+        const pts = puntosDe(x);
+        return !pts.length || [0.25, 0.5, 0.75].some((f) => pts.some((q) => seVe(q, a + f * (b - a))));
+      });
+      if (!aLaVista) {
+        fallos.push(`El rótulo «${e.texto}» nombra ${suyos.map(({x}) => `«${x.nombre && x.nombre !== 'Tráfico' ? x.nombre : x.modelo ?? x.movil ?? x.tipo}»`).join(', ')}, pero no está ` +
+          `a la vista mientras se lee (${d0}–${d1} s): alarga la vida de la pieza a ese plano o pon el rótulo donde se ve.`);
+      }
+    }
+  }
+  // Una medida («≈ 480 km») va en el plano de lo que mide: el despliegue naval 9:16 la llevaba al último plano (el ajuste
+  // de lectura la pasó allí) y se leía como el largo de la ruta de los aviones que estrenaba ese plano. Lo medido es la
+  // pieza con punto (pin, ficha, zona, columna, modelo) más cercana al rótulo (≤ 150 km): si entró en un plano anterior
+  // al del rótulo, el rótulo llega tarde.
+  {
+    const tramosP = tramosDePlanos(p);
+    const planoEn = (t) => tramosP.findIndex((x) => t >= x.desde - 1e-6 && t < x.hasta);
+    const MEDIDA = /\d[\d.,]*\s*(km|kil[oó]metros|millas|mn|m|metros)\b/i;
+    // También una línea de medida (ruta sin flecha, «Puerto Rico–costa»): su punto más cercano al rótulo.
+    const piezasP = els.filter((x) => ['pin', 'zona', 'columna', 'modelo'].includes(x.tipo) && Array.isArray(x.en)).map((x) => ({x, pts: [x.en]}))
+      .concat(els.filter((x) => x.tipo === 'ruta' && x.flecha === false && (x.puntos ?? []).length >= 2).map((x) => ({x,
+        pts: x.puntos.slice(1).flatMap((b, i) => Array.from({length: 21}, (_, k) => [x.puntos[i][0] + ((b[0] - x.puntos[i][0]) * k) / 20,
+          x.puntos[i][1] + ((b[1] - x.puntos[i][1]) * k) / 20]))})));
+    // Solo la medida suelta («≈ 480 km», «≈ 40 km de anchura»): si el rótulo nombra un lugar («Yonaguni · ≈ 110 km»), mide eso.
+    const suelta = (t) => MEDIDA.test(t) && !/\p{Lu}/u.test(t.replace(MEDIDA, ''));
+    for (const e of els.filter((x) => x.tipo === 'texto' && Array.isArray(x.en) && suelta(String(x.texto ?? '')))) {
+      const cerca = piezasP.map(({x, pts}) => ({x, d: Math.min(...pts.map((q) => distKm(e.en, q)))})).filter((c) => c.d <= 150).sort((a, b) => a.d - b.d)[0];
+      if (!cerca) continue;
+      const pr = planoEn(((e.desde ?? 0) + (e.hasta ?? p.duracion ?? 60)) / 2), pm = planoEn(cerca.x.desde ?? 0);
+      if (pr < 0 || pm < 0 || pr <= pm) continue;
+      // En el plano siguiente vale si lo medido sigue a la vista (la línea de Taiwán–Pingtan que cruza el corte).
+      const d0 = e.desde ?? 0, d1 = e.hasta ?? p.duracion ?? 60;
+      const vive = Math.min(d1, cerca.x.hasta ?? p.duracion ?? 60) - Math.max(d0, cerca.x.desde ?? 0) >= 0.5 * (d1 - d0);
+      if (pr === pm + 1 && vive) continue;
+      fallos.push(`La medida «${e.texto}» sale en el plano ${pr + 1}, pero lo que mide («${cerca.x.nombre ?? cerca.x.texto ?? cerca.x.tipo}», ` +
+        `a ${Math.round(cerca.d)} km) entra en el plano ${pm + 1}: ponla en ese plano (alárgalo si hace falta para leerla).`);
     }
   }
   // Piezas (pins, fichas, zonas, columnas) fuera del cuadro útil en su plano: cortadas por el borde o, en vertical, bajo

@@ -316,6 +316,8 @@ export const sujetoDePlano = (p, t0, t1, lugarPais = null, camara = p.camara) =>
     // Un país resaltado no es el sujeto por el punto de su nombre (el de Rusia cae en Siberia, el de China en Sichuan:
     // centrarlos abría el plano tres niveles): sin piezas, el sujeto es el centro de la cámara, que ya va en y = 760.
     if (e.oculto || ['leyenda', 'titulo', 'fecha', 'epoca', 'pais'].includes(e.tipo)) continue;
+    // Una pieza que vuelve porque un rótulo la nombra (vida-guion.mjs, objetosConSuRotulo) no es lo que el plano encuadra.
+    if (e.vuelve) continue;
     const desde = e.desde ?? 0;
     if (desde < t0 - 0.3 || desde >= t1 - 0.3) continue;
     for (const q of puntosDe(e, lugarPais)) {
@@ -339,6 +341,102 @@ export const centroDelSujeto = (p, pl, t0, t1, pts) => {
   if (!c) return null;
   const k = 1080 / W;
   return {x: 540 + ((c[0] + c[2]) / 2) * k, y: 960 + ((c[1] + c[3]) / 2) * k, ancho: (c[2] - c[0]) * k, alto: (c[3] - c[1]) * k};
+};
+
+/**
+ * Zona de interés de un plano del reel: los nombres de los países resaltados (≥ 3, una región: unas elecciones, una
+ * alianza) que se ven a mitad del plano. Devuelve {n, y, alto, abajo} en px de 1080×1920 (null si no hay región).
+ * Elecciones europeas 9:16 (20-10): el sujeto (un rótulo) iba en y 760 pero Europa quedaba arriba y media pantalla
+ * era norte de África: el encuadre de la zona de interés tiene que ir centrado en vertical, no solo su rótulo.
+ */
+export const regionDePlano = (p, pl, t0, t1, lugarPais = null) => {
+  if (!lugarPais) return null;
+  const W = anchoRefDe(p.ancho, p.alto), dy = desfaseOptico(p.ancho, p.alto), k = 1080 / W;
+  const v = vistaEnPlano(pl, (t0 + t1) / 2);
+  const ys = [];
+  const vistos = new Set();
+  for (const e of p.elementos ?? []) {
+    if (e.tipo !== 'pais' || e.oculto || e.epoca != null) continue;
+    if (!((e.desde ?? 0) < t1 - 0.3 && (e.hasta == null || e.hasta > t0 + 0.3))) continue;
+    const iso = e.iso ?? e.pais;
+    if (vistos.has(iso)) continue;
+    const q = lugarPais(iso);
+    const s = Array.isArray(q) && proyectar(v, q, dy);
+    if (!s || Math.abs(s.x) > W / 2 || Math.abs(s.y) > 270) continue;
+    vistos.add(iso);
+    ys.push(960 + s.y * k);
+  }
+  if (ys.length < 3) return null;
+  const [a, b] = [Math.min(...ys), Math.max(...ys)];
+  return {n: ys.length, y: (a + b) / 2, alto: b - a, abajo: b};
+};
+
+/**
+ * Aviso de encuadre de la región (null si cumple): su centro en y 760 ± 180 y, si es una franja estrecha (< 200 px de
+ * alto), que no acabe por encima de y 900 (la mitad de abajo sería relleno: mar o tierra que no cuenta nada).
+ */
+export const avisoRegion = (r, conSujeto = false) => {
+  if (!r || r.alto > 0.6 * 1920) return null;
+  // Con un sujeto propio (lo que estrena el plano, ya centrado en y 760 por la regla #14) la región es contexto: solo se
+  // exige que no sea una franja estrecha con relleno debajo.
+  if (!conSujeto && Math.abs(r.y - REEL.centroY) > 180) return `la zona de interés (${r.n} países resaltados) va centrada en y ${Math.round(r.y)}; va en y 760 ± 180`;
+  if (r.abajo < 900 && r.alto < 200) {
+    return `la zona de interés (${r.n} países resaltados) es una franja estrecha (y ${Math.round(r.y - r.alto / 2)}–${Math.round(r.abajo)}) y la mitad de abajo del cuadro es relleno`;
+  }
+  return null;
+};
+
+/**
+ * Acerca (más zoom, mismo centro: el sujeto sigue en y 760) los planos del reel cuya región de países resaltados no
+ * cumple avisoRegion, hasta que cumple sin sacar piezas de la zona útil ni descentrar el sujeto. Si ningún acercamiento
+ * (hasta +1,6 niveles) cumple, el plano se queda como estaba. Modifica pv.camara y devuelve cuántos planos acercó.
+ */
+export const acercarRegiones = (pv, lugarPais) => {
+  if (!lugarPais || !esFormatoReel(pv.ancho, pv.alto)) return 0;
+  const dur = pv.duracion ?? 60;
+  let acercados = 0;
+  planosDe(pv.camara).forEach((pl, i, todos) => {
+    if (pl.some((k) => k.seguir) || esGlobo(pv, pl)) return;
+    const fin = i + 1 < todos.length ? todos[i + 1][0].t : Math.max(pl[pl.length - 1].t, dur);
+    const conSujeto = sujetoDePlano(pv, pl[0].t, fin, lugarPais).length > 0;
+    if (!avisoRegion(regionDePlano(pv, pl, pl[0].t, fin, lugarPais), conSujeto)) return;
+    const original = pl.map((q) => q.zoom);
+    const centros = pl.map((q) => q.centro);
+    const fueraAntes = fueraDeZona(pv).filter((x) => x.plano === i).length;
+    // Plano sin sujeto propio (un gráfico, un título): la cámara se mueve en vertical para centrar la región en y 760.
+    if (!sujetoDePlano(pv, pl[0].t, fin, lugarPais).length) {
+      const W = anchoRefDe(pv.ancho, pv.alto), dyo = desfaseOptico(pv.ancho, pv.alto);
+      const tm = (pl[0].t + fin) / 2;
+      const vm = vistaEnPlano(pl, tm);
+      const pts = (pv.elementos ?? []).filter((e) => e.tipo === 'pais' && !e.oculto && e.epoca == null &&
+        (e.desde ?? 0) < fin - 0.3 && (e.hasta == null || e.hasta > pl[0].t + 0.3)).map((e) => lugarPais(e.iso ?? e.pais))
+        .filter((q) => { const s = Array.isArray(q) && proyectar(vm, q, dyo); return s && Math.abs(s.x) <= W / 2 && Math.abs(s.y) <= 270; });
+      const c = cajaPts(vm, pts, dyo);
+      if (c) {
+        const cx = (c[0] + c[2]) / 2;
+        const nuevo = centrar(vm, pts, [cx - 1e-9, dyo - 1e-9, cx + 1e-9, dyo + 1e-9], dyo);
+        const [mx0, my0] = aMerc(vm.centro), [mx1, my1] = aMerc(nuevo);
+        pl.forEach((q, j) => { const [x, y] = aMerc(centros[j]); q.centro = deMerc([x + mx1 - mx0, y + my1 - my0]).map(r5); });
+        if (!avisoRegion(regionDePlano(pv, pl, pl[0].t, fin, lugarPais), conSujeto) && fueraDeZona(pv).filter((x) => x.plano === i).length <= fueraAntes) {
+          acercados++;
+          return;
+        }
+        pl.forEach((q, j) => { q.centro = centros[j]; });
+      }
+    }
+    for (let dz = 0.1; dz <= 1.6 + 1e-9; dz += 0.1) {
+      pl.forEach((q, j) => { q.zoom = r3(original[j] + dz); });
+      if (avisoRegion(regionDePlano(pv, pl, pl[0].t, fin, lugarPais), conSujeto)) continue;
+      const pts = sujetoDePlano(pv, pl[0].t, fin, lugarPais);
+      const c = centroDelSujeto(pv, pl, pl[0].t, fin, pts);
+      if (c && (Math.abs(c.y - REEL.centroY) > REEL.toleranciaY || Math.abs(c.x - REEL.centroX) > REEL.toleranciaX)) continue;
+      if (fueraDeZona(pv).filter((x) => x.plano === i).length > fueraAntes) continue;
+      acercados++;
+      return;
+    }
+    pl.forEach((q, j) => { q.zoom = original[j]; });
+  });
+  return acercados;
 };
 
 // ── Revisor del reel (§7 y §8 #10–#14) ───────────────────────────────────────────────────────────────────────
@@ -386,6 +484,8 @@ export const avisosReel = (p, {lugarPais = null} = {}) => {
       if (alta) avisos.push(`${tramo}: inclinación ${alta.inclinacion}°; en el reel, como mucho ${REEL.inclinacionMax}° para no deformar los rótulos (§7.9).`);
     }
     const pts = esGlobo(p, pl) ? [] : sujetoDePlano(p, t0, t1, lugarPais);
+    const reg = esGlobo(p, pl) ? null : avisoRegion(regionDePlano(p, pl, t0, t1, lugarPais), pts.length > 0);
+    if (reg) avisos.push(`${tramo}: encuadre desplazado: ${reg}. Acércate a la zona (más zoom) o centra la cámara en ella; cambiar_formato lo hace solo.`);
     const c = centroDelSujeto(p, pl, t0, t1, pts);
     if (c && (Math.abs(c.y - REEL.centroY) > REEL.toleranciaY || Math.abs(c.x - REEL.centroX) > REEL.toleranciaX)) {
       avisos.push(`${tramo}: el sujeto (${[...new Set(pts.map((q) => q.id))].length} pieza(s)) está centrado en x ${Math.round(c.x)}, ` +
@@ -584,6 +684,10 @@ export const adaptarCamaraReel = (fuente, camara, {ancho = 1080, alto = 1920, lu
     });
   }
   arreglarCortes();
+  // Región encuadrada (avisoRegion): un plano con ≥ 3 países resaltados en cuadro y la zona arriba o en una franja con
+  // media pantalla de relleno debajo se acerca (zoom, mismo centro: el sujeto sigue en y 760) hasta que cumple, sin
+  // sacar piezas de la zona útil ni descentrar el sujeto. Si no hay acercamiento que cumpla, se deja como estaba.
+  const acercados = acercarRegiones({...proyectoV, camara: salida}, lugarPais);
   // Variedad (REELS-CINE §10.3: al menos 4–5 tipos de plano): un reel sin órbita convierte un trozo de ritmo de empuje
   // en una órbita suave (12° en el plano, ≤ 5°/s, zoom fijo al de su arranque, el más abierto: el sujeto sigue cabiendo).
   // Juez de calidad (19-10): Guerra Fría 1945, Ucrania 1945 y Vietnam 1956 solo tenían 3 tipos.
@@ -602,6 +706,7 @@ export const adaptarCamaraReel = (fuente, camara, {ancho = 1080, alto = 1920, lu
   }
   if (partidos) notas.push(`Reel: ${partidos} plano(s) de más de 4,5 s partidos en planos de 2,5–4 s (§7.6), con un giro de ±20° en cada corte.`);
   if (reducidos) notas.push(`Reel: ${reducidos} plano(s) con varios movimientos a la vez reducidos a uno (§7.5).`);
+  if (acercados) notas.push(`Reel: ${acercados} plano(s) acercados para centrar la zona de interés (países resaltados) en vertical.`);
   if (recentrados) notas.push(`Reel: ${recentrados} plano(s) recentrados con el sujeto visto en vertical.`);
   return {camara: salida.sort((x, y) => x.t - y.t), notas};
 };

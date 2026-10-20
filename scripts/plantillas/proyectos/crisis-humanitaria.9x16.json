@@ -1,7 +1,7 @@
 {
  "version": 1,
- "id": "20261019225055-d2r8",
- "creado": "2026-10-19T22:50:55.226Z",
+ "id": "20261020041601-uyqo",
+ "creado": "2026-10-20T04:16:01.130Z",
  "nombre": "El éxodo",
  "ancho": 1080,
  "alto": 1920,
@@ -42,7 +42,7 @@
    "curva": "suave",
    "vuelo": false,
    "plano": "plano_general",
-   "id": "ab39b674"
+   "id": "05b7549d"
   },
   {
    "t": 2.49,
@@ -55,7 +55,7 @@
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
-   "id": "ab772cb6"
+   "id": "e633df68"
   },
   {
    "t": 2.5,
@@ -71,7 +71,7 @@
    "plano": "orbita",
    "corte": true,
    "ritmo": true,
-   "id": "e2313783"
+   "id": "027bf1e7"
   },
   {
    "t": 4.99,
@@ -84,10 +84,10 @@
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
-   "id": "3a6b902b"
+   "id": "c91b8955"
   },
   {
-   "id": "79cd6daa",
+   "id": "788f7536",
    "t": 5,
    "centro": [
     -70.58894,
@@ -102,7 +102,7 @@
    "corte": true
   },
   {
-   "id": "ef10bcbc",
+   "id": "66d19d65",
    "t": 9.49,
    "centro": [
     -70.58894,
@@ -115,7 +115,7 @@
    "vuelo": false
   },
   {
-   "id": "4fee8fb1",
+   "id": "ede094ee",
    "t": 9.5,
    "centro": [
     -64.67006,
@@ -130,7 +130,7 @@
    "corte": true
   },
   {
-   "id": "e6d61ec0",
+   "id": "e7943463",
    "t": 13.99,
    "centro": [
     -62.20742,
@@ -143,7 +143,7 @@
    "vuelo": false
   },
   {
-   "id": "12b04a56",
+   "id": "0521f21d",
    "t": 14,
    "centro": [
     -73.20196,
@@ -158,7 +158,7 @@
    "corte": true
   },
   {
-   "id": "1f635aac",
+   "id": "0d51732f",
    "t": 18.49,
    "centro": [
     -73.20196,
@@ -171,7 +171,7 @@
    "vuelo": false
   },
   {
-   "id": "d557e0c9",
+   "id": "90a85a50",
    "t": 18.5,
    "centro": [
     -73.43279,
@@ -186,7 +186,7 @@
    "corte": true
   },
   {
-   "id": "20888dd4",
+   "id": "b449ac86",
    "t": 22.99,
    "centro": [
     -70.53249,
@@ -199,7 +199,7 @@
    "vuelo": false
   },
   {
-   "id": "1ba63993",
+   "id": "722ce25b",
    "t": 23,
    "centro": [
     -73.39211,
@@ -214,7 +214,7 @@
    "corte": true
   },
   {
-   "id": "532eb150",
+   "id": "40e96a2c",
    "t": 28,
    "centro": [
     -73.39211,
@@ -229,7 +229,7 @@
  ],
  "elementos": [
   {
-   "id": "755c4132",
+   "id": "f4bdbf1e",
    "desde": 0.2,
    "hasta": 5,
    "oculto": false,
@@ -242,7 +242,7 @@
    "fundido": 0.4
   },
   {
-   "id": "6ccceb9d",
+   "id": "08886af4",
    "desde": 0.3,
    "hasta": 9.5,
    "oculto": false,
@@ -257,7 +257,7 @@
    "fundido": 0.6
   },
   {
-   "id": "6825c138",
+   "id": "0a802c71",
    "desde": 5,
    "hasta": 28,
    "oculto": false,
@@ -288,7 +288,7 @@
    "estilo": "linea"
   },
   {
-   "id": "ee279942",
+   "id": "19de0f5e",
    "desde": 5,
    "hasta": 9.5,
    "oculto": false,
@@ -308,7 +308,7 @@
    "lectura": "cartela"
   },
   {
-   "id": "3e06cce0",
+   "id": "d935af22",
    "desde": 9.5,
    "hasta": 14,
    "oculto": false,
@@ -347,7 +347,7 @@
    "estilo": "linea"
   },
   {
-   "id": "7c12f9e6",
+   "id": "1353b3ca",
    "desde": 9.5,
    "hasta": 14,
    "oculto": false,
@@ -367,7 +367,7 @@
    "lectura": "cartela"
   },
   {
-   "id": "828f3f09",
+   "id": "4246b807",
    "desde": 14,
    "hasta": 18.5,
    "oculto": false,
@@ -402,7 +402,7 @@
    "estilo": "linea"
   },
   {
-   "id": "c9b48014",
+   "id": "76c524e4",
    "desde": 14,
    "hasta": 18.5,
    "oculto": false,
@@ -422,7 +422,7 @@
    "lectura": "cartela"
   },
   {
-   "id": "41bd82f6",
+   "id": "213b6c5a",
    "desde": 14.3,
    "hasta": 28,
    "oculto": false,
@@ -461,7 +461,7 @@
    "estilo": "linea"
   },
   {
-   "id": "22e8cc69",
+   "id": "b2991aeb",
    "desde": 14.4,
    "hasta": 18.5,
    "oculto": false,
@@ -481,7 +481,7 @@
    "lectura": "cartela"
   },
   {
-   "id": "a4983631",
+   "id": "38be02f9",
    "desde": 18.5,
    "hasta": 23,
    "oculto": false,
@@ -524,7 +524,7 @@
    "estilo": "linea"
   },
   {
-   "id": "e2cb67ed",
+   "id": "77078d76",
    "desde": 18.5,
    "hasta": 23,
    "oculto": false,
@@ -544,7 +544,7 @@
    "lectura": "cartela"
   },
   {
-   "id": "65141168",
+   "id": "103dede4",
    "desde": 5,
    "hasta": 9.5,
    "oculto": false,
@@ -562,7 +562,7 @@
    "bando": "Origen: Venezuela"
   },
   {
-   "id": "5f24782f",
+   "id": "954edb77",
    "desde": 5,
    "hasta": null,
    "oculto": false,
@@ -571,7 +571,7 @@
    "fundido": 0.5
   },
   {
-   "id": "17df7f1c",
+   "id": "282c42a3",
    "desde": 23.1,
    "hasta": 28,
    "oculto": false,
