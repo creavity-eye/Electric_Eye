@@ -573,7 +573,7 @@ const interior = (clave: string, nombre: string, m: Marco) => {
 type Escena = {
   escena: THREE.Scene; camara: THREE.PerspectiveCamera; pieza: THREE.Group; marco: Marco; familia: Familia;
   holo: THREE.Mesh | null; bordes: THREE.LineSegments | null; fantasma: THREE.Mesh | null; interior: THREE.Group | null;
-  rotulo: THREE.Sprite | null; guia: THREE.Line | null; anclaRotulo: THREE.Vector3 | null;
+  rotulo: THREE.Sprite | null; guia: THREE.Line | null; anclaRotulo: THREE.Vector3 | null; aro: THREE.Sprite | null;
   nubes: THREE.ShaderMaterial[]; suelo: THREE.ShaderMaterial | null; brillos: THREE.Sprite[];
   sol: THREE.Vector3; aereo: boolean; centro: THREE.Vector3; tamano: number;
 };
@@ -813,6 +813,7 @@ const construir = (e: ElemDetalle): Escena | null => {
   let holo: THREE.Mesh | null = null, bordes: THREE.LineSegments | null = null, fantasma: THREE.Mesh | null = null;
   let interiorG: THREE.Group | null = null, rotulo: THREE.Sprite | null = null, guia: THREE.Line | null = null;
   let anclaRotulo: THREE.Vector3 | null = null;
+  let aro: THREE.Sprite | null = null;
   const necesita = e.modo === 'holograma' || e.modo === 'rayosx' || (e.modo === 'ir');
   if (necesita) {
     const g = hornear(pieza, marco);
@@ -872,6 +873,21 @@ const construir = (e: ElemDetalle): Escena | null => {
         new THREE.LineBasicMaterial({color: COLOR_HOLO, transparent: true, depthTest: false, toneMapped: false}));
       guia.renderOrder = 9;
       escena.add(guia);
+      // Aro en el arranque de la línea guía, sobre la parte (como el «LANTIRN» de f_0181).
+      const cv = document.createElement('canvas');
+      cv.width = cv.height = 64;
+      const cx = cv.getContext('2d')!;
+      cx.strokeStyle = '#FFFFFF';
+      cx.lineWidth = 5;
+      cx.shadowColor = COLOR_HOLO;
+      cx.shadowBlur = 8;
+      cx.beginPath();
+      cx.arc(32, 32, 22, 0, Math.PI * 2);
+      cx.stroke();
+      aro = new THREE.Sprite(new THREE.SpriteMaterial({map: new THREE.CanvasTexture(cv), transparent: true, depthTest: false, toneMapped: false}));
+      aro.position.copy(anclaRotulo);
+      aro.renderOrder = 10;
+      escena.add(aro);
     }
     if (e.modo === 'ir') {
       // Partes calientes (motores) en blanco: la cámara térmica las ve primero.
@@ -898,7 +914,7 @@ const construir = (e: ElemDetalle): Escena | null => {
     }
   }
   const camara = new THREE.PerspectiveCamera(28, 16 / 9, 0.01, 12000);
-  return {escena, camara, pieza: raiz, marco, familia, holo, bordes, fantasma, interior: interiorG, rotulo, guia, anclaRotulo, nubes,
+  return {escena, camara, pieza: raiz, marco, familia, holo, bordes, fantasma, interior: interiorG, rotulo, guia, anclaRotulo, aro, nubes,
     suelo: sueloMat, brillos, sol, aereo, centro: new THREE.Vector3(), tamano};
 };
 
@@ -1168,6 +1184,10 @@ export const pintarDetalle = (ctx: CanvasRenderingContext2D, w: number, h: numbe
     (s.rotulo.material as THREE.SpriteMaterial).opacity = enc;
     s.guia.geometry.setFromPoints([ancla, pos.clone().add(new THREE.Vector3(0, -alto * 0.42, 0))]);
     (s.guia.material as THREE.LineBasicMaterial).opacity = enc;
+    if (s.aro) {
+      s.aro.scale.setScalar(alto * 0.7);
+      (s.aro.material as THREE.SpriteMaterial).opacity = enc;
+    }
   }
   r.render(s.escena, s.camara);
   (window as unknown as {eeLienzoDetalle?: HTMLCanvasElement}).eeLienzoDetalle = lienzo!;
