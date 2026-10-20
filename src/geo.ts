@@ -187,7 +187,7 @@ export const visibilidad = (t: number, desde: number, hasta: number | null, fund
  * Flecha de ataque gruesa (como en los documentales): cuerpo que se ensancha desde la cola y punta afilada.
  * Devuelve el contorno del polígono. anchoKm es el ancho del cuerpo; la punta mide 2,2 veces el ancho.
  */
-export const flechaGruesa = (linea: LonLat[], anchoKm: number): LonLat[] => {
+export const flechaGruesa = (linea: LonLat[], anchoKm: number, colaDeGolondrina = false): LonLat[] => {
   if (linea.length < 2) return [];
   const m = linea.map(aMerc);
   const latMedia = rad(linea.reduce((s, p) => s + p[1], 0) / linea.length);
@@ -228,6 +228,11 @@ export const flechaGruesa = (linea: LonLat[], anchoKm: number): LonLat[] => {
     [base.p[0] + base.d[1] * hw, base.p[1] - base.d[0] * hw],
     ...der.reverse(),
   ];
+  // Flecha de maniobra de atlas antiguo: la cola en cola de golondrina (muesca hacia dentro desde el centro de la cola).
+  if (colaDeGolondrina) {
+    const c = en(0);
+    anillo.push([c.p[0] + c.d[0] * W * 0.55, c.p[1] + c.d[1] * W * 0.55]);
+  }
   anillo.push(anillo[0]);
   return anillo.map(deMerc);
 };

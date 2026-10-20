@@ -29,6 +29,7 @@ import {ARMAS_AVIONES_ORIENTE} from './armas-aviones-oriente';
 import {ARMAS_AVIONES_OCCIDENTE} from './armas-aviones-occidente';
 import {animarRotores, ARMAS_AEREO_DEFENSA} from './armas-aereo-defensa';
 import {ARMAS_PAISES_HUECOS} from './armas-paises-huecos';
+import {EJERCITOS_ANTIGUOS} from './ejercitos-antiguos';
 import {MONUMENTOS_AA} from './monumentos-asia-africa';
 import {MONUMENTOS_AE} from './monumentos-america-europa';
 import {MONUMENTOS_MAS_ASIA} from './monumentos-mas-asia';
@@ -72,6 +73,10 @@ export type Pieza3d = {
   pintura: boolean;
   /** Genérica con el color del bando (src/modelos-reales.ts): pierde ante una pieza de país con el mismo sinónimo. */
   generica?: boolean;
+  /** Ejércitos de época (src/ejercitos-antiguos.ts): `crear(_, color)` tiñe túnicas, escudos, velas y paños con el bando. */
+  bando?: boolean;
+  /** Antigüedad, Edad Media o Edad Moderna (piezas de época). */
+  epoca?: string;
   /** Monumentos: posición real [lon, lat], ciudad y rumbo de su eje. */
   en?: [number, number];
   ciudad?: string;
@@ -101,6 +106,12 @@ const TAM_TIPO: Record<string, [ref: number, tam: number, exp: number, min: numb
   misil: [5.6, 0.5, 0.35, 0.4, 0.9], // Tomahawk: 0,5
   monumento: [300, 1.3, 0.35, 0.7, 2.2],
   civil: [20, 0.8, 0.3, 0.3, 1.9], // mínimo 0,3: con 0,45 un hidrante (0,9 m) salía como una bicicleta (1,9 m)
+  // Ejércitos de época: una formación (fragmento de 10–30 m de frente) se ve como un carro; un caballero suelto no existe.
+  infanteria: [12, 0.85, 0.35, 0.65, 1.15],
+  caballeria: [9, 0.85, 0.35, 0.6, 1.1],
+  maquina: [5, 0.7, 0.35, 0.5, 1.0],
+  fortificacion: [60, 1.2, 0.35, 0.8, 1.5],
+  estandarte: [3.3, 0.55, 0.3, 0.4, 0.7],
 };
 /**
  * Tamaño relativo de una pieza por su tipo y sus metros. Se escala la dimensión con que el modelo está normalizado
@@ -112,8 +123,10 @@ const TAM_TIPO: Record<string, [ref: number, tam: number, exp: number, min: numb
 export const tamPorMetros = (tipo: string, metros?: [number, number, number]) => {
   const [ref, base, exp, min, max] = TAM_TIPO[tipo] ?? TAM_TIPO.civil;
   if (!metros) return base;
-  if (tipo === 'monumento' || !TAM_TIPO[tipo] || tipo === 'civil') return acotar(base * Math.pow(Math.max(0.1, Math.max(...metros)) / ref, exp), min, max);
-  const planta = tipo === 'avion' || tipo === 'dron' || tipo === 'helicoptero' ? Math.max(metros[0], metros[1]) : metros[0];
+  if (tipo === 'monumento' || !TAM_TIPO[tipo] || tipo === 'civil' || tipo === 'estandarte') return acotar(base * Math.pow(Math.max(0.1, Math.max(...metros)) / ref, exp), min, max);
+  // Lo que vuela y las formaciones de época, por su mayor medida en planta (una falange es más ancha que honda).
+  const planta = ['avion', 'dron', 'helicoptero', 'infanteria', 'caballeria', 'fortificacion', 'maquina'].includes(tipo)
+    ? Math.max(metros[0], metros[1]) : metros[0];
   const t = acotar(base * Math.pow(Math.max(0.1, planta) / ref, exp), min, max);
   return Math.round((t * metros[0]) / planta * 100) / 100;
 };
@@ -125,6 +138,13 @@ const GRUPO_ARMA: Record<string, string> = {
   avion: 'Aviones', helicoptero: 'Helicópteros', dron: 'Drones', blindado: 'Blindados y carros', buque: 'Buques',
   submarino: 'Submarinos', misil: 'Misiles', defensa: 'Defensa antiaérea', lanzador: 'Lanzadores de misiles',
 };
+
+/** Ejércitos de época (src/ejercitos-antiguos.ts): grupo por época; los estandartes, aparte. Se tiñen con el bando. */
+const epoca = (lista: typeof EJERCITOS_ANTIGUOS): Pieza3d[] => Object.entries(lista).map(([clave, a]): Pieza3d => ({
+  clave, nombre: a.nombre, familia: 'militar', tipo: a.tipo, grupo: a.tipo === 'estandarte' ? 'Estandartes de época' : `Ejércitos de época: ${a.epoca}`,
+  origen: a.origen, paises: [], metros: a.metros, tam: tamPorMetros(a.tipo, a.metros), vuela: false, naval: a.tipo === 'buque',
+  altura: 0, pintura: false, bando: true, epoca: a.epoca, nota: a.nota, sinonimos: a.sinonimos,
+  crear: (_pais, color) => a.crear(undefined, color)}));
 
 // ── Adaptadores (uno por formato de módulo) ──────────────────────────────────────────
 
@@ -482,6 +502,7 @@ const FAMILIAS = (): Pieza3d[][] => [
   armas(ARMAS_AVIONES_OCCIDENTE, 'Aviones de EE. UU., Europa y aliados'),
   armas(ARMAS_AEREO_DEFENSA, 'Helicópteros, drones y defensa antiaérea'),
   armas(ARMAS_PAISES_HUECOS, 'Sistemas propios de los países con menos cobertura'),
+  epoca(EJERCITOS_ANTIGUOS),
   monumentos(MONUMENTOS_AA, 'Monumentos de Asia, Oriente Medio, África y Oceanía'),
   monumentos(MONUMENTOS_AE, 'Monumentos de América y Europa'),
   monumentos(MONUMENTOS_MAS_ASIA, 'Un icono por ciudad: Asia'),
@@ -657,6 +678,7 @@ export const fichaPlana = (p: Pieza3d) => ({
   clave: p.clave, nombre: p.nombre, familia: p.familia, tipo: p.tipo, grupo: p.grupo,
   ...(p.origen ? {origen: p.origen} : {}), paises: p.paises, ...(p.metros ? {metros: p.metros} : {}), tam: p.tam,
   vuela: p.vuela, naval: p.naval, altura: p.altura, pintura: p.pintura, ...(p.generica ? {generica: true} : {}),
+  ...(p.bando ? {bando: true} : {}), ...(p.epoca ? {epoca: p.epoca} : {}),
   ...(p.en ? {en: p.en} : {}), ...(p.ciudad ? {ciudad: p.ciudad} : {}), ...(p.rumbo ? {rumbo: p.rumbo} : {}),
   ...(p.nota ? {nota: p.nota} : {}), sinonimos: p.sinonimos,
 });

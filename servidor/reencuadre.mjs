@@ -133,7 +133,7 @@ export const vistaEnPlano = (pl, t) => {
 const esGlobo = (p, pl) => Boolean(p.opciones?.globo) && pl.some((k) => k.zoom < 3);
 
 /** Elementos que no están en el mapa (paneles del overlay) o que no tienen un punto propio. */
-const SIN_PUNTO = new Set(['titulo', 'fecha', 'leyenda', 'cifra', 'grafico', 'situacion', 'capa', 'epoca', 'foco', 'apagon', 'recorte', 'territorio', 'frente']);
+const SIN_PUNTO = new Set(['titulo', 'fecha', 'leyenda', 'cifra', 'grafico', 'situacion', 'capa', 'epoca', 'foco', 'apagon', 'recorte', 'territorio', 'frente', 'detalle']);
 
 /**
  * Puntos [lon, lat] de un elemento que el plano tiene que enseñar (una zona, su borde; una ruta, sus vértices). Un país

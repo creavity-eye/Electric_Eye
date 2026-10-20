@@ -18,7 +18,7 @@ import {adaptarCamaraReel, avisosReel, PLANOS_CINE, REEL, TIPOS_CINE} from './pl
 import {plantillaReel} from './plantilla-reel.mjs';
 import {elementosPersistentes, normalizar as normalizarNombre, objetosDeTexto, recortarVidas} from './vida-guion.mjs';
 import {ajustarLectura, revisarLegibilidad, revisarSolapesPantalla, sinFallosNuevos} from './legibilidad.mjs';
-import {duracionPropuesta, LECTURA, revisarLectura, revisarPlanosTexto, textoDeLectura, TIPOS_LECTURA, tramosDePlanos} from './lectura.mjs';
+import {duracionPropuesta, LECTURA, lecturaDe, revisarLectura, revisarPlanosTexto, textoDeLectura, TIPOS_LECTURA, tramosDePlanos} from './lectura.mjs';
 import {carpetaRevision, iniciarPuente, puenteActivo, PUERTO, PUERTO_WEB} from './puente.mjs';
 import {avisoPais, buscarModelos, exigirModelo, fichaCorta, parecidasA, PIEZAS, resolverModelo, resolverPaisCatalogo, resumenCatalogo} from './catalogo3d.mjs';
 import {anchoFichaPx, avisosCamara, BANDOS, CAMARA, colorDe, ESCALA_FICHA_GRANDE, hileraDeFichas, ICONOS_EMBLEMA, montarPlanos,
@@ -624,8 +624,8 @@ const completarSinLectura = async (e, ctx) => {
       }
       return {...base, tipo: 'ruta', nombre: e.nombre ?? 'Ruta', puntos, color: color(e.color, BANDOS.bloque), grosor: e.grosor ?? 4,
         discontinua: e.discontinua ?? true, flecha: e.flecha ?? true, forma: e.forma ?? (puntos.length === 2 ? 'arco' : 'recta'),
-        trazo: e.trazo ?? 2, fundido: e.fundido ?? 0.2, estilo: e.estilo === 'ataque' ? 'ataque' : 'linea',
-        ...(e.estilo === 'ataque' ? {anchoKm: e.anchoKm ?? 60} : {}),
+        trazo: e.trazo ?? 2, fundido: e.fundido ?? 0.2, estilo: ['ataque', 'antigua'].includes(e.estilo) ? e.estilo : 'linea',
+        ...(['ataque', 'antigua'].includes(e.estilo) ? {anchoKm: e.anchoKm ?? (e.estilo === 'antigua' ? 25 : 60)} : {}),
         ...(e.movil ? movilDe(e, ctx) : {}),
         ...(e.movil && e.columna > 1 ? {columna: Math.min(12, Math.round(e.columna)), ...(e.separacion ? {separacion: e.separacion} : {})} : {}),
         ...(e.movil && e.postquemador ? {postquemador: true} : {})};
@@ -780,6 +780,25 @@ const completarSinLectura = async (e, ctx) => {
           telemetria: e.telemetria !== false, hitos: e.hitos !== false} : {}),
         ...(e.modelo && !mision ? proyectilDe(e, modo, ctx) : {})};
     }
+    case 'detalle': {
+      // Plano de detalle (src/plano-detalle.ts, referencia AI Telly): la cámara baja del mapa a una pieza del catálogo que
+      // llena el cuadro y vuelve. Modos heroe (cielo con nubes y sol bajo), holograma (parte en cian con rótulo 3D),
+      // rayosx (fuselaje fantasma con interior) e ir (pod de puntería térmico con HUD).
+      const pz = exigirModelo(e.pieza ?? e.modelo, 'pieza');
+      const MODOS = ['heroe', 'holograma', 'rayosx', 'ir'];
+      const modo = limpiar(String(e.modo ?? 'heroe')).replace(/[^a-z]/g, '').replace(/^rayos?x$/, 'rayosx').replace(/^(infrarrojo|termico|flir)$/, 'ir');
+      if (!MODOS.includes(modo)) throw new Error(`Modo de detalle desconocido: ${e.modo}. Usa ${MODOS.join(', ')}.`);
+      const en = e.en || e.lugar ? coords(e) : undefined;
+      const desde = base.desde;
+      // Sin "hasta": 6 s (bajada 1,4 s, plano y vuelta 1,2 s); un rótulo 3D necesita además su tiempo de lectura.
+      const hasta = e.hasta ?? desde + (e.duracion ?? 6);
+      const cielo = ['nubes', 'atardecer', 'despejado'].includes(e.cielo) ? e.cielo : 'nubes';
+      return {...base, tipo: 'detalle', nombre: e.nombre ?? `Detalle: ${pz.nombre}`, pieza: pz.clave, modo, cielo,
+        color: color(e.color ?? e.bando, BANDOS.aliado), giro: e.giro ?? 24, entrada: e.entrada ?? 1.4, salida: e.salida ?? 1.2,
+        hasta, fundido: 0, ...(en ? {en} : {}), ...(e.pais || pz.origen ? {pais: e.pais ?? pz.origen} : {}),
+        ...(e.parte ? {parte: String(e.parte)} : {}), ...(e.rotulo ? {rotulo: String(e.rotulo)} : {}),
+        ...(e.arma ? {arma: String(e.arma)} : {})};
+    }
     case 'leyenda':
       // Una sola por pieza: explica cada color con el «bando» de los países resaltados (overlay y epocas.ts).
       if (ctx.p.elementos?.some((x) => x.tipo === 'leyenda')) throw new Error('Ya hay una leyenda: con una basta.');
@@ -835,8 +854,15 @@ const servidor = new McpServer({name: 'electric-eye', version: '1.0.0'}, {
 
 const elemento = z.object({
   tipo: z.enum(['pais', 'territorio', 'frente', 'ficha', 'hilera', 'lider', 'emblema', 'pin', 'ruta', 'texto', 'zona', 'titulo', 'columna',
-    'recorte', 'grafico', 'foco', 'trafico', 'situacion', 'cifra', 'apagon', 'capa', 'leyenda', 'ataque', 'lanzamiento', 'modelo']),
+    'recorte', 'grafico', 'foco', 'trafico', 'situacion', 'cifra', 'apagon', 'capa', 'leyenda', 'ataque', 'lanzamiento', 'modelo', 'detalle']),
 }).passthrough().describe('Elemento. Campos según tipo (ver guia_de_direccion). Lugares por nombre ("lugar") o [lon, lat] ("en"). ' +
+  'detalle (plano de detalle: la cámara baja del mapa a una pieza 3D que llena el cuadro y vuelve; estilo AI Telly): pieza (clave ' +
+  'del catálogo: f-15, f-16, m1-abrams, tomahawk, starship…), modo heroe (en vuelo sobre un mar de nubes con sol bajo y halo; en ' +
+  'tierra sobre un campo, en el mar sobre olas) | holograma (parte en cian con contorno y rótulo 3D: parte motores|morro|radar|' +
+  'cabina|alas|cola|canon|tanques|torreta|orugas|aletas|ojiva, rotulo p. ej. "TWIN ENGINES") | rayosx (fuselaje fantasma con ' +
+  'el interior: motores con álabes, depósitos, cañón, munición…) | ir (pod de puntería térmico con HUD; arma opcional, p. ej. ' +
+  '"GBU-38 JDAM"), en/lugar (de dónde baja la cámara), desde, hasta (6 s por defecto), cielo nubes|atardecer|despejado, giro ' +
+  '(grados de órbita), entrada y salida (s de bajada y vuelta). Mientras tapa el mapa, la leyenda del mapa se calla. ' +
   'ataque: modo balistico|crucero|interceptado|impacto|lanzamiento|cupula, origen y destino ([lon, lat] o lugar), color/bando ' +
   'del que dispara, duracion (s de vuelo), opcionales apogeoKm, paso (crucero), defensa (interceptado, cupula), cantidad (cupula). ' +
   'Combate urbano («impacto en Kiev con un Iskander»): ciudad true en balistico, crucero, interceptado, impacto o cupula, con el ' +
@@ -861,7 +887,10 @@ const elemento = z.object({
   'modelo: pieza 3D del catálogo (buscar_modelos_3d): modelo (clave o nombre: "f-35i", "kheibar", "type-055", "burj-khalifa"), ' +
   'pais (ISO-3 o nombre: la pintura del arsenal de ese país), en o lugar (un monumento sin ellos va a su sitio real), rumbo, ' +
   'tamano, color (bando). Las mismas piezas valen en ruta.movil (+ paisMovil), trafico.modelo (+ pais) y ataque.modelo ' +
-  '(+ pais; solo misiles y drones). Un modelo que no existe da error con las piezas parecidas.');
+  '(+ pais; solo misiles y drones). Batallas de época: piezas de ejércitos antiguos (falange-hoplita, cohorte-romana, caballeros, ' +
+  'tercio, trabuquete, galeon, navio-de-linea…; buscar_modelos_3d "época") con color = el del bando (tiñe túnicas, escudos, velas), ' +
+  'estandartes (estandarte-spqr, bandera-borgona, aguila-napoleonica) y ruta con estilo "antigua" (flecha de maniobra plana con cola ' +
+  'de golondrina y filo de tinta; anchoKm, 25 por defecto). Un modelo que no existe da error con las piezas parecidas.');
 
 servidor.registerTool('guia_de_direccion', {
   title: 'Guía de dirección', description: 'Reglas de estilo, ritmo y cámara de Electric Eye, y el formato de cada elemento. Léela antes de dirigir.',
@@ -2323,6 +2352,20 @@ export const revisarProyecto = (p, ajustesHitos = null) => {
         fallos.push(`«${e.nombre ?? e.texto ?? 'pin'}»: está en el punto del catálogo de ${a.nombre}, pero en OpenStreetMap ` +
           `está a ${a.metros} m (${a.por}): muévelo a [${a.osm.map((x) => +x.toFixed(6)).join(', ')}] con editar_elemento.`);
       }
+    }
+  }
+  // Plano de detalle (src/plano-detalle.ts): el rótulo 3D del holograma se ve desde que acaba la bajada (+0,5 s de
+  // encendido) hasta que empieza la vuelta; ese tramo debe dar su tiempo de lectura (docs/APRENDIZAJES.md, regla 3).
+  for (const e of els) {
+    if (e.tipo !== 'detalle' || !(e.modo === 'holograma' || ((e.modo === 'rayosx') && e.parte))) continue;
+    const texto = e.rotulo || e.parte || 'motores';
+    const fin = e.hasta ?? p.duracion ?? 0;
+    const vuelve = e.hasta != null && e.hasta < (p.duracion ?? Infinity) - 0.05;
+    const visible = fin - (vuelve ? e.salida ?? 1.2 : 0) - (e.desde + (e.entrada ?? 1.4) + 0.5);
+    const {min} = lecturaDe('rotulo', texto);
+    if (visible < min) {
+      fallos.push(`Lectura: el rótulo 3D «${texto}» del plano de detalle se lee ${Math.max(0, visible).toFixed(1)} s y necesita ${min} s: ` +
+        `alarga el plano hasta el segundo ${+(fin + min - visible).toFixed(1)} (hasta).`);
     }
   }
   // Plano de ciudad, ciudad 3D o estilo calles: datos de OpenStreetMap (ODbL), que piden atribución en la imagen.

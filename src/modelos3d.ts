@@ -413,7 +413,9 @@ for (const [nombre, f] of Object.entries(NUEVOS)) CONSTRUCTORES[nombre] = () => 
 // Todo el catálogo 3D (src/catalogo3d.ts): arsenal por país (con la pintura de d.pais), monumentos y piezas civiles.
 for (const p of catalogo3d()) {
   if (CONSTRUCTORES[p.clave]) continue;
-  CONSTRUCTORES[p.clave] = (_m, d) => plantilla(`${p.clave}|${p.pintura ? (d?.pais ?? '') : ''}`, () => p.crear(d?.pais || undefined, d?.color));
+  // Las piezas de época se tiñen con el color del bando: una plantilla por color.
+  CONSTRUCTORES[p.clave] = (_m, d) => plantilla(`${p.clave}|${p.pintura ? (d?.pais ?? '') : ''}${p.bando ? `|${d?.color ?? ''}` : ''}`,
+    () => p.crear(d?.pais || undefined, p.bando ? d?.color : undefined));
 }
 const enjambre = (bando: string) => {
   const g = new THREE.Group();
@@ -441,6 +443,24 @@ export const crearPieza = (nombre: string, pais?: string, color = '#C74227'): TH
   const c = modeloPara(nombre);
   if (!c || c === 'ficha' || c === 'peana' || !CONSTRUCTORES[c]) return null;
   return CONSTRUCTORES[c](null as unknown as Mats, {modelo: c, en: [0, 0], rumbo: 0, color, op: 1, tam: 1, ...(pais ? {pais} : {})});
+};
+
+/**
+ * Pieza para un primer plano (src/plano-detalle.ts): la misma construcción que crearPieza pero sin plantilla ni fusión por
+ * material (optimizarPieza), en su detalle completo. Cada parte conserva su malla: el holograma y los rayos X la miden.
+ */
+export const crearPiezaDetalle = (nombre: string, pais?: string, color = '#C74227'): THREE.Group | null => {
+  const c = modeloPara(nombre);
+  if (!c || c === 'ficha' || c === 'peana' || !CONSTRUCTORES[c]) return null;
+  let g: THREE.Group;
+  if (REALES[c]) g = REALES[c]({bando: color});
+  else if (NUEVOS[c]) g = NUEVOS[c]();
+  else {
+    const pz = catalogo3d().find((x) => x.clave === c);
+    g = pz ? pz.crear(pais || undefined, color) : crearPieza(c, pais, color)!;
+  }
+  fijarDetalleLod(g, false);
+  return g;
 };
 
 // Azimut del sol, fijo en el mundo (135°: sureste; src/estelas.ts). La sombra de las fichas cae al lado contrario

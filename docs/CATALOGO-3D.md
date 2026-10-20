@@ -2,11 +2,11 @@
 
 <!-- Generado por scripts/generar-tabla-catalogo3d.mjs desde servidor/catalogo3d.json: no editar a mano. -->
 
-Las **547 piezas 3D** de Electric Eye, una tabla por familia. Todas se construyen en el navegador
+Las **573 piezas 3D** de Electric Eye, una tabla por familia. Todas se construyen en el navegador
 (Three.js, sin archivos de modelo) a partir de las medidas públicas de cada clase. **Medidas** es largo × ancho × alto
 en metros (en los aviones, largo × envergadura × alto; en los monumentos, la planta y la altura). **Usuarios** son los
 países que la usan: al pedirla con un país, sale con su camuflaje, escarapelas y bandera (salvo las piezas sin marcas
-nacionales en el original, como varios misiles de crucero o la Cúpula de Hierro, iguales para todos: 16 piezas).
+nacionales en el original, como varios misiles de crucero o la Cúpula de Hierro, iguales para todos: 42 piezas).
 
 Todas se han probado una a una en el editor (construcción, tamaño frente a sus metros, pintura por país y giro de
 rotores). Última pasada, con las 547 (18-10-2026): [docs/diagnosticos/qa-catalogo-2.md](diagnosticos/qa-catalogo-2.md); la primera, con 427: [qa-catalogo.md](diagnosticos/qa-catalogo.md).
@@ -25,6 +25,10 @@ Eiffel»). Herramientas del MCP: `buscar_modelos_3d` y `anadir_elementos` (ver l
 | [Lanzadores de misiles](#lanzadores-de-misiles) | 27 |
 | [Misiles](#misiles) | 46 |
 | [Defensa antiaérea](#defensa-antiaérea) | 24 |
+| [Ejércitos de época: Antigüedad](#ejércitos-de-época-antigüedad) | 8 |
+| [Ejércitos de época: Edad Media](#ejércitos-de-época-edad-media) | 7 |
+| [Ejércitos de época: Edad Moderna](#ejércitos-de-época-edad-moderna) | 6 |
+| [Estandartes de época](#estandartes-de-época) | 5 |
 | [Genéricas (color del bando)](#genéricas-color-del-bando) | 12 |
 | [Barcos mercantes](#barcos-mercantes) | 3 |
 | [Energía e infraestructura](#energía-e-infraestructura) | 16 |
@@ -39,7 +43,7 @@ Eiffel»). Herramientas del MCP: `buscar_modelos_3d` y `anadir_elementos` (ver l
 | [Un icono por ciudad: Europa](#un-icono-por-ciudad-europa) | 21 |
 | [Un icono por ciudad: América y Oceanía](#un-icono-por-ciudad-américa-y-oceanía) | 15 |
 | [Un icono por ciudad: las que faltaban](#un-icono-por-ciudad-las-que-faltaban) | 4 |
-| **Total** | **547** |
+| **Total** | **573** |
 
 ## Aviones
 
@@ -411,6 +415,68 @@ Lanzadores y radares de defensa antiaérea y antimisil. 24 piezas.
 | Poprad con misiles Piorun (defensa antiaérea)<br><sub>Piorun es el misil (también portátil); la pieza es el vehículo Poprad con cuatro Piorun.</sub> | `poprad` | Polonia | Polonia | 6,9 × 2,5 × 3,5 |
 | Cúpula de Hierro (lanzador) | `cupula-lanzador` | Israel | Israel, Estados Unidos | — |
 | Cúpula de Hierro (radar EL/M-2084) | `cupula-radar` | Israel | Israel, Estados Unidos | — |
+
+## Ejércitos de época: Antigüedad
+
+<p align="center"><img src="img/ejercitos-tierra.jpg" alt="Ejércitos de época: Antigüedad" width="49%"> <img src="img/ejercitos-mar.jpg" alt="Ejércitos de época: Antigüedad" width="49%"></p>
+
+Formaciones, carros, elefantes, máquinas y barcos de la Antigüedad; se tiñen con el color del bando. Las formaciones son fragmentos representativos (la nota dice cuántos hombres). 8 piezas.
+
+| Pieza | Clave | País de origen | Usuarios | Medidas (m) |
+|---|---|---|---|---|
+| Falange hoplita (Grecia antigua)<br><sub>Fragmento de 10 × 8 hombres (8 de fondo: Tucídides 5.68), a ≈ 0,9 m por hombre en orden cerrado (Asclepiódoto 4); aspis de 0,9 m, dory de 2,1–2,7 m. Una falange real tenía cientos de hombres de frente.</sub> | `falange-hoplita` | Grecia | — | 8,4 × 9,6 × 2,8 |
+| Legión romana (cohorte)<br><sub>Cohorte de 480 hombres: 6 centurias de 80 (Pseudo-Higino, Vegecio); cada centuria a 1 figura ≈ 7 hombres, con su centurión y su signum. Separación por hombre ≈ 1,8 m (Polibio 18.30; discutida: incierta ±30 %).</sub> | `cohorte-romana` | Italia | — | 22 × 31 × 3,3 |
+| Caballería antigua (turma, 30 jinetes)<br><sub>Turma de 30 jinetes en 3 filas de 10 (Polibio 6.25); caballos de ≈ 1,45–1,5 m a la cruz (talla de la época, menor que hoy).</sub> | `caballeria-antigua` | Italia | — | 9 × 14 × 3,3 |
+| Arqueros (Antigüedad)<br><sub>Fragmento de 8 × 4 en orden abierto (≈ 1,3 m por hombre); arco compuesto de ≈ 1,2 m.</sub> | `arqueros-antiguos` | Grecia | — | 5,6 × 10 × 1,9 |
+| Carro de guerra (Egipto, Imperio Nuevo)<br><sub>Carros de Tutankamón (Museo Egipcio de El Cairo): ruedas de 6 radios de ≈ 0,9 m, eje de ≈ 2,3 m; auriga y arquero. Largo con los caballos ≈ 4,4 m (incierto ±10 %).</sub> | `carro-de-guerra` | Egipto | — | 4,4 × 2,4 × 2,1 |
+| Elefante de guerra (con torre)<br><sub>Elefante asiático macho: 2,5–3 m a la cruz (Shoshani y Tassy, 1996); torre de madera con dos tiradores (seléucidas, Pirro). Los de Aníbal eran africanos de bosque, más pequeños (≈ 2,4 m): incierto.</sub> | `elefante-de-guerra` | India | — | 6 × 2 × 4,6 |
+| Balista romana (torsión)<br><sub>Proporciones de Vitruvio (10.10) y reconstrucciones de D. Baatz y A. Wilkins; tamaño de una balista de campaña (incierto ±20 %).</sub> | `balista-romana` | Italia | — | 2,3 × 2,2 × 1,9 |
+| Trirreme (Atenas, s. V a. C.)<br><sub>Reconstrucción Olympias (1987; Coates, Platis y Shaw): 36,9 × 5,45 m, 170 remeros en 3 órdenes, espolón de bronce. Mástil de ≈ 11 m estimado (los trirremes lo arriaban para combatir).</sub> | `trirreme` | Grecia | — | 36,9 × 5,45 × 12,2 |
+
+## Ejércitos de época: Edad Media
+
+<p align="center"><img src="img/ejercitos-bandos.jpg" alt="Ejércitos de época: Edad Media" width="100%"></p>
+
+Caballeros, piqueros, arqueros largos, trabuquete, castillo, drakkar y coca; color del bando. 7 piezas.
+
+| Pieza | Clave | País de origen | Usuarios | Medidas (m) |
+|---|---|---|---|---|
+| Caballeros (carga de lanzas, s. XIII)<br><sub>Fragmento de 6 × 2 jinetes con lanza calada, gran yelmo y gualdrapa; caballos de guerra de ≈ 1,5 m a la cruz (estudios osteológicos de A. Ameen y otros, 2021).</sub> | `caballeros` | Francia | — | 7,2 × 8,4 × 4,6 |
+| Infantería con picas (cuadro suizo o schiltron)<br><sub>Fragmento de 10 × 6; picas de 4,5–5,5 m (Hall, «Weapons and Warfare in Renaissance Europe»), 4 filas caladas.</sub> | `piqueros` | Suiza | — | 9,8 × 9,6 × 5,4 |
+| Arqueros largos ingleses<br><sub>Arcos de 1,87–2,11 m (los del Mary Rose, 1545); estacas de 6 pies (Gesta Henrici Quinti). Fragmento de 10 × 3.</sub> | `arqueros-largos` | Reino Unido | — | 5,2 × 13,5 × 2,2 |
+| Trabuquete de contrapeso<br><sub>Reconstrucción del castillo de Warwick (2005): 18 m con el brazo alzado; brazo de 15 m en relación ≈ 1:4,5 (P. Chevedden). Proporciones del bastidor estimadas (±15 %).</sub> | `trabuquete` | Francia | — | 11,5 × 3,6 × 18 |
+| Castillo (lienzo de muralla con torres)<br><sub>Genérico (s. XII–XIII): lienzos de 11 m y torres de 17 m como en Caernarfon o Carcasona; no reproduce un castillo concreto.</sub> | `castillo-muralla` | Francia | — | 8 × 59 × 21 |
+| Drakkar vikingo (Skuldelev 2)<br><sub>Skuldelev 2 (Museo de Barcos Vikingos de Roskilde): ≈ 30 × 3,8 m, 60 remos. La cabeza de dragón y la vela a franjas son reconstrucciones (inciertas).</sub> | `drakkar` | Dinamarca | — | 30 × 3,8 × 13,2 |
+| Coca hanseática (coca de Bremen)<br><sub>Coca de Bremen de 1380 (Deutsches Schiffahrtsmuseum): 23,27 × 7,62 m, puntal 4,26 m. Mástil ≈ 25 m (réplica Ubena von Bremen; incierto ±10 %).</sub> | `coca` | Alemania | — | 23,3 × 7,6 × 27 |
+
+## Ejércitos de época: Edad Moderna
+
+<p align="center"><img src="img/ejercitos-flechas.jpg" alt="Ejércitos de época: Edad Moderna" width="100%"></p>
+
+Tercios, mosqueteros, cañón Gribeauval, galeón, navío de línea e infantería napoleónica; color del bando. 6 piezas.
+
+| Pieza | Clave | País de origen | Usuarios | Medidas (m) |
+|---|---|---|---|---|
+| Tercio (picas y mangas de arcabuceros)<br><sub>Fragmento: cuadro de picas de 8 × 8 con dos mangas de 4 × 5 arcabuceros y la cruz de Borgoña. Un tercio tenía ≈ 1.500–3.000 hombres (Ordenanza de Génova, 1536); picas de ≈ 5 m.</sub> | `tercio` | España | — | 9 × 19,5 × 6,2 |
+| Mosqueteros en línea (s. XVII–XVIII)<br><sub>Tres filas (la primera rodilla en tierra), 0,85 m por hombre; mosquete de ≈ 1,5 m. Fragmento de 12 × 3.</sub> | `mosqueteros` | Francia | — | 3,6 × 10,4 × 2 |
+| Cañón de campaña de 12 libras (Gribeauval)<br><sub>Sistema Gribeauval (1765): tubo de 12 libras de 2,29 m y ruedas de ≈ 1,45 m; largo con la flecha ≈ 4,2 m (±10 %).</sub> | `canon-de-campana` | Francia | — | 4,2 × 1,9 × 1,75 |
+| Galeón español (s. XVI)<br><sub>Tipo de la réplica Galeón Andalucía (Fundación Nao Victoria, 2010): eslora 49 m, manga 10 m. Altura de arboladura estimada (35–42 m: incierta).</sub> | `galeon` | España | — | 49 × 10 × 42 |
+| Navío de línea (HMS Victory)<br><sub>HMS Victory (National Museum of the Royal Navy): 69,34 m de eslora total, manga 15,8 m, palo mayor 62,5 m; 104 cañones en tres puentes con la librea de Nelson. Vale para el Santísima Trinidad hasta tener pieza propia.</sub> | `navio-de-linea` | Reino Unido | — | 69,3 × 15,8 × 64 |
+| Infantería napoleónica (columna de ataque)<br><sub>Columna de división de un batallón de ≈ 840 hombres (Reglamento de 1791) a 1 figura ≈ 6 hombres, con chacó y fusil Charleville (1,52 m) y el águila con la bandera modelo 1804.</sub> | `infanteria-napoleonica` | Francia | — | 6,5 × 8,6 × 3,2 |
+
+## Estandartes de época
+
+<p align="center"><img src="img/ejercitos-estandartes.jpg" alt="Estandartes de época" width="100%"></p>
+
+SPQR, cuervo vikingo, pendón medieval, cruz de Borgoña y águila napoleónica, como fichas sobre el mapa. 5 piezas.
+
+| Pieza | Clave | País de origen | Usuarios | Medidas (m) |
+|---|---|---|---|---|
+| Estandarte SPQR (vexillum y águila)<br><sub>Vexillum de paño rojo con SPQR bajo el águila (aquila); ≈ 3 m de alto (relieves de la Columna Trajana).</sub> | `estandarte-spqr` | Italia | — | 0,9 × 0,9 × 3,3 |
+| Águila napoleónica con bandera (1804)<br><sub>Águila de bronce dorado de Thomire sobre bandera modelo 1804 (rombo blanco con «Empereur Napoléon»).</sub> | `aguila-napoleonica` | Francia | — | 0,9 × 0,9 × 3 |
+| Estandarte del cuervo (vikingo)<br><sub>Hrafnsmerki: descrito en la Crónica Anglosajona (878) y en sagas; ningún original conservado (aspecto incierto).</sub> | `estandarte-cuervo` | Dinamarca | — | 0,9 × 0,9 × 3,4 |
+| Pendón medieval (cruz)<br><sub>Pendón de paño con cruz (genérico: el color, el del bando).</sub> | `pendon-medieval` | Francia | — | 0,9 × 0,9 × 3,8 |
+| Bandera de la cruz de Borgoña (tercios)<br><sub>Aspa roja de troncos nudosos sobre blanco, enseña de los ejércitos de la Monarquía Hispánica (s. XVI–XVIII).</sub> | `bandera-borgona` | España | — | 0,9 × 0,9 × 3,8 |
 
 ## Genéricas (color del bando)
 
