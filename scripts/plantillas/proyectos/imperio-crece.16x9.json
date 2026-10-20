@@ -1,15 +1,15 @@
 {
  "version": 1,
- "id": "20261020185814-peqd",
- "creado": "2026-10-20T18:58:14.143Z",
+ "id": "20261020212507-5uq4",
+ "creado": "2026-10-20T21:25:07.034Z",
  "nombre": "De ciudad a imperio",
  "ancho": 1920,
  "alto": 1080,
  "fps": 30,
  "duracion": 30,
- "estilo": "grabado",
+ "estilo": "atlas",
  "opciones": {
-  "relieve": false,
+  "relieve": true,
   "terreno3d": false,
   "exageracion": 1.4,
   "globo": false,
@@ -21,9 +21,9 @@
   "provincias": false,
   "mares": true,
   "colorearPaises": false,
-  "grano": 0.3,
-  "vineta": 0.5,
-  "desenfoque": 0.2,
+  "grano": 0,
+  "vineta": 0.45,
+  "desenfoque": 0.6,
   "etalonaje": 0,
   "idioma": "es",
   "archivo": 0.4
@@ -32,7 +32,7 @@
  "esquema": 2,
  "camara": [
   {
-   "id": "8d9d08d3",
+   "id": "c471b1b5",
    "t": 0,
    "centro": [
     12.6,
@@ -46,7 +46,7 @@
    "plano": "zoom_in"
   },
   {
-   "id": "f7539ee8",
+   "id": "f6c728f4",
    "t": 4.99,
    "centro": [
     12.6,
@@ -59,7 +59,7 @@
    "vuelo": false
   },
   {
-   "id": "4ea995ce",
+   "id": "18538b8e",
    "t": 5,
    "centro": [
     11.68384,
@@ -74,7 +74,7 @@
    "corte": true
   },
   {
-   "id": "842f3621",
+   "id": "1d36498a",
    "t": 9.99,
    "centro": [
     15.3089,
@@ -87,7 +87,7 @@
    "vuelo": false
   },
   {
-   "id": "aac6f5f3",
+   "id": "f02f7f17",
    "t": 10,
    "centro": [
     11.5,
@@ -102,7 +102,7 @@
    "corte": true
   },
   {
-   "id": "aca3fa43",
+   "id": "f371ad9c",
    "t": 14.99,
    "centro": [
     11.5,
@@ -115,7 +115,7 @@
    "vuelo": false
   },
   {
-   "id": "11c88602",
+   "id": "fab312ed",
    "t": 15,
    "centro": [
     11.5,
@@ -130,7 +130,7 @@
    "corte": true
   },
   {
-   "id": "832549f3",
+   "id": "9f3c69ab",
    "t": 19.99,
    "centro": [
     11.5,
@@ -143,7 +143,7 @@
    "vuelo": false
   },
   {
-   "id": "961b5c16",
+   "id": "6ce09287",
    "t": 20,
    "centro": [
     14,
@@ -158,7 +158,7 @@
    "corte": true
   },
   {
-   "id": "b1651d71",
+   "id": "cf83df5d",
    "t": 24.99,
    "centro": [
     14,
@@ -171,7 +171,7 @@
    "vuelo": false
   },
   {
-   "id": "ca80bd21",
+   "id": "8d739084",
    "t": 25,
    "centro": [
     15,
@@ -186,7 +186,7 @@
    "corte": true
   },
   {
-   "id": "8d9c4245",
+   "id": "478b4487",
    "t": 30,
    "centro": [
     15,
@@ -201,7 +201,7 @@
  ],
  "elementos": [
   {
-   "id": "4bf4b76d",
+   "id": "1ec46456",
    "tipo": "epoca",
    "nombre": "Época 500 a. C.",
    "anio": -500,
@@ -211,7 +211,7 @@
    "oculto": false
   },
   {
-   "id": "c7006417",
+   "id": "7b684c16",
    "tipo": "pais",
    "nombre": "Roma",
    "iso": "Roma",
@@ -228,7 +228,7 @@
    "fijo": true
   },
   {
-   "id": "cd452526",
+   "id": "a6afbc3f",
    "tipo": "fecha",
    "nombre": "Fecha",
    "texto": "",
@@ -238,7 +238,7 @@
    "oculto": false
   },
   {
-   "id": "997b90b2",
+   "id": "86993147",
    "tipo": "leyenda",
    "nombre": "Leyenda",
    "desde": 0,
@@ -247,7 +247,7 @@
    "oculto": false
   },
   {
-   "id": "80e88f37",
+   "id": "5a14cc1d",
    "tipo": "epoca",
    "nombre": "Época 300 a. C.",
    "anio": -300,
@@ -257,7 +257,7 @@
    "oculto": false
   },
   {
-   "id": "6f360485",
+   "id": "f73cc44f",
    "tipo": "pais",
    "nombre": "República romana",
    "iso": "República romana",
@@ -273,7 +273,7 @@
    "bando": "Roma"
   },
   {
-   "id": "7cb9a316",
+   "id": "4468b479",
    "tipo": "epoca",
    "nombre": "Época 200 a. C.",
    "anio": -200,
@@ -283,7 +283,7 @@
    "oculto": false
   },
   {
-   "id": "91e1b962",
+   "id": "f196d056",
    "tipo": "pais",
    "nombre": "Roma",
    "iso": "Roma",
@@ -300,7 +300,7 @@
    "fijo": true
   },
   {
-   "id": "7a22efdb",
+   "id": "1d21c6f8",
    "tipo": "pais",
    "nombre": "Cartago",
    "iso": "Cartago",
@@ -316,7 +316,7 @@
    "bando": "Cartago"
   },
   {
-   "id": "1db2f958",
+   "id": "baf31551",
    "tipo": "epoca",
    "nombre": "Época 100 a. C.",
    "anio": -100,
@@ -326,7 +326,7 @@
    "oculto": false
   },
   {
-   "id": "e4fb6135",
+   "id": "d5a5d929",
    "tipo": "pais",
    "nombre": "República romana",
    "iso": "República romana",
@@ -342,7 +342,7 @@
    "bando": "Roma"
   },
   {
-   "id": "2cea7911",
+   "id": "ac51063e",
    "tipo": "epoca",
    "nombre": "Época 1 a. C.",
    "anio": -1,
@@ -352,7 +352,7 @@
    "oculto": false
   },
   {
-   "id": "22272be5",
+   "id": "8d04fdf2",
    "tipo": "pais",
    "nombre": "Imperio romano",
    "iso": "Imperio romano",
@@ -368,7 +368,7 @@
    "bando": "Roma"
   },
   {
-   "id": "85c3506e",
+   "id": "402edcbe",
    "tipo": "epoca",
    "nombre": "Época 100 d. C.",
    "anio": 100,
@@ -378,7 +378,7 @@
    "oculto": false
   },
   {
-   "id": "e2ef61fd",
+   "id": "fedc6739",
    "tipo": "pais",
    "nombre": "Imperio romano",
    "iso": "Imperio romano",
@@ -394,7 +394,7 @@
    "bando": "Roma"
   },
   {
-   "id": "10168fdd",
+   "id": "86b3169a",
    "desde": 0.2,
    "hasta": 4.8,
    "oculto": false,
@@ -408,7 +408,7 @@
    "lectura": "titulo"
   },
   {
-   "id": "2ac61a23",
+   "id": "e3327703",
    "desde": 0.6,
    "hasta": 4.6,
    "oculto": false,
@@ -427,7 +427,7 @@
    "fijo": true
   },
   {
-   "id": "193acc12",
+   "id": "479a7a46",
    "desde": 5.3,
    "hasta": 9.3,
    "oculto": false,
@@ -446,7 +446,7 @@
    "fundido": 0.4
   },
   {
-   "id": "f44b14de",
+   "id": "5eef0bed",
    "desde": 10.3,
    "hasta": 14.3,
    "oculto": false,
@@ -465,7 +465,7 @@
    "fundido": 0.4
   },
   {
-   "id": "2e4bb980",
+   "id": "84a3223d",
    "desde": 10.6,
    "hasta": 14.6,
    "oculto": false,
@@ -485,7 +485,7 @@
    "fundido": 0.4
   },
   {
-   "id": "936b9243",
+   "id": "f7cd2c9f",
    "desde": 15.3,
    "hasta": 19.3,
    "oculto": false,
@@ -504,7 +504,7 @@
    "fundido": 0.4
   },
   {
-   "id": "16a04307",
+   "id": "6971fe03",
    "desde": 20.3,
    "hasta": 24.3,
    "oculto": false,
@@ -523,7 +523,7 @@
    "fundido": 0.4
   },
   {
-   "id": "aa8061b2",
+   "id": "d91f36dc",
    "desde": 25.3,
    "hasta": 29.3,
    "oculto": false,
@@ -542,7 +542,7 @@
    "fundido": 0.4
   },
   {
-   "id": "b896236f",
+   "id": "bf619cbe",
    "desde": 25.05,
    "hasta": 28.35,
    "oculto": false,

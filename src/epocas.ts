@@ -131,13 +131,10 @@ export const precargarEpocas = async (p: Proyecto) => {
 export const epocasListas = (map: MapLibre, p: Proyecto, t: number) => {
   if (!usaEpoca(p)) return true;
   const est = estados.get(map);
-  for (const c of epocasEn(p, t)) {
-    if (c.peso <= 0.001) continue;
-    if (!listos.has(`mundo_${c.anio}`)) return false;
-    const s = est?.anios.indexOf(c.anio) ?? -1;
-    if (s < 0 || !map.getSource(`mm-epoca-${s}`) || !map.isSourceLoaded(`mm-epoca-${s}`)) return false;
-  }
-  return true;
+  // El año que manda (el de más peso): es el que da fronteras y nombres; su fuente la procesa MapLibre (map.loaded()).
+  const c = epocasEn(p, t)[0];
+  if (!c) return true;
+  return listos.has(`mundo_${c.anio}`) && (est?.anios.indexOf(c.anio) ?? -1) >= 0;
 };
 
 const normal = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();

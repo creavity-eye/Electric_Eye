@@ -522,9 +522,9 @@ class Renderizador {
     const t0 = performance.now();
     const limite = t0 + 30000; // red caída o tesela que no llega: no bloquear para siempre
     // Las fronteras de una época no esperan a un reloj fijo: se espera a que estén (epocasListas), con un tope alto solo
-    // para no colgar el render si el archivo no existe (5 min; el render lo cuenta como espera agotada).
+    // para no colgar el render si el archivo no existe (90 s; el render lo cuenta como espera agotada).
     const epocas = () => t == null || epocasListas(m, this.p, t);
-    const limiteEpocas = t0 + 300000;
+    const limiteEpocas = t0 + 90000;
     // ¿Acabó la espera con 'idle'? Entonces el último repintado ya tiene el estado final (MapLibre solo lo emite tras
     // pintar sin nada pendiente: fuentes, estilo, colocación de rótulos) y el lienzo, con preserveDrawingBuffer, lo
     // conserva. Repintar otra vez daba la misma imagen y costaba un dibujo entero más por fotograma (con SwiftShader,

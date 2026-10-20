@@ -1,7 +1,7 @@
 {
  "version": 1,
- "id": "20261020051053-raqp",
- "creado": "2026-10-20T05:10:53.813Z",
+ "id": "20261020211834-tbe0",
+ "creado": "2026-10-20T21:18:34.905Z",
  "nombre": "Un siglo de fronteras",
  "ancho": 1080,
  "alto": 1920,
@@ -28,15 +28,15 @@
   "idioma": "es",
   "archivo": 0.5
  },
- "fuente": "Natural Earth · AWS Terrain Tiles · Fronteras: historical-basemaps (GPL-3.0)",
+ "fuente": "Natural Earth · AWS Terrain Tiles · Fronteras aproximadas: historical-basemaps (GPL-3.0)",
  "esquema": 2,
  "camara": [
   {
-   "id": "460ac1cc",
+   "id": "e831152f",
    "t": 0,
    "centro": [
-    15,
-    50
+    14.90293,
+    55.32217
    ],
    "zoom": 2.6,
    "rumbo": 0,
@@ -46,11 +46,11 @@
    "plano": "zoom_in"
   },
   {
-   "id": "d63a4588",
+   "id": "ebe18999",
    "t": 3.99,
    "centro": [
-    15,
-    50
+    14.90293,
+    55.32217
    ],
    "zoom": 3.199,
    "rumbo": 0,
@@ -59,7 +59,7 @@
    "vuelo": false
   },
   {
-   "id": "1592eb3e",
+   "id": "ae6e2ec4",
    "t": 4,
    "centro": [
     18.41097,
@@ -74,7 +74,7 @@
    "corte": true
   },
   {
-   "id": "f9976502",
+   "id": "95b5fed7",
    "t": 7.99,
    "centro": [
     18.41097,
@@ -87,7 +87,7 @@
    "vuelo": false
   },
   {
-   "id": "1e035051",
+   "id": "db9651ba",
    "t": 8,
    "centro": [
     20.79382,
@@ -102,7 +102,7 @@
    "corte": true
   },
   {
-   "id": "bc348446",
+   "id": "84a6411b",
    "t": 11.99,
    "centro": [
     27.19029,
@@ -115,7 +115,7 @@
    "vuelo": false
   },
   {
-   "id": "fa0d4156",
+   "id": "36be351f",
    "t": 12,
    "centro": [
     19.49668,
@@ -130,7 +130,7 @@
    "corte": true
   },
   {
-   "id": "1f7a771e",
+   "id": "ca614aa3",
    "t": 15.99,
    "centro": [
     19.49668,
@@ -143,7 +143,7 @@
    "vuelo": false
   },
   {
-   "id": "78c25bdb",
+   "id": "b8fb88ba",
    "t": 16,
    "centro": [
     16.37019,
@@ -158,7 +158,7 @@
    "corte": true
   },
   {
-   "id": "4b19844b",
+   "id": "d2d3a5d9",
    "t": 19.99,
    "centro": [
     16.37019,
@@ -171,7 +171,7 @@
    "vuelo": false
   },
   {
-   "id": "6071b6ff",
+   "id": "517e6640",
    "t": 20,
    "centro": [
     11.5792,
@@ -186,7 +186,7 @@
    "corte": true
   },
   {
-   "id": "632e107e",
+   "id": "8ed6cc3e",
    "t": 23.99,
    "centro": [
     11.5792,
@@ -199,7 +199,7 @@
    "vuelo": false
   },
   {
-   "id": "39d07026",
+   "id": "4e1d1470",
    "t": 24,
    "centro": [
     11.7194,
@@ -214,7 +214,7 @@
    "corte": true
   },
   {
-   "id": "201ecab7",
+   "id": "82af8f8a",
    "t": 27.99,
    "centro": [
     18.11587,
@@ -227,7 +227,7 @@
    "vuelo": false
   },
   {
-   "id": "9a5f1d63",
+   "id": "8d54dd2e",
    "t": 28,
    "centro": [
     13.40131,
@@ -242,7 +242,7 @@
    "corte": true
   },
   {
-   "id": "c9e14bf9",
+   "id": "9848d483",
    "t": 31.99,
    "centro": [
     13.40131,
@@ -255,7 +255,7 @@
    "vuelo": false
   },
   {
-   "id": "06898d75",
+   "id": "5ad8f6b9",
    "t": 32,
    "centro": [
     32.99555,
@@ -270,7 +270,7 @@
    "corte": true
   },
   {
-   "id": "ae66824b",
+   "id": "58f4fe3d",
    "t": 35.99,
    "centro": [
     32.99555,
@@ -283,7 +283,7 @@
    "vuelo": false
   },
   {
-   "id": "32f81705",
+   "id": "db17e6c4",
    "t": 36,
    "centro": [
     30.51397,
@@ -298,7 +298,7 @@
    "corte": true
   },
   {
-   "id": "4db1565f",
+   "id": "202e8f05",
    "t": 40,
    "centro": [
     30.51397,
@@ -313,7 +313,7 @@
  ],
  "elementos": [
   {
-   "id": "3158a3e6",
+   "id": "a674d17f",
    "tipo": "epoca",
    "nombre": "Época 1914",
    "anio": 1914,
@@ -323,7 +323,7 @@
    "oculto": false
   },
   {
-   "id": "8fe64675",
+   "id": "e4b5bbea",
    "tipo": "pais",
    "nombre": "Imperio alemán",
    "iso": "Imperio alemán",
@@ -339,7 +339,7 @@
    "bando": "Imperios centrales"
   },
   {
-   "id": "6009a8c9",
+   "id": "3bfcae00",
    "tipo": "pais",
    "nombre": "Austria-Hungría",
    "iso": "Austria-Hungría",
@@ -355,7 +355,7 @@
    "bando": "Imperios centrales"
   },
   {
-   "id": "030b8712",
+   "id": "76019234",
    "tipo": "pais",
    "nombre": "Imperio ruso",
    "iso": "Imperio ruso",
@@ -371,7 +371,7 @@
    "bando": "Entente"
   },
   {
-   "id": "9f1e7402",
+   "id": "a4370dcb",
    "tipo": "pais",
    "nombre": "Francia",
    "iso": "Francia",
@@ -387,7 +387,7 @@
    "bando": "Entente"
   },
   {
-   "id": "7246c8e7",
+   "id": "255a7a17",
    "tipo": "fecha",
    "nombre": "Fecha",
    "texto": "",
@@ -397,7 +397,7 @@
    "oculto": false
   },
   {
-   "id": "f9812857",
+   "id": "65979cbf",
    "tipo": "leyenda",
    "nombre": "Leyenda",
    "desde": 0,
@@ -406,7 +406,7 @@
    "oculto": false
   },
   {
-   "id": "df7f7573",
+   "id": "722ff285",
    "tipo": "epoca",
    "nombre": "Época 1920",
    "anio": 1920,
@@ -416,7 +416,7 @@
    "oculto": false
   },
   {
-   "id": "196ba3cc",
+   "id": "59c2f02c",
    "tipo": "pais",
    "nombre": "Polonia",
    "iso": "Polonia",
@@ -432,7 +432,7 @@
    "bando": "Estados nuevos"
   },
   {
-   "id": "74d94495",
+   "id": "08bd2204",
    "tipo": "pais",
    "nombre": "Checoslovaquia",
    "iso": "Checoslovaquia",
@@ -448,7 +448,7 @@
    "bando": "Estados nuevos"
   },
   {
-   "id": "feee4def",
+   "id": "0effff01",
    "tipo": "pais",
    "nombre": "Yugoslavia",
    "iso": "Yugoslavia",
@@ -464,7 +464,7 @@
    "bando": "Estados nuevos"
   },
   {
-   "id": "d771f806",
+   "id": "bc7bf79b",
    "tipo": "epoca",
    "nombre": "Época 1938",
    "anio": 1938,
@@ -474,7 +474,7 @@
    "oculto": false
   },
   {
-   "id": "c6f7fcdd",
+   "id": "bc00b358",
    "tipo": "pais",
    "nombre": "Alemania",
    "iso": "Alemania",
@@ -490,7 +490,7 @@
    "bando": "Eje"
   },
   {
-   "id": "202e1f98",
+   "id": "d6e35851",
    "tipo": "pais",
    "nombre": "Italia",
    "iso": "Italia",
@@ -506,7 +506,7 @@
    "bando": "Eje"
   },
   {
-   "id": "58efa666",
+   "id": "228cbd3e",
    "tipo": "epoca",
    "nombre": "Época 1945",
    "anio": 1945,
@@ -516,7 +516,7 @@
    "oculto": false
   },
   {
-   "id": "5a348958",
+   "id": "00f73053",
    "tipo": "pais",
    "nombre": "URSS",
    "iso": "URSS",
@@ -532,7 +532,7 @@
    "bando": "Bloque soviético"
   },
   {
-   "id": "6c9b6e91",
+   "id": "0245d204",
    "tipo": "epoca",
    "nombre": "Época 1994",
    "anio": 1994,
@@ -542,7 +542,7 @@
    "oculto": false
   },
   {
-   "id": "3c1768d3",
+   "id": "f3171c7f",
    "tipo": "pais",
    "nombre": "Rusia",
    "iso": "Rusia",
@@ -558,7 +558,7 @@
    "bando": "Rusia"
   },
   {
-   "id": "0f3e28a0",
+   "id": "449ed81f",
    "tipo": "pais",
    "nombre": "Ucrania",
    "iso": "Ucrania",
@@ -574,7 +574,7 @@
    "bando": "Ucrania"
   },
   {
-   "id": "36269a97",
+   "id": "f0584d3f",
    "desde": 0.2,
    "hasta": 5.1,
    "oculto": false,
@@ -588,7 +588,7 @@
    "cruza": true
   },
   {
-   "id": "68ef03f1",
+   "id": "83716fdd",
    "desde": 4.3,
    "hasta": 8,
    "oculto": false,
@@ -607,7 +607,7 @@
    "fundido": 0.4
   },
   {
-   "id": "bbcf784a",
+   "id": "ebcbac62",
    "desde": 8.3,
    "hasta": 12,
    "oculto": false,
@@ -626,7 +626,7 @@
    "fundido": 0.4
   },
   {
-   "id": "3f2fc849",
+   "id": "95863f10",
    "desde": 12.3,
    "hasta": 16,
    "oculto": false,
@@ -645,7 +645,7 @@
    "fundido": 0.4
   },
   {
-   "id": "69f9b599",
+   "id": "6bc1df22",
    "desde": 16.3,
    "hasta": 20,
    "oculto": false,
@@ -664,7 +664,7 @@
    "fundido": 0.4
   },
   {
-   "id": "69e29e7e",
+   "id": "e4a785e4",
    "desde": 20.3,
    "hasta": 24,
    "oculto": false,
@@ -683,7 +683,7 @@
    "fundido": 0.4
   },
   {
-   "id": "6996c172",
+   "id": "fd60337d",
    "desde": 24.05,
    "hasta": 28,
    "oculto": false,
@@ -710,7 +710,7 @@
    "estilo": "linea"
   },
   {
-   "id": "85754be9",
+   "id": "a82ed82e",
    "desde": 24.05,
    "hasta": 27.45,
    "oculto": false,
@@ -729,7 +729,7 @@
    "fundido": 0.2
   },
   {
-   "id": "c9e26a81",
+   "id": "0fb36ff8",
    "desde": 28.3,
    "hasta": 32,
    "oculto": false,
@@ -748,7 +748,7 @@
    "fundido": 0.4
   },
   {
-   "id": "4fde1543",
+   "id": "2ba39658",
    "desde": 32.3,
    "hasta": 36,
    "oculto": false,
@@ -767,7 +767,7 @@
    "fundido": 0.4
   },
   {
-   "id": "8db6db03",
+   "id": "882a48ef",
    "desde": 36.05,
    "hasta": 40,
    "oculto": false,
@@ -786,7 +786,7 @@
    "fundido": 0.4
   },
   {
-   "id": "02719bb3",
+   "id": "761312e6",
    "desde": 36.3,
    "hasta": 40,
    "oculto": false,
