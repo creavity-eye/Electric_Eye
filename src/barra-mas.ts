@@ -46,7 +46,14 @@ export function iniciarBarraMas(): void {
     zona.addEventListener('keydown', (e) => { if (esControl(e)) enUsoAhora = true; }, true);
     // Elegida una opción, el desplegable ya se ha cerrado: la barra puede recolocarse en seguida.
     zona.addEventListener('change', () => { enUsoAhora = false; window.setTimeout(pedir, 0); }, true);
-    zona.addEventListener('focusout', () => { enUsoAhora = false; window.setTimeout(pedir, 0); }, true);
+    // El foco que pasa de un control de la barra a otro (pulsar el desplegable siguiente) no lo suelta: ese focusout
+    // desmarcaba «en uso» con el desplegable nuevo ya abierto y la barra lo cerraba (fallo intermitente al arrancar).
+    zona.addEventListener('focusout', (e) => {
+      const a = (e as FocusEvent).relatedTarget as HTMLElement | null;
+      if (a?.matches?.('select, input, textarea') && (barra.contains(a) || menu.contains(a))) return;
+      enUsoAhora = false;
+      window.setTimeout(pedir, 0);
+    }, true);
   }
   const enUso = () => {
     const a = document.activeElement as HTMLElement | null;

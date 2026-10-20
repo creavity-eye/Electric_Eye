@@ -196,6 +196,15 @@ registro de CaspianReport). Los valores de esta guía están medidos en 263 foto
 
 ## Objetivos, rutas y cifras
 
+- Batallas de época (Antigüedad, Edad Media, Edad Moderna): piezas `modelo` de los ejércitos de época (falange-hoplita,
+  cohorte-romana, caballeria-antigua, carro-de-guerra, elefante-de-guerra, trirreme, caballeros, piqueros, trabuquete,
+  castillo-muralla, drakkar, coca, tercio, mosqueteros, canon-de-campana, galeon, navio-de-linea,
+  infanteria-napoleonica…) con `color` = el del bando (tiñe túnicas, escudos, gualdrapas, casacas, velas). Los
+  estandartes (estandarte-spqr, estandarte-cuervo, pendon-medieval, bandera-borgona, aguila-napoleonica) marcan a quién
+  pertenece cada bloque. Las maniobras, con `ruta` de `estilo: "antigua"` (flecha plana con cola de golondrina y filo
+  de tinta; `anchoKm` según la escala, 25 por defecto). Las formaciones son fragmentos representativos: la nota de cada
+  pieza dice cuántos hombres representa; no presentes la figura como recuento.
+
 - **Objetivo = diana**: `zona` con `estilo: "objetivo"` (diana roja `#DD2736`, radioKm 25–60). Alcance: `estilo:
   "radar"`. Sobre una ciudad que ya tiene rótulo en el mapa (capitales) no pongas además un `pin` con el mismo nombre.
 - Rutas: `ruta` con `lugares` o `puntos`; discontinuas para rutas marítimas o de suministro. Una ruta marítima nunca
@@ -438,6 +447,27 @@ usan sin más (el crédito va solo); con BY-SA, NC o ND la herramienta avisa y n
   - `universal`: arriba 269 px, abajo 672 px, derecha 242 px, izquierda 122 px. El máximo de lo publicado por terceros para
     Meta y TikTok; ninguna cifra es oficial verificada. TikTok y YouTube Shorts no publican cifra oficial legible.
   Con `estandar` nada importante en el 11 % de arriba ni en el 20 % de abajo (lo tapa la interfaz de la app).
+
+## Plano de detalle (pieza en primer plano)
+
+Estilo AI Telly (docs/referencias/ANALISIS-AI-TELLY.md): la cámara baja del mapa a una pieza 3D que llena el cuadro (a
+través de un velo de nubes) y vuelve. Úsalo para el «héroe» de la historia, para explicar una parte o un interior, o
+para la vista de un pod de puntería. Uno por plano, 5–7 s.
+
+```jsonc
+{"tipo": "detalle", "pieza": "f-15", "modo": "heroe", "en": [35.0, 31.8], "desde": 12, "hasta": 18}
+{"tipo": "detalle", "pieza": "f-15", "modo": "holograma", "parte": "motores", "rotulo": "TWIN ENGINES", "desde": 18, "hasta": 24}
+{"tipo": "detalle", "pieza": "m1-abrams", "modo": "rayosx", "desde": 24, "hasta": 30}
+{"tipo": "detalle", "pieza": "t-90m", "modo": "ir", "arma": "GBU-38 JDAM", "desde": 30, "hasta": 35}
+```
+
+- `modo`: `heroe` (en vuelo sobre un mar de nubes con sol bajo y halo; en tierra sobre un campo; en el mar sobre olas),
+  `holograma` (parte en cian con contorno y rótulo 3D), `rayosx` (fuselaje fantasma y el interior sólido: motores con
+  álabes, depósitos, cañón, munición; estudio oscuro con rejilla), `ir` (vista térmica con retícula, TRK, arma y láser).
+- `parte`: motores, morro/radar, cabina, alas, cola, canon, tanques, tomas (aviones); torreta, canon, orugas, motores
+  (blindados); motores, morro/buscador, ojiva, aletas, alas, tanques (misiles); motores, tanques, morro, aletas (cohetes).
+- `cielo`: nubes | atardecer | despejado; `giro`: grados de órbita en el plano; `entrada`/`salida`: s de bajada y vuelta.
+- Los interiores son esquemáticos (disposición típica por familia): no los presentes como planos del fabricante.
 
 ## Formatos de elemento
 

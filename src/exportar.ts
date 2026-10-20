@@ -220,15 +220,6 @@ export type PresenciaMapa = {
  * por color y cada color se asociaba a la entrada más parecida (RGB < 100): la ruta azul ártica (#4A7FB0) «era» el gris
  * de Rusia y la pastilla «Rusia» seguía con Japón en pantalla.
  */
-/** Punto del mapa en fracciones 0–1 del cuadro (ancla de las tarjetas de personaje, src/personaje.ts). */
-export const proyectarEnMapa = (map: maplibregl.Map) => (en: [number, number]): [number, number] | null => {
-  const c = map.getContainer();
-  const [W, H] = [c.clientWidth, c.clientHeight];
-  if (!W || !H) return null;
-  const q = map.project(en);
-  return Number.isFinite(q.x) && Number.isFinite(q.y) ? [q.x / W, q.y / H] : null;
-};
-
 export const presenciaEnMapa = (map: maplibregl.Map) => (p?: Proyecto, t?: number): PresenciaMapa => {
   const c = map.getContainer();
   const [W, H] = [c.clientWidth, c.clientHeight];
@@ -511,7 +502,12 @@ class Renderizador {
     medir('componerMapa', () => componerMapa(ctx, this.map.getCanvas(), lienzo.width, lienzo.height, this.p.opciones, this.p.estilo,
       {zoom: this.map.getZoom(), inclinacion: this.map.getPitch()}));
     sincronizar('gpu.componerMapa', lienzo);
-    medir('pintarOverlay', () => pintarOverlay(ctx, lienzo.width, lienzo.height, this.p, t, {datosEn: datosEnMapa(this.map), focoEn: focoEnMapa(this.map), presenciaEn: presenciaEnMapa(this.map), coberturasEn: coberturasEnMapa(this.map), rotulosEn: rotulosEnMapa(this.map), proyectar: proyectarEnMapa(this.map), memoria: this.memoriaOverlay}));
+    medir('pintarOverlay', () => pintarOverlay(ctx, lienzo.width, lienzo.height, this.p, t, {datosEn: datosEnMapa(this.map), focoEn: focoEnMapa(this.map), presenciaEn: presenciaEnMapa(this.map), coberturasEn: coberturasEnMapa(this.map), rotulosEn: rotulosEnMapa(this.map), memoria: this.memoriaOverlay,
+      proyectar: (ll) => {
+        const q = this.map.project(ll);
+        const k = lienzo.width / Math.max(1, this.map.getContainer().clientWidth);
+        return [q.x * k, q.y * k];
+      }}));
     sincronizar('gpu.overlay', lienzo);
   }
 

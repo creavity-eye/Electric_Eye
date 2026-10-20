@@ -39,7 +39,7 @@ export const mismaFamilia = (a, b) => {
   return de < 60 && dh < 20;
 };
 
-const SIN_BANDO = new Set(['leyenda', 'texto', 'titulo', 'fecha', 'recorte', 'grafico', 'situacion', 'cifra', 'capa', 'epoca', 'foco', 'apagon', 'personaje']);
+const SIN_BANDO = new Set(['leyenda', 'texto', 'titulo', 'fecha', 'recorte', 'grafico', 'situacion', 'cifra', 'capa', 'epoca', 'foco', 'apagon', 'detalle', 'personaje']);
 
 /**
  * Escribe `bando` en cada elemento que pertenece a una fila de la leyenda y no lo declara: la fila hecha a mano de su

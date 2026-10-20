@@ -8,9 +8,11 @@ import {CLASES_COBERTURA} from './coberturas';
 import {anotarBajoPanel, panelesOverlay, ultimasCajas} from './capas';
 import {capaEnPantalla, type FilaLeyenda, type Leyenda, leyendaDe} from './tematicas';
 import {silueta} from './iconos';
+import {pintarDetalle} from './plano-detalle';
 import {conCreditosEpocas, filtroArchivo, granoArchivo, pintarEpocas} from './epocas';
 import {anotarTexto, avanzarLeyenda, type CandidataLeyenda, type EntradaReel, esReel, LETRA_REEL, pintarLeyendaReel, REJILLA, textosFotograma} from './reel';
-import type {ElemCifra, ElemGrafico, ElemRecorte, ElemSituacion, ElemTitulo, EstiloId, LonLat, OpcionesEstilo, Proyecto} from './proyecto';
+import type {LonLat} from './proyecto';
+import type {ElemCifra, ElemGrafico, ElemRecorte, ElemSituacion, ElemTitulo, EstiloId, OpcionesEstilo, Proyecto} from './proyecto';
 import {pintarPersonaje} from './personaje';
 
 // Capa 2D encima del mapa: títulos, fuente, grano de película y viñeta.
@@ -366,7 +368,7 @@ export type ApoyoOverlay = {
   coberturasEn?: () => Map<number, number>;
   /** Rótulos del mapa dentro de una caja (fracciones 0–1 del cuadro; exportar.ts, rotulosEnMapa): las leyendas los esquivan. */
   rotulosEn?: (x0: number, y0: number, x1: number, y1: number) => number;
-  /** Punto del mapa → fracciones 0–1 del cuadro (o null si queda detrás del globo): el ancla de las tarjetas de personaje. */
+  /** Punto del mapa en píxeles del lienzo (el plano de detalle baja desde ahí, src/plano-detalle.ts; el ancla de las tarjetas de personaje). */
   proyectar?: (en: LonLat) => [number, number] | null;
 };
 
@@ -390,6 +392,11 @@ export const pintarOverlay = (ctx: CanvasRenderingContext2D, w: number, h: numbe
   const base = vertical ? h * 0.78 : h - 30 * u;
   // La fuente es letra pequeña: en vertical va abajo del todo para no tapar la acción del centro.
   const baseFuente = vertical ? h - 40 * u : base;
+
+  // Plano de detalle (src/plano-detalle.ts): la pieza en primer plano tapa el mapa; encima siguen la viñeta, el grano y los
+  // títulos, pero no la leyenda ni los rótulos del mapa (docs/APRENDIZAJES.md, regla 2: la leyenda solo lo que se ve).
+  const tapa = pintarDetalle(ctx, w, h, p, t, opts.proyectar);
+  if (tapa > 0.5) opts = {...opts, presenciaEn: () => ({porId: new Map(), porColor: new Map()})};
 
   const atlas = p.estilo === 'atlas';
   // Viñeta
@@ -458,7 +465,7 @@ export const pintarOverlay = (ctx: CanvasRenderingContext2D, w: number, h: numbe
     let ancla: [number, number] | null = null;
     if (e.en && opts.proyectar) {
       const f = opts.proyectar(e.en);
-      if (f && f[0] > -0.02 && f[0] < 1.02 && f[1] > -0.02 && f[1] < 1.02) ancla = [f[0] * w, f[1] * h];
+      if (f && Number.isFinite(f[0]) && Number.isFinite(f[1]) && f[0] > -0.02 * w && f[0] < 1.02 * w && f[1] > -0.02 * h && f[1] < 1.02 * h) ancla = f;
     }
     const d = pintarPersonaje(ctx, w, h, u, e, s, salida, ancla, pal.acento);
     if (d) {
@@ -468,7 +475,7 @@ export const pintarOverlay = (ctx: CanvasRenderingContext2D, w: number, h: numbe
   }
 
   // Épocas: rótulo de fecha y leyenda de bandos (src/epocas.ts).
-  pintarEpocas(ctx, w, h, p, t, MARGEN_VERTICAL, {...opts, panel: (n, c) => rotulosBajo(w, c, n, t),
+  pintarEpocas(ctx, w, h, tapa > 0.5 ? {...p, elementos: p.elementos.filter((e) => e.tipo !== 'leyenda')} : p, t, MARGEN_VERTICAL, {...opts, panel: (n, c) => rotulosBajo(w, c, n, t),
     ...(reel ? {leyendaReel: (x: EntradaReel[]) => entradasReel.push(...x)} : {})});
 
   // Títulos
@@ -485,7 +492,7 @@ export const pintarOverlay = (ctx: CanvasRenderingContext2D, w: number, h: numbe
     if (e.oculto || e.tipo !== 'capa') continue;
     const tituloAbajo = Math.max(0, ...p.elementos.filter((x) => x.tipo === 'titulo' && !x.oculto && x.posicion === 'abajo')
       .map((x) => visibilidad(t, x.desde, x.hasta, x.fundido)));
-    const op = visibilidad(t, ...vidaEnPlanos(e, cortesDe(p.camara)), e.fundido) * e.opacidad * (reel ? 1 : 1 - tituloAbajo);
+    const op = visibilidad(t, ...vidaEnPlanos(e, cortesDe(p.camara)), e.fundido) * e.opacidad * (reel ? 1 : 1 - tituloAbajo) * (tapa > 0.5 ? 0 : 1);
     const ley = op > 0 && capaEnPantalla(e.id) ? leyendaDe(e, p) : null;
     if (ley) leyendas.push({ley, op});
   }

@@ -13,12 +13,13 @@ import {CREDITO_CIUDAD} from './ciudad2d';
 import {ALTO_REFERENCIA, anchoReferencia, CAMPO_VERTICAL, desfaseZoom, INCLINACION_MAXIMA, INCLINACION_POR_DEFECTO, ordenar, planosDe, ponerVista, vistaEn} from './camara';
 import {generarPlanoCine, PLANOS_CINE, TIPOS_CINE, type TipoPlanoCine} from '../servidor/planos-cine.mjs';
 import {modeloPara, precargarModelos} from './modelos3d';
+import {partesDePieza} from './plano-detalle';
 import {buscarPiezas, catalogo3d, piezaPorClave, type Pieza3d} from './catalogo3d';
 import {aplicarElementos, borrador, olvidarEstado, precargarGeometrias, precargarImagenes, puntoRotuloPais, registrarImagenes} from './capas';
 import {ATRIBUCION_CIUDAD, prepararCiudad3d} from './ciudad3d';
 import {capturarMiniaturaCiudad, iniciarGaleriaCiudades} from './galeria-ciudades';
 import {admitePlanoCiudad, ATRIBUCION, BANDOS, construirEstilo, escalaPuntos, fijarDetalleRelieve, NOMBRES_ESTILO, paletaDe, PALETAS, PALETAS_ATLAS, TIPOGRAFIAS} from './estilos';
-import {capturarHoja, capturarPNG, datosEnMapa, diagnosticar, focoEnMapa, presenciaEnMapa, proyectarEnMapa, rotulosEnMapa, exportarVideo, planosAmplios} from './exportar';
+import {capturarHoja, capturarPNG, datosEnMapa, diagnosticar, focoEnMapa, presenciaEnMapa, rotulosEnMapa, exportarVideo, planosAmplios} from './exportar';
 import {aplicarOpticaPrevia, cargarFuentes, fijarZonaSegura, pintarDesenfoquePrevia, pintarOverlay} from './overlay';
 import {planExportacion, zonaSeguraDe, ZONAS_SEGURAS} from './formatos';
 import {iniciarChat, verPestaña} from './chat';
@@ -44,7 +45,7 @@ let p: Proyecto = cargarGuardado() ?? proyectoNuevo();
 let t = 0;
 let reproduciendo = false;
 let sel: {tipo: 'kf' | 'el'; id: string} | null = null;
-type Herramienta = 'navegar' | 'pais' | 'territorio' | 'ficha' | 'pieza' | 'columna' | 'ruta' | 'pin' | 'texto' | 'zona' | 'titulo' | 'capas'
+type Herramienta = 'navegar' | 'pais' | 'territorio' | 'ficha' | 'pieza' | 'detalle' | 'columna' | 'ruta' | 'pin' | 'texto' | 'zona' | 'titulo' | 'capas'
   | 'personaje';
 let herramienta: Herramienta = 'navegar';
 let puntosRuta: LonLat[] = [];
@@ -152,6 +153,21 @@ const memoriaOverlay = new Map<string, string>();
 map.on('moveend', () => memoriaOverlay.clear());
 map.addControl(new maplibregl.NavigationControl({visualizePitch: true}), 'top-right');
 map.addControl(new maplibregl.AttributionControl({compact: true}), 'top-left');
+// MapLibre abre la atribución compacta al cargar cada estilo y tapaba el mapa (sobre todo en 9:16): plegada siempre;
+// se despliega con el botón «i». Los créditos completos van además en la línea de fuente del vídeo.
+let atribucionAbiertaPorUsuario = false;
+const plegarAtribucion = () => {
+  const el = document.querySelector<HTMLElement>('#mapa .maplibregl-ctrl-attrib');
+  if (!el || atribucionAbiertaPorUsuario) return;
+  // Regla 14 de APRENDIZAJES: nada toca la página mientras se usa un control de la barra.
+  if (document.activeElement?.closest('.barra')) return;
+  if (!el.classList.contains('maplibregl-compact-show') && !el.hasAttribute('open')) return;
+  el.addEventListener('click', () => { atribucionAbiertaPorUsuario = true; }, {once: true});
+  el.classList.remove('maplibregl-compact-show');
+  el.removeAttribute('open');
+};
+map.on('styledata', plegarAtribucion);
+map.once('idle', plegarAtribucion);
 // La escala va abajo a la derecha, bajo la zona segura: arriba a la izquierda su caja blanca (con el texto «300 km»
 // desvaído) asomaba por detrás del rótulo de fecha, que el vídeo pinta en esa esquina (auditoría 18-10, defecto 1).
 map.addControl(new maplibregl.ScaleControl({unit: 'metric'}), 'bottom-right');
@@ -305,7 +321,12 @@ function pintarPrevia() {
   }
   const ctx = overlay.getContext('2d')!;
   ctx.clearRect(0, 0, overlay.width, overlay.height);
-  pintarOverlay(ctx, overlay.width, overlay.height, p, t, {datosEn: datosEnMapa(map), focoEn: focoEnMapa(map), presenciaEn: presenciaEnMapa(map), coberturasEn: coberturasEnMapa(map), rotulosEn: rotulosEnMapa(map), proyectar: proyectarEnMapa(map), memoria: memoriaOverlay});
+  pintarOverlay(ctx, overlay.width, overlay.height, p, t, {datosEn: datosEnMapa(map), focoEn: focoEnMapa(map), presenciaEn: presenciaEnMapa(map), coberturasEn: coberturasEnMapa(map), rotulosEn: rotulosEnMapa(map), memoria: memoriaOverlay,
+    proyectar: (ll) => {
+      const q = map.project(ll);
+      const k = overlay.width / Math.max(1, map.getContainer().clientWidth);
+      return [q.x * k, q.y * k];
+    }});
 }
 
 const fmt = (s: number) => {
@@ -357,12 +378,12 @@ const ajustarFps = (s: number) => Math.round(s * p.fps) / p.fps;
 const COLOR_TIPO: Record<TipoElemento, string> = {
   pais: '#8A5CF6', ruta: '#E0402B', pin: '#F59E0B', texto: '#10B981', zona: '#3B82F6', titulo: '#EC4899', territorio: '#5C844E', columna: '#7A5C3A',
   recorte: '#64748B', grafico: '#B45309', foco: '#1F2937', trafico: '#0E7490', situacion: '#475569', cifra: '#A16207', apagon: '#111827', capa: '#4F7EA0',
-  epoca: '#8B6B3E', frente: '#B4533A', fecha: '#6B5B45', leyenda: '#5B6B7A', ataque: '#FF8A3D', personaje: '#0F766E',
+  epoca: '#8B6B3E', frente: '#B4533A', fecha: '#6B5B45', leyenda: '#5B6B7A', ataque: '#FF8A3D', detalle: '#0EA5B7', personaje: '#0F766E',
 };
 const NOMBRE_TIPO: Record<TipoElemento, string> = {
   pais: 'País', ruta: 'Ruta', pin: 'Pin', texto: 'Texto', zona: 'Zona', titulo: 'Título', territorio: 'Territorio', columna: 'Columna 3D',
   recorte: 'Recorte', grafico: 'Gráfico', foco: 'Foco', trafico: 'Tráfico', situacion: 'Situación', cifra: 'Cifra', apagon: 'Apagón', capa: 'Capa temática',
-  epoca: 'Época', frente: 'Frente con datos', fecha: 'Rótulo de fecha', leyenda: 'Leyenda de bandos', ataque: 'Ataque 3D',
+  epoca: 'Época', frente: 'Frente con datos', fecha: 'Rótulo de fecha', leyenda: 'Leyenda de bandos', ataque: 'Ataque 3D', detalle: 'Plano de detalle',
   personaje: 'Personaje',
 };
 
@@ -908,6 +929,12 @@ function renderInspector() {
         fila(cNum('Grosor', e.grosor, (n) => (e.grosor = n), {min: 1, max: 30, paso: 0.5}), cNum('Tiempo de trazo (s)', e.trazo, (n) => (e.trazo = Math.max(0, n)), {min: 0, paso: 0.1})),
         cSelect('Forma', e.forma, [['recta', 'Recta (sigue los puntos)'], ['arco', 'Arco (curva de flecha)'], ['geodesica', 'Geodésica (gran círculo)']], (v) => (e.forma = v)),
         fila(cCheck('Discontinua', e.discontinua, (b) => (e.discontinua = b)), cCheck('Flecha', e.flecha, (b) => (e.flecha = b))),
+        cSelect('Estilo', e.estilo ?? 'linea', [['linea', 'Línea'], ['ataque', 'Flecha de ataque (3D)'], ['antigua', 'Flecha de maniobra antigua']], (v) => {
+          e.estilo = v;
+          if (v !== 'linea' && !e.anchoKm) e.anchoKm = v === 'antigua' ? 25 : 60;
+        }),
+        ...(e.estilo === 'ataque' || e.estilo === 'antigua'
+          ? [cNum('Ancho de la flecha (km)', e.anchoKm ?? 60, (n) => (e.anchoKm = Math.max(1, n)), {min: 1, paso: 1})] : []),
         selectorModelo('Unidad que viaja (modelo 3D)', e.movil, (clave) => {
           e.movil = clave;
           const n = piezaPorClave(clave);
@@ -1008,6 +1035,29 @@ function renderInspector() {
             'segundos: desde el chat o el JSON («fases»). Por defecto, todas: unos 64 s.'}),
         ] : []),
         el('p', {className: 'ayuda', textContent: 'Origen, destino, defensa y apogeo se fijan desde el chat o el JSON del proyecto.'}),
+      );
+      break;
+    case 'detalle':
+      ins.append(
+        cSelect('Modo', e.modo, [['heroe', 'Héroe (cielo, nubes y sol)'], ['holograma', 'Holograma de una parte'], ['rayosx', 'Rayos X (interior)'],
+          ['ir', 'Pod de puntería IR']], (v) => (e.modo = v as typeof e.modo)),
+        selectorModelo('Pieza', e.pieza, (clave) => {
+          e.pieza = clave ?? 'f-15';
+          const n = piezaPorClave(e.pieza);
+          if (n?.pintura && !e.pais && n.origen) e.pais = n.origen;
+        }),
+        ...(piezaPorClave(modeloPara(e.pieza) ?? '')?.pintura ? [cPais('País de la pintura (ISO-3)', e.pais, (s) => (e.pais = s))] : []),
+        ...(e.modo !== 'heroe' ? [fila(
+          cSelect('Parte', e.parte ?? '', [['', e.modo === 'holograma' ? 'Motores (por defecto)' : 'Ninguna'],
+            ...partesDePieza(e.pieza).map((x) => [x, x] as [string, string])], (v) => (e.parte = v || undefined)),
+          cTexto('Rótulo 3D', e.rotulo ?? '', (s) => cambiarTexto(e, () => (e.rotulo = s || undefined))))] : []),
+        ...(e.modo === 'ir' ? [cTexto('Arma (HUD)', e.arma ?? '', (s) => (e.arma = s || undefined))] : []),
+        fila(cSelect('Cielo', e.cielo, [['nubes', 'Mar de nubes'], ['atardecer', 'Atardecer'], ['despejado', 'Despejado']], (v) => (e.cielo = v as typeof e.cielo)),
+          cNum('Giro (°)', e.giro, (n) => (e.giro = n), {min: -180, max: 180, paso: 5})),
+        fila(cNum('Bajada (s)', e.entrada, (n) => (e.entrada = Math.max(0, n)), {min: 0, paso: 0.1}),
+          cNum('Vuelta (s)', e.salida, (n) => (e.salida = Math.max(0, n)), {min: 0, paso: 0.1})),
+        el('p', {className: 'ayuda', textContent: 'La cámara baja del mapa a la pieza a través de un velo de nubes y vuelve al terminar. ' +
+          'Las texturas PBR (paneles, rugosidad, suciedad) se ven en este primer plano.'}),
       );
       break;
     case 'recorte':
@@ -1480,6 +1530,7 @@ const HERRAMIENTAS: [Herramienta, string, string, string][] = [
   ['territorio', '◧', 'Frente', 'Haz clic en un país: el color avanzará sobre él como un frente (control territorial).'],
   ['ficha', '⬢', 'Ficha', 'Haz clic para plantar una ficha hexagonal de pie (soldado, avión, barco, retrato…).'],
   ['pieza', '✈', 'Pieza 3D', 'Haz clic para poner un modelo 3D (arsenal por país, civil o monumento) y elígelo en el inspector: búscalo por nombre, país o tipo.'],
+  ['detalle', '◎', 'Detalle', 'Haz clic donde está la pieza: la cámara baja del mapa a ella (héroe con nubes y sol, holograma, rayos X o vista IR) y vuelve.'],
   ['columna', '▮', '3D', 'Haz clic para levantar una columna 3D (cifras, presencia, producción). Inclina la cámara para verla.'],
   ['ruta', '➝', 'Ruta', 'Haz clic para añadir puntos. Doble clic o Intro para terminar. Esc para cancelar.'],
   ['pin', '◉', 'Pin', 'Haz clic donde quieras el pin. Toma el nombre de la ciudad más cercana.'],
@@ -1696,6 +1747,10 @@ map.on('click', async (ev) => {
       renderInspector();
       break;
     }
+    case 'detalle':
+      nuevo({tipo: 'detalle', nombre: 'Plano de detalle', en, pieza: 'f-15', color: BANDOS.aliado, modo: 'heroe', cielo: 'nubes', giro: 24,
+        entrada: 1.4, salida: 1.2, desde: t0, hasta: Math.min(p.duracion, ajustarFps(t0 + 6)), fundido: 0});
+      break;
     case 'pieza':
       nuevo({tipo: 'pin', nombre: 'Pieza 3D', en, texto: '', color: BANDOS.aliado, estilo: 'ficha', etiqueta: 'ninguna', icono: 'avion',
         forma: 'unidad', rumbo: Math.round(((map.getBearing() % 360) + 360) % 360), tamano: 1, desde: t0, hasta: null, fundido: 0.2});

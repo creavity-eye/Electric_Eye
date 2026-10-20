@@ -1,0 +1,2 @@
+# reels-90-mejorar · reels de 90 s de Irán (8) y Ucrania (8,2) a ≥ 9, y Elecciones 9:16 sin norte de África
+Aplica el mismo método que llevó Taiwán de 8 a 10 (guion en scripts/reel-maestro/guiones.mjs: cada plano estrena algo, sin títulos a mitad, máx. 5 piezas por plano). Cualquier fallo nuevo → regla general en el revisor + APRENDIZAJES. Elecciones 9:16: encuadre del gancho sin relleno de norte de África sin romper la galería. Notas del juez ≥ 9 en 16:9 y 9:16.
