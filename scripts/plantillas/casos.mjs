@@ -321,13 +321,16 @@ export const CASOS = [
           paises: [{nombre, ...roma}, ...(anio === -200 ? [{nombre: 'Cartago', color: '#5E7F94', bando: 'Cartago'}] : [])]});
       }
       await llamar('anadir_elementos', {elementos: [
-        {tipo: 'titulo', texto: 'De ciudad a imperio', subtitulo: 'Roma, 500 a. C. – 100 d. C.', desde: 0.2, hasta: 4.8, lectura: 'titulo'},
-        {tipo: 'pin', en: [12.5, 41.9], texto: 'Roma', color: '#A0452E', bando: 'Roma', desde: 0.3, hasta: 10},
-        {tipo: 'texto', texto: 'Guerras samnitas', en: [14.8, 41.3], desde: 5.3, hasta: 10},
-        {tipo: 'texto', texto: 'Zama, 202 a. C.', en: [9.4, 36.2], desde: 10.3, hasta: 15},
-        {tipo: 'texto', texto: 'Cartago cae, 146 a. C.', en: [10.3, 36.85], desde: 15.3, hasta: 20},
-        {tipo: 'texto', texto: 'Augusto, 27 a. C.', en: [12.5, 41.9], desde: 20.3, hasta: 25},
-        {tipo: 'texto', texto: 'Trajano, 98 d. C.', en: [12.5, 41.9], desde: 25.3, hasta: 27.5},
+        {tipo: 'titulo', texto: 'De ciudad a imperio', desde: 0.2, hasta: 4.8, lectura: 'titulo', cruza: true},
+        {tipo: 'pin', en: [12.5, 41.9], texto: 'Roma', color: '#A0452E', bando: 'Roma', desde: 0.6, hasta: 4.6},
+        {tipo: 'texto', texto: 'Guerras samnitas', en: [14.8, 41.3], desde: 5.3, hasta: 9.3},
+        {tipo: 'texto', texto: 'Zama, 202 a. C.', en: [9.4, 36.2], desde: 10.3, hasta: 14.3},
+        // Áreas medidas sobre el polígono de historical-basemaps recortado a la tierra (campo «area», km²): Roma en
+        // 200 a. C. 512 676 km²; Imperio romano en 100 d. C. 4 615 516 km². Fronteras aproximadas: se dan con «≈».
+        {tipo: 'texto', texto: '≈ 510 000 km²', en: [13.5, 43.2], desde: 10.6, hasta: 14.6, cruza: true},
+        {tipo: 'texto', texto: 'Cartago cae, 146 a. C.', en: [10.3, 36.85], desde: 15.3, hasta: 19.3},
+        {tipo: 'texto', texto: 'Augusto, 27 a. C.', en: [12.5, 41.9], desde: 20.3, hasta: 24.3},
+        {tipo: 'texto', texto: 'Trajano: ≈ 4,6 M km²', en: [12.5, 41.9], desde: 25.3, hasta: 29.3},
         {tipo: 'titulo', texto: '¿Por qué cayó?', desde: 27.6, hasta: 30, lectura: 'cta'},
       ]});
     },
