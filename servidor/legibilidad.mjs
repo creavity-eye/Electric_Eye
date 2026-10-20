@@ -154,8 +154,12 @@ export const ajustarLectura = (p, {aceptar = null} = {}) => {
     // Un rótulo del mapa nombra lo que enseña SU plano: antes que estirarlo al plano siguiente (otro encuadre, donde
     // choca o se sale: «Leopard 2» en frente-ucrania 9:16), se adelanta al inicio del suyo.
     const propio = r2(pIn.desde + 0.05);
+    // El cierre y la llamada (lectura «cta») nunca se adelantan a un plano anterior al suyo: el 19-10, «Alcance: 4–70 km»
+    // y «Gana el PPE» salían a mitad del vídeo, encima de otra escena.
+    const esCierre = (e.lectura ?? q.tipo) === 'cta';
     const entradas = [...(e.en ? [propio, desde] : [desde, propio]), ...(sig ? [r2(sig.desde + 0.05)] : []),
-      ...ctx.tramos.filter((x) => x.hasta > desde - 6 && x.desde < hasta + 6).map((x) => r2(x.desde + 0.05))];
+      ...ctx.tramos.filter((x) => x.hasta > desde - 6 && x.desde < hasta + 6).map((x) => r2(x.desde + 0.05))]
+      .filter((d) => !esCierre || d >= pIn.desde - 1e-6);
     // Primero con sus fundidos; si no cabe, con fundidos cortos (0,2 s): un texto largo cuyo mínimo roza el máximo de su
     // tipo no se lee entero con fundidos de 0,6 s sin pasarse del máximo.
     for (const fd of [...new Set([e.fundido, FUNDIDO_LECTURA])]) {

@@ -1,0 +1,365 @@
+{
+ "version": 1,
+ "id": "20261020004947-e89c",
+ "creado": "2026-10-20T00:49:47.187Z",
+ "nombre": "El frente",
+ "ancho": 1080,
+ "alto": 1920,
+ "fps": 30,
+ "duracion": 20,
+ "estilo": "atlas",
+ "opciones": {
+  "relieve": true,
+  "terreno3d": false,
+  "exageracion": 1.4,
+  "globo": false,
+  "etiquetasPaises": true,
+  "soloHistoria": true,
+  "modelos3d": true,
+  "ciudades": true,
+  "rios": false,
+  "provincias": false,
+  "mares": true,
+  "colorearPaises": false,
+  "grano": 0,
+  "vineta": 0.45,
+  "desenfoque": 0.6,
+  "etalonaje": 0,
+  "idioma": "es"
+ },
+ "fuente": "Natural Earth · AWS Terrain Tiles · Frente: DeepStateMap (17-10-2026)",
+ "esquema": 2,
+ "camara": [
+  {
+   "id": "c379e85c",
+   "t": 0,
+   "centro": [
+    44.68595,
+    58.24896
+   ],
+   "zoom": 4.6,
+   "rumbo": 0,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "zoom_in"
+  },
+  {
+   "id": "8f13aef2",
+   "t": 3.49,
+   "centro": [
+    44.68595,
+    58.24896
+   ],
+   "zoom": 5.124,
+   "rumbo": 0,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "3811cbfd",
+   "t": 3.5,
+   "centro": [
+    36.22755,
+    49.98839
+   ],
+   "zoom": 4.8,
+   "rumbo": 25,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_general",
+   "corte": true
+  },
+  {
+   "id": "20091d01",
+   "t": 6.99,
+   "centro": [
+    36.22755,
+    49.98839
+   ],
+   "zoom": 4.958,
+   "rumbo": 25,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "b32bbd3c",
+   "t": 7,
+   "centro": [
+    37.8,
+    48.8999
+   ],
+   "zoom": 6,
+   "rumbo": 0,
+   "inclinacion": 50,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "cenital",
+   "corte": true
+  },
+  {
+   "id": "69e97aa9",
+   "t": 10.49,
+   "centro": [
+    37.8,
+    48.8999
+   ],
+   "zoom": 6.158,
+   "rumbo": 0,
+   "inclinacion": 50,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "2d4b792d",
+   "t": 10.5,
+   "centro": [
+    36.74658,
+    49.6675
+   ],
+   "zoom": 5.8,
+   "rumbo": 25,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_medio",
+   "corte": true
+  },
+  {
+   "id": "29b54775",
+   "t": 13.99,
+   "centro": [
+    37.85016,
+    49.33329
+   ],
+   "zoom": 5.8,
+   "rumbo": 25,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "t": 14,
+   "centro": [
+    37.30011,
+    47.39978
+   ],
+   "zoom": 6.245,
+   "rumbo": 20,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "orbita",
+   "corte": true,
+   "id": "2e88da99"
+  },
+  {
+   "t": 16.99,
+   "centro": [
+    37.30011,
+    47.39978
+   ],
+   "zoom": 6.245,
+   "rumbo": 25.98,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "id": "fe48eabc"
+  },
+  {
+   "id": "f155e97d",
+   "t": 17,
+   "centro": [
+    34.66708,
+    48.59422
+   ],
+   "zoom": 4.3,
+   "rumbo": 47.4,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "zoom_out",
+   "corte": true
+  },
+  {
+   "id": "771d974d",
+   "t": 20,
+   "centro": [
+    34.66708,
+    48.59422
+   ],
+   "zoom": 3.85,
+   "rumbo": 47.4,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false
+  }
+ ],
+ "elementos": [
+  {
+   "id": "fc93cdf4",
+   "tipo": "pais",
+   "nombre": "Ucrania (con Crimea)",
+   "iso": "UKR",
+   "color": "#679759",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "desde": 17,
+   "hasta": 20,
+   "fundido": 0.6,
+   "oculto": false,
+   "dejure": true,
+   "bando": "Ucrania"
+  },
+  {
+   "id": "a8e016bf",
+   "tipo": "frente",
+   "nombre": "Frente (ocupado-serie)",
+   "datos": "ocupado-serie",
+   "avance": 8,
+   "color": "#E29D64",
+   "opacidad": 1,
+   "linea": true,
+   "dentado": true,
+   "pais": "UKR",
+   "bando": "Ocupado por Rusia",
+   "rotuloFecha": true,
+   "desde": 0.3,
+   "hasta": null,
+   "fundido": 0.6,
+   "oculto": false
+  },
+  {
+   "id": "9b8391bd",
+   "tipo": "leyenda",
+   "nombre": "Leyenda",
+   "desde": 0.3,
+   "hasta": null,
+   "fundido": 0.5,
+   "oculto": false
+  },
+  {
+   "id": "cd5b479e",
+   "desde": 0,
+   "hasta": 3.5,
+   "oculto": false,
+   "bando": "Rusia",
+   "tipo": "pais",
+   "nombre": "Rusia",
+   "iso": "RUS",
+   "color": "#E29D64",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6
+  },
+  {
+   "id": "cc2a3bd4",
+   "desde": 0.2,
+   "hasta": 4.6,
+   "oculto": false,
+   "tipo": "titulo",
+   "nombre": "Título",
+   "texto": "El frente",
+   "subtitulo": "Fechas reales de DeepStateMap",
+   "posicion": "arriba",
+   "fundido": 0.4,
+   "lectura": "titulo",
+   "cruza": true
+  },
+  {
+   "id": "95eb0e92",
+   "desde": 3.6,
+   "hasta": 7,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    36.23,
+    49.99
+   ],
+   "texto": "Járkov",
+   "tamano": 26,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "cfa9fe8b",
+   "desde": 7.1,
+   "hasta": 10.5,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    37.8,
+    48.9
+   ],
+   "texto": "Donbás",
+   "tamano": 26,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "b0b752c4",
+   "desde": 10.6,
+   "hasta": 14,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    37.3,
+    49.5
+   ],
+   "texto": "≈ 250 km: Járkov–Donetsk",
+   "tamano": 26,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "bea5b7fb",
+   "desde": 14.05,
+   "hasta": 18.05,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    37.3,
+    47.4
+   ],
+   "texto": "La línea apenas se mueve",
+   "tamano": 26,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "7bea34d7",
+   "desde": 10.55,
+   "hasta": 15.05,
+   "oculto": false,
+   "tipo": "titulo",
+   "nombre": "Título",
+   "texto": "≈ 19 % de Ucrania ocupado",
+   "subtitulo": "Fuente: DeepStateMap",
+   "posicion": "arriba",
+   "fundido": 0.4,
+   "lectura": "cta",
+   "cruza": true
+  }
+ ]
+}

@@ -1,0 +1,127 @@
+{
+ "version": 1,
+ "id": "20261020005143-88ab",
+ "creado": "2026-10-20T00:51:43.826Z",
+ "nombre": "Tokio de noche",
+ "ancho": 1080,
+ "alto": 1920,
+ "fps": 30,
+ "duracion": 8,
+ "estilo": "atlas",
+ "opciones": {
+  "relieve": true,
+  "terreno3d": false,
+  "exageracion": 1.4,
+  "globo": false,
+  "etiquetasPaises": true,
+  "soloHistoria": true,
+  "modelos3d": true,
+  "ciudades": true,
+  "rios": false,
+  "provincias": false,
+  "mares": true,
+  "colorearPaises": false,
+  "grano": 0,
+  "vineta": 0.45,
+  "desenfoque": 0.6,
+  "etalonaje": 0,
+  "idioma": "es",
+  "ciudad": true,
+  "ciudad3d": true,
+  "ciudadNoche": true,
+  "ciudadAspecto": "asia"
+ },
+ "fuente": "Natural Earth · AWS Terrain Tiles · © OpenStreetMap contributors",
+ "esquema": 2,
+ "camara": [
+  {
+   "t": 0,
+   "centro": [
+    139.7454,
+    35.6586
+   ],
+   "zoom": 14.6,
+   "rumbo": -3,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_general",
+   "id": "ba0fefc2"
+  },
+  {
+   "t": 3.84,
+   "centro": [
+    139.7454,
+    35.6586
+   ],
+   "zoom": 14.83,
+   "rumbo": -3,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "id": "3c3a1731"
+  },
+  {
+   "t": 3.85,
+   "centro": [
+    139.7454,
+    35.6586
+   ],
+   "zoom": 15.08,
+   "rumbo": 17,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "zoom_out",
+   "corte": true,
+   "id": "d9aba06b"
+  },
+  {
+   "t": 8,
+   "centro": [
+    139.7454,
+    35.6586
+   ],
+   "zoom": 14.831,
+   "rumbo": 17,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "id": "311c7675"
+  }
+ ],
+ "elementos": [
+  {
+   "id": "ac7ba065",
+   "desde": 0.2,
+   "hasta": 4.9,
+   "oculto": false,
+   "tipo": "titulo",
+   "nombre": "Título",
+   "texto": "Tokio de noche",
+   "subtitulo": "Edificios de OpenStreetMap",
+   "posicion": "arriba",
+   "fundido": 0.4,
+   "cruza": true
+  },
+  {
+   "id": "19c56e5d",
+   "desde": 4.05,
+   "hasta": 8,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    139.7454,
+    35.6586
+   ],
+   "texto": "Torre de Tokio · 333 m",
+   "tamano": 26,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  }
+ ]
+}
