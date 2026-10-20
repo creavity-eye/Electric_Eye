@@ -74,7 +74,7 @@ const R = (nombre: string, u: [number, number], v: [number, number] = [0, 1], w:
 
 const PARTES: Record<Familia, Record<string, Region>> = {
   aire: {
-    motores: R('MOTORES', [0, 0.3], [0, 0.72], [0, 0.32]), morro: R('MORRO', [0.84, 1]), radar: R('RADAR', [0.86, 1]),
+    motores: R('MOTORES', [0, 0.26], [0, 0.48], [0, 0.32]), morro: R('MORRO', [0.84, 1]), radar: R('RADAR', [0.86, 1]),
     cabina: R('CABINA', [0.6, 0.86], [0.45, 1], [0, 0.22]), alas: R('ALAS', [0.15, 0.68], [0, 0.75], [0.3, 1]),
     cola: R('DERIVAS', [0, 0.32], [0.5, 1], [0, 0.6]), canon: R('CAÑÓN', [0.55, 0.82], [0.25, 0.7], [0, 0.3]),
     tanques: R('DEPÓSITOS', [0.3, 0.66], [0, 0.7], [0, 0.3]), tomas: R('TOMAS DE AIRE', [0.45, 0.68], [0, 0.6], [0.05, 0.35]),
@@ -126,6 +126,8 @@ type Marco = {
   vertical: boolean;
   /** Altura (z o y) del eje del fuselaje y su radio, medidos en el morro. */
   eje: number; radio: number; semiAncho: number;
+  /** Techo del casco (fracción del alto) sin antenas ni mástiles finos: percentil 96 de las alturas. */
+  techo: number;
 };
 
 const vertices = (raiz: THREE.Object3D, cb: (p: THREE.Vector3) => void) => {
@@ -162,7 +164,11 @@ const medirMarco = (raiz: THREE.Object3D): Marco => {
     a = vertical ? caja.min.y : caja.min.z;
     b = vertical ? caja.max.y : caja.max.z;
   }
-  return {caja, tam, largo, vertical, eje: (a + b) / 2, radio: Math.max((b - a) / 2, ancho * 0.8, largo * 0.012),
+  const alturas: number[] = [];
+  vertices(raiz, (p) => alturas.push(((vertical ? p.y : p.z) - (vertical ? caja.min.y : caja.min.z)) / (vertical ? tam.y : tam.z)));
+  alturas.sort((x, y) => x - y);
+  const techo = alturas.length ? Math.max(0.3, alturas[Math.floor(alturas.length * 0.96)]) : 1;
+  return {caja, tam, largo, vertical, techo, eje: (a + b) / 2, radio: Math.max((b - a) / 2, ancho * 0.8, largo * 0.012),
     semiAncho: Math.max(Math.abs(caja.min.x), Math.abs(caja.max.x))};
 };
 
@@ -170,8 +176,8 @@ const medirMarco = (raiz: THREE.Object3D): Marco => {
 const punto = (m: Marco, u: number, v: number, x: number) => {
   const {caja, tam} = m;
   return m.vertical
-    ? new THREE.Vector3(x * m.semiAncho, caja.min.y + v * tam.y, caja.min.z + u * tam.z)
-    : new THREE.Vector3(x * m.semiAncho, caja.min.y + u * tam.y, caja.min.z + v * tam.z);
+    ? new THREE.Vector3(x * m.semiAncho, caja.min.y + v * m.techo * tam.y, caja.min.z + u * tam.z)
+    : new THREE.Vector3(x * m.semiAncho, caja.min.y + u * tam.y, caja.min.z + v * m.techo * tam.z);
 };
 /** Punto sobre el eje del fuselaje a la fracción u del largo, desplazado dx/dz (en radios). */
 const enEje = (m: Marco, u: number, dx = 0, dz = 0) => {
@@ -287,6 +293,13 @@ float lineas(vec3 p, vec3 n){
   return mat;
 };
 
+/** Fondo de estudio de los rayos X: azul pizarra casi negro, más claro hacia el horizonte. */
+const fondoEstudio = () => new THREE.ShaderMaterial({
+  side: THREE.BackSide, depthWrite: false,
+  vertexShader: 'varying vec3 vDir; void main(){ vDir = normalize(position); gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); gl_Position.z = gl_Position.w; }',
+  fragmentShader: 'varying vec3 vDir; void main(){ float h = vDir.y; vec3 c = mix(vec3(0.075,0.11,0.15), vec3(0.02,0.03,0.045), smoothstep(-0.1, 0.6, h)); c = mix(c, vec3(0.03,0.045,0.06), smoothstep(0.0,-0.3,h)); gl_FragColor = vec4(c, 1.0); }',
+});
+
 /** Cielo: degradado de horizonte a cénit, disco del sol con halo ancho y bruma baja (sombreador de cúpula). */
 const cielo = (sol: THREE.Vector3, tono: 'nubes' | 'atardecer' | 'despejado') => new THREE.ShaderMaterial({
   side: THREE.BackSide, depthWrite: false,
@@ -348,8 +361,8 @@ const marDeNubes = (sol: THREE.Vector3, cobertura: number, alto: number, transpa
 });
 
 /** Suelo: campo de hierba y tierra con manchas (fbm) y bruma; o mar con olas y reflejo del sol. */
-const suelo = (sol: THREE.Vector3, agua: boolean, escala: number) => new THREE.ShaderMaterial({
-  uniforms: {uSol: {value: sol}, uT: {value: 0}, uEsc: {value: escala}, uBruma: {value: new THREE.Color('#C8D8E8')}},
+const suelo = (sol: THREE.Vector3, agua: boolean, escala: number, termico = false) => new THREE.ShaderMaterial({
+  uniforms: {uSol: {value: sol}, uT: {value: 0}, uEsc: {value: escala}, uBruma: {value: new THREE.Color(termico ? '#2A2A2A' : '#C8D8E8')}},
   vertexShader: 'varying vec3 vW; void main(){ vec4 w = modelMatrix*vec4(position,1.0); vW = w.xyz; gl_Position = projectionMatrix*viewMatrix*w; }',
   fragmentShader: /* glsl */ `
     uniform vec3 uSol, uBruma; uniform float uT, uEsc; varying vec3 vW;
@@ -371,6 +384,7 @@ const suelo = (sol: THREE.Vector3, agua: boolean, escala: number) => new THREE.S
       vec3 hierba = mix(vec3(0.26, 0.33, 0.15), vec3(0.42, 0.46, 0.22), a);
       vec3 tierra = vec3(0.45, 0.39, 0.30);
       c = mix(hierba, tierra, smoothstep(0.55, 0.75, b)) * (0.85 + 0.3*cc);`}
+      ${termico ? 'c = vec3(dot(c, vec3(0.3,0.59,0.11))) * 0.55;' : ''}
       float dist = length(vW.xz - cameraPosition.xz);
       c = mix(c, uBruma, clamp(1.0 - exp(-dist / (uEsc * 60.0)), 0.0, 0.95));
       gl_FragColor = vec4(c, 1.0);
@@ -417,9 +431,11 @@ const metal = (c: string, r = 0.42, m = 0.85, e?: string, ei = 0) => {
 };
 
 /** Cilindro a lo largo del eje de la pieza (y o z) entre u0 y u1, centrado en el punto del eje desplazado dx/dz radios. */
-const tuboEje = (m: Marco, g: THREE.Group, mat: THREE.Material, r0: number, r1: number, u0: number, u1: number, dx = 0, dz = 0, lados = 24, abierto = false) => {
+const tuboEje = (m: Marco, g: THREE.Group, mat: THREE.Material, r0: number, r1: number, u0: number, u1: number, dx = 0, dz = 0, lados = 24, abierto = false,
+  corte = false) => {
   const l = (u1 - u0) * m.largo;
-  const c = new THREE.Mesh(new THREE.CylinderGeometry(r1, r0, l, lados, 1, abierto), mat);
+  // Con corte, media carcasa (la del lado contrario a la cámara de los rayos X, que mira desde −x): se ven los álabes.
+  const c = new THREE.Mesh(corte ? new THREE.CylinderGeometry(r1, r0, l, lados, 1, true, 0, Math.PI) : new THREE.CylinderGeometry(r1, r0, l, lados, 1, abierto), mat);
   c.position.copy(enEje(m, (u0 + u1) / 2, dx, dz));
   if (m.vertical) c.rotation.x = Math.PI / 2;
   g.add(c);
@@ -460,6 +476,9 @@ const interior = (clave: string, nombre: string, m: Marco) => {
   const deposito = metal('#C89B3C', 0.5, 0.4, '#3A2A08', 0.3);
   const cable = metal('#D9B44A', 0.5, 0.6);
   const azul = metal('#2F6FA8', 0.35, 0.6);
+  const carcasa = metal('#5A626C', 0.45, 0.85);
+  carcasa.side = THREE.DoubleSide;
+  caliente.side = THREE.DoubleSide;
   const r = m.radio;
   const id = `${clave} ${nombre}`.toLowerCase();
   if (f === 'aire') {
@@ -467,14 +486,15 @@ const interior = (clave: string, nombre: string, m: Marco) => {
     const xs = dos ? [-0.55, 0.55] : [0];
     const rm = r * (dos ? 0.42 : 0.62);
     for (const x of xs) {
-      tuboEje(m, g, oscuro, rm, rm, 0.02, 0.42, x, -0.1, 28);
-      tuboEje(m, g, caliente, rm * 0.92, rm * 0.86, 0.02, 0.12, x, -0.1, 24); // postquemador
+      tuboEje(m, g, carcasa, rm, rm, 0.02, 0.42, x, -0.1, 28, true, true);
+      tuboEje(m, g, caliente, rm * 0.92, rm * 0.86, 0.02, 0.12, x, -0.1, 24, true, true); // postquemador
+      tuboEje(m, g, oscuro, rm * 0.2, rm * 0.2, 0.12, 0.42, x, -0.1, 12); // eje
       for (let i = 0; i < 9; i++) discoAlabes(m, g, i < 4 ? acero : cobre, rm * 0.95, 0.24 + i * 0.022, x, -0.1, 18 + i);
       tuboEje(m, g, acero, rm * 0.75, rm * 0.95, 0.42, 0.6, x * 1.25, -0.12, 20, true); // conducto de admisión
-      for (let k = 0; k < 4; k++) tuboEje(m, g, cable, r * 0.04, r * 0.04, 0.14, 0.62, x + (k - 1.5) * 0.12, 0.62, 6);
+      for (let k = 0; k < 3; k++) tuboEje(m, g, cable, r * 0.018, r * 0.018, 0.16, 0.7, x * 0.6 + (k - 1) * 0.08, 0.35, 6);
     }
     // Depósitos de combustible y cañón rotativo de seis tubos a un costado.
-    tuboEje(m, g, deposito, r * 0.55, r * 0.55, 0.45, 0.62, 0, 0.35, 20);
+    tuboEje(m, g, deposito, r * 0.5, r * 0.5, 0.44, 0.6, 0, 0.15, 20);
     for (let i = 0; i < 6; i++) {
       const a = (i / 6) * Math.PI * 2;
       tuboEje(m, g, oscuro, r * 0.035, r * 0.035, 0.6, 0.78, 0.7 + Math.cos(a) * 0.1, 0.25 + Math.sin(a) * 0.1, 8);
@@ -483,8 +503,8 @@ const interior = (clave: string, nombre: string, m: Marco) => {
     const asiento = new THREE.Mesh(new THREE.BoxGeometry(r * 0.5, r * 0.45, r * 0.9), azul);
     asiento.position.copy(enEje(m, 0.76, 0, 0.45));
     g.add(asiento);
-    const plato = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.75, r * 0.75, r * 0.06, 32), metal('#D8DDE2', 0.3, 0.6, '#3BD7FF', 0.25));
-    plato.position.copy(enEje(m, 0.93));
+    const plato = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.5, r * 0.5, r * 0.05, 32), metal('#D8DDE2', 0.3, 0.6, '#3BD7FF', 0.25));
+    plato.position.copy(enEje(m, 0.88));
     if (m.vertical) plato.rotation.x = Math.PI / 2;
     g.add(plato);
   } else if (f === 'misil') {
@@ -521,34 +541,29 @@ const interior = (clave: string, nombre: string, m: Marco) => {
     // Carro (o buque): motor y transmisión atrás, munición en la cesta, recámara del cañón y asientos.
     const {caja, tam} = m;
     const bloque = (u: number, v: number, x: number, a: number, b: number, c: number, mat: THREE.Material) => {
-      const k = new THREE.Mesh(new THREE.BoxGeometry(tam.x * a, tam.y * b, tam.z * c), mat);
+      const k = new THREE.Mesh(new THREE.BoxGeometry(tam.x * a, tam.y * b, tam.z * m.techo * c), mat);
       k.position.copy(punto(m, u, v, x));
       g.add(k);
       return k;
     };
     void caja;
-    bloque(0.15, 0.4, 0, 0.42, 0.18, 0.28, oscuro);
+    bloque(0.14, 0.38, 0, 0.36, 0.16, 0.22, oscuro);
     for (let i = 0; i < 6; i++) {
       const cil = new THREE.Mesh(new THREE.CylinderGeometry(tam.z * 0.04, tam.z * 0.04, tam.z * 0.18, 12), acero);
-      cil.position.copy(punto(m, 0.1 + (i % 3) * 0.05, 0.6, i < 3 ? -0.12 : 0.12));
+      cil.position.copy(punto(m, 0.08 + (i % 3) * 0.05, 0.5, i < 3 ? -0.12 : 0.12));
       g.add(cil);
     }
     bloque(0.06, 0.32, 0, 0.5, 0.06, 0.2, caliente);
-    const latones = new THREE.CylinderGeometry(tam.z * 0.035, tam.z * 0.035, tam.z * 0.3, 10);
+    const latones = new THREE.CylinderGeometry(tam.z * 0.025, tam.z * 0.025, tam.z * 0.2, 10);
     for (let i = 0; i < 16; i++) {
       const b = new THREE.Mesh(latones, cobre);
-      b.position.copy(punto(m, 0.36 + (i % 8) * 0.025, 0.4, i < 8 ? -0.3 : 0.3));
+      b.position.copy(punto(m, 0.32 + (i % 8) * 0.022, 0.42, i < 8 ? -0.22 : 0.22));
       g.add(b);
     }
-    bloque(0.55, 0.7, 0, 0.14, 0.2, 0.12, acero); // recámara
-    bloque(0.62, 0.45, -0.35, 0.12, 0.08, 0.16, azul);
-    bloque(0.62, 0.45, 0.35, 0.12, 0.08, 0.16, azul);
-    for (let k = 0; k < 3; k++) {
-      const c = new THREE.Mesh(new THREE.CylinderGeometry(tam.z * 0.012, tam.z * 0.012, tam.y * 0.6, 6), cable);
-      c.position.copy(punto(m, 0.45, 0.5 + k * 0.05, -0.5 + k * 0.05));
-      if (!m.vertical) c.rotation.set(0, 0, 0);
-      g.add(c);
-    }
+    bloque(0.5, 0.62, 0, 0.1, 0.16, 0.08, acero); // recámara del cañón
+    bloque(0.42, 0.5, -0.35, 0.1, 0.07, 0.12, azul); // asientos
+    bloque(0.42, 0.5, 0.35, 0.1, 0.07, 0.12, azul);
+    void cable;
   }
   return g;
 };
@@ -706,6 +721,13 @@ const construir = (e: ElemDetalle): Escena | null => {
       if (!st.isMeshStandardMaterial || st.transparent) return x;
       const n = st.clone();
       const clase = familia === 'tierra' && /edificio|base|bunker|hormig/.test(clave) ? 'hormigon' : n.metalness > 0.5 ? 'metal' : 'pintura';
+      // Térmico: la pintura no se ve; el casco frío sale gris medio y uniforme.
+      if (e.modo === 'ir') {
+        n.color.set('#5E5E5E');
+        n.map = null;
+        n.metalness = 0;
+        n.roughness = 1;
+      }
       return acabadoPBR(n, densidad, clase);
     };
     mm.material = Array.isArray(mm.material) ? mm.material.map(mejorar) : mejorar(mm.material);
@@ -718,13 +740,27 @@ const construir = (e: ElemDetalle): Escena | null => {
   const cieloLuz = new THREE.HemisphereLight('#BFD8FF', aereo ? '#F4F6FA' : '#7A7A60', aereo ? 1.1 : 0.8);
   const contra = new THREE.DirectionalLight('#DDE8FF', 0.9);
   contra.position.set(-sol.x * 10, 4, -sol.z * 10);
+  // Térmico: la pieza fría sale en gris medio; lo caliente (motores, holograma blanco) destaca.
+  if (e.modo === 'ir') {
+    luz.intensity = 1.1;
+    cieloLuz.intensity = 0.5;
+    contra.intensity = 0.25;
+  }
   escena.add(luz, luz.target, cieloLuz, contra);
-  const domo = new THREE.Mesh(new THREE.SphereGeometry(4000, 48, 24), cielo(sol, e.cielo));
+  // Rayos X: estudio oscuro con rejilla en el suelo (f_0313, f_0373): el fuselaje fantasma se lee sobre fondo oscuro.
+  const estudio = e.modo === 'rayosx';
+  const domo = new THREE.Mesh(new THREE.SphereGeometry(4000, 48, 24), estudio ? fondoEstudio() : cielo(sol, e.cielo));
   domo.renderOrder = -10;
   escena.add(domo);
   const nubes: THREE.ShaderMaterial[] = [];
   let sueloMat: THREE.ShaderMaterial | null = null;
-  if (aereo && e.modo !== 'ir') {
+  if (estudio) {
+    const rej = new THREE.GridHelper(40, 80, '#2A6F8A', '#17384A');
+    rej.position.y = -(marco.vertical ? 0.5 : Math.max(0.12, (marco.tam.z * escala) / 2 + 0.04));
+    (rej.material as THREE.Material).transparent = true;
+    (rej.material as THREE.Material).opacity = 0.55;
+    escena.add(rej);
+  } else if (aereo && e.modo !== 'ir') {
     const cob = e.cielo === 'despejado' ? 0.6 : 0.36;
     const base = new THREE.Mesh(new THREE.PlaneGeometry(9000, 9000), marDeNubes(sol, cob, 12, false));
     base.rotation.x = -Math.PI / 2;
@@ -748,7 +784,7 @@ const construir = (e: ElemDetalle): Escena | null => {
       escena.add(sp);
     }
   } else {
-    sueloMat = suelo(sol, familia === 'mar', e.modo === 'ir' ? 0.6 : 1.2);
+    sueloMat = suelo(sol, familia === 'mar', e.modo === 'ir' ? 0.6 : 1.2, e.modo === 'ir');
     const s = new THREE.Mesh(new THREE.PlaneGeometry(9000, 9000), sueloMat);
     s.rotation.x = -Math.PI / 2;
     s.position.y = aereo ? -2 : -marco.tam.z * escala * 0.5 * (marco.vertical ? 0 : 1) - (marco.vertical ? 0.5 : 0) + (familia === 'mar' ? marco.tam.z * escala * 0.18 : 0);
@@ -828,7 +864,7 @@ const construir = (e: ElemDetalle): Escena | null => {
       const texto = (e.rotulo || region.nombre).toUpperCase();
       rotulo = crearRotulo(texto, COLOR_HOLO);
       escena.add(rotulo);
-      contenedor.updateMatrixWorld(true);
+      escena.updateMatrixWorld(true);
       anclaRotulo = centro.clone().applyMatrix4(contenedor.matrixWorld);
       guia = new THREE.Line(new THREE.BufferGeometry().setFromPoints([anclaRotulo, anclaRotulo]),
         new THREE.LineBasicMaterial({color: COLOR_HOLO, transparent: true, depthTest: false, toneMapped: false}));
@@ -1032,8 +1068,9 @@ const hudIR = (ctx: CanvasRenderingContext2D, w: number, h: number, e: ElemDetal
   if (e.arma) ctx.fillText(e.arma.toUpperCase(), m, h - m);
   ctx.textAlign = 'right';
   ctx.font = `600 ${Math.round(20 * u)}px "JetBrains Mono", "Consolas", monospace`;
-  ctx.fillText('STD  SNOR', w - m, h - m - 30 * u);
-  ctx.fillText('ARGP  RDL  ALNG', w - m, h - m);
+  // Encima de la línea de fuente (abajo a la derecha del cuadro).
+  ctx.fillText('STD  SNOR', w - m, h - m - 90 * u);
+  ctx.fillText('ARGP  RDL  ALNG', w - m, h - m - 60 * u);
   // Escalas de elevación a los lados.
   const cx = w / 2, cy = h / 2;
   ctx.textAlign = 'left';
@@ -1114,12 +1151,15 @@ export const pintarDetalle = (ctx: CanvasRenderingContext2D, w: number, h: numbe
   // Rótulo 3D: a un lado y por encima de la parte, del tamaño de un rótulo legible (≈ 6 % del alto).
   if (s.rotulo && s.anclaRotulo && s.guia) {
     const ancla = s.anclaRotulo;
-    const dirCam = s.camara.position.clone().sub(ancla).normalize();
-    const derecha = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), dirCam).normalize();
-    const lado = ancla.clone().project(s.camara).x > 0 ? -1 : 1;
-    const dist = s.camara.position.distanceTo(ancla);
+    // En pantalla: por encima de la parte y hacia el centro del cuadro, sin salirse de la zona segura; a la misma
+    // profundidad que la parte (se lee pegado a ella, con su línea guía corta).
+    s.camara.updateMatrixWorld();
+    const ndc = ancla.clone().project(s.camara);
+    const nx = Math.max(-0.72, Math.min(0.72, ndc.x + (ndc.x > 0 ? -0.2 : 0.2)));
+    const ny = Math.max(-0.6, Math.min(0.72, ndc.y + 0.3));
+    const pos = new THREE.Vector3(nx, ny, ndc.z).unproject(s.camara);
+    const dist = s.camara.position.distanceTo(pos);
     const altoMundo = 2 * dist * Math.tan((s.camara.fov * Math.PI) / 360);
-    const pos = ancla.clone().add(new THREE.Vector3(0, altoMundo * 0.2, 0)).add(derecha.multiplyScalar(lado * altoMundo * 0.16 * -1));
     s.rotulo.position.copy(pos);
     const alto = altoMundo * 0.065;
     s.rotulo.scale.set(alto * (s.rotulo.userData.aspecto as number), alto, 1);
@@ -1138,7 +1178,7 @@ export const pintarDetalle = (ctx: CanvasRenderingContext2D, w: number, h: numbe
   ctx.save();
   if (op > 0) {
     ctx.globalAlpha = op;
-    if (e.modo === 'ir') ctx.filter = 'grayscale(1) contrast(1.55) brightness(1.08)';
+    if (e.modo === 'ir') ctx.filter = 'grayscale(1) contrast(1.35) brightness(0.92)';
     ctx.drawImage(lienzo!, 0, 0, w, h);
     ctx.filter = 'none';
     ctx.globalAlpha = 1;
