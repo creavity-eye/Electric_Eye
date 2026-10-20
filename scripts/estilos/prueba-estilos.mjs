@@ -57,7 +57,8 @@ const foto = (p, alto = 540) => render.evaluate(([p, a]) => window.eeFoto(p, (a 
 
 const LUGAR = {centro: [-73.5, 6.5], zoom: 5.2};
 const proyectoPrueba = (ancho, alto) => ({version: 1, nombre: 'Prueba de estilos', ancho, alto, fps: 30, duracion: 4, estilo: 'atlas',
-  fuente: 'Prueba de estilo', opciones: {}, preset: null, marca: null,
+  fuente: 'Prueba de estilo', opciones: {relieve: true, globo: false, etiquetasPaises: true, ciudades: true, mares: true, idioma: 'es',
+    grano: 0, vineta: 0.45, desenfoque: 0.3, etalonaje: 0}, preset: null, marca: null,
   camara: [{id: 'k0', t: 0, centro: LUGAR.centro, zoom: alto > ancho ? LUGAR.zoom - 0.6 : LUGAR.zoom, rumbo: 0, inclinacion: 0, curva: 'lineal', vuelo: false}],
   elementos: [
     {id: 'p', desde: 0, hasta: null, tipo: 'pais', nombre: 'VEN', iso: 'VEN', color: '#C0392B', opacidad: 0.35, borde: true, pulso: false, fundido: 0},
