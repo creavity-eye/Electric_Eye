@@ -61,4 +61,4 @@ Plan de la jornada (por tandas, según los límites de uso): docs/noche/plan-jor
   automática tras agotarse los créditos. Ver la skill.
 
 ## Despertador activo
-trig_017vtgtCbg3XVXwEiqe9XoJJ (cada hora a los :42 UTC). Creado 20-10 02:42 UTC.
+trig_017vtgtCbg3XVXwEiqe9XoJJ (cada hora a los :42 UTC). Creado 20-10 02:42 UTC. Tope: 60 % del uso semanal (usuario, 19-10).
