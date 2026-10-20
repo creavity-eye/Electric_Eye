@@ -2183,10 +2183,10 @@ function descargar(blob: Blob, nombre: string) {
   const a = el('a', {href: URL.createObjectURL(blob), download: nombre});
   document.body.append(a);
   a.click();
-  setTimeout(() => {
-    URL.revokeObjectURL(a.href);
-    a.remove();
-  }, 2000);
+  // El blob se libera tarde: con el equipo cargado la descarga arranca después de 2 s y, con la URL ya revocada,
+  // «Guardar» y «Capturar PNG» no descargaban nada sin avisar (20-10). Un minuto sobra y la memoria vuelve igual.
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60_000);
 }
 
 // ── Exportación ───────────────────────────────────────────────────────────────────
