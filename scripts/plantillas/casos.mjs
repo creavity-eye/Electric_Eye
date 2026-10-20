@@ -97,7 +97,7 @@ export const CASOS = [
       await llamar('anadir_elementos', {elementos: [
         {tipo: 'pais', pais: 'Rusia', color: 'adversario', bando: 'Rusia', desde: 0},
         {tipo: 'titulo', texto: 'El frente', subtitulo: 'Fechas reales de DeepStateMap', desde: 0.2, hasta: 3.5, lectura: 'titulo'},
-        {tipo: 'texto', en: [31, 50.6], texto: 'Kiev', desde: 3.6, hasta: 7},
+        {tipo: 'texto', en: [36.23, 49.99], texto: 'Járkov', desde: 3.6, hasta: 7},
         {tipo: 'texto', en: [37.8, 48.9], texto: 'Donbás', desde: 7.1, hasta: 10.5},
         {tipo: 'texto', en: [37.3, 49.5], texto: `${km.texto}: Járkov–Donetsk`, desde: 10.6, hasta: 14},
         {tipo: 'texto', en: [37.3, 47.4], texto: 'La línea apenas se mueve', desde: 14.1, hasta: 17},
@@ -113,7 +113,9 @@ export const CASOS = [
       await llamar('nuevo_proyecto', {nombre: 'Tokio de noche', duracion: 8});
       const {j} = await llamar('ciudad', {nombre: 'Tokio en 3D de noche', duracion: 8});
       await llamar('anadir_elementos', {elementos: [
-        {tipo: 'titulo', texto: 'Tokio de noche', subtitulo: j.poblacion ?? 'Edificios de OpenStreetMap', desde: 0.2, hasta: 8}]});
+        {tipo: 'titulo', texto: 'Tokio de noche', subtitulo: 'Edificios de OpenStreetMap', desde: 0.2, hasta: 3.9},
+        // Altura oficial de la Torre de Tokio: 333 m (Tokyo Tower).
+        {tipo: 'texto', en: [139.7454, 35.6586], texto: 'Torre de Tokio · 333 m', desde: 4.05, hasta: 8}]});
       await pagina.waitForTimeout(15000);
     },
   },
@@ -149,20 +151,21 @@ export const CASOS = [
         {tipo: 'establecer', desde: 61.5, duracion: 4.5, centro: pos.amerizaje, zoom: 8.2, rumbo: 16, inclinacion: 50},
       ]});
       await llamar('anadir_elementos', {elementos: [
-        {tipo: 'titulo', texto: 'Starship', subtitulo: '≈ 121 m y 33 motores Raptor (SpaceX)', desde: 0.2, hasta: 5, lectura: 'titulo'},
-        {tipo: 'texto', en: [-97.157, 25.93], texto: 'Despegue', desde: 5.1, hasta: 9.4},
+        {tipo: 'titulo', texto: 'Starship', subtitulo: '≈ 121 m y 33 motores Raptor (SpaceX)', desde: 0.2, hasta: 5, lectura: 'titulo', cruza: true},
+        {tipo: 'texto', en: [-97.157, 25.93], texto: 'Despegue', desde: 5.1, hasta: 9.0},
         {tipo: 'texto', en: [pos.maxq[0], pos.maxq[1] - 0.12], texto: 'Max-Q', desde: 9.6, hasta: 13.4},
-        {tipo: 'texto', en: [pos.maxq[0], pos.maxq[1] + 0.12], texto: 'Separación en caliente', desde: 13.6, hasta: 17.4},
-        {tipo: 'texto', en: [pos.regreso[0], pos.regreso[1] - 0.2], texto: 'Super Heavy regresa', desde: 17.6, hasta: 21.9},
-        {tipo: 'texto', en: [pos.regreso[0], pos.regreso[1] + 0.2], texto: 'Encendido de regreso', desde: 22.1, hasta: 26.4},
-        {tipo: 'texto', en: [pos.regreso[0] + 0.3, pos.regreso[1]], texto: 'Rumbo a Starbase', desde: 26.6, hasta: 30.9},
-        {tipo: 'texto', en: [-97.157, 25.9], texto: 'Captura en la torre', desde: 31.1, hasta: 36},
-        {tipo: 'texto', en: [pos.orbita[0], pos.orbita[1] - 0.5], texto: 'Rumbo al Índico', desde: 36.6, hasta: 41.4},
-        {tipo: 'texto', en: [pos.orbita[0], pos.orbita[1] + 0.5], texto: 'Fin de motores (SECO)', desde: 41.6, hasta: 46.9},
-        {tipo: 'texto', en: [pos.reingreso[0], pos.reingreso[1] - 0.5], texto: 'Reingreso: ≈ 7 km/s', desde: 47.1, hasta: 51.9},
-        {tipo: 'texto', en: [pos.reingreso2[0], pos.reingreso2[1] + 0.5], texto: 'Escudo térmico', desde: 52.1, hasta: 56.9},
+        {tipo: 'texto', en: [pos.maxq[0], pos.maxq[1] + 0.12], texto: 'Separación a ≈ 67 km', desde: 13.6, hasta: 17.4},
+        {tipo: 'texto', en: [pos.regreso[0], pos.regreso[1] - 0.2], texto: 'Super Heavy regresa', desde: 17.6, hasta: 21.5},
+        {tipo: 'texto', en: [pos.regreso[0], pos.regreso[1] + 0.2], texto: 'Encendido de regreso', desde: 22.1, hasta: 26.0},
+        {tipo: 'texto', en: [pos.regreso[0] + 0.3, pos.regreso[1]], texto: 'Rumbo a Starbase', desde: 26.6, hasta: 30.5},
+        {tipo: 'texto', en: [-97.157, 25.9], texto: 'Captura en la torre', desde: 31.1, hasta: 35.0},
+        {tipo: 'texto', en: [pos.orbita[0], pos.orbita[1] - 0.5], texto: 'Rumbo al Índico', desde: 36.6, hasta: 40.5},
+        {tipo: 'texto', en: [pos.orbita[0], pos.orbita[1] + 0.5], texto: 'Fin de motores (SECO)', desde: 41.6, hasta: 45.5},
+        {tipo: 'texto', en: [pos.reingreso[0], pos.reingreso[1] - 0.5], texto: 'Reingreso: ≈ 7 km/s', desde: 47.1, hasta: 51.1, cruza: true},
+        {tipo: 'texto', en: [pos.reingreso2[0], pos.reingreso2[1] + 0.5], texto: 'Escudo térmico', desde: 52.1, hasta: 56.0},
+        {tipo: 'zona', en: pos.amerizaje, estilo: 'objetivo', radioKm: 15, color: '#E08A2E', nombre: 'Zona de amerizaje', desde: 57.05, hasta: 60.9},
         {tipo: 'titulo', texto: 'Amerizaje en el Índico', subtitulo: '≈ 65 min tras el despegue', desde: 57.2, hasta: 61.4, lectura: 'subtitulo'},
-        {tipo: 'texto', en: [pos.amerizaje[0], pos.amerizaje[1] - 0.15], texto: 'Salpicadura', desde: 61.6, hasta: 66},
+        {tipo: 'texto', en: [pos.amerizaje[0], pos.amerizaje[1] - 0.15], texto: 'Salpicadura', desde: 61.6, hasta: 65.5},
       ]});
     },
   },
