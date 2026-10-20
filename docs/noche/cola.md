@@ -55,6 +55,7 @@ Orden = prioridad. `qa-catalogo` siempre la última.
 | `epocas` | Mapas de épocas pasadas: fuentes de fronteras (desde qué año, licencias), selector «Época», plantilla «Imperio que crece» | 🔄 | | |
 | `personajes` | Líderes de los siglos XX y XXI: Wikidata + retratos con licencia libre, herramienta «Personaje», plantilla «Perfil de líder» | 🔄 | | |
 | `ejercitos-antiguos` | Piezas 3D de época: Antigüedad, Edad Media, Edad Moderna | 🔄 | | |
+| `texturas-pro` | Texturizado profesional de todas las piezas: 1) militar, 2) cohetes, 3) infraestructura civil | ⏳ | | entra en la siguiente plaza libre |
 | `modo-videojuego` | Aspecto de videojuego en el motor (luz, sombras, texturas, multitudes, animación, cámara) | ⏳ | | tras ejercitos-antiguos |
 | `batallas` | Plantilla «Batalla histórica» sobre épocas + personajes + ejércitos | ⏳ | | tras las tres anteriores |
 
