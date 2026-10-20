@@ -31,9 +31,29 @@ export function iniciarBarraMas(): void {
     sitios.set(el, marca);
   }
   const cabe = () => barra.scrollWidth <= barra.clientWidth + 1;
+  // Un control en uso (desplegable abierto, campo con el cursor) no se toca: mover su nodo en el DOM cierra el
+  // desplegable nativo y le quita el foco. Era el fallo de «Formato» y «Zona segura», que no se dejaban usar (20-10):
+  // la red de seguridad de abajo replegaba la barra cada 1,5 s y los cerraba al instante. Se reintenta después.
+  let tocado = 0;
+  const marcarUso = (e: Event) => { if ((e.target as HTMLElement).closest?.('select, input, textarea')) tocado = performance.now(); };
+  for (const zona of [barra, menu]) for (const tipo of ['pointerdown', 'keydown', 'focusin']) zona.addEventListener(tipo, marcarUso, true);
+  // Elegida una opción, el desplegable ya se ha cerrado: la barra puede recolocarse en seguida.
+  for (const zona of [barra, menu]) zona.addEventListener('change', () => { tocado = 0; window.setTimeout(pedir, 0); }, true);
+  const enUso = () => {
+    const a = document.activeElement as HTMLElement | null;
+    // Un desplegable con el foco pero sin tocar desde hace 8 s ya está cerrado: no bloquea la barra para siempre.
+    return Boolean(a && a.matches('select, input, textarea') && (barra.contains(a) || menu.contains(a)) && performance.now() - tocado < 8000);
+  };
+  const firma = () => `${barra.clientWidth}|${barra.scrollWidth}|${[...barra.children].map((c) => (c as HTMLElement).offsetWidth).join(',')}`;
+  let ultimaFirma = '';
   const ajustar = () => {
+    ajustarYa();
+    ultimaFirma = firma();
+  };
+  const ajustarYa = () => {
     // Todo a su sitio y se vuelve a plegar desde cero: así sirve igual al agrandar que al encoger la ventana.
-    for (const [el, marca] of sitios) marca.after(el);
+    // Solo se mueve lo que no está ya en su sitio (mover un nodo sin necesidad lo reinicia).
+    for (const [el, marca] of sitios) if (marca.nextSibling !== el) marca.after(el);
     boton.hidden = true;
     if (cabe()) { menu.hidden = true; return; }
     boton.hidden = false;
@@ -44,7 +64,8 @@ export function iniciarBarraMas(): void {
     // Orden del menú: el de la barra (Nuevo, Abrir, Guardar…), no el de plegado.
     const enMenu = [...sitios.keys()].filter((el) => el.parentElement === menu);
     const ordenBarra = ['b-nuevo', 'b-abrir', 'b-guardar', 'b-trabajos', 'b-demo', 'b-png', 'b-borrador', 'b-tema', 'l-formato', 'l-zona', 'l-fps'];
-    enMenu.sort((a, b) => ordenBarra.indexOf(a.id) - ordenBarra.indexOf(b.id)).forEach((el) => menu.append(el));
+    enMenu.sort((a, b) => ordenBarra.indexOf(a.id) - ordenBarra.indexOf(b.id));
+    if (enMenu.some((el, i) => menu.children[i] !== el)) enMenu.forEach((el) => menu.append(el));
   };
   const colocar = () => {
     const r = boton.getBoundingClientRect();
@@ -67,20 +88,26 @@ export function iniciarBarraMas(): void {
   let ajustando = false;
   const pedir = () => {
     if (ajustando || pedido) return;
-    pedido = requestAnimationFrame(() => {
+    if (enUso()) return; // se rehace al soltar el control (focusout) o en la próxima comprobación
+    // Temporizadores y no requestAnimationFrame: con el editor a 1–2 fps (modo rendimiento) un fotograma tarda en
+    // llegar y los cambios de la barra en esa ventana (fps, aviso de render) se perdían, dejando «Exportar» fuera.
+    pedido = window.setTimeout(() => {
       pedido = 0;
       ajustando = true;
       ajustar();
-      requestAnimationFrame(() => (ajustando = false));
-    });
+      window.setTimeout(() => (ajustando = false), 0);
+    }, 30);
   };
   // Solo el ancho de la propia barra: observar sus hijos hacía oscilar el plegado (cada ajuste cambia sus tamaños).
   new ResizeObserver(pedir).observe(barra);
   new MutationObserver(pedir).observe(barra, {childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['hidden', 'class']});
   document.fonts?.ready.then(pedir);
+  document.addEventListener('focusout', () => window.setTimeout(pedir, 0));
   addEventListener('resize', pedir);
   // Red de seguridad: algunos cambios de ancho (opciones de un select, textos que llegan tarde) no avisan a ningún
   // observador; mientras haya algo plegado se comprueba cada 1,5 s si ya cabe de nuevo (un plegado sin cambios no repinta).
-  setInterval(() => { if (!boton.hidden && menu.hidden) pedir(); }, 1500);
+  // Solo si algo cambió (no cabe, o la barra o su contenido cambiaron de ancho desde el último ajuste): replegar sin
+  // motivo cada 1,5 s movía los nodos y cerraba los desplegables abiertos.
+  setInterval(() => { if (!cabe() || (!boton.hidden && firma() !== ultimaFirma)) pedir(); }, 1500);
   ajustar();
 }

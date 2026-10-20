@@ -44,12 +44,12 @@ const FECHA = '17-10-2026';
  * Por eso el valor por defecto es el criterio propio del repo (el que ya usaban todas las piezas verticales).
  */
 export const ZONAS_SEGURAS: ZonaSegura[] = [
-  {id: 'estandar', etiqueta: 'Estándar (criterio propio)', arriba: 220, abajo: 380, derecha: 140, izquierda: 40, verificado: false,
+  {id: 'estandar', etiqueta: 'Estándar (Electric Eye)', arriba: 220, abajo: 380, derecha: 140, izquierda: 40, verificado: false,
     fuente: 'Criterio propio de Electric Eye (overlay.ts), medido sobre capturas de Reels/TikTok; no es una cifra oficial.'},
-  {id: 'meta-reels', etiqueta: 'Meta Reels (14 / 35 / 6 %)', arriba: 269, abajo: 672, derecha: 65, izquierda: 65, verificado: false,
+  {id: 'meta-reels', etiqueta: 'Instagram / Facebook Reels', arriba: 269, abajo: 672, derecha: 65, izquierda: 65, verificado: false,
     fuente: `Meta Ads Guide según guías de terceros (14 % arriba, 35 % abajo, 6 % lados de 1080×1920); la página oficial de Meta ` +
       `Business Help Center (consultada ${FECHA}) confirma la regla de bordes libres pero no da cifras.`},
-  {id: 'universal', etiqueta: 'Universal (la más conservadora)', arriba: 269, abajo: 672, derecha: 242, izquierda: 122, verificado: false,
+  {id: 'universal', etiqueta: 'Universal (todas las redes)', arriba: 269, abajo: 672, derecha: 242, izquierda: 122, verificado: false,
     fuente: `Máximo de las cifras publicadas por terceros para Meta y TikTok (consultadas ${FECHA}); ninguna es oficial verificada.`},
 ];
 

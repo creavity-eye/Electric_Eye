@@ -227,6 +227,9 @@ details.plegable[open] > summary::before { content: '▾ '; }
   border: 1px solid var(--borde); background: var(--panel2);
 }
 .render-estado[hidden] { display: none; }
+/* Cede sitio antes que nada: el texto se recorta con «…» (completo en el título) y los botones quedan siempre. */
+.render-estado .render-texto { position: relative; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.render-estado button { flex: none; }
 .render-estado .render-barra { position: absolute; inset: 0; width: var(--p); background: color-mix(in srgb, var(--acento) 18%, transparent); z-index: -0; pointer-events: none; }
 .render-estado button { padding: 1px 7px; font-size: 11px; position: relative; }
 .render-estado.listo { border-color: #9CCB9F; background: #EEF7EE; color: #2E6B3A; }
@@ -263,7 +266,8 @@ details.plegable[open] > summary::before { content: '▾ '; }
   .barra { gap: 8px; padding: 0 8px; }
   .barra .version { display: none; }
   .barra .grupo button { padding-left: 9px; padding-right: 9px; }
-  .barra .mini { font-size: 0; gap: 0; }
+  /* La etiqueta se queda (pequeña): sin ella «Estándar (Electric Eye)» no decía que era la zona segura. */
+  .barra .mini { font-size: 11px; gap: 4px; color: var(--tenue); }
   .barra .mini select { font-size: 12px; }
 }
 /* 1280–1366 px con las pestañas Escenarios | Editor | Renders: el nombre del proyecto se quedaba en 3–4 letras. */
@@ -303,7 +307,8 @@ body { grid-template-columns: clamp(232px, 16vw, 290px) minmax(0, 1fr) clamp(268
    rótulos «Formato / Zona segura / FPS» (cada select lleva su title); así a 1920 se pliegan menos botones. */
 @media (max-width: 2200px) {
   .barra .version { display: none; }
-  .barra .mini { font-size: 0; gap: 0; }
+  /* La etiqueta se queda (pequeña): sin ella «Estándar (Electric Eye)» no decía que era la zona segura. */
+  .barra .mini { font-size: 11px; gap: 4px; color: var(--tenue); }
   .barra .mini select { font-size: 12px; }
 }
 .menu-mas #b-tema::after { content: ' Tema claro / oscuro'; }
@@ -341,5 +346,5 @@ body { grid-template-rows: 52px minmax(0, 1fr) clamp(170px, 30vh, 290px); }
 .regla { overflow: hidden; } /* la última marca de segundo asomaba por la derecha de la ventana */
 
 /* El aviso de render cede ancho antes que «Chat» y «Exportar» (19-10: «Vídeo listo…» los sacaba de la barra). */
-.barra > .render-estado { flex: 0 0 auto; max-width: 260px; }
+.barra > .render-estado { flex: 0 1 auto; min-width: 96px; max-width: 300px; }
 .menu-mas .mini { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; padding: 2px 4px; }

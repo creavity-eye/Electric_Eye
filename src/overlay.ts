@@ -1073,9 +1073,9 @@ const pintarTituloReel = (
 };
 
 /**
- * Línea de fuente del reel: 30 px (el único texto bajo 36), en la franja D desde y 1206, sobre una placa de tinta al
- * 60 % para que se lea sobre cualquier fondo. Se parte por los « · » (y si hace falta, por palabras) en lo que quepa
- * entre x 120 y 780 (columna de botones); nunca se corta ni se encoge bajo 30 px.
+ * Línea de fuente del reel: 30 px, una sola línea pequeña arriba a la izquierda, sobre la cabecera (docs/APRENDIZAJES.md,
+ * regla 4), blanca al 70 % con una sombra mínima. Solo los nombres que quepan entre x 120 y 780 (resumirFuente); la
+ * lista completa queda en el proyecto.
  */
 const pintarFuenteReel = (ctx: CanvasRenderingContext2D, w: number, fuente: string) => {
   const s = w / 1080;

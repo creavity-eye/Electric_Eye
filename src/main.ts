@@ -2321,3 +2321,6 @@ iniciarPuente(async (accion, d) => {
 // Acceso para pruebas automatizadas y depuración desde la consola.
 Object.assign(window, {mm: {map, get p() { return p; }, get t() { return t; }, irA, cargarProyecto, anchoMarco,
   diagnosticar: () => diagnosticar(structuredClone(p), t, anchoMarco())}});
+
+// Pruebas (scripts/prueba-barra.mjs): el proyecto en curso, para comprobar que los controles de la barra se aplican.
+(window as unknown as {eeProyecto?: () => Proyecto}).eeProyecto = () => p;

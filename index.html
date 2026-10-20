@@ -32,21 +32,21 @@
         <button id="b-reel" title="Vertical 9:16 (Reels, TikTok, Shorts)">▯ Reel</button>
       </div>
       <label id="l-formato" class="mini">Formato
-        <select id="formato" title="Formato del vídeo">
-          <option value="1920x1080">16:9 · 1080p</option>
-          <option value="3840x2160">16:9 · 4K</option>
-          <option value="1080x1920">9:16 · Reel</option>
+        <select id="formato" title="Formato y resolución del vídeo exportado">
+          <option value="1920x1080">16:9 · Full HD (1080p)</option>
+          <option value="3840x2160">16:9 · 4K (2160p)</option>
+          <option value="1080x1920">9:16 · Reel Full HD</option>
           <option value="2160x3840">9:16 · Reel 4K</option>
-          <option value="1080x1350">4:5 · Feed</option>
-          <option value="1080x1080">1:1</option>
-          <option value="1440x1080">4:3 · Inserto</option>
+          <option value="1080x1350">4:5 · Feed de Instagram</option>
+          <option value="1080x1080">1:1 · Cuadrado</option>
+          <option value="1440x1080">4:3 · Inserto (TV)</option>
         </select>
       </label>
       <label id="l-zona" class="mini" title="Márgenes del vídeo vertical que no deben llevar texto (los tapa la interfaz de Reels/TikTok/Shorts). Fuentes y estado de verificación en src/formatos.ts">Zona segura
-        <select id="zona-segura" title="Zona segura del vídeo vertical"></select>
+        <select id="zona-segura" title="Zona segura: márgenes sin texto que tapan los botones de la red social (vídeo vertical)"></select>
       </label>
       <label id="l-fps" class="mini">FPS
-        <select id="fps" title="Fotogramas por segundo"><option>24</option><option>25</option><option selected>30</option><option>50</option><option>60</option></select>
+        <select id="fps" title="Fotogramas por segundo"><option value="24">24 fps</option><option value="25">25 fps</option><option value="30" selected>30 fps</option><option value="50">50 fps</option><option value="60">60 fps</option></select>
       </label>
     </div>
     <div id="render-estado" class="render-estado" hidden></div>
