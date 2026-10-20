@@ -23,6 +23,7 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
 | 15 | Un mapa de época no impone estilo (atlas por defecto) y sale limpio: rotula los protagonistas y sus vecinos inmediatos, en español, sin culturas sin estado; «Todos los nombres» es opcional | Épocas 20-10: «Bell-shaped burials culture», «White Sheep Turks» y decenas de pueblos rotulados; grabado obligatorio antes de 1900 |
 | 16 | Un nombre automático tapado por un texto de la pieza se apaga entero (caja medida con sus líneas reales); el revisor lo avisa aparte | «CONGRESO DE VIENA» sobre «REINO DE LAS DOS SICILIAS» en tres líneas (20-10) |
 | 17 | El render espera a que estén los datos que pinta (fronteras del año), no a un reloj fijo | Bajo carga salían fronteras de otro año o ninguna (20-10) |
+| 18 | Ningún icono queda como cuadro blanco: un marcador sin texto es solo su punto (rojo, con pulso), sin cartela, chip ni placa vacíos; el revisor de fotogramas falla ante cualquier cuadro blanco macizo | Batalla de Boyacá (20-10): los extremos de la ruta medida Tunja–Puente de Boyacá salían como cuadros blancos |
 
 ## Cómo se hacen cumplir
 
@@ -49,3 +50,7 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
   `opciones.nombresEpoca: 'todos'`; epocasListas), `src/main.ts` y `servidor/mcp.mjs` (la época no cambia el estilo),
   `src/capas.ts` (cajaRotuloPais con líneas), `servidor/mcp.mjs` (rotulosEpocaTapados en revisar_proyecto, «rotulos»),
   `src/exportar.ts` (esperarListo espera a epocasListas) y `servidor/zona-epoca.mjs` (regla 12 con la forma de la zona).
+- **Regla 18** — `src/estilos.ts` (CON_TEXTO: las capas de cartela de papel, halo, chip y placa solo pintan con texto) y
+  `src/capas.ts` (texto del marcador recortado). `servidor/cuadros-blancos.mjs` detecta cuadros blancos macizos en un
+  fotograma; lo usan `scripts/comprobar-reel.mjs` (fotogramas de la galería) y `scripts/prueba-cuadros-blancos.mjs`
+  (caso Tunja 16:9 y 9:16 y plantillas ataque y ruta-comercial), los dos bloqueantes en `scripts/noche/verificar.mjs`.

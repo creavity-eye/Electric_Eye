@@ -2266,7 +2266,7 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
               modelos.push({...base, modelo: forma === 'peana' ? 'peana' : 'ficha', rumbo, ...caraDe(e)});
             }
             pins.push({type: 'Feature', geometry: {type: 'Point', coordinates: e.en}, properties: {
-              texto: e.texto, color: e.color, estilo: 'modelo', etiqueta: e.etiqueta, op, escala: 1, radioPulso: 0, opPulso: 0,
+              texto: (e.texto ?? '').trim(), color: e.color, estilo: 'modelo', etiqueta: e.etiqueta, op, escala: 1, radioPulso: 0, opPulso: 0,
               ficha: '', tam: tamFicha}});
             break;
           }
@@ -2277,7 +2277,7 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
         }
         const ciclo = ((edad % 1.6) + 1.6) % 1.6 / 1.6;
         pins.push({type: 'Feature', geometry: {type: 'Point', coordinates: e.en}, properties: {
-          texto: e.texto, color: e.color, estilo: e.estilo, etiqueta: e.etiqueta, op,
+          texto: (e.texto ?? '').trim(), color: e.color, estilo: e.estilo, etiqueta: e.etiqueta, op,
           escala: Math.max(0, escala), radioPulso: 8 + ciclo * 28, opPulso: op * 0.55 * (1 - ciclo),
           // Sin piezas 3D las fichas tienen tamaño fijo en pantalla: las de líder y emblema, unas 2,4 veces mayores.
           ficha: e.estilo === 'ficha' ? idFicha(e) : '', tam: (e.tamano ?? 1) * (e.estilo === 'ficha' && esGrande(e) ? 2.4 : 1),

@@ -7,7 +7,7 @@
 import {spawnSync} from 'node:child_process';
 import {resolve} from 'node:path';
 // Puertos propios de cada ejecución: varios agentes pasan la puerta a la vez y los fijos chocaban.
-const PUERTO_BASE = 6000 + (process.pid % 1000) * 4; // 4 puertos por ejecución (reel, barra, leyenda, menú «Más»)
+const PUERTO_BASE = 6000 + (process.pid % 1000) * 5; // 5 puertos por ejecución (reel, barra, leyenda, menú «Más», cuadros)
 
 const raiz = resolve(process.argv[2] ?? '.');
 const pasos = [
@@ -36,6 +36,9 @@ const pasos = [
   // Menú «⋯ Más» (regla 14): cada acción con pulsación humana a 1280/1440/1920 px hace lo suyo de verdad (proyecto vacío,
   // .json guardado y reabierto, trabajos, demo, PNG descargado, borrador encargado, tema persistente, zona y fps al render).
   ['Menú «⋯ Más»: cada acción funciona', 'node', ['scripts/prueba-menu-mas.mjs', String(PUERTO_BASE + 3)]],
+  // Iconos sin dibujar (regla 18): ruta medida Tunja–Puente de Boyacá (16:9 y 9:16) y dos plantillas con rutas, sin
+  // ningún cuadro blanco macizo en el fotograma (servidor/cuadros-blancos.mjs).
+  ['Extremos de ruta: punto, nunca cuadro blanco', 'node', ['scripts/prueba-cuadros-blancos.mjs', String(PUERTO_BASE + 4)]],
   ['Leyenda viva: entrada fuera de cuadro no se pinta', 'node', ['scripts/comprobar-leyenda-viva.mjs', String(PUERTO_BASE + 2)]],
   // Cámara del reel (docs/REELS-ESPECIFICACION.md §7): planos con nombre, un movimiento por plano, velocidades máximas,
   // sujeto en y = 760 y los 18 reels de la galería sin avisos de cámara (servidor/planos-cine.mjs).

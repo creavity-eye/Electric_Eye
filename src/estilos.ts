@@ -15,6 +15,9 @@ import {configurarVida} from './ciudad-vida3d';
 import {prepararHitos} from './hitos3d';
 
 // ── Fuentes externas (gratuitas, sin clave). Cada una con su atribución. ──────────
+/** Filtro: el elemento trae texto que pintar (una cartela, chip o placa sin texto sería un cuadro vacío). */
+const CON_TEXTO: ExpressionSpecification = ['>', ['length', ['to-string', ['coalesce', ['get', 'texto'], '']]], 0];
+
 export const FUENTES = {
   // Elevación Terrarium (Mapzen/Joerd) en AWS Open Data. Sin clave.
   terreno: 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png',
@@ -1056,7 +1059,9 @@ const capasTextoProyecto = (serifa = false, atlas = false, tipo: Tipografia | nu
   paint: {'icon-opacity': ['get', 'op']}},
   // Atlas: la cartela de papel va en la Times del resto (Tinos), un cuarto más pequeña: con letra de palo a 20 px se
   // leía como un rótulo de interfaz y no como la cartela impresa de la leyenda.
-  {id: 'mm-pins-papel', type: 'symbol', source: 'mm-pins', filter: ['==', ['get', 'etiqueta'], 'papel'], layout: {
+  // Sin texto no hay cartela: con icon-text-fit, un texto vacío dejaba el papel solo, un cuadro blanco (extremos de la
+  // ruta medida de Tunja, 20-10; docs/APRENDIZAJES.md, regla 18). Igual en el halo, el chip y la placa.
+  {id: 'mm-pins-papel', type: 'symbol', source: 'mm-pins', filter: ['all', ['==', ['get', 'etiqueta'], 'papel'], CON_TEXTO], layout: {
     'text-field': ['get', 'texto'], 'text-font': atlas || tipo ? recta : FUENTE_MEDIA, 'text-size': (atlas ? 15 : 20) * esc,
     'text-letter-spacing': atlas ? 0.02 : 0.06,
     // Con piezas 3D la etiqueta va debajo de la pieza (encima la taparía, porque la pieza tiene altura).
@@ -1067,7 +1072,7 @@ const capasTextoProyecto = (serifa = false, atlas = false, tipo: Tipografia | nu
     'icon-image': 'mm-papel', 'icon-text-fit': 'both', 'icon-text-fit-padding': [8, 14, 6, 14],
     'icon-allow-overlap': true, 'icon-ignore-placement': true},
   paint: {'text-color': '#1A1A17', 'text-opacity': ['get', 'op'], 'icon-opacity': ['get', 'op']}},
-  {id: 'mm-pins-halo', type: 'symbol', source: 'mm-pins', filter: ['==', ['get', 'etiqueta'], 'halo'], layout: {
+  {id: 'mm-pins-halo', type: 'symbol', source: 'mm-pins', filter: ['all', ['==', ['get', 'etiqueta'], 'halo'], CON_TEXTO], layout: {
     'text-field': ['get', 'texto'], 'text-font': FUENTE_MEDIA, 'text-size': 20, 'text-letter-spacing': 0.06,
     'text-anchor': ['case', ['==', ['get', 'estilo'], 'modelo'], 'top', 'bottom'],
     'text-offset': ['case', ['has', 'offset'], ['array', 'number', 2, ['get', 'offset']], ['==', ['get', 'estilo'], 'ficha'], ['literal', [0, -5]],
@@ -1080,7 +1085,7 @@ const capasTextoProyecto = (serifa = false, atlas = false, tipo: Tipografia | nu
   {id: 'mm-guias-punto', type: 'circle', source: 'mm-guias', filter: ['==', ['geometry-type'], 'Point'], paint: {
     'circle-color': atlas ? '#2A2520' : '#FFFFFF', 'circle-radius': 2.4, 'circle-opacity': ['*', 0.9, ['get', 'op']],
     'circle-stroke-color': atlas ? 'rgba(250,245,236,0.9)' : 'rgba(0,0,0,0.6)', 'circle-stroke-width': 1}},
-  {id: 'mm-rotulos-chip', type: 'symbol', source: 'mm-textos', filter: ['==', ['get', 'chip'], 1], layout: {
+  {id: 'mm-rotulos-chip', type: 'symbol', source: 'mm-textos', filter: ['all', ['==', ['get', 'chip'], 1], CON_TEXTO], layout: {
     'text-field': ['get', 'texto'], 'text-font': FUENTE_MEDIA, 'text-size': ['get', 'tamano'], 'text-letter-spacing': 0.06,
     // Encima de la columna: el desplazamiento (en ems) lo calcula capas.ts con el alto de la columna en pantalla.
     'text-anchor': 'bottom', 'text-offset': ['get', 'subir'], 'text-line-height': 1.25, 'text-max-width': 30,
@@ -1089,7 +1094,7 @@ const capasTextoProyecto = (serifa = false, atlas = false, tipo: Tipografia | nu
     'icon-image': 'mm-chip', 'icon-text-fit': 'both', 'icon-text-fit-padding': [6, 10, 5, 10],
     'icon-allow-overlap': true, 'icon-ignore-placement': true},
   paint: {'text-color': ['get', 'color'], 'text-opacity': ['get', 'op'], 'icon-opacity': ['get', 'op']}},
-  {id: 'mm-textos', type: 'symbol', source: 'mm-textos', filter: ['!=', ['get', 'chip'], 1], layout: {
+  {id: 'mm-textos', type: 'symbol', source: 'mm-textos', filter: ['all', ['!=', ['get', 'chip'], 1], CON_TEXTO], layout: {
     'text-field': ['get', 'texto'],
     // En el atlas, los rótulos de la pieza van en serifa (como los de la referencia), no en letra de palo: la misma
     // Times que los países y las ciudades, tumbada sobre el mapa como ellos.

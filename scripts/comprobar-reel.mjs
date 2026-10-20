@@ -6,6 +6,7 @@
 //   - un rótulo baja de 40 px, la leyenda de 34 o la fuente de 22,
 //   - hay más de 4 textos de mapa a la vez,
 //   - una pastilla de la leyenda viva sale de su zona (x 120–780, y 1054–1236) o no está pegada a x 120,
+//   - hay un cuadro blanco macizo en el fotograma (icono sin dibujar, servidor/cuadros-blancos.mjs; APRENDIZAJES regla 18),
 //   - un texto no dura lo que tarda en leerse o sobra (docs/REELS-CINE.md §6, servidor/lectura.mjs): todos los reels
 //     de la galería, por su tipo (título, rótulo, cartela, fecha, cierre…), y en los fotogramas de abajo, un texto que
 //     está en su tiempo mínimo de lectura (de que termina de entrar a que se ha podido leer) pero no se ha pintado (el
@@ -15,6 +16,7 @@
 import {spawn} from 'node:child_process';
 import {existsSync, readdirSync, readFileSync} from 'node:fs';
 import {chromium} from 'playwright-core';
+import {cuadrosBlancos} from '../servidor/cuadros-blancos.mjs';
 import {FUNDIDO_LECTURA, lecturaDe, revisarLectura, textoDeLectura} from '../servidor/lectura.mjs';
 
 const PUERTO = Number(process.argv[2] ?? 5790);
@@ -60,8 +62,17 @@ try {
     if (!existsSync(ruta)) continue;
     const p = JSON.parse(readFileSync(ruta, 'utf8'));
     for (const t of ts) {
-      const cajas = await pag.evaluate(async ([p, t]) => { await window.eeFoto(p, 304, t); return window.eeTextosReel(); }, [p, t]);
+      // Además del texto, iconos sin dibujar (regla 18, servidor/cuadros-blancos.mjs): cuadros blancos macizos en el fotograma.
+      const [cajas, cuadros] = await pag.evaluate(async ([p, t, fn]) => {
+        const url = await window.eeFoto(p, 304, t);
+        const img = await createImageBitmap(await (await fetch(url)).blob());
+        const lienzo = new OffscreenCanvas(img.width, img.height), c = lienzo.getContext('2d');
+        c.drawImage(img, 0, 0);
+        const cuadros = new Function(`return (${fn})`)()(c.getImageData(0, 0, img.width, img.height).data, img.width, img.height);
+        return [window.eeTextosReel(), cuadros];
+      }, [p, t, cuadrosBlancos.toString()]);
       const donde = `${esc} t=${t}`;
+      for (const q of cuadros) fallos.push(`${donde}: cuadro blanco macizo de ${q.ancho}×${q.alto} px en (${q.x}, ${q.y}): icono sin dibujar`);
       for (const c of cajas) {
         const [x0, y0, x1, y1] = c.caja;
         // La fuente va arriba a la izquierda, sobre la cabecera: su límite de arriba es la zona segura oficial (TikTok, 240).
