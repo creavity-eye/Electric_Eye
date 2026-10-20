@@ -150,6 +150,21 @@ const memoriaOverlay = new Map<string, string>();
 map.on('moveend', () => memoriaOverlay.clear());
 map.addControl(new maplibregl.NavigationControl({visualizePitch: true}), 'top-right');
 map.addControl(new maplibregl.AttributionControl({compact: true}), 'top-left');
+// MapLibre abre la atribución compacta al cargar cada estilo y tapaba el mapa (sobre todo en 9:16): plegada siempre;
+// se despliega con el botón «i». Los créditos completos van además en la línea de fuente del vídeo.
+let atribucionAbiertaPorUsuario = false;
+const plegarAtribucion = () => {
+  const el = document.querySelector<HTMLElement>('#mapa .maplibregl-ctrl-attrib');
+  if (!el || atribucionAbiertaPorUsuario) return;
+  // Regla 14 de APRENDIZAJES: nada toca la página mientras se usa un control de la barra.
+  if (document.activeElement?.closest('.barra')) return;
+  if (!el.classList.contains('maplibregl-compact-show') && !el.hasAttribute('open')) return;
+  el.addEventListener('click', () => { atribucionAbiertaPorUsuario = true; }, {once: true});
+  el.classList.remove('maplibregl-compact-show');
+  el.removeAttribute('open');
+};
+map.on('styledata', plegarAtribucion);
+map.once('idle', plegarAtribucion);
 // La escala va abajo a la derecha, bajo la zona segura: arriba a la izquierda su caja blanca (con el texto «300 km»
 // desvaído) asomaba por detrás del rótulo de fecha, que el vídeo pinta en esa esquina (auditoría 18-10, defecto 1).
 map.addControl(new maplibregl.ScaleControl({unit: 'metric'}), 'bottom-right');

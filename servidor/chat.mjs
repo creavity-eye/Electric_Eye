@@ -13,13 +13,6 @@ const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const CONFIG_MCP = join(tmpdir(), 'electric-eye', 'mcp.json');
 // Modo rápido: el mismo conector con una versión (una corrección solo ante un defecto visible) y menos fotogramas sueltos (EE_MODO_RAPIDO, ver mcp.mjs).
 const CONFIG_MCP_RAPIDO = join(tmpdir(), 'electric-eye', 'mcp-rapido.json');
-mkdirSync(dirname(CONFIG_MCP), {recursive: true});
-writeFileSync(CONFIG_MCP, JSON.stringify({
-  mcpServers: {'electric-eye': {command: process.execPath, args: [join(RAIZ, 'servidor', 'mcp.mjs')]}},
-}));
-writeFileSync(CONFIG_MCP_RAPIDO, JSON.stringify({
-  mcpServers: {'electric-eye': {command: process.execPath, args: [join(RAIZ, 'servidor', 'mcp.mjs')], env: {EE_MODO_RAPIDO: '1'}}},
-}));
 
 const INSTRUCCIONES = [
   'Hablas con el usuario desde el chat integrado de Electric Eye, su editor de mapas animados.',
@@ -205,7 +198,19 @@ export const ENCARGO = join(dirname(CONFIG_MCP), 'encargo.json');
 const AGENTES = join(RAIZ, 'servidor', 'agentes.json');
 const ROLES = {guionista: '🎬 Guionista: escribiendo la escaleta', verificador: '🔍 Verificador: comprobando precisión',
   camarografo: '🎥 Camarógrafo: montando la cámara', 'control-calidad': '✅ Control de calidad: puntuando la pieza'};
-writeFileSync(INSTRUCCIONES_ARCHIVO, `${INSTRUCCIONES} ${RECETAS}`);
+/** Escribe los archivos temporales que lee Claude Code. Se rehacen antes de cada pedido: Windows limpia la carpeta Temp
+ *  con el servidor abierto y el chat fallaba con «Append system prompt file not found». */
+function asegurarTemporales() {
+  mkdirSync(dirname(CONFIG_MCP), {recursive: true});
+  writeFileSync(CONFIG_MCP, JSON.stringify({
+    mcpServers: {'electric-eye': {command: process.execPath, args: [join(RAIZ, 'servidor', 'mcp.mjs')]}},
+  }));
+  writeFileSync(CONFIG_MCP_RAPIDO, JSON.stringify({
+    mcpServers: {'electric-eye': {command: process.execPath, args: [join(RAIZ, 'servidor', 'mcp.mjs')], env: {EE_MODO_RAPIDO: '1'}}},
+  }));
+  writeFileSync(INSTRUCCIONES_ARCHIVO, `${INSTRUCCIONES} ${RECETAS}`);
+}
+asegurarTemporales();
 
 /** Ruta del ejecutable de Claude Code. En Windows puede ser claude.exe (instalador) o claude.cmd (npm). */
 const ejecutableClaude = () => {
@@ -357,6 +362,7 @@ const lanzar = async (mensaje, res) => {
     return false;
   }
   // Modo rápido: conector con una versión (más una corrección si hace falta) y sin equipo de agentes (cada agente añade minutos).
+  asegurarTemporales();
   const rapido = esModoRapido(mensaje);
   const maxVersiones = rapido ? 2 : Number(process.env.EE_MAX_VERSIONES) || 3;
   const args = ['-p', '--output-format', 'stream-json', '--verbose',
