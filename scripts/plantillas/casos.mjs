@@ -29,7 +29,7 @@ export const CASOS = [
         {tipo: 'pais', pais: 'Israel', color: 'aliado', bando: 'Israel', desde: 0},
         {tipo: 'leyenda', desde: 0.4},
         {tipo: 'titulo', texto: 'La salva', subtitulo: 'Irán contra Israel', desde: 0.2, hasta: 3.5, lectura: 'titulo'},
-        {tipo: 'texto', en: [41.2, 34.6], texto: `${km.texto} hasta Tel Aviv`, desde: 3.6, hasta: 6.5},
+        {tipo: 'texto', en: [41.2, 34.6], texto: km.texto, desde: 3.55, hasta: 6.5},
         {tipo: 'ataque', modo: 'balistico', origen: [47.07, 34.31], destino: [34.78, 32.08], modelo: 'Kheibar', pais: 'Irán',
           color: 'adversario', bando: 'Irán', desde: 0.4, duracion: 9, nombre: 'Kheibar Shekan'},
         {tipo: 'ruta', puntos: [[47.07, 34.31], [41.0, 33.0], [35.3, 31.9]], movil: 'Shahed', paisMovil: 'Irán', color: 'adversario',
@@ -40,6 +40,7 @@ export const CASOS = [
         {tipo: 'modelo', modelo: 'Cúpula de Hierro', pais: 'Israel', bando: 'Israel', en: [34.66, 31.82], rumbo: 60, desde: 9.5, hasta: 15},
         {tipo: 'modelo', modelo: 'radar Cúpula', pais: 'Israel', bando: 'Israel', en: [34.83, 31.7], rumbo: 60, desde: 9.6, hasta: 15},
         {tipo: 'texto', en: [35.3, 31.35], texto: 'Cúpula de Hierro', desde: 9.6, hasta: 12},
+        {tipo: 'modelo', modelo: 'arrow-3', pais: 'Israel', bando: 'Israel', en: [34.95, 31.55], rumbo: 60, desde: 12.05, hasta: 15},
         {tipo: 'titulo', texto: 'Alcance: 4–70 km (Rafael)', desde: 12.1, hasta: 15, lectura: 'cta'},
       ]});
     },
@@ -58,16 +59,17 @@ export const CASOS = [
         {tipo: 'zoom_out', desde: 12, duracion: 3, centro: [-66.5, 14.0], zoom: 5.4},
       ]});
       const {j: km} = await llamar('medir', {puntos: [[-66.1, 18.4], [-66.9, 10.5]]});
+      const {j: km2} = await llamar('medir', {puntos: [[-66.6, 14.9], [-66.6, 10.6]]});
       await llamar('anadir_elementos', {elementos: [
         {tipo: 'pais', pais: 'Venezuela', color: 'adversario', bando: 'Venezuela', desde: 0},
         {tipo: 'pais', pais: 'Estados Unidos', color: 'aliado', bando: 'EE. UU.', desde: 0},
         {tipo: 'leyenda', desde: 0.4},
         {tipo: 'titulo', texto: 'El asedio', subtitulo: 'EE. UU. frente a Venezuela', desde: 0.2, hasta: 3.5, lectura: 'titulo'},
-        {tipo: 'texto', en: [-66.4, 16.6], texto: `${km.texto} desde Puerto Rico`, desde: 3.6, hasta: 6.5},
+        {tipo: 'texto', en: [-66.4, 16.6], texto: km.texto, desde: 3.55, hasta: 6.5},
         {tipo: 'modelo', modelo: 'portaaviones', pais: 'Estados Unidos', bando: 'EE. UU.', en: [-66.6, 14.9], rumbo: 190, desde: 6.5, hasta: 15},
         {tipo: 'modelo', modelo: 'destructor', pais: 'Estados Unidos', bando: 'EE. UU.', en: [-66.9, 15.15], rumbo: 190, desde: 6.6, hasta: 15},
         {tipo: 'modelo', modelo: 'destructor', pais: 'Estados Unidos', bando: 'EE. UU.', en: [-66.3, 15.15], rumbo: 190, desde: 6.7, hasta: 15},
-        {tipo: 'texto', en: [-66.6, 14.45], texto: 'Grupo de portaaviones', desde: 6.8, hasta: 9.5},
+        {tipo: 'texto', en: [-66.6, 14.45], texto: `${km2.texto} de la costa`, desde: 6.8, hasta: 9.5},
         {tipo: 'texto', en: [-66.6, 14.45], texto: 'Formación en cuña', desde: 9.6, hasta: 12},
         {tipo: 'ruta', puntos: [[-66.1, 18.4], [-66.5, 14.5], [-66.9, 10.8]], movil: 'avion', paisMovil: 'Estados Unidos', color: 'aliado',
           bando: 'EE. UU.', trazo: 5, desde: 12, hasta: 15, nombre: 'Aviones desde Puerto Rico'},
