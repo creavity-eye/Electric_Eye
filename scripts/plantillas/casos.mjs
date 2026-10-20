@@ -91,8 +91,8 @@ export const CASOS = [
         {tipo: 'plano_general', desde: 3.5, duracion: 3.5, centro: [34, 48.5], zoom: 5.2},
         {tipo: 'cenital', desde: 7, duracion: 3.5, centro: [37.8, 48.4], zoom: 6.4},
         {tipo: 'plano_medio', desde: 10.5, duracion: 3.5, centro: [37, 49], zoom: 6.2},
-        {tipo: 'orbita', desde: 14, duracion: 3, centro: [37, 48], zoom: 6.6, rumbo: 20, velocidad: 0.8},
-        {tipo: 'zoom_out', desde: 17, duracion: 3, centro: [34, 48.5], zoom: 5.4},
+        {tipo: 'orbita', desde: 14, duracion: 2.5, centro: [37, 48], zoom: 6.6, rumbo: 20, velocidad: 0.8},
+        {tipo: 'zoom_out', desde: 16.5, duracion: 3.5, centro: [34, 48.5], zoom: 5.4},
       ]});
       const {j: km} = await llamar('medir', {puntos: [[36.23, 49.99], [37.8, 48.0]]});
       const {j} = await llamar('frente_con_datos', {datos: 'ocupado-serie', desde: 0.3, avance: 8});
@@ -104,8 +104,8 @@ export const CASOS = [
         {tipo: 'texto', en: [36.23, 49.99], texto: 'Járkov', desde: 3.6, hasta: 7},
         {tipo: 'texto', en: [37.8, 48.9], texto: 'Donbás', desde: 7.1, hasta: 10.5},
         {tipo: 'texto', en: [37.3, 49.5], texto: `${km.texto}: Járkov–Donetsk`, desde: 10.6, hasta: 14},
-        {tipo: 'texto', en: [37.3, 47.4], texto: 'La línea apenas se mueve', desde: 14.1, hasta: 17},
-        {tipo: 'titulo', texto: '≈ 19 % de Ucrania ocupado', subtitulo: 'Fuente: DeepStateMap', desde: 17.1, hasta: 20, lectura: 'cta'},
+        {tipo: 'texto', en: [37.3, 47.4], texto: 'Línea casi quieta', desde: 14.05, hasta: 16.5},
+        {tipo: 'titulo', texto: '≈ 19 % de Ucrania ocupado', subtitulo: 'Fuente: DeepStateMap', desde: 16.6, hasta: 20, lectura: 'cta'},
       ]});
     },
   },
@@ -129,7 +129,8 @@ export const CASOS = [
       await plan(llamar, 'Starship (66 s): gancho en la plataforma con el título en 0,2 s; Max-Q, separación, regreso a la ' +
         'torre, órbita, reingreso y amerizaje, cada fase con su rótulo.');
       await llamar('nuevo_proyecto', {nombre: 'Starship: lanzamiento y reingreso', duracion: 66});
-      await llamar('anadir_elementos', {elementos: [{tipo: 'lanzamiento', modelo: 'starship', origen: [-97.157, 25.997], desde: 0.5, regreso: 'torre'}]});
+      await llamar('anadir_elementos', {elementos: [// Sin la traza de hitos (MECO, separación…): sus etiquetas repetían los rótulos de fase y en 9:16 se apilaban.
+        {tipo: 'lanzamiento', modelo: 'starship', origen: [-97.157, 25.997], desde: 0.5, regreso: 'torre', hitos: false}]});
       const pos = await pagina.evaluate(async () => {
         const m = await import('/src/mision-starship.ts');
         const o = [-97.157, 25.997];
@@ -165,7 +166,7 @@ export const CASOS = [
         {tipo: 'texto', en: [-97.157, 25.9], texto: 'Captura en la torre', desde: 31.1, hasta: 35.0},
         {tipo: 'texto', en: [pos.orbita[0], pos.orbita[1] - 0.5], texto: 'Rumbo al Índico', desde: 36.6, hasta: 40.5},
         {tipo: 'texto', en: [pos.orbita[0], pos.orbita[1] + 0.5], texto: 'Fin de motores (SECO)', desde: 41.6, hasta: 45.5},
-        {tipo: 'cifra', valor: 7, prefijo: '≈ ', sufijo: ' km/s', etiqueta: 'reingreso (SpaceX)', desde: 47.1, hasta: 51.5, cruza: true},
+        {tipo: 'titulo', texto: 'Reingreso a ≈ 7 km/s', subtitulo: 'SpaceX', desde: 47.1, hasta: 51.5, lectura: 'subtitulo', cruza: true},
         {tipo: 'texto', en: [pos.reingreso2[0], pos.reingreso2[1] + 0.5], texto: 'Escudo térmico', desde: 52.1, hasta: 56.0},
         {tipo: 'zona', en: pos.amerizaje, estilo: 'objetivo', radioKm: 15, color: '#E08A2E', nombre: 'Zona de amerizaje', desde: 57.05, hasta: 60.9},
         {tipo: 'titulo', texto: 'Amerizaje en el Índico', subtitulo: '≈ 65 min tras el despegue', desde: 57.2, hasta: 61.4, lectura: 'subtitulo'},

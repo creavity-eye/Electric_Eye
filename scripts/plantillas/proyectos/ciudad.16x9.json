@@ -1,7 +1,7 @@
 {
  "version": 1,
- "id": "20261020005143-88ab",
- "creado": "2026-10-20T00:51:43.826Z",
+ "id": "20261020011314-fp4m",
+ "creado": "2026-10-20T01:13:14.561Z",
  "nombre": "Tokio de noche",
  "ancho": 1920,
  "alto": 1080,
@@ -35,7 +35,7 @@
  "esquema": 2,
  "camara": [
   {
-   "id": "78c15986",
+   "id": "be0efe29",
    "t": 0,
    "centro": [
     139.7454,
@@ -48,7 +48,7 @@
    "vuelo": false
   },
   {
-   "id": "a8cb2f9c",
+   "id": "b89203b3",
    "t": 8,
    "centro": [
     139.7454,
@@ -63,7 +63,7 @@
  ],
  "elementos": [
   {
-   "id": "ac7ba065",
+   "id": "b89c515e",
    "desde": 0.2,
    "hasta": 3.9,
    "oculto": false,
@@ -75,7 +75,7 @@
    "fundido": 0.4
   },
   {
-   "id": "19c56e5d",
+   "id": "ef792419",
    "desde": 4.05,
    "hasta": 8,
    "oculto": false,
@@ -83,7 +83,7 @@
    "nombre": "Texto",
    "en": [
     139.7454,
-    35.6586
+    35.6555
    ],
    "texto": "Torre de Tokio · 333 m",
    "tamano": 26,

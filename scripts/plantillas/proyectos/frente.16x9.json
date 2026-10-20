@@ -1,7 +1,7 @@
 {
  "version": 1,
- "id": "20261020004947-e89c",
- "creado": "2026-10-20T00:49:47.187Z",
+ "id": "20261020011120-5uk3",
+ "creado": "2026-10-20T01:11:20.808Z",
  "nombre": "El frente",
  "ancho": 1920,
  "alto": 1080,
@@ -31,7 +31,7 @@
  "esquema": 2,
  "camara": [
   {
-   "id": "c379e85c",
+   "id": "e624c9e7",
    "t": 0,
    "centro": [
     33,
@@ -45,7 +45,7 @@
    "plano": "zoom_in"
   },
   {
-   "id": "8f13aef2",
+   "id": "08ef2aaa",
    "t": 3.49,
    "centro": [
     33,
@@ -58,7 +58,7 @@
    "vuelo": false
   },
   {
-   "id": "3811cbfd",
+   "id": "dbe506a7",
    "t": 3.5,
    "centro": [
     34,
@@ -73,7 +73,7 @@
    "corte": true
   },
   {
-   "id": "20091d01",
+   "id": "ac30cede",
    "t": 6.99,
    "centro": [
     34,
@@ -86,7 +86,7 @@
    "vuelo": false
   },
   {
-   "id": "b32bbd3c",
+   "id": "85b843fa",
    "t": 7,
    "centro": [
     37.8,
@@ -101,7 +101,7 @@
    "corte": true
   },
   {
-   "id": "69e97aa9",
+   "id": "907312dc",
    "t": 10.49,
    "centro": [
     37.8,
@@ -114,7 +114,7 @@
    "vuelo": false
   },
   {
-   "id": "2d4b792d",
+   "id": "283567b0",
    "t": 10.5,
    "centro": [
     36.44663,
@@ -129,7 +129,7 @@
    "corte": true
   },
   {
-   "id": "29b54775",
+   "id": "9c8ec4fd",
    "t": 13.99,
    "centro": [
     37.55021,
@@ -142,7 +142,7 @@
    "vuelo": false
   },
   {
-   "id": "29c80096",
+   "id": "9db533ee",
    "t": 14,
    "centro": [
     37,
@@ -156,7 +156,7 @@
    "corte": true
   },
   {
-   "id": "c56224d3",
+   "id": "3331181e",
    "t": 16.99,
    "centro": [
     37,
@@ -169,7 +169,7 @@
    "vuelo": false
   },
   {
-   "id": "f155e97d",
+   "id": "049af26c",
    "t": 17,
    "centro": [
     34,
@@ -184,7 +184,7 @@
    "corte": true
   },
   {
-   "id": "771d974d",
+   "id": "d85e378e",
    "t": 20,
    "centro": [
     34,
@@ -199,7 +199,7 @@
  ],
  "elementos": [
   {
-   "id": "fc93cdf4",
+   "id": "a27a7dd5",
    "tipo": "pais",
    "nombre": "Ucrania (con Crimea)",
    "iso": "UKR",
@@ -215,7 +215,7 @@
    "bando": "Ucrania"
   },
   {
-   "id": "a8e016bf",
+   "id": "3e40b05a",
    "tipo": "frente",
    "nombre": "Frente (ocupado-serie)",
    "datos": "ocupado-serie",
@@ -233,7 +233,7 @@
    "oculto": false
   },
   {
-   "id": "9b8391bd",
+   "id": "2dd40e82",
    "tipo": "leyenda",
    "nombre": "Leyenda",
    "desde": 0.3,
@@ -242,9 +242,9 @@
    "oculto": false
   },
   {
-   "id": "cd5b479e",
-   "desde": 0,
-   "hasta": 3.5,
+   "id": "9aa3eda8",
+   "desde": 7,
+   "hasta": 10.5,
    "oculto": false,
    "bando": "Rusia",
    "tipo": "pais",
@@ -257,7 +257,7 @@
    "fundido": 0.6
   },
   {
-   "id": "cc2a3bd4",
+   "id": "9d0562d6",
    "desde": 0.2,
    "hasta": 4.6,
    "oculto": false,
@@ -271,7 +271,7 @@
    "cruza": true
   },
   {
-   "id": "95eb0e92",
+   "id": "68e25e30",
    "desde": 3.6,
    "hasta": 7,
    "oculto": false,
@@ -290,7 +290,7 @@
    "fundido": 0.4
   },
   {
-   "id": "cfa9fe8b",
+   "id": "30e3c25c",
    "desde": 7.1,
    "hasta": 10.5,
    "oculto": false,
@@ -309,7 +309,7 @@
    "fundido": 0.4
   },
   {
-   "id": "b0b752c4",
+   "id": "c8a4ae22",
    "desde": 10.6,
    "hasta": 14,
    "oculto": false,
@@ -328,7 +328,7 @@
    "fundido": 0.4
   },
   {
-   "id": "bea5b7fb",
+   "id": "c9a3d501",
    "desde": 14.05,
    "hasta": 18.05,
    "oculto": false,
@@ -347,9 +347,9 @@
    "fundido": 0.4
   },
   {
-   "id": "7bea34d7",
-   "desde": 10.55,
-   "hasta": 15.05,
+   "id": "c554d8c0",
+   "desde": 17.1,
+   "hasta": 20,
    "oculto": false,
    "tipo": "titulo",
    "nombre": "Título",
@@ -357,8 +357,7 @@
    "subtitulo": "Fuente: DeepStateMap",
    "posicion": "arriba",
    "fundido": 0.4,
-   "lectura": "cta",
-   "cruza": true
+   "lectura": "cta"
   }
  ]
 }

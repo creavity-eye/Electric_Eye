@@ -1,7 +1,7 @@
 {
  "version": 1,
- "id": "20261020010353-y20p",
- "creado": "2026-10-20T01:03:53.219Z",
+ "id": "20261020011751-eyu8",
+ "creado": "2026-10-20T01:17:51.832Z",
  "nombre": "Starship: lanzamiento y reingreso",
  "ancho": 1920,
  "alto": 1080,
@@ -31,7 +31,7 @@
  "esquema": 2,
  "camara": [
   {
-   "id": "26dc4130",
+   "id": "157f726e",
    "t": 0,
    "centro": [
     -97.157,
@@ -44,7 +44,7 @@
    "vuelo": false
   },
   {
-   "id": "0841f4e5",
+   "id": "71ddabaa",
    "t": 4.99,
    "centro": [
     -97.157,
@@ -57,7 +57,7 @@
    "vuelo": false
   },
   {
-   "id": "23a6124e",
+   "id": "970ca363",
    "t": 5,
    "centro": [
     -97.157,
@@ -71,7 +71,7 @@
    "corte": true
   },
   {
-   "id": "a25f538d",
+   "id": "cd67807f",
    "t": 9.49,
    "centro": [
     -97.157,
@@ -84,7 +84,7 @@
    "vuelo": false
   },
   {
-   "id": "484781e9",
+   "id": "7010796d",
    "t": 9.5,
    "centro": [
     -97.098,
@@ -98,7 +98,7 @@
    "corte": true
   },
   {
-   "id": "5095294a",
+   "id": "1b70cf7e",
    "t": 13.49,
    "centro": [
     -97.098,
@@ -111,7 +111,7 @@
    "vuelo": false
   },
   {
-   "id": "53928077",
+   "id": "6b62daa8",
    "t": 13.5,
    "centro": [
     -97.098,
@@ -125,7 +125,7 @@
    "corte": true
   },
   {
-   "id": "feeb4528",
+   "id": "cc958b89",
    "t": 17.49,
    "centro": [
     -97.098,
@@ -138,7 +138,7 @@
    "vuelo": false
   },
   {
-   "id": "6d335e52",
+   "id": "be20e683",
    "t": 17.5,
    "centro": [
     -96.491,
@@ -152,7 +152,7 @@
    "corte": true
   },
   {
-   "id": "259a058a",
+   "id": "990ec656",
    "t": 21.99,
    "centro": [
     -96.491,
@@ -165,7 +165,7 @@
    "vuelo": false
   },
   {
-   "id": "850821c6",
+   "id": "24fa1b85",
    "t": 22,
    "centro": [
     -96.491,
@@ -179,7 +179,7 @@
    "corte": true
   },
   {
-   "id": "7b74a579",
+   "id": "1abdc7b0",
    "t": 26.49,
    "centro": [
     -96.491,
@@ -192,7 +192,7 @@
    "vuelo": false
   },
   {
-   "id": "206b5c04",
+   "id": "dc44deb2",
    "t": 26.5,
    "centro": [
     -96.491,
@@ -206,7 +206,7 @@
    "corte": true
   },
   {
-   "id": "0ab4f3cd",
+   "id": "165f1526",
    "t": 30.99,
    "centro": [
     -96.491,
@@ -219,7 +219,7 @@
    "vuelo": false
   },
   {
-   "id": "a2e23bfc",
+   "id": "e57d7928",
    "t": 31,
    "centro": [
     -97.157,
@@ -233,7 +233,7 @@
    "corte": true
   },
   {
-   "id": "ebea606e",
+   "id": "c64f78b6",
    "t": 36.49,
    "centro": [
     -97.157,
@@ -246,7 +246,7 @@
    "vuelo": false
   },
   {
-   "id": "ebd5e264",
+   "id": "079201a7",
    "t": 36.5,
    "centro": [
     -80.08,
@@ -260,7 +260,7 @@
    "corte": true
   },
   {
-   "id": "b5ef0579",
+   "id": "b5a4c61a",
    "t": 41.49,
    "centro": [
     -80.08,
@@ -273,7 +273,7 @@
    "vuelo": false
   },
   {
-   "id": "1298a2f3",
+   "id": "1ed370e2",
    "t": 41.5,
    "centro": [
     -80.08,
@@ -287,7 +287,7 @@
    "corte": true
   },
   {
-   "id": "fddd284d",
+   "id": "b1bed006",
    "t": 46.99,
    "centro": [
     -80.08,
@@ -300,7 +300,7 @@
    "vuelo": false
   },
   {
-   "id": "6ffbe209",
+   "id": "bb04b8cf",
    "t": 47,
    "centro": [
     87.487,
@@ -314,7 +314,7 @@
    "corte": true
   },
   {
-   "id": "cba0753d",
+   "id": "8af58dcf",
    "t": 51.99,
    "centro": [
     87.487,
@@ -327,7 +327,7 @@
    "vuelo": false
   },
   {
-   "id": "839721b1",
+   "id": "026e9ff0",
    "t": 52,
    "centro": [
     94.138,
@@ -341,7 +341,7 @@
    "corte": true
   },
   {
-   "id": "46fe9608",
+   "id": "cc28e834",
    "t": 56.99,
    "centro": [
     94.138,
@@ -354,7 +354,7 @@
    "vuelo": false
   },
   {
-   "id": "abcc718a",
+   "id": "0b029e8c",
    "t": 57,
    "centro": [
     93.721,
@@ -368,7 +368,7 @@
    "corte": true
   },
   {
-   "id": "bc85d0e6",
+   "id": "a065a44a",
    "t": 61.49,
    "centro": [
     93.721,
@@ -381,7 +381,7 @@
    "vuelo": false
   },
   {
-   "id": "43248ef1",
+   "id": "ecb5532c",
    "t": 61.5,
    "centro": [
     93.721,
@@ -395,7 +395,7 @@
    "corte": true
   },
   {
-   "id": "eaff35b5",
+   "id": "2652b44c",
    "t": 66,
    "centro": [
     93.721,
@@ -410,7 +410,7 @@
  ],
  "elementos": [
   {
-   "id": "c2258cb9",
+   "id": "6ac92719",
    "desde": 0.5,
    "hasta": null,
    "oculto": false,
@@ -443,7 +443,7 @@
    "hitos": true
   },
   {
-   "id": "118544f0",
+   "id": "06552fd1",
    "desde": 0.2,
    "hasta": 5,
    "oculto": false,
@@ -457,7 +457,7 @@
    "lectura": "titulo"
   },
   {
-   "id": "c7a51a16",
+   "id": "c6f1b9c5",
    "desde": 5.1,
    "hasta": 9,
    "oculto": false,
@@ -476,7 +476,7 @@
    "fundido": 0.4
   },
   {
-   "id": "fd480453",
+   "id": "9b923a79",
    "desde": 9.6,
    "hasta": 13.4,
    "oculto": false,
@@ -495,7 +495,7 @@
    "fundido": 0.4
   },
   {
-   "id": "404735a8",
+   "id": "52060311",
    "desde": 13.6,
    "hasta": 17.4,
    "oculto": false,
@@ -514,7 +514,7 @@
    "fundido": 0.4
   },
   {
-   "id": "b466549a",
+   "id": "a84d8e71",
    "desde": 17.6,
    "hasta": 21.5,
    "oculto": false,
@@ -533,7 +533,7 @@
    "fundido": 0.4
   },
   {
-   "id": "ade54b11",
+   "id": "a09f369d",
    "desde": 22.1,
    "hasta": 26,
    "oculto": false,
@@ -552,7 +552,7 @@
    "fundido": 0.4
   },
   {
-   "id": "56645a74",
+   "id": "60092d9a",
    "desde": 26.6,
    "hasta": 30.5,
    "oculto": false,
@@ -571,7 +571,7 @@
    "fundido": 0.4
   },
   {
-   "id": "f70b27f5",
+   "id": "6d288a93",
    "desde": 31.1,
    "hasta": 35,
    "oculto": false,
@@ -590,7 +590,7 @@
    "fundido": 0.4
   },
   {
-   "id": "b6a9c791",
+   "id": "83704e81",
    "desde": 36.6,
    "hasta": 40.5,
    "oculto": false,
@@ -609,7 +609,7 @@
    "fundido": 0.4
   },
   {
-   "id": "c11d2a7b",
+   "id": "515199c7",
    "desde": 41.6,
    "hasta": 45.5,
    "oculto": false,
@@ -628,10 +628,11 @@
    "fundido": 0.4
   },
   {
-   "id": "e98e8505",
+   "id": "cab64f75",
    "desde": 47.1,
    "hasta": 51.5,
    "oculto": false,
+   "cruza": true,
    "tipo": "cifra",
    "nombre": "reingreso (SpaceX)",
    "valor": 7,
@@ -645,7 +646,7 @@
    "fundido": 0.4
   },
   {
-   "id": "293fad36",
+   "id": "448ee8e7",
    "desde": 52.1,
    "hasta": 56,
    "oculto": false,
@@ -664,7 +665,7 @@
    "fundido": 0.4
   },
   {
-   "id": "be7d83ef",
+   "id": "7a587a6a",
    "desde": 57.05,
    "hasta": 60.9,
    "oculto": false,
@@ -681,7 +682,7 @@
    "fundido": 0.5
   },
   {
-   "id": "52f0d75a",
+   "id": "f4fa11ed",
    "desde": 61.55,
    "hasta": 65.85,
    "oculto": false,
@@ -694,7 +695,7 @@
    "lectura": "subtitulo"
   },
   {
-   "id": "73438a32",
+   "id": "2fac0a61",
    "desde": 61.6,
    "hasta": 65.5,
    "oculto": false,

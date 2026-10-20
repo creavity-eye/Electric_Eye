@@ -1,7 +1,7 @@
 {
  "version": 1,
- "id": "20261020005143-88ab",
- "creado": "2026-10-20T00:51:43.826Z",
+ "id": "20261020011314-fp4m",
+ "creado": "2026-10-20T01:13:14.561Z",
  "nombre": "Tokio de noche",
  "ancho": 1080,
  "alto": 1920,
@@ -38,7 +38,7 @@
    "t": 0,
    "centro": [
     139.7454,
-    35.6586
+    35.65549
    ],
    "zoom": 14.6,
    "rumbo": -3,
@@ -46,26 +46,26 @@
    "curva": "suave",
    "vuelo": false,
    "plano": "plano_general",
-   "id": "ba0fefc2"
+   "id": "fd7bf772"
   },
   {
    "t": 3.84,
    "centro": [
     139.7454,
-    35.6586
+    35.65549
    ],
    "zoom": 14.83,
    "rumbo": -3,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
-   "id": "3c3a1731"
+   "id": "abd8c642"
   },
   {
    "t": 3.85,
    "centro": [
     139.7454,
-    35.6586
+    35.65549
    ],
    "zoom": 15.08,
    "rumbo": 17,
@@ -74,25 +74,25 @@
    "vuelo": false,
    "plano": "zoom_out",
    "corte": true,
-   "id": "d9aba06b"
+   "id": "8fd4460d"
   },
   {
    "t": 8,
    "centro": [
     139.7454,
-    35.6586
+    35.65549
    ],
    "zoom": 14.831,
    "rumbo": 17,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
-   "id": "311c7675"
+   "id": "f2d6ccbc"
   }
  ],
  "elementos": [
   {
-   "id": "ac7ba065",
+   "id": "b89c515e",
    "desde": 0.2,
    "hasta": 4.9,
    "oculto": false,
@@ -105,7 +105,7 @@
    "cruza": true
   },
   {
-   "id": "19c56e5d",
+   "id": "ef792419",
    "desde": 4.05,
    "hasta": 8,
    "oculto": false,
@@ -113,7 +113,7 @@
    "nombre": "Texto",
    "en": [
     139.7454,
-    35.6586
+    35.6555
    ],
    "texto": "Torre de Tokio · 333 m",
    "tamano": 26,

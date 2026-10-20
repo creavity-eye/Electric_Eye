@@ -1,7 +1,7 @@
 {
  "version": 1,
- "id": "20261020010147-fpbe",
- "creado": "2026-10-20T01:01:47.932Z",
+ "id": "20261020010857-mjai",
+ "creado": "2026-10-20T01:08:57.941Z",
  "nombre": "El asedio",
  "ancho": 1920,
  "alto": 1080,
@@ -31,7 +31,7 @@
  "esquema": 2,
  "camara": [
   {
-   "id": "2d2a09e4",
+   "id": "8d3f07cf",
    "t": 0,
    "centro": [
     -67,
@@ -45,7 +45,7 @@
    "plano": "zoom_in"
   },
   {
-   "id": "668dddc7",
+   "id": "b2bb690c",
    "t": 3.49,
    "centro": [
     -67,
@@ -58,7 +58,7 @@
    "vuelo": false
   },
   {
-   "id": "1d6ed12f",
+   "id": "12754814",
    "t": 3.5,
    "centro": [
     -66.5,
@@ -73,7 +73,7 @@
    "corte": true
   },
   {
-   "id": "a67c4380",
+   "id": "8bdd52ca",
    "t": 6.49,
    "centro": [
     -66.5,
@@ -86,7 +86,7 @@
    "vuelo": false
   },
   {
-   "id": "f3da5e67",
+   "id": "5a14f95d",
    "t": 6.5,
    "centro": [
     -66.6,
@@ -101,7 +101,7 @@
    "corte": true
   },
   {
-   "id": "b274dd4f",
+   "id": "9aea4398",
    "t": 9.49,
    "centro": [
     -66.6,
@@ -114,7 +114,7 @@
    "vuelo": false
   },
   {
-   "id": "6f5d24f3",
+   "id": "7400c46c",
    "t": 9.5,
    "centro": [
     -66.6,
@@ -128,7 +128,7 @@
    "corte": true
   },
   {
-   "id": "7a7ee7a0",
+   "id": "e33caf3b",
    "t": 11.99,
    "centro": [
     -66.6,
@@ -141,7 +141,7 @@
    "vuelo": false
   },
   {
-   "id": "1c59137f",
+   "id": "4b8d98a8",
    "t": 12,
    "centro": [
     -66.5,
@@ -156,7 +156,7 @@
    "corte": true
   },
   {
-   "id": "e0693fba",
+   "id": "9a2ef4e0",
    "t": 15,
    "centro": [
     -66.5,
@@ -171,7 +171,7 @@
  ],
  "elementos": [
   {
-   "id": "bc74eb2b",
+   "id": "09188f9f",
    "desde": 0,
    "hasta": null,
    "oculto": false,
@@ -186,7 +186,7 @@
    "fundido": 0.6
   },
   {
-   "id": "fdd94ea8",
+   "id": "98a7c96f",
    "desde": 0,
    "hasta": 3.5,
    "oculto": false,
@@ -201,7 +201,7 @@
    "fundido": 0.6
   },
   {
-   "id": "ce6c631f",
+   "id": "59103798",
    "desde": 0.4,
    "hasta": null,
    "oculto": false,
@@ -210,7 +210,7 @@
    "fundido": 0.5
   },
   {
-   "id": "4feae618",
+   "id": "535b1855",
    "desde": 0.2,
    "hasta": 4.6,
    "oculto": false,
@@ -224,7 +224,7 @@
    "cruza": true
   },
   {
-   "id": "6114db0d",
+   "id": "ed0becd6",
    "desde": 3.55,
    "hasta": 6.5,
    "oculto": false,
@@ -243,7 +243,7 @@
    "fundido": 0.2
   },
   {
-   "id": "6773e969",
+   "id": "e98647ff",
    "desde": 6.5,
    "hasta": 15,
    "oculto": false,
@@ -266,7 +266,7 @@
    "rumbo": 190
   },
   {
-   "id": "07ad8ac3",
+   "id": "6437f2c3",
    "desde": 6.6,
    "hasta": 15,
    "oculto": false,
@@ -289,7 +289,7 @@
    "rumbo": 190
   },
   {
-   "id": "fe3d5dfb",
+   "id": "e52455f2",
    "desde": 6.7,
    "hasta": 15,
    "oculto": false,
@@ -312,9 +312,9 @@
    "rumbo": 190
   },
   {
-   "id": "115a46c5",
-   "desde": 0.05,
-   "hasta": 2.85,
+   "id": "373c4ead",
+   "desde": 12.05,
+   "hasta": 14.85,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Texto",
@@ -331,9 +331,9 @@
    "fundido": 0.4
   },
   {
-   "id": "5c9d8cc4",
+   "id": "84df9a10",
    "desde": 9.55,
-   "hasta": 13.05,
+   "hasta": 11.35,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Texto",
@@ -347,10 +347,10 @@
    "mayusculas": true,
    "cursiva": false,
    "espaciado": 0.2,
-   "fundido": 0.4
+   "fundido": 0.2
   },
   {
-   "id": "80db828e",
+   "id": "5cec4a2b",
    "desde": 12,
    "hasta": 15,
    "oculto": false,
@@ -383,7 +383,7 @@
    "tamanoMovil": 1
   },
   {
-   "id": "f4ba93b3",
+   "id": "e677a24f",
    "desde": 12.1,
    "hasta": 15,
    "oculto": false,
