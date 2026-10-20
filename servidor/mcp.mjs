@@ -1786,7 +1786,11 @@ servidor.registerTool('buscar_bases', {
 });
 
 // ── Épocas y frentes con datos (src/epocas.ts, public/data/historico) ─────────────────────
-const leerHistorico = (archivo) => JSON.parse(readFileSync(join(RAIZ, 'public', 'data', 'historico', archivo), 'utf8'));
+const cacheHistorico = new Map();
+const leerHistorico = (archivo) => {
+  if (!cacheHistorico.has(archivo)) cacheHistorico.set(archivo, JSON.parse(readFileSync(join(RAIZ, 'public', 'data', 'historico', archivo), 'utf8')));
+  return cacheHistorico.get(archivo);
+};
 // Años con fronteras (los a. C. en negativo), de indice.json: el mismo criterio que src/epocas.ts (el más cercano; a igual
 // distancia, el anterior: 117 → 100, 1939 → 1938).
 const ANIOS_EPOCA = leerHistorico('indice.json').anios;
@@ -2319,14 +2323,24 @@ const cajaRotulo = (e) => {
   const em = Math.max(...lineas, 1);
   return {ancho: em * tam + 12, alto: lineas.length * tam * 1.25 + 8, subir: e.tipo === 'pin' ? tam * 1.6 : 0};
 };
+/** Punto y nombre del rótulo automático de una entidad de época (el primero, si tiene dos), o null. */
+const rotuloEpoca = (id, anio) => {
+  try {
+    const f = leerHistorico(`mundo_${anioConDatos(anio)}.geojson`).features.find((x) => x.properties?.tipo === 'rotulo' && x.properties.id === id);
+    return f ? {nombre: f.properties.nombre, en: f.geometry.coordinates, zoomMin: f.properties.min_label ?? 0} : null;
+  } catch {
+    return null;
+  }
+};
 /** ¿Se pisan dos rótulos en algún momento en que coinciden? Devuelve el primero (con el zoom), o null. */
-const rotulosChocan = (p, a, b) => {
+const rotulosChocan = (p, a, b, zoomMin = -Infinity) => {
   const desde = Math.max(a.desde ?? 0, b.desde ?? 0);
   const hasta = Math.min(a.hasta ?? p.duracion ?? 60, b.hasta ?? p.duracion ?? 60);
   const [ca, cb] = [cajaRotulo(a), cajaRotulo(b)];
   const lat = (a.en[1] + b.en[1]) / 2;
   for (let t = desde; t <= hasta + 1e-6; t += 0.5) {
     const z = zoomEn(p, t);
+    if (z < zoomMin) continue; // el rótulo aún no sale a ese zoom (min_label)
     // km por px CSS en el lienzo de referencia (teselas de 512 px).
     const kmPx = (40075 * Math.cos((lat * Math.PI) / 180)) / (512 * 2 ** z);
     const dx = Math.abs(a.en[0] - b.en[0]) * 111.32 * Math.cos((lat * Math.PI) / 180) / kmPx;
@@ -2448,6 +2462,24 @@ export const revisarProyecto = (p, ajustesHitos = null) => {
         }
       }
       if (d < lim) fallos.push(`«${a.nombre ?? a.texto ?? a.tipo}» y «${b.nombre ?? b.texto ?? b.tipo}» están a ${Math.round(d)} km y a la vez: se tapan. Sepáralos o haz que aparezcan en momentos distintos.`);
+    }
+  }
+  // Un texto de la pieza encima del nombre automático de una entidad de época que la pieza resalta («CONGRESO DE VIENA»
+  // sobre REINO DE LAS DOS SICILIAS, «TRAJANO» sobre ITALIA; épocas, 20-10): el editor apaga ese nombre mientras el
+  // texto lo pisa y la entidad se queda sin nombre. Se mide igual que dos rótulos (rotulosChocan), con el punto de rótulo
+  // de la época (public/data/historico) y la letra del atlas.
+  for (const e of els.filter((x) => x.tipo === 'pais' && x.epoca != null && !(p.opciones?.ocultarRotulos ?? []).includes(x.iso))) {
+    const r = rotuloEpoca(e.iso, e.epoca);
+    if (!r) continue;
+    const nombre = {tipo: 'texto', texto: String(r.nombre).toUpperCase(), tamano: 20, espaciado: 0.15, en: r.en, desde: e.desde, hasta: e.hasta};
+    for (const x of els.filter((q) => q.tipo === 'texto' && Array.isArray(q.en) && String(q.texto ?? '').trim() && coinciden(q, e))) {
+      // El atlas adelanta un nivel los nombres de la historia (estilos.ts): se mira desde min_label − 1.
+      // Hasta 0,1 s antes de que acabe: en su último instante ya ha cortado el plano (otro zoom) y el texto se ha ido.
+      const choque = rotulosChocan(p, {...x, hasta: (x.hasta ?? p.duracion ?? 60) - 0.1}, nombre, r.zoomMin - 1);
+      if (choque) {
+        fallos.push(`«${x.texto}» tapa el nombre de «${r.nombre}» hacia el segundo ${choque.t} (zoom ${choque.zoom}): el nombre se ` +
+          `apaga mientras dure el texto. Mueve el texto (≈ ${choque.mover} km) o que no coincidan en el tiempo.`);
+      }
     }
   }
   // Rótulos de agua (mares, estrechos, golfos, canales) que caen en buena parte sobre tierra: cruzan la costa y no se

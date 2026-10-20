@@ -571,7 +571,7 @@ export const ESCENARIOS = [
       {tipo: 'pais', pais: 'Imperio otomano', epoca: 1914, color: 'adversario', bando: 'Potencias Centrales', desde: 8.4},
       {tipo: 'texto', en: [29.2, 41.9], texto: 'Desde nov. 1914', tamano: 16, desde: 8.6, hasta: 11, solo: 'h'},  // en [31, 40.6] salía cortado en la esquina borrosa
       {tipo: 'pais', pais: 'Reino de Italia', epoca: 1914, color: 'occidente_aliado', bando: 'Entente', desde: 9.4},
-      {tipo: 'texto', en: [12.5, 43.6], texto: 'Desde 1915', tamano: 16, desde: 9.4, hasta: 11, v: {tamano: 11, texto: '1915', en: [13.5, 43.3]}},
+      {tipo: 'texto', en: [12.5, 43.6], texto: 'Desde 1915', tamano: 16, desde: 9.4, hasta: 11, v: {tamano: 11, texto: '1915', en: [11.2, 43.5]}},  // en 13,5° E tapaba MONTENEGRO (revisor, 20-10)
       {tipo: 'ruta', puntos: [[6.2, 50.75], [5.0, 50.6], [3.6, 50.3], [2.9, 49.4]], estilo: 'ataque', anchoKm: 70, color: 'adversario', trazo: 3, desde: 11.6, hasta: 17.2},
       {tipo: 'zona', en: [3.2, 48.95], estilo: 'objetivo', radioKm: 35, desde: 14.6, hasta: 17.2},
       {tipo: 'texto', en: [3.2, 48.55], texto: 'Marne · sept. 1914', tamano: 18, desde: 14.8, hasta: 17.2, v: {tamano: 12, texto: 'Marne', en: [3.4, 48.6]}},  // entero salía cortado por la izquierda
