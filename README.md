@@ -70,7 +70,7 @@ vistas previas, la exporta en segundo plano y pasa un control de calidad al víd
   *Bloqueo de Taiwán*, *Ormuz*, *El frente de Ucrania*, *Corea* y *Mar de China Meridional* ([Galería de escenarios](#galería-de-escenarios)).
 - **Colores de bloque**: carmesí comunista y azul occidental, con tres tonos cada uno; China siempre en rojo y Rusia
   deja el rojo el 26-12-1991 ([Colores de bloque](#colores-de-bloque)).
-- **Épocas con fronteras históricas** (1914, 1920, 1938, 1945, 1956, 1960, 1994) con transición animada entre años, y
+- **Épocas con fronteras históricas** (de 3000 a. C. a 1994, 46 instantáneas; selector «Época» en la barra) con transición animada entre años, y
   frente de Ucrania con datos de DeepStateMap (hasta el 17-10-2026) y una serie de fuente libre (Perelik oficial de Ucrania + OCHA) de contraste.
 - **Foco y rótulos estables**: los nombres se deciden una vez por plano, entran y salen con fundido, quedan dentro de
   su país y fuera de la zona desenfocada; solo las capitales de la historia.
@@ -716,7 +716,7 @@ Más en [docs/AGENTES.md](docs/AGENTES.md).
 | 🌃 **Tierra de noche** | Luces de las ciudades (NASA Black Marble + población) y apagones animados. |
 | 🗺️ **Atlas de documental** | Paleta medida en la referencia, relieve fijo (sin "hervor" al acercar), mar en 8 terrazas de profundidad, costas sin trazo, rótulos con serifa tumbados sobre el mapa y solo de los países de la historia. |
 | 🔎 **Foco y rótulos estables** | Nombres fijos por plano y con fundido, dentro de su país (o abreviados), fuera de la franja desenfocada y de la zona de botones del Reel; solo las capitales de la historia. |
-| 🕰️ **Épocas** | Fronteras y nombres de 1914, 1920, 1938, 1945, 1956, 1960 y 1994, con fundido entre años; rótulo de fecha, leyenda de bandos y etalonaje de archivo. |
+| 🕰️ **Épocas** | Fronteras y nombres de 3000 a. C. a 1994 (46 instantáneas, estilo grabado antes de 1900, «fronteras aproximadas»), con fundido entre años; rótulo de fecha, leyenda de bandos y etalonaje de archivo. |
 | 🟥🟦 **Colores de bloque** | Comunistas en carmesí y Occidente en azul, tres tonos cada uno; el cambio de color se funde sin destello. |
 | 🧊 **Piezas en 3D** | Fichas, peanas y [274 piezas](docs/CATALOGO-3D.md) con las medidas de sus clases reales y la pintura de cada país, con luz y sombra. Los aviones, drones y misiles vuelan por su ruta orientados al rumbo. |
 | 🏙️ **Ciudades** | 100 ciudades: plano de calles 2D de OpenStreetMap, ciudad 3D con sus monumentos y kit urbano a pie de calle. |

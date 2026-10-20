@@ -1783,9 +1783,12 @@ servidor.registerTool('buscar_bases', {
 });
 
 // ── Épocas y frentes con datos (src/epocas.ts, public/data/historico) ─────────────────────
-const ANIOS_EPOCA = [1914, 1920, 1938, 1945, 1956, 1960, 1994];
-const anioConDatos = (a) => ANIOS_EPOCA.filter((x) => x <= a).pop() ?? ANIOS_EPOCA[0];
 const leerHistorico = (archivo) => JSON.parse(readFileSync(join(RAIZ, 'public', 'data', 'historico', archivo), 'utf8'));
+// Años con fronteras (los a. C. en negativo), de indice.json: el mismo criterio que src/epocas.ts (el más cercano; a igual
+// distancia, el anterior: 117 → 100, 1939 → 1938).
+const ANIOS_EPOCA = leerHistorico('indice.json').anios;
+const anioConDatos = (a) => ANIOS_EPOCA.reduce((m, x) => (Math.abs(x - a) < Math.abs(m - a) ? x : m), ANIOS_EPOCA[0]);
+const textoAnio = (a) => (a < 0 ? `${-a} a. C.` : a < 1000 ? `${a} d. C.` : String(a));
 /** Nombres que entiende una época: los de cada entidad (español e inglés), sus grupos y los ISO-3 actuales. */
 const nombresEpoca = (anio) => {
   const fc = leerHistorico(`mundo_${anioConDatos(anio)}.geojson`);
@@ -1799,8 +1802,11 @@ const nombresEpoca = (anio) => {
 };
 
 servidor.registerTool('epoca', {
-  title: 'Época (fronteras de otro año)', description: 'Pinta y rotula el mapa con las fronteras de un año (1914, 1920, 1938, ' +
-    '1945, 1956, 1960 o 1994; otro año usa el último anterior: 1939 → 1938). Nombres en español (Imperio alemán, Austria-Hungría, ' +
+  title: 'Época (fronteras de otro año)', description: 'Pinta y rotula el mapa con las fronteras de un año, de 3000 a. C. a 1994 ' +
+    '(años a. C. en negativo: -500 = 500 a. C.). Hay instantáneas de 3000, 2000, 1500, 1000, 700, 500, 400, 323, 300, 200, 100 ' +
+    'y 1 a. C.; 100–1400 cada siglo, 1279, 1492, 1500, 1530, 1600, 1650, 1700, 1715, 1783, 1800, 1815, 1880, 1900, 1914, 1920, ' +
+    '1938, 1945, 1956, 1960 y 1994; otro año usa la más cercana (Roma en 117 → 100; 1939 → 1938). Nombres en español (Imperio ' +
+    'romano, Imperio bizantino, Califato omeya, Sacro Imperio Romano Germánico, Imperio mongol, Imperio otomano, Imperio alemán, Austria-Hungría, ' +
     'Imperio otomano, Imperio ruso, URSS, RSS de Ucrania (1945), Zona soviética/británica/estadounidense/francesa o "Alemania ' +
     '(zonas de ocupación)" (1945), RDA, RFA, Vietnam del Norte/Sur (1956), Indochina francesa…). Varias llamadas seguidas con ' +
     'desde/hasta encadenan épocas: la nueva se funde sobre la anterior en "fundido" segundos (transición 1938 → 1945). ' +
@@ -1808,7 +1814,7 @@ servidor.registerTool('epoca', {
     'etalonaje de archivo (archivo 0–1, sepia suave) y el crédito de historical-basemaps (GPL-3.0) a la línea de fuente. ' +
     'Datos de escala mundial: bordes aproximados.',
   inputSchema: {
-    anio: z.number().int().min(1800).max(2030),
+    anio: z.number().int().min(-3000).max(2030).describe('año; a. C. en negativo (-500 = 500 a. C.)'),
     desde: z.number().default(0), hasta: z.number().nullable().optional(), fundido: z.number().min(0).optional()
       .describe('segundos de la transición desde la época anterior (por defecto 1,5)'),
     paises: z.array(z.object({nombre: z.string().describe('nombre de la época (Imperio alemán) o ISO-3 actual (FRA)'),
@@ -1818,16 +1824,25 @@ servidor.registerTool('epoca', {
     fecha: z.boolean().optional().describe('rótulo con el año, arriba a la izquierda (por defecto sí)'),
     leyenda: z.boolean().optional().describe('leyenda de bandos abajo a la izquierda (por defecto sí si hay bandos)'),
     archivo: z.number().min(0).max(1).optional().describe('etalonaje de archivo: sepia suave y grano mínimo (0,4–0,6 para 1914–1945)'),
+    estilo_antiguo: z.boolean().optional().describe('antes de 1900 el mapa pasa al estilo grabado (papel antiguo) si no lo ' +
+      'era; false para conservar el estilo actual'),
   },
 }, async (a) => {
   const p = await proyectoActual();
   const anio = anioConDatos(a.anio);
   const nombres = nombresEpoca(anio);
   const avisos = [];
-  if (anio !== a.anio) avisos.push(`No hay fronteras de ${a.anio}: se usan las de ${anio}.`);
+  if (anio !== a.anio) avisos.push(`No hay fronteras de ${textoAnio(a.anio)}: se usan las de ${textoAnio(anio)} (las más cercanas).`);
   const fundido = a.fundido ?? 1.5;
   const nuevos = [];
-  nuevos.push({id: randomUUID().slice(0, 8), tipo: 'epoca', nombre: `Época ${a.anio}`, anio: a.anio, desde: a.desde, hasta: a.hasta ?? null,
+  // Estilo de mapa antiguo por defecto para una época anterior a 1900 (el mismo criterio que el selector «Época» del editor).
+  let estiloNuevo = false;
+  if (a.anio < 1900 && a.estilo_antiguo !== false && p.estilo !== 'grabado') {
+    avisos.push(`Estilo ${p.estilo} → grabado (mapa antiguo; estilo_antiguo: false para conservarlo).`);
+    p.estilo = 'grabado';
+    estiloNuevo = true;
+  }
+  nuevos.push({id: randomUUID().slice(0, 8), tipo: 'epoca', nombre: `Época ${textoAnio(a.anio)}`, anio: a.anio, desde: a.desde, hasta: a.hasta ?? null,
     fundido, oculto: false, ...(a.rotulos === false ? {rotulos: false} : {})});
   for (const q of a.paises ?? []) {
     const iso = /^[A-Z]{3}$/.test(q.nombre);
@@ -1851,9 +1866,11 @@ servidor.registerTool('epoca', {
   }
   p.elementos.push(...nuevos);
   if (a.archivo != null) p.opciones = {...p.opciones, archivo: a.archivo};
-  anadirCreditos(p, ['Fronteras: historical-basemaps (GPL-3.0)']);
-  await cargar(p);
-  return texto({elementos: nuevos.map((e) => ({id: e.id, tipo: e.tipo, nombre: e.nombre})), fronteras: anio, fuente: p.fuente,
+  p.fuente = String(p.fuente ?? '').replace(/Fronteras:\s*historical-basemaps/i, 'Fronteras aproximadas: historical-basemaps');
+  if (!/historical-basemaps/i.test(p.fuente)) anadirCreditos(p, ['Fronteras aproximadas: historical-basemaps (GPL-3.0)']);
+  if (estiloNuevo) await orden('cargar', {proyecto: p, estiloNuevo});
+  else await cargar(p);
+  return texto({elementos: nuevos.map((e) => ({id: e.id, tipo: e.tipo, nombre: e.nombre})), fronteras: textoAnio(anio), fuente: p.fuente,
     ...(avisos.length ? {avisos} : {})});
 });
 

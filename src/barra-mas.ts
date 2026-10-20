@@ -1,8 +1,8 @@
 // Barra superior que cabe en cualquier ancho (1280–1920 px y más): si no cabe, los botones menos usados pasan, en este
 // orden, a un menú «⋯ Más» al final de la barra. Se mueven los mismos nodos (conservan sus eventos) y vuelven a su sitio
 // cuando hay hueco. «Chat» y «Exportar vídeo» nunca se pliegan.
-// En pantallas de 1280–1366 px, después de los botones también se pliegan los selectores de FPS, zona segura y formato.
-const ORDEN = ['b-demo', 'b-trabajos', 'b-tema', 'b-borrador', 'b-png', 'b-abrir', 'b-guardar', 'b-nuevo', 'l-fps', 'l-zona', 'l-formato'];
+// En pantallas de 1280–1366 px, después de los botones también se pliegan los selectores de época, FPS, zona segura y formato.
+const ORDEN = ['b-demo', 'b-trabajos', 'b-tema', 'b-borrador', 'b-png', 'b-abrir', 'b-guardar', 'b-nuevo', 'l-epoca', 'l-fps', 'l-zona', 'l-formato'];
 
 export function iniciarBarraMas(): void {
   const barra = document.querySelector<HTMLElement>('.barra');

@@ -296,6 +296,46 @@ export const CASOS = [
     },
   },
   {
+    id: 'imperio-crece', protagonistas: ['Roma'], pedido: 'Imperio que crece: Roma, de 500 a. C. a 100 d. C.',
+    hoja: [2, 7.5, 12.5, 17.5, 22.5, 28],
+    // Fronteras: historical-basemaps (GPL-3.0), solo años con instantánea (el año de la esquina es el de los datos). Hechos
+    // de manual: República (509 a. C., fecha tradicional), guerras samnitas (343–290 a. C.), Zama (202 a. C.), destrucción
+    // de Cartago (146 a. C.), Augusto princeps (27 a. C.), Trajano emperador (98 d. C.).
+    async montar({llamar}) {
+      await plan(llamar, 'Imperio que crece (30 s): Roma de 500 a. C. a 100 d. C. en seis épocas encadenadas, de la ciudad al ' +
+        'Mediterráneo entero; un hecho por paso, Cartago como rival en 200 a. C.; cierre con la pregunta.');
+      await llamar('nuevo_proyecto', {nombre: 'De ciudad a imperio', duracion: 30});
+      await llamar('planos_de_camara', {planos: [
+        {tipo: 'zoom_in', desde: 0, duracion: 5, centro: [12.6, 41.9], zoom: 5.4},
+        {tipo: 'plano_medio', desde: 5, duracion: 5, centro: [13.5, 41.4], zoom: 5.0},
+        {tipo: 'plano_general', desde: 10, duracion: 5, centro: [11.5, 39.4], zoom: 4.3},
+        {tipo: 'plano_general', desde: 15, duracion: 5, centro: [11.5, 39.5], zoom: 3.8},
+        {tipo: 'zoom_out', desde: 20, duracion: 5, centro: [14, 40.5], zoom: 3.3},
+        {tipo: 'plano_general', desde: 25, duracion: 5, centro: [15, 41], zoom: 3.1},
+      ]});
+      const roma = {color: '#A0452E', bando: 'Roma'};
+      const pasos = [[-500, 'Roma'], [-300, 'República romana'], [-200, 'Roma'], [-100, 'República romana'], [-1, 'Imperio romano'],
+        [100, 'Imperio romano']];
+      for (const [i, [anio, nombre]] of pasos.entries()) {
+        await llamar('epoca', {anio, desde: i * 5, hasta: i < pasos.length - 1 ? (i + 1) * 5 + 0.2 : null, ...(i ? {} : {archivo: 0.4}),
+          paises: [{nombre, ...roma}, ...(anio === -200 ? [{nombre: 'Cartago', color: '#5E7F94', bando: 'Cartago'}] : [])]});
+      }
+      await llamar('anadir_elementos', {elementos: [
+        {tipo: 'titulo', texto: 'De ciudad a imperio', desde: 0.2, hasta: 4.8, lectura: 'titulo', cruza: true},
+        {tipo: 'pin', en: [12.5, 41.9], texto: 'Roma', color: '#A0452E', bando: 'Roma', desde: 0.6, hasta: 4.6},
+        {tipo: 'texto', texto: 'Guerras samnitas', en: [14.8, 41.3], desde: 5.3, hasta: 9.3},
+        {tipo: 'texto', texto: 'Zama, 202 a. C.', en: [9.4, 36.2], desde: 10.3, hasta: 14.3},
+        // Áreas medidas sobre el polígono de historical-basemaps recortado a la tierra (campo «area», km²): Roma en
+        // 200 a. C. 512 676 km²; Imperio romano en 100 d. C. 4 615 516 km². Fronteras aproximadas: se dan con «≈».
+        {tipo: 'texto', texto: '≈ 510 000 km²', en: [13.5, 43.2], desde: 10.6, hasta: 14.6, cruza: true},
+        {tipo: 'texto', texto: 'Cartago cae, 146 a. C.', en: [10.3, 36.85], desde: 15.3, hasta: 19.3},
+        {tipo: 'texto', texto: 'Augusto, 27 a. C.', en: [12.5, 41.9], desde: 20.3, hasta: 24.3},
+        {tipo: 'texto', texto: 'Trajano: ≈ 4,6 M km²', en: [12.5, 41.9], desde: 25.3, hasta: 29.3},
+        {tipo: 'titulo', texto: '¿Por qué cayó?', desde: 27.6, hasta: 30, lectura: 'cta'},
+      ]});
+    },
+  },
+  {
     id: 'perfil-pais', protagonistas: ['Chile'], pedido: 'Perfil de país en 60 s: Chile',
     // Longitud medida con medir (Arica–cabo de Hornos). Ojos del Salado 6893 m (Instituto Geográfico Militar de Chile).
     // Población: 18 480 432 habitantes (INE, Censo 2024). Atacama, el desierto no polar más seco (NASA).
