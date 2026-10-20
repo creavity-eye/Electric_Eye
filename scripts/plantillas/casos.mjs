@@ -342,10 +342,10 @@ export const CASOS = [
     // En 9:16 el encuadre es más abierto y los nombres de país crecen: los dos rótulos del primer plano, lejos del nombre.
     async vertical({llamar, pagina}) {
       const p = await pagina.evaluate(() => window.mm.p);
-      // Un solo rótulo en el primer plano (en 9:16 los dos no caben sin pisar los nombres): Francia, al norte del nombre.
+      // Un solo rótulo en el primer plano (en 9:16 los dos no caben sin pisar los nombres): en el centro del plano (Lorena), entre los dos nombres.
       for (const e of p.elementos.filter((x) => x.texto === 'CDU/CSU 30 %')) await llamar('borrar_elementos', {ids: [e.id]});
       for (const e of p.elementos.filter((x) => x.texto === 'RN 31,4 %')) {
-        await llamar('editar_elemento', {id: e.id, cambios: {en: [2.4, 48.9], hasta: 7.4}});
+        await llamar('editar_elemento', {id: e.id, cambios: {en: [6.0, 48.4], hasta: 7.4}});
       }
     },
     // Parlamento Europeo (results.elections.europa.eu, sesión constitutiva de julio de 2024): PPE 188, S&D 136, PfE 84,

@@ -1,0 +1,1157 @@
+{
+ "version": 1,
+ "id": "20261019235736-fvp6",
+ "creado": "2026-10-19T23:57:36.228Z",
+ "nombre": "Chile en 60 s",
+ "ancho": 1920,
+ "alto": 1080,
+ "fps": 30,
+ "duracion": 60,
+ "estilo": "atlas",
+ "opciones": {
+  "relieve": true,
+  "terreno3d": false,
+  "exageracion": 1.4,
+  "globo": false,
+  "etiquetasPaises": true,
+  "soloHistoria": true,
+  "modelos3d": true,
+  "ciudades": true,
+  "rios": false,
+  "provincias": false,
+  "mares": true,
+  "colorearPaises": false,
+  "grano": 0,
+  "vineta": 0.45,
+  "desenfoque": 0.6,
+  "etalonaje": 0,
+  "idioma": "es"
+ },
+ "fuente": "Natural Earth · AWS Terrain Tiles",
+ "esquema": 2,
+ "camara": [
+  {
+   "id": "c1213425",
+   "t": 0,
+   "centro": [
+    -72.319,
+    -38.152
+   ],
+   "zoom": 3.2,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "zoom_in"
+  },
+  {
+   "id": "4690bda4",
+   "t": 2.99,
+   "centro": [
+    -72.319,
+    -38.152
+   ],
+   "zoom": 3.649,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "939fc304",
+   "t": 3,
+   "centro": [
+    -70.5,
+    -33
+   ],
+   "zoom": 3.4,
+   "rumbo": 25,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_general",
+   "corte": true
+  },
+  {
+   "id": "76ad9498",
+   "t": 6.22,
+   "centro": [
+    -70.5,
+    -33
+   ],
+   "zoom": 3.545,
+   "rumbo": 25,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "c8956727",
+   "t": 6.23,
+   "centro": [
+    -71.60052,
+    -18.48
+   ],
+   "zoom": 5,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_medio",
+   "corte": true
+  },
+  {
+   "id": "9e649ce7",
+   "t": 9.44,
+   "centro": [
+    -69.0275,
+    -18.48
+   ],
+   "zoom": 5,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "f0b43981",
+   "t": 9.45,
+   "centro": [
+    -70.07,
+    -32.82
+   ],
+   "zoom": 6,
+   "rumbo": 25,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "detalle",
+   "corte": true
+  },
+  {
+   "id": "ab381a16",
+   "t": 12.67,
+   "centro": [
+    -70.07,
+    -32.82
+   ],
+   "zoom": 6.145,
+   "rumbo": 25,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "528b861d",
+   "t": 12.68,
+   "centro": [
+    -68.54,
+    -27.11
+   ],
+   "zoom": 7,
+   "rumbo": 0,
+   "inclinacion": 0,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "cenital",
+   "corte": true
+  },
+  {
+   "id": "865d9677",
+   "t": 15.9,
+   "centro": [
+    -68.54,
+    -27.11
+   ],
+   "zoom": 7.145,
+   "rumbo": 0,
+   "inclinacion": 0,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "b2cddfd5",
+   "t": 15.91,
+   "centro": [
+    -70.8574,
+    -33.36927
+   ],
+   "zoom": 7.5,
+   "rumbo": 25,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_medio",
+   "corte": true
+  },
+  {
+   "id": "00dcd52b",
+   "t": 19.13,
+   "centro": [
+    -70.44388,
+    -33.53016
+   ],
+   "zoom": 7.5,
+   "rumbo": 25,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "dc5ef126",
+   "t": 19.14,
+   "centro": [
+    -70.65,
+    -33.45
+   ],
+   "zoom": 7,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "detalle",
+   "corte": true
+  },
+  {
+   "id": "111049bf",
+   "t": 22.36,
+   "centro": [
+    -70.65,
+    -33.45
+   ],
+   "zoom": 7.145,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "d3cb22ea",
+   "t": 22.37,
+   "centro": [
+    -71.8274,
+    -32.9689
+   ],
+   "zoom": 7.5,
+   "rumbo": 25,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_medio",
+   "corte": true
+  },
+  {
+   "id": "f01d5627",
+   "t": 25.59,
+   "centro": [
+    -71.41388,
+    -33.13053
+   ],
+   "zoom": 7.5,
+   "rumbo": 25,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "3206da6f",
+   "t": 25.6,
+   "centro": [
+    -70.4,
+    -23.65
+   ],
+   "zoom": 6.5,
+   "rumbo": 0,
+   "inclinacion": 0,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "cenital",
+   "corte": true
+  },
+  {
+   "id": "5b7543e6",
+   "t": 28.81,
+   "centro": [
+    -70.4,
+    -23.65
+   ],
+   "zoom": 6.645,
+   "rumbo": 0,
+   "inclinacion": 0,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "8dadf17a",
+   "t": 28.82,
+   "centro": [
+    -68.9,
+    -22.29
+   ],
+   "zoom": 7,
+   "rumbo": 25,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "detalle",
+   "corte": true
+  },
+  {
+   "id": "a61ac0ec",
+   "t": 32.04,
+   "centro": [
+    -68.9,
+    -22.29
+   ],
+   "zoom": 7.145,
+   "rumbo": 25,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "a954e32c",
+   "t": 32.05,
+   "centro": [
+    -72.94,
+    -41.47
+   ],
+   "zoom": 6.5,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false,
+   "corte": true
+  },
+  {
+   "id": "e4b2918b",
+   "t": 35.27,
+   "centro": [
+    -72.94,
+    -41.47
+   ],
+   "zoom": 6.597,
+   "rumbo": 2.41,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false
+  },
+  {
+   "id": "ab00c109",
+   "t": 35.28,
+   "centro": [
+    -73.9,
+    -42.6
+   ],
+   "zoom": 6.5,
+   "rumbo": 27.42,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_general",
+   "corte": true
+  },
+  {
+   "id": "a1636af9",
+   "t": 38.5,
+   "centro": [
+    -73.9,
+    -42.6
+   ],
+   "zoom": 6.645,
+   "rumbo": 27.42,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "f7cd4b5b",
+   "t": 38.51,
+   "centro": [
+    -69.4,
+    -23.8
+   ],
+   "zoom": 6,
+   "rumbo": 2.42,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_general",
+   "corte": true
+  },
+  {
+   "id": "0f4542ec",
+   "t": 41.51,
+   "centro": [
+    -69.4,
+    -23.8
+   ],
+   "zoom": 6.135,
+   "rumbo": 2.42,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "80f92ecc",
+   "t": 41.52,
+   "centro": [
+    -69.4,
+    -23.8
+   ],
+   "zoom": 6.2,
+   "rumbo": 27.42,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "zoom_out",
+   "corte": true
+  },
+  {
+   "id": "50f9cd5d",
+   "t": 44.52,
+   "centro": [
+    -69.4,
+    -23.8
+   ],
+   "zoom": 5.75,
+   "rumbo": 27.42,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "be48b2d9",
+   "t": 44.53,
+   "centro": [
+    -68.2,
+    -22.91
+   ],
+   "zoom": 7,
+   "rumbo": 2.42,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "detalle",
+   "corte": true
+  },
+  {
+   "id": "b49d3e7d",
+   "t": 47.53,
+   "centro": [
+    -68.2,
+    -22.91
+   ],
+   "zoom": 7.135,
+   "rumbo": 2.42,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "f210909f",
+   "t": 47.54,
+   "centro": [
+    -71.71253,
+    -52.90651
+   ],
+   "zoom": 5.5,
+   "rumbo": 27.42,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_medio",
+   "corte": true
+  },
+  {
+   "id": "c67ddf7c",
+   "t": 50.76,
+   "centro": [
+    -70.0925,
+    -53.41044
+   ],
+   "zoom": 5.5,
+   "rumbo": 27.42,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "1756f238",
+   "t": 50.77,
+   "centro": [
+    -67.27,
+    -55.98
+   ],
+   "zoom": 6,
+   "rumbo": 2.42,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "zoom_out",
+   "corte": true
+  },
+  {
+   "id": "a03a4f85",
+   "t": 53.99,
+   "centro": [
+    -67.27,
+    -55.98
+   ],
+   "zoom": 5.517,
+   "rumbo": 2.42,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "f1520edd",
+   "t": 54,
+   "centro": [
+    -72.319,
+    -38.152
+   ],
+   "zoom": 3.2,
+   "rumbo": 27.42,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_general",
+   "corte": true
+  },
+  {
+   "id": "1c078bec",
+   "t": 56.99,
+   "centro": [
+    -72.319,
+    -38.152
+   ],
+   "zoom": 3.335,
+   "rumbo": 27.42,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "6297a5d9",
+   "t": 57,
+   "centro": [
+    -72.319,
+    -38.152
+   ],
+   "zoom": 3.2,
+   "rumbo": 2.42,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_general",
+   "corte": true
+  },
+  {
+   "id": "d45476e0",
+   "t": 60,
+   "centro": [
+    -72.319,
+    -38.152
+   ],
+   "zoom": 3.335,
+   "rumbo": 2.42,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false
+  }
+ ],
+ "elementos": [
+  {
+   "id": "4395eac6",
+   "desde": 0,
+   "hasta": null,
+   "oculto": false,
+   "bando": "Chile",
+   "tipo": "pais",
+   "nombre": "Chile",
+   "iso": "CHL",
+   "color": "#679759",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6,
+   "fijo": true
+  },
+  {
+   "id": "147761db",
+   "desde": 6,
+   "hasta": null,
+   "oculto": false,
+   "bando": "Vecinos",
+   "tipo": "pais",
+   "nombre": "Argentina",
+   "iso": "ARG",
+   "color": "#9A9084",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6
+  },
+  {
+   "id": "065d1932",
+   "desde": 6,
+   "hasta": null,
+   "oculto": false,
+   "bando": "Vecinos",
+   "tipo": "pais",
+   "nombre": "Perú",
+   "iso": "PER",
+   "color": "#9A9084",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6
+  },
+  {
+   "id": "0220d9dc",
+   "desde": 6,
+   "hasta": null,
+   "oculto": false,
+   "bando": "Vecinos",
+   "tipo": "pais",
+   "nombre": "Bolivia",
+   "iso": "BOL",
+   "color": "#9A9084",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6
+  },
+  {
+   "id": "59904dd0",
+   "desde": 0.5,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "leyenda",
+   "nombre": "Leyenda",
+   "fundido": 0.5
+  },
+  {
+   "id": "67f97f0a",
+   "desde": 3,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "situacion",
+   "nombre": "Situación",
+   "posicion": "abajo-derecha",
+   "paises": [],
+   "color": "#E29D64",
+   "fundido": 0.5
+  },
+  {
+   "id": "ddd92251",
+   "desde": 0.2,
+   "hasta": 4.8,
+   "oculto": false,
+   "cruza": true,
+   "tipo": "titulo",
+   "nombre": "Título",
+   "texto": "Un país de ≈ 4200 km",
+   "subtitulo": "Chile en 60 segundos",
+   "posicion": "arriba",
+   "fundido": 0.4,
+   "lectura": "titulo"
+  },
+  {
+   "id": "87f91147",
+   "desde": 3.3,
+   "hasta": 6.23,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    -70.5,
+    -33
+   ],
+   "texto": "Cordillera de los Andes",
+   "tamano": 26,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4,
+   "lectura": "rotulo"
+  },
+  {
+   "id": "2541b827",
+   "desde": 6.53,
+   "hasta": 9.45,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    -70.31,
+    -18.48
+   ],
+   "texto": "Arica",
+   "tamano": 26,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4,
+   "lectura": "rotulo"
+  },
+  {
+   "id": "3bfcb1c6",
+   "desde": 9.75,
+   "hasta": 12.68,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    -70.07,
+    -32.82
+   ],
+   "texto": "Cristo Redentor",
+   "tamano": 26,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4,
+   "lectura": "rotulo"
+  },
+  {
+   "id": "d62e0d4b",
+   "desde": 12.73,
+   "hasta": 15.43,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    -68.54,
+    -27.11
+   ],
+   "texto": "Ojos del Salado · 6893 m",
+   "tamano": 26,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4,
+   "lectura": "rotulo"
+  },
+  {
+   "id": "41956696",
+   "desde": 16.21,
+   "hasta": 19.14,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    -70.65,
+    -33.45
+   ],
+   "texto": "Santiago",
+   "tamano": 26,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4,
+   "lectura": "rotulo"
+  },
+  {
+   "id": "097b88d9",
+   "desde": 19.34,
+   "hasta": 23.44,
+   "oculto": false,
+   "tipo": "cifra",
+   "nombre": "habitantes (INE)",
+   "valor": 18480432,
+   "prefijo": "",
+   "sufijo": "",
+   "etiqueta": "habitantes (INE)",
+   "decimales": 0,
+   "posicion": "derecha",
+   "crece": 1.5,
+   "color": "#DD2736",
+   "fundido": 0.4,
+   "cruza": true
+  },
+  {
+   "id": "4bb38e00",
+   "desde": 22.67,
+   "hasta": 25.6,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    -71.62,
+    -33.05
+   ],
+   "texto": "Valparaíso",
+   "tamano": 26,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4,
+   "lectura": "rotulo"
+  },
+  {
+   "id": "eb171ec5",
+   "desde": 25.9,
+   "hasta": 28.82,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    -70.4,
+    -23.65
+   ],
+   "texto": "Antofagasta",
+   "tamano": 26,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4,
+   "lectura": "rotulo"
+  },
+  {
+   "id": "51dec269",
+   "desde": 29.12,
+   "hasta": 32.05,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    -68.9,
+    -22.29
+   ],
+   "texto": "Chuquicamata",
+   "tamano": 26,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4,
+   "lectura": "rotulo"
+  },
+  {
+   "id": "cccbec70",
+   "desde": 32.35,
+   "hasta": 35.28,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    -72.94,
+    -41.47
+   ],
+   "texto": "Puerto Montt",
+   "tamano": 26,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4,
+   "lectura": "rotulo"
+  },
+  {
+   "id": "3f5de564",
+   "desde": 35.58,
+   "hasta": 38.51,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    -73.9,
+    -42.6
+   ],
+   "texto": "Chiloé",
+   "tamano": 26,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4,
+   "lectura": "rotulo"
+  },
+  {
+   "id": "139d4177",
+   "desde": 38.81,
+   "hasta": 41.52,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    -69.4,
+    -23.8
+   ],
+   "texto": "Desierto de Atacama",
+   "tamano": 26,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4,
+   "lectura": "rotulo"
+  },
+  {
+   "id": "9b22f5b3",
+   "desde": 41.72,
+   "hasta": 45.92,
+   "oculto": false,
+   "cruza": true,
+   "tipo": "titulo",
+   "nombre": "Título",
+   "texto": "El desierto no polar más seco",
+   "subtitulo": "",
+   "posicion": "arriba",
+   "fundido": 0.4,
+   "lectura": "aviso"
+  },
+  {
+   "id": "596c97de",
+   "desde": 44.58,
+   "hasta": 46.98,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    -68.2,
+    -22.91
+   ],
+   "texto": "San Pedro de Atacama",
+   "tamano": 26,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4,
+   "lectura": "rotulo"
+  },
+  {
+   "id": "c2150959",
+   "desde": 47.84,
+   "hasta": 50.77,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    -70.9,
+    -53.16
+   ],
+   "texto": "Punta Arenas",
+   "tamano": 26,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4,
+   "lectura": "rotulo"
+  },
+  {
+   "id": "e307e871",
+   "desde": 51.07,
+   "hasta": 54,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    -67.27,
+    -55.98
+   ],
+   "texto": "Cabo de Hornos",
+   "tamano": 26,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4,
+   "lectura": "rotulo"
+  },
+  {
+   "id": "0aeb67b6",
+   "desde": 52.1,
+   "hasta": 55.9,
+   "oculto": false,
+   "cruza": true,
+   "tipo": "titulo",
+   "nombre": "Título",
+   "texto": "Del desierto al hielo",
+   "subtitulo": "",
+   "posicion": "arriba",
+   "fundido": 0.4,
+   "lectura": "cta"
+  },
+  {
+   "id": "9cb62332",
+   "desde": 55.9,
+   "hasta": 60,
+   "oculto": false,
+   "cruza": true,
+   "tipo": "titulo",
+   "nombre": "Título",
+   "texto": "Sigue para más países",
+   "subtitulo": "",
+   "posicion": "arriba",
+   "fundido": 0.4,
+   "lectura": "cta"
+  },
+  {
+   "id": "e71b0a4c",
+   "desde": 41.56999999999999,
+   "hasta": 44.519999999999996,
+   "oculto": false,
+   "tipo": "zona",
+   "nombre": "Desierto de Atacama",
+   "en": [
+    -69.4,
+    -23.8
+   ],
+   "radioKm": 250,
+   "color": "#9A9084",
+   "discontinua": false,
+   "estilo": "area",
+   "fundido": 0.5,
+   "bando": "Vecinos"
+  },
+  {
+   "id": "426cba10",
+   "desde": 54.05,
+   "hasta": 57,
+   "oculto": false,
+   "bando": "Chile",
+   "tipo": "pin",
+   "nombre": "SANTIAGO",
+   "en": [
+    -70.65,
+    -33.45
+   ],
+   "texto": "SANTIAGO",
+   "color": "#679759",
+   "estilo": "pulso",
+   "etiqueta": "papel",
+   "fundido": 0.3
+  },
+  {
+   "id": "dcd09b7a",
+   "desde": 57.05,
+   "hasta": 60,
+   "oculto": false,
+   "bando": "Chile",
+   "tipo": "ruta",
+   "nombre": "De Arica al cabo de Hornos",
+   "puntos": [
+    [
+     -70.31,
+     -18.48
+    ],
+    [
+     -67.27,
+     -55.98
+    ]
+   ],
+   "color": "#679759",
+   "grosor": 4,
+   "discontinua": true,
+   "flecha": false,
+   "forma": "arco",
+   "trazo": 2,
+   "fundido": 0.2,
+   "estilo": "linea"
+  }
+ ],
+ "narracion": [
+  {
+   "desde": 0,
+   "hasta": 3,
+   "texto": "Un país de ≈ 4200 km · Chile en 60 segundos"
+  },
+  {
+   "desde": 3,
+   "hasta": 6.23,
+   "texto": "Cordillera de los Andes · Entre los Andes y el Pacífico, en el borde de Sudamérica."
+  },
+  {
+   "desde": 6.23,
+   "hasta": 9.45,
+   "texto": "Arica · Al norte, Perú y Bolivia. · Perú · Bolivia"
+  },
+  {
+   "desde": 9.45,
+   "hasta": 12.68,
+   "texto": "Cristo Redentor · Al este, Argentina. · Argentina"
+  },
+  {
+   "desde": 12.68,
+   "hasta": 15.91,
+   "texto": "Ojos del Salado · 6893 m · El volcán activo más alto del mundo."
+  },
+  {
+   "desde": 15.91,
+   "hasta": 19.14,
+   "texto": "Santiago"
+  },
+  {
+   "desde": 19.14,
+   "hasta": 22.37,
+   "texto": "18480432 habitantes"
+  },
+  {
+   "desde": 22.37,
+   "hasta": 25.6,
+   "texto": "Valparaíso"
+  },
+  {
+   "desde": 25.6,
+   "hasta": 28.82,
+   "texto": "Antofagasta · El norte minero del cobre."
+  },
+  {
+   "desde": 28.82,
+   "hasta": 32.05,
+   "texto": "Chuquicamata"
+  },
+  {
+   "desde": 32.05,
+   "hasta": 35.28,
+   "texto": "Puerto Montt · El sur de lagos y fiordos."
+  },
+  {
+   "desde": 35.28,
+   "hasta": 38.51,
+   "texto": "Chiloé"
+  },
+  {
+   "desde": 38.51,
+   "hasta": 41.52,
+   "texto": "Desierto de Atacama"
+  },
+  {
+   "desde": 41.52,
+   "hasta": 44.53,
+   "texto": "El desierto no polar más seco"
+  },
+  {
+   "desde": 44.53,
+   "hasta": 47.54,
+   "texto": "San Pedro de Atacama"
+  },
+  {
+   "desde": 47.54,
+   "hasta": 50.77,
+   "texto": "Punta Arenas · Y al final, la Patagonia."
+  },
+  {
+   "desde": 50.77,
+   "hasta": 54,
+   "texto": "Cabo de Hornos"
+  },
+  {
+   "desde": 54,
+   "hasta": 60,
+   "texto": "Del desierto al hielo"
+  }
+ ]
+}

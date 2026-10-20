@@ -28,36 +28,6 @@
     }
   },
   {
-    "id": "perfil-pais",
-    "titulo": "Perfil de país en 60 s",
-    "reconoce": [
-      "perfil de P",
-      "P en 60 segundos",
-      "conoce P",
-      "ficha de P"
-    ],
-    "campos": [
-      "País P",
-      "Vecinos",
-      "Relieve (pico, río, desierto)",
-      "Ciudades",
-      "Cifra clave con fuente",
-      "Dato curioso con fuente"
-    ],
-    "gancho": "Gancho (0–3 s): zoom_in sobre el país resaltado con un título que asombre (la medida con medir: «Un país de 4 300 km»).",
-    "ejemplo": "Perfil de Chile en 60 s en 16:9: ubicación, vecinos, relieve, ciudades, una cifra clave (población, INE Censo 2024) y un dato curioso con fuente. Revísalo.",
-    "ejemplo_vertical": "Perfil de Chile en 60 s en vertical 9:16: ubicación, vecinos, relieve, ciudades, una cifra clave (población, INE Censo 2024) y un dato curioso con fuente. Revísalo.",
-    "receta": [
-      "El país con bando y fijo: true (protagonista de toda la pieza), los vecinos en neutro con bando «Vecinos», leyenda y situacion.",
-      "plantilla_reel({duracion: 60, aplicar: true}): contexto (ubicación y vecinos), desarrollo (relieve, capital con la cifra como cartela, dos ciudades), giro (el dato curioso como aviso con fuente), consecuencia y cierre.",
-      "Cifras: la medida con medir y la población de la oficina estadística del país con su año; nada sin fuente."
-    ],
-    "formatos": {
-      "16:9": "16:9: planos de 4–5 s con más aire lateral; rótulos junto a lo que nombran; leyenda abajo a la izquierda; título arriba.",
-      "9:16": "9:16: se monta en 16:9 y se pasa con cambiar_formato 9:16 (reencuadre por foco, sujeto en y 760, inclinación 50–55°, planos de 2,5–4 s); nada de texto en la columna de botones (x ≥ 780 desde y 840) ni bajo y 1500; rótulos de ≤ 3 palabras; un texto de pantalla a la vez."
-    }
-  },
-  {
     "id": "elecciones",
     "titulo": "Elecciones / mapa político",
     "reconoce": [

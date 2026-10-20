@@ -1,7 +1,7 @@
 {
  "version": 1,
- "id": "20261019235217-ggk2",
- "creado": "2026-10-19T23:52:17.175Z",
+ "id": "20261020000221-93u5",
+ "creado": "2026-10-20T00:02:21.702Z",
  "nombre": "Europa vota",
  "ancho": 1080,
  "alto": 1920,
@@ -31,7 +31,7 @@
  "esquema": 2,
  "camara": [
   {
-   "id": "5a7710a8",
+   "id": "96b0f4b6",
    "t": 0,
    "centro": [
     6.01385,
@@ -45,7 +45,7 @@
    "plano": "zoom_in"
   },
   {
-   "id": "3ce0cb20",
+   "id": "273f5ded",
    "t": 3.49,
    "centro": [
     6.01385,
@@ -58,7 +58,7 @@
    "vuelo": false
   },
   {
-   "id": "2377555e",
+   "id": "12c27528",
    "t": 3.5,
    "centro": [
     6.82754,
@@ -73,7 +73,7 @@
    "corte": true
   },
   {
-   "id": "e1f5d7df",
+   "id": "b876437a",
    "t": 7.49,
    "centro": [
     10.65225,
@@ -86,7 +86,7 @@
    "vuelo": false
   },
   {
-   "id": "f1a5fe0a",
+   "id": "5285b1c9",
    "t": 7.5,
    "centro": [
     13.49105,
@@ -101,7 +101,7 @@
    "corte": true
   },
   {
-   "id": "1c52c003",
+   "id": "7f1dbefa",
    "t": 11.49,
    "centro": [
     17.71115,
@@ -114,7 +114,7 @@
    "vuelo": false
   },
   {
-   "id": "20cd286c",
+   "id": "b2ad05cf",
    "t": 11.5,
    "centro": [
     -4.60003,
@@ -129,7 +129,7 @@
    "corte": true
   },
   {
-   "id": "274dd6ae",
+   "id": "d7d22c86",
    "t": 15.49,
    "centro": [
     -4.60003,
@@ -142,7 +142,7 @@
    "vuelo": false
   },
   {
-   "id": "40f1e82d",
+   "id": "9e0d4ef3",
    "t": 15.5,
    "centro": [
     21.24803,
@@ -157,7 +157,7 @@
    "corte": true
   },
   {
-   "id": "b3960d9e",
+   "id": "406c86e6",
    "t": 19.49,
    "centro": [
     21.24803,
@@ -170,7 +170,7 @@
    "vuelo": false
   },
   {
-   "id": "f41871b9",
+   "id": "2bb07270",
    "t": 19.5,
    "centro": [
     8.60243,
@@ -185,7 +185,7 @@
    "corte": true
   },
   {
-   "id": "1fd0a79d",
+   "id": "f5e769a1",
    "t": 23.49,
    "centro": [
     8.60243,
@@ -198,7 +198,7 @@
    "vuelo": false
   },
   {
-   "id": "311fa13e",
+   "id": "5e758846",
    "t": 23.5,
    "centro": [
     -6.00018,
@@ -213,7 +213,7 @@
    "corte": true
   },
   {
-   "id": "b437abb3",
+   "id": "7f5e8a04",
    "t": 26.99,
    "centro": [
     -6.00018,
@@ -226,7 +226,7 @@
    "vuelo": false
   },
   {
-   "id": "574269e7",
+   "id": "41e59cd5",
    "t": 27,
    "centro": [
     4.35041,
@@ -241,7 +241,7 @@
    "corte": true
   },
   {
-   "id": "61fb8624",
+   "id": "09714db0",
    "t": 30,
    "centro": [
     4.35041,
@@ -256,7 +256,7 @@
  ],
  "elementos": [
   {
-   "id": "eb29ac3a",
+   "id": "05ebdb68",
    "desde": 0,
    "hasta": null,
    "oculto": false,
@@ -271,7 +271,7 @@
    "fundido": 0.6
   },
   {
-   "id": "3160efad",
+   "id": "78730d04",
    "desde": 0,
    "hasta": null,
    "oculto": false,
@@ -286,7 +286,7 @@
    "fundido": 0.6
   },
   {
-   "id": "63252561",
+   "id": "7c8c4853",
    "desde": 0,
    "hasta": null,
    "oculto": false,
@@ -301,7 +301,7 @@
    "fundido": 0.6
   },
   {
-   "id": "cff5606a",
+   "id": "f74c1ec4",
    "desde": 0,
    "hasta": null,
    "oculto": false,
@@ -316,7 +316,7 @@
    "fundido": 0.6
   },
   {
-   "id": "ae7a7f9b",
+   "id": "774b8b4e",
    "desde": 0,
    "hasta": null,
    "oculto": false,
@@ -331,7 +331,7 @@
    "fundido": 0.6
   },
   {
-   "id": "d478b6de",
+   "id": "a57b947f",
    "desde": 0,
    "hasta": null,
    "oculto": false,
@@ -346,7 +346,7 @@
    "fundido": 0.6
   },
   {
-   "id": "aa422b55",
+   "id": "6bb8d8b2",
    "desde": 0,
    "hasta": 3.5,
    "oculto": false,
@@ -361,7 +361,7 @@
    "fundido": 0.6
   },
   {
-   "id": "33eb06e7",
+   "id": "00b2e47d",
    "desde": 0,
    "hasta": 3.5,
    "oculto": false,
@@ -376,7 +376,7 @@
    "fundido": 0.6
   },
   {
-   "id": "e8aadf8a",
+   "id": "730547fc",
    "desde": 0.5,
    "hasta": null,
    "oculto": false,
@@ -385,7 +385,7 @@
    "fundido": 0.5
   },
   {
-   "id": "b0f73c28",
+   "id": "08b2d436",
    "desde": 0.2,
    "hasta": 5.1,
    "oculto": false,
@@ -399,9 +399,9 @@
    "cruza": true
   },
   {
-   "id": "da6ef054",
+   "id": "bc22e47a",
    "desde": 3.55,
-   "hasta": 6.55,
+   "hasta": 7.4,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Texto",
@@ -418,26 +418,7 @@
    "fundido": 0.4
   },
   {
-   "id": "4ac0f571",
-   "desde": 3.55,
-   "hasta": 6.55,
-   "oculto": false,
-   "tipo": "texto",
-   "nombre": "Texto",
-   "en": [
-    11,
-    48.7
-   ],
-   "texto": "CDU/CSU 30 %",
-   "tamano": 26,
-   "color": "#3E362F",
-   "mayusculas": true,
-   "cursiva": false,
-   "espaciado": 0.2,
-   "fundido": 0.4
-  },
-  {
-   "id": "6ce371c4",
+   "id": "816a89ad",
    "desde": 7.6,
    "hasta": 11.5,
    "oculto": false,
@@ -456,7 +437,7 @@
    "fundido": 0.4
   },
   {
-   "id": "0ae94acb",
+   "id": "dab36dd7",
    "desde": 11.6,
    "hasta": 15.5,
    "oculto": false,
@@ -475,7 +456,7 @@
    "fundido": 0.4
   },
   {
-   "id": "548e6bd5",
+   "id": "d3ccae64",
    "desde": 15.55,
    "hasta": 18.55,
    "oculto": false,
@@ -494,7 +475,7 @@
    "fundido": 0.4
   },
   {
-   "id": "378a6f90",
+   "id": "eaaa8eb7",
    "desde": 15.55,
    "hasta": 18.55,
    "oculto": false,
@@ -513,7 +494,7 @@
    "fundido": 0.4
   },
   {
-   "id": "f08dac7c",
+   "id": "aff77b15",
    "desde": 19.8,
    "hasta": 26.8,
    "oculto": false,
@@ -550,7 +531,7 @@
    "fundido": 0.5
   },
   {
-   "id": "4e3eb55e",
+   "id": "d59f39b8",
    "desde": 23.55,
    "hasta": 26.8,
    "oculto": false,
@@ -569,7 +550,7 @@
    "fundido": 0.4
   },
   {
-   "id": "4809930d",
+   "id": "63a45024",
    "desde": 27.05,
    "hasta": 30,
    "oculto": false,
@@ -587,7 +568,7 @@
    "fundido": 0.3
   },
   {
-   "id": "09699a20",
+   "id": "5a050843",
    "desde": 19.55,
    "hasta": 22.85,
    "oculto": false,
