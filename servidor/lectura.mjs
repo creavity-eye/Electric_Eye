@@ -26,6 +26,9 @@ export const LECTURA = {
   aviso: {nombre: 'aviso', v: 2.5, base: 1.0, min: 2.0, max: 4.0},
   leyenda: {nombre: 'leyenda', v: 3.5, base: 0.5, min: 2.0, max: null},
   cta: {nombre: 'cierre', v: 3.0, base: 0.8, min: 2.5, max: 5.0},
+  // Tarjeta de personaje (src/personaje.ts): nombre, cargo y años en un panel que se mira de un vistazo, como el pie de
+  // una entrevista; se lee algo más deprisa que una cartela (el nombre se reconoce), y puede quedarse un poco más. [C]
+  tarjeta: {nombre: 'tarjeta de personaje', v: 3.0, base: 0.8, min: 2.5, max: 6.0},
 };
 export const TIPOS_LECTURA = Object.keys(LECTURA);
 
@@ -115,6 +118,10 @@ export const textoDeLectura = (e, p = {}) => {
     case 'fecha': {
       const texto = String(e.texto ?? '').trim();
       return texto ? {tipo: 'fecha', texto} : null;
+    }
+    case 'personaje': {
+      const texto = [e.persona, e.cargo, e.anios].filter((x) => String(x ?? '').trim()).join(' · ');
+      return texto ? {tipo: 'tarjeta', texto} : null;
     }
     case 'leyenda':
       return {tipo: 'leyenda', texto: (e.entradas ?? []).map((x) => x.texto).join(' ') || 'leyenda'};

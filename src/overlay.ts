@@ -10,7 +10,8 @@ import {capaEnPantalla, type FilaLeyenda, type Leyenda, leyendaDe} from './temat
 import {silueta} from './iconos';
 import {conCreditosEpocas, filtroArchivo, granoArchivo, pintarEpocas} from './epocas';
 import {anotarTexto, avanzarLeyenda, type CandidataLeyenda, type EntradaReel, esReel, LETRA_REEL, pintarLeyendaReel, REJILLA, textosFotograma} from './reel';
-import type {ElemCifra, ElemGrafico, ElemRecorte, ElemSituacion, ElemTitulo, EstiloId, OpcionesEstilo, Proyecto} from './proyecto';
+import type {ElemCifra, ElemGrafico, ElemRecorte, ElemSituacion, ElemTitulo, EstiloId, LonLat, OpcionesEstilo, Proyecto} from './proyecto';
+import {pintarPersonaje} from './personaje';
 
 // Capa 2D encima del mapa: títulos, fuente, grano de película y viñeta.
 // La misma función pinta la vista previa y cada fotograma exportado.
@@ -365,6 +366,8 @@ export type ApoyoOverlay = {
   coberturasEn?: () => Map<number, number>;
   /** Rótulos del mapa dentro de una caja (fracciones 0–1 del cuadro; exportar.ts, rotulosEnMapa): las leyendas los esquivan. */
   rotulosEn?: (x0: number, y0: number, x1: number, y1: number) => number;
+  /** Punto del mapa → fracciones 0–1 del cuadro (o null si queda detrás del globo): el ancla de las tarjetas de personaje. */
+  proyectar?: (en: LonLat) => [number, number] | null;
 };
 
 /** Segundo del cuadro que se está pintando (para los registros del informe de calidad). */
@@ -441,6 +444,27 @@ export const pintarOverlay = (ctx: CanvasRenderingContext2D, w: number, h: numbe
     if (op <= 0) continue;
     if (e.tipo === 'situacion') pintarSituacion(ctx, w, h, u, e, op, p, t);
     else pintarCifra(ctx, w, h, u, e, op, t);
+  }
+
+  // Personajes: tarjeta de cada líder junto a su ancla (src/personaje.ts). Los rótulos del mapa se apartan de ella.
+  for (const e of p.elementos) {
+    if (e.oculto || e.tipo !== 'personaje') continue;
+    const [ini, fin] = vidaEnPlanos(e, cortesDe(p.camara));
+    const op = visibilidad(t, ini, fin, e.fundido);
+    if (op <= 0) continue;
+    const s = t - ini;
+    // Entra por fases (no con el fundido); el fundido solo recoge la tarjeta al salir.
+    const salida = s < 1.2 ? 1 : op;
+    let ancla: [number, number] | null = null;
+    if (e.en && opts.proyectar) {
+      const f = opts.proyectar(e.en);
+      if (f && f[0] > -0.02 && f[0] < 1.02 && f[1] > -0.02 && f[1] < 1.02) ancla = [f[0] * w, f[1] * h];
+    }
+    const d = pintarPersonaje(ctx, w, h, u, e, s, salida, ancla, pal.acento);
+    if (d) {
+      rotulosBajo(w, d.caja, `la tarjeta de ${e.persona}`, t);
+      if (d.textos.length) anotarTexto({tipo: 'cartela', texto: d.textos.join(' · '), caja: d.caja, px: 22 * u}, w);
+    }
   }
 
   // Épocas: rótulo de fecha y leyenda de bandos (src/epocas.ts).

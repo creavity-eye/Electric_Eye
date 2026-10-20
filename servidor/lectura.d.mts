@@ -1,5 +1,5 @@
 // Tipos de servidor/lectura.mjs para el editor (src/main.ts).
-export type TipoLectura = 'titulo' | 'fecha' | 'rotulo' | 'cartela' | 'subtitulo' | 'aviso' | 'leyenda' | 'cta';
+export type TipoLectura = 'titulo' | 'fecha' | 'rotulo' | 'cartela' | 'subtitulo' | 'aviso' | 'leyenda' | 'cta' | 'tarjeta';
 export const FUNDIDO_LECTURA: number;
 export const LECTURA: Record<TipoLectura, {nombre: string; v: number; base: number; min: number; max: number | null}>;
 export const TIPOS_LECTURA: TipoLectura[];

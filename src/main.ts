@@ -18,7 +18,7 @@ import {aplicarElementos, borrador, olvidarEstado, precargarGeometrias, precarga
 import {ATRIBUCION_CIUDAD, prepararCiudad3d} from './ciudad3d';
 import {capturarMiniaturaCiudad, iniciarGaleriaCiudades} from './galeria-ciudades';
 import {admitePlanoCiudad, ATRIBUCION, BANDOS, construirEstilo, escalaPuntos, fijarDetalleRelieve, NOMBRES_ESTILO, paletaDe, PALETAS, PALETAS_ATLAS, TIPOGRAFIAS} from './estilos';
-import {capturarHoja, capturarPNG, datosEnMapa, diagnosticar, focoEnMapa, presenciaEnMapa, rotulosEnMapa, exportarVideo, planosAmplios} from './exportar';
+import {capturarHoja, capturarPNG, datosEnMapa, diagnosticar, focoEnMapa, presenciaEnMapa, proyectarEnMapa, rotulosEnMapa, exportarVideo, planosAmplios} from './exportar';
 import {aplicarOpticaPrevia, cargarFuentes, fijarZonaSegura, pintarDesenfoquePrevia, pintarOverlay} from './overlay';
 import {planExportacion, zonaSeguraDe, ZONAS_SEGURAS} from './formatos';
 import {iniciarChat, verPestaña} from './chat';
@@ -30,6 +30,8 @@ import {alLlegarEpocas, anioConDatos, ANIOS_EPOCA, precargarEpocas} from './epoc
 import {alLlegarDatos, cargarCatalogo, colorDeCapa, creditoDe, entradaDe, type EntradaCatalogo, GRUPOS, NOMBRE_FORMA, precargarTematicas, restarCredito, sumarCredito} from './tematicas';
 import {iniciarPuente, subirArchivo, URL_SERVIDOR} from './puente';
 import {iniciarFluidez} from './fluidez';
+import {buscarEnCatalogo, tarjetaDe} from './personajes-catalogo';
+import {datosTarjeta} from '../servidor/personajes.mjs';
 import {duracionPropuesta, FUNDIDO_LECTURA, LECTURA, lecturaDe, textoDeLectura} from '../servidor/lectura.mjs';
 import {
   cambiarFormato, type ElemCapa, type Elemento, type FormaCapa, type EstiloId, OPCIONES_DE_ESTILO, type Keyframe, type LonLat, normalizar, type OpcionesEstilo, type PresetEstilo, type Proyecto,
@@ -42,7 +44,8 @@ let p: Proyecto = cargarGuardado() ?? proyectoNuevo();
 let t = 0;
 let reproduciendo = false;
 let sel: {tipo: 'kf' | 'el'; id: string} | null = null;
-type Herramienta = 'navegar' | 'pais' | 'territorio' | 'ficha' | 'pieza' | 'columna' | 'ruta' | 'pin' | 'texto' | 'zona' | 'titulo' | 'capas';
+type Herramienta = 'navegar' | 'pais' | 'territorio' | 'ficha' | 'pieza' | 'columna' | 'ruta' | 'pin' | 'texto' | 'zona' | 'titulo' | 'capas'
+  | 'personaje';
 let herramienta: Herramienta = 'navegar';
 let puntosRuta: LonLat[] = [];
 const historia: string[] = [];
@@ -302,7 +305,7 @@ function pintarPrevia() {
   }
   const ctx = overlay.getContext('2d')!;
   ctx.clearRect(0, 0, overlay.width, overlay.height);
-  pintarOverlay(ctx, overlay.width, overlay.height, p, t, {datosEn: datosEnMapa(map), focoEn: focoEnMapa(map), presenciaEn: presenciaEnMapa(map), coberturasEn: coberturasEnMapa(map), rotulosEn: rotulosEnMapa(map), memoria: memoriaOverlay});
+  pintarOverlay(ctx, overlay.width, overlay.height, p, t, {datosEn: datosEnMapa(map), focoEn: focoEnMapa(map), presenciaEn: presenciaEnMapa(map), coberturasEn: coberturasEnMapa(map), rotulosEn: rotulosEnMapa(map), proyectar: proyectarEnMapa(map), memoria: memoriaOverlay});
 }
 
 const fmt = (s: number) => {
@@ -354,12 +357,13 @@ const ajustarFps = (s: number) => Math.round(s * p.fps) / p.fps;
 const COLOR_TIPO: Record<TipoElemento, string> = {
   pais: '#8A5CF6', ruta: '#E0402B', pin: '#F59E0B', texto: '#10B981', zona: '#3B82F6', titulo: '#EC4899', territorio: '#5C844E', columna: '#7A5C3A',
   recorte: '#64748B', grafico: '#B45309', foco: '#1F2937', trafico: '#0E7490', situacion: '#475569', cifra: '#A16207', apagon: '#111827', capa: '#4F7EA0',
-  epoca: '#8B6B3E', frente: '#B4533A', fecha: '#6B5B45', leyenda: '#5B6B7A', ataque: '#FF8A3D',
+  epoca: '#8B6B3E', frente: '#B4533A', fecha: '#6B5B45', leyenda: '#5B6B7A', ataque: '#FF8A3D', personaje: '#0F766E',
 };
 const NOMBRE_TIPO: Record<TipoElemento, string> = {
   pais: 'País', ruta: 'Ruta', pin: 'Pin', texto: 'Texto', zona: 'Zona', titulo: 'Título', territorio: 'Territorio', columna: 'Columna 3D',
   recorte: 'Recorte', grafico: 'Gráfico', foco: 'Foco', trafico: 'Tráfico', situacion: 'Situación', cifra: 'Cifra', apagon: 'Apagón', capa: 'Capa temática',
   epoca: 'Época', frente: 'Frente con datos', fecha: 'Rótulo de fecha', leyenda: 'Leyenda de bandos', ataque: 'Ataque 3D',
+  personaje: 'Personaje',
 };
 
 function actualizarCabezal() {
@@ -1065,6 +1069,21 @@ function renderInspector() {
     case 'leyenda':
       ins.append(el('p', {className: 'ayuda', textContent: 'Muestra el color de cada bando: pon «bando» en los países, territorios y frentes.'}));
       break;
+    case 'personaje':
+      ins.append(
+        cTexto('Nombre', e.persona, (s) => cambiarTexto(e, () => (e.persona = s))),
+        cTexto('Cargo', e.cargo, (s) => cambiarTexto(e, () => (e.cargo = s))),
+        fila(cTexto('Años', e.anios, (s) => cambiarTexto(e, () => (e.anios = s))), cPais('Bandera (ISO-3)', e.pais, (s) => (e.pais = s))),
+        fila(cSelect('Tarjeta', e.lado ?? 'auto', [['auto', 'Hacia el centro'], ['derecha', 'A la derecha'], ['izquierda', 'A la izquierda']],
+          (v) => (e.lado = v)), cColor('Filete y años', e.color || acento(), (s) => (e.color = s))),
+        el('p', {className: 'ayuda', textContent: e.imagen
+          ? `Retrato: ${e.credito || 'foto propia'}. El crédito va a la línea de fuente.`
+          : 'Sin retrato con licencia libre: silueta neutra (nunca una foto sin licencia ni generada).'}),
+        el('p', {className: 'ayuda', textContent: e.en
+          ? `Anclada en ${e.en[1].toFixed(2)}, ${e.en[0].toFixed(2)}. Con la herramienta Personaje, haz clic en el mapa para moverla.`
+          : 'Sin ancla: va abajo a la izquierda. Con la herramienta Personaje, haz clic en el mapa para anclarla.'}),
+      );
+      break;
   }
 
   ins.append(
@@ -1101,6 +1120,53 @@ function renderInspector() {
     boton('Borrar', () => borrarSeleccion(), 'peligro'),
   );
   ins.append(bs);
+}
+
+// ── Personajes (src/personajes-catalogo.ts) ──────────────────────────────────────
+
+let consultaPersonaje = '';
+/** Buscador de líderes: nombre (y año, opcional); cada resultado añade su tarjeta en el cabezal. */
+function renderBuscadorPersonajes() {
+  const ins = $('inspector');
+  ins.innerHTML = '';
+  $('insp-titulo').textContent = 'Personajes';
+  ins.append(el('p', {className: 'ayuda', textContent: 'Jefes de Estado y de Gobierno de los países principales desde 1900 (Wikidata). ' +
+    'Retratos solo de Wikimedia Commons con licencia libre (dominio público, CC0, CC BY, CC BY-SA); sin ella, silueta. ' +
+    'Busca por nombre; añade un año («Churchill 1942») para el mandato de entonces.'}));
+  const entrada = el('input', {value: consultaPersonaje, placeholder: 'Churchill, Roosevelt, Mao, Lula…', id: 'buscar-personaje'});
+  const lista = el('div', {className: 'lista-personajes'});
+  ins.append(campo('Buscar', entrada), lista);
+  let turno = 0;
+  const buscarYa = async () => {
+    consultaPersonaje = entrada.value;
+    const m = /\b(1[89]\d\d|20\d\d)\b/.exec(entrada.value);
+    const q = entrada.value.replace(/\b(1[89]\d\d|20\d\d)\b/, '').trim();
+    const mio = ++turno;
+    const res = q.length >= 2 ? await buscarEnCatalogo(q, m ? Number(m[1]) : null) : [];
+    if (mio !== turno) return;
+    lista.innerHTML = '';
+    if (q.length >= 2 && !res.length) lista.append(el('p', {className: 'ayuda', textContent: 'Nadie con ese nombre en el catálogo.'}));
+    for (const pers of res) {
+      const d = datosTarjeta(pers);
+      const b = el('button', {className: 'personaje-resultado', title: d.retrato ? `Retrato: ${d.credito}` : 'Sin retrato libre: silueta'});
+      b.append(el('b', {textContent: pers.nombre}), el('small', {textContent: `${d.cargo} · ${d.anios}${d.pais ? ` · ${d.pais}` : ''}` +
+        `${d.retrato ? ` · ${d.retrato.licencia}` : ' · silueta'}`}));
+      b.addEventListener('click', async () => {
+        b.disabled = true;
+        const {e, aviso} = await tarjetaDe(pers, ajustarFps(t));
+        if (e.credito) {
+          p.fuente = sumarCredito(p.fuente, e.credito);
+          $<HTMLInputElement>('fuente').value = p.fuente;
+        }
+        nuevo(e);
+        if (aviso) avisar(aviso);
+      });
+      lista.append(b);
+    }
+  };
+  entrada.addEventListener('input', () => void buscarYa());
+  void buscarYa();
+  queueMicrotask(() => entrada.focus());
 }
 
 // ── Capas temáticas ───────────────────────────────────────────────────────────────
@@ -1420,6 +1486,8 @@ const HERRAMIENTAS: [Herramienta, string, string, string][] = [
   ['texto', 'T', 'Texto', 'Haz clic para colocar un texto sobre el mapa (mares, regiones, cifras).'],
   ['zona', '◌', 'Zona', 'Haz clic para marcar un área circular (radio en km).'],
   ['titulo', '▭', 'Título', 'Añade un rótulo en pantalla (no se mueve con el mapa).'],
+  ['personaje', '☻', 'Personaje', 'Busca un líder (1900–hoy): su tarjeta con retrato libre, cargo, años y bandera entra junto a su capital. ' +
+    'Con una tarjeta elegida, haz clic en el mapa para anclarla en otro sitio.'],
   ['capas', '≋', 'Capas', 'Catálogo de capas temáticas (ríos, población, comercio, bosques, clima…): marca las que entran en la pieza.'],
 ];
 
@@ -1468,6 +1536,20 @@ function usarHerramienta(h: Herramienta) {
     renderLista();
     renderLinea();
     void renderCatalogo();
+    return;
+  }
+  if (h === 'personaje') {
+    verPestaña('inspector');
+    herramienta = 'personaje';
+    puntosRuta = [];
+    borrador(map, []);
+    marco.classList.add('cursor-cruz');
+    map.doubleClickZoom.enable();
+    renderHerramientas();
+    sel = null;
+    renderLista();
+    renderLinea();
+    renderBuscadorPersonajes();
     return;
   }
   if (h === 'titulo') {
@@ -1606,6 +1688,14 @@ map.on('click', async (ev) => {
       nuevo({tipo: 'pin', nombre: 'Ficha', en, texto: '', color: BANDOS.aliado, estilo: 'ficha', etiqueta: 'ninguna', icono: '🪖',
         fondo: 'color', tamano: 1, desde: t0, hasta: null, fundido: 0.2});
       break;
+    case 'personaje': {
+      // Con una tarjeta elegida, el clic la ancla ahí (una ciudad, un frente); si no, se busca en el panel.
+      const e = sel?.tipo === 'el' ? p.elementos.find((x) => x.id === sel!.id) : undefined;
+      if (e?.tipo !== 'personaje') return avisar('Elige primero un personaje en el panel (busca por nombre).');
+      cambio(() => (e.en = en), true);
+      renderInspector();
+      break;
+    }
     case 'pieza':
       nuevo({tipo: 'pin', nombre: 'Pieza 3D', en, texto: '', color: BANDOS.aliado, estilo: 'ficha', etiqueta: 'ninguna', icono: 'avion',
         forma: 'unidad', rumbo: Math.round(((map.getBearing() % 360) + 360) % 360), tamano: 1, desde: t0, hasta: null, fundido: 0.2});
