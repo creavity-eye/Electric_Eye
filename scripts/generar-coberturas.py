@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Coberturas del suelo de Electric Eye: relieve/coberturas/{z}/{x}/{y}.png (niveles 0–7) y la rejilla de la leyenda.
+"""Coberturas del suelo de Electric Eye: relieve/coberturas/{z}/{x}/{y}.webp (niveles 0–7; WebP sin pérdida, ~16 % menos que PNG con los mismos píxeles) y la rejilla de la leyenda.
 
 Fuente: ESA WorldCover 10 m 2021 v200 (© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data
 (2021) processed by ESA WorldCover consortium; CC BY 4.0, https://esa-worldcover.org/en/data-access). Se leen las
@@ -123,8 +123,10 @@ def teselas(g):
                 im = Image.fromarray(m, 'P')
                 im.putpalette(pal)
                 os.makedirs(os.path.join(DESTINO, str(z), str(x)), exist_ok=True)
-                ruta = os.path.join(DESTINO, str(z), str(x), f'{y}.png')
-                im.save(ruta, optimize=True, transparency=0)
+                ruta = os.path.join(DESTINO, str(z), str(x), f'{y}.webp')
+                # Sin pérdida y con el agua (índice 0) transparente: mismos píxeles que el PNG de antes, ~16 % menos.
+                im.info['transparency'] = 0
+                im.convert('RGBA').save(ruta, 'WEBP', lossless=True, method=6, exact=True)
                 total += os.path.getsize(ruta)
         print(f'z{z} hecho, {total / 1e6:.1f} MB', flush=True)
 

@@ -325,7 +325,7 @@ const fuentesBase = (): Record<string, SourceSpecification> => ({
     attribution: ATRIBUCION.hipsometrico},
   'img-tierra': {type: 'raster', tiles: [abs('relieve/tierra/') + '{z}/{x}/{y}.webp'], tileSize: 256, maxzoom: 6,
     attribution: ATRIBUCION.tierra},
-  'img-coberturas': {type: 'raster', tiles: [abs('relieve/coberturas/') + '{z}/{x}/{y}.png'], tileSize: 256, maxzoom: 7,
+  'img-coberturas': {type: 'raster', tiles: [abs('relieve/coberturas/') + '{z}/{x}/{y}.webp'], tileSize: 256, maxzoom: 7,
     attribution: ATRIBUCION.coberturas},
   'img-grabado': {type: 'raster', tiles: [abs('relieve/grabado/') + '{z}/{x}/{y}.webp'], tileSize: 256, maxzoom: 5,
     attribution: ATRIBUCION.grabado},

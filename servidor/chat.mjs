@@ -7,6 +7,7 @@ import {tmpdir} from 'node:os';
 import {dirname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {PUERTO} from './puente.mjs';
+import {estiloPedido} from './estilo-pedido.mjs';
 
 const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const CONFIG_MCP = join(tmpdir(), 'electric-eye', 'mcp.json');
@@ -503,6 +504,9 @@ const lanzar = async (mensaje, res) => {
   // sistema, Claude empezó a buscar lugares sin escribirlo).
   const nota = rapido ? '\n\n(MODO RÁPIDO: una versión (una corrección solo si hay un defecto visible), sin equipo de agentes y como mucho una hoja de contactos antes de ' +
     'exportar; revisar_proyecto y revisar_video siguen siendo obligatorios.)' : '';
-  hijo.stdin.end(sesion ? `${mensaje}${nota}` : `${mensaje}\n\n(Antes de montar nada: escribir_plan con el plan en 4–6 líneas.)${nota}`);
+  // «Estilo: <nombre>»: vale con cualquier plantilla (el servidor MCP lo impone además al cargar cada proyecto).
+  const est = estiloPedido(mensaje);
+  const notaEstilo = est ? `\n\n(Estilo de mapa pedido: «${est}». Úsalo en nuevo_proyecto/configurar_estilo aunque la plantilla diga otro.)` : '';
+  hijo.stdin.end(sesion ? `${mensaje}${nota}${notaEstilo}` : `${mensaje}\n\n(Antes de montar nada: escribir_plan con el plan en 4–6 líneas.)${nota}${notaEstilo}`);
   return true;
 };

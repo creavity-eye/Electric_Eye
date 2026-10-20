@@ -4,6 +4,7 @@
 // local (puente.mjs). Si el puente no está en marcha, lo arranca aquí mismo.
 import {request as httpRequest} from 'node:http';
 import {asignarBandos} from './bandos-leyenda.mjs';
+import {aplicarEstiloPedido} from './estilo-pedido.mjs';
 import {existsSync, readdirSync, readFileSync, statSync, writeFileSync, mkdirSync} from 'node:fs';
 import {dirname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -48,10 +49,19 @@ const asegurarPuente = async () => {
   }
 };
 
+const mensajesEncargo = () => {
+  try {
+    return JSON.parse(readFileSync(join(tmpdir(), 'electric-eye', 'encargo.json'), 'utf8')).mensajes ?? [];
+  } catch {
+    return [];
+  }
+};
 const orden = async (accion, datos = {}, limiteMs = 120000) => {
   await asegurarPuente();
   // Cada elemento de un bando de la leyenda lo declara (`bando`): la leyenda viva lo usa por identidad (bandos-leyenda.mjs).
   if (accion === 'cargar' && datos?.proyecto) asignarBandos(datos.proyecto);
+  // «Estilo: <nombre>» en el encargo manda sobre el de la plantilla, el escenario o el que se elija (estilo-pedido.mjs).
+  if (accion === 'cargar' && datos?.proyecto && aplicarEstiloPedido(datos.proyecto, mensajesEncargo())) datos.estiloNuevo = true;
   // node:http y no fetch: fetch (undici) corta a los 300 s sin cabeceras («fetch failed») y una hoja de contactos sin
   // tarjeta gráfica tarda más; aquí manda el límite de cada orden (limiteMs) y un minuto de margen.
   const cuerpo = JSON.stringify({accion, datos, limiteMs});
