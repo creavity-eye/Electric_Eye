@@ -69,7 +69,7 @@ export type ElemPais = Base & {
   borde: boolean;
   pulso: boolean;
   // ── Épocas (src/epocas.ts) ──
-  /** Año de las fronteras con que se pinta (1914, 1920, 1938, 1945, 1956, 1960, 1994). Sin él, el de la época activa.
+  /** Año de las fronteras con que se pinta (de -3000 a 1994; ANIOS_EPOCA de src/epocas.ts). Sin él, el de la época activa.
    * Con época, `iso` puede ser un nombre de entonces ('Imperio alemán', 'URSS', 'Alemania (zonas de ocupación)'). */
   epoca?: number;
   /** Bando en la leyenda automática ('Entente', 'Potencias Centrales'…). */
@@ -88,8 +88,9 @@ export type ElemRuta = Base & {
   forma: 'geodesica' | 'arco' | 'recta';
   /** Segundos que tarda en dibujarse. 0 = aparece entera. */
   trazo: number;
-  /** 'linea' (por defecto) o 'ataque': flecha gruesa que se ensancha y avanza, como en los documentales. */
-  estilo?: 'linea' | 'ataque';
+  /** 'linea' (por defecto), 'ataque' (flecha gruesa que se ensancha y avanza, como en los documentales) o 'antigua'
+   * (flecha de maniobra de atlas histórico: plana, cola de golondrina y filo de tinta; batallas de época). */
+  estilo?: 'linea' | 'ataque' | 'antigua';
   /** Ancho de la flecha de ataque, en km. */
   anchoKm?: number;
   /** Unidad que viaja por la ruta mientras se dibuja (dron, shahed, avion, misil, barco… o cualquier pieza del catálogo
@@ -511,9 +512,38 @@ export type ElemCapa = Base & {
   credito?: string;
 };
 
+/**
+ * Personaje: tarjeta animada de un líder (retrato, nombre, cargo, años y bandera) anclada a un lugar del mapa (su
+ * capital o una ciudad), con una línea fina hasta el punto. Entra por fases (punto, línea, tarjeta, retrato, textos) y
+ * sale recogiéndose. El retrato es una foto de Wikimedia Commons con licencia libre (dominio público, CC0, CC BY o
+ * CC BY-SA; catálogo public/data/personajes.json); sin ella, una silueta neutra. Su crédito va a la línea de fuente.
+ */
+export type ElemPersonaje = Base & {
+  tipo: 'personaje';
+  /** Nombre de la persona («Winston Churchill»). */
+  persona: string;
+  cargo: string;
+  /** Años en el cargo («1940–1945 y 1951–1955»). */
+  anios: string;
+  /** País (ISO-3) de la bandera. */
+  pais?: string;
+  /** Ancla en el mapa; sin ella, la tarjeta va abajo a la izquierda sin línea. */
+  en?: LonLat;
+  /** Retrato (data URL); sin él, silueta neutra. */
+  imagen?: string;
+  /** Atribución de la foto (autor, licencia, Wikimedia Commons): va a la línea de fuente. */
+  credito?: string;
+  /** Q-id de Wikidata. */
+  qid?: string;
+  /** Lado de la tarjeta respecto al ancla ('auto': hacia el centro del cuadro). */
+  lado?: 'auto' | 'izquierda' | 'derecha';
+  /** Color del filete y de los años (por defecto, el acento del estilo). */
+  color?: string;
+};
+
 export type Elemento = ElemPais | ElemRuta | ElemPin | ElemTexto | ElemZona | ElemTitulo | ElemTerritorio | ElemColumna | ElemRecorte | ElemGrafico
   | ElemFoco | ElemTrafico | ElemSituacion | ElemCifra | ElemApagon | ElemCapa
-  | ElemEpoca | ElemFrente | ElemFecha | ElemLeyenda | ElemAtaque | ElemDetalle;
+  | ElemEpoca | ElemFrente | ElemFecha | ElemLeyenda | ElemAtaque | ElemDetalle | ElemPersonaje;
 export type TipoElemento = Elemento['tipo'];
 
 export type EstiloId = 'atlas' | 'documental' | 'geopolitico' | 'realista' | 'noche' | 'luces' | 'satelite' | 'calles' | 'minimal'
@@ -858,13 +888,14 @@ const DEFECTOS: {[T in TipoElemento]: Omit<Partial<Extract<Elemento, {tipo: T}>>
   fecha: {texto: '', fundido: 0.4},
   leyenda: {fundido: 0.5},
   ataque: {modo: 'balistico', color: '#C74227', duracion: 8, tamano: 1, fundido: 0.5},
+  personaje: {persona: '', cargo: '', anios: '', lado: 'auto', fundido: 0.4},
   detalle: {pieza: 'f-15', color: '#C74227', modo: 'heroe', cielo: 'nubes', giro: 24, entrada: 1.4, salida: 1.2, fundido: 0},
 };
 
 const NOMBRE_POR_DEFECTO: Record<TipoElemento, string> = {
   pais: 'País', ruta: 'Ruta', pin: 'Pin', texto: 'Texto', zona: 'Zona', titulo: 'Título', territorio: 'Territorio', columna: 'Columna',
   recorte: 'Recorte', grafico: 'Gráfico', foco: 'Foco', trafico: 'Tráfico', situacion: 'Situación', cifra: 'Cifra', apagon: 'Apagón', capa: 'Capa',
-  epoca: 'Época', frente: 'Frente', fecha: 'Fecha', leyenda: 'Leyenda', ataque: 'Ataque', detalle: 'Plano de detalle',
+  epoca: 'Época', frente: 'Frente', fecha: 'Fecha', leyenda: 'Leyenda', ataque: 'Ataque', detalle: 'Plano de detalle', personaje: 'Personaje',
 };
 
 const esLonLat = (v: unknown): v is LonLat => Array.isArray(v) && v.length >= 2 && Number.isFinite(v[0]) && Number.isFinite(v[1]);
@@ -908,6 +939,8 @@ export const normalizarElemento = (e: Partial<Elemento> & {tipo?: string}): Elem
     if (q.en !== undefined && !esLonLat(q.en)) delete q.en;
   }
   if (tipo === 'epoca' && !Number.isFinite(q.anio)) return null; // sin año no hay fronteras que pintar
+  if (tipo === 'personaje' && (typeof q.persona !== 'string' || !q.persona.trim())) return null;
+  if (tipo === 'personaje' && q.en !== undefined && !esLonLat(q.en)) delete q.en;
   const def = DEFECTOS[tipo] as Record<string, unknown>;
   const n: Record<string, unknown> = {...q};
   for (const [k, v] of Object.entries(def)) {

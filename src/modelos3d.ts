@@ -413,7 +413,9 @@ for (const [nombre, f] of Object.entries(NUEVOS)) CONSTRUCTORES[nombre] = () => 
 // Todo el catálogo 3D (src/catalogo3d.ts): arsenal por país (con la pintura de d.pais), monumentos y piezas civiles.
 for (const p of catalogo3d()) {
   if (CONSTRUCTORES[p.clave]) continue;
-  CONSTRUCTORES[p.clave] = (_m, d) => plantilla(`${p.clave}|${p.pintura ? (d?.pais ?? '') : ''}`, () => p.crear(d?.pais || undefined, d?.color));
+  // Las piezas de época se tiñen con el color del bando: una plantilla por color.
+  CONSTRUCTORES[p.clave] = (_m, d) => plantilla(`${p.clave}|${p.pintura ? (d?.pais ?? '') : ''}${p.bando ? `|${d?.color ?? ''}` : ''}`,
+    () => p.crear(d?.pais || undefined, p.bando ? d?.color : undefined));
 }
 const enjambre = (bando: string) => {
   const g = new THREE.Group();

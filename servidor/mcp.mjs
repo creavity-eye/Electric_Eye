@@ -16,6 +16,8 @@ import {z} from 'zod';
 import {desfaseOptico, esFormatoReel, fueraDeZona, puntosDe, reencuadrar} from './reencuadre.mjs';
 import {adaptarCamaraReel, avisosReel, PLANOS_CINE, REEL, TIPOS_CINE} from './planos-cine.mjs';
 import {plantillaReel} from './plantilla-reel.mjs';
+import {buscarPersonajes, datosTarjeta, urlRetrato} from './personajes.mjs';
+import {imagenComoDataUrl as fotoCommonsDataUrl} from './retratos.mjs';
 import {elementosPersistentes, normalizar as normalizarNombre, objetosDeTexto, recortarVidas} from './vida-guion.mjs';
 import {ajustarLectura, revisarLegibilidad, revisarSolapesPantalla, sinFallosNuevos} from './legibilidad.mjs';
 import {duracionPropuesta, LECTURA, lecturaDe, revisarLectura, revisarPlanosTexto, textoDeLectura, TIPOS_LECTURA, tramosDePlanos} from './lectura.mjs';
@@ -624,8 +626,8 @@ const completarSinLectura = async (e, ctx) => {
       }
       return {...base, tipo: 'ruta', nombre: e.nombre ?? 'Ruta', puntos, color: color(e.color, BANDOS.bloque), grosor: e.grosor ?? 4,
         discontinua: e.discontinua ?? true, flecha: e.flecha ?? true, forma: e.forma ?? (puntos.length === 2 ? 'arco' : 'recta'),
-        trazo: e.trazo ?? 2, fundido: e.fundido ?? 0.2, estilo: e.estilo === 'ataque' ? 'ataque' : 'linea',
-        ...(e.estilo === 'ataque' ? {anchoKm: e.anchoKm ?? 60} : {}),
+        trazo: e.trazo ?? 2, fundido: e.fundido ?? 0.2, estilo: ['ataque', 'antigua'].includes(e.estilo) ? e.estilo : 'linea',
+        ...(['ataque', 'antigua'].includes(e.estilo) ? {anchoKm: e.anchoKm ?? (e.estilo === 'antigua' ? 25 : 60)} : {}),
         ...(e.movil ? movilDe(e, ctx) : {}),
         ...(e.movil && e.columna > 1 ? {columna: Math.min(12, Math.round(e.columna)), ...(e.separacion ? {separacion: e.separacion} : {})} : {}),
         ...(e.movil && e.postquemador ? {postquemador: true} : {})};
@@ -780,6 +782,12 @@ const completarSinLectura = async (e, ctx) => {
           telemetria: e.telemetria !== false, hitos: e.hitos !== false} : {}),
         ...(e.modelo && !mision ? proyectilDe(e, modo, ctx) : {})};
     }
+    case 'personaje':
+      // Tarjeta de líder (anadir_personaje rellena el catálogo y el retrato; aquí solo se normaliza).
+      return {...base, tipo: 'personaje', nombre: e.nombre ?? e.persona ?? 'Personaje', persona: String(e.persona ?? e.nombre ?? ''),
+        cargo: String(e.cargo ?? ''), anios: String(e.anios ?? ''), fundido: e.fundido ?? 0.4, lado: e.lado ?? 'auto',
+        ...(e.pais ? {pais: resolverIso(e.pais).iso} : {}), ...(e.en ? {en: e.en} : e.lugar ? {en: resolverLugar(e.lugar).centro} : {}),
+        ...(e.imagen ? {imagen: e.imagen, credito: e.credito ?? ''} : {}), ...(e.qid ? {qid: e.qid} : {}), ...(e.color ? {color: e.color} : {})};
     case 'detalle': {
       // Plano de detalle (src/plano-detalle.ts, referencia AI Telly): la cámara baja del mapa a una pieza del catálogo que
       // llena el cuadro y vuelve. Modos heroe (cielo con nubes y sol bajo), holograma (parte en cian con rótulo 3D),
@@ -854,7 +862,7 @@ const servidor = new McpServer({name: 'electric-eye', version: '1.0.0'}, {
 
 const elemento = z.object({
   tipo: z.enum(['pais', 'territorio', 'frente', 'ficha', 'hilera', 'lider', 'emblema', 'pin', 'ruta', 'texto', 'zona', 'titulo', 'columna',
-    'recorte', 'grafico', 'foco', 'trafico', 'situacion', 'cifra', 'apagon', 'capa', 'leyenda', 'ataque', 'lanzamiento', 'modelo', 'detalle']),
+    'recorte', 'grafico', 'foco', 'trafico', 'situacion', 'cifra', 'apagon', 'capa', 'leyenda', 'ataque', 'lanzamiento', 'modelo', 'detalle', 'personaje']),
 }).passthrough().describe('Elemento. Campos según tipo (ver guia_de_direccion). Lugares por nombre ("lugar") o [lon, lat] ("en"). ' +
   'detalle (plano de detalle: la cámara baja del mapa a una pieza 3D que llena el cuadro y vuelve; estilo AI Telly): pieza (clave ' +
   'del catálogo: f-15, f-16, m1-abrams, tomahawk, starship…), modo heroe (en vuelo sobre un mar de nubes con sol bajo y halo; en ' +
@@ -887,7 +895,10 @@ const elemento = z.object({
   'modelo: pieza 3D del catálogo (buscar_modelos_3d): modelo (clave o nombre: "f-35i", "kheibar", "type-055", "burj-khalifa"), ' +
   'pais (ISO-3 o nombre: la pintura del arsenal de ese país), en o lugar (un monumento sin ellos va a su sitio real), rumbo, ' +
   'tamano, color (bando). Las mismas piezas valen en ruta.movil (+ paisMovil), trafico.modelo (+ pais) y ataque.modelo ' +
-  '(+ pais; solo misiles y drones). Un modelo que no existe da error con las piezas parecidas.');
+  '(+ pais; solo misiles y drones). Batallas de época: piezas de ejércitos antiguos (falange-hoplita, cohorte-romana, caballeros, ' +
+  'tercio, trabuquete, galeon, navio-de-linea…; buscar_modelos_3d "época") con color = el del bando (tiñe túnicas, escudos, velas), ' +
+  'estandartes (estandarte-spqr, bandera-borgona, aguila-napoleonica) y ruta con estilo "antigua" (flecha de maniobra plana con cola ' +
+  'de golondrina y filo de tinta; anchoKm, 25 por defecto). Un modelo que no existe da error con las piezas parecidas.');
 
 servidor.registerTool('guia_de_direccion', {
   title: 'Guía de dirección', description: 'Reglas de estilo, ritmo y cámara de Electric Eye, y el formato de cada elemento. Léela antes de dirigir.',
@@ -1780,9 +1791,12 @@ servidor.registerTool('buscar_bases', {
 });
 
 // ── Épocas y frentes con datos (src/epocas.ts, public/data/historico) ─────────────────────
-const ANIOS_EPOCA = [1914, 1920, 1938, 1945, 1956, 1960, 1994];
-const anioConDatos = (a) => ANIOS_EPOCA.filter((x) => x <= a).pop() ?? ANIOS_EPOCA[0];
 const leerHistorico = (archivo) => JSON.parse(readFileSync(join(RAIZ, 'public', 'data', 'historico', archivo), 'utf8'));
+// Años con fronteras (los a. C. en negativo), de indice.json: el mismo criterio que src/epocas.ts (el más cercano; a igual
+// distancia, el anterior: 117 → 100, 1939 → 1938).
+const ANIOS_EPOCA = leerHistorico('indice.json').anios;
+const anioConDatos = (a) => ANIOS_EPOCA.reduce((m, x) => (Math.abs(x - a) < Math.abs(m - a) ? x : m), ANIOS_EPOCA[0]);
+const textoAnio = (a) => (a < 0 ? `${-a} a. C.` : a < 1000 ? `${a} d. C.` : String(a));
 /** Nombres que entiende una época: los de cada entidad (español e inglés), sus grupos y los ISO-3 actuales. */
 const nombresEpoca = (anio) => {
   const fc = leerHistorico(`mundo_${anioConDatos(anio)}.geojson`);
@@ -1796,8 +1810,11 @@ const nombresEpoca = (anio) => {
 };
 
 servidor.registerTool('epoca', {
-  title: 'Época (fronteras de otro año)', description: 'Pinta y rotula el mapa con las fronteras de un año (1914, 1920, 1938, ' +
-    '1945, 1956, 1960 o 1994; otro año usa el último anterior: 1939 → 1938). Nombres en español (Imperio alemán, Austria-Hungría, ' +
+  title: 'Época (fronteras de otro año)', description: 'Pinta y rotula el mapa con las fronteras de un año, de 3000 a. C. a 1994 ' +
+    '(años a. C. en negativo: -500 = 500 a. C.). Hay instantáneas de 3000, 2000, 1500, 1000, 700, 500, 400, 323, 300, 200, 100 ' +
+    'y 1 a. C.; 100–1400 cada siglo, 1279, 1492, 1500, 1530, 1600, 1650, 1700, 1715, 1783, 1800, 1815, 1880, 1900, 1914, 1920, ' +
+    '1938, 1945, 1956, 1960 y 1994; otro año usa la más cercana (Roma en 117 → 100; 1939 → 1938). Nombres en español (Imperio ' +
+    'romano, Imperio bizantino, Califato omeya, Sacro Imperio Romano Germánico, Imperio mongol, Imperio otomano, Imperio alemán, Austria-Hungría, ' +
     'Imperio otomano, Imperio ruso, URSS, RSS de Ucrania (1945), Zona soviética/británica/estadounidense/francesa o "Alemania ' +
     '(zonas de ocupación)" (1945), RDA, RFA, Vietnam del Norte/Sur (1956), Indochina francesa…). Varias llamadas seguidas con ' +
     'desde/hasta encadenan épocas: la nueva se funde sobre la anterior en "fundido" segundos (transición 1938 → 1945). ' +
@@ -1805,7 +1822,7 @@ servidor.registerTool('epoca', {
     'etalonaje de archivo (archivo 0–1, sepia suave) y el crédito de historical-basemaps (GPL-3.0) a la línea de fuente. ' +
     'Datos de escala mundial: bordes aproximados.',
   inputSchema: {
-    anio: z.number().int().min(1800).max(2030),
+    anio: z.number().int().min(-3000).max(2030).describe('año; a. C. en negativo (-500 = 500 a. C.)'),
     desde: z.number().default(0), hasta: z.number().nullable().optional(), fundido: z.number().min(0).optional()
       .describe('segundos de la transición desde la época anterior (por defecto 1,5)'),
     paises: z.array(z.object({nombre: z.string().describe('nombre de la época (Imperio alemán) o ISO-3 actual (FRA)'),
@@ -1815,16 +1832,25 @@ servidor.registerTool('epoca', {
     fecha: z.boolean().optional().describe('rótulo con el año, arriba a la izquierda (por defecto sí)'),
     leyenda: z.boolean().optional().describe('leyenda de bandos abajo a la izquierda (por defecto sí si hay bandos)'),
     archivo: z.number().min(0).max(1).optional().describe('etalonaje de archivo: sepia suave y grano mínimo (0,4–0,6 para 1914–1945)'),
+    estilo_antiguo: z.boolean().optional().describe('antes de 1900 el mapa pasa al estilo grabado (papel antiguo) si no lo ' +
+      'era; false para conservar el estilo actual'),
   },
 }, async (a) => {
   const p = await proyectoActual();
   const anio = anioConDatos(a.anio);
   const nombres = nombresEpoca(anio);
   const avisos = [];
-  if (anio !== a.anio) avisos.push(`No hay fronteras de ${a.anio}: se usan las de ${anio}.`);
+  if (anio !== a.anio) avisos.push(`No hay fronteras de ${textoAnio(a.anio)}: se usan las de ${textoAnio(anio)} (las más cercanas).`);
   const fundido = a.fundido ?? 1.5;
   const nuevos = [];
-  nuevos.push({id: randomUUID().slice(0, 8), tipo: 'epoca', nombre: `Época ${a.anio}`, anio: a.anio, desde: a.desde, hasta: a.hasta ?? null,
+  // Estilo de mapa antiguo por defecto para una época anterior a 1900 (el mismo criterio que el selector «Época» del editor).
+  let estiloNuevo = false;
+  if (a.anio < 1900 && a.estilo_antiguo !== false && p.estilo !== 'grabado') {
+    avisos.push(`Estilo ${p.estilo} → grabado (mapa antiguo; estilo_antiguo: false para conservarlo).`);
+    p.estilo = 'grabado';
+    estiloNuevo = true;
+  }
+  nuevos.push({id: randomUUID().slice(0, 8), tipo: 'epoca', nombre: `Época ${textoAnio(a.anio)}`, anio: a.anio, desde: a.desde, hasta: a.hasta ?? null,
     fundido, oculto: false, ...(a.rotulos === false ? {rotulos: false} : {})});
   for (const q of a.paises ?? []) {
     const iso = /^[A-Z]{3}$/.test(q.nombre);
@@ -1848,9 +1874,11 @@ servidor.registerTool('epoca', {
   }
   p.elementos.push(...nuevos);
   if (a.archivo != null) p.opciones = {...p.opciones, archivo: a.archivo};
-  anadirCreditos(p, ['Fronteras: historical-basemaps (GPL-3.0)']);
-  await cargar(p);
-  return texto({elementos: nuevos.map((e) => ({id: e.id, tipo: e.tipo, nombre: e.nombre})), fronteras: anio, fuente: p.fuente,
+  p.fuente = String(p.fuente ?? '').replace(/Fronteras:\s*historical-basemaps/i, 'Fronteras aproximadas: historical-basemaps');
+  if (!/historical-basemaps/i.test(p.fuente)) anadirCreditos(p, ['Fronteras aproximadas: historical-basemaps (GPL-3.0)']);
+  if (estiloNuevo) await orden('cargar', {proyecto: p, estiloNuevo});
+  else await cargar(p);
+  return texto({elementos: nuevos.map((e) => ({id: e.id, tipo: e.tipo, nombre: e.nombre})), fronteras: textoAnio(anio), fuente: p.fuente,
     ...(avisos.length ? {avisos} : {})});
 });
 
@@ -1992,6 +2020,68 @@ servidor.registerTool('hoja_lideres', {
   const tabla = ['| País | Cargo | Titular (Wikidata) | Licencia del retrato | ¿Se puede usar? | Archivo |', '|---|---|---|---|---|---|', ...filas]
     .join('\n');
   return {content: [{type: 'text', text: `${tabla}\n\nRevisa cada titular contra la actualidad: Wikidata puede ir atrasado.`}, ...imagenes]};
+});
+
+// ── Personajes (public/data/personajes.json, scripts/personajes/catalogo.mjs) ─────────────────────────────
+// Líderes de 1900 a hoy de Wikidata (CC0) con retratos de Wikimedia Commons de licencia libre comprobada uno a uno.
+let catalogoPersonajes = null;
+const personajes = () => (catalogoPersonajes ??= JSON.parse(readFileSync(join(RAIZ, 'public', 'data', 'personajes.json'), 'utf8')));
+const resumenPersonaje = (x) => {
+  const d = datosTarjeta(x);
+  return {qid: x.qid, nombre: x.nombre, cargo: d.cargo, anios: d.anios, pais: d.pais,
+    retrato: d.retrato ? {licencia: d.retrato.licencia, autor: d.retrato.autor, pagina: d.retrato.pagina} : 'silueta (sin foto libre)'};
+};
+
+servidor.registerTool('buscar_personaje', {
+  title: 'Buscar personaje', description: 'Busca líderes (jefes de Estado y de Gobierno de los países principales, 1900–hoy) en el ' +
+    'catálogo de Wikidata: nombre, cargo, años, país (ISO-3), Q-id y el retrato de Wikimedia Commons con su licencia libre (o ' +
+    'silueta si no la hay). Con anio, el mandato de ese año; con pais, solo de ese país.',
+  inputSchema: {consulta: z.string().min(2), pais: z.string().optional(), anio: z.number().int().optional(),
+    limite: z.number().int().min(1).max(30).default(8)},
+}, async ({consulta, pais, anio, limite}) => {
+  const r = buscarPersonajes(personajes().personas, consulta, {pais: pais ?? null, anio: anio ?? null, limite});
+  return texto(r.length ? r.map(resumenPersonaje) : `Nadie con «${consulta}» en el catálogo.`);
+});
+
+servidor.registerTool('anadir_personaje', {
+  title: 'Añadir personaje', description: 'Pone la tarjeta animada de un líder del catálogo (retrato libre de Commons o silueta, ' +
+    'nombre, cargo, años y bandera), anclada a su capital, a un lugar o a unas coordenadas, con entrada y salida dinámicas. ' +
+    'Vive solo en los tramos del guion que lo tratan (desde/hasta; por defecto, hasta el corte siguiente). El crédito de la foto ' +
+    'va a la línea de fuente. Nunca se usa una foto sin licencia libre ni generada.',
+  inputSchema: {consulta: z.string().optional().describe('Nombre («Churchill») o Q-id'), qid: z.string().optional(),
+    anio: z.number().int().optional(), pais: z.string().optional().describe('ISO-3 del mandato y la bandera'),
+    cargo: z.string().optional(), anios: z.string().optional(), lugar: z.string().optional(), en: z.array(z.number()).length(2).optional(),
+    lado: z.enum(['auto', 'izquierda', 'derecha']).default('auto'), desde: z.number().default(0), hasta: z.number().nullable().optional(),
+    color: z.string().optional()},
+}, async (a) => {
+  const cat = personajes();
+  const x = a.qid ? cat.personas.find((q) => q.qid === a.qid)
+    : buscarPersonajes(cat.personas, a.consulta ?? '', {pais: a.pais ?? null, anio: a.anio ?? null, limite: 1})[0];
+  if (!x) return texto(`No encuentro «${a.qid ?? a.consulta}» en el catálogo de personajes (buscar_personaje).`);
+  const d = datosTarjeta(x, {pais: a.pais ?? null, cargo: a.cargo ?? null, anios: a.anios ?? null});
+  const p = await proyectoActual();
+  let en = a.en;
+  if (!en && a.lugar) en = resolverLugar(a.lugar).centro;
+  if (!en && d.pais && cat.capitales?.[d.pais]) en = cat.capitales[d.pais].en;
+  let imagen;
+  const avisos = [];
+  const url = urlRetrato(x, 500);
+  if (url) {
+    try {
+      imagen = await fotoCommonsDataUrl(url);
+    } catch (err) {
+      avisos.push(`No se pudo bajar el retrato (${err.message}): sale la silueta neutra.`);
+    }
+  } else avisos.push(`${x.nombre} no tiene retrato con licencia libre en Commons: sale la silueta neutra.`);
+  const e = {tipo: 'personaje', nombre: x.nombre, persona: d.persona, cargo: d.cargo, anios: d.anios, pais: d.pais ?? undefined,
+    qid: x.qid, lado: a.lado, desde: a.desde, ...(a.hasta !== undefined ? {hasta: a.hasta} : {hasta: finDelPlano(p.camara, a.desde) ?? null}),
+    ...(en ? {en} : {}), ...(imagen ? {imagen, credito: d.credito} : {}), ...(a.color ? {color: a.color} : {})};
+  const r = await anadir(p, [e]);
+  if (imagen) anadirCreditos(p, [d.credito]);
+  await cargar(p);
+  r.avisos.push(...avisos);
+  if (imagen) r.creditos.push(d.credito);
+  return respuestaElementos(r, p);
 });
 
 servidor.registerTool('editar_elemento', {
@@ -2537,7 +2627,11 @@ export const revisarProyecto = (p, ajustesHitos = null) => {
     // Una cifra («POR SUEZ ≈ 6.000 KM») suelta en mitad de un país lejano se lee como un nombre más del mapa: va junto
     // a lo que mide (su ruta, su pin, su zona) o en el panel de cifra.
     if (/\d/.test(String(e.texto)) && /\b(km|kil[oó]metros|%|d[ií]as|millones|mil|t|mw|gw|barriles|bpd)\b/i.test(String(e.texto))) {
-      const puntos = els.flatMap((x) => (Array.isArray(x.puntos) ? x.puntos : Array.isArray(x.en) && x !== e && x.tipo !== 'texto' ? [x.en] : []));
+      // De una ruta cuentan también los puntos intermedios de cada tramo: «≈ 2000 km» en mitad de una ruta de dos puntos
+      // está junto a lo que mide aunque quede lejos de sus extremos.
+      const tramos = (ps) => ps.flatMap((q, i) => (i ? Array.from({length: 8}, (_, k) => [ps[i - 1][0] + ((q[0] - ps[i - 1][0]) * (k + 1)) / 8,
+        ps[i - 1][1] + ((q[1] - ps[i - 1][1]) * (k + 1)) / 8]) : [q]));
+      const puntos = els.flatMap((x) => (Array.isArray(x.puntos) ? tramos(x.puntos) : Array.isArray(x.en) && x !== e && x.tipo !== 'texto' ? [x.en] : []));
       const cerca = puntos.length ? Math.min(...puntos.map((q) => distKm(e.en, q))) : 0;
       if (puntos.length && cerca > 500) {
         fallos.push(`La cifra «${e.texto}» queda a ${Math.round(cerca)} km de lo que mide: sobre el mapa se lee como un nombre más. ` +

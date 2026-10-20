@@ -45,7 +45,8 @@ export const precargarImagenes = async (p: Proyecto) => {
   // Las fichas de líder y de emblema llevan rótulo en Oswald: la letra tiene que estar antes de pintar la cara.
   if (p.elementos.some((e) => e.tipo === 'pin' && (e.lider || e.rotulo))) await cargarFuentesLider();
   const urls = [
-    ...p.elementos.flatMap((e) => (e.tipo === 'pin' && e.imagen ? [e.imagen] : e.tipo === 'recorte' && e.imagen ? [e.imagen] : [])),
+    ...p.elementos.flatMap((e) => (e.tipo === 'pin' && e.imagen ? [e.imagen] : e.tipo === 'recorte' && e.imagen ? [e.imagen]
+      : e.tipo === 'personaje' && e.imagen ? [e.imagen] : [])),
     ...(p.marca?.imagen ? [p.marca.imagen] : []),
   ];
   await Promise.all(urls.map(async (u) => {
@@ -2184,12 +2185,14 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
         // Curva de dibujo: arranca rápido y frena al llegar, como un trazo a mano.
         const linea = recortar(densa, 1 - Math.pow(1 - prog, 2.2));
         if (linea.length < 2) break;
-        if (e.estilo === 'ataque') {
-          const anillo = flechaGruesa(linea, e.anchoKm ?? 60);
+        if (e.estilo === 'ataque' || e.estilo === 'antigua') {
+          const antigua = e.estilo === 'antigua';
+          const anillo = flechaGruesa(linea, e.anchoKm ?? 60, antigua);
           // Algo más oscura que el color del bando: la flecha debe leerse encima de su propio país.
           // Grosor de la placa: ~7 % del ancho: una placa con canto, no un muro (crece al aparecer y baja al desvanecerse).
           if (anillo.length > 3) ataques.push({type: 'Feature', properties: {color: oscurecer(e.color, 0.22), op,
-            altura: (e.anchoKm ?? 60) * 70 * Math.min(1, op)},
+            // La antigua es casi plana (tinta sobre el papel): el canto apenas se ve.
+            altura: (e.anchoKm ?? 60) * (antigua ? 6 : 70) * Math.min(1, op), antigua: antigua ? 1 : 0},
             geometry: {type: 'Polygon', coordinates: [anillo]}});
           break;
         }

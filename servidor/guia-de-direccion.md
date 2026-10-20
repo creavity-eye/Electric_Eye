@@ -196,6 +196,15 @@ registro de CaspianReport). Los valores de esta guía están medidos en 263 foto
 
 ## Objetivos, rutas y cifras
 
+- Batallas de época (Antigüedad, Edad Media, Edad Moderna): piezas `modelo` de los ejércitos de época (falange-hoplita,
+  cohorte-romana, caballeria-antigua, carro-de-guerra, elefante-de-guerra, trirreme, caballeros, piqueros, trabuquete,
+  castillo-muralla, drakkar, coca, tercio, mosqueteros, canon-de-campana, galeon, navio-de-linea,
+  infanteria-napoleonica…) con `color` = el del bando (tiñe túnicas, escudos, gualdrapas, casacas, velas). Los
+  estandartes (estandarte-spqr, estandarte-cuervo, pendon-medieval, bandera-borgona, aguila-napoleonica) marcan a quién
+  pertenece cada bloque. Las maniobras, con `ruta` de `estilo: "antigua"` (flecha plana con cola de golondrina y filo
+  de tinta; `anchoKm` según la escala, 25 por defecto). Las formaciones son fragmentos representativos: la nota de cada
+  pieza dice cuántos hombres representa; no presentes la figura como recuento.
+
 - **Objetivo = diana**: `zona` con `estilo: "objetivo"` (diana roja `#DD2736`, radioKm 25–60). Alcance: `estilo:
   "radar"`. Sobre una ciudad que ya tiene rótulo en el mapa (capitales) no pongas además un `pin` con el mismo nombre.
 - Rutas: `ruta` con `lugares` o `puntos`; discontinuas para rutas marítimas o de suministro. Una ruta marítima nunca
@@ -523,7 +532,7 @@ Campos comunes: `desde` (s), `hasta` (s o null = hasta el final), `fundido` (s).
 
 ## Épocas y frentes con datos
 
-- **Fronteras de otro año**: herramienta `epoca` (1914, 1920, 1938, 1945, 1956, 1960, 1994; otro año usa el último anterior).
+- **Fronteras de otro año**: herramienta `epoca`, de 3000 a. C. a 1994 (a. C. en negativo; 46 instantáneas de historical-basemaps, otro año usa la más cercana: Roma en 117 → 100). Antes de 1900 pasa al estilo grabado. Nombres de época en español (Imperio romano, Imperio bizantino, Califato omeya…) y regiones (Hispania, Galia, Britania…). En la línea de fuente, «Fronteras aproximadas». Plantilla «Imperio que crece»: solo años con instantánea, el imperio con el mismo color en todas.
   Pinta las entidades de entonces por su nombre en español (Imperio alemán, Austria-Hungría, Imperio otomano, Imperio ruso,
   URSS, RSS de Ucrania, Zona soviética…, "Alemania (zonas de ocupación)", RDA, RFA, Vietnam del Norte/Sur) o por ISO-3 si
   el país ya existía con ese nombre. Nunca pintes 1914 o 1939 con fronteras actuales.

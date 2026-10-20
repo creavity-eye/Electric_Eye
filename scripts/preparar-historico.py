@@ -1,6 +1,8 @@
 """Fronteras por época para Electric Eye (src/epocas.ts).
 
 Uso: python3 scripts/preparar-historico.py [carpeta-origen]
+     python3 scripts/preparar-historico.py --antiguos <historical-basemaps/geojson>
+       solo los años de 3000 a. C. a 1900 (scripts/epocas_antiguas.py); conserva los modernos y amplía indice.json.
   carpeta-origen: la salida del trabajo de datos (historico/, ucrania/, vietnam/, listas/, licencias/).
   Escribe public/data/historico/.
 
@@ -19,7 +21,8 @@ from shapely.geometry import shape, mapping, Point, LineString, Polygon, MultiPo
 from shapely.ops import unary_union, polylabel, linemerge
 from shapely import set_precision
 
-ORIGEN = sys.argv[1] if len(sys.argv) > 1 else '/tmp/claude-0/noche/datos/out'
+ANTIGUOS = sys.argv[2] if len(sys.argv) > 2 and sys.argv[1] == '--antiguos' else None
+ORIGEN = sys.argv[1] if len(sys.argv) > 1 and not ANTIGUOS else '/tmp/claude-0/noche/datos/out'
 SALIDA = 'public/data/historico'
 os.makedirs(SALIDA, exist_ok=True)
 
@@ -212,6 +215,29 @@ def guardar(nombre, fc):
     with open(ruta, 'w') as f:
         json.dump(fc, f, ensure_ascii=False, separators=(',', ':'))
     print(f'{ruta}: {os.path.getsize(ruta) / 1e6:.2f} MB')
+
+if ANTIGUOS:
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from epocas_antiguas import ANIOS_ANTIGUOS, NOMBRES_ANTIGUOS, archivo_origen, rotulos_region
+    for k, v in NOMBRES_ANTIGUOS.items():
+        NOMBRES.setdefault(k, v)
+    ruta_indice = f'{SALIDA}/indice.json'
+    indice = json.load(open(ruta_indice))
+    for anio in ANIOS_ANTIGUOS:
+        d = json.load(open(os.path.join(ANTIGUOS, archivo_origen(anio))))
+        feats = [(f['properties'].get('NAME'), shape(f['geometry']), f['properties'].get('SUBJECTO'), None)
+                 for f in d['features'] if f.get('geometry')]
+        fc = construir(anio, feats)
+        fc['features'] += rotulos_region(anio)
+        fc['metadata']['nota'] += ' Fronteras aproximadas (la fuente avisa: verificar antes de uso académico).'
+        guardar(f'mundo_{anio}.geojson', fc)
+        indice['entidades'][str(anio)] = sorted({f['properties']['es'] for f in fc['features']
+                                                 if f['properties'].get('tipo') is None and f['properties']['es']})
+    indice['anios'] = sorted(set(indice['anios']) | set(ANIOS_ANTIGUOS))
+    with open(ruta_indice, 'w') as f:
+        json.dump(indice, f, ensure_ascii=False, indent=1)
+    print('indice.json:', indice['anios'])
+    sys.exit(0)
 
 indice = {'anios': [], 'entidades': {}}
 for anio in ANIOS:

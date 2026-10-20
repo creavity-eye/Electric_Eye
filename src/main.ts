@@ -27,10 +27,12 @@ import {iniciarGaleria} from './galeria';
 import {confirmarDuracion, encargarVideo, estadoVideo, estimarVideo, faseSimple, seguirVideo, textoTiempo} from './encargos';
 import {vigilarVersion} from './version';
 import {iniciarBarraMas} from './barra-mas';
-import {alLlegarEpocas, anioConDatos, ANIOS_EPOCA, precargarEpocas} from './epocas';
+import {alLlegarEpocas, ANIO_ANTIGUO, anioConDatos, ANIOS_EPOCA, precargarEpocas, textoAnio} from './epocas';
 import {alLlegarDatos, cargarCatalogo, colorDeCapa, creditoDe, entradaDe, type EntradaCatalogo, GRUPOS, NOMBRE_FORMA, precargarTematicas, restarCredito, sumarCredito} from './tematicas';
 import {iniciarPuente, subirArchivo, URL_SERVIDOR} from './puente';
 import {iniciarFluidez} from './fluidez';
+import {buscarEnCatalogo, tarjetaDe} from './personajes-catalogo';
+import {datosTarjeta} from '../servidor/personajes.mjs';
 import {duracionPropuesta, FUNDIDO_LECTURA, LECTURA, lecturaDe, textoDeLectura} from '../servidor/lectura.mjs';
 import {
   cambiarFormato, type ElemCapa, type Elemento, type FormaCapa, type EstiloId, OPCIONES_DE_ESTILO, type Keyframe, type LonLat, normalizar, type OpcionesEstilo, type PresetEstilo, type Proyecto,
@@ -43,7 +45,8 @@ let p: Proyecto = cargarGuardado() ?? proyectoNuevo();
 let t = 0;
 let reproduciendo = false;
 let sel: {tipo: 'kf' | 'el'; id: string} | null = null;
-type Herramienta = 'navegar' | 'pais' | 'territorio' | 'ficha' | 'pieza' | 'detalle' | 'columna' | 'ruta' | 'pin' | 'texto' | 'zona' | 'titulo' | 'capas';
+type Herramienta = 'navegar' | 'pais' | 'territorio' | 'ficha' | 'pieza' | 'detalle' | 'columna' | 'ruta' | 'pin' | 'texto' | 'zona' | 'titulo' | 'capas'
+  | 'personaje';
 let herramienta: Herramienta = 'navegar';
 let puntosRuta: LonLat[] = [];
 const historia: string[] = [];
@@ -375,12 +378,13 @@ const ajustarFps = (s: number) => Math.round(s * p.fps) / p.fps;
 const COLOR_TIPO: Record<TipoElemento, string> = {
   pais: '#8A5CF6', ruta: '#E0402B', pin: '#F59E0B', texto: '#10B981', zona: '#3B82F6', titulo: '#EC4899', territorio: '#5C844E', columna: '#7A5C3A',
   recorte: '#64748B', grafico: '#B45309', foco: '#1F2937', trafico: '#0E7490', situacion: '#475569', cifra: '#A16207', apagon: '#111827', capa: '#4F7EA0',
-  epoca: '#8B6B3E', frente: '#B4533A', fecha: '#6B5B45', leyenda: '#5B6B7A', ataque: '#FF8A3D', detalle: '#0EA5B7',
+  epoca: '#8B6B3E', frente: '#B4533A', fecha: '#6B5B45', leyenda: '#5B6B7A', ataque: '#FF8A3D', detalle: '#0EA5B7', personaje: '#0F766E',
 };
 const NOMBRE_TIPO: Record<TipoElemento, string> = {
   pais: 'País', ruta: 'Ruta', pin: 'Pin', texto: 'Texto', zona: 'Zona', titulo: 'Título', territorio: 'Territorio', columna: 'Columna 3D',
   recorte: 'Recorte', grafico: 'Gráfico', foco: 'Foco', trafico: 'Tráfico', situacion: 'Situación', cifra: 'Cifra', apagon: 'Apagón', capa: 'Capa temática',
   epoca: 'Época', frente: 'Frente con datos', fecha: 'Rótulo de fecha', leyenda: 'Leyenda de bandos', ataque: 'Ataque 3D', detalle: 'Plano de detalle',
+  personaje: 'Personaje',
 };
 
 function actualizarCabezal() {
@@ -916,7 +920,7 @@ function renderInspector() {
         cTexto('Bando (leyenda)', e.bando ?? '', (s) => (e.bando = s || undefined)),
         ...(e.iso === 'UKR' ? [cCheck('Con Crimea (fronteras reconocidas)', Boolean(e.dejure), (b) => (e.dejure = b || undefined))] : []),
         el('p', {className: 'ayuda', textContent: `${/^[A-Z]{3}$/.test(e.iso) ? 'Código ISO' : 'Entidad'}: ${e.iso}` +
-          (e.epoca ? ` · fronteras de ${anioConDatos(e.epoca)}` : '')}),
+          (e.epoca ? ` · fronteras de ${textoAnio(anioConDatos(e.epoca))}` : '')}),
       );
       break;
     case 'ruta':
@@ -925,6 +929,12 @@ function renderInspector() {
         fila(cNum('Grosor', e.grosor, (n) => (e.grosor = n), {min: 1, max: 30, paso: 0.5}), cNum('Tiempo de trazo (s)', e.trazo, (n) => (e.trazo = Math.max(0, n)), {min: 0, paso: 0.1})),
         cSelect('Forma', e.forma, [['recta', 'Recta (sigue los puntos)'], ['arco', 'Arco (curva de flecha)'], ['geodesica', 'Geodésica (gran círculo)']], (v) => (e.forma = v)),
         fila(cCheck('Discontinua', e.discontinua, (b) => (e.discontinua = b)), cCheck('Flecha', e.flecha, (b) => (e.flecha = b))),
+        cSelect('Estilo', e.estilo ?? 'linea', [['linea', 'Línea'], ['ataque', 'Flecha de ataque (3D)'], ['antigua', 'Flecha de maniobra antigua']], (v) => {
+          e.estilo = v;
+          if (v !== 'linea' && !e.anchoKm) e.anchoKm = v === 'antigua' ? 25 : 60;
+        }),
+        ...(e.estilo === 'ataque' || e.estilo === 'antigua'
+          ? [cNum('Ancho de la flecha (km)', e.anchoKm ?? 60, (n) => (e.anchoKm = Math.max(1, n)), {min: 1, paso: 1})] : []),
         selectorModelo('Unidad que viaja (modelo 3D)', e.movil, (clave) => {
           e.movil = clave;
           const n = piezaPorClave(clave);
@@ -1082,9 +1092,9 @@ function renderInspector() {
     // ── Épocas (src/epocas.ts) ──
     case 'epoca':
       ins.append(
-        cNum('Año', e.anio, (n) => (e.anio = Math.round(n)), {min: 1914, max: 2010, paso: 1}),
+        cNum('Año (a. C. en negativo)', e.anio, (n) => (e.anio = Math.round(n) || 1), {min: -3000, max: 2010, paso: 1}),
         cCheck('Rotular las entidades del año', e.rotulos !== false, (b) => (e.rotulos = b)),
-        el('p', {className: 'ayuda', textContent: `Fronteras de ${anioConDatos(e.anio)} (hay ${ANIOS_EPOCA.join(', ')}). ` +
+        el('p', {className: 'ayuda', textContent: `Fronteras de ${textoAnio(anioConDatos(e.anio))} (hay de ${textoAnio(ANIOS_EPOCA[0])} a ${ANIOS_EPOCA[ANIOS_EPOCA.length - 1]}; la más cercana). ` +
           'Dos épocas seguidas se funden en el tiempo de «Fundido».'}),
       );
       break;
@@ -1108,6 +1118,21 @@ function renderInspector() {
       break;
     case 'leyenda':
       ins.append(el('p', {className: 'ayuda', textContent: 'Muestra el color de cada bando: pon «bando» en los países, territorios y frentes.'}));
+      break;
+    case 'personaje':
+      ins.append(
+        cTexto('Nombre', e.persona, (s) => cambiarTexto(e, () => (e.persona = s))),
+        cTexto('Cargo', e.cargo, (s) => cambiarTexto(e, () => (e.cargo = s))),
+        fila(cTexto('Años', e.anios, (s) => cambiarTexto(e, () => (e.anios = s))), cPais('Bandera (ISO-3)', e.pais, (s) => (e.pais = s))),
+        fila(cSelect('Tarjeta', e.lado ?? 'auto', [['auto', 'Hacia el centro'], ['derecha', 'A la derecha'], ['izquierda', 'A la izquierda']],
+          (v) => (e.lado = v)), cColor('Filete y años', e.color || acento(), (s) => (e.color = s))),
+        el('p', {className: 'ayuda', textContent: e.imagen
+          ? `Retrato: ${e.credito || 'foto propia'}. El crédito va a la línea de fuente.`
+          : 'Sin retrato con licencia libre: silueta neutra (nunca una foto sin licencia ni generada).'}),
+        el('p', {className: 'ayuda', textContent: e.en
+          ? `Anclada en ${e.en[1].toFixed(2)}, ${e.en[0].toFixed(2)}. Con la herramienta Personaje, haz clic en el mapa para moverla.`
+          : 'Sin ancla: va abajo a la izquierda. Con la herramienta Personaje, haz clic en el mapa para anclarla.'}),
+      );
       break;
   }
 
@@ -1145,6 +1170,53 @@ function renderInspector() {
     boton('Borrar', () => borrarSeleccion(), 'peligro'),
   );
   ins.append(bs);
+}
+
+// ── Personajes (src/personajes-catalogo.ts) ──────────────────────────────────────
+
+let consultaPersonaje = '';
+/** Buscador de líderes: nombre (y año, opcional); cada resultado añade su tarjeta en el cabezal. */
+function renderBuscadorPersonajes() {
+  const ins = $('inspector');
+  ins.innerHTML = '';
+  $('insp-titulo').textContent = 'Personajes';
+  ins.append(el('p', {className: 'ayuda', textContent: 'Jefes de Estado y de Gobierno de los países principales desde 1900 (Wikidata). ' +
+    'Retratos solo de Wikimedia Commons con licencia libre (dominio público, CC0, CC BY, CC BY-SA); sin ella, silueta. ' +
+    'Busca por nombre; añade un año («Churchill 1942») para el mandato de entonces.'}));
+  const entrada = el('input', {value: consultaPersonaje, placeholder: 'Churchill, Roosevelt, Mao, Lula…', id: 'buscar-personaje'});
+  const lista = el('div', {className: 'lista-personajes'});
+  ins.append(campo('Buscar', entrada), lista);
+  let turno = 0;
+  const buscarYa = async () => {
+    consultaPersonaje = entrada.value;
+    const m = /\b(1[89]\d\d|20\d\d)\b/.exec(entrada.value);
+    const q = entrada.value.replace(/\b(1[89]\d\d|20\d\d)\b/, '').trim();
+    const mio = ++turno;
+    const res = q.length >= 2 ? await buscarEnCatalogo(q, m ? Number(m[1]) : null) : [];
+    if (mio !== turno) return;
+    lista.innerHTML = '';
+    if (q.length >= 2 && !res.length) lista.append(el('p', {className: 'ayuda', textContent: 'Nadie con ese nombre en el catálogo.'}));
+    for (const pers of res) {
+      const d = datosTarjeta(pers);
+      const b = el('button', {className: 'personaje-resultado', title: d.retrato ? `Retrato: ${d.credito}` : 'Sin retrato libre: silueta'});
+      b.append(el('b', {textContent: pers.nombre}), el('small', {textContent: `${d.cargo} · ${d.anios}${d.pais ? ` · ${d.pais}` : ''}` +
+        `${d.retrato ? ` · ${d.retrato.licencia}` : ' · silueta'}`}));
+      b.addEventListener('click', async () => {
+        b.disabled = true;
+        const {e, aviso} = await tarjetaDe(pers, ajustarFps(t));
+        if (e.credito) {
+          p.fuente = sumarCredito(p.fuente, e.credito);
+          $<HTMLInputElement>('fuente').value = p.fuente;
+        }
+        nuevo(e);
+        if (aviso) avisar(aviso);
+      });
+      lista.append(b);
+    }
+  };
+  entrada.addEventListener('input', () => void buscarYa());
+  void buscarYa();
+  queueMicrotask(() => entrada.focus());
 }
 
 // ── Capas temáticas ───────────────────────────────────────────────────────────────
@@ -1465,6 +1537,8 @@ const HERRAMIENTAS: [Herramienta, string, string, string][] = [
   ['texto', 'T', 'Texto', 'Haz clic para colocar un texto sobre el mapa (mares, regiones, cifras).'],
   ['zona', '◌', 'Zona', 'Haz clic para marcar un área circular (radio en km).'],
   ['titulo', '▭', 'Título', 'Añade un rótulo en pantalla (no se mueve con el mapa).'],
+  ['personaje', '☻', 'Personaje', 'Busca un líder (1900–hoy): su tarjeta con retrato libre, cargo, años y bandera entra junto a su capital. ' +
+    'Con una tarjeta elegida, haz clic en el mapa para anclarla en otro sitio.'],
   ['capas', '≋', 'Capas', 'Catálogo de capas temáticas (ríos, población, comercio, bosques, clima…): marca las que entran en la pieza.'],
 ];
 
@@ -1513,6 +1587,20 @@ function usarHerramienta(h: Herramienta) {
     renderLista();
     renderLinea();
     void renderCatalogo();
+    return;
+  }
+  if (h === 'personaje') {
+    verPestaña('inspector');
+    herramienta = 'personaje';
+    puntosRuta = [];
+    borrador(map, []);
+    marco.classList.add('cursor-cruz');
+    map.doubleClickZoom.enable();
+    renderHerramientas();
+    sel = null;
+    renderLista();
+    renderLinea();
+    renderBuscadorPersonajes();
     return;
   }
   if (h === 'titulo') {
@@ -1651,6 +1739,14 @@ map.on('click', async (ev) => {
       nuevo({tipo: 'pin', nombre: 'Ficha', en, texto: '', color: BANDOS.aliado, estilo: 'ficha', etiqueta: 'ninguna', icono: '🪖',
         fondo: 'color', tamano: 1, desde: t0, hasta: null, fundido: 0.2});
       break;
+    case 'personaje': {
+      // Con una tarjeta elegida, el clic la ancla ahí (una ciudad, un frente); si no, se busca en el panel.
+      const e = sel?.tipo === 'el' ? p.elementos.find((x) => x.id === sel!.id) : undefined;
+      if (e?.tipo !== 'personaje') return avisar('Elige primero un personaje en el panel (busca por nombre).');
+      cambio(() => (e.en = en), true);
+      renderInspector();
+      break;
+    }
     case 'detalle':
       nuevo({tipo: 'detalle', nombre: 'Plano de detalle', en, pieza: 'f-15', color: BANDOS.aliado, modo: 'heroe', cielo: 'nubes', giro: 24,
         entrada: 1.4, salida: 1.2, desde: t0, hasta: Math.min(p.duracion, ajustarFps(t0 + 6)), fundido: 0});
@@ -1887,6 +1983,7 @@ function sincronizarCabecera() {
   $<HTMLInputElement>('duracion').value = String(p.duracion);
   $<HTMLInputElement>('fuente').value = p.fuente;
   $<HTMLSelectElement>('fps').value = String(p.fps);
+  sincronizarEpoca();
   $<HTMLSelectElement>('zona-segura').value = zonaSeguraDe(p.zonaSegura).id;
   fijarZonaSegura(p.zonaSegura);
   { // la guía discontinua del marco vertical sigue la zona elegida (en % del cuadro de 1080×1920)
@@ -1954,6 +2051,42 @@ $('zona-segura').addEventListener('change', () => {
   cambio(() => (p.zonaSegura = $<HTMLSelectElement>('zona-segura').value));
   fijarZonaSegura(p.zonaSegura);
   aplicar(true);
+});
+// Época de toda la pieza (p.epoca; src/epocas.ts): fronteras y nombres de ese año. Lista de las instantáneas con datos; un
+// año de un proyecto que no está en la lista (117, de una plantilla o del chat) sale como opción propia («117 d. C. → 100»).
+// Antes de 1900 el mapa pasa al estilo grabado (papel antiguo) si no lo era: el estilo de mapa antiguo por defecto.
+const etiquetaEpoca = (a: number) => (anioConDatos(a) === a ? textoAnio(a) : `${textoAnio(a)} → ${textoAnio(anioConDatos(a))}`);
+for (const a of [...ANIOS_EPOCA].reverse()) $('epoca-sel').append(el('option', {value: String(a), textContent: textoAnio(a)}));
+function sincronizarEpoca() {
+  const s = $<HTMLSelectElement>('epoca-sel');
+  s.querySelector('option[data-propio]')?.remove();
+  const v = p.epoca == null ? '' : String(p.epoca);
+  if (v && ![...s.options].some((o) => o.value === v)) {
+    const o = el('option', {value: v, textContent: etiquetaEpoca(Number(v))});
+    o.dataset.propio = '1';
+    s.append(o);
+  }
+  s.value = v;
+}
+$('epoca-sel').addEventListener('change', () => {
+  const v = $<HTMLSelectElement>('epoca-sel').value;
+  const anio = v === '' ? null : Number(v);
+  const antiguo = anio != null && anio < ANIO_ANTIGUO && p.estilo !== 'grabado';
+  cambio(() => {
+    p.epoca = anio;
+    if (antiguo) {
+      p.estilo = 'grabado';
+      Object.assign(p.opciones, OPCIONES_DE_ESTILO.grabado ?? {});
+    }
+  });
+  if (antiguo) {
+    renderEstilos();
+    renderOpciones();
+  }
+  // Las fronteras del año pueden no estar aún descargadas: se precargan y se repinta (también lo hace alLlegarEpocas).
+  void precargarEpocas(p).then(() => (antiguo ? recargarEstilo() : aplicar(true)));
+  if (anio != null) avisar(`Época ${textoAnio(anio)} · fronteras de ${textoAnio(anioConDatos(anio))} (aproximadas)` +
+    (antiguo ? ' · estilo grabado' : ''));
 });
 $('formato').addEventListener('change', () => {
   const [w, h] = $<HTMLSelectElement>('formato').value.split('x').map(Number);
