@@ -3,7 +3,10 @@
 // Fuentes de las cifras: en cada caso, junto al dato.
 
 import {bloquesPara} from '../../servidor/plantilla-reel.mjs';
-import {GUIONES} from '../reel-maestro/guiones.mjs';
+import {dirname, join} from 'node:path';
+import {fileURLToPath} from 'node:url';
+
+const RAIZ_REPO = join(dirname(fileURLToPath(import.meta.url)), '../..');
 
 const plan = (llamar, texto) => llamar('escribir_plan', {plan: texto});
 
@@ -170,16 +173,13 @@ export const CASOS = [
     },
   },
   {
-    id: 'reel-90', pedido: 'Reel narrativo de 90 s: Taiwán (plantilla_reel)', hoja: [1.5, 10, 25, 40, 55, 64, 76, 86, 89],
-    // Guion y fuentes: scripts/reel-maestro/guiones.mjs (taiwan). Las piezas salen del escenario de la galería.
-    async montar({llamar, pagina}) {
+    id: 'reel-90', pedido: 'Reel narrativo de 90 s: Taiwán (plantilla_reel)', hoja: [1.5, 10, 25, 40, 55, 64, 76, 86, 89], empiezaVertical: true,
+    // El reel de muestra hecho con la plantilla (scripts/reel-maestro/reels.mjs, guion y fuentes en guiones.mjs): se abre
+    // tal cual en 9:16 y se pasa a 16:9 con cambiar_formato.
+    async montar({llamar}) {
       await plan(llamar, 'Reel de 90 s sobre Taiwán con la plantilla: gancho, contexto, desarrollo, giro, consecuencia y cierre; ' +
         'cifras con fuente (Ministerio del Interior, BCG/SIA, EPL, Administración de Energía).');
-      await llamar('abrir_proyecto', {escenario: 'taiwan', formato: '16:9', nombre: 'Taiwán en 90 s'});
-      const p = await pagina.evaluate(() => window.mm.p);
-      const ids = p.elementos.filter((e) => ['texto', 'titulo', 'cifra', 'fecha', 'grafico'].includes(e.tipo)).map((e) => e.id);
-      if (ids.length) await llamar('borrar_elementos', {ids});
-      await llamar('plantilla_reel', {duracion: 90, aplicar: true, pasos: GUIONES.taiwan.pasos});
+      await llamar('abrir_proyecto', {ruta: join(RAIZ_REPO, 'scripts/reel-maestro/proyectos/taiwan.9x16.json'), nombre: 'Taiwán en 90 s'});
     },
   },
   // ── Nuevas ────────────────────────────────────────────────────────────────────────────────────────────────────────

@@ -136,10 +136,18 @@ try {
     console.log(`\n${caso.id}: ${caso.pedido}`);
     for (let intento = 0; intento < 2; intento++) try {
       await caso.montar(ctx);
-      const h = await formato(caso, '16x9');
-      await llamar('cambiar_formato', {formato: '9:16'});
-      if (caso.vertical) await caso.vertical(ctx);
-      const v = await formato(caso, '9x16');
+      let h, v;
+      if (caso.empiezaVertical) {
+        // Pieza nacida en 9:16 (los reels de 90 s de scripts/reel-maestro): primero el vertical, luego el horizontal.
+        v = await formato(caso, '9x16');
+        await llamar('cambiar_formato', {formato: '16:9'});
+        h = await formato(caso, '16x9');
+      } else {
+        h = await formato(caso, '16x9');
+        await llamar('cambiar_formato', {formato: '9:16'});
+        if (caso.vertical) await caso.vertical(ctx);
+        v = await formato(caso, '9x16');
+      }
       if (!h.ok || !v.ok) fallos++;
       resumen.push({id: caso.id, horizontal: h, vertical: v});
       break;
