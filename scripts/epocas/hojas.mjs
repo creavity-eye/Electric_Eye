@@ -1,6 +1,6 @@
 // Hojas de las épocas en el editor real (16:9 y 9:16), por el conector MCP como lo haría el chat: Antigüedad (500 a. C.),
 // Roma (117 d. C.; datos de 100), Edad Media (1000), 1500 y 1815, encadenadas con la herramienta epoca. Escribe
-// docs/img/epoca-muestra-16x9.jpg y -9x16.jpg y deja el proyecto en .tmp/epocas-muestra.<formato>.json.
+// docs/img/epoca-muestra-16x9.jpg y -9x16.jpg (con ESTILO=x, …-16x9-x.jpg) y deja el proyecto en .tmp/epocas-muestra.<formato>.json.
 // Uso: npx vite --port 6481 --strictPort (raíz del repo) y luego: PUERTO=6481 EE_PUERTO=6482 node scripts/epocas/hojas.mjs
 // No renderiza vídeos (docs/noche/tareas/_comun.md): solo fotogramas.
 import assert from 'node:assert/strict';
@@ -40,6 +40,8 @@ const EPOCAS = [
   [1815, [14, 49], 3.4, ['Imperio austríaco', 'Prusia'], 'Congreso de Viena'],
 ];
 const PLANO = 5;
+const ESTILO = process.env.ESTILO ?? '';
+const SUFIJO = ESTILO ? `-${ESTILO}` : '';
 
 try {
   const pagina = await (await navegador.newContext({viewport: {width: 1920, height: 1080}})).newPage();
@@ -57,6 +59,8 @@ try {
   await llamar('escribir_plan', {plan: 'Cinco épocas (25 s): 500 a. C., Roma en 117, el año 1000, 1500 y 1815; cada una con su ' +
     'año, sus fronteras y la potencia del momento resaltada.'});
   await llamar('nuevo_proyecto', {nombre: 'Cinco épocas', duracion: EPOCAS.length * PLANO});
+  // ESTILO=hipsometrico (u otro): la misma pieza en otro estilo (la época no lo impone; por defecto, el atlas).
+  if (ESTILO) await llamar('configurar_estilo', {estilo: ESTILO});
   await llamar('planos_de_camara', {planos: EPOCAS.map(([, centro, zoom], i) =>
     ({tipo: i % 2 ? 'plano_medio' : 'plano_general', desde: i * PLANO, duracion: PLANO, centro, zoom}))});
   for (const [i, [anio, , , paises]] of EPOCAS.entries()) {
@@ -72,10 +76,10 @@ try {
     if (fmt === '9x16') await llamar('cambiar_formato', {formato: '9:16'});
     const {j} = await llamar('revisar_proyecto');
     console.log(`${fmt}: ${j.resultado} · nota ${j.direccion?.total}${j.fallos?.length ? ` · ${JSON.stringify(j.fallos)}` : ''}`);
-    writeFileSync(join(RAIZ, '.tmp', `epocas-muestra.${fmt}.json`), JSON.stringify(await pagina.evaluate(() => window.mm.p), null, 1));
+    writeFileSync(join(RAIZ, '.tmp', `epocas-muestra.${fmt}${SUFIJO}.json`), JSON.stringify(await pagina.evaluate(() => window.mm.p), null, 1));
     const {r} = await llamar('hoja_de_contactos', {tiempos});
     const img = r.content.find((c) => c.type === 'image');
-    writeFileSync(join(RAIZ, 'docs', 'img', `epoca-muestra-${fmt}.jpg`), Buffer.from(img.data, 'base64'));
+    writeFileSync(join(RAIZ, 'docs', 'img', `epoca-muestra-${fmt}${SUFIJO}.jpg`), Buffer.from(img.data, 'base64'));
   }
 } finally {
   await navegador.close();

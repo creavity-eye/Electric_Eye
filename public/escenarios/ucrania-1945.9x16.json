@@ -294,7 +294,7 @@
     34.10772,
     44.82697
    ],
-   "zoom": 5.95,
+   "zoom": 6.85,
    "rumbo": 8,
    "inclinacion": 55,
    "curva": "suave",
@@ -310,7 +310,7 @@
     34.05797,
     44.72743
    ],
-   "zoom": 5.95,
+   "zoom": 6.85,
    "rumbo": 8,
    "inclinacion": 55,
    "curva": "suave",
@@ -843,8 +843,8 @@
   },
   {
    "id": "e00oy",
-   "desde": 24.2,
-   "hasta": 28.6,
+   "desde": 23.05,
+   "hasta": 25.45,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Crimea: rusa hasta 1954",

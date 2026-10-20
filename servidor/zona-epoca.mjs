@@ -1,6 +1,6 @@
 // Forma de una zona resaltada de una época para la regla 12 (docs/APRENDIZAJES.md; servidor/planos-cine.mjs,
 // regionDePlano): vértices del contorno de la entidad en public/data/historico (hasta ~300). Una entidad de época no tiene
-// punto en los rótulos de hoy y antes no contaba: el Imperio aqueménida arriba con medio cuadro vacío pasaba la revisión
+// punto en los rótulos de hoy y antes no contaba (más una rejilla de puntos interiores): el Imperio aqueménida arriba con medio cuadro vacío pasaba la revisión
 // (épocas 9:16, 20-10). Los países de hoy siguen con su punto y ≥ 3 países.
 import {readFileSync} from 'node:fs';
 import {dirname, join} from 'node:path';
@@ -19,6 +19,35 @@ const verticesDe = (geo) => {
   return todos.filter((_, i) => i % paso === 0);
 };
 
+const dentro = (pt, anillo) => {
+  let c = false;
+  for (let i = 0, j = anillo.length - 1; i < anillo.length; j = i++) {
+    const [xi, yi] = anillo[i], [xj, yj] = anillo[j];
+    if ((yi > pt[1]) !== (yj > pt[1]) && pt[0] < ((xj - xi) * (pt[1] - yi)) / (yj - yi) + xi) c = !c;
+  }
+  return c;
+};
+// Puntos de una rejilla de 60 × 60 sobre la caja de la entidad que caen dentro: de cerca (Galípoli a zoom 7 dentro del
+// Imperio otomano) el contorno no tiene ningún vértice en cuadro y la zona parecía vacía o recortada.
+const rejillaDentro = (geo) => {
+  const polis = !geo ? [] : geo.type === 'Polygon' ? [geo.coordinates] : geo.type === 'MultiPolygon' ? geo.coordinates : [];
+  const ext = polis.map((q) => q[0]);
+  const xs = ext.flat().map((q) => q[0]), ys = ext.flat().map((q) => q[1]);
+  if (!xs.length) return [];
+  const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+  const out = [];
+  for (let i = 0; i <= 60; i++) {
+    for (let j = 0; j <= 60; j++) {
+      const pt = [x0 + ((x1 - x0) * i) / 60, y0 + ((y1 - y0) * j) / 60];
+      if (polis.some((q) => dentro(pt, q[0]) && !q.slice(1).some((h) => dentro(pt, h)))) out.push(pt);
+    }
+  }
+  return out;
+};
+
+/** ¿Nombra `clave` a la entidad de propiedades q? (id, español, inglés o grupo, como src/epocas.ts, resolverEntidad). */
+export const esDe = (q, clave) => [q?.id, q?.es, q?.en, q?.grupo].includes(clave);
+
 /** Vértices de la entidad `id` de la época del elemento (e.epoca), o null. */
 export const zonaEpoca = (id, e) => {
   if (e?.epoca == null) return null;
@@ -29,8 +58,9 @@ export const zonaEpoca = (id, e) => {
     try {
       const f = `mundo_${anio}.geojson`;
       if (!archivos.has(f)) archivos.set(f, JSON.parse(readFileSync(join(DIR, f), 'utf8')));
-      const x = archivos.get(f).features.find((q) => !q.properties?.tipo && q.properties?.id === id);
-      v = x ? verticesDe(x.geometry) : null;
+      // El elemento nombra la entidad por su id, su nombre en español o en inglés, o su grupo (Vietnam: los dos).
+      const xs = archivos.get(f).features.filter((q) => !q.properties?.tipo && esDe(q.properties, id));
+      v = xs.length ? xs.flatMap((x) => [...verticesDe(x.geometry), ...rejillaDentro(x.geometry)]) : null;
     } catch {
       v = null;
     }

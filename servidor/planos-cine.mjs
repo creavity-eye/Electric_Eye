@@ -391,7 +391,7 @@ export const regionDePlano = (p, pl, t0, t1, lugarPais = null) => {
   // Una zona con forma cuenta si ocupa algo de verdad (≥ 300 px de alto en cuadro); sin forma, ≥ 3 países, como antes.
   if (vistos.size < 3 && !(conForma && altoForma >= 300)) return null;
   const [a, b] = [Math.min(...ys), Math.max(...ys)];
-  return {n: vistos.size, y: (a + b) / 2, alto: b - a, abajo: b};
+  return {n: vistos.size, y: (a + b) / 2, alto: b - a, abajo: b, forma: conForma > 0};
 };
 
 /**
@@ -403,6 +403,11 @@ export const avisoRegion = (r, conSujeto = false) => {
   // Con un sujeto propio (lo que estrena el plano, ya centrado en y 760 por la regla #14) la región es contexto: solo se
   // exige que no sea una franja estrecha con relleno debajo.
   if (!conSujeto && Math.abs(r.y - REEL.centroY) > 180) return `la zona de interés (${r.n} ${r.n === 1 ? 'zona resaltada' : 'zonas resaltadas'}) va centrada en y ${Math.round(r.y)}; va en y 760 ± 180`;
+  // Zona con forma (una época): acaba por encima de la línea del sujeto (y 760 + 40): todo lo de debajo, hasta la leyenda,
+  // queda vacío aunque la zona sea alta (el Imperio aqueménida arriba; épocas 9:16, 20-10).
+  if (!conSujeto && r.forma && r.abajo < REEL.centroY + 40 && r.alto < 1000) {
+    return `la zona de interés (${r.n} ${r.n === 1 ? 'zona resaltada' : 'zonas resaltadas'}) acaba en y ${Math.round(r.abajo)} y la mitad de abajo del cuadro es relleno`;
+  }
   if (r.abajo < 900 && r.alto < 200) {
     return `la zona de interés (${r.n} ${r.n === 1 ? 'zona resaltada' : 'zonas resaltadas'}) es una franja estrecha (y ${Math.round(r.y - r.alto / 2)}–${Math.round(r.abajo)}) y la mitad de abajo del cuadro es relleno`;
   }

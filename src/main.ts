@@ -1401,6 +1401,15 @@ function renderOpciones() {
     recargarEstilo();
   });
   sol.append(ss);
+  // Épocas: por defecto el mapa limpio (protagonistas y sus vecinos); marcado, todos los nombres de la fuente.
+  const todosEpoca = el('label');
+  const te = el('input', {type: 'checkbox', checked: o.nombresEpoca === 'todos'});
+  te.addEventListener('change', () => {
+    o.nombresEpoca = te.checked ? 'todos' : undefined;
+    confirmar();
+    aplicar(false);
+  });
+  todosEpoca.append(te, 'Época: todos los nombres');
   c.append(
     chk('Globo 3D', 'globo'),
     chk('Relieve', 'relieve'),
@@ -1411,6 +1420,7 @@ function renderOpciones() {
     chk('Colorear países', 'colorearPaises'),
     chk('Nombres de países', 'etiquetasPaises'),
     chk('Solo rótulos de la historia', 'soloHistoria'),
+    todosEpoca,
     chk('Desenfoque de movimiento (render ×3)', 'desenfoqueMovimiento'),
     chk('Piezas en 3D (unidades, fichas, peanas)', 'modelos3d', false),
     chk('Ciudades', 'ciudades'),

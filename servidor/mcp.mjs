@@ -2,7 +2,7 @@
 // Conector MCP de Electric Eye: le da a Claude (app de escritorio o Claude Code) las
 // herramientas para dirigir el editor. Habla con la pestaña abierta a través del puente
 // local (puente.mjs). Si el puente no está en marcha, lo arranca aquí mismo.
-import {zonaEpoca} from './zona-epoca.mjs';
+import {esDe, zonaEpoca} from './zona-epoca.mjs';
 import {request as httpRequest} from 'node:http';
 import {asignarBandos} from './bandos-leyenda.mjs';
 import {aplicarEstiloPedido} from './estilo-pedido.mjs';
@@ -981,7 +981,7 @@ servidor.registerTool('configurar_estilo', {
     'líneas de agua).',
   inputSchema: {
     estilo: z.enum(['atlas', 'documental', 'geopolitico', 'realista', 'noche', 'luces', 'minimal', 'satelite', 'calles', 'hipsometrico', 'tierra', 'noche-dramatica', 'coberturas', 'grabado']).optional(),
-    opciones: z.record(z.any()).optional().describe('Opciones del estilo. ocultarRotulos: string[] (ISO-3, entidad de época o ciudad). ' +
+    opciones: z.record(z.any()).optional().describe('Opciones del estilo. ocultarRotulos: string[] (ISO-3, entidad de época o ciudad). nombresEpoca: "todos" rotula cada entidad de la época (por defecto "limpio": protagonistas y vecinos). ' +
       'paletaAtlas (solo atlas): "crema" (la de CaspianReport), "pizarra", "oliva", "terracota" o "marfil": otra tierra y otro mar ' +
       'con la misma estructura. Úsala para que cada pieza tenga color propio.'),
     duracion: z.number().optional(), fps: z.number().optional(), fuente: z.string().optional(),
@@ -2326,14 +2326,17 @@ const cajaRotulo = (e) => {
 /** Punto y nombre del rótulo automático de una entidad de época (el primero, si tiene dos), o null. */
 const rotuloEpoca = (id, anio) => {
   try {
-    const f = leerHistorico(`mundo_${anioConDatos(anio)}.geojson`).features.find((x) => x.properties?.tipo === 'rotulo' && x.properties.id === id);
-    return f ? {nombre: f.properties.nombre, en: f.geometry.coordinates, zoomMin: f.properties.min_label ?? 0} : null;
+    const fc = leerHistorico(`mundo_${anioConDatos(anio)}.geojson`);
+    const ids = new Set(fc.features.filter((x) => !x.properties?.tipo && esDe(x.properties, id)).map((x) => x.properties.id));
+    const f = fc.features.find((x) => x.properties?.tipo === 'rotulo' && ids.has(x.properties.id));
+    const claves = fc.features.filter((x) => !x.properties?.tipo && ids.has(x.properties.id)).flatMap((x) => [x.properties.id, x.properties.es, x.properties.en]);
+    return f ? {nombre: f.properties.nombre, en: f.geometry.coordinates, zoomMin: f.properties.min_label ?? 0, claves} : null;
   } catch {
     return null;
   }
 };
 /** ¿Se pisan dos rótulos en algún momento en que coinciden? Devuelve el primero (con el zoom), o null. */
-const rotulosChocan = (p, a, b, zoomMin = -Infinity) => {
+const rotulosChocan = (p, a, b, zoomMin = -Infinity, holgura = [0.9, 0.75]) => {
   const desde = Math.max(a.desde ?? 0, b.desde ?? 0);
   const hasta = Math.min(a.hasta ?? p.duracion ?? 60, b.hasta ?? p.duracion ?? 60);
   const [ca, cb] = [cajaRotulo(a), cajaRotulo(b)];
@@ -2348,12 +2351,45 @@ const rotulosChocan = (p, a, b, zoomMin = -Infinity) => {
     // y de pantalla hacia abajo; la etiqueta del pin va «subir» px por encima de su punto.
     const dy = Math.abs(-(a.en[1] - b.en[1]) * 111.32 / kmPx * 0.6 - ca.subir + cb.subir);
     // Margen: solo solapes claros (cajas aproximadas; mejor callar un roce que mandar a corregir lo que se lee).
-    if (dx < 0.9 * (ca.ancho + cb.ancho) / 2 && dy < 0.75 * (ca.alto + cb.alto) / 2) {
+    if (dx < holgura[0] * (ca.ancho + cb.ancho) / 2 && dy < holgura[1] * (ca.alto + cb.alto) / 2) {
       const mover = Math.round(((ca.alto + cb.alto) / 2 / 0.6) * kmPx + 20);
       return {t: Math.round(t * 10) / 10, zoom: Math.round(z * 10) / 10, mover};
     }
   }
   return null;
+};
+
+/**
+ * Nota (no bloquea): un texto de la pieza encima del nombre automático de una entidad de época que la pieza resalta.
+ * El editor apaga ese nombre mientras el texto lo pisa (capas.ts, rotulosAlBorde): no se pisan, pero la entidad se queda
+ * sin nombre ese rato. revisar_proyecto lo da aparte («rotulos») para que se decida si mover el texto.
+ */
+export const rotulosEpocaTapados = (p) => {
+  const notas = [];
+  const els = (p.elementos ?? []).filter((e) => !e.oculto);
+  // Un texto de la pieza encima del nombre automático de una entidad de época que la pieza resalta («CONGRESO DE VIENA»
+  // sobre REINO DE LAS DOS SICILIAS, «TRAJANO» sobre ITALIA; épocas, 20-10): el editor apaga ese nombre mientras el
+  // texto lo pisa y la entidad se queda sin nombre. Se mide igual que dos rótulos (rotulosChocan), con el punto de rótulo
+  // de la época (public/data/historico) y la letra del atlas.
+  const ocultos = new Set((p.opciones?.ocultarRotulos ?? []).map(String));
+  for (const e of els.filter((x) => x.tipo === 'pais' && x.epoca != null && !ocultos.has(x.iso))) {
+    const r = rotuloEpoca(e.iso, e.epoca);
+    if (!r || r.claves.some((k) => ocultos.has(k))) continue;
+    const nombre = {tipo: 'texto', texto: String(r.nombre).toUpperCase(), tamano: 20, espaciado: 0.15, en: r.en, desde: e.desde, hasta: e.hasta};
+    const sinAcento = (t) => limpiar(t).replace(/\s+/g, ' ');
+    for (const x of els.filter((q) => q.tipo === 'texto' && Array.isArray(q.en) && String(q.texto ?? '').trim() && coinciden(q, e))) {
+      // Un texto que nombra a la propia entidad («Polonia renace» sobre POLONIA) ocupa su lugar a propósito.
+      if ([r.nombre, ...r.claves].some((k) => k && sinAcento(x.texto).includes(sinAcento(k)))) continue;
+      // Hasta 0,1 s antes de que acabe: en su último instante ya ha cortado el plano (otro zoom) y el texto se ha ido.
+      // Solo choques francos (centros a menos de la mitad de las cajas): un roce lo resuelve el editor apagando el nombre.
+      const choque = rotulosChocan(p, {...x, hasta: (x.hasta ?? p.duracion ?? 60) - 0.1}, nombre, r.zoomMin, [0.5, 0.5]);
+      if (choque) {
+        notas.push(`«${x.texto}» tapa el nombre de «${r.nombre}» hacia el segundo ${choque.t} (zoom ${choque.zoom}): el nombre se ` +
+          `apaga mientras dure el texto. Mueve el texto (≈ ${choque.mover} km) o que no coincidan en el tiempo.`);
+      }
+    }
+  }
+  return notas;
 };
 
 export const revisarProyecto = (p, ajustesHitos = null) => {
@@ -2462,24 +2498,6 @@ export const revisarProyecto = (p, ajustesHitos = null) => {
         }
       }
       if (d < lim) fallos.push(`«${a.nombre ?? a.texto ?? a.tipo}» y «${b.nombre ?? b.texto ?? b.tipo}» están a ${Math.round(d)} km y a la vez: se tapan. Sepáralos o haz que aparezcan en momentos distintos.`);
-    }
-  }
-  // Un texto de la pieza encima del nombre automático de una entidad de época que la pieza resalta («CONGRESO DE VIENA»
-  // sobre REINO DE LAS DOS SICILIAS, «TRAJANO» sobre ITALIA; épocas, 20-10): el editor apaga ese nombre mientras el
-  // texto lo pisa y la entidad se queda sin nombre. Se mide igual que dos rótulos (rotulosChocan), con el punto de rótulo
-  // de la época (public/data/historico) y la letra del atlas.
-  for (const e of els.filter((x) => x.tipo === 'pais' && x.epoca != null && !(p.opciones?.ocultarRotulos ?? []).includes(x.iso))) {
-    const r = rotuloEpoca(e.iso, e.epoca);
-    if (!r) continue;
-    const nombre = {tipo: 'texto', texto: String(r.nombre).toUpperCase(), tamano: 20, espaciado: 0.15, en: r.en, desde: e.desde, hasta: e.hasta};
-    for (const x of els.filter((q) => q.tipo === 'texto' && Array.isArray(q.en) && String(q.texto ?? '').trim() && coinciden(q, e))) {
-      // El atlas adelanta un nivel los nombres de la historia (estilos.ts): se mira desde min_label − 1.
-      // Hasta 0,1 s antes de que acabe: en su último instante ya ha cortado el plano (otro zoom) y el texto se ha ido.
-      const choque = rotulosChocan(p, {...x, hasta: (x.hasta ?? p.duracion ?? 60) - 0.1}, nombre, r.zoomMin - 1);
-      if (choque) {
-        fallos.push(`«${x.texto}» tapa el nombre de «${r.nombre}» hacia el segundo ${choque.t} (zoom ${choque.zoom}): el nombre se ` +
-          `apaga mientras dure el texto. Mueve el texto (≈ ${choque.mover} km) o que no coincidan en el tiempo.`);
-      }
     }
   }
   // Rótulos de agua (mares, estrechos, golfos, canales) que caen en buena parte sobre tierra: cruzan la costa y no se
@@ -3086,8 +3104,11 @@ servidor.registerTool('revisar_proyecto', {
   // Informativo (no es un fallo): hitos y monumentos colocados en su sitio de OSM por el auto-ajuste, y cuánto se movieron.
   const hitos = ajustes?.ajustados?.length ? {hitos_ajustados_osm: ajustes.ajustados.map((a) =>
     `${a.nombre}: ${a.metros} m (${a.por}${a.origen === 'cache' ? ', de la caché' : ''})`)} : {};
-  return texto(fallos.length ? {fallos, que_hacer: 'Corrige cada uno (editar_elemento / borrar_elementos) y vuelve a revisar.', direccion, ...hitos}
-    : {resultado: 'Sin fallos.', direccion, ...hitos});
+  // Nombres de época que un texto tapa (y el editor apaga): aviso aparte, no es un fallo.
+  const rot = rotulosEpocaTapados(p);
+  const extra = rot.length ? {rotulos: rot} : {};
+  return texto(fallos.length ? {fallos, que_hacer: 'Corrige cada uno (editar_elemento / borrar_elementos) y vuelve a revisar.', direccion, ...hitos, ...extra}
+    : {resultado: 'Sin fallos.', direccion, ...hitos, ...extra});
 });
 
 servidor.registerTool('revisar_video', {
