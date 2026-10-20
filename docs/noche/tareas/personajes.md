@@ -1,0 +1,4 @@
+# personajes · líderes mundiales de los siglos XX y XXI
+1. Catálogo de líderes (jefes de Estado/gobierno de los países principales, 1900–hoy) desde Wikidata (CC0): nombre, cargo, país, fechas de mandato, Q-id. Retratos SOLO de Wikimedia Commons con licencia libre (dominio público, CC0, CC BY, CC BY-SA) guardando autor, licencia y URL; sin licencia libre → silueta neutra, nunca imagen sin licencia ni generada por IA. Respeta derechos: nada de caricaturas ni montajes engañosos.
+2. Herramienta «Personaje» en el editor (panel izquierdo) + herramienta MCP buscar_personaje/añadir_personaje + chat: tarjeta animada (retrato, nombre, cargo, años, bandera) anclable a país/ciudad, con entrada/salida dinámica y vida por guion. Crédito de la foto en la línea de fuente.
+3. Probar en el editor real 16:9 y 9:16 con 5 líderes (p. ej. Churchill, Roosevelt, Mao, Trump, Lula). Hojas en docs/img/personaje-*.jpg. Plantilla «Perfil de líder» con nota ≥ 9.
