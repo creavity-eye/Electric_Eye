@@ -407,15 +407,15 @@
   },
   {
    "id": "e0138",
-   "desde": 0.4,
-   "hasta": 4.6,
+   "desde": 0.0,
+   "hasta": 3.05,
    "oculto": false,
    "tipo": "titulo",
    "nombre": "Título",
    "texto": "Corea",
    "subtitulo": "",
    "posicion": "arriba",
-   "fundido": 0.4,
+   "fundido": 0.25,
    "cruza": true
   },
   {
