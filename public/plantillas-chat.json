@@ -37,7 +37,7 @@
       "bloqueo naval de Z",
       "buques en el mar de Z"
     ],
-    "ejemplo": "Reel de 15 s: despliegue naval de EE. UU. en el Caribe frente a Venezuela. Un portaaviones con dos destructores en formación de cuña, un submarino y la ruta de los aviones desde Puerto Rico. Título: EL ASEDIO. Revísalo y expórtalo.",
+    "ejemplo": "Pieza de 15 s en 16:9: despliegue naval de EE. UU. en el Caribe frente a Venezuela. Un portaaviones con dos destructores en formación de cuña, un submarino y la ruta de los aviones desde Puerto Rico. Título: EL ASEDIO. Revísalo y expórtalo.",
     "receta": [
       "Planos: 1) establecer sobre el mar o estrecho Z con los países que lo rodean; 2) acercar a la flota; 3) órbita lenta sobre la formación y cierre alejando.",
       "Flota: un grupo en formación (cuña o línea, con rumbo) con forma unidad e icono real: portaaviones solo si el país lo tiene (EE. UU., China con fujian, Reino Unido, Francia, India...), destructores del país (destructor, type-055, saar-6...) y submarino; separados 25–40 km, nunca apilados. Pieza suelta: tipo modelo con modelo, pais, en y rumbo.",
@@ -233,7 +233,7 @@
       "canal de E",
       "bloqueo de E y desvío"
     ],
-    "ejemplo": "Pieza de 20 s en 16:9 (y su versión 9:16): Bab el-Mandeb, el cuello de botella del mar Rojo. Rutas marítimas reales con su tráfico, el ancho del estrecho con fuente (EIA), el desvío por el cabo de Buena Esperanza y las dos distancias medidas. Título: EL CUELLO DE BOTELLA. Revísalo y expórtalo.",
+    "ejemplo": "Pieza de 20 s en 16:9: Bab el-Mandeb, el cuello de botella del mar Rojo. Rutas marítimas reales con su tráfico, el ancho del estrecho con fuente (EIA), el desvío por el cabo de Buena Esperanza y las dos distancias medidas. Título: EL CUELLO DE BOTELLA. Revísalo y expórtalo.",
     "campos": {
       "E": "estrecho o canal (capa «estrechos»: Ormuz, Malaca, Suez, Bab el-Mandeb, Panamá, Taiwán, Gibraltar, Bósforo, la Mancha)",
       "origen y destino": "dos puertos o extremos para comparar la ruta normal con el desvío (Adén → Gibraltar)",
@@ -258,7 +258,8 @@
       "Tráfico: elemento trafico con modelo real (portacontenedores, petrolero, granelero), anchoKm 10 en pasos estrechos; si avisa de que cruza tierra, añade puntos por el mar.",
       "Ruta normal y desvío: dos ruta con color y bando propios («Por Suez», «Desvío por el Cabo»), leyenda; cada distancia como texto sobre un vértice de su ruta, en su plano; título de cierre con la diferencia redondeada a 100 km.",
       "Fuente en la línea de fuentes del proyecto (nuevo_proyecto.fuente), nunca en el rótulo; recortar_vidas con la narración de cada tramo antes de revisar_proyecto."
-    ]
+    ],
+    "ejemplo_vertical": "Pieza de 20 s en vertical 9:16 (reel): Bab el-Mandeb, el cuello de botella del mar Rojo. Rutas marítimas reales con su tráfico, el ancho del estrecho con fuente (EIA), el desvío por el cabo de Buena Esperanza y las dos distancias medidas. Título: EL CUELLO DE BOTELLA. Revísalo y expórtalo."
   },
   {
     "id": "antes-despues",
@@ -270,7 +271,7 @@
       "fronteras de T antes y después",
       "T: de A a B"
     ],
-    "ejemplo": "Pieza de 20 s en 16:9 (y su versión 9:16): Polonia antes y después, de las fronteras de 1938 a las de 1945. Polonia y Alemania con su bando, Lwów polaca en 1938, fundido a 1945, Wrocław polaca desde 1945 y la distancia medida entre las dos. Título: POLONIA SE MUEVE. Revísalo y expórtalo.",
+    "ejemplo": "Pieza de 20 s en 16:9: Polonia antes y después, de las fronteras de 1938 a las de 1945. Polonia y Alemania con su bando, Lwów polaca en 1938, fundido a 1945, Wrocław polaca desde 1945 y la distancia medida entre las dos. Título: POLONIA SE MUEVE. Revísalo y expórtalo.",
     "campos": {
       "T": "territorio o país (un nombre que exista en las dos épocas: epoca lo comprueba)",
       "A y B": "años con fronteras: 1914, 1920, 1938, 1945, 1956, 1960 o 1994 (otro año usa el anterior)",
@@ -296,7 +297,8 @@
       "Colores: lo que gana o se mueve en aliado, lo que pierde en adversario; cada país con su bando.",
       "Pins de los lugares que cambian de manos, cada uno en su plano y con el año en el texto; la flecha (ruta) del antes al después con la cifra medida pegada a su centro.",
       "recortar_vidas con la narración de cada tramo (que nombre los países y lugares) antes de revisar_proyecto."
-    ]
+    ],
+    "ejemplo_vertical": "Pieza de 20 s en vertical 9:16 (reel): Polonia antes y después, de las fronteras de 1938 a las de 1945. Polonia y Alemania con su bando, Lwów polaca en 1938, fundido a 1945, Wrocław polaca desde 1945 y la distancia medida entre las dos. Título: POLONIA SE MUEVE. Revísalo y expórtalo."
   },
   {
     "id": "ranking",
@@ -308,7 +310,7 @@
       "comparativa de países en M",
       "quién tiene más M"
     ],
-    "ejemplo": "Pieza de 29,5 s en 16:9 (y su versión 9:16): gasto militar de 2024, del quinto al primero (SIPRI): India 86,1, Alemania 88,5, Rusia 149, China 314 y EE. UU. 997 mil millones de dólares, una columna 3D por país y cierre con el ganador (≈ 37 % del total). Título: ¿QUIÉN GASTA MÁS EN ARMAS? Revísalo y expórtalo.",
+    "ejemplo": "Pieza de 29,5 s en 16:9: gasto militar de 2024, del quinto al primero (SIPRI): India 86,1, Alemania 88,5, Rusia 149, China 314 y EE. UU. 997 mil millones de dólares, una columna 3D por país y cierre con el ganador (≈ 37 % del total). Título: ¿QUIÉN GASTA MÁS EN ARMAS? Revísalo y expórtalo.",
     "campos": {
       "M": "magnitud comparable entre países (gasto, producción, población…) con unidad",
       "países y valores": "3 a 6, con su fuente y año (SIPRI, Banco Mundial, EIA, FAO…); si un valor es estimación, dilo en la narración",
@@ -329,7 +331,8 @@
       "El país del puesto que se cuenta resaltado (pais) solo en su plano; el ganador en aliado, el resto en un color neutro (ocre #B07A3B: el rojo de «bloque» se lee como enemigo); leyenda.",
       "Fuente y año en la línea de fuentes (nuevo_proyecto.fuente); el cierre repite la cifra del ganador con su fuente.",
       "recortar_vidas con un tramo de narración por país antes de revisar_proyecto."
-    ]
+    ],
+    "ejemplo_vertical": "Pieza de 29,5 s en vertical 9:16 (reel): gasto militar de 2024, del quinto al primero (SIPRI): India 86,1, Alemania 88,5, Rusia 149, China 314 y EE. UU. 997 mil millones de dólares, una columna 3D por país y cierre con el ganador (≈ 37 % del total). Título: ¿QUIÉN GASTA MÁS EN ARMAS? Revísalo y expórtalo."
   },
   {
     "id": "crisis-humanitaria",
@@ -341,7 +344,7 @@
       "crisis humanitaria en O",
       "adónde huyen los de O"
     ],
-    "ejemplo": "Pieza de 23,5 s en 16:9 (y su versión 9:16): el éxodo venezolano (R4V, 2024). Flechas proporcionales de Venezuela a Colombia (≈ 2,8 M), Perú (≈ 1,5 M), Ecuador (≈ 0,4 M), Brasil (≈ 0,6 M) y Chile (≈ 0,5 M), el paso de Cúcuta marcado y cierre con más de 7,7 millones. Título: EL ÉXODO VENEZOLANO. Revísalo y expórtalo.",
+    "ejemplo": "Pieza de 23,5 s en 16:9: el éxodo venezolano (R4V, 2024). Flechas proporcionales de Venezuela a Colombia (≈ 2,8 M), Perú (≈ 1,5 M), Ecuador (≈ 0,4 M), Brasil (≈ 0,6 M) y Chile (≈ 0,5 M), el paso de Cúcuta marcado y cierre con más de 7,7 millones. Título: EL ÉXODO VENEZOLANO. Revísalo y expórtalo.",
     "campos": {
       "O": "país o región de origen",
       "destinos": "países de acogida con su cifra de una fuente OFICIAL (ACNUR, R4V, OIM, OCHA), con «≈» y año",
@@ -365,7 +368,8 @@
       "Cifras SOLO de fuente oficial, redondeadas con «≈» y su fuente y año en la línea de fuentes; sin cifra oficial, sin número.",
       "Zona discontinua en el paso o campamento documentado, solo en su plano.",
       "Sin muertos, culpables ni causas que no estén en la fuente; recortar_vidas con la narración de cada tramo antes de revisar_proyecto."
-    ]
+    ],
+    "ejemplo_vertical": "Pieza de 23,5 s en vertical 9:16 (reel): el éxodo venezolano (R4V, 2024). Flechas proporcionales de Venezuela a Colombia (≈ 2,8 M), Perú (≈ 1,5 M), Ecuador (≈ 0,4 M), Brasil (≈ 0,6 M) y Chile (≈ 0,5 M), el paso de Cúcuta marcado y cierre con más de 7,7 millones. Título: EL ÉXODO VENEZOLANO. Revísalo y expórtalo."
   },
   {
     "id": "energia",
@@ -378,7 +382,7 @@
       "cables submarinos de Z",
       "petróleo de P"
     ],
-    "ejemplo": "Pieza de 20 s en 16:9 (y su versión 9:16): el gas ruso hacia Europa. Gasoductos reales (Global Energy Monitor), Nord Stream 2 bajo el Báltico hasta Lubmin y TurkStream bajo el mar Negro, cada uno con su largo, Rusia como productor y Alemania y Turquía como consumidores, y la dependencia de la UE: del 40 % (2021) al 8 % (2023) según el Consejo de la UE. Título: EL GAS RUSO. Revísalo y expórtalo.",
+    "ejemplo": "Pieza de 20 s en 16:9: el gas ruso hacia Europa. Gasoductos reales (Global Energy Monitor), Nord Stream 2 bajo el Báltico hasta Lubmin y TurkStream bajo el mar Negro, cada uno con su largo, Rusia como productor y Alemania y Turquía como consumidores, y la dependencia de la UE: del 40 % (2021) al 8 % (2023) según el Consejo de la UE. Título: EL GAS RUSO. Revísalo y expórtalo.",
     "campos": {
       "R": "recurso: gas, petróleo, datos (cables submarinos)",
       "P": "productor (país resaltado)",
@@ -404,7 +408,8 @@
       "Productor en adversario (bando «Productor: P») y consumidores en aliado (bando «Consumidores»), cada uno solo en los planos que lo tratan; leyenda.",
       "Largos como texto sobre el ducto, en su plano; la dependencia en un grafico {barras, unidad, fuente} al final.",
       "Fuentes (GEM y la de la cifra) en la línea de fuentes; recortar_vidas con la narración antes de revisar_proyecto."
-    ]
+    ],
+    "ejemplo_vertical": "Pieza de 20 s en vertical 9:16 (reel): el gas ruso hacia Europa. Gasoductos reales (Global Energy Monitor), Nord Stream 2 bajo el Báltico hasta Lubmin y TurkStream bajo el mar Negro, cada uno con su largo, Rusia como productor y Alemania y Turquía como consumidores, y la dependencia de la UE: del 40 % (2021) al 8 % (2023) según el Consejo de la UE. Título: EL GAS RUSO. Revísalo y expórtalo."
   },
   {
     "id": "catastrofe",
