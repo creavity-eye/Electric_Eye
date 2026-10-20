@@ -37,7 +37,7 @@
       "bloqueo naval de Z",
       "buques en el mar de Z"
     ],
-    "ejemplo": "Pieza de 15 s en 16:9: despliegue naval de EE. UU. en el Caribe frente a Venezuela. Un portaaviones con dos destructores en formación de cuña, un submarino y la ruta de los aviones desde Puerto Rico. Título: EL ASEDIO. Revísalo y expórtalo.",
+    "ejemplo": "Pieza de 16 s en 16:9: despliegue naval de EE. UU. en el Caribe frente a Venezuela. Un portaaviones con dos destructores en formación de cuña, un submarino y la ruta de los aviones desde Puerto Rico. Título: EL ASEDIO. Revísalo y expórtalo.",
     "receta": [
       "Planos: 1) establecer sobre el mar o estrecho Z con los países que lo rodean; 2) acercar a la flota; 3) órbita lenta sobre la formación y cierre alejando.",
       "Flota: un grupo en formación (cuña o línea, con rumbo) con forma unidad e icono real: portaaviones solo si el país lo tiene (EE. UU., China con fujian, Reino Unido, Francia, India...), destructores del país (destructor, type-055, saar-6...) y submarino; separados 25–40 km, nunca apilados. Pieza suelta: tipo modelo con modelo, pais, en y rumbo.",
@@ -54,7 +54,7 @@
       "16:9": "16:9: planos de 4–5 s con más aire lateral; rótulos junto a lo que nombran; leyenda abajo a la izquierda; título arriba.",
       "9:16": "9:16: se monta en 16:9 y se pasa con cambiar_formato 9:16 (reencuadre por foco, sujeto en y 760, inclinación 50–55°, planos de 2,5–4 s); nada de texto en la columna de botones (x ≥ 780 desde y 840) ni bajo y 1500; rótulos de ≤ 3 palabras; un texto de pantalla a la vez."
     },
-    "ejemplo_vertical": "Reel vertical 9:16 de 15 s: despliegue naval de EE. UU. en el Caribe frente a Venezuela. Un portaaviones con dos destructores en formación de cuña, un submarino y la ruta de los aviones desde Puerto Rico. Título: EL ASEDIO. Revísalo y expórtalo."
+    "ejemplo_vertical": "Reel vertical 9:16 de 16 s: despliegue naval de EE. UU. en el Caribe frente a Venezuela. Un portaaviones con dos destructores en formación de cuña, un submarino y la ruta de los aviones desde Puerto Rico. Título: EL ASEDIO. Revísalo y expórtalo."
   },
   {
     "id": "frente",

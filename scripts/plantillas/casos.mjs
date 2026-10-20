@@ -51,17 +51,17 @@ export const CASOS = [
   {
     id: 'naval', pedido: 'Despliegue naval de EE. UU. en el Caribe',
     async montar({llamar}) {
-      await plan(llamar, 'El asedio (15 s): gancho sobre el Caribe; distancia de Puerto Rico a la costa; la flota en cuña; ' +
+      await plan(llamar, 'El asedio (16 s): gancho sobre el Caribe; distancia de Puerto Rico a la costa; la flota en cuña; ' +
         'órbita sobre la formación; aviones desde Puerto Rico y cierre alejando.');
-      await llamar('nuevo_proyecto', {nombre: 'El asedio', duracion: 15});
+      await llamar('nuevo_proyecto', {nombre: 'El asedio', duracion: 16});
       await llamar('planos_de_camara', {planos: [
         {tipo: 'zoom_in', desde: 0, duracion: 4, centro: [-67, 14], zoom: 4.6},
         {tipo: 'plano_general', desde: 4, duracion: 3, centro: [-66.5, 14.5], zoom: 5.0},
         // Planos de la medida y de la flota de 3–3,5 s: su medida («≈ 480 km» hasta la costa) se lee en él (antes el ajuste de lectura la
         // llevaba al último plano, donde parecía el largo de la ruta de los aviones).
         {tipo: 'detalle', desde: 7, duracion: 3.5, centro: [-66.6, 14.2], zoom: 6.0},
-        {tipo: 'orbita', desde: 10.5, duracion: 2, centro: [-66.6, 14.7], zoom: 6.8, rumbo: 20, velocidad: 0.8},
-        {tipo: 'zoom_out', desde: 12.5, duracion: 2.5, centro: [-66.5, 14.0], zoom: 5.4},
+        {tipo: 'orbita', desde: 10.5, duracion: 2.5, centro: [-66.6, 14.7], zoom: 6.8, rumbo: 20, velocidad: 0.8},
+        {tipo: 'zoom_out', desde: 13, duracion: 3, centro: [-66.5, 14.0], zoom: 5.4},
       ]});
       const {j: km} = await llamar('medir', {puntos: [[-66.1, 18.4], [-66.9, 10.5]]});
       const {j: km2} = await llamar('medir', {puntos: [[-66.6, 14.9], [-66.6, 10.6]]});
@@ -74,16 +74,16 @@ export const CASOS = [
         {tipo: 'ruta', puntos: [[-66.1, 18.4], [-66.9, 10.5]], color: 'neutro', discontinua: true, flecha: false, trazo: 2,
           nombre: 'Puerto Rico–costa', desde: 4.05, hasta: 7},
         {tipo: 'texto', en: [-65.6, 15.6], texto: km.texto, desde: 4.1, hasta: 7},
-        {tipo: 'modelo', modelo: 'portaaviones', pais: 'Estados Unidos', bando: 'EE. UU.', en: [-66.6, 14.9], rumbo: 190, desde: 7, hasta: 15},
-        {tipo: 'modelo', modelo: 'destructor', pais: 'Estados Unidos', bando: 'EE. UU.', en: [-66.9, 15.15], rumbo: 190, desde: 7.1, hasta: 15},
-        {tipo: 'modelo', modelo: 'destructor', pais: 'Estados Unidos', bando: 'EE. UU.', en: [-66.3, 15.15], rumbo: 190, desde: 7.2, hasta: 15},
+        {tipo: 'modelo', modelo: 'portaaviones', pais: 'Estados Unidos', bando: 'EE. UU.', en: [-66.6, 14.9], rumbo: 190, desde: 7, hasta: 16},
+        {tipo: 'modelo', modelo: 'destructor', pais: 'Estados Unidos', bando: 'EE. UU.', en: [-66.9, 15.15], rumbo: 190, desde: 7.1, hasta: 16},
+        {tipo: 'modelo', modelo: 'destructor', pais: 'Estados Unidos', bando: 'EE. UU.', en: [-66.3, 15.15], rumbo: 190, desde: 7.2, hasta: 16},
         {tipo: 'ruta', puntos: [[-66.6, 14.75], [-66.6, 10.6]], color: 'neutro', discontinua: true, flecha: false, trazo: 2,
           nombre: 'Flota–costa', desde: 7.05, hasta: 10.5},
         {tipo: 'texto', en: [-66.1, 12.7], texto: km2.texto, desde: 7.1, hasta: 10.5},
-        {tipo: 'texto', en: [-66.6, 14.45], texto: 'Formación en cuña', desde: 10.6, hasta: 12.5},
+        {tipo: 'texto', en: [-66.6, 14.45], texto: 'Formación en cuña', desde: 10.6, hasta: 13},
         {tipo: 'ruta', puntos: [[-66.1, 18.4], [-66.5, 14.5], [-66.9, 10.8]], movil: 'avion', paisMovil: 'Estados Unidos', color: 'aliado',
-          bando: 'EE. UU.', trazo: 5, desde: 12.5, hasta: 15, nombre: 'Aviones desde Puerto Rico'},
-        {tipo: 'titulo', texto: 'Venezuela, a tiro', desde: 12.6, hasta: 15, lectura: 'cta'},
+          bando: 'EE. UU.', trazo: 5, desde: 13, hasta: 16, nombre: 'Aviones desde Puerto Rico'},
+        {tipo: 'titulo', texto: 'Venezuela, a tiro', desde: 13.1, hasta: 16, lectura: 'cta'},
       ]});
     },
   },
