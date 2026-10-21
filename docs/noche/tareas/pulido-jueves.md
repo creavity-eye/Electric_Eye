@@ -1,0 +1,4 @@
+# pulido-jueves · 3 tareas pequeñas (orden del usuario) — SOLO esto
+1. Pulir Cannas (ver «Pulido pendiente» en docs/noche/tareas/batallas.md): año del hecho en la esquina (216 a. C.) y «fronteras de ≈ 200 a. C.» en la fuente (regla general para cualquier batalla/época); 9:16 menos apiñada; ≈ 70 000 sin tapar el ejército; línea Roma–Cannas visible; verificar EN LÍNEA efectivos de Polibio, fecha (2-ago-216 a. C.) y coordenadas de Canne della Battaglia. Nota ≥ 9 en 16:9 y 9:16.
+2. Fuente oficial de Taiwán: energía importada (anuario/estadística de la Energy Administration, MOEA), población (Ministerio del Interior, cifra oficial más reciente) y reserva de gas (fuente oficial). Actualizar servidor/datos/cifras-verificadas.json y los proyectos si cambia algo.
+3. Épocas: hoja de muestra en estilo hipsométrico (ESTILO=hipsometrico con scripts/epocas/hojas.mjs), 16:9 y 9:16, revisada.
