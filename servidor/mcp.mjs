@@ -1336,6 +1336,8 @@ servidor.registerTool('poner_camara', {
     curva: z.enum(['suave', 'lineal', 'crucero', 'entrada', 'salida']).default('suave'), vuelo: z.boolean().default(false),
     corte: z.boolean().default(false), seguir: z.enum(['starship', 'propulsor']).optional(), elemento: z.string().optional(),
     foco: z.number().min(0).max(1).optional(), apertura: z.number().min(1).max(4).optional(),
+    // Metadatos que pone el reencuadre del reel (cambiar_formato): se conservan al reescribir las tomas.
+    plano: z.string().optional(), ritmo: z.boolean().optional(),
   })).min(1)},
 }, async ({tomas}) => {
   const p = await proyectoActual();
@@ -1345,7 +1347,8 @@ servidor.registerTool('poner_camara', {
     return {id: randomUUID().slice(0, 8), t: k.t, centro: k.centro ?? l.centro, zoom: k.zoom ?? l.zoom, rumbo: k.rumbo,
       inclinacion: k.inclinacion ?? inclinacionPorDefecto(p), curva: k.curva, vuelo: k.vuelo, ...(k.corte ? {corte: true} : {}),
       ...(k.seguir ? {seguir: k.seguir} : {}), ...(k.elemento ? {elemento: k.elemento} : {}),
-      ...(k.foco != null ? {foco: k.foco} : {}), ...(k.apertura != null ? {apertura: k.apertura} : {})};
+      ...(k.foco != null ? {foco: k.foco} : {}), ...(k.apertura != null ? {apertura: k.apertura} : {}),
+      ...(k.plano ? {plano: k.plano} : {}), ...(k.ritmo ? {ritmo: true} : {})};
   });
   p.duracion = Math.max(p.duracion, ...p.camara.map((k) => k.t));
   await cargar(p);
@@ -1883,6 +1886,10 @@ servidor.registerTool('epoca', {
   if (a.archivo != null) p.opciones = {...p.opciones, archivo: a.archivo};
   p.fuente = String(p.fuente ?? '').replace(/Fronteras:\s*historical-basemaps/i, 'Fronteras aproximadas: historical-basemaps');
   if (!/historical-basemaps/i.test(p.fuente)) anadirCreditos(p, ['Fronteras aproximadas: historical-basemaps (GPL-3.0)']);
+  // Año del hecho ≠ año del mapa (Cannas, 216 a. C., con fronteras de 200 a. C.): la esquina dice el año del hecho
+  // (anio) y la fuente aclara de cuándo son las fronteras. Vale para cualquier batalla o época (pulido 21-10).
+  const aclaracion = `fronteras de ≈ ${textoAnio(anio)}`;
+  if (anio !== a.anio && !String(p.fuente).toLowerCase().includes(aclaracion.toLowerCase())) anadirCreditos(p, [aclaracion]);
   if (estiloNuevo) await orden('cargar', {proyecto: p, estiloNuevo});
   else await cargar(p);
   return texto({elementos: nuevos.map((e) => ({id: e.id, tipo: e.tipo, nombre: e.nombre})), fronteras: textoAnio(anio), fuente: p.fuente,

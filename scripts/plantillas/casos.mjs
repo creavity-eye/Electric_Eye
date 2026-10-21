@@ -581,19 +581,32 @@ export const CASOS = [
     // Batalla histórica: Cannas, 2 de agosto de 216 a. C. (Polibio III 107–117; Livio XXII 44–52). Ejércitos: Polibio da
     // ≈ 80 000 infantes y 6 000 jinetes romanos (≈ 86 000) frente a ≈ 40 000 infantes y 10 000 jinetes de Aníbal (≈ 50 000).
     // Muertos romanos: Livio ≈ 48 200, Polibio ≈ 70 000 (Britannica, «Battle of Cannae», da 55 000–70 000; los modernos
-    // discuten ambas). Bajas de Aníbal: Polibio ≈ 5 700 (Livio, 8 000). Canne della Battaglia (BT): 41,30 N 16,15 E
-    // (OpenStreetMap); el sitio exacto del choque, junto al Aufidus (Ofanto), se discute. Posiciones de las piezas:
+    // discuten ambas). Bajas de Aníbal: Polibio ≈ 5 700 (Livio, 8 000). Canne della Battaglia (BT): 41,296 N 16,153 E
+    // (41°17'44,7" N 16°09'11,9" E, italia-italy.org; comprobado en línea el 21-10, como Polibio III 113 y 117 en LacusCurtius); el sitio exacto del choque, junto al Aufidus (Ofanto), se discute. Posiciones de las piezas:
     // esquemáticas (no un despliegue medido). Sin tarjeta de Aníbal: no hay retrato libre fiable (el busto de Capua es
     // de atribución dudosa) y el catálogo de personajes empieza en 1900; su nombre va en el despliegue.
     id: 'batalla-historica', protagonistas: ['Roma', 'Cartago'], pedido: 'Batalla histórica: Cannas, 216 a. C.',
     hoja: [2, 6.5, 11.5, 16.5, 21.5, 26.5],
+    // 9:16: el reencuadre deja el campo de batalla tan lejos que las piezas se funden en un bloque bajo las cifras. Sobre la
+    // cámara ya reencuadrada por cambiar_formato (mismos planos, cortes y curvas): más cenital de 9 a 24 s (38° en vez de 55°)
+    // para que las filas no se tapen unas a otras, y en el desenlace el ejército un poco más abajo para que «≈ 70 000» no lo tape.
+    async vertical({llamar, pagina}) {
+      const camara = await pagina.evaluate(() => window.mm.p.camara);
+      const campo = (k) => k.t >= 9 && k.t < 24;
+      await llamar('poner_camara', {tomas: camara.map((k) => ({t: k.t, rumbo: k.rumbo ?? 0,
+        centro: k.t >= 19 && k.t < 24 ? [k.centro[0], +(k.centro[1] + 0.012).toFixed(5)] : k.centro,
+        zoom: k.zoom, inclinacion: campo(k) ? 38 : k.inclinacion, curva: k.curva ?? 'suave',
+        vuelo: Boolean(k.vuelo), corte: Boolean(k.corte), ...(k.foco != null ? {foco: k.foco} : {}),
+        ...(k.apertura != null ? {apertura: k.apertura} : {}), ...(k.plano ? {plano: k.plano} : {}),
+        ...(k.ritmo ? {ritmo: true} : {})}))});
+    },
     async montar({llamar}) {
-      await plan(llamar, 'Cannas (28 s): gancho sobre el Mediterráneo de 200 a. C. con Roma y Cartago y el título; contexto: ' +
+      await plan(llamar, 'Cannas (28 s): gancho sobre el Mediterráneo de 216 a. C. con Roma y Cartago y el título; contexto: ' +
         'Aníbal en Italia y el lugar; despliegue de los dos ejércitos con piezas de época; el envolvimiento con flechas antiguas; ' +
         'desenlace con las cifras de Polibio y Livio; cierre.');
       await llamar('nuevo_proyecto', {nombre: 'Cannas', duracion: 28,
         fuente: 'Polibio III · Livio XXII · historical-basemaps · posiciones esquemáticas'});
-      const C = [16.13, 41.3];
+      const C = [16.153, 41.296];
       const {j: km} = await llamar('medir', {puntos: [[12.48, 41.89], C]});
       const d = (dx, dy) => [+(C[0] + dx).toFixed(4), +(C[1] + dy).toFixed(4)];
       await llamar('planos_de_camara', {planos: [
@@ -607,15 +620,15 @@ export const CASOS = [
       // Época: Roma y Cartago pintados en los planos de contexto; en el campo de batalla, el mapa del año sin relleno (las
       // piezas de cada bando, sobre un fondo rojo, no se verían).
       const bandos = [{nombre: 'Roma', color: '#B3362B', bando: 'Roma'}, {nombre: 'Cartago', color: '#2E5E9E', bando: 'Cartago'}];
-      await llamar('epoca', {anio: -200, desde: 0, hasta: 9.2, paises: bandos});
-      await llamar('epoca', {anio: -200, desde: 9, hasta: 24.2, fundido: 0.4, paises: [], fecha: false});
-      await llamar('epoca', {anio: -200, desde: 24, hasta: null, fundido: 0.4, paises: bandos, fecha: false});
+      await llamar('epoca', {anio: -216, desde: 0, hasta: 9.2, paises: bandos});
+      await llamar('epoca', {anio: -216, desde: 9, hasta: 24.2, fundido: 0.4, paises: [], fecha: false});
+      await llamar('epoca', {anio: -216, desde: 24, hasta: null, fundido: 0.4, paises: bandos, fecha: false});
       const ROMA = {color: '#B3362B', bando: 'Roma'}, CAR = {color: '#2E5E9E', bando: 'Cartago'};
       const pieza = (modelo, en, b, rumbo, desde, tamano = 1.4) => ({tipo: 'modelo', modelo, en, ...b, rumbo, tamano, desde, hasta: 24});
       await llamar('anadir_elementos', {elementos: [
         {tipo: 'titulo', texto: 'Cannas', subtitulo: 'Agosto de 216 a. C.', desde: 0, hasta: 4.9, lectura: 'titulo', cruza: true},
         {tipo: 'pin', en: C, texto: 'CANNAS', color: '#B3362B', bando: 'Roma', desde: 5.05, hasta: 9},
-        {tipo: 'ruta', puntos: [[12.48, 41.89], C], color: '#2B2622', trazo: 3, nombre: 'De Roma a Cannas', desde: 5.05, hasta: 9},
+        {tipo: 'ruta', puntos: [[12.48, 41.89], C], color: '#F7F1E3', trazo: 5, nombre: 'De Roma a Cannas', desde: 5.05, hasta: 9},
         {tipo: 'texto', en: [14.3, 39.9], texto: km.texto, desde: 5.3, hasta: 9},
         // Despliegue (esquema): legiones en el centro, caballería en las alas; Aníbal con la línea en media luna.
         ...[-0.012, 0, 0.012].map((x) => pieza('cohorte-romana', d(x, 0.006), ROMA, 180, 9.1)),
