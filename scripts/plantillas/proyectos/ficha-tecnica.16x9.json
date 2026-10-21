@@ -1,0 +1,383 @@
+{
+ "version": 1,
+ "id": "20261021013852-dqnm",
+ "creado": "2026-10-21T01:38:52.423Z",
+ "nombre": "Strike Eagle",
+ "ancho": 1920,
+ "alto": 1080,
+ "fps": 30,
+ "duracion": 25.5,
+ "estilo": "atlas",
+ "opciones": {
+  "relieve": true,
+  "terreno3d": false,
+  "exageracion": 1.4,
+  "globo": false,
+  "etiquetasPaises": true,
+  "soloHistoria": true,
+  "modelos3d": true,
+  "ciudades": true,
+  "rios": false,
+  "provincias": false,
+  "mares": true,
+  "colorearPaises": false,
+  "grano": 0,
+  "vineta": 0.45,
+  "desenfoque": 0.6,
+  "etalonaje": 0,
+  "idioma": "es"
+ },
+ "fuente": "USAF (ficha F-15E) · Natural Earth · AWS Terrain Tiles",
+ "esquema": 2,
+ "camara": [
+  {
+   "id": "01f7c1e8",
+   "t": 0,
+   "centro": [
+    0.556,
+    52.409
+   ],
+   "zoom": 9,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "zoom_in"
+  },
+  {
+   "id": "6b27dced",
+   "t": 3.99,
+   "centro": [
+    0.556,
+    52.409
+   ],
+   "zoom": 9.599,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "06e5a8ad",
+   "t": 4,
+   "centro": [
+    0.556,
+    52.409
+   ],
+   "zoom": 10,
+   "rumbo": 25,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "detalle",
+   "corte": true
+  },
+  {
+   "id": "c5662322",
+   "t": 8.49,
+   "centro": [
+    0.556,
+    52.409
+   ],
+   "zoom": 10.203,
+   "rumbo": 25,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "e2020bfd",
+   "t": 8.5,
+   "centro": [
+    0.556,
+    52.409
+   ],
+   "zoom": 10,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "detalle",
+   "corte": true
+  },
+  {
+   "id": "dcaa881c",
+   "t": 12.99,
+   "centro": [
+    0.556,
+    52.409
+   ],
+   "zoom": 10.203,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "93d2015d",
+   "t": 13,
+   "centro": [
+    0.556,
+    52.409
+   ],
+   "zoom": 10,
+   "rumbo": 25,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "detalle",
+   "corte": true
+  },
+  {
+   "id": "4c01b5ed",
+   "t": 17.49,
+   "centro": [
+    0.556,
+    52.409
+   ],
+   "zoom": 10.203,
+   "rumbo": 25,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "c3e5c4a0",
+   "t": 17.5,
+   "centro": [
+    0.556,
+    52.409
+   ],
+   "zoom": 10,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "detalle",
+   "corte": true
+  },
+  {
+   "id": "325e1811",
+   "t": 21.49,
+   "centro": [
+    0.556,
+    52.409
+   ],
+   "zoom": 10.18,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "638e5234",
+   "t": 21.5,
+   "centro": [
+    0.556,
+    52.409
+   ],
+   "zoom": 8.8,
+   "rumbo": 25,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "zoom_out",
+   "corte": true
+  },
+  {
+   "id": "26415638",
+   "t": 25.5,
+   "centro": [
+    0.556,
+    52.409
+   ],
+   "zoom": 8.2,
+   "rumbo": 25,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false
+  }
+ ],
+ "elementos": [
+  {
+   "id": "19fc7eb8",
+   "desde": 0,
+   "hasta": 4,
+   "oculto": false,
+   "bando": "Reino Unido",
+   "tipo": "pais",
+   "nombre": "Reino Unido",
+   "iso": "GBR",
+   "color": "#679759",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6,
+   "fijo": true
+  },
+  {
+   "id": "45740eac",
+   "desde": 0.4,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "leyenda",
+   "nombre": "Leyenda",
+   "fundido": 0.5
+  },
+  {
+   "id": "a67dc477",
+   "desde": 0.2,
+   "hasta": 5.1,
+   "oculto": false,
+   "tipo": "titulo",
+   "nombre": "Título",
+   "texto": "Strike Eagle",
+   "subtitulo": "F-15E · RAF Lakenheath",
+   "posicion": "arriba",
+   "fundido": 0.4,
+   "lectura": "titulo",
+   "cruza": true
+  },
+  {
+   "id": "fe767b0f",
+   "desde": 0.3,
+   "hasta": 4,
+   "oculto": false,
+   "bando": "Estados Unidos",
+   "tipo": "pin",
+   "nombre": "LAKENHEATH",
+   "en": [
+    0.556,
+    52.409
+   ],
+   "texto": "LAKENHEATH",
+   "color": "#679759",
+   "estilo": "pulso",
+   "etiqueta": "papel",
+   "fundido": 0.3
+  },
+  {
+   "id": "fff9e07f",
+   "desde": 4,
+   "hasta": 8.5,
+   "oculto": false,
+   "bando": "Estados Unidos",
+   "tipo": "detalle",
+   "nombre": "Detalle: F-15 Eagle (EX/SA/I/J/K, caza pesado)",
+   "pieza": "f-15",
+   "modo": "heroe",
+   "cielo": "nubes",
+   "color": "#679759",
+   "giro": 24,
+   "entrada": 1.4,
+   "salida": 0,
+   "fundido": 0,
+   "en": [
+    0.556,
+    52.409
+   ],
+   "pais": "Estados Unidos"
+  },
+  {
+   "id": "5490861a",
+   "desde": 8.5,
+   "hasta": 13,
+   "oculto": false,
+   "bando": "Estados Unidos",
+   "tipo": "detalle",
+   "nombre": "Detalle: F-15 Eagle (EX/SA/I/J/K, caza pesado)",
+   "pieza": "f-15",
+   "modo": "holograma",
+   "cielo": "nubes",
+   "color": "#679759",
+   "giro": 24,
+   "entrada": 0,
+   "salida": 0,
+   "fundido": 0,
+   "en": [
+    0.556,
+    52.409
+   ],
+   "pais": "Estados Unidos",
+   "parte": "motores",
+   "rotulo": "2 × F100"
+  },
+  {
+   "id": "ae8c3c2c",
+   "desde": 13,
+   "hasta": 17.5,
+   "oculto": false,
+   "bando": "Estados Unidos",
+   "tipo": "detalle",
+   "nombre": "Detalle: F-15 Eagle (EX/SA/I/J/K, caza pesado)",
+   "pieza": "f-15",
+   "modo": "rayosx",
+   "cielo": "nubes",
+   "color": "#679759",
+   "giro": 24,
+   "entrada": 0,
+   "salida": 0,
+   "fundido": 0,
+   "en": [
+    0.556,
+    52.409
+   ],
+   "pais": "Estados Unidos",
+   "parte": "canon",
+   "rotulo": "M61A1 · 20 MM"
+  },
+  {
+   "id": "3a22d9c6",
+   "desde": 17.5,
+   "hasta": 21.5,
+   "oculto": false,
+   "bando": "Estados Unidos",
+   "tipo": "detalle",
+   "nombre": "Detalle: F-15 Eagle (EX/SA/I/J/K, caza pesado)",
+   "pieza": "f-15",
+   "modo": "ir",
+   "cielo": "nubes",
+   "color": "#679759",
+   "giro": 24,
+   "entrada": 0,
+   "salida": 1.2,
+   "fundido": 0,
+   "en": [
+    0.556,
+    52.409
+   ],
+   "pais": "Estados Unidos"
+  },
+  {
+   "id": "ed66ddc0",
+   "desde": 21.5,
+   "hasta": 25.5,
+   "oculto": false,
+   "bando": "Estados Unidos",
+   "tipo": "pin",
+   "nombre": "LAKENHEATH",
+   "en": [
+    0.556,
+    52.409
+   ],
+   "texto": "LAKENHEATH",
+   "color": "#679759",
+   "estilo": "pulso",
+   "etiqueta": "papel",
+   "fundido": 0.3
+  },
+  {
+   "id": "fecc5b98",
+   "desde": 21.6,
+   "hasta": 25.5,
+   "oculto": false,
+   "tipo": "titulo",
+   "nombre": "Título",
+   "texto": "Mach 2,5",
+   "subtitulo": "500 proyectiles de 20 mm",
+   "posicion": "arriba",
+   "fundido": 0.4,
+   "lectura": "cta"
+  }
+ ]
+}

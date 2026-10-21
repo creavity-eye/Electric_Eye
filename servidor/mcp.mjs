@@ -2971,7 +2971,8 @@ const normalizarCifras = (s) => limpiar(s).replace(/km2\b/g, 'km²').replace(/(\
 export const revisarPlan = (plan, p) => {
   if (!plan) return [];
   const els = (p.elementos ?? []).filter((e) => !e.oculto);
-  const montaje = normalizarCifras([p.fuente, ...els.flatMap((e) => [e.texto, e.subtitulo, e.etiqueta, e.nombre, e.pie, e.titulo,
+  // El rótulo 3D del plano de detalle («M61A1 · 20 MM») también está en pantalla.
+  const montaje = normalizarCifras([p.fuente, ...els.flatMap((e) => [e.texto, e.subtitulo, e.etiqueta, e.nombre, e.pie, e.titulo, e.rotulo,
     e.conclusion, e.unidad, e.sufijo, e.prefijo, e.valor != null ? String(e.valor) : '',
     ...(e.barras ?? []).flatMap((b) => [b.etiqueta, String(b.valor)])])].filter(Boolean).join(' | '));
   const fallos = [];
@@ -3065,9 +3066,9 @@ export const evaluarDireccion = (p, {plan = null, fallos = null, calidad = null}
       cambio: 'Deja 2–4 piezas por plano: un protagonista; lo demás, fuera o en otro plano.'});
   }
   // Contenido: cifras con unidad (las fechas no cuentan), territorio real, lo prometido y la fuente.
-  const CIFRA = /\d[\d.,]*\s*(km²|km2|km\b|%|millones|mil\b|habitantes|kil[oó]metros|toneladas|barriles|mw\b|us\$|\$|€|d[oó]lares|soldados|muertos|desplazados)/i;
+  const CIFRA = /\d[\d.,]*\s*(km²|km2|km\b|%|millones|mil\b|habitantes|kil[oó]metros|toneladas|barriles|mw\b|us\$|\$|€|d[oó]lares|soldados|muertos|desplazados|mm\b|kg\b|km\/h|nudos|proyectiles|motores)/i;
   const conUnidad = els.filter((e) => ['cifra', 'grafico', 'columna'].includes(e.tipo) ||
-    CIFRA.test(`${e.texto ?? ''} ${e.subtitulo ?? ''} ${e.etiqueta ?? ''}`));
+    CIFRA.test(`${e.texto ?? ''} ${e.subtitulo ?? ''} ${e.etiqueta ?? ''} ${e.rotulo ?? ''}`));
   if (conUnidad.length < 2 && dur >= 15) {
     anotar({clave: 'contenido-sin-cifras', criterio: 'contenido', gravedad: conUnidad.length ? 2 : 3, n: 2 - conUnidad.length,
       peso: conUnidad.length ? 2 : 4, segundo: null,
