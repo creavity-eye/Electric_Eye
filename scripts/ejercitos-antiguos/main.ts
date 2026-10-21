@@ -188,5 +188,17 @@ for (const {div, p, pieza} of rotulos) {
   div.style.left = `${((c.x + 1) / 2) * W}px`;
   div.style.top = `${abajo - 4}px`;
 }
+// Rótulos sin montarse: un barco largo deja su rótulo bajo el del vecino (hoja ejercitos-mar, 20-10). De arriba abajo,
+// cada uno que pisa a otro ya colocado baja justo por debajo de él (con 4 px de aire), y se repite hasta que nada se pisa.
+const puestos: DOMRect[] = [];
+for (const {div} of [...rotulos].sort((a, b) => a.div.getBoundingClientRect().top - b.div.getBoundingClientRect().top)) {
+  for (let n = 0; n < 20; n++) {
+    const r = div.getBoundingClientRect();
+    const choca = puestos.find((q) => r.left < q.right + 4 && r.right > q.left - 4 && r.top < q.bottom + 4 && r.bottom > q.top - 4);
+    if (!choca) break;
+    div.style.top = `${parseFloat(div.style.top) + (choca.bottom + 4 - r.top)}px`;
+  }
+  puestos.push(div.getBoundingClientRect());
+}
 (window as unknown as {informe: unknown}).informe = informe;
 (window as unknown as {listo: boolean}).listo = true;
