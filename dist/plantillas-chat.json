@@ -568,5 +568,42 @@
       "16:9": "16:9: tarjeta hacia el centro del cuadro junto a la capital; planos de 4–6 s; título arriba.",
       "9:16": "9:16: se monta en 16:9 y se pasa con cambiar_formato 9:16; la tarjeta fuera de la columna de botones (x ≥ 780 desde y 840) y sobre y 1500; un texto de pantalla a la vez."
     }
+  },
+  {
+    "id": "ficha-tecnica",
+    "titulo": "Ficha técnica de una pieza (P)",
+    "reconoce": [
+      "ficha técnica de P",
+      "cómo es por dentro el P",
+      "anatomía del P",
+      "qué lleva el P",
+      "P al detalle"
+    ],
+    "ejemplo": "Ficha técnica de 26 s en 16:9: el F-15E Strike Eagle desde RAF Lakenheath. Plano de héroe en el cielo, holograma de los dos motores F100, rayos X del cañón M61A1 de 20 mm, vista infrarroja del pod de puntería y vuelta al mapa con su base. Cifras de la ficha de la USAF. Título: STRIKE EAGLE. Revísalo y expórtalo.",
+    "ejemplo_vertical": "Ficha técnica de 26 s en vertical 9:16 (reel): el F-15E Strike Eagle desde RAF Lakenheath. Plano de héroe en el cielo, holograma de los dos motores F100, rayos X del cañón M61A1 de 20 mm, vista infrarroja del pod de puntería y vuelta al mapa con su base. Cifras de la ficha de la USAF. Título: STRIKE EAGLE. Revísalo y expórtalo.",
+    "campos": {
+      "P": "pieza del catálogo 3D (avión, tanque, misil, barco o Starship; rayos X con interior en F-15, F-16, Abrams, Tomahawk y Starship)",
+      "base": "base o lugar real donde opera (pin con su nombre)",
+      "partes": "dos partes con nombre de la familia (motores, cañón, radar, depósitos, torreta…) para holograma y rayos X",
+      "cifras": "dos o tres cifras de la ficha oficial del fabricante o del ejército, con fuente en la línea de fuentes"
+    },
+    "planos": [
+      "1 · Zoom in — la base real de P en el mapa con su pin y el título",
+      "2 · Detalle — plano de héroe: P en el cielo con nubes y sol bajo (elemento detalle modo heroe)",
+      "3 · Detalle — holograma de la primera parte con su rótulo 3D (modo holograma, parte y rótulo de ≤ 3 palabras con la cifra)",
+      "4 · Detalle — rayos X de la segunda parte (modo rayosx con parte y rótulo)",
+      "5 · Detalle — vista infrarroja del pod de puntería (modo ir)",
+      "6 · Zoom out — vuelta al mapa sobre la base con la cifra de cierre como título"
+    ],
+    "formatos": {
+      "16:9": "16:9: 6 planos (4 s de mapa, cuatro detalles de 4–6 s seguidos, 4 s de vuelta); cada detalle es un elemento detalle con su desde/hasta pegado al del siguiente, sin mapa entre ellos.",
+      "9:16": "9:16: se monta en 16:9 y se pasa con cambiar_formato 9:16; el plano de detalle reencuadra la pieza solo; rótulos 3D de ≤ 3 palabras; título y cierre fuera de la columna de botones (x ≥ 780 desde y 840)."
+    },
+    "receta": [
+      "Pieza: buscar_modelos con P; la clave del catálogo va en pieza de cada elemento detalle (el mismo en los cuatro).",
+      "Mapa: zoom_in de 4 s a la base real de P (coordenadas de OpenStreetMap) con un pin con su nombre y el título; vuelta al final con zoom_out sobre la misma base.",
+      "Detalle: cuatro elementos detalle seguidos (heroe → holograma → rayosx → ir); los del medio con entrada 0 y salida 0 para que no vuelva al mapa entre ellos; rótulo 3D de ≤ 3 palabras con su tiempo de lectura (revisar_proyecto lo mide).",
+      "Cifras solo de la ficha oficial (USAF, US Army, fabricante): en el rótulo 3D y en el título de cierre; fuente en nuevo_proyecto.fuente; nada inventado."
+    ]
   }
 ]
