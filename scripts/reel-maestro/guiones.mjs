@@ -10,9 +10,10 @@
 //     Isfahán. Reuters, 23-6-2025: Irán lanza misiles contra la base de Al Udeid (Catar).
 //   Ministerio del Interior de Taiwán, 2024: ≈ 23,4 millones de habitantes. BCG y SIA, «Strengthening the Global
 //     Semiconductor Supply Chain» (2021): el 92 % de la capacidad de chips de menos de 10 nm, en Taiwán. Mando del Teatro
-//     Oriental del EPL, 1–2 de abril de 2025: maniobras «Strait Thunder-2025A». Administración de Energía (MOEA): dependencia
-//     energética exterior 95,63 % en 2024 (≈ 96 %; antes «≈ 97 %», dato de 2015). Ministerio de Economía (2026): reserva de
-//     seguridad de gas natural licuado de al menos 11 días. Población: 23 299 132 a finales de 2025 (Min. del Interior).
+//     Oriental del EPL, 1–2 de abril de 2025: maniobras «Strait Thunder-2025A». Administración de Energía (MOEA): energía
+//     importada 95,4 % del suministro en 2025 (≈ 95 %; web oficial, «能源供給概況（民國114年）»). Administración de Energía,
+//     «確保天然氣供應穩定»: reserva de seguridad de gas de 11 días desde 2025 (14 en 2027). Población: 23 224 721 a finales
+//     de agosto de 2026 (Min. del Interior, vía UDN).
 //   DeepStateMap (uso decidido por el usuario el 17-10-2026, ver public/ATRIBUCIONES.md): ≈ 1 200 km de frente y
 //     ≈ 117 000 km² ocupados al 17-10-2026 (los mismos datos que el escenario frente-ucrania de la galería); ≈ 19 % del
 //     territorio con Crimea (escenario ucrania-2026). OIEA: Zaporiyia, la mayor central nuclear de Europa. Presa de
@@ -102,7 +103,7 @@ export const GUIONES = {
       giro: [
         // El giro estrena en el mapa lo que dice: las dos terminales de gas natural licuado de CPC (Taichung y Yong-An).
         {centro: [120.5, 24.27], zoom: 5.2, titulo: 'Pero hay un punto débil', rotulos: [{texto: 'GNL de Taichung', en: [120.2, 24.3]}]},
-        {centro: [121, 23.7], zoom: 5, cartela: {texto: '≈ 96 % de energía importada', fuente: 'Adm. de Energía de Taiwán'}},
+        {centro: [121, 23.7], zoom: 5, cartela: {texto: '≈ 95 % de energía importada', fuente: 'Adm. de Energía de Taiwán'}},
         {centro: [120.22, 22.82], zoom: 6, rotulos: [{texto: 'GNL de Yong-An', en: [119.95, 22.75]}]},
         {centro: [121.4, 24.9], zoom: 6, cartela: {texto: '≈ 11 días de gas', fuente: 'Min. de Economía de Taiwán'}},
       ],
