@@ -577,4 +577,65 @@ export const CASOS = [
       ]});
     },
   },
+  {
+    // Batalla histórica: Cannas, 2 de agosto de 216 a. C. (Polibio III 107–117; Livio XXII 44–52). Ejércitos: Polibio da
+    // ≈ 80 000 infantes y 6 000 jinetes romanos (≈ 86 000) frente a ≈ 40 000 infantes y 10 000 jinetes de Aníbal (≈ 50 000).
+    // Muertos romanos: Livio ≈ 48 200, Polibio ≈ 70 000 (Britannica, «Battle of Cannae», da 55 000–70 000; los modernos
+    // discuten ambas). Bajas de Aníbal: Polibio ≈ 5 700 (Livio, 8 000). Canne della Battaglia (BT): 41,30 N 16,15 E
+    // (OpenStreetMap); el sitio exacto del choque, junto al Aufidus (Ofanto), se discute. Posiciones de las piezas:
+    // esquemáticas (no un despliegue medido). Sin tarjeta de Aníbal: no hay retrato libre fiable (el busto de Capua es
+    // de atribución dudosa) y el catálogo de personajes empieza en 1900; su nombre va en el despliegue.
+    id: 'batalla-historica', protagonistas: ['Roma', 'Cartago'], pedido: 'Batalla histórica: Cannas, 216 a. C.',
+    hoja: [2, 6.5, 11.5, 16.5, 21.5, 26.5],
+    async montar({llamar}) {
+      await plan(llamar, 'Cannas (28 s): gancho sobre el Mediterráneo de 200 a. C. con Roma y Cartago y el título; contexto: ' +
+        'Aníbal en Italia y el lugar; despliegue de los dos ejércitos con piezas de época; el envolvimiento con flechas antiguas; ' +
+        'desenlace con las cifras de Polibio y Livio; cierre.');
+      await llamar('nuevo_proyecto', {nombre: 'Cannas', duracion: 28,
+        fuente: 'Polibio III · Livio XXII · historical-basemaps · posiciones esquemáticas'});
+      const C = [16.13, 41.3];
+      const {j: km} = await llamar('medir', {puntos: [[12.48, 41.89], C]});
+      const d = (dx, dy) => [+(C[0] + dx).toFixed(4), +(C[1] + dy).toFixed(4)];
+      await llamar('planos_de_camara', {planos: [
+        {tipo: 'zoom_in', desde: 0, duracion: 5, centro: [12.5, 39.0], zoom: 4.3},
+        {tipo: 'plano_medio', desde: 5, duracion: 4, centro: [15.4, 41.0], zoom: 6.2},
+        {tipo: 'detalle', desde: 9, duracion: 5, centro: d(0, 0.004), zoom: 12.6},
+        {tipo: 'detalle', desde: 14, duracion: 5, centro: d(0, 0.006), zoom: 12.4},
+        {tipo: 'plano_medio', desde: 19, duracion: 5, centro: d(0, 0.004), zoom: 11.6},
+        {tipo: 'zoom_out', desde: 24, duracion: 4, centro: [14.5, 40.6], zoom: 5.4},
+      ]});
+      // Época: Roma y Cartago pintados en los planos de contexto; en el campo de batalla, el mapa del año sin relleno (las
+      // piezas de cada bando, sobre un fondo rojo, no se verían).
+      const bandos = [{nombre: 'Roma', color: '#B3362B', bando: 'Roma'}, {nombre: 'Cartago', color: '#2E5E9E', bando: 'Cartago'}];
+      await llamar('epoca', {anio: -200, desde: 0, hasta: 9.2, paises: bandos});
+      await llamar('epoca', {anio: -200, desde: 9, hasta: 24.2, fundido: 0.4, paises: [], fecha: false});
+      await llamar('epoca', {anio: -200, desde: 24, hasta: null, fundido: 0.4, paises: bandos, fecha: false});
+      const ROMA = {color: '#B3362B', bando: 'Roma'}, CAR = {color: '#2E5E9E', bando: 'Cartago'};
+      const pieza = (modelo, en, b, rumbo, desde, tamano = 1.4) => ({tipo: 'modelo', modelo, en, ...b, rumbo, tamano, desde, hasta: 24});
+      await llamar('anadir_elementos', {elementos: [
+        {tipo: 'titulo', texto: 'Cannas', subtitulo: 'Agosto de 216 a. C.', desde: 0, hasta: 4.9, lectura: 'titulo', cruza: true},
+        {tipo: 'pin', en: C, texto: 'CANNAS', color: '#B3362B', bando: 'Roma', desde: 5.05, hasta: 9},
+        {tipo: 'ruta', puntos: [[12.48, 41.89], C], color: '#2B2622', trazo: 3, nombre: 'De Roma a Cannas', desde: 5.05, hasta: 9},
+        {tipo: 'texto', en: [14.3, 39.9], texto: km.texto, desde: 5.3, hasta: 9},
+        // Despliegue (esquema): legiones en el centro, caballería en las alas; Aníbal con la línea en media luna.
+        ...[-0.012, 0, 0.012].map((x) => pieza('cohorte-romana', d(x, 0.006), ROMA, 180, 9.1)),
+        pieza('estandarte-spqr', d(0, 0.014), ROMA, 180, 9.1, 0.9),
+        pieza('caballeria-antigua', d(-0.026, 0.006), ROMA, 180, 9.1, 1.2),
+        ...[-0.019, 0.019].map((x) => pieza('falange-hoplita', d(x, -0.008), CAR, 0, 9.3)),
+        pieza('caballeria-antigua', d(0.028, -0.006), CAR, 0, 9.3, 1.2),
+        pieza('caballeria-antigua', d(-0.03, -0.008), CAR, 0, 9.3, 1.2),
+        {tipo: 'cifra', valor: 86000, prefijo: '≈ ', etiqueta: 'romanos contra ≈ 50 000 (Polibio)', desde: 9.4, hasta: 13.8, cruza: true},
+        // Maniobra: las alas cierran por los flancos y la caballería por la retaguardia.
+        {tipo: 'ruta', estilo: 'antigua', anchoKm: 0.12, ...CAR, nombre: 'Envolvimiento por la derecha', trazo: 3,
+          puntos: [d(0.028, -0.004), d(0.034, 0.012), d(0.015, 0.024)], desde: 14.1, hasta: 24},
+        {tipo: 'ruta', estilo: 'antigua', anchoKm: 0.12, ...CAR, nombre: 'Envolvimiento por la izquierda', trazo: 3,
+          puntos: [d(-0.03, -0.006), d(-0.036, 0.01), d(-0.016, 0.024)], desde: 14.3, hasta: 24},
+        {tipo: 'texto', texto: 'Envolvimiento', en: d(0, 0.026), desde: 14.4, hasta: 18.8},
+        {tipo: 'cifra', valor: 70000, prefijo: '≈ ', etiqueta: 'muertos romanos · Livio: 48 000', desde: 19.2, hasta: 23.6, cruza: true},
+        {tipo: 'texto', texto: '≈ 5 700 de Aníbal', en: d(0, -0.02), desde: 19.6, hasta: 23.6},
+        {tipo: 'zona', en: C, estilo: 'objetivo', radioKm: 10, color: '#B3362B', bando: 'Roma', nombre: 'Campo de Cannas', desde: 24.05, hasta: 28},
+        {tipo: 'titulo', texto: 'Un ejército, rodeado', subtitulo: 'En un solo día', desde: 24.2, hasta: 28, lectura: 'cta'},
+      ]});
+    },
+  },
 ];
