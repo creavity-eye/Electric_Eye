@@ -546,4 +546,33 @@ export const CASOS = [
       ]});
     },
   },
+  {
+    // Ficha técnica (plano de detalle, referencia AI Telly): F-15E Strike Eagle del 48.º Ala en RAF Lakenheath.
+    // Cifras de la ficha oficial de la USAF (af.mil, «F-15E Strike Eagle» fact sheet): dos turbofanes Pratt & Whitney F100,
+    // cañón M61A1 de 20 mm con 500 proyectiles, Mach 2,5. Lakenheath: pista principal según OpenStreetMap (~100 m).
+    id: 'ficha-tecnica', protagonistas: ['Reino Unido'], pedido: 'Ficha técnica: F-15E Strike Eagle', hoja: [2, 6.5, 11.5, 17, 21.5, 25],
+    async montar({llamar}) {
+      await plan(llamar, 'Strike Eagle (27 s): gancho sobre Lakenheath con el título; héroe en el cielo; holograma de los dos ' +
+        'motores F100; rayos X del cañón M61A1; vista infrarroja del pod; vuelta al mapa con la cifra de cierre.');
+      await llamar('nuevo_proyecto', {nombre: 'Strike Eagle', duracion: 27, fuente: 'USAF (ficha F-15E) · Natural Earth · AWS Terrain Tiles'});
+      const BASE = [0.556, 52.409];
+      await llamar('planos_de_camara', {planos: [
+        {tipo: 'zoom_in', desde: 0, duracion: 4, centro: BASE, zoom: 9.0},
+        {tipo: 'detalle', desde: 4, duracion: 19, centro: BASE, zoom: 10.5},
+        {tipo: 'zoom_out', desde: 23, duracion: 4, centro: BASE, zoom: 8.6},
+      ]});
+      const D = {tipo: 'detalle', pieza: 'F-15E', pais: 'Estados Unidos', color: 'aliado', bando: 'Estados Unidos', en: BASE};
+      await llamar('anadir_elementos', {elementos: [
+        {tipo: 'pais', pais: 'Reino Unido', color: 'aliado', bando: 'Reino Unido', desde: 0, hasta: 4},
+        {tipo: 'titulo', texto: 'Strike Eagle', subtitulo: 'F-15E · RAF Lakenheath', desde: 0.2, hasta: 4, lectura: 'titulo'},
+        {tipo: 'pin', en: BASE, texto: 'LAKENHEATH', color: 'aliado', bando: 'Estados Unidos', desde: 0.3, hasta: 4},
+        {...D, modo: 'heroe', cielo: 'nubes', desde: 4, hasta: 9, salida: 0},
+        {...D, modo: 'holograma', parte: 'motores', rotulo: '2 × F100', desde: 9, hasta: 14.5, entrada: 0, salida: 0},
+        {...D, modo: 'rayosx', parte: 'canon', rotulo: 'M61A1 · 20 MM', desde: 14.5, hasta: 19.5, entrada: 0, salida: 0},
+        {...D, modo: 'ir', desde: 19.5, hasta: 23.5, entrada: 0},
+        {tipo: 'pin', en: BASE, texto: 'LAKENHEATH', color: 'aliado', bando: 'Estados Unidos', desde: 23.5, hasta: 27},
+        {tipo: 'titulo', texto: 'Mach 2,5', subtitulo: '500 proyectiles de 20 mm', desde: 23.6, hasta: 27, lectura: 'cta'},
+      ]});
+    },
+  },
 ];
