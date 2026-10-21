@@ -279,7 +279,7 @@ const fachadaNoche = (tipo: (typeof VENTANAS)[number]) => {
   const n = 64;
   const cv = document.createElement('canvas');
   cv.width = cv.height = n;
-  const g = cv.getContext('2d')!;
+  const g = cv.getContext('2d', {willReadFrequently: true})!; // se lee entero con getImageData (ver capas.ts, lienzoCv)
   const muro = tipo === 'ee-ventanas-casa' ? '#1E1F25' : tipo === 'ee-ventanas-oficina' ? '#1A1E28' : '#151B29';
   g.fillStyle = muro;
   g.fillRect(0, 0, n, n);
@@ -314,7 +314,7 @@ const ondasAgua = () => {
   const n = 96;
   const cv = document.createElement('canvas');
   cv.width = cv.height = n;
-  const g = cv.getContext('2d')!;
+  const g = cv.getContext('2d', {willReadFrequently: true})!; // se lee entero con getImageData (ver capas.ts, lienzoCv)
   const r = azar(4242);
   g.lineCap = 'round';
   for (let i = 0; i < 70; i++) {
@@ -340,13 +340,20 @@ const preparados = new WeakSet<MapLibre>();
  * resolvedor de imágenes que faltan: el mapa solo admite uno y ya es el de src/capas.ts; y con el evento
  * 'styleimagemissing' llegaban tarde (aviso «ee-ventanas-casa could not be loaded» y fachadas sin ventanas).
  */
+const texturas = new Map<string, ImageData>();
+const texturaFija = (id: string, crear: () => ImageData) => {
+  let d = texturas.get(id);
+  if (!d) texturas.set(id, (d = crear()));
+  return d;
+};
 export const prepararCiudad3d = (map: MapLibre) => {
   if (preparados.has(map)) return;
   preparados.add(map);
   const poner = () => {
     try {
-      for (const v of VENTANAS) if (!map.hasImage(v)) map.addImage(v, fachadaNoche(v), {pixelRatio: 2});
-      if (!map.hasImage('ee-agua-ondas')) map.addImage('ee-agua-ondas', ondasAgua(), {pixelRatio: 2});
+      // Las texturas son fijas (semilla fija): se dibujan una vez por sesión, no en cada cambio de estilo (styledata).
+      for (const v of VENTANAS) if (!map.hasImage(v)) map.addImage(v, texturaFija(v, () => fachadaNoche(v)), {pixelRatio: 2});
+      if (!map.hasImage('ee-agua-ondas')) map.addImage('ee-agua-ondas', texturaFija('ee-agua-ondas', ondasAgua), {pixelRatio: 2});
     } catch {
       /* estilo aún sin cargar: llegará otro 'styledata' */
     }

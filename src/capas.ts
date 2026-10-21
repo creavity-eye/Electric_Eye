@@ -551,7 +551,9 @@ const lienzoCv = (w: number, h: number, dibujar: (c: CanvasRenderingContext2D) =
   const cv = document.createElement('canvas');
   cv.width = w;
   cv.height = h;
-  dibujar(cv.getContext('2d')!);
+  // willReadFrequently: casi todos se leen con getImageData para el mapa. Sin él, cada lectura vaciaba la cola de la GPU
+  // y cargar la Demo con la CPU cargada se quedaba ~2 s solo en esto (perfil del 21-10); mismos píxeles.
+  dibujar(cv.getContext('2d', {willReadFrequently: true})!);
   return cv;
 };
 const lienzo = (w: number, h: number, dibujar: (c: CanvasRenderingContext2D) => void) =>

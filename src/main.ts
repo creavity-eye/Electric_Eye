@@ -319,7 +319,9 @@ function pintarPrevia() {
     ultimaDof = claveDof;
     map.triggerRepaint();
   }
-  const ctx = overlay.getContext('2d')!;
+  // willReadFrequently: el color de los créditos se decide leyendo el lienzo (overlay.ts, luminanciaMedia); en un lienzo de
+  // GPU esa lectura esperaba a todo el dibujo pendiente y la Demo bloqueaba el editor ~3 s más (perfil del 21-10).
+  const ctx = overlay.getContext('2d', {willReadFrequently: true})!;
   ctx.clearRect(0, 0, overlay.width, overlay.height);
   pintarOverlay(ctx, overlay.width, overlay.height, p, t, {datosEn: datosEnMapa(map), focoEn: focoEnMapa(map), presenciaEn: presenciaEnMapa(map), coberturasEn: coberturasEnMapa(map), rotulosEn: rotulosEnMapa(map), memoria: memoriaOverlay,
     proyectar: (ll) => {
