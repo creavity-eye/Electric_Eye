@@ -10,8 +10,9 @@
 //     Isfahán. Reuters, 23-6-2025: Irán lanza misiles contra la base de Al Udeid (Catar).
 //   Ministerio del Interior de Taiwán, 2024: ≈ 23,4 millones de habitantes. BCG y SIA, «Strengthening the Global
 //     Semiconductor Supply Chain» (2021): el 92 % de la capacidad de chips de menos de 10 nm, en Taiwán. Mando del Teatro
-//     Oriental del EPL, 1–2 de abril de 2025: maniobras «Strait Thunder-2025A». Administración de Energía de Taiwán: la
-//     isla importa ≈ 97 % de su energía. Reuters (2022–2024): ≈ 11 días de reservas de gas natural licuado.
+//     Oriental del EPL, 1–2 de abril de 2025: maniobras «Strait Thunder-2025A». Administración de Energía (MOEA): dependencia
+//     energética exterior 95,63 % en 2024 (≈ 96 %; antes «≈ 97 %», dato de 2015). Ministerio de Economía (2026): reserva de
+//     seguridad de gas natural licuado de al menos 11 días. Población: 23 299 132 a finales de 2025 (Min. del Interior).
 //   DeepStateMap (uso decidido por el usuario el 17-10-2026, ver public/ATRIBUCIONES.md): ≈ 1 200 km de frente y
 //     ≈ 117 000 km² ocupados al 17-10-2026 (los mismos datos que el escenario frente-ucrania de la galería); ≈ 19 % del
 //     territorio con Crimea (escenario ucrania-2026). OIEA: Zaporiyia, la mayor central nuclear de Europa. Presa de
@@ -71,11 +72,11 @@ export const GUIONES = {
     base: 'taiwan', nombre: 'Reel 90 s · Taiwán',
     // Línea de fuente corta (≤ 2 líneas a 30 px); las maniobras ya dicen «(esquema)» en su rótulo.
     sinCapas: [47.9, 54.67],
-    fuente: 'Natural Earth · Rutas: P. Benden (CC BY 4.0) · Min. Interior · BCG/SIA · Energía de Taiwán · Reuters · EPL',
+    fuente: 'Natural Earth · Rutas: P. Benden (CC BY 4.0) · Min. Interior · BCG/SIA · Energía de Taiwán · Min. Economía · EPL',
     pasos: {
       gancho: {centro: [120.6, 24], zoom: 4.8, titulo: '¿Puede China cercar Taiwán?'},
       contexto: [
-        {centro: [121, 23.7], zoom: 5, cartela: {texto: '≈ 23 millones de habitantes', fuente: 'Ministerio del Interior, 2024'}},
+        {centro: [121, 23.7], zoom: 5, cartela: {texto: '≈ 23 millones de habitantes', fuente: 'Ministerio del Interior, 2025'}},
         {centro: [119.9, 24.6], zoom: 5.6, cartela: {texto: '≈ 133 km de estrecho', fuente: 'medido sobre el mapa'}, piezas: [7]},
         {centro: [118.6, 24.5], zoom: 6.4, rotulos: [{texto: 'Kinmen', en: [118.4, 24.1]}], piezas: [9]},
         {centro: [120, 26.1], zoom: 6.4, rotulos: [{texto: 'Matsu', en: [119.9, 25.8]}], piezas: [11]},
@@ -101,9 +102,9 @@ export const GUIONES = {
       giro: [
         // El giro estrena en el mapa lo que dice: las dos terminales de gas natural licuado de CPC (Taichung y Yong-An).
         {centro: [120.5, 24.27], zoom: 5.2, titulo: 'Pero hay un punto débil', rotulos: [{texto: 'GNL de Taichung', en: [120.2, 24.3]}]},
-        {centro: [121, 23.7], zoom: 5, cartela: {texto: '≈ 97 % de energía importada', fuente: 'Adm. de Energía de Taiwán'}},
+        {centro: [121, 23.7], zoom: 5, cartela: {texto: '≈ 96 % de energía importada', fuente: 'Adm. de Energía de Taiwán'}},
         {centro: [120.22, 22.82], zoom: 6, rotulos: [{texto: 'GNL de Yong-An', en: [119.95, 22.75]}]},
-        {centro: [121.4, 24.9], zoom: 6, cartela: {texto: '≈ 11 días de gas', fuente: 'Reuters'}},
+        {centro: [121.4, 24.9], zoom: 6, cartela: {texto: '≈ 11 días de gas', fuente: 'Min. de Economía de Taiwán'}},
       ],
       consecuencia: [
         {centro: [121.5, 25], zoom: 6.4, rotulos: [{texto: 'Taipéi', en: [121.56, 25.3]}]},

@@ -30,7 +30,7 @@
    "TWN"
   ]
  },
- "fuente": "Natural Earth · Rutas: P. Benden (CC BY 4.0) · Min. Interior · BCG/SIA · Energía de Taiwán · Reuters · EPL",
+ "fuente": "Natural Earth · Rutas: P. Benden (CC BY 4.0) · Min. Interior · BCG/SIA · Energía de Taiwán · Min. Economía · EPL",
  "preset": null,
  "marca": null,
  "camara": [
@@ -1737,7 +1737,7 @@
    "cruza": true,
    "tipo": "cifra",
    "nombre": "de energía importada (Adm. de Energía de Taiwán)",
-   "valor": 97,
+   "valor": 96,
    "prefijo": "≈ ",
    "sufijo": " %",
    "etiqueta": "de energía importada (Adm. de Energía de Taiwán)",
@@ -1774,11 +1774,11 @@
    "oculto": false,
    "cruza": true,
    "tipo": "cifra",
-   "nombre": "días de gas (Reuters)",
+   "nombre": "días de gas (Min. de Economía de Taiwán)",
    "valor": 11,
    "prefijo": "≈ ",
    "sufijo": "",
-   "etiqueta": "días de gas (Reuters)",
+   "etiqueta": "días de gas (Min. de Economía de Taiwán)",
    "decimales": 0,
    "posicion": "derecha",
    "crece": 1.5,
@@ -1981,7 +1981,7 @@
   {
    "desde": 61.5,
    "hasta": 65,
-   "texto": "≈ 97 % de energía importada"
+   "texto": "≈ 96 % de energía importada"
   },
   {
    "desde": 65,
