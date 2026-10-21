@@ -1,7 +1,7 @@
 {
  "version": 1,
- "id": "20261021013852-dqnm",
- "creado": "2026-10-21T01:38:52.423Z",
+ "id": "20261021014941-osqm",
+ "creado": "2026-10-21T01:49:41.109Z",
  "nombre": "Strike Eagle",
  "ancho": 1920,
  "alto": 1080,
@@ -31,13 +31,13 @@
  "esquema": 2,
  "camara": [
   {
-   "id": "01f7c1e8",
+   "id": "d81b92ba",
    "t": 0,
    "centro": [
-    0.556,
-    52.409
+    -1.6,
+    53.2
    ],
-   "zoom": 9,
+   "zoom": 5.6,
    "rumbo": 0,
    "inclinacion": 58,
    "curva": "suave",
@@ -45,20 +45,20 @@
    "plano": "zoom_in"
   },
   {
-   "id": "6b27dced",
+   "id": "77e32feb",
    "t": 3.99,
    "centro": [
-    0.556,
-    52.409
+    -1.6,
+    53.2
    ],
-   "zoom": 9.599,
+   "zoom": 6.199,
    "rumbo": 0,
    "inclinacion": 58,
    "curva": "suave",
    "vuelo": false
   },
   {
-   "id": "06e5a8ad",
+   "id": "13e75d44",
    "t": 4,
    "centro": [
     0.556,
@@ -73,7 +73,7 @@
    "corte": true
   },
   {
-   "id": "c5662322",
+   "id": "27a57d0f",
    "t": 8.49,
    "centro": [
     0.556,
@@ -86,7 +86,7 @@
    "vuelo": false
   },
   {
-   "id": "e2020bfd",
+   "id": "fe8287e3",
    "t": 8.5,
    "centro": [
     0.556,
@@ -101,7 +101,7 @@
    "corte": true
   },
   {
-   "id": "dcaa881c",
+   "id": "1a53148a",
    "t": 12.99,
    "centro": [
     0.556,
@@ -114,7 +114,7 @@
    "vuelo": false
   },
   {
-   "id": "93d2015d",
+   "id": "ded83d5a",
    "t": 13,
    "centro": [
     0.556,
@@ -129,7 +129,7 @@
    "corte": true
   },
   {
-   "id": "4c01b5ed",
+   "id": "20deae53",
    "t": 17.49,
    "centro": [
     0.556,
@@ -142,7 +142,7 @@
    "vuelo": false
   },
   {
-   "id": "c3e5c4a0",
+   "id": "52cfc975",
    "t": 17.5,
    "centro": [
     0.556,
@@ -157,7 +157,7 @@
    "corte": true
   },
   {
-   "id": "325e1811",
+   "id": "b787eaee",
    "t": 21.49,
    "centro": [
     0.556,
@@ -170,13 +170,13 @@
    "vuelo": false
   },
   {
-   "id": "638e5234",
+   "id": "7f1d8b92",
    "t": 21.5,
    "centro": [
-    0.556,
-    52.409
+    -1.6,
+    53.2
    ],
-   "zoom": 8.8,
+   "zoom": 5.4,
    "rumbo": 25,
    "inclinacion": 58,
    "curva": "suave",
@@ -185,13 +185,13 @@
    "corte": true
   },
   {
-   "id": "26415638",
+   "id": "25b2cb77",
    "t": 25.5,
    "centro": [
-    0.556,
-    52.409
+    -1.6,
+    53.2
    ],
-   "zoom": 8.2,
+   "zoom": 4.8,
    "rumbo": 25,
    "inclinacion": 58,
    "curva": "suave",
@@ -200,7 +200,7 @@
  ],
  "elementos": [
   {
-   "id": "19fc7eb8",
+   "id": "4b1450ba",
    "desde": 0,
    "hasta": 4,
    "oculto": false,
@@ -216,7 +216,7 @@
    "fijo": true
   },
   {
-   "id": "45740eac",
+   "id": "91492336",
    "desde": 0.4,
    "hasta": null,
    "oculto": false,
@@ -225,7 +225,7 @@
    "fundido": 0.5
   },
   {
-   "id": "a67dc477",
+   "id": "70cd04bf",
    "desde": 0.2,
    "hasta": 5.1,
    "oculto": false,
@@ -239,7 +239,7 @@
    "cruza": true
   },
   {
-   "id": "fe767b0f",
+   "id": "62acf5a4",
    "desde": 0.3,
    "hasta": 4,
    "oculto": false,
@@ -257,7 +257,7 @@
    "fundido": 0.3
   },
   {
-   "id": "fff9e07f",
+   "id": "a5625c1e",
    "desde": 4,
    "hasta": 8.5,
    "oculto": false,
@@ -279,7 +279,7 @@
    "pais": "Estados Unidos"
   },
   {
-   "id": "5490861a",
+   "id": "d1299e63",
    "desde": 8.5,
    "hasta": 13,
    "oculto": false,
@@ -303,7 +303,7 @@
    "rotulo": "2 × F100"
   },
   {
-   "id": "ae8c3c2c",
+   "id": "1347625f",
    "desde": 13,
    "hasta": 17.5,
    "oculto": false,
@@ -327,7 +327,7 @@
    "rotulo": "M61A1 · 20 MM"
   },
   {
-   "id": "3a22d9c6",
+   "id": "973332da",
    "desde": 17.5,
    "hasta": 21.5,
    "oculto": false,
@@ -349,7 +349,7 @@
    "pais": "Estados Unidos"
   },
   {
-   "id": "ed66ddc0",
+   "id": "ec4fbea1",
    "desde": 21.5,
    "hasta": 25.5,
    "oculto": false,
@@ -367,7 +367,7 @@
    "fundido": 0.3
   },
   {
-   "id": "fecc5b98",
+   "id": "f361bd59",
    "desde": 21.6,
    "hasta": 25.5,
    "oculto": false,

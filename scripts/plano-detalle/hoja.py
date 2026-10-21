@@ -5,7 +5,7 @@ import sys
 from PIL import Image, ImageDraw, ImageFont
 pre, salida = sys.argv[1], sys.argv[2]
 REF = 'docs/referencias/ai-telly/'
-filas = [('f_0337', 'héroe', 'héroe F-15'), ('f_0181', 'resalte con rótulo', 'holograma «TWIN ENGINES»'),
+filas = [('f_0337', 'héroe', 'héroe F-15'), ('f_0181', 'resalte con rótulo', 'holograma «2 × F100 · MOTORES»'),
          ('f_0001', 'rayos X (cañón)', 'rayos X F-15 · M61 con tambor y cinta'), ('f_0277', 'pod IR', 'IR sobre T-90M')]
 W, H, G = 960, 540, 10
 hoja = Image.new('RGB', (2 * W + G, 4 * H + 3 * G), 'black')
