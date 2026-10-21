@@ -487,7 +487,9 @@ const crearCapas = (map: MapLibre, p: Proyecto) => {
     // rótulo de la época. 'pleno' = los de la historia; 'vecinos' = el resto (en el atlas, más pequeños y según zoom).
     const filtroRotulo = ['all', ['==', ['get', 'tipo'], 'rotulo'], filtroSinOcultos(p.opciones)] as FilterSpecification;
     for (const [nombre, orig] of [['vecinos', 'paises-etiquetas-vecinos'], ['pleno', 'paises-etiquetas']] as const) {
-      const l = copia(orig);
+      // Estilos sin capa de vecinos (hipsométrico, grabado…): se copia la de la historia, para que el mapa limpio
+      // (sin culturas, solo vecinos inmediatos; filtrarRotulos) valga en todos los estilos (pulido 21-10).
+      const l = copia(orig) ?? copia('paises-etiquetas');
       if (!l || l.type !== 'symbol') continue;
       const campo = JSON.stringify(l.layout?.['text-field'] ?? '').includes('upcase') ? ['upcase', ['get', 'nombre']] : ['get', 'nombre'];
       const layout = {...(l.layout ?? {}), 'text-field': campo, visibility: 'visible'};
