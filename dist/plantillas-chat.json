@@ -605,5 +605,43 @@
       "Detalle: cuatro elementos detalle seguidos (heroe → holograma → rayosx → ir); los del medio con entrada 0 y salida 0 para que no vuelva al mapa entre ellos; rótulo 3D de ≤ 3 palabras con su tiempo de lectura (revisar_proyecto lo mide).",
       "Cifras solo de la ficha oficial (USAF, US Army, fabricante): en el rótulo 3D y en el título de cierre; fuente en nuevo_proyecto.fuente; nada inventado."
     ]
+  },
+  {
+    "id": "batalla-historica",
+    "titulo": "Batalla histórica (B)",
+    "reconoce": [
+      "batalla de B",
+      "cómo se ganó B",
+      "explica la batalla de B",
+      "B paso a paso"
+    ],
+    "ejemplo": "Batalla histórica de 28 s en 16:9: Cannas, 216 a. C. Mapa de época con Roma y Cartago, el lugar y la distancia desde Roma, despliegue de legiones y tropas de Aníbal con piezas de época, el envolvimiento con flechas antiguas y el desenlace con las cifras de Polibio y Livio. Título: CANNAS. Revísalo.",
+    "ejemplo_vertical": "Batalla histórica de 28 s en vertical 9:16 (reel): Cannas, 216 a. C. Mapa de época con Roma y Cartago, el lugar y la distancia desde Roma, despliegue de legiones y tropas de Aníbal con piezas de época, el envolvimiento con flechas antiguas y el desenlace con las cifras de Polibio y Livio. Título: CANNAS. Revísalo.",
+    "campos": {
+      "B": "batalla (nombre y año)",
+      "bandos": "los dos bandos con su entidad de época y un color cada uno",
+      "lugar": "coordenadas reales del campo (OpenStreetMap); si el sitio exacto se discute, se dice en la fuente",
+      "cifras": "efectivos y bajas con su autor (Polibio, Livio, crónicas…), con «≈» y el rango si las fuentes discrepan"
+    },
+    "planos": [
+      "1 · Zoom in — mapa de época (atlas) con los dos bandos pintados y el título con la fecha",
+      "2 · Plano medio — el lugar con su pin y la distancia medida desde la capital (ruta en tinta)",
+      "3 · Detalle — despliegue: piezas de época por bando (color del bando) y la cifra de efectivos",
+      "4 · Detalle — maniobra con rutas de estilo antigua y un rótulo de ≤ 2 palabras",
+      "5 · Plano medio — desenlace con las bajas (cifra con «≈» y la otra fuente en la etiqueta)",
+      "6 · Zoom out — cierre con la conclusión (no el título) y una diana en el campo"
+    ],
+    "formatos": {
+      "16:9": "16:9: 6 planos de 4–5 s; el gancho dura 5 s para que el título se lea entero.",
+      "9:16": "9:16: se monta en 16:9 y se pasa con cambiar_formato 9:16; textos del mapa separados en vertical (el cuadro es estrecho); una cifra a la vez."
+    },
+    "receta": [
+      "epoca({anio, paises: bandos}) en los planos de contexto (estilo atlas, sin grabado); en el campo de batalla otra epoca sin paises (relleno fuera: las piezas no se verían sobre el color del bando) y vuelta a los bandos en el cierre.",
+      "Piezas: anadir_elementos tipo modelo (cohorte-romana, falange-hoplita, caballeria-antigua, elefante-de-guerra, estandarte-spqr… buscar_modelos_3d «época») con color y bando de su lado y rumbo hacia el enemigo; viven del despliegue al desenlace.",
+      "Maniobra: ruta con estilo «antigua» (anchoKm ≈ 0,1 a escala de campo) del color del bando que maniobra.",
+      "Cifras: cifra con «≈», autor en la etiqueta; si dos autores discrepan, el mayor en la cifra y el otro en la etiqueta.",
+      "Fuente: nuevo_proyecto({fuente}) con los autores y siempre «posiciones esquemáticas».",
+      "Personaje: anadir_personaje solo si el catálogo lo tiene con retrato libre (empieza en 1900); si no, su nombre en un texto o una cifra."
+    ]
   }
 ]
