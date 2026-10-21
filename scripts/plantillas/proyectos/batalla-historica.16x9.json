@@ -1,0 +1,773 @@
+{
+ "version": 1,
+ "id": "20261021025454-marf",
+ "creado": "2026-10-21T02:54:54.656Z",
+ "nombre": "Cannas",
+ "ancho": 1920,
+ "alto": 1080,
+ "fps": 30,
+ "duracion": 28,
+ "estilo": "atlas",
+ "opciones": {
+  "relieve": true,
+  "terreno3d": false,
+  "exageracion": 1.4,
+  "globo": false,
+  "etiquetasPaises": true,
+  "soloHistoria": true,
+  "modelos3d": true,
+  "ciudades": true,
+  "rios": false,
+  "provincias": false,
+  "mares": true,
+  "colorearPaises": false,
+  "grano": 0,
+  "vineta": 0.45,
+  "desenfoque": 0.6,
+  "etalonaje": 0,
+  "idioma": "es"
+ },
+ "fuente": "Polibio III · Livio XXII · historical-basemaps · posiciones esquemáticas",
+ "esquema": 2,
+ "camara": [
+  {
+   "id": "ce6c0f2d",
+   "t": 0,
+   "centro": [
+    12.5,
+    39
+   ],
+   "zoom": 4.3,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "zoom_in"
+  },
+  {
+   "id": "a5cfe1a0",
+   "t": 4.99,
+   "centro": [
+    12.5,
+    39
+   ],
+   "zoom": 5.049,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "a19d5b27",
+   "t": 5,
+   "centro": [
+    14.76758,
+    41.22219
+   ],
+   "zoom": 6.2,
+   "rumbo": 25,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_medio",
+   "corte": true
+  },
+  {
+   "id": "df1d2151",
+   "t": 8.99,
+   "centro": [
+    16.02926,
+    40.77818
+   ],
+   "zoom": 6.2,
+   "rumbo": 25,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "daa96437",
+   "t": 9,
+   "centro": [
+    16.13,
+    41.304
+   ],
+   "zoom": 12.6,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "detalle",
+   "corte": true
+  },
+  {
+   "id": "b51f7d0c",
+   "t": 13.99,
+   "centro": [
+    16.13,
+    41.304
+   ],
+   "zoom": 12.825,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "80c182ea",
+   "t": 14,
+   "centro": [
+    16.13,
+    41.306
+   ],
+   "zoom": 12.4,
+   "rumbo": 25,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "detalle",
+   "corte": true
+  },
+  {
+   "id": "bb22f54f",
+   "t": 18.99,
+   "centro": [
+    16.13,
+    41.306
+   ],
+   "zoom": 12.625,
+   "rumbo": 25,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "358244d6",
+   "t": 19,
+   "centro": [
+    16.10934,
+    41.304
+   ],
+   "zoom": 11.6,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_medio",
+   "corte": true
+  },
+  {
+   "id": "cae115d5",
+   "t": 23.99,
+   "centro": [
+    16.15058,
+    41.304
+   ],
+   "zoom": 11.6,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "bde0029e",
+   "t": 24,
+   "centro": [
+    14.5,
+    40.6
+   ],
+   "zoom": 5.4,
+   "rumbo": 25,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "zoom_out",
+   "corte": true
+  },
+  {
+   "id": "a9e35086",
+   "t": 28,
+   "centro": [
+    14.5,
+    40.6
+   ],
+   "zoom": 4.8,
+   "rumbo": 25,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false
+  }
+ ],
+ "elementos": [
+  {
+   "id": "22868964",
+   "tipo": "epoca",
+   "nombre": "Época 200 a. C.",
+   "anio": -200,
+   "desde": 0,
+   "hasta": 9.2,
+   "fundido": 1.5,
+   "oculto": false
+  },
+  {
+   "id": "32090649",
+   "tipo": "pais",
+   "nombre": "Roma",
+   "iso": "Roma",
+   "epoca": -200,
+   "color": "#B3362B",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "desde": 0,
+   "hasta": 9.2,
+   "fundido": 1.5,
+   "oculto": false,
+   "bando": "Roma",
+   "fijo": true
+  },
+  {
+   "id": "1424a415",
+   "tipo": "pais",
+   "nombre": "Cartago",
+   "iso": "Cartago",
+   "epoca": -200,
+   "color": "#2E5E9E",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "desde": 0,
+   "hasta": 9.2,
+   "fundido": 1.5,
+   "oculto": false,
+   "bando": "Cartago",
+   "fijo": true
+  },
+  {
+   "id": "f56d3d8e",
+   "tipo": "fecha",
+   "nombre": "Fecha",
+   "texto": "",
+   "desde": 0,
+   "hasta": null,
+   "fundido": 0.4,
+   "oculto": false
+  },
+  {
+   "id": "1462d6ea",
+   "tipo": "leyenda",
+   "nombre": "Leyenda",
+   "desde": 0,
+   "hasta": null,
+   "fundido": 0.5,
+   "oculto": false
+  },
+  {
+   "id": "2ba5e257",
+   "tipo": "epoca",
+   "nombre": "Época 200 a. C.",
+   "anio": -200,
+   "desde": 9,
+   "hasta": 24.2,
+   "fundido": 0.4,
+   "oculto": false
+  },
+  {
+   "id": "451241f6",
+   "tipo": "epoca",
+   "nombre": "Época 200 a. C.",
+   "anio": -200,
+   "desde": 24,
+   "hasta": null,
+   "fundido": 0.4,
+   "oculto": false
+  },
+  {
+   "id": "63d3e9cf",
+   "tipo": "pais",
+   "nombre": "Roma",
+   "iso": "Roma",
+   "epoca": -200,
+   "color": "#B3362B",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "desde": 24,
+   "hasta": null,
+   "fundido": 0.4,
+   "oculto": false,
+   "bando": "Roma",
+   "fijo": true
+  },
+  {
+   "id": "38437a55",
+   "tipo": "pais",
+   "nombre": "Cartago",
+   "iso": "Cartago",
+   "epoca": -200,
+   "color": "#2E5E9E",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "desde": 24,
+   "hasta": null,
+   "fundido": 0.4,
+   "oculto": false,
+   "bando": "Cartago",
+   "fijo": true
+  },
+  {
+   "id": "e5ba2a03",
+   "desde": 0,
+   "hasta": 4.9,
+   "oculto": false,
+   "cruza": true,
+   "tipo": "titulo",
+   "nombre": "Título",
+   "texto": "Cannas",
+   "subtitulo": "Agosto de 216 a. C.",
+   "posicion": "arriba",
+   "fundido": 0.4,
+   "lectura": "titulo"
+  },
+  {
+   "id": "d1fdfc56",
+   "desde": 5.05,
+   "hasta": 9,
+   "oculto": false,
+   "bando": "Roma",
+   "tipo": "pin",
+   "nombre": "CANNAS",
+   "en": [
+    16.13,
+    41.3
+   ],
+   "texto": "CANNAS",
+   "color": "#B3362B",
+   "estilo": "pulso",
+   "etiqueta": "papel",
+   "fundido": 0.3
+  },
+  {
+   "id": "e7e258f6",
+   "desde": 5.05,
+   "hasta": 9,
+   "oculto": false,
+   "tipo": "ruta",
+   "nombre": "De Roma a Cannas",
+   "puntos": [
+    [
+     12.48,
+     41.89
+    ],
+    [
+     16.13,
+     41.3
+    ]
+   ],
+   "color": "#2B2622",
+   "grosor": 4,
+   "discontinua": true,
+   "flecha": true,
+   "forma": "arco",
+   "trazo": 3,
+   "fundido": 0.2,
+   "estilo": "linea"
+  },
+  {
+   "id": "a077a637",
+   "desde": 5.3,
+   "hasta": 9,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    14.3,
+    39.9
+   ],
+   "texto": "≈ 310 km",
+   "tamano": 26,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e94d9c8f",
+   "desde": 9.1,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Roma",
+   "tipo": "pin",
+   "nombre": "Legión romana (cohorte)",
+   "en": [
+    16.118,
+    41.306
+   ],
+   "texto": "",
+   "color": "#B3362B",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "cohorte-romana",
+   "fondo": "color",
+   "tamano": 1.4,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 180
+  },
+  {
+   "id": "80216c83",
+   "desde": 9.1,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Roma",
+   "tipo": "pin",
+   "nombre": "Legión romana (cohorte)",
+   "en": [
+    16.13,
+    41.306
+   ],
+   "texto": "",
+   "color": "#B3362B",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "cohorte-romana",
+   "fondo": "color",
+   "tamano": 1.4,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 180
+  },
+  {
+   "id": "7b04ae61",
+   "desde": 9.1,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Roma",
+   "tipo": "pin",
+   "nombre": "Legión romana (cohorte)",
+   "en": [
+    16.142,
+    41.306
+   ],
+   "texto": "",
+   "color": "#B3362B",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "cohorte-romana",
+   "fondo": "color",
+   "tamano": 1.4,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 180
+  },
+  {
+   "id": "4ede19d3",
+   "desde": 9.1,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Roma",
+   "tipo": "pin",
+   "nombre": "Estandarte SPQR (vexillum y águila)",
+   "en": [
+    16.13,
+    41.314
+   ],
+   "texto": "",
+   "color": "#B3362B",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "estandarte-spqr",
+   "fondo": "color",
+   "tamano": 0.9,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 180
+  },
+  {
+   "id": "a8ba3246",
+   "desde": 9.1,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Roma",
+   "tipo": "pin",
+   "nombre": "Caballería antigua (turma, 30 jinetes)",
+   "en": [
+    16.104,
+    41.306
+   ],
+   "texto": "",
+   "color": "#B3362B",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "caballeria-antigua",
+   "fondo": "color",
+   "tamano": 1.2,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 180
+  },
+  {
+   "id": "f29222c2",
+   "desde": 9.3,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Cartago",
+   "tipo": "pin",
+   "nombre": "Falange hoplita (Grecia antigua)",
+   "en": [
+    16.111,
+    41.292
+   ],
+   "texto": "",
+   "color": "#2E5E9E",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "falange-hoplita",
+   "fondo": "color",
+   "tamano": 1.4,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 0
+  },
+  {
+   "id": "0ae5e43e",
+   "desde": 9.3,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Cartago",
+   "tipo": "pin",
+   "nombre": "Falange hoplita (Grecia antigua)",
+   "en": [
+    16.149,
+    41.292
+   ],
+   "texto": "",
+   "color": "#2E5E9E",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "falange-hoplita",
+   "fondo": "color",
+   "tamano": 1.4,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 0
+  },
+  {
+   "id": "a0953da9",
+   "desde": 9.3,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Cartago",
+   "tipo": "pin",
+   "nombre": "Caballería antigua (turma, 30 jinetes)",
+   "en": [
+    16.158,
+    41.294
+   ],
+   "texto": "",
+   "color": "#2E5E9E",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "caballeria-antigua",
+   "fondo": "color",
+   "tamano": 1.2,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 0
+  },
+  {
+   "id": "9676e7a2",
+   "desde": 9.3,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Cartago",
+   "tipo": "pin",
+   "nombre": "Caballería antigua (turma, 30 jinetes)",
+   "en": [
+    16.1,
+    41.292
+   ],
+   "texto": "",
+   "color": "#2E5E9E",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "caballeria-antigua",
+   "fondo": "color",
+   "tamano": 1.2,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 0
+  },
+  {
+   "id": "c32df505",
+   "desde": 9.4,
+   "hasta": 13.8,
+   "oculto": false,
+   "cruza": true,
+   "tipo": "cifra",
+   "nombre": "romanos contra ≈ 50 000 (Polibio)",
+   "valor": 86000,
+   "prefijo": "≈ ",
+   "sufijo": "",
+   "etiqueta": "romanos contra ≈ 50 000 (Polibio)",
+   "decimales": 0,
+   "posicion": "derecha",
+   "crece": 1.5,
+   "color": "#DD2736",
+   "fundido": 0.4
+  },
+  {
+   "id": "8205ec5a",
+   "desde": 14.1,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Cartago",
+   "tipo": "ruta",
+   "nombre": "Envolvimiento por la derecha",
+   "puntos": [
+    [
+     16.158,
+     41.296
+    ],
+    [
+     16.164,
+     41.312
+    ],
+    [
+     16.145,
+     41.324
+    ]
+   ],
+   "color": "#2E5E9E",
+   "grosor": 4,
+   "discontinua": true,
+   "flecha": true,
+   "forma": "recta",
+   "trazo": 3,
+   "fundido": 0.2,
+   "estilo": "antigua",
+   "anchoKm": 0.12
+  },
+  {
+   "id": "4725526a",
+   "desde": 14.3,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Cartago",
+   "tipo": "ruta",
+   "nombre": "Envolvimiento por la izquierda",
+   "puntos": [
+    [
+     16.1,
+     41.294
+    ],
+    [
+     16.094,
+     41.31
+    ],
+    [
+     16.114,
+     41.324
+    ]
+   ],
+   "color": "#2E5E9E",
+   "grosor": 4,
+   "discontinua": true,
+   "flecha": true,
+   "forma": "recta",
+   "trazo": 3,
+   "fundido": 0.2,
+   "estilo": "antigua",
+   "anchoKm": 0.12
+  },
+  {
+   "id": "e3d479e1",
+   "desde": 14.4,
+   "hasta": 18.8,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    16.13,
+    41.326
+   ],
+   "texto": "Envolvimiento",
+   "tamano": 26,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "8b587369",
+   "desde": 19.2,
+   "hasta": 23.6,
+   "oculto": false,
+   "cruza": true,
+   "tipo": "cifra",
+   "nombre": "muertos romanos · Livio: 48 000",
+   "valor": 70000,
+   "prefijo": "≈ ",
+   "sufijo": "",
+   "etiqueta": "muertos romanos · Livio: 48 000",
+   "decimales": 0,
+   "posicion": "derecha",
+   "crece": 1.5,
+   "color": "#DD2736",
+   "fundido": 0.4
+  },
+  {
+   "id": "b79956c2",
+   "desde": 19.6,
+   "hasta": 23.6,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    16.13,
+    41.28
+   ],
+   "texto": "≈ 5 700 de Aníbal",
+   "tamano": 26,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "dc30b9e7",
+   "desde": 24.05,
+   "hasta": 28,
+   "oculto": false,
+   "bando": "Roma",
+   "tipo": "zona",
+   "nombre": "Campo de Cannas",
+   "en": [
+    16.13,
+    41.3
+   ],
+   "radioKm": 10,
+   "color": "#B3362B",
+   "discontinua": false,
+   "estilo": "objetivo",
+   "fundido": 0.5
+  },
+  {
+   "id": "7c9030e6",
+   "desde": 24.05,
+   "hasta": 27.95,
+   "oculto": false,
+   "tipo": "titulo",
+   "nombre": "Título",
+   "texto": "Un ejército, rodeado",
+   "subtitulo": "En un solo día",
+   "posicion": "arriba",
+   "fundido": 0.4,
+   "lectura": "cta"
+  }
+ ]
+}
