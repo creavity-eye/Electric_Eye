@@ -62,7 +62,8 @@ Orden = prioridad. `qa-catalogo` siempre la última.
 | `cifras-fuente` | Cifras verificadas en línea + datos con fuente automática (plataforma) | ✅ | | SUBIDO ee6de0ff (verificación en línea; módulo de datos pendiente) |
 | `texturas-pro-2` | Pulir el plano de detalle a nivel AI Telly + plantilla «Ficha técnica» | ✅ | | SUBIDO 00e146f5 (rayos X M61 con tambor y cinta, héroe con cargas) |
 | `menu-mas` | Menú «⋯ Más»: 8 botones arreglados + prueba con clic humano | ✅ | | SUBIDO 0402b036 (pendiente aparte: editor bloqueado ~15 s tras la Demo con CPU cargada) |
-| `puntos-ruta` | Extremos de ruta como cuadros blancos → puntos rojos animados (vídeo de Tunja) + revisor | 🔄 | | |
+| `puntos-ruta` | Extremos de ruta como cuadros blancos → puntos rojos animados (vídeo de Tunja) + revisor | ✅ | | SUBIDO a70135ae |
+| `arreglos-menores` | Nombres cortados 9:16, tarjeta sobre el país, rótulos de barcos, ficha enorme a zoom 10, barra a 1920, editor lento tras la Demo | 🔄 | | |
 | `texturas-pro-3` | Cerrar el plano de detalle (héroe, holograma, IR, Starship, plantilla Ficha técnica) + tarjeta de personaje sin tapar el país | ✅ | | SUBIDO ee358c4f (héroe 70 %, HUD IR; holograma, rayos X, Ficha técnica pendientes → plano-detalle-4) |
 | `modo-videojuego` | Aspecto de videojuego en el motor (luz, sombras, texturas, multitudes, animación, cámara) | ⏳ | | tras ejercitos-antiguos |
 | `batallas` | Plantilla «Batalla histórica» sobre épocas + personajes + ejércitos | ⏳ | | tras las tres anteriores |
