@@ -4,7 +4,9 @@
 // En pantallas de 1280–1366 px, después de los botones también se pliegan los selectores de época, FPS, zona segura y formato.
 // Época y FPS (se tocan una vez por proyecto) se pliegan antes que Nuevo/Abrir/Guardar/PNG, que se usan a diario: a 1920 px
 // salían todos los botones al menú para dejar sitio a dos selectores (20-10).
-const ORDEN = ['b-demo', 'b-trabajos', 'b-tema', 'l-epoca', 'l-fps', 'b-borrador', 'b-png', 'b-abrir', 'b-guardar', 'b-nuevo', 'l-zona', 'l-formato'];
+// Zona segura y Formato (también una vez por proyecto; «▭ Horizontal / ▯ Reel» sigue en la barra) se pliegan antes que
+// los botones: a 1920 px ocupaban ~440 px y mandaban Abrir, Trabajos, Demo, Capturar PNG y Borrador rápido al menú (21-10).
+const ORDEN = ['l-epoca', 'l-fps', 'l-zona', 'l-formato', 'b-demo', 'b-trabajos', 'b-tema', 'b-borrador', 'b-png', 'b-abrir', 'b-guardar', 'b-nuevo'];
 
 export function iniciarBarraMas(): void {
   const barra = document.querySelector<HTMLElement>('.barra');
