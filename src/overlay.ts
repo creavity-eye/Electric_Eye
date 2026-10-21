@@ -349,10 +349,10 @@ const rotulosBajo = (w: number, caja: [number, number, number, number], panel: s
     frac: [caja[0] / w, caja[1] / altoLienzo, caja[2] / w, caja[3] / altoLienzo]});
   ultimasCajas.cajas.forEach((b, i) => {
     const [x0, y0, x1, y1] = b.map((v) => v * k);
-    // Más de un tercio del rótulo bajo el panel: ya no se lee.
+    // Un 10 % del rótulo bajo el panel ya se lee mordido («BRA…» bajo la tarjeta de Lula): al informe del revisor.
     const ix = Math.max(0, Math.min(x1, caja[2]) - Math.max(x0, caja[0]));
     const iy = Math.max(0, Math.min(y1, caja[3]) - Math.max(y0, caja[1]));
-    if (ix * iy > 0.33 * (x1 - x0) * (y1 - y0)) anotarBajoPanel(ultimasCajas.nombres[i], panel, t);
+    if (ix * iy > 0.1 * (x1 - x0) * (y1 - y0)) anotarBajoPanel(ultimasCajas.nombres[i], panel, t);
   });
 };
 

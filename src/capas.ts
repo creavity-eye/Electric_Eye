@@ -1103,6 +1103,9 @@ const rotulosAlBorde = (map: MapLibre, p: Proyecto, t: number) => {
       // Con el ancla fuera también cuenta: LIBIA, con el ancla justo encima del cuadro, asomaba cortada por arriba.
       borde = 0;
     }
+    // Lo decidido para todo el plano se mira en tres momentos; entre ellos la cámara puede llevar el nombre al borde
+    // («ANCIA», «ME» cortados en 9:16, muestra de épocas 20-10). Un nombre que no cabe entero en este fotograma no se pinta.
+    if (fijos && dentro && borde && rotuloFuera(en, q, iso, esHistoria(fuente, iso), z, esc, proyectar, W, H, 0)) borde = 0;
     // Bajo un texto o un pin de la pieza («BAB EL-MANDEB» sobre ETIOPÍA): el nombre se apaga mientras dure el texto.
     if (dentro && borde) {
       const c = cajaRotuloPais(en, q, iso, esHistoria(fuente, iso), z, esc, proyectar);
@@ -1117,7 +1120,9 @@ const rotulosAlBorde = (map: MapLibre, p: Proyecto, t: number) => {
       // Medio tapado por la leyenda o el título («ETI» asomando bajo la leyenda) tampoco se pinta; tampoco los de la
       // historia (GEORGIA y UZBEKISTÁN asomaban bajo el título final de la URSS).
       if (borde) {
-        for (const {caja, t: tp} of panelesOverlay.values()) if (Math.abs(tp - t) < 0.5 && solape(caja, 0) > 0.2 * area) borde = 0;
+        // Cualquier mordisco cuenta (con 6 px de aire, como los textos): la tarjeta de un personaje que tapaba un 15 % de
+        // BRASIL dejaba «BRA…» asomando (Perfil de líder, 20-10); el 20 % de antes lo dejaba pasar.
+        for (const {caja, t: tp} of panelesOverlay.values()) if (Math.abs(tp - t) < 0.5 && solape(caja, 6) > 0.03 * area) borde = 0;
       }
     }
     const k = `${fuente}|${iso}`;
