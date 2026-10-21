@@ -318,7 +318,7 @@ const cielo = (sol: THREE.Vector3, tono: 'nubes' | 'atardecer' | 'despejado') =>
       vec3 c = mix(uHorizonte, uCenit, min(1.0, pow(h, 0.4) * 1.2));
       c = mix(c, uHorizonte*1.05, smoothstep(0.0, -0.08, d.y));
       float s = max(dot(d, normalize(uSol)), 0.0);
-      c += uColSol * (pow(s, 1800.0) * 14.0 + pow(s, 140.0) * 0.9 + pow(s, 16.0) * 0.25 + pow(s, 4.0) * 0.05);
+      c += uColSol * (pow(s, 2600.0) * 12.0 + pow(s, 200.0) * 0.6 + pow(s, 24.0) * 0.12 + pow(s, 4.0) * 0.03);
       gl_FragColor = vec4(c, 1.0);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
@@ -429,7 +429,7 @@ const holograma = (color: string, region: Region | null, intensidad: number, fan
       if (k < 0.01) discard;
       float fres = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), ${fantasma ? '2.2' : '1.6'});
       float barrido = 0.5 + 0.5 * sin(vUvw.x * 220.0 - uT * 6.0);
-      float a = ${fantasma ? '0.01 + fres * 0.3' : '0.32 + fres * 0.9 + barrido * 0.12'};
+      float a = ${fantasma ? '0.01 + fres * 0.3' : '0.5 + fres * 1.25 + barrido * 0.16'};
       gl_FragColor = vec4(uColor * a * uI * k, 1.0);
     }`,
 });
@@ -655,7 +655,8 @@ const interior = (clave: string, nombre: string, m: Marco) => {
   const deposito = metal('#C89B3C', 0.5, 0.4, '#3A2A08', 0.3);
   const cable = metal('#4A4236', 0.6, 0.5);
   const azul = metal('#3C4148', 0.6, 0.5);
-  const carcasa = metal('#4A4F55', 0.5, 0.85);
+  // Carcasas y conductos en metal pavonado mate: con metal brillante reflejaban el entorno y salían blanquecinos.
+  const carcasa = metal('#2C3136', 0.72, 0.55);
   carcasa.side = THREE.DoubleSide;
   caliente.side = THREE.DoubleSide;
   const r = m.radio;
@@ -669,7 +670,7 @@ const interior = (clave: string, nombre: string, m: Marco) => {
       tuboEje(m, g, caliente, rm * 0.92, rm * 0.86, 0.02, 0.12, x, -0.1, 24, true, true); // postquemador
       tuboEje(m, g, oscuro, rm * 0.2, rm * 0.2, 0.12, 0.42, x, -0.1, 12); // eje
       for (let i = 0; i < 9; i++) discoAlabes(m, g, i < 4 ? acero : cobre, rm * 0.95, 0.24 + i * 0.022, x, -0.1, 18 + i);
-      tuboEje(m, g, carcasa, rm * 0.75, rm * 0.95, 0.42, 0.6, x * 1.25, -0.12, 20, true); // conducto de admisión
+      tuboEje(m, g, metal('#3A3530', 0.75, 0.45), rm * 0.75, rm * 0.95, 0.42, 0.6, x * 1.25, -0.12, 20, true); // conducto de admisión
       for (let k = 0; k < 3; k++) tuboEje(m, g, cable, r * 0.008, r * 0.008, 0.16, 0.7, x * 0.6 + (k - 1) * 0.08, 0.35, 6);
     }
     // Depósito de combustible del fuselaje (sin color de señal: metal mate, como en f_0001).
@@ -793,36 +794,54 @@ const texturaBrillo = (() => {
 })();
 
 /** Rótulo 3D: letras blancas espaciadas con resplandor del color del holograma (un sprite que mira siempre a cámara). */
-const crearRotulo = (texto: string, color: string) => {
+const crearRotulo = (texto: string, color: string, sub = '') => {
   const c = document.createElement('canvas');
   const x = c.getContext('2d')!;
   const tam = 96;
   x.font = `800 ${tam}px "Inter", "Helvetica Neue", Arial, sans-serif`;
   const espacio = tam * 0.12;
   const ancho = [...texto].reduce((s, ch) => s + x.measureText(ch).width + espacio, 0);
-  c.width = Math.ceil(ancho + tam * 0.8);
-  c.height = Math.ceil(tam * 1.6);
+  // Segunda línea (subtítulo, más pequeña y en el color del holograma) bajo el subrayado, como «TWIN ENGINES» de f_0181.
+  const tamSub = tam * 0.6;
+  x.font = `600 ${tamSub}px "Inter", "Helvetica Neue", Arial, sans-serif`;
+  const anchoSub = sub ? x.measureText(sub).width + sub.length * tamSub * 0.14 : 0;
+  c.width = Math.ceil(Math.max(ancho, anchoSub) + tam * 0.8);
+  c.height = Math.ceil(tam * (sub ? 2.4 : 1.6));
   x.font = `800 ${tam}px "Inter", "Helvetica Neue", Arial, sans-serif`;
   x.textBaseline = 'middle';
+  const yTexto = tam * 0.8;
   let px = tam * 0.4;
   x.shadowColor = color;
   x.shadowBlur = tam * 0.35;
   x.fillStyle = '#FFFFFF';
   for (const ch of texto) {
-    x.fillText(ch, px, c.height / 2);
+    x.fillText(ch, px, yTexto);
     px += x.measureText(ch).width + espacio;
+  }
+  if (sub) {
+    x.font = `600 ${tamSub}px "Inter", "Helvetica Neue", Arial, sans-serif`;
+    x.fillStyle = color;
+    x.shadowColor = color;
+    x.shadowBlur = tam * 0.15;
+    let sx = tam * 0.4;
+    for (const ch of sub) {
+      x.fillText(ch, sx, tam * 1.9);
+      sx += x.measureText(ch).width + tamSub * 0.14;
+    }
   }
   x.shadowBlur = 0;
   x.strokeStyle = color;
   x.lineWidth = tam * 0.05;
   x.beginPath();
-  x.moveTo(tam * 0.4, c.height - tam * 0.18);
-  x.lineTo(c.width - tam * 0.4, c.height - tam * 0.18);
+  x.moveTo(tam * 0.4, tam * 1.42);
+  x.lineTo(c.width - tam * 0.4, tam * 1.42);
   x.stroke();
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   const s = new THREE.Sprite(new THREE.SpriteMaterial({map: tex, transparent: true, depthTest: false, toneMapped: false}));
   s.userData.aspecto = c.width / c.height;
+  // Altura del subrayado sobre el alto del lienzo (la línea guía llega a su extremo).
+  s.userData.subrayado = (tam * 1.42) / c.height;
   s.renderOrder = 10;
   return s;
 };
@@ -1026,7 +1045,7 @@ const construir = (e: ElemDetalle): Escena | null => {
     raiz.add(contenedor);
     if (e.modo === 'rayosx') {
       pieza.visible = false;
-      fantasma = new THREE.Mesh(g, holograma('#CFDCE4', null, familia === 'tierra' || familia === 'mar' ? 0.55 : 0.85, true));
+      fantasma = new THREE.Mesh(g, holograma('#A9BECC', null, familia === 'tierra' || familia === 'mar' ? 0.5 : 0.7, true));
       contenedor.add(fantasma);
       const ed = new THREE.EdgesGeometry(g, 28);
       const lineas = new THREE.LineSegments(ed, new THREE.LineBasicMaterial({color: '#D6E2EA', transparent: true, opacity: 0.09,
@@ -1081,7 +1100,8 @@ const construir = (e: ElemDetalle): Escena | null => {
         parteInterna = true;
         void caja;
       } else {
-        holo = new THREE.Mesh(g, holograma(COLOR_HOLO, region, 1.25, false));
+        // En rayos X el resalte es más tenue: deja ver el interior (depósitos y cúpulas de Starship) a través.
+        holo = new THREE.Mesh(g, holograma(COLOR_HOLO, region, e.modo === 'rayosx' ? 0.22 : 1.25, false));
         contenedor.add(holo);
         // Contorno: aristas de la región (las dos puntas dentro de la caja).
         const ed = new THREE.EdgesGeometry(g, 20);
@@ -1112,7 +1132,9 @@ const construir = (e: ElemDetalle): Escena | null => {
       else centro.divideScalar(n);
       // El rótulo flota por encima y a un lado de la parte; la línea guía lo une a ella.
       const texto = (e.rotulo || region.nombre).toUpperCase();
-      rotulo = crearRotulo(texto, COLOR_HOLO);
+      // Con rótulo propio («2 × F100»), el nombre de la parte va debajo como segunda línea («MOTORES»).
+      const sub = e.rotulo && sinAcentos(e.rotulo) !== sinAcentos(region.nombre) ? region.nombre.toUpperCase() : '';
+      rotulo = crearRotulo(texto, COLOR_HOLO, sub);
       escena.add(rotulo);
       escena.updateMatrixWorld(true);
       anclaRotulo = centro.clone().applyMatrix4(contenedor.matrixWorld);
@@ -1131,6 +1153,10 @@ const construir = (e: ElemDetalle): Escena | null => {
       cx.beginPath();
       cx.arc(32, 32, 22, 0, Math.PI * 2);
       cx.stroke();
+      cx.fillStyle = '#FFFFFF';
+      cx.beginPath();
+      cx.arc(32, 32, 5, 0, Math.PI * 2);
+      cx.fill();
       aro = new THREE.Sprite(new THREE.SpriteMaterial({map: new THREE.CanvasTexture(cv), transparent: true, depthTest: false, toneMapped: false}));
       aro.position.copy(anclaRotulo);
       aro.renderOrder = 10;
@@ -1296,16 +1322,17 @@ const destelloSol = (ctx: CanvasRenderingContext2D, s: Escena, w: number, h: num
   const u = Math.min(w, h);
   ctx.save();
   ctx.globalCompositeOperation = 'lighter';
-  const g = ctx.createRadialGradient(x, y, 0, x, y, u * 0.55);
-  g.addColorStop(0, `rgba(255,236,200,${0.55 * k})`);
-  g.addColorStop(0.08, `rgba(255,214,160,${0.28 * k})`);
-  g.addColorStop(0.35, `rgba(255,190,130,${0.08 * k})`);
+  // Halo contenido: no lava el cielo (antes 0,55 de radio y 0,55 de núcleo).
+  const g = ctx.createRadialGradient(x, y, 0, x, y, u * 0.32);
+  g.addColorStop(0, `rgba(255,236,200,${0.4 * k})`);
+  g.addColorStop(0.1, `rgba(255,214,160,${0.16 * k})`);
+  g.addColorStop(0.4, `rgba(255,190,130,${0.04 * k})`);
   g.addColorStop(1, 'rgba(255,170,110,0)');
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, w, h);
   const r = ctx.createLinearGradient(x - u, y, x + u, y);
   r.addColorStop(0, 'rgba(255,220,180,0)');
-  r.addColorStop(0.5, `rgba(255,236,210,${0.35 * k})`);
+  r.addColorStop(0.5, `rgba(255,236,210,${0.2 * k})`);
   r.addColorStop(1, 'rgba(255,220,180,0)');
   ctx.fillStyle = r;
   ctx.fillRect(x - u, y - u * 0.006, 2 * u, u * 0.012);
@@ -1420,7 +1447,7 @@ export const pintarDetalle = (ctx: CanvasRenderingContext2D, w: number, h: numbe
   for (const m of [s.holo, s.fantasma]) if (m) (m.material as THREE.ShaderMaterial).uniforms.uT.value = tiempo;
   // Holograma: se enciende tras la bajada, con un parpadeo de arranque.
   const enc = suave((bajada - 0.6) / 0.3) * (e.modo === 'holograma' ? suave((tiempo - e.entrada) / 0.5) * 0.85 + 0.15 : 1);
-  if (s.holo) (s.holo.material as THREE.ShaderMaterial).uniforms.uI.value = (e.modo === 'ir' ? 1.5 : 1.25) * enc * (0.9 + 0.1 * Math.sin(tiempo * 17));
+  if (s.holo) (s.holo.material as THREE.ShaderMaterial).uniforms.uI.value = (e.modo === 'ir' ? 1.5 : e.modo === 'rayosx' ? 0.22 : 1.25) * enc * (0.9 + 0.1 * Math.sin(tiempo * 17));
   if (s.bordes) (s.bordes.material as THREE.LineBasicMaterial).opacity = (s.parteInterna ? 0.45 : 0.95) * enc;
   for (const b of s.brillos) b.scale.setScalar((b.userData.base as number) * (0.9 + 0.12 * Math.sin(tiempo * 23 + b.position.x)));
   if (s.interior) s.interior.traverse((o) => {
@@ -1442,10 +1469,18 @@ export const pintarDetalle = (ctx: CanvasRenderingContext2D, w: number, h: numbe
     const alto = altoMundo * 0.065;
     s.rotulo.scale.set(alto * (s.rotulo.userData.aspecto as number), alto, 1);
     (s.rotulo.material as THREE.SpriteMaterial).opacity = enc;
-    s.guia.geometry.setFromPoints([ancla, pos.clone().add(new THREE.Vector3(0, -alto * 0.42, 0))]);
+    // Línea guía con codo (f_0181): diagonal desde el aro hasta el extremo del subrayado más cercano a la parte, que
+    // sigue en horizontal bajo el rótulo.
+    const ancho = alto * (s.rotulo.userData.aspecto as number);
+    const bajo = alto * (0.5 - ((s.rotulo.userData.subrayado as number) ?? 0.9));
+    const derecha = new THREE.Vector3(1, 0, 0).applyQuaternion(s.camara.quaternion);
+    const arriba = new THREE.Vector3(0, 1, 0).applyQuaternion(s.camara.quaternion);
+    const lado = ndc.x > nx ? 1 : -1;
+    const codo = pos.clone().addScaledVector(arriba, bajo).addScaledVector(derecha, lado * (ancho / 2 - alto * 0.18));
+    s.guia.geometry.setFromPoints([ancla, codo]);
     (s.guia.material as THREE.LineBasicMaterial).opacity = enc;
     if (s.aro) {
-      s.aro.scale.setScalar(alto * 0.7);
+      s.aro.scale.setScalar(alto * 0.9);
       (s.aro.material as THREE.SpriteMaterial).opacity = enc;
     }
   }
