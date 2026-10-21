@@ -65,9 +65,9 @@ Orden = prioridad. `qa-catalogo` siempre la última.
 | `puntos-ruta` | Extremos de ruta como cuadros blancos → puntos rojos animados (vídeo de Tunja) + revisor | ✅ | | SUBIDO a70135ae |
 | `arreglos-menores` | Nombres cortados 9:16, tarjeta sobre el país, rótulos de barcos, ficha enorme a zoom 10, barra a 1920, editor lento tras la Demo | ✅ | | SUBIDO 81d97774 (5 de 6; editor lento tras la Demo → plano-detalle-4 punto 5) |
 | `texturas-pro-3` | Cerrar el plano de detalle (héroe, holograma, IR, Starship, plantilla Ficha técnica) + tarjeta de personaje sin tapar el país | ✅ | | SUBIDO ee358c4f (héroe 70 %, HUD IR; holograma, rayos X, Ficha técnica pendientes → plano-detalle-4) |
-| `plano-detalle-4` | Holograma, rayos X, Starship, plantilla «Ficha técnica» | 🔄 | | |
+| `plano-detalle-4` | Holograma, rayos X, Starship, plantilla «Ficha técnica» | ✅ | | SUBIDO 0e8685dc (Ficha técnica nota 10) |
 | `modo-videojuego` | Aspecto de videojuego en el motor (luz, sombras, texturas, multitudes, animación, cámara) | ⏳ | | tras ejercitos-antiguos |
-| `batallas` | Plantilla «Batalla histórica» sobre épocas + personajes + ejércitos | ⏳ | | tras las tres anteriores |
+| `batallas` | Plantilla «Batalla histórica»: parte 1 Cannas, parte 2 Gaugamela, Hastings, Waterloo | 🔄 | | parte 1 en marcha |
 
 Plan de la jornada (por tandas, según los límites de uso): docs/noche/plan-jornada.md
 
