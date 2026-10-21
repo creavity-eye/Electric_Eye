@@ -297,7 +297,7 @@ body { grid-template-columns: clamp(232px, 16vw, 290px) minmax(0, 1fr) clamp(268
 .menu-mas[hidden] { display: none; }
 .menu-mas button { text-align: left; white-space: nowrap; }
 .aviso { bottom: calc(clamp(150px, 24vh, 230px) + 20px); }
-.barra #zona-segura { max-width: 190px; }
+.barra #zona-segura { max-width: 150px; text-overflow: ellipsis; }
 .chat-cab { gap: 8px; min-width: 0; }
 .chat-cab strong { flex: none; }
 .chat-acciones { min-width: 0; }
@@ -307,6 +307,10 @@ body { grid-template-columns: clamp(232px, 16vw, 290px) minmax(0, 1fr) clamp(268
    rótulos «Formato / Zona segura / FPS» (cada select lleva su title); así a 1920 se pliegan menos botones. */
 @media (max-width: 2200px) {
   .barra .version { display: none; }
+  /* Compacta como a 1440 (huecos y rellenos): a 1920 eso deja sitio a Nuevo/Abrir/Guardar fuera de «⋯ Más» (20-10). */
+  .barra { gap: 8px; padding: 0 8px; }
+  .barra .grupo button { padding-left: 9px; padding-right: 9px; }
+  .barra .marca { gap: 6px; }
   /* La etiqueta se queda (pequeña): sin ella «Estándar (Electric Eye)» no decía que era la zona segura. */
   .barra .mini { font-size: 11px; gap: 4px; color: var(--tenue); }
   .barra .mini select { font-size: 12px; }

@@ -2,7 +2,9 @@
 // orden, a un menú «⋯ Más» al final de la barra. Se mueven los mismos nodos (conservan sus eventos) y vuelven a su sitio
 // cuando hay hueco. «Chat» y «Exportar vídeo» nunca se pliegan.
 // En pantallas de 1280–1366 px, después de los botones también se pliegan los selectores de época, FPS, zona segura y formato.
-const ORDEN = ['b-demo', 'b-trabajos', 'b-tema', 'b-borrador', 'b-png', 'b-abrir', 'b-guardar', 'b-nuevo', 'l-epoca', 'l-fps', 'l-zona', 'l-formato'];
+// Época y FPS (se tocan una vez por proyecto) se pliegan antes que Nuevo/Abrir/Guardar/PNG, que se usan a diario: a 1920 px
+// salían todos los botones al menú para dejar sitio a dos selectores (20-10).
+const ORDEN = ['b-demo', 'b-trabajos', 'b-tema', 'l-epoca', 'l-fps', 'b-borrador', 'b-png', 'b-abrir', 'b-guardar', 'b-nuevo', 'l-zona', 'l-formato'];
 
 export function iniciarBarraMas(): void {
   const barra = document.querySelector<HTMLElement>('.barra');
@@ -89,6 +91,14 @@ export function iniciarBarraMas(): void {
       if (cabe()) break;
       menu.append(el);
     }
+    // Segunda pasada: el plegado va en orden y uno grande (Época, FPS) puede dejar hueco de sobra; lo que quepa de lo ya
+    // plegado vuelve a la barra (a 1920 px casi todo acababa en «⋯ Más» con sitio libre, 20-10).
+    for (const [el, marca] of sitios) {
+      if (el.parentElement !== menu) continue;
+      marca.after(el);
+      if (!cabe()) menu.append(el);
+    }
+    if (![...sitios.keys()].some((el) => el.parentElement === menu)) { boton.hidden = true; menu.hidden = true; }
     // Orden del menú: el de la barra (Nuevo, Abrir, Guardar…), no el de plegado.
     const enMenu = [...sitios.keys()].filter((el) => el.parentElement === menu);
     const ordenBarra = ['b-nuevo', 'b-abrir', 'b-guardar', 'b-trabajos', 'b-demo', 'b-png', 'b-borrador', 'b-tema', 'l-formato', 'l-zona', 'l-fps'];
