@@ -1,0 +1,5 @@
+# miercoles · 3 tareas pequeñas (orden del usuario, 21-10) — SOLO esto
+1. Cifras sin verificar: comprobar EN LÍNEA (WebSearch y el agente web-fetch) las de elecciones UE (% del partido ganador en Francia, Alemania, Italia, España, Polonia, Hungría — results.elections.europa.eu), Taiwán (chips punteros, energía importada, días de gas, habitantes) y Ucrania (km de frente, km² y % ocupado, con su fecha). Corregir lo que esté mal y registrarlo en servidor/datos/cifras-verificadas.json (fuente, URL, fecha). Si una cifra no se puede confirmar, quitarla o marcarla «≈» con su fuente.
+2. Barra a 1920 px: que quepan en la barra Abrir, Trabajos, Demo, Capturar PNG y Borrador rápido (hoy 7 controles plegados). Sin romper 1280/1440 ni las pruebas de la barra y del menú.
+3. Editor bloqueado ~15 s tras cargar la Demo con CPU cargada: medir (Performance/trazas) dónde se va el tiempo y reducirlo sin cambiar el resultado.
+4. Holograma: pieza menos facetada (normales suaves en las piezas del plano de detalle) y disco del sol del héroe más discreto. Hoja docs/img/plano-detalle-referencia.jpg regenerada.
