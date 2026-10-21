@@ -188,6 +188,61 @@ const enEje = (m: Marco, u: number, dx = 0, dz = 0) => {
     : new THREE.Vector3(dx * m.radio, caja.min.y + u * tam.y, m.eje + dz * m.radio);
 };
 
+// ── Normales suaves ────────────────────────────────────────────────────────────
+// Las piezas del mapa son de pocas caras con sombreado plano (se leen bien a 40 px); a pantalla completa, en el plano de
+// detalle, se veían facetadas (holograma y héroe, 21-10). Aquí cada vértice toma la media de las normales de las caras que
+// lo comparten si forman menos de ANGULO_ARISTA entre sí: el fuselaje queda liso y las aristas vivas (alas, derivas,
+// bordes de la torreta) siguen marcadas. Vale para toda pieza del catálogo; la geometría del mapa no se toca (se clona).
+const ANGULO_ARISTA = 42;
+const suaves = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>();
+const suavizarNormales = (g0: THREE.BufferGeometry): THREE.BufferGeometry => {
+  const hecha = suaves.get(g0);
+  if (hecha) return hecha;
+  const g = g0.index ? g0.toNonIndexed() : g0.clone();
+  const p = g.attributes.position;
+  if (!p || p.count < 3) return g0;
+  g.deleteAttribute('normal');
+  g.computeVertexNormals(); // sin índice: la normal de su cara en cada vértice
+  const nc = g.attributes.normal as THREE.BufferAttribute;
+  const caja = new THREE.Box3().setFromBufferAttribute(p as THREE.BufferAttribute);
+  const q = Math.max(1e-9, caja.getSize(new THREE.Vector3()).length() * 1e-5);
+  const grupos = new Map<string, number[]>();
+  for (let i = 0; i < p.count; i++) {
+    const k = `${Math.round(p.getX(i) / q)},${Math.round(p.getY(i) / q)},${Math.round(p.getZ(i) / q)}`;
+    const l = grupos.get(k);
+    if (l) l.push(i); else grupos.set(k, [i]);
+  }
+  const cosMin = Math.cos((ANGULO_ARISTA * Math.PI) / 180);
+  const sal = new Float32Array(p.count * 3);
+  const a = new THREE.Vector3(), b = new THREE.Vector3(), m = new THREE.Vector3();
+  for (const l of grupos.values()) for (const i of l) {
+    a.fromBufferAttribute(nc, i);
+    m.set(0, 0, 0);
+    for (const j of l) { b.fromBufferAttribute(nc, j); if (a.dot(b) >= cosMin) m.add(b); }
+    if (m.lengthSq() < 1e-12) m.copy(a);
+    m.normalize();
+    sal[i * 3] = m.x; sal[i * 3 + 1] = m.y; sal[i * 3 + 2] = m.z;
+  }
+  g.setAttribute('normal', new THREE.BufferAttribute(sal, 3));
+  suaves.set(g0, g);
+  return g;
+};
+const suavizarPieza = (raiz: THREE.Object3D) => {
+  const mats = new Map<THREE.Material, THREE.Material>();
+  const liso = (m: THREE.Material) => {
+    if (!(m as THREE.MeshStandardMaterial).flatShading) return m;
+    let c = mats.get(m);
+    if (!c) { c = m.clone(); (c as THREE.MeshStandardMaterial).flatShading = false; c.needsUpdate = true; mats.set(m, c); }
+    return c;
+  };
+  raiz.traverse((o) => {
+    const mesh = o as THREE.Mesh;
+    if (!mesh.isMesh || !mesh.geometry?.attributes.position || (mesh as THREE.InstancedMesh).isInstancedMesh) return;
+    mesh.geometry = suavizarNormales(mesh.geometry);
+    mesh.material = Array.isArray(mesh.material) ? mesh.material.map(liso) : liso(mesh.material);
+  });
+};
+
 // ── Geometría horneada (todas las mallas en el marco de la pieza, con sus coordenadas normalizadas) ──
 
 const hornear = (raiz: THREE.Object3D, m: Marco) => {
@@ -318,7 +373,8 @@ const cielo = (sol: THREE.Vector3, tono: 'nubes' | 'atardecer' | 'despejado') =>
       vec3 c = mix(uHorizonte, uCenit, min(1.0, pow(h, 0.4) * 1.2));
       c = mix(c, uHorizonte*1.05, smoothstep(0.0, -0.08, d.y));
       float s = max(dot(d, normalize(uSol)), 0.0);
-      c += uColSol * (pow(s, 2600.0) * 12.0 + pow(s, 200.0) * 0.6 + pow(s, 24.0) * 0.12 + pow(s, 4.0) * 0.03);
+      // Disco del sol discreto (21-10: a ×12 era una mancha blanca que se comía la mirada a la pieza); el halo ancho queda.
+      c += uColSol * (pow(s, 2600.0) * 1.4 + pow(s, 200.0) * 0.2 + pow(s, 24.0) * 0.1 + pow(s, 4.0) * 0.03);
       gl_FragColor = vec4(c, 1.0);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
@@ -904,6 +960,7 @@ const claveEscena = (e: ElemDetalle) => `${(globalThis as unknown as {eeSinAcaba
 const construir = (e: ElemDetalle): Escena | null => {
   const pieza = crearPiezaDetalle(e.pieza, e.pais, e.color);
   if (!pieza) return null;
+  suavizarPieza(pieza);
   const clave = piezaPorClave(e.pieza)?.clave ?? e.pieza;
   const nombre = piezaPorClave(e.pieza)?.nombre ?? e.pieza;
   const familia = familiaDe(clave);
@@ -1322,20 +1379,21 @@ const destelloSol = (ctx: CanvasRenderingContext2D, s: Escena, w: number, h: num
   const u = Math.min(w, h);
   ctx.save();
   ctx.globalCompositeOperation = 'lighter';
-  // Halo contenido: no lava el cielo (antes 0,55 de radio y 0,55 de núcleo).
-  const g = ctx.createRadialGradient(x, y, 0, x, y, u * 0.32);
-  g.addColorStop(0, `rgba(255,236,200,${0.4 * k})`);
-  g.addColorStop(0.1, `rgba(255,214,160,${0.16 * k})`);
+  // Halo contenido: no lava el cielo (antes 0,55 de radio y 0,55 de núcleo). Núcleo más discreto (21-10: el disco blanco
+  // con su raya se comía la mirada a la pieza; 0,4 → 0,18 de núcleo, raya 0,2 → 0,08 y más corta).
+  const g = ctx.createRadialGradient(x, y, 0, x, y, u * 0.26);
+  g.addColorStop(0, `rgba(255,236,200,${0.18 * k})`);
+  g.addColorStop(0.1, `rgba(255,214,160,${0.08 * k})`);
   g.addColorStop(0.4, `rgba(255,190,130,${0.04 * k})`);
   g.addColorStop(1, 'rgba(255,170,110,0)');
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, w, h);
-  const r = ctx.createLinearGradient(x - u, y, x + u, y);
+  const r = ctx.createLinearGradient(x - u * 0.6, y, x + u * 0.6, y);
   r.addColorStop(0, 'rgba(255,220,180,0)');
-  r.addColorStop(0.5, `rgba(255,236,210,${0.2 * k})`);
+  r.addColorStop(0.5, `rgba(255,236,210,${0.08 * k})`);
   r.addColorStop(1, 'rgba(255,220,180,0)');
   ctx.fillStyle = r;
-  ctx.fillRect(x - u, y - u * 0.006, 2 * u, u * 0.012);
+  ctx.fillRect(x - u * 0.6, y - u * 0.004, 1.2 * u, u * 0.008);
   // Fantasmas de la lente sobre la línea sol–centro.
   const cx = w / 2, cy = h / 2;
   for (const [f, rad, a] of [[0.55, 0.035, 0.16], [0.95, 0.06, 0.1], [1.35, 0.02, 0.2], [1.7, 0.09, 0.06]] as const) {
