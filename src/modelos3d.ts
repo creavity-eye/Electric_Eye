@@ -475,6 +475,10 @@ const SOMBRA_DESPLAZAMIENTO = 0.55;
  * planos generales de la referencia (12–15 px). Por debajo de zoom ~5,3 la escala de mundo bajaría de ahí.
  */
 const FICHA_MIN_PX = 12;
+/** Techo: de cerca (z 10) la escala de mundo daba 226 px, un hexágono 3D enorme tapando la ciudad (20-10). */
+const FICHA_MAX_PX = 72;
+/** Alto en pantalla (px a 540 de referencia) de una ficha de tam 1 al zoom dado: escala de mundo entre suelo y techo. */
+const fichaPx = (z: number) => Math.min(FICHA_MAX_PX, Math.max(FICHA_MIN_PX, 51 * Math.pow(1.86, z - 7.6)));
 
 /** A qué altura vuela cada modelo (en largos del modelo); los que van por tierra o mar, en 0. */
 const ALTURA: Record<string, number> = {ficha: 0, peana: 0, avion: 0.75, 'dron-ala': 0.6, shahed: 0.5, enjambre: 0.5, dron: 0.45, misil: 0.55, helicoptero: 0.4};
@@ -846,7 +850,7 @@ class Capa3d implements CustomLayerInterface {
     // la misma altura la igualdad de profundidad decidiría píxel a píxel (motas). El paso (1/2000 del alto de una ficha
     // de tam 1) es muy inferior a un píxel y muy superior a la precisión del búfer de profundidad.
     const piezas = visibles.filter((d) => d.modelo === 'ficha' || d.modelo === 'peana').length;
-    const pasoSombra = (51 * Math.pow(1.86, zRef - 7.6)) / (512 * Math.pow(2, zRef)) / 2000;
+    const pasoSombra = fichaPx(zRef) / (512 * Math.pow(2, zRef)) / 2000;
     let nSombra = 0;
     const hayBuques = visibles.some((d) => esNaval(d.modelo));
     // En planos generales (zoom de referencia < 5) las unidades encogen hasta el 55 % a z 3: con 70 px fijos, un mercante
@@ -865,9 +869,9 @@ class Capa3d implements CustomLayerInterface {
       // Unidades de tierra junto a buques: a la mitad (un tanque tan largo como un mercante de 300 m no se creía).
       const tierra = !pieza && hayBuques && alturaDe(d.modelo) === 0 && !esNaval(d.modelo) && piezaPorClave(d.modelo)?.familia !== 'monumento'
         ? 0.5 : 1;
-      // Con un suelo de FICHA_MIN_PX: a zoom 4 la escala de mundo las dejaba en 5 px (un punto, sin hexágono que leer).
+      // Con suelo y techo (fichaPx): a zoom 4 la escala de mundo las dejaba en 5 px (un punto, sin hexágono que leer).
       const largo = pieza
-        ? (Math.max(FICHA_MIN_PX, 51 * Math.pow(1.86, zRef - 7.6)) * d.tam) / (512 * Math.pow(2, zRef))
+        ? (fichaPx(zRef) * d.tam) / (512 * Math.pow(2, zRef))
         : (70 * d.tam * tierra * tamanoDe(d.modelo) * reduccionGeneral) / mundo;
       const c = MercatorCoordinate.fromLngLat({lng: d.en[0], lat: d.en[1]}, 0);
       const altura = alturaDe(d.modelo);
