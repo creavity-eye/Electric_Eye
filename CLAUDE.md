@@ -11,3 +11,4 @@
 - Nunca `pkill`/`killall`; el puerto 5174 es del servidor principal (`servidor/iniciar.mjs`).
 - Regla del usuario: «corrige todo / déjalo al 100 %» = corregir todo lo detectado en la misma tanda, verificar y subir;
   sin preguntas ni justificaciones.
+- Regla del usuario (23-10): los pendientes se presentan SIEMPRE en tabla «Tarea · % del uso semanal estimado para hacerla completa y con alta calidad · Valor (en viñetas)», ordenada de menor a mayor %; el usuario decide la prioridad.
