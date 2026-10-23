@@ -8,7 +8,7 @@
 //   antes ponía «89,2 M en 2023», una edición vieja del WDI).
 //   Reuters, 8-12-2024: cae Bashar al Asad. Departamento de Defensa de EE. UU., 22-6-2025: bombardeo de Fordo, Natanz e
 //     Isfahán. Reuters, 23-6-2025: Irán lanza misiles contra la base de Al Udeid (Catar).
-//   Ministerio del Interior de Taiwán, 2024: ≈ 23,4 millones de habitantes. BCG y SIA, «Strengthening the Global
+//   Ministerio del Interior de Taiwán (ris.gov.tw, m0s1-11509.xls): 23 213 251 habitantes a finales de sept. de 2026. BCG y SIA, «Strengthening the Global
 //     Semiconductor Supply Chain» (2021): el 92 % de la capacidad de chips de menos de 10 nm, en Taiwán. Mando del Teatro
 //     Oriental del EPL, 1–2 de abril de 2025: maniobras «Strait Thunder-2025A». Administración de Energía (MOEA): energía
 //     importada 95,4 % del suministro en 2025 (≈ 95 %; web oficial, «能源供給概況（民國114年）»). Administración de Energía,
@@ -77,7 +77,7 @@ export const GUIONES = {
     pasos: {
       gancho: {centro: [120.6, 24], zoom: 4.8, titulo: '¿Puede China cercar Taiwán?'},
       contexto: [
-        {centro: [121, 23.7], zoom: 5, cartela: {texto: '≈ 23 millones de habitantes', fuente: 'Ministerio del Interior, 2025'}},
+        {centro: [121, 23.7], zoom: 5, cartela: {texto: '≈ 23 millones de habitantes', fuente: 'Ministerio del Interior, 2026'}},
         {centro: [119.9, 24.6], zoom: 5.6, cartela: {texto: '≈ 133 km de estrecho', fuente: 'medido sobre el mapa'}, piezas: [7]},
         {centro: [118.6, 24.5], zoom: 6.4, rotulos: [{texto: 'Kinmen', en: [118.4, 24.1]}], piezas: [9]},
         {centro: [120, 26.1], zoom: 6.4, rotulos: [{texto: 'Matsu', en: [119.9, 25.8]}], piezas: [11]},

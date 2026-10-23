@@ -96,7 +96,8 @@ export const CASOS = [
         {tipo: 'modelo', modelo: 'radar Cúpula', pais: 'Israel', bando: 'Israel', en: [34.83, 31.7], rumbo: 60, desde: 9.1, hasta: 15},
         {tipo: 'texto', en: [35.3, 31.35], texto: 'Cúpula de Hierro', desde: 9.15, hasta: 11.5},
         {tipo: 'modelo', modelo: 'arrow-3', pais: 'Israel', bando: 'Israel', en: [34.95, 31.55], rumbo: 60, desde: 11.55, hasta: 15},
-        {tipo: 'titulo', texto: 'Alcance: 4–70 km (Rafael)', desde: 11.6, hasta: 15, lectura: 'cta'},
+        // Alcance ≈ 4–70 km: Britannica («Iron Dome») y la prensa desde 2009; Rafael no publica la ficha en línea (≈).
+        {tipo: 'titulo', texto: 'Alcance: ≈ 4–70 km', desde: 11.6, hasta: 15, lectura: 'cta'},
       ]});
     },
   },

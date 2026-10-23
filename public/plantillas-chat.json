@@ -375,7 +375,7 @@
       "crisis humanitaria en O",
       "adónde huyen los de O"
     ],
-    "ejemplo": "Pieza de 23,5 s en 16:9: el éxodo venezolano (R4V, 2024). Flechas proporcionales de Venezuela a Colombia (≈ 2,8 M), Perú (≈ 1,5 M), Ecuador (≈ 0,4 M), Brasil (≈ 0,6 M) y Chile (≈ 0,5 M), el paso de Cúcuta marcado y cierre con más de 7,7 millones. Título: EL ÉXODO VENEZOLANO. Revísalo y expórtalo.",
+    "ejemplo": "Pieza de 23,5 s en 16:9: el éxodo venezolano (R4V, 2026). Flechas proporcionales de Venezuela a Colombia (≈ 2,8 M), Perú (≈ 1,6 M), Ecuador (≈ 0,4 M), Brasil (≈ 0,8 M) y Chile (≈ 0,7 M), el paso de Cúcuta marcado y cierre con más de 8 millones. Título: EL ÉXODO VENEZOLANO. Revísalo y expórtalo.",
     "campos": {
       "O": "país o región de origen",
       "destinos": "países de acogida con su cifra de una fuente OFICIAL (ACNUR, R4V, OIM, OCHA), con «≈» y año",
@@ -400,7 +400,7 @@
       "Zona discontinua en el paso o campamento documentado, solo en su plano.",
       "Sin muertos, culpables ni causas que no estén en la fuente; recortar_vidas con la narración de cada tramo antes de revisar_proyecto."
     ],
-    "ejemplo_vertical": "Pieza de 23,5 s en vertical 9:16 (reel): el éxodo venezolano (R4V, 2024). Flechas proporcionales de Venezuela a Colombia (≈ 2,8 M), Perú (≈ 1,5 M), Ecuador (≈ 0,4 M), Brasil (≈ 0,6 M) y Chile (≈ 0,5 M), el paso de Cúcuta marcado y cierre con más de 7,7 millones. Título: EL ÉXODO VENEZOLANO. Revísalo y expórtalo."
+    "ejemplo_vertical": "Pieza de 23,5 s en vertical 9:16 (reel): el éxodo venezolano (R4V, 2026). Flechas proporcionales de Venezuela a Colombia (≈ 2,8 M), Perú (≈ 1,6 M), Ecuador (≈ 0,4 M), Brasil (≈ 0,8 M) y Chile (≈ 0,7 M), el paso de Cúcuta marcado y cierre con más de 8 millones. Título: EL ÉXODO VENEZOLANO. Revísalo y expórtalo."
   },
   {
     "id": "energia",

@@ -292,16 +292,18 @@ const ranking = async (vertical) => {
   return [t0 / 2, t0 + paso / 2, t0 + 3 * paso + paso / 2, t0 + 4 * paso + paso / 2, (cierre + fin) / 2];
 };
 
-// ── 4. Crisis humanitaria / desplazamiento: venezolanos fuera de Venezuela (R4V, plataforma de ACNUR y la OIM, 2024) ───────
-// Cifras de R4V redondeadas con «≈» (las de cada país vienen de sus gobiernos y se actualizan): Colombia ≈ 2,8 M,
-// Perú ≈ 1,5 M, Brasil ≈ 0,6 M, Chile ≈ 0,5 M, Ecuador ≈ 0,4 M; en total, más de 7,7 M.
+// ── 4. Crisis humanitaria / desplazamiento: venezolanos fuera de Venezuela (R4V, plataforma de ACNUR y la OIM) ───────
+// Tabla de r4v.info/en/refugeeandmigrants leída el 23-10-2026, redondeada con «≈» (cada cifra viene de su gobierno y tiene
+// su fecha): Colombia 2 844 498 (abr. 2026), Perú 1 632 322 (abr. 2026), Brasil 781 397 (mar. 2026), Chile 669 408 (INE,
+// Censo 2024), Ecuador 440 450 (jun. 2025). La tabla suma 8,7 M en el mundo (6 978 009 en América Latina y el Caribe,
+// agosto de 2026): «más de 8 millones».
 const CARACAS = [-66.9, 10.5];
 const DESTINOS = [
   {pais: 'Colombia', en: [-74.07, 4.71], m: 2.8, via: [[-72.5, 7.9]]},
-  {pais: 'Perú', en: [-77.04, -12.05], m: 1.5, via: [[-72.5, 7.9], [-76.5, 2.5], [-79.0, -3.5]]},
+  {pais: 'Perú', en: [-77.04, -12.05], m: 1.6, via: [[-72.5, 7.9], [-76.5, 2.5], [-79.0, -3.5]]},
   // Por la costa y la Gran Sabana (la flecha no tacha el nombre de Venezuela).
-  {pais: 'Brasil', en: [-60.67, 2.82], m: 0.6, via: [[-62.0, 10.6], [-60.6, 8.4], [-61.0, 5.5]]},
-  {pais: 'Chile', en: [-70.65, -33.45], m: 0.5, via: [[-72.5, 7.9], [-76.5, 2.5], [-77.5, -10], [-70.5, -18]]},
+  {pais: 'Brasil', en: [-60.67, 2.82], m: 0.8, via: [[-62.0, 10.6], [-60.6, 8.4], [-61.0, 5.5]]},
+  {pais: 'Chile', en: [-70.65, -33.45], m: 0.7, via: [[-72.5, 7.9], [-76.5, 2.5], [-77.5, -10], [-70.5, -18]]},
   {pais: 'Ecuador', en: [-78.47, -0.18], m: 0.4, via: [[-72.5, 7.9], [-76.0, 2.0]]},
 ];
 const coma = (m) => String(m).replace('.', ',');
@@ -365,14 +367,14 @@ const crisisHorizontal = async () => {
   els.push({tipo: 'zona', en: [-72.5, 7.9], radioKm: 45, color: 'adversario', discontinua: true, desde: t0, hasta: t0 + paso,
     nombre: 'Paso de Cúcuta'});
   els.push({tipo: 'leyenda', desde: t0});
-  els.push({tipo: 'titulo', texto: 'Más de 7,7 millones', subtitulo: 'fuera de Venezuela (R4V)', desde: cierre + 0.1, hasta: fin,
+  els.push({tipo: 'titulo', texto: 'Más de 8 millones', subtitulo: 'fuera de Venezuela (R4V)', desde: cierre + 0.1, hasta: fin,
     lectura: 'cta'});
   await llamar('anadir_elementos', {elementos: els});
   await llamar('recortar_vidas', {narracion: [
     {desde: 0, hasta: t0, texto: 'Venezuela, el origen del éxodo.'},
     ...tramos.map((x, i) => ({desde: t0 + i * paso, hasta: t0 + (i + 1) * paso,
       texto: `${i ? '' : 'Desde Venezuela, por el paso de Cúcuta. '}Hacia ${x.destinos.join(' y hacia ')}: personas desplazadas.`})),
-    {desde: cierre, hasta: fin, texto: 'Sobre todo hacia Colombia y hacia Perú: personas desplazadas, más de 7,7 millones.'},
+    {desde: cierre, hasta: fin, texto: 'Sobre todo hacia Colombia y hacia Perú: personas desplazadas, más de 8 millones.'},
   ]});
   return [t0 / 2, ...tramos.map((_, i) => t0 + i * paso + paso / 2), (cierre + fin) / 2];
 };

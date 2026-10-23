@@ -27,7 +27,7 @@
   "etalonaje": 0,
   "idioma": "es"
  },
- "fuente": "R4V (ACNUR y OIM), 2024; cifras redondeadas",
+ "fuente": "R4V (ACNUR y OIM), 2026; cifras redondeadas",
  "esquema": 2,
  "camara": [
   {
@@ -338,7 +338,7 @@
     ]
    ],
    "color": "#679759",
-   "grosor": 6,
+   "grosor": 7,
    "discontinua": false,
    "flecha": true,
    "forma": "recta",
@@ -357,7 +357,7 @@
     -60.67,
     2.82
    ],
-   "texto": "Brasil: ≈ 0,6 M",
+   "texto": "Brasil: ≈ 0,8 M",
    "tamano": 18,
    "color": "#3E362F",
    "mayusculas": true,
@@ -471,7 +471,7 @@
     -77.04,
     -12.05
    ],
-   "texto": "Perú: ≈ 1,5 M",
+   "texto": "Perú: ≈ 1,6 M",
    "tamano": 18,
    "color": "#3E362F",
    "mayusculas": true,
@@ -515,7 +515,7 @@
     ]
    ],
    "color": "#679759",
-   "grosor": 6,
+   "grosor": 7,
    "discontinua": false,
    "flecha": true,
    "forma": "recta",
@@ -534,7 +534,7 @@
     -70.65,
     -33.45
    ],
-   "texto": "Chile: ≈ 0,5 M",
+   "texto": "Chile: ≈ 0,7 M",
    "tamano": 18,
    "color": "#3E362F",
    "mayusculas": true,
@@ -577,7 +577,7 @@
    "oculto": false,
    "tipo": "titulo",
    "nombre": "Título",
-   "texto": "Más de 7,7 millones",
+   "texto": "Más de 8 millones",
    "subtitulo": "fuera de Venezuela (R4V)",
    "posicion": "arriba",
    "fundido": 0.4,
@@ -613,7 +613,7 @@
   {
    "desde": 23,
    "hasta": 28,
-   "texto": "Sobre todo hacia Colombia y hacia Perú: personas desplazadas, más de 7,7 millones."
+   "texto": "Sobre todo hacia Colombia y hacia Perú: personas desplazadas, más de 8 millones."
   }
  ]
 }
