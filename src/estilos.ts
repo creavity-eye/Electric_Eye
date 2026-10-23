@@ -847,6 +847,21 @@ export const tamanoPaisPx = (q: Record<string, unknown>, zoom: number, esc = 1, 
   return a + (b - a) * ((1.37 ** (z - 4) - 1) / (1.37 ** 4 - 1));
 };
 
+/**
+ * Tamaño en px del rótulo de país de los estilos que no son el atlas (de pie, mirando a cámara): el mismo tramo lineal
+ * que su 'text-size' en capasEtiquetas (12 − rango/2 a z1, 18 − rango/2 a z4, 26 − 2·rango a z7). Sin rango, la
+ * expresión de MapLibre falla y usa su valor por defecto (16 px). capas.ts mide con él si un texto de la pieza lo tapa.
+ */
+export const tamanoPaisPlanoPx = (q: Record<string, unknown>, zoom: number, esc = 1) => {
+  const r = Number(q.rank);
+  if (q.rank == null || !Number.isFinite(r)) return 16;
+  const pts: [number, number][] = [[1, 12 - r / 2], [4, 18 - r / 2], [7, 26 - 2 * r]];
+  const z = Math.min(7, Math.max(1, zoom));
+  const i = z <= 4 ? 0 : 1;
+  const [[z0, a], [z1, b]] = [pts[i], pts[i + 1]];
+  return esc * (a + ((b - a) * (z - z0)) / (z1 - z0));
+};
+
 export const tamanoPaisAtlas = (esc = 1, pleno = false): ExpressionSpecification => {
   // El menor de dos factores: por rango y por min_label (RUANDA tiene rango 3, pero entra tarde: es pequeña).
   const rango = ['min',
@@ -959,7 +974,10 @@ const capasEtiquetas = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rot: NonNull
             'text-offset': [0.6, 0], 'symbol-sort-key': ['get', 'rank'], 'text-padding': 4,
             'text-variable-anchor': ['left', 'right', 'top', 'bottom'],
             'icon-image': `mm-punto|${c.ciudad}|${c.haloCiudad}|5`, 'icon-size': ['case', esCapital, 4.2 / radioIcono, 3 / radioIcono]},
-          paint: {'text-color': c.ciudadTexto, 'text-halo-color': c.haloCiudad, 'text-halo-width': 1.4}} as unknown as LayerSpecification,
+          // Como en el atlas: bajo un rótulo de la pieza la ciudad se apaga, punto y nombre (feature-state 'tapada').
+          paint: {'text-color': c.ciudadTexto, 'text-halo-color': c.haloCiudad, 'text-halo-width': 1.4,
+            'text-opacity': ['-', 1, ['to-number', ['coalesce', ['feature-state', 'tapada'], 0]]],
+            'icon-opacity': ['-', 1, ['to-number', ['coalesce', ['feature-state', 'tapada'], 0]]]}} as unknown as LayerSpecification,
     ];
     // El atlas es sobrio: solo capitales y grandes ciudades, como en la referencia.
     if (atlas) ciudades.push(...capa('a', 2.5, 0, 1), ...capa('b', 5, 2, 3));
@@ -1031,7 +1049,9 @@ const capasEtiquetas = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rot: NonNull
         ? {'text-color': ['case', OSCURO_PAIS, '#F7EFE3', c.etiquetaPais], 'text-opacity': opacidadHistoriaAtlas(),
           'text-halo-color': haloHistoriaAtlas('rgba(245,236,220,0.6)'),
           'text-halo-width': 1.5, 'text-halo-blur': 0.5}
-        : {'text-color': c.etiquetaPais, 'text-halo-color': c.haloPais, 'text-halo-width': 1.4, 'text-halo-blur': 0.5}});
+        // Los demás estilos también llevan el estado 'borde': un texto de la pieza encima apaga el nombre (regla 16).
+        : {'text-color': c.etiquetaPais, 'text-halo-color': c.haloPais, 'text-halo-width': 1.4, 'text-halo-blur': 0.5,
+          'text-opacity': BORDE_PAIS}});
   }
   if (atlas) capas.push(...ciudades);
   return capas;

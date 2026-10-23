@@ -7,7 +7,7 @@
 import {spawnSync} from 'node:child_process';
 import {resolve} from 'node:path';
 // Puertos propios de cada ejecución: varios agentes pasan la puerta a la vez y los fijos chocaban.
-const PUERTO_BASE = 6000 + (process.pid % 1000) * 5; // 5 puertos por ejecución (reel, barra, leyenda, menú «Más», cuadros)
+const PUERTO_BASE = 6000 + (process.pid % 1000) * 6; // 6 puertos por ejecución (reel, barra, leyenda, menú «Más», cuadros, estilos)
 
 const raiz = resolve(process.argv[2] ?? '.');
 const pasos = [
@@ -39,6 +39,8 @@ const pasos = [
   // Iconos sin dibujar (regla 18): ruta medida Tunja–Puente de Boyacá (16:9 y 9:16) y dos plantillas con rutas, sin
   // ningún cuadro blanco macizo en el fotograma (servidor/cuadros-blancos.mjs).
   ['Extremos de ruta: punto, nunca cuadro blanco', 'node', ['scripts/prueba-cuadros-blancos.mjs', String(PUERTO_BASE + 4)]],
+  // Regla 16 en los 6 estilos: el nombre de época (ÁFRICA bajo «ROMA EN SU APOGEO») y la ciudad tapados por un texto se apagan.
+  ['Nombres tapados por textos: los 6 estilos', 'node', ['scripts/prueba-rotulos-estilos.mjs', String(PUERTO_BASE + 5)]],
   ['Leyenda viva: entrada fuera de cuadro no se pinta', 'node', ['scripts/comprobar-leyenda-viva.mjs', String(PUERTO_BASE + 2)]],
   // Cámara del reel (docs/REELS-ESPECIFICACION.md §7): planos con nombre, un movimiento por plano, velocidades máximas,
   // sujeto en y = 760 y los 18 reels de la galería sin avisos de cámara (servidor/planos-cine.mjs).

@@ -21,7 +21,7 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
 | 13 | Un rótulo de objeto («Petroleros», «Portaaviones») solo sale con su objeto a la vista; recortar_vidas le devuelve la vida en el plano del rótulo | Explicador de Ormuz: «Petroleros» sobre mar vacío (20-10) |
 | 14 | Nada mueve ni repinta un control de la barra mientras está en uso (desplegable abierto) ni mientras hay un botón pulsado (se reajusta al soltar); se prueba con clic real y CPU cargada (scripts/prueba-barra.mjs, scripts/prueba-menu-mas.mjs) | «Formato» y «Zona segura» no se dejaban usar: la barra se replegaba y los cerraba (20-10); todas las acciones del menú «⋯ Más» fallaban con una pulsación normal (20-10) |
 | 15 | Un mapa de época no impone estilo (atlas por defecto) y sale limpio: rotula los protagonistas y sus vecinos inmediatos, en español, sin culturas sin estado; «Todos los nombres» es opcional | Épocas 20-10: «Bell-shaped burials culture», «White Sheep Turks» y decenas de pueblos rotulados; grabado obligatorio antes de 1900 |
-| 16 | Un nombre automático tapado por un texto de la pieza se apaga entero (caja medida con sus líneas reales); el revisor lo avisa aparte | «CONGRESO DE VIENA» sobre «REINO DE LAS DOS SICILIAS» en tres líneas (20-10) |
+| 16 | Un nombre automático tapado por un texto de la pieza se apaga entero (caja medida con sus líneas reales), en TODOS los estilos y con la letra de cada uno; el revisor lo avisa aparte | «CONGRESO DE VIENA» sobre «REINO DE LAS DOS SICILIAS» en tres líneas (20-10); en el hipsométrico «ÁFRICA» bajo «ROMA EN SU APOGEO» y ciudades bajo títulos: solo valía en el atlas (23-10) |
 | 17 | El render espera a que estén los datos que pinta (fronteras del año), no a un reloj fijo | Bajo carga salían fronteras de otro año o ninguna (20-10) |
 | 18 | Ningún icono queda como cuadro blanco: un marcador sin texto es solo su punto (rojo, con pulso), sin cartela, chip ni placa vacíos; el revisor de fotogramas falla ante cualquier cuadro blanco macizo | Batalla de Boyacá (20-10): los extremos de la ruta medida Tunja–Puente de Boyacá salían como cuadros blancos |
 
@@ -50,6 +50,10 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
   `opciones.nombresEpoca: 'todos'`; epocasListas), `src/main.ts` y `servidor/mcp.mjs` (la época no cambia el estilo),
   `src/capas.ts` (cajaRotuloPais con líneas), `servidor/mcp.mjs` (rotulosEpocaTapados en revisar_proyecto, «rotulos»),
   `src/exportar.ts` (esperarListo espera a epocasListas) y `servidor/zona-epoca.mjs` (regla 12 con la forma de la zona).
+  Regla 16 fuera del atlas: `src/capas.ts` (rotulosAlBorde en todos los estilos, después de aplicarEpocas; cajaRotuloPlano
+  con tamanoPaisPlanoPx de `src/estilos.ts`; ciudadesTapadas con la caja y las líneas de cada estilo) y `src/estilos.ts`
+  (BORDE_PAIS y 'tapada' en las capas de país y ciudad de todos los estilos). Bloqueante: `scripts/prueba-rotulos-estilos.mjs`
+  (6 estilos, 16:9 y 9:16, en `scripts/noche/verificar.mjs`).
 - **Regla 18** — `src/estilos.ts` (CON_TEXTO: las capas de cartela de papel, halo, chip y placa solo pintan con texto) y
   `src/capas.ts` (texto del marcador recortado). `servidor/cuadros-blancos.mjs` detecta cuadros blancos macizos en un
   fotograma; lo usan `scripts/comprobar-reel.mjs` (fotogramas de la galería) y `scripts/prueba-cuadros-blancos.mjs`

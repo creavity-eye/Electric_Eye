@@ -7,7 +7,7 @@ import {cajaTinta, esSoldado, nombreIcono, silueta, soldadoPara} from './iconos'
 import {cargarFuentesLider, crearFichaLider, dibujarFichaEmblema, dibujarFichaLider, FICHA_LIDER, rotuloDe} from './lider';
 import {cortesDe, desfaseZoom, planoEn, planosDe, ponerVista, vistaEn} from './camara';
 import {pintarEncima, relevoDe, vidaEnPlanos, visibilidadConCortes} from './geo';
-import {ANCLAS_PAIS, CORTOS_ES, ESPACIADO_PAIS, filtroSinOcultos, tamanoPaisPx} from './estilos';
+import {ANCLAS_PAIS, CORTOS_ES, ESPACIADO_PAIS, filtroSinOcultos, tamanoPaisPlanoPx, tamanoPaisPx} from './estilos';
 import {fijarModelos, liberarCara, modeloPara, tamanoDe, type Modelo3d} from './modelos3d';
 import {fijarHitos} from './hitos3d';
 import {fijarArboles} from './arboles3d';
@@ -852,6 +852,36 @@ const cajaRotuloPais = (en: LonLat, q: Record<string, unknown>, iso: string, ple
     proyectar(new MercatorCoordinate(m.x + dx, m.y + dy).toLngLat()));
   return [Math.min(...pts.map((q) => q.x)), Math.min(...pts.map((q) => q.y)), Math.max(...pts.map((q) => q.x)), Math.max(...pts.map((q) => q.y))];
 };
+/** Escala y espaciado del rótulo de país de los estilos que no son el atlas, leídos de su capa (estilos.ts). */
+const medidaRotuloPlano = (map: MapLibre) => {
+  const ts = map.getLayer('paises-etiquetas') ? map.getLayoutProperty('paises-etiquetas', 'text-size') as unknown : null;
+  // ['interpolate', ['linear'], ['zoom'], 1, ['*', esc, …], …]
+  const e = Array.isArray(ts) && Array.isArray(ts[4]) && ts[4][0] === '*' ? Number(ts[4][1]) : 1;
+  const sp = map.getLayer('paises-etiquetas') ? Number(map.getLayoutProperty('paises-etiquetas', 'text-letter-spacing')) : NaN;
+  return {esc: Number.isFinite(e) && e > 0 ? e : 1, espaciado: Number.isFinite(sp) ? sp : 0.14};
+};
+/**
+ * Caja en pantalla (px) del rótulo de país de los estilos que no son el atlas: de pie (mira a cámara), centrado en su
+ * punto, con su tamaño (tamanoPaisPlanoPx) y partido en líneas por palabras a su text-max-width de 7 em. Con la caja del
+ * atlas (tumbada, otro tamaño) la regla 16 no veía «ÁFRICA» bajo «ROMA EN SU APOGEO» en el hipsométrico.
+ */
+const cajaRotuloPlano = (en: LonLat, q: Record<string, unknown>, z: number, medida: {esc: number; espaciado: number},
+  proyectar: (l: LngLat) => {x: number; y: number}): [number, number, number, number] => {
+  const tam = tamanoPaisPlanoPx(q, z, medida.esc);
+  const em = tam * (0.7 + medida.espaciado);
+  // Partido como MapLibre: palabras enteras, cada línea hasta 7 em (una palabra más larga va sola en su línea).
+  const lineas: number[] = [];
+  for (const pal of String(q.nombre ?? q.nombre_en ?? '').split(/\s+/).filter(Boolean)) {
+    const w = pal.length * em;
+    const ult = lineas.length - 1;
+    if (ult >= 0 && lineas[ult] + em + w <= 7 * tam) lineas[ult] += em + w;
+    else lineas.push(w);
+  }
+  const ancho = Math.max(tam, ...lineas) + 4;
+  const alto = Math.max(1, lineas.length) * tam * 1.2 + 4;
+  const c = proyectar(new LngLat(en[0], en[1]));
+  return [c.x - ancho / 2, c.y - alto / 2, c.x + ancho / 2, c.y + alto / 2];
+};
 /**
  * Vecinos fijos por plano. MapLibre recolocaba los nombres de los vecinos en cada fotograma (probaba arriba, abajo, a un
  * lado y competía por el sitio): al moverse la cámara EMIRATOS u OMÁN «bailaban», cambiaban de sitio o se apagaban y
@@ -1055,7 +1085,10 @@ const vecinosDelPlano = (map: MapLibre, p: Proyecto, t: number): Set<string> | n
 };
 
 const rotulosAlBorde = (map: MapLibre, p: Proyecto, t: number) => {
-  if (p.estilo !== 'atlas' || !map.getSource('ne-etiquetas') || !rotulosPais.size) return;
+  // En todos los estilos (regla 16): fuera del atlas solo se mira si un texto o un panel de la pieza tapa el nombre.
+  if (!map.getSource('ne-etiquetas') || !rotulosPais.size) return;
+  const atlas = p.estilo === 'atlas';
+  const medida = atlas ? null : medidaRotuloPlano(map);
   const cont = map.getContainer();
   const [W, H] = [cont.clientWidth, cont.clientHeight];
   if (!W || !H) return;
@@ -1079,7 +1112,7 @@ const rotulosAlBorde = (map: MapLibre, p: Proyecto, t: number) => {
     if (r.pleno) plenos.add(`${r.fuente}|${r.id}`);
   }
   const esHistoria = (fuente: string, iso: string) => (fuente.startsWith('mm-epoca-') ? plenos.has(`${fuente}|${iso}`) : historia.has(iso));
-  const fijos = vecinosDelPlano(map, p, t);
+  const fijos = atlas ? vecinosDelPlano(map, p, t) : null;
   // Una vez por fotograma y no por país: cada llamada rehacía la clave del plano (con las tarjetas de cifra medidas).
   const historiaFija = fijos ? historiaFijaDelPlano(map, p, t) : null;
   for (const [fuente, iso, en, q] of lista) {
@@ -1101,7 +1134,7 @@ const rotulosAlBorde = (map: MapLibre, p: Proyecto, t: number) => {
       if (epocaPlanoCache.get(map)?.ocultas.has(`${fuente}|${iso}|${q.dup ?? 0}`)) continue;
       if (!dentro) continue;
       if (!cabe) borde = 0;
-    } else if (dentro && rotuloFuera(en, q, iso, esHistoria(fuente, iso), z, esc, proyectar, W, H, 0)) {
+    } else if (atlas && dentro && rotuloFuera(en, q, iso, esHistoria(fuente, iso), z, esc, proyectar, W, H, 0)) {
       // Con el ancla fuera también cuenta: LIBIA, con el ancla justo encima del cuadro, asomaba cortada por arriba.
       borde = 0;
     }
@@ -1110,7 +1143,7 @@ const rotulosAlBorde = (map: MapLibre, p: Proyecto, t: number) => {
     if (fijos && dentro && borde && rotuloFuera(en, q, iso, esHistoria(fuente, iso), z, esc, proyectar, W, H, 0)) borde = 0;
     // Bajo un texto o un pin de la pieza («BAB EL-MANDEB» sobre ETIOPÍA): el nombre se apaga mientras dure el texto.
     if (dentro && borde) {
-      const c = cajaRotuloPais(en, q, iso, esHistoria(fuente, iso), z, esc, proyectar);
+      const c = medida ? cajaRotuloPlano(en, q, z, medida, proyectar) : cajaRotuloPais(en, q, iso, esHistoria(fuente, iso), z, esc, proyectar);
       const area = Math.max(1, (c[2] - c[0]) * (c[3] - c[1]));
       const solape = (x: [number, number, number, number], m: number) =>
         Math.max(0, Math.min(c[2], x[2] + m) - Math.max(c[0], x[0] - m)) * Math.max(0, Math.min(c[3], x[3] + m) - Math.max(c[1], x[1] - m));
@@ -1118,7 +1151,10 @@ const rotulosAlBorde = (map: MapLibre, p: Proyecto, t: number) => {
       const k = todasCajas.cajas.findIndex((x) => solape(x, 6) > 0.03 * area);
       // El nombre del país se apaga mientras un texto de la pieza lo pisa, también si es de la historia: el texto dice algo
       // más concreto («ESEQUIBO» sobre GUYANA se leía «ESEQUIRO VA» en los tres intentos del director).
-      if (k >= 0) borde = 0;
+      if (k >= 0) {
+        borde = 0;
+        rotulosApagados.set(`${fuente}|${iso}`, {nombre: String(q.nombre ?? iso), por: todasCajas.nombres[k] ?? ''});
+      }
       // Medio tapado por la leyenda o el título («ETI» asomando bajo la leyenda) tampoco se pinta; tampoco los de la
       // historia (GEORGIA y UZBEKISTÁN asomaban bajo el título final de la URSS).
       if (borde) {
@@ -1130,7 +1166,7 @@ const rotulosAlBorde = (map: MapLibre, p: Proyecto, t: number) => {
     const k = `${fuente}|${iso}`;
     // Un país que entra en la historia: su nombre entra fundiéndose con él, no de golpe (calculado con su 'desde', así
     // sale igual en el vídeo que en un fotograma suelto).
-    if (borde && !fuente.startsWith('mm-epoca-') && historia.has(iso)) borde *= entradaPais(p, iso, t);
+    if (atlas && borde && !fuente.startsWith('mm-epoca-') && historia.has(iso)) borde *= entradaPais(p, iso, t);
     const v = Math.round(fundir(map, prev, k, borde) * 50) / 50;
     if (prev.get(k) !== v || !prev.has(k)) {
       map.setFeatureState({source: fuente, id: iso}, {borde: v});
@@ -1646,19 +1682,22 @@ const rotulosDeLaHistoria = (map: MapLibre, p: Proyecto, t: number) => {
 // de la pieza (EL NIÑO… sobre «Ciudad de Panamá»). Se mide aquí, en pantalla: la caja de colisión de MapLibre para
 // rótulos tumbados con la cámara inclinada es mucho mayor que las letras y apagaba ciudades que no tocaba (Roma bajo
 // «MAR TIRRENO»).
-let ciudadesBase: {id: number; en: [number, number]; nombre: string; capital: boolean}[] | null = null;
+let ciudadesBase: {id: number; en: [number, number]; nombre: string; capital: boolean; rank: number}[] | null = null;
 let cargandoCiudades: Promise<void> | null = null;
 function cargarCiudadesBase() {
   cargandoCiudades ??= fetch(new URL('data/ciudades.geojson', document.baseURI).href).then((r) => r.json()).then((d: GeoJSON.FeatureCollection) => {
-    // generateId en la fuente: el id es la posición en el archivo. Solo las que el atlas puede rotular (rango ≤ 3).
+    // generateId en la fuente: el id es la posición en el archivo. Solo las que algún estilo rotula (rango ≤ 5; el atlas,
+    // ≤ 3: las demás se saltan en ciudadesTapadas).
     ciudadesBase = d.features.map((f, id) => ({id, en: (f.geometry as GeoJSON.Point).coordinates as [number, number],
       nombre: String(f.properties?.nombre ?? ''), capital: f.properties?.capital === 1, rank: Number(f.properties?.rank ?? 9)}))
-      .filter((c) => c.rank <= 3);
+      .filter((c) => c.rank <= 5);
   }).catch(() => undefined);
   return cargandoCiudades;
 }
 const tapadasPrevias = new WeakMap<MapLibre, Map<string, number>>();
 const ciudadesPlanoCache = new WeakMap<MapLibre, {clave: string; ids: Set<number>}>();
+/** Registro: nombres de país apagados por un texto de la pieza (regla 16; scripts/prueba-rotulos-estilos.mjs lo lee). */
+export const rotulosApagados = new Map<string, {nombre: string; por: string}>();
 /** Registro del render: qué ciudad tapó qué rótulo y cuándo (va al informe de calidad: revisar_video lo enseña). */
 export const registroTapadas = new Map<string, {ciudad: string; rotulo: string; desde: number; hasta: number}>();
 /** Cajas de los rótulos de la pieza en el último cuadro (px CSS del mapa), para saber si un panel del overlay los tapa. */
@@ -1677,17 +1716,31 @@ export const anotarBajoPanel = (rotulo: string, panel: string, t: number) => {
 };
 const ciudadesTapadas = (map: MapLibre, p: Proyecto, textos: GeoJSON.Feature[], pins: GeoJSON.Feature[], t: number) => {
   if (!map.getSource('ne-ciudades')) return;
-  const inclinacion = Math.cos((map.getPitch() * Math.PI) / 180);
+  const atlas = p.estilo === 'atlas';
+  // Atlas: los textos van tumbados (escorzo de la cámara). Los demás estilos los ponen de pie (viewport): alto entero.
+  const inclinacion = atlas ? Math.cos((map.getPitch() * Math.PI) / 180) : 1;
   const cajas: [number, number, number, number][] = [];
   const nombres: string[] = [];
   const opacidades: number[] = [];
   for (const f of textos) {
-    const q = f.properties as {texto?: string; tamano?: number; op?: number; chip?: number; espaciado?: number; subir?: [number, number]; tamPx?: number};
+    const q = f.properties as {texto?: string; tamano?: number; op?: number; chip?: number; espaciado?: number; subir?: [number, number];
+      tamPx?: number; maxAncho?: number};
     if (!q.texto || (q.op ?? 1) < 0.05) continue;
     const c = map.project((f.geometry as GeoJSON.Point).coordinates as [number, number]);
     const tam = q.tamPx ?? Math.max(16, q.tamano ?? 16);
-    const lineas = q.texto.split('\n');
-    const w = Math.max(...lineas.map((l) => l.length)) * tam * (0.62 + (q.espaciado ?? 0)) + 8;
+    const em = 0.62 + (q.espaciado ?? 0);
+    // Fuera del atlas, las líneas como las parte MapLibre (por palabras a text-max-width, 14 em): «PERSIA, LA MAYOR
+    // POTENCIA» va en dos líneas y la caja de una sola era el doble de ancha y la mitad de alta.
+    const lineas = atlas || q.chip === 1 ? q.texto.split('\n') : q.texto.split('\n').flatMap((l) => {
+      const out: string[] = [];
+      for (const pal of l.split(/\s+/).filter(Boolean)) {
+        const u = out.length - 1;
+        if (u >= 0 && (out[u].length + 1 + pal.length) * em <= (q.maxAncho ?? 14)) out[u] += ` ${pal}`;
+        else out.push(pal);
+      }
+      return out.length ? out : [''];
+    });
+    const w = Math.max(...lineas.map((l) => l.length)) * tam * em + 8;
     if (q.chip === 1) {
       const dy = (q.subir?.[1] ?? 0) * 15;
       cajas.push([c.x - w / 2, c.y + dy - lineas.length * 20 - 12, c.x + w / 2, c.y + dy]);
@@ -1734,17 +1787,23 @@ const ciudadesTapadas = (map: MapLibre, p: Proyecto, textos: GeoJSON.Feature[], 
   // ensuciaban la traza de Starbase al Índico); quedan la traza y sus hitos.
   const mision = map.getZoom() < 5 && p.elementos.some((e) => e.tipo === 'ataque' && e.modo === 'lanzamiento' && e.hitos !== false &&
     !e.oculto && t >= e.desde && (e.hasta == null || t <= e.hasta));
+  const zMapa = map.getZoom();
   if (ciudadesBase.length) {
     for (const ci of ciudadesBase) {
+      if (atlas && ci.rank > 3) continue;
       if (mision || (delPlano && !delPlano.has(ci.id))) {
         nuevas.add(ci.id);
         continue;
       }
       const s = map.project(ci.en);
       if (s.x < 0 || s.y < 0 || s.x > W || s.y > H) continue; // fuera de cuadro no se apaga nada que importe
-      // Punto y nombre: el nombre cuelga abajo a la izquierda del punto (estilos.ts, anclasCiudad).
-      const tam = 13;
-      const caja: [number, number, number, number] = [s.x - ci.nombre.length * tam * 0.55 - 6, s.y - 6, s.x + 6, s.y + tam * 1.6];
+      // Punto y nombre. Atlas: el nombre cuelga abajo a la izquierda del punto (estilos.ts, anclasCiudad). Los demás
+      // estilos: a la derecha, a media altura, desfasado 0,6 em, de 11 px a z3 a 16 px a z8 («Roma» bajo «EL ASCENSO
+      // OTOMANO» en el hipsométrico no se apagaba con la caja del atlas).
+      const tam = atlas ? 13 : 11 + (5 * (Math.min(8, Math.max(3, zMapa)) - 3)) / 5;
+      const caja: [number, number, number, number] = atlas
+        ? [s.x - ci.nombre.length * tam * 0.55 - 6, s.y - 6, s.x + 6, s.y + tam * 1.6]
+        : [s.x - 6, s.y - tam * 0.75, s.x + tam * 0.6 + ci.nombre.length * tam * 0.58 + 4, s.y + tam * 0.75];
       // Nombre cortado por el borde del cuadro («Jartu…» al filo): no se pinta.
       if (caja[0] < 0 || caja[2] > W || caja[3] > H) {
         nuevas.add(ci.id);
@@ -2487,12 +2546,14 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
   if (map.getSource('mm-carriles')) medir('ae.fijar:mm-carriles', () => fijar(map, 'mm-carriles', fc(carriles)));
   medir('ae.rotulosDeLaHistoria', () => rotulosDeLaHistoria(map, p, t));
   medir('ae.reservarCredito', () => reservarCredito(map, conCreditosEpocas(p)));
-  medir('ae.rotulosAlBorde', () => rotulosAlBorde(map, p, t));
   // Capas temáticas del catálogo (ríos, población, comercio…): cada una con sus capas propias (src/tematicas.ts).
   medir('ae.aplicarTematicas', () => aplicarTematicas(map, p, t, geometrias));
   medir('ae.fijar:mm-territorios', () => fijar(map, 'mm-territorios', fc(territorios)));
   // Épocas y frentes con datos (src/epocas.ts): fronteras de otro año, territorios, frentes por fechas, Ucrania con Crimea.
   medir('ae.aplicarEpocas', () => aplicarEpocas(map, p, t, {barrido: barridoGeo, geometrias, oscurecer}));
+  // Después de las épocas: con las capas de rótulos del año de este fotograma ya visibles. Antes miraba las del fotograma
+  // anterior y, en una hoja (un pase por fotograma, saltando de época), «ÁFRICA» seguía bajo «ROMA EN SU APOGEO».
+  medir('ae.rotulosAlBorde', () => rotulosAlBorde(map, p, t));
   medir('ae.fijar:mm-columnas', () => fijar(map, 'mm-columnas', fc(columnas)));
 
   // Países: feature-state, sin reescribir la geometría (que pesa varios MB).

@@ -2,6 +2,7 @@
 // lo renderiza fotograma a fotograma con el mismo motor que el editor y guarda el vídeo en la carpeta de salidas.
 import 'maplibre-gl/dist/maplibre-gl.css';
 import type {Vista} from './camara';
+import {rotulosApagados, registroTapadas} from './capas';
 import {capturarPNG, capturarVarios, exportarVideo} from './exportar';
 import type {Proyecto} from './proyecto';
 import {subirArchivo, subirRevision} from './puente';
@@ -37,6 +38,14 @@ window.eeFoto = async (p, anchoCss, t) => {
     r.onload = () => ok(String(r.result));
     r.readAsDataURL(b);
   });
+};
+
+/** Nombres apagados por un texto de la pieza desde la última llamada (regla 16; scripts/prueba-rotulos-estilos.mjs). */
+(window as unknown as {eeApagados?: unknown}).eeApagados = () => {
+  const r = {paises: [...rotulosApagados.values()], ciudades: [...registroTapadas.values()].map((x) => ({ciudad: x.ciudad, rotulo: x.rotulo}))};
+  rotulosApagados.clear();
+  registroTapadas.clear();
+  return r;
 };
 
 /** Varios fotogramas con un solo mapa, con las cajas de texto de cada uno (juez de reels). */
