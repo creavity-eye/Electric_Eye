@@ -1,0 +1,2 @@
+# H · Modo videojuego, fase 1 (acotada)
+Lee docs/referencias/ANALISIS-AI-TELLY.md. Primer paso visible y útil: un estilo «videojuego» seleccionable (luz, materiales y cámara tipo estrategia en tiempo real) aplicado a mapa + piezas 3D, sin IA generativa. Con prueba en verificar.mjs, hojas antes/después de 2 plantillas y lección en APRENDIZAJES. Deja escrito en docs/ROADMAP.md qué queda para la fase 2.
