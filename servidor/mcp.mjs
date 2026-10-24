@@ -2575,8 +2575,10 @@ export const revisarProyecto = (p, ajustesHitos = null) => {
         if (choque) {
           fallos.push(`«${a.texto ?? a.nombre ?? a.tipo}» y «${b.texto ?? b.nombre ?? b.tipo}» se pisan en pantalla hacia el segundo ${choque.t} ` +
             `(zoom ${choque.zoom}). Mueve uno (≈ ${choque.mover} km) o haz que no coincidan en el tiempo.`);
-          continue;
         }
+        // Medidos en pantalla: manda esa medida. Los 35 km fijos daban por tapados a zoom 11 dos rótulos a 400 px
+        // (Waterloo: el pin y «≈ 20 km» junto a Bruselas, 24-10).
+        continue;
       }
       if (d < lim) fallos.push(`«${a.nombre ?? a.texto ?? a.tipo}» y «${b.nombre ?? b.texto ?? b.tipo}» están a ${Math.round(d)} km y a la vez: se tapan. Sepáralos o haz que aparezcan en momentos distintos.`);
     }

@@ -15,11 +15,16 @@ const plan = (llamar, texto) => llamar('escribir_plan', {plan: texto});
  * cámara ya reencuadrada por cambiar_formato (mismos planos, cortes y curvas): más cenital de 9 a 24 s (38° en vez de 55°)
  * para que las filas no se tapen unas a otras, y en el desenlace el ejército un poco más abajo para que la cifra no lo tape.
  */
-async function verticalBatalla({llamar, pagina}) {
+async function verticalBatalla({llamar, pagina}, sube = 1, maniobra = 0) {
   const camara = await pagina.evaluate(() => window.mm.p.camara);
   const campo = (k) => k.t >= 9 && k.t < 24;
+  // maniobra: grados que la cámara de 14–19 s baja al sur (las piezas suben) cuando el reencuadre deja un ala bajo la franja.
+  const escala = (lat) => Math.cos((lat * Math.PI) / 180) / Math.cos((41.296 * Math.PI) / 180);
   await llamar('poner_camara', {tomas: camara.map((k) => ({t: k.t, rumbo: k.rumbo ?? 0,
-    centro: k.t >= 19 && k.t < 24 ? [k.centro[0], +(k.centro[1] + 0.012).toFixed(5)] : k.centro,
+    // 0,012° a 41° N (Cannas); más al norte un grado de latitud ocupa más en pantalla: se escala con cos(lat).
+    centro: k.t >= 19 && k.t < 24 ? [k.centro[0], +(k.centro[1] + sube * 0.012 * Math.cos((k.centro[1] * Math.PI) / 180) /
+      Math.cos((41.296 * Math.PI) / 180)).toFixed(5)]
+      : k.t >= 14 && k.t < 19 && maniobra ? [k.centro[0], +(k.centro[1] - maniobra * escala(k.centro[1])).toFixed(5)] : k.centro,
     zoom: k.zoom, inclinacion: campo(k) ? 38 : k.inclinacion, curva: k.curva ?? 'suave',
     vuelo: Boolean(k.vuelo), corte: Boolean(k.corte), ...(k.foco != null ? {foco: k.foco} : {}),
     ...(k.apertura != null ? {apertura: k.apertura} : {}), ...(k.plano ? {plano: k.plano} : {}),
@@ -37,7 +42,8 @@ function batallaHistorica(b) {
   return {
     id: `batalla-historica-${b.id}`, protagonistas: b.bandos.map((x) => x.bando), pedido: `Batalla histórica: ${b.nombre}, ${b.anioTexto}`,
     hoja: [2, 6.5, 11.5, 16.5, 21.5, 26.5],
-    vertical: verticalBatalla,
+    // sube: cuánto se baja el ejército en el desenlace (1 = como Cannas); Hastings, con el campo más corto, menos.
+    vertical: (ctx) => verticalBatalla(ctx, b.sube ?? 1, b.maniobra9x16 ?? 0),
     async montar({llamar}) {
       await plan(llamar, b.plan);
       await llamar('nuevo_proyecto', {nombre: b.nombre, duracion: 28, fuente: b.fuente});
@@ -724,7 +730,7 @@ export const CASOS = [
   // Piezas: carros falcados (el carro egipcio es el más parecido del catálogo), elefantes (Arriano III 8: 15), caballería
   // en las alas; Alejandro con los Compañeros a la derecha, falange en el centro. Posiciones esquemáticas.
   batallaHistorica({
-    id: 'gaugamela', nombre: 'Gaugamela', anioTexto: '331 a. C.', subtitulo: 'Octubre de 331 a. C.', anio: -331, fronteras: -400,
+    id: 'gaugamela', nombre: 'Gaugamela', anioTexto: '331 a. C.', subtitulo: 'Octubre de 331 a. C.', anio: -331, fronteras: -400, sube: 0.5, maniobra9x16: 0.008,
     campo: [43.44, 36.56], capital: {nombre: 'Babilonia', en: [44.4209, 32.5422]},
     gancho: {centro: [31.5, 37.0], zoom: 4.0}, contexto: {centro: [43.9, 34.6], zoom: 5.0, rotulo: [42.4, 34.4]},
     cierre: {centro: [41.5, 35.0], zoom: 5.0},
@@ -738,16 +744,16 @@ export const CASOS = [
       ...[-0.012, 0.012].map((x) => pieza('carro-de-guerra', d(x, 0.002), A, 180, 9.1, 1.2)),
       pieza('elefante-de-guerra', d(0, 0.006), A, 180, 9.1, 1.2),
       ...[-0.012, 0.012].map((x) => pieza('arqueros-antiguos', d(x, 0.012), A, 180, 9.1)),
-      ...[-0.028, 0.028].map((x) => pieza('caballeria-antigua', d(x, 0.006), A, 180, 9.1, 1.2)),
+      ...[-0.024, 0.024].map((x) => pieza('caballeria-antigua', d(x, 0.006), A, 180, 9.1, 1.2)),
       ...[-0.01, 0.01].map((x) => pieza('falange-hoplita', d(x, -0.008), B, 0, 9.3)),
-      pieza('caballeria-antigua', d(0.026, -0.008), B, 0, 9.3, 1.2),
-      pieza('caballeria-antigua', d(-0.024, -0.008), B, 0, 9.3, 1.2),
+      pieza('caballeria-antigua', d(0.024, -0.006), B, 0, 9.3, 1.2),
+      pieza('caballeria-antigua', d(-0.022, -0.006), B, 0, 9.3, 1.2),
     ],
     efectivos: {valor: 47000, prefijo: '≈ ', etiqueta: 'macedonios · persas: 50 000–250 000'},
     // Alejandro abre a la derecha, los persas lo siguen y se abre un hueco en su centro: la cuña entra hacia Darío.
     maniobra: (d, A, B, ruta) => [
-      ruta(B, 'Alejandro, a la derecha', [d(0.026, -0.006), d(0.034, 0.0), d(0.03, 0.006)], 14.1),
-      ruta(B, 'La cuña, hacia Darío', [d(0.03, 0.006), d(0.016, 0.004), d(0.002, 0.012)], 14.3),
+      ruta(B, 'Alejandro, a la derecha', [d(0.024, -0.004), d(0.032, 0.0), d(0.028, 0.006)], 14.1),
+      ruta(B, 'La cuña, hacia Darío', [d(0.028, 0.006), d(0.016, 0.004), d(0.002, 0.012)], 14.3),
       {tipo: 'texto', texto: 'La cuña', en: d(0, 0.026), desde: 14.4, hasta: 18.8},
     ],
     bajas: {valor: 90000, prefijo: '≈ ', etiqueta: 'persas (Diodoro) · Curcio: 40 000'},
@@ -763,9 +769,9 @@ export const CASOS = [
   // muro de escudos inglés con la falange (escudos redondos y lanzas, lo más parecido del catálogo), arqueros y caballeros
   // normandos; la maniobra son las huidas fingidas (Guillermo de Poitiers). Guillermo fue coronado el 25-12-1066.
   batallaHistorica({
-    id: 'hastings', nombre: 'Hastings', anioTexto: '1066', subtitulo: '14 de octubre de 1066', anio: 1066, fronteras: 1000,
+    id: 'hastings', nombre: 'Hastings', anioTexto: '1066', subtitulo: '14 de octubre de 1066', anio: 1066, fronteras: 1000, sube: 0.5,
     campo: [0.486, 50.915], capital: {nombre: 'Londres', en: [-0.1276, 51.5072]},
-    gancho: {centro: [0.5, 50.2], zoom: 4.9}, contexto: {centro: [0.2, 51.2], zoom: 8.1, rotulo: [-0.25, 51.15]},
+    gancho: {centro: [0.5, 50.2], zoom: 4.9}, contexto: {centro: [0.2, 51.2], zoom: 8.1, rotulo: [-0.12, 51.36]},
     cierre: {centro: [0.6, 50.6], zoom: 6.2},
     bandos: [{nombre: 'Inglaterra', color: '#B3362B', bando: 'Inglaterra'}, {nombre: 'Reino de Francia', color: '#2E5E9E', bando: 'Normandos'}],
     A: {color: '#B3362B', bando: 'Inglaterra'}, B: {color: '#2E5E9E', bando: 'Normandos'}, pin: {color: '#B3362B', bando: 'Inglaterra'},
@@ -777,9 +783,9 @@ export const CASOS = [
       ...[-0.014, 0, 0.014].map((x) => pieza('falange-hoplita', d(x, 0.006), A, 180, 9.1)),
       ...[-0.012, 0.012].map((x) => pieza('arqueros-antiguos', d(x, -0.006), B, 0, 9.3)),
       ...[-0.026, 0, 0.026].map((x) => pieza('caballeros', d(x, -0.012), B, 0, 9.3, 1.2)),
-      pieza('pendon-medieval', d(0, -0.02), B, 0, 9.3, 0.9),
+      pieza('pendon-medieval', d(0.013, -0.013), B, 0, 9.3, 0.9),
     ],
-    efectivos: {valor: 12000, prefijo: '7 000–', etiqueta: 'normandos · ingleses: 5 000–13 000'},
+    efectivos: {valor: 12000, prefijo: '7.000–', etiqueta: 'normandos · ingleses: 5 000–13 000'},
     // Huidas fingidas: la caballería normanda sube, se retira y arrastra a parte del muro inglés fuera de la loma.
     maniobra: (d, A, B, ruta) => [
       ruta(B, 'Huida fingida por la izquierda', [d(-0.026, -0.01), d(-0.02, 0.002), d(-0.034, -0.008)], 14.1),
@@ -798,9 +804,9 @@ export const CASOS = [
   // (mosqueteros, casacas rojas) en la loma de Mont-Saint-Jean, columnas y artillería francesas al sur; la maniobra es la
   // llegada de los prusianos por el este (Plancenoit) y el último ataque de la Guardia. Napoleón abdicó el 22-6-1815.
   batallaHistorica({
-    id: 'waterloo', nombre: 'Waterloo', anioTexto: '1815', subtitulo: '18 de junio de 1815', anio: 1815,
+    id: 'waterloo', nombre: 'Waterloo', anioTexto: '1815', subtitulo: '18 de junio de 1815', anio: 1815, maniobra9x16: 0.008,
     campo: [4.4048, 50.6784], capital: {nombre: 'Bruselas', en: [4.3517, 50.8467]},
-    gancho: {centro: [4.0, 49.6], zoom: 4.9}, contexto: {centro: [4.38, 50.76], zoom: 10.0, rotulo: [4.31, 50.76]},
+    gancho: {centro: [4.0, 49.6], zoom: 4.9}, contexto: {centro: [4.37, 50.75], zoom: 10.8, rotulo: [4.31, 50.81]},
     cierre: {centro: [4.2, 50.3], zoom: 6.4},
     bandos: [{nombre: 'Francia', color: '#2E5E9E', bando: 'Francia'},
       ...['Reino Unido', 'Reino Unido de los Países Bajos', 'Prusia'].map((nombre) => ({nombre, color: '#B3362B', bando: 'Coalición'}))],
@@ -812,18 +818,18 @@ export const CASOS = [
     piezas: (d, A, B, pieza) => [
       ...[-0.014, 0, 0.014].map((x) => pieza('mosqueteros', d(x, 0.006), A, 180, 9.1)),
       ...[-0.01, 0.01].map((x) => pieza('infanteria-napoleonica', d(x, -0.008), B, 0, 9.3)),
-      ...[-0.026, 0.026].map((x) => pieza('canon-de-campana', d(x, -0.006), B, 0, 9.3, 1.2)),
-      pieza('aguila-napoleonica', d(0, -0.018), B, 0, 9.3, 0.9),
-      pieza('mosqueteros', d(0.046, -0.004), A, 270, 14.1),
+      ...[-0.018, 0.018].map((x) => pieza('canon-de-campana', d(x, -0.002), B, 0, 9.3, 1.2)),
+      pieza('aguila-napoleonica', d(0.013, -0.013), B, 0, 9.3, 0.9),
+      pieza('mosqueteros', d(0.04, -0.002), A, 270, 14.1),
     ],
     efectivos: {valor: 73000, prefijo: '≈ ', etiqueta: 'franceses · Wellington: ≈ 68 000'},
     maniobra: (d, A, B, ruta) => [
-      ruta(A, 'Llegan los prusianos', [d(0.06, 0.012), d(0.05, 0.0), d(0.034, -0.01)], 14.1),
+      ruta(A, 'Llegan los prusianos', [d(0.052, 0.012), d(0.044, 0.002), d(0.03, -0.008)], 14.1),
       ruta(B, 'Ataque de la Guardia', [d(0, -0.004), d(-0.004, 0.0), d(-0.002, 0.004)], 14.3),
       {tipo: 'texto', texto: 'Llega Blücher', en: d(0, 0.026), desde: 14.4, hasta: 18.8},
     ],
     bajas: {valor: 25000, prefijo: '≈ ', etiqueta: 'bajas francesas · aliadas: ≈ 24 000'},
     notaBajas: '+ ≈ 8 000 prisioneros',
-    final: {texto: 'El fin de Napoleón', subtitulo: 'Abdica a los 4 días'},
+    final: {texto: 'Napoleón, vencido', subtitulo: 'Abdica el 22 de junio'},
   }),
 ];

@@ -1,0 +1,951 @@
+{
+ "version": 1,
+ "id": "20261024144428-psid",
+ "creado": "2026-10-24T14:44:28.089Z",
+ "nombre": "Waterloo",
+ "ancho": 1080,
+ "alto": 1920,
+ "fps": 30,
+ "duracion": 28,
+ "estilo": "atlas",
+ "opciones": {
+  "relieve": true,
+  "terreno3d": false,
+  "exageracion": 1.4,
+  "globo": false,
+  "etiquetasPaises": true,
+  "soloHistoria": true,
+  "modelos3d": true,
+  "ciudades": true,
+  "rios": false,
+  "provincias": false,
+  "mares": true,
+  "colorearPaises": false,
+  "grano": 0,
+  "vineta": 0.45,
+  "desenfoque": 0.6,
+  "etalonaje": 0,
+  "idioma": "es"
+ },
+ "fuente": "Clodfelter (2017) · Barbero (2005) · historical-basemaps (corregido) · posiciones esquemáticas",
+ "esquema": 2,
+ "camara": [
+  {
+   "id": "a37b4d7b",
+   "t": 0,
+   "centro": [
+    4,
+    49.6
+   ],
+   "zoom": 4.1,
+   "rumbo": 0,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_general"
+  },
+  {
+   "id": "01db2106",
+   "t": 2.49,
+   "centro": [
+    4,
+    49.6
+   ],
+   "zoom": 4.473,
+   "rumbo": 0,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "c800c6ae",
+   "t": 2.5,
+   "centro": [
+    4,
+    49.6
+   ],
+   "zoom": 4.475,
+   "rumbo": 20,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "corte": true,
+   "plano": "plano_general",
+   "ritmo": true
+  },
+  {
+   "id": "12e855a0",
+   "t": 4.99,
+   "centro": [
+    4,
+    49.6
+   ],
+   "zoom": 4.848,
+   "rumbo": 20,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "aeaefa2e",
+   "t": 5,
+   "centro": [
+    4.3468,
+    50.76657
+   ],
+   "zoom": 9,
+   "rumbo": 25,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "corte": true,
+   "plano": "plano_medio"
+  },
+  {
+   "id": "113ddc9e",
+   "t": 8.99,
+   "centro": [
+    4.39883,
+    50.75123
+   ],
+   "zoom": 9,
+   "rumbo": 25,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "1bd0ad88",
+   "t": 9,
+   "centro": [
+    4.4048,
+    50.67502
+   ],
+   "zoom": 11.5,
+   "rumbo": 0,
+   "inclinacion": 38,
+   "curva": "suave",
+   "vuelo": false,
+   "corte": true,
+   "plano": "plano_general"
+  },
+  {
+   "id": "7d66a1bd",
+   "t": 11.49,
+   "centro": [
+    4.4048,
+    50.67502
+   ],
+   "zoom": 11.649,
+   "rumbo": 0,
+   "inclinacion": 38,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "898e0408",
+   "t": 11.5,
+   "centro": [
+    4.4048,
+    50.67502
+   ],
+   "zoom": 11.65,
+   "rumbo": -20,
+   "inclinacion": 38,
+   "curva": "suave",
+   "vuelo": false,
+   "corte": true,
+   "plano": "orbita",
+   "ritmo": true
+  },
+  {
+   "id": "e6266a98",
+   "t": 13.99,
+   "centro": [
+    4.4048,
+    50.67502
+   ],
+   "zoom": 11.65,
+   "rumbo": -8,
+   "inclinacion": 38,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "42cc01b3",
+   "t": 14,
+   "centro": [
+    4.42245,
+    50.67671
+   ],
+   "zoom": 10.85,
+   "rumbo": 25,
+   "inclinacion": 38,
+   "curva": "suave",
+   "vuelo": false,
+   "corte": true,
+   "plano": "plano_general"
+  },
+  {
+   "id": "3acccee5",
+   "t": 16.49,
+   "centro": [
+    4.42245,
+    50.67671
+   ],
+   "zoom": 10.999,
+   "rumbo": 25,
+   "inclinacion": 38,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "9474c1f1",
+   "t": 16.5,
+   "centro": [
+    4.42245,
+    50.67671
+   ],
+   "zoom": 11,
+   "rumbo": 45,
+   "inclinacion": 38,
+   "curva": "suave",
+   "vuelo": false,
+   "corte": true,
+   "plano": "plano_general",
+   "ritmo": true
+  },
+  {
+   "id": "889dc6e4",
+   "t": 18.99,
+   "centro": [
+    4.42245,
+    50.67671
+   ],
+   "zoom": 11.149,
+   "rumbo": 45,
+   "inclinacion": 38,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "eb331179",
+   "t": 19,
+   "centro": [
+    4.39453,
+    50.67162
+   ],
+   "zoom": 10.15,
+   "rumbo": 0,
+   "inclinacion": 38,
+   "curva": "suave",
+   "vuelo": false,
+   "corte": true,
+   "plano": "plano_medio"
+  },
+  {
+   "id": "ef1b10f0",
+   "t": 21.49,
+   "centro": [
+    4.41507,
+    50.67162
+   ],
+   "zoom": 10.15,
+   "rumbo": 0,
+   "inclinacion": 38,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "05e59540",
+   "t": 21.5,
+   "centro": [
+    4.41515,
+    50.67162
+   ],
+   "zoom": 10.15,
+   "rumbo": -20,
+   "inclinacion": 38,
+   "curva": "suave",
+   "vuelo": false,
+   "corte": true,
+   "plano": "plano_medio",
+   "ritmo": true
+  },
+  {
+   "id": "e4ddd113",
+   "t": 23.99,
+   "centro": [
+    4.43569,
+    50.67162
+   ],
+   "zoom": 10.15,
+   "rumbo": -20,
+   "inclinacion": 38,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "b3de3d12",
+   "t": 24,
+   "centro": [
+    4.40393,
+    50.67796
+   ],
+   "zoom": 6,
+   "rumbo": 25,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "corte": true,
+   "plano": "zoom_out"
+  },
+  {
+   "id": "620d7160",
+   "t": 28,
+   "centro": [
+    4.40393,
+    50.67796
+   ],
+   "zoom": 5.4,
+   "rumbo": 25,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false
+  }
+ ],
+ "elementos": [
+  {
+   "id": "ad8c4344",
+   "tipo": "epoca",
+   "nombre": "Época 1815",
+   "anio": 1815,
+   "desde": 0,
+   "hasta": 9.2,
+   "fundido": 1.5,
+   "oculto": false
+  },
+  {
+   "id": "b974bd2a",
+   "tipo": "pais",
+   "nombre": "Francia",
+   "iso": "Francia",
+   "epoca": 1815,
+   "color": "#2E5E9E",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "desde": 0,
+   "hasta": 9.2,
+   "fundido": 1.5,
+   "oculto": false,
+   "bando": "Francia",
+   "fijo": true
+  },
+  {
+   "id": "846f060c",
+   "tipo": "pais",
+   "nombre": "Reino Unido",
+   "iso": "Reino Unido",
+   "epoca": 1815,
+   "color": "#B3362B",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "desde": 0,
+   "hasta": 9.2,
+   "fundido": 1.5,
+   "oculto": false,
+   "bando": "Coalición"
+  },
+  {
+   "id": "b3b4f1d9",
+   "tipo": "pais",
+   "nombre": "Reino Unido de los Países Bajos",
+   "iso": "Reino Unido de los Países Bajos",
+   "epoca": 1815,
+   "color": "#B3362B",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "desde": 0,
+   "hasta": 9.2,
+   "fundido": 1.5,
+   "oculto": false,
+   "bando": "Coalición"
+  },
+  {
+   "id": "66e7d79f",
+   "tipo": "pais",
+   "nombre": "Prusia",
+   "iso": "Prusia",
+   "epoca": 1815,
+   "color": "#B3362B",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "desde": 0,
+   "hasta": 9.2,
+   "fundido": 1.5,
+   "oculto": false,
+   "bando": "Coalición"
+  },
+  {
+   "id": "f0b8c7b7",
+   "tipo": "fecha",
+   "nombre": "Fecha",
+   "texto": "",
+   "desde": 0,
+   "hasta": null,
+   "fundido": 0.4,
+   "oculto": false
+  },
+  {
+   "id": "e7713cd8",
+   "tipo": "leyenda",
+   "nombre": "Leyenda",
+   "desde": 0,
+   "hasta": null,
+   "fundido": 0.5,
+   "oculto": false
+  },
+  {
+   "id": "fd98cc17",
+   "tipo": "epoca",
+   "nombre": "Época 1815",
+   "anio": 1815,
+   "desde": 9,
+   "hasta": 24.2,
+   "fundido": 0.4,
+   "oculto": false
+  },
+  {
+   "id": "f5aaac30",
+   "tipo": "epoca",
+   "nombre": "Época 1815",
+   "anio": 1815,
+   "desde": 24,
+   "hasta": null,
+   "fundido": 0.4,
+   "oculto": false
+  },
+  {
+   "id": "2d1cc5fe",
+   "tipo": "pais",
+   "nombre": "Francia",
+   "iso": "Francia",
+   "epoca": 1815,
+   "color": "#2E5E9E",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "desde": 24,
+   "hasta": null,
+   "fundido": 0.4,
+   "oculto": false,
+   "bando": "Francia",
+   "fijo": true
+  },
+  {
+   "id": "0d0154f6",
+   "tipo": "pais",
+   "nombre": "Reino Unido",
+   "iso": "Reino Unido",
+   "epoca": 1815,
+   "color": "#B3362B",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "desde": 24,
+   "hasta": null,
+   "fundido": 0.4,
+   "oculto": false,
+   "bando": "Coalición"
+  },
+  {
+   "id": "1a25247b",
+   "tipo": "pais",
+   "nombre": "Reino Unido de los Países Bajos",
+   "iso": "Reino Unido de los Países Bajos",
+   "epoca": 1815,
+   "color": "#B3362B",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "desde": 24,
+   "hasta": null,
+   "fundido": 0.4,
+   "oculto": false,
+   "bando": "Coalición"
+  },
+  {
+   "id": "ee1881b7",
+   "tipo": "pais",
+   "nombre": "Prusia",
+   "iso": "Prusia",
+   "epoca": 1815,
+   "color": "#B3362B",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "desde": 24,
+   "hasta": null,
+   "fundido": 0.4,
+   "oculto": false,
+   "bando": "Coalición"
+  },
+  {
+   "id": "1431ea26",
+   "desde": 0,
+   "hasta": 4.9,
+   "oculto": false,
+   "cruza": true,
+   "tipo": "titulo",
+   "nombre": "Título",
+   "texto": "Waterloo",
+   "subtitulo": "18 de junio de 1815",
+   "posicion": "arriba",
+   "fundido": 0.4,
+   "lectura": "titulo"
+  },
+  {
+   "id": "c12f8675",
+   "desde": 5.05,
+   "hasta": 9,
+   "oculto": false,
+   "bando": "Francia",
+   "tipo": "pin",
+   "nombre": "WATERLOO",
+   "en": [
+    4.4048,
+    50.6784
+   ],
+   "texto": "WATERLOO",
+   "color": "#2E5E9E",
+   "estilo": "pulso",
+   "etiqueta": "papel",
+   "fundido": 0.3
+  },
+  {
+   "id": "dc371aa9",
+   "desde": 5.05,
+   "hasta": 9,
+   "oculto": false,
+   "tipo": "ruta",
+   "nombre": "De Bruselas a Waterloo",
+   "puntos": [
+    [
+     4.3517,
+     50.8467
+    ],
+    [
+     4.4048,
+     50.6784
+    ]
+   ],
+   "color": "#F7F1E3",
+   "grosor": 4,
+   "discontinua": true,
+   "flecha": true,
+   "forma": "arco",
+   "trazo": 5,
+   "fundido": 0.2,
+   "estilo": "linea"
+  },
+  {
+   "id": "db7990f9",
+   "desde": 5.3,
+   "hasta": 9,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    4.31,
+    50.81
+   ],
+   "texto": "≈ 20 km",
+   "tamano": 26,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "7d63d57c",
+   "desde": 9.1,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Coalición",
+   "tipo": "pin",
+   "nombre": "Mosqueteros en línea (s. XVII–XVIII)",
+   "en": [
+    4.3908,
+    50.6835
+   ],
+   "texto": "",
+   "color": "#B3362B",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "mosqueteros",
+   "fondo": "color",
+   "tamano": 1.4,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 180
+  },
+  {
+   "id": "d448dd8e",
+   "desde": 9.1,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Coalición",
+   "tipo": "pin",
+   "nombre": "Mosqueteros en línea (s. XVII–XVIII)",
+   "en": [
+    4.4048,
+    50.6835
+   ],
+   "texto": "",
+   "color": "#B3362B",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "mosqueteros",
+   "fondo": "color",
+   "tamano": 1.4,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 180
+  },
+  {
+   "id": "4c4e7389",
+   "desde": 9.1,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Coalición",
+   "tipo": "pin",
+   "nombre": "Mosqueteros en línea (s. XVII–XVIII)",
+   "en": [
+    4.4188,
+    50.6835
+   ],
+   "texto": "",
+   "color": "#B3362B",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "mosqueteros",
+   "fondo": "color",
+   "tamano": 1.4,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 180
+  },
+  {
+   "id": "c2ce016b",
+   "desde": 9.3,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Francia",
+   "tipo": "pin",
+   "nombre": "Infantería napoleónica (columna de ataque)",
+   "en": [
+    4.3948,
+    50.6717
+   ],
+   "texto": "",
+   "color": "#2E5E9E",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "infanteria-napoleonica",
+   "fondo": "color",
+   "tamano": 1.4,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 0
+  },
+  {
+   "id": "fd956412",
+   "desde": 9.3,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Francia",
+   "tipo": "pin",
+   "nombre": "Infantería napoleónica (columna de ataque)",
+   "en": [
+    4.4148,
+    50.6717
+   ],
+   "texto": "",
+   "color": "#2E5E9E",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "infanteria-napoleonica",
+   "fondo": "color",
+   "tamano": 1.4,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 0
+  },
+  {
+   "id": "be72f010",
+   "desde": 9.3,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Francia",
+   "tipo": "pin",
+   "nombre": "Cañón de campaña de 12 libras (Gribeauval)",
+   "en": [
+    4.3868,
+    50.6767
+   ],
+   "texto": "",
+   "color": "#2E5E9E",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "canon-de-campana",
+   "fondo": "color",
+   "tamano": 1.2,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 0
+  },
+  {
+   "id": "15e3d097",
+   "desde": 9.3,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Francia",
+   "tipo": "pin",
+   "nombre": "Cañón de campaña de 12 libras (Gribeauval)",
+   "en": [
+    4.4228,
+    50.6767
+   ],
+   "texto": "",
+   "color": "#2E5E9E",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "canon-de-campana",
+   "fondo": "color",
+   "tamano": 1.2,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 0
+  },
+  {
+   "id": "e2592b48",
+   "desde": 9.3,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Francia",
+   "tipo": "pin",
+   "nombre": "Águila napoleónica con bandera (1804)",
+   "en": [
+    4.4178,
+    50.6674
+   ],
+   "texto": "",
+   "color": "#2E5E9E",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "aguila-napoleonica",
+   "fondo": "color",
+   "tamano": 0.9,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 0
+  },
+  {
+   "id": "094e332f",
+   "desde": 14.1,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Coalición",
+   "tipo": "pin",
+   "nombre": "Mosqueteros en línea (s. XVII–XVIII)",
+   "en": [
+    4.4448,
+    50.6767
+   ],
+   "texto": "",
+   "color": "#B3362B",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "mosqueteros",
+   "fondo": "color",
+   "tamano": 1.4,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 270
+  },
+  {
+   "id": "2526cb84",
+   "desde": 9.4,
+   "hasta": 13.8,
+   "oculto": false,
+   "cruza": true,
+   "tipo": "cifra",
+   "nombre": "franceses · Wellington: ≈ 68 000",
+   "valor": 73000,
+   "prefijo": "≈ ",
+   "sufijo": "",
+   "etiqueta": "franceses · Wellington: ≈ 68 000",
+   "decimales": 0,
+   "posicion": "derecha",
+   "crece": 1.5,
+   "color": "#DD2736",
+   "fundido": 0.4
+  },
+  {
+   "id": "a8364c25",
+   "desde": 14.1,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Coalición",
+   "tipo": "ruta",
+   "nombre": "Llegan los prusianos",
+   "puntos": [
+    [
+     4.4568,
+     50.6885
+    ],
+    [
+     4.4488,
+     50.6801
+    ],
+    [
+     4.4348,
+     50.6717
+    ]
+   ],
+   "color": "#B3362B",
+   "grosor": 4,
+   "discontinua": true,
+   "flecha": true,
+   "forma": "recta",
+   "trazo": 3,
+   "fundido": 0.2,
+   "estilo": "antigua",
+   "anchoKm": 0.12
+  },
+  {
+   "id": "974c5868",
+   "desde": 14.3,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Francia",
+   "tipo": "ruta",
+   "nombre": "Ataque de la Guardia",
+   "puntos": [
+    [
+     4.4048,
+     50.675
+    ],
+    [
+     4.4008,
+     50.6784
+    ],
+    [
+     4.4028,
+     50.6818
+    ]
+   ],
+   "color": "#2E5E9E",
+   "grosor": 4,
+   "discontinua": true,
+   "flecha": true,
+   "forma": "recta",
+   "trazo": 3,
+   "fundido": 0.2,
+   "estilo": "antigua",
+   "anchoKm": 0.12
+  },
+  {
+   "id": "35f8ca7d",
+   "desde": 14.4,
+   "hasta": 18.8,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    4.4048,
+    50.7003
+   ],
+   "texto": "Llega Blücher",
+   "tamano": 26,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "bdd308f8",
+   "desde": 19.2,
+   "hasta": 23.6,
+   "oculto": false,
+   "cruza": true,
+   "tipo": "cifra",
+   "nombre": "bajas francesas · aliadas: ≈ 24 000",
+   "valor": 25000,
+   "prefijo": "≈ ",
+   "sufijo": "",
+   "etiqueta": "bajas francesas · aliadas: ≈ 24 000",
+   "decimales": 0,
+   "posicion": "derecha",
+   "crece": 1.5,
+   "color": "#DD2736",
+   "fundido": 0.4
+  },
+  {
+   "id": "5f0c64d5",
+   "desde": 19.6,
+   "hasta": 23.6,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    4.4048,
+    50.6615
+   ],
+   "texto": "+ ≈ 8 000 prisioneros",
+   "tamano": 26,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "a813c817",
+   "desde": 24.05,
+   "hasta": 28,
+   "oculto": false,
+   "bando": "Francia",
+   "tipo": "zona",
+   "nombre": "Campo de Waterloo",
+   "en": [
+    4.4048,
+    50.6784
+   ],
+   "radioKm": 10,
+   "color": "#2E5E9E",
+   "discontinua": false,
+   "estilo": "objetivo",
+   "fundido": 0.5
+  },
+  {
+   "id": "932354c3",
+   "desde": 24.05,
+   "hasta": 27.95,
+   "oculto": false,
+   "tipo": "titulo",
+   "nombre": "Título",
+   "texto": "Napoleón, vencido",
+   "subtitulo": "Abdica el 22 de junio",
+   "posicion": "arriba",
+   "fundido": 0.4,
+   "lectura": "cta"
+  }
+ ]
+}

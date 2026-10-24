@@ -1,0 +1,774 @@
+{
+ "version": 1,
+ "id": "20261024142624-f7ar",
+ "creado": "2026-10-24T14:26:24.149Z",
+ "nombre": "Hastings",
+ "ancho": 1920,
+ "alto": 1080,
+ "fps": 30,
+ "duracion": 28,
+ "estilo": "atlas",
+ "opciones": {
+  "relieve": true,
+  "terreno3d": false,
+  "exageracion": 1.4,
+  "globo": false,
+  "etiquetasPaises": true,
+  "soloHistoria": true,
+  "modelos3d": true,
+  "ciudades": true,
+  "rios": false,
+  "provincias": false,
+  "mares": true,
+  "colorearPaises": false,
+  "grano": 0,
+  "vineta": 0.45,
+  "desenfoque": 0.6,
+  "etalonaje": 0,
+  "idioma": "es"
+ },
+ "fuente": "Crónica anglosajona · Tapiz de Bayeux · efectivos: estimaciones modernas · historical-basemaps · posiciones esquemáticas · fronteras de ≈ 1000",
+ "esquema": 2,
+ "camara": [
+  {
+   "id": "c2a13cc6",
+   "t": 0,
+   "centro": [
+    0.5,
+    50.2
+   ],
+   "zoom": 4.9,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "zoom_in"
+  },
+  {
+   "id": "5d35d5fa",
+   "t": 4.99,
+   "centro": [
+    0.5,
+    50.2
+   ],
+   "zoom": 5.649,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "b0230fd2",
+   "t": 5,
+   "centro": [
+    0.03055,
+    51.24949
+   ],
+   "zoom": 8.1,
+   "rumbo": 25,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_medio",
+   "corte": true
+  },
+  {
+   "id": "3df16711",
+   "t": 8.99,
+   "centro": [
+    0.3686,
+    51.15071
+   ],
+   "zoom": 8.1,
+   "rumbo": 25,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "1bd10250",
+   "t": 9,
+   "centro": [
+    0.486,
+    50.9184
+   ],
+   "zoom": 12.6,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "detalle",
+   "corte": true
+  },
+  {
+   "id": "04b57d07",
+   "t": 13.99,
+   "centro": [
+    0.486,
+    50.9184
+   ],
+   "zoom": 12.825,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "31a8f1e8",
+   "t": 14,
+   "centro": [
+    0.486,
+    50.92
+   ],
+   "zoom": 12.4,
+   "rumbo": 25,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "detalle",
+   "corte": true
+  },
+  {
+   "id": "f3c9f43d",
+   "t": 18.99,
+   "centro": [
+    0.486,
+    50.92
+   ],
+   "zoom": 12.625,
+   "rumbo": 25,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "af99b9d5",
+   "t": 19,
+   "centro": [
+    0.46534,
+    50.9184
+   ],
+   "zoom": 11.6,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_medio",
+   "corte": true
+  },
+  {
+   "id": "d9f78f67",
+   "t": 23.99,
+   "centro": [
+    0.50658,
+    50.9184
+   ],
+   "zoom": 11.6,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "2ee70203",
+   "t": 24,
+   "centro": [
+    0.6,
+    50.6
+   ],
+   "zoom": 6.2,
+   "rumbo": 25,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "zoom_out",
+   "corte": true
+  },
+  {
+   "id": "d28d484a",
+   "t": 28,
+   "centro": [
+    0.6,
+    50.6
+   ],
+   "zoom": 5.6,
+   "rumbo": 25,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false
+  }
+ ],
+ "elementos": [
+  {
+   "id": "be877a78",
+   "tipo": "epoca",
+   "nombre": "Época 1066",
+   "anio": 1066,
+   "fronteras": 1000,
+   "desde": 0,
+   "hasta": 9.2,
+   "fundido": 1.5,
+   "oculto": false
+  },
+  {
+   "id": "26c0c0a7",
+   "tipo": "pais",
+   "nombre": "Inglaterra",
+   "iso": "Inglaterra",
+   "epoca": 1000,
+   "color": "#B3362B",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "desde": 0,
+   "hasta": 9.2,
+   "fundido": 1.5,
+   "oculto": false,
+   "bando": "Inglaterra",
+   "fijo": true
+  },
+  {
+   "id": "dc49849c",
+   "tipo": "pais",
+   "nombre": "Reino de Francia",
+   "iso": "Reino de Francia",
+   "epoca": 1000,
+   "color": "#2E5E9E",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "desde": 0,
+   "hasta": 9.2,
+   "fundido": 1.5,
+   "oculto": false,
+   "bando": "Normandos"
+  },
+  {
+   "id": "ee9ac2f7",
+   "tipo": "fecha",
+   "nombre": "Fecha",
+   "texto": "",
+   "desde": 0,
+   "hasta": null,
+   "fundido": 0.4,
+   "oculto": false
+  },
+  {
+   "id": "f73bbbef",
+   "tipo": "leyenda",
+   "nombre": "Leyenda",
+   "desde": 0,
+   "hasta": null,
+   "fundido": 0.5,
+   "oculto": false
+  },
+  {
+   "id": "a32f3436",
+   "tipo": "epoca",
+   "nombre": "Época 1066",
+   "anio": 1066,
+   "fronteras": 1000,
+   "desde": 9,
+   "hasta": 24.2,
+   "fundido": 0.4,
+   "oculto": false
+  },
+  {
+   "id": "cadfa2b9",
+   "tipo": "epoca",
+   "nombre": "Época 1066",
+   "anio": 1066,
+   "fronteras": 1000,
+   "desde": 24,
+   "hasta": null,
+   "fundido": 0.4,
+   "oculto": false
+  },
+  {
+   "id": "c478bf7b",
+   "tipo": "pais",
+   "nombre": "Inglaterra",
+   "iso": "Inglaterra",
+   "epoca": 1000,
+   "color": "#B3362B",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "desde": 24,
+   "hasta": null,
+   "fundido": 0.4,
+   "oculto": false,
+   "bando": "Inglaterra",
+   "fijo": true
+  },
+  {
+   "id": "4713fa0f",
+   "tipo": "pais",
+   "nombre": "Reino de Francia",
+   "iso": "Reino de Francia",
+   "epoca": 1000,
+   "color": "#2E5E9E",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "desde": 24,
+   "hasta": null,
+   "fundido": 0.4,
+   "oculto": false,
+   "bando": "Normandos"
+  },
+  {
+   "id": "6c823d21",
+   "desde": 0,
+   "hasta": 4.9,
+   "oculto": false,
+   "cruza": true,
+   "tipo": "titulo",
+   "nombre": "Título",
+   "texto": "Hastings",
+   "subtitulo": "14 de octubre de 1066",
+   "posicion": "arriba",
+   "fundido": 0.4,
+   "lectura": "titulo"
+  },
+  {
+   "id": "bb1f4dc5",
+   "desde": 5.05,
+   "hasta": 9,
+   "oculto": false,
+   "bando": "Inglaterra",
+   "tipo": "pin",
+   "nombre": "HASTINGS",
+   "en": [
+    0.486,
+    50.915
+   ],
+   "texto": "HASTINGS",
+   "color": "#B3362B",
+   "estilo": "pulso",
+   "etiqueta": "papel",
+   "fundido": 0.3
+  },
+  {
+   "id": "d6e1daa4",
+   "desde": 5.05,
+   "hasta": 9,
+   "oculto": false,
+   "tipo": "ruta",
+   "nombre": "De Londres a Hastings",
+   "puntos": [
+    [
+     -0.1276,
+     51.5072
+    ],
+    [
+     0.486,
+     50.915
+    ]
+   ],
+   "color": "#F7F1E3",
+   "grosor": 4,
+   "discontinua": true,
+   "flecha": true,
+   "forma": "arco",
+   "trazo": 5,
+   "fundido": 0.2,
+   "estilo": "linea"
+  },
+  {
+   "id": "ba03ff6e",
+   "desde": 5.3,
+   "hasta": 9,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    -0.12,
+    51.36
+   ],
+   "texto": "≈ 80 km",
+   "tamano": 26,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "a31fb047",
+   "desde": 9.1,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Inglaterra",
+   "tipo": "pin",
+   "nombre": "Falange hoplita (Grecia antigua)",
+   "en": [
+    0.472,
+    50.92
+   ],
+   "texto": "",
+   "color": "#B3362B",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "falange-hoplita",
+   "fondo": "color",
+   "tamano": 1.4,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 180
+  },
+  {
+   "id": "abf1e8d5",
+   "desde": 9.1,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Inglaterra",
+   "tipo": "pin",
+   "nombre": "Falange hoplita (Grecia antigua)",
+   "en": [
+    0.486,
+    50.92
+   ],
+   "texto": "",
+   "color": "#B3362B",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "falange-hoplita",
+   "fondo": "color",
+   "tamano": 1.4,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 180
+  },
+  {
+   "id": "4b2e5d7a",
+   "desde": 9.1,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Inglaterra",
+   "tipo": "pin",
+   "nombre": "Falange hoplita (Grecia antigua)",
+   "en": [
+    0.5,
+    50.92
+   ],
+   "texto": "",
+   "color": "#B3362B",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "falange-hoplita",
+   "fondo": "color",
+   "tamano": 1.4,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 180
+  },
+  {
+   "id": "ad40b32c",
+   "desde": 9.3,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Normandos",
+   "tipo": "pin",
+   "nombre": "Arqueros (Antigüedad)",
+   "en": [
+    0.474,
+    50.91
+   ],
+   "texto": "",
+   "color": "#2E5E9E",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "arqueros-antiguos",
+   "fondo": "color",
+   "tamano": 1.4,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 0
+  },
+  {
+   "id": "69f83001",
+   "desde": 9.3,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Normandos",
+   "tipo": "pin",
+   "nombre": "Arqueros (Antigüedad)",
+   "en": [
+    0.498,
+    50.91
+   ],
+   "texto": "",
+   "color": "#2E5E9E",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "arqueros-antiguos",
+   "fondo": "color",
+   "tamano": 1.4,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 0
+  },
+  {
+   "id": "6a271bdc",
+   "desde": 9.3,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Normandos",
+   "tipo": "pin",
+   "nombre": "Caballeros (carga de lanzas, s. XIII)",
+   "en": [
+    0.46,
+    50.9049
+   ],
+   "texto": "",
+   "color": "#2E5E9E",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "caballeros",
+   "fondo": "color",
+   "tamano": 1.2,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 0
+  },
+  {
+   "id": "00dbbd59",
+   "desde": 9.3,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Normandos",
+   "tipo": "pin",
+   "nombre": "Caballeros (carga de lanzas, s. XIII)",
+   "en": [
+    0.486,
+    50.9049
+   ],
+   "texto": "",
+   "color": "#2E5E9E",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "caballeros",
+   "fondo": "color",
+   "tamano": 1.2,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 0
+  },
+  {
+   "id": "5d81e48a",
+   "desde": 9.3,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Normandos",
+   "tipo": "pin",
+   "nombre": "Caballeros (carga de lanzas, s. XIII)",
+   "en": [
+    0.512,
+    50.9049
+   ],
+   "texto": "",
+   "color": "#2E5E9E",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "caballeros",
+   "fondo": "color",
+   "tamano": 1.2,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 0
+  },
+  {
+   "id": "6b90eab3",
+   "desde": 9.3,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Normandos",
+   "tipo": "pin",
+   "nombre": "Pendón medieval (cruz)",
+   "en": [
+    0.499,
+    50.9041
+   ],
+   "texto": "",
+   "color": "#2E5E9E",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "pendon-medieval",
+   "fondo": "color",
+   "tamano": 0.9,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 0
+  },
+  {
+   "id": "2f474426",
+   "desde": 9.4,
+   "hasta": 13.8,
+   "oculto": false,
+   "cruza": true,
+   "tipo": "cifra",
+   "nombre": "normandos · ingleses: 5 000–13 000",
+   "valor": 12000,
+   "prefijo": "7.000–",
+   "sufijo": "",
+   "etiqueta": "normandos · ingleses: 5 000–13 000",
+   "decimales": 0,
+   "posicion": "derecha",
+   "crece": 1.5,
+   "color": "#DD2736",
+   "fundido": 0.4
+  },
+  {
+   "id": "6ef34c9c",
+   "desde": 14.1,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Normandos",
+   "tipo": "ruta",
+   "nombre": "Huida fingida por la izquierda",
+   "puntos": [
+    [
+     0.46,
+     50.9066
+    ],
+    [
+     0.466,
+     50.9167
+    ],
+    [
+     0.452,
+     50.9083
+    ]
+   ],
+   "color": "#2E5E9E",
+   "grosor": 4,
+   "discontinua": true,
+   "flecha": true,
+   "forma": "recta",
+   "trazo": 3,
+   "fundido": 0.2,
+   "estilo": "antigua",
+   "anchoKm": 0.12
+  },
+  {
+   "id": "33e69403",
+   "desde": 14.3,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Normandos",
+   "tipo": "ruta",
+   "nombre": "Huida fingida por la derecha",
+   "puntos": [
+    [
+     0.512,
+     50.9066
+    ],
+    [
+     0.506,
+     50.9167
+    ],
+    [
+     0.52,
+     50.9083
+    ]
+   ],
+   "color": "#2E5E9E",
+   "grosor": 4,
+   "discontinua": true,
+   "flecha": true,
+   "forma": "recta",
+   "trazo": 3,
+   "fundido": 0.2,
+   "estilo": "antigua",
+   "anchoKm": 0.12
+  },
+  {
+   "id": "3fe5c916",
+   "desde": 14.4,
+   "hasta": 18.8,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    0.486,
+    50.9368
+   ],
+   "texto": "Huida fingida",
+   "tamano": 26,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "7c73498c",
+   "desde": 19.05,
+   "hasta": 23.65,
+   "oculto": false,
+   "cruza": true,
+   "tipo": "cifra",
+   "nombre": "de combate · muere Haroldo II",
+   "valor": 9,
+   "prefijo": "≈ ",
+   "sufijo": " horas",
+   "etiqueta": "de combate · muere Haroldo II",
+   "decimales": 0,
+   "posicion": "derecha",
+   "crece": 1.5,
+   "color": "#DD2736",
+   "fundido": 0.4
+  },
+  {
+   "id": "9f2919a4",
+   "desde": 19.6,
+   "hasta": 23.6,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    0.486,
+    50.8982
+   ],
+   "texto": "Bajas: sin cifras fiables",
+   "tamano": 26,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "4000cf17",
+   "desde": 24.05,
+   "hasta": 28,
+   "oculto": false,
+   "bando": "Inglaterra",
+   "tipo": "zona",
+   "nombre": "Campo de Hastings",
+   "en": [
+    0.486,
+    50.915
+   ],
+   "radioKm": 10,
+   "color": "#B3362B",
+   "discontinua": false,
+   "estilo": "objetivo",
+   "fundido": 0.5
+  },
+  {
+   "id": "bbeac26e",
+   "desde": 24.2,
+   "hasta": 28,
+   "oculto": false,
+   "tipo": "titulo",
+   "nombre": "Título",
+   "texto": "Inglaterra, normanda",
+   "subtitulo": "Guillermo I, rey",
+   "posicion": "arriba",
+   "fundido": 0.4,
+   "lectura": "cta"
+  }
+ ]
+}
