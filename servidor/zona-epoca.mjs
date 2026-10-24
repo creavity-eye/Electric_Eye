@@ -36,10 +36,16 @@ const rejillaDentro = (geo) => {
   if (!xs.length) return [];
   const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
   const out = [];
+  // Cada punto lleva el área que representa (grados² × cos lat): la regla 12 mide dónde se concentra la zona (su centroide
+  // de área), no solo sus extremos (pulido 9:16: en mar-china-meridional plano 1 Hainán abajo hacía pasar a China arriba).
+  const celda = ((x1 - x0) / 60) * ((y1 - y0) / 60);
   for (let i = 0; i <= 60; i++) {
     for (let j = 0; j <= 60; j++) {
       const pt = [x0 + ((x1 - x0) * i) / 60, y0 + ((y1 - y0) * j) / 60];
-      if (polis.some((q) => dentro(pt, q[0]) && !q.slice(1).some((h) => dentro(pt, h)))) out.push(pt);
+      if (polis.some((q) => dentro(pt, q[0]) && !q.slice(1).some((h) => dentro(pt, h)))) {
+        pt.peso = celda * Math.cos((pt[1] * Math.PI) / 180);
+        out.push(pt);
+      }
     }
   }
   return out;

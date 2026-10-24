@@ -131,5 +131,18 @@ caso('regla 12 con países de hoy: China sola arriba con medio cuadro vacío avi
   assert.deepEqual(avisosReel(p, {lugarPais: lugar}).filter((x) => x.includes('zona de interés')), []);
 });
 
+caso('regla 12 por centroide de área: China arriba con Hainán abajo (mar-china-meridional, plano 1) avisa y se centra', () => {
+  const etiquetas = JSON.parse(readFileSync(new URL('../public/data/paises-etiquetas.geojson', import.meta.url), 'utf8'));
+  const punto = new Map(etiquetas.features.map((f) => [f.properties.iso, f.geometry.coordinates]));
+  const lugar = conZonaEpoca((iso) => punto.get(iso));
+  // Encuadre de la galería antes del pulido 9:16: los extremos (China arriba, Hainán abajo) llenaban el cuadro y pasaba.
+  const p = {ancho: 1080, alto: 1920, duracion: 3, estilo: 'atlas', elementos: [{id: 'c', tipo: 'pais', iso: 'CHN', desde: 0.8}],
+    camara: [{t: 0, centro: [112.56129, 22.19633], zoom: 4.3, rumbo: -12.25, inclinacion: 55, curva: 'suave', plano: 'plano_general'},
+      {t: 2.99, centro: [112.56129, 22.19633], zoom: 4.479, rumbo: -12.25, inclinacion: 55, curva: 'suave'}]};
+  assert.ok(avisosReel(p, {lugarPais: lugar}).some((x) => x.includes('centroide de área')), 'sin aviso del centroide');
+  assert.equal(acercarRegiones(p, lugar), 1);
+  assert.deepEqual(avisosReel(p, {lugarPais: lugar}).filter((x) => x.includes('zona de interés')), []);
+});
+
 console.log(fallos ? `\n${fallos} prueba(s) fallaron` : '\nTodo bien');
 process.exit(fallos ? 1 : 0);

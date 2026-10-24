@@ -15,7 +15,7 @@ import {McpServer} from '@modelcontextprotocol/sdk/server/mcp.js';
 import {StdioServerTransport} from '@modelcontextprotocol/sdk/server/stdio.js';
 import {z} from 'zod';
 import {desfaseOptico, esFormatoReel, fueraDeZona, puntosDe, reencuadrar} from './reencuadre.mjs';
-import {adaptarCamaraReel, avisosReel, PLANOS_CINE, REEL, TIPOS_CINE} from './planos-cine.mjs';
+import {acercarRegiones, adaptarCamaraReel, avisosReel, PLANOS_CINE, REEL, TIPOS_CINE} from './planos-cine.mjs';
 import {plantillaReel} from './plantilla-reel.mjs';
 import {buscarPersonajes, datosTarjeta, urlRetrato} from './personajes.mjs';
 import {imagenComoDataUrl as fotoCommonsDataUrl} from './retratos.mjs';
@@ -1429,6 +1429,17 @@ const anadir = async (p, elementos) => {
   // De uno en uno: los retratos se piden en serie y los créditos quedan en el orden en que se pidieron.
   for (const e of elementos) nuevos.push(...[await completar(e, ctx)].flat());
   p.elementos.push(...nuevos);
+  // Reel: los países se suelen añadir después de la cámara (planos_de_camara ya encuadró sin ellos). Con zonas nuevas se
+  // vuelve a aplicar la regla 12 (zona centrada por su centroide de área), como cambiar_formato: antes la hoja 9:16 de
+  // energía y ranking fallaba en revisar_proyecto y el chat tenía que mover la cámara a mano (pulido 9:16).
+  if (esFormatoReel(p.ancho, p.alto) && p.camara?.length && nuevos.some((e) => e.tipo === 'pais')) {
+    const camara = structuredClone(p.camara);
+    const n = acercarRegiones({...p, camara}, puntoPais);
+    if (n) {
+      p.camara = camara;
+      ctx.notas.push(`Regla 12: ${n} plano${n === 1 ? '' : 's'} reencuadrado${n === 1 ? '' : 's'} para centrar la zona resaltada.`);
+    }
+  }
   anadirCreditos(p, ctx.creditos);
   await cargar(p);
   return {nuevos, avisos: [...new Set([...ctx.avisos, ...avisosMar(nuevos)])], creditos: ctx.creditos, notas: ctx.notas};

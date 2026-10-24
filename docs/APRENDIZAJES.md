@@ -67,6 +67,16 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
   piezas de un plano anterior, p. ej. la flota de Ormuz tras un corte de ritmo). Lo usan el revisor y `cambiar_formato`
   (`servidor/mcp.mjs`, puntoPais.zona), la galería (`scripts/escenarios/generar.mjs`) y los reels de 90 s
   (`scripts/reel-maestro/reels.mjs`, ahora con lugarPais y un segundo encuadre tras recortar vidas).
+  Pulido 9:16 (24-10): la zona se mide también por dónde se concentra, no solo por sus extremos: cada punto de la rejilla
+  interior lleva su área (`peso`) y regionDePlano da el centroide de área (`masa`); avisoRegion exige masa en y 760 ± 180
+  aunque la zona llene el cuadro de arriba abajo (China arriba con Hainán abajo pasaba en mar-china-meridional, plano 1) y
+  acercarRegiones centra ese centroide. `anadir_elementos` vuelve a aplicar la regla en un reel cuando se añaden países
+  después de la cámara (las hojas 9:16 de energía y ranking fallaban por eso). Prueba: `scripts/prueba-planos-cine.mjs`.
+- **Batallas 9:16** — `scripts/plantillas/casos.mjs` (verticalBatalla): en vertical la formación se abre a lo alto y se
+  abre ×1,4 (filas separadas, no un bloque; los textos no se mueven), el contexto va sin giro centrado entre capital y campo (la ruta cabe a lo
+  alto) y el gancho puede ir a otro centro (`gancho9x16`) para que se vean los dos bandos y la leyenda diga los dos.
+- **Pruebas de plantillas con la máquina cargada** — `scripts/plantillas/prueba.mjs`: el clic en la pestaña del editor
+  espera hasta 10 min (los 30 s por defecto de Playwright mataban la prueba antes de hacer las hojas).
 
 - **Regla 19** — `servidor/datos/conectores.mjs` (conectores con caché en disco `servidor/datos/cache/`, 30 días; si la fuente
   cae, sirve la caché con aviso; sin caché, error y nunca un número). Herramienta MCP `dato_con_fuente` en `servidor/mcp.mjs`

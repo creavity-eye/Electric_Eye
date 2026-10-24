@@ -35,7 +35,7 @@
  "marca": null,
  "camara": [
   {
-   "id": "628a568d",
+   "id": "11640e5f",
    "t": 0,
    "centro": [
     55.26284,
@@ -49,7 +49,7 @@
    "plano": "zoom_in"
   },
   {
-   "id": "01074264",
+   "id": "11396910",
    "t": 2.99,
    "centro": [
     55.26284,
@@ -62,7 +62,7 @@
    "vuelo": false
   },
   {
-   "id": "d8e8d947",
+   "id": "48c42662",
    "t": 3,
    "centro": [
     53,
@@ -77,7 +77,7 @@
    "corte": true
   },
   {
-   "id": "4845de2a",
+   "id": "0295a2df",
    "t": 5.99,
    "centro": [
     53,
@@ -90,7 +90,7 @@
    "vuelo": false
   },
   {
-   "id": "b3dfa95f",
+   "id": "7902b044",
    "t": 6,
    "centro": [
     34.55168,
@@ -105,7 +105,7 @@
    "corte": true
   },
   {
-   "id": "8bed03b0",
+   "id": "12cdb220",
    "t": 8.99,
    "centro": [
     36.85111,
@@ -118,7 +118,7 @@
    "vuelo": false
   },
   {
-   "id": "10e48de8",
+   "id": "33b49705",
    "t": 9,
    "centro": [
     43.95102,
@@ -133,7 +133,7 @@
    "corte": true
   },
   {
-   "id": "534b5d5d",
+   "id": "910a6921",
    "t": 11.99,
    "centro": [
     43.95102,
@@ -146,7 +146,7 @@
    "vuelo": false
   },
   {
-   "id": "7a13edd0",
+   "id": "a1dcb956",
    "t": 12,
    "centro": [
     42.85029,
@@ -161,7 +161,7 @@
    "corte": true
   },
   {
-   "id": "4cff8fce",
+   "id": "3ccf0f9e",
    "t": 14.99,
    "centro": [
     45.14972,
@@ -174,11 +174,11 @@
    "vuelo": false
   },
   {
-   "id": "5b9ca444",
+   "id": "83d324b7",
    "t": 15,
    "centro": [
-    57.09385,
-    27.77997
+    58.56236,
+    30.60399
    ],
    "zoom": 5.6,
    "rumbo": 25,
@@ -189,11 +189,11 @@
    "corte": true
   },
   {
-   "id": "e4df17bd",
+   "id": "8ffb8b38",
    "t": 17.99,
    "centro": [
-    57.09385,
-    27.77997
+    58.56236,
+    30.60399
    ],
    "zoom": 6.014,
    "rumbo": 25,
@@ -202,7 +202,7 @@
    "vuelo": false
   },
   {
-   "id": "dc044dcc",
+   "id": "4d2a7fb7",
    "t": 18,
    "centro": [
     56.45,
@@ -217,7 +217,7 @@
    "corte": true
   },
   {
-   "id": "cf8bd37a",
+   "id": "5b4f9d56",
    "t": 21.32,
    "centro": [
     56.45,
@@ -230,11 +230,11 @@
    "vuelo": false
   },
   {
-   "id": "f375d87e",
+   "id": "d74bf7d2",
    "t": 21.33,
    "centro": [
-    56.41109,
-    27.76818
+    57.8878,
+    30.55667
    ],
    "zoom": 6,
    "rumbo": 25,
@@ -245,11 +245,11 @@
    "corte": true
   },
   {
-   "id": "bbb97467",
+   "id": "9532c771",
    "t": 24.66,
    "centro": [
-    57.57159,
-    27.2883
+    59.0483,
+    30.08955
    ],
    "zoom": 6,
    "rumbo": 25,
@@ -258,7 +258,7 @@
    "vuelo": false
   },
   {
-   "id": "9b3be31f",
+   "id": "d90a1fb5",
    "t": 24.67,
    "centro": [
     38.6,
@@ -273,7 +273,7 @@
    "corte": true
   },
   {
-   "id": "31025922",
+   "id": "8994241d",
    "t": 27.99,
    "centro": [
     38.6,
@@ -286,7 +286,7 @@
    "vuelo": false
   },
   {
-   "id": "b1251846",
+   "id": "60345061",
    "t": 28,
    "centro": [
     41.43745,
@@ -301,7 +301,7 @@
    "corte": true
   },
   {
-   "id": "4efad723",
+   "id": "59599a5f",
    "t": 31.32,
    "centro": [
     47.54416,
@@ -314,7 +314,7 @@
    "vuelo": false
   },
   {
-   "id": "5cbb469a",
+   "id": "94fd5564",
    "t": 31.33,
    "centro": [
     43.64,
@@ -329,7 +329,7 @@
    "corte": true
   },
   {
-   "id": "74512e59",
+   "id": "feffd553",
    "t": 34.66,
    "centro": [
     43.64,
@@ -342,7 +342,7 @@
    "vuelo": false
   },
   {
-   "id": "dccd17a0",
+   "id": "852a8f4c",
    "t": 34.67,
    "centro": [
     51.824,
@@ -357,7 +357,7 @@
    "corte": true
   },
   {
-   "id": "be5b06b6",
+   "id": "2f3c5457",
    "t": 37.99,
    "centro": [
     51.824,
@@ -370,7 +370,7 @@
    "vuelo": false
   },
   {
-   "id": "c3e2338f",
+   "id": "13df8c49",
    "t": 38,
    "centro": [
     51.00784,
@@ -385,7 +385,7 @@
    "corte": true
   },
   {
-   "id": "4255f208",
+   "id": "8875724b",
    "t": 41.32,
    "centro": [
     51.00784,
@@ -398,7 +398,7 @@
    "vuelo": false
   },
   {
-   "id": "ba9477a9",
+   "id": "78e93803",
    "t": 41.33,
    "centro": [
     51.05144,
@@ -413,7 +413,7 @@
    "corte": true
   },
   {
-   "id": "1cc662fd",
+   "id": "2c218b99",
    "t": 44.66,
    "centro": [
     52.22938,
@@ -426,7 +426,7 @@
    "vuelo": false
   },
   {
-   "id": "8e248889",
+   "id": "7d738c8d",
    "t": 44.67,
    "centro": [
     51.2,
@@ -441,7 +441,7 @@
    "corte": true
   },
   {
-   "id": "5fe2a41a",
+   "id": "15398e5f",
    "t": 47.99,
    "centro": [
     51.2,
@@ -454,7 +454,7 @@
    "vuelo": false
   },
   {
-   "id": "102ccee2",
+   "id": "bd3961a8",
    "t": 48,
    "centro": [
     51.20998,
@@ -469,7 +469,7 @@
    "corte": true
   },
   {
-   "id": "623625f9",
+   "id": "4fd83c0c",
    "t": 51.32,
    "centro": [
     51.20998,
@@ -482,7 +482,7 @@
    "vuelo": false
   },
   {
-   "id": "f235ddef",
+   "id": "c74562fa",
    "t": 51.33,
    "centro": [
     50.41717,
@@ -497,7 +497,7 @@
    "corte": true
   },
   {
-   "id": "d8d9d95d",
+   "id": "4a21d237",
    "t": 54.66,
    "centro": [
     52.8707,
@@ -510,7 +510,7 @@
    "vuelo": false
   },
   {
-   "id": "119cfa92",
+   "id": "25fa1214",
    "t": 54.67,
    "centro": [
     50.41007,
@@ -525,7 +525,7 @@
    "corte": true
   },
   {
-   "id": "f28060f0",
+   "id": "177d410c",
    "t": 57.99,
    "centro": [
     50.41007,
@@ -538,7 +538,7 @@
    "vuelo": false
   },
   {
-   "id": "17203cdc",
+   "id": "0f75728b",
    "t": 58,
    "centro": [
     57.9,
@@ -553,7 +553,7 @@
    "corte": true
   },
   {
-   "id": "ef426918",
+   "id": "8a62af8e",
    "t": 61.49,
    "centro": [
     57.9,
@@ -566,7 +566,7 @@
    "vuelo": false
   },
   {
-   "id": "92d6b7e8",
+   "id": "40c5922f",
    "t": 61.5,
    "centro": [
     59.6,
@@ -581,7 +581,7 @@
    "corte": true
   },
   {
-   "id": "8bc7d809",
+   "id": "5470e3aa",
    "t": 64.99,
    "centro": [
     59.6,
@@ -594,11 +594,11 @@
    "vuelo": false
   },
   {
-   "id": "bedecf26",
+   "id": "f62b454e",
    "t": 65,
    "centro": [
-    57.11237,
-    28.75671
+    57.60482,
+    30.21809
    ],
    "zoom": 5.4,
    "rumbo": 16.65,
@@ -611,11 +611,11 @@
    "corte": true
   },
   {
-   "id": "4bce1b61",
+   "id": "a0d64b8e",
    "t": 66.4,
    "centro": [
-    57.11237,
-    28.75671
+    57.60482,
+    30.21809
    ],
    "zoom": 5.4,
    "rumbo": 16.65,
@@ -626,11 +626,11 @@
    "apertura": 1.4
   },
   {
-   "id": "904b7844",
+   "id": "d7de49b2",
    "t": 67.45,
    "centro": [
-    57.11237,
-    28.75671
+    57.60482,
+    30.21809
    ],
    "zoom": 5.4,
    "rumbo": 16.65,
@@ -641,11 +641,11 @@
    "apertura": 1.4
   },
   {
-   "id": "ee618a2c",
+   "id": "c32caca3",
    "t": 68.49,
    "centro": [
-    57.11237,
-    28.75671
+    57.60482,
+    30.21809
    ],
    "zoom": 5.4,
    "rumbo": 16.65,
@@ -656,11 +656,11 @@
    "apertura": 1.4
   },
   {
-   "id": "8940311d",
+   "id": "198214f7",
    "t": 68.5,
    "centro": [
-    56.90127,
-    26.90564
+    59.12448,
+    29.1505
    ],
    "zoom": 6,
    "rumbo": 41.65,
@@ -671,11 +671,11 @@
    "corte": true
   },
   {
-   "id": "a388a46f",
+   "id": "dde516bb",
    "t": 71.99,
    "centro": [
-    56.90127,
-    26.90564
+    59.12448,
+    29.1505
    ],
    "zoom": 6.414,
    "rumbo": 41.65,
@@ -684,7 +684,7 @@
    "vuelo": false
   },
   {
-   "id": "19204bc9",
+   "id": "9ec12034",
    "t": 72,
    "centro": [
     56.67028,
@@ -699,7 +699,7 @@
    "corte": true
   },
   {
-   "id": "55a3ee1c",
+   "id": "40301a68",
    "t": 75.32,
    "centro": [
     58.52414,
@@ -712,7 +712,7 @@
    "vuelo": false
   },
   {
-   "id": "26269980",
+   "id": "6f521f5a",
    "t": 75.33,
    "centro": [
     70,
@@ -727,7 +727,7 @@
    "corte": true
   },
   {
-   "id": "7b2e7965",
+   "id": "5aeb498e",
    "t": 78.66,
    "centro": [
     70,
@@ -740,7 +740,7 @@
    "vuelo": false
   },
   {
-   "id": "61b0bc00",
+   "id": "d9111301",
    "t": 78.67,
    "centro": [
     66,
@@ -755,7 +755,7 @@
    "corte": true
   },
   {
-   "id": "4a2ba6c1",
+   "id": "f2cda1d0",
    "t": 81.99,
    "centro": [
     66,
@@ -768,11 +768,11 @@
    "vuelo": false
   },
   {
-   "id": "7048c4db",
+   "id": "15c1eebe",
    "t": 82,
    "centro": [
-    58.72382,
-    28.9729
+    59.02183,
+    29.39476
    ],
    "zoom": 4.6,
    "rumbo": 41.65,
@@ -783,11 +783,11 @@
    "corte": true
   },
   {
-   "id": "99c9e632",
+   "id": "05667b1b",
    "t": 85.99,
    "centro": [
-    58.72382,
-    28.9729
+    59.02183,
+    29.39476
    ],
    "zoom": 4.711,
    "rumbo": 41.65,
@@ -796,11 +796,11 @@
    "vuelo": false
   },
   {
-   "id": "9e651622",
+   "id": "cf9a73df",
    "t": 86,
    "centro": [
-    57.64224,
-    30.39353
+    57.84361,
+    31.39341
    ],
    "zoom": 4.6,
    "rumbo": 16.65,
@@ -811,11 +811,11 @@
    "corte": true
   },
   {
-   "id": "b80dfa73",
+   "id": "fc16ebc4",
    "t": 90,
    "centro": [
-    57.64224,
-    30.39353
+    57.84361,
+    31.39341
    ],
    "zoom": 4.711,
    "rumbo": 16.65,
@@ -894,7 +894,7 @@
    "bando": "Israel, EE. UU. y bases del Golfo"
   },
   {
-   "id": "b13e8425",
+   "id": "f3ecdbb7",
    "desde": 0.1,
    "hasta": 3,
    "oculto": false,
@@ -941,7 +941,7 @@
    "fundido": 0.8
   },
   {
-   "id": "bfe31c21",
+   "id": "b9fc18b4",
    "desde": 6.1,
    "hasta": 18,
    "oculto": false,
@@ -960,7 +960,7 @@
    "bando": "Irán y su red de aliados"
   },
   {
-   "id": "8a8b07b9",
+   "id": "a4c0f19b",
    "desde": 9.1,
    "hasta": 18,
    "oculto": false,
@@ -979,7 +979,7 @@
    "bando": "Irán y su red de aliados"
   },
   {
-   "id": "72f70a91",
+   "id": "52da613d",
    "desde": 12.1,
    "hasta": 18,
    "oculto": false,
@@ -998,7 +998,7 @@
    "bando": "Irán y su red de aliados"
   },
   {
-   "id": "9694c07a",
+   "id": "e0021ccf",
    "desde": 31.43,
    "hasta": 58,
    "oculto": false,
@@ -1039,7 +1039,7 @@
    "bando": "Israel, EE. UU. y sus bases"
   },
   {
-   "id": "34d420dc",
+   "id": "261b0bd6",
    "desde": 31.43,
    "hasta": 58,
    "oculto": false,
@@ -1080,7 +1080,7 @@
    "bando": "Israel, EE. UU. y sus bases"
   },
   {
-   "id": "8540ba9f",
+   "id": "008c7cae",
    "desde": 34.77,
    "hasta": 58,
    "oculto": false,
@@ -1098,7 +1098,7 @@
    "bando": "Instalaciones atacadas (jun. 2025)"
   },
   {
-   "id": "8957d9f1",
+   "id": "4777509a",
    "desde": 38.1,
    "hasta": 58,
    "oculto": false,
@@ -1116,7 +1116,7 @@
    "bando": "Instalaciones atacadas (jun. 2025)"
   },
   {
-   "id": "1aca4973",
+   "id": "ab566438",
    "desde": 41.43,
    "hasta": 58,
    "oculto": false,
@@ -1134,7 +1134,7 @@
    "bando": "Instalaciones atacadas (jun. 2025)"
   },
   {
-   "id": "1a640b4d",
+   "id": "3fd7d8f5",
    "desde": 48.1,
    "hasta": 51.33,
    "oculto": false,
@@ -1157,7 +1157,7 @@
    "bando": "Israel, EE. UU. y sus bases"
   },
   {
-   "id": "262ba584",
+   "id": "de09af27",
    "desde": 48.1,
    "hasta": 58,
    "oculto": false,
@@ -1175,7 +1175,7 @@
    "bando": "Instalaciones atacadas (jun. 2025)"
   },
   {
-   "id": "d35457b8",
+   "id": "00c7531d",
    "desde": 51.43,
    "hasta": 58,
    "oculto": false,
@@ -1204,7 +1204,7 @@
    "bando": "Irán y su red de aliados"
   },
   {
-   "id": "34e8b95b",
+   "id": "84d0d856",
    "desde": 54.77,
    "hasta": 58,
    "oculto": false,
@@ -1227,7 +1227,7 @@
    "bando": "Israel, EE. UU. y sus bases"
   },
   {
-   "id": "a0fb4401",
+   "id": "f9dca617",
    "desde": 58.1,
    "hasta": 61.5,
    "oculto": false,
@@ -1251,7 +1251,7 @@
    "bando": "Israel, EE. UU. y sus bases"
   },
   {
-   "id": "017243aa",
+   "id": "f6fd4397",
    "desde": 61.6,
    "hasta": 65,
    "oculto": false,
@@ -1275,7 +1275,7 @@
    "bando": "Israel, EE. UU. y sus bases"
   },
   {
-   "id": "7a8bfd08",
+   "id": "c3747f9e",
    "desde": 0.2,
    "hasta": 4.1,
    "oculto": false,
@@ -1289,7 +1289,7 @@
    "lectura": "titulo"
   },
   {
-   "id": "d2edbeaf",
+   "id": "105ac1a3",
    "desde": 4.1,
    "hasta": 8,
    "oculto": false,
@@ -1307,7 +1307,7 @@
    "fundido": 0.4
   },
   {
-   "id": "c049ec01",
+   "id": "ff82f8fc",
    "desde": 6.3,
    "hasta": 9,
    "oculto": false,
@@ -1327,7 +1327,7 @@
    "lectura": "rotulo"
   },
   {
-   "id": "fddaad1d",
+   "id": "088bb2c0",
    "desde": 9.3,
    "hasta": 12,
    "oculto": false,
@@ -1347,7 +1347,7 @@
    "lectura": "rotulo"
   },
   {
-   "id": "9249a10e",
+   "id": "6bd990ae",
    "desde": 12.3,
    "hasta": 15,
    "oculto": false,
@@ -1367,7 +1367,7 @@
    "lectura": "rotulo"
   },
   {
-   "id": "ec462071",
+   "id": "2c3faa98",
    "desde": 15.2,
    "hasta": 19.1,
    "oculto": false,
@@ -1385,7 +1385,7 @@
    "fundido": 0.4
   },
   {
-   "id": "d248c958",
+   "id": "477d6bb2",
    "desde": 18.3,
    "hasta": 21.33,
    "oculto": false,
@@ -1405,7 +1405,7 @@
    "lectura": "rotulo"
   },
   {
-   "id": "f6f93b14",
+   "id": "3571d23d",
    "desde": 21.53,
    "hasta": 25.73,
    "oculto": false,
@@ -1423,7 +1423,7 @@
    "fundido": 0.4
   },
   {
-   "id": "c03c2b49",
+   "id": "869588c5",
    "nombre": "Fecha",
    "fundido": 0.4,
    "oculto": false,
@@ -1433,7 +1433,7 @@
    "hasta": 28
   },
   {
-   "id": "b21c592d",
+   "id": "8ab00c90",
    "desde": 24.97,
    "hasta": 28,
    "oculto": false,
@@ -1453,7 +1453,7 @@
    "lectura": "rotulo"
   },
   {
-   "id": "112274d4",
+   "id": "ad224cfa",
    "desde": 28.2,
    "hasta": 32.4,
    "oculto": false,
@@ -1467,7 +1467,7 @@
    "cruza": true
   },
   {
-   "id": "7e57ddbf",
+   "id": "4617b547",
    "nombre": "Fecha",
    "fundido": 0.4,
    "oculto": false,
@@ -1477,7 +1477,7 @@
    "hasta": 31.33
   },
   {
-   "id": "8f222bff",
+   "id": "586aa0f4",
    "desde": 31.63,
    "hasta": 34.67,
    "oculto": false,
@@ -1497,7 +1497,7 @@
    "lectura": "rotulo"
   },
   {
-   "id": "2462f4dc",
+   "id": "0db6f02a",
    "desde": 34.97,
    "hasta": 38,
    "oculto": false,
@@ -1517,7 +1517,7 @@
    "lectura": "rotulo"
   },
   {
-   "id": "5aed99d8",
+   "id": "d394c9d7",
    "desde": 38.3,
    "hasta": 41.33,
    "oculto": false,
@@ -1537,7 +1537,7 @@
    "lectura": "rotulo"
   },
   {
-   "id": "66777a86",
+   "id": "0e81367b",
    "desde": 41.63,
    "hasta": 44.67,
    "oculto": false,
@@ -1557,7 +1557,7 @@
    "lectura": "rotulo"
   },
   {
-   "id": "6386b0c7",
+   "id": "fb85b7bd",
    "desde": 44.87,
    "hasta": 47.37,
    "oculto": false,
@@ -1570,7 +1570,7 @@
    "lectura": "subtitulo"
   },
   {
-   "id": "eafed2e8",
+   "id": "b48fb301",
    "desde": 48.3,
    "hasta": 51.33,
    "oculto": false,
@@ -1590,7 +1590,7 @@
    "lectura": "rotulo"
   },
   {
-   "id": "7243c1f9",
+   "id": "c82c1f96",
    "desde": 51.53,
    "hasta": 55.73,
    "oculto": false,
@@ -1604,7 +1604,7 @@
    "cruza": true
   },
   {
-   "id": "17f4e119",
+   "id": "0121f065",
    "desde": 54.97,
    "hasta": 58,
    "oculto": false,
@@ -1624,7 +1624,7 @@
    "lectura": "rotulo"
   },
   {
-   "id": "82f9381e",
+   "id": "c8084bad",
    "desde": 61.8,
    "hasta": 65,
    "oculto": false,
@@ -1644,7 +1644,7 @@
    "lectura": "rotulo"
   },
   {
-   "id": "c977166d",
+   "id": "89dde80c",
    "desde": 65.2,
    "hasta": 69.6,
    "oculto": false,
@@ -1658,7 +1658,7 @@
    "lectura": "aviso"
   },
   {
-   "id": "18768b94",
+   "id": "1547d184",
    "desde": 69.6,
    "hasta": 74,
    "oculto": false,
@@ -1676,7 +1676,7 @@
    "fundido": 0.4
   },
   {
-   "id": "91a1adb8",
+   "id": "5bfa20ec",
    "desde": 72.3,
    "hasta": 75.33,
    "oculto": false,
@@ -1696,7 +1696,7 @@
    "lectura": "rotulo"
   },
   {
-   "id": "90b8e83e",
+   "id": "b33a3cee",
    "desde": 75.53,
    "hasta": 79.73,
    "oculto": false,
@@ -1714,7 +1714,7 @@
    "fundido": 0.4
   },
   {
-   "id": "c1b01fb1",
+   "id": "568a56ad",
    "desde": 78.97,
    "hasta": 82,
    "oculto": false,
@@ -1734,7 +1734,7 @@
    "lectura": "rotulo"
   },
   {
-   "id": "ac339411",
+   "id": "1f9ed39e",
    "desde": 82.05,
    "hasta": 85.65,
    "oculto": false,
@@ -1747,7 +1747,7 @@
    "lectura": "cta"
   },
   {
-   "id": "bf03d574",
+   "id": "5d901c87",
    "desde": 86.3,
    "hasta": 90,
    "oculto": false,
@@ -1760,7 +1760,7 @@
    "lectura": "cta"
   },
   {
-   "id": "cee277e1",
+   "id": "667b0c51",
    "desde": 72,
    "hasta": 75.33,
    "oculto": false,

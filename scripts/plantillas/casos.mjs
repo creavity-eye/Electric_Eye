@@ -15,8 +15,16 @@ const plan = (llamar, texto) => llamar('escribir_plan', {plan: texto});
  * cámara ya reencuadrada por cambiar_formato (mismos planos, cortes y curvas): más cenital de 9 a 24 s (38° en vez de 55°)
  * para que las filas no se tapen unas a otras, y en el desenlace el ejército un poco más abajo para que la cifra no lo tape.
  */
-async function verticalBatalla({llamar, pagina}, sube = 1, maniobra = 0) {
+async function verticalBatalla({llamar, pagina}, sube = 1, maniobra = 0, b = null) {
   const camara = await pagina.evaluate(() => window.mm.p.camara);
+  // Gancho (0–5 s): en vertical cabe menos de ancho y el reencuadre centraba un solo bando (Gaugamela: Grecia quedaba en el
+  // borde y la leyenda solo decía «Persia»). Con gancho9x16, la longitud que enseña los dos bandos
+  // (la latitud, la del reencuadre: la zona sigue centrada en y 760).
+  const gancho = (k) => k.t < 5 && b?.gancho9x16;
+  // Contexto (5–9 s) con contexto9x16: el reencuadre giraba y desplazaba el plano y la ruta desde la capital apenas
+  // entraba. En vertical va sin giro ni desplazamiento (la ruta norte–sur cabe a lo alto) y un poco más abierto.
+  const contexto = (k) => k.t >= 5 && k.t < 9 && b?.contexto9x16;
+  const contexto0 = camara.find((k) => k.t >= 5 && k.t < 9);
   const campo = (k) => k.t >= 9 && k.t < 24;
   // maniobra: grados que la cámara de 14–19 s baja al sur (las piezas suben) cuando el reencuadre deja un ala bajo la franja.
   const escala = (lat) => Math.cos((lat * Math.PI) / 180) / Math.cos((41.296 * Math.PI) / 180);
@@ -24,11 +32,37 @@ async function verticalBatalla({llamar, pagina}, sube = 1, maniobra = 0) {
     // 0,012° a 41° N (Cannas); más al norte un grado de latitud ocupa más en pantalla: se escala con cos(lat).
     centro: k.t >= 19 && k.t < 24 ? [k.centro[0], +(k.centro[1] + sube * 0.012 * Math.cos((k.centro[1] * Math.PI) / 180) /
       Math.cos((41.296 * Math.PI) / 180)).toFixed(5)]
-      : k.t >= 14 && k.t < 19 && maniobra ? [k.centro[0], +(k.centro[1] - maniobra * escala(k.centro[1])).toFixed(5)] : k.centro,
-    zoom: k.zoom, inclinacion: campo(k) ? 38 : k.inclinacion, curva: k.curva ?? 'suave',
+      : k.t >= 14 && k.t < 19 && maniobra ? [k.centro[0], +(k.centro[1] - maniobra * escala(k.centro[1])).toFixed(5)]
+      : gancho(k) ? [b.gancho9x16.lon, k.centro[1]]
+      : contexto(k) ? [+((b.capital.en[0] + b.campo[0]) / 2).toFixed(5), contexto0.centro[1]] : k.centro,
+    zoom: gancho(k) && b.gancho9x16.zoom != null ? +(k.zoom + b.gancho9x16.zoom).toFixed(3)
+      : contexto(k) ? +(contexto0.zoom + b.contexto9x16.zoom).toFixed(3) : k.zoom,
+    ...(contexto(k) ? {rumbo: 0} : {}), inclinacion: campo(k) ? 38 : k.inclinacion, curva: k.curva ?? 'suave',
     vuelo: Boolean(k.vuelo), corte: Boolean(k.corte), ...(k.foco != null ? {foco: k.foco} : {}),
     ...(k.apertura != null ? {apertura: k.apertura} : {}), ...(k.plano ? {plano: k.plano} : {}),
     ...(k.ritmo ? {ritmo: true} : {})}))});
+  if (!b) return;
+  // Contexto (5–9 s): con rotulo9x16, la distancia va al otro lado de la ruta (la leyenda viva ocupa abajo a la izquierda).
+  if (b.contexto?.rotulo9x16) {
+    const els0 = await pagina.evaluate(() => window.mm.p.elementos);
+    const r = els0.find((e) => e.tipo === 'texto' && e.en?.[0] === b.contexto.rotulo[0] && e.en?.[1] === b.contexto.rotulo[1]);
+    if (r) await llamar('editar_elemento', {id: r.id, cambios: {en: b.contexto.rotulo9x16}});
+  }
+  // Formación legible en vertical: las piezas del campo (9–24 s) se funden en un bloque porque el cuadro es estrecho y las
+  // filas se tapan a lo hondo. Se abre la formación a lo alto (norte–sur, la profundidad del cuadro): cada fila queda
+  // separada de la siguiente (Gaugamela y Cannas 9:16, pulido 9:16). Los textos no se mueven: son el sujeto de su plano y
+  // la cámara ya los centra en y 760; a lo ancho tampoco (las flechas de la maniobra descentraban el plano).
+  const [fx, fy] = b.formacion9x16 ?? [1, 1.4];
+  const C = b.campo;
+  const mover = (q) => [+(C[0] + (q[0] - C[0]) * fx).toFixed(5), +(C[1] + (q[1] - C[1]) * fy).toFixed(5)];
+  const cerca = (q) => Array.isArray(q) && Math.abs(q[0] - C[0]) < 0.1 && Math.abs(q[1] - C[1]) < 0.1;
+  const els = await pagina.evaluate(() => window.mm.p.elementos);
+  for (const e of els) {
+    if (!((e.desde ?? 0) >= 9 && (e.desde ?? 0) < 24)) continue;
+    // Las piezas 3D quedan como fichas (pin, estilo ficha) al completarse.
+    if ((e.tipo === 'modelo' || (e.tipo === 'pin' && e.estilo === 'ficha')) && cerca(e.en)) await llamar('editar_elemento', {id: e.id, cambios: {en: mover(e.en)}});
+    else if (e.tipo === 'ruta' && e.puntos?.every(cerca)) await llamar('editar_elemento', {id: e.id, cambios: {puntos: e.puntos.map(mover)}});
+  }
 }
 
 /**
@@ -43,7 +77,7 @@ function batallaHistorica(b) {
     id: `batalla-historica-${b.id}`, protagonistas: b.bandos.map((x) => x.bando), pedido: `Batalla histórica: ${b.nombre}, ${b.anioTexto}`,
     hoja: [2, 6.5, 11.5, 16.5, 21.5, 26.5],
     // sube: cuánto se baja el ejército en el desenlace (1 = como Cannas); Hastings, con el campo más corto, menos.
-    vertical: (ctx) => verticalBatalla(ctx, b.sube ?? 1, b.maniobra9x16 ?? 0),
+    vertical: (ctx) => verticalBatalla(ctx, b.sube ?? 1, b.maniobra9x16 ?? 0, b),
     async montar({llamar}) {
       await plan(llamar, b.plan);
       await llamar('nuevo_proyecto', {nombre: b.nombre, duracion: 28, fuente: b.fuente});
@@ -667,7 +701,8 @@ export const CASOS = [
     // 9:16: el reencuadre deja el campo de batalla tan lejos que las piezas se funden en un bloque bajo las cifras. Sobre la
     // cámara ya reencuadrada por cambiar_formato (mismos planos, cortes y curvas): más cenital de 9 a 24 s (38° en vez de 55°)
     // para que las filas no se tapen unas a otras, y en el desenlace el ejército un poco más abajo para que «≈ 70 000» no lo tape.
-    vertical: verticalBatalla,
+    // También la formación abierta a lo alto (verticalBatalla con el campo): a 21,5 s los dos ejércitos eran un bloque.
+    vertical: (ctx) => verticalBatalla(ctx, 1, 0.006, {campo: [16.153, 41.296]}),
     async montar({llamar}) {
       await plan(llamar, 'Cannas (28 s): gancho sobre el Mediterráneo de 216 a. C. con Roma y Cartago y el título; contexto: ' +
         'Aníbal en Italia y el lugar; despliegue de los dos ejércitos con piezas de época; el envolvimiento con flechas antiguas; ' +
@@ -732,7 +767,9 @@ export const CASOS = [
   batallaHistorica({
     id: 'gaugamela', nombre: 'Gaugamela', anioTexto: '331 a. C.', subtitulo: 'Octubre de 331 a. C.', anio: -331, fronteras: -400, sube: 0.5, maniobra9x16: 0.008,
     campo: [43.44, 36.56], capital: {nombre: 'Babilonia', en: [44.4209, 32.5422]},
-    gancho: {centro: [31.5, 37.0], zoom: 4.0}, contexto: {centro: [43.9, 34.6], zoom: 5.0, rotulo: [42.4, 34.4]},
+    gancho: {centro: [31.5, 37.0], zoom: 4.0}, contexto: {centro: [43.9, 34.6], zoom: 5.0, rotulo: [42.4, 34.4], rotulo9x16: [44.7, 34.5]},
+    // 9:16: el gancho más al oeste, para que Grecia (Macedonia) entre entera junto a Persia y la leyenda diga los dos.
+    gancho9x16: {lon: 27.5, zoom: 0.2}, contexto9x16: {zoom: -0.5},
     cierre: {centro: [41.5, 35.0], zoom: 5.0},
     bandos: [{nombre: 'Imperio aqueménida', color: '#B3362B', bando: 'Persia'}, {nombre: 'Ciudades griegas', color: '#2E5E9E', bando: 'Macedonia'}],
     A: {color: '#B3362B', bando: 'Persia'}, B: {color: '#2E5E9E', bando: 'Macedonia'}, pin: {color: '#B3362B', bando: 'Persia'},
