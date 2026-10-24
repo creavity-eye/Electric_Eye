@@ -71,7 +71,8 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
   interior lleva su área (`peso`) y regionDePlano da el centroide de área (`masa`); avisoRegion exige masa en y 760 ± 180
   aunque la zona llene el cuadro de arriba abajo (China arriba con Hainán abajo pasaba en mar-china-meridional, plano 1) y
   acercarRegiones centra ese centroide. `anadir_elementos` vuelve a aplicar la regla en un reel cuando se añaden países
-  después de la cámara (las hojas 9:16 de energía y ranking fallaban por eso). Prueba: `scripts/prueba-planos-cine.mjs`.
+  después de la cámara (las hojas 9:16 de energía y ranking fallaban por eso) y corregirVidas (`recortar_vidas`,
+  `plantilla_reel`) también, porque recortar vidas cambia lo resaltado (reel-90 fallaba). Prueba: `scripts/prueba-planos-cine.mjs`.
 - **Batallas 9:16** — `scripts/plantillas/casos.mjs` (verticalBatalla): en vertical la formación se abre a lo alto y se
   abre ×1,4 (filas separadas, no un bloque; los textos no se mueven), el contexto va sin giro centrado entre capital y campo (la ruta cabe a lo
   alto) y el gancho puede ir a otro centro (`gancho9x16`) para que se vean los dos bandos y la leyenda diga los dos.

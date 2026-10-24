@@ -2143,8 +2143,16 @@ const corregirVidas = (p) => {
   p.elementos = v.elementos;
   const l = ajustarLectura(p, {aceptar: sinFallosNuevos(revisarProyecto, p)});
   p.elementos = l.elementos;
+  // Reel: al recortar vidas cambia lo resaltado en cada plano; se vuelve a encuadrar la zona (regla 12, por su centroide
+  // de área), como los reels de 90 s (pulido 9:16: la plantilla reel-90 fallaba en la galería tras recortar_vidas).
+  let encuadres = 0;
+  if (esFormatoReel(p.ancho, p.alto) && p.camara?.length) {
+    const camara = structuredClone(p.camara);
+    encuadres = acercarRegiones({...p, camara}, puntoPais);
+    if (encuadres) p.camara = camara;
+  }
   const tramo = ([a, b]) => `${a}–${b ?? 'fin'} s`;
-  return [...v.cambios.map((c) => `«${c.nombre}»: ${tramo(c.antes)} → ${c.despues.map(tramo).join(' y ')} (los planos que lo nombran)`),
+  return [...(encuadres ? [`Regla 12: ${encuadres} plano(s) reencuadrado(s) para centrar la zona resaltada`] : []), ...v.cambios.map((c) => `«${c.nombre}»: ${tramo(c.antes)} → ${c.despues.map(tramo).join(' y ')} (los planos que lo nombran)`),
     ...l.cambios.map((c) => `«${c.texto}»: ${tramo(c.antes)} → ${tramo(c.despues)} (para que dé tiempo a leerlo)`)];
 };
 
