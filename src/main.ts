@@ -311,6 +311,25 @@ function aplicar(moverCamara = true) {
   actualizarCabezal();
 }
 
+// Lectura del lienzo diferida a un momento de reposo (overlay.ts, pedirLectura): el clic en «Demo» no espera a la GPU.
+let creditoLeido = '0';
+let lecturaPedida = false;
+let leerAhora = false;
+const pedirLectura = () => {
+  if (!lecturaPedida) {
+    lecturaPedida = true;
+    const leer = () => {
+      lecturaPedida = false;
+      leerAhora = true;
+      try { pintarPrevia(); } finally { leerAhora = false; }
+      creditoLeido = memoriaOverlay.get('credito') ?? creditoLeido;
+    };
+    if ('requestIdleCallback' in window) requestIdleCallback(leer, {timeout: 3000});
+    else setTimeout(leer, 500);
+  }
+  return creditoLeido;
+};
+
 function pintarPrevia() {
   aplicarOpticaPrevia(marco, p.opciones);
   // El desenfoque se repinta con el mapa: si cambia la óptica, se pide un fotograma.
@@ -323,7 +342,7 @@ function pintarPrevia() {
   // GPU esa lectura esperaba a todo el dibujo pendiente y la Demo bloqueaba el editor ~3 s más (perfil del 21-10).
   const ctx = overlay.getContext('2d', {willReadFrequently: true})!;
   ctx.clearRect(0, 0, overlay.width, overlay.height);
-  pintarOverlay(ctx, overlay.width, overlay.height, p, t, {datosEn: datosEnMapa(map), focoEn: focoEnMapa(map), presenciaEn: presenciaEnMapa(map), coberturasEn: coberturasEnMapa(map), rotulosEn: rotulosEnMapa(map), memoria: memoriaOverlay,
+  pintarOverlay(ctx, overlay.width, overlay.height, p, t, {datosEn: datosEnMapa(map), focoEn: focoEnMapa(map), presenciaEn: presenciaEnMapa(map), coberturasEn: coberturasEnMapa(map), rotulosEn: rotulosEnMapa(map), memoria: memoriaOverlay, pedirLectura: leerAhora ? undefined : pedirLectura,
     proyectar: (ll) => {
       const q = map.project(ll);
       const k = overlay.width / Math.max(1, map.getContainer().clientWidth);

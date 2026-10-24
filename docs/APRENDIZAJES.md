@@ -24,6 +24,7 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
 | 16 | Un nombre automático tapado por un texto de la pieza se apaga entero (caja medida con sus líneas reales), en TODOS los estilos y con la letra de cada uno; el revisor lo avisa aparte | «CONGRESO DE VIENA» sobre «REINO DE LAS DOS SICILIAS» en tres líneas (20-10); en el hipsométrico «ÁFRICA» bajo «ROMA EN SU APOGEO» y ciudades bajo títulos: solo valía en el atlas (23-10) |
 | 17 | El render espera a que estén los datos que pinta (fronteras del año), no a un reloj fijo | Bajo carga salían fronteras de otro año o ninguna (20-10) |
 | 18 | Ningún icono queda como cuadro blanco: un marcador sin texto es solo su punto (rojo, con pulso), sin cartela, chip ni placa vacíos; el revisor de fotogramas falla ante cualquier cuadro blanco macizo | Batalla de Boyacá (20-10): los extremos de la ruta medida Tunja–Puente de Boyacá salían como cuadros blancos |
+| 19 | En el editor nada lee píxeles de un lienzo (getImageData, toDataURL) dentro de un clic o de un pintado: la lectura espera a todo el dibujo pendiente de la GPU. Se pide para un momento de reposo (requestIdleCallback) y se repinta con el valor leído; se mide con `scripts/medir-demo-editor.mjs` | Editor tras pulsar «Demo»: la lectura del color de los créditos (overlay.ts, luminanciaMedia) bloqueaba 6,6–16,7 s con la CPU cargada (24-10); diferida, 0,8–1,5 s |
 
 ## Cómo se hacen cumplir
 
