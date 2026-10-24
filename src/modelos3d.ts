@@ -619,16 +619,62 @@ const crearMarca = (manga: number, color: string) => {
  * En el mapa el entorno se crea en el primer render (ver Capa3d.render), no aquí: onAdd corre dentro del ciclo de
  * MapLibre y la generación del PMREM cambia el estado del contexto.
  */
-export const iluminar = (escena: THREE.Scene, renderer?: THREE.WebGLRenderer) => {
-  escena.add(new THREE.HemisphereLight('#E9F1FF', '#9A8F82', 0.85));
+export const iluminar = (escena: THREE.Scene, renderer?: THREE.WebGLRenderer, aspecto: Aspecto3d = 'estudio') => {
+  const hemi = new THREE.HemisphereLight('#E9F1FF', '#9A8F82', 0.85);
+  hemi.name = 'luz-cielo';
   const sol = new THREE.DirectionalLight('#FFF1DC', 2.6);
+  sol.name = 'luz-sol';
   sol.position.copy(POS_SOL); // ejes del mundo: x este, y norte, z arriba
   const relleno = new THREE.DirectionalLight('#BFD4F2', 0.75);
+  relleno.name = 'luz-relleno';
   relleno.position.set(-POS_SOL.x, -POS_SOL.y, 0.7);
   const contra = new THREE.DirectionalLight('#F4F8FF', 1.35);
+  contra.name = 'luz-contra';
   contra.position.set(-POS_SOL.y, POS_SOL.x, 0.35);
-  escena.add(sol, sol.target, relleno, relleno.target, contra, contra.target);
+  escena.add(hemi, sol, sol.target, relleno, relleno.target, contra, contra.target);
+  aplicarAspecto3d(escena, aspecto, renderer);
   if (renderer) ponerEntorno(escena, renderer);
+};
+
+/**
+ * Acabado de las piezas 3D: 'estudio' (maqueta de atlas, el de siempre) o 'videojuego' (estrategia en tiempo real:
+ * sol cálido y duro, relleno frío bajo, contraluz fuerte que recorta la silueta, reflejos más vivos y curva ACES con
+ * más exposición: colores saturados y contraste de juego). Solo cambia luces, entorno y tonos de la escena; los
+ * materiales compartidos entre piezas no se tocan (otra escena con el acabado de estudio los vería cambiados).
+ */
+export type Aspecto3d = 'estudio' | 'videojuego';
+export const ACABADOS_3D: Record<Aspecto3d, {cielo: [string, string, number]; sol: [string, number]; relleno: [string, number];
+  contra: [string, number]; entorno: number; tonos: THREE.ToneMapping; exposicion: number}> = {
+  estudio: {cielo: ['#E9F1FF', '#9A8F82', 0.85], sol: ['#FFF1DC', 2.6], relleno: ['#BFD4F2', 0.75], contra: ['#F4F8FF', 1.35],
+    entorno: 0.45, tonos: THREE.NeutralToneMapping, exposicion: 0.92},
+  videojuego: {cielo: ['#CFE4FF', '#5E6B3A', 0.55], sol: ['#FFD9A0', 3.6], relleno: ['#7FA6E0', 0.55], contra: ['#E8F6FF', 2.4],
+    entorno: 0.8, tonos: THREE.ACESFilmicToneMapping, exposicion: 1.18},
+};
+
+/** Pone en la escena el acabado pedido (las luces deben venir de iluminar). Devuelve true si cambió algo. */
+export const aplicarAspecto3d = (escena: THREE.Scene, aspecto: Aspecto3d, renderer?: THREE.WebGLRenderer) => {
+  if (escena.userData.aspecto3d === aspecto) return false;
+  const a = ACABADOS_3D[aspecto];
+  escena.userData.aspecto3d = aspecto;
+  const hemi = escena.getObjectByName('luz-cielo') as THREE.HemisphereLight | undefined;
+  if (hemi) {
+    hemi.color.set(a.cielo[0]);
+    hemi.groundColor.set(a.cielo[1]);
+    hemi.intensity = a.cielo[2];
+  }
+  for (const [nombre, [color, intensidad]] of [['luz-sol', a.sol], ['luz-relleno', a.relleno], ['luz-contra', a.contra]] as const) {
+    const l = escena.getObjectByName(nombre) as THREE.DirectionalLight | undefined;
+    if (l) {
+      l.color.set(color);
+      l.intensity = intensidad;
+    }
+  }
+  if (escena.environment) escena.environmentIntensity = a.entorno;
+  if (renderer && escena.environment) {
+    renderer.toneMapping = a.tonos;
+    renderer.toneMappingExposure = a.exposicion;
+  }
+  return true;
 };
 
 const entornos = new WeakMap<THREE.WebGLRenderer, THREE.Texture>();
@@ -641,10 +687,11 @@ export const ponerEntorno = (escena: THREE.Scene, renderer: THREE.WebGLRenderer)
     pmrem.dispose();
     entornos.set(renderer, t);
   }
+  const a = ACABADOS_3D[(escena.userData.aspecto3d as Aspecto3d) ?? 'estudio'];
   escena.environment = t;
-  escena.environmentIntensity = 0.45;
-  renderer.toneMapping = THREE.NeutralToneMapping;
-  renderer.toneMappingExposure = 0.92;
+  escena.environmentIntensity = a.entorno;
+  renderer.toneMapping = a.tonos;
+  renderer.toneMappingExposure = a.exposicion;
 };
 
 /**
@@ -687,6 +734,8 @@ class Capa3d implements CustomLayerInterface {
   datos: Modelo3d[] = [];
   /** Tiempo del proyecto (s): anima las estelas de forma reproducible. */
   tiempo = 0;
+  /** Acabado de las piezas (src/estilos.ts: 'videojuego' en el estilo del mismo nombre). */
+  aspecto: Aspecto3d = 'estudio';
 
   private gl: WebGLRenderingContext | WebGL2RenderingContext | null = null;
   private luces = false;
@@ -941,7 +990,14 @@ class Capa3d implements CustomLayerInterface {
     }
     this.renderer.resetState();
     // El reflejo de estudio se prefiltra una sola vez, aquí y no en onAdd: con el contexto ya en manos de Three.js.
+    aplicarAspecto3d(this.escena, this.aspecto);
     if (!this.escena.environment) ponerEntorno(this.escena, this.renderer);
+    else {
+      const a = ACABADOS_3D[this.aspecto];
+      this.renderer.toneMapping = a.tonos;
+      this.renderer.toneMappingExposure = a.exposicion;
+      this.escena.environmentIntensity = a.entorno;
+    }
     this.renderer.render(this.escena, this.camara);
     // Deja el contexto en el estado de fábrica (caras, mezcla, profundidad, viewport, programa): MapLibre vuelve a
     // fijar el suyo tras la capa, pero así ningún estado de Three.js (FRONT_FACE, CULL_FACE…) se cuela al siguiente pase.
@@ -980,7 +1036,7 @@ const claveDe = (d: Modelo3d) => `${d.modelo}|${d.color}|${d.clave ?? ''}|${d.pa
 const capas = new WeakMap<MapLibre, Capa3d>();
 
 /** Pone los modelos 3D del fotograma. La capa se crea (o se vuelve a crear tras un cambio de estilo) aquí. */
-export const fijarModelos = (map: MapLibre, datos: Modelo3d[], t = 0) => {
+export const fijarModelos = (map: MapLibre, datos: Modelo3d[], t = 0, aspecto: Aspecto3d = 'estudio') => {
   let capa = capas.get(map);
   if (!capa) {
     capa = new Capa3d();
@@ -995,5 +1051,6 @@ export const fijarModelos = (map: MapLibre, datos: Modelo3d[], t = 0) => {
   }
   capa.datos = datos;
   capa.tiempo = t;
+  capa.aspecto = aspecto;
   map.triggerRepaint();
 };

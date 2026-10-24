@@ -34,6 +34,7 @@ import {iniciarFluidez} from './fluidez';
 import {buscarEnCatalogo, tarjetaDe} from './personajes-catalogo';
 import {datosTarjeta} from '../servidor/personajes.mjs';
 import {duracionPropuesta, FUNDIDO_LECTURA, LECTURA, lecturaDe, textoDeLectura} from '../servidor/lectura.mjs';
+import {camaraEstrategia} from './videojuego';
 import {
   cambiarFormato, type ElemCapa, type Elemento, type FormaCapa, type EstiloId, OPCIONES_DE_ESTILO, type Keyframe, type LonLat, normalizar, type OpcionesEstilo, type PresetEstilo, type Proyecto,
   normalizarToma, proyectoDemo, proyectoNuevo, type TipoElemento, uid,
@@ -228,7 +229,7 @@ const recargarEstilo = () => {
 
 const atribucionDe = (id: EstiloId, o: OpcionesEstilo) => {
   const a = [ATRIBUCION.ne];
-  if (o.relieve || o.terreno3d || id === 'realista') a.push(ATRIBUCION.terreno);
+  if (o.relieve || o.terreno3d || id === 'realista' || id === 'videojuego') a.push(ATRIBUCION.terreno);
   if (id === 'satelite') a.push(ATRIBUCION.satelite);
   if (id === 'luces') a.push(ATRIBUCION.luces);
   if (id === 'hipsometrico') a.push(ATRIBUCION.hipsometrico);
@@ -1395,6 +1396,8 @@ function renderEstilos() {
     b.addEventListener('click', () => {
       p.estilo = id;
       Object.assign(p.opciones, OPCIONES_DE_ESTILO[id] ?? {});
+      // Videojuego: las tomas en planta pasan a la cámara de estrategia (src/videojuego.ts).
+      if (id === 'videojuego') p.camara = camaraEstrategia(p.camara);
       confirmar();
       renderEstilos();
       renderOpciones();
@@ -2433,6 +2436,8 @@ iniciarPuente(async (accion, d) => {
       // Proyecto nuevo o estilo nuevo: primero los ajustes propios del estilo, luego los pedidos.
       if (d.estiloNuevo || !(d.proyecto as Partial<Proyecto>).opciones) {
         Object.assign(np.opciones, OPCIONES_DE_ESTILO[np.estilo] ?? {}, (d.opciones as object) ?? {});
+        // Estilo videojuego pedido desde el chat: misma cámara de estrategia que al elegirlo en el editor.
+        if (d.estiloNuevo && np.estilo === 'videojuego') np.camara = camaraEstrategia(np.camara);
       }
       // El chat cambió de ciudad (herramienta ciudad()): el selector del editor la enseña.
       ciudadPedida = (d.ciudad as {id?: string; modo?: ModoCiudad} | undefined) ?? null;

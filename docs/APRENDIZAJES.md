@@ -27,6 +27,7 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
 | 19 | Ninguna cifra en pantalla sale de memoria: se pide a una API abierta con dato_con_fuente (Banco Mundial, Wikidata, EIA, R4V, ACNUR) o está en servidor/datos/cifras-verificadas.json; las medidas sobre el mapa van en su lista de excepciones con motivo | El reel de Taiwán mostraba «96 % de energía importada» cuando el guion y el registro ya decían 95 % (24-10) |
 | 20 | En el editor nada lee píxeles de un lienzo (getImageData, toDataURL) dentro de un clic o de un pintado: la lectura espera a todo el dibujo pendiente de la GPU. Se pide para un momento de reposo (requestIdleCallback) y se repinta con el valor leído; se mide con `scripts/medir-demo-editor.mjs` | Editor tras pulsar «Demo»: la lectura del color de los créditos (overlay.ts, luminanciaMedia) bloqueaba 6,6–16,7 s con la CPU cargada (24-10); diferida, 0,8–1,5 s |
 | 21 | Las fronteras de época son del momento del hecho: si la instantánea más cercana es posterior a un cambio decisivo se pide una anterior (`epoca({fronteras})`) y la fuente lo aclara; un error de los datos de época se corrige en su preparación (`CORRECCIONES`), nunca se tapa en un mapa. Las cifras de una etiqueta no se parten entre líneas | Batallas 24-10: Gaugamela (331 a. C.) caía en las fronteras de 323, ya imperio de Alejandro; en 1815 Waterloo salía en el «Imperio austríaco» (historical-basemaps); «50 / 000–250 000» partido en la tarjeta de la cifra |
+| 22 | Un estilo nuevo se registra en TODAS partes a la vez (tipo EstiloId, nombre, paleta, opciones, MCP, chat, «Estilo: …» del pedido) y un acabado 3D por estilo solo cambia luces, entorno y tonos de la escena, nunca los materiales compartidos entre piezas (los usan otras escenas: catálogo, monumentos) | Estilo videojuego, H fase 1 (24-10): el MCP tenía la lista de estilos copiada en tres sitios |
 
 ## Cómo se hacen cumplir
 
@@ -81,3 +82,6 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
   (geometriaCifra pega los grupos de miles y el «≈»). Probado con las variantes Gaugamela, Hastings y Waterloo de la
   plantilla «Batalla histórica» (`scripts/plantillas/casos.mjs`, nota ≥ 9 en 16:9 y 9:16, bloqueantes en
   `scripts/noche/verificar.mjs` y `scripts/plantillas/comprobar-plantillas.mjs`).
+- **Regla 22** — `scripts/prueba-videojuego.mjs` (en `scripts/noche/verificar.mjs`): el estilo videojuego en EstiloId,
+  NOMBRES_ESTILO, PALETAS, OPCIONES_DE_ESTILO, las tres listas de `servidor/mcp.mjs`, el chat y `servidor/estilo-pedido.mjs`;
+  acabado 3D en `src/modelos3d.ts` (ACABADOS_3D/aplicarAspecto3d: luces por nombre, entorno y tone mapping de la escena).
