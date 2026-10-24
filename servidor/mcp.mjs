@@ -2,7 +2,7 @@
 // Conector MCP de Electric Eye: le da a Claude (app de escritorio o Claude Code) las
 // herramientas para dirigir el editor. Habla con la pestaña abierta a través del puente
 // local (puente.mjs). Si el puente no está en marcha, lo arranca aquí mismo.
-import {esDe, zonaEpoca} from './zona-epoca.mjs';
+import {esDe, zonaResaltada} from './zona-epoca.mjs';
 import {request as httpRequest} from 'node:http';
 import {asignarBandos} from './bandos-leyenda.mjs';
 import {aplicarEstiloPedido} from './estilo-pedido.mjs';
@@ -1163,9 +1163,9 @@ const ZONAS_SEGURAS_MARGENES = {estandar: {arriba: 220, abajo: 380, derecha: 140
   'meta-reels': {arriba: 269, abajo: 672, derecha: 65, izquierda: 65}, universal: {arriba: 269, abajo: 672, derecha: 242, izquierda: 122}};
 const zonaSeguraDeId = (id) => ZONAS_SEGURAS_MARGENES[id] ?? ZONAS_SEGURAS_MARGENES.estandar;
 /** Punto del nombre de un país (paises-etiquetas), para el reencuadre. */
-const puntoPais = (iso) => LUGARES.find((l) => l.tipo === 'pais' && l.iso === iso)?.centro ?? null;
-// Regla 12 con las zonas de una época (servidor/zona-epoca.mjs).
-puntoPais.zona = zonaEpoca;
+export const puntoPais = (iso) => LUGARES.find((l) => l.tipo === 'pais' && l.iso === iso)?.centro ?? null;
+// Regla 12 con la forma de las zonas resaltadas, de una época o países de hoy (servidor/zona-epoca.mjs).
+puntoPais.zona = zonaResaltada;
 
 servidor.registerTool('cambiar_formato', {
   title: 'Cambiar formato', description: 'Pasa la pieza a otro formato: 16:9 (horizontal, YouTube), 4K (3840×2160), 9:16 (Reel/TikTok/Shorts, 1080×1920), 9:16-4K (Reel 4K, 2160×3840), 4:5, 1:1 o 4:3. Reencuadra cada plano con su foco: los pins, zonas, textos, rutas y nombres de país resaltados que se veían en el formato de antes quedan dentro de la zona útil del nuevo (en vertical, la zona segura de la app), con centro y zoom recalculados; los planos sin piezas, ∓0,8 de zoom entre 16:9 y 9:16, la mitad del cambio de ancho en los demás pares y nada entre 1080p y 4K (misma proporción); al cambiar de orientación en el atlas, inclinación +4° en vertical (entre 60 y 65°) y −4° al volver. También fija fps (hasta 60; 4K/60 es ≈ 8 veces más lento que 1080p/30: usa estimar_render) y la zona segura vertical (estandar, meta-reels, universal; ninguna cifra es oficial verificada, ver src/formatos.ts). Después revisa con vista_previa: títulos y fichas deben quedar dentro de la zona segura.',

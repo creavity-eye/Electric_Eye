@@ -3,10 +3,11 @@
 // Uso: node scripts/prueba-planos-cine.mjs
 import assert from 'node:assert/strict';
 import {readFileSync, readdirSync} from 'node:fs';
-import {adaptarCamaraReel, avisosReel, centroDelSujeto, generarPlanoCine, medirPlano, PLANOS_CINE, REEL, sujetoDePlano, TIPOS_CINE}
+import {acercarRegiones, adaptarCamaraReel, avisosReel, centroDelSujeto, generarPlanoCine, medirPlano, PLANOS_CINE, REEL, sujetoDePlano, TIPOS_CINE}
   from '../servidor/planos-cine.mjs';
 import {desfaseOptico, planosDe} from '../servidor/reencuadre.mjs';
 import {montarPlanos} from '../servidor/direccion.mjs';
+import {conZonaEpoca} from '../servidor/zona-epoca.mjs';
 
 let fallos = 0;
 const caso = (nombre, fn) => {
@@ -109,10 +110,25 @@ caso('los 18 reels de la galería cumplen §7 (sin avisos de cámara del reel)',
   assert.equal(archivos.length, 18);
   for (const f of archivos) {
     const p = JSON.parse(readFileSync(new URL(f, dir), 'utf8'));
-    const a = avisosReel(p, {lugarPais: (iso) => punto.get(iso)});
+    // Con la forma de las zonas resaltadas (países de hoy y de época), como el revisor y la galería (regla 12).
+    const a = avisosReel(p, {lugarPais: conZonaEpoca((iso) => punto.get(iso))});
     if (a.length) malos.push(`${f}: ${a[0]}`);
   }
   assert.deepEqual(malos, []);
+});
+
+caso('regla 12 con países de hoy: China sola arriba con medio cuadro vacío avisa y acercarRegiones la centra', () => {
+  const etiquetas = JSON.parse(readFileSync(new URL('../public/data/paises-etiquetas.geojson', import.meta.url), 'utf8'));
+  const punto = new Map(etiquetas.features.map((f) => [f.properties.iso, f.geometry.coordinates]));
+  const lugar = conZonaEpoca((iso) => punto.get(iso));
+  // Plano 1 de china-vs-eeuu 9:16 antes del encargo D (24-10): China arriba, mar y Borneo en la mitad de abajo.
+  const p = {ancho: 1080, alto: 1920, duracion: 3, estilo: 'atlas', elementos: [{id: 'c', tipo: 'pais', iso: 'CHN', desde: 0.9}],
+    camara: [{t: 0, centro: [120, 24], zoom: 2.8, rumbo: -12.25, inclinacion: 55, curva: 'suave', plano: 'plano_general'},
+      {t: 2.99, centro: [120, 24], zoom: 2.979, rumbo: -12.25, inclinacion: 55, curva: 'suave'}]};
+  assert.ok(avisosReel(p, {lugarPais: lugar}).some((x) => x.includes('zona de interés')), 'sin aviso de la zona');
+  assert.ok(!avisosReel(p, {lugarPais: (iso) => punto.get(iso)}).some((x) => x.includes('zona de interés')), 'con solo el punto ya avisaba');
+  assert.equal(acercarRegiones(p, lugar), 1);
+  assert.deepEqual(avisosReel(p, {lugarPais: lugar}).filter((x) => x.includes('zona de interés')), []);
 });
 
 console.log(fallos ? `\n${fallos} prueba(s) fallaron` : '\nTodo bien');

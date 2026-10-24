@@ -15,7 +15,7 @@ import {normalizar, recortarVidas} from '../../servidor/vida-guion.mjs';
 import {ajustarLectura, sinFallosNuevos} from '../../servidor/legibilidad.mjs';
 
 const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
-const {completar, revisarProyecto} = await import('../../servidor/mcp.mjs');
+const {completar, revisarProyecto, puntoPais} = await import('../../servidor/mcp.mjs');
 const cine = await import('../../servidor/planos-cine.mjs').catch(() => null);
 const SALIDA = join(RAIZ, 'scripts/reel-maestro/proyectos');
 mkdirSync(SALIDA, {recursive: true});
@@ -79,7 +79,8 @@ for (const clave of process.argv[2] ? [process.argv[2]] : Object.keys(GUIONES)) 
   // Reglas de cámara del reel con los textos ya puestos: el centrado del sujeto (§7.1) cuenta también los rótulos, como
   // el revisor (antes se centraba sin ellos y 1 plano por reel quedaba fuera de x 540 ± 60 / y 760 ± 80).
   if (cine?.adaptarCamaraReel) {
-    const a = cine.adaptarCamaraReel(p, p.camara, {ancho: p.ancho, alto: p.alto, duracion: p.duracion});
+    // Con lugarPais (punto y forma de cada país resaltado): la regla 12 (zona de interés centrada) se corrige aquí.
+    const a = cine.adaptarCamaraReel(p, p.camara, {ancho: p.ancho, alto: p.alto, duracion: p.duracion, lugarPais: puntoPais});
     p.camara = a.camara.map((k) => ({...k, id: uid()}));
     notas.push(...a.notas);
   }
@@ -91,6 +92,10 @@ for (const clave of process.argv[2] ? [process.argv[2]] : Object.keys(GUIONES)) 
   for (const e of p.elementos) if ([e.iso, e.nombre].some((k) => k && prot.has(normalizar(k)))) e.fijo = true;
   const vidas = recortarVidas(p, {nuevoId: () => uid()});
   p.elementos = vidas.elementos;
+  // Con las vidas recortadas cambia lo resaltado en cada plano: se vuelve a encuadrar (regla 12), como la galería.
+  if (cine?.adaptarCamaraReel && vidas.cambios.length) {
+    p.camara = cine.adaptarCamaraReel(p, p.camara, {ancho: p.ancho, alto: p.alto, duracion: p.duracion, lugarPais: puntoPais}).camara.map((k) => ({...k, id: uid()}));
+  }
   const lect = ajustarLectura(p, {aceptar: sinFallosNuevos(revisarProyecto, p)});
   p.elementos = lect.elementos;
   for (const c of vidas.cambios) notas.push(`vida: «${c.nombre}» ${c.antes.join('–')} → ${c.despues.map((x) => x.join('–')).join(', ')}`);

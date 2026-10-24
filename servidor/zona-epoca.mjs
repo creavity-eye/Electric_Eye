@@ -69,5 +69,30 @@ export const zonaEpoca = (id, e) => {
   return formas.get(clave);
 };
 
-/** lugarPais con la forma de las zonas de época (regionDePlano la lee en lugarPais.zona). */
-export const conZonaEpoca = (lugarPais) => Object.assign((iso) => lugarPais(iso), {zona: zonaEpoca});
+// Países de hoy (encargo D, 24-10): también se mide su forma (public/data/paises.geojson), no solo el punto del nombre.
+// Antes un país solo (o dos) arriba con medio cuadro vacío pasaba, porque la regla pedía ≥ 3 nombres en cuadro.
+const DATOS = join(DIR, '..');
+let paisesHoy = null;
+const formasHoy = new Map();
+/** Vértices (contorno + rejilla interior) del país de hoy `iso`, o null. */
+export const zonaPaisHoy = (iso) => {
+  if (!iso) return null;
+  if (!formasHoy.has(iso)) {
+    let v = null;
+    try {
+      paisesHoy ??= JSON.parse(readFileSync(join(DATOS, 'paises.geojson'), 'utf8')).features;
+      const xs = paisesHoy.filter((q) => q.properties?.iso === iso && q.geometry);
+      v = xs.length ? xs.flatMap((x) => [...verticesDe(x.geometry), ...rejillaDentro(x.geometry)]) : null;
+    } catch {
+      v = null;
+    }
+    formasHoy.set(iso, v);
+  }
+  return formasHoy.get(iso);
+};
+
+/** Forma de cualquier zona resaltada: la entidad de su época (e.epoca) o el país de hoy. */
+export const zonaResaltada = (id, e) => (e?.epoca != null ? zonaEpoca(id, e) : zonaPaisHoy(id));
+
+/** lugarPais con la forma de las zonas resaltadas, de época y de hoy (regionDePlano la lee en lugarPais.zona). */
+export const conZonaEpoca = (lugarPais) => Object.assign((iso) => lugarPais(iso), {zona: zonaResaltada});

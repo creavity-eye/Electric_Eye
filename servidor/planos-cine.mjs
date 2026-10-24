@@ -301,7 +301,7 @@ const dominante = (m) => {
  * en el plano (su `desde` cae en él: lo que el plano cuenta) y que se ven en el cuadro (con un margen del 15 %) en algún
  * momento del plano. Vacío si el plano no estrena ninguna pieza (entonces el sujeto es el centro de la cámara).
  */
-export const sujetoDePlano = (p, t0, t1, lugarPais = null, camara = p.camara) => {
+export const sujetoDePlano = (p, t0, t1, lugarPais = null, camara = p.camara, vivas = false) => {
   const W = anchoRefDe(p.ancho, p.alto);
   const dy = desfaseOptico(p.ancho, p.alto);
   const planos = planosDe(camara);
@@ -319,7 +319,8 @@ export const sujetoDePlano = (p, t0, t1, lugarPais = null, camara = p.camara) =>
     // Una pieza que vuelve porque un rótulo la nombra (vida-guion.mjs, objetosConSuRotulo) no es lo que el plano encuadra.
     if (e.vuelve) continue;
     const desde = e.desde ?? 0;
-    if (desde < t0 - 0.3 || desde >= t1 - 0.3) continue;
+    // vivas: también las piezas que siguen de un plano anterior (un corte de ritmo sobre la misma flota).
+    if ((!vivas && desde < t0 - 0.3) || desde >= t1 - 0.3 || (vivas && e.hasta != null && e.hasta <= t0 + 0.3)) continue;
     for (const q of puntosDe(e, lugarPais)) {
       const visto = ts.some((t) => {
         if (t < desde) return false;
@@ -368,13 +369,16 @@ export const regionDePlano = (p, pl, t0, t1, lugarPais = null) => {
     const clave = `${iso}|${e.epoca ?? ''}`;
     if (vistos.has(clave)) continue;
     const forma = zona?.(iso, e);
+    const yy = [];
     if (forma?.length) {
-      const yy = [];
       for (const q of forma) {
         const s = proyectar(v, q, dy);
         if (s && Math.abs(s.x) <= W / 2 && Math.abs(s.y * k) <= 960) yy.push(960 + s.y * k);
       }
-      if (yy.length < 2) continue;
+      // Un país de hoy casi fuera de cuadro (o muy pequeño) sin forma visible sigue contando por el punto de su nombre.
+      if (yy.length < 2 && e.epoca != null) continue;
+    }
+    if (forma?.length && yy.length >= 2) {
       vistos.add(clave);
       conForma++;
       altoForma = Math.max(altoForma, Math.max(...yy) - Math.min(...yy));
@@ -393,6 +397,12 @@ export const regionDePlano = (p, pl, t0, t1, lugarPais = null) => {
   const [a, b] = [Math.min(...ys), Math.max(...ys)];
   return {n: vistos.size, y: (a + b) / 2, alto: b - a, abajo: b, forma: conForma > 0};
 };
+
+/**
+ * ¿La región es contexto de las piezas del plano? Sí si estrena piezas o si siguen en cuadro las de un plano anterior
+ * (Ormuz 9:16, 24-10: un corte de ritmo sobre la flota; centrar Arabia Saudí la sacaba de la zona útil).
+ */
+export const regionEsContexto = (p, pl, t0, t1, lugarPais) => sujetoDePlano(p, t0, t1, lugarPais, p.camara, true).length > 0;
 
 /**
  * Aviso de encuadre de la región (null si cumple): su centro en y 760 ± 180 y, si es una franja estrecha (< 200 px de
@@ -426,43 +436,50 @@ export const acercarRegiones = (pv, lugarPais) => {
   planosDe(pv.camara).forEach((pl, i, todos) => {
     if (pl.some((k) => k.seguir) || esGlobo(pv, pl)) return;
     const fin = i + 1 < todos.length ? todos[i + 1][0].t : Math.max(pl[pl.length - 1].t, dur);
-    const conSujeto = sujetoDePlano(pv, pl[0].t, fin, lugarPais).length > 0;
+    const conSujeto = regionEsContexto(pv, pl, pl[0].t, fin, lugarPais);
     if (!avisoRegion(regionDePlano(pv, pl, pl[0].t, fin, lugarPais), conSujeto)) return;
     const original = pl.map((q) => q.zoom);
     const centros = pl.map((q) => q.centro);
     const fueraAntes = fueraDeZona(pv).filter((x) => x.plano === i).length;
     // Plano sin sujeto propio (un gráfico, un título): la cámara se mueve en vertical para centrar la región en y 760.
-    if (!sujetoDePlano(pv, pl[0].t, fin, lugarPais).length) {
-      const W = anchoRefDe(pv.ancho, pv.alto), dyo = desfaseOptico(pv.ancho, pv.alto);
-      const tm = (pl[0].t + fin) / 2;
-      const vm = vistaEnPlano(pl, tm);
-      const k = 1080 / W;
-      // Con forma (lugarPais.zona), lo que la zona ocupa en cuadro; sin ella, el punto del nombre (regionDePlano).
-      const pts = (pv.elementos ?? []).filter((e) => e.tipo === 'pais' && !e.oculto && (e.epoca == null || lugarPais.zona) &&
-        (e.desde ?? 0) < fin - 0.3 && (e.hasta == null || e.hasta > pl[0].t + 0.3)).flatMap((e) => {
-        const forma = lugarPais.zona?.(e.iso ?? e.pais, e);
-        if (forma?.length) return forma.filter((q) => { const s = proyectar(vm, q, dyo); return s && Math.abs(s.x) <= W / 2 && Math.abs(s.y * k) <= 960; });
-        if (e.epoca != null) return [];
-        const q = lugarPais(e.iso ?? e.pais);
-        const s = Array.isArray(q) && proyectar(vm, q, dyo);
-        return s && Math.abs(s.x) <= W / 2 && Math.abs(s.y) <= 270 ? [q] : [];
-      });
-      const c = cajaPts(vm, pts, dyo);
-      if (c) {
+    // Se repite unas veces: al moverse entra en cuadro más forma de la zona (un país grande) y su centro cambia.
+    const sinSujeto = !sujetoDePlano(pv, pl[0].t, fin, lugarPais).length;
+    const W = anchoRefDe(pv.ancho, pv.alto), dyo = desfaseOptico(pv.ancho, pv.alto), k = 1080 / W;
+    const recentrar = () => {
+      for (let it = 0; it < 6; it++) {
+        if (!avisoRegion(regionDePlano(pv, pl, pl[0].t, fin, lugarPais), conSujeto)) return true;
+        const vm = vistaEnPlano(pl, (pl[0].t + fin) / 2);
+        // Con forma (lugarPais.zona), lo que la zona ocupa en cuadro; sin ella, el punto del nombre (regionDePlano).
+        const pts = (pv.elementos ?? []).filter((e) => e.tipo === 'pais' && !e.oculto && (e.epoca == null || lugarPais.zona) &&
+          (e.desde ?? 0) < fin - 0.3 && (e.hasta == null || e.hasta > pl[0].t + 0.3)).flatMap((e) => {
+          const forma = lugarPais.zona?.(e.iso ?? e.pais, e);
+          const vis = (forma ?? []).filter((q) => { const s = proyectar(vm, q, dyo); return s && Math.abs(s.x) <= W / 2 && Math.abs(s.y * k) <= 960; });
+          if (vis.length >= 2 || (forma?.length && e.epoca != null)) return vis;
+          if (e.epoca != null) return [];
+          const q = lugarPais(e.iso ?? e.pais);
+          const s = Array.isArray(q) && proyectar(vm, q, dyo);
+          return s && Math.abs(s.x) <= W / 2 && Math.abs(s.y) <= 270 ? [q] : [];
+        });
+        const c = cajaPts(vm, pts, dyo);
+        if (!c) return false;
         const cx = (c[0] + c[2]) / 2;
         const nuevo = centrar(vm, pts, [cx - 1e-9, dyo - 1e-9, cx + 1e-9, dyo + 1e-9], dyo);
         const [mx0, my0] = aMerc(vm.centro), [mx1, my1] = aMerc(nuevo);
-        pl.forEach((q, j) => { const [x, y] = aMerc(centros[j]); q.centro = deMerc([x + mx1 - mx0, y + my1 - my0]).map(r5); });
-        if (!avisoRegion(regionDePlano(pv, pl, pl[0].t, fin, lugarPais), conSujeto) && fueraDeZona(pv).filter((x) => x.plano === i).length <= fueraAntes) {
-          acercados++;
-          return;
-        }
-        pl.forEach((q, j) => { q.centro = centros[j]; });
+        pl.forEach((q) => { const [x, y] = aMerc(q.centro); q.centro = deMerc([x + mx1 - mx0, y + my1 - my0]).map(r5); });
       }
+      return !avisoRegion(regionDePlano(pv, pl, pl[0].t, fin, lugarPais), conSujeto);
+    };
+    if (sinSujeto) {
+      if (recentrar() && fueraDeZona(pv).filter((x) => x.plano === i).length <= fueraAntes) {
+        acercados++;
+        return;
+      }
+      pl.forEach((q, j) => { q.centro = centros[j]; });
     }
     for (let dz = 0.1; dz <= 1.6 + 1e-9; dz += 0.1) {
-      pl.forEach((q, j) => { q.zoom = r3(original[j] + dz); });
-      if (avisoRegion(regionDePlano(pv, pl, pl[0].t, fin, lugarPais), conSujeto)) continue;
+      pl.forEach((q, j) => { q.zoom = r3(original[j] + dz); q.centro = centros[j]; });
+      // Sin sujeto, el acercamiento se combina con el recentrado (la zona arriba de un país grande no baja solo con zoom).
+      if (avisoRegion(regionDePlano(pv, pl, pl[0].t, fin, lugarPais), conSujeto) && !(sinSujeto && recentrar())) continue;
       const pts = sujetoDePlano(pv, pl[0].t, fin, lugarPais);
       const c = centroDelSujeto(pv, pl, pl[0].t, fin, pts);
       if (c && (Math.abs(c.y - REEL.centroY) > REEL.toleranciaY || Math.abs(c.x - REEL.centroX) > REEL.toleranciaX)) continue;
@@ -470,7 +487,7 @@ export const acercarRegiones = (pv, lugarPais) => {
       acercados++;
       return;
     }
-    pl.forEach((q, j) => { q.zoom = original[j]; });
+    pl.forEach((q, j) => { q.zoom = original[j]; q.centro = centros[j]; });
   });
   return acercados;
 };
@@ -520,7 +537,7 @@ export const avisosReel = (p, {lugarPais = null} = {}) => {
       if (alta) avisos.push(`${tramo}: inclinación ${alta.inclinacion}°; en el reel, como mucho ${REEL.inclinacionMax}° para no deformar los rótulos (§7.9).`);
     }
     const pts = esGlobo(p, pl) ? [] : sujetoDePlano(p, t0, t1, lugarPais);
-    const reg = esGlobo(p, pl) ? null : avisoRegion(regionDePlano(p, pl, t0, t1, lugarPais), pts.length > 0);
+    const reg = esGlobo(p, pl) ? null : avisoRegion(regionDePlano(p, pl, t0, t1, lugarPais), pts.length > 0 || regionEsContexto(p, pl, t0, t1, lugarPais));
     if (reg) avisos.push(`${tramo}: encuadre desplazado: ${reg}. Acércate a la zona (más zoom) o centra la cámara en ella; cambiar_formato lo hace solo.`);
     const c = centroDelSujeto(p, pl, t0, t1, pts);
     if (c && (Math.abs(c.y - REEL.centroY) > REEL.toleranciaY || Math.abs(c.x - REEL.centroX) > REEL.toleranciaX)) {

@@ -17,7 +17,7 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
 | 9 | Una capa que se pone con un botón se ve al instante, también con el editor parado en 0 s | Rutas comerciales invisibles al pulsar (19-10) |
 | 10 | Los vídeos finales los renderiza el usuario con su GPU; los agentes entregan proyectos y hojas de fotogramas | Render por software, ~16 s por fotograma |
 | 11 | Una medida («≈ 480 km») va en el plano de lo que mide (pieza o línea de medida); nunca la traslada el ajuste de lectura a otro plano | Naval 9:16: «≈ 480 km» acababa en el último plano y parecía el largo de la ruta de los aviones (20-10) |
-| 12 | En vertical, la zona de interés (≥ 3 países resaltados en cuadro, o cualquier zona de época medida por su forma) va centrada en y 760 ± 180 y no es una franja estrecha con media pantalla de relleno debajo | Elecciones 9:16: Europa arriba y medio cuadro de norte de África (20-10); épocas 9:16: el Imperio aqueménida arriba y no contaba por no ser un país de hoy (20-10) |
+| 12 | En vertical, la zona de interés (cualquier zona resaltada, país de hoy o de época, medida por su forma real en cuadro; sin forma, ≥ 3 nombres) va centrada en y 760 ± 180 y no es una franja estrecha con media pantalla de relleno debajo | Elecciones 9:16: Europa arriba y medio cuadro de norte de África (20-10); épocas 9:16: el Imperio aqueménida arriba y no contaba por no ser un país de hoy (20-10); países de hoy 9:16 (24-10): China o Vietnam solos arriba con medio cuadro vacío pasaban por no llegar a 3 nombres |
 | 13 | Un rótulo de objeto («Petroleros», «Portaaviones») solo sale con su objeto a la vista; recortar_vidas le devuelve la vida en el plano del rótulo | Explicador de Ormuz: «Petroleros» sobre mar vacío (20-10) |
 | 14 | Nada mueve ni repinta un control de la barra mientras está en uso (desplegable abierto) ni mientras hay un botón pulsado (se reajusta al soltar); se prueba con clic real y CPU cargada (scripts/prueba-barra.mjs, scripts/prueba-menu-mas.mjs) | «Formato» y «Zona segura» no se dejaban usar: la barra se replegaba y los cerraba (20-10); todas las acciones del menú «⋯ Más» fallaban con una pulsación normal (20-10) |
 | 15 | Un mapa de época no impone estilo (atlas por defecto) y sale limpio: rotula los protagonistas y sus vecinos inmediatos, en español, sin culturas sin estado; «Todos los nombres» es opcional | Épocas 20-10: «Bell-shaped burials culture», «White Sheep Turks» y decenas de pueblos rotulados; grabado obligatorio antes de 1900 |
@@ -58,3 +58,9 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
   `src/capas.ts` (texto del marcador recortado). `servidor/cuadros-blancos.mjs` detecta cuadros blancos macizos en un
   fotograma; lo usan `scripts/comprobar-reel.mjs` (fotogramas de la galería) y `scripts/prueba-cuadros-blancos.mjs`
   (caso Tunja 16:9 y 9:16 y plantillas ataque y ruta-comercial), los dos bloqueantes en `scripts/noche/verificar.mjs`.
+- **Regla 12 (países de hoy)** — `servidor/zona-epoca.mjs` (zonaPaisHoy/zonaResaltada: contorno y rejilla interior de
+  `public/data/paises.geojson`), `servidor/planos-cine.mjs` (regionDePlano mide la forma; acercarRegiones recentra en
+  bucle y combina zoom + recentrado en planos sin sujeto; regionEsContexto: la región es contexto si siguen en cuadro las
+  piezas de un plano anterior, p. ej. la flota de Ormuz tras un corte de ritmo). Lo usan el revisor y `cambiar_formato`
+  (`servidor/mcp.mjs`, puntoPais.zona), la galería (`scripts/escenarios/generar.mjs`) y los reels de 90 s
+  (`scripts/reel-maestro/reels.mjs`, ahora con lugarPais y un segundo encuadre tras recortar vidas).
