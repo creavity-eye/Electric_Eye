@@ -89,6 +89,8 @@ const cargar = (nombre: string) => {
   return c;
 };
 const archivoAnio = (a: number) => `mundo_${anioConDatos(a)}`;
+/** Año de las fronteras de un elemento época: el pedido en «fronteras» o el más cercano a su año. */
+const fronterasDe = (e: {anio: number; fronteras?: number}) => anioConDatos(e.fronteras ?? e.anio);
 
 const usaEpoca = (p: Proyecto) => Boolean(p.epoca) || p.elementos.some((e) => e.tipo === 'epoca' ||
   ((e.tipo === 'pais' || e.tipo === 'territorio') && e.epoca));
@@ -98,7 +100,7 @@ const archivosDe = (p: Proyecto) => {
   const s = new Set<string>();
   if (p.epoca) s.add(archivoAnio(p.epoca));
   for (const e of p.elementos) {
-    if (e.tipo === 'epoca') s.add(archivoAnio(e.anio));
+    if (e.tipo === 'epoca') s.add(`mundo_${fronterasDe(e)}`);
     if ((e.tipo === 'pais' || e.tipo === 'territorio') && e.epoca) s.add(archivoAnio(e.epoca));
     if (e.tipo === 'pais' && e.dejure && e.iso === 'UKR') s.add('ucrania-dejure');
     if (e.tipo === 'frente') {
@@ -238,7 +240,7 @@ export const epocasEn = (p: Proyecto, t: number): Capa[] => {
     if (w <= 0) continue;
     const s = capas.reduce((a, c) => a + c.peso, 0);
     if (s + w > 1 && s > 0) capas = capas.map((c) => ({...c, peso: (c.peso * (1 - w)) / s}));
-    capas.push({anio: anioConDatos(e.anio), peso: w, rotulos: e.rotulos !== false, texto: textoAnio(e.anio)});
+    capas.push({anio: fronterasDe(e), peso: w, rotulos: e.rotulos !== false, texto: textoAnio(e.anio)});
   }
   // Mismo año dos veces: una sola capa. Como mucho dos años a la vez (los de más peso).
   const junta = new Map<number, Capa>();

@@ -195,6 +195,11 @@ export type ElemTerritorio = Base & {
 export type ElemEpoca = Base & {
   tipo: 'epoca';
   anio: number;
+  /**
+   * Año de las fronteras, si no vale la instantánea más cercana a «anio» (Gaugamela, 331 a. C.: la de 323 ya es el imperio
+   * de Alejandro; se piden las de 400). La esquina sigue diciendo «anio».
+   */
+  fronteras?: number;
   /** Rotular las entidades de ese año (por defecto, sí). */
   rotulos?: boolean;
 };

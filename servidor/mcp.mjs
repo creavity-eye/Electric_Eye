@@ -1833,6 +1833,9 @@ servidor.registerTool('epoca', {
     'Datos de escala mundial: bordes aproximados.',
   inputSchema: {
     anio: z.number().int().min(-3000).max(2030).describe('año; a. C. en negativo (-500 = 500 a. C.)'),
+    fronteras: z.number().int().min(-3000).max(2030).optional().describe('año de las fronteras si la instantánea más ' +
+      'cercana no vale (posterior a un cambio decisivo: Gaugamela, -331, con la de -323 ya es el imperio de Alejandro → ' +
+      'fronteras -400). La esquina sigue diciendo anio; la fuente aclara de cuándo son las fronteras'),
     desde: z.number().default(0), hasta: z.number().nullable().optional(), fundido: z.number().min(0).optional()
       .describe('segundos de la transición desde la época anterior (por defecto 1,5)'),
     paises: z.array(z.object({nombre: z.string().describe('nombre de la época (Imperio alemán) o ISO-3 actual (FRA)'),
@@ -1847,10 +1850,10 @@ servidor.registerTool('epoca', {
   },
 }, async (a) => {
   const p = await proyectoActual();
-  const anio = anioConDatos(a.anio);
+  const anio = anioConDatos(a.fronteras ?? a.anio);
   const nombres = nombresEpoca(anio);
   const avisos = [];
-  if (anio !== a.anio) avisos.push(`No hay fronteras de ${textoAnio(a.anio)}: se usan las de ${textoAnio(anio)} (las más cercanas).`);
+  if (anio !== a.anio && a.fronteras == null) avisos.push(`No hay fronteras de ${textoAnio(a.anio)}: se usan las de ${textoAnio(anio)} (las más cercanas).`);
   const fundido = a.fundido ?? 1.5;
   const nuevos = [];
   // La época no impone estilo (petición del 20-10, como el selector «Época» del editor): grabado solo si se pide.
@@ -1860,7 +1863,8 @@ servidor.registerTool('epoca', {
     p.estilo = 'grabado';
     estiloNuevo = true;
   }
-  nuevos.push({id: randomUUID().slice(0, 8), tipo: 'epoca', nombre: `Época ${textoAnio(a.anio)}`, anio: a.anio, desde: a.desde, hasta: a.hasta ?? null,
+  nuevos.push({id: randomUUID().slice(0, 8), tipo: 'epoca', nombre: `Época ${textoAnio(a.anio)}`, anio: a.anio,
+    ...(a.fronteras != null ? {fronteras: anio} : {}), desde: a.desde, hasta: a.hasta ?? null,
     fundido, oculto: false, ...(a.rotulos === false ? {rotulos: false} : {})});
   for (const q of a.paises ?? []) {
     const iso = /^[A-Z]{3}$/.test(q.nombre);
@@ -1870,7 +1874,7 @@ servidor.registerTool('epoca', {
       avisos.push(`"${q.nombre}" no está en ${anio}${parecidos.length ? ` (¿${parecidos.join(', ')}?)` : ''}: no se pinta.`);
       continue;
     }
-    nuevos.push({id: randomUUID().slice(0, 8), tipo: 'pais', nombre: k ?? q.nombre, iso: k ?? q.nombre, epoca: a.anio,
+    nuevos.push({id: randomUUID().slice(0, 8), tipo: 'pais', nombre: k ?? q.nombre, iso: k ?? q.nombre, epoca: a.fronteras != null ? anio : a.anio,
       color: color(q.color, BANDOS.adversario), opacidad: q.opacidad ?? 1, borde: true, pulso: false, desde: a.desde,
       hasta: a.hasta ?? null, fundido, oculto: false, ...(q.bando ? {bando: q.bando} : {})});
   }

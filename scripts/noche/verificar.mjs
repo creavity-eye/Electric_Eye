@@ -72,7 +72,9 @@ const pasos = [
     for (const dir of [${JSON.stringify(resolve(raiz, 'public/escenarios'))} + '/', ${JSON.stringify(resolve(raiz, 'scripts/reel-maestro/proyectos'))} + '/',
       ${JSON.stringify(resolve(raiz, 'scripts/plantillas/proyectos'))} + '/']) {
       // De las plantillas, solo las que están en el desplegable (las pendientes de nota no cuentan hasta entrar).
-      const enDesplegable = new Set(JSON.parse(readFileSync(${JSON.stringify(resolve(raiz, 'public/plantillas-chat.json'))}, 'utf8')).map((t) => t.id));
+      // Con sus variantes (<id>-<variante>: Gaugamela, Hastings y Waterloo de «Batalla histórica»).
+      const enDesplegable = new Set(JSON.parse(readFileSync(${JSON.stringify(resolve(raiz, 'public/plantillas-chat.json'))}, 'utf8'))
+        .flatMap((t) => [t.id, ...(t.variantes ?? []).map((v) => t.id + '-' + v.id)]));
       const vale = (f) => !dir.endsWith('plantillas/proyectos/') || enDesplegable.has(f.replace(/\\.(16x9|9x16)\\.json$/, ''));
       for (const f of readdirSync(dir).filter((f) => /\\.(16x9|9x16)\\.json$/.test(f) && vale(f))) {
         const r = revisarProyecto(JSON.parse(readFileSync(dir + f, 'utf8'))).filter((x) => /./.test(x));

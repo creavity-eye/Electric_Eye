@@ -31,6 +31,15 @@ for (const t of lista) {
     const nombre = pl.split('—')[0].toLowerCase();
     if (!nombres.some((x) => nombre.includes(x))) fallos.push(`${n}: el plano «${pl.slice(0, 40)}» no dice qué plano de cine es (${PLANOS_PLANTILLA.join(', ')})`);
   }
+  // Variantes (otra batalla con la misma plantilla): id, título, pedido de ejemplo y también su hoja y su proyecto.
+  for (const v of t.variantes ?? []) {
+    if (!v.id || !v.titulo || !v.ejemplo || v.ejemplo.length < 40) fallos.push(`${n}: variante «${v.id ?? '?'}» sin id, título o pedido`);
+    for (const f of ['16x9', '9x16']) {
+      const id = `${t.id}-${v.id}`;
+      if (!existsSync(join(RAIZ, 'docs', 'img', `plantilla-${id}-${f}.jpg`))) fallos.push(`${n}: falta docs/img/plantilla-${id}-${f}.jpg`);
+      if (!existsSync(join(RAIZ, 'scripts', 'plantillas', 'proyectos', `${id}.${f}.json`))) fallos.push(`${n}: falta scripts/plantillas/proyectos/${id}.${f}.json`);
+    }
+  }
   for (const f of ['16x9', '9x16']) {
     if (!existsSync(join(RAIZ, 'docs', 'img', `plantilla-${t.id}-${f}.jpg`))) fallos.push(`${n}: falta docs/img/plantilla-${t.id}-${f}.jpg`);
     if (!existsSync(join(RAIZ, 'scripts', 'plantillas', 'proyectos', `${t.id}.${f}.json`))) fallos.push(`${n}: falta scripts/plantillas/proyectos/${t.id}.${f}.json`);

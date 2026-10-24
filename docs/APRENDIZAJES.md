@@ -24,6 +24,7 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
 | 16 | Un nombre automático tapado por un texto de la pieza se apaga entero (caja medida con sus líneas reales), en TODOS los estilos y con la letra de cada uno; el revisor lo avisa aparte | «CONGRESO DE VIENA» sobre «REINO DE LAS DOS SICILIAS» en tres líneas (20-10); en el hipsométrico «ÁFRICA» bajo «ROMA EN SU APOGEO» y ciudades bajo títulos: solo valía en el atlas (23-10) |
 | 17 | El render espera a que estén los datos que pinta (fronteras del año), no a un reloj fijo | Bajo carga salían fronteras de otro año o ninguna (20-10) |
 | 18 | Ningún icono queda como cuadro blanco: un marcador sin texto es solo su punto (rojo, con pulso), sin cartela, chip ni placa vacíos; el revisor de fotogramas falla ante cualquier cuadro blanco macizo | Batalla de Boyacá (20-10): los extremos de la ruta medida Tunja–Puente de Boyacá salían como cuadros blancos |
+| 19 | Las fronteras de época son del momento del hecho: si la instantánea más cercana es posterior a un cambio decisivo se pide una anterior (`epoca({fronteras})`) y la fuente lo aclara; un error de los datos de época se corrige en su preparación (`CORRECCIONES`), nunca se tapa en un mapa. Las cifras de una etiqueta no se parten entre líneas | Batallas 24-10: Gaugamela (331 a. C.) caía en las fronteras de 323, ya imperio de Alejandro; en 1815 Waterloo salía en el «Imperio austríaco» (historical-basemaps); «50 / 000–250 000» partido en la tarjeta de la cifra |
 
 ## Cómo se hacen cumplir
 
@@ -58,3 +59,10 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
   `src/capas.ts` (texto del marcador recortado). `servidor/cuadros-blancos.mjs` detecta cuadros blancos macizos en un
   fotograma; lo usan `scripts/comprobar-reel.mjs` (fotogramas de la galería) y `scripts/prueba-cuadros-blancos.mjs`
   (caso Tunja 16:9 y 9:16 y plantillas ataque y ruta-comercial), los dos bloqueantes en `scripts/noche/verificar.mjs`.
+- **Regla 19** — `servidor/mcp.mjs` (herramienta `epoca`, parámetro `fronteras`; los países pintados llevan ese año) y
+  `src/epocas.ts` (fronterasDe: el elemento época carga y pinta las fronteras pedidas, la esquina dice su año). Datos:
+  `scripts/epocas_antiguas.py` (CORRECCIONES y corregir, aplicadas por `scripts/preparar-historico.py --antiguos <dir> [años]`;
+  1815: Bélgica en el Reino Unido de los Países Bajos, Acta final del Congreso de Viena). Cifras sin partir: `src/overlay.ts`
+  (geometriaCifra pega los grupos de miles y el «≈»). Probado con las variantes Gaugamela, Hastings y Waterloo de la
+  plantilla «Batalla histórica» (`scripts/plantillas/casos.mjs`, nota ≥ 9 en 16:9 y 9:16, bloqueantes en
+  `scripts/noche/verificar.mjs` y `scripts/plantillas/comprobar-plantillas.mjs`).

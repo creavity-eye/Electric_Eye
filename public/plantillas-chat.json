@@ -641,7 +641,26 @@
       "Maniobra: ruta con estilo «antigua» (anchoKm ≈ 0,1 a escala de campo) del color del bando que maniobra.",
       "Cifras: cifra con «≈», autor en la etiqueta; si dos autores discrepan, el mayor en la cifra y el otro en la etiqueta.",
       "Fuente: nuevo_proyecto({fuente}) con los autores y siempre «posiciones esquemáticas».",
-      "Personaje: anadir_personaje solo si el catálogo lo tiene con retrato libre (empieza en 1900); si no, su nombre en un texto o una cifra."
+      "Personaje: anadir_personaje solo si el catálogo lo tiene con retrato libre (empieza en 1900); si no, su nombre en un texto o una cifra.",
+      "Fronteras: si la instantánea más cercana es posterior a un cambio decisivo, epoca({anio, fronteras}) con una anterior (Gaugamela: anio -331, fronteras -400; Hastings: 1066 con las de 1000); la esquina dice el año del hecho y la fuente aclara de cuándo son las fronteras.",
+      "Sin cifras de la época (Hastings): rango de las estimaciones modernas y «estimaciones modernas» en la fuente; si no hay bajas fiables, otra cifra con fuente (horas de combate) y decirlo."
+    ],
+    "variantes": [
+      {
+        "id": "gaugamela",
+        "titulo": "Gaugamela, 331 a. C.",
+        "ejemplo": "Batalla histórica de 28 s en 16:9: Gaugamela, 331 a. C. Mapa de época con Persia y Grecia (fronteras de 400 a. C.), el lugar y la distancia desde Babilonia, despliegue de carros, elefantes y caballería persas frente a la falange y los Compañeros con piezas de época, la cuña de Alejandro con flechas antiguas y el desenlace con las cifras de Arriano, Diodoro y Curcio. Título: GAUGAMELA. Revísalo."
+      },
+      {
+        "id": "hastings",
+        "titulo": "Hastings, 1066",
+        "ejemplo": "Batalla histórica de 28 s en 16:9: Hastings, 1066. Mapa de época con Inglaterra y los normandos (fronteras de 1000), el lugar y la distancia desde Londres, despliegue del muro de escudos de Haroldo frente a arqueros y caballeros normandos con piezas de época, las huidas fingidas con flechas antiguas y el desenlace: nueve horas de combate y la muerte de Haroldo (efectivos: estimaciones modernas). Título: HASTINGS. Revísalo."
+      },
+      {
+        "id": "waterloo",
+        "titulo": "Waterloo, 1815",
+        "ejemplo": "Batalla histórica de 28 s en 16:9: Waterloo, 1815. Mapa de época con Francia y la coalición, el lugar y la distancia desde Bruselas, despliegue de las líneas de Wellington frente a las columnas y cañones de Napoleón con piezas de época, la llegada de los prusianos y el ataque de la Guardia con flechas antiguas y el desenlace con las bajas (Clodfelter, Barbero). Título: WATERLOO. Revísalo."
+      }
     ]
   }
 ]
