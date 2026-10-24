@@ -2,11 +2,11 @@
 
 <!-- Generado por scripts/generar-tabla-catalogo3d.mjs desde servidor/catalogo3d.json: no editar a mano. -->
 
-Las **573 piezas 3D** de Electric Eye, una tabla por familia. Todas se construyen en el navegador
+Las **577 piezas 3D** de Electric Eye, una tabla por familia. Todas se construyen en el navegador
 (Three.js, sin archivos de modelo) a partir de las medidas públicas de cada clase. **Medidas** es largo × ancho × alto
 en metros (en los aviones, largo × envergadura × alto; en los monumentos, la planta y la altura). **Usuarios** son los
 países que la usan: al pedirla con un país, sale con su camuflaje, escarapelas y bandera (salvo las piezas sin marcas
-nacionales en el original, como varios misiles de crucero o la Cúpula de Hierro, iguales para todos: 42 piezas).
+nacionales en el original, como varios misiles de crucero o la Cúpula de Hierro, iguales para todos: 46 piezas).
 
 Todas se han probado una a una en el editor (construcción, tamaño frente a sus metros, pintura por país y giro de
 rotores). Última pasada, con las 547 (18-10-2026): [docs/diagnosticos/qa-catalogo-2.md](diagnosticos/qa-catalogo-2.md); la primera, con 427: [qa-catalogo.md](diagnosticos/qa-catalogo.md).
@@ -25,9 +25,9 @@ Eiffel»). Herramientas del MCP: `buscar_modelos_3d` y `anadir_elementos` (ver l
 | [Lanzadores de misiles](#lanzadores-de-misiles) | 27 |
 | [Misiles](#misiles) | 46 |
 | [Defensa antiaérea](#defensa-antiaérea) | 24 |
-| [Ejércitos de época: Antigüedad](#ejércitos-de-época-antigüedad) | 8 |
-| [Ejércitos de época: Edad Media](#ejércitos-de-época-edad-media) | 7 |
-| [Ejércitos de época: Edad Moderna](#ejércitos-de-época-edad-moderna) | 6 |
+| [Ejércitos de época: Antigüedad](#ejércitos-de-época-antigüedad) | 9 |
+| [Ejércitos de época: Edad Media](#ejércitos-de-época-edad-media) | 8 |
+| [Ejércitos de época: Edad Moderna](#ejércitos-de-época-edad-moderna) | 8 |
 | [Estandartes de época](#estandartes-de-época) | 5 |
 | [Genéricas (color del bando)](#genéricas-color-del-bando) | 12 |
 | [Barcos mercantes](#barcos-mercantes) | 3 |
@@ -43,7 +43,7 @@ Eiffel»). Herramientas del MCP: `buscar_modelos_3d` y `anadir_elementos` (ver l
 | [Un icono por ciudad: Europa](#un-icono-por-ciudad-europa) | 21 |
 | [Un icono por ciudad: América y Oceanía](#un-icono-por-ciudad-américa-y-oceanía) | 15 |
 | [Un icono por ciudad: las que faltaban](#un-icono-por-ciudad-las-que-faltaban) | 4 |
-| **Total** | **573** |
+| **Total** | **577** |
 
 ## Aviones
 
@@ -420,7 +420,7 @@ Lanzadores y radares de defensa antiaérea y antimisil. 24 piezas.
 
 <p align="center"><img src="img/ejercitos-tierra.jpg" alt="Ejércitos de época: Antigüedad" width="49%"> <img src="img/ejercitos-mar.jpg" alt="Ejércitos de época: Antigüedad" width="49%"></p>
 
-Formaciones, carros, elefantes, máquinas y barcos de la Antigüedad; se tiñen con el color del bando. Las formaciones son fragmentos representativos (la nota dice cuántos hombres). 8 piezas.
+Formaciones, carros, elefantes, máquinas y barcos de la Antigüedad; se tiñen con el color del bando. Las formaciones son fragmentos representativos (la nota dice cuántos hombres). 9 piezas.
 
 | Pieza | Clave | País de origen | Usuarios | Medidas (m) |
 |---|---|---|---|---|
@@ -432,12 +432,13 @@ Formaciones, carros, elefantes, máquinas y barcos de la Antigüedad; se tiñen 
 | Elefante de guerra (con torre)<br><sub>Elefante asiático macho: 2,5–3 m a la cruz (Shoshani y Tassy, 1996); torre de madera con dos tiradores (seléucidas, Pirro). Los de Aníbal eran africanos de bosque, más pequeños (≈ 2,4 m): incierto.</sub> | `elefante-de-guerra` | India | — | 6 × 2 × 4,6 |
 | Balista romana (torsión)<br><sub>Proporciones de Vitruvio (10.10) y reconstrucciones de D. Baatz y A. Wilkins; tamaño de una balista de campaña (incierto ±20 %).</sub> | `balista-romana` | Italia | — | 2,3 × 2,2 × 1,9 |
 | Trirreme (Atenas, s. V a. C.)<br><sub>Reconstrucción Olympias (1987; Coates, Platis y Shaw): 36,9 × 5,45 m, 170 remeros en 3 órdenes, espolón de bronce. Mástil de ≈ 11 m estimado (los trirremes lo arriaban para combatir).</sub> | `trirreme` | Grecia | — | 36,9 × 5,45 × 12,2 |
+| Carro falcado persa (Gaugamela, 331 a. C.)<br><sub>Hoces de ≈ 0,9 m en los ejes y bajo la caja (Jenofonte, Anábasis 1.8.10), un auriga acorazado y cuatro caballos (Ciropedia 6.1.29–30 y 6.1.51), punta de lanza y cuchillas en el yugo en Gaugamela (Diodoro 17.53). Darío llevó ≈ 200 (Arriano 3.8.6). Ruedas de ≈ 1 m (Persépolis; incierto ±15 %).</sub> | `carro-falcado` | Irán | — | 5,1 × 4,2 × 2,1 |
 
 ## Ejércitos de época: Edad Media
 
 <p align="center"><img src="img/ejercitos-bandos.jpg" alt="Ejércitos de época: Edad Media" width="100%"></p>
 
-Caballeros, piqueros, arqueros largos, trabuquete, castillo, drakkar y coca; color del bando. 7 piezas.
+Caballeros, piqueros, arqueros largos, trabuquete, castillo, drakkar y coca; color del bando. 8 piezas.
 
 | Pieza | Clave | País de origen | Usuarios | Medidas (m) |
 |---|---|---|---|---|
@@ -448,12 +449,13 @@ Caballeros, piqueros, arqueros largos, trabuquete, castillo, drakkar y coca; col
 | Castillo (lienzo de muralla con torres)<br><sub>Genérico (s. XII–XIII): lienzos de 11 m y torres de 17 m como en Caernarfon o Carcasona; no reproduce un castillo concreto.</sub> | `castillo-muralla` | Francia | — | 8 × 59 × 21 |
 | Drakkar vikingo (Skuldelev 2)<br><sub>Skuldelev 2 (Museo de Barcos Vikingos de Roskilde): ≈ 30 × 3,8 m, 60 remos. La cabeza de dragón y la vela a franjas son reconstrucciones (inciertas).</sub> | `drakkar` | Dinamarca | — | 30 × 3,8 × 13,2 |
 | Coca hanseática (coca de Bremen)<br><sub>Coca de Bremen de 1380 (Deutsches Schiffahrtsmuseum): 23,27 × 7,62 m, puntal 4,26 m. Mástil ≈ 25 m (réplica Ubena von Bremen; incierto ±10 %).</sub> | `coca` | Alemania | — | 23,3 × 7,6 × 27 |
+| Muro de escudos anglosajón (Hastings, 1066)<br><sub>Fragmento de 12 × 4 a ≈ 0,6 m por hombre (escudos de 0,8–0,9 m solapados; separación incierta ±20 %): huscarles con cota de malla, casco de nasal, escudo redondo o de cometa y hacha danesa en la primera fila, el fyrd con lanza detrás (Tapiz de Bayeux, escenas 51–52). El dragón de Wessex, como en el Tapiz.</sub> | `muro-de-escudos` | Reino Unido | — | 5,6 × 8 × 3,4 |
 
 ## Ejércitos de época: Edad Moderna
 
 <p align="center"><img src="img/ejercitos-flechas.jpg" alt="Ejércitos de época: Edad Moderna" width="100%"></p>
 
-Tercios, mosqueteros, cañón Gribeauval, galeón, navío de línea e infantería napoleónica; color del bando. 6 piezas.
+Tercios, mosqueteros, cañón Gribeauval, galeón, navío de línea e infantería napoleónica; color del bando. 8 piezas.
 
 | Pieza | Clave | País de origen | Usuarios | Medidas (m) |
 |---|---|---|---|---|
@@ -463,6 +465,8 @@ Tercios, mosqueteros, cañón Gribeauval, galeón, navío de línea e infanterí
 | Galeón español (s. XVI)<br><sub>Tipo de la réplica Galeón Andalucía (Fundación Nao Victoria, 2010): eslora 49 m, manga 10 m. Altura de arboladura estimada (35–42 m: incierta).</sub> | `galeon` | España | — | 49 × 10 × 42 |
 | Navío de línea (HMS Victory)<br><sub>HMS Victory (National Museum of the Royal Navy): 69,34 m de eslora total, manga 15,8 m, palo mayor 62,5 m; 104 cañones en tres puentes con la librea de Nelson. Vale para el Santísima Trinidad hasta tener pieza propia.</sub> | `navio-de-linea` | Reino Unido | — | 69,3 × 15,8 × 64 |
 | Infantería napoleónica (columna de ataque)<br><sub>Columna de división de un batallón de ≈ 840 hombres (Reglamento de 1791) a 1 figura ≈ 6 hombres, con chacó y fusil Charleville (1,52 m) y el águila con la bandera modelo 1804.</sub> | `infanteria-napoleonica` | Francia | — | 6,5 × 8,6 × 3,2 |
+| Coraceros franceses (1815)<br><sub>Fragmento de un escuadrón a dos filas, 8 × 2 rodilla con rodilla (≈ 1 m por jinete; Ordenanza de 1804): casco de acero con cimera de latón y crin, coraza, casaca azul y espada recta An XIII (hoja de 0,97 m); caballos de 1,55–1,60 m.</sub> | `coraceros` | Francia | — | 6,6 × 8,6 × 4,1 |
+| Infantería de línea británica (1815, dos filas)<br><sub>Fragmento de 16 × 2 a 0,56 m por hombre (22 pulgadas: Dundas, 1792); Wellington formaba a dos filas. Chacó «Belgic» de 1812, casaca roja, pantalón gris y mosquete Brown Bess India Pattern (1,40 m) con bayoneta; la bandera del Rey.</sub> | `infanteria-de-linea` | Reino Unido | — | 3,6 × 9,5 × 3 |
 
 ## Estandartes de época
 

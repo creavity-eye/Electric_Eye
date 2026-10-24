@@ -1,7 +1,7 @@
 {
  "version": 1,
- "id": "20261024144428-psid",
- "creado": "2026-10-24T14:44:28.089Z",
+ "id": "20261024175128-txas",
+ "creado": "2026-10-24T17:51:28.554Z",
  "nombre": "Waterloo",
  "ancho": 1920,
  "alto": 1080,
@@ -31,7 +31,7 @@
  "esquema": 2,
  "camara": [
   {
-   "id": "588ee24f",
+   "id": "a9e18d0e",
    "t": 0,
    "centro": [
     4,
@@ -45,7 +45,7 @@
    "plano": "zoom_in"
   },
   {
-   "id": "7117cc06",
+   "id": "b67eb4cd",
    "t": 4.99,
    "centro": [
     4,
@@ -58,7 +58,7 @@
    "vuelo": false
   },
   {
-   "id": "4b75408f",
+   "id": "4e8886e6",
    "t": 5,
    "centro": [
     4.34392,
@@ -73,7 +73,7 @@
    "corte": true
   },
   {
-   "id": "7cc58368",
+   "id": "abf81688",
    "t": 8.99,
    "centro": [
     4.39595,
@@ -86,7 +86,7 @@
    "vuelo": false
   },
   {
-   "id": "e1d36ebc",
+   "id": "efbb3b34",
    "t": 9,
    "centro": [
     4.4048,
@@ -101,7 +101,7 @@
    "corte": true
   },
   {
-   "id": "34cc00a3",
+   "id": "986c6f76",
    "t": 13.99,
    "centro": [
     4.4048,
@@ -114,7 +114,7 @@
    "vuelo": false
   },
   {
-   "id": "8cb5b8f4",
+   "id": "7819f7e6",
    "t": 14,
    "centro": [
     4.4048,
@@ -129,7 +129,7 @@
    "corte": true
   },
   {
-   "id": "c3cda9a6",
+   "id": "4a5a08ff",
    "t": 18.99,
    "centro": [
     4.4048,
@@ -142,7 +142,7 @@
    "vuelo": false
   },
   {
-   "id": "08ee4afe",
+   "id": "124bf950",
    "t": 19,
    "centro": [
     4.38414,
@@ -157,7 +157,7 @@
    "corte": true
   },
   {
-   "id": "212063ba",
+   "id": "9a154ba0",
    "t": 23.99,
    "centro": [
     4.42538,
@@ -170,7 +170,7 @@
    "vuelo": false
   },
   {
-   "id": "fbf1b998",
+   "id": "c22ad6a5",
    "t": 24,
    "centro": [
     4.2,
@@ -185,7 +185,7 @@
    "corte": true
   },
   {
-   "id": "8d4e103b",
+   "id": "415e10f4",
    "t": 28,
    "centro": [
     4.2,
@@ -200,7 +200,7 @@
  ],
  "elementos": [
   {
-   "id": "ad8c4344",
+   "id": "0fec2cd1",
    "tipo": "epoca",
    "nombre": "Época 1815",
    "anio": 1815,
@@ -210,7 +210,7 @@
    "oculto": false
   },
   {
-   "id": "b974bd2a",
+   "id": "d9bd309c",
    "tipo": "pais",
    "nombre": "Francia",
    "iso": "Francia",
@@ -227,7 +227,7 @@
    "fijo": true
   },
   {
-   "id": "846f060c",
+   "id": "fa897b2d",
    "tipo": "pais",
    "nombre": "Reino Unido",
    "iso": "Reino Unido",
@@ -243,7 +243,7 @@
    "bando": "Coalición"
   },
   {
-   "id": "b3b4f1d9",
+   "id": "1f3e9947",
    "tipo": "pais",
    "nombre": "Reino Unido de los Países Bajos",
    "iso": "Reino Unido de los Países Bajos",
@@ -259,7 +259,7 @@
    "bando": "Coalición"
   },
   {
-   "id": "66e7d79f",
+   "id": "6005fd01",
    "tipo": "pais",
    "nombre": "Prusia",
    "iso": "Prusia",
@@ -275,7 +275,7 @@
    "bando": "Coalición"
   },
   {
-   "id": "f0b8c7b7",
+   "id": "3e002f2d",
    "tipo": "fecha",
    "nombre": "Fecha",
    "texto": "",
@@ -285,7 +285,7 @@
    "oculto": false
   },
   {
-   "id": "e7713cd8",
+   "id": "99e44996",
    "tipo": "leyenda",
    "nombre": "Leyenda",
    "desde": 0,
@@ -294,7 +294,7 @@
    "oculto": false
   },
   {
-   "id": "fd98cc17",
+   "id": "4d64164c",
    "tipo": "epoca",
    "nombre": "Época 1815",
    "anio": 1815,
@@ -304,7 +304,7 @@
    "oculto": false
   },
   {
-   "id": "f5aaac30",
+   "id": "62a2991f",
    "tipo": "epoca",
    "nombre": "Época 1815",
    "anio": 1815,
@@ -314,7 +314,7 @@
    "oculto": false
   },
   {
-   "id": "2d1cc5fe",
+   "id": "93782f43",
    "tipo": "pais",
    "nombre": "Francia",
    "iso": "Francia",
@@ -331,7 +331,7 @@
    "fijo": true
   },
   {
-   "id": "0d0154f6",
+   "id": "6b04ce1d",
    "tipo": "pais",
    "nombre": "Reino Unido",
    "iso": "Reino Unido",
@@ -347,7 +347,7 @@
    "bando": "Coalición"
   },
   {
-   "id": "1a25247b",
+   "id": "0688def7",
    "tipo": "pais",
    "nombre": "Reino Unido de los Países Bajos",
    "iso": "Reino Unido de los Países Bajos",
@@ -363,7 +363,7 @@
    "bando": "Coalición"
   },
   {
-   "id": "ee1881b7",
+   "id": "f98f6b43",
    "tipo": "pais",
    "nombre": "Prusia",
    "iso": "Prusia",
@@ -379,7 +379,7 @@
    "bando": "Coalición"
   },
   {
-   "id": "1431ea26",
+   "id": "227bab88",
    "desde": 0,
    "hasta": 4.9,
    "oculto": false,
@@ -393,7 +393,7 @@
    "lectura": "titulo"
   },
   {
-   "id": "c12f8675",
+   "id": "9c71a3ea",
    "desde": 5.05,
    "hasta": 9,
    "oculto": false,
@@ -411,7 +411,7 @@
    "fundido": 0.3
   },
   {
-   "id": "dc371aa9",
+   "id": "256ebeda",
    "desde": 5.05,
    "hasta": 9,
    "oculto": false,
@@ -437,7 +437,7 @@
    "estilo": "linea"
   },
   {
-   "id": "db7990f9",
+   "id": "d0717d9a",
    "desde": 5.3,
    "hasta": 9,
    "oculto": false,
@@ -456,13 +456,13 @@
    "fundido": 0.4
   },
   {
-   "id": "7d63d57c",
+   "id": "a2d70fa3",
    "desde": 9.1,
    "hasta": 24,
    "oculto": false,
    "bando": "Coalición",
    "tipo": "pin",
-   "nombre": "Mosqueteros en línea (s. XVII–XVIII)",
+   "nombre": "Infantería de línea británica (1815, dos filas)",
    "en": [
     4.3908,
     50.6835
@@ -471,7 +471,7 @@
    "color": "#B3362B",
    "estilo": "ficha",
    "etiqueta": "ninguna",
-   "icono": "mosqueteros",
+   "icono": "infanteria-de-linea",
    "fondo": "color",
    "tamano": 1.4,
    "fundido": 0.2,
@@ -479,13 +479,13 @@
    "rumbo": 180
   },
   {
-   "id": "d448dd8e",
+   "id": "818d770e",
    "desde": 9.1,
    "hasta": 24,
    "oculto": false,
    "bando": "Coalición",
    "tipo": "pin",
-   "nombre": "Mosqueteros en línea (s. XVII–XVIII)",
+   "nombre": "Infantería de línea británica (1815, dos filas)",
    "en": [
     4.4048,
     50.6835
@@ -494,7 +494,7 @@
    "color": "#B3362B",
    "estilo": "ficha",
    "etiqueta": "ninguna",
-   "icono": "mosqueteros",
+   "icono": "infanteria-de-linea",
    "fondo": "color",
    "tamano": 1.4,
    "fundido": 0.2,
@@ -502,13 +502,13 @@
    "rumbo": 180
   },
   {
-   "id": "4c4e7389",
+   "id": "0d046378",
    "desde": 9.1,
    "hasta": 24,
    "oculto": false,
    "bando": "Coalición",
    "tipo": "pin",
-   "nombre": "Mosqueteros en línea (s. XVII–XVIII)",
+   "nombre": "Infantería de línea británica (1815, dos filas)",
    "en": [
     4.4188,
     50.6835
@@ -517,7 +517,7 @@
    "color": "#B3362B",
    "estilo": "ficha",
    "etiqueta": "ninguna",
-   "icono": "mosqueteros",
+   "icono": "infanteria-de-linea",
    "fondo": "color",
    "tamano": 1.4,
    "fundido": 0.2,
@@ -525,7 +525,7 @@
    "rumbo": 180
   },
   {
-   "id": "c2ce016b",
+   "id": "0256343d",
    "desde": 9.3,
    "hasta": 24,
    "oculto": false,
@@ -548,7 +548,7 @@
    "rumbo": 0
   },
   {
-   "id": "fd956412",
+   "id": "aef47d9f",
    "desde": 9.3,
    "hasta": 24,
    "oculto": false,
@@ -571,7 +571,30 @@
    "rumbo": 0
   },
   {
-   "id": "be72f010",
+   "id": "d9ec7130",
+   "desde": 9.3,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Francia",
+   "tipo": "pin",
+   "nombre": "Coraceros franceses (1815)",
+   "en": [
+    4.3788,
+    50.6733
+   ],
+   "texto": "",
+   "color": "#2E5E9E",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "coraceros",
+   "fondo": "color",
+   "tamano": 1.2,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 0
+  },
+  {
+   "id": "001130fc",
    "desde": 9.3,
    "hasta": 24,
    "oculto": false,
@@ -594,7 +617,7 @@
    "rumbo": 0
   },
   {
-   "id": "15e3d097",
+   "id": "03b11f77",
    "desde": 9.3,
    "hasta": 24,
    "oculto": false,
@@ -617,7 +640,7 @@
    "rumbo": 0
   },
   {
-   "id": "e2592b48",
+   "id": "4cf76c47",
    "desde": 9.3,
    "hasta": 24,
    "oculto": false,
@@ -640,13 +663,13 @@
    "rumbo": 0
   },
   {
-   "id": "094e332f",
+   "id": "a1ac917c",
    "desde": 14.1,
    "hasta": 24,
    "oculto": false,
    "bando": "Coalición",
    "tipo": "pin",
-   "nombre": "Mosqueteros en línea (s. XVII–XVIII)",
+   "nombre": "Infantería de línea británica (1815, dos filas)",
    "en": [
     4.4448,
     50.6767
@@ -655,7 +678,7 @@
    "color": "#B3362B",
    "estilo": "ficha",
    "etiqueta": "ninguna",
-   "icono": "mosqueteros",
+   "icono": "infanteria-de-linea",
    "fondo": "color",
    "tamano": 1.4,
    "fundido": 0.2,
@@ -663,7 +686,7 @@
    "rumbo": 270
   },
   {
-   "id": "2526cb84",
+   "id": "45d470c5",
    "desde": 9.4,
    "hasta": 13.8,
    "oculto": false,
@@ -681,7 +704,7 @@
    "fundido": 0.4
   },
   {
-   "id": "a8364c25",
+   "id": "d206e1b0",
    "desde": 14.1,
    "hasta": 24,
    "oculto": false,
@@ -713,7 +736,7 @@
    "anchoKm": 0.12
   },
   {
-   "id": "974c5868",
+   "id": "4b180634",
    "desde": 14.3,
    "hasta": 24,
    "oculto": false,
@@ -745,7 +768,7 @@
    "anchoKm": 0.12
   },
   {
-   "id": "35f8ca7d",
+   "id": "2757c6c0",
    "desde": 14.4,
    "hasta": 18.8,
    "oculto": false,
@@ -764,7 +787,7 @@
    "fundido": 0.4
   },
   {
-   "id": "bdd308f8",
+   "id": "d2940ed0",
    "desde": 19.2,
    "hasta": 23.6,
    "oculto": false,
@@ -782,7 +805,7 @@
    "fundido": 0.4
   },
   {
-   "id": "5f0c64d5",
+   "id": "a51ef5fa",
    "desde": 19.6,
    "hasta": 23.6,
    "oculto": false,
@@ -801,7 +824,7 @@
    "fundido": 0.4
   },
   {
-   "id": "a813c817",
+   "id": "aebb00bb",
    "desde": 24.05,
    "hasta": 28,
    "oculto": false,
@@ -819,7 +842,7 @@
    "fundido": 0.5
   },
   {
-   "id": "932354c3",
+   "id": "2d7741d1",
    "desde": 24.05,
    "hasta": 27.95,
    "oculto": false,

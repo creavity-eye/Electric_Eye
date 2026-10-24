@@ -85,3 +85,9 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
 - **Regla 22** — `scripts/prueba-videojuego.mjs` (en `scripts/noche/verificar.mjs`): el estilo videojuego en EstiloId,
   NOMBRES_ESTILO, PALETAS, OPCIONES_DE_ESTILO, las tres listas de `servidor/mcp.mjs`, el chat y `servidor/estilo-pedido.mjs`;
   acabado 3D en `src/modelos3d.ts` (ACABADOS_3D/aplicarAspecto3d: luces por nombre, entorno y tone mapping de la escena).
+- **Una batalla concreta se cuenta con SUS tropas, no con «lo más parecido del catálogo»** (24-10, piezas-batallas). Hastings
+  salía con falanges hoplitas por muro de escudos, Gaugamela con carros egipcios por carros falcados y Waterloo con
+  mosqueteros de tricornio por la línea británica de 1815: el espectador entendido lo ve al instante. Regla general: si una
+  plantilla o un caso necesita una pieza «parecida», se hace la pieza propia en `src/ejercitos-antiguos.ts` (con sus
+  fuentes en `nota`) y se añade al registro; nunca se deja el sustituto con un comentario. Nuevas: `muro-de-escudos`,
+  `carro-falcado`, `coraceros`, `infanteria-de-linea` (hoja: `docs/img/ejercitos-batallas.jpg`).
