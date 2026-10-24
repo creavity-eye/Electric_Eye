@@ -1486,6 +1486,31 @@ const hudIR = (ctx: CanvasRenderingContext2D, w: number, h: number, e: ElemDetal
  * Pinta el plano de detalle del segundo t en el lienzo 2D (vista previa y render). `proyectar` sitúa en pantalla el
  * punto del mapa de la pieza (la bajada sale de ahí). Devuelve la cobertura (0 = mapa limpio, 1 = la pieza tapa todo).
  */
+/**
+ * Bloom de juego (estilo videojuego): paso de brillos a ¼ de resolución (solo lo casi blanco sobrevive al contraste) y dos
+ * desenfoques sumados en modo 'lighter' sobre la imagen. Todo en 2D, sin tocar el renderer ni los materiales.
+ */
+let lienzoBloom: HTMLCanvasElement | null = null;
+const bloomJuego = (ctx: CanvasRenderingContext2D, fuente: HTMLCanvasElement, w: number, h: number, k: number) => {
+  const bw = Math.max(2, Math.round(w / 4)), bh = Math.max(2, Math.round(h / 4));
+  const c = (lienzoBloom ??= document.createElement('canvas'));
+  if (c.width !== bw || c.height !== bh) { c.width = bw; c.height = bh; }
+  const g = c.getContext('2d')!;
+  g.globalCompositeOperation = 'copy';
+  g.filter = 'brightness(0.55) contrast(3.2) saturate(1.3)';
+  g.drawImage(fuente, 0, 0, bw, bh);
+  g.filter = 'none';
+  g.globalCompositeOperation = 'source-over';
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  for (const [r, a] of [[0.006, 0.6], [0.022, 0.45]]) {
+    ctx.globalAlpha = k * a;
+    ctx.filter = `blur(${Math.max(1, h * r).toFixed(1)}px)`;
+    ctx.drawImage(c, 0, 0, w, h);
+  }
+  ctx.restore();
+};
+
 export const pintarDetalle = (ctx: CanvasRenderingContext2D, w: number, h: number, p: Proyecto, t: number,
   proyectar?: (en: LonLat) => [number, number] | null) => {
   const d = detalleEn(p, t);
@@ -1558,7 +1583,11 @@ export const pintarDetalle = (ctx: CanvasRenderingContext2D, w: number, h: numbe
     ctx.filter = 'none';
     ctx.globalAlpha = 1;
   }
-  if (e.modo === 'heroe' && op > 0) destelloSol(ctx, s, w, h, op);
+  // Estilo videojuego (H fase 2): bloom de juego en el héroe (sol, cielo y reflejos) y en el holograma (parte encendida,
+  // contorno y rótulo 3D), y un halo de sol más generoso. El resto de estilos, como estaban.
+  const juego = p.estilo === 'videojuego' && (e.modo === 'heroe' || e.modo === 'holograma');
+  if (juego && op > 0) bloomJuego(ctx, lienzo!, w, h, op * (e.modo === 'holograma' ? 0.8 : 0.6));
+  if (e.modo === 'heroe' && op > 0) destelloSol(ctx, s, w, h, juego ? op * 1.7 : op);
   if (e.modo === 'ir' && op > 0) {
     // Grano del sensor y líneas de barrido.
     ctx.globalAlpha = 0.08 * op;
