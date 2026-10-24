@@ -24,7 +24,8 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
 | 16 | Un nombre automático tapado por un texto de la pieza se apaga entero (caja medida con sus líneas reales), en TODOS los estilos y con la letra de cada uno; el revisor lo avisa aparte | «CONGRESO DE VIENA» sobre «REINO DE LAS DOS SICILIAS» en tres líneas (20-10); en el hipsométrico «ÁFRICA» bajo «ROMA EN SU APOGEO» y ciudades bajo títulos: solo valía en el atlas (23-10) |
 | 17 | El render espera a que estén los datos que pinta (fronteras del año), no a un reloj fijo | Bajo carga salían fronteras de otro año o ninguna (20-10) |
 | 18 | Ningún icono queda como cuadro blanco: un marcador sin texto es solo su punto (rojo, con pulso), sin cartela, chip ni placa vacíos; el revisor de fotogramas falla ante cualquier cuadro blanco macizo | Batalla de Boyacá (20-10): los extremos de la ruta medida Tunja–Puente de Boyacá salían como cuadros blancos |
-| 19 | En el editor nada lee píxeles de un lienzo (getImageData, toDataURL) dentro de un clic o de un pintado: la lectura espera a todo el dibujo pendiente de la GPU. Se pide para un momento de reposo (requestIdleCallback) y se repinta con el valor leído; se mide con `scripts/medir-demo-editor.mjs` | Editor tras pulsar «Demo»: la lectura del color de los créditos (overlay.ts, luminanciaMedia) bloqueaba 6,6–16,7 s con la CPU cargada (24-10); diferida, 0,8–1,5 s |
+| 19 | Ninguna cifra en pantalla sale de memoria: se pide a una API abierta con dato_con_fuente (Banco Mundial, Wikidata, EIA, R4V, ACNUR) o está en servidor/datos/cifras-verificadas.json; las medidas sobre el mapa van en su lista de excepciones con motivo | El reel de Taiwán mostraba «96 % de energía importada» cuando el guion y el registro ya decían 95 % (24-10) |
+| 20 | En el editor nada lee píxeles de un lienzo (getImageData, toDataURL) dentro de un clic o de un pintado: la lectura espera a todo el dibujo pendiente de la GPU. Se pide para un momento de reposo (requestIdleCallback) y se repinta con el valor leído; se mide con `scripts/medir-demo-editor.mjs` | Editor tras pulsar «Demo»: la lectura del color de los créditos (overlay.ts, luminanciaMedia) bloqueaba 6,6–16,7 s con la CPU cargada (24-10); diferida, 0,8–1,5 s |
 
 ## Cómo se hacen cumplir
 
@@ -59,3 +60,10 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
   `src/capas.ts` (texto del marcador recortado). `servidor/cuadros-blancos.mjs` detecta cuadros blancos macizos en un
   fotograma; lo usan `scripts/comprobar-reel.mjs` (fotogramas de la galería) y `scripts/prueba-cuadros-blancos.mjs`
   (caso Tunja 16:9 y 9:16 y plantillas ataque y ruta-comercial), los dos bloqueantes en `scripts/noche/verificar.mjs`.
+
+- **Regla 19** — `servidor/datos/conectores.mjs` (conectores con caché en disco `servidor/datos/cache/`, 30 días; si la fuente
+  cae, sirve la caché con aviso; sin caché, error y nunca un número). Herramienta MCP `dato_con_fuente` en `servidor/mcp.mjs`
+  (con `aplicar_a` pone valor y sello `fuenteDato`); el chat (`servidor/chat.mjs`) y guionista/verificador (`servidor/agentes.json`)
+  la usan. `cifrasSinFuente` dentro de revisarProyecto: bloqueante para cifra, columna y barras de gráfico. Prueba con red
+  simulada y 3 plantillas: `scripts/prueba-datos.mjs` (en `scripts/noche/verificar.mjs`; `--red` consulta las APIs reales,
+  con `NODE_USE_ENV_PROXY=1` detrás de un proxy). R4V (portal de ACNUR, situación 39) devolvía datos vacíos el 24-10-2026.
