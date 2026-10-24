@@ -87,3 +87,9 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
   plantilla o un caso necesita una pieza «parecida», se hace la pieza propia en `src/ejercitos-antiguos.ts` (con sus
   fuentes en `nota`) y se añade al registro; nunca se deja el sustituto con un comentario. Nuevas: `muro-de-escudos`,
   `carro-falcado`, `coraceros`, `infanteria-de-linea` (hoja: `docs/img/ejercitos-batallas.jpg`).
+- **Un aviso que salta en los planos que el propio director genera a propósito es un fallo del aviso, no de la plantilla**
+  (24-10, c-shaders). Las tres batallas (Gaugamela, Hastings, Waterloo) ya avisaban en main de zoom rápido en `zoom_in` /
+  `zoom_out` y de inclinación baja (38°) en el campo de batalla del 9:16. Regla general en `avisosCamara`
+  (`servidor/direccion.mjs`): los planos `zoom_in`/`zoom_out` no avisan de velocidad de zoom, y a escala local
+  (`CAMARA.zoomLocal` = 10) no se exige la inclinación mínima del atlas. Y medir antes de optimizar: el pico de
+  `getProgramParameter`/`texSubImage2D` tras la Demo no se reprodujo en 3 mediciones (mediana 0,2 s), así que no se tocó.
