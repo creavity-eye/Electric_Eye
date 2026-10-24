@@ -180,7 +180,10 @@ export const cifrasSinFuente = (p) => {
   for (const {e, valor, nombre} of cifrasEnPantalla(p)) {
     const sello = e.fuenteDato;
     if (sello?.fuente && sello?.url && [sello.valor, ...(sello.valores ?? [])].some((n) => n != null && cuadra(valor, n, [1, 1e3, 1e6, 1e9, 1e-3, 1e-6, 1e-9]))) continue;
-    if (numeros.some((n) => cuadra(valor, n))) continue;
+    // La escala que dice el sufijo o la unidad («117» + « mil km²» = 117 000; «997» + «mil M$» = 997 000 millones).
+    const suf = `${e.sufijo ?? ''} ${e.unidad ?? ''}`.toLowerCase();
+    const escala = /mil (m\b|m\$|millones)|billones/.test(suf) ? 1e9 : /millones|\bm\b/.test(suf) ? 1e6 : /\bmil\b/.test(suf) ? 1e3 : 1;
+    if (numeros.some((n) => cuadra(valor, n) || cuadra(valor * escala, n))) continue;
     if ((reg.excepciones ?? []).some((x) => cuadra(valor, x.valor) && (!x.nombre || String(nombre).includes(x.nombre)))) continue;
     fallos.push(`Cifra sin fuente: «${nombre}» = ${valor} no está en servidor/datos/cifras-verificadas.json ni viene de un conector: ` +
       'pídela con dato_con_fuente (banco-mundial, wikidata, eia, r4v, acnur) y pásale aplicar_a con el id del elemento, o regístrala con su fuente y URL.');
