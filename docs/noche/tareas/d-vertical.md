@@ -1,0 +1,2 @@
+# D · encuadre vertical (9:16) para países actuales
+Ampliar la regla 12 (zona de interés centrada en y 760 ± 180, sin medio cuadro vacío) para cualquier zona resaltada de países actuales, midiendo su forma real como ya se hace con épocas (servidor/zona-epoca.mjs). Antes saltaban 19 reels de la galería: corregir sus encuadres (cambiar_formato / galería) hasta que pasen. Revisor, editor y galería. Hojas antes/después de 3 reels.

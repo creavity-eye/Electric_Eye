@@ -1,0 +1,2 @@
+# C · editor más rápido tras cargar la Demo (hoy ~19 s con CPU cargada)
+Partir de la medición del 21-10 (main, commit 2fb6b160): quedan ~1,5 s de lectura de créditos (espera al dibujo) y compilación de shaders 3D (getProgramParameter). Medir con perfil CDP, reducir sin cambiar el resultado (p. ej. compilar shaders en paralelo/KHR_parallel_shader_compile, diferir lo que no se ve, cachear). Medir antes/después 3 veces cada uno. No romper pruebas de barra, menú ni reel.
