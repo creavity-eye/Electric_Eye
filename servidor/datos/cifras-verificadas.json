@@ -272,6 +272,42 @@
       "dato": "Rusia ≈ 40 % del gas por gasoducto importado por la UE en 2021 (confirmado); 8 % en 2023 sin confirmar en línea el 24-10-2026 (la web del Consejo responde 403)",
       "consultado": "2026-10-24",
       "verificado": false
+    },
+    {
+      "texto": "Gaugamela: ≈ 47 000 de Alejandro; persas ≈ 50 000–250 000 (modernos); ≈ 90 000 persas muertos (Diodoro), Curcio 40 000; ≈ 100 muertos de Alejandro",
+      "donde": [
+        "scripts/plantillas/casos.mjs",
+        "scripts/plantillas/proyectos/batalla-historica-gaugamela.*.json"
+      ],
+      "fuente": "Arriano, Anábasis III 8, 12 y 15 (trad. Chinnock, 1893, Proyecto Gutenberg 46976); Wikipedia «Battle of Gaugamela» (Diodoro, Curcio y estimaciones modernas)",
+      "url": "https://www.gutenberg.org/cache/epub/46976/pg46976.txt",
+      "dato": "«40,000 cavalry, 1,000,000 infantry, and 200 scythe-bearing chariots»; «7,000 cavalry and about 40,000 infantry»; «about 100 were killed»; «about 300,000 slain» (leído en el texto). Diodoro 90 000 y Curcio 40 000 muertos persas, modernos 50 000–250 000 (Wikipedia, con Clark y Turner, Brill 2017). Cifras antiguas: los modernos las discuten",
+      "consultado": "2026-10-24",
+      "verificado": true
+    },
+    {
+      "texto": "Hastings: 7 000–12 000 normandos y 5 000–13 000 ingleses; ≈ 9 horas de combate",
+      "donde": [
+        "scripts/plantillas/casos.mjs",
+        "scripts/plantillas/proyectos/batalla-historica-hastings.*.json"
+      ],
+      "fuente": "Wikipedia «Battle of Hastings» (Gravett, Lawson, Marren)",
+      "url": "https://en.wikipedia.org/wiki/Battle_of_Hastings",
+      "dato": "«Unknown, estimates range from 7,000 to 12,000» / «5,000 to 13,000»; «fighting began at 9 am … and the battle lasted until dusk» (leído en el texto). Sin cifras de la época: son estimaciones modernas",
+      "consultado": "2026-10-24",
+      "verificado": false
+    },
+    {
+      "texto": "Waterloo: ≈ 73 000 franceses, Wellington ≈ 68 000; ≈ 25 000 bajas francesas y ≈ 8 000 prisioneros; aliadas ≈ 24 000",
+      "donde": [
+        "scripts/plantillas/casos.mjs",
+        "scripts/plantillas/proyectos/batalla-historica-waterloo.*.json"
+      ],
+      "fuente": "Wikipedia «Battle of Waterloo» (Clodfelter 2017, Barbero 2005, Hofschröer 1999, Bodart 1908)",
+      "url": "https://en.wikipedia.org/wiki/Battle_of_Waterloo",
+      "dato": "Franceses 71 947–73 000; Wellington ≈ 68 000 (67 661 Clodfelter); bajas francesas 24 000–26 000 + 8 000 capturados; coalición 24 000 (Wellington 17 000, Prusia 7 000) (leído en el texto)",
+      "consultado": "2026-10-24",
+      "verificado": true
     }
   ],
   "_excepciones": "Cifras en pantalla que no son estadísticas sino medidas hechas sobre el mapa con la herramienta medir (Natural Earth). El revisor (servidor/datos/conectores.mjs, cifrasSinFuente) las acepta solo si valor y nombre coinciden.",

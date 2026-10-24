@@ -1,0 +1,934 @@
+{
+ "version": 1,
+ "id": "20261024144425-0x9j",
+ "creado": "2026-10-24T14:44:25.642Z",
+ "nombre": "Gaugamela",
+ "ancho": 1080,
+ "alto": 1920,
+ "fps": 30,
+ "duracion": 28,
+ "estilo": "atlas",
+ "opciones": {
+  "relieve": true,
+  "terreno3d": false,
+  "exageracion": 1.4,
+  "globo": false,
+  "etiquetasPaises": true,
+  "soloHistoria": true,
+  "modelos3d": true,
+  "ciudades": true,
+  "rios": false,
+  "provincias": false,
+  "mares": true,
+  "colorearPaises": false,
+  "grano": 0,
+  "vineta": 0.45,
+  "desenfoque": 0.6,
+  "etalonaje": 0,
+  "idioma": "es"
+ },
+ "fuente": "Arriano III · Diodoro XVII · Curcio IV · historical-basemaps · posiciones esquemáticas · fronteras de ≈ 400 a. C.",
+ "esquema": 2,
+ "camara": [
+  {
+   "id": "dba5cc76",
+   "t": 0,
+   "centro": [
+    31.48767,
+    31.67609
+   ],
+   "zoom": 3.2,
+   "rumbo": 0,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_general"
+  },
+  {
+   "id": "1a766af4",
+   "t": 2.49,
+   "centro": [
+    31.48767,
+    31.67609
+   ],
+   "zoom": 3.573,
+   "rumbo": 0,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "9c4d7b31",
+   "t": 2.5,
+   "centro": [
+    31.5,
+    37
+   ],
+   "zoom": 3.575,
+   "rumbo": 20,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "corte": true,
+   "plano": "plano_general",
+   "ritmo": true
+  },
+  {
+   "id": "8d221c29",
+   "t": 4.99,
+   "centro": [
+    31.5,
+    37
+   ],
+   "zoom": 3.948,
+   "rumbo": 20,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "bdcaa8c9",
+   "t": 5,
+   "centro": [
+    42.50536,
+    35.03326
+   ],
+   "zoom": 4.3,
+   "rumbo": 25,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "corte": true,
+   "plano": "plano_medio"
+  },
+  {
+   "id": "9de85493",
+   "t": 8.99,
+   "centro": [
+    45.40394,
+    33.91906
+   ],
+   "zoom": 4.3,
+   "rumbo": 25,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "8332fb10",
+   "t": 9,
+   "centro": [
+    43.44061,
+    36.56163
+   ],
+   "zoom": 11.05,
+   "rumbo": 0,
+   "inclinacion": 38,
+   "curva": "suave",
+   "vuelo": false,
+   "corte": true,
+   "plano": "plano_general"
+  },
+  {
+   "id": "d331a7be",
+   "t": 11.49,
+   "centro": [
+    43.44061,
+    36.56163
+   ],
+   "zoom": 11.199,
+   "rumbo": 0,
+   "inclinacion": 38,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "2fc2f7c2",
+   "t": 11.5,
+   "centro": [
+    43.44061,
+    36.56163
+   ],
+   "zoom": 11.2,
+   "rumbo": -20,
+   "inclinacion": 38,
+   "curva": "suave",
+   "vuelo": false,
+   "corte": true,
+   "plano": "orbita",
+   "ritmo": true
+  },
+  {
+   "id": "79005c99",
+   "t": 13.99,
+   "centro": [
+    43.44061,
+    36.56163
+   ],
+   "zoom": 11.2,
+   "rumbo": -8,
+   "inclinacion": 38,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "975adcc1",
+   "t": 14,
+   "centro": [
+    43.45452,
+    36.56188
+   ],
+   "zoom": 10.7,
+   "rumbo": 25,
+   "inclinacion": 38,
+   "curva": "suave",
+   "vuelo": false,
+   "corte": true,
+   "plano": "plano_general"
+  },
+  {
+   "id": "7b6a3d2d",
+   "t": 16.49,
+   "centro": [
+    43.45452,
+    36.56188
+   ],
+   "zoom": 10.849,
+   "rumbo": 25,
+   "inclinacion": 38,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "5091657f",
+   "t": 16.5,
+   "centro": [
+    43.45452,
+    36.56188
+   ],
+   "zoom": 10.85,
+   "rumbo": 45,
+   "inclinacion": 38,
+   "curva": "suave",
+   "vuelo": false,
+   "corte": true,
+   "plano": "plano_general",
+   "ritmo": true
+  },
+  {
+   "id": "573da061",
+   "t": 18.99,
+   "centro": [
+    43.45452,
+    36.56188
+   ],
+   "zoom": 10.999,
+   "rumbo": 45,
+   "inclinacion": 38,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "dde678b2",
+   "t": 19,
+   "centro": [
+    43.42973,
+    36.54502
+   ],
+   "zoom": 10.35,
+   "rumbo": 0,
+   "inclinacion": 38,
+   "curva": "suave",
+   "vuelo": false,
+   "corte": true,
+   "plano": "plano_medio"
+  },
+  {
+   "id": "aa0de3a8",
+   "t": 21.49,
+   "centro": [
+    43.45027,
+    36.54502
+   ],
+   "zoom": 10.35,
+   "rumbo": 0,
+   "inclinacion": 38,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "a30e3f70",
+   "t": 21.5,
+   "centro": [
+    43.45035,
+    36.54502
+   ],
+   "zoom": 10.35,
+   "rumbo": -20,
+   "inclinacion": 38,
+   "curva": "suave",
+   "vuelo": false,
+   "corte": true,
+   "plano": "plano_medio",
+   "ritmo": true
+  },
+  {
+   "id": "a065279d",
+   "t": 23.99,
+   "centro": [
+    43.47089,
+    36.54502
+   ],
+   "zoom": 10.35,
+   "rumbo": -20,
+   "inclinacion": 38,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "6f7749f2",
+   "t": 24,
+   "centro": [
+    43.43938,
+    36.55955
+   ],
+   "zoom": 4.6,
+   "rumbo": 25,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "corte": true,
+   "plano": "zoom_out"
+  },
+  {
+   "id": "660a4b8a",
+   "t": 28,
+   "centro": [
+    43.43938,
+    36.55955
+   ],
+   "zoom": 4,
+   "rumbo": 25,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false
+  }
+ ],
+ "elementos": [
+  {
+   "id": "62829743",
+   "tipo": "epoca",
+   "nombre": "Época 331 a. C.",
+   "anio": -331,
+   "fronteras": -400,
+   "desde": 0,
+   "hasta": 9.2,
+   "fundido": 1.5,
+   "oculto": false
+  },
+  {
+   "id": "c950b6ac",
+   "tipo": "pais",
+   "nombre": "Imperio aqueménida",
+   "iso": "Imperio aqueménida",
+   "epoca": -400,
+   "color": "#B3362B",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "desde": 0,
+   "hasta": 9.2,
+   "fundido": 1.5,
+   "oculto": false,
+   "bando": "Persia"
+  },
+  {
+   "id": "ba831db9",
+   "tipo": "pais",
+   "nombre": "Ciudades griegas",
+   "iso": "Ciudades griegas",
+   "epoca": -400,
+   "color": "#2E5E9E",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "desde": 0,
+   "hasta": 9.2,
+   "fundido": 1.5,
+   "oculto": false,
+   "bando": "Macedonia"
+  },
+  {
+   "id": "5378ba33",
+   "tipo": "fecha",
+   "nombre": "Fecha",
+   "texto": "",
+   "desde": 0,
+   "hasta": null,
+   "fundido": 0.4,
+   "oculto": false
+  },
+  {
+   "id": "18eb19f3",
+   "tipo": "leyenda",
+   "nombre": "Leyenda",
+   "desde": 0,
+   "hasta": null,
+   "fundido": 0.5,
+   "oculto": false
+  },
+  {
+   "id": "70dc90e9",
+   "tipo": "epoca",
+   "nombre": "Época 331 a. C.",
+   "anio": -331,
+   "fronteras": -400,
+   "desde": 9,
+   "hasta": 24.2,
+   "fundido": 0.4,
+   "oculto": false
+  },
+  {
+   "id": "67c92f19",
+   "tipo": "epoca",
+   "nombre": "Época 331 a. C.",
+   "anio": -331,
+   "fronteras": -400,
+   "desde": 24,
+   "hasta": null,
+   "fundido": 0.4,
+   "oculto": false
+  },
+  {
+   "id": "24b5e954",
+   "tipo": "pais",
+   "nombre": "Imperio aqueménida",
+   "iso": "Imperio aqueménida",
+   "epoca": -400,
+   "color": "#B3362B",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "desde": 24,
+   "hasta": null,
+   "fundido": 0.4,
+   "oculto": false,
+   "bando": "Persia"
+  },
+  {
+   "id": "997cc19b",
+   "tipo": "pais",
+   "nombre": "Ciudades griegas",
+   "iso": "Ciudades griegas",
+   "epoca": -400,
+   "color": "#2E5E9E",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "desde": 24,
+   "hasta": null,
+   "fundido": 0.4,
+   "oculto": false,
+   "bando": "Macedonia"
+  },
+  {
+   "id": "2433be89",
+   "desde": 0,
+   "hasta": 4.9,
+   "oculto": false,
+   "cruza": true,
+   "tipo": "titulo",
+   "nombre": "Título",
+   "texto": "Gaugamela",
+   "subtitulo": "Octubre de 331 a. C.",
+   "posicion": "arriba",
+   "fundido": 0.4,
+   "lectura": "titulo"
+  },
+  {
+   "id": "2447636e",
+   "desde": 5.05,
+   "hasta": 9,
+   "oculto": false,
+   "bando": "Persia",
+   "tipo": "pin",
+   "nombre": "GAUGAMELA",
+   "en": [
+    43.44,
+    36.56
+   ],
+   "texto": "GAUGAMELA",
+   "color": "#B3362B",
+   "estilo": "pulso",
+   "etiqueta": "papel",
+   "fundido": 0.3
+  },
+  {
+   "id": "22b89bfb",
+   "desde": 5.05,
+   "hasta": 9,
+   "oculto": false,
+   "tipo": "ruta",
+   "nombre": "De Babilonia a Gaugamela",
+   "puntos": [
+    [
+     44.4209,
+     32.5422
+    ],
+    [
+     43.44,
+     36.56
+    ]
+   ],
+   "color": "#F7F1E3",
+   "grosor": 4,
+   "discontinua": true,
+   "flecha": true,
+   "forma": "arco",
+   "trazo": 5,
+   "fundido": 0.2,
+   "estilo": "linea"
+  },
+  {
+   "id": "12f75ec4",
+   "desde": 5.3,
+   "hasta": 9,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    42.4,
+    34.4
+   ],
+   "texto": "≈ 460 km",
+   "tamano": 26,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "3b111b3c",
+   "desde": 9.1,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Persia",
+   "tipo": "pin",
+   "nombre": "Carro de guerra (Egipto, Imperio Nuevo)",
+   "en": [
+    43.428,
+    36.5621
+   ],
+   "texto": "",
+   "color": "#B3362B",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "carro-de-guerra",
+   "fondo": "color",
+   "tamano": 1.2,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 180
+  },
+  {
+   "id": "593c87a8",
+   "desde": 9.1,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Persia",
+   "tipo": "pin",
+   "nombre": "Carro de guerra (Egipto, Imperio Nuevo)",
+   "en": [
+    43.452,
+    36.5621
+   ],
+   "texto": "",
+   "color": "#B3362B",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "carro-de-guerra",
+   "fondo": "color",
+   "tamano": 1.2,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 180
+  },
+  {
+   "id": "4cbc1d87",
+   "desde": 9.1,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Persia",
+   "tipo": "pin",
+   "nombre": "Elefante de guerra (con torre)",
+   "en": [
+    43.44,
+    36.5664
+   ],
+   "texto": "",
+   "color": "#B3362B",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "elefante-de-guerra",
+   "fondo": "color",
+   "tamano": 1.2,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 180
+  },
+  {
+   "id": "89379d15",
+   "desde": 9.1,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Persia",
+   "tipo": "pin",
+   "nombre": "Arqueros (Antigüedad)",
+   "en": [
+    43.428,
+    36.5728
+   ],
+   "texto": "",
+   "color": "#B3362B",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "arqueros-antiguos",
+   "fondo": "color",
+   "tamano": 1.4,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 180
+  },
+  {
+   "id": "ee9d9cf2",
+   "desde": 9.1,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Persia",
+   "tipo": "pin",
+   "nombre": "Arqueros (Antigüedad)",
+   "en": [
+    43.452,
+    36.5728
+   ],
+   "texto": "",
+   "color": "#B3362B",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "arqueros-antiguos",
+   "fondo": "color",
+   "tamano": 1.4,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 180
+  },
+  {
+   "id": "03cbd484",
+   "desde": 9.1,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Persia",
+   "tipo": "pin",
+   "nombre": "Caballería antigua (turma, 30 jinetes)",
+   "en": [
+    43.416,
+    36.5664
+   ],
+   "texto": "",
+   "color": "#B3362B",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "caballeria-antigua",
+   "fondo": "color",
+   "tamano": 1.2,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 180
+  },
+  {
+   "id": "06bc37c5",
+   "desde": 9.1,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Persia",
+   "tipo": "pin",
+   "nombre": "Caballería antigua (turma, 30 jinetes)",
+   "en": [
+    43.464,
+    36.5664
+   ],
+   "texto": "",
+   "color": "#B3362B",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "caballeria-antigua",
+   "fondo": "color",
+   "tamano": 1.2,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 180
+  },
+  {
+   "id": "3452e10d",
+   "desde": 9.3,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Macedonia",
+   "tipo": "pin",
+   "nombre": "Falange hoplita (Grecia antigua)",
+   "en": [
+    43.43,
+    36.5514
+   ],
+   "texto": "",
+   "color": "#2E5E9E",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "falange-hoplita",
+   "fondo": "color",
+   "tamano": 1.4,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 0
+  },
+  {
+   "id": "1c45058c",
+   "desde": 9.3,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Macedonia",
+   "tipo": "pin",
+   "nombre": "Falange hoplita (Grecia antigua)",
+   "en": [
+    43.45,
+    36.5514
+   ],
+   "texto": "",
+   "color": "#2E5E9E",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "falange-hoplita",
+   "fondo": "color",
+   "tamano": 1.4,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 0
+  },
+  {
+   "id": "ae78c504",
+   "desde": 9.3,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Macedonia",
+   "tipo": "pin",
+   "nombre": "Caballería antigua (turma, 30 jinetes)",
+   "en": [
+    43.464,
+    36.5536
+   ],
+   "texto": "",
+   "color": "#2E5E9E",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "caballeria-antigua",
+   "fondo": "color",
+   "tamano": 1.2,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 0
+  },
+  {
+   "id": "29e5239b",
+   "desde": 9.3,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Macedonia",
+   "tipo": "pin",
+   "nombre": "Caballería antigua (turma, 30 jinetes)",
+   "en": [
+    43.418,
+    36.5536
+   ],
+   "texto": "",
+   "color": "#2E5E9E",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "caballeria-antigua",
+   "fondo": "color",
+   "tamano": 1.2,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 0
+  },
+  {
+   "id": "945838fb",
+   "desde": 9.05,
+   "hasta": 13.35,
+   "oculto": false,
+   "cruza": true,
+   "tipo": "cifra",
+   "nombre": "macedonios · persas: 50 000–250 000",
+   "valor": 47000,
+   "prefijo": "≈ ",
+   "sufijo": "",
+   "etiqueta": "macedonios · persas: 50 000–250 000",
+   "decimales": 0,
+   "posicion": "derecha",
+   "crece": 1.5,
+   "color": "#DD2736",
+   "fundido": 0.4
+  },
+  {
+   "id": "805bdb00",
+   "desde": 14.1,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Macedonia",
+   "tipo": "ruta",
+   "nombre": "Alejandro, a la derecha",
+   "puntos": [
+    [
+     43.464,
+     36.5557
+    ],
+    [
+     43.472,
+     36.56
+    ],
+    [
+     43.468,
+     36.5664
+    ]
+   ],
+   "color": "#2E5E9E",
+   "grosor": 4,
+   "discontinua": true,
+   "flecha": true,
+   "forma": "recta",
+   "trazo": 3,
+   "fundido": 0.2,
+   "estilo": "antigua",
+   "anchoKm": 0.12
+  },
+  {
+   "id": "3c0bdad2",
+   "desde": 14.3,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Macedonia",
+   "tipo": "ruta",
+   "nombre": "La cuña, hacia Darío",
+   "puntos": [
+    [
+     43.468,
+     36.5664
+    ],
+    [
+     43.456,
+     36.5643
+    ],
+    [
+     43.442,
+     36.5728
+    ]
+   ],
+   "color": "#2E5E9E",
+   "grosor": 4,
+   "discontinua": true,
+   "flecha": true,
+   "forma": "recta",
+   "trazo": 3,
+   "fundido": 0.2,
+   "estilo": "antigua",
+   "anchoKm": 0.12
+  },
+  {
+   "id": "c74fd31b",
+   "desde": 14.4,
+   "hasta": 18.8,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    43.44,
+    36.5878
+   ],
+   "texto": "La cuña",
+   "tamano": 26,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "c0f7f2d2",
+   "desde": 19.2,
+   "hasta": 23.6,
+   "oculto": false,
+   "cruza": true,
+   "tipo": "cifra",
+   "nombre": "persas (Diodoro) · Curcio: 40 000",
+   "valor": 90000,
+   "prefijo": "≈ ",
+   "sufijo": "",
+   "etiqueta": "persas (Diodoro) · Curcio: 40 000",
+   "decimales": 0,
+   "posicion": "derecha",
+   "crece": 1.5,
+   "color": "#DD2736",
+   "fundido": 0.4
+  },
+  {
+   "id": "de8b250c",
+   "desde": 19.6,
+   "hasta": 23.6,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    43.44,
+    36.5386
+   ],
+   "texto": "≈ 100 de Alejandro",
+   "tamano": 26,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "6f0a4d60",
+   "desde": 24.05,
+   "hasta": 28,
+   "oculto": false,
+   "bando": "Persia",
+   "tipo": "zona",
+   "nombre": "Campo de Gaugamela",
+   "en": [
+    43.44,
+    36.56
+   ],
+   "radioKm": 10,
+   "color": "#B3362B",
+   "discontinua": false,
+   "estilo": "objetivo",
+   "fundido": 0.5
+  },
+  {
+   "id": "c729d8e4",
+   "desde": 24.2,
+   "hasta": 28,
+   "oculto": false,
+   "tipo": "titulo",
+   "nombre": "Título",
+   "texto": "Darío huye",
+   "subtitulo": "El Imperio persa, vencido",
+   "posicion": "arriba",
+   "fundido": 0.4,
+   "lectura": "cta"
+  }
+ ]
+}

@@ -1561,7 +1561,9 @@ const geometriaCifra = (ctx: CanvasRenderingContext2D, w: number, h: number, u: 
   const medir = (x: string) => ctx.measureText(x).width + 3 * u * x.length;
   const maxEtq = Math.max(anchoNum, w * (vertical ? 0.6 : 0.36));
   const lineasEtq: string[] = [];
-  for (const palabra of (e.etiqueta ?? '').toUpperCase().split(/\s+/).filter(Boolean)) {
+  // Una cifra no se parte entre líneas («50 / 000–250 000» en Gaugamela): los grupos de miles y el «≈» van pegados.
+  const pegada = (e.etiqueta ?? '').replace(/(\d) (?=\d{3}(?!\d))/g, '$1\u00a0').replace(/([≈~<>≥≤+]) (?=\d)/g, '$1\u00a0');
+  for (const palabra of pegada.toUpperCase().split(/[ \t\n]+/).filter(Boolean)) {
     const ultima = lineasEtq[lineasEtq.length - 1];
     if (ultima && medir(`${ultima} ${palabra}`) <= maxEtq) lineasEtq[lineasEtq.length - 1] = `${ultima} ${palabra}`;
     else lineasEtq.push(palabra);
