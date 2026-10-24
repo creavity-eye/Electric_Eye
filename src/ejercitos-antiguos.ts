@@ -200,9 +200,10 @@ const grano = (c: CanvasRenderingContext2D, w: number, h: number, n: number, a =
 
 // ══ Figuras ═══════════════════════════════════════════════════════════════════════
 
-type Casco = 'corintio' | 'galea' | 'gorro' | 'yelmo' | 'capelina' | 'morrion' | 'chaco' | 'bicornio' | 'tricornio' | 'capucha' | 'nada';
+type Casco = 'corintio' | 'galea' | 'gorro' | 'yelmo' | 'capelina' | 'morrion' | 'chaco' | 'chaco-belga' | 'coracero' | 'nasal' | 'bicornio'
+  | 'tricornio' | 'capucha' | 'nada';
 type Escudo = 'hoplon' | 'scutum' | 'pelta' | 'cometa' | 'redondo' | 'nada';
-type Arma = 'lanza' | 'sarisa' | 'pica' | 'pilum' | 'arco' | 'arco-largo' | 'mosquete' | 'fusil' | 'espada' | 'nada';
+type Arma = 'lanza' | 'sarisa' | 'pica' | 'pilum' | 'arco' | 'arco-largo' | 'mosquete' | 'fusil' | 'espada' | 'hacha' | 'sable' | 'nada';
 type Kit = {
   casco: Casco; escudo: Escudo; arma: Arma;
   /** Color del bando (túnica, escudo o casaca, según la época). */
@@ -304,6 +305,30 @@ const casco = (t: Taller, k: Kit) => {
       t.add(std(k.cresta ?? '#C8302A', 0.85), ESF(5, 4), T(0, 0.08, z + 0.21, 0, 0, 0, 0.03));
       break;
     }
+    case 'chaco-belga': { // Chacó británico modelo 1812 («Belgic»): frente postizo alto, placa de latón y penacho al lado izquierdo.
+      t.add(std(NEGRO, 0.55), CIL(8), T(0, 0.0, z - 0.03, 0, 0, 0, 0.11, 0.11, 0.17));
+      t.add(std(NEGRO, 0.5), CAJA(), T(0, 0.1, z - 0.03, -0.08, 0, 0, 0.22, 0.012, 0.29));
+      t.add(std(NEGRO, 0.4), CAJA(), T(0, 0.12, z - 0.04, -0.45, 0, 0, 0.18, 0.06, 0.01));
+      t.add(std(ORO, 0.4, 0.6), CAJA(), T(0, 0.112, z + 0.04, 0, 0, 0, 0.08, 0.008, 0.09));
+      t.add(std(k.cresta ?? '#ECE6DA', 0.85), CIL(5, 0.6), T(-0.1, 0.06, z + 0.1, 0, 0, 0, 0.025, 0.025, 0.14));
+      break;
+    }
+    case 'coracero': { // Casco de coracero francés (modelo 1804–1811): calota de acero, cimera de latón, crin negra y penacho rojo.
+      const a = std(ACERO, 0.3, 0.85);
+      t.add(a, CUP(9), T(0, 0.0, z + 0.0, 0, 0, 0, 0.125, 0.135, 0.15));
+      t.add(std(ORO, 0.35, 0.8), CIL(9), T(0, 0.0, z - 0.03, 0, 0, 0, 0.13, 0.14, 0.04));
+      t.add(std(NEGRO, 0.5), CAJA(), T(0, 0.13, z - 0.02, -0.5, 0, 0, 0.2, 0.06, 0.01)); // visera
+      t.add(std(ORO, 0.35, 0.8), CAJA(), T(0, -0.02, z + 0.13, 0, 0, 0, 0.03, 0.24, 0.09)); // cimera
+      t.bar(std(NEGRO, 0.95), V(0, -0.1, z + 0.2), V(0, -0.3, z - 0.32), 0.045, 5, 0.6); // crin hasta la espalda
+      t.add(std('#C8302A', 0.85), CIL(5, 0.6), T(-0.13, 0.02, z + 0.05, 0, 0, 0, 0.022, 0.022, 0.2));
+      break;
+    }
+    case 'nasal': { // Casco cónico con nasal (s. XI): el del Tapiz de Bayeux, en ingleses y normandos.
+      const h = std(HIERRO, 0.45, 0.7);
+      t.add(h, CONO(8), T(0, 0.0, z - 0.04, 0, 0, 0, 0.125, 0.13, 0.27));
+      t.add(h, CAJA(), T(0, 0.125, z - 0.1, 0, 0, 0, 0.025, 0.012, 0.11));
+      break;
+    }
     case 'bicornio':
       t.add(std(NEGRO, 0.6), CIL(10), T(0, 0.01, z + 0.04, 0, 0, 0, 0.25, 0.09, 0.1));
       break;
@@ -389,6 +414,16 @@ const arma = (t: Taller, k: Kit) => {
     case 'espada':
       t.bar(hierro, V(0.27, 0.22, 1.05), V(0.27, 0.6, 1.5), 0.02, 4, 0.5);
       break;
+    case 'hacha': { // Hacha danesa de los huscarles: astil de ≈ 1,2–1,5 m al hombro, hoja de ≈ 0,25 m (Tapiz de Bayeux).
+      const a = V(0.27, 0.12, 0.85), b = V(0.25, -0.02, 2.2);
+      t.bar(asta, a, b, 0.02, 4);
+      t.add(hierro, CAJA(), M4().compose(b.clone().add(V(0, 0.1, -0.12)), new THREE.Quaternion(), V(0.015, 0.22, 0.26)));
+      break;
+    }
+    case 'sable': // Espada recta de caballería pesada (modelo An XIII: hoja de 0,97 m), alzada a la carga.
+      t.bar(std(ORO, 0.4, 0.7), V(0.27, 0.22, 1.05), V(0.28, 0.27, 1.16), 0.025, 4);
+      t.bar(hierro, V(0.28, 0.27, 1.16), V(0.3, 0.72, 2.0), 0.015, 4, 0.4);
+      break;
     default:
   }
 };
@@ -431,8 +466,10 @@ const caballo = (t: Taller, pelo: string, gualdrapa?: string, paso = 0) => {
 const jinete = (t: Taller, k: Kit) => {
   t.en(T(0, -0.05, 0.58), () => {
     const tun = std(k.tine === 'escudo' ? '#8C7A5E' : k.bando, 0.85);
-    t.bar(tun, V(-0.2, 0.05, 0.93), V(-0.3, 0.25, 0.55), 0.07, 5, 0.8);
-    t.bar(tun, V(0.2, 0.05, 0.93), V(0.3, 0.25, 0.55), 0.07, 5, 0.8);
+    const piernas = k.calzon ? std(k.calzon, 0.8) : tun;
+    t.bar(piernas, V(-0.2, 0.05, 0.93), V(-0.3, 0.25, 0.55), 0.07, 5, 0.8);
+    t.bar(piernas, V(0.2, 0.05, 0.93), V(0.3, 0.25, 0.55), 0.07, 5, 0.8);
+    if (k.calzon) for (const x of [-0.31, 0.31]) t.bar(std(NEGRO, 0.45), V(x, 0.25, 0.62), V(x * 1.05, 0.28, 0.12), 0.07, 5, 0.85); // botas altas
     const sin = {...k, paso: 0};
     // Tronco y cabeza del hombre (sin piernas): se reutiliza el de pie quitando la mitad baja.
     t.add(tun, CIL(7, 0.85), T(0, 0, 0.9, 0, 0, 0, 0.2, 0.14, 0.52));
@@ -1341,6 +1378,149 @@ const columnaNapoleonica = (color: string) => pieza(36, () => {
   return normalizar(g, [6.5, 8.6, 3.2]);
 });
 
+/** Bandera del Rey británica (Union de 1801: cruces de San Jorge, San Andrés y San Patricio), la de los regimientos de línea. */
+const panoUnion = () => lienzo('union-1801', 256, 256, (c, w, h) => {
+  c.fillStyle = '#1F3A7A';
+  c.fillRect(0, 0, w, h);
+  const aspa = (color: string, ancho: number) => {
+    c.strokeStyle = color;
+    c.lineWidth = ancho;
+    c.beginPath();
+    c.moveTo(0, 0); c.lineTo(w, h); c.moveTo(w, 0); c.lineTo(0, h);
+    c.stroke();
+  };
+  aspa('#F2ECDD', 44);
+  aspa('#C8302A', 14);
+  c.fillStyle = '#F2ECDD';
+  c.fillRect(w / 2 - 34, 0, 68, h);
+  c.fillRect(0, h / 2 - 34, w, 68);
+  c.fillStyle = '#C8302A';
+  c.fillRect(w / 2 - 20, 0, 40, h);
+  c.fillRect(0, h / 2 - 20, w, 40);
+  grano(c, w, h, 700, 0.04);
+});
+
+/** Línea británica a dos filas (Waterloo, 1815): 16 de frente × 2, casaca roja, chacó «Belgic» y la bandera del Rey. */
+const lineaBritanica = (color: string) => pieza(37, () => {
+  const g = new THREE.Group();
+  const t = new Taller();
+  // Dundas (Rules and Regulations, 1792): 22 pulgadas (0,56 m) por hombre; Wellington formaba a dos filas, no a tres.
+  for (let fila = 0; fila < 2; fila++) {
+    for (let col = 0; col < 16; col++) {
+      const x = (col - 7.5) * 0.56 + entre(-0.03, 0.03);
+      const y = (0.5 - fila) * 0.85 + entre(-0.03, 0.03);
+      t.en(T(x, y, 0, 0, 0, entre(-0.04, 0.04)), () => {
+        hombre(t, {casco: 'chaco-belga', escudo: 'nada', arma: 'fusil', bando: color, tine: 'tunica', calzon: '#6F747A',
+          calada: fila === 0, alzada: 0.12, paso: entre(0.05, 0.14)});
+        // Correajes blancos cruzados al pecho (cartuchera y bayoneta).
+        const blanco = std('#ECE6DA', 0.8);
+        t.add(blanco, CAJA(), T(0, 0.15, 1.1, 0, 0.55, 0, 0.05, 0.012, 0.5));
+        t.add(blanco, CAJA(), T(0, 0.152, 1.1, 0, -0.55, 0, 0.05, 0.012, 0.5));
+      });
+    }
+  }
+  // Bandera del Rey tras el centro, con el alférez (ensign) y el sargento de la guardia del color.
+  t.en(T(-0.3, -1.6, 0), () => hombre(t, {casco: 'chaco-belga', escudo: 'nada', arma: 'nada', bando: color, tine: 'tunica', calzon: '#6F747A'}));
+  asta(t, g, 0, -1.6, 3.0, {tex: panoUnion(), w: 1.1, h: 1.0, k: 'union-1801'});
+  t.mallas(g);
+  return normalizar(g, [3.6, 9.5, 3.0]);
+});
+
+/** Coraceros franceses (1815): 8 de frente × 2 filas, rodilla con rodilla, espada alzada a la carga. */
+const coraceros = (color: string) => pieza(38, () => {
+  const g = new THREE.Group();
+  const t = new Taller();
+  // Ordenanza de caballería de 1804: escuadrón a dos filas, ≈ 1 m por jinete y ≈ 1 longitud de caballo entre filas.
+  // Caballos de coracero: 1,55–1,60 m a la cruz (los más altos de la Grande Armée), casi todos negros o castaños.
+  const pelos = ['#2F2723', '#4A3426', '#3A2A20', '#5A3E2A'];
+  for (let fila = 0; fila < 2; fila++) {
+    for (let col = 0; col < 8; col++) {
+      const x = (col - 3.5) * 1.0 + entre(-0.05, 0.05);
+      const y = (0.5 - fila) * 3.0 + entre(-0.12, 0.12);
+      t.en(T(x, y, 0, 0, 0, entre(-0.04, 0.04), 1.03), () => {
+        caballo(t, pelos[(col * 3 + fila) % pelos.length], undefined, 0.18);
+        // Mantilla de silla del color del bando con galón blanco (modelo 1812).
+        t.add(std(color, 0.85), CAJA(), T(0, -0.35, 1.4, 0, 0, 0, 0.66, 0.5, 0.06));
+        jinete(t, {casco: 'coracero', escudo: 'nada', arma: 'sable', bando: color, tine: 'tunica', coraza: 'peto', calzon: '#ECE6DA'});
+      });
+    }
+  }
+  // Estandarte del regimiento (águila con bandera de 1804) en la segunda fila.
+  t.add(std(ORO, 0.3, 0.85), ESF(6, 4), T(0.5, -1.4, 4.05, 0, 0, 0, 0.1, 0.07, 0.09));
+  asta(t, g, 0.5, -1.4, 4.0, {tex: panoTricolor(), w: 0.7, h: 0.7, k: 'bandera-1804'});
+  t.mallas(g);
+  return normalizar(g, [6.6, 8.6, 4.1]);
+});
+
+/** Muro de escudos anglosajón (Hastings, 1066): 12 de frente × 4, escudos solapados delante, huscarles con hacha danesa. */
+const muroEscudos = (color: string) => pieza(28, () => {
+  const g = new THREE.Group();
+  const t = new Taller();
+  // ≈ 0,6 m por hombre para que los escudos (0,8–0,9 m) se solapen; fondo de ≈ 1 m (incierto: no hay manual de la época).
+  // Primera fila: huscarles con cota de malla (Tapiz de Bayeux, escenas 51–52), escudo redondo o de cometa, y hacha danesa
+  // en uno de cada tres; detrás, el fyrd con lanza y casi sin malla.
+  for (let fila = 0; fila < 4; fila++) {
+    for (let col = 0; col < 12; col++) {
+      const x = (col - 5.5) * 0.62 + entre(-0.04, 0.04);
+      const y = (1.5 - fila) * 1.0 + entre(-0.06, 0.06);
+      const huscarle = fila === 0;
+      const k: Kit = {casco: huscarle || azar() < 0.5 ? 'nasal' : 'nada', escudo: (col + fila) % 3 === 0 ? 'cometa' : 'redondo',
+        arma: huscarle && col % 3 === 1 ? 'hacha' : 'lanza', bando: color, tine: 'escudo', coraza: huscarle ? 'malla' : 'nada',
+        calada: fila < 2, alzada: 0.1 + fila * 0.05, paso: entre(0.05, 0.15)};
+      t.en(T(x, y, 0, 0, 0, entre(-0.05, 0.05)), () => hombre(t, {...k, bando: azar() < 0.3 ? mezclar(color, '#E8DCC2', 0.35) : color}));
+    }
+  }
+  // El dragón de Wessex (estandarte de Haroldo en el Tapiz de Bayeux): manga roja en forma de dragón sobre un asta.
+  const dragon = std('#B3261E', 0.8);
+  t.bar(std(MADERA_OSC, 0.7), V(0.3, -2.4, 0), V(0.3, -2.4, 3.3), 0.025, 5);
+  t.add(std(ORO, 0.35, 0.8), ESF(6, 4), T(0.3, -2.35, 3.3, 0, 0, 0, 0.1, 0.16, 0.1));
+  t.bar(dragon, V(0.3, -2.45, 3.27), V(0.3, -3.3, 3.05), 0.12, 6, 0.3);
+  t.mallas(g);
+  return normalizar(g, [5.6, 8.0, 3.4]);
+});
+
+/** Carro falcado persa (Gaugamela, 331 a. C.): cuatro caballos, auriga acorazado y hoces en el eje, el yugo y la lanza. */
+const carroFalcado = (color: string) => pieza(29, () => {
+  const g = new THREE.Group();
+  const t = new Taller();
+  const hierro = std(ACERO, 0.3, 0.85);
+  // Jenofonte (Anábasis 1.8.10): hoces de ≈ 2 codos (≈ 0,9 m) que salen de los ejes y otras bajo la caja hacia el suelo;
+  // Ciropedia 6.1.29–30: ruedas fuertes, eje largo, un solo auriga acorazado hasta los ojos en una caja alta; Diodoro (17.53):
+  // en Gaugamela, puntas de lanza delante del tiro y cuchillas de 3 palmos en el yugo. Ruedas de ≈ 1 m de 12 radios
+  // (relieves de Persépolis; incierto ±15 %). Cuatro caballos de frente (Jenofonte, Ciropedia 6.1.51).
+  const ye = -1.9, r = 0.5;
+  for (const x of [-1.05, 1.05]) t.en(T(x, ye, r), () => rueda(t, r, 12, 0.06, HIERRO));
+  t.bar(std(MADERA_OSC, 0.7), V(-1.2, ye, r), V(1.2, ye, r), 0.05, 6);
+  // Hoces del eje: curvas, hacia fuera y algo atrás (dos tramos por hoz).
+  for (const s of [-1, 1]) {
+    const a = V(s * 1.2, ye, r), m = V(s * 1.65, ye - 0.05, r + 0.05), b = V(s * 2.1, ye - 0.3, r - 0.08);
+    t.bar(hierro, a, m, 0.035, 4, 0.7);
+    t.bar(hierro, m, b, 0.03, 4, 0.1);
+  }
+  // Caja alta de mimbre y cuero (hasta el pecho del auriga) del color del bando, con hoces bajo ella hacia el suelo.
+  t.add(std(MADERA, 0.7), CAJA(), T(0, ye + 0.15, 0.62, 0, 0, 0, 1.0, 0.7, 0.05));
+  t.add(std(color, 0.75), CIL(10, 1), T(0, ye + 0.15, 0.66, 0, 0, 0, 0.5, 0.36, 0.72));
+  t.add(std(ORO, 0.4, 0.7), CIL(10), T(0, ye + 0.15, 1.36, 0, 0, 0, 0.52, 0.38, 0.04));
+  for (const x of [-0.35, 0.35]) t.bar(hierro, V(x, ye + 0.2, 0.62), V(x * 1.4, ye - 0.25, 0.08), 0.025, 4, 0.1);
+  // Lanza de tiro con la punta que sobresale del tiro, yugo ancho con cuchillas en las puntas.
+  t.bar(std(MADERA_OSC, 0.7), V(0, ye + 0.45, 0.66), V(0, 1.75, 1.3), 0.05, 5);
+  t.bar(hierro, V(0, 1.75, 1.3), V(0, 2.55, 1.3), 0.03, 4, 0);
+  t.bar(std(MADERA_OSC, 0.7), V(-1.25, 1.55, 1.38), V(1.25, 1.55, 1.38), 0.04, 5);
+  for (const s of [-1, 1]) t.bar(hierro, V(s * 1.25, 1.55, 1.38), V(s * 1.6, 1.4, 1.3), 0.03, 4, 0.1);
+  // Cuatro caballos con petral de bronce (Jenofonte, Anábasis 1.8.7: caballos acorazados en el ejército de Ciro).
+  const pelos = ['#D8CFC0', '#8A6542', '#B88E62', '#E6DCC8'];
+  [-0.96, -0.32, 0.32, 0.96].forEach((x, i) => t.en(T(x, 0.25, 0, 0, 0, 0, 0.9), () => {
+    caballo(t, pelos[i], undefined, 0.2);
+    t.add(std(BRONCE, 0.35, 0.8), CIL(8, 0.9), T(0, 0.82, 1.0, -0.3, 0, 0, 0.26, 0.12, 0.42));
+  }));
+  // Auriga acorazado (escamas de bronce) con casco y las riendas.
+  t.en(T(0, ye + 0.15, 0.66, 0, 0, 0, 0.95), () => hombre(t, {casco: 'gorro', escudo: 'nada', arma: 'nada', bando: color, tine: 'tunica',
+    coraza: 'bronce', cresta: '#8C7A5E', paso: 0.05}));
+  for (const x of [-0.12, 0.12]) t.bar(std(CUERO, 0.8), V(x, ye + 0.4, 1.08), V(x * 6, 1.2, 1.55), 0.008, 3);
+  t.mallas(g);
+  return normalizar(g, [5.1, 4.2, 2.1]);
+});
+
 // ── Estandartes de época (fichas: el estandarte solo, a la altura de una figura) ──────
 
 /** Estandarte genérico: asta, travesaño y paño (o remate), normalizado a su altura. */
@@ -1491,6 +1671,33 @@ export const EJERCITOS_ANTIGUOS: Record<string, PiezaEpoca> = {
     sinonimos: ['napoleonicos', 'grande armee', 'grande armée', 'infanteria francesa', 'columna', 'batallon', 'guardia imperial', 'casacas azules'],
     nota: 'Columna de división de un batallón de ≈ 840 hombres (Reglamento de 1791) a 1 figura ≈ 6 hombres, con chacó y fusil ' +
       'Charleville (1,52 m) y el águila con la bandera modelo 1804.'},
+  // Piezas propias de batallas concretas (Hastings, Gaugamela, Waterloo)
+  'muro-de-escudos': {nombre: 'Muro de escudos anglosajón (Hastings, 1066)', tipo: 'infanteria', epoca: 'Edad Media', origen: 'GBR',
+    metros: [5.6, 8.0, 3.4], color: '#B3261E', crear: (_p, c) => muroEscudos(c ?? '#B3261E'),
+    sinonimos: ['muro de escudos', 'shield wall', 'shieldwall', 'huscarles', 'housecarls', 'fyrd', 'anglosajones', 'sajones',
+      'ejercito de haroldo', 'infanteria sajona', 'hastings'],
+    nota: 'Fragmento de 12 × 4 a ≈ 0,6 m por hombre (escudos de 0,8–0,9 m solapados; separación incierta ±20 %): huscarles ' +
+      'con cota de malla, casco de nasal, escudo redondo o de cometa y hacha danesa en la primera fila, el fyrd con lanza ' +
+      'detrás (Tapiz de Bayeux, escenas 51–52). El dragón de Wessex, como en el Tapiz.'},
+  'carro-falcado': {nombre: 'Carro falcado persa (Gaugamela, 331 a. C.)', tipo: 'caballeria', epoca: 'Antigüedad', origen: 'IRN',
+    metros: [5.1, 4.2, 2.1], color: '#B3362B', crear: (_p, c) => carroFalcado(c ?? '#B3362B'),
+    sinonimos: ['carro falcado', 'carros falcados', 'scythed chariot', 'carro persa', 'carros persas', 'carro de hoces',
+      'quadriga persa', 'gaugamela', 'cunaxa'],
+    nota: 'Hoces de ≈ 0,9 m en los ejes y bajo la caja (Jenofonte, Anábasis 1.8.10), un auriga acorazado y cuatro caballos ' +
+      '(Ciropedia 6.1.29–30 y 6.1.51), punta de lanza y cuchillas en el yugo en Gaugamela (Diodoro 17.53). Darío llevó ≈ 200 ' +
+      '(Arriano 3.8.6). Ruedas de ≈ 1 m (Persépolis; incierto ±15 %).'},
+  coraceros: {nombre: 'Coraceros franceses (1815)', tipo: 'caballeria', epoca: 'Edad Moderna', origen: 'FRA',
+    metros: [6.6, 8.6, 4.1], color: '#21409A', crear: (_p, c) => coraceros(c ?? '#21409A'),
+    sinonimos: ['coraceros', 'coracero', 'cuirassiers', 'cuirassier', 'caballeria napoleonica', 'caballeria pesada francesa',
+      'carga de ney', 'caballeria francesa', 'cargas de caballeria waterloo'],
+    nota: 'Fragmento de un escuadrón a dos filas, 8 × 2 rodilla con rodilla (≈ 1 m por jinete; Ordenanza de 1804): casco de ' +
+      'acero con cimera de latón y crin, coraza, casaca azul y espada recta An XIII (hoja de 0,97 m); caballos de 1,55–1,60 m.'},
+  'infanteria-de-linea': {nombre: 'Infantería de línea británica (1815, dos filas)', tipo: 'infanteria', epoca: 'Edad Moderna', origen: 'GBR',
+    metros: [3.6, 9.5, 3.0], color: '#B3261E', crear: (_p, c) => lineaBritanica(c ?? '#B3261E'),
+    sinonimos: ['infanteria de linea', 'infanteria britanica', 'casacas rojas', 'redcoats', 'line infantry', 'linea britanica',
+      'wellington', 'linea de dos filas', 'brown bess'],
+    nota: 'Fragmento de 16 × 2 a 0,56 m por hombre (22 pulgadas: Dundas, 1792); Wellington formaba a dos filas. Chacó ' +
+      '«Belgic» de 1812, casaca roja, pantalón gris y mosquete Brown Bess India Pattern (1,40 m) con bayoneta; la bandera del Rey.'},
   // Estandartes
   'estandarte-spqr': {nombre: 'Estandarte SPQR (vexillum y águila)', tipo: 'estandarte', epoca: 'Antigüedad', origen: 'ITA',
     metros: [0.9, 0.9, 3.3], color: '#A3261E', crear: (_p, c) => ESTANDARTE_SPQR(c ?? '#A3261E'),

@@ -1,7 +1,7 @@
 {
  "version": 1,
- "id": "20261024190920-qa82",
- "creado": "2026-10-24T19:09:20.971Z",
+ "id": "20261024173707-sohu",
+ "creado": "2026-10-24T17:37:07.601Z",
  "nombre": "Gaugamela",
  "ancho": 1920,
  "alto": 1080,
@@ -31,7 +31,7 @@
  "esquema": 2,
  "camara": [
   {
-   "id": "e78e8ca3",
+   "id": "3f81a6ce",
    "t": 0,
    "centro": [
     31.5,
@@ -45,7 +45,7 @@
    "plano": "zoom_in"
   },
   {
-   "id": "00a05472",
+   "id": "684ce528",
    "t": 4.99,
    "centro": [
     31.5,
@@ -58,7 +58,7 @@
    "vuelo": false
   },
   {
-   "id": "e1d33141",
+   "id": "7555a57c",
    "t": 5,
    "centro": [
     42.44708,
@@ -73,7 +73,7 @@
    "corte": true
   },
   {
-   "id": "8de4fdb5",
+   "id": "8edffb64",
    "t": 8.99,
    "centro": [
     45.34566,
@@ -86,7 +86,7 @@
    "vuelo": false
   },
   {
-   "id": "22121b5f",
+   "id": "4387c4c0",
    "t": 9,
    "centro": [
     43.44,
@@ -101,7 +101,7 @@
    "corte": true
   },
   {
-   "id": "96f0c049",
+   "id": "ba65f746",
    "t": 13.99,
    "centro": [
     43.44,
@@ -114,7 +114,7 @@
    "vuelo": false
   },
   {
-   "id": "ce5e2b1f",
+   "id": "070330bc",
    "t": 14,
    "centro": [
     43.44,
@@ -129,7 +129,7 @@
    "corte": true
   },
   {
-   "id": "72e4aa36",
+   "id": "2ba899e2",
    "t": 18.99,
    "centro": [
     43.44,
@@ -142,7 +142,7 @@
    "vuelo": false
   },
   {
-   "id": "027581b0",
+   "id": "c58e5f86",
    "t": 19,
    "centro": [
     43.41934,
@@ -157,7 +157,7 @@
    "corte": true
   },
   {
-   "id": "9f5616d8",
+   "id": "cea16851",
    "t": 23.99,
    "centro": [
     43.46058,
@@ -170,7 +170,7 @@
    "vuelo": false
   },
   {
-   "id": "2cee794f",
+   "id": "b3220749",
    "t": 24,
    "centro": [
     41.5,
@@ -185,7 +185,7 @@
    "corte": true
   },
   {
-   "id": "5739a175",
+   "id": "4c6ab423",
    "t": 28,
    "centro": [
     41.5,
@@ -200,7 +200,7 @@
  ],
  "elementos": [
   {
-   "id": "fb2d88b5",
+   "id": "15723c7a",
    "tipo": "epoca",
    "nombre": "Época 331 a. C.",
    "anio": -331,
@@ -211,7 +211,7 @@
    "oculto": false
   },
   {
-   "id": "425f4150",
+   "id": "4858edab",
    "tipo": "pais",
    "nombre": "Imperio aqueménida",
    "iso": "Imperio aqueménida",
@@ -227,7 +227,7 @@
    "bando": "Persia"
   },
   {
-   "id": "63763303",
+   "id": "38a40a1c",
    "tipo": "pais",
    "nombre": "Ciudades griegas",
    "iso": "Ciudades griegas",
@@ -243,7 +243,7 @@
    "bando": "Macedonia"
   },
   {
-   "id": "6774d5dc",
+   "id": "13d6b70e",
    "tipo": "fecha",
    "nombre": "Fecha",
    "texto": "",
@@ -253,7 +253,7 @@
    "oculto": false
   },
   {
-   "id": "7d15d873",
+   "id": "c268a7dd",
    "tipo": "leyenda",
    "nombre": "Leyenda",
    "desde": 0,
@@ -262,7 +262,7 @@
    "oculto": false
   },
   {
-   "id": "3881a260",
+   "id": "d4c780bc",
    "tipo": "epoca",
    "nombre": "Época 331 a. C.",
    "anio": -331,
@@ -273,7 +273,7 @@
    "oculto": false
   },
   {
-   "id": "927f8230",
+   "id": "a045f2de",
    "tipo": "epoca",
    "nombre": "Época 331 a. C.",
    "anio": -331,
@@ -284,7 +284,7 @@
    "oculto": false
   },
   {
-   "id": "edd39230",
+   "id": "f7912380",
    "tipo": "pais",
    "nombre": "Imperio aqueménida",
    "iso": "Imperio aqueménida",
@@ -300,7 +300,7 @@
    "bando": "Persia"
   },
   {
-   "id": "0aa734a2",
+   "id": "8db84167",
    "tipo": "pais",
    "nombre": "Ciudades griegas",
    "iso": "Ciudades griegas",
@@ -316,7 +316,7 @@
    "bando": "Macedonia"
   },
   {
-   "id": "3b9a6a18",
+   "id": "15c98bde",
    "desde": 0,
    "hasta": 4.9,
    "oculto": false,
@@ -330,7 +330,7 @@
    "lectura": "titulo"
   },
   {
-   "id": "f52df554",
+   "id": "e7e1596c",
    "desde": 5.05,
    "hasta": 9,
    "oculto": false,
@@ -348,7 +348,7 @@
    "fundido": 0.3
   },
   {
-   "id": "e353ce1b",
+   "id": "8ca12394",
    "desde": 5.05,
    "hasta": 9,
    "oculto": false,
@@ -374,7 +374,7 @@
    "estilo": "linea"
   },
   {
-   "id": "5dcefa8d",
+   "id": "31de3c5a",
    "desde": 5.3,
    "hasta": 9,
    "oculto": false,
@@ -393,13 +393,13 @@
    "fundido": 0.4
   },
   {
-   "id": "ef5ebf8a",
+   "id": "d3e3a2ea",
    "desde": 9.1,
    "hasta": 24,
    "oculto": false,
    "bando": "Persia",
    "tipo": "pin",
-   "nombre": "Carro de guerra (Egipto, Imperio Nuevo)",
+   "nombre": "Carro falcado persa (Gaugamela, 331 a. C.)",
    "en": [
     43.428,
     36.5621
@@ -408,7 +408,7 @@
    "color": "#B3362B",
    "estilo": "ficha",
    "etiqueta": "ninguna",
-   "icono": "carro-de-guerra",
+   "icono": "carro-falcado",
    "fondo": "color",
    "tamano": 1.2,
    "fundido": 0.2,
@@ -416,13 +416,13 @@
    "rumbo": 180
   },
   {
-   "id": "a55ea8ed",
+   "id": "987fc981",
    "desde": 9.1,
    "hasta": 24,
    "oculto": false,
    "bando": "Persia",
    "tipo": "pin",
-   "nombre": "Carro de guerra (Egipto, Imperio Nuevo)",
+   "nombre": "Carro falcado persa (Gaugamela, 331 a. C.)",
    "en": [
     43.452,
     36.5621
@@ -431,7 +431,7 @@
    "color": "#B3362B",
    "estilo": "ficha",
    "etiqueta": "ninguna",
-   "icono": "carro-de-guerra",
+   "icono": "carro-falcado",
    "fondo": "color",
    "tamano": 1.2,
    "fundido": 0.2,
@@ -439,7 +439,7 @@
    "rumbo": 180
   },
   {
-   "id": "2a84a2c2",
+   "id": "a7d9d2e4",
    "desde": 9.1,
    "hasta": 24,
    "oculto": false,
@@ -462,7 +462,7 @@
    "rumbo": 180
   },
   {
-   "id": "63ef8487",
+   "id": "7e5c2657",
    "desde": 9.1,
    "hasta": 24,
    "oculto": false,
@@ -485,7 +485,7 @@
    "rumbo": 180
   },
   {
-   "id": "c769afda",
+   "id": "fdc9b039",
    "desde": 9.1,
    "hasta": 24,
    "oculto": false,
@@ -508,7 +508,7 @@
    "rumbo": 180
   },
   {
-   "id": "8b6c7d59",
+   "id": "64b20c80",
    "desde": 9.1,
    "hasta": 24,
    "oculto": false,
@@ -531,7 +531,7 @@
    "rumbo": 180
   },
   {
-   "id": "efe501e3",
+   "id": "8b403354",
    "desde": 9.1,
    "hasta": 24,
    "oculto": false,
@@ -554,7 +554,7 @@
    "rumbo": 180
   },
   {
-   "id": "ceb5b1ee",
+   "id": "59d30c83",
    "desde": 9.3,
    "hasta": 24,
    "oculto": false,
@@ -577,7 +577,7 @@
    "rumbo": 0
   },
   {
-   "id": "3e40a1dd",
+   "id": "b956777d",
    "desde": 9.3,
    "hasta": 24,
    "oculto": false,
@@ -600,7 +600,7 @@
    "rumbo": 0
   },
   {
-   "id": "4912846a",
+   "id": "f5cde352",
    "desde": 9.3,
    "hasta": 24,
    "oculto": false,
@@ -623,7 +623,7 @@
    "rumbo": 0
   },
   {
-   "id": "4603fab8",
+   "id": "4ae15963",
    "desde": 9.3,
    "hasta": 24,
    "oculto": false,
@@ -646,7 +646,7 @@
    "rumbo": 0
   },
   {
-   "id": "4f1b8ef9",
+   "id": "de137445",
    "desde": 9.05,
    "hasta": 13.35,
    "oculto": false,
@@ -664,7 +664,7 @@
    "fundido": 0.4
   },
   {
-   "id": "5ed477ae",
+   "id": "0b1db3f1",
    "desde": 14.1,
    "hasta": 24,
    "oculto": false,
@@ -696,7 +696,7 @@
    "anchoKm": 0.12
   },
   {
-   "id": "9e0233cd",
+   "id": "0ac0404d",
    "desde": 14.3,
    "hasta": 24,
    "oculto": false,
@@ -728,7 +728,7 @@
    "anchoKm": 0.12
   },
   {
-   "id": "338d0d89",
+   "id": "cd359b5d",
    "desde": 14.4,
    "hasta": 18.8,
    "oculto": false,
@@ -747,7 +747,7 @@
    "fundido": 0.4
   },
   {
-   "id": "61c8ea95",
+   "id": "458c9a2a",
    "desde": 19.2,
    "hasta": 23.6,
    "oculto": false,
@@ -765,7 +765,7 @@
    "fundido": 0.4
   },
   {
-   "id": "2abfe6ab",
+   "id": "18b96bc9",
    "desde": 19.6,
    "hasta": 23.6,
    "oculto": false,
@@ -784,7 +784,7 @@
    "fundido": 0.4
   },
   {
-   "id": "4f57ae67",
+   "id": "074f7a66",
    "desde": 24.05,
    "hasta": 28,
    "oculto": false,
@@ -802,7 +802,7 @@
    "fundido": 0.5
   },
   {
-   "id": "1d0d8c2a",
+   "id": "327f2697",
    "desde": 24.2,
    "hasta": 28,
    "oculto": false,

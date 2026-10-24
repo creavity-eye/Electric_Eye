@@ -98,6 +98,11 @@ if (vista === 'tierra') {
   ], 3.0);
   camara.position.set(0, -12.5, 11.5);
   objetivo = new THREE.Vector3(0, -0.4, 0);
+} else if (vista === 'batallas') {
+  // Las piezas propias de Hastings, Gaugamela y Waterloo, con el color de su bando en esas plantillas.
+  filas([[['muro-de-escudos', 'carro-falcado', 'coraceros', 'infanteria-de-linea'], 1.6, 1.8]], 0.2);
+  camara.position.set(0, -6.5, 4.2);
+  objetivo = new THREE.Vector3(0, 0, 0.2);
 } else if (vista === 'mar') {
   filas([[['trirreme', 'drakkar', 'coca'], 3.0, 5.2], [['galeon', 'navio-de-linea'], 3.4, 7.0]], 3.4, -2.2, 1.25);
   camara.position.set(0, -13, 10.5);

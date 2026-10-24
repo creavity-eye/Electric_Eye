@@ -762,7 +762,7 @@ export const CASOS = [
   // («said to have been»); de Alejandro, «about 100» (Arriano III 15). Lugar: Tel Gomel, al norte de Erbil, 36,56 N 43,44 E
   // (Wikipedia; se discute: Marciak y otros, «Iraq» 83, 2021). Fronteras: las de 400 a. C. (la instantánea de 323 ya es el
   // imperio de Alejandro): Persia entera y Grecia, como al empezar la campaña (334). Darío salió de Babilonia (Arriano III 7).
-  // Piezas: carros falcados (el carro egipcio es el más parecido del catálogo), elefantes (Arriano III 8: 15), caballería
+  // Piezas: carros falcados (pieza propia, src/ejercitos-antiguos.ts), elefantes (Arriano III 8: 15), caballería
   // en las alas; Alejandro con los Compañeros a la derecha, falange en el centro. Posiciones esquemáticas.
   batallaHistorica({
     id: 'gaugamela', nombre: 'Gaugamela', anioTexto: '331 a. C.', subtitulo: 'Octubre de 331 a. C.', anio: -331, fronteras: -400, sube: 0.5, maniobra9x16: 0.008,
@@ -778,7 +778,7 @@ export const CASOS = [
       'cuña de Alejandro con flechas antiguas; desenlace con las cifras de Arriano, Diodoro y Curcio; cierre.',
     fuente: 'Arriano III · Diodoro XVII · Curcio IV · historical-basemaps · posiciones esquemáticas',
     piezas: (d, A, B, pieza) => [
-      ...[-0.012, 0.012].map((x) => pieza('carro-de-guerra', d(x, 0.002), A, 180, 9.1, 1.2)),
+      ...[-0.012, 0.012].map((x) => pieza('carro-falcado', d(x, 0.002), A, 180, 9.1, 1.2)),
       pieza('elefante-de-guerra', d(0, 0.006), A, 180, 9.1, 1.2),
       ...[-0.012, 0.012].map((x) => pieza('arqueros-antiguos', d(x, 0.012), A, 180, 9.1)),
       ...[-0.024, 0.024].map((x) => pieza('caballeria-antigua', d(x, 0.006), A, 180, 9.1, 1.2)),
@@ -803,7 +803,7 @@ export const CASOS = [
   // altar marca según la tradición dónde murió Haroldo: 50,915 N 0,486 E (OpenStreetMap, Nominatim, 24-10-2026); el sitio
   // exacto se discute (Caldbec Hill). Fronteras: las de 1000 (antes de la conquista; la de 1100 ya es anglonormanda): se
   // pinta el reino de Francia como bando normando porque Normandía era un ducado suyo y la fuente no la separa. Piezas: el
-  // muro de escudos inglés con la falange (escudos redondos y lanzas, lo más parecido del catálogo), arqueros y caballeros
+  // muro de escudos anglosajón (pieza propia, con huscarles y hachas danesas), arqueros y caballeros
   // normandos; la maniobra son las huidas fingidas (Guillermo de Poitiers). Guillermo fue coronado el 25-12-1066.
   batallaHistorica({
     id: 'hastings', nombre: 'Hastings', anioTexto: '1066', subtitulo: '14 de octubre de 1066', anio: 1066, fronteras: 1000, sube: 0.5,
@@ -817,7 +817,7 @@ export const CASOS = [
       'normandos; las huidas fingidas con flechas antiguas; desenlace con las horas de combate y la muerte de Haroldo; cierre.',
     fuente: 'Crónica anglosajona · Tapiz de Bayeux · efectivos: estimaciones modernas · historical-basemaps · posiciones esquemáticas',
     piezas: (d, A, B, pieza) => [
-      ...[-0.014, 0, 0.014].map((x) => pieza('falange-hoplita', d(x, 0.006), A, 180, 9.1)),
+      ...[-0.014, 0, 0.014].map((x) => pieza('muro-de-escudos', d(x, 0.006), A, 180, 9.1)),
       ...[-0.012, 0.012].map((x) => pieza('arqueros-antiguos', d(x, -0.006), B, 0, 9.3)),
       ...[-0.026, 0, 0.026].map((x) => pieza('caballeros', d(x, -0.012), B, 0, 9.3, 1.2)),
       pieza('pendon-medieval', d(0.013, -0.013), B, 0, 9.3, 0.9),
@@ -838,7 +838,7 @@ export const CASOS = [
   // francesas 24 000–26 000 más ≈ 8 000 prisioneros; de la coalición ≈ 24 000 (Wellington 17 000, Prusia 7 000). Lugar: la
   // Butte du Lion, 50,678 N 4,405 E (OpenStreetMap, Nominatim, 24-10-2026). Fronteras de 1815 con la corrección de
   // scripts/epocas_antiguas.py (Bélgica en el Reino Unido de los Países Bajos, no en Austria). Piezas: líneas británicas
-  // (mosqueteros, casacas rojas) en la loma de Mont-Saint-Jean, columnas y artillería francesas al sur; la maniobra es la
+  // (infantería de línea a dos filas, casacas rojas) en la loma de Mont-Saint-Jean, columnas y artillería francesas al sur; la maniobra es la
   // llegada de los prusianos por el este (Plancenoit) y el último ataque de la Guardia. Napoleón abdicó el 22-6-1815.
   batallaHistorica({
     id: 'waterloo', nombre: 'Waterloo', anioTexto: '1815', subtitulo: '18 de junio de 1815', anio: 1815, maniobra9x16: 0.008,
@@ -853,11 +853,13 @@ export const CASOS = [
       'Napoleón; la llegada de los prusianos y el ataque de la Guardia con flechas antiguas; desenlace con las bajas; cierre.',
     fuente: 'Clodfelter (2017) · Barbero (2005) · historical-basemaps (corregido) · posiciones esquemáticas',
     piezas: (d, A, B, pieza) => [
-      ...[-0.014, 0, 0.014].map((x) => pieza('mosqueteros', d(x, 0.006), A, 180, 9.1)),
+      ...[-0.014, 0, 0.014].map((x) => pieza('infanteria-de-linea', d(x, 0.006), A, 180, 9.1)),
       ...[-0.01, 0.01].map((x) => pieza('infanteria-napoleonica', d(x, -0.008), B, 0, 9.3)),
+      // Las cargas de coraceros de Ney contra los cuadros de Wellington (tarde del 18 de junio).
+      pieza('coraceros', d(-0.026, -0.006), B, 0, 9.3, 1.2),
       ...[-0.018, 0.018].map((x) => pieza('canon-de-campana', d(x, -0.002), B, 0, 9.3, 1.2)),
       pieza('aguila-napoleonica', d(0.013, -0.013), B, 0, 9.3, 0.9),
-      pieza('mosqueteros', d(0.04, -0.002), A, 270, 14.1),
+      pieza('infanteria-de-linea', d(0.04, -0.002), A, 270, 14.1),
     ],
     efectivos: {valor: 73000, prefijo: '≈ ', etiqueta: 'franceses · Wellington: ≈ 68 000'},
     maniobra: (d, A, B, ruta) => [
