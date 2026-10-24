@@ -1,28 +1,351 @@
 {
   "_nota": "Registro de cifras de plantillas y reels contrastadas en línea con su fuente (regla 6 de docs/APRENDIZAJES.md). consultado = fecha de la comprobación. verificado=false: no se encontró la fuente primaria en línea.",
   "cifras": [
-    {"texto": "≈ 20 % del petróleo mundial / ≈ 20 millones de barriles diarios", "donde": [ "scripts/plantillas/casos.mjs", "scripts/reel-maestro/guiones.mjs", "scripts/escenarios/escenarios.mjs" ], "fuente": "EIA, Today in Energy, 16-6-2025", "url": "https://www.eia.gov/todayinenergy/detail.php?id=65504", "dato": "20 millones b/d en 2024, ≈ 20 % del consumo mundial de líquidos del petróleo", "consultado": "2026-10-20", "verificado": true},
-    {"texto": "≈ 84 % va a Asia", "donde": [ "scripts/reel-maestro/guiones.mjs" ], "fuente": "EIA, Today in Energy, 16-6-2025", "url": "https://www.eia.gov/todayinenergy/detail.php?id=65504", "dato": "84 % del crudo y condensado de Ormuz fue a Asia en 2024", "consultado": "2026-10-20", "verificado": true},
-    {"texto": "≈ 34 km (paso más estrecho de Ormuz)", "donde": [ "scripts/plantillas/casos.mjs", "scripts/reel-maestro/guiones.mjs" ], "fuente": "EIA, World Oil Transit Chokepoints", "url": "https://www.eia.gov/todayinenergy/detail.php?id=4430", "dato": "21 millas = 33,8 km", "consultado": "2026-10-20", "verificado": true},
-    {"texto": "≈ 92 millones de habitantes (Irán)", "antes": "≈ 89 millones (Banco Mundial, 2023)", "donde": [ "scripts/reel-maestro/guiones.mjs", "scripts/reel-maestro/proyectos/iran.9x16.json" ], "fuente": "Banco Mundial, WDI SP.POP.TOTL, 2024", "url": "https://api.worldbank.org/v2/country/IR/indicator/SP.POP.TOTL?format=json&date=2023:2024", "dato": "91 567 738 (2024); 90 608 707 (2023)", "consultado": "2026-10-20", "verificado": true},
-    {"texto": "18480432 habitantes (Chile)", "donde": [ "scripts/plantillas/casos.mjs" ], "fuente": "INE, Censo 2024, web oficial de resultados", "url": "https://censo2024.ine.gob.cl/", "dato": "«Población censada 18.480.432» (leído en la web oficial del INE)", "consultado": "2026-10-23", "verificado": true, "antes_fuente": "prensa que cita al INE (El Dínamo)"},
-    {"texto": "M 7,8 Pazarcık / M 7,5 Elbistan", "donde": [ "scripts/plantillas/casos.mjs" ], "fuente": "USGS, catálogo FDSN", "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&starttime=2023-02-06&endtime=2023-02-07&minmagnitude=7.4", "dato": "7,8 Pazarcik (01:17 UTC = 04:17 locales); 7,5 Elbistan", "consultado": "2026-10-20", "verificado": true},
-    {"texto": "+ 50000 muertos en Turquía", "donde": [ "scripts/plantillas/casos.mjs" ], "fuente": "Ministro del Interior A. Yerlikaya en la sede de AFAD, 2-2-2024, citado literalmente por TRT Haber (radiotelevisión pública)", "url": "https://www.trthaber.com/haber/gundem/bakan-yerlikaya-asrin-felaketini-asrin-dayanismasina-donusturduk-834903.html", "dato": "«53 bin 537 canımızı yitirdik» (≈: icisleri.gov.tr y afad.gov.tr no dan el comunicado en línea)", "consultado": "2026-10-23", "verificado": true, "primaria": false},
-    {"texto": "11 provincias (AFAD)", "donde": [ "scripts/plantillas/casos.mjs" ], "fuente": "Ministro del Interior A. Yerlikaya en la sede de AFAD, 2-2-2024, citado por TRT Haber", "url": "https://www.trthaber.com/haber/gundem/bakan-yerlikaya-asrin-felaketini-asrin-dayanismasina-donusturduk-834903.html", "dato": "«11 ilimiz 124 ilçemiz … ağır yıkıma uğradı» (≈: sin comunicado en afad.gov.tr accesible)", "consultado": "2026-10-23", "verificado": true, "primaria": false},
-    {"texto": "Escaños PE: PPE 188, S&D 136, Patriotas 84, ECR 78 (Renew 77 → PPE+S&D+Renew 401)", "donde": [ "scripts/plantillas/casos.mjs" ], "fuente": "EPRS, ATA(2024)762357, 18-7-2024", "url": "https://www.europarl.europa.eu/RegData/etudes/ATAG/2024/762357/EPRS_ATA(2024)762357_EN.pdf", "dato": "188/136/84/78/77 en la sesión constitutiva", "consultado": "2026-10-20", "verificado": true},
-    {"texto": "RN 31,4 %, CDU/CSU 30 %, FdI 28,8 %, PP 34,2 %, KO 37,1 %, Fidesz 44,8 %", "donde": [ "scripts/plantillas/casos.mjs", "scripts/plantillas/proyectos/elecciones.16x9.json", "scripts/plantillas/proyectos/elecciones.9x16.json" ], "fuente": "Parlamento Europeo, resultados oficiales de las elecciones europeas 2024 (páginas nacionales)", "url": "https://results.elections.europa.eu/en/national-results/france/2024-2029/", "urls": [ "https://results.elections.europa.eu/en/national-results/france/2024-2029/", "https://results.elections.europa.eu/en/national-results/germany/2024-2029/", "https://results.elections.europa.eu/en/national-results/italy/2024-2029/", "https://results.elections.europa.eu/en/national-results/spain/2024-2029/", "https://results.elections.europa.eu/en/national-results/poland/2024-2029/", "https://results.elections.europa.eu/en/national-results/hungary/2024-2029/" ], "dato": "Francia RN 31,37 %; Alemania CDU/CSU 30,00 %; Italia FdI 28,75 %; España PP 34,21 %; Polonia KO 37,06 %; Hungría Fidesz 44,82 % (leído en cada página nacional)", "consultado": "2026-10-21", "verificado": true},
-    {"texto": "≈ 92 % de chips punteros (Taiwán)", "donde": [ "scripts/reel-maestro/guiones.mjs", "scripts/reel-maestro/proyectos/taiwan.9x16.json", "scripts/plantillas/proyectos/reel-90.*.json" ], "fuente": "BCG y SIA, «Strengthening the Global Semiconductor Supply Chain in an Uncertain Era», abril de 2021", "url": "https://www.semiconductors.org/wp-content/uploads/2021/05/BCG-x-SIA-Strengthening-the-Global-Semiconductor-Value-Chain-April-2021_1.pdf", "dato": "«capacity—in nodes below 10 nanometers—is currently located in South Korea (8%) and Taiwan (92%)» (dato de 2019; leído en el PDF)", "consultado": "2026-10-21", "verificado": true},
-    {"texto": "≈ 95 % de energía importada (Taiwán)", "antes": "≈ 96 % (95,63 % de 2024 vía Taiwan Climate Action Network, sin fuente oficial leída)", "donde": [ "scripts/reel-maestro/guiones.mjs", "scripts/reel-maestro/proyectos/taiwan.9x16.json", "scripts/plantillas/proyectos/reel-90.*.json" ], "fuente": "Administración de Energía (MOEA), «能源供給概況（民國114年）», web oficial", "url": "https://www.moeaea.gov.tw/ECW/populace/content/Content.aspx?menu_id=14435", "dato": "«進口能源總量為10,859萬公噸油當量、占比為95.4%» del suministro total de 2025 (leído en la página oficial)", "consultado": "2026-10-21", "verificado": true},
-    {"texto": "≈ 11 días de gas (Taiwán)", "antes": "Ministerio de Economía vía PTS y AmCham (abril de 2026)", "donde": [ "scripts/reel-maestro/guiones.mjs", "scripts/reel-maestro/proyectos/taiwan.9x16.json", "scripts/plantillas/proyectos/reel-90.*.json" ], "fuente": "Administración de Energía (MOEA), «確保天然氣供應穩定», web oficial", "url": "https://www.moeaea.gov.tw/ECW/populace/content/Content.aspx?menu_id=8748", "dato": "Tabla de safety stock: 2019: 7 días, 2022: 8, 2025: 11, 2027: 14 (mínimo legal del importador; leído en la página oficial, actualizada 113-02-21)", "consultado": "2026-10-21", "verificado": true},
-    {"texto": "≈ 23 millones de habitantes (Taiwán)", "donde": [ "scripts/reel-maestro/guiones.mjs", "scripts/reel-maestro/proyectos/taiwan.9x16.json", "scripts/plantillas/proyectos/reel-90.*.json" ], "fuente": "Ministerio del Interior, Departamento de Registro de Hogares (ris.gov.tw), tabla m0s1 de sept. de 2026", "url": "https://www.ris.gov.tw/info-popudata/app/awFastDownload/file/m0s1-11509.xls/m0s1/11509/", "dato": "23 213 251 a finales de septiembre de 2026 (23 299 132 a finales de 2025); leído en la hoja oficial", "consultado": "2026-10-23", "verificado": true, "antes_fuente": "UDN (prensa)"},
-    {"texto": "≈ 1 200 km de frente / ≈ 117 000 km² ocupados / ≈ 19 % ocupado (Ucrania, 17-10-2026)", "donde": [ "scripts/reel-maestro/guiones.mjs", "scripts/reel-maestro/proyectos/ucrania.9x16.json", "scripts/escenarios/escenarios.mjs", "scripts/plantillas/casos.mjs" ], "fuente": "DeepStateMap vía cyterat/deepstate-map-data (GPL-3.0), capa del 17-10-2026 en public/data/historico/ocupado-serie.geojson", "url": "https://github.com/cyterat/deepstate-map-data", "dato": "Recalculado el 21-10-2026 sobre el archivo: 116 782 km² (proyección de áreas iguales); 114 900 km² dentro de Ucrania; línea 1 181 km; 114 900 / 597 200 km² (Natural Earth, con Crimea) = 19,2 %. Contraste en línea: DeepState daba 19,09 % del territorio (Interfax-Ucrania, 2025). Cifras de una fecha: cambian cada día", "consultado": "2026-10-21", "verificado": true},
-    {"texto": "Gasto militar 2024: EE. UU. 997, China 314, Rusia 149, Alemania 88,5, India 86,1 mil M$; EE. UU. ≈ 37 % del total", "donde": [ "scripts/plantillas/prueba-plantillas-a.mjs", "public/escenarios/china-vs-eeuu.*.json" ], "fuente": "SIPRI Fact Sheet «Trends in World Military Expenditure, 2024», abril de 2025", "url": "https://www.sipri.org/sites/default/files/2025-04/2504_fs_milex_2024.pdf", "dato": "Tabla 1: 997 (37 %), [314], [149], 88,5, 86,1; mundo 2 718 mil M$ (corchetes = estimación de SIPRI; leído en el PDF)", "consultado": "2026-10-23", "verificado": true},
-    {"texto": "Venezolanos fuera de Venezuela: Colombia ≈ 2,8 M, Perú ≈ 1,6 M, Brasil ≈ 0,8 M, Chile ≈ 0,7 M, Ecuador ≈ 0,4 M; más de 8 millones", "antes": "Perú ≈ 1,5 M, Brasil ≈ 0,6 M, Chile ≈ 0,5 M; más de 7,7 millones (R4V, 2024)", "donde": [ "scripts/plantillas/prueba-plantillas-a.mjs", "scripts/plantillas/proyectos/crisis-humanitaria.*.json", "public/plantillas-chat.json" ], "fuente": "R4V (ACNUR y OIM), tabla por país", "url": "https://www.r4v.info/en/refugeeandmigrants", "dato": "Colombia 2 844 498 (abr. 2026), Perú 1 632 322 (abr. 2026), Brasil 781 397 (mar. 2026), Chile 669 408 (INE, Censo 2024), Ecuador 440 450 (jun. 2025); la tabla de 31 filas suma 8 709 911; América Latina y el Caribe 6 978 009 (ago. 2026). Cifras de gobiernos con fechas distintas", "consultado": "2026-10-23", "verificado": true},
-    {"texto": "Cannas: ≈ 86 000 romanos contra ≈ 50 000; ≈ 70 000 romanos muertos; ≈ 5 700 bajas de Aníbal", "donde": [ "scripts/plantillas/casos.mjs", "scripts/plantillas/proyectos/batalla-historica.*.json" ], "fuente": "Polibio, Historias III 113–117 (trad. Paton, LacusCurtius)", "url": "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Polybius/3*.html", "dato": "«about eighty thousand foot and rather more than six thousand horse»; cartagineses «cavalry about ten thousand … infantry … did not much exceed forty thousand»; «All the rest, numbering about seventy thousand, died»; «about four thousand Celts, fifteen hundred Spaniards and Africans and two hundred cavalry» (leído en el texto). Cifras antiguas: los modernos las discuten", "consultado": "2026-10-23", "verificado": true},
-    {"texto": "Alcance: ≈ 4–70 km (Cúpula de Hierro)", "antes": "Alcance: 4–70 km (Rafael)", "donde": [ "scripts/plantillas/casos.mjs", "scripts/plantillas/proyectos/ataque.*.json" ], "fuente": "Britannica, «Iron Dome»; AFP (2009)", "url": "https://www.britannica.com/topic/Iron-Dome", "dato": "4–70 km; Rafael no publica la ficha en línea: se quita «(Rafael)» y se marca «≈»", "consultado": "2026-10-23", "verificado": false},
-    {"texto": "Starship ≈ 121 m y 33 motores Raptor", "donde": [ "scripts/plantillas/casos.mjs", "scripts/plantillas/proyectos/starship.*.json" ], "fuente": "Guinness World Records («Largest rocket») y Wikipedia (Block 1: 121,3 m); spacex.com no se deja leer sin JavaScript", "url": "https://www.guinnessworldrecords.com/world-records/largest-rocket", "dato": "≈ 121 m; 33 Raptor en Super Heavy (versiones posteriores, ≈ 123–124 m)", "consultado": "2026-10-23", "verificado": false},
-    {"texto": "Gaugamela: ≈ 47 000 de Alejandro; persas ≈ 50 000–250 000 (modernos); ≈ 90 000 persas muertos (Diodoro), Curcio 40 000; ≈ 100 muertos de Alejandro", "donde": [ "scripts/plantillas/casos.mjs", "scripts/plantillas/proyectos/batalla-historica-gaugamela.*.json" ], "fuente": "Arriano, Anábasis III 8, 12 y 15 (trad. Chinnock, 1893, Proyecto Gutenberg 46976); Wikipedia «Battle of Gaugamela» (Diodoro, Curcio y estimaciones modernas)", "url": "https://www.gutenberg.org/cache/epub/46976/pg46976.txt", "dato": "«40,000 cavalry, 1,000,000 infantry, and 200 scythe-bearing chariots»; «7,000 cavalry and about 40,000 infantry»; «about 100 were killed»; «about 300,000 slain» (leído en el texto). Diodoro 90 000 y Curcio 40 000 muertos persas, modernos 50 000–250 000 (Wikipedia, con Clark y Turner, Brill 2017). Cifras antiguas: los modernos las discuten", "consultado": "2026-10-24", "verificado": true},
-    {"texto": "Hastings: 7 000–12 000 normandos y 5 000–13 000 ingleses; ≈ 9 horas de combate", "donde": [ "scripts/plantillas/casos.mjs", "scripts/plantillas/proyectos/batalla-historica-hastings.*.json" ], "fuente": "Wikipedia «Battle of Hastings» (Gravett, Lawson, Marren)", "url": "https://en.wikipedia.org/wiki/Battle_of_Hastings", "dato": "«Unknown, estimates range from 7,000 to 12,000» / «5,000 to 13,000»; «fighting began at 9 am … and the battle lasted until dusk» (leído en el texto). Sin cifras de la época: son estimaciones modernas", "consultado": "2026-10-24", "verificado": false},
-    {"texto": "Waterloo: ≈ 73 000 franceses, Wellington ≈ 68 000; ≈ 25 000 bajas francesas y ≈ 8 000 prisioneros; aliadas ≈ 24 000", "donde": [ "scripts/plantillas/casos.mjs", "scripts/plantillas/proyectos/batalla-historica-waterloo.*.json" ], "fuente": "Wikipedia «Battle of Waterloo» (Clodfelter 2017, Barbero 2005, Hofschröer 1999, Bodart 1908)", "url": "https://en.wikipedia.org/wiki/Battle_of_Waterloo", "dato": "Franceses 71 947–73 000; Wellington ≈ 68 000 (67 661 Clodfelter); bajas francesas 24 000–26 000 + 8 000 capturados; coalición 24 000 (Wellington 17 000, Prusia 7 000) (leído en el texto)", "consultado": "2026-10-24", "verificado": true}
+    {
+      "texto": "≈ 20 % del petróleo mundial / ≈ 20 millones de barriles diarios",
+      "donde": [
+        "scripts/plantillas/casos.mjs",
+        "scripts/reel-maestro/guiones.mjs",
+        "scripts/escenarios/escenarios.mjs"
+      ],
+      "fuente": "EIA, Today in Energy, 16-6-2025",
+      "url": "https://www.eia.gov/todayinenergy/detail.php?id=65504",
+      "dato": "20 millones b/d en 2024, ≈ 20 % del consumo mundial de líquidos del petróleo",
+      "consultado": "2026-10-20",
+      "verificado": true
+    },
+    {
+      "texto": "≈ 84 % va a Asia",
+      "donde": [
+        "scripts/reel-maestro/guiones.mjs"
+      ],
+      "fuente": "EIA, Today in Energy, 16-6-2025",
+      "url": "https://www.eia.gov/todayinenergy/detail.php?id=65504",
+      "dato": "84 % del crudo y condensado de Ormuz fue a Asia en 2024",
+      "consultado": "2026-10-20",
+      "verificado": true
+    },
+    {
+      "texto": "≈ 34 km (paso más estrecho de Ormuz)",
+      "donde": [
+        "scripts/plantillas/casos.mjs",
+        "scripts/reel-maestro/guiones.mjs"
+      ],
+      "fuente": "EIA, World Oil Transit Chokepoints",
+      "url": "https://www.eia.gov/todayinenergy/detail.php?id=4430",
+      "dato": "21 millas = 33,8 km",
+      "consultado": "2026-10-20",
+      "verificado": true
+    },
+    {
+      "texto": "≈ 92 millones de habitantes (Irán)",
+      "antes": "≈ 89 millones (Banco Mundial, 2023)",
+      "donde": [
+        "scripts/reel-maestro/guiones.mjs",
+        "scripts/reel-maestro/proyectos/iran.9x16.json"
+      ],
+      "fuente": "Banco Mundial, WDI SP.POP.TOTL, 2024",
+      "url": "https://api.worldbank.org/v2/country/IR/indicator/SP.POP.TOTL?format=json&date=2023:2024",
+      "dato": "91 567 738 (2024); 90 608 707 (2023)",
+      "consultado": "2026-10-20",
+      "verificado": true
+    },
+    {
+      "texto": "18480432 habitantes (Chile)",
+      "donde": [
+        "scripts/plantillas/casos.mjs"
+      ],
+      "fuente": "INE, Censo 2024, web oficial de resultados",
+      "url": "https://censo2024.ine.gob.cl/",
+      "dato": "«Población censada 18.480.432» (leído en la web oficial del INE)",
+      "consultado": "2026-10-23",
+      "verificado": true,
+      "antes_fuente": "prensa que cita al INE (El Dínamo)"
+    },
+    {
+      "texto": "M 7,8 Pazarcık / M 7,5 Elbistan",
+      "donde": [
+        "scripts/plantillas/casos.mjs"
+      ],
+      "fuente": "USGS, catálogo FDSN",
+      "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&starttime=2023-02-06&endtime=2023-02-07&minmagnitude=7.4",
+      "dato": "7,8 Pazarcik (01:17 UTC = 04:17 locales); 7,5 Elbistan",
+      "consultado": "2026-10-20",
+      "verificado": true
+    },
+    {
+      "texto": "+ 50000 muertos en Turquía",
+      "donde": [
+        "scripts/plantillas/casos.mjs"
+      ],
+      "fuente": "Ministro del Interior A. Yerlikaya en la sede de AFAD, 2-2-2024, citado literalmente por TRT Haber (radiotelevisión pública)",
+      "url": "https://www.trthaber.com/haber/gundem/bakan-yerlikaya-asrin-felaketini-asrin-dayanismasina-donusturduk-834903.html",
+      "dato": "«53 bin 537 canımızı yitirdik» (≈: icisleri.gov.tr y afad.gov.tr no dan el comunicado en línea)",
+      "consultado": "2026-10-23",
+      "verificado": true,
+      "primaria": false
+    },
+    {
+      "texto": "11 provincias (AFAD)",
+      "donde": [
+        "scripts/plantillas/casos.mjs"
+      ],
+      "fuente": "Ministro del Interior A. Yerlikaya en la sede de AFAD, 2-2-2024, citado por TRT Haber",
+      "url": "https://www.trthaber.com/haber/gundem/bakan-yerlikaya-asrin-felaketini-asrin-dayanismasina-donusturduk-834903.html",
+      "dato": "«11 ilimiz 124 ilçemiz … ağır yıkıma uğradı» (≈: sin comunicado en afad.gov.tr accesible)",
+      "consultado": "2026-10-23",
+      "verificado": true,
+      "primaria": false
+    },
+    {
+      "texto": "Escaños PE: PPE 188, S&D 136, Patriotas 84, ECR 78 (Renew 77 → PPE+S&D+Renew 401)",
+      "donde": [
+        "scripts/plantillas/casos.mjs"
+      ],
+      "fuente": "EPRS, ATA(2024)762357, 18-7-2024",
+      "url": "https://www.europarl.europa.eu/RegData/etudes/ATAG/2024/762357/EPRS_ATA(2024)762357_EN.pdf",
+      "dato": "188/136/84/78/77 en la sesión constitutiva",
+      "consultado": "2026-10-20",
+      "verificado": true
+    },
+    {
+      "texto": "RN 31,4 %, CDU/CSU 30 %, FdI 28,8 %, PP 34,2 %, KO 37,1 %, Fidesz 44,8 %",
+      "donde": [
+        "scripts/plantillas/casos.mjs",
+        "scripts/plantillas/proyectos/elecciones.16x9.json",
+        "scripts/plantillas/proyectos/elecciones.9x16.json"
+      ],
+      "fuente": "Parlamento Europeo, resultados oficiales de las elecciones europeas 2024 (páginas nacionales)",
+      "url": "https://results.elections.europa.eu/en/national-results/france/2024-2029/",
+      "urls": [
+        "https://results.elections.europa.eu/en/national-results/france/2024-2029/",
+        "https://results.elections.europa.eu/en/national-results/germany/2024-2029/",
+        "https://results.elections.europa.eu/en/national-results/italy/2024-2029/",
+        "https://results.elections.europa.eu/en/national-results/spain/2024-2029/",
+        "https://results.elections.europa.eu/en/national-results/poland/2024-2029/",
+        "https://results.elections.europa.eu/en/national-results/hungary/2024-2029/"
+      ],
+      "dato": "Francia RN 31,37 %; Alemania CDU/CSU 30,00 %; Italia FdI 28,75 %; España PP 34,21 %; Polonia KO 37,06 %; Hungría Fidesz 44,82 % (leído en cada página nacional)",
+      "consultado": "2026-10-21",
+      "verificado": true
+    },
+    {
+      "texto": "≈ 92 % de chips punteros (Taiwán)",
+      "donde": [
+        "scripts/reel-maestro/guiones.mjs",
+        "scripts/reel-maestro/proyectos/taiwan.9x16.json",
+        "scripts/plantillas/proyectos/reel-90.*.json"
+      ],
+      "fuente": "BCG y SIA, «Strengthening the Global Semiconductor Supply Chain in an Uncertain Era», abril de 2021",
+      "url": "https://www.semiconductors.org/wp-content/uploads/2021/05/BCG-x-SIA-Strengthening-the-Global-Semiconductor-Value-Chain-April-2021_1.pdf",
+      "dato": "«capacity—in nodes below 10 nanometers—is currently located in South Korea (8%) and Taiwan (92%)» (dato de 2019; leído en el PDF)",
+      "consultado": "2026-10-21",
+      "verificado": true
+    },
+    {
+      "texto": "≈ 95 % de energía importada (Taiwán)",
+      "antes": "≈ 96 % (95,63 % de 2024 vía Taiwan Climate Action Network, sin fuente oficial leída)",
+      "donde": [
+        "scripts/reel-maestro/guiones.mjs",
+        "scripts/reel-maestro/proyectos/taiwan.9x16.json",
+        "scripts/plantillas/proyectos/reel-90.*.json"
+      ],
+      "fuente": "Administración de Energía (MOEA), «能源供給概況（民國114年）», web oficial",
+      "url": "https://www.moeaea.gov.tw/ECW/populace/content/Content.aspx?menu_id=14435",
+      "dato": "«進口能源總量為10,859萬公噸油當量、占比為95.4%» del suministro total de 2025 (leído en la página oficial)",
+      "consultado": "2026-10-21",
+      "verificado": true
+    },
+    {
+      "texto": "≈ 11 días de gas (Taiwán)",
+      "antes": "Ministerio de Economía vía PTS y AmCham (abril de 2026)",
+      "donde": [
+        "scripts/reel-maestro/guiones.mjs",
+        "scripts/reel-maestro/proyectos/taiwan.9x16.json",
+        "scripts/plantillas/proyectos/reel-90.*.json"
+      ],
+      "fuente": "Administración de Energía (MOEA), «確保天然氣供應穩定», web oficial",
+      "url": "https://www.moeaea.gov.tw/ECW/populace/content/Content.aspx?menu_id=8748",
+      "dato": "Tabla de safety stock: 2019: 7 días, 2022: 8, 2025: 11, 2027: 14 (mínimo legal del importador; leído en la página oficial, actualizada 113-02-21)",
+      "consultado": "2026-10-21",
+      "verificado": true
+    },
+    {
+      "texto": "≈ 23 millones de habitantes (Taiwán)",
+      "donde": [
+        "scripts/reel-maestro/guiones.mjs",
+        "scripts/reel-maestro/proyectos/taiwan.9x16.json",
+        "scripts/plantillas/proyectos/reel-90.*.json"
+      ],
+      "fuente": "Ministerio del Interior, Departamento de Registro de Hogares (ris.gov.tw), tabla m0s1 de sept. de 2026",
+      "url": "https://www.ris.gov.tw/info-popudata/app/awFastDownload/file/m0s1-11509.xls/m0s1/11509/",
+      "dato": "23 213 251 a finales de septiembre de 2026 (23 299 132 a finales de 2025); leído en la hoja oficial",
+      "consultado": "2026-10-23",
+      "verificado": true,
+      "antes_fuente": "UDN (prensa)"
+    },
+    {
+      "texto": "≈ 1 200 km de frente / ≈ 117 000 km² ocupados / ≈ 19 % ocupado (Ucrania, 17-10-2026)",
+      "donde": [
+        "scripts/reel-maestro/guiones.mjs",
+        "scripts/reel-maestro/proyectos/ucrania.9x16.json",
+        "scripts/escenarios/escenarios.mjs",
+        "scripts/plantillas/casos.mjs"
+      ],
+      "fuente": "DeepStateMap vía cyterat/deepstate-map-data (GPL-3.0), capa del 17-10-2026 en public/data/historico/ocupado-serie.geojson",
+      "url": "https://github.com/cyterat/deepstate-map-data",
+      "dato": "Recalculado el 21-10-2026 sobre el archivo: 116 782 km² (proyección de áreas iguales); 114 900 km² dentro de Ucrania; línea 1 181 km; 114 900 / 597 200 km² (Natural Earth, con Crimea) = 19,2 %. Contraste en línea: DeepState daba 19,09 % del territorio (Interfax-Ucrania, 2025). Cifras de una fecha: cambian cada día",
+      "consultado": "2026-10-21",
+      "verificado": true
+    },
+    {
+      "texto": "Gasto militar 2024: EE. UU. 997, China 314, Rusia 149, Alemania 88,5, India 86,1 mil M$; EE. UU. ≈ 37 % del total",
+      "donde": [
+        "scripts/plantillas/prueba-plantillas-a.mjs",
+        "public/escenarios/china-vs-eeuu.*.json"
+      ],
+      "fuente": "SIPRI Fact Sheet «Trends in World Military Expenditure, 2024», abril de 2025",
+      "url": "https://www.sipri.org/sites/default/files/2025-04/2504_fs_milex_2024.pdf",
+      "dato": "Tabla 1: 997 (37 %), [314], [149], 88,5, 86,1; mundo 2 718 mil M$ (corchetes = estimación de SIPRI; leído en el PDF)",
+      "consultado": "2026-10-23",
+      "verificado": true
+    },
+    {
+      "texto": "Venezolanos fuera de Venezuela: Colombia ≈ 2,8 M, Perú ≈ 1,6 M, Brasil ≈ 0,8 M, Chile ≈ 0,7 M, Ecuador ≈ 0,4 M; más de 8 millones",
+      "antes": "Perú ≈ 1,5 M, Brasil ≈ 0,6 M, Chile ≈ 0,5 M; más de 7,7 millones (R4V, 2024)",
+      "donde": [
+        "scripts/plantillas/prueba-plantillas-a.mjs",
+        "scripts/plantillas/proyectos/crisis-humanitaria.*.json",
+        "public/plantillas-chat.json"
+      ],
+      "fuente": "R4V (ACNUR y OIM), tabla por país",
+      "url": "https://www.r4v.info/en/refugeeandmigrants",
+      "dato": "Colombia 2 844 498 (abr. 2026), Perú 1 632 322 (abr. 2026), Brasil 781 397 (mar. 2026), Chile 669 408 (INE, Censo 2024), Ecuador 440 450 (jun. 2025); la tabla de 31 filas suma 8 709 911; América Latina y el Caribe 6 978 009 (ago. 2026). Cifras de gobiernos con fechas distintas",
+      "consultado": "2026-10-23",
+      "verificado": true
+    },
+    {
+      "texto": "Cannas: ≈ 86 000 romanos contra ≈ 50 000; ≈ 70 000 romanos muertos; ≈ 5 700 bajas de Aníbal",
+      "donde": [
+        "scripts/plantillas/casos.mjs",
+        "scripts/plantillas/proyectos/batalla-historica.*.json"
+      ],
+      "fuente": "Polibio, Historias III 113–117 (trad. Paton, LacusCurtius)",
+      "url": "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Polybius/3*.html",
+      "dato": "«about eighty thousand foot and rather more than six thousand horse»; cartagineses «cavalry about ten thousand … infantry … did not much exceed forty thousand»; «All the rest, numbering about seventy thousand, died»; «about four thousand Celts, fifteen hundred Spaniards and Africans and two hundred cavalry» (leído en el texto). Cifras antiguas: los modernos las discuten",
+      "consultado": "2026-10-23",
+      "verificado": true
+    },
+    {
+      "texto": "Alcance: ≈ 4–70 km (Cúpula de Hierro)",
+      "antes": "Alcance: 4–70 km (Rafael)",
+      "donde": [
+        "scripts/plantillas/casos.mjs",
+        "scripts/plantillas/proyectos/ataque.*.json"
+      ],
+      "fuente": "Britannica, «Iron Dome»; AFP (2009)",
+      "url": "https://www.britannica.com/topic/Iron-Dome",
+      "dato": "4–70 km; Rafael no publica la ficha en línea: se quita «(Rafael)» y se marca «≈»",
+      "consultado": "2026-10-23",
+      "verificado": false
+    },
+    {
+      "texto": "Starship ≈ 121 m y 33 motores Raptor",
+      "donde": [
+        "scripts/plantillas/casos.mjs",
+        "scripts/plantillas/proyectos/starship.*.json"
+      ],
+      "fuente": "Guinness World Records («Largest rocket») y Wikipedia (Block 1: 121,3 m); spacex.com no se deja leer sin JavaScript",
+      "url": "https://www.guinnessworldrecords.com/world-records/largest-rocket",
+      "dato": "≈ 121 m; 33 Raptor en Super Heavy (versiones posteriores, ≈ 123–124 m)",
+      "consultado": "2026-10-23",
+      "verificado": false
+    },
+    {
+      "texto": "Gas ruso en la UE: 40 % (2021) → 8 % (2023)",
+      "donde": [
+        "scripts/plantillas/prueba-plantillas-a.mjs",
+        "scripts/plantillas/proyectos/energia.*.json"
+      ],
+      "fuente": "Consejo de la UE, infografía «Where does the EU's gas come from?»",
+      "url": "https://www.consilium.europa.eu/en/infographics/where-does-the-eu-s-gas-come-from/",
+      "dato": "Rusia ≈ 40 % del gas por gasoducto importado por la UE en 2021 (confirmado); 8 % en 2023 sin confirmar en línea el 24-10-2026 (la web del Consejo responde 403)",
+      "consultado": "2026-10-24",
+      "verificado": false
+    },
+    {
+      "texto": "Gaugamela: ≈ 47 000 de Alejandro; persas ≈ 50 000–250 000 (modernos); ≈ 90 000 persas muertos (Diodoro), Curcio 40 000; ≈ 100 muertos de Alejandro",
+      "donde": [
+        "scripts/plantillas/casos.mjs",
+        "scripts/plantillas/proyectos/batalla-historica-gaugamela.*.json"
+      ],
+      "fuente": "Arriano, Anábasis III 8, 12 y 15 (trad. Chinnock, 1893, Proyecto Gutenberg 46976); Wikipedia «Battle of Gaugamela» (Diodoro, Curcio y estimaciones modernas)",
+      "url": "https://www.gutenberg.org/cache/epub/46976/pg46976.txt",
+      "dato": "«40,000 cavalry, 1,000,000 infantry, and 200 scythe-bearing chariots»; «7,000 cavalry and about 40,000 infantry»; «about 100 were killed»; «about 300,000 slain» (leído en el texto). Diodoro 90 000 y Curcio 40 000 muertos persas, modernos 50 000–250 000 (Wikipedia, con Clark y Turner, Brill 2017). Cifras antiguas: los modernos las discuten",
+      "consultado": "2026-10-24",
+      "verificado": true
+    },
+    {
+      "texto": "Hastings: 7 000–12 000 normandos y 5 000–13 000 ingleses; ≈ 9 horas de combate",
+      "donde": [
+        "scripts/plantillas/casos.mjs",
+        "scripts/plantillas/proyectos/batalla-historica-hastings.*.json"
+      ],
+      "fuente": "Wikipedia «Battle of Hastings» (Gravett, Lawson, Marren)",
+      "url": "https://en.wikipedia.org/wiki/Battle_of_Hastings",
+      "dato": "«Unknown, estimates range from 7,000 to 12,000» / «5,000 to 13,000»; «fighting began at 9 am … and the battle lasted until dusk» (leído en el texto). Sin cifras de la época: son estimaciones modernas",
+      "consultado": "2026-10-24",
+      "verificado": false
+    },
+    {
+      "texto": "Waterloo: ≈ 73 000 franceses, Wellington ≈ 68 000; ≈ 25 000 bajas francesas y ≈ 8 000 prisioneros; aliadas ≈ 24 000",
+      "donde": [
+        "scripts/plantillas/casos.mjs",
+        "scripts/plantillas/proyectos/batalla-historica-waterloo.*.json"
+      ],
+      "fuente": "Wikipedia «Battle of Waterloo» (Clodfelter 2017, Barbero 2005, Hofschröer 1999, Bodart 1908)",
+      "url": "https://en.wikipedia.org/wiki/Battle_of_Waterloo",
+      "dato": "Franceses 71 947–73 000; Wellington ≈ 68 000 (67 661 Clodfelter); bajas francesas 24 000–26 000 + 8 000 capturados; coalición 24 000 (Wellington 17 000, Prusia 7 000) (leído en el texto)",
+      "consultado": "2026-10-24",
+      "verificado": true
+    }
+  ],
+  "_excepciones": "Cifras en pantalla que no son estadísticas sino medidas hechas sobre el mapa con la herramienta medir (Natural Earth). El revisor (servidor/datos/conectores.mjs, cifrasSinFuente) las acepta solo si valor y nombre coinciden.",
+  "excepciones": [
+    {
+      "valor": 133,
+      "nombre": "de agua",
+      "motivo": "distancia Pingtan–Hsinchu medida sobre el mapa"
+    },
+    {
+      "valor": 133,
+      "nombre": "de estrecho",
+      "motivo": "estrecho de Taiwán medido sobre el mapa"
+    },
+    {
+      "valor": 110,
+      "nombre": "de Taiwán",
+      "motivo": "distancia medida sobre el mapa"
+    },
+    {
+      "valor": 880,
+      "nombre": "de costa",
+      "motivo": "perímetro de Taiwán medido sobre Natural Earth simplificado"
+    },
+    {
+      "valor": 38,
+      "nombre": "de Seúl a la frontera",
+      "motivo": "medido sobre Natural Earth"
+    },
+    {
+      "valor": 194,
+      "nombre": "de Seúl a Pionyang",
+      "motivo": "medido sobre Natural Earth"
+    },
+    {
+      "valor": 200,
+      "nombre": "de Segundo Thomas",
+      "motivo": "medido sobre Natural Earth"
+    }
   ]
 }

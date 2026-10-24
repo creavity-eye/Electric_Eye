@@ -44,6 +44,8 @@ const pasos = [
   ['Leyenda viva: entrada fuera de cuadro no se pinta', 'node', ['scripts/comprobar-leyenda-viva.mjs', String(PUERTO_BASE + 2)]],
   // Cámara del reel (docs/REELS-ESPECIFICACION.md §7): planos con nombre, un movimiento por plano, velocidades máximas,
   // sujeto en y = 760 y los 18 reels de la galería sin avisos de cámara (servidor/planos-cine.mjs).
+  // Regla 19: datos con fuente automática (conectores, caché, revisor de cifras en 3 plantillas), con red simulada.
+  ['Datos con fuente automática', 'node', ['scripts/prueba-datos.mjs']],
   ['Cámara de cine y reglas del reel', 'node', ['scripts/prueba-planos-cine.mjs']],
   ['Formatos 4K/60 y zonas seguras', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-formatos.mjs']],
   // Regla del usuario (17-10): solo fuentes de uso libre. Falla si el catálogo o las atribuciones citan licencias NC, ND, «no comercial»
