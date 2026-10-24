@@ -5,6 +5,7 @@ import {deltaZoomFormato, zonaSeguraDe} from './formatos';
 import {esFormatoReel, reencuadrar} from '../servidor/reencuadre.mjs';
 import {adaptarCamaraReel, REEL} from '../servidor/planos-cine.mjs';
 import type {FaseOpcion} from './mision-starship';
+import {INCLINACION_VIDEOJUEGO} from './videojuego';
 
 export type LonLat = [number, number];
 
@@ -552,7 +553,7 @@ export type Elemento = ElemPais | ElemRuta | ElemPin | ElemTexto | ElemZona | El
 export type TipoElemento = Elemento['tipo'];
 
 export type EstiloId = 'atlas' | 'documental' | 'geopolitico' | 'realista' | 'noche' | 'luces' | 'satelite' | 'calles' | 'minimal'
-  | 'hipsometrico' | 'tierra' | 'noche-dramatica' | 'coberturas' | 'grabado';
+  | 'hipsometrico' | 'tierra' | 'noche-dramatica' | 'coberturas' | 'grabado' | 'videojuego';
 
 export type OpcionesEstilo = {
   relieve: boolean;
@@ -723,6 +724,10 @@ export const OPCIONES_DE_ESTILO: Partial<Record<EstiloId, Partial<OpcionesEstilo
   documental: {grano: 0.35, vineta: 0.4, desenfoque: 0, etalonaje: 0},
   geopolitico: {grano: 0.15, vineta: 0.45, desenfoque: 0.3, etalonaje: 0},
   realista: {grano: 0.1, vineta: 0.4, desenfoque: 0.3, etalonaje: 0},
+  // Videojuego (estrategia en tiempo real, docs/referencias/ANALISIS-AI-TELLY.md): relieve 3D exagerado, sin grano,
+  // viñeta marcada y tilt-shift de maqueta; cámara a 52° (normalizarToma).
+  videojuego: {globo: false, relieve: true, terreno3d: true, exageracion: 2, rios: true, colorearPaises: false, grano: 0,
+    vineta: 0.5, desenfoque: 0.35, etalonaje: 0},
   luces: {globo: false, relieve: false, rios: false, ciudades: false, mares: false, colorearPaises: false, grano: 0.12,
     vineta: 0.55, desenfoque: 0.3, etalonaje: 0},
   // Estilos de imagen fija (relieve/<estilo>, scripts/generar-teselas-estilos.py y generar-coberturas/grabado.py): sin divisiones políticas por defecto
@@ -997,8 +1002,9 @@ export const normalizarToma = (k: Partial<Keyframe>, estilo: EstiloId): Keyframe
     centro,
     zoom: numero(k.zoom, 4),
     rumbo: numero(k.rumbo, 0),
-    // 58°: la inclinación de los planos del atlas (INCLINACION_POR_DEFECTO en src/camara.ts); en los demás, en planta.
-    inclinacion: numero(k.inclinacion, estilo === 'atlas' ? 58 : 0),
+    // 58°: la inclinación de los planos del atlas (INCLINACION_POR_DEFECTO en src/camara.ts); 52° la cámara de
+    // estrategia del estilo videojuego; en los demás, en planta.
+    inclinacion: numero(k.inclinacion, estilo === 'atlas' ? 58 : estilo === 'videojuego' ? INCLINACION_VIDEOJUEGO : 0),
     curva: k.curva && curvas.includes(k.curva) ? k.curva : 'suave',
     vuelo: Boolean(k.vuelo),
     // Óptica del plano (rack_focus): solo valores con sentido.

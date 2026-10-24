@@ -44,6 +44,7 @@ export const CAMARA = {
   // En 9:16 (reel), 55°: la especificación (docs/REELS-ESPECIFICACION.md §7.9) limita la inclinación a 55° para que los
   // rótulos de la franja B no se deformen. Antes 62° (60–65°).
   inclinacionVertical: REEL.inclinacionMax,
+  zoomLocal: 10, // desde aquí la vista es local (campo de batalla): no se exige la inclinación mínima del atlas
   inclinacionMinAtlas: 50, // por debajo el atlas se ve como un mapa plano: CaspianReport nunca baja de 52°
   // Con el campo vertical de 32,4° el horizonte asoma a partir de 85 − 16,2 = 68,8°.
   inclinacionMax: 68,
@@ -487,7 +488,8 @@ export const avisosCamara = (camara, {atlas = true, anchoRef = 960, exentos = []
       max.inc = Math.max(max.inc, (di / dt) * k);
     }
     const tramo = `Plano de ${t0} a ${t1} s`;
-    if (max.zoom > C.limiteZoom) {
+    // zoom_in / zoom_out son planos de acercarse o alejarse a propósito (el gancho y el cierre): su zoom no es un fallo.
+    if (max.zoom > C.limiteZoom && !['zoom_in', 'zoom_out'].includes(pl[0].plano)) {
       avisos.push(`${tramo}: el zoom va a ${n2(max.zoom)} niveles/s (aviso desde ${n2(C.limiteZoom)}; CaspianReport ` +
         '0,03–0,06). Para cambiar mucho de zoom, corta a un plano nuevo en vez de mover la cámara.');
     }
@@ -514,7 +516,10 @@ export const avisosCamara = (camara, {atlas = true, anchoRef = 960, exentos = []
     }
     // El plano cenital va en planta a propósito (servidor/planos-cine.mjs).
     const cenitales = planos.filter((pl) => pl[0].plano === 'cenital').flat();
-    const bajas = camara.filter((k) => k.inclinacion < C.inclinacionMinAtlas - 0.01 && !cenitales.includes(k)).map((k) => k.t);
+    // A escala local (zoom ≥ 10, un campo de batalla de pocos km) no hay atlas que leer en perspectiva: más cenital para que
+    // las filas de piezas no se tapen unas a otras es a propósito (plantillas de batalla en 9:16).
+    const bajas = camara.filter((k) => k.inclinacion < C.inclinacionMinAtlas - 0.01 && !cenitales.includes(k) &&
+      k.zoom < C.zoomLocal).map((k) => k.t);
     if (bajas.length) {
       avisos.push(`Inclinación por debajo de ${C.inclinacionMinAtlas}° en ${bajas.join(', ')} s: el atlas se lee en ` +
         'perspectiva (58° por defecto, 60–65° en 9:16).');

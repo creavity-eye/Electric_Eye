@@ -27,6 +27,7 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
 | 19 | Ninguna cifra en pantalla sale de memoria: se pide a una API abierta con dato_con_fuente (Banco Mundial, Wikidata, EIA, R4V, ACNUR) o está en servidor/datos/cifras-verificadas.json; las medidas sobre el mapa van en su lista de excepciones con motivo | El reel de Taiwán mostraba «96 % de energía importada» cuando el guion y el registro ya decían 95 % (24-10) |
 | 20 | En el editor nada lee píxeles de un lienzo (getImageData, toDataURL) dentro de un clic o de un pintado: la lectura espera a todo el dibujo pendiente de la GPU. Se pide para un momento de reposo (requestIdleCallback) y se repinta con el valor leído; se mide con `scripts/medir-demo-editor.mjs` | Editor tras pulsar «Demo»: la lectura del color de los créditos (overlay.ts, luminanciaMedia) bloqueaba 6,6–16,7 s con la CPU cargada (24-10); diferida, 0,8–1,5 s |
 | 21 | Las fronteras de época son del momento del hecho: si la instantánea más cercana es posterior a un cambio decisivo se pide una anterior (`epoca({fronteras})`) y la fuente lo aclara; un error de los datos de época se corrige en su preparación (`CORRECCIONES`), nunca se tapa en un mapa. Las cifras de una etiqueta no se parten entre líneas | Batallas 24-10: Gaugamela (331 a. C.) caía en las fronteras de 323, ya imperio de Alejandro; en 1815 Waterloo salía en el «Imperio austríaco» (historical-basemaps); «50 / 000–250 000» partido en la tarjeta de la cifra |
+| 22 | Un estilo nuevo se registra en TODAS partes a la vez (tipo EstiloId, nombre, paleta, opciones, MCP, chat, «Estilo: …» del pedido) y un acabado 3D por estilo solo cambia luces, entorno y tonos de la escena, nunca los materiales compartidos entre piezas (los usan otras escenas: catálogo, monumentos) | Estilo videojuego, H fase 1 (24-10): el MCP tenía la lista de estilos copiada en tres sitios |
 
 ## Cómo se hacen cumplir
 
@@ -67,6 +68,17 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
   piezas de un plano anterior, p. ej. la flota de Ormuz tras un corte de ritmo). Lo usan el revisor y `cambiar_formato`
   (`servidor/mcp.mjs`, puntoPais.zona), la galería (`scripts/escenarios/generar.mjs`) y los reels de 90 s
   (`scripts/reel-maestro/reels.mjs`, ahora con lugarPais y un segundo encuadre tras recortar vidas).
+  Pulido 9:16 (24-10): la zona se mide también por dónde se concentra, no solo por sus extremos: cada punto de la rejilla
+  interior lleva su área (`peso`) y regionDePlano da el centroide de área (`masa`); avisoRegion exige masa en y 760 ± 180
+  aunque la zona llene el cuadro de arriba abajo (China arriba con Hainán abajo pasaba en mar-china-meridional, plano 1) y
+  acercarRegiones centra ese centroide. `anadir_elementos` vuelve a aplicar la regla en un reel cuando se añaden países
+  después de la cámara (las hojas 9:16 de energía y ranking fallaban por eso) y corregirVidas (`recortar_vidas`,
+  `plantilla_reel`) también, porque recortar vidas cambia lo resaltado (reel-90 fallaba). Prueba: `scripts/prueba-planos-cine.mjs`.
+- **Batallas 9:16** — `scripts/plantillas/casos.mjs` (verticalBatalla): en vertical la formación se abre a lo alto y se
+  abre ×1,4 (filas separadas, no un bloque; los textos no se mueven), el contexto va sin giro centrado entre capital y campo (la ruta cabe a lo
+  alto) y el gancho puede ir a otro centro (`gancho9x16`) para que se vean los dos bandos y la leyenda diga los dos.
+- **Pruebas de plantillas con la máquina cargada** — `scripts/plantillas/prueba.mjs`: el clic en la pestaña del editor
+  espera hasta 10 min (los 30 s por defecto de Playwright mataban la prueba antes de hacer las hojas).
 
 - **Regla 19** — `servidor/datos/conectores.mjs` (conectores con caché en disco `servidor/datos/cache/`, 30 días; si la fuente
   cae, sirve la caché con aviso; sin caché, error y nunca un número). Herramienta MCP `dato_con_fuente` en `servidor/mcp.mjs`
@@ -81,9 +93,18 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
   (geometriaCifra pega los grupos de miles y el «≈»). Probado con las variantes Gaugamela, Hastings y Waterloo de la
   plantilla «Batalla histórica» (`scripts/plantillas/casos.mjs`, nota ≥ 9 en 16:9 y 9:16, bloqueantes en
   `scripts/noche/verificar.mjs` y `scripts/plantillas/comprobar-plantillas.mjs`).
+- **Regla 22** — `scripts/prueba-videojuego.mjs` (en `scripts/noche/verificar.mjs`): el estilo videojuego en EstiloId,
+  NOMBRES_ESTILO, PALETAS, OPCIONES_DE_ESTILO, las tres listas de `servidor/mcp.mjs`, el chat y `servidor/estilo-pedido.mjs`;
+  acabado 3D en `src/modelos3d.ts` (ACABADOS_3D/aplicarAspecto3d: luces por nombre, entorno y tone mapping de la escena).
 - **Una batalla concreta se cuenta con SUS tropas, no con «lo más parecido del catálogo»** (24-10, piezas-batallas). Hastings
   salía con falanges hoplitas por muro de escudos, Gaugamela con carros egipcios por carros falcados y Waterloo con
   mosqueteros de tricornio por la línea británica de 1815: el espectador entendido lo ve al instante. Regla general: si una
   plantilla o un caso necesita una pieza «parecida», se hace la pieza propia en `src/ejercitos-antiguos.ts` (con sus
   fuentes en `nota`) y se añade al registro; nunca se deja el sustituto con un comentario. Nuevas: `muro-de-escudos`,
   `carro-falcado`, `coraceros`, `infanteria-de-linea` (hoja: `docs/img/ejercitos-batallas.jpg`).
+- **Un aviso que salta en los planos que el propio director genera a propósito es un fallo del aviso, no de la plantilla**
+  (24-10, c-shaders). Las tres batallas (Gaugamela, Hastings, Waterloo) ya avisaban en main de zoom rápido en `zoom_in` /
+  `zoom_out` y de inclinación baja (38°) en el campo de batalla del 9:16. Regla general en `avisosCamara`
+  (`servidor/direccion.mjs`): los planos `zoom_in`/`zoom_out` no avisan de velocidad de zoom, y a escala local
+  (`CAMARA.zoomLocal` = 10) no se exige la inclinación mínima del atlas. Y medir antes de optimizar: el pico de
+  `getProgramParameter`/`texSubImage2D` tras la Demo no se reprodujo en 3 mediciones (mediana 0,2 s), así que no se tocó.

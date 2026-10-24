@@ -10,5 +10,26 @@ Formato fijo: letra · tarea · % del uso semanal estimado (completa, alta calid
 | E | Batallas 2: Gaugamela, Hastings, Waterloo | ~5 % | 4 batallas; plantilla probada |
 | F | Inglés: interfaz, vídeos, README | ~6 % | Público en inglés; repo presentable |
 | G | Datos con fuente automática (APIs + bloqueo de cifras sin fuente) | ~7 % | Exactitud a escala |
-| H | Modo videojuego | ~12 % | Aspecto profesional estilo AI Telly |
+| H | Modo videojuego (fase 1 hecha 24-10: estilo «videojuego»; queda la fase 2, abajo) | ~10 % | Aspecto profesional estilo AI Telly |
 | K | **Fase 2 (electric_quick_Videos)**: producción por lotes, render en la nube, voz, música, subtítulos, publicación y métricas | ~45 % o más, en varias semanas (+ coste mensual de GPU en la nube) | De un vídeo a la vez a cientos, listos para publicar; mejora con datos reales |
+
+## H · Modo videojuego
+
+**Fase 1 (hecha, 24-10-2026).** Estilo seleccionable «Videojuego (estrategia)» (`src/estilos.ts`, `src/proyecto.ts`,
+`src/videojuego.ts`, `src/modelos3d.ts`), sin IA generativa: rampa de altitud de juego y relieve con sombras frías y luces
+cálidas, relieve 3D exagerado ×2, cielo de día con bruma corta, tilt-shift de maqueta; cámara de estrategia (tomas en
+planta → 52° en diagonal, también cuando lo pide el chat); piezas 3D con acabado de juego (sol cálido y duro, contraluz
+fuerte, reflejos más vivos, tonos ACES). Elegible en el editor, el MCP, el chat y con «Estilo: videojuego». Prueba:
+`scripts/prueba-videojuego.mjs` (en la puerta). Hojas antes/después: `docs/img/videojuego-naval.jpg` y
+`docs/img/videojuego-ataque.jpg` (`scripts/videojuego/hoja.mjs`).
+
+**Fase 2 (pendiente).**
+- Plano de héroe: cielo de nubes volumétricas y sol con halo (bloom) para primeros planos de una pieza.
+- Holograma de resalte con contorno y rótulo 3D anclado a una parte de la pieza («TWIN ENGINES»).
+- Rayos X: material fantasma (fresnel) + interior en 3–5 piezas estrella (F-15/F-16, tanque, misil, Starship).
+- HUD de puntería IR (filtro térmico + retícula 2D).
+- Materiales de juego por pieza (texturas PBR, contorno tipo cel en los cantos) sin tocar los materiales compartidos del
+  acabado de estudio: hoy el acabado solo cambia luces, entorno y tonos de la escena.
+- Vegetación y edificios instanciados en el relieve a escala de batalla; unidades con selección/anillo de juego.
+- Cámara de estrategia también en el servidor MCP (planos montados con montarPlanos a 52° en lugar de en planta).
+

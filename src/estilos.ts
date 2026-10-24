@@ -211,6 +211,16 @@ export const PALETAS: Record<EstiloId, Paleta> = {
     politico: ['rgba(0,0,0,0)'],
     acento: '#9E2A1C',
   },
+  // Videojuego (estrategia en tiempo real): mar turquesa de juego, hierba saturada, roca cálida y rótulos blancos
+  // gruesos con halo negro, legibles sobre cualquier relieve. Acento oro de interfaz de juego.
+  videojuego: {
+    espacio: '#9CC3E6', oceano: '#1F7FA6', tierra: '#6FA04A', frontera: 'rgba(255,236,170,0.95)', costa: 'rgba(0,0,0,0)',
+    provincia: 'rgba(255,236,170,0.35)', rio: '#3FA4D0', lago: '#2A8DB8',
+    etiquetaPais: '#FFFFFF', haloPais: 'rgba(8,12,6,0.9)', ciudad: '#FFD24A', ciudadTexto: '#FFFFFF',
+    haloCiudad: 'rgba(8,12,6,0.9)', mar: '#D8F3FF', sombra: '#1C2410', luz: '#FFF4DA', intensidadRelieve: 0.8,
+    politico: ['rgba(0,0,0,0)'],
+    acento: '#FFB020',
+  },
   calles: {
     espacio: '#E9E6DF', oceano: '#A0C8F0', tierra: '#F8F4F0', frontera: '#8C7FA6', costa: 'rgba(0,0,0,0)',
     provincia: 'rgba(140,127,166,0.4)', rio: 'rgba(0,0,0,0)', lago: 'rgba(0,0,0,0)',
@@ -236,6 +246,7 @@ export const NOMBRES_ESTILO: Record<EstiloId, string> = {
   'noche-dramatica': 'Noche dramática',
   coberturas: 'Coberturas del suelo',
   grabado: 'Grabado (papel antiguo)',
+  videojuego: 'Videojuego (estrategia)',
 };
 
 /** Estilos de imagen fija (relieve/<estilo>, scripts/generar-teselas-estilos.py y generar-coberturas/grabado.py): sin fronteras salvo que las pida un elemento. */
@@ -390,6 +401,14 @@ const RAMPA_ALTITUD: [number, string][] = [
   [-8000, '#0A2238'], [-4000, '#123A5C'], [-1000, '#1F5680'], [-150, '#2F6E98'], [-1, '#4B8DB5'],
   [0, '#5E7F4C'], [150, '#6E8A55'], [500, '#8E9A62'], [1000, '#B3A673'], [1800, '#A88C66'],
   [2600, '#8B7460'], [3500, '#9C8F84'], [4600, '#ADA398'], [5300, '#D6D1CA'], [6200, '#FFFFFF'],
+];
+
+// Rampa del estilo videojuego: colores de mapa de estrategia en tiempo real, más saturados y con escalones más
+// marcados (agua turquesa, hierba viva, tierra ocre, roca rojiza y nieve limpia).
+const RAMPA_VIDEOJUEGO: [number, string][] = [
+  [-8000, '#0B3B5C'], [-3000, '#11577E'], [-500, '#1A75A0'], [-80, '#2596BE'], [-1, '#3DB4D2'],
+  [0, '#7DB04E'], [200, '#6FA04A'], [600, '#93A64E'], [1100, '#C2A55A'], [1800, '#B07E4E'],
+  [2700, '#8E6650'], [3600, '#A39A90'], [4600, '#D9D4CC'], [5400, '#FFFFFF'],
 ];
 
 // Terrazas del atlas, medidas en la referencia (golfo Pérsico, Atlántico de f_0143, mar de China de f_0098): la
@@ -591,7 +610,7 @@ const capasBase = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rampa: [number, s
       capas.push({id: 'luces-nasa', type: 'raster', source: 'img-luces', paint: {
         'raster-fade-duration': 0, 'raster-resampling': 'linear', 'raster-brightness-max': 1}});
       capas.push({id: 'mm-apagones', type: 'fill', source: 'mm-apagones', paint: {'fill-color': c.tierra, 'fill-opacity': ['get', 'op']}});
-    } else if (id === 'realista') {
+    } else if (id === 'realista' || id === 'videojuego') {
       // Sin red, al menos se ve la tierra; con red, la altitud colorea mar y montaña.
       capas.push({id: 'tierra', type: 'fill', source: 'ne-paises', paint: {'fill-color': c.tierra}});
       capas.push({id: 'altitud', type: 'color-relief', source: 'dem-sombra', paint: {
@@ -643,7 +662,7 @@ const capasBase = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rampa: [number, s
       'fill-color': id === 'atlas' ? colorLagoAtlas(c.lago) : c.lago}});
   }
 
-  if ((o.relieve || id === 'realista' || id === 'atlas') && !esImagen(id)) {
+  if ((o.relieve || id === 'realista' || id === 'videojuego' || id === 'atlas') && !esImagen(id)) {
     // Relieve fijo (imagen de atlas pre-calculada): solo marca las montañas y es idéntico en cada fotograma.
     // El atlas no lo usa: llega solo a z7 (borroso de cerca), tiñe de pardo y mete grano en las llanuras.
     if (id !== 'atlas') {
@@ -655,7 +674,17 @@ const capasBase = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rampa: [number, s
     }
     if (id === 'atlas') capas.push(relieveAtlas());
     // Encima, el relieve nítido: sombras pardas y luces cálidas que tiñen el color del país sin taparlo.
-    else if (id === 'documental' || id === 'geopolitico') {
+    else if (id === 'videojuego') {
+      // Relieve de juego: sombras duras y frías, luces cálidas, el sol desde el noroeste como en los RTS.
+      capas.push({id: 'relieve-detalle', type: 'hillshade', source: 'dem-detalle', paint: {
+        'hillshade-method': 'combined',
+        'hillshade-exaggeration': ['interpolate', ['linear'], ['zoom'], 3, 0.85, 6, 1, 9, 1],
+        'hillshade-shadow-color': 'rgba(20,28,60,0.9)',
+        'hillshade-highlight-color': 'rgba(255,236,190,0.55)',
+        'hillshade-accent-color': 'rgba(20,28,60,0.4)',
+        'hillshade-illumination-direction': 315,
+      }} as LayerSpecification);
+    } else if (id === 'documental' || id === 'geopolitico') {
       capas.push({id: 'relieve-detalle', type: 'hillshade', source: 'dem-detalle', paint: {
         'hillshade-method': 'combined',
         'hillshade-exaggeration': ['interpolate', ['linear'], ['zoom'], 3, 0.7, 6, 0.9, 9, 1],
@@ -1183,9 +1212,9 @@ export const construirEstilo = async (id: EstiloId, o: OpcionesEstilo, preset?: 
     }
   }
   const propio = preset && preset.base === id ? preset : null;
-  const rampa = propio?.rampaAltitud?.length ? propio.rampaAltitud : RAMPA_ALTITUD;
+  const rampa = propio?.rampaAltitud?.length ? propio.rampaAltitud : id === 'videojuego' ? RAMPA_VIDEOJUEGO : RAMPA_ALTITUD;
   const sources: Record<string, SourceSpecification> = {...fuentesBase()};
-  if (o.relieve || o.terreno3d || id === 'realista' || id === 'atlas') Object.assign(sources, fuentesRelieve());
+  if (o.relieve || o.terreno3d || id === 'realista' || id === 'videojuego' || id === 'atlas') Object.assign(sources, fuentesRelieve());
   if (id === 'tierra' || id === 'noche-dramatica') {
     sources['ne-oceano'] = {type: 'geojson', data: abs('data/oceano.geojson'), tolerance: 0.1};
     sources['ne-terrazas'] = {type: 'geojson', data: abs('data/terrazas.geojson'), tolerance: 0.3};
@@ -1280,6 +1309,9 @@ export const construirEstilo = async (id: EstiloId, o: OpcionesEstilo, preset?: 
   };
   if (o.terreno3d) estilo.terrain = {source: 'dem-3d', exaggeration: o.exageracion};
   // Ciudad 3D con relieve: la bruma solo en el horizonte (con 0,8 lavaba la ciudad en primer plano).
+  // Videojuego: cielo de día y bruma clara y corta en el horizonte (profundidad de mapa de estrategia).
+  if (id === 'videojuego' && estilo.sky) Object.assign(estilo.sky, {'sky-color': '#7FB2E5', 'horizon-color': '#DCEBF5',
+    'fog-color': '#CFE2F0', 'fog-ground-blend': 0.88, 'horizon-fog-blend': 0.5, 'atmosphere-blend': 0});
   if (o.ciudad3d && estilo.sky) Object.assign(estilo.sky, {'fog-ground-blend': 0.96, 'horizon-fog-blend': 0.35});
   // La luz de las extrusiones, la misma que la de las piezas 3D (solo con ciudad: las columnas siguen con la suya).
   if (o.ciudad3d) estilo.light = luzCiudad(nocheCiudad);

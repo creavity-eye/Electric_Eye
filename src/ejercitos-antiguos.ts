@@ -415,7 +415,8 @@ const arma = (t: Taller, k: Kit) => {
       t.bar(hierro, V(0.27, 0.22, 1.05), V(0.27, 0.6, 1.5), 0.02, 4, 0.5);
       break;
     case 'hacha': { // Hacha danesa de los huscarles: astil de ≈ 1,2–1,5 m al hombro, hoja de ≈ 0,25 m (Tapiz de Bayeux).
-      const a = V(0.27, 0.12, 0.85), b = V(0.25, -0.02, 2.2);
+      // Empuñada a la altura de la mano (≈ 1,05 m), con la hoja a ≈ 1,75 m, no por encima del casco.
+      const a = V(0.27, 0.1, 0.62), b = V(0.27, 0.2, 1.78);
       t.bar(asta, a, b, 0.02, 4);
       t.add(hierro, CAJA(), M4().compose(b.clone().add(V(0, 0.1, -0.12)), new THREE.Quaternion(), V(0.015, 0.22, 0.26)));
       break;
@@ -1516,7 +1517,20 @@ const carroFalcado = (color: string) => pieza(29, () => {
   // Auriga acorazado (escamas de bronce) con casco y las riendas.
   t.en(T(0, ye + 0.15, 0.66, 0, 0, 0, 0.95), () => hombre(t, {casco: 'gorro', escudo: 'nada', arma: 'nada', bando: color, tine: 'tunica',
     coraza: 'bronce', cresta: '#8C7A5E', paso: 0.05}));
-  for (const x of [-0.12, 0.12]) t.bar(std(CUERO, 0.8), V(x, ye + 0.4, 1.08), V(x * 6, 1.2, 1.55), 0.008, 3);
+  // Torso visible sobre la caja: coraza de escamas, hombreras, brazos adelantados con las manos en las riendas y casco
+  // cónico con carrilleras y cimera (relieves de Persépolis; incierto).
+  const bronce = std(BRONCE, 0.35, 0.8), carne = std('#C89A74', 0.8);
+  t.add(bronce, CIL(10, 0.8), T(0, ye + 0.15, 1.4, 0, 0, 0, 0.2, 0.15, 0.42));
+  for (const s of [-1, 1]) {
+    t.add(bronce, ESF(8, 6), T(s * 0.2, ye + 0.15, 1.78, 0, 0, 0, 0.1, 0.1, 0.07));
+    t.bar(bronce, V(s * 0.21, ye + 0.15, 1.76), V(s * 0.2, ye + 0.38, 1.55), 0.045, 5);
+    t.bar(carne, V(s * 0.2, ye + 0.38, 1.55), V(s * 0.14, ye + 0.62, 1.52), 0.035, 5);
+  }
+  t.add(carne, ESF(10, 8), T(0, ye + 0.17, 1.98, 0, 0, 0, 0.1, 0.11, 0.12));
+  t.add(bronce, CIL(10, 0.15), T(0, ye + 0.15, 2.06, 0, 0, 0, 0.12, 0.12, 0.16));
+  t.add(std('#8C7A5E', 0.9), CAJA(), T(0, ye + 0.12, 2.25, 0, 0, 0, 0.025, 0.2, 0.08));
+  // Riendas: de cada mano a los bocados de los cuatro caballos.
+  for (const s of [-1, 1]) for (const x of [0.32, 0.96]) t.bar(std(CUERO, 0.8), V(s * 0.14, ye + 0.64, 1.52), V(s * x, 1.95, 1.62), 0.008, 3);
   t.mallas(g);
   return normalizar(g, [5.1, 4.2, 2.1]);
 });

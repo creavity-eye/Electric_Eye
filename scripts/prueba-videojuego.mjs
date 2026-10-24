@@ -1,0 +1,48 @@
+#!/usr/bin/env node
+// Prueba del estilo «videojuego» (fase 1 de H, docs/ROADMAP.md): cámara de estrategia (src/videojuego.ts), el estilo
+// registrado en editor, servidor MCP, chat y «Estilo: …» del pedido, y el acabado 3D de juego conectado a las piezas.
+// Uso: node --experimental-strip-types --no-warnings scripts/prueba-videojuego.mjs
+import {readFileSync} from 'node:fs';
+import {camaraEstrategia, INCLINACION_VIDEOJUEGO, RUMBO_VIDEOJUEGO} from '../src/videojuego.ts';
+import {estiloPedido} from '../servidor/estilo-pedido.mjs';
+
+let fallos = 0;
+const ok = (cond, msg) => { if (!cond) { fallos++; console.log('FALLO', msg); } };
+const leer = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
+
+// 1. Cámara de estrategia: en planta → 52° en diagonal; inclinadas y de seguimiento, intactas; no muta la entrada.
+const tomas = [{t: 0, inclinacion: 0, rumbo: 0}, {t: 2, inclinacion: 20, rumbo: 30}, {t: 4, inclinacion: 60, rumbo: 0},
+  {t: 6, seguir: 'starship', inclinacion: 0}, {t: 8}];
+const r = camaraEstrategia(tomas);
+ok(r[0].inclinacion === INCLINACION_VIDEOJUEGO && r[0].rumbo === RUMBO_VIDEOJUEGO, 'toma en planta sin pasar a estrategia');
+ok(r[1].inclinacion === INCLINACION_VIDEOJUEGO && r[1].rumbo === 30, 'toma casi en planta: debe inclinarse y conservar su rumbo');
+ok(r[2].inclinacion === 60 && r[2].rumbo === 0, 'toma ya inclinada modificada');
+ok(r[3].inclinacion === 0, 'toma de seguimiento modificada');
+ok(r[4].inclinacion === INCLINACION_VIDEOJUEGO, 'toma sin inclinación sin pasar a estrategia');
+ok(tomas[0].inclinacion === 0, 'camaraEstrategia muta las tomas de entrada');
+
+// 2. «Estilo: videojuego» en el pedido (y sinónimos).
+for (const t of ['Estilo: videojuego', 'estilo: Videojuego (estrategia)', 'Estilo: estrategia en tiempo real']) {
+  ok(estiloPedido(t) === 'videojuego', `«${t}» no da el estilo videojuego`);
+}
+
+// 3. Registrado en todas partes: tipo, nombre, paleta, opciones, MCP (3 listas) y chat.
+const proyecto = leer('src/proyecto.ts'), estilos = leer('src/estilos.ts'), mcp = leer('servidor/mcp.mjs');
+ok(/EstiloId =[^;]*'videojuego'/.test(proyecto), 'EstiloId sin videojuego');
+ok(/videojuego: \{globo: false, relieve: true, terreno3d: true/.test(proyecto), 'OPCIONES_DE_ESTILO.videojuego sin relieve 3D');
+ok(/videojuego: 'Videojuego/.test(estilos) && /\n  videojuego: \{\n    espacio:/.test(estilos), 'estilos.ts sin nombre o paleta de videojuego');
+ok(/RAMPA_VIDEOJUEGO/.test(estilos) && /id === 'videojuego' \? RAMPA_VIDEOJUEGO/.test(estilos), 'estilos.ts sin rampa de juego');
+ok((mcp.match(/'grabado', 'videojuego'\]/g) ?? []).length === 3, 'servidor/mcp.mjs: falta videojuego en alguna lista de estilos');
+ok(/«videojuego»/.test(leer('servidor/chat.mjs')), 'el chat no ofrece el estilo videojuego');
+
+// 4. Acabado 3D: tabla con los dos acabados distintos y las piezas del mapa reciben el del estilo.
+const m3d = leer('src/modelos3d.ts');
+const bloque = (k) => (m3d.match(new RegExp(`\\n  ${k}: \\{([^}]*)\\}`)) ?? [])[1] ?? '';
+ok(bloque('estudio') && bloque('videojuego') && bloque('estudio') !== bloque('videojuego'), 'ACABADOS_3D sin acabado de juego propio');
+ok(/ACESFilmicToneMapping/.test(bloque('videojuego')), 'el acabado de juego no usa tonos ACES');
+ok(/fijarModelos\(map, modelos, t, p\.estilo === 'videojuego' \? 'videojuego' : 'estudio'\)/.test(leer('src/capas.ts')),
+  'src/capas.ts no pasa el acabado del estilo a las piezas 3D');
+ok(/aplicarAspecto3d\(this\.escena, this\.aspecto\)/.test(m3d), 'la capa 3D no aplica su acabado al pintar');
+
+console.log(fallos ? `${fallos} fallo(s) en el estilo videojuego` : 'estilo videojuego: cámara, registro y acabado 3D correctos');
+process.exit(fallos ? 1 : 0);

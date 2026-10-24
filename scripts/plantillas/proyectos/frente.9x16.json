@@ -1,7 +1,7 @@
 {
  "version": 1,
- "id": "20261020043556-9t2h",
- "creado": "2026-10-20T04:35:56.742Z",
+ "id": "20261024173632-y7j2",
+ "creado": "2026-10-24T17:36:32.339Z",
  "nombre": "El frente",
  "ancho": 1080,
  "alto": 1920,
@@ -31,7 +31,7 @@
  "esquema": 2,
  "camara": [
   {
-   "id": "02aecf8f",
+   "id": "e637b322",
    "t": 0,
    "centro": [
     32.12595,
@@ -45,7 +45,7 @@
    "plano": "zoom_in"
   },
   {
-   "id": "acfbe2d4",
+   "id": "61dcbdf4",
    "t": 3.49,
    "centro": [
     32.12595,
@@ -58,7 +58,7 @@
    "vuelo": false
   },
   {
-   "id": "6ef27cab",
+   "id": "07773453",
    "t": 3.5,
    "centro": [
     36.22755,
@@ -73,7 +73,7 @@
    "corte": true
   },
   {
-   "id": "c744abbc",
+   "id": "8e5ea0a8",
    "t": 6.99,
    "centro": [
     36.22755,
@@ -86,7 +86,7 @@
    "vuelo": false
   },
   {
-   "id": "79e93668",
+   "id": "f0911586",
    "t": 7,
    "centro": [
     37.8,
@@ -101,7 +101,7 @@
    "corte": true
   },
   {
-   "id": "7b54e9d2",
+   "id": "aa3dec7f",
    "t": 10.49,
    "centro": [
     37.8,
@@ -114,7 +114,7 @@
    "vuelo": false
   },
   {
-   "id": "4942552a",
+   "id": "33814422",
    "t": 10.5,
    "centro": [
     36.74658,
@@ -129,7 +129,7 @@
    "corte": true
   },
   {
-   "id": "e6cc3bdb",
+   "id": "89c96f00",
    "t": 13.99,
    "centro": [
     37.85016,
@@ -154,7 +154,7 @@
    "vuelo": false,
    "plano": "orbita",
    "corte": true,
-   "id": "953083c1"
+   "id": "76c90b0a"
   },
   {
    "t": 16.49,
@@ -167,10 +167,10 @@
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
-   "id": "b47b7cf6"
+   "id": "eb83504e"
   },
   {
-   "id": "1c8fbe69",
+   "id": "f214d225",
    "t": 16.5,
    "centro": [
     37.29976,
@@ -185,7 +185,7 @@
    "corte": true
   },
   {
-   "id": "78817876",
+   "id": "26d659ac",
    "t": 20,
    "centro": [
     37.29976,
@@ -200,7 +200,7 @@
  ],
  "elementos": [
   {
-   "id": "8e2583aa",
+   "id": "16c60842",
    "tipo": "pais",
    "nombre": "Ucrania (con Crimea)",
    "iso": "UKR",
@@ -216,7 +216,7 @@
    "bando": "Ucrania"
   },
   {
-   "id": "6c1655e8",
+   "id": "32fee47f",
    "tipo": "frente",
    "nombre": "Frente (ocupado-serie)",
    "datos": "ocupado-serie",
@@ -234,7 +234,7 @@
    "oculto": false
   },
   {
-   "id": "037a28ac",
+   "id": "5a88c084",
    "tipo": "leyenda",
    "nombre": "Leyenda",
    "desde": 0.3,
@@ -243,7 +243,7 @@
    "oculto": false
   },
   {
-   "id": "8a341dc8",
+   "id": "11463cf3",
    "desde": 7,
    "hasta": 10.5,
    "oculto": false,
@@ -258,7 +258,7 @@
    "fundido": 0.6
   },
   {
-   "id": "a5e9d94f",
+   "id": "8bcc3808",
    "desde": 0.2,
    "hasta": 4.6,
    "oculto": false,
@@ -272,7 +272,7 @@
    "cruza": true
   },
   {
-   "id": "150d61e8",
+   "id": "7afeeeb6",
    "desde": 3.6,
    "hasta": 7,
    "oculto": false,
@@ -291,7 +291,7 @@
    "fundido": 0.4
   },
   {
-   "id": "12b35437",
+   "id": "fac8d93d",
    "desde": 7.1,
    "hasta": 10.5,
    "oculto": false,
@@ -310,7 +310,7 @@
    "fundido": 0.4
   },
   {
-   "id": "457faf83",
+   "id": "b0d76d7d",
    "desde": 10.6,
    "hasta": 14,
    "oculto": false,
@@ -329,7 +329,7 @@
    "fundido": 0.4
   },
   {
-   "id": "27d6fbc3",
+   "id": "87ed053b",
    "desde": 14.05,
    "hasta": 17.6,
    "oculto": false,
@@ -348,7 +348,7 @@
    "fundido": 0.4
   },
   {
-   "id": "63883f1c",
+   "id": "0c72fb64",
    "desde": 16.6,
    "hasta": 20,
    "oculto": false,

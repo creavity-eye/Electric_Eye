@@ -1,7 +1,7 @@
 {
  "version": 1,
- "id": "20261024174527-g4tn",
- "creado": "2026-10-24T17:45:27.090Z",
+ "id": "20261024194135-rnt7",
+ "creado": "2026-10-24T19:41:35.790Z",
  "nombre": "Hastings",
  "ancho": 1080,
  "alto": 1920,
@@ -31,11 +31,11 @@
  "esquema": 2,
  "camara": [
   {
-   "id": "88fef675",
+   "id": "e49fc81d",
    "t": 0,
    "centro": [
-    0.5,
-    50.2
+    0.41773,
+    47.58483
    ],
    "zoom": 4.1,
    "rumbo": 0,
@@ -45,11 +45,11 @@
    "plano": "plano_general"
   },
   {
-   "id": "fd229c5d",
+   "id": "70a8334f",
    "t": 2.49,
    "centro": [
-    0.5,
-    50.2
+    0.41773,
+    47.58483
    ],
    "zoom": 4.473,
    "rumbo": 0,
@@ -58,11 +58,11 @@
    "vuelo": false
   },
   {
-   "id": "5c79bb84",
+   "id": "60d39c1d",
    "t": 2.5,
    "centro": [
-    0.5,
-    50.2
+    -0.21159,
+    48.99558
    ],
    "zoom": 4.475,
    "rumbo": 20,
@@ -74,11 +74,11 @@
    "ritmo": true
   },
   {
-   "id": "7be46184",
+   "id": "1e79c79c",
    "t": 4.99,
    "centro": [
-    0.5,
-    50.2
+    -0.21159,
+    48.99558
    ],
    "zoom": 4.848,
    "rumbo": 20,
@@ -87,7 +87,7 @@
    "vuelo": false
   },
   {
-   "id": "586ce5cb",
+   "id": "3a6d3035",
    "t": 5,
    "centro": [
     0.02056,
@@ -102,7 +102,7 @@
    "plano": "plano_medio"
   },
   {
-   "id": "61c200a3",
+   "id": "c07498fe",
    "t": 8.99,
    "centro": [
     0.35861,
@@ -115,7 +115,7 @@
    "vuelo": false
   },
   {
-   "id": "2a25ea89",
+   "id": "f43abe3d",
    "t": 9,
    "centro": [
     0.486,
@@ -130,7 +130,7 @@
    "plano": "plano_general"
   },
   {
-   "id": "40348c4e",
+   "id": "daea9e35",
    "t": 11.49,
    "centro": [
     0.486,
@@ -143,7 +143,7 @@
    "vuelo": false
   },
   {
-   "id": "5d72b9f4",
+   "id": "32c32b35",
    "t": 11.5,
    "centro": [
     0.486,
@@ -159,7 +159,7 @@
    "ritmo": true
   },
   {
-   "id": "7fd7f302",
+   "id": "6cac6bd1",
    "t": 13.99,
    "centro": [
     0.486,
@@ -172,7 +172,7 @@
    "vuelo": false
   },
   {
-   "id": "41e0f796",
+   "id": "48fc6ae1",
    "t": 14,
    "centro": [
     0.49007,
@@ -187,7 +187,7 @@
    "plano": "plano_general"
   },
   {
-   "id": "6522109e",
+   "id": "a5c28392",
    "t": 16.49,
    "centro": [
     0.49007,
@@ -200,7 +200,7 @@
    "vuelo": false
   },
   {
-   "id": "6269b4b5",
+   "id": "6331b479",
    "t": 16.5,
    "centro": [
     0.49007,
@@ -216,7 +216,7 @@
    "ritmo": true
   },
   {
-   "id": "0bdca0d0",
+   "id": "d34751c7",
    "t": 18.99,
    "centro": [
     0.49007,
@@ -229,7 +229,7 @@
    "vuelo": false
   },
   {
-   "id": "08c79396",
+   "id": "7addf15a",
    "t": 19,
    "centro": [
     0.47573,
@@ -244,7 +244,7 @@
    "plano": "plano_medio"
   },
   {
-   "id": "8531f9b9",
+   "id": "2fb5f63f",
    "t": 21.49,
    "centro": [
     0.49627,
@@ -257,7 +257,7 @@
    "vuelo": false
   },
   {
-   "id": "10be74a7",
+   "id": "72401d2c",
    "t": 21.5,
    "centro": [
     0.49635,
@@ -273,7 +273,7 @@
    "ritmo": true
   },
   {
-   "id": "b2a25c88",
+   "id": "8981b9df",
    "t": 23.99,
    "centro": [
     0.51689,
@@ -286,7 +286,7 @@
    "vuelo": false
   },
   {
-   "id": "0921f8a5",
+   "id": "6031a7a9",
    "t": 24,
    "centro": [
     0.48526,
@@ -301,7 +301,7 @@
    "plano": "zoom_out"
   },
   {
-   "id": "d41ae1a2",
+   "id": "0a04ba24",
    "t": 28,
    "centro": [
     0.48526,
@@ -316,7 +316,7 @@
  ],
  "elementos": [
   {
-   "id": "ac6e0cc5",
+   "id": "b6870e8b",
    "tipo": "epoca",
    "nombre": "Época 1066",
    "anio": 1066,
@@ -327,7 +327,7 @@
    "oculto": false
   },
   {
-   "id": "29713b31",
+   "id": "ff457d4b",
    "tipo": "pais",
    "nombre": "Inglaterra",
    "iso": "Inglaterra",
@@ -344,7 +344,7 @@
    "fijo": true
   },
   {
-   "id": "8433314f",
+   "id": "372ec4c3",
    "tipo": "pais",
    "nombre": "Reino de Francia",
    "iso": "Reino de Francia",
@@ -360,7 +360,7 @@
    "bando": "Normandos"
   },
   {
-   "id": "2cdbdca8",
+   "id": "8d3317a0",
    "tipo": "fecha",
    "nombre": "Fecha",
    "texto": "",
@@ -370,7 +370,7 @@
    "oculto": false
   },
   {
-   "id": "440a1c1a",
+   "id": "c19a6986",
    "tipo": "leyenda",
    "nombre": "Leyenda",
    "desde": 0,
@@ -379,7 +379,7 @@
    "oculto": false
   },
   {
-   "id": "f6d65dca",
+   "id": "1aaead56",
    "tipo": "epoca",
    "nombre": "Época 1066",
    "anio": 1066,
@@ -390,7 +390,7 @@
    "oculto": false
   },
   {
-   "id": "1d1e6fdb",
+   "id": "7bcd4652",
    "tipo": "epoca",
    "nombre": "Época 1066",
    "anio": 1066,
@@ -401,7 +401,7 @@
    "oculto": false
   },
   {
-   "id": "a55dd74f",
+   "id": "7e3d9a10",
    "tipo": "pais",
    "nombre": "Inglaterra",
    "iso": "Inglaterra",
@@ -418,7 +418,7 @@
    "fijo": true
   },
   {
-   "id": "7fe6d17d",
+   "id": "e87111b2",
    "tipo": "pais",
    "nombre": "Reino de Francia",
    "iso": "Reino de Francia",
@@ -434,7 +434,7 @@
    "bando": "Normandos"
   },
   {
-   "id": "c66ffff1",
+   "id": "8ddcc689",
    "desde": 0,
    "hasta": 4.9,
    "oculto": false,
@@ -448,7 +448,7 @@
    "lectura": "titulo"
   },
   {
-   "id": "0b4eedb0",
+   "id": "550e3053",
    "desde": 5.05,
    "hasta": 9,
    "oculto": false,
@@ -466,7 +466,7 @@
    "fundido": 0.3
   },
   {
-   "id": "5bf0cf83",
+   "id": "20112c80",
    "desde": 5.05,
    "hasta": 9,
    "oculto": false,
@@ -492,7 +492,7 @@
    "estilo": "linea"
   },
   {
-   "id": "206b4364",
+   "id": "38ce2792",
    "desde": 5.3,
    "hasta": 9,
    "oculto": false,
@@ -511,7 +511,7 @@
    "fundido": 0.4
   },
   {
-   "id": "efbc92a5",
+   "id": "d4ba4a80",
    "desde": 9.1,
    "hasta": 24,
    "oculto": false,
@@ -520,7 +520,7 @@
    "nombre": "Muro de escudos anglosajón (Hastings, 1066)",
    "en": [
     0.472,
-    50.92
+    50.922
    ],
    "texto": "",
    "color": "#B3362B",
@@ -534,7 +534,7 @@
    "rumbo": 180
   },
   {
-   "id": "49bd089c",
+   "id": "0dcb30e2",
    "desde": 9.1,
    "hasta": 24,
    "oculto": false,
@@ -543,7 +543,7 @@
    "nombre": "Muro de escudos anglosajón (Hastings, 1066)",
    "en": [
     0.486,
-    50.92
+    50.922
    ],
    "texto": "",
    "color": "#B3362B",
@@ -557,7 +557,7 @@
    "rumbo": 180
   },
   {
-   "id": "3232ca17",
+   "id": "51b4c5a9",
    "desde": 9.1,
    "hasta": 24,
    "oculto": false,
@@ -566,7 +566,7 @@
    "nombre": "Muro de escudos anglosajón (Hastings, 1066)",
    "en": [
     0.5,
-    50.92
+    50.922
    ],
    "texto": "",
    "color": "#B3362B",
@@ -580,7 +580,7 @@
    "rumbo": 180
   },
   {
-   "id": "ef3cc0c2",
+   "id": "9e801777",
    "desde": 9.3,
    "hasta": 24,
    "oculto": false,
@@ -589,7 +589,7 @@
    "nombre": "Arqueros (Antigüedad)",
    "en": [
     0.474,
-    50.91
+    50.908
    ],
    "texto": "",
    "color": "#2E5E9E",
@@ -603,7 +603,7 @@
    "rumbo": 0
   },
   {
-   "id": "33c2fc40",
+   "id": "f1baa564",
    "desde": 9.3,
    "hasta": 24,
    "oculto": false,
@@ -612,7 +612,7 @@
    "nombre": "Arqueros (Antigüedad)",
    "en": [
     0.498,
-    50.91
+    50.908
    ],
    "texto": "",
    "color": "#2E5E9E",
@@ -626,7 +626,7 @@
    "rumbo": 0
   },
   {
-   "id": "4f0626a2",
+   "id": "df39121b",
    "desde": 9.3,
    "hasta": 24,
    "oculto": false,
@@ -635,7 +635,7 @@
    "nombre": "Caballeros (carga de lanzas, s. XIII)",
    "en": [
     0.46,
-    50.9049
+    50.90086
    ],
    "texto": "",
    "color": "#2E5E9E",
@@ -649,7 +649,7 @@
    "rumbo": 0
   },
   {
-   "id": "40cc7a60",
+   "id": "799d2a04",
    "desde": 9.3,
    "hasta": 24,
    "oculto": false,
@@ -658,7 +658,7 @@
    "nombre": "Caballeros (carga de lanzas, s. XIII)",
    "en": [
     0.486,
-    50.9049
+    50.90086
    ],
    "texto": "",
    "color": "#2E5E9E",
@@ -672,7 +672,7 @@
    "rumbo": 0
   },
   {
-   "id": "a410280e",
+   "id": "343338da",
    "desde": 9.3,
    "hasta": 24,
    "oculto": false,
@@ -681,7 +681,7 @@
    "nombre": "Caballeros (carga de lanzas, s. XIII)",
    "en": [
     0.512,
-    50.9049
+    50.90086
    ],
    "texto": "",
    "color": "#2E5E9E",
@@ -695,7 +695,7 @@
    "rumbo": 0
   },
   {
-   "id": "e53ff22f",
+   "id": "09d91cfe",
    "desde": 9.3,
    "hasta": 24,
    "oculto": false,
@@ -704,7 +704,7 @@
    "nombre": "Pendón medieval (cruz)",
    "en": [
     0.499,
-    50.9041
+    50.89974
    ],
    "texto": "",
    "color": "#2E5E9E",
@@ -718,7 +718,7 @@
    "rumbo": 0
   },
   {
-   "id": "0616944b",
+   "id": "986fae67",
    "desde": 9.4,
    "hasta": 13.8,
    "oculto": false,
@@ -736,7 +736,7 @@
    "fundido": 0.4
   },
   {
-   "id": "8785c597",
+   "id": "abd09283",
    "desde": 14.1,
    "hasta": 24,
    "oculto": false,
@@ -746,15 +746,15 @@
    "puntos": [
     [
      0.46,
-     50.9066
+     50.90324
     ],
     [
      0.466,
-     50.9167
+     50.91738
     ],
     [
      0.452,
-     50.9083
+     50.90562
     ]
    ],
    "color": "#2E5E9E",
@@ -768,7 +768,7 @@
    "anchoKm": 0.12
   },
   {
-   "id": "550cfcb0",
+   "id": "78956c1f",
    "desde": 14.3,
    "hasta": 24,
    "oculto": false,
@@ -778,15 +778,15 @@
    "puntos": [
     [
      0.512,
-     50.9066
+     50.90324
     ],
     [
      0.506,
-     50.9167
+     50.91738
     ],
     [
      0.52,
-     50.9083
+     50.90562
     ]
    ],
    "color": "#2E5E9E",
@@ -800,7 +800,7 @@
    "anchoKm": 0.12
   },
   {
-   "id": "5b76f425",
+   "id": "2a511777",
    "desde": 14.4,
    "hasta": 18.8,
    "oculto": false,
@@ -819,7 +819,7 @@
    "fundido": 0.4
   },
   {
-   "id": "2f0127aa",
+   "id": "cd07f22f",
    "desde": 19.05,
    "hasta": 23.65,
    "oculto": false,
@@ -837,7 +837,7 @@
    "fundido": 0.4
   },
   {
-   "id": "3ade5adf",
+   "id": "55e7e231",
    "desde": 19.6,
    "hasta": 23.6,
    "oculto": false,
@@ -856,7 +856,7 @@
    "fundido": 0.4
   },
   {
-   "id": "aef52186",
+   "id": "bab14bdc",
    "desde": 24.05,
    "hasta": 28,
    "oculto": false,
@@ -874,7 +874,7 @@
    "fundido": 0.5
   },
   {
-   "id": "e7ef0502",
+   "id": "f406b861",
    "desde": 24.2,
    "hasta": 28,
    "oculto": false,

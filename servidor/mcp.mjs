@@ -15,7 +15,7 @@ import {McpServer} from '@modelcontextprotocol/sdk/server/mcp.js';
 import {StdioServerTransport} from '@modelcontextprotocol/sdk/server/stdio.js';
 import {z} from 'zod';
 import {desfaseOptico, esFormatoReel, fueraDeZona, puntosDe, reencuadrar} from './reencuadre.mjs';
-import {adaptarCamaraReel, avisosReel, PLANOS_CINE, REEL, TIPOS_CINE} from './planos-cine.mjs';
+import {acercarRegiones, adaptarCamaraReel, avisosReel, PLANOS_CINE, REEL, TIPOS_CINE} from './planos-cine.mjs';
 import {plantillaReel} from './plantilla-reel.mjs';
 import {buscarPersonajes, datosTarjeta, urlRetrato} from './personajes.mjs';
 import {imagenComoDataUrl as fotoCommonsDataUrl} from './retratos.mjs';
@@ -959,7 +959,7 @@ servidor.registerTool('nuevo_proyecto', {
   inputSchema: {
     nombre: z.string(), formato: z.enum(['16:9', '4K', '9:16', '9:16-4K', '4:5', '1:1', '4:3']).default('16:9'),
     duracion: z.number().min(1).max(600).default(15), fps: z.number().int().min(12).max(60).default(30),
-    estilo: z.enum(['atlas', 'documental', 'geopolitico', 'realista', 'noche', 'luces', 'minimal', 'satelite', 'calles', 'hipsometrico', 'tierra', 'noche-dramatica', 'coberturas', 'grabado']).default('atlas'),
+    estilo: z.enum(['atlas', 'documental', 'geopolitico', 'realista', 'noche', 'luces', 'minimal', 'satelite', 'calles', 'hipsometrico', 'tierra', 'noche-dramatica', 'coberturas', 'grabado', 'videojuego']).default('atlas'),
     fuente: z.string().optional(),
   },
 }, async ({nombre, formato, duracion, fps, estilo, fuente}) => {
@@ -987,9 +987,10 @@ servidor.registerTool('configurar_estilo', {
     'tierra (foto Blue Marble de la NASA sin nubes, relieve suave y mar en degradado), noche-dramatica (relieve gris azulado, ' +
     'mar casi negro y luces nocturnas de la NASA), coberturas (bosque, cultivo, desierto, hielo… de ESA WorldCover con ' +
     'relieve y leyenda viva de lo que se ve), grabado (papel antiguo: relieve a normales en sepia, costa de buril y ' +
-    'líneas de agua).',
+    'líneas de agua). videojuego: mapa de estrategia en tiempo real (relieve 3D exagerado, rampa de colores de juego, ' +
+    'cielo de día, cámara a 52° y piezas 3D con sol cálido, contraluz fuerte y tonos ACES).',
   inputSchema: {
-    estilo: z.enum(['atlas', 'documental', 'geopolitico', 'realista', 'noche', 'luces', 'minimal', 'satelite', 'calles', 'hipsometrico', 'tierra', 'noche-dramatica', 'coberturas', 'grabado']).optional(),
+    estilo: z.enum(['atlas', 'documental', 'geopolitico', 'realista', 'noche', 'luces', 'minimal', 'satelite', 'calles', 'hipsometrico', 'tierra', 'noche-dramatica', 'coberturas', 'grabado', 'videojuego']).optional(),
     opciones: z.record(z.any()).optional().describe('Opciones del estilo. ocultarRotulos: string[] (ISO-3, entidad de época o ciudad). nombresEpoca: "todos" rotula cada entidad de la época (por defecto "limpio": protagonistas y vecinos). ' +
       'paletaAtlas (solo atlas): "crema" (la de CaspianReport), "pizarra", "oliva", "terracota" o "marfil": otra tierra y otro mar ' +
       'con la misma estructura. Úsala para que cada pieza tenga color propio.'),
@@ -1020,7 +1021,7 @@ servidor.registerTool('configurar_estilo', {
 // Catálogo de 100 ciudades con encuadre, hitos (con clave de modelo 3D), ríos, puentes y población. La herramienta
 // enciende el plano de ciudad (calles, agua, parques, edificios y puentes de OpenStreetMap vía OpenFreeMap) y monta
 // el plano de establecimiento; los hitos vuelven en la respuesta para ponerlos con pins o fichas.
-const ESTILOS = ['atlas', 'documental', 'geopolitico', 'realista', 'noche', 'luces', 'minimal', 'satelite', 'calles', 'hipsometrico', 'tierra', 'noche-dramatica', 'coberturas', 'grabado'];
+const ESTILOS = ['atlas', 'documental', 'geopolitico', 'realista', 'noche', 'luces', 'minimal', 'satelite', 'calles', 'hipsometrico', 'tierra', 'noche-dramatica', 'coberturas', 'grabado', 'videojuego'];
 const CREDITO_OSM = '© OpenStreetMap contributors';
 const usaOsm = (p) => Boolean((p.opciones?.ciudad && p.estilo !== 'satelite') || p.opciones?.ciudad3d || p.estilo === 'calles');
 const creditoOsm = (p) => {
@@ -1429,6 +1430,17 @@ const anadir = async (p, elementos) => {
   // De uno en uno: los retratos se piden en serie y los créditos quedan en el orden en que se pidieron.
   for (const e of elementos) nuevos.push(...[await completar(e, ctx)].flat());
   p.elementos.push(...nuevos);
+  // Reel: los países se suelen añadir después de la cámara (planos_de_camara ya encuadró sin ellos). Con zonas nuevas se
+  // vuelve a aplicar la regla 12 (zona centrada por su centroide de área), como cambiar_formato: antes la hoja 9:16 de
+  // energía y ranking fallaba en revisar_proyecto y el chat tenía que mover la cámara a mano (pulido 9:16).
+  if (esFormatoReel(p.ancho, p.alto) && p.camara?.length && nuevos.some((e) => e.tipo === 'pais')) {
+    const camara = structuredClone(p.camara);
+    const n = acercarRegiones({...p, camara}, puntoPais);
+    if (n) {
+      p.camara = camara;
+      ctx.notas.push(`Regla 12: ${n} plano${n === 1 ? '' : 's'} reencuadrado${n === 1 ? '' : 's'} para centrar la zona resaltada.`);
+    }
+  }
   anadirCreditos(p, ctx.creditos);
   await cargar(p);
   return {nuevos, avisos: [...new Set([...ctx.avisos, ...avisosMar(nuevos)])], creditos: ctx.creditos, notas: ctx.notas};
@@ -2132,8 +2144,16 @@ const corregirVidas = (p) => {
   p.elementos = v.elementos;
   const l = ajustarLectura(p, {aceptar: sinFallosNuevos(revisarProyecto, p)});
   p.elementos = l.elementos;
+  // Reel: al recortar vidas cambia lo resaltado en cada plano; se vuelve a encuadrar la zona (regla 12, por su centroide
+  // de área), como los reels de 90 s (pulido 9:16: la plantilla reel-90 fallaba en la galería tras recortar_vidas).
+  let encuadres = 0;
+  if (esFormatoReel(p.ancho, p.alto) && p.camara?.length) {
+    const camara = structuredClone(p.camara);
+    encuadres = acercarRegiones({...p, camara}, puntoPais);
+    if (encuadres) p.camara = camara;
+  }
   const tramo = ([a, b]) => `${a}–${b ?? 'fin'} s`;
-  return [...v.cambios.map((c) => `«${c.nombre}»: ${tramo(c.antes)} → ${c.despues.map(tramo).join(' y ')} (los planos que lo nombran)`),
+  return [...(encuadres ? [`Regla 12: ${encuadres} plano(s) reencuadrado(s) para centrar la zona resaltada`] : []), ...v.cambios.map((c) => `«${c.nombre}»: ${tramo(c.antes)} → ${c.despues.map(tramo).join(' y ')} (los planos que lo nombran)`),
     ...l.cambios.map((c) => `«${c.texto}»: ${tramo(c.antes)} → ${tramo(c.despues)} (para que dé tiempo a leerlo)`)];
 };
 

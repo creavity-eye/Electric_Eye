@@ -76,13 +76,15 @@ try {
   });
   const pagina = await contexto.newPage();
   await pagina.goto(`http://127.0.0.1:${WEB}/index.html?puente=${PUENTE}`, {waitUntil: 'load', timeout: 300000});
-  await pagina.click('[data-vista="editor"]');
+  // Con la máquina cargada (varias pruebas a la vez, sin tarjeta gráfica) el editor tarda más de los 30 s por defecto de
+  // Playwright en pintar su pestaña: antes la prueba moría aquí (pulido 9:16, hojas de energía, frente y ranking).
+  await pagina.click('[data-vista="editor"]', {timeout: 600000});
   for (let i = 0; ; i++) {
     try {
       await cliente.callTool({name: 'ver_estado', arguments: {}});
       break;
     } catch (e) {
-      if (i > 60) throw e;
+      if (i > 300) throw e;
       await pagina.waitForTimeout(2000);
     }
   }
@@ -120,7 +122,7 @@ try {
   /** Si la pestaña del editor se cuelga o se cae (sin tarjeta gráfica, un render largo puede tumbarla), se recarga. */
   const reabrir = async () => {
     await pagina.reload({waitUntil: 'load', timeout: 300000}).catch(() => undefined);
-    await pagina.click('[data-vista="editor"]').catch(() => undefined);
+    await pagina.click('[data-vista="editor"]', {timeout: 600000}).catch(() => undefined);
     for (let i = 0; i < 90; i++) {
       try {
         await cliente.callTool({name: 'ver_estado', arguments: {}});
