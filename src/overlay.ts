@@ -362,6 +362,10 @@ export type ApoyoOverlay = {
   focoEn?: (x0: number, y0: number, x1: number, y1: number) => number;
   /** Esquina elegida para la leyenda: se decide una vez por render y no salta de un fotograma a otro. */
   memoria?: Map<string, string>;
+  /** Editor: leer el lienzo (color de los créditos) no se hace en el mismo pintado, porque espera a todo el dibujo pendiente
+   *  (2–3 s tras cargar la Demo con la CPU cargada). Se pide aquí una lectura para más tarde y se pinta con lo que devuelva
+   *  (el último color leído, '1' tinta oscura / '0' blanca); el editor repinta en reposo sin esta opción y lee de verdad. */
+  pedirLectura?: () => string;
   /** Lo que se ve de la historia en el encuadre, por elemento (exportar.ts, presenciaEnMapa): leyenda viva del reel. */
   presenciaEn?: (p?: Proyecto, t?: number) => {porId: Map<string, number>; porColor: Map<string, number>};
   /** Estilo «coberturas»: fracción de la tierra visible de cada clase (src/coberturas.ts), para la leyenda viva. */
@@ -914,6 +918,7 @@ const pintarCreditosAtlas = (ctx: CanvasRenderingContext2D, w: number, h: number
     // Sobre un fondo claro (tierra crema de Sudamérica o del Nilo, luminancia media > 0,7) la cursiva blanca no se lee:
     // pasa a tinta oscura. Se mide una vez por render (memoria), para que no cambie de un fotograma a otro.
     let oscuro = opts.memoria?.get('credito');
+    if (oscuro == null && opts.pedirLectura) oscuro = opts.pedirLectura();
     if (oscuro == null) {
       const ancho = Math.min(w, Math.max(...lineas.map((l) => ctx.measureText(l).width)));
       const alto = (lineas.length - 1) * interlinea + 34 * u;
@@ -1556,7 +1561,9 @@ const geometriaCifra = (ctx: CanvasRenderingContext2D, w: number, h: number, u: 
   const medir = (x: string) => ctx.measureText(x).width + 3 * u * x.length;
   const maxEtq = Math.max(anchoNum, w * (vertical ? 0.6 : 0.36));
   const lineasEtq: string[] = [];
-  for (const palabra of (e.etiqueta ?? '').toUpperCase().split(/\s+/).filter(Boolean)) {
+  // Una cifra no se parte entre líneas («50 / 000–250 000» en Gaugamela): los grupos de miles y el «≈» van pegados.
+  const pegada = (e.etiqueta ?? '').replace(/(\d) (?=\d{3}(?!\d))/g, '$1\u00a0').replace(/([≈~<>≥≤+]) (?=\d)/g, '$1\u00a0');
+  for (const palabra of pegada.toUpperCase().split(/[ \t\n]+/).filter(Boolean)) {
     const ultima = lineasEtq[lineasEtq.length - 1];
     if (ultima && medir(`${ultima} ${palabra}`) <= maxEtq) lineasEtq[lineasEtq.length - 1] = `${ultima} ${palabra}`;
     else lineasEtq.push(palabra);

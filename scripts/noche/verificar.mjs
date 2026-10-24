@@ -44,6 +44,8 @@ const pasos = [
   ['Leyenda viva: entrada fuera de cuadro no se pinta', 'node', ['scripts/comprobar-leyenda-viva.mjs', String(PUERTO_BASE + 2)]],
   // Cámara del reel (docs/REELS-ESPECIFICACION.md §7): planos con nombre, un movimiento por plano, velocidades máximas,
   // sujeto en y = 760 y los 18 reels de la galería sin avisos de cámara (regla 12 con la forma de cada zona) (servidor/planos-cine.mjs).
+  // Regla 19: datos con fuente automática (conectores, caché, revisor de cifras en 3 plantillas), con red simulada.
+  ['Datos con fuente automática', 'node', ['scripts/prueba-datos.mjs']],
   ['Cámara de cine y reglas del reel', 'node', ['scripts/prueba-planos-cine.mjs']],
   ['Formatos 4K/60 y zonas seguras', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-formatos.mjs']],
   // Regla del usuario (17-10): solo fuentes de uso libre. Falla si el catálogo o las atribuciones citan licencias NC, ND, «no comercial»
@@ -72,7 +74,9 @@ const pasos = [
     for (const dir of [${JSON.stringify(resolve(raiz, 'public/escenarios'))} + '/', ${JSON.stringify(resolve(raiz, 'scripts/reel-maestro/proyectos'))} + '/',
       ${JSON.stringify(resolve(raiz, 'scripts/plantillas/proyectos'))} + '/']) {
       // De las plantillas, solo las que están en el desplegable (las pendientes de nota no cuentan hasta entrar).
-      const enDesplegable = new Set(JSON.parse(readFileSync(${JSON.stringify(resolve(raiz, 'public/plantillas-chat.json'))}, 'utf8')).map((t) => t.id));
+      // Con sus variantes (<id>-<variante>: Gaugamela, Hastings y Waterloo de «Batalla histórica»).
+      const enDesplegable = new Set(JSON.parse(readFileSync(${JSON.stringify(resolve(raiz, 'public/plantillas-chat.json'))}, 'utf8'))
+        .flatMap((t) => [t.id, ...(t.variantes ?? []).map((v) => t.id + '-' + v.id)]));
       const vale = (f) => !dir.endsWith('plantillas/proyectos/') || enDesplegable.has(f.replace(/\\.(16x9|9x16)\\.json$/, ''));
       for (const f of readdirSync(dir).filter((f) => /\\.(16x9|9x16)\\.json$/.test(f) && vale(f))) {
         const r = revisarProyecto(JSON.parse(readFileSync(dir + f, 'utf8'))).filter((x) => /./.test(x));

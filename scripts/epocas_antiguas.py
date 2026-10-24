@@ -14,6 +14,41 @@ ANIOS_ANTIGUOS = [-3000, -2000, -1500, -1000, -700, -500, -400, -323, -300, -200
                   1815, 1880, 1900]
 
 
+# Errores de la fuente que se corrigen al preparar (comprobados con fuentes de la época; se avisan aquí, no en silencio).
+# 1815: historical-basemaps deja a Bélgica dentro del Imperio austríaco (son los Países Bajos austríacos de antes de 1795) y
+# el Reino Unido de los Países Bajos sin nombre. El Congreso de Viena (Acta final, 9-6-1815, arts. 65–66) los unió en el
+# Reino Unido de los Países Bajos: la parte del Imperio austríaco al oeste de 6,5° E pasa a ese reino (Waterloo cae en él).
+CORRECCIONES = {
+    1815: [
+        {'renombrar': {'sujeto': 'United Kingdom of Netherlands', 'nombre': 'United Kingdom of the Netherlands'}},
+        {'mover': {'de': 'Austrian Empire', 'a': 'United Kingdom of the Netherlands', 'caja': (2.0, 49.3, 6.5, 51.6)}},
+    ],
+}
+
+
+def corregir(anio, feats):
+    """feats: lista de (en, geometría, sujeto, parte). Aplica CORRECCIONES[anio]."""
+    from shapely.geometry import box
+    for c in CORRECCIONES.get(anio, []):
+        if 'renombrar' in c:
+            r = c['renombrar']
+            feats = [((r['nombre'] if (s == r['sujeto'] and not (en or '').strip()) else en), g, s, p) for en, g, s, p in feats]
+        if 'mover' in c:
+            m = c['mover']
+            caja = box(*m['caja'])
+            nuevos = []
+            for en, g, s, p in feats:
+                if en == m['de']:
+                    g = g.buffer(0)
+                    trozo = g.intersection(caja)
+                    if not trozo.is_empty:
+                        nuevos.append((m['a'], trozo, m['a'], None))
+                        g = g.difference(caja)
+                nuevos.append((en, g, s, p))
+            feats = nuevos
+    return feats
+
+
 def archivo_origen(anio):
     return f'world_bc{-anio}.geojson' if anio < 0 else f'world_{anio}.geojson'
 
@@ -56,7 +91,7 @@ NOMBRES_ANTIGUOS = {
     'Idrisid Caliphate': 'Idrisíes', 'Aghlabid Emirate': 'Aglabíes', 'Emirate of Sicily': 'Emirato de Sicilia',
     'Asturias': 'Reino de Asturias', 'León': 'Reino de León', 'Castile': 'Castilla', 'Castilla': 'Castilla', 'Castille': 'Castilla',
     'Aragón': 'Aragón', 'Navarre': 'Navarra', 'Granada': 'Reino nazarí de Granada', 'Portugal': 'Portugal', 'Basques': 'Vascos',
-    'Kingdom of France': 'Reino de Francia', 'England': 'Inglaterra', 'Scotland': 'Escocia', 'Welsh': 'Galeses',
+    'United Kingdom of the Netherlands': 'Reino Unido de los Países Bajos', 'Kingdom of France': 'Reino de Francia', 'England': 'Inglaterra', 'Scotland': 'Escocia', 'Welsh': 'Galeses',
     'Kingdom of Ireland': 'Reino de Irlanda', 'Irlanda': 'Irlanda', 'England and Ireland': 'Inglaterra e Irlanda',
     'Angevin Empire': 'Imperio angevino', 'Britany': 'Bretaña', 'Burgandy': 'Borgoña', 'Comté de Toulouse': 'Condado de Tolosa',
     'Papal States': 'Estados Pontificios', 'Venice': 'República de Venecia', 'Venetia': 'Venecia', 'Florence': 'Florencia',

@@ -10,6 +10,82 @@ const RAIZ_REPO = join(dirname(fileURLToPath(import.meta.url)), '../..');
 
 const plan = (llamar, texto) => llamar('escribir_plan', {plan: texto});
 
+/**
+ * 9:16 de una batalla: el reencuadre deja el campo tan lejos que las piezas se funden en un bloque bajo las cifras. Sobre la
+ * cámara ya reencuadrada por cambiar_formato (mismos planos, cortes y curvas): más cenital de 9 a 24 s (38° en vez de 55°)
+ * para que las filas no se tapen unas a otras, y en el desenlace el ejército un poco más abajo para que la cifra no lo tape.
+ */
+async function verticalBatalla({llamar, pagina}, sube = 1, maniobra = 0) {
+  const camara = await pagina.evaluate(() => window.mm.p.camara);
+  const campo = (k) => k.t >= 9 && k.t < 24;
+  // maniobra: grados que la cámara de 14–19 s baja al sur (las piezas suben) cuando el reencuadre deja un ala bajo la franja.
+  const escala = (lat) => Math.cos((lat * Math.PI) / 180) / Math.cos((41.296 * Math.PI) / 180);
+  await llamar('poner_camara', {tomas: camara.map((k) => ({t: k.t, rumbo: k.rumbo ?? 0,
+    // 0,012° a 41° N (Cannas); más al norte un grado de latitud ocupa más en pantalla: se escala con cos(lat).
+    centro: k.t >= 19 && k.t < 24 ? [k.centro[0], +(k.centro[1] + sube * 0.012 * Math.cos((k.centro[1] * Math.PI) / 180) /
+      Math.cos((41.296 * Math.PI) / 180)).toFixed(5)]
+      : k.t >= 14 && k.t < 19 && maniobra ? [k.centro[0], +(k.centro[1] - maniobra * escala(k.centro[1])).toFixed(5)] : k.centro,
+    zoom: k.zoom, inclinacion: campo(k) ? 38 : k.inclinacion, curva: k.curva ?? 'suave',
+    vuelo: Boolean(k.vuelo), corte: Boolean(k.corte), ...(k.foco != null ? {foco: k.foco} : {}),
+    ...(k.apertura != null ? {apertura: k.apertura} : {}), ...(k.plano ? {plano: k.plano} : {}),
+    ...(k.ritmo ? {ritmo: true} : {})}))});
+}
+
+/**
+ * Otra batalla con la plantilla «Batalla histórica» (la de Cannas): los mismos seis planos de 28 s, con sus datos.
+ * b: {id, nombre, subtitulo, anio, fronteras?, campo [lon, lat], capital {nombre, en}, gancho {centro, zoom},
+ *     contexto {centro, zoom, rotulo [lon, lat]}, cierre {centro, zoom}, bandos [{nombre, color, bando}], A y B (bando del norte
+ *     y del sur del esquema: {color, bando}), piezas(d, A, B, pieza), maniobra(d, A, B), efectivos, bajas, notaBajas, final,
+ *     fuente, plan}. Los planos del campo y la cámara del 9:16 son los de Cannas (nota 10).
+ */
+function batallaHistorica(b) {
+  return {
+    id: `batalla-historica-${b.id}`, protagonistas: b.bandos.map((x) => x.bando), pedido: `Batalla histórica: ${b.nombre}, ${b.anioTexto}`,
+    hoja: [2, 6.5, 11.5, 16.5, 21.5, 26.5],
+    // sube: cuánto se baja el ejército en el desenlace (1 = como Cannas); Hastings, con el campo más corto, menos.
+    vertical: (ctx) => verticalBatalla(ctx, b.sube ?? 1, b.maniobra9x16 ?? 0),
+    async montar({llamar}) {
+      await plan(llamar, b.plan);
+      await llamar('nuevo_proyecto', {nombre: b.nombre, duracion: 28, fuente: b.fuente});
+      const C = b.campo;
+      const {j: km} = await llamar('medir', {puntos: [b.capital.en, C]});
+      // El esquema se dibuja como el de Cannas (41,3° N) a la misma escala de pantalla: en Mercator un grado de latitud ocupa
+      // más cuanto más al norte, así que los desplazamientos norte–sur se encogen con cos(lat) (Hastings y Waterloo, 51° N:
+      // sin esto el pendón y los caballeros normandos se salían por abajo).
+      const k = Math.cos((C[1] * Math.PI) / 180) / Math.cos((41.296 * Math.PI) / 180);
+      const d = (dx, dy) => [+(C[0] + dx).toFixed(4), +(C[1] + dy * k).toFixed(4)];
+      await llamar('planos_de_camara', {planos: [
+        {tipo: 'zoom_in', desde: 0, duracion: 5, centro: b.gancho.centro, zoom: b.gancho.zoom},
+        {tipo: 'plano_medio', desde: 5, duracion: 4, centro: b.contexto.centro, zoom: b.contexto.zoom},
+        {tipo: 'detalle', desde: 9, duracion: 5, centro: d(0, 0.004), zoom: 12.6},
+        {tipo: 'detalle', desde: 14, duracion: 5, centro: d(0, 0.006), zoom: 12.4},
+        {tipo: 'plano_medio', desde: 19, duracion: 5, centro: d(0, 0.004), zoom: 11.6},
+        {tipo: 'zoom_out', desde: 24, duracion: 4, centro: b.cierre.centro, zoom: b.cierre.zoom},
+      ]});
+      const fr = b.fronteras != null ? {fronteras: b.fronteras} : {};
+      await llamar('epoca', {anio: b.anio, ...fr, desde: 0, hasta: 9.2, paises: b.bandos});
+      await llamar('epoca', {anio: b.anio, ...fr, desde: 9, hasta: 24.2, fundido: 0.4, paises: [], fecha: false});
+      await llamar('epoca', {anio: b.anio, ...fr, desde: 24, hasta: null, fundido: 0.4, paises: b.bandos, fecha: false});
+      const {A, B} = b;
+      const pieza = (modelo, en, x, rumbo, desde, tamano = 1.4, hasta = 24) => ({tipo: 'modelo', modelo, en, ...x, rumbo, tamano, desde, hasta});
+      const ruta = (x, nombre, puntos, desde) => ({tipo: 'ruta', estilo: 'antigua', anchoKm: 0.12, ...x, nombre, trazo: 3, puntos, desde, hasta: 24});
+      await llamar('anadir_elementos', {elementos: [
+        {tipo: 'titulo', texto: b.nombre, subtitulo: b.subtitulo, desde: 0, hasta: 4.9, lectura: 'titulo', cruza: true},
+        {tipo: 'pin', en: C, texto: b.nombre.toUpperCase(), ...b.pin, desde: 5.05, hasta: 9},
+        {tipo: 'ruta', puntos: [b.capital.en, C], color: '#F7F1E3', trazo: 5, nombre: `De ${b.capital.nombre} a ${b.nombre}`, desde: 5.05, hasta: 9},
+        {tipo: 'texto', en: b.contexto.rotulo, texto: km.texto, desde: 5.3, hasta: 9},
+        ...b.piezas(d, A, B, pieza),
+        {tipo: 'cifra', ...b.efectivos, desde: 9.4, hasta: 13.8, cruza: true},
+        ...b.maniobra(d, A, B, ruta),
+        {tipo: 'cifra', ...b.bajas, desde: 19.2, hasta: 23.6, cruza: true},
+        {tipo: 'texto', texto: b.notaBajas, en: d(0, -0.02), desde: 19.6, hasta: 23.6},
+        {tipo: 'zona', en: C, estilo: 'objetivo', radioKm: 10, ...b.pin, nombre: `Campo de ${b.nombre}`, desde: 24.05, hasta: 28},
+        {tipo: 'titulo', ...b.final, desde: 24.2, hasta: 28, lectura: 'cta'},
+      ]});
+    },
+  };
+}
+
 export const CASOS = [
 
   // ── Personajes (servidor/personajes.mjs, anadir_personaje): tarjeta de líder con retrato libre de Commons ──────────
@@ -591,16 +667,7 @@ export const CASOS = [
     // 9:16: el reencuadre deja el campo de batalla tan lejos que las piezas se funden en un bloque bajo las cifras. Sobre la
     // cámara ya reencuadrada por cambiar_formato (mismos planos, cortes y curvas): más cenital de 9 a 24 s (38° en vez de 55°)
     // para que las filas no se tapen unas a otras, y en el desenlace el ejército un poco más abajo para que «≈ 70 000» no lo tape.
-    async vertical({llamar, pagina}) {
-      const camara = await pagina.evaluate(() => window.mm.p.camara);
-      const campo = (k) => k.t >= 9 && k.t < 24;
-      await llamar('poner_camara', {tomas: camara.map((k) => ({t: k.t, rumbo: k.rumbo ?? 0,
-        centro: k.t >= 19 && k.t < 24 ? [k.centro[0], +(k.centro[1] + 0.012).toFixed(5)] : k.centro,
-        zoom: k.zoom, inclinacion: campo(k) ? 38 : k.inclinacion, curva: k.curva ?? 'suave',
-        vuelo: Boolean(k.vuelo), corte: Boolean(k.corte), ...(k.foco != null ? {foco: k.foco} : {}),
-        ...(k.apertura != null ? {apertura: k.apertura} : {}), ...(k.plano ? {plano: k.plano} : {}),
-        ...(k.ritmo ? {ritmo: true} : {})}))});
-    },
+    vertical: verticalBatalla,
     async montar({llamar}) {
       await plan(llamar, 'Cannas (28 s): gancho sobre el Mediterráneo de 216 a. C. con Roma y Cartago y el título; contexto: ' +
         'Aníbal en Italia y el lugar; despliegue de los dos ejércitos con piezas de época; el envolvimiento con flechas antiguas; ' +
@@ -652,4 +719,117 @@ export const CASOS = [
       ]});
     },
   },
+  // ── Batalla histórica, parte 2: Gaugamela, Hastings y Waterloo con la plantilla de Cannas ──────────────────────────
+  // Gaugamela, 1 de octubre de 331 a. C. Arriano, Anábasis III 8 y 12 (trad. Chinnock, 1893; Proyecto Gutenberg 46976,
+  // leído el 24-10-2026): Darío, «40,000 cavalry, 1,000,000 infantry, and 200 scythe-bearing chariots»; Alejandro, «7,000
+  // cavalry and about 40,000 infantry» (≈ 47 000). Los modernos dan a Persia ≈ 50 000–250 000 (Wikipedia, «Battle of
+  // Gaugamela», que cita a Clark y Turner, Brill, 2017). Muertos persas: Curcio 40 000, Diodoro 90 000, Arriano 300 000
+  // («said to have been»); de Alejandro, «about 100» (Arriano III 15). Lugar: Tel Gomel, al norte de Erbil, 36,56 N 43,44 E
+  // (Wikipedia; se discute: Marciak y otros, «Iraq» 83, 2021). Fronteras: las de 400 a. C. (la instantánea de 323 ya es el
+  // imperio de Alejandro): Persia entera y Grecia, como al empezar la campaña (334). Darío salió de Babilonia (Arriano III 7).
+  // Piezas: carros falcados (el carro egipcio es el más parecido del catálogo), elefantes (Arriano III 8: 15), caballería
+  // en las alas; Alejandro con los Compañeros a la derecha, falange en el centro. Posiciones esquemáticas.
+  batallaHistorica({
+    id: 'gaugamela', nombre: 'Gaugamela', anioTexto: '331 a. C.', subtitulo: 'Octubre de 331 a. C.', anio: -331, fronteras: -400, sube: 0.5, maniobra9x16: 0.008,
+    campo: [43.44, 36.56], capital: {nombre: 'Babilonia', en: [44.4209, 32.5422]},
+    gancho: {centro: [31.5, 37.0], zoom: 4.0}, contexto: {centro: [43.9, 34.6], zoom: 5.0, rotulo: [42.4, 34.4]},
+    cierre: {centro: [41.5, 35.0], zoom: 5.0},
+    bandos: [{nombre: 'Imperio aqueménida', color: '#B3362B', bando: 'Persia'}, {nombre: 'Ciudades griegas', color: '#2E5E9E', bando: 'Macedonia'}],
+    A: {color: '#B3362B', bando: 'Persia'}, B: {color: '#2E5E9E', bando: 'Macedonia'}, pin: {color: '#B3362B', bando: 'Persia'},
+    plan: 'Gaugamela (28 s): gancho sobre Persia y Grecia (fronteras de 400 a. C.) con el título; contexto: el lugar y la ' +
+      'distancia desde Babilonia; despliegue: carros, elefantes y caballería persas frente a la falange y los Compañeros; la ' +
+      'cuña de Alejandro con flechas antiguas; desenlace con las cifras de Arriano, Diodoro y Curcio; cierre.',
+    fuente: 'Arriano III · Diodoro XVII · Curcio IV · historical-basemaps · posiciones esquemáticas',
+    piezas: (d, A, B, pieza) => [
+      ...[-0.012, 0.012].map((x) => pieza('carro-de-guerra', d(x, 0.002), A, 180, 9.1, 1.2)),
+      pieza('elefante-de-guerra', d(0, 0.006), A, 180, 9.1, 1.2),
+      ...[-0.012, 0.012].map((x) => pieza('arqueros-antiguos', d(x, 0.012), A, 180, 9.1)),
+      ...[-0.024, 0.024].map((x) => pieza('caballeria-antigua', d(x, 0.006), A, 180, 9.1, 1.2)),
+      ...[-0.01, 0.01].map((x) => pieza('falange-hoplita', d(x, -0.008), B, 0, 9.3)),
+      pieza('caballeria-antigua', d(0.024, -0.006), B, 0, 9.3, 1.2),
+      pieza('caballeria-antigua', d(-0.022, -0.006), B, 0, 9.3, 1.2),
+    ],
+    efectivos: {valor: 47000, prefijo: '≈ ', etiqueta: 'macedonios · persas: 50 000–250 000'},
+    // Alejandro abre a la derecha, los persas lo siguen y se abre un hueco en su centro: la cuña entra hacia Darío.
+    maniobra: (d, A, B, ruta) => [
+      ruta(B, 'Alejandro, a la derecha', [d(0.024, -0.004), d(0.032, 0.0), d(0.028, 0.006)], 14.1),
+      ruta(B, 'La cuña, hacia Darío', [d(0.028, 0.006), d(0.016, 0.004), d(0.002, 0.012)], 14.3),
+      {tipo: 'texto', texto: 'La cuña', en: d(0, 0.026), desde: 14.4, hasta: 18.8},
+    ],
+    bajas: {valor: 90000, prefijo: '≈ ', etiqueta: 'persas (Diodoro) · Curcio: 40 000'},
+    notaBajas: '≈ 100 de Alejandro',
+    final: {texto: 'Darío huye', subtitulo: 'El Imperio persa, vencido'},
+  }),
+  // Hastings, 14 de octubre de 1066 (Crónica anglosajona; Tapiz de Bayeux). Efectivos: no hay cifras de la época que
+  // sirvan; estimaciones modernas de 7 000–12 000 normandos y 5 000–13 000 ingleses (Wikipedia, «Battle of Hastings», con
+  // Gravett, Lawson y Marren). Combate de las 9 h al anochecer (≈ 9 h); Haroldo II muere. Lugar: la abadía de Battle, cuyo
+  // altar marca según la tradición dónde murió Haroldo: 50,915 N 0,486 E (OpenStreetMap, Nominatim, 24-10-2026); el sitio
+  // exacto se discute (Caldbec Hill). Fronteras: las de 1000 (antes de la conquista; la de 1100 ya es anglonormanda): se
+  // pinta el reino de Francia como bando normando porque Normandía era un ducado suyo y la fuente no la separa. Piezas: el
+  // muro de escudos inglés con la falange (escudos redondos y lanzas, lo más parecido del catálogo), arqueros y caballeros
+  // normandos; la maniobra son las huidas fingidas (Guillermo de Poitiers). Guillermo fue coronado el 25-12-1066.
+  batallaHistorica({
+    id: 'hastings', nombre: 'Hastings', anioTexto: '1066', subtitulo: '14 de octubre de 1066', anio: 1066, fronteras: 1000, sube: 0.5,
+    campo: [0.486, 50.915], capital: {nombre: 'Londres', en: [-0.1276, 51.5072]},
+    gancho: {centro: [0.5, 50.2], zoom: 4.9}, contexto: {centro: [0.2, 51.2], zoom: 8.1, rotulo: [-0.12, 51.36]},
+    cierre: {centro: [0.6, 50.6], zoom: 6.2},
+    bandos: [{nombre: 'Inglaterra', color: '#B3362B', bando: 'Inglaterra'}, {nombre: 'Reino de Francia', color: '#2E5E9E', bando: 'Normandos'}],
+    A: {color: '#B3362B', bando: 'Inglaterra'}, B: {color: '#2E5E9E', bando: 'Normandos'}, pin: {color: '#B3362B', bando: 'Inglaterra'},
+    plan: 'Hastings (28 s): gancho sobre Inglaterra y Francia (fronteras de 1000) con el título; contexto: el lugar y la ' +
+      'distancia desde Londres; despliegue: el muro de escudos de Haroldo en la loma frente a arqueros y caballeros ' +
+      'normandos; las huidas fingidas con flechas antiguas; desenlace con las horas de combate y la muerte de Haroldo; cierre.',
+    fuente: 'Crónica anglosajona · Tapiz de Bayeux · efectivos: estimaciones modernas · historical-basemaps · posiciones esquemáticas',
+    piezas: (d, A, B, pieza) => [
+      ...[-0.014, 0, 0.014].map((x) => pieza('falange-hoplita', d(x, 0.006), A, 180, 9.1)),
+      ...[-0.012, 0.012].map((x) => pieza('arqueros-antiguos', d(x, -0.006), B, 0, 9.3)),
+      ...[-0.026, 0, 0.026].map((x) => pieza('caballeros', d(x, -0.012), B, 0, 9.3, 1.2)),
+      pieza('pendon-medieval', d(0.013, -0.013), B, 0, 9.3, 0.9),
+    ],
+    efectivos: {valor: 12000, prefijo: '7.000–', etiqueta: 'normandos · ingleses: 5 000–13 000'},
+    // Huidas fingidas: la caballería normanda sube, se retira y arrastra a parte del muro inglés fuera de la loma.
+    maniobra: (d, A, B, ruta) => [
+      ruta(B, 'Huida fingida por la izquierda', [d(-0.026, -0.01), d(-0.02, 0.002), d(-0.034, -0.008)], 14.1),
+      ruta(B, 'Huida fingida por la derecha', [d(0.026, -0.01), d(0.02, 0.002), d(0.034, -0.008)], 14.3),
+      {tipo: 'texto', texto: 'Huida fingida', en: d(0, 0.026), desde: 14.4, hasta: 18.8},
+    ],
+    bajas: {valor: 9, prefijo: '≈ ', sufijo: ' horas', etiqueta: 'de combate · muere Haroldo II'},
+    notaBajas: 'Bajas: sin cifras fiables',
+    final: {texto: 'Inglaterra, normanda', subtitulo: 'Guillermo I, rey'},
+  }),
+  // Waterloo, 18 de junio de 1815. Efectivos y bajas (Wikipedia, «Battle of Waterloo», con Clodfelter 2017, Barbero 2005 y
+  // Hofschröer 1999): Napoleón 72 000–73 000; Wellington ≈ 68 000; prusianos de Blücher ≈ 50 000 en combate; bajas
+  // francesas 24 000–26 000 más ≈ 8 000 prisioneros; de la coalición ≈ 24 000 (Wellington 17 000, Prusia 7 000). Lugar: la
+  // Butte du Lion, 50,678 N 4,405 E (OpenStreetMap, Nominatim, 24-10-2026). Fronteras de 1815 con la corrección de
+  // scripts/epocas_antiguas.py (Bélgica en el Reino Unido de los Países Bajos, no en Austria). Piezas: líneas británicas
+  // (mosqueteros, casacas rojas) en la loma de Mont-Saint-Jean, columnas y artillería francesas al sur; la maniobra es la
+  // llegada de los prusianos por el este (Plancenoit) y el último ataque de la Guardia. Napoleón abdicó el 22-6-1815.
+  batallaHistorica({
+    id: 'waterloo', nombre: 'Waterloo', anioTexto: '1815', subtitulo: '18 de junio de 1815', anio: 1815, maniobra9x16: 0.008,
+    campo: [4.4048, 50.6784], capital: {nombre: 'Bruselas', en: [4.3517, 50.8467]},
+    gancho: {centro: [4.0, 49.6], zoom: 4.9}, contexto: {centro: [4.37, 50.75], zoom: 10.8, rotulo: [4.31, 50.81]},
+    cierre: {centro: [4.2, 50.3], zoom: 6.4},
+    bandos: [{nombre: 'Francia', color: '#2E5E9E', bando: 'Francia'},
+      ...['Reino Unido', 'Reino Unido de los Países Bajos', 'Prusia'].map((nombre) => ({nombre, color: '#B3362B', bando: 'Coalición'}))],
+    A: {color: '#B3362B', bando: 'Coalición'}, B: {color: '#2E5E9E', bando: 'Francia'}, pin: {color: '#2E5E9E', bando: 'Francia'},
+    plan: 'Waterloo (28 s): gancho sobre Europa en 1815 con Francia y la coalición y el título; contexto: el lugar y la ' +
+      'distancia desde Bruselas; despliegue: las líneas de Wellington en la loma frente a las columnas y cañones de ' +
+      'Napoleón; la llegada de los prusianos y el ataque de la Guardia con flechas antiguas; desenlace con las bajas; cierre.',
+    fuente: 'Clodfelter (2017) · Barbero (2005) · historical-basemaps (corregido) · posiciones esquemáticas',
+    piezas: (d, A, B, pieza) => [
+      ...[-0.014, 0, 0.014].map((x) => pieza('mosqueteros', d(x, 0.006), A, 180, 9.1)),
+      ...[-0.01, 0.01].map((x) => pieza('infanteria-napoleonica', d(x, -0.008), B, 0, 9.3)),
+      ...[-0.018, 0.018].map((x) => pieza('canon-de-campana', d(x, -0.002), B, 0, 9.3, 1.2)),
+      pieza('aguila-napoleonica', d(0.013, -0.013), B, 0, 9.3, 0.9),
+      pieza('mosqueteros', d(0.04, -0.002), A, 270, 14.1),
+    ],
+    efectivos: {valor: 73000, prefijo: '≈ ', etiqueta: 'franceses · Wellington: ≈ 68 000'},
+    maniobra: (d, A, B, ruta) => [
+      ruta(A, 'Llegan los prusianos', [d(0.052, 0.012), d(0.044, 0.002), d(0.03, -0.008)], 14.1),
+      ruta(B, 'Ataque de la Guardia', [d(0, -0.004), d(-0.004, 0.0), d(-0.002, 0.004)], 14.3),
+      {tipo: 'texto', texto: 'Llega Blücher', en: d(0, 0.026), desde: 14.4, hasta: 18.8},
+    ],
+    bajas: {valor: 25000, prefijo: '≈ ', etiqueta: 'bajas francesas · aliadas: ≈ 24 000'},
+    notaBajas: '+ ≈ 8 000 prisioneros',
+    final: {texto: 'Napoleón, vencido', subtitulo: 'Abdica el 22 de junio'},
+  }),
 ];

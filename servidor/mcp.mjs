@@ -22,6 +22,7 @@ import {imagenComoDataUrl as fotoCommonsDataUrl} from './retratos.mjs';
 import {elementosPersistentes, normalizar as normalizarNombre, objetosDeTexto, recortarVidas} from './vida-guion.mjs';
 import {ajustarLectura, revisarLegibilidad, revisarSolapesPantalla, sinFallosNuevos} from './legibilidad.mjs';
 import {duracionPropuesta, LECTURA, lecturaDe, revisarLectura, revisarPlanosTexto, textoDeLectura, TIPOS_LECTURA, tramosDePlanos} from './lectura.mjs';
+import {cifrasSinFuente, datoConFuente, FUENTES_DATOS} from './datos/conectores.mjs';
 import {carpetaRevision, iniciarPuente, puenteActivo, PUERTO, PUERTO_WEB} from './puente.mjs';
 import {avisoPais, buscarModelos, exigirModelo, fichaCorta, parecidasA, PIEZAS, resolverModelo, resolverPaisCatalogo, resumenCatalogo} from './catalogo3d.mjs';
 import {anchoFichaPx, avisosCamara, BANDOS, CAMARA, colorDe, ESCALA_FICHA_GRANDE, hileraDeFichas, ICONOS_EMBLEMA, montarPlanos,
@@ -1833,6 +1834,9 @@ servidor.registerTool('epoca', {
     'Datos de escala mundial: bordes aproximados.',
   inputSchema: {
     anio: z.number().int().min(-3000).max(2030).describe('año; a. C. en negativo (-500 = 500 a. C.)'),
+    fronteras: z.number().int().min(-3000).max(2030).optional().describe('año de las fronteras si la instantánea más ' +
+      'cercana no vale (posterior a un cambio decisivo: Gaugamela, -331, con la de -323 ya es el imperio de Alejandro → ' +
+      'fronteras -400). La esquina sigue diciendo anio; la fuente aclara de cuándo son las fronteras'),
     desde: z.number().default(0), hasta: z.number().nullable().optional(), fundido: z.number().min(0).optional()
       .describe('segundos de la transición desde la época anterior (por defecto 1,5)'),
     paises: z.array(z.object({nombre: z.string().describe('nombre de la época (Imperio alemán) o ISO-3 actual (FRA)'),
@@ -1847,10 +1851,10 @@ servidor.registerTool('epoca', {
   },
 }, async (a) => {
   const p = await proyectoActual();
-  const anio = anioConDatos(a.anio);
+  const anio = anioConDatos(a.fronteras ?? a.anio);
   const nombres = nombresEpoca(anio);
   const avisos = [];
-  if (anio !== a.anio) avisos.push(`No hay fronteras de ${textoAnio(a.anio)}: se usan las de ${textoAnio(anio)} (las más cercanas).`);
+  if (anio !== a.anio && a.fronteras == null) avisos.push(`No hay fronteras de ${textoAnio(a.anio)}: se usan las de ${textoAnio(anio)} (las más cercanas).`);
   const fundido = a.fundido ?? 1.5;
   const nuevos = [];
   // La época no impone estilo (petición del 20-10, como el selector «Época» del editor): grabado solo si se pide.
@@ -1860,7 +1864,8 @@ servidor.registerTool('epoca', {
     p.estilo = 'grabado';
     estiloNuevo = true;
   }
-  nuevos.push({id: randomUUID().slice(0, 8), tipo: 'epoca', nombre: `Época ${textoAnio(a.anio)}`, anio: a.anio, desde: a.desde, hasta: a.hasta ?? null,
+  nuevos.push({id: randomUUID().slice(0, 8), tipo: 'epoca', nombre: `Época ${textoAnio(a.anio)}`, anio: a.anio,
+    ...(a.fronteras != null ? {fronteras: anio} : {}), desde: a.desde, hasta: a.hasta ?? null,
     fundido, oculto: false, ...(a.rotulos === false ? {rotulos: false} : {})});
   for (const q of a.paises ?? []) {
     const iso = /^[A-Z]{3}$/.test(q.nombre);
@@ -1870,7 +1875,7 @@ servidor.registerTool('epoca', {
       avisos.push(`"${q.nombre}" no está en ${anio}${parecidos.length ? ` (¿${parecidos.join(', ')}?)` : ''}: no se pinta.`);
       continue;
     }
-    nuevos.push({id: randomUUID().slice(0, 8), tipo: 'pais', nombre: k ?? q.nombre, iso: k ?? q.nombre, epoca: a.anio,
+    nuevos.push({id: randomUUID().slice(0, 8), tipo: 'pais', nombre: k ?? q.nombre, iso: k ?? q.nombre, epoca: a.fronteras != null ? anio : a.anio,
       color: color(q.color, BANDOS.adversario), opacidad: q.opacidad ?? 1, borde: true, pulso: false, desde: a.desde,
       hasta: a.hasta ?? null, fundido, oculto: false, ...(q.bando ? {bando: q.bando} : {})});
   }
@@ -2571,8 +2576,10 @@ export const revisarProyecto = (p, ajustesHitos = null) => {
         if (choque) {
           fallos.push(`«${a.texto ?? a.nombre ?? a.tipo}» y «${b.texto ?? b.nombre ?? b.tipo}» se pisan en pantalla hacia el segundo ${choque.t} ` +
             `(zoom ${choque.zoom}). Mueve uno (≈ ${choque.mover} km) o haz que no coincidan en el tiempo.`);
-          continue;
         }
+        // Medidos en pantalla: manda esa medida. Los 35 km fijos daban por tapados a zoom 11 dos rótulos a 400 px
+        // (Waterloo: el pin y «≈ 20 km» junto a Bruselas, 24-10).
+        continue;
       }
       if (d < lim) fallos.push(`«${a.nombre ?? a.texto ?? a.tipo}» y «${b.nombre ?? b.texto ?? b.tipo}» están a ${Math.round(d)} km y a la vez: se tapan. Sepáralos o haz que aparezcan en momentos distintos.`);
     }
@@ -2962,6 +2969,8 @@ export const revisarProyecto = (p, ajustesHitos = null) => {
     fallos.push(`Hay ${coloreados.length} país(es) o zona(s) en color y ninguna leyenda: añade un elemento leyenda (con el bando de ` +
       'cada color) para que se sepa qué significa cada color.');
   }
+  // Datos con fuente automática (regla 19): toda cifra en pantalla tiene fuente (conector o registro de cifras verificadas).
+  fallos.push(...cifrasSinFuente(p));
   return fallos;
 };
 
@@ -3168,6 +3177,30 @@ const fraccionEnTierra = (p, e) => {
   }
   return si / n;
 };
+
+servidor.registerTool('dato_con_fuente', {
+  title: 'Cifra con su fuente (APIs abiertas)',
+  description: 'OBLIGATORIO para cualquier cifra que vaya a salir en pantalla (cifra, columna, gráfico): no escribas cifras de memoria. ' +
+    'Consulta una API abierta con licencia libre y devuelve valor, unidad, fecha del dato, fuente, URL y fecha de consulta (caché ' +
+    'en disco 30 días). Fuentes: banco-mundial {indicador: "SP.POP.TOTL", pais: "CL", anio?} · wikidata {qid: "Q298", propiedad: ' +
+    '"P1082"} · eia {ruta: "international/data", facetas: {activityId: 1, productId: 57, countryRegionId: "SAU", unit: "TBPD"}} · ' +
+    'r4v {pais?} (refugiados y migrantes de Venezuela) · acnur {origen: "VEN", asilo?: "COL", anio, campo?}. Con aplicar_a (id de ' +
+    'un elemento cifra, columna o gráfico) le pone el valor (si no es gráfico) y el sello fuenteDato que revisar_proyecto exige; cita ' +
+    'la fuente en la etiqueta o en «fuente».',
+  inputSchema: {fuente: z.enum(FUENTES_DATOS), parametros: z.record(z.any()).default({}), aplicar_a: z.string().optional()},
+}, async ({fuente, parametros, aplicar_a}) => {
+  const d = await datoConFuente({fuente, ...parametros});
+  if (aplicar_a) {
+    const p = await proyectoActual();
+    const e = p.elementos.find((x) => x.id === aplicar_a);
+    if (!e) throw new Error(`No hay elemento con id ${aplicar_a}`);
+    const previo = e.fuenteDato?.fuente === d.fuente ? e.fuenteDato.valores ?? [] : [];
+    e.fuenteDato = {fuente: d.fuente, url: d.url, consultado: d.consultado, valor: d.valor, valores: [...previo, d.valor]};
+    if (e.tipo !== 'grafico') e.valor = d.valor;
+    await cargar(p);
+  }
+  return texto(d);
+});
 
 servidor.registerTool('revisar_proyecto', {
   title: 'Revisar el proyecto antes de exportar',

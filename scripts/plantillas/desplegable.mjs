@@ -15,7 +15,7 @@ for (const o of ops) {
   const v = await pg.$eval('#chat-form textarea', (t) => t.value).catch(() => null);
   if (v !== o.v) { mal++; console.log('MAL', o.t); }
 }
-const esperadas = L.reduce((n, t) => n + 1 + (t.ejemplo_vertical ? 1 : 0), 0);
+const esperadas = L.reduce((n, t) => n + 1 + (t.ejemplo_vertical ? 1 : 0) + (t.variantes?.length ?? 0), 0);
 console.log(`${ops.length} opciones (esperadas ${esperadas}), ${mal} mal`);
 await pg.screenshot({path: new URL('../../.tmp/desplegable.png', import.meta.url).pathname});
 await nav.close();

@@ -1,8 +1,9 @@
 """Fronteras por época para Electric Eye (src/epocas.ts).
 
 Uso: python3 scripts/preparar-historico.py [carpeta-origen]
-     python3 scripts/preparar-historico.py --antiguos <historical-basemaps/geojson>
-       solo los años de 3000 a. C. a 1900 (scripts/epocas_antiguas.py); conserva los modernos y amplía indice.json.
+     python3 scripts/preparar-historico.py --antiguos <historical-basemaps/geojson> [año …]
+       solo los años de 3000 a. C. a 1900 (scripts/epocas_antiguas.py); conserva los modernos y amplía indice.json. Con
+       años, solo esos (la carpeta puede tener solo sus archivos). Aplica CORRECCIONES de epocas_antiguas.py.
   carpeta-origen: la salida del trabajo de datos (historico/, ucrania/, vietnam/, listas/, licencias/).
   Escribe public/data/historico/.
 
@@ -222,15 +223,16 @@ def guardar(nombre, fc):
 
 if ANTIGUOS:
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-    from epocas_antiguas import ANIOS_ANTIGUOS, NOMBRES_ANTIGUOS, archivo_origen, rotulos_region
+    from epocas_antiguas import ANIOS_ANTIGUOS, NOMBRES_ANTIGUOS, archivo_origen, corregir, rotulos_region
     for k, v in NOMBRES_ANTIGUOS.items():
         NOMBRES.setdefault(k, v)
     ruta_indice = f'{SALIDA}/indice.json'
     indice = json.load(open(ruta_indice))
-    for anio in ANIOS_ANTIGUOS:
+    pedidos = [int(x) for x in sys.argv[3:]]
+    for anio in [a for a in ANIOS_ANTIGUOS if not pedidos or a in pedidos]:
         d = json.load(open(os.path.join(ANTIGUOS, archivo_origen(anio))))
-        feats = [(f['properties'].get('NAME'), shape(f['geometry']), f['properties'].get('SUBJECTO'), None)
-                 for f in d['features'] if f.get('geometry')]
+        feats = corregir(anio, [(f['properties'].get('NAME'), shape(f['geometry']), f['properties'].get('SUBJECTO'), None)
+                                for f in d['features'] if f.get('geometry')])
         fc = construir(anio, feats)
         fc['features'] += rotulos_region(anio)
         fc['metadata']['nota'] += ' Fronteras aproximadas (la fuente avisa: verificar antes de uso académico).'
