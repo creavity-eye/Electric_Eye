@@ -25,6 +25,58 @@ antiguo. Exporta MP4 (16:9 o Reel 9:16) y PNG.
 **Se dirige desde su chat.** Abres Electric Eye, escribes la pieza y Claude la construye delante de ti, la revisa con
 vistas previas, la exporta en segundo plano y pasa un control de calidad al vídeo.
 
+## Novedades (24-10-2026)
+
+- **Batallas históricas**: la plantilla «Batalla histórica» trae **Cannas (216 a. C.), Gaugamela (331 a. C.), Hastings
+  (1066) y Waterloo (1815)**, con nota 10 en 16:9 y 9:16: fronteras de época elegibles, envolvimientos con flechas
+  antiguas y cifras de las fuentes clásicas marcadas con «≈».
+- **Piezas de época**: 26 piezas 3D teñidas con el bando (Antigüedad, Edad Media, Edad Moderna y estandartes) más las
+  nuevas de esta semana: muro de escudos, carro falcado, coraceros e infantería de línea británica.
+- **Datos con fuente automática**: ninguna cifra en pantalla sale de memoria. La herramienta MCP `dato_con_fuente` la pide
+  a una API abierta (Banco Mundial, Wikidata, EIA, R4V, ACNUR) y devuelve cifra, fuente y fecha; el revisor bloquea una
+  cifra sin fuente registrada.
+- **Encuadre 9:16 de países, épocas y personajes**: la cámara vertical encuadra con la forma real de la zona, y hay
+  hojas 16:9 y 9:16 de mapas de época y de cinco líderes (plantilla «Perfil de líder»).
+
+<table>
+<tr>
+<td colspan="2"><img src="docs/img/plantilla-batalla-historica-16x9.jpg" alt="Cannas, 216 a. C., en la plantilla Batalla histórica"></td>
+</tr>
+<tr><td colspan="2" align="center"><sub>Cannas en 16:9: envolvimiento, cifras de Polibio y Livio con «≈»</sub></td></tr>
+<tr>
+<td width="50%"><img src="docs/img/piezas-batallas-waterloo-16x9-antes-despues.jpg" alt="Waterloo antes y después de las piezas de época"></td>
+<td width="50%"><img src="docs/img/piezas-batallas-hastings-16x9-antes-despues.jpg" alt="Hastings antes y después de las piezas de época"></td>
+</tr>
+<tr>
+<td align="center"><sub>Waterloo: coraceros e infantería de línea</sub></td>
+<td align="center"><sub>Hastings: muro de escudos</sub></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/img/piezas-batallas-gaugamela-16x9-antes-despues.jpg" alt="Gaugamela antes y después de las piezas de época"></td>
+<td width="50%"><img src="docs/img/ejercitos-batallas.jpg" alt="Ejércitos de época en el mapa"></td>
+</tr>
+<tr>
+<td align="center"><sub>Gaugamela: carro falcado</sub></td>
+<td align="center"><sub>Piezas de época teñidas con el bando</sub></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/img/d-vertical/iran-despues.jpg" alt="Irán en 9:16 con el encuadre nuevo y la cifra de la EIA"></td>
+<td width="50%"><img src="docs/img/personaje-cinco-9x16.jpg" alt="Cinco líderes en 9:16"></td>
+</tr>
+<tr>
+<td align="center"><sub>Irán 9:16: encuadre con la forma del país y cifra con fuente (EIA)</sub></td>
+<td align="center"><sub>Perfil de líder en 9:16</sub></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/img/epoca-muestra-9x16.jpg" alt="Mapa de época en 9:16"></td>
+<td width="50%"><img src="docs/img/plantilla-batalla-historica-9x16.jpg" alt="Cannas en 9:16"></td>
+</tr>
+<tr>
+<td align="center"><sub>Mapa de época en 9:16</sub></td>
+<td align="center"><sub>Cannas en 9:16, más cenital</sub></td>
+</tr>
+</table>
+
 ## Novedades (18-10-2026)
 
 - **Segunda prueba completa, tras la ronda 5**: las **547 piezas** del catálogo (80 monumentos nuevos incluidos) colocadas de
