@@ -1,7 +1,7 @@
 {
  "version": 1,
- "id": "20261020040450-00if",
- "creado": "2026-10-20T04:04:50.122Z",
+ "id": "20261024180749-uc8v",
+ "creado": "2026-10-24T18:07:49.585Z",
  "nombre": "El ranking",
  "ancho": 1080,
  "alto": 1920,
@@ -31,7 +31,7 @@
  "esquema": 2,
  "camara": [
   {
-   "id": "cbafd943",
+   "id": "be17a5e4",
    "t": 0,
    "centro": [
     45.3,
@@ -45,7 +45,7 @@
    "plano": "plano_general"
   },
   {
-   "id": "31f57e13",
+   "id": "523adaa8",
    "t": 3.49,
    "centro": [
     45.3,
@@ -58,7 +58,7 @@
    "vuelo": false
   },
   {
-   "id": "d1d4217c",
+   "id": "f7106e36",
    "t": 3.5,
    "centro": [
     77.21,
@@ -73,7 +73,7 @@
    "corte": true
   },
   {
-   "id": "4368d109",
+   "id": "cc726d28",
    "t": 7.49,
    "centro": [
     77.21,
@@ -86,7 +86,7 @@
    "vuelo": false
   },
   {
-   "id": "d5814f7c",
+   "id": "853d5e42",
    "t": 7.5,
    "centro": [
     10.71426,
@@ -101,7 +101,7 @@
    "corte": true
   },
   {
-   "id": "2dc864b0",
+   "id": "afd8e7b9",
    "t": 11.49,
    "centro": [
     16.07231,
@@ -114,7 +114,7 @@
    "vuelo": false
   },
   {
-   "id": "77f141de",
+   "id": "f6ffecc3",
    "t": 11.5,
    "centro": [
     37.62,
@@ -129,7 +129,7 @@
    "corte": true
   },
   {
-   "id": "c62ebc85",
+   "id": "f14747d0",
    "t": 15.49,
    "centro": [
     37.62,
@@ -142,7 +142,7 @@
    "vuelo": false
   },
   {
-   "id": "4e883cb7",
+   "id": "516dedb4",
    "t": 15.5,
    "centro": [
     113.71426,
@@ -157,7 +157,7 @@
    "corte": true
   },
   {
-   "id": "924c73cb",
+   "id": "f0db2e53",
    "t": 19.49,
    "centro": [
     119.07231,
@@ -170,7 +170,7 @@
    "vuelo": false
   },
   {
-   "id": "4e3b3bda",
+   "id": "006a21fd",
    "t": 19.5,
    "centro": [
     -77.04,
@@ -185,7 +185,7 @@
    "corte": true
   },
   {
-   "id": "96f56c36",
+   "id": "a7d61282",
    "t": 23.49,
    "centro": [
     -77.04,
@@ -198,11 +198,11 @@
    "vuelo": false
   },
   {
-   "id": "38222691",
+   "id": "5224de17",
    "t": 23.5,
    "centro": [
-    -93.35978,
-    62.7471
+    -83.08732,
+    58.07743
    ],
    "zoom": 1.307,
    "rumbo": -45,
@@ -213,11 +213,11 @@
    "corte": true
   },
   {
-   "id": "1fcdf4b6",
+   "id": "dd328723",
    "t": 27.5,
    "centro": [
-    -93.35978,
-    62.7471
+    -83.08732,
+    58.07743
    ],
    "zoom": 0.459,
    "rumbo": -45,
@@ -228,7 +228,7 @@
  ],
  "elementos": [
   {
-   "id": "1b750ee9",
+   "id": "4a4d4628",
    "desde": 0.2,
    "hasta": 4.6,
    "oculto": false,
@@ -241,7 +241,7 @@
    "cruza": true
   },
   {
-   "id": "974c4899",
+   "id": "a463c42e",
    "desde": 3.5,
    "hasta": 7.5,
    "oculto": false,
@@ -256,7 +256,7 @@
    "fundido": 0.6
   },
   {
-   "id": "ae4bb094",
+   "id": "3d77b5a5",
    "desde": 3.5,
    "hasta": 7.5,
    "oculto": false,
@@ -278,7 +278,7 @@
    "fundido": 0.2
   },
   {
-   "id": "77b9f7ae",
+   "id": "44017ed5",
    "desde": 7.5,
    "hasta": 11.5,
    "oculto": false,
@@ -293,7 +293,7 @@
    "fundido": 0.6
   },
   {
-   "id": "8f2cb487",
+   "id": "1f8c6c4d",
    "desde": 7.5,
    "hasta": 11.5,
    "oculto": false,
@@ -315,7 +315,7 @@
    "fundido": 0.2
   },
   {
-   "id": "c27758b3",
+   "id": "e3d0f5c3",
    "desde": 11.5,
    "hasta": 15.5,
    "oculto": false,
@@ -330,7 +330,7 @@
    "fundido": 0.6
   },
   {
-   "id": "d1ca97e9",
+   "id": "f299d04c",
    "desde": 11.5,
    "hasta": 15.5,
    "oculto": false,
@@ -352,7 +352,7 @@
    "fundido": 0.2
   },
   {
-   "id": "e562a2cc",
+   "id": "73f26886",
    "desde": 15.5,
    "hasta": 19.5,
    "oculto": false,
@@ -367,7 +367,7 @@
    "fundido": 0.6
   },
   {
-   "id": "ba370812",
+   "id": "78733aeb",
    "desde": 15.5,
    "hasta": 19.5,
    "oculto": false,
@@ -389,7 +389,7 @@
    "fundido": 0.2
   },
   {
-   "id": "6fafa1cd",
+   "id": "d678a2d9",
    "desde": 19.5,
    "hasta": 27.5,
    "oculto": false,
@@ -404,7 +404,7 @@
    "fundido": 0.6
   },
   {
-   "id": "964a53f8",
+   "id": "99cd4788",
    "desde": 19.5,
    "hasta": 23.5,
    "oculto": false,
@@ -426,7 +426,7 @@
    "fundido": 0.2
   },
   {
-   "id": "d795f087",
+   "id": "66d0f79c",
    "desde": 3.5,
    "hasta": null,
    "oculto": false,
@@ -435,7 +435,7 @@
    "fundido": 0.5
   },
   {
-   "id": "eaf0d2fe",
+   "id": "ac111b00",
    "desde": 23.6,
    "hasta": 27.5,
    "oculto": false,

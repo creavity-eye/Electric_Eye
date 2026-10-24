@@ -362,6 +362,8 @@ export const regionDePlano = (p, pl, t0, t1, lugarPais = null) => {
   const zona = typeof lugarPais.zona === 'function' ? lugarPais.zona : null;
   let conForma = 0;
   let altoForma = 0;
+  // Centroide de área de lo que se ve de las zonas con forma (puntos de rejilla con peso): dónde se concentra la zona.
+  let masaY = 0, masaP = 0, geoX = 0, geoY = 0;
   for (const e of p.elementos ?? []) {
     if (e.tipo !== 'pais' || e.oculto || (e.epoca != null && !zona)) continue;
     if (!((e.desde ?? 0) < t1 - 0.3 && (e.hasta == null || e.hasta > t0 + 0.3))) continue;
@@ -373,7 +375,10 @@ export const regionDePlano = (p, pl, t0, t1, lugarPais = null) => {
     if (forma?.length) {
       for (const q of forma) {
         const s = proyectar(v, q, dy);
-        if (s && Math.abs(s.x) <= W / 2 && Math.abs(s.y * k) <= 960) yy.push(960 + s.y * k);
+        if (s && Math.abs(s.x) <= W / 2 && Math.abs(s.y * k) <= 960) {
+          yy.push(960 + s.y * k);
+          if (q.peso) { masaY += q.peso * (960 + s.y * k); masaP += q.peso; geoX += q.peso * q[0]; geoY += q.peso * q[1]; }
+        }
       }
       // Un país de hoy casi fuera de cuadro (o muy pequeño) sin forma visible sigue contando por el punto de su nombre.
       if (yy.length < 2 && e.epoca != null) continue;
@@ -395,7 +400,8 @@ export const regionDePlano = (p, pl, t0, t1, lugarPais = null) => {
   // Una zona con forma cuenta si ocupa algo de verdad (≥ 300 px de alto en cuadro); sin forma, ≥ 3 países, como antes.
   if (vistos.size < 3 && !(conForma && altoForma >= 300)) return null;
   const [a, b] = [Math.min(...ys), Math.max(...ys)];
-  return {n: vistos.size, y: (a + b) / 2, alto: b - a, abajo: b, forma: conForma > 0};
+  const masa = masaP > 0 ? {y: masaY / masaP, punto: [geoX / masaP, geoY / masaP]} : null;
+  return {n: vistos.size, y: (a + b) / 2, alto: b - a, abajo: b, forma: conForma > 0, masa};
 };
 
 /**
@@ -409,7 +415,14 @@ export const regionEsContexto = (p, pl, t0, t1, lugarPais) => sujetoDePlano(p, t
  * alto), que no acabe por encima de y 900 (la mitad de abajo sería relleno: mar o tierra que no cuenta nada).
  */
 export const avisoRegion = (r, conSujeto = false) => {
-  if (!r || r.alto > 0.6 * 1920) return null;
+  if (!r) return null;
+  const nombre = `la zona de interés (${r.n} ${r.n === 1 ? 'zona resaltada' : 'zonas resaltadas'})`;
+  // Con forma, dónde se concentra (centroide de área), aunque la zona llene el cuadro de arriba abajo: China arriba con
+  // Hainán abajo medía de extremo a extremo 1160 px y pasaba con media pantalla de mar (mar-china-meridional, plano 1).
+  if (!conSujeto && r.masa && Math.abs(r.masa.y - REEL.centroY) > 180) {
+    return `${nombre} se concentra en y ${Math.round(r.masa.y)} (centroide de área); va en y 760 ± 180`;
+  }
+  if (r.alto > 0.6 * 1920) return null;
   // Con un sujeto propio (lo que estrena el plano, ya centrado en y 760 por la regla #14) la región es contexto: solo se
   // exige que no sea una franja estrecha con relleno debajo.
   if (!conSujeto && Math.abs(r.y - REEL.centroY) > 180) return `la zona de interés (${r.n} ${r.n === 1 ? 'zona resaltada' : 'zonas resaltadas'}) va centrada en y ${Math.round(r.y)}; va en y 760 ± 180`;
@@ -447,8 +460,18 @@ export const acercarRegiones = (pv, lugarPais) => {
     const W = anchoRefDe(pv.ancho, pv.alto), dyo = desfaseOptico(pv.ancho, pv.alto), k = 1080 / W;
     const recentrar = () => {
       for (let it = 0; it < 6; it++) {
-        if (!avisoRegion(regionDePlano(pv, pl, pl[0].t, fin, lugarPais), conSujeto)) return true;
+        const rg = regionDePlano(pv, pl, pl[0].t, fin, lugarPais);
+        if (!avisoRegion(rg, conSujeto)) return true;
         const vm = vistaEnPlano(pl, (pl[0].t + fin) / 2);
+        // Si la zona está bien de extremos pero se concentra lejos de y 760, se centra su centroide de área.
+        if (rg?.masa && Math.abs(rg.masa.y - REEL.centroY) > 180) {
+          const cm = cajaPts(vm, [rg.masa.punto], dyo);
+          if (!cm) return false;
+          const nuevo = centrar(vm, [rg.masa.punto], [cm[0] - 1e-9, dyo - 1e-9, cm[0] + 1e-9, dyo + 1e-9], dyo);
+          const [mx0, my0] = aMerc(vm.centro), [mx1, my1] = aMerc(nuevo);
+          pl.forEach((q) => { const [x, y] = aMerc(q.centro); q.centro = deMerc([x + mx1 - mx0, y + my1 - my0]).map(r5); });
+          continue;
+        }
         // Con forma (lugarPais.zona), lo que la zona ocupa en cuadro; sin ella, el punto del nombre (regionDePlano).
         const pts = (pv.elementos ?? []).filter((e) => e.tipo === 'pais' && !e.oculto && (e.epoca == null || lugarPais.zona) &&
           (e.desde ?? 0) < fin - 0.3 && (e.hasta == null || e.hasta > pl[0].t + 0.3)).flatMap((e) => {

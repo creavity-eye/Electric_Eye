@@ -1,7 +1,7 @@
 {
  "version": 1,
- "id": "20261020042050-g3gc",
- "creado": "2026-10-20T04:20:50.431Z",
+ "id": "20261024181314-34kg",
+ "creado": "2026-10-24T18:13:14.646Z",
  "nombre": "El gas ruso",
  "ancho": 1920,
  "alto": 1080,
@@ -31,7 +31,7 @@
  "esquema": 2,
  "camara": [
   {
-   "id": "cc1b2bbe",
+   "id": "6e9d58a9",
    "t": 0,
    "centro": [
     22.5,
@@ -45,7 +45,7 @@
    "plano": "plano_general"
   },
   {
-   "id": "d7f6f291",
+   "id": "b55e0251",
    "t": 4.99,
    "centro": [
     22.5,
@@ -58,7 +58,7 @@
    "vuelo": false
   },
   {
-   "id": "858dc7fb",
+   "id": "85b5172b",
    "t": 5,
    "centro": [
     20.5,
@@ -73,7 +73,7 @@
    "corte": true
   },
   {
-   "id": "406a3299",
+   "id": "e030bcfa",
    "t": 9.99,
    "centro": [
     20.5,
@@ -86,7 +86,7 @@
    "vuelo": false
   },
   {
-   "id": "9900fd25",
+   "id": "aab4f669",
    "t": 10,
    "centro": [
     33,
@@ -101,7 +101,7 @@
    "corte": true
   },
   {
-   "id": "303582b6",
+   "id": "d6484dd1",
    "t": 14.99,
    "centro": [
     33,
@@ -114,7 +114,7 @@
    "vuelo": false
   },
   {
-   "id": "e5d0d8f7",
+   "id": "ed50035f",
    "t": 15,
    "centro": [
     22.5,
@@ -129,7 +129,7 @@
    "corte": true
   },
   {
-   "id": "0fc13976",
+   "id": "a54ba0f7",
    "t": 20,
    "centro": [
     22.5,
@@ -144,7 +144,7 @@
  ],
  "elementos": [
   {
-   "id": "9b41a873",
+   "id": "038c5ffc",
    "desde": 0.2,
    "hasta": 5,
    "oculto": false,
@@ -156,7 +156,7 @@
    "fundido": 0.4
   },
   {
-   "id": "b9712947",
+   "id": "00f9535a",
    "desde": 0.3,
    "hasta": 20,
    "oculto": false,
@@ -183,7 +183,7 @@
    "fundido": 0.6
   },
   {
-   "id": "3837ee1e",
+   "id": "a3511e44",
    "desde": 0.3,
    "hasta": 5,
    "oculto": false,
@@ -198,7 +198,7 @@
    "fundido": 0.6
   },
   {
-   "id": "6e236181",
+   "id": "b86bc048",
    "desde": 5,
    "hasta": 10,
    "oculto": false,
@@ -213,7 +213,7 @@
    "fundido": 0.6
   },
   {
-   "id": "9d96956e",
+   "id": "360e0eb0",
    "desde": 10,
    "hasta": 15,
    "oculto": false,
@@ -228,7 +228,7 @@
    "fundido": 0.6
   },
   {
-   "id": "7d189ff1",
+   "id": "1ab98474",
    "desde": 0.6,
    "hasta": null,
    "oculto": false,
@@ -237,7 +237,7 @@
    "fundido": 0.5
   },
   {
-   "id": "76051045",
+   "id": "1dfe6294",
    "desde": 5,
    "hasta": 9.5,
    "oculto": false,
@@ -257,7 +257,7 @@
    "lectura": "cartela"
   },
   {
-   "id": "fffe0d81",
+   "id": "30aa98d9",
    "desde": 6,
    "hasta": 9.8,
    "oculto": false,
@@ -274,7 +274,7 @@
    "fundido": 0.3
   },
   {
-   "id": "03a8f981",
+   "id": "c922963a",
    "desde": 10,
    "hasta": 14,
    "oculto": false,
@@ -291,7 +291,7 @@
    "fundido": 0.3
   },
   {
-   "id": "212e361d",
+   "id": "cbaf2c1c",
    "desde": 10.2,
    "hasta": 14.5,
    "oculto": false,
@@ -311,7 +311,7 @@
    "lectura": "cartela"
   },
   {
-   "id": "b68fd37e",
+   "id": "9273cb37",
    "desde": 15.2,
    "hasta": 20,
    "oculto": false,

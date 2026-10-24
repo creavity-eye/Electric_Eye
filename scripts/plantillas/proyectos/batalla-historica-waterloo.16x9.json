@@ -1,7 +1,7 @@
 {
  "version": 1,
- "id": "20261024175128-txas",
- "creado": "2026-10-24T17:51:28.554Z",
+ "id": "20261024195706-vpfj",
+ "creado": "2026-10-24T19:57:06.020Z",
  "nombre": "Waterloo",
  "ancho": 1920,
  "alto": 1080,
@@ -31,7 +31,7 @@
  "esquema": 2,
  "camara": [
   {
-   "id": "a9e18d0e",
+   "id": "7dbaec51",
    "t": 0,
    "centro": [
     4,
@@ -45,7 +45,7 @@
    "plano": "zoom_in"
   },
   {
-   "id": "b67eb4cd",
+   "id": "adeeaf34",
    "t": 4.99,
    "centro": [
     4,
@@ -58,7 +58,7 @@
    "vuelo": false
   },
   {
-   "id": "4e8886e6",
+   "id": "0a668847",
    "t": 5,
    "centro": [
     4.34392,
@@ -73,7 +73,7 @@
    "corte": true
   },
   {
-   "id": "abf81688",
+   "id": "c164a006",
    "t": 8.99,
    "centro": [
     4.39595,
@@ -86,7 +86,7 @@
    "vuelo": false
   },
   {
-   "id": "efbb3b34",
+   "id": "dd559cc9",
    "t": 9,
    "centro": [
     4.4048,
@@ -101,7 +101,7 @@
    "corte": true
   },
   {
-   "id": "986c6f76",
+   "id": "3d99182e",
    "t": 13.99,
    "centro": [
     4.4048,
@@ -114,7 +114,7 @@
    "vuelo": false
   },
   {
-   "id": "7819f7e6",
+   "id": "47d5598d",
    "t": 14,
    "centro": [
     4.4048,
@@ -129,7 +129,7 @@
    "corte": true
   },
   {
-   "id": "4a5a08ff",
+   "id": "b0a3a563",
    "t": 18.99,
    "centro": [
     4.4048,
@@ -142,7 +142,7 @@
    "vuelo": false
   },
   {
-   "id": "124bf950",
+   "id": "dad19e30",
    "t": 19,
    "centro": [
     4.38414,
@@ -157,7 +157,7 @@
    "corte": true
   },
   {
-   "id": "9a154ba0",
+   "id": "f70c0815",
    "t": 23.99,
    "centro": [
     4.42538,
@@ -170,7 +170,7 @@
    "vuelo": false
   },
   {
-   "id": "c22ad6a5",
+   "id": "5ecae6bf",
    "t": 24,
    "centro": [
     4.2,
@@ -185,7 +185,7 @@
    "corte": true
   },
   {
-   "id": "415e10f4",
+   "id": "21f59983",
    "t": 28,
    "centro": [
     4.2,
@@ -200,7 +200,7 @@
  ],
  "elementos": [
   {
-   "id": "0fec2cd1",
+   "id": "1d586bdd",
    "tipo": "epoca",
    "nombre": "Época 1815",
    "anio": 1815,
@@ -210,7 +210,7 @@
    "oculto": false
   },
   {
-   "id": "d9bd309c",
+   "id": "545fa521",
    "tipo": "pais",
    "nombre": "Francia",
    "iso": "Francia",
@@ -227,7 +227,7 @@
    "fijo": true
   },
   {
-   "id": "fa897b2d",
+   "id": "b4af507d",
    "tipo": "pais",
    "nombre": "Reino Unido",
    "iso": "Reino Unido",
@@ -243,7 +243,7 @@
    "bando": "Coalición"
   },
   {
-   "id": "1f3e9947",
+   "id": "43130385",
    "tipo": "pais",
    "nombre": "Reino Unido de los Países Bajos",
    "iso": "Reino Unido de los Países Bajos",
@@ -259,7 +259,7 @@
    "bando": "Coalición"
   },
   {
-   "id": "6005fd01",
+   "id": "7147a5ff",
    "tipo": "pais",
    "nombre": "Prusia",
    "iso": "Prusia",
@@ -275,7 +275,7 @@
    "bando": "Coalición"
   },
   {
-   "id": "3e002f2d",
+   "id": "b03d5788",
    "tipo": "fecha",
    "nombre": "Fecha",
    "texto": "",
@@ -285,7 +285,7 @@
    "oculto": false
   },
   {
-   "id": "99e44996",
+   "id": "690b45eb",
    "tipo": "leyenda",
    "nombre": "Leyenda",
    "desde": 0,
@@ -294,7 +294,7 @@
    "oculto": false
   },
   {
-   "id": "4d64164c",
+   "id": "bfc1f795",
    "tipo": "epoca",
    "nombre": "Época 1815",
    "anio": 1815,
@@ -304,7 +304,7 @@
    "oculto": false
   },
   {
-   "id": "62a2991f",
+   "id": "34fc42ef",
    "tipo": "epoca",
    "nombre": "Época 1815",
    "anio": 1815,
@@ -314,7 +314,7 @@
    "oculto": false
   },
   {
-   "id": "93782f43",
+   "id": "5350fa90",
    "tipo": "pais",
    "nombre": "Francia",
    "iso": "Francia",
@@ -331,7 +331,7 @@
    "fijo": true
   },
   {
-   "id": "6b04ce1d",
+   "id": "771ed555",
    "tipo": "pais",
    "nombre": "Reino Unido",
    "iso": "Reino Unido",
@@ -347,7 +347,7 @@
    "bando": "Coalición"
   },
   {
-   "id": "0688def7",
+   "id": "490d832d",
    "tipo": "pais",
    "nombre": "Reino Unido de los Países Bajos",
    "iso": "Reino Unido de los Países Bajos",
@@ -363,7 +363,7 @@
    "bando": "Coalición"
   },
   {
-   "id": "f98f6b43",
+   "id": "4f9c71a9",
    "tipo": "pais",
    "nombre": "Prusia",
    "iso": "Prusia",
@@ -379,7 +379,7 @@
    "bando": "Coalición"
   },
   {
-   "id": "227bab88",
+   "id": "b4765a8c",
    "desde": 0,
    "hasta": 4.9,
    "oculto": false,
@@ -393,7 +393,7 @@
    "lectura": "titulo"
   },
   {
-   "id": "9c71a3ea",
+   "id": "a6ffbec6",
    "desde": 5.05,
    "hasta": 9,
    "oculto": false,
@@ -411,7 +411,7 @@
    "fundido": 0.3
   },
   {
-   "id": "256ebeda",
+   "id": "fa8e4d98",
    "desde": 5.05,
    "hasta": 9,
    "oculto": false,
@@ -437,7 +437,7 @@
    "estilo": "linea"
   },
   {
-   "id": "d0717d9a",
+   "id": "c5faf1a9",
    "desde": 5.3,
    "hasta": 9,
    "oculto": false,
@@ -456,7 +456,7 @@
    "fundido": 0.4
   },
   {
-   "id": "a2d70fa3",
+   "id": "baf89ed2",
    "desde": 9.1,
    "hasta": 24,
    "oculto": false,
@@ -479,7 +479,7 @@
    "rumbo": 180
   },
   {
-   "id": "818d770e",
+   "id": "d875c78b",
    "desde": 9.1,
    "hasta": 24,
    "oculto": false,
@@ -502,7 +502,7 @@
    "rumbo": 180
   },
   {
-   "id": "0d046378",
+   "id": "194bdc68",
    "desde": 9.1,
    "hasta": 24,
    "oculto": false,
@@ -525,7 +525,7 @@
    "rumbo": 180
   },
   {
-   "id": "0256343d",
+   "id": "ceb1f128",
    "desde": 9.3,
    "hasta": 24,
    "oculto": false,
@@ -548,7 +548,7 @@
    "rumbo": 0
   },
   {
-   "id": "aef47d9f",
+   "id": "3bc77202",
    "desde": 9.3,
    "hasta": 24,
    "oculto": false,
@@ -571,7 +571,7 @@
    "rumbo": 0
   },
   {
-   "id": "d9ec7130",
+   "id": "1c80b8e0",
    "desde": 9.3,
    "hasta": 24,
    "oculto": false,
@@ -594,7 +594,7 @@
    "rumbo": 0
   },
   {
-   "id": "001130fc",
+   "id": "924b6986",
    "desde": 9.3,
    "hasta": 24,
    "oculto": false,
@@ -617,7 +617,7 @@
    "rumbo": 0
   },
   {
-   "id": "03b11f77",
+   "id": "b84ada51",
    "desde": 9.3,
    "hasta": 24,
    "oculto": false,
@@ -640,7 +640,7 @@
    "rumbo": 0
   },
   {
-   "id": "4cf76c47",
+   "id": "aa3a9a21",
    "desde": 9.3,
    "hasta": 24,
    "oculto": false,
@@ -663,7 +663,7 @@
    "rumbo": 0
   },
   {
-   "id": "a1ac917c",
+   "id": "940d8aa6",
    "desde": 14.1,
    "hasta": 24,
    "oculto": false,
@@ -686,7 +686,7 @@
    "rumbo": 270
   },
   {
-   "id": "45d470c5",
+   "id": "3a3f2288",
    "desde": 9.4,
    "hasta": 13.8,
    "oculto": false,
@@ -704,7 +704,7 @@
    "fundido": 0.4
   },
   {
-   "id": "d206e1b0",
+   "id": "7287e409",
    "desde": 14.1,
    "hasta": 24,
    "oculto": false,
@@ -736,7 +736,7 @@
    "anchoKm": 0.12
   },
   {
-   "id": "4b180634",
+   "id": "c53fe2ac",
    "desde": 14.3,
    "hasta": 24,
    "oculto": false,
@@ -768,7 +768,7 @@
    "anchoKm": 0.12
   },
   {
-   "id": "2757c6c0",
+   "id": "e02260aa",
    "desde": 14.4,
    "hasta": 18.8,
    "oculto": false,
@@ -787,7 +787,7 @@
    "fundido": 0.4
   },
   {
-   "id": "d2940ed0",
+   "id": "217bfd48",
    "desde": 19.2,
    "hasta": 23.6,
    "oculto": false,
@@ -805,7 +805,7 @@
    "fundido": 0.4
   },
   {
-   "id": "a51ef5fa",
+   "id": "9adeff58",
    "desde": 19.6,
    "hasta": 23.6,
    "oculto": false,
@@ -824,7 +824,7 @@
    "fundido": 0.4
   },
   {
-   "id": "aebb00bb",
+   "id": "93747026",
    "desde": 24.05,
    "hasta": 28,
    "oculto": false,
@@ -842,7 +842,7 @@
    "fundido": 0.5
   },
   {
-   "id": "2d7741d1",
+   "id": "037b12ac",
    "desde": 24.05,
    "hasta": 27.95,
    "oculto": false,
