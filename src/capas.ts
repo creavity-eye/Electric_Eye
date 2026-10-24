@@ -2532,7 +2532,7 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
   medir('ae.ciudadesTapadas', () => ciudadesTapadas(map, p, textos, pins, t));
   if (map.getSource('mm-ataques')) medir('ae.fijar:mm-ataques', () => fijar(map, 'mm-ataques', fc(ataques)));
   if (map.getSource('mm-moviles')) medir('ae.fijar:mm-moviles', () => fijar(map, 'mm-moviles', fc(moviles)));
-  if (map.getSource('mm-pins')) medir('ae.fijarModelos', () => fijarModelos(map, modelos, t));
+  if (map.getSource('mm-pins')) medir('ae.fijarModelos', () => fijarModelos(map, modelos, t, p.estilo === 'videojuego' ? 'videojuego' : 'estudio'));
   if (map.getSource('mm-pins')) medir('ae.fijarAtaques', () => fijarAtaques(map, ataques3d, t));
   // Monumentos 3D de la ciudad real (solo si el estilo lleva ciudad 3D; src/hitos3d.ts).
   medir('ae.fijarEdificios3d', () => fijarEdificios3d(map)); // edificios a escala de calle, antes que árboles y monumentos
