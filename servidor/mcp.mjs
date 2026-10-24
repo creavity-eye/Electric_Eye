@@ -6,6 +6,7 @@ import {esDe, zonaResaltada} from './zona-epoca.mjs';
 import {request as httpRequest} from 'node:http';
 import {asignarBandos} from './bandos-leyenda.mjs';
 import {aplicarEstiloPedido} from './estilo-pedido.mjs';
+import {tomasDeEstilo} from './videojuego.mjs';
 import {existsSync, readdirSync, readFileSync, statSync, writeFileSync, mkdirSync} from 'node:fs';
 import {dirname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -1115,7 +1116,7 @@ servidor.registerTool('ciudad', {
     const inclinacion = tres ? (p.alto > p.ancho ? 62 : 60) : p.estilo === 'atlas' ? inclinacionPorDefecto(p) : e.inclinacion;
     const m = montarPlanos([{tipo: 'establecer', desde, duracion, centro: e.centro, zoom: e.zoom - (p.alto > p.ancho ? 0.8 : 0),
       rumbo: e.rumbo, inclinacion}], ctx, {previo, inicio: desde});
-    const nuevos = m.kfs.map((k) => ({id: randomUUID().slice(0, 8), ...k}));
+    const nuevos = tomasDeEstilo(p, m.kfs).map((k) => ({id: randomUUID().slice(0, 8), ...k})); // videojuego: 52°
     const despues = existentes.filter((k) => k.t > m.fin + 0.05);
     if (despues.length) despues[0].corte = true;
     p.camara = [...existentes.filter((k) => k.t < desde - 0.05), ...nuevos, ...despues].sort((a, b) => a.t - b.t);
@@ -1392,7 +1393,7 @@ servidor.registerTool('planos_de_camara', {
   // En modo anadir, el plano nuevo corta desde la toma anterior que ya había (o se encadena con ella).
   const previo = modo === 'anadir' ? existentes.filter((k) => k.t < inicio - 0.05).at(-1) ?? null : null;
   const m = montarPlanos(planos, ctx, {previo, inicio});
-  const nuevos = m.kfs.map((k) => ({id: randomUUID().slice(0, 8), ...k}));
+  const nuevos = tomasDeEstilo(p, m.kfs).map((k) => ({id: randomUUID().slice(0, 8), ...k})); // videojuego: 52°
   const ini = Math.min(...nuevos.map((k) => k.t));
   const fin = m.fin;
   if (modo === 'anadir') {
@@ -1516,7 +1517,7 @@ servidor.registerTool('plantilla_reel', {
   }
   const p = await proyectoActual();
   const m = montarPlanos(r.planos.map(({n: _n, bloque: _b, ...x}) => x), contextoCamara(p), {inicio: 0});
-  p.camara = m.kfs.map((k) => ({id: randomUUID().slice(0, 8), ...k})).sort((a, b) => a.t - b.t);
+  p.camara = tomasDeEstilo(p, m.kfs).map((k) => ({id: randomUUID().slice(0, 8), ...k})).sort((a, b) => a.t - b.t);
   p.duracion = r.duracion;
   // La fecha de la esquina no pasa por completar: se añade tal cual (como la de epoca).
   p.elementos = p.elementos.filter((e) => e.tipo !== 'fecha' || !r.elementos.some((x) => x.tipo === 'fecha'));

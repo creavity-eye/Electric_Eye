@@ -23,13 +23,20 @@ fuerte, reflejos más vivos, tonos ACES). Elegible en el editor, el MCP, el chat
 `scripts/prueba-videojuego.mjs` (en la puerta). Hojas antes/después: `docs/img/videojuego-naval.jpg` y
 `docs/img/videojuego-ataque.jpg` (`scripts/videojuego/hoja.mjs`).
 
-**Fase 2 (pendiente).**
+**Fase 2, primera tanda (hecha, 24-10-2026).** Cámara de estrategia también en el servidor MCP: los planos de
+`planos_de_camara`, el `establecer` de ciudad y la plantilla de reel pasan por `tomasDeEstilo` (`servidor/videojuego.mjs`,
+copia JS de `src/videojuego.ts`). Anillo de selección de juego bajo las unidades de tierra de un bando (filo luminoso y
+halo de su color, materiales propios; no en buques, aviones, mercantes ni civiles), visible solo con el acabado
+'videojuego' (`src/modelos3d.ts`, `crearAnilloJuego`). Prueba: `scripts/prueba-videojuego.mjs` (bloques 5 y 6). Hoja:
+`docs/img/videojuego-ataque-fase2.jpg` (antes: `docs/img/videojuego-ataque.jpg`).
+
+**Fase 2 (lo que queda).**
 - Plano de héroe: cielo de nubes volumétricas y sol con halo (bloom) para primeros planos de una pieza.
 - Holograma de resalte con contorno y rótulo 3D anclado a una parte de la pieza («TWIN ENGINES»).
 - Rayos X: material fantasma (fresnel) + interior en 3–5 piezas estrella (F-15/F-16, tanque, misil, Starship).
 - HUD de puntería IR (filtro térmico + retícula 2D).
 - Materiales de juego por pieza (texturas PBR, contorno tipo cel en los cantos) sin tocar los materiales compartidos del
   acabado de estudio: hoy el acabado solo cambia luces, entorno y tonos de la escena.
-- Vegetación y edificios instanciados en el relieve a escala de batalla; unidades con selección/anillo de juego.
-- Cámara de estrategia también en el servidor MCP (planos montados con montarPlanos a 52° en lugar de en planta).
+- Vegetación y edificios instanciados en el relieve a escala de batalla.
+- Anillo de selección animado (pulso o giro) y barra de vida/estado sobre la unidad.
 

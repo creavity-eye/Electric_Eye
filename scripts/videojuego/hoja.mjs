@@ -67,7 +67,7 @@ for (const id of PLANTILLAS) {
     });
     return c.toDataURL('image/jpeg', 0.86);
   }, [[antes, despues], tiempos, `Plantilla «${id}» · antes y después del estilo videojuego`]);
-  const salida = join(RAIZ, 'docs', 'img', `videojuego-${id}.jpg`);
+  const salida = join(RAIZ, 'docs', 'img', `videojuego-${id}${process.env.SUFIJO ?? ''}.jpg`);
   mkdirSync(dirname(salida), {recursive: true});
   writeFileSync(salida, Buffer.from(url.split(',')[1], 'base64'));
   console.log(`✓ ${id} en ${Math.round((Date.now() - t0) / 1000)} s → ${salida}`);

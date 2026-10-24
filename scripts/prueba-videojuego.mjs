@@ -5,6 +5,8 @@
 import {readFileSync} from 'node:fs';
 import {camaraEstrategia, INCLINACION_VIDEOJUEGO, RUMBO_VIDEOJUEGO} from '../src/videojuego.ts';
 import {estiloPedido} from '../servidor/estilo-pedido.mjs';
+import * as srv from '../servidor/videojuego.mjs';
+import {montarPlanos} from '../servidor/direccion.mjs';
 
 let fallos = 0;
 const ok = (cond, msg) => { if (!cond) { fallos++; console.log('FALLO', msg); } };
@@ -43,6 +45,21 @@ ok(/ACESFilmicToneMapping/.test(bloque('videojuego')), 'el acabado de juego no u
 ok(/fijarModelos\(map, modelos, t, p\.estilo === 'videojuego' \? 'videojuego' : 'estudio'\)/.test(leer('src/capas.ts')),
   'src/capas.ts no pasa el acabado del estilo a las piezas 3D');
 ok(/aplicarAspecto3d\(this\.escena, this\.aspecto\)/.test(m3d), 'la capa 3D no aplica su acabado al pintar');
+
+// 5. Fase 2 · cámara de estrategia en el MCP: la copia del servidor da lo mismo que la del editor y montarPlanos (los
+// planos montados por planos_de_camara, establecer y la plantilla de reel) pasa por ella con el estilo videojuego.
+ok(JSON.stringify(srv.camaraEstrategia(tomas)) === JSON.stringify(r), 'servidor/videojuego.mjs no coincide con src/videojuego.ts');
+const kfs = montarPlanos([{tipo: 'establecer', desde: 0, duracion: 3, centro: [10, 50], zoom: 5, inclinacion: 0}],
+  {ancho: 1920, alto: 1080}, {inicio: 0}).kfs;
+const vj = srv.tomasDeEstilo({estilo: 'videojuego'}, kfs);
+ok(kfs.length && vj.every((k) => k.seguir || k.inclinacion >= 35), 'montarPlanos + videojuego deja tomas en planta');
+ok(srv.tomasDeEstilo({estilo: 'atlas'}, kfs) === kfs, 'tomasDeEstilo toca tomas de otro estilo');
+ok((mcp.match(/tomasDeEstilo\(p, m\.kfs\)/g) ?? []).length === 3, 'servidor/mcp.mjs: algún montarPlanos sin cámara de estrategia');
+
+// 6. Fase 2 · anillo de selección de juego bajo las unidades de tierra, solo con el acabado videojuego.
+ok(/const crearAnilloJuego/.test(m3d) && /i\.anillo\.visible = this\.aspecto === 'videojuego' && altura <= 0/.test(m3d),
+  'sin anillo de selección de juego (o no depende del acabado)');
+ok(/halo\.userData\.propio = true/.test(m3d), 'el anillo debe usar materiales propios (regla 22)');
 
 console.log(fallos ? `${fallos} fallo(s) en el estilo videojuego` : 'estilo videojuego: cámara, registro y acabado 3D correctos');
 process.exit(fallos ? 1 : 0);

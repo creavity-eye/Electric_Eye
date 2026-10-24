@@ -108,3 +108,10 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
   (`servidor/direccion.mjs`): los planos `zoom_in`/`zoom_out` no avisan de velocidad de zoom, y a escala local
   (`CAMARA.zoomLocal` = 10) no se exige la inclinación mínima del atlas. Y medir antes de optimizar: el pico de
   `getProgramParameter`/`texSubImage2D` tras la Demo no se reprodujo en 3 mediciones (mediana 0,2 s), así que no se tocó.
+- **Una regla de cámara de estilo tiene que vivir en cada sitio que monta tomas, no solo en el editor** (24-10,
+  h-videojuego-2). La cámara de estrategia de la fase 1 solo se aplicaba al elegir el estilo en el editor o el chat: los
+  planos que monta el MCP (`planos_de_camara`, `establecer` de ciudad, plantilla de reel) salían en planta con el estilo
+  videojuego. Ahora `servidor/videojuego.mjs` (`tomasDeEstilo`) envuelve los tres `montarPlanos` del MCP; es copia JS de
+  `src/videojuego.ts` porque el servidor corre sin compilar, y la prueba exige que las dos copias den lo mismo. Y lo que
+  depende del acabado (el anillo de selección) se crea siempre con materiales propios y se enciende en `render` según
+  `aspecto`: la caché de piezas no se rehace al cambiar de estilo.

@@ -611,6 +611,32 @@ const crearMarca = (manga: number, color: string) => {
 };
 
 /**
+ * Anillo de selección de juego (estilo videojuego, H fase 2) bajo las unidades de tierra de un bando: círculo de su
+ * color con filo luminoso y halo tenue, como la selección de un RTS. Va en todas las unidades militares de superficie
+ * no navales (los buques ya llevan su marca); la capa lo enciende solo con el acabado 'videojuego'. Materiales propios.
+ */
+export const RADIO_ANILLO_JUEGO = 0.62;
+const crearAnilloJuego = (color: string) => {
+  const g = new THREE.Group();
+  const r = RADIO_ANILLO_JUEGO;
+  const halo = new THREE.MeshBasicMaterial({color, transparent: true, opacity: 0.18, depthWrite: false});
+  const filo = new THREE.MeshBasicMaterial({color: new THREE.Color(color).lerp(new THREE.Color('#FFFFFF'), 0.35),
+    transparent: true, opacity: 0.9, depthWrite: false});
+  halo.userData.propio = true;
+  filo.userData.propio = true;
+  const mh = new THREE.Mesh(new THREE.RingGeometry(r * 0.78, r * 1.08, 64), halo);
+  const mf = new THREE.Mesh(new THREE.RingGeometry(r * 0.94, r, 64), filo);
+  for (const o of [mh, mf]) {
+    o.renderOrder = -4;
+    o.frustumCulled = false;
+    g.add(o);
+  }
+  g.position.z = 0.0006;
+  g.visible = false;
+  return g;
+};
+
+/**
  * Luz de las unidades 3D (la usan el mapa y la hoja de catálogo de scripts/catalogo-3d): luz de estudio de tres puntos
  * sobre el sol fijo que proyecta las sombras. Clave cálida desde el sol, relleno frío y suave del lado contrario (las
  * caras en sombra se siguen leyendo, azuladas como bajo cielo abierto) y un contraluz rasante que despega el perfil de
@@ -705,6 +731,8 @@ export const fueraDeTonos = (o: THREE.Object3D) => o.traverse((x) => {
 
 type Instancia = {raiz: THREE.Object3D; giro: THREE.Object3D; modelo: THREE.Object3D; mats: THREE.Material[]; sombra: THREE.Mesh;
   estela: THREE.Mesh | null; mov: Movimiento | null; contacto: THREE.Mesh | null; marca: THREE.Group | null;
+  /** Anillo de selección del estilo videojuego (unidades de tierra de un bando; oculto con el acabado de estudio). */
+  anillo: THREE.Group | null;
   /** Materiales de la pieza compartidos con las demás copias (hasta que se funde: ver privatizar). */
   compartidos: boolean;
   /** Mallas de cada nivel de detalle (vacías si la pieza no tiene detalle lejano) y el nivel puesto. */
@@ -818,6 +846,9 @@ class Capa3d implements CustomLayerInterface {
     const marca = naval && !esNeutral(d.modelo) ? crearMarca(manga, d.color) : null;
     if (contacto) giro.add(contacto);
     if (marca) giro.add(marca);
+    const anillo = !pieza && !naval && !esNeutral(d.modelo) && !(claseMovimiento(d.modelo)?.tipo === 'aire')
+      ? crearAnilloJuego(d.color) : null;
+    if (anillo) giro.add(anillo);
     const raiz = new THREE.Group();
     raiz.add(giro, sombra);
     raiz.visible = false;
@@ -828,7 +859,7 @@ class Capa3d implements CustomLayerInterface {
       if (mm) for (const x of Array.isArray(mm) ? mm : [mm]) if (!mats.includes(x) && !x.userData.propio) mats.push(x);
     });
     const compartidos = OPTIMIZAR_3D && !externo && !pieza && Boolean(modelo.userData.optimizada);
-    i = {raiz, giro, modelo, mats, sombra, estela, mov, contacto, marca, compartidos, lod: mallasLod(modelo), lejos: null};
+    i = {raiz, giro, modelo, mats, sombra, estela, mov, contacto, marca, anillo, compartidos, lod: mallasLod(modelo), lejos: null};
     this.escena.add(raiz);
     lista[n] = i;
     return i;
@@ -960,6 +991,13 @@ class Capa3d implements CustomLayerInterface {
           const [relleno, filo] = i.marca.children as THREE.Mesh[];
           (relleno.material as THREE.MeshBasicMaterial).opacity = 0.15 * d.op;
           (filo.material as THREE.MeshBasicMaterial).opacity = 0.55 * d.op;
+        }
+        if (i.anillo) {
+          // Solo en el estilo videojuego y con la unidad en el suelo (lo que vuela no se «selecciona» en el mapa).
+          i.anillo.visible = this.aspecto === 'videojuego' && altura <= 0;
+          const [halo, filo] = i.anillo.children as THREE.Mesh[];
+          (halo.material as THREE.MeshBasicMaterial).opacity = 0.18 * d.op;
+          (filo.material as THREE.MeshBasicMaterial).opacity = 0.9 * d.op;
         }
         if (i.estela) animarEstela(i.estela, this.tiempo, d.velocidad ?? 0, d.op);
         if (i.mov) {
