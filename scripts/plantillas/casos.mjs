@@ -842,6 +842,8 @@ export const CASOS = [
   // llegada de los prusianos por el este (Plancenoit) y el último ataque de la Guardia. Napoleón abdicó el 22-6-1815.
   batallaHistorica({
     id: 'waterloo', nombre: 'Waterloo', anioTexto: '1815', subtitulo: '18 de junio de 1815', anio: 1815, maniobra9x16: 0.008,
+    // Waterloo ya tiene filas hondas (coraceros abajo): en 9:16 la formación no se abre (se saldría por abajo).
+    formacion9x16: [1, 1],
     campo: [4.4048, 50.6784], capital: {nombre: 'Bruselas', en: [4.3517, 50.8467]},
     gancho: {centro: [4.0, 49.6], zoom: 4.9}, contexto: {centro: [4.37, 50.75], zoom: 10.8, rotulo: [4.31, 50.81]},
     cierre: {centro: [4.2, 50.3], zoom: 6.4},

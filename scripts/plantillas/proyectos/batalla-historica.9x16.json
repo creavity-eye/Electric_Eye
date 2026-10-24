@@ -1,7 +1,7 @@
 {
  "version": 1,
- "id": "20261024191447-5pu2",
- "creado": "2026-10-24T19:14:47.931Z",
+ "id": "20261024193308-gpcv",
+ "creado": "2026-10-24T19:33:08.975Z",
  "nombre": "Cannas",
  "ancho": 1080,
  "alto": 1920,
@@ -31,7 +31,7 @@
  "esquema": 2,
  "camara": [
   {
-   "id": "c59cd9f8",
+   "id": "4e6f29db",
    "t": 0,
    "centro": [
     12.5,
@@ -45,7 +45,7 @@
    "plano": "plano_general"
   },
   {
-   "id": "6e5cd46e",
+   "id": "153b8c13",
    "t": 2.49,
    "centro": [
     12.5,
@@ -58,7 +58,7 @@
    "vuelo": false
   },
   {
-   "id": "949a08df",
+   "id": "57bc1c51",
    "t": 2.5,
    "centro": [
     12.5,
@@ -74,7 +74,7 @@
    "ritmo": true
   },
   {
-   "id": "d361e811",
+   "id": "29b232c4",
    "t": 4.99,
    "centro": [
     12.5,
@@ -87,7 +87,7 @@
    "vuelo": false
   },
   {
-   "id": "4a9fddce",
+   "id": "354dc594",
    "t": 5,
    "centro": [
     13.28887,
@@ -102,7 +102,7 @@
    "plano": "plano_medio"
   },
   {
-   "id": "a0585ad8",
+   "id": "bba4019a",
    "t": 8.99,
    "centro": [
     14.55055,
@@ -115,7 +115,7 @@
    "vuelo": false
   },
   {
-   "id": "ec7e3cfd",
+   "id": "432bed58",
    "t": 9,
    "centro": [
     16.15186,
@@ -130,7 +130,7 @@
    "plano": "plano_general"
   },
   {
-   "id": "6ef697bf",
+   "id": "d3f0fd74",
    "t": 11.49,
    "centro": [
     16.15186,
@@ -143,7 +143,7 @@
    "vuelo": false
   },
   {
-   "id": "5a97111a",
+   "id": "ed9284d1",
    "t": 11.5,
    "centro": [
     16.15186,
@@ -159,7 +159,7 @@
    "ritmo": true
   },
   {
-   "id": "a82d6c13",
+   "id": "246cc987",
    "t": 13.99,
    "centro": [
     16.15186,
@@ -172,7 +172,7 @@
    "vuelo": false
   },
   {
-   "id": "2cb23132",
+   "id": "3b918e2e",
    "t": 14,
    "centro": [
     16.15033,
@@ -187,7 +187,7 @@
    "plano": "plano_general"
   },
   {
-   "id": "64376935",
+   "id": "9b50384f",
    "t": 16.49,
    "centro": [
     16.15033,
@@ -200,7 +200,7 @@
    "vuelo": false
   },
   {
-   "id": "4363662f",
+   "id": "0239aff0",
    "t": 16.5,
    "centro": [
     16.15033,
@@ -216,7 +216,7 @@
    "ritmo": true
   },
   {
-   "id": "7b343a45",
+   "id": "6560ffbb",
    "t": 18.99,
    "centro": [
     16.15033,
@@ -229,7 +229,7 @@
    "vuelo": false
   },
   {
-   "id": "faf8ca25",
+   "id": "fb30a443",
    "t": 19,
    "centro": [
     16.14273,
@@ -244,7 +244,7 @@
    "plano": "plano_medio"
   },
   {
-   "id": "00d8b64c",
+   "id": "c31985dd",
    "t": 21.49,
    "centro": [
     16.16327,
@@ -257,7 +257,7 @@
    "vuelo": false
   },
   {
-   "id": "29e2c45a",
+   "id": "a16aa81e",
    "t": 21.5,
    "centro": [
     16.16335,
@@ -273,7 +273,7 @@
    "ritmo": true
   },
   {
-   "id": "899bd9de",
+   "id": "cd49d483",
    "t": 23.99,
    "centro": [
     16.18389,
@@ -286,7 +286,7 @@
    "vuelo": false
   },
   {
-   "id": "0b4ef491",
+   "id": "4fee604e",
    "t": 24,
    "centro": [
     16.15252,
@@ -301,7 +301,7 @@
    "plano": "zoom_out"
   },
   {
-   "id": "663664f7",
+   "id": "5a40ab11",
    "t": 28,
    "centro": [
     16.15252,
@@ -316,7 +316,7 @@
  ],
  "elementos": [
   {
-   "id": "0c2cc01c",
+   "id": "a2889ce9",
    "tipo": "epoca",
    "nombre": "Época 216 a. C.",
    "anio": -216,
@@ -326,7 +326,7 @@
    "oculto": false
   },
   {
-   "id": "7c7ee241",
+   "id": "d8a8e023",
    "tipo": "pais",
    "nombre": "Roma",
    "iso": "Roma",
@@ -343,7 +343,7 @@
    "fijo": true
   },
   {
-   "id": "2f138de0",
+   "id": "18ab3e7a",
    "tipo": "pais",
    "nombre": "Cartago",
    "iso": "Cartago",
@@ -360,7 +360,7 @@
    "fijo": true
   },
   {
-   "id": "d88f1f9b",
+   "id": "4e861e9b",
    "tipo": "fecha",
    "nombre": "Fecha",
    "texto": "",
@@ -370,7 +370,7 @@
    "oculto": false
   },
   {
-   "id": "9e903f5e",
+   "id": "fb7050e2",
    "tipo": "leyenda",
    "nombre": "Leyenda",
    "desde": 0,
@@ -379,7 +379,7 @@
    "oculto": false
   },
   {
-   "id": "d7f490b1",
+   "id": "72faa21c",
    "tipo": "epoca",
    "nombre": "Época 216 a. C.",
    "anio": -216,
@@ -389,7 +389,7 @@
    "oculto": false
   },
   {
-   "id": "f40bcfce",
+   "id": "2b23fe6c",
    "tipo": "epoca",
    "nombre": "Época 216 a. C.",
    "anio": -216,
@@ -399,7 +399,7 @@
    "oculto": false
   },
   {
-   "id": "ca271a10",
+   "id": "1b1343f1",
    "tipo": "pais",
    "nombre": "Roma",
    "iso": "Roma",
@@ -416,7 +416,7 @@
    "fijo": true
   },
   {
-   "id": "7eef3b04",
+   "id": "e206862a",
    "tipo": "pais",
    "nombre": "Cartago",
    "iso": "Cartago",
@@ -433,7 +433,7 @@
    "fijo": true
   },
   {
-   "id": "6d246755",
+   "id": "adb16528",
    "desde": 0,
    "hasta": 4.9,
    "oculto": false,
@@ -447,7 +447,7 @@
    "lectura": "titulo"
   },
   {
-   "id": "bc80cef7",
+   "id": "152668bf",
    "desde": 5.05,
    "hasta": 9,
    "oculto": false,
@@ -465,7 +465,7 @@
    "fundido": 0.3
   },
   {
-   "id": "443fe281",
+   "id": "0cac7f5c",
    "desde": 5.05,
    "hasta": 9,
    "oculto": false,
@@ -491,7 +491,7 @@
    "estilo": "linea"
   },
   {
-   "id": "0614b871",
+   "id": "fd398841",
    "desde": 5.3,
    "hasta": 9,
    "oculto": false,
@@ -510,7 +510,7 @@
    "fundido": 0.4
   },
   {
-   "id": "7238d5f7",
+   "id": "d17ded81",
    "desde": 9.1,
    "hasta": 24,
    "oculto": false,
@@ -533,7 +533,7 @@
    "rumbo": 180
   },
   {
-   "id": "ad220ade",
+   "id": "d66fe3a7",
    "desde": 9.1,
    "hasta": 24,
    "oculto": false,
@@ -556,7 +556,7 @@
    "rumbo": 180
   },
   {
-   "id": "bd395cb9",
+   "id": "be43dad3",
    "desde": 9.1,
    "hasta": 24,
    "oculto": false,
@@ -579,7 +579,7 @@
    "rumbo": 180
   },
   {
-   "id": "ebd925a4",
+   "id": "ce9f1af6",
    "desde": 9.1,
    "hasta": 24,
    "oculto": false,
@@ -602,7 +602,7 @@
    "rumbo": 180
   },
   {
-   "id": "09fbe2db",
+   "id": "b20c5188",
    "desde": 9.1,
    "hasta": 24,
    "oculto": false,
@@ -625,7 +625,7 @@
    "rumbo": 180
   },
   {
-   "id": "36023643",
+   "id": "d6d0d623",
    "desde": 9.3,
    "hasta": 24,
    "oculto": false,
@@ -648,7 +648,7 @@
    "rumbo": 0
   },
   {
-   "id": "cd326f9a",
+   "id": "d99fdd45",
    "desde": 9.3,
    "hasta": 24,
    "oculto": false,
@@ -671,7 +671,7 @@
    "rumbo": 0
   },
   {
-   "id": "0d6b70bd",
+   "id": "5fef27e6",
    "desde": 9.3,
    "hasta": 24,
    "oculto": false,
@@ -694,7 +694,7 @@
    "rumbo": 0
   },
   {
-   "id": "b8fc41d1",
+   "id": "a83b7fca",
    "desde": 9.3,
    "hasta": 24,
    "oculto": false,
@@ -717,7 +717,7 @@
    "rumbo": 0
   },
   {
-   "id": "01b42f48",
+   "id": "45503d84",
    "desde": 9.4,
    "hasta": 13.8,
    "oculto": false,
@@ -735,7 +735,7 @@
    "fundido": 0.4
   },
   {
-   "id": "73cbb867",
+   "id": "acafc0d4",
    "desde": 14.1,
    "hasta": 24,
    "oculto": false,
@@ -767,7 +767,7 @@
    "anchoKm": 0.12
   },
   {
-   "id": "12ab22aa",
+   "id": "05718296",
    "desde": 14.3,
    "hasta": 24,
    "oculto": false,
@@ -799,7 +799,7 @@
    "anchoKm": 0.12
   },
   {
-   "id": "9eb99226",
+   "id": "0707841e",
    "desde": 14.4,
    "hasta": 18.8,
    "oculto": false,
@@ -818,7 +818,7 @@
    "fundido": 0.4
   },
   {
-   "id": "b0e4095b",
+   "id": "16b1f7e6",
    "desde": 19.2,
    "hasta": 23.6,
    "oculto": false,
@@ -836,7 +836,7 @@
    "fundido": 0.4
   },
   {
-   "id": "3a2fd22c",
+   "id": "855dc9d8",
    "desde": 19.6,
    "hasta": 23.6,
    "oculto": false,
@@ -855,7 +855,7 @@
    "fundido": 0.4
   },
   {
-   "id": "0e82023e",
+   "id": "2c890d2f",
    "desde": 24.05,
    "hasta": 28,
    "oculto": false,
@@ -873,7 +873,7 @@
    "fundido": 0.5
   },
   {
-   "id": "1ac10ede",
+   "id": "6d599aa5",
    "desde": 24.05,
    "hasta": 27.95,
    "oculto": false,
