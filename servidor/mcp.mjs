@@ -22,6 +22,7 @@ import {imagenComoDataUrl as fotoCommonsDataUrl} from './retratos.mjs';
 import {elementosPersistentes, normalizar as normalizarNombre, objetosDeTexto, recortarVidas} from './vida-guion.mjs';
 import {ajustarLectura, revisarLegibilidad, revisarSolapesPantalla, sinFallosNuevos} from './legibilidad.mjs';
 import {duracionPropuesta, LECTURA, lecturaDe, revisarLectura, revisarPlanosTexto, textoDeLectura, TIPOS_LECTURA, tramosDePlanos} from './lectura.mjs';
+import {cifrasSinFuente, datoConFuente, FUENTES_DATOS} from './datos/conectores.mjs';
 import {carpetaRevision, iniciarPuente, puenteActivo, PUERTO, PUERTO_WEB} from './puente.mjs';
 import {avisoPais, buscarModelos, exigirModelo, fichaCorta, parecidasA, PIEZAS, resolverModelo, resolverPaisCatalogo, resumenCatalogo} from './catalogo3d.mjs';
 import {anchoFichaPx, avisosCamara, BANDOS, CAMARA, colorDe, ESCALA_FICHA_GRANDE, hileraDeFichas, ICONOS_EMBLEMA, montarPlanos,
@@ -2962,6 +2963,8 @@ export const revisarProyecto = (p, ajustesHitos = null) => {
     fallos.push(`Hay ${coloreados.length} país(es) o zona(s) en color y ninguna leyenda: añade un elemento leyenda (con el bando de ` +
       'cada color) para que se sepa qué significa cada color.');
   }
+  // Datos con fuente automática (regla 19): toda cifra en pantalla tiene fuente (conector o registro de cifras verificadas).
+  fallos.push(...cifrasSinFuente(p));
   return fallos;
 };
 
@@ -3168,6 +3171,30 @@ const fraccionEnTierra = (p, e) => {
   }
   return si / n;
 };
+
+servidor.registerTool('dato_con_fuente', {
+  title: 'Cifra con su fuente (APIs abiertas)',
+  description: 'OBLIGATORIO para cualquier cifra que vaya a salir en pantalla (cifra, columna, gráfico): no escribas cifras de memoria. ' +
+    'Consulta una API abierta con licencia libre y devuelve valor, unidad, fecha del dato, fuente, URL y fecha de consulta (caché ' +
+    'en disco 30 días). Fuentes: banco-mundial {indicador: "SP.POP.TOTL", pais: "CL", anio?} · wikidata {qid: "Q298", propiedad: ' +
+    '"P1082"} · eia {ruta: "international/data", facetas: {activityId: 1, productId: 57, countryRegionId: "SAU", unit: "TBPD"}} · ' +
+    'r4v {pais?} (refugiados y migrantes de Venezuela) · acnur {origen: "VEN", asilo?: "COL", anio, campo?}. Con aplicar_a (id de ' +
+    'un elemento cifra, columna o gráfico) le pone el valor (si no es gráfico) y el sello fuenteDato que revisar_proyecto exige; cita ' +
+    'la fuente en la etiqueta o en «fuente».',
+  inputSchema: {fuente: z.enum(FUENTES_DATOS), parametros: z.record(z.any()).default({}), aplicar_a: z.string().optional()},
+}, async ({fuente, parametros, aplicar_a}) => {
+  const d = await datoConFuente({fuente, ...parametros});
+  if (aplicar_a) {
+    const p = await proyectoActual();
+    const e = p.elementos.find((x) => x.id === aplicar_a);
+    if (!e) throw new Error(`No hay elemento con id ${aplicar_a}`);
+    const previo = e.fuenteDato?.fuente === d.fuente ? e.fuenteDato.valores ?? [] : [];
+    e.fuenteDato = {fuente: d.fuente, url: d.url, consultado: d.consultado, valor: d.valor, valores: [...previo, d.valor]};
+    if (e.tipo !== 'grafico') e.valor = d.valor;
+    await cargar(p);
+  }
+  return texto(d);
+});
 
 servidor.registerTool('revisar_proyecto', {
   title: 'Revisar el proyecto antes de exportar',
