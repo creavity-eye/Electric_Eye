@@ -5,7 +5,7 @@
 import type {CustomLayerInterface, Map as MapLibre} from 'maplibre-gl';
 import {MercatorCoordinate} from 'maplibre-gl';
 import * as THREE from 'three';
-import {CEL_BLANDO, CEL_PASOS, colorVida, CONTORNO_COLOR, CONTORNO_GROSOR, normalesSuavizadas, segmentosVida, type ClaseJuego} from './videojuego';
+import {CEL_BLANDO, CEL_PASOS, colorVida, CONTORNO_COLOR, CONTORNO_GROSOR, normalesSuavizadas, segmentosVida, TEXTURA_JUEGO_N, texturaJuego, bordesJuego, type ClaseJuego} from './videojuego';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {desfaseZoom} from './camara';
@@ -783,10 +783,35 @@ export const claseJuego = (modelo: string): ClaseJuego => {
  * CEL_PASOS bandas por unidad de luminancia, fundido CEL_BLANDO). El reflejo, el entorno y la luz del cielo no se tocan.
  * Siempre un clon: el material de partida (compartido entre copias y escenas) queda intacto (regla 22).
  */
-const materialCel = (x: THREE.Material) => {
+const materialCel = (x: THREE.Material, clase: ClaseJuego = null, escala = 1) => {
   const n = x.clone();
   n.userData = {...x.userData, juego: true};
+  const tex = clase ? texturaClase(clase) : null;
   n.onBeforeCompile = (sh) => {
+    if (tex) {
+      // Texturas de juego (tanda PBR): triplanar en coordenadas de la malla (sin UV), rugosidad, suciedad y bordes gastados.
+      sh.uniforms.mapaJuego = {value: tex};
+      sh.uniforms.escalaJuego = {value: escala};
+      sh.vertexShader = sh.vertexShader
+        .replace('#include <common>', '#include <common>\nattribute float bordeJuego;\nvarying vec3 vPosJ;\nvarying vec3 vNorJ;\nvarying float vBordeJ;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\n  vPosJ = position; vNorJ = normal; vBordeJ = bordeJuego;');
+      sh.fragmentShader = sh.fragmentShader
+        .replace('#include <common>', '#include <common>\nuniform sampler2D mapaJuego;\nuniform float escalaJuego;\nvarying vec3 vPosJ;\nvarying vec3 vNorJ;\nvarying float vBordeJ;')
+        .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+      {
+        vec3 nJ = normalize(vNorJ);
+        vec3 bJ = pow(abs(nJ), vec3(4.0)); bJ /= (bJ.x + bJ.y + bJ.z + 1e-5);
+        vec3 pJ = vPosJ * escalaJuego;
+        vec4 tJ = texture2D(mapaJuego, pJ.yz) * bJ.x + texture2D(mapaJuego, pJ.xz) * bJ.y + texture2D(mapaJuego, pJ.xy) * bJ.z;
+        roughnessFactor = clamp(roughnessFactor * mix(0.7, 1.3, tJ.r), 0.04, 1.0);
+        float abajoJ = 0.55 + 0.45 * smoothstep(0.3, -0.7, nJ.y);
+        float sucJ = tJ.g * abajoJ;
+        diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.6, 0.53, 0.42), sucJ * 0.55);
+        float gasJ = smoothstep(0.35, 0.75, vBordeJ * (0.6 + tJ.b * 0.8));
+        diffuseColor.rgb = mix(diffuseColor.rgb, min(diffuseColor.rgb * 1.45 + 0.06, vec3(1.0)), gasJ * 0.5);
+        roughnessFactor = mix(roughnessFactor, roughnessFactor * 0.75, gasJ);
+      }`);
+    }
     sh.fragmentShader = sh.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
       {
         float lJ = dot(reflectedLight.directDiffuse, vec3(0.299, 0.587, 0.114));
@@ -795,8 +820,45 @@ const materialCel = (x: THREE.Material) => {
         reflectedLight.directDiffuse *= lJ > 1e-4 ? qJ / lJ : 0.0;
       }`);
   };
-  n.customProgramCacheKey = () => 'cel-juego';
+  n.customProgramCacheKey = () => (tex ? 'cel-juego-tex' : 'cel-juego');
   return n;
+};
+
+/**
+ * Texturas de juego (tanda PBR): una DataTexture por clase, generada la primera vez (src/videojuego.ts, texturaJuego) y
+ * compartida por todas las piezas de esa clase; marcada `propio` y fuera de los materiales (no la libera quien libere
+ * una pieza). Coste: TEXTURA_JUEGO_N² × 4 bytes por clase (64 KB), como mucho seis.
+ */
+const TEXTURA_REPETICION = 3;
+const texturasJuego = new Map<Exclude<ClaseJuego, null>, THREE.DataTexture>();
+const texturaClase = (clase: Exclude<ClaseJuego, null>) => {
+  let t = texturasJuego.get(clase);
+  if (t) return t;
+  t = new THREE.DataTexture(texturaJuego(clase), TEXTURA_JUEGO_N, TEXTURA_JUEGO_N, THREE.RGBAFormat);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.magFilter = THREE.LinearFilter;
+  t.minFilter = THREE.LinearMipmapLinearFilter;
+  t.generateMipmaps = true;
+  t.colorSpace = THREE.NoColorSpace;
+  t.userData = {propio: true, texturaJuego: clase};
+  t.needsUpdate = true;
+  texturasJuego.set(clase, t);
+  return t;
+};
+
+/**
+ * Atributo `bordeJuego` de una geometría (0 en caras lisas, →1 en aristas vivas: cuánto se separa la normal dura de la
+ * media). Se añade una vez; los materiales que no lo leen lo ignoran (no cambia posiciones, normales ni índices).
+ */
+const ponerBordes = (g: THREE.BufferGeometry) => {
+  if (g.attributes.bordeJuego || !g.attributes.normal) return;
+  const pos = g.attributes.position, nor = g.attributes.normal;
+  const p = new Float32Array(pos.count * 3), n = new Float32Array(pos.count * 3);
+  for (let v = 0; v < pos.count; v++) {
+    p[v * 3] = pos.getX(v); p[v * 3 + 1] = pos.getY(v); p[v * 3 + 2] = pos.getZ(v);
+    n[v * 3] = nor.getX(v); n[v * 3 + 1] = nor.getY(v); n[v * 3 + 2] = nor.getZ(v);
+  }
+  g.setAttribute('bordeJuego', new THREE.BufferAttribute(bordesJuego(p, n, pos.count), 1));
 };
 
 /** Material del contorno de silueta invertida: caras traseras empujadas por la normal, color de tinta (propio). */
@@ -851,15 +913,18 @@ type Juego = {orig: Map<THREE.Mesh, THREE.Material | THREE.Material[]>; cel: Map
  * en unidades de la malla: las piezas están normalizadas a largo 1 (la capa escala la raíz), así que es una fracción del
  * largo (CONTORNO_GROSOR) salvo en mallas con escala propia, donde se compensa con su escala media.
  */
-const prepararJuego = (modelo: THREE.Object3D): Juego => {
+const prepararJuego = (modelo: THREE.Object3D, clase: ClaseJuego = null): Juego => {
   const orig = new Map<THREE.Mesh, THREE.Material | THREE.Material[]>();
   const cel = new Map<THREE.Mesh, THREE.Material | THREE.Material[]>();
   const mapa = new Map<THREE.Material, THREE.Material>();
   const contornos: THREE.Mesh[] = [];
+  // Escala de la textura: TEXTURA_REPETICION mosaicos por largo de pieza (la raíz va a largo 1), compensando la escala
+  // propia de la primera malla que estrena cada material.
+  let escalaMalla = 1;
   const conv = (x: THREE.Material) => {
     if (x.userData.propio || x.transparent || !(x as THREE.MeshStandardMaterial).isMeshStandardMaterial) return x;
     let n = mapa.get(x);
-    if (!n) mapa.set(x, (n = materialCel(x)));
+    if (!n) mapa.set(x, (n = materialCel(x, clase, TEXTURA_REPETICION * escalaMalla)));
     return n;
   };
   const mallas: THREE.Mesh[] = [];
@@ -873,6 +938,10 @@ const prepararJuego = (modelo: THREE.Object3D): Juego => {
   let tinta: THREE.MeshBasicMaterial | null = null;
   for (const m of mallas) {
     orig.set(m, m.material);
+    const sm = new THREE.Vector3();
+    new THREE.Matrix4().multiplyMatrices(inv, m.matrixWorld).decompose(new THREE.Vector3(), new THREE.Quaternion(), sm);
+    escalaMalla = (Math.abs(sm.x) + Math.abs(sm.y) + Math.abs(sm.z)) / 3 || 1;
+    if (clase && !(m as THREE.InstancedMesh).isInstancedMesh) ponerBordes(m.geometry);
     cel.set(m, Array.isArray(m.material) ? m.material.map(conv) : conv(m.material));
     const mats = Array.isArray(m.material) ? m.material : [m.material];
     // Contorno solo en mallas opacas normales (no las instanciadas, ni cristales, estelas o marcas propias).
@@ -1064,12 +1133,12 @@ class Capa3d implements CustomLayerInterface {
    * mallas a los clones cel y muestra los contornos, o vuelve a los materiales de siempre. La lista de opacidades
    * (i.mats) sigue al juego puesto. Los contornos se funden con la pieza (opacidad por fotograma).
    */
-  private ponerJuego(i: Instancia, activo: boolean) {
+  private ponerJuego(i: Instancia, activo: boolean, clase: ClaseJuego = null) {
     if (!activo && !i.juego?.activo) return;
     if (activo && !i.juego) {
       // Con materiales compartidos, primero los propios: el clon cel parte de ellos y la fusión ya no hace falta.
       if (i.compartidos) this.privatizar(i);
-      i.juego = prepararJuego(i.modelo);
+      i.juego = prepararJuego(i.modelo, clase);
     }
     const j = i.juego!;
     if (j.activo === activo) return;
@@ -1219,7 +1288,7 @@ class Capa3d implements CustomLayerInterface {
         if (i.estela) i.estela.visible = (d.velocidad ?? 0) > 0;
       }
       if (i.compartidos && d.op < 0.99) this.privatizar(i);
-      if (!pieza) this.ponerJuego(i, this.aspecto === 'videojuego' && claseJuego(d.modelo) !== null);
+      if (!pieza) this.ponerJuego(i, this.aspecto === 'videojuego' && claseJuego(d.modelo) !== null, claseJuego(d.modelo));
       if (i.juego?.activo) {
         // Contornos: se funden con la pieza (con la pieza opaca, opacos: no se ordenan contra el resto).
         const tintas = new Set(i.juego.contornos.map((c) => c.material as THREE.MeshBasicMaterial));
