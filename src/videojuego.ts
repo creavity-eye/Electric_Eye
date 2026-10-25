@@ -212,17 +212,18 @@ export const normalesSuavizadas = (pos: ArrayLike<number>, nor: ArrayLike<number
  * Texturas de juego por clase (H, tanda PBR): mapa procedural, tileable y determinista de TEXTURA_JUEGO_N² texeles RGBA
  * (sin descargar texturas de terceros). R = rugosidad (128 = sin cambio; el shader la lleva a ×0,7…×1,3), G = suciedad
  * (polvo y barro abajo en los de tierra, sal y óxido a chorretones en los buques), B = ruido de desgaste para los bordes
- * gastados. Se genera una vez por clase y se comparte entre todas las piezas de esa clase (src/modelos3d.ts).
+ * gastados, A = altura para el relieve (128 = plano; abolladuras suaves de baja frecuencia y filas de remaches, que el
+ * shader convierte en normales por derivadas de pantalla). Se genera una vez por clase y se comparte entre todas las piezas de esa clase (src/modelos3d.ts).
  */
 export const TEXTURA_JUEGO_N = 128;
-type ParamTextura = {semilla: number; suciedad: number; estira: number; rugosidad: number};
+type ParamTextura = {semilla: number; suciedad: number; estira: number; rugosidad: number; abolladuras: number; remaches: number};
 export const PARAM_TEXTURA: Record<Exclude<ClaseJuego, null>, ParamTextura> = {
-  carro: {semilla: 31, suciedad: 0.85, estira: 1, rugosidad: 0.9},
-  ruedas: {semilla: 37, suciedad: 0.7, estira: 1, rugosidad: 0.8},
-  avion: {semilla: 41, suciedad: 0.3, estira: 2.5, rugosidad: 0.5},
-  dron: {semilla: 43, suciedad: 0.35, estira: 1, rugosidad: 0.5},
-  helicoptero: {semilla: 47, suciedad: 0.5, estira: 1.5, rugosidad: 0.7},
-  buque: {semilla: 53, suciedad: 0.65, estira: 4, rugosidad: 0.8},
+  carro: {semilla: 31, suciedad: 0.85, estira: 1, rugosidad: 0.9, abolladuras: 0.5, remaches: 0.5},
+  ruedas: {semilla: 37, suciedad: 0.7, estira: 1, rugosidad: 0.8, abolladuras: 0.4, remaches: 0.4},
+  avion: {semilla: 41, suciedad: 0.3, estira: 2.5, rugosidad: 0.5, abolladuras: 0.15, remaches: 0.6},
+  dron: {semilla: 43, suciedad: 0.35, estira: 1, rugosidad: 0.5, abolladuras: 0.15, remaches: 0.45},
+  helicoptero: {semilla: 47, suciedad: 0.5, estira: 1.5, rugosidad: 0.7, abolladuras: 0.25, remaches: 0.5},
+  buque: {semilla: 53, suciedad: 0.65, estira: 4, rugosidad: 0.8, abolladuras: 0.35, remaches: 0.35},
 };
 /** Ruido de valor periódico (periodo p celdas): tileable en los dos ejes. */
 const ruidoPer = (x: number, y: number, px: number, py: number, s: number) => {
@@ -252,13 +253,32 @@ export const texturaJuego = (clase: Exclude<ClaseJuego, null>, n = TEXTURA_JUEGO
     const suc = fbmPer(u, v, 3, P.semilla + 10, est) * 0.7 + fbmPer(u, v, 16, P.semilla + 20) * 0.3;
     const sucio = Math.max(0, Math.min(1, (suc - (1 - P.suciedad) * 0.6) * 1.8));
     const des = fbmPer(u, v, 8, P.semilla + 30);
+    // Relieve: abolladuras (ruido de 2 celdas, suave) y remaches (cuadrícula de REMACHES_N por mosaico, una fila de cada
+    // cuatro: costuras de chapa). Los remaches miden ~2 texeles de radio; el shader los apaga en piezas pequeñas.
+    const abo = (fbmPer(u, v, 2, P.semilla + 40) - 0.5) * 2;
+    const cx = u * REMACHES_N, cy = v * REMACHES_N, fy = Math.floor(cy);
+    const dr = Math.hypot(cx - Math.floor(cx) - 0.5, cy - fy - 0.5) * (n / REMACHES_N);
+    const rem = fy % 4 === 0 ? Math.max(0, Math.min(1, (2.2 - dr) / 1.4)) : 0;
+    const alt = 0.5 + abo * 0.35 * P.abolladuras + rem * rem * (3 - 2 * rem) * 0.45 * P.remaches;
     const i = (y * n + x) * 4;
     d[i] = Math.round(Math.max(0, Math.min(1, 0.5 + (rug - 0.5) * 2 * P.rugosidad)) * 255);
     d[i + 1] = Math.round(sucio * 255);
     d[i + 2] = Math.round(des * 255);
-    d[i + 3] = 255;
+    d[i + 3] = Math.round(Math.max(0, Math.min(1, alt)) * 255);
   }
   return d;
+};
+const REMACHES_N = 16;
+/**
+ * Nitidez del detalle de juego según el tamaño en pantalla (tanda PBR 2): px = píxeles que ocupa un mosaico de la
+ * textura. Por debajo de NITIDEZ_JUEGO.desde el detalle (suciedad, desgaste, variación de rugosidad y relieve) se apaga
+ * del todo (una pieza lejana sale de color liso con un velo uniforme de suciedad, no como camuflaje); por encima de
+ * NITIDEZ_JUEGO.hasta, entero. El shader (src/modelos3d.ts, materialCel) hace lo mismo con fwidth de las coordenadas.
+ */
+export const NITIDEZ_JUEGO = {desde: 14, hasta: 56};
+export const nitidezJuego = (px: number) => {
+  const t = Math.max(0, Math.min(1, (px - NITIDEZ_JUEGO.desde) / (NITIDEZ_JUEGO.hasta - NITIDEZ_JUEGO.desde)));
+  return t * t * (3 - 2 * t);
 };
 /**
  * Bordes gastados (tanda PBR): por vértice, cuánto se aparta la normal dura de la media del punto (normalesSuavizadas):

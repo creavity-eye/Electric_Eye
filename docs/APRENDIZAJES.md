@@ -143,6 +143,16 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
   (ahí ya existen `diffuseColor` y `roughnessFactor`, y aún no se han usado). Una textura por clase en un Map de módulo,
   fuera de las propiedades del material, para que liberar una pieza no la destruya. Los bordes gastados salen de la
   separación entre normal dura y normal media (las mismas `normalesSuavizadas` del contorno) como atributo inerte.
+- (H, tanda PBR 2) Un detalle procedural pensado para verse de cerca se convierte en camuflaje cuando la pieza ocupa
+  pocos píxeles (buques de la hoja naval): medir en el shader los píxeles por mosaico con `1 / length(fwidth(coord))`
+  y fundir la muestra a la media de cada canal (calculada al generar la textura) por debajo de ~14 px y entera por
+  encima de ~56 px; también el relieve, que si no parpadea. El relieve (abolladuras y remaches en el canal A) va sin
+  `normalMap`/`bumpMap` ni tangentes: gradiente de pantalla `dFdx/dFdy` de la altura sobre `normal` tras
+  `normal_fragment_maps`, como el `perturbNormalArb` de three.js (`faceDirection` y `vViewPosition` ya existen ahí).
+  Ojo: el «camuflaje» de los buques NO venía de la textura (pintarlas de rojo plano lo dejaba igual), sino del contorno
+  de silueta invertida: a grosor fijo, las partes pequeñas de cubierta lo derramaban sobre ella. Se arregla limitando el
+  grosor a una fracción de cada malla y alejando la tinta de la cámara 2× su grosor (pierde contra la superficie vecina,
+  sigue en la silueta). Antes de tocar un shader, aislar la causa con una prueba de color plano.
 - (H, séptima tanda) Un sombreado cel sobre MeshStandardMaterial sin reescribir el shader: en `onBeforeCompile`, tras
   `lights_fragment_end`, escalar `reflectedLight.directDiffuse` por banda/luminancia (con `customProgramCacheKey` propio
   para no mezclar programas). Siempre sobre clones: privatizar la copia antes, guardar los originales y conmutar al cambiar

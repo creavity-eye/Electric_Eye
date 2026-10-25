@@ -5,7 +5,7 @@
 import type {CustomLayerInterface, Map as MapLibre} from 'maplibre-gl';
 import {MercatorCoordinate} from 'maplibre-gl';
 import * as THREE from 'three';
-import {CEL_BLANDO, CEL_PASOS, colorVida, CONTORNO_COLOR, CONTORNO_GROSOR, normalesSuavizadas, segmentosVida, TEXTURA_JUEGO_N, texturaJuego, bordesJuego, type ClaseJuego} from './videojuego';
+import {CEL_BLANDO, CEL_PASOS, colorVida, CONTORNO_COLOR, CONTORNO_GROSOR, normalesSuavizadas, segmentosVida, TEXTURA_JUEGO_N, texturaJuego, bordesJuego, NITIDEZ_JUEGO, type ClaseJuego} from './videojuego';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {desfaseZoom} from './camara';
@@ -792,22 +792,38 @@ const materialCel = (x: THREE.Material, clase: ClaseJuego = null, escala = 1) =>
       // Texturas de juego (tanda PBR): triplanar en coordenadas de la malla (sin UV), rugosidad, suciedad y bordes gastados.
       sh.uniforms.mapaJuego = {value: tex};
       sh.uniforms.escalaJuego = {value: escala};
+      sh.uniforms.mediaJuego = {value: tex.userData.media};
       sh.vertexShader = sh.vertexShader
         .replace('#include <common>', '#include <common>\nattribute float bordeJuego;\nvarying vec3 vPosJ;\nvarying vec3 vNorJ;\nvarying float vBordeJ;')
         .replace('#include <begin_vertex>', '#include <begin_vertex>\n  vPosJ = position; vNorJ = normal; vBordeJ = bordeJuego;');
       sh.fragmentShader = sh.fragmentShader
-        .replace('#include <common>', '#include <common>\nuniform sampler2D mapaJuego;\nuniform float escalaJuego;\nvarying vec3 vPosJ;\nvarying vec3 vNorJ;\nvarying float vBordeJ;')
+        .replace('#include <common>', '#include <common>\nuniform sampler2D mapaJuego;\nuniform float escalaJuego;\nuniform vec4 mediaJuego;\nvarying vec3 vPosJ;\nvarying vec3 vNorJ;\nvarying float vBordeJ;')
         .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
       {
         vec3 nJ = normalize(vNorJ);
         vec3 bJ = pow(abs(nJ), vec3(4.0)); bJ /= (bJ.x + bJ.y + bJ.z + 1e-5);
         vec3 pJ = vPosJ * escalaJuego;
         vec4 tJ = texture2D(mapaJuego, pJ.yz) * bJ.x + texture2D(mapaJuego, pJ.xz) * bJ.y + texture2D(mapaJuego, pJ.xy) * bJ.z;
+        // Nitidez por tamaño en pantalla (tanda PBR 2): 1/fwidth = píxeles por mosaico; en piezas pequeñas el detalle
+        // se funde a su media (sin manchas de camuflaje ni relieve que parpadee). Igual que nitidezJuego (videojuego.ts).
+        float pxJ = 1.0 / max(length(fwidth(pJ)), 1e-6);
+        float nitJ = smoothstep(${NITIDEZ_JUEGO.desde.toFixed(1)}, ${NITIDEZ_JUEGO.hasta.toFixed(1)}, pxJ);
+        tJ = mix(mediaJuego, tJ, nitJ);
+        // Relieve (abolladuras y remaches, canal A): gradiente de pantalla de la altura, como el bump de three.js.
+        {
+          vec2 dHJ = vec2(dFdx(tJ.a), dFdy(tJ.a)) * ${RELIEVE_JUEGO.toFixed(2)} * nitJ;
+          vec3 sxJ = dFdx(-vViewPosition), syJ = dFdy(-vViewPosition);
+          vec3 r1J = cross(syJ, normal), r2J = cross(normal, sxJ);
+          float detJ = dot(sxJ, r1J) * faceDirection;
+          vec3 grJ = sign(detJ) * (dHJ.x * r1J + dHJ.y * r2J);
+          vec3 nnJ = abs(detJ) * normal - grJ;
+          if (dot(nnJ, nnJ) > 1e-12) normal = normalize(nnJ);
+        }
         roughnessFactor = clamp(roughnessFactor * mix(0.7, 1.3, tJ.r), 0.04, 1.0);
         float abajoJ = 0.55 + 0.45 * smoothstep(0.3, -0.7, nJ.y);
         float sucJ = tJ.g * abajoJ;
         diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.6, 0.53, 0.42), sucJ * 0.55);
-        float gasJ = smoothstep(0.35, 0.75, vBordeJ * (0.6 + tJ.b * 0.8));
+        float gasJ = smoothstep(0.35, 0.75, vBordeJ * (0.6 + tJ.b * 0.8)) * mix(0.35, 1.0, nitJ);
         diffuseColor.rgb = mix(diffuseColor.rgb, min(diffuseColor.rgb * 1.45 + 0.06, vec3(1.0)), gasJ * 0.5);
         roughnessFactor = mix(roughnessFactor, roughnessFactor * 0.75, gasJ);
       }`);
@@ -830,17 +846,22 @@ const materialCel = (x: THREE.Material, clase: ClaseJuego = null, escala = 1) =>
  * una pieza). Coste: TEXTURA_JUEGO_N² × 4 bytes por clase (64 KB), como mucho seis.
  */
 const TEXTURA_REPETICION = 3;
+/** Fuerza del relieve de juego (abolladuras y remaches): escala del gradiente de altura, como bumpScale. */
+const RELIEVE_JUEGO = 0.35;
 const texturasJuego = new Map<Exclude<ClaseJuego, null>, THREE.DataTexture>();
 const texturaClase = (clase: Exclude<ClaseJuego, null>) => {
   let t = texturasJuego.get(clase);
   if (t) return t;
-  t = new THREE.DataTexture(texturaJuego(clase), TEXTURA_JUEGO_N, TEXTURA_JUEGO_N, THREE.RGBAFormat);
+  const datos = texturaJuego(clase), media = [0, 0, 0, 0];
+  for (let k = 0; k < datos.length; k++) media[k & 3] += datos[k];
+  t = new THREE.DataTexture(datos, TEXTURA_JUEGO_N, TEXTURA_JUEGO_N, THREE.RGBAFormat);
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   t.magFilter = THREE.LinearFilter;
   t.minFilter = THREE.LinearMipmapLinearFilter;
   t.generateMipmaps = true;
   t.colorSpace = THREE.NoColorSpace;
-  t.userData = {propio: true, texturaJuego: clase};
+  // media: valor medio de cada canal (0..1), al que el shader funde el detalle en piezas pequeñas.
+  t.userData = {propio: true, texturaJuego: clase, media: new THREE.Vector4(...media.map((m) => m / (255 * TEXTURA_JUEGO_N ** 2)))};
   t.needsUpdate = true;
   texturasJuego.set(clase, t);
   return t;
@@ -861,6 +882,9 @@ const ponerBordes = (g: THREE.BufferGeometry) => {
   g.setAttribute('bordeJuego', new THREE.BufferAttribute(bordesJuego(p, n, pos.count), 1));
 };
 
+/** Tope del grosor del contorno: fracción de la mayor medida de cada malla (prepararJuego). */
+const CONTORNO_PARTE = 0.03;
+
 /** Material del contorno de silueta invertida: caras traseras empujadas por la normal, color de tinta (propio). */
 const materialContorno = (grosor: number) => {
   const m = new THREE.MeshBasicMaterial({color: CONTORNO_COLOR, side: THREE.BackSide, transparent: false});
@@ -868,6 +892,10 @@ const materialContorno = (grosor: number) => {
   m.onBeforeCompile = (sh) => {
     sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>',
       `#include <begin_vertex>\n  transformed += normalize(normalContorno) * ${grosor.toFixed(5)};`);
+    // Tanda PBR 2: la tinta se aleja de la cámara 2× su grosor: sigue asomando en la silueta (sobre el fondo, lejos) pero
+    // pierde la prueba de profundidad frente a la superficie de al lado (cubiertas: no tapa con manchas lo que rodea).
+    sh.vertexShader = sh.vertexShader.replace('#include <project_vertex>',
+      `#include <project_vertex>\n  mvPosition.xyz += normalize(mvPosition.xyz) * ${(grosor * 2).toFixed(5)} * length(modelViewMatrix[0].xyz);\n  gl_Position = projectionMatrix * mvPosition;`);
     sh.vertexShader = 'attribute vec3 normalContorno;\n' + sh.vertexShader;
   };
   m.customProgramCacheKey = () => `contorno-juego-${grosor}`;
@@ -950,7 +978,12 @@ const prepararJuego = (modelo: THREE.Object3D, clase: ClaseJuego = null): Juego 
     const s = new THREE.Vector3();
     new THREE.Matrix4().multiplyMatrices(inv, m.matrixWorld).decompose(new THREE.Vector3(), new THREE.Quaternion(), s);
     const escala = (Math.abs(s.x) + Math.abs(s.y) + Math.abs(s.z)) / 3 || 1;
-    const g = Math.round((CONTORNO_GROSOR / escala) * 1e5) / 1e5;
+    // Tanda PBR 2: el grosor no pasa de una fracción (CONTORNO_PARTE) de la mayor medida de la propia malla: en piezas con
+    // muchas partes pequeñas (cubiertas de buques: torres, mástiles, aviones a bordo) el contorno a grosor fijo tapaba la
+    // cubierta con manchas de tinta y el buque salía como camuflaje.
+    m.geometry.boundingBox ?? m.geometry.computeBoundingBox();
+    const tam = m.geometry.boundingBox!.getSize(new THREE.Vector3());
+    const g = Math.round(Math.min(CONTORNO_GROSOR / escala, Math.max(tam.x, tam.y, tam.z) * CONTORNO_PARTE) * 1e5) / 1e5;
     let t = tintas.get(g);
     if (!t) tintas.set(g, (t = materialContorno(g)));
     tinta ??= t;
