@@ -105,11 +105,13 @@ Prueba: bloque 16. Hoja: `docs/img/videojuego-blindados.jpg`.
   del núcleo o usar datos más finos (p. ej. ESA WorldCover) si se descargan.
 
 
-## Arsenal por país (fase 2, pendiente)
-- Modelos 3D que faltan (hoy sustituidos con «≈» en `servidor/datos/arsenales.json`): T-64BV (Ucrania), Challenger 2
-  (Reino Unido), Leopard 2A4 / M60T Sabra (Turquía), T-90S Bhishma (India), Siper (Turquía), S-300PS/PMU2 (Ucrania, Irán),
-  F-4E Phantom II (Irán), J-16 (China).
-- Verificar con fuente primaria lo marcado `verificado: false` (Jericho III, Tayfun, caza de Ucrania, caza y carro de Irán).
-- 20 países más: Alemania, Japón, Corea del Sur, Corea del Norte, Pakistán, Arabia Saudí, Egipto, Polonia, Italia, España,
-  Brasil, Australia, Taiwán, Grecia, Canadá, Indonesia, Vietnam, Argelia, Suecia, Emiratos Árabes Unidos.
+## Arsenal por país (fase 2 hecha 2026-10-25; fase 3 pendiente)
+- Hecho: los 10 países iniciales cotejados con sus páginas de fuerza aérea y marina (sin `verificado:false`) y 10 más
+  (Alemania, Japón, Corea del Sur, Corea del Norte, Pakistán, Arabia Saudí, Egipto, Polonia, Taiwán, Brasil).
+- Modelos 3D que faltan (hoy «≈»): T-64BV, Challenger 2, Leopard 2A4 / M60T, T-90S, Siper, S-300PS/PMU2/VM, F-4E, J-16,
+  F-15J, destructor Choe Hyon, Pongae-5 (KN-06), Oliver Hazard Perry / Miecznik, Leopard 1A5BR, Gepard 1A2 / RBS 70,
+  K1A1, MANSUP.
+- Sin fuente en las páginas citadas (`verificado:false`): Leopard 2 de Alemania, Hwasong-18 de Corea del Norte, Storm
+  Shadow saudí, M1A1 y S-300VM/Buk de Egipto, Sky Bow III de Taiwán.
+- 10 países más: Italia, España, Australia, Grecia, Canadá, Indonesia, Vietnam, Argelia, Suecia, Emiratos Árabes Unidos.
 - Más categorías (helicóptero, submarino, dron, bombardero) y botón en el editor para colocar el arsenal de un país.

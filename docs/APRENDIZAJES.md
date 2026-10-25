@@ -169,3 +169,8 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
   de los sinónimos de la pieza «aprox» que la sustituía (el Challenger 3 tenía «challenger 2») y, en
   servidor/datos/arsenales.json, cambiar `pieza` y borrar `falta`/`aprox`. Hoja: scripts/modelos-faltan/capturar.mjs
   (Vite propio en el 5793) → docs/img/arsenal-modelos-faltan.jpg; cámara desde proa (az 40) para que se vea el frente.
+- (Arsenal por país, fase 2) Para cotejar en línea basta el wikitexto (`index.php?title=…&action=raw`, User-Agent
+  genérico, 2 s entre peticiones): muchas «List of active …» son redirecciones (`#REDIRECT`) o meros `{{Excerpt}}` y una
+  página inexistente devuelve la página HTML «Wikimedia Error»; hay que seguir la redirección a mano y, si el arma no sale
+  en la lista, ir a la página del arma (Tomahawk, Storm Shadow) o de la rama (fuerza aérea, defensa aérea). Lo que no
+  aparece en ninguna página citada se queda `verificado: false` en vez de inventar una fuente.

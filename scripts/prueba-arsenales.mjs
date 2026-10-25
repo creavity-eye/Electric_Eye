@@ -6,7 +6,8 @@ let fallos = 0;
 const ok = (c, m) => { if (!c) { fallos++; console.log('FALLO ' + m); } };
 const claves = new Set(PIEZAS.map((p) => p.clave));
 const isos = Object.keys(ARSENALES.paises);
-ok(isos.length >= 10, `al menos 10 países (hay ${isos.length})`);
+ok(isos.length >= 20, `al menos 20 países (hay ${isos.length})`);
+for (const iso of ['DEU','JPN','KOR','PRK','PAK','SAU','EGY','POL','TWN','BRA']) ok(ARSENALES.paises[iso], `falta el país ${iso}`);
 for (const iso of isos) {
   const a = ARSENALES.paises[iso];
   ok(/^https:\/\//.test(a.fuente), `${iso}: fuente con URL`);
@@ -17,12 +18,14 @@ for (const iso of isos) {
     if (!e) continue;
     ok(claves.has(e.pieza), `${iso}.${c}: la pieza «${e.pieza}» existe en el catálogo`);
     if (e.aprox) ok(e.falta, `${iso}.${c}: «aprox» sin decir qué falta`);
+    ok(e.verificado === undefined || e.verificado === false, `${iso}.${c}: verificado sólo puede ser false o no estar`);
   }
   const r = arsenalDePais(iso);
   ok(r && r.piezas.length === 5 && r.piezas.every((p) => p.elemento.modelo && p.elemento.pais === iso), `${iso}: arsenalDePais da 5 piezas colocables`);
 }
 ok(arsenalDePais('Francia')?.pais === 'FRA', 'acepta nombre en español');
 ok(arsenalDePais('usa', ['caza'])?.piezas.length === 1, 'filtra por categoría');
+ok(arsenalDePais('Japón')?.pais === 'JPN' && arsenalDePais('Corea del Norte')?.pais === 'PRK', 'acepta nombres de los países nuevos');
 ok(arsenalDePais('Narnia') === null, 'país desconocido → null');
 console.log(fallos ? `${fallos} fallos` : `arsenales: ${isos.length} países, todo bien`);
 process.exit(fallos ? 1 : 0);
