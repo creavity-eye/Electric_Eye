@@ -229,3 +229,9 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
 - En la hoja, los lanzadores con paquete izado en vertical miden casi lo mismo de alto que de largo: la cámara a 1,8
   (pensada para carros) los corta; usa ≈ 2,8 y revisa la hoja a ojo. Las `metros` del catálogo, las que da `capturar.mjs`.
 - Cuando no hay cotas oficiales (Choe Hyon, KN-06, Siper), dilo en el comentario («estimado sobre fotos, ±10 %»).
+- Drones que faltaban (MQ-9A, RQ-4B, IAI Heron, Wing Loong I, CH-5): con el ayudante `male()` de
+  src/armas-aereo-defensa.ts un MALE de hélice propulsora sale en ~15 líneas; lo que los distingue a simple vista es la
+  cola (Y del Reaper, V invertida del Wing Loong I, H con vigas del Heron, V abierta con góndola dorsal del Global Hawk)
+  y la altura del ala (alta en el CH-5). `metros` se pone con lo medido por la hoja (en vuelo, sin tren: el alto sale
+  menor que el de la ficha). Al estrenar pieza, mover sus sinónimos («reaper», «heron») desde la genérica o la hermana
+  que los acaparaba. Hoja: scripts/drones-faltan/capturar.mjs (Vite propio en el 5794) → docs/img/arsenal-drones-faltan.jpg.

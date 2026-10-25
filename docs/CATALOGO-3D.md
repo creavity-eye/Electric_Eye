@@ -2,7 +2,7 @@
 
 <!-- Generado por scripts/generar-tabla-catalogo3d.mjs desde servidor/catalogo3d.json: no editar a mano. -->
 
-Las **607 piezas 3D** de Electric Eye, una tabla por familia. Todas se construyen en el navegador
+Las **612 piezas 3D** de Electric Eye, una tabla por familia. Todas se construyen en el navegador
 (Three.js, sin archivos de modelo) a partir de las medidas públicas de cada clase. **Medidas** es largo × ancho × alto
 en metros (en los aviones, largo × envergadura × alto; en los monumentos, la planta y la altura). **Usuarios** son los
 países que la usan: al pedirla con un país, sale con su camuflaje, escarapelas y bandera (salvo las piezas sin marcas
@@ -18,7 +18,7 @@ Eiffel»). Herramientas del MCP: `buscar_modelos_3d` y `anadir_elementos` (ver l
 |---|---:|
 | [Aviones](#aviones) | 36 |
 | [Helicópteros](#helicópteros) | 16 |
-| [Drones](#drones) | 12 |
+| [Drones](#drones) | 17 |
 | [Blindados y carros](#blindados-y-carros) | 78 |
 | [Buques](#buques) | 51 |
 | [Submarinos](#submarinos) | 23 |
@@ -43,7 +43,7 @@ Eiffel»). Herramientas del MCP: `buscar_modelos_3d` y `anadir_elementos` (ver l
 | [Un icono por ciudad: Europa](#un-icono-por-ciudad-europa) | 21 |
 | [Un icono por ciudad: América y Oceanía](#un-icono-por-ciudad-américa-y-oceanía) | 15 |
 | [Un icono por ciudad: las que faltaban](#un-icono-por-ciudad-las-que-faltaban) | 4 |
-| **Total** | **607** |
+| **Total** | **612** |
 
 ## Aviones
 
@@ -119,13 +119,18 @@ Helicópteros de ataque, utilitarios y de carga, con la pintura de cada ejércit
 
 <p align="center"><img src="img/arsenal-aereo-detalle-drones.jpg" alt="Drones" width="49%"> <img src="img/arsenal-aereo-detalle-rusia.jpg" alt="Drones" width="49%"></p>
 
-Drones armados y de vigilancia, municiones merodeadoras y el dron naval Sea Baby. 12 piezas.
+Drones armados y de vigilancia, municiones merodeadoras y el dron naval Sea Baby. 17 piezas.
 
 | Pieza | Clave | País de origen | Usuarios | Medidas (m) |
 |---|---|---|---|---|
 | Bayraktar TB2 (dron armado) | `bayraktar-tb2` | Turquía | Turquía, Ucrania, Azerbaiyán, Catar, Polonia, Marruecos, Pakistán, Etiopía, Nigeria, Kuwait, Indonesia | 6,5 × 12 × 1,8 |
 | Bayraktar Akıncı (dron de ataque pesado) | `akinci` | Turquía | Turquía, Pakistán, Azerbaiyán, Arabia Saudí | 12,2 × 20,03 × 2,79 |
 | Wing Loong II (dron armado) | `wing-loong-2` | China | China, Emiratos Árabes Unidos, Arabia Saudí, Egipto, Pakistán, Nigeria | 11,08 × 20,33 × 2,72 |
+| MQ-9A Reaper (dron armado) | `mq-9` | Estados Unidos | Estados Unidos, Reino Unido, Francia, Italia, España, Países Bajos, Polonia, Bélgica, Taiwán, India, Marruecos, Japón | 11,22 × 20 × 3,06 |
+| RQ-4B Global Hawk (dron de reconocimiento estratégico) | `rq-4b` | Estados Unidos | Estados Unidos, Japón, Corea del Sur | 14,46 × 39,9 × 3,7 |
+| IAI Heron (dron MALE) | `heron-1` | Israel | Israel, India, Turquía, Azerbaiyán, Brasil, Marruecos, Singapur, Grecia, Ecuador | 8,71 × 16,6 × 2,27 |
+| Wing Loong I (dron armado) | `wing-loong-1` | China | China, Egipto, Emiratos Árabes Unidos, Arabia Saudí, Kazajistán, Uzbekistán, Nigeria, Pakistán | 9,12 × 14 × 2 |
+| CH-5 Caihong (dron armado pesado) | `ch-5` | China | China, Argelia | 11,23 × 21 × 2,99 |
 | CH-4 Caihong (dron armado) | `ch-4` | China | China, Irak, Arabia Saudí, Egipto, Jordania, Pakistán, Argelia | 8,55 × 18 × 2,3 |
 | Mohajer-6 (dron armado) | `mohajer-6` | Irán | Irán, Rusia, Venezuela, Etiopía, Sudán | 5,71 × 10 × 1,84 |
 | Orlan-10 (dron de reconocimiento) | `orlan-10` | Rusia | Rusia, Bielorrusia | 1,9 × 3,1 × 0,6 |
