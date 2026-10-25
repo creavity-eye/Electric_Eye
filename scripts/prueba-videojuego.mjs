@@ -136,10 +136,10 @@ if (vjc.escalonCel) {
   ok(JSON.stringify(vjc.CLASES_JUEGO) === '["carro","ruedas","avion","dron","helicoptero","buque"]',
     'clases de juego: carros, ruedas, aviones, drones, helicópteros y buques');
 } else ok(false, 'src/videojuego.ts sin escalonCel');
-ok(/const materialCel = \(x: THREE\.Material\) => \{\n  const n = x\.clone\(\);/.test(m3d), 'el cel no parte de un clon del material');
+ok(/const materialCel = \(x: THREE\.Material[^)]*\) => \{\n  const n = x\.clone\(\);/.test(m3d), 'el cel no parte de un clon del material');
 ok(/lights_fragment_end/.test(m3d) && /reflectedLight\.directDiffuse \*=/.test(m3d), 'el cel no escalona la luz directa');
 ok(/side: THREE\.BackSide/.test(m3d) && /transformed \+= normalize\((objectNormal|normalContorno)\)/.test(m3d), 'sin contorno de silueta invertida');
-ok(/this\.ponerJuego\(i, this\.aspecto === 'videojuego' && claseJuego\(d\.modelo\) !== null\)/.test(m3d), 'los materiales de juego no dependen del estilo');
+ok(/this\.ponerJuego\(i, this\.aspecto === 'videojuego' && claseJuego\(d\.modelo\) !== null[,)]/.test(m3d), 'los materiales de juego no dependen del estilo');
 ok(/if \(i\.compartidos\) this\.privatizar\(i\);\n      i\.juego = prepararJuego/.test(m3d), 'el juego no privatiza antes de clonar (regla 22)');
 ok(/sinSombra: true, propio: true, contornoJuego: true/.test(m3d), 'el contorno entra en la sombra o en las opacidades');
 
@@ -240,6 +240,84 @@ if (vjc.indiceCobertura && vjc.coberturaEn) {
 } else ok(false, 'src/videojuego.ts sin índice de cobertura');
 ok(/coberturaEn\(idx, lng, lat\)/.test(deco) && /areas-urbanas\.geojson/.test(deco) && /bosques\.geojson/.test(deco),
   'el decorado no usa la cobertura real del suelo');
+
+// 17. Texturas de juego por pieza (tanda PBR): mapas procedurales (rugosidad, suciedad, desgaste) tileables y
+// deterministas, una textura por clase compartida entre piezas, solo en los clones cel (regla 22) y bordes gastados por
+// separación de normales.
+if (vjc.texturaJuego && vjc.bordesJuego) {
+  const N = vjc.TEXTURA_JUEGO_N;
+  ok(N >= 64 && N <= 256, `textura de juego de tamaño desmedido (${N})`);
+  const tx = {};
+  for (const c of vjc.CLASES_JUEGO) {
+    const t = vjc.texturaJuego(c);
+    tx[c] = t;
+    ok(t.length === N * N * 4, `textura de ${c} con tamaño mal`);
+    ok(JSON.stringify(Array.from(vjc.texturaJuego(c).slice(0, 4096))) === JSON.stringify(Array.from(t.slice(0, 4096))), `textura de ${c} no determinista`);
+    for (const ch of [0, 1, 2, 3]) {
+      let mn = 255, mx = 0, s = 0;
+      for (let k = ch; k < t.length; k += 4) { mn = Math.min(mn, t[k]); mx = Math.max(mx, t[k]); s += t[k]; }
+      ok(mx - mn > 40, `canal ${ch} de la textura de ${c} sin variación`);
+      if (ch === 0 || ch === 3) ok(Math.abs(s / (N * N) - 128) < 40, `canal ${ch} (rugosidad/relieve) de ${c} descentrado (${(s / (N * N)).toFixed(0)})`);
+    }
+    // Tileable: el salto entre el borde y el principio (fila y columna) es del orden del salto entre texeles vecinos.
+    let salto = 0, vecino = 0;
+    for (let k = 0; k < N; k++) for (const ch of [0, 1, 2, 3]) {
+      salto += Math.abs(t[(k * N + N - 1) * 4 + ch] - t[(k * N) * 4 + ch]) + Math.abs(t[((N - 1) * N + k) * 4 + ch] - t[k * 4 + ch]);
+      vecino += Math.abs(t[(k * N + N - 2) * 4 + ch] - t[(k * N + N - 1) * 4 + ch]) + Math.abs(t[((N - 2) * N + k) * 4 + ch] - t[((N - 1) * N + k) * 4 + ch]);
+    }
+    ok(salto < vecino * 2 + N, `textura de ${c} con costura al repetirse (${salto} frente a ${vecino})`);
+  }
+  // Tanda PBR 2: nitidez por tamaño en pantalla (0 en piezas diminutas, 1 de cerca, monótona) y relieve con remaches.
+  if (vjc.nitidezJuego && vjc.NITIDEZ_JUEGO) {
+    const {desde, hasta} = vjc.NITIDEZ_JUEGO;
+    ok(desde >= 4 && hasta > desde * 2 && hasta <= 128, `umbrales de nitidez raros (${desde}..${hasta})`);
+    ok(vjc.nitidezJuego(desde * 0.5) === 0 && vjc.nitidezJuego(hasta * 2) === 1, 'la nitidez no se apaga lejos o no es entera de cerca');
+    let prev = -1, mono = true;
+    for (let px = 0; px < 200; px += 1) { const v = vjc.nitidezJuego(px); if (v < prev) mono = false; prev = v; }
+    ok(mono, 'la nitidez del detalle no crece con el tamaño en pantalla');
+  } else ok(false, 'src/videojuego.ts sin nitidezJuego');
+  {
+    // Remaches: picos de altura cortos (fila de cada cuatro): en la fila 0 de la textura de carro hay altura > media + 30.
+    const t = tx.carro; let pico = 0, med = 0;
+    for (let x = 0; x < N; x++) { pico = Math.max(pico, t[(Math.floor(N / 32) * N + x) * 4 + 3]); med += t[(N / 2 * N + x) * 4 + 3] / N; }
+    ok(pico > med + 30, `sin remaches en el relieve de carro (${pico} frente a ${med.toFixed(0)})`);
+  }
+  const media = (t, ch) => { let s = 0; for (let k = ch; k < t.length; k += 4) s += t[k]; return s / (N * N); };
+  ok(media(tx.carro, 1) > media(tx.avion, 1) + 15, 'los carros deben ir más sucios que los aviones');
+  ok(tx.carro.some((v, k) => v !== tx.buque[k]), 'carros y buques con la misma textura');
+  // Bordes: cubo de caras duras → 0,85 en cada esquina; esfera suave (normal = media) → 0.
+  const pos = [], nor = [];
+  for (const [ax, sg] of [[0, 1], [0, -1], [1, 1], [1, -1], [2, 1], [2, -1]]) {
+    const u = (ax + 1) % 3, w = (ax + 2) % 3;
+    for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+      const p = [0, 0, 0], n = [0, 0, 0];
+      p[ax] = sg; p[u] = a; p[w] = b; n[ax] = sg;
+      pos.push(...p); nor.push(...n);
+    }
+  }
+  const bc = vjc.bordesJuego(pos, nor, 24);
+  ok(Array.from(bc).every((x) => Math.abs(x - 2 * (1 - 1 / Math.sqrt(3))) < 1e-4), 'bordes gastados mal en las aristas del cubo');
+  const ps = [0, 0, 1, 0, 1, 0, 1, 0, 0], bs = vjc.bordesJuego(ps, ps, 3);
+  ok(Array.from(bs).every((x) => x < 1e-6), 'bordes gastados en una superficie lisa');
+} else ok(false, 'src/videojuego.ts sin texturaJuego o bordesJuego');
+const tc = (m3d.match(/const texturaClase = [\s\S]*?\n\};/) ?? [''])[0];
+ok(/texturasJuego\.get\(clase\)/.test(tc) && /texturasJuego\.set\(clase, t\)/.test(tc) && /propio: true/.test(tc),
+  'las texturas de juego no se generan una vez por clase o no van marcadas como propias');
+ok(/RepeatWrapping/.test(tc) && /NoColorSpace/.test(tc), 'textura de juego sin repetir o con espacio de color');
+const mc = (m3d.match(/const materialCel = [\s\S]*?\n\};/) ?? [''])[0];
+ok(/const n = x\.clone\(\)/.test(mc) && /sh\.uniforms\.mapaJuego/.test(mc) && /roughnessFactor = /.test(mc) && /bordeJuego/.test(mc),
+  'las texturas de juego no van en el clon cel (rugosidad, suciedad y bordes)');
+ok(/fwidth\(pJ\)/.test(mc) && /NITIDEZ_JUEGO\.desde/.test(mc) && /tJ = mix\(mediaJuego, tJ, nitJ\)/.test(mc),
+  'el detalle de juego no se suaviza según el tamaño en pantalla');
+ok(/dFdx\(tJ\.a\)/.test(mc) && /normal = normalize\(/.test(mc) && /faceDirection/.test(mc), 'sin relieve procedural (normales) en el clon de juego');
+ok(!/normalMap|bumpMap/.test(mc), 'el relieve de juego no debe tocar normalMap/bumpMap del material (regla 22)');
+ok(/media: new THREE\.Vector4/.test(tc), 'la textura de juego no guarda la media por canal');
+ok(/CONTORNO_PARTE/.test(m3d) && /boundingBox!\.getSize/.test(m3d), 'el contorno no se limita al tamaño de cada parte (manchas en cubiertas)');
+ok(/mvPosition\.xyz \+= normalize\(mvPosition\.xyz\)/.test(m3d), 'la tinta del contorno no se aleja de la cámara (tapa cubiertas)');
+ok(/'cel-juego-tex'/.test(mc), 'el clon texturado comparte programa con el cel liso');
+ok(/materialCel\(x, clase, /.test(m3d) && /prepararJuego\(i\.modelo, clase\)/.test(m3d), 'la clase de juego no llega a los clones');
+const pb = (m3d.match(/const ponerBordes = [\s\S]*?\n\};/) ?? [''])[0];
+ok(/if \(g\.attributes\.bordeJuego/.test(pb) && !/setAttribute\('(position|normal)'/.test(pb), 'ponerBordes repite trabajo o toca posiciones/normales');
 
 console.log(fallos ? `${fallos} fallo(s) en el estilo videojuego` : 'estilo videojuego: cámara, registro y acabado 3D correctos');
 process.exit(fallos ? 1 : 0);
