@@ -1,11 +1,15 @@
 {
- "aviso": "Equipo principal ACTUAL (2025-2026) por país y categoría, con piezas del catálogo 3D (servidor/catalogo3d.json). «≈» = pieza parecida en lugar del modelo real (falta en el catálogo) o dato sin fuente primaria. Fuentes: artículos de Wikipedia «List of equipment of …» y sus referencias (IISS The Military Balance 2025, sitios oficiales de cada ministerio). Revisar antes de usar como dato en pantalla. Cotejado el 2026-10-25 con la página principal citada en «fuente» (texto wiki). Fase 2 (2026-10-25): cotejadas además las páginas de fuerza aérea y marina; «verificado:false» marca lo que no aparece en ninguna de las páginas citadas. Fase 3 (2026-10-25): 10 países más (30) y confirmados los 6 «verificado:false» con las páginas propias de cada sistema.",
+ "aviso": "Equipo principal ACTUAL (2025-2026) por país y categoría, con piezas del catálogo 3D (servidor/catalogo3d.json). «≈» = pieza parecida en lugar del modelo real (falta en el catálogo) o dato sin fuente primaria. Fuentes: artículos de Wikipedia «List of equipment of …» y sus referencias (IISS The Military Balance 2025, sitios oficiales de cada ministerio). Revisar antes de usar como dato en pantalla. Cotejado el 2026-10-25 con la página principal citada en «fuente» (texto wiki). Fase 2 (2026-10-25): cotejadas además las páginas de fuerza aérea y marina; «verificado:false» marca lo que no aparece en ninguna de las páginas citadas. Fase 3 (2026-10-25): 10 países más (30) y confirmados los 6 «verificado:false» con las páginas propias de cada sistema. Fase 4 (2026-10-25): categorías opcionales helicoptero, submarino, dron y bombardero (null = el país no tiene o no hay dato), cotejadas con el mismo wikitexto y, si no aparecían, con la página del sistema.",
  "categorias": [
   "caza",
   "carro",
   "buque",
   "misil",
-  "defensa"
+  "defensa",
+  "helicoptero",
+  "submarino",
+  "dron",
+  "bombardero"
  ],
  "paises": {
   "USA": {
@@ -31,7 +35,29 @@
     "real": "MIM-104 Patriot PAC-3",
     "pieza": "patriot"
    },
-   "consultado": "2026-10-25"
+   "helicoptero": {
+    "real": "AH-64E Apache Guardian",
+    "pieza": "ah-64e"
+   },
+   "submarino": {
+    "real": "Clase Ohio (SSBN/SSGN)",
+    "pieza": "ohio"
+   },
+   "dron": {
+    "real": "MQ-9 Reaper",
+    "pieza": "dron",
+    "aprox": true,
+    "falta": "MQ-9 Reaper"
+   },
+   "bombardero": {
+    "real": "B-2 Spirit (y B-52H, B-1B)",
+    "pieza": "b-2"
+   },
+   "consultado": "2026-10-25",
+   "capital": [
+    -77.011,
+    38.901
+   ]
   },
   "RUS": {
    "nombre": "Rusia",
@@ -56,7 +82,27 @@
     "real": "S-400 Triumf",
     "pieza": "s-400"
    },
-   "consultado": "2026-10-25"
+   "helicoptero": {
+    "real": "Ka-52 Alligator",
+    "pieza": "ka-52"
+   },
+   "submarino": {
+    "real": "Clase Borei (proyecto 955)",
+    "pieza": "borei"
+   },
+   "dron": {
+    "real": "Orlan-10",
+    "pieza": "orlan-10"
+   },
+   "bombardero": {
+    "real": "Tu-160 (y Tu-95MS, Tu-22M3)",
+    "pieza": "tu-160"
+   },
+   "consultado": "2026-10-25",
+   "capital": [
+    37.614,
+    55.754
+   ]
   },
   "CHN": {
    "nombre": "China",
@@ -82,7 +128,28 @@
     "real": "HQ-9B",
     "pieza": "hq-9"
    },
-   "consultado": "2026-10-25"
+   "helicoptero": {
+    "real": "Z-10",
+    "pieza": "z-10"
+   },
+   "submarino": {
+    "real": "Tipo 094 (clase Jin)",
+    "pieza": "type-094"
+   },
+   "dron": {
+    "real": "Wing Loong II",
+    "pieza": "wing-loong-2",
+    "verificado": false
+   },
+   "bombardero": {
+    "real": "H-6K",
+    "pieza": "h-6k"
+   },
+   "consultado": "2026-10-25",
+   "capital": [
+    116.394,
+    39.902
+   ]
   },
   "UKR": {
    "nombre": "Ucrania",
@@ -107,7 +174,21 @@
     "real": "Patriot / NASAMS / IRIS-T (donados); S-300PS propio",
     "pieza": "s-300"
    },
-   "consultado": "2026-10-25"
+   "helicoptero": {
+    "real": "Mi-8/Mi-17 (y Mi-24)",
+    "pieza": "mi-17"
+   },
+   "submarino": null,
+   "dron": {
+    "real": "Bayraktar TB2",
+    "pieza": "bayraktar-tb2"
+   },
+   "bombardero": null,
+   "consultado": "2026-10-25",
+   "capital": [
+    30.515,
+    50.435
+   ]
   },
   "ISR": {
    "nombre": "Israel",
@@ -132,7 +213,26 @@
     "real": "Cúpula de Hierro (más Honda de David y Arrow 3)",
     "pieza": "cupula-lanzador"
    },
-   "consultado": "2026-10-25"
+   "helicoptero": {
+    "real": "AH-64D Saraf",
+    "pieza": "ah-64e",
+    "aprox": true,
+    "falta": "AH-64D Saraf (la pieza es AH-64E)"
+   },
+   "submarino": {
+    "real": "Clase Dolphin",
+    "pieza": "dolphin"
+   },
+   "dron": {
+    "real": "Hermes 900",
+    "pieza": "hermes-900"
+   },
+   "bombardero": null,
+   "consultado": "2026-10-25",
+   "capital": [
+    35.207,
+    31.778
+   ]
   },
   "IRN": {
    "nombre": "Irán",
@@ -158,7 +258,26 @@
     "real": "Bavar-373 (y S-300PMU2)",
     "pieza": "bavar-373"
    },
-   "consultado": "2026-10-25"
+   "helicoptero": {
+    "real": "AH-1J Cobra",
+    "pieza": "helicoptero",
+    "aprox": true,
+    "falta": "AH-1J Cobra"
+   },
+   "submarino": {
+    "real": "Clase Kilo (Tareq)",
+    "pieza": "kilo"
+   },
+   "dron": {
+    "real": "Shahed-136",
+    "pieza": "shahed"
+   },
+   "bombardero": null,
+   "consultado": "2026-10-25",
+   "capital": [
+    51.422,
+    35.674
+   ]
   },
   "GBR": {
    "nombre": "Reino Unido",
@@ -183,11 +302,28 @@
     "real": "Sky Sabre (CAMM)",
     "pieza": "sky-sabre"
    },
-   "consultado": "2026-10-25"
+   "helicoptero": {
+    "real": "AH-64E Apache",
+    "pieza": "ah-64e"
+   },
+   "submarino": {
+    "real": "Clase Astute",
+    "pieza": "astute"
+   },
+   "dron": {
+    "real": "Watchkeeper WK450",
+    "pieza": "watchkeeper"
+   },
+   "bombardero": null,
+   "consultado": "2026-10-25",
+   "capital": [
+    -0.119,
+    51.502
+   ]
   },
   "FRA": {
    "nombre": "Francia",
-   "fuente": "https://en.wikipedia.org/wiki/List_of_equipment_of_the_French_Army ; https://en.wikipedia.org/wiki/List_of_active_French_Navy_ships ; https://en.wikipedia.org/wiki/French_Air_and_Space_Force ; https://en.wikipedia.org/wiki/Storm_Shadow",
+   "fuente": "https://en.wikipedia.org/wiki/List_of_equipment_of_the_French_Army ; https://en.wikipedia.org/wiki/List_of_active_French_Navy_ships ; https://en.wikipedia.org/wiki/French_Air_and_Space_Force ; https://en.wikipedia.org/wiki/Storm_Shadow ; https://en.wikipedia.org/wiki/Suffren-class_submarine",
    "caza": {
     "real": "Rafale",
     "pieza": "rafale"
@@ -208,7 +344,26 @@
     "real": "SAMP/T Mamba",
     "pieza": "samp-t"
    },
-   "consultado": "2026-10-25"
+   "helicoptero": {
+    "real": "Eurocopter Tigre",
+    "pieza": "tiger"
+   },
+   "submarino": {
+    "real": "Clase Suffren (Barracuda)",
+    "pieza": "suffren"
+   },
+   "dron": {
+    "real": "MQ-9 Reaper",
+    "pieza": "dron",
+    "aprox": true,
+    "falta": "MQ-9 Reaper"
+   },
+   "bombardero": null,
+   "consultado": "2026-10-25",
+   "capital": [
+    2.353,
+    48.858
+   ]
   },
   "TUR": {
    "nombre": "Turquía",
@@ -237,7 +392,26 @@
     "aprox": true,
     "falta": "Siper"
    },
-   "consultado": "2026-10-25"
+   "helicoptero": {
+    "real": "T129 ATAK",
+    "pieza": "t129"
+   },
+   "submarino": {
+    "real": "Clase Reis (Type 214TN)",
+    "pieza": "type-212a",
+    "aprox": true,
+    "falta": "Reis / Type 214TN"
+   },
+   "dron": {
+    "real": "Bayraktar TB2",
+    "pieza": "bayraktar-tb2"
+   },
+   "bombardero": null,
+   "consultado": "2026-10-25",
+   "capital": [
+    32.862,
+    39.929
+   ]
   },
   "IND": {
    "nombre": "India",
@@ -264,7 +438,26 @@
     "real": "Akash (Ejército); S-400 en la Fuerza Aérea",
     "pieza": "akash"
    },
-   "consultado": "2026-10-25"
+   "helicoptero": {
+    "real": "HAL Prachand (LCH)",
+    "pieza": "lch-prachand"
+   },
+   "submarino": {
+    "real": "Clase Sindhughosh (Kilo)",
+    "pieza": "kilo"
+   },
+   "dron": {
+    "real": "IAI Heron",
+    "pieza": "heron-tp",
+    "aprox": true,
+    "falta": "IAI Heron Mk I/II (la pieza es Heron TP)"
+   },
+   "bombardero": null,
+   "consultado": "2026-10-25",
+   "capital": [
+    77.2,
+    28.6
+   ]
   },
   "DEU": {
    "nombre": "Alemania",
@@ -289,7 +482,24 @@
     "real": "Patriot (e IRIS-T SLM)",
     "pieza": "patriot"
    },
-   "consultado": "2026-10-25"
+   "helicoptero": {
+    "real": "Eurocopter Tiger UHT",
+    "pieza": "tiger"
+   },
+   "submarino": {
+    "real": "Type 212A",
+    "pieza": "type-212a"
+   },
+   "dron": {
+    "real": "Heron TP",
+    "pieza": "heron-tp"
+   },
+   "bombardero": null,
+   "consultado": "2026-10-25",
+   "capital": [
+    13.4,
+    52.524
+   ]
   },
   "JPN": {
    "nombre": "Japón",
@@ -316,7 +526,28 @@
     "real": "Patriot PAC-3",
     "pieza": "patriot"
    },
-   "consultado": "2026-10-25"
+   "helicoptero": {
+    "real": "AH-64DJ / AH-1S",
+    "pieza": "ah-64e",
+    "aprox": true,
+    "falta": "AH-64DJ / AH-1S"
+   },
+   "submarino": {
+    "real": "Clase Taigei",
+    "pieza": "taigei"
+   },
+   "dron": {
+    "real": "RQ-4B Global Hawk",
+    "pieza": "dron",
+    "aprox": true,
+    "falta": "RQ-4B Global Hawk"
+   },
+   "bombardero": null,
+   "consultado": "2026-10-25",
+   "capital": [
+    139.749,
+    35.687
+   ]
   },
   "KOR": {
    "nombre": "Corea del Sur",
@@ -342,11 +573,30 @@
     "real": "KM-SAM Cheongung",
     "pieza": "km-sam"
    },
-   "consultado": "2026-10-25"
+   "helicoptero": {
+    "real": "AH-64E Apache Guardian",
+    "pieza": "ah-64e"
+   },
+   "submarino": {
+    "real": "KSS-III (Dosan Ahn Changho)",
+    "pieza": "kss-iii"
+   },
+   "dron": {
+    "real": "RQ-4B Global Hawk",
+    "pieza": "dron",
+    "aprox": true,
+    "falta": "RQ-4B Global Hawk"
+   },
+   "bombardero": null,
+   "consultado": "2026-10-25",
+   "capital": [
+    126.998,
+    37.568
+   ]
   },
   "PRK": {
    "nombre": "Corea del Norte",
-   "fuente": "https://en.wikipedia.org/wiki/Korean_People%27s_Army_Air_Force ; https://en.wikipedia.org/wiki/Korean_People%27s_Navy ; https://en.wikipedia.org/wiki/List_of_equipment_of_the_Korean_People%27s_Army_Ground_Force ; https://en.wikipedia.org/wiki/Hwasong-18",
+   "fuente": "https://en.wikipedia.org/wiki/Korean_People%27s_Army_Air_Force ; https://en.wikipedia.org/wiki/Korean_People%27s_Navy ; https://en.wikipedia.org/wiki/List_of_equipment_of_the_Korean_People%27s_Army_Ground_Force ; https://en.wikipedia.org/wiki/Hwasong-18 ; https://en.wikipedia.org/wiki/Sinpo-class_submarine",
    "caza": {
     "real": "MiG-29 (el MiG-21 es más numeroso)",
     "pieza": "mig-29"
@@ -371,11 +621,27 @@
     "aprox": true,
     "falta": "Pongae-5 (KN-06)"
    },
-   "consultado": "2026-10-25"
+   "helicoptero": {
+    "real": "Mi-24D",
+    "pieza": "mi-28nm",
+    "aprox": true,
+    "falta": "Mi-24D (la pieza es Mi-28NM)"
+   },
+   "submarino": {
+    "real": "Sinpo (Gorae / Hero Kim Kun Ok)",
+    "pieza": "sinpo"
+   },
+   "dron": null,
+   "bombardero": null,
+   "consultado": "2026-10-25",
+   "capital": [
+    125.753,
+    39.021
+   ]
   },
   "PAK": {
    "nombre": "Pakistán",
-   "fuente": "https://en.wikipedia.org/wiki/Pakistan_Air_Force ; https://en.wikipedia.org/wiki/Pakistan_Navy ; https://en.wikipedia.org/wiki/List_of_equipment_of_the_Pakistan_Army",
+   "fuente": "https://en.wikipedia.org/wiki/Pakistan_Air_Force ; https://en.wikipedia.org/wiki/Pakistan_Navy ; https://en.wikipedia.org/wiki/List_of_equipment_of_the_Pakistan_Army ; https://en.wikipedia.org/wiki/Agosta-class_submarine",
    "caza": {
     "real": "JF-17 Thunder (y F-16)",
     "pieza": "jf-17"
@@ -396,11 +662,30 @@
     "real": "HQ-9/P",
     "pieza": "hq-9"
    },
-   "consultado": "2026-10-25"
+   "helicoptero": {
+    "real": "Z-10ME",
+    "pieza": "z-10"
+   },
+   "submarino": {
+    "real": "Agosta 90B (Khalid)",
+    "pieza": "submarino",
+    "aprox": true,
+    "falta": "Agosta 90B"
+   },
+   "dron": {
+    "real": "Wing Loong II",
+    "pieza": "wing-loong-2"
+   },
+   "bombardero": null,
+   "consultado": "2026-10-25",
+   "capital": [
+    73.081,
+    33.689
+   ]
   },
   "SAU": {
    "nombre": "Arabia Saudí",
-   "fuente": "https://en.wikipedia.org/wiki/Royal_Saudi_Air_Force ; https://en.wikipedia.org/wiki/Royal_Saudi_Naval_Forces ; https://en.wikipedia.org/wiki/Saudi_Arabian_Army ; https://en.wikipedia.org/wiki/Royal_Saudi_Air_Defence_Force ; https://en.wikipedia.org/wiki/Storm_Shadow",
+   "fuente": "https://en.wikipedia.org/wiki/Royal_Saudi_Air_Force ; https://en.wikipedia.org/wiki/Royal_Saudi_Naval_Forces ; https://en.wikipedia.org/wiki/Saudi_Arabian_Army ; https://en.wikipedia.org/wiki/Royal_Saudi_Air_Defence_Force ; https://en.wikipedia.org/wiki/Storm_Shadow ; https://en.wikipedia.org/wiki/Boeing_AH-64_Apache",
    "caza": {
     "real": "F-15SA (y Eurofighter Typhoon)",
     "pieza": "f-15"
@@ -421,7 +706,21 @@
     "real": "Patriot PAC-3 (y THAAD)",
     "pieza": "patriot"
    },
-   "consultado": "2026-10-25"
+   "helicoptero": {
+    "real": "AH-64D/E Apache",
+    "pieza": "ah-64e"
+   },
+   "submarino": null,
+   "dron": {
+    "real": "Wing Loong II",
+    "pieza": "wing-loong-2"
+   },
+   "bombardero": null,
+   "consultado": "2026-10-25",
+   "capital": [
+    46.72,
+    24.634
+   ]
   },
   "EGY": {
    "nombre": "Egipto",
@@ -447,7 +746,28 @@
     "pieza": "buk-m2",
     "falta": "S-300VM"
    },
-   "consultado": "2026-10-25"
+   "helicoptero": {
+    "real": "Ka-52 (y AH-64D)",
+    "pieza": "ka-52"
+   },
+   "submarino": {
+    "real": "Type 209/1400mod",
+    "pieza": "type-212a",
+    "aprox": true,
+    "falta": "Type 209/1400"
+   },
+   "dron": {
+    "real": "Wing Loong",
+    "pieza": "wing-loong-2",
+    "aprox": true,
+    "falta": "Wing Loong I (la pieza es II)"
+   },
+   "bombardero": null,
+   "consultado": "2026-10-25",
+   "capital": [
+    31.248,
+    30.052
+   ]
   },
   "POL": {
    "nombre": "Polonia",
@@ -474,7 +794,26 @@
     "real": "Patriot (programa Wisła)",
     "pieza": "patriot"
    },
-   "consultado": "2026-10-25"
+   "helicoptero": {
+    "real": "Mi-24 / AH-64D (préstamo; AH-64E pedidos)",
+    "pieza": "ah-64e",
+    "aprox": true,
+    "falta": "Mi-24 / AH-64D"
+   },
+   "submarino": {
+    "real": "ORP Orzeł (Kilo)",
+    "pieza": "kilo"
+   },
+   "dron": {
+    "real": "Bayraktar TB2",
+    "pieza": "bayraktar-tb2"
+   },
+   "bombardero": null,
+   "consultado": "2026-10-25",
+   "capital": [
+    21.005,
+    52.231
+   ]
   },
   "TWN": {
    "nombre": "Taiwán",
@@ -499,11 +838,27 @@
     "real": "Sky Bow III (Tien Kung III) y Patriot",
     "pieza": "sky-bow-3"
    },
-   "consultado": "2026-10-25"
+   "helicoptero": {
+    "real": "AH-64E Apache Guardian",
+    "pieza": "ah-64e"
+   },
+   "submarino": {
+    "real": "Clase Hai Lung (Hai Kun en pruebas)",
+    "pieza": "hai-kun",
+    "aprox": true,
+    "falta": "Hai Lung (Zwaardvis mod.)"
+   },
+   "dron": null,
+   "bombardero": null,
+   "consultado": "2026-10-25",
+   "capital": [
+    121.568,
+    25.036
+   ]
   },
   "BRA": {
    "nombre": "Brasil",
-   "fuente": "https://en.wikipedia.org/wiki/Brazilian_Air_Force ; https://en.wikipedia.org/wiki/Brazilian_Navy ; https://en.wikipedia.org/wiki/Brazilian_Army",
+   "fuente": "https://en.wikipedia.org/wiki/Brazilian_Air_Force ; https://en.wikipedia.org/wiki/Brazilian_Navy ; https://en.wikipedia.org/wiki/Brazilian_Army ; https://en.wikipedia.org/wiki/Eurocopter_AS565_Panther",
    "caza": {
     "real": "Gripen E/F (F-39) y F-5EM",
     "pieza": "gripen"
@@ -529,11 +884,30 @@
     "aprox": true,
     "falta": "Gepard 1A2 / RBS 70"
    },
-   "consultado": "2026-10-25"
+   "helicoptero": {
+    "real": "HM-1 Pantera / AS550 Fennec",
+    "pieza": "helicoptero",
+    "aprox": true,
+    "falta": "AS565 Pantera / AS550 Fennec"
+   },
+   "submarino": {
+    "real": "Clase Riachuelo (Scorpène)",
+    "pieza": "riachuelo"
+   },
+   "dron": {
+    "real": "Hermes 900",
+    "pieza": "hermes-900"
+   },
+   "bombardero": null,
+   "consultado": "2026-10-25",
+   "capital": [
+    -47.918,
+    -15.781
+   ]
   },
   "ITA": {
    "nombre": "Italia",
-   "fuente": "https://en.wikipedia.org/wiki/List_of_equipment_of_the_Italian_Army ; https://en.wikipedia.org/wiki/Italian_Air_Force ; https://en.wikipedia.org/wiki/List_of_active_Italian_Navy_ships ; https://en.wikipedia.org/wiki/Otomat",
+   "fuente": "https://en.wikipedia.org/wiki/List_of_equipment_of_the_Italian_Army ; https://en.wikipedia.org/wiki/Italian_Air_Force ; https://en.wikipedia.org/wiki/List_of_active_Italian_Navy_ships ; https://en.wikipedia.org/wiki/Otomat ; https://en.wikipedia.org/wiki/General_Atomics_MQ-9_Reaper",
    "caza": {
     "real": "Eurofighter Typhoon",
     "pieza": "typhoon"
@@ -556,7 +930,26 @@
     "real": "SAMP/T",
     "pieza": "samp-t"
    },
-   "consultado": "2026-10-25"
+   "helicoptero": {
+    "real": "AW129 Mangusta",
+    "pieza": "a129-mangusta"
+   },
+   "submarino": {
+    "real": "Todaro (Type 212A)",
+    "pieza": "type-212a"
+   },
+   "dron": {
+    "real": "MQ-9 Reaper",
+    "pieza": "dron",
+    "aprox": true,
+    "falta": "MQ-9 Reaper"
+   },
+   "bombardero": null,
+   "consultado": "2026-10-25",
+   "capital": [
+    12.481,
+    41.898
+   ]
   },
   "ESP": {
    "nombre": "España",
@@ -583,7 +976,26 @@
     "real": "Patriot",
     "pieza": "patriot"
    },
-   "consultado": "2026-10-25"
+   "helicoptero": {
+    "real": "Tigre HAD-E",
+    "pieza": "tiger"
+   },
+   "submarino": {
+    "real": "S-80 Plus (Isaac Peral)",
+    "pieza": "s-80"
+   },
+   "dron": {
+    "real": "MQ-9 Reaper",
+    "pieza": "dron",
+    "aprox": true,
+    "falta": "MQ-9 Reaper"
+   },
+   "bombardero": null,
+   "consultado": "2026-10-25",
+   "capital": [
+    -3.685,
+    40.402
+   ]
   },
   "AUS": {
    "nombre": "Australia",
@@ -608,7 +1020,24 @@
     "real": "NASAMS",
     "pieza": "nasams"
    },
-   "consultado": "2026-10-25"
+   "helicoptero": {
+    "real": "AH-64E (sustituye al Tiger ARH)",
+    "pieza": "ah-64e"
+   },
+   "submarino": {
+    "real": "Clase Collins",
+    "pieza": "collins"
+   },
+   "dron": {
+    "real": "MQ-28 Ghost Bat",
+    "pieza": "mq-28"
+   },
+   "bombardero": null,
+   "consultado": "2026-10-25",
+   "capital": [
+    149.129,
+    -35.283
+   ]
   },
   "GRC": {
    "nombre": "Grecia",
@@ -637,11 +1066,29 @@
     "real": "Patriot",
     "pieza": "patriot"
    },
-   "consultado": "2026-10-25"
+   "helicoptero": {
+    "real": "AH-64A/D Apache",
+    "pieza": "ah-64e",
+    "aprox": true,
+    "falta": "AH-64A/D (la pieza es AH-64E)"
+   },
+   "submarino": {
+    "real": "Clase Papanikolis (Type 214)",
+    "pieza": "type-212a",
+    "aprox": true,
+    "falta": "Papanikolis / Type 214"
+   },
+   "dron": null,
+   "bombardero": null,
+   "consultado": "2026-10-25",
+   "capital": [
+    23.731,
+    37.985
+   ]
   },
   "CAN": {
    "nombre": "Canadá",
-   "fuente": "https://en.wikipedia.org/wiki/List_of_equipment_of_the_Canadian_Armed_Forces ; https://en.wikipedia.org/wiki/Royal_Canadian_Air_Force ; https://en.wikipedia.org/wiki/Harpoon_(missile)",
+   "fuente": "https://en.wikipedia.org/wiki/List_of_equipment_of_the_Canadian_Armed_Forces ; https://en.wikipedia.org/wiki/Royal_Canadian_Air_Force ; https://en.wikipedia.org/wiki/Harpoon_(missile) ; https://en.wikipedia.org/wiki/Upholder/Victoria-class_submarine",
    "caza": {
     "real": "CF-188 Hornet",
     "pieza": "fa-18",
@@ -668,7 +1115,23 @@
     "aprox": true,
     "falta": "RBS 70 NG"
    },
-   "consultado": "2026-10-25"
+   "helicoptero": {
+    "real": "CH-147F Chinook",
+    "pieza": "ch-47"
+   },
+   "submarino": {
+    "real": "Clase Victoria",
+    "pieza": "submarino",
+    "aprox": true,
+    "falta": "Clase Victoria (Upholder)"
+   },
+   "dron": null,
+   "bombardero": null,
+   "consultado": "2026-10-25",
+   "capital": [
+    -75.702,
+    45.419
+   ]
   },
   "IDN": {
    "nombre": "Indonesia",
@@ -697,11 +1160,30 @@
     "aprox": true,
     "falta": "Starstreak / Oerlikon Skyshield"
    },
-   "consultado": "2026-10-25"
+   "helicoptero": {
+    "real": "AH-64E Apache",
+    "pieza": "ah-64e"
+   },
+   "submarino": {
+    "real": "Clase Nagapasa (Chang Bogo / Type 209)",
+    "pieza": "type-212a",
+    "aprox": true,
+    "falta": "Nagapasa / Type 209/1400"
+   },
+   "dron": {
+    "real": "CH-4B",
+    "pieza": "ch-4"
+   },
+   "bombardero": null,
+   "consultado": "2026-10-25",
+   "capital": [
+    106.827,
+    -6.172
+   ]
   },
   "VNM": {
    "nombre": "Vietnam",
-   "fuente": "https://en.wikipedia.org/wiki/List_of_equipment_of_the_Vietnam_People%27s_Ground_Forces ; https://en.wikipedia.org/wiki/Vietnam_Air_Defence_-_Air_Force ; https://en.wikipedia.org/wiki/Vietnam_People%27s_Navy ; https://en.wikipedia.org/wiki/Kh-35",
+   "fuente": "https://en.wikipedia.org/wiki/List_of_equipment_of_the_Vietnam_People%27s_Ground_Forces ; https://en.wikipedia.org/wiki/Vietnam_Air_Defence_-_Air_Force ; https://en.wikipedia.org/wiki/Vietnam_People%27s_Navy ; https://en.wikipedia.org/wiki/Kh-35 ; https://en.wikipedia.org/wiki/Kilo-class_submarine ; https://en.wikipedia.org/wiki/Mil_Mi-17",
    "caza": {
     "real": "Su-30MK2",
     "pieza": "su-30"
@@ -726,7 +1208,21 @@
     "real": "S-300PMU1",
     "pieza": "s-300"
    },
-   "consultado": "2026-10-25"
+   "helicoptero": {
+    "real": "Mi-8/Mi-17 (y Mi-24)",
+    "pieza": "mi-17"
+   },
+   "submarino": {
+    "real": "Clase Kilo (Hà Nội)",
+    "pieza": "kilo"
+   },
+   "dron": null,
+   "bombardero": null,
+   "consultado": "2026-10-25",
+   "capital": [
+    105.848,
+    21.035
+   ]
   },
   "DZA": {
    "nombre": "Argelia",
@@ -753,7 +1249,26 @@
     "real": "S-400",
     "pieza": "s-400"
    },
-   "consultado": "2026-10-25"
+   "helicoptero": {
+    "real": "Mi-28NE",
+    "pieza": "mi-28nm"
+   },
+   "submarino": {
+    "real": "Clase Kilo (636M)",
+    "pieza": "kilo"
+   },
+   "dron": {
+    "real": "CH-4 / CH-5",
+    "pieza": "ch-4",
+    "aprox": true,
+    "falta": "CH-5"
+   },
+   "bombardero": null,
+   "consultado": "2026-10-25",
+   "capital": [
+    3.049,
+    36.765
+   ]
   },
   "SWE": {
    "nombre": "Suecia",
@@ -784,7 +1299,21 @@
     "real": "Patriot (Luftvärnssystem 103)",
     "pieza": "patriot"
    },
-   "consultado": "2026-10-25"
+   "helicoptero": {
+    "real": "HKP 16 (UH-60M)",
+    "pieza": "uh-60"
+   },
+   "submarino": {
+    "real": "Clase Gotland",
+    "pieza": "gotland"
+   },
+   "dron": null,
+   "bombardero": null,
+   "consultado": "2026-10-25",
+   "capital": [
+    18.066,
+    59.324
+   ]
   },
   "ARE": {
    "nombre": "Emiratos Árabes Unidos",
@@ -813,7 +1342,28 @@
     "real": "THAAD",
     "pieza": "thaad"
    },
-   "consultado": "2026-10-25"
+   "helicoptero": {
+    "real": "AH-64D/E Apache",
+    "pieza": "ah-64e"
+   },
+   "submarino": null,
+   "dron": {
+    "real": "Wing Loong II",
+    "pieza": "wing-loong-2"
+   },
+   "bombardero": null,
+   "consultado": "2026-10-25",
+   "capital": [
+    54.367,
+    24.467
+   ]
   }
- }
+ },
+ "opcionales": [
+  "helicoptero",
+  "submarino",
+  "dron",
+  "bombardero"
+ ],
+ "capital": "«capital» = [lon, lat] de la capital (public/data/ciudades.geojson, Natural Earth): el editor coloca allí la fila de piezas."
 }

@@ -180,3 +180,10 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
   es la página del propio sistema y su lista de operadores (Leopard 2, Storm Shadow → Arabia Saudí, Harpoon → Canadá,
   Kh-35 → Vietnam), no más páginas de ramas. Muchos ejércitos medianos usan variantes antiguas de modelos que sí tenemos
   (Leopard 2A4/2A6, CF-188, Gripen C/D, F-16 Block 60): van como `aprox` con la variante en `falta`.
+
+- (Arsenal por país, fase 4, 2026-10-25) Las categorías que no todo país tiene (helicóptero, submarino, dron, bombardero)
+  van en `opcionales` y con `null` explícito donde no hay: así la prueba distingue «no lo tiene» de «se nos olvidó». La
+  lógica que elige las piezas vive en un módulo sin node:fs (servidor/arsenales-nucleo.mjs) para que el editor importe
+  el JSON y use exactamente la misma que la herramienta MCP; la capital va en el JSON porque el navegador no tiene
+  capitalDe. Un botón que crea elementos no debe dejar uno seleccionado si se espera repetirlo (el inspector cambia y el
+  botón desaparece). Las «#REDIRECT» con barra (Upholder/Victoria-class submarine) también hay que seguirlas a mano.
