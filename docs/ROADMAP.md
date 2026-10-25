@@ -34,11 +34,12 @@ halo de su color, materiales propios; no en buques, aviones, mercantes ni civile
 nubes y sol, holograma con contorno y rótulo 3D, ya en `src/plano-detalle.ts`) lleva con el estilo videojuego un bloom 2D
 (`bloomJuego`: paso de brillos a ¼ y dos desenfoques sumados) y más halo de sol; sin tocar renderer ni materiales. Prueba:
 bloque 7. Hoja: `docs/img/videojuego-ficha-tecnica.jpg`. Hoja de blindados (`hoja.mjs blindados`, carros en la estepa):
-`docs/img/videojuego-blindados.jpg` — **los anillos de selección NO se ven** y los carros salen blanquecinos con el estilo
-videojuego (también en llano): falta depurar `crearAnilloJuego`/visibilidad (altura, profundidad o relieve 3D).
+`docs/img/videojuego-blindados.jpg`. Arreglado: las piezas 3D iban a cota 0 y el relieve 3D (×2) las enterraba (anillo
+invisible, carro velado); ahora se apoyan en `queryTerrainElevation`. El acabado de juego bajó de exposición (1,18 → 0,95,
+sol 3,6 → 2,9): los carros salían lavados en blanco.
 
 **Fase 2 (lo que queda).**
-- Arreglar los anillos de selección invisibles en blindados (ver hoja) y los carros lavados en blanco.
+- El arco trasero del anillo aún lo tapa a veces el relieve (anillo a ras de suelo): subirlo o pintarlo sin profundidad.
 - Rayos X: material fantasma (fresnel) + interior en 3–5 piezas estrella (F-15/F-16, tanque, misil, Starship).
 - HUD de puntería IR (filtro térmico + retícula 2D).
 - Materiales de juego por pieza (texturas PBR, contorno tipo cel en los cantos) sin tocar los materiales compartidos del
