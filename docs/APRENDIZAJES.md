@@ -182,3 +182,8 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
 - Un casquete de esfera con `thetaLength` pequeño y escalado a 0,5 desaparece en la hoja: para antenas de radar planas
   (Gepard) usa una caja fina; revisa siempre la hoja a ojo antes de dar la pieza por buena.
 - Cuidado con los sinónimos genéricos: «gepard» ya era la fragata Gepard 3.9, así que el antiaéreo va con «flakpanzer gepard»/«gepard 1a2».
+- (Arsenal por país, fase 3, 2026-10-25) Una «Wikimedia Error» de ~1,9 KB también sale por limitación de ritmo, no sólo
+  por página inexistente: reintentar con pausa antes de darla por perdida. Para confirmar un `verificado:false` lo eficaz
+  es la página del propio sistema y su lista de operadores (Leopard 2, Storm Shadow → Arabia Saudí, Harpoon → Canadá,
+  Kh-35 → Vietnam), no más páginas de ramas. Muchos ejércitos medianos usan variantes antiguas de modelos que sí tenemos
+  (Leopard 2A4/2A6, CF-188, Gripen C/D, F-16 Block 60): van como `aprox` con la variante en `falta`.
