@@ -45,9 +45,7 @@
    },
    "dron": {
     "real": "MQ-9 Reaper",
-    "pieza": "dron",
-    "aprox": true,
-    "falta": "MQ-9 Reaper"
+    "pieza": "mq-9"
    },
    "bombardero": {
     "real": "B-2 Spirit (y B-52H, B-1B)",
@@ -354,9 +352,7 @@
    },
    "dron": {
     "real": "MQ-9 Reaper",
-    "pieza": "dron",
-    "aprox": true,
-    "falta": "MQ-9 Reaper"
+    "pieza": "mq-9"
    },
    "bombardero": null,
    "consultado": "2026-10-25",
@@ -445,9 +441,7 @@
    },
    "dron": {
     "real": "IAI Heron",
-    "pieza": "heron-tp",
-    "aprox": true,
-    "falta": "IAI Heron Mk I/II (la pieza es Heron TP)"
+    "pieza": "heron-1"
    },
    "bombardero": null,
    "consultado": "2026-10-25",
@@ -533,9 +527,7 @@
    },
    "dron": {
     "real": "RQ-4B Global Hawk",
-    "pieza": "dron",
-    "aprox": true,
-    "falta": "RQ-4B Global Hawk"
+    "pieza": "rq-4b"
    },
    "bombardero": null,
    "consultado": "2026-10-25",
@@ -577,9 +569,7 @@
    },
    "dron": {
     "real": "RQ-4B Global Hawk",
-    "pieza": "dron",
-    "aprox": true,
-    "falta": "RQ-4B Global Hawk"
+    "pieza": "rq-4b"
    },
    "bombardero": null,
    "consultado": "2026-10-25",
@@ -752,9 +742,7 @@
    },
    "dron": {
     "real": "Wing Loong",
-    "pieza": "wing-loong-2",
-    "aprox": true,
-    "falta": "Wing Loong I (la pieza es II)"
+    "pieza": "wing-loong-1"
    },
    "bombardero": null,
    "consultado": "2026-10-25",
@@ -931,9 +919,7 @@
    },
    "dron": {
     "real": "MQ-9 Reaper",
-    "pieza": "dron",
-    "aprox": true,
-    "falta": "MQ-9 Reaper"
+    "pieza": "mq-9"
    },
    "bombardero": null,
    "consultado": "2026-10-25",
@@ -977,9 +963,7 @@
    },
    "dron": {
     "real": "MQ-9 Reaper",
-    "pieza": "dron",
-    "aprox": true,
-    "falta": "MQ-9 Reaper"
+    "pieza": "mq-9"
    },
    "bombardero": null,
    "consultado": "2026-10-25",
@@ -1039,9 +1023,8 @@
    },
    "carro": {
     "real": "Leopard 2A6 HEL / 2A4",
-    "pieza": "leopard-2a7",
-    "aprox": true,
-    "falta": "Leopard 2A6 HEL / 2A4"
+    "pieza": "leopard-2a6",
+    "falta": "Leopard 2A4"
    },
    "buque": {
     "real": "Fragata FDI HN (Belharra)",
@@ -1088,9 +1071,8 @@
    },
    "carro": {
     "real": "Leopard 2A6M / 2A4M CAN",
-    "pieza": "leopard-2a7",
-    "aprox": true,
-    "falta": "Leopard 2A6M / 2A4M CAN"
+    "pieza": "leopard-2a6",
+    "falta": "Leopard 2A4M CAN"
    },
    "buque": {
     "real": "Clase Halifax",
@@ -1191,9 +1173,7 @@
    },
    "misil": {
     "real": "Kh-35 Uran",
-    "pieza": "harpoon",
-    "aprox": true,
-    "falta": "Kh-35 Uran"
+    "pieza": "kh-35"
    },
    "defensa": {
     "real": "S-300PMU1",
@@ -1250,9 +1230,7 @@
    },
    "dron": {
     "real": "CH-4 / CH-5",
-    "pieza": "ch-4",
-    "aprox": true,
-    "falta": "CH-5"
+    "pieza": "ch-5"
    },
    "bombardero": null,
    "consultado": "2026-10-25",
@@ -1266,15 +1244,11 @@
    "fuente": "https://en.wikipedia.org/wiki/List_of_equipment_of_the_Swedish_Army ; https://en.wikipedia.org/wiki/Swedish_Air_Force ; https://en.wikipedia.org/wiki/List_of_active_Swedish_Navy_ships ; https://en.wikipedia.org/wiki/RBS_15",
    "caza": {
     "real": "JAS 39 Gripen C/D",
-    "pieza": "gripen",
-    "aprox": true,
-    "falta": "Gripen C/D"
+    "pieza": "gripen-c"
    },
    "carro": {
     "real": "Stridsvagn 122",
-    "pieza": "leopard-2a7",
-    "aprox": true,
-    "falta": "Strv 122"
+    "pieza": "strv-122"
    },
    "buque": {
     "real": "Clase Visby",
@@ -1282,9 +1256,7 @@
    },
    "misil": {
     "real": "RBS 15",
-    "pieza": "exocet",
-    "aprox": true,
-    "falta": "RBS 15"
+    "pieza": "rbs-15"
    },
    "defensa": {
     "real": "Patriot (Luftvärnssystem 103)",
