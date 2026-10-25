@@ -213,3 +213,12 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
 - En la hoja, los lanzadores con paquete izado en vertical miden casi lo mismo de alto que de largo: la cámara a 1,8
   (pensada para carros) los corta; usa ≈ 2,8 y revisa la hoja a ojo. Las `metros` del catálogo, las que da `capturar.mjs`.
 - Cuando no hay cotas oficiales (Choe Hyon, KN-06, Siper), dilo en el comentario («estimado sobre fotos, ±10 %»).
+## Prueba del menú «⋯ Más» intermitente con carga (2026-10-25)
+- Causa: la prueba, no la app. Tras Demo, Nuevo y Abrir esperaba 1,5 s fijos y daba por hecha la acción; con la CPU
+  cargada «Nuevo» aún estaba guardando en «Trabajos» antes de preguntar (9 elementos), Abrir caía con el editor ocupado
+  (sin diálogo de archivo) y el clic inicial en el editor agotaba 30 s. Sola siempre pasaba.
+- Arreglo: esperas por condición (proyecto vacío, proyecto cargado = el guardado, descarga, diálogo) con `libre()` antes
+  de cada acción y un reintento por acción que el informe deja escrito («tras reintento; intento 1: …»). Con 3 pruebas en
+  paralelo: antes 2 de 3 rojas; después 5 de 6 verdes sin necesitar reintento y la sexta murió por OOM del cgroup
+  («Target crashed»): más de 2 Chromium con SwiftShader no caben en 16 GB. Para cargar la máquina usa 2, no 3.
+- Regla: en pruebas de interfaz nunca `waitForTimeout` como prueba de que algo pasó; espera a lo que tiene que pasar.
