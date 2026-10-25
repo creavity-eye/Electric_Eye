@@ -2,7 +2,7 @@
 
 <!-- Generado por scripts/generar-tabla-catalogo3d.mjs desde servidor/catalogo3d.json: no editar a mano. -->
 
-Las **595 piezas 3D** de Electric Eye, una tabla por familia. Todas se construyen en el navegador
+Las **599 piezas 3D** de Electric Eye, una tabla por familia. Todas se construyen en el navegador
 (Three.js, sin archivos de modelo) a partir de las medidas públicas de cada clase. **Medidas** es largo × ancho × alto
 en metros (en los aviones, largo × envergadura × alto; en los monumentos, la planta y la altura). **Usuarios** son los
 países que la usan: al pedirla con un país, sale con su camuflaje, escarapelas y bandera (salvo las piezas sin marcas
@@ -21,10 +21,10 @@ Eiffel»). Herramientas del MCP: `buscar_modelos_3d` y `anadir_elementos` (ver l
 | [Drones](#drones) | 12 |
 | [Blindados y carros](#blindados-y-carros) | 78 |
 | [Buques](#buques) | 49 |
-| [Submarinos](#submarinos) | 20 |
+| [Submarinos](#submarinos) | 22 |
 | [Lanzadores de misiles](#lanzadores-de-misiles) | 27 |
 | [Misiles](#misiles) | 48 |
-| [Defensa antiaérea](#defensa-antiaérea) | 26 |
+| [Defensa antiaérea](#defensa-antiaérea) | 28 |
 | [Ejércitos de época: Antigüedad](#ejércitos-de-época-antigüedad) | 9 |
 | [Ejércitos de época: Edad Media](#ejércitos-de-época-edad-media) | 8 |
 | [Ejércitos de época: Edad Moderna](#ejércitos-de-época-edad-moderna) | 8 |
@@ -43,7 +43,7 @@ Eiffel»). Herramientas del MCP: `buscar_modelos_3d` y `anadir_elementos` (ver l
 | [Un icono por ciudad: Europa](#un-icono-por-ciudad-europa) | 21 |
 | [Un icono por ciudad: América y Oceanía](#un-icono-por-ciudad-américa-y-oceanía) | 15 |
 | [Un icono por ciudad: las que faltaban](#un-icono-por-ciudad-las-que-faltaban) | 4 |
-| **Total** | **595** |
+| **Total** | **599** |
 
 ## Aviones
 
@@ -281,7 +281,7 @@ Portaaviones, destructores, fragatas y corbetas, con su número de casco y bande
 
 <p align="center"><img src="img/arsenal-naval-paises-detalle-submarinos.jpg" alt="Submarinos" width="100%"></p>
 
-Submarinos nucleares y convencionales. 20 piezas.
+Submarinos nucleares y convencionales. 22 piezas.
 
 | Pieza | Clave | País de origen | Usuarios | Medidas (m) |
 |---|---|---|---|---|
@@ -305,6 +305,8 @@ Submarinos nucleares y convencionales. 20 piezas.
 | Suffren, clase Barracuda (submarino nuclear de ataque) | `suffren` | Francia | Francia | 99,5 × 8,8 × 13 |
 | Type 212A (submarino AIP) | `type-212a` | Alemania | Alemania, Italia | 56 × 6,8 × 11 |
 | Clase Invincible, Type 218SG (submarino AIP) | `invincible-218sg` | Alemania | Singapur | 70 × 6,3 × 11 |
+| Agosta 90B / clase Khalid (submarino convencional) | `agosta-90b` | Francia | Pakistán, Francia | 67,57 × 6,8 × 12,3 |
+| Clase Hai Lung (submarino convencional) | `hai-lung` | Países Bajos | Taiwán | 66,92 × 8,4 × 14 |
 
 ## Lanzadores de misiles
 
@@ -403,7 +405,7 @@ Misiles balísticos, de crucero e hipersónicos; vuelan por su ruta orientados a
 
 <p align="center"><img src="img/arsenal-aereo-detalle-defensa.jpg" alt="Defensa antiaérea" width="49%"> <img src="img/cupula-de-hierro.jpg" alt="Defensa antiaérea" width="49%"></p>
 
-Lanzadores y radares de defensa antiaérea y antimisil. 26 piezas.
+Lanzadores y radares de defensa antiaérea y antimisil. 28 piezas.
 
 | Pieza | Clave | País de origen | Usuarios | Medidas (m) |
 |---|---|---|---|---|
@@ -431,6 +433,8 @@ Lanzadores y radares de defensa antiaérea y antimisil. 26 piezas.
 | HQ-22 (lanzador) | `hq-22` | China | China, Serbia | 13,8 × 3,94 × 8,62 |
 | Sky Sabre / Land Ceptor (lanzador de CAMM) | `sky-sabre` | Reino Unido | Reino Unido | 10,2 × 2,55 × 4,6 |
 | Poprad con misiles Piorun (defensa antiaérea)<br><sub>Piorun es el misil (también portátil); la pieza es el vehículo Poprad con cuatro Piorun.</sub> | `poprad` | Polonia | Polonia | 6,9 × 2,5 × 3,5 |
+| RBS 70 / RBS 70 NG (puesto de tiro antiaéreo) | `rbs-70` | Suecia | Suecia, Brasil, Canadá, Australia, Chequia, Finlandia, Letonia, Lituania, Noruega, Pakistán, Singapur, Tailandia, IRL, Ucrania, Indonesia, Emiratos Árabes Unidos | 1,83 × 1,5 × 1,6 |
+| Starstreak LML (lanzador antiaéreo ligero) | `starstreak` | Reino Unido | Indonesia, Reino Unido, Tailandia, Sudáfrica, Ucrania | 1,7 × 1,6 × 1,7 |
 | Cúpula de Hierro (lanzador) | `cupula-lanzador` | Israel | Israel, Estados Unidos | — |
 | Cúpula de Hierro (radar EL/M-2084) | `cupula-radar` | Israel | Israel, Estados Unidos | — |
 

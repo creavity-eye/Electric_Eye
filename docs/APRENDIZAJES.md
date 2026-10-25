@@ -197,3 +197,10 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
   el JSON y use exactamente la misma que la herramienta MCP; la capital va en el JSON porque el navegador no tiene
   capitalDe. Un botón que crea elementos no debe dejar uno seleccionado si se espera repetirlo (el inspector cambia y el
   botón desaparece). Las «#REDIRECT» con barra (Upholder/Victoria-class submarine) también hay que seguirlas a mano.
+
+## Aproximaciones del arsenal (2): puestos de tiro sobre trípode y submarinos por configuración (2026-10-25)
+- Antes de modelar una «falta», mirar los sinónimos: el T-90SA argelino y el T-90S vietnamita ya eran la pieza `t-90s`
+  (sinónimo «t-90sa»); basta apuntar el arsenal a ella, no hace falta geometría nueva.
+- En la hoja, las piezas casi tan altas como largas (trípodes MANPADS) se salen del encuadre con la distancia fija de los
+  vehículos: la cámara se aleja con el alto normalizado (`max(1.55, alto*2.6)`).
+- Los submarinos convencionales nuevos (Agosta 90B, Hai Lung) salen de `KIT_NAVAL.submarinoCfg` con solo sus medidas.

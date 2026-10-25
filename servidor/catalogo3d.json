@@ -2811,7 +2811,8 @@
     "t90s",
     "bhishma",
     "t-90 bhishma",
-    "t-90sa"
+    "t-90sa",
+    "t-90s vietnamita"
    ]
   },
   {
@@ -9046,6 +9047,145 @@
     "watchkeeper wk450",
     "wk450",
     "dron britanico"
+   ]
+  },
+  {
+   "clave": "rbs-70",
+   "nombre": "RBS 70 / RBS 70 NG (puesto de tiro antiaéreo)",
+   "familia": "militar",
+   "tipo": "defensa",
+   "grupo": "Defensa antiaérea",
+   "origen": "SWE",
+   "paises": [
+    "SWE",
+    "BRA",
+    "CAN",
+    "AUS",
+    "CZE",
+    "FIN",
+    "LVA",
+    "LTU",
+    "NOR",
+    "PAK",
+    "SGP",
+    "THA",
+    "IRL",
+    "UKR",
+    "IDN",
+    "ARE"
+   ],
+   "metros": [
+    1.83,
+    1.5,
+    1.6
+   ],
+   "tam": 0.55,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "rbs 70",
+    "rbs70",
+    "rbs-70 ng",
+    "rbs 70 ng",
+    "rbs70 ng",
+    "bolide",
+    "robot 70"
+   ]
+  },
+  {
+   "clave": "starstreak",
+   "nombre": "Starstreak LML (lanzador antiaéreo ligero)",
+   "familia": "militar",
+   "tipo": "defensa",
+   "grupo": "Defensa antiaérea",
+   "origen": "GBR",
+   "paises": [
+    "IDN",
+    "GBR",
+    "THA",
+    "ZAF",
+    "UKR"
+   ],
+   "metros": [
+    1.7,
+    1.6,
+    1.7
+   ],
+   "tam": 0.55,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "starstreak",
+    "starstreak hvm",
+    "starstreak lml",
+    "skyshield",
+    "oerlikon skyshield",
+    "forceshield"
+   ]
+  },
+  {
+   "clave": "agosta-90b",
+   "nombre": "Agosta 90B / clase Khalid (submarino convencional)",
+   "familia": "militar",
+   "tipo": "submarino",
+   "grupo": "Submarinos",
+   "origen": "FRA",
+   "paises": [
+    "PAK",
+    "FRA"
+   ],
+   "metros": [
+    67.57,
+    6.8,
+    12.3
+   ],
+   "tam": 0.75,
+   "vuela": false,
+   "naval": true,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "agosta",
+    "agosta 90b",
+    "agosta-90b",
+    "clase khalid",
+    "khalid",
+    "pns khalid",
+    "pns hamza",
+    "clase agosta"
+   ]
+  },
+  {
+   "clave": "hai-lung",
+   "nombre": "Clase Hai Lung (submarino convencional)",
+   "familia": "militar",
+   "tipo": "submarino",
+   "grupo": "Submarinos",
+   "origen": "NLD",
+   "paises": [
+    "TWN"
+   ],
+   "metros": [
+    66.92,
+    8.4,
+    14
+   ],
+   "tam": 0.74,
+   "vuela": false,
+   "naval": true,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "hai lung",
+    "clase hai lung",
+    "hai hu",
+    "zwaardvis",
+    "zwaardvis mod",
+    "submarino taiwanes"
    ]
   },
   {
@@ -16261,6 +16401,10 @@
   "mq28": "mq-28",
   "a129mangusta": "a129-mangusta",
   "watchkeeper": "watchkeeper",
+  "rbs70": "rbs-70",
+  "starstreak": "starstreak",
+  "agosta90b": "agosta-90b",
+  "hailung": "hai-lung",
   "falangehoplita": "falange-hoplita",
   "cohorteromana": "cohorte-romana",
   "caballeriaantigua": "caballeria-antigua",
@@ -17004,6 +17148,7 @@
   "bhishma": "t-90s",
   "t90bhishma": "t-90s",
   "t90sa": "t-90s",
+  "t90svietnamita": "t-90s",
   "gepard1a2antiaereoautopropulsado": "gepard-1a2",
   "flakpanzergepard": "gepard-1a2",
   "gepardantiaereo": "gepard-1a2",
@@ -18074,6 +18219,30 @@
   "watchkeeperwk450": "watchkeeper",
   "wk450": "watchkeeper",
   "dronbritanico": "watchkeeper",
+  "rbs70rbs70ngpuestodetiroantiaereo": "rbs-70",
+  "rbs70rbs70ng": "rbs-70",
+  "rbs70ng": "rbs-70",
+  "bolide": "rbs-70",
+  "robot70": "rbs-70",
+  "starstreaklmllanzadorantiaereoligero": "starstreak",
+  "starstreaklml": "starstreak",
+  "starstreakhvm": "starstreak",
+  "skyshield": "starstreak",
+  "oerlikonskyshield": "starstreak",
+  "forceshield": "starstreak",
+  "agosta90bclasekhalidsubmarinoconvencional": "agosta-90b",
+  "agosta90bclasekhalid": "agosta-90b",
+  "agosta": "agosta-90b",
+  "clasekhalid": "agosta-90b",
+  "khalid": "agosta-90b",
+  "pnskhalid": "agosta-90b",
+  "pnshamza": "agosta-90b",
+  "claseagosta": "agosta-90b",
+  "clasehailungsubmarinoconvencional": "hai-lung",
+  "clasehailung": "hai-lung",
+  "haihu": "hai-lung",
+  "zwaardvis": "hai-lung",
+  "zwaardvismod": "hai-lung",
   "falangehoplitagreciaantigua": "falange-hoplita",
   "falange": "falange-hoplita",
   "hoplitas": "falange-hoplita",

@@ -29,6 +29,7 @@ import {ARMAS_AVIONES_ORIENTE} from './armas-aviones-oriente';
 import {ARMAS_AVIONES_OCCIDENTE} from './armas-aviones-occidente';
 import {animarRotores, ARMAS_AEREO_DEFENSA} from './armas-aereo-defensa';
 import {ARMAS_PAISES_HUECOS} from './armas-paises-huecos';
+import {ARMAS_APROX_2} from './armas-aprox-2';
 import {EJERCITOS_ANTIGUOS} from './ejercitos-antiguos';
 import {MONUMENTOS_AA} from './monumentos-asia-africa';
 import {MONUMENTOS_AE} from './monumentos-america-europa';
@@ -356,7 +357,10 @@ export const SINONIMOS: Record<string, string[]> = {
   'leopard-2a6': ['leopard 2a6', 'leopard-2a6', '2a6', 'leopard 2a6m', 'leopard 2a6 hel'], 'strv-122': ['strv 122', 'strv122', 'stridsvagn 122', 'stridsvagn'],
   'kh-35': ['kh-35', 'kh35', 'uran', 'kh-35 uran', '3m24', 'harpoonski'], 'rbs-15': ['rbs 15', 'rbs15', 'rbs-15 mk3'],
   't-64bv': ['t-64', 't64', 't-64b', 't-64bv', 't64bv', 't-64bm', 'bulat'], 'type-96a': ['type 96', 'type 96a', 'tipo 96', 'ztz-96', 'ztz-96a', 'ztz96'],
-  'type-10': ['tipo 10'], k1a1: ['k1', 'k1a1', 'k1a2', 'k1 88', 'type 88 coreano', 'k1 88-tank'], 'leopard-1a5': ['leopard 1', 'leopard 1a5', 'leopard 1a5br', 'leo 1', 'leopard-1'], 'leopard-2a4': ['leopard 2a4', 'leopard 2a4 tlf', '2a4'], m60t: ['m60t', 'sabra', 'm60 sabra', 'm60', 'm60a3'], 't-90s': ['t-90s', 't90s', 'bhishma', 't-90 bhishma', 't-90sa'], 'gepard-1a2': ['flakpanzer gepard', 'gepard 1a2', 'gepard antiaereo', 'gepard spaag'], altay: ['altay tank'], 'arjun-mk1a': ['arjun'], 'chonma-216': ['chonma', 'chonma-ho', 'pokpung-ho'],
+  'type-10': ['tipo 10'], k1a1: ['k1', 'k1a1', 'k1a2', 'k1 88', 'type 88 coreano', 'k1 88-tank'], 'leopard-1a5': ['leopard 1', 'leopard 1a5', 'leopard 1a5br', 'leo 1', 'leopard-1'], 'leopard-2a4': ['leopard 2a4', 'leopard 2a4 tlf', '2a4'], m60t: ['m60t', 'sabra', 'm60 sabra', 'm60', 'm60a3'], 't-90s': ['t-90s', 't90s', 'bhishma', 't-90 bhishma', 't-90sa', 't-90s vietnamita'],
+  // Segunda tanda de aproximaciones del arsenal (src/armas-aprox-2.ts)
+  'rbs-70': ['rbs 70', 'rbs70', 'rbs-70 ng', 'rbs 70 ng', 'rbs70 ng', 'bolide', 'robot 70'], starstreak: ['starstreak', 'starstreak hvm', 'starstreak lml', 'skyshield', 'oerlikon skyshield', 'forceshield'],
+  'agosta-90b': ['agosta', 'agosta 90b', 'agosta-90b', 'clase khalid', 'khalid', 'pns khalid', 'pns hamza', 'clase agosta'], 'hai-lung': ['hai lung', 'clase hai lung', 'hai hu', 'zwaardvis', 'zwaardvis mod', 'submarino taiwanes'], 'gepard-1a2': ['flakpanzer gepard', 'gepard 1a2', 'gepard antiaereo', 'gepard spaag'], altay: ['altay tank'], 'arjun-mk1a': ['arjun'], 'chonma-216': ['chonma', 'chonma-ho', 'pokpung-ho'],
   'zulfiqar-3': ['zulfiqar', 'tanque irani', 'zolfaghar tanque'], 'm2-bradley': ['bradley', 'm2a3'], 'bmp-3': ['bmp', 'bmp3'],
   boxer: ['boxer 8x8'], 'k9-thunder': ['k9', 'k-9', 'obus k9', 'k9 vajra', 'k9 vajra-t', 'vajra', 'k9a1', 'k9pl'],
   // Buques
@@ -505,6 +509,7 @@ const FAMILIAS = (): Pieza3d[][] => [
   armas(ARMAS_AVIONES_OCCIDENTE, 'Aviones de EE. UU., Europa y aliados'),
   armas(ARMAS_AEREO_DEFENSA, 'Helicópteros, drones y defensa antiaérea'),
   armas(ARMAS_PAISES_HUECOS, 'Sistemas propios de los países con menos cobertura'),
+  armas(ARMAS_APROX_2, 'Aproximaciones del arsenal que faltaban (2)'),
   epoca(EJERCITOS_ANTIGUOS),
   monumentos(MONUMENTOS_AA, 'Monumentos de Asia, Oriente Medio, África y Oceanía'),
   monumentos(MONUMENTOS_AE, 'Monumentos de América y Europa'),
