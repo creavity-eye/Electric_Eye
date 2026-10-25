@@ -486,7 +486,7 @@ const holograma = (color: string, region: Region | null, intensidad: number, fan
       float fres = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), ${fantasma ? '2.2' : '1.6'});
       float barrido = 0.5 + 0.5 * sin(vUvw.x * 220.0 - uT * 6.0);
       // uJ: rayos X de juego (estilo videojuego, piezas estrella): filo de fresnel más vivo y barrido de escáner.
-      float a = ${fantasma ? '0.01 + fres * 0.3 + uJ * (fres * 0.45 + barrido * 0.035)' : '0.5 + fres * 1.25 + barrido * 0.16'};
+      float a = ${fantasma ? '0.01 + fres * 0.3 + uJ * (fres * 0.22 + barrido * 0.025)' : '0.5 + fres * 1.25 + barrido * 0.16'};
       gl_FragColor = vec4(uColor * a * uI * k, 1.0);
     }`,
 });
@@ -834,7 +834,7 @@ type Escena = {
  * videojuego su fuselaje fantasma pasa a cian de juego con filo de fresnel vivo y barrido de escáner, y lleva bloom.
  * Solo cambia los uniformes de su propio ShaderMaterial (regla 22: ningún material compartido se toca).
  */
-export const RAYOSX_JUEGO = /f-15|f-16|starship|^tanque$|abrams|leopard|t-90/;
+export const RAYOSX_JUEGO = /f-15|f-16|starship|^tanque$|abrams|leopard|t-90|tomahawk|kalibr|kinzhal|^misil/;
 const COLOR_RAYOSX_JUEGO = '#5FE3FF';
 
 let renderer: THREE.WebGLRenderer | null = null;
@@ -1422,12 +1422,17 @@ const destelloSol = (ctx: CanvasRenderingContext2D, s: Escena, w: number, h: num
 };
 
 /** HUD de un pod de puntería en infrarrojo (f_0277): marco de esquinas, retícula, escalas, textos y láser verde. */
-const hudIR = (ctx: CanvasRenderingContext2D, w: number, h: number, e: ElemDetalle, t: number, op: number, nombre: string) => {
+const hudIR = (ctx: CanvasRenderingContext2D, w: number, h: number, e: ElemDetalle, t: number, op: number, nombre: string, juego = false) => {
   const u = Math.min(w, h) / 1080;
   ctx.save();
   ctx.globalAlpha = op;
-  ctx.strokeStyle = 'rgba(235,240,235,0.92)';
-  ctx.fillStyle = 'rgba(235,240,235,0.95)';
+  // Estilo videojuego: trazo verde de visor con brillo; el resto, blanco de pod real.
+  ctx.strokeStyle = juego ? 'rgba(140,255,170,0.95)' : 'rgba(235,240,235,0.92)';
+  ctx.fillStyle = juego ? 'rgba(160,255,185,0.98)' : 'rgba(235,240,235,0.95)';
+  if (juego) {
+    ctx.shadowColor = 'rgba(90,255,140,0.8)';
+    ctx.shadowBlur = 10 * u;
+  }
   ctx.lineWidth = Math.max(1, 2.2 * u);
   ctx.font = `600 ${Math.round(30 * u)}px "JetBrains Mono", "Consolas", monospace`;
   ctx.textBaseline = 'top';
@@ -1478,6 +1483,33 @@ const hudIR = (ctx: CanvasRenderingContext2D, w: number, h: number, e: ElemDetal
     ctx.lineTo(x + sx * esq, y);
   }
   ctx.stroke();
+  if (juego) {
+    // Fijación de blanco de juego: corchetes que se cierran sobre el blanco y giran, barra de fijación y «LOCK».
+    const fij = Math.min(1, ((t - e.desde) % 4) / 1.6);
+    const rb = r * (2.6 - 1.3 * fij), ang = t * 0.8;
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(ang);
+    ctx.lineWidth = 3 * u;
+    ctx.beginPath();
+    for (let k = 0; k < 4; k++) {
+      ctx.rotate(Math.PI / 2);
+      ctx.moveTo(rb, rb - 26 * u);
+      ctx.lineTo(rb, rb);
+      ctx.lineTo(rb - 26 * u, rb);
+    }
+    ctx.stroke();
+    ctx.restore();
+    const bw = 220 * u, by = cy + r * 2.9;
+    ctx.strokeRect(cx - bw / 2, by, bw, 14 * u);
+    ctx.fillRect(cx - bw / 2 + 3 * u, by + 3 * u, (bw - 6 * u) * fij, 8 * u);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    ctx.font = `700 ${Math.round(26 * u)}px "JetBrains Mono", "Consolas", monospace`;
+    if (fij >= 1 && Math.sin(t * 12) > -0.3) ctx.fillText('◆ LOCK ◆', cx, by + 24 * u);
+    else if (fij < 1) ctx.fillText(`FIJANDO ${Math.round(fij * 100)} %`, cx, by + 24 * u);
+    ctx.shadowBlur = 0;
+  }
   // Láser de designación: línea verde del borde derecho al blanco, con un leve parpadeo.
   const g = ctx.createLinearGradient(w, cy, cx, cy);
   const pulso = 0.75 + 0.25 * Math.sin(t * 30);
@@ -1594,10 +1626,13 @@ export const pintarDetalle = (ctx: CanvasRenderingContext2D, w: number, h: numbe
   // Empuje sobre el punto del mapa: lo que queda del mapa se acerca hacia la pieza.
   const pt = e.en && proyectar ? proyectar(e.en) : null;
   const [px, py] = pt ?? [w / 2, h / 2];
+  const irJuego = p.estilo === 'videojuego' && e.modo === 'ir';
   ctx.save();
   if (op > 0) {
     ctx.globalAlpha = op;
-    if (e.modo === 'ir') ctx.filter = 'grayscale(1) contrast(1.6) brightness(0.95)';
+    // HUD térmico de juego: blanco caliente virado a verde de visor (solo el filtro 2D, ningún material).
+    if (e.modo === 'ir') ctx.filter = irJuego ? 'grayscale(1) contrast(1.8) sepia(1) hue-rotate(70deg) saturate(2.2) brightness(0.95)'
+      : 'grayscale(1) contrast(1.6) brightness(0.95)';
     ctx.drawImage(lienzo!, 0, 0, w, h);
     ctx.filter = 'none';
     ctx.globalAlpha = 1;
@@ -1605,7 +1640,7 @@ export const pintarDetalle = (ctx: CanvasRenderingContext2D, w: number, h: numbe
   // Estilo videojuego (H fase 2): bloom de juego en el héroe (sol, cielo y reflejos) y en el holograma (parte encendida,
   // contorno y rótulo 3D), y un halo de sol más generoso. El resto de estilos, como estaban.
   const juego = p.estilo === 'videojuego' && (e.modo === 'heroe' || e.modo === 'holograma' || (e.modo === 'rayosx' && s.estrella));
-  if (juego && op > 0) bloomJuego(ctx, lienzo!, w, h, op * (e.modo === 'heroe' ? 0.6 : 0.8));
+  if (juego && op > 0) bloomJuego(ctx, lienzo!, w, h, op * (e.modo === 'heroe' ? 0.6 : e.modo === 'rayosx' ? 0.5 : 0.8));
   if (e.modo === 'heroe' && op > 0) destelloSol(ctx, s, w, h, juego ? op * 1.7 : op);
   if (e.modo === 'ir' && op > 0) {
     // Grano del sensor y líneas de barrido.
@@ -1614,7 +1649,7 @@ export const pintarDetalle = (ctx: CanvasRenderingContext2D, w: number, h: numbe
     const paso = Math.max(2, Math.round(h / 270));
     for (let y = (Math.floor(t * 60) % paso); y < h; y += paso * 2) ctx.fillRect(0, y, w, Math.max(1, paso / 2));
     ctx.globalAlpha = 1;
-    hudIR(ctx, w, h, e, t, op, piezaPorClave(e.pieza)?.nombre?.replace(/\s*\(.*$/, '') ?? e.pieza);
+    hudIR(ctx, w, h, e, t, op, piezaPorClave(e.pieza)?.nombre?.replace(/\s*\(.*$/, '') ?? e.pieza, irJuego);
   }
   if (veloOp > 0.01) {
     const v = veloNubes();

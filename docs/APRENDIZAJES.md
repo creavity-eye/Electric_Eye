@@ -122,3 +122,9 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
   pintada después y con profundidad, sigue encima. Y un efecto de estilo sobre una escena cacheada (rayos X de juego en
   `src/plano-detalle.ts`) se aplica con uniformes del material propio en cada fotograma, no al construir la escena: la
   misma escena sirve a todos los estilos (bloque 8 de `scripts/prueba-videojuego.mjs`).
+
+- **Vite sin vigilancia sirve módulos viejos** (25-10, h-videojuego-5). En el contenedor el límite de inotify tumba Vite
+  (ENOSPC por las teselas de `relieve/`); arrancarlo con `server.watch: null` funciona, pero entonces no se entera de las
+  ediciones: hay que reiniciarlo antes de cada hoja o la hoja sale igual que antes. Y la hoja de rayos X lo mostró: el
+  fantasma de juego a pantalla completa (caza de cerca) se quemaba; los efectos de juego se calibran en el plano más
+  cercano, no en el de la pieza entera.

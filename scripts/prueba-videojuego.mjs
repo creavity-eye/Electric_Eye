@@ -69,12 +69,23 @@ ok((anilloSrc.match(/depthTest: false/g) ?? []).length === 2 && /renderOrder = -
 // 8. Fase 2 · rayos X de juego en piezas estrella, solo con el estilo videojuego y sin materiales compartidos.
 const det = leer('src/plano-detalle.ts');
 const rx = new RegExp((det.match(/export const RAYOSX_JUEGO = \/(.*)\/;/) ?? [])[1] ?? '^$');
-for (const k of ['f-15', 'f-16', 'tanque', 'starship']) ok(rx.test(k), `rayos X de juego sin la pieza estrella ${k}`);
+for (const k of ['f-15', 'f-16', 'tanque', 'starship', 'tomahawk', 'kalibr']) ok(rx.test(k), `rayos X de juego sin la pieza estrella ${k}`);
 for (const k of ['su-57', 'cohete', 'buque']) ok(!rx.test(k), `rayos X de juego en una pieza que no es estrella: ${k}`);
 ok(/const rayosJuego = p\.estilo === 'videojuego' && e\.modo === 'rayosx' && s\.estrella/.test(det),
   'los rayos X de juego no dependen del estilo videojuego');
 ok(/u\.uJ\.value = rayosJuego \? 1 : 0/.test(det) && /uJ \* \(fres/.test(det), 'el fantasma no tiene modo de juego');
 ok(/e\.modo === 'rayosx' && s\.estrella\)\);\n  if \(juego && op > 0\) bloomJuego/.test(det), 'los rayos X de juego sin bloom');
+
+// 9. Rayos X de juego del misil, más contenidos (el F-15 se quemaba en la hoja): filo y bloom moderados.
+ok(/uJ \* \(fres \* 0\.22/.test(det), 'el filo de fresnel de juego vuelve a quemar el fantasma');
+ok(/e\.modo === 'rayosx' \? 0\.5/.test(det), 'el bloom de los rayos X de juego debe ser más suave que el del holograma');
+
+// 10. HUD térmico IR de juego: solo filtro 2D y trazo del HUD, por estilo (regla 23), sin materiales.
+ok(/const irJuego = p\.estilo === 'videojuego' && e\.modo === 'ir'/.test(det), 'sin HUD IR de juego por estilo');
+ok(/hue-rotate\(70deg\)/.test(det) && /irJuego\);/.test(det), 'el HUD IR de juego no vira el térmico ni llega a hudIR');
+ok(/LOCK/.test(det) && /FIJANDO/.test(det), 'el HUD IR de juego sin fijación de blanco');
+const hud = (det.match(/const hudIR[\s\S]*?\n\};/) ?? [''])[0];
+ok(!/Material/.test(hud), 'el HUD IR toca materiales 3D');
 
 console.log(fallos ? `${fallos} fallo(s) en el estilo videojuego` : 'estilo videojuego: cámara, registro y acabado 3D correctos');
 process.exit(fallos ? 1 : 0);
