@@ -196,6 +196,9 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
   es la página del propio sistema y su lista de operadores (Leopard 2, Storm Shadow → Arabia Saudí, Harpoon → Canadá,
   Kh-35 → Vietnam), no más páginas de ramas. Muchos ejércitos medianos usan variantes antiguas de modelos que sí tenemos
   (Leopard 2A4/2A6, CF-188, Gripen C/D, F-16 Block 60): van como `aprox` con la variante en `falta`.
+## Modelos que faltaban, lote 3 (Gripen C, Strv 122, Leopard 2A6, Kh-35, RBS 15) — 2026-10-25
+- Una variante cercana se saca mejor parametrizando el constructor existente (`leopard2a7(p, '2a6' | 'strv122')`, `gripen(p, true)`) que copiándolo: el Gripen C es el E con el tramo delante del ala comprimido (función `F(y)`), y las claves de `memo` deben cambiar con la variante o se reutiliza la geometría del otro.
+- En misiles con alas en X, `metros` es la caja (envergadura × cos 45°), no la envergadura publicada: Kh-35 1,33 m → 0,95 m; si no, `normalizar` deforma el cuerpo.
 
 - (Arsenal por país, fase 4, 2026-10-25) Las categorías que no todo país tiene (helicóptero, submarino, dron, bombardero)
   van en `opcionales` y con `null` explícito donde no hay: así la prueba distingue «no lo tiene» de «se nos olvidó». La

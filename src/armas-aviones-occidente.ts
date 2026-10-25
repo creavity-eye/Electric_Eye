@@ -1197,27 +1197,30 @@ const typhoon = (pais?: string) => {
  * Gripen E: caza ligero monomotor, tomas en «D» a los costados de la cabina, canard de flecha acoplado justo delante
  * del ala, delta con diente de perro en el borde de ataque, deriva única y misiles IRIS-T en las puntas.
  */
-const gripen = (pais?: string) => {
+const gripen = (pais?: string, c = false) => {
+  // Gripen C (14,1 m): el tramo delante del ala es 1,1 m más corto que en el E (15,2 m). F encoge las cotas y > 6.
+  const F = (y: number) => (c && y > 6 ? 6 + (y - 6) * (8.1 / 9.2) : y);
+  const Fs = <T extends number[]>(ss: T[]) => ss.map((q) => [F(q[0]), ...q.slice(1)] as unknown as T);
   const P = pintura(esquema('gris-otan', {BRA: 'gris-dos-tonos', THA: 'gris-claro'}, pais));
   const g = new THREE.Group();
-  fuselaje(g, P, 'gripen', [[15.2, 0.02, 0.15, 0.08, 0.1], [14.2, 0.32, 0.42, -0.2, 0.1], [13.0, 0.46, 0.62, -0.38, 0.08],
+  fuselaje(g, P, c ? 'gripenC' : 'gripen', Fs([[15.2, 0.02, 0.15, 0.08, 0.1], [14.2, 0.32, 0.42, -0.2, 0.1], [13.0, 0.46, 0.62, -0.38, 0.08],
     [11.8, 0.52, 0.75, -0.45, 0.05, 2.2, 2.4], [10.6, 0.55, 0.8, -0.5, 0.0, 2.3, 2.5], [9.0, 0.6, 0.76, -0.52, 0.0, 2.5, 2.6],
     [7.0, 0.62, 0.68, -0.5, 0.0, 2.8, 2.8], [4.5, 0.62, 0.6, -0.48, 0.0, 2.8, 2.8], [2.2, 0.55, 0.52, -0.45, 0.0, 2.5, 2.5],
-    [0.9, 0.48, 0.48, -0.42, 0.0, 2.2, 2.2]], 30);
-  toma(g, P, 'gripen', [[10.9, 0.3, 0.38, -0.46, -0.04, 1.7, 2, 0.74], [9.8, 0.32, 0.38, -0.48, -0.05, 1.9, 2.1, 0.76],
-    [8.0, 0.28, 0.34, -0.44, -0.05, 2.2, 2.2, 0.72], [6.4, 0.12, 0.2, -0.3, -0.05, 2.2, 2.2, 0.62]], true);
-  superficie(g, P, 'gripenCanard', [[0.7, 9.4, 0.22, 1.95, 0.1], [2.3, 8.25, 0.24, 0.9, 0.04]]);
+    [0.9, 0.48, 0.48, -0.42, 0.0, 2.2, 2.2]]), 30);
+  toma(g, P, c ? 'gripenC' : 'gripen', Fs([[10.9, 0.3, 0.38, -0.46, -0.04, 1.7, 2, 0.74], [9.8, 0.32, 0.38, -0.48, -0.05, 1.9, 2.1, 0.76],
+    [8.0, 0.28, 0.34, -0.44, -0.05, 2.2, 2.2, 0.72], [6.4, 0.12, 0.2, -0.3, -0.05, 2.2, 2.2, 0.62]]), true);
+  superficie(g, P, c ? 'gripenCanardC' : 'gripenCanard', [[0.7, F(9.4), 0.22, 1.95, 0.1], [2.3, F(8.25), 0.24, 0.9, 0.04]]);
   superficie(g, P, 'gripenAla', [[0.7, 6.8, -0.18, 5.7, 0.26], [2.45, 5.05, -0.18, 3.65, 0.16], [2.5, 5.2, -0.18, 3.75, 0.15],
     [4.15, 2.95, -0.18, 1.4, 0.05]]);
   superficie(g, P, 'gripenDeriva', derivaSecs(0, 0.5, 0, [[0, 4.5, 3.6, 0.2], [2.4, 2.05, 1.05, 0.06]]), false);
   tobera(g, 0, 0.9, 0.0, 0.45, 0.95);
-  cabina(g, P, 'gripen', [[12.6, 0.04, 0.7, 0.6, 0.62], [12.1, 0.36, 1.08, 0.55, 0.57], [11.0, 0.44, 1.28, 0.58, 0.58],
-    [9.6, 0.4, 1.2, 0.58, 0.58], [8.7, 0.08, 0.88, 0.68, 0.68]], [12.0]);
-  barra(g, std('#3A3F44', 0.4, 0.6), [0, 15.2, 0.1], [0, 15.65, 0.1], 0.016);
+  cabina(g, P, c ? 'gripenC' : 'gripen', Fs([[12.6, 0.04, 0.7, 0.6, 0.62], [12.1, 0.36, 1.08, 0.55, 0.57], [11.0, 0.44, 1.28, 0.58, 0.58],
+    [9.6, 0.4, 1.2, 0.58, 0.58], [8.7, 0.08, 0.88, 0.68, 0.68]]), [F(12.0)]);
+  barra(g, std('#3A3F44', 0.4, 0.6), [0, F(15.2), 0.1], [0, F(15.2) + 0.45, 0.1], 0.016);
   for (const s of [-1, 1]) misil(g, s * 4.28, 2.4, -0.2, 2.94, 0.064);
   lucesPunta(g, 4.1, 2.4, -0.12);
   insignias(g, pais ?? 'SWE', [2.4, 4.0], 0.75, [0, 7.0, 0.15], [0, 2.2, 2.2]);
-  return normalizar(g, {modelo: 'Gripen E'});
+  return normalizar(g, {modelo: c ? 'Gripen C' : 'Gripen E'});
 };
 
 // ── Lockheed Martin F-22 Raptor ──────────────────────────────────────────────────
@@ -1579,6 +1582,9 @@ export const ARMAS_AVIONES_OCCIDENTE: Record<string, Arma> = {
   // Saab Gripen E: 15,2 × 8,6 × 4,5 m. Tailandia y Hungría vuelan el C/D (más corto, 14,1 m); el modelo es el E.
   gripen: arma({nombre: 'JAS 39 Gripen E (caza ligero)', tipo: 'avion', origen: 'SWE', paises: ['SWE', 'BRA', 'THA', 'HUN', 'CZE', 'ZAF'],
     metros: [15.2, 8.6, 4.5]}, gripen),
+  // Saab JAS 39 Gripen C/D: 14,1 × 8,4 × 4,5 m (Saab / Försvarsmakten); el C es el monoplaza en servicio sueco.
+  'gripen-c': arma({nombre: 'JAS 39 Gripen C/D (caza ligero)', tipo: 'avion', origen: 'SWE', paises: ['SWE', 'HUN', 'CZE', 'THA', 'ZAF'],
+    metros: [14.1, 8.4, 4.5]}, (p) => gripen(p, true)),
   // KAI KF-21: 16,9 × 11,2 × 4,7 m.
   'kf-21': arma({nombre: 'KF-21 Boramae (caza 4,5 gen.)', tipo: 'avion', origen: 'KOR', paises: ['KOR', 'IDN'], metros: [16.9, 11.2, 4.7]}, kf21),
   // TUSAŞ KAAN: ~21 × 14 × 6 m (cifras redondas del fabricante; aproximadas).

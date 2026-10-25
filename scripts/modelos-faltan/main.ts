@@ -3,6 +3,22 @@
 import * as THREE from 'three';
 import {iluminar} from '../../src/modelos3d';
 import {ARMAS_BLINDADOS} from '../../src/armas-blindados';
+<<<<<<< HEAD
+import {ARMAS_AVIONES_ORIENTE} from '../../src/armas-aviones-oriente';
+import {ARMAS_MISILES} from '../../src/armas-misiles';
+import {ARMAS_PAISES_HUECOS} from '../../src/armas-paises-huecos';
+import {ARMAS_AVIONES_OCCIDENTE} from '../../src/armas-aviones-occidente';
+import {ARMAS_MISILES_PAISES} from '../../src/armas-misiles-paises';
+
+type Fila = [string, string, string, {crear: (p?: string) => THREE.Group}];
+const LOTE1: Fila[] = [
+  ['t-64bv', 'UKR', 'T-64BV · Ucrania', ARMAS_BLINDADOS['t-64bv']],
+  ['challenger-2', 'GBR', 'Challenger 2 · Reino Unido', ARMAS_BLINDADOS['challenger-2']],
+  ['type-96a', 'CHN', 'Type 96A · China', ARMAS_BLINDADOS['type-96a']],
+  ['j-16', 'CHN', 'J-16 · China', ARMAS_AVIONES_ORIENTE['j-16']],
+  ['f-4e', 'IRN', 'F-4E Phantom II · Irán', ARMAS_PAISES_HUECOS['f-4e']],
+  ['s-300', 'UKR', 'S-300PS (5P85S) · Ucrania', ARMAS_MISILES['s-300']],
+=======
 import {ARMAS_AVIONES_OCCIDENTE} from '../../src/armas-aviones-occidente';
 
 const PIEZAS: [string, string, string, {crear: (p?: string) => THREE.Group}][] = [
@@ -13,8 +29,19 @@ const PIEZAS: [string, string, string, {crear: (p?: string) => THREE.Group}][] =
   ['leopard-2a4', 'TUR', 'Leopard 2A4 · Turquía', ARMAS_BLINDADOS['leopard-2a4']],
   ['m60t', 'TUR', 'M60T Sabra · Turquía', ARMAS_BLINDADOS['m60t']],
   ['t-90s', 'IND', 'T-90S Bhishma · India', ARMAS_BLINDADOS['t-90s']],
+>>>>>>> origin/main
+];
+// Lote 3 (?lote=3): Gripen C/D, Strv 122, Leopard 2A6, Kh-35, RBS 15.
+const LOTE3: Fila[] = [
+  ['gripen-c', 'SWE', 'JAS 39 Gripen C · Suecia', ARMAS_AVIONES_OCCIDENTE['gripen-c']],
+  ['strv-122', 'SWE', 'Stridsvagn 122 · Suecia', ARMAS_BLINDADOS['strv-122']],
+  ['leopard-2a6', 'GRC', 'Leopard 2A6 HEL · Grecia', ARMAS_BLINDADOS['leopard-2a6']],
+  ['kh-35', 'VNM', 'Kh-35 Uran · Vietnam', ARMAS_MISILES_PAISES['kh-35']],
+  ['rbs-15', 'SWE', 'RBS 15 Mk3 · Suecia', ARMAS_MISILES_PAISES['rbs-15']],
+  ['gripen', 'SWE', 'Gripen E (comparación)', ARMAS_AVIONES_OCCIDENTE['gripen']],
 ];
 const q = new URLSearchParams(location.search);
+const PIEZAS = q.get('lote') === '3' ? LOTE3 : LOTE1;
 const az = Number(q.get('az') ?? 40) * Math.PI / 180, el = Number(q.get('el') ?? 26) * Math.PI / 180;
 const COLS = 4, CW = 900, CH = 620;
 const W = CW * COLS, H = CH * Math.ceil(PIEZAS.length / COLS);
@@ -40,7 +67,11 @@ PIEZAS.forEach(([clave, pais, nombre, arma], i) => {
   const suelo = new THREE.Mesh(new THREE.PlaneGeometry(10, 10), new THREE.MeshStandardMaterial({color: '#A9C2CC', roughness: 1}));
   const bb = new THREE.Box3().setFromObject(o);
   suelo.position.z = bb.min.z - 0.002;
+<<<<<<< HEAD
+  if (!/j-16|f-4e|gripen|kh-35|rbs-15/.test(clave)) esc.add(suelo); else o.position.z += 0.0;
+=======
   if (!/f-15j/.test(clave)) esc.add(suelo); else o.position.z += 0.0;
+>>>>>>> origin/main
   const c = bb.getCenter(new THREE.Vector3());
   const cam = new THREE.PerspectiveCamera(30, CW / CH, 0.01, 50);
   cam.up.set(0, 0, 1);
