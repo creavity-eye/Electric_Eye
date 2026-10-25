@@ -142,3 +142,7 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
   para no mezclar programas). Siempre sobre clones: privatizar la copia antes, guardar los originales y conmutar al cambiar
   de estilo, y mantener al día la lista de opacidades (i.mats). El contorno de silueta invertida debe ir marcado
   `sinSombra`/`propio`, o entra en la silueta proyectada y en los fundidos.
+- (H, octava tanda) Decorado instanciado sobre relieve: sembrar en una rejilla anclada al mundo (celda en px de mundo a
+  zoom entero) para que no «nade» al mover la cámara; acotar por número de instancias ensanchando la celda; resembrar cada
+  30 fotogramas aunque la vista no cambie, porque `queryTerrainElevation` da null hasta que llegan las teselas. Para que no
+  tape rótulos, la capa custom va antes del primer `symbol` del estilo (y así también bajo las piezas 3D).

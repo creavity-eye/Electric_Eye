@@ -76,8 +76,16 @@ normal, 1,6 % del largo, tinta `#0B0F14`, sin sombra propia). Siempre sobre clon
 (`claseJuego`, `materialCel`, `prepararJuego`, `ponerJuego` en `src/modelos3d.ts`; `escalonCel` y constantes en
 `src/videojuego.ts`). Prueba: bloque 13. Hojas: `docs/img/videojuego-blindados.jpg`, `docs/img/videojuego-naval.jpg`.
 
+**Fase 2, octava tanda (hecha, 25-10-2026).** Decorado de batalla: árboles (pino y copa) y casas low-poly instanciados
+(`InstancedMesh`, un dibujo por tipo, máximo `MAX_DECORADO` = 1600 piezas) sobre el relieve, solo con el estilo videojuego
+y zoom ≥ 9. Rejilla anclada al mundo con manchas de bosque y pueblos, nada en el agua (cota ≤ 1 m), nada a menos de 46 px
+de una unidad o un rótulo; cada pieza apoyada en `queryTerrainElevation`. Capa propia `mm-decorado` bajo los rótulos del
+mapa y bajo las piezas, con materiales, luces y renderer propios (regla 22) (`sembrarDecorado` en `src/videojuego.ts`,
+`src/decorado.ts`, llamada en `src/capas.ts`). Prueba: bloque 14. Hoja: `docs/img/videojuego-blindados.jpg`.
+
 **Fase 2 (lo que queda).**
 - Materiales de juego en el resto de piezas (drones, helicópteros, lanzadores sobre ruedas, mercantes con textura) y
   texturas PBR; el contorno sobre normales duras se abre en las aristas vivas (un contorno por pase de bordes lo cerraría).
-- Vegetación y edificios instanciados en el relieve a escala de batalla.
+- Decorado: tejados algo chillones a zoom 10 y pueblos en manchas regulares; falta usar la cobertura real del suelo
+  (bosques, núcleos urbanos) en vez de ruido.
 

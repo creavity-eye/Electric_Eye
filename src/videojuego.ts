@@ -52,3 +52,64 @@ export const escalonCel = (l: number, pasos = CEL_PASOS, blando = CEL_BLANDO) =>
 /** Qué piezas llevan materiales de juego: por ahora carros, aviones y buques (el resto, igual que en estudio). */
 export type ClaseJuego = 'carro' | 'avion' | 'buque' | null;
 export const CLASES_JUEGO: ReadonlyArray<Exclude<ClaseJuego, null>> = ['carro', 'avion', 'buque'];
+
+/**
+ * Decorado de batalla (H fase 2, octava tanda): árboles y casas low-poly instanciados sobre el relieve, solo con el estilo
+ * videojuego y a escala de batalla (zoom ≥ ZOOM_DECORADO). Rejilla anclada al mundo (no «nada» al mover la cámara) de
+ * CELDA_DECORADO_PX píxeles; un ruido grueso por manchas decide bosque, pueblo o campo abierto. Nunca más de
+ * MAX_DECORADO piezas (si la vista pide más, la rejilla se ensancha ×2); ninguna a menos de HUECO_DECORADO_PX de una
+ * unidad o un rótulo, ni en el agua (cota ≤ 1 m). La capa (src/decorado.ts) solo pinta lo que esta función siembra.
+ */
+export const ZOOM_DECORADO = 9;
+export const MAX_DECORADO = 1600;
+export const CELDA_DECORADO_PX = 22;
+export const HUECO_DECORADO_PX = 46;
+export type PiezaDecorado = {lng: number; lat: number; tipo: 'pino' | 'copa' | 'casa'; escala: number; giro: number};
+const hash = (a: number, b: number, s: number) => {
+  let h = Math.imul(a | 0, 374761393) ^ Math.imul(b | 0, 668265263) ^ Math.imul(s | 0, 2246822519);
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+};
+/** Ruido de valor suave (0..1) en coordenadas de celda gruesa: manchas de bosque y pueblos. */
+const manchas = (x: number, y: number, s: number) => {
+  const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi;
+  const ux = fx * fx * (3 - 2 * fx), uy = fy * fy * (3 - 2 * fy);
+  const a = hash(xi, yi, s), b = hash(xi + 1, yi, s), c = hash(xi, yi + 1, s), d = hash(xi + 1, yi + 1, s);
+  return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy;
+};
+/** Mercator normalizado (0..1) para medir en píxeles de mundo. */
+const merc = (lng: number, lat: number) => {
+  const s = Math.sin((Math.max(-85, Math.min(85, lat)) * Math.PI) / 180);
+  return [(lng + 180) / 360, 0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)];
+};
+const lngLat = (x: number, y: number) => [x * 360 - 180, (Math.atan(Math.sinh(Math.PI * (1 - 2 * y))) * 180) / Math.PI];
+
+export const sembrarDecorado = (vista: {oeste: number; sur: number; este: number; norte: number; zoom: number},
+  apartar: ReadonlyArray<readonly [number, number]> = [], cota?: (lng: number, lat: number) => number | null): PiezaDecorado[] => {
+  if (!(vista.zoom >= ZOOM_DECORADO)) return [];
+  const mundo = 512 * Math.pow(2, vista.zoom);
+  const [x0, y0] = merc(vista.oeste, vista.norte), [x1, y1] = merc(vista.este, vista.sur);
+  // Celda en potencia de 2 de píxeles de mundo a zoom entero: estable entre fotogramas del mismo plano.
+  let nivel = Math.floor(vista.zoom);
+  let celda = (CELDA_DECORADO_PX * Math.pow(2, vista.zoom - nivel)) / mundo;
+  while (((x1 - x0) / celda) * ((y1 - y0) / celda) > MAX_DECORADO * 2.5 && nivel > 0) { celda *= 2; nivel--; }
+  const hueco = HUECO_DECORADO_PX / mundo;
+  const ap = apartar.map(([lng, lat]) => merc(lng, lat));
+  const out: PiezaDecorado[] = [];
+  for (let j = Math.floor(y0 / celda); j <= Math.ceil(y1 / celda) && out.length < MAX_DECORADO; j++) {
+    for (let i = Math.floor(x0 / celda); i <= Math.ceil(x1 / celda) && out.length < MAX_DECORADO; i++) {
+      const bosque = manchas(i / 9, j / 9, 11), pueblo = manchas(i / 6, j / 6, 23);
+      const tipo = pueblo > 0.72 ? 'casa' : bosque > 0.55 ? (hash(i, j, 3) < 0.55 ? 'pino' : 'copa') : null;
+      if (!tipo) continue;
+      // Densidad: bosque espeso en el centro de la mancha; pueblo, casi lleno; algún árbol suelto se pierde.
+      if (hash(i, j, 5) > (tipo === 'casa' ? 0.85 : 0.35 + (bosque - 0.55) * 2.5)) continue;
+      const x = (i + 0.15 + 0.7 * hash(i, j, 7)) * celda, y = (j + 0.15 + 0.7 * hash(i, j, 9)) * celda;
+      if (x < x0 || x > x1 || y < y0 || y > y1) continue;
+      if (ap.some(([ax, ay]) => Math.hypot(ax - x, ay - y) < hueco)) continue;
+      const [lng, lat] = lngLat(x, y);
+      if (cota && !((cota(lng, lat) ?? 0) > 1)) continue;
+      out.push({lng, lat, tipo, escala: 0.8 + 0.45 * hash(i, j, 13), giro: hash(i, j, 17) * Math.PI * 2});
+    }
+  }
+  return out;
+};

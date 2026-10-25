@@ -8,6 +8,7 @@ import {cargarFuentesLider, crearFichaLider, dibujarFichaEmblema, dibujarFichaLi
 import {cortesDe, desfaseZoom, planoEn, planosDe, ponerVista, vistaEn} from './camara';
 import {pintarEncima, relevoDe, vidaEnPlanos, visibilidadConCortes} from './geo';
 import {ANCLAS_PAIS, CORTOS_ES, ESPACIADO_PAIS, filtroSinOcultos, tamanoPaisPlanoPx, tamanoPaisPx} from './estilos';
+import {fijarDecorado} from './decorado';
 import {fijarModelos, liberarCara, modeloPara, tamanoDe, type Modelo3d} from './modelos3d';
 import {fijarHitos} from './hitos3d';
 import {fijarArboles} from './arboles3d';
@@ -2533,6 +2534,13 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
   medir('ae.ciudadesTapadas', () => ciudadesTapadas(map, p, textos, pins, t));
   if (map.getSource('mm-ataques')) medir('ae.fijar:mm-ataques', () => fijar(map, 'mm-ataques', fc(ataques)));
   if (map.getSource('mm-moviles')) medir('ae.fijar:mm-moviles', () => fijar(map, 'mm-moviles', fc(moviles)));
+  // Decorado de batalla (H fase 2, octava tanda): árboles y casas sobre el relieve, solo con el estilo videojuego y
+  // apartado de unidades y rótulos (sus posiciones).
+  if (p.estilo === 'videojuego' || map.getLayer('mm-decorado')) {
+    const apartar: Array<[number, number]> = modelos.map((d) => [d.en[0], d.en[1]]);
+    for (const f of [...pins, ...textos]) if (f.geometry?.type === 'Point') apartar.push(f.geometry.coordinates.slice(0, 2) as [number, number]);
+    medir('ae.fijarDecorado', () => fijarDecorado(map, p.estilo === 'videojuego', apartar));
+  }
   if (map.getSource('mm-pins')) medir('ae.fijarModelos', () => fijarModelos(map, modelos, t, p.estilo === 'videojuego' ? 'videojuego' : 'estudio'));
   if (map.getSource('mm-pins')) medir('ae.fijarAtaques', () => fijarAtaques(map, ataques3d, t));
   // Monumentos 3D de la ciudad real (solo si el estilo lleva ciudad 3D; src/hitos3d.ts).

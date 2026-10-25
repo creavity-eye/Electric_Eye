@@ -142,5 +142,34 @@ ok(/this\.ponerJuego\(i, this\.aspecto === 'videojuego' && claseJuego\(d\.modelo
 ok(/if \(i\.compartidos\) this\.privatizar\(i\);\n      i\.juego = prepararJuego/.test(m3d), 'el juego no privatiza antes de clonar (regla 22)');
 ok(/sinSombra: true, propio: true, contornoJuego: true/.test(m3d), 'el contorno entra en la sombra o en las opacidades');
 
+// 14. Octava tanda: decorado de batalla (árboles y casas instanciados) solo con estilo videojuego y zoom alto, sobre la
+// cota del terreno, lejos de unidades y rótulos, sin agua, con límite de instancias y materiales propios.
+if (vjc.sembrarDecorado) {
+  const {sembrarDecorado: sd, ZOOM_DECORADO: zd, MAX_DECORADO: md, HUECO_DECORADO_PX: hp} = vjc;
+  const vista = {oeste: 37.6, sur: 47.85, este: 38.0, norte: 48.0, zoom: 10.4};
+  const tierra = () => 120;
+  const a = sd(vista, [], tierra);
+  ok(a.length > 50 && a.length <= md, `decorado sin piezas o sin límite (${a.length})`);
+  ok(new Set(a.map((x) => x.tipo)).size === 3, 'el decorado debe mezclar pinos, copas y casas');
+  ok(JSON.stringify(sd(vista, [], tierra)) === JSON.stringify(a), 'el decorado no es determinista');
+  ok(sd({...vista, zoom: zd - 0.5}, [], tierra).length === 0, 'decorado en planos generales (zoom bajo)');
+  ok(sd(vista, [], () => 0).length === 0 && sd(vista, [], () => null).length === 0, 'decorado sobre el agua o sin cota');
+  const ancho = sd({oeste: 30, sur: 40, este: 45, norte: 52, zoom: 10}, [], tierra);
+  ok(ancho.length <= md, `el decorado se pasa del límite en una vista grande (${ancho.length})`);
+  const u = [37.8, 47.94], b = sd(vista, [u], tierra);
+  const gpx = 512 * 2 ** vista.zoom / 360, cos = Math.cos(47.94 * Math.PI / 180);
+  ok(b.every((x) => Math.hypot((x.lng - u[0]) * gpx, (x.lat - u[1]) * gpx / cos) >= hp * 0.98), 'decorado encima de una unidad');
+  // Anclado al mundo: al mover la vista, las piezas comunes no se mueven.
+  const c = sd({...vista, oeste: 37.65, este: 38.05}, [], tierra), clave = (x) => `${x.lng.toFixed(6)},${x.lat.toFixed(6)}`;
+  const ka = new Set(a.map(clave));
+  ok(c.filter((x) => ka.has(clave(x))).length > a.length * 0.6, 'el decorado «nada» al mover la cámara');
+} else ok(false, 'src/videojuego.ts sin sembrarDecorado');
+const deco = leer('src/decorado.ts');
+ok(/new THREE\.InstancedMesh\(geometria\(tipo\), m, MAX_DECORADO\)/.test(deco), 'el decorado no va instanciado con límite');
+ok(/m\.userData\.propio = true/.test(deco) && !/from '\.\/modelos3d'/.test(deco), 'el decorado usa materiales compartidos (regla 22)');
+ok(/queryTerrainElevation/.test(deco) && /getZoom\(\) < ZOOM_DECORADO/.test(deco), 'el decorado no se apoya en la cota o no depende del zoom');
+ok(/l\.type === 'symbol' \|\| l\.id === 'mm-3d'/.test(deco), 'el decorado no va bajo rótulos y piezas');
+ok(/fijarDecorado\(map, p\.estilo === 'videojuego', apartar\)/.test(leer('src/capas.ts')), 'el decorado no depende del estilo videojuego');
+
 console.log(fallos ? `${fallos} fallo(s) en el estilo videojuego` : 'estilo videojuego: cámara, registro y acabado 3D correctos');
 process.exit(fallos ? 1 : 0);
