@@ -374,9 +374,8 @@
    },
    "carro": {
     "real": "Leopard 2A4 / M60T (Altay en entrega inicial)",
-    "pieza": "leopard-2a7",
-    "aprox": true,
-    "falta": "Leopard 2A4 / M60T Sabra"
+    "pieza": "leopard-2a4",
+    "alternativa": "m60t"
    },
    "buque": {
     "real": "TCG Anadolu",
@@ -422,9 +421,7 @@
    },
    "carro": {
     "real": "T-90S Bhishma",
-    "pieza": "t-90m",
-    "aprox": true,
-    "falta": "T-90S Bhishma"
+    "pieza": "t-90s"
    },
    "buque": {
     "real": "Portaaviones INS Vikrant",
@@ -506,9 +503,7 @@
    "fuente": "https://en.wikipedia.org/wiki/Japan_Air_Self-Defense_Force ; https://en.wikipedia.org/wiki/Japan_Maritime_Self-Defense_Force ; https://en.wikipedia.org/wiki/List_of_equipment_of_the_Japan_Ground_Self-Defense_Force",
    "caza": {
     "real": "F-15J/DJ (y F-35A, F-2)",
-    "pieza": "f-15",
-    "aprox": true,
-    "falta": "F-15J (variante japonesa)"
+    "pieza": "f-15j"
    },
    "carro": {
     "real": "Type 10 (el Type 90 sigue en servicio)",
@@ -558,8 +553,7 @@
    },
    "carro": {
     "real": "K2 Black Panther (el K1A es más numeroso)",
-    "pieza": "k2",
-    "falta": "K1A1/K1A2"
+    "pieza": "k1a1"
    },
    "buque": {
     "real": "Destructor Aegis clase Sejong el Grande",
@@ -865,9 +859,7 @@
    },
    "carro": {
     "real": "Leopard 1A5BR",
-    "pieza": "leopard-2a7",
-    "aprox": true,
-    "falta": "Leopard 1A5BR"
+    "pieza": "leopard-1a5"
    },
    "buque": {
     "real": "Fragata clase Tamandaré",
@@ -880,9 +872,8 @@
    },
    "defensa": {
     "real": "Gepard 1A2 / RBS 70",
-    "pieza": "pantsir-s1",
-    "aprox": true,
-    "falta": "Gepard 1A2 / RBS 70"
+    "pieza": "gepard-1a2",
+    "falta": "RBS 70"
    },
    "helicoptero": {
     "real": "HM-1 Pantera / AS550 Fennec",

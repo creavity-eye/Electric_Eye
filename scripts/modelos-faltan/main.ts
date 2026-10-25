@@ -1,23 +1,22 @@
-// Hoja de las seis piezas que faltaban al arsenal por país (T-64BV, Challenger 2, Type 96A, J-16, F-4E, S-300PS), cada
+// Hoja de las piezas que faltaban al arsenal por país, tanda 2 (F-15J, K1A1, Leopard 1A5BR, Gepard 1A2, Leopard 2A4, M60T, T-90S), cada
 // una con la pintura de su país del arsenal, en 3/4 con la luz del mapa. La fotografía scripts/modelos-faltan/capturar.mjs.
 import * as THREE from 'three';
 import {iluminar} from '../../src/modelos3d';
 import {ARMAS_BLINDADOS} from '../../src/armas-blindados';
-import {ARMAS_AVIONES_ORIENTE} from '../../src/armas-aviones-oriente';
-import {ARMAS_MISILES} from '../../src/armas-misiles';
-import {ARMAS_PAISES_HUECOS} from '../../src/armas-paises-huecos';
+import {ARMAS_AVIONES_OCCIDENTE} from '../../src/armas-aviones-occidente';
 
 const PIEZAS: [string, string, string, {crear: (p?: string) => THREE.Group}][] = [
-  ['t-64bv', 'UKR', 'T-64BV · Ucrania', ARMAS_BLINDADOS['t-64bv']],
-  ['challenger-2', 'GBR', 'Challenger 2 · Reino Unido', ARMAS_BLINDADOS['challenger-2']],
-  ['type-96a', 'CHN', 'Type 96A · China', ARMAS_BLINDADOS['type-96a']],
-  ['j-16', 'CHN', 'J-16 · China', ARMAS_AVIONES_ORIENTE['j-16']],
-  ['f-4e', 'IRN', 'F-4E Phantom II · Irán', ARMAS_PAISES_HUECOS['f-4e']],
-  ['s-300', 'UKR', 'S-300PS (5P85S) · Ucrania', ARMAS_MISILES['s-300']],
+  ['f-15j', 'JPN', 'F-15J · Japón', ARMAS_AVIONES_OCCIDENTE['f-15j']],
+  ['k1a1', 'KOR', 'K1A1 · Corea del Sur', ARMAS_BLINDADOS['k1a1']],
+  ['leopard-1a5', 'BRA', 'Leopard 1A5BR · Brasil', ARMAS_BLINDADOS['leopard-1a5']],
+  ['gepard-1a2', 'BRA', 'Gepard 1A2 · Brasil', ARMAS_BLINDADOS['gepard-1a2']],
+  ['leopard-2a4', 'TUR', 'Leopard 2A4 · Turquía', ARMAS_BLINDADOS['leopard-2a4']],
+  ['m60t', 'TUR', 'M60T Sabra · Turquía', ARMAS_BLINDADOS['m60t']],
+  ['t-90s', 'IND', 'T-90S Bhishma · India', ARMAS_BLINDADOS['t-90s']],
 ];
 const q = new URLSearchParams(location.search);
 const az = Number(q.get('az') ?? 40) * Math.PI / 180, el = Number(q.get('el') ?? 26) * Math.PI / 180;
-const COLS = 3, CW = 900, CH = 620;
+const COLS = 4, CW = 900, CH = 620;
 const W = CW * COLS, H = CH * Math.ceil(PIEZAS.length / COLS);
 const canvas = document.getElementById('r') as HTMLCanvasElement;
 const ren = new THREE.WebGLRenderer({canvas, antialias: true, preserveDrawingBuffer: true});
@@ -41,11 +40,11 @@ PIEZAS.forEach(([clave, pais, nombre, arma], i) => {
   const suelo = new THREE.Mesh(new THREE.PlaneGeometry(10, 10), new THREE.MeshStandardMaterial({color: '#A9C2CC', roughness: 1}));
   const bb = new THREE.Box3().setFromObject(o);
   suelo.position.z = bb.min.z - 0.002;
-  if (!/j-16|f-4e/.test(clave)) esc.add(suelo); else o.position.z += 0.0;
+  if (!/f-15j/.test(clave)) esc.add(suelo); else o.position.z += 0.0;
   const c = bb.getCenter(new THREE.Vector3());
   const cam = new THREE.PerspectiveCamera(30, CW / CH, 0.01, 50);
   cam.up.set(0, 0, 1);
-  const d = clave === 's-300' ? 2.2 : 1.8;
+  const d = clave === 'gepard-1a2' ? 2.0 : 1.8;
   cam.position.set(c.x + d * Math.cos(el) * Math.sin(az), c.y + d * Math.cos(el) * Math.cos(az), c.z + d * Math.sin(el));
   cam.lookAt(c);
   const x = (i % COLS) * CW, y = H - (Math.floor(i / COLS) + 1) * CH;
