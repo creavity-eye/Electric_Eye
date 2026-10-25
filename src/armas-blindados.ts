@@ -2290,6 +2290,246 @@ const type96a = (pais: string) => {
   return normalizar(g, {torre: true});
 };
 
+// ── Carros que faltaban al arsenal por país, tanda 2 (K1A1, Leopard 1A5, Gepard, Leopard 2A4, M60T, T-90S) ───────
+
+/** Tren y casco del Leopard 1 (compartidos por el Leopard 1A5 y el Gepard): siete ruedas, cuatro rodillos, faldón de goma. */
+const casco1 = (g: THREE.Object3D, M: Mats, clave: string) => {
+  tren(g, M, {x: 1.31, ancho: 0.55, ruedas: Array.from({length: 7}, (_, i) => [-2.55 + i * 0.8, 0.43, 0.345] as [number, number, number]),
+    motriz: [-3.35, 0.7, 0.3], tensora: [3.2, 0.6, 0.28], rodillos: [[-2.0, 0.93, 0.07], [-0.65, 0.95, 0.07], [0.7, 0.95, 0.07], [2.05, 0.93, 0.07]],
+    paso: 0.15});
+  cascoOccidental(g, M, clave, {yr: -3.55, yf: 3.55, zs: 1.02, cub: 1.42, yg: 2.25, ancho: 3.25, nariz: 1.12, conductor: 0.75});
+  faldones(g, M, {x: 1.6, y0: -3.3, y1: 3.4, z0: 0.62, z1: 1.02, n: 7, pesados: 0, grueso: 0.03, ligero: M.goma, fino: 0.03});
+};
+
+/**
+ * Leopard 1A5 (KMW; el 1A5BR es el lote ex-Bundeswehr entregado a Brasil en 2009-2012, ≈ 220 unidades). 9,54 m con
+ * cañón, casco 7,09 m, 3,37 m de ancho, 2,61 m de alto (ficha KMW / Wikipedia «Leopard 1»). Lo que lo distingue: casco
+ * bajo y largo con siete ruedas pequeñas y cuatro rodillos, faldón de goma, torre de fundición del 1A1 envuelta en placas
+ * espaciadas soldadas (frente en cuña, mejillas planas) y el visor EMES 18 a la derecha del techo, cañón L7A3 de 105 mm
+ * con funda térmica y evacuador, cesta trasera y lanzagranadas de cuatro tubos a cada lado.
+ * Fuentes visuales libres: Wikimedia Commons («Leopard 1A5BR», Exército Brasileiro). Pintura: verde oliva brasileño.
+ */
+const leopard1a5 = (pais: string) => {
+  const g = new THREE.Group();
+  const M = materiales(pais);
+  casco1(g, M, 'leo1');
+  const t = sub(g, 0, 0.2, 1.42);
+  const base = sim([[0, 1.25], [0.45, 1.25], [1.35, 0.85], [1.55, 0.2], [1.55, -1.25], [1.35, -1.9], [0, -1.95]]);
+  poner(t, loft('leo1-torre', [encoger(base, 0.96, 0.97), base, encoger(base, 0.9, 0.92, -0.3)], [-0.02, 0.1, 0.8]), M.pintura);
+  for (const s of [-1, 1]) {
+    lanzahumos(t, M, s * 1.5, -0.6, 0.5, 4, s * -0.2, s * -0.8, 0.5);
+    cajaP(t, M.pintura, 0.18, 0.8, 0.38, s * 1.55, -1.35, 0.15, 0, 0.12);
+    marca(t, pais, numero('leo1', pais), s, s * 1.645, -1.35, 0.35, 0.2);
+  }
+  cesta(t, M, 2.3, 0.45, 0.3, 0, -2.2, 0.25, 15);
+  const c = sub(t, 0, 1.25, 0.4);
+  cajaP(c, M.pintura, 0.6, 0.35, 0.44, 0, 0.1, -0.22, 0, 0.1);
+  canon(c, M, 'l7a3', 5.2, 0.075, [2.4, 2.85], {manguito: 0.45});
+  // EMES 18 (caja del visor del tirador a la derecha), periscopio TRP del jefe a la izquierda, escotillas.
+  visor(t, M, 0.55, 0.7, 0.35, 0.65, 0.45, 0.8, 2);
+  panoramico(t, M, -0.6, -0.15, 0.8, 0.42, 0.15);
+  escotilla(t, M, -0.6, -0.65, 0.8, 0.32, 6);
+  escotilla(t, M, 0.6, -0.65, 0.8, 0.28, 0);
+  ametralladora(t, M, 0.6, -0.8, 0.88, 0);
+  antena(t, M, 0.95, -1.7, 0.8, 2.0);
+  antena(t, M, -0.95, -1.7, 0.8, 2.0);
+  return normalizar(g, {torre: true});
+};
+
+/**
+ * Flakpanzer Gepard 1A2 (KMW; Brasil recibió 34 ex-alemanes en 2013; también Ucrania, Rumanía, Catar). Casco del Leopard 1
+ * con la torre ancha y alta de dos cañones Oerlikon KDA de 35 mm por fuera de los costados, radar de vigilancia (antena
+ * parabólica trasera abatible) y radar de seguimiento en el frente. 7,68 m con cañones, 3,71 m de ancho, 3,29 m con el
+ * radar plegado (ficha KMW / Wikipedia «Flakpanzer Gepard»). Fuentes visuales libres: Wikimedia Commons («Gepard 1A2»).
+ */
+const gepard1a2 = (pais: string) => {
+  const g = new THREE.Group();
+  const M = materiales(pais);
+  casco1(g, M, 'gep');
+  const t = sub(g, 0, -0.1, 1.42);
+  const base = sim([[0, 1.15], [0.9, 1.15], [1.25, 0.8], [1.25, -1.5], [1.05, -1.75], [0, -1.75]]);
+  poner(t, loft('gep-torre', [encoger(base, 0.97, 0.98), base, encoger(base, 0.95, 0.96, -0.3)], [-0.02, 0.1, 1.15]), M.pintura);
+  // Radar de seguimiento: plato en su cúpula delante.
+  poner(t, cilY(0.45, 0.3, 20), M.pintura, 0, 1.25, 0.65);
+  poner(t, cilY(0.4, 0.04, 20), M.sombra, 0, 1.41, 0.65);
+  // Radar de vigilancia MPDR 12: antena plana ancha sobre su mástil detrás (desplegada).
+  const r = sub(t, 0, -1.25, 1.15);
+  poner(r, cilZ(0.12, 0.14, 0.35, 10), M.pintura);
+  cajaP(r, M.liso, 1.9, 0.14, 0.75, 0, -0.05, 0.3, 0, 0.2);
+  caja(r, M.sombra, 1.7, 0.02, 0.6, 0, 0.03, 0.37);
+  // Cañones KDA de 35 mm en su cajón a cada lado, con freno y sensor de velocidad en boca.
+  for (const s of [-1, 1]) {
+    const c = sub(t, s * 1.45, 0.1, 0.55);
+    cajaP(c, M.pintura, 0.4, 1.7, 0.55, 0, -0.35, -0.27, 0, 0.12);
+    poner(c, cilY(0.05, 2.9, 10), M.pavon, 0, 1.95, 0);
+    poner(c, cilY(0.08, 0.3, 10), M.pavon, 0, 3.35, 0);
+    poner(c, cilY(0.075, 0.5, 10), M.liso, 0, 0.75, 0);
+    marca(t, pais, numero('gep', pais), s, s * 1.27, -0.8, 0.6, 0.2);
+  }
+  // Visor del jefe y periscopios en el techo; lanzagranadas en las mejillas.
+  panoramico(t, M, -0.45, 0.2, 1.15, 0.4, 0.15);
+  escotilla(t, M, 0.45, 0.0, 1.15, 0.3, 3);
+  for (const s of [-1, 1]) lanzahumos(t, M, s * 0.85, 0.95, 0.85, 4, s * -0.1, s * -0.6, 0.5);
+  return normalizar(g, {torre: true, tipo: 'defensa'});
+};
+
+/**
+ * K1A1 (Hyundai Rotem, 1999-2010; ≈ 480 en el Ejército de Corea del Sur, con más de 1.000 K1 en total). 9,67 m con
+ * cañón, casco 7,48 m, 3,6 m de ancho, 2,25 m de alto (ficha de Hyundai Rotem / Wikipedia «K1 88-Tank»). Torre muy baja
+ * de caras planas tipo M1 (de la que deriva), frente en cuña tendida, cajón grande del KGPS a la derecha y periscopio
+ * KCPS del jefe, cañón KM256 de 120 mm sin evacuador visible pero con funda, seis ruedas con suspensión mixta
+ * hidroneumática, tres rodillos, faldones de acero. Fuentes visuales libres: Wikimedia Commons («K1A1»). Pintura: ROKA.
+ */
+const k1a1 = (pais: string) => {
+  const g = new THREE.Group();
+  const M = materiales(pais);
+  tren(g, M, {x: 1.42, ancho: 0.6, ruedas: Array.from({length: 6}, (_, i) => [-2.4 + i * 0.94, 0.42, 0.33] as [number, number, number]),
+    motriz: [-3.35, 0.72, 0.32], tensora: [3.25, 0.62, 0.29], rodillos: [[-1.6, 0.95, 0.08], [0.2, 0.97, 0.08], [1.95, 0.95, 0.08]], paso: 0.16});
+  cascoOccidental(g, M, 'k1', {yr: -3.74, yf: 3.74, zs: 1.02, cub: 1.38, yg: 2.55, ancho: 3.45, nariz: 1.12, conductor: 0});
+  faldones(g, M, {x: 1.75, y0: -3.6, y1: 3.65, z0: 0.62, z1: 1.32, n: 7, pesados: 2, grueso: 0.1, fino: 0.04});
+  const t = sub(g, 0, 0.1, 1.38);
+  const r0 = sim([[0, 1.75], [0.35, 1.75], [1.3, 1.05], [1.62, 0.6], [1.62, -1.25], [1.5, -2.15], [0, -2.2]]);
+  const r1 = sim([[0, 0.85], [0.35, 0.85], [1.15, 0.5], [1.45, 0.2], [1.48, -1.2], [1.38, -2.05], [0, -2.1]]);
+  poner(t, loft('k1-torre', [encoger(r0, 0.96, 0.97), r0, r1], [-0.02, 0.08, 0.62]), M.pintura);
+  for (const s of [-1, 1]) {
+    lanzahumos(t, M, s * 1.4, 0.4, 0.5, 6, s * -0.1, s * -0.7, 0.45);
+    cajaP(t, M.pintura, 0.25, 1.1, 0.38, s * 1.6, -1.3, 0.14, 0, 0.12);
+    marca(t, pais, numero('k1', pais), s, s * 1.73, -1.3, 0.33, 0.2);
+  }
+  cesta(t, M, 2.4, 0.45, 0.3, 0, -2.45, 0.2, 21);
+  const c = sub(t, 0, 0.7, 0.32);
+  cajaP(c, M.pintura, 0.7, 0.55, 0.42, 0, 0.2, -0.21, 0, 0.1);
+  canon(c, M, 'km256', 5.4, 0.085, null, {manguito: 0.55});
+  visor(t, M, 0.45, 0.6, 0.32, 0.72, 0.35, 0.62, 2);
+  panoramico(t, M, -0.65, -0.1, 0.62, 0.45, 0.16);
+  escotilla(t, M, -0.65, -0.65, 0.62, 0.34, 6);
+  escotilla(t, M, 0.65, -0.65, 0.62, 0.3, 0);
+  ametralladora(t, M, -0.65, -0.85, 0.7, 0);
+  antena(t, M, 1.1, -1.8, 0.62, 2.0);
+  antena(t, M, -1.1, -1.8, 0.62, 2.0);
+  return normalizar(g, {torre: true});
+};
+
+/**
+ * Leopard 2A4 (KMW, 1985-1992; Turquía 339, Grecia, España, Chile, Polonia, Finlandia, Singapur…). 9,67 m con cañón,
+ * casco 7,72 m, 3,75 m de ancho, 2,79 m de alto (ficha KMW / Wikipedia «Leopard 2»). Frente de torre VERTICAL y plano (sin
+ * las cuñas del 2A5/2A7), cañón Rh-120 L/44 más corto, EMES-15 en el techo delante a la derecha, PERI R17 del jefe,
+ * lanzagranadas en los costados, cajones y cesta atrás; siete ruedas y cuatro rodillos como el 2A7.
+ * Fuentes visuales libres: Wikimedia Commons («Leopard 2A4 TLF», Kara Kuvvetleri). Pintura: verde OTAN turco.
+ */
+const leopard2a4 = (pais: string) => {
+  const g = new THREE.Group();
+  const M = materiales(pais);
+  tren(g, M, {x: 1.45, ancho: 0.635, ruedas: Array.from({length: 7}, (_, i) => [-2.4 + i * 0.79, 0.44, 0.35] as [number, number, number]),
+    motriz: [-3.3, 0.74, 0.33], tensora: [3.15, 0.62, 0.3], rodillos: [[-2.0, 0.95, 0.09], [-0.55, 0.97, 0.09], [0.9, 0.97, 0.09], [2.3, 0.95, 0.09]],
+    paso: 0.165, estilo: 'disco'});
+  cascoOccidental(g, M, 'leo2a4', {yr: -3.86, yf: 3.86, zs: 1.12, cub: 1.56, yg: 2.6, ancho: 3.5, nariz: 1.22, conductor: 0.62});
+  faldones(g, M, {x: 1.82, y0: -3.75, y1: 3.75, z0: 0.6, z1: 1.52, n: 8, pesados: 3, grueso: 0.12, fino: 0.06});
+  const t = sub(g, 0, 0.45, 1.56);
+  const base = sim([[0, 1.2], [1.6, 1.2], [1.63, 0.95], [1.63, -1.3], [1.52, -2.6], [1.3, -2.97], [0, -3.0]]);
+  poner(t, loft('leo2a4-torre', [encoger(base, 0.96, 0.98), base, encoger(base, 0.97, 0.99, -0.9)], [-0.02, 0.12, 0.84]), M.pintura);
+  for (const s of [-1, 1]) {
+    cajaP(t, M.pintura, 0.22, 1.25, 0.5, s * 1.72, -1.95, 0.22, 0, 0.1);
+    lanzahumos(t, M, s * 1.72, -0.75, 0.48, 4, s * -0.25, s * -0.9, 0.5, 2);
+    antena(t, M, s * 1.1, -2.55, 0.84, 2.2);
+    marca(t, pais, numero('leo2a4', pais), s, s * 1.835, -1.95, 0.85, 0.22);
+  }
+  cesta(t, M, 2.7, 0.55, 0.38, 0, -3.3, 0.3, 12);
+  // EMES-15 en su caja adelantada (el «ojo» a la derecha del frente), PERI R17 del jefe, escotillas y MG3.
+  visor(t, M, 0.55, 0.7, 0.36, 0.88, 0.85, 0.84, 2);
+  panoramico(t, M, 0.62, 0.05, 0.84, 0.52, 0.17);
+  escotilla(t, M, 0.72, -0.55, 0.84, 0.33, 0);
+  escotilla(t, M, -0.7, -0.55, 0.84, 0.33, 2);
+  ametralladora(t, M, -0.7, -0.75, 0.92, 0);
+  const c = sub(t, 0, 1.22, 0.44);
+  cajaP(c, M.pintura, 0.9, 0.3, 0.6, 0, 0.12, -0.3, 0, 0.08);
+  canon(c, M, 'l44', 4.4, 0.09, [1.7, 2.2], {manguito: 0.6});
+  return normalizar(g, {torre: true});
+};
+
+/**
+ * M60T «Sabra» (IMI/Elbit para Turquía, 170 M60A1 modernizados 2007-2009). Casco del M60 (6,95 m) con la torre de
+ * fundición envuelta en módulos de blindaje pasivo de caras planas (frente en cuña, mejillas en caja, ajetreo alargado),
+ * cañón liso MG253 de 120 mm con funda y evacuador, cúpula del jefe baja con ametralladora, seis ruedas y tres rodillos
+ * del M60, faldones nuevos. ≈ 9,4 m con cañón, 3,63 m de ancho, ≈ 3,05 m de alto (Elbit / Wikipedia «Sabra (tank)»;
+ * el alto es estimado sin la cúpula del M60). Fuentes visuales libres: Wikimedia Commons («M60T», Kara Kuvvetleri).
+ */
+const m60t = (pais: string) => {
+  const g = new THREE.Group();
+  const M = materiales(pais);
+  tren(g, M, {x: 1.42, ancho: 0.71, ruedas: Array.from({length: 6}, (_, i) => [-2.15 + i * 0.84, 0.43, 0.33] as [number, number, number]),
+    motriz: [-3.05, 0.74, 0.33], tensora: [3.05, 0.62, 0.3], rodillos: [[-1.5, 1.0, 0.08], [0.1, 1.02, 0.08], [1.7, 1.0, 0.08]], paso: 0.17});
+  cascoOccidental(g, M, 'm60', {yr: -3.47, yf: 3.47, zs: 1.08, cub: 1.55, yg: 2.25, ancho: 3.4, nariz: 1.2, conductor: 0});
+  faldones(g, M, {x: 1.8, y0: -3.35, y1: 3.4, z0: 0.65, z1: 1.2, n: 7, pesados: 3, grueso: 0.12, fino: 0.04});
+  const t = sub(g, 0, 0.2, 1.55);
+  const base = sim([[0, 1.95], [0.4, 1.95], [1.4, 1.0], [1.6, 0.5], [1.6, -1.2], [1.4, -2.55], [0, -2.6]]);
+  poner(t, loft('m60t-torre', [encoger(base, 0.96, 0.97), base, encoger(base, 0.88, 0.9, -0.3)], [-0.02, 0.1, 0.95]), M.pintura);
+  // Juntas de los módulos de blindaje: franjas oscuras en las mejillas.
+  for (const s of [-1, 1]) {
+    for (const y of [0.0, -0.6]) caja(t, M.sombra, 0.02, 0.03, 0.75, s * 1.6, y, 0.12);
+    lanzahumos(t, M, s * 1.55, -0.95, 0.6, 6, s * -0.2, s * -0.8, 0.5);
+    cajaP(t, M.pintura, 0.22, 1.0, 0.45, s * 1.68, -1.75, 0.2, 0, 0.12);
+    marca(t, pais, numero('m60t', pais), s, s * 1.8, -1.75, 0.42, 0.2);
+  }
+  cesta(t, M, 2.5, 0.45, 0.32, 0, -2.85, 0.3, 61);
+  const c = sub(t, 0, 1.15, 0.5);
+  cajaP(c, M.pintura, 0.7, 0.5, 0.5, 0, 0.2, -0.25, 0, 0.1);
+  canon(c, M, 'mg253', 5.3, 0.085, [2.0, 2.55], {manguito: 0.6});
+  // Cúpula baja del jefe con su ametralladora, visor del tirador y escotilla del cargador.
+  poner(t, cilZ(0.42, 0.45, 0.22, 16), M.pintura, 0.6, -0.6, 0.95);
+  escotilla(t, M, 0.6, -0.6, 1.17, 0.32, 6);
+  ametralladora(t, M, 0.6, -0.75, 1.25, 0);
+  visor(t, M, 0.4, 0.5, 0.3, 0.75, 0.35, 0.95, 1);
+  escotilla(t, M, -0.65, -0.6, 0.95, 0.3, 0);
+  antena(t, M, -1.0, -2.0, 0.95, 2.0);
+  antena(t, M, 1.0, -2.2, 0.95, 2.0);
+  return normalizar(g, {torre: true});
+};
+
+/**
+ * T-90S «Bhishma» (Uralvagonzavod / HVF Avadi; ≈ 1.000 en el Ejército indio). 9,53 m con cañón, casco 6,86 m, 3,78 m de
+ * ancho, 2,23 m de alto (Rosoboronexport / Wikipedia «T-90»). Lo que lo separa del T-90M: torre de FUNDICIÓN redondeada
+ * (lotes de 2001) con las cuñas de Kontakt-5 en el frente, los dos proyectores infrarrojos del Shtora-1 a los lados del
+ * cañón (ventanas rojas), sin ajetreo de rejilla; glacis con Kontakt-5, seis ruedas grandes y tres rodillos, faldones con
+ * placas de goma. Fuentes visuales libres: Wikimedia Commons («T-90 Bhishma», desfiles de Nueva Delhi). Pintura: arena y
+ * verde del Ejército indio.
+ */
+const t90s = (pais: string) => {
+  const g = new THREE.Group();
+  const M = materiales(pais);
+  tren(g, M, {x: 1.4, ancho: 0.58, ruedas: Array.from({length: 6}, (_, i) => [-2.05 + i * 0.81, 0.46, 0.375] as [number, number, number]),
+    motriz: [-3.05, 0.72, 0.31], tensora: [2.98, 0.6, 0.28], rodillos: [[-1.6, 0.98, 0.075], [-0.05, 1.0, 0.075], [1.5, 0.98, 0.075]],
+    estilo: 'radios', paso: 0.155});
+  cascoSovietico(g, M, 't90s', -3.43, 3.43, 1.4);
+  const gl = glacis(g, 3.38, 0.95, 1.95, 1.4);
+  losetas(gl.s, M, 5, 2, 0.4, gl.largo / 2 - 0.03, 0.12, 0.025, M.era);
+  faldones(g, M, {x: 1.72, y0: -3.2, y1: 3.15, z0: 0.6, z1: 1.1, n: 8, pesados: 3, grueso: 0.12, pesado: M.era, ligero: M.goma, fino: 0.03});
+  for (const s of [-1, 1]) bidon(g, M, s * 0.55, -3.65, 1.12);
+  // Torre de fundición redondeada (anillos ovalados) y las cuñas de Kontakt-5.
+  const t = sub(g, 0, 0.3, 1.4);
+  const an = [ovalo(28, 1.12, 1.15, 1.18, 1.95), ovalo(28, 1.17, 1.2, 1.22, 1.95), ovalo(28, 1.06, 1.1, 1.12, 1.9), ovalo(28, 0.82, 0.86, 0.92, 1.8)];
+  poner(t, loft('t90s-torre', an, [-0.02, 0.1, 0.4, 0.62]), M.pintura);
+  cunas(t, M.era, 't90s-k5', [[0.32, 1.0], [1.2, 0.3], [1.3, 0.55], [0.32, 1.85]], [[0.32, 1.0], [1.12, 0.3], [1.18, 0.42], [0.32, 1.25]],
+    [0.04, 0.3, 0.62]);
+  const c = sub(t, 0, 1.05, 0.38);
+  bota(c, M, 0.28, 0.13, 0.55);
+  canon(c, M, '2a46m5', 4.95, 0.085, [2.35, 2.9], {manguito: 0.55});
+  // Shtora-1: dos proyectores infrarrojos con ventana roja a los lados del manto.
+  for (const s of [-1, 1]) {
+    cajaP(t, M.pintura, 0.36, 0.34, 0.3, s * 0.5, 1.45, 0.52, 0, 0.15);
+    caja(t, M.rojo, 0.26, 0.03, 0.2, s * 0.5, 1.63, 0.57);
+    lanzahumos(t, M, s * 1.05, -0.2, 0.42, 6, s * -0.1, s * -0.9, 0.4);
+    marca(t, pais, numero('t90s', pais), s, s * 1.2, -0.6, 0.22, 0.2);
+  }
+  visor(t, M, 0.45, 0.5, 0.36, 0.55, 0.45, 0.66, 2);
+  escotilla(t, M, -0.48, -0.25, 0.66, 0.34, 2);
+  ametralladora(t, M, -0.48, -0.4, 0.74, 0);
+  escotilla(t, M, 0.48, -0.45, 0.66, 0.3, 0);
+  poner(t, cilX(0.1, 1.5, 12), M.liso, 0, -1.25, 0.4);
+  antena(t, M, -0.8, -1.0, 0.66, 2.0);
+  return normalizar(g, {torre: true});
+};
+
 export const ARMAS_BLINDADOS: Record<string, Arma> = {
   'leopard-2a7': {nombre: 'Leopard 2A7 (carro de combate)', tipo: 'blindado', origen: 'DEU',
     paises: ['DEU', 'ESP', 'POL', 'HUN', 'QAT', 'NLD', 'DNK', 'SWE', 'FIN', 'NOR', 'CAN', 'GRC', 'TUR', 'SGP', 'UKR', 'LTU'],
@@ -2316,6 +2556,18 @@ export const ARMAS_BLINDADOS: Record<string, Arma> = {
     metros: [9.23, 3.42, 2.17], crear: nueva(t64bv, 'UKR')},
   'type-96a': {nombre: 'Type 96A (carro de combate)', tipo: 'blindado', origen: 'CHN', paises: ['CHN'],
     metros: [9.33, 3.37, 2.29], crear: nueva(type96a, 'CHN')},
+  'k1a1': {nombre: 'K1A1 (carro de combate)', tipo: 'blindado', origen: 'KOR', paises: ['KOR'],
+    metros: [9.67, 3.6, 2.25], crear: nueva(k1a1, 'KOR')},
+  'leopard-1a5': {nombre: 'Leopard 1A5 (carro de combate)', tipo: 'blindado', origen: 'DEU', paises: ['BRA', 'CHL', 'GRC', 'UKR'],
+    metros: [9.54, 3.37, 2.61], crear: nueva(leopard1a5, 'BRA')},
+  'leopard-2a4': {nombre: 'Leopard 2A4 (carro de combate)', tipo: 'blindado', origen: 'DEU',
+    paises: ['TUR', 'GRC', 'ESP', 'CHL', 'POL', 'FIN', 'SGP', 'IDN', 'CAN', 'PRT'], metros: [9.67, 3.75, 2.79], crear: nueva(leopard2a4, 'TUR')},
+  'm60t': {nombre: 'M60T Sabra (carro de combate)', tipo: 'blindado', origen: 'TUR', paises: ['TUR'],
+    metros: [9.4, 3.63, 3.05], crear: nueva(m60t, 'TUR')},
+  't-90s': {nombre: 'T-90S Bhishma (carro de combate)', tipo: 'blindado', origen: 'RUS', paises: ['IND', 'DZA', 'AZE', 'TKM', 'UGA'],
+    metros: [9.53, 3.78, 2.23], crear: nueva(t90s, 'IND')},
+  'gepard-1a2': {nombre: 'Gepard 1A2 (antiaéreo autopropulsado)', tipo: 'defensa', origen: 'DEU', paises: ['BRA', 'UKR', 'ROU', 'QAT', 'JOR'],
+    metros: [7.68, 3.71, 3.29], crear: nueva(gepard1a2, 'BRA')},
   'type-10': {nombre: 'Type 10 (carro de combate)', tipo: 'blindado', origen: 'JPN', paises: ['JPN'],
     metros: [9.42, 3.24, 2.3], crear: nueva(type10, 'JPN')},
   altay: {nombre: 'Altay (carro de combate)', tipo: 'blindado', origen: 'TUR', paises: ['TUR'],
