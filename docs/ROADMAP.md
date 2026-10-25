@@ -105,7 +105,7 @@ Prueba: bloque 16. Hoja: `docs/img/videojuego-blindados.jpg`.
   del núcleo o usar datos más finos (p. ej. ESA WorldCover) si se descargan.
 
 
-## Arsenal por país (fase 3 hecha 2026-10-25; fase 4 pendiente)
+## Arsenal por país (fase 4 hecha 2026-10-25)
 - Hecho: 30 países. Fase 3 añadió Italia, España, Australia, Grecia, Canadá, Indonesia, Vietnam, Argelia, Suecia y
   Emiratos Árabes Unidos (cotejados con el wikitexto de ejército, fuerza aérea y marina) y confirmó los 6 que seguían
   `verificado:false` con la página de cada sistema; ya no queda ninguno.
@@ -114,4 +114,11 @@ Prueba: bloque 16. Hoja: `docs/img/videojuego-blindados.jpg`.
   K1A1, MANSUP; y de la fase 3: Otomat/Teseo Mk2, Leopardo 2E, Leopard 2A6 HEL/2A4, FDI HN (Belharra), CF-188 Hornet,
   Leopard 2A6M/2A4M CAN, RBS 70 NG, Leopard 2A4/2RI, Starstreak/Skyshield, T-90S/T-54/T-55, Kh-35 Uran, T-90SA,
   Gripen C/D, Strv 122, RBS 15, F-16E/F Block 60, corbeta Baynunah.
-- Más categorías (helicóptero, submarino, dron, bombardero) y botón en el editor para colocar el arsenal de un país.
+- Fase 4 hecha: categorías opcionales helicoptero, submarino, dron y bombardero (`null` donde el país no las tiene;
+  bombardero sólo EE. UU., Rusia y China), cotejadas con el wikitexto; capital de cada país en el JSON; lógica común en
+  servidor/arsenales-nucleo.mjs y botón «Colocar arsenal de un país…» en el inspector vacío (prueba
+  scripts/prueba-arsenal-editor.mjs en verificar.mjs).
+- Pendiente: modelos 3D de la fase 4 que van como «≈»: MQ-9 Reaper/MQ-9B, RQ-4B Global Hawk, AH-1J/AH-1S Cobra,
+  AH-64D (variante), Mi-24, AS565 Pantera/Fennec, Type 214/209 (Reis, Papanikolis, Nagapasa, Egipto), Agosta 90B,
+  Upholder/Victoria, Hai Lung, IAI Heron I, Wing Loong I, CH-5. China dron (GJ-2/Wing Loong II) sigue `verificado:false`
+  (la página de Wikipedia daba error por ritmo).

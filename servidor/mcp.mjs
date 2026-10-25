@@ -1569,11 +1569,11 @@ servidor.registerTool('buscar_modelos_3d', {
 });
 
 servidor.registerTool('arsenal_de_pais', {
-  title: 'Arsenal de un país', description: 'Equipo principal ACTUAL de un país por categoría (caza, carro, buque, misil, defensa) ' +
+  title: 'Arsenal de un país', description: 'Equipo principal ACTUAL de un país por categoría (caza, carro, buque, misil, defensa; y si los tiene helicoptero, submarino, dron, bombardero) ' +
     'con la pieza 3D del catálogo para colocar (elemento: {tipo:"modelo", modelo, pais}; añade en/lugar y rumbo y pásalo a ' +
     'anadir_elementos). «aprox» = pieza parecida porque el modelo real falta; «verificado: false» = sin fuente primaria. ' +
     `Países: ${paisesConArsenal().join(', ')}.`,
-  inputSchema: {pais: z.string(), categorias: z.array(z.enum(['caza', 'carro', 'buque', 'misil', 'defensa'])).optional()},
+  inputSchema: {pais: z.string(), categorias: z.array(z.enum(['caza', 'carro', 'buque', 'misil', 'defensa', 'helicoptero', 'submarino', 'dron', 'bombardero'])).optional()},
 }, async ({pais, categorias}) => {
   const r = arsenalDePais(pais, categorias);
   return texto(r ?? {aviso: `Sin arsenal indexado para «${pais}». Hay: ${paisesConArsenal().join(', ')}. Usa buscar_modelos_3d({pais}).`});

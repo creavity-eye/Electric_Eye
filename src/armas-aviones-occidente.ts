@@ -1554,6 +1554,10 @@ export const ARMAS_AVIONES_OCCIDENTE: Record<string, Arma> = {
   // conformes). crear(pais): ISR → F-15I del desierto, KOR/SGP → F-15K/SG gris oscuro, JPN → F-15J.
   'f-15': arma({nombre: 'F-15 Eagle (EX/SA/I/J/K, caza pesado)', tipo: 'avion', origen: 'USA',
     paises: ['USA', 'SAU', 'ISR', 'JPN', 'KOR', 'QAT', 'SGP', 'IDN'], metros: [19.43, 13.05, 5.65]}, f15),
+  // Mitsubishi F-15J/DJ (JASDF, ≈ 200): monoplaza del F-15C sin depósitos conformes, 19,43 × 13,05 × 5,63 m (ficha JASDF);
+  // gris de superioridad aérea con el hinomaru. Pieza propia para el arsenal de Japón (misma geometría que la f-15 'JPN').
+  'f-15j': arma({nombre: 'F-15J Eagle (caza de superioridad aérea, Japón)', tipo: 'avion', origen: 'JPN', paises: ['JPN'],
+    metros: [19.43, 13.05, 5.63]}, () => f15('JPN')),
   // Lockheed Martin F-16 (ficha de la USAF): 15,06 × 9,45 (sin misiles de punta) × 4,88 m.
   'f-16': arma({nombre: 'F-16 Block 70 Viper (caza polivalente)', tipo: 'avion', origen: 'USA',
     paises: ['USA', 'ISR', 'TUR', 'EGY', 'POL', 'TWN', 'KOR', 'IDN', 'THA', 'PAK', 'GRC', 'SGP', 'MAR', 'JOR', 'UKR'],

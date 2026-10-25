@@ -35,6 +35,8 @@ import {buscarEnCatalogo, tarjetaDe} from './personajes-catalogo';
 import {datosTarjeta} from '../servidor/personajes.mjs';
 import {duracionPropuesta, FUNDIDO_LECTURA, LECTURA, lecturaDe, textoDeLectura} from '../servidor/lectura.mjs';
 import {camaraEstrategia} from './videojuego';
+import ARSENALES from '../servidor/datos/arsenales.json';
+import {filaArsenal, piezasArsenal} from '../servidor/arsenales-nucleo.mjs';
 import {
   cambiarFormato, type ElemCapa, type Elemento, type FormaCapa, type EstiloId, OPCIONES_DE_ESTILO, type Keyframe, type LonLat, normalizar, type OpcionesEstilo, type PresetEstilo, type Proyecto,
   normalizarToma, proyectoDemo, proyectoNuevo, type TipoElemento, uid,
@@ -732,6 +734,40 @@ const selectorModelo = (etq: string, valor: string | undefined, set: (clave: str
 const cPais = (etq: string, v: string | undefined, set: (s: string | undefined) => void) =>
   cTexto(etq, v ?? '', (s) => set(s.trim().toUpperCase().slice(0, 3) || undefined), true);
 
+/**
+ * «Colocar arsenal de un país…»: la misma lógica que la herramienta arsenal_de_pais (servidor/arsenales-nucleo.mjs).
+ * Pone una pieza 3D por categoría (caza, carro, buque, misil, defensa y, si los tiene, helicóptero, submarino, dron,
+ * bombardero) en fila al sur de la capital, con la pintura del país; «≈» en el nombre si la pieza es aproximada.
+ */
+function controlesArsenal(): HTMLElement {
+  const cont = el('div', {className: 'arsenal-pais'});
+  const opciones = Object.entries(ARSENALES.paises).map(([iso, a]) => [iso, `${a.nombre} (${iso})`] as [string, string])
+    .sort((a, b) => a[1].localeCompare(b[1], 'es'));
+  let iso = opciones[0][0];
+  const s = cSelect('Arsenal por país', iso, opciones, (v) => (iso = v));
+  s.querySelector('select')?.setAttribute('id', 'arsenal-pais');
+  const b = boton('Colocar arsenal de un país…', () => {
+    const r = piezasArsenal(ARSENALES, iso, undefined, (c: string) => piezaPorClave(c) ?? null);
+    if (!r) return;
+    const pos = filaArsenal(r.capital as [number, number], r.piezas.length);
+    const t0 = ajustarFps(t);
+    cambio(() => {
+      r.piezas.forEach((x, i) => {
+        const c = {id: uid(), tipo: 'pin', nombre: `${x.aprox ? '≈ ' : ''}${x.real} (${r.nombre})`, en: pos[i], texto: '',
+          color: BANDOS.aliado, estilo: 'ficha', etiqueta: 'ninguna', icono: x.clave, forma: 'unidad', pais: iso, rumbo: 90,
+          tamano: 1, desde: t0, hasta: null, fundido: 0.2} as Elemento;
+        p.elementos.push(c);
+      });
+    }, true);
+    map.flyTo({center: r.capital as [number, number], zoom: Math.max(map.getZoom(), 5)});
+    renderInspector();
+  });
+  b.id = 'b-arsenal';
+  cont.append(s, b, el('p', {className: 'ayuda', textContent: 'Una pieza 3D por categoría, en fila junto a la capital (cada una sale en la lista de elementos). ' +
+    '«≈» = pieza parecida (el modelo exacto falta en el catálogo). Fuente: servidor/datos/arsenales.json.'}));
+  return cont;
+}
+
 /** Unidad 3D de una ficha: modelo, pintura del país y, si es un monumento, su sitio real. */
 function controlesUnidad(e: Extract<Elemento, {tipo: 'pin'}>): HTMLElement[] {
   const p = piezaPorClave(modeloPara(e.icono));
@@ -889,6 +925,7 @@ function renderInspector() {
       '2. Pulsa <b>K</b> para guardar la vista como keyframe. Mueve el cabezal y repite: la cámara viaja entre keyframes.<br>' +
       '3. Añade países, rutas, fichas, zonas, textos y títulos con las herramientas. Cada uno entra en el cabezal y tiene su barra en la línea de tiempo; el cabezal avanza hasta que se ve entero.<br>' +
       '4. <b>Exportar vídeo</b> renderiza fotograma a fotograma, sin saltos, a la resolución elegida.'}));
+    ins.append(controlesArsenal());
     return;
   }
   if (sel.tipo === 'kf') {

@@ -356,7 +356,7 @@ export const SINONIMOS: Record<string, string[]> = {
   'leopard-2a6': ['leopard 2a6', 'leopard-2a6', '2a6', 'leopard 2a6m', 'leopard 2a6 hel'], 'strv-122': ['strv 122', 'strv122', 'stridsvagn 122', 'stridsvagn'],
   'kh-35': ['kh-35', 'kh35', 'uran', 'kh-35 uran', '3m24', 'harpoonski'], 'rbs-15': ['rbs 15', 'rbs15', 'rbs-15 mk3'],
   't-64bv': ['t-64', 't64', 't-64b', 't-64bv', 't64bv', 't-64bm', 'bulat'], 'type-96a': ['type 96', 'type 96a', 'tipo 96', 'ztz-96', 'ztz-96a', 'ztz96'],
-  'type-10': ['tipo 10'], altay: ['altay tank'], 'arjun-mk1a': ['arjun'], 'chonma-216': ['chonma', 'chonma-ho', 'pokpung-ho'],
+  'type-10': ['tipo 10'], k1a1: ['k1', 'k1a1', 'k1a2', 'k1 88', 'type 88 coreano', 'k1 88-tank'], 'leopard-1a5': ['leopard 1', 'leopard 1a5', 'leopard 1a5br', 'leo 1', 'leopard-1'], 'leopard-2a4': ['leopard 2a4', 'leopard 2a4 tlf', '2a4'], m60t: ['m60t', 'sabra', 'm60 sabra', 'm60', 'm60a3'], 't-90s': ['t-90s', 't90s', 'bhishma', 't-90 bhishma', 't-90sa'], 'gepard-1a2': ['flakpanzer gepard', 'gepard 1a2', 'gepard antiaereo', 'gepard spaag'], altay: ['altay tank'], 'arjun-mk1a': ['arjun'], 'chonma-216': ['chonma', 'chonma-ho', 'pokpung-ho'],
   'zulfiqar-3': ['zulfiqar', 'tanque irani', 'zolfaghar tanque'], 'm2-bradley': ['bradley', 'm2a3'], 'bmp-3': ['bmp', 'bmp3'],
   boxer: ['boxer 8x8'], 'k9-thunder': ['k9', 'k-9', 'obus k9', 'k9 vajra', 'k9 vajra-t', 'vajra', 'k9a1', 'k9pl'],
   // Buques
@@ -397,7 +397,7 @@ export const SINONIMOS: Record<string, string[]> = {
   'mig-29': ['mig29', 'fulcrum'], 'tu-160': ['tu160', 'blackjack', 'cisne blanco', 'white swan'], 'j-20': ['j20', 'mighty dragon'], 'j-16': ['j16', 'shenyang j-16', 'zhongjian'],
   'j-10c': ['j-10', 'j10', 'vigorous dragon'], 'j-35': ['j35', 'fc-31'], 'h-6k': ['h-6', 'h6', 'badger'], 'jf-17': ['jf17', 'fc-1', 'jf-17 thunder'],
   tejas: ['hal tejas', 'lca tejas'], 'f-14-irn': ['f-14', 'f14', 'tomcat', 'f-14 irani', 'tomcat irani'],
-  'f-15': ['f15', 'eagle', 'strike eagle', 'f-15e', 'f-15ex', 'f-15i', "f-15i ra'am", 'raam', 'f-15sa', 'f-15k', 'f-15j'],
+  'f-15': ['f15', 'eagle', 'strike eagle', 'f-15e', 'f-15ex', 'f-15i', "f-15i ra'am", 'raam', 'f-15sa', 'f-15k'], 'f-15j': ['f15j', 'f-15dj', 'f-15j kai', 'eagle japones', 'f-15 japones'],
   'f-16': ['f16', 'viper', 'fighting falcon', 'f-16v', 'halcon'], 'f-16i': ['sufa', 'f-16 sufa', 'f16i'],
   'fa-18': ['f/a-18', 'f-18', 'f18', 'super hornet', 'hornet'], 'f-22': ['f22', 'raptor'], rafale: ['dassault rafale'],
   typhoon: ['eurofighter', 'eurofighter typhoon', 'ef-2000'], gripen: ['jas 39', 'jas-39', 'gripen e'], 'gripen-c': ['gripen c', 'gripen d', 'gripen c/d', 'jas 39c', 'jas 39d', 'jas-39c'], 'kf-21': ['kf21', 'boramae'],

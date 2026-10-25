@@ -2660,6 +2660,192 @@
    ]
   },
   {
+   "clave": "k1a1",
+   "nombre": "K1A1 (carro de combate)",
+   "familia": "militar",
+   "tipo": "blindado",
+   "grupo": "Blindados y carros",
+   "origen": "KOR",
+   "paises": [
+    "KOR"
+   ],
+   "metros": [
+    9.67,
+    3.6,
+    2.25
+   ],
+   "tam": 0.8,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "k1",
+    "k1a1",
+    "k1a2",
+    "k1 88",
+    "type 88 coreano",
+    "k1 88-tank"
+   ]
+  },
+  {
+   "clave": "leopard-1a5",
+   "nombre": "Leopard 1A5 (carro de combate)",
+   "familia": "militar",
+   "tipo": "blindado",
+   "grupo": "Blindados y carros",
+   "origen": "DEU",
+   "paises": [
+    "BRA",
+    "CHL",
+    "GRC",
+    "UKR"
+   ],
+   "metros": [
+    9.54,
+    3.37,
+    2.61
+   ],
+   "tam": 0.79,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "leopard 1",
+    "leopard 1a5",
+    "leopard 1a5br",
+    "leo 1",
+    "leopard-1"
+   ]
+  },
+  {
+   "clave": "leopard-2a4",
+   "nombre": "Leopard 2A4 (carro de combate)",
+   "familia": "militar",
+   "tipo": "blindado",
+   "grupo": "Blindados y carros",
+   "origen": "DEU",
+   "paises": [
+    "TUR",
+    "GRC",
+    "ESP",
+    "CHL",
+    "POL",
+    "FIN",
+    "SGP",
+    "IDN",
+    "CAN",
+    "PRT"
+   ],
+   "metros": [
+    9.67,
+    3.75,
+    2.79
+   ],
+   "tam": 0.8,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "leopard 2a4",
+    "leopard 2a4 tlf",
+    "2a4"
+   ]
+  },
+  {
+   "clave": "m60t",
+   "nombre": "M60T Sabra (carro de combate)",
+   "familia": "militar",
+   "tipo": "blindado",
+   "grupo": "Blindados y carros",
+   "origen": "TUR",
+   "paises": [
+    "TUR"
+   ],
+   "metros": [
+    9.4,
+    3.63,
+    3.05
+   ],
+   "tam": 0.79,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "m60t",
+    "sabra",
+    "m60 sabra",
+    "m60",
+    "m60a3"
+   ]
+  },
+  {
+   "clave": "t-90s",
+   "nombre": "T-90S Bhishma (carro de combate)",
+   "familia": "militar",
+   "tipo": "blindado",
+   "grupo": "Blindados y carros",
+   "origen": "RUS",
+   "paises": [
+    "IND",
+    "DZA",
+    "AZE",
+    "TKM",
+    "UGA"
+   ],
+   "metros": [
+    9.53,
+    3.78,
+    2.23
+   ],
+   "tam": 0.79,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "t-90s",
+    "t90s",
+    "bhishma",
+    "t-90 bhishma",
+    "t-90sa"
+   ]
+  },
+  {
+   "clave": "gepard-1a2",
+   "nombre": "Gepard 1A2 (antiaéreo autopropulsado)",
+   "familia": "militar",
+   "tipo": "defensa",
+   "grupo": "Defensa antiaérea",
+   "origen": "DEU",
+   "paises": [
+    "BRA",
+    "UKR",
+    "ROU",
+    "QAT",
+    "JOR"
+   ],
+   "metros": [
+    7.68,
+    3.71,
+    3.29
+   ],
+   "tam": 0.72,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "flakpanzer gepard",
+    "gepard 1a2",
+    "gepard antiaereo",
+    "gepard spaag"
+   ]
+  },
+  {
    "clave": "type-10",
    "nombre": "Type 10 (carro de combate)",
    "familia": "militar",
@@ -5952,8 +6138,35 @@
     "f-15i ra'am",
     "raam",
     "f-15sa",
-    "f-15k",
-    "f-15j"
+    "f-15k"
+   ]
+  },
+  {
+   "clave": "f-15j",
+   "nombre": "F-15J Eagle (caza de superioridad aérea, Japón)",
+   "familia": "militar",
+   "tipo": "avion",
+   "grupo": "Aviones",
+   "origen": "JPN",
+   "paises": [
+    "JPN"
+   ],
+   "metros": [
+    19.43,
+    13.05,
+    5.63
+   ],
+   "tam": 0.69,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.75,
+   "pintura": true,
+   "sinonimos": [
+    "f15j",
+    "f-15dj",
+    "f-15j kai",
+    "eagle japones",
+    "f-15 japones"
    ]
   },
   {
@@ -15832,6 +16045,12 @@
   "strv122": "strv-122",
   "t64bv": "t-64bv",
   "type96a": "type-96a",
+  "k1a1": "k1a1",
+  "leopard1a5": "leopard-1a5",
+  "leopard2a4": "leopard-2a4",
+  "m60t": "m60t",
+  "t90s": "t-90s",
+  "gepard1a2": "gepard-1a2",
   "type10": "type-10",
   "altay": "altay",
   "arjunmk1a": "arjun-mk1a",
@@ -15949,6 +16168,7 @@
   "tejas": "tejas",
   "f14irn": "f-14-irn",
   "f15": "f-15",
+  "f15j": "f-15j",
   "f16": "f-16",
   "f16i": "f-16i",
   "f35": "f-35",
@@ -16760,6 +16980,34 @@
   "tipo96": "type-96a",
   "ztz96": "type-96a",
   "ztz96a": "type-96a",
+  "k1a1carrodecombate": "k1a1",
+  "k1": "k1a1",
+  "k1a2": "k1a1",
+  "k188": "k1a1",
+  "type88coreano": "k1a1",
+  "k188tank": "k1a1",
+  "leopard1a5carrodecombate": "leopard-1a5",
+  "leopard1": "leopard-1a5",
+  "leopard1a5br": "leopard-1a5",
+  "leo1": "leopard-1a5",
+  "leopard2a4carrodecombate": "leopard-2a4",
+  "leopard2a4tlf": "leopard-2a4",
+  "2a4": "leopard-2a4",
+  "m60tsabracarrodecombate": "m60t",
+  "m60tsabra": "m60t",
+  "sabra": "m60t",
+  "m60sabra": "m60t",
+  "m60": "m60t",
+  "m60a3": "m60t",
+  "t90sbhishmacarrodecombate": "t-90s",
+  "t90sbhishma": "t-90s",
+  "bhishma": "t-90s",
+  "t90bhishma": "t-90s",
+  "t90sa": "t-90s",
+  "gepard1a2antiaereoautopropulsado": "gepard-1a2",
+  "flakpanzergepard": "gepard-1a2",
+  "gepardantiaereo": "gepard-1a2",
+  "gepardspaag": "gepard-1a2",
   "type10carrodecombate": "type-10",
   "tipo10": "type-10",
   "altaycarrodecombate": "altay",
@@ -17317,7 +17565,12 @@
   "raam": "f-15",
   "f15sa": "f-15",
   "f15k": "f-15",
-  "f15j": "f-15",
+  "f15jeaglecazadesuperioridadaereajapon": "f-15j",
+  "f15jeagle": "f-15j",
+  "f15dj": "f-15j",
+  "f15jkai": "f-15j",
+  "eaglejapones": "f-15j",
+  "f15japones": "f-15j",
   "f16block70vipercazapolivalente": "f-16",
   "f16block70viper": "f-16",
   "viper": "f-16",

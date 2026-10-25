@@ -175,6 +175,13 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
   en la lista, ir a la página del arma (Tomahawk, Storm Shadow) o de la rama (fuerza aérea, defensa aérea). Lo que no
   aparece en ninguna página citada se queda `verificado: false` en vez de inventar una fuente.
 
+## Modelos que faltaban, tanda 2 (2026-10-25)
+- Antes de modelar una «falta», mira si la pieza ya existe como variante por país: el F-15J ya salía de `f-15` con `crear('JPN')`
+  (sin depósitos conformes); bastó una clave propia `f-15j` que la envuelve y mover el sinónimo. Lo mismo vale para cascos
+  compartidos: `casco1` sirve al Leopard 1A5 y al Gepard (mismo chasis real).
+- Un casquete de esfera con `thetaLength` pequeño y escalado a 0,5 desaparece en la hoja: para antenas de radar planas
+  (Gepard) usa una caja fina; revisa siempre la hoja a ojo antes de dar la pieza por buena.
+- Cuidado con los sinónimos genéricos: «gepard» ya era la fragata Gepard 3.9, así que el antiaéreo va con «flakpanzer gepard»/«gepard 1a2».
 - (Arsenal por país, fase 3, 2026-10-25) Una «Wikimedia Error» de ~1,9 KB también sale por limitación de ritmo, no sólo
   por página inexistente: reintentar con pausa antes de darla por perdida. Para confirmar un `verificado:false` lo eficaz
   es la página del propio sistema y su lista de operadores (Leopard 2, Storm Shadow → Arabia Saudí, Harpoon → Canadá,
@@ -183,3 +190,10 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
 ## Modelos que faltaban, lote 3 (Gripen C, Strv 122, Leopard 2A6, Kh-35, RBS 15) — 2026-10-25
 - Una variante cercana se saca mejor parametrizando el constructor existente (`leopard2a7(p, '2a6' | 'strv122')`, `gripen(p, true)`) que copiándolo: el Gripen C es el E con el tramo delante del ala comprimido (función `F(y)`), y las claves de `memo` deben cambiar con la variante o se reutiliza la geometría del otro.
 - En misiles con alas en X, `metros` es la caja (envergadura × cos 45°), no la envergadura publicada: Kh-35 1,33 m → 0,95 m; si no, `normalizar` deforma el cuerpo.
+
+- (Arsenal por país, fase 4, 2026-10-25) Las categorías que no todo país tiene (helicóptero, submarino, dron, bombardero)
+  van en `opcionales` y con `null` explícito donde no hay: así la prueba distingue «no lo tiene» de «se nos olvidó». La
+  lógica que elige las piezas vive en un módulo sin node:fs (servidor/arsenales-nucleo.mjs) para que el editor importe
+  el JSON y use exactamente la misma que la herramienta MCP; la capital va en el JSON porque el navegador no tiene
+  capitalDe. Un botón que crea elementos no debe dejar uno seleccionado si se espera repetirlo (el inspector cambia y el
+  botón desaparece). Las «#REDIRECT» con barra (Upholder/Victoria-class submarine) también hay que seguirlas a mano.
