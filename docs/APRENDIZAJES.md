@@ -226,3 +226,16 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
   en el diccionario: se traduce aparte (parte 2), si no el editor cambiaría los textos del vídeo sin que nadie lo pida.
 - La prueba busca español por letras (áéíóúñ¿¡) y palabras que no existen en inglés; el propio botón de idioma no debe
   decir «Español» con la interfaz en inglés (lo pillaba la prueba).
+
+## Inglés en el vídeo, el chat y la galería (encargo F, parte 2) — 2026-10-25
+
+- El idioma del vídeo es del proyecto (`opciones.idioma`), no de la interfaz: el overlay lo lee en `pintarOverlay` y
+  lo pasa a lo que escribe él mismo (fuente, unidades, años, fechas, créditos). Así un proyecto en inglés renderiza en
+  inglés aunque el servidor de render abra la página en español.
+- El contenido (escenarios) se traduce aparte, con una tabla español → inglés y patrones de fechas, al abrir o encargar
+  con «EN»; el diccionario de la interfaz no debe tocar el lienzo ni los datos.
+- Las pruebas con `vite preview` en un puerto fijo pueden hablar con el servidor de OTRA copia que ya lo ocupa
+  (`--strictPort` falla y el `fetch` responde igual): con varias copias trabajando, usar un puerto poco común y comprobar
+  que la página es la propia (en la prueba salía `lang="es"` con el inglés guardado).
+- Antes de añadir entradas al diccionario, buscar duplicados: una clave repetida en un objeto literal rompe `tsc`.
+

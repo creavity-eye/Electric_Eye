@@ -22,13 +22,26 @@ textos con cifras, aplicado sobre lo visible (texto, `title`, `placeholder`, `ar
 campos del inspector, galería, ciudades, renders, chat y avisos. El código interno no se renombra. Prueba:
 `scripts/prueba-idioma.mjs` (en la puerta).
 
-**Parte 2 (pendiente).**
-- Plantillas de pedido (`public/plantillas-chat.json`) y sugerencias del chat en inglés; respuestas del chat en el idioma elegido.
-- Textos de vídeo en inglés: títulos, rótulos, leyendas, fuentes y escenarios de la galería (títulos y resúmenes), con
-  nombres de países/ciudades del mapa en inglés (`name_en` de las teselas) cuando el proyecto sea en inglés.
-- Datos del catálogo en inglés: nombres de piezas 3D y arsenales, ciudades, estilos importados, épocas.
-- Inspector: opciones de algunos desplegables y avisos largos que aún salen en español (los que no están en el diccionario).
-- README en inglés (README.en.md) y capturas en inglés.
+**Parte 2 (hecha, 25-10-2026).**
+- Chat en el idioma de la interfaz: el editor manda `idioma` con cada mensaje y `servidor/chat.mjs` (`notaDeIdioma`)
+  pide respuestas en inglés y, en una pieza nueva, el vídeo en inglés (opción `idioma: 'en'`, textos de pantalla en
+  inglés, distancias con `texto_en` de `medir`). Plantillas de pedido con `titulo_en`, `ejemplo_en`,
+  `ejemplo_vertical_en` y variantes en inglés (`public/plantillas-chat.json`); sugerencias del chat con `data-texto-en`.
+- Textos de vídeo en inglés con `opciones.idioma 'en'`: nombres del mapa con `nombre_en`/`name_en` (ya existía), años
+  «BC/AD», fechas «JAN…DEC», créditos de épocas y frentes, «Source(s):», «Percentage of total», cifras con formato
+  inglés y leyendas automáticas («and N more», «and occupied territory») (`src/epocas.ts`, `src/overlay.ts`).
+- Galería: `titulo_en`, `subtitulo_en`, `tesis_en` en `public/escenarios/indice.json`; con «EN», el escenario se abre
+  y se renderiza en inglés (`src/textos-video.ts` con la tabla `public/escenarios/textos-en.json`, 361 textos).
+- Inspector: opciones de desplegables, avisos de lectura, ficha de pieza 3D y aviso de planos en `src/i18n.ts`.
+- `README.en.md` con las mismas imágenes y enlace desde `README.md`.
+- Pruebas: `scripts/prueba-idioma.mjs` (parte 2: chat, galería, escenario e inspector) y
+  `scripts/plantillas/prueba-ingles.mjs` (plantilla «Attack by X on Y» en inglés; hoja `docs/img/plantilla-en-ataque.jpg`).
+
+**Parte 3 (pendiente).**
+- Datos del catálogo en inglés: nombres y descripciones de las piezas 3D y arsenales (desplegable de modelos del
+  inspector), monumentos y ciudades, estilos importados, descripciones de capas temáticas.
+- Avisos y fuentes de los escenarios (`avisos`, `fuentes` del índice) y la narración en inglés; miniaturas en inglés.
+- Mensajes del servidor MCP (revisar_proyecto, avisos de herramientas) en inglés para el chat en inglés.
 
 
 **Fase 1 (hecha, 24-10-2026).** Estilo seleccionable «Videojuego (estrategia)» (`src/estilos.ts`, `src/proyecto.ts`,
