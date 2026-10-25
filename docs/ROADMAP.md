@@ -109,7 +109,8 @@ normal dura y la media, `bordesJuego`). Los materiales compartidos no se tocan (
 
 **Fase 2 (lo que queda).**
 - Texturas: mapas de normales procedurales (abolladuras, remaches) y suciedad por altura real de la pieza (ahora por
-  orientación de la cara); escala del triplanar por material (hoy la fija la primera malla que lo estrena).
+  orientación de la cara); en la hoja naval los buques, pequeños en pantalla, salen algo manchados: suavizar
+  suciedad/desgaste según el tamaño en pantalla; escala del triplanar por material (hoy la fija la primera malla que lo estrena).
 - Decorado: la rejilla de bosques es gruesa (0,1°) y las áreas urbanas de Natural Earth engloban aglomeraciones enteras
   (en la estepa de la hoja de blindados todo cae en mancha urbana: casas muy densas); falta graduar densidad por tamaño
   del núcleo o usar datos más finos (p. ej. ESA WorldCover) si se descargan.
