@@ -95,7 +95,13 @@ const lngLat = (x: number, y: number) => [x * 360 - 180, (Math.atan(Math.sinh(Ma
 type Anillos = number[][][];
 type PoliCobertura = {caja: [number, number, number, number]; anillos: Anillos; valor: number};
 export type IndiceCobertura = {urbano: Map<string, PoliCobertura[]>; bosque: Map<string, PoliCobertura[]>};
-export type Cobertura = {urbano: boolean; bosque: number};
+/** `densidad` (0-1): llenado de casas del núcleo urbano según su tamaño (km2); un pueblo pequeño sale ralo. */
+export type Cobertura = {urbano: boolean; bosque: number; densidad?: number};
+/** Densidad de casas de un núcleo urbano por su área (km2 de areas-urbanas.geojson): 10 km² → 0,25; 100 → 0,55; ≥ 450 → 0,9. */
+export const densidadUrbana = (km2: unknown) => {
+  const a = typeof km2 === 'number' && km2 > 0 ? km2 : 20;
+  return Math.max(0.2, Math.min(0.9, 0.25 + 0.3 * Math.log10(a / 10)));
+};
 type Geo = {features: Array<{geometry: {type: string; coordinates: unknown} | null; properties?: Record<string, unknown> | null}>};
 const indexar = (geo: Geo | null | undefined, valor: (p: Record<string, unknown>) => number) => {
   const idx = new Map<string, PoliCobertura[]>();
@@ -118,7 +124,7 @@ const indexar = (geo: Geo | null | undefined, valor: (p: Record<string, unknown>
   return idx;
 };
 export const indiceCobertura = (urbano: Geo | null | undefined, bosque: Geo | null | undefined): IndiceCobertura => ({
-  urbano: indexar(urbano, () => 1),
+  urbano: indexar(urbano, (p) => densidadUrbana(p.km2)),
   bosque: indexar(bosque, (p) => (typeof p.nivel === 'number' ? p.nivel : 0.4)),
 });
 const enAnillo = (r: number[][], x: number, y: number) => {
@@ -140,8 +146,10 @@ const maxEn = (idx: Map<string, PoliCobertura[]>, lng: number, lat: number) => {
   }
   return v;
 };
-export const coberturaEn = (idx: IndiceCobertura, lng: number, lat: number): Cobertura =>
-  ({urbano: maxEn(idx.urbano, lng, lat) > 0, bosque: maxEn(idx.bosque, lng, lat)});
+export const coberturaEn = (idx: IndiceCobertura, lng: number, lat: number): Cobertura => {
+  const u = maxEn(idx.urbano, lng, lat);
+  return {urbano: u > 0, bosque: maxEn(idx.bosque, lng, lat), densidad: u};
+};
 
 export const sembrarDecorado = (vista: {oeste: number; sur: number; este: number; norte: number; zoom: number},
   apartar: ReadonlyArray<readonly [number, number]> = [], cota?: (lng: number, lat: number) => number | null,
@@ -170,7 +178,10 @@ export const sembrarDecorado = (vista: {oeste: number; sur: number; este: number
         // Cobertura real: casas solo en núcleos urbanos; árboles donde hay bosque (más densos en bosque denso) y, en
         // campo abierto, solo algún soto disperso donde el ruido es alto (sin casas sueltas salpicando el campo).
         const [lng, lat] = lngLat(x, y), cb = cobertura(lng, lat);
-        if (cb.urbano) { tipo = 'casa'; dens = 0.9; }
+        if (cb.urbano) {
+          // Los polígonos de Natural Earth son gruesos (engloban campo entre barrios): el ruido de pueblos abre claros.
+          tipo = 'casa'; dens = (cb.densidad ?? 0.9) * Math.max(0.12, Math.min(1, (pueblo - 0.4) / 0.25));
+        }
         else if (cb.bosque > 0) { tipo = arbol; dens = 0.25 + cb.bosque * 0.85 + (bosque - 0.5) * 0.6; }
         else { tipo = bosque > 0.64 ? arbol : null; dens = 0.3; }
       } else {
