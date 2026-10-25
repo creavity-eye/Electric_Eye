@@ -129,6 +129,15 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
   fantasma de juego a pantalla completa (caza de cerca) se quemaba; los efectos de juego se calibran en el plano más
   cercano, no en el de la pieza entera.
 
+- **Pulidos del 25-10 (decorado, GIF, Gaugamela 9:16)**. (1) Un polígono urbano de Natural Earth no es «todo casas»: los
+  de una ciudad grande (Donetsk, ~380 km²) engloban campo entre barrios, y llenarlos al 90 % convertía la estepa del Donbás
+  en un pueblo. La densidad sale del tamaño del núcleo (`densidadUrbana(km2)`, de 0,25 a 0,9) y el ruido de pueblos abre
+  claros dentro del polígono. (2) Un GIF de README a 3 fps se lee como diapositivas: mejor un recorte de 7–12 s a 8–10 fps
+  (≤ 1,5 MB) con lo más vistoso que la pieza entera. (3) En 9:16 no caben a lo alto la tarjeta de la cifra, dos ejércitos y
+  una nota de bajas que, por ser el sujeto del plano, tiene que ir en y ≈ 760: abrir la formación solo empujaba las piezas
+  bajo la tarjeta. Se resolvió quitando un elemento (la nota pasa a la etiqueta de la cifra) en vez de seguir moviendo
+  cámara y piezas; si hay que mover tres cosas para que quepan, sobra una.
+
 - (H, quinta tanda) Un `filter` de canvas no hace mapas de color: para una paleta térmica (ironbow) hay que pasar el render
   en grises por una tabla con `getImageData`, en un lienzo aparte y solo en el estilo que la usa. Con curva 1,5 el suelo
   seguía naranja: hace falta ~2,2 para que lo templado caiga al violeta y lo caliente destaque. Para engrosar el filo de
