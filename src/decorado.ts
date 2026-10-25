@@ -17,7 +17,7 @@ const geometria = (tipo: PiezaDecorado['tipo']) => {
     const g = new THREE.BoxGeometry(1.3, 0.9, 0.62).translate(0, 0, 0.31);
     const tejado = new THREE.CylinderGeometry(0.01, 0.62, 0.38, 4, 1).rotateY(Math.PI / 4).rotateX(Math.PI / 2)
       .scale(1.5, 1.05, 1).translate(0, 0, 0.81);
-    return unir([g, tejado], [[1, 1, 1], [0.78, 0.36, 0.28]]);
+    return unir([g, tejado], [[1, 1, 1], [0.6, 0.43, 0.37]]);
   }
   const copa = tipo === 'pino'
     ? new THREE.ConeGeometry(0.3, 0.82, 6).rotateX(Math.PI / 2).translate(0, 0, 0.59)
@@ -44,11 +44,12 @@ const unir = (gs: THREE.BufferGeometry[], tonos: number[][]) => {
   return r;
 };
 
-/** Tonos de juego por tipo (instanceColor, con variación por pieza): verdes saturados, muros claros. */
+/** Tonos de juego por tipo (instanceColor, con variación por pieza): verdes saturados, muros claros y
+ * tejados sobrios (terracota apagada por vértice; el tono gris de la pieza los lleva a pizarra). */
 const TONOS: Record<PiezaDecorado['tipo'], string[]> = {
   pino: ['#2F6B3A', '#3A7A3F', '#285E35'],
   copa: ['#5C9A3C', '#6FA844', '#4E8A37'],
-  casa: ['#E8DCC4', '#D9C9A8', '#EFE6D2'],
+  casa: ['#E2D8C4', '#CFC6B4', '#D8CDB6', '#BDBAB2'],
 };
 
 class CapaDecorado implements CustomLayerInterface {

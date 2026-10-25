@@ -766,8 +766,15 @@ export const claseJuego = (modelo: string): ClaseJuego => {
   if (modelo === 'ficha' || modelo === 'peana') return null;
   if (esNaval(modelo)) return 'buque';
   const c = claseMovimiento(modelo);
+  const tipo = piezaPorClave(modelo)?.tipo;
+  // Mercantes del catálogo (petroleros, metaneros…) aunque no lleven la marca naval.
+  if (tipo === 'mercante') return 'buque';
   if (c?.tipo === 'aire') return 'avion';
-  if (c?.tipo === 'tierra' && (c.orugas || modelo === 'tanque' || piezaPorClave(modelo)?.tipo === 'blindado')) return 'carro';
+  // Drones (genéricos, de ala, Shahed, enjambre) y helicópteros: mismos clones cel y contorno (novena tanda).
+  if (/^(dron|dron-ala|shahed|enjambre)$/.test(modelo) || tipo === 'dron') return 'dron';
+  if (modelo === 'helicoptero' || tipo === 'helicoptero') return 'helicoptero';
+  // Sobre ruedas: lanzadores (camiones TEL) y blindados de ruedas (8×8); con orugas, carro.
+  if (c?.tipo === 'tierra') return c.orugas ? 'carro' : 'ruedas';
   return null;
 };
 

@@ -146,3 +146,6 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
   zoom entero) para que no «nade» al mover la cámara; acotar por número de instancias ensanchando la celda; resembrar cada
   30 fotogramas aunque la vista no cambie, porque `queryTerrainElevation` da null hasta que llegan las teselas. Para que no
   tape rótulos, la capa custom va antes del primer `symbol` del estilo (y así también bajo las piezas 3D).
+- (H, novena tanda) Al pasar de ruido de valor a fractal (media de octavas) baja la varianza: hay que bajar los umbrales
+  (pueblo 0,72→0,63, bosque 0,55→0,52) o el decorado se queda a la mitad. Medir piezas por tipo antes y después en la
+  misma vista. Desplazar el dominio con otro ruido grueso rompe la cadencia regular de las manchas.

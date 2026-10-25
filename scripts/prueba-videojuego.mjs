@@ -133,7 +133,8 @@ if (vjc.escalonCel) {
   ok(mon, 'escalonCel no es monótona (bandas que se invierten)');
   ok(vjc.CEL_BLANDO > 0 && vjc.CEL_BLANDO < 0.5, 'el cel debe ser suave, no una escalera dura');
   ok(vjc.CONTORNO_GROSOR > 0.005 && vjc.CONTORNO_GROSOR < 0.04, 'grosor de contorno fuera de rango');
-  ok(JSON.stringify(vjc.CLASES_JUEGO) === '["carro","avion","buque"]', 'clases de juego: carros, aviones y buques');
+  ok(JSON.stringify(vjc.CLASES_JUEGO) === '["carro","ruedas","avion","dron","helicoptero","buque"]',
+    'clases de juego: carros, ruedas, aviones, drones, helicópteros y buques');
 } else ok(false, 'src/videojuego.ts sin escalonCel');
 ok(/const materialCel = \(x: THREE\.Material\) => \{\n  const n = x\.clone\(\);/.test(m3d), 'el cel no parte de un clon del material');
 ok(/lights_fragment_end/.test(m3d) && /reflectedLight\.directDiffuse \*=/.test(m3d), 'el cel no escalona la luz directa');
@@ -170,6 +171,22 @@ ok(/m\.userData\.propio = true/.test(deco) && !/from '\.\/modelos3d'/.test(deco)
 ok(/queryTerrainElevation/.test(deco) && /getZoom\(\) < ZOOM_DECORADO/.test(deco), 'el decorado no se apoya en la cota o no depende del zoom');
 ok(/l\.type === 'symbol' \|\| l\.id === 'mm-3d'/.test(deco), 'el decorado no va bajo rótulos y piezas');
 ok(/fijarDecorado\(map, p\.estilo === 'videojuego', apartar\)/.test(leer('src/capas.ts')), 'el decorado no depende del estilo videojuego');
+
+// 15. Novena tanda: materiales de juego también en drones, helicópteros, lanzadores y blindados de ruedas y mercantes
+// (misma vía de clones: claseJuego decide); decorado con tejados sobrios y pueblos por ruido fractal con dominio
+// desplazado (no manchas redondas a intervalos regulares).
+const cj = (m3d.match(/export const claseJuego = [\s\S]*?\n\};/) ?? [''])[0];
+ok(/return 'dron'/.test(cj) && /return 'helicoptero'/.test(cj) && /c\.orugas \? 'carro' : 'ruedas'/.test(cj) &&
+  /tipo === 'mercante'\) return 'buque'/.test(cj), 'claseJuego sin drones, helicópteros, ruedas o mercantes');
+ok(/\[0\.6, 0\.43, 0\.37\]/.test(deco) && !/0\.78, 0\.36, 0\.28/.test(deco), 'tejados del decorado otra vez chillones');
+if (vjc.fractal) {
+  let mn = 1, mx = 0;
+  for (let k = 0; k < 4000; k++) { const v = vjc.fractal(k * 0.37, k * 0.21 + 3, 23); mn = Math.min(mn, v); mx = Math.max(mx, v); }
+  ok(mn >= 0 && mx <= 1 && mx - mn > 0.4, 'fractal fuera de 0..1 o sin contraste');
+  const casas = vjc.sembrarDecorado({oeste: 37.0, sur: 47.5, este: 38.0, norte: 48.0, zoom: 9.2}, [], () => 100).filter((x) => x.tipo === 'casa');
+  ok(casas.length > 40, `pocos pueblos con el ruido fractal (${casas.length})`);
+} else ok(false, 'src/videojuego.ts sin fractal');
+ok(/const wx = \(manchas\(/.test(leer('src/videojuego.ts')), 'los pueblos no desplazan el dominio del ruido');
 
 console.log(fallos ? `${fallos} fallo(s) en el estilo videojuego` : 'estilo videojuego: cámara, registro y acabado 3D correctos');
 process.exit(fallos ? 1 : 0);

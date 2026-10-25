@@ -50,8 +50,8 @@ export const escalonCel = (l: number, pasos = CEL_PASOS, blando = CEL_BLANDO) =>
   return (Math.floor(f) + suave(0.5 - blando, 0.5 + blando, f - Math.floor(f))) / pasos;
 };
 /** Qué piezas llevan materiales de juego: por ahora carros, aviones y buques (el resto, igual que en estudio). */
-export type ClaseJuego = 'carro' | 'avion' | 'buque' | null;
-export const CLASES_JUEGO: ReadonlyArray<Exclude<ClaseJuego, null>> = ['carro', 'avion', 'buque'];
+export type ClaseJuego = 'carro' | 'ruedas' | 'avion' | 'dron' | 'helicoptero' | 'buque' | null;
+export const CLASES_JUEGO: ReadonlyArray<Exclude<ClaseJuego, null>> = ['carro', 'ruedas', 'avion', 'dron', 'helicoptero', 'buque'];
 
 /**
  * Decorado de batalla (H fase 2, octava tanda): árboles y casas low-poly instanciados sobre el relieve, solo con el estilo
@@ -77,6 +77,9 @@ const manchas = (x: number, y: number, s: number) => {
   const a = hash(xi, yi, s), b = hash(xi + 1, yi, s), c = hash(xi, yi + 1, s), d = hash(xi + 1, yi + 1, s);
   return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy;
 };
+/** Ruido fractal (3 octavas de `manchas`, 0..1): bordes de mancha irregulares, no círculos repetidos. */
+export const fractal = (x: number, y: number, s: number) =>
+  (manchas(x, y, s) * 4 + manchas(x * 2.03 + 17.1, y * 2.03 - 5.3, s + 1) * 2 + manchas(x * 4.11 - 9.7, y * 4.11 + 3.1, s + 2)) / 7;
 /** Mercator normalizado (0..1) para medir en píxeles de mundo. */
 const merc = (lng: number, lat: number) => {
   const s = Math.sin((Math.max(-85, Math.min(85, lat)) * Math.PI) / 180);
@@ -98,11 +101,14 @@ export const sembrarDecorado = (vista: {oeste: number; sur: number; este: number
   const out: PiezaDecorado[] = [];
   for (let j = Math.floor(y0 / celda); j <= Math.ceil(y1 / celda) && out.length < MAX_DECORADO; j++) {
     for (let i = Math.floor(x0 / celda); i <= Math.ceil(x1 / celda) && out.length < MAX_DECORADO; i++) {
-      const bosque = manchas(i / 9, j / 9, 11), pueblo = manchas(i / 6, j / 6, 23);
-      const tipo = pueblo > 0.72 ? 'casa' : bosque > 0.55 ? (hash(i, j, 3) < 0.55 ? 'pino' : 'copa') : null;
+      // Pueblos: ruido fractal con el dominio desplazado (jitter de baja frecuencia) para que no salgan en manchas
+      // redondas a intervalos regulares; el umbral se ajusta a la menor varianza del fractal.
+      const wx = (manchas(i / 13, j / 13, 41) - 0.5) * 3.2, wy = (manchas(i / 13, j / 13, 43) - 0.5) * 3.2;
+      const bosque = fractal(i / 9, j / 9, 11), pueblo = fractal(i / 7 + wx, j / 5.5 + wy, 23);
+      const tipo = pueblo > 0.63 ? 'casa' : bosque > 0.52 ? (hash(i, j, 3) < 0.55 ? 'pino' : 'copa') : null;
       if (!tipo) continue;
       // Densidad: bosque espeso en el centro de la mancha; pueblo, casi lleno; algún árbol suelto se pierde.
-      if (hash(i, j, 5) > (tipo === 'casa' ? 0.85 : 0.35 + (bosque - 0.55) * 2.5)) continue;
+      if (hash(i, j, 5) > (tipo === 'casa' ? 0.85 : 0.35 + (bosque - 0.52) * 2.8)) continue;
       const x = (i + 0.15 + 0.7 * hash(i, j, 7)) * celda, y = (j + 0.15 + 0.7 * hash(i, j, 9)) * celda;
       if (x < x0 || x > x1 || y < y0 || y > y1) continue;
       if (ap.some(([ax, ay]) => Math.hypot(ax - x, ay - y) < hueco)) continue;

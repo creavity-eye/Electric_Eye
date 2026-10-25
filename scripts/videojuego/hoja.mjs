@@ -34,8 +34,10 @@ function blindados() {
   const carro = (i, bando, icono, color, en, rumbo, pais) => ({id: `bl${i}`, desde: 0.2 + i * 0.15, hasta: null, oculto: false, bando,
     tipo: 'pin', nombre: icono, en, texto: '', color, estilo: 'ficha', etiqueta: 'ninguna', icono, fondo: 'color', tamano: 1.3,
     fundido: 0.2, forma: 'unidad', rumbo, pais, vida: VIDAS[i]});
-  const azul = [[37.6, 47.9], [37.67, 47.85], [37.74, 47.92], [37.65, 47.98]].map((en, i) => carro(i, 'Ucrania', 'leopard-2a7', '#3E7BD6', en, 70, 'UKR'));
-  const rojo = [[37.92, 47.96], [37.98, 47.9], [38.0, 48.0]].map((en, i) => carro(i + 4, 'Rival', 't-90m', '#C74227', en, 250, 'RUS'));
+  // Novena tanda: además de carros, un blindado de ruedas, un lanzador, un helicóptero y un dron por bando.
+  const AZUL = ['leopard-2a7', 'stryker', 'himars', 'ah-64e'], ROJO = ['t-90m', 'btr-82a', 'orlan-10'];
+  const azul = [[37.6, 47.9], [37.67, 47.85], [37.74, 47.92], [37.65, 47.98]].map((en, i) => carro(i, 'Ucrania', AZUL[i], '#3E7BD6', en, 70, 'UKR'));
+  const rojo = [[37.92, 47.96], [37.98, 47.9], [38.0, 48.0]].map((en, i) => carro(i + 4, 'Rival', ROJO[i], '#C74227', en, 250, 'RUS'));
   return {...p, duracion: 6, elementos: [...azul, ...rojo], camara: [
     {id: 'b0', t: 0, centro: [37.8, 47.94], zoom: 10.2, rumbo: 0, inclinacion: 0, curva: 'suave', vuelo: false},
     {id: 'b1', t: 6, centro: [37.8, 47.94], zoom: 10.6, rumbo: 10, inclinacion: 0, curva: 'suave', vuelo: false}]};

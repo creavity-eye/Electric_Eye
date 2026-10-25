@@ -83,9 +83,15 @@ de una unidad o un rótulo; cada pieza apoyada en `queryTerrainElevation`. Capa 
 mapa y bajo las piezas, con materiales, luces y renderer propios (regla 22) (`sembrarDecorado` en `src/videojuego.ts`,
 `src/decorado.ts`, llamada en `src/capas.ts`). Prueba: bloque 14. Hoja: `docs/img/videojuego-blindados.jpg`.
 
+**Fase 2, novena tanda (hecha, 25-10-2026).** Materiales de juego (cel + contorno, sobre clones, regla 22) también en
+drones, helicópteros, lanzadores y blindados de ruedas y mercantes del catálogo: `claseJuego` (src/modelos3d.ts) suma las
+clases `ruedas`, `dron` y `helicoptero` y trata `tipo: 'mercante'` como buque. Decorado: tejados en terracota apagada
+(y pizarra en las casas de tono gris) y pueblos con ruido fractal de 3 octavas sobre un dominio desplazado (`fractal`
+en `src/videojuego.ts`), sin manchas redondas a intervalos regulares. Prueba: bloque 15. Hojas:
+`docs/img/videojuego-blindados.jpg` (ahora con Stryker, HIMARS, AH-64E, BTR-82A y Orlan-10), `docs/img/videojuego-naval.jpg`.
+
 **Fase 2 (lo que queda).**
-- Materiales de juego en el resto de piezas (drones, helicópteros, lanzadores sobre ruedas, mercantes con textura) y
-  texturas PBR; el contorno sobre normales duras se abre en las aristas vivas (un contorno por pase de bordes lo cerraría).
-- Decorado: tejados algo chillones a zoom 10 y pueblos en manchas regulares; falta usar la cobertura real del suelo
-  (bosques, núcleos urbanos) en vez de ruido.
+- Texturas PBR; el contorno sobre normales duras se abre en las aristas vivas (un contorno por pase de bordes lo cerraría).
+- Decorado: falta usar la cobertura real del suelo (bosques, núcleos urbanos) en vez de ruido; las casas sueltas
+  salpican algo el campo abierto a zoom 10.
 
