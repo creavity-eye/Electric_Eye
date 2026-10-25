@@ -30,9 +30,16 @@ halo de su color, materiales propios; no en buques, aviones, mercantes ni civile
 'videojuego' (`src/modelos3d.ts`, `crearAnilloJuego`). Prueba: `scripts/prueba-videojuego.mjs` (bloques 5 y 6). Hoja:
 `docs/img/videojuego-ataque-fase2.jpg` (antes: `docs/img/videojuego-ataque.jpg`).
 
+**Fase 2, segunda tanda (hecha, 24-10-2026).** Plano de héroe y holograma de juego: el plano de detalle (héroe con mar de
+nubes y sol, holograma con contorno y rótulo 3D, ya en `src/plano-detalle.ts`) lleva con el estilo videojuego un bloom 2D
+(`bloomJuego`: paso de brillos a ¼ y dos desenfoques sumados) y más halo de sol; sin tocar renderer ni materiales. Prueba:
+bloque 7. Hoja: `docs/img/videojuego-ficha-tecnica.jpg`. Hoja de blindados (`hoja.mjs blindados`, carros en la estepa):
+`docs/img/videojuego-blindados.jpg`. Arreglado: las piezas 3D iban a cota 0 y el relieve 3D (×2) las enterraba (anillo
+invisible, carro velado); ahora se apoyan en `queryTerrainElevation`. El acabado de juego bajó de exposición (1,18 → 0,95,
+sol 3,6 → 2,9): los carros salían lavados en blanco.
+
 **Fase 2 (lo que queda).**
-- Plano de héroe: cielo de nubes volumétricas y sol con halo (bloom) para primeros planos de una pieza.
-- Holograma de resalte con contorno y rótulo 3D anclado a una parte de la pieza («TWIN ENGINES»).
+- El arco trasero del anillo aún lo tapa a veces el relieve (anillo a ras de suelo): subirlo o pintarlo sin profundidad.
 - Rayos X: material fantasma (fresnel) + interior en 3–5 piezas estrella (F-15/F-16, tanque, misil, Starship).
 - HUD de puntería IR (filtro térmico + retícula 2D).
 - Materiales de juego por pieza (texturas PBR, contorno tipo cel en los cantos) sin tocar los materiales compartidos del

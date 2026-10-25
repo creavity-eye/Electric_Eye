@@ -2,7 +2,9 @@
 // abajo los mismos con el estilo videojuego (opciones del estilo + cámara de estrategia de src/videojuego.ts, como al
 // elegirlo en el editor). Salida: docs/img/videojuego-<plantilla>.jpg.
 // Uso: BASE=http://127.0.0.1:<puerto de un Vite de este repo> node --experimental-strip-types --no-warnings \
-//        scripts/videojuego/hoja.mjs [naval ataque]
+//        scripts/videojuego/hoja.mjs [naval ataque ficha-tecnica blindados]
+// TIEMPOS=6,10.5,11 fija los segundos de los fotogramas (por defecto el 30, 60 y 90 % de la duración). «blindados» no es
+// una plantilla: es la de ataque con dos agrupaciones de carros (H fase 2) para ver de cerca los anillos de selección.
 import {existsSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -24,11 +26,26 @@ pag.on('pageerror', (e) => console.log(`  [página] ${String(e).slice(0, 200)}`)
 await pag.goto(`${BASE}/render.html`, {waitUntil: 'load'});
 await pag.waitForFunction(() => typeof window.eeFoto === 'function', null, {timeout: 120000});
 
+// Dos agrupaciones de carros en la estepa del Donbás (llano: en las colinas de Judea el relieve ×2 tapaba los anillos) (fichas con forma de unidad) frente a frente, con la cámara cerca: los anillos se leen.
+function blindados() {
+  const p = JSON.parse(readFileSync(join(RAIZ, 'scripts', 'plantillas', 'proyectos', 'ataque.16x9.json'), 'utf8'));
+  const carro = (i, bando, icono, color, en, rumbo, pais) => ({id: `bl${i}`, desde: 0.2 + i * 0.15, hasta: null, oculto: false, bando,
+    tipo: 'pin', nombre: icono, en, texto: '', color, estilo: 'ficha', etiqueta: 'ninguna', icono, fondo: 'color', tamano: 1.3,
+    fundido: 0.2, forma: 'unidad', rumbo, pais});
+  const azul = [[37.6, 47.9], [37.67, 47.85], [37.74, 47.92], [37.65, 47.98]].map((en, i) => carro(i, 'Ucrania', 'leopard-2a7', '#3E7BD6', en, 70, 'UKR'));
+  const rojo = [[37.92, 47.96], [37.98, 47.9], [38.0, 48.0]].map((en, i) => carro(i + 4, 'Rival', 't-90m', '#C74227', en, 250, 'RUS'));
+  return {...p, duracion: 6, elementos: [...azul, ...rojo], camara: [
+    {id: 'b0', t: 0, centro: [37.8, 47.94], zoom: 10.2, rumbo: 0, inclinacion: 0, curva: 'suave', vuelo: false},
+    {id: 'b1', t: 6, centro: [37.8, 47.94], zoom: 10.6, rumbo: 10, inclinacion: 0, curva: 'suave', vuelo: false}]};
+}
+
 for (const id of PLANTILLAS) {
   const t0 = Date.now();
-  const antes = JSON.parse(readFileSync(join(RAIZ, 'scripts', 'plantillas', 'proyectos', `${id}.16x9.json`), 'utf8'));
+  const antes = id === 'blindados' ? blindados()
+    : JSON.parse(readFileSync(join(RAIZ, 'scripts', 'plantillas', 'proyectos', `${id}.16x9.json`), 'utf8'));
   const despues = {...antes, estilo: 'videojuego', preset: null, opciones: {...antes.opciones, ...OPC}, camara: camaraEstrategia(antes.camara)};
-  const tiempos = [0.3, 0.6, 0.9].map((f) => Math.round(antes.duracion * f * 10) / 10);
+  const tiempos = process.env.TIEMPOS ? process.env.TIEMPOS.split(',').map(Number)
+    : [0.3, 0.6, 0.9].map((f) => Math.round(antes.duracion * f * 10) / 10);
   const url = await pag.evaluate(async ([pares, tiempos, titulo]) => {
     const filas = [];
     for (const p of pares) {

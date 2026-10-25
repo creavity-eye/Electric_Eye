@@ -673,8 +673,9 @@ export const ACABADOS_3D: Record<Aspecto3d, {cielo: [string, string, number]; so
   contra: [string, number]; entorno: number; tonos: THREE.ToneMapping; exposicion: number}> = {
   estudio: {cielo: ['#E9F1FF', '#9A8F82', 0.85], sol: ['#FFF1DC', 2.6], relleno: ['#BFD4F2', 0.75], contra: ['#F4F8FF', 1.35],
     entorno: 0.45, tonos: THREE.NeutralToneMapping, exposicion: 0.92},
-  videojuego: {cielo: ['#CFE4FF', '#5E6B3A', 0.55], sol: ['#FFD9A0', 3.6], relleno: ['#7FA6E0', 0.55], contra: ['#E8F6FF', 2.4],
-    entorno: 0.8, tonos: THREE.ACESFilmicToneMapping, exposicion: 1.18},
+  videojuego: {cielo: ['#CFE4FF', '#5E6B3A', 0.55], sol: ['#FFD9A0', 2.9], relleno: ['#7FA6E0', 0.5], contra: ['#E8F6FF', 1.7],
+    // Exposición 1,18 → 0,95 y sol 3,6 → 2,9 (24-10): los carros salían lavados en blanco, sin su camuflaje.
+    entorno: 0.55, tonos: THREE.ACESFilmicToneMapping, exposicion: 0.95},
 };
 
 /** Pone en la escena el acabado pedido (las luces deben venir de iluminar). Devuelve true si cambió algo. */
@@ -955,7 +956,10 @@ class Capa3d implements CustomLayerInterface {
         : (70 * d.tam * tierra * tamanoDe(d.modelo) * reduccionGeneral) / mundo;
       const c = MercatorCoordinate.fromLngLat({lng: d.en[0], lat: d.en[1]}, 0);
       const altura = alturaDe(d.modelo);
-      i.raiz.position.set(c.x - o.x, -(c.y - o.y), 0);
+      // Con relieve 3D (estilo videojuego, ×2) la pieza se apoya en el suelo del relieve: a cota 0 quedaba enterrada, el
+      // anillo de selección no se veía y el carro salía lavado bajo la bruma del terreno (H fase 2, hoja de blindados).
+      const cota = this.map.getTerrain() ? this.map.queryTerrainElevation({lng: d.en[0], lat: d.en[1]}) ?? 0 : 0;
+      i.raiz.position.set(c.x - o.x, -(c.y - o.y), cota ? MercatorCoordinate.fromLngLat({lng: d.en[0], lat: d.en[1]}, cota).z : 0);
       i.raiz.scale.setScalar(largo);
       const giro = i.giro;
       giro.rotation.z = (-d.rumbo * Math.PI) / 180;
