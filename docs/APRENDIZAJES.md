@@ -128,3 +128,8 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
   ediciones: hay que reiniciarlo antes de cada hoja o la hoja sale igual que antes. Y la hoja de rayos X lo mostró: el
   fantasma de juego a pantalla completa (caza de cerca) se quemaba; los efectos de juego se calibran en el plano más
   cercano, no en el de la pieza entera.
+
+- (H, quinta tanda) Un `filter` de canvas no hace mapas de color: para una paleta térmica (ironbow) hay que pasar el render
+  en grises por una tabla con `getImageData`, en un lienzo aparte y solo en el estilo que la usa. Con curva 1,5 el suelo
+  seguía naranja: hace falta ~2,2 para que lo templado caiga al violeta y lo caliente destaque. Para engrosar el filo de
+  una pieza fina sin quemar las grandes, escalar el uniforme por pieza (misiles) en vez de subir el shader para todas.

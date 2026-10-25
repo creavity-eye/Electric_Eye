@@ -486,7 +486,9 @@ const holograma = (color: string, region: Region | null, intensidad: number, fan
       float fres = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), ${fantasma ? '2.2' : '1.6'});
       float barrido = 0.5 + 0.5 * sin(vUvw.x * 220.0 - uT * 6.0);
       // uJ: rayos X de juego (estilo videojuego, piezas estrella): filo de fresnel más vivo y barrido de escáner.
-      float a = ${fantasma ? '0.01 + fres * 0.3 + uJ * (fres * 0.22 + barrido * 0.025)' : '0.5 + fres * 1.25 + barrido * 0.16'};
+      // Filo grueso de juego: banda ancha del contorno (1 - |n·v| alto), que pesa en piezas finas (misiles: uJ > 1).
+      float filo = smoothstep(0.45, 0.85, 1.0 - abs(dot(normalize(vN), normalize(vV))));
+      float a = ${fantasma ? '0.01 + fres * 0.3 + uJ * (fres * 0.22 + barrido * 0.025) + max(uJ - 1.0, 0.0) * filo * 0.12' : '0.5 + fres * 1.25 + barrido * 0.16'};
       gl_FragColor = vec4(uColor * a * uI * k, 1.0);
     }`,
 });
@@ -836,6 +838,43 @@ type Escena = {
  */
 export const RAYOSX_JUEGO = /f-15|f-16|starship|^tanque$|abrams|leopard|t-90|tomahawk|kalibr|kinzhal|^misil/;
 const COLOR_RAYOSX_JUEGO = '#5FE3FF';
+/** Misiles con rayos X de juego: fuselaje fino, llevan filo grueso y halo propio (H fase 2, quinta tanda). */
+export const MISIL_JUEGO = /tomahawk|kalibr|kinzhal|^misil/;
+
+/** Paleta térmica «ironbow» (negro → violeta → rojo → naranja → amarillo → blanco), 256 entradas RGB. */
+const IRONBOW = (() => {
+  const pts: [number, number, number, number][] = [[0, 0, 0, 0], [0.18, 32, 0, 90], [0.4, 150, 0, 140],
+    [0.6, 230, 60, 20], [0.8, 255, 170, 0], [0.93, 255, 235, 80], [1, 255, 255, 230]];
+  const lut = new Uint8Array(256 * 3);
+  for (let i = 0; i < 256; i++) {
+    // Suelo más oscuro: curva de 2,2 antes de la paleta (el fondo templado se va al violeta, lo caliente resalta).
+    const x = Math.pow(i / 255, 2.2);
+    let k = 1;
+    while (k < pts.length - 1 && pts[k][0] < x) k++;
+    const [a, b] = [pts[k - 1], pts[k]], f = (x - a[0]) / (b[0] - a[0] || 1);
+    for (let c = 0; c < 3; c++) lut[i * 3 + c] = Math.round(a[c + 1] + (b[c + 1] - a[c + 1]) * f);
+  }
+  return lut;
+})();
+let lienzoIR: HTMLCanvasElement | null = null;
+/** Térmico de juego: el render en grises pasado por la paleta ironbow (solo 2D, ningún material: reglas 22 y 23). */
+const termicoIronbow = (fuente: HTMLCanvasElement, w: number, h: number) => {
+  const W = Math.max(2, Math.round(w)), H = Math.max(2, Math.round(h));
+  lienzoIR ??= document.createElement('canvas');
+  if (lienzoIR.width !== W || lienzoIR.height !== H) { lienzoIR.width = W; lienzoIR.height = H; }
+  const x = lienzoIR.getContext('2d', {willReadFrequently: true})!;
+  x.filter = 'grayscale(1) contrast(1.7)';
+  x.clearRect(0, 0, W, H);
+  x.drawImage(fuente, 0, 0, W, H);
+  x.filter = 'none';
+  const img = x.getImageData(0, 0, W, H), d = img.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const l = d[i] * 3;
+    d[i] = IRONBOW[l]; d[i + 1] = IRONBOW[l + 1]; d[i + 2] = IRONBOW[l + 2];
+  }
+  x.putImageData(img, 0, 0);
+  return lienzoIR;
+};
 
 let renderer: THREE.WebGLRenderer | null = null;
 let lienzo: HTMLCanvasElement | null = null;
@@ -1506,7 +1545,22 @@ const hudIR = (ctx: CanvasRenderingContext2D, w: number, h: number, e: ElemDetal
     ctx.textAlign = 'center';
     ctx.textBaseline = 'top';
     ctx.font = `700 ${Math.round(26 * u)}px "JetBrains Mono", "Consolas", monospace`;
-    if (fij >= 1 && Math.sin(t * 12) > -0.3) ctx.fillText('◆ LOCK ◆', cx, by + 24 * u);
+    if (fij >= 1 && Math.sin(t * 12) > -0.3) {
+      // «LOCK» grande y legible: el doble de cuerpo, con placa oscura detrás y contorno.
+      ctx.font = `800 ${Math.round(54 * u)}px "JetBrains Mono", "Consolas", monospace`;
+      const tw = ctx.measureText('◆ LOCK ◆').width, pad = 12 * u;
+      ctx.save();
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = 'rgba(0,0,0,0.6)';
+      ctx.fillRect(cx - tw / 2 - pad, by + 20 * u, tw + pad * 2, 66 * u);
+      ctx.restore();
+      ctx.save();
+      ctx.lineWidth = 3 * u;
+      ctx.strokeStyle = 'rgba(0,25,8,0.9)';
+      ctx.strokeText('◆ LOCK ◆', cx, by + 26 * u);
+      ctx.restore();
+      ctx.fillText('◆ LOCK ◆', cx, by + 26 * u);
+    }
     else if (fij < 1) ctx.fillText(`FIJANDO ${Math.round(fij * 100)} %`, cx, by + 24 * u);
     ctx.shadowBlur = 0;
   }
@@ -1576,7 +1630,8 @@ export const pintarDetalle = (ctx: CanvasRenderingContext2D, w: number, h: numbe
   const rayosJuego = p.estilo === 'videojuego' && e.modo === 'rayosx' && s.estrella;
   if (s.fantasma) {
     const u = (s.fantasma.material as THREE.ShaderMaterial).uniforms;
-    u.uJ.value = rayosJuego ? 1 : 0;
+    // Misiles (fuselaje fino, poco solape): filo de juego más grueso y vivo, sin subir el del F-15 (se quemaba).
+    u.uJ.value = rayosJuego ? (MISIL_JUEGO.test(e.pieza.toLowerCase()) ? 2.4 : 1) : 0;
     u.uColor.value.set(rayosJuego ? COLOR_RAYOSX_JUEGO : '#A9BECC');
   }
   // Holograma: se enciende tras la bajada, con un parpadeo de arranque.
@@ -1630,10 +1685,12 @@ export const pintarDetalle = (ctx: CanvasRenderingContext2D, w: number, h: numbe
   ctx.save();
   if (op > 0) {
     ctx.globalAlpha = op;
-    // HUD térmico de juego: blanco caliente virado a verde de visor (solo el filtro 2D, ningún material).
-    if (e.modo === 'ir') ctx.filter = irJuego ? 'grayscale(1) contrast(1.8) sepia(1) hue-rotate(70deg) saturate(2.2) brightness(0.95)'
-      : 'grayscale(1) contrast(1.6) brightness(0.95)';
-    ctx.drawImage(lienzo!, 0, 0, w, h);
+    // HUD térmico de juego: paleta ironbow con el suelo oscuro (solo 2D, ningún material); el HUD sigue en verde.
+    if (irJuego) ctx.drawImage(termicoIronbow(lienzo!, w, h), 0, 0, w, h);
+    else {
+      if (e.modo === 'ir') ctx.filter = 'grayscale(1) contrast(1.6) brightness(0.95)';
+      ctx.drawImage(lienzo!, 0, 0, w, h);
+    }
     ctx.filter = 'none';
     ctx.globalAlpha = 1;
   }
