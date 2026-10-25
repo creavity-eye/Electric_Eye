@@ -2,20 +2,17 @@
 // una con la pintura de su país del arsenal, en 3/4 con la luz del mapa. La fotografía scripts/modelos-aprox/capturar.mjs.
 import * as THREE from 'three';
 import {iluminar} from '../../src/modelos3d';
-import {ARMAS_BLINDADOS} from '../../src/armas-blindados';
 import {ARMAS_AVIONES_OCCIDENTE} from '../../src/armas-aviones-occidente';
 import {ARMAS_MISILES_PAISES} from '../../src/armas-misiles-paises';
 import {ARMAS_PAISES_HUECOS} from '../../src/armas-paises-huecos';
 
 const PIEZAS: [string, string, string, {crear: (p?: string) => THREE.Group}][] = [
-  ['leopard-2a6', 'ESP', 'Leopardo 2E / 2A6 · España', ARMAS_BLINDADOS['leopard-2a6']],
   ['f-16-block60', 'ARE', 'F-16F Block 60 · Emiratos', ARMAS_AVIONES_OCCIDENTE['f-16-block60']],
   ['cf-188', 'CAN', 'CF-188 Hornet · Canadá', ARMAS_AVIONES_OCCIDENTE['cf-188']],
   ['otomat', 'ITA', 'Otomat Mk2 / Teseo · Italia', ARMAS_MISILES_PAISES['otomat']],
   ['mansup', 'BRA', 'MANSUP · Brasil', ARMAS_MISILES_PAISES['mansup']],
   ['fdi', 'GRC', 'FDI HN Kimon · Grecia', ARMAS_PAISES_HUECOS['fdi']],
   ['miecznik', 'POL', 'Miecznik · Polonia', ARMAS_PAISES_HUECOS['miecznik']],
-  ['leopard-2a6', 'SWE', 'Strv 122 (2A6) · Suecia', ARMAS_BLINDADOS['leopard-2a6']],
 ];
 const q = new URLSearchParams(location.search);
 const az = Number(q.get('az') ?? 40) * Math.PI / 180, el = Number(q.get('el') ?? 26) * Math.PI / 180;
