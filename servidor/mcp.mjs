@@ -24,6 +24,7 @@ import {elementosPersistentes, normalizar as normalizarNombre, objetosDeTexto, r
 import {ajustarLectura, revisarLegibilidad, revisarSolapesPantalla, sinFallosNuevos} from './legibilidad.mjs';
 import {duracionPropuesta, LECTURA, lecturaDe, revisarLectura, revisarPlanosTexto, textoDeLectura, TIPOS_LECTURA, tramosDePlanos} from './lectura.mjs';
 import {cifrasSinFuente, datoConFuente, FUENTES_DATOS} from './datos/conectores.mjs';
+import {encolarLote, generarLote, leerLote, plantillasDisponibles} from './lotes.mjs';
 import {carpetaRevision, iniciarPuente, puenteActivo, PUERTO, PUERTO_WEB} from './puente.mjs';
 import {arsenalDePais, paisesConArsenal} from './arsenales.mjs';
 import {avisoPais, buscarModelos, exigirModelo, fichaCorta, parecidasA, PIEZAS, resolverModelo, resolverPaisCatalogo, resumenCatalogo} from './catalogo3d.mjs';
@@ -3459,6 +3460,26 @@ servidor.registerTool('cola_de_render', {
   const r = await fetch(`http://127.0.0.1:${PUERTO_WEB}/api/render/cola`, {signal: AbortSignal.timeout(10000)});
   const c = await r.json();
   return texto({enMarcha: c.enMarcha, cola: c.cola, terminados: c.terminados.slice(0, 10), restanteTotal: c.restanteTotal});
+});
+
+servidor.registerTool('generar_lote', {
+  title: 'Generar un lote de proyectos',
+  description: 'Producción por lotes: de un CSV/JSON (ruta) o de una lista de filas a N proyectos listos para render, uno por ' +
+    'fila, a partir de las plantillas probadas. Fila: tema, plantilla, formato (16:9|9:16), idioma, titulo?, datos? (JSON: ' +
+    '{fuente, parametros, aplicar_a} pide la cifra a dato_con_fuente; {aplicar_a, texto} cambia un texto). Cada proyecto pasa ' +
+    'revisar_proyecto; los que no pasan quedan marcados con sus avisos en el informe (informe.md/csv). Con encolar, los que ' +
+    'pasan van a la cola de render. Ejemplo: scripts/lotes/ejemplo.csv. Plantillas: ' + plantillasDisponibles().join(', ') + '.',
+  inputSchema: {ruta: z.string().optional().describe('CSV o JSON con las filas'), filas: z.array(z.record(z.any())).optional(),
+    salida: z.string().optional().describe('carpeta de salida (por defecto, Lotes/<fecha> en la carpeta de salidas)'),
+    encolar: z.boolean().default(false)},
+}, async ({ruta, filas, salida, encolar}) => {
+  const lista = filas ?? (ruta ? leerLote(resolve(ruta)) : null);
+  if (!lista?.length) throw new Error('Pasa "ruta" (CSV/JSON) o "filas".');
+  const dir = salida ? resolve(salida) : join(await salidasActuales(), 'Lotes', new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-'));
+  const lote = await generarLote(lista, {salida: dir, revisar: (p) => revisarProyecto(p), evaluar: evaluarDireccion});
+  const cola = encolar ? await encolarLote(lote, PUERTO_WEB) : null;
+  return texto({carpeta: dir, informe: join(dir, 'informe.md'), filas: lote.resultados.map((r) =>
+    ({n: r.n, tema: r.tema, estado: r.estado, nota: r.nota, archivo: r.archivo, avisos: r.avisos})), ...(cola ? {cola} : {})});
 });
 
 servidor.registerTool('carpeta_de_salida', {
