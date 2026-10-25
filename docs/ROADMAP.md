@@ -45,9 +45,16 @@ cian de juego con filo de fresnel y barrido de escáner, más bloom; solo unifor
 Prueba: bloques 7 y 8. Hojas naval y ataque regeneradas con la exposición nueva (`docs/img/videojuego-naval.jpg`,
 `docs/img/videojuego-ataque.jpg`).
 
+**Fase 2, cuarta tanda (hecha, 25-10-2026).** Hoja propia de los rayos X de juego (`hoja.mjs rayosx`: F-15, Leopard 2A7
+y Tomahawk): el fantasma del F-15 se quemaba en cian a pantalla llena; filo de fresnel de juego y bloom de rayos X
+rebajados. Rayos X de juego también en misiles (Tomahawk, Kalibr, Kinzhal). HUD térmico IR de juego: térmico virado a
+verde de visor, trazo con brillo y fijación de blanco (corchetes que se cierran y giran, barra «FIJANDO %» y «LOCK»),
+todo en 2D y por estilo (reglas 22 y 23). Prueba: bloques 9 y 10. Hojas: `docs/img/videojuego-rayosx.jpg` y
+`docs/img/videojuego-ir.jpg` (`hoja.mjs ir`).
+
 **Fase 2 (lo que queda).**
-- Rayos X de juego en más piezas (misil) y hoja propia del modo rayos X con el estilo videojuego.
-- HUD de puntería IR (filtro térmico + retícula 2D).
+- HUD IR de juego: el verde tiñe todo el cuadro (suelo claro); probar una paleta «ironbow» o bajar el suelo, y rótulo LOCK
+  más grande. El cian del misil en rayos X se lee poco (fuselaje fino).
 - Materiales de juego por pieza (texturas PBR, contorno tipo cel en los cantos) sin tocar los materiales compartidos del
   acabado de estudio: hoy el acabado solo cambia luces, entorno y tonos de la escena.
 - Vegetación y edificios instanciados en el relieve a escala de batalla.

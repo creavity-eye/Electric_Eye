@@ -39,9 +39,21 @@ function blindados() {
     {id: 'b1', t: 6, centro: [37.8, 47.94], zoom: 10.6, rumbo: 10, inclinacion: 0, curva: 'suave', vuelo: false}]};
 }
 
+// Hoja de un modo del plano de detalle (rayosx, ir): la ficha técnica con tres planos seguidos del modo, uno por pieza
+// (caza, carro y misil), para ver el modo de juego en cada familia. Fotogramas a mitad de cada plano.
+const PIEZAS_MODO = [['f-15', 'canon', 'M61A1 · 20 MM'], ['leopard-2a7', 'motores', 'MTU MB 873'], ['tomahawk', 'ojiva', 'WDU-36/B']];
+function modoDetalle(modo) {
+  const p = JSON.parse(readFileSync(join(RAIZ, 'scripts', 'plantillas', 'proyectos', 'ficha-tecnica.16x9.json'), 'utf8'));
+  const base = p.elementos.find((e) => e.tipo === 'detalle' && e.modo === modo);
+  const det = PIEZAS_MODO.map(([pieza, parte, rotulo], i) => ({...base, id: `md${i}`, pieza, nombre: `Detalle: ${pieza}`,
+    desde: i * 4, hasta: (i + 1) * 4, entrada: 0, salida: 0, ...(modo === 'rayosx' ? {parte, rotulo} : {})}));
+  return {...p, duracion: 12, elementos: [...p.elementos.filter((e) => e.tipo !== 'detalle'), ...det]};
+}
+
 for (const id of PLANTILLAS) {
   const t0 = Date.now();
-  const antes = id === 'blindados' ? blindados()
+  if ((id === 'rayosx' || id === 'ir') && !process.env.TIEMPOS) process.env.TIEMPOS = '2.6,6.6,10.6';
+  const antes = id === 'blindados' ? blindados() : id === 'rayosx' || id === 'ir' ? modoDetalle(id)
     : JSON.parse(readFileSync(join(RAIZ, 'scripts', 'plantillas', 'proyectos', `${id}.16x9.json`), 'utf8'));
   const despues = {...antes, estilo: 'videojuego', preset: null, opciones: {...antes.opciones, ...OPC}, camara: camaraEstrategia(antes.camara)};
   const tiempos = process.env.TIEMPOS ? process.env.TIEMPOS.split(',').map(Number)
