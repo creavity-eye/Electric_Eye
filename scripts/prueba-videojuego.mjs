@@ -138,7 +138,7 @@ if (vjc.escalonCel) {
 } else ok(false, 'src/videojuego.ts sin escalonCel');
 ok(/const materialCel = \(x: THREE\.Material\) => \{\n  const n = x\.clone\(\);/.test(m3d), 'el cel no parte de un clon del material');
 ok(/lights_fragment_end/.test(m3d) && /reflectedLight\.directDiffuse \*=/.test(m3d), 'el cel no escalona la luz directa');
-ok(/side: THREE\.BackSide/.test(m3d) && /transformed \+= normalize\(objectNormal\)/.test(m3d), 'sin contorno de silueta invertida');
+ok(/side: THREE\.BackSide/.test(m3d) && /transformed \+= normalize\((objectNormal|normalContorno)\)/.test(m3d), 'sin contorno de silueta invertida');
 ok(/this\.ponerJuego\(i, this\.aspecto === 'videojuego' && claseJuego\(d\.modelo\) !== null\)/.test(m3d), 'los materiales de juego no dependen del estilo');
 ok(/if \(i\.compartidos\) this\.privatizar\(i\);\n      i\.juego = prepararJuego/.test(m3d), 'el juego no privatiza antes de clonar (regla 22)');
 ok(/sinSombra: true, propio: true, contornoJuego: true/.test(m3d), 'el contorno entra en la sombra o en las opacidades');
@@ -187,6 +187,59 @@ if (vjc.fractal) {
   ok(casas.length > 40, `pocos pueblos con el ruido fractal (${casas.length})`);
 } else ok(false, 'src/videojuego.ts sin fractal');
 ok(/const wx = \(manchas\(/.test(leer('src/videojuego.ts')), 'los pueblos no desplazan el dominio del ruido');
+
+// 16. Décima tanda: contorno cerrado en aristas vivas (normales suavizadas solo en la copia de contorno, geometría
+// propia que comparte posiciones; regla 22) y decorado según la cobertura real del suelo (Natural Earth urban areas y
+// rejilla de bosques, datos locales) en vez de solo ruido.
+if (vjc.normalesSuavizadas) {
+  // Cubo de 24 vértices (4 por cara, normales duras): en cada esquina, las 3 copias deben salir con la misma normal.
+  const pos = [], nor = [];
+  for (const [ax, sg] of [[0, 1], [0, -1], [1, 1], [1, -1], [2, 1], [2, -1]]) {
+    const u = (ax + 1) % 3, w = (ax + 2) % 3;
+    for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+      const p = [0, 0, 0], n = [0, 0, 0];
+      p[ax] = sg; p[u] = a; p[w] = b; n[ax] = sg;
+      pos.push(...p); nor.push(...n);
+    }
+  }
+  const sv = vjc.normalesSuavizadas(pos, nor, 24), por = new Map();
+  let ok1 = true;
+  for (let v = 0; v < 24; v++) {
+    const k = pos.slice(v * 3, v * 3 + 3).join(), n = [sv[v * 3], sv[v * 3 + 1], sv[v * 3 + 2]];
+    if (Math.abs(Math.hypot(...n) - 1) > 1e-4) ok1 = false;
+    const prev = por.get(k);
+    if (prev && prev.some((x, c) => Math.abs(x - n[c]) > 1e-5)) ok1 = false;
+    por.set(k, n);
+    // Normal media de la esquina: diagonal (±1/√3 en cada eje, con el signo de la posición).
+    if (n.some((x, c) => Math.abs(x - Math.sign(pos[v * 3 + c]) / Math.sqrt(3)) > 1e-4)) ok1 = false;
+  }
+  ok(ok1 && por.size === 8, 'normales del contorno sin suavizar: la silueta se abre en las aristas');
+} else ok(false, 'src/videojuego.ts sin normalesSuavizadas');
+ok(/new THREE\.Mesh\(geometriaContorno\(m\.geometry\), t\)/.test(m3d) && /normalize\(normalContorno\)/.test(m3d) &&
+  /attribute vec3 normalContorno/.test(m3d) && !/geometry\.setAttribute\('normal'|computeVertexNormals\(\)/.test(
+    (m3d.match(/const geometriaContorno = [\s\S]*?\n\};/) ?? [''])[0]), 'el contorno no usa su geometría con normales suavizadas propias');
+if (vjc.indiceCobertura && vjc.coberturaEn) {
+  const urb = JSON.parse(leer('public/data/tematicas/areas-urbanas.geojson'));
+  const bos = JSON.parse(leer('public/data/tematicas/bosques.geojson'));
+  const idx = vjc.indiceCobertura(urb, bos);
+  ok(vjc.coberturaEn(idx, -3.70, 40.42).urbano, 'Madrid no sale como núcleo urbano');
+  ok(!vjc.coberturaEn(idx, -20, 40).urbano && vjc.coberturaEn(idx, -20, 40).bosque === 0, 'el Atlántico sale con cobertura');
+  // Con cobertura: casas solo en lo urbano, árboles solo en el bosque o algún soto; sin datos, el ruido de siempre.
+  const vista = {oeste: 37.0, sur: 47.5, este: 38.0, norte: 48.0, zoom: 9.2};
+  const ciudad = vjc.sembrarDecorado(vista, [], () => 100, () => ({urbano: true, bosque: 0}));
+  ok(ciudad.length > 200 && ciudad.every((x) => x.tipo === 'casa'), 'núcleo urbano sin casas o con árboles');
+  const selva = vjc.sembrarDecorado(vista, [], () => 100, () => ({urbano: false, bosque: 0.7}));
+  ok(selva.length > 200 && selva.every((x) => x.tipo !== 'casa'), 'bosque denso sin árboles o con casas');
+  const campo = vjc.sembrarDecorado(vista, [], () => 100, () => ({urbano: false, bosque: 0}));
+  ok(campo.every((x) => x.tipo !== 'casa') && campo.length < selva.length * 0.35, 'campo abierto con casas sueltas o demasiados árboles');
+  // Real: alrededor de Madrid, más casas dentro de la mancha urbana que fuera.
+  const mad = vjc.sembrarDecorado({oeste: -3.9, sur: 40.3, este: -3.5, norte: 40.55, zoom: 10}, [], () => 600,
+    (lng, lat) => vjc.coberturaEn(idx, lng, lat));
+  const casasMad = mad.filter((x) => x.tipo === 'casa');
+  ok(casasMad.length > 50 && casasMad.every((x) => vjc.coberturaEn(idx, x.lng, x.lat).urbano), `decorado de Madrid sin casas urbanas (${casasMad.length})`);
+} else ok(false, 'src/videojuego.ts sin índice de cobertura');
+ok(/coberturaEn\(idx, lng, lat\)/.test(deco) && /areas-urbanas\.geojson/.test(deco) && /bosques\.geojson/.test(deco),
+  'el decorado no usa la cobertura real del suelo');
 
 console.log(fallos ? `${fallos} fallo(s) en el estilo videojuego` : 'estilo videojuego: cámara, registro y acabado 3D correctos');
 process.exit(fallos ? 1 : 0);

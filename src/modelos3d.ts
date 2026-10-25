@@ -5,7 +5,7 @@
 import type {CustomLayerInterface, Map as MapLibre} from 'maplibre-gl';
 import {MercatorCoordinate} from 'maplibre-gl';
 import * as THREE from 'three';
-import {CEL_BLANDO, CEL_PASOS, colorVida, CONTORNO_COLOR, CONTORNO_GROSOR, segmentosVida, type ClaseJuego} from './videojuego';
+import {CEL_BLANDO, CEL_PASOS, colorVida, CONTORNO_COLOR, CONTORNO_GROSOR, normalesSuavizadas, segmentosVida, type ClaseJuego} from './videojuego';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {desfaseZoom} from './camara';
@@ -805,10 +805,39 @@ const materialContorno = (grosor: number) => {
   m.userData = {propio: true, contornoJuego: true};
   m.onBeforeCompile = (sh) => {
     sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>',
-      `#include <begin_vertex>\n  transformed += normalize(objectNormal) * ${grosor.toFixed(5)};`);
+      `#include <begin_vertex>\n  transformed += normalize(normalContorno) * ${grosor.toFixed(5)};`);
+    sh.vertexShader = 'attribute vec3 normalContorno;\n' + sh.vertexShader;
   };
   m.customProgramCacheKey = () => `contorno-juego-${grosor}`;
   return m;
+};
+
+/**
+ * Geometría de la copia de contorno (décima tanda): comparte posiciones e índices con la malla, pero suma un atributo
+ * propio `normalContorno` con las normales suavizadas (media de las normales de todos los vértices que caen en el mismo
+ * punto). Empujar por la normal dura abre grietas en las aristas vivas (cada cara se separa por su lado); con la normal
+ * media, las caras que comparten arista se desplazan juntas y la silueta queda cerrada. La geometría original no se toca.
+ */
+const geomContorno = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>();
+const geometriaContorno = (g: THREE.BufferGeometry) => {
+  let c = geomContorno.get(g);
+  if (c) return c;
+  const pos = g.attributes.position, nor = g.attributes.normal;
+  c = new THREE.BufferGeometry();
+  c.setAttribute('position', pos);
+  if (g.index) c.setIndex(g.index);
+  c.setAttribute('normal', nor);
+  const p = new Float32Array(pos.count * 3), n = new Float32Array(pos.count * 3);
+  for (let v = 0; v < pos.count; v++) {
+    p[v * 3] = pos.getX(v); p[v * 3 + 1] = pos.getY(v); p[v * 3 + 2] = pos.getZ(v);
+    n[v * 3] = nor.getX(v); n[v * 3 + 1] = nor.getY(v); n[v * 3 + 2] = nor.getZ(v);
+  }
+  c.setAttribute('normalContorno', new THREE.BufferAttribute(normalesSuavizadas(p, n, pos.count), 3));
+  c.boundingSphere = g.boundingSphere;
+  c.boundingBox = g.boundingBox;
+  c.userData = {propio: true, contornoJuego: true};
+  geomContorno.set(g, c);
+  return c;
 };
 
 /** Materiales de juego de una instancia: originales, clones cel y contornos (se crean la primera vez que se piden). */
@@ -817,7 +846,8 @@ type Juego = {orig: Map<THREE.Mesh, THREE.Material | THREE.Material[]>; cel: Map
 
 /**
  * Prepara los materiales de juego de una pieza: clona cada material opaco y no propio (los compartidos no se tocan) y
- * añade bajo cada malla una copia con el material de contorno (comparte la geometría; sin sombra propia). El grosor va
+ * añade bajo cada malla una copia con el material de contorno (comparte posiciones, con normales suavizadas propias;
+ * sin sombra propia). El grosor va
  * en unidades de la malla: las piezas están normalizadas a largo 1 (la capa escala la raíz), así que es una fracción del
  * largo (CONTORNO_GROSOR) salvo en mallas con escala propia, donde se compensa con su escala media.
  */
@@ -855,7 +885,7 @@ const prepararJuego = (modelo: THREE.Object3D): Juego => {
     let t = tintas.get(g);
     if (!t) tintas.set(g, (t = materialContorno(g)));
     tinta ??= t;
-    const c = new THREE.Mesh(m.geometry, t);
+    const c = new THREE.Mesh(geometriaContorno(m.geometry), t);
     c.userData = {sinSombra: true, propio: true, contornoJuego: true};
     c.visible = false;
     c.renderOrder = m.renderOrder - 1;

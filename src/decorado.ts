@@ -6,7 +6,20 @@
 import type {CustomLayerInterface, Map as MapLibre} from 'maplibre-gl';
 import {MercatorCoordinate} from 'maplibre-gl';
 import * as THREE from 'three';
-import {MAX_DECORADO, sembrarDecorado, ZOOM_DECORADO, type PiezaDecorado} from './videojuego';
+import {coberturaEn, indiceCobertura, MAX_DECORADO, sembrarDecorado, ZOOM_DECORADO, type IndiceCobertura,
+  type PiezaDecorado} from './videojuego';
+
+/** Cobertura real del suelo (núcleos urbanos y bosque, datos libres locales): se carga una vez, al primer decorado. */
+let cobertura: IndiceCobertura | null = null;
+let cargaCobertura: Promise<void> | null = null;
+const cargarCobertura = (alListo: () => void) => {
+  const url = (f: string) => new URL(`data/tematicas/${f}`, document.baseURI).href;
+  const leer = (f: string) => fetch(url(f)).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  cargaCobertura ??= Promise.all([leer('areas-urbanas.geojson'), leer('bosques.geojson')]).then(([u, b]) => {
+    if (u || b) cobertura = indiceCobertura(u, b);
+  });
+  void cargaCobertura.then(alListo);
+};
 
 /** Alto en píxeles de pantalla de cada tipo a escala 1 (un carro mide ~70 px de largo: el decorado queda por debajo). */
 const ALTO_PX = {pino: 15, copa: 12, casa: 9} as const;
@@ -106,12 +119,14 @@ class CapaDecorado implements CustomLayerInterface {
   /** Vuelve a sembrar si la vista cambió (o cada 30 fotogramas, mientras llegan las teselas de relieve). */
   private sembrar() {
     const z = this.map.getZoom(), b = this.map.getBounds();
-    const clave = [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()].map((v) => v.toFixed(3)).join() + `|${z.toFixed(2)}|${this.apartar.length}`;
+    const clave = [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()].map((v) => v.toFixed(3)).join() + `|${z.toFixed(2)}|${this.apartar.length}|${cobertura ? 1 : 0}`;
     if (clave === this.clave && ++this.cuenta % 30) return;
     this.clave = clave;
     const cota = (lng: number, lat: number) => this.map.queryTerrainElevation({lng, lat});
+    if (!cobertura) cargarCobertura(() => { this.clave = ''; this.map.triggerRepaint(); });
+    const idx = cobertura;
     const piezas = sembrarDecorado({oeste: b.getWest(), sur: b.getSouth(), este: b.getEast(), norte: b.getNorth(), zoom: z},
-      this.apartar, cota);
+      this.apartar, cota, idx ? (lng, lat) => coberturaEn(idx, lng, lat) : undefined);
     this.sembradas = piezas.length;
     const c = this.map.getCenter();
     this.origen = MercatorCoordinate.fromLngLat(c, 0);

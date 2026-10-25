@@ -149,3 +149,8 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
 - (H, novena tanda) Al pasar de ruido de valor a fractal (media de octavas) baja la varianza: hay que bajar los umbrales
   (pueblo 0,72→0,63, bosque 0,55→0,52) o el decorado se queda a la mitad. Medir piezas por tipo antes y después en la
   misma vista. Desplazar el dominio con otro ruido grueso rompe la cadencia regular de las manchas.
+- (H, décima tanda) El contorno por silueta invertida se abre en las aristas vivas porque cada cara se empuja por su
+  normal dura. Arreglo barato: geometría propia de la copia de contorno (comparte posición e índice) con un atributo
+  `normalContorno` = media de normales por posición cuantizada; la malla original no se toca (regla 22). Para cobertura
+  del suelo bastan los GeoJSON locales (areas-urbanas, bosques) con índice de cajas por celda de 1°: casas solo en lo
+  urbano elimina las casas sueltas del campo.

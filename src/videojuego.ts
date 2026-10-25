@@ -87,8 +87,65 @@ const merc = (lng: number, lat: number) => {
 };
 const lngLat = (x: number, y: number) => [x * 360 - 180, (Math.atan(Math.sinh(Math.PI * (1 - 2 * y))) * 180) / Math.PI];
 
+/**
+ * Cobertura real del suelo (décima tanda): núcleos urbanos (Natural Earth urban areas, `areas-urbanas.geojson`) y bosque
+ * (rejilla de cobertura, `bosques.geojson`, nivel 0,4 o 0,7), los dos ya en public/data/tematicas. Índice de cajas en
+ * celdas de 1° para consultar un punto rápido; `coberturaEn` devuelve si es urbano y el nivel de bosque (0 si no hay).
+ */
+type Anillos = number[][][];
+type PoliCobertura = {caja: [number, number, number, number]; anillos: Anillos; valor: number};
+export type IndiceCobertura = {urbano: Map<string, PoliCobertura[]>; bosque: Map<string, PoliCobertura[]>};
+export type Cobertura = {urbano: boolean; bosque: number};
+type Geo = {features: Array<{geometry: {type: string; coordinates: unknown} | null; properties?: Record<string, unknown> | null}>};
+const indexar = (geo: Geo | null | undefined, valor: (p: Record<string, unknown>) => number) => {
+  const idx = new Map<string, PoliCobertura[]>();
+  for (const f of geo?.features ?? []) {
+    const g = f.geometry;
+    if (!g) continue;
+    const polis = (g.type === 'Polygon' ? [g.coordinates] : g.type === 'MultiPolygon' ? g.coordinates : []) as Anillos[];
+    const v = valor(f.properties ?? {});
+    for (const anillos of polis) {
+      if (!anillos?.[0]?.length) continue;
+      let o = 180, s = 90, e = -180, n = -90;
+      for (const [x, y] of anillos[0]) { o = Math.min(o, x); e = Math.max(e, x); s = Math.min(s, y); n = Math.max(n, y); }
+      const p: PoliCobertura = {caja: [o, s, e, n], anillos, valor: v};
+      for (let i = Math.floor(o); i <= Math.floor(e); i++) for (let j = Math.floor(s); j <= Math.floor(n); j++) {
+        const k = `${i},${j}`;
+        (idx.get(k) ?? idx.set(k, []).get(k)!).push(p);
+      }
+    }
+  }
+  return idx;
+};
+export const indiceCobertura = (urbano: Geo | null | undefined, bosque: Geo | null | undefined): IndiceCobertura => ({
+  urbano: indexar(urbano, () => 1),
+  bosque: indexar(bosque, (p) => (typeof p.nivel === 'number' ? p.nivel : 0.4)),
+});
+const enAnillo = (r: number[][], x: number, y: number) => {
+  let c = false;
+  for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
+    const [xi, yi] = r[i], [xj, yj] = r[j];
+    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c;
+  }
+  return c;
+};
+/** Dentro del anillo exterior y fuera de los huecos. */
+const dentro = (anillos: Anillos, x: number, y: number) =>
+  enAnillo(anillos[0], x, y) && !anillos.slice(1).some((r) => enAnillo(r, x, y));
+const maxEn = (idx: Map<string, PoliCobertura[]>, lng: number, lat: number) => {
+  let v = 0;
+  for (const p of idx.get(`${Math.floor(lng)},${Math.floor(lat)}`) ?? []) {
+    const [o, s, e, n] = p.caja;
+    if (p.valor > v && lng >= o && lng <= e && lat >= s && lat <= n && dentro(p.anillos, lng, lat)) v = p.valor;
+  }
+  return v;
+};
+export const coberturaEn = (idx: IndiceCobertura, lng: number, lat: number): Cobertura =>
+  ({urbano: maxEn(idx.urbano, lng, lat) > 0, bosque: maxEn(idx.bosque, lng, lat)});
+
 export const sembrarDecorado = (vista: {oeste: number; sur: number; este: number; norte: number; zoom: number},
-  apartar: ReadonlyArray<readonly [number, number]> = [], cota?: (lng: number, lat: number) => number | null): PiezaDecorado[] => {
+  apartar: ReadonlyArray<readonly [number, number]> = [], cota?: (lng: number, lat: number) => number | null,
+  cobertura?: (lng: number, lat: number) => Cobertura): PiezaDecorado[] => {
   if (!(vista.zoom >= ZOOM_DECORADO)) return [];
   const mundo = 512 * Math.pow(2, vista.zoom);
   const [x0, y0] = merc(vista.oeste, vista.norte), [x1, y1] = merc(vista.este, vista.sur);
@@ -105,17 +162,48 @@ export const sembrarDecorado = (vista: {oeste: number; sur: number; este: number
       // redondas a intervalos regulares; el umbral se ajusta a la menor varianza del fractal.
       const wx = (manchas(i / 13, j / 13, 41) - 0.5) * 3.2, wy = (manchas(i / 13, j / 13, 43) - 0.5) * 3.2;
       const bosque = fractal(i / 9, j / 9, 11), pueblo = fractal(i / 7 + wx, j / 5.5 + wy, 23);
-      const tipo = pueblo > 0.63 ? 'casa' : bosque > 0.52 ? (hash(i, j, 3) < 0.55 ? 'pino' : 'copa') : null;
-      if (!tipo) continue;
-      // Densidad: bosque espeso en el centro de la mancha; pueblo, casi lleno; algún árbol suelto se pierde.
-      if (hash(i, j, 5) > (tipo === 'casa' ? 0.85 : 0.35 + (bosque - 0.52) * 2.8)) continue;
+      const arbol = hash(i, j, 3) < 0.55 ? 'pino' : 'copa';
+      let tipo: PiezaDecorado['tipo'] | null, dens: number;
       const x = (i + 0.15 + 0.7 * hash(i, j, 7)) * celda, y = (j + 0.15 + 0.7 * hash(i, j, 9)) * celda;
       if (x < x0 || x > x1 || y < y0 || y > y1) continue;
+      if (cobertura) {
+        // Cobertura real: casas solo en núcleos urbanos; árboles donde hay bosque (más densos en bosque denso) y, en
+        // campo abierto, solo algún soto disperso donde el ruido es alto (sin casas sueltas salpicando el campo).
+        const [lng, lat] = lngLat(x, y), cb = cobertura(lng, lat);
+        if (cb.urbano) { tipo = 'casa'; dens = 0.9; }
+        else if (cb.bosque > 0) { tipo = arbol; dens = 0.25 + cb.bosque * 0.85 + (bosque - 0.5) * 0.6; }
+        else { tipo = bosque > 0.64 ? arbol : null; dens = 0.3; }
+      } else {
+        tipo = pueblo > 0.63 ? 'casa' : bosque > 0.52 ? arbol : null;
+        // Densidad: bosque espeso en el centro de la mancha; pueblo, casi lleno; algún árbol suelto se pierde.
+        dens = tipo === 'casa' ? 0.85 : 0.35 + (bosque - 0.52) * 2.8;
+      }
+      if (!tipo || hash(i, j, 5) > dens) continue;
       if (ap.some(([ax, ay]) => Math.hypot(ax - x, ay - y) < hueco)) continue;
       const [lng, lat] = lngLat(x, y);
       if (cota && !((cota(lng, lat) ?? 0) > 1)) continue;
       out.push({lng, lat, tipo, escala: 0.8 + 0.45 * hash(i, j, 13), giro: hash(i, j, 17) * Math.PI * 2});
     }
+  }
+  return out;
+};
+
+/** Normales suavizadas por posición para la copia de contorno (décima tanda; las usa src/modelos3d.ts). */
+export const normalesSuavizadas = (pos: ArrayLike<number>, nor: ArrayLike<number>, n: number) => {
+  const suma = new Map<string, [number, number, number]>(), claves: string[] = [];
+  const q = (v: number) => Math.round(v * 1e4);
+  for (let v = 0; v < n; v++) {
+    const k = `${q(pos[v * 3])},${q(pos[v * 3 + 1])},${q(pos[v * 3 + 2])}`;
+    claves.push(k);
+    const a = suma.get(k) ?? suma.set(k, [0, 0, 0]).get(k)!;
+    a[0] += nor[v * 3]; a[1] += nor[v * 3 + 1]; a[2] += nor[v * 3 + 2];
+  }
+  const out = new Float32Array(n * 3);
+  for (let v = 0; v < n; v++) {
+    const [x, y, z] = suma.get(claves[v])!, l = Math.hypot(x, y, z);
+    // Vértices cuyas normales se anulan (láminas de doble cara): se queda la normal dura.
+    if (l < 1e-4) { out[v * 3] = nor[v * 3]; out[v * 3 + 1] = nor[v * 3 + 1]; out[v * 3 + 2] = nor[v * 3 + 2]; }
+    else { out[v * 3] = x / l; out[v * 3 + 1] = y / l; out[v * 3 + 2] = z / l; }
   }
   return out;
 };

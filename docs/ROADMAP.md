@@ -90,8 +90,17 @@ clases `ruedas`, `dron` y `helicoptero` y trata `tipo: 'mercante'` como buque. D
 en `src/videojuego.ts`), sin manchas redondas a intervalos regulares. Prueba: bloque 15. Hojas:
 `docs/img/videojuego-blindados.jpg` (ahora con Stryker, HIMARS, AH-64E, BTR-82A y Orlan-10), `docs/img/videojuego-naval.jpg`.
 
+**Fase 2, décima tanda (hecha, 25-10-2026).** Contorno cerrado en aristas vivas: la copia de contorno usa una geometría
+propia (comparte posiciones e índices) con normales suavizadas por posición (`normalContorno`, `normalesSuavizadas` en
+`src/videojuego.ts`, `geometriaContorno` en `src/modelos3d.ts`); la malla y los materiales compartidos no se tocan
+(regla 22). Decorado según la cobertura real del suelo con datos locales (`areas-urbanas.geojson` de Natural Earth y la
+rejilla `bosques.geojson`, en public/data/tematicas; `indiceCobertura`, `coberturaEn`): casas solo en núcleos urbanos,
+árboles en el bosque (más densos en bosque denso) y solo sotos dispersos en campo abierto; sin datos, el ruido de antes.
+Prueba: bloque 16. Hoja: `docs/img/videojuego-blindados.jpg`.
+
 **Fase 2 (lo que queda).**
-- Texturas PBR; el contorno sobre normales duras se abre en las aristas vivas (un contorno por pase de bordes lo cerraría).
-- Decorado: falta usar la cobertura real del suelo (bosques, núcleos urbanos) en vez de ruido; las casas sueltas
-  salpican algo el campo abierto a zoom 10.
+- Texturas PBR.
+- Decorado: la rejilla de bosques es gruesa (0,1°) y las áreas urbanas de Natural Earth engloban aglomeraciones enteras
+  (en la estepa de la hoja de blindados todo cae en mancha urbana: casas muy densas); falta graduar densidad por tamaño
+  del núcleo o usar datos más finos (p. ej. ESA WorldCover) si se descargan.
 
