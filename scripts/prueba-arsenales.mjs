@@ -10,6 +10,7 @@ ok(isos.length >= 10, `al menos 10 países (hay ${isos.length})`);
 for (const iso of isos) {
   const a = ARSENALES.paises[iso];
   ok(/^https:\/\//.test(a.fuente), `${iso}: fuente con URL`);
+  ok(/^\d{4}-\d\d-\d\d$/.test(a.consultado ?? ""), `${iso}: fecha de consulta`);
   for (const c of ARSENALES.categorias) {
     const e = a[c];
     ok(e && e.real, `${iso}.${c}: definido`);
