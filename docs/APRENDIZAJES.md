@@ -133,3 +133,7 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
   en grises por una tabla con `getImageData`, en un lienzo aparte y solo en el estilo que la usa. Con curva 1,5 el suelo
   seguía naranja: hace falta ~2,2 para que lo templado caiga al violeta y lo caliente destaque. Para engrosar el filo de
   una pieza fina sin quemar las grandes, escalar el uniforme por pieza (misiles) en vez de subir el shader para todas.
+- (H, sexta tanda) Para que una pieza fina (misil) se lea en cian, un bloom general no basta: hay que teñir sus brillos y
+  sumarlos con desenfoques amplios solo para esa familia (halo 2D por pieza, sin tocar materiales). Una función pura que
+  importa la capa 3D (`segmentosVida`) va en un módulo sin dependencias de navegador (`src/videojuego.ts`) para poder
+  probarla en Node: `src/modelos3d.ts` no se carga fuera de Vite.

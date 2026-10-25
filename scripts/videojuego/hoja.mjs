@@ -27,11 +27,13 @@ await pag.goto(`${BASE}/render.html`, {waitUntil: 'load'});
 await pag.waitForFunction(() => typeof window.eeFoto === 'function', null, {timeout: 120000});
 
 // Dos agrupaciones de carros en la estepa del Donbás (llano: en las colinas de Judea el relieve ×2 tapaba los anillos) (fichas con forma de unidad) frente a frente, con la cámara cerca: los anillos se leen.
+// Vida variada (sexta tanda): la barra de cada carro refleja su campo `vida` (llena, ámbar, roja).
+const VIDAS = [1, 0.7, 0.45, 0.2, 0.9, 0.55, 0.15];
 function blindados() {
   const p = JSON.parse(readFileSync(join(RAIZ, 'scripts', 'plantillas', 'proyectos', 'ataque.16x9.json'), 'utf8'));
   const carro = (i, bando, icono, color, en, rumbo, pais) => ({id: `bl${i}`, desde: 0.2 + i * 0.15, hasta: null, oculto: false, bando,
     tipo: 'pin', nombre: icono, en, texto: '', color, estilo: 'ficha', etiqueta: 'ninguna', icono, fondo: 'color', tamano: 1.3,
-    fundido: 0.2, forma: 'unidad', rumbo, pais});
+    fundido: 0.2, forma: 'unidad', rumbo, pais, vida: VIDAS[i]});
   const azul = [[37.6, 47.9], [37.67, 47.85], [37.74, 47.92], [37.65, 47.98]].map((en, i) => carro(i, 'Ucrania', 'leopard-2a7', '#3E7BD6', en, 70, 'UKR'));
   const rojo = [[37.92, 47.96], [37.98, 47.9], [38.0, 48.0]].map((en, i) => carro(i + 4, 'Rival', 't-90m', '#C74227', en, 250, 'RUS'));
   return {...p, duracion: 6, elementos: [...azul, ...rojo], camara: [

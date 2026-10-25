@@ -5,6 +5,7 @@
 import type {CustomLayerInterface, Map as MapLibre} from 'maplibre-gl';
 import {MercatorCoordinate} from 'maplibre-gl';
 import * as THREE from 'three';
+import {colorVida, segmentosVida} from './videojuego';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {desfaseZoom} from './camara';
@@ -46,6 +47,8 @@ export type Modelo3d = {
   postquemador?: boolean;
   /** Unidades de tierra en ruta: segundos a toda marcha rodados (giro de ruedas y orugas, src/movimiento-unidades.ts). */
   rodado?: number;
+  /** Estilo videojuego: vida de la unidad de 0 (destruida) a 1 (intacta) que muestra su barra de vida (por defecto, 1). */
+  vida?: number;
 };
 
 
@@ -1035,8 +1038,18 @@ class Capa3d implements CustomLayerInterface {
           (filo.material as THREE.MeshBasicMaterial).opacity = (0.8 + 0.2 * pulso) * d.op;
           // Barra de vida: contragirada con la unidad, siempre de cara al sur.
           pivote.quaternion.copy(i.giro.quaternion).invert();
-          for (const o of pivote.children[0].children) ((o as THREE.Mesh).material as THREE.MeshBasicMaterial).opacity =
-            (o === pivote.children[0].children[0] ? 0.75 : 0.95) * d.op;
+          // Valor real de la vida (campo `vida` de la unidad): segmentos llenos, el último a medias, y color por tramo.
+          const [fondoBarra, ...segs] = pivote.children[0].children as THREE.Mesh[];
+          (fondoBarra.material as THREE.MeshBasicMaterial).opacity = 0.75 * d.op;
+          const llenos = segmentosVida(d.vida ?? 1), r = RADIO_ANILLO_JUEGO;
+          const matVida = segs[0].material as THREE.MeshBasicMaterial;
+          matVida.color.set(colorVida(d.vida ?? 1));
+          matVida.opacity = 0.95 * d.op;
+          segs.forEach((s, k) => {
+            s.visible = llenos[k] > 0.01;
+            s.scale.x = Math.max(0.01, llenos[k]);
+            s.position.x = -r * 0.52 + k * r * 0.26 - (1 - llenos[k]) * r * 0.11;
+          });
         }
         if (i.estela) animarEstela(i.estela, this.tiempo, d.velocidad ?? 0, d.op);
         if (i.mov) {

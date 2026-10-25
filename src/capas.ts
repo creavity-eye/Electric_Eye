@@ -2287,7 +2287,7 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
             if (sale <= 0) continue;
             modelos.push({modelo: modeloMovil, en: l[l.length - 1] as [number, number], rumbo: rumboFinal(l),
               color: e.color, op: op * sale, tam: e.tamanoMovil ?? 1, velocidad, semilla: k, rodado,
-              ...(e.postquemador ? {postquemador: true} : {}), ...(e.paisMovil ? {pais: e.paisMovil} : {})});
+              ...(e.postquemador ? {postquemador: true} : {}), ...(e.vida != null ? {vida: e.vida} : {}), ...(e.paisMovil ? {pais: e.paisMovil} : {})});
           }
         } else if (e.movil) {
           // La unidad va en la cabeza de la ruta, orientada hacia donde avanza (los barcos no giran: se ven de lado).
@@ -2325,7 +2325,8 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
             const base = {en: e.en as [number, number], color: e.color, op, tam: tamFicha};
             // Unidad quieta: parada, sin estela (con una estela leve parecía que navegaba). El rumbo solo la orienta.
             if (modeloUnidad) {
-              modelos.push({...base, modelo: modeloUnidad, rumbo: e.rumbo ?? 0, tam: e.tamano ?? 1, velocidad: 0, ...(e.pais ? {pais: e.pais} : {})});
+              modelos.push({...base, modelo: modeloUnidad, rumbo: e.rumbo ?? 0, tam: e.tamano ?? 1, velocidad: 0, ...(e.pais ? {pais: e.pais} : {}),
+                ...(e.vida != null ? {vida: e.vida} : {})});
             }
             else {
               const rumbo = e.rumbo ?? vistaEn(p.camara, e.desde, 960)?.rumbo ?? map.getBearing();

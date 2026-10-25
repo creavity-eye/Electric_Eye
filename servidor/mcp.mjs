@@ -509,7 +509,7 @@ const completarSinLectura = async (e, ctx) => {
         return {...base, tipo: 'pin', nombre: e.nombre ?? pz.nombre, en, texto: e.texto ?? '', color: color(e.color, BANDOS.aliado),
           estilo: 'ficha', etiqueta: e.etiqueta ?? (e.texto ? 'papel' : 'ninguna'), icono: pz.clave, fondo: 'color',
           tamano: e.tamano ?? 1, fundido: e.fundido ?? 0.2, forma, ...(pais ? {pais} : {}), ...(rumbo != null ? {rumbo: Number(rumbo)} : {}),
-          ...(e.bandera ? {bandera: resolverIso(e.bandera).iso} : {})};
+          ...(e.bandera ? {bandera: resolverIso(e.bandera).iso} : {}), ...vidaDe(e)};
       }
       return {...base, tipo: 'pin', nombre: e.nombre ?? 'Ficha', en: coords(e), texto: e.texto ?? '', color: color(e.color, BANDOS.aliado),
         estilo: 'ficha', etiqueta: e.etiqueta ?? (e.texto ? 'papel' : 'ninguna'), icono: e.icono ?? '🪖', fondo: e.fondo ?? 'color',
@@ -633,7 +633,7 @@ const completarSinLectura = async (e, ctx) => {
         ...(['ataque', 'antigua'].includes(e.estilo) ? {anchoKm: e.anchoKm ?? (e.estilo === 'antigua' ? 25 : 60)} : {}),
         ...(e.movil ? movilDe(e, ctx) : {}),
         ...(e.movil && e.columna > 1 ? {columna: Math.min(12, Math.round(e.columna)), ...(e.separacion ? {separacion: e.separacion} : {})} : {}),
-        ...(e.movil && e.postquemador ? {postquemador: true} : {})};
+        ...(e.movil && e.postquemador ? {postquemador: true} : {}), ...(e.movil ? vidaDe(e) : {})};
     }
     case 'texto':
       return {...base, tipo: 'texto', nombre: e.nombre ?? 'Texto', en: coords(e), texto: e.texto ?? '', tamano: e.tamano ?? 26,
@@ -863,10 +863,18 @@ const servidor = new McpServer({name: 'electric-eye', version: '1.0.0'}, {
     'los "avisos" que devuelvan las herramientas. El editor debe estar abierto en el navegador (npm run iniciar).',
 });
 
+/** Vida de una unidad (estilo videojuego, barra de vida): 0–1, o porcentaje si pasa de 1 («vida: 60» = 0,6). */
+export const vidaDe = (e) => {
+  const v = Number(e.vida);
+  if (e.vida == null || !Number.isFinite(v)) return {};
+  return {vida: Math.max(0, Math.min(1, v > 1 ? v / 100 : v))};
+};
+
 const elemento = z.object({
   tipo: z.enum(['pais', 'territorio', 'frente', 'ficha', 'hilera', 'lider', 'emblema', 'pin', 'ruta', 'texto', 'zona', 'titulo', 'columna',
     'recorte', 'grafico', 'foco', 'trafico', 'situacion', 'cifra', 'apagon', 'capa', 'leyenda', 'ataque', 'lanzamiento', 'modelo', 'detalle', 'personaje']),
 }).passthrough().describe('Elemento. Campos según tipo (ver guia_de_direccion). Lugares por nombre ("lugar") o [lon, lat] ("en"). ' +
+  'Unidades (modelo/ficha unidad y ruta con movil): vida 0–1 (barra de vida del estilo videojuego; por defecto 1). ' +
   'detalle (plano de detalle: la cámara baja del mapa a una pieza 3D que llena el cuadro y vuelve; estilo AI Telly): pieza (clave ' +
   'del catálogo: f-15, f-16, m1-abrams, tomahawk, starship…), modo heroe (en vuelo sobre un mar de nubes con sol bajo y halo; en ' +
   'tierra sobre un campo, en el mar sobre olas) | holograma (parte en cian con contorno y rótulo 3D: parte motores|morro|radar|' +

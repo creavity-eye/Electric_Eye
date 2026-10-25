@@ -60,8 +60,15 @@ misil: filo de contorno grueso solo en misiles (`MISIL_JUEGO`, uJ 2,4; el F-15 n
 contragirada con la unidad; materiales propios (regla 22). Prueba: bloque 11. Hojas: `docs/img/videojuego-ir.jpg`,
 `docs/img/videojuego-rayosx.jpg`, `docs/img/videojuego-blindados.jpg`.
 
+**Fase 2, sexta tanda (hecha, 25-10-2026).** Rayos X de misil: halo cian 2D propio (`haloMisilJuego`, solo con
+`MISIL_JUEGO`: brillos a ¼, teñidos de cian y sumados con dos desenfoques amplios); el Tomahawk ya se despega del fondo.
+«LOCK» del HUD IR a cuerpo 92 (antes 54) con placa enmarcada y contorno grueso. Campo `vida` (0–1) por unidad (ficha
+unidad y ruta con móvil) en el proyecto, el MCP (`vidaDe`: acepta 0–1 o porcentaje), el inspector y la capa: la barra de
+vida llena sus cinco segmentos según el valor (el último a medias) y vira de verde a ámbar (≤ 60 %) y rojo (≤ 30 %)
+(`segmentosVida`, `colorVida` en `src/videojuego.ts`); materiales propios (regla 22). Prueba: bloque 12. Hojas:
+`docs/img/videojuego-rayosx.jpg`, `docs/img/videojuego-ir.jpg`, `docs/img/videojuego-blindados.jpg` (vidas variadas).
+
 **Fase 2 (lo que queda).**
-- Barra de vida con valor real (hoy siempre llena): un campo de vida/estado por unidad en el proyecto y el MCP.
 - Materiales de juego por pieza (texturas PBR, contorno tipo cel en los cantos) sin tocar los materiales compartidos del
   acabado de estudio: hoy el acabado solo cambia luces, entorno y tonos de la escena.
 - Vegetación y edificios instanciados en el relieve a escala de batalla.

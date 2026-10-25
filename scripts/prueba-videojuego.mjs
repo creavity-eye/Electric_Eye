@@ -91,7 +91,7 @@ ok(!/Material/.test(hud), 'el HUD IR toca materiales 3D');
 ok(/const IRONBOW/.test(det) && /if \(irJuego\) ctx\.drawImage\(termicoIronbow\(/.test(det), 'el IR de juego sin paleta ironbow');
 ok(!/hue-rotate\(70deg\)/.test(det), 'el IR de juego vuelve a teñirlo todo de verde');
 ok(/Math\.pow\(i \/ 255, 2\.2\)/.test(det), 'el ironbow sin suelo oscurecido');
-ok(/Math\.round\(54 \* u\)/.test(det) && /strokeText\('◆ LOCK ◆'/.test(det), '«LOCK» sin cuerpo grande ni contorno');
+ok(/Math\.round\(92 \* u\)/.test(det) && /strokeText\('◆ LOCK ◆'/.test(det), '«LOCK» sin cuerpo grande ni contorno');
 ok(/MISIL_JUEGO\.test\(e\.pieza\.toLowerCase\(\)\) \? 2\.4 : 1/.test(det) && /max\(uJ - 1\.0, 0\.0\) \* filo/.test(det),
   'los misiles sin filo grueso de juego (o el F-15 lo recibe también)');
 const termico = (det.match(/const termicoIronbow[\s\S]*?\n\};/) ?? [''])[0];
@@ -103,6 +103,23 @@ ok(/Barra de vida de juego/.test(m3d) && /pivote\.quaternion\.copy\(i\.giro\.qua
   'sin barra de vida contragirada sobre las unidades de tierra');
 const anillo5 = (m3d.match(/const crearAnilloJuego[\s\S]*?\n\};/) ?? [''])[0];
 ok((anillo5.match(/userData\.propio = true/g) ?? []).length === 4, 'el anillo o la barra usan materiales compartidos');
+
+// 12. Sexta tanda: halo cian 2D solo en misiles en rayos X, «LOCK» mayor y vida real por unidad (proyecto, MCP, capa).
+const halo = (det.match(/const haloMisilJuego[\s\S]*?\n\};/) ?? [''])[0];
+ok(halo && !/Material/.test(halo) && /#3FE6FF/.test(halo), 'sin halo cian 2D de misil (o toca materiales)');
+ok(/e\.modo === 'rayosx' && MISIL_JUEGO\.test\(e\.pieza\.toLowerCase\(\)\)\) haloMisilJuego/.test(det), 'el halo de misil no se limita a misiles');
+ok(!/Math\.round\(54 \* u\)/.test(det), '«LOCK» sigue al cuerpo de la quinta tanda');
+ok((proyecto.match(/\n  vida\?: number;/g) ?? []).length === 2, 'proyecto sin campo vida en ruta y ficha');
+ok(/vida: Math\.max\(0, Math\.min\(1, v > 1 \? v \/ 100 : v\)\)/.test(mcp) && (mcp.match(/vidaDe\(e\)/g) ?? []).length === 2,
+  'el MCP no recoge la vida de las unidades');
+ok((leer('src/capas.ts').match(/e\.vida != null \? \{vida: e\.vida\}/g) ?? []).length === 2, 'la capa no pasa la vida a las piezas');
+const {segmentosVida, colorVida} = await import('../src/videojuego.ts').catch(() => ({}));
+ok(/import {colorVida, segmentosVida} from '\.\/videojuego'/.test(m3d) && /matVida\.color\.set\(colorVida\(d\.vida \?\? 1\)\)/.test(m3d), 'la barra de vida no refleja el valor');
+if (segmentosVida) {
+  ok(segmentosVida(1).every((x) => x === 1) && segmentosVida(0).every((x) => x === 0), 'segmentosVida en los extremos');
+  ok(JSON.stringify(segmentosVida(0.5)) === JSON.stringify([1, 1, 0.5, 0, 0]), 'segmentosVida(0,5) mal repartida');
+  ok(colorVida(0.9) !== colorVida(0.5) && colorVida(0.5) !== colorVida(0.1), 'la barra no cambia de color con la vida');
+}
 
 console.log(fallos ? `${fallos} fallo(s) en el estilo videojuego` : 'estilo videojuego: cámara, registro y acabado 3D correctos');
 process.exit(fallos ? 1 : 0);

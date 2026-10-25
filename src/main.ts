@@ -752,6 +752,7 @@ function controlesUnidad(e: Extract<Elemento, {tipo: 'pin'}>): HTMLElement[] {
       cNum('Rumbo (°)', e.rumbo ?? 0, (n) => (e.rumbo = ((n % 360) + 360) % 360), {paso: 5}),
       cNum('Tamaño', e.tamano ?? 1, (n) => (e.tamano = Math.max(0.2, Math.min(4, n))), {min: 0.2, max: 4, paso: 0.1}),
     ),
+    cNum('Vida (0–1, barra del estilo videojuego)', e.vida ?? 1, (n) => (e.vida = Math.max(0, Math.min(1, n))), {min: 0, max: 1, paso: 0.05}),
     ...(sitio ? [boton(`Llevar a su sitio real (${p!.ciudad ?? ''})`, () => {
       cambio(() => (e.en = [sitio[0], sitio[1]]), true);
       map.flyTo({center: sitio, zoom: Math.max(map.getZoom(), 5)});

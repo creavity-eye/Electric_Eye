@@ -1547,19 +1547,23 @@ const hudIR = (ctx: CanvasRenderingContext2D, w: number, h: number, e: ElemDetal
     ctx.font = `700 ${Math.round(26 * u)}px "JetBrains Mono", "Consolas", monospace`;
     if (fij >= 1 && Math.sin(t * 12) > -0.3) {
       // «LOCK» grande y legible: el doble de cuerpo, con placa oscura detrás y contorno.
-      ctx.font = `800 ${Math.round(54 * u)}px "JetBrains Mono", "Consolas", monospace`;
-      const tw = ctx.measureText('◆ LOCK ◆').width, pad = 12 * u;
+      // Sexta tanda: cuerpo 92 (antes 54), placa más opaca y contorno más grueso: se lee en la hoja a tamaño de miniatura.
+      ctx.font = `900 ${Math.round(92 * u)}px "JetBrains Mono", "Consolas", monospace`;
+      const tw = ctx.measureText('◆ LOCK ◆').width, pad = 18 * u;
       ctx.save();
       ctx.shadowBlur = 0;
-      ctx.fillStyle = 'rgba(0,0,0,0.6)';
-      ctx.fillRect(cx - tw / 2 - pad, by + 20 * u, tw + pad * 2, 66 * u);
+      ctx.fillStyle = 'rgba(0,0,0,0.72)';
+      ctx.fillRect(cx - tw / 2 - pad, by + 20 * u, tw + pad * 2, 108 * u);
+      ctx.strokeStyle = 'rgba(90,255,120,0.9)';
+      ctx.lineWidth = 3 * u;
+      ctx.strokeRect(cx - tw / 2 - pad, by + 20 * u, tw + pad * 2, 108 * u);
       ctx.restore();
       ctx.save();
-      ctx.lineWidth = 3 * u;
-      ctx.strokeStyle = 'rgba(0,25,8,0.9)';
-      ctx.strokeText('◆ LOCK ◆', cx, by + 26 * u);
+      ctx.lineWidth = 6 * u;
+      ctx.strokeStyle = 'rgba(0,25,8,0.95)';
+      ctx.strokeText('◆ LOCK ◆', cx, by + 28 * u);
       ctx.restore();
-      ctx.fillText('◆ LOCK ◆', cx, by + 26 * u);
+      ctx.fillText('◆ LOCK ◆', cx, by + 28 * u);
     }
     else if (fij < 1) ctx.fillText(`FIJANDO ${Math.round(fij * 100)} %`, cx, by + 24 * u);
     ctx.shadowBlur = 0;
@@ -1603,6 +1607,35 @@ const bloomJuego = (ctx: CanvasRenderingContext2D, fuente: HTMLCanvasElement, w:
   ctx.globalCompositeOperation = 'lighter';
   for (const [r, a] of [[0.006, 0.6], [0.022, 0.45]]) {
     ctx.globalAlpha = k * a;
+    ctx.filter = `blur(${Math.max(1, h * r).toFixed(1)}px)`;
+    ctx.drawImage(c, 0, 0, w, h);
+  }
+  ctx.restore();
+};
+
+/**
+ * Halo cian de juego solo para los misiles en rayos X (sexta tanda): el cuerpo del misil es fino y el bloom general apenas
+ * lo despegaba del fondo. Se toman sus brillos a ¼ de resolución, se tiñen de cian y se suman con dos desenfoques amplios.
+ * Todo en 2D sobre el lienzo; ningún material (regla 22).
+ */
+let lienzoHalo: HTMLCanvasElement | null = null;
+const haloMisilJuego = (ctx: CanvasRenderingContext2D, fuente: HTMLCanvasElement, w: number, h: number, k: number) => {
+  const bw = Math.max(2, Math.round(w / 4)), bh = Math.max(2, Math.round(h / 4));
+  const c = (lienzoHalo ??= document.createElement('canvas'));
+  if (c.width !== bw || c.height !== bh) { c.width = bw; c.height = bh; }
+  const g = c.getContext('2d')!;
+  g.globalCompositeOperation = 'copy';
+  g.filter = 'grayscale(1) brightness(0.7) contrast(2.6)';
+  g.drawImage(fuente, 0, 0, bw, bh);
+  g.filter = 'none';
+  g.globalCompositeOperation = 'multiply';
+  g.fillStyle = '#3FE6FF';
+  g.fillRect(0, 0, bw, bh);
+  g.globalCompositeOperation = 'source-over';
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  for (const [r, a] of [[0.012, 0.9], [0.04, 0.7]]) {
+    ctx.globalAlpha = Math.min(1, k * a);
     ctx.filter = `blur(${Math.max(1, h * r).toFixed(1)}px)`;
     ctx.drawImage(c, 0, 0, w, h);
   }
@@ -1698,6 +1731,7 @@ export const pintarDetalle = (ctx: CanvasRenderingContext2D, w: number, h: numbe
   // contorno y rótulo 3D), y un halo de sol más generoso. El resto de estilos, como estaban.
   const juego = p.estilo === 'videojuego' && (e.modo === 'heroe' || e.modo === 'holograma' || (e.modo === 'rayosx' && s.estrella));
   if (juego && op > 0) bloomJuego(ctx, lienzo!, w, h, op * (e.modo === 'heroe' ? 0.6 : e.modo === 'rayosx' ? 0.5 : 0.8));
+  if (juego && op > 0 && e.modo === 'rayosx' && MISIL_JUEGO.test(e.pieza.toLowerCase())) haloMisilJuego(ctx, lienzo!, w, h, op);
   if (e.modo === 'heroe' && op > 0) destelloSol(ctx, s, w, h, juego ? op * 1.7 : op);
   if (e.modo === 'ir' && op > 0) {
     // Grano del sensor y líneas de barrido.

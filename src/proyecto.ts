@@ -107,6 +107,8 @@ export type ElemRuta = Base & {
   separacion?: number;
   /** Aviones: llama de postquemador en la cola. */
   postquemador?: boolean;
+  /** Estilo videojuego: vida de la unidad de 0 (destruida) a 1 (intacta) que muestra su barra de vida (por defecto, 1). */
+  vida?: number;
 };
 
 export type ElemPin = Base & {
@@ -130,6 +132,8 @@ export type ElemPin = Base & {
   /** Unidad 3D del arsenal por país: ISO-3 cuya pintura lleva (camuflaje, escarapela, número de costado). El modelo
    * es `icono`: clave, nombre o sinónimo de una pieza del catálogo 3D (src/catalogo3d.ts). */
   pais?: string;
+  /** Estilo videojuego: vida de la unidad de 0 (destruida) a 1 (intacta) que muestra su barra de vida (por defecto, 1). */
+  vida?: number;
   /** Banderita en mini-hexágono sobre la esquina de la ficha (ISO-3 del país, p. ej. "IRQ"), como en CaspianReport. */
   bandera?: string;
   /** Ficha de emblema (blanca, con pictograma azul marino): rótulo de abajo ("U.S. ARMY", "NAVY", "DEFENSE BUDGET"). */
