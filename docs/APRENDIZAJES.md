@@ -213,3 +213,19 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
   el JSON y use exactamente la misma que la herramienta MCP; la capital va en el JSON porque el navegador no tiene
   capitalDe. Un botón que crea elementos no debe dejar uno seleccionado si se espera repetirlo (el inspector cambia y el
   botón desaparece). Las «#REDIRECT» con barra (Upholder/Victoria-class submarine) también hay que seguirlas a mano.
+
+- (Helicópteros y submarinos que faltaban, 2026-10-25) AH-64D, AH-1J/S, Mi-24D, AS565 Panther, Type 209/1400, Type 214 y
+  Victoria salen en src/armas-helis-subs.ts sin herramientas nuevas: `KIT_AEREO.tandem` sirve también para helicópteros
+  sin tren de ruedas (`ruedas: []` y patines o tren recogido a mano) y `KIT_NAVAL.submarinoCfg` cubre los SSK alemanes y
+  británicos con solo cambiar eslora, radio, vela y planos de proa. Al estrenar el AH-64D se quitaron «ah-64d», «longbow» y
+  «saraf» de los sinónimos del AH-64E. Una marina nueva (Grecia) necesita su ESQUEMA y su enseña en ENSENAS_EXTRA, o la
+  bandera del mástil sale gris. Hoja: scripts/helis-subs/capturar.mjs (Vite propio en el 5817) → docs/img/arsenal-helis-subs.jpg;
+  los `metros` del registro se copian de la medida que imprime la hoja (con rotores), no de la ficha.
+## Modelos que faltaban, tanda 4 (2026-10-25)
+- Baynunah, Choe Hyon, S-300VM, Pongae-5 y Siper salieron casi enteros de los kits existentes (`kit`/`casco` navales,
+  `camion`/`paquete`/`orugas` de defensa): antes de escribir geometría nueva, compón con lo que ya hay.
+- Un país nuevo en la marina necesita su `ESQUEMAS` y su caso en `dibujarEnsena` (ARE, PRK); si no, cae en gris de
+  EE. UU. y bandera por defecto sin avisar.
+- En la hoja, los lanzadores con paquete izado en vertical miden casi lo mismo de alto que de largo: la cámara a 1,8
+  (pensada para carros) los corta; usa ≈ 2,8 y revisa la hoja a ojo. Las `metros` del catálogo, las que da `capturar.mjs`.
+- Cuando no hay cotas oficiales (Choe Hyon, KN-06, Siper), dilo en el comentario («estimado sobre fotos, ±10 %»).
