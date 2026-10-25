@@ -194,3 +194,10 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
   el JSON y use exactamente la misma que la herramienta MCP; la capital va en el JSON porque el navegador no tiene
   capitalDe. Un botón que crea elementos no debe dejar uno seleccionado si se espera repetirlo (el inspector cambia y el
   botón desaparece). Las «#REDIRECT» con barra (Upholder/Victoria-class submarine) también hay que seguirlas a mano.
+
+- Drones que faltaban (MQ-9A, RQ-4B, IAI Heron, Wing Loong I, CH-5): con el ayudante `male()` de
+  src/armas-aereo-defensa.ts un MALE de hélice propulsora sale en ~15 líneas; lo que los distingue a simple vista es la
+  cola (Y del Reaper, V invertida del Wing Loong I, H con vigas del Heron, V abierta con góndola dorsal del Global Hawk)
+  y la altura del ala (alta en el CH-5). `metros` se pone con lo medido por la hoja (en vuelo, sin tren: el alto sale
+  menor que el de la ficha). Al estrenar pieza, mover sus sinónimos («reaper», «heron») desde la genérica o la hermana
+  que los acaparaba. Hoja: scripts/drones-faltan/capturar.mjs (Vite propio en el 5794) → docs/img/arsenal-drones-faltan.jpg.
