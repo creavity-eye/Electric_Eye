@@ -52,11 +52,17 @@ verde de visor, trazo con brillo y fijación de blanco (corchetes que se cierran
 todo en 2D y por estilo (reglas 22 y 23). Prueba: bloques 9 y 10. Hojas: `docs/img/videojuego-rayosx.jpg` y
 `docs/img/videojuego-ir.jpg` (`hoja.mjs ir`).
 
+**Fase 2, quinta tanda (hecha, 25-10-2026).** HUD IR de juego con paleta térmica «ironbow» (negro → violeta → rojo →
+amarillo → blanco) y curva 2,2 que oscurece el suelo: ya no tiñe todo de verde (el HUD sigue verde); se hace en 2D con una
+tabla sobre el render en grises (`termicoIronbow`). «LOCK» al doble de cuerpo, con placa oscura y contorno. Rayos X de
+misil: filo de contorno grueso solo en misiles (`MISIL_JUEGO`, uJ 2,4; el F-15 no cambia). Anillo de selección animado
+(`pulsoAnilloJuego`: el halo late en tamaño y brillo) y barra de vida simple de cinco segmentos de pie al sur del anillo,
+contragirada con la unidad; materiales propios (regla 22). Prueba: bloque 11. Hojas: `docs/img/videojuego-ir.jpg`,
+`docs/img/videojuego-rayosx.jpg`, `docs/img/videojuego-blindados.jpg`.
+
 **Fase 2 (lo que queda).**
-- HUD IR de juego: el verde tiñe todo el cuadro (suelo claro); probar una paleta «ironbow» o bajar el suelo, y rótulo LOCK
-  más grande. El cian del misil en rayos X se lee poco (fuselaje fino).
+- Barra de vida con valor real (hoy siempre llena): un campo de vida/estado por unidad en el proyecto y el MCP.
 - Materiales de juego por pieza (texturas PBR, contorno tipo cel en los cantos) sin tocar los materiales compartidos del
   acabado de estudio: hoy el acabado solo cambia luces, entorno y tonos de la escena.
 - Vegetación y edificios instanciados en el relieve a escala de batalla.
-- Anillo de selección animado (pulso o giro) y barra de vida/estado sobre la unidad.
 

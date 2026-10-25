@@ -633,10 +633,36 @@ const crearAnilloJuego = (color: string) => {
     o.frustumCulled = false;
     g.add(o);
   }
+  // Barra de vida de juego (H fase 2, quinta tanda): placa oscura y relleno verde de cinco segmentos, de pie en el
+  // borde sur del anillo. Va en un pivote que la capa contragira con la unidad: queda siempre de cara a la cámara de
+  // estrategia (que mira desde el sur) aunque la unidad gire. Materiales propios, como el anillo.
+  const pivote = new THREE.Group();
+  const placa = new THREE.MeshBasicMaterial({color: '#0B1410', transparent: true, opacity: 0.75, depthWrite: false, depthTest: false});
+  const vida = new THREE.MeshBasicMaterial({color: '#58F27A', transparent: true, opacity: 0.95, depthWrite: false, depthTest: false});
+  placa.userData.propio = true;
+  vida.userData.propio = true;
+  const barra = new THREE.Group();
+  const fondo = new THREE.Mesh(new THREE.PlaneGeometry(r * 1.3, r * 0.2), placa);
+  fondo.renderOrder = 5;
+  barra.add(fondo);
+  for (let k = 0; k < 5; k++) {
+    const seg = new THREE.Mesh(new THREE.PlaneGeometry(r * 0.22, r * 0.12), vida);
+    seg.position.set(-r * 0.52 + k * r * 0.26, 0, 0.0001);
+    seg.renderOrder = 6;
+    barra.add(seg);
+  }
+  barra.rotation.x = Math.PI / 2;
+  barra.position.set(0, -r * 1.25, r * 0.9);
+  for (const o of barra.children) o.frustumCulled = false;
+  pivote.add(barra);
+  g.add(pivote);
   g.position.z = 0.0006;
   g.visible = false;
   return g;
 };
+
+/** Pulso del anillo de selección de juego: 0..1 con un latido de ~1,4 s (escala y brillo del halo). */
+export const pulsoAnilloJuego = (t: number) => 0.5 + 0.5 * Math.sin(t * Math.PI * 1.4);
 
 /**
  * Luz de las unidades 3D (la usan el mapa y la hoja de catálogo de scripts/catalogo-3d): luz de estudio de tres puntos
@@ -1001,9 +1027,16 @@ class Capa3d implements CustomLayerInterface {
         if (i.anillo) {
           // Solo en el estilo videojuego y con la unidad en el suelo (lo que vuela no se «selecciona» en el mapa).
           i.anillo.visible = this.aspecto === 'videojuego' && altura <= 0;
-          const [halo, filo] = i.anillo.children as THREE.Mesh[];
-          (halo.material as THREE.MeshBasicMaterial).opacity = 0.18 * d.op;
-          (filo.material as THREE.MeshBasicMaterial).opacity = 0.9 * d.op;
+          const [halo, filo, pivote] = i.anillo.children as [THREE.Mesh, THREE.Mesh, THREE.Group];
+          // Anillo animado (pulso): el halo late en tamaño y brillo; el filo, apenas.
+          const pulso = pulsoAnilloJuego(this.tiempo + (d.semilla ?? 0));
+          halo.scale.setScalar(1 + 0.14 * pulso);
+          (halo.material as THREE.MeshBasicMaterial).opacity = (0.12 + 0.16 * pulso) * d.op;
+          (filo.material as THREE.MeshBasicMaterial).opacity = (0.8 + 0.2 * pulso) * d.op;
+          // Barra de vida: contragirada con la unidad, siempre de cara al sur.
+          pivote.quaternion.copy(i.giro.quaternion).invert();
+          for (const o of pivote.children[0].children) ((o as THREE.Mesh).material as THREE.MeshBasicMaterial).opacity =
+            (o === pivote.children[0].children[0] ? 0.75 : 0.95) * d.op;
         }
         if (i.estela) animarEstela(i.estela, this.tiempo, d.velocidad ?? 0, d.op);
         if (i.mov) {
