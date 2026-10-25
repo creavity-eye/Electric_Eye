@@ -288,7 +288,7 @@ export const SINONIMOS_LEGADO: Record<string, string> = {
 // Por clave. Además, cada pieza responde a su clave y a su nombre (con y sin lo que va entre paréntesis).
 export const SINONIMOS: Record<string, string[]> = {
   // Misiles y defensa
-  's-400': ['s400', 'triumf', 'sa-21', 'growler'], 'radar-92n6': ['92n6', 'grave stone', 'radar s-400'],
+  's-400': ['s400', 'triumf', 'sa-21', 'growler'], 's-300': ['s300', 's-300ps', 's-300pmu', 's-300pmu2', 'sa-10', 'grumble', 'favorit', '5p85s'], 'radar-92n6': ['92n6', 'grave stone', 'radar s-400'],
   'hq-9': ['hq9', 'hongqi-9'], patriot: ['pac-3', 'pac3', 'mim-104', 'patriot pac-3'], 'radar-patriot': ['an/mpq-65', 'mpq-65', 'radar patriot'],
   thaad: ['terminal high altitude'], 'arrow-3': ['arrow', 'arrow 3', 'hetz', 'hetz 3', 'flecha 3', 'jetz'],
   iskander: ['iskander-m', 'ss-26', 'stone'], 'df-41': ['dongfeng-41', 'dongfeng 41', 'css-20'],
@@ -352,7 +352,8 @@ export const SINONIMOS: Record<string, string[]> = {
   // Blindados
   'leopard-2a7': ['leopard', 'leopard 2', 'leopard-2', 'leo 2'], 't-90m': ['t-90', 't90', 'proryv'], 't-14': ['armata', 't14'],
   't-72b3': ['t-72', 't72'], 'type-99a': ['type 99', 'tipo 99', 'ztz-99', 'ztz99'], k2: ['black panther', 'k2 black panther', 'pantera negra', 'k2pl', 'k2 pl', 'k2 polaco', 'polish k2'],
-  'merkava-4': ['merkava', 'merkava iv', 'merkava mk4', 'merkava mk iv', 'merkava trophy', 'merkava 4m', 'merkava mk4m', 'windbreaker'], leclerc: ['char leclerc'], 'challenger-3': ['challenger', 'challenger 2'],
+  'merkava-4': ['merkava', 'merkava iv', 'merkava mk4', 'merkava mk iv', 'merkava trophy', 'merkava 4m', 'merkava mk4m', 'windbreaker'], leclerc: ['char leclerc'], 'challenger-3': ['challenger', 'challenger iii', 'cr3'], 'challenger-2': ['challenger 2', 'challenger ii', 'cr2'],
+  't-64bv': ['t-64', 't64', 't-64b', 't-64bv', 't64bv', 't-64bm', 'bulat'], 'type-96a': ['type 96', 'type 96a', 'tipo 96', 'ztz-96', 'ztz-96a', 'ztz96'],
   'type-10': ['tipo 10'], altay: ['altay tank'], 'arjun-mk1a': ['arjun'], 'chonma-216': ['chonma', 'chonma-ho', 'pokpung-ho'],
   'zulfiqar-3': ['zulfiqar', 'tanque irani', 'zolfaghar tanque'], 'm2-bradley': ['bradley', 'm2a3'], 'bmp-3': ['bmp', 'bmp3'],
   boxer: ['boxer 8x8'], 'k9-thunder': ['k9', 'k-9', 'obus k9', 'k9 vajra', 'k9 vajra-t', 'vajra', 'k9a1', 'k9pl'],
@@ -391,7 +392,7 @@ export const SINONIMOS: Record<string, string[]> = {
   'magura-v5': ['magura', 'magura v5', 'dron naval', 'naval drone', 'usv ucraniano', 'dron marino'],
   // Aviones
   'su-57': ['su57', 'felon', 'pak fa'], 'su-35': ['su35', 'flanker-e', 'su-35s'], 'su-30': ['su30', 'su-30mki', 'su-30sm', 'flanker'],
-  'mig-29': ['mig29', 'fulcrum'], 'tu-160': ['tu160', 'blackjack', 'cisne blanco', 'white swan'], 'j-20': ['j20', 'mighty dragon'],
+  'mig-29': ['mig29', 'fulcrum'], 'tu-160': ['tu160', 'blackjack', 'cisne blanco', 'white swan'], 'j-20': ['j20', 'mighty dragon'], 'j-16': ['j16', 'shenyang j-16', 'zhongjian'],
   'j-10c': ['j-10', 'j10', 'vigorous dragon'], 'j-35': ['j35', 'fc-31'], 'h-6k': ['h-6', 'h6', 'badger'], 'jf-17': ['jf17', 'fc-1', 'jf-17 thunder'],
   tejas: ['hal tejas', 'lca tejas'], 'f-14-irn': ['f-14', 'f14', 'tomcat', 'f-14 irani', 'tomcat irani'],
   'f-15': ['f15', 'eagle', 'strike eagle', 'f-15e', 'f-15ex', 'f-15i', "f-15i ra'am", 'raam', 'f-15sa', 'f-15k', 'f-15j'],

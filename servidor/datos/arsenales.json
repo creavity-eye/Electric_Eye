@@ -68,15 +68,12 @@
    "fuente": "https://en.wikipedia.org/wiki/List_of_equipment_of_the_People%27s_Liberation_Army_Ground_Force ; https://en.wikipedia.org/wiki/List_of_active_People%27s_Liberation_Army_aircraft",
    "caza": {
     "real": "J-20 (el J-16 es más numeroso)",
-    "pieza": "j-20",
-    "falta": "J-16",
+    "pieza": "j-16",
     "verificado": false
    },
    "carro": {
     "real": "Type 96/96A (≈2.500) y Type 99/99A (≈1.370)",
-    "pieza": "type-99a",
-    "aprox": true,
-    "falta": "Type 96/96A"
+    "pieza": "type-96a"
    },
    "buque": {
     "real": "Destructor Type 055 Renhai",
@@ -102,9 +99,7 @@
    },
    "carro": {
     "real": "T-64BV",
-    "pieza": "t-72b3",
-    "aprox": true,
-    "falta": "T-64BV"
+    "pieza": "t-64bv"
    },
    "buque": {
     "real": "Drones navales Magura V5 (la flota de superficie se perdió en 2022)",
@@ -117,8 +112,7 @@
    },
    "defensa": {
     "real": "Patriot / NASAMS / IRIS-T (donados); S-300PS propio",
-    "pieza": "patriot",
-    "falta": "S-300PS"
+    "pieza": "s-300"
    },
    "consultado": "2026-10-25"
   },
@@ -152,8 +146,7 @@
    "fuente": "https://en.wikipedia.org/wiki/List_of_equipment_of_the_Iranian_Army",
    "caza": {
     "real": "F-14A Tomcat / F-4 Phantom II / MiG-29",
-    "pieza": "f-14-irn",
-    "falta": "F-4E Phantom II",
+    "pieza": "f-4e",
     "verificado": false
    },
    "carro": {
@@ -186,9 +179,7 @@
    },
    "carro": {
     "real": "Challenger 2 (Challenger 3 entra en servicio ~2027)",
-    "pieza": "challenger-3",
-    "aprox": true,
-    "falta": "Challenger 2"
+    "pieza": "challenger-2"
    },
    "buque": {
     "real": "Portaaviones HMS Queen Elizabeth",

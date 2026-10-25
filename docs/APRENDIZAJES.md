@@ -159,3 +159,13 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
   `servidor/datos/arsenales.json` guarda el nombre real y la pieza del catálogo por separado: si la pieza es un sustituto
   lleva `aprox` + `falta`, y sin fuente primaria `verificado: false`. Así el mapa nunca coloca un arma que el país no tiene
   sin avisar, y la prueba `scripts/prueba-arsenales.mjs` falla si una clave deja de existir en el catálogo.
+
+- **Modelos que faltaban al arsenal por país (T-64BV, Challenger 2, Type 96A, J-16, F-4E, S-300PS), 2026-10-25.** Antes
+  de modelar una pieza nueva, buscar a qué constructor aprobado se parece y parametrizarlo: el J-16 es `flanker(true, true)`
+  (Su-30 sin canards, PL-15/PL-10 y gris chino), el S-300PS es el chasis del S-400 con contenedores más finos y la cabina
+  F2K, y los tres carros salen de `cascoSovietico` / `cascoOccidental` con su torre, tren y blindaje propios. Lo que
+  distingue a cada uno a simple vista (ruedas pequeñas del T-64, cajón TOGS del Challenger 2, flecha FY-4 del Type 96A,
+  diedro de las puntas y anhedro del estabilizador del F-4) es lo que hay que clavar. Al estrenar pieza, quitar su nombre
+  de los sinónimos de la pieza «aprox» que la sustituía (el Challenger 3 tenía «challenger 2») y, en
+  servidor/datos/arsenales.json, cambiar `pieza` y borrar `falta`/`aprox`. Hoja: scripts/modelos-faltan/capturar.mjs
+  (Vite propio en el 5793) → docs/img/arsenal-modelos-faltan.jpg; cámara desde proa (az 40) para que se vea el frente.

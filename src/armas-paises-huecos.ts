@@ -1927,6 +1927,8 @@ Object.assign(A.ESQUEMAS, {
   'gris-ghost-bat': {base: '#5C6267', bajo: '#62686D', dibujo: 'liso', brillo: 0.3},
   // M-346 de la Aeronautica Militare: gris claro.
   'gris-m346': {base: '#8E959B', bajo: '#9EA5AA', dibujo: 'liso'},
+  // F-4E iraní: «Asia Minor» de tres tonos (arena, marrón y gris verdoso) con vientre gris claro.
+  'asia-minor': {base: '#C2A47A', manchas: ['#8A6A49', '#7C8278'], bajo: '#B9BEC0', dibujo: 'manchas'},
 } satisfies Record<string, unknown>);
 
 // ── Detalle de segunda pasada (al nivel del F-35 y los cazas aprobados): juntas de los mandos (alerones, flaps,
@@ -2121,6 +2123,55 @@ const fa50 = (pais?: string) => {
   aderezoAvion(g, FA50_FUS, {paneles: [[7.6, 0.8], [5.4, 0.85], [3.2, 0.75]], lomo: [6.6, 4.0], vientre: [8.0, 4.5], baliza: 5.6,
     pilones: {ala, xs: [1.7, 2.8, 3.7], largo: 1.1}});
   return A.normalizar(g, {modelo: 'FA-50'});
+};
+
+/**
+ * McDonnell Douglas F-4E Phantom II (Irán, Turquía, Grecia). 19,2 m × 11,7 m × 5,0 m (USAF / Boeing). Lo que lo hace
+ * inconfundible: morro largo con el carenado del cañón M61 debajo, cabina en tándem con la burbuja escalonada, grandes
+ * tomas laterales con la placa separadora, ala baja con los paneles exteriores en diedro de 12° y el «diente de perro»
+ * en el pliegue, estabilizadores enterizos con 23° de anhedro bajo la deriva y las dos toberas J79 bajo el cono de
+ * cola. Fuentes visuales libres: Wikimedia Commons («F-4E Phantom II», fotos de la USAF de dominio público y de las
+ * fuerzas aéreas iraní, turca y griega). Irán: camuflaje «Asia Minor» de tres tonos desierto.
+ */
+const F4_FUS: Sec[] = [[19.2, 0.02, 0.06, -0.02, 0.02], [18.5, 0.3, 0.3, -0.3, 0.0], [17.0, 0.48, 0.5, -0.52, -0.02, 2.2, 2.3],
+  [15.5, 0.55, 0.62, -0.64, -0.02, 2.4, 2.4], [14.0, 0.58, 0.72, -0.7, 0.0, 2.5, 2.4], [12.5, 0.6, 0.78, -0.72, 0.0, 2.6, 2.4],
+  [10.0, 0.64, 0.74, -0.72, 0.0, 2.8, 2.6], [7.0, 0.9, 0.62, -0.72, 0.0, 3, 2.6], [4.2, 0.95, 0.56, -0.64, 0.0, 3, 2.6],
+  [3.2, 0.55, 0.62, -0.12, 0.25, 2.4, 2.4], [0.4, 0.14, 0.72, 0.42, 0.58, 2, 2]];
+const F4_ALA: SecAla[] = [[0.9, 12.3, -0.36, 5.6, 0.34], [3.6, 9.65, -0.33, 3.45, 0.17]];
+const F4_PUNTA: SecAla[] = [[3.6, 9.9, -0.33, 3.25, 0.15], [5.85, 8.55, 0.15, 1.75, 0.07]];
+const F4_PLANO: SecAla[] = [[0.3, 2.7, 0.55, 2.45, 0.13], [2.65, 0.95, -0.45, 1.0, 0.05]];
+const F4_DERIVA = A.derivaSecs(0, 0.7, 0, [[0, 5.3, 4.3, 0.2], [2.7, 1.65, 1.45, 0.07]]);
+const f4e = (pais?: string) => {
+  const P = A.pintura(A.esquema('asia-minor', {TUR: 'gris-dos-tonos', GRC: 'egeo'}, pais));
+  const g = new THREE.Group();
+  A.fuselaje(g, P, 'ph-f4', F4_FUS, 32);
+  // Tomas laterales grandes (casi rectangulares) y la placa separadora delante de cada una.
+  A.toma(g, P, 'ph-f4', [[13.3, 0.4, 0.42, -0.64, -0.1, 4, 4, 0.98], [12.3, 0.42, 0.42, -0.66, -0.1, 4, 4, 1.0],
+    [10.0, 0.4, 0.38, -0.64, -0.1, 3, 3, 0.94], [7.6, 0.2, 0.2, -0.46, -0.1, 2.5, 2.5, 0.74]], true);
+  for (const s of [-1, 1]) A.poner(g, A.memo('ph-f4placa', () => A.conAO(new THREE.BoxGeometry(0.04, 1.3, 1.0), 0.8)), P, s * 0.6, 13.75, -0.1);
+  A.superficie(g, P, 'ph-f4ala', F4_ALA);
+  A.superficie(g, P, 'ph-f4punta', F4_PUNTA);
+  A.superficie(g, P, 'ph-f4plano', F4_PLANO);
+  A.superficie(g, P, 'ph-f4deriva', F4_DERIVA, false);
+  for (const s of [-1, 1]) A.tobera(g, s * 0.5, 3.4, -0.3, 0.42, 0.75);
+  A.cabina(g, P, 'ph-f4', [[15.6, 0.04, 0.66, 0.6, 0.62], [15.0, 0.42, 1.12, 0.6, 0.62], [13.6, 0.48, 1.28, 0.62, 0.62],
+    [11.4, 0.46, 1.24, 0.66, 0.66], [10.6, 0.1, 0.86, 0.7, 0.7]], [14.95, 13.0, 11.6], false, [14.0, 12.0]);
+  // Carenado del M61 bajo el morro con su boca, y sonda de proa.
+  A.barra(g, A.std('#4A4F54', 0.6, 0.3), [0, 15.0, -0.62], [0, 18.1, -0.5], 0.13);
+  A.poner(g, A.memo('ph-f4boca', () => new THREE.CylinderGeometry(0.06, 0.06, 0.08, 10)), A.boca(), 0, 18.15, -0.5);
+  A.barra(g, A.std('#3A3F44', 0.4, 0.6), [0, 19.2, 0.04], [0, 19.6, 0.04], 0.016);
+  // Depósito ventral de 600 galones y Sparrow semiempotrados.
+  A.misil(g, 0, 11.5, -0.95, 5.0, 0.3);
+  for (const s of [-1, 1]) for (const y of [12.3, 6.8]) A.misil(g, s * 0.45, y, -0.76, 3.66, 0.1);
+  A.lucesPunta(g, 5.85, 8.0, 0.16);
+  const ins = pais === 'IRN' || !pais ? 'IRN' : pais;
+  A.insignias(g, ins, [4.6, 8.6], 0.9, [0, 9.0, 0.2], [0, 2.4, 2.4]);
+  mando(g, F4_ALA, 0.35, 0.95, 0.25);
+  mando(g, F4_PUNTA, 0.1, 0.9, 0.3);
+  mando(g, F4_DERIVA, 0.12, 0.8, 0.28);
+  aderezoAvion(g, F4_FUS, {paneles: [[9.5, 0.9], [7.0, 1.0], [5.0, 0.9]], lomo: [10.5, 6.0], vientre: [9.0], baliza: 8.0,
+    pitot: [0, 19.2, 0.04, 0.4], pilones: {ala: F4_ALA, xs: [2.4], largo: 1.3}});
+  return A.normalizar(g, {modelo: 'F-4E'});
 };
 
 /**
@@ -2433,6 +2484,8 @@ export const ARMAS_PAISES_HUECOS: Record<string, ArmaHueco> = Object.fromEntries
     paises: ['BRA', 'PRT', 'HUN', 'NLD', 'AUT', 'SWE', 'CZE', 'SVK', 'KOR'], metros: [35.2, 35.05, 11.84]}, kc390),
   conRotor(avion('a-29', {nombre: 'A-29 Super Tucano (ataque ligero)', tipo: 'avion', origen: 'BRA',
     paises: ['BRA', 'COL', 'CHL', 'ECU', 'DOM', 'IDN', 'PHL', 'NGA', 'LBN', 'PRT'], metros: [11.38, 11.14, 3.97]}, a29)),
+  avion('f-4e', {nombre: 'F-4E Phantom II (caza bombardero)', tipo: 'avion', origen: 'USA', paises: ['IRN', 'TUR', 'GRC'],
+    metros: [19.2, 11.7, 5.0], sinonimos: ['f-4', 'f4', 'phantom', 'phantom ii', 'f-4e', 'f4e', 'f-4 phantom']}, f4e),
   avion('mq-28', {nombre: 'MQ-28 Ghost Bat (dron de combate)', tipo: 'dron', origen: 'AUS', paises: ['AUS'], metros: [11.7, 7.3, 2.5]}, mq28),
   aereo('a129-mangusta', {nombre: 'A129 Mangusta (helicóptero de ataque)', tipo: 'helicoptero', origen: 'ITA', paises: ['ITA'],
     metros: [14.29, 11.9, 3.35]}, a129, P_MANGUSTA),

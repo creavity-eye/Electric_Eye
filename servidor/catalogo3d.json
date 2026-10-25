@@ -33,6 +33,52 @@
    ]
   },
   {
+   "clave": "s-300",
+   "nombre": "S-300PS / PMU (lanzador 5P85S)",
+   "familia": "militar",
+   "tipo": "defensa",
+   "grupo": "Defensa antiaérea",
+   "origen": "RUS",
+   "paises": [
+    "UKR",
+    "RUS",
+    "BLR",
+    "IRN",
+    "GRC",
+    "BGR",
+    "SVK",
+    "ARM",
+    "AZE",
+    "KAZ",
+    "CHN",
+    "VNM",
+    "DZA",
+    "EGY",
+    "VEN",
+    "SYR"
+   ],
+   "metros": [
+    12.7,
+    3.6,
+    8.9
+   ],
+   "tam": 0.88,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "s300",
+    "s-300ps",
+    "s-300pmu",
+    "s-300pmu2",
+    "sa-10",
+    "grumble",
+    "favorit",
+    "5p85s"
+   ]
+  },
+  {
    "clave": "radar-92n6",
    "nombre": "Radar 92N6E (S-400)",
    "familia": "militar",
@@ -2393,7 +2439,96 @@
    "pintura": true,
    "sinonimos": [
     "challenger",
-    "challenger 2"
+    "challenger iii",
+    "cr3"
+   ]
+  },
+  {
+   "clave": "challenger-2",
+   "nombre": "Challenger 2 (carro de combate)",
+   "familia": "militar",
+   "tipo": "blindado",
+   "grupo": "Blindados y carros",
+   "origen": "GBR",
+   "paises": [
+    "GBR",
+    "UKR",
+    "OMN"
+   ],
+   "metros": [
+    11.55,
+    3.52,
+    2.49
+   ],
+   "tam": 0.85,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "challenger 2",
+    "challenger ii",
+    "cr2"
+   ]
+  },
+  {
+   "clave": "t-64bv",
+   "nombre": "T-64BV (carro de combate)",
+   "familia": "militar",
+   "tipo": "blindado",
+   "grupo": "Blindados y carros",
+   "origen": "UKR",
+   "paises": [
+    "UKR",
+    "RUS"
+   ],
+   "metros": [
+    9.23,
+    3.42,
+    2.17
+   ],
+   "tam": 0.78,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "t-64",
+    "t64",
+    "t-64b",
+    "t-64bv",
+    "t64bv",
+    "t-64bm",
+    "bulat"
+   ]
+  },
+  {
+   "clave": "type-96a",
+   "nombre": "Type 96A (carro de combate)",
+   "familia": "militar",
+   "tipo": "blindado",
+   "grupo": "Blindados y carros",
+   "origen": "CHN",
+   "paises": [
+    "CHN"
+   ],
+   "metros": [
+    9.33,
+    3.37,
+    2.29
+   ],
+   "tam": 0.78,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "type 96",
+    "type 96a",
+    "tipo 96",
+    "ztz-96",
+    "ztz-96a",
+    "ztz96"
    ]
   },
   {
@@ -5440,6 +5575,32 @@
    ]
   },
   {
+   "clave": "j-16",
+   "nombre": "J-16 (caza biplaza)",
+   "familia": "militar",
+   "tipo": "avion",
+   "grupo": "Aviones",
+   "origen": "CHN",
+   "paises": [
+    "CHN"
+   ],
+   "metros": [
+    21.9,
+    14.7,
+    6.36
+   ],
+   "tam": 0.73,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.75,
+   "pintura": true,
+   "sinonimos": [
+    "j16",
+    "shenyang j-16",
+    "zhongjian"
+   ]
+  },
+  {
    "clave": "j-20",
    "nombre": "J-20 (caza furtivo)",
    "familia": "militar",
@@ -8391,6 +8552,38 @@
     "emb 314",
     "emb-314",
     "tucano"
+   ]
+  },
+  {
+   "clave": "f-4e",
+   "nombre": "F-4E Phantom II (caza bombardero)",
+   "familia": "militar",
+   "tipo": "avion",
+   "grupo": "Aviones",
+   "origen": "USA",
+   "paises": [
+    "IRN",
+    "TUR",
+    "GRC"
+   ],
+   "metros": [
+    19.2,
+    11.7,
+    5
+   ],
+   "tam": 0.69,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.75,
+   "pintura": true,
+   "sinonimos": [
+    "f-4",
+    "f4",
+    "phantom",
+    "phantom ii",
+    "f-4e",
+    "f4e",
+    "f-4 phantom"
    ]
   },
   {
@@ -15390,6 +15583,7 @@
  ],
  "indice": {
   "s400": "s-400",
+  "s300": "s-300",
   "radar92n6": "radar-92n6",
   "hq9": "hq-9",
   "patriot": "patriot",
@@ -15470,6 +15664,9 @@
   "merkava4": "merkava-4",
   "leclerc": "leclerc",
   "challenger3": "challenger-3",
+  "challenger2": "challenger-2",
+  "t64bv": "t-64bv",
+  "type96a": "type-96a",
   "type10": "type-10",
   "altay": "altay",
   "arjunmk1a": "arjun-mk1a",
@@ -15578,6 +15775,7 @@
   "su30": "su-30",
   "mig29": "mig-29",
   "tu160": "tu-160",
+  "j16": "j-16",
   "j20": "j-20",
   "j10c": "j-10c",
   "j35": "j-35",
@@ -15673,6 +15871,7 @@
   "fa50": "fa-50",
   "kc390": "kc-390",
   "a29": "a-29",
+  "f4e": "f-4e",
   "mq28": "mq-28",
   "a129mangusta": "a129-mangusta",
   "watchkeeper": "watchkeeper",
@@ -15971,6 +16170,15 @@
   "triumf": "s-400",
   "sa21": "s-400",
   "growler": "s-400",
+  "s300pspmulanzador5p85s": "s-300",
+  "s300pspmu": "s-300",
+  "s300ps": "s-300",
+  "s300pmu": "s-300",
+  "s300pmu2": "s-300",
+  "sa10": "s-300",
+  "grumble": "s-300",
+  "favorit": "s-300",
+  "5p85s": "s-300",
   "radar92n6es400": "radar-92n6",
   "radar92n6e": "radar-92n6",
   "92n6": "radar-92n6",
@@ -16357,7 +16565,21 @@
   "charleclerc": "leclerc",
   "challenger3carrodecombate": "challenger-3",
   "challenger": "challenger-3",
-  "challenger2": "challenger-3",
+  "challengeriii": "challenger-3",
+  "cr3": "challenger-3",
+  "challenger2carrodecombate": "challenger-2",
+  "challengerii": "challenger-2",
+  "cr2": "challenger-2",
+  "t64bvcarrodecombate": "t-64bv",
+  "t64": "t-64bv",
+  "t64b": "t-64bv",
+  "t64bm": "t-64bv",
+  "bulat": "t-64bv",
+  "type96acarrodecombate": "type-96a",
+  "type96": "type-96a",
+  "tipo96": "type-96a",
+  "ztz96": "type-96a",
+  "ztz96a": "type-96a",
   "type10carrodecombate": "type-10",
   "tipo10": "type-10",
   "altaycarrodecombate": "altay",
@@ -16879,6 +17101,9 @@
   "blackjack": "tu-160",
   "cisneblanco": "tu-160",
   "whiteswan": "tu-160",
+  "j16cazabiplaza": "j-16",
+  "shenyangj16": "j-16",
+  "zhongjian": "j-16",
   "j20cazafurtivo": "j-20",
   "mightydragon": "j-20",
   "j10ccaza": "j-10c",
@@ -17385,6 +17610,12 @@
   "supertucano": "a-29",
   "emb314": "a-29",
   "tucano": "a-29",
+  "f4ephantomiicazabombardero": "f-4e",
+  "f4ephantomii": "f-4e",
+  "f4": "f-4e",
+  "phantom": "f-4e",
+  "phantomii": "f-4e",
+  "f4phantom": "f-4e",
   "mq28ghostbatdrondecombate": "mq-28",
   "mq28ghostbat": "mq-28",
   "ghostbat": "mq-28",

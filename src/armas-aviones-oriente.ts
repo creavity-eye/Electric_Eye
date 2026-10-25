@@ -663,6 +663,9 @@ const ESQ = {
   chnClaro: {camo: {tipo: 'liso', colores: ['#949DA4']}, vientre: '#A7AFB4', radomo: '#AEB4B8', insignia: 'chn', numero: '#1E2124'} as Esquema,
   chnFlanker: {camo: {tipo: 'astillas', colores: ['#9AA7B1', '#6F8090'], semilla: 31}, vientre: '#B9C6CE', radomo: '#BFC6CA',
     insignia: 'chn', numero: '#1E2124'} as Esquema,
+  // J-16: gris medio uniforme de baja visibilidad, radomo gris oscuro (fotos del EPL de 2016 en adelante).
+  j16: {camo: {tipo: 'liso', colores: ['#7B848C']}, vientre: '#8C949B', radomo: '#4E555C', insignia: 'chn', numero: '#2B2F33',
+    brillo: 0.15} as Esquema,
   j20: {camo: {tipo: 'liso', colores: ['#5A6169']}, vientre: '#5E656C', radomo: '#565D65', insignia: 'chn', numero: '#B8BEC4',
     brillo: 0.1} as Esquema,
   h6: {camo: {tipo: 'liso', colores: ['#A7AFB5']}, vientre: '#B9C0C5', radomo: '#E4E6E4', insignia: 'chn', numero: '#1E2124',
@@ -1249,12 +1252,12 @@ const enDeriva = (x: number, z: number, cant: number, h: number) => [x + h * Mat
  * Silueta: morro caído con la bola IRST, LERX curvos, «centroplano» plano entre góndolas muy separadas con tomas
  * rectangulares, derivas verticales sobre vigas exteriores con aletas ventrales y el aguijón de cola largo.
  */
-const flanker = (biplaza: boolean) => (pais?: string) => {
-  const tabla: Record<string, Esquema> = biplaza
+const flanker = (biplaza: boolean, j16 = false) => (pais?: string) => {
+  const tabla: Record<string, Esquema> = j16 ? {CHN: ESQ.j16} : biplaza
     ? {RUS: ESQ.flankerRus, IND: ESQ.ind, CHN: ESQ.chnFlanker, DZA: ESQ.dza, IDN: ESQ.idn, VNM: ESQ.vnm, MYS: ESQ.mys}
     : {RUS: ESQ.flankerRus, CHN: ESQ.chnFlanker, EGY: ESQ.egy, IRN: con(ESQ.flankerRus, 'irn')};
-  const p = pinturas(elegir(pais, ESQ.flankerRus, tabla, {KAZ: 'kaz', BLR: 'blr', VEN: 'ven', MMR: 'mmr', ARM: 'srb'}));
-  const k = biplaza ? 'su30' : 'su35';
+  const p = pinturas(elegir(pais, j16 ? ESQ.j16 : ESQ.flankerRus, tabla, {KAZ: 'kaz', BLR: 'blr', VEN: 'ven', MMR: 'mmr', ARM: 'srb'}));
+  const k = j16 ? 'j16' : biplaza ? 'su30' : 'su35';
   const g = new THREE.Group();
   const {mallas: piel} = fuselaje(g, p, 'flanker', [
     [11.0, 0.01, 0.02, -0.02, -0.05, 2, 2], [10.3, 0.3, 0.2, -0.32, -0.08, 2.2, 2.2], [9.0, 0.55, 0.44, -0.55, -0.08, 2.3, 2.3],
@@ -1282,7 +1285,7 @@ const flanker = (biplaza: boolean) => (pais?: string) => {
   // Remates dieléctricos oscuros en lo alto de las derivas y aletas ventrales.
   for (const s of [-1, 1]) caja(g, std('#30353A', 0.6, 0.1), 0.1, 1.5, 0.22, s * 2.3, -8.15, 3.75);
   derivas(g, superficie('flanker-ventral', [[0, -5.2, 1.8, 0, 0.05], [0.9, -6.2, 1.0, 0, 0.04]], 6), p, 2.3, 0, -0.2, Math.PI - 0.08);
-  if (biplaza) alas(g, superficie('su30-canard', [[0.8, 5.0, 1.9, 0.32, 0.035], [2.9, 3.85, 0.85, 0.32, 0.03]], 8), p);
+  if (biplaza && !j16) alas(g, superficie('su30-canard', [[0.8, 5.0, 1.9, 0.32, 0.035], [2.9, 3.85, 0.85, 0.32, 0.03]], 8), p);
   for (const s of [-1, 1]) tobera(g, k, s * 1.35, -8.6, -0.55, 0.58, 1.0, biplaza ? 0 : 0.03);
   // Cabina: burbuja con marco del parabrisas y, en el Su-30, dos pilotos en tándem con arco intermedio.
   cabina(g, k, biplaza
@@ -1294,8 +1297,13 @@ const flanker = (biplaza: boolean) => (pais?: string) => {
   // Puntas: contramedidas (Su-35) o raíles con R-73 (Su-30). Armamento: R-77 bajo las tomas, R-27 y R-73 bajo el ala.
   if (!biplaza) for (const s of [-1, 1]) poner(g, torno('flanker-cme', [[-3.0, 0.02], [-2.8, 0.15], [-0.4, 0.15], [0, 0.02]], 14),
     std('#3A3F44', 0.5, 0.2), s * 7.3, -2.2, 0);
-  else for (const s of [-1, 1]) misil(g, 'r73', s * 7.3, -2.5, 0.05, 0);
-  for (const s of [-1, 1]) {
+  else for (const s of [-1, 1]) misil(g, j16 ? 'pl10' : 'r73', s * 7.3, -2.5, 0.05, 0);
+  if (j16) for (const s of [-1, 1]) {
+    misil(g, 'pl15', s * 1.35, 1.5, -1.22, 0.12);
+    misil(g, 'pl15', s * 4.2, -0.4, -0.08, 0.3);
+    misil(g, 'pl10', s * 5.8, -1.7, -0.06, 0.25);
+  }
+  else for (const s of [-1, 1]) {
     misil(g, 'r77', s * 1.35, 1.5, -1.22, 0.12);
     misil(g, 'r27', s * 4.2, -0.4, -0.08, 0.3);
     misil(g, 'r73', s * 5.8, -1.7, -0.06, 0.25);
@@ -1304,7 +1312,7 @@ const flanker = (biplaza: boolean) => (pais?: string) => {
   const [xi, zi] = enDeriva(2.3, 0.22, 0, 1.9);
   insignias(g, aletas, p, xi + 0.06, -6.6, zi, 1.0, 'lado', 0, true);
   insignias(g, ala.arriba, p, 5.5, -2.6, 0.12, 1.1, 'arriba');
-  numeros(g, piel, p, biplaza ? '24' : '07', 0.8, 7.9, -0.1, 0.5);
+  numeros(g, piel, p, j16 ? '61' : biplaza ? '24' : '07', 0.8, 7.9, -0.1, 0.5);
   return normalizar(g, 21.9);
 };
 
@@ -1678,6 +1686,10 @@ export const ARMAS_AVIONES_ORIENTE: Record<string, Arma> = {
     crear: nueva(mig29)},
   'tu-160': {nombre: 'Tu-160 (bombardero estratégico)', tipo: 'avion', origen: 'RUS', paises: ['RUS'], metros: [54.1, 55.7, 13.1],
     crear: nueva(tu160)},
+  // Shenyang J-16 (China): Flanker biplaza sin canards (derivado del Su-30MKK/J-11B), 21,9 × 14,7 × 6,36 m (Shenyang /
+  // Wikipedia); misiles PL-15 y PL-10, radar AESA y gris de baja visibilidad. Fotos libres: Wikimedia Commons «Shenyang J-16».
+  'j-16': {nombre: 'J-16 (caza biplaza)', tipo: 'avion', origen: 'CHN', paises: ['CHN'], metros: [21.9, 14.7, 6.36],
+    crear: nueva(flanker(true, true))},
   'j-20': {nombre: 'J-20 (caza furtivo)', tipo: 'avion', origen: 'CHN', paises: ['CHN'], metros: [20.4, 13.0, 4.45], crear: nueva(j20)},
   'j-10c': {nombre: 'J-10C (caza)', tipo: 'avion', origen: 'CHN', paises: ['CHN', 'PAK'], metros: [16.9, 9.75, 5.43], crear: nueva(j10)},
   'j-35': {nombre: 'J-35 (caza furtivo)', tipo: 'avion', origen: 'CHN', paises: ['CHN', 'PAK'], metros: [17.3, 11.5, 4.8], crear: nueva(j35)},

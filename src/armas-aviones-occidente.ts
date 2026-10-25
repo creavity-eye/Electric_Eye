@@ -663,6 +663,8 @@ const ESCARAPELAS: Record<string, Dibujo> = {
   ITA: aros('#C8202F', '#F4F4F4', '#1A8A3F'),
   ESP: aros('#C8202F', '#F2C230', '#C8202F'),
   GRC: aros('#1D5AAE', '#F4F4F4', '#1D5AAE'),
+  // Irán (F-4E, F-5): aros verde, blanco y rojo.
+  IRN: aros('#239F40', '#F4F4F4', '#DA0000'),
   IND: aros('#F08A24', '#F4F4F4', '#178A3A'),
   ISR: (c, s) => {
     aros('#2050A8', '#F4F4F4')(c, s);

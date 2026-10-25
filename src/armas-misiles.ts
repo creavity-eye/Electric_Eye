@@ -1344,6 +1344,41 @@ const s400 = () => {
   return normalizar(g, {tipo: 'defensa'});
 };
 
+/**
+ * S-300PS / PMU «Favorit» (SA-10B Grumble): lanzador 5P85S sobre el mismo MAZ-543M (8×8, 11,65 × 3,05 m, ruedas de
+ * Ø 1,5 m). Lo que lo distingue del 5P85SM2 del S-400: cuatro contenedores 5P85 más finos y cortos (≈ 7,0 m × Ø ≈ 0,53 m
+ * para el 5V55) con los aros de refuerzo muy marcados, y la cabina de control F2K con su generador detrás de las cabinas
+ * del camión (el 5P85S es el lanzador «jefe» de la batería). Fuentes visuales libres: Wikimedia Commons (categorías
+ * «S-300PS» y «5P85S», desfiles de Kiev y museos). Cotas de la cabina y del erector: estimadas por fotografía.
+ */
+const s300 = () => {
+  const g = new THREE.Group();
+  const R = 0.76;
+  const ejes = [4.25, 2.05, -1.25, -3.45];
+  bastidor(g, -5.85, 5.4, 0.95, 0.55);
+  tren(g, {ejes, R, ar: 0.6, via: 1.2}, ejes);
+  for (const s of [-1, 1]) cabina(g, {x: s * 1.0, yF: 5.85, largo: 2.45, ancho: 1.05, z0: 1.0, alto: 1.95, hMorro: 0.78, ret: 0.12,
+    incl: 0.42, panos: 1, arco: [4.25, R, R + 0.1], rejilla: false});
+  cajaS(g, camo(), 0.9, 2.3, 1.05, 0, 4.7, 1.15, 1.6, 0.12);
+  caja(g, rejilla(), 0.7, 0.04, 0.6, 0, 5.86, 1.3);
+  cajaS(g, oscuro(), 0.95, 0.3, 0.32, 0, 5.92, 0.88, 1.0, 0.2);
+  plataforma(g, 3.0, -5.9, 3.35, 1.42);
+  // Cabina de control F2K: más alta y larga que el módulo del S-400, con el generador y su escape delante.
+  modulo(g, 2.9, 2.3, 1.45, 0, 1.9, 1.64);
+  cajaS(g, camo(), 1.2, 0.7, 0.75, 0.75, 3.35, 1.64, 1.0, 0.12);
+  cilindro(g, oscuro(), 0.09, 0.09, 0.6, 1.2, 3.4, 2.7, 10);
+  for (const s of [-1, 1]) {
+    cajaS(g, camo(), 0.4, 1.4, 0.5, s * 1.25, -0.2, 0.9, 1.2, 0.15);
+    poner(g, geoCilY(0.25, 1.4, 16), camo(), s * 1.22, -2.35, 1.12);
+  }
+  paqueteVertical(g, {yP: -5.85, zP: 1.3, r: 0.27, L: 7.0, cols: [-0.31, 0.31], filas: [0.53, 1.15], aros: 7}, 1.64);
+  for (const s of [-1, 1]) {
+    gato(g, s * 1.62, -5.5, 1.45, s * 0.3);
+    gato(g, s * 1.62, 0.6, 1.45, s * 0.3);
+  }
+  return normalizar(g, {tipo: 'defensa'});
+};
+
 /** Textura de la cara de un radar de barrido electrónico: rejilla de elementos y marco (gris o beige). */
 const texCaraRadar = (clave: string, fondo: string, dibujo: (c: CanvasRenderingContext2D, w: number, h: number) => void) =>
   lienzo(`radar|${clave}`, 512, 512, (c, w, h) => {
@@ -2186,6 +2221,9 @@ const USUARIOS_S400 = ['RUS', 'CHN', 'IND', 'TUR', 'BLR'];
  */
 export const ARMAS_MISILES: Record<string, Arma> = Object.fromEntries([
   pieza('s-400', {nombre: 'S-400 Triumf (lanzador 5P85SM2)', tipo: 'defensa', origen: 'RUS', paises: USUARIOS_S400, metros: [13.2, 3.6, 9.4]}, s400),
+  pieza('s-300', {nombre: 'S-300PS / PMU (lanzador 5P85S)', tipo: 'defensa', origen: 'RUS',
+    paises: ['UKR', 'RUS', 'BLR', 'IRN', 'GRC', 'BGR', 'SVK', 'ARM', 'AZE', 'KAZ', 'CHN', 'VNM', 'DZA', 'EGY', 'VEN', 'SYR'],
+    metros: [12.7, 3.6, 8.9]}, s300),
   pieza('radar-92n6', {nombre: 'Radar 92N6E (S-400)', tipo: 'defensa', origen: 'RUS', paises: USUARIOS_S400, metros: [13.0, 3.6, 6.7]}, radar92n6),
   pieza('hq-9', {nombre: 'HQ-9 (lanzador)', tipo: 'defensa', origen: 'CHN', paises: ['CHN', 'PAK', 'TKM', 'UZB'], metros: [13.4, 3.6, 8.9]}, hq9),
   pieza('patriot', {nombre: 'Patriot PAC-3 (lanzador M903)', tipo: 'defensa', origen: 'USA', paises: OTAN_PATRIOT, metros: [17.9, 2.9, 5.2]}, patriot),

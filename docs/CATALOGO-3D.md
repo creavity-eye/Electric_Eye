@@ -2,7 +2,7 @@
 
 <!-- Generado por scripts/generar-tabla-catalogo3d.mjs desde servidor/catalogo3d.json: no editar a mano. -->
 
-Las **577 piezas 3D** de Electric Eye, una tabla por familia. Todas se construyen en el navegador
+Las **583 piezas 3D** de Electric Eye, una tabla por familia. Todas se construyen en el navegador
 (Three.js, sin archivos de modelo) a partir de las medidas públicas de cada clase. **Medidas** es largo × ancho × alto
 en metros (en los aviones, largo × envergadura × alto; en los monumentos, la planta y la altura). **Usuarios** son los
 países que la usan: al pedirla con un país, sale con su camuflaje, escarapelas y bandera (salvo las piezas sin marcas
@@ -16,15 +16,15 @@ Eiffel»). Herramientas del MCP: `buscar_modelos_3d` y `anadir_elementos` (ver l
 
 | Familia | Piezas |
 |---|---:|
-| [Aviones](#aviones) | 32 |
+| [Aviones](#aviones) | 34 |
 | [Helicópteros](#helicópteros) | 12 |
 | [Drones](#drones) | 12 |
-| [Blindados y carros](#blindados-y-carros) | 68 |
+| [Blindados y carros](#blindados-y-carros) | 71 |
 | [Buques](#buques) | 49 |
 | [Submarinos](#submarinos) | 20 |
 | [Lanzadores de misiles](#lanzadores-de-misiles) | 27 |
 | [Misiles](#misiles) | 46 |
-| [Defensa antiaérea](#defensa-antiaérea) | 24 |
+| [Defensa antiaérea](#defensa-antiaérea) | 25 |
 | [Ejércitos de época: Antigüedad](#ejércitos-de-época-antigüedad) | 9 |
 | [Ejércitos de época: Edad Media](#ejércitos-de-época-edad-media) | 8 |
 | [Ejércitos de época: Edad Moderna](#ejércitos-de-época-edad-moderna) | 8 |
@@ -43,13 +43,13 @@ Eiffel»). Herramientas del MCP: `buscar_modelos_3d` y `anadir_elementos` (ver l
 | [Un icono por ciudad: Europa](#un-icono-por-ciudad-europa) | 21 |
 | [Un icono por ciudad: América y Oceanía](#un-icono-por-ciudad-américa-y-oceanía) | 15 |
 | [Un icono por ciudad: las que faltaban](#un-icono-por-ciudad-las-que-faltaban) | 4 |
-| **Total** | **577** |
+| **Total** | **583** |
 
 ## Aviones
 
 <p align="center"><img src="img/arsenal-aviones-occidente.jpg" alt="Aviones" width="49%"> <img src="img/arsenal-aviones-oriente.jpg" alt="Aviones" width="49%"> <img src="img/arsenal-huecos-detalle-aviones.jpg" alt="Aviones" width="49%"></p>
 
-Cazas, bombarderos y apoyo, con la pintura de cada fuerza aérea. 32 piezas.
+Cazas, bombarderos y apoyo, con la pintura de cada fuerza aérea. 34 piezas.
 
 | Pieza | Clave | País de origen | Usuarios | Medidas (m) |
 |---|---|---|---|---|
@@ -58,6 +58,7 @@ Cazas, bombarderos y apoyo, con la pintura de cada fuerza aérea. 32 piezas.
 | Su-30 (caza biplaza) | `su-30` | Rusia | Rusia, India, China, Argelia, Vietnam, Indonesia, Malasia, Kazajistán, Bielorrusia, Venezuela, Myanmar, Armenia | 21,9 × 14,7 × 6,4 |
 | MiG-29 (caza) | `mig-29` | Rusia | Rusia, Corea del Norte, India, Argelia, Polonia, Ucrania, Egipto, Irán, Siria, Serbia, Perú, Kazajistán, Myanmar, Bielorrusia | 17,32 × 11,36 × 4,73 |
 | Tu-160 (bombardero estratégico) | `tu-160` | Rusia | Rusia | 54,1 × 55,7 × 13,1 |
+| J-16 (caza biplaza) | `j-16` | China | China | 21,9 × 14,7 × 6,36 |
 | J-20 (caza furtivo) | `j-20` | China | China | 20,4 × 13 × 4,45 |
 | J-10C (caza) | `j-10c` | China | China, Pakistán | 16,9 × 9,75 × 5,43 |
 | J-35 (caza furtivo) | `j-35` | China | China, Pakistán | 17,3 × 11,5 × 4,8 |
@@ -85,6 +86,7 @@ Cazas, bombarderos y apoyo, con la pintura de cada fuerza aérea. 32 piezas.
 | FA-50 Fighting Eagle (caza ligero) | `fa-50` | Corea del Sur | Corea del Sur, Polonia, Filipinas, Irak, Indonesia, Tailandia, Malasia | 13,14 × 9,45 × 4,82 |
 | KC-390 Millennium (transporte y cisterna) | `kc-390` | Brasil | Brasil, Portugal, Hungría, Países Bajos, Austria, Suecia, Chequia, Eslovaquia, Corea del Sur | 35,2 × 35,05 × 11,84 |
 | A-29 Super Tucano (ataque ligero) | `a-29` | Brasil | Brasil, Colombia, Chile, Ecuador, República Dominicana, Indonesia, Filipinas, Nigeria, Líbano, Portugal | 11,38 × 11,14 × 3,97 |
+| F-4E Phantom II (caza bombardero) | `f-4e` | Estados Unidos | Irán, Turquía, Grecia | 19,2 × 11,7 × 5 |
 
 ## Helicópteros
 
@@ -132,7 +134,7 @@ Drones armados y de vigilancia, municiones merodeadoras y el dron naval Sea Baby
 
 <p align="center"><img src="img/arsenal-blindados.jpg" alt="Blindados y carros" width="49%"> <img src="img/arsenal-terrestre-paises.jpg" alt="Blindados y carros" width="49%"> <img src="img/arsenal-huecos-detalle-artilleria.jpg" alt="Blindados y carros" width="49%"></p>
 
-Carros de combate, vehículos de combate de infantería y artillería autopropulsada. 68 piezas.
+Carros de combate, vehículos de combate de infantería y artillería autopropulsada. 71 piezas.
 
 | Pieza | Clave | País de origen | Usuarios | Medidas (m) |
 |---|---|---|---|---|
@@ -145,6 +147,9 @@ Carros de combate, vehículos de combate de infantería y artillería autopropul
 | Merkava Mk IV (carro de combate) | `merkava-4` | Israel | Israel | 9,04 × 3,72 × 2,66 |
 | Leclerc (carro de combate) | `leclerc` | Francia | Francia, Emiratos Árabes Unidos, Jordania | 9,87 × 3,71 × 2,53 |
 | Challenger 3 (carro de combate) | `challenger-3` | Reino Unido | Reino Unido | 11,5 × 3,5 × 2,5 |
+| Challenger 2 (carro de combate) | `challenger-2` | Reino Unido | Reino Unido, Ucrania, Omán | 11,55 × 3,52 × 2,49 |
+| T-64BV (carro de combate) | `t-64bv` | Ucrania | Ucrania, Rusia | 9,23 × 3,42 × 2,17 |
+| Type 96A (carro de combate) | `type-96a` | China | China | 9,33 × 3,37 × 2,29 |
 | Type 10 (carro de combate) | `type-10` | Japón | Japón | 9,42 × 3,24 × 2,3 |
 | Altay (carro de combate) | `altay` | Turquía | Turquía | 10,3 × 3,9 × 2,6 |
 | Arjun Mk1A (carro de combate) | `arjun-mk1a` | India | India | 10,64 × 3,86 × 2,32 |
@@ -387,11 +392,12 @@ Misiles balísticos, de crucero e hipersónicos; vuelan por su ruta orientados a
 
 <p align="center"><img src="img/arsenal-aereo-detalle-defensa.jpg" alt="Defensa antiaérea" width="49%"> <img src="img/cupula-de-hierro.jpg" alt="Defensa antiaérea" width="49%"></p>
 
-Lanzadores y radares de defensa antiaérea y antimisil. 24 piezas.
+Lanzadores y radares de defensa antiaérea y antimisil. 25 piezas.
 
 | Pieza | Clave | País de origen | Usuarios | Medidas (m) |
 |---|---|---|---|---|
 | S-400 Triumf (lanzador 5P85SM2) | `s-400` | Rusia | Rusia, China, India, Turquía, Bielorrusia | 13,2 × 3,6 × 9,4 |
+| S-300PS / PMU (lanzador 5P85S) | `s-300` | Rusia | Ucrania, Rusia, Bielorrusia, Irán, Grecia, Bulgaria, Eslovaquia, Armenia, Azerbaiyán, Kazajistán, China, Vietnam, Argelia, Egipto, Venezuela, Siria | 12,7 × 3,6 × 8,9 |
 | Radar 92N6E (S-400) | `radar-92n6` | Rusia | Rusia, China, India, Turquía, Bielorrusia | 13 × 3,6 × 6,7 |
 | HQ-9 (lanzador) | `hq-9` | China | China, Pakistán, Turkmenistán, Uzbekistán | 13,4 × 3,6 × 8,9 |
 | Patriot PAC-3 (lanzador M903) | `patriot` | Estados Unidos | Estados Unidos, Alemania, Japón, Arabia Saudí, Polonia, Israel, Corea del Sur, Taiwán, Ucrania, España, Países Bajos, Grecia, Rumanía, Suecia, Suiza, Emiratos Árabes Unidos, Catar, Kuwait, Baréin | 17,9 × 2,9 × 5,2 |

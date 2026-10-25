@@ -2145,6 +2145,151 @@ const k9 = (pais: string) => {
 
 // ── Catálogo ─────────────────────────────────────────────────────────────────────
 
+// ── Carros que faltaban al arsenal por país (T-64BV, Challenger 2, Type 96A) ────────────────
+
+/**
+ * T-64BV (Járkov/Malyshev, Ucrania; el carro más numeroso de Ucrania). Casco 6,54 m, 9,23 m con cañón, 3,42 m de ancho,
+ * 2,17 m al techo de la torre (ficha de Malyshev / Wikipedia). Lo que lo separa del T-72 a simple vista: seis ruedas de
+ * rodaje PEQUEÑAS (Ø 550 mm, de llanta de acero con amortiguación interior) y cuatro rodillos de retorno, torre más baja
+ * y achatada cubierta entera de ladrillos Kontakt-1 (frente, mejillas y techo) y glacis también con Kontakt-1, cajón de
+ * lanzagranadas 902A de cuatro tubos a cada lado, cúpula del jefe con la NSVT y faldones de goma. Fuentes visuales libres:
+ * fotos de Wikimedia Commons (categoría «T-64BV», desfiles de Kiev 2016-2018). Pintura: verde ucraniano.
+ */
+const t64bv = (pais: string) => {
+  const g = new THREE.Group();
+  const M = materiales(pais);
+  tren(g, M, {x: 1.38, ancho: 0.54, ruedas: Array.from({length: 6}, (_, i) => [-2.15 + i * 0.84, 0.36, 0.275] as [number, number, number]),
+    motriz: [-3.0, 0.62, 0.3], tensora: [2.92, 0.56, 0.27], rodillos: [[-2.05, 0.9, 0.07], [-0.7, 0.92, 0.07], [0.65, 0.92, 0.07], [2.0, 0.9, 0.07]],
+    paso: 0.14});
+  cascoSovietico(g, M, 't64', -3.27, 3.27, 1.3);
+  // Kontakt-1 en el glacis: tres filas de ladrillos en V.
+  const gl = glacis(g, 3.22, 0.92, 1.8, 1.3);
+  losetas(gl.s, M, 6, 3, 0.3, gl.largo / 3 - 0.03, 0.09, 0.025, M.era);
+  faldones(g, M, {x: 1.66, y0: -3.1, y1: 3.0, z0: 0.6, z1: 1.04, n: 8, pesados: 0, grueso: 0.03, ligero: M.sombra, fino: 0.03});
+  for (const s of [-1, 1]) bidon(g, M, s * 0.55, -3.5, 1.05);
+  poner(g, memo('tronco', () => acabar(new THREE.CylinderGeometry(0.13, 0.13, 3.3, 10).rotateZ(Math.PI / 2))),
+    mat('madera', () => new THREE.MeshStandardMaterial({color: '#6A5038', roughness: 0.95, vertexColors: true})), 0, -3.45, 1.45);
+  // Torre: fundición baja y ancha.
+  const t = sub(g, 0, 0.3, 1.3);
+  const an = [ovalo(28, 1.08, 1.12, 1.14, 2.3), ovalo(28, 1.14, 1.18, 1.18, 2.3), ovalo(28, 1.06, 1.1, 1.12, 2.3), ovalo(28, 0.86, 0.9, 0.98, 2.2)];
+  poner(t, loft('t64-torre', an, [-0.02, 0.08, 0.36, 0.56]), M.pintura);
+  // Ladrillos Kontakt-1 en el frente (dos filas en arco), las mejillas y el techo.
+  for (const s of [-1, 1]) {
+    for (let k = 0; k < 4; k++) {
+      const a = 0.18 + k * 0.3;
+      const b = sub(t, s * Math.sin(a) * 1.14, Math.cos(a) * 1.12, 0.18, -0.25, 0, s * -a);
+      losetas(b, M, 1, 2, 0.3, 0.12, 0.2, 0.02, M.era);
+    }
+    const tp = sub(t, s * 0.5, 0.55, 0.57, -0.1);
+    losetas(tp, M, 2, 2, 0.26, 0.28, 0.06, 0.02, M.era);
+    lanzahumos(t, M, s * 0.98, 0.25, 0.42, 4, s * -0.1, s * -0.6, 0.45);
+    marca(t, pais, numero('t64', pais), s, s * 1.15, -0.4, 0.28, 0.2);
+  }
+  // Cañón KBA-3 de 125 mm con funda térmica y evacuador; bota de lona en el manto.
+  const c = sub(t, 0, 1.0, 0.36);
+  bota(c, M, 0.3, 0.13, 0.45);
+  canon(c, M, 'kba3', 4.6, 0.085, [2.2, 2.75], {manguito: 0.45});
+  // Techo: visor del tirador 1G46 a la derecha, cúpula del jefe con NSVT a la izquierda, escotilla del tirador.
+  visor(t, M, 0.42, 0.42, 0.3, 0.48, 0.42, 0.56, 2);
+  escotilla(t, M, -0.48, -0.1, 0.56, 0.36, 4);
+  ametralladora(t, M, -0.48, -0.2, 0.72, 0.15);
+  escotilla(t, M, 0.45, -0.38, 0.56, 0.28, 0);
+  poner(t, cilX(0.1, 1.5, 12), M.liso, 0, -1.15, 0.38);
+  cajaP(t, M.pintura, 1.4, 0.3, 0.3, 0, -1.08, 0.08, 0, 0.15);
+  antena(t, M, -0.65, -0.75, 0.56, 2.0);
+  return normalizar(g, {torre: true});
+};
+
+/**
+ * Challenger 2 (Vickers / BAE Systems, 1998-; en servicio británico hasta la llegada del Challenger 3 y donado a
+ * Ucrania). Casco 8,33 m, 11,55 m con cañón, 3,52 m de ancho, 2,49 m de alto (MoD / Army Technology). Torre Chobham /
+ * Dorchester de caras planas muy inclinadas con el gran cajón del TOGS II sobre el manto, periscopio estabilizado del jefe
+ * VS580 adelantado a la izquierda, visor del tirador a la derecha, cañón estriado L30A1 de 120 mm con funda y evacuador
+ * en mitad del tubo, cajones a los costados de la torre y cesta trasera; seis ruedas de rodaje con Hydrogas.
+ * Fuentes visuales libres: Wikimedia Commons («Challenger 2», OGL del MoD británico). Pintura: verde OTAN.
+ */
+const challenger2 = (pais: string) => {
+  const g = new THREE.Group();
+  const M = materiales(pais);
+  tren(g, M, {x: 1.42, ancho: 0.635, ruedas: Array.from({length: 6}, (_, i) => [-2.45 + i * 0.97, 0.46, 0.37] as [number, number, number]),
+    motriz: [-3.5, 0.78, 0.33], tensora: [3.42, 0.64, 0.3], rodillos: [[-1.95, 1.0, 0.085], [-0.35, 1.02, 0.085], [1.2, 1.02, 0.085], [2.65, 1.0, 0.085]],
+    paso: 0.17});
+  cascoOccidental(g, M, 'cr2', {yr: -4.15, yf: 4.15, zs: 1.1, cub: 1.5, yg: 2.7, ancho: 3.3, nariz: 1.26, conductor: 0});
+  faldones(g, M, {x: 1.66, y0: -4.0, y1: 4.05, z0: 0.6, z1: 1.48, n: 8, pesados: 3, grueso: 0.14, fino: 0.05});
+  const t = sub(g, 0, 0.0, 1.5);
+  // Torre de caras planas: frente en cuña muy tendida, mejillas rectas y ajetreo largo.
+  const r0 = sim([[0, 1.15], [0.4, 1.15], [1.3, 0.85], [1.62, 0.2], [1.62, -1.6], [1.5, -2.4], [0, -2.45]]);
+  const r1 = sim([[0, 0.3], [0.35, 0.3], [1.2, 0.15], [1.48, -0.1], [1.5, -1.55], [1.4, -2.3], [0, -2.35]]);
+  poner(t, loft('cr2-torre', [encoger(r0, 0.96, 0.97), r0, r1], [-0.02, 0.1, 0.72]), M.pintura);
+  for (const s of [-1, 1]) {
+    cajaP(t, M.pintura, 0.3, 1.2, 0.42, s * 1.72, -1.2, 0.12, 0, 0.12);
+    lanzahumos(t, M, s * 1.45, 0.25, 0.55, 5, s * -0.1, s * -0.7, 0.5);
+    marca(t, pais, numero('cr2', pais), s, s * 1.885, -1.2, 0.35, 0.2);
+  }
+  cesta(t, M, 2.4, 0.5, 0.32, 0, -2.7, 0.2, 51);
+  // Cañón L30A1 (estriado) con la funda y el evacuador hacia la mitad; manto ancho.
+  const c = sub(t, 0, 0.35, 0.38);
+  cajaP(c, M.pintura, 0.75, 0.6, 0.5, 0, 0.25, -0.25, 0, 0.1);
+  canon(c, M, 'l30a1', 6.25, 0.09, [2.4, 3.0], {manguito: 0.6});
+  // TOGS II: cajón blindado sobre el manto, a la derecha, con su puerta frontal.
+  const tg = sub(t, 0.55, 0.62, 0.42);
+  cajaP(tg, M.pintura, 0.5, 0.75, 0.38, 0, 0, 0, 0, 0.1);
+  caja(tg, M.sombra, 0.36, 0.03, 0.24, 0, 0.385, 0.18);
+  // Periscopio VS580 del jefe (izquierda, adelantado) y visor del tirador (derecha).
+  panoramico(t, M, -0.55, 0.05, 0.72, 0.55, 0.17);
+  visor(t, M, 0.38, 0.4, 0.3, 0.75, -0.05, 0.68, 1);
+  escotilla(t, M, -0.62, -0.75, 0.72, 0.34, 6);
+  escotilla(t, M, 0.65, -0.9, 0.72, 0.3, 2);
+  ametralladora(t, M, 0.65, -1.05, 0.82, 0);
+  antena(t, M, 1.2, -2.0, 0.72, 2.0);
+  antena(t, M, -1.2, -2.0, 0.72, 2.0);
+  return normalizar(g, {torre: true});
+};
+
+/**
+ * Type 96A / ZTZ-96A (Norinco; ≈ 2.500 en el EPL, el carro chino más numeroso). Casco ≈ 6,33 m, 9,33 m con cañón,
+ * 3,37 m de ancho, 2,29 m de alto (Army Recognition / Wikipedia). Casco de la familia T-72/Type 85 con seis ruedas de
+ * rodaje grandes y tres rodillos; torre soldada con la «punta de flecha» de bloques FY-4 en el frente, faldones con
+ * paneles FY-4 delante, lanzagranadas en los costados, cesta trasera, visor del tirador y del jefe, ametralladora de
+ * 12,7 mm, y el cañón ZPT-98 de 125 mm con funda. Fuentes visuales libres: Wikimedia Commons («Type 96A», Biatlón de
+ * Tanques 2014-2018). Pintura: camuflaje digital del EPL.
+ */
+const type96a = (pais: string) => {
+  const g = new THREE.Group();
+  const M = materiales(pais);
+  tren(g, M, {x: 1.38, ancho: 0.58, ruedas: Array.from({length: 6}, (_, i) => [-2.1 + i * 0.82, 0.46, 0.375] as [number, number, number]),
+    motriz: [-3.05, 0.72, 0.31], tensora: [2.98, 0.6, 0.28], rodillos: [[-1.6, 0.98, 0.075], [-0.05, 1.0, 0.075], [1.5, 0.98, 0.075]],
+    estilo: 'radios', paso: 0.155});
+  cascoSovietico(g, M, 't96', -3.2, 3.15, 1.36);
+  const gl = glacis(g, 3.1, 0.95, 1.65, 1.36);
+  losetas(gl.s, M, 5, 3, 0.36, gl.largo / 3 - 0.03, 0.1, 0.025, M.era);
+  faldones(g, M, {x: 1.68, y0: -3.1, y1: 3.1, z0: 0.62, z1: 1.12, n: 7, pesados: 3, grueso: 0.13, pesado: M.era, fino: 0.04});
+  for (const s of [-1, 1]) bidon(g, M, s * 0.55, -3.45, 1.1);
+  // Torre soldada de caras planas con ajetreo y la flecha de FY-4 delante.
+  const t = sub(g, 0, 0.3, 1.36);
+  const base = sim([[0, 1.05], [0.5, 1.05], [1.2, 0.6], [1.3, -0.9], [1.15, -1.7], [0, -1.8]]);
+  poner(t, loft('t96-torre', [encoger(base, 0.96, 0.97), base, encoger(base, 0.9, 0.93, -0.4)], [-0.02, 0.1, 0.62]), M.pintura);
+  cunas(t, M.era, 't96-cuna', [[0.38, 1.0], [1.3, 0.48], [1.36, 0.72], [0.38, 2.05]], [[0.38, 1.0], [1.22, 0.48], [1.26, 0.6], [0.38, 1.4]],
+    [0.04, 0.3, 0.64]);
+  for (const s of [-1, 1]) {
+    lanzahumos(t, M, s * 1.36, -0.45, 0.42, 4, s * -0.2, s * -0.7, 0.55);
+    cajaP(t, M.pintura, 0.2, 0.9, 0.36, s * 1.36, -1.25, 0.14, 0, 0.12);
+    marca(t, pais, numero('t96', pais), s, s * 1.465, -1.25, 0.33, 0.2);
+  }
+  cesta(t, M, 2.0, 0.42, 0.28, 0, -1.98, 0.25, 31);
+  const c = sub(t, 0, 1.05, 0.36);
+  cajaP(c, M.pintura, 0.62, 0.5, 0.46, 0, 0.22, -0.23, 0, 0.1);
+  canon(c, M, 'zpt98-96', 4.95, 0.085, [2.3, 2.85], {manguito: 0.55});
+  visor(t, M, 0.42, 0.45, 0.32, 0.6, 0.45, 0.62, 2);
+  panoramico(t, M, 0.55, -0.35, 0.62, 0.42, 0.15);
+  escotilla(t, M, 0.55, -0.85, 0.64, 0.28, 0);
+  escotilla(t, M, -0.55, -0.55, 0.64, 0.3, 2);
+  ametralladora(t, M, -0.55, -0.65, 0.72, 0);
+  antena(t, M, 0.95, -1.6, 0.62, 2.0);
+  antena(t, M, -0.95, -1.6, 0.62, 2.0);
+  return normalizar(g, {torre: true});
+};
+
 export const ARMAS_BLINDADOS: Record<string, Arma> = {
   'leopard-2a7': {nombre: 'Leopard 2A7 (carro de combate)', tipo: 'blindado', origen: 'DEU',
     paises: ['DEU', 'ESP', 'POL', 'HUN', 'QAT', 'NLD', 'DNK', 'SWE', 'FIN', 'NOR', 'CAN', 'GRC', 'TUR', 'SGP', 'UKR', 'LTU'],
@@ -2165,6 +2310,12 @@ export const ARMAS_BLINDADOS: Record<string, Arma> = {
     metros: [9.87, 3.71, 2.53], crear: nueva(leclerc, 'FRA')},
   'challenger-3': {nombre: 'Challenger 3 (carro de combate)', tipo: 'blindado', origen: 'GBR', paises: ['GBR'],
     metros: [11.5, 3.5, 2.5], crear: nueva(challenger3, 'GBR')},
+  'challenger-2': {nombre: 'Challenger 2 (carro de combate)', tipo: 'blindado', origen: 'GBR', paises: ['GBR', 'UKR', 'OMN'],
+    metros: [11.55, 3.52, 2.49], crear: nueva(challenger2, 'GBR')},
+  't-64bv': {nombre: 'T-64BV (carro de combate)', tipo: 'blindado', origen: 'UKR', paises: ['UKR', 'RUS'],
+    metros: [9.23, 3.42, 2.17], crear: nueva(t64bv, 'UKR')},
+  'type-96a': {nombre: 'Type 96A (carro de combate)', tipo: 'blindado', origen: 'CHN', paises: ['CHN'],
+    metros: [9.33, 3.37, 2.29], crear: nueva(type96a, 'CHN')},
   'type-10': {nombre: 'Type 10 (carro de combate)', tipo: 'blindado', origen: 'JPN', paises: ['JPN'],
     metros: [9.42, 3.24, 2.3], crear: nueva(type10, 'JPN')},
   altay: {nombre: 'Altay (carro de combate)', tipo: 'blindado', origen: 'TUR', paises: ['TUR'],
