@@ -1142,7 +1142,7 @@ const rejillasMotor = (g: THREE.Object3D, M: Mats, y0: number, y1: number, z: nu
  * manto ancho, cañón L/55 con funda térmica y evacuador, visor EMES-15 del tirador, PERI R17 del jefe, estación de
  * armas FLW 200, lanzagranadas en los costados, cajones laterales y cesta trasera.
  */
-const leopard2a7 = (pais: string) => {
+const leopard2a7 = (pais: string, v: '2a7' | '2a6' | 'strv122' = '2a7') => {
   const g = new THREE.Group();
   const M = materiales(pais);
   tren(g, M, {x: 1.45, ancho: 0.635, ruedas: Array.from({length: 7}, (_, i) => [-2.4 + i * 0.79, 0.44, 0.35] as [number, number, number]),
@@ -1151,8 +1151,8 @@ const leopard2a7 = (pais: string) => {
   // Casco inferior (entre orugas) y superior (sobre ellas) con el glacis largo y poco inclinado del Leopard 2.
   poner(g, perfil('leo-inf', [[-3.85, 0.66], [-3.7, 0.52], [3.0, 0.52], [3.9, 1.05], [3.9, 1.2], [-3.85, 1.2]], 2.25, 0.04, 1.3), M.pintura);
   poner(g, perfil('leo-sup', [[-3.92, 1.12], [3.5, 1.12], [3.93, 1.2], [3.88, 1.27], [2.6, 1.56], [-3.62, 1.58], [-3.92, 1.45]], 3.5, 0.05, 1.3), M.pintura);
-  // Protección antiminas del fondo.
-  poner(g, perfil('leo-minas', [[-2.9, 0.48], [2.8, 0.48], [3.0, 0.56], [-3.05, 0.56]], 1.9, 0.02, 1.0), M.sombra);
+  // Protección antiminas del fondo (2A7; el 2A6 base y el Strv 122 no la llevan).
+  if (v === '2a7') poner(g, perfil('leo-minas', [[-2.9, 0.48], [2.8, 0.48], [3.0, 0.56], [-3.05, 0.56]], 1.9, 0.02, 1.0), M.sombra);
   // Faldones: tres módulos pesados delante (más gruesos, con tornillería) y paneles ligeros detrás.
   for (const s of [-1, 1]) {
     for (let k = 0; k < 3; k++) {
@@ -1201,12 +1201,22 @@ const leopard2a7 = (pais: string) => {
   escotilla(t, M, 0.72, -0.55, 0.84, 0.33, 0);
   panoramico(t, M, 0.62, 0.05, 0.84, 0.52, 0.17);
   escotilla(t, M, -0.7, -0.55, 0.84, 0.33, 2);
-  rws(t, M, -0.7, -1.15, 0.84, 0.9);
+  if (v === '2a7') rws(t, M, -0.7, -1.15, 0.84, 0.9);
+  else ametralladora(t, M, -0.7, -0.75, 0.98, 0);
+  if (v === 'strv122') {
+    // Strv 122: blindaje sueco adicional de techo (placas planas sobre toda la torre) y placa extra en el glacis.
+    for (const [x, y, a, l] of [[0.95, -1.5, 0.9, 1.6], [-0.95, -1.7, 0.85, 1.4], [0, -2.5, 1.0, 0.8], [-0.95, 0.55, 0.75, 0.85]] as const) {
+      cajaP(t, M.pintura, a, l, 0.06, x, y, 0.87, 0, 0.03);
+    }
+    poner(g, perfil('strv-glacis', [[2.75, 1.58], [3.55, 1.31], [3.58, 1.37], [2.78, 1.66]], 2.9, 0.03, 1.2), M.pintura);
+  }
   barra(t, M.negro, V(0.1, -2.6, 0.84), V(0.1, -2.6, 1.35), 0.015);
   // Manto y cañón L/55 (en su grupo: eleva junto).
   const c = sub(t, 0, 1.3, 0.44);
   cajaP(c, M.pintura, 0.92, 0.72, 0.62, 0, 0.4, -0.31, 0, 0.08);
-  canon(c, M, 'l55', 5.35, 0.09, [2.2, 2.75], {manguito: 0.78});
+  // L/55 (2A6/2A7) o el L/44 más corto del Strv 122 (5,28 m frente a 6,6 m de tubo).
+  if (v === 'strv122') canon(c, M, 'l44', 4.3, 0.09, [1.75, 2.25], {manguito: 0.78});
+  else canon(c, M, 'l55', 5.35, 0.09, [2.2, 2.75], {manguito: 0.78});
   // Marcas: en los costados de la torre.
   for (const s of [-1, 1]) marca(t, pais, numero('leo', pais), s, s * 1.835, -1.95, 0.85, 0.22);
   return normalizar(g, {torre: true});
@@ -2552,6 +2562,14 @@ export const ARMAS_BLINDADOS: Record<string, Arma> = {
     metros: [11.5, 3.5, 2.5], crear: nueva(challenger3, 'GBR')},
   'challenger-2': {nombre: 'Challenger 2 (carro de combate)', tipo: 'blindado', origen: 'GBR', paises: ['GBR', 'UKR', 'OMN'],
     metros: [11.55, 3.52, 2.49], crear: nueva(challenger2, 'GBR')},
+  // Leopard 2A6 (Grecia 2A6 HEL, Canadá 2A6M): torre en cuña del 2A5 y cañón L/55, sin la estación FLW 200 del 2A7.
+  // 10,97 × 3,75 × 3,0 m (KNDS / Army Technology).
+  'leopard-2a6': {nombre: 'Leopard 2A6 (carro de combate)', tipo: 'blindado', origen: 'DEU', paises: ['DEU', 'GRC', 'CAN', 'ESP', 'NLD', 'PRT', 'FIN', 'UKR'],
+    metros: [10.97, 3.75, 3.0], crear: nueva((p) => leopard2a7(p, '2a6'), 'DEU')},
+  // Stridsvagn 122 (Leopard 2 «Improved» sueco, 1996-): cañón L/44, blindaje de techo y glacis suecos. 9,97 × 3,75 × 3,0 m
+  // (Försvarsmakten / Wikipedia «Stridsvagn 122»).
+  'strv-122': {nombre: 'Stridsvagn 122 (carro de combate)', tipo: 'blindado', origen: 'SWE', paises: ['SWE', 'UKR'],
+    metros: [9.97, 3.75, 3.0], crear: nueva((p) => leopard2a7(p, 'strv122'), 'SWE')},
   't-64bv': {nombre: 'T-64BV (carro de combate)', tipo: 'blindado', origen: 'UKR', paises: ['UKR', 'RUS'],
     metros: [9.23, 3.42, 2.17], crear: nueva(t64bv, 'UKR')},
   'type-96a': {nombre: 'Type 96A (carro de combate)', tipo: 'blindado', origen: 'CHN', paises: ['CHN'],

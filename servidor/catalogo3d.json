@@ -1921,6 +1921,71 @@
    ]
   },
   {
+   "clave": "kh-35",
+   "nombre": "Kh-35 Uran (misil antibuque)",
+   "familia": "militar",
+   "tipo": "misil",
+   "grupo": "Misiles",
+   "origen": "RUS",
+   "paises": [
+    "RUS",
+    "VNM",
+    "IND",
+    "DZA",
+    "IDN",
+    "MMR"
+   ],
+   "metros": [
+    4.4,
+    0.95,
+    0.95
+   ],
+   "tam": 0.46,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.55,
+   "pintura": false,
+   "sinonimos": [
+    "kh-35",
+    "kh35",
+    "uran",
+    "kh-35 uran",
+    "3m24",
+    "harpoonski"
+   ]
+  },
+  {
+   "clave": "rbs-15",
+   "nombre": "RBS 15 Mk3 (misil antibuque)",
+   "familia": "militar",
+   "tipo": "misil",
+   "grupo": "Misiles",
+   "origen": "SWE",
+   "paises": [
+    "SWE",
+    "FIN",
+    "DEU",
+    "POL",
+    "HRV",
+    "THA"
+   ],
+   "metros": [
+    4.33,
+    1,
+    1
+   ],
+   "tam": 0.46,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.55,
+   "pintura": false,
+   "sinonimos": [
+    "rbs 15",
+    "rbs15",
+    "rbs-15 mk3"
+   ]
+  },
+  {
    "clave": "harpoon",
    "nombre": "AGM-84 Harpoon (misil antibuque)",
    "familia": "militar",
@@ -2469,6 +2534,69 @@
     "challenger 2",
     "challenger ii",
     "cr2"
+   ]
+  },
+  {
+   "clave": "leopard-2a6",
+   "nombre": "Leopard 2A6 (carro de combate)",
+   "familia": "militar",
+   "tipo": "blindado",
+   "grupo": "Blindados y carros",
+   "origen": "DEU",
+   "paises": [
+    "DEU",
+    "GRC",
+    "CAN",
+    "ESP",
+    "NLD",
+    "PRT",
+    "FIN",
+    "UKR"
+   ],
+   "metros": [
+    10.97,
+    3.75,
+    3
+   ],
+   "tam": 0.84,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "leopard 2a6",
+    "leopard-2a6",
+    "2a6",
+    "leopard 2a6m",
+    "leopard 2a6 hel"
+   ]
+  },
+  {
+   "clave": "strv-122",
+   "nombre": "Stridsvagn 122 (carro de combate)",
+   "familia": "militar",
+   "tipo": "blindado",
+   "grupo": "Blindados y carros",
+   "origen": "SWE",
+   "paises": [
+    "SWE",
+    "UKR"
+   ],
+   "metros": [
+    9.97,
+    3.75,
+    3
+   ],
+   "tam": 0.81,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "strv 122",
+    "strv122",
+    "stridsvagn 122",
+    "stridsvagn"
    ]
   },
   {
@@ -5272,6 +5400,61 @@
    ]
   },
   {
+   "clave": "baynunah",
+   "nombre": "Clase Baynunah (corbeta)",
+   "familia": "militar",
+   "tipo": "buque",
+   "grupo": "Buques",
+   "origen": "ARE",
+   "paises": [
+    "ARE"
+   ],
+   "metros": [
+    71.3,
+    11,
+    22
+   ],
+   "tam": 0.78,
+   "vuela": false,
+   "naval": true,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "clase baynunah",
+    "baynunah class",
+    "corbeta emirati",
+    "corbeta baynunah"
+   ]
+  },
+  {
+   "clave": "choe-hyon",
+   "nombre": "Clase Choe Hyon (destructor)",
+   "familia": "militar",
+   "tipo": "buque",
+   "grupo": "Buques",
+   "origen": "PRK",
+   "paises": [
+    "PRK"
+   ],
+   "metros": [
+    144,
+    17.5,
+    44
+   ],
+   "tam": 1.06,
+   "vuela": false,
+   "naval": true,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "choe hyon",
+    "clase choe hyon",
+    "kang kon",
+    "destructor norcoreano",
+    "choe hyon class"
+   ]
+  },
+  {
    "clave": "milgem-ada",
    "nombre": "Clase Ada, MILGEM (corbeta)",
    "familia": "militar",
@@ -6312,6 +6495,39 @@
    ]
   },
   {
+   "clave": "gripen-c",
+   "nombre": "JAS 39 Gripen C/D (caza ligero)",
+   "familia": "militar",
+   "tipo": "avion",
+   "grupo": "Aviones",
+   "origen": "SWE",
+   "paises": [
+    "SWE",
+    "HUN",
+    "CZE",
+    "THA",
+    "ZAF"
+   ],
+   "metros": [
+    14.1,
+    8.4,
+    4.5
+   ],
+   "tam": 0.59,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.75,
+   "pintura": true,
+   "sinonimos": [
+    "gripen c",
+    "gripen d",
+    "gripen c/d",
+    "jas 39c",
+    "jas 39d",
+    "jas-39c"
+   ]
+  },
+  {
    "clave": "kf-21",
    "nombre": "KF-21 Boramae (caza 4,5 gen.)",
    "familia": "militar",
@@ -7347,6 +7563,104 @@
     "Бук",
     "Бук-М2",
     "Бук-М3"
+   ]
+  },
+  {
+   "clave": "s-300vm",
+   "nombre": "S-300VM Antey-2500 (lanzador 9A83M)",
+   "familia": "militar",
+   "tipo": "defensa",
+   "grupo": "Defensa antiaérea",
+   "origen": "RUS",
+   "paises": [
+    "RUS",
+    "EGY",
+    "VEN",
+    "BLR"
+   ],
+   "metros": [
+    11.84,
+    3.4,
+    10.75
+   ],
+   "tam": 0.86,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "s-300v",
+    "s300v",
+    "s-300vm",
+    "s300vm",
+    "s-300v4",
+    "antey-2500",
+    "antey 2500",
+    "sa-12",
+    "sa-23",
+    "gladiator",
+    "giant",
+    "9a83",
+    "9a83m",
+    "9a82",
+    "С-300В"
+   ]
+  },
+  {
+   "clave": "pongae-5",
+   "nombre": "Pongae-5 / KN-06 (lanzador)",
+   "familia": "militar",
+   "tipo": "defensa",
+   "grupo": "Defensa antiaérea",
+   "origen": "PRK",
+   "paises": [
+    "PRK"
+   ],
+   "metros": [
+    10.29,
+    3.44,
+    8.74
+   ],
+   "tam": 0.81,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "pongae",
+    "pongae 5",
+    "pon'gae-5",
+    "kn-06",
+    "kn06",
+    "kn 06",
+    "sam norcoreano"
+   ]
+  },
+  {
+   "clave": "siper",
+   "nombre": "Siper Blok 1 (lanzador)",
+   "familia": "militar",
+   "tipo": "defensa",
+   "grupo": "Defensa antiaérea",
+   "origen": "TUR",
+   "paises": [
+    "TUR"
+   ],
+   "metros": [
+    12.58,
+    3.48,
+    8.81
+   ],
+   "tam": 0.88,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "siper blok 1",
+    "siper block 1",
+    "siper sam",
+    "hisar-u"
    ]
   },
   {
@@ -16115,6 +16429,8 @@
   "atacms": "atacms",
   "prsm": "prsm",
   "jassmer": "jassm-er",
+  "kh35": "kh-35",
+  "rbs15": "rbs-15",
   "harpoon": "harpoon",
   "sm6": "sm-6",
   "df17": "df-17",
@@ -16133,6 +16449,8 @@
   "leclerc": "leclerc",
   "challenger3": "challenger-3",
   "challenger2": "challenger-2",
+  "leopard2a6": "leopard-2a6",
+  "strv122": "strv-122",
   "t64bv": "t-64bv",
   "type96a": "type-96a",
   "k1a1": "k1a1",
@@ -16232,6 +16550,8 @@
   "tuochiang": "tuo-chiang",
   "gamalabdelnasser": "gamal-abdel-nasser",
   "alriyadh": "al-riyadh",
+  "baynunah": "baynunah",
+  "choehyon": "choe-hyon",
   "milgemada": "milgem-ada",
   "halifax": "halifax",
   "gepard39": "gepard-39",
@@ -16267,6 +16587,7 @@
   "rafale": "rafale",
   "typhoon": "typhoon",
   "gripen": "gripen",
+  "gripenc": "gripen-c",
   "kf21": "kf-21",
   "kaan": "kaan",
   "f2": "f-2",
@@ -16299,6 +16620,9 @@
   "pantsirs1": "pantsir-s1",
   "torm2": "tor-m2",
   "bukm2": "buk-m2",
+  "s300vm": "s-300vm",
+  "pongae5": "pongae-5",
+  "siper": "siper",
   "nasams": "nasams",
   "iristslm": "iris-t-slm",
   "sampt": "samp-t",
@@ -16969,6 +17293,13 @@
   "jassm": "jassm-er",
   "agm158": "jassm-er",
   "agm158b": "jassm-er",
+  "kh35uranmisilantibuque": "kh-35",
+  "kh35uran": "kh-35",
+  "uran": "kh-35",
+  "3m24": "kh-35",
+  "harpoonski": "kh-35",
+  "rbs15mk3misilantibuque": "rbs-15",
+  "rbs15mk3": "rbs-15",
   "agm84harpoonmisilantibuque": "harpoon",
   "agm84harpoon": "harpoon",
   "agm84": "harpoon",
@@ -17052,6 +17383,13 @@
   "challenger2carrodecombate": "challenger-2",
   "challengerii": "challenger-2",
   "cr2": "challenger-2",
+  "leopard2a6carrodecombate": "leopard-2a6",
+  "2a6": "leopard-2a6",
+  "leopard2a6m": "leopard-2a6",
+  "leopard2a6hel": "leopard-2a6",
+  "stridsvagn122carrodecombate": "strv-122",
+  "stridsvagn122": "strv-122",
+  "stridsvagn": "strv-122",
   "t64bvcarrodecombate": "t-64bv",
   "t64": "t-64bv",
   "t64b": "t-64bv",
@@ -17534,6 +17872,16 @@
   "f3000s": "al-riyadh",
   "lafayettesaudi": "al-riyadh",
   "fragatasaudi": "al-riyadh",
+  "clasebaynunahcorbeta": "baynunah",
+  "clasebaynunah": "baynunah",
+  "baynunahclass": "baynunah",
+  "corbetaemirati": "baynunah",
+  "corbetabaynunah": "baynunah",
+  "clasechoehyondestructor": "choe-hyon",
+  "clasechoehyon": "choe-hyon",
+  "kangkon": "choe-hyon",
+  "destructornorcoreano": "choe-hyon",
+  "choehyonclass": "choe-hyon",
   "claseadamilgemcorbeta": "milgem-ada",
   "claseadamilgem": "milgem-ada",
   "milgem": "milgem-ada",
@@ -17691,6 +18039,12 @@
   "jas39gripene": "gripen",
   "jas39": "gripen",
   "gripene": "gripen",
+  "jas39gripencdcazaligero": "gripen-c",
+  "jas39gripencd": "gripen-c",
+  "gripend": "gripen-c",
+  "gripencd": "gripen-c",
+  "jas39c": "gripen-c",
+  "jas39d": "gripen-c",
   "kf21boramaecaza45gen": "kf-21",
   "kf21boramae": "kf-21",
   "boramae": "kf-21",
@@ -17864,6 +18218,29 @@
   "бук": "buk-m2",
   "букм2": "buk-m2",
   "букм3": "buk-m2",
+  "s300vmantey2500lanzador9a83m": "s-300vm",
+  "s300vmantey2500": "s-300vm",
+  "s300v": "s-300vm",
+  "s300v4": "s-300vm",
+  "antey2500": "s-300vm",
+  "sa12": "s-300vm",
+  "sa23": "s-300vm",
+  "gladiator": "s-300vm",
+  "giant": "s-300vm",
+  "9a83": "s-300vm",
+  "9a83m": "s-300vm",
+  "9a82": "s-300vm",
+  "с300в": "s-300vm",
+  "pongae5kn06lanzador": "pongae-5",
+  "pongae5kn06": "pongae-5",
+  "pongae": "pongae-5",
+  "kn06": "pongae-5",
+  "samnorcoreano": "pongae-5",
+  "siperblok1lanzador": "siper",
+  "siperblok1": "siper",
+  "siperblock1": "siper",
+  "sipersam": "siper",
+  "hisaru": "siper",
   "nasamslanzador": "nasams",
   "nasams2": "nasams",
   "nasams3": "nasams",

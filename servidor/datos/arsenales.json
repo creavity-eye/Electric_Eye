@@ -215,9 +215,7 @@
    },
    "helicoptero": {
     "real": "AH-64D Saraf",
-    "pieza": "ah-64e",
-    "aprox": true,
-    "falta": "AH-64D Saraf (la pieza es AH-64E)"
+    "pieza": "ah-64d"
    },
    "submarino": {
     "real": "Clase Dolphin",
@@ -260,9 +258,7 @@
    },
    "helicoptero": {
     "real": "AH-1J Cobra",
-    "pieza": "helicoptero",
-    "aprox": true,
-    "falta": "AH-1J Cobra"
+    "pieza": "ah-1j"
    },
    "submarino": {
     "real": "Clase Kilo (Tareq)",
@@ -397,9 +393,7 @@
    },
    "submarino": {
     "real": "Clase Reis (Type 214TN)",
-    "pieza": "type-212a",
-    "aprox": true,
-    "falta": "Reis / Type 214TN"
+    "pieza": "type-214"
    },
    "dron": {
     "real": "Bayraktar TB2",
@@ -523,9 +517,8 @@
    },
    "helicoptero": {
     "real": "AH-64DJ / AH-1S",
-    "pieza": "ah-64e",
-    "aprox": true,
-    "falta": "AH-64DJ / AH-1S"
+    "pieza": "ah-64d",
+    "alternativa": "ah-1j"
    },
    "submarino": {
     "real": "Clase Taigei",
@@ -617,9 +610,7 @@
    },
    "helicoptero": {
     "real": "Mi-24D",
-    "pieza": "mi-28nm",
-    "aprox": true,
-    "falta": "Mi-24D (la pieza es Mi-28NM)"
+    "pieza": "mi-24d"
    },
    "submarino": {
     "real": "Sinpo (Gorae / Hero Kim Kun Ok)",
@@ -746,9 +737,7 @@
    },
    "submarino": {
     "real": "Type 209/1400mod",
-    "pieza": "type-212a",
-    "aprox": true,
-    "falta": "Type 209/1400"
+    "pieza": "type-209"
    },
    "dron": {
     "real": "Wing Loong",
@@ -790,9 +779,7 @@
    },
    "helicoptero": {
     "real": "Mi-24 / AH-64D (préstamo; AH-64E pedidos)",
-    "pieza": "ah-64e",
-    "aprox": true,
-    "falta": "Mi-24 / AH-64D"
+    "pieza": "mi-24d"
    },
    "submarino": {
     "real": "ORP Orzeł (Kilo)",
@@ -877,9 +864,7 @@
    },
    "helicoptero": {
     "real": "HM-1 Pantera / AS550 Fennec",
-    "pieza": "helicoptero",
-    "aprox": true,
-    "falta": "AS565 Pantera / AS550 Fennec"
+    "pieza": "as565-panther"
    },
    "submarino": {
     "real": "Clase Riachuelo (Scorpène)",
@@ -1039,9 +1024,8 @@
    },
    "carro": {
     "real": "Leopard 2A6 HEL / 2A4",
-    "pieza": "leopard-2a7",
-    "aprox": true,
-    "falta": "Leopard 2A6 HEL / 2A4"
+    "pieza": "leopard-2a6",
+    "falta": "Leopard 2A4"
    },
    "buque": {
     "real": "Fragata FDI HN (Belharra)",
@@ -1059,15 +1043,11 @@
    },
    "helicoptero": {
     "real": "AH-64A/D Apache",
-    "pieza": "ah-64e",
-    "aprox": true,
-    "falta": "AH-64A/D (la pieza es AH-64E)"
+    "pieza": "ah-64d"
    },
    "submarino": {
     "real": "Clase Papanikolis (Type 214)",
-    "pieza": "type-212a",
-    "aprox": true,
-    "falta": "Papanikolis / Type 214"
+    "pieza": "type-214"
    },
    "dron": null,
    "bombardero": null,
@@ -1088,9 +1068,8 @@
    },
    "carro": {
     "real": "Leopard 2A6M / 2A4M CAN",
-    "pieza": "leopard-2a7",
-    "aprox": true,
-    "falta": "Leopard 2A6M / 2A4M CAN"
+    "pieza": "leopard-2a6",
+    "falta": "Leopard 2A4M CAN"
    },
    "buque": {
     "real": "Clase Halifax",
@@ -1112,9 +1091,7 @@
    },
    "submarino": {
     "real": "Clase Victoria",
-    "pieza": "submarino",
-    "aprox": true,
-    "falta": "Clase Victoria (Upholder)"
+    "pieza": "victoria"
    },
    "dron": null,
    "bombardero": null,
@@ -1157,9 +1134,7 @@
    },
    "submarino": {
     "real": "Clase Nagapasa (Chang Bogo / Type 209)",
-    "pieza": "type-212a",
-    "aprox": true,
-    "falta": "Nagapasa / Type 209/1400"
+    "pieza": "type-209"
    },
    "dron": {
     "real": "CH-4B",
@@ -1191,9 +1166,7 @@
    },
    "misil": {
     "real": "Kh-35 Uran",
-    "pieza": "harpoon",
-    "aprox": true,
-    "falta": "Kh-35 Uran"
+    "pieza": "kh-35"
    },
    "defensa": {
     "real": "S-300PMU1",
@@ -1266,15 +1239,11 @@
    "fuente": "https://en.wikipedia.org/wiki/List_of_equipment_of_the_Swedish_Army ; https://en.wikipedia.org/wiki/Swedish_Air_Force ; https://en.wikipedia.org/wiki/List_of_active_Swedish_Navy_ships ; https://en.wikipedia.org/wiki/RBS_15",
    "caza": {
     "real": "JAS 39 Gripen C/D",
-    "pieza": "gripen",
-    "aprox": true,
-    "falta": "Gripen C/D"
+    "pieza": "gripen-c"
    },
    "carro": {
     "real": "Stridsvagn 122",
-    "pieza": "leopard-2a7",
-    "aprox": true,
-    "falta": "Strv 122"
+    "pieza": "strv-122"
    },
    "buque": {
     "real": "Clase Visby",
@@ -1282,9 +1251,7 @@
    },
    "misil": {
     "real": "RBS 15",
-    "pieza": "exocet",
-    "aprox": true,
-    "falta": "RBS 15"
+    "pieza": "rbs-15"
    },
    "defensa": {
     "real": "Patriot (Luftvärnssystem 103)",
