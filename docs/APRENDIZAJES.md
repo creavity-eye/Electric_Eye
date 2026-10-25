@@ -137,6 +137,12 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
   sumarlos con desenfoques amplios solo para esa familia (halo 2D por pieza, sin tocar materiales). Una función pura que
   importa la capa 3D (`segmentosVida`) va en un módulo sin dependencias de navegador (`src/videojuego.ts`) para poder
   probarla en Node: `src/modelos3d.ts` no se carga fuera de Vite.
+- (H, undécima tanda) Texturas de juego sin UV ni descargas: DataTexture procedural tileable (ruido de valor periódico,
+  el periodo debe ser entero en cada eje o aparece costura; centrar la rugosidad en su media) muestreada en triplanar con
+  la posición local de la malla, inyectada en el mismo `onBeforeCompile` del clon cel tras `normal_fragment_maps`
+  (ahí ya existen `diffuseColor` y `roughnessFactor`, y aún no se han usado). Una textura por clase en un Map de módulo,
+  fuera de las propiedades del material, para que liberar una pieza no la destruya. Los bordes gastados salen de la
+  separación entre normal dura y normal media (las mismas `normalesSuavizadas` del contorno) como atributo inerte.
 - (H, séptima tanda) Un sombreado cel sobre MeshStandardMaterial sin reescribir el shader: en `onBeforeCompile`, tras
   `lights_fragment_end`, escalar `reflectedLight.directDiffuse` por banda/luminancia (con `customProgramCacheKey` propio
   para no mezclar programas). Siempre sobre clones: privatizar la copia antes, guardar los originales y conmutar al cambiar

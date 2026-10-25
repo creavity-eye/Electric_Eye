@@ -207,3 +207,70 @@ export const normalesSuavizadas = (pos: ArrayLike<number>, nor: ArrayLike<number
   }
   return out;
 };
+
+/**
+ * Texturas de juego por clase (H, tanda PBR): mapa procedural, tileable y determinista de TEXTURA_JUEGO_N² texeles RGBA
+ * (sin descargar texturas de terceros). R = rugosidad (128 = sin cambio; el shader la lleva a ×0,7…×1,3), G = suciedad
+ * (polvo y barro abajo en los de tierra, sal y óxido a chorretones en los buques), B = ruido de desgaste para los bordes
+ * gastados. Se genera una vez por clase y se comparte entre todas las piezas de esa clase (src/modelos3d.ts).
+ */
+export const TEXTURA_JUEGO_N = 128;
+type ParamTextura = {semilla: number; suciedad: number; estira: number; rugosidad: number};
+export const PARAM_TEXTURA: Record<Exclude<ClaseJuego, null>, ParamTextura> = {
+  carro: {semilla: 31, suciedad: 0.85, estira: 1, rugosidad: 0.9},
+  ruedas: {semilla: 37, suciedad: 0.7, estira: 1, rugosidad: 0.8},
+  avion: {semilla: 41, suciedad: 0.3, estira: 2.5, rugosidad: 0.5},
+  dron: {semilla: 43, suciedad: 0.35, estira: 1, rugosidad: 0.5},
+  helicoptero: {semilla: 47, suciedad: 0.5, estira: 1.5, rugosidad: 0.7},
+  buque: {semilla: 53, suciedad: 0.65, estira: 4, rugosidad: 0.8},
+};
+/** Ruido de valor periódico (periodo p celdas): tileable en los dos ejes. */
+const ruidoPer = (x: number, y: number, px: number, py: number, s: number) => {
+  const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi;
+  const ux = fx * fx * (3 - 2 * fx), uy = fy * fy * (3 - 2 * fy);
+  const mx = (k: number) => ((k % px) + px) % px, my = (k: number) => ((k % py) + py) % py;
+  const a = hash(mx(xi), my(yi), s), b = hash(mx(xi + 1), my(yi), s), c = hash(mx(xi), my(yi + 1), s), d = hash(mx(xi + 1), my(yi + 1), s);
+  return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy;
+};
+const fbmPer = (u: number, v: number, base: number, s: number, ex = 1) => {
+  let t = 0, w = 0, amp = 1;
+  for (let o = 0, p = base; o < 4; o++, p *= 2, amp *= 0.5) { t += ruidoPer(u * p * ex, v * p, p * ex, p, s + o) * amp; w += amp; }
+  return t / w;
+};
+export const texturaJuego = (clase: Exclude<ClaseJuego, null>, n = TEXTURA_JUEGO_N) => {
+  const P = PARAM_TEXTURA[clase], d = new Uint8Array(n * n * 4), rugs = new Float32Array(n * n);
+  // Rugosidad centrada en su media: la textura varía la del material, no la sube ni la baja en conjunto.
+  let rm = 0;
+  for (let k = 0; k < n * n; k++) rm += (rugs[k] = fbmPer((k % n) / n, Math.floor(k / n) / n, 4, P.semilla));
+  rm /= n * n;
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    const u = x / n, v = y / n;
+    const rug = rugs[y * n + x] - rm + 0.5;
+    // Suciedad: manchas grandes; en buques y aviones, estiradas en vertical (chorretones de sal, óxido o aceite):
+    // más celdas en u que en v, siempre un número entero para que siga siendo tileable.
+    const est = Math.max(1, Math.round(P.estira));
+    const suc = fbmPer(u, v, 3, P.semilla + 10, est) * 0.7 + fbmPer(u, v, 16, P.semilla + 20) * 0.3;
+    const sucio = Math.max(0, Math.min(1, (suc - (1 - P.suciedad) * 0.6) * 1.8));
+    const des = fbmPer(u, v, 8, P.semilla + 30);
+    const i = (y * n + x) * 4;
+    d[i] = Math.round(Math.max(0, Math.min(1, 0.5 + (rug - 0.5) * 2 * P.rugosidad)) * 255);
+    d[i + 1] = Math.round(sucio * 255);
+    d[i + 2] = Math.round(des * 255);
+    d[i + 3] = 255;
+  }
+  return d;
+};
+/**
+ * Bordes gastados (tanda PBR): por vértice, cuánto se aparta la normal dura de la media del punto (normalesSuavizadas):
+ * 0 en superficies lisas, ~0,4 en una arista de 90° (sube con el ángulo), recortado a 0..1 con ganancia ×2. El shader lo
+ * cruza con el ruido de desgaste para aclarar solo parte de las aristas (pintura saltada), no toda la silueta.
+ */
+export const bordesJuego = (pos: ArrayLike<number>, nor: ArrayLike<number>, n: number) => {
+  const sv = normalesSuavizadas(pos, nor, n), b = new Float32Array(n);
+  for (let v = 0; v < n; v++) {
+    const l = Math.hypot(nor[v * 3], nor[v * 3 + 1], nor[v * 3 + 2]) || 1;
+    const d = (nor[v * 3] * sv[v * 3] + nor[v * 3 + 1] * sv[v * 3 + 1] + nor[v * 3 + 2] * sv[v * 3 + 2]) / l;
+    b[v] = Math.max(0, Math.min(1, (1 - d) * 2));
+  }
+  return b;
+};
