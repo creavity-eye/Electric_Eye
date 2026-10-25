@@ -107,11 +107,20 @@ ensucia más las caras que miran abajo y aclara parte de las aristas vivas (atri
 normal dura y la media, `bordesJuego`). Los materiales compartidos no se tocan (regla 22). Prueba: bloque 17. Hojas:
 `docs/img/videojuego-blindados.jpg`, `docs/img/videojuego-naval.jpg`.
 
+**Fase 2, tanda final (hecha, 25-10-2026).** Tinta en el costado del portaaviones aislada con fotos de cerca
+(contorno apagado frente a cel apagado): era el contorno, no el color. El tope del grosor salía de la mayor medida de la
+malla (3 % del largo del casco, más que su propio costado); ahora sale de la medida intermedia (`medio` en
+`prepararJuego`), regla general para cualquier pieza larga y baja. Suciedad por altura real: atributos `posJuego` y
+`norJuego` (posición y normal en coordenadas de la pieza, `ponerPieza` y `posicionesPieza`) y uniforme de cota de la
+pieza; la suciedad es entera abajo y baja a `SUCIEDAD_ALTURA.arriba` en lo alto (`suciedadAltura`), y el término de
+orientación lee z (arriba en las piezas; antes leía y, el largo, y ensuciaba la popa). Escala del triplanar igual para
+todas las mallas y materiales de la pieza (coordenadas de la pieza; ya no la fija la primera malla de cada material).
+Geometrías compartidas por mallas en sitios distintos pasan a una copia ligera que comparte los demás atributos; los
+materiales compartidos no se tocan (regla 22). Prueba: bloque 18. Hojas: `docs/img/videojuego-naval.jpg`,
+`docs/img/videojuego-blindados.jpg`.
+
 **Fase 2 (lo que queda).**
-- Texturas: hecho (tanda PBR 2) el relieve procedural (abolladuras y remaches por derivadas, solo en el clon de juego) y
-  el suavizado de suciedad, desgaste y relieve según el tamaño en pantalla (nitidezJuego). Falta suciedad por altura
-  real de la pieza (ahora por orientación de la cara) y escala del triplanar por material (hoy la fija la primera malla
-  que lo estrena). El portaaviones de la hoja naval aún muestra algo de tinta en un costado de la cubierta (contorno).
+- Texturas: hecho (tandas PBR 2 y final). Nada pendiente.
 - Decorado: la rejilla de bosques es gruesa (0,1°) y las áreas urbanas de Natural Earth engloban aglomeraciones enteras
   (en la estepa de la hoja de blindados todo cae en mancha urbana: casas muy densas); falta graduar densidad por tamaño
   del núcleo o usar datos más finos (p. ej. ESA WorldCover) si se descargan.

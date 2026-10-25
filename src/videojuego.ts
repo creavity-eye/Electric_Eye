@@ -294,3 +294,31 @@ export const bordesJuego = (pos: ArrayLike<number>, nor: ArrayLike<number>, n: n
   }
   return b;
 };
+
+/**
+ * Posiciones de una malla en coordenadas de la pieza (tanda final): `m` es la matriz 4×4 (column-major, como
+ * THREE.Matrix4.elements) de la malla a la raíz del modelo. El triplanar y la altura de la suciedad leen este atributo
+ * (`posJuego`): la escala de la textura ya no depende de la malla que estrena cada material, y todas las partes de la
+ * pieza comparten la misma rejilla de mosaicos y la misma cota.
+ */
+export const posicionesPieza = (pos: ArrayLike<number>, n: number, m: ArrayLike<number>) => {
+  const o = new Float32Array(n * 3);
+  for (let v = 0; v < n; v++) {
+    const x = pos[v * 3], y = pos[v * 3 + 1], z = pos[v * 3 + 2];
+    o[v * 3] = m[0] * x + m[4] * y + m[8] * z + m[12];
+    o[v * 3 + 1] = m[1] * x + m[5] * y + m[9] * z + m[13];
+    o[v * 3 + 2] = m[2] * x + m[6] * y + m[10] * z + m[14];
+  }
+  return o;
+};
+/**
+ * Suciedad según la altura real dentro de la pieza (tanda final): h = 0 en la cota más baja de la pieza, 1 en la más
+ * alta. Abajo (orugas, faldones, línea de flotación) la suciedad entera; arriba (torre, superestructura), a
+ * SUCIEDAD_ALTURA.arriba. El shader (materialCel) hace lo mismo y lo multiplica por el término de orientación.
+ */
+export const SUCIEDAD_ALTURA = {arriba: 0.3, hasta: 0.65};
+export const suciedadAltura = (h: number) => {
+  const t = Math.max(0, Math.min(1, h / SUCIEDAD_ALTURA.hasta));
+  const s = t * t * (3 - 2 * t);
+  return 1 + (SUCIEDAD_ALTURA.arriba - 1) * s;
+};

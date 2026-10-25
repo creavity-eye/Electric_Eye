@@ -170,6 +170,12 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
   `normalContorno` = media de normales por posición cuantizada; la malla original no se toca (regla 22). Para cobertura
   del suelo bastan los GeoJSON locales (areas-urbanas, bosques) con índice de cajas por celda de 1°: casas solo en lo
   urbano elimina las casas sueltas del campo.
+- (H, tanda final) Para aislar un defecto de juego (tinta frente a color), fotografiar la pieza de cerca tres veces:
+  normal, sin contornos y sin clones cel; donde desaparece la mancha está el culpable. El tope del contorno debe salir de
+  la medida intermedia de la malla, no de la mayor: en cascos largos y bajos la mayor es el largo y el tope no frena
+  nada. Las piezas tienen z arriba (y es el largo): todo lo que dependa de «arriba/abajo» debe leer z en coordenadas de
+  la pieza, no de la malla; para eso, atributos propios en coordenadas de la pieza, separando las geometrías compartidas
+  por mallas en sitios distintos con una copia ligera.
 - (Arsenal por país, fase 1) El «equipo principal» de un país no es el más moderno sino el que más pesa en servicio hoy
   (Rusia: T-72B3 más que T-90M; China: J-16 más que J-20; Turquía: KAAN aún no sirve). El índice
   `servidor/datos/arsenales.json` guarda el nombre real y la pieza del catálogo por separado: si la pieza es un sustituto

@@ -5,7 +5,7 @@
 import type {CustomLayerInterface, Map as MapLibre} from 'maplibre-gl';
 import {MercatorCoordinate} from 'maplibre-gl';
 import * as THREE from 'three';
-import {CEL_BLANDO, CEL_PASOS, colorVida, CONTORNO_COLOR, CONTORNO_GROSOR, normalesSuavizadas, segmentosVida, TEXTURA_JUEGO_N, texturaJuego, bordesJuego, NITIDEZ_JUEGO, type ClaseJuego} from './videojuego';
+import {CEL_BLANDO, CEL_PASOS, colorVida, CONTORNO_COLOR, CONTORNO_GROSOR, normalesSuavizadas, segmentosVida, TEXTURA_JUEGO_N, texturaJuego, bordesJuego, NITIDEZ_JUEGO, posicionesPieza, SUCIEDAD_ALTURA, type ClaseJuego} from './videojuego';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {desfaseZoom} from './camara';
@@ -783,7 +783,7 @@ export const claseJuego = (modelo: string): ClaseJuego => {
  * CEL_PASOS bandas por unidad de luminancia, fundido CEL_BLANDO). El reflejo, el entorno y la luz del cielo no se tocan.
  * Siempre un clon: el material de partida (compartido entre copias y escenas) queda intacto (regla 22).
  */
-const materialCel = (x: THREE.Material, clase: ClaseJuego = null, escala = 1) => {
+const materialCel = (x: THREE.Material, clase: ClaseJuego = null, escala = 1, altura?: THREE.Vector2) => {
   const n = x.clone();
   n.userData = {...x.userData, juego: true};
   const tex = clase ? texturaClase(clase) : null;
@@ -793,11 +793,13 @@ const materialCel = (x: THREE.Material, clase: ClaseJuego = null, escala = 1) =>
       sh.uniforms.mapaJuego = {value: tex};
       sh.uniforms.escalaJuego = {value: escala};
       sh.uniforms.mediaJuego = {value: tex.userData.media};
+      // Cota de la pieza (mínimo, 1/alto) para la suciedad por altura real (tanda final).
+      sh.uniforms.alturaJuego = {value: altura ?? new THREE.Vector2(0, 1)};
       sh.vertexShader = sh.vertexShader
-        .replace('#include <common>', '#include <common>\nattribute float bordeJuego;\nvarying vec3 vPosJ;\nvarying vec3 vNorJ;\nvarying float vBordeJ;')
-        .replace('#include <begin_vertex>', '#include <begin_vertex>\n  vPosJ = position; vNorJ = normal; vBordeJ = bordeJuego;');
+        .replace('#include <common>', '#include <common>\nattribute float bordeJuego;\nattribute vec3 posJuego;\nattribute vec3 norJuego;\nvarying vec3 vPosJ;\nvarying vec3 vNorJ;\nvarying float vBordeJ;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\n  vPosJ = posJuego; vNorJ = norJuego; vBordeJ = bordeJuego;');
       sh.fragmentShader = sh.fragmentShader
-        .replace('#include <common>', '#include <common>\nuniform sampler2D mapaJuego;\nuniform float escalaJuego;\nuniform vec4 mediaJuego;\nvarying vec3 vPosJ;\nvarying vec3 vNorJ;\nvarying float vBordeJ;')
+        .replace('#include <common>', '#include <common>\nuniform sampler2D mapaJuego;\nuniform float escalaJuego;\nuniform vec4 mediaJuego;\nuniform vec2 alturaJuego;\nvarying vec3 vPosJ;\nvarying vec3 vNorJ;\nvarying float vBordeJ;')
         .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
       {
         vec3 nJ = normalize(vNorJ);
@@ -820,8 +822,12 @@ const materialCel = (x: THREE.Material, clase: ClaseJuego = null, escala = 1) =>
           if (dot(nnJ, nnJ) > 1e-12) normal = normalize(nnJ);
         }
         roughnessFactor = clamp(roughnessFactor * mix(0.7, 1.3, tJ.r), 0.04, 1.0);
-        float abajoJ = 0.55 + 0.45 * smoothstep(0.3, -0.7, nJ.y);
-        float sucJ = tJ.g * abajoJ;
+        // Caras que miran abajo (z arriba en la pieza; antes se leía y, que es el largo: ensuciaba la popa).
+        float abajoJ = 0.55 + 0.45 * smoothstep(0.3, -0.7, nJ.z);
+        // Suciedad por altura real en la pieza (tanda final): entera abajo, SUCIEDAD_ALTURA.arriba en lo alto (suciedadAltura).
+        float hJ = clamp((vPosJ.z - alturaJuego.x) * alturaJuego.y, 0.0, 1.0);
+        float altJ = mix(1.0, ${SUCIEDAD_ALTURA.arriba.toFixed(2)}, smoothstep(0.0, ${SUCIEDAD_ALTURA.hasta.toFixed(2)}, hJ));
+        float sucJ = tJ.g * abajoJ * altJ;
         diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.6, 0.53, 0.42), sucJ * 0.55);
         float gasJ = smoothstep(0.35, 0.75, vBordeJ * (0.6 + tJ.b * 0.8)) * mix(0.35, 1.0, nitJ);
         diffuseColor.rgb = mix(diffuseColor.rgb, min(diffuseColor.rgb * 1.45 + 0.06, vec3(1.0)), gasJ * 0.5);
@@ -880,6 +886,45 @@ const ponerBordes = (g: THREE.BufferGeometry) => {
     n[v * 3] = nor.getX(v); n[v * 3 + 1] = nor.getY(v); n[v * 3 + 2] = nor.getZ(v);
   }
   g.setAttribute('bordeJuego', new THREE.BufferAttribute(bordesJuego(p, n, pos.count), 1));
+};
+
+/**
+ * Atributos `posJuego` y `norJuego` (tanda final): posición y normal de cada vértice en coordenadas de la pieza, para que
+ * el triplanar tenga la misma escala en todas las mallas y la suciedad lea la altura real. Si la geometría ya los tiene
+ * con otra matriz (compartida por mallas colocadas en sitios distintos), la malla pasa a una copia ligera que comparte
+ * los demás atributos; los materiales que no los leen (estudio) los ignoran.
+ */
+const ponerPieza = (m: THREE.Mesh, mp: THREE.Matrix4) => {
+  const clave = mp.elements.map((e) => e.toFixed(5)).join(',');
+  let g = m.geometry;
+  if (!g.attributes.position) return;
+  if (g.userData.claveJuego === clave && g.attributes.posJuego) return;
+  if (g.userData.claveJuego !== undefined) {
+    const c = new THREE.BufferGeometry();
+    for (const [k, a] of Object.entries(g.attributes)) if (k !== 'posJuego' && k !== 'norJuego') c.setAttribute(k, a);
+    if (g.index) c.setIndex(g.index);
+    for (const gr of g.groups) c.addGroup(gr.start, gr.count, gr.materialIndex);
+    c.boundingBox = g.boundingBox;
+    c.boundingSphere = g.boundingSphere;
+    c.userData = {...g.userData};
+    m.geometry = g = c;
+  }
+  const pos = g.attributes.position, n = pos.count;
+  const p = new Float32Array(n * 3);
+  for (let v = 0; v < n; v++) { p[v * 3] = pos.getX(v); p[v * 3 + 1] = pos.getY(v); p[v * 3 + 2] = pos.getZ(v); }
+  g.setAttribute('posJuego', new THREE.BufferAttribute(posicionesPieza(p, n, mp.elements), 3));
+  const nor = g.attributes.normal;
+  if (nor) {
+    const nm = new THREE.Matrix3().getNormalMatrix(mp).elements, q = new Float32Array(n * 3);
+    for (let v = 0; v < n; v++) {
+      const x = nor.getX(v), y = nor.getY(v), z = nor.getZ(v);
+      const a = nm[0] * x + nm[3] * y + nm[6] * z, b = nm[1] * x + nm[4] * y + nm[7] * z, d = nm[2] * x + nm[5] * y + nm[8] * z;
+      const l = Math.hypot(a, b, d) || 1;
+      q[v * 3] = a / l; q[v * 3 + 1] = b / l; q[v * 3 + 2] = d / l;
+    }
+    g.setAttribute('norJuego', new THREE.BufferAttribute(q, 3));
+  }
+  g.userData.claveJuego = clave;
 };
 
 /** Tope del grosor del contorno: fracción de la mayor medida de cada malla (prepararJuego). */
@@ -946,15 +991,8 @@ const prepararJuego = (modelo: THREE.Object3D, clase: ClaseJuego = null): Juego 
   const cel = new Map<THREE.Mesh, THREE.Material | THREE.Material[]>();
   const mapa = new Map<THREE.Material, THREE.Material>();
   const contornos: THREE.Mesh[] = [];
-  // Escala de la textura: TEXTURA_REPETICION mosaicos por largo de pieza (la raíz va a largo 1), compensando la escala
-  // propia de la primera malla que estrena cada material.
-  let escalaMalla = 1;
-  const conv = (x: THREE.Material) => {
-    if (x.userData.propio || x.transparent || !(x as THREE.MeshStandardMaterial).isMeshStandardMaterial) return x;
-    let n = mapa.get(x);
-    if (!n) mapa.set(x, (n = materialCel(x, clase, TEXTURA_REPETICION * escalaMalla)));
-    return n;
-  };
+  // Escala de la textura (tanda final): TEXTURA_REPETICION mosaicos por largo de pieza en coordenadas de la pieza (atributo
+  // posJuego), igual para todas las mallas y materiales; antes la fijaba la escala de la primera malla de cada material.
   const mallas: THREE.Mesh[] = [];
   modelo.traverse((o) => {
     const m = o as THREE.Mesh;
@@ -962,14 +1000,28 @@ const prepararJuego = (modelo: THREE.Object3D, clase: ClaseJuego = null): Juego 
   });
   modelo.updateMatrixWorld(true);
   const inv = new THREE.Matrix4().copy(modelo.matrixWorld).invert();
+  // Cota de la pieza (para la suciedad por altura): caja de todas las mallas en coordenadas de la pieza.
+  const cajaPieza = new THREE.Box3();
+  for (const m of mallas) {
+    m.geometry.boundingBox ?? m.geometry.computeBoundingBox();
+    cajaPieza.union(m.geometry.boundingBox!.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, m.matrixWorld)));
+  }
+  const altura = cajaPieza.isEmpty() ? new THREE.Vector2(0, 1)
+    : new THREE.Vector2(cajaPieza.min.z, 1 / Math.max(cajaPieza.max.z - cajaPieza.min.z, 1e-6)); // z arriba en la pieza
+  const conv = (x: THREE.Material) => {
+    if (x.userData.propio || x.transparent || !(x as THREE.MeshStandardMaterial).isMeshStandardMaterial) return x;
+    let n = mapa.get(x);
+    if (!n) mapa.set(x, (n = materialCel(x, clase, TEXTURA_REPETICION, altura)));
+    return n;
+  };
   const tintas = new Map<number, THREE.MeshBasicMaterial>();
   let tinta: THREE.MeshBasicMaterial | null = null;
   for (const m of mallas) {
     orig.set(m, m.material);
-    const sm = new THREE.Vector3();
-    new THREE.Matrix4().multiplyMatrices(inv, m.matrixWorld).decompose(new THREE.Vector3(), new THREE.Quaternion(), sm);
-    escalaMalla = (Math.abs(sm.x) + Math.abs(sm.y) + Math.abs(sm.z)) / 3 || 1;
-    if (clase && !(m as THREE.InstancedMesh).isInstancedMesh) ponerBordes(m.geometry);
+    if (clase) {
+      if (!(m as THREE.InstancedMesh).isInstancedMesh) ponerBordes(m.geometry);
+      ponerPieza(m, new THREE.Matrix4().multiplyMatrices(inv, m.matrixWorld));
+    }
     cel.set(m, Array.isArray(m.material) ? m.material.map(conv) : conv(m.material));
     const mats = Array.isArray(m.material) ? m.material : [m.material];
     // Contorno solo en mallas opacas normales (no las instanciadas, ni cristales, estelas o marcas propias).
@@ -983,7 +1035,10 @@ const prepararJuego = (modelo: THREE.Object3D, clase: ClaseJuego = null): Juego 
     // cubierta con manchas de tinta y el buque salía como camuflaje.
     m.geometry.boundingBox ?? m.geometry.computeBoundingBox();
     const tam = m.geometry.boundingBox!.getSize(new THREE.Vector3());
-    const g = Math.round(Math.min(CONTORNO_GROSOR / escala, Math.max(tam.x, tam.y, tam.z) * CONTORNO_PARTE) * 1e5) / 1e5;
+    // Tanda final: la fracción se toma de la medida intermedia de la malla, no de la mayor: un casco largo y bajo (portaaviones)
+    // tenía un tope de 3 % de su largo, más grueso que su propio costado, y la tinta asomaba como una mancha en ese lado.
+    const medio = [tam.x, tam.y, tam.z].sort((a, b) => a - b)[1];
+    const g = Math.round(Math.min(CONTORNO_GROSOR / escala, medio * CONTORNO_PARTE) * 1e5) / 1e5;
     let t = tintas.get(g);
     if (!t) tintas.set(g, (t = materialContorno(g)));
     tinta ??= t;
