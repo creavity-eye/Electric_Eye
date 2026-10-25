@@ -469,7 +469,7 @@ const holograma = (color: string, region: Region | null, intensidad: number, fan
   transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
   polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
   uniforms: {
-    uColor: {value: new THREE.Color(color)}, uT: {value: 0}, uI: {value: intensidad},
+    uColor: {value: new THREE.Color(color)}, uT: {value: 0}, uI: {value: intensidad}, uJ: {value: 0},
     uU: {value: new THREE.Vector2(...(region?.u ?? [0, 1]))}, uV: {value: new THREE.Vector2(...(region?.v ?? [0, 1]))},
     uW: {value: new THREE.Vector2(...(region?.w ?? [0, 1]))},
   },
@@ -478,14 +478,15 @@ const holograma = (color: string, region: Region | null, intensidad: number, fan
     void main(){ vUvw = uvw; vec4 mv = modelViewMatrix*vec4(position,1.0); vV = -mv.xyz; vN = normalize(normalMatrix*normal);
       gl_Position = projectionMatrix*mv; }`,
   fragmentShader: /* glsl */ `
-    uniform vec3 uColor; uniform float uT, uI; uniform vec2 uU, uV, uW; varying vec3 vUvw; varying vec3 vN; varying vec3 vV;
+    uniform vec3 uColor; uniform float uT, uI, uJ; uniform vec2 uU, uV, uW; varying vec3 vUvw; varying vec3 vN; varying vec3 vV;
     float dentro(float x, vec2 r){ return smoothstep(r.x-0.012, r.x+0.004, x) * (1.0 - smoothstep(r.y-0.004, r.y+0.012, x)); }
     void main(){
       float k = dentro(vUvw.x, uU) * dentro(vUvw.y, uV) * dentro(vUvw.z, uW);
       if (k < 0.01) discard;
       float fres = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), ${fantasma ? '2.2' : '1.6'});
       float barrido = 0.5 + 0.5 * sin(vUvw.x * 220.0 - uT * 6.0);
-      float a = ${fantasma ? '0.01 + fres * 0.3' : '0.5 + fres * 1.25 + barrido * 0.16'};
+      // uJ: rayos X de juego (estilo videojuego, piezas estrella): filo de fresnel más vivo y barrido de escáner.
+      float a = ${fantasma ? '0.01 + fres * 0.3 + uJ * (fres * 0.45 + barrido * 0.035)' : '0.5 + fres * 1.25 + barrido * 0.16'};
       gl_FragColor = vec4(uColor * a * uI * k, 1.0);
     }`,
 });
@@ -824,7 +825,17 @@ type Escena = {
   sol: THREE.Vector3; aereo: boolean; centro: THREE.Vector3; tamano: number;
   /** La parte resaltada es una pieza interior modelada (rayos X): la cámara se acerca a ella. */
   parteInterna: boolean;
+  /** Pieza estrella con rayos X de juego (ver RAYOSX_JUEGO). */
+  estrella: boolean;
 };
+
+/**
+ * Piezas estrella con rayos X de juego (H fase 2): caza (F-15/F-16), carro de combate y Starship. Con el estilo
+ * videojuego su fuselaje fantasma pasa a cian de juego con filo de fresnel vivo y barrido de escáner, y lleva bloom.
+ * Solo cambia los uniformes de su propio ShaderMaterial (regla 22: ningún material compartido se toca).
+ */
+export const RAYOSX_JUEGO = /f-15|f-16|starship|^tanque$|abrams|leopard|t-90/;
+const COLOR_RAYOSX_JUEGO = '#5FE3FF';
 
 let renderer: THREE.WebGLRenderer | null = null;
 let lienzo: HTMLCanvasElement | null = null;
@@ -1248,7 +1259,8 @@ const construir = (e: ElemDetalle): Escena | null => {
   }
   const camara = new THREE.PerspectiveCamera(28, 16 / 9, 0.01, 12000);
   return {escena, camara, pieza: raiz, marco, familia, holo, bordes, fantasma, interior: interiorG, rotulo, guia, anclaRotulo, aro, nubes,
-    suelo: sueloMat, brillos, sol, aereo, centro: new THREE.Vector3(), tamano, parteInterna};
+    suelo: sueloMat, brillos, sol, aereo, centro: new THREE.Vector3(), tamano, parteInterna,
+    estrella: RAYOSX_JUEGO.test(clave.toLowerCase())};
 };
 
 const escenaDe = (e: ElemDetalle) => {
@@ -1528,6 +1540,13 @@ export const pintarDetalle = (ctx: CanvasRenderingContext2D, w: number, h: numbe
   for (const m of s.nubes) m.uniforms.uT.value = tiempo * 14;
   if (s.suelo) s.suelo.uniforms.uT.value = tiempo;
   for (const m of [s.holo, s.fantasma]) if (m) (m.material as THREE.ShaderMaterial).uniforms.uT.value = tiempo;
+  // Rayos X de juego: solo con el estilo videojuego y en las piezas estrella (la escena se comparte entre estilos).
+  const rayosJuego = p.estilo === 'videojuego' && e.modo === 'rayosx' && s.estrella;
+  if (s.fantasma) {
+    const u = (s.fantasma.material as THREE.ShaderMaterial).uniforms;
+    u.uJ.value = rayosJuego ? 1 : 0;
+    u.uColor.value.set(rayosJuego ? COLOR_RAYOSX_JUEGO : '#A9BECC');
+  }
   // Holograma: se enciende tras la bajada, con un parpadeo de arranque.
   const enc = suave((bajada - 0.6) / 0.3) * (e.modo === 'holograma' ? suave((tiempo - e.entrada) / 0.5) * 0.85 + 0.15 : 1);
   if (s.holo) (s.holo.material as THREE.ShaderMaterial).uniforms.uI.value = (e.modo === 'ir' ? 1.5 : e.modo === 'rayosx' ? 0.22 : 1.25) * enc * (0.9 + 0.1 * Math.sin(tiempo * 17));
@@ -1585,8 +1604,8 @@ export const pintarDetalle = (ctx: CanvasRenderingContext2D, w: number, h: numbe
   }
   // Estilo videojuego (H fase 2): bloom de juego en el héroe (sol, cielo y reflejos) y en el holograma (parte encendida,
   // contorno y rótulo 3D), y un halo de sol más generoso. El resto de estilos, como estaban.
-  const juego = p.estilo === 'videojuego' && (e.modo === 'heroe' || e.modo === 'holograma');
-  if (juego && op > 0) bloomJuego(ctx, lienzo!, w, h, op * (e.modo === 'holograma' ? 0.8 : 0.6));
+  const juego = p.estilo === 'videojuego' && (e.modo === 'heroe' || e.modo === 'holograma' || (e.modo === 'rayosx' && s.estrella));
+  if (juego && op > 0) bloomJuego(ctx, lienzo!, w, h, op * (e.modo === 'heroe' ? 0.6 : 0.8));
   if (e.modo === 'heroe' && op > 0) destelloSol(ctx, s, w, h, juego ? op * 1.7 : op);
   if (e.modo === 'ir' && op > 0) {
     // Grano del sensor y líneas de barrido.

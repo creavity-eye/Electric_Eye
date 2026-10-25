@@ -619,9 +619,11 @@ export const RADIO_ANILLO_JUEGO = 0.62;
 const crearAnilloJuego = (color: string) => {
   const g = new THREE.Group();
   const r = RADIO_ANILLO_JUEGO;
-  const halo = new THREE.MeshBasicMaterial({color, transparent: true, opacity: 0.18, depthWrite: false});
+  // Sin prueba de profundidad (H fase 2): a ras de suelo, el relieve ×2 tapaba a veces su arco trasero. Se pinta antes
+  // que la pieza (renderOrder −4), así que la pieza, que sí escribe profundidad, sigue quedando por encima.
+  const halo = new THREE.MeshBasicMaterial({color, transparent: true, opacity: 0.18, depthWrite: false, depthTest: false});
   const filo = new THREE.MeshBasicMaterial({color: new THREE.Color(color).lerp(new THREE.Color('#FFFFFF'), 0.35),
-    transparent: true, opacity: 0.9, depthWrite: false});
+    transparent: true, opacity: 0.9, depthWrite: false, depthTest: false});
   halo.userData.propio = true;
   filo.userData.propio = true;
   const mh = new THREE.Mesh(new THREE.RingGeometry(r * 0.78, r * 1.08, 64), halo);

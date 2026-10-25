@@ -116,3 +116,9 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
   `src/videojuego.ts` porque el servidor corre sin compilar, y la prueba exige que las dos copias den lo mismo. Y lo que
   depende del acabado (el anillo de selección) se crea siempre con materiales propios y se enciende en `render` según
   `aspecto`: la caché de piezas no se rehace al cambiar de estilo.
+- **Una marca de suelo sobre relieve exagerado se pinta sin prueba de profundidad, antes que la pieza** (25-10,
+  h-videojuego-4). Con el relieve ×2 el arco trasero del anillo de selección quedaba bajo la ladera; subirlo lo despegaba
+  del suelo. `depthTest: false` en sus dos materiales propios y `renderOrder` −4: el anillo se ve entero y la pieza,
+  pintada después y con profundidad, sigue encima. Y un efecto de estilo sobre una escena cacheada (rayos X de juego en
+  `src/plano-detalle.ts`) se aplica con uniformes del material propio en cada fotograma, no al construir la escena: la
+  misma escena sirve a todos los estilos (bloque 8 de `scripts/prueba-videojuego.mjs`).
