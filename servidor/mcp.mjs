@@ -25,6 +25,7 @@ import {ajustarLectura, revisarLegibilidad, revisarSolapesPantalla, sinFallosNue
 import {duracionPropuesta, LECTURA, lecturaDe, revisarLectura, revisarPlanosTexto, textoDeLectura, TIPOS_LECTURA, tramosDePlanos} from './lectura.mjs';
 import {cifrasSinFuente, datoConFuente, FUENTES_DATOS} from './datos/conectores.mjs';
 import {carpetaRevision, iniciarPuente, puenteActivo, PUERTO, PUERTO_WEB} from './puente.mjs';
+import {arsenalDePais, paisesConArsenal} from './arsenales.mjs';
 import {avisoPais, buscarModelos, exigirModelo, fichaCorta, parecidasA, PIEZAS, resolverModelo, resolverPaisCatalogo, resumenCatalogo} from './catalogo3d.mjs';
 import {anchoFichaPx, avisosCamara, BANDOS, CAMARA, colorDe, ESCALA_FICHA_GRANDE, hileraDeFichas, ICONOS_EMBLEMA, montarPlanos,
   planosDe, repartir, rotuloDe, sitioLider, vistaAprox} from './direccion.mjs';
@@ -1565,6 +1566,17 @@ servidor.registerTool('buscar_modelos_3d', {
   return texto({total: lista.length, piezas: lista.slice(0, tope).map(fichaCorta),
     ...(lista.length > tope ? {nota: `Hay ${lista.length - tope} más: afina la búsqueda o sube "max".`} : {}),
     ...(!lista.length ? {aviso: 'Nada con esos criterios. Prueba con menos palabras, en inglés, o solo por país o tipo.'} : {})});
+});
+
+servidor.registerTool('arsenal_de_pais', {
+  title: 'Arsenal de un país', description: 'Equipo principal ACTUAL de un país por categoría (caza, carro, buque, misil, defensa) ' +
+    'con la pieza 3D del catálogo para colocar (elemento: {tipo:"modelo", modelo, pais}; añade en/lugar y rumbo y pásalo a ' +
+    'anadir_elementos). «aprox» = pieza parecida porque el modelo real falta; «verificado: false» = sin fuente primaria. ' +
+    `Países: ${paisesConArsenal().join(', ')}.`,
+  inputSchema: {pais: z.string(), categorias: z.array(z.enum(['caza', 'carro', 'buque', 'misil', 'defensa'])).optional()},
+}, async ({pais, categorias}) => {
+  const r = arsenalDePais(pais, categorias);
+  return texto(r ?? {aviso: `Sin arsenal indexado para «${pais}». Hay: ${paisesConArsenal().join(', ')}. Usa buscar_modelos_3d({pais}).`});
 });
 
 servidor.registerTool('listar_capas', {

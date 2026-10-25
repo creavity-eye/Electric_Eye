@@ -104,3 +104,12 @@ Prueba: bloque 16. Hoja: `docs/img/videojuego-blindados.jpg`.
   (en la estepa de la hoja de blindados todo cae en mancha urbana: casas muy densas); falta graduar densidad por tamaño
   del núcleo o usar datos más finos (p. ej. ESA WorldCover) si se descargan.
 
+
+## Arsenal por país (fase 2, pendiente)
+- Modelos 3D que faltan (hoy sustituidos con «≈» en `servidor/datos/arsenales.json`): T-64BV (Ucrania), Challenger 2
+  (Reino Unido), Leopard 2A4 / M60T Sabra (Turquía), T-90S Bhishma (India), Siper (Turquía), S-300PS/PMU2 (Ucrania, Irán),
+  F-4E Phantom II (Irán), J-16 (China).
+- Verificar con fuente primaria lo marcado `verificado: false` (Jericho III, Tayfun, caza de Ucrania, caza y carro de Irán).
+- 20 países más: Alemania, Japón, Corea del Sur, Corea del Norte, Pakistán, Arabia Saudí, Egipto, Polonia, Italia, España,
+  Brasil, Australia, Taiwán, Grecia, Canadá, Indonesia, Vietnam, Argelia, Suecia, Emiratos Árabes Unidos.
+- Más categorías (helicóptero, submarino, dron, bombardero) y botón en el editor para colocar el arsenal de un país.

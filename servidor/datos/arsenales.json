@@ -1,0 +1,299 @@
+{
+ "aviso": "Equipo principal ACTUAL (2025-2026) por país y categoría, con piezas del catálogo 3D (servidor/catalogo3d.json). «≈» = pieza parecida en lugar del modelo real (falta en el catálogo) o dato sin fuente primaria. Fuentes: artículos de Wikipedia «List of equipment of …» y sus referencias (IISS The Military Balance 2025, sitios oficiales de cada ministerio). Revisar antes de usar como dato en pantalla. Cotejado el 2026-10-25 con la página principal citada en «fuente» (texto wiki). Las páginas de ejércitos de tierra no cubren cazas ni buques: esos quedan con verificado:false hasta cotejar las de fuerza aérea y marina.",
+ "categorias": [
+  "caza",
+  "carro",
+  "buque",
+  "misil",
+  "defensa"
+ ],
+ "paises": {
+  "USA": {
+   "nombre": "EE. UU.",
+   "fuente": "https://en.wikipedia.org/wiki/List_of_equipment_of_the_United_States_Army ; https://en.wikipedia.org/wiki/List_of_active_United_States_military_aircraft (refs. IISS Military Balance 2025)",
+   "caza": {
+    "real": "F-35A/B/C Lightning II",
+    "pieza": "f-35",
+    "verificado": false
+   },
+   "carro": {
+    "real": "M1A2 SEPv3 Abrams",
+    "pieza": "m1-abrams"
+   },
+   "buque": {
+    "real": "Destructor Arleigh Burke (Flight IIA/III)",
+    "pieza": "arleigh-burke-iii",
+    "verificado": false
+   },
+   "misil": {
+    "real": "BGM-109 Tomahawk",
+    "pieza": "tomahawk",
+    "verificado": false
+   },
+   "defensa": {
+    "real": "MIM-104 Patriot PAC-3",
+    "pieza": "patriot"
+   },
+   "consultado": "2026-10-25"
+  },
+  "RUS": {
+   "nombre": "Rusia",
+   "fuente": "https://en.wikipedia.org/wiki/List_of_equipment_of_the_Russian_Ground_Forces ; https://en.wikipedia.org/wiki/List_of_active_Russian_military_aircraft",
+   "caza": {
+    "real": "Su-35S",
+    "pieza": "su-35",
+    "verificado": false
+   },
+   "carro": {
+    "real": "T-72B3M / T-90M (el T-72B3 es el más numeroso)",
+    "pieza": "t-90m"
+   },
+   "buque": {
+    "real": "Fragata Almirante Gorshkov (proyecto 22350)",
+    "pieza": "gorshkov",
+    "verificado": false
+   },
+   "misil": {
+    "real": "9K720 Iskander-M",
+    "pieza": "iskander"
+   },
+   "defensa": {
+    "real": "S-400 Triumf",
+    "pieza": "s-400"
+   },
+   "consultado": "2026-10-25"
+  },
+  "CHN": {
+   "nombre": "China",
+   "fuente": "https://en.wikipedia.org/wiki/List_of_equipment_of_the_People%27s_Liberation_Army_Ground_Force ; https://en.wikipedia.org/wiki/List_of_active_People%27s_Liberation_Army_aircraft",
+   "caza": {
+    "real": "J-20 (el J-16 es más numeroso)",
+    "pieza": "j-20",
+    "falta": "J-16",
+    "verificado": false
+   },
+   "carro": {
+    "real": "Type 96/96A (≈2.500) y Type 99/99A (≈1.370)",
+    "pieza": "type-99a",
+    "aprox": true,
+    "falta": "Type 96/96A"
+   },
+   "buque": {
+    "real": "Destructor Type 055 Renhai",
+    "pieza": "type-055",
+    "verificado": false
+   },
+   "misil": {
+    "real": "DF-26 / DF-17",
+    "pieza": "df-26"
+   },
+   "defensa": {
+    "real": "HQ-9B",
+    "pieza": "hq-9"
+   },
+   "consultado": "2026-10-25"
+  },
+  "UKR": {
+   "nombre": "Ucrania",
+   "fuente": "https://en.wikipedia.org/wiki/List_of_equipment_of_the_Armed_Forces_of_Ukraine",
+   "caza": {
+    "real": "MiG-29 / F-16AM (donados)",
+    "pieza": "f-16"
+   },
+   "carro": {
+    "real": "T-64BV",
+    "pieza": "t-72b3",
+    "aprox": true,
+    "falta": "T-64BV"
+   },
+   "buque": {
+    "real": "Drones navales Magura V5 (la flota de superficie se perdió en 2022)",
+    "pieza": "magura-v5",
+    "verificado": false
+   },
+   "misil": {
+    "real": "R-360 Neptune",
+    "pieza": "neptune"
+   },
+   "defensa": {
+    "real": "Patriot / NASAMS / IRIS-T (donados); S-300PS propio",
+    "pieza": "patriot",
+    "falta": "S-300PS"
+   },
+   "consultado": "2026-10-25"
+  },
+  "ISR": {
+   "nombre": "Israel",
+   "fuente": "https://en.wikipedia.org/wiki/List_of_equipment_of_the_Israel_Defense_Forces",
+   "caza": {
+    "real": "F-35I Adir / F-16I Sufa",
+    "pieza": "f-35"
+   },
+   "carro": {
+    "real": "Merkava Mk IV",
+    "pieza": "merkava-4"
+   },
+   "buque": {
+    "real": "Corbeta Sa'ar 6",
+    "pieza": "saar-6"
+   },
+   "misil": {
+    "real": "Jericho III",
+    "pieza": "jericho-3"
+   },
+   "defensa": {
+    "real": "Cúpula de Hierro (más Honda de David y Arrow 3)",
+    "pieza": "cupula-lanzador"
+   },
+   "consultado": "2026-10-25"
+  },
+  "IRN": {
+   "nombre": "Irán",
+   "fuente": "https://en.wikipedia.org/wiki/List_of_equipment_of_the_Iranian_Army",
+   "caza": {
+    "real": "F-14A Tomcat / F-4 Phantom II / MiG-29",
+    "pieza": "f-14-irn",
+    "falta": "F-4E Phantom II",
+    "verificado": false
+   },
+   "carro": {
+    "real": "T-72S / Karrar",
+    "pieza": "karrar"
+   },
+   "buque": {
+    "real": "Fragata clase Moudge (Jamaran)",
+    "pieza": "jamaran",
+    "verificado": false
+   },
+   "misil": {
+    "real": "Fateh-110 / Kheibar Shekan",
+    "pieza": "kheibar-shekan"
+   },
+   "defensa": {
+    "real": "Bavar-373 (y S-300PMU2)",
+    "pieza": "bavar-373",
+    "verificado": false
+   },
+   "consultado": "2026-10-25"
+  },
+  "GBR": {
+   "nombre": "Reino Unido",
+   "fuente": "https://en.wikipedia.org/wiki/List_of_equipment_of_the_British_Army ; https://en.wikipedia.org/wiki/List_of_active_Royal_Navy_ships",
+   "caza": {
+    "real": "Eurofighter Typhoon FGR4 (y F-35B)",
+    "pieza": "typhoon",
+    "verificado": false
+   },
+   "carro": {
+    "real": "Challenger 2 (Challenger 3 entra en servicio ~2027)",
+    "pieza": "challenger-3",
+    "aprox": true,
+    "falta": "Challenger 2"
+   },
+   "buque": {
+    "real": "Portaaviones HMS Queen Elizabeth",
+    "pieza": "queen-elizabeth",
+    "verificado": false
+   },
+   "misil": {
+    "real": "Storm Shadow",
+    "pieza": "storm-shadow",
+    "verificado": false
+   },
+   "defensa": {
+    "real": "Sky Sabre (CAMM)",
+    "pieza": "sky-sabre"
+   },
+   "consultado": "2026-10-25"
+  },
+  "FRA": {
+   "nombre": "Francia",
+   "fuente": "https://en.wikipedia.org/wiki/List_of_equipment_of_the_French_Army ; https://en.wikipedia.org/wiki/List_of_active_French_Navy_ships",
+   "caza": {
+    "real": "Rafale",
+    "pieza": "rafale",
+    "verificado": false
+   },
+   "carro": {
+    "real": "Leclerc",
+    "pieza": "leclerc"
+   },
+   "buque": {
+    "real": "Portaaviones Charles de Gaulle",
+    "pieza": "charles-de-gaulle",
+    "verificado": false
+   },
+   "misil": {
+    "real": "SCALP EG",
+    "pieza": "storm-shadow",
+    "verificado": false
+   },
+   "defensa": {
+    "real": "SAMP/T Mamba",
+    "pieza": "samp-t",
+    "verificado": false
+   },
+   "consultado": "2026-10-25"
+  },
+  "TUR": {
+   "nombre": "Turquía",
+   "fuente": "https://en.wikipedia.org/wiki/List_of_equipment_of_the_Turkish_Land_Forces ; https://en.wikipedia.org/wiki/List_of_active_Turkish_Air_Force_aircraft",
+   "caza": {
+    "real": "F-16C/D Block 50 (KAAN aún en pruebas)",
+    "pieza": "f-16",
+    "verificado": false
+   },
+   "carro": {
+    "real": "Leopard 2A4 / M60T (Altay en entrega inicial)",
+    "pieza": "leopard-2a7",
+    "aprox": true,
+    "falta": "Leopard 2A4 / M60T Sabra"
+   },
+   "buque": {
+    "real": "TCG Anadolu",
+    "pieza": "anadolu",
+    "verificado": false
+   },
+   "misil": {
+    "real": "Tayfun",
+    "pieza": "tayfun"
+   },
+   "defensa": {
+    "real": "Siper Block 1 (en inventario) / Hisar; S-400 almacenado",
+    "pieza": "s-400",
+    "aprox": true,
+    "falta": "Siper"
+   },
+   "consultado": "2026-10-25"
+  },
+  "IND": {
+   "nombre": "India",
+   "fuente": "https://en.wikipedia.org/wiki/List_of_equipment_of_the_Indian_Army ; https://en.wikipedia.org/wiki/List_of_active_Indian_military_aircraft",
+   "caza": {
+    "real": "Su-30MKI",
+    "pieza": "su-30",
+    "verificado": false
+   },
+   "carro": {
+    "real": "T-90S Bhishma",
+    "pieza": "t-90m",
+    "aprox": true,
+    "falta": "T-90S Bhishma"
+   },
+   "buque": {
+    "real": "Portaaviones INS Vikrant",
+    "pieza": "vikrant",
+    "verificado": false
+   },
+   "misil": {
+    "real": "BrahMos",
+    "pieza": "brahmos"
+   },
+   "defensa": {
+    "real": "Akash (Ejército); S-400 en la Fuerza Aérea",
+    "pieza": "akash"
+   },
+   "consultado": "2026-10-25"
+  }
+ }
+}
