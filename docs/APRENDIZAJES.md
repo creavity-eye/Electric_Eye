@@ -159,3 +159,8 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
   `servidor/datos/arsenales.json` guarda el nombre real y la pieza del catálogo por separado: si la pieza es un sustituto
   lleva `aprox` + `falta`, y sin fuente primaria `verificado: false`. Así el mapa nunca coloca un arma que el país no tiene
   sin avisar, y la prueba `scripts/prueba-arsenales.mjs` falla si una clave deja de existir en el catálogo.
+- (Arsenal por país, fase 2) Para cotejar en línea basta el wikitexto (`index.php?title=…&action=raw`, User-Agent
+  genérico, 2 s entre peticiones): muchas «List of active …» son redirecciones (`#REDIRECT`) o meros `{{Excerpt}}` y una
+  página inexistente devuelve la página HTML «Wikimedia Error»; hay que seguir la redirección a mano y, si el arma no sale
+  en la lista, ir a la página del arma (Tomahawk, Storm Shadow) o de la rama (fuerza aérea, defensa aérea). Lo que no
+  aparece en ninguna página citada se queda `verificado: false` en vez de inventar una fuente.

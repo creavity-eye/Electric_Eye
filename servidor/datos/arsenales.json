@@ -1,5 +1,5 @@
 {
- "aviso": "Equipo principal ACTUAL (2025-2026) por país y categoría, con piezas del catálogo 3D (servidor/catalogo3d.json). «≈» = pieza parecida en lugar del modelo real (falta en el catálogo) o dato sin fuente primaria. Fuentes: artículos de Wikipedia «List of equipment of …» y sus referencias (IISS The Military Balance 2025, sitios oficiales de cada ministerio). Revisar antes de usar como dato en pantalla. Cotejado el 2026-10-25 con la página principal citada en «fuente» (texto wiki). Las páginas de ejércitos de tierra no cubren cazas ni buques: esos quedan con verificado:false hasta cotejar las de fuerza aérea y marina.",
+ "aviso": "Equipo principal ACTUAL (2025-2026) por país y categoría, con piezas del catálogo 3D (servidor/catalogo3d.json). «≈» = pieza parecida en lugar del modelo real (falta en el catálogo) o dato sin fuente primaria. Fuentes: artículos de Wikipedia «List of equipment of …» y sus referencias (IISS The Military Balance 2025, sitios oficiales de cada ministerio). Revisar antes de usar como dato en pantalla. Cotejado el 2026-10-25 con la página principal citada en «fuente» (texto wiki). Fase 2 (2026-10-25): cotejadas además las páginas de fuerza aérea y marina; «verificado:false» marca lo que no aparece en ninguna de las páginas citadas.",
  "categorias": [
   "caza",
   "carro",
@@ -10,11 +10,10 @@
  "paises": {
   "USA": {
    "nombre": "EE. UU.",
-   "fuente": "https://en.wikipedia.org/wiki/List_of_equipment_of_the_United_States_Army ; https://en.wikipedia.org/wiki/List_of_active_United_States_military_aircraft (refs. IISS Military Balance 2025)",
+   "fuente": "https://en.wikipedia.org/wiki/List_of_equipment_of_the_United_States_Army ; https://en.wikipedia.org/wiki/List_of_active_United_States_military_aircraft (refs. IISS Military Balance 2025) ; https://en.wikipedia.org/wiki/List_of_current_ships_of_the_United_States_Navy ; https://en.wikipedia.org/wiki/Tomahawk_missile",
    "caza": {
     "real": "F-35A/B/C Lightning II",
-    "pieza": "f-35",
-    "verificado": false
+    "pieza": "f-35"
    },
    "carro": {
     "real": "M1A2 SEPv3 Abrams",
@@ -22,13 +21,11 @@
    },
    "buque": {
     "real": "Destructor Arleigh Burke (Flight IIA/III)",
-    "pieza": "arleigh-burke-iii",
-    "verificado": false
+    "pieza": "arleigh-burke-iii"
    },
    "misil": {
     "real": "BGM-109 Tomahawk",
-    "pieza": "tomahawk",
-    "verificado": false
+    "pieza": "tomahawk"
    },
    "defensa": {
     "real": "MIM-104 Patriot PAC-3",
@@ -38,11 +35,10 @@
   },
   "RUS": {
    "nombre": "Rusia",
-   "fuente": "https://en.wikipedia.org/wiki/List_of_equipment_of_the_Russian_Ground_Forces ; https://en.wikipedia.org/wiki/List_of_active_Russian_military_aircraft",
+   "fuente": "https://en.wikipedia.org/wiki/List_of_equipment_of_the_Russian_Ground_Forces ; https://en.wikipedia.org/wiki/List_of_active_Russian_military_aircraft ; https://en.wikipedia.org/wiki/List_of_active_Russian_Navy_ships",
    "caza": {
     "real": "Su-35S",
-    "pieza": "su-35",
-    "verificado": false
+    "pieza": "su-35"
    },
    "carro": {
     "real": "T-72B3M / T-90M (el T-72B3 es el más numeroso)",
@@ -50,8 +46,7 @@
    },
    "buque": {
     "real": "Fragata Almirante Gorshkov (proyecto 22350)",
-    "pieza": "gorshkov",
-    "verificado": false
+    "pieza": "gorshkov"
    },
    "misil": {
     "real": "9K720 Iskander-M",
@@ -65,12 +60,11 @@
   },
   "CHN": {
    "nombre": "China",
-   "fuente": "https://en.wikipedia.org/wiki/List_of_equipment_of_the_People%27s_Liberation_Army_Ground_Force ; https://en.wikipedia.org/wiki/List_of_active_People%27s_Liberation_Army_aircraft",
+   "fuente": "https://en.wikipedia.org/wiki/List_of_equipment_of_the_People%27s_Liberation_Army_Ground_Force ; https://en.wikipedia.org/wiki/List_of_active_People%27s_Liberation_Army_aircraft ; https://en.wikipedia.org/wiki/List_of_ships_of_the_People%27s_Liberation_Army_Navy ; https://en.wikipedia.org/wiki/Chengdu_J-20",
    "caza": {
     "real": "J-20 (el J-16 es más numeroso)",
     "pieza": "j-20",
-    "falta": "J-16",
-    "verificado": false
+    "falta": "J-16"
    },
    "carro": {
     "real": "Type 96/96A (≈2.500) y Type 99/99A (≈1.370)",
@@ -80,8 +74,7 @@
    },
    "buque": {
     "real": "Destructor Type 055 Renhai",
-    "pieza": "type-055",
-    "verificado": false
+    "pieza": "type-055"
    },
    "misil": {
     "real": "DF-26 / DF-17",
@@ -95,7 +88,7 @@
   },
   "UKR": {
    "nombre": "Ucrania",
-   "fuente": "https://en.wikipedia.org/wiki/List_of_equipment_of_the_Armed_Forces_of_Ukraine",
+   "fuente": "https://en.wikipedia.org/wiki/List_of_equipment_of_the_Armed_Forces_of_Ukraine ; https://en.wikipedia.org/wiki/Ukrainian_Navy",
    "caza": {
     "real": "MiG-29 / F-16AM (donados)",
     "pieza": "f-16"
@@ -108,8 +101,7 @@
    },
    "buque": {
     "real": "Drones navales Magura V5 (la flota de superficie se perdió en 2022)",
-    "pieza": "magura-v5",
-    "verificado": false
+    "pieza": "magura-v5"
    },
    "misil": {
     "real": "R-360 Neptune",
@@ -149,12 +141,11 @@
   },
   "IRN": {
    "nombre": "Irán",
-   "fuente": "https://en.wikipedia.org/wiki/List_of_equipment_of_the_Iranian_Army",
+   "fuente": "https://en.wikipedia.org/wiki/List_of_equipment_of_the_Iranian_Army ; https://en.wikipedia.org/wiki/Islamic_Republic_of_Iran_Air_Force ; https://en.wikipedia.org/wiki/Islamic_Republic_of_Iran_Navy ; https://en.wikipedia.org/wiki/Islamic_Republic_of_Iran_Air_Defense_Force",
    "caza": {
-    "real": "F-14A Tomcat / F-4 Phantom II / MiG-29",
+    "real": "F-14A Tomcat / MiG-29A / F-4E Phantom II",
     "pieza": "f-14-irn",
-    "falta": "F-4E Phantom II",
-    "verificado": false
+    "falta": "F-4E Phantom II"
    },
    "carro": {
     "real": "T-72S / Karrar",
@@ -162,8 +153,7 @@
    },
    "buque": {
     "real": "Fragata clase Moudge (Jamaran)",
-    "pieza": "jamaran",
-    "verificado": false
+    "pieza": "jamaran"
    },
    "misil": {
     "real": "Fateh-110 / Kheibar Shekan",
@@ -171,18 +161,16 @@
    },
    "defensa": {
     "real": "Bavar-373 (y S-300PMU2)",
-    "pieza": "bavar-373",
-    "verificado": false
+    "pieza": "bavar-373"
    },
    "consultado": "2026-10-25"
   },
   "GBR": {
    "nombre": "Reino Unido",
-   "fuente": "https://en.wikipedia.org/wiki/List_of_equipment_of_the_British_Army ; https://en.wikipedia.org/wiki/List_of_active_Royal_Navy_ships",
+   "fuente": "https://en.wikipedia.org/wiki/List_of_equipment_of_the_British_Army ; https://en.wikipedia.org/wiki/List_of_active_Royal_Navy_ships ; https://en.wikipedia.org/wiki/List_of_active_United_Kingdom_military_aircraft ; https://en.wikipedia.org/wiki/Storm_Shadow",
    "caza": {
     "real": "Eurofighter Typhoon FGR4 (y F-35B)",
-    "pieza": "typhoon",
-    "verificado": false
+    "pieza": "typhoon"
    },
    "carro": {
     "real": "Challenger 2 (Challenger 3 entra en servicio ~2027)",
@@ -192,13 +180,11 @@
    },
    "buque": {
     "real": "Portaaviones HMS Queen Elizabeth",
-    "pieza": "queen-elizabeth",
-    "verificado": false
+    "pieza": "queen-elizabeth"
    },
    "misil": {
     "real": "Storm Shadow",
-    "pieza": "storm-shadow",
-    "verificado": false
+    "pieza": "storm-shadow"
    },
    "defensa": {
     "real": "Sky Sabre (CAMM)",
@@ -208,11 +194,10 @@
   },
   "FRA": {
    "nombre": "Francia",
-   "fuente": "https://en.wikipedia.org/wiki/List_of_equipment_of_the_French_Army ; https://en.wikipedia.org/wiki/List_of_active_French_Navy_ships",
+   "fuente": "https://en.wikipedia.org/wiki/List_of_equipment_of_the_French_Army ; https://en.wikipedia.org/wiki/List_of_active_French_Navy_ships ; https://en.wikipedia.org/wiki/French_Air_and_Space_Force ; https://en.wikipedia.org/wiki/Storm_Shadow",
    "caza": {
     "real": "Rafale",
-    "pieza": "rafale",
-    "verificado": false
+    "pieza": "rafale"
    },
    "carro": {
     "real": "Leclerc",
@@ -220,28 +205,24 @@
    },
    "buque": {
     "real": "Portaaviones Charles de Gaulle",
-    "pieza": "charles-de-gaulle",
-    "verificado": false
+    "pieza": "charles-de-gaulle"
    },
    "misil": {
     "real": "SCALP EG",
-    "pieza": "storm-shadow",
-    "verificado": false
+    "pieza": "storm-shadow"
    },
    "defensa": {
     "real": "SAMP/T Mamba",
-    "pieza": "samp-t",
-    "verificado": false
+    "pieza": "samp-t"
    },
    "consultado": "2026-10-25"
   },
   "TUR": {
    "nombre": "Turquía",
-   "fuente": "https://en.wikipedia.org/wiki/List_of_equipment_of_the_Turkish_Land_Forces ; https://en.wikipedia.org/wiki/List_of_active_Turkish_Air_Force_aircraft",
+   "fuente": "https://en.wikipedia.org/wiki/List_of_equipment_of_the_Turkish_Land_Forces ; https://en.wikipedia.org/wiki/List_of_active_Turkish_Air_Force_aircraft ; https://en.wikipedia.org/wiki/List_of_Turkish_Air_Force_aircraft ; https://en.wikipedia.org/wiki/List_of_active_ships_of_the_Turkish_Naval_Forces",
    "caza": {
-    "real": "F-16C/D Block 50 (KAAN aún en pruebas)",
-    "pieza": "f-16",
-    "verificado": false
+    "real": "F-16C/D (Block 30/40/50; KAAN aún en pruebas)",
+    "pieza": "f-16"
    },
    "carro": {
     "real": "Leopard 2A4 / M60T (Altay en entrega inicial)",
@@ -251,8 +232,7 @@
    },
    "buque": {
     "real": "TCG Anadolu",
-    "pieza": "anadolu",
-    "verificado": false
+    "pieza": "anadolu"
    },
    "misil": {
     "real": "Tayfun",
@@ -268,11 +248,10 @@
   },
   "IND": {
    "nombre": "India",
-   "fuente": "https://en.wikipedia.org/wiki/List_of_equipment_of_the_Indian_Army ; https://en.wikipedia.org/wiki/List_of_active_Indian_military_aircraft",
+   "fuente": "https://en.wikipedia.org/wiki/List_of_equipment_of_the_Indian_Army ; https://en.wikipedia.org/wiki/List_of_active_Indian_military_aircraft ; https://en.wikipedia.org/wiki/List_of_active_Indian_Navy_ships",
    "caza": {
     "real": "Su-30MKI",
-    "pieza": "su-30",
-    "verificado": false
+    "pieza": "su-30"
    },
    "carro": {
     "real": "T-90S Bhishma",
@@ -282,8 +261,7 @@
    },
    "buque": {
     "real": "Portaaviones INS Vikrant",
-    "pieza": "vikrant",
-    "verificado": false
+    "pieza": "vikrant"
    },
    "misil": {
     "real": "BrahMos",
@@ -292,6 +270,277 @@
    "defensa": {
     "real": "Akash (Ejército); S-400 en la Fuerza Aérea",
     "pieza": "akash"
+   },
+   "consultado": "2026-10-25"
+  },
+  "DEU": {
+   "nombre": "Alemania",
+   "fuente": "https://en.wikipedia.org/wiki/German_Air_and_Space_Force ; https://en.wikipedia.org/wiki/German_Navy ; https://en.wikipedia.org/wiki/Bundeswehr ; https://en.wikipedia.org/wiki/Taurus_KEPD_350",
+   "caza": {
+    "real": "Eurofighter Typhoon",
+    "pieza": "typhoon"
+   },
+   "carro": {
+    "real": "Leopard 2A6/2A7",
+    "pieza": "leopard-2a7",
+    "verificado": false
+   },
+   "buque": {
+    "real": "Fragata F125 Baden-Württemberg (y F124 Sachsen)",
+    "pieza": "f125"
+   },
+   "misil": {
+    "real": "Taurus KEPD 350",
+    "pieza": "taurus"
+   },
+   "defensa": {
+    "real": "Patriot (e IRIS-T SLM)",
+    "pieza": "patriot"
+   },
+   "consultado": "2026-10-25"
+  },
+  "JPN": {
+   "nombre": "Japón",
+   "fuente": "https://en.wikipedia.org/wiki/Japan_Air_Self-Defense_Force ; https://en.wikipedia.org/wiki/Japan_Maritime_Self-Defense_Force ; https://en.wikipedia.org/wiki/List_of_equipment_of_the_Japan_Ground_Self-Defense_Force",
+   "caza": {
+    "real": "F-15J/DJ (y F-35A, F-2)",
+    "pieza": "f-15",
+    "aprox": true,
+    "falta": "F-15J (variante japonesa)"
+   },
+   "carro": {
+    "real": "Type 10 (el Type 90 sigue en servicio)",
+    "pieza": "type-10"
+   },
+   "buque": {
+    "real": "Destructor Aegis clase Maya",
+    "pieza": "maya"
+   },
+   "misil": {
+    "real": "Type 12 mejorado",
+    "pieza": "type-12-mejorado"
+   },
+   "defensa": {
+    "real": "Patriot PAC-3",
+    "pieza": "patriot"
+   },
+   "consultado": "2026-10-25"
+  },
+  "KOR": {
+   "nombre": "Corea del Sur",
+   "fuente": "https://en.wikipedia.org/wiki/Republic_of_Korea_Air_Force ; https://en.wikipedia.org/wiki/Republic_of_Korea_Navy ; https://en.wikipedia.org/wiki/List_of_equipment_of_the_Republic_of_Korea_Army",
+   "caza": {
+    "real": "KF-16 / F-15K (KF-21 en entrega inicial)",
+    "pieza": "f-16"
+   },
+   "carro": {
+    "real": "K2 Black Panther (el K1A es más numeroso)",
+    "pieza": "k2",
+    "falta": "K1A1/K1A2"
+   },
+   "buque": {
+    "real": "Destructor Aegis clase Sejong el Grande",
+    "pieza": "sejong"
+   },
+   "misil": {
+    "real": "Hyunmoo",
+    "pieza": "hyunmoo-5"
+   },
+   "defensa": {
+    "real": "KM-SAM Cheongung",
+    "pieza": "km-sam"
+   },
+   "consultado": "2026-10-25"
+  },
+  "PRK": {
+   "nombre": "Corea del Norte",
+   "fuente": "https://en.wikipedia.org/wiki/Korean_People%27s_Army_Air_Force ; https://en.wikipedia.org/wiki/Korean_People%27s_Navy ; https://en.wikipedia.org/wiki/List_of_equipment_of_the_Korean_People%27s_Army_Ground_Force",
+   "caza": {
+    "real": "MiG-29 (el MiG-21 es más numeroso)",
+    "pieza": "mig-29"
+   },
+   "carro": {
+    "real": "Chonma / Chonma-216 (Pokpung-ho)",
+    "pieza": "chonma-216"
+   },
+   "buque": {
+    "real": "Destructor clase Choe Hyon (2025)",
+    "pieza": "type-052d",
+    "aprox": true,
+    "falta": "Choe Hyon"
+   },
+   "misil": {
+    "real": "Hwasong-18",
+    "pieza": "hwasong-18",
+    "verificado": false
+   },
+   "defensa": {
+    "real": "Pongae-5 (KN-06) / S-200",
+    "pieza": "s-400",
+    "aprox": true,
+    "falta": "Pongae-5 (KN-06)"
+   },
+   "consultado": "2026-10-25"
+  },
+  "PAK": {
+   "nombre": "Pakistán",
+   "fuente": "https://en.wikipedia.org/wiki/Pakistan_Air_Force ; https://en.wikipedia.org/wiki/Pakistan_Navy ; https://en.wikipedia.org/wiki/List_of_equipment_of_the_Pakistan_Army",
+   "caza": {
+    "real": "JF-17 Thunder (y F-16)",
+    "pieza": "jf-17"
+   },
+   "carro": {
+    "real": "Al-Khalid (y VT-4 Haider)",
+    "pieza": "al-khalid"
+   },
+   "buque": {
+    "real": "Fragata Tughril (Type 054A/P)",
+    "pieza": "tughril"
+   },
+   "misil": {
+    "real": "Babur (y Shaheen-III)",
+    "pieza": "babur"
+   },
+   "defensa": {
+    "real": "HQ-9/P",
+    "pieza": "hq-9"
+   },
+   "consultado": "2026-10-25"
+  },
+  "SAU": {
+   "nombre": "Arabia Saudí",
+   "fuente": "https://en.wikipedia.org/wiki/Royal_Saudi_Air_Force ; https://en.wikipedia.org/wiki/Royal_Saudi_Naval_Forces ; https://en.wikipedia.org/wiki/Saudi_Arabian_Army ; https://en.wikipedia.org/wiki/Royal_Saudi_Air_Defence_Force",
+   "caza": {
+    "real": "F-15SA (y Eurofighter Typhoon)",
+    "pieza": "f-15"
+   },
+   "carro": {
+    "real": "M1A2S Abrams",
+    "pieza": "m1-abrams"
+   },
+   "buque": {
+    "real": "Fragata clase Al Riyadh",
+    "pieza": "al-riyadh"
+   },
+   "misil": {
+    "real": "Storm Shadow (Tornado/Typhoon)",
+    "pieza": "storm-shadow",
+    "verificado": false
+   },
+   "defensa": {
+    "real": "Patriot PAC-3 (y THAAD)",
+    "pieza": "patriot"
+   },
+   "consultado": "2026-10-25"
+  },
+  "EGY": {
+   "nombre": "Egipto",
+   "fuente": "https://en.wikipedia.org/wiki/Egyptian_Air_Force ; https://en.wikipedia.org/wiki/Egyptian_Navy ; https://en.wikipedia.org/wiki/List_of_equipment_of_the_Egyptian_Army",
+   "caza": {
+    "real": "F-16C/D (y Rafale)",
+    "pieza": "f-16"
+   },
+   "carro": {
+    "real": "M1A1 Abrams",
+    "pieza": "m1-abrams",
+    "verificado": false
+   },
+   "buque": {
+    "real": "LHD clase Mistral Gamal Abdel Nasser",
+    "pieza": "gamal-abdel-nasser"
+   },
+   "misil": {
+    "real": "Exocet / Harpoon (antibuque)",
+    "pieza": "exocet"
+   },
+   "defensa": {
+    "real": "S-300VM / Buk-M2E",
+    "pieza": "buk-m2",
+    "verificado": false,
+    "falta": "S-300VM"
+   },
+   "consultado": "2026-10-25"
+  },
+  "POL": {
+   "nombre": "Polonia",
+   "fuente": "https://en.wikipedia.org/wiki/Polish_Air_Force ; https://en.wikipedia.org/wiki/Polish_Navy ; https://en.wikipedia.org/wiki/List_of_equipment_of_the_Polish_Land_Forces",
+   "caza": {
+    "real": "F-16C/D Block 52+ (F-35A en entrega)",
+    "pieza": "f-16"
+   },
+   "carro": {
+    "real": "K2 / M1A2 Abrams / Leopard 2PL",
+    "pieza": "k2"
+   },
+   "buque": {
+    "real": "Fragata clase Oliver Hazard Perry (Gen. K. Pułaski); Miecznik en construcción",
+    "pieza": "f125",
+    "aprox": true,
+    "falta": "Oliver Hazard Perry / Miecznik"
+   },
+   "misil": {
+    "real": "NSM (unidad costera)",
+    "pieza": "nsm"
+   },
+   "defensa": {
+    "real": "Patriot (programa Wisła)",
+    "pieza": "patriot"
+   },
+   "consultado": "2026-10-25"
+  },
+  "TWN": {
+   "nombre": "Taiwán",
+   "fuente": "https://en.wikipedia.org/wiki/Republic_of_China_Air_Force ; https://en.wikipedia.org/wiki/Republic_of_China_Navy ; https://en.wikipedia.org/wiki/List_of_equipment_of_the_Republic_of_China_Army",
+   "caza": {
+    "real": "F-16V Block 20",
+    "pieza": "f-16"
+   },
+   "carro": {
+    "real": "M1A2T Abrams (y M60A3, CM-11)",
+    "pieza": "m1-abrams"
+   },
+   "buque": {
+    "real": "Corbeta clase Tuo Chiang",
+    "pieza": "tuo-chiang"
+   },
+   "misil": {
+    "real": "Hsiung Feng III",
+    "pieza": "hsiung-feng-3"
+   },
+   "defensa": {
+    "real": "Sky Bow III (Tien Kung III) y Patriot",
+    "pieza": "sky-bow-3",
+    "verificado": false
+   },
+   "consultado": "2026-10-25"
+  },
+  "BRA": {
+   "nombre": "Brasil",
+   "fuente": "https://en.wikipedia.org/wiki/Brazilian_Air_Force ; https://en.wikipedia.org/wiki/Brazilian_Navy ; https://en.wikipedia.org/wiki/Brazilian_Army",
+   "caza": {
+    "real": "Gripen E/F (F-39) y F-5EM",
+    "pieza": "gripen"
+   },
+   "carro": {
+    "real": "Leopard 1A5BR",
+    "pieza": "leopard-2a7",
+    "aprox": true,
+    "falta": "Leopard 1A5BR"
+   },
+   "buque": {
+    "real": "Fragata clase Tamandaré",
+    "pieza": "tamandare"
+   },
+   "misil": {
+    "real": "Exocet / MANSUP (antibuque)",
+    "pieza": "exocet",
+    "falta": "MANSUP"
+   },
+   "defensa": {
+    "real": "Gepard 1A2 / RBS 70",
+    "pieza": "pantsir-s1",
+    "aprox": true,
+    "falta": "Gepard 1A2 / RBS 70"
    },
    "consultado": "2026-10-25"
   }
