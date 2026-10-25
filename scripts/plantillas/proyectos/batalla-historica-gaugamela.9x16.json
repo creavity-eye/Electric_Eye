@@ -1,7 +1,7 @@
 {
  "version": 1,
- "id": "20261024193745-9wx1",
- "creado": "2026-10-24T19:37:45.988Z",
+ "id": "20261025011530-aos8",
+ "creado": "2026-10-25T01:15:30.681Z",
  "nombre": "Gaugamela",
  "ancho": 1080,
  "alto": 1920,
@@ -31,7 +31,7 @@
  "esquema": 2,
  "camara": [
   {
-   "id": "76311415",
+   "id": "ae1827cc",
    "t": 0,
    "centro": [
     27.5,
@@ -45,7 +45,7 @@
    "plano": "plano_general"
   },
   {
-   "id": "543642a4",
+   "id": "c9046f9f",
    "t": 2.49,
    "centro": [
     27.5,
@@ -58,7 +58,7 @@
    "vuelo": false
   },
   {
-   "id": "224c45a4",
+   "id": "6c0a4bb6",
    "t": 2.5,
    "centro": [
     27.5,
@@ -74,7 +74,7 @@
    "ritmo": true
   },
   {
-   "id": "c6950e3c",
+   "id": "1fe43f8f",
    "t": 4.99,
    "centro": [
     27.5,
@@ -87,13 +87,13 @@
    "vuelo": false
   },
   {
-   "id": "02b2109d",
+   "id": "d8ec869a",
    "t": 5,
    "centro": [
     43.93045,
-    35.03326
+    34.6
    ],
-   "zoom": 3.8,
+   "zoom": 5.4,
    "rumbo": 0,
    "inclinacion": 55,
    "curva": "suave",
@@ -102,20 +102,20 @@
    "plano": "plano_medio"
   },
   {
-   "id": "6f9db1df",
+   "id": "e9813663",
    "t": 8.99,
    "centro": [
     43.93045,
-    35.03326
+    34.6
    ],
-   "zoom": 3.8,
+   "zoom": 5.4,
    "rumbo": 0,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false
   },
   {
-   "id": "c788b380",
+   "id": "352e5f11",
    "t": 9,
    "centro": [
     43.44061,
@@ -130,7 +130,7 @@
    "plano": "plano_general"
   },
   {
-   "id": "741a53c1",
+   "id": "6dfb5714",
    "t": 11.49,
    "centro": [
     43.44061,
@@ -143,7 +143,7 @@
    "vuelo": false
   },
   {
-   "id": "62eb4d5c",
+   "id": "1977af86",
    "t": 11.5,
    "centro": [
     43.44061,
@@ -159,7 +159,7 @@
    "ritmo": true
   },
   {
-   "id": "94479253",
+   "id": "02922db6",
    "t": 13.99,
    "centro": [
     43.44061,
@@ -172,7 +172,7 @@
    "vuelo": false
   },
   {
-   "id": "d4a2d8f5",
+   "id": "3d082bf7",
    "t": 14,
    "centro": [
     43.45452,
@@ -187,7 +187,7 @@
    "plano": "plano_general"
   },
   {
-   "id": "efae70ce",
+   "id": "8ec6f654",
    "t": 16.49,
    "centro": [
     43.45452,
@@ -200,7 +200,7 @@
    "vuelo": false
   },
   {
-   "id": "d3199838",
+   "id": "5129e2f1",
    "t": 16.5,
    "centro": [
     43.45452,
@@ -216,7 +216,7 @@
    "ritmo": true
   },
   {
-   "id": "f4e31d8d",
+   "id": "4da66d5e",
    "t": 18.99,
    "centro": [
     43.45452,
@@ -229,7 +229,7 @@
    "vuelo": false
   },
   {
-   "id": "acd9eb53",
+   "id": "3294e19e",
    "t": 19,
    "centro": [
     43.42973,
@@ -244,7 +244,7 @@
    "plano": "plano_medio"
   },
   {
-   "id": "04bffbd8",
+   "id": "5fdc2f98",
    "t": 21.49,
    "centro": [
     43.45027,
@@ -257,7 +257,7 @@
    "vuelo": false
   },
   {
-   "id": "699541b2",
+   "id": "c31c45a4",
    "t": 21.5,
    "centro": [
     43.45035,
@@ -273,7 +273,7 @@
    "ritmo": true
   },
   {
-   "id": "f57421f7",
+   "id": "f1d3fe3c",
    "t": 23.99,
    "centro": [
     43.47089,
@@ -286,7 +286,7 @@
    "vuelo": false
   },
   {
-   "id": "d434d455",
+   "id": "7c38d4e4",
    "t": 24,
    "centro": [
     43.43938,
@@ -301,7 +301,7 @@
    "plano": "zoom_out"
   },
   {
-   "id": "e774d255",
+   "id": "08e79ba6",
    "t": 28,
    "centro": [
     43.43938,
@@ -316,7 +316,7 @@
  ],
  "elementos": [
   {
-   "id": "994b2ab3",
+   "id": "b6f152b3",
    "tipo": "epoca",
    "nombre": "Época 331 a. C.",
    "anio": -331,
@@ -327,7 +327,7 @@
    "oculto": false
   },
   {
-   "id": "1511da8a",
+   "id": "0e6d18f8",
    "tipo": "pais",
    "nombre": "Imperio aqueménida",
    "iso": "Imperio aqueménida",
@@ -343,7 +343,7 @@
    "bando": "Persia"
   },
   {
-   "id": "dc68dd56",
+   "id": "6c1bda66",
    "tipo": "pais",
    "nombre": "Ciudades griegas",
    "iso": "Ciudades griegas",
@@ -359,7 +359,7 @@
    "bando": "Macedonia"
   },
   {
-   "id": "04dffa67",
+   "id": "f3a8205a",
    "tipo": "fecha",
    "nombre": "Fecha",
    "texto": "",
@@ -369,7 +369,7 @@
    "oculto": false
   },
   {
-   "id": "a634fde1",
+   "id": "1bbd06be",
    "tipo": "leyenda",
    "nombre": "Leyenda",
    "desde": 0,
@@ -378,7 +378,7 @@
    "oculto": false
   },
   {
-   "id": "dc165c75",
+   "id": "bb0c2829",
    "tipo": "epoca",
    "nombre": "Época 331 a. C.",
    "anio": -331,
@@ -389,7 +389,7 @@
    "oculto": false
   },
   {
-   "id": "0d359bd9",
+   "id": "95c8405a",
    "tipo": "epoca",
    "nombre": "Época 331 a. C.",
    "anio": -331,
@@ -400,7 +400,7 @@
    "oculto": false
   },
   {
-   "id": "e4944f26",
+   "id": "01a88868",
    "tipo": "pais",
    "nombre": "Imperio aqueménida",
    "iso": "Imperio aqueménida",
@@ -416,7 +416,7 @@
    "bando": "Persia"
   },
   {
-   "id": "60341e9e",
+   "id": "e90bd4ad",
    "tipo": "pais",
    "nombre": "Ciudades griegas",
    "iso": "Ciudades griegas",
@@ -432,7 +432,7 @@
    "bando": "Macedonia"
   },
   {
-   "id": "800b9d8d",
+   "id": "36b6cbb2",
    "desde": 0,
    "hasta": 4.9,
    "oculto": false,
@@ -446,7 +446,7 @@
    "lectura": "titulo"
   },
   {
-   "id": "382d3730",
+   "id": "27f833ff",
    "desde": 5.05,
    "hasta": 9,
    "oculto": false,
@@ -464,7 +464,7 @@
    "fundido": 0.3
   },
   {
-   "id": "aa541489",
+   "id": "3c094ff8",
    "desde": 5.05,
    "hasta": 9,
    "oculto": false,
@@ -485,20 +485,20 @@
    "discontinua": true,
    "flecha": true,
    "forma": "arco",
-   "trazo": 5,
+   "trazo": 1.2,
    "fundido": 0.2,
    "estilo": "linea"
   },
   {
-   "id": "a54dbc45",
+   "id": "9c6e5487",
    "desde": 5.3,
    "hasta": 9,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Texto",
    "en": [
-    44.7,
-    34.5
+    44.75,
+    34.3
    ],
    "texto": "≈ 460 km",
    "tamano": 26,
@@ -509,7 +509,7 @@
    "fundido": 0.4
   },
   {
-   "id": "ab9661b8",
+   "id": "03d46482",
    "desde": 9.1,
    "hasta": 24,
    "oculto": false,
@@ -532,7 +532,7 @@
    "rumbo": 180
   },
   {
-   "id": "0b46a814",
+   "id": "a1bde609",
    "desde": 9.1,
    "hasta": 24,
    "oculto": false,
@@ -555,7 +555,7 @@
    "rumbo": 180
   },
   {
-   "id": "e9233dc7",
+   "id": "aa47cc64",
    "desde": 9.1,
    "hasta": 24,
    "oculto": false,
@@ -578,7 +578,7 @@
    "rumbo": 180
   },
   {
-   "id": "c926033c",
+   "id": "0f4e3579",
    "desde": 9.1,
    "hasta": 24,
    "oculto": false,
@@ -601,7 +601,7 @@
    "rumbo": 180
   },
   {
-   "id": "18411c56",
+   "id": "45d7e45e",
    "desde": 9.1,
    "hasta": 24,
    "oculto": false,
@@ -624,7 +624,7 @@
    "rumbo": 180
   },
   {
-   "id": "2944255d",
+   "id": "5745084c",
    "desde": 9.1,
    "hasta": 24,
    "oculto": false,
@@ -647,7 +647,7 @@
    "rumbo": 180
   },
   {
-   "id": "6a0dda0e",
+   "id": "bcd12ef7",
    "desde": 9.1,
    "hasta": 24,
    "oculto": false,
@@ -670,7 +670,7 @@
    "rumbo": 180
   },
   {
-   "id": "f4a8ca64",
+   "id": "8ed2ee98",
    "desde": 9.3,
    "hasta": 24,
    "oculto": false,
@@ -693,7 +693,7 @@
    "rumbo": 0
   },
   {
-   "id": "b1c2537a",
+   "id": "dfb0fdf9",
    "desde": 9.3,
    "hasta": 24,
    "oculto": false,
@@ -716,7 +716,7 @@
    "rumbo": 0
   },
   {
-   "id": "53ce3e28",
+   "id": "fed600b9",
    "desde": 9.3,
    "hasta": 24,
    "oculto": false,
@@ -739,7 +739,7 @@
    "rumbo": 0
   },
   {
-   "id": "1413c56d",
+   "id": "db61e251",
    "desde": 9.3,
    "hasta": 24,
    "oculto": false,
@@ -762,7 +762,7 @@
    "rumbo": 0
   },
   {
-   "id": "e910a4de",
+   "id": "c3dd43ae",
    "desde": 9.05,
    "hasta": 13.35,
    "oculto": false,
@@ -780,7 +780,7 @@
    "fundido": 0.4
   },
   {
-   "id": "756db2b9",
+   "id": "e1d256f6",
    "desde": 14.1,
    "hasta": 24,
    "oculto": false,
@@ -812,7 +812,7 @@
    "anchoKm": 0.12
   },
   {
-   "id": "42ac9add",
+   "id": "80d8c9ea",
    "desde": 14.3,
    "hasta": 24,
    "oculto": false,
@@ -844,7 +844,7 @@
    "anchoKm": 0.12
   },
   {
-   "id": "47001fb3",
+   "id": "d90b1b74",
    "desde": 14.4,
    "hasta": 18.8,
    "oculto": false,
@@ -863,7 +863,7 @@
    "fundido": 0.4
   },
   {
-   "id": "9c533585",
+   "id": "cbd66a1d",
    "desde": 19.2,
    "hasta": 23.6,
    "oculto": false,
@@ -881,7 +881,7 @@
    "fundido": 0.4
   },
   {
-   "id": "f9098d94",
+   "id": "e05b44ae",
    "desde": 19.6,
    "hasta": 23.6,
    "oculto": false,
@@ -900,7 +900,7 @@
    "fundido": 0.4
   },
   {
-   "id": "3970fab7",
+   "id": "8ea18a97",
    "desde": 24.05,
    "hasta": 28,
    "oculto": false,
@@ -918,7 +918,7 @@
    "fundido": 0.5
   },
   {
-   "id": "a4c091cb",
+   "id": "918745f4",
    "desde": 24.2,
    "hasta": 28,
    "oculto": false,

@@ -34,7 +34,7 @@ async function verticalBatalla({llamar, pagina}, sube = 1, maniobra = 0, b = nul
       Math.cos((41.296 * Math.PI) / 180)).toFixed(5)]
       : k.t >= 14 && k.t < 19 && maniobra ? [k.centro[0], +(k.centro[1] - maniobra * escala(k.centro[1])).toFixed(5)]
       : gancho(k) ? [b.gancho9x16.lon, k.centro[1]]
-      : contexto(k) ? [+((b.capital.en[0] + b.campo[0]) / 2).toFixed(5), contexto0.centro[1]] : k.centro,
+      : contexto(k) ? [+((b.capital.en[0] + b.campo[0]) / 2).toFixed(5), b.contexto9x16.lat ?? contexto0.centro[1]] : k.centro,
     zoom: gancho(k) && b.gancho9x16.zoom != null ? +(k.zoom + b.gancho9x16.zoom).toFixed(3)
       : contexto(k) ? +(contexto0.zoom + b.contexto9x16.zoom).toFixed(3) : k.zoom,
     ...(contexto(k) ? {rumbo: 0} : {}), inclinacion: campo(k) ? 38 : k.inclinacion, curva: k.curva ?? 'suave',
@@ -47,6 +47,12 @@ async function verticalBatalla({llamar, pagina}, sube = 1, maniobra = 0, b = nul
     const els0 = await pagina.evaluate(() => window.mm.p.elementos);
     const r = els0.find((e) => e.tipo === 'texto' && e.en?.[0] === b.contexto.rotulo[0] && e.en?.[1] === b.contexto.rotulo[1]);
     if (r) await llamar('editar_elemento', {id: r.id, cambios: {en: b.contexto.rotulo9x16}});
+  }
+  // Contexto con contexto9x16.trazo: la ruta desde la capital se dibuja antes, para que en el plano (≈ 6,5 s) se vea entera.
+  if (b.contexto9x16?.trazo != null) {
+    const els0 = await pagina.evaluate(() => window.mm.p.elementos);
+    const r = els0.find((e) => e.tipo === 'ruta' && e.nombre === `De ${b.capital.nombre} a ${b.nombre}`);
+    if (r) await llamar('editar_elemento', {id: r.id, cambios: {trazo: b.contexto9x16.trazo}});
   }
   // Formación legible en vertical: las piezas del campo (9–24 s) se funden en un bloque porque el cuadro es estrecho y las
   // filas se tapan a lo hondo. Se abre la formación a lo alto (norte–sur, la profundidad del cuadro): cada fila queda
@@ -767,9 +773,11 @@ export const CASOS = [
   batallaHistorica({
     id: 'gaugamela', nombre: 'Gaugamela', anioTexto: '331 a. C.', subtitulo: 'Octubre de 331 a. C.', anio: -331, fronteras: -400, sube: 0.5, maniobra9x16: 0.008,
     campo: [43.44, 36.56], capital: {nombre: 'Babilonia', en: [44.4209, 32.5422]},
-    gancho: {centro: [31.5, 37.0], zoom: 4.0}, contexto: {centro: [43.9, 34.6], zoom: 5.0, rotulo: [42.4, 34.4], rotulo9x16: [44.7, 34.5]},
+    gancho: {centro: [31.5, 37.0], zoom: 4.0}, contexto: {centro: [43.9, 34.6], zoom: 5.0, rotulo: [42.4, 34.4], rotulo9x16: [44.75, 34.3]},
     // 9:16: el gancho más al oeste, para que Grecia (Macedonia) entre entera junto a Persia y la leyenda diga los dos.
-    gancho9x16: {lon: 27.5, zoom: 0.2}, contexto9x16: {zoom: -0.5},
+    gancho9x16: {lon: 27.5, zoom: 0.2},
+    // 9:16, contexto: más cerca y centrado en la mitad de la ruta, para que se vea entera de Babilonia a Gaugamela.
+    contexto9x16: {zoom: 1.1, lat: 34.6, trazo: 1.2},
     cierre: {centro: [41.5, 35.0], zoom: 5.0},
     bandos: [{nombre: 'Imperio aqueménida', color: '#B3362B', bando: 'Persia'}, {nombre: 'Ciudades griegas', color: '#2E5E9E', bando: 'Macedonia'}],
     A: {color: '#B3362B', bando: 'Persia'}, B: {color: '#2E5E9E', bando: 'Macedonia'}, pin: {color: '#B3362B', bando: 'Persia'},
