@@ -174,3 +174,9 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
   página inexistente devuelve la página HTML «Wikimedia Error»; hay que seguir la redirección a mano y, si el arma no sale
   en la lista, ir a la página del arma (Tomahawk, Storm Shadow) o de la rama (fuerza aérea, defensa aérea). Lo que no
   aparece en ninguna página citada se queda `verificado: false` en vez de inventar una fuente.
+
+- (Arsenal por país, fase 3, 2026-10-25) Una «Wikimedia Error» de ~1,9 KB también sale por limitación de ritmo, no sólo
+  por página inexistente: reintentar con pausa antes de darla por perdida. Para confirmar un `verificado:false` lo eficaz
+  es la página del propio sistema y su lista de operadores (Leopard 2, Storm Shadow → Arabia Saudí, Harpoon → Canadá,
+  Kh-35 → Vietnam), no más páginas de ramas. Muchos ejércitos medianos usan variantes antiguas de modelos que sí tenemos
+  (Leopard 2A4/2A6, CF-188, Gripen C/D, F-16 Block 60): van como `aprox` con la variante en `falta`.
