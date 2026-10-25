@@ -517,6 +517,14 @@ const BANDERAS: Record<string, Pincel> = {
   }),
   DEU: fH('#000000', '#DD0000', '#FFCE00'), POL: fH('#FFFFFF', '#DC143C'), UKR: fH('#0057B7', '#FFD700'),
   ESP: fH('#AA151B', '#F1BF00', '#F1BF00', '#AA151B'), NLD: fH('#AE1C28', '#FFFFFF', '#21468B'), ROU: fV('#002B7F', '#FCD116', '#CE1126'),
+  // Brasil: verde con el rombo amarillo y el círculo azul (sin la banda ni las estrellas).
+  BRA: y_(fH('#009739'), (c, w, h) => {
+    c.fillStyle = '#FEDD00';
+    c.beginPath();
+    c.moveTo(w * 0.08, h / 2); c.lineTo(w / 2, h * 0.1); c.lineTo(w * 0.92, h / 2); c.lineTo(w / 2, h * 0.9);
+    c.fill();
+    circulo(c, w / 2, h / 2, h * 0.22, '#012169');
+  }),
   ITA: fV('#009246', '#FFFFFF', '#CE2B37'), EST: fH('#0072CE', '#000000', '#FFFFFF'), LTU: fH('#FDB913', '#006A44', '#C1272D'),
   LVA: fH('#9E3039', '#9E3039', '#FFFFFF', '#9E3039', '#9E3039'), SWE: y_(fH('#006AA7'), (c, w, h) => {
     c.fillStyle = '#FECC00';
@@ -1746,6 +1754,63 @@ const nsm = suelto((g) => {
   tornoY(g, std('#2E3032', 0.4, 0.6), [[-0.05, 0.08], [0.02, 0.1]], 14);
 });
 
+/**
+ * Otomat Mk2 / Teseo Mk2 (OTO Melara–Matra, hoy MBDA Italia): misil antibuque de la Marina italiana y de Egipto, Arabia
+ * Saudí, Perú, Venezuela… 4,46 m sin aceleradores, Ø 0,46 m, envergadura 1,19 m (ficha de MBDA / Wikipedia «Otomat»).
+ * Su silueta es inconfundible: alas en flecha CRUCIFORMES a media eslora, cuatro aletas de cola en línea con ellas, DOS
+ * TOMAS laterales del turborreactor en la panza (a ±45°) y los DOS ACELERADORES de pólvora sujetos a los costados de
+ * la cola, abiertos en V, que se sueltan a los pocos segundos. Gris claro con la proa del radomo oscura.
+ */
+const otomat = suelto((g) => {
+  const L = 4.46;
+  const r = 0.23;
+  cuerpo(g, 'otomat', L, [[0, 0.17], [0.12, r], [3.7, r], ...ojiva(3.7, L, r, 10)], '#CDD0CD', [[3.8, L, '#34383B'], [2.1, 2.16, '#C9A23A']],
+    [0.6, 1.5, 2.6, 3.7], ['ITA', 3.2], 32);
+  const m = std('#B8BCBA', 0.45, 0.25);
+  // Alas en flecha (cruz en X) y aletas de cola en línea.
+  aletas(g, m, 4, [[r - 0.01, 1.35], [0.595, 1.55], [0.595, 1.85], [r - 0.01, 2.55]], 0.03);
+  aletas(g, m, 4, [[r - 0.01, 0.02], [0.5, 0.06], [0.5, 0.26], [r - 0.01, 0.55]], 0.024);
+  // Dos tomas en la panza, a ±45°: carenados con su boca negra.
+  for (const s of [-1, 1]) {
+    const t = new THREE.Group();
+    t.rotation.y = s * Math.PI / 4;
+    g.add(t);
+    tomaVentral(t, m, 1.1, 1.0, r, 0.2);
+  }
+  tobera(g, 0.13, 0.08);
+  // Aceleradores: dos cilindros con tobera propia, abiertos hacia fuera en la cola.
+  for (const s of [-1, 1]) {
+    const b = new THREE.Group();
+    b.position.set(s * (r + 0.13), 0.0, 0);
+    b.rotation.z = -s * 0.06;
+    g.add(b);
+    tornoY(b, std('#A9ADAB', 0.5, 0.2), [[-0.35, 0.09], [-0.3, 0.11], [1.15, 0.11], [1.35, 0.06], [1.4, 0.001]], 16);
+    tobera(b, 0.08, 0.06, 0, -0.35, 0);
+    barra(b, std('#55595C', 0.5, 0.5), V(-s * 0.13, 0.2, 0), V(0, 0.2, 0), 0.02);
+    barra(b, std('#55595C', 0.5, 0.5), V(-s * 0.13, 0.9, 0), V(0, 0.9, 0), 0.02);
+    chorro(b, 0.08, 1.4, -0.4);
+  }
+});
+
+/**
+ * MANSUP (Míssil Antinavio Nacional de Superfície, Avibras/SIATT/Omnisys para la Marinha do Brasil; primer lote en
+ * 2024-2025). Desarrollo nacional sobre la arquitectura del Exocet MM40: 5,7 m × Ø 0,35 m, ≈ 1,1 m de envergadura
+ * (Marinha do Brasil / Poder Naval). Misma disposición cruciforme de alas y aletas que el MM40, con el buscador
+ * nacional (radomo blanco más largo), acabado gris claro uniforme y la bandera brasileña en el fuste.
+ */
+const mansup = suelto((g) => {
+  const L = 5.7;
+  const r = 0.175;
+  cuerpo(g, 'mansup', L, [[0, 0.16], [0.05, r], [4.75, r], ...ojiva(4.75, L, r, 12)], '#AEB4B5', [[4.75, L, '#E8E8E2'], [0, 0.85, '#8F9597'],
+    [4.7, 4.76, '#2F3236'], [3.2, 3.27, '#2E7D3A']], [0.85, 2.1, 3.3, 4.2], ['BRA', 3.75], 32);
+  const m = std('#9DA3A4', 0.45, 0.25);
+  aletas(g, m, 4, [[r - 0.01, 1.95], [0.55, 2.5], [0.55, 2.75], [r - 0.01, 2.8]], 0.025);
+  aletas(g, m, 4, [[r - 0.01, 0.05], [0.46, 0.12], [0.46, 0.34], [r - 0.01, 0.58]], 0.022);
+  for (const s of [-1, 1]) poner(g, perfil([[1.0, -0.06], [1.6, -0.07], [1.9, 0.0], [1.9, 0.06], [1.0, 0.06]], 0.08, 0.015, 0), m, s * (r + 0.03), 0, -0.03);
+  tobera(g, 0.11, 0.06);
+  chorro(g, 0.1, 1.6, -0.06);
+});
+
 // ── Corea del Sur y Japón ────────────────────────────────────────────────────────
 
 /**
@@ -2534,6 +2599,10 @@ export const ARMAS_MISILES_PAISES: Record<string, Arma> = Object.fromEntries([
   // Europa
   pieza('storm-shadow', {pintura: false, nombre: 'Storm Shadow / SCALP EG (misil de crucero)', tipo: 'misil', origen: 'GBR', paises: ['GBR', 'FRA', 'ITA', 'SAU', 'ARE', 'QAT', 'EGY', 'GRC', 'IND', 'UKR'], metros: [5.15, 3, 0.72]}, stormShadow),
   pieza('exocet', {pintura: false, nombre: 'Exocet MM40 (misil antibuque)', tipo: 'misil', origen: 'FRA', paises: USUARIOS_EXOCET, metros: [5.86, 0.81, 0.81]}, exocet),
+  pieza('otomat', {pintura: false, nombre: 'Otomat Mk2 / Teseo (misil antibuque)', tipo: 'misil', origen: 'ITA',
+    paises: ['ITA', 'EGY', 'SAU', 'PER', 'VEN', 'NGA', 'KEN', 'LBY', 'BGD', 'IRQ'], metros: [4.46, 1.19, 1.19]}, otomat),
+  pieza('mansup', {pintura: false, nombre: 'MANSUP (misil antibuque brasileño)', tipo: 'misil', origen: 'BRA', paises: ['BRA'],
+    metros: [5.7, 1.1, 1.1]}, mansup),
   pieza('nsm', {pintura: false, nombre: 'NSM (misil antibuque)', tipo: 'misil', origen: 'NOR', paises: USUARIOS_NSM, metros: [4, 1.4, 0.6]}, nsm),
   // Asia oriental y Turquía
   pieza('hyunmoo-5', {nombre: 'Hyunmoo-5 (misil balístico)', tipo: 'misil', origen: 'KOR', paises: ['KOR'], metros: [16.32, 1.6, 1.63]}, hyunmoo5),

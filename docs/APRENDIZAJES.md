@@ -194,3 +194,12 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
   el JSON y use exactamente la misma que la herramienta MCP; la capital va en el JSON porque el navegador no tiene
   capitalDe. Un botón que crea elementos no debe dejar uno seleccionado si se espera repetirlo (el inspector cambia y el
   botón desaparece). Las «#REDIRECT» con barra (Upholder/Victoria-class submarine) también hay que seguirlas a mano.
+
+## 2026-10-25 · Piezas «≈» del arsenal: variantes antes que piezas nuevas
+- Leopard 2A6/2E, F-16 Block 60 y CF-188 salen casi gratis reutilizando el constructor hermano del mismo módulo
+  (cascoOccidental + cunas + canon L55; familiaF16 con cft/espina; secciones del fa18 acortadas). Buscar primero el
+  constructor hermano y cambiar solo lo que delata la variante (cuñas, depósitos conformes, falsa cabina, tomas en D).
+- Un sinónimo genérico («hornet», «f-18») debe apuntar a la variante más extendida, no a la última pieza creada; y no
+  repetir sinónimos entre piezas («growler» ya era del S-400).
+- Hoja con Vite propio (scripts/modelos-aprox/capturar.mjs, puerto 5794): en buques la cámara necesita ~2,4 × el largo
+  normalizado o se corta la proa; los que vuelan sin suelo (userData.vuela).

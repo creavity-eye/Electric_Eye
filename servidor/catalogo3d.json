@@ -1201,6 +1201,69 @@
    ]
   },
   {
+   "clave": "otomat",
+   "nombre": "Otomat Mk2 / Teseo (misil antibuque)",
+   "familia": "militar",
+   "tipo": "misil",
+   "grupo": "Misiles",
+   "origen": "ITA",
+   "paises": [
+    "ITA",
+    "EGY",
+    "SAU",
+    "PER",
+    "VEN",
+    "NGA",
+    "KEN",
+    "LBY",
+    "BGD",
+    "IRQ"
+   ],
+   "metros": [
+    4.46,
+    1.19,
+    1.19
+   ],
+   "tam": 0.46,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.55,
+   "pintura": false,
+   "sinonimos": [
+    "otomat mk2",
+    "teseo",
+    "teseo mk2",
+    "teseo mk2/a",
+    "otomat"
+   ]
+  },
+  {
+   "clave": "mansup",
+   "nombre": "MANSUP (misil antibuque brasileño)",
+   "familia": "militar",
+   "tipo": "misil",
+   "grupo": "Misiles",
+   "origen": "BRA",
+   "paises": [
+    "BRA"
+   ],
+   "metros": [
+    5.7,
+    1.1,
+    1.1
+   ],
+   "tam": 0.5,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.55,
+   "pintura": false,
+   "sinonimos": [
+    "mansup",
+    "mansup-er",
+    "misil antibuque brasileño"
+   ]
+  },
+  {
    "clave": "nsm",
    "nombre": "NSM (misil antibuque)",
    "familia": "militar",
@@ -2624,6 +2687,48 @@
     "leopard 2a4",
     "leopard 2a4 tlf",
     "2a4"
+   ]
+  },
+  {
+   "clave": "leopard-2a6",
+   "nombre": "Leopard 2A6 / 2E (carro de combate)",
+   "familia": "militar",
+   "tipo": "blindado",
+   "grupo": "Blindados y carros",
+   "origen": "DEU",
+   "paises": [
+    "ESP",
+    "GRC",
+    "CAN",
+    "SWE",
+    "PRT",
+    "FIN",
+    "QAT",
+    "NLD",
+    "AUT",
+    "DEU"
+   ],
+   "metros": [
+    10.97,
+    3.75,
+    3
+   ],
+   "tam": 0.84,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "leopard 2a6",
+    "leopardo 2e",
+    "leopard 2e",
+    "leopardo 2a6",
+    "leopard 2a6 hel",
+    "leopard 2a6m",
+    "leopard 2a6m can",
+    "strv 122",
+    "stridsvagn 122",
+    "leopard 2a6nl"
    ]
   },
   {
@@ -6110,6 +6215,79 @@
    ]
   },
   {
+   "clave": "f-16-block60",
+   "nombre": "F-16E/F Block 60 Desert Falcon (caza polivalente)",
+   "familia": "militar",
+   "tipo": "avion",
+   "grupo": "Aviones",
+   "origen": "USA",
+   "paises": [
+    "ARE"
+   ],
+   "metros": [
+    15.06,
+    9.45,
+    5.09
+   ],
+   "tam": 0.61,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.75,
+   "pintura": true,
+   "sinonimos": [
+    "f-16 block 60",
+    "block 60",
+    "f-16e",
+    "f-16f",
+    "desert falcon",
+    "f-16e/f"
+   ]
+  },
+  {
+   "clave": "cf-188",
+   "nombre": "CF-188 / F/A-18A-D Hornet clásico (caza)",
+   "familia": "militar",
+   "tipo": "avion",
+   "grupo": "Aviones",
+   "origen": "USA",
+   "paises": [
+    "CAN",
+    "ESP",
+    "AUS",
+    "FIN",
+    "CHE",
+    "KWT",
+    "MYS",
+    "USA"
+   ],
+   "metros": [
+    17.07,
+    12.31,
+    4.66
+   ],
+   "tam": 0.65,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.75,
+   "pintura": true,
+   "sinonimos": [
+    "cf-188",
+    "cf188",
+    "cf-18",
+    "hornet",
+    "f/a-18",
+    "f-18",
+    "f18",
+    "f/a-18a",
+    "f/a-18c",
+    "ef-18",
+    "ef-18m",
+    "c.15",
+    "f/a-18 hornet",
+    "hornet clasico"
+   ]
+  },
+  {
    "clave": "f-35",
    "nombre": "F-35 Lightning II (caza furtivo)",
    "familia": "militar",
@@ -6181,11 +6359,12 @@
    "altura": 0.75,
    "pintura": true,
    "sinonimos": [
-    "f/a-18",
-    "f-18",
-    "f18",
+    "f/a-18e",
+    "f/a-18f",
+    "f-18e",
+    "f-18f",
     "super hornet",
-    "hornet"
+    "ea-18g"
    ]
   },
   {
@@ -8534,6 +8713,65 @@
     "clase molniya",
     "corbeta vietnamita",
     "молния"
+   ]
+  },
+  {
+   "clave": "fdi",
+   "nombre": "FDI Belharra / Amiral Ronarc'h / Kimon (fragata)",
+   "familia": "militar",
+   "tipo": "buque",
+   "grupo": "Buques",
+   "origen": "FRA",
+   "paises": [
+    "FRA",
+    "GRC"
+   ],
+   "metros": [
+    121.6,
+    17.7,
+    38
+   ],
+   "tam": 0.99,
+   "vuela": false,
+   "naval": true,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "fdi",
+    "fdi hn",
+    "belharra",
+    "amiral ronarch",
+    "kimon",
+    "fragata fdi",
+    "frégate de défense et d'intervention"
+   ]
+  },
+  {
+   "clave": "miecznik",
+   "nombre": "Clase Miecznik (fragata)",
+   "familia": "militar",
+   "tipo": "buque",
+   "grupo": "Buques",
+   "origen": "POL",
+   "paises": [
+    "POL"
+   ],
+   "metros": [
+    138.7,
+    19.75,
+    40
+   ],
+   "tam": 1.05,
+   "vuela": false,
+   "naval": true,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "miecznik",
+    "wicher",
+    "orp wicher",
+    "arrowhead 140 polaca",
+    "fragata miecznik"
    ]
   },
   {
@@ -15835,6 +16073,8 @@
   "hsiungfeng3lanzador": "hsiung-feng-3-lanzador",
   "stormshadow": "storm-shadow",
   "exocet": "exocet",
+  "otomat": "otomat",
+  "mansup": "mansup",
   "nsm": "nsm",
   "hyunmoo5": "hyunmoo-5",
   "hyunmoo5tel": "hyunmoo-5-tel",
@@ -15883,6 +16123,7 @@
   "k1a1": "k1a1",
   "leopard1a5": "leopard-1a5",
   "leopard2a4": "leopard-2a4",
+  "leopard2a6": "leopard-2a6",
   "m60t": "m60t",
   "t90s": "t-90s",
   "gepard1a2": "gepard-1a2",
@@ -16006,6 +16247,8 @@
   "f15j": "f-15j",
   "f16": "f-16",
   "f16i": "f-16i",
+  "f16block60": "f-16-block60",
+  "cf188": "cf-188",
   "f35": "f-35",
   "fa18": "fa-18",
   "f22": "f-22",
@@ -16084,6 +16327,8 @@
   "formidable": "formidable",
   "kcr60": "kcr-60",
   "molniya": "molniya",
+  "fdi": "fdi",
+  "miecznik": "miecznik",
   "suffren": "suffren",
   "type212a": "type-212a",
   "invincible218sg": "invincible-218sg",
@@ -16573,6 +16818,15 @@
   "am39": "exocet",
   "sm39": "exocet",
   "misilfrances": "exocet",
+  "otomatmk2teseomisilantibuque": "otomat",
+  "otomatmk2teseo": "otomat",
+  "otomatmk2": "otomat",
+  "teseo": "otomat",
+  "teseomk2": "otomat",
+  "teseomk2a": "otomat",
+  "mansupmisilantibuquebrasileno": "mansup",
+  "mansuper": "mansup",
+  "misilantibuquebrasileno": "mansup",
   "nsmmisilantibuque": "nsm",
   "navalstrikemissile": "nsm",
   "jsm": "nsm",
@@ -16813,6 +17067,17 @@
   "leopard2a4carrodecombate": "leopard-2a4",
   "leopard2a4tlf": "leopard-2a4",
   "2a4": "leopard-2a4",
+  "leopard2a62ecarrodecombate": "leopard-2a6",
+  "leopard2a62e": "leopard-2a6",
+  "leopardo2e": "leopard-2a6",
+  "leopard2e": "leopard-2a6",
+  "leopardo2a6": "leopard-2a6",
+  "leopard2a6hel": "leopard-2a6",
+  "leopard2a6m": "leopard-2a6",
+  "leopard2a6mcan": "leopard-2a6",
+  "strv122": "leopard-2a6",
+  "stridsvagn122": "leopard-2a6",
+  "leopard2a6nl": "leopard-2a6",
   "m60tsabracarrodecombate": "m60t",
   "m60tsabra": "m60t",
   "sabra": "m60t",
@@ -17401,6 +17666,25 @@
   "f16isufa": "f-16i",
   "sufa": "f-16i",
   "f16sufa": "f-16i",
+  "f16efblock60desertfalconcazapolivalente": "f-16-block60",
+  "f16efblock60desertfalcon": "f-16-block60",
+  "block60": "f-16-block60",
+  "f16e": "f-16-block60",
+  "f16f": "f-16-block60",
+  "desertfalcon": "f-16-block60",
+  "f16ef": "f-16-block60",
+  "cf188fa18adhornetclasicocaza": "cf-188",
+  "cf188fa18adhornetclasico": "cf-188",
+  "cf18": "cf-188",
+  "hornet": "cf-188",
+  "f18": "cf-188",
+  "fa18a": "cf-188",
+  "fa18c": "cf-188",
+  "ef18": "cf-188",
+  "ef18m": "cf-188",
+  "c15": "cf-188",
+  "fa18hornet": "cf-188",
+  "hornetclasico": "cf-188",
   "f35lightningiicazafurtivo": "f-35",
   "f35lightningii": "f-35",
   "f35a": "f-35",
@@ -17413,9 +17697,12 @@
   "jsf": "f-35",
   "fa18efsuperhornetcazaembarcado": "fa-18",
   "fa18efsuperhornet": "fa-18",
-  "f18": "fa-18",
+  "fa18e": "fa-18",
+  "fa18f": "fa-18",
+  "f18e": "fa-18",
+  "f18f": "fa-18",
   "superhornet": "fa-18",
-  "hornet": "fa-18",
+  "ea18g": "fa-18",
   "f22raptorcazafurtivo": "f-22",
   "f22raptor": "f-22",
   "raptor": "f-22",
@@ -17820,6 +18107,20 @@
   "clasemolniya": "molniya",
   "corbetavietnamita": "molniya",
   "молния": "molniya",
+  "fdibelharraamiralronarchkimonfragata": "fdi",
+  "fdibelharraamiralronarchkimon": "fdi",
+  "fdihn": "fdi",
+  "belharra": "fdi",
+  "amiralronarch": "fdi",
+  "kimon": "fdi",
+  "fragatafdi": "fdi",
+  "fregatededefenseetdintervention": "fdi",
+  "clasemiecznikfragata": "miecznik",
+  "clasemiecznik": "miecznik",
+  "wicher": "miecznik",
+  "orpwicher": "miecznik",
+  "arrowhead140polaca": "miecznik",
+  "fragatamiecznik": "miecznik",
   "suffrenclasebarracudasubmarinonucleardeataque": "suffren",
   "suffrenclasebarracuda": "suffren",
   "clasesuffren": "suffren",

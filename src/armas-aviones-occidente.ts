@@ -374,6 +374,10 @@ const ESQUEMAS: Record<string, Esquema> = {
   // Bombarderos furtivos: gris carbón uniforme, casi mate.
   'furtivo': {base: '#4A5056', bajo: '#4E545A', dibujo: 'liso', brillo: 0.25},
   'furtivo-claro': {base: '#6F767C', bajo: '#737A80', dibujo: 'liso', brillo: 0.3},
+  // Desierto de dos tonos de los F-16E/F Block 60 emiratíes (arena y marrón claro), vientre gris arena (a ojo, sin código).
+  'desierto-uae': {base: '#C7AE84', manchas: ['#9E8160'], bajo: '#C9C3B3', dibujo: 'manchas'},
+  // CF-188 canadiense: dos grises de la US Navy (FS 36320 / 36375 aprox.) con la falsa cabina pintada en el vientre.
+  'gris-cf188': {base: '#7F878D', manchas: ['#959CA1'], bajo: '#A6ADB1', dibujo: 'sombra'},
   // Cisternas y AEW: gris claro uniforme.
   'gris-cisterna': {base: '#8E959B', bajo: '#9AA1A6', dibujo: 'liso'},
 };
@@ -756,6 +760,8 @@ const ESCARAPELAS: Record<string, Dibujo> = {
     c.fillRect(s * 0.42, s * 0.24, s * 0.16, s * 0.52);
     c.fillRect(s * 0.24, s * 0.42, s * 0.52, s * 0.16);
   },
+  // Emiratos: anillos con los colores de la bandera (simplificado; sin código oficial).
+  ARE: aros('#00732F', '#FFFFFF', '#1A1A1A'),
   CAN: (c, s) => {
     aros('#1D3F8F', '#F4F4F4')(c, s);
     // Hoja de arce simplificada (estrella de once puntas roja).
@@ -1087,6 +1093,25 @@ const f15 = (pais?: string) => {
   return normalizar(g, {modelo: 'F-15EX'});
 };
 
+/**
+ * F-16E/F Block 60 «Desert Falcon» (Emiratos, 80 entregados en 2004-2007; el F-16 más avanzado hasta el Block 70).
+ * 15,06 × 9,45 × 5,09 m (ficha de Lockheed Martin; el alto con el lomo del F). Rasgos propios frente al Block 70: los
+ * DEPÓSITOS CONFORMES sobre el encastre del ala y, en el biplaza F (el más visto), la joroba dorsal de aviónica; el
+ * FLIR integrado de navegación sobre el morro, delante del parabrisas, y la toma ampliada del F110-GE-132. Pintura
+ * de desierto de dos tonos de la UAEAF.
+ */
+const f16b60 = (pais?: string) => {
+  const P = pintura(esquema('desierto-uae', {}, pais));
+  const g = familiaF16({clave: 'f16b60', dy: 0, ala: [[0.55, 11.0, 0.12, 7.6, 0.16], [1.0, 7.9, 0.12, 4.5, 0.17], [4.72, 4.67, 0.12, 1.1, 0.05]],
+    semiPlano: 2.8, biplaza: true, cft: true, espina: true, marcos: [12.0, 10.3], tanques: true}, P);
+  // Torreta del FLIR integrado (AN/ASQ-32) encima del morro, con su ventana oscura.
+  fuselaje(g, P, 'f16b60flir', [[14.3, 0.02, 0.62, 0.42, 0.5], [14.0, 0.13, 0.74, 0.42, 0.55], [13.55, 0.13, 0.76, 0.44, 0.58],
+    [13.3, 0.04, 0.7, 0.5, 0.6]], 12, 2);
+  poner(g, memo('flirb60', () => conAO(new THREE.SphereGeometry(0.1, 10, 8).scale(1, 0.6, 1))), cristalOpaco(), 0, 14.05, 0.66);
+  insignias(g, pais ?? 'ARE', [3.0, 5.3], 0.85, [0, 8.6, -0.75], [0, 2.6, 2.2]);
+  return normalizar(g, {modelo: 'F-16F Block 60'});
+};
+
 // ── F/A-18E/F Super Hornet ───────────────────────────────────────────────────────
 
 /**
@@ -1121,6 +1146,47 @@ const fa18 = (pais?: string) => {
   lucesPunta(g, 6.75, 5.0, 0.24);
   insignias(g, pais ?? 'USA', [4.4, 6.3], 1.0, [0, 12.2, 0.1], [1.0, 4.6, 2.2]);
   return normalizar(g, {modelo: 'F/A-18F'});
+};
+
+/**
+ * CF-188A/B Hornet (F/A-18A/B «Hornet clásico», RCAF; ≈ 75 en servicio hasta la llegada del F-35). 17,07 × 12,31 ×
+ * 4,66 m (ficha de la RCAF / Boeing; 11,43 m de envergadura sin los misiles de punta). Frente al Super Hornet: un
+ * metro y pico más corto, LEX ESTRECHOS con la ranura junto al fuselaje, tomas en «D» redondeadas (no los trapecios
+ * del E/F), ala más pequeña de borde de ataque recto y derivas menores. Rasgo canadiense: la FALSA CABINA pintada en
+ * el vientre bajo la real (para confundir al enemigo en el combate cercano) y la hoja de arce en el fuselaje.
+ */
+const cf188 = (pais?: string) => {
+  const P = pintura(esquema('gris-cf188', {USA: 'gris-navy', AUS: 'gris-navy', ESP: 'gris-navy', FIN: 'gris-navy', CHE: 'gris-navy',
+    KWT: 'gris-navy', MYS: 'gris-navy'}, pais));
+  const g = new THREE.Group();
+  fuselaje(g, P, 'cf188', [[17.07, 0.02, 0.2, 0.1, 0.15], [16.4, 0.3, 0.46, -0.18, 0.14], [15.3, 0.5, 0.7, -0.38, 0.13],
+    [13.9, 0.58, 0.82, -0.48, 0.1, 2.2, 2.4], [12.2, 0.62, 0.86, -0.52, 0.1, 2.3, 2.5], [10.4, 0.68, 0.82, -0.56, 0.1, 2.6, 2.6],
+    [8.0, 0.92, 0.72, -0.6, 0.05, 3.4, 3], [4.8, 1.0, 0.66, -0.56, 0.05, 3.8, 3.4], [2.4, 0.92, 0.56, -0.48, 0.05, 3.8, 3],
+    [1.0, 0.88, 0.5, -0.42, 0.02, 3.8, 3]], 32);
+  // LEX estrechos (la mitad de ancho que en el Super Hornet) con la ranura de capa límite junto al fuselaje.
+  superficie(g, P, 'cf188lex', [[0.62, 14.5, 0.2, 6.5, 0.12], [0.95, 12.2, 0.2, 4.3, 0.1], [1.25, 10.0, 0.2, 2.2, 0.08], [1.45, 8.7, 0.2, 1.0, 0.05]]);
+  for (const s of [-1, 1]) poner(g, memo('cf188ranura', () => conAO(new THREE.BoxGeometry(0.05, 3.4, 0.06))), boca(), s * 0.66, 11.6, 0.16);
+  // Tomas en «D»: semicírculo hacia fuera, cara plana contra el fuselaje.
+  toma(g, P, 'cf188', [[9.8, 0.34, -0.05, -0.8, -0.42, 2.0, 1.6, 1.0], [8.6, 0.36, -0.03, -0.8, -0.42, 2.0, 1.8, 0.99],
+    [6.8, 0.32, -0.02, -0.68, -0.36, 2.2, 2.2, 0.94], [5.0, 0.18, -0.02, -0.48, -0.25, 2, 2, 0.85]], true);
+  superficie(g, P, 'cf188ala', [[1.1, 8.0, 0.2, 4.3, 0.28], [5.72, 5.5, 0.2, 1.75, 0.08]]);
+  superficie(g, P, 'cf188plano', [[0.85, 2.7, 0.05, 2.5, 0.13], [3.3, 0.85, 0.05, 1.1, 0.05]]);
+  superficie(g, P, 'cf188deriva', derivaSecs(0.95, 0.48, 0.35, [[0, 5.9, 3.2, 0.19], [2.75, 3.6, 1.35, 0.07]]));
+  for (const s of [-1, 1]) tobera(g, s * 0.5, 1.0, 0.04, 0.44, 1.0);
+  cabina(g, P, 'cf188', [[15.3, 0.04, 0.74, 0.66, 0.68], [14.85, 0.32, 1.1, 0.62, 0.62], [14.0, 0.45, 1.36, 0.64, 0.64],
+    [12.7, 0.46, 1.38, 0.66, 0.66], [11.6, 0.36, 1.18, 0.7, 0.7], [10.9, 0.08, 0.92, 0.76, 0.76]], [14.7], false, [13.4]);
+  // Falsa cabina: silueta de cubierta en gris muy oscuro pintada bajo el morro.
+  poner(g, memo('cf188falsa', () => conAO(new THREE.SphereGeometry(1, 16, 8).scale(0.34, 1.6, 0.05))), std('#2C3236', 0.55, 0.1), 0, 13.6, -0.5);
+  for (const s of [-1, 1]) misil(g, s * 5.86, 5.9, 0.2, 2.9, 0.064);
+  // Depósitos de 330 galones subalares (configuración de patrulla NORAD).
+  for (const s of [-1, 1]) {
+    poner(g, memo('tanque330', () => conAO(new THREE.LatheGeometry([[0.001, 2.3], [0.18, 1.8], [0.33, 0.9], [0.34, -0.7], [0.22, -1.7],
+      [0.001, -2.1]].map(([a, b]) => new THREE.Vector2(a, b)), 16), 0.75)), P[1], s * 2.4, 5.8, -0.5);
+    poner(g, memo('pilon188', () => conAO(new THREE.BoxGeometry(0.1, 1.6, 0.42))), P[1], s * 2.4, 6.1, -0.04);
+  }
+  lucesPunta(g, 5.66, 4.4, 0.24);
+  insignias(g, pais ?? 'CAN', [3.9, 5.9], 0.95, [0, 11.4, 0.1], [0.95, 4.2, 2.0]);
+  return normalizar(g, {modelo: 'CF-188 Hornet'});
 };
 
 // ── Dassault Rafale ──────────────────────────────────────────────────────────────
@@ -1561,6 +1627,12 @@ export const ARMAS_AVIONES_OCCIDENTE: Record<string, Arma> = {
     metros: [15.06, 9.45, 4.88]}, f16),
   // F-16D Block 52+ israelí: mismas medidas en planta; la joroba dorsal sube el alto a ~5,1 m (estimado).
   'f-16i': arma({nombre: 'F-16I Sufa (caza de ataque)', tipo: 'avion', origen: 'USA', paises: ['ISR'], metros: [15.06, 9.45, 5.09]}, f16i),
+  // F-16E/F Block 60 emiratí: 15,06 × 9,45 × 5,09 m (Lockheed Martin; alto del biplaza con el lomo).
+  'f-16-block60': arma({nombre: 'F-16E/F Block 60 Desert Falcon (caza polivalente)', tipo: 'avion', origen: 'USA', paises: ['ARE'],
+    metros: [15.06, 9.45, 5.09]}, f16b60),
+  // McDonnell Douglas F/A-18A/B (CF-188 canadiense): 17,07 × 12,31 × 4,66 m (RCAF; envergadura con misiles de punta).
+  'cf-188': arma({nombre: 'CF-188 / F/A-18A-D Hornet clásico (caza)', tipo: 'avion', origen: 'USA',
+    paises: ['CAN', 'ESP', 'AUS', 'FIN', 'CHE', 'KWT', 'MYS', 'USA'], metros: [17.07, 12.31, 4.66]}, cf188),
   // Lockheed Martin F-35A (ficha del fabricante): 15,7 × 10,7 × 4,38 m. ISR → F-35I Adir.
   'f-35': arma({nombre: 'F-35 Lightning II (caza furtivo)', tipo: 'avion', origen: 'USA',
     paises: ['USA', 'ISR', 'JPN', 'KOR', 'GBR', 'ITA', 'AUS', 'NLD', 'NOR', 'DNK', 'POL', 'BEL', 'CHE', 'FIN', 'SGP', 'DEU', 'CAN'],

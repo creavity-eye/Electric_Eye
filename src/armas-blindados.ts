@@ -2530,6 +2530,52 @@ const t90s = (pais: string) => {
   return normalizar(g, {torre: true});
 };
 
+/**
+ * Leopard 2A6 (KMW, 2001-; y sus hermanos casi idénticos: Leopardo 2E español —Santa Bárbara, 219—, 2A6 HEL griego,
+ * 2A6M CAN, Strv 122 sueco y 2A6 de Portugal, Finlandia y Qatar). 10,97 m con cañón, casco 7,72 m, 3,75 m de ancho,
+ * 3,0 m al PERI (ficha KMW / Ejército de Tierra «Leopardo 2E» / Wikipedia «Leopard 2»). Lo que lo separa del 2A4: las
+ * CUÑAS de blindaje espaciado delante de la torre (del 2A5) y el cañón Rh-120 L/55 largo con funda térmica; lo que lo
+ * separa del 2A7: no lleva la estación de armas FLW 200, ni el bloque de climatización atrás a la derecha, ni la placa
+ * añadida del glacis; faldones del 2A4 con tres módulos pesados. La escotilla del conductor de corredera y el EMES-15
+ * sobre su caja. Pintura: la de cada país (verde OTAN de tres tonos; ESP, el verde del ET).
+ */
+const leopard2a6 = (pais: string) => {
+  const g = new THREE.Group();
+  const M = materiales(pais);
+  tren(g, M, {x: 1.45, ancho: 0.635, ruedas: Array.from({length: 7}, (_, i) => [-2.4 + i * 0.79, 0.44, 0.35] as [number, number, number]),
+    motriz: [-3.3, 0.74, 0.33], tensora: [3.15, 0.62, 0.3], rodillos: [[-2.0, 0.95, 0.09], [-0.55, 0.97, 0.09], [0.9, 0.97, 0.09], [2.3, 0.95, 0.09]],
+    paso: 0.165, estilo: 'disco'});
+  cascoOccidental(g, M, 'leo2a6', {yr: -3.86, yf: 3.86, zs: 1.12, cub: 1.56, yg: 2.6, ancho: 3.5, nariz: 1.22, conductor: 0.62});
+  faldones(g, M, {x: 1.82, y0: -3.75, y1: 3.75, z0: 0.6, z1: 1.52, n: 8, pesados: 3, grueso: 0.13, fino: 0.06});
+  rejillasMotor(g, M, -3.55, -1.6, 1.58, 3.0, 2);
+  for (const s of [-1, 1]) cable(g, M, s * 1.62, -1.2, 1.9, 1.6);
+  faros(g, M, 1.5, 3.82, 1.25);
+  pilotos(g, M, 1.5, -3.95, 1.3);
+  // Torre del 2A4 con las cuñas del 2A5 delante (el «pico» que la distingue de lado y de frente).
+  const t = sub(g, 0, 0.45, 1.56);
+  const base = sim([[0, 1.2], [1.6, 1.2], [1.63, 0.95], [1.63, -1.3], [1.52, -2.6], [1.3, -2.97], [0, -3.0]]);
+  poner(t, loft('leo2a6-torre', [encoger(base, 0.96, 0.98), base, encoger(base, 0.97, 0.99, -0.9)], [-0.02, 0.12, 0.84]), M.pintura);
+  cunas(t, M.pintura, 'leo2a6-cuna', [[0.5, 1.15], [1.66, 1.12], [1.66, 1.3], [0.5, 2.38]], [[0.5, 1.15], [1.6, 1.12], [1.6, 1.22], [0.5, 1.55]],
+    [0.06, 0.4, 0.84]);
+  for (const s of [-1, 1]) {
+    cajaP(t, M.pintura, 0.22, 1.25, 0.5, s * 1.72, -1.95, 0.22, 0, 0.1);
+    lanzahumos(t, M, s * 1.78, -0.75, 0.48, 4, s * -0.25, s * -0.9, 0.5, 2);
+    antena(t, M, s * 1.1, -2.55, 0.84, 2.2);
+    marca(t, pais, numero('leo2a6', pais), s, s * 1.835, -1.95, 0.85, 0.22);
+  }
+  cesta(t, M, 2.7, 0.55, 0.38, 0, -3.3, 0.3, 12);
+  visor(t, M, 0.55, 0.62, 0.38, 0.88, 0.75, 0.82, 2);
+  panoramico(t, M, 0.62, 0.05, 0.84, 0.52, 0.17);
+  escotilla(t, M, 0.72, -0.55, 0.84, 0.33, 0);
+  escotilla(t, M, -0.7, -0.55, 0.84, 0.33, 2);
+  ametralladora(t, M, -0.7, -0.75, 0.92, 0);
+  barra(t, M.negro, V(0.1, -2.6, 0.84), V(0.1, -2.6, 1.35), 0.015);
+  const c = sub(t, 0, 1.3, 0.44);
+  cajaP(c, M.pintura, 0.92, 0.72, 0.62, 0, 0.4, -0.31, 0, 0.08);
+  canon(c, M, 'l55', 5.35, 0.09, [2.2, 2.75], {manguito: 0.78});
+  return normalizar(g, {torre: true});
+};
+
 export const ARMAS_BLINDADOS: Record<string, Arma> = {
   'leopard-2a7': {nombre: 'Leopard 2A7 (carro de combate)', tipo: 'blindado', origen: 'DEU',
     paises: ['DEU', 'ESP', 'POL', 'HUN', 'QAT', 'NLD', 'DNK', 'SWE', 'FIN', 'NOR', 'CAN', 'GRC', 'TUR', 'SGP', 'UKR', 'LTU'],
@@ -2562,6 +2608,9 @@ export const ARMAS_BLINDADOS: Record<string, Arma> = {
     metros: [9.54, 3.37, 2.61], crear: nueva(leopard1a5, 'BRA')},
   'leopard-2a4': {nombre: 'Leopard 2A4 (carro de combate)', tipo: 'blindado', origen: 'DEU',
     paises: ['TUR', 'GRC', 'ESP', 'CHL', 'POL', 'FIN', 'SGP', 'IDN', 'CAN', 'PRT'], metros: [9.67, 3.75, 2.79], crear: nueva(leopard2a4, 'TUR')},
+  // Leopard 2A6 y gemelos (2E, 2A6 HEL, 2A6M CAN, Strv 122): 10,97 × 3,75 × 3,0 m (KMW / Ejército de Tierra).
+  'leopard-2a6': {nombre: 'Leopard 2A6 / 2E (carro de combate)', tipo: 'blindado', origen: 'DEU',
+    paises: ['ESP', 'GRC', 'CAN', 'SWE', 'PRT', 'FIN', 'QAT', 'NLD', 'AUT', 'DEU'], metros: [10.97, 3.75, 3.0], crear: nueva(leopard2a6, 'ESP')},
   'm60t': {nombre: 'M60T Sabra (carro de combate)', tipo: 'blindado', origen: 'TUR', paises: ['TUR'],
     metros: [9.4, 3.63, 3.05], crear: nueva(m60t, 'TUR')},
   't-90s': {nombre: 'T-90S Bhishma (carro de combate)', tipo: 'blindado', origen: 'RUS', paises: ['IND', 'DZA', 'AZE', 'TKM', 'UGA'],
