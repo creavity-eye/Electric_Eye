@@ -68,8 +68,16 @@ vida llena sus cinco segmentos según el valor (el último a medias) y vira de v
 (`segmentosVida`, `colorVida` en `src/videojuego.ts`); materiales propios (regla 22). Prueba: bloque 12. Hojas:
 `docs/img/videojuego-rayosx.jpg`, `docs/img/videojuego-ir.jpg`, `docs/img/videojuego-blindados.jpg` (vidas variadas).
 
+**Fase 2, séptima tanda (hecha, 25-10-2026).** Materiales de juego por pieza en carros, aviones y buques, solo con el
+estilo videojuego: sombreado escalonado suave (cel: la luz directa difusa en 3 bandas por unidad con fundido 0,18; el
+reflejo y el cielo intactos) y contorno de silueta invertida (copia de cada malla opaca con caras traseras empujadas por la
+normal, 1,6 % del largo, tinta `#0B0F14`, sin sombra propia). Siempre sobre clones de los materiales de la copia
+(privatizada antes) y conmutable: al volver al acabado de estudio, la pieza recupera sus materiales (regla 22)
+(`claseJuego`, `materialCel`, `prepararJuego`, `ponerJuego` en `src/modelos3d.ts`; `escalonCel` y constantes en
+`src/videojuego.ts`). Prueba: bloque 13. Hojas: `docs/img/videojuego-blindados.jpg`, `docs/img/videojuego-naval.jpg`.
+
 **Fase 2 (lo que queda).**
-- Materiales de juego por pieza (texturas PBR, contorno tipo cel en los cantos) sin tocar los materiales compartidos del
-  acabado de estudio: hoy el acabado solo cambia luces, entorno y tonos de la escena.
+- Materiales de juego en el resto de piezas (drones, helicópteros, lanzadores sobre ruedas, mercantes con textura) y
+  texturas PBR; el contorno sobre normales duras se abre en las aristas vivas (un contorno por pase de bordes lo cerraría).
 - Vegetación y edificios instanciados en el relieve a escala de batalla.
 

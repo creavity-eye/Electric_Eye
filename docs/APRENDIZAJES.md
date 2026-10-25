@@ -137,3 +137,8 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
   sumarlos con desenfoques amplios solo para esa familia (halo 2D por pieza, sin tocar materiales). Una función pura que
   importa la capa 3D (`segmentosVida`) va en un módulo sin dependencias de navegador (`src/videojuego.ts`) para poder
   probarla en Node: `src/modelos3d.ts` no se carga fuera de Vite.
+- (H, séptima tanda) Un sombreado cel sobre MeshStandardMaterial sin reescribir el shader: en `onBeforeCompile`, tras
+  `lights_fragment_end`, escalar `reflectedLight.directDiffuse` por banda/luminancia (con `customProgramCacheKey` propio
+  para no mezclar programas). Siempre sobre clones: privatizar la copia antes, guardar los originales y conmutar al cambiar
+  de estilo, y mantener al día la lista de opacidades (i.mats). El contorno de silueta invertida debe ir marcado
+  `sinSombra`/`propio`, o entra en la silueta proyectada y en los fundidos.

@@ -5,7 +5,7 @@
 import type {CustomLayerInterface, Map as MapLibre} from 'maplibre-gl';
 import {MercatorCoordinate} from 'maplibre-gl';
 import * as THREE from 'three';
-import {colorVida, segmentosVida} from './videojuego';
+import {CEL_BLANDO, CEL_PASOS, colorVida, CONTORNO_COLOR, CONTORNO_GROSOR, segmentosVida, type ClaseJuego} from './videojuego';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {desfaseZoom} from './camara';
@@ -761,6 +761,104 @@ export const fueraDeTonos = (o: THREE.Object3D) => o.traverse((x) => {
   if (mm) for (const m of Array.isArray(mm) ? mm : [mm]) if (!(m as THREE.MeshStandardMaterial).isMeshStandardMaterial) m.toneMapped = false;
 });
 
+/** Clase de pieza con materiales de juego (H fase 2, séptima tanda): carros, aviones y buques; el resto, null. */
+export const claseJuego = (modelo: string): ClaseJuego => {
+  if (modelo === 'ficha' || modelo === 'peana') return null;
+  if (esNaval(modelo)) return 'buque';
+  const c = claseMovimiento(modelo);
+  if (c?.tipo === 'aire') return 'avion';
+  if (c?.tipo === 'tierra' && (c.orugas || modelo === 'tanque' || piezaPorClave(modelo)?.tipo === 'blindado')) return 'carro';
+  return null;
+};
+
+/**
+ * Clon de juego de un material de pieza: la luz directa difusa pasa por bandas suaves (src/videojuego.ts, escalonCel;
+ * CEL_PASOS bandas por unidad de luminancia, fundido CEL_BLANDO). El reflejo, el entorno y la luz del cielo no se tocan.
+ * Siempre un clon: el material de partida (compartido entre copias y escenas) queda intacto (regla 22).
+ */
+const materialCel = (x: THREE.Material) => {
+  const n = x.clone();
+  n.userData = {...x.userData, juego: true};
+  n.onBeforeCompile = (sh) => {
+    sh.fragmentShader = sh.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+      {
+        float lJ = dot(reflectedLight.directDiffuse, vec3(0.299, 0.587, 0.114));
+        float fJ = lJ * ${CEL_PASOS.toFixed(1)};
+        float qJ = (floor(fJ) + smoothstep(${(0.5 - CEL_BLANDO).toFixed(3)}, ${(0.5 + CEL_BLANDO).toFixed(3)}, fract(fJ))) / ${CEL_PASOS.toFixed(1)};
+        reflectedLight.directDiffuse *= lJ > 1e-4 ? qJ / lJ : 0.0;
+      }`);
+  };
+  n.customProgramCacheKey = () => 'cel-juego';
+  return n;
+};
+
+/** Material del contorno de silueta invertida: caras traseras empujadas por la normal, color de tinta (propio). */
+const materialContorno = (grosor: number) => {
+  const m = new THREE.MeshBasicMaterial({color: CONTORNO_COLOR, side: THREE.BackSide, transparent: false});
+  m.userData = {propio: true, contornoJuego: true};
+  m.onBeforeCompile = (sh) => {
+    sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>',
+      `#include <begin_vertex>\n  transformed += normalize(objectNormal) * ${grosor.toFixed(5)};`);
+  };
+  m.customProgramCacheKey = () => `contorno-juego-${grosor}`;
+  return m;
+};
+
+/** Materiales de juego de una instancia: originales, clones cel y contornos (se crean la primera vez que se piden). */
+type Juego = {orig: Map<THREE.Mesh, THREE.Material | THREE.Material[]>; cel: Map<THREE.Mesh, THREE.Material | THREE.Material[]>;
+  mapa: Map<THREE.Material, THREE.Material>; contornos: THREE.Mesh[]; tinta: THREE.MeshBasicMaterial; activo: boolean};
+
+/**
+ * Prepara los materiales de juego de una pieza: clona cada material opaco y no propio (los compartidos no se tocan) y
+ * añade bajo cada malla una copia con el material de contorno (comparte la geometría; sin sombra propia). El grosor va
+ * en unidades de la malla: las piezas están normalizadas a largo 1 (la capa escala la raíz), así que es una fracción del
+ * largo (CONTORNO_GROSOR) salvo en mallas con escala propia, donde se compensa con su escala media.
+ */
+const prepararJuego = (modelo: THREE.Object3D): Juego => {
+  const orig = new Map<THREE.Mesh, THREE.Material | THREE.Material[]>();
+  const cel = new Map<THREE.Mesh, THREE.Material | THREE.Material[]>();
+  const mapa = new Map<THREE.Material, THREE.Material>();
+  const contornos: THREE.Mesh[] = [];
+  const conv = (x: THREE.Material) => {
+    if (x.userData.propio || x.transparent || !(x as THREE.MeshStandardMaterial).isMeshStandardMaterial) return x;
+    let n = mapa.get(x);
+    if (!n) mapa.set(x, (n = materialCel(x)));
+    return n;
+  };
+  const mallas: THREE.Mesh[] = [];
+  modelo.traverse((o) => {
+    const m = o as THREE.Mesh;
+    if (m.isMesh && m.material) mallas.push(m);
+  });
+  modelo.updateMatrixWorld(true);
+  const inv = new THREE.Matrix4().copy(modelo.matrixWorld).invert();
+  const tintas = new Map<number, THREE.MeshBasicMaterial>();
+  let tinta: THREE.MeshBasicMaterial | null = null;
+  for (const m of mallas) {
+    orig.set(m, m.material);
+    cel.set(m, Array.isArray(m.material) ? m.material.map(conv) : conv(m.material));
+    const mats = Array.isArray(m.material) ? m.material : [m.material];
+    // Contorno solo en mallas opacas normales (no las instanciadas, ni cristales, estelas o marcas propias).
+    if ((m as THREE.InstancedMesh).isInstancedMesh || (m as THREE.SkinnedMesh).isSkinnedMesh || m.userData.propio
+      || mats.every((x) => x.transparent || x.userData.propio) || !m.geometry.attributes.normal) continue;
+    const s = new THREE.Vector3();
+    new THREE.Matrix4().multiplyMatrices(inv, m.matrixWorld).decompose(new THREE.Vector3(), new THREE.Quaternion(), s);
+    const escala = (Math.abs(s.x) + Math.abs(s.y) + Math.abs(s.z)) / 3 || 1;
+    const g = Math.round((CONTORNO_GROSOR / escala) * 1e5) / 1e5;
+    let t = tintas.get(g);
+    if (!t) tintas.set(g, (t = materialContorno(g)));
+    tinta ??= t;
+    const c = new THREE.Mesh(m.geometry, t);
+    c.userData = {sinSombra: true, propio: true, contornoJuego: true};
+    c.visible = false;
+    c.renderOrder = m.renderOrder - 1;
+    c.raycast = () => {};
+    m.add(c);
+    contornos.push(c);
+  }
+  return {orig, cel, mapa, contornos, tinta: tinta ?? materialContorno(CONTORNO_GROSOR), activo: false};
+};
+
 type Instancia = {raiz: THREE.Object3D; giro: THREE.Object3D; modelo: THREE.Object3D; mats: THREE.Material[]; sombra: THREE.Mesh;
   estela: THREE.Mesh | null; mov: Movimiento | null; contacto: THREE.Mesh | null; marca: THREE.Group | null;
   /** Anillo de selección del estilo videojuego (unidades de tierra de un bando; oculto con el acabado de estudio). */
@@ -768,7 +866,9 @@ type Instancia = {raiz: THREE.Object3D; giro: THREE.Object3D; modelo: THREE.Obje
   /** Materiales de la pieza compartidos con las demás copias (hasta que se funde: ver privatizar). */
   compartidos: boolean;
   /** Mallas de cada nivel de detalle (vacías si la pieza no tiene detalle lejano) y el nivel puesto. */
-  lod: {alto: THREE.Object3D[]; bajo: THREE.Object3D[]}; lejos: boolean | null};
+  lod: {alto: THREE.Object3D[]; bajo: THREE.Object3D[]}; lejos: boolean | null;
+  /** Materiales de juego (cel y contorno) de carros, aviones y buques con el estilo videojuego; null hasta pedirlos. */
+  juego: Juego | null};
 
 /**
  * Nivel de detalle por tamaño en pantalla, con histéresis: por debajo de LOD_LEJOS_PX píxeles (largo de la pieza en el
@@ -891,7 +991,7 @@ class Capa3d implements CustomLayerInterface {
       if (mm) for (const x of Array.isArray(mm) ? mm : [mm]) if (!mats.includes(x) && !x.userData.propio) mats.push(x);
     });
     const compartidos = OPTIMIZAR_3D && !externo && !pieza && Boolean(modelo.userData.optimizada);
-    i = {raiz, giro, modelo, mats, sombra, estela, mov, contacto, marca, anillo, compartidos, lod: mallasLod(modelo), lejos: null};
+    i = {raiz, giro, modelo, mats, sombra, estela, mov, contacto, marca, anillo, compartidos, lod: mallasLod(modelo), lejos: null, juego: null};
     this.escena.add(raiz);
     lista[n] = i;
     return i;
@@ -920,6 +1020,27 @@ class Capa3d implements CustomLayerInterface {
     });
     i.mats = i.mats.map((x) => nuevos.get(x) ?? x);
     i.compartidos = false;
+  }
+
+  /**
+   * Enciende o apaga los materiales de juego de una pieza (estilo videojuego en carros, aviones y buques): cambia sus
+   * mallas a los clones cel y muestra los contornos, o vuelve a los materiales de siempre. La lista de opacidades
+   * (i.mats) sigue al juego puesto. Los contornos se funden con la pieza (opacidad por fotograma).
+   */
+  private ponerJuego(i: Instancia, activo: boolean) {
+    if (!activo && !i.juego?.activo) return;
+    if (activo && !i.juego) {
+      // Con materiales compartidos, primero los propios: el clon cel parte de ellos y la fusión ya no hace falta.
+      if (i.compartidos) this.privatizar(i);
+      i.juego = prepararJuego(i.modelo);
+    }
+    const j = i.juego!;
+    if (j.activo === activo) return;
+    j.activo = activo;
+    for (const [m, x] of activo ? j.cel : j.orig) m.material = x;
+    for (const c of j.contornos) c.visible = activo;
+    const vuelta = new Map([...j.mapa].map(([a, b]) => [b, a]));
+    i.mats = i.mats.map((x) => (activo ? j.mapa.get(x) : vuelta.get(x)) ?? x);
   }
 
   /** Nivel de detalle de una pieza según su largo en píxeles (ver LOD_LEJOS_PX). */
@@ -1061,6 +1182,15 @@ class Capa3d implements CustomLayerInterface {
         if (i.estela) i.estela.visible = (d.velocidad ?? 0) > 0;
       }
       if (i.compartidos && d.op < 0.99) this.privatizar(i);
+      if (!pieza) this.ponerJuego(i, this.aspecto === 'videojuego' && claseJuego(d.modelo) !== null);
+      if (i.juego?.activo) {
+        // Contornos: se funden con la pieza (con la pieza opaca, opacos: no se ordenan contra el resto).
+        const tintas = new Set(i.juego.contornos.map((c) => c.material as THREE.MeshBasicMaterial));
+        for (const t of tintas) {
+          t.transparent = d.op < 0.99;
+          t.opacity = d.op;
+        }
+      }
       if (!pieza) this.detalle(i, largo, gl.drawingBufferWidth, gl.drawingBufferHeight);
       for (const x of i.mats) {
         const base = (x.userData.op ??= x.opacity) as number;

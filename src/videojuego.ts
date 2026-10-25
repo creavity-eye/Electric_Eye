@@ -29,3 +29,26 @@ export const segmentosVida = (vida = 1) => {
   return Array.from({length: 5}, (_, k) => Math.max(0, Math.min(1, v * 5 - k)));
 };
 export const colorVida = (vida = 1) => (vida > 0.6 ? '#58F27A' : vida > 0.3 ? '#FFC23A' : '#FF4B3A');
+
+/**
+ * Materiales de juego por pieza (H fase 2, séptima tanda): sombreado escalonado suave (cel) y contorno de silueta
+ * invertida en carros, aviones y buques. CEL_PASOS bandas de luz por unidad de luminancia directa, con un fundido de
+ * CEL_BLANDO entre bandas (no la escalera dura de dibujo animado); el contorno crece CONTORNO_GROSOR (fracción del largo
+ * de la pieza) a lo largo de las normales y se pinta en CONTORNO_COLOR. El shader de src/modelos3d.ts repite esta cuenta.
+ */
+export const CEL_PASOS = 3;
+export const CEL_BLANDO = 0.18;
+export const CONTORNO_GROSOR = 0.016;
+export const CONTORNO_COLOR = '#0B0F14';
+const suave = (a: number, b: number, x: number) => {
+  const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+};
+/** Luminancia escalonada: misma cuenta que el shader (bandas de 1/CEL_PASOS con borde fundido). */
+export const escalonCel = (l: number, pasos = CEL_PASOS, blando = CEL_BLANDO) => {
+  const f = Math.max(0, l) * pasos;
+  return (Math.floor(f) + suave(0.5 - blando, 0.5 + blando, f - Math.floor(f))) / pasos;
+};
+/** Qué piezas llevan materiales de juego: por ahora carros, aviones y buques (el resto, igual que en estudio). */
+export type ClaseJuego = 'carro' | 'avion' | 'buque' | null;
+export const CLASES_JUEGO: ReadonlyArray<Exclude<ClaseJuego, null>> = ['carro', 'avion', 'buque'];

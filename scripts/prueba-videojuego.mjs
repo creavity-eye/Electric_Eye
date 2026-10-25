@@ -114,12 +114,33 @@ ok(/vida: Math\.max\(0, Math\.min\(1, v > 1 \? v \/ 100 : v\)\)/.test(mcp) && (m
   'el MCP no recoge la vida de las unidades');
 ok((leer('src/capas.ts').match(/e\.vida != null \? \{vida: e\.vida\}/g) ?? []).length === 2, 'la capa no pasa la vida a las piezas');
 const {segmentosVida, colorVida} = await import('../src/videojuego.ts').catch(() => ({}));
-ok(/import {colorVida, segmentosVida} from '\.\/videojuego'/.test(m3d) && /matVida\.color\.set\(colorVida\(d\.vida \?\? 1\)\)/.test(m3d), 'la barra de vida no refleja el valor');
+ok(/import {[^}]*colorVida[^}]*segmentosVida[^}]*} from '\.\/videojuego'/.test(m3d) && /matVida\.color\.set\(colorVida\(d\.vida \?\? 1\)\)/.test(m3d), 'la barra de vida no refleja el valor');
 if (segmentosVida) {
   ok(segmentosVida(1).every((x) => x === 1) && segmentosVida(0).every((x) => x === 0), 'segmentosVida en los extremos');
   ok(JSON.stringify(segmentosVida(0.5)) === JSON.stringify([1, 1, 0.5, 0, 0]), 'segmentosVida(0,5) mal repartida');
   ok(colorVida(0.9) !== colorVida(0.5) && colorVida(0.5) !== colorVida(0.1), 'la barra no cambia de color con la vida');
 }
+
+// 13. Materiales de juego por pieza (séptima tanda): cel suave y contorno de silueta invertida en carros, aviones y
+// buques, solo con el estilo videojuego y siempre sobre clones (regla 22: los materiales compartidos no se tocan).
+const vjc = await import('../src/videojuego.ts').catch(() => ({}));
+if (vjc.escalonCel) {
+  ok(vjc.escalonCel(0) === 0 && Math.abs(vjc.escalonCel(1) - 1) < 1e-9, 'escalonCel en los extremos');
+  const b = 1 / vjc.CEL_PASOS;
+  ok(Math.abs(vjc.escalonCel(b * 0.1) - 0) < 1e-9 && Math.abs(vjc.escalonCel(b * 0.9) - b) < 1e-9, 'escalonCel sin bandas planas');
+  let mon = true;
+  for (let x = 0, p = -1; x <= 1.5; x += 0.01) { const y = vjc.escalonCel(x); if (y < p - 1e-9) mon = false; p = y; }
+  ok(mon, 'escalonCel no es monótona (bandas que se invierten)');
+  ok(vjc.CEL_BLANDO > 0 && vjc.CEL_BLANDO < 0.5, 'el cel debe ser suave, no una escalera dura');
+  ok(vjc.CONTORNO_GROSOR > 0.005 && vjc.CONTORNO_GROSOR < 0.04, 'grosor de contorno fuera de rango');
+  ok(JSON.stringify(vjc.CLASES_JUEGO) === '["carro","avion","buque"]', 'clases de juego: carros, aviones y buques');
+} else ok(false, 'src/videojuego.ts sin escalonCel');
+ok(/const materialCel = \(x: THREE\.Material\) => \{\n  const n = x\.clone\(\);/.test(m3d), 'el cel no parte de un clon del material');
+ok(/lights_fragment_end/.test(m3d) && /reflectedLight\.directDiffuse \*=/.test(m3d), 'el cel no escalona la luz directa');
+ok(/side: THREE\.BackSide/.test(m3d) && /transformed \+= normalize\(objectNormal\)/.test(m3d), 'sin contorno de silueta invertida');
+ok(/this\.ponerJuego\(i, this\.aspecto === 'videojuego' && claseJuego\(d\.modelo\) !== null\)/.test(m3d), 'los materiales de juego no dependen del estilo');
+ok(/if \(i\.compartidos\) this\.privatizar\(i\);\n      i\.juego = prepararJuego/.test(m3d), 'el juego no privatiza antes de clonar (regla 22)');
+ok(/sinSombra: true, propio: true, contornoJuego: true/.test(m3d), 'el contorno entra en la sombra o en las opacidades');
 
 console.log(fallos ? `${fallos} fallo(s) en el estilo videojuego` : 'estilo videojuego: cámara, registro y acabado 3D correctos');
 process.exit(fallos ? 1 : 0);
