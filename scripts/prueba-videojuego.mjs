@@ -61,5 +61,20 @@ ok(/const crearAnilloJuego/.test(m3d) && /i\.anillo\.visible = this\.aspecto ===
   'sin anillo de selección de juego (o no depende del acabado)');
 ok(/halo\.userData\.propio = true/.test(m3d), 'el anillo debe usar materiales propios (regla 22)');
 
+// 7. Fase 2 · el relieve no tapa el arco trasero del anillo: se pinta sin prueba de profundidad y antes que la pieza.
+const anilloSrc = (m3d.match(/const crearAnilloJuego[\s\S]*?\n\};/) ?? [''])[0];
+ok((anilloSrc.match(/depthTest: false/g) ?? []).length === 2 && /renderOrder = -4/.test(anilloSrc),
+  'el anillo de juego debe pintarse sin prueba de profundidad y antes que la pieza');
+
+// 8. Fase 2 · rayos X de juego en piezas estrella, solo con el estilo videojuego y sin materiales compartidos.
+const det = leer('src/plano-detalle.ts');
+const rx = new RegExp((det.match(/export const RAYOSX_JUEGO = \/(.*)\/;/) ?? [])[1] ?? '^$');
+for (const k of ['f-15', 'f-16', 'tanque', 'starship']) ok(rx.test(k), `rayos X de juego sin la pieza estrella ${k}`);
+for (const k of ['su-57', 'cohete', 'buque']) ok(!rx.test(k), `rayos X de juego en una pieza que no es estrella: ${k}`);
+ok(/const rayosJuego = p\.estilo === 'videojuego' && e\.modo === 'rayosx' && s\.estrella/.test(det),
+  'los rayos X de juego no dependen del estilo videojuego');
+ok(/u\.uJ\.value = rayosJuego \? 1 : 0/.test(det) && /uJ \* \(fres/.test(det), 'el fantasma no tiene modo de juego');
+ok(/e\.modo === 'rayosx' && s\.estrella\)\);\n  if \(juego && op > 0\) bloomJuego/.test(det), 'los rayos X de juego sin bloom');
+
 console.log(fallos ? `${fallos} fallo(s) en el estilo videojuego` : 'estilo videojuego: cámara, registro y acabado 3D correctos');
 process.exit(fallos ? 1 : 0);

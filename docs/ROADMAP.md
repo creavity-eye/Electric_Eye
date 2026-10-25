@@ -38,9 +38,15 @@ bloque 7. Hoja: `docs/img/videojuego-ficha-tecnica.jpg`. Hoja de blindados (`hoj
 invisible, carro velado); ahora se apoyan en `queryTerrainElevation`. El acabado de juego bajó de exposición (1,18 → 0,95,
 sol 3,6 → 2,9): los carros salían lavados en blanco.
 
+**Fase 2, tercera tanda (hecha, 25-10-2026).** El anillo de selección se pinta sin prueba de profundidad (antes que la
+pieza): el relieve ya no tapa su arco trasero. Rayos X de juego (`RAYOSX_JUEGO` en `src/plano-detalle.ts`): con el estilo
+videojuego y el modo 'rayosx', el fuselaje fantasma de F-15/F-16, carros (tanque, Abrams, Leopard, T-90) y Starship pasa a
+cian de juego con filo de fresnel y barrido de escáner, más bloom; solo uniformes de su propio material (regla 22).
+Prueba: bloques 7 y 8. Hojas naval y ataque regeneradas con la exposición nueva (`docs/img/videojuego-naval.jpg`,
+`docs/img/videojuego-ataque.jpg`).
+
 **Fase 2 (lo que queda).**
-- El arco trasero del anillo aún lo tapa a veces el relieve (anillo a ras de suelo): subirlo o pintarlo sin profundidad.
-- Rayos X: material fantasma (fresnel) + interior en 3–5 piezas estrella (F-15/F-16, tanque, misil, Starship).
+- Rayos X de juego en más piezas (misil) y hoja propia del modo rayos X con el estilo videojuego.
 - HUD de puntería IR (filtro térmico + retícula 2D).
 - Materiales de juego por pieza (texturas PBR, contorno tipo cel en los cantos) sin tocar los materiales compartidos del
   acabado de estudio: hoy el acabado solo cambia luces, entorno y tonos de la escena.
