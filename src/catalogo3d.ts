@@ -29,6 +29,7 @@ import {ARMAS_AVIONES_ORIENTE} from './armas-aviones-oriente';
 import {ARMAS_AVIONES_OCCIDENTE} from './armas-aviones-occidente';
 import {animarRotores, ARMAS_AEREO_DEFENSA} from './armas-aereo-defensa';
 import {ARMAS_PAISES_HUECOS} from './armas-paises-huecos';
+import {ARMAS_HELIS_SUBS} from './armas-helis-subs';
 import {EJERCITOS_ANTIGUOS} from './ejercitos-antiguos';
 import {MONUMENTOS_AA} from './monumentos-asia-africa';
 import {MONUMENTOS_AE} from './monumentos-america-europa';
@@ -403,7 +404,7 @@ export const SINONIMOS: Record<string, string[]> = {
   'f-35': ['f-35', 'f35', 'f-35a', 'f-35i', 'adir', 'f-35 adir', 'f-35i adir', 'lightning ii', 'lightning 2', 'jsf'],
   'b-21': ['b21', 'raider'], 'kc-46': ['kc46', 'pegasus', 'avion cisterna', 'tanker aircraft'], 'e-7': ['e7', 'wedgetail', 'awacs'],
   // Helicópteros, drones y defensa antiaérea (src/armas-aereo-defensa.ts)
-  'ah-64e': ['apache', 'ah-64', 'ah64', 'apache guardian', 'ah-64d', 'longbow', 'saraf', 'אפאצ\'י', 'アパッチ', '아파치'],
+  'ah-64e': ['apache', 'ah-64', 'ah64', 'apache guardian', 'ah-64e guardian', 'אפאצ\'י', 'アパッチ', '아파치'],
   'ka-52': ['ka52', 'alligator', 'aligator', 'hokum', 'hokum-b', 'Ка-52', 'аллигатор'],
   'mi-28nm': ['mi-28', 'mi28', 'mi-28n', 'havoc', 'cazador nocturno', 'night hunter', 'Ми-28', 'Ми-28НМ', 'ночной охотник'],
   'mi-17': ['mi-8', 'mi8', 'mi17', 'mi-171', 'mi-171sh', 'hip', 'Ми-8', 'Ми-17', 'Ми-171'],
@@ -458,6 +459,14 @@ export const SINONIMOS: Record<string, string[]> = {
   'mq-28': ['mq28', 'ghost bat', 'loyal wingman', 'ala leal', 'airpower teaming system', 'ats'],
   'a129-mangusta': ['a129', 'a-129', 'mangusta', 'aw129', 'aw129d', 'aw249', 'aw-249', 'fenice', 'helicoptero italiano'],
   watchkeeper: ['watchkeeper wk450', 'wk450', 'dron britanico'],
+  // Helicópteros y submarinos que faltaban al arsenal por país (src/armas-helis-subs.ts)
+  'ah-64d': ['ah-64d', 'ah64d', 'apache longbow', 'longbow', 'longbow apache', 'saraf', 'ah-64dj', 'ah-64d longbow', 'שרף'],
+  'ah-1j': ['ah-1', 'ah1', 'ah-1j', 'ah-1s', 'ah-1f', 'ah-1j seacobra', 'seacobra', 'cobra', 'huey cobra', 'cobra iraní', 'کبری'],
+  'mi-24d': ['mi-24', 'mi24', 'mi-24d', 'mi-24v', 'mi-35', 'hind', 'hind-d', 'hind d', 'Ми-24', 'Ми-24Д'],
+  'as565-panther': ['as565', 'as 565', 'panther', 'as565 panther', 'hm-1 pantera', 'pantera', 'dauphin militar', 'eurocopter panther'],
+  'type-209': ['type 209', 'tipo 209', '209/1400', 'type 209/1400', '209/1400mod', 'clase nagapasa', 'nagapasa', 'chang bogo', 'submarino egipcio'],
+  'type-214': ['type 214', 'tipo 214', 'clase papanikolis', 'papanikolis', 'clase reis', 'tcg pirireis', 'son won-il', 'submarino griego', 'submarino turco'],
+  victoria: ['clase victoria', 'victoria class', 'upholder', 'clase upholder', 'hmcs victoria', 'submarino canadiense'],
   // Genéricas (pierden ante una pieza de país con el mismo nombre)
   portaaviones: ['nimitz', 'gerald ford', 'ford', 'carrier', 'aircraft carrier'], destructor: ['arleigh burke', 'burke', 'ddg-51', 'destroyer'],
   barco: ['buque', 'buque de guerra', 'warship', 'fragata'], submarino: ['virginia', 'clase virginia', 'submarine'],
@@ -503,6 +512,7 @@ const FAMILIAS = (): Pieza3d[][] => [
   armas(ARMAS_AVIONES_OCCIDENTE, 'Aviones de EE. UU., Europa y aliados'),
   armas(ARMAS_AEREO_DEFENSA, 'Helicópteros, drones y defensa antiaérea'),
   armas(ARMAS_PAISES_HUECOS, 'Sistemas propios de los países con menos cobertura'),
+  armas(ARMAS_HELIS_SUBS, 'Helicópteros y submarinos que faltaban'),
   epoca(EJERCITOS_ANTIGUOS),
   monumentos(MONUMENTOS_AA, 'Monumentos de Asia, Oriente Medio, África y Oceanía'),
   monumentos(MONUMENTOS_AE, 'Monumentos de América y Europa'),

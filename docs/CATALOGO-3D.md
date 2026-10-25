@@ -2,7 +2,7 @@
 
 <!-- Generado por scripts/generar-tabla-catalogo3d.mjs desde servidor/catalogo3d.json: no editar a mano. -->
 
-Las **590 piezas 3D** de Electric Eye, una tabla por familia. Todas se construyen en el navegador
+Las **597 piezas 3D** de Electric Eye, una tabla por familia. Todas se construyen en el navegador
 (Three.js, sin archivos de modelo) a partir de las medidas públicas de cada clase. **Medidas** es largo × ancho × alto
 en metros (en los aviones, largo × envergadura × alto; en los monumentos, la planta y la altura). **Usuarios** son los
 países que la usan: al pedirla con un país, sale con su camuflaje, escarapelas y bandera (salvo las piezas sin marcas
@@ -17,11 +17,11 @@ Eiffel»). Herramientas del MCP: `buscar_modelos_3d` y `anadir_elementos` (ver l
 | Familia | Piezas |
 |---|---:|
 | [Aviones](#aviones) | 35 |
-| [Helicópteros](#helicópteros) | 12 |
+| [Helicópteros](#helicópteros) | 16 |
 | [Drones](#drones) | 12 |
 | [Blindados y carros](#blindados-y-carros) | 76 |
 | [Buques](#buques) | 49 |
-| [Submarinos](#submarinos) | 20 |
+| [Submarinos](#submarinos) | 23 |
 | [Lanzadores de misiles](#lanzadores-de-misiles) | 27 |
 | [Misiles](#misiles) | 46 |
 | [Defensa antiaérea](#defensa-antiaérea) | 26 |
@@ -43,7 +43,7 @@ Eiffel»). Herramientas del MCP: `buscar_modelos_3d` y `anadir_elementos` (ver l
 | [Un icono por ciudad: Europa](#un-icono-por-ciudad-europa) | 21 |
 | [Un icono por ciudad: América y Oceanía](#un-icono-por-ciudad-américa-y-oceanía) | 15 |
 | [Un icono por ciudad: las que faltaban](#un-icono-por-ciudad-las-que-faltaban) | 4 |
-| **Total** | **590** |
+| **Total** | **597** |
 
 ## Aviones
 
@@ -93,7 +93,7 @@ Cazas, bombarderos y apoyo, con la pintura de cada fuerza aérea. 35 piezas.
 
 <p align="center"><img src="img/arsenal-aereo.jpg" alt="Helicópteros" width="49%"> <img src="img/arsenal-aereo-detalle-apache.jpg" alt="Helicópteros" width="49%"></p>
 
-Helicópteros de ataque, utilitarios y de carga, con la pintura de cada ejército y las insignias en el botalón. 12 piezas.
+Helicópteros de ataque, utilitarios y de carga, con la pintura de cada ejército y las insignias en el botalón. 16 piezas.
 
 | Pieza | Clave | País de origen | Usuarios | Medidas (m) |
 |---|---|---|---|---|
@@ -109,6 +109,10 @@ Helicópteros de ataque, utilitarios y de carga, con la pintura de cada ejércit
 | Tiger (helicóptero de ataque) | `tiger` | Francia | Francia, Alemania, España, Australia | 14,97 × 13 × 4,95 |
 | LCH Prachand (helicóptero de ataque ligero) | `lch-prachand` | India | India | 15,5 × 13,3 × 5,1 |
 | A129 Mangusta (helicóptero de ataque)<br><sub>AW249 Fenice (el sucesor, en entrega desde 2025) usa este modelo del A129/AW129 Mangusta hasta tener pieza propia.</sub> | `a129-mangusta` | Italia | Italia | 14,29 × 11,9 × 3,35 |
+| AH-64D Apache Longbow (helicóptero de ataque) | `ah-64d` | Estados Unidos | Israel, Japón, Grecia, Países Bajos, Singapur, Kuwait, Emiratos Árabes Unidos, Egipto | 17,32 × 14,63 × 5,32 |
+| AH-1J/S Cobra (helicóptero de ataque) | `ah-1j` | Estados Unidos | Irán, Japón, Pakistán | 16,3 × 13,41 × 4,42 |
+| Mi-24D Hind (helicóptero de asalto) | `mi-24d` | Rusia | Polonia, Corea del Norte, Rusia, Ucrania, Argelia, Vietnam | 20,7 × 17,3 × 5,78 |
+| AS565 Panther (helicóptero utilitario) | `as565-panther` | Francia | Brasil, Francia, Israel, Indonesia, México, Arabia Saudí, Emiratos Árabes Unidos | 13,42 × 11,94 × 3,27 |
 
 ## Drones
 
@@ -278,7 +282,7 @@ Portaaviones, destructores, fragatas y corbetas, con su número de casco y bande
 
 <p align="center"><img src="img/arsenal-naval-paises-detalle-submarinos.jpg" alt="Submarinos" width="100%"></p>
 
-Submarinos nucleares y convencionales. 20 piezas.
+Submarinos nucleares y convencionales. 23 piezas.
 
 | Pieza | Clave | País de origen | Usuarios | Medidas (m) |
 |---|---|---|---|---|
@@ -302,6 +306,9 @@ Submarinos nucleares y convencionales. 20 piezas.
 | Suffren, clase Barracuda (submarino nuclear de ataque) | `suffren` | Francia | Francia | 99,5 × 8,8 × 13 |
 | Type 212A (submarino AIP) | `type-212a` | Alemania | Alemania, Italia | 56 × 6,8 × 11 |
 | Clase Invincible, Type 218SG (submarino AIP) | `invincible-218sg` | Alemania | Singapur | 70 × 6,3 × 11 |
+| Type 209/1400 (submarino convencional) | `type-209` | Alemania | Egipto, Indonesia, Turquía, Grecia, Corea del Sur, India, Brasil, Colombia, Perú, Chile, Ecuador | 62 × 6,2 × 11 |
+| Type 214 (submarino AIP) | `type-214` | Alemania | Turquía, Grecia, Corea del Sur, Portugal | 65 × 6,3 × 12 |
+| Clase Victoria / Upholder (submarino convencional) | `victoria` | Reino Unido | Canadá | 70,26 × 7,6 × 13 |
 
 ## Lanzadores de misiles
 
