@@ -2,7 +2,7 @@
 // src/exportar.ts), en Chromium sin interfaz (swiftshader, sin tarjeta gráfica): 30 s a 1280 × 720 y 15 fps, con las
 // fases comprimidas a su segundo de vídeo y siete planos, cuatro de ellos con la cámara de seguimiento (la cámara va con
 // el vehículo a su altitud y el mapa queda debajo). Escribe docs/video/starship-mision.mp4 y un GIF ligero para el
-// README (docs/img/starship-mision.gif, el más ancho que quepa en 6 MB). Arranca su propio Vite (puerto 5895, o
+// README (docs/img/starship-mision.gif, recorte fluido ≤ 1,5 MB). Arranca su propio Vite (puerto 5895, o
 // PUERTO_VIDEO). Uso: node scripts/starship-mision/video.mjs [--fotogramas]  (con --fotogramas, sólo las miniaturas)
 import {execFileSync} from 'node:child_process';
 import {mkdirSync, statSync, writeFileSync} from 'node:fs';
@@ -87,12 +87,12 @@ mkdirSync(dirname(mp4), {recursive: true});
 const gif = join(RAIZ, 'docs', 'img', 'starship-mision.gif');
 execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-i', bruto, '-c:v', 'libx264', '-preset', 'slow', '-crf', '22', '-pix_fmt', 'yuv420p',
   '-movflags', '+faststart', '-an', mp4], {stdio: 'inherit'});
-// GIF: el más ancho que quepa en 6 MB.
-for (const [ancho, fps] of [[640, 10], [600, 10], [560, 9], [520, 8], [480, 8], [420, 8]]) {
-  execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-i', bruto, '-vf',
+// GIF: los 12 primeros s (despegue → separación en caliente) a ≥ 8 fps y ≤ 1,5 MB, no la misión entera a 3 fps.
+for (const [ancho, fps] of [[440, 10], [400, 10], [400, 8], [360, 8]]) {
+  execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-t', '12', '-i', bruto, '-vf',
     `fps=${fps},scale=${ancho}:-1:flags=lanczos,hqdn3d=3:3:5:5,split[a][b];[a]palettegen=max_colors=96:stats_mode=diff[p];` +
     '[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle', gif], {stdio: 'inherit'});
   console.log(`  GIF ${ancho} px · ${fps} fps: ${(statSync(gif).size / 1e6).toFixed(2)} MB`);
-  if (statSync(gif).size <= 6e6) break;
+  if (statSync(gif).size <= 1.5e6) break;
 }
 for (const x of [mp4, gif]) console.log(`${relative(RAIZ, x)}: ${(statSync(x).size / 1e6).toFixed(2)} MB`);

@@ -602,7 +602,7 @@ telemetría junto a cada vehículo. Con la **cámara de seguimiento** (`seguir: 
 plano `seguir_vehiculo` desde el chat) la cámara va con el vehículo a su altitud y el mapa queda debajo: la separación a
 67 km y el reingreso a 70 km se ven de cerca en el propio editor y en el vídeo.
 
-<img src="docs/img/starship-mision.gif" alt="Misión de Starship en 30 s: despegue, Max-Q, separación, captura, órbita, reingreso y amerizaje" width="100%">
+<img src="docs/img/starship-mision.gif" alt="Misión de Starship: despegue, Max-Q y separación en caliente (los 12 primeros segundos)" width="100%">
 
 <sub>30 s a 1280 × 720 con el motor del render ([MP4](docs/video/starship-mision.mp4); `node scripts/starship-mision/video.mjs`).</sub>
 
