@@ -8,12 +8,28 @@ Formato fijo: letra · tarea · % del uso semanal estimado (completa, alta calid
 | C | Editor más rápido tras la Demo | ~2 % | Trabajo más fluido |
 | D | Encuadre 9:16 para países actuales | ~2,5 % | Reels sin medio cuadro vacío |
 | E | Batallas 2: Gaugamela, Hastings, Waterloo | ~5 % | 4 batallas; plantilla probada |
-| F | Inglés: interfaz, vídeos, README | ~6 % | Público en inglés; repo presentable |
+| F | Inglés (parte 1 hecha 25-10: interfaz ES/EN; queda la parte 2, abajo) | ~4 % | Público en inglés; repo presentable |
 | G | Datos con fuente automática (APIs + bloqueo de cifras sin fuente) | ~7 % | Exactitud a escala |
 | H | Modo videojuego (fase 1 hecha 24-10: estilo «videojuego»; queda la fase 2, abajo) | ~10 % | Aspecto profesional estilo AI Telly |
 | K | **Fase 2 (electric_quick_Videos)**: producción por lotes, render en la nube, voz, música, subtítulos, publicación y métricas | ~45 % o más, en varias semanas (+ coste mensual de GPU en la nube) | De un vídeo a la vez a cientos, listos para publicar; mejora con datos reales |
 
-## H · Modo videojuego
+## F · Inglés
+
+**Parte 1 (hecha, 25-10-2026).** Interfaz del editor bilingüe con el botón «EN / ES» de la barra (se pliega en «⋯ Más»;
+se recuerda en este navegador, clave `electric-eye:idioma`). `src/i18n.ts`: diccionario español → inglés y patrones para
+textos con cifras, aplicado sobre lo visible (texto, `title`, `placeholder`, `aria-label`) y sobre lo que se pinte después
+(MutationObserver); volver a «ES» restaura los originales sin recargar. Cubre barra, menú «⋯ Más», paneles, herramientas,
+campos del inspector, galería, ciudades, renders, chat y avisos. El código interno no se renombra. Prueba:
+`scripts/prueba-idioma.mjs` (en la puerta).
+
+**Parte 2 (pendiente).**
+- Plantillas de pedido (`public/plantillas-chat.json`) y sugerencias del chat en inglés; respuestas del chat en el idioma elegido.
+- Textos de vídeo en inglés: títulos, rótulos, leyendas, fuentes y escenarios de la galería (títulos y resúmenes), con
+  nombres de países/ciudades del mapa en inglés (`name_en` de las teselas) cuando el proyecto sea en inglés.
+- Datos del catálogo en inglés: nombres de piezas 3D y arsenales, ciudades, estilos importados, épocas.
+- Inspector: opciones de algunos desplegables y avisos largos que aún salen en español (los que no están en el diccionario).
+- README en inglés (README.en.md) y capturas en inglés.
+
 
 **Fase 1 (hecha, 24-10-2026).** Estilo seleccionable «Videojuego (estrategia)» (`src/estilos.ts`, `src/proyecto.ts`,
 `src/videojuego.ts`, `src/modelos3d.ts`), sin IA generativa: rampa de altitud de juego y relieve con sombras frías y luces

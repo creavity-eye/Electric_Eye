@@ -197,3 +197,16 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
   el JSON y use exactamente la misma que la herramienta MCP; la capital va en el JSON porque el navegador no tiene
   capitalDe. Un botón que crea elementos no debe dejar uno seleccionado si se espera repetirlo (el inspector cambia y el
   botón desaparece). Las «#REDIRECT» con barra (Upholder/Victoria-class submarine) también hay que seguirlas a mano.
+
+## Interfaz en inglés sin renombrar código (encargo F, parte 1) — 2026-10-25
+
+- Con cientos de textos repartidos por `main.ts`, `galeria.ts`, `chat.ts`… la vía barata y completa es traducir lo que se
+  ve, no el código: diccionario con el texto exacto en español (sin espacios de borde) + patrones para los que llevan
+  cifras, aplicado a nodos de texto y a `title`/`placeholder`/`aria-label`, y un MutationObserver para lo que se pinta
+  después (inspector, avisos, menú «⋯ Más»). Así no se toca ninguna lógica ni ningún id.
+- Guardar por nodo el par {original, traducido}: si el editor repinta el nodo con otra cosa, lo nuevo es el original; así
+  se vuelve a «ES» en caliente y el observador no entra en bucle (lo que él mismo escribe ya coincide y se ignora).
+- Lo que es contenido (escenarios, ciudades, piezas del catálogo, nombre del proyecto, lo que escribe el usuario) no va
+  en el diccionario: se traduce aparte (parte 2), si no el editor cambiaría los textos del vídeo sin que nadie lo pida.
+- La prueba busca español por letras (áéíóúñ¿¡) y palabras que no existen en inglés; el propio botón de idioma no debe
+  decir «Español» con la interfaz en inglés (lo pillaba la prueba).
