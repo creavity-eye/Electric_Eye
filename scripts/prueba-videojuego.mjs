@@ -319,5 +319,31 @@ ok(/materialCel\(x, clase, /.test(m3d) && /prepararJuego\(i\.modelo, clase\)/.te
 const pb = (m3d.match(/const ponerBordes = [\s\S]*?\n\};/) ?? [''])[0];
 ok(/if \(g\.attributes\.bordeJuego/.test(pb) && !/setAttribute\('(position|normal)'/.test(pb), 'ponerBordes repite trabajo o toca posiciones/normales');
 
+// 18. Tanda final: suciedad por altura real de la pieza (z arriba) y escala del triplanar por pieza, no por la primera
+// malla que estrena el material (atributos posJuego/norJuego en coordenadas de la pieza; regla 22).
+if (vjc.posicionesPieza && vjc.suciedadAltura) {
+  ok(Math.abs(vjc.suciedadAltura(0) - 1) < 1e-9, 'la suciedad no es entera abajo');
+  ok(Math.abs(vjc.suciedadAltura(1) - vjc.SUCIEDAD_ALTURA.arriba) < 1e-9, 'la suciedad arriba no baja a SUCIEDAD_ALTURA.arriba');
+  let prev = 2, mono = true;
+  for (let h = 0; h <= 1; h += 0.02) { const v = vjc.suciedadAltura(h); if (v > prev + 1e-12) mono = false; prev = v; }
+  ok(mono, 'la suciedad no decrece con la altura');
+  // Malla escalada ×2 y subida 0,5 en z: la pieza ve el doble de tamaño (misma rejilla de mosaicos para todas las mallas).
+  const mtx = [2, 0, 0, 0, 0, 2, 0, 0, 0, 0, 2, 0, 0, 0, 0.5, 1];
+  const pp = vjc.posicionesPieza([1, 1, 1, 0, 0, 0], 2, mtx);
+  ok(pp[0] === 2 && pp[1] === 2 && pp[2] === 2.5 && pp[5] === 0.5, 'posicionesPieza no lleva la malla a coordenadas de la pieza');
+} else ok(false, 'src/videojuego.ts sin posicionesPieza o suciedadAltura');
+{
+  const mc2 = (m3d.match(/const materialCel = [\s\S]*?\n\};/) ?? [''])[0];
+  ok(/vPosJ = posJuego/.test(mc2) && /vNorJ = norJuego/.test(mc2), 'el triplanar no usa coordenadas de la pieza');
+  ok(/vPosJ\.z - alturaJuego\.x/.test(mc2) && /smoothstep\(0\.3, -0\.7, nJ\.z\)/.test(mc2), 'la suciedad no lee la altura real (z arriba)');
+  ok(!/escalaMalla/.test(m3d), 'la escala del triplanar aún la fija la primera malla de cada material');
+  const pj = (m3d.match(/const ponerPieza = [\s\S]*?\n\};/) ?? [''])[0];
+  ok(/claveJuego/.test(pj) && /new THREE\.BufferGeometry\(\)/.test(pj) && !/setAttribute\('(position|normal)'/.test(pj),
+    'ponerPieza no separa geometrías compartidas o toca posiciones/normales');
+  ok(/const medio = \[tam\.x, tam\.y, tam\.z\]\.sort\(/.test(m3d) && /medio \* CONTORNO_PARTE/.test(m3d),
+    'el tope del contorno no sale de la medida intermedia de la malla (tinta en el costado del portaaviones)');
+  ok(!/__DBG/.test(m3d), 'quedan conmutadores de depuración en src/modelos3d.ts');
+}
+
 console.log(fallos ? `${fallos} fallo(s) en el estilo videojuego` : 'estilo videojuego: cámara, registro y acabado 3D correctos');
 process.exit(fallos ? 1 : 0);
