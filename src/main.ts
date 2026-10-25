@@ -27,6 +27,7 @@ import {iniciarGaleria} from './galeria';
 import {confirmarDuracion, encargarVideo, estadoVideo, estimarVideo, faseSimple, seguirVideo, textoTiempo} from './encargos';
 import {vigilarVersion} from './version';
 import {iniciarBarraMas} from './barra-mas';
+import {iniciarIdioma} from './i18n';
 import {alLlegarEpocas, anioConDatos, ANIOS_EPOCA, precargarEpocas, textoAnio} from './epocas';
 import {alLlegarDatos, cargarCatalogo, colorDeCapa, creditoDe, entradaDe, type EntradaCatalogo, GRUPOS, NOMBRE_FORMA, precargarTematicas, restarCredito, sumarCredito} from './tematicas';
 import {iniciarPuente, subirArchivo, URL_SERVIDOR} from './puente';
@@ -2186,6 +2187,7 @@ $('b-nuevo').addEventListener('click', async () => {
 });
 $('b-demo').addEventListener('click', () => cargarProyecto(proyectoDemo()));
 iniciarBarraMas();
+iniciarIdioma(); // interfaz ES/EN (src/i18n.ts): traduce lo visible y lo que se pinte después
 $('b-trabajos').addEventListener('click', () => void abrirTrabajos());
 
 // ── Trabajos anteriores (guardados en disco, con fecha y hora) ───────────────────────
