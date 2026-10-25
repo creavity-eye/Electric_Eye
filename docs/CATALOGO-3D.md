@@ -2,7 +2,7 @@
 
 <!-- Generado por scripts/generar-tabla-catalogo3d.mjs desde servidor/catalogo3d.json: no editar a mano. -->
 
-Las **590 piezas 3D** de Electric Eye, una tabla por familia. Todas se construyen en el navegador
+Las **595 piezas 3D** de Electric Eye, una tabla por familia. Todas se construyen en el navegador
 (Three.js, sin archivos de modelo) a partir de las medidas públicas de cada clase. **Medidas** es largo × ancho × alto
 en metros (en los aviones, largo × envergadura × alto; en los monumentos, la planta y la altura). **Usuarios** son los
 países que la usan: al pedirla con un país, sale con su camuflaje, escarapelas y bandera (salvo las piezas sin marcas
@@ -20,11 +20,11 @@ Eiffel»). Herramientas del MCP: `buscar_modelos_3d` y `anadir_elementos` (ver l
 | [Helicópteros](#helicópteros) | 12 |
 | [Drones](#drones) | 12 |
 | [Blindados y carros](#blindados-y-carros) | 76 |
-| [Buques](#buques) | 49 |
+| [Buques](#buques) | 51 |
 | [Submarinos](#submarinos) | 20 |
 | [Lanzadores de misiles](#lanzadores-de-misiles) | 27 |
 | [Misiles](#misiles) | 46 |
-| [Defensa antiaérea](#defensa-antiaérea) | 26 |
+| [Defensa antiaérea](#defensa-antiaérea) | 29 |
 | [Ejércitos de época: Antigüedad](#ejércitos-de-época-antigüedad) | 9 |
 | [Ejércitos de época: Edad Media](#ejércitos-de-época-edad-media) | 8 |
 | [Ejércitos de época: Edad Moderna](#ejércitos-de-época-edad-moderna) | 8 |
@@ -43,7 +43,7 @@ Eiffel»). Herramientas del MCP: `buscar_modelos_3d` y `anadir_elementos` (ver l
 | [Un icono por ciudad: Europa](#un-icono-por-ciudad-europa) | 21 |
 | [Un icono por ciudad: América y Oceanía](#un-icono-por-ciudad-américa-y-oceanía) | 15 |
 | [Un icono por ciudad: las que faltaban](#un-icono-por-ciudad-las-que-faltaban) | 4 |
-| **Total** | **590** |
+| **Total** | **595** |
 
 ## Aviones
 
@@ -220,7 +220,7 @@ Carros de combate, vehículos de combate de infantería y artillería autopropul
 
 <p align="center"><img src="img/arsenal-naval-paises.jpg" alt="Buques" width="49%"> <img src="img/arsenal-naval-paises-detalle-arleigh-burke-iii.jpg" alt="Buques" width="49%"> <img src="img/arsenal-huecos-detalle-type45-type26.jpg" alt="Buques" width="49%"></p>
 
-Portaaviones, destructores, fragatas y corbetas, con su número de casco y bandera. 49 piezas.
+Portaaviones, destructores, fragatas y corbetas, con su número de casco y bandera. 51 piezas.
 
 | Pieza | Clave | País de origen | Usuarios | Medidas (m) |
 |---|---|---|---|---|
@@ -253,6 +253,8 @@ Portaaviones, destructores, fragatas y corbetas, con su número de casco y bande
 | Tuo Chiang (corbeta catamarán) | `tuo-chiang` | Taiwán | Taiwán | 60,4 × 14 × 20 |
 | Gamal Abdel Nasser, clase Mistral (buque de asalto) | `gamal-abdel-nasser` | Francia | Egipto, Francia | 199 × 32 × 46 |
 | Al Riyadh, F3000S (fragata) | `al-riyadh` | Francia | Arabia Saudí | 133 × 17,2 × 38 |
+| Clase Baynunah (corbeta) | `baynunah` | Emiratos Árabes Unidos | Emiratos Árabes Unidos | 71,3 × 11 × 22 |
+| Clase Choe Hyon (destructor) | `choe-hyon` | Corea del Norte | Corea del Norte | 144 × 17,5 × 44 |
 | Clase Ada, MILGEM (corbeta) | `milgem-ada` | Turquía | Turquía, Ucrania | 99,56 × 14,4 × 30 |
 | Clase Halifax (fragata) | `halifax` | Canadá | Canadá | 134,2 × 16,4 × 40 |
 | Gepard 3.9 (fragata) | `gepard-39` | Rusia | Vietnam, Rusia | 102,2 × 13,1 × 30 |
@@ -398,7 +400,7 @@ Misiles balísticos, de crucero e hipersónicos; vuelan por su ruta orientados a
 
 <p align="center"><img src="img/arsenal-aereo-detalle-defensa.jpg" alt="Defensa antiaérea" width="49%"> <img src="img/cupula-de-hierro.jpg" alt="Defensa antiaérea" width="49%"></p>
 
-Lanzadores y radares de defensa antiaérea y antimisil. 26 piezas.
+Lanzadores y radares de defensa antiaérea y antimisil. 29 piezas.
 
 | Pieza | Clave | País de origen | Usuarios | Medidas (m) |
 |---|---|---|---|---|
@@ -414,6 +416,9 @@ Lanzadores y radares de defensa antiaérea y antimisil. 26 piezas.
 | Pantsir-S1 (cañones y misiles antiaéreos) | `pantsir-s1` | Rusia | Rusia, Emiratos Árabes Unidos, Siria, Argelia, Irak, Serbia | 10,75 × 3,8 × 5,27 |
 | Tor-M2 (defensa antiaérea de corto alcance) | `tor-m2` | Rusia | Rusia, Bielorrusia, Egipto, Irán, China | 7,76 × 3,52 × 5,52 |
 | Buk-M2 (lanzador TELAR 9A317) | `buk-m2` | Rusia | Rusia, Bielorrusia, Ucrania, Egipto, Siria, Vietnam, Azerbaiyán | 8,96 × 3,26 × 5,24 |
+| S-300VM Antey-2500 (lanzador 9A83M) | `s-300vm` | Rusia | Rusia, Egipto, Venezuela, Bielorrusia | 11,84 × 3,4 × 10,75 |
+| Pongae-5 / KN-06 (lanzador) | `pongae-5` | Corea del Norte | Corea del Norte | 10,29 × 3,44 × 8,74 |
+| Siper Blok 1 (lanzador) | `siper` | Turquía | Turquía | 12,58 × 3,48 × 8,81 |
 | NASAMS (lanzador) | `nasams` | Noruega | Noruega, Estados Unidos, Finlandia, España, Países Bajos, Lituania, Indonesia, Australia, Ucrania, Catar, Taiwán, Hungría, Omán, Egipto | 8,99 × 3,48 × 5,28 |
 | IRIS-T SLM (lanzador) | `iris-t-slm` | Alemania | Alemania, Ucrania, Egipto, Eslovenia, Estonia, Letonia, Suiza, Austria, Bulgaria | 11,04 × 3,48 × 5,37 |
 | SAMP/T Mamba (lanzador) | `samp-t` | Francia | Francia, Italia, Ucrania, Singapur, Dinamarca | 12,22 × 3,48 × 7,59 |

@@ -194,3 +194,12 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
   el JSON y use exactamente la misma que la herramienta MCP; la capital va en el JSON porque el navegador no tiene
   capitalDe. Un botón que crea elementos no debe dejar uno seleccionado si se espera repetirlo (el inspector cambia y el
   botón desaparece). Las «#REDIRECT» con barra (Upholder/Victoria-class submarine) también hay que seguirlas a mano.
+
+## Modelos que faltaban, tanda 4 (2026-10-25)
+- Baynunah, Choe Hyon, S-300VM, Pongae-5 y Siper salieron casi enteros de los kits existentes (`kit`/`casco` navales,
+  `camion`/`paquete`/`orugas` de defensa): antes de escribir geometría nueva, compón con lo que ya hay.
+- Un país nuevo en la marina necesita su `ESQUEMAS` y su caso en `dibujarEnsena` (ARE, PRK); si no, cae en gris de
+  EE. UU. y bandera por defecto sin avisar.
+- En la hoja, los lanzadores con paquete izado en vertical miden casi lo mismo de alto que de largo: la cámara a 1,8
+  (pensada para carros) los corta; usa ≈ 2,8 y revisa la hoja a ojo. Las `metros` del catálogo, las que da `capturar.mjs`.
+- Cuando no hay cotas oficiales (Choe Hyon, KN-06, Siper), dilo en el comentario («estimado sobre fotos, ±10 %»).

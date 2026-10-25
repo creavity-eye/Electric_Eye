@@ -5272,6 +5272,61 @@
    ]
   },
   {
+   "clave": "baynunah",
+   "nombre": "Clase Baynunah (corbeta)",
+   "familia": "militar",
+   "tipo": "buque",
+   "grupo": "Buques",
+   "origen": "ARE",
+   "paises": [
+    "ARE"
+   ],
+   "metros": [
+    71.3,
+    11,
+    22
+   ],
+   "tam": 0.78,
+   "vuela": false,
+   "naval": true,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "clase baynunah",
+    "baynunah class",
+    "corbeta emirati",
+    "corbeta baynunah"
+   ]
+  },
+  {
+   "clave": "choe-hyon",
+   "nombre": "Clase Choe Hyon (destructor)",
+   "familia": "militar",
+   "tipo": "buque",
+   "grupo": "Buques",
+   "origen": "PRK",
+   "paises": [
+    "PRK"
+   ],
+   "metros": [
+    144,
+    17.5,
+    44
+   ],
+   "tam": 1.06,
+   "vuela": false,
+   "naval": true,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "choe hyon",
+    "clase choe hyon",
+    "kang kon",
+    "destructor norcoreano",
+    "choe hyon class"
+   ]
+  },
+  {
    "clave": "milgem-ada",
    "nombre": "Clase Ada, MILGEM (corbeta)",
    "familia": "militar",
@@ -7349,6 +7404,104 @@
     "Бук",
     "Бук-М2",
     "Бук-М3"
+   ]
+  },
+  {
+   "clave": "s-300vm",
+   "nombre": "S-300VM Antey-2500 (lanzador 9A83M)",
+   "familia": "militar",
+   "tipo": "defensa",
+   "grupo": "Defensa antiaérea",
+   "origen": "RUS",
+   "paises": [
+    "RUS",
+    "EGY",
+    "VEN",
+    "BLR"
+   ],
+   "metros": [
+    11.84,
+    3.4,
+    10.75
+   ],
+   "tam": 0.86,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "s-300v",
+    "s300v",
+    "s-300vm",
+    "s300vm",
+    "s-300v4",
+    "antey-2500",
+    "antey 2500",
+    "sa-12",
+    "sa-23",
+    "gladiator",
+    "giant",
+    "9a83",
+    "9a83m",
+    "9a82",
+    "С-300В"
+   ]
+  },
+  {
+   "clave": "pongae-5",
+   "nombre": "Pongae-5 / KN-06 (lanzador)",
+   "familia": "militar",
+   "tipo": "defensa",
+   "grupo": "Defensa antiaérea",
+   "origen": "PRK",
+   "paises": [
+    "PRK"
+   ],
+   "metros": [
+    10.29,
+    3.44,
+    8.74
+   ],
+   "tam": 0.81,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "pongae",
+    "pongae 5",
+    "pon'gae-5",
+    "kn-06",
+    "kn06",
+    "kn 06",
+    "sam norcoreano"
+   ]
+  },
+  {
+   "clave": "siper",
+   "nombre": "Siper Blok 1 (lanzador)",
+   "familia": "militar",
+   "tipo": "defensa",
+   "grupo": "Defensa antiaérea",
+   "origen": "TUR",
+   "paises": [
+    "TUR"
+   ],
+   "metros": [
+    12.58,
+    3.48,
+    8.81
+   ],
+   "tam": 0.88,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "siper blok 1",
+    "siper block 1",
+    "siper sam",
+    "hisar-u"
    ]
   },
   {
@@ -15977,6 +16130,8 @@
   "tuochiang": "tuo-chiang",
   "gamalabdelnasser": "gamal-abdel-nasser",
   "alriyadh": "al-riyadh",
+  "baynunah": "baynunah",
+  "choehyon": "choe-hyon",
   "milgemada": "milgem-ada",
   "halifax": "halifax",
   "gepard39": "gepard-39",
@@ -16044,6 +16199,9 @@
   "pantsirs1": "pantsir-s1",
   "torm2": "tor-m2",
   "bukm2": "buk-m2",
+  "s300vm": "s-300vm",
+  "pongae5": "pongae-5",
+  "siper": "siper",
   "nasams": "nasams",
   "iristslm": "iris-t-slm",
   "sampt": "samp-t",
@@ -17272,6 +17430,16 @@
   "f3000s": "al-riyadh",
   "lafayettesaudi": "al-riyadh",
   "fragatasaudi": "al-riyadh",
+  "clasebaynunahcorbeta": "baynunah",
+  "clasebaynunah": "baynunah",
+  "baynunahclass": "baynunah",
+  "corbetaemirati": "baynunah",
+  "corbetabaynunah": "baynunah",
+  "clasechoehyondestructor": "choe-hyon",
+  "clasechoehyon": "choe-hyon",
+  "kangkon": "choe-hyon",
+  "destructornorcoreano": "choe-hyon",
+  "choehyonclass": "choe-hyon",
   "claseadamilgemcorbeta": "milgem-ada",
   "claseadamilgem": "milgem-ada",
   "milgem": "milgem-ada",
@@ -17604,6 +17772,29 @@
   "бук": "buk-m2",
   "букм2": "buk-m2",
   "букм3": "buk-m2",
+  "s300vmantey2500lanzador9a83m": "s-300vm",
+  "s300vmantey2500": "s-300vm",
+  "s300v": "s-300vm",
+  "s300v4": "s-300vm",
+  "antey2500": "s-300vm",
+  "sa12": "s-300vm",
+  "sa23": "s-300vm",
+  "gladiator": "s-300vm",
+  "giant": "s-300vm",
+  "9a83": "s-300vm",
+  "9a83m": "s-300vm",
+  "9a82": "s-300vm",
+  "с300в": "s-300vm",
+  "pongae5kn06lanzador": "pongae-5",
+  "pongae5kn06": "pongae-5",
+  "pongae": "pongae-5",
+  "kn06": "pongae-5",
+  "samnorcoreano": "pongae-5",
+  "siperblok1lanzador": "siper",
+  "siperblok1": "siper",
+  "siperblock1": "siper",
+  "sipersam": "siper",
+  "hisaru": "siper",
   "nasamslanzador": "nasams",
   "nasams2": "nasams",
   "nasams3": "nasams",

@@ -3340,6 +3340,81 @@ const P_SEABABY: Pinturas = {defecto: liso('#2E3236')};
 /** Semilla corta de una cadena (números tácticos). */
 const hash = (s: string) => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
 
+// ── Defensa antiaérea que faltaba al arsenal por país, tanda 4 (S-300VM, Pongae-5, Siper) ─────────
+
+/**
+ * S-300VM «Antey-2500» (SA-23 Gladiator/Giant; Almaz-Antey): lanzador TELAR 9A83M sobre el chasis de orugas Obyekt 830
+ * (derivado del MT-T), ≈ 9,96 × 3,38 m y 3,8 m de alto en marcha (Rosoboronexport / Wikipedia «S-300V»). Lo que lo
+ * distingue del S-300PS de ruedas: orugas con siete ruedas por lado, cabina blindada adelantada, y CUATRO contenedores
+ * gruesos del 9M83M (misil de 7,9 m, Ø 0,91 m en su contenedor según Almaz-Antey; 2 × 2) izados en vertical detrás, con
+ * la antena del radar de iluminación 9S32 alzada en su mástil entre la cabina y el paquete. El cargador-lanzador 9A84M
+ * comparte chasis. Cotas del mástil y de los contenedores en fotografía de desfile: estimadas (±10 %).
+ */
+const s300vm = () => {
+  const g = new THREE.Group();
+  orugas(g, {x: 1.32, ancho: 0.58, ruedas: Array.from({length: 7}, (_, i) => [-3.6 + i * 1.12, 0.4, 0.37] as [number, number, number]),
+    motriz: [4.3, 0.78, 0.35], tensora: [-4.4, 0.68, 0.32], rodillos: [[-2.8, 1.18, 0.1], [-0.6, 1.2, 0.1], [1.6, 1.2, 0.1], [3.4, 1.18, 0.1]]});
+  cascoOrugas(g, [[-4.75, 0.55], [4.4, 0.55], [4.95, 1.05], [4.95, 1.35], [-4.75, 1.35]], [[-4.95, 1.25], [4.75, 1.25], [4.98, 1.5],
+    [4.3, 1.9], [-4.95, 1.9]], 2.2, 3.38, 4.95, 1.55);
+  // Cabina blindada adelantada con sus tres ventanillas y escotillas en el techo.
+  poner(g, perfil([[2.6, 1.9], [4.6, 1.9], [4.4, 2.65], [3.9, 2.95], [2.6, 2.95]], 3.2, 0.06, 1.3), camo(), 0, 0, 0);
+  for (const x of [-1.0, 0, 1.0]) caja(g, vidrio(), 0.55, 0.03, 0.26, x, 4.55, 2.15);
+  for (const x of [-0.8, 0.8]) cilindro(g, camo(), 0.3, 0.28, 0.08, x, 3.3, 2.95, 16);
+  // Radar de iluminación 9S32: mástil abatible y antena plana redonda inclinada al cielo.
+  const zc = 1.9;
+  cajaS(g, camo(), 2.8, 1.6, 0.9, 0, 1.6, zc, 0, 0.1);
+  cilindro(g, camo(), 0.22, 0.18, 1.5, 0, 1.4, zc + 0.9, 12);
+  const r = new THREE.Group();
+  r.position.set(0, 1.55, zc + 2.95);
+  r.rotation.x = -0.45;
+  g.add(r);
+  caraRadar(r, 's300vm', 1.6, 1.6, '#7E8270', true);
+  // Módulo de equipos y el grupo electrógeno a los costados; paquete de cuatro contenedores en vertical detrás.
+  modulo(g, 2.9, 1.4, 1.0, 0, -0.1, zc);
+  for (const s of [-1, 1]) cajaS(g, camo(), 0.3, 2.4, 0.4, s * 1.55, -2.6, zc, 0, 0.12);
+  const b = paquete(g, {y: -4.6, z: zc + 0.2, ang: Math.PI / 2, cols: 2, filas: 2, L: 8.4, lado: 1.0, redondo: true, tapas: '#8E8A72'});
+  izado(g, b, 0.8, -1.8, zc + 0.05, 2.6);
+  return normalizar(g, {tipo: 'defensa'});
+};
+
+/**
+ * Pongae-5 (KN-06; Corea del Norte, desfile de octubre de 2010, pruebas 2017): lanzador de TRES contenedores redondos en
+ * fila, izados en vertical sobre camión 6×6 de cabina adelantada (copia local del Tatra/Taebaeksan), con un aspecto muy
+ * parecido al del S-300PS (KCNA / Wikipedia «KN-06»; Corea del Norte no publica cotas: el contenedor de ≈ 7 m × Ø ≈ 0,7 m
+ * y el camión de ≈ 9,5 × 2,5 m están estimados sobre las fotos del desfile). Pintura: verde oliva norcoreano liso.
+ */
+const pongae5 = () => {
+  const g = new THREE.Group();
+  const zb = camion(g, 4.7, [3.3, -1.4, -2.8], 0.62, 2.5, {largo: 2.2, alto: 1.95, hMorro: 1.15, ret: 0.1, incl: 0.2, blindada: true});
+  const zc = zb + 0.57;
+  plataforma(g, 2.5, -4.6, 2.0, zb + 0.35);
+  modulo(g, 2.3, 1.1, 1.15, 0, 1.35, zc);
+  cajaS(g, camo(), 0.9, 0.7, 0.6, 0.6, 0.35, zc, 0, 0.12);
+  const b = paquete(g, {y: -4.45, z: zc + 0.2, ang: Math.PI / 2, cols: 3, filas: 1, L: 7.0, lado: 0.72, redondo: true, tapas: '#8A8A70'});
+  izado(g, b, 0.7, -1.3, zc + 0.05, 2.4);
+  for (const s of [-1, 1]) for (const y of [-4.3, 0.2]) gato(g, s * 1.4, y, zb + 0.3, s * 0.15);
+  return normalizar(g, {tipo: 'defensa'});
+};
+
+/**
+ * Siper Blok 1 (ROKETSAN / ASELSAN, defensa antiaérea de largo alcance turca, en servicio desde 2024): lanzador de cuatro
+ * contenedores cuadrados (2 × 2) izados en vertical sobre camión 8×8 de cabina adelantada (ROKETSAN, IDEF 2023;
+ * Wikipedia «Siper (missile)»). ROKETSAN no publica cotas del lanzador: contenedor de ≈ 7 m × 0,75 m de lado y camión de
+ * ≈ 11 × 2,55 m estimados sobre las fotografías de la feria (±10 %). Pintura: verde OTAN turco con manchas.
+ */
+const siper = () => {
+  const g = new THREE.Group();
+  const zb = camion(g, 5.6, [4.25, 2.8, -1.9, -3.3], 0.64, 2.55, {largo: 2.4, alto: 2.0, hMorro: 1.15, ret: 0.25, incl: 0.35});
+  const zc = zb + 0.57;
+  plataforma(g, 2.55, -5.2, 2.85, zb + 0.35);
+  modulo(g, 2.4, 1.3, 1.3, 0, 2.05, zc);
+  modulo(g, 1.0, 1.5, 0.85, -0.7, -0.15, zc);
+  const b = paquete(g, {y: -5.0, z: zc + 0.25, ang: Math.PI / 2, cols: 2, filas: 2, L: 7.0, lado: 0.78, tapas: '#9A9682'});
+  izado(g, b, 0.6, -1.6, zc + 0.05, 2.3);
+  for (const s of [-1, 1]) for (const y of [-4.8, 0.6]) gato(g, s * 1.42, y, zb + 0.3, s * 0.15);
+  return normalizar(g, {tipo: 'defensa'});
+};
+
 /**
  * Cada `crear(pais)` estrena sus materiales (se puede fundir una instancia sin tocar las demás). La pieza se construye
  * una vez por país y luego se clona (geometrías compartidas, materiales nuevos). La pintura es la del modelo para ese
@@ -3449,6 +3524,10 @@ export const ARMAS_AEREO_DEFENSA: Record<string, Arma> = Object.fromEntries([
     metros: [7.76, 3.52, 5.52]}, tor),
   pieza('buk-m2', {nombre: 'Buk-M2 (lanzador TELAR 9A317)', tipo: 'defensa', origen: 'RUS', paises: ['RUS', 'BLR', 'UKR', 'EGY', 'SYR', 'VNM', 'AZE'],
     metros: [8.96, 3.26, 5.24]}, buk),
+  pieza('s-300vm', {nombre: 'S-300VM Antey-2500 (lanzador 9A83M)', tipo: 'defensa', origen: 'RUS', paises: ['RUS', 'EGY', 'VEN', 'BLR'],
+    metros: [11.84, 3.4, 10.75]}, s300vm),
+  pieza('pongae-5', {nombre: 'Pongae-5 / KN-06 (lanzador)', tipo: 'defensa', origen: 'PRK', paises: ['PRK'], metros: [10.29, 3.44, 8.74]}, pongae5),
+  pieza('siper', {nombre: 'Siper Blok 1 (lanzador)', tipo: 'defensa', origen: 'TUR', paises: ['TUR'], metros: [12.58, 3.48, 8.81]}, siper),
   pieza('nasams', {nombre: 'NASAMS (lanzador)', tipo: 'defensa', origen: 'NOR',
     paises: ['NOR', 'USA', 'FIN', 'ESP', 'NLD', 'LTU', 'IDN', 'AUS', 'UKR', 'QAT', 'TWN', 'HUN', 'OMN', 'EGY'], metros: [8.99, 3.48, 5.28]}, nasams),
   pieza('iris-t-slm', {nombre: 'IRIS-T SLM (lanzador)', tipo: 'defensa', origen: 'DEU', paises: ['DEU', 'UKR', 'EGY', 'SVN', 'EST', 'LVA', 'CHE', 'AUT', 'BGR'],
