@@ -46,6 +46,7 @@ const pasos = [
   // sujeto en y = 760 y los 18 reels de la galería sin avisos de cámara (regla 12 con la forma de cada zona) (servidor/planos-cine.mjs).
   // Regla 19: datos con fuente automática (conectores, caché, revisor de cifras en 3 plantillas), con red simulada.
   ['Datos con fuente automática', 'node', ['scripts/prueba-datos.mjs']],
+  ['Arsenal por país: piezas reales y con fuente', 'node', ['scripts/prueba-arsenales.mjs']],
   ['Cámara de cine y reglas del reel', 'node', ['scripts/prueba-planos-cine.mjs']],
   // Estilo videojuego (H, fase 1): cámara de estrategia, registro en editor/MCP/chat y acabado 3D de juego en las piezas.
   ['Estilo videojuego', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-videojuego.mjs']],

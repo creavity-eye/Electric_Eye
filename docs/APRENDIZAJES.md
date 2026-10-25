@@ -149,3 +149,8 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
 - (H, novena tanda) Al pasar de ruido de valor a fractal (media de octavas) baja la varianza: hay que bajar los umbrales
   (pueblo 0,72→0,63, bosque 0,55→0,52) o el decorado se queda a la mitad. Medir piezas por tipo antes y después en la
   misma vista. Desplazar el dominio con otro ruido grueso rompe la cadencia regular de las manchas.
+- (Arsenal por país, fase 1) El «equipo principal» de un país no es el más moderno sino el que más pesa en servicio hoy
+  (Rusia: T-72B3 más que T-90M; China: J-16 más que J-20; Turquía: KAAN aún no sirve). El índice
+  `servidor/datos/arsenales.json` guarda el nombre real y la pieza del catálogo por separado: si la pieza es un sustituto
+  lleva `aprox` + `falta`, y sin fuente primaria `verificado: false`. Así el mapa nunca coloca un arma que el país no tiene
+  sin avisar, y la prueba `scripts/prueba-arsenales.mjs` falla si una clave deja de existir en el catálogo.
