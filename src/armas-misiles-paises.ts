@@ -2355,6 +2355,43 @@ const harpoon = suelto((g) => {
 });
 
 /**
+ * Kh-35 Uran (3M24, Zvezda; el «Harpoonski»): antibuque subsónico. Versión de buque 3M24 con su acelerador: 4,4 m,
+ * Ø 0,42 m, envergadura 1,33 m (ficha de Tactical Missiles Corp. / Wikipedia «Kh-35»). Morro ojival corto con el radar
+ * ARGS-35, cuatro alas cruciformes rectangulares plegables a mitad del cuerpo, cuatro timones en la cola, toma ventral
+ * del turborreactor y el acelerador sólido corto con sus cuatro aletas. Pintura gris claro de la marina vietnamita.
+ */
+const kh35 = suelto((g) => {
+  const L = 4.4;
+  const r = 0.21;
+  cuerpo(g, 'kh35', L, [[0, 0.17], [0.05, 0.2], [0.55, 0.2], [0.6, r], [3.75, r], [4.15, 0.15], [4.32, 0.07], [L, 0.02]], '#CFD3CF',
+    [[0, 0.6, '#5E6461'], [3.75, L, '#E8E8E2'], [2.2, 2.26, '#B23A2E']], [0.6, 1.3, 2.4, 3.75], undefined, 28);
+  const m = std('#BFC3BF', 0.45, 0.25);
+  aletas(g, m, 4, [[r - 0.01, 1.85], [0.665, 1.95], [0.665, 2.45], [r - 0.01, 2.6]], 0.02);
+  aletas(g, m, 4, [[r - 0.01, 0.62], [0.42, 0.66], [0.42, 0.9], [r - 0.01, 1.05]], 0.018);
+  aletas(g, std('#3E4240', 0.5, 0.3), 4, [[0.19, 0.02], [0.4, 0.04], [0.4, 0.28], [0.19, 0.42]], 0.016);
+  tomaVentral(g, m, 1.15, 0.8, r, 0.22);
+  tornoY(g, std('#2E3032', 0.4, 0.6), [[-0.04, 0.08], [0, 0.1]], 14);
+});
+
+/**
+ * RBS 15 Mk3 (Saab / Diehl): antibuque de las corbetas Visby y de las baterías costeras suecas. 4,33 m, Ø 0,5 m,
+ * envergadura 1,4 m (ficha de Saab). Morro ojival con radar, dos pares de alas en flecha cruciformes muy atrás, cuatro
+ * timones en flecha en la cola y la toma del turborreactor TRI 60 bajo el cuerpo; los dos aceleradores laterales del
+ * lanzamiento desde buque se sueltan nada más salir y no se modelan.
+ */
+const rbs15 = suelto((g) => {
+  const L = 4.33;
+  const r = 0.25;
+  cuerpo(g, 'rbs15', L, [[0, 0.2], [0.06, 0.24], [0.15, r], [3.45, r], ...ojiva(3.45, L, r, 10)], '#C9CDC8',
+    [[3.45, L, '#E4E4DE'], [0, 0.15, '#4A4E4C'], [2.9, 2.95, '#C9A23A']], [0.15, 1.2, 2.3, 3.45], undefined, 30);
+  const m = std('#B9BDB8', 0.45, 0.25);
+  aletas(g, m, 4, [[r - 0.01, 1.05], [0.7, 0.85], [0.7, 1.05], [r - 0.01, 2.05]], 0.022);
+  aletas(g, m, 4, [[r - 0.01, 0.0], [0.47, -0.08], [0.47, 0.1], [r - 0.01, 0.55]], 0.018, 0);
+  tomaVentral(g, m, 0.75, 0.75, r, 0.24);
+  tornoY(g, std('#2E3032', 0.4, 0.6), [[-0.04, 0.09], [0, 0.11]], 14);
+});
+
+/**
  * SM-6 (RIM-174 ERAM, Raytheon): interceptor y antibuque lanzado desde VLS; 6,55 m con el acelerador Mk 72, Ø 0,34 m
  * (misil) y 0,53 m (acelerador), envergadura 1,57 m (aletas del acelerador). Fichas de Raytheon y de la Armada.
  */
@@ -2633,6 +2670,10 @@ export const ARMAS_MISILES_PAISES: Record<string, Arma> = Object.fromEntries([
   pieza('atacms', {pintura: false, nombre: 'ATACMS (misil balístico táctico)', tipo: 'misil', origen: 'USA', paises: ['USA', 'UKR', 'POL', 'KOR', 'TWN', 'GRC', 'TUR', 'ROU', 'BHR', 'EST', 'MAR', 'ARE'], metros: [4.06, 1, 1]}, atacms),
   pieza('prsm', {pintura: false, nombre: 'PrSM (misil balístico de precisión)', tipo: 'misil', origen: 'USA', paises: ['USA', 'AUS'], metros: [4.02, 0.6, 0.6]}, prsm),
   pieza('jassm-er', {pintura: false, nombre: 'JASSM-ER (misil de crucero furtivo)', tipo: 'misil', origen: 'USA', paises: ['USA', 'AUS', 'POL', 'FIN', 'JPN', 'NLD', 'KOR'], metros: [4.31, 2.4, 0.92]}, jassm),
+  pieza('kh-35', {pintura: false, nombre: 'Kh-35 Uran (misil antibuque)', tipo: 'misil', origen: 'RUS', paises: ['RUS', 'VNM', 'IND', 'DZA', 'IDN', 'MMR'],
+    metros: [4.4, 0.95, 0.95]}, kh35),
+  pieza('rbs-15', {pintura: false, nombre: 'RBS 15 Mk3 (misil antibuque)', tipo: 'misil', origen: 'SWE', paises: ['SWE', 'FIN', 'DEU', 'POL', 'HRV', 'THA'],
+    metros: [4.33, 1.0, 1.0]}, rbs15),
   pieza('harpoon', {pintura: false, nombre: 'AGM-84 Harpoon (misil antibuque)', tipo: 'misil', origen: 'USA', paises: USUARIOS_HARPOON, metros: [3.88, 0.65, 0.65]}, harpoon),
   pieza('sm-6', {pintura: false, nombre: 'SM-6 (misil antiaéreo y antibuque)', tipo: 'misil', origen: 'USA', paises: ['USA', 'JPN', 'AUS', 'KOR', 'DEU', 'NLD'], metros: [6.65, 1.12, 1.12]}, sm6),
   // China y Corea del Norte

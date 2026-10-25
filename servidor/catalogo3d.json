@@ -1984,6 +1984,71 @@
    ]
   },
   {
+   "clave": "kh-35",
+   "nombre": "Kh-35 Uran (misil antibuque)",
+   "familia": "militar",
+   "tipo": "misil",
+   "grupo": "Misiles",
+   "origen": "RUS",
+   "paises": [
+    "RUS",
+    "VNM",
+    "IND",
+    "DZA",
+    "IDN",
+    "MMR"
+   ],
+   "metros": [
+    4.4,
+    0.95,
+    0.95
+   ],
+   "tam": 0.46,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.55,
+   "pintura": false,
+   "sinonimos": [
+    "kh-35",
+    "kh35",
+    "uran",
+    "kh-35 uran",
+    "3m24",
+    "harpoonski"
+   ]
+  },
+  {
+   "clave": "rbs-15",
+   "nombre": "RBS 15 Mk3 (misil antibuque)",
+   "familia": "militar",
+   "tipo": "misil",
+   "grupo": "Misiles",
+   "origen": "SWE",
+   "paises": [
+    "SWE",
+    "FIN",
+    "DEU",
+    "POL",
+    "HRV",
+    "THA"
+   ],
+   "metros": [
+    4.33,
+    1,
+    1
+   ],
+   "tam": 0.46,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.55,
+   "pintura": false,
+   "sinonimos": [
+    "rbs 15",
+    "rbs15",
+    "rbs-15 mk3"
+   ]
+  },
+  {
    "clave": "harpoon",
    "nombre": "AGM-84 Harpoon (misil antibuque)",
    "familia": "militar",
@@ -2535,6 +2600,69 @@
    ]
   },
   {
+   "clave": "leopard-2a6",
+   "nombre": "Leopard 2A6 (carro de combate)",
+   "familia": "militar",
+   "tipo": "blindado",
+   "grupo": "Blindados y carros",
+   "origen": "DEU",
+   "paises": [
+    "DEU",
+    "GRC",
+    "CAN",
+    "ESP",
+    "NLD",
+    "PRT",
+    "FIN",
+    "UKR"
+   ],
+   "metros": [
+    10.97,
+    3.75,
+    3
+   ],
+   "tam": 0.84,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "leopard 2a6",
+    "leopard-2a6",
+    "2a6",
+    "leopard 2a6m",
+    "leopard 2a6 hel"
+   ]
+  },
+  {
+   "clave": "strv-122",
+   "nombre": "Stridsvagn 122 (carro de combate)",
+   "familia": "militar",
+   "tipo": "blindado",
+   "grupo": "Blindados y carros",
+   "origen": "SWE",
+   "paises": [
+    "SWE",
+    "UKR"
+   ],
+   "metros": [
+    9.97,
+    3.75,
+    3
+   ],
+   "tam": 0.81,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": true,
+   "sinonimos": [
+    "strv 122",
+    "strv122",
+    "stridsvagn 122",
+    "stridsvagn"
+   ]
+  },
+  {
    "clave": "t-64bv",
    "nombre": "T-64BV (carro de combate)",
    "familia": "militar",
@@ -2687,48 +2815,6 @@
     "leopard 2a4",
     "leopard 2a4 tlf",
     "2a4"
-   ]
-  },
-  {
-   "clave": "leopard-2a6",
-   "nombre": "Leopard 2A6 / 2E (carro de combate)",
-   "familia": "militar",
-   "tipo": "blindado",
-   "grupo": "Blindados y carros",
-   "origen": "DEU",
-   "paises": [
-    "ESP",
-    "GRC",
-    "CAN",
-    "SWE",
-    "PRT",
-    "FIN",
-    "QAT",
-    "NLD",
-    "AUT",
-    "DEU"
-   ],
-   "metros": [
-    10.97,
-    3.75,
-    3
-   ],
-   "tam": 0.84,
-   "vuela": false,
-   "naval": false,
-   "altura": 0,
-   "pintura": true,
-   "sinonimos": [
-    "leopard 2a6",
-    "leopardo 2e",
-    "leopard 2e",
-    "leopardo 2a6",
-    "leopard 2a6 hel",
-    "leopard 2a6m",
-    "leopard 2a6m can",
-    "strv 122",
-    "stridsvagn 122",
-    "leopard 2a6nl"
    ]
   },
   {
@@ -6488,6 +6574,39 @@
     "jas 39",
     "jas-39",
     "gripen e"
+   ]
+  },
+  {
+   "clave": "gripen-c",
+   "nombre": "JAS 39 Gripen C/D (caza ligero)",
+   "familia": "militar",
+   "tipo": "avion",
+   "grupo": "Aviones",
+   "origen": "SWE",
+   "paises": [
+    "SWE",
+    "HUN",
+    "CZE",
+    "THA",
+    "ZAF"
+   ],
+   "metros": [
+    14.1,
+    8.4,
+    4.5
+   ],
+   "tam": 0.59,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.75,
+   "pintura": true,
+   "sinonimos": [
+    "gripen c",
+    "gripen d",
+    "gripen c/d",
+    "jas 39c",
+    "jas 39d",
+    "jas-39c"
    ]
   },
   {
@@ -16100,6 +16219,8 @@
   "atacms": "atacms",
   "prsm": "prsm",
   "jassmer": "jassm-er",
+  "kh35": "kh-35",
+  "rbs15": "rbs-15",
   "harpoon": "harpoon",
   "sm6": "sm-6",
   "df17": "df-17",
@@ -16118,12 +16239,13 @@
   "leclerc": "leclerc",
   "challenger3": "challenger-3",
   "challenger2": "challenger-2",
+  "leopard2a6": "leopard-2a6",
+  "strv122": "strv-122",
   "t64bv": "t-64bv",
   "type96a": "type-96a",
   "k1a1": "k1a1",
   "leopard1a5": "leopard-1a5",
   "leopard2a4": "leopard-2a4",
-  "leopard2a6": "leopard-2a6",
   "m60t": "m60t",
   "t90s": "t-90s",
   "gepard1a2": "gepard-1a2",
@@ -16255,6 +16377,7 @@
   "rafale": "rafale",
   "typhoon": "typhoon",
   "gripen": "gripen",
+  "gripenc": "gripen-c",
   "kf21": "kf-21",
   "kaan": "kaan",
   "f2": "f-2",
@@ -16961,6 +17084,13 @@
   "jassm": "jassm-er",
   "agm158": "jassm-er",
   "agm158b": "jassm-er",
+  "kh35uranmisilantibuque": "kh-35",
+  "kh35uran": "kh-35",
+  "uran": "kh-35",
+  "3m24": "kh-35",
+  "harpoonski": "kh-35",
+  "rbs15mk3misilantibuque": "rbs-15",
+  "rbs15mk3": "rbs-15",
   "agm84harpoonmisilantibuque": "harpoon",
   "agm84harpoon": "harpoon",
   "agm84": "harpoon",
@@ -17044,6 +17174,13 @@
   "challenger2carrodecombate": "challenger-2",
   "challengerii": "challenger-2",
   "cr2": "challenger-2",
+  "leopard2a6carrodecombate": "leopard-2a6",
+  "2a6": "leopard-2a6",
+  "leopard2a6m": "leopard-2a6",
+  "leopard2a6hel": "leopard-2a6",
+  "stridsvagn122carrodecombate": "strv-122",
+  "stridsvagn122": "strv-122",
+  "stridsvagn": "strv-122",
   "t64bvcarrodecombate": "t-64bv",
   "t64": "t-64bv",
   "t64b": "t-64bv",
@@ -17067,17 +17204,6 @@
   "leopard2a4carrodecombate": "leopard-2a4",
   "leopard2a4tlf": "leopard-2a4",
   "2a4": "leopard-2a4",
-  "leopard2a62ecarrodecombate": "leopard-2a6",
-  "leopard2a62e": "leopard-2a6",
-  "leopardo2e": "leopard-2a6",
-  "leopard2e": "leopard-2a6",
-  "leopardo2a6": "leopard-2a6",
-  "leopard2a6hel": "leopard-2a6",
-  "leopard2a6m": "leopard-2a6",
-  "leopard2a6mcan": "leopard-2a6",
-  "strv122": "leopard-2a6",
-  "stridsvagn122": "leopard-2a6",
-  "leopard2a6nl": "leopard-2a6",
   "m60tsabracarrodecombate": "m60t",
   "m60tsabra": "m60t",
   "sabra": "m60t",
@@ -17716,6 +17842,12 @@
   "jas39gripene": "gripen",
   "jas39": "gripen",
   "gripene": "gripen",
+  "jas39gripencdcazaligero": "gripen-c",
+  "jas39gripencd": "gripen-c",
+  "gripend": "gripen-c",
+  "gripencd": "gripen-c",
+  "jas39c": "gripen-c",
+  "jas39d": "gripen-c",
   "kf21boramaecaza45gen": "kf-21",
   "kf21boramae": "kf-21",
   "boramae": "kf-21",

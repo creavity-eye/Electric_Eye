@@ -2,11 +2,11 @@
 
 <!-- Generado por scripts/generar-tabla-catalogo3d.mjs desde servidor/catalogo3d.json: no editar a mano. -->
 
-Las **597 piezas 3D** de Electric Eye, una tabla por familia. Todas se construyen en el navegador
+Las **601 piezas 3D** de Electric Eye, una tabla por familia. Todas se construyen en el navegador
 (Three.js, sin archivos de modelo) a partir de las medidas públicas de cada clase. **Medidas** es largo × ancho × alto
 en metros (en los aviones, largo × envergadura × alto; en los monumentos, la planta y la altura). **Usuarios** son los
 países que la usan: al pedirla con un país, sale con su camuflaje, escarapelas y bandera (salvo las piezas sin marcas
-nacionales en el original, como varios misiles de crucero o la Cúpula de Hierro, iguales para todos: 48 piezas).
+nacionales en el original, como varios misiles de crucero o la Cúpula de Hierro, iguales para todos: 50 piezas).
 
 Todas se han probado una a una en el editor (construcción, tamaño frente a sus metros, pintura por país y giro de
 rotores). Última pasada, con las 547 (18-10-2026): [docs/diagnosticos/qa-catalogo-2.md](diagnosticos/qa-catalogo-2.md); la primera, con 427: [qa-catalogo.md](diagnosticos/qa-catalogo.md).
@@ -16,14 +16,14 @@ Eiffel»). Herramientas del MCP: `buscar_modelos_3d` y `anadir_elementos` (ver l
 
 | Familia | Piezas |
 |---|---:|
-| [Aviones](#aviones) | 37 |
+| [Aviones](#aviones) | 38 |
 | [Helicópteros](#helicópteros) | 12 |
 | [Drones](#drones) | 12 |
-| [Blindados y carros](#blindados-y-carros) | 77 |
+| [Blindados y carros](#blindados-y-carros) | 78 |
 | [Buques](#buques) | 51 |
 | [Submarinos](#submarinos) | 20 |
 | [Lanzadores de misiles](#lanzadores-de-misiles) | 27 |
-| [Misiles](#misiles) | 48 |
+| [Misiles](#misiles) | 50 |
 | [Defensa antiaérea](#defensa-antiaérea) | 26 |
 | [Ejércitos de época: Antigüedad](#ejércitos-de-época-antigüedad) | 9 |
 | [Ejércitos de época: Edad Media](#ejércitos-de-época-edad-media) | 8 |
@@ -43,13 +43,13 @@ Eiffel»). Herramientas del MCP: `buscar_modelos_3d` y `anadir_elementos` (ver l
 | [Un icono por ciudad: Europa](#un-icono-por-ciudad-europa) | 21 |
 | [Un icono por ciudad: América y Oceanía](#un-icono-por-ciudad-américa-y-oceanía) | 15 |
 | [Un icono por ciudad: las que faltaban](#un-icono-por-ciudad-las-que-faltaban) | 4 |
-| **Total** | **597** |
+| **Total** | **601** |
 
 ## Aviones
 
 <p align="center"><img src="img/arsenal-aviones-occidente.jpg" alt="Aviones" width="49%"> <img src="img/arsenal-aviones-oriente.jpg" alt="Aviones" width="49%"> <img src="img/arsenal-huecos-detalle-aviones.jpg" alt="Aviones" width="49%"></p>
 
-Cazas, bombarderos y apoyo, con la pintura de cada fuerza aérea. 37 piezas.
+Cazas, bombarderos y apoyo, con la pintura de cada fuerza aérea. 38 piezas.
 
 | Pieza | Clave | País de origen | Usuarios | Medidas (m) |
 |---|---|---|---|---|
@@ -78,6 +78,7 @@ Cazas, bombarderos y apoyo, con la pintura de cada fuerza aérea. 37 piezas.
 | Rafale (caza polivalente) | `rafale` | Francia | Francia, India, Egipto, Indonesia, Grecia, Catar, Croacia, Emiratos Árabes Unidos, Serbia | 15,27 × 10,9 × 5,34 |
 | Eurofighter Typhoon (caza polivalente) | `typhoon` | Alemania | Alemania, Reino Unido, Italia, España, Arabia Saudí, Austria, Omán, Kuwait, Catar, Turquía | 15,96 × 10,95 × 5,28 |
 | JAS 39 Gripen E (caza ligero) | `gripen` | Suecia | Suecia, Brasil, Tailandia, Hungría, Chequia, Sudáfrica | 15,2 × 8,6 × 4,5 |
+| JAS 39 Gripen C/D (caza ligero) | `gripen-c` | Suecia | Suecia, Hungría, Chequia, Tailandia, Sudáfrica | 14,1 × 8,4 × 4,5 |
 | KF-21 Boramae (caza 4,5 gen.) | `kf-21` | Corea del Sur | Corea del Sur, Indonesia | 16,9 × 11,2 × 4,7 |
 | TF KAAN (caza furtivo) | `kaan` | Turquía | Turquía, Indonesia | 21 × 14 × 6 |
 | Mitsubishi F-2 (caza de ataque) | `f-2` | Japón | Japón | 15,52 × 11,13 × 4,96 |
@@ -137,7 +138,7 @@ Drones armados y de vigilancia, municiones merodeadoras y el dron naval Sea Baby
 
 <p align="center"><img src="img/arsenal-blindados.jpg" alt="Blindados y carros" width="49%"> <img src="img/arsenal-terrestre-paises.jpg" alt="Blindados y carros" width="49%"> <img src="img/arsenal-huecos-detalle-artilleria.jpg" alt="Blindados y carros" width="49%"></p>
 
-Carros de combate, vehículos de combate de infantería y artillería autopropulsada. 77 piezas.
+Carros de combate, vehículos de combate de infantería y artillería autopropulsada. 78 piezas.
 
 | Pieza | Clave | País de origen | Usuarios | Medidas (m) |
 |---|---|---|---|---|
@@ -151,12 +152,13 @@ Carros de combate, vehículos de combate de infantería y artillería autopropul
 | Leclerc (carro de combate) | `leclerc` | Francia | Francia, Emiratos Árabes Unidos, Jordania | 9,87 × 3,71 × 2,53 |
 | Challenger 3 (carro de combate) | `challenger-3` | Reino Unido | Reino Unido | 11,5 × 3,5 × 2,5 |
 | Challenger 2 (carro de combate) | `challenger-2` | Reino Unido | Reino Unido, Ucrania, Omán | 11,55 × 3,52 × 2,49 |
+| Leopard 2A6 (carro de combate) | `leopard-2a6` | Alemania | Alemania, Grecia, Canadá, España, Países Bajos, Portugal, Finlandia, Ucrania | 10,97 × 3,75 × 3 |
+| Stridsvagn 122 (carro de combate) | `strv-122` | Suecia | Suecia, Ucrania | 9,97 × 3,75 × 3 |
 | T-64BV (carro de combate) | `t-64bv` | Ucrania | Ucrania, Rusia | 9,23 × 3,42 × 2,17 |
 | Type 96A (carro de combate) | `type-96a` | China | China | 9,33 × 3,37 × 2,29 |
 | K1A1 (carro de combate) | `k1a1` | Corea del Sur | Corea del Sur | 9,67 × 3,6 × 2,25 |
 | Leopard 1A5 (carro de combate) | `leopard-1a5` | Alemania | Brasil, Chile, Grecia, Ucrania | 9,54 × 3,37 × 2,61 |
 | Leopard 2A4 (carro de combate) | `leopard-2a4` | Alemania | Turquía, Grecia, España, Chile, Polonia, Finlandia, Singapur, Indonesia, Canadá, Portugal | 9,67 × 3,75 × 2,79 |
-| Leopard 2A6 / 2E (carro de combate) | `leopard-2a6` | Alemania | España, Grecia, Canadá, Suecia, Portugal, Finlandia, Catar, Países Bajos, Austria, Alemania | 10,97 × 3,75 × 3 |
 | M60T Sabra (carro de combate) | `m60t` | Turquía | Turquía | 9,4 × 3,63 × 3,05 |
 | T-90S Bhishma (carro de combate) | `t-90s` | Rusia | India, Argelia, Azerbaiyán, Turkmenistán, UGA | 9,53 × 3,78 × 2,23 |
 | Type 10 (carro de combate) | `type-10` | Japón | Japón | 9,42 × 3,24 × 2,3 |
@@ -348,7 +350,7 @@ Lanzadores móviles (TEL) de misiles balísticos y cohetes. 27 piezas.
 
 <p align="center"><img src="img/arsenal-misiles-paises.jpg" alt="Misiles" width="49%"> <img src="img/arsenal-misiles-paises-detalle-iran.jpg" alt="Misiles" width="49%"></p>
 
-Misiles balísticos, de crucero e hipersónicos; vuelan por su ruta orientados al rumbo. 48 piezas.
+Misiles balísticos, de crucero e hipersónicos; vuelan por su ruta orientados al rumbo. 50 piezas.
 
 | Pieza | Clave | País de origen | Usuarios | Medidas (m) |
 |---|---|---|---|---|
@@ -393,6 +395,8 @@ Misiles balísticos, de crucero e hipersónicos; vuelan por su ruta orientados a
 | ATACMS (misil balístico táctico) | `atacms` | Estados Unidos | Estados Unidos, Ucrania, Polonia, Corea del Sur, Taiwán, Grecia, Turquía, Rumanía, Baréin, Estonia, Marruecos, Emiratos Árabes Unidos | 4,06 × 1 × 1 |
 | PrSM (misil balístico de precisión) | `prsm` | Estados Unidos | Estados Unidos, Australia | 4,02 × 0,6 × 0,6 |
 | JASSM-ER (misil de crucero furtivo) | `jassm-er` | Estados Unidos | Estados Unidos, Australia, Polonia, Finlandia, Japón, Países Bajos, Corea del Sur | 4,31 × 2,4 × 0,92 |
+| Kh-35 Uran (misil antibuque) | `kh-35` | Rusia | Rusia, Vietnam, India, Argelia, Indonesia, Myanmar | 4,4 × 0,95 × 0,95 |
+| RBS 15 Mk3 (misil antibuque) | `rbs-15` | Suecia | Suecia, Finlandia, Alemania, Polonia, Croacia, Tailandia | 4,33 × 1 × 1 |
 | AGM-84 Harpoon (misil antibuque) | `harpoon` | Estados Unidos | Estados Unidos, Reino Unido, Japón, Corea del Sur, Australia, Canadá, Arabia Saudí, Egipto, Israel, Turquía, Taiwán, India, Pakistán, España, Alemania, Países Bajos, Grecia, Dinamarca, Singapur, Tailandia, Emiratos Árabes Unidos, Catar, Portugal, Chile, Brasil, México | 3,88 × 0,65 × 0,65 |
 | SM-6 (misil antiaéreo y antibuque) | `sm-6` | Estados Unidos | Estados Unidos, Japón, Australia, Corea del Sur, Alemania, Países Bajos | 6,65 × 1,12 × 1,12 |
 | DF-17 (misil con planeador hipersónico) | `df-17` | China | China | 11,18 × 1,6 × 0,98 |
