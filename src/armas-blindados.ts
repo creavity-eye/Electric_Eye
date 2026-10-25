@@ -2540,6 +2540,127 @@ const t90s = (pais: string) => {
   return normalizar(g, {torre: true});
 };
 
+// ── Tanda 5: T-55 (Vietnam) y Oerlikon Skyshield 35 mm (Indonesia) ──────────────────────────────
+
+/**
+ * T-54B / T-55 (Járkov y Ómsk, 1947-1981; el carro más numeroso del Ejército Popular de Vietnam, ≈ 850 T-54/T-55 según
+ * IISS Military Balance). Casco 6,45 m, 9,20 m con el cañón al frente, 3,27 m de ancho, 2,35 m de alto (ficha de
+ * Wikipedia «T-54/T-55», Zaloga «T-54 and T-55 Main Battle Tanks 1944-2004»). Lo que lo distingue de los T-62/T-72:
+ * CINCO ruedas de rodaje grandes (Ø 830 mm) sin rodillos de retorno con el hueco característico entre la 1.ª y la 2.ª,
+ * motriz atrás, torre de fundición en cúpula perfecta («media naranja»), cañón D-10T2S de 100 mm con el evacuador de
+ * humos junto a la boca, proyector L-2 a la derecha del manto, ametralladora DShK de 12,7 mm sobre la escotilla del
+ * cargador, tres depósitos exteriores en la repisa derecha, dos bidones de 200 l atrás y casco sin pala. El T-54B y el
+ * T-55 solo se distinguen por la seta de ventilación del techo; una pieza sirve para los dos. Fuentes visuales libres:
+ * Wikimedia Commons («T-54 in Vietnam», Museo de Historia Militar de Hanói; desfile del 2 de septiembre).
+ */
+const t55 = (pais: string) => {
+  const g = new THREE.Group();
+  const M = materiales(pais);
+  const yr = -3.2;
+  const yf = 3.25;
+  tren(g, M, {x: 1.3, ancho: 0.56, ruedas: [2.05, 1.05, 0.2, -0.65, -1.5].map((y) => [y, 0.5, 0.415] as [number, number, number]),
+    motriz: [-2.95, 0.62, 0.32], tensora: [2.92, 0.56, 0.3], paso: 0.14, estilo: 'radios'});
+  // Casco: inferior en cuña, superior con glacis de 60°, repisas largas sobre las orugas.
+  poner(g, perfil('t55-inf', [[yr + 0.05, 0.6], [yr + 0.2, 0.46], [yf - 0.55, 0.46], [yf, 0.82], [yf, 0.92], [yr + 0.05, 0.92]], 2.15, 0.03, 1.2), M.pintura);
+  poner(g, perfil('t55-sup', [[yr, 0.9], [yf - 0.03, 0.86], [yf + 0.02, 0.9], [yf - 1.45, 1.32], [yr + 0.12, 1.32], [yr, 1.16]], 2.3, 0.04, 1.2), M.pintura);
+  for (const s of [-1, 1]) cajaP(g, M.pintura, 0.55, yf - yr - 0.15, 0.035, s * 1.36, (yf + yr) / 2, 1.06, 1.2, 0.3);
+  guardabarros(g, M, 1.36, yf - 0.1, 0.98, 0.55, 0.45, 0.4);
+  // Repisa derecha: tres depósitos exteriores; izquierda: cajones de repuestos y depósito de aceite.
+  for (let k = 0; k < 3; k++) {
+    poner(g, memo('depT55', () => acabar(new THREE.CylinderGeometry(0.2, 0.2, 0.95, 14).rotateX(Math.PI / 2))), M.liso, 1.36, -2.45 + k * 1.05, 1.3);
+    poner(g, memo('flejeT55', () => new THREE.TorusGeometry(0.205, 0.012, 4, 16)), M.sombra, 1.36, -2.45 + k * 1.05, 1.3);
+  }
+  for (let k = 0; k < 3; k++) cajaP(g, M.pintura, 0.45, 0.75, 0.28, -1.36, -2.3 + k * 1.15, 1.1, 0, 0.12);
+  cajaP(g, M.pintura, 0.45, 0.6, 0.3, -1.36, 1.6, 1.1, 0, 0.12);
+  // Glacis con la nervadura «salpicadero» en V y faros; escotilla del conductor a la izquierda.
+  const gl = glacis(g, yf, 0.9, yf - 1.45, 1.32);
+  cajaP(gl.s, M.pintura, 2.0, 0.06, 0.05, 0, 0.15, 0.0, 0, 0.3);
+  faros(g, M, 0.95, yf - 0.6, 1.08);
+  escotilla(g, M, -0.6, 1.55, 1.3, 0.26, 2);
+  // Motor: rejillas, techo trasero inclinado y los dos bidones de 200 l.
+  rejillasMotor(g, M, yr + 0.3, yr + 1.9, 1.32, 2.0, 2);
+  for (const s of [-1, 1]) bidon(g, M, s * 0.55, yr - 0.12, 1.0);
+  pilotos(g, M, 1.4, yr - 0.02, 1.0);
+  cable(g, M, -1.15, -1.4, 1.2, 1.32);
+  // Torre de fundición en cúpula: casi semiesférica, 0,95 m sobre el techo del casco.
+  const t = sub(g, 0, 0.55, 1.32);
+  const an = [ovalo(32, 1.1, 1.12, 1.08, 2.15), ovalo(32, 1.12, 1.14, 1.1, 2.15), ovalo(32, 1.05, 1.06, 1.05, 2.1),
+    ovalo(32, 0.88, 0.88, 0.9, 2.05), ovalo(32, 0.62, 0.6, 0.66, 2.0), ovalo(32, 0.3, 0.28, 0.34, 2.0)];
+  poner(t, loft('t55-torre', an, [-0.02, 0.08, 0.32, 0.6, 0.82, 0.93]), M.pintura);
+  // Cañón D-10T2S de 100 mm (sin funda, evacuador cerca de la boca) con manto y bota de lona.
+  const c = sub(t, 0, 0.95, 0.42);
+  cajaP(c, M.pintura, 0.5, 0.28, 0.36, 0, 0.0, -0.18, 0, 0.2);
+  bota(c, M, 0.2, 0.1, 0.4);
+  canon(c, M, 'd10t2s', 4.3, 0.07, [3.4, 3.8], {funda: false, sensor: false, manguito: 0.45});
+  // Proyector L-2 a la derecha del manto (unido al cañón) y visor del tirador TSh-2.
+  poner(c, cilY(0.12, 0.22, 16), M.pavon, 0.45, 0.1, 0.12);
+  caja(c, M.faro, 0.18, 0.02, 0.18, 0.45, 0.22, 0.03);
+  visor(t, M, 0.22, 0.25, 0.14, 0.42, 0.6, 0.66, 1);
+  // Techo: cúpula del jefe (izquierda) con su proyector OU-3, escotilla del cargador (derecha) con la DShK, seta de ventilación.
+  escotilla(t, M, -0.42, -0.1, 0.84, 0.34, 4);
+  poner(t, cilY(0.07, 0.12, 12), M.pavon, -0.42, 0.25, 1.02);
+  escotilla(t, M, 0.42, -0.2, 0.84, 0.3, 0);
+  ametralladora(t, M, 0.42, -0.3, 0.98, 0);
+  poner(t, memo('setaT55', () => acabar(new THREE.SphereGeometry(0.13, 14, 6, 0, Math.PI * 2, 0, Math.PI / 2))), M.liso, 0, 0.25, 0.92);
+  // Esnórquel en el costado trasero de la torre y asideros.
+  poner(t, cilX(0.1, 1.6, 12), M.liso, 0, -1.12, 0.32);
+  for (const s of [-1, 1]) {
+    barra(t, M.pavon, V(s * 1.0, -0.5, 0.35), V(s * 0.9, 0.3, 0.42), 0.015, 5);
+    marca(t, pais, numero('t55', pais), s, s * 1.09, -0.3, 0.3, 0.2);
+  }
+  antena(t, M, -0.75, -0.6, 0.6, 2.0);
+  return normalizar(g, {torre: true});
+};
+
+/**
+ * Oerlikon Skyshield 35 mm (Rheinmetall Air Defence, Zúrich; Indonesia compró 6 baterías en 2007 para la Fuerza Aérea —
+ * Paskhas — y es su único cañón antiaéreo moderno). Una batería son una unidad de sensores y dos cañones revólver
+ * Skyshield; la pieza es el CAÑÓN, que es lo que se reconoce. Cañón revólver Oerlikon 35/1000 (35 × 228 mm, 1.000
+ * disparos/min, tubo L/90 de 3,15 m con el anillo de bobinas que programa la munición AHEAD en la boca), torre
+ * desatendida de caras planas con el cargador de 252 cartuchos detrás, sobre una base cuadrada con cuatro brazos
+ * de nivelación. Medidas: tubo 3,15 m (L/90 de 35 mm), unidad ≈ 3,5 t (folleto Rheinmetall «Skyshield»); planta y
+ * alto de la torre ≈ estimados de las fotos (Wikimedia Commons «Skyshield», Paskhas TNI-AU, y Rheinmetall Defence).
+ */
+const skyshield = (pais: string) => {
+  const g = new THREE.Group();
+  const M = materiales(pais);
+  // Base: plataforma cuadrada sobre cuatro brazos con gatos y pies.
+  cajaP(g, M.pintura, 2.2, 2.2, 0.32, 0, 0, 0.35, 0.3, 0.12);
+  for (const a of [Math.PI / 4, (3 * Math.PI) / 4, (5 * Math.PI) / 4, (7 * Math.PI) / 4]) {
+    const b = sub(g, 0, 0, 0.42, 0, 0, a);
+    cajaP(b, M.pintura, 0.18, 1.0, 0.16, 0, 1.45, 0, 0.3, 0.15);
+    poner(b, cilZ(0.06, 0.06, 0.5, 10), M.acero, 0, 1.9, -0.32);
+    poner(b, cilZ(0.2, 0.22, 0.05, 16), M.pavon, 0, 1.9, -0.42);
+  }
+  for (const s of [-1, 1]) cajaP(g, M.pintura, 0.12, 0.6, 0.12, s * 1.15, 0, 0.25, 0.3, 0.2);
+  // Pedestal y anillo de giro.
+  poner(g, cilZ(0.75, 0.8, 0.16, 28), M.sombra, 0, 0, 0.67);
+  poner(g, cilZ(0.82, 0.82, 0.05, 28), M.acero, 0, 0, 0.83);
+  // Torre: caja de caras planas biseladas, frente en cuña y cargador detrás.
+  const t = sub(g, 0, 0, 0.88);
+  const base = sim([[0, 1.0], [0.55, 1.0], [0.9, 0.6], [0.9, -1.0], [0.7, -1.25], [0, -1.25]]);
+  poner(t, loft('sky-torre', [encoger(base, 0.97, 0.97), base, encoger(base, 0.92, 0.9, -0.15)], [0, 0.1, 1.05]), M.pintura);
+  // Ranura del cañón y su cuna, munición y portillos de servicio.
+  caja(t, M.sombra, 0.32, 0.05, 0.55, 0, 0.98, 0.35);
+  for (const s of [-1, 1]) {
+    caja(t, M.sombra, 0.02, 0.7, 0.45, s * 0.91, -0.2, 0.3);
+    cajaP(t, M.pintura, 0.08, 0.5, 0.4, s * 0.92, 0.5, 0.35, 0, 0.2);
+    marca(t, pais, numero('skyshield', pais), s, s * 0.93, -0.6, 0.55, 0.2);
+  }
+  cajaP(t, M.liso, 1.3, 0.45, 0.5, 0, -1.35, 0.25, 0, 0.12);
+  // Cañón revólver 35/1000: caja del mecanismo (asoma delante) y tubo L/90 con las tres bobinas AHEAD en la boca.
+  const c = sub(t, 0, 0.75, 0.62, 0.32);
+  cajaP(c, M.pavon, 0.3, 0.6, 0.32, 0, 0.1, -0.16, 0, 0.15);
+  poner(c, tuboY('sky-tubo', [[0, 0.075], [0.5, 0.07], [0.52, 0.055], [3.0, 0.045], [3.15, 0.045], [3.15, 0.02], [3.0, 0.02]], 16), M.acero, 0, 0.4, 0);
+  for (let k = 0; k < 3; k++) {
+    poner(c, memo(`skyBob${k}`, () => acabar(new THREE.CylinderGeometry(0.085, 0.085, 0.09, 18))), M.pavon, 0, 0.4 + 2.72 + k * 0.13, 0);
+  }
+  // Mira de reserva y antena de enlace con la unidad de sensores.
+  cajaP(t, M.pavon, 0.18, 0.22, 0.16, -0.55, 0.3, 1.05, 0, 0.2);
+  antena(t, M, 0.6, -1.0, 1.05, 1.4);
+  return normalizar(g, {tipo: 'defensa'});
+};
+
 export const ARMAS_BLINDADOS: Record<string, Arma> = {
   'leopard-2a7': {nombre: 'Leopard 2A7 (carro de combate)', tipo: 'blindado', origen: 'DEU',
     paises: ['DEU', 'ESP', 'POL', 'HUN', 'QAT', 'NLD', 'DNK', 'SWE', 'FIN', 'NOR', 'CAN', 'GRC', 'TUR', 'SGP', 'UKR', 'LTU'],
@@ -2604,6 +2725,11 @@ export const ARMAS_BLINDADOS: Record<string, Arma> = {
     metros: [7.93, 2.99, 2.37], crear: nueva(boxer, 'DEU')},
   'k9-thunder': {nombre: 'K9 Thunder (obús autopropulsado)', tipo: 'blindado', origen: 'KOR',
     paises: ['KOR', 'POL', 'IND', 'TUR', 'FIN', 'NOR', 'EST', 'EGY', 'AUS', 'ROU', 'VNM'], metros: [12.0, 3.4, 2.73], crear: nueva(k9, 'KOR')},
+  't-55': {nombre: 'T-54B / T-55 (carro de combate)', tipo: 'blindado', origen: 'RUS',
+    paises: ['VNM', 'EGY', 'SYR', 'IRQ', 'IRN', 'PRK', 'LAO', 'KHM', 'MMR', 'CUB', 'AGO', 'ETH', 'SRB', 'UKR', 'RUS'],
+    metros: [9.42, 3.5, 2.73], crear: nueva(t55, 'VNM')},
+  skyshield: {nombre: 'Oerlikon Skyshield 35 mm (cañón antiaéreo)', tipo: 'defensa', origen: 'CHE', paises: ['IDN', 'PAK', 'CHE'],
+    metros: [5.8, 3.31, 2.69], crear: nueva(skyshield, 'IDN')},
 };
 
 /** Triángulos de una pieza (contando instancias). */

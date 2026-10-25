@@ -213,3 +213,8 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
 - En la hoja, los lanzadores con paquete izado en vertical miden casi lo mismo de alto que de largo: la cámara a 1,8
   (pensada para carros) los corta; usa ≈ 2,8 y revisa la hoja a ojo. Las `metros` del catálogo, las que da `capturar.mjs`.
 - Cuando no hay cotas oficiales (Choe Hyon, KN-06, Siper), dilo en el comentario («estimado sobre fotos, ±10 %»).
+- Tanda 5 (T-55, Skyshield): antes de modelar, busca la clave en `servidor/catalogo3d.json` de main y de las ramas
+  `aprox-arsenal*`: Leopard 2A4 (también el griego, idéntico), K9, Krab y Caesar ya existían. Al registrar con un
+  reemplazo por texto, comprueba que el patrón casa (`assert old in s`): un registro que no entra deja la hoja colgada
+  sin error (`crear` indefinido) y el catálogo con el mismo número de piezas. Varios agentes comparten la máquina:
+  espera a que no haya `chrome` en `ps -eo comm` antes de lanzar `capturar.mjs`.
