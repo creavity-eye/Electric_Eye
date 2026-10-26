@@ -505,6 +505,9 @@ const ESQUEMAS: Record<string, Esquema> = {
   IDN: {casco: '#8B9499', sup: '#97A0A4', cubierta: '#55595C', vuelo: '#585C5F', num: '#F4F4F0', sombra: '#1C1F22', oxido: 0.9},
   THA: {casco: '#8E969B', sup: '#9AA1A6', cubierta: '#56595C', vuelo: '#585C5F', num: '#F4F4F0', sombra: '#1C1F22', oxido: 0.9},
   DZA: {casco: '#8C9498', sup: '#98A0A4', cubierta: '#55595C', vuelo: '#585C5F', num: '#1D2023', sombra: null, oxido: 0.8},
+  // Emiratos: gris claro; Corea del Norte: gris azulado oscuro (fotos de KCNA del Choe Hyon), sin sombra en el número.
+  ARE: {casco: '#9AA1A5', sup: '#A7AEB1', cubierta: '#5A5F62', vuelo: '#5A5E61', num: '#1D2023', sombra: null, oxido: 0.5},
+  PRK: {casco: '#5E676E', sup: '#6A737A', cubierta: '#4A4F52', vuelo: '#4C5154', num: '#F4F4F0', sombra: null, oxido: 1.2},
   UKR: {casco: '#5F676C', sup: '#6B7378', cubierta: '#454B4F', vuelo: '#4A5054', num: '#F4F4F0', sombra: null, oxido: 0.4},
 };
 const esquema = (pais: string) => ESQUEMAS[pais] ?? ESQUEMAS.USA;
@@ -673,6 +676,11 @@ const dibujarEnsena = (c: CanvasRenderingContext2D, pais: string, w: number, h: 
       disco(w / 2, h / 2, h * 0.22, '#D21034');
       disco(w * 0.54, h / 2, h * 0.18, '#FFFFFF');
       estrella(w * 0.58, h / 2, h * 0.1, '#D21034');
+      break;
+    case 'ARE': // Franja roja vertical al asta y verde, blanco y negro.
+      franjas(['#00732F', '#FFFFFF', '#000000']);
+      c.fillStyle = '#FF0000';
+      c.fillRect(0, 0, w * 0.25, h);
       break;
     case 'PRK':
       franjas(['#024FA2', '#FFFFFF', '#ED1C27', '#ED1C27', '#ED1C27', '#ED1C27', '#FFFFFF', '#024FA2']);
@@ -3244,6 +3252,110 @@ const lancha = (g: THREE.Object3D, k: Kit, pais: string, x: number, y: number, g
   ensena(b, pais, 0, -8.2, c.altura(-8.2), 0.8);
 };
 
+// ── Buques que faltaban al arsenal por país, tanda 4 (Baynunah, Choe Hyon) ─────────────────────
+
+/**
+ * Corbeta clase Baynunah (ARE, P171 Baynunah; CMN / Abu Dhabi Ship Building, seis unidades 2011-2017): 71,3 m × 11 m
+ * (ficha de CMN / Wikipedia «Baynunah-class corvette»). Casco corto y ancho con castillo corrido: Oto Melara de 76 mm
+ * Super Rapido a proa con las ocho celdas Mk 56 de ESSM justo detrás, superestructura de proa con el puente y el mástil
+ * integrado de caras planas con el Sea Giraffe AMB arriba, chimenea baja, dos lanzadores dobles de MM40 Exocet Block 3
+ * cruzados en el combés, el RAM Mk 49 sobre el hangar y la cubierta de vuelo del helicóptero ligero a popa. Alturas de
+ * superestructura estimadas sobre fotografías (±10 %). Pintura: gris claro de la marina emiratí.
+ */
+const baynunah = (pais: string, numero: string) => {
+  const g = new THREE.Group();
+  const k = kit(pais);
+  const e = k.e;
+  const L = 71.3;
+  const c = casco(g, {eslora: L, manga: 11, francobordo: 4.6, arrufo: 1.9, lanzamiento: 4.4, proa: 0.42, popa: 0.13, espejo: 0.86,
+    llenado: 1.85, redondez: 1.2, ensanche: 0.88, franja: 0.7}, e);
+  escoben(g, c, 30, 3.9, 0.4);
+  numeroCasco(g, c, numero, e, 26, 2.2);
+  canon(g, k.sup, 0, 23.5, c.altura(23.5), 2.6, 3.6, 1.6, 4.0, 0.08, 'oto');
+  vls(g, 0, 18.4, c.altura(18.4) + 0.3, 2, 4, 0.9);
+  const z0 = c.altura(9);
+  losa(g, k.sup, [[2.4, 16.4], [4.6, 14.2], [4.6, 1], [-4.6, 1], [-4.6, 14.2], [-2.4, 16.4]], 2.6, z0, 0.9);
+  const zb = z0 + 2.6;
+  puente(g, k, [[2.0, 15.2], [3.9, 13.3], [3.9, 8.5], [-3.9, 8.5], [-3.9, 13.3], [-2.0, 15.2]], 2.4, zb, 4.6, 12.5);
+  // Mástil integrado: tronco de pirámide de caras planas con los paneles del IFF y el Sea Giraffe AMB en su tope.
+  const pm: [number, number][] = [[1.6, 8], [2.6, 7], [2.6, 3.2], [1.6, 2.2], [-1.6, 2.2], [-2.6, 3.2], [-2.6, 7], [-1.6, 8]];
+  losa(g, k.sup, pm, 6.2, zb, 0.55);
+  for (const i of [0, 7]) {
+    const {p, n} = caraLosa(pm, i, 6.2, 0.55, 0.45);
+    aesa(g, 0.8, 0.9, p.add(V(0, 0, zb)), n, 0.12);
+  }
+  radarGiratorio(g, k, 0, 5.1, zb + 6.2, 3.2, 1.3, 0.6, 0.4);
+  mastilFino(g, k.sup, 0, 4.2, zb + 6.2, 3.6, 2.0);
+  // Combés: caseta baja, chimenea y los Exocet cruzados.
+  caseta(g, k.sup, 7.8, 12, 2.2, 0, -5, c.altura(-5));
+  chimenea(g, k, 4.6, 4.4, 3.0, 0, -3.2, c.altura(-3.2) + 2.2);
+  lanzadores(g, std('#8E959A', 0.6, 0.2), -9.2, c.altura(-9.2) + 2.3, 2, 5.0, 0.42);
+  botes(g, k, c, 1.8, c.altura(1.8) + 1.8, 5);
+  // Hangar del helicóptero con el RAM encima, mirando a popa; cubierta de vuelo hasta el espejo.
+  const zh = hangar(g, k, c, 8.2, -21.5, -12.2, 4.0);
+  ciws(g, k.sup, 0, -14.5, zh, 'ram', Math.PI);
+  popa(g, c, pais, -21.5, 18, 1.6);
+  return normalizar(g, L, {naval: true, manga: 11 / 2 / L, proa: 0.5, popa: -0.5, metros: [L, 11, 22]});
+};
+
+/**
+ * Destructor Choe Hyon (PRK, casco 51; botado en Nampo en abril de 2025; el segundo, Kang Kon, en Chongjin). ≈ 144 m ×
+ * ≈ 17,5 m y ≈ 5.000 t según las estimaciones de 38 North y CSIS sobre las fotos de KCNA (Wikipedia «Choe Hyon-class
+ * destroyer»; Corea del Norte no publica cotas). Lo que lo distingue: castillo largo con el cañón de 127 mm muy a proa y
+ * un gran bloque de celdas verticales detrás, superestructura de proa maciza con las cuatro caras planas del radar en
+ * un mástil piramidal y dos montajes tipo Pantsir-M a sus lados, chimenea única cuadrada, más celdas en el combés y a
+ * popa, montajes de 30 mm y la cubierta de vuelo con hangar. Alturas y reparto de celdas estimados sobre las fotos
+ * (±10 %). Pintura: gris azulado oscuro de la marina norcoreana.
+ */
+const choeHyon = (pais: string, numero: string) => {
+  const g = new THREE.Group();
+  const k = kit(pais);
+  const e = k.e;
+  const L = 144;
+  const c = casco(g, {eslora: L, manga: 17.5, francobordo: 6.8, arrufo: 3.2, lanzamiento: 8, proa: 0.43, popa: 0.11, espejo: 0.82,
+    llenado: 1.85, redondez: 1.15, ensanche: 0.88, franja: 1.0}, e);
+  escoben(g, c, 61, 6.2, 0.6);
+  numeroCasco(g, c, numero, e, 54, 3.4);
+  canon(g, k.sup, 0, 50, c.altura(50), 3.4, 4.6, 2.1, 5.6, 0.12, 'sigilo');
+  // Gran bloque de celdas de proa (lo que más llama la atención en las fotos de KCNA).
+  vls(g, 0, 40.5, c.altura(40.5) + 0.35, 3, 8, 1.45);
+  vls(g, 0, 34.5, c.altura(34.5) + 0.35, 2, 8, 1.75);
+  const z0 = c.altura(12);
+  const p1: [number, number][] = [[4.2, 29], [8.0, 25.4], [8.0, 1], [-8.0, 1], [-8.0, 25.4], [-4.2, 29]];
+  losa(g, k.sup, p1, 8.0, z0, 0.9);
+  const zb = z0 + 8.0;
+  puente(g, k, [[3.4, 26.4], [6.4, 23.6], [6.4, 15], [-6.4, 15], [-6.4, 23.6], [-3.4, 26.4]], 3.2, zb, 7.4, 21);
+  // Montajes tipo Pantsir-M a los costados del bloque de proa.
+  for (const s of [-1, 1]) {
+    bloque(g, k.sup, 2.6, 2.8, 1.0, s * 6.3, 10, zb, 0.2);
+    ciws(g, k.sup, s * 6.3, 10, zb + 1.0, 'ak630', s * 0.9);
+  }
+  // Mástil piramidal con las cuatro caras del radar en los chaflanes, anillo de antenas, tope y mástil fino.
+  const pm: [number, number][] = [[3.0, 14.4], [5.0, 12.4], [5.0, 5.6], [3.0, 3.6], [-3.0, 3.6], [-5.0, 5.6], [-5.0, 12.4], [-3.0, 14.4]];
+  losa(g, k.sup, pm, 12, zb, 0.55);
+  for (const i of [1, 3, 5, 7]) {
+    const {p, n} = caraLosa(pm, i, 12, 0.55, 0.55);
+    aesa(g, 2.9, 3.4, p.add(V(0, 0, zb)), n, 0.25);
+  }
+  cilindro(g, k.sup, 1.8, 1.6, 2.4, 0, 9, zb + 12, 12);
+  cilindro(g, std('#C9CDD0', 0.5, 0.15), 1.6, 1.6, 1.0, 0, 9, zb + 14.4, 16);
+  esfera(g, k.blanco, 0.9, 0, 9, zb + 16.3, 1, 1, 1, 12);
+  mastilFino(g, k.sup, 0, 9, zb + 17.2, 6, 3.8);
+  // Combés: caseta, chimenea única, celdas del centro, antibuque cruzados y botes.
+  caseta(g, k.sup, 15, 26, 3, 0, -9, c.altura(-9));
+  chimenea(g, k, 8.6, 9, 7.6, 0, -6, c.altura(-6) + 3);
+  vls(g, 0, -16, c.altura(-16) + 3.35, 2, 6, 1.45);
+  lanzadores(g, std('#7E868B', 0.6, 0.25), -24, c.altura(-24) + 0.3, 4, 6.0, 0.4);
+  botes(g, k, c, 1, c.altura(1) + 3.6, 7);
+  // Celdas de popa, hangar con dos montajes de 30 mm encima y la cubierta de vuelo.
+  vls(g, 0, -30.5, c.altura(-30.5) + 0.35, 2, 8, 1.45);
+  const zh = hangar(g, k, c, 15, -52, -35, 6.2);
+  for (const s of [-1, 1]) ciws(g, k.sup, s * 5, -37.5, zh, 'ak630', s * 2.3);
+  cupula(g, k.blanco, 1.0, 0, -41, zh, 12);
+  popa(g, c, pais, -52, 46, 2.4);
+  return normalizar(g, L, {naval: true, manga: 17.5 / 2 / L, proa: 0.5, popa: -0.5, metros: [L, 17.5, 44]});
+};
+
 /** Enjambre de lanchas rápidas del CGRI (IRN): ocho en dos cuñas escalonadas (formación ilustrativa). */
 const enjambre = (pais: string) => {
   const g = new THREE.Group();
@@ -3358,6 +3470,10 @@ export const ARMAS_NAVALES_PAISES: Record<string, Arma> = {
   'al-riyadh': {nombre: 'Al Riyadh, F3000S (fragata)', tipo: 'buque', origen: 'FRA', paises: ['SAU'], metros: [133, 17.2, 38],
     crear: nueva('al-riyadh', 'FRA', ['SAU'], (p) => alRiyadh(p, '812'))},
   // Turquía
+  baynunah: {nombre: 'Clase Baynunah (corbeta)', tipo: 'buque', origen: 'ARE', paises: ['ARE'], metros: [71.3, 11, 22],
+    crear: nueva('baynunah', 'ARE', ['ARE'], (p) => baynunah(p, 'P171'))},
+  'choe-hyon': {nombre: 'Clase Choe Hyon (destructor)', tipo: 'buque', origen: 'PRK', paises: ['PRK'], metros: [144, 17.5, 44],
+    crear: nueva('choe-hyon', 'PRK', ['PRK'], (p) => choeHyon(p, '51'))},
   'milgem-ada': {nombre: 'Clase Ada, MILGEM (corbeta)', tipo: 'buque', origen: 'TUR', paises: ['TUR', 'UKR'], metros: [99.56, 14.4, 30],
     crear: nueva('milgem-ada', 'TUR', ['TUR', 'UKR'], (p) => ada(p, numero({UKR: 'F211'}, p, 'F511')))},
   // Canadá

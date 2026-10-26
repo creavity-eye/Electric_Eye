@@ -2563,6 +2563,111 @@ const hermes900 = () => normalizar(male({
 }), {vuela: true, modelo: 'Hermes 900'});
 
 /**
+ * MQ-9A Reaper (General Atomics): 11 m de largo, 20 m de envergadura, 3,81 m de alto (hoja de la USAF, MQ-9 Reaper
+ * fact sheet). Morro abultado de la antena de satélite, ala media recta y fina, cola en Y (V hacia arriba y aleta ventral),
+ * turbohélice propulsor tripala, bola de sensores MTS-B bajo el morro y cuatro soportes con Hellfire / GBU-12.
+ */
+const mq9 = () => normalizar(male({
+  clave: 'mq9',
+  fus: [[5.5, 0.06, 0.2, -0.1, 0.06, 2, 2], [5.15, 0.4, 0.52, -0.34, 0.08, 2.2, 2.2], [4.1, 0.5, 0.62, -0.42, 0.08, 2.4, 2.4],
+    [2.6, 0.44, 0.48, -0.42, 0.04, 2.4, 2.6], [0.2, 0.43, 0.42, -0.4, 0.02, 2.4, 2.6], [-2.4, 0.33, 0.36, -0.26, 0.05, 2.2, 2.2],
+    [-4.9, 0.16, 0.24, -0.06, 0.1, 2, 2], [-5.3, 0.08, 0.2, 0.0, 0.1, 2, 2]],
+  ala: [[0.4, 0.75, -0.02, 1.15, 0.15], [3.2, 0.62, 0.06, 0.95, 0.11], [10.0, 0.3, 0.3, 0.5, 0.05]],
+  cola: [[0.12, -3.55, 0.25, 1.05, 0.08], [2.0, -4.35, 1.75, 0.55, 0.04]],
+  ventral: derivaSecs(0, -0.24, Math.PI, [[0, -3.7, 1.05, 0.07], [1.05, -4.3, 0.6, 0.04]]),
+  helice: [-5.35, 0.1, 1.15, 3],
+  bola: [4.2, -0.52, 0.3],
+  misiles: [2.9, 4.4],
+  insignia: [-2.2, 0.12, 0.42, 6.6, 0.25, 0.62],
+}), {vuela: true, modelo: 'MQ-9 Reaper'});
+
+/**
+ * Wing Loong I / GJ-1 (AVIC Chengdu): 9,05 m de largo, 14 m de envergadura, 2,77 m de alto (AVIC, Zhuhai 2012). Hermano
+ * menor del Wing Loong II con la planta del Predator: morro abultado, ala media recta, cola en V invertida con aleta
+ * ventral bajo la hélice propulsora bipala, bola de sensores bajo el morro y un soporte por ala.
+ */
+const wingLoong1 = () => normalizar(male({
+  clave: 'wl1',
+  fus: [[4.5, 0.05, 0.15, -0.07, 0.04, 2, 2], [4.2, 0.34, 0.44, -0.28, 0.06, 2.2, 2.2], [3.3, 0.42, 0.52, -0.34, 0.08, 2.4, 2.4],
+    [2.0, 0.37, 0.4, -0.32, 0.04, 2.4, 2.6], [0.0, 0.35, 0.34, -0.3, 0.03, 2.4, 2.6], [-2.2, 0.26, 0.28, -0.18, 0.05, 2.2, 2.2],
+    [-4.0, 0.12, 0.18, -0.02, 0.08, 2, 2], [-4.3, 0.06, 0.15, 0.02, 0.08, 2, 2]],
+  ala: [[0.32, 0.6, 0.0, 0.9, 0.12], [2.6, 0.5, 0.06, 0.75, 0.09], [7.0, 0.25, 0.22, 0.4, 0.045]],
+  cola: [[0.1, -3.0, 0.0, 0.85, 0.07], [1.55, -3.6, -1.05, 0.45, 0.04]],
+  ventral: derivaSecs(0, -0.18, Math.PI, [[0, -3.55, 0.6, 0.05], [0.55, -3.85, 0.4, 0.035]]),
+  helice: [-4.35, 0.08, 0.85, 2],
+  bola: [3.3, -0.42, 0.24],
+  misiles: [3.4],
+  insignia: [-1.8, 0.1, 0.34, 4.8, 0.2, 0.48],
+}), {vuela: true, modelo: 'Wing Loong I'});
+
+/**
+ * CH-5 «Caihong-5» (CASC): 11 m de largo, 21 m de envergadura (CASC, Zhuhai 2016); alto ≈ 3,7 m (estimado). Fuselaje
+ * de sección cuadrada con el morro de la antena de satélite, ala alta recta, cola en V con aleta ventral, hélice
+ * propulsora tripala y seis soportes a la vista (tres por ala) de los dieciséis que anuncia CASC.
+ */
+const ch5 = () => normalizar(male({
+  clave: 'ch5',
+  fus: [[5.5, 0.06, 0.16, -0.1, 0.03, 2, 2], [5.15, 0.4, 0.5, -0.36, 0.06, 2.4, 2.4], [4.1, 0.5, 0.62, -0.44, 0.08, 2.8, 2.8],
+    [2.4, 0.5, 0.62, -0.42, 0.08, 3, 3], [0.0, 0.48, 0.58, -0.38, 0.08, 3, 3], [-2.4, 0.36, 0.44, -0.24, 0.1, 2.6, 2.6],
+    [-4.9, 0.16, 0.26, -0.04, 0.12, 2, 2], [-5.3, 0.08, 0.22, 0.02, 0.12, 2, 2]],
+  ala: [[0.45, 0.9, 0.52, 1.25, 0.16], [3.6, 0.75, 0.56, 1.05, 0.12], [10.5, 0.4, 0.7, 0.55, 0.05]],
+  cola: [[0.14, -3.7, 0.38, 1.1, 0.08], [2.15, -4.5, 1.8, 0.55, 0.04]],
+  ventral: derivaSecs(0, -0.22, Math.PI, [[0, -3.85, 1.0, 0.07], [0.95, -4.4, 0.6, 0.04]]),
+  helice: [-5.35, 0.12, 1.2, 3],
+  bola: [4.0, -0.55, 0.3],
+  misiles: [2.6, 4.0, 5.4],
+  insignia: [-2.2, 0.2, 0.42, 7.0, 0.62, 0.62],
+}), {vuela: true, modelo: 'CH-5'});
+
+/**
+ * RQ-4B Global Hawk (Northrop Grumman): 14,5 m de largo, 39,9 m de envergadura, 4,7 m de alto (hoja de la USAF, RQ-4
+ * Global Hawk fact sheet). Morro abultado de la antena de satélite, ala media de enorme alargamiento, turbofán AE 3007
+ * en la góndola dorsal con la toma sobre el lomo, cola en V abierta y el carenado ventral de los sensores.
+ */
+const rq4 = () => {
+  const g = new THREE.Group();
+  cuerpo(g, 'rq4fus', [[7.25, 0.06, 0.2, -0.1, 0.06, 2, 2], [6.8, 0.5, 0.68, -0.42, 0.12, 2.2, 2.2], [5.4, 0.66, 0.86, -0.52, 0.16, 2.4, 2.4],
+    [3.6, 0.6, 0.6, -0.52, 0.06, 2.4, 2.6], [0.0, 0.56, 0.52, -0.48, 0.04, 2.4, 2.6], [-3.2, 0.42, 0.42, -0.32, 0.06, 2.2, 2.2],
+    [-6.0, 0.2, 0.26, -0.08, 0.1, 2, 2], [-6.6, 0.08, 0.18, 0.0, 0.1, 2, 2]], {n: 28});
+  // Carenado ventral de los sensores (EISS / radar) bajo la parte delantera.
+  cuerpo(g, 'rq4sen', [[4.6, 0.05, -0.4, -0.5, -0.45, 2, 2], [4.2, 0.3, -0.4, -0.7, -0.5, 2.2, 2], [2.4, 0.32, -0.4, -0.72, -0.5, 2.2, 2],
+    [1.6, 0.06, -0.4, -0.52, -0.46, 2, 2]], {n: 18});
+  plano(g, 'rq4ala', [[0.5, 0.95, 0.0, 1.55, 0.2], [4.0, 0.75, 0.12, 1.25, 0.14], [12.0, 0.25, 0.42, 0.8, 0.08], [19.95, -0.2, 0.68, 0.42, 0.04]]);
+  // Góndola dorsal del turbofán: toma redonda delante y tobera entre las dos superficies de la cola.
+  cuerpo(g, 'rq4mot', [[-1.6, 0.36, 1.05, 0.45, 0.75, 2, 2], [-2.2, 0.5, 1.3, 0.4, 0.86, 2.2, 2.2], [-4.6, 0.5, 1.32, 0.36, 0.86, 2.2, 2.2],
+    [-6.4, 0.34, 1.12, 0.3, 0.72, 2, 2], [-7.2, 0.26, 1.0, 0.44, 0.72, 2, 2]], {n: 22});
+  boca(g, 0.27, 0, -1.59, 0.75);
+  boca(g, 0.22, 0, -7.21, 0.72, true, '#24201C');
+  plano(g, 'rq4cola', [[0.2, -5.2, 0.55, 1.4, 0.1], [3.4, -6.4, 2.95, 0.65, 0.05]]);
+  cuchilla(g, 0, 4.4, 0.85, 0.22);
+  cuchilla(g, 0, -0.6, -0.48, 0.2, true);
+  insignias(g, [-3.0, 0.1], 0.5, [10.0, 0.4], 0.8);
+  return normalizar(g, {vuela: true, modelo: 'RQ-4B Global Hawk'});
+};
+
+/**
+ * IAI Heron (Machatz-1): 8,5 m de largo, 16,6 m de envergadura (IAI); alto ≈ 2,3 m (estimado). El padre del Heron TP en
+ * pequeño: góndola con la bola de sensores bajo el morro, ala alta recta, motor de pistón Rotax con hélice propulsora
+ * bipala entre las dos vigas de cola, derivas en sus puntas unidas por el estabilizador alto.
+ */
+const heron1 = () => {
+  const g = new THREE.Group();
+  cuerpo(g, 'h1fus', [[2.9, 0.05, 0.14, -0.08, 0.04, 2, 2], [2.6, 0.3, 0.4, -0.3, 0.06, 2.2, 2.2], [1.9, 0.38, 0.52, -0.36, 0.08, 2.4, 2.4],
+    [0.5, 0.38, 0.52, -0.34, 0.09, 2.6, 2.6], [-0.8, 0.3, 0.44, -0.2, 0.12, 2.4, 2.4], [-1.55, 0.16, 0.34, 0.0, 0.16, 2.2, 2.2],
+    [-1.75, 0.08, 0.28, 0.08, 0.17, 2, 2]], {n: 26});
+  plano(g, 'h1ala', [[0.3, 0.85, 0.56, 1.0, 0.14], [2.6, 0.78, 0.58, 0.9, 0.1], [8.3, 0.55, 0.7, 0.5, 0.05]]);
+  cuerpo(g, 'h1viga', [[0.8, 0.04, 0.62, 0.5, 0.56, 2, 2, 1.25], [0.6, 0.075, 0.63, 0.48, 0.56, 2, 2, 1.25], [-5.3, 0.06, 0.61, 0.51, 0.56, 2, 2, 1.25],
+    [-5.55, 0.03, 0.59, 0.53, 0.56, 2, 2, 1.25]], {n: 12, espejado: true});
+  plano(g, 'h1deriva', derivaSecs(1.25, 0.58, 0, [[0, -4.6, 0.85, 0.08], [1.0, -5.05, 0.55, 0.05]]));
+  plano(g, 'h1estab', [[0.0, -4.98, 1.56, 0.6, 0.06], [1.27, -5.0, 1.56, 0.57, 0.06]], true);
+  helice(g, 0, -1.8, 0.17, 0.85, 2, 0.13);
+  bolaSensor(g, 0, 2.2, -0.42, 0.22);
+  cuchilla(g, 0, 0.0, 0.52, 0.2);
+  insignias(g, [1.0, 0.2], 0.3, [5.2, 0.6], 0.46);
+  return normalizar(g, {vuela: true, modelo: 'Heron'});
+};
+
+/**
  * Mohajer-6 (Qods): 5,7 m de largo, 10 m de envergadura (medios iraníes; alto ≈ 1,4 m estimado). Ala alta, dos vigas de
  * cola con el estabilizador entre las derivas (cola en H), hélice propulsora, tren triciclo fijo y bola de sensores;
  * dos bombas guiadas Qaem bajo el ala.
@@ -3330,6 +3435,8 @@ const GRIS_DRON = liso('#B4BABF');
 const P_TB2: Pinturas = {defecto: GRIS_DRON, paises: {UKR: liso('#8F979C'), POL: liso('#8F979C'), AZE: liso('#A9AFB3')}};
 const P_GRIS: Pinturas = {defecto: liso('#9DA3A8')};
 const P_CLARO: Pinturas = {defecto: liso('#C3C7C9')};
+const P_REAPER: Pinturas = {defecto: liso('#8E959B'), paises: {FRA: liso('#9AA1A6'), ITA: liso('#9AA1A6'), ESP: liso('#9AA1A6')}};
+const P_HAWK: Pinturas = {defecto: liso('#A7ADB2'), paises: {JPN: liso('#B4B9BC'), KOR: liso('#B4B9BC')}};
 const P_LANCET: Pinturas = {defecto: liso('#5A6156')};
 const P_ORLAN: Pinturas = {defecto: liso('#9AA4AC')};
 const P_SWITCH: Pinturas = {defecto: liso('#A89A7C')};
@@ -3339,6 +3446,81 @@ const P_SEABABY: Pinturas = {defecto: liso('#2E3236')};
 
 /** Semilla corta de una cadena (números tácticos). */
 const hash = (s: string) => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
+
+// ── Defensa antiaérea que faltaba al arsenal por país, tanda 4 (S-300VM, Pongae-5, Siper) ─────────
+
+/**
+ * S-300VM «Antey-2500» (SA-23 Gladiator/Giant; Almaz-Antey): lanzador TELAR 9A83M sobre el chasis de orugas Obyekt 830
+ * (derivado del MT-T), ≈ 9,96 × 3,38 m y 3,8 m de alto en marcha (Rosoboronexport / Wikipedia «S-300V»). Lo que lo
+ * distingue del S-300PS de ruedas: orugas con siete ruedas por lado, cabina blindada adelantada, y CUATRO contenedores
+ * gruesos del 9M83M (misil de 7,9 m, Ø 0,91 m en su contenedor según Almaz-Antey; 2 × 2) izados en vertical detrás, con
+ * la antena del radar de iluminación 9S32 alzada en su mástil entre la cabina y el paquete. El cargador-lanzador 9A84M
+ * comparte chasis. Cotas del mástil y de los contenedores en fotografía de desfile: estimadas (±10 %).
+ */
+const s300vm = () => {
+  const g = new THREE.Group();
+  orugas(g, {x: 1.32, ancho: 0.58, ruedas: Array.from({length: 7}, (_, i) => [-3.6 + i * 1.12, 0.4, 0.37] as [number, number, number]),
+    motriz: [4.3, 0.78, 0.35], tensora: [-4.4, 0.68, 0.32], rodillos: [[-2.8, 1.18, 0.1], [-0.6, 1.2, 0.1], [1.6, 1.2, 0.1], [3.4, 1.18, 0.1]]});
+  cascoOrugas(g, [[-4.75, 0.55], [4.4, 0.55], [4.95, 1.05], [4.95, 1.35], [-4.75, 1.35]], [[-4.95, 1.25], [4.75, 1.25], [4.98, 1.5],
+    [4.3, 1.9], [-4.95, 1.9]], 2.2, 3.38, 4.95, 1.55);
+  // Cabina blindada adelantada con sus tres ventanillas y escotillas en el techo.
+  poner(g, perfil([[2.6, 1.9], [4.6, 1.9], [4.4, 2.65], [3.9, 2.95], [2.6, 2.95]], 3.2, 0.06, 1.3), camo(), 0, 0, 0);
+  for (const x of [-1.0, 0, 1.0]) caja(g, vidrio(), 0.55, 0.03, 0.26, x, 4.55, 2.15);
+  for (const x of [-0.8, 0.8]) cilindro(g, camo(), 0.3, 0.28, 0.08, x, 3.3, 2.95, 16);
+  // Radar de iluminación 9S32: mástil abatible y antena plana redonda inclinada al cielo.
+  const zc = 1.9;
+  cajaS(g, camo(), 2.8, 1.6, 0.9, 0, 1.6, zc, 0, 0.1);
+  cilindro(g, camo(), 0.22, 0.18, 1.5, 0, 1.4, zc + 0.9, 12);
+  const r = new THREE.Group();
+  r.position.set(0, 1.55, zc + 2.95);
+  r.rotation.x = -0.45;
+  g.add(r);
+  caraRadar(r, 's300vm', 1.6, 1.6, '#7E8270', true);
+  // Módulo de equipos y el grupo electrógeno a los costados; paquete de cuatro contenedores en vertical detrás.
+  modulo(g, 2.9, 1.4, 1.0, 0, -0.1, zc);
+  for (const s of [-1, 1]) cajaS(g, camo(), 0.3, 2.4, 0.4, s * 1.55, -2.6, zc, 0, 0.12);
+  const b = paquete(g, {y: -4.6, z: zc + 0.2, ang: Math.PI / 2, cols: 2, filas: 2, L: 8.4, lado: 1.0, redondo: true, tapas: '#8E8A72'});
+  izado(g, b, 0.8, -1.8, zc + 0.05, 2.6);
+  return normalizar(g, {tipo: 'defensa'});
+};
+
+/**
+ * Pongae-5 (KN-06; Corea del Norte, desfile de octubre de 2010, pruebas 2017): lanzador de TRES contenedores redondos en
+ * fila, izados en vertical sobre camión 6×6 de cabina adelantada (copia local del Tatra/Taebaeksan), con un aspecto muy
+ * parecido al del S-300PS (KCNA / Wikipedia «KN-06»; Corea del Norte no publica cotas: el contenedor de ≈ 7 m × Ø ≈ 0,7 m
+ * y el camión de ≈ 9,5 × 2,5 m están estimados sobre las fotos del desfile). Pintura: verde oliva norcoreano liso.
+ */
+const pongae5 = () => {
+  const g = new THREE.Group();
+  const zb = camion(g, 4.7, [3.3, -1.4, -2.8], 0.62, 2.5, {largo: 2.2, alto: 1.95, hMorro: 1.15, ret: 0.1, incl: 0.2, blindada: true});
+  const zc = zb + 0.57;
+  plataforma(g, 2.5, -4.6, 2.0, zb + 0.35);
+  modulo(g, 2.3, 1.1, 1.15, 0, 1.35, zc);
+  cajaS(g, camo(), 0.9, 0.7, 0.6, 0.6, 0.35, zc, 0, 0.12);
+  const b = paquete(g, {y: -4.45, z: zc + 0.2, ang: Math.PI / 2, cols: 3, filas: 1, L: 7.0, lado: 0.72, redondo: true, tapas: '#8A8A70'});
+  izado(g, b, 0.7, -1.3, zc + 0.05, 2.4);
+  for (const s of [-1, 1]) for (const y of [-4.3, 0.2]) gato(g, s * 1.4, y, zb + 0.3, s * 0.15);
+  return normalizar(g, {tipo: 'defensa'});
+};
+
+/**
+ * Siper Blok 1 (ROKETSAN / ASELSAN, defensa antiaérea de largo alcance turca, en servicio desde 2024): lanzador de cuatro
+ * contenedores cuadrados (2 × 2) izados en vertical sobre camión 8×8 de cabina adelantada (ROKETSAN, IDEF 2023;
+ * Wikipedia «Siper (missile)»). ROKETSAN no publica cotas del lanzador: contenedor de ≈ 7 m × 0,75 m de lado y camión de
+ * ≈ 11 × 2,55 m estimados sobre las fotografías de la feria (±10 %). Pintura: verde OTAN turco con manchas.
+ */
+const siper = () => {
+  const g = new THREE.Group();
+  const zb = camion(g, 5.6, [4.25, 2.8, -1.9, -3.3], 0.64, 2.55, {largo: 2.4, alto: 2.0, hMorro: 1.15, ret: 0.25, incl: 0.35});
+  const zc = zb + 0.57;
+  plataforma(g, 2.55, -5.2, 2.85, zb + 0.35);
+  modulo(g, 2.4, 1.3, 1.3, 0, 2.05, zc);
+  modulo(g, 1.0, 1.5, 0.85, -0.7, -0.15, zc);
+  const b = paquete(g, {y: -5.0, z: zc + 0.25, ang: Math.PI / 2, cols: 2, filas: 2, L: 7.0, lado: 0.78, tapas: '#9A9682'});
+  izado(g, b, 0.6, -1.6, zc + 0.05, 2.3);
+  for (const s of [-1, 1]) for (const y of [-4.8, 0.6]) gato(g, s * 1.42, y, zb + 0.3, s * 0.15);
+  return normalizar(g, {tipo: 'defensa'});
+};
 
 /**
  * Cada `crear(pais)` estrena sus materiales (se puede fundir una instancia sin tocar las demás). La pieza se construye
@@ -3428,6 +3610,16 @@ export const ARMAS_AEREO_DEFENSA: Record<string, Arma> = Object.fromEntries([
     metros: [12.2, 20.03, 2.79]}, akinci, P_GRIS),
   pieza('wing-loong-2', {nombre: 'Wing Loong II (dron armado)', tipo: 'dron', origen: 'CHN', paises: ['CHN', 'ARE', 'SAU', 'EGY', 'PAK', 'NGA'],
     metros: [11.08, 20.33, 2.72]}, wingLoong2, P_CLARO),
+  pieza('mq-9', {nombre: 'MQ-9A Reaper (dron armado)', tipo: 'dron', origen: 'USA',
+    paises: ['USA', 'GBR', 'FRA', 'ITA', 'ESP', 'NLD', 'POL', 'BEL', 'TWN', 'IND', 'MAR', 'JPN'], metros: [11.22, 20, 3.06]}, mq9, P_REAPER),
+  pieza('rq-4b', {nombre: 'RQ-4B Global Hawk (dron de reconocimiento estratégico)', tipo: 'dron', origen: 'USA', paises: ['USA', 'JPN', 'KOR'],
+    metros: [14.46, 39.9, 3.7]}, rq4, P_HAWK),
+  pieza('heron-1', {nombre: 'IAI Heron (dron MALE)', tipo: 'dron', origen: 'ISR', paises: ['ISR', 'IND', 'TUR', 'AZE', 'BRA', 'MAR', 'SGP', 'GRC', 'ECU'],
+    metros: [8.71, 16.6, 2.27]}, heron1, P_CLARO),
+  pieza('wing-loong-1', {nombre: 'Wing Loong I (dron armado)', tipo: 'dron', origen: 'CHN', paises: ['CHN', 'EGY', 'ARE', 'SAU', 'KAZ', 'UZB', 'NGA', 'PAK'],
+    metros: [9.12, 14, 2]}, wingLoong1, P_CLARO),
+  pieza('ch-5', {nombre: 'CH-5 Caihong (dron armado pesado)', tipo: 'dron', origen: 'CHN', paises: ['CHN', 'DZA'],
+    metros: [11.23, 21, 2.99]}, ch5, P_CLARO),
   pieza('ch-4', {nombre: 'CH-4 Caihong (dron armado)', tipo: 'dron', origen: 'CHN', paises: ['CHN', 'IRQ', 'SAU', 'EGY', 'JOR', 'PAK', 'DZA'],
     metros: [8.55, 18, 2.3]}, ch4, P_CLARO),
   pieza('mohajer-6', {nombre: 'Mohajer-6 (dron armado)', tipo: 'dron', origen: 'IRN', paises: ['IRN', 'RUS', 'VEN', 'ETH', 'SDN'],
@@ -3449,6 +3641,10 @@ export const ARMAS_AEREO_DEFENSA: Record<string, Arma> = Object.fromEntries([
     metros: [7.76, 3.52, 5.52]}, tor),
   pieza('buk-m2', {nombre: 'Buk-M2 (lanzador TELAR 9A317)', tipo: 'defensa', origen: 'RUS', paises: ['RUS', 'BLR', 'UKR', 'EGY', 'SYR', 'VNM', 'AZE'],
     metros: [8.96, 3.26, 5.24]}, buk),
+  pieza('s-300vm', {nombre: 'S-300VM Antey-2500 (lanzador 9A83M)', tipo: 'defensa', origen: 'RUS', paises: ['RUS', 'EGY', 'VEN', 'BLR'],
+    metros: [11.84, 3.4, 10.75]}, s300vm),
+  pieza('pongae-5', {nombre: 'Pongae-5 / KN-06 (lanzador)', tipo: 'defensa', origen: 'PRK', paises: ['PRK'], metros: [10.29, 3.44, 8.74]}, pongae5),
+  pieza('siper', {nombre: 'Siper Blok 1 (lanzador)', tipo: 'defensa', origen: 'TUR', paises: ['TUR'], metros: [12.58, 3.48, 8.81]}, siper),
   pieza('nasams', {nombre: 'NASAMS (lanzador)', tipo: 'defensa', origen: 'NOR',
     paises: ['NOR', 'USA', 'FIN', 'ESP', 'NLD', 'LTU', 'IDN', 'AUS', 'UKR', 'QAT', 'TWN', 'HUN', 'OMN', 'EGY'], metros: [8.99, 3.48, 5.28]}, nasams),
   pieza('iris-t-slm', {nombre: 'IRIS-T SLM (lanzador)', tipo: 'defensa', origen: 'DEU', paises: ['DEU', 'UKR', 'EGY', 'SVN', 'EST', 'LVA', 'CHE', 'AUT', 'BGR'],

@@ -29,6 +29,7 @@ import {ARMAS_AVIONES_ORIENTE} from './armas-aviones-oriente';
 import {ARMAS_AVIONES_OCCIDENTE} from './armas-aviones-occidente';
 import {animarRotores, ARMAS_AEREO_DEFENSA} from './armas-aereo-defensa';
 import {ARMAS_PAISES_HUECOS} from './armas-paises-huecos';
+import {ARMAS_HELIS_SUBS} from './armas-helis-subs';
 import {EJERCITOS_ANTIGUOS} from './ejercitos-antiguos';
 import {MONUMENTOS_AA} from './monumentos-asia-africa';
 import {MONUMENTOS_AE} from './monumentos-america-europa';
@@ -44,6 +45,7 @@ import {NUEVOS, TAMANO_NUEVOS} from './modelos-nuevos';
 import {REALES, TAMANO_RELATIVO} from './modelos-reales';
 import {claveHito, HITOS} from './hitos-registro';
 import {KIT_URBANO} from './kit-urbano';
+import {CIUDADES_EN, describirPieza3d, GRUPOS_EN, NOMBRES_EN} from './catalogo3d-en';
 // Familias que están terminando otros equipos: descomentar el import y su línea en FAMILIAS.
 
 export type TipoArma = 'avion' | 'helicoptero' | 'blindado' | 'buque' | 'submarino' | 'misil' | 'defensa' | 'lanzador' | 'dron';
@@ -52,6 +54,14 @@ export type Familia = 'militar' | 'civil' | 'monumento';
 export type Pieza3d = {
   clave: string;
   nombre: string;
+  /** Nombre en inglés (src/catalogo3d-en.json, revisado); se rellena al construir el catálogo. */
+  nombre_en?: string;
+  /** Descripción corta en español y en inglés (src/catalogo3d-en.ts, describirPieza3d). */
+  descripcion?: string;
+  descripcion_en?: string;
+  /** Grupo y ciudad en inglés. */
+  grupo_en?: string;
+  ciudad_en?: string;
   familia: Familia;
   /** Militar: el tipo de arma. Civil y monumentos: el grupo de su módulo ('energia', 'transporte'…). */
   tipo: string;
@@ -272,7 +282,7 @@ export const PAIS_CIUDAD: Record<string, string> = {
 export const SINONIMOS_LEGADO: Record<string, string> = {
   soldado: '', infante: '', tanques: 'tanque', blindado: 'tanque', flota: 'barco', buque: 'barco', armada: 'barco',
   portaaviones: 'portaaviones', destructor: 'destructor', granelero: 'granelero', mercante: 'granelero', fragata: 'barco', avion: 'avion', caza: 'avion', aviacion: 'avion',
-  misiles: 'misil', drones: 'dron', cuadricoptero: 'dron', bayraktar: 'bayraktar-tb2', reaper: 'dron-ala',
+  misiles: 'misil', drones: 'dron', cuadricoptero: 'dron', bayraktar: 'bayraktar-tb2', reaper: 'mq-9',
   kamikaze: 'shahed', geran: 'shahed', 'shahed-136': 'shahed', submarinos: 'submarino', helicoptero: 'helicoptero',
   tanquero: 'petrolero', petroleros: 'petrolero', carguero: 'granelero', graneleros: 'granelero',
   contenedores: 'portacontenedores', portacontenedores: 'portacontenedores',
@@ -384,7 +394,8 @@ export const SINONIMOS: Record<string, string[]> = {
   gotland: ['clase gotland', 'hswms gotland', 'submarino sueco'], 'hai-kun': ['haikun', 'hai kun', 'narwhal', 'submarino taiwanes'],
   'tuo-chiang': ['tuo jiang', 'pgg-618', 'corbeta taiwanesa'],
   'gamal-abdel-nasser': ['clase mistral', 'mistral lhd', 'buque mistral', 'anwar el sadat', 'dixmude', 'tonnerre', 'portahelicopteros egipcio'],
-  'al-riyadh': ['clase al riyadh', 'f3000s', 'la fayette saudi', 'fragata saudi'], 'milgem-ada': ['milgem', 'clase ada', 'tcg heybeliada', 'ada class', 'corbeta turca'],
+  'al-riyadh': ['clase al riyadh', 'f3000s', 'la fayette saudi', 'fragata saudi'], baynunah: ['clase baynunah', 'baynunah class', 'corbeta emirati', 'corbeta baynunah'],
+  'choe-hyon': ['choe hyon', 'clase choe hyon', 'kang kon', 'destructor norcoreano', 'choe hyon class'], 'milgem-ada': ['milgem', 'clase ada', 'tcg heybeliada', 'ada class', 'corbeta turca'],
   halifax: ['hmcs halifax', 'clase halifax', 'fragata canadiense'], 'gepard-39': ['gepard 3.9', 'gepard', 'dinh tien hoang', 'fragata vietnamita'],
   martadinata: ['raden eddy martadinata', 'sigma 10514', 'fragata indonesia'], 'chakri-naruebet': ['chakri naruebet', 'htms chakri naruebet', 'portaaviones tailandes'],
   'meko-a200': ['meko a-200', 'meko a200', 'erradii', 'meko a-200an', 'fragata argelina'], taigei: ['clase taigei', 'js taigei', 'submarino japones'],
@@ -405,7 +416,7 @@ export const SINONIMOS: Record<string, string[]> = {
   'f-35': ['f-35', 'f35', 'f-35a', 'f-35i', 'adir', 'f-35 adir', 'f-35i adir', 'lightning ii', 'lightning 2', 'jsf'],
   'b-21': ['b21', 'raider'], 'kc-46': ['kc46', 'pegasus', 'avion cisterna', 'tanker aircraft'], 'e-7': ['e7', 'wedgetail', 'awacs'],
   // Helicópteros, drones y defensa antiaérea (src/armas-aereo-defensa.ts)
-  'ah-64e': ['apache', 'ah-64', 'ah64', 'apache guardian', 'ah-64d', 'longbow', 'saraf', 'אפאצ\'י', 'アパッチ', '아파치'],
+  'ah-64e': ['apache', 'ah-64', 'ah64', 'apache guardian', 'ah-64e guardian', 'אפאצ\'י', 'アパッチ', '아파치'],
   'ka-52': ['ka52', 'alligator', 'aligator', 'hokum', 'hokum-b', 'Ка-52', 'аллигатор'],
   'mi-28nm': ['mi-28', 'mi28', 'mi-28n', 'havoc', 'cazador nocturno', 'night hunter', 'Ми-28', 'Ми-28НМ', 'ночной охотник'],
   'mi-17': ['mi-8', 'mi8', 'mi17', 'mi-171', 'mi-171sh', 'hip', 'Ми-8', 'Ми-17', 'Ми-171'],
@@ -416,12 +427,19 @@ export const SINONIMOS: Record<string, string[]> = {
   'lch-prachand': ['lch', 'prachand', 'light combat helicopter', 'प्रचंड'],
   'bayraktar-tb2': ['tb2', 'bayraktar', 'bayraktar tb-2', 'байрактар'], akinci: ['akıncı', 'bayraktar akinci', 'bayraktar akıncı'],
   'wing-loong-2': ['wing loong', 'wing loong ii', 'wing loong 2', 'pterodactyl', 'gj-2', '翼龙', '翼龙-2', '翼龍'],
+  'mq-9': ['mq-9', 'mq9', 'mq-9a', 'reaper', 'mq-9 reaper', 'mq-9a reaper', 'sky guardian', 'mq-9b'],
+  'rq-4b': ['rq-4', 'rq4', 'rq-4b', 'global hawk', 'globalhawk', 'グローバルホーク', '글로벌호크'],
+  'heron-1': ['heron', 'heron 1', 'heron i', 'iai heron', 'machatz', 'machatz-1', 'הרון'],
+  'wing-loong-1': ['wing loong 1', 'wing loong i', 'gj-1', 'pterodactyl i', '翼龙-1', '翼龙1'],
+  'ch-5': ['ch5', 'caihong-5', 'caihong 5', 'rainbow 5', '彩虹-5', '彩虹5'],
   'ch-4': ['ch4', 'caihong-4', 'caihong 4', 'rainbow 4', '彩虹-4', '彩虹4'],
   'mohajer-6': ['mohajer', 'mohajer 6', 'mohajer6', 'مهاجر ۶', 'مهاجر-۶', 'مهاجر 6'],
   'orlan-10': ['orlan', 'orlan10', 'Орлан-10', 'орлан'], lancet: ['lancet-3', 'lancet 3', 'zala lancet', 'Ланцет', 'ланцет-3', 'municion merodeadora rusa'],
-  'heron-tp': ['heron', 'eitan', 'heron tp', 'איתן', 'הרון'], 'hermes-900': ['hermes', 'hermes 900', 'kochav', 'כוכב', 'הרמס 900'],
+  'heron-tp': ['eitan', 'heron tp', 'איתן'], 'hermes-900': ['hermes', 'hermes 900', 'kochav', 'כוכב', 'הרמס 900'],
   'switchblade-600': ['switchblade', 'switchblade 600', 'loitering munition', 'municion merodeadora'],
   'sea-baby': ['sea baby', 'seababy', 'dron naval', 'naval drone', 'dron naval ucraniano', 'magura', 'Морський малюк'],
+  's-300vm': ['s-300v', 's300v', 's-300vm', 's300vm', 's-300v4', 'antey-2500', 'antey 2500', 'sa-12', 'sa-23', 'gladiator', 'giant', '9a83', '9a83m', '9a82', 'С-300В'],
+  'pongae-5': ['pongae', 'pongae 5', 'pon\'gae-5', 'kn-06', 'kn06', 'kn 06', 'sam norcoreano'], siper: ['siper blok 1', 'siper block 1', 'siper sam', 'hisar-u'],
   'pantsir-s1': ['pantsir', 'pantsir s1', 'pantsir-s', 'sa-22', 'greyhound', 'Панцирь', 'Панцирь-С1'],
   'tor-m2': ['tor', 'tor m2', 'tor-m1', 'sa-15', 'gauntlet', 'Тор', 'Тор-М2'],
   'buk-m2': ['buk', 'buk-m3', 'buk m2', 'buk-m1', 'sa-11', 'sa-17', 'grizzly', 'Бук', 'Бук-М2', 'Бук-М3'],
@@ -460,12 +478,20 @@ export const SINONIMOS: Record<string, string[]> = {
   'mq-28': ['mq28', 'ghost bat', 'loyal wingman', 'ala leal', 'airpower teaming system', 'ats'],
   'a129-mangusta': ['a129', 'a-129', 'mangusta', 'aw129', 'aw129d', 'aw249', 'aw-249', 'fenice', 'helicoptero italiano'],
   watchkeeper: ['watchkeeper wk450', 'wk450', 'dron britanico'],
+  // Helicópteros y submarinos que faltaban al arsenal por país (src/armas-helis-subs.ts)
+  'ah-64d': ['ah-64d', 'ah64d', 'apache longbow', 'longbow', 'longbow apache', 'saraf', 'ah-64dj', 'ah-64d longbow', 'שרף'],
+  'ah-1j': ['ah-1', 'ah1', 'ah-1j', 'ah-1s', 'ah-1f', 'ah-1j seacobra', 'seacobra', 'cobra', 'huey cobra', 'cobra iraní', 'کبری'],
+  'mi-24d': ['mi-24', 'mi24', 'mi-24d', 'mi-24v', 'mi-35', 'hind', 'hind-d', 'hind d', 'Ми-24', 'Ми-24Д'],
+  'as565-panther': ['as565', 'as 565', 'panther', 'as565 panther', 'hm-1 pantera', 'pantera', 'dauphin militar', 'eurocopter panther'],
+  'type-209': ['type 209', 'tipo 209', '209/1400', 'type 209/1400', '209/1400mod', 'clase nagapasa', 'nagapasa', 'chang bogo', 'submarino egipcio'],
+  'type-214': ['type 214', 'tipo 214', 'clase papanikolis', 'papanikolis', 'clase reis', 'tcg pirireis', 'son won-il', 'submarino griego', 'submarino turco'],
+  victoria: ['clase victoria', 'victoria class', 'upholder', 'clase upholder', 'hmcs victoria', 'submarino canadiense'],
   // Genéricas (pierden ante una pieza de país con el mismo nombre)
   portaaviones: ['nimitz', 'gerald ford', 'ford', 'carrier', 'aircraft carrier'], destructor: ['arleigh burke', 'burke', 'ddg-51', 'destroyer'],
   barco: ['buque', 'buque de guerra', 'warship', 'fragata'], submarino: ['virginia', 'clase virginia', 'submarine'],
   petrolero: ['tanker', 'vlcc', 'tanquero'], portacontenedores: ['container ship', 'contenedores'], granelero: ['bulk carrier', 'carguero', 'mercante'],
   tanque: ['carro', 'tank'], avion: ['caza furtivo', 'caza', 'fighter'],
-  helicoptero: ['apache', 'ah-64', 'ah-64 apache', 'helicopter'], 'dron-ala': ['mq-9', 'reaper', 'mq-9 reaper', 'predator'],
+  helicoptero: ['apache', 'ah-64', 'ah-64 apache', 'helicopter'], 'dron-ala': ['predator', 'mq-1'],
   shahed: ['shahed-136', 'shahed 136', 'geran', 'geran-2', 'dron kamikaze', 'kamikaze', 'dron iraní'], misil: ['cruise missile', 'misil de crucero', 'missile'],
   dron: ['cuadricoptero', 'quadcopter', 'fpv', 'drone'],
   // Nuevas
@@ -505,6 +531,7 @@ const FAMILIAS = (): Pieza3d[][] => [
   armas(ARMAS_AVIONES_OCCIDENTE, 'Aviones de EE. UU., Europa y aliados'),
   armas(ARMAS_AEREO_DEFENSA, 'Helicópteros, drones y defensa antiaérea'),
   armas(ARMAS_PAISES_HUECOS, 'Sistemas propios de los países con menos cobertura'),
+  armas(ARMAS_HELIS_SUBS, 'Helicópteros y submarinos que faltaban'),
   epoca(EJERCITOS_ANTIGUOS),
   monumentos(MONUMENTOS_AA, 'Monumentos de Asia, Oriente Medio, África y Oceanía'),
   monumentos(MONUMENTOS_AE, 'Monumentos de América y Europa'),
@@ -555,6 +582,11 @@ const construir = () => {
       }
       p.sinonimos = [...new Set([...p.sinonimos, ...(SINONIMOS[p.clave] ?? [])])];
       if (NOTAS[p.clave]) p.nota = NOTAS[p.clave];
+      p.nombre_en = NOMBRES_EN[p.clave] ?? p.nombre;
+      p.grupo_en = GRUPOS_EN[p.grupo] ?? p.grupo;
+      if (p.ciudad) p.ciudad_en = CIUDADES_EN[p.ciudad] ?? p.ciudad;
+      p.descripcion = describirPieza3d(p, false);
+      p.descripcion_en = describirPieza3d(p, true);
       piezas.push(p);
       porClave.set(p.clave, p);
     }
@@ -572,6 +604,8 @@ const construir = () => {
       for (const s of [...derivados(p.nombre), ...p.sinonimos]) poner(s, p.clave);
     }
   }
+  // El nombre en inglés, el último: «Eiffel Tower», «Iron Dome (launcher)» encuentran su pieza sin pisar ningún sinónimo.
+  for (const p of piezas) if (p.nombre_en && p.nombre_en !== p.nombre) for (const s of derivados(p.nombre_en)) poner(s, p.clave);
 };
 
 /** Todas las piezas del catálogo. */
@@ -656,7 +690,7 @@ export const buscarPiezas = (f: FiltroPiezas = {}): Pieza3d[] => {
   const palabras = q.split(/[\s,;]+/).map(normalizarNombre).filter(Boolean);
   const puntos = new Map<Pieza3d, number>();
   for (const p of lista) {
-    const textos = [p.clave, p.nombre, p.tipo, p.grupo, ...p.sinonimos, ...(p.ciudad ? [p.ciudad] : []),
+    const textos = [p.clave, p.nombre, p.nombre_en ?? '', p.tipo, p.grupo, p.grupo_en ?? '', ...p.sinonimos, ...(p.ciudad ? [p.ciudad] : []),
       ...[...new Set([...(p.origen ? [p.origen] : []), ...p.paises])].flatMap((i) => [i, ...(NOMBRES_PAIS[i] ?? [])])].map(normalizarNombre);
     // Todas las palabras deben aparecer (salvo en la pieza que el texto nombra entero).
     let s = p.clave === exacta ? 100 : 0;
@@ -678,10 +712,11 @@ export const buscarPiezas = (f: FiltroPiezas = {}): Pieza3d[] => {
 
 /** Ficha plana (sin constructor) para el servidor y la depuración. */
 export const fichaPlana = (p: Pieza3d) => ({
-  clave: p.clave, nombre: p.nombre, familia: p.familia, tipo: p.tipo, grupo: p.grupo,
+  clave: p.clave, nombre: p.nombre, ...(p.nombre_en ? {nombre_en: p.nombre_en} : {}), familia: p.familia, tipo: p.tipo, grupo: p.grupo,
+  ...(p.grupo_en ? {grupo_en: p.grupo_en} : {}), ...(p.descripcion ? {descripcion: p.descripcion, descripcion_en: p.descripcion_en} : {}),
   ...(p.origen ? {origen: p.origen} : {}), paises: p.paises, ...(p.metros ? {metros: p.metros} : {}), tam: p.tam,
   vuela: p.vuela, naval: p.naval, altura: p.altura, pintura: p.pintura, ...(p.generica ? {generica: true} : {}),
   ...(p.bando ? {bando: true} : {}), ...(p.epoca ? {epoca: p.epoca} : {}),
-  ...(p.en ? {en: p.en} : {}), ...(p.ciudad ? {ciudad: p.ciudad} : {}), ...(p.rumbo ? {rumbo: p.rumbo} : {}),
+  ...(p.en ? {en: p.en} : {}), ...(p.ciudad ? {ciudad: p.ciudad, ciudad_en: p.ciudad_en} : {}), ...(p.rumbo ? {rumbo: p.rumbo} : {}),
   ...(p.nota ? {nota: p.nota} : {}), sinonimos: p.sinonimos,
 });

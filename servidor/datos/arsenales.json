@@ -45,9 +45,7 @@
    },
    "dron": {
     "real": "MQ-9 Reaper",
-    "pieza": "dron",
-    "aprox": true,
-    "falta": "MQ-9 Reaper"
+    "pieza": "mq-9"
    },
    "bombardero": {
     "real": "B-2 Spirit (y B-52H, B-1B)",
@@ -215,9 +213,7 @@
    },
    "helicoptero": {
     "real": "AH-64D Saraf",
-    "pieza": "ah-64e",
-    "aprox": true,
-    "falta": "AH-64D Saraf (la pieza es AH-64E)"
+    "pieza": "ah-64d"
    },
    "submarino": {
     "real": "Clase Dolphin",
@@ -260,9 +256,7 @@
    },
    "helicoptero": {
     "real": "AH-1J Cobra",
-    "pieza": "helicoptero",
-    "aprox": true,
-    "falta": "AH-1J Cobra"
+    "pieza": "ah-1j"
    },
    "submarino": {
     "real": "Clase Kilo (Tareq)",
@@ -354,9 +348,7 @@
    },
    "dron": {
     "real": "MQ-9 Reaper",
-    "pieza": "dron",
-    "aprox": true,
-    "falta": "MQ-9 Reaper"
+    "pieza": "mq-9"
    },
    "bombardero": null,
    "consultado": "2026-10-25",
@@ -397,9 +389,7 @@
    },
    "submarino": {
     "real": "Clase Reis (Type 214TN)",
-    "pieza": "type-212a",
-    "aprox": true,
-    "falta": "Reis / Type 214TN"
+    "pieza": "type-214"
    },
    "dron": {
     "real": "Bayraktar TB2",
@@ -445,9 +435,7 @@
    },
    "dron": {
     "real": "IAI Heron",
-    "pieza": "heron-tp",
-    "aprox": true,
-    "falta": "IAI Heron Mk I/II (la pieza es Heron TP)"
+    "pieza": "heron-1"
    },
    "bombardero": null,
    "consultado": "2026-10-25",
@@ -523,9 +511,8 @@
    },
    "helicoptero": {
     "real": "AH-64DJ / AH-1S",
-    "pieza": "ah-64e",
-    "aprox": true,
-    "falta": "AH-64DJ / AH-1S"
+    "pieza": "ah-64d",
+    "alternativa": "ah-1j"
    },
    "submarino": {
     "real": "Clase Taigei",
@@ -533,9 +520,7 @@
    },
    "dron": {
     "real": "RQ-4B Global Hawk",
-    "pieza": "dron",
-    "aprox": true,
-    "falta": "RQ-4B Global Hawk"
+    "pieza": "rq-4b"
    },
    "bombardero": null,
    "consultado": "2026-10-25",
@@ -577,9 +562,7 @@
    },
    "dron": {
     "real": "RQ-4B Global Hawk",
-    "pieza": "dron",
-    "aprox": true,
-    "falta": "RQ-4B Global Hawk"
+    "pieza": "rq-4b"
    },
    "bombardero": null,
    "consultado": "2026-10-25",
@@ -617,9 +600,7 @@
    },
    "helicoptero": {
     "real": "Mi-24D",
-    "pieza": "mi-28nm",
-    "aprox": true,
-    "falta": "Mi-24D (la pieza es Mi-28NM)"
+    "pieza": "mi-24d"
    },
    "submarino": {
     "real": "Sinpo (Gorae / Hero Kim Kun Ok)",
@@ -746,15 +727,11 @@
    },
    "submarino": {
     "real": "Type 209/1400mod",
-    "pieza": "type-212a",
-    "aprox": true,
-    "falta": "Type 209/1400"
+    "pieza": "type-209"
    },
    "dron": {
     "real": "Wing Loong",
-    "pieza": "wing-loong-2",
-    "aprox": true,
-    "falta": "Wing Loong I (la pieza es II)"
+    "pieza": "wing-loong-1"
    },
    "bombardero": null,
    "consultado": "2026-10-25",
@@ -790,9 +767,7 @@
    },
    "helicoptero": {
     "real": "Mi-24 / AH-64D (préstamo; AH-64E pedidos)",
-    "pieza": "ah-64e",
-    "aprox": true,
-    "falta": "Mi-24 / AH-64D"
+    "pieza": "mi-24d"
    },
    "submarino": {
     "real": "ORP Orzeł (Kilo)",
@@ -877,9 +852,7 @@
    },
    "helicoptero": {
     "real": "HM-1 Pantera / AS550 Fennec",
-    "pieza": "helicoptero",
-    "aprox": true,
-    "falta": "AS565 Pantera / AS550 Fennec"
+    "pieza": "as565-panther"
    },
    "submarino": {
     "real": "Clase Riachuelo (Scorpène)",
@@ -931,9 +904,7 @@
    },
    "dron": {
     "real": "MQ-9 Reaper",
-    "pieza": "dron",
-    "aprox": true,
-    "falta": "MQ-9 Reaper"
+    "pieza": "mq-9"
    },
    "bombardero": null,
    "consultado": "2026-10-25",
@@ -977,9 +948,7 @@
    },
    "dron": {
     "real": "MQ-9 Reaper",
-    "pieza": "dron",
-    "aprox": true,
-    "falta": "MQ-9 Reaper"
+    "pieza": "mq-9"
    },
    "bombardero": null,
    "consultado": "2026-10-25",
@@ -1058,15 +1027,11 @@
    },
    "helicoptero": {
     "real": "AH-64A/D Apache",
-    "pieza": "ah-64e",
-    "aprox": true,
-    "falta": "AH-64A/D (la pieza es AH-64E)"
+    "pieza": "ah-64d"
    },
    "submarino": {
     "real": "Clase Papanikolis (Type 214)",
-    "pieza": "type-212a",
-    "aprox": true,
-    "falta": "Papanikolis / Type 214"
+    "pieza": "type-214"
    },
    "dron": null,
    "bombardero": null,
@@ -1110,9 +1075,7 @@
    },
    "submarino": {
     "real": "Clase Victoria",
-    "pieza": "submarino",
-    "aprox": true,
-    "falta": "Clase Victoria (Upholder)"
+    "pieza": "victoria"
    },
    "dron": null,
    "bombardero": null,
@@ -1155,9 +1118,7 @@
    },
    "submarino": {
     "real": "Clase Nagapasa (Chang Bogo / Type 209)",
-    "pieza": "type-212a",
-    "aprox": true,
-    "falta": "Nagapasa / Type 209/1400"
+    "pieza": "type-209"
    },
    "dron": {
     "real": "CH-4B",
@@ -1246,9 +1207,7 @@
    },
    "dron": {
     "real": "CH-4 / CH-5",
-    "pieza": "ch-4",
-    "aprox": true,
-    "falta": "CH-5"
+    "pieza": "ch-5"
    },
    "bombardero": null,
    "consultado": "2026-10-25",
