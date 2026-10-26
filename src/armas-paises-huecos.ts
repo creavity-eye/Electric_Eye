@@ -1300,11 +1300,32 @@ const N = KIT_NAVAL;
 // Marinas nuevas en el kit naval (grises a ojo sobre fotos públicas; ningún color es un código oficial).
 Object.assign(N.ESQUEMAS, {
   DEU: {casco: '#848D93', sup: '#90989E', cubierta: '#50565A', vuelo: '#53585C', num: '#1D2023', sombra: null, oxido: 0.4},
+  GRC: {casco: '#8C969C', sup: '#98A1A6', cubierta: '#52585C', vuelo: '#55595D', num: '#F4F4F0', sombra: '#1C1F22', oxido: 0.6},
+  POL: {casco: '#7D878D', sup: '#899399', cubierta: '#4F565A', vuelo: '#52585C', num: '#F4F4F0', sombra: '#1C1F22', oxido: 0.5},
   SGP: {casco: '#7F8A90', sup: '#8B959B', cubierta: '#4E5559', vuelo: '#51575B', num: '#F4F4F0', sombra: '#1C1F22', oxido: 0.4},
 });
 // Enseñas simplificadas por colores (sin escudos): Alemania, tricolor horizontal; Singapur, rojo y blanco con la
 // media luna y las cinco estrellas en blanco.
 Object.assign(N.ENSENAS_EXTRA, {
+  // Grecia: nueve franjas azules y blancas con la cruz blanca en el cantón azul.
+  GRC: (c: CanvasRenderingContext2D, w: number, h: number) => {
+    for (let i = 0; i < 9; i++) {
+      c.fillStyle = i % 2 ? '#FFFFFF' : '#0D5EAF';
+      c.fillRect(0, (h * i) / 9, w, h / 9 + 1);
+    }
+    c.fillStyle = '#0D5EAF';
+    c.fillRect(0, 0, (h * 5) / 9, (h * 5) / 9);
+    c.fillStyle = '#FFFFFF';
+    c.fillRect((h * 2) / 9, 0, h / 9, (h * 5) / 9);
+    c.fillRect(0, (h * 2) / 9, (h * 5) / 9, h / 9);
+  },
+  // Polonia: blanco sobre rojo (la enseña de guerra lleva además el escudo; aquí se omite).
+  POL: (c: CanvasRenderingContext2D, w: number, h: number) => {
+    c.fillStyle = '#FFFFFF';
+    c.fillRect(0, 0, w, h / 2);
+    c.fillStyle = '#DC143C';
+    c.fillRect(0, h / 2, w, h / 2);
+  },
   DEU: (c: CanvasRenderingContext2D, w: number, h: number) => {
     ['#111111', '#DD0000', '#FFCE00'].forEach((col, i) => {
       c.fillStyle = col;
@@ -1909,6 +1930,109 @@ const izumo = (pais: string, numero: string) => {
   return N.normalizar(g, 248, {naval: true, manga: 19 / 248, proa: 0.5, popa: -0.5, metros: [248, 38, 48]});
 };
 
+/**
+ * Fragata FDI (Frégate de Défense et d'Intervention, Naval Group; «Belharra» de exportación): francesas clase Amiral
+ * Ronarc'h y griegas clase Kimon (FDI HN, cuatro). 121,6 m × 17,7 m, 4.500 t (Naval Group / Marine nationale). Rasgos
+ * que la delatan: la PROA INVERTIDA (la roda avanza bajo el agua y la cubierta queda atrás) y el gran MÁSTIL INTEGRADO
+ * PSIM, una torre de cuatro caras que se estrecha con las cuatro antenas planas del radar Sea Fire, sobre un puente
+ * corrido; cañón Oto 76/62 Super Rapido, 16 celdas Sylver A50 del Aster 30 delante del puente, ocho Exocet MM40 en el
+ * combés, chimeneas bajas a las bandas y hangar para un NH90. Las griegas añaden RAM sobre el hangar. Alturas
+ * estimadas sobre fotos (±10 %).
+ */
+const fdi = (pais: string, numero: string) => {
+  const g = new THREE.Group();
+  const k = N.kit(pais);
+  const L = 121.6;
+  const M = 17.7;
+  const c = cascoBuque(g, k, L, M, numero, {francobordo: 7.0, arrufo: 1.6, lanzamiento: 0.6, abanico: 0.2, yNum: 44, altoNum: 3.4});
+  // Proa invertida: la roda baja hacia proa desde la cubierta y avanza bajo la flotación (cuña de casco).
+  N.perfil(g, k.sup2, [[L / 2 - 1.2, -1.2], [L / 2 + 2.4, -1.2], [L / 2 + 2.6, 0.4], [L / 2 - 1.4, c.altura(L / 2 - 1.4) - 0.2]], 2.2, 0, 0, 0, 0.3);
+  N.perfil(g, k.sup2, [[L / 2 - 5, -1.2], [L / 2 - 1.2, -1.2], [L / 2 - 1.4, c.altura(L / 2 - 2) - 0.2], [L / 2 - 6, c.altura(L / 2 - 6) - 0.4]],
+    4.2, 0, 0, 0, 0.3);
+  N.amurada(g, c, k.sup2, 40, 1.4);
+  N.canon(g, k.sup, 0, 44, c.altura(44), 3.0, 4.2, 1.9, 4.6, 0.1, 'oto');
+  N.vls(g, 0, 36, c.altura(36) + 0.35, 2, 8, 1.3);
+  // Superestructura de proa (puente) y el PSIM encima.
+  const z0 = c.altura(14) - 0.2;
+  N.losa(g, k.sup, [[4.6, 32], [7.8, 28.5], [7.8, -4], [-7.8, -4], [-7.8, 28.5], [-4.6, 32]], 6.8, z0, 0.9);
+  const zb = z0 + 6.8;
+  N.puente(g, k, bloque6(13.6, 18, 30.5, 3.2), 3.2, zb, 6.6, 27);
+  const zm = zb + 3.2;
+  const base = N.chaflan(9.4, 10.4, 2.6, 22);
+  const techo = N.chaflan(5.2, 5.8, 1.4, 21.4);
+  N.prisma(g, k.sup, base, techo, 15, zm);
+  for (const i of [0, 2, 4, 6]) {
+    const cp = N.caraPrisma(base, techo, i, 15, zm, 0.5);
+    N.aesa(g, 3.0, 3.6, cp.p, cp.n, 0.25);
+  }
+  // Remate del PSIM: anillo de antenas de guerra electrónica y radomos.
+  N.cilindro(g, k.sup, 2.6, 2.4, 2.2, 0, 21.4, zm + 15, 8);
+  N.cupula(g, k.blanco, 1.3, 0, 21.4, zm + 17.2, 12);
+  N.mastilFino(g, k.sup, 0, 21.0, zm + 18.4, 4.0, 2.2);
+  // Combés con los Exocet cruzados, chimeneas bajas a las bandas y botes.
+  N.lanzadores(g, N.std('#8E959A', 0.6, 0.2), -8, c.altura(-8) + 0.4, 4, 5.8, 0.4);
+  for (const s of [-1, 1]) N.chimenea(g, k, 3.0, 5.2, 2.6, s * 5.0, -1, zb - 0.2, false, 0.6);
+  N.botes(g, k, c, -14, c.altura(-14) + 2.8, 7);
+  const zh = N.hangar(g, k, c, 13.4, -38, -20, 6.2);
+  if (pais === 'GRC') N.ciws(g, k.sup, 0, -23, zh, 'ram', Math.PI);
+  else N.mastilFino(g, k.sup, 0, -23, zh, 3.5, 1.8);
+  rompeolas(g, k, c, 50, M);
+  costados(g, k, 7.8, 0.9, 6.8, z0, {puertas: [24, 2], portillos: [6, 26, 6], rejillas: [12]});
+  for (const s of [-1, 1]) balsas(g, s * 6.4, -2, 6, zb);
+  satcom(g, k, 0, 2, zb, 0.9);
+  verga(g, k, 0, 21.0, zm + 21.5, 5);
+  latigos(g, k, c, [34, -34]);
+  N.popa(g, c, pais, -38, 38, 2.4);
+  return N.normalizar(g, L, {naval: true, manga: M / 2 / L, proa: 0.5, popa: -0.5, metros: [L, M, 38]});
+};
+
+/**
+ * Fragata clase Miecznik (programa polaco, PGZ–Babcock, sobre el diseño Arrowhead 140 de la Type 31 británica; la
+ * primera, ORP Wicher, botada en 2025; tres encargadas). 138,7 m × 19,75 m, ≈ 7.000 t (Babcock / PGZ). Casco de la
+ * Arrowhead con el castillo alto y largo y la proa lanzada; un bloque de superestructura largo con el puente adelantado
+ * y el MÁSTIL CERRADO de cuatro caras con el radar AESA Thales NS200 arriba; cañón Bofors 57 mm Mk3 a proa, celdas
+ * del CAMM (Sea Ceptor) en el castillo, NSM en el combés, chimenea ancha a popa del mástil y hangar para el AW101.
+ * Armamento según lo publicado por PGZ y Babcock (puede cambiar en construcción); alturas estimadas (±10 %).
+ */
+const miecznik = (pais: string, numero: string) => {
+  const g = new THREE.Group();
+  const k = N.kit(pais);
+  const L = 138.7;
+  const M = 19.75;
+  const c = cascoBuque(g, k, L, M, numero, {francobordo: 7.8, arrufo: 3.2, lanzamiento: 10, abanico: 0.28, yNum: 52, altoNum: 3.6});
+  N.amurada(g, c, k.sup2, 48, 1.2);
+  N.canon(g, k.sup, 0, 52, c.altura(52), 3.2, 5.0, 2.0, 4.2, 0.08, 'sigilo');
+  N.vls(g, 0, 43.5, c.altura(43.5) + 0.35, 3, 8, 1.05, 'redonda');
+  const z0 = c.altura(16) - 0.2;
+  N.losa(g, k.sup, [[5.0, 38], [8.6, 34.5], [8.6, -12], [-8.6, -12], [-8.6, 34.5], [-5.0, 38]], 7.0, z0, 0.92);
+  const zb = z0 + 7.0;
+  N.puente(g, k, bloque6(15.2, 24, 36.5, 3.4), 3.3, zb, 7.4, 32);
+  // Mástil cerrado de cuatro caras con el NS200 (las cuatro caras planas arriba) y el mastelero.
+  const zm = zb + 3.3;
+  const base = N.chaflan(8.2, 9.2, 2.0, 27);
+  const techo = N.chaflan(5.6, 6.2, 1.4, 26.6);
+  N.prisma(g, k.sup, base, techo, 13, zm);
+  for (const i of [0, 2, 4, 6]) {
+    const cp = N.caraPrisma(base, techo, i, 13, zm, 0.78);
+    N.aesa(g, 2.6, 2.6, cp.p, cp.n, 0.25);
+  }
+  N.cupula(g, k.blanco, 1.1, 0, 26.6, zm + 13, 12);
+  N.mastilFino(g, k.sup, 0, 26.6, zm + 14.1, 5.0, 2.6);
+  N.chimenea(g, k, 7.6, 9.0, 6.4, 0, 6, zb, true);
+  N.lanzadores(g, N.std('#8E959A', 0.6, 0.2), -4, c.altura(-4) + 7.4, 4, 4.2, 0.36);
+  N.botes(g, k, c, -6, c.altura(-6) + 3.2, 8);
+  const zh = N.hangar(g, k, c, 15.6, -48, -14, 7.0);
+  N.ciws(g, k.sup, 0, -17, zh, 'phalanx', Math.PI);
+  rompeolas(g, k, c, 58, M);
+  costados(g, k, 8.6, 0.92, 7.0, z0, {puertas: [30, 0], portillos: [12, 32, 7], rejillas: [20, -6]});
+  for (const s of [-1, 1]) balsas(g, s * 7.2, -10, 0, zb);
+  for (const s of [-1, 1]) satcom(g, k, s * 3.8, 14, zb, 1.0);
+  verga(g, k, 0, 26.6, zm + 17.5, 6.5);
+  latigos(g, k, c, [40, -40]);
+  N.popa(g, c, pais, -48, 46, 2.6);
+  return N.normalizar(g, L, {naval: true, manga: M / 2 / L, proa: 0.5, popa: -0.5, metros: [L, M, 40]});
+};
+
 const naval = (clave: string, a: Omit<ArmaHueco, 'crear'>, f: (pais: string) => THREE.Group): [string, ArmaHueco] =>
   [clave, {...a, crear: N.nueva(clave, a.origen, a.paises, f)}];
 const submarino = (clave: string, a: Omit<ArmaHueco, 'crear'>, f: (pais: string) => Parameters<typeof N.submarinoCfg>[1]): [string, ArmaHueco] =>
@@ -2466,6 +2590,11 @@ export const ARMAS_PAISES_HUECOS: Record<string, ArmaHueco> = Object.fromEntries
     (p) => kcr60(p, '628')),
   naval('molniya', {nombre: 'Molniya, proyecto 12418 (corbeta lanzamisiles)', tipo: 'buque', origen: 'RUS', paises: ['VNM', 'RUS'],
     metros: [56.9, 10.2, 20]}, (p) => molniya(p, num({RUS: '991'}, p, '377'))),
+  naval('fdi', {nombre: 'FDI Belharra / Amiral Ronarc\'h / Kimon (fragata)', tipo: 'buque', origen: 'FRA', paises: ['FRA', 'GRC'],
+    metros: [121.6, 17.7, 38], sinonimos: ['fdi', 'fdi hn', 'belharra', 'amiral ronarch', 'kimon', 'fragata fdi', 'frégate de défense et d\'intervention']},
+    (p) => fdi(p, num({GRC: 'F601'}, p, 'D660'))),
+  naval('miecznik', {nombre: 'Clase Miecznik (fragata)', tipo: 'buque', origen: 'POL', paises: ['POL'], metros: [138.7, 19.75, 40],
+    sinonimos: ['miecznik', 'wicher', 'orp wicher', 'arrowhead 140 polaca', 'fragata miecznik']}, (p) => miecznik(p, '251')),
   submarino('suffren', {nombre: 'Suffren, clase Barracuda (submarino nuclear de ataque)', tipo: 'submarino', origen: 'FRA', paises: ['FRA'],
     metros: [99.5, 8.8, 13]}, () => ({L: 99.5, R: 4.4, proa: 0.12, popa: 0.27, punta: 0.3, color: '#1F2224', rep: [14, 40],
     vela: {y: 25, largo: 11, ancho: 2.7, alto: 5.6, planos: 0}, planosProa: 3.4, cola: 'x', propulsor: 'tobera', metros: [99.5, 8.8, 13]})),

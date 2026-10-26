@@ -753,9 +753,7 @@
    },
    "buque": {
     "real": "Fragata clase Oliver Hazard Perry (Gen. K. Pułaski); Miecznik en construcción",
-    "pieza": "f125",
-    "aprox": true,
-    "falta": "Oliver Hazard Perry / Miecznik"
+    "pieza": "miecznik"
    },
    "misil": {
     "real": "NSM (unidad costera)",
@@ -842,8 +840,7 @@
    },
    "misil": {
     "real": "Exocet / MANSUP (antibuque)",
-    "pieza": "exocet",
-    "falta": "MANSUP"
+    "pieza": "mansup"
    },
    "defensa": {
     "real": "Gepard 1A2 / RBS 70",
@@ -886,9 +883,7 @@
    },
    "misil": {
     "real": "Otomat / Teseo Mk2",
-    "pieza": "exocet",
-    "aprox": true,
-    "falta": "Otomat / Teseo Mk2"
+    "pieza": "otomat"
    },
    "defensa": {
     "real": "SAMP/T",
@@ -922,9 +917,7 @@
    },
    "carro": {
     "real": "Leopardo 2E",
-    "pieza": "leopard-2a7",
-    "aprox": true,
-    "falta": "Leopardo 2E"
+    "pieza": "leopard-2a6"
    },
    "buque": {
     "real": "Juan Carlos I (L61)",
@@ -1013,9 +1006,7 @@
    },
    "buque": {
     "real": "Fragata FDI HN (Belharra)",
-    "pieza": "fremm",
-    "aprox": true,
-    "falta": "FDI HN (Belharra)"
+    "pieza": "fdi"
    },
    "misil": {
     "real": "SCALP EG (Mirage 2000-5)",
@@ -1046,9 +1037,7 @@
    "fuente": "https://en.wikipedia.org/wiki/List_of_equipment_of_the_Canadian_Armed_Forces ; https://en.wikipedia.org/wiki/Royal_Canadian_Air_Force ; https://en.wikipedia.org/wiki/Harpoon_(missile) ; https://en.wikipedia.org/wiki/Upholder/Victoria-class_submarine",
    "caza": {
     "real": "CF-188 Hornet",
-    "pieza": "fa-18",
-    "aprox": true,
-    "falta": "CF-188 Hornet (Hornet clásico)"
+    "pieza": "cf-188"
    },
    "carro": {
     "real": "Leopard 2A6M / 2A4M CAN",
@@ -1260,9 +1249,7 @@
    "fuente": "https://en.wikipedia.org/wiki/List_of_equipment_of_the_United_Arab_Emirates_Army ; https://en.wikipedia.org/wiki/United_Arab_Emirates_Air_Force ; https://en.wikipedia.org/wiki/United_Arab_Emirates_Navy",
    "caza": {
     "real": "F-16E/F Block 60 Desert Falcon",
-    "pieza": "f-16",
-    "aprox": true,
-    "falta": "F-16E/F Block 60"
+    "pieza": "f-16-block60"
    },
    "carro": {
     "real": "Leclerc",

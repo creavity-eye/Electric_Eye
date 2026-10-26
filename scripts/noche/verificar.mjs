@@ -51,6 +51,8 @@ const pasos = [
   // sujeto en y = 760 y los 18 reels de la galería sin avisos de cámara (regla 12 con la forma de cada zona) (servidor/planos-cine.mjs).
   // Regla 19: datos con fuente automática (conectores, caché, revisor de cifras en 3 plantillas), con red simulada.
   ['Datos con fuente automática', 'node', ['scripts/prueba-datos.mjs']],
+  // Encargo K (lotes): CSV → N proyectos revisados + informe, cifras con dato_con_fuente, con red simulada.
+  ['Lotes: CSV a proyectos revisados', 'node', ['scripts/lotes/prueba.mjs']],
   ['Arsenal por país: piezas reales y con fuente', 'node', ['scripts/prueba-arsenales.mjs']],
   // Botón «Colocar arsenal de un país…» con clic real: España (sin bombardero) y EE. UU. en fila junto a la capital.
   ['Arsenal por país: botón del editor', 'node', ['scripts/prueba-arsenal-editor.mjs', String(PUERTO_BASE + 6)]],

@@ -229,6 +229,14 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
   capitalDe. Un botón que crea elementos no debe dejar uno seleccionado si se espera repetirlo (el inspector cambia y el
   botón desaparece). Las «#REDIRECT» con barra (Upholder/Victoria-class submarine) también hay que seguirlas a mano.
 
+## 2026-10-25 · Piezas «≈» del arsenal: variantes antes que piezas nuevas
+- Leopard 2A6/2E, F-16 Block 60 y CF-188 salen casi gratis reutilizando el constructor hermano del mismo módulo
+  (cascoOccidental + cunas + canon L55; familiaF16 con cft/espina; secciones del fa18 acortadas). Buscar primero el
+  constructor hermano y cambiar solo lo que delata la variante (cuñas, depósitos conformes, falsa cabina, tomas en D).
+- Un sinónimo genérico («hornet», «f-18») debe apuntar a la variante más extendida, no a la última pieza creada; y no
+  repetir sinónimos entre piezas («growler» ya era del S-400).
+- Hoja con Vite propio (scripts/modelos-aprox/capturar.mjs, puerto 5794): en buques la cámara necesita ~2,4 × el largo
+  normalizado o se corta la proa; los que vuelan sin suelo (userData.vuela).
 - (Helicópteros y submarinos que faltaban, 2026-10-25) AH-64D, AH-1J/S, Mi-24D, AS565 Panther, Type 209/1400, Type 214 y
   Victoria salen en src/armas-helis-subs.ts sin herramientas nuevas: `KIT_AEREO.tandem` sirve también para helicópteros
   sin tren de ruedas (`ruedas: []` y patines o tren recogido a mano) y `KIT_NAVAL.submarinoCfg` cubre los SSK alemanes y
@@ -249,6 +257,14 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
   reemplazo por texto, comprueba que el patrón casa (`assert old in s`): un registro que no entra deja la hoja colgada
   sin error (`crear` indefinido) y el catálogo con el mismo número de piezas. Varios agentes comparten la máquina:
   espera a que no haya `chrome` en `ps -eo comm` antes de lanzar `capturar.mjs`.
+## Lotes (encargo K, primera pieza, 2026-10-25)
+- Un lote parte de las plantillas ya probadas (`scripts/plantillas/proyectos/<id>.<16x9|9x16>.json`), no de cero: así cada
+  fila hereda cámara, leyenda y lectura revisadas y solo cambian tema, título, textos y cifras.
+- Nada se descarta en silencio: plantilla que no existe → «error» con la lista de las que hay; revisarProyecto con fallos,
+  cifra cuya fuente no responde o idioma ≠ es sin traducir → «con avisos» (el proyecto se escribe igual). Solo «listo»
+  se encola. El informe (informe.md/.csv) dice nota y avisos por fila.
+- Importar `servidor/mcp.mjs` desde un script abre su transporte stdio: el script tiene que acabar con `process.exit`.
+  La lógica del lote vive en `servidor/lotes.mjs` con revisar/evaluar inyectados para no crear una importación circular.
 ## Prueba del menú «⋯ Más» intermitente con carga (2026-10-25)
 - Causa: la prueba, no la app. Tras Demo, Nuevo y Abrir esperaba 1,5 s fijos y daba por hecha la acción; con la CPU
   cargada «Nuevo» aún estaba guardando en «Trabajos» antes de preguntar (9 elementos), Abrir caía con el editor ocupado
@@ -306,3 +322,10 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
 - Un generador que reescribe un JSON con campos traducidos a mano (indice.json de escenarios) los borraba: debe
   conservar los `_en` y avisar si cambió el original.
 
+
+## Piezas nuevas sin nombre en inglés rompen la puerta (26-10)
+- Síntoma: «Interfaz en inglés» y «Datos del servidor en inglés» fallan tras añadir piezas: el nombre_en salía igual al español.
+- Causa: `src/catalogo3d-en.json` solo se rellenaba a mano con `generar-nombres-en.mjs`; las ramas de piezas no lo corrían.
+- Arreglo general: `npm run build` ahora genera catálogo → nombres en inglés (sale con 1 si queda español) → catálogo otra vez.
+  Así ninguna pieza nueva llega a main sin nombre en inglés. Los paréntesis descriptivos van sin gentilicio («misil antibuque»,
+  no «misil antibuque brasileño»): el país ya lo dice la descripción.
