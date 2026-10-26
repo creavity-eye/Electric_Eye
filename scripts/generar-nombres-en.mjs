@@ -14,7 +14,7 @@ const SALIDA = join(RAIZ, 'src', 'catalogo3d-en.json');
 
 /** Paréntesis descriptivos: terminología militar estándar en inglés (glosario OTAN / Jane's). */
 export const DESCRIPTORES = {
-  'lanzador': 'launcher', 'misil de crucero': 'cruise missile', 'misil hipersónico': 'hypersonic missile',
+  'lanzador': 'launcher', 'cañón antiaéreo': 'anti-aircraft gun', 'misil de crucero': 'cruise missile', 'misil hipersónico': 'hypersonic missile',
   'balístico antibuque': 'anti-ship ballistic missile', 'misil balístico': 'ballistic missile',
   'misil intercontinental': 'ICBM', 'misil de crucero supersónico': 'supersonic cruise missile',
   'misil balístico de alcance intermedio': 'intermediate-range ballistic missile',
