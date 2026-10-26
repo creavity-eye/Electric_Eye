@@ -8,12 +8,41 @@ Formato fijo: letra · tarea · % del uso semanal estimado (completa, alta calid
 | C | Editor más rápido tras la Demo | ~2 % | Trabajo más fluido |
 | D | Encuadre 9:16 para países actuales | ~2,5 % | Reels sin medio cuadro vacío |
 | E | Batallas 2: Gaugamela, Hastings, Waterloo | ~5 % | 4 batallas; plantilla probada |
-| F | Inglés: interfaz, vídeos, README | ~6 % | Público en inglés; repo presentable |
+| F | Inglés (parte 1 hecha 25-10: interfaz ES/EN; queda la parte 2, abajo) | ~4 % | Público en inglés; repo presentable |
 | G | Datos con fuente automática (APIs + bloqueo de cifras sin fuente) | ~7 % | Exactitud a escala |
 | H | Modo videojuego (fase 1 hecha 24-10: estilo «videojuego»; queda la fase 2, abajo) | ~10 % | Aspecto profesional estilo AI Telly |
 | K | **Fase 2 (electric_quick_Videos)**: producción por lotes, render en la nube, voz, música, subtítulos, publicación y métricas | ~45 % o más, en varias semanas (+ coste mensual de GPU en la nube) | De un vídeo a la vez a cientos, listos para publicar; mejora con datos reales |
 
-## H · Modo videojuego
+## F · Inglés
+
+**Parte 1 (hecha, 25-10-2026).** Interfaz del editor bilingüe con el botón «EN / ES» de la barra (se pliega en «⋯ Más»;
+se recuerda en este navegador, clave `electric-eye:idioma`). `src/i18n.ts`: diccionario español → inglés y patrones para
+textos con cifras, aplicado sobre lo visible (texto, `title`, `placeholder`, `aria-label`) y sobre lo que se pinte después
+(MutationObserver); volver a «ES» restaura los originales sin recargar. Cubre barra, menú «⋯ Más», paneles, herramientas,
+campos del inspector, galería, ciudades, renders, chat y avisos. El código interno no se renombra. Prueba:
+`scripts/prueba-idioma.mjs` (en la puerta).
+
+**Parte 2 (hecha, 25-10-2026).**
+- Chat en el idioma de la interfaz: el editor manda `idioma` con cada mensaje y `servidor/chat.mjs` (`notaDeIdioma`)
+  pide respuestas en inglés y, en una pieza nueva, el vídeo en inglés (opción `idioma: 'en'`, textos de pantalla en
+  inglés, distancias con `texto_en` de `medir`). Plantillas de pedido con `titulo_en`, `ejemplo_en`,
+  `ejemplo_vertical_en` y variantes en inglés (`public/plantillas-chat.json`); sugerencias del chat con `data-texto-en`.
+- Textos de vídeo en inglés con `opciones.idioma 'en'`: nombres del mapa con `nombre_en`/`name_en` (ya existía), años
+  «BC/AD», fechas «JAN…DEC», créditos de épocas y frentes, «Source(s):», «Percentage of total», cifras con formato
+  inglés y leyendas automáticas («and N more», «and occupied territory») (`src/epocas.ts`, `src/overlay.ts`).
+- Galería: `titulo_en`, `subtitulo_en`, `tesis_en` en `public/escenarios/indice.json`; con «EN», el escenario se abre
+  y se renderiza en inglés (`src/textos-video.ts` con la tabla `public/escenarios/textos-en.json`, 361 textos).
+- Inspector: opciones de desplegables, avisos de lectura, ficha de pieza 3D y aviso de planos en `src/i18n.ts`.
+- `README.en.md` con las mismas imágenes y enlace desde `README.md`.
+- Pruebas: `scripts/prueba-idioma.mjs` (parte 2: chat, galería, escenario e inspector) y
+  `scripts/plantillas/prueba-ingles.mjs` (plantilla «Attack by X on Y» en inglés; hoja `docs/img/plantilla-en-ataque.jpg`).
+
+**Parte 3 (pendiente).**
+- Datos del catálogo en inglés: nombres y descripciones de las piezas 3D y arsenales (desplegable de modelos del
+  inspector), monumentos y ciudades, estilos importados, descripciones de capas temáticas.
+- Avisos y fuentes de los escenarios (`avisos`, `fuentes` del índice) y la narración en inglés; miniaturas en inglés.
+- Mensajes del servidor MCP (revisar_proyecto, avisos de herramientas) en inglés para el chat en inglés.
+
 
 **Fase 1 (hecha, 24-10-2026).** Estilo seleccionable «Videojuego (estrategia)» (`src/estilos.ts`, `src/proyecto.ts`,
 `src/videojuego.ts`, `src/modelos3d.ts`), sin IA generativa: rampa de altitud de juego y relieve con sombras frías y luces

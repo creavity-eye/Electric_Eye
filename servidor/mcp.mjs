@@ -951,7 +951,9 @@ servidor.registerTool('medir', {
   };
   for (let i = 1; i < pts.length; i++) km += hav(pts[i - 1], pts[i]);
   const redondo = km >= 1000 ? Math.round(km / 100) * 100 : Math.round(km / 10) * 10;
-  return texto({km: Math.round(km), texto: `≈ ${redondo.toLocaleString('es-ES')} km`, fuente: 'medido sobre el mapa (círculo máximo, tramo a tramo)'});
+  // texto_en: la misma cifra para una pieza en inglés (separador de miles con coma, «measured on the map»).
+  return texto({km: Math.round(km), texto: `≈ ${redondo.toLocaleString('es-ES')} km`, fuente: 'medido sobre el mapa (círculo máximo, tramo a tramo)',
+    texto_en: `≈ ${redondo.toLocaleString('en-US')} km`, fuente_en: 'measured on the map (great circle, leg by leg)'});
 });
 
 servidor.registerTool('escribir_plan', {

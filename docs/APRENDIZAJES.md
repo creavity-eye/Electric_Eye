@@ -241,3 +241,29 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
   y la altura del ala (alta en el CH-5). `metros` se pone con lo medido por la hoja (en vuelo, sin tren: el alto sale
   menor que el de la ficha). Al estrenar pieza, mover sus sinónimos («reaper», «heron») desde la genérica o la hermana
   que los acaparaba. Hoja: scripts/drones-faltan/capturar.mjs (Vite propio en el 5794) → docs/img/arsenal-drones-faltan.jpg.
+
+## Interfaz en inglés sin renombrar código (encargo F, parte 1) — 2026-10-25
+
+- Con cientos de textos repartidos por `main.ts`, `galeria.ts`, `chat.ts`… la vía barata y completa es traducir lo que se
+  ve, no el código: diccionario con el texto exacto en español (sin espacios de borde) + patrones para los que llevan
+  cifras, aplicado a nodos de texto y a `title`/`placeholder`/`aria-label`, y un MutationObserver para lo que se pinta
+  después (inspector, avisos, menú «⋯ Más»). Así no se toca ninguna lógica ni ningún id.
+- Guardar por nodo el par {original, traducido}: si el editor repinta el nodo con otra cosa, lo nuevo es el original; así
+  se vuelve a «ES» en caliente y el observador no entra en bucle (lo que él mismo escribe ya coincide y se ignora).
+- Lo que es contenido (escenarios, ciudades, piezas del catálogo, nombre del proyecto, lo que escribe el usuario) no va
+  en el diccionario: se traduce aparte (parte 2), si no el editor cambiaría los textos del vídeo sin que nadie lo pida.
+- La prueba busca español por letras (áéíóúñ¿¡) y palabras que no existen en inglés; el propio botón de idioma no debe
+  decir «Español» con la interfaz en inglés (lo pillaba la prueba).
+
+## Inglés en el vídeo, el chat y la galería (encargo F, parte 2) — 2026-10-25
+
+- El idioma del vídeo es del proyecto (`opciones.idioma`), no de la interfaz: el overlay lo lee en `pintarOverlay` y
+  lo pasa a lo que escribe él mismo (fuente, unidades, años, fechas, créditos). Así un proyecto en inglés renderiza en
+  inglés aunque el servidor de render abra la página en español.
+- El contenido (escenarios) se traduce aparte, con una tabla español → inglés y patrones de fechas, al abrir o encargar
+  con «EN»; el diccionario de la interfaz no debe tocar el lienzo ni los datos.
+- Las pruebas con `vite preview` en un puerto fijo pueden hablar con el servidor de OTRA copia que ya lo ocupa
+  (`--strictPort` falla y el `fetch` responde igual): con varias copias trabajando, usar un puerto poco común y comprobar
+  que la página es la propia (en la prueba salía `lang="es"` con el inglés guardado).
+- Antes de añadir entradas al diccionario, buscar duplicados: una clave repetida en un objeto literal rompe `tsc`.
+
