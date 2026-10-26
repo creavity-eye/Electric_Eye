@@ -94,8 +94,8 @@ try {
   // Arsenal.
   const opciones = await pag.$$eval('#his-arsenal-pais option', (o) => o.length);
   if (opciones !== 30) fallos.push(`el desplegable de arsenal tiene ${opciones} países (esperados 30)`);
-  await pag.$eval('#his-arsenal-pais', (s) => s.scrollIntoView({block: 'center'}));
-  await pag.selectOption('#his-arsenal-pais', 'FRA', {force: true});
+  // selectOption también se quedaba a veces esperando «visible» con el mapa por software: se elige el valor en el DOM.
+  await pag.$eval('#his-arsenal-pais', (s) => { s.scrollIntoView({block: 'center'}); s.value = 'FRA'; s.dispatchEvent(new Event('change', {bubbles: true})); });
   await pulsar('#his-colocar-arsenal');
   await pag.waitForTimeout(300);
   if ((await proyecto()).elementos.filter((e) => e.forma === 'unidad' && e.pais === 'FRA').length < 5) fallos.push('el arsenal de Francia no se colocó');
