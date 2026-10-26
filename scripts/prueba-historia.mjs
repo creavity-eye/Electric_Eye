@@ -96,18 +96,35 @@ try {
   if ((await pag.evaluate(() => document.body.dataset.vista)) !== 'editor') fallos.push('«Usar en el proyecto» no lleva al editor');
   if ((await pag.$eval('#epoca-sel', (s) => s.value)) !== '1815') fallos.push('el desplegable «Época» de la barra no se sincronizó');
 
-  // Batallas: «Abrir» Cannas (16:9) la carga en el editor.
-  await pulsar('[data-vista=historia]');
-  await pulsar('[data-abrir=cannas]');
-  await pag.waitForTimeout(800);
+  // Batallas: «Abrir» carga el proyecto en el editor. Se espera por condición (vista «editor», nombre y nº de elementos
+  // del proyecto; sondeo cada 250 ms: el de por defecto va por requestAnimationFrame, que con el mapa por software se
+  // atasca y daba «sin cargar» con el proyecto ya cargado) y, si no llega a tiempo, un solo reintento avisado en la salida; las comprobaciones de abajo no cambian.
+  const reintentos = [];
+  const abrirBatalla = async (clave, formato, re, minimo) => {
+    for (let intento = 1; intento <= 2; intento++) {
+      if ((await pag.evaluate(() => document.body.dataset.vista)) !== 'historia') await pulsar('[data-vista=historia]');
+      await pag.waitForSelector('#historia:not([hidden]) [data-abrir]', {timeout: 10000});
+      if ((await pag.$eval(`[data-formato="${formato}"]`, (b) => b.getAttribute('aria-pressed'))) !== 'true') await pulsar(`[data-formato="${formato}"]`);
+      await pag.waitForSelector(`[data-formato="${formato}"][aria-pressed=true]`, {timeout: 10000});
+      await pulsar(`[data-abrir=${clave}]`);
+      const ok = await pag.waitForFunction(([r, n]) => {
+        const p = window.eeProyecto?.();
+        return document.body.dataset.vista === 'editor' && p && new RegExp(r, 'i').test(p.nombre) && p.elementos.length >= n;
+      }, [re, minimo], {timeout: 15000, polling: 250}).then(() => true, () => false);
+      if (ok) return;
+      if (intento === 1) {
+        const p = await proyecto();
+        reintentos.push(`«Abrir» ${clave} ${formato}: sin cargar a los 15 s (${p.nombre}, ${p.elementos.length} elementos, vista ${await pag.evaluate(() => document.body.dataset.vista)}); reintento`);
+        console.log(reintentos.at(-1));
+      }
+    }
+  };
+  await abrirBatalla('cannas', '16x9', '^Cannas$', 5);
   const pc = await proyecto();
   if (pc.nombre !== 'Cannas' || pc.ancho !== 1920 || pc.elementos.length < 5) fallos.push(`Cannas no se cargó (${pc.nombre}, ${pc.ancho}×${pc.alto}, ${pc.elementos.length} elementos)`);
   if ((await pag.evaluate(() => document.body.dataset.vista)) !== 'editor') fallos.push('«Abrir» no lleva al editor');
   // En 9:16
-  await pulsar('[data-vista=historia]');
-  await pulsar('[data-formato="9x16"]');
-  await pulsar('[data-abrir=waterloo]');
-  await pag.waitForTimeout(800);
+  await abrirBatalla('waterloo', '9x16', 'waterloo', 5);
   const pw = await proyecto();
   if (!/waterloo/i.test(pw.nombre) || pw.alto <= pw.ancho) fallos.push(`Waterloo 9:16 no se cargó (${pw.nombre}, ${pw.ancho}×${pw.alto})`);
   await pulsar('[data-vista=historia]');
