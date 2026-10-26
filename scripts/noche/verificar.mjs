@@ -7,7 +7,7 @@
 import {spawnSync} from 'node:child_process';
 import {resolve} from 'node:path';
 // Puertos propios de cada ejecución: varios agentes pasan la puerta a la vez y los fijos chocaban.
-const PUERTO_BASE = 6000 + (process.pid % 1000) * 9; // 9 puertos por ejecución (reel, barra, leyenda, menú «Más», cuadros, estilos, arsenal, idioma, historia)
+const PUERTO_BASE = 6000 + (process.pid % 1000) * 10; // 10 puertos por ejecución (reel, barra, leyenda, menú «Más», cuadros, estilos, arsenal, idioma, historia, historia en inglés)
 
 const raiz = resolve(process.argv[2] ?? '.');
 const pasos = [
@@ -60,7 +60,8 @@ const pasos = [
   ['Arsenal por país: botón del editor', 'node', ['scripts/prueba-arsenal-editor.mjs', String(PUERTO_BASE + 6)]],
   // Pestaña «Historia» con clics reales: año y fronteras, «Usar en el proyecto», Cannas y Waterloo (9:16) abiertos,
   // un personaje, una pieza de época y el arsenal de Francia añadidos, y la pestaña entera en la barra a 1280/1440/1920 px.
-  ['Pestaña Historia: épocas, batallas, personajes, piezas y arsenal', 'node', ['scripts/prueba-historia.mjs', String(PUERTO_BASE + 8)]],
+  ['Pestaña Historia: épocas, batallas, personajes y arsenal', 'node', ['scripts/prueba-historia.mjs', String(PUERTO_BASE + 8)]],
+  ['Historia en inglés y español: pestaña, «Abrir» visible de cada batalla y vídeo sin el otro idioma', 'node', ['scripts/prueba-historia-en.mjs', String(PUERTO_BASE + 9)]],
   ['Cámara de cine y reglas del reel', 'node', ['scripts/prueba-planos-cine.mjs']],
   // Estilo videojuego (H, fase 1): cámara de estrategia, registro en editor/MCP/chat y acabado 3D de juego en las piezas.
   ['Estilo videojuego', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-videojuego.mjs']],

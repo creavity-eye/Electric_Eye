@@ -441,6 +441,45 @@ export const DICCIONARIO: Record<string, string> = {
   'No pude abrir ese trabajo.': 'I could not open that project.',
   'No pude cargar el índice de lugares. Vuelve a intentarlo en un momento.': 'I could not load the place index. Try again in a moment.',
   'Una ruta necesita al menos dos puntos.': 'A route needs at least two points.',
+  // Pestaña Historia (src/historia.ts). Los datos (batallas, cargos, piezas, países) los pinta historia.ts en cada idioma.
+  'Fronteras de cualquier época, batallas listas para abrir, líderes y arsenales por país. Los ejércitos de época se piden al chat, en formación.':
+    'Borders of any era, battles ready to open, leaders and arsenals by country. Period armies are requested from the chat, in formation.',
+  'Secciones de Historia': 'History sections',
+  'Épocas': 'Eras', 'Batallas': 'Battles',
+  'Año': 'Year', 'Año (negativo = antes de Cristo; no hay año 0)': 'Year (negative = BC; there is no year 0)',
+  'Año (negativo = a. C.)': 'Year (negative = BC)',
+  'Usar en el proyecto': 'Use in the project',
+  'Pone esta época en toda la pieza (como el desplegable «Época» de la barra) y abre el editor':
+    'Sets this era for the whole piece (like the «Era» menu in the top bar) and opens the editor',
+  'Vista previa de las fronteras: rueda o +/− para acercar, arrastrar para desplazar':
+    'Border preview: wheel or +/− to zoom, drag to pan',
+  'Acercar': 'Zoom in', 'Alejar': 'Zoom out', 'Encuadrar la región con las entidades de ese año': 'Frame the region with that year\'s entities',
+  'Mundo entero': 'Whole world', 'Cargando fronteras…': 'Loading borders…',
+  'No se pudieron cargar las fronteras de ese año.': 'The borders of that year could not be loaded.',
+  'Plantilla «Batalla histórica»: mapa de época, despliegue con piezas de época, maniobra y desenlace con las cifras de las fuentes. Ábrela y edítala.':
+    '«Historical battle» template: period map, deployment with period pieces, manoeuvre and outcome with the figures from the sources. Open it and edit it.',
+  'Horizontal (YouTube)': 'Landscape (YouTube)',
+  'Jefes de Estado y de Gobierno desde 1900 (Wikidata). Retratos solo con licencia libre de Wikimedia Commons; sin ella, silueta. Añade un año («Churchill 1942») para el cargo de entonces.':
+    'Heads of state and government since 1900 (Wikidata). Portraits only with a free licence from Wikimedia Commons; without one, a silhouette. Add a year («Churchill 1942») for the office held then.',
+  'Churchill, De Gaulle, Mao, Perón…': 'Churchill, de Gaulle, Mao, Nehru…',
+  'Buscar personaje': 'Search leader', 'Catálogo no disponible': 'Catalogue not available',
+  'Nadie con ese nombre en el catálogo.': 'Nobody with that name in the catalogue.',
+  'Añadir al proyecto': 'Add to project', 'Añadir': 'Add', '✓ Añadido': '✓ Added', '✓ Colocado': '✓ Placed',
+  'Añade su tarjeta en el cabezal del editor, anclada a la capital de su país':
+    'Adds their card at the editor\'s playhead, anchored to their country\'s capital',
+  'Buscar batalla o bando…': 'Search battle or side…', 'Buscar batalla': 'Search battle',
+  'Ninguna batalla con ese filtro.': 'No battle matches that filter.', 'Cargando batallas…': 'Loading battles…',
+  'Pedir otra batalla al chat': 'Ask the chat for another battle',
+  'Escribe el pedido en el chat de Claude: monta la batalla con batalla_historica':
+    'Writes the request in the Claude chat: it builds the battle with batalla_historica',
+  '¿Otra batalla? El chat la monta con la misma plantilla y cifras de fuentes.': 'Another battle? The chat builds it with the same template and sourced figures.',
+  'Sin proyecto revisado todavía: pídesela al chat': 'No reviewed project yet: ask the chat for it',
+  'Antigüedad': 'Antiquity', 'Edad Media': 'Middle Ages', 'Edad Moderna': 'Early Modern period',
+  'Una pieza 3D por categoría (caza, carro, buque, misil, defensa y, si los tiene, helicóptero, submarino, dron y bombardero), en fila junto a la capital y con la pintura del país. «≈» = pieza parecida.':
+    'One 3D piece per category (fighter, tank, warship, missile, air defence and, if it has them, helicopter, submarine, drone and bomber), in a row next to the capital and in the country\'s paint. «≈» = similar piece.',
+  'Colocar arsenal': 'Place arsenal',
+  'Fronteras: historical-basemaps (GPL-3.0). Personajes: Wikidata y Wikimedia Commons. Arsenales: servidor/datos/arsenales.json. Batallas: public/batallas/batallas.json (fuente de cada cifra en la batalla).':
+    'Borders: historical-basemaps (GPL-3.0). Leaders: Wikidata and Wikimedia Commons. Arsenals: servidor/datos/arsenales.json. Battles: public/batallas/batallas.json (source of each figure in the battle).',
 };
 
 /** «500 a. C.» → «500 BC», «100 d. C.» → «AD 100» (años dentro de textos con patrón). */
@@ -509,6 +548,15 @@ const PATRONES: [RegExp, (...m: string[]) => string][] = [
   [/^El texto dura menos de lo que tarda en leerse \(([\d,]+) s de ([\d,]+) s\)\.$/, (_, a, b) => `The text lasts less than it takes to read (${a} s of ${b} s).`],
   [/^Lectura \((\w+), (\d+) palabras?\): mínimo ([\d,]+) s, máximo ([\d,]+) s, más ([\d,]+) s de fundidos\. (.*)$/,
     (_, tipo, n, a, b, c, resto) => `Reading (${tipo}, ${n} word${n === '1' ? '' : 's'}): minimum ${a} s, maximum ${b} s, plus ${c} s of fades. ${resto}`],
+  // Pestaña Historia (src/historia.ts): textos con años y cifras.
+  [/^Fronteras aproximadas de (.+?) a (.+?) \(historical-basemaps, GPL-3\.0\)\. Se muestra la instantánea con datos más cercana al año elegido\.$/,
+    (_, a, b) => `Approximate borders from ${anioEn(a)} to ${anioEn(b)} (historical-basemaps, GPL-3.0). The snapshot with data closest to the chosen year is shown.`],
+  [/^(.+?) → fronteras de (.+)$/, (_, a, b) => `${anioEn(a)} → borders of ${anioEn(b)}`],
+  [/^(.+?): (\d+) entidades con nombre\. Fronteras aproximadas\.$/, (_, a, n) => `${anioEn(a)}: ${n} named entities. Approximate borders.`],
+  [/^Carga (.+) en el editor \((.+)\)$/, (_, x, f) => `Loads ${x} in the editor (${f})`],
+  [/^(\d+) líderes en el catálogo$/, (_, n) => `${n} leaders in the catalogue`],
+  [/^Retrato: (.+)$/, (_, l) => `Portrait: ${l}`],
+  [/^(\d+) países$/, (_, n) => `${n} countries`],
 ];
 
 let idioma: Idioma = 'es';

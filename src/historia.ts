@@ -3,25 +3,33 @@
 // 1) Épocas: año (deslizador + campo, 3000 a. C.–1994) con la vista previa de las fronteras de ese año (src/epocas.ts,
 //    historical-basemaps), con zoom (rueda, +/−, doble clic) y paneo (arrastre, flechas) y encuadre automático a la región
 //    con Estados de esa época y «Usar en el proyecto» (la misma época de toda la pieza que el desplegable «Época» de la barra).
-// 2) Batallas: las cuatro pruebas de la plantilla «Batalla histórica» (scripts/plantillas/proyectos, Cannas, Gaugamela,
-//    Hastings y Waterloo) en 16:9 o 9:16, con una portada de un solo fotograma (docs/img/portadas/, recortada de la hoja revisada por scripts/portadas-batallas.py).
+// 2) Batallas: las de public/batallas/batallas.json (Cannas, Gaugamela, Hastings, Waterloo, Maratón, Zama, Azincourt,
+//    Austerlitz…) con buscador y filtro por época, en 16:9 o 9:16, con portada de un fotograma (docs/img/portadas/,
+//    scripts/portadas-batallas.py). «Abrir» carga su proyecto revisado con el cabezal en el despliegue. Otra batalla se pide
+//    al chat (herramienta batalla_historica); los ejércitos dentro de un escenario, también por chat (ejercito_de_epoca,
+//    en formación): ya no hay botones que suelten piezas de época apiladas en el centro del mapa.
 // 3) Personajes: el buscador de líderes del catálogo (src/personajes-catalogo.ts, el mismo que la herramienta «Personaje»).
-// 4) Ejércitos y piezas de época (src/ejercitos-antiguos.ts, vía el catálogo 3D).
-// 5) Arsenal por país (servidor/arsenales-nucleo.mjs, el mismo botón que el inspector).
+// 4) Arsenal por país (servidor/arsenales-nucleo.mjs, el mismo botón que el inspector).
 // Aquí solo hay interfaz: cada acción llama a la función de main.ts que ya hacía eso en el editor.
+// Inglés: los textos fijos y los que llevan cifras pasan por src/i18n.ts (DICCIONARIO y PATRONES, traducción de los
+// nodos); los datos (batallas, cargos, países) se pintan en el idioma de la interfaz y se repintan con «ee-idioma».
+// Una batalla abierta con la interfaz en inglés entra como proyecto en inglés (src/textos-video.ts, como la galería).
 import './historia.css';
 import ARSENALES from '../servidor/datos/arsenales.json';
 import {datosTarjeta, type FichaPersonaje} from '../servidor/personajes.mjs';
 import {ANIOS_EPOCA, anioConDatos, geojsonEpoca, textoAnio} from './epocas';
-import {EJERCITOS_ANTIGUOS, type Epoca} from './ejercitos-antiguos';
 import {buscarEnCatalogo, cargarPersonajes} from './personajes-catalogo';
 import type {Proyecto} from './proyecto';
+import {PAISES} from './catalogo3d-en';
+import {aniosEn, cargoEn} from './historia-en';
+import {idiomaActual} from './i18n';
+import {cargarTablaEscenarios, proyectoEnIngles} from './textos-video';
 
 interface Opciones {
   usarEpoca: (anio: number) => void;
-  abrirProyecto: (datos: Proyecto) => void;
+  abrirProyecto: (datos: Proyecto, momento?: number) => void;
   anadirPersonaje: (f: FichaPersonaje) => Promise<void>;
-  anadirPieza: (clave: string) => void;
+  pedirAlChat: (texto: string) => void;
   colocarArsenal: (iso: string) => void;
 }
 
@@ -34,14 +42,20 @@ const PROYECTOS = import.meta.glob('../scripts/plantillas/proyectos/batalla-hist
 // Portada: un solo fotograma (la maniobra) recortado de la hoja revisada por scripts/portadas-batallas.py, no la hoja entera.
 const PORTADAS = import.meta.glob('../docs/img/portadas/*-{16x9,9x16}.jpg', {query: '?url', import: 'default', eager: true}) as
   Record<string, string>;
-const BATALLAS = [
-  {id: '', nombre: 'Cannas', anio: '216 a. C.', bandos: 'Cartago contra Roma'},
-  {id: 'gaugamela', nombre: 'Gaugamela', anio: '331 a. C.', bandos: 'Macedonia contra Persia'},
-  {id: 'hastings', nombre: 'Hastings', anio: '1066', bandos: 'Normandos contra anglosajones'},
-  {id: 'waterloo', nombre: 'Waterloo', anio: '1815', bandos: 'Francia contra la Séptima Coalición'},
-];
+const en = () => idiomaActual() === 'en';
 type Formato = '16x9' | '9x16';
-const base = (id: string) => `batalla-historica${id ? `-${id}` : ''}`;
+/** Segundo en que se abre una batalla: el despliegue, con los dos ejércitos en el campo (la plantilla entra a 9,1–9,3 s). */
+export const MOMENTO_BATALLA = 11.5;
+/** Una batalla de public/batallas/batallas.json (lo que usa la pestaña; el resto de campos los usa servidor/batallas.mjs). */
+interface Batalla {
+  id: string;
+  proyecto?: string;
+  periodo: 'antiguedad' | 'medieval' | 'moderna';
+  ficha: Record<'es' | 'en', {nombre: string; anio: string; bandos: string}>;
+}
+let batallas: Promise<Batalla[]> | null = null;
+const cargarBatallas = () => (batallas ??= fetch(new URL('batallas/batallas.json', document.baseURI))
+  .then((r) => (r.ok ? (r.json() as Promise<{batallas: Batalla[]}>) : {batallas: []})).then((x) => x.batallas).catch(() => []));
 
 const crear = <K extends keyof HTMLElementTagNameMap>(tag: K, clase = '', texto = '') => {
   const n = document.createElement(tag);
@@ -190,7 +204,7 @@ export const iniciarHistoria = (o: Opciones) => {
     const cab = crear('div', 'gal-cabecera');
     const textos = crear('div', 'gal-textos');
     textos.append(crear('h1', '', 'Historia'),
-      crear('p', 'gal-sub', 'Fronteras de cualquier época, batallas listas para abrir, líderes, ejércitos de época y arsenales por país. Todo se añade al proyecto abierto en el editor.'));
+      crear('p', 'gal-sub', 'Fronteras de cualquier época, batallas listas para abrir, líderes y arsenales por país. Los ejércitos de época se piden al chat, en formación.'));
     cab.append(textos);
     const indice = crear('nav', 'his-indice');
     indice.setAttribute('aria-label', 'Secciones de Historia');
@@ -349,12 +363,34 @@ export const iniciarHistoria = (o: Opciones) => {
     fijar(anio);
 
     // ── 2) Batallas ────────────────────────────────────────────────────────────
+    // Datos: public/batallas/batallas.json (la misma lista que monta la herramienta batalla_historica del chat). Cada una
+    // tiene su proyecto 16:9 y 9:16 ya revisado (scripts/plantillas/proyectos). «Abrir» lo carga con el cabezal en el
+    // despliegue (11,5 s), donde se ven los dos ejércitos en el campo.
     const sBat = seccion('batallas', 'Batallas', 'Plantilla «Batalla histórica»: mapa de época, despliegue con piezas de época, maniobra y desenlace con las cifras de las fuentes. Ábrela y edítala.');
     let formato: Formato = '16x9';
+    let periodo = '';
+    let lista: Batalla[] = [];
     const fmt = crear('div', 'gal-formatos');
     fmt.setAttribute('role', 'group');
     fmt.setAttribute('aria-label', 'Formato');
+    const filtroBat = crear('div', 'his-fila');
+    const buscarBat = crear('input', 'his-buscar');
+    buscarBat.type = 'search';
+    buscarBat.id = 'his-buscar-batalla';
+    buscarBat.placeholder = 'Buscar batalla o bando…';
+    buscarBat.setAttribute('aria-label', 'Buscar batalla');
+    const periodos = crear('div', 'gal-formatos his-periodos');
+    periodos.setAttribute('role', 'group');
+    periodos.setAttribute('aria-label', 'Época');
+    filtroBat.append(buscarBat, periodos);
     const rejBat = crear('div', 'gal-rejilla his-batallas');
+    const otra = crear('p', 'gal-tenue his-otra');
+    const pedir = boton('Pedir otra batalla al chat', 'gal-chip', 'Escribe el pedido en el chat de Claude: monta la batalla con batalla_historica');
+    pedir.id = 'his-pedir-batalla';
+    pedir.addEventListener('click', () => o.pedirAlChat(en() ? 'Create the Battle of Stalingrad (sources for every figure)' : 'Crea la batalla de Stalingrado (con fuente de cada cifra)'));
+    otra.append(crear('span', '', '¿Otra batalla? El chat la monta con la misma plantilla y cifras de fuentes. '), pedir);
+    const PERIODOS: [string, string][] = [['', 'Todas'], ['antiguedad', 'Antigüedad'], ['medieval', 'Edad Media'], ['moderna', 'Edad Moderna']];
+    const norm = (x: string) => x.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
     const pintarBatallas = () => {
       fmt.replaceChildren(...(['16x9', '9x16'] as Formato[]).map((f) => {
         const b = boton(f === '16x9' ? '▭ 16:9' : '▯ 9:16', 'gal-chip', f === '16x9' ? 'Horizontal (YouTube)' : 'Vertical (Reels, TikTok, Shorts)');
@@ -366,42 +402,74 @@ export const iniciarHistoria = (o: Opciones) => {
         });
         return b;
       }));
-      rejBat.replaceChildren(...BATALLAS.map((bt) => {
+      periodos.replaceChildren(...PERIODOS.map(([id, nombre]) => {
+        const b = boton(nombre, 'gal-chip');
+        b.dataset.periodo = id;
+        b.setAttribute('aria-pressed', String(id === periodo));
+        b.addEventListener('click', () => {
+          periodo = id;
+          pintarBatallas();
+        });
+        return b;
+      }));
+      const q = norm(buscarBat.value.trim());
+      const vistas = lista.filter((bt) => (!periodo || bt.periodo === periodo) &&
+        (!q || norm([bt.ficha.es.nombre, bt.ficha.en.nombre, bt.ficha.es.bandos, bt.ficha.en.bandos, bt.ficha.es.anio, bt.ficha.en.anio].join(' ')).includes(q)));
+      rejBat.dataset.total = String(vistas.length);
+      if (!vistas.length) return rejBat.replaceChildren(crear('p', 'gal-tenue', lista.length ? 'Ninguna batalla con ese filtro.' : 'Cargando batallas…'));
+      rejBat.replaceChildren(...vistas.map((bt) => {
+        const d = en() ? bt.ficha.en : bt.ficha.es;
         const t = crear('article', 'gal-tarjeta his-batalla');
-        t.dataset.batalla = bt.nombre.toLowerCase();
-        t.title = `${bt.nombre}, ${bt.anio}`;
+        t.dataset.batalla = bt.id;
+        t.title = `${d.nombre}, ${d.anio}`;
         const mini = crear('div', `gal-mini his-mini-${formato}`);
-        const src = PORTADAS[`../docs/img/portadas/${bt.nombre.toLowerCase()}-${formato}.jpg`];
+        const src = PORTADAS[`../docs/img/portadas/${bt.id}-${formato}.jpg`];
         if (src) {
           const img = crear('img', 'gal-mini-h his-portada');
           img.src = src;
-          img.alt = `${bt.nombre} (${formato === '16x9' ? '16:9' : '9:16'})`;
+          img.alt = `${d.nombre} (${formato === '16x9' ? '16:9' : '9:16'})`;
           img.loading = 'lazy';
           mini.append(img);
         }
         const cuerpo = crear('div', 'gal-cuerpo');
-        const abrir = boton('Abrir', 'primario', `Carga ${bt.nombre} en el editor (${formato === '16x9' ? '16:9' : '9:16'})`);
-        abrir.dataset.abrir = bt.nombre.toLowerCase();
+        const abrir = boton('Abrir', 'primario', `Carga ${d.nombre} en el editor (${formato === '16x9' ? '16:9' : '9:16'})`);
+        abrir.dataset.abrir = bt.id;
+        const carga = PROYECTOS[`../scripts/plantillas/proyectos/${bt.proyecto ?? `batalla-historica-${bt.id}`}.${formato}.json`];
+        if (!carga) {
+          abrir.disabled = true;
+          abrir.title = 'Sin proyecto revisado todavía: pídesela al chat';
+        }
         abrir.addEventListener('click', async () => {
-          const carga = PROYECTOS[`../scripts/plantillas/proyectos/${base(bt.id)}.${formato}.json`];
           if (!carga) return;
           abrir.disabled = true;
           try {
-            o.abrirProyecto(structuredClone(await carga()));
+            // Con la interfaz en inglés, la batalla entra como proyecto en inglés (títulos, rótulos, leyenda, cifras, mapa).
+            const datos = structuredClone(await carga());
+            o.abrirProyecto(en() ? proyectoEnIngles(datos, await cargarTablaEscenarios()) : datos, MOMENTO_BATALLA);
           } finally {
             abrir.disabled = false;
           }
         });
         const acc = crear('div', 'gal-acciones');
         acc.append(abrir);
-        cuerpo.append(crear('h3', '', bt.nombre), crear('p', 'gal-tesis', `${bt.anio} · ${bt.bandos}`), acc);
+        // Nombre, año y bandos ya en el idioma de la interfaz: el traductor de nodos no los toca.
+        const h3 = crear('h3', '', d.nombre);
+        const tesis = crear('p', 'gal-tesis', `${d.anio} · ${d.bandos}`);
+        h3.dataset.noTraducir = tesis.dataset.noTraducir = '';
+        cuerpo.append(h3, tesis, acc);
         mini.addEventListener('click', () => abrir.click());
         t.append(mini, cuerpo);
         return t;
       }));
     };
+    buscarBat.addEventListener('input', pintarBatallas);
     pintarBatallas();
-    sBat.append(fmt, rejBat);
+    void cargarBatallas().then((b) => {
+      lista = b;
+      pintarBatallas();
+    });
+    window.addEventListener('ee-idioma', pintarBatallas);
+    sBat.append(fmt, filtroBat, rejBat, otra);
 
     // ── 3) Personajes ──────────────────────────────────────────────────────────
     const sPer = seccion('personajes', 'Personajes', 'Jefes de Estado y de Gobierno desde 1900 (Wikidata). Retratos solo con licencia libre de Wikimedia Commons; sin ella, silueta. Añade un año («Churchill 1942») para el cargo de entonces.');
@@ -438,7 +506,12 @@ export const iniciarHistoria = (o: Opciones) => {
           foto.append(img);
         }
         const txt = crear('div', 'his-ficha-txt');
-        txt.append(crear('b', '', f.nombre), crear('small', '', `${d.cargo} · ${d.anios}${d.pais ? ` · ${d.pais}` : ''}`),
+        const cargo = crear('small', '', en() ? `${cargoEn(d.cargo)} · ${aniosEn(d.anios)}${d.pais ? ` · ${d.pais}` : ''}`
+          : `${d.cargo} · ${d.anios}${d.pais ? ` · ${d.pais}` : ''}`);
+        cargo.dataset.noTraducir = '';
+        const nombre = crear('b', '', f.nombre);
+        nombre.dataset.noTraducir = ''; // nombre propio (etiqueta de Wikidata)
+        txt.append(nombre, cargo,
           crear('small', 'gal-tenue', d.retrato ? `Retrato: ${d.retrato.licencia}` : 'Sin retrato libre: silueta'));
         const b = boton('Añadir al proyecto', 'his-anadir', 'Añade su tarjeta en el cabezal del editor, anclada a la capital de su país');
         b.dataset.qid = f.qid;
@@ -456,39 +529,23 @@ export const iniciarHistoria = (o: Opciones) => {
       }));
     };
     buscar.addEventListener('input', () => void buscarYa());
+    window.addEventListener('ee-idioma', () => void buscarYa());
 
-    // ── 4) Ejércitos y piezas de época ─────────────────────────────────────────
-    const sEje = seccion('ejercitos', 'Ejércitos y piezas de época', 'Piezas 3D con medidas reales y fuente; se tiñen con el color del bando. Se colocan en el centro del mapa del editor.');
-    const ORDEN: Epoca[] = ['Antigüedad', 'Edad Media', 'Edad Moderna'];
-    const ICONO: Record<string, string> = {infanteria: '⚔', caballeria: '🐎', maquina: '⚙', buque: '⛵', fortificacion: '🏰', estandarte: '⚑'};
-    for (const ep of ORDEN) {
-      const piezas = Object.entries(EJERCITOS_ANTIGUOS).filter(([, x]) => x.epoca === ep);
-      if (!piezas.length) continue;
-      sEje.append(crear('h3', 'his-subtitulo', ep));
-      const rej = crear('div', 'his-piezas');
-      for (const [clave, x] of piezas) {
-        const t = crear('article', 'his-pieza');
-        t.title = x.nota;
-        const b = boton('Añadir', 'his-anadir', `Añade «${x.nombre}» al proyecto`);
-        b.dataset.pieza = clave;
-        b.addEventListener('click', () => {
-          o.anadirPieza(clave);
-          confirmarBoton(b);
-        });
-        t.append(crear('span', 'his-icono', ICONO[x.tipo] ?? '•'), crear('span', 'his-pieza-nombre', x.nombre), b);
-        rej.append(t);
-      }
-      sEje.append(rej);
-    }
-
-    // ── 5) Arsenal por país ────────────────────────────────────────────────────
+    // ── 4) Arsenal por país ────────────────────────────────────────────────────
     const sArs = seccion('arsenal', 'Arsenal por país', 'Una pieza 3D por categoría (caza, carro, buque, misil, defensa y, si los tiene, helicóptero, submarino, dron y bombardero), en fila junto a la capital y con la pintura del país. «≈» = pieza parecida.');
     const sel = crear('select', 'his-select');
     sel.id = 'his-arsenal-pais';
     sel.setAttribute('aria-label', 'País');
-    for (const [iso, a] of Object.entries(ARSENALES.paises).sort((x, y) => x[1].nombre.localeCompare(y[1].nombre, 'es'))) {
-      sel.add(new Option(`${a.nombre} (${iso})`, iso));
-    }
+    // Países en el idioma de la interfaz (src/catalogo3d-en.ts, PAISES), por orden alfabético de ese idioma.
+    const pintarPaises = () => {
+      const valor = sel.value;
+      const nombre = (iso: string, es: string) => (en() ? PAISES[iso]?.[1].replace(/^the /, '') ?? es : es);
+      sel.replaceChildren(...Object.entries(ARSENALES.paises).map(([iso, a]) => [iso, nombre(iso, a.nombre)])
+        .sort((x, y) => x[1].localeCompare(y[1], en() ? 'en' : 'es')).map(([iso, n]) => new Option(`${n} (${iso})`, iso)));
+      if (valor) sel.value = valor;
+    };
+    pintarPaises();
+    window.addEventListener('ee-idioma', pintarPaises);
     const colocar = boton('Colocar arsenal', 'primario');
     colocar.id = 'his-colocar-arsenal';
     colocar.addEventListener('click', () => {
@@ -499,7 +556,7 @@ export const iniciarHistoria = (o: Opciones) => {
     filaArs.append(sel, colocar, crear('span', 'gal-tenue', `${Object.keys(ARSENALES.paises).length} países`));
     sArs.append(filaArs);
 
-    cont.append(crear('p', 'ciu-pie gal-tenue', 'Fronteras: historical-basemaps (GPL-3.0). Personajes: Wikidata y Wikimedia Commons. Arsenales: servidor/datos/arsenales.json. Piezas de época: src/ejercitos-antiguos.ts (fuente en cada pieza).'));
+    cont.append(crear('p', 'ciu-pie gal-tenue', 'Fronteras: historical-basemaps (GPL-3.0). Personajes: Wikidata y Wikimedia Commons. Arsenales: servidor/datos/arsenales.json. Batallas: public/batallas/batallas.json (fuente de cada cifra en la batalla).'));
     capa.append(cont);
   };
   document.addEventListener('ee-vista', (ev) => {

@@ -361,3 +361,15 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
 - Arreglo general: `npm run build` ahora genera catálogo → nombres en inglés (sale con 1 si queda español) → catálogo otra vez.
   Así ninguna pieza nueva llega a main sin nombre en inglés. Los paréntesis descriptivos van sin gentilicio («misil antibuque»,
   no «misil antibuque brasileño»): el país ya lo dice la descripción.
+
+## Historia: «Abrir» no enseñaba nada y datos sin traducir (26-10)
+- Síntoma: «Abrir» una batalla cargaba el proyecto pero el usuario veía el mapa vacío; con «EN», la pestaña y el vídeo de
+  las batallas seguían en español (nombres, bandos, cargos, rótulos, « horas», «7.000–»).
+- Causa: el cabezal quedaba en 0 s (el título aún sin entrar, sin piezas); la prueba solo miraba que el proyecto se
+  cargara, no que se viera. Los datos (batallas, cargos) se pintaban como texto suelto que el diccionario no conoce, y
+  `proyectoEnIngles` no traducía `prefijo`/`sufijo` de las cifras.
+- Arreglo general: abrir una pieza en un segundo donde pasa algo (`abrirProyecto(datos, momento)`) y probar lo VISIBLE
+  (cabezal, piezas vivas, cámara sobre el campo, atlas cargado). Datos en dos idiomas en su JSON (`ficha.es/en`) y
+  pintados con `data-no-traducir` + repintado con `ee-idioma`. Piezas de época nunca sueltas en el centro: en formación
+  (`ejercito_de_epoca`) o dentro de una batalla de la plantilla.
+

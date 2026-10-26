@@ -28,6 +28,7 @@ import {encolarLote, generarLote, leerLote, plantillasDisponibles} from './lotes
 import {carpetaRevision, iniciarPuente, nombreValido, puenteActivo, PUERTO, PUERTO_WEB, rutaSalidas} from './puente.mjs';
 import {subtitularProyecto} from './subtitulos.mjs';
 import {arsenalDePais, paisesConArsenal} from './arsenales.mjs';
+import {buscarBatalla, formacionEjercito, leerBatallas, montarBatalla, revisarBatalla, rumboHacia, verticalBatalla} from './batallas.mjs';
 import {mensajesEnIngles} from './mensajes-en.mjs';
 import {avisoPais, buscarModelos, exigirModelo, fichaCorta, parecidasA, PIEZAS, resolverModelo, resolverPaisCatalogo, resumenCatalogo} from './catalogo3d.mjs';
 import {anchoFichaPx, avisosCamara, BANDOS, CAMARA, colorDe, ESCALA_FICHA_GRANDE, hileraDeFichas, ICONOS_EMBLEMA, montarPlanos,
@@ -876,6 +877,27 @@ const servidor = new McpServer({name: 'electric-eye', version: '1.0.0'}, {
     'corrige) → revisar_proyecto → exportar_video → esperar_render → revisar_video. Corrige ' +
     'los "avisos" que devuelvan las herramientas. El editor debe estar abierto en el navegador (npm run iniciar).',
 });
+// Registro de las herramientas: batalla_historica monta la plantilla llamando a las mismas herramientas que usaría el chat
+// (con su esquema, sus valores por defecto y sus avisos), sin repetir su lógica.
+const HERRAMIENTAS = new Map();
+{
+  const registrar = servidor.registerTool.bind(servidor);
+  servidor.registerTool = (nombre, meta, manejador) => {
+    HERRAMIENTAS.set(nombre, {esquema: z.object(meta.inputSchema ?? {}), manejador});
+    return registrar(nombre, meta, manejador);
+  };
+}
+/** Llama a otra herramienta del conector y devuelve {j: JSON de su respuesta, t: texto}. Lanza si da error. */
+const llamarHerramienta = async (nombre, args = {}) => {
+  const h = HERRAMIENTAS.get(nombre);
+  if (!h) throw new Error(`No hay herramienta «${nombre}».`);
+  const r = await h.manejador(h.esquema.parse(args), {});
+  const t = (r?.content ?? []).filter((c) => c.type === 'text').map((c) => c.text).join('\n');
+  if (r?.isError) throw new Error(`${nombre}: ${t}`);
+  let j = null;
+  try { j = JSON.parse(t); } catch { /* texto suelto */ }
+  return {j, t};
+};
 
 /** Vida de una unidad (estilo videojuego, barra de vida): 0–1, o porcentaje si pasa de 1 («vida: 60» = 0,6). */
 export const vidaDe = (e) => {
@@ -1947,6 +1969,95 @@ servidor.registerTool('epoca', {
   else await cargar(p);
   return texto({elementos: nuevos.map((e) => ({id: e.id, tipo: e.tipo, nombre: e.nombre})), fronteras: textoAnio(anio), fuente: p.fuente,
     ...(avisos.length ? {avisos} : {})});
+});
+
+// Batallas históricas por prompt (servidor/batallas.mjs, public/batallas/batallas.json): «crea la batalla de Zama», o una
+// nueva con sus datos («crea la batalla de Stalingrado»: el chat busca las cifras y las posiciones y las pasa en datos).
+servidor.registerTool('batalla_historica', {
+  title: 'Batalla histórica', description: 'Monta una batalla histórica completa de 28 s con la plantilla «Batalla histórica»: ' +
+    'gancho con el mapa de la época y los bandos, contexto con la distancia desde una capital, despliegue con piezas 3D de ' +
+    'época en formación, maniobra con flechas antiguas, desenlace con las cifras de las fuentes y cierre. Sin argumentos: la ' +
+    'lista de batallas listas (id, nombre, año). Con id (o nombre en español o inglés: «Zama», «Agincourt»): esa batalla. ' +
+    'Una batalla nueva («crea la batalla de Stalingrado»): pasa datos con el mismo formato que las de la lista (pide una con ' +
+    'id para ver un ejemplo con ejemplo: true): nombre, anio (a. C. en negativo), fronteras? (año del mapa), subtitulo (fecha), ' +
+    'campo [lon, lat] (de buscar_lugar o de una fuente), capital {nombre, en}, gancho/contexto/cierre {centro, zoom}, ' +
+    'contexto.rotulo, bandos (entidades de la época, como en epoca, con color y bando), A y B {color, bando} (A: el ejército ' +
+    'del norte del esquema, mira al sur), piezas [{modelo (pieza de época de buscar_modelos_3d «época»), en: [dx, dy] en ' +
+    'grados desde el campo (filas a ≈ 0,012° = 1 km; A con dy > 0, B con dy < 0), lado, rumbo, desde, tamano}], efectivos y ' +
+    'bajas {valor, prefijo, sufijo, etiqueta} con cifras de fuentes (nunca inventadas), maniobra {rutas, texto}, notaBajas, ' +
+    'final {texto, subtitulo}, fuente. formato 9:16 adapta el reel. idioma "en": proyecto en inglés (escribe entonces los ' +
+    'textos de datos en inglés).',
+  inputSchema: {id: z.string().optional(), datos: z.record(z.any()).optional(), formato: z.enum(['16:9', '9:16']).default('16:9'),
+    idioma: z.enum(['es', 'en']).optional(), ejemplo: z.boolean().optional()},
+}, async ({id, datos, formato, idioma, ejemplo}) => {
+  const lista = leerBatallas();
+  if (!id && !datos) {
+    return texto({batallas: lista.map((b) => ({id: b.id, nombre: b.nombre, nombre_en: b.ficha?.en?.nombre, anio: b.anioTexto, bandos: b.ficha?.es?.bandos})),
+      siguiente: 'batalla_historica({id}) la monta; para una nueva, batalla_historica({datos}) (ejemplo: batalla_historica({id, ejemplo: true})).'});
+  }
+  const b = datos ?? buscarBatalla(id);
+  if (!b) return texto({aviso: `No hay batalla «${id}». Hay: ${lista.map((x) => x.nombre).join(', ')}. Para otra, pásala en datos.`});
+  if (ejemplo) return texto(b);
+  const mal = revisarBatalla(b);
+  if (mal.length) return texto({aviso: 'Datos de la batalla incompletos: no se monta.', problemas: mal});
+  for (const p of b.piezas) exigirModelo(p.modelo);
+  const avisos = [];
+  const llamar = async (n, a) => {
+    const r = await llamarHerramienta(n, a);
+    if (r.j?.avisos?.length) avisos.push(...r.j.avisos.map((x) => `${n}: ${x}`));
+    return r;
+  };
+  await montarBatalla(b, llamar);
+  await llamar('recortar_vidas', {protagonistas: b.bandos.map((x) => x.bando)});
+  if (formato === '9:16') {
+    await llamar('cambiar_formato', {formato: '9:16'});
+    await verticalBatalla(b, llamar, proyectoActual);
+  }
+  if (idioma) {
+    const p = await proyectoActual();
+    p.opciones = {...p.opciones, idioma};
+    await cargar(p);
+  }
+  const p = await proyectoActual();
+  return texto({batalla: b.nombre, formato, elementos: p.elementos.length, duracion: p.duracion,
+    ...(avisos.length ? {avisos} : {}), siguiente: 'vista_previa en 11,5 y 16,5 s para ver el despliegue y la maniobra; luego revisar_proyecto.'});
+});
+
+// Ejércitos de época en formación (servidor/batallas.mjs): «pon a Roma con 3 legiones al oeste de Cannas y a Cartago con
+// caballería en los flancos». Nunca piezas apiladas en un punto.
+servidor.registerTool('ejercito_de_epoca', {
+  title: 'Ejército de época en formación', description: 'Coloca un ejército de piezas 3D de época (falange-hoplita, ' +
+    'cohorte-romana, caballeria-antigua, arqueros-antiguos, elefante-de-guerra, caballeros, arqueros-largos, piqueros, tercio, ' +
+    'mosqueteros, infanteria-napoleonica, coraceros, canon-de-campana, estandartes…; buscar_modelos_3d «época») en formación ' +
+    'real: centro en línea, alas a los lados, vanguardia delante y reserva detrás, con separación entre bloques ' +
+    '(separacionKm, 1 km por defecto: a zoom 12–12,6 los bloques no se tocan) y todos mirando al enemigo. Posición: centro ' +
+    '[lon, lat] o lugar (buscar_lugar), con desplazamiento opcional (oeste_km, norte_km: «3 km al oeste de Cannas» = lugar ' +
+    'Cannas, oeste_km 3). Orientación: hacia (punto [lon, lat] del enemigo, o el centro de su ejército) o rumbo. unidades: ' +
+    '[{modelo, cantidad (1–12), posicion: centro|ala_izquierda|ala_derecha|vanguardia|retaguardia, tamano}]. color y bando ' +
+    'del ejército (tiñen túnicas, escudos y velas; la leyenda los usa). Pon cámara de detalle (zoom 12–12,6) sobre el campo.',
+  inputSchema: {centro: z.array(z.number()).length(2).optional(), lugar: z.string().optional(), oeste_km: z.number().optional(),
+    norte_km: z.number().optional(), hacia: z.array(z.number()).length(2).optional(), rumbo: z.number().optional(),
+    unidades: z.array(z.object({modelo: z.string(), cantidad: z.number().int().min(1).max(12).optional(),
+      posicion: z.enum(['centro', 'ala_izquierda', 'ala_derecha', 'vanguardia', 'retaguardia']).optional(), tamano: z.number().optional()})).min(1),
+    separacionKm: z.number().min(0.3).max(5).optional(), color: z.string().optional(), bando: z.string().optional(),
+    desde: z.number().default(0), hasta: z.number().nullable().optional()},
+}, async (a) => {
+  let c = a.centro;
+  if (!c && a.lugar) {
+    const l = buscar(a.lugar, 1)[0];
+    if (!l) return texto({aviso: `No encuentro «${a.lugar}»: usa buscar_lugar o pasa centro.`});
+    c = l.centro;
+  }
+  if (!c) return texto({aviso: 'Pasa centro [lon, lat] o lugar.'});
+  if (a.oeste_km || a.norte_km) c = [+(c[0] - (a.oeste_km ?? 0) / (111.32 * Math.cos((c[1] * Math.PI) / 180))).toFixed(5), +(c[1] + (a.norte_km ?? 0) / 110.57).toFixed(5)];
+  const rumbo = a.hacia ? rumboHacia(c, a.hacia) : a.rumbo;
+  if (rumbo == null) return texto({aviso: 'Pasa hacia (dónde está el enemigo) o rumbo: el ejército tiene que mirar a alguien.'});
+  for (const u of a.unidades) exigirModelo(u.modelo);
+  const elementos = formacionEjercito({centro: c, rumbo, unidades: a.unidades, separacionKm: a.separacionKm, color: a.color,
+    bando: a.bando, desde: a.desde, hasta: a.hasta ?? null});
+  const p = await proyectoActual();
+  const r = await anadir(p, elementos);
+  return respuestaElementos(r, p);
 });
 
 servidor.registerTool('frente_con_datos', {

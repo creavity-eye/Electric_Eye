@@ -11,12 +11,11 @@
 import {spawn} from 'node:child_process';
 import {existsSync} from 'node:fs';
 import {chromium} from 'playwright-core';
+import {ESPAÑOL} from './espanol.mjs';
 
 const PUERTO = Number(process.argv[2] ?? 5798);
 const servidor = spawn('npx', ['vite', 'preview', '--port', String(PUERTO), '--strictPort', '--host', '127.0.0.1'], {stdio: 'ignore', detached: true});
 const fin = (codigo) => { try { process.kill(-servidor.pid); } catch {} process.exit(codigo); };
-// Español: letras propias o palabras que no existen en inglés. Nombres propios de la marca quedan fuera.
-const ESPAÑOL = /[áéíóúñ¿¡]|\b(de|del|la|las|el|los|con|para|por|que|sin|una?|y|en|más|nuevo|abrir|guardar|trabajos|capturar|borrador|exportar|vídeo|época|hoy|zona|segura|horizontal|formato|cuadrado)\b/i;
 try {
   for (let i = 0; i < 60; i++) {
     if (await fetch(`http://127.0.0.1:${PUERTO}/`).then((r) => r.ok).catch(() => false)) break;

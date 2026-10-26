@@ -1,6 +1,6 @@
 // Pestaña «Historia» (src/historia.ts) con clics reales a 1280, 1440 y 1920 px: la pestaña se ve en la barra y se abre,
 // el año cambia la vista previa de fronteras y «Usar en el proyecto» pone la época, «Abrir» carga Cannas en el editor,
-// un personaje del catálogo, una pieza de época y un arsenal entran en el proyecto. Sin escribir en el chat.
+// un personaje del catálogo y un arsenal entran en el proyecto (las piezas de época ya no se añaden sueltas desde aquí). Sin escribir en el chat.
 // Uso: node scripts/prueba-historia.mjs [puerto] [captura.jpg]   (necesita `npm run build` antes: sirve dist/ con vite preview)
 import {spawn} from 'node:child_process';
 import {existsSync} from 'node:fs';
@@ -83,9 +83,9 @@ try {
     await pag.$$eval('.his-batalla img', (is) => is.forEach((i) => { i.loading = 'eager'; i.scrollIntoView(); }));
     await pag.waitForFunction(() => [...document.querySelectorAll('.his-batalla img')].every((i) => i.complete), null, {timeout: 15000});
     const ps = await portadas();
-    if (ps.length !== 4) fallos.push(`${f}: ${ps.length} portadas (esperadas 4)`);
+    if (ps.length < 8) fallos.push(`${f}: ${ps.length} portadas (esperadas ≥ 8)`);
     for (const p of ps) {
-      if (!p.w || /plantilla-batalla/.test(p.src) || !/portadas|cannas|gaugamela|hastings|waterloo/.test(p.src) || Math.abs(p.w / p.h - r) > 0.03)
+      if (!p.w || /plantilla-batalla/.test(p.src) || !/portadas|cannas|gaugamela|hastings|waterloo|maraton|zama|azincourt|austerlitz/.test(p.src) || Math.abs(p.w / p.h - r) > 0.03)
         fallos.push(`${f}: portada mala ${JSON.stringify(p)}`);
     }
   }
@@ -139,12 +139,9 @@ try {
   const per = (await proyecto()).elementos.filter((e) => e.tipo === 'personaje').at(-1);
   if (!/churchill/i.test(JSON.stringify(per))) fallos.push('el personaje añadido no es Churchill');
 
-  // Pieza de época.
+  // Sin botones de piezas de época sueltas (salían apiladas en el centro del mapa): los ejércitos se piden al chat.
   await pulsar('[data-vista=historia]');
-  await pulsar('[data-pieza=falange-hoplita]');
-  await pag.waitForTimeout(300);
-  if (!(await proyecto()).elementos.some((e) => e.tipo === 'pin' && e.icono === 'falange-hoplita')) fallos.push('la falange no entró en el proyecto');
-  await pulsar('[data-vista=historia]');
+  if (await pag.$('[data-pieza]')) fallos.push('la pestaña sigue teniendo botones de piezas de época sueltas');
 
   // Arsenal.
   const opciones = await pag.$$eval('#his-arsenal-pais option', (o) => o.length);
@@ -167,5 +164,5 @@ try {
   }
 } catch (e) { fallos.push(String(e?.stack ?? e)); }
 try { await nav?.close(); } catch {}
-console.log(fallos.length ? fallos.join('\n') : 'pestaña Historia: año y fronteras con encuadre, zoom y paneo, portadas de batalla, Cannas y Waterloo abiertos, personaje, pieza de época y arsenal añadidos');
+console.log(fallos.length ? fallos.join('\n') : 'pestaña Historia: año y fronteras con encuadre, zoom y paneo, portadas de batalla, Cannas y Waterloo abiertos, personaje y arsenal añadidos');
 fin(fallos.length ? 1 : 0);

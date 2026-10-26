@@ -6,8 +6,9 @@
 // locución) no se toca. El código interno y los ids no cambian.
 import type {Proyecto} from './proyecto';
 
-/** Campos con texto de pantalla en elementos, entradas de leyenda, barras y en el propio proyecto. */
-const CAMPOS = new Set(['texto', 'subtitulo', 'nombre', 'etiqueta', 'titulo', 'pie', 'conclusion', 'fuente', 'rotulo', 'unidad']);
+/** Campos con texto de pantalla en elementos, entradas de leyenda, barras y en el propio proyecto («prefijo» y «sufijo»
+ *  de las cifras: « horas», «7.000–»). */
+const CAMPOS = new Set(['texto', 'subtitulo', 'nombre', 'etiqueta', 'titulo', 'pie', 'conclusion', 'fuente', 'rotulo', 'unidad', 'prefijo', 'sufijo']);
 
 const MESES: Record<string, string> = {ENE: 'JAN', ABR: 'APR', AGO: 'AUG', DIC: 'DEC'};
 const MESES_ABREV: Record<string, string> = {'ene.': 'Jan.', 'feb.': 'Feb.', 'mar.': 'Mar.', 'abr.': 'Apr.', 'may.': 'May',

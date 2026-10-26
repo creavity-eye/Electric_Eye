@@ -1,0 +1,190 @@
+// Batallas históricas con datos (public/batallas/batallas.json) y la plantilla «Batalla histórica» de 28 s: gancho con la
+// época, contexto con la distancia desde la capital, despliegue con piezas de época, maniobra con flechas antiguas,
+// desenlace con las cifras de las fuentes y cierre. La usan la herramienta batalla_historica del conector
+// (servidor/mcp.mjs: el chat la monta por prompt, de la lista o con datos nuevos) y scripts/plantillas/casos.mjs (que
+// genera los proyectos de la pestaña Historia, scripts/plantillas/proyectos/batalla-historica-<id>.<formato>.json).
+// `llamar(herramienta, args)` devuelve {j} (el JSON de la respuesta); `proyecto()` el proyecto abierto.
+import {readFileSync} from 'node:fs';
+import {dirname, join} from 'node:path';
+import {fileURLToPath} from 'node:url';
+
+const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..');
+
+/** Las batallas del archivo (sin caché: el archivo puede crecer mientras el servidor sigue abierto). */
+export const leerBatallas = () => JSON.parse(readFileSync(join(RAIZ, 'public', 'batallas', 'batallas.json'), 'utf8')).batallas;
+
+/** Busca una batalla por id o nombre (en español o en inglés, sin tildes ni mayúsculas). */
+export const buscarBatalla = (q) => {
+  const n = (s) => String(s ?? '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/^(batalla de|battle of)\s+/, '').trim();
+  const k = n(q);
+  return leerBatallas().find((b) => [b.id, b.nombre, b.ficha?.en?.nombre].some((x) => n(x) === k)) ?? null;
+};
+
+/** Id del proyecto generado (la batalla de Cannas conserva el nombre de la plantilla original). */
+export const idProyecto = (b) => b.proyecto ?? `batalla-historica-${b.id}`;
+
+/**
+ * Comprueba los datos de una batalla y devuelve la lista de problemas (vacía si vale). Campos obligatorios: nombre,
+ * anio, subtitulo, campo, capital {nombre, en}, gancho, contexto, cierre, bandos, A, B, piezas, efectivos, bajas, final, fuente.
+ */
+export const revisarBatalla = (b) => {
+  const mal = [];
+  const lonlat = (x) => Array.isArray(x) && x.length === 2 && x.every(Number.isFinite) && Math.abs(x[0]) <= 180 && Math.abs(x[1]) <= 85;
+  for (const k of ['nombre', 'subtitulo', 'fuente']) if (!b?.[k]) mal.push(`falta «${k}»`);
+  if (!Number.isInteger(b?.anio)) mal.push('«anio» tiene que ser un entero (a. C. en negativo)');
+  if (!lonlat(b?.campo)) mal.push('«campo» tiene que ser [lon, lat]');
+  if (!b?.capital?.nombre || !lonlat(b?.capital?.en)) mal.push('«capital» tiene que ser {nombre, en: [lon, lat]}');
+  for (const k of ['gancho', 'contexto', 'cierre']) if (!lonlat(b?.[k]?.centro) || !Number.isFinite(b?.[k]?.zoom)) mal.push(`«${k}» tiene que ser {centro: [lon, lat], zoom}`);
+  if (!lonlat(b?.contexto?.rotulo)) mal.push('«contexto.rotulo» tiene que ser [lon, lat] (donde va la distancia)');
+  if (!Array.isArray(b?.bandos) || b.bandos.length < 2) mal.push('«bandos»: al menos dos entidades de la época {nombre, color, bando}');
+  for (const k of ['A', 'B']) if (!b?.[k]?.color || !b?.[k]?.bando) mal.push(`«${k}» tiene que ser {color, bando}`);
+  if (!Array.isArray(b?.piezas) || b.piezas.length < 4) mal.push('«piezas»: al menos cuatro piezas de época {modelo, en: [dx, dy], lado: "A"|"B", rumbo, desde}');
+  for (const p of b?.piezas ?? []) if (!p.modelo || !Array.isArray(p.en) || !['A', 'B'].includes(p.lado)) { mal.push(`pieza mal formada: ${JSON.stringify(p)}`); break; }
+  for (const k of ['efectivos', 'bajas']) if (!Number.isFinite(b?.[k]?.valor) || !b?.[k]?.etiqueta) mal.push(`«${k}» tiene que ser {valor, etiqueta, prefijo?, sufijo?} con la cifra de la fuente`);
+  if (!b?.final?.texto) mal.push('«final» tiene que ser {texto, subtitulo}');
+  return mal;
+};
+
+/** Monta la batalla en el proyecto abierto (16:9), llamada a llamada, como lo haría el chat siguiendo la receta. */
+export async function montarBatalla(b, llamar) {
+  await llamar('escribir_plan', {plan: b.plan ?? `${b.nombre} (28 s): gancho con la época y el título; contexto: el lugar y la ` +
+    `distancia desde ${b.capital.nombre}; despliegue de los dos ejércitos con piezas de época; la maniobra con flechas antiguas; ` +
+    'desenlace con las cifras de las fuentes; cierre.'});
+  await llamar('nuevo_proyecto', {nombre: b.nombre, duracion: 28, fuente: b.fuente});
+  const C = b.campo;
+  const {j: km} = await llamar('medir', {puntos: [b.capital.en, C]});
+  // El esquema se dibuja como el de Cannas (41,3° N) a la misma escala de pantalla: en Mercator un grado de latitud ocupa
+  // más cuanto más al norte, así que los desplazamientos norte–sur se encogen con cos(lat).
+  const k = Math.cos((C[1] * Math.PI) / 180) / Math.cos((41.296 * Math.PI) / 180);
+  const d = (dx, dy) => [+(C[0] + dx).toFixed(4), +(C[1] + dy * k).toFixed(4)];
+  await llamar('planos_de_camara', {planos: [
+    {tipo: 'zoom_in', desde: 0, duracion: 5, centro: b.gancho.centro, zoom: b.gancho.zoom},
+    {tipo: 'plano_medio', desde: 5, duracion: 4, centro: b.contexto.centro, zoom: b.contexto.zoom},
+    {tipo: 'detalle', desde: 9, duracion: 5, centro: d(0, 0.004), zoom: 12.6},
+    {tipo: 'detalle', desde: 14, duracion: 5, centro: d(0, 0.006), zoom: 12.4},
+    {tipo: 'plano_medio', desde: 19, duracion: 5, centro: d(0, 0.004), zoom: 11.6},
+    {tipo: 'zoom_out', desde: 24, duracion: 4, centro: b.cierre.centro, zoom: b.cierre.zoom},
+  ]});
+  // Época: los bandos pintados en los planos de contexto; en el campo de batalla, el mapa del año sin relleno (las piezas
+  // de cada bando, sobre un fondo de su color, no se verían).
+  const fr = b.fronteras != null ? {fronteras: b.fronteras} : {};
+  await llamar('epoca', {anio: b.anio, ...fr, desde: 0, hasta: 9.2, paises: b.bandos});
+  await llamar('epoca', {anio: b.anio, ...fr, desde: 9, hasta: 24.2, fundido: 0.4, paises: [], fecha: false});
+  await llamar('epoca', {anio: b.anio, ...fr, desde: 24, hasta: null, fundido: 0.4, paises: b.bandos, fecha: false});
+  const lado = (l) => (l === 'A' ? b.A : b.B);
+  await llamar('anadir_elementos', {elementos: [
+    {tipo: 'titulo', texto: b.nombre, subtitulo: b.subtitulo, desde: 0, hasta: 4.9, lectura: 'titulo', cruza: true},
+    {tipo: 'pin', en: C, texto: b.nombre.toUpperCase(), ...b.pin ?? b.A, desde: 5.05, hasta: 9},
+    {tipo: 'ruta', puntos: [b.capital.en, C], color: '#F7F1E3', trazo: 5, nombre: `De ${b.capital.nombre} a ${b.nombre}`, desde: 5.05, hasta: 9},
+    {tipo: 'texto', en: b.contexto.rotulo, texto: km.texto, desde: 5.3, hasta: 9},
+    ...b.piezas.map((p) => ({tipo: 'modelo', modelo: p.modelo, en: d(p.en[0], p.en[1]), ...lado(p.lado), rumbo: p.rumbo ?? (p.lado === 'A' ? 180 : 0),
+      tamano: p.tamano ?? 1.4, desde: p.desde ?? (p.lado === 'A' ? 9.1 : 9.3), hasta: 24})),
+    {tipo: 'cifra', ...b.efectivos, desde: 9.4, hasta: 13.8, cruza: true},
+    ...(b.maniobra?.rutas ?? []).map((r) => ({tipo: 'ruta', estilo: 'antigua', anchoKm: 0.12, ...lado(r.lado), nombre: r.nombre, trazo: 3,
+      puntos: r.puntos.map((q) => d(q[0], q[1])), desde: r.desde ?? 14.1, hasta: 24})),
+    ...(b.maniobra?.texto ? [{tipo: 'texto', texto: b.maniobra.texto, en: d(0, 0.026), desde: 14.4, hasta: 18.8}] : []),
+    {tipo: 'cifra', ...b.bajas, desde: 19.2, hasta: 23.6, cruza: true},
+    ...(b.notaBajas ? [{tipo: 'texto', texto: b.notaBajas, en: d(0, -0.02), desde: 19.6, hasta: 23.6}] : []),
+    {tipo: 'zona', en: C, estilo: 'objetivo', radioKm: 10, ...b.pin ?? b.A, nombre: `Campo de ${b.nombre}`, desde: 24.05, hasta: 28},
+    {tipo: 'titulo', ...b.final, desde: 24.2, hasta: 28, lectura: 'cta'},
+  ]});
+}
+
+/**
+ * 9:16 de una batalla, después de cambiar_formato: el reencuadre deja el campo tan lejos que las piezas se funden en un
+ * bloque bajo las cifras. Sobre la cámara ya reencuadrada (mismos planos, cortes y curvas): más cenital de 9 a 24 s (38°
+ * en vez de 55°) para que las filas no se tapen, el desenlace un poco más abajo, y la formación abierta a lo alto.
+ */
+export async function verticalBatalla(b, llamar, proyecto) {
+  const sube = b.sube ?? 1, maniobra = b.maniobra9x16 ?? 0;
+  const camara = (await proyecto()).camara;
+  const gancho = (k) => k.t < 5 && b.gancho9x16;
+  const contexto = (k) => k.t >= 5 && k.t < 9 && b.contexto9x16;
+  const contexto0 = camara.find((k) => k.t >= 5 && k.t < 9);
+  const campo = (k) => k.t >= 9 && k.t < 24;
+  const escala = (lat) => Math.cos((lat * Math.PI) / 180) / Math.cos((41.296 * Math.PI) / 180);
+  await llamar('poner_camara', {tomas: camara.map((k) => ({t: k.t, rumbo: k.rumbo ?? 0,
+    centro: k.t >= 19 && k.t < 24 ? [k.centro[0], +(k.centro[1] + (b.desenlace9x16?.sube ?? 0) + sube * 0.012 * escala(k.centro[1])).toFixed(5)]
+      : k.t >= 14 && k.t < 19 && maniobra ? [k.centro[0], +(k.centro[1] - maniobra * escala(k.centro[1])).toFixed(5)]
+      : gancho(k) ? [b.gancho9x16.lon, k.centro[1]]
+      : contexto(k) ? [+((b.capital.en[0] + b.campo[0]) / 2).toFixed(5), b.contexto9x16.lat ?? contexto0.centro[1]] : k.centro,
+    zoom: gancho(k) && b.gancho9x16.zoom != null ? +(k.zoom + b.gancho9x16.zoom).toFixed(3)
+      : contexto(k) ? +(contexto0.zoom + b.contexto9x16.zoom).toFixed(3)
+      : k.t >= 19 && k.t < 24 && b.desenlace9x16?.zoom ? +(k.zoom + b.desenlace9x16.zoom).toFixed(3) : k.zoom,
+    ...(contexto(k) ? {rumbo: 0} : {}), inclinacion: campo(k) ? 38 : k.inclinacion, curva: k.curva ?? 'suave',
+    vuelo: Boolean(k.vuelo), corte: Boolean(k.corte), ...(k.foco != null ? {foco: k.foco} : {}),
+    ...(k.apertura != null ? {apertura: k.apertura} : {}), ...(k.plano ? {plano: k.plano} : {}),
+    ...(k.ritmo ? {ritmo: true} : {})}))});
+  if (b.desenlace9x16?.notaEnCifra) {
+    const els = (await proyecto()).elementos;
+    const nota = els.find((e) => e.tipo === 'texto' && e.desde === 19.6);
+    const cifra = els.find((e) => e.tipo === 'cifra' && e.desde === 19.2);
+    if (nota && cifra) {
+      await llamar('editar_elemento', {id: cifra.id, cambios: {etiqueta: `${cifra.etiqueta} · ${b.desenlace9x16.notaEnCifra}`, hasta: 24}});
+      await llamar('borrar_elementos', {ids: [nota.id]});
+    }
+  }
+  if (b.contexto?.rotulo9x16) {
+    const r = (await proyecto()).elementos.find((e) => e.tipo === 'texto' && e.en?.[0] === b.contexto.rotulo[0] && e.en?.[1] === b.contexto.rotulo[1]);
+    if (r) await llamar('editar_elemento', {id: r.id, cambios: {en: b.contexto.rotulo9x16}});
+  }
+  if (b.contexto9x16?.trazo != null) {
+    const r = (await proyecto()).elementos.find((e) => e.tipo === 'ruta' && e.nombre === `De ${b.capital.nombre} a ${b.nombre}`);
+    if (r) await llamar('editar_elemento', {id: r.id, cambios: {trazo: b.contexto9x16.trazo}});
+  }
+  const [fx, fy] = b.formacion9x16 ?? [1, 1.4];
+  const C = b.campo;
+  const mover = (q) => [+(C[0] + (q[0] - C[0]) * fx).toFixed(5), +(C[1] + (q[1] - C[1]) * fy).toFixed(5)];
+  const cerca = (q) => Array.isArray(q) && Math.abs(q[0] - C[0]) < 0.1 && Math.abs(q[1] - C[1]) < 0.1;
+  for (const e of (await proyecto()).elementos) {
+    if (!((e.desde ?? 0) >= 9 && (e.desde ?? 0) < 24)) continue;
+    if ((e.tipo === 'modelo' || (e.tipo === 'pin' && e.estilo === 'ficha')) && cerca(e.en)) await llamar('editar_elemento', {id: e.id, cambios: {en: mover(e.en)}});
+    else if (e.tipo === 'ruta' && e.puntos?.every(cerca)) await llamar('editar_elemento', {id: e.id, cambios: {puntos: e.puntos.map(mover)}});
+  }
+}
+
+// ── Ejércitos de época en formación (herramienta ejercito_de_epoca) ───────────────────────────────────────────────
+
+const R = Math.PI / 180;
+/** Punto a `este` y `norte` km de `en` ([lon, lat]). */
+const moverKm = (en, este, norte) => [+(en[0] + este / (111.32 * Math.cos(en[1] * R))).toFixed(5), +(en[1] + norte / 110.57).toFixed(5)];
+/** Rumbo (grados desde el norte, sentido horario) de `a` hacia `b`. */
+export const rumboHacia = (a, b) => {
+  const este = (b[0] - a[0]) * Math.cos(((a[1] + b[1]) / 2) * R), norte = b[1] - a[1];
+  return (Math.atan2(este, norte) / R + 360) % 360;
+};
+
+/**
+ * Formación de un ejército de época: bloques en filas, sin apilar. El frente es perpendicular al rumbo hacia el enemigo;
+ * el centro va en línea, las alas a los lados del centro, la vanguardia delante y la reserva detrás. Separación entre
+ * bloques en km (por defecto 1, la de las batallas de la plantilla a zoom 12,5); cada bloque mira al enemigo.
+ * unidades: [{modelo, cantidad?, posicion?: centro|ala_izquierda|ala_derecha|vanguardia|retaguardia, tamano?}]
+ * Devuelve los elementos «modelo» listos para anadir_elementos.
+ */
+export const formacionEjercito = ({centro, rumbo, unidades, separacionKm = 1, fondoKm = 0.8, color, bando, desde = 0, hasta = null, tamano = 1.4}) => {
+  const b = rumbo * R;
+  // Ejes: adelante (hacia el enemigo) y derecha (mirando al enemigo).
+  const ad = [Math.sin(b), Math.cos(b)], de = [Math.cos(b), -Math.sin(b)];
+  const en = (x, y) => moverKm(centro, x * de[0] + y * ad[0], x * de[1] + y * ad[1]);
+  const grupos = {centro: [], ala_izquierda: [], ala_derecha: [], vanguardia: [], retaguardia: []};
+  for (const u of unidades) for (let i = 0; i < Math.max(1, Math.min(12, u.cantidad ?? 1)); i++) (grupos[u.posicion ?? 'centro'] ?? grupos.centro).push(u);
+  const s = separacionKm;
+  const fila = (lista, x0, y) => lista.map((u, i) => ({u, x: x0 + (i - (lista.length - 1) / 2) * s, y}));
+  // Hasta 5 bloques por fila; más, en una segunda fila detrás (escalonada medio paso).
+  const filas = (lista, x0, y, sentido = -1) => {
+    const out = [];
+    for (let f = 0; f * 5 < lista.length; f++) out.push(...fila(lista.slice(f * 5, f * 5 + 5), x0 + (f % 2) * s * 0.5, y + sentido * f * fondoKm));
+    return out;
+  };
+  const anchoCentro = Math.max(1, Math.min(5, grupos.centro.length)) * s;
+  const ancho = (l) => Math.max(1, Math.min(5, l.length)) * s;
+  const sitios = [
+    ...filas(grupos.centro, 0, 0),
+    ...filas(grupos.ala_izquierda, -(anchoCentro / 2 + ancho(grupos.ala_izquierda) / 2 + s * 0.5), 0),
+    ...filas(grupos.ala_derecha, anchoCentro / 2 + ancho(grupos.ala_derecha) / 2 + s * 0.5, 0),
+    ...filas(grupos.vanguardia, 0, fondoKm * 1.2, 1),
+    ...filas(grupos.retaguardia, 0, -fondoKm * 1.4 - Math.floor((grupos.centro.length - 1) / 5) * fondoKm),
+  ];
+  return sitios.map(({u, x, y}) => ({tipo: 'modelo', modelo: u.modelo, en: en(x, y), rumbo: Math.round(rumbo), tamano: u.tamano ?? tamano,
+    ...(color ? {color} : {}), ...(bando ? {bando} : {}), desde, hasta}));
+};

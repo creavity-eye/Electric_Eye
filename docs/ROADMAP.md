@@ -70,6 +70,16 @@ campos del inspector, galería, ciudades, renders, chat y avisos. El código int
 - Pruebas: `scripts/prueba-mensajes-en.mjs` (catálogo, capas, escenarios y 150+ mensajes de revisar_proyecto, en la
   puerta) y `scripts/prueba-idioma.mjs` parte 3 (desplegable de modelos, fichas del Leopard 2A7 y la Torre Eiffel,
   búsqueda «Iron Dome» y vuelta a «ES»).
+- Pestaña Historia y batallas en inglés (26-10): textos de la pestaña por `src/i18n.ts` (diccionario y patrones con
+  años), datos pintados en el idioma de la interfaz (nombres y bandos de las batallas en `public/batallas/batallas.json`,
+  `ficha.en`; cargos de los líderes en `src/historia-en.ts`, 91 cargos; países del arsenal); una batalla abierta con «EN»
+  entra como proyecto en inglés (`proyectoEnIngles`, la tabla `textos-en.json` con los textos de las 8 batallas y los
+  `prefijo`/`sufijo` de las cifras). Prueba: `scripts/prueba-historia-en.mjs` (en la puerta).
+- Historia rediseñada (26-10): batallas con datos (`public/batallas/batallas.json`, 8: Cannas, Gaugamela, Hastings,
+  Waterloo, Maratón, Zama, Azincourt, Austerlitz) con buscador y filtro por época; «Abrir» deja el cabezal en el despliegue
+  (antes quedaba en 0 s, sin nada a la vista); más batallas por prompt (herramienta `batalla_historica`) y ejércitos de época
+  en formación dentro de un escenario (`ejercito_de_epoca`; ya no hay botones que suelten piezas apiladas). Hoja de
+  capturas: `docs/img/historia-batallas.jpg`.
 - Falta: narración (locución) y miniaturas de la galería en inglés; arsenales por país (`servidor/datos/arsenales.json`)
   y estilos importados; avisos poco frecuentes de herramientas sin patrón (salen en español).
 

@@ -2461,16 +2461,22 @@ iniciarHistoria({
     usarEpoca(anio);
     galeria.mostrar('editor');
   },
-  abrirProyecto: (datos) => {
+  abrirProyecto: (datos, momento) => {
+    // Con el cabezal en un segundo donde se ve la batalla (despliegue), no en el 0 (título aún sin entrar, mapa vacío).
+    if (momento != null) t = momento;
     cargarProyecto(normalizar(datos));
     galeria.mostrar('editor');
   },
   anadirPersonaje,
-  anadirPieza: (clave) => {
-    const pz = piezaPorClave(clave);
-    const c = map.getCenter();
-    nuevo({tipo: 'pin', nombre: pz?.nombre ?? clave, en: [+c.lng.toFixed(4), +c.lat.toFixed(4)], texto: '', color: BANDOS.aliado,
-      estilo: 'ficha', etiqueta: 'ninguna', icono: clave, forma: 'unidad', rumbo: 90, tamano: 1, desde: ajustarFps(t), hasta: null, fundido: 0.2});
+  pedirAlChat: (texto) => {
+    // Batalla nueva por prompt (herramienta batalla_historica): el pedido queda escrito en el chat de Claude, sin enviar.
+    galeria.mostrar('editor');
+    document.getElementById('pest-claude')?.click();
+    const caja = document.getElementById('chat-texto') as HTMLTextAreaElement | null;
+    if (caja) {
+      caja.value = texto;
+      caja.focus();
+    }
   },
   colocarArsenal,
 });
