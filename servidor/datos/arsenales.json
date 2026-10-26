@@ -45,9 +45,7 @@
    },
    "dron": {
     "real": "MQ-9 Reaper",
-    "pieza": "dron",
-    "aprox": true,
-    "falta": "MQ-9 Reaper"
+    "pieza": "mq-9"
    },
    "bombardero": {
     "real": "B-2 Spirit (y B-52H, B-1B)",
@@ -215,9 +213,7 @@
    },
    "helicoptero": {
     "real": "AH-64D Saraf",
-    "pieza": "ah-64e",
-    "aprox": true,
-    "falta": "AH-64D Saraf (la pieza es AH-64E)"
+    "pieza": "ah-64d"
    },
    "submarino": {
     "real": "Clase Dolphin",
@@ -260,9 +256,7 @@
    },
    "helicoptero": {
     "real": "AH-1J Cobra",
-    "pieza": "helicoptero",
-    "aprox": true,
-    "falta": "AH-1J Cobra"
+    "pieza": "ah-1j"
    },
    "submarino": {
     "real": "Clase Kilo (Tareq)",
@@ -354,9 +348,7 @@
    },
    "dron": {
     "real": "MQ-9 Reaper",
-    "pieza": "dron",
-    "aprox": true,
-    "falta": "MQ-9 Reaper"
+    "pieza": "mq-9"
    },
    "bombardero": null,
    "consultado": "2026-10-25",
@@ -397,9 +389,7 @@
    },
    "submarino": {
     "real": "Clase Reis (Type 214TN)",
-    "pieza": "type-212a",
-    "aprox": true,
-    "falta": "Reis / Type 214TN"
+    "pieza": "type-214"
    },
    "dron": {
     "real": "Bayraktar TB2",
@@ -445,9 +435,7 @@
    },
    "dron": {
     "real": "IAI Heron",
-    "pieza": "heron-tp",
-    "aprox": true,
-    "falta": "IAI Heron Mk I/II (la pieza es Heron TP)"
+    "pieza": "heron-1"
    },
    "bombardero": null,
    "consultado": "2026-10-25",
@@ -523,9 +511,8 @@
    },
    "helicoptero": {
     "real": "AH-64DJ / AH-1S",
-    "pieza": "ah-64e",
-    "aprox": true,
-    "falta": "AH-64DJ / AH-1S"
+    "pieza": "ah-64d",
+    "alternativa": "ah-1j"
    },
    "submarino": {
     "real": "Clase Taigei",
@@ -533,9 +520,7 @@
    },
    "dron": {
     "real": "RQ-4B Global Hawk",
-    "pieza": "dron",
-    "aprox": true,
-    "falta": "RQ-4B Global Hawk"
+    "pieza": "rq-4b"
    },
    "bombardero": null,
    "consultado": "2026-10-25",
@@ -577,9 +562,7 @@
    },
    "dron": {
     "real": "RQ-4B Global Hawk",
-    "pieza": "dron",
-    "aprox": true,
-    "falta": "RQ-4B Global Hawk"
+    "pieza": "rq-4b"
    },
    "bombardero": null,
    "consultado": "2026-10-25",
@@ -617,9 +600,7 @@
    },
    "helicoptero": {
     "real": "Mi-24D",
-    "pieza": "mi-28nm",
-    "aprox": true,
-    "falta": "Mi-24D (la pieza es Mi-28NM)"
+    "pieza": "mi-24d"
    },
    "submarino": {
     "real": "Sinpo (Gorae / Hero Kim Kun Ok)",
@@ -662,9 +643,7 @@
    },
    "submarino": {
     "real": "Agosta 90B (Khalid)",
-    "pieza": "submarino",
-    "aprox": true,
-    "falta": "Agosta 90B"
+    "pieza": "agosta-90b"
    },
    "dron": {
     "real": "Wing Loong II",
@@ -746,15 +725,11 @@
    },
    "submarino": {
     "real": "Type 209/1400mod",
-    "pieza": "type-212a",
-    "aprox": true,
-    "falta": "Type 209/1400"
+    "pieza": "type-209"
    },
    "dron": {
     "real": "Wing Loong",
-    "pieza": "wing-loong-2",
-    "aprox": true,
-    "falta": "Wing Loong I (la pieza es II)"
+    "pieza": "wing-loong-1"
    },
    "bombardero": null,
    "consultado": "2026-10-25",
@@ -776,9 +751,7 @@
    },
    "buque": {
     "real": "Fragata clase Oliver Hazard Perry (Gen. K. Pułaski); Miecznik en construcción",
-    "pieza": "f125",
-    "aprox": true,
-    "falta": "Oliver Hazard Perry / Miecznik"
+    "pieza": "miecznik"
    },
    "misil": {
     "real": "NSM (unidad costera)",
@@ -790,9 +763,7 @@
    },
    "helicoptero": {
     "real": "Mi-24 / AH-64D (préstamo; AH-64E pedidos)",
-    "pieza": "ah-64e",
-    "aprox": true,
-    "falta": "Mi-24 / AH-64D"
+    "pieza": "mi-24d"
    },
    "submarino": {
     "real": "ORP Orzeł (Kilo)",
@@ -838,9 +809,7 @@
    },
    "submarino": {
     "real": "Clase Hai Lung (Hai Kun en pruebas)",
-    "pieza": "hai-kun",
-    "aprox": true,
-    "falta": "Hai Lung (Zwaardvis mod.)"
+    "pieza": "hai-lung"
    },
    "dron": null,
    "bombardero": null,
@@ -867,19 +836,16 @@
    },
    "misil": {
     "real": "Exocet / MANSUP (antibuque)",
-    "pieza": "exocet",
-    "falta": "MANSUP"
+    "pieza": "mansup"
    },
    "defensa": {
     "real": "Gepard 1A2 / RBS 70",
     "pieza": "gepard-1a2",
-    "falta": "RBS 70"
+    "alternativa": "rbs-70"
    },
    "helicoptero": {
     "real": "HM-1 Pantera / AS550 Fennec",
-    "pieza": "helicoptero",
-    "aprox": true,
-    "falta": "AS565 Pantera / AS550 Fennec"
+    "pieza": "as565-panther"
    },
    "submarino": {
     "real": "Clase Riachuelo (Scorpène)",
@@ -913,9 +879,7 @@
    },
    "misil": {
     "real": "Otomat / Teseo Mk2",
-    "pieza": "exocet",
-    "aprox": true,
-    "falta": "Otomat / Teseo Mk2"
+    "pieza": "otomat"
    },
    "defensa": {
     "real": "SAMP/T",
@@ -931,9 +895,7 @@
    },
    "dron": {
     "real": "MQ-9 Reaper",
-    "pieza": "dron",
-    "aprox": true,
-    "falta": "MQ-9 Reaper"
+    "pieza": "mq-9"
    },
    "bombardero": null,
    "consultado": "2026-10-25",
@@ -951,9 +913,7 @@
    },
    "carro": {
     "real": "Leopardo 2E",
-    "pieza": "leopard-2a7",
-    "aprox": true,
-    "falta": "Leopardo 2E"
+    "pieza": "leopard-2a6"
    },
    "buque": {
     "real": "Juan Carlos I (L61)",
@@ -977,9 +937,7 @@
    },
    "dron": {
     "real": "MQ-9 Reaper",
-    "pieza": "dron",
-    "aprox": true,
-    "falta": "MQ-9 Reaper"
+    "pieza": "mq-9"
    },
    "bombardero": null,
    "consultado": "2026-10-25",
@@ -1044,9 +1002,7 @@
    },
    "buque": {
     "real": "Fragata FDI HN (Belharra)",
-    "pieza": "fremm",
-    "aprox": true,
-    "falta": "FDI HN (Belharra)"
+    "pieza": "fdi"
    },
    "misil": {
     "real": "SCALP EG (Mirage 2000-5)",
@@ -1058,15 +1014,11 @@
    },
    "helicoptero": {
     "real": "AH-64A/D Apache",
-    "pieza": "ah-64e",
-    "aprox": true,
-    "falta": "AH-64A/D (la pieza es AH-64E)"
+    "pieza": "ah-64d"
    },
    "submarino": {
     "real": "Clase Papanikolis (Type 214)",
-    "pieza": "type-212a",
-    "aprox": true,
-    "falta": "Papanikolis / Type 214"
+    "pieza": "type-214"
    },
    "dron": null,
    "bombardero": null,
@@ -1081,9 +1033,7 @@
    "fuente": "https://en.wikipedia.org/wiki/List_of_equipment_of_the_Canadian_Armed_Forces ; https://en.wikipedia.org/wiki/Royal_Canadian_Air_Force ; https://en.wikipedia.org/wiki/Harpoon_(missile) ; https://en.wikipedia.org/wiki/Upholder/Victoria-class_submarine",
    "caza": {
     "real": "CF-188 Hornet",
-    "pieza": "fa-18",
-    "aprox": true,
-    "falta": "CF-188 Hornet (Hornet clásico)"
+    "pieza": "cf-188"
    },
    "carro": {
     "real": "Leopard 2A6M / 2A4M CAN",
@@ -1100,9 +1050,7 @@
    },
    "defensa": {
     "real": "RBS 70 NG",
-    "pieza": "poprad",
-    "aprox": true,
-    "falta": "RBS 70 NG"
+    "pieza": "rbs-70"
    },
    "helicoptero": {
     "real": "CH-147F Chinook",
@@ -1110,9 +1058,7 @@
    },
    "submarino": {
     "real": "Clase Victoria",
-    "pieza": "submarino",
-    "aprox": true,
-    "falta": "Clase Victoria (Upholder)"
+    "pieza": "victoria"
    },
    "dron": null,
    "bombardero": null,
@@ -1145,9 +1091,8 @@
    },
    "defensa": {
     "real": "Starstreak / Oerlikon Skyshield",
-    "pieza": "poprad",
-    "aprox": true,
-    "falta": "Starstreak / Oerlikon Skyshield"
+    "pieza": "starstreak",
+    "alternativa": "skyshield"
    },
    "helicoptero": {
     "real": "AH-64E Apache",
@@ -1155,9 +1100,7 @@
    },
    "submarino": {
     "real": "Clase Nagapasa (Chang Bogo / Type 209)",
-    "pieza": "type-212a",
-    "aprox": true,
-    "falta": "Nagapasa / Type 209/1400"
+    "pieza": "type-209"
    },
    "dron": {
     "real": "CH-4B",
@@ -1179,9 +1122,8 @@
    },
    "carro": {
     "real": "T-90S (y T-54/T-55, el grueso)",
-    "pieza": "t-90m",
-    "aprox": true,
-    "falta": "T-90S / T-54/T-55"
+    "pieza": "t-90s",
+    "alternativa": "t-55"
    },
    "buque": {
     "real": "Gepard 3.9",
@@ -1220,9 +1162,7 @@
    },
    "carro": {
     "real": "T-90SA",
-    "pieza": "t-90m",
-    "aprox": true,
-    "falta": "T-90SA"
+    "pieza": "t-90s"
    },
    "buque": {
     "real": "MEKO A-200AN",
@@ -1246,9 +1186,7 @@
    },
    "dron": {
     "real": "CH-4 / CH-5",
-    "pieza": "ch-4",
-    "aprox": true,
-    "falta": "CH-5"
+    "pieza": "ch-5"
    },
    "bombardero": null,
    "consultado": "2026-10-25",
@@ -1301,9 +1239,7 @@
    "fuente": "https://en.wikipedia.org/wiki/List_of_equipment_of_the_United_Arab_Emirates_Army ; https://en.wikipedia.org/wiki/United_Arab_Emirates_Air_Force ; https://en.wikipedia.org/wiki/United_Arab_Emirates_Navy",
    "caza": {
     "real": "F-16E/F Block 60 Desert Falcon",
-    "pieza": "f-16",
-    "aprox": true,
-    "falta": "F-16E/F Block 60"
+    "pieza": "f-16-block60"
    },
    "carro": {
     "real": "Leclerc",

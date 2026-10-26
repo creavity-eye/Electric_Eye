@@ -48,7 +48,7 @@ try {
       HTMLAnchorElement.prototype.click = function () { if (this.download) window.__descargas.push(`${this.download}@${Math.round(performance.now())}`); return c.call(this); }; });
     const abrir = async () => {
       await pag.goto(`http://127.0.0.1:${PUERTO}/?puente=${PUENTE}`);
-      await pag.click('[data-vista=editor]');
+      await pag.click('[data-vista=editor]', {timeout: 120000});
       await pag.waitForFunction(() => typeof window.eeProyecto === 'function', null, {timeout: 120000});
       await pag.waitForTimeout(2500);
     };
@@ -88,30 +88,63 @@ try {
       if (!ok) fallos.push(`${ancho} px · ${accion} (${sitio.enMenu ? 'menú' : 'barra'}): ${detalle}`);
     };
     // Demo
-    let s = await pulsar(IDS.demo); await pag.waitForTimeout(1500);
+    let s = await pulsar(IDS.demo);
+    await pag.waitForFunction(() => window.eeProyecto().elementos.length > 0, null, {timeout: 30000, polling: 200}).catch(() => {});
     let p = await P(); anotar('Demo', s, p.n > 0, `${p.n} elementos, «${p.nombre}»`);
     const nombreDemo = p.nombre;
     // Cargar la demo deja el editor ocupado (mapa, teselas) hasta 15 s con la CPU cargada: el clic siguiente se atiende
     // después. El diagnóstico mostró que la descarga sí salía, pero tarde. Se espera a que la página responda.
     const libre = async () => { for (let i = 0; i < 60; i++) { const t0 = Date.now(); await pag.evaluate(() => new Promise((r) => requestAnimationFrame(() => r()))); if (Date.now() - t0 < 150) return; await pag.waitForTimeout(500); } };
     await libre();
+    // Cada acción se espera por condición (no por tiempo) y, si no llega, se repite la pulsación una vez con el editor
+    // libre; el informe dice cuántos intentos hizo falta y por qué falló el primero (docs/APRENDIZAJES.md).
+    const hasta = (fn, arg, ms) => pag.waitForFunction(fn, arg, {timeout: ms, polling: 200}).then(() => true, () => false);
+    const conReintento = async (accion, intento) => {
+      let r = null; const notas = [];
+      for (let i = 1; i <= 2; i++) {
+        await libre();
+        r = await intento();
+        if (r.ok) break;
+        notas.push(`intento ${i}: ${r.detalle}`);
+        console.log(`  (${ancho} ${accion}: ${r.detalle}; ${i < 2 ? 'se repite' : 'sin más intentos'})`);
+      }
+      if (r.ok && notas.length) r.detalle += ` [tras reintento; ${notas.join(' · ')}]`;
+      return r;
+    };
+    // Diagnóstico de Abrir: si el clic llegó al input con activación de usuario.
+    await pag.evaluate(() => { window.__abrir = []; document.getElementById('f-abrir').addEventListener('click', () => window.__abrir.push(`click activo=${navigator.userActivation?.isActive}`), true); });
     // Guardar
-    let dl = pag.waitForEvent('download', {timeout: 60000}).catch(() => null);
-    s = await pulsar(IDS.guardar);
-    let d = await dl; let ruta = d && await d.path();
-    let guardado = null;
-    try { guardado = JSON.parse(readFileSync(ruta, 'utf8')); } catch {}
-    if (!d) console.log(`  (diagnóstico Guardar: descargas lanzadas=${await pag.evaluate(() => window.__descargas.join(',') || 'ninguna')}, ahora=${await pag.evaluate(() => Math.round(performance.now()))})`);
-    anotar('Guardar', s, !!guardado && guardado.elementos?.length === p.n, d ? `${d.suggestedFilename()} (${guardado?.elementos?.length ?? '?'} elementos)` : 'sin descarga');
-    // Nuevo (guarda en Trabajos y pregunta; el diálogo se acepta)
-    s = await pulsar(IDS.nuevo); await pag.waitForTimeout(1500);
-    p = await P(); anotar('Nuevo', s, p.n === 0 && guardadosTrabajos > 0, `${p.n} elementos tras aceptar; guardado en Trabajos: ${guardadosTrabajos}`);
-    // Abrir: diálogo de archivo real con el .json guardado
-    const fc = pag.waitForEvent('filechooser', {timeout: 30000}).catch(() => null);
-    s = await pulsar(IDS.abrir);
-    const ch = await fc;
-    if (ch && ruta) { await ch.setFiles({name: 'prueba.mapa.json', mimeType: 'application/json', buffer: readFileSync(ruta)}); await pag.waitForTimeout(1500); }
-    p = await P(); anotar('Abrir', s, !!ch && p.n === guardado?.elementos?.length && p.nombre === nombreDemo, ch ? `cargado «${p.nombre}», ${p.n} elementos` : 'no se abrió el diálogo de archivo');
+    let d = null; let ruta = null; let guardado = null;
+    let r = await conReintento('Guardar', async () => {
+      const dl = pag.waitForEvent('download', {timeout: 60000}).catch(() => null);
+      s = await pulsar(IDS.guardar);
+      d = await dl; ruta = d && await d.path();
+      try { guardado = JSON.parse(readFileSync(ruta, 'utf8')); } catch { guardado = null; }
+      const diag = d ? '' : `sin descarga (lanzadas: ${await pag.evaluate(() => window.__descargas.join(',') || 'ninguna')})`;
+      return {ok: !!guardado && guardado.elementos?.length === p.n, detalle: d ? `${d.suggestedFilename()} (${guardado?.elementos?.length ?? '?'} elementos)` : diag};
+    });
+    anotar('Guardar', s, r.ok, r.detalle);
+    // Nuevo (guarda en Trabajos y pregunta; el diálogo se acepta). Se espera al proyecto vacío, no un tiempo fijo:
+    // el guardado previo en «Trabajos» tarda lo que tarde la red/CPU antes de que salga la pregunta.
+    r = await conReintento('Nuevo', async () => {
+      s = await pulsar(IDS.nuevo);
+      await hasta(() => window.eeProyecto().elementos.length === 0, null, 30000);
+      p = await P();
+      return {ok: p.n === 0 && guardadosTrabajos > 0, detalle: `${p.n} elementos tras aceptar; guardado en Trabajos: ${guardadosTrabajos}`};
+    });
+    anotar('Nuevo', s, r.ok, r.detalle);
+    // Abrir: diálogo de archivo real con el .json guardado; se espera a que el proyecto cargado sea el guardado.
+    r = await conReintento('Abrir', async () => {
+      const fc = pag.waitForEvent('filechooser', {timeout: 20000}).catch(() => null);
+      s = await pulsar(IDS.abrir);
+      const ch = await fc;
+      if (!ch) return {ok: false, detalle: `no se abrió el diálogo de archivo (${await pag.evaluate(() => window.__abrir.join(',') || 'el input no recibió el clic')})`};
+      if (ruta) await ch.setFiles({name: 'prueba.mapa.json', mimeType: 'application/json', buffer: readFileSync(ruta)});
+      await hasta(([n, nombre]) => { const q = window.eeProyecto(); return q.elementos.length === n && q.nombre === nombre; }, [guardado?.elementos?.length, nombreDemo], 30000);
+      p = await P();
+      return {ok: p.n === guardado?.elementos?.length && p.nombre === nombreDemo, detalle: `cargado «${p.nombre}», ${p.n} elementos`};
+    });
+    anotar('Abrir', s, r.ok, r.detalle);
     // Trabajos
     s = await pulsar(IDS.trabajos);
     await pag.waitForFunction(() => document.querySelector('#trabajos-lista .trabajo, #trabajos-lista .vacio'), null, {timeout: 20000}).catch(() => {});
@@ -141,7 +174,8 @@ try {
     anotar('Borrador rápido', s, !!e?.borrador && String(e.proyecto?.fps) === fps && e.proyecto?.zonaSegura === zona,
       e ? `encargo borrador=${e.borrador}, fps ${e.proyecto?.fps}, zona ${e.proyecto?.zonaSegura}` : 'no se encargó nada');
     // Capturar PNG
-    dl = pag.waitForEvent('download', {timeout: 180000}).catch(() => null);
+    await libre();
+    let dl = pag.waitForEvent('download', {timeout: 180000}).catch(() => null);
     s = await pulsar(IDS.png);
     d = await dl; ruta = d && await d.path();
     const png = ruta ? readFileSync(ruta) : null;
@@ -162,5 +196,6 @@ try {
   fin(fallos.length ? 1 : 0);
 } catch (e) {
   console.log(String(e?.stack ?? e));
+  if (/Target crashed/.test(String(e))) console.log('  (el proceso de la página murió: casi siempre memoria agotada por demasiados Chromium a la vez, no la app)');
   fin(1);
 }

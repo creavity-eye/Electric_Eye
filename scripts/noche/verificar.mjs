@@ -7,7 +7,7 @@
 import {spawnSync} from 'node:child_process';
 import {resolve} from 'node:path';
 // Puertos propios de cada ejecución: varios agentes pasan la puerta a la vez y los fijos chocaban.
-const PUERTO_BASE = 6000 + (process.pid % 1000) * 7; // 7 puertos por ejecución (reel, barra, leyenda, menú «Más», cuadros, estilos, arsenal)
+const PUERTO_BASE = 6000 + (process.pid % 1000) * 8; // 8 puertos por ejecución (reel, barra, leyenda, menú «Más», cuadros, estilos, arsenal, idioma)
 
 const raiz = resolve(process.argv[2] ?? '.');
 const pasos = [
@@ -36,6 +36,11 @@ const pasos = [
   // Menú «⋯ Más» (regla 14): cada acción con pulsación humana a 1280/1440/1920 px hace lo suyo de verdad (proyecto vacío,
   // .json guardado y reabierto, trabajos, demo, PNG descargado, borrador encargado, tema persistente, zona y fps al render).
   ['Menú «⋯ Más»: cada acción funciona', 'node', ['scripts/prueba-menu-mas.mjs', String(PUERTO_BASE + 3)]],
+  // Interfaz en inglés (encargo F, src/i18n.ts): «EN» con clic real a 1280/1920 px; barra y menú «⋯ Más» sin textos en
+  // español, idioma recordado tras recargar y «ES» que devuelve los originales (~100 s).
+  ['Interfaz en inglés: barra y menú sin español', 'node', ['scripts/prueba-idioma.mjs', String(PUERTO_BASE + 7)]],
+  // Datos en inglés (encargo F, parte 3): catálogo 3D, capas, escenarios y mensajes de revisar_proyecto.
+  ['Datos y mensajes del servidor en inglés', 'node', ['scripts/prueba-mensajes-en.mjs']],
   // Iconos sin dibujar (regla 18): ruta medida Tunja–Puente de Boyacá (16:9 y 9:16) y dos plantillas con rutas, sin
   // ningún cuadro blanco macizo en el fotograma (servidor/cuadros-blancos.mjs).
   ['Extremos de ruta: punto, nunca cuadro blanco', 'node', ['scripts/prueba-cuadros-blancos.mjs', String(PUERTO_BASE + 4)]],
@@ -46,6 +51,8 @@ const pasos = [
   // sujeto en y = 760 y los 18 reels de la galería sin avisos de cámara (regla 12 con la forma de cada zona) (servidor/planos-cine.mjs).
   // Regla 19: datos con fuente automática (conectores, caché, revisor de cifras en 3 plantillas), con red simulada.
   ['Datos con fuente automática', 'node', ['scripts/prueba-datos.mjs']],
+  // Encargo K (lotes): CSV → N proyectos revisados + informe, cifras con dato_con_fuente, con red simulada.
+  ['Lotes: CSV a proyectos revisados', 'node', ['scripts/lotes/prueba.mjs']],
   ['Arsenal por país: piezas reales y con fuente', 'node', ['scripts/prueba-arsenales.mjs']],
   // Botón «Colocar arsenal de un país…» con clic real: España (sin bombardero) y EE. UU. en fila junto a la capital.
   ['Arsenal por país: botón del editor', 'node', ['scripts/prueba-arsenal-editor.mjs', String(PUERTO_BASE + 6)]],

@@ -6,8 +6,8 @@
   <title>Electric Eye</title>
   <link rel="icon" id="favicon" type="image/svg+xml" href="marca/logo.svg" />
   <link rel="apple-touch-icon" href="marca/apple-touch-icon.png" />
-  <script type="module" crossorigin src="./assets/editor-vW1A55Ba.js"></script>
-  <link rel="modulepreload" crossorigin href="./assets/exportar-DENylqaB.js">
+  <script type="module" crossorigin src="./assets/editor-_To6ykxc.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/exportar-BXFeZmkl.js">
   <link rel="stylesheet" crossorigin href="./assets/exportar-RZO-t2LB.css">
   <link rel="stylesheet" crossorigin href="./assets/editor-zz4sg7ex.css">
 </head>
@@ -59,6 +59,7 @@
     <div id="render-estado" class="render-estado" hidden></div>
     <div class="grupo derecha">
       <button id="b-chat" class="chat-boton" title="Pídele el mapa a Claude por escrito (pestaña Claude del panel derecho)">💬 Chat</button>
+      <button id="b-idioma" type="button" class="idioma" title="Idioma de la interfaz: cambiar a inglés">EN</button>
       <button id="b-tema" title="Cambiar entre tema claro y oscuro">◐</button>
       <button id="b-png" title="Capturar el fotograma actual a resolución final">Capturar PNG</button>
       <button id="b-borrador" title="Vídeo rápido para revisar antes del render final: 720p, 30 fps, sin desenfoque de movimiento ni supermuestreo">Borrador rápido</button>
@@ -146,10 +147,10 @@
       <div id="chat-mensajes" class="chat-mensajes">
         <div class="chat-msg claude">Dime qué mapa quieres. Por ejemplo: <em>"Reel de 15 s sobre Taiwán: China en naranja, tres flotas rodeando la isla y un objetivo rojo sobre Taipéi. Título: EL BLOQUEO. Expórtalo."</em> Lo verás montarse aquí al lado.</div>
         <div class="chat-sugerencias">
-          <button type="button" data-texto="Reel de 15 s sobre Taiwán: China en naranja, flechas de ataque desde la costa china, tres barcos rodeando la isla y un objetivo rojo sobre Taipéi. Título: EL BLOQUEO. Revísalo y expórtalo.">🚢 Bloqueo de Taiwán</button>
-          <button type="button" data-texto="Mapa horizontal de 20 s del frente en Ucrania: Rusia en naranja, el frente avanzando desde el este, fichas de tanques y soldados a ambos lados de la línea y título EL FRENTE. Revísalo y expórtalo.">⚔️ Frente en Ucrania</button>
-          <button type="button" data-texto="Reel de 15 s del estrecho de Ormuz: Irán en naranja, la ruta de los petroleros cruzando el estrecho y un objetivo rojo en el paso más estrecho. Título: LA LLAVE DEL PETRÓLEO. Revísalo y expórtalo.">🛢️ Estrecho de Ormuz</button>
-          <button type="button" data-texto="Reel narrativo de 90 s sobre el estrecho de Ormuz con la plantilla de reel (plantilla_reel): gancho con la pregunta, contexto, desarrollo, giro, consecuencia y cierre; solo cifras con fuente. Revísalo y expórtalo.">🎬 Reel de 90 s</button>
+          <button type="button" data-texto="Reel de 15 s sobre Taiwán: China en naranja, flechas de ataque desde la costa china, tres barcos rodeando la isla y un objetivo rojo sobre Taipéi. Título: EL BLOQUEO. Revísalo y expórtalo." data-texto-en="Taiwan reel, 15 s: China in orange, attack arrows from the Chinese coast, three ships surrounding the island and a red target over Taipei. Title: THE BLOCKADE. Review it and export it.">🚢 Bloqueo de Taiwán</button>
+          <button type="button" data-texto="Mapa horizontal de 20 s del frente en Ucrania: Rusia en naranja, el frente avanzando desde el este, fichas de tanques y soldados a ambos lados de la línea y título EL FRENTE. Revísalo y expórtalo." data-texto-en="20-second landscape map of the front line in Ukraine: Russia in orange, the front advancing from the east, tank and soldier tokens on both sides of the line and the title THE FRONT. Review it and export it.">⚔️ Frente en Ucrania</button>
+          <button type="button" data-texto="Reel de 15 s del estrecho de Ormuz: Irán en naranja, la ruta de los petroleros cruzando el estrecho y un objetivo rojo en el paso más estrecho. Título: LA LLAVE DEL PETRÓLEO. Revísalo y expórtalo." data-texto-en="15-second reel of the Strait of Hormuz: Iran in orange, the tanker route crossing the strait and a red target at the narrowest point. Title: THE OIL KEY. Review it and export it.">🛢️ Estrecho de Ormuz</button>
+          <button type="button" data-texto="Reel narrativo de 90 s sobre el estrecho de Ormuz con la plantilla de reel (plantilla_reel): gancho con la pregunta, contexto, desarrollo, giro, consecuencia y cierre; solo cifras con fuente. Revísalo y expórtalo." data-texto-en="90-second narrative reel about the Strait of Hormuz with the reel template (plantilla_reel): hook with the question, context, development, twist, consequence and close; only figures with a source. Review it and export it.">🎬 Reel de 90 s</button>
         </div>
       </div>
       <form id="chat-form" class="chat-form">
