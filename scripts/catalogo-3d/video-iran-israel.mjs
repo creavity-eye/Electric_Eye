@@ -1,7 +1,7 @@
 // Vídeo corto del ejemplo «Irán–Israel» (scripts/catalogo-3d/iran-israel.16x9.json) con el motor del render, en
 // Chromium sin interfaz (swiftshader, sin tarjeta gráfica): el proyecto de 24 s comprimido a 15 s (los cuatro planos),
 // a 1280 × 720 y 15 fps. Escribe docs/video/catalogo-3d-iran-israel.mp4 y un GIF ligero para el README
-// (docs/img/catalogo-3d-iran-israel.gif, el más ancho que quepa en 6 MB). Arranca su propio Vite (puerto 5894, o PUERTO_VIDEO).
+// (docs/img/catalogo-3d-iran-israel.gif, recorte fluido ≤ 1,5 MB). Arranca su propio Vite (puerto 5894, o PUERTO_VIDEO).
 // Uso: node scripts/catalogo-3d/video-iran-israel.mjs
 import {execFileSync} from 'node:child_process';
 import {mkdirSync, readFileSync, statSync, writeFileSync} from 'node:fs';
@@ -55,12 +55,12 @@ mkdirSync(dirname(mp4), {recursive: true});
 const gif = join(RAIZ, 'docs', 'img', 'catalogo-3d-iran-israel.gif');
 execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-i', bruto, '-c:v', 'libx264', '-preset', 'slow', '-crf', '23', '-pix_fmt', 'yuv420p',
   '-movflags', '+faststart', '-an', mp4], {stdio: 'inherit'});
-// GIF: el más ancho que quepa en 6 MB (el relieve del atlas comprime mal; un leve antirruido ayuda).
-for (const [ancho, fps] of [[720, 10], [640, 10], [640, 8], [600, 8], [560, 8], [480, 8]]) {
-  execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-i', bruto, '-vf',
+// GIF: solo los 7 primeros s (salva de Irán) a ≥ 8 fps y ≤ 1,5 MB: mejor un recorte fluido que la pieza entera a 3 fps.
+for (const [ancho, fps] of [[440, 8], [400, 8], [360, 8]]) {
+  execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-t', '7', '-i', bruto, '-vf',
     `fps=${fps},scale=${ancho}:-1:flags=lanczos,hqdn3d=4:3:6:6,split[a][b];[a]palettegen=max_colors=64:stats_mode=diff[p];` +
     '[b][p]paletteuse=dither=none:diff_mode=rectangle', gif], {stdio: 'inherit'});
   console.log(`  GIF ${ancho} px · ${fps} fps: ${(statSync(gif).size / 1e6).toFixed(2)} MB`);
-  if (statSync(gif).size <= 6e6) break;
+  if (statSync(gif).size <= 1.5e6) break;
 }
 for (const x of [mp4, gif]) console.log(`${relative(RAIZ, x)}: ${(statSync(x).size / 1e6).toFixed(2)} MB`);

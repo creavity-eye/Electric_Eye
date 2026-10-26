@@ -8,7 +8,7 @@ Formato fijo: letra · tarea · % del uso semanal estimado (completa, alta calid
 | C | Editor más rápido tras la Demo | ~2 % | Trabajo más fluido |
 | D | Encuadre 9:16 para países actuales | ~2,5 % | Reels sin medio cuadro vacío |
 | E | Batallas 2: Gaugamela, Hastings, Waterloo | ~5 % | 4 batallas; plantilla probada |
-| F | Inglés: interfaz, vídeos, README | ~6 % | Público en inglés; repo presentable |
+| F | Inglés (parte 1 hecha 25-10: interfaz ES/EN; queda la parte 2, abajo) | ~4 % | Público en inglés; repo presentable |
 | G | Datos con fuente automática (APIs + bloqueo de cifras sin fuente) | ~7 % | Exactitud a escala |
 | H | Modo videojuego (fase 1 hecha 24-10: estilo «videojuego»; queda la fase 2, abajo) | ~10 % | Aspecto profesional estilo AI Telly |
 | K | **Fase 2 (electric_quick_Videos)**: producción por lotes, render en la nube, voz, música, subtítulos, publicación y métricas | ~45 % o más, en varias semanas (+ coste mensual de GPU en la nube) | De un vídeo a la vez a cientos, listos para publicar; mejora con datos reales |
@@ -28,6 +28,51 @@ el tema cambia nombre, título y cifras, no los países de la plantilla), render
 publicación y métricas.
 
 ## H · Modo videojuego
+## F · Inglés
+
+**Parte 1 (hecha, 25-10-2026).** Interfaz del editor bilingüe con el botón «EN / ES» de la barra (se pliega en «⋯ Más»;
+se recuerda en este navegador, clave `electric-eye:idioma`). `src/i18n.ts`: diccionario español → inglés y patrones para
+textos con cifras, aplicado sobre lo visible (texto, `title`, `placeholder`, `aria-label`) y sobre lo que se pinte después
+(MutationObserver); volver a «ES» restaura los originales sin recargar. Cubre barra, menú «⋯ Más», paneles, herramientas,
+campos del inspector, galería, ciudades, renders, chat y avisos. El código interno no se renombra. Prueba:
+`scripts/prueba-idioma.mjs` (en la puerta).
+
+**Parte 2 (hecha, 25-10-2026).**
+- Chat en el idioma de la interfaz: el editor manda `idioma` con cada mensaje y `servidor/chat.mjs` (`notaDeIdioma`)
+  pide respuestas en inglés y, en una pieza nueva, el vídeo en inglés (opción `idioma: 'en'`, textos de pantalla en
+  inglés, distancias con `texto_en` de `medir`). Plantillas de pedido con `titulo_en`, `ejemplo_en`,
+  `ejemplo_vertical_en` y variantes en inglés (`public/plantillas-chat.json`); sugerencias del chat con `data-texto-en`.
+- Textos de vídeo en inglés con `opciones.idioma 'en'`: nombres del mapa con `nombre_en`/`name_en` (ya existía), años
+  «BC/AD», fechas «JAN…DEC», créditos de épocas y frentes, «Source(s):», «Percentage of total», cifras con formato
+  inglés y leyendas automáticas («and N more», «and occupied territory») (`src/epocas.ts`, `src/overlay.ts`).
+- Galería: `titulo_en`, `subtitulo_en`, `tesis_en` en `public/escenarios/indice.json`; con «EN», el escenario se abre
+  y se renderiza en inglés (`src/textos-video.ts` con la tabla `public/escenarios/textos-en.json`, 361 textos).
+- Inspector: opciones de desplegables, avisos de lectura, ficha de pieza 3D y aviso de planos en `src/i18n.ts`.
+- `README.en.md` con las mismas imágenes y enlace desde `README.md`.
+- Pruebas: `scripts/prueba-idioma.mjs` (parte 2: chat, galería, escenario e inspector) y
+  `scripts/plantillas/prueba-ingles.mjs` (plantilla «Attack by X on Y» en inglés; hoja `docs/img/plantilla-en-ataque.jpg`).
+
+**Parte 3 (hecha, 26-10-2026).**
+- Catálogo 3D en inglés: `nombre_en` de las 612 piezas en `src/catalogo3d-en.json` (generado por
+  `scripts/generar-nombres-en.mjs` con terminología militar estándar —main battle tank, SSBN→«nuclear ballistic missile
+  submarine», loitering munition…— y nombres de uso común de los monumentos; revisado a mano y conservado al regenerar),
+  `grupo_en`, `ciudad_en` y `descripcion`/`descripcion_en` (tipo, país de origen, países que la usan y medidas;
+  `src/catalogo3d-en.ts`). Van en `servidor/catalogo3d.json`; el índice de nombres encuentra también por el nombre inglés.
+  Con «EN», el desplegable de modelos del inspector (grupos, nombres, ciudades) y la ficha de la pieza salen en inglés y
+  se repintan al cambiar de idioma (evento `ee-idioma` de `src/i18n.ts`).
+- Galería de ciudades: país y monumentos en inglés (`src/ciudades-en.ts`). Capas temáticas: `nombre_en`, `notas_en`,
+  `fuente_en`, `licencia_en` en `public/data/tematicas/catalogo.json`; grupos y formas en el diccionario.
+- Escenarios: `fuentes_en` y `avisos_en` en `public/escenarios/indice.json` (mismos puntos «·»; la hoja «Sources» los
+  enseña con «EN»). `scripts/escenarios/generar.mjs` conserva los campos `_en` y avisa si el original cambió.
+- Servidor MCP: con un proyecto en inglés (`opciones.idioma 'en'`), fallos y resultado de `revisar_proyecto`,
+  puntuación de dirección, avisos de cámara y de herramientas salen en inglés (`servidor/mensajes-en.mjs`, un patrón por
+  mensaje sobre el texto ya montado: las comprobaciones internas no cambian).
+- Pruebas: `scripts/prueba-mensajes-en.mjs` (catálogo, capas, escenarios y 150+ mensajes de revisar_proyecto, en la
+  puerta) y `scripts/prueba-idioma.mjs` parte 3 (desplegable de modelos, fichas del Leopard 2A7 y la Torre Eiffel,
+  búsqueda «Iron Dome» y vuelta a «ES»).
+- Falta: narración (locución) y miniaturas de la galería en inglés; arsenales por país (`servidor/datos/arsenales.json`)
+  y estilos importados; avisos poco frecuentes de herramientas sin patrón (salen en español).
+
 
 **Fase 1 (hecha, 24-10-2026).** Estilo seleccionable «Videojuego (estrategia)» (`src/estilos.ts`, `src/proyecto.ts`,
 `src/videojuego.ts`, `src/modelos3d.ts`), sin IA generativa: rampa de altitud de juego y relieve con sombras frías y luces
@@ -112,8 +157,29 @@ rejilla `bosques.geojson`, en public/data/tematicas; `indiceCobertura`, `cobertu
 árboles en el bosque (más densos en bosque denso) y solo sotos dispersos en campo abierto; sin datos, el ruido de antes.
 Prueba: bloque 16. Hoja: `docs/img/videojuego-blindados.jpg`.
 
+**Fase 2, undécima tanda (hecha, 25-10-2026).** Texturas de juego por pieza, procedurales (sin texturas de terceros):
+una DataTexture RGBA de 128² por clase (`texturaJuego` en `src/videojuego.ts`: rugosidad centrada, suciedad —polvo y
+barro en tierra, chorretones de sal y óxido en buques— y ruido de desgaste; tileable y determinista), generada una vez y
+compartida por clase (`texturaClase` en `src/modelos3d.ts`, 64 KB cada una, seis como mucho). Se aplica solo en los
+clones cel del estilo videojuego (`materialCel`, triplanar en coordenadas de la malla, sin UV): varía la rugosidad,
+ensucia más las caras que miran abajo y aclara parte de las aristas vivas (atributo `bordeJuego` = separación entre la
+normal dura y la media, `bordesJuego`). Los materiales compartidos no se tocan (regla 22). Prueba: bloque 17. Hojas:
+`docs/img/videojuego-blindados.jpg`, `docs/img/videojuego-naval.jpg`.
+
+**Fase 2, tanda final (hecha, 25-10-2026).** Tinta en el costado del portaaviones aislada con fotos de cerca
+(contorno apagado frente a cel apagado): era el contorno, no el color. El tope del grosor salía de la mayor medida de la
+malla (3 % del largo del casco, más que su propio costado); ahora sale de la medida intermedia (`medio` en
+`prepararJuego`), regla general para cualquier pieza larga y baja. Suciedad por altura real: atributos `posJuego` y
+`norJuego` (posición y normal en coordenadas de la pieza, `ponerPieza` y `posicionesPieza`) y uniforme de cota de la
+pieza; la suciedad es entera abajo y baja a `SUCIEDAD_ALTURA.arriba` en lo alto (`suciedadAltura`), y el término de
+orientación lee z (arriba en las piezas; antes leía y, el largo, y ensuciaba la popa). Escala del triplanar igual para
+todas las mallas y materiales de la pieza (coordenadas de la pieza; ya no la fija la primera malla de cada material).
+Geometrías compartidas por mallas en sitios distintos pasan a una copia ligera que comparte los demás atributos; los
+materiales compartidos no se tocan (regla 22). Prueba: bloque 18. Hojas: `docs/img/videojuego-naval.jpg`,
+`docs/img/videojuego-blindados.jpg`.
+
 **Fase 2 (lo que queda).**
-- Texturas PBR.
+- Texturas: hecho (tandas PBR 2 y final). Nada pendiente.
 - Decorado: la rejilla de bosques es gruesa (0,1°) y las áreas urbanas de Natural Earth engloban aglomeraciones enteras
   (en la estepa de la hoja de blindados todo cae en mancha urbana: casas muy densas); falta graduar densidad por tamaño
   del núcleo o usar datos más finos (p. ej. ESA WorldCover) si se descargan.

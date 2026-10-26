@@ -45,6 +45,7 @@ import {NUEVOS, TAMANO_NUEVOS} from './modelos-nuevos';
 import {REALES, TAMANO_RELATIVO} from './modelos-reales';
 import {claveHito, HITOS} from './hitos-registro';
 import {KIT_URBANO} from './kit-urbano';
+import {CIUDADES_EN, describirPieza3d, GRUPOS_EN, NOMBRES_EN} from './catalogo3d-en';
 // Familias que están terminando otros equipos: descomentar el import y su línea en FAMILIAS.
 
 export type TipoArma = 'avion' | 'helicoptero' | 'blindado' | 'buque' | 'submarino' | 'misil' | 'defensa' | 'lanzador' | 'dron';
@@ -53,6 +54,14 @@ export type Familia = 'militar' | 'civil' | 'monumento';
 export type Pieza3d = {
   clave: string;
   nombre: string;
+  /** Nombre en inglés (src/catalogo3d-en.json, revisado); se rellena al construir el catálogo. */
+  nombre_en?: string;
+  /** Descripción corta en español y en inglés (src/catalogo3d-en.ts, describirPieza3d). */
+  descripcion?: string;
+  descripcion_en?: string;
+  /** Grupo y ciudad en inglés. */
+  grupo_en?: string;
+  ciudad_en?: string;
   familia: Familia;
   /** Militar: el tipo de arma. Civil y monumentos: el grupo de su módulo ('energia', 'transporte'…). */
   tipo: string;
@@ -273,7 +282,7 @@ export const PAIS_CIUDAD: Record<string, string> = {
 export const SINONIMOS_LEGADO: Record<string, string> = {
   soldado: '', infante: '', tanques: 'tanque', blindado: 'tanque', flota: 'barco', buque: 'barco', armada: 'barco',
   portaaviones: 'portaaviones', destructor: 'destructor', granelero: 'granelero', mercante: 'granelero', fragata: 'barco', avion: 'avion', caza: 'avion', aviacion: 'avion',
-  misiles: 'misil', drones: 'dron', cuadricoptero: 'dron', bayraktar: 'bayraktar-tb2', reaper: 'dron-ala',
+  misiles: 'misil', drones: 'dron', cuadricoptero: 'dron', bayraktar: 'bayraktar-tb2', reaper: 'mq-9',
   kamikaze: 'shahed', geran: 'shahed', 'shahed-136': 'shahed', submarinos: 'submarino', helicoptero: 'helicoptero',
   tanquero: 'petrolero', petroleros: 'petrolero', carguero: 'granelero', graneleros: 'granelero',
   contenedores: 'portacontenedores', portacontenedores: 'portacontenedores',
@@ -418,10 +427,15 @@ export const SINONIMOS: Record<string, string[]> = {
   'lch-prachand': ['lch', 'prachand', 'light combat helicopter', 'प्रचंड'],
   'bayraktar-tb2': ['tb2', 'bayraktar', 'bayraktar tb-2', 'байрактар'], akinci: ['akıncı', 'bayraktar akinci', 'bayraktar akıncı'],
   'wing-loong-2': ['wing loong', 'wing loong ii', 'wing loong 2', 'pterodactyl', 'gj-2', '翼龙', '翼龙-2', '翼龍'],
+  'mq-9': ['mq-9', 'mq9', 'mq-9a', 'reaper', 'mq-9 reaper', 'mq-9a reaper', 'sky guardian', 'mq-9b'],
+  'rq-4b': ['rq-4', 'rq4', 'rq-4b', 'global hawk', 'globalhawk', 'グローバルホーク', '글로벌호크'],
+  'heron-1': ['heron', 'heron 1', 'heron i', 'iai heron', 'machatz', 'machatz-1', 'הרון'],
+  'wing-loong-1': ['wing loong 1', 'wing loong i', 'gj-1', 'pterodactyl i', '翼龙-1', '翼龙1'],
+  'ch-5': ['ch5', 'caihong-5', 'caihong 5', 'rainbow 5', '彩虹-5', '彩虹5'],
   'ch-4': ['ch4', 'caihong-4', 'caihong 4', 'rainbow 4', '彩虹-4', '彩虹4'],
   'mohajer-6': ['mohajer', 'mohajer 6', 'mohajer6', 'مهاجر ۶', 'مهاجر-۶', 'مهاجر 6'],
   'orlan-10': ['orlan', 'orlan10', 'Орлан-10', 'орлан'], lancet: ['lancet-3', 'lancet 3', 'zala lancet', 'Ланцет', 'ланцет-3', 'municion merodeadora rusa'],
-  'heron-tp': ['heron', 'eitan', 'heron tp', 'איתן', 'הרון'], 'hermes-900': ['hermes', 'hermes 900', 'kochav', 'כוכב', 'הרמס 900'],
+  'heron-tp': ['eitan', 'heron tp', 'איתן'], 'hermes-900': ['hermes', 'hermes 900', 'kochav', 'כוכב', 'הרמס 900'],
   'switchblade-600': ['switchblade', 'switchblade 600', 'loitering munition', 'municion merodeadora'],
   'sea-baby': ['sea baby', 'seababy', 'dron naval', 'naval drone', 'dron naval ucraniano', 'magura', 'Морський малюк'],
   's-300vm': ['s-300v', 's300v', 's-300vm', 's300vm', 's-300v4', 'antey-2500', 'antey 2500', 'sa-12', 'sa-23', 'gladiator', 'giant', '9a83', '9a83m', '9a82', 'С-300В'],
@@ -477,7 +491,7 @@ export const SINONIMOS: Record<string, string[]> = {
   barco: ['buque', 'buque de guerra', 'warship', 'fragata'], submarino: ['virginia', 'clase virginia', 'submarine'],
   petrolero: ['tanker', 'vlcc', 'tanquero'], portacontenedores: ['container ship', 'contenedores'], granelero: ['bulk carrier', 'carguero', 'mercante'],
   tanque: ['carro', 'tank'], avion: ['caza furtivo', 'caza', 'fighter'],
-  helicoptero: ['apache', 'ah-64', 'ah-64 apache', 'helicopter'], 'dron-ala': ['mq-9', 'reaper', 'mq-9 reaper', 'predator'],
+  helicoptero: ['apache', 'ah-64', 'ah-64 apache', 'helicopter'], 'dron-ala': ['predator', 'mq-1'],
   shahed: ['shahed-136', 'shahed 136', 'geran', 'geran-2', 'dron kamikaze', 'kamikaze', 'dron iraní'], misil: ['cruise missile', 'misil de crucero', 'missile'],
   dron: ['cuadricoptero', 'quadcopter', 'fpv', 'drone'],
   // Nuevas
@@ -568,6 +582,11 @@ const construir = () => {
       }
       p.sinonimos = [...new Set([...p.sinonimos, ...(SINONIMOS[p.clave] ?? [])])];
       if (NOTAS[p.clave]) p.nota = NOTAS[p.clave];
+      p.nombre_en = NOMBRES_EN[p.clave] ?? p.nombre;
+      p.grupo_en = GRUPOS_EN[p.grupo] ?? p.grupo;
+      if (p.ciudad) p.ciudad_en = CIUDADES_EN[p.ciudad] ?? p.ciudad;
+      p.descripcion = describirPieza3d(p, false);
+      p.descripcion_en = describirPieza3d(p, true);
       piezas.push(p);
       porClave.set(p.clave, p);
     }
@@ -585,6 +604,8 @@ const construir = () => {
       for (const s of [...derivados(p.nombre), ...p.sinonimos]) poner(s, p.clave);
     }
   }
+  // El nombre en inglés, el último: «Eiffel Tower», «Iron Dome (launcher)» encuentran su pieza sin pisar ningún sinónimo.
+  for (const p of piezas) if (p.nombre_en && p.nombre_en !== p.nombre) for (const s of derivados(p.nombre_en)) poner(s, p.clave);
 };
 
 /** Todas las piezas del catálogo. */
@@ -669,7 +690,7 @@ export const buscarPiezas = (f: FiltroPiezas = {}): Pieza3d[] => {
   const palabras = q.split(/[\s,;]+/).map(normalizarNombre).filter(Boolean);
   const puntos = new Map<Pieza3d, number>();
   for (const p of lista) {
-    const textos = [p.clave, p.nombre, p.tipo, p.grupo, ...p.sinonimos, ...(p.ciudad ? [p.ciudad] : []),
+    const textos = [p.clave, p.nombre, p.nombre_en ?? '', p.tipo, p.grupo, p.grupo_en ?? '', ...p.sinonimos, ...(p.ciudad ? [p.ciudad] : []),
       ...[...new Set([...(p.origen ? [p.origen] : []), ...p.paises])].flatMap((i) => [i, ...(NOMBRES_PAIS[i] ?? [])])].map(normalizarNombre);
     // Todas las palabras deben aparecer (salvo en la pieza que el texto nombra entero).
     let s = p.clave === exacta ? 100 : 0;
@@ -691,10 +712,11 @@ export const buscarPiezas = (f: FiltroPiezas = {}): Pieza3d[] => {
 
 /** Ficha plana (sin constructor) para el servidor y la depuración. */
 export const fichaPlana = (p: Pieza3d) => ({
-  clave: p.clave, nombre: p.nombre, familia: p.familia, tipo: p.tipo, grupo: p.grupo,
+  clave: p.clave, nombre: p.nombre, ...(p.nombre_en ? {nombre_en: p.nombre_en} : {}), familia: p.familia, tipo: p.tipo, grupo: p.grupo,
+  ...(p.grupo_en ? {grupo_en: p.grupo_en} : {}), ...(p.descripcion ? {descripcion: p.descripcion, descripcion_en: p.descripcion_en} : {}),
   ...(p.origen ? {origen: p.origen} : {}), paises: p.paises, ...(p.metros ? {metros: p.metros} : {}), tam: p.tam,
   vuela: p.vuela, naval: p.naval, altura: p.altura, pintura: p.pintura, ...(p.generica ? {generica: true} : {}),
   ...(p.bando ? {bando: true} : {}), ...(p.epoca ? {epoca: p.epoca} : {}),
-  ...(p.en ? {en: p.en} : {}), ...(p.ciudad ? {ciudad: p.ciudad} : {}), ...(p.rumbo ? {rumbo: p.rumbo} : {}),
+  ...(p.en ? {en: p.en} : {}), ...(p.ciudad ? {ciudad: p.ciudad, ciudad_en: p.ciudad_en} : {}), ...(p.rumbo ? {rumbo: p.rumbo} : {}),
   ...(p.nota ? {nota: p.nota} : {}), sinonimos: p.sinonimos,
 });

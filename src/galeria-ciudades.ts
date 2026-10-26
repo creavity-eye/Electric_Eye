@@ -12,6 +12,8 @@ import type {Map as MapLibre} from 'maplibre-gl';
 import {dibujarBandera, hayBandera} from './banderas';
 import {cargarCiudades, textoPoblacion, type Ciudad, type ModoCiudad} from './ciudades';
 import {cargarMonumentos, hitosDisponibles} from './hitos3d';
+import {idiomaActual} from './i18n';
+import {hitoEnIngles, paisEnIngles} from './ciudades-en';
 
 /** Cómo se abre una ciudad: plano 2D, 3D de día o 3D de noche. */
 export type ModoTarjeta = '2d' | '3d' | 'noche';
@@ -183,6 +185,9 @@ export const iniciarGaleriaCiudades = (o: Opciones) => {
     }));
   };
 
+  /** Con la interfaz en inglés, el nombre inglés de la ciudad (nombre_en) y su país y monumentos en inglés. */
+  const nombreCiudad = (c: Ciudad) => (idiomaActual() === 'en' ? c.nombre_en || c.nombre : c.nombre);
+
   /** Portada sin foto: retícula del atlas, banderita, nombre y coordenadas. */
   const portada = (c: Ciudad) => {
     const caja = crear('div', 'gal-mini sin-foto ciu-mini');
@@ -195,7 +200,7 @@ export const iniciarGaleriaCiudades = (o: Opciones) => {
     }
     const [lon, lat] = c.centro;
     const coord = `${Math.abs(lat).toFixed(2)}° ${lat >= 0 ? 'N' : 'S'} · ${Math.abs(lon).toFixed(2)}° ${lon >= 0 ? 'E' : 'O'}`;
-    caja.append(crear('span', 'ciu-portada-nombre', c.nombre), crear('span', 'ciu-portada-coord', coord));
+    caja.append(crear('span', 'ciu-portada-nombre', nombreCiudad(c)), crear('span', 'ciu-portada-coord', coord));
     const img = crear('img', 'gal-mini-h');
     img.alt = '';
     img.decoding = 'async';
@@ -233,10 +238,10 @@ export const iniciarGaleriaCiudades = (o: Opciones) => {
     const art = crear('article', 'gal-tarjeta ciu-tarjeta');
     const {caja, poner} = portada(c);
     portadas.set(c.id, poner);
-    caja.title = `Abrir ${c.nombre} en 3D`;
+    caja.title = `Abrir ${nombreCiudad(c)} en 3D`;
     caja.addEventListener('click', () => o.abrir(c, '3d', false));
     const cuerpo = crear('div', 'gal-cuerpo');
-    const titulo = crear('h3', '', c.nombre);
+    const titulo = crear('h3', '', nombreCiudad(c));
     const pais = crear('div', 'ciu-pais');
     if (hayBandera(c.pais)) {
       const cv = crear('canvas', 'ciu-bandera');
@@ -245,13 +250,14 @@ export const iniciarGaleriaCiudades = (o: Opciones) => {
       if (g) dibujarBandera(g, c.pais, 16, 16, 13);
       pais.append(cv);
     }
-    pais.append(crear('span', '', c.pais_nombre ?? c.pais), crear('span', 'ciu-continente', c.continente ?? ''));
+    pais.append(crear('span', '', idiomaActual() === 'en' ? paisEnIngles(c) : c.pais_nombre ?? c.pais), crear('span', 'ciu-continente', c.continente ?? ''));
     const pob = crear('p', 'ciu-poblacion', c.poblacion ? textoPoblacion(c.poblacion) : 'Población sin dato');
     const hitos = crear('div', 'ciu-hitos');
     for (const h of c.hitos) {
       const tiene = Boolean(h.clave3d && con3d.has(h.clave3d));
-      const chip = crear('span', `ciu-hito${tiene ? ' con-3d' : ''}`, h.nombre);
-      chip.title = tiene ? `${h.nombre}: con modelo 3D en su sitio` : h.nombre;
+      const nombre = idiomaActual() === 'en' ? hitoEnIngles(h) : h.nombre;
+      const chip = crear('span', `ciu-hito${tiene ? ' con-3d' : ''}`, nombre);
+      chip.title = tiene ? (idiomaActual() === 'en' ? `${nombre}: 3D model at its real location` : `${nombre}: con modelo 3D en su sitio`) : nombre;
       if (tiene) chip.prepend(crear('b', '', '3D'));
       hitos.append(chip);
     }
@@ -271,7 +277,7 @@ export const iniciarGaleriaCiudades = (o: Opciones) => {
   const pintar = () => {
     const q = sinAcentos(texto.trim());
     const lista = ciudades.filter((c) => (!continente || c.continente === continente) && (!q ||
-      [c.nombre, c.nombre_en, c.pais_nombre ?? '', c.pais, ...c.hitos.map((h) => h.nombre)].some((s) => sinAcentos(s).includes(q))));
+      [c.nombre, c.nombre_en, c.pais_nombre ?? '', paisEnIngles(c), c.pais, ...c.hitos.flatMap((h) => [h.nombre, hitoEnIngles(h)])].some((s) => sinAcentos(s).includes(q))));
     cuenta.textContent = `${lista.length} de ${ciudades.length}`;
     portadas.clear();
     if (!lista.length) {
@@ -282,6 +288,7 @@ export const iniciarGaleriaCiudades = (o: Opciones) => {
     }
     rejilla.replaceChildren(...lista.map(tarjeta));
   };
+  window.addEventListener('ee-idioma', () => { if (cargada) pintar(); });
   buscar.addEventListener('input', () => {
     texto = buscar.value;
     guardarFiltro();

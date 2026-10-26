@@ -24,6 +24,11 @@ export type EntradaCatalogo = {
   licencia: string;
   url: string;
   notas?: string;
+  /** En inglés (encargo F, parte 3): lo que el editor enseña con la interfaz en inglés. */
+  nombre_en?: string;
+  fuente_en?: string;
+  licencia_en?: string;
+  notas_en?: string;
 };
 
 /** Grupos del catálogo, en el orden en que salen en el editor. */
