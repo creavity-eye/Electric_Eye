@@ -207,3 +207,118 @@ export const normalesSuavizadas = (pos: ArrayLike<number>, nor: ArrayLike<number
   }
   return out;
 };
+
+/**
+ * Texturas de juego por clase (H, tanda PBR): mapa procedural, tileable y determinista de TEXTURA_JUEGO_N² texeles RGBA
+ * (sin descargar texturas de terceros). R = rugosidad (128 = sin cambio; el shader la lleva a ×0,7…×1,3), G = suciedad
+ * (polvo y barro abajo en los de tierra, sal y óxido a chorretones en los buques), B = ruido de desgaste para los bordes
+ * gastados, A = altura para el relieve (128 = plano; abolladuras suaves de baja frecuencia y filas de remaches, que el
+ * shader convierte en normales por derivadas de pantalla). Se genera una vez por clase y se comparte entre todas las piezas de esa clase (src/modelos3d.ts).
+ */
+export const TEXTURA_JUEGO_N = 128;
+type ParamTextura = {semilla: number; suciedad: number; estira: number; rugosidad: number; abolladuras: number; remaches: number};
+export const PARAM_TEXTURA: Record<Exclude<ClaseJuego, null>, ParamTextura> = {
+  carro: {semilla: 31, suciedad: 0.85, estira: 1, rugosidad: 0.9, abolladuras: 0.5, remaches: 0.5},
+  ruedas: {semilla: 37, suciedad: 0.7, estira: 1, rugosidad: 0.8, abolladuras: 0.4, remaches: 0.4},
+  avion: {semilla: 41, suciedad: 0.3, estira: 2.5, rugosidad: 0.5, abolladuras: 0.15, remaches: 0.6},
+  dron: {semilla: 43, suciedad: 0.35, estira: 1, rugosidad: 0.5, abolladuras: 0.15, remaches: 0.45},
+  helicoptero: {semilla: 47, suciedad: 0.5, estira: 1.5, rugosidad: 0.7, abolladuras: 0.25, remaches: 0.5},
+  buque: {semilla: 53, suciedad: 0.65, estira: 4, rugosidad: 0.8, abolladuras: 0.35, remaches: 0.35},
+};
+/** Ruido de valor periódico (periodo p celdas): tileable en los dos ejes. */
+const ruidoPer = (x: number, y: number, px: number, py: number, s: number) => {
+  const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi;
+  const ux = fx * fx * (3 - 2 * fx), uy = fy * fy * (3 - 2 * fy);
+  const mx = (k: number) => ((k % px) + px) % px, my = (k: number) => ((k % py) + py) % py;
+  const a = hash(mx(xi), my(yi), s), b = hash(mx(xi + 1), my(yi), s), c = hash(mx(xi), my(yi + 1), s), d = hash(mx(xi + 1), my(yi + 1), s);
+  return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy;
+};
+const fbmPer = (u: number, v: number, base: number, s: number, ex = 1) => {
+  let t = 0, w = 0, amp = 1;
+  for (let o = 0, p = base; o < 4; o++, p *= 2, amp *= 0.5) { t += ruidoPer(u * p * ex, v * p, p * ex, p, s + o) * amp; w += amp; }
+  return t / w;
+};
+export const texturaJuego = (clase: Exclude<ClaseJuego, null>, n = TEXTURA_JUEGO_N) => {
+  const P = PARAM_TEXTURA[clase], d = new Uint8Array(n * n * 4), rugs = new Float32Array(n * n);
+  // Rugosidad centrada en su media: la textura varía la del material, no la sube ni la baja en conjunto.
+  let rm = 0;
+  for (let k = 0; k < n * n; k++) rm += (rugs[k] = fbmPer((k % n) / n, Math.floor(k / n) / n, 4, P.semilla));
+  rm /= n * n;
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    const u = x / n, v = y / n;
+    const rug = rugs[y * n + x] - rm + 0.5;
+    // Suciedad: manchas grandes; en buques y aviones, estiradas en vertical (chorretones de sal, óxido o aceite):
+    // más celdas en u que en v, siempre un número entero para que siga siendo tileable.
+    const est = Math.max(1, Math.round(P.estira));
+    const suc = fbmPer(u, v, 3, P.semilla + 10, est) * 0.7 + fbmPer(u, v, 16, P.semilla + 20) * 0.3;
+    const sucio = Math.max(0, Math.min(1, (suc - (1 - P.suciedad) * 0.6) * 1.8));
+    const des = fbmPer(u, v, 8, P.semilla + 30);
+    // Relieve: abolladuras (ruido de 2 celdas, suave) y remaches (cuadrícula de REMACHES_N por mosaico, una fila de cada
+    // cuatro: costuras de chapa). Los remaches miden ~2 texeles de radio; el shader los apaga en piezas pequeñas.
+    const abo = (fbmPer(u, v, 2, P.semilla + 40) - 0.5) * 2;
+    const cx = u * REMACHES_N, cy = v * REMACHES_N, fy = Math.floor(cy);
+    const dr = Math.hypot(cx - Math.floor(cx) - 0.5, cy - fy - 0.5) * (n / REMACHES_N);
+    const rem = fy % 4 === 0 ? Math.max(0, Math.min(1, (2.2 - dr) / 1.4)) : 0;
+    const alt = 0.5 + abo * 0.35 * P.abolladuras + rem * rem * (3 - 2 * rem) * 0.45 * P.remaches;
+    const i = (y * n + x) * 4;
+    d[i] = Math.round(Math.max(0, Math.min(1, 0.5 + (rug - 0.5) * 2 * P.rugosidad)) * 255);
+    d[i + 1] = Math.round(sucio * 255);
+    d[i + 2] = Math.round(des * 255);
+    d[i + 3] = Math.round(Math.max(0, Math.min(1, alt)) * 255);
+  }
+  return d;
+};
+const REMACHES_N = 16;
+/**
+ * Nitidez del detalle de juego según el tamaño en pantalla (tanda PBR 2): px = píxeles que ocupa un mosaico de la
+ * textura. Por debajo de NITIDEZ_JUEGO.desde el detalle (suciedad, desgaste, variación de rugosidad y relieve) se apaga
+ * del todo (una pieza lejana sale de color liso con un velo uniforme de suciedad, no como camuflaje); por encima de
+ * NITIDEZ_JUEGO.hasta, entero. El shader (src/modelos3d.ts, materialCel) hace lo mismo con fwidth de las coordenadas.
+ */
+export const NITIDEZ_JUEGO = {desde: 14, hasta: 56};
+export const nitidezJuego = (px: number) => {
+  const t = Math.max(0, Math.min(1, (px - NITIDEZ_JUEGO.desde) / (NITIDEZ_JUEGO.hasta - NITIDEZ_JUEGO.desde)));
+  return t * t * (3 - 2 * t);
+};
+/**
+ * Bordes gastados (tanda PBR): por vértice, cuánto se aparta la normal dura de la media del punto (normalesSuavizadas):
+ * 0 en superficies lisas, ~0,4 en una arista de 90° (sube con el ángulo), recortado a 0..1 con ganancia ×2. El shader lo
+ * cruza con el ruido de desgaste para aclarar solo parte de las aristas (pintura saltada), no toda la silueta.
+ */
+export const bordesJuego = (pos: ArrayLike<number>, nor: ArrayLike<number>, n: number) => {
+  const sv = normalesSuavizadas(pos, nor, n), b = new Float32Array(n);
+  for (let v = 0; v < n; v++) {
+    const l = Math.hypot(nor[v * 3], nor[v * 3 + 1], nor[v * 3 + 2]) || 1;
+    const d = (nor[v * 3] * sv[v * 3] + nor[v * 3 + 1] * sv[v * 3 + 1] + nor[v * 3 + 2] * sv[v * 3 + 2]) / l;
+    b[v] = Math.max(0, Math.min(1, (1 - d) * 2));
+  }
+  return b;
+};
+
+/**
+ * Posiciones de una malla en coordenadas de la pieza (tanda final): `m` es la matriz 4×4 (column-major, como
+ * THREE.Matrix4.elements) de la malla a la raíz del modelo. El triplanar y la altura de la suciedad leen este atributo
+ * (`posJuego`): la escala de la textura ya no depende de la malla que estrena cada material, y todas las partes de la
+ * pieza comparten la misma rejilla de mosaicos y la misma cota.
+ */
+export const posicionesPieza = (pos: ArrayLike<number>, n: number, m: ArrayLike<number>) => {
+  const o = new Float32Array(n * 3);
+  for (let v = 0; v < n; v++) {
+    const x = pos[v * 3], y = pos[v * 3 + 1], z = pos[v * 3 + 2];
+    o[v * 3] = m[0] * x + m[4] * y + m[8] * z + m[12];
+    o[v * 3 + 1] = m[1] * x + m[5] * y + m[9] * z + m[13];
+    o[v * 3 + 2] = m[2] * x + m[6] * y + m[10] * z + m[14];
+  }
+  return o;
+};
+/**
+ * Suciedad según la altura real dentro de la pieza (tanda final): h = 0 en la cota más baja de la pieza, 1 en la más
+ * alta. Abajo (orugas, faldones, línea de flotación) la suciedad entera; arriba (torre, superestructura), a
+ * SUCIEDAD_ALTURA.arriba. El shader (materialCel) hace lo mismo y lo multiplica por el término de orientación.
+ */
+export const SUCIEDAD_ALTURA = {arriba: 0.3, hasta: 0.65};
+export const suciedadAltura = (h: number) => {
+  const t = Math.max(0, Math.min(1, h / SUCIEDAD_ALTURA.hasta));
+  const s = t * t * (3 - 2 * t);
+  return 1 + (SUCIEDAD_ALTURA.arriba - 1) * s;
+};
