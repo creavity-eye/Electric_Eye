@@ -98,8 +98,29 @@ rejilla `bosques.geojson`, en public/data/tematicas; `indiceCobertura`, `cobertu
 árboles en el bosque (más densos en bosque denso) y solo sotos dispersos en campo abierto; sin datos, el ruido de antes.
 Prueba: bloque 16. Hoja: `docs/img/videojuego-blindados.jpg`.
 
+**Fase 2, undécima tanda (hecha, 25-10-2026).** Texturas de juego por pieza, procedurales (sin texturas de terceros):
+una DataTexture RGBA de 128² por clase (`texturaJuego` en `src/videojuego.ts`: rugosidad centrada, suciedad —polvo y
+barro en tierra, chorretones de sal y óxido en buques— y ruido de desgaste; tileable y determinista), generada una vez y
+compartida por clase (`texturaClase` en `src/modelos3d.ts`, 64 KB cada una, seis como mucho). Se aplica solo en los
+clones cel del estilo videojuego (`materialCel`, triplanar en coordenadas de la malla, sin UV): varía la rugosidad,
+ensucia más las caras que miran abajo y aclara parte de las aristas vivas (atributo `bordeJuego` = separación entre la
+normal dura y la media, `bordesJuego`). Los materiales compartidos no se tocan (regla 22). Prueba: bloque 17. Hojas:
+`docs/img/videojuego-blindados.jpg`, `docs/img/videojuego-naval.jpg`.
+
+**Fase 2, tanda final (hecha, 25-10-2026).** Tinta en el costado del portaaviones aislada con fotos de cerca
+(contorno apagado frente a cel apagado): era el contorno, no el color. El tope del grosor salía de la mayor medida de la
+malla (3 % del largo del casco, más que su propio costado); ahora sale de la medida intermedia (`medio` en
+`prepararJuego`), regla general para cualquier pieza larga y baja. Suciedad por altura real: atributos `posJuego` y
+`norJuego` (posición y normal en coordenadas de la pieza, `ponerPieza` y `posicionesPieza`) y uniforme de cota de la
+pieza; la suciedad es entera abajo y baja a `SUCIEDAD_ALTURA.arriba` en lo alto (`suciedadAltura`), y el término de
+orientación lee z (arriba en las piezas; antes leía y, el largo, y ensuciaba la popa). Escala del triplanar igual para
+todas las mallas y materiales de la pieza (coordenadas de la pieza; ya no la fija la primera malla de cada material).
+Geometrías compartidas por mallas en sitios distintos pasan a una copia ligera que comparte los demás atributos; los
+materiales compartidos no se tocan (regla 22). Prueba: bloque 18. Hojas: `docs/img/videojuego-naval.jpg`,
+`docs/img/videojuego-blindados.jpg`.
+
 **Fase 2 (lo que queda).**
-- Texturas PBR.
+- Texturas: hecho (tandas PBR 2 y final). Nada pendiente.
 - Decorado: la rejilla de bosques es gruesa (0,1°) y las áreas urbanas de Natural Earth engloban aglomeraciones enteras
   (en la estepa de la hoja de blindados todo cae en mancha urbana: casas muy densas); falta graduar densidad por tamaño
   del núcleo o usar datos más finos (p. ej. ESA WorldCover) si se descargan.

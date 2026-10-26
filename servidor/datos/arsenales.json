@@ -45,9 +45,7 @@
    },
    "dron": {
     "real": "MQ-9 Reaper",
-    "pieza": "dron",
-    "aprox": true,
-    "falta": "MQ-9 Reaper"
+    "pieza": "mq-9"
    },
    "bombardero": {
     "real": "B-2 Spirit (y B-52H, B-1B)",
@@ -350,9 +348,7 @@
    },
    "dron": {
     "real": "MQ-9 Reaper",
-    "pieza": "dron",
-    "aprox": true,
-    "falta": "MQ-9 Reaper"
+    "pieza": "mq-9"
    },
    "bombardero": null,
    "consultado": "2026-10-25",
@@ -439,9 +435,7 @@
    },
    "dron": {
     "real": "IAI Heron",
-    "pieza": "heron-tp",
-    "aprox": true,
-    "falta": "IAI Heron Mk I/II (la pieza es Heron TP)"
+    "pieza": "heron-1"
    },
    "bombardero": null,
    "consultado": "2026-10-25",
@@ -526,9 +520,7 @@
    },
    "dron": {
     "real": "RQ-4B Global Hawk",
-    "pieza": "dron",
-    "aprox": true,
-    "falta": "RQ-4B Global Hawk"
+    "pieza": "rq-4b"
    },
    "bombardero": null,
    "consultado": "2026-10-25",
@@ -570,9 +562,7 @@
    },
    "dron": {
     "real": "RQ-4B Global Hawk",
-    "pieza": "dron",
-    "aprox": true,
-    "falta": "RQ-4B Global Hawk"
+    "pieza": "rq-4b"
    },
    "bombardero": null,
    "consultado": "2026-10-25",
@@ -741,9 +731,7 @@
    },
    "dron": {
     "real": "Wing Loong",
-    "pieza": "wing-loong-2",
-    "aprox": true,
-    "falta": "Wing Loong I (la pieza es II)"
+    "pieza": "wing-loong-1"
    },
    "bombardero": null,
    "consultado": "2026-10-25",
@@ -911,9 +899,7 @@
    },
    "dron": {
     "real": "MQ-9 Reaper",
-    "pieza": "dron",
-    "aprox": true,
-    "falta": "MQ-9 Reaper"
+    "pieza": "mq-9"
    },
    "bombardero": null,
    "consultado": "2026-10-25",
@@ -955,9 +941,7 @@
    },
    "dron": {
     "real": "MQ-9 Reaper",
-    "pieza": "dron",
-    "aprox": true,
-    "falta": "MQ-9 Reaper"
+    "pieza": "mq-9"
    },
    "bombardero": null,
    "consultado": "2026-10-25",
@@ -1212,9 +1196,7 @@
    },
    "dron": {
     "real": "CH-4 / CH-5",
-    "pieza": "ch-4",
-    "aprox": true,
-    "falta": "CH-5"
+    "pieza": "ch-5"
    },
    "bombardero": null,
    "consultado": "2026-10-25",

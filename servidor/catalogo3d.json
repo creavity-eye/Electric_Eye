@@ -7343,6 +7343,184 @@
    ]
   },
   {
+   "clave": "mq-9",
+   "nombre": "MQ-9A Reaper (dron armado)",
+   "familia": "militar",
+   "tipo": "dron",
+   "grupo": "Drones",
+   "origen": "USA",
+   "paises": [
+    "USA",
+    "GBR",
+    "FRA",
+    "ITA",
+    "ESP",
+    "NLD",
+    "POL",
+    "BEL",
+    "TWN",
+    "IND",
+    "MAR",
+    "JPN"
+   ],
+   "metros": [
+    11.22,
+    20,
+    3.06
+   ],
+   "tam": 0.36,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.45,
+   "pintura": true,
+   "sinonimos": [
+    "mq-9",
+    "mq9",
+    "mq-9a",
+    "reaper",
+    "mq-9 reaper",
+    "mq-9a reaper",
+    "sky guardian",
+    "mq-9b"
+   ]
+  },
+  {
+   "clave": "rq-4b",
+   "nombre": "RQ-4B Global Hawk (dron de reconocimiento estratégico)",
+   "familia": "militar",
+   "tipo": "dron",
+   "grupo": "Drones",
+   "origen": "USA",
+   "paises": [
+    "USA",
+    "JPN",
+    "KOR"
+   ],
+   "metros": [
+    14.46,
+    39.9,
+    3.7
+   ],
+   "tam": 0.29,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.45,
+   "pintura": true,
+   "sinonimos": [
+    "rq-4",
+    "rq4",
+    "rq-4b",
+    "global hawk",
+    "globalhawk",
+    "グローバルホーク",
+    "글로벌호크"
+   ]
+  },
+  {
+   "clave": "heron-1",
+   "nombre": "IAI Heron (dron MALE)",
+   "familia": "militar",
+   "tipo": "dron",
+   "grupo": "Drones",
+   "origen": "ISR",
+   "paises": [
+    "ISR",
+    "IND",
+    "TUR",
+    "AZE",
+    "BRA",
+    "MAR",
+    "SGP",
+    "GRC",
+    "ECU"
+   ],
+   "metros": [
+    8.71,
+    16.6,
+    2.27
+   ],
+   "tam": 0.31,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.45,
+   "pintura": true,
+   "sinonimos": [
+    "heron",
+    "heron 1",
+    "heron i",
+    "iai heron",
+    "machatz",
+    "machatz-1",
+    "הרון"
+   ]
+  },
+  {
+   "clave": "wing-loong-1",
+   "nombre": "Wing Loong I (dron armado)",
+   "familia": "militar",
+   "tipo": "dron",
+   "grupo": "Drones",
+   "origen": "CHN",
+   "paises": [
+    "CHN",
+    "EGY",
+    "ARE",
+    "SAU",
+    "KAZ",
+    "UZB",
+    "NGA",
+    "PAK"
+   ],
+   "metros": [
+    9.12,
+    14,
+    2
+   ],
+   "tam": 0.36,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.45,
+   "pintura": true,
+   "sinonimos": [
+    "wing loong 1",
+    "wing loong i",
+    "gj-1",
+    "pterodactyl i",
+    "翼龙-1",
+    "翼龙1"
+   ]
+  },
+  {
+   "clave": "ch-5",
+   "nombre": "CH-5 Caihong (dron armado pesado)",
+   "familia": "militar",
+   "tipo": "dron",
+   "grupo": "Drones",
+   "origen": "CHN",
+   "paises": [
+    "CHN",
+    "DZA"
+   ],
+   "metros": [
+    11.23,
+    21,
+    2.99
+   ],
+   "tam": 0.35,
+   "vuela": true,
+   "naval": false,
+   "altura": 0.45,
+   "pintura": true,
+   "sinonimos": [
+    "ch5",
+    "caihong-5",
+    "caihong 5",
+    "rainbow 5",
+    "彩虹-5",
+    "彩虹5"
+   ]
+  },
+  {
    "clave": "ch-4",
    "nombre": "CH-4 Caihong (dron armado)",
    "familia": "militar",
@@ -7492,11 +7670,9 @@
    "altura": 0.45,
    "pintura": true,
    "sinonimos": [
-    "heron",
     "eitan",
     "heron tp",
-    "איתן",
-    "הרון"
+    "איתן"
    ]
   },
   {
@@ -16469,10 +16645,8 @@
    "pintura": false,
    "generica": true,
    "sinonimos": [
-    "mq-9",
-    "reaper",
-    "mq-9 reaper",
-    "predator"
+    "predator",
+    "mq-1"
    ]
   },
   {
@@ -16809,6 +16983,11 @@
   "bayraktartb2": "bayraktar-tb2",
   "akinci": "akinci",
   "wingloong2": "wing-loong-2",
+  "mq9": "mq-9",
+  "rq4b": "rq-4b",
+  "heron1": "heron-1",
+  "wingloong1": "wing-loong-1",
+  "ch5": "ch-5",
   "ch4": "ch-4",
   "mohajer6": "mohajer-6",
   "orlan10": "orlan-10",
@@ -18392,6 +18571,36 @@
   "翼龙": "wing-loong-2",
   "翼龙2": "wing-loong-2",
   "翼龍": "wing-loong-2",
+  "mq9areaperdronarmado": "mq-9",
+  "mq9areaper": "mq-9",
+  "mq9a": "mq-9",
+  "reaper": "mq-9",
+  "mq9reaper": "mq-9",
+  "skyguardian": "mq-9",
+  "mq9b": "mq-9",
+  "rq4bglobalhawkdrondereconocimientoestrategico": "rq-4b",
+  "rq4bglobalhawk": "rq-4b",
+  "rq4": "rq-4b",
+  "globalhawk": "rq-4b",
+  "クローハルホーク": "rq-4b",
+  "글로벌호크": "rq-4b",
+  "iaiherondronmale": "heron-1",
+  "iaiheron": "heron-1",
+  "heron": "heron-1",
+  "heroni": "heron-1",
+  "machatz": "heron-1",
+  "machatz1": "heron-1",
+  "הרון": "heron-1",
+  "wingloongidronarmado": "wing-loong-1",
+  "wingloongi": "wing-loong-1",
+  "gj1": "wing-loong-1",
+  "pterodactyli": "wing-loong-1",
+  "翼龙1": "wing-loong-1",
+  "ch5caihongdronarmadopesado": "ch-5",
+  "ch5caihong": "ch-5",
+  "caihong5": "ch-5",
+  "rainbow5": "ch-5",
+  "彩虹5": "ch-5",
   "ch4caihongdronarmado": "ch-4",
   "ch4caihong": "ch-4",
   "caihong4": "ch-4",
@@ -18413,8 +18622,6 @@
   "municionmerodeadorarusa": "lancet",
   "herontpeitandronmale": "heron-tp",
   "herontpeitan": "heron-tp",
-  "heron": "heron-tp",
-  "הרון": "heron-tp",
   "hermes900dronmale": "hermes-900",
   "hermes": "hermes-900",
   "kochav": "hermes-900",
@@ -19362,10 +19569,8 @@
   "ah64apache": "helicoptero",
   "helicopter": "helicoptero",
   "dronmq9reaper": "dron-ala",
-  "mq9": "dron-ala",
-  "reaper": "dron-ala",
-  "mq9reaper": "dron-ala",
   "predator": "dron-ala",
+  "mq1": "dron-ala",
   "dronkamikazeshahed136geran2": "shahed",
   "dronkamikazeshahed136": "shahed",
   "shahed136": "shahed",
@@ -19730,7 +19935,7 @@
   "drones": "dron",
   "cuadricoptero": "dron",
   "bayraktar": "bayraktar-tb2",
-  "reaper": "dron-ala",
+  "reaper": "mq-9",
   "kamikaze": "shahed",
   "geran": "shahed",
   "shahed-136": "shahed",

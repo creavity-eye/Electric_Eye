@@ -137,6 +137,22 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
   sumarlos con desenfoques amplios solo para esa familia (halo 2D por pieza, sin tocar materiales). Una función pura que
   importa la capa 3D (`segmentosVida`) va en un módulo sin dependencias de navegador (`src/videojuego.ts`) para poder
   probarla en Node: `src/modelos3d.ts` no se carga fuera de Vite.
+- (H, undécima tanda) Texturas de juego sin UV ni descargas: DataTexture procedural tileable (ruido de valor periódico,
+  el periodo debe ser entero en cada eje o aparece costura; centrar la rugosidad en su media) muestreada en triplanar con
+  la posición local de la malla, inyectada en el mismo `onBeforeCompile` del clon cel tras `normal_fragment_maps`
+  (ahí ya existen `diffuseColor` y `roughnessFactor`, y aún no se han usado). Una textura por clase en un Map de módulo,
+  fuera de las propiedades del material, para que liberar una pieza no la destruya. Los bordes gastados salen de la
+  separación entre normal dura y normal media (las mismas `normalesSuavizadas` del contorno) como atributo inerte.
+- (H, tanda PBR 2) Un detalle procedural pensado para verse de cerca se convierte en camuflaje cuando la pieza ocupa
+  pocos píxeles (buques de la hoja naval): medir en el shader los píxeles por mosaico con `1 / length(fwidth(coord))`
+  y fundir la muestra a la media de cada canal (calculada al generar la textura) por debajo de ~14 px y entera por
+  encima de ~56 px; también el relieve, que si no parpadea. El relieve (abolladuras y remaches en el canal A) va sin
+  `normalMap`/`bumpMap` ni tangentes: gradiente de pantalla `dFdx/dFdy` de la altura sobre `normal` tras
+  `normal_fragment_maps`, como el `perturbNormalArb` de three.js (`faceDirection` y `vViewPosition` ya existen ahí).
+  Ojo: el «camuflaje» de los buques NO venía de la textura (pintarlas de rojo plano lo dejaba igual), sino del contorno
+  de silueta invertida: a grosor fijo, las partes pequeñas de cubierta lo derramaban sobre ella. Se arregla limitando el
+  grosor a una fracción de cada malla y alejando la tinta de la cámara 2× su grosor (pierde contra la superficie vecina,
+  sigue en la silueta). Antes de tocar un shader, aislar la causa con una prueba de color plano.
 - (H, séptima tanda) Un sombreado cel sobre MeshStandardMaterial sin reescribir el shader: en `onBeforeCompile`, tras
   `lights_fragment_end`, escalar `reflectedLight.directDiffuse` por banda/luminancia (con `customProgramCacheKey` propio
   para no mezclar programas). Siempre sobre clones: privatizar la copia antes, guardar los originales y conmutar al cambiar
@@ -154,6 +170,12 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
   `normalContorno` = media de normales por posición cuantizada; la malla original no se toca (regla 22). Para cobertura
   del suelo bastan los GeoJSON locales (areas-urbanas, bosques) con índice de cajas por celda de 1°: casas solo en lo
   urbano elimina las casas sueltas del campo.
+- (H, tanda final) Para aislar un defecto de juego (tinta frente a color), fotografiar la pieza de cerca tres veces:
+  normal, sin contornos y sin clones cel; donde desaparece la mancha está el culpable. El tope del contorno debe salir de
+  la medida intermedia de la malla, no de la mayor: en cascos largos y bajos la mayor es el largo y el tope no frena
+  nada. Las piezas tienen z arriba (y es el largo): todo lo que dependa de «arriba/abajo» debe leer z en coordenadas de
+  la pieza, no de la malla; para eso, atributos propios en coordenadas de la pieza, separando las geometrías compartidas
+  por mallas en sitios distintos con una copia ligera.
 - (Arsenal por país, fase 1) El «equipo principal» de un país no es el más moderno sino el que más pesa en servicio hoy
   (Rusia: T-72B3 más que T-90M; China: J-16 más que J-20; Turquía: KAAN aún no sirve). El índice
   `servidor/datos/arsenales.json` guarda el nombre real y la pieza del catálogo por separado: si la pieza es un sustituto
@@ -221,3 +243,9 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
 - En la hoja, los lanzadores con paquete izado en vertical miden casi lo mismo de alto que de largo: la cámara a 1,8
   (pensada para carros) los corta; usa ≈ 2,8 y revisa la hoja a ojo. Las `metros` del catálogo, las que da `capturar.mjs`.
 - Cuando no hay cotas oficiales (Choe Hyon, KN-06, Siper), dilo en el comentario («estimado sobre fotos, ±10 %»).
+- Drones que faltaban (MQ-9A, RQ-4B, IAI Heron, Wing Loong I, CH-5): con el ayudante `male()` de
+  src/armas-aereo-defensa.ts un MALE de hélice propulsora sale en ~15 líneas; lo que los distingue a simple vista es la
+  cola (Y del Reaper, V invertida del Wing Loong I, H con vigas del Heron, V abierta con góndola dorsal del Global Hawk)
+  y la altura del ala (alta en el CH-5). `metros` se pone con lo medido por la hoja (en vuelo, sin tren: el alto sale
+  menor que el de la ficha). Al estrenar pieza, mover sus sinónimos («reaper», «heron») desde la genérica o la hermana
+  que los acaparaba. Hoja: scripts/drones-faltan/capturar.mjs (Vite propio en el 5794) → docs/img/arsenal-drones-faltan.jpg.
