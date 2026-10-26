@@ -65,7 +65,7 @@ const INSTRUCCIONES = [
   'Datos que no existen: si una capa o un dato no está para esa zona (anadir_capa avisa), dilo en una línea y sigue sin él;',
   'nunca lo busques más de una vez ni gastes vistas previas en ello. Cifras: solo las que tengas con fuente y fecha; si no',
   'puedes verificar una, no la pongas y dilo en el informe.',
-  'El usuario ve el editor a la vez que el chat: responde en español, breve y claro, sin jerga técnica.',
+  'El usuario ve el editor a la vez que el chat: responde en el idioma de su interfaz (español salvo que el mensaje lleve la nota de inglés), breve y claro, sin jerga técnica.',
   'Foco: el mapa enseña solo lo que la historia cuenta. El motor ya fija por plano los nombres de vecinos y las capitales de',
   'los países de la historia (nada aparece de golpe ni salta); no añadas pines, ciudades ni textos de lugares que la',
   'narración no nombra, y no pongas soloHistoria en false. Un plano cerrado sobre un punto pequeño (un río, un estrecho)',
@@ -328,7 +328,7 @@ export const cancelarChat = () => {
   return true;
 };
 
-export const manejarChat = async (mensaje, res) => {
+export const manejarChat = async (mensaje, res, idioma = 'es') => {
   res.writeHead(200, {'Content-Type': 'application/x-ndjson; charset=utf-8', 'Cache-Control': 'no-cache'});
   // Un cerrojo huérfano (el proceso ya terminó pero no avisó) no bloquea el chat.
   if (ocupado && enCurso && (enCurso.exitCode !== null || enCurso.signalCode !== null)) {
@@ -347,15 +347,23 @@ export const manejarChat = async (mensaje, res) => {
   ocupado = true;
   let lanzado = false;
   try {
-    lanzado = await lanzar(mensaje, res);
+    lanzado = await lanzar(mensaje, res, idioma);
   } finally {
     // Si no llegó a lanzarse Claude (editor desconectado, error), se libera ya; si se lanzó, al cerrarse el proceso.
     if (!lanzado) ocupado = false;
   }
 };
 
+/** Interfaz en inglés (botón «EN» del editor): respuestas en inglés y, en una pieza nueva, el vídeo en inglés (nombres del
+ *  mapa con name_en vía la opción idioma 'en', y títulos, rótulos, leyendas, fuentes y cifras escritos en inglés). */
+export const notaDeIdioma = (idioma, piezaNueva = true) => idioma !== 'en' ? '' :
+  '\n\n(INTERFACE LANGUAGE: ENGLISH. Reply to the user in English: plan, progress lines and final report.' +
+  (piezaNueva ? ' The piece is in English: set the style option idioma "en" (configurar_estilo, or in nuevo_proyecto) so ' +
+    'country and city names on the map come in English, and write every on-screen text in English: titles and subtitles, ' +
+    'labels, legend titles and entries, sources («Source: …»), figure panels and the closing line; for distances use the texto_en of medir.' : '') + ')';
+
 /** Lanza Claude Code para un mensaje. Devuelve true si el proceso quedó en marcha. */
-const lanzar = async (mensaje, res) => {
+const lanzar = async (mensaje, res, idioma = 'es') => {
   // Antes de despertar a Claude, la pestaña del editor tiene que estar conectada: si no, no podría tocar el mapa.
   if (!(await editorConectado(20000))) {
     linea(res, {tipo: 'error', texto: 'El editor no está conectado con el chat. Recarga esta pestaña (F5) y vuelve a enviar el ' +
@@ -521,6 +529,7 @@ const lanzar = async (mensaje, res) => {
   // «Estilo: <nombre>»: vale con cualquier plantilla (el servidor MCP lo impone además al cargar cada proyecto).
   const est = estiloPedido(mensaje);
   const notaEstilo = est ? `\n\n(Estilo de mapa pedido: «${est}». Úsalo en nuevo_proyecto/configurar_estilo aunque la plantilla diga otro.)` : '';
-  hijo.stdin.end(sesion ? `${mensaje}${nota}${notaEstilo}` : `${mensaje}\n\n(Antes de montar nada: escribir_plan con el plan en 4–6 líneas.)${nota}${notaEstilo}`);
+  const notaIdioma = notaDeIdioma(idioma, !sesion);
+  hijo.stdin.end(sesion ? `${mensaje}${nota}${notaEstilo}${notaIdioma}` : `${mensaje}\n\n(Antes de montar nada: escribir_plan con el plan en 4–6 líneas.)${nota}${notaEstilo}${notaIdioma}`);
   return true;
 };

@@ -45,6 +45,7 @@ import {NUEVOS, TAMANO_NUEVOS} from './modelos-nuevos';
 import {REALES, TAMANO_RELATIVO} from './modelos-reales';
 import {claveHito, HITOS} from './hitos-registro';
 import {KIT_URBANO} from './kit-urbano';
+import {CIUDADES_EN, describirPieza3d, GRUPOS_EN, NOMBRES_EN} from './catalogo3d-en';
 // Familias que están terminando otros equipos: descomentar el import y su línea en FAMILIAS.
 
 export type TipoArma = 'avion' | 'helicoptero' | 'blindado' | 'buque' | 'submarino' | 'misil' | 'defensa' | 'lanzador' | 'dron';
@@ -53,6 +54,14 @@ export type Familia = 'militar' | 'civil' | 'monumento';
 export type Pieza3d = {
   clave: string;
   nombre: string;
+  /** Nombre en inglés (src/catalogo3d-en.json, revisado); se rellena al construir el catálogo. */
+  nombre_en?: string;
+  /** Descripción corta en español y en inglés (src/catalogo3d-en.ts, describirPieza3d). */
+  descripcion?: string;
+  descripcion_en?: string;
+  /** Grupo y ciudad en inglés. */
+  grupo_en?: string;
+  ciudad_en?: string;
   familia: Familia;
   /** Militar: el tipo de arma. Civil y monumentos: el grupo de su módulo ('energia', 'transporte'…). */
   tipo: string;
@@ -575,6 +584,11 @@ const construir = () => {
       }
       p.sinonimos = [...new Set([...p.sinonimos, ...(SINONIMOS[p.clave] ?? [])])];
       if (NOTAS[p.clave]) p.nota = NOTAS[p.clave];
+      p.nombre_en = NOMBRES_EN[p.clave] ?? p.nombre;
+      p.grupo_en = GRUPOS_EN[p.grupo] ?? p.grupo;
+      if (p.ciudad) p.ciudad_en = CIUDADES_EN[p.ciudad] ?? p.ciudad;
+      p.descripcion = describirPieza3d(p, false);
+      p.descripcion_en = describirPieza3d(p, true);
       piezas.push(p);
       porClave.set(p.clave, p);
     }
@@ -592,6 +606,8 @@ const construir = () => {
       for (const s of [...derivados(p.nombre), ...p.sinonimos]) poner(s, p.clave);
     }
   }
+  // El nombre en inglés, el último: «Eiffel Tower», «Iron Dome (launcher)» encuentran su pieza sin pisar ningún sinónimo.
+  for (const p of piezas) if (p.nombre_en && p.nombre_en !== p.nombre) for (const s of derivados(p.nombre_en)) poner(s, p.clave);
 };
 
 /** Todas las piezas del catálogo. */
@@ -676,7 +692,7 @@ export const buscarPiezas = (f: FiltroPiezas = {}): Pieza3d[] => {
   const palabras = q.split(/[\s,;]+/).map(normalizarNombre).filter(Boolean);
   const puntos = new Map<Pieza3d, number>();
   for (const p of lista) {
-    const textos = [p.clave, p.nombre, p.tipo, p.grupo, ...p.sinonimos, ...(p.ciudad ? [p.ciudad] : []),
+    const textos = [p.clave, p.nombre, p.nombre_en ?? '', p.tipo, p.grupo, p.grupo_en ?? '', ...p.sinonimos, ...(p.ciudad ? [p.ciudad] : []),
       ...[...new Set([...(p.origen ? [p.origen] : []), ...p.paises])].flatMap((i) => [i, ...(NOMBRES_PAIS[i] ?? [])])].map(normalizarNombre);
     // Todas las palabras deben aparecer (salvo en la pieza que el texto nombra entero).
     let s = p.clave === exacta ? 100 : 0;
@@ -698,10 +714,11 @@ export const buscarPiezas = (f: FiltroPiezas = {}): Pieza3d[] => {
 
 /** Ficha plana (sin constructor) para el servidor y la depuración. */
 export const fichaPlana = (p: Pieza3d) => ({
-  clave: p.clave, nombre: p.nombre, familia: p.familia, tipo: p.tipo, grupo: p.grupo,
+  clave: p.clave, nombre: p.nombre, ...(p.nombre_en ? {nombre_en: p.nombre_en} : {}), familia: p.familia, tipo: p.tipo, grupo: p.grupo,
+  ...(p.grupo_en ? {grupo_en: p.grupo_en} : {}), ...(p.descripcion ? {descripcion: p.descripcion, descripcion_en: p.descripcion_en} : {}),
   ...(p.origen ? {origen: p.origen} : {}), paises: p.paises, ...(p.metros ? {metros: p.metros} : {}), tam: p.tam,
   vuela: p.vuela, naval: p.naval, altura: p.altura, pintura: p.pintura, ...(p.generica ? {generica: true} : {}),
   ...(p.bando ? {bando: true} : {}), ...(p.epoca ? {epoca: p.epoca} : {}),
-  ...(p.en ? {en: p.en} : {}), ...(p.ciudad ? {ciudad: p.ciudad} : {}), ...(p.rumbo ? {rumbo: p.rumbo} : {}),
+  ...(p.en ? {en: p.en} : {}), ...(p.ciudad ? {ciudad: p.ciudad, ciudad_en: p.ciudad_en} : {}), ...(p.rumbo ? {rumbo: p.rumbo} : {}),
   ...(p.nota ? {nota: p.nota} : {}), sinonimos: p.sinonimos,
 });

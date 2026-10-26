@@ -2,6 +2,7 @@
   {
     "id": "rios",
     "nombre": "Ríos (jerarquía)",
+    "nombre_en": "Rivers (hierarchy)",
     "grupo": "agua",
     "tipo": "lineas",
     "archivo": "data/tematicas/rios.geojson",
@@ -11,13 +12,17 @@
       "categoria": "tipo"
     },
     "fuente": "Natural Earth 10m (ríos y ejes de lagos + suplementos de Europa y Norteamérica)",
+    "fuente_en": "Natural Earth 10m (rivers and lake centrelines + Europe and North America supplements)",
     "licencia": "Dominio público",
+    "licencia_en": "Public domain",
     "url": "https://github.com/nvkelso/natural-earth-vector",
-    "notas": "importancia = 13 − scalerank (12 = Amazonas, Nilo…; 1 = arroyos regionales). tipo: rio, intermitente, canal, eje-lago."
+    "notas": "importancia = 13 − scalerank (12 = Amazonas, Nilo…; 1 = arroyos regionales). tipo: rio, intermitente, canal, eje-lago.",
+    "notas_en": "importancia = 13 − scalerank (12 = Amazon, Nile…; 1 = regional streams). tipo: river, intermittent, canal, lake centreline."
   },
   {
     "id": "ciudades",
     "nombre": "Ciudades por población",
+    "nombre_en": "Cities by population",
     "grupo": "poblacion",
     "tipo": "puntos",
     "archivo": "data/tematicas/ciudades.geojson",
@@ -28,12 +33,15 @@
     },
     "fuente": "Natural Earth 10m populated places",
     "licencia": "Dominio público",
+    "licencia_en": "Public domain",
     "url": "https://github.com/nvkelso/natural-earth-vector",
-    "notas": "pob = POP_MAX (aglomeración). Ordenadas de mayor a menor. categoria: capital, capital-regional, ciudad."
+    "notas": "pob = POP_MAX (aglomeración). Ordenadas de mayor a menor. categoria: capital, capital-regional, ciudad.",
+    "notas_en": "pob = POP_MAX (urban agglomeration). Sorted from largest to smallest. categoria: capital, regional capital, city."
   },
   {
     "id": "areas-urbanas",
     "nombre": "Áreas urbanas",
+    "nombre_en": "Urban areas",
     "grupo": "poblacion",
     "tipo": "areas",
     "archivo": "data/tematicas/areas-urbanas.geojson",
@@ -42,12 +50,15 @@
     },
     "fuente": "Natural Earth 10m urban areas (MODIS 2002-2003)",
     "licencia": "Dominio público",
+    "licencia_en": "Public domain",
     "url": "https://github.com/nvkelso/natural-earth-vector",
-    "notas": "Huella urbana derivada de MODIS; km2 = superficie de la mancha."
+    "notas": "Huella urbana derivada de MODIS; km2 = superficie de la mancha.",
+    "notas_en": "Urban footprint derived from MODIS; km2 = area of the built-up patch."
   },
   {
     "id": "densidad",
     "nombre": "Densidad de población (rejilla)",
+    "nombre_en": "Population density (grid)",
     "grupo": "poblacion",
     "tipo": "calor",
     "archivo": "data/tematicas/densidad.geojson",
@@ -55,13 +66,16 @@
       "valor": "dens"
     },
     "fuente": "GHS-POP R2023A, estimación 2025 (JRC, Comisión Europea)",
+    "fuente_en": "GHS-POP R2023A, 2025 estimate (JRC, European Commission)",
     "licencia": "CC BY 4.0",
     "url": "https://jrc-ghsl.s3.eu-central-1.amazonaws.com/ghs-pop/r2023a/4326/30asec/2025/GHS_POP_E2025_GLOBE_R2023A_4326_30ss_V1_0.tif",
-    "notas": "Celdas de 0,4° con ≥1000 hab. pob = habitantes de la celda; dens = hab/km². Atribución: «GHS-POP R2023A, European Commission JRC»."
+    "notas": "Celdas de 0,4° con ≥1000 hab. pob = habitantes de la celda; dens = hab/km². Atribución: «GHS-POP R2023A, European Commission JRC».",
+    "notas_en": "Cells of 0.4° with ≥1,000 inhabitants. pob = inhabitants of the cell; dens = inhabitants/km². Attribution: «GHS-POP R2023A, European Commission JRC»."
   },
   {
     "id": "densidad-zonas",
     "nombre": "Zonas por densidad de población",
+    "nombre_en": "Population density zones",
     "grupo": "poblacion",
     "tipo": "areas",
     "archivo": "data/tematicas/densidad-zonas.geojson",
@@ -70,13 +84,16 @@
       "categoria": "categoria"
     },
     "fuente": "GHS-POP R2023A, estimación 2025 (JRC, Comisión Europea)",
+    "fuente_en": "GHS-POP R2023A, 2025 estimate (JRC, European Commission)",
     "licencia": "CC BY 4.0",
     "url": "https://jrc-ghsl.s3.eu-central-1.amazonaws.com/ghs-pop/r2023a/4326/30asec/2025/GHS_POP_E2025_GLOBE_R2023A_4326_30ss_V1_0.tif",
-    "notas": "Polígonos anidados: ≥25, ≥100 y ≥300 hab/km² (nivel). Pintar de menor a mayor. Rejilla de 0,2° suavizada (≈ gaussiano de 0,4°) para contornos limpios."
+    "notas": "Polígonos anidados: ≥25, ≥100 y ≥300 hab/km² (nivel). Pintar de menor a mayor. Rejilla de 0,2° suavizada (≈ gaussiano de 0,4°) para contornos limpios.",
+    "notas_en": "Nested polygons: ≥25, ≥100 and ≥300 inhabitants/km² (nivel). Paint from lowest to highest. 0.2° grid smoothed (≈ 0.4° Gaussian) for clean contours."
   },
   {
     "id": "rutas-maritimas",
     "nombre": "Rutas marítimas",
+    "nombre_en": "Shipping lanes",
     "grupo": "economia",
     "tipo": "flujos",
     "archivo": "data/tematicas/rutas-maritimas.geojson",
@@ -85,13 +102,17 @@
       "categoria": "categoria"
     },
     "fuente": "Global Shipping Lanes v1 (Paul Benden), georreferenciado del mapa «World Oceans» de la CIA (2012)",
+    "fuente_en": "Global Shipping Lanes v1 (Paul Benden), georeferenced from the CIA «World Oceans» map (2012)",
     "licencia": "CC BY 4.0 (excluye a Statista)",
+    "licencia_en": "CC BY 4.0 (excludes Statista)",
     "url": "https://github.com/newzealandpaul/Shipping-Lanes",
-    "notas": "categoria: principal, media, secundaria (corresponde aproximadamente al tráfico). OJO: ninguna ruta entra en el golfo Pérsico (la última llega al estrecho de Ormuz, 56,70 E 26,37 N): para una historia del Golfo, añadir un elemento «ruta» propio dentro. Crédito: «Shipping lanes: Paul Benden, CC BY 4.0»."
+    "notas": "categoria: principal, media, secundaria (corresponde aproximadamente al tráfico). OJO: ninguna ruta entra en el golfo Pérsico (la última llega al estrecho de Ormuz, 56,70 E 26,37 N): para una historia del Golfo, añadir un elemento «ruta» propio dentro. Crédito: «Shipping lanes: Paul Benden, CC BY 4.0».",
+    "notas_en": "categoria: major, middle, minor (roughly matches traffic). NOTE: no lane enters the Persian Gulf (the last one reaches the Strait of Hormuz, 56.70 E 26.37 N): for a Gulf story, add your own «route» element inside. Credit: «Shipping lanes: Paul Benden, CC BY 4.0»."
   },
   {
     "id": "puertos",
     "nombre": "Puertos",
+    "nombre_en": "Ports",
     "grupo": "economia",
     "tipo": "puntos",
     "archivo": "data/tematicas/puertos.geojson",
@@ -101,12 +122,15 @@
     },
     "fuente": "Natural Earth 10m ports",
     "licencia": "Dominio público",
+    "licencia_en": "Public domain",
     "url": "https://github.com/nvkelso/natural-earth-vector",
-    "notas": "importancia = 9 − scalerank (6 = grandes puertos mundiales). No trae tonelaje."
+    "notas": "importancia = 9 − scalerank (6 = grandes puertos mundiales). No trae tonelaje.",
+    "notas_en": "importancia = 9 − scalerank (6 = major world ports). No tonnage data."
   },
   {
     "id": "cultivos",
     "nombre": "Tierras de cultivo",
+    "nombre_en": "Cropland",
     "grupo": "economia",
     "tipo": "areas",
     "archivo": "data/tematicas/cultivos.geojson",
@@ -115,13 +139,16 @@
       "categoria": "categoria"
     },
     "fuente": "ESA WorldCover 10 m 2021 v200 (Agencia Espacial Europea)",
+    "fuente_en": "ESA WorldCover 10 m 2021 v200 (European Space Agency)",
     "licencia": "CC BY 4.0",
     "url": "https://esa-worldcover.org/",
-    "notas": "Zonas donde el cultivo supera el 35 % (agricola) y el 65 % (intensivo) de la tierra. Polígonos anidados. Crédito: «© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium»."
+    "notas": "Zonas donde el cultivo supera el 35 % (agricola) y el 65 % (intensivo) de la tierra. Polígonos anidados. Crédito: «© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium».",
+    "notas_en": "Areas where cropland exceeds 35 % (agricultural) and 65 % (intensive) of the land. Nested polygons. Credit: «© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium»."
   },
   {
     "id": "bosques",
     "nombre": "Bosques y selvas",
+    "nombre_en": "Forests and rainforests",
     "grupo": "naturaleza",
     "tipo": "areas",
     "archivo": "data/tematicas/bosques.geojson",
@@ -130,13 +157,16 @@
       "categoria": "categoria"
     },
     "fuente": "ESA WorldCover 10 m 2021 v200 (Agencia Espacial Europea)",
+    "fuente_en": "ESA WorldCover 10 m 2021 v200 (European Space Agency)",
     "licencia": "CC BY 4.0",
     "url": "https://esa-worldcover.org/",
-    "notas": "Zonas donde la cubierta arbórea (incl. manglar) supera el 40 % (bosque) y el 70 % (bosque-denso) de la tierra. Polígonos anidados. Crédito: «© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium»."
+    "notas": "Zonas donde la cubierta arbórea (incl. manglar) supera el 40 % (bosque) y el 70 % (bosque-denso) de la tierra. Polígonos anidados. Crédito: «© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium».",
+    "notas_en": "Areas where tree cover (incl. mangrove) exceeds 40 % (forest) and 70 % (dense forest) of the land. Nested polygons. Credit: «© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium»."
   },
   {
     "id": "manglares",
     "nombre": "Manglares",
+    "nombre_en": "Mangroves",
     "grupo": "naturaleza",
     "tipo": "areas",
     "archivo": "data/tematicas/manglares.geojson",
@@ -144,13 +174,16 @@
       "categoria": "categoria"
     },
     "fuente": "ESA WorldCover 10 m 2021 v200 (Agencia Espacial Europea)",
+    "fuente_en": "ESA WorldCover 10 m 2021 v200 (European Space Agency)",
     "licencia": "CC BY 4.0",
     "url": "https://esa-worldcover.org/",
-    "notas": "Costas donde el manglar cubre más del 10 % de la tierra de la celda (0,1°). Crédito: «© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium»."
+    "notas": "Costas donde el manglar cubre más del 10 % de la tierra de la celda (0,1°). Crédito: «© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium».",
+    "notas_en": "Coasts where mangrove covers more than 10 % of the land in the cell (0.1°). Credit: «© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium»."
   },
   {
     "id": "regiones-fisicas",
     "nombre": "Regiones físicas",
+    "nombre_en": "Physical regions",
     "grupo": "naturaleza",
     "tipo": "areas",
     "archivo": "data/tematicas/regiones-fisicas.geojson",
@@ -160,12 +193,15 @@
     },
     "fuente": "Natural Earth 10m geography regions",
     "licencia": "Dominio público",
+    "licencia_en": "Public domain",
     "url": "https://github.com/nvkelso/natural-earth-vector",
-    "notas": "Contornos aproximados de rotulación (no límites científicos). Incluye la cuenca del Amazonas y del Congo, Sahara, Gobi, Tíbet…"
+    "notas": "Contornos aproximados de rotulación (no límites científicos). Incluye la cuenca del Amazonas y del Congo, Sahara, Gobi, Tíbet…",
+    "notas_en": "Approximate labelling outlines (not scientific boundaries). Includes the Amazon and Congo basins, the Sahara, the Gobi, Tibet…"
   },
   {
     "id": "temperatura",
     "nombre": "Temperatura media anual",
+    "nombre_en": "Mean annual temperature",
     "grupo": "clima",
     "tipo": "areas",
     "archivo": "data/tematicas/temperatura.geojson",
@@ -174,13 +210,16 @@
       "categoria": "categoria"
     },
     "fuente": "NASA POWER (NASA Langley), climatología 2001-2020 sobre el reanálisis MERRA-2",
+    "fuente_en": "NASA POWER (NASA Langley), 2001-2020 climatology on the MERRA-2 reanalysis",
     "licencia": "CC BY 4.0",
     "url": "https://power.larc.nasa.gov/",
-    "notas": "Polígonos anidados: temperatura media anual a 2 m ≥ minimo (°C): −99 (todo), −20, −10, 0, 5, 10, 15, 20, 25. Pintar de menor a mayor. Incluye el océano. Crédito: «NASA POWER Project»."
+    "notas": "Polígonos anidados: temperatura media anual a 2 m ≥ minimo (°C): −99 (todo), −20, −10, 0, 5, 10, 15, 20, 25. Pintar de menor a mayor. Incluye el océano. Crédito: «NASA POWER Project».",
+    "notas_en": "Nested polygons: mean annual temperature at 2 m ≥ minimo (°C): −99 (all), −20, −10, 0, 5, 10, 15, 20, 25. Paint from lowest to highest. Includes the ocean. Credit: «NASA POWER Project»."
   },
   {
     "id": "precipitacion",
     "nombre": "Precipitación anual",
+    "nombre_en": "Annual precipitation",
     "grupo": "clima",
     "tipo": "areas",
     "archivo": "data/tematicas/precipitacion.geojson",
@@ -189,13 +228,16 @@
       "categoria": "categoria"
     },
     "fuente": "NASA POWER (NASA Langley), climatología 2001-2020 sobre MERRA-2 (precipitación corregida)",
+    "fuente_en": "NASA POWER (NASA Langley), 2001-2020 climatology on MERRA-2 (corrected precipitation)",
     "licencia": "CC BY 4.0",
     "url": "https://power.larc.nasa.gov/",
-    "notas": "Polígonos anidados: lluvia anual ≥ minimo (mm): 0 (todo), 250, 500, 1000, 2000, 3000. <250 mm = desértico. Incluye el océano. Crédito: «NASA POWER Project»."
+    "notas": "Polígonos anidados: lluvia anual ≥ minimo (mm): 0 (todo), 250, 500, 1000, 2000, 3000. <250 mm = desértico. Incluye el océano. Crédito: «NASA POWER Project».",
+    "notas_en": "Nested polygons: annual rainfall ≥ minimo (mm): 0 (all), 250, 500, 1000, 2000, 3000. <250 mm = desert. Includes the ocean. Credit: «NASA POWER Project»."
   },
   {
     "id": "carreteras",
     "nombre": "Carreteras principales",
+    "nombre_en": "Major roads",
     "grupo": "infraestructura",
     "tipo": "lineas",
     "archivo": "data/tematicas/carreteras.geojson",
@@ -205,12 +247,15 @@
     },
     "fuente": "Natural Earth 10m roads",
     "licencia": "Dominio público",
+    "licencia_en": "Public domain",
     "url": "https://github.com/nvkelso/natural-earth-vector",
-    "notas": "Autopistas y vías rápidas (principal) y carreteras secundarias de rango ≤7 (secundaria). ruta = nº de la vía si existe."
+    "notas": "Autopistas y vías rápidas (principal) y carreteras secundarias de rango ≤7 (secundaria). ruta = nº de la vía si existe.",
+    "notas_en": "Motorways and expressways (principal) and secondary roads of rank ≤7 (secundaria). ruta = road number if any."
   },
   {
     "id": "ferrocarriles",
     "nombre": "Ferrocarriles",
+    "nombre_en": "Railways",
     "grupo": "infraestructura",
     "tipo": "lineas",
     "archivo": "data/tematicas/ferrocarriles.geojson",
@@ -220,12 +265,15 @@
     },
     "fuente": "Natural Earth 10m railroads",
     "licencia": "Dominio público",
+    "licencia_en": "Public domain",
     "url": "https://github.com/nvkelso/natural-earth-vector",
-    "notas": "principal: categoría 1 de Natural Earth y las troncales de categoría 2 (scalerank ≤ 6); secundaria: el resto de la categoría 2. Se omiten ramales menores. Tramos contiguos unidos."
+    "notas": "principal: categoría 1 de Natural Earth y las troncales de categoría 2 (scalerank ≤ 6); secundaria: el resto de la categoría 2. Se omiten ramales menores. Tramos contiguos unidos.",
+    "notas_en": "principal: Natural Earth category 1 and category 2 trunk lines (scalerank ≤ 6); secundaria: the rest of category 2. Minor branches omitted. Contiguous sections joined."
   },
   {
     "id": "aeropuertos",
     "nombre": "Aeropuertos",
+    "nombre_en": "Airports",
     "grupo": "infraestructura",
     "tipo": "puntos",
     "archivo": "data/tematicas/aeropuertos.geojson",
@@ -236,12 +284,15 @@
     },
     "fuente": "Natural Earth 10m airports",
     "licencia": "Dominio público",
+    "licencia_en": "Public domain",
     "url": "https://github.com/nvkelso/natural-earth-vector",
-    "notas": "categoria: mayor, mayor-militar, mediano, mediano-militar, militar, puerto-espacial."
+    "notas": "categoria: mayor, mayor-militar, mediano, mediano-militar, militar, puerto-espacial.",
+    "notas_en": "categoria: major, major military, mid-sized, mid-sized military, military, spaceport."
   },
   {
     "id": "cables-submarinos",
     "nombre": "Cables submarinos",
+    "nombre_en": "Submarine cables",
     "grupo": "infraestructura",
     "tipo": "lineas",
     "archivo": "data/tematicas/cables-submarinos.geojson",
@@ -250,13 +301,17 @@
       "nombre": "nombre"
     },
     "fuente": "OpenStreetMap (© colaboradores de OpenStreetMap), cables submarinos nombrados, vía las teselas de Open Infrastructure Map",
+    "fuente_en": "OpenStreetMap (© OpenStreetMap contributors), named submarine cables, via Open Infrastructure Map tiles",
     "licencia": "ODbL 1.0 (uso comercial permitido con crédito; obras derivadas bajo la misma licencia)",
+    "licencia_en": "ODbL 1.0 (commercial use allowed with credit; derivative works under the same licence)",
     "url": "https://www.openstreetmap.org/copyright",
-    "notas": "179 cables con nombre en OSM. Propiedades: nombre, km (longitud medida sobre el trazado, aproximada), osm (id de OSM), importancia 1–5 por longitud. OSM no trae propietarios ni año de entrada en servicio y su cobertura es PARCIAL: faltan cables; no digas «todos los cables» ni cuentes cuántos cruzan una zona como si fuera un censo. Los trazados son los dibujados por la comunidad (aproximados, no la ruta exacta por el fondo). Para una zona usa filtro.caja: Mar Rojo [32, 11, 45, 30], golfo Pérsico [47, 23, 58, 31], Mediterráneo [-6, 30, 36, 46], mar de la China Meridional [105, 1, 122, 24]. Un cable que cruza la caja se dibuja entero. Crédito: «Cables submarinos: © colaboradores de OpenStreetMap (ODbL)»."
+    "notas": "179 cables con nombre en OSM. Propiedades: nombre, km (longitud medida sobre el trazado, aproximada), osm (id de OSM), importancia 1–5 por longitud. OSM no trae propietarios ni año de entrada en servicio y su cobertura es PARCIAL: faltan cables; no digas «todos los cables» ni cuentes cuántos cruzan una zona como si fuera un censo. Los trazados son los dibujados por la comunidad (aproximados, no la ruta exacta por el fondo). Para una zona usa filtro.caja: Mar Rojo [32, 11, 45, 30], golfo Pérsico [47, 23, 58, 31], Mediterráneo [-6, 30, 36, 46], mar de la China Meridional [105, 1, 122, 24]. Un cable que cruza la caja se dibuja entero. Crédito: «Cables submarinos: © colaboradores de OpenStreetMap (ODbL)».",
+    "notas_en": "179 named cables in OSM. Properties: nombre, km (length measured along the route, approximate), osm (OSM id), importancia 1–5 by length. OSM has no owners or year of entry into service and its coverage is PARTIAL: cables are missing; do not say «all the cables» or count how many cross an area as if it were a census. Routes are community-drawn (approximate, not the exact seabed path). For an area use filtro.caja: Red Sea [32, 11, 45, 30], Persian Gulf [47, 23, 58, 31], Mediterranean [-6, 30, 36, 46], South China Sea [105, 1, 122, 24]. A cable that crosses the box is drawn whole. Credit: «Submarine cables: © OpenStreetMap contributors (ODbL)»."
   },
   {
     "id": "gasoductos",
     "nombre": "Gasoductos",
+    "nombre_en": "Gas pipelines",
     "grupo": "infraestructura",
     "tipo": "lineas",
     "archivo": "data/tematicas/gasoductos.geojson",
@@ -266,13 +321,16 @@
       "categoria": "categoria"
     },
     "fuente": "Global Energy Monitor (Global Gas Infrastructure Tracker, rutas de gasoductos), repositorio GlobalEnergyMonitor/goit-ggit-pipeline-routes",
+    "fuente_en": "Global Energy Monitor (Global Gas Infrastructure Tracker, gas pipeline routes), repository GlobalEnergyMonitor/goit-ggit-pipeline-routes",
     "licencia": "CC BY 4.0",
     "url": "https://github.com/GlobalEnergyMonitor/goit-ggit-pipeline-routes",
-    "notas": "categoria: principal (37: los que traen nombre en la propia fuente, ≥ 800 km) | red (1159: el resto ≥ 150 km; por defecto se pinta solo «principal»). Propiedades: nombre (solo cuando el propio trazado lo trae, de GEM u OpenStreetMap; no se deduce ninguno), proyecto (ID de GEM, P####), km (longitud medida sobre el trazado), importancia 1–5 por longitud. OJO: el repositorio trae solo la geometría, NO el estado ni la capacidad: incluye tramos operativos, en construcción, propuestos o cancelados. Algunos trazados son aproximados (una recta por un mar, p. ej. Blue Stream por el mar Negro) y varios llevan geometría de OpenStreetMap (ODbL, © colaboradores de OpenStreetMap). Nord Stream 1 y 2 están en el trazado aunque su tubería está dañada desde septiembre de 2022; no se dice «operativo» sin otra fuente. Crédito: «Oleoductos y gasoductos: Global Energy Monitor, CC BY 4.0»."
+    "notas": "categoria: principal (37: los que traen nombre en la propia fuente, ≥ 800 km) | red (1159: el resto ≥ 150 km; por defecto se pinta solo «principal»). Propiedades: nombre (solo cuando el propio trazado lo trae, de GEM u OpenStreetMap; no se deduce ninguno), proyecto (ID de GEM, P####), km (longitud medida sobre el trazado), importancia 1–5 por longitud. OJO: el repositorio trae solo la geometría, NO el estado ni la capacidad: incluye tramos operativos, en construcción, propuestos o cancelados. Algunos trazados son aproximados (una recta por un mar, p. ej. Blue Stream por el mar Negro) y varios llevan geometría de OpenStreetMap (ODbL, © colaboradores de OpenStreetMap). Nord Stream 1 y 2 están en el trazado aunque su tubería está dañada desde septiembre de 2022; no se dice «operativo» sin otra fuente. Crédito: «Oleoductos y gasoductos: Global Energy Monitor, CC BY 4.0».",
+    "notas_en": "categoria: principal (37: those named in the source itself, ≥ 800 km) | red (1159: the rest ≥ 150 km; by default only «principal» is painted). Properties: nombre (only when the route itself carries it, from GEM or OpenStreetMap; none is inferred), proyecto (GEM ID, P####), km (length measured along the route), importancia 1–5 by length. NOTE: the repository has geometry only, NOT status or capacity: it includes operating, under construction, proposed or cancelled sections. Some routes are approximate (a straight line across a sea, e.g. Blue Stream across the Black Sea) and several use OpenStreetMap geometry (ODbL, © OpenStreetMap contributors). Nord Stream 1 and 2 are in the data although the pipes have been damaged since September 2022; do not say «operational» without another source. Credit: «Oil and gas pipelines: Global Energy Monitor, CC BY 4.0»."
   },
   {
     "id": "oleoductos",
     "nombre": "Oleoductos",
+    "nombre_en": "Oil pipelines",
     "grupo": "infraestructura",
     "tipo": "lineas",
     "archivo": "data/tematicas/oleoductos.geojson",
@@ -282,13 +340,16 @@
       "categoria": "categoria"
     },
     "fuente": "Global Energy Monitor (Global Oil Infrastructure Tracker, rutas de oleoductos y de líquidos del gas), repositorio GlobalEnergyMonitor/goit-ggit-pipeline-routes",
+    "fuente_en": "Global Energy Monitor (Global Oil Infrastructure Tracker, oil and NGL pipeline routes), repository GlobalEnergyMonitor/goit-ggit-pipeline-routes",
     "licencia": "CC BY 4.0",
     "url": "https://github.com/GlobalEnergyMonitor/goit-ggit-pipeline-routes",
-    "notas": "categoria: principal (21: los que traen nombre en la propia fuente, ≥ 800 km) | red (594: el resto ≥ 150 km; por defecto se pinta solo «principal»). Propiedades: nombre (solo cuando el propio trazado lo trae, de GEM u OpenStreetMap; no se deduce ninguno), proyecto (ID de GEM, P####), km (longitud medida sobre el trazado), importancia 1–5 por longitud. OJO: el repositorio trae solo la geometría, NO el estado ni la capacidad: incluye tramos operativos, en construcción, propuestos o cancelados. Algunos trazados son aproximados (una recta por un mar, p. ej. Blue Stream por el mar Negro) y varios llevan geometría de OpenStreetMap (ODbL, © colaboradores de OpenStreetMap). Nord Stream 1 y 2 están en el trazado aunque su tubería está dañada desde septiembre de 2022; no se dice «operativo» sin otra fuente. Crédito: «Oleoductos y gasoductos: Global Energy Monitor, CC BY 4.0»."
+    "notas": "categoria: principal (21: los que traen nombre en la propia fuente, ≥ 800 km) | red (594: el resto ≥ 150 km; por defecto se pinta solo «principal»). Propiedades: nombre (solo cuando el propio trazado lo trae, de GEM u OpenStreetMap; no se deduce ninguno), proyecto (ID de GEM, P####), km (longitud medida sobre el trazado), importancia 1–5 por longitud. OJO: el repositorio trae solo la geometría, NO el estado ni la capacidad: incluye tramos operativos, en construcción, propuestos o cancelados. Algunos trazados son aproximados (una recta por un mar, p. ej. Blue Stream por el mar Negro) y varios llevan geometría de OpenStreetMap (ODbL, © colaboradores de OpenStreetMap). Nord Stream 1 y 2 están en el trazado aunque su tubería está dañada desde septiembre de 2022; no se dice «operativo» sin otra fuente. Crédito: «Oleoductos y gasoductos: Global Energy Monitor, CC BY 4.0».",
+    "notas_en": "categoria: principal (21: those named in the source itself, ≥ 800 km) | red (594: the rest ≥ 150 km; by default only «principal» is painted). Properties: nombre (only when the route itself carries it, from GEM or OpenStreetMap; none is inferred), proyecto (GEM ID, P####), km (length measured along the route), importancia 1–5 by length. NOTE: the repository has geometry only, NOT status or capacity: it includes operating, under construction, proposed or cancelled sections. Some routes are approximate and several use OpenStreetMap geometry (ODbL, © OpenStreetMap contributors). Credit: «Oil and gas pipelines: Global Energy Monitor, CC BY 4.0»."
   },
   {
     "id": "estrechos",
     "nombre": "Estrechos y canales clave",
+    "nombre_en": "Key straits and canals",
     "grupo": "economia",
     "tipo": "puntos",
     "archivo": "data/tematicas/estrechos.geojson",
@@ -298,13 +359,17 @@
       "categoria": "categoria"
     },
     "fuente": "Posiciones: Natural Earth (aprox.). Cifras: U.S. Energy Information Administration y CIA World Factbook (dominio público), citadas en cada fila (fuente_cifra)",
+    "fuente_en": "Positions: Natural Earth (approx.). Figures: U.S. Energy Information Administration and CIA World Factbook (public domain), cited in each row (fuente_cifra)",
     "licencia": "Dominio público (EIA, CIA World Factbook, Natural Earth); selección e «importancia» editoriales de Electric Eye (CC0)",
+    "licencia_en": "Public domain (EIA, CIA World Factbook, Natural Earth); editorial selection and «importancia» by Electric Eye (CC0)",
     "url": "https://github.com/nvkelso/natural-earth-vector",
-    "notas": "Nueve pasos marítimos. importancia: criterio editorial (6 = Ormuz y Malaca), no es un dato. km = ancho mínimo (estrechos) o largo (canales) SOLO cuando la EIA o la CIA lo publican (propiedad fuente_cifra); Suez, Taiwán y Gibraltar no tienen cifra. Pensada para ir junto a «rutas-maritimas»; las rutas del catálogo acaban en Ormuz y no entran en el golfo Pérsico. Las posiciones son el centro aproximado del paso (error de unos km), suficientes para un rótulo, no para navegar. Crédito: «Estrechos: EIA y CIA World Factbook (dominio público)»."
+    "notas": "Nueve pasos marítimos. importancia: criterio editorial (6 = Ormuz y Malaca), no es un dato. km = ancho mínimo (estrechos) o largo (canales) SOLO cuando la EIA o la CIA lo publican (propiedad fuente_cifra); Suez, Taiwán y Gibraltar no tienen cifra. Pensada para ir junto a «rutas-maritimas»; las rutas del catálogo acaban en Ormuz y no entran en el golfo Pérsico. Las posiciones son el centro aproximado del paso (error de unos km), suficientes para un rótulo, no para navegar. Crédito: «Estrechos: EIA y CIA World Factbook (dominio público)».",
+    "notas_en": "Nine maritime chokepoints. importancia: editorial judgement (6 = Hormuz and Malacca), not data. km = minimum width (straits) or length (canals) ONLY when the EIA or the CIA publish it (property fuente_cifra); Suez, Taiwan and Gibraltar have no figure. Meant to go with «rutas-maritimas»; the catalogue lanes end at Hormuz and do not enter the Persian Gulf. Positions are the approximate centre of the passage (error of a few km): good enough for a label, not for navigation. Credit: «Straits: EIA and CIA World Factbook (public domain)»."
   },
   {
     "id": "bases-militares",
     "nombre": "Bases militares",
+    "nombre_en": "Military bases",
     "grupo": "defensa",
     "tipo": "puntos",
     "archivo": "data/tematicas/bases-militares.geojson",
@@ -314,13 +379,16 @@
       "categoria": "categoria"
     },
     "fuente": "Wikidata (consulta SPARQL de bases militares con coordenadas, país y operador; scripts/bases-militares/preparar.mjs)",
+    "fuente_en": "Wikidata (SPARQL query of military bases with coordinates, country and operator; scripts/bases-militares/preparar.mjs)",
     "licencia": "CC0 (Wikidata)",
     "url": "https://www.wikidata.org/wiki/Q245016",
-    "notas": "1806 bases con ≥ 3 páginas de Wikipedia, sin fecha de cierre. categoria: aerea | naval | misiles | terrestre | general (Wikidata solo dice «base militar»). Propiedades: nombre, pais (ISO-3 donde está), operador (ISO-3 del país que la opera, SOLO si Wikidata declara P137; con varios, el primero distinto del anfitrión), operadores, operador_nombre, extranjera (1 si el operador no es el país donde está), desde (año de inicio si consta), enlaces, wikidata (QID) y url (ficha de Wikidata, que cita sus fuentes). INCERTIDUMBRE: es una selección por relevancia, NO un censo; 899 bases no traen operador en Wikidata y van sin bandera; las coordenadas son las de Wikidata (centro aproximado de la instalación, a veces de un cuartel o una pista); el estado «en servicio» solo significa que Wikidata no la da por cerrada. Crédito: «Bases militares: Wikidata (CC0)»."
+    "notas": "1806 bases con ≥ 3 páginas de Wikipedia, sin fecha de cierre. categoria: aerea | naval | misiles | terrestre | general (Wikidata solo dice «base militar»). Propiedades: nombre, pais (ISO-3 donde está), operador (ISO-3 del país que la opera, SOLO si Wikidata declara P137; con varios, el primero distinto del anfitrión), operadores, operador_nombre, extranjera (1 si el operador no es el país donde está), desde (año de inicio si consta), enlaces, wikidata (QID) y url (ficha de Wikidata, que cita sus fuentes). INCERTIDUMBRE: es una selección por relevancia, NO un censo; 899 bases no traen operador en Wikidata y van sin bandera; las coordenadas son las de Wikidata (centro aproximado de la instalación, a veces de un cuartel o una pista); el estado «en servicio» solo significa que Wikidata no la da por cerrada. Crédito: «Bases militares: Wikidata (CC0)».",
+    "notas_en": "1,806 bases with ≥ 3 Wikipedia pages and no closing date. categoria: air | naval | missile | land | general (Wikidata only says «military base»). Properties: nombre, pais (ISO-3 where it is), operador (ISO-3 of the operating country, ONLY if Wikidata states P137), operadores, operador_nombre, extranjera (1 if the operator is not the host country), desde (start year if known), enlaces, wikidata (QID) and url. UNCERTAINTY: a selection by relevance, NOT a census; 899 bases have no operator in Wikidata and carry no flag; coordinates are Wikidata's (approximate centre of the installation); «in service» only means Wikidata does not list it as closed. Credit: «Military bases: Wikidata (CC0)»."
   },
   {
     "id": "disputados",
     "nombre": "Territorios en disputa",
+    "nombre_en": "Disputed territories",
     "grupo": "conflicto",
     "tipo": "areas",
     "archivo": "data/tematicas/disputados.geojson",
@@ -329,8 +397,11 @@
       "categoria": "categoria"
     },
     "fuente": "Natural Earth 10m (áreas en disputa)",
+    "fuente_en": "Natural Earth 10m (disputed areas)",
     "licencia": "Dominio público",
+    "licencia_en": "Public domain",
     "url": "https://github.com/nvkelso/natural-earth-vector",
-    "notas": "Polígonos reales de territorios en disputa (nombre en pantalla en español) con quién los administra y quién los reclama (campo nota). Filtra por categorías con el nombre de Natural Earth: «Aksai Chin», «Arunachal Pradesh», «Jammu and Kashmir», «West of Essequibo River», «W. Sahara», «Spratly Is.», «Paracel Is.», «Crimea»… Búscalos en español o inglés, o por el país que los reclama o administra, con listar_capas({buscar: \"Belice\"}) o «Guatemala»: devuelve la categoría y el área en km²; el filtro también acepta esos nombres. Úsala en vez de zonas circulares o fronteras a mano."
+    "notas": "Polígonos reales de territorios en disputa (nombre en pantalla en español) con quién los administra y quién los reclama (campo nota). Filtra por categorías con el nombre de Natural Earth: «Aksai Chin», «Arunachal Pradesh», «Jammu and Kashmir», «West of Essequibo River», «W. Sahara», «Spratly Is.», «Paracel Is.», «Crimea»… Búscalos en español o inglés, o por el país que los reclama o administra, con listar_capas({buscar: \"Belice\"}) o «Guatemala»: devuelve la categoría y el área en km²; el filtro también acepta esos nombres. Úsala en vez de zonas circulares o fronteras a mano.",
+    "notas_en": "Real polygons of disputed territories (on-screen name in Spanish) with who administers and who claims them (field nota). Filter by categories with the Natural Earth name: «Aksai Chin», «Arunachal Pradesh», «Jammu and Kashmir», «West of Essequibo River», «W. Sahara», «Spratly Is.», «Paracel Is.», «Crimea»… Search in Spanish or English, or by the claiming or administering country. Use it instead of circular zones or hand-drawn borders."
   }
 ]

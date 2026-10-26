@@ -10,6 +10,7 @@ const markdown = (t: string) => escapar(t)
 
 /** 75 → "1:15". */
 import {reloj, textoTiempo} from './encargos';
+import {idiomaActual} from './i18n';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -71,17 +72,27 @@ export const iniciarChat = () => {
   verPestaña(leerPreferencia() === 'inspector' ? 'inspector' : 'claude');
   // Desplegable «Plantillas»: rellena el cuadro con el pedido de ejemplo (editable) de public/plantillas-chat.json.
   const plantillas = $<HTMLSelectElement>('chat-plantillas');
+  // En inglés (botón «EN»), títulos y pedidos en inglés (campos *_en del JSON); se repinta al cambiar de idioma.
+  type Plantilla = {id: string; titulo: string; ejemplo: string; ejemplo_vertical?: string; titulo_en?: string; ejemplo_en?: string;
+    ejemplo_vertical_en?: string; variantes?: {id: string; titulo: string; ejemplo: string; titulo_en?: string; ejemplo_en?: string}[]};
   fetch('/plantillas-chat.json')
-    .then((r) => (r.ok ? (r.json() as Promise<{id: string; titulo: string; ejemplo: string; ejemplo_vertical?: string;
-      variantes?: {id: string; titulo: string; ejemplo: string}[]}[]>) : []))
+    .then((r) => (r.ok ? (r.json() as Promise<Plantilla[]>) : []))
     .then((lista) => {
-      // Cada plantilla, en horizontal (16:9) y en vertical (9:16, reel): el pedido de ejemplo de cada formato.
-      for (const t of lista) {
-        plantillas.add(new Option(`${t.titulo} · 16:9`, t.ejemplo));
-        if (t.ejemplo_vertical) plantillas.add(new Option(`${t.titulo} · 9:16`, t.ejemplo_vertical));
-        // Variantes probadas de la misma plantilla (Batalla histórica: Gaugamela, Hastings, Waterloo), con su pedido.
-        for (const v of t.variantes ?? []) plantillas.add(new Option(`${t.titulo.replace(/\s*\([^)]*\)$/, '')}: ${v.titulo} · 16:9`, v.ejemplo));
-      }
+      const pintar = () => {
+        const en = idiomaActual() === 'en';
+        while (plantillas.options.length > 1) plantillas.remove(1);
+        // Cada plantilla, en horizontal (16:9) y en vertical (9:16, reel): el pedido de ejemplo de cada formato.
+        for (const t of lista) {
+          const titulo = en ? t.titulo_en ?? t.titulo : t.titulo;
+          plantillas.add(new Option(`${titulo} · 16:9`, en ? t.ejemplo_en ?? t.ejemplo : t.ejemplo));
+          const vert = en ? t.ejemplo_vertical_en ?? t.ejemplo_vertical : t.ejemplo_vertical;
+          if (vert) plantillas.add(new Option(`${titulo} · 9:16`, vert));
+          // Variantes probadas de la misma plantilla (Batalla histórica: Gaugamela, Hastings, Waterloo), con su pedido.
+          for (const v of t.variantes ?? []) plantillas.add(new Option(`${titulo.replace(/\s*\([^)]*\)$/, '')}: ${en ? v.titulo_en ?? v.titulo : v.titulo} · 16:9`, en ? v.ejemplo_en ?? v.ejemplo : v.ejemplo));
+        }
+      };
+      pintar();
+      $('b-idioma')?.addEventListener('click', () => setTimeout(pintar, 0));
       plantillas.addEventListener('change', () => {
         if (!plantillas.value) return;
         texto.value = plantillas.value;
@@ -122,7 +133,7 @@ export const iniciarChat = () => {
     pintarEstado();
     const tic = window.setInterval(() => pintarEstado(), 1000);
     try {
-      const r = await fetch('/api/chat', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({mensaje})});
+      const r = await fetch('/api/chat', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({mensaje, idioma: idiomaActual()})});
       if (!r.ok || !r.body) throw new Error(r.status === 404 ? 'el servidor de chat no está en marcha en esta página' : `error ${r.status}`);
       const lector = r.body.getReader();
       const dec = new TextDecoder();
@@ -214,7 +225,7 @@ export const iniciarChat = () => {
   lista.addEventListener('click', (e) => {
     const b = (e.target as HTMLElement).closest('button[data-texto]') as HTMLButtonElement | null;
     if (!b) return;
-    texto.value = b.dataset.texto ?? '';
+    texto.value = (idiomaActual() === 'en' ? b.dataset.textoEn : undefined) ?? b.dataset.texto ?? '';
     texto.focus();
   });
 

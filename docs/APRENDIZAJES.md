@@ -243,9 +243,60 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
 - En la hoja, los lanzadores con paquete izado en vertical miden casi lo mismo de alto que de largo: la cámara a 1,8
   (pensada para carros) los corta; usa ≈ 2,8 y revisa la hoja a ojo. Las `metros` del catálogo, las que da `capturar.mjs`.
 - Cuando no hay cotas oficiales (Choe Hyon, KN-06, Siper), dilo en el comentario («estimado sobre fotos, ±10 %»).
+## Prueba del menú «⋯ Más» intermitente con carga (2026-10-25)
+- Causa: la prueba, no la app. Tras Demo, Nuevo y Abrir esperaba 1,5 s fijos y daba por hecha la acción; con la CPU
+  cargada «Nuevo» aún estaba guardando en «Trabajos» antes de preguntar (9 elementos), Abrir caía con el editor ocupado
+  (sin diálogo de archivo) y el clic inicial en el editor agotaba 30 s. Sola siempre pasaba.
+- Arreglo: esperas por condición (proyecto vacío, proyecto cargado = el guardado, descarga, diálogo) con `libre()` antes
+  de cada acción y un reintento por acción que el informe deja escrito («tras reintento; intento 1: …»). Con 3 pruebas en
+  paralelo: antes 2 de 3 rojas; después 5 de 6 verdes sin necesitar reintento y la sexta murió por OOM del cgroup
+  («Target crashed»): más de 2 Chromium con SwiftShader no caben en 16 GB. Para cargar la máquina usa 2, no 3.
+- Regla: en pruebas de interfaz nunca `waitForTimeout` como prueba de que algo pasó; espera a lo que tiene que pasar.
 - Drones que faltaban (MQ-9A, RQ-4B, IAI Heron, Wing Loong I, CH-5): con el ayudante `male()` de
   src/armas-aereo-defensa.ts un MALE de hélice propulsora sale en ~15 líneas; lo que los distingue a simple vista es la
   cola (Y del Reaper, V invertida del Wing Loong I, H con vigas del Heron, V abierta con góndola dorsal del Global Hawk)
   y la altura del ala (alta en el CH-5). `metros` se pone con lo medido por la hoja (en vuelo, sin tren: el alto sale
   menor que el de la ficha). Al estrenar pieza, mover sus sinónimos («reaper», «heron») desde la genérica o la hermana
   que los acaparaba. Hoja: scripts/drones-faltan/capturar.mjs (Vite propio en el 5794) → docs/img/arsenal-drones-faltan.jpg.
+
+## Interfaz en inglés sin renombrar código (encargo F, parte 1) — 2026-10-25
+
+- Con cientos de textos repartidos por `main.ts`, `galeria.ts`, `chat.ts`… la vía barata y completa es traducir lo que se
+  ve, no el código: diccionario con el texto exacto en español (sin espacios de borde) + patrones para los que llevan
+  cifras, aplicado a nodos de texto y a `title`/`placeholder`/`aria-label`, y un MutationObserver para lo que se pinta
+  después (inspector, avisos, menú «⋯ Más»). Así no se toca ninguna lógica ni ningún id.
+- Guardar por nodo el par {original, traducido}: si el editor repinta el nodo con otra cosa, lo nuevo es el original; así
+  se vuelve a «ES» en caliente y el observador no entra en bucle (lo que él mismo escribe ya coincide y se ignora).
+- Lo que es contenido (escenarios, ciudades, piezas del catálogo, nombre del proyecto, lo que escribe el usuario) no va
+  en el diccionario: se traduce aparte (parte 2), si no el editor cambiaría los textos del vídeo sin que nadie lo pida.
+- La prueba busca español por letras (áéíóúñ¿¡) y palabras que no existen en inglés; el propio botón de idioma no debe
+  decir «Español» con la interfaz en inglés (lo pillaba la prueba).
+
+## Inglés en el vídeo, el chat y la galería (encargo F, parte 2) — 2026-10-25
+
+- El idioma del vídeo es del proyecto (`opciones.idioma`), no de la interfaz: el overlay lo lee en `pintarOverlay` y
+  lo pasa a lo que escribe él mismo (fuente, unidades, años, fechas, créditos). Así un proyecto en inglés renderiza en
+  inglés aunque el servidor de render abra la página en español.
+- El contenido (escenarios) se traduce aparte, con una tabla español → inglés y patrones de fechas, al abrir o encargar
+  con «EN»; el diccionario de la interfaz no debe tocar el lienzo ni los datos.
+- Las pruebas con `vite preview` en un puerto fijo pueden hablar con el servidor de OTRA copia que ya lo ocupa
+  (`--strictPort` falla y el `fetch` responde igual): con varias copias trabajando, usar un puerto poco común y comprobar
+  que la página es la propia (en la prueba salía `lang="es"` con el inglés guardado).
+- Antes de añadir entradas al diccionario, buscar duplicados: una clave repetida en un objeto literal rompe `tsc`.
+
+## Datos y mensajes del servidor en inglés (encargo F, parte 3) — 2026-10-26
+
+- 612 nombres de piezas no se traducen uno a uno: casi todos son «designación (descriptor)». Una tabla de ~120
+  descriptores con la terminología estándar (main battle tank, loitering munition, SSBN…) más una de nombres enteros
+  (monumentos, civiles, época) los cubre; el generador marca lo que aún parece español y conserva lo ya revisado.
+- La descripción de una pieza se compone (tipo, origen, usuarios, medidas): cero frases sueltas que mantener y sale
+  igual en español e inglés.
+- Mensajes del servidor: traducir el texto ya montado con un patrón por mensaje, no tocar quien lo escribe. Algunas
+  comprobaciones comparan esos textos (evaluarDireccion busca «representa un reclamo o disputa»): cambiarlos rompería
+  la puntuación. La prueba recorre los proyectos de la galería y uno hecho con fallos a propósito y exige patrón para
+  cada mensaje.
+- Datos que se pintan ya en su idioma (selector de modelos, galería de ciudades) no los toca el diccionario: necesitan
+  repintarse al cambiar de idioma → evento `ee-idioma` en `cambiarIdioma`.
+- Un generador que reescribe un JSON con campos traducidos a mano (indice.json de escenarios) los borraba: debe
+  conservar los `_en` y avisar si cambió el original.
+
