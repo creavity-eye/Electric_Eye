@@ -37,7 +37,10 @@ export const anioConDatos = (a: number) => {
   return mejor;
 };
 /** Año para leer: «500 a. C.», «117 d. C.», «1815». */
-export const textoAnio = (a: number) => (a < 0 ? `${-a} a. C.` : a < 1000 ? `${a} d. C.` : String(a));
+/** Año para pantalla; en un proyecto en inglés (opciones.idioma 'en'), «500 BC» / «AD 100». */
+export const textoAnio = (a: number, idioma: 'es' | 'en' = 'es') => idioma === 'en'
+  ? (a < 0 ? `${-a} BC` : a < 1000 ? `AD ${a}` : String(a))
+  : (a < 0 ? `${-a} a. C.` : a < 1000 ? `${a} d. C.` : String(a));
 /** Antes de este año no se pintan las ciudades de hoy (aplicarEpocas). */
 const ANIO_SIN_CIUDADES = 1500;
 
@@ -46,6 +49,12 @@ export const CREDITO_EPOCA = 'Fronteras aproximadas: historical-basemaps (GPL-3.
 export const CREDITO_FRENTE = 'Frente: DeepStateMap (17-10-2026)';
 /** Serie de fuentes libres (Perelik oficial de Ucrania + OCHA, CC BY-IGO): scripts/frente-ucrania/preparar-oficial.py. */
 export const CREDITO_FRENTE_OFICIAL = 'Frente: Min. Desarrollo de Ucrania (Perelik) y OCHA CC BY-IGO (16-07-2026)';
+/** Los mismos créditos en un proyecto en inglés. */
+const CREDITOS_EN: Record<string, string> = {
+  [CREDITO_EPOCA]: 'Approximate borders: historical-basemaps (GPL-3.0)',
+  [CREDITO_FRENTE]: 'Front line: DeepStateMap (17-10-2026)',
+  [CREDITO_FRENTE_OFICIAL]: 'Front line: Ukraine Min. of Development (Perelik) and OCHA CC BY-IGO (16-07-2026)',
+};
 
 /** Líneas de frente publicadas (las de las demás fechas salen del borde del territorio). */
 const LINEAS_FRENTE: Record<string, Record<string, string>> = {'ocupado-serie': {'2026-10-17': 'frente-2026-10-17'}};
@@ -229,7 +238,7 @@ type Capa = {anio: number; peso: number; rotulos: boolean; texto: string};
  * fundido y tapa a las anteriores: si la anterior se va a la vez (hasta = desde de la nueva), el fundido es cruzado.
  */
 export const epocasEn = (p: Proyecto, t: number): Capa[] => {
-  let capas: Capa[] = p.epoca ? [{anio: anioConDatos(p.epoca), peso: 1, rotulos: true, texto: textoAnio(p.epoca)}] : [];
+  let capas: Capa[] = p.epoca ? [{anio: anioConDatos(p.epoca), peso: 1, rotulos: true, texto: textoAnio(p.epoca, p.opciones?.idioma)}] : [];
   const els = p.elementos.filter((e) => e.tipo === 'epoca' && !e.oculto).sort((a, b) => a.desde - b.desde);
   for (const e of els) {
     if (e.tipo !== 'epoca') continue;
@@ -242,7 +251,7 @@ export const epocasEn = (p: Proyecto, t: number): Capa[] => {
     if (w <= 0) continue;
     const s = capas.reduce((a, c) => a + c.peso, 0);
     if (s + w > 1 && s > 0) capas = capas.map((c) => ({...c, peso: (c.peso * (1 - w)) / s}));
-    capas.push({anio: fronterasDe(e), peso: w, rotulos: e.rotulos !== false, texto: textoAnio(e.anio)});
+    capas.push({anio: fronterasDe(e), peso: w, rotulos: e.rotulos !== false, texto: textoAnio(e.anio, p.opciones?.idioma)});
   }
   // Mismo año dos veces: una sola capa. Como mucho dos años a la vez (los de más peso).
   const junta = new Map<number, Capa>();
@@ -409,9 +418,10 @@ const lineaDe = (e: ElemFrente, f: Fecha, contorno: MultiPolygon | null): LonLat
 
 /** Fecha AAAA-MM-DD en español corto: 13 OCT 2026. */
 const MESES = ['ENE', 'FEB', 'MAR', 'ABR', 'MAY', 'JUN', 'JUL', 'AGO', 'SEP', 'OCT', 'NOV', 'DIC'];
-export const fechaCorta = (f: string) => {
+const MESES_EN = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+export const fechaCorta = (f: string, idioma: 'es' | 'en' = 'es') => {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(f);
-  return m ? `${Number(m[3])} ${MESES[Number(m[2]) - 1]} ${m[1]}` : f;
+  return m ? `${Number(m[3])} ${(idioma === 'en' ? MESES_EN : MESES)[Number(m[2]) - 1]} ${m[1]}` : f;
 };
 
 // ── Capas del mapa ─────────────────────────────────────────────────────────────────────
@@ -809,16 +819,19 @@ export const conCreditosEpocas = (p: Proyecto): Proyecto => {
   // Toda época dice que sus fronteras son aproximadas (escala mundial; en la Antigüedad, mucho más): también los proyectos
   // guardados con el crédito antiguo «Fronteras: historical-basemaps».
   let fuente = p.fuente ?? '';
-  if (usaEpoca(p) && /historical-basemaps/i.test(fuente) && !/aproximad/i.test(fuente)) {
+  if (usaEpoca(p) && /historical-basemaps/i.test(fuente) && !/aproximad|approximate/i.test(fuente)) {
+    const en = p.opciones?.idioma === 'en';
+    if (en) fuente = fuente.replace(/(Fronteras|Borders):\s*historical-basemaps/i, 'Approximate borders: historical-basemaps');
     fuente = fuente.replace(/Fronteras:\s*historical-basemaps/i, 'Fronteras aproximadas: historical-basemaps');
-    if (!/aproximad/i.test(fuente)) fuente = fuente.replace(/historical-basemaps/i, 'historical-basemaps, fronteras aproximadas');
+    if (!/aproximad|approximate/i.test(fuente)) fuente = fuente.replace(/historical-basemaps/i, en ? 'historical-basemaps, approximate borders' : 'historical-basemaps, fronteras aproximadas');
     p = {...p, fuente};
   }
   if (usaEpoca(p) && !/historical-basemaps/i.test(fuente)) creditos.push(CREDITO_EPOCA);
   const frentes = p.elementos.filter((e) => e.tipo === 'frente');
   if (frentes.some((e) => /ocupado|deepstate/i.test(e.datos) && !/oficial/i.test(e.datos)) && !/deepstate/i.test(fuente)) creditos.push(CREDITO_FRENTE);
   if (frentes.some((e) => /oficial/i.test(e.datos)) && !/Perelik/i.test(fuente)) creditos.push(CREDITO_FRENTE_OFICIAL);
-  return creditos.length ? {...p, fuente: [fuente, ...creditos].filter(Boolean).join(' · ')} : p;
+  const en = p.opciones?.idioma === 'en';
+  return creditos.length ? {...p, fuente: [fuente, ...creditos.map((c) => (en ? CREDITOS_EN[c] ?? c : c))].filter(Boolean).join(' · ')} : p;
 };
 
 /** Textos de fecha en t con su peso (dos a la vez durante una transición). */
@@ -830,8 +843,8 @@ const textosFecha = (p: Proyecto, t: number): {texto: string; peso: number}[] =>
     const {i, j, m} = momentoFrente(e, serie.length, t);
     // El texto cambia de golpe a mitad del fundido (un número a medias no se lee), con un cruce breve.
     const k = Math.min(1, Math.max(0, (m - 0.4) / 0.2));
-    return i === j ? [{texto: fechaCorta(serie[i].fecha), peso: 1}]
-      : [{texto: fechaCorta(serie[i].fecha), peso: 1 - k}, {texto: fechaCorta(serie[j].fecha), peso: k}];
+    return i === j ? [{texto: fechaCorta(serie[i].fecha, p.opciones?.idioma), peso: 1}]
+      : [{texto: fechaCorta(serie[i].fecha, p.opciones?.idioma), peso: 1 - k}, {texto: fechaCorta(serie[j].fecha, p.opciones?.idioma), peso: k}];
   }
   // Épocas: el año de la que más pesa (cambia a mitad del fundido, a la vez que los rótulos), con la placa entera
   // mientras haya alguna época a la vista.
@@ -959,7 +972,7 @@ export const pintarEpocas = (ctx: CanvasRenderingContext2D, w: number, h: number
     }
     for (const [color, g] of sinBando) {
       if (!g.nombres.length) continue;
-      const texto = g.nombres.length <= 3 ? g.nombres.join(', ') : `${g.nombres.slice(0, 2).join(', ')} y ${g.nombres.length - 2} más`;
+      const texto = g.nombres.length <= 3 ? g.nombres.join(', ') : (p.opciones?.idioma === 'en' ? `${g.nombres.slice(0, 2).join(', ')} and ${g.nombres.length - 2} more` : `${g.nombres.slice(0, 2).join(', ')} y ${g.nombres.length - 2} más`);
       if (!filas.has(texto)) filas.set(texto, {color, op: g.op, ids: g.ids});
     }
     // Dos entradas del mismo color que dicen lo mismo («Rusia» y «Ocupado por Rusia», del país y de su frente) se funden
@@ -968,10 +981,10 @@ export const pintarEpocas = (ctx: CanvasRenderingContext2D, w: number, h: number
     for (const [a, va] of lista) {
       for (const [b, vb] of lista) {
         if (a === b || !filas.has(a) || !filas.has(b) || va.color.toLowerCase() !== vb.color.toLowerCase()) continue;
-        const ocupado = b.match(/^ocupad[oa] por (.+)$/i);
+        const ocupado = b.match(/^(?:ocupad[oa] por|occupied by) (.+)$/i);
         if (ocupado && ocupado[1].trim().toLowerCase() === a.trim().toLowerCase()) {
           filas.delete(a); filas.delete(b);
-          filas.set(`${a} y territorio ocupado`, {color: va.color, op: Math.max(va.op, vb.op), ids: [...(va.ids ?? []), ...(vb.ids ?? [])]});
+          filas.set(p.opciones?.idioma === 'en' ? `${a} and occupied territory` : `${a} y territorio ocupado`, {color: va.color, op: Math.max(va.op, vb.op), ids: [...(va.ids ?? []), ...(vb.ids ?? [])]});
         } else if (b.toLowerCase().includes(a.toLowerCase())) {
           filas.delete(b);
           filas.set(a, {color: va.color, op: Math.max(va.op, vb.op), ids: [...(va.ids ?? []), ...(vb.ids ?? [])]});

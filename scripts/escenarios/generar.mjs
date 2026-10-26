@@ -548,6 +548,25 @@ for (const esc of ESCENARIOS) {
     fuentes: [guion.horizontal.fuente, ...esc.verificacion.map((x) => `${x.dato}: ${x.fuente}`)].join(' · '),
     avisos: esc.inciertos.join(' · ')});
 }
+// Textos en inglés del índice (titulo_en, tesis_en, fuentes_en, avisos_en…: encargo F) se escriben a mano y se conservan;
+// las fuentes y avisos en inglés se descartan si su original en español ha cambiado (hay que volver a traducirlos).
+{
+  let previo = [];
+  try { previo = JSON.parse(readFileSync(join(SALIDA, 'indice.json'), 'utf8')); } catch { /* sin índice previo */ }
+  for (const e of indice) {
+    const v = previo.find((x) => x.id === e.id);
+    if (!v) continue;
+    for (const [k, x] of Object.entries(v)) {
+      if (!k.endsWith('_en')) continue;
+      const original = k.slice(0, -3);
+      if (['fuentes', 'avisos'].includes(original) && v[original] !== e[original]) {
+        console.warn(`«${e.id}»: ${original} ha cambiado; vuelve a traducir ${k} en public/escenarios/indice.json.`);
+        continue;
+      }
+      e[k] = x;
+    }
+  }
+}
 if (!soloComprobar) writeFileSync(join(SALIDA, 'indice.json'), `${JSON.stringify(indice, null, 1)}\n`);
 
 console.table(indice.map((e) => ({n: e.numero, id: e.id, duracion: e.duracion,

@@ -11,13 +11,19 @@
 import './galeria.css';
 import {anchoReferencia} from './camara';
 import {reloj, type Trabajo} from './encargos';
+import {idiomaActual} from './i18n';
 import {normalizar, nuevoId, type Proyecto} from './proyecto';
+import {cargarTablaEscenarios, proyectoEnIngles} from './textos-video';
 
 export type Formato = 'h' | 'v';
 export type Vista = 'escenarios' | 'ciudades' | 'historia' | 'editor' | 'renders';
 
 export interface Escenario {
   id: string; numero: number; titulo: string; subtitulo?: string; tesis: string; duracion: number;
+  /** Título, subtítulo y tesis en inglés (interfaz «EN»). */
+  titulo_en?: string; subtitulo_en?: string; tesis_en?: string;
+  /** Fuentes y avisos en inglés (encargo F, parte 3), con los mismos puntos «·» que en español. */
+  fuentes_en?: string; avisos_en?: string;
   miniatura: Record<Formato, string>; proyectos: Record<Formato, string>;
   /** Segundo del fotograma de la miniatura (lo usa scripts/miniaturas-escenarios.mjs). */
   momento?: number;
@@ -98,6 +104,13 @@ export const iniciarGaleria = (o: Opciones) => {
   } catch {
     /* sin almacenamiento: los dos formatos */
   }
+
+  // Textos del escenario en el idioma de la interfaz (los de la tarjeta no pasan por el diccionario de i18n).
+  const en = () => idiomaActual() === 'en';
+  const tituloDe = (e: Escenario) => (en() && e.titulo_en) || e.titulo;
+  const tesisDe = (e: Escenario) => (en() && e.tesis_en) || e.tesis;
+  /** Con la interfaz en inglés, el escenario se abre y se renderiza en inglés (src/textos-video.ts). */
+  const enIdioma = async (p: Proyecto) => (en() ? proyectoEnIngles(p, await cargarTablaEscenarios()) : p);
 
   // ── Proyectos y estimaciones (en caché: el índice no cambia mientras la pestaña está abierta) ──────────
   const proyectos = new Map<string, Promise<Proyecto>>();
@@ -276,9 +289,9 @@ export const iniciarGaleria = (o: Opciones) => {
   /** Encarga los vídeos: en un lote si el servidor lo admite; si no, uno a uno. Devuelve cuántos entraron. */
   const encargar = async (lista: Escenario[], elegidos: Formato[]) => {
     const pedidos = await Promise.all(lista.flatMap((e) => elegidos.map(async (f) => {
-      const p = await proyectoDe(e, f).catch((err: Error) => {
+      const p = await enIdioma(await proyectoDe(e, f).catch((err: Error) => {
         throw new Error(`No pude leer el escenario «${e.titulo}»: ${err.message}`);
-      });
+      }));
       return {proyecto: p, anchoCss: anchoReferencia(p.ancho, p.alto), vista: null, carpeta: carpetaDe(e), nombre: e.titulo,
         escenario: {n: e.numero, titulo: e.titulo}};
     })));
@@ -319,7 +332,7 @@ export const iniciarGaleria = (o: Opciones) => {
 
   const abrirEscenario = async (e: Escenario, f: Formato) => {
     try {
-      const p = structuredClone(await proyectoDe(e, f));
+      const p = structuredClone(await enIdioma(await proyectoDe(e, f)));
       // Proyecto propio: así lo que se ajuste se guarda como un trabajo nuevo y no pisa el escenario.
       p.id = nuevoId();
       p.creado = new Date().toISOString();
@@ -343,10 +356,10 @@ export const iniciarGaleria = (o: Opciones) => {
     cerrar.addEventListener('click', cerrarHoja);
     const acciones = crear('div', 'gal-hoja-acciones');
     acciones.append(cerrar);
-    abrirHoja(`${nn(e.numero)} · ${e.titulo}`,
-      crear('p', 'gal-tesis-larga', e.tesis),
-      crear('h3', '', 'Fuentes'), lista(e.fuentes),
-      ...(e.avisos ? [crear('h3', '', 'Por verificar antes de publicar'), lista(e.avisos)] : []),
+    abrirHoja(`${nn(e.numero)} · ${tituloDe(e)}`,
+      crear('p', 'gal-tesis-larga', tesisDe(e)),
+      crear('h3', '', 'Fuentes'), lista((en() && e.fuentes_en) || e.fuentes),
+      ...(e.avisos ? [crear('h3', '', 'Por verificar antes de publicar'), lista((en() && e.avisos_en) || e.avisos)] : []),
       acciones);
   };
 
@@ -366,7 +379,7 @@ export const iniciarGaleria = (o: Opciones) => {
     v.addEventListener('load', () => v.classList.add('cargada'));
     v.addEventListener('error', () => v.remove());
     v.src = new URL(e.miniatura.v, document.baseURI).href;
-    const marcador = crear('span', 'gal-marcador', e.titulo);
+    const marcador = crear('span', 'gal-marcador', tituloDe(e));
     caja.append(marcador, h, v, crear('span', 'gal-num', nn(e.numero)), crear('span', 'gal-dur', reloj(e.duracion)));
     return caja;
   };
@@ -374,8 +387,8 @@ export const iniciarGaleria = (o: Opciones) => {
   const tarjeta = (e: Escenario) => {
     const art = crear('article', 'gal-tarjeta');
     const cuerpo = crear('div', 'gal-cuerpo');
-    const tesis = crear('p', 'gal-tesis', e.tesis);
-    tesis.title = e.tesis;
+    const tesis = crear('p', 'gal-tesis', tesisDe(e));
+    tesis.title = tesisDe(e);
     const chips = crear('div', 'gal-chips');
     for (const f of ['h', 'v'] as Formato[]) chips.append(crear('span', 'gal-chip-fijo', `${FORMATOS[f].icono} ${FORMATOS[f].corto}`));
     chips.append(crear('span', 'gal-dur-txt', `${e.duracion} s`));
@@ -413,7 +426,7 @@ export const iniciarGaleria = (o: Opciones) => {
     const acciones = crear('div', 'gal-acciones');
     acciones.append(abrir, bRender);
 
-    cuerpo.append(crear('h3', '', e.titulo), tesis, chips, acciones);
+    cuerpo.append(crear('h3', '', tituloDe(e)), tesis, chips, acciones);
     const mini = miniatura(e);
     mini.addEventListener('click', () => void abrirEscenario(e, formatos[0] ?? 'h'));
     mini.title = 'Abrir en el editor';
@@ -435,6 +448,8 @@ export const iniciarGaleria = (o: Opciones) => {
     }
     rejilla.replaceChildren(...escenarios.map(tarjeta));
   };
+  // Al cambiar de idioma, las tarjetas se repintan con su título y tesis en el idioma nuevo.
+  document.getElementById('b-idioma')?.addEventListener('click', () => setTimeout(pintarGaleria, 0));
 
   const cabecera = crear('div', 'gal-cabecera');
   const textos = crear('div', 'gal-textos');
