@@ -129,6 +129,15 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
   fantasma de juego a pantalla completa (caza de cerca) se quemaba; los efectos de juego se calibran en el plano más
   cercano, no en el de la pieza entera.
 
+- **Pulidos del 25-10 (decorado, GIF, Gaugamela 9:16)**. (1) Un polígono urbano de Natural Earth no es «todo casas»: los
+  de una ciudad grande (Donetsk, ~380 km²) engloban campo entre barrios, y llenarlos al 90 % convertía la estepa del Donbás
+  en un pueblo. La densidad sale del tamaño del núcleo (`densidadUrbana(km2)`, de 0,25 a 0,9) y el ruido de pueblos abre
+  claros dentro del polígono. (2) Un GIF de README a 3 fps se lee como diapositivas: mejor un recorte de 7–12 s a 8–10 fps
+  (≤ 1,5 MB) con lo más vistoso que la pieza entera. (3) En 9:16 no caben a lo alto la tarjeta de la cifra, dos ejércitos y
+  una nota de bajas que, por ser el sujeto del plano, tiene que ir en y ≈ 760: abrir la formación solo empujaba las piezas
+  bajo la tarjeta. Se resolvió quitando un elemento (la nota pasa a la etiqueta de la cifra) en vez de seguir moviendo
+  cámara y piezas; si hay que mover tres cosas para que quepan, sobra una.
+
 - (H, quinta tanda) Un `filter` de canvas no hace mapas de color: para una paleta térmica (ironbow) hay que pasar el render
   en grises por una tabla con `getImageData`, en un lienzo aparte y solo en el estilo que la usa. Con curva 1,5 el suelo
   seguía naranja: hace falta ~2,2 para que lo templado caiga al violeta y lo caliente destaque. Para engrosar el filo de
@@ -137,6 +146,22 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
   sumarlos con desenfoques amplios solo para esa familia (halo 2D por pieza, sin tocar materiales). Una función pura que
   importa la capa 3D (`segmentosVida`) va en un módulo sin dependencias de navegador (`src/videojuego.ts`) para poder
   probarla en Node: `src/modelos3d.ts` no se carga fuera de Vite.
+- (H, undécima tanda) Texturas de juego sin UV ni descargas: DataTexture procedural tileable (ruido de valor periódico,
+  el periodo debe ser entero en cada eje o aparece costura; centrar la rugosidad en su media) muestreada en triplanar con
+  la posición local de la malla, inyectada en el mismo `onBeforeCompile` del clon cel tras `normal_fragment_maps`
+  (ahí ya existen `diffuseColor` y `roughnessFactor`, y aún no se han usado). Una textura por clase en un Map de módulo,
+  fuera de las propiedades del material, para que liberar una pieza no la destruya. Los bordes gastados salen de la
+  separación entre normal dura y normal media (las mismas `normalesSuavizadas` del contorno) como atributo inerte.
+- (H, tanda PBR 2) Un detalle procedural pensado para verse de cerca se convierte en camuflaje cuando la pieza ocupa
+  pocos píxeles (buques de la hoja naval): medir en el shader los píxeles por mosaico con `1 / length(fwidth(coord))`
+  y fundir la muestra a la media de cada canal (calculada al generar la textura) por debajo de ~14 px y entera por
+  encima de ~56 px; también el relieve, que si no parpadea. El relieve (abolladuras y remaches en el canal A) va sin
+  `normalMap`/`bumpMap` ni tangentes: gradiente de pantalla `dFdx/dFdy` de la altura sobre `normal` tras
+  `normal_fragment_maps`, como el `perturbNormalArb` de three.js (`faceDirection` y `vViewPosition` ya existen ahí).
+  Ojo: el «camuflaje» de los buques NO venía de la textura (pintarlas de rojo plano lo dejaba igual), sino del contorno
+  de silueta invertida: a grosor fijo, las partes pequeñas de cubierta lo derramaban sobre ella. Se arregla limitando el
+  grosor a una fracción de cada malla y alejando la tinta de la cámara 2× su grosor (pierde contra la superficie vecina,
+  sigue en la silueta). Antes de tocar un shader, aislar la causa con una prueba de color plano.
 - (H, séptima tanda) Un sombreado cel sobre MeshStandardMaterial sin reescribir el shader: en `onBeforeCompile`, tras
   `lights_fragment_end`, escalar `reflectedLight.directDiffuse` por banda/luminancia (con `customProgramCacheKey` propio
   para no mezclar programas). Siempre sobre clones: privatizar la copia antes, guardar los originales y conmutar al cambiar
@@ -154,6 +179,12 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
   `normalContorno` = media de normales por posición cuantizada; la malla original no se toca (regla 22). Para cobertura
   del suelo bastan los GeoJSON locales (areas-urbanas, bosques) con índice de cajas por celda de 1°: casas solo en lo
   urbano elimina las casas sueltas del campo.
+- (H, tanda final) Para aislar un defecto de juego (tinta frente a color), fotografiar la pieza de cerca tres veces:
+  normal, sin contornos y sin clones cel; donde desaparece la mancha está el culpable. El tope del contorno debe salir de
+  la medida intermedia de la malla, no de la mayor: en cascos largos y bajos la mayor es el largo y el tope no frena
+  nada. Las piezas tienen z arriba (y es el largo): todo lo que dependa de «arriba/abajo» debe leer z en coordenadas de
+  la pieza, no de la malla; para eso, atributos propios en coordenadas de la pieza, separando las geometrías compartidas
+  por mallas en sitios distintos con una copia ligera.
 - (Arsenal por país, fase 1) El «equipo principal» de un país no es el más moderno sino el que más pesa en servicio hoy
   (Rusia: T-72B3 más que T-90M; China: J-16 más que J-20; Turquía: KAAN aún no sirve). El índice
   `servidor/datos/arsenales.json` guarda el nombre real y la pieza del catálogo por separado: si la pieza es un sustituto
@@ -218,3 +249,60 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
   reemplazo por texto, comprueba que el patrón casa (`assert old in s`): un registro que no entra deja la hoja colgada
   sin error (`crear` indefinido) y el catálogo con el mismo número de piezas. Varios agentes comparten la máquina:
   espera a que no haya `chrome` en `ps -eo comm` antes de lanzar `capturar.mjs`.
+## Prueba del menú «⋯ Más» intermitente con carga (2026-10-25)
+- Causa: la prueba, no la app. Tras Demo, Nuevo y Abrir esperaba 1,5 s fijos y daba por hecha la acción; con la CPU
+  cargada «Nuevo» aún estaba guardando en «Trabajos» antes de preguntar (9 elementos), Abrir caía con el editor ocupado
+  (sin diálogo de archivo) y el clic inicial en el editor agotaba 30 s. Sola siempre pasaba.
+- Arreglo: esperas por condición (proyecto vacío, proyecto cargado = el guardado, descarga, diálogo) con `libre()` antes
+  de cada acción y un reintento por acción que el informe deja escrito («tras reintento; intento 1: …»). Con 3 pruebas en
+  paralelo: antes 2 de 3 rojas; después 5 de 6 verdes sin necesitar reintento y la sexta murió por OOM del cgroup
+  («Target crashed»): más de 2 Chromium con SwiftShader no caben en 16 GB. Para cargar la máquina usa 2, no 3.
+- Regla: en pruebas de interfaz nunca `waitForTimeout` como prueba de que algo pasó; espera a lo que tiene que pasar.
+- Drones que faltaban (MQ-9A, RQ-4B, IAI Heron, Wing Loong I, CH-5): con el ayudante `male()` de
+  src/armas-aereo-defensa.ts un MALE de hélice propulsora sale en ~15 líneas; lo que los distingue a simple vista es la
+  cola (Y del Reaper, V invertida del Wing Loong I, H con vigas del Heron, V abierta con góndola dorsal del Global Hawk)
+  y la altura del ala (alta en el CH-5). `metros` se pone con lo medido por la hoja (en vuelo, sin tren: el alto sale
+  menor que el de la ficha). Al estrenar pieza, mover sus sinónimos («reaper», «heron») desde la genérica o la hermana
+  que los acaparaba. Hoja: scripts/drones-faltan/capturar.mjs (Vite propio en el 5794) → docs/img/arsenal-drones-faltan.jpg.
+
+## Interfaz en inglés sin renombrar código (encargo F, parte 1) — 2026-10-25
+
+- Con cientos de textos repartidos por `main.ts`, `galeria.ts`, `chat.ts`… la vía barata y completa es traducir lo que se
+  ve, no el código: diccionario con el texto exacto en español (sin espacios de borde) + patrones para los que llevan
+  cifras, aplicado a nodos de texto y a `title`/`placeholder`/`aria-label`, y un MutationObserver para lo que se pinta
+  después (inspector, avisos, menú «⋯ Más»). Así no se toca ninguna lógica ni ningún id.
+- Guardar por nodo el par {original, traducido}: si el editor repinta el nodo con otra cosa, lo nuevo es el original; así
+  se vuelve a «ES» en caliente y el observador no entra en bucle (lo que él mismo escribe ya coincide y se ignora).
+- Lo que es contenido (escenarios, ciudades, piezas del catálogo, nombre del proyecto, lo que escribe el usuario) no va
+  en el diccionario: se traduce aparte (parte 2), si no el editor cambiaría los textos del vídeo sin que nadie lo pida.
+- La prueba busca español por letras (áéíóúñ¿¡) y palabras que no existen en inglés; el propio botón de idioma no debe
+  decir «Español» con la interfaz en inglés (lo pillaba la prueba).
+
+## Inglés en el vídeo, el chat y la galería (encargo F, parte 2) — 2026-10-25
+
+- El idioma del vídeo es del proyecto (`opciones.idioma`), no de la interfaz: el overlay lo lee en `pintarOverlay` y
+  lo pasa a lo que escribe él mismo (fuente, unidades, años, fechas, créditos). Así un proyecto en inglés renderiza en
+  inglés aunque el servidor de render abra la página en español.
+- El contenido (escenarios) se traduce aparte, con una tabla español → inglés y patrones de fechas, al abrir o encargar
+  con «EN»; el diccionario de la interfaz no debe tocar el lienzo ni los datos.
+- Las pruebas con `vite preview` en un puerto fijo pueden hablar con el servidor de OTRA copia que ya lo ocupa
+  (`--strictPort` falla y el `fetch` responde igual): con varias copias trabajando, usar un puerto poco común y comprobar
+  que la página es la propia (en la prueba salía `lang="es"` con el inglés guardado).
+- Antes de añadir entradas al diccionario, buscar duplicados: una clave repetida en un objeto literal rompe `tsc`.
+
+## Datos y mensajes del servidor en inglés (encargo F, parte 3) — 2026-10-26
+
+- 612 nombres de piezas no se traducen uno a uno: casi todos son «designación (descriptor)». Una tabla de ~120
+  descriptores con la terminología estándar (main battle tank, loitering munition, SSBN…) más una de nombres enteros
+  (monumentos, civiles, época) los cubre; el generador marca lo que aún parece español y conserva lo ya revisado.
+- La descripción de una pieza se compone (tipo, origen, usuarios, medidas): cero frases sueltas que mantener y sale
+  igual en español e inglés.
+- Mensajes del servidor: traducir el texto ya montado con un patrón por mensaje, no tocar quien lo escribe. Algunas
+  comprobaciones comparan esos textos (evaluarDireccion busca «representa un reclamo o disputa»): cambiarlos rompería
+  la puntuación. La prueba recorre los proyectos de la galería y uno hecho con fallos a propósito y exige patrón para
+  cada mensaje.
+- Datos que se pintan ya en su idioma (selector de modelos, galería de ciudades) no los toca el diccionario: necesitan
+  repintarse al cambiar de idioma → evento `ee-idioma` en `cambiarIdioma`.
+- Un generador que reescribe un JSON con campos traducidos a mano (indice.json de escenarios) los borraba: debe
+  conservar los `_en` y avisar si cambió el original.
+

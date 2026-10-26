@@ -121,13 +121,16 @@ const atender = (req, res) => {
     req.on('data', (t) => (cuerpo += t));
     req.on('end', () => {
       let mensaje = '';
+      let idioma = 'es';
       try {
-        mensaje = String(JSON.parse(cuerpo).mensaje ?? '').trim();
+        const c = JSON.parse(cuerpo);
+        mensaje = String(c.mensaje ?? '').trim();
+        if (c.idioma === 'en') idioma = 'en';
       } catch {
         /* cuerpo vacío o roto */
       }
       if (!mensaje) return res.writeHead(400).end('Mensaje vacío');
-      manejarChat(mensaje, res).catch((e) => {
+      manejarChat(mensaje, res, idioma).catch((e) => {
         console.log(`  [chat] ${e?.message ?? e}`);
         res.end();
       });
