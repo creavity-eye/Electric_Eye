@@ -237,6 +237,15 @@ if (vjc.indiceCobertura && vjc.coberturaEn) {
     (lng, lat) => vjc.coberturaEn(idx, lng, lat));
   const casasMad = mad.filter((x) => x.tipo === 'casa');
   ok(casasMad.length > 50 && casasMad.every((x) => vjc.coberturaEn(idx, x.lng, x.lat).urbano), `decorado de Madrid sin casas urbanas (${casasMad.length})`);
+  // Densidad por tamaño del núcleo (km2): un pueblo pequeño sale ralo; una gran ciudad, casi llena.
+  ok(vjc.densidadUrbana(12) < 0.35 && vjc.densidadUrbana(2000) >= 0.85, 'la densidad urbana no depende del tamaño del núcleo');
+  const lleno = (d) => vjc.sembrarDecorado(vista, [], () => 100, () => ({urbano: true, bosque: 0, densidad: d})).length;
+  ok(lleno(0.25) < lleno(0.9) * 0.45, 'un pueblo pequeño sale tan lleno de casas como una ciudad');
+  // Estepa del Donbás (sur de Kramatorsk): pocas casas comparado con el centro de Madrid a igual vista.
+  const donbas = vjc.sembrarDecorado({oeste: 37.4, sur: 48.3, este: 37.8, norte: 48.55, zoom: 10}, [], () => 200,
+    (lng, lat) => vjc.coberturaEn(idx, lng, lat)).filter((x) => x.tipo === 'casa').length;
+  ok(donbas < casasMad.length * 0.5, `la estepa del Donbás sale llena de casas (${donbas} frente a ${casasMad.length} en Madrid)`);
+  console.log(`decorado: ${donbas} casas en el Donbás, ${casasMad.length} en Madrid`);
 } else ok(false, 'src/videojuego.ts sin índice de cobertura');
 ok(/coberturaEn\(idx, lng, lat\)/.test(deco) && /areas-urbanas\.geojson/.test(deco) && /bosques\.geojson/.test(deco),
   'el decorado no usa la cobertura real del suelo');
