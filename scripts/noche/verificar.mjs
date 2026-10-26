@@ -22,6 +22,8 @@ const pasos = [
   // Servidor a prueba de fallos: cola, cancelar, vigilante y reintento tras un corte de red en las teselas (render simulado).
   ['Servidor y reintento de render', 'node', ['scripts/prueba-servidor.mjs']],
   ['Sintaxis del chat', 'node', ['--check', 'servidor/chat.mjs']],
+  // Subtítulos (K): ≤ 42 caracteres, ≤ 2 líneas, ≥ 1 s, sin solapes, imán de cortes, inglés, .srt/.vtt y quemado del lote.
+  ['Subtítulos .srt/.vtt y quemado', 'node', ['scripts/prueba-subtitulos.mjs']],
   // Plantillas de pedido (public/plantillas-chat.json): cada una completa, con su versión 16:9 y 9:16 y su hoja.
   ['Plantillas de pedido', 'node', ['scripts/plantillas/comprobar-plantillas.mjs']],
   // Mar y áreas sin caras planas: la triangulación de MapLibre (geojson-vt + earcut) cuadra en todas las teselas z0–z5.

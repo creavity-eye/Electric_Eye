@@ -385,6 +385,60 @@ const LOCALE = () => (idiomaVideo === 'en' ? 'en-US' : 'es-ES');
 
 export const pintarOverlay = (ctx: CanvasRenderingContext2D, w: number, h: number, p: Proyecto, t: number,
   opts: ApoyoOverlay = {}) => {
+  pintarOverlayBase(ctx, w, h, p, t, opts);
+  pintarSubtitulos(ctx, w, h, p, t);
+};
+
+/**
+ * Subtítulos quemados (p.subtitulos, servidor/subtitulos.mjs): blanco sobre placa negra al 62 %, Inter seminegrita,
+ * centrados. 9:16 (reel): en la franja D de la rejilla (bajo la caja segura y la leyenda viva, y 1262–1530, por encima de
+ * la zona de la interfaz de la app, MARGEN_VERTICAL.abajo). 16:9 y demás: abajo, por encima de la línea de fuente, en el
+ * 58 % central (las leyendas van en las esquinas); con un título de abajo en pantalla (`arriba`) suben bajo la zona de
+ * títulos de arriba. La letra se reduce si una línea no cabe en el ancho, nunca por debajo de 30 px de 1080.
+ */
+export const pintarSubtitulos = (ctx: CanvasRenderingContext2D, w: number, h: number, p: Proyecto, t: number) => {
+  const sub = p.subtitulos;
+  if (!sub?.quemar || !sub.cues?.length) return;
+  const c = sub.cues.find((x) => t >= x.desde && t < x.hasta);
+  if (!c?.lineas?.length) return;
+  const u = Math.min(w, h) / 1080;
+  const reel = esReel(w, h);
+  const vertical = h > w;
+  const s = w / 1080;
+  let tam = (reel ? 40 * s : vertical ? 38 * u : 46 * u);
+  const anchoMax = reel ? (REJILLA.caja.x1 - REJILLA.caja.x0) * s : vertical
+    ? w - (MARGEN_VERTICAL.izquierda + MARGEN_VERTICAL.derecha + 40) * u : w * 0.58;
+  const pad = 0.42;
+  ctx.save();
+  const fuente = () => { ctx.font = `600 ${tam}px ${SANS}`; };
+  fuente();
+  const ancho = () => Math.max(...c.lineas.map((l) => ctx.measureText(l).width)) + 2 * pad * tam;
+  while (ancho() > anchoMax && tam > 30 * u) { tam -= 1 * u; fuente(); }
+  const alto = tam * 1.3;
+  const altoBloque = c.lineas.length * alto + 2 * pad * tam * 0.6;
+  // Borde de abajo del bloque.
+  const fondo = reel ? Math.min(h - MARGEN_VERTICAL.abajo * s - 12 * s, 1530 * s)
+    : vertical ? h - MARGEN_VERTICAL.abajo * u - 12 * u : h - 92 * u;
+  const y0 = c.arriba ? (reel ? REJILLA.mapa.y0 * s : vertical ? (MARGEN_VERTICAL.arriba + 20) * u : h * 0.1) : fondo - altoBloque;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  c.lineas.forEach((l, i) => {
+    const wl = ctx.measureText(l).width + 2 * pad * tam;
+    const yl = y0 + pad * tam * 0.6 + i * alto;
+    ctx.fillStyle = 'rgba(0,0,0,0.62)';
+    ctx.beginPath();
+    ctx.roundRect(w / 2 - wl / 2, yl - (i ? 0 : pad * tam * 0.6), wl, alto + (i ? 0 : pad * tam * 0.6) + (i === c.lineas.length - 1 ? pad * tam * 0.6 : 0), 6 * u);
+    ctx.fill();
+  });
+  ctx.fillStyle = '#FFFFFF';
+  ctx.shadowColor = 'rgba(0,0,0,0.5)';
+  ctx.shadowBlur = 3 * u;
+  c.lineas.forEach((l, i) => ctx.fillText(l, w / 2, y0 + pad * tam * 0.6 + i * alto + alto / 2));
+  ctx.restore();
+};
+
+const pintarOverlayBase = (ctx: CanvasRenderingContext2D, w: number, h: number, p: Proyecto, t: number,
+  opts: ApoyoOverlay = {}) => {
   tActual = t;
   idiomaVideo = p.opciones?.idioma === 'en' ? 'en' : 'es';
   textosFotograma.length = 0;

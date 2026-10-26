@@ -229,6 +229,14 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
   capitalDe. Un botón que crea elementos no debe dejar uno seleccionado si se espera repetirlo (el inspector cambia y el
   botón desaparece). Las «#REDIRECT» con barra (Upholder/Victoria-class submarine) también hay que seguirlas a mano.
 
+## 2026-10-25 · Piezas «≈» del arsenal: variantes antes que piezas nuevas
+- Leopard 2A6/2E, F-16 Block 60 y CF-188 salen casi gratis reutilizando el constructor hermano del mismo módulo
+  (cascoOccidental + cunas + canon L55; familiaF16 con cft/espina; secciones del fa18 acortadas). Buscar primero el
+  constructor hermano y cambiar solo lo que delata la variante (cuñas, depósitos conformes, falsa cabina, tomas en D).
+- Un sinónimo genérico («hornet», «f-18») debe apuntar a la variante más extendida, no a la última pieza creada; y no
+  repetir sinónimos entre piezas («growler» ya era del S-400).
+- Hoja con Vite propio (scripts/modelos-aprox/capturar.mjs, puerto 5794): en buques la cámara necesita ~2,4 × el largo
+  normalizado o se corta la proa; los que vuelan sin suelo (userData.vuela).
 - (Helicópteros y submarinos que faltaban, 2026-10-25) AH-64D, AH-1J/S, Mi-24D, AS565 Panther, Type 209/1400, Type 214 y
   Victoria salen en src/armas-helis-subs.ts sin herramientas nuevas: `KIT_AEREO.tandem` sirve también para helicópteros
   sin tren de ruedas (`ruedas: []` y patines o tren recogido a mano) y `KIT_NAVAL.submarinoCfg` cubre los SSK alemanes y
@@ -244,6 +252,11 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
 - En la hoja, los lanzadores con paquete izado en vertical miden casi lo mismo de alto que de largo: la cámara a 1,8
   (pensada para carros) los corta; usa ≈ 2,8 y revisa la hoja a ojo. Las `metros` del catálogo, las que da `capturar.mjs`.
 - Cuando no hay cotas oficiales (Choe Hyon, KN-06, Siper), dilo en el comentario («estimado sobre fotos, ±10 %»).
+- Tanda 5 (T-55, Skyshield): antes de modelar, busca la clave en `servidor/catalogo3d.json` de main y de las ramas
+  `aprox-arsenal*`: Leopard 2A4 (también el griego, idéntico), K9, Krab y Caesar ya existían. Al registrar con un
+  reemplazo por texto, comprueba que el patrón casa (`assert old in s`): un registro que no entra deja la hoja colgada
+  sin error (`crear` indefinido) y el catálogo con el mismo número de piezas. Varios agentes comparten la máquina:
+  espera a que no haya `chrome` en `ps -eo comm` antes de lanzar `capturar.mjs`.
 ## Lotes (encargo K, primera pieza, 2026-10-25)
 - Un lote parte de las plantillas ya probadas (`scripts/plantillas/proyectos/<id>.<16x9|9x16>.json`), no de cero: así cada
   fila hereda cámara, leyenda y lectura revisadas y solo cambian tema, título, textos y cifras.
@@ -288,6 +301,12 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
   el 4.º, la maniobra, sin el rótulo de tiempo) es barato y no exige volver a renderizar. La rama f-ingles-3 no entra
   limpia sobre pestana-historia (conflictos en scripts/noche/verificar.mjs, docs/APRENDIZAJES.md y dist/): los textos de
   la pestaña siguen solo en español hasta fusionarla.
+- (Subtítulos, K, 2026-10-26) Los subtítulos quemados se pintan en el overlay del propio motor (no con ffmpeg): así salen
+  iguales en el editor, en `eeFoto` y en el vídeo, sin depender de un programa externo en Windows. Su sitio no se elige a
+  ojo: en 9:16 la única franja libre es la D de la rejilla (bajo la leyenda viva y por encima de la interfaz de la app);
+  en 16:9, el centro de abajo por encima de la fuente, estrecho (58 %) para no pisar leyendas de esquina. Un título de
+  abajo en pantalla los manda arriba. La narración de las plantillas repite a menudo el texto de pantalla: los subtítulos
+  son más útiles con una narración de verdad (locución).
 ## Interfaz en inglés sin renombrar código (encargo F, parte 1) — 2026-10-25
 
 - Con cientos de textos repartidos por `main.ts`, `galeria.ts`, `chat.ts`… la vía barata y completa es traducir lo que se
@@ -329,3 +348,10 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
 - Un generador que reescribe un JSON con campos traducidos a mano (indice.json de escenarios) los borraba: debe
   conservar los `_en` y avisar si cambió el original.
 
+
+## Piezas nuevas sin nombre en inglés rompen la puerta (26-10)
+- Síntoma: «Interfaz en inglés» y «Datos del servidor en inglés» fallan tras añadir piezas: el nombre_en salía igual al español.
+- Causa: `src/catalogo3d-en.json` solo se rellenaba a mano con `generar-nombres-en.mjs`; las ramas de piezas no lo corrían.
+- Arreglo general: `npm run build` ahora genera catálogo → nombres en inglés (sale con 1 si queda español) → catálogo otra vez.
+  Así ninguna pieza nueva llega a main sin nombre en inglés. Los paréntesis descriptivos van sin gentilicio («misil antibuque»,
+  no «misil antibuque brasileño»): el país ya lo dice la descripción.

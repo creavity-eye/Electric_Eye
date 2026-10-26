@@ -1,4 +1,4 @@
-// Hoja de las piezas que faltaban al arsenal por país, tanda 4 (Baynunah, Choe Hyon, S-300VM, Pongae-5, Siper), cada
+// Hoja de las piezas que faltaban al arsenal por país, tandas 1–5 (la 5: T-55 y Skyshield), cada
 // una con la pintura de su país del arsenal, en 3/4 con la luz del mapa. La fotografía scripts/modelos-faltan/capturar.mjs.
 import * as THREE from 'three';
 import {iluminar} from '../../src/modelos3d';
@@ -48,8 +48,14 @@ const LOTE4: Fila[] = [
   ['pongae-5', 'PRK', 'Pongae-5 / KN-06 · Corea del Norte', ARMAS_AEREO_DEFENSA['pongae-5']],
   ['siper', 'TUR', 'Siper Blok 1 · Turquía', ARMAS_AEREO_DEFENSA['siper']],
 ];
+// Lote 5 (?lote=5): T-55 vietnamita y Skyshield indonesio, con el T-64BV y el Gepard para comparar.
+const LOTE5: Fila[] = [
+  ['t-55', 'VNM', 'T-54B / T-55 · Vietnam', ARMAS_BLINDADOS['t-55']],
+  ['skyshield', 'IDN', 'Oerlikon Skyshield 35 mm · Indonesia', ARMAS_BLINDADOS['skyshield']],
+  ['t-64bv', 'UKR', 'T-64BV (comparación)', ARMAS_BLINDADOS['t-64bv']],
+];
 const q = new URLSearchParams(location.search);
-const PIEZAS = ({'2': LOTE2, '3': LOTE3, '4': LOTE4} as Record<string, Fila[]>)[q.get('lote') ?? ''] ?? LOTE1;
+const PIEZAS = ({'2': LOTE2, '3': LOTE3, '4': LOTE4, '5': LOTE5} as Record<string, Fila[]>)[q.get('lote') ?? ''] ?? LOTE1;
 const az = Number(q.get('az') ?? 40) * Math.PI / 180, el = Number(q.get('el') ?? 26) * Math.PI / 180;
 const COLS = 3, CW = 900, CH = 620;
 const W = CW * COLS, H = CH * Math.ceil(PIEZAS.length / COLS);
