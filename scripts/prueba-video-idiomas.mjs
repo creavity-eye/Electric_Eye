@@ -4,7 +4,7 @@
 // se leen TODOS los textos del fotograma: los que pinta el overlay (fillText/strokeText de cualquier lienzo 2D) y los
 // rótulos de países y de época que pinta MapLibre (queryRenderedFeatures de sus capas de símbolo, con su text-field).
 // En EN no puede quedar nada en español; en ES, nada en inglés suelto (salvo nombres propios: lista NOMBRES_PROPIOS).
-// Guarda dos fotogramas de ejemplo: docs/img/video-idiomas-en.jpg y docs/img/video-idiomas-es.jpg.
+// Guarda dos fotogramas de ejemplo: docs/img/video-en.jpg y docs/img/video-es.jpg.
 // Uso: node scripts/prueba-video-idiomas.mjs [puerto]   (necesita `npm run build` antes; un solo Chromium)
 import {spawn} from 'node:child_process';
 import {existsSync, readdirSync, readFileSync, writeFileSync} from 'node:fs';
@@ -142,7 +142,7 @@ try {
       console.log(`${malos.length ? 'MAL' : 'ok '} ${c.nombre} ${idioma.toUpperCase()}: ${vistos.length} textos del overlay y ` +
         `${rotulos.length} rótulos del mapa (${((Date.now() - t0) / 1000).toFixed(0)} s)`);
       for (const [d, x] of malos) fallos.push(`${c.nombre} ${idioma.toUpperCase()} (${d}): «${x.slice(0, 120)}»`);
-      if (c.foto && r[0]?.url) writeFileSync(`docs/img/video-idiomas-${idioma}.jpg`, Buffer.from(r[0].url.split(',')[1], 'base64'));
+      if (c.foto && r[0]?.url) writeFileSync(`docs/img/video-${idioma}.jpg`, Buffer.from(r[0].url.split(',')[1], 'base64'));
       // Las tarjetas de personaje: lo que tienen que decir en cada idioma.
       if (c.nombre.startsWith('personajes')) {
         const esperado = idioma === 'en'
@@ -169,7 +169,7 @@ try {
     fin(1);
   }
   console.log(`\nVídeo en inglés y en español: ${casos.length} proyectos × 2 idiomas, ${revisados} textos revisados, ninguno en el idioma equivocado. ` +
-    'Fotogramas: docs/img/video-idiomas-en.jpg, docs/img/video-idiomas-es.jpg.');
+    'Fotogramas: docs/img/video-en.jpg, docs/img/video-es.jpg.');
   fin(0);
 } catch (e) {
   console.log(`MAL: ${e.stack ?? e.message}`);

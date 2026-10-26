@@ -77,7 +77,7 @@ campos del inspector, galería, ciudades, renders, chat y avisos. El código int
   Empire», «Ottoman Empire») y regiones romanas (Gaul, Thrace, Pannonia); bandos de la leyenda (44 nuevos en
   `textos-en.json`), leyenda de coberturas y plano de detalle (partes, HUD) en inglés. En español, los dos cargos que
   salían en inglés («Reich Chancellor…», «Premier…») pasan al español. Prueba: `scripts/prueba-video-idiomas.mjs` (en la
-  puerta; fotogramas `docs/img/video-idiomas-en.jpg` / `-es.jpg`).
+  puerta; fotogramas `docs/img/video-en.jpg` / `docs/img/video-es.jpg`).
 - Falta: narración (locución) y miniaturas de la galería en inglés; arsenales por país (`servidor/datos/arsenales.json`)
   y estilos importados; avisos poco frecuentes de herramientas sin patrón (salen en español).
 
