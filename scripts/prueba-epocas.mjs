@@ -45,6 +45,35 @@ try {
     const b = await pag.$eval('#his-epocas', (s) => { const r = s.getBoundingClientRect(); return {x: r.x, y: Math.max(0, r.y), width: r.width, height: Math.min(r.height, innerHeight - Math.max(0, r.y))}; });
     await pag.screenshot({path: ruta, type: 'jpeg', quality: 80, clip: b, timeout: 120000});
   };
+  // Colores de relleno distintos y saturados (cada uno en ≥ 0,3 % del lienzo): un mapa político del año da muchos.
+  const coloresDistintos = async (png) => {
+    const hp = await nav.newPage();
+    const n = await hp.evaluate(async (b64) => {
+      const i = new Image();
+      await new Promise((ok) => { i.onload = ok; i.src = `data:image/png;base64,${b64}`; });
+      const c = document.createElement('canvas');
+      c.width = i.naturalWidth; c.height = i.naturalHeight;
+      const g = c.getContext('2d');
+      g.drawImage(i, 0, 0);
+      const d = g.getImageData(0, 0, c.width, c.height).data;
+      const cubos = new Map();
+      let total = 0;
+      for (let k = 0; k < d.length; k += 16) {
+        const r = d[k] / 255, gg = d[k + 1] / 255, b = d[k + 2] / 255;
+        const mx = Math.max(r, gg, b), mn = Math.min(r, gg, b);
+        total++;
+        if (mx - mn < 0.12 || mx < 0.35) continue;
+        let hh = mx === r ? ((gg - b) / (mx - mn)) % 6 : mx === gg ? (b - r) / (mx - mn) + 2 : (r - gg) / (mx - mn) + 4;
+        hh = Math.round(((hh * 60 + 360) % 360) / 20);
+        // El azul del mar (180–220°) no cuenta.
+        if (hh >= 9 && hh <= 11) continue;
+        cubos.set(hh, (cubos.get(hh) ?? 0) + 1);
+      }
+      return [...cubos.values()].filter((v) => v > total * 0.003).length;
+    }, png.toString('base64'));
+    await hp.close();
+    return n;
+  };
   const proyecto = () => pag.evaluate(() => window.eeProyecto());
   // Ids de las entidades de época cargadas en las fuentes del mapa del editor.
   const entidadesMapa = () => pag.evaluate(() => {
@@ -100,6 +129,13 @@ try {
     await pag.waitForTimeout(2500);
     const rEd = `${DIR}/${a}-editor.jpg`;
     await pag.screenshot({path: rEd, type: 'jpeg', quality: 80, timeout: 120000});
+    // Las fronteras del año se VEN en el lienzo del editor: estados rellenos de colores distintos (no basta con que las
+    // entidades estén cargadas; antes el mapa quedaba igual que sin época).
+    const caja = await pag.evaluate(() => { const r = window.eeMapa().getCanvas().getBoundingClientRect(); return {x: r.x, y: r.y, width: r.width, height: r.height}; });
+    const png = await pag.screenshot({clip: caja, type: 'png', timeout: 120000});
+    const n = await coloresDistintos(png);
+    console.log(`${a}: ${n} colores de estado en el lienzo del editor`);
+    if (n < 6) fallos.push(`${a}: el editor no muestra las fronteras del año en color (${n} colores de estado en el lienzo)`);
     capturas.push([rEd, `${a} · editor tras pulsar el botón`]);
   }
 

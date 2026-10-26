@@ -432,7 +432,9 @@ export const fechaCorta = (f: string, idioma: 'es' | 'en' = 'es') => {
 
 const SLOTS = 2;
 type Estado = {anios: (number | null)[]; ids: Set<string>[]; tocoModerno: boolean; historia: string[][]; ocultas: string[][];
-  filtro: ExpressionSpecification | null; ciudadesApagadas: Set<string>; todos: boolean};
+  filtro: ExpressionSpecification | null; ciudadesApagadas: Set<string>; todos: boolean;
+  /** Ancho y color de frontera del estilo, para volver a ellos al quitar el mapa político. */
+  anchoFrontera?: unknown; colorFrontera?: string; politica: boolean[]};
 const estados = new WeakMap<MapLibre, Estado>();
 
 const vacio: FC = {type: 'FeatureCollection', features: []};
@@ -465,6 +467,51 @@ const imagenDiente = (map: MapLibre, color: string) => {
   return id;
 };
 
+/** Trama de lo ocupado o disputado (mapa político de la época): rayas rojizas sobre rosa, como en la vista previa. */
+const imagenRayado = (map: MapLibre) => {
+  const id = 'mm-epoca-rayado';
+  if (map.hasImage(id)) return id;
+  const c = document.createElement('canvas');
+  c.width = c.height = 16;
+  const g = c.getContext('2d')!;
+  g.fillStyle = 'rgba(233,200,190,0.85)';
+  g.fillRect(0, 0, 16, 16);
+  g.strokeStyle = '#9E3B2E';
+  g.lineWidth = 2.6;
+  for (const d of [-16, 0, 16]) {
+    g.beginPath();
+    g.moveTo(d - 2, 18);
+    g.lineTo(d + 18, -2);
+    g.stroke();
+  }
+  map.addImage(id, g.getImageData(0, 0, 16, 16), {pixelRatio: 2});
+  return id;
+};
+/** Color estable de cada estado en el mapa político de la época (el mismo tono que la vista previa de Historia). */
+const colorPolitico = (id: string, cultura: boolean) => {
+  let h = 0;
+  for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  const H = h % 360, S = cultura ? 0.18 : 0.42, L = 0.72;
+  const k = (n: number) => (n + H / 30) % 12;
+  const a = S * Math.min(L, 1 - L);
+  const v = (n: number) => Math.round(255 * (L - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1)))).toString(16).padStart(2, '0');
+  return `#${v(0)}${v(8)}${v(4)}`;
+};
+/** Entidades con nombre de un año (id, cultura, disputa) para el mapa político. */
+const politicasCache = new Map<number, {id: string; cultura: boolean; disputa: boolean; ocupaRusia: boolean}[]>();
+const entidadesPoliticas = (anio: number) => {
+  const a = anioConDatos(anio);
+  const hecho = politicasCache.get(a);
+  if (hecho) return hecho;
+  const fc = listos.get(`mundo_${a}`);
+  if (!fc) return [];
+  const r = fc.features.filter((f) => !f.properties?.tipo && (f.properties?.es || f.properties?.en)).map((f) => ({
+    id: String(f.properties!.id), cultura: Boolean(f.properties!.cultura), disputa: Boolean(f.properties!.disputa),
+    ocupaRusia: Boolean(f.properties!.disputa) && f.properties!.sujeto === 'Rusia'}));
+  politicasCache.set(a, r);
+  return r;
+};
+
 const crearCapas = (map: MapLibre, p: Proyecto) => {
   const pal = paletaDe(p.estilo, p.preset);
   const atlas = p.estilo === 'atlas';
@@ -485,6 +532,10 @@ const crearCapas = (map: MapLibre, p: Proyecto) => {
     // Relleno de las entidades de la historia (debajo del relieve, como los países resaltados).
     map.addLayer({id: `${src}-relleno`, type: 'fill', source: src, filter: ['==', ['geometry-type'], 'Polygon'],
       paint: {'fill-color': ['coalesce', ['feature-state', 'color'], '#000000'], 'fill-opacity': 0}}, tras);
+    // Lo ocupado o disputado (Crimea, Ucrania ocupada, Kosovo), rayado en el mapa político de la época.
+    map.addLayer({id: `${src}-rayado`, type: 'fill', source: src,
+      filter: ['all', ['==', ['geometry-type'], 'Polygon'], ['==', ['coalesce', ['get', 'disputa'], 0], 1]],
+      paint: {'fill-pattern': imagenRayado(map), 'fill-opacity': 0}}, tras);
     // Fronteras de la época (solo en tierra), con el color y grosor de las actuales; las internas (RSS) y la línea de
     // demarcación, discontinuas.
     // En el atlas las fronteras de hoy son negras al 10 % (estilos.ts): para una época, donde el mapa se lee por sus
@@ -563,7 +614,7 @@ export const aplicarEpocas = (map: MapLibre, p: Proyecto, t: number, ayuda: {
       // Centinela: la primera pasada SIEMPRE filtra los rótulos. Con [] y una pieza sin países (solo «Época»), no se
       // filtraba nunca y la capa 'pleno' (con solape) pintaba todos los nombres del mundo amontonados.
       historia: Array.from({length: SLOTS}, () => ['\u0000']), ocultas: Array.from({length: SLOTS}, () => []), filtro: null,
-      ciudadesApagadas: new Set(), todos: false};
+      ciudadesApagadas: new Set(), todos: false, politica: []};
     estados.set(map, est);
   }
   if (usaEpoca(p) || p.elementos.some((e) => (e.tipo === 'pais' || e.tipo === 'territorio') && /^[A-Z]{3}$/.test(e.iso))) cargarNombresIso();
@@ -597,6 +648,18 @@ export const aplicarEpocas = (map: MapLibre, p: Proyecto, t: number, ayuda: {
     map.setPaintProperty(`${src}-relleno`, 'fill-opacity', capa ? ['*', peso, ['coalesce', ['feature-state', 'op'], 0]] : 0);
     map.setPaintProperty(`${src}-borde`, 'line-opacity', capa ? ['*', peso, ['coalesce', ['feature-state', 'opBorde'], 0]] : 0);
     const opFrontera = capa ? peso : 0;
+    const politica = Boolean(p.opciones?.politicaEpoca);
+    map.setPaintProperty(`${src}-rayado`, 'fill-opacity', capa && politica ? peso : 0);
+    // Mapa político: fronteras más oscuras y gruesas (a 1080p se leen); si no, las del estilo.
+    if (politica !== Boolean(est.politica[s])) {
+      est.anchoFrontera ??= map.getPaintProperty(`${src}-fronteras`, 'line-width');
+      est.colorFrontera ??= map.getPaintProperty(`${src}-fronteras`, 'line-color') as string;
+      for (const l of [`${src}-fronteras`, `${src}-fronteras-disc`]) {
+        map.setPaintProperty(l, 'line-width', politica ? ['interpolate', ['linear'], ['zoom'], 1, 1, 3, 1.6, 6, 2.4, 9, 3.2] : est.anchoFrontera as number);
+        map.setPaintProperty(l, 'line-color', politica ? 'rgba(48,32,20,0.72)' : est.colorFrontera);
+      }
+      est.politica[s] = politica;
+    }
     map.setPaintProperty(`${src}-fronteras`, 'line-opacity', opFrontera);
     map.setPaintProperty(`${src}-fronteras-disc`, 'line-opacity', opFrontera);
     for (const n of ['vecinos', 'pleno']) {
@@ -641,6 +704,15 @@ export const aplicarEpocas = (map: MapLibre, p: Proyecto, t: number, ayuda: {
         }
       }
     }
+    // Los protagonistas (rótulo a tamaño pleno) son los del proyecto; en el mapa político, el resto de estados también se
+    // pinta, cada uno con su color, pero sus nombres van como vecinos.
+    const protagonistas = [...estado.keys()].sort();
+    if (p.opciones?.politicaEpoca) {
+      for (const q of entidadesPoliticas(capa.anio)) {
+        if (estado.has(q.id) || q.disputa) continue;
+        estado.set(q.id, {color: colorPolitico(q.id, q.cultura), op: q.cultura ? 0.35 : 0.62, opBorde: 0});
+      }
+    }
     for (const id of est.ids[s]) if (!estado.has(id)) map.setFeatureState({source: src, id}, {op: 0, opBorde: 0, oscuro: false});
     // 'tinta' y no 'borde': el rótulo del atlas lee 'borde' como «cabe en el cuadro» (estilos.ts, BORDE_PAIS).
     // 'oscuro': sobre un relleno oscuro (el rojo soviético, el azul de la OTAN) el nombre va en crema, como en el mapa de
@@ -650,9 +722,9 @@ export const aplicarEpocas = (map: MapLibre, p: Proyecto, t: number, ayuda: {
     }
     est.ids[s] = new Set(estado.keys());
     // Rótulos de la historia (a tamaño pleno) y el resto (vecinos). Sin vecinos (estilos que no son el atlas), todos.
-    const historia = [...estado.keys()].sort();
+    const historia = protagonistas;
     est.filtro = filtroSinOcultos(p.opciones) as unknown as ExpressionSpecification;
-    const todos = p.opciones.nombresEpoca === 'todos';
+    const todos = p.opciones.nombresEpoca === 'todos' || Boolean(p.opciones.politicaEpoca);
     if (historia.join('|') !== est.historia[s].join('|') || todos !== est.todos) {
       est.historia[s] = historia;
       est.todos = todos;
@@ -673,7 +745,8 @@ export const aplicarEpocas = (map: MapLibre, p: Proyecto, t: number, ayuda: {
   // Ciudades de hoy (punto y nombre de Natural Earth) en un mapa de antes de 1500: Riad, Ámsterdam o Berlín en el año
   // 500 a. C. son un anacronismo. Se apagan mientras manda esa época y vuelven solo las que se apagaron aquí (si el
   // usuario las había quitado, siguen quitadas).
-  const antigua = capas.length > 0 && capas[0].anio < ANIO_SIN_CIUDADES && moderno < 0.5;
+  // En el mapa político de la época tampoco: las ciudades de hoy (con su punto) ensuciaban el mapa del año.
+  const antigua = capas.length > 0 && (capas[0].anio < ANIO_SIN_CIUDADES || Boolean(p.opciones?.politicaEpoca)) && moderno < 0.5;
   // Se miran en cada pasada (no se guardan): las capas de ciudades llegan después que las de época en algunos estilos y
   // una lista guardada al principio salía vacía (ciudades de hoy en el 500 a. C. en vertical).
   const capasCiudad = map.getLayersOrder().filter((id) => id.startsWith('ciudades-'));
@@ -924,6 +997,64 @@ export const pintarEpocas = (ctx: CanvasRenderingContext2D, w: number, h: number
       ctx.fillText(x.texto, px + ancho / 2, py + alto / 2 + 2 * u);
     }
     ctx.restore();
+  }
+
+  // Mapa político de la época: leyenda de las fronteras del año y de lo ocupado o disputado (rayado), también en el vídeo.
+  if (p.opciones?.politicaEpoca && p.epoca != null && !apoyo.leyendaReel) {
+    const a = anioConDatos(p.epoca);
+    const ents = entidadesPoliticas(a);
+    if (ents.length) {
+      const en = p.opciones.idioma === 'en';
+      const rusia = ents.some((q) => q.ocupaRusia);
+      const filasEp: [string, 'estado' | 'rayado'][] = [[en ? `${textoAnio(a, 'en')} borders` : `Fronteras de ${textoAnio(a)}`, 'estado']];
+      if (ents.some((q) => q.disputa)) {
+        filasEp.push([en ? (rusia ? 'Russian-occupied or disputed' : 'Disputed') : (rusia ? 'Ocupado por Rusia o disputado' : 'Disputado'), 'rayado']);
+      }
+      ctx.save();
+      const tam = Math.round(22 * u);
+      ctx.font = `700 ${tam}px ${SERIFA}`;
+      ctx.letterSpacing = `${1.5 * u}px`;
+      const pad = 16 * u, sw = 34 * u, fila = tam * 1.7;
+      const textos = filasEp.map(([x]) => x.toUpperCase());
+      const ancho = Math.max(...textos.map((x) => ctx.measureText(x).width)) + sw + pad * 3;
+      const alto = fila * textos.length + pad * 1.2;
+      const bandos = p.elementos.some((e) => e.tipo === 'leyenda' && !e.oculto);
+      const x0 = 44 * u;
+      const base = vertical ? h - (margen.abajo + 96) * u : h - 44 * u;
+      const y0 = bandos ? (vertical ? margen.arriba : 44) * u + 90 * u : base - alto;
+      apoyo.panel?.('la leyenda de la época', [x0, y0, x0 + ancho, y0 + alto]);
+      ctx.fillStyle = 'rgba(19,20,23,0.8)';
+      ctx.beginPath();
+      ctx.roundRect(x0, y0, ancho, alto, 6 * u);
+      ctx.fill();
+      textos.forEach((tx, i) => {
+        const cy = y0 + pad * 0.6 + fila * (i + 0.5);
+        const sx = x0 + pad, sy = cy - tam * 0.45, sh = tam * 0.9;
+        if (filasEp[i][1] === 'estado') {
+          const cols = ['#E3B98F', '#A9C7A0', '#B7A6D6'];
+          cols.forEach((c, j) => { ctx.fillStyle = c; ctx.fillRect(sx + (j * sw) / 3, sy, sw / 3, sh); });
+          ctx.strokeStyle = 'rgba(48,32,20,0.9)';
+          ctx.lineWidth = 1.5 * u;
+          ctx.strokeRect(sx, sy, sw, sh);
+        } else {
+          ctx.fillStyle = '#E9C8BE';
+          ctx.fillRect(sx, sy, sw, sh);
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(sx, sy, sw, sh);
+          ctx.clip();
+          ctx.strokeStyle = '#9E3B2E';
+          ctx.lineWidth = 2.4 * u;
+          for (let d = -sh; d < sw + sh; d += 7 * u) { ctx.beginPath(); ctx.moveTo(sx + d, sy + sh); ctx.lineTo(sx + d + sh, sy); ctx.stroke(); }
+          ctx.restore();
+        }
+        ctx.fillStyle = 'rgba(243,236,224,0.94)';
+        ctx.textBaseline = 'middle';
+        ctx.textAlign = 'left';
+        ctx.fillText(tx, sx + sw + pad, cy + 1 * u);
+      });
+      ctx.restore();
+    }
   }
 
   // Leyenda de bandos: el color de cada bando que se ve, abajo a la izquierda (encima del logo si lo hay).

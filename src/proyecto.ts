@@ -594,6 +594,11 @@ export type OpcionesEstilo = {
    * estado; 'todos', cada entidad de la fuente (src/epocas.ts, filtrarRotulos).
    */
   nombresEpoca?: 'limpio' | 'todos';
+  /**
+   * Mapa político de la época (botón de Historia → Épocas): cada estado del año con su color, lo ocupado o disputado
+   * rayado con su leyenda, fronteras más marcadas y sin las ciudades de hoy (src/epocas.ts).
+   */
+  politicaEpoca?: boolean;
   /** Unidades, fichas y peanas como piezas 3D de verdad (por defecto, sí). */
   modelos3d?: boolean;
   /**

@@ -121,6 +121,7 @@ export const DICCIONARIO: Record<string, string> = {
   'Nombres de países': 'Country names',
   'Solo rótulos de la historia': 'Story labels only',
   'Época: todos los nombres': 'Era: all names',
+  'Época: mapa político (estados en color)': 'Era: political map (states in colour)',
   'Desenfoque de movimiento (render ×3)': 'Motion blur (render ×3)',
   'Piezas en 3D (unidades, fichas, peanas)': '3D pieces (units, tokens, bases)',
   'Plano de ciudad (calles OSM al acercarse)': 'City map (OSM streets when zoomed in)',

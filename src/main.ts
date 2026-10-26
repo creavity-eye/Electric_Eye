@@ -1559,6 +1559,14 @@ function renderOpciones() {
     aplicar(false);
   });
   todosEpoca.append(te, 'Época: todos los nombres');
+  const politicaEpoca = el('label');
+  const pe = el('input', {type: 'checkbox', checked: Boolean(o.politicaEpoca)});
+  pe.addEventListener('change', () => {
+    o.politicaEpoca = pe.checked || undefined;
+    confirmar();
+    aplicar(false);
+  });
+  politicaEpoca.append(pe, 'Época: mapa político (estados en color)');
   c.append(
     chk('Globo 3D', 'globo'),
     chk('Relieve', 'relieve'),
@@ -1570,6 +1578,7 @@ function renderOpciones() {
     chk('Nombres de países', 'etiquetasPaises'),
     chk('Solo rótulos de la historia', 'soloHistoria'),
     todosEpoca,
+    politicaEpoca,
     chk('Desenfoque de movimiento (render ×3)', 'desenfoqueMovimiento'),
     chk('Piezas en 3D (unidades, fichas, peanas)', 'modelos3d', false),
     chk('Ciudades', 'ciudades'),
@@ -2458,6 +2467,9 @@ const galeria = iniciarGaleria({abrir: (np, momento) => {
 // Pestaña Historia (src/historia.ts): solo interfaz; cada botón llama a la función del editor que ya hacía eso.
 iniciarHistoria({
   usarEpoca: (anio) => {
+    // Desde Historia se pide ver el mapa del año: mapa político (cada estado con su color, lo ocupado rayado con leyenda,
+    // fronteras marcadas, sin ciudades de hoy). Se quita con «Época: mapa político» en las opciones.
+    p.opciones.politicaEpoca = true;
     usarEpoca(anio);
     galeria.mostrar('editor');
   },
