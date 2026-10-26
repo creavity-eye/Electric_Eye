@@ -45,3 +45,12 @@
   background: var(--panel); border: 1px solid var(--borde); color: var(--texto); box-shadow: 0 1px 3px rgba(0,0,0,.15); }
 .his-mandos button:hover { border-color: var(--acento); }
 .his-portada { object-fit: cover; }
+/* Épocas: ayuda y leyenda de la vista previa (2026). */
+.his-ayuda-epoca { margin-top: -4px; font-size: 12px; }
+.his-leyenda-epoca { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; margin-top: 6px; font-size: 12px; }
+.his-ley-item { display: inline-flex; align-items: center; gap: 6px; }
+.his-ley-item i { display: inline-block; width: 18px; height: 12px; border: 1px solid rgba(70, 50, 30, .45); border-radius: 2px; }
+.his-ley-estado { background: hsl(35 42% 72%); }
+.his-ley-disputa { background: repeating-linear-gradient(135deg, #e9cfc8 0 3px, #a5483a 3px 5px); }
+.his-ley-nota { opacity: .75; font-style: italic; }
+#his-usar-epoca { white-space: normal; text-align: left; max-width: 340px; }

@@ -2171,7 +2171,7 @@ function usarEpoca(anio: number | null) {
   // Las fronteras del año pueden no estar aún descargadas: se precargan y se repinta (también lo hace alLlegarEpocas).
   void precargarEpocas(p).then(() => aplicar(true));
   sincronizarEpoca();
-  if (anio != null) avisar(`Época ${textoAnio(anio)} · fronteras de ${textoAnio(anioConDatos(anio))} (aproximadas)`);
+  if (anio != null) avisar(`Fronteras de ${textoAnio(anioConDatos(anio))} aplicadas al mapa del proyecto`);
 }
 $('formato').addEventListener('change', () => {
   const [w, h] = $<HTMLSelectElement>('formato').value.split('x').map(Number);

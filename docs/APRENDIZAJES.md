@@ -361,3 +361,14 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
 - Arreglo general: `npm run build` ahora genera catálogo → nombres en inglés (sale con 1 si queda español) → catálogo otra vez.
   Así ninguna pieza nueva llega a main sin nombre en inglés. Los paréntesis descriptivos van sin gentilicio («misil antibuque»,
   no «misil antibuque brasileño»): el país ya lo dice la descripción.
+
+## Épocas hasta 2026 y un botón que se entienda (26-10)
+- Síntoma: Historia → Épocas acababa en 1994 y «Usar en el proyecto» no decía qué hacía ni se veía el resultado.
+- Causa: historical-basemaps (la fuente) acaba en 1994 para el editor; el botón era genérico y el aviso hablaba de «época».
+- Arreglo: instantáneas 2000/2008/2011/2014/2026 desde Natural Earth deshaciendo cambios reales con fecha
+  (`scripts/preparar-epocas-recientes.py`); lo ocupado (Crimea, Ucrania ocupada) va como entidad propia «ocupada» con
+  `parte` = Ucrania, nunca dentro de Rusia. Botón con el año («Usar estas fronteras de 1815 en el mapa del proyecto»),
+  año grande y leyenda en la vista previa, editor abierto y aviso «Fronteras de 1815 aplicadas…».
+- Regla: un botón que cambia el proyecto dice qué cambia y, al pulsarlo, se ve el cambio. Para datos recientes, preferir
+  la serie libre oficial (Perelik/OCHA) a la excepción DeepStateMap. Prueba: `scripts/prueba-epocas.mjs`.
+

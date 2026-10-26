@@ -23,10 +23,11 @@ type FC = GeoJSON.FeatureCollection;
 /**
  * Años con fronteras (public/data/historico/indice.json). Los a. C. van en negativo (-500 = 500 a. C.; no hay año 0).
  * 3000 a. C. – 1900: historical-basemaps tal cual (scripts/epocas_antiguas.py); 1956 = 1960 con Vietnam partido.
+ * 2000 – 2026: Natural Earth con los cambios reales de cada año (scripts/preparar-epocas-recientes.py).
  */
 export const ANIOS_EPOCA = [-3000, -2000, -1500, -1000, -700, -500, -400, -323, -300, -200, -100, -1, 100, 200, 300, 400,
   500, 600, 700, 800, 900, 1000, 1100, 1200, 1279, 1300, 1400, 1492, 1500, 1530, 1600, 1650, 1700, 1715, 1783, 1800, 1815,
-  1880, 1900, 1914, 1920, 1938, 1945, 1956, 1960, 1994];
+  1880, 1900, 1914, 1920, 1938, 1945, 1956, 1960, 1994, 2000, 2008, 2011, 2014, 2026];
 /**
  * Año con datos para un año pedido: el más cercano (Roma en 117 → 100; 1939 → 1938). A igual distancia, el anterior (el
  * mapa vigente). Fuera del rango, el extremo.
@@ -45,13 +46,13 @@ export const textoAnio = (a: number, idioma: 'es' | 'en' = 'es') => idioma === '
 const ANIO_SIN_CIUDADES = 1500;
 
 /** Créditos cortos para la línea de fuente (la atribución completa, en public/ATRIBUCIONES.md). */
-export const CREDITO_EPOCA = 'Fronteras aproximadas: historical-basemaps (GPL-3.0)';
+export const CREDITO_EPOCA = 'Fronteras aproximadas: historical-basemaps (GPL-3.0) y Natural Earth';
 export const CREDITO_FRENTE = 'Frente: DeepStateMap (17-10-2026)';
 /** Serie de fuentes libres (Perelik oficial de Ucrania + OCHA, CC BY-IGO): scripts/frente-ucrania/preparar-oficial.py. */
 export const CREDITO_FRENTE_OFICIAL = 'Frente: Min. Desarrollo de Ucrania (Perelik) y OCHA CC BY-IGO (16-07-2026)';
 /** Los mismos créditos en un proyecto en inglés. */
 const CREDITOS_EN: Record<string, string> = {
-  [CREDITO_EPOCA]: 'Approximate borders: historical-basemaps (GPL-3.0)',
+  [CREDITO_EPOCA]: 'Approximate borders: historical-basemaps (GPL-3.0) and Natural Earth',
   [CREDITO_FRENTE]: 'Front line: DeepStateMap (17-10-2026)',
   [CREDITO_FRENTE_OFICIAL]: 'Front line: Ukraine Min. of Development (Perelik) and OCHA CC BY-IGO (16-07-2026)',
 };
@@ -76,7 +77,10 @@ const cargar = (nombre: string) => {
         // Algunos países llevan dos puntos de rótulo (la URSS y Rusia: uno en Europa y otro en Siberia). Comparten id y
         // estado, así que salían los dos a la vez («RUSIA» dos veces): se numeran ('dup') y capas.ts elige uno por plano.
         const vistos = new Map<string, number>();
+        // Nombre inglés del rótulo (mapa en inglés): los años de 2000 en adelante lo traen; los demás, el de su entidad.
+        const enDe = new Map(j.features.filter((f) => !f.properties?.tipo).map((f) => [String(f.properties?.id), String(f.properties?.en ?? '')]));
         for (const f of j.features) {
+          if (f.properties?.tipo === 'rotulo' && !f.properties.nombre_en) f.properties.nombre_en = enDe.get(String(f.properties.id)) || f.properties.nombre;
           if (f.properties?.tipo !== 'rotulo') continue;
           const id = String(f.properties.id ?? '');
           const n = vistos.get(id) ?? 0;
@@ -556,7 +560,9 @@ export const aplicarEpocas = (map: MapLibre, p: Proyecto, t: number, ayuda: {
   if (!est) {
     crearCapas(map, p);
     est = {anios: Array(SLOTS).fill(null), ids: Array.from({length: SLOTS}, () => new Set<string>()), tocoModerno: false,
-      historia: Array.from({length: SLOTS}, () => []), ocultas: Array.from({length: SLOTS}, () => []), filtro: null,
+      // Centinela: la primera pasada SIEMPRE filtra los rótulos. Con [] y una pieza sin países (solo «Época»), no se
+      // filtraba nunca y la capa 'pleno' (con solape) pintaba todos los nombres del mundo amontonados.
+      historia: Array.from({length: SLOTS}, () => ['\u0000']), ocultas: Array.from({length: SLOTS}, () => []), filtro: null,
       ciudadesApagadas: new Set(), todos: false};
     estados.set(map, est);
   }
@@ -597,6 +603,12 @@ export const aplicarEpocas = (map: MapLibre, p: Proyecto, t: number, ayuda: {
       if (map.getLayer(`${src}-rotulos-${n}`)) {
         // Solo los rótulos de la época que más pesa: dos juegos a la vez se pisaban (POLONIA dos veces).
         map.setLayoutProperty(`${src}-rotulos-${n}`, 'visibility', capa && capa === capas[0] && capa.rotulos ? 'visible' : 'none');
+        // Nombres en el idioma del proyecto (inglés: nombre_en).
+        const campo: ExpressionSpecification = p.opciones?.idioma === 'en' ? ['coalesce', ['get', 'nombre_en'], ['get', 'nombre']] : ['get', 'nombre'];
+        const antes = JSON.stringify(map.getLayoutProperty(`${src}-rotulos-${n}`, 'text-field') ?? '');
+        if ((p.opciones?.idioma === 'en') !== antes.includes('nombre_en')) {
+          map.setLayoutProperty(`${src}-rotulos-${n}`, 'text-field', antes.includes('upcase') ? ['upcase', campo] : campo);
+        }
       }
     }
     if (!capa) continue;
