@@ -241,3 +241,10 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
   y la altura del ala (alta en el CH-5). `metros` se pone con lo medido por la hoja (en vuelo, sin tren: el alto sale
   menor que el de la ficha). Al estrenar pieza, mover sus sinónimos («reaper», «heron») desde la genérica o la hermana
   que los acaparaba. Hoja: scripts/drones-faltan/capturar.mjs (Vite propio en el 5794) → docs/img/arsenal-drones-faltan.jpg.
+
+- (Subtítulos, K, 2026-10-26) Los subtítulos quemados se pintan en el overlay del propio motor (no con ffmpeg): así salen
+  iguales en el editor, en `eeFoto` y en el vídeo, sin depender de un programa externo en Windows. Su sitio no se elige a
+  ojo: en 9:16 la única franja libre es la D de la rejilla (bajo la leyenda viva y por encima de la interfaz de la app);
+  en 16:9, el centro de abajo por encima de la fuente, estrecho (58 %) para no pisar leyendas de esquina. Un título de
+  abajo en pantalla los manda arriba. La narración de las plantillas repite a menudo el texto de pantalla: los subtítulos
+  son más útiles con una narración de verdad (locución).
