@@ -251,3 +251,14 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
   por software detrás de una capa, `click` puede quedarse esperando «visible/estable» con el elemento visible: centrar
   con scrollIntoView y, si a los 4 s no entra, clic forzado en el mismo sitio (scripts/prueba-historia.mjs). Los rótulos
   de las épocas están en `properties.nombre` de los puntos `tipo: 'rotulo'`, no en `es`.
+
+- (Pestaña «Historia» 2, 2026-10-26) Una vista previa de época a mundo entero no sirve para la Antigüedad: el
+  Mediterráneo ocupa una esquina. Encuadre automático (src/historia.ts, `encuadreEpoca`): antes de 1500, la ventana de
+  70°×40° con más rótulos de Estados (sin `cultura`) — da el Mediterráneo y Oriente Próximo en el 200 a. C. y Mesopotamia
+  y Egipto en el 3000 a. C.—; desde 1500 el mundo, porque los mapas traen cientos de pueblos menudos (Australia, América)
+  que ganan cualquier recuento. Contar por área tampoco vale (ganan Siberia y los Han). Solo se reencuadra al cambiar de
+  instantánea, para que mover el año no tire el zoom del usuario. Portadas de batalla: la hoja de 6 fotogramas en una
+  tarjeta de 240 px es ilegible; un solo fotograma recortado de esa misma hoja ya revisada (scripts/portadas-batallas.py,
+  el 4.º, la maniobra, sin el rótulo de tiempo) es barato y no exige volver a renderizar. La rama f-ingles-3 no entra
+  limpia sobre pestana-historia (conflictos en scripts/noche/verificar.mjs, docs/APRENDIZAJES.md y dist/): los textos de
+  la pestaña siguen solo en español hasta fusionarla.

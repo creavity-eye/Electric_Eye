@@ -1,9 +1,10 @@
 // Pestaña «Historia»: todo lo histórico del editor a la vista, sin escribir en el chat.
 //
 // 1) Épocas: año (deslizador + campo, 3000 a. C.–1994) con la vista previa de las fronteras de ese año (src/epocas.ts,
-//    historical-basemaps) y «Usar en el proyecto» (la misma época de toda la pieza que el desplegable «Época» de la barra).
+//    historical-basemaps), con zoom (rueda, +/−, doble clic) y paneo (arrastre, flechas) y encuadre automático a la región
+//    con Estados de esa época y «Usar en el proyecto» (la misma época de toda la pieza que el desplegable «Época» de la barra).
 // 2) Batallas: las cuatro pruebas de la plantilla «Batalla histórica» (scripts/plantillas/proyectos, Cannas, Gaugamela,
-//    Hastings y Waterloo) en 16:9 o 9:16, con su miniatura revisada (docs/img/plantilla-batalla-historica-*.jpg).
+//    Hastings y Waterloo) en 16:9 o 9:16, con una portada de un solo fotograma (docs/img/portadas/, recortada de la hoja revisada por scripts/portadas-batallas.py).
 // 3) Personajes: el buscador de líderes del catálogo (src/personajes-catalogo.ts, el mismo que la herramienta «Personaje»).
 // 4) Ejércitos y piezas de época (src/ejercitos-antiguos.ts, vía el catálogo 3D).
 // 5) Arsenal por país (servidor/arsenales-nucleo.mjs, el mismo botón que el inspector).
@@ -30,7 +31,8 @@ const MAX = ANIOS_EPOCA[ANIOS_EPOCA.length - 1];
 // Proyectos y miniaturas de la plantilla «Batalla histórica» (los mismos archivos que revisa scripts/noche/verificar.mjs).
 const PROYECTOS = import.meta.glob('../scripts/plantillas/proyectos/batalla-historica*.json', {import: 'default'}) as
   Record<string, () => Promise<Proyecto>>;
-const MINIATURAS = import.meta.glob('../docs/img/plantilla-batalla-historica*-{16x9,9x16}.jpg', {query: '?url', import: 'default', eager: true}) as
+// Portada: un solo fotograma (la maniobra) recortado de la hoja revisada por scripts/portadas-batallas.py, no la hoja entera.
+const PORTADAS = import.meta.glob('../docs/img/portadas/*-{16x9,9x16}.jpg', {query: '?url', import: 'default', eager: true}) as
   Record<string, string>;
 const BATALLAS = [
   {id: '', nombre: 'Cannas', anio: '216 a. C.', bandos: 'Cartago contra Roma'},
@@ -70,7 +72,33 @@ const tono = (id: string) => {
   for (const c of id) h = (h * 31 + c.charCodeAt(0)) >>> 0;
   return h % 360;
 };
-const pintarFronteras = (cv: HTMLCanvasElement, fc: GeoJSON.FeatureCollection | null) => {
+// Vista: centro (lon, lat) y zoom k (1 = mundo entero). La rueda acerca hacia el cursor y el arrastre desplaza.
+interface Vista {lon: number; lat: number; k: number}
+const MUNDO: Vista = {lon: 0, lat: 0, k: 1};
+const KMAX = 16;
+const ajustar = (v: Vista): Vista => {
+  const k = Math.min(KMAX, Math.max(1, v.k));
+  const mx = 180 - 180 / k, my = 90 - 90 / k;
+  return {k, lon: Math.min(mx, Math.max(-mx, v.lon)), lat: Math.min(my, Math.max(-my, v.lat))};
+};
+/** Encuadre automático: antes de 1500 (mundos regionales) la ventana de 70°×40° con más Estados con nombre — el
+ *  Mediterráneo y Oriente Próximo en la Antigüedad, Mesopotamia y Egipto en el 3000 a. C., Europa en la Edad Media.
+ *  Desde 1500 (imperios globales, mapas con cientos de pueblos menudos) el mundo entero. */
+export const encuadreEpoca = (anio: number, fc: GeoJSON.FeatureCollection | null): Vista => {
+  if (!fc || anio >= 1500) return MUNDO;
+  const pts = fc.features.filter((f) => f.properties?.tipo === 'rotulo' && f.properties?.nombre && !f.properties?.cultura && !f.properties?.dup &&
+    f.geometry?.type === 'Point').map((f) => (f.geometry as GeoJSON.Point).coordinates);
+  if (pts.length < 3) return MUNDO;
+  let mejor = {n: -1, lo: 0, la: 0};
+  for (let lo = -180; lo <= 110; lo += 5) for (let la = -60; la <= 45; la += 5) {
+    let n = 0;
+    for (const [x, y] of pts) if (x >= lo && x <= lo + 70 && y >= la && y <= la + 40) n++;
+    if (n > mejor.n) mejor = {n, lo, la};
+  }
+  return ajustar({lon: mejor.lo + 35, lat: mejor.la + 20, k: 360 / 70});
+};
+
+const pintarFronteras = (cv: HTMLCanvasElement, fc: GeoJSON.FeatureCollection | null, v: Vista = MUNDO) => {
   const r = window.devicePixelRatio || 1;
   const W = cv.clientWidth || 800;
   const H = Math.round(W / 2);
@@ -83,10 +111,23 @@ const pintarFronteras = (cv: HTMLCanvasElement, fc: GeoJSON.FeatureCollection | 
   c.fillStyle = oscuro ? '#1b2530' : '#cfdde3';
   c.fillRect(0, 0, W, H);
   if (!fc) return;
-  const x = (lon: number) => ((lon + 180) / 360) * W;
-  const y = (lat: number) => ((90 - lat) / 180) * H;
+  const e = (W / 360) * v.k;
+  const x = (lon: number) => (lon - v.lon) * e + W / 2;
+  const y = (lat: number) => (v.lat - lat) * e + H / 2;
+  // Lo que cae fuera de la ventana no se dibuja (al acercar, el mapa entero sobra).
+  const ven = {o: v.lon - 180 / v.k - 2, e: v.lon + 180 / v.k + 2, s: v.lat - 90 / v.k - 2, n: v.lat + 90 / v.k + 2};
   const anillos = (g: GeoJSON.Geometry): Anillo[][] =>
     g.type === 'Polygon' ? [g.coordinates as Anillo[]] : g.type === 'MultiPolygon' ? (g.coordinates as Anillo[][]) : [];
+  const fuera = (an: Anillo) => {
+    let o = 180, es = -180, s = 90, n = -90;
+    for (const [lo, la] of an) {
+      if (lo < o) o = lo;
+      if (lo > es) es = lo;
+      if (la < s) s = la;
+      if (la > n) n = la;
+    }
+    return es < ven.o || o > ven.e || n < ven.s || s > ven.n;
+  };
   for (const f of fc.features) {
     const pr = f.properties ?? {};
     const pols = anillos(f.geometry);
@@ -94,22 +135,33 @@ const pintarFronteras = (cv: HTMLCanvasElement, fc: GeoJSON.FeatureCollection | 
     const id = String(pr.id ?? '');
     const sinNombre = !pr.es && !pr.en;
     c.beginPath();
-    for (const pol of pols) for (const an of pol) an.forEach(([lo, la], i) => (i ? c.lineTo(x(lo), y(la)) : c.moveTo(x(lo), y(la))));
+    let algo = false;
+    for (const pol of pols) {
+      if (v.k > 1 && fuera(pol[0])) continue;
+      algo = true;
+      for (const an of pol) an.forEach(([lo, la], i) => (i ? c.lineTo(x(lo), y(la)) : c.moveTo(x(lo), y(la))));
+    }
+    if (!algo) continue;
     // Las culturas (sin Estado) más apagadas que los Estados, como en el mapa del editor.
     c.fillStyle = sinNombre ? (oscuro ? '#2a2f36' : '#e9e3d6') : `hsl(${tono(id)} ${pr.cultura ? (oscuro ? 12 : 18) : (oscuro ? 30 : 42)}% ${oscuro ? 38 : 72}%)`;
     c.fill('evenodd');
     c.strokeStyle = oscuro ? 'rgba(0,0,0,.55)' : 'rgba(70,50,30,.45)';
-    c.lineWidth = 0.6;
+    c.lineWidth = Math.min(1.4, 0.6 + v.k * 0.05);
     c.stroke();
   }
-  // Rótulos de las entidades más grandes (sin amontonar: se salta el que pisa a otro ya puesto).
+  // Rótulos de las entidades más grandes a la vista (sin amontonar: se salta el que pisa a otro ya puesto). Al acercar
+  // caben más y salen también los pequeños.
   const rot = fc.features.filter((f) => f.properties?.tipo === 'rotulo' && f.geometry.type === 'Point' && f.properties?.nombre && !f.properties?.dup)
+    .filter((f) => {
+      const [lo, la] = (f.geometry as GeoJSON.Point).coordinates;
+      return lo >= ven.o && lo <= ven.e && la >= ven.s && la <= ven.n;
+    })
     .sort((a, b) => (Number(b.properties?.area) || 0) - (Number(a.properties?.area) || 0));
   const puestos: [number, number, number, number][] = [];
   c.font = `600 ${Math.max(10, Math.round(W / 95))}px system-ui, sans-serif`;
   c.textAlign = 'center';
   c.textBaseline = 'middle';
-  for (const f of rot.slice(0, 70)) {
+  for (const f of rot.slice(0, 90)) {
     const [lo, la] = (f.geometry as GeoJSON.Point).coordinates;
     const t = String(f.properties?.nombre).toUpperCase();
     const w = c.measureText(t).width + 6;
@@ -184,11 +236,89 @@ export const iniciarHistoria = (o: Opciones) => {
     }
     const lienzo = crear('canvas', 'his-mapa');
     lienzo.id = 'his-mapa';
+    lienzo.tabIndex = 0;
+    lienzo.setAttribute('aria-label', 'Vista previa de las fronteras: rueda o +/− para acercar, arrastrar para desplazar');
+    const marco = crear('div', 'his-marco');
+    const mandos = crear('div', 'his-mandos');
+    const mas = boton('+', '', 'Acercar');
+    mas.id = 'his-zoom-mas';
+    const menos = boton('−', '', 'Alejar');
+    menos.id = 'his-zoom-menos';
+    const enc = boton('⌖', '', 'Encuadrar la región con las entidades de ese año');
+    enc.id = 'his-encuadrar';
+    const mundo = boton('⤢', '', 'Mundo entero');
+    mundo.id = 'his-mundo';
+    mandos.append(mas, menos, enc, mundo);
+    marco.append(lienzo, mandos);
     const estado = crear('p', 'gal-tenue his-estado');
-    sEpo.append(filaEpo, hitos, lienzo, estado);
+    sEpo.append(filaEpo, hitos, marco, estado);
     let anio = 1815;
     let turno = 0;
     let ultimo: GeoJSON.FeatureCollection | null = null;
+    let vista: Vista = MUNDO;
+    let pendiente = 0;
+    const redibujar = () => {
+      if (pendiente) return;
+      pendiente = requestAnimationFrame(() => {
+        pendiente = 0;
+        pintarFronteras(lienzo, ultimo, vista);
+      });
+    };
+    const ponerVista = (v: Vista) => {
+      vista = ajustar(v);
+      lienzo.dataset.zoom = vista.k.toFixed(2);
+      lienzo.dataset.centro = `${vista.lon.toFixed(1)},${vista.lat.toFixed(1)}`;
+      redibujar();
+    };
+    // Zoom hacia un punto del lienzo (px CSS): ese punto del mapa se queda bajo el cursor.
+    const zoomEn = (factor: number, px?: number, py?: number) => {
+      const W = lienzo.clientWidth || 800, H = W / 2;
+      const e0 = (W / 360) * vista.k;
+      const ax = px ?? W / 2, ay = py ?? H / 2;
+      const lon = vista.lon + (ax - W / 2) / e0, lat = vista.lat - (ay - H / 2) / e0;
+      const k = Math.min(KMAX, Math.max(1, vista.k * factor));
+      const e1 = (W / 360) * k;
+      ponerVista({k, lon: lon - (ax - W / 2) / e1, lat: lat + (ay - H / 2) / e1});
+    };
+    lienzo.addEventListener('wheel', (ev) => {
+      ev.preventDefault();
+      const r = lienzo.getBoundingClientRect();
+      zoomEn(Math.exp(-ev.deltaY * 0.0015), ev.clientX - r.left, ev.clientY - r.top);
+    }, {passive: false});
+    let arrastre: {x: number; y: number; v: Vista} | null = null;
+    lienzo.addEventListener('pointerdown', (ev) => {
+      arrastre = {x: ev.clientX, y: ev.clientY, v: vista};
+      lienzo.setPointerCapture(ev.pointerId);
+      lienzo.classList.add('his-arrastrando');
+    });
+    lienzo.addEventListener('pointermove', (ev) => {
+      if (!arrastre) return;
+      const e = ((lienzo.clientWidth || 800) / 360) * arrastre.v.k;
+      ponerVista({k: arrastre.v.k, lon: arrastre.v.lon - (ev.clientX - arrastre.x) / e, lat: arrastre.v.lat + (ev.clientY - arrastre.y) / e});
+    });
+    const soltar = () => {
+      arrastre = null;
+      lienzo.classList.remove('his-arrastrando');
+    };
+    lienzo.addEventListener('pointerup', soltar);
+    lienzo.addEventListener('pointercancel', soltar);
+    lienzo.addEventListener('dblclick', (ev) => {
+      const r = lienzo.getBoundingClientRect();
+      zoomEn(2, ev.clientX - r.left, ev.clientY - r.top);
+    });
+    lienzo.addEventListener('keydown', (ev) => {
+      const paso = 40 / ((lienzo.clientWidth || 800) / 360) / vista.k;
+      const mov: Record<string, [number, number]> = {ArrowLeft: [-paso, 0], ArrowRight: [paso, 0], ArrowUp: [0, paso], ArrowDown: [0, -paso]};
+      if (ev.key === '+' || ev.key === '=') zoomEn(1.5);
+      else if (ev.key === '-') zoomEn(1 / 1.5);
+      else if (mov[ev.key]) ponerVista({...vista, lon: vista.lon + mov[ev.key][0], lat: vista.lat + mov[ev.key][1]});
+      else return;
+      ev.preventDefault();
+    });
+    mas.addEventListener('click', () => zoomEn(1.5));
+    menos.addEventListener('click', () => zoomEn(1 / 1.5));
+    enc.addEventListener('click', () => ponerVista(encuadreEpoca(anioConDatos(anio), ultimo)));
+    mundo.addEventListener('click', () => ponerVista(MUNDO));
     const fijar = (a: number) => {
       a = Math.round(Math.min(MAX, Math.max(MIN, a || 1)));
       if (a === 0) a = 1;
@@ -201,8 +331,12 @@ export const iniciarHistoria = (o: Opciones) => {
       estado.textContent = 'Cargando fronteras…';
       void geojsonEpoca(a).then((fc) => {
         if (mio !== turno) return;
+        // Encuadre automático al cambiar de instantánea (no al mover el año dentro de la misma, para no perder el zoom).
+        const nueva = lienzo.dataset.pintado !== String(d);
         ultimo = fc;
-        pintarFronteras(lienzo, fc);
+        lienzo.dataset.pintado = String(d);
+        if (nueva) ponerVista(encuadreEpoca(d, fc));
+        else redibujar();
         const n = fc ? new Set(fc.features.filter((f) => f.properties?.es).map((f) => f.properties?.id)).size : 0;
         estado.textContent = fc ? `${textoAnio(d)}: ${n} entidades con nombre. Fronteras aproximadas.` : 'No se pudieron cargar las fronteras de ese año.';
         lienzo.dataset.listo = fc ? '1' : '0';
@@ -211,7 +345,7 @@ export const iniciarHistoria = (o: Opciones) => {
     desl.addEventListener('input', () => fijar(Number(desl.value)));
     campo.addEventListener('change', () => fijar(Number(campo.value)));
     usar.addEventListener('click', () => o.usarEpoca(anio));
-    new ResizeObserver(() => ultimo && pintarFronteras(lienzo, ultimo)).observe(lienzo);
+    new ResizeObserver(() => ultimo && redibujar()).observe(lienzo);
     fijar(anio);
 
     // ── 2) Batallas ────────────────────────────────────────────────────────────
@@ -235,10 +369,11 @@ export const iniciarHistoria = (o: Opciones) => {
       rejBat.replaceChildren(...BATALLAS.map((bt) => {
         const t = crear('article', 'gal-tarjeta his-batalla');
         t.dataset.batalla = bt.nombre.toLowerCase();
+        t.title = `${bt.nombre}, ${bt.anio}`;
         const mini = crear('div', `gal-mini his-mini-${formato}`);
-        const src = MINIATURAS[`../docs/img/plantilla-${base(bt.id)}-${formato}.jpg`];
+        const src = PORTADAS[`../docs/img/portadas/${bt.nombre.toLowerCase()}-${formato}.jpg`];
         if (src) {
-          const img = crear('img', 'gal-mini-h');
+          const img = crear('img', 'gal-mini-h his-portada');
           img.src = src;
           img.alt = `${bt.nombre} (${formato === '16x9' ? '16:9' : '9:16'})`;
           img.loading = 'lazy';

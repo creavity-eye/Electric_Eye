@@ -37,3 +37,11 @@
   .his-ficha { grid-template-columns: 48px 1fr; }
   .his-ficha .his-anadir { grid-column: 1 / -1; }
 }
+.his-marco { position: relative; max-width: 1100px; }
+.his-marco .his-mapa { cursor: grab; touch-action: none; }
+.his-marco .his-mapa.his-arrastrando { cursor: grabbing; }
+.his-mandos { position: absolute; top: 10px; right: 10px; display: flex; flex-direction: column; gap: 4px; }
+.his-mandos button { width: 32px; height: 32px; padding: 0; font-size: 17px; line-height: 1; border-radius: 8px;
+  background: var(--panel); border: 1px solid var(--borde); color: var(--texto); box-shadow: 0 1px 3px rgba(0,0,0,.15); }
+.his-mandos button:hover { border-color: var(--acento); }
+.his-portada { object-fit: cover; }
