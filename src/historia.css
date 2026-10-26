@@ -1,0 +1,39 @@
+/* Pestaña «Historia» (src/historia.ts): reutiliza las tarjetas, chips y rejilla de la galería (src/galeria.css). */
+.his-indice { display: flex; gap: 8px; flex-wrap: wrap; margin: -6px 0 18px; position: sticky; top: 0; z-index: 3;
+  padding: 8px 0; background: var(--fondo); }
+.his-seccion { margin: 0 0 34px; scroll-margin-top: 52px; }
+.his-seccion h2 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -.01em; text-transform: none; color: var(--texto); }
+.his-sub { margin: 4px 0 14px; font-size: 13px; line-height: 1.45; max-width: 900px; }
+.his-subtitulo { margin: 14px 0 8px; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--tenue); }
+.his-fila { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+.his-deslizador { flex: 1 1 320px; min-width: 200px; accent-color: var(--acento); }
+.his-anio { width: 96px; padding: 6px 8px; font-variant-numeric: tabular-nums; }
+.his-etiqueta { min-width: 150px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.his-hitos { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+.his-mapa { display: block; width: 100%; max-width: 1100px; aspect-ratio: 2 / 1; border: 1px solid var(--borde); border-radius: 10px; background: var(--panel2); }
+.his-estado { margin: 6px 0 0; font-size: 12px; }
+.his-batallas { margin-top: 12px; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+.his-mini-9x16 { aspect-ratio: 9 / 16; max-height: 420px; }
+.his-buscar { flex: 0 1 420px; min-width: 220px; padding: 8px 10px; }
+.his-personajes { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 10px; }
+.his-ficha { display: grid; grid-template-columns: 56px 1fr auto; align-items: center; gap: 12px; padding: 10px 12px;
+  background: var(--panel); border: 1px solid var(--borde); border-radius: 10px; min-width: 0; }
+.his-foto { width: 56px; height: 70px; border-radius: 6px; overflow: hidden; background: var(--panel2) center / 60% no-repeat
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23999'%3E%3Ccircle cx='12' cy='8' r='4.5'/%3E%3Cpath d='M3 22c0-5 4-8 9-8s9 3 9 8z'/%3E%3C/svg%3E"); }
+.his-foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.his-ficha-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.his-ficha-txt b { font-size: 14px; }
+.his-ficha-txt small { font-size: 12px; overflow: hidden; text-overflow: ellipsis; }
+.his-anadir { white-space: nowrap; padding: 6px 12px; }
+.his-hecho { background: #3E8E4E !important; border-color: #3E8E4E !important; color: #fff !important; }
+.his-piezas { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 8px; }
+.his-pieza { display: grid; grid-template-columns: 28px 1fr auto; align-items: center; gap: 10px; padding: 8px 10px;
+  background: var(--panel); border: 1px solid var(--borde); border-radius: 10px; min-width: 0; }
+.his-icono { font-size: 18px; text-align: center; }
+.his-pieza-nombre { font-size: 13px; line-height: 1.3; min-width: 0; }
+.his-select { padding: 7px 8px; min-width: 260px; }
+@media (max-width: 700px) {
+  .his-personajes, .his-piezas { grid-template-columns: 1fr; }
+  .his-ficha { grid-template-columns: 48px 1fr; }
+  .his-ficha .his-anadir { grid-column: 1 / -1; }
+}

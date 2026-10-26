@@ -89,6 +89,8 @@ const cargar = (nombre: string) => {
   return c;
 };
 const archivoAnio = (a: number) => `mundo_${anioConDatos(a)}`;
+/** Fronteras del año con datos más cercano a `a` (la misma caché que el editor): para la vista previa de la pestaña Historia. */
+export const geojsonEpoca = (a: number) => cargar(archivoAnio(a));
 /** Año de las fronteras de un elemento época: el pedido en «fronteras» o el más cercano a su año. */
 const fronterasDe = (e: {anio: number; fronteras?: number}) => anioConDatos(e.fronteras ?? e.anio);
 

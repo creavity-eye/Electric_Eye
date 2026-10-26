@@ -1,0 +1,116 @@
+// Pestaña «Historia» (src/historia.ts) con clics reales a 1280, 1440 y 1920 px: la pestaña se ve en la barra y se abre,
+// el año cambia la vista previa de fronteras y «Usar en el proyecto» pone la época, «Abrir» carga Cannas en el editor,
+// un personaje del catálogo, una pieza de época y un arsenal entran en el proyecto. Sin escribir en el chat.
+// Uso: node scripts/prueba-historia.mjs [puerto] [captura.jpg]   (necesita `npm run build` antes: sirve dist/ con vite preview)
+import {spawn} from 'node:child_process';
+import {existsSync} from 'node:fs';
+import {chromium} from 'playwright-core';
+
+const PUERTO = Number(process.argv[2] ?? 5798);
+const CAPTURA = process.argv[3];
+const servidor = spawn('npx', ['vite', 'preview', '--port', String(PUERTO), '--strictPort', '--host', '127.0.0.1'], {stdio: 'ignore', detached: true});
+const fin = (codigo) => { try { process.kill(-servidor.pid); } catch {} process.exit(codigo); };
+const fallos = [];
+let nav;
+try {
+  for (let i = 0; i < 60; i++) {
+    if (await fetch(`http://127.0.0.1:${PUERTO}/`).then((r) => r.ok).catch(() => false)) break;
+    await new Promise((r) => setTimeout(r, 500));
+  }
+  const exe = ['/opt/pw-browsers/chromium', '/usr/bin/chromium', '/usr/bin/google-chrome'].find((p) => existsSync(p));
+  const sw = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
+  nav = await chromium.launch(exe ? {executablePath: exe, args: sw} : {channel: 'chrome', args: sw});
+  const pag = await nav.newPage({viewport: {width: 1440, height: 900}});
+  await pag.routeWebSocket(/.*/, () => {});
+  await pag.goto(`http://127.0.0.1:${PUERTO}/?puente=5699`);
+  await pag.waitForFunction(() => typeof window.eeProyecto === 'function', null, {timeout: 120000});
+  const proyecto = () => pag.evaluate(() => window.eeProyecto());
+  // Clic real tras centrar el botón (la capa se desplaza sola). Con el mapa WebGL por software (swiftshader) detrás, la
+  // comprobación de «estable» de Playwright a veces no termina: entonces clic en las mismas coordenadas, sin esa espera.
+  const pulsar = async (sel) => {
+    await pag.$eval(sel, (b) => b.scrollIntoView({block: 'center'}));
+    try { await pag.click(sel, {timeout: 4000}); } catch { await pag.click(sel, {force: true}); }
+  };
+
+  // La pestaña se ve entera en la barra a 1280/1440/1920 px.
+  for (const w of [1280, 1440, 1920]) {
+    await pag.setViewportSize({width: w, height: 900});
+    const r = await pag.$eval('[data-vista=historia]', (b) => { const c = b.getBoundingClientRect(); return {x: c.x, r: c.right, w: innerWidth, vis: c.width > 0 && getComputedStyle(b).visibility !== 'hidden'}; });
+    if (!r.vis || r.x < 0 || r.r > r.w) fallos.push(`${w} px: la pestaña Historia no se ve entera (${JSON.stringify(r)})`);
+  }
+  await pag.setViewportSize({width: 1440, height: 900});
+  await pulsar('[data-vista=historia]');
+  await pag.waitForSelector('#historia:not([hidden]) #his-mapa', {timeout: 10000});
+  await pag.waitForFunction(() => document.querySelector('#his-mapa')?.dataset.listo === '1', null, {timeout: 30000});
+
+  // Año: el campo cambia la vista previa (instantánea más cercana) y «Usar en el proyecto» la pone en la pieza.
+  await pag.fill('#his-anio', '-216');
+  await pag.press('#his-anio', 'Enter');
+  await pag.waitForFunction(() => document.querySelector('#his-mapa')?.dataset.anio === '-200' && document.querySelector('#his-mapa')?.dataset.listo === '1', null, {timeout: 30000});
+  const txt = await pag.textContent('#his-anio-texto');
+  if (!/216 a\. C\..*200 a\. C\./.test(txt ?? '')) fallos.push(`etiqueta del año: «${txt}»`);
+  // El deslizador también mueve el año.
+  await pag.$eval('#his-anio-deslizador', (d) => { d.value = '1815'; d.dispatchEvent(new Event('input', {bubbles: true})); });
+  await pag.waitForFunction(() => document.querySelector('#his-mapa')?.dataset.anio === '1815', null, {timeout: 30000});
+  await pulsar('#his-usar-epoca');
+  await pag.waitForTimeout(300);
+  if ((await proyecto()).epoca !== 1815) fallos.push(`«Usar en el proyecto» no puso la época 1815 (${(await proyecto()).epoca})`);
+  if ((await pag.evaluate(() => document.body.dataset.vista)) !== 'editor') fallos.push('«Usar en el proyecto» no lleva al editor');
+  if ((await pag.$eval('#epoca-sel', (s) => s.value)) !== '1815') fallos.push('el desplegable «Época» de la barra no se sincronizó');
+
+  // Batallas: «Abrir» Cannas (16:9) la carga en el editor.
+  await pulsar('[data-vista=historia]');
+  await pulsar('[data-abrir=cannas]');
+  await pag.waitForTimeout(800);
+  const pc = await proyecto();
+  if (pc.nombre !== 'Cannas' || pc.ancho !== 1920 || pc.elementos.length < 5) fallos.push(`Cannas no se cargó (${pc.nombre}, ${pc.ancho}×${pc.alto}, ${pc.elementos.length} elementos)`);
+  if ((await pag.evaluate(() => document.body.dataset.vista)) !== 'editor') fallos.push('«Abrir» no lleva al editor');
+  // En 9:16
+  await pulsar('[data-vista=historia]');
+  await pulsar('[data-formato="9x16"]');
+  await pulsar('[data-abrir=waterloo]');
+  await pag.waitForTimeout(800);
+  const pw = await proyecto();
+  if (!/waterloo/i.test(pw.nombre) || pw.alto <= pw.ancho) fallos.push(`Waterloo 9:16 no se cargó (${pw.nombre}, ${pw.ancho}×${pw.alto})`);
+  await pulsar('[data-vista=historia]');
+  await pulsar('[data-formato="16x9"]');
+
+  // Personaje: buscar y añadir.
+  const antes = (await proyecto()).elementos.filter((e) => e.tipo === 'personaje').length;
+  await pag.fill('#his-buscar-personaje', 'Churchill');
+  await pag.waitForSelector('.his-ficha .his-anadir', {timeout: 15000});
+  await pulsar('.his-ficha .his-anadir');
+  await pag.waitForFunction((n) => window.eeProyecto().elementos.filter((e) => e.tipo === 'personaje').length > n, antes, {timeout: 30000});
+  const per = (await proyecto()).elementos.filter((e) => e.tipo === 'personaje').at(-1);
+  if (!/churchill/i.test(JSON.stringify(per))) fallos.push('el personaje añadido no es Churchill');
+
+  // Pieza de época.
+  await pulsar('[data-vista=historia]');
+  await pulsar('[data-pieza=falange-hoplita]');
+  await pag.waitForTimeout(300);
+  if (!(await proyecto()).elementos.some((e) => e.tipo === 'pin' && e.icono === 'falange-hoplita')) fallos.push('la falange no entró en el proyecto');
+  await pulsar('[data-vista=historia]');
+
+  // Arsenal.
+  const opciones = await pag.$$eval('#his-arsenal-pais option', (o) => o.length);
+  if (opciones !== 30) fallos.push(`el desplegable de arsenal tiene ${opciones} países (esperados 30)`);
+  await pag.$eval('#his-arsenal-pais', (s) => s.scrollIntoView({block: 'center'}));
+  await pag.selectOption('#his-arsenal-pais', 'FRA', {force: true});
+  await pulsar('#his-colocar-arsenal');
+  await pag.waitForTimeout(300);
+  if ((await proyecto()).elementos.filter((e) => e.forma === 'unidad' && e.pais === 'FRA').length < 5) fallos.push('el arsenal de Francia no se colocó');
+
+  if (CAPTURA) {
+    await pulsar('[data-vista=historia]');
+    await pag.$eval('#historia', (c) => (c.scrollTop = 0));
+    await pag.fill('#his-anio', '-200');
+    await pag.press('#his-anio', 'Enter');
+    await pag.waitForFunction(() => document.querySelector('#his-mapa')?.dataset.anio === '-200' && document.querySelector('#his-mapa')?.dataset.listo === '1', null, {timeout: 30000});
+    await pag.setViewportSize({width: 1440, height: 2000});
+    await pag.waitForTimeout(1500);
+    await pag.screenshot({path: CAPTURA, type: 'jpeg', quality: 82, timeout: 180000});
+  }
+} catch (e) { fallos.push(String(e?.stack ?? e)); }
+try { await nav?.close(); } catch {}
+console.log(fallos.length ? fallos.join('\n') : 'pestaña Historia: año y fronteras, Cannas y Waterloo abiertos, personaje, pieza de época y arsenal añadidos');
+fin(fallos.length ? 1 : 0);

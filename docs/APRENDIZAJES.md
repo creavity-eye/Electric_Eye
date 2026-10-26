@@ -241,3 +241,13 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
   y la altura del ala (alta en el CH-5). `metros` se pone con lo medido por la hoja (en vuelo, sin tren: el alto sale
   menor que el de la ficha). Al estrenar pieza, mover sus sinónimos («reaper», «heron») desde la genérica o la hermana
   que los acaparaba. Hoja: scripts/drones-faltan/capturar.mjs (Vite propio en el 5794) → docs/img/arsenal-drones-faltan.jpg.
+
+- (Pestaña «Historia», 2026-10-26) Lo que solo se alcanza desde el chat o desde un inspector escondido, para el usuario
+  «no existe»: cada capacidad nueva necesita una entrada visible en la barra. La pestaña (src/historia.ts) es solo
+  interfaz: las acciones son funciones de main.ts sacadas de sus botones (`colocarArsenal`, `anadirPersonaje`,
+  `usarEpoca`), así el inspector, el desplegable «Época» y la pestaña hacen exactamente lo mismo. Los proyectos de prueba
+  de plantillas (scripts/plantillas/proyectos) y sus miniaturas (docs/img) se sirven con `import.meta.glob` (perezoso
+  para el JSON, `?url` para las imágenes): sin copiar archivos a public/. En las pruebas con Playwright y el mapa WebGL
+  por software detrás de una capa, `click` puede quedarse esperando «visible/estable» con el elemento visible: centrar
+  con scrollIntoView y, si a los 4 s no entra, clic forzado en el mismo sitio (scripts/prueba-historia.mjs). Los rótulos
+  de las épocas están en `properties.nombre` de los puntos `tipo: 'rotulo'`, no en `es`.
