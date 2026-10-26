@@ -11,6 +11,7 @@ import {join} from 'node:path';
 import {Client} from '@modelcontextprotocol/sdk/client/index.js';
 import {StdioClientTransport} from '@modelcontextprotocol/sdk/client/stdio.js';
 import {chromium} from 'playwright-core';
+import {teselaSintetica, TILEJSON_SINTETICO} from '../ciudades-2d/teselas-sinteticas.mjs';
 import {RAIZ} from '../qa-catalogo/comun.mjs';
 
 const PUENTE = process.env.EE_PUERTO ?? '6482';
@@ -38,6 +39,18 @@ let fallo = false;
 try {
   const contexto = await navegador.newContext({viewport: {width: 1920, height: 1080}});
   await contexto.addInitScript(() => { try { localStorage.setItem('electric-eye:idioma', 'en'); } catch { /* */ } });
+  // Sin red: las teselas de OpenFreeMap se sirven sintéticas (como scripts/plantillas/prueba.mjs).
+  await contexto.route('https://tiles.openfreemap.org/**', async (ruta) => {
+    const u = new URL(ruta.request().url());
+    if (u.pathname === '/planet') {
+      return ruta.fulfill({status: 200, contentType: 'application/json', headers: {'Access-Control-Allow-Origin': '*'},
+        body: JSON.stringify(TILEJSON_SINTETICO('https://tiles.openfreemap.org/sint'))});
+    }
+    const m = /^\/sint\/(\d+)\/(\d+)\/(\d+)\.pbf$/.exec(u.pathname);
+    if (!m) return ruta.fulfill({status: 404, body: ''});
+    return ruta.fulfill({status: 200, contentType: 'application/x-protobuf', headers: {'Access-Control-Allow-Origin': '*'},
+      body: Buffer.from(teselaSintetica(+m[1], +m[2], +m[3]))});
+  });
   const pagina = await contexto.newPage();
   await pagina.goto(`http://127.0.0.1:${WEB}/index.html?puente=${PUENTE}`, {waitUntil: 'load', timeout: 300000});
   await pagina.click('[data-vista="editor"]', {timeout: 600000});
@@ -80,6 +93,7 @@ try {
   ]});
   await llamar('recortar_vidas', {protagonistas: []});
   const {j} = await llamar('revisar_proyecto');
+  console.log(`revisar_proyecto: ${j.resultado} · nota ${j.direccion?.total}${j.fallos?.length ? ` · ${JSON.stringify(j.fallos)}` : ''}`);
   const p = await pagina.evaluate(() => window.mm.p);
   assert.equal(p.opciones.idioma, 'en', 'el proyecto no quedó en inglés');
   // Textos de pantalla del proyecto (los que pinta el overlay): ninguno en español.

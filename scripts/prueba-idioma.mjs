@@ -27,6 +27,7 @@ try {
   for (const ancho of [1280, 1920]) {
     const ctx = await nav.newContext({viewport: {width: ancho, height: 900}});
     const pag = await ctx.newPage();
+    pag.setDefaultTimeout(180000); // máquina cargada (varias pruebas a la vez, sin tarjeta gráfica)
     await pag.routeWebSocket(/.*/, () => {});
     const abrir = async () => {
       await pag.goto(`http://127.0.0.1:${PUERTO}/?puente=5699`);
@@ -79,6 +80,7 @@ try {
     const ctx = await nav.newContext({viewport: {width: 1600, height: 1000}});
     await ctx.addInitScript(() => { try { localStorage.setItem('electric-eye:idioma', 'en'); } catch { /* */ } });
     const pag = await ctx.newPage();
+    pag.setDefaultTimeout(180000); // máquina cargada (varias pruebas a la vez, sin tarjeta gráfica)
     await pag.routeWebSocket(/.*/, () => {});
     await pag.goto(`http://127.0.0.1:${PUERTO}/?puente=5699`);
     await pag.waitForSelector('.gal-tarjeta h3', {timeout: 120000});
@@ -105,39 +107,49 @@ try {
     const pedido = await pag.$eval('#chat-texto', (t) => t.value);
     if (!/^Taiwan reel/.test(pedido)) fallos.push(`parte 2: la sugerencia del chat no rellena el pedido en inglés («${pedido.slice(0, 40)}»)`);
     // Escenario de la galería abierto en inglés, e inspector de cada elemento.
-    await pag.click('[data-vista=escenarios]');
-    await pag.waitForTimeout(500);
-    await pag.$$('.gal-tarjeta .gal-mini').then((m) => m[0].click());
-    await pag.waitForTimeout(4000);
-    const pr = await pag.evaluate(() => window.eeProyecto());
-    if (pr.opciones.idioma !== 'en') fallos.push('parte 2: el escenario abierto en inglés no tiene opciones.idioma «en»');
-    const titulos = pr.elementos.filter((e) => e.tipo === 'titulo').flatMap((e) => [e.texto, e.subtitulo].filter(Boolean));
-    const titulosEs = titulos.filter((t) => ESPAÑOL.test(t));
-    if (!titulos.length || titulosEs.length) fallos.push(`parte 2: títulos del escenario en español → ${titulosEs.join(' | ') || '(sin títulos)'}`);
+    // Dos escenarios con elementos distintos: 01 (mundo 2026: capas, rutas, fichas) y 03 (China contra EE. UU.: gráfico).
+    let n = 0;
     const inspector = new Set();
-    const n = await pag.$$eval('#lista li:not(.vacio)', (x) => x.length);
-    for (let j = 0; j < n; j++) {
-      await pag.$$eval('#lista li:not(.vacio)', (x, j) => x[j].click(), j);
-      await pag.waitForTimeout(150);
-      const ts = await pag.evaluate(() => {
-        const out = [];
-        const raiz = document.getElementById('inspector');
-        const w = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT);
-        let x;
-        while ((x = w.nextNode())) {
-          const v = x.nodeValue.trim();
-          const sel = x.parentElement.closest('select');
-          // Datos, no interfaz: nombres del catálogo 3D (desplegables largos) y descripciones de capas temáticas.
-          if (!v || x.parentElement.closest('textarea,[data-no-traducir]') || (sel && sel.options.length > 40) || v.length > 220) continue;
-          out.push(v);
-        }
-        for (const e of raiz.querySelectorAll('*')) for (const a of ['title', 'placeholder', 'aria-label']) { const v = e.getAttribute(a); if (v && v.length <= 220) out.push(v); }
-        return out;
-      });
-      for (const t of ts) if (ESPAÑOL.test(t)) inspector.add(t);
+    for (const indice of [0, 2]) {
+      await pag.click('[data-vista=escenarios]');
+      await pag.waitForTimeout(500);
+      await pag.$$('.gal-tarjeta .gal-mini').then((m) => m[indice].click());
+      await pag.waitForTimeout(4000);
+      const pr = await pag.evaluate(() => window.eeProyecto());
+      if (pr.opciones.idioma !== 'en') fallos.push(`parte 2: el escenario ${indice + 1} abierto en inglés no tiene opciones.idioma «en»`);
+      const titulos = pr.elementos.filter((e) => e.tipo === 'titulo').flatMap((e) => [e.texto, e.subtitulo].filter(Boolean));
+      const titulosEs = titulos.filter((t) => ESPAÑOL.test(t.replace(/Bab el-Mandeb/g, ''))); // nombre propio
+      if (!titulos.length || titulosEs.length) fallos.push(`parte 2: títulos del escenario ${indice + 1} en español → ${titulosEs.join(' | ') || '(sin títulos)'}`);
+      const k = await pag.$$eval('#lista li:not(.vacio)', (x) => x.length);
+      n += k;
+      for (let j = 0; j < k; j++) {
+        await pag.$$eval('#lista li:not(.vacio)', (x, j) => x[j].click(), j);
+        await pag.waitForTimeout(150);
+        const ts = await pag.evaluate(() => {
+          const out = [];
+          const raiz = document.getElementById('inspector');
+          const w = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT);
+          let x;
+          while ((x = w.nextNode())) {
+            const v = x.nodeValue.trim();
+            const sel = x.parentElement.closest('select');
+            // Datos, no interfaz: nombres del catálogo 3D (desplegables largos) y descripciones de capas temáticas.
+            if (!v || x.parentElement.closest('textarea,[data-no-traducir]') || (sel && sel.options.length > 40) || v.length > 220) continue;
+            // Piezas del catálogo («Gepard 1A2 (antiaéreo autopropulsado) — DEU», «… — ARE — Dubái»): datos, parte 3.
+            if (x.parentElement.closest('option') && / — [A-Z]{3}\b/.test(v)) continue;
+            // Ficha de la pieza: el nombre es del catálogo; se revisa lo de después («· 155 × 20 × 45 m · origin USA…»).
+            const ficha = v.match(/^.+? · ([\d.]+(?: × [\d.]+)* m.*)$/);
+            out.push(ficha ? ficha[1] : v);
+          }
+          // El «title» de cada pieza del catálogo repite su nombre (datos, parte 3).
+          for (const e of raiz.querySelectorAll('*:not(option)')) for (const a of ['title', 'placeholder', 'aria-label']) { const v = e.getAttribute(a); if (v && v.length <= 220) out.push(v); }
+          return out;
+        });
+        for (const t of ts) if (ESPAÑOL.test(t)) inspector.add(t);
+      }
     }
     if (inspector.size) fallos.push(`parte 2: inspector con textos en español → ${[...inspector].slice(0, 12).map((m) => `«${m.slice(0, 70)}»`).join(', ')}`);
-    console.log(`parte 2: ${tarjetas.length} tarjetas, ${plantillas.length} plantillas, ${n} elementos del escenario revisados en el inspector, ${inspector.size} textos en español`);
+    console.log(`parte 2: ${tarjetas.length} tarjetas, ${plantillas.length} plantillas, ${n} elementos de dos escenarios revisados en el inspector, ${inspector.size} textos en español`);
     await ctx.close();
   }
   await nav.close();

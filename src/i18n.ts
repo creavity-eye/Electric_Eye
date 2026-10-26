@@ -328,6 +328,8 @@ export const DICCIONARIO: Record<string, string> = {
   'Población: Natural Earth (aglomeración, ±25 %). Las miniaturas se guardan en este navegador la primera vez que abres cada ciudad.':
     'Population: Natural Earth (urban area, ±25 %). Thumbnails are saved in this browser the first time you open each city.',
   // Inspector (parte 2): opciones de desplegables, etiquetas y avisos que faltaban
+  'Nada con ese nombre': 'Nothing with that name',
+  'La de la capa': "The layer's own", 'Ámbar': 'Amber', 'Arena': 'Sand', 'Azul': 'Blue',
   'Militar': 'Military',
   'Civil': 'Civil',
   'Monumentos': 'Monuments',
@@ -437,6 +439,9 @@ export const DICCIONARIO: Record<string, string> = {
   'Una ruta necesita al menos dos puntos.': 'A route needs at least two points.',
 };
 
+/** «500 a. C.» → «500 BC», «100 d. C.» → «AD 100» (años dentro de textos con patrón). */
+const anioEn = (a: string) => a.replace(/(\d+) a\. C\./g, '$1 BC').replace(/(\d+) d\. C\./g, 'AD $1');
+
 /** Textos con cifras o nombres: [patrón en español, cómo se dice en inglés]. */
 const PATRONES: [RegExp, (...m: string[]) => string][] = [
   [/^(⚠ )?Lectura \((.+?), (\d+) palabras?\): mínimo ([\d,]+) s(?:, máximo ([\d,]+) s)?, más ([\d,]+) s de fundidos\. (?:Ahora: ([\d,]+) s\.|El texto (.*)\.)$/,
@@ -456,8 +461,17 @@ const PATRONES: [RegExp, (...m: string[]) => string][] = [
       return `${av ?? ''}Reading (${tp}, ${n} word${n === '1' ? '' : 's'}): minimum ${num(min)} s${max ? `, maximum ${num(max)} s` : ''}, plus ${num(fun)} s of fades. ${fin}`;
     }],
   [/^Dirección del barrido \((-?\d+)°\)$/, (_, g) => `Sweep direction (${g}°)`],
-  [/^(.+?) · ([\d.]+(?: × [\d.]+)* m) · origen (\w+)(?: · usan: ([^·]+?))?( · pintura del país| · color del bando)?((?: · .*)?)$/,
-    (_, n, m, o, u, pint, resto) => `${n} · ${m} · origin ${o}${u ? ` · used by: ${u}` : ''}${pint ? (pint.includes('país') ? ' · country paint' : ' · side colour') : ''}${resto ?? ''}`],
+  [/^Filtro: categorías(?: \((.+)\))?$/, (_, c) => `Filter: categories${c ? ` (${c})` : ''}`],
+  [/^Valor mínimo(?: \((.+)\))?$/, (_, c) => `Minimum value${c ? ` (${c === 'importancia' ? 'importance' : c})` : ''}`],
+  [/^(.+?) · ([\d.]+(?: × [\d.]+)* m)(?: · origen (\w+))?(?: · usan: ([^·]+?))?( · pintura del país| · color del bando)?((?: · .*)?)$/,
+    (_, n, m, o, u, pint, resto) => `${traducirTexto(n)} · ${m}${o ? ` · origin ${o}` : ''}${u ? ` · used by: ${u}` : ''}${pint ? (pint.includes('país') ? ' · country paint' : ' · side colour') : ''}${resto ?? ''}`],
+  [/^Dirección del avance \((-?\d+)°\)$/, (_, g) => `Direction of advance (${g}°)`],
+  [/^Pieza genérica «(.+)»\.$/, (_, x) => `Generic piece «${x}».`],
+  [/^⚠ «(.+)» no es ninguna pieza del catálogo 3D: se ve la figura plana\.$/, (_, x) => `⚠ «${x}» is not a piece of the 3D catalogue: the flat figure is shown.`],
+  [/^País de la pintura \(ISO-3; usan: (.+)\)$/, (_, u) => `Country of the paint (ISO-3; used by: ${u})`],
+  [/^Entidad: (.+) · fronteras de (.+)$/, (_, x, a) => `Entity: ${x} · borders of ${anioEn(a)}`],
+  [/^Fronteras de (.+?) \(hay de (.+?) a (.+?); la más cercana\)\. ?(.*)$/,
+    (_, a, b, c, resto) => `Borders of ${anioEn(a)} (available from ${anioEn(b)} to ${anioEn(c)}; the closest one).${resto ? ` ${traducirTexto(resto)}` : ''}`],
   [/^Plano (.+?) \((.+?)\) va de zoom ([\d.]+) a ([\d.]+): más de 2 niveles en un solo plano y el relieve del final sale borroso\. Pon un corte \(keyframe con «Corte»\) donde se acerca\.$/,
     (_, pl, t, a, b) => `Shot ${pl} (${t}) goes from zoom ${a} to ${b}: more than 2 levels in a single shot and the relief at the end comes out blurred. Put a cut (keyframe with «Cut») where it zooms in.`],
   [/^(.*) fps · Auto \(calidad\)$/, (_, f) => `${f} fps · Auto (quality)`],
@@ -478,7 +492,7 @@ const PATRONES: [RegExp, (...m: string[]) => string][] = [
   [/^Sol: (\d+:\d\d)$/, (_, h) => `Sun: ${h}`],
   [/^(\d+) puntos?\.$/, (_, n) => `${n} point${n === '1' ? '' : 's'}.`],
   [/^Código ISO: (\w+)$/, (_, c) => `ISO code: ${c}`],
-  [/^El color avanza sobre (\w+) como un frente\. Úsalo para mostrar quién gana terreno\.$/, (_, c) => `The colour advances over ${c} like a front line. Use it to show who is gaining ground.`],
+  [/^El color avanza sobre (.+?) como un frente\. Úsalo para mostrar quién gana terreno\.$/, (_, c) => `The colour advances over ${c} like a front line. Use it to show who is gaining ground.`],
   [/^(.*) · zoom ([\d.]+) · rumbo (-?\d+)° · incl\. (\d+)°$/, (_, a, z, r, i) => `${a} · zoom ${z} · bearing ${r}° · tilt ${i}°`],
   [/^Abierto: (.*)$/, (_, x) => `Opened: ${x}`],
   [/^Estilo aplicado: (.*)$/, (_, x) => `Style applied: ${x}`],
