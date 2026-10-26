@@ -78,3 +78,12 @@ Plan de la jornada (por tandas, según los límites de uso): docs/noche/plan-jor
 
 ## Despertador activo
 Modo día y noche (20-10): despertador cada hora. Tope 80 % semanal y 1 agente hasta el sábado 24-10 08:00 Bogotá; ese día se quema lo que quede. Plan: docs/noche/plan-semana.md.
+## Noche 26→27-10 · Fase 1 (plan: docs/noche/plan-noche-2026-10-27.md)
+Despertador activo: trig_017Z6UPk9gR3K47GZkPBr4CK · entrega trig_01S7kCxpgdBBTLq2NefUq9Rr (13:00 UTC)
+
+| Rama | Tarea | Estado | Agente | Commit en main / nota |
+|---|---|---|---|---|
+| `historia-en` | Batallas que se abren, en JSON, ≥8, por prompt; ejércitos por prompt en formación; Historia EN/ES | 🔄 | aff57c6effa210ebc | |
+| `personajes-epocas-en` | Personajes, épocas y textos del render EN/ES + prueba de vídeo bilingüe | 🔄 | a4c2f7a135f0fd9d9 | |
+| `epocas-2026` | Épocas hasta 2026 y botón claro | 🔄 | af71d27ae66205cbe | |
+| `qa-fase1` | Recorrido completo EN/ES como el usuario, 3 vídeos reales revisados | ⏳ | | tras las 3 anteriores |
