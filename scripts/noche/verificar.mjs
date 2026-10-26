@@ -7,7 +7,7 @@
 import {spawnSync} from 'node:child_process';
 import {resolve} from 'node:path';
 // Puertos propios de cada ejecución: varios agentes pasan la puerta a la vez y los fijos chocaban.
-const PUERTO_BASE = 6000 + (process.pid % 1000) * 10; // 10 puertos por ejecución (reel, barra, leyenda, menú «Más», cuadros, estilos, arsenal, idioma, historia, historia en inglés)
+const PUERTO_BASE = 6000 + (process.pid % 1000) * 12; // 12 puertos por ejecución (reel, barra, leyenda, menú «Más», cuadros, estilos, arsenal, idioma, historia, historia en inglés = +9; +10 y +11 reservados para otras pruebas)
 
 const raiz = resolve(process.argv[2] ?? '.');
 const pasos = [

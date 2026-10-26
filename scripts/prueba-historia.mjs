@@ -5,12 +5,28 @@
 import {spawn} from 'node:child_process';
 import {existsSync} from 'node:fs';
 import {chromium} from 'playwright-core';
+import {formacionEjercito, revisarFormacion, rumboHacia} from '../servidor/batallas.mjs';
 
 const PUERTO = Number(process.argv[2] ?? 5798);
 const CAPTURA = process.argv[3];
 const servidor = spawn('npx', ['vite', 'preview', '--port', String(PUERTO), '--strictPort', '--host', '127.0.0.1'], {stdio: 'ignore', detached: true});
 const fin = (codigo) => { try { process.kill(-servidor.pid); } catch {} process.exit(codigo); };
 const fallos = [];
+// Ejército por prompt («Roma con 3 legiones al oeste de Cannas y Cartago con caballería en los flancos»): la formación de
+// ejercito_de_epoca no apila piezas y cada bando mira al otro. Autocomprobación: el detector SÍ marca un ejército apilado
+// (lo que hacían los botones «Añadir» de la pestaña: todo al centro del mapa). La prueba completa por el conector y la
+// hoja docs/img/ejercito-prompt.jpg: scripts/hoja-ejercito-prompt.mjs.
+{
+  const C = [16.1325, 41.306], roma = [C[0] - 0.03, C[1]], cartago = [C[0] + 0.03, C[1]];
+  const r = formacionEjercito({centro: roma, rumbo: rumboHacia(roma, cartago), bando: 'Roma', unidades: [{modelo: 'cohorte-romana', cantidad: 3}]});
+  const c = formacionEjercito({centro: cartago, rumbo: rumboHacia(cartago, roma), bando: 'Cartago', unidades: [{modelo: 'falange-hoplita', cantidad: 2},
+    {modelo: 'caballeria-antigua', posicion: 'ala_izquierda'}, {modelo: 'caballeria-antigua', posicion: 'ala_derecha'}]});
+  fallos.push(...revisarFormacion([...r, ...c], {Roma: cartago, Cartago: roma}).map((x) => `ejército por prompt: ${x}`));
+  const lat = (e) => e.en[1];
+  const cab = c.filter((e) => e.modelo === 'caballeria-antigua').map(lat), cen = c.filter((e) => e.modelo !== 'caballeria-antigua').map(lat);
+  if (!(Math.min(...cab) < Math.min(...cen) && Math.max(...cab) > Math.max(...cen))) fallos.push('ejército por prompt: la caballería no está en los dos flancos');
+  if (!revisarFormacion(r.map((e) => ({...e, en: C}))).some((x) => /apiladas/.test(x))) fallos.push('el detector no marca un ejército apilado');
+}
 let nav;
 try {
   for (let i = 0; i < 60; i++) {

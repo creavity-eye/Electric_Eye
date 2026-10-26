@@ -188,3 +188,25 @@ export const formacionEjercito = ({centro, rumbo, unidades, separacionKm = 1, fo
   return sitios.map(({u, x, y}) => ({tipo: 'modelo', modelo: u.modelo, en: en(x, y), rumbo: Math.round(rumbo), tamano: u.tamano ?? tamano,
     ...(color ? {color} : {}), ...(bando ? {bando} : {}), desde, hasta}));
 };
+
+/**
+ * Revisa que unas piezas de ejército estén en formación y no apiladas: cualquier par a ≥ `minKm` (0,7 km), cada pieza
+ * mirando a su enemigo (rumbo a ±25° del rumbo hacia `enemigo[bando]`) y, si hay alas, a los dos lados del centro.
+ * Devuelve la lista de problemas (vacía si vale). La usan scripts/prueba-historia.mjs y scripts/hoja-ejercito-prompt.mjs.
+ */
+export const revisarFormacion = (piezas, enemigo = {}, minKm = 0.7) => {
+  const mal = [];
+  if (piezas.length < 2) return ['menos de dos piezas'];
+  const km = (a, b) => Math.hypot((a[0] - b[0]) * 111.32 * Math.cos(((a[1] + b[1]) / 2) * R), (a[1] - b[1]) * 110.57);
+  for (let i = 0; i < piezas.length; i++) for (let j = i + 1; j < piezas.length; j++) {
+    const d = km(piezas[i].en, piezas[j].en);
+    if (d < minKm) mal.push(`apiladas: ${piezas[i].icono ?? piezas[i].modelo} y ${piezas[j].icono ?? piezas[j].modelo} a ${d.toFixed(2)} km`);
+  }
+  for (const p of piezas) {
+    const h = enemigo[p.bando];
+    if (!h) continue;
+    const dif = Math.abs((((p.rumbo ?? 0) - rumboHacia(p.en, h)) % 360 + 540) % 360 - 180);
+    if (dif > 25) mal.push(`${p.bando}: ${p.icono ?? p.modelo} no mira al enemigo (rumbo ${p.rumbo}, desvío ${dif.toFixed(0)}°)`);
+  }
+  return mal;
+};

@@ -1,0 +1,795 @@
+{
+ "version": 1,
+ "id": "20261026233037-y3st",
+ "creado": "2026-10-26T23:30:37.079Z",
+ "nombre": "Maratón",
+ "ancho": 1920,
+ "alto": 1080,
+ "fps": 30,
+ "duracion": 28,
+ "estilo": "atlas",
+ "opciones": {
+  "relieve": true,
+  "terreno3d": false,
+  "exageracion": 1.4,
+  "globo": false,
+  "etiquetasPaises": true,
+  "soloHistoria": true,
+  "modelos3d": true,
+  "ciudades": true,
+  "rios": false,
+  "provincias": false,
+  "mares": true,
+  "colorearPaises": false,
+  "grano": 0,
+  "vineta": 0.45,
+  "desenfoque": 0.6,
+  "etalonaje": 0,
+  "idioma": "es"
+ },
+ "fuente": "Heródoto VI · Cornelio Nepote · persas: estimación moderna · historical-basemaps · posiciones esquemáticas · fronteras de ≈ 500 a. C.",
+ "esquema": 2,
+ "camara": [
+  {
+   "id": "3f8a52d7",
+   "t": 0,
+   "centro": [
+    31,
+    37
+   ],
+   "zoom": 4,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "zoom_in"
+  },
+  {
+   "id": "2d3a67b3",
+   "t": 4.99,
+   "centro": [
+    31,
+    37
+   ],
+   "zoom": 4.749,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "7cec8cc0",
+   "t": 5,
+   "centro": [
+    23.78095,
+    38.07902
+   ],
+   "zoom": 9.2,
+   "rumbo": 25,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_medio",
+   "corte": true
+  },
+  {
+   "id": "37ad2a4d",
+   "t": 8.99,
+   "centro": [
+    23.93865,
+    38.02112
+   ],
+   "zoom": 9.2,
+   "rumbo": 25,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "dcdbfe73",
+   "t": 9,
+   "centro": [
+    23.9783,
+    38.1223
+   ],
+   "zoom": 12.6,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "detalle",
+   "corte": true
+  },
+  {
+   "id": "50f752eb",
+   "t": 13.99,
+   "centro": [
+    23.9783,
+    38.1223
+   ],
+   "zoom": 12.825,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "b10ef5dc",
+   "t": 14,
+   "centro": [
+    23.9783,
+    38.1244
+   ],
+   "zoom": 12.4,
+   "rumbo": 25,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "detalle",
+   "corte": true
+  },
+  {
+   "id": "f18ef48d",
+   "t": 18.99,
+   "centro": [
+    23.9783,
+    38.1244
+   ],
+   "zoom": 12.625,
+   "rumbo": 25,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "785d580a",
+   "t": 19,
+   "centro": [
+    23.95764,
+    38.1223
+   ],
+   "zoom": 11.6,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_medio",
+   "corte": true
+  },
+  {
+   "id": "bb2e58ac",
+   "t": 23.99,
+   "centro": [
+    23.99888,
+    38.1223
+   ],
+   "zoom": 11.6,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "2f4f3f92",
+   "t": 24,
+   "centro": [
+    24.3,
+    38.2
+   ],
+   "zoom": 6.4,
+   "rumbo": 25,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "zoom_out",
+   "corte": true
+  },
+  {
+   "id": "dd5dcf3c",
+   "t": 28,
+   "centro": [
+    24.3,
+    38.2
+   ],
+   "zoom": 5.8,
+   "rumbo": 25,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false
+  }
+ ],
+ "elementos": [
+  {
+   "id": "bf074132",
+   "tipo": "epoca",
+   "nombre": "Época 490 a. C.",
+   "anio": -490,
+   "fronteras": -500,
+   "desde": 0,
+   "hasta": 9.2,
+   "fundido": 1.5,
+   "oculto": false
+  },
+  {
+   "id": "5cff1a42",
+   "tipo": "pais",
+   "nombre": "Imperio aqueménida",
+   "iso": "Imperio aqueménida",
+   "epoca": -500,
+   "color": "#B3362B",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "desde": 0,
+   "hasta": 9.2,
+   "fundido": 1.5,
+   "oculto": false,
+   "bando": "Persia"
+  },
+  {
+   "id": "9e2b6b52",
+   "tipo": "pais",
+   "nombre": "Ciudades griegas",
+   "iso": "Ciudades griegas",
+   "epoca": -500,
+   "color": "#2E5E9E",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "desde": 0,
+   "hasta": 9.2,
+   "fundido": 1.5,
+   "oculto": false,
+   "bando": "Atenas"
+  },
+  {
+   "id": "d543a823",
+   "tipo": "fecha",
+   "nombre": "Fecha",
+   "texto": "",
+   "desde": 0,
+   "hasta": null,
+   "fundido": 0.4,
+   "oculto": false
+  },
+  {
+   "id": "379b155e",
+   "tipo": "leyenda",
+   "nombre": "Leyenda",
+   "desde": 0,
+   "hasta": null,
+   "fundido": 0.5,
+   "oculto": false
+  },
+  {
+   "id": "6637ffa7",
+   "tipo": "epoca",
+   "nombre": "Época 490 a. C.",
+   "anio": -490,
+   "fronteras": -500,
+   "desde": 9,
+   "hasta": 24.2,
+   "fundido": 0.4,
+   "oculto": false
+  },
+  {
+   "id": "14cafc50",
+   "tipo": "epoca",
+   "nombre": "Época 490 a. C.",
+   "anio": -490,
+   "fronteras": -500,
+   "desde": 24,
+   "hasta": null,
+   "fundido": 0.4,
+   "oculto": false
+  },
+  {
+   "id": "888ea83f",
+   "tipo": "pais",
+   "nombre": "Imperio aqueménida",
+   "iso": "Imperio aqueménida",
+   "epoca": -500,
+   "color": "#B3362B",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "desde": 24,
+   "hasta": null,
+   "fundido": 0.4,
+   "oculto": false,
+   "bando": "Persia"
+  },
+  {
+   "id": "f5f3e963",
+   "tipo": "pais",
+   "nombre": "Ciudades griegas",
+   "iso": "Ciudades griegas",
+   "epoca": -500,
+   "color": "#2E5E9E",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "desde": 24,
+   "hasta": null,
+   "fundido": 0.4,
+   "oculto": false,
+   "bando": "Atenas"
+  },
+  {
+   "id": "15474e43",
+   "desde": 0,
+   "hasta": 4.9,
+   "oculto": false,
+   "cruza": true,
+   "tipo": "titulo",
+   "nombre": "Título",
+   "texto": "Maratón",
+   "subtitulo": "Septiembre de 490 a. C.",
+   "posicion": "arriba",
+   "fundido": 0.4,
+   "lectura": "titulo"
+  },
+  {
+   "id": "b7c53aed",
+   "desde": 5.05,
+   "hasta": 9,
+   "oculto": false,
+   "bando": "Atenas",
+   "tipo": "pin",
+   "nombre": "MARATÓN",
+   "en": [
+    23.9783,
+    38.1181
+   ],
+   "texto": "MARATÓN",
+   "color": "#2E5E9E",
+   "estilo": "pulso",
+   "etiqueta": "papel",
+   "fundido": 0.3
+  },
+  {
+   "id": "2c0ec880",
+   "desde": 5.05,
+   "hasta": 9,
+   "oculto": false,
+   "tipo": "ruta",
+   "nombre": "De Atenas a Maratón",
+   "puntos": [
+    [
+     23.7275,
+     37.9838
+    ],
+    [
+     23.9783,
+     38.1181
+    ]
+   ],
+   "color": "#F7F1E3",
+   "grosor": 4,
+   "discontinua": true,
+   "flecha": true,
+   "forma": "arco",
+   "trazo": 5,
+   "fundido": 0.2,
+   "estilo": "linea"
+  },
+  {
+   "id": "a50cf75c",
+   "desde": 5.3,
+   "hasta": 9,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    23.92,
+    37.99
+   ],
+   "texto": "≈ 30 km",
+   "tamano": 26,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "dbc19668",
+   "desde": 9.1,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Persia",
+   "tipo": "pin",
+   "nombre": "Arqueros (Antigüedad)",
+   "en": [
+    23.9603,
+    38.1244
+   ],
+   "texto": "",
+   "color": "#B3362B",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "arqueros-antiguos",
+   "fondo": "color",
+   "tamano": 1.4,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 180
+  },
+  {
+   "id": "0309b8c7",
+   "desde": 9.1,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Persia",
+   "tipo": "pin",
+   "nombre": "Arqueros (Antigüedad)",
+   "en": [
+    23.9723,
+    38.1244
+   ],
+   "texto": "",
+   "color": "#B3362B",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "arqueros-antiguos",
+   "fondo": "color",
+   "tamano": 1.4,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 180
+  },
+  {
+   "id": "63f6a5de",
+   "desde": 9.1,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Persia",
+   "tipo": "pin",
+   "nombre": "Arqueros (Antigüedad)",
+   "en": [
+    23.9843,
+    38.1244
+   ],
+   "texto": "",
+   "color": "#B3362B",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "arqueros-antiguos",
+   "fondo": "color",
+   "tamano": 1.4,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 180
+  },
+  {
+   "id": "90a02f1f",
+   "desde": 9.1,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Persia",
+   "tipo": "pin",
+   "nombre": "Arqueros (Antigüedad)",
+   "en": [
+    23.9963,
+    38.1244
+   ],
+   "texto": "",
+   "color": "#B3362B",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "arqueros-antiguos",
+   "fondo": "color",
+   "tamano": 1.4,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 180
+  },
+  {
+   "id": "b0c9b341",
+   "desde": 9.1,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Persia",
+   "tipo": "pin",
+   "nombre": "Arqueros (Antigüedad)",
+   "en": [
+    23.9783,
+    38.1328
+   ],
+   "texto": "",
+   "color": "#B3362B",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "arqueros-antiguos",
+   "fondo": "color",
+   "tamano": 1.4,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 180
+  },
+  {
+   "id": "225e6378",
+   "desde": 9.3,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Atenas",
+   "tipo": "pin",
+   "nombre": "Falange hoplita (Grecia antigua)",
+   "en": [
+    23.9783,
+    38.1097
+   ],
+   "texto": "",
+   "color": "#2E5E9E",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "falange-hoplita",
+   "fondo": "color",
+   "tamano": 1.1,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 0
+  },
+  {
+   "id": "fa71dfa0",
+   "desde": 9.3,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Atenas",
+   "tipo": "pin",
+   "nombre": "Falange hoplita (Grecia antigua)",
+   "en": [
+    23.9583,
+    38.1097
+   ],
+   "texto": "",
+   "color": "#2E5E9E",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "falange-hoplita",
+   "fondo": "color",
+   "tamano": 1.4,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 0
+  },
+  {
+   "id": "135c0056",
+   "desde": 9.3,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Atenas",
+   "tipo": "pin",
+   "nombre": "Falange hoplita (Grecia antigua)",
+   "en": [
+    23.9983,
+    38.1097
+   ],
+   "texto": "",
+   "color": "#2E5E9E",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "falange-hoplita",
+   "fondo": "color",
+   "tamano": 1.4,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 0
+  },
+  {
+   "id": "0ed10b23",
+   "desde": 9.3,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Atenas",
+   "tipo": "pin",
+   "nombre": "Falange hoplita (Grecia antigua)",
+   "en": [
+    23.9583,
+    38.1013
+   ],
+   "texto": "",
+   "color": "#2E5E9E",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "falange-hoplita",
+   "fondo": "color",
+   "tamano": 1.4,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 0
+  },
+  {
+   "id": "dc3a06d1",
+   "desde": 9.3,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Atenas",
+   "tipo": "pin",
+   "nombre": "Falange hoplita (Grecia antigua)",
+   "en": [
+    23.9983,
+    38.1013
+   ],
+   "texto": "",
+   "color": "#2E5E9E",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "falange-hoplita",
+   "fondo": "color",
+   "tamano": 1.4,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 0
+  },
+  {
+   "id": "06e4424e",
+   "desde": 9.4,
+   "hasta": 13.8,
+   "oculto": false,
+   "cruza": true,
+   "tipo": "cifra",
+   "nombre": "atenienses y plateos · persas: ≈ 25 000",
+   "valor": 10000,
+   "prefijo": "≈ ",
+   "sufijo": "",
+   "etiqueta": "atenienses y plateos · persas: ≈ 25 000",
+   "decimales": 0,
+   "posicion": "derecha",
+   "crece": 1.5,
+   "color": "#DD2736",
+   "fundido": 0.2
+  },
+  {
+   "id": "5f9f16a1",
+   "desde": 14.1,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Atenas",
+   "tipo": "ruta",
+   "nombre": "Las alas cierran por la derecha",
+   "puntos": [
+    [
+     23.9983,
+     38.1118
+    ],
+    [
+     24.0083,
+     38.1244
+    ],
+    [
+     23.9923,
+     38.1349
+    ]
+   ],
+   "color": "#2E5E9E",
+   "grosor": 4,
+   "discontinua": true,
+   "flecha": true,
+   "forma": "recta",
+   "trazo": 3,
+   "fundido": 0.2,
+   "estilo": "antigua",
+   "anchoKm": 0.12
+  },
+  {
+   "id": "35e88073",
+   "desde": 14.3,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Atenas",
+   "tipo": "ruta",
+   "nombre": "Las alas cierran por la izquierda",
+   "puntos": [
+    [
+     23.9583,
+     38.1118
+    ],
+    [
+     23.9483,
+     38.1244
+    ],
+    [
+     23.9643,
+     38.1349
+    ]
+   ],
+   "color": "#2E5E9E",
+   "grosor": 4,
+   "discontinua": true,
+   "flecha": true,
+   "forma": "recta",
+   "trazo": 3,
+   "fundido": 0.2,
+   "estilo": "antigua",
+   "anchoKm": 0.12
+  },
+  {
+   "id": "761c7f22",
+   "desde": 14.4,
+   "hasta": 18.8,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    23.9783,
+    38.1453
+   ],
+   "texto": "Las alas cierran",
+   "tamano": 26,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "74c02966",
+   "desde": 19.2,
+   "hasta": 23.6,
+   "oculto": false,
+   "cruza": true,
+   "tipo": "cifra",
+   "nombre": "muertos persas (Heródoto) · atenienses: 192",
+   "valor": 6400,
+   "prefijo": "",
+   "sufijo": "",
+   "etiqueta": "muertos persas (Heródoto) · atenienses: 192",
+   "decimales": 0,
+   "posicion": "derecha",
+   "crece": 1.5,
+   "color": "#DD2736",
+   "fundido": 0.4
+  },
+  {
+   "id": "2dcc4a7b",
+   "desde": 19.6,
+   "hasta": 23.6,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    23.9783,
+    38.0972
+   ],
+   "texto": "7 naves persas apresadas",
+   "tamano": 26,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "5abfdb15",
+   "desde": 24.05,
+   "hasta": 28,
+   "oculto": false,
+   "bando": "Atenas",
+   "tipo": "zona",
+   "nombre": "Campo de Maratón",
+   "en": [
+    23.9783,
+    38.1181
+   ],
+   "radioKm": 10,
+   "color": "#2E5E9E",
+   "discontinua": false,
+   "estilo": "objetivo",
+   "fundido": 0.5
+  },
+  {
+   "id": "ef38f808",
+   "desde": 24.2,
+   "hasta": 28,
+   "oculto": false,
+   "tipo": "titulo",
+   "nombre": "Título",
+   "texto": "Atenas resiste",
+   "subtitulo": "Persia vuelve a Asia",
+   "posicion": "arriba",
+   "fundido": 0.4,
+   "lectura": "cta"
+  }
+ ]
+}
